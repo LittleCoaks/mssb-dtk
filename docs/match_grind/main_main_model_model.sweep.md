@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_8001F16C (2026-12-10): no improvement
+## applyCharacterActorControls (2026-12-10): no improvement
 baseline: 99.15% [REG:gs]
   [sweep 4fe12132] decl: swap declarations `ActorObjectTable* table;` / `s32 i;` -> 98.94% (worse)
   [sweep 3e128840] decl: swap declarations `s32 i;` / `u8* obj;` -> 99.15% (same)
@@ -20,7 +20,7 @@ baseline: 99.15% [REG:gs]
   [sweep bc7f1628] loop: L9: for (i = 0; i < table->count; ...) -> do/while -> 88.94% (worse)
   [sweep 84763303] cast: L10: (u8*)hugeAnimStruct.objects[..] -> ((u8**)hugeAnimStruct.objects)[..] -> 93.70% (worse)
 
-## fn_8001DB74 (2026-12-10): no improvement
+## updateCharacterActors (2026-12-10): no improvement
 baseline: 99.30% [REG:g_vs+gs]
   [sweep b3983f33] decl: swap declarations `ActorObjectEntry* entry;` / `u16 i;` -> 97.98% (worse)
   [sweep dbdd9914] decl: swap declarations `u16 i;` / `u16 mode;` -> 98.88% (worse)
@@ -37,7 +37,7 @@ baseline: 99.30% [REG:g_vs+gs]
   [sweep 22761c7b] compound: L41: entry->boneParam &= ... -> = entry->bo... & ... -> 99.30% (same)
   [sweep 41a7e78c] cast: L8: (u8*)hugeAnimStruct.objects[..] -> ((u8**)hugeAnimStruct.objects)[..] -> 94.21% (worse)
 
-## fn_80011A60 (2026-12-10): no improvement
+## releaseRunnerObjects (2026-12-10): no improvement
 baseline: 99.00% [REG:gv]
   [sweep c2974520] decl: swap declarations `s32 n;` / `s32 idx;` -> 99.00% (same)
   [sweep 7050a1a9] decl: swap declarations `s32 idx;` / `s32 i;` -> 99.00% (same)
@@ -70,7 +70,7 @@ baseline: 98.52% [REORDER/OPCODE]
   [sweep 85e30e9e] invert: L49: invert if (g_d_GameSettings.minigamesE...) / else -> 98.32% (worse)
   [sweep 1d1c2d40] cast: L9: (u8*)actor->boneArray[..] -> ((u8**)actor->boneArray)[..] -> 98.52% (same)
 
-## fn_8001F8A4 (2026-12-10): no improvement
+## initBallModels (2026-12-10): no improvement
 baseline: 98.70% [REORDER/OPCODE]
   [sweep b18534a2] decl: swap declarations `s32 i;` / `u8 set;` -> 98.70% (same)
   [sweep 25541212] decl: swap declarations `u8 set;` / `s32 idx;` -> 98.70% (same)
@@ -114,7 +114,7 @@ baseline: 98.70% [REORDER/OPCODE]
   [sweep 084fae47] cast: L31: (void*)OFFSET_TABLE[..] -> ((void**)OFFSET_TABLE)[..] -> 98.70% (same)
   [sweep fcfff2e7] cast: L42: (void*)OFFSET_TABLE[..] -> ((void**)OFFSET_TABLE)[..] -> 98.70% (same)
 
-## fn_80017098 (2026-12-10): no improvement
+## requestCharacterModel (2026-12-10): no improvement
 baseline: 98.50% [REORDER/OPCODE]
   [sweep 69e06309] decl: swap declarations `DrawingSceneStruct* task;` / `s32 i;` -> 98.50% (same)
   [sweep 9ab49d47] decl: swap declarations `s32 i;` / `s32 slot;` -> 98.50% (same)
@@ -137,7 +137,7 @@ baseline: 98.50% [REORDER/OPCODE]
   [sweep 9954b68b] invert: L38: invert if (d >= 9) / else -> 85.82% (worse)
   [sweep 25f9dcb9] invert: L59: invert if (f < 0) / else -> 96.06% (worse)
 
-## fn_80017340 (2026-12-10): no improvement
+## loadRunnerAnimBank (2026-12-10): no improvement
 baseline: 99.59% [REG:gv]
   [sweep c8472c6d] decl: swap declarations `u8* rec = HA_SLOTS.pool...` / `s32 used[4];` -> 99.59% (same)
   [sweep b36abf3b] decl: swap declarations `s32 used[4];` / `s32 j;` -> 99.59% (same)
@@ -169,7 +169,7 @@ baseline: 99.59% [REG:gv]
   [sweep adc8aea2] invert: L41: invert if (g_d_GameSettings.GameModeSe...) / else -> 99.59% (same)
   [sweep 5a51e6d7] deinit: L1: `rec` initialiser -> assignment after the declarations -> 99.59% (same)
 
-## fn_80018B74 (2026-12-10): 97.50% -> 97.59% (not applied)
+## allocMinigameAnimBanks (2026-12-10): 97.50% -> 97.59% (not applied)
 baseline: 97.50% [REORDER/OPCODE]
   [sweep 33c12c9f] decl: swap declarations `u32 maxD = 0;` / `u32 maxE = 0;` -> 97.50% (same)
   [sweep 7c4c00ad] decl: swap declarations `u32 maxE = 0;` / `u32 maxA = 0;` -> 97.50% (same)
@@ -340,7 +340,7 @@ baseline: 97.50% [REORDER/OPCODE]
   [sweep 2646f805] deinit: L5: `maxC` initialiser -> assignment after the declarations -> 97.59% (same)
   [sweep ec4f2352] deinit: L11: `mode` initialiser -> assignment after the declarations -> 97.59% (same)
 
-## fn_80017814 (2026-12-10): no improvement
+## setupCharacterModel (2026-12-10): no improvement
 baseline: 99.86% [REG+reloc]
   [sweep f2dd5b50] decl: swap declarations `ActorObjectEntry* entry...` / `u32* header = *(u32**)(...` -> 99.86% (same)
   [sweep a6fd4f82] decl: swap declarations `u32* header = *(u32**)(...` / `u32 layout;` -> 99.86% (same)
@@ -410,7 +410,7 @@ baseline: 96.66% [REORDER/OPCODE]
   [sweep e9e3772e] loop: L16: for (i = 0; i < 9; ...) -> do/while -> 78.95% (worse)
   [sweep d16f3b29] deinit: L2: `file` initialiser -> assignment after the declarations -> 96.66% (same)
 
-## fn_80011358 (2026-12-10): 99.49% -> 100.00%
+## attachPropToBone36 (2026-12-10): 99.49% -> 100.00%
 baseline: 99.49% [REG:gv]
   [sweep 1b65584d] decl: swap declarations `u8* obj;` / `ActorObjectTable* table;` -> 99.49% (same)
   [sweep d797c3f2] decl: swap declarations `ActorObjectTable* table;` / `ActorObjectTable* stadi...` -> 99.49% (same)
@@ -460,7 +460,7 @@ baseline: 99.49% [REG:gv]
   [sweep 10864c67] perm: order src,stadiumTable,obj,table,entry,bone,i -> 100.00% (better)
   kept after round 1: perm: order src,stadiumTable,obj,table,entry,bone,i -> 100.00%
 
-## fn_800111FC (2026-12-10): no improvement
+## selectToyFieldActor (2026-12-10): no improvement
 baseline: 98.15% [SIZE_DIFF]
   [sweep d6f633bf] decl: swap declarations `s32 idx;` / `u8* rec;` -> 98.15% (same)
   [sweep a4077f39] type: L1: `s32 idx;` s32 -> int -> 98.15% (same)

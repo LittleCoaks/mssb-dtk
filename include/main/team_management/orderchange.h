@@ -4,13 +4,13 @@
 #include "mssbTypes.h"
 #include "main/ui/File_0x80034e20.h"
 
-s8 lineupOrderChangeRelated(u8 team, int position);
+s8 getRosterSlotAtPosition(u8 team, int position);
 void transferStatsToInMemRoster(u8 team);
 int randRangeInclusive(int a, int b);
-void sndFXRelated(u16 input);
+void playMenuInputSound(u16 input);
 void changeMenuScreen(u16 screen);
 BOOL checkUIRecordReachedFrame(MenuScene* scene, int handle, int frame);
-BOOL maybeCheckAndResetGrapicsElement(MenuScene* scene, int handle, int frame);
+BOOL stopUIRecordAtFrame(MenuScene* scene, int handle, int frame);
 void challengeStarMenu(void);
 void starMenuCursor(void);
 void swapPosMenu_left_rightPress(u8 right, u8 team);

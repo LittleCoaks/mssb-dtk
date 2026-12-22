@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-BOOL animateModelArmsGlovesBats(void* actor);
+BOOL loadHandItems(void* actor);
 
 #endif // !__MODEL_FILE_0X80013680_H_

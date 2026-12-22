@@ -1,8 +1,8 @@
 #include "main/ui/bezier.h"
 
-extern u32 lbl_80366188[];
+extern u32 uiSprite[];
 
-void interpolatePointsUnknown(s32 index, InterpPoint* points, u32 hasPrev, u32 hasNext) {
+void computeBezierControlPoints(s32 index, InterpPoint* points, u32 hasPrev, u32 hasNext) {
     InterpPoint* a = &points[index - 3];
     InterpPoint* b = &points[index];
     InterpPoint* c = &points[index + 3];
@@ -39,8 +39,8 @@ void BezierInterpolate(Vec2f* out, Vec2f* p0, Vec2f* p1, Vec2f* p2, Vec2f* p3, f
              p2->y * (-3.0f * t3 + 3.0f * t2) + t3 * p3->y;
 }
 
-u32 fn_8000A094(u32 value) {
-    u32 old = lbl_80366188[0x88 / 4];
-    lbl_80366188[0x88 / 4] = value;
+u32 setUIAttachCallback(u32 value) {
+    u32 old = uiSprite[0x88 / 4];
+    uiSprite[0x88 / 4] = value;
     return old;
 }

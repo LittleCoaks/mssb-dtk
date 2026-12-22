@@ -4,6 +4,7 @@
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 #include "main/ui/bezier.h"
+#include "main/ui/File_0x80034e20.h"
 
 typedef struct Vec2s {
     /* 0x0 */ s16 x;
@@ -15,45 +16,50 @@ typedef struct Vec2l {
     /* 0x4 */ s32 y;
 } Vec2l;
 
-/* An RGBA colour, compared as a word and blended by channel. */
-typedef union UIColor {
-    u32 rgba;
-    u8 channels[4];
-} UIColor;
-
 #define UI_SCALE_ONE 1024.0f       // a record's scale of 1.0
 #define UI_ANGLE_FULL_TURN 4096.0f // a record's angle units in one turn
 
-/* UIKeyframe.mode: 0 draws nothing, 1 a quad, 2 a disc, 3 another element and 4 to 7 a textured sprite. */
+/* UIKeyframe.type, low 15 bits: how the record is stored. Bit 15: the records after it, up to one
+ * without the bit, belong to the same frame. */
+#define UI_RECORD_BASE 0  // a copy of the part's first record
+#define UI_RECORD_FULL 1  // a whole record
+#define UI_RECORD_WORDS 2 // the first record with some words changed
+#define UI_RECORD_SPANS 3 // the first record with some byte ranges changed
+
+/* UIKeyframe.mode */
+#define UI_KEYFRAME_NONE 0
+#define UI_KEYFRAME_QUAD 1
 #define UI_KEYFRAME_DISC 2
+#define UI_KEYFRAME_ELEMENT 3 // another element
+#define UI_KEYFRAME_SPRITE 4  // 4 to 7: a textured sprite
 
 /* UIKeyframe.renderMode: the colour channels are multiplied by alpha. */
 #define UI_RENDER_PREMULTIPLIED 2
 
-/* One keyframe of a menu, background or HUD element. fn_8000CEF0 hands out the same record as a
+/* One keyframe of a menu, background or HUD element. getUIPartRecord hands out the same record as a
  * LayoutFrameInfo. */
 typedef struct UIKeyframe {
-    /* 0x00 */ u16 type; // low 15 bits: how the record is stored
+    /* 0x00 */ u16 type; // UI_RECORD_x
     /* 0x02 */ u16 time;
     /* 0x04 */ u8 mode; // UI_KEYFRAME_x
     /* 0x05 */ u8 renderMode;
     /* 0x06 */ u16 textureIndex; // mode 3: the element to draw
-    /* 0x08 */ u8 flag80 : 1;
-    u8 flag40 : 1;
+    /* 0x08 */ u8 flipX : 1;
+    u8 flipY : 1;
     u8 flag20 : 1;
     u8 onPath : 1; // the position comes from uiPathPointAt
     u8 useCallback : 1;
     u8 cornerColors : 1; // one colour per corner, not one for all four
     u8 flag02 : 1;
-    u8 flag01 : 1;
-    /* 0x09 */ u8 clearFirst : 1; // updateHUDRelatedUI calls fn_800B1188 before drawing
+    u8 noAlphaTest : 1; // also redraws the element at a depth of 1, at the same size on screen
+    /* 0x09 */ u8 clearFirst : 1; // drawUIKeyframeElement calls clearSpriteLayerZ before drawing
     u8 : 7;
     /* 0x0A */ u8 _0A[0x2];
     /* 0x0C */ Vec2s scale;
     /* 0x10 */ Vec2s pivot;
     /* 0x14 */ Vec2s pos;
     /* 0x18 */ s16 z;
-    /* 0x1A */ s16 _1A;
+    /* 0x1A */ s16 discZ; // added to a disc's z
     /* 0x1C */ union {
         struct {
             /* 0x1C */ UIColor colors[4];
@@ -64,11 +70,12 @@ typedef struct UIKeyframe {
             /* 0x40 */ s16 rect[8];
         } sprite;
         struct {
-            /* 0x1C */ u16 unk1C;
+            /* 0x1C */ u16 _1C;
             /* 0x1E */ u16 segments;
             /* 0x20 */ UIColor colors[2];
             /* 0x28 */ u8 radius;
-            /* 0x29 */ u8 _29;
+            /* 0x29 */ u8 arcOnly : 1; // arcSegments of 0 draws nothing, not the full circle
+            u8 : 7;
             /* 0x2A */ u8 arcSegments;
             /* 0x2B */ u8 _2B;
             /* 0x2C */ s16 rot[3];
@@ -78,18 +85,21 @@ typedef struct UIKeyframe {
     } u;
 } UIKeyframe; // size 0x50
 
-/* UIAnimRecord.drawOp: 0 draws nothing, 1 a quad in one colour, 2 a quad with a colour per corner,
- * 3 a disc, 4 a textured sprite and 5 another element. */
-#define UI_DRAW_QUAD_CORNER_COLORS 2
+/* UIAnimRecord.drawOp */
+#define UI_DRAW_NONE 0
+#define UI_DRAW_QUAD 1               // in one colour
+#define UI_DRAW_QUAD_CORNER_COLORS 2 // a colour per corner
 #define UI_DRAW_DISC 3
+#define UI_DRAW_SPRITE 4
+#define UI_DRAW_ELEMENT 5 // another element
 
-/* One keyframe in the layouts that triggerDefaultHUDAction plays. */
+/* One keyframe in the layouts that drawUIAnimElement plays. */
 typedef struct UIAnimRecord {
     /* 0x00 */ u8 renderMode : 4;
     u8 drawOp : 4; // UI_DRAW_x
-    /* 0x01 */ u8 flag80 : 1;
-    u8 flag40 : 1;
-    u8 flag20 : 1;
+    /* 0x01 */ u8 flipX : 1;
+    u8 flipY : 1;
+    u8 chained : 1; // the records before it, up to one without the bit, belong to the same frame
     u8 flag10 : 1;
     u8 onPath : 1; // the position comes from interpolatePointsBezier_Vec2s
     u8 useCallback : 1;
@@ -108,7 +118,9 @@ typedef struct UIAnimRecord {
             /* 0x18 */ u16 radius;
             /* 0x1A */ u16 segments;
             /* 0x1C */ u32 colors[2];
-            /* 0x24 */ u8 _24[0x2];
+            /* 0x24 */ u8 _24;
+            /* 0x25 */ u8 arcOnly : 1; // as in UIKeyframe
+            u8 : 7;
             /* 0x26 */ u8 arcSegments;
             /* 0x27 */ u8 _27;
         } disc;

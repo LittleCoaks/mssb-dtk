@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_80039AC0 (2026-11-30): 98.76% -> 99.03%
+## drawBlurOverlay (2026-11-30): 98.76% -> 99.03%
 baseline: 98.76% [REG:fv+gs+gv]
   [sweep b03545ca] perm: order quad,grid,pt,color,mode,i,j,halfW,halfH,x1,y0,y1,c,r,x0 -> 98.76% (same)
   [sweep c4dd3ab3] perm: order quad,grid,pt,color,mode,i,y0,x1,x0,r,y1,j,halfH,halfW,c -> 98.76% (same)
@@ -248,7 +248,7 @@ baseline: 98.76% [REG:fv+gs+gv]
   [sweep d16fdbd2] perm: order quad,grid,pt,color,mode,i,c,halfH,y0,halfW,y1,j,x1,r,x0 -> 98.82% (worse)
   [sweep 10fec8e2] perm: order quad,grid,pt,color,mode,i,halfH,j,halfW,y0,y1,r,c,x1,x0 -> 98.76% (worse)
 
-## fn_80039AC0 (2026-11-30): 99.03% -> 99.25%
+## drawBlurOverlay (2026-11-30): 99.03% -> 99.25%
 baseline: 99.03% [REG:fv+gs+gv]
   [sweep 7171e64c] perm: order color,c,pt,j,i,mode,r -> 98.82% (worse)
   [sweep c47978ff] perm: order j,mode,r,color,pt,i,c -> 98.82% (worse)
@@ -492,7 +492,7 @@ baseline: 99.03% [REG:fv+gs+gv]
   [sweep 2a8930df] perm: order i,color,mode,r,pt,c,j -> 98.86% (worse)
   [sweep b1dd4247] perm: order color,i,r,pt,c,mode,j -> 98.86% (worse)
 
-## fn_80039AC0 (2026-11-30): no improvement
+## drawBlurOverlay (2026-11-30): no improvement
 baseline: 99.67% [REG:fv+gv]
   [sweep 57df4830] decl: swap declarations `SpriteVertex quad[4];` / `f32 grid[9][9][2];` -> 99.67% (same)
   [sweep d8769cf1] decl: swap declarations `f32 grid[9][9][2];` / `s32 r;` -> 99.67% (same)
@@ -552,8 +552,8 @@ baseline: 99.67% [REG:fv+gv]
   [sweep 2733a43b] compound: L45: pt[0] *= ... -> = pt[0] * ... -> 99.31% (worse)
   [sweep 1dae827c] compound: L48: pt[1] += ... -> = pt[1] + ... -> 99.67% (same)
   [sweep 91d1d756] compound: L50: pt[1] *= ... -> = pt[1] * ... -> 99.31% (worse)
-  [sweep bc05d5a8] compound: L88: lbl_803C5090.repeat -= ... -> = lbl_803C5... - ... -> 99.67% (same)
-  [sweep 40de1d07] compound: L128: lbl_803C5090.repeat -= ... -> = lbl_803C5... - ... -> 99.67% (same)
+  [sweep bc05d5a8] compound: L88: screenBlurState.repeat -= ... -> = lbl_803C5... - ... -> 99.67% (same)
+  [sweep 40de1d07] compound: L128: screenBlurState.repeat -= ... -> = lbl_803C5... - ... -> 99.67% (same)
   [sweep fcd89b12] loop: L31: for (i = 0; i <= 8; ...) -> while -> 99.67% (same)
   [sweep b1d4b3a9] loop: L31: for (i = 0; i <= 8; ...) -> do/while -> 99.33% (worse)
   [sweep 034b6d4a] loop: L32: for (j = 0; j <= 8; ...) -> while -> 99.67% (same)
@@ -562,5 +562,5 @@ baseline: 99.67% [REG:fv+gv]
   [sweep b0a9b3f0] loop: L55: for (r = 0; r < 8; ...) -> do/while -> 99.67% (same)
   [sweep 70c522fe] loop: L59: for (c = 0; c < 8; ...) -> while -> 99.67% (same)
   [sweep 5dfdeea1] loop: L59: for (c = 0; c < 8; ...) -> do/while -> 99.67% (same)
-  [sweep 600623fd] invert: L17: invert if (lbl_803C5090.flags & UI_BLU...) / else -> 99.67% (same)
-  [sweep 624378e5] invert: L30: invert if (lbl_803C5090.flags & UI_BLU...) / else -> 55.01% (worse)
+  [sweep 600623fd] invert: L17: invert if (screenBlurState.flags & UI_BLU...) / else -> 99.67% (same)
+  [sweep 624378e5] invert: L30: invert if (screenBlurState.flags & UI_BLU...) / else -> 55.01% (worse)

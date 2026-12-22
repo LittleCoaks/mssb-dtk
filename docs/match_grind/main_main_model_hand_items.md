@@ -6,5 +6,5 @@ Status: complete
 - `a->_030` points at a block with two 0x64-byte hand-track records at +0x10 and +0x74 (enable byte at +0x4D of each); no repo struct, raw offsets kept.
 - `getHandTrackFlags` (0x80024D2C) has no repo prototype; declared locally as `u32 getHandTrackFlags(void* hand)`.
 - `specialBatAttachSlots` (.data 0x800FC388) declared `u16 [4][2]`, indexed Petey 0, Goomba 1, Paragoomba 2, Monty 3 (same slots as `initSpecialHandBones`' constants). Still owned by dtk's auto data unit; this unit has no .data, so which TU defines it is unproven.
-- Hand-track flags 0x20000000 (Goomba) and 0x10000000 (Bowser Jr, fn_8004B6EC), part ids partIdx[75]/[76] (Bowser Jr), `_062` range 0x69..0x74 / -1, the player-index threshold 9 and the part ids 20/26/60/61/74/75 have no enum; literals.
+- Hand-track flags 0x20000000 (Goomba) and 0x10000000 (Bowser Jr, updateBowserJrHandParts), part ids partIdx[75]/[76] (Bowser Jr), `_062` range 0x69..0x74 / -1, the player-index threshold 9 and the part ids 20/26/60/61/74/75 have no enum; literals.
 - Callers in model.c declare `updateSpecialBatAttach(void*, void*)` and `initSpecialHandBones(void*, void*)` returning void; the real ones take one argument and `(actor, ActorObjectEntry*)` returning s32 0. Prototypes not added to the header because model.c's externs would conflict.

@@ -1,4 +1,3 @@
-#define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "main/team_management/scout_flag_menu.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
@@ -9,15 +8,6 @@
 #include "main/ui/File_0x80034cec.h"
 #include "main/team_management/orderchange.h"
 #include "musyx/musyx.h"
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0xCF7D];
-    /* 0xCF7D */ E(u8, SCOUT_FLAG_MENU_STATE) scoutFlagMenuState;
-    /* 0xCF7E */ E(u8, BOOL) scoutFlagMenuStepStarted;
-    /* 0xCF7F */ E(u8, BOOL) scoutFlagMenuRemoveRequested;
-    /* 0xCF80 */ s8 scoutFlagsRequired[PLAYERS_PER_TEAM];
-    /* 0xCF89 */ s8 scoutFlagsAchieved[PLAYERS_PER_TEAM];
-} g_TeamManagement;
 
 static inline UIRecord* scoutRecord(MenuScene* scene, s32 slot) {
     return (UIRecord*)graphicsRelatedArray[scene->firstHandle + slot].object;
@@ -91,7 +81,7 @@ static inline void scoutFlagMenuClose(MenuScene* scene) {
     }
     if (g_TeamManagement.scoutFlagMenuStepStarted) {
         done = 0;
-        done += maybeCheckAndResetGrapicsElement(scene, 0, 0) != FALSE;
+        done += stopUIRecordAtFrame(scene, 0, 0) != FALSE;
         if (done == 1) {
             g_TeamManagement.scoutFlagMenuRemoveRequested = TRUE;
             g_TeamManagement.scoutFlagMenuStepStarted = FALSE;
@@ -100,7 +90,7 @@ static inline void scoutFlagMenuClose(MenuScene* scene) {
     }
 }
 
-void fn_80057CAC(void) {
+void scoutFlagMenu_update(void) {
     MenuScene* scene = (MenuScene*)currentDrawingItem;
 
     switch (g_TeamManagement.scoutFlagMenuState) {
@@ -127,7 +117,7 @@ void scoutFlagMenu(void) {
     s32 i;
     s32 j;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)(scene = (MenuScene*)currentDrawingItem), lbl_80107688);
+    addGraphicsElementToScene((DrawingSceneStruct*)(scene = (MenuScene*)currentDrawingItem), scoutFlagMenuUIRecords);
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         g_TeamManagement.scoutFlagsRequired[i] =
             g_Challenge.characters[inMemRoster[1][i].stats.CharID].scoutFlagPointer->flagsRequired[g_Challenge.difficulty][g_Challenge.captain];
@@ -143,7 +133,7 @@ void scoutFlagMenu(void) {
             }
         }
         scoutPlayerRecord(scene, i, 5)->frame = i << 16;
-        load_Icon(scene, i + 0xE, 1, 0x83, inMemRoster[1][i].stats.CharID);
+        overrideUIPartTexture(scene, i + 0xE, 1, 0x83, inMemRoster[1][i].stats.CharID);
     }
 
     scoutRecord(scene, 4)->frame = 5 << 16;
@@ -158,5 +148,5 @@ void scoutFlagMenu(void) {
     } else {
         showScoutCaptain(scene, 3);
     }
-    currentDrawingItem->func = fn_80057CAC;
+    currentDrawingItem->func = scoutFlagMenu_update;
 }

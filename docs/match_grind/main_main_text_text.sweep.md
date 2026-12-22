@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_8000F150 (2026-12-04): no improvement
+## drawDiscErrorScreen (2026-12-04): no improvement
 baseline: 97.20% [REORDER/OPCODE]
   [sweep 2694c0d5] decl: swap declarations `GXColor clearColor;` / `Mtx44 ortho;` -> 97.20% (same)
   [sweep 6b3201ae] decl: swap declarations `Mtx44 ortho;` / `Mtx trans;` -> 97.17% (worse)

@@ -8,13 +8,22 @@
 #include "stl/math.h"
 #include "main/graphics/look_at.h"
 #include <string.h>
+#include "main/graphics/graphic.h"
 
 
-extern DbgGfxState gStadiumView;
-f32 gCollisionRay[6] = {0.21f, -3.f, 17.26f, 0.21f, 3.f, 17.26f};
+Vec gCollisionRay[2] = {{0.21f, -3.f, 17.26f}, {0.21f, 3.f, 17.26f}}; // start, end
 static Vec gRayUp = {0.f, 1.f, 0.f};
 static Vec gRayHitLocal = {0.f, 0.f, 0.f};
-static GXColor gCollisionColors[21] ATTRIBUTE_ALIGN(32) = {
+/* Entries of gCollisionColors. The first twelve are the surface colours (see surfaceColor). */
+enum {
+    COLLISION_COLOR_BOX = 12, // one per face
+    COLLISION_COLOR_EDGE = 18,
+    COLLISION_COLOR_SEGMENT_START,
+    COLLISION_COLOR_SEGMENT_END,
+    COLLISION_COLOR_COUNT,
+};
+
+static GXColor gCollisionColors[COLLISION_COLOR_COUNT] ATTRIBUTE_ALIGN(32) = {
     {0x00, 0xC0, 0x00, 0xFF},
     {0x00, 0x70, 0x00, 0xFF},
     {0x00, 0x00, 0xC0, 0xFF},
@@ -39,15 +48,9 @@ static GXColor gCollisionColors[21] ATTRIBUTE_ALIGN(32) = {
 };
 static GXColor gCollisionClearColor = {0x00, 0x00, 0x00, 0x00};
 
-typedef struct DrawCallbackRec {
-    s32 reserved;
-    void (*fn)(void);
-} DrawCallbackRec;
-
 extern u8 drawBufferIndex;
-extern void addDrawCallback(s32 arg0, void *arg1);
 
-DrawCallbackRec gCollisionDraw[2] = {{0, collisionView_draw}, {0, collisionView_draw}};
+DrawCallbackNode gCollisionDraw[2] = {{0, collisionView_draw}, {0, collisionView_draw}};
 
 #define FBITS(f) (*(u32 *)&(f))
 #define FLOAT_SIGN_MASK 0x80000000
@@ -75,7 +78,7 @@ static inline void dlWriteBits(u32 bits) {
 
 static inline void dlWriteF32(f32 v) {
     GDOverflowCheck(4);
-    dlWriteBits(*(u32 *)&v);
+    dlWriteBits(FBITS(v));
 }
 
 static inline void dlPos(f32 x, f32 y, f32 z) {
@@ -89,14 +92,15 @@ static inline void dlVertex(const Vec *p, u8 idx) {
     dlWriteU8(idx);
 }
 
-static inline u32 keyIdx32(u32 key) {
+// The low 7 bits are the surface, from 1; the bits above pick the darker shade.
+static inline u32 surfaceColor(u32 key) {
     return (key >> 7) + ((key & 0x7F) - 1) * 2;
 }
 
 static inline void dlVertexKey(const Vec *p, u32 key) {
     dlPos(p->x, p->y, p->z);
     GDOverflowCheck(1);
-    __GDWrite(keyIdx32(key));
+    __GDWrite(surfaceColor(key));
 }
 
 static inline void dlWriteByte(u32 v) {
@@ -106,7 +110,7 @@ static inline void dlWriteByte(u32 v) {
 
 static inline void dlVertexOf(const DlVertex *v) {
     dlPos(v->pos.x, v->pos.y, v->pos.z);
-    dlWriteByte(keyIdx32(v->key));
+    dlWriteByte(surfaceColor(v->key));
 }
 
 static inline void copyVec(Vec *dst, const Vec *src) {
@@ -120,7 +124,7 @@ void collisionView_raycastPrims(PickState *st, DlPrim *prim) {
     u32 cnt;
     u32 flip;
     u8 type;
-    DlVertex *v = (DlVertex *)prim;
+    DlVertex *v = (DlVertex *)prim; // also walks from one list to the next
 
     while (TRUE) {
         cnt = ((DlPrim *)v)->count;
@@ -128,7 +132,7 @@ void collisionView_raycastPrims(PickState *st, DlPrim *prim) {
             break;
         }
         type = ((DlPrim *)v)->type;
-        v = (DlVertex *)((u8 *)v + 4);
+        v = ((DlPrim *)v)->verts;
         if (type == 0) {
             do {
                 f32 hitT;
@@ -203,21 +207,21 @@ u32 collisionView_raycast(Vec *ray, Vec *out) {
     Mtx inv;
     s32 i;
     u32 allOut;
-    f32 (*box)[6];
+    StadiumPartBox *box;
     DlPrim **item;
     u8 *flag;
     f32 dist;
 
-    box = gStadiumView.list->boxes;
-    memset(flags, 1, gStadiumView.count);
+    box = gStadiumView.collision->boxes;
+    memset(flags, 1, gStadiumView.boxCount);
     allOut = TRUE;
     flag = flags;
-    i = gStadiumView.count;
+    i = gStadiumView.boxCount;
     do {
-        PSVECSubtract(&ray[0], (Vec *)&(*box)[0], &d[0]);
-        PSVECSubtract((Vec *)&(*box)[3], &ray[0], &d[1]);
-        PSVECSubtract(&ray[1], (Vec *)&(*box)[0], &d[2]);
-        PSVECSubtract((Vec *)&(*box)[3], &ray[1], &d[3]);
+        PSVECSubtract(&ray[0], &box->min, &d[0]);
+        PSVECSubtract(&box->max, &ray[0], &d[1]);
+        PSVECSubtract(&ray[1], &box->min, &d[2]);
+        PSVECSubtract(&box->max, &ray[1], &d[3]);
         if (!(((FBITS(d[0].x) & FBITS(d[2].x)) | (FBITS(d[1].x) & FBITS(d[3].x))) & FLOAT_SIGN_MASK) &&
             !(((FBITS(d[0].y) & FBITS(d[2].y)) | (FBITS(d[1].y) & FBITS(d[3].y))) & FLOAT_SIGN_MASK) &&
             !(((FBITS(d[0].z) & FBITS(d[2].z)) | (FBITS(d[1].z) & FBITS(d[3].z))) & FLOAT_SIGN_MASK)) {
@@ -233,9 +237,9 @@ u32 collisionView_raycast(Vec *ray, Vec *out) {
     makeLookAtMatrix(st.mtx, &ray[0], &gRayUp, &ray[1]);
     dist = dolsqrtf2(PSVECSquareDistance(&ray[1], &ray[0]));
     flag = flags;
-    i = gStadiumView.count;
-    item = gStadiumView.list->prims;
-    st.unk6C = dist;
+    i = gStadiumView.boxCount;
+    item = gStadiumView.collision->prims;
+    st.length = dist;
     st.dist = dist;
     st.hit = 0;
     do {
@@ -257,16 +261,16 @@ u32 collisionView_raycast(Vec *ray, Vec *out) {
 }
 
 // .text:0x00004290 size:0x498
-void collisionView_drawSegment(f32 *box) {
+void collisionView_drawSegment(Vec *ends) {
     dlWriteU8(GX_LINES);
     dlWriteU16(2);
-    dlVertex((Vec *)&box[0], 0x13);
-    dlVertex((Vec *)&box[3], 0x14);
+    dlVertex(&ends[0], COLLISION_COLOR_SEGMENT_START);
+    dlVertex(&ends[1], COLLISION_COLOR_SEGMENT_END);
 }
 
 // .text:0x00004074 size:0x21C
 void collisionView_writeVertex(Vec *p) {
-    dlVertex(p, 0x12);
+    dlVertex(p, COLLISION_COLOR_EDGE);
 }
 
 // .text:0x00003E38 size:0x23C
@@ -304,10 +308,10 @@ void collisionView_drawPrims(DlPrim *prim) {
                 dlWriteU8(GX_LINESTRIP);
                 dlWriteU16(4);
                 start = v;
-                dlVertex(&v++->pos, 0x12);
-                dlVertex(&v++->pos, 0x12);
-                dlVertex(&v++->pos, 0x12);
-                dlVertex(&start->pos, 0x12);
+                dlVertex(&v++->pos, COLLISION_COLOR_EDGE);
+                dlVertex(&v++->pos, COLLISION_COLOR_EDGE);
+                dlVertex(&v++->pos, COLLISION_COLOR_EDGE);
+                dlVertex(&start->pos, COLLISION_COLOR_EDGE);
             }
         } else {
             cnt = 0;
@@ -331,7 +335,7 @@ void collisionView_drawPrims(DlPrim *prim) {
                     u8 idx;
                     prev = key;
                     dlVertexKey(&v[-2].pos, key);
-                    idx = keyIdx32(key);
+                    idx = surfaceColor(key);
                     dlVertex(&v[-1].pos, idx);
                 }
                 dlVertexKey(&v->pos, key);
@@ -341,14 +345,14 @@ void collisionView_drawPrims(DlPrim *prim) {
             dlWriteU8(GX_LINESTRIP);
             dlWriteU16(i);
             for (; i != 0; i--) {
-                dlVertex(&vi++->pos, 0x12);
+                dlVertex(&vi++->pos, COLLISION_COLOR_EDGE);
             }
             vi = p->verts;
             i = (n + 3) >> 1;
             dlWriteU8(GX_LINESTRIP);
             dlWriteU16(i);
             for (; i != 0; i--) {
-                dlVertex(&vi->pos, 0x12);
+                dlVertex(&vi->pos, COLLISION_COLOR_EDGE);
                 vi += 2;
             }
             vi = &p->verts[1];
@@ -356,7 +360,7 @@ void collisionView_drawPrims(DlPrim *prim) {
             dlWriteU8(GX_LINESTRIP);
             dlWriteU16(i);
             for (; i != 0; i--) {
-                dlVertex(&vi->pos, 0x12);
+                dlVertex(&vi->pos, COLLISION_COLOR_EDGE);
                 vi += 2;
             }
         }
@@ -375,41 +379,41 @@ void collisionView_drawBoxFace(s32 a, s32 b, s32 c, s32 d, s32 e) {
 }
 
 // .text:0x00001BF8 size:0x1C4
-void collisionView_drawBox(f32 *boxes, s32 idx) {
-    f32 *b = &boxes[idx * 6];
+void collisionView_drawBox(StadiumPartBox *boxes, s32 idx) {
+    StadiumPartBox *b = &boxes[idx];
 
-    gBoxCorners[0].x = b[0];
-    gBoxCorners[0].y = b[1];
-    gBoxCorners[0].z = b[5];
-    gBoxCorners[1].x = b[3];
-    gBoxCorners[1].y = b[1];
-    gBoxCorners[1].z = b[5];
-    gBoxCorners[2].x = b[3];
-    gBoxCorners[2].y = b[1];
-    gBoxCorners[2].z = b[2];
-    gBoxCorners[3].x = b[0];
-    gBoxCorners[3].y = b[1];
-    gBoxCorners[3].z = b[2];
-    gBoxCorners[4].x = b[0];
-    gBoxCorners[4].y = b[4];
-    gBoxCorners[4].z = b[5];
-    gBoxCorners[5].x = b[3];
-    gBoxCorners[5].y = b[4];
-    gBoxCorners[5].z = b[5];
-    gBoxCorners[6].x = b[3];
-    gBoxCorners[6].y = b[4];
-    gBoxCorners[6].z = b[2];
-    gBoxCorners[7].x = b[0];
-    gBoxCorners[7].y = b[4];
-    gBoxCorners[7].z = b[2];
+    gBoxCorners[0].x = b->min.x;
+    gBoxCorners[0].y = b->min.y;
+    gBoxCorners[0].z = b->max.z;
+    gBoxCorners[1].x = b->max.x;
+    gBoxCorners[1].y = b->min.y;
+    gBoxCorners[1].z = b->max.z;
+    gBoxCorners[2].x = b->max.x;
+    gBoxCorners[2].y = b->min.y;
+    gBoxCorners[2].z = b->min.z;
+    gBoxCorners[3].x = b->min.x;
+    gBoxCorners[3].y = b->min.y;
+    gBoxCorners[3].z = b->min.z;
+    gBoxCorners[4].x = b->min.x;
+    gBoxCorners[4].y = b->max.y;
+    gBoxCorners[4].z = b->max.z;
+    gBoxCorners[5].x = b->max.x;
+    gBoxCorners[5].y = b->max.y;
+    gBoxCorners[5].z = b->max.z;
+    gBoxCorners[6].x = b->max.x;
+    gBoxCorners[6].y = b->max.y;
+    gBoxCorners[6].z = b->min.z;
+    gBoxCorners[7].x = b->min.x;
+    gBoxCorners[7].y = b->max.y;
+    gBoxCorners[7].z = b->min.z;
     dlWriteU8(GX_QUADS);
-    dlWriteU16(0x18);
-    collisionView_drawBoxFace(7, 6, 2, 3, 12);
-    collisionView_drawBoxFace(5, 4, 0, 1, 13);
-    collisionView_drawBoxFace(3, 2, 1, 0, 14);
-    collisionView_drawBoxFace(4, 5, 6, 7, 15);
-    collisionView_drawBoxFace(4, 7, 3, 0, 16);
-    collisionView_drawBoxFace(6, 5, 1, 2, 17);
+    dlWriteU16(24);
+    collisionView_drawBoxFace(7, 6, 2, 3, COLLISION_COLOR_BOX);
+    collisionView_drawBoxFace(5, 4, 0, 1, COLLISION_COLOR_BOX + 1);
+    collisionView_drawBoxFace(3, 2, 1, 0, COLLISION_COLOR_BOX + 2);
+    collisionView_drawBoxFace(4, 5, 6, 7, COLLISION_COLOR_BOX + 3);
+    collisionView_drawBoxFace(4, 7, 3, 0, COLLISION_COLOR_BOX + 4);
+    collisionView_drawBoxFace(6, 5, 1, 2, COLLISION_COLOR_BOX + 5);
 }
 
 // .text:0x000019AC size:0x24C
@@ -417,7 +421,7 @@ void collisionView_draw(void) {
     u32 size;
     u32 i;
     DlPrim **item;
-    struct { Vec a; Vec b; } span;
+    Vec hit[2]; // the point, then the end of its normal
 
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetCopyClear(gCollisionClearColor, 0xFFFFFF);
@@ -435,12 +439,12 @@ void collisionView_draw(void) {
     GXSetNumTexGens(0);
     GXSetNumTevStages(1);
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
-    GXLoadPosMtxImm(gStadiumView.mtx, 0);
-    item = gStadiumView.list->prims;
+    GXLoadPosMtxImm(gStadiumView.view, GX_PNMTX0);
+    item = gStadiumView.collision->prims;
     GDInitGDLObj(&gStadiumView.gdl, gStadiumView.dlBuf, DL_BUFFER_SIZE);
     __GDCurrentDL = &gStadiumView.gdl;
     if (gStadiumView.selected < 0) {
-        for (i = 0; i < gStadiumView.count; i++) {
+        for (i = 0; i < gStadiumView.boxCount; i++) {
             collisionView_drawPrims(*item++);
         }
         collisionView_drawSegment(gCollisionRay);
@@ -448,12 +452,12 @@ void collisionView_draw(void) {
         collisionView_drawPrims(item[gStadiumView.selected]);
         collisionView_drawSegment(gCollisionRay);
         if (gStadiumView.showBoxes != 0) {
-            collisionView_drawBox((f32 *)gStadiumView.list->boxes, gStadiumView.selected);
+            collisionView_drawBox(gStadiumView.collision->boxes, gStadiumView.selected);
         }
     }
-    if (collisionView_raycast((Vec *)gCollisionRay, &span.a) != 0) {
-        PSVECAdd(&span.a, &span.b, &span.b);
-        collisionView_drawSegment((f32 *)&span.a);
+    if (collisionView_raycast(gCollisionRay, hit) != 0) {
+        PSVECAdd(&hit[0], &hit[1], &hit[1]);
+        collisionView_drawSegment(hit);
     }
     GDPadCurr32();
     size = gStadiumView.gdl.pDisplayListData - gStadiumView.gdl.begin;

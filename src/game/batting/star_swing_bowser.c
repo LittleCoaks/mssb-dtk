@@ -20,7 +20,7 @@ void bowserStarSwing_spawnTrail(void) {
     VecXYZ delta;
     int effectIndex;
 
-    if (g_GameLogic.bOD_framesInLiveBallScene >= 0) {
+    if (g_GameLogic.framesInLiveBallScene >= 0) {
         effectIndex = 2;
     } else {
         effectIndex = g_Ball.framesSinceHit > 0;
@@ -29,7 +29,7 @@ void bowserStarSwing_spawnTrail(void) {
     PSVECSubtract((Vec*)&g_SceneEffects.starEffectPrevPos, (Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta);
     if (PSVECMag((Vec*)&delta)) {
         bowserStarSwingEmitters[effectIndex].texture = g_SceneEffects.texture;
-        if (lbl_80366158.animationsFrozen == FALSE) {
+        if (g_System.animationsFrozen == FALSE) {
             spawnBallTrailParticles((Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta, (u8*)&bowserStarSwingEmitters[effectIndex]);
         }
     }

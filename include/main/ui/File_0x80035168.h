@@ -7,6 +7,6 @@
 /* The 2D UI draw pass: walks menuGraphicsStructures[uiDrawLoopStart ..
  * uiDrawLoopEnd), steps each record's frame by rate per playMode, draws it,
  * then runs the text pass. */
-void maybeProcessUIUpdates(void);
+void updateAndDrawUIRecords(void);
 
 #endif // !__UI_FILE_0X80035168_H_

@@ -50,6 +50,6 @@ typedef struct SystemState {
 #endif
 } SystemState; // size 0x30, 0x28 in GYQJ01
 
-extern SystemState lbl_80366158;
+extern SystemState g_System;
 
 #endif // !__SYSTEM_SYSTEM_STATE_H_

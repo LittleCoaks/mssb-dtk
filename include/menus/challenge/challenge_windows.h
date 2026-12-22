@@ -3,20 +3,20 @@
 
 #include "mssbTypes.h"
 
-void fn_2_37D98(void);
-void fn_2_37F04(void);
-void fn_2_380B0(void);
-void fn_2_381A8(void);
-void fn_2_382A0(void);
-void fn_2_38538(void);
-void fn_2_38824(void);
-void fn_2_38A40(void);
+void challenge_endingTextTask(void);
+void challenge_useUpShopItemTask(void);
+void menuMessage_showPortraitTask(void);
+void menuMessage_hidePortraitTask(void);
+void menuMessage_hideAccentsTask(void);
+void menuMessage_closeWindowsTask(void);
+void menuMessage_showAccentsTask(void);
+void menuMessage_openWindowsTask(void);
 void fn_2_38C14(void);
-void fn_2_38D44(void);
-void fn_2_38EA8(void);
-void fn_2_38F48(void);
+void challenge_showNewStarsNoticeTask(void);
+void challenge_recordDifficultyCleared(void);
+void challenge_showDifficultyUnlockedTask(void);
 void fn_2_391B4(void);
-void fn_2_39408(void);
+void menuMessage_yesNoTask(void);
 void fn_2_397AC(void);
 
 #endif // !__MENUS_CHALLENGE_CHALLENGE_WINDOWS_H_

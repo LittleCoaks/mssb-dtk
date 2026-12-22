@@ -5,17 +5,25 @@
 
 typedef struct MenuCursors {
 #if VERSION >= VERSION_US
-    /* 0x00 */ s32 _00[4];
+    /* 0x00 */ s32 mainMenu;       // also the two-choice prompt's cursor (0 or 1)
+    /* 0x04 */ s32 mainMenuPrev;   // also the prompt's frames until it closes by itself
+    /* 0x08 */ s32 options[2];     // options screen; only cleared
 #else
-    /* 0x00 */ s32 _00[5];
+    s32 mainMenu;
+    s32 promptTimer; // the USA release keeps it in mainMenuPrev
+    s32 mainMenuPrev;
+    s32 options[2];
 #endif
     /* 0x10 */ s32 captain[4];     // per captain slot: index into mapCaptainCursorPositionToCharID
     /* 0x20 */ s32 grid[2];        // per team: character grid cursor (CHAR_ID)
-    /* 0x28 */ s32 _28[7];
-    /* 0x44 */ s32 stadium;        // stadium select
+    /* 0x28 */ s32 _28[2];
+    /* 0x30 */ s32 rosterCursor[2]; // per team: team * 11 + 2 + roster slot. Only read, by the model loader in its character select mode; no writer found
+    /* 0x38 */ s32 _38[3];
+    /* 0x44 */ s32 stadium;        // stadium select; the difficulty on the challenge difficulty screen
     /* 0x48 */ s32 _48;
     /* 0x4C */ s32 cpuDifficulty;  // character select, 0-3
-    /* 0x50 */ s32 _50[2];
+    /* 0x50 */ s32 challengeSaveFile; // challenge save select: file 0-2
+    /* 0x54 */ s32 challengeFileAction; // challenge save select: row 0-5 of the selected file's menu
 } MenuCursors; // size: 0x58
 
 /* The two team-select work areas in the menus REL bss:
@@ -35,9 +43,9 @@ typedef struct MenuCursors {
 #define CSS_WORK_LINEUP_CURSOR_PREV           0x08 /* s32[2]: lineup cursor before the last move; the move animations copy the cursor here */
 #define CSS_WORK_PRESET_LINEUP                0x10 /* s32[2]: challenge: which challengeRosters lineup (1-3) loads by default */
 #define CSS_WORK_GRID_CURSOR_PREV             0x20 /* s32[2]: menuCursors[8 + team] (the grid cursor) before it last moved */
-#define CSS_WORK_CHALLENGE_FILE_LOAD_DONE     0x28 /* u8[4]: cssUnloadScreen, challenge: each file-load step done */
-#define CSS_WORK_CHALLENGE_MUSIC_RESTARTED    0x2C /* u8: cssUnloadScreen, challenge: menu music restart finished */
-#define CSS_WORK_CHALLENGE_MUSIC_STEP         0x2D /* u8: cssUnloadScreen, challenge: 0 start the restart, 1 wait for it */
+#define CSS_WORK_CHALLENGE_FILE_LOAD_DONE     0x28 /* u8[4]: css_loadScreen, challenge: each file-load step done */
+#define CSS_WORK_CHALLENGE_MUSIC_RESTARTED    0x2C /* u8: css_loadScreen, challenge: menu music restart finished */
+#define CSS_WORK_CHALLENGE_MUSIC_STEP         0x2D /* u8: css_loadScreen, challenge: 0 start the restart, 1 wait for it */
 #define CSS_WORK_RETURN_TO_CAPTAIN_SELECT     0x2E /* u8: cssChangeScreens: nonzero goes back to captain select (screen 9) */
 #define CSS_WORK_CPU_DIFFICULTY_STEP          0x33 /* u8: cssSelectCPUDifficulty: 0 open the menu, 1 input (css_moveDifficultyCursor), 2 finish */
 #define CSS_WORK_CPU_DIFFICULTY_MENU_OPENED   0x34 /* u8: gates the one-time CPU_DIFFICULTY_OPEN process */
@@ -47,7 +55,7 @@ typedef struct MenuCursors {
 #define CSS_WORK_RESERVED_OTHER_GRID_CHAR     0x3B /* u8[2]: cssRandomFillRoster: the other team's grid character was marked taken */
 #define CSS_WORK_CHALLENGE_ROSTER_LOCKED      0x3F /* u8: challenge: no grid character free; B and the lineup are locked */
 #define CSS_WORK_ON_CHARACTER_GRID            0x41 /* u8[2]: the team's cursor is on the character grid, not the lineup */
-#define CSS_WORK_RANDOM_FILL_AFTER_CLEAR      0x43 /* u8[2]: fn_2_5184: run cssRandomFillRoster once the clear animation ends */
+#define CSS_WORK_RANDOM_FILL_AFTER_CLEAR      0x43 /* u8[2]: css_randomFillOrClearRoster: run cssRandomFillRoster once the clear animation ends */
 #define CSS_WORK_Z_MENU_OPEN                  0x45 /* u8[2]: Z menu shown (both screens) */
 #define CSS_WORK_Z_MENU_PAGE                  0x47 /* u8[2]: E(u8, Z_MENU_PAGE) */
 #define CSS_WORK_Z_MENU_PAGE_DRAWN            0x49 /* u8[2]: the page draw functions ran their setup */
@@ -57,9 +65,9 @@ typedef struct MenuCursors {
 #define CSS_WORK_ROSTER_CLEAR_PENDING         0x52 /* u8[2]: Y (clear roster) pressed; input ignored until the clear animation ends */
 #define CSS_WORK_ROSTER_CLEAR_ANIMATING       0x54 /* u8[2]: clear animation running */
 #define CSS_WORK_LEAVING_SCREEN               0x56 /* u8: set on every back-out path */
-#define CSS_WORK_CHALLENGE_STADIUM_MAX_CURSOR 0x57 /* u8: stadium select, challenge: highest selectable stadium */
+#define CSS_WORK_CHALLENGE_MAX_DIFFICULTY 0x57 /* u8: challenge difficulty screen: highest selectable difficulty */
 #define CSS_WORK_STADIUM_CHOSEN               0x58 /* u8: stadium select: a valid pick was made */
-#define CSS_WORK_LINEUP_EDIT_MODE             0x59 /* u8[2]: R: fielding-position editor (fn_2_3624) has the input */
+#define CSS_WORK_LINEUP_EDIT_MODE             0x59 /* u8[2]: R: fielding-position editor (css_updateLineupEditor) has the input */
 #define CSS_WORK_SWAP_SOURCE_SELECTED         0x5F /* u8[2]: lineup editor: first A pick made */
 #define CSS_WORK_SWAP_SOURCE_POSITION         0x61 /* s8[2]: E(s8, FIELDING_POSITION) first A pick; FIELDING_POSITION_NONE when unset */
 #define CSS_WORK_ENTER_LINEUP_EDIT_AFTER_MOVE 0x63 /* u8[2]: R on the random button: enter the editor once the cursor move ends */
@@ -67,7 +75,7 @@ typedef struct MenuCursors {
 
 /* CSS_WORK_LINEUP_CURSOR values besides the fielding positions 0-8. */
 #define CSS_LINEUP_CURSOR_DONE   9  /* the DONE button: A readies the team */
-#define CSS_LINEUP_CURSOR_RANDOM 10 /* the random-fill / clear button (fn_2_5184) */
+#define CSS_LINEUP_CURSOR_RANDOM 10 /* the random-fill / clear button (css_randomFillOrClearRoster) */
 
 /* For files that declare cssWork as u8[]: the lineup cursor and its previous
  * value. The original code uses both the byte-offset form and the s32-array
@@ -109,7 +117,7 @@ typedef struct CssWork {
     /* 0x2C */ u8 challengeMusicRestarted;
     /* 0x2D */ u8 challengeMusicStep;
     /* 0x2E */ u8 returnToCaptainSelect;
-    /* 0x2F */ u8 _2F[2];               // only read (fn_2_9F70), as an index into presetLineup
+    /* 0x2F */ u8 portTeam[2];          // per port: index into presetLineup and inMemRoster. Never set, so 0
     /* 0x31 */ u8 _31[2];
     /* 0x33 */ u8 cpuDifficultyStep;    // 0 open, 1 input, 2 finish
     /* 0x34 */ u8 cpuDifficultyMenuOpened;
@@ -128,12 +136,12 @@ typedef struct CssWork {
     /* 0x49 */ u8 zMenuPageDrawn[2];
     /* 0x4B */ u8 zMenuActive[2];
     /* 0x4D */ u8 zMenuCharID[2];       // CHAR_ID, compared unsigned
-    /* 0x4F */ u8 _4F;                  // set when both 2P teams confirm; never read
+    /* 0x4F */ u8 bothTeamsConfirmed; // set when both 2P teams confirm; never read
     /* 0x50 */ u8 variantChanged[2];
     /* 0x52 */ u8 rosterClearPending[2];
     /* 0x54 */ u8 rosterClearAnimating[2];
     /* 0x56 */ u8 leavingScreen;
-    /* 0x57 */ u8 challengeStadiumMaxCursor;
+    /* 0x57 */ u8 challengeMaxDifficulty; // highest selectable challenge difficulty (0-3)
     /* 0x58 */ u8 stadiumChosen;
     /* 0x59 */ u8 lineupEditMode[2];
     /* 0x5B */ u8 _5B[0x5F - 0x5B];
@@ -166,7 +174,7 @@ typedef struct CapSelectState {
     /* 0x2B */ u8 _2B[2];
     /* 0x2D */ u8 modelSlotCount;       // 1 challenge, 2 captain select, 4 character select
     /* 0x2E */ u8 teamConfirmed[2];
-    /* 0x30 */ u8 _30[2];
+    /* 0x30 */ u8 fillRosterWithCaptain[2]; // css_backupRosterStats: every roster slot becomes the captain. Only ever cleared
     /* 0x32 */ u8 _32;                  // set and cleared with modelLoadDone; never read
     /* 0x33 */ u8 _33[0x40 - 0x33];
     /* 0x40 */ u8 modelAnimSettled[2];  // indexed up to modelSlotCount (4 on the CSS runs into modelLoadQueued)
@@ -191,5 +199,37 @@ typedef struct CaptainLoadFlags {
     /* 0x0 */ u8 leaving; // set before every captain/character-select exit; the model-load tasks then remove themselves
     /* 0x1 */ u8 loading; // set while a captain model loads (captainSelectLoad_transferModel)
 } CaptainLoadFlags;       // size: 0x2
+
+/* lbl_803CBBC4[0]: what the challenge captain overlay (captain_select_overlay.c)
+ * or the challenge difficulty screen (stadium_select_ui.c) is doing. */
+typedef enum CHALLENGE_SELECT_STATE {
+    CHALLENGE_CAPTAIN_SHOW = 1,
+    CHALLENGE_CAPTAIN_HIDE = 2,
+    CHALLENGE_CAPTAIN_CHANGE = 3,
+    CHALLENGE_CAPTAIN_EXIT = 71, // same as HIDE; never set
+    CHALLENGE_DIFFICULTY_ENTER = 0x5D,
+    CHALLENGE_DIFFICULTY_CURSOR_MOVE = 0x5E,
+    CHALLENGE_DIFFICULTY_IDLE = 0x5F,
+    CHALLENGE_DIFFICULTY_CLOSE = 0x60,
+    CHALLENGE_DIFFICULTY_SLIDE_OUT = 0x61,
+} CHALLENGE_SELECT_STATE;
+
+/* Byte indexes of lbl_803CBBC4, which runs those two screens' animations. */
+enum {
+    CHALLENGE_SELECT_STATE_INDEX = 0, // CHALLENGE_SELECT_STATE
+    CHALLENGE_SELECT_PREV_CURSOR = 1,
+    CHALLENGE_SELECT_ANIM_STARTED = 2,
+    CHALLENGE_SELECT_ANIM_PLAYING = 3,
+    CHALLENGE_SELECT_REMOVE = 4,   // request: remove the scene
+    CHALLENGE_SELECT_REMOVED = 5,  // the scene has been removed
+};
+
+/* Byte indexes of lbl_803CBCD8. */
+enum {
+    STADIUM_SELECT_ROULETTE = 0,       // the random stadium pick is running
+    STADIUM_SELECT_ROULETTE_MOVES = 1, // cursor moves left in it
+    STADIUM_SELECT_REMOVE_SCENE = 4,   // request
+    STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY = 5, // request, captain_select_overlay.c
+};
 
 #endif // !__MENUS_CHARACTER_SELECT_CSS_WORK_H_

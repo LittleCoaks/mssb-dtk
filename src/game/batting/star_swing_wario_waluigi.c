@@ -80,7 +80,7 @@ void garlicStarSwing_update(void) {
         removeCurrentDrawingItem();
         return;
     }
-    if (lbl_80366158.animationsFrozen != 0) {
+    if (g_System.animationsFrozen != 0) {
         return;
     }
     if (node->stage == 0 && g_Ball.warioWaluGarlicIsActive != 0) {
@@ -92,7 +92,7 @@ void garlicStarSwing_update(void) {
         return;
     }
     if (node->stage == 0) {
-        effectIndex = g_GameLogic.bOD_framesInLiveBallScene >= 0;
+        effectIndex = g_GameLogic.framesInLiveBallScene >= 0;
     } else if (node->stage == 1) {
         node->stage = 2;
         effectIndex = 2;

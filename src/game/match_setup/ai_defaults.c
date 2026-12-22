@@ -25,16 +25,16 @@ static inline void setHighUrgencySituationTracker(void) {
         runners++;
     }
 
-    if (g_Scores._pad_AC >= 4 && g_Scores.halfInning != 0 && runners != 0) {
-        if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total + runners >
-            g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total) {
+    if (g_Scores.inningPhase >= 4 && g_Scores.halfInning != 0 && runners != 0) {
+        if (g_Scores.scores[g_GameLogic.battingTeamIsHome].total + runners >
+            g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total) {
             g_AiLogic.unused_highUrgencySituationTracker = 4;
             return;
         }
     }
-    if (g_Scores._pad_AC >= 3 && runners != 0) {
-        scoreA = g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total;
-        scoreB = g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total;
+    if (g_Scores.inningPhase >= 3 && runners != 0) {
+        scoreA = g_Scores.scores[g_GameLogic.battingTeamIsHome].total;
+        scoreB = g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total;
         if (scoreA < scoreB && scoreA + runners >= scoreB) {
             g_AiLogic.unused_highUrgencySituationTracker = 3;
             return;
@@ -44,8 +44,8 @@ static inline void setHighUrgencySituationTracker(void) {
             return;
         }
     }
-    if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total + 5 <
-        g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total) {
+    if (g_Scores.scores[g_GameLogic.battingTeamIsHome].total + 5 <
+        g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total) {
         g_AiLogic.unused_highUrgencySituationTracker = 0;
     }
 }
@@ -54,8 +54,8 @@ static inline void setHighUrgencySituationTracker(void) {
 void setDefaultAIValues(void) {
     int i;
 
-    g_AiLogic.aIDifficultyMultiplierArray[0] = (f32)g_AiLogic._46 / 255.0f;
-    g_AiLogic.aIDifficultyMultiplierArray[1] = (f32)g_AiLogic._47 / 255.0f;
+    g_AiLogic.aIDifficultyMultiplierArray[0] = (f32)g_AiLogic.aiLevelScaled[0] / 255.0f;
+    g_AiLogic.aIDifficultyMultiplierArray[1] = (f32)g_AiLogic.aiLevelScaled[1] / 255.0f;
     setHighUrgencySituationTracker();
     pitcherAINewBatter();
     batterAIPlanNextPitch();

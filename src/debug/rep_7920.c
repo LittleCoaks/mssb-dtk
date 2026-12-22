@@ -1,54 +1,54 @@
 #include "debug/rep_7920.h"
 #include "header_rep_data.h"
 
-RepRef lbl_1_common_bss_4C6F8[5];
-RepSlot lbl_1_common_bss_4BC30[0x55];
-u8 lbl_1_data_108E0[2] = {TRUE, TRUE};
+MorphTrack gHandTrackRefs[5];
+MorphTrackState gHandTrackSlots[0x55];
+u8 gHandTrackFirstUse[2] = {TRUE, TRUE};
 /* MWCC lays .bss out in reverse declaration order: 47050 must be declared last. */
-static u16 lbl_1_bss_47052;
-static u16 lbl_1_bss_47050;
+static u16 gLastHandTrackDuration;
+static u16 gLastHandTrackKeyCount;
 
 // .text:0x00026C2C size:0xFC
-RepSlot *fn_1_26C2C(RepSrc *src, s32 idx) {
+MorphTrackState *handTrack_init(MorphTrack *src, s32 idx) {
     if (src == NULL) {
         return NULL;
     }
-    if (lbl_1_data_108E0[0] != FALSE) {
-        lbl_1_data_108E0[0] = FALSE;
+    if (gHandTrackFirstUse[0] != FALSE) {
+        gHandTrackFirstUse[0] = FALSE;
     }
-    fn_1_26B7C(&lbl_1_common_bss_4BC30[idx]);
-    lbl_1_common_bss_4BC30[idx].a = src->a;
-    lbl_1_common_bss_4BC30[idx].b = src->b;
-    lbl_1_common_bss_4BC30[idx].c = src->c;
-    lbl_1_bss_47052 = src->a;
-    lbl_1_bss_47050 = src->b;
-    return &lbl_1_common_bss_4BC30[idx];
+    handTrack_reset(&gHandTrackSlots[idx]);
+    gHandTrackSlots[idx].track.duration = src->duration;
+    gHandTrackSlots[idx].track.keyCount = src->keyCount;
+    gHandTrackSlots[idx].track.keys = src->keys;
+    gLastHandTrackDuration = src->duration;
+    gLastHandTrackKeyCount = src->keyCount;
+    return &gHandTrackSlots[idx];
 }
 
 // .text:0x00026BFC size:0x30
-RepRef *fn_1_26BFC(RepSrc *src, s32 idx) {
-    RepRef *ref = &lbl_1_common_bss_4C6F8[idx];
-    ref->a = src->a;
-    ref->b = src->b;
-    ref->next = &src->c;
+MorphTrack *handTrack_setRef(MorphTrack *src, s32 idx) {
+    MorphTrack *ref = &gHandTrackRefs[idx];
+    ref->duration = src->duration;
+    ref->keyCount = src->keyCount;
+    ref->keys = (MorphKey *)&src->keys; // the address of the pointer, not the keys
     return ref;
 }
 
 // .text:0x00026B7C size:0x80
-void fn_1_26B7C(RepSlot *slot) {
-    slot->x = 0.0f;
-    slot->y = 1.0f;
-    slot->unk8 = 1;
-    slot->unkA = 0;
-    slot->unkC = 0;
-    slot->unkE = -1;
-    slot->unk10 = 1;
-    slot->unk14 = 0;
-    slot->flags.flagA = 1;
-    if (slot != NULL) {
-        slot->flags.flagB = 3;
+void handTrack_reset(MorphTrackState *track) {
+    track->time = 0.0f;
+    track->speed = 1.0f;
+    track->s08 = 1;
+    track->trackIndex = 0;
+    track->keyIndex = 0;
+    track->loopsLeft = -1;
+    track->b10 = 1;
+    track->w14 = 0;
+    track->active = 1;
+    if (track != NULL) {
+        track->dirtyBuffers = 3;
     }
-    if (slot != NULL) {
-        slot->flags.flagC = 3;
+    if (track != NULL) {
+        track->newKeyBuffers = 3;
     }
 }

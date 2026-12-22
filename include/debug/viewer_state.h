@@ -16,24 +16,9 @@ typedef union ViewerResetState {
 extern ViewerResetState lbl_1_common_bss_47698;
 
 typedef struct SndTestState {
-    /*0x00*/ u8 listener[0xC];
-    /*0x0C*/ SND_FVECTOR pos;
-    /*0x18*/ u8 pad18[4];
-    /*0x1C*/ SND_FVECTOR dir;
-    /*0x28*/ SND_FVECTOR heading;
-    /*0x34*/ u8 pad34[0xC];
-    /*0x40*/ SND_FVECTOR up;
-    /*0x4C*/ u8 pad4C[0x3C];
-    /*0x88*/ f32 volume;
-    /*0x8C*/ u8 pad8C[4];
-    /*0x90*/ u8 emitter[0x10];
-    /*0xA0*/ SND_FVECTOR emitPos;
-    /*0xAC*/ SND_FVECTOR emitDir;
-    /*0xB8*/ u8 padB8[4];
-    /*0xBC*/ f32 emitVolume;
-    /*0xC0*/ u8 padC0[0x20];
-    /*0xE0*/ u8 active;
-    /*0xE1*/ u8 padE1[3];
+    /*0x00*/ SND_LISTENER listener;
+    /*0x90*/ SND_EMITTER emitter;
+    /*0xE0*/ E(u8, BOOL) active; // the listener and the emitter have been added
 } SndTestState; // size 0xE4
 
 typedef struct SndTestListenerParams {
@@ -66,6 +51,6 @@ typedef union SoundTestSelection {
     s8 storage[0x21B8];
 } SoundTestSelection;
 
-extern SoundTestSelection lbl_1_common_bss_49A78;
+extern SoundTestSelection gSndTestSelection;
 
 #endif // !__DEBUG_VIEWER_STATE_H_

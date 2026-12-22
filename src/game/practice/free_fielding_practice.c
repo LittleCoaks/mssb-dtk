@@ -3,6 +3,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_freeFieldingPractice
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/practice/guided_practice.h"
 #include "game/match_setup/match_main.h"
 #include "game/match_setup/match_flow.h"
 #include "game/pitching/pitcher.h"
@@ -11,44 +12,39 @@
 #include "game/fielding/fielder.h"
 #include "main/model/File_0x80014d4c.h"
 #include "HugeAnimStruct.h"
+#include "game/match_setup/match_transitions.h"
+#include "game/practice/practice_menu.h"
+#include "game/math/saturating_increment.h"
+#include "main/model/File_0x8001594c.h"
 
-extern u8 animRelated[0x124];
-extern u8 constantList[0x1C];
-extern s16 practiceFrameConsts;
+extern u8 g_MatchHudState[0x124];
 
-extern void fn_80011BE4(int arg0);
-extern void matchTransitionFunction2(void);
-extern void practiceRelatedReset(void);
-extern void practice_loadCharacter(int arg0, int arg1, int arg2, int arg3);
-extern BOOL practice_loadAllGraphics(int team);
-extern BOOL practice_relatedToSettingCharacters(void);
-extern void setTutorialState(int state);
-extern void updatePracticeTransitionState(int state);
+extern void releaseAnimObject(int index);
 
 void freeFieldingPracticeControl(void) {
     switch (g_Practice.tutorialState) {
-    case TUTORIAL_STATE_0:
-        freeFieldingPracticeSwitcher();
+    case TUTORIAL_STATE_LOADING:
+        freeFieldingPracticeSetup();
         break;
-    case TUTORIAL_STATE_3:
-        unused_matchSimulationRelated();
+    case TUTORIAL_STATE_PLAYER_CONTROL:
+        freeFieldingPracticeRunFrame();
         break;
     }
 }
 
-void freeFieldingPracticeSwitcher(void) {
+void freeFieldingPracticeSetup(void) {
     switch (g_Practice.practiceState) {
     case PRACTICE_STATE_0:
         HUGE_ANIM_FLAG(0x2D77) = 0;
         HUGE_ANIM_FLAG(0x2D7B) = 0;
         HUGE_ANIM_FLAG(0x2D7C) = 0;
-        animRelated[0x9C] = 0;
+        g_MatchHudState[0x9C] = 0;
         g_Practice.characterLoadStarted = 0;
         g_Practice.completionMenuActive = 0;
         hugeAnimStruct._307D = 0;
         freeFieldingPracticeLoadCharacters();
         fieldingPractice_resetMem();
-        fn_80011BE4(9);
+        releaseAnimObject(9);
         updatePracticeTransitionState(PRACTICE_STATE_1);
         break;
     case PRACTICE_STATE_1:
@@ -62,7 +58,7 @@ void freeFieldingPracticeSwitcher(void) {
         }
         break;
     case PRACTICE_STATE_3: {
-        int team = g_GameLogic.homeTeamBattingInd_fieldingTeam;
+        int team = g_GameLogic.battingTeamIsHome;
         int batting = g_GameLogic.teamBatting;
         int batter = g_GameLogic.currentBatterPerTeam[team];
         CharacterStats (*row)[PLAYERS_PER_TEAM];
@@ -70,13 +66,13 @@ void freeFieldingPracticeSwitcher(void) {
         row = inMemRoster;
         row += batting;
         batter = g_GameLogic.battingOrderAndPositionMapping[team][batter][0];
-        if (loadSomethingFromDiskAtBeginningOfAB1((*row)[batter].stats.CharID)) {
+        if (preloadBatterAnimBank((*row)[batter].stats.CharID)) {
             updatePracticeTransitionState(PRACTICE_STATE_4);
         }
         break;
     }
     case PRACTICE_STATE_4:
-        if (practice_relatedToSettingCharacters()) {
+        if (practice_loadCharacterVoices()) {
             updatePracticeTransitionState(PRACTICE_STATE_7);
         }
         break;
@@ -84,12 +80,12 @@ void freeFieldingPracticeSwitcher(void) {
     case PRACTICE_STATE_6:
         break;
     case PRACTICE_STATE_7:
-        practiceRelatedReset();
+        practice_finishLoading();
         g_GameLogic.freeFieldingPracticeInd = 1;
         g_GameLogic.TeamStars[0] = 5;
         g_GameLogic.TeamStars[1] = 5;
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
-        setTutorialState(TUTORIAL_STATE_3);
+        setTutorialState(TUTORIAL_STATE_PLAYER_CONTROL);
         break;
     }
 }
@@ -101,11 +97,11 @@ void freeFieldingPracticeLoadCharacters(void) {
 
     i = 0;
     do {
-        practice_loadCharacter(0, i, constantList[i + 9], -1);
+        practice_loadCharacter(0, i, practiceLineupCharIDs[i + 9], -1);
         if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_FIELDING) {
-            practice_loadCharacter(1, i, constantList[i + 0x12], -1);
+            practice_loadCharacter(1, i, practiceLineupCharIDs[i + 0x12], -1);
         } else {
-            practice_loadCharacter(1, i, constantList[i], -1);
+            practice_loadCharacter(1, i, practiceLineupCharIDs[i], -1);
         }
         i++;
     } while (i < 9);
@@ -113,19 +109,19 @@ void freeFieldingPracticeLoadCharacters(void) {
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING) {
         slots = g_Minigame.selectSlots;
 
-        if (slots[g_Practice.homeAway].charID == CHAR_ID_LUIGI) {
+        if (slots[g_Practice.playerPort].charID == CHAR_ID_LUIGI) {
             practice_loadCharacter(0, 0, CHAR_ID_MARIO, -1);
         } else {
             practice_loadCharacter(0, 0, CHAR_ID_LUIGI, -1);
         }
-        practice_loadCharacter(1, 0, slots[g_Practice.homeAway].charID, g_Minigame.battingHandedness[g_Practice.homeAway]);
+        practice_loadCharacter(1, 0, slots[g_Practice.playerPort].charID, g_Minigame.battingHandedness[g_Practice.playerPort]);
     } else {
         BOOL found;
 
-        practice_loadCharacter(0, 0, g_Minigame.selectSlots[g_Practice.homeAway].charID, g_Minigame.battingHandedness[g_Practice.homeAway]);
+        practice_loadCharacter(0, 0, g_Minigame.selectSlots[g_Practice.playerPort].charID, g_Minigame.battingHandedness[g_Practice.playerPort]);
         found = FALSE;
         for (j = 1; j < 9; j++) {
-            if (g_Minigame.selectSlots[g_Practice.homeAway].charID == inMemRoster[0][j].stats.CharID) {
+            if (g_Minigame.selectSlots[g_Practice.playerPort].charID == inMemRoster[0][j].stats.CharID) {
                 practice_loadCharacter(0, j, CHAR_ID_SHYGUY_GREEN, -1);
                 found = TRUE;
                 break;
@@ -133,7 +129,7 @@ void freeFieldingPracticeLoadCharacters(void) {
         }
         if (!found) {
             for (j = 0; j < 9; j++) {
-                if (inMemRoster[1][j].stats.CharID == g_Minigame.selectSlots[g_Practice.homeAway].charID) {
+                if (inMemRoster[1][j].stats.CharID == g_Minigame.selectSlots[g_Practice.playerPort].charID) {
                     if (j == 0 || j == 1 || j == 8) {
                         practice_loadCharacter(1, j, CHAR_ID_DIDDY, -1);
                     } else if (j == 2 || j == 3 || j == 4) {
@@ -161,24 +157,24 @@ void fieldingPractice_resetMem(void) {
     g_GameLogic.autoFielding[1] = 0;
     g_GameLogic.batterAIInd[1] = 0;
     g_GameLogic.autoRunningInd[1] = 0;
-    g_Practice.aIEnabled = 0;
-    g_Practice.practiceBatterHandedness = 0;
+    g_Practice.pitcherAIInd = 0;
+    g_Practice.batterAIInd = 0;
     g_Practice.freePracticeInd_writeOnly = 0;
     g_Practice.freeFieldingInd_writeOnly = 0;
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING) {
-        g_Practice.aIEnabled = 1;
+        g_Practice.pitcherAIInd = 1;
         g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] = 1;
         g_Practice.freePracticeInd_writeOnly = 1;
-        g_GameLogic.pitcherAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] = 1;
+        g_GameLogic.pitcherAIInd[g_GameLogic.fieldingTeamIsHome] = 1;
         g_Practice.rosterID = 1;
-        g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] = 1;
-        g_GameLogic.autoFielding[g_GameLogic.awayTeamBattingInd_battingTeam] = 1;
+        g_GameLogic.teamAIInd[g_GameLogic.fieldingTeamIsHome] = 1;
+        g_GameLogic.autoFielding[g_GameLogic.fieldingTeamIsHome] = 1;
     } else {
-        g_Practice.practiceBatterHandedness = 1;
+        g_Practice.batterAIInd = 1;
         g_GameLogic.teamIsCPU[g_GameLogic.teamBatting] = 1;
         g_Practice.freeFieldingInd_writeOnly = 1;
-        g_GameLogic.batterAIInd[g_GameLogic.homeTeamBattingInd_fieldingTeam] = 1;
-        g_GameLogic.autoRunningInd[g_GameLogic.homeTeamBattingInd_fieldingTeam] = 1;
+        g_GameLogic.batterAIInd[g_GameLogic.battingTeamIsHome] = 1;
+        g_GameLogic.autoRunningInd[g_GameLogic.battingTeamIsHome] = 1;
     }
     g_Practice.frames_sincePracticeCompleted = 0;
     resetCount();
@@ -191,19 +187,11 @@ void fieldingPractice_resetMem(void) {
     g_GameLogic.currentBatterPerTeam[1] = 1;
 }
 
-void unused_matchSimulationRelated(void) {
+void freeFieldingPracticeRunFrame(void) {
     g_GameLogic.hudElementLoadingInd = 0;
-    g_GameLogic.hudLoadingRelated = 0;
-    if (g_Ball.totalFramesAtPlay < 0x7FFE) {
-        g_Ball.totalFramesAtPlay++;
-    } else {
-        g_Ball.totalFramesAtPlay = 0x7FFF;
-    }
-    if (g_Practice.frames_sinceMovedToFromMenu < 0xFFFE) {
-        g_Practice.frames_sinceMovedToFromMenu++;
-    } else {
-        g_Practice.frames_sinceMovedToFromMenu = 0xFFFF;
-    }
+    g_GameLogic.hudHiddenBetweenPlays = 0;
+    SATURATING_INCREMENT(g_Ball.totalFramesAtPlay);
+    SATURATING_INCREMENT_U16(g_Practice.frames_sinceMovedToFromMenu);
     switch (g_GameLogic.gameStatus) {
     case GAME_STATUS_DEFAULT:
         newPitch();
@@ -212,28 +200,27 @@ void unused_matchSimulationRelated(void) {
         atBatScreen();
         break;
     case GAME_STATUS_LIVE_BALL:
-        freePracticeSomething();
+        simulateLiveBallCore();
         break;
     case GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY:
         matchTransitionPrepareNextAB();
         if (g_GameLogic.framesInGameStatus == 1) {
-            practiceRelated();
+            freePractice_resetBetweenPlays();
         }
         break;
     case GAME_STATUS_TRANSITION:
         freeFieldingPracticeTransition();
         break;
     case GAME_STATUS_0xA:
-        fn_3_5CD24();
+        loadRunnersThenStartPlay();
         break;
     }
-    if (g_Practice.practiceLevel != 7 && g_Practice.practiceLevel != 6) {
+    if (g_Practice.practiceLevel != PRACTICE_LEVEL_FREE_FIELDING && g_Practice.practiceLevel != PRACTICE_LEVEL_FREE_BAT_AND_RUNNING) {
         g_BallsStrikesOuts.outs = 0;
     }
 }
 
-#pragma dont_inline on
-void practiceRelated(void) {
+void freePractice_resetBetweenPlays(void) {
     int slots[4];
     int i;
     int j;
@@ -265,12 +252,11 @@ void practiceRelated(void) {
     if (g_BallsStrikesOuts.outs >= 3) {
         g_BallsStrikesOuts.outs = 0;
     }
-    g_Practice.guidedPracticeCompletionRelated = 0;
+    g_Practice.goalReachedInd = 0;
 }
-#pragma dont_inline reset
 
 void freeFieldingPracticeTransition(void) {
-    matchTransitionFunction2();
+    releaseRunnerActors();
     g_GameLogic.writeOnly_always0 = 0;
     g_GameLogic.writeOnly_always0_2 = 0;
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING) {
@@ -282,7 +268,7 @@ void freeFieldingPracticeTransition(void) {
 }
 
 void practice_startPitchAfter90Frames(void) {
-    if (g_Pitcher.currentStateFrameCounter > practiceFrameConsts) {
+    if (g_Pitcher.currentStateFrameCounter > practicePitchDelayFrames[0]) {
         pitcherAITransitionFromPrePitchToWindup(2);
     }
 }

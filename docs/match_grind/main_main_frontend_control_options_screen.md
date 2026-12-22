@@ -7,4 +7,4 @@ Status: complete
 - gameSetUpStep currentCharacterSelectProcess codes 0x30 and 0x2C have no CHAR_SELECT_PROCESS names.
 - menuNumber[0], [8] and [9] hold the 0x14 and 0x6 values. These look like a menu-id enum, which the repo does not define.
 - g_d_GameSettings._06 compared with 2 ("in game" per its comment) has no enum.
-- sndFXRelated ids (0x8, 0x4, 0x200), the sndFXStartEx id 0x1B7 and its pan 0x3F are literals. No SND_FXID names found.
+- playMenuInputSound ids (0x8, 0x4, 0x200), the sndFXStartEx id 0x1B7 and its pan 0x3F are literals. No SND_FXID names found.

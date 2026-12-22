@@ -279,7 +279,7 @@ typedef enum _BALL_ZONE {
     /* 0xFF */ BALL_ZONE_NONE = 0xFF,
 } BALL_ZONE;
 
-/* g_Ball.hitClassification1 (classifyHitTrajectoryOrHitAnimRelated): from the hit's angles. */
+/* g_Ball.hitTrajectory (classifyHit): from the hit's angles. */
 typedef enum _HIT_TRAJECTORY {
     /* 0 */ HIT_TRAJECTORY_GROUNDER,
     /* 1 */ HIT_TRAJECTORY_LINE_DRIVE,
@@ -289,7 +289,7 @@ typedef enum _HIT_TRAJECTORY {
     /* 5 */ HIT_TRAJECTORY_FOUL_FLY,
 } HIT_TRAJECTORY;
 
-/* g_Ball.hitClassification2 (classifyHitTrajectoryOrHitAnimRelated): where/how the ball will be played. */
+/* g_Ball.hitPlayType (classifyHit): where/how the ball will be played. */
 typedef enum _HIT_PLAY_TYPE {
     /* 1 */ HIT_PLAY_TYPE_SLOW_ROLLER = 1, // weak and short (< 70 horizontal power, < 10-14 m after 60 frames)
     /* 2 */ HIT_PLAY_TYPE_GROUNDER,        // grounder, or a short low liner
@@ -301,7 +301,7 @@ typedef enum _HIT_PLAY_TYPE {
     /* 8 */ HIT_PLAY_TYPE_FOUL_DEEP,       // foul landing > 60 m out
 } HIT_PLAY_TYPE;
 
-/* g_Ball.hitClassification3 (setHitClassification3): distance from home 60 frames after contact,
+/* g_Ball.hitSpeedClass (setHitSpeedClass): distance from home 60 frames after contact,
  * split by side; foul balls by side of the field. */
 typedef enum _HIT_SPEED_CLASS {
     /* 0 */ HIT_SPEED_CLASS_VERY_SLOW,      // < 3.5
@@ -309,7 +309,7 @@ typedef enum _HIT_SPEED_CLASS {
     /* 2 */ HIT_SPEED_CLASS_MEDIUM_1B_SIDE, // < 10, horizontal angle < 0x340
     /* 3 */ HIT_SPEED_CLASS_MEDIUM_CENTER,
     /* 4 */ HIT_SPEED_CLASS_MEDIUM_3B_SIDE, // horizontal angle >= 0x4C0
-    /* 5 */ HIT_SPEED_CLASS_FAST,           // hitClassification2 is an infield type
+    /* 5 */ HIT_SPEED_CLASS_FAST,           // hitPlayType is an infield type
     /* 6 */ HIT_SPEED_CLASS_FAST_OUTFIELD,
     /* 7 */ HIT_SPEED_CLASS_FOUL_1B_SIDE,
     /* 8 */ HIT_SPEED_CLASS_FOUL_3B_SIDE,

@@ -1,0 +1,125 @@
+#ifndef __MENUS_CHALLENGE_CHALLENGE_WORK_H_
+#define __MENUS_CHALLENGE_CHALLENGE_WORK_H_
+
+#include "mssbTypes.h"
+#include "game/challenge/challenge_items.h"
+#include "main/system/scene_task_list.h"
+#include "menus/challenge/challenge_star_missions.h"
+#include "menus/system/menu_work_buffer.h"
+
+// Shared by the Challenge mode menu files: the task node and the menu group flags. Other menus files declare menuWork and the menu table pointers with
+// other types, so each file declares them itself.
+
+// Result of a match or minigame (MenuWorkBuffer.eventResult).
+typedef enum ChallengeResult {
+    CHALLENGE_RESULT_NONE = -1,
+    CHALLENGE_RESULT_WIN = 0,
+    CHALLENGE_RESULT_LOSS = 1,
+    CHALLENGE_RESULT_DRAW = 2
+} ChallengeResult;
+
+// Which event ended and how (MenuWorkBuffer.resultKind).
+typedef enum ChallengeResultKind {
+    CHALLENGE_RESULT_KIND_MATCH_WIN = 0,
+    CHALLENGE_RESULT_KIND_MATCH_LOSS = 1,
+    CHALLENGE_RESULT_KIND_MATCH_DRAW = 2,
+    CHALLENGE_RESULT_KIND_MINIGAME_WIN = 3,
+    CHALLENGE_RESULT_KIND_MINIGAME_LOSS = 4,
+    CHALLENGE_RESULT_KIND_MINIGAME_DRAW = 5,
+    CHALLENGE_RESULT_KIND_BOWSERJR_WIN = 6,
+    CHALLENGE_RESULT_KIND_BOWSERJR_LOSS = 7,
+    CHALLENGE_RESULT_KIND_BOWSERJR_DRAW = 8,
+    CHALLENGE_RESULT_KIND_TOY_FIELD_WIN = 9,
+    CHALLENGE_RESULT_KIND_TOY_FIELD_LOSS = 10,
+    CHALLENGE_RESULT_KIND_TOY_FIELD_DRAW = 11
+} ChallengeResultKind;
+
+// MenuControl.sceneMode in Challenge mode: the event the game went to or returns from.
+typedef enum ChallengeSceneMode {
+    CHALLENGE_SCENE_NEW = 0,
+    CHALLENGE_SCENE_MATCH = 3,
+    CHALLENGE_SCENE_BOWSERJR = 4,
+    CHALLENGE_SCENE_MINIGAME = 5,
+    CHALLENGE_SCENE_TOY_FIELD = 6
+} ChallengeSceneMode;
+
+// Which pages challenge_showPostGameGrowthTask shows (MenuWorkBuffer.growthKind).
+typedef enum ChallengeGrowthKind {
+    CHALLENGE_GROWTH_JOINED_AND_STARS = 0,
+    CHALLENGE_GROWTH_STARS = 1,
+    CHALLENGE_GROWTH_NONE = 2 // the player quit the event
+} ChallengeGrowthKind;
+
+#define SHOW_GROUP(group) (largeMenuTable->flags[MENU_REQUEST_SHOW][group])
+#define HIDE_GROUP(group) (largeMenuTable->flags[MENU_REQUEST_HIDE][group])
+
+// Menu groups of the Challenge map screen. GYQJ01 has one yes/no group fewer, so the numbers after it are one lower.
+typedef enum ChallengeMapGroup {
+    MAP_GROUP_WINDOW_0 = 2,
+    MAP_GROUP_WINDOW_0_ARROW = 3,
+    MAP_GROUP_WINDOW_0_PORTRAIT = 4,
+    MAP_GROUP_WINDOW_0_ACCENT_0 = 5,
+    MAP_GROUP_WINDOW_0_ACCENT_1 = 6,
+    MAP_GROUP_WINDOW_0_ACCENT_2 = 7,
+    MAP_GROUP_WINDOW_1 = 8,
+    MAP_GROUP_WINDOW_1_ARROW = 9,
+    MAP_GROUP_WINDOW_1_ACCENT_0 = 10,
+    MAP_GROUP_WINDOW_1_ACCENT_1 = 11,
+    MAP_GROUP_WINDOW_1_ACCENT_2 = 12,
+    MAP_GROUP_HUD_PORTRAIT = 13,
+    MAP_GROUP_CHOICES = 14,
+    MAP_GROUP_PAUSE_MENU = 22,
+    MAP_GROUP_YES_NO_0 = 36,
+    MAP_GROUP_YES_NO_1 = US_JP(37, 36),
+    MAP_GROUP_YES_NO_2 = US_JP(38, 37),
+    MAP_GROUP_NEW_SUPERSTAR = US_JP(42, 41),
+    MAP_GROUP_SHOP = US_JP(43, 42),
+    MAP_GROUP_HUD_44 = US_JP(44, 43),
+    MAP_GROUP_HUD_COINS = US_JP(45, 44),
+    MAP_GROUP_HUD_HELD_ITEM = US_JP(46, 45),
+    MAP_GROUP_PLAYER_GROWTH = US_JP(50, 49),
+    MAP_GROUP_ITEM_HISTORY = US_JP(51, 50),
+    MAP_GROUP_GROWTH_PAGE_ARROWS = US_JP(52, 51),
+    MAP_GROUP_STAR_LIST = US_JP(53, 52),
+    MAP_GROUP_NEW_STARS_NOTICE = US_JP(54, 53),
+    MAP_GROUP_NEW_STAR_ITEM = US_JP(60, 59),
+    MAP_GROUP_WINDOW_0_TEXT = US_JP(61, 60),
+    MAP_GROUP_WINDOW_1_TEXT = US_JP(62, 61),
+    MAP_GROUP_CHOICE_TEXT = US_JP(63, 62)
+} ChallengeMapGroup;
+
+// Menu groups of the ending screen (ChallengeState.isEndingScene is set). The message window groups are
+// the same as on the map, except where these replace them.
+typedef enum ChallengeEndingGroup {
+    ENDING_GROUP_HARDEST_CLEAR_NOTICE = 1,
+    ENDING_GROUP_FIRST_CLEAR_NOTICE = 2,
+    ENDING_GROUP_CAPTAIN_UNLOCKED = 3,
+    ENDING_GROUP_NEW_SUPERSTAR = 4,
+    ENDING_GROUP_DIFFICULTY_UNLOCKED = 5,
+    ENDING_GROUP_TEAM = 6,
+    ENDING_GROUP_STAR_LIST = 7
+} ChallengeEndingGroup;
+
+// Menu groups of the opening screen (challenge_openingTask).
+typedef enum ChallengeOpeningGroup {
+    OPENING_GROUP_ANIM = 1,
+    OPENING_GROUP_TEXT_0 = 4,
+    OPENING_GROUP_TEXT_1 = 5
+} ChallengeOpeningGroup;
+
+// A scene task as the Challenge tasks use it: DrawingSceneStruct with its spare words named.
+typedef struct ChallengeTask {
+    /* 0x00 */ void (*func)(void);
+    /* 0x04 */ struct ChallengeTask *prev;
+    /* 0x08 */ struct ChallengeTask *next;
+    /* 0x0C */ struct ChallengeTask *parent;
+    /* 0x10 */ s16 childResult; // 0 while a child task runs, then the value the child left
+    /* 0x12 */ u16 priority;
+    /* 0x14 */ s16 timer;
+    /* 0x16 */ s16 arg;
+    /* 0x18 */ s16 accentStart[2]; // menuMessage_showAccentsTask: windows whose accent starts
+    /* 0x1C */ u8 _1C[0x28 - 0x1C];
+    /* 0x28 */ s8 phase;
+} ChallengeTask;
+
+#endif // !__MENUS_CHALLENGE_CHALLENGE_WORK_H_

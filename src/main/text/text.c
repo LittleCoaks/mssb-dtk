@@ -11,7 +11,7 @@
 
 /* A draw request passed to addDrawCallback; draw receives the entry itself. */
 typedef struct TextRenderEntry {
-    /* 0x0 */ s32 unk0;
+    /* 0x0 */ struct TextRenderEntry* next; // used by the draw callback list
     /* 0x4 */ void (*draw)(struct TextRenderEntry* entry);
     /* 0x8 */ s32 screen; // index into the screen layout tables
 } TextRenderEntry;
@@ -62,11 +62,11 @@ extern void playMenuSound(s32);
 extern u8 drawBufferIndex;
 extern void addDrawCallback(s32 arg0, void* arg1);
 
-void fn_8000F150(TextRenderEntry* entry);
+void drawDiscErrorScreen(TextRenderEntry* entry);
 
 /* Font metrics: widths and vertical offsets for the alternate (fixed-grid) and normal fonts, then the
  * control-code recolor table. */
-u8 lbl_800E8F60[0x65][4] = {
+u8 altFontWidths[0x65][4] = {
     { 8, 9, 9, 11 },
     { 11, 9, 9, 11 },
     { 11, 9, 9, 11 },
@@ -169,7 +169,7 @@ u8 lbl_800E8F60[0x65][4] = {
     { 11, 9, 9, 11 },
     { 11, 9, 9, 11 },
 };
-u8 lbl_800E90F4[0xCB][4] = {
+u8 fontWidths[0xCB][4] = {
     { 10, 9, 9, 22 },
     { 10, 9, 9, 22 },
     { 8, 9, 8, 22 },
@@ -374,7 +374,7 @@ u8 lbl_800E90F4[0xCB][4] = {
     { 16, 14, 13, 14 },
     { 15, 14, 12, 14 },
 };
-u8 lbl_800E9420[0x65][4] = {
+u8 altFontYOffsets[0x65][4] = {
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
@@ -477,7 +477,7 @@ u8 lbl_800E9420[0x65][4] = {
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
 };
-u8 lbl_800E95B4[0xCB][4] = {
+u8 fontYOffsets[0xCB][4] = {
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
@@ -682,12 +682,12 @@ u8 lbl_800E95B4[0xCB][4] = {
     { 3, 2, 1, 3 },
     { 0, 0, 0, 3 },
 };
-u32 lbl_800E98E0[10] = { 0x00000000, 0xFF15B100, 0xB8900000, 0xFF000000, 0x00990000, 0x0000FF00, 0x80000000, 0x33996600, 0x33339900, 0x00000000 };
-TextRenderEntry lbl_800E9908[2] = {
-    { 0, fn_8000F150, 0 },
-    { 0, fn_8000F150, 0 },
+u32 textRecolorTable[10] = { 0x00000000, 0xFF15B100, 0xB8900000, 0xFF000000, 0x00990000, 0x0000FF00, 0x80000000, 0x33996600, 0x33339900, 0x00000000 };
+TextRenderEntry discErrorDrawEntries[2] = {
+    { 0, drawDiscErrorScreen, 0 },
+    { 0, drawDiscErrorScreen, 0 },
 };
-u8 lbl_800E9920[0x3060] ATTRIBUTE_ALIGN(32) = {
+u8 discErrorTextureFile[0x3060] ATTRIBUTE_ALIGN(32) = {
     0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x60, 0x00, 0x00, 0x00, 0x40, 0x00, 0x12, 0x04, 0x00,
     0x00, 0x00, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x10, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -1463,7 +1463,7 @@ u8 lbl_800E9920[0x3060] ATTRIBUTE_ALIGN(32) = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
-s16 lbl_800EC980[180][3] ATTRIBUTE_ALIGN(32) = {
+s16 discErrorPositions[180][3] ATTRIBUTE_ALIGN(32) = {
     { 0, 0, -1 }, { 9, 0, -1 }, { 18, 0, -1 }, { 27, 0, -1 },
     { 36, 0, -1 }, { 45, 0, -1 }, { 54, 0, -1 }, { 63, 0, -1 },
     { 72, 0, -1 }, { 81, 0, -1 }, { 90, 0, -1 }, { 99, 0, -1 },
@@ -1510,7 +1510,7 @@ s16 lbl_800EC980[180][3] ATTRIBUTE_ALIGN(32) = {
     { 252, 72, -1 }, { 261, 72, -1 }, { 270, 72, -1 }, { 279, 72, -1 },
     { 288, 72, -1 }, { 297, 72, -1 }, { 306, 72, -1 }, { 315, 72, -1 },
 };
-u16 lbl_800ECDC0[94][2] ATTRIBUTE_ALIGN(32) = {
+u16 discErrorTexCoords[94][2] ATTRIBUTE_ALIGN(32) = {
     { 0, 0 }, { 9, 0 }, { 18, 0 }, { 27, 0 }, { 36, 0 }, { 45, 0 },
     { 54, 0 }, { 63, 0 }, { 72, 0 }, { 81, 0 }, { 90, 0 }, { 99, 0 },
     { 108, 0 }, { 117, 0 }, { 126, 0 }, { 135, 0 }, { 144, 0 }, { 153, 0 },
@@ -1528,7 +1528,7 @@ u16 lbl_800ECDC0[94][2] ATTRIBUTE_ALIGN(32) = {
     { 333, 18 }, { 342, 18 }, { 351, 18 }, { 360, 18 }, { 369, 18 }, { 378, 18 },
     { 387, 18 }, { 396, 18 }, { 405, 18 }, { 414, 18 },
 };
-u8 lbl_800ECF40[0x360] ATTRIBUTE_ALIGN(32) = {
+u8 discCoverOpenDisplayList[0x360] ATTRIBUTE_ALIGN(32) = {
     0x80, 0x01, 0x18, 0x00, 0x00, 0x10, 0x01, 0x00, 0x11, 0x25, 0x00, 0x40, 0x24, 0x00, 0x3F, 0x01,
     0x00, 0x1D, 0x02, 0x00, 0x1E, 0x26, 0x00, 0x4D, 0x25, 0x00, 0x4C, 0x02, 0x00, 0x1A, 0x03, 0x00,
     0x1B, 0x27, 0x00, 0x4A, 0x26, 0x00, 0x49, 0x04, 0x00, 0x05, 0x05, 0x00, 0x06, 0x29, 0x00, 0x35,
@@ -1584,7 +1584,7 @@ u8 lbl_800ECF40[0x360] ATTRIBUTE_ALIGN(32) = {
     0x00, 0x01, 0x64, 0x00, 0x02, 0x88, 0x00, 0x31, 0x87, 0x00, 0x30, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
-u8 lbl_800ED2A0[0x240] ATTRIBUTE_ALIGN(32) = {
+u8 discInsertDisplayList[0x240] ATTRIBUTE_ALIGN(32) = {
     0x80, 0x00, 0xB8, 0x00, 0x00, 0x0D, 0x01, 0x00, 0x0E, 0x25, 0x00, 0x3D, 0x24, 0x00, 0x3C, 0x01,
     0x00, 0x20, 0x02, 0x00, 0x21, 0x26, 0x00, 0x50, 0x25, 0x00, 0x4F, 0x02, 0x00, 0x1A, 0x03, 0x00,
     0x1B, 0x27, 0x00, 0x4A, 0x26, 0x00, 0x49, 0x03, 0x00, 0x16, 0x04, 0x00, 0x17, 0x28, 0x00, 0x46,
@@ -1622,7 +1622,7 @@ u8 lbl_800ED2A0[0x240] ATTRIBUTE_ALIGN(32) = {
     0x00, 0x01, 0x47, 0x00, 0x02, 0x6B, 0x00, 0x31, 0x6A, 0x00, 0x30, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
-u8 lbl_800ED4E0[0x460] ATTRIBUTE_ALIGN(32) = {
+u8 discReadErrorDisplayList[0x460] ATTRIBUTE_ALIGN(32) = {
     0x80, 0x01, 0x70, 0x00, 0x00, 0x10, 0x01, 0x00, 0x11, 0x25, 0x00, 0x40, 0x24, 0x00, 0x3F, 0x01,
     0x00, 0x1D, 0x02, 0x00, 0x1E, 0x26, 0x00, 0x4D, 0x25, 0x00, 0x4C, 0x02, 0x00, 0x1A, 0x03, 0x00,
     0x1B, 0x27, 0x00, 0x4A, 0x26, 0x00, 0x49, 0x04, 0x00, 0x07, 0x05, 0x00, 0x08, 0x29, 0x00, 0x37,
@@ -1694,7 +1694,7 @@ u8 lbl_800ED4E0[0x460] ATTRIBUTE_ALIGN(32) = {
     0x23, 0xA4, 0x00, 0x52, 0xA3, 0x00, 0x51, 0x80, 0x00, 0x01, 0x81, 0x00, 0x02, 0xA5, 0x00, 0x31,
     0xA4, 0x00, 0x30, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
-u8 lbl_800ED940[0x500] ATTRIBUTE_ALIGN(32) = {
+u8 discFatalErrorDisplayList[0x500] ATTRIBUTE_ALIGN(32) = {
     0x80, 0x01, 0xA0, 0x00, 0x00, 0x02, 0x01, 0x00, 0x03, 0x25, 0x00, 0x32, 0x24, 0x00, 0x31, 0x01,
     0x00, 0x22, 0x02, 0x00, 0x23, 0x26, 0x00, 0x52, 0x25, 0x00, 0x51, 0x03, 0x00, 0x1A, 0x04, 0x00,
     0x1B, 0x28, 0x00, 0x4A, 0x27, 0x00, 0x49, 0x04, 0x00, 0x25, 0x05, 0x00, 0x26, 0x29, 0x00, 0x55,
@@ -1776,7 +1776,7 @@ u8 lbl_800ED940[0x500] ATTRIBUTE_ALIGN(32) = {
     0xB0, 0x00, 0x30, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
-u8 lbl_800EDE40[0x120] ATTRIBUTE_ALIGN(32) = {
+u8 trialEndedDisplayList[0x120] ATTRIBUTE_ALIGN(32) = {
     0x80, 0x00, 0x5C, 0x00, 0x00, 0x10, 0x01, 0x00, 0x11, 0x25, 0x00, 0x40, 0x24, 0x00, 0x3F, 0x01,
     0x00, 0x1D, 0x02, 0x00, 0x1E, 0x26, 0x00, 0x4D, 0x25, 0x00, 0x4C, 0x02, 0x00, 0x1A, 0x03, 0x00,
     0x1B, 0x27, 0x00, 0x4A, 0x26, 0x00, 0x49, 0x04, 0x00, 0x27, 0x05, 0x00, 0x28, 0x29, 0x00, 0x57,
@@ -1796,7 +1796,7 @@ u8 lbl_800EDE40[0x120] ATTRIBUTE_ALIGN(32) = {
     0x00, 0x19, 0x1A, 0x00, 0x1A, 0x3E, 0x00, 0x49, 0x3D, 0x00, 0x48, 0x1A, 0x00, 0x01, 0x1B, 0x00,
     0x02, 0x3F, 0x00, 0x31, 0x3E, 0x00, 0x30, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
-u8 lbl_800EDF60[0xC0] ATTRIBUTE_ALIGN(32) = {
+u8 dvdBusyDisplayList[0xC0] ATTRIBUTE_ALIGN(32) = {
     0x80, 0x00, 0x38, 0x00, 0x00, 0x05, 0x01, 0x00, 0x06, 0x25, 0x00, 0x35, 0x24, 0x00, 0x34, 0x01,
     0x00, 0x12, 0x02, 0x00, 0x13, 0x26, 0x00, 0x42, 0x25, 0x00, 0x41, 0x02, 0x00, 0x05, 0x03, 0x00,
     0x06, 0x27, 0x00, 0x35, 0x26, 0x00, 0x34, 0x03, 0x00, 0x15, 0x04, 0x00, 0x16, 0x28, 0x00, 0x45,
@@ -1810,7 +1810,7 @@ u8 lbl_800EDF60[0xC0] ATTRIBUTE_ALIGN(32) = {
     0x00, 0x14, 0x0E, 0x00, 0x15, 0x32, 0x00, 0x44, 0x31, 0x00, 0x43, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
-u8 lbl_800EE020[0xE0] ATTRIBUTE_ALIGN(32) = {
+u8 dvdWaitingDisplayList[0xE0] ATTRIBUTE_ALIGN(32) = {
     0x80, 0x00, 0x44, 0x00, 0x00, 0x05, 0x01, 0x00, 0x06, 0x25, 0x00, 0x35, 0x24, 0x00, 0x34, 0x01,
     0x00, 0x12, 0x02, 0x00, 0x13, 0x26, 0x00, 0x42, 0x25, 0x00, 0x41, 0x02, 0x00, 0x05, 0x03, 0x00,
     0x06, 0x27, 0x00, 0x35, 0x26, 0x00, 0x34, 0x03, 0x00, 0x15, 0x04, 0x00, 0x16, 0x28, 0x00, 0x45,
@@ -1826,7 +1826,7 @@ u8 lbl_800EE020[0xE0] ATTRIBUTE_ALIGN(32) = {
     0x33, 0x00, 0x3A, 0x10, 0x00, 0x07, 0x11, 0x00, 0x08, 0x35, 0x00, 0x37, 0x34, 0x00, 0x36, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
-u8 lbl_800EE100[0x120] ATTRIBUTE_ALIGN(32) = {
+u8 dvdCoverClosedDisplayList[0x120] ATTRIBUTE_ALIGN(32) = {
     0x80, 0x00, 0x58, 0x00, 0x00, 0x05, 0x01, 0x00, 0x06, 0x25, 0x00, 0x35, 0x24, 0x00, 0x34, 0x01,
     0x00, 0x12, 0x02, 0x00, 0x13, 0x26, 0x00, 0x42, 0x25, 0x00, 0x41, 0x02, 0x00, 0x05, 0x03, 0x00,
     0x06, 0x27, 0x00, 0x35, 0x26, 0x00, 0x34, 0x03, 0x00, 0x15, 0x04, 0x00, 0x16, 0x28, 0x00, 0x45,
@@ -1846,7 +1846,7 @@ u8 lbl_800EE100[0x120] ATTRIBUTE_ALIGN(32) = {
     0x00, 0x05, 0x16, 0x00, 0x06, 0x3A, 0x00, 0x35, 0x39, 0x00, 0x34, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
-u8 lbl_800EE220[0x120] ATTRIBUTE_ALIGN(32) = {
+u8 dvdMotorStoppedDisplayList[0x120] ATTRIBUTE_ALIGN(32) = {
     0x80, 0x00, 0x5C, 0x00, 0x00, 0x05, 0x01, 0x00, 0x06, 0x25, 0x00, 0x35, 0x24, 0x00, 0x34, 0x01,
     0x00, 0x12, 0x02, 0x00, 0x13, 0x26, 0x00, 0x42, 0x25, 0x00, 0x41, 0x02, 0x00, 0x05, 0x03, 0x00,
     0x06, 0x27, 0x00, 0x35, 0x26, 0x00, 0x34, 0x03, 0x00, 0x15, 0x04, 0x00, 0x16, 0x28, 0x00, 0x45,
@@ -1866,7 +1866,7 @@ u8 lbl_800EE220[0x120] ATTRIBUTE_ALIGN(32) = {
     0x00, 0x06, 0x16, 0x00, 0x07, 0x3A, 0x00, 0x36, 0x39, 0x00, 0x35, 0x16, 0x00, 0x05, 0x17, 0x00,
     0x06, 0x3B, 0x00, 0x35, 0x3A, 0x00, 0x34, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
-u8 lbl_800EE340[0xE0] ATTRIBUTE_ALIGN(32) = {
+u8 dvdPausingDisplayList[0xE0] ATTRIBUTE_ALIGN(32) = {
     0x80, 0x00, 0x44, 0x00, 0x00, 0x05, 0x01, 0x00, 0x06, 0x25, 0x00, 0x35, 0x24, 0x00, 0x34, 0x01,
     0x00, 0x12, 0x02, 0x00, 0x13, 0x26, 0x00, 0x42, 0x25, 0x00, 0x41, 0x02, 0x00, 0x05, 0x03, 0x00,
     0x06, 0x27, 0x00, 0x35, 0x26, 0x00, 0x34, 0x03, 0x00, 0x15, 0x04, 0x00, 0x16, 0x28, 0x00, 0x45,
@@ -1882,7 +1882,7 @@ u8 lbl_800EE340[0xE0] ATTRIBUTE_ALIGN(32) = {
     0x33, 0x00, 0x3A, 0x10, 0x00, 0x07, 0x11, 0x00, 0x08, 0x35, 0x00, 0x37, 0x34, 0x00, 0x36, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
-u8 lbl_800EE420[0xE0] ATTRIBUTE_ALIGN(32) = {
+u8 dvdIgnoredDisplayList[0xE0] ATTRIBUTE_ALIGN(32) = {
     0x80, 0x00, 0x44, 0x00, 0x00, 0x05, 0x01, 0x00, 0x06, 0x25, 0x00, 0x35, 0x24, 0x00, 0x34, 0x01,
     0x00, 0x12, 0x02, 0x00, 0x13, 0x26, 0x00, 0x42, 0x25, 0x00, 0x41, 0x02, 0x00, 0x05, 0x03, 0x00,
     0x06, 0x27, 0x00, 0x35, 0x26, 0x00, 0x34, 0x03, 0x00, 0x15, 0x04, 0x00, 0x16, 0x28, 0x00, 0x45,
@@ -1898,7 +1898,7 @@ u8 lbl_800EE420[0xE0] ATTRIBUTE_ALIGN(32) = {
     0x33, 0x00, 0x35, 0x10, 0x00, 0x05, 0x11, 0x00, 0x06, 0x35, 0x00, 0x35, 0x34, 0x00, 0x34, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
-u8 lbl_800EE500[0xE0] ATTRIBUTE_ALIGN(32) = {
+u8 dvdCanceledDisplayList[0xE0] ATTRIBUTE_ALIGN(32) = {
     0x80, 0x00, 0x48, 0x00, 0x00, 0x05, 0x01, 0x00, 0x06, 0x25, 0x00, 0x35, 0x24, 0x00, 0x34, 0x01,
     0x00, 0x12, 0x02, 0x00, 0x13, 0x26, 0x00, 0x42, 0x25, 0x00, 0x41, 0x02, 0x00, 0x05, 0x03, 0x00,
     0x06, 0x27, 0x00, 0x35, 0x26, 0x00, 0x34, 0x03, 0x00, 0x15, 0x04, 0x00, 0x16, 0x28, 0x00, 0x45,
@@ -1914,21 +1914,21 @@ u8 lbl_800EE500[0xE0] ATTRIBUTE_ALIGN(32) = {
     0x33, 0x00, 0x38, 0x10, 0x00, 0x06, 0x11, 0x00, 0x07, 0x35, 0x00, 0x36, 0x34, 0x00, 0x35, 0x11,
     0x00, 0x05, 0x12, 0x00, 0x06, 0x36, 0x00, 0x35, 0x35, 0x00, 0x34, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
-void* lbl_800EE5E0[12] = {
-    lbl_800ECF40,
-    lbl_800ED2A0,
-    lbl_800ED4E0,
-    lbl_800ED940,
-    lbl_800EDE40,
-    lbl_800EDF60,
-    lbl_800EE020,
-    lbl_800EE100,
-    lbl_800EE220,
-    lbl_800EE340,
-    lbl_800EE420,
-    lbl_800EE500,
+void* discErrorDisplayLists[12] = {
+    discCoverOpenDisplayList,
+    discInsertDisplayList,
+    discReadErrorDisplayList,
+    discFatalErrorDisplayList,
+    trialEndedDisplayList,
+    dvdBusyDisplayList,
+    dvdWaitingDisplayList,
+    dvdCoverClosedDisplayList,
+    dvdMotorStoppedDisplayList,
+    dvdPausingDisplayList,
+    dvdIgnoredDisplayList,
+    dvdCanceledDisplayList,
 };
-TextScreenLayout lbl_800EE610[12] = {
+TextScreenLayout discErrorLayouts[12] = {
     { 0x360, 33, 3 },
     { 0x240, 35, 2 },
     { 0x460, 30, 4 },
@@ -1944,38 +1944,38 @@ TextScreenLayout lbl_800EE610[12] = {
 };
 
 /* .sdata */
-u8 lbl_803CB760[5] = { 0, 1, 1, 2, 3 };
-u8 lbl_803CB780[4] ATTRIBUTE_ALIGN(32) = { 0xFF, 0xFF, 0xFF, 0xFF }; // a GX vertex array, like lbl_800EC980
-u32 lbl_803CB784 = 0x000000FF;
-u32 lbl_803CB788 = 0x00FFFFFF;
+u8 discErrorScreens[5] = { 0, 1, 1, 2, 3 };
+u8 discErrorVertexColor[4] ATTRIBUTE_ALIGN(32) = { 0xFF, 0xFF, 0xFF, 0xFF }; // a GX vertex array, like discErrorPositions
+u32 discErrorClearColor = 0x000000FF;
+u32 discErrorClearZ = 0x00FFFFFF;
 
 /* A texture file: a header, then the textures. */
 typedef struct TexturePalette {
     /* 0x00 */ u16 count;
-    /* 0x02 */ u16 unk2;
+    /* 0x02 */ u16 _02;
     /* 0x04 */ TextureBody textures[1]; // count of them
 } TexturePalette;
 
-TexturePalette* lbl_803CBBE8;
+TexturePalette* discErrorTexturePalette;
 
 // The texture that the first entry points at.
 static inline TextureBody* getTexture(TexturePalette* palette) {
     return &palette->textures[palette->textures[0].unk1C];
 }
 
-void fn_8000F150(TextRenderEntry* entry) {
+void drawDiscErrorScreen(TextRenderEntry* entry) {
     GXColor clearColor;
     Mtx44 ortho;
     Mtx trans;
     f32 x;
     f32 y;
 
-    clearColor = *(GXColor*)&lbl_803CB784;
-    GXSetCopyClear(clearColor, lbl_803CB788);
+    clearColor = *(GXColor*)&discErrorClearColor;
+    GXSetCopyClear(clearColor, discErrorClearZ);
     C_MTXOrtho(ortho, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, 2.0f);
 
-    x = (u32)(640 - 9 * lbl_800EE610[entry->screen].cols) >> 1;
-    y = (u32)(448 - 18 * lbl_800EE610[entry->screen].rows) >> 1;
+    x = (u32)(640 - 9 * discErrorLayouts[entry->screen].cols) >> 1;
+    y = (u32)(448 - 18 * discErrorLayouts[entry->screen].rows) >> 1;
     PSMTXTrans(trans, x, y, 0.0f);
     GXSetProjection(ortho, GX_ORTHOGRAPHIC);
     GXLoadPosMtxImm(trans, GX_PNMTX0);
@@ -1998,41 +1998,41 @@ void fn_8000F150(TextRenderEntry* entry) {
     GXSetNumTexGens(1);
     GXSetNumTevStages(1);
     GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
-    SetDisplayStateTexture(getTexture(lbl_803CBBE8), 0, 0);
-    GXSetArray(GX_VA_POS, lbl_800EC980, sizeof(lbl_800EC980[0]));
-    GXSetArray(GX_VA_CLR0, lbl_803CB780, sizeof(GXColor));
-    GXSetArray(GX_VA_TEX0, lbl_800ECDC0, sizeof(lbl_800ECDC0[0]));
-    GXCallDisplayList(lbl_800EE5E0[entry->screen], lbl_800EE610[entry->screen].dlSize);
+    SetDisplayStateTexture(getTexture(discErrorTexturePalette), 0, 0);
+    GXSetArray(GX_VA_POS, discErrorPositions, sizeof(discErrorPositions[0]));
+    GXSetArray(GX_VA_CLR0, discErrorVertexColor, sizeof(GXColor));
+    GXSetArray(GX_VA_TEX0, discErrorTexCoords, sizeof(discErrorTexCoords[0]));
+    GXCallDisplayList(discErrorDisplayLists[entry->screen], discErrorLayouts[entry->screen].dlSize);
     GXSetTexCoordScaleManually(GX_TEXCOORD0, GX_FALSE, 0x400, 0x400);
 }
 
 // Shows the disc-error screen for a DVDGetDriveStatus result.
 void setDiscErrorScreen(s32 driveStatus) {
-    TextRenderEntry* entry = &lbl_800E9908[drawBufferIndex];
+    TextRenderEntry* entry = &discErrorDrawEntries[drawBufferIndex];
 
     switch (driveStatus) {
     case DVD_STATE_FATAL_ERROR:
-        entry->screen = lbl_803CB760[4];
+        entry->screen = discErrorScreens[4];
         break;
     case DVD_STATE_NO_DISK:
-        entry->screen = lbl_803CB760[1];
+        entry->screen = discErrorScreens[1];
         break;
     case DVD_STATE_COVER_OPEN:
-        entry->screen = lbl_803CB760[0];
+        entry->screen = discErrorScreens[0];
         break;
     case DVD_STATE_WRONG_DISK:
-        entry->screen = lbl_803CB760[2];
+        entry->screen = discErrorScreens[2];
         break;
     case DVD_STATE_RETRY:
-        entry->screen = lbl_803CB760[3];
+        entry->screen = discErrorScreens[3];
         break;
     }
     addDrawCallback(0, entry);
 }
 
-void somethingSetTexturePointer(void) {
-    lbl_803CBBE8 = (TexturePalette*)lbl_800E9920;
-    convertTextureHeader(lbl_800E9920);
+void initDiscErrorTexture(void) {
+    discErrorTexturePalette = (TexturePalette*)discErrorTextureFile;
+    convertTextureHeader(discErrorTextureFile);
 }
 
 // Lets up to four controller ports skip the typing effect; a negative port is unused.
@@ -2057,7 +2057,7 @@ static inline void setBlockPosition(s32 blockIndex, s16 x, s16 y) {
     screenTextArray.blocks[blockIndex].y = y;
 }
 
-void fn_8000F534(TextGraphicsObject* graphics, BOOL visible) {
+void updateTextBlockFromRecord(TextGraphicsObject* graphics, BOOL visible) {
     UIKeyframe frame;
     UIKeyframe elementFrame;
     u16 element;
@@ -2088,7 +2088,7 @@ void fn_8000F534(TextGraphicsObject* graphics, BOOL visible) {
     screenTextArray.blocks[channel->blockIndex].state = TEXT_STATE_SHOWN;
     slot = graphics->textureSlot;
     element = graphics->elementIndex;
-    fn_8000CEF0(textureContainerSlots[slot].layout, element, 0, channel->unk6, (LayoutFrameInfo*)&frame);
+    getUIPartRecord(textureContainerSlots[slot].layout, element, 0, channel->frame, (LayoutFrameInfo*)&frame);
     x = frame.pos.x;
     y = frame.pos.y;
 
@@ -2108,7 +2108,7 @@ void fn_8000F534(TextGraphicsObject* graphics, BOOL visible) {
     } else if (fontSize == FONT_SIZE_LARGE) {
         screenTextArray.blocks[channel->blockIndex].style = TEXT_STYLE_LARGE;
     } else {
-        fn_8000CEF0(textureContainerSlots[slot].layout, frame.textureIndex, 0, 0, (LayoutFrameInfo*)&elementFrame);
+        getUIPartRecord(textureContainerSlots[slot].layout, frame.textureIndex, 0, 0, (LayoutFrameInfo*)&elementFrame);
         fontSize = (elementFrame.scale.x * 0x100) / (s32)UI_SCALE_ONE;
         if (fontSize < 17) {
             screenTextArray.blocks[channel->blockIndex].style = TEXT_STYLE_SMALL_2;
@@ -2127,7 +2127,7 @@ void fn_8000F534(TextGraphicsObject* graphics, BOOL visible) {
         setBlockPosition(channel->blockIndex, x, y);
     }
 
-    if (fn_8000CEF0(textureContainerSlots[slot].layout, element, 1, channel->unk6, (LayoutFrameInfo*)&frame) != 0) {
+    if (getUIPartRecord(textureContainerSlots[slot].layout, element, 1, channel->frame, (LayoutFrameInfo*)&frame) != 0) {
         screenTextArray.blocks[channel->blockIndex].shadowColor =
             multBottomBits_asFloat(frame.u.sprite.colors[0].rgba, graphics->rgba);
         screenTextArray.blocks[channel->blockIndex].shadowX = frame.pos.x - screenTextArray.blocks[channel->blockIndex].x;
@@ -2137,7 +2137,7 @@ void fn_8000F534(TextGraphicsObject* graphics, BOOL visible) {
     }
 }
 
-void fn_8000F8F4(void* scene) {
+void detachSceneText(void* scene) {
     s32 first;
     s32 i;
     s32 j;
@@ -2155,7 +2155,7 @@ void fn_8000F8F4(void* scene) {
     }
 }
 
-s32 text_initializeNewChannel(MenuScene* scene, s32 handle, u16 arg2, s32 bankIndex, s32 stringIndex, s32 fadeRGBA) {
+s32 text_initializeNewChannel(MenuScene* scene, s32 handle, u16 frame, s32 bankIndex, s32 stringIndex, s32 fadeRGBA) {
     TextGraphicsObject* graphics;
     s32 i;
 
@@ -2168,7 +2168,7 @@ s32 text_initializeNewChannel(MenuScene* scene, s32 handle, u16 arg2, s32 bankIn
     for (i = 0; i < TEXT_BLOCK_COUNT; i++) {
         if (screenTextArray.channels[i].graphics == NULL) {
             screenTextArray.channels[i].graphics = graphics;
-            screenTextArray.channels[i].unk6 = arg2;
+            screenTextArray.channels[i].frame = frame;
             screenTextArray.channels[i].blockIndex =
                 initializeTextParameters(bankIndex, stringIndex, 0, 0, graphics->layer, 0xFFFFFFFF, TEXT_STYLE_LARGE);
             if (graphics->parent != NULL) {
@@ -2300,9 +2300,9 @@ s32 calculateTextBlockWidth(s32 blockIndex) {
                 }
                 glyph %= FONT_CELLS;
                 row = glyph - (screenTextArray.glyphBase[0] & TEXT_GLYPH_MASK) - 1;
-                glyphWidth = lbl_800E90F4[row][text->style];
+                glyphWidth = fontWidths[row][text->style];
             } else {
-                glyphWidth = lbl_800E8F60[glyph][text->style];
+                glyphWidth = altFontWidths[glyph][text->style];
             }
             width += glyphWidth;
             width += text->letterSpacing;
@@ -2333,7 +2333,7 @@ void text_setInsertedValues(s32 blockIndex, u16 value1, u16 value2, u16 value3, 
     block->insertedValues[3] = value4;
 }
 
-void practiceTextRelated(s32 blockIndex, s32 letterDelay, s32 maxLetters) {
+void text_startLetterReveal(s32 blockIndex, s32 letterDelay, s32 maxLetters) {
     if (letterDelay == 0) {
         screenTextArray.blocks[blockIndex].maxLettersToDraw = TEXT_LETTERS_UNLIMITED;
         screenTextArray.blocks[blockIndex].letterDelay = 0;
@@ -2355,8 +2355,8 @@ void text_setPtrToWhereCharsAreStored(s32 blockIndex, s32 bankIndex, s32 stringI
         return;
     }
     block->maxLettersToDraw = 0;
-    block->unk34 = FALSE;
-    block->unk35 = FALSE;
+    block->doneTyping = FALSE;
+    block->soundPlayed = FALSE;
 }
 
 void text_freeAllBlocks(void) {
@@ -2405,17 +2405,17 @@ s32 initializeTextParameters(s32 bankIndex, s32 stringIndex, s32 x, s32 y, u8 dr
     block->maxLettersToDraw = TEXT_LETTERS_UNLIMITED;
     block->letterDelay = 0;
     block->letterTimer = 0;
-    block->unk34 = FALSE;
-    block->unk33 = 0;
-    block->unk35 = FALSE;
+    block->doneTyping = FALSE;
+    block->_33 = 0;
+    block->soundPlayed = FALSE;
 #if VERSION >= VERSION_US
     block->useAltFont = FALSE;
 #endif
     return i;
 }
 
-extern f32 lbl_803CBBDC;
-extern f32 lbl_803CBBE0;
+extern f32 uiDesignDistance;
+extern f32 uiPlaneDistance;
 
 void drawTransformedSprite(s32 x, s32 y, u16 s, u16 t, u16 w, u32 color, s32 style, MtxPtr mtx) {
     Quaternion c3;
@@ -2464,7 +2464,7 @@ void drawTransformedSprite(s32 x, s32 y, u16 s, u16 t, u16 w, u32 color, s32 sty
     p3 = (Vec*)&c3;
 
     if (mtx == NULL) {
-        f32 k = lbl_803CBBE0 / lbl_803CBBDC;
+        f32 k = uiPlaneDistance / uiDesignDistance;
         PSMTXScale(m, k, k, 1.0f);
         PSMTXConcat(m, trans, m);
     }
@@ -2488,7 +2488,7 @@ void drawTransformedSprite(s32 x, s32 y, u16 s, u16 t, u16 w, u32 color, s32 sty
         vtx[2].pos.z = c3.z;
         vtx[3].pos.z = c1.z;
     } else {
-        vtx[0].pos.z = vtx[1].pos.z = vtx[2].pos.z = vtx[3].pos.z = -lbl_803CBBE0;
+        vtx[0].pos.z = vtx[1].pos.z = vtx[2].pos.z = vtx[3].pos.z = -uiPlaneDistance;
     }
     vtx[0].color = vtx[1].color = vtx[2].color = vtx[3].color = color;
 
@@ -2576,7 +2576,7 @@ void DrawText(s32 blockIndex) {
          || ((g_PadInput[1].trg & (PAD_BUTTON_START | PAD_BUTTON_A)) && (screenTextArray.skipFlags & (1 << 1)))
          || ((g_PadInput[2].trg & (PAD_BUTTON_START | PAD_BUTTON_A)) && (screenTextArray.skipFlags & (1 << 2)))
          || ((g_PadInput[3].trg & (PAD_BUTTON_START | PAD_BUTTON_A)) && (screenTextArray.skipFlags & (1 << 3)))) {
-            text->unk34 = TRUE;
+            text->doneTyping = TRUE;
             text->maxLettersToDraw = TEXT_LETTERS_DONE;
         }
     }
@@ -2670,7 +2670,7 @@ void DrawText(s32 blockIndex) {
 
     while (1) {
         maxLetters = text->maxLettersToDraw;
-        if (maxLetters >= 0 && !text->unk34) {
+        if (maxLetters >= 0 && !text->doneTyping) {
             if (lettersDrawn > maxLetters) {
                 break;
             }
@@ -2690,16 +2690,16 @@ void DrawText(s32 blockIndex) {
                     inSubText = FALSE;
                     continue;
                 }
-                text->unk34 = TRUE;
+                text->doneTyping = TRUE;
                 drewLetter = FALSE;
                 break;
             }
             if (code >= TEXT_CODE_SOUND && code <= TEXT_CODE_SOUND_LAST) {
-                if (!text->unk35) {
+                if (!text->soundPlayed) {
                     if (settings->GameModeSelected == GAME_TYPE_CHALLENGE) {
                         playMenuSound(code - TEXT_CODE_SOUND + 0x12);
                     }
-                    text->unk35 = TRUE;
+                    text->soundPlayed = TRUE;
                 }
                 drewLetter = FALSE;
                 continue;
@@ -2739,7 +2739,7 @@ void DrawText(s32 blockIndex) {
                     color = text->color;
                 } else {
                     color &= 0xFF;
-                    color |= lbl_800E98E0[n];
+                    color |= textRecolorTable[n];
                 }
                 drewLetter = FALSE;
                 break;
@@ -2904,16 +2904,16 @@ void DrawText(s32 blockIndex) {
                 s = col * cellWidth;
                 row = glyph - getGlyphBase() - 1;
                 lettersDrawn++;
-                glyphWidth = lbl_800E90F4[row][style];
-                yOffset = lbl_800E95B4[row][style];
+                glyphWidth = fontWidths[row][style];
+                yOffset = fontYOffsets[row][style];
             } else {
                 s32 rem;
                 lettersDrawn++;
                 rem = glyph % ALT_FONT_COLUMNS;
                 t = glyph / ALT_FONT_COLUMNS * cellHeight;
                 s = spaceWidth * ((u16)rem % 2 + (rem & 0xFFFE));
-                yOffset = lbl_800E9420[glyph][style];
-                glyphWidth = lbl_800E8F60[glyph][style];
+                yOffset = altFontYOffsets[glyph][style];
+                glyphWidth = altFontWidths[glyph][style];
             }
             if (text->shadowColor != 0) {
                 drawTransformedSprite(x + text->shadowX, y + text->shadowY + yOffset, s, t, glyphWidth, text->shadowColor, style, text->mtx);
@@ -2930,9 +2930,9 @@ void DrawText(s32 blockIndex) {
         if (speedOverride >= 0) {
             delay = speedOverride;
         }
-        if (text->unk34) {
+        if (text->doneTyping) {
             text->maxLettersToDraw = TEXT_LETTERS_DONE;
-            text->unk35 = TRUE;
+            text->soundPlayed = TRUE;
         } else if (text->letterTimer > delay) {
             text->letterTimer = 0;
             if (text->maxLettersToDraw < 0x7FFE) {

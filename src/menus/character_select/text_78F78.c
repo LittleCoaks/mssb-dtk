@@ -2,7 +2,7 @@
 #include "menus/character_select/text_78F78.h"
 #include "menus/character_select/text_744C8.h"
 #include "menus/character_select/character_select.h"
-#include "menus/system/menu_boot.h"
+#include "menus/system/yd_step.h"
 #include "game/UnknownHomes_Game.h"
 #include "main/frontend/process_code_update.h"
 #include "static/UnknownHomes_Static.h"
@@ -11,44 +11,13 @@
 #include "main/frontend/cursor_lock.h"
 #include "main/team_management/orderchange.h"
 #include "menus/character_select/css_work.h"
+#include "menus/character_select/team_panel_anim.h"
 #include "menus/system/menu_screen.h"
 
-extern GameSetUpStep gameSetUpStep;
-extern CssWork cssWork;
-extern Text00110Ctl *menuControlVariables;
-
-#define SCENE_RECORD(scene, base) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base)].object)
-#define CHANNEL_RECORD(scene, channel, base) ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (channel)].object)
-#define ROSTER_RECORD(scene, base, position, channel) \
-    ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (position) + (channel) * PLAYERS_PER_TEAM].object)
-
-static inline BOOL isAnimationDone(MenuScene *scene, s32 handle, s32 frame) {
-    return !!maybeCheckAndResetGrapicsElement(scene, handle, frame);
-}
-
-static inline u8 resetChemistryStars(MenuScene *scene, s32 channel) {
-    s32 i;
-    u8 count = Static_Stats_Tables.startingChemStars[channel];
-    s32 ready = 0;
-    s32 expected = 0;
-
-    for (i = 0; i < count; i++) {
-        expected++;
-        ready += maybeCheckAndResetGrapicsElement(scene, 0x6E + i + channel * 5, 30) != 0;
-    }
-    return ready == expected;
-}
-
-static inline BOOL isStepClear(u8 step) {
-    return step == SET_UP_STEP_START ? TRUE : FALSE;
-}
-
-static inline BOOL isStepActive(u8 step) {
-    return step == SET_UP_STEP_PLAYING ? TRUE : FALSE;
-}
+extern menuControlStruct *menuControlVariables;
 
 // .text:0x0007AE3C size:0x11BC mapped:0x806B9ED0
-void fn_2_7AE3C(MenuScene *scene, s32 channel) {
+void css_startLoadFromCaptainSelectAnim(MenuScene *scene, s32 channel) {
     s32 i;
     E(s8, FIELDING_POSITION) captainPosition;
     E(s8, FIELDING_POSITION) position;
@@ -255,7 +224,7 @@ void fn_2_7AE3C(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x0007AC64 size:0x1D8 mapped:0x806B9CF8
-void fn_2_7AC64(MenuScene *scene, int channel) {
+void css_endLoadFromCaptainSelectAnim(MenuScene *scene, int channel) {
     if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
         s32 ready;
         s32 expected = 2;
@@ -270,7 +239,7 @@ void fn_2_7AC64(MenuScene *scene, int channel) {
             expected += 2;
             ready += isAnimationDone(scene, channel + 0x85, 10);
         }
-        if (resetChemistryStars(scene, channel) && ready == expected) {
+        if (chemistryStarsDone(scene, channel) && ready == expected) {
             makeCursorMovable(channel);
             if (menuControlVariables->previousScreen == MENU_SCREEN_TEAM_MANAGEMENT && channel == 0 && g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
                 updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_READY);
@@ -282,7 +251,7 @@ void fn_2_7AC64(MenuScene *scene, int channel) {
 }
 
 // .text:0x0007A9D8 size:0x28C mapped:0x806B9A6C
-void fn_2_7A9D8(MenuScene *scene, s32 channel) {
+void css_startExitAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
 #if VERSION <= VERSION_JP
         SCENE_RECORD(scene, 0x1C)->flags &= ~UI_FLAG_VISIBLE;
@@ -324,7 +293,7 @@ void fn_2_7A9D8(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x0007A748 size:0x290 mapped:0x806B97DC
-void fn_2_7A748(MenuScene *scene, int channel) {
+void css_endExitAnim(MenuScene *scene, int channel) {
     if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
         s32 ready = isAnimationDone(scene, channel, 0);
 
@@ -356,7 +325,7 @@ void fn_2_7A748(MenuScene *scene, int channel) {
 }
 
 // .text:0x0007A5B8 size:0x190 mapped:0x806B964C
-void fn_2_7A5B8(MenuScene *scene, s32 channel) {
+void css_startLeaveAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
         SCENE_RECORD(scene, channel)->frame = 20 << 16;
         CHANNEL_RECORD(scene, channel, 2)->frame = 20 << 16;
@@ -377,7 +346,7 @@ void fn_2_7A5B8(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x0007A460 size:0x158 mapped:0x806B94F4
-void fn_2_7A460(MenuScene *scene, int channel) {
+void css_endLeaveAnim(MenuScene *scene, int channel) {
     if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
         s32 ready = isAnimationDone(scene, channel, 40);
 
@@ -395,7 +364,7 @@ void fn_2_7A460(MenuScene *scene, int channel) {
 }
 
 // .text:0x0007A194 size:0x2CC mapped:0x806B9228
-void fn_2_7A194(MenuScene *scene, s32 channel) {
+void css_startRosterCompleteAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
         s32 previous = cssWork.lineupCursorPrev[channel];
         s8 rosterSlot;
@@ -428,25 +397,25 @@ void fn_2_7A194(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x00079FAC size:0x1E8 mapped:0x806B9040
-void fn_2_79FAC(MenuScene *scene, s32 channel) {
+void css_endRosterCompleteAnim(MenuScene *scene, s32 channel) {
     if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
         s32 ready = 0;
         s32 expected = 0;
-        s32 current = cssWork.lineupCursorPrev[channel];
+        s32 previous = cssWork.lineupCursorPrev[channel];
         s8 rosterSlot;
         s32 i;
         E(s8, CHAR_ID) character;
 
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-            if (*(s8 *)&cursorPositions.roster.positionSwapMapping[channel][i] == current) {
+            if (*(s8 *)&cursorPositions.roster.positionSwapMapping[channel][i] == previous) {
                 rosterSlot = i;
                 break;
             }
         }
         character = cursorPositions.roster.rosterCharID[channel][rosterSlot];
-        if (character != CHAR_ID_NONE && character != NUM_CHOOSABLE_CHARACTERS && current < PLAYERS_PER_TEAM) {
+        if (character != CHAR_ID_NONE && character != NUM_CHOOSABLE_CHARACTERS && previous < PLAYERS_PER_TEAM) {
             expected++;
-            ready += isAnimationDone(scene, 0x34 + current + channel * PLAYERS_PER_TEAM, 20);
+            ready += isAnimationDone(scene, 0x34 + previous + channel * PLAYERS_PER_TEAM, 20);
         }
         if (ready == expected) {
             makeCursorMovable(channel);
@@ -456,7 +425,7 @@ void fn_2_79FAC(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x00079CF8 size:0x2B4 mapped:0x806B8D8C
-void fn_2_79CF8(MenuScene *scene, s32 channel) {
+void css_startCursorBackFromDoneAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
         s8 current = cssWork.lineupCursor[channel];
         s8 previous = cssWork.lineupCursorPrev[channel];
@@ -488,7 +457,7 @@ void fn_2_79CF8(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x00079B24 size:0x1D4 mapped:0x806B8BB8
-void fn_2_79B24(MenuScene *scene, s32 channel) {
+void css_endCursorBackFromDoneAnim(MenuScene *scene, s32 channel) {
     if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
         s32 ready = 0;
         s32 expected = 0;
@@ -514,7 +483,7 @@ void fn_2_79B24(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x00079930 size:0x1F4 mapped:0x806B89C4
-void randomTeamMemberSelection(MenuScene *scene, s32 channel) {
+void css_startRandomFillAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
         s32 i;
 
@@ -542,17 +511,17 @@ void randomTeamMemberSelection(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x00079764 size:0x1CC mapped:0x806B87F8
-void fn_2_79764(MenuScene *scene, s32 channel) {
+void css_endRandomFillAnim(MenuScene *scene, s32 channel) {
     if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
         s32 ready = 0;
-        s32 total = 0;
+        s32 expected = 0;
         s32 i;
 
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-            total++;
+            expected++;
             ready += isAnimationDone(scene, 0x34 + i + channel * PLAYERS_PER_TEAM, 20);
         }
-        if (resetChemistryStars(scene, channel) && ready == total) {
+        if (chemistryStarsDone(scene, channel) && ready == expected) {
             for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                 if (*(s8 *)&cursorPositions.roster.rosterSpotFilledInd[channel][i] == 0) {
                     cursorPositions.roster.rosterSpotFilledInd[channel][i] = 1;
@@ -565,7 +534,7 @@ void fn_2_79764(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x00079688 size:0xDC mapped:0x806B871C
-void fn_2_79688(MenuScene *scene, s32 channel) {
+void css_startCursorToDoneAnim(MenuScene *scene, s32 channel) {
     s32 i;
 
     if (gameSetUpStep.stepFlags[2][channel] == SET_UP_STEP_START) {
@@ -578,16 +547,12 @@ void fn_2_79688(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x00079634 size:0x54 mapped:0x806B86C8
-void fn_2_79634(void *unused, s32 index) {
-
-    if (isStepActive(gameSetUpStep.stepFlags[2][index])) {
-        makeCursorMovable(index);
-        gameSetUpStep.stepFlags[2][index] = SET_UP_STEP_DONE;
-    }
+void css_endCursorToDoneAnim(MenuScene *scene, s32 channel) {
+    endCursorToDoneAnim(scene, channel);
 }
 
 // .text:0x00079394 size:0x2A0 mapped:0x806B8428
-void cssAction_0x18(MenuScene *scene, s32 channel) {
+void css_updateDoneRandomSwitchAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
         if (cssWork.lineupCursor[channel] == CSS_LINEUP_CURSOR_DONE) {
             CHANNEL_RECORD(scene, channel, 0x95)->frame = 0;
@@ -625,7 +590,7 @@ void cssAction_0x18(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x0007912C size:0x268 mapped:0x806B81C0
-void cssAction_0x19(MenuScene *scene, s32 channel) {
+void css_updateClearRosterAnim(MenuScene *scene, s32 channel) {
     s32 i;
 
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
@@ -656,7 +621,7 @@ void cssAction_0x19(MenuScene *scene, s32 channel) {
                 ready += isAnimationDone(scene, 0x34 + i + channel * PLAYERS_PER_TEAM, 0);
             }
         }
-        if ((gameSetUpStep.screen != 2 || resetChemistryStars(scene, channel)) && ready == expected) {
+        if ((gameSetUpStep.screen != 2 || chemistryStarsDone(scene, channel)) && ready == expected) {
             makeCursorMovable(channel);
             gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
             if (cssWork.randomFillAfterClear[channel]) {
@@ -668,7 +633,7 @@ void cssAction_0x19(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x00078F78 size:0x1B4 mapped:0x806B800C
-void cssAction_0x1a(MenuScene *scene, s32 channel) {
+void css_updateLineupEditEnterAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
         CHANNEL_RECORD(scene, channel, 0xA)->flags |= UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, 0xA)->playMode = UI_PLAY_FORWARD;

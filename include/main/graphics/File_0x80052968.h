@@ -13,6 +13,6 @@ extern f32 lbl_803CC8C0;
 void applyYScale14Over15(void* arg0, void* arg1);
 void setUIFrustumScale(f32 arg0);
 
-void graphics_relatedToVsScreen(void);
+void updateCameraMatrices(void);
 
 #endif // !__GRAPHICS_FILE_0X80052968_H_

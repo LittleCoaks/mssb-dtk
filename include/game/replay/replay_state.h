@@ -2,6 +2,8 @@
 #define __GAME_REPLAY_REPLAY_STATE_H_
 
 #include "mssbTypes.h"
+#include "game/UnknownHomes_Game.h"
+#include "static/UnknownHomes_Static.h"
 
 #define REPLAY_MAX_FRAMES 0x4B0
 
@@ -18,13 +20,41 @@ typedef struct _ReplayFrame {
     /*0x0*/ ReplayPadFrame pad[2];
 } ReplayFrame; // size: 0x10
 
+// Everything a play changes, copied aside so that it can be replayed: g_Stats holds the state at the start of the
+// play (at 0x44), g_ReplayCopies the live state while a replay runs.
+typedef struct PlaySnapshot {
+    /*0x0000*/ GameControlsStruct gameLogic;
+    /*0x0158*/ inMemBallsStrikesOuts ballsStrikesOuts;
+    /*0x017C*/ GameScoresControlsStruct scores;
+    /*0x0244*/ InMemBallType ball;
+    /*0x1E3C*/ InMemPitcherType pitcher;
+    /*0x1FB4*/ InMemBatterType batter;
+    /*0x2064*/ AIStruct aiLogic;
+    /*0x2120*/ g_FieldingLogic_s fieldingLogic;
+    /*0x2270*/ g_RunningLogic_s runningLogic;
+    /*0x2290*/ InMemFielder fielders[9];
+    /*0x3838*/ InMemRunnerType runners[4];
+    /*0x3D88*/ u8 us80893314[6];
+    /*0x3D8E*/ u8 us80893310[4];
+    /*0x3D92*/ u8 batterAnim[0xE];
+    /*0x3DA0*/ u8 unkThrowing[0x14];
+    /*0x3DB4*/ u8 unkAnimation[0x2F4];
+    /*0x40A8*/ u8 runnerAnimSlots[0x80];
+    /*0x4128*/ StatisticsBatter batterStats[2][9];
+    /*0x43D4*/ StatisticsPitcher pitcherStats[2][9];
+    /*0x45F0*/ u8 _45F0[4]; // not copied
+} PlaySnapshot; // size: 0x45F4
+
+// The offset has to be one constant: with a pointer to the snapshot the compiler keeps the pointer in a register.
+#define PLAY_START(field) ((u8*)&g_Stats + (0x44 + (u32)&((PlaySnapshot*)0)->field))
+
 extern ReplayFrame g_ReplayLogic[REPLAY_MAX_FRAMES];
 
 void lastPlayStats(void);
 void initializeReplayState(void);
 void recordReplayInputs_init(void);
 void recordReplayInputs(void);
-void ReplayRelatedCopying_storeDataBeforePlay(void);
+void replay_update(void);
 void initializeReplayVariables(void);
 
 #endif // !__GAME_REPLAY_REPLAY_STATE_H_

@@ -4,6 +4,6 @@
 #include "mssbTypes.h"
 
 void initTeamManagementScreen(void);
-void fn_800415A8(void);
+void fillChallengeOpponentRoster(void);
 
 #endif // !__TEAM_MANAGEMENT_FILE_0X80047CE0_H_

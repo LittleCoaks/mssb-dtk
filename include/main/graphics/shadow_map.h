@@ -15,60 +15,63 @@ typedef struct _ShadowCamera {
     /*0x00*/ Vec eye;
     /*0x0C*/ Vec up;
     /*0x18*/ Vec target;
-    /*0x24*/ u8 _24[0x2C - 0x24];
+    /*0x24*/ f32 _24; // 0.25, no reader found
+    /*0x28*/ f32 _28; // 0.175, no reader found
     /*0x2C*/ f32 nearPlane;
     /*0x30*/ f32 farPlane;
     /*0x34*/ Vec lightDir;
     /*0x40*/ Mtx viewMtx;
     /*0x70*/ Mtx44 projection;
-    /*0xB0*/ Mtx mtxB0;
+    /*0xB0*/ Mtx texMtx; // world position to shadow texture coordinate
 } ShadowCamera; // size: 0xE0
 
 typedef struct _ShadowState {
     /*0x00*/ E(u8, BOOL) enabled;
-    /*0x01*/ u8 _01[0x8 - 0x1];
-    /*0x08*/ void* unk08;
+    /*0x01*/ u8 count; // number of shadow maps
+    /*0x02*/ u8 _pad02[2];
+    /*0x04*/ void** texBuffers;
+    /*0x08*/ GXTexObj* texObjs;
     /*0x0C*/ GXTlutObj* tlut;
-    /*0x10*/ u8 _10[0x4];
+    /*0x10*/ u16* tlutData;
     /*0x14*/ ShadowCamera* camera;
-    /*0x18*/ ShadowCallback callback18;
+    /*0x18*/ ShadowCallback boundsCallback; // adds the points the shadow map must cover
     /*0x1C*/ void (*modelCallback)(StadiumModel* model, Mtx m);
-    /*0x20*/ void (*callback20)(void);
-    /*0x24*/ u16 pointCount;     // points accumulated by setVectors since the last reset
+    /*0x20*/ void (*copyCallback)(void); // runs before the shadow map is copied
+    /*0x24*/ u16 pointCount;     // points accumulated by addShadowBoundsPoint since the last reset
     /*0x26*/ u8 _26[2];
     /*0x28*/ f32 bounds[3][2];   // [axis][0] = min, [axis][1] = max of the accumulated points
     /*0x40*/ Vec pointSum;
-    /*0x4C*/ u8 _4C;
-    /*0x4D*/ s8 unk4D;
+    /*0x4C*/ u8 drawFlags;
+    /*0x4D*/ s8 upY; // 1 or -1
     /*0x4E*/ u8 _4E[0x50 - 0x4E];
 } ShadowState;
 
 extern ShadowState drawShadows;
 
-void maybeUpdateFunctionPointer(void (*func)(void));
-void setShadowCallback(ShadowCallback func);
+void setShadowCopyCallback(void (*func)(void));
+void setShadowBeginCallback(ShadowCallback func);
 void setShadowModelCallback(void (*func)(StadiumModel* model, Mtx m));
-ShadowState* ShouldDrawShadows(void);
+ShadowState* getShadowState(void);
 
-void fn_800BDE8C(int arg0);
+void setShadowDrawFlags(int arg0);
 void copyShadowTexture(void);
-void fn_800BDF70(StadiumModel* model);
-void fn_800BDFE0(struct ActorObjectTable* table);
+void drawModelShadow(StadiumModel* model);
+void drawActorTableShadows(struct ActorObjectTable* table);
 void setShadowViewport(struct ActorObjectTable* table, ShadowCamera* cam);
 void setupShadowProjection(ShadowCamera* shadow, ShadowCamera* camera);
-void fn_800BE498(Mtx m, f32 a, f32 b, f32 c, f32 d, f32 e);
-void fn_800BEC30(u8 count);
+void computeShadowBoundsFromFrustum(Mtx m, f32 a, f32 b, f32 c, f32 d, f32 e);
+void initShadowMaps(u8 count);
 
-void setVectors(Vec v);
+void addShadowBoundsPoint(Vec v);
 
 void resetShadowBounds(void);
-MtxPtr returnMtxPtr(u8 index);
-u8 returnDrawShadows(void);
+MtxPtr getShadowTexMtx(u8 index);
+u8 isShadowMapEnabled(void);
 u8 GetDrawShadows(void);
 void DrawShadows(u8 enable);
-void updateVectorInArray(u8 index, Vec v);
-void fn_800BEC00(BOOL flag);
+void setShadowLightDir(u8 index, Vec v);
+void setShadowUpFlipped(BOOL flag);
 
-void loadTlutRelated(void);
+void loadShadowTlut(void);
 
 #endif // !__GRAPHICS_SHADOW_MAP_H_

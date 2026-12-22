@@ -10,8 +10,8 @@ typedef struct {
     s32 charID;
 } DefaultResultEntry;
 
-extern DefaultResultEntry lbl_800E88C4[6][5];
-extern DefaultResultEntry lbl_800E8A2C[5];
-extern DefaultResultEntry lbl_800E8A68[5];
+extern DefaultResultEntry defaultMinigameScores[6][5];
+extern DefaultResultEntry defaultToyFieldScores[5];
+extern DefaultResultEntry defaultGrandPrixScores[5];
 
 #endif // !__DEFAULT_RECORDS_H_

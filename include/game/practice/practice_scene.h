@@ -22,7 +22,7 @@ void practiceMenu_subMenu_update(void);
 void practiceMenu_subMenu_init(void);
 void practiceMenu_typeIcons_update(void);
 void practiceMenu_typeIcons_init(void);
-void animationOrDrawingRelated(void);
+void practiceMenu_insertScenes(void);
 void practice_drawHud(void);
 void animatePracticeScene(void);
 

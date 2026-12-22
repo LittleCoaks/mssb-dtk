@@ -52,11 +52,11 @@ void SetReadParameters(AssetLoadInstructions *instructions, void *pCompressedDat
 
 /*================================================================================*/
 
-static u8 lbl_802E9F80[0x1000];
+static u8 decompressThreadStack[0x1000];
 
 void StartThreadForReadingFromDisk()
 {
-    OSCreateThread(&gDataDecompressorValues.t, ReadDataFromDisk, NULL, lbl_802E9F80 + sizeof(lbl_802E9F80), sizeof(lbl_802E9F80), 0x1f, 1);
+    OSCreateThread(&gDataDecompressorValues.t, ReadDataFromDisk, NULL, decompressThreadStack + sizeof(decompressThreadStack), sizeof(decompressThreadStack), 0x1f, 1);
     OSResumeThread(&gDataDecompressorValues.t);
 }
 
@@ -98,7 +98,7 @@ void DecompressDiskData(void)
         lis v, gDataDecompressorValues@ha
         addi v, v, gDataDecompressorValues@l
     }
-    do
+    while (1)
     {
         // returns 0 or 1
         if (ReadBits(LZSS_FLAG_SIZE))
@@ -122,7 +122,7 @@ void DecompressDiskData(void)
             dst = v->DataWriteBottom;
             if (bytesLeft < 0 | start < dst)
             {
-                goto bad;
+                break;
             }
             // byte by byte, so a copy can repeat its own output
             asm {
@@ -136,9 +136,11 @@ void DecompressDiskData(void)
             asm { bdnz loop } // repeat `repetition` times
             v->DataWriteTop = dst;
         }
-    } while (v->BytesToRead != 0);
-    return;
-bad:
+        if (v->BytesToRead == 0)
+        {
+            return;
+        }
+    }
     v->error = 1;
 }
 
@@ -224,34 +226,32 @@ u32 ReadBits(u32 bits)
 
 /*================================================================================*/
 
-#define LS(type, off) (*(type*)((u8*)&lbl_803C6CF8 + (off)))
-
 s32 setDiskReadTimeout(u8 enable, s32 count)
 {
     s32 prev;
 
-    lbl_803C6CF8.timeoutOn = enable;
-    prev = LS(s32, 0x6D0);
+    g_DiskLoader.timeoutOn = enable;
+    prev = g_DiskLoader.timeoutReset;
     if (enable)
     {
-        LS(s32, 0x6D0) = count;
+        g_DiskLoader.timeoutReset = count;
     }
     return prev;
 }
 
-void fn_800A6890(u32 request)
+void aramWriteChunkCallback(u32 request)
 {
-    if (LS(s32, 0x6F0) == 0)
+    if (g_DiskLoader.remaining == 0)
     {
-        LS(u8, 0x714) = 3;
+        g_DiskLoader.loadStatus.flags[0] = 3;
     }
     else
     {
-        OSSignalSemaphore((OSSemaphore*)((u8*)&lbl_803C6CF8 + 0x630));
+        OSSignalSemaphore(&g_DiskLoader.aramSem);
     }
 }
 
-void resumeDiskReadThread(u32 request)
+void resumeDiskChunkThread(u32 request)
 {
-    OSResumeThread(&lbl_803C6CF8.thread2);
+    OSResumeThread(&g_DiskLoader.chunkThread);
 }

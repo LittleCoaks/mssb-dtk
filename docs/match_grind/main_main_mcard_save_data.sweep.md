@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_800415A8 (2026-12-11): no improvement
+## fillChallengeOpponentRoster (2026-12-11): no improvement
 baseline: 98.74% [REG:gs+gv]
   [sweep b02da5fa] decl: swap declarations `s32 i;` / `s32 j;` -> 98.74% (same)
   [sweep e0050941] decl: swap declarations `s32 j;` / `s32 k;` -> 97.73% (worse)
@@ -79,7 +79,7 @@ baseline: 98.74% [REG:gs+gv]
   [sweep 5923412a] invert: L111: invert if (tableIdx < 7) / else -> 98.16% (worse)
   [sweep 8926ff6c] invert: L112: invert if (!Static_Stats_Tables.charOn...) / else -> 98.15% (worse)
 
-## fn_800415A8 (2026-12-11): no improvement
+## fillChallengeOpponentRoster (2026-12-11): no improvement
 baseline: 99.94% [REG:gs]
   [sweep d27cf839] decl: swap declarations `s32 i;` / `s32 j;` -> 99.94% (same)
   [sweep 2ef7486f] decl: swap declarations `s32 j;` / `s32 k;` -> 98.92% (worse)

@@ -75,11 +75,11 @@ void ccs_updateChompWait(void);
 void ccs_updateChomp(void);
 void ccs_finishAfterFade(void);
 void ccs_updateGameEnd(void);
-void chainChompSpringMainFun(void);
+void ccs_liveBall(void);
 void chainChompSprintEndGame(void);
 void ccs_startGame(void);
 void ccs_introTransition(void);
-void chainChompSprintRelated(void);
+void ccs_loadGame(void);
 void ccs_EmptyHook(void);
 void chainChompSprintSwitcher(void);
 

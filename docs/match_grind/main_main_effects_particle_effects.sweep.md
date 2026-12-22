@@ -4,14 +4,14 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_8003403C (2026-12-08): no improvement
+## setParticleQuadSize (2026-12-08): no improvement
 baseline: 60.33% [REORDER/OPCODE]
   [sweep 7bbedd8c] type: L1: `s32 i;` s32 -> int -> 60.33% (same)
   [sweep e7308c15] type: L1: `s32 i;` s32 -> u32 -> 59.02% (worse)
   [sweep 4c42e909] loop: L16: for (i = 0; i < 4; ...) -> while -> 60.33% (same)
   [sweep 663bc2b9] loop: L16: for (i = 0; i < 4; ...) -> do/while -> 60.33% (same)
 
-## fn_8002F9FC (2026-12-08): no improvement
+## drawFireball (2026-12-08): no improvement
 baseline: 99.39% [REG+reloc]
   [sweep 19b9cdee] type: L6: `s32 k;` s32 -> int -> 99.39% (same)
   [sweep a20890a7] type: L6: `s32 k;` s32 -> u32 -> 99.16% (worse)
@@ -57,7 +57,7 @@ baseline: 99.39% [REG+reloc]
   [sweep 255e767e] deinit: L8: `scale` initialiser -> assignment after the declarations -> 99.39% (same)
   [sweep 383342b8] deinit: L9: `zOff` initialiser -> assignment after the declarations -> 99.39% (same)
 
-## fn_8002ECA0 (2026-12-08): 98.05% -> 98.08%
+## updateAndDrawSkidMarks (2026-12-08): 98.05% -> 98.08%
 baseline: 98.05% [REORDER/OPCODE]
   [sweep 4c22985b] type: L8: `s32 alive = 0;` s32 -> int -> 98.05% (same)
   [sweep d1d2531d] type: L8: `s32 alive = 0;` s32 -> u32 -> 98.05% (same)
@@ -240,7 +240,7 @@ baseline: 98.05% [REORDER/OPCODE]
 baseline: 87.50% [SIZE_DIFF]
   [sweep 185c6a7d] deinit: L1: `g` initialiser -> assignment after the declarations -> 87.50% (same)
 
-## fn_800328E0 (2026-12-08): 90.52% -> 91.35% (not applied)
+## updateAndDrawBouncingParticles (2026-12-08): 90.52% -> 91.35% (not applied)
 baseline: 90.52% [SIZE_DIFF]
   [sweep 9f30484d] type: L16: `s32 alive = 0;` s32 -> int -> 90.52% (same)
   [sweep cedab45a] type: L16: `s32 alive = 0;` s32 -> u32 -> 90.52% (same)
@@ -593,7 +593,7 @@ baseline: 90.52% [SIZE_DIFF]
   [sweep 3b0911fb] retbool: L183: return alive == 0 -> if/return 1/return 0 -> 90.43% (worse)
   kept after round 3: compound: L165: v.y += ... -> = v.y + ... -> 91.35%
 
-## fn_800297F0 (2026-12-08): 87.98% -> 88.32% (not applied)
+## initRotatingParticles (2026-12-08): 87.98% -> 88.32% (not applied)
 baseline: 87.98% [REORDER/OPCODE]
   [sweep 970518a8] type: L4: `s32 lifeRange;` s32 -> int -> 87.98% (same)
   [sweep 523da520] type: L4: `s32 lifeRange;` s32 -> u32 -> 86.42% (worse)
@@ -822,7 +822,7 @@ baseline: 87.98% [REORDER/OPCODE]
   [sweep 0f554d77] deinit: L5: `node` initialiser -> assignment after the declarations -> 88.25% (same)
   kept after round 3: decl: move `u8* node = *(u8**)(g + ...` last -> 88.32%
 
-## fn_800297F0 (2026-12-08): 92.06% -> 92.62%
+## initRotatingParticles (2026-12-08): 92.06% -> 92.62%
 baseline: 92.06% [REORDER/OPCODE]
   [sweep 1bf62835] decl: swap declarations `u8* g = (u8*)group;` / `s32* c = (s32*)cfg;` -> 92.06% (same)
   [sweep a2efdbc8] decl: swap declarations `s32* c = (s32*)cfg;` / `u8* node;` -> 92.06% (same)
@@ -1158,7 +1158,7 @@ baseline: 92.92% [SIZE_DIFF]
   [sweep 10874b42] inline: L1: fold single-use local `ident` into its use -> - (build failed)
   [sweep 3e885c6b] retbool: L94: return count == 0 -> if/return 1/return 0 -> 92.98% (same)
 
-## fn_8002A85C (2026-12-08): no improvement
+## updateAndDrawSplashSpray (2026-12-08): no improvement
 baseline: 97.44% [SIZE_DIFF]
   [sweep 3cf4d652] type: L7: `s32 idx;` s32 -> int -> 97.44% (same)
   [sweep 28e39d4c] type: L7: `s32 idx;` s32 -> u32 -> 97.44% (same)
@@ -1219,7 +1219,7 @@ baseline: 97.44% [SIZE_DIFF]
   [sweep cd794dc3] loop: L58: for (j = 0; j < 2; ...) -> do/while -> 83.39% (worse)
   [sweep a5346843] retbool: L90: return *(s16*)(item + 0x4A) == 0 -> if/return 1/return 0 -> 94.74% (worse)
 
-## fn_8002E3DC (2026-12-08): 95.35% -> 95.82%
+## updateAndDrawFadingFlares (2026-12-08): 95.35% -> 95.82%
 baseline: 95.35% [REORDER/OPCODE]
   [sweep c29f36cb] decl: swap declarations `GXTexObj texObj;` / `GXTlutObj tlutObj;` -> 95.35% (same)
   [sweep 13d5811e] decl: swap declarations `GXTlutObj tlutObj;` / `u8* node = *(u8**)(grou...` -> 95.35% (same)
@@ -1934,7 +1934,7 @@ baseline: 98.63% [REORDER/OPCODE]
   [sweep f35bfa03] type: L13: `s32 delayLo;` s32 -> u32 -> 98.63% (same)
   [sweep 112f73be] type: L14: `s32 delayRange;` s32 -> int -> 98.63% (same)
 
-## fn_80026E58 (2026-12-08): no improvement
+## updateAndDrawChargeParticles (2026-12-08): no improvement
 baseline: 93.94% [REORDER/OPCODE]
   [sweep 583c81d5] decl: swap declarations `Mtx ident = {{1.0f, 0.0...` / `GXTexObj texObj;` -> 93.94% (same)
   [sweep 8e934730] decl: swap declarations `GXTexObj texObj;` / `Vec eye;` -> 93.94% (same)
@@ -1984,7 +1984,7 @@ baseline: 93.94% [REORDER/OPCODE]
   [sweep cb2e9878] deinit: L10: `dead` initialiser -> assignment after the declarations -> 93.94% (same)
   [sweep 1798b073] retbool: L91: return dead == (*(u16*)(group + 0x... -> if/return 1/return 0 -> 92.90% (worse)
 
-## fn_80027968 (2026-12-08): no improvement
+## updateAndDrawFirework (2026-12-08): no improvement
 baseline: 93.82% [SIZE_DIFF]
   [sweep 3c975732] decl: swap declarations `GXTexObj texObj;` / `GXTlutObj tlutObj;` -> 93.82% (same)
   [sweep 3e3bbc30] decl: swap declarations `GXTlutObj tlutObj;` / `Mtx ident = {{1.0f, 0.0...` -> 93.82% (same)
@@ -2309,7 +2309,7 @@ baseline: 97.12% [SIZE_DIFF]
   [sweep e7ddc95e] retbool: L144: return ((ParticleGroup*)group)->co... -> if/return 1/return 0 -> 97.37% (same)
   kept after round 3: deinit: L18: `prevTex` initialiser -> assignment after the declarations -> 97.39%
 
-## fn_8002B014 (2026-12-08): no improvement
+## updateAndDrawWaterSplash (2026-12-08): no improvement
 baseline: 98.19% [REORDER/OPCODE]
   [sweep 518d4eac] decl: swap declarations `u8* node;` / `u8** link;` -> 97.43% (worse)
   [sweep 7062fc64] decl: swap declarations `u8** link;` / `u8* removedHead;` -> 98.19% (same)
@@ -2333,15 +2333,15 @@ baseline: 98.19% [REORDER/OPCODE]
   [sweep 734cac31] type: L7: `u32 count;` u32 -> s32 -> 96.59% (worse)
   [sweep 84b1cbe2] type: L7: `u32 count;` u32 -> int -> 96.59% (worse)
   [sweep d43c2a47] invert: L19: invert if (*(s16*)(node + 0x48) <= 0) / else -> 94.16% (worse)
-  [sweep 8fc2a363] invert: L20: invert if (fn_8002AC68(group, node)) / else -> 95.76% (worse)
+  [sweep 8fc2a363] invert: L20: invert if (updateAndDrawWaterRipple(group, node)) / else -> 95.76% (worse)
   [sweep 1f737baf] invert: L22: invert if (removedTail != NULL) / else -> 97.69% (worse)
   [sweep 4a4c10f2] invert: L61: invert if (*(s16*)(node + 0x48) <= 0) / else -> 94.18% (worse)
-  [sweep 6c2447eb] invert: L62: invert if (fn_8002A85C(group, node)) / else -> 95.78% (worse)
+  [sweep 6c2447eb] invert: L62: invert if (updateAndDrawSplashSpray(group, node)) / else -> 95.78% (worse)
   [sweep 09fa88da] invert: L64: invert if (removedTail != NULL) / else -> 97.71% (worse)
   [sweep b7fe35b1] deinit: L6: `alive` initialiser -> assignment after the declarations -> 98.19% (same)
   [sweep 9284ada2] retbool: L94: return alive == 0 -> if/return 1/return 0 -> 98.19% (same)
 
-## fn_8003414C (2026-12-08): no improvement
+## setParticleViewMtx (2026-12-08): no improvement
 baseline: 93.79% [REORDER/OPCODE]
   [sweep 0dae5d6f] decl: swap declarations `ParticleGfx* gfx = (Par...` / `Vec* q;` -> 93.79% (same)
   [sweep d3fc0967] decl: swap declarations `Vec* q;` / `f32* m;` -> 93.79% (same)
@@ -2357,7 +2357,7 @@ baseline: 93.79% [REORDER/OPCODE]
   [sweep 90700077] loop: L30: for (i = 0; i < 4; ...) -> do/while -> 93.79% (same)
   [sweep ab2e92e1] deinit: L1: `gfx` initialiser -> assignment after the declarations -> 93.79% (same)
 
-## fn_80030D88 (2026-12-08): no improvement
+## spawnParticleBurst (2026-12-08): no improvement
 baseline: 98.80% [REORDER/OPCODE]
   [sweep dc1b1490] decl: swap declarations `ParticleGroup tmp;` / `ParticleGroup* found;` -> 98.80% (same)
   [sweep b833ba90] decl: swap declarations `ParticleGroup* found;` / `ParticleGroup* g;` -> 98.80% (same)
@@ -2371,7 +2371,7 @@ baseline: 98.80% [REORDER/OPCODE]
   [sweep 1662ed91] compound: L18: tail = tail - ... -> -= -> - (build failed)
   [sweep 6e93cfcd] compound: L21: found->count += ... -> = found->count + ... -> 98.80% (same)
 
-## fn_80028628 (2026-12-08): 99.22% -> 99.25% (not applied)
+## spawnFirework (2026-12-08): 99.22% -> 99.25% (not applied)
 baseline: 99.22% [REORDER/OPCODE]
   [sweep 2eb7e862] decl: swap declarations `ParticleGroup* g;` / `FireworkPoint* rec;` -> 99.22% (same)
   [sweep 4168d9b6] decl: swap declarations `FireworkPoint* rec;` / `s32* c = (s32*)desc;` -> 99.22% (same)
@@ -2442,7 +2442,7 @@ baseline: 99.22% [REORDER/OPCODE]
   [sweep 1f55d279] type: L21: `s32 i;` s32 -> u32 -> 99.12% (worse)
   [sweep 21121651] invert: L38: invert if (PSVECMag(&side)) / else -> 97.50% (worse)
   [sweep 576eefd1] invert: L41: invert if (!PSVECMag(&axis) || axis.y ...) / else -> 98.82% (worse)
-  [sweep f17d6975] invert: L63: invert if (lbl_803CBC70 != NULL) / else -> 98.52% (worse)
+  [sweep f17d6975] invert: L63: invert if (fireworkLightTask != NULL) / else -> 98.52% (worse)
   [sweep 292b2313] invert: L73: invert if (colors != NULL) / else -> 97.38% (worse)
   [sweep 0c87b998] invert: L110: invert if (((FireworkHeader*)ids)->b.hasZ) / else -> 98.18% (worse)
   [sweep 10a6feb0] invert: L125: invert if (colors != NULL) / else -> 97.38% (worse)
@@ -2515,13 +2515,13 @@ baseline: 99.22% [REORDER/OPCODE]
   [sweep 7fa6ae78] type: L21: `s32 cnt;` s32 -> u32 -> 98.34% (worse)
   [sweep c109b13c] invert: L38: invert if (PSVECMag(&side)) / else -> 97.53% (worse)
   [sweep 93f9192d] invert: L41: invert if (!PSVECMag(&axis) || axis.y ...) / else -> 98.84% (worse)
-  [sweep ed657bab] invert: L63: invert if (lbl_803CBC70 != NULL) / else -> 98.54% (worse)
+  [sweep ed657bab] invert: L63: invert if (fireworkLightTask != NULL) / else -> 98.54% (worse)
   [sweep d3cac780] invert: L73: invert if (colors != NULL) / else -> 97.41% (worse)
   [sweep 38ded4e7] invert: L110: invert if (((FireworkHeader*)ids)->b.hasZ) / else -> 98.21% (worse)
   [sweep 317f7e42] invert: L125: invert if (colors != NULL) / else -> 97.41% (worse)
   [sweep 66486797] deinit: L3: `c` initialiser -> assignment after the declarations -> 99.25% (same)
 
-## fn_8002E828 (2026-12-08): no improvement
+## updateAndDrawFlares (2026-12-08): no improvement
 baseline: 98.97% [REG+reloc]
   [sweep 486626e7] decl: swap declarations `s32 alive = 0;` / `GXTexObj texObj;` -> 98.97% (same)
   [sweep 7a312709] decl: swap declarations `GXTexObj texObj;` / `GXTlutObj tlutObj;` -> 98.97% (same)
@@ -2575,7 +2575,7 @@ baseline: 98.97% [REG+reloc]
   [sweep 82780455] deinit: L10: `zOff` initialiser -> assignment after the declarations -> 98.97% (same)
   [sweep 9bdf7c17] retbool: L83: return alive == 0 -> if/return 1/return 0 -> 98.97% (same)
 
-## fn_80031034 (2026-12-08): 97.17% -> 97.36% (not applied)
+## updateAndDrawBurstParticles (2026-12-08): 97.17% -> 97.36% (not applied)
 baseline: 97.17% [SIZE_DIFF]
   [sweep 7f3c5c8b] type: L13: `s32 alive;` s32 -> int -> 97.17% (same)
   [sweep e2a3119c] type: L13: `s32 alive;` s32 -> u32 -> 97.17% (same)
@@ -2725,7 +2725,7 @@ baseline: 97.17% [SIZE_DIFF]
   [sweep 26bcc8bd] deinit: L9: `gfx` initialiser -> assignment after the declarations -> 97.36% (same)
   [sweep a96279ba] retbool: L165: return alive == 0 -> if/return 1/return 0 -> 97.36% (same)
 
-## maybeTexOrSpriteRelated (2026-12-08): 96.52% -> 97.75% (not applied)
+## updateAndDrawSparkParticles (2026-12-08): 96.52% -> 97.75% (not applied)
 baseline: 96.52% [SIZE_DIFF]
   [sweep db3876b9] type: L16: `s32 alive = 0;` s32 -> int -> 96.52% (same)
   [sweep d9317b1b] type: L16: `s32 alive = 0;` s32 -> u32 -> 96.52% (same)
@@ -3074,7 +3074,7 @@ baseline: 96.95% [REORDER/OPCODE]
   [sweep 7c8ea002] deinit: L7: `sign` initialiser -> assignment after the declarations -> 97.14% (same)
   [sweep a13223ed] ternary: L60: node[0x4F] = c ? a : b -> if/else -> 96.52% (worse)
 
-## fn_8002A1CC (2026-12-08): 97.27% -> 97.39% (not applied)
+## spawnRadialParticles (2026-12-08): 97.27% -> 97.39% (not applied)
 baseline: 97.27% [REORDER/OPCODE]
   [sweep a5384f52] decl: swap declarations `s32* c = (s32*)cfg;` / `ParticleGroup* g;` -> 97.27% (same)
   [sweep a41c69d3] decl: swap declarations `ParticleGroup* g;` / `u8* node;` -> 97.27% (same)
@@ -3376,7 +3376,7 @@ baseline: 97.27% [REORDER/OPCODE]
   [sweep 84695434] compound: L78: pitch -= ... -> = pitch - ... -> 97.39% (same)
   [sweep e8900d71] deinit: L2: `c` initialiser -> assignment after the declarations -> 97.39% (same)
 
-## fn_8002A1CC (2026-12-08): 99.55% -> 99.81% (not applied)
+## spawnRadialParticles (2026-12-08): 99.55% -> 99.81% (not applied)
 baseline: 99.55% [REG+reloc]
   [sweep cd80a1b0] decl: swap declarations `f32 step;` / `s32* c = (s32*)cfg;` -> 99.55% (same)
   [sweep af67bb8f] decl: swap declarations `s32* c = (s32*)cfg;` / `ParticleGroup* g;` -> 99.55% (same)
@@ -3626,7 +3626,7 @@ baseline: 99.55% [REG+reloc]
   [sweep 4a0f3bc1] compound: L66: pitch -= ... -> = pitch - ... -> 99.81% (same)
   [sweep 45d2d9c1] deinit: L3: `c` initialiser -> assignment after the declarations -> 99.81% (same)
 
-## fn_80027300 (2026-12-08): 99.32% -> 99.52% (not applied)
+## initChargeParticles (2026-12-08): 99.32% -> 99.52% (not applied)
 baseline: 99.32% [REG+reloc]
   [sweep 1775448d] decl: swap declarations `s32* c = (s32*)cfg;` / `u8* node;` -> 99.32% (same)
   [sweep 62c97d93] decl: swap declarations `u8* node;` / `s32 pitchRange;` -> 98.87% (worse)
@@ -3837,7 +3837,7 @@ baseline: 98.87% [REORDER/OPCODE]
   [sweep 4f1bbfbc] deinit: L20: `node` initialiser -> assignment after the declarations -> 98.87% (same)
   [sweep ba65c9d9] retbool: L140: return ((ParticleGroup*)group)->co... -> if/return 1/return 0 -> 98.87% (same)
 
-## fn_8002B400 (2026-12-08): no improvement
+## initWaterSplash (2026-12-08): no improvement
 baseline: 98.70% [SIZE_DIFF]
   [sweep 96fdb1f6] decl: swap declarations `u8* node;` / `s32 delay;` -> 98.70% (same)
   [sweep 0ad8181b] decl: swap declarations `s32 delay;` / `s32 i;` -> 98.60% (worse)
@@ -3864,7 +3864,7 @@ baseline: 98.70% [SIZE_DIFF]
   [sweep 82b35bf0] deinit: L6: `c` initialiser -> assignment after the declarations -> 98.70% (same)
   [sweep a6c8a540] deinit: L7: `d` initialiser -> assignment after the declarations -> 98.70% (same)
 
-## fn_8002AC68 (2026-12-09): no improvement
+## updateAndDrawWaterRipple (2026-12-09): no improvement
 baseline: 99.51% [REG+reloc]
   [sweep 859bb488] decl: swap declarations `GXTexObj texObj;` / `GXTlutObj tlutObj;` -> 99.51% (same)
   [sweep 39ec4ffc] decl: swap declarations `GXTlutObj tlutObj;` / `Vec corners[4];` -> 99.51% (same)
@@ -3920,7 +3920,7 @@ baseline: 99.51% [REG+reloc]
   [sweep 2aabda5c] deinit: L11: `idx` initialiser -> assignment after the declarations -> 99.51% (same)
   [sweep c76ed2d6] retbool: L74: return *(s16*)(item + 0x4A) == 0 -> if/return 1/return 0 -> 96.46% (worse)
 
-## fn_8002A85C (2026-12-09): no improvement
+## updateAndDrawSplashSpray (2026-12-09): no improvement
 baseline: 98.27% [REORDER/OPCODE]
   [sweep 661d8bf4] decl: swap declarations `GXTexObj texObj;` / `GXTlutObj tlutObj;` -> 98.27% (same)
   [sweep 3f697dc3] decl: swap declarations `GXTlutObj tlutObj;` / `Vec* quad;` -> 98.27% (same)
@@ -3978,7 +3978,7 @@ baseline: 98.27% [REORDER/OPCODE]
   [sweep e37b908d] compound: L78: alpha += ... -> = alpha + ... -> 98.27% (same)
   [sweep 7b953b48] retbool: L89: return *(s16*)(item + 0x4A) == 0 -> if/return 1/return 0 -> 95.57% (worse)
 
-## fn_80030470 (2026-12-09): no improvement
+## spawnAlignedParticleBurst (2026-12-09): no improvement
 baseline: 98.65% [REORDER/OPCODE]
   [sweep 226d9d20] decl: swap declarations `ParticleGroup tmp;` / `ParticleGroup* found;` -> 98.65% (same)
   [sweep 096b1b9e] decl: swap declarations `ParticleGroup* found;` / `ParticleGroup* g;` -> 98.65% (same)
@@ -4005,7 +4005,7 @@ baseline: 98.65% [REORDER/OPCODE]
   [sweep 2a72c818] deinit: L4: `c` initialiser -> assignment after the declarations -> 98.65% (same)
   [sweep af1caf08] deinit: L38: `sign` initialiser -> assignment after the declarations -> 98.65% (same)
 
-## fn_8002F9FC (2026-12-09): no improvement
+## drawFireball (2026-12-09): no improvement
 baseline: 99.73% [REG+reloc]
   [sweep e8aaeba9] decl: swap declarations `GXTexObj texObj;` / `GXTlutObj tlutObj;` -> 99.73% (same)
   [sweep 767671c5] decl: swap declarations `GXTlutObj tlutObj;` / `u8* node = *(u8**)(grou...` -> 99.73% (same)
@@ -4049,7 +4049,7 @@ baseline: 99.73% [REG+reloc]
   [sweep fa926326] deinit: L8: `scale` initialiser -> assignment after the declarations -> 99.73% (same)
   [sweep 0cbf2ab3] deinit: L9: `zOff` initialiser -> assignment after the declarations -> 99.73% (same)
 
-## fn_8002D82C (2026-12-09): no improvement
+## updateAndDrawPeachStarEffect (2026-12-09): no improvement
 baseline: 99.65% [REG+reloc]
   [sweep cb674c8a] decl: swap declarations `GXTexObj texObj;` / `Vec eye;` -> 99.65% (same)
   [sweep a89eccd0] decl: swap declarations `Vec eye;` / `GXTlutObj tlutObj;` -> 99.61% (worse)

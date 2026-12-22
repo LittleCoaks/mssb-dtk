@@ -113,7 +113,7 @@ baseline: 99.04% [REG:gs]
   [sweep 76bff10b] invert: L43: invert if (g_d_GameSettings.GameModeSe...) / else -> 99.43% (same)
   [sweep 7aa4e87f] deinit: L2: `team` initialiser -> assignment after the declarations -> 99.43% (same)
 
-## fn_8005E9D8 (2026-12-09): no improvement
+## teamManagement_updateCursorMove (2026-12-09): no improvement
 baseline: 98.49% [REG:gv]
   [sweep 7f65feea] decl: swap declarations `s8 currentSelection = g...` / `s8 previousSelection = ...` -> 98.49% (same)
   [sweep f67bfbc3] type: L1: `s8 currentSelection = g_Tea...` s8 -> int -> 98.49% (same)
@@ -123,7 +123,7 @@ baseline: 98.49% [REG:gv]
   [sweep 2ea74dfa] deinit: L1: `currentSelection` initialiser -> assignment after the declarations -> 98.49% (same)
   [sweep dbfac8c8] deinit: L2: `previousSelection` initialiser -> assignment after the declarations -> 98.49% (same)
 
-## fn_8005F068 (2026-12-09): no improvement
+## teamManagement_startRosterViewChange (2026-12-09): no improvement
 baseline: 98.08% [SIZE_DIFF]
   [sweep b1879643] decl: swap declarations `s8 selection;` / `s8 selectedPosition;` -> 98.08% (same)
   [sweep 9a530327] decl: swap declarations `s8 selectedPosition;` / `s8 swapSelection;` -> 98.08% (same)
@@ -147,7 +147,7 @@ baseline: 98.08% [SIZE_DIFF]
   [sweep 0121550d] loop: L57: for (i = 0; i < 9; ...) -> while -> 98.08% (same)
   [sweep 88c30807] loop: L57: for (i = 0; i < 9; ...) -> do/while -> 96.91% (worse)
 
-## fn_8005CCE4 (2026-12-10): 92.00% -> 92.23% (not applied)
+## teamManagement_animateSwap (2026-12-10): 92.00% -> 92.23% (not applied)
 baseline: 92.00% [SIZE_DIFF]
   [sweep 692c8759] decl: swap declarations `s32 selection;` / `s32 swapSelection;` -> 92.00% (better)
   [sweep 5ce46361] decl: swap declarations `s32 swapSelection;` / `s8 position;` -> 92.00% (same)

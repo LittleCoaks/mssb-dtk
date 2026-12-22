@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_2_1A4C8 (2026-12-10): 99.08% -> 99.11% (not applied)
+## menuWork_reset (2026-12-10): 99.08% -> 99.11% (not applied)
 baseline: 99.08% [REG:gv]
   [sweep fa6f5bba] decl: swap declarations `s32 outer;` / `s32 j;` -> 99.08% (same)
   [sweep a7d02450] type: L1: `s32 outer;` s32 -> int -> 99.08% (same)

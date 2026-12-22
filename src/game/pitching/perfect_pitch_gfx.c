@@ -62,10 +62,10 @@ typedef struct _PerfectPitchActor {
 } PerfectPitchActor;
 
 typedef struct _PerfectPitchState {
-    /*0x00*/ f32 unk0;
+    /*0x00*/ f32 _00;
     /*0x04*/ f32 frame;
     /*0x08*/ u8 _08[4];
-    /*0x0C*/ s16 unkC;
+    /*0x0C*/ s16 _0C;
     /*0x0E*/ u8 _0E[0x18 - 0xE];
     /*0x18*/ u16 trailFrames;
     /*0x1A*/ u8 _1A[0x20 - 0x1A];
@@ -89,11 +89,11 @@ typedef struct _PerfectPitchSharedBlock {
     /*0x468*/ u8 _468[0x480 - 0x468];
 } PerfectPitchSharedBlock;
 
+extern u8 drawBufferIndex;
 extern PerfectPitchSharedBlock g_SceneEffects;
 #define ANIM_OBJ(i) ((PerfectPitchActor*)hugeAnimStruct.objects[i])
-extern u8 drawBufferIndex;
 
-static int lbl_3_data_17D08[2] = { 0x59D8, 8 };
+static int perfectPitchTrailParams[2] = { 0x59D8, 8 };
 static PerfectPitchNode* perfectPitchTrailNodes[2] = { NULL, NULL };
 static PerfectPitchEntryTable perfectPitchTrailEntries = {
     {
@@ -105,8 +105,8 @@ static PerfectPitchEntryTable perfectPitchTrailEntries = {
     { 3, 0 },
 };
 
-extern void addDrawCallback(s32 arg0, void* arg1);
-extern void fn_800BDA24(void* arg);
+extern void addDrawCallback(s32 slot, void* node);
+extern void applyActorControl(void* arg);
 
 // .text:0x000CB344 size:0x68
 void pitcherCharge_start(int actorIndex, int starType) {
@@ -164,7 +164,7 @@ void queueStarPitchEffect(int actorIndex, u8 pitch, int frame) {
 }
 
 // .text:0x000CAF9C size:0x214 mapped:0x8070A030
-void perfectPitchGraphicsRelated(void) {
+void perfectPitchTrail_start(void) {
     VecXYZ pos;
     VecXYZ vel;
     VecXYZ accel;
@@ -177,8 +177,8 @@ void perfectPitchGraphicsRelated(void) {
     node->actorIndex = g_Pitcher.rosterID;
     memcpy(&pos, &g_Pitcher.ballCurrentPosition, sizeof(VecXYZ));
     memcpy(&vel, &g_Pitcher.ballVelocity, sizeof(VecXYZ));
-    memcpy(&accel, &g_Pitcher.pitchCurveVeloV1, sizeof(VecXYZ));
-    count = lbl_3_data_17D08[1];
+    memcpy(&accel, &g_Pitcher.pitchCurveAccelX, sizeof(VecXYZ));
+    count = perfectPitchTrailParams[1];
     while (count-- != 0) {
         peachDaisyStarPitch_stepPhysics(&pos, &vel, &accel, FALSE);
     }
@@ -222,7 +222,7 @@ void perfectPitchTrail_update(void) {
         perfectPitchTrailEntries.entries[node->slot][drawBufferIndex].pos.y = node->pos.y;
         perfectPitchTrailEntries.entries[node->slot][drawBufferIndex].pos.z = node->pos.z;
         perfectPitchTrailEntries.entries[node->slot][drawBufferIndex].rot = node->rot;
-        if (lbl_80366158.animationsFrozen == 0) {
+        if (g_System.animationsFrozen == 0) {
             node->frame++;
         }
     } else {
@@ -246,7 +246,7 @@ void perfectPitchTrail_draw(PerfectPitchTrail* trail) {
     void** handle;
     s32 i;
 
-    scale = lbl_3_data_17D08[0] / 100000.0f;
+    scale = perfectPitchTrailParams[0] / 100000.0f;
     model = (PerfectPitchModel*)(g_SceneEffects.trailOwner + 0xC4);
     for (i = 0; i < 3; i++) {
         handles[i] = g_SceneEffects.states[i].handle;
@@ -256,17 +256,17 @@ void perfectPitchTrail_draw(PerfectPitchTrail* trail) {
     PSMTXQuat(mtx, &trail->rot);
     PSMTXScaleApply(mtx, mtx, scale, scale, scale);
     PSMTXTransApply(mtx, mtx, trail->pos.x, trail->pos.y, trail->pos.z);
-    PSMTXConcat(returnFloatFromModeIndex(returnsCurrentMode())->view, mtx, mtx);
+    PSMTXConcat(getDrawCamera(getCurrentDrawView())->view, mtx, mtx);
 
     state = &states[2];
     handle = &handles[2];
     i = 2;
     do {
-        (*state)->unk0 = 0.0f;
-        (*state)->unkC = 0;
+        (*state)->_00 = 0.0f;
+        (*state)->_0C = 0;
         (*state)->frame = trail->frame;
-        fn_80024DB0((u8*)*state);
-        fn_80024FA4((StadiumModel*)model, *handle, (u8*)*state, -1);
+        advanceMorphTrack((u8*)*state);
+        applyMorphTrack((StadiumModel*)model, *handle, (u8*)*state, -1);
         state--;
         handle--;
     } while (i-- != 0);
@@ -275,9 +275,9 @@ void perfectPitchTrail_draw(PerfectPitchTrail* trail) {
     ACTSetAnimation((Actor*)model->root, model->animBank, NULL, model->sequenceNum, 0.0f, model->animTime);
     setActorAnimFrame(model->root, trail->frame);
     ACTSetSpeed((Actor*)model->root, 1.0f);
-    fn_800BDA24(model);
+    applyActorControl(model);
     model->root[0x98] = 0xFF;
-    sknRelated(model, mtx);
+    drawActorObjectEntry(model, mtx);
 }
 
 // .text:0x000CABB4 size:0x3C

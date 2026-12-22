@@ -6,50 +6,40 @@
 #include "main/system/scene_task_list.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "menus/records/records_work.h"
+#include "menus/system/menu_tables.h"
 #include "menus/records/records_screen.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/match_setup/match_loading.h"
 #include "main/file/assets.h"
 
 // Local prototypes for symbols owned by other units.
-s16 fn_2_53BC8(void *arg0);
 void fn_2_1FF10(s32 arg0);
-void fn_2_1FFC4(s32 arg0);
-void fn_80036134(void *scene, s32 a, s32 b, s32 c);
-void fn_8006C2B4(void *dst, void *src);
+void debugMenu_moveCursor(s32 arg0);
+void moveUIRecordToPart(void *scene, s32 a, s32 b, s32 c);
+void calcGrandPrixPoints(void *dst, void *src);
 
-extern s16 lbl_2_data_1FD84[];
+extern s16 dictionaryEntryPageCounts[];
 extern u8 recordsCharacterToCharID[];
-
-typedef struct {
-    /* 0x0 */ void (*func)(TextScene *scene, TextHandleRec *rec);
-    /* 0x4 */ s16 unk4;
-    /* 0x6 */ s16 unk6;
-    /* 0x8 */ s16 unk8;
-    /* 0xA */ s16 unkA;
-    /* 0xC */ s16 unkC;
-    /* 0xE */ s16 unkE;
-} MenuRowDef;
 
 MatchFileDescriptor menuBarsFileDescriptorRecordsScreen = { ASSET_TEX_MENU_BARS_AND_CURSORS };
 
 MatchFileDescriptor recordsScreenTextFileDescriptor = { ASSET_TEXT_RECORDS };
 
-char lbl_2_data_20C10[4][10] = { "none", "bronze", "silver", "gold" };
+char recordsMedalNames[4][10] = { "none", "bronze", "silver", "gold" };
 
-s16 lbl_2_data_20C38[8] = {
+s16 recordsMinigameTabToRowFrame[8] = {
     0, 1, 4, 3, 2, 5, 7, 0,
 };
 
-s16 lbl_2_data_20C48[8] = {
+s16 recordsMinigameTabToScoreTable[8] = {
     0, 1, 3, 4, 2, 5, 7, 0,
 };
 
-s16 lbl_2_data_20C58[8] = {
+s16 recordsMinigameTabToIconFrame[8] = {
     0, 1, 4, 3, 2, 5, 6, 0,
 };
 
-UIRecordDescriptor lbl_2_data_20C68[738] = {
+UIRecordDescriptor recordsUIRecords[738] = {
     {0, 59, {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x0A, {0}, 1, 0},
     {0, 59, {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x0A, {0}, 1, 0},
     {0, US_JP(291, 287), {0}, 0xFFFFFFFF, 0, 22, UI_NO_PARENT, 0x01, {0}, 1, 0},
@@ -790,748 +780,748 @@ UIRecordDescriptor lbl_2_data_20C68[738] = {
     {UI_DESC_END},
 };
 
-MenuRowDef recordsLayout[736] = {
-    { fn_2_68234, 0, 0, 0, 0, 0, 0 },
-    { fn_2_681A0, 1, 0, 0, 2, 0, 0 },
-    { fn_2_67FEC, 2, 0, 1, 3, 0, 0 },
-    { fn_2_67FEC, 3, 1, 1, 4, 0, 0 },
-    { fn_2_67D48, 4, 0, 1, 5, 0, 0 },
-    { fn_2_67D48, 5, 1, 1, 6, 0, 0 },
-    { fn_2_67D48, 6, 2, 1, 7, 0, 0 },
-    { fn_2_67D48, 7, 3, 1, 8, 0, 0 },
-    { fn_2_67B94, 8, 0, 2, 9, 0, 0 },
-    { fn_2_67780, 9, 0, 2, 12, 0, 0 },
-    { fn_2_67588, 10, 0, 2, 10, 0, 0 },
-    { fn_2_67390, 11, 0, 2, 11, 0, 0 },
-    { fn_2_671DC, 12, 0, 4, 13, 0, 0 },
-    { fn_2_671DC, 13, 0, 4, 14, 0, 0 },
-    { fn_2_66FC8, 14, 0, 4, 15, 0, 0 },
-    { fn_2_66FC8, 15, 1, 4, 16, 0, 0 },
-    { fn_2_66FC8, 16, 2, 4, 17, 0, 0 },
-    { fn_2_66FC8, 17, 3, 4, 18, 0, 0 },
-    { fn_2_66188, 18, 0, 9, 19, 0, 0 },
-    { fn_2_66038, 19, 0, 9, 20, 0, 0 },
-    { fn_2_65E50, 20, 0, 9, 21, 0, 0 },
-    { fn_2_65C84, 21, 1, 9, 22, 0, 0 },
-    { fn_2_65A00, 22, 2, 9, 23, 0, 0 },
-    { fn_2_65850, 23, 3, 9, 24, 0, 0 },
-    { fn_2_66038, 24, 0, 9, 25, 1, 0 },
-    { fn_2_65E50, 25, 0, 9, 26, 1, 0 },
-    { fn_2_65C84, 26, 1, 9, 27, 1, 0 },
-    { fn_2_65A00, 27, 2, 9, 28, 1, 0 },
-    { fn_2_65850, 28, 3, 9, 29, 1, 0 },
-    { fn_2_66038, 29, 0, 9, 30, 2, 0 },
-    { fn_2_65E50, 30, 0, 9, 31, 2, 0 },
-    { fn_2_65C84, 31, 1, 9, 32, 2, 0 },
-    { fn_2_65A00, 32, 2, 9, 33, 2, 0 },
-    { fn_2_65850, 33, 3, 9, 34, 2, 0 },
-    { fn_2_66038, 34, 0, 9, 35, 3, 0 },
-    { fn_2_65E50, 35, 0, 9, 36, 3, 0 },
-    { fn_2_65C84, 36, 1, 9, 37, 3, 0 },
-    { fn_2_65A00, 37, 2, 9, 38, 3, 0 },
-    { fn_2_65850, 38, 3, 9, 39, 3, 0 },
-    { fn_2_66038, 39, 0, 9, 40, 4, 0 },
-    { fn_2_65E50, 40, 0, 9, 41, 4, 0 },
-    { fn_2_65C84, 41, 1, 9, 42, 4, 0 },
-    { fn_2_65A00, 42, 2, 9, 43, 4, 0 },
-    { fn_2_65850, 43, 3, 9, 44, 4, 0 },
-    { fn_2_66038, 44, 0, 9, 45, 5, 0 },
-    { fn_2_65E50, 45, 0, 9, 46, 5, 0 },
-    { fn_2_65C84, 46, 1, 9, 47, 5, 0 },
-    { fn_2_65A00, 47, 2, 9, 48, 5, 0 },
-    { fn_2_65850, 48, 3, 9, 49, 5, 0 },
-    { fn_2_66038, 49, 0, 9, 50, 6, 0 },
-    { fn_2_65E50, 50, 0, 9, 51, 6, 0 },
-    { fn_2_65C84, 51, 1, 9, 52, 6, 0 },
-    { fn_2_65A00, 52, 2, 9, 53, 6, 0 },
-    { fn_2_65850, 53, 3, 9, 54, 6, 0 },
-    { fn_2_66038, 54, 0, 9, 55, 7, 0 },
-    { fn_2_65E50, 55, 0, 9, 56, 7, 0 },
-    { fn_2_65C84, 56, 1, 9, 57, 7, 0 },
-    { fn_2_65A00, 57, 2, 9, 58, 7, 0 },
-    { fn_2_65850, 58, 3, 9, 59, 7, 0 },
-    { fn_2_66038, 59, 0, 9, 60, 8, 0 },
-    { fn_2_65E50, 60, 0, 9, 61, 8, 0 },
-    { fn_2_65C84, 61, 1, 9, 62, 8, 0 },
-    { fn_2_65A00, 62, 2, 9, 63, 8, 0 },
-    { fn_2_65850, 63, 3, 9, 64, 8, 0 },
-    { fn_2_66038, 64, 0, 9, 65, 9, 0 },
-    { fn_2_65E50, 65, 0, 9, 66, 9, 0 },
-    { fn_2_65C84, 66, 1, 9, 67, 9, 0 },
-    { fn_2_65A00, 67, 2, 9, 68, 9, 0 },
-    { fn_2_65850, 68, 3, 9, 69, 9, 0 },
-    { fn_2_66038, 69, 0, 9, 70, 10, 0 },
-    { fn_2_65E50, 70, 0, 9, 71, 10, 0 },
-    { fn_2_65C84, 71, 1, 9, 72, 10, 0 },
-    { fn_2_65A00, 72, 2, 9, 73, 10, 0 },
-    { fn_2_65850, 73, 3, 9, 74, 10, 0 },
-    { fn_2_66038, 74, 0, 9, 75, 11, 0 },
-    { fn_2_65E50, 75, 0, 9, 76, 11, 0 },
-    { fn_2_65C84, 76, 1, 9, 77, 11, 0 },
-    { fn_2_65A00, 77, 2, 9, 78, 11, 0 },
-    { fn_2_65850, 78, 3, 9, 79, 11, 0 },
-    { fn_2_66038, 79, 0, 9, 80, 12, 0 },
-    { fn_2_65E50, 80, 0, 9, 81, 12, 0 },
-    { fn_2_65C84, 81, 1, 9, 82, 12, 0 },
-    { fn_2_65A00, 82, 2, 9, 83, 12, 0 },
-    { fn_2_65850, 83, 3, 9, 84, 12, 0 },
-    { fn_2_66038, 84, 0, 9, 85, 13, 0 },
-    { fn_2_65E50, 85, 0, 9, 86, 13, 0 },
-    { fn_2_65C84, 86, 1, 9, 87, 13, 0 },
-    { fn_2_65A00, 87, 2, 9, 88, 13, 0 },
-    { fn_2_65850, 88, 3, 9, 89, 13, 0 },
-    { fn_2_66038, 89, 0, 9, 90, 14, 0 },
-    { fn_2_65E50, 90, 0, 9, 91, 14, 0 },
-    { fn_2_65C84, 91, 1, 9, 92, 14, 0 },
-    { fn_2_65A00, 92, 2, 9, 93, 14, 0 },
-    { fn_2_65850, 93, 3, 9, 94, 14, 0 },
-    { fn_2_66038, 94, 0, 9, 95, 15, 0 },
-    { fn_2_65E50, 95, 0, 9, 96, 15, 0 },
-    { fn_2_65C84, 96, 1, 9, 97, 15, 0 },
-    { fn_2_65A00, 97, 2, 9, 98, 15, 0 },
-    { fn_2_65850, 98, 3, 9, 99, 15, 0 },
-    { fn_2_66038, 99, 0, 9, 100, 16, 0 },
-    { fn_2_65E50, 100, 0, 9, 101, 16, 0 },
-    { fn_2_65C84, 101, 1, 9, 102, 16, 0 },
-    { fn_2_65A00, 102, 2, 9, 103, 16, 0 },
-    { fn_2_65850, 103, 3, 9, 104, 16, 0 },
-    { fn_2_66038, 104, 0, 9, 105, 17, 0 },
-    { fn_2_65E50, 105, 0, 9, 106, 17, 0 },
-    { fn_2_65C84, 106, 1, 9, 107, 17, 0 },
-    { fn_2_65A00, 107, 2, 9, 108, 17, 0 },
-    { fn_2_65850, 108, 3, 9, 109, 17, 0 },
-    { fn_2_66038, 109, 0, 9, 110, 18, 0 },
-    { fn_2_65E50, 110, 0, 9, 111, 18, 0 },
-    { fn_2_65C84, 111, 1, 9, 112, 18, 0 },
-    { fn_2_65A00, 112, 2, 9, 113, 18, 0 },
-    { fn_2_65850, 113, 3, 9, 114, 18, 0 },
-    { fn_2_66038, 114, 0, 9, 115, 19, 0 },
-    { fn_2_65E50, 115, 0, 9, 116, 19, 0 },
-    { fn_2_65C84, 116, 1, 9, 117, 19, 0 },
-    { fn_2_65A00, 117, 2, 9, 118, 19, 0 },
-    { fn_2_65850, 118, 3, 9, 119, 19, 0 },
-    { fn_2_66038, 119, 0, 9, 120, 20, 0 },
-    { fn_2_65E50, 120, 0, 9, 121, 20, 0 },
-    { fn_2_65C84, 121, 1, 9, 122, 20, 0 },
-    { fn_2_65A00, 122, 2, 9, 123, 20, 0 },
-    { fn_2_65850, 123, 3, 9, 124, 20, 0 },
-    { fn_2_66038, 124, 0, 9, 125, 21, 0 },
-    { fn_2_65E50, 125, 0, 9, 126, 21, 0 },
-    { fn_2_65C84, 126, 1, 9, 127, 21, 0 },
-    { fn_2_65A00, 127, 2, 9, 128, 21, 0 },
-    { fn_2_65850, 128, 3, 9, 129, 21, 0 },
-    { fn_2_66038, 129, 0, 9, 130, 22, 0 },
-    { fn_2_65E50, 130, 0, 9, 131, 22, 0 },
-    { fn_2_65C84, 131, 1, 9, 132, 22, 0 },
-    { fn_2_65A00, 132, 2, 9, 133, 22, 0 },
-    { fn_2_65850, 133, 3, 9, 134, 22, 0 },
-    { fn_2_66038, 134, 0, 9, 135, 23, 0 },
-    { fn_2_65E50, 135, 0, 9, 136, 23, 0 },
-    { fn_2_65C84, 136, 1, 9, 137, 23, 0 },
-    { fn_2_65A00, 137, 2, 9, 138, 23, 0 },
-    { fn_2_65850, 138, 3, 9, 139, 23, 0 },
-    { fn_2_66038, 139, 0, 9, 140, 24, 0 },
-    { fn_2_65E50, 140, 0, 9, 141, 24, 0 },
-    { fn_2_65C84, 141, 1, 9, 142, 24, 0 },
-    { fn_2_65A00, 142, 2, 9, 143, 24, 0 },
-    { fn_2_65850, 143, 3, 9, 144, 24, 0 },
-    { fn_2_66038, 144, 0, 9, 145, 25, 0 },
-    { fn_2_65E50, 145, 0, 9, 146, 25, 0 },
-    { fn_2_65C84, 146, 1, 9, 147, 25, 0 },
-    { fn_2_65A00, 147, 2, 9, 148, 25, 0 },
-    { fn_2_65850, 148, 3, 9, 149, 25, 0 },
-    { fn_2_66038, 149, 0, 9, 150, 26, 0 },
-    { fn_2_65E50, 150, 0, 9, 151, 26, 0 },
-    { fn_2_65C84, 151, 1, 9, 152, 26, 0 },
-    { fn_2_65A00, 152, 2, 9, 153, 26, 0 },
-    { fn_2_65850, 153, 3, 9, 154, 26, 0 },
-    { fn_2_66038, 154, 0, 9, 155, 27, 0 },
-    { fn_2_65E50, 155, 0, 9, 156, 27, 0 },
-    { fn_2_65C84, 156, 1, 9, 157, 27, 0 },
-    { fn_2_65A00, 157, 2, 9, 158, 27, 0 },
-    { fn_2_65850, 158, 3, 9, 159, 27, 0 },
-    { fn_2_66038, 159, 0, 9, 160, 28, 0 },
-    { fn_2_65E50, 160, 0, 9, 161, 28, 0 },
-    { fn_2_65C84, 161, 1, 9, 162, 28, 0 },
-    { fn_2_65A00, 162, 2, 9, 163, 28, 0 },
-    { fn_2_65850, 163, 3, 9, 164, 28, 0 },
-    { fn_2_66038, 164, 0, 9, 165, 29, 0 },
-    { fn_2_65E50, 165, 0, 9, 166, 29, 0 },
-    { fn_2_65C84, 166, 1, 9, 167, 29, 0 },
-    { fn_2_65A00, 167, 2, 9, 168, 29, 0 },
-    { fn_2_65850, 168, 3, 9, 169, 29, 0 },
-    { fn_2_66038, 169, 0, 9, 170, 30, 0 },
-    { fn_2_65E50, 170, 0, 9, 171, 30, 0 },
-    { fn_2_65C84, 171, 1, 9, 172, 30, 0 },
-    { fn_2_65A00, 172, 2, 9, 173, 30, 0 },
-    { fn_2_65850, 173, 3, 9, 174, 30, 0 },
-    { fn_2_66038, 174, 0, 9, 175, 31, 0 },
-    { fn_2_65E50, 175, 0, 9, 176, 31, 0 },
-    { fn_2_65C84, 176, 1, 9, 177, 31, 0 },
-    { fn_2_65A00, 177, 2, 9, 178, 31, 0 },
-    { fn_2_65850, 178, 3, 9, 179, 31, 0 },
-    { fn_2_65648, 179, 0, 10, 180, 0, 0 },
-    { fn_2_653D4, 180, 0, 10, 181, 0, 0 },
-    { fn_2_64C50, 181, 0, 6, 182, 0, 0 },
-    { fn_2_648CC, 182, 0, 6, 183, 0, 0 },
+MenuEntryDef recordsLayout[736] = {
+    { records_hideLayoutRecord, 0, 0, 0, 0, 0, 0 },
+    { records_updateStaticRecord, 1, 0, 0, 2, 0, 0 },
+    { records_updateMenuPanel, 2, 0, 1, 3, 0, 0 },
+    { records_updateMenuPanel, 3, 1, 1, 4, 0, 0 },
+    { records_updateMenuOption, 4, 0, 1, 5, 0, 0 },
+    { records_updateMenuOption, 5, 1, 1, 6, 0, 0 },
+    { records_updateMenuOption, 6, 2, 1, 7, 0, 0 },
+    { records_updateMenuOption, 7, 3, 1, 8, 0, 0 },
+    { records_updateTitleBar, 8, 0, 2, 9, 0, 0 },
+    { records_updatePageTitle, 9, 0, 2, 12, 0, 0 },
+    { records_updatePairedPageFrame, 10, 0, 2, 10, 0, 0 },
+    { records_updateSinglePageFrame, 11, 0, 2, 11, 0, 0 },
+    { records_updatePageSelectPanel, 12, 0, 4, 13, 0, 0 },
+    { records_updatePageSelectPanel, 13, 0, 4, 14, 0, 0 },
+    { records_updatePageSelectOption, 14, 0, 4, 15, 0, 0 },
+    { records_updatePageSelectOption, 15, 1, 4, 16, 0, 0 },
+    { records_updatePageSelectOption, 16, 2, 4, 17, 0, 0 },
+    { records_updatePageSelectOption, 17, 3, 4, 18, 0, 0 },
+    { records_updateMvpGridPanel, 18, 0, 9, 19, 0, 0 },
+    { records_updateMvpGridCell, 19, 0, 9, 20, 0, 0 },
+    { records_updateMvpGridPortrait, 20, 0, 9, 21, 0, 0 },
+    { records_updateMvpGridAward, 21, 1, 9, 22, 0, 0 },
+    { records_updateMvpGridCursor, 22, 2, 9, 23, 0, 0 },
+    { records_updateMvpGridUnearnedMark, 23, 3, 9, 24, 0, 0 },
+    { records_updateMvpGridCell, 24, 0, 9, 25, 1, 0 },
+    { records_updateMvpGridPortrait, 25, 0, 9, 26, 1, 0 },
+    { records_updateMvpGridAward, 26, 1, 9, 27, 1, 0 },
+    { records_updateMvpGridCursor, 27, 2, 9, 28, 1, 0 },
+    { records_updateMvpGridUnearnedMark, 28, 3, 9, 29, 1, 0 },
+    { records_updateMvpGridCell, 29, 0, 9, 30, 2, 0 },
+    { records_updateMvpGridPortrait, 30, 0, 9, 31, 2, 0 },
+    { records_updateMvpGridAward, 31, 1, 9, 32, 2, 0 },
+    { records_updateMvpGridCursor, 32, 2, 9, 33, 2, 0 },
+    { records_updateMvpGridUnearnedMark, 33, 3, 9, 34, 2, 0 },
+    { records_updateMvpGridCell, 34, 0, 9, 35, 3, 0 },
+    { records_updateMvpGridPortrait, 35, 0, 9, 36, 3, 0 },
+    { records_updateMvpGridAward, 36, 1, 9, 37, 3, 0 },
+    { records_updateMvpGridCursor, 37, 2, 9, 38, 3, 0 },
+    { records_updateMvpGridUnearnedMark, 38, 3, 9, 39, 3, 0 },
+    { records_updateMvpGridCell, 39, 0, 9, 40, 4, 0 },
+    { records_updateMvpGridPortrait, 40, 0, 9, 41, 4, 0 },
+    { records_updateMvpGridAward, 41, 1, 9, 42, 4, 0 },
+    { records_updateMvpGridCursor, 42, 2, 9, 43, 4, 0 },
+    { records_updateMvpGridUnearnedMark, 43, 3, 9, 44, 4, 0 },
+    { records_updateMvpGridCell, 44, 0, 9, 45, 5, 0 },
+    { records_updateMvpGridPortrait, 45, 0, 9, 46, 5, 0 },
+    { records_updateMvpGridAward, 46, 1, 9, 47, 5, 0 },
+    { records_updateMvpGridCursor, 47, 2, 9, 48, 5, 0 },
+    { records_updateMvpGridUnearnedMark, 48, 3, 9, 49, 5, 0 },
+    { records_updateMvpGridCell, 49, 0, 9, 50, 6, 0 },
+    { records_updateMvpGridPortrait, 50, 0, 9, 51, 6, 0 },
+    { records_updateMvpGridAward, 51, 1, 9, 52, 6, 0 },
+    { records_updateMvpGridCursor, 52, 2, 9, 53, 6, 0 },
+    { records_updateMvpGridUnearnedMark, 53, 3, 9, 54, 6, 0 },
+    { records_updateMvpGridCell, 54, 0, 9, 55, 7, 0 },
+    { records_updateMvpGridPortrait, 55, 0, 9, 56, 7, 0 },
+    { records_updateMvpGridAward, 56, 1, 9, 57, 7, 0 },
+    { records_updateMvpGridCursor, 57, 2, 9, 58, 7, 0 },
+    { records_updateMvpGridUnearnedMark, 58, 3, 9, 59, 7, 0 },
+    { records_updateMvpGridCell, 59, 0, 9, 60, 8, 0 },
+    { records_updateMvpGridPortrait, 60, 0, 9, 61, 8, 0 },
+    { records_updateMvpGridAward, 61, 1, 9, 62, 8, 0 },
+    { records_updateMvpGridCursor, 62, 2, 9, 63, 8, 0 },
+    { records_updateMvpGridUnearnedMark, 63, 3, 9, 64, 8, 0 },
+    { records_updateMvpGridCell, 64, 0, 9, 65, 9, 0 },
+    { records_updateMvpGridPortrait, 65, 0, 9, 66, 9, 0 },
+    { records_updateMvpGridAward, 66, 1, 9, 67, 9, 0 },
+    { records_updateMvpGridCursor, 67, 2, 9, 68, 9, 0 },
+    { records_updateMvpGridUnearnedMark, 68, 3, 9, 69, 9, 0 },
+    { records_updateMvpGridCell, 69, 0, 9, 70, 10, 0 },
+    { records_updateMvpGridPortrait, 70, 0, 9, 71, 10, 0 },
+    { records_updateMvpGridAward, 71, 1, 9, 72, 10, 0 },
+    { records_updateMvpGridCursor, 72, 2, 9, 73, 10, 0 },
+    { records_updateMvpGridUnearnedMark, 73, 3, 9, 74, 10, 0 },
+    { records_updateMvpGridCell, 74, 0, 9, 75, 11, 0 },
+    { records_updateMvpGridPortrait, 75, 0, 9, 76, 11, 0 },
+    { records_updateMvpGridAward, 76, 1, 9, 77, 11, 0 },
+    { records_updateMvpGridCursor, 77, 2, 9, 78, 11, 0 },
+    { records_updateMvpGridUnearnedMark, 78, 3, 9, 79, 11, 0 },
+    { records_updateMvpGridCell, 79, 0, 9, 80, 12, 0 },
+    { records_updateMvpGridPortrait, 80, 0, 9, 81, 12, 0 },
+    { records_updateMvpGridAward, 81, 1, 9, 82, 12, 0 },
+    { records_updateMvpGridCursor, 82, 2, 9, 83, 12, 0 },
+    { records_updateMvpGridUnearnedMark, 83, 3, 9, 84, 12, 0 },
+    { records_updateMvpGridCell, 84, 0, 9, 85, 13, 0 },
+    { records_updateMvpGridPortrait, 85, 0, 9, 86, 13, 0 },
+    { records_updateMvpGridAward, 86, 1, 9, 87, 13, 0 },
+    { records_updateMvpGridCursor, 87, 2, 9, 88, 13, 0 },
+    { records_updateMvpGridUnearnedMark, 88, 3, 9, 89, 13, 0 },
+    { records_updateMvpGridCell, 89, 0, 9, 90, 14, 0 },
+    { records_updateMvpGridPortrait, 90, 0, 9, 91, 14, 0 },
+    { records_updateMvpGridAward, 91, 1, 9, 92, 14, 0 },
+    { records_updateMvpGridCursor, 92, 2, 9, 93, 14, 0 },
+    { records_updateMvpGridUnearnedMark, 93, 3, 9, 94, 14, 0 },
+    { records_updateMvpGridCell, 94, 0, 9, 95, 15, 0 },
+    { records_updateMvpGridPortrait, 95, 0, 9, 96, 15, 0 },
+    { records_updateMvpGridAward, 96, 1, 9, 97, 15, 0 },
+    { records_updateMvpGridCursor, 97, 2, 9, 98, 15, 0 },
+    { records_updateMvpGridUnearnedMark, 98, 3, 9, 99, 15, 0 },
+    { records_updateMvpGridCell, 99, 0, 9, 100, 16, 0 },
+    { records_updateMvpGridPortrait, 100, 0, 9, 101, 16, 0 },
+    { records_updateMvpGridAward, 101, 1, 9, 102, 16, 0 },
+    { records_updateMvpGridCursor, 102, 2, 9, 103, 16, 0 },
+    { records_updateMvpGridUnearnedMark, 103, 3, 9, 104, 16, 0 },
+    { records_updateMvpGridCell, 104, 0, 9, 105, 17, 0 },
+    { records_updateMvpGridPortrait, 105, 0, 9, 106, 17, 0 },
+    { records_updateMvpGridAward, 106, 1, 9, 107, 17, 0 },
+    { records_updateMvpGridCursor, 107, 2, 9, 108, 17, 0 },
+    { records_updateMvpGridUnearnedMark, 108, 3, 9, 109, 17, 0 },
+    { records_updateMvpGridCell, 109, 0, 9, 110, 18, 0 },
+    { records_updateMvpGridPortrait, 110, 0, 9, 111, 18, 0 },
+    { records_updateMvpGridAward, 111, 1, 9, 112, 18, 0 },
+    { records_updateMvpGridCursor, 112, 2, 9, 113, 18, 0 },
+    { records_updateMvpGridUnearnedMark, 113, 3, 9, 114, 18, 0 },
+    { records_updateMvpGridCell, 114, 0, 9, 115, 19, 0 },
+    { records_updateMvpGridPortrait, 115, 0, 9, 116, 19, 0 },
+    { records_updateMvpGridAward, 116, 1, 9, 117, 19, 0 },
+    { records_updateMvpGridCursor, 117, 2, 9, 118, 19, 0 },
+    { records_updateMvpGridUnearnedMark, 118, 3, 9, 119, 19, 0 },
+    { records_updateMvpGridCell, 119, 0, 9, 120, 20, 0 },
+    { records_updateMvpGridPortrait, 120, 0, 9, 121, 20, 0 },
+    { records_updateMvpGridAward, 121, 1, 9, 122, 20, 0 },
+    { records_updateMvpGridCursor, 122, 2, 9, 123, 20, 0 },
+    { records_updateMvpGridUnearnedMark, 123, 3, 9, 124, 20, 0 },
+    { records_updateMvpGridCell, 124, 0, 9, 125, 21, 0 },
+    { records_updateMvpGridPortrait, 125, 0, 9, 126, 21, 0 },
+    { records_updateMvpGridAward, 126, 1, 9, 127, 21, 0 },
+    { records_updateMvpGridCursor, 127, 2, 9, 128, 21, 0 },
+    { records_updateMvpGridUnearnedMark, 128, 3, 9, 129, 21, 0 },
+    { records_updateMvpGridCell, 129, 0, 9, 130, 22, 0 },
+    { records_updateMvpGridPortrait, 130, 0, 9, 131, 22, 0 },
+    { records_updateMvpGridAward, 131, 1, 9, 132, 22, 0 },
+    { records_updateMvpGridCursor, 132, 2, 9, 133, 22, 0 },
+    { records_updateMvpGridUnearnedMark, 133, 3, 9, 134, 22, 0 },
+    { records_updateMvpGridCell, 134, 0, 9, 135, 23, 0 },
+    { records_updateMvpGridPortrait, 135, 0, 9, 136, 23, 0 },
+    { records_updateMvpGridAward, 136, 1, 9, 137, 23, 0 },
+    { records_updateMvpGridCursor, 137, 2, 9, 138, 23, 0 },
+    { records_updateMvpGridUnearnedMark, 138, 3, 9, 139, 23, 0 },
+    { records_updateMvpGridCell, 139, 0, 9, 140, 24, 0 },
+    { records_updateMvpGridPortrait, 140, 0, 9, 141, 24, 0 },
+    { records_updateMvpGridAward, 141, 1, 9, 142, 24, 0 },
+    { records_updateMvpGridCursor, 142, 2, 9, 143, 24, 0 },
+    { records_updateMvpGridUnearnedMark, 143, 3, 9, 144, 24, 0 },
+    { records_updateMvpGridCell, 144, 0, 9, 145, 25, 0 },
+    { records_updateMvpGridPortrait, 145, 0, 9, 146, 25, 0 },
+    { records_updateMvpGridAward, 146, 1, 9, 147, 25, 0 },
+    { records_updateMvpGridCursor, 147, 2, 9, 148, 25, 0 },
+    { records_updateMvpGridUnearnedMark, 148, 3, 9, 149, 25, 0 },
+    { records_updateMvpGridCell, 149, 0, 9, 150, 26, 0 },
+    { records_updateMvpGridPortrait, 150, 0, 9, 151, 26, 0 },
+    { records_updateMvpGridAward, 151, 1, 9, 152, 26, 0 },
+    { records_updateMvpGridCursor, 152, 2, 9, 153, 26, 0 },
+    { records_updateMvpGridUnearnedMark, 153, 3, 9, 154, 26, 0 },
+    { records_updateMvpGridCell, 154, 0, 9, 155, 27, 0 },
+    { records_updateMvpGridPortrait, 155, 0, 9, 156, 27, 0 },
+    { records_updateMvpGridAward, 156, 1, 9, 157, 27, 0 },
+    { records_updateMvpGridCursor, 157, 2, 9, 158, 27, 0 },
+    { records_updateMvpGridUnearnedMark, 158, 3, 9, 159, 27, 0 },
+    { records_updateMvpGridCell, 159, 0, 9, 160, 28, 0 },
+    { records_updateMvpGridPortrait, 160, 0, 9, 161, 28, 0 },
+    { records_updateMvpGridAward, 161, 1, 9, 162, 28, 0 },
+    { records_updateMvpGridCursor, 162, 2, 9, 163, 28, 0 },
+    { records_updateMvpGridUnearnedMark, 163, 3, 9, 164, 28, 0 },
+    { records_updateMvpGridCell, 164, 0, 9, 165, 29, 0 },
+    { records_updateMvpGridPortrait, 165, 0, 9, 166, 29, 0 },
+    { records_updateMvpGridAward, 166, 1, 9, 167, 29, 0 },
+    { records_updateMvpGridCursor, 167, 2, 9, 168, 29, 0 },
+    { records_updateMvpGridUnearnedMark, 168, 3, 9, 169, 29, 0 },
+    { records_updateMvpGridCell, 169, 0, 9, 170, 30, 0 },
+    { records_updateMvpGridPortrait, 170, 0, 9, 171, 30, 0 },
+    { records_updateMvpGridAward, 171, 1, 9, 172, 30, 0 },
+    { records_updateMvpGridCursor, 172, 2, 9, 173, 30, 0 },
+    { records_updateMvpGridUnearnedMark, 173, 3, 9, 174, 30, 0 },
+    { records_updateMvpGridCell, 174, 0, 9, 175, 31, 0 },
+    { records_updateMvpGridPortrait, 175, 0, 9, 176, 31, 0 },
+    { records_updateMvpGridAward, 176, 1, 9, 177, 31, 0 },
+    { records_updateMvpGridCursor, 177, 2, 9, 178, 31, 0 },
+    { records_updateMvpGridUnearnedMark, 178, 3, 9, 179, 31, 0 },
+    { records_updateMvpProfilePanel, 179, 0, 10, 180, 0, 0 },
+    { records_updateMvpProfileText, 180, 0, 10, 181, 0, 0 },
+    { records_updateRankingPanel, 181, 0, 6, 182, 0, 0 },
+    { records_updateRankingRowPanel, 182, 0, 6, 183, 0, 0 },
     { fn_2_646FC, 183, 0, 6, 184, 0, 0 },
-    { fn_2_6452C, 184, 0, 6, 185, 0, 0 },
+    { records_updateRankingPortraitFrame, 184, 0, 6, 185, 0, 0 },
     { fn_2_64128, 185, 0, 6, 186, 0, 0 },
     { fn_2_63F58, 186, 0, 6, 187, 0, 0 },
     { fn_2_63BEC, 187, 0, 6, 188, 0, 0 },
-    { fn_2_63874, 188, 0, 6, 189, 0, 0 },
+    { records_updateRankingPlace, 188, 0, 6, 189, 0, 0 },
     { fn_2_636A4, 189, 0, 6, 190, 0, 0 },
-    { fn_2_642F8, 190, 0, 6, 195, 0, 0 },
+    { records_updateRankingPortrait, 190, 0, 6, 195, 0, 0 },
     { fn_2_63DBC, 191, 0, 6, 196, 0, 0 },
     { fn_2_63570, 192, 0, 6, 197, 0, 0 },
-    { fn_2_62D18, 193, 0, 6, 191, 0, 0 },
-    { fn_2_62D18, 194, 0, 6, 192, 1, 0 },
-    { fn_2_62D18, 195, 0, 6, 193, 2, 0 },
-    { fn_2_62D18, 196, 0, 6, 194, 3, 0 },
-    { fn_2_648CC, 197, 1, 6, 198, 0, 0 },
+    { records_updateRankingScoreDigit, 193, 0, 6, 191, 0, 0 },
+    { records_updateRankingScoreDigit, 194, 0, 6, 192, 1, 0 },
+    { records_updateRankingScoreDigit, 195, 0, 6, 193, 2, 0 },
+    { records_updateRankingScoreDigit, 196, 0, 6, 194, 3, 0 },
+    { records_updateRankingRowPanel, 197, 1, 6, 198, 0, 0 },
     { fn_2_646FC, 198, 1, 6, 199, 0, 0 },
-    { fn_2_6452C, 199, 1, 6, 200, 0, 0 },
+    { records_updateRankingPortraitFrame, 199, 1, 6, 200, 0, 0 },
     { fn_2_64128, 200, 1, 6, 201, 0, 0 },
     { fn_2_63F58, 201, 1, 6, 202, 0, 0 },
     { fn_2_63BEC, 202, 1, 6, 203, 0, 0 },
-    { fn_2_63874, 203, 1, 6, 204, 0, 0 },
+    { records_updateRankingPlace, 203, 1, 6, 204, 0, 0 },
     { fn_2_636A4, 204, 1, 6, 205, 0, 0 },
-    { fn_2_642F8, 205, 1, 6, 210, 0, 0 },
+    { records_updateRankingPortrait, 205, 1, 6, 210, 0, 0 },
     { fn_2_63DBC, 206, 1, 6, 211, 0, 0 },
     { fn_2_63570, 207, 1, 6, 212, 0, 0 },
-    { fn_2_62D18, 208, 1, 6, 206, 0, 0 },
-    { fn_2_62D18, 209, 1, 6, 207, 1, 0 },
-    { fn_2_62D18, 210, 1, 6, 208, 2, 0 },
-    { fn_2_62D18, 211, 1, 6, 209, 3, 0 },
-    { fn_2_648CC, 212, 2, 6, 213, 0, 0 },
+    { records_updateRankingScoreDigit, 208, 1, 6, 206, 0, 0 },
+    { records_updateRankingScoreDigit, 209, 1, 6, 207, 1, 0 },
+    { records_updateRankingScoreDigit, 210, 1, 6, 208, 2, 0 },
+    { records_updateRankingScoreDigit, 211, 1, 6, 209, 3, 0 },
+    { records_updateRankingRowPanel, 212, 2, 6, 213, 0, 0 },
     { fn_2_646FC, 213, 2, 6, 214, 0, 0 },
-    { fn_2_6452C, 214, 2, 6, 215, 0, 0 },
+    { records_updateRankingPortraitFrame, 214, 2, 6, 215, 0, 0 },
     { fn_2_64128, 215, 2, 6, 216, 0, 0 },
     { fn_2_63F58, 216, 2, 6, 217, 0, 0 },
     { fn_2_63BEC, 217, 2, 6, 218, 0, 0 },
-    { fn_2_63874, 218, 2, 6, 219, 0, 0 },
+    { records_updateRankingPlace, 218, 2, 6, 219, 0, 0 },
     { fn_2_636A4, 219, 2, 6, 220, 0, 0 },
-    { fn_2_642F8, 220, 2, 6, 225, 0, 0 },
+    { records_updateRankingPortrait, 220, 2, 6, 225, 0, 0 },
     { fn_2_63DBC, 221, 2, 6, 226, 0, 0 },
     { fn_2_63570, 222, 2, 6, 227, 0, 0 },
-    { fn_2_62D18, 223, 2, 6, 221, 0, 0 },
-    { fn_2_62D18, 224, 2, 6, 222, 1, 0 },
-    { fn_2_62D18, 225, 2, 6, 223, 2, 0 },
-    { fn_2_62D18, 226, 2, 6, 224, 3, 0 },
-    { fn_2_648CC, 227, 3, 6, 228, 0, 0 },
+    { records_updateRankingScoreDigit, 223, 2, 6, 221, 0, 0 },
+    { records_updateRankingScoreDigit, 224, 2, 6, 222, 1, 0 },
+    { records_updateRankingScoreDigit, 225, 2, 6, 223, 2, 0 },
+    { records_updateRankingScoreDigit, 226, 2, 6, 224, 3, 0 },
+    { records_updateRankingRowPanel, 227, 3, 6, 228, 0, 0 },
     { fn_2_646FC, 228, 3, 6, 229, 0, 0 },
-    { fn_2_6452C, 229, 3, 6, 230, 0, 0 },
+    { records_updateRankingPortraitFrame, 229, 3, 6, 230, 0, 0 },
     { fn_2_64128, 230, 3, 6, 231, 0, 0 },
     { fn_2_63F58, 231, 3, 6, 232, 0, 0 },
     { fn_2_63BEC, 232, 3, 6, 233, 0, 0 },
-    { fn_2_63874, 233, 3, 6, 234, 0, 0 },
+    { records_updateRankingPlace, 233, 3, 6, 234, 0, 0 },
     { fn_2_636A4, 234, 3, 6, 235, 0, 0 },
-    { fn_2_642F8, 235, 3, 6, 240, 0, 0 },
+    { records_updateRankingPortrait, 235, 3, 6, 240, 0, 0 },
     { fn_2_63DBC, 236, 3, 6, 241, 0, 0 },
     { fn_2_63570, 237, 3, 6, 242, 0, 0 },
-    { fn_2_62D18, 238, 3, 6, 236, 0, 0 },
-    { fn_2_62D18, 239, 3, 6, 237, 1, 0 },
-    { fn_2_62D18, 240, 3, 6, 238, 2, 0 },
-    { fn_2_62D18, 241, 3, 6, 239, 3, 0 },
-    { fn_2_648CC, 242, 4, 6, 243, 0, 0 },
+    { records_updateRankingScoreDigit, 238, 3, 6, 236, 0, 0 },
+    { records_updateRankingScoreDigit, 239, 3, 6, 237, 1, 0 },
+    { records_updateRankingScoreDigit, 240, 3, 6, 238, 2, 0 },
+    { records_updateRankingScoreDigit, 241, 3, 6, 239, 3, 0 },
+    { records_updateRankingRowPanel, 242, 4, 6, 243, 0, 0 },
     { fn_2_646FC, 243, 4, 6, 244, 0, 0 },
-    { fn_2_6452C, 244, 4, 6, 245, 0, 0 },
+    { records_updateRankingPortraitFrame, 244, 4, 6, 245, 0, 0 },
     { fn_2_64128, 245, 4, 6, 246, 0, 0 },
     { fn_2_63F58, 246, 4, 6, 247, 0, 0 },
     { fn_2_63BEC, 247, 4, 6, 248, 0, 0 },
-    { fn_2_63874, 248, 4, 6, 249, 0, 0 },
+    { records_updateRankingPlace, 248, 4, 6, 249, 0, 0 },
     { fn_2_636A4, 249, 4, 6, 250, 0, 0 },
-    { fn_2_642F8, 250, 4, 6, 255, 0, 0 },
+    { records_updateRankingPortrait, 250, 4, 6, 255, 0, 0 },
     { fn_2_63DBC, 251, 4, 6, 256, 0, 0 },
     { fn_2_63570, 252, 4, 6, 257, 0, 0 },
-    { fn_2_62D18, 253, 4, 6, 251, 0, 0 },
-    { fn_2_62D18, 254, 4, 6, 252, 1, 0 },
-    { fn_2_62D18, 255, 4, 6, 253, 2, 0 },
-    { fn_2_62D18, 256, 4, 6, 254, 3, 0 },
-    { fn_2_61F5C, 257, 0, 3, 258, 0, 0 },
-    { fn_2_61D90, 258, 0, 3, 270, 0, 0 },
-    { fn_2_61D90, 259, 1, 3, 269, 0, 0 },
-    { fn_2_61D90, 260, 2, 3, 268, 0, 0 },
-    { fn_2_61D90, 261, 3, 3, 267, 0, 0 },
-    { fn_2_61B6C, 262, 0, 3, 262, 0, 0 },
-    { fn_2_61B6C, 263, 1, 3, 261, 0, 0 },
-    { fn_2_61B6C, 264, 2, 3, 260, 0, 0 },
-    { fn_2_61B6C, 265, 3, 3, 259, 0, 0 },
-    { fn_2_61948, 266, 0, 3, 266, 0, 0 },
-    { fn_2_61948, 267, 1, 3, 265, 0, 0 },
-    { fn_2_61948, 268, 2, 3, 264, 0, 0 },
-    { fn_2_61948, 269, 3, 3, 263, 0, 0 },
-    { fn_2_61794, 270, 0, 11, 271, 0, 0 },
-    { fn_2_61644, 271, 0, 11, 272, 0, 0 },
-    { fn_2_61468, 272, 0, 11, 273, 0, 0 },
-    { fn_2_612A8, 273, 1, 11, 274, 0, 0 },
-    { fn_2_61104, 274, 3, 11, 275, 0, 0 },
-    { fn_2_61644, 275, 0, 11, 276, 1, 0 },
-    { fn_2_61468, 276, 0, 11, 277, 1, 0 },
-    { fn_2_612A8, 277, 1, 11, 278, 1, 0 },
-    { fn_2_61104, 278, 3, 11, 279, 1, 0 },
-    { fn_2_61644, 279, 0, 11, 280, 2, 0 },
-    { fn_2_61468, 280, 0, 11, 281, 2, 0 },
-    { fn_2_612A8, 281, 1, 11, 282, 2, 0 },
-    { fn_2_61104, 282, 3, 11, 283, 2, 0 },
-    { fn_2_61644, 283, 0, 11, 284, 3, 0 },
-    { fn_2_61468, 284, 0, 11, 285, 3, 0 },
-    { fn_2_612A8, 285, 1, 11, 286, 3, 0 },
-    { fn_2_61104, 286, 3, 11, 287, 3, 0 },
-    { fn_2_61644, 287, 0, 11, 288, 4, 0 },
-    { fn_2_61468, 288, 0, 11, 289, 4, 0 },
-    { fn_2_612A8, 289, 1, 11, 290, 4, 0 },
-    { fn_2_61104, 290, 3, 11, 291, 4, 0 },
-    { fn_2_61644, 291, 0, 11, 292, 5, 0 },
-    { fn_2_61468, 292, 0, 11, 293, 5, 0 },
-    { fn_2_612A8, 293, 1, 11, 294, 5, 0 },
-    { fn_2_61104, 294, 3, 11, 295, 5, 0 },
-    { fn_2_61644, 295, 0, 11, 296, 6, 0 },
-    { fn_2_61468, 296, 0, 11, 297, 6, 0 },
-    { fn_2_612A8, 297, 1, 11, 298, 6, 0 },
-    { fn_2_61104, 298, 3, 11, 299, 6, 0 },
-    { fn_2_61644, 299, 0, 11, 300, 7, 0 },
-    { fn_2_61468, 300, 0, 11, 301, 7, 0 },
-    { fn_2_612A8, 301, 1, 11, 302, 7, 0 },
-    { fn_2_61104, 302, 3, 11, 303, 7, 0 },
-    { fn_2_61644, 303, 0, 11, 304, 8, 0 },
-    { fn_2_61468, 304, 0, 11, 305, 8, 0 },
-    { fn_2_612A8, 305, 1, 11, 306, 8, 0 },
-    { fn_2_61104, 306, 3, 11, 307, 8, 0 },
-    { fn_2_61644, 307, 0, 11, 308, 9, 0 },
-    { fn_2_61468, 308, 0, 11, 309, 9, 0 },
-    { fn_2_612A8, 309, 1, 11, 310, 9, 0 },
-    { fn_2_61104, 310, 3, 11, 311, 9, 0 },
-    { fn_2_61644, 311, 0, 11, 312, 10, 0 },
-    { fn_2_61468, 312, 0, 11, 313, 10, 0 },
-    { fn_2_612A8, 313, 1, 11, 314, 10, 0 },
-    { fn_2_61104, 314, 3, 11, 315, 10, 0 },
-    { fn_2_61644, 315, 0, 11, 316, 11, 0 },
-    { fn_2_61468, 316, 0, 11, 317, 11, 0 },
-    { fn_2_612A8, 317, 1, 11, 318, 11, 0 },
-    { fn_2_61104, 318, 3, 11, 319, 11, 0 },
-    { fn_2_61644, 319, 0, 11, 320, 12, 0 },
-    { fn_2_61468, 320, 0, 11, 321, 12, 0 },
-    { fn_2_612A8, 321, 1, 11, 322, 12, 0 },
-    { fn_2_61104, 322, 3, 11, 323, 12, 0 },
-    { fn_2_61644, 323, 0, 11, 324, 13, 0 },
-    { fn_2_61468, 324, 0, 11, 325, 13, 0 },
-    { fn_2_612A8, 325, 1, 11, 326, 13, 0 },
-    { fn_2_61104, 326, 3, 11, 327, 13, 0 },
-    { fn_2_61644, 327, 0, 11, 328, 14, 0 },
-    { fn_2_61468, 328, 0, 11, 329, 14, 0 },
-    { fn_2_612A8, 329, 1, 11, 330, 14, 0 },
-    { fn_2_61104, 330, 3, 11, 331, 14, 0 },
-    { fn_2_61644, 331, 0, 11, 332, 15, 0 },
-    { fn_2_61468, 332, 0, 11, 333, 15, 0 },
-    { fn_2_612A8, 333, 1, 11, 334, 15, 0 },
-    { fn_2_61104, 334, 3, 11, 335, 15, 0 },
-    { fn_2_61644, 335, 0, 11, 336, 16, 0 },
-    { fn_2_61468, 336, 0, 11, 337, 16, 0 },
-    { fn_2_612A8, 337, 1, 11, 338, 16, 0 },
-    { fn_2_61104, 338, 3, 11, 339, 16, 0 },
-    { fn_2_61644, 339, 0, 11, 340, 17, 0 },
-    { fn_2_61468, 340, 0, 11, 341, 17, 0 },
-    { fn_2_612A8, 341, 1, 11, 342, 17, 0 },
-    { fn_2_61104, 342, 3, 11, 343, 17, 0 },
-    { fn_2_61644, 343, 0, 11, 344, 18, 0 },
-    { fn_2_61468, 344, 0, 11, 345, 18, 0 },
-    { fn_2_612A8, 345, 1, 11, 346, 18, 0 },
-    { fn_2_61104, 346, 3, 11, 347, 18, 0 },
-    { fn_2_61644, 347, 0, 11, 348, 19, 0 },
-    { fn_2_61468, 348, 0, 11, 349, 19, 0 },
-    { fn_2_612A8, 349, 1, 11, 350, 19, 0 },
-    { fn_2_61104, 350, 3, 11, 351, 19, 0 },
-    { fn_2_61644, 351, 0, 11, 352, 20, 0 },
-    { fn_2_61468, 352, 0, 11, 353, 20, 0 },
-    { fn_2_612A8, 353, 1, 11, 354, 20, 0 },
-    { fn_2_61104, 354, 3, 11, 355, 20, 0 },
-    { fn_2_61644, 355, 0, 11, 356, 21, 0 },
-    { fn_2_61468, 356, 0, 11, 357, 21, 0 },
-    { fn_2_612A8, 357, 1, 11, 358, 21, 0 },
-    { fn_2_61104, 358, 3, 11, 359, 21, 0 },
-    { fn_2_61644, 359, 0, 11, 360, 22, 0 },
-    { fn_2_61468, 360, 0, 11, 361, 22, 0 },
-    { fn_2_612A8, 361, 1, 11, 362, 22, 0 },
-    { fn_2_61104, 362, 3, 11, 363, 22, 0 },
-    { fn_2_61644, 363, 0, 11, 364, 23, 0 },
-    { fn_2_61468, 364, 0, 11, 365, 23, 0 },
-    { fn_2_612A8, 365, 1, 11, 366, 23, 0 },
-    { fn_2_61104, 366, 3, 11, 367, 23, 0 },
-    { fn_2_61644, 367, 0, 11, 368, 24, 0 },
-    { fn_2_61468, 368, 0, 11, 369, 24, 0 },
-    { fn_2_612A8, 369, 1, 11, 370, 24, 0 },
-    { fn_2_61104, 370, 3, 11, 371, 24, 0 },
-    { fn_2_61644, 371, 0, 11, 372, 25, 0 },
-    { fn_2_61468, 372, 0, 11, 373, 25, 0 },
-    { fn_2_612A8, 373, 1, 11, 374, 25, 0 },
-    { fn_2_61104, 374, 3, 11, 375, 25, 0 },
-    { fn_2_61644, 375, 0, 11, 376, 26, 0 },
-    { fn_2_61468, 376, 0, 11, 377, 26, 0 },
-    { fn_2_612A8, 377, 1, 11, 378, 26, 0 },
-    { fn_2_61104, 378, 3, 11, 379, 26, 0 },
-    { fn_2_61644, 379, 0, 11, 380, 27, 0 },
-    { fn_2_61468, 380, 0, 11, 381, 27, 0 },
-    { fn_2_612A8, 381, 1, 11, 382, 27, 0 },
-    { fn_2_61104, 382, 3, 11, 383, 27, 0 },
-    { fn_2_61644, 383, 0, 11, 384, 28, 0 },
-    { fn_2_61468, 384, 0, 11, 385, 28, 0 },
-    { fn_2_612A8, 385, 1, 11, 386, 28, 0 },
-    { fn_2_61104, 386, 3, 11, 387, 28, 0 },
-    { fn_2_61644, 387, 0, 11, 388, 29, 0 },
-    { fn_2_61468, 388, 0, 11, 389, 29, 0 },
-    { fn_2_612A8, 389, 1, 11, 390, 29, 0 },
-    { fn_2_61104, 390, 3, 11, 391, 29, 0 },
-    { fn_2_61644, 391, 0, 11, 392, 30, 0 },
-    { fn_2_61468, 392, 0, 11, 393, 30, 0 },
-    { fn_2_612A8, 393, 1, 11, 394, 30, 0 },
-    { fn_2_61104, 394, 3, 11, 395, 30, 0 },
-    { fn_2_61644, 395, 0, 11, 396, 31, 0 },
-    { fn_2_61468, 396, 0, 11, 397, 31, 0 },
-    { fn_2_612A8, 397, 1, 11, 398, 31, 0 },
-    { fn_2_61104, 398, 3, 11, 399, 31, 0 },
+    { records_updateRankingScoreDigit, 253, 4, 6, 251, 0, 0 },
+    { records_updateRankingScoreDigit, 254, 4, 6, 252, 1, 0 },
+    { records_updateRankingScoreDigit, 255, 4, 6, 253, 2, 0 },
+    { records_updateRankingScoreDigit, 256, 4, 6, 254, 3, 0 },
+    { records_updateTrophyPanel, 257, 0, 3, 258, 0, 0 },
+    { records_updateTrophyLabel, 258, 0, 3, 270, 0, 0 },
+    { records_updateTrophyLabel, 259, 1, 3, 269, 0, 0 },
+    { records_updateTrophyLabel, 260, 2, 3, 268, 0, 0 },
+    { records_updateTrophyLabel, 261, 3, 3, 267, 0, 0 },
+    { records_updateTrophyWon, 262, 0, 3, 262, 0, 0 },
+    { records_updateTrophyWon, 263, 1, 3, 261, 0, 0 },
+    { records_updateTrophyWon, 264, 2, 3, 260, 0, 0 },
+    { records_updateTrophyWon, 265, 3, 3, 259, 0, 0 },
+    { records_updateTrophyNotWon, 266, 0, 3, 266, 0, 0 },
+    { records_updateTrophyNotWon, 267, 1, 3, 265, 0, 0 },
+    { records_updateTrophyNotWon, 268, 2, 3, 264, 0, 0 },
+    { records_updateTrophyNotWon, 269, 3, 3, 263, 0, 0 },
+    { records_updateSuperstarGridPanel, 270, 0, 11, 271, 0, 0 },
+    { records_updateSuperstarGridCell, 271, 0, 11, 272, 0, 0 },
+    { records_updateSuperstarGridPortrait, 272, 0, 11, 273, 0, 0 },
+    { records_updateSuperstarGridStar, 273, 1, 11, 274, 0, 0 },
+    { records_updateSuperstarGridUnearnedMark, 274, 3, 11, 275, 0, 0 },
+    { records_updateSuperstarGridCell, 275, 0, 11, 276, 1, 0 },
+    { records_updateSuperstarGridPortrait, 276, 0, 11, 277, 1, 0 },
+    { records_updateSuperstarGridStar, 277, 1, 11, 278, 1, 0 },
+    { records_updateSuperstarGridUnearnedMark, 278, 3, 11, 279, 1, 0 },
+    { records_updateSuperstarGridCell, 279, 0, 11, 280, 2, 0 },
+    { records_updateSuperstarGridPortrait, 280, 0, 11, 281, 2, 0 },
+    { records_updateSuperstarGridStar, 281, 1, 11, 282, 2, 0 },
+    { records_updateSuperstarGridUnearnedMark, 282, 3, 11, 283, 2, 0 },
+    { records_updateSuperstarGridCell, 283, 0, 11, 284, 3, 0 },
+    { records_updateSuperstarGridPortrait, 284, 0, 11, 285, 3, 0 },
+    { records_updateSuperstarGridStar, 285, 1, 11, 286, 3, 0 },
+    { records_updateSuperstarGridUnearnedMark, 286, 3, 11, 287, 3, 0 },
+    { records_updateSuperstarGridCell, 287, 0, 11, 288, 4, 0 },
+    { records_updateSuperstarGridPortrait, 288, 0, 11, 289, 4, 0 },
+    { records_updateSuperstarGridStar, 289, 1, 11, 290, 4, 0 },
+    { records_updateSuperstarGridUnearnedMark, 290, 3, 11, 291, 4, 0 },
+    { records_updateSuperstarGridCell, 291, 0, 11, 292, 5, 0 },
+    { records_updateSuperstarGridPortrait, 292, 0, 11, 293, 5, 0 },
+    { records_updateSuperstarGridStar, 293, 1, 11, 294, 5, 0 },
+    { records_updateSuperstarGridUnearnedMark, 294, 3, 11, 295, 5, 0 },
+    { records_updateSuperstarGridCell, 295, 0, 11, 296, 6, 0 },
+    { records_updateSuperstarGridPortrait, 296, 0, 11, 297, 6, 0 },
+    { records_updateSuperstarGridStar, 297, 1, 11, 298, 6, 0 },
+    { records_updateSuperstarGridUnearnedMark, 298, 3, 11, 299, 6, 0 },
+    { records_updateSuperstarGridCell, 299, 0, 11, 300, 7, 0 },
+    { records_updateSuperstarGridPortrait, 300, 0, 11, 301, 7, 0 },
+    { records_updateSuperstarGridStar, 301, 1, 11, 302, 7, 0 },
+    { records_updateSuperstarGridUnearnedMark, 302, 3, 11, 303, 7, 0 },
+    { records_updateSuperstarGridCell, 303, 0, 11, 304, 8, 0 },
+    { records_updateSuperstarGridPortrait, 304, 0, 11, 305, 8, 0 },
+    { records_updateSuperstarGridStar, 305, 1, 11, 306, 8, 0 },
+    { records_updateSuperstarGridUnearnedMark, 306, 3, 11, 307, 8, 0 },
+    { records_updateSuperstarGridCell, 307, 0, 11, 308, 9, 0 },
+    { records_updateSuperstarGridPortrait, 308, 0, 11, 309, 9, 0 },
+    { records_updateSuperstarGridStar, 309, 1, 11, 310, 9, 0 },
+    { records_updateSuperstarGridUnearnedMark, 310, 3, 11, 311, 9, 0 },
+    { records_updateSuperstarGridCell, 311, 0, 11, 312, 10, 0 },
+    { records_updateSuperstarGridPortrait, 312, 0, 11, 313, 10, 0 },
+    { records_updateSuperstarGridStar, 313, 1, 11, 314, 10, 0 },
+    { records_updateSuperstarGridUnearnedMark, 314, 3, 11, 315, 10, 0 },
+    { records_updateSuperstarGridCell, 315, 0, 11, 316, 11, 0 },
+    { records_updateSuperstarGridPortrait, 316, 0, 11, 317, 11, 0 },
+    { records_updateSuperstarGridStar, 317, 1, 11, 318, 11, 0 },
+    { records_updateSuperstarGridUnearnedMark, 318, 3, 11, 319, 11, 0 },
+    { records_updateSuperstarGridCell, 319, 0, 11, 320, 12, 0 },
+    { records_updateSuperstarGridPortrait, 320, 0, 11, 321, 12, 0 },
+    { records_updateSuperstarGridStar, 321, 1, 11, 322, 12, 0 },
+    { records_updateSuperstarGridUnearnedMark, 322, 3, 11, 323, 12, 0 },
+    { records_updateSuperstarGridCell, 323, 0, 11, 324, 13, 0 },
+    { records_updateSuperstarGridPortrait, 324, 0, 11, 325, 13, 0 },
+    { records_updateSuperstarGridStar, 325, 1, 11, 326, 13, 0 },
+    { records_updateSuperstarGridUnearnedMark, 326, 3, 11, 327, 13, 0 },
+    { records_updateSuperstarGridCell, 327, 0, 11, 328, 14, 0 },
+    { records_updateSuperstarGridPortrait, 328, 0, 11, 329, 14, 0 },
+    { records_updateSuperstarGridStar, 329, 1, 11, 330, 14, 0 },
+    { records_updateSuperstarGridUnearnedMark, 330, 3, 11, 331, 14, 0 },
+    { records_updateSuperstarGridCell, 331, 0, 11, 332, 15, 0 },
+    { records_updateSuperstarGridPortrait, 332, 0, 11, 333, 15, 0 },
+    { records_updateSuperstarGridStar, 333, 1, 11, 334, 15, 0 },
+    { records_updateSuperstarGridUnearnedMark, 334, 3, 11, 335, 15, 0 },
+    { records_updateSuperstarGridCell, 335, 0, 11, 336, 16, 0 },
+    { records_updateSuperstarGridPortrait, 336, 0, 11, 337, 16, 0 },
+    { records_updateSuperstarGridStar, 337, 1, 11, 338, 16, 0 },
+    { records_updateSuperstarGridUnearnedMark, 338, 3, 11, 339, 16, 0 },
+    { records_updateSuperstarGridCell, 339, 0, 11, 340, 17, 0 },
+    { records_updateSuperstarGridPortrait, 340, 0, 11, 341, 17, 0 },
+    { records_updateSuperstarGridStar, 341, 1, 11, 342, 17, 0 },
+    { records_updateSuperstarGridUnearnedMark, 342, 3, 11, 343, 17, 0 },
+    { records_updateSuperstarGridCell, 343, 0, 11, 344, 18, 0 },
+    { records_updateSuperstarGridPortrait, 344, 0, 11, 345, 18, 0 },
+    { records_updateSuperstarGridStar, 345, 1, 11, 346, 18, 0 },
+    { records_updateSuperstarGridUnearnedMark, 346, 3, 11, 347, 18, 0 },
+    { records_updateSuperstarGridCell, 347, 0, 11, 348, 19, 0 },
+    { records_updateSuperstarGridPortrait, 348, 0, 11, 349, 19, 0 },
+    { records_updateSuperstarGridStar, 349, 1, 11, 350, 19, 0 },
+    { records_updateSuperstarGridUnearnedMark, 350, 3, 11, 351, 19, 0 },
+    { records_updateSuperstarGridCell, 351, 0, 11, 352, 20, 0 },
+    { records_updateSuperstarGridPortrait, 352, 0, 11, 353, 20, 0 },
+    { records_updateSuperstarGridStar, 353, 1, 11, 354, 20, 0 },
+    { records_updateSuperstarGridUnearnedMark, 354, 3, 11, 355, 20, 0 },
+    { records_updateSuperstarGridCell, 355, 0, 11, 356, 21, 0 },
+    { records_updateSuperstarGridPortrait, 356, 0, 11, 357, 21, 0 },
+    { records_updateSuperstarGridStar, 357, 1, 11, 358, 21, 0 },
+    { records_updateSuperstarGridUnearnedMark, 358, 3, 11, 359, 21, 0 },
+    { records_updateSuperstarGridCell, 359, 0, 11, 360, 22, 0 },
+    { records_updateSuperstarGridPortrait, 360, 0, 11, 361, 22, 0 },
+    { records_updateSuperstarGridStar, 361, 1, 11, 362, 22, 0 },
+    { records_updateSuperstarGridUnearnedMark, 362, 3, 11, 363, 22, 0 },
+    { records_updateSuperstarGridCell, 363, 0, 11, 364, 23, 0 },
+    { records_updateSuperstarGridPortrait, 364, 0, 11, 365, 23, 0 },
+    { records_updateSuperstarGridStar, 365, 1, 11, 366, 23, 0 },
+    { records_updateSuperstarGridUnearnedMark, 366, 3, 11, 367, 23, 0 },
+    { records_updateSuperstarGridCell, 367, 0, 11, 368, 24, 0 },
+    { records_updateSuperstarGridPortrait, 368, 0, 11, 369, 24, 0 },
+    { records_updateSuperstarGridStar, 369, 1, 11, 370, 24, 0 },
+    { records_updateSuperstarGridUnearnedMark, 370, 3, 11, 371, 24, 0 },
+    { records_updateSuperstarGridCell, 371, 0, 11, 372, 25, 0 },
+    { records_updateSuperstarGridPortrait, 372, 0, 11, 373, 25, 0 },
+    { records_updateSuperstarGridStar, 373, 1, 11, 374, 25, 0 },
+    { records_updateSuperstarGridUnearnedMark, 374, 3, 11, 375, 25, 0 },
+    { records_updateSuperstarGridCell, 375, 0, 11, 376, 26, 0 },
+    { records_updateSuperstarGridPortrait, 376, 0, 11, 377, 26, 0 },
+    { records_updateSuperstarGridStar, 377, 1, 11, 378, 26, 0 },
+    { records_updateSuperstarGridUnearnedMark, 378, 3, 11, 379, 26, 0 },
+    { records_updateSuperstarGridCell, 379, 0, 11, 380, 27, 0 },
+    { records_updateSuperstarGridPortrait, 380, 0, 11, 381, 27, 0 },
+    { records_updateSuperstarGridStar, 381, 1, 11, 382, 27, 0 },
+    { records_updateSuperstarGridUnearnedMark, 382, 3, 11, 383, 27, 0 },
+    { records_updateSuperstarGridCell, 383, 0, 11, 384, 28, 0 },
+    { records_updateSuperstarGridPortrait, 384, 0, 11, 385, 28, 0 },
+    { records_updateSuperstarGridStar, 385, 1, 11, 386, 28, 0 },
+    { records_updateSuperstarGridUnearnedMark, 386, 3, 11, 387, 28, 0 },
+    { records_updateSuperstarGridCell, 387, 0, 11, 388, 29, 0 },
+    { records_updateSuperstarGridPortrait, 388, 0, 11, 389, 29, 0 },
+    { records_updateSuperstarGridStar, 389, 1, 11, 390, 29, 0 },
+    { records_updateSuperstarGridUnearnedMark, 390, 3, 11, 391, 29, 0 },
+    { records_updateSuperstarGridCell, 391, 0, 11, 392, 30, 0 },
+    { records_updateSuperstarGridPortrait, 392, 0, 11, 393, 30, 0 },
+    { records_updateSuperstarGridStar, 393, 1, 11, 394, 30, 0 },
+    { records_updateSuperstarGridUnearnedMark, 394, 3, 11, 395, 30, 0 },
+    { records_updateSuperstarGridCell, 395, 0, 11, 396, 31, 0 },
+    { records_updateSuperstarGridPortrait, 396, 0, 11, 397, 31, 0 },
+    { records_updateSuperstarGridStar, 397, 1, 11, 398, 31, 0 },
+    { records_updateSuperstarGridUnearnedMark, 398, 3, 11, 399, 31, 0 },
     { fn_2_65258, 399, 0, 7, 400, 0, 0 },
-    { fn_2_650A4, 400, 0, 8, 401, 0, 0 },
-    { fn_2_64E20, 401, 0, 8, 402, 0, 0 },
-    { fn_2_64E20, 402, 1, 8, 403, 0, 0 },
-    { fn_2_64E20, 403, 2, 8, 404, 0, 0 },
-    { fn_2_64E20, 404, 3, 8, 405, 0, 0 },
-    { fn_2_64E20, 405, 4, 8, 406, 0, 0 },
-    { fn_2_64E20, 406, 5, 8, 407, 0, 0 },
-    { fn_2_64E20, 407, 6, 8, 408, 0, 0 },
-    { fn_2_64C50, 408, 0, 7, 409, 0, 0 },
-    { fn_2_648CC, 409, 0, 7, 410, 0, 0 },
+    { records_updateMinigameTabPanel, 400, 0, 8, 401, 0, 0 },
+    { records_updateMinigameTab, 401, 0, 8, 402, 0, 0 },
+    { records_updateMinigameTab, 402, 1, 8, 403, 0, 0 },
+    { records_updateMinigameTab, 403, 2, 8, 404, 0, 0 },
+    { records_updateMinigameTab, 404, 3, 8, 405, 0, 0 },
+    { records_updateMinigameTab, 405, 4, 8, 406, 0, 0 },
+    { records_updateMinigameTab, 406, 5, 8, 407, 0, 0 },
+    { records_updateMinigameTab, 407, 6, 8, 408, 0, 0 },
+    { records_updateRankingPanel, 408, 0, 7, 409, 0, 0 },
+    { records_updateRankingRowPanel, 409, 0, 7, 410, 0, 0 },
     { fn_2_646FC, 410, 0, 7, 411, 0, 0 },
-    { fn_2_6452C, 411, 0, 7, 412, 0, 0 },
+    { records_updateRankingPortraitFrame, 411, 0, 7, 412, 0, 0 },
     { fn_2_64128, 412, 0, 7, 413, 0, 0 },
     { fn_2_63F58, 413, 0, 7, 414, 0, 0 },
     { fn_2_63BEC, 414, 0, 7, 415, 0, 0 },
     { fn_2_63A64, 415, 0, 7, 416, 0, 0 },
-    { fn_2_63874, 416, 0, 7, 417, 0, 0 },
+    { records_updateRankingPlace, 416, 0, 7, 417, 0, 0 },
     { fn_2_636A4, 417, 0, 7, 418, 0, 0 },
-    { fn_2_642F8, 418, 0, 7, 423, 0, 0 },
+    { records_updateRankingPortrait, 418, 0, 7, 423, 0, 0 },
     { fn_2_63DBC, 419, 0, 7, 424, 0, 0 },
     { fn_2_63570, 420, 0, 7, 425, 0, 0 },
-    { fn_2_62D18, 421, 0, 7, 419, 0, 0 },
-    { fn_2_62D18, 422, 0, 7, 420, 1, 0 },
-    { fn_2_62D18, 423, 0, 7, 421, 2, 0 },
-    { fn_2_62D18, 424, 0, 7, 422, 3, 0 },
-    { fn_2_62A38, 425, 0, 7, 426, 0, 0 },
+    { records_updateRankingScoreDigit, 421, 0, 7, 419, 0, 0 },
+    { records_updateRankingScoreDigit, 422, 0, 7, 420, 1, 0 },
+    { records_updateRankingScoreDigit, 423, 0, 7, 421, 2, 0 },
+    { records_updateRankingScoreDigit, 424, 0, 7, 422, 3, 0 },
+    { records_updateRankingHitPower, 425, 0, 7, 426, 0, 0 },
     { fn_2_627F4, 426, 0, 7, 427, 0, 0 },
-    { fn_2_625B0, 427, 0, 7, 428, 0, 0 },
-    { fn_2_623AC, 428, 0, 7, 429, 0, 0 },
-    { fn_2_648CC, 429, 1, 7, 430, 0, 0 },
+    { records_updateRankingGradeLabel, 427, 0, 7, 428, 0, 0 },
+    { records_updateRankingGrade, 428, 0, 7, 429, 0, 0 },
+    { records_updateRankingRowPanel, 429, 1, 7, 430, 0, 0 },
     { fn_2_646FC, 430, 1, 7, 431, 0, 0 },
-    { fn_2_6452C, 431, 1, 7, 432, 0, 0 },
+    { records_updateRankingPortraitFrame, 431, 1, 7, 432, 0, 0 },
     { fn_2_64128, 432, 1, 7, 433, 0, 0 },
     { fn_2_63F58, 433, 1, 7, 434, 0, 0 },
     { fn_2_63BEC, 434, 1, 7, 435, 0, 0 },
     { fn_2_63A64, 435, 1, 7, 436, 0, 0 },
-    { fn_2_63874, 436, 1, 7, 437, 0, 0 },
+    { records_updateRankingPlace, 436, 1, 7, 437, 0, 0 },
     { fn_2_636A4, 437, 1, 7, 438, 0, 0 },
-    { fn_2_642F8, 438, 1, 7, 443, 0, 0 },
+    { records_updateRankingPortrait, 438, 1, 7, 443, 0, 0 },
     { fn_2_63DBC, 439, 1, 7, 444, 0, 0 },
     { fn_2_63570, 440, 1, 7, 445, 0, 0 },
-    { fn_2_62D18, 441, 1, 7, 439, 0, 0 },
-    { fn_2_62D18, 442, 1, 7, 440, 1, 0 },
-    { fn_2_62D18, 443, 1, 7, 441, 2, 0 },
-    { fn_2_62D18, 444, 1, 7, 442, 3, 0 },
-    { fn_2_62A38, 445, 1, 7, 446, 0, 0 },
+    { records_updateRankingScoreDigit, 441, 1, 7, 439, 0, 0 },
+    { records_updateRankingScoreDigit, 442, 1, 7, 440, 1, 0 },
+    { records_updateRankingScoreDigit, 443, 1, 7, 441, 2, 0 },
+    { records_updateRankingScoreDigit, 444, 1, 7, 442, 3, 0 },
+    { records_updateRankingHitPower, 445, 1, 7, 446, 0, 0 },
     { fn_2_627F4, 446, 1, 7, 447, 0, 0 },
-    { fn_2_625B0, 447, 1, 7, 448, 0, 0 },
-    { fn_2_623AC, 448, 1, 7, 449, 0, 0 },
-    { fn_2_648CC, 449, 2, 7, 450, 0, 0 },
+    { records_updateRankingGradeLabel, 447, 1, 7, 448, 0, 0 },
+    { records_updateRankingGrade, 448, 1, 7, 449, 0, 0 },
+    { records_updateRankingRowPanel, 449, 2, 7, 450, 0, 0 },
     { fn_2_646FC, 450, 2, 7, 451, 0, 0 },
-    { fn_2_6452C, 451, 2, 7, 452, 0, 0 },
+    { records_updateRankingPortraitFrame, 451, 2, 7, 452, 0, 0 },
     { fn_2_64128, 452, 2, 7, 453, 0, 0 },
     { fn_2_63F58, 453, 2, 7, 454, 0, 0 },
     { fn_2_63BEC, 454, 2, 7, 455, 0, 0 },
     { fn_2_63A64, 455, 2, 7, 456, 0, 0 },
-    { fn_2_63874, 456, 2, 7, 457, 0, 0 },
+    { records_updateRankingPlace, 456, 2, 7, 457, 0, 0 },
     { fn_2_636A4, 457, 2, 7, 458, 0, 0 },
-    { fn_2_642F8, 458, 2, 7, 463, 0, 0 },
+    { records_updateRankingPortrait, 458, 2, 7, 463, 0, 0 },
     { fn_2_63DBC, 459, 2, 7, 464, 0, 0 },
     { fn_2_63570, 460, 2, 7, 465, 0, 0 },
-    { fn_2_62D18, 461, 2, 7, 459, 0, 0 },
-    { fn_2_62D18, 462, 2, 7, 460, 1, 0 },
-    { fn_2_62D18, 463, 2, 7, 461, 2, 0 },
-    { fn_2_62D18, 464, 2, 7, 462, 3, 0 },
-    { fn_2_62A38, 465, 2, 7, 466, 0, 0 },
+    { records_updateRankingScoreDigit, 461, 2, 7, 459, 0, 0 },
+    { records_updateRankingScoreDigit, 462, 2, 7, 460, 1, 0 },
+    { records_updateRankingScoreDigit, 463, 2, 7, 461, 2, 0 },
+    { records_updateRankingScoreDigit, 464, 2, 7, 462, 3, 0 },
+    { records_updateRankingHitPower, 465, 2, 7, 466, 0, 0 },
     { fn_2_627F4, 466, 2, 7, 467, 0, 0 },
-    { fn_2_625B0, 467, 2, 7, 468, 0, 0 },
-    { fn_2_623AC, 468, 2, 7, 469, 0, 0 },
-    { fn_2_648CC, 469, 3, 7, 470, 0, 0 },
+    { records_updateRankingGradeLabel, 467, 2, 7, 468, 0, 0 },
+    { records_updateRankingGrade, 468, 2, 7, 469, 0, 0 },
+    { records_updateRankingRowPanel, 469, 3, 7, 470, 0, 0 },
     { fn_2_646FC, 470, 3, 7, 471, 0, 0 },
-    { fn_2_6452C, 471, 3, 7, 472, 0, 0 },
+    { records_updateRankingPortraitFrame, 471, 3, 7, 472, 0, 0 },
     { fn_2_64128, 472, 3, 7, 473, 0, 0 },
     { fn_2_63F58, 473, 3, 7, 474, 0, 0 },
     { fn_2_63BEC, 474, 3, 7, 475, 0, 0 },
     { fn_2_63A64, 475, 3, 7, 476, 0, 0 },
-    { fn_2_63874, 476, 3, 7, 477, 0, 0 },
+    { records_updateRankingPlace, 476, 3, 7, 477, 0, 0 },
     { fn_2_636A4, 477, 3, 7, 478, 0, 0 },
-    { fn_2_642F8, 478, 3, 7, 483, 0, 0 },
+    { records_updateRankingPortrait, 478, 3, 7, 483, 0, 0 },
     { fn_2_63DBC, 479, 3, 7, 484, 0, 0 },
     { fn_2_63570, 480, 3, 7, 485, 0, 0 },
-    { fn_2_62D18, 481, 3, 7, 479, 0, 0 },
-    { fn_2_62D18, 482, 3, 7, 480, 1, 0 },
-    { fn_2_62D18, 483, 3, 7, 481, 2, 0 },
-    { fn_2_62D18, 484, 3, 7, 482, 3, 0 },
-    { fn_2_62A38, 485, 3, 7, 486, 0, 0 },
+    { records_updateRankingScoreDigit, 481, 3, 7, 479, 0, 0 },
+    { records_updateRankingScoreDigit, 482, 3, 7, 480, 1, 0 },
+    { records_updateRankingScoreDigit, 483, 3, 7, 481, 2, 0 },
+    { records_updateRankingScoreDigit, 484, 3, 7, 482, 3, 0 },
+    { records_updateRankingHitPower, 485, 3, 7, 486, 0, 0 },
     { fn_2_627F4, 486, 3, 7, 487, 0, 0 },
-    { fn_2_625B0, 487, 3, 7, 488, 0, 0 },
-    { fn_2_623AC, 488, 3, 7, 489, 0, 0 },
-    { fn_2_648CC, 489, 4, 7, 490, 0, 0 },
+    { records_updateRankingGradeLabel, 487, 3, 7, 488, 0, 0 },
+    { records_updateRankingGrade, 488, 3, 7, 489, 0, 0 },
+    { records_updateRankingRowPanel, 489, 4, 7, 490, 0, 0 },
     { fn_2_646FC, 490, 4, 7, 491, 0, 0 },
-    { fn_2_6452C, 491, 4, 7, 492, 0, 0 },
+    { records_updateRankingPortraitFrame, 491, 4, 7, 492, 0, 0 },
     { fn_2_64128, 492, 4, 7, 493, 0, 0 },
     { fn_2_63F58, 493, 4, 7, 494, 0, 0 },
     { fn_2_63BEC, 494, 4, 7, 495, 0, 0 },
     { fn_2_63A64, 495, 4, 7, 496, 0, 0 },
-    { fn_2_63874, 496, 4, 7, 497, 0, 0 },
+    { records_updateRankingPlace, 496, 4, 7, 497, 0, 0 },
     { fn_2_636A4, 497, 4, 7, 498, 0, 0 },
-    { fn_2_642F8, 498, 4, 7, 503, 0, 0 },
+    { records_updateRankingPortrait, 498, 4, 7, 503, 0, 0 },
     { fn_2_63DBC, 499, 4, 7, 504, 0, 0 },
     { fn_2_63570, 500, 4, 7, 505, 0, 0 },
-    { fn_2_62D18, 501, 4, 7, 499, 0, 0 },
-    { fn_2_62D18, 502, 4, 7, 500, 1, 0 },
-    { fn_2_62D18, 503, 4, 7, 501, 2, 0 },
-    { fn_2_62D18, 504, 4, 7, 502, 3, 0 },
-    { fn_2_62A38, 505, 4, 7, 506, 0, 0 },
+    { records_updateRankingScoreDigit, 501, 4, 7, 499, 0, 0 },
+    { records_updateRankingScoreDigit, 502, 4, 7, 500, 1, 0 },
+    { records_updateRankingScoreDigit, 503, 4, 7, 501, 2, 0 },
+    { records_updateRankingScoreDigit, 504, 4, 7, 502, 3, 0 },
+    { records_updateRankingHitPower, 505, 4, 7, 506, 0, 0 },
     { fn_2_627F4, 506, 4, 7, 507, 0, 0 },
-    { fn_2_625B0, 507, 4, 7, 508, 0, 0 },
-    { fn_2_623AC, 508, 4, 7, 509, 0, 0 },
-    { fn_2_62110, 509, 0, 7, 510, 0, 0 },
-    { fn_2_66E14, 510, 0, 5, 511, 0, 0 },
-    { fn_2_66CC4, 511, 0, 5, 512, 0, 0 },
-    { fn_2_66AEC, 512, 0, 5, 514, 0, 0 },
-    { fn_2_66884, 513, 1, 5, 515, 0, 0 },
-    { fn_2_6675C, 514, 2, 5, 516, 0, 0 },
-    { fn_2_665C0, 515, 3, 5, 517, 0, 0 },
-    { fn_2_6633C, 516, 4, 5, 513, 0, 0 },
-    { fn_2_66CC4, 517, 0, 5, 518, 1, 0 },
-    { fn_2_66AEC, 518, 0, 5, 520, 1, 0 },
-    { fn_2_66884, 519, 1, 5, 521, 1, 0 },
-    { fn_2_6675C, 520, 2, 5, 522, 1, 0 },
-    { fn_2_665C0, 521, 3, 5, 523, 1, 0 },
-    { fn_2_6633C, 522, 4, 5, 519, 1, 0 },
-    { fn_2_66CC4, 523, 0, 5, 524, 2, 0 },
-    { fn_2_66AEC, 524, 0, 5, 526, 2, 0 },
-    { fn_2_66884, 525, 1, 5, 527, 2, 0 },
-    { fn_2_6675C, 526, 2, 5, 528, 2, 0 },
-    { fn_2_665C0, 527, 3, 5, 529, 2, 0 },
-    { fn_2_6633C, 528, 4, 5, 525, 2, 0 },
-    { fn_2_66CC4, 529, 0, 5, 530, 3, 0 },
-    { fn_2_66AEC, 530, 0, 5, 532, 3, 0 },
-    { fn_2_66884, 531, 1, 5, 533, 3, 0 },
-    { fn_2_6675C, 532, 2, 5, 534, 3, 0 },
-    { fn_2_665C0, 533, 3, 5, 535, 3, 0 },
-    { fn_2_6633C, 534, 4, 5, 531, 3, 0 },
-    { fn_2_66CC4, 535, 0, 5, 536, 4, 0 },
-    { fn_2_66AEC, 536, 0, 5, 538, 4, 0 },
-    { fn_2_66884, 537, 1, 5, 539, 4, 0 },
-    { fn_2_6675C, 538, 2, 5, 540, 4, 0 },
-    { fn_2_665C0, 539, 3, 5, 541, 4, 0 },
-    { fn_2_6633C, 540, 4, 5, 537, 4, 0 },
-    { fn_2_66CC4, 541, 0, 5, 542, 5, 0 },
-    { fn_2_66AEC, 542, 0, 5, 544, 5, 0 },
-    { fn_2_66884, 543, 1, 5, 545, 5, 0 },
-    { fn_2_6675C, 544, 2, 5, 546, 5, 0 },
-    { fn_2_665C0, 545, 3, 5, 547, 5, 0 },
-    { fn_2_6633C, 546, 4, 5, 543, 5, 0 },
-    { fn_2_66CC4, 547, 0, 5, 548, 6, 0 },
-    { fn_2_66AEC, 548, 0, 5, 550, 6, 0 },
-    { fn_2_66884, 549, 1, 5, 551, 6, 0 },
-    { fn_2_6675C, 550, 2, 5, 552, 6, 0 },
-    { fn_2_665C0, 551, 3, 5, 553, 6, 0 },
-    { fn_2_6633C, 552, 4, 5, 549, 6, 0 },
-    { fn_2_66CC4, 553, 0, 5, 554, 7, 0 },
-    { fn_2_66AEC, 554, 0, 5, 556, 7, 0 },
-    { fn_2_66884, 555, 1, 5, 557, 7, 0 },
-    { fn_2_6675C, 556, 2, 5, 558, 7, 0 },
-    { fn_2_665C0, 557, 3, 5, 559, 7, 0 },
-    { fn_2_6633C, 558, 4, 5, 555, 7, 0 },
-    { fn_2_66CC4, 559, 0, 5, 560, 8, 0 },
-    { fn_2_66AEC, 560, 0, 5, 562, 8, 0 },
-    { fn_2_66884, 561, 1, 5, 563, 8, 0 },
-    { fn_2_6675C, 562, 2, 5, 564, 8, 0 },
-    { fn_2_665C0, 563, 3, 5, 565, 8, 0 },
-    { fn_2_6633C, 564, 4, 5, 561, 8, 0 },
-    { fn_2_66CC4, 565, 0, 5, 566, 9, 0 },
-    { fn_2_66AEC, 566, 0, 5, 568, 9, 0 },
-    { fn_2_66884, 567, 1, 5, 569, 9, 0 },
-    { fn_2_6675C, 568, 2, 5, 570, 9, 0 },
-    { fn_2_665C0, 569, 3, 5, 571, 9, 0 },
-    { fn_2_6633C, 570, 4, 5, 567, 9, 0 },
-    { fn_2_66CC4, 571, 0, 5, 572, 10, 0 },
-    { fn_2_66AEC, 572, 0, 5, 574, 10, 0 },
-    { fn_2_66884, 573, 1, 5, 575, 10, 0 },
-    { fn_2_6675C, 574, 2, 5, 576, 10, 0 },
-    { fn_2_665C0, 575, 3, 5, 577, 10, 0 },
-    { fn_2_6633C, 576, 4, 5, 573, 10, 0 },
-    { fn_2_66CC4, 577, 0, 5, 578, 11, 0 },
-    { fn_2_66AEC, 578, 0, 5, 580, 11, 0 },
-    { fn_2_66884, 579, 1, 5, 581, 11, 0 },
-    { fn_2_6675C, 580, 2, 5, 582, 11, 0 },
-    { fn_2_665C0, 581, 3, 5, 583, 11, 0 },
-    { fn_2_6633C, 582, 4, 5, 579, 11, 0 },
-    { fn_2_66CC4, 583, 0, 5, 584, 12, 0 },
-    { fn_2_66AEC, 584, 0, 5, 586, 12, 0 },
-    { fn_2_66884, 585, 1, 5, 587, 12, 0 },
-    { fn_2_6675C, 586, 2, 5, 588, 12, 0 },
-    { fn_2_665C0, 587, 3, 5, 589, 12, 0 },
-    { fn_2_6633C, 588, 4, 5, 585, 12, 0 },
-    { fn_2_66CC4, 589, 0, 5, 590, 13, 0 },
-    { fn_2_66AEC, 590, 0, 5, 592, 13, 0 },
-    { fn_2_66884, 591, 1, 5, 593, 13, 0 },
-    { fn_2_6675C, 592, 2, 5, 594, 13, 0 },
-    { fn_2_665C0, 593, 3, 5, 595, 13, 0 },
-    { fn_2_6633C, 594, 4, 5, 591, 13, 0 },
-    { fn_2_66CC4, 595, 0, 5, 596, 14, 0 },
-    { fn_2_66AEC, 596, 0, 5, 598, 14, 0 },
-    { fn_2_66884, 597, 1, 5, 599, 14, 0 },
-    { fn_2_6675C, 598, 2, 5, 600, 14, 0 },
-    { fn_2_665C0, 599, 3, 5, 601, 14, 0 },
-    { fn_2_6633C, 600, 4, 5, 597, 14, 0 },
-    { fn_2_66CC4, 601, 0, 5, 602, 15, 0 },
-    { fn_2_66AEC, 602, 0, 5, 604, 15, 0 },
-    { fn_2_66884, 603, 1, 5, 605, 15, 0 },
-    { fn_2_6675C, 604, 2, 5, 606, 15, 0 },
-    { fn_2_665C0, 605, 3, 5, 607, 15, 0 },
-    { fn_2_6633C, 606, 4, 5, 603, 15, 0 },
-    { fn_2_66CC4, 607, 0, 5, 608, 16, 0 },
-    { fn_2_66AEC, 608, 0, 5, 610, 16, 0 },
-    { fn_2_66884, 609, 1, 5, 611, 16, 0 },
-    { fn_2_6675C, 610, 2, 5, 612, 16, 0 },
-    { fn_2_665C0, 611, 3, 5, 613, 16, 0 },
-    { fn_2_6633C, 612, 4, 5, 609, 16, 0 },
-    { fn_2_66CC4, 613, 0, 5, 614, 17, 0 },
-    { fn_2_66AEC, 614, 0, 5, 616, 17, 0 },
-    { fn_2_66884, 615, 1, 5, 617, 17, 0 },
-    { fn_2_6675C, 616, 2, 5, 618, 17, 0 },
-    { fn_2_665C0, 617, 3, 5, 619, 17, 0 },
-    { fn_2_6633C, 618, 4, 5, 615, 17, 0 },
-    { fn_2_66CC4, 619, 0, 5, 620, 18, 0 },
-    { fn_2_66AEC, 620, 0, 5, 622, 18, 0 },
-    { fn_2_66884, 621, 1, 5, 623, 18, 0 },
-    { fn_2_6675C, 622, 2, 5, 624, 18, 0 },
-    { fn_2_665C0, 623, 3, 5, 625, 18, 0 },
-    { fn_2_6633C, 624, 4, 5, 621, 18, 0 },
-    { fn_2_66CC4, 625, 0, 5, 626, 19, 0 },
-    { fn_2_66AEC, 626, 0, 5, 628, 19, 0 },
-    { fn_2_66884, 627, 1, 5, 629, 19, 0 },
-    { fn_2_6675C, 628, 2, 5, 630, 19, 0 },
-    { fn_2_665C0, 629, 3, 5, 631, 19, 0 },
-    { fn_2_6633C, 630, 4, 5, 627, 19, 0 },
-    { fn_2_66CC4, 631, 0, 5, 632, 20, 0 },
-    { fn_2_66AEC, 632, 0, 5, 634, 20, 0 },
-    { fn_2_66884, 633, 1, 5, 635, 20, 0 },
-    { fn_2_6675C, 634, 2, 5, 636, 20, 0 },
-    { fn_2_665C0, 635, 3, 5, 637, 20, 0 },
-    { fn_2_6633C, 636, 4, 5, 633, 20, 0 },
-    { fn_2_66CC4, 637, 0, 5, 638, 21, 0 },
-    { fn_2_66AEC, 638, 0, 5, 640, 21, 0 },
-    { fn_2_66884, 639, 1, 5, 641, 21, 0 },
-    { fn_2_6675C, 640, 2, 5, 642, 21, 0 },
-    { fn_2_665C0, 641, 3, 5, 643, 21, 0 },
-    { fn_2_6633C, 642, 4, 5, 639, 21, 0 },
-    { fn_2_66CC4, 643, 0, 5, 644, 22, 0 },
-    { fn_2_66AEC, 644, 0, 5, 646, 22, 0 },
-    { fn_2_66884, 645, 1, 5, 647, 22, 0 },
-    { fn_2_6675C, 646, 2, 5, 648, 22, 0 },
-    { fn_2_665C0, 647, 3, 5, 649, 22, 0 },
-    { fn_2_6633C, 648, 4, 5, 645, 22, 0 },
-    { fn_2_66CC4, 649, 0, 5, 650, 23, 0 },
-    { fn_2_66AEC, 650, 0, 5, 652, 23, 0 },
-    { fn_2_66884, 651, 1, 5, 653, 23, 0 },
-    { fn_2_6675C, 652, 2, 5, 654, 23, 0 },
-    { fn_2_665C0, 653, 3, 5, 655, 23, 0 },
-    { fn_2_6633C, 654, 4, 5, 651, 23, 0 },
-    { fn_2_66CC4, 655, 0, 5, 656, 24, 0 },
-    { fn_2_66AEC, 656, 0, 5, 658, 24, 0 },
-    { fn_2_66884, 657, 1, 5, 659, 24, 0 },
-    { fn_2_6675C, 658, 2, 5, 660, 24, 0 },
-    { fn_2_665C0, 659, 3, 5, 661, 24, 0 },
-    { fn_2_6633C, 660, 4, 5, 657, 24, 0 },
-    { fn_2_66CC4, 661, 0, 5, 662, 25, 0 },
-    { fn_2_66AEC, 662, 0, 5, 664, 25, 0 },
-    { fn_2_66884, 663, 1, 5, 665, 25, 0 },
-    { fn_2_6675C, 664, 2, 5, 666, 25, 0 },
-    { fn_2_665C0, 665, 3, 5, 667, 25, 0 },
-    { fn_2_6633C, 666, 4, 5, 663, 25, 0 },
-    { fn_2_66CC4, 667, 0, 5, 668, 26, 0 },
-    { fn_2_66AEC, 668, 0, 5, 670, 26, 0 },
-    { fn_2_66884, 669, 1, 5, 671, 26, 0 },
-    { fn_2_6675C, 670, 2, 5, 672, 26, 0 },
-    { fn_2_665C0, 671, 3, 5, 673, 26, 0 },
-    { fn_2_6633C, 672, 4, 5, 669, 26, 0 },
-    { fn_2_66CC4, 673, 0, 5, 674, 27, 0 },
-    { fn_2_66AEC, 674, 0, 5, 676, 27, 0 },
-    { fn_2_66884, 675, 1, 5, 677, 27, 0 },
-    { fn_2_6675C, 676, 2, 5, 678, 27, 0 },
-    { fn_2_665C0, 677, 3, 5, 679, 27, 0 },
-    { fn_2_6633C, 678, 4, 5, 675, 27, 0 },
-    { fn_2_66CC4, 679, 0, 5, 680, 28, 0 },
-    { fn_2_66AEC, 680, 0, 5, 682, 28, 0 },
-    { fn_2_66884, 681, 1, 5, 683, 28, 0 },
-    { fn_2_6675C, 682, 2, 5, 684, 28, 0 },
-    { fn_2_665C0, 683, 3, 5, 685, 28, 0 },
-    { fn_2_6633C, 684, 4, 5, 681, 28, 0 },
-    { fn_2_66CC4, 685, 0, 5, 686, 29, 0 },
-    { fn_2_66AEC, 686, 0, 5, 688, 29, 0 },
-    { fn_2_66884, 687, 1, 5, 689, 29, 0 },
-    { fn_2_6675C, 688, 2, 5, 690, 29, 0 },
-    { fn_2_665C0, 689, 3, 5, 691, 29, 0 },
-    { fn_2_6633C, 690, 4, 5, 687, 29, 0 },
-    { fn_2_66CC4, 691, 0, 5, 692, 30, 0 },
-    { fn_2_66AEC, 692, 0, 5, 694, 30, 0 },
-    { fn_2_66884, 693, 1, 5, 695, 30, 0 },
-    { fn_2_6675C, 694, 2, 5, 696, 30, 0 },
-    { fn_2_665C0, 695, 3, 5, 697, 30, 0 },
-    { fn_2_6633C, 696, 4, 5, 693, 30, 0 },
-    { fn_2_66CC4, 697, 0, 5, 698, 31, 0 },
-    { fn_2_66AEC, 698, 0, 5, 700, 31, 0 },
-    { fn_2_66884, 699, 1, 5, 701, 31, 0 },
-    { fn_2_6675C, 700, 2, 5, 702, 31, 0 },
-    { fn_2_665C0, 701, 3, 5, 703, 31, 0 },
-    { fn_2_6633C, 702, 4, 5, 699, 31, 0 },
+    { records_updateRankingGradeLabel, 507, 4, 7, 508, 0, 0 },
+    { records_updateRankingGrade, 508, 4, 7, 509, 0, 0 },
+    { records_updateMinigameLockedNotice, 509, 0, 7, 510, 0, 0 },
+    { records_updateMedalGridPanel, 510, 0, 5, 511, 0, 0 },
+    { records_updateMedalGridCell, 511, 0, 5, 512, 0, 0 },
+    { records_updateMedalGridPortrait, 512, 0, 5, 514, 0, 0 },
+    { records_updateMedalGridMedal, 513, 1, 5, 515, 0, 0 },
+    { records_updateMedalGridStar, 514, 2, 5, 516, 0, 0 },
+    { records_updateMedalGridUnearnedMark, 515, 3, 5, 517, 0, 0 },
+    { records_updateMedalGridCursor, 516, 4, 5, 513, 0, 0 },
+    { records_updateMedalGridCell, 517, 0, 5, 518, 1, 0 },
+    { records_updateMedalGridPortrait, 518, 0, 5, 520, 1, 0 },
+    { records_updateMedalGridMedal, 519, 1, 5, 521, 1, 0 },
+    { records_updateMedalGridStar, 520, 2, 5, 522, 1, 0 },
+    { records_updateMedalGridUnearnedMark, 521, 3, 5, 523, 1, 0 },
+    { records_updateMedalGridCursor, 522, 4, 5, 519, 1, 0 },
+    { records_updateMedalGridCell, 523, 0, 5, 524, 2, 0 },
+    { records_updateMedalGridPortrait, 524, 0, 5, 526, 2, 0 },
+    { records_updateMedalGridMedal, 525, 1, 5, 527, 2, 0 },
+    { records_updateMedalGridStar, 526, 2, 5, 528, 2, 0 },
+    { records_updateMedalGridUnearnedMark, 527, 3, 5, 529, 2, 0 },
+    { records_updateMedalGridCursor, 528, 4, 5, 525, 2, 0 },
+    { records_updateMedalGridCell, 529, 0, 5, 530, 3, 0 },
+    { records_updateMedalGridPortrait, 530, 0, 5, 532, 3, 0 },
+    { records_updateMedalGridMedal, 531, 1, 5, 533, 3, 0 },
+    { records_updateMedalGridStar, 532, 2, 5, 534, 3, 0 },
+    { records_updateMedalGridUnearnedMark, 533, 3, 5, 535, 3, 0 },
+    { records_updateMedalGridCursor, 534, 4, 5, 531, 3, 0 },
+    { records_updateMedalGridCell, 535, 0, 5, 536, 4, 0 },
+    { records_updateMedalGridPortrait, 536, 0, 5, 538, 4, 0 },
+    { records_updateMedalGridMedal, 537, 1, 5, 539, 4, 0 },
+    { records_updateMedalGridStar, 538, 2, 5, 540, 4, 0 },
+    { records_updateMedalGridUnearnedMark, 539, 3, 5, 541, 4, 0 },
+    { records_updateMedalGridCursor, 540, 4, 5, 537, 4, 0 },
+    { records_updateMedalGridCell, 541, 0, 5, 542, 5, 0 },
+    { records_updateMedalGridPortrait, 542, 0, 5, 544, 5, 0 },
+    { records_updateMedalGridMedal, 543, 1, 5, 545, 5, 0 },
+    { records_updateMedalGridStar, 544, 2, 5, 546, 5, 0 },
+    { records_updateMedalGridUnearnedMark, 545, 3, 5, 547, 5, 0 },
+    { records_updateMedalGridCursor, 546, 4, 5, 543, 5, 0 },
+    { records_updateMedalGridCell, 547, 0, 5, 548, 6, 0 },
+    { records_updateMedalGridPortrait, 548, 0, 5, 550, 6, 0 },
+    { records_updateMedalGridMedal, 549, 1, 5, 551, 6, 0 },
+    { records_updateMedalGridStar, 550, 2, 5, 552, 6, 0 },
+    { records_updateMedalGridUnearnedMark, 551, 3, 5, 553, 6, 0 },
+    { records_updateMedalGridCursor, 552, 4, 5, 549, 6, 0 },
+    { records_updateMedalGridCell, 553, 0, 5, 554, 7, 0 },
+    { records_updateMedalGridPortrait, 554, 0, 5, 556, 7, 0 },
+    { records_updateMedalGridMedal, 555, 1, 5, 557, 7, 0 },
+    { records_updateMedalGridStar, 556, 2, 5, 558, 7, 0 },
+    { records_updateMedalGridUnearnedMark, 557, 3, 5, 559, 7, 0 },
+    { records_updateMedalGridCursor, 558, 4, 5, 555, 7, 0 },
+    { records_updateMedalGridCell, 559, 0, 5, 560, 8, 0 },
+    { records_updateMedalGridPortrait, 560, 0, 5, 562, 8, 0 },
+    { records_updateMedalGridMedal, 561, 1, 5, 563, 8, 0 },
+    { records_updateMedalGridStar, 562, 2, 5, 564, 8, 0 },
+    { records_updateMedalGridUnearnedMark, 563, 3, 5, 565, 8, 0 },
+    { records_updateMedalGridCursor, 564, 4, 5, 561, 8, 0 },
+    { records_updateMedalGridCell, 565, 0, 5, 566, 9, 0 },
+    { records_updateMedalGridPortrait, 566, 0, 5, 568, 9, 0 },
+    { records_updateMedalGridMedal, 567, 1, 5, 569, 9, 0 },
+    { records_updateMedalGridStar, 568, 2, 5, 570, 9, 0 },
+    { records_updateMedalGridUnearnedMark, 569, 3, 5, 571, 9, 0 },
+    { records_updateMedalGridCursor, 570, 4, 5, 567, 9, 0 },
+    { records_updateMedalGridCell, 571, 0, 5, 572, 10, 0 },
+    { records_updateMedalGridPortrait, 572, 0, 5, 574, 10, 0 },
+    { records_updateMedalGridMedal, 573, 1, 5, 575, 10, 0 },
+    { records_updateMedalGridStar, 574, 2, 5, 576, 10, 0 },
+    { records_updateMedalGridUnearnedMark, 575, 3, 5, 577, 10, 0 },
+    { records_updateMedalGridCursor, 576, 4, 5, 573, 10, 0 },
+    { records_updateMedalGridCell, 577, 0, 5, 578, 11, 0 },
+    { records_updateMedalGridPortrait, 578, 0, 5, 580, 11, 0 },
+    { records_updateMedalGridMedal, 579, 1, 5, 581, 11, 0 },
+    { records_updateMedalGridStar, 580, 2, 5, 582, 11, 0 },
+    { records_updateMedalGridUnearnedMark, 581, 3, 5, 583, 11, 0 },
+    { records_updateMedalGridCursor, 582, 4, 5, 579, 11, 0 },
+    { records_updateMedalGridCell, 583, 0, 5, 584, 12, 0 },
+    { records_updateMedalGridPortrait, 584, 0, 5, 586, 12, 0 },
+    { records_updateMedalGridMedal, 585, 1, 5, 587, 12, 0 },
+    { records_updateMedalGridStar, 586, 2, 5, 588, 12, 0 },
+    { records_updateMedalGridUnearnedMark, 587, 3, 5, 589, 12, 0 },
+    { records_updateMedalGridCursor, 588, 4, 5, 585, 12, 0 },
+    { records_updateMedalGridCell, 589, 0, 5, 590, 13, 0 },
+    { records_updateMedalGridPortrait, 590, 0, 5, 592, 13, 0 },
+    { records_updateMedalGridMedal, 591, 1, 5, 593, 13, 0 },
+    { records_updateMedalGridStar, 592, 2, 5, 594, 13, 0 },
+    { records_updateMedalGridUnearnedMark, 593, 3, 5, 595, 13, 0 },
+    { records_updateMedalGridCursor, 594, 4, 5, 591, 13, 0 },
+    { records_updateMedalGridCell, 595, 0, 5, 596, 14, 0 },
+    { records_updateMedalGridPortrait, 596, 0, 5, 598, 14, 0 },
+    { records_updateMedalGridMedal, 597, 1, 5, 599, 14, 0 },
+    { records_updateMedalGridStar, 598, 2, 5, 600, 14, 0 },
+    { records_updateMedalGridUnearnedMark, 599, 3, 5, 601, 14, 0 },
+    { records_updateMedalGridCursor, 600, 4, 5, 597, 14, 0 },
+    { records_updateMedalGridCell, 601, 0, 5, 602, 15, 0 },
+    { records_updateMedalGridPortrait, 602, 0, 5, 604, 15, 0 },
+    { records_updateMedalGridMedal, 603, 1, 5, 605, 15, 0 },
+    { records_updateMedalGridStar, 604, 2, 5, 606, 15, 0 },
+    { records_updateMedalGridUnearnedMark, 605, 3, 5, 607, 15, 0 },
+    { records_updateMedalGridCursor, 606, 4, 5, 603, 15, 0 },
+    { records_updateMedalGridCell, 607, 0, 5, 608, 16, 0 },
+    { records_updateMedalGridPortrait, 608, 0, 5, 610, 16, 0 },
+    { records_updateMedalGridMedal, 609, 1, 5, 611, 16, 0 },
+    { records_updateMedalGridStar, 610, 2, 5, 612, 16, 0 },
+    { records_updateMedalGridUnearnedMark, 611, 3, 5, 613, 16, 0 },
+    { records_updateMedalGridCursor, 612, 4, 5, 609, 16, 0 },
+    { records_updateMedalGridCell, 613, 0, 5, 614, 17, 0 },
+    { records_updateMedalGridPortrait, 614, 0, 5, 616, 17, 0 },
+    { records_updateMedalGridMedal, 615, 1, 5, 617, 17, 0 },
+    { records_updateMedalGridStar, 616, 2, 5, 618, 17, 0 },
+    { records_updateMedalGridUnearnedMark, 617, 3, 5, 619, 17, 0 },
+    { records_updateMedalGridCursor, 618, 4, 5, 615, 17, 0 },
+    { records_updateMedalGridCell, 619, 0, 5, 620, 18, 0 },
+    { records_updateMedalGridPortrait, 620, 0, 5, 622, 18, 0 },
+    { records_updateMedalGridMedal, 621, 1, 5, 623, 18, 0 },
+    { records_updateMedalGridStar, 622, 2, 5, 624, 18, 0 },
+    { records_updateMedalGridUnearnedMark, 623, 3, 5, 625, 18, 0 },
+    { records_updateMedalGridCursor, 624, 4, 5, 621, 18, 0 },
+    { records_updateMedalGridCell, 625, 0, 5, 626, 19, 0 },
+    { records_updateMedalGridPortrait, 626, 0, 5, 628, 19, 0 },
+    { records_updateMedalGridMedal, 627, 1, 5, 629, 19, 0 },
+    { records_updateMedalGridStar, 628, 2, 5, 630, 19, 0 },
+    { records_updateMedalGridUnearnedMark, 629, 3, 5, 631, 19, 0 },
+    { records_updateMedalGridCursor, 630, 4, 5, 627, 19, 0 },
+    { records_updateMedalGridCell, 631, 0, 5, 632, 20, 0 },
+    { records_updateMedalGridPortrait, 632, 0, 5, 634, 20, 0 },
+    { records_updateMedalGridMedal, 633, 1, 5, 635, 20, 0 },
+    { records_updateMedalGridStar, 634, 2, 5, 636, 20, 0 },
+    { records_updateMedalGridUnearnedMark, 635, 3, 5, 637, 20, 0 },
+    { records_updateMedalGridCursor, 636, 4, 5, 633, 20, 0 },
+    { records_updateMedalGridCell, 637, 0, 5, 638, 21, 0 },
+    { records_updateMedalGridPortrait, 638, 0, 5, 640, 21, 0 },
+    { records_updateMedalGridMedal, 639, 1, 5, 641, 21, 0 },
+    { records_updateMedalGridStar, 640, 2, 5, 642, 21, 0 },
+    { records_updateMedalGridUnearnedMark, 641, 3, 5, 643, 21, 0 },
+    { records_updateMedalGridCursor, 642, 4, 5, 639, 21, 0 },
+    { records_updateMedalGridCell, 643, 0, 5, 644, 22, 0 },
+    { records_updateMedalGridPortrait, 644, 0, 5, 646, 22, 0 },
+    { records_updateMedalGridMedal, 645, 1, 5, 647, 22, 0 },
+    { records_updateMedalGridStar, 646, 2, 5, 648, 22, 0 },
+    { records_updateMedalGridUnearnedMark, 647, 3, 5, 649, 22, 0 },
+    { records_updateMedalGridCursor, 648, 4, 5, 645, 22, 0 },
+    { records_updateMedalGridCell, 649, 0, 5, 650, 23, 0 },
+    { records_updateMedalGridPortrait, 650, 0, 5, 652, 23, 0 },
+    { records_updateMedalGridMedal, 651, 1, 5, 653, 23, 0 },
+    { records_updateMedalGridStar, 652, 2, 5, 654, 23, 0 },
+    { records_updateMedalGridUnearnedMark, 653, 3, 5, 655, 23, 0 },
+    { records_updateMedalGridCursor, 654, 4, 5, 651, 23, 0 },
+    { records_updateMedalGridCell, 655, 0, 5, 656, 24, 0 },
+    { records_updateMedalGridPortrait, 656, 0, 5, 658, 24, 0 },
+    { records_updateMedalGridMedal, 657, 1, 5, 659, 24, 0 },
+    { records_updateMedalGridStar, 658, 2, 5, 660, 24, 0 },
+    { records_updateMedalGridUnearnedMark, 659, 3, 5, 661, 24, 0 },
+    { records_updateMedalGridCursor, 660, 4, 5, 657, 24, 0 },
+    { records_updateMedalGridCell, 661, 0, 5, 662, 25, 0 },
+    { records_updateMedalGridPortrait, 662, 0, 5, 664, 25, 0 },
+    { records_updateMedalGridMedal, 663, 1, 5, 665, 25, 0 },
+    { records_updateMedalGridStar, 664, 2, 5, 666, 25, 0 },
+    { records_updateMedalGridUnearnedMark, 665, 3, 5, 667, 25, 0 },
+    { records_updateMedalGridCursor, 666, 4, 5, 663, 25, 0 },
+    { records_updateMedalGridCell, 667, 0, 5, 668, 26, 0 },
+    { records_updateMedalGridPortrait, 668, 0, 5, 670, 26, 0 },
+    { records_updateMedalGridMedal, 669, 1, 5, 671, 26, 0 },
+    { records_updateMedalGridStar, 670, 2, 5, 672, 26, 0 },
+    { records_updateMedalGridUnearnedMark, 671, 3, 5, 673, 26, 0 },
+    { records_updateMedalGridCursor, 672, 4, 5, 669, 26, 0 },
+    { records_updateMedalGridCell, 673, 0, 5, 674, 27, 0 },
+    { records_updateMedalGridPortrait, 674, 0, 5, 676, 27, 0 },
+    { records_updateMedalGridMedal, 675, 1, 5, 677, 27, 0 },
+    { records_updateMedalGridStar, 676, 2, 5, 678, 27, 0 },
+    { records_updateMedalGridUnearnedMark, 677, 3, 5, 679, 27, 0 },
+    { records_updateMedalGridCursor, 678, 4, 5, 675, 27, 0 },
+    { records_updateMedalGridCell, 679, 0, 5, 680, 28, 0 },
+    { records_updateMedalGridPortrait, 680, 0, 5, 682, 28, 0 },
+    { records_updateMedalGridMedal, 681, 1, 5, 683, 28, 0 },
+    { records_updateMedalGridStar, 682, 2, 5, 684, 28, 0 },
+    { records_updateMedalGridUnearnedMark, 683, 3, 5, 685, 28, 0 },
+    { records_updateMedalGridCursor, 684, 4, 5, 681, 28, 0 },
+    { records_updateMedalGridCell, 685, 0, 5, 686, 29, 0 },
+    { records_updateMedalGridPortrait, 686, 0, 5, 688, 29, 0 },
+    { records_updateMedalGridMedal, 687, 1, 5, 689, 29, 0 },
+    { records_updateMedalGridStar, 688, 2, 5, 690, 29, 0 },
+    { records_updateMedalGridUnearnedMark, 689, 3, 5, 691, 29, 0 },
+    { records_updateMedalGridCursor, 690, 4, 5, 687, 29, 0 },
+    { records_updateMedalGridCell, 691, 0, 5, 692, 30, 0 },
+    { records_updateMedalGridPortrait, 692, 0, 5, 694, 30, 0 },
+    { records_updateMedalGridMedal, 693, 1, 5, 695, 30, 0 },
+    { records_updateMedalGridStar, 694, 2, 5, 696, 30, 0 },
+    { records_updateMedalGridUnearnedMark, 695, 3, 5, 697, 30, 0 },
+    { records_updateMedalGridCursor, 696, 4, 5, 693, 30, 0 },
+    { records_updateMedalGridCell, 697, 0, 5, 698, 31, 0 },
+    { records_updateMedalGridPortrait, 698, 0, 5, 700, 31, 0 },
+    { records_updateMedalGridMedal, 699, 1, 5, 701, 31, 0 },
+    { records_updateMedalGridStar, 700, 2, 5, 702, 31, 0 },
+    { records_updateMedalGridUnearnedMark, 701, 3, 5, 703, 31, 0 },
+    { records_updateMedalGridCursor, 702, 4, 5, 699, 31, 0 },
     { fn_2_60F7C, 703, 0, 12, 730, 0, 0 },
-    { fn_2_60DF4, 704, 0, 12, 731, 0, 0 },
-    { fn_2_60C78, 705, 0, 12, 732, 0, 0 },
+    { records_updateGrandPrixPortraitFrame, 704, 0, 12, 731, 0, 0 },
+    { records_updateGrandPrixPortrait, 705, 0, 12, 732, 0, 0 },
     { fn_2_60AF0, 706, 0, 12, 733, 0, 0 },
-    { fn_2_607DC, 708, 0, 12, 734, 0, 0 },
-    { fn_2_6051C, 709, 0, 12, 735, 0, 0 },
+    { records_updateGrandPrixGrade, 708, 0, 12, 734, 0, 0 },
+    { records_updateGrandPrixTotalScore, 709, 0, 12, 735, 0, 0 },
     { fn_2_60394, 710, 0, 12, 736, 0, 0 },
-    { fn_2_6020C, 711, 0, 12, 705, 0, 0 },
-    { fn_2_60084, 712, 0, 12, 706, 0, 0 },
-    { fn_2_60084, 713, 1, 12, 707, 0, 0 },
-    { fn_2_60084, 714, 2, 12, 708, 0, 0 },
-    { fn_2_60084, 715, 3, 12, 709, 0, 0 },
-    { fn_2_60084, 716, 4, 12, 710, 0, 0 },
-    { fn_2_60084, 717, 5, 12, 711, 0, 0 },
-    { fn_2_60084, 718, 6, 12, 712, 0, 0 },
-    { fn_2_60084, 719, 7, 12, 713, 0, 0 },
-    { fn_2_5FDC4, 720, 0, 12, 714, 0, 0 },
-    { fn_2_5FDC4, 721, 1, 12, 715, 0, 0 },
-    { fn_2_5FDC4, 722, 2, 12, 716, 0, 0 },
-    { fn_2_5FDC4, 723, 3, 12, 717, 0, 0 },
-    { fn_2_5FDC4, 724, 4, 12, 718, 0, 0 },
-    { fn_2_5FDC4, 725, 5, 12, 719, 0, 0 },
-    { fn_2_5FDC4, 726, 6, 12, 720, 0, 0 },
-    { fn_2_5FDC4, 727, 7, 12, 721, 0, 0 },
-    { fn_2_5F458, 728, 0, 12, 722, 0, 0 },
-    { fn_2_5F458, 729, 1, 12, 723, 0, 0 },
-    { fn_2_5F458, 730, 2, 12, 724, 0, 0 },
-    { fn_2_5F458, 731, 3, 12, 725, 0, 0 },
-    { fn_2_5F458, 732, 4, 12, 726, 0, 0 },
-    { fn_2_5F458, 733, 5, 12, 727, 0, 0 },
-    { fn_2_5F2A8, 734, 0, 12, 728, 0, 0 },
-    { fn_2_5F08C, 735, 0, 12, 729, 0, 0 },
-    { fn_2_5EEBC, 736, 0, 12, 704, 0, 0 },
+    { records_updateGrandPrixPanel, 711, 0, 12, 705, 0, 0 },
+    { records_updateGrandPrixRow, 712, 0, 12, 706, 0, 0 },
+    { records_updateGrandPrixRow, 713, 1, 12, 707, 0, 0 },
+    { records_updateGrandPrixRow, 714, 2, 12, 708, 0, 0 },
+    { records_updateGrandPrixRow, 715, 3, 12, 709, 0, 0 },
+    { records_updateGrandPrixRow, 716, 4, 12, 710, 0, 0 },
+    { records_updateGrandPrixRow, 717, 5, 12, 711, 0, 0 },
+    { records_updateGrandPrixRow, 718, 6, 12, 712, 0, 0 },
+    { records_updateGrandPrixRow, 719, 7, 12, 713, 0, 0 },
+    { records_updateGrandPrixRowScore, 720, 0, 12, 714, 0, 0 },
+    { records_updateGrandPrixRowScore, 721, 1, 12, 715, 0, 0 },
+    { records_updateGrandPrixRowScore, 722, 2, 12, 716, 0, 0 },
+    { records_updateGrandPrixRowScore, 723, 3, 12, 717, 0, 0 },
+    { records_updateGrandPrixRowScore, 724, 4, 12, 718, 0, 0 },
+    { records_updateGrandPrixRowScore, 725, 5, 12, 719, 0, 0 },
+    { records_updateGrandPrixRowScore, 726, 6, 12, 720, 0, 0 },
+    { records_updateGrandPrixRowScore, 727, 7, 12, 721, 0, 0 },
+    { records_updateGrandPrixMinigameResult, 728, 0, 12, 722, 0, 0 },
+    { records_updateGrandPrixMinigameResult, 729, 1, 12, 723, 0, 0 },
+    { records_updateGrandPrixMinigameResult, 730, 2, 12, 724, 0, 0 },
+    { records_updateGrandPrixMinigameResult, 731, 3, 12, 725, 0, 0 },
+    { records_updateGrandPrixMinigameResult, 732, 4, 12, 726, 0, 0 },
+    { records_updateGrandPrixMinigameResult, 733, 5, 12, 727, 0, 0 },
+    { records_updateGrandPrixPlace, 734, 0, 12, 728, 0, 0 },
+    { records_updateGrandPrixPoints, 735, 0, 12, 729, 0, 0 },
+    { records_updateGrandPrixWindow, 736, 0, 12, 704, 0, 0 },
 };
 
 s16 lbl_2_data_296A8[8] = { 0x81, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87, 0 };
 
-s16 lbl_2_data_296B8[36] = {
+s16 recordsGridToRecordsCharacter[36] = {
     0, 0, 1, 2, 3, 0, 4, 5, 6, 7, 8, 9,
     10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
     22, 23, 24, 25, 26, 27, 0, 28, 29, 30, 31, 0,
@@ -1544,38 +1534,13 @@ s16 lbl_2_data_29700[36] = {
 };
 
 
-#define ITEM_STATE(item) (*(u8 *)((u8 *)(item) + 0x28))
 
 static inline u16 recordsButtons(void) {
     return g_PadInput[menuWork->activePort].trg;
 }
 
-static inline TextGraphicsObject *nodeOf(TextScene *scene, TextHandleRec *rec) {
-    return graphicsRelatedArray[scene->firstHandle + rec->handle].object;
-}
-
-static inline void nodeShow(TextGraphicsObject *node) {
-    node->flags |= UI_FLAG_VISIBLE;
-}
-
-static inline void nodeHide(TextGraphicsObject *node) {
-    node->flags &= ~UI_FLAG_VISIBLE;
-}
-
-static inline void nodeSetPlayMode(TextGraphicsObject *node, u8 value) {
-    ((UIRecord *)node)->playMode = value;
-}
-
-static inline u32 nodeFrame(TextGraphicsObject *node) {
-    return ((UIRecord *)node)->frame;
-}
-
-static inline void nodeSetFrame(TextGraphicsObject *node, u32 value) {
-    ((UIRecord *)node)->frame = value;
-}
-
-static inline s16 workTableLookup(void) {
-    return lbl_2_data_1FD84[menuWork->selectedGroup + menuWork->_1976FE];
+static inline s16 selectedEntryPageCount(void) {
+    return dictionaryEntryPageCounts[menuWork->listCursorRow + menuWork->listFirstEntry];
 }
 
 static inline void copyRecordRankings(void) {
@@ -1585,105 +1550,113 @@ static inline void copyRecordRankings(void) {
     for (i = 0; i < 7; i++) {
         if (i == 6) {
             for (j = 0; j < 5; j++) {
-                copyLastScore(i, j);
+                copyGrandPrixRanking(i, j);
             }
         } else {
             for (j = 0; j < 5; j++) {
-                copyMappedScore(i, j);
+                copyMinigameRanking(i, j);
             }
         }
     }
-    copyOverallRecords();
+    copyToyFieldRanking();
 }
 
+enum {
+    RECORDS_DEBUG_START = 0,
+    RECORDS_DEBUG_MENU = 1,
+    RECORDS_DEBUG_END = 4,
+};
+
 // .text:0x000587F8 size:0xFA4 mapped:0x8069788C
-void fn_2_587F8(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
+void records_debugMenuTask(void) {
+    MenuTableTask *item = (MenuTableTask *)currentDrawingItem;
     GameInitVariables *settings = &g_d_GameSettings;
     RecordCharacterFlags *characterFlags = &lbl_80354768;
     s32 i;
     u8 idx;
 
-    switch ((s8)ITEM_STATE(item)) {
-    case 0:
-        menuWork->_1976A4 = 0;
-        menuWork->debugSelection = 0;
-        ITEM_STATE(item) = 1;
+    switch (item->phase) {
+    case RECORDS_DEBUG_START:
+        menuWork->debugSubMenuCursor = 0;
+        menuWork->debugMenuCursor = 0;
+        item->phase = RECORDS_DEBUG_MENU;
         break;
-    case 1:
-        fn_2_1FFC4(8);
+    case RECORDS_DEBUG_MENU:
+        debugMenu_moveCursor(8);
         for (i = 0; i < 8; i++) {
             fn_2_1FF10(i);
             switch (i) {
             case 0:
-                if (menuWork->debugSelection == i) {
+                if (menuWork->debugMenuCursor == i) {
                     if ((recordsButtons() & INPUT_BUTTON_A) || g_PadInput[0].substickY > 50) {
-                        ITEM_STATE(item) = 4;
+                        item->phase = RECORDS_DEBUG_END;
                     }
                 }
                 break;
             case 1:
-                if (menuWork->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
-                    superstarFlagsPtr->_F4 ^= 1;
-                    fn_2_5EB78();
+                if (menuWork->debugMenuCursor == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
+                    superstarFlagsPtr->bowserUnlocked ^= 1;
+                    records_refreshTrophies();
                 }
                 break;
             case 2:
-                if (menuWork->debugSelection == i) {
+                // BUG: the loops in this case and in cases 4 and 7 reuse i, so changing one of
+                // these lines ends the outer loop and the lines below it are not drawn that frame.
+                if (menuWork->debugMenuCursor == i) {
                     if (recordsButtons() & INPUT_BUTTON_LEFT) {
                         for (i = 0; i < 32; i++) {
-                            lbl_2_bss_1A8240->_400[i] = (lbl_2_bss_1A8240->_400[i] + 3) % 4;
+                            savedRecords->grandPrixBestPlace[i] = (savedRecords->grandPrixBestPlace[i] + 3) % 4;
                         }
                     } else if (recordsButtons() & INPUT_BUTTON_RIGHT) {
                         for (i = 0; i < 32; i++) {
-                            lbl_2_bss_1A8240->_400[i] = (lbl_2_bss_1A8240->_400[i] + 1) % 4;
+                            savedRecords->grandPrixBestPlace[i] = (savedRecords->grandPrixBestPlace[i] + 1) % 4;
                         }
                     }
                 }
                 if (recordsButtons() & INPUT_TRIGGER_R) {
                     for (i = 0; i < 32; i++) {
-                        lbl_2_bss_1A8240->characters[i]._13 = 70;
+                        savedRecords->grandPrixBest[i].points = 70;
                     }
                 }
                 if (recordsButtons() & INPUT_TRIGGER_L) {
                     for (i = 0; i < 32; i++) {
-                        lbl_2_bss_1A8240->characters[i]._13 = 0;
+                        savedRecords->grandPrixBest[i].points = 0;
                     }
                 }
                 break;
             case 3:
-                if (menuWork->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
+                if (menuWork->debugMenuCursor == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
                     menuWork->_19785E = (menuWork->_19785E + 1) % 5;
-                    fn_2_5EB78();
+                    records_refreshTrophies();
                 }
                 break;
             case 4:
-                if (menuWork->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
+                if (menuWork->debugMenuCursor == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
                     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-                        characterFlags->flags[i] = (characterFlags->flags[i] + 1) % 2;
+                        characterFlags->wasMvp[i] = (characterFlags->wasMvp[i] + 1) % 2;
                     }
                 }
                 break;
             case 5:
-                if (menuWork->debugSelection == i) {
+                if (menuWork->debugMenuCursor == i) {
                     if (recordsButtons() & INPUT_BUTTON_LEFT) {
                         settings->_12 = (settings->_12 + 2) % 3;
-                        fn_2_5EB78();
+                        records_refreshTrophies();
                     } else if (recordsButtons() & INPUT_BUTTON_RIGHT) {
                         settings->_12 = (settings->_12 + 1) % 3;
-                        fn_2_5EB78();
+                        records_refreshTrophies();
                     }
                 }
                 break;
             case 6:
-                if (menuWork->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
+                if (menuWork->debugMenuCursor == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
                     menuWork->showSampleRecords ^= 1;
-                    fn_2_5EB78();
+                    records_refreshTrophies();
                     copyRecordRankings();
                 }
                 break;
             case 7:
-                if (menuWork->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
+                if (menuWork->debugMenuCursor == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
                     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
                         idx = recordsCharacterToCharID[i];
                         superstarFlagsPtr->starUnlocked[idx] = (superstarFlagsPtr->starUnlocked[idx] + 1) % 2;
@@ -1694,274 +1667,253 @@ void fn_2_587F8(void) {
         }
 
         if ((recordsButtons() & INPUT_BUTTON_B) || g_PadInput[0].substickY > 50) {
-            ITEM_STATE(item) = 4;
+            item->phase = RECORDS_DEBUG_END;
         }
         break;
-    case 4:
-        item->currentDrawingItem->state = 1;
+    case RECORDS_DEBUG_END:
+        item->parent->state = 1;
         removeCurrentDrawingItem();
-        ITEM_STATE(item) = 0;
+        item->phase = RECORDS_DEBUG_START;
         break;
     }
 }
 
 // .text:0x0005853C size:0x2BC mapped:0x806975D0
-void fn_2_5853C(void) {
-    s32 i = menuWork->selectedCharacter;
+void records_loadSelectedGrandPrixRecord(void) {
+    s32 i = menuWork->gridCharacter;
     s32 j;
 
     for (j = 0; j < 6; j++) {
-        menuWork->character.values[j] = lbl_2_bss_1A8240->characters[i].values[j];
-        menuWork->character.flags[j] = lbl_2_bss_1A8240->characters[i].flags[j];
+        menuWork->grandPrixRecord.minigameScores[j] = savedRecords->grandPrixBest[i].minigameScores[j];
+        menuWork->grandPrixRecord.minigameOrder[j] = savedRecords->grandPrixBest[i].minigameOrder[j];
     }
-    menuWork->character._13 = lbl_2_bss_1A8240->characters[i]._13;
-    menuWork->character._14 = lbl_2_bss_1A8240->characters[i]._14;
-    menuWork->character._12 = lbl_2_bss_1A8240->characters[i]._12;
-    fn_8006C2B4(menuWork->summary, &menuWork->character);
-    memcpy(&menuWork->original, &menuWork->character, sizeof(CharacterRecord));
-    memcpy(menuWork->originalSummary, menuWork->summary, sizeof(menuWork->summary));
-    menuWork->character.values[0] = menuWork->original.values[0];
-    menuWork->character.values[1] = menuWork->original.values[1];
-    menuWork->character.values[2] = menuWork->original.values[3];
-    menuWork->character.values[3] = menuWork->original.values[4];
-    menuWork->character.values[4] = menuWork->original.values[2];
-    menuWork->character.values[5] = menuWork->original.values[5];
-    menuWork->summary[0] = menuWork->originalSummary[0];
-    menuWork->summary[1] = menuWork->originalSummary[1];
-    menuWork->summary[2] = menuWork->originalSummary[3];
-    menuWork->summary[3] = menuWork->originalSummary[4];
-    menuWork->summary[4] = menuWork->originalSummary[2];
-    menuWork->summary[5] = menuWork->originalSummary[5];
+    menuWork->grandPrixRecord.points = savedRecords->grandPrixBest[i].points;
+    menuWork->grandPrixRecord.charID = savedRecords->grandPrixBest[i].charID;
+    menuWork->grandPrixRecord.place = savedRecords->grandPrixBest[i].place;
+    calcGrandPrixPoints(menuWork->grandPrixScores, &menuWork->grandPrixRecord);
+    memcpy(&menuWork->originalGrandPrixRecord, &menuWork->grandPrixRecord, sizeof(GrandPrixRecord));
+    memcpy(menuWork->originalGrandPrixScores, menuWork->grandPrixScores, sizeof(menuWork->grandPrixScores));
+    menuWork->grandPrixRecord.minigameScores[0] = menuWork->originalGrandPrixRecord.minigameScores[0];
+    menuWork->grandPrixRecord.minigameScores[1] = menuWork->originalGrandPrixRecord.minigameScores[1];
+    menuWork->grandPrixRecord.minigameScores[2] = menuWork->originalGrandPrixRecord.minigameScores[3];
+    menuWork->grandPrixRecord.minigameScores[3] = menuWork->originalGrandPrixRecord.minigameScores[4];
+    menuWork->grandPrixRecord.minigameScores[4] = menuWork->originalGrandPrixRecord.minigameScores[2];
+    menuWork->grandPrixRecord.minigameScores[5] = menuWork->originalGrandPrixRecord.minigameScores[5];
+    menuWork->grandPrixScores[0] = menuWork->originalGrandPrixScores[0];
+    menuWork->grandPrixScores[1] = menuWork->originalGrandPrixScores[1];
+    menuWork->grandPrixScores[2] = menuWork->originalGrandPrixScores[3];
+    menuWork->grandPrixScores[3] = menuWork->originalGrandPrixScores[4];
+    menuWork->grandPrixScores[4] = menuWork->originalGrandPrixScores[2];
+    menuWork->grandPrixScores[5] = menuWork->originalGrandPrixScores[5];
 }
 
 // .text:0x00058510 size:0x2C mapped:0x806975A4
-void fn_2_58510(TextScene *scene, TextHandleRec *rec) {
-    nodeHide(nodeOf(scene, rec));
+void dictionary_hideLayoutRecord(TextScene *scene, MenuEntry *entry) {
+    ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
 }
 
 // .text:0x00058470 size:0xA0 mapped:0x80697504
-void fn_2_58470(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
-    if (result != -1) {
-        rec->state = result;
-    }
-    switch (rec->state) {
-    case 0:
-        rec->state = 0x26;
+void dictionary_updateStaticRecord(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case 5:
-    case 8:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_RELOAD:
     case 0x24:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2:
-        rec->state = 0x25;
+    case ENTRY_STATE_SHOW:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
 }
 
 // .text:0x00058328 size:0x148 mapped:0x806973BC
-void fn_2_58328(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
-    if (result != -1) {
-        rec->state = result;
-    }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+void fn_2_58328(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case 2:
-        nodeShow(nodeOf(scene, rec));
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        rec->state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 8:
+    case ENTRY_STATE_RELOAD:
     case 0x24:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 5:
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
-        rec->state = 0x26;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
 }
 
 // .text:0x000581E0 size:0x148 mapped:0x80697274
-void fn_2_581E0(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
-    if (result != -1) {
-        rec->state = result;
-    }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+void fn_2_581E0(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case 2:
-        nodeShow(nodeOf(scene, rec));
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        rec->state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 8:
+    case ENTRY_STATE_RELOAD:
     case 0x24:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 5:
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
-        rec->state = 0x26;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
 }
 
 // .text:0x00058098 size:0x148 mapped:0x8069712C
-void fn_2_58098(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
-    if (result != -1) {
-        rec->state = result;
-    }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+void fn_2_58098(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case 2:
-        nodeShow(nodeOf(scene, rec));
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        rec->state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 8:
+    case ENTRY_STATE_RELOAD:
     case 0x24:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 5:
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
-        rec->state = 0x26;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
 }
 
 // .text:0x00057F50 size:0x148 mapped:0x80696FE4
-void fn_2_57F50(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
-    if (result != -1) {
-        rec->state = result;
-    }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+void fn_2_57F50(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case 2:
-        nodeShow(nodeOf(scene, rec));
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        rec->state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 8:
+    case ENTRY_STATE_RELOAD:
     case 0x24:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 5:
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
-        rec->state = 0x26;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
 }
 
 // .text:0x00057BF8 size:0x358 mapped:0x80696C8C
-void fn_2_57BF8(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
-    if (result != -1) {
-        rec->state = result;
-    }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+void dictionary_updateListRowPanel(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case 2:
-        nodeShow(nodeOf(scene, rec));
-        nodeSetFrame(nodeOf(scene, rec), 0);
-        fn_80036134(scene, 0x1E, rec->unkA, rec->unkA + 5);
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        rec->state = 3;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        moveUIRecordToPart(scene, 0x1E, entry->row, entry->row + 5);
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case 3: {
-        s32 selected = menuWork->selectedGroup;
-        if (selected == rec->unkA) {
-            if ((nodeFrame(nodeOf(scene, rec)) >> 16) >= 0x14) {
-                nodeSetFrame(nodeOf(scene, rec), 0x140000);
-                nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
-                rec->state = 0x25;
+    case ENTRY_STATE_SHOWING: {
+        s32 selected = menuWork->listCursorRow;
+        if (selected == entry->row) {
+            if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 20) {
+                ENTRY_RECORD(scene, entry)->frame = 20 << 16;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+                entry->state = ENTRY_STATE_SHOWN;
             }
         } else {
-            if ((nodeFrame(nodeOf(scene, rec)) >> 16) >= 0xA) {
-                nodeSetFrame(nodeOf(scene, rec), 0xA0000);
-                nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
-                rec->state = 0x25;
+            if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 10) {
+                ENTRY_RECORD(scene, entry)->frame = 10 << 16;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+                entry->state = ENTRY_STATE_SHOWN;
             }
         }
         break;
     }
-    case 0x25: {
-        s32 selected = menuWork->selectedGroup;
-        if (selected == rec->unkA) {
-            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-            if ((nodeFrame(nodeOf(scene, rec)) >> 16) >= 0x14) {
-                nodeSetFrame(nodeOf(scene, rec), 0x140000);
+    case ENTRY_STATE_SHOWN: {
+        s32 selected = menuWork->listCursorRow;
+        if (selected == entry->row) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 20) {
+                ENTRY_RECORD(scene, entry)->frame = 20 << 16;
             }
         } else {
-            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
-            if ((nodeFrame(nodeOf(scene, rec)) >> 16) <= 0xA) {
-                nodeSetFrame(nodeOf(scene, rec), 0xA0000);
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+            if ((ENTRY_RECORD(scene, entry)->frame >> 16) <= 10) {
+                ENTRY_RECORD(scene, entry)->frame = 10 << 16;
             }
         }
         break;
     }
-    case 5:
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
-        rec->state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6:
-        if ((nodeFrame(nodeOf(scene, rec)) >> 16) == 0) {
-            nodeSetFrame(nodeOf(scene, rec), 0);
+    case ENTRY_STATE_HIDING:
+        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+            ENTRY_RECORD(scene, entry)->frame = 0;
         }
         break;
     }
 }
 
 // .text:0x000579B4 size:0x244 mapped:0x80696A48
-void fn_2_579B4(TextScene *scene, TextHandleRec *rec) {
-    s16 result = fn_2_53BC8(rec);
-    if (result != -1) {
-        rec->state = result;
-    }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+void dictionary_updateMultiPageMark(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case 2:
-        nodeShow(nodeOf(scene, rec));
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        if (workTableLookup() >= 2) {
-            nodeShow(nodeOf(scene, rec));
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        if (selectedEntryPageCount() >= 2) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         } else {
-            nodeHide(nodeOf(scene, rec));
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        rec->state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 0x25:
-        if (workTableLookup() >= 2) {
-            nodeShow(nodeOf(scene, rec));
+    case ENTRY_STATE_SHOWN:
+        if (selectedEntryPageCount() >= 2) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         } else {
-            nodeHide(nodeOf(scene, rec));
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case 5:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
 }

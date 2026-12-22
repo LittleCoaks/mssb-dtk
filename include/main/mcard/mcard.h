@@ -3,6 +3,39 @@
 
 #include "mssbTypes.h"
 
+/* mcardState.status. mcardSetResult maps the CARD library's results to most of these. */
+typedef enum _MCARD_STATUS {
+    MCARD_STATUS_NO_CARD,
+    MCARD_STATUS_BROKEN,
+    MCARD_STATUS_WRONG_ENCODING,
+    MCARD_STATUS_IO_ERROR,
+    MCARD_STATUS_WRONG_DEVICE,
+    MCARD_STATUS_NO_FREE_FILES,
+    MCARD_STATUS_NO_SPACE,
+    MCARD_STATUS_WRONG_SECTOR_SIZE, // not 0x2000
+    MCARD_STATUS_FILE_EXISTS,
+    MCARD_STATUS_SAVE_REFUSED,      // no permission, limit, canceled or no file while saving
+    MCARD_STATUS_UNUSED_10,         // same as 9, for MCARD_JOB_UNUSED_2
+    MCARD_STATUS_BAD_DATA,          // checksum, or a file without icon or comment
+    MCARD_STATUS_FORMAT_FAILED,
+    MCARD_STATUS_FORMAT_IO_ERROR,
+    MCARD_STATUS_UNUSED_14,         // no file, for MCARD_JOB_UNUSED_2
+    MCARD_STATUS_BUSY,
+    MCARD_STATUS_OTHER_CARD,        // the serial number differs from the one the caller gave
+    MCARD_STATUS_READY,
+} MCARD_STATUS;
+
+/* mcardState.operation. mcardLoad does not set it. */
+typedef enum _MCARD_JOB {
+    MCARD_JOB_SAVE = 1,
+    MCARD_JOB_UNUSED_2, // tested by mcardSetResult, never set
+    MCARD_JOB_CHECK_SPACE,
+    MCARD_JOB_FORMAT,
+    MCARD_JOB_CHECK_FILE,
+    MCARD_JOB_DELETE,
+    MCARD_JOB_STOP_PROBE,
+} MCARD_JOB;
+
 /* Per-channel card information. */
 typedef struct McardChannel {
     /* 0x00 */ u64 serialNo;
@@ -19,8 +52,8 @@ typedef struct McardChannel {
 typedef struct McardState {
     /* 0x00 */ McardChannel chan[2];
     /* 0x50 */ s32 result;
-    /* 0x54 */ u8 status;
-    /* 0x55 */ u8 operation;
+    /* 0x54 */ E(u8, MCARD_STATUS) status;
+    /* 0x55 */ E(u8, MCARD_JOB) operation;
     /* 0x56 */ u8 hasBanner;
     /* 0x57 */ u8 iconCount;
     /* 0x58 */ s32 bytesTransferred;
@@ -55,8 +88,8 @@ void mcardCheckFile(u8 chan, u8 async, const char* fileName, u64 serialNo);
 #endif
 void mcardFormat(u8 chan, u8 async, u64 serialNo);
 void mcardDelete(u8 chan, u8 async, u64 serialNo);
-void memoryCardRelatedFunction(McardRequest* req, u64 serialNo);
-void processBannerImage(const char* fileName, void* banner, s32 bannerSize, void* icon, s32 iconSize,
+void mcardSave(McardRequest* req, u64 serialNo);
+void mcardBuildHeader(const char* fileName, void* banner, s32 bannerSize, void* icon, s32 iconSize,
                         u32 iconSpeed, u32 animType, const char* title, const char* comment, s32 blocks);
 
 #endif // !__MCARD_MCARD_H_

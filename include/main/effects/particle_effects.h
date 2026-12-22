@@ -27,7 +27,8 @@ typedef struct ParticleNode {
     /*0x4E*/ u8 _4E[2];
     /*0x50*/ f32 sizeStep;
     /*0x54*/ s32 alphaStep;
-} ParticleNode;
+    /*0x58*/ u8 _58[8];
+} ParticleNode; // size: 0x60; effects lay their own node struct over this
 
 typedef struct ParticleGroup {
     /*0x00*/ struct ParticleGroup* prev;
@@ -40,11 +41,11 @@ typedef struct ParticleGroup {
     /*0x16*/ u8 priority;
     /*0x17*/ u8 active : 1;
     /*0x17*/ u8 type : 7;
-    /*0x18*/ u8 _18;
+    /*0x18*/ u8 zWrite; // the rest belongs to the effect: this is the burst particles' use
     /*0x19*/ u8 _19[3];
-    /*0x1C*/ f32 _1C;
+    /*0x1C*/ f32 alphaScale; // charge particles
     /*0x20*/ u8 _20[0x40];
-} ParticleGroup;
+} ParticleGroup; // size: 0x60
 
 typedef struct ParticleSpawnParams {
     /*0x00*/ u32 texture;
@@ -63,6 +64,127 @@ typedef struct ParticleSpawnParams {
     /*0x4C*/ u8 color[3];
     /*0x4F*/ u8 _4F;
 } ParticleSpawnParams; // size: 0x50
+
+/* The params structs below multiply sizes, speeds, factors and angles (in degrees) by 100000.
+ * A pair is a {min, max} range that each particle picks from. */
+
+// Sprites that tumble and fall: grass blades and confetti.
+typedef struct RotatingParticleParams {
+    /* 0x00 */ void* texture;
+    /* 0x04 */ s32 texIndex;
+    /* 0x08 */ s32 count;
+    /* 0x0C */ s32 life[2];
+    /* 0x14 */ s32 speed[2];
+    /* 0x1C */ s32 spin[2]; // degrees per frame
+    /* 0x24 */ s32 size[2];
+    /* 0x2C */ s32 gravity;
+    /* 0x30 */ u32 color; // RGBA; its alpha is the alpha to fade in to
+    /* 0x34 */ s32 fadeInStep;
+    /* 0x38 */ s32 fadeOutStep;
+    /* 0x3C */ s32 additive;
+    /* 0x40 */ s32 azimuth[2]; // both ranges are only used with a direction
+    /* 0x48 */ s32 elevation[2];
+    /* 0x50 */ s32 depthTest;
+} RotatingParticleParams; // size: 0x54
+
+// Streaks that fly out of a point in every direction.
+typedef struct RadialParticleParams {
+    /* 0x00 */ void* texture;
+    /* 0x04 */ s32 texIndex;
+    /* 0x08 */ s32 count;
+    /* 0x0C */ s32 undelayedCount; // particles that start at once
+    /* 0x10 */ s32 maxDelay;       // for the others
+    /* 0x14 */ s32 life[2];
+    /* 0x1C */ s32 speed[2];
+    /* 0x24 */ s32 accel[2];
+    /* 0x2C */ s32 startWidth[2];
+    /* 0x34 */ s32 startLength[2];
+    /* 0x3C */ s32 endWidth[2];
+    /* 0x44 */ s32 endLength[2];
+    /* 0x4C */ u32 color;
+} RadialParticleParams; // size: 0x50
+
+// Particles drawn in towards a point.
+typedef struct ChargeParticleParams {
+    /* 0x00 */ u32 texture;
+    /* 0x04 */ s32 texIndex;
+    /* 0x08 */ s32 count;
+    /* 0x0C */ s32 halfSize;
+    /* 0x10 */ s32 life[2];
+    /* 0x18 */ s32 delay[2];
+    /* 0x20 */ s32 pull[2];     // fraction of the distance left after a frame
+    /* 0x28 */ s32 pullStep[2]; // added to pull every frame
+    /* 0x30 */ s32 peakAlpha;
+    /* 0x34 */ s32 fadeInFrames;
+    /* 0x38 */ s32 fadeOutFrames;
+    /* 0x3C */ u32 color;
+} ChargeParticleParams; // size: 0x40
+
+// Particles that spread out from the ball, close in on a target and scatter from it.
+typedef struct DaisyStarParams {
+    /* 0x00 */ u32 texture;
+    /* 0x04 */ s32 texIndex;
+    /* 0x08 */ s32 count;
+    /* 0x0C */ s32 maxDelay;
+    /* 0x10 */ s32 frames;            // frames until the target
+    /* 0x14 */ s32 travelTime[2];     // fraction of frames
+    /* 0x1C */ s32 spreadTime[2];     // fraction of the travel time
+    /* 0x24 */ s32 scatterFrames[2];
+    /* 0x2C */ s32 fadeFrames[2];
+    /* 0x34 */ s32 size[2];
+    /* 0x3C */ s32 elevation[2];
+    /* 0x44 */ s32 azimuth[2];
+    /* 0x4C */ s32 radius[2];
+    /* 0x54 */ s32 tilt[2];
+    /* 0x5C */ s32 swirlSpeed[2];     // degrees per frame around the path
+    /* 0x64 */ s32 travelRadius[2];   // scales radius before the target
+    /* 0x6C */ s32 scatterRadius[2];  // scales radius after it
+    /* 0x74 */ s32 spreadDistance[2]; // fraction of the path covered while spreading out
+    /* 0x7C */ s32 targetOffset[2];
+} DaisyStarParams; // size: 0x84
+
+// A row of glowing sprites whose last ones shrink to tailSize.
+typedef struct FireballParams {
+    /* 0x00 */ u32 texture;
+    /* 0x04 */ s32 texIndex;
+    /* 0x08 */ s32 count;
+    /* 0x0C */ s32 tailCount;
+    /* 0x10 */ s32 size;
+    /* 0x14 */ s32 tailSize;
+    /* 0x18 */ s32 length;
+    /* 0x1C */ s32 center; // the part of length behind the start
+    /* 0x20 */ s32 brightness;
+    /* 0x24 */ s32 glowTexIndex[1]; // one per sprite (count entries)
+} FireballParams;
+
+typedef struct SkidMarkParams {
+    /* 0x00 */ void* texture;
+    /* 0x04 */ s32 texIndex;
+    /* 0x08 */ s32 width;
+    /* 0x0C */ s32 peakAlpha;
+    /* 0x10 */ s32 life;
+} SkidMarkParams; // size: 0x14
+
+typedef struct FireworkParams {
+    /* 0x00 */ u32 texture;
+    /* 0x04 */ s32 texIndex;
+    /* 0x08 */ s32 size;
+    /* 0x0C */ s32 radius;
+    /* 0x10 */ s32 radiusDivisor; // the first frame's speed is radius / this
+    /* 0x14 */ s32 drag;
+    /* 0x18 */ s32 gravity;
+    /* 0x1C */ s32 startAlpha;
+    /* 0x20 */ s32 fadeStep;
+    /* 0x24 */ s32 trailLength;
+    /* 0x28 */ s32 trailWidthPercent;
+    /* 0x2C */ s32 batchCount;    // sparks take turns, in this many batches
+    /* 0x30 */ s32 spawnInterval; // frames between batches
+    /* 0x34 */ s32 sparkBaseColor;
+    /* 0x38 */ s32 sparkColorScale;
+    /* 0x3C */ s32 flashAlpha;
+    /* 0x40 */ s32 flashFrames;
+    /* 0x44 */ s32 flashColorAdd;
+} FireworkParams; // size: 0x48
 
 typedef struct DriftParams {
     /* 0x00 */ u32 texture;
@@ -102,11 +224,11 @@ typedef struct BallTrailParams {
 
 void spawnBallTrailParticles(Vec* pos, Vec* dir, u8* params); // BallTrailParams
 void spawnPeachStarEffect(Vec* start, Vec* end, DriftParams* params);
-BOOL maybeTexOrSpriteRelated(u8* group);
-void fn_80026998(ParticleSpawnParams* src);
+BOOL updateAndDrawSparkParticles(u8* group);
+void spawnSparkParticles(ParticleSpawnParams* src);
 
 void freeParticleList(void* particles);
-ParticleGroup* fn_800337CC(void* buf, int count, int requireAll);
+ParticleGroup* allocParticleNodes(void* buf, int count, int requireAll);
 void freeParticleGroupsOfType(u8 arg0);
 BOOL particleGroupTypeExists(u8 id);
 void freeParticleEffect(void* effect);
@@ -115,8 +237,8 @@ void* allocParticleEffect(void* update, int priority, int kind, int count, int r
 
 void setParticleXform(f32 scaleX, f32 scaleY, f32 rot);
 
-void minigamesSetSomePointers(void);
-void minigamesGXStuff(void);
-void minigamesSetSomePointers2(void);
+void resetParticleSystem(void);
+void updateAndDrawParticles(void);
+void initParticleSystem(void);
 
 #endif // !__EFFECTS_PARTICLE_EFFECTS_H_

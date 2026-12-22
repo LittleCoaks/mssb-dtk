@@ -7,13 +7,13 @@ Status: complete
 The unit builds with `-inline deferred` and `-common on` as well as `-cpp_exceptions on`, and defines its functions in
 reverse address order.
 
-- `-inline deferred`: fn_800AD490 is inlined into fn_800AD070, which comes before it in `.text`. At `-inline auto` only
-  an already defined function is inlined, and defining fn_800AD490 first swaps the two in the linked DOL. The `.data`
+- `-inline deferred`: movie_getStatus is inlined into movie_update, which comes before it in `.text`. At `-inline auto` only
+  an already defined function is inlined, and defining movie_getStatus first swaps the two in the linked DOL. The `.data`
   order is also the reverse of the code order. sound.c, two files later in the link, uses the same flag.
-- `-common on`: the split owns a common `.bss` object, `lbl_803C78A4` (a GXTexObj at 0x803C78A4-0x803C78C4), as
+- `-common on`: the split owns a common `.bss` object, `movieTexObj` (a GXTexObj at 0x803C78A4-0x803C78C4), as
   movie_stream.c and mcard.c own theirs (docs/common_bss.md). The unit's other `.bss` buffers are `static`.
 
-With `-common on` alone the DOL also links byte-identical, but only if fn_800AD490's body is written twice.
+With `-common on` alone the DOL also links byte-identical, but only if movie_getStatus's body is written twice.
 
 ## Evidence for the cache flush asm
 

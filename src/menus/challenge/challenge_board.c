@@ -15,32 +15,27 @@
 #include "menus/records/rep_0DE0.h"
 #include "Dolphin/GX/GXPixel.h"
 #include "menus/challenge/text_33E70.h"
+#include "menus/challenge/challenge_work.h"
 #include "menus/challenge/challenge_window_ui.h"
+#include "static/menu_control.h"
 #include "menus/system/menu_screen.h"
-#include "main/ui/scene_transition.h"
+#include "main/ui/File_0x800204cc.h"
 #include "menus/challenge/challenge_tables.h"
 
-typedef struct ChallengeMenuRecord {
-    u8 _00[4];
-    /* 0x04 */ s16 state;
-    /* 0x06 */ s16 timer;
-    u8 _08[2];
-    /* 0x0A */ s16 row;
-    u8 _0C[2];
-    /* 0x0E */ s16 handle;
-    /* 0x10 */ s16 index;
-    /* 0x12 */ s16 fade;
-    /* 0x14 */ s16 channel;
-} ChallengeMenuRecord;
+// Task that draws one menu table. The small table's tasks use the second state.
+typedef struct MenuUITask {
+    /* 0x00 */ u8 _00[0x14];
+    /* 0x14 */ u16 firstHandle;
+    /* 0x16 */ u8 _16[2];
+    /* 0x18 */ u16 _18;
+    /* 0x1A */ u16 _1A;
+    /* 0x1C */ u16 state;
+    /* 0x1E */ u16 smallState;
+} MenuUITask;
 
-#define CHALLENGE_RECORD(scene, rec) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (rec)->handle].object)
-
-#define SCENE_RECORD(scene, rec) \
-    (graphicsRelatedArray[*(u16 *)((u8 *)(scene) + 0x14) + *(s16 *)((u8 *)(rec) + 0xE)].object)
-
-/* characters[idx].inGameMissionTracker, reached by byte offset (+0x9). */
+/* The cast keeps the compiler from adding the array offset separately. */
 #define MISSION_TRACKER(idx) \
-    ((starMissionTrackingPair *)((u8 *)&challengeState->characters[idx] + 9))
+    ((starMissionTrackingPair *)challengeState->characters[idx].inGameMissionTracker)
 
 #define SET_DIGIT(digit, value, place)   \
     switch (place) {                     \
@@ -55,26 +50,16 @@ typedef struct ChallengeMenuRecord {
         break;                           \
     }
 
-static inline void setRecordFrame(void *scene, void *rec, u32 frame) {
-    ((UIRecord *)SCENE_RECORD(scene, rec))->frame = frame;
-}
-
-static inline void setRecordPlayMode(void *scene, void *rec, u8 mode) {
-    ((UIRecord *)SCENE_RECORD(scene, rec))->playMode = mode;
-}
-
 static inline s16 abs16(int v) {
     return v < 0 ? -v : v;
 }
 
-void fn_80036270(void *scene, u32 element, u32 part, int frame, s16 *x, s16 *y);
-void fn_2_68E68(void);
-void fn_2_8FD14(void);
-void fn_2_8AEE0(void);
-void fn_2_47FF8(void);
-void fn_2_47CFC(void);
+void getUIPartPosition(void *scene, u32 element, u32 part, int frame, s16 *x, s16 *y);
+void mapModels_drawObjects(void);
+void updateMenuSceneCamera(void);
+void updateMenuSceneActors(void);
 extern DrawingSceneStruct *currentDrawingItem;
-extern u8 *menuWork;
+extern MenuWorkBuffer *menuWork;
 extern ChallengeState *challengeState;
 extern u8 *superstarFlagsPtr;
 extern u8 recordsCharacterToCharID[0x20];
@@ -85,23 +70,8 @@ extern int countCharacterStarMissions(int charIdx);
 extern s32 playMenuSound(s32 arg0);
 extern s32 challenge_isCharRecruited(u8 arg0);
 
-void largeMenuTable_addEntries(void *arg0, int count);
-void smallMenuTable_addEntries(void *arg0, int count);
-s16 fn_2_53BC8(void *arg0);
-s16 fn_2_53AA4(void *arg0);
-typedef void (*MenuRowFunc)(void *arg0, void *arg1);
 
-typedef struct {
-    /* 0x0 */ MenuRowFunc func;
-    /* 0x4 */ s16 unk4;
-    /* 0x6 */ s16 unk6;
-    /* 0x8 */ s16 unk8;
-    /* 0xA */ s16 unkA;
-    /* 0xC */ s16 unkC;
-    /* 0xE */ s16 unkE;
-} MenuRowDef;
-
-UIRecordDescriptor lbl_2_data_4C68[US_JP(667, 663)] = {
+UIRecordDescriptor challengeBoardUILayout[US_JP(667, 663)] = {
     {0, 196, {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 196, {0}, 0xFFFFFF00, 0, 9, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, US_JP(291, 287), {0}, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 0x01, {0}, 1, 0},
@@ -773,685 +743,687 @@ UIRecordDescriptor lbl_2_data_4C68[US_JP(667, 663)] = {
     {UI_DESC_END},
 };
 
-MenuRowDef lbl_2_data_9FC8[US_JP(659, 655)] = {
-    { (MenuRowFunc)fn_2_37430, 0, 0, 0, 0, 0, 0 },
-    { (MenuRowFunc)fn_2_372AC, 1, 0, 1, 1, 0, 0 },
-    { (MenuRowFunc)fn_2_3735C, 2, 0, 0, 2, 0, 0 },
-    { (MenuRowFunc)fn_2_370F8, 3, 0, 2, 3, 0, 0 },
-    { (MenuRowFunc)fn_2_36F44, 4, 0, 2, 4, 0, 0 },
-    { (MenuRowFunc)fn_2_36D04, 5, 0, 5, 5, 0, 0 },
-    { (MenuRowFunc)fn_2_36D04, 6, 0, 6, 6, 1, 0 },
-    { (MenuRowFunc)fn_2_36D04, 7, 0, 7, 7, 2, 0 },
-    { (MenuRowFunc)fn_2_36B30, 8, 0, 3, 8, 0, 0 },
-    { (MenuRowFunc)fn_2_36F44, 9, 1, 8, 9, 0, 0 },
-    { (MenuRowFunc)fn_2_36D04, 10, 1, 10, 10, 3, 0 },
-    { (MenuRowFunc)fn_2_36D04, 11, 1, 11, 11, 4, 0 },
-    { (MenuRowFunc)fn_2_36D04, 12, 1, 12, 12, 5, 0 },
-    { (MenuRowFunc)fn_2_36B30, 13, 1, 9, 13, 0, 0 },
-    { (MenuRowFunc)fn_2_3697C, 14, 0, 4, 14, 0, 0 },
-    { (MenuRowFunc)fn_2_36750, 15, 0, 4, 15, 0, 0 },
-    { (MenuRowFunc)fn_2_3697C, 16, 1, 13, 16, 0, 0 },
-    { (MenuRowFunc)fn_2_36750, 17, 1, 13, 17, 0, 0 },
-    { (MenuRowFunc)fn_2_36590, 18, 0, 14, 19, 0, 0 },
-    { (MenuRowFunc)fn_2_36204, 19, 0, 7, 20, 0, 0 },
-    { (MenuRowFunc)fn_2_36204, 20, 1, 12, 21, 0, 0 },
-    { (MenuRowFunc)fn_2_36074, 21, 0, US_JP(54, 53), 22, 0, 0 },
-    { (MenuRowFunc)fn_2_35EC0, 26, 0, 22, 27, 0, 0 },
-    { (MenuRowFunc)fn_2_35DB4, 27, 0, 22, 28, 0, 0 },
-    { (MenuRowFunc)fn_2_35A14, 28, 0, 22, 29, 0, 0 },
-    { (MenuRowFunc)fn_2_35A14, 29, 1, 22, 30, 1, 0 },
-    { (MenuRowFunc)fn_2_35A14, 30, 2, 22, 31, 25, 0 },
-    { (MenuRowFunc)fn_2_35A14, 31, 3, 22, 32, 3, 0 },
-    { (MenuRowFunc)fn_2_35860, 32, 0, 23, 33, 0, 0 },
-    { (MenuRowFunc)fn_2_35754, 33, 0, 23, 34, 0, 0 },
-    { (MenuRowFunc)fn_2_353FC, 34, 0, 23, 35, 0, 0 },
-    { (MenuRowFunc)fn_2_3523C, 35, 0, 23, 36, 0, 0 },
-    { (MenuRowFunc)fn_2_35088, 36, 0, 24, 37, 0, 0 },
-    { (MenuRowFunc)fn_2_34F6C, 37, 0, 24, 38, 0, 0 },
-    { (MenuRowFunc)fn_2_34D70, 38, 0, 24, 39, 3, 0 },
-    { (MenuRowFunc)fn_2_34BCC, 39, 0, 24, 40, 0, 0 },
-    { (MenuRowFunc)fn_2_349F8, 40, 0, 24, 41, 0, 0 },
-    { fn_2_33720, 41, 0, 36, 42, 0, 0 },
-    { fn_2_33614, 42, 0, 36, 43, 0, 0 },
-    { fn_2_331C8, 43, 0, 36, 44, 0, 0 },
-    { fn_2_32F08, 44, 0, 36, 45, 0, 0 },
-    { fn_2_32D54, 45, 0, US_JP(39, 38), 46, 0, 0 },
-    { fn_2_32C64, 46, 0, US_JP(39, 38), 47, 0, 0 },
-    { fn_2_32A78, 47, 0, US_JP(39, 38), 48, 0, 0 },
-    { fn_2_328C4, 48, 0, US_JP(40, 39), 49, 0, 0 },
-    { fn_2_327D4, 49, 0, US_JP(40, 39), 50, 0, 0 },
-    { fn_2_325E8, 50, 0, US_JP(40, 39), 51, 0, 0 },
-    { fn_2_32434, 51, 0, US_JP(41, 40), 52, 0, 0 },
-    { fn_2_322E4, 52, 0, US_JP(41, 40), 53, 0, 0 },
-    { fn_2_320D8, 53, 0, US_JP(41, 40), 54, 3, 0 },
-    { fn_2_31F50, 54, 0, US_JP(41, 40), 55, 0, 0 },
-    { fn_2_31D94, 55, 0, US_JP(41, 40), 56, 0, 0 },
-    { fn_2_31BE0, 56, 0, US_JP(42, 41), 57, 0, 0 },
-    { fn_2_31A90, 57, 0, US_JP(42, 41), 58, 0, 0 },
-    { fn_2_31880, 58, 0, US_JP(42, 41), 59, 3, 0 },
-    { fn_2_316F8, 59, 0, US_JP(42, 41), 60, 0, 0 },
-    { fn_2_31538, 60, 0, US_JP(42, 41), 61, 0, 0 },
-    { fn_2_31384, 61, 0, US_JP(43, 42), 62, 0, 0 },
-    { fn_2_31250, 62, 0, US_JP(43, 42), 63, 0, 0 },
-    { fn_2_3109C, 63, 0, US_JP(43, 42), 64, 0, 0 },
-    { fn_2_30C4C, 64, 0, US_JP(43, 42), 70, 0, 0 },
-    { fn_2_30C4C, 65, 1, US_JP(43, 42), 69, 0, 0 },
-    { fn_2_30C4C, 66, 2, US_JP(43, 42), 68, 0, 0 },
-    { fn_2_30C4C, 67, 3, US_JP(43, 42), 67, 0, 0 },
-    { fn_2_30C4C, 68, 4, US_JP(43, 42), 66, 0, 0 },
-    { fn_2_30C4C, 69, 5, US_JP(43, 42), 65, 0, 0 },
-    { fn_2_30894, 70, 0, US_JP(43, 42), 76, 0, 0 },
-    { fn_2_30894, 71, 1, US_JP(43, 42), 75, 0, 0 },
-    { fn_2_30894, 72, 2, US_JP(43, 42), 74, 0, 0 },
-    { fn_2_30894, 73, 3, US_JP(43, 42), 73, 0, 0 },
-    { fn_2_30894, 74, 4, US_JP(43, 42), 72, 0, 0 },
-    { fn_2_30894, 75, 5, US_JP(43, 42), 71, 0, 0 },
-    { fn_2_306D8, 76, 0, US_JP(43, 42), 82, 0, 0 },
-    { fn_2_306D8, 77, 1, US_JP(43, 42), 81, 0, 0 },
-    { fn_2_306D8, 78, 2, US_JP(43, 42), 80, 0, 0 },
-    { fn_2_306D8, 79, 3, US_JP(43, 42), 79, 0, 0 },
-    { fn_2_306D8, 80, 4, US_JP(43, 42), 78, 0, 0 },
-    { fn_2_306D8, 81, 5, US_JP(43, 42), 77, 0, 0 },
-    { fn_2_3039C, 82, 0, US_JP(43, 42), 88, 0, 0 },
-    { fn_2_3039C, 83, 1, US_JP(43, 42), 87, 0, 0 },
-    { fn_2_3039C, 84, 2, US_JP(43, 42), 86, 0, 0 },
-    { fn_2_3039C, 85, 3, US_JP(43, 42), 85, 0, 0 },
-    { fn_2_3039C, 86, 4, US_JP(43, 42), 84, 0, 0 },
-    { fn_2_3039C, 87, 5, US_JP(43, 42), 83, 0, 0 },
-    { fn_2_300BC, 88, 0, US_JP(43, 42), 94, 0, 0 },
-    { fn_2_300BC, 89, 1, US_JP(43, 42), 93, 0, 0 },
-    { fn_2_300BC, 90, 2, US_JP(43, 42), 92, 0, 0 },
-    { fn_2_300BC, 91, 3, US_JP(43, 42), 91, 0, 0 },
-    { fn_2_300BC, 92, 4, US_JP(43, 42), 90, 0, 0 },
-    { fn_2_300BC, 93, 5, US_JP(43, 42), 89, 0, 0 },
-    { fn_2_2FE50, 94, 0, US_JP(43, 42), 100, 0, 0 },
-    { fn_2_2FE50, 95, 1, US_JP(43, 42), 99, 0, 0 },
-    { fn_2_2FE50, 96, 2, US_JP(43, 42), 98, 0, 0 },
-    { fn_2_2FE50, 97, 3, US_JP(43, 42), 97, 0, 0 },
-    { fn_2_2FE50, 98, 4, US_JP(43, 42), 96, 0, 0 },
-    { fn_2_2FE50, 99, 5, US_JP(43, 42), 95, 0, 0 },
-    { fn_2_2FD00, 100, 0, US_JP(43, 42), 103, 0, 0 },
-    { fn_2_30EF8, 101, 0, US_JP(43, 42), 101, 0, 0 },
-    { fn_2_30D80, 102, 0, US_JP(43, 42), 102, 0, 0 },
-    { fn_2_2FBCC, 103, 0, US_JP(44, 43), 104, 0, 0 },
-    { fn_2_2FA7C, 104, 0, US_JP(44, 43), 105, 0, 0 },
-    { fn_2_2F8A4, 105, 0, US_JP(44, 43), 107, 0, 0 },
-    { fn_2_2F710, 106, 0, US_JP(44, 43), 108, 0, 0 },
-    { fn_2_2F544, 107, 0, US_JP(44, 43), 114, 0, 0 },
-    { fn_2_2F544, 108, 1, US_JP(44, 43), 115, 0, 0 },
-    { fn_2_2F544, 109, 2, US_JP(44, 43), 116, 0, 0 },
-    { fn_2_2F544, 110, 3, US_JP(44, 43), 117, 0, 0 },
-    { fn_2_2F544, 111, 4, US_JP(44, 43), 118, 0, 0 },
-    { fn_2_2F544, 112, 5, US_JP(44, 43), 119, 0, 0 },
-    { fn_2_2F544, 113, 6, US_JP(44, 43), 120, 0, 0 },
-    { fn_2_2F544, 114, 7, US_JP(44, 43), 121, 0, 0 },
-    { fn_2_2EFCC, 115, 0, US_JP(45, 44), 109, 0, 0 },
-    { fn_2_2EFCC, 116, 1, US_JP(45, 44), 110, 0, 0 },
-    { fn_2_2EFCC, 117, 2, US_JP(45, 44), 111, 0, 0 },
-    { fn_2_2EBE4, 118, 0, US_JP(46, 45), 112, 0, 0 },
-    { fn_2_2E7D0, 119, 0, US_JP(46, 45), 113, 0, 0 },
+MenuEntryDef challengeBoardMenuEntries[US_JP(659, 655)] = {
+    { fn_2_37430, 0, 0, 0, 0, 0, 0 },
+    { fn_2_372AC, 1, 0, 1, 1, 0, 0 },
+    { fn_2_3735C, 2, 0, 0, 2, 0, 0 },
+    { fn_2_370F8, 3, 0, 2, 3, 0, 0 },
+    { menuMessage_updateWindow, 4, 0, 2, 4, 0, 0 },
+    { menuMessage_updateAccent, 5, 0, 5, 5, 0, 0 },
+    { menuMessage_updateAccent, 6, 0, 6, 6, 1, 0 },
+    { menuMessage_updateAccent, 7, 0, 7, 7, 2, 0 },
+    { menuMessage_updateNextPageArrow, 8, 0, 3, 8, 0, 0 },
+    { menuMessage_updateWindow, 9, 1, 8, 9, 0, 0 },
+    { menuMessage_updateAccent, 10, 1, 10, 10, 3, 0 },
+    { menuMessage_updateAccent, 11, 1, 11, 11, 4, 0 },
+    { menuMessage_updateAccent, 12, 1, 12, 12, 5, 0 },
+    { menuMessage_updateNextPageArrow, 13, 1, 9, 13, 0, 0 },
+    { menuMessage_updatePortraitFrame, 14, 0, 4, 14, 0, 0 },
+    { menuMessage_updatePortrait, 15, 0, 4, 15, 0, 0 },
+    { menuMessage_updatePortraitFrame, 16, 1, 13, 16, 0, 0 },
+    { menuMessage_updatePortrait, 17, 1, 13, 17, 0, 0 },
+    { menuMessage_updateChoiceCursor, 18, 0, 14, 19, 0, 0 },
+    { menuMessage_updateAccentKind3, 19, 0, 7, 20, 0, 0 },
+    { menuMessage_updateAccentKind3, 20, 1, 12, 21, 0, 0 },
+    { challenge_updateNewStarsNotice, 21, 0, US_JP(54, 53), 22, 0, 0 },
+    { challenge_updatePausePanel, 26, 0, 22, 27, 0, 0 },
+    { challengePauseMenu_updateElement190, 27, 0, 22, 28, 0, 0 },
+    { challengePauseMenu_updateOption, 28, 0, 22, 29, 0, 0 },
+    { challengePauseMenu_updateOption, 29, 1, 22, 30, 1, 0 },
+    { challengePauseMenu_updateOption, 30, 2, 22, 31, 25, 0 },
+    { challengePauseMenu_updateOption, 31, 3, 22, 32, 3, 0 },
+    { challengeSavePrompt_updateRoot, 32, 0, 23, 33, 0, 0 },
+    { challengeSavePrompt_updateBacking, 33, 0, 23, 34, 0, 0 },
+    { challengeSavePrompt_updateCursor, 34, 0, 23, 35, 0, 0 },
+    { challengeSavePrompt_updateText, 35, 0, 23, 36, 0, 0 },
+    { difficultyUnlockPopup_updateRoot, 36, 0, 24, 37, 0, 0 },
+    { difficultyUnlockPopup_updateElement196, 37, 0, 24, 38, 0, 0 },
+    { difficultyUnlockPopup_updateText, 38, 0, 24, 39, 3, 0 },
+    { difficultyUnlockPopup_updateElement204, 39, 0, 24, 40, 0, 0 },
+    { difficultyUnlockPopup_updateDifficultyIcon, 40, 0, 24, 41, 0, 0 },
+    { yesNoPrompt_updateRoot, 41, 0, 36, 42, 0, 0 },
+    { yesNoPrompt_updateBacking, 42, 0, 36, 43, 0, 0 },
+    { yesNoPrompt_updateCursor, 43, 0, 36, 44, 0, 0 },
+    { yesNoPrompt_updateText, 44, 0, 36, 45, 0, 0 },
+    { bowserUnlockPopup_updateRoot, 45, 0, US_JP(39, 38), 46, 0, 0 },
+    { bowserUnlockPopup_updateElement196, 46, 0, US_JP(39, 38), 47, 0, 0 },
+    { bowserUnlockPopup_updateText, 47, 0, US_JP(39, 38), 48, 0, 0 },
+    { bowserCastleUnlockPopup_updateRoot, 48, 0, US_JP(40, 39), 49, 0, 0 },
+    { bowserCastleUnlockPopup_updateElement196, 49, 0, US_JP(40, 39), 50, 0, 0 },
+    { bowserCastleUnlockPopup_updateText, 50, 0, US_JP(40, 39), 51, 0, 0 },
+    { characterUnlockPopup_updateRoot, 51, 0, US_JP(41, 40), 52, 0, 0 },
+    { characterUnlockPopup_updateElement196, 52, 0, US_JP(41, 40), 53, 0, 0 },
+    { characterUnlockPopup_updateText, 53, 0, US_JP(41, 40), 54, 3, 0 },
+    { characterUnlockPopup_updateElement204, 54, 0, US_JP(41, 40), 55, 0, 0 },
+    { characterUnlockPopup_updateCharacterIcon, 55, 0, US_JP(41, 40), 56, 0, 0 },
+    { newSuperstarPopup_updateRoot, 56, 0, US_JP(42, 41), 57, 0, 0 },
+    { newSuperstarPopup_updateElement196, 57, 0, US_JP(42, 41), 58, 0, 0 },
+    { newSuperstarPopup_updateText, 58, 0, US_JP(42, 41), 59, 3, 0 },
+    { newSuperstarPopup_updateElement204, 59, 0, US_JP(42, 41), 60, 0, 0 },
+    { newSuperstarPopup_updateCharacterIcon, 60, 0, US_JP(42, 41), 61, 0, 0 },
+    { challengeShop_updateRoot, 61, 0, US_JP(43, 42), 62, 0, 0 },
+    { challengeShop_updateListRoot, 62, 0, US_JP(43, 42), 63, 0, 0 },
+    { challengeShop_updateElement89, 63, 0, US_JP(43, 42), 64, 0, 0 },
+    { challengeShop_updateRowPlate, 64, 0, US_JP(43, 42), 70, 0, 0 },
+    { challengeShop_updateRowPlate, 65, 1, US_JP(43, 42), 69, 0, 0 },
+    { challengeShop_updateRowPlate, 66, 2, US_JP(43, 42), 68, 0, 0 },
+    { challengeShop_updateRowPlate, 67, 3, US_JP(43, 42), 67, 0, 0 },
+    { challengeShop_updateRowPlate, 68, 4, US_JP(43, 42), 66, 0, 0 },
+    { challengeShop_updateRowPlate, 69, 5, US_JP(43, 42), 65, 0, 0 },
+    { challengeShop_updateRowMark, 70, 0, US_JP(43, 42), 76, 0, 0 },
+    { challengeShop_updateRowMark, 71, 1, US_JP(43, 42), 75, 0, 0 },
+    { challengeShop_updateRowMark, 72, 2, US_JP(43, 42), 74, 0, 0 },
+    { challengeShop_updateRowMark, 73, 3, US_JP(43, 42), 73, 0, 0 },
+    { challengeShop_updateRowMark, 74, 4, US_JP(43, 42), 72, 0, 0 },
+    { challengeShop_updateRowMark, 75, 5, US_JP(43, 42), 71, 0, 0 },
+    { challengeShop_updateRowName, 76, 0, US_JP(43, 42), 82, 0, 0 },
+    { challengeShop_updateRowName, 77, 1, US_JP(43, 42), 81, 0, 0 },
+    { challengeShop_updateRowName, 78, 2, US_JP(43, 42), 80, 0, 0 },
+    { challengeShop_updateRowName, 79, 3, US_JP(43, 42), 79, 0, 0 },
+    { challengeShop_updateRowName, 80, 4, US_JP(43, 42), 78, 0, 0 },
+    { challengeShop_updateRowName, 81, 5, US_JP(43, 42), 77, 0, 0 },
+    { challengeShop_updateRowPrice, 82, 0, US_JP(43, 42), 88, 0, 0 },
+    { challengeShop_updateRowPrice, 83, 1, US_JP(43, 42), 87, 0, 0 },
+    { challengeShop_updateRowPrice, 84, 2, US_JP(43, 42), 86, 0, 0 },
+    { challengeShop_updateRowPrice, 85, 3, US_JP(43, 42), 85, 0, 0 },
+    { challengeShop_updateRowPrice, 86, 4, US_JP(43, 42), 84, 0, 0 },
+    { challengeShop_updateRowPrice, 87, 5, US_JP(43, 42), 83, 0, 0 },
+    { challengeShop_updateRowHighlight, 88, 0, US_JP(43, 42), 94, 0, 0 },
+    { challengeShop_updateRowHighlight, 89, 1, US_JP(43, 42), 93, 0, 0 },
+    { challengeShop_updateRowHighlight, 90, 2, US_JP(43, 42), 92, 0, 0 },
+    { challengeShop_updateRowHighlight, 91, 3, US_JP(43, 42), 91, 0, 0 },
+    { challengeShop_updateRowHighlight, 92, 4, US_JP(43, 42), 90, 0, 0 },
+    { challengeShop_updateRowHighlight, 93, 5, US_JP(43, 42), 89, 0, 0 },
+    { challengeShop_updateRowCursor, 94, 0, US_JP(43, 42), 100, 0, 0 },
+    { challengeShop_updateRowCursor, 95, 1, US_JP(43, 42), 99, 0, 0 },
+    { challengeShop_updateRowCursor, 96, 2, US_JP(43, 42), 98, 0, 0 },
+    { challengeShop_updateRowCursor, 97, 3, US_JP(43, 42), 97, 0, 0 },
+    { challengeShop_updateRowCursor, 98, 4, US_JP(43, 42), 96, 0, 0 },
+    { challengeShop_updateRowCursor, 99, 5, US_JP(43, 42), 95, 0, 0 },
+    { challengeShop_updateElement99, 100, 0, US_JP(43, 42), 103, 0, 0 },
+    { challengeShop_updateSelectedItemFrame, 101, 0, US_JP(43, 42), 101, 0, 0 },
+    { challengeShop_updateSelectedItemPicture, 102, 0, US_JP(43, 42), 102, 0, 0 },
+    { challengeHud_updateRoot, 103, 0, US_JP(44, 43), 104, 0, 0 },
+    { challengeHud_updateElement15, 104, 0, US_JP(44, 43), 105, 0, 0 },
+    { challengeHud_updateDifficultyIcon, 105, 0, US_JP(44, 43), 107, 0, 0 },
+    { challengeHud_updateLineupPanel, 106, 0, US_JP(44, 43), 108, 0, 0 },
+    { challengeHud_updateTeammateIcon, 107, 0, US_JP(44, 43), 114, 0, 0 },
+    { challengeHud_updateTeammateIcon, 108, 1, US_JP(44, 43), 115, 0, 0 },
+    { challengeHud_updateTeammateIcon, 109, 2, US_JP(44, 43), 116, 0, 0 },
+    { challengeHud_updateTeammateIcon, 110, 3, US_JP(44, 43), 117, 0, 0 },
+    { challengeHud_updateTeammateIcon, 111, 4, US_JP(44, 43), 118, 0, 0 },
+    { challengeHud_updateTeammateIcon, 112, 5, US_JP(44, 43), 119, 0, 0 },
+    { challengeHud_updateTeammateIcon, 113, 6, US_JP(44, 43), 120, 0, 0 },
+    { challengeHud_updateTeammateIcon, 114, 7, US_JP(44, 43), 121, 0, 0 },
+    { challengeHud_updateCoinDigit, 115, 0, US_JP(45, 44), 109, 0, 0 },
+    { challengeHud_updateCoinDigit, 116, 1, US_JP(45, 44), 110, 0, 0 },
+    { challengeHud_updateCoinDigit, 117, 2, US_JP(45, 44), 111, 0, 0 },
+    { challengeHud_updateCurrentItem, 118, 0, US_JP(46, 45), 112, 0, 0 },
+    { challengeHud_updateNoItem, 119, 0, US_JP(46, 45), 113, 0, 0 },
     { fn_2_2E5C8, 120, 0, US_JP(47, 46), 122, 0, 0 },
     { fn_2_2E44C, 121, 0, US_JP(48, 47), 123, 0, 0 },
-    { fn_2_2E298, 122, 0, US_JP(44, 43), 106, 0, 0 },
+    { challengeHud_updateElement18, 122, 0, US_JP(44, 43), 106, 0, 0 },
     { fn_2_2E17C, 123, 0, US_JP(49, 48), 124, 0, 0 },
-    { fn_2_2DFC8, 124, 0, US_JP(50, 49), 125, 0, 0 },
-    { fn_2_2DE78, 125, 0, US_JP(50, 49), 126, 0, 0 },
-    { fn_2_2DCA8, 126, 0, US_JP(50, 49), 130, 0, 0 },
-    { fn_2_2DAA8, 127, 0, US_JP(50, 49), 129, 0, 0 },
-    { fn_2_2D640, 128, 0, US_JP(50, 49), 127, 0, 0 },
-    { fn_2_2D8C4, 129, 0, US_JP(50, 49), 128, 0, 0 },
-    { fn_2_2DE78, 130, 0, US_JP(50, 49), 131, 1, 0 },
-    { fn_2_2DCA8, 131, 0, US_JP(50, 49), 135, 1, 0 },
-    { fn_2_2DAA8, 132, 0, US_JP(50, 49), 134, 1, 0 },
-    { fn_2_2D640, 133, 0, US_JP(50, 49), 132, 1, 0 },
-    { fn_2_2D8C4, 134, 0, US_JP(50, 49), 133, 1, 0 },
-    { fn_2_2DE78, 135, 0, US_JP(50, 49), 136, 2, 0 },
-    { fn_2_2DCA8, 136, 0, US_JP(50, 49), 140, 2, 0 },
-    { fn_2_2DAA8, 137, 0, US_JP(50, 49), 139, 2, 0 },
-    { fn_2_2D640, 138, 0, US_JP(50, 49), 137, 2, 0 },
-    { fn_2_2D8C4, 139, 0, US_JP(50, 49), 138, 2, 0 },
-    { fn_2_2DE78, 140, 0, US_JP(50, 49), 141, 3, 0 },
-    { fn_2_2DCA8, 141, 0, US_JP(50, 49), 145, 3, 0 },
-    { fn_2_2DAA8, 142, 0, US_JP(50, 49), 144, 3, 0 },
-    { fn_2_2D640, 143, 0, US_JP(50, 49), 142, 3, 0 },
-    { fn_2_2D8C4, 144, 0, US_JP(50, 49), 143, 3, 0 },
-    { fn_2_2DE78, 145, 0, US_JP(50, 49), 146, 4, 0 },
-    { fn_2_2DCA8, 146, 0, US_JP(50, 49), 150, 4, 0 },
-    { fn_2_2DAA8, 147, 0, US_JP(50, 49), 149, 4, 0 },
-    { fn_2_2D640, 148, 0, US_JP(50, 49), 147, 4, 0 },
-    { fn_2_2D8C4, 149, 0, US_JP(50, 49), 148, 4, 0 },
-    { fn_2_2DE78, 150, 0, US_JP(50, 49), 151, 5, 0 },
-    { fn_2_2DCA8, 151, 0, US_JP(50, 49), 155, 5, 0 },
-    { fn_2_2DAA8, 152, 0, US_JP(50, 49), 154, 5, 0 },
-    { fn_2_2D640, 153, 0, US_JP(50, 49), 152, 5, 0 },
-    { fn_2_2D8C4, 154, 0, US_JP(50, 49), 153, 5, 0 },
-    { fn_2_2DE78, 155, 0, US_JP(50, 49), 156, 6, 0 },
-    { fn_2_2DCA8, 156, 0, US_JP(50, 49), 160, 6, 0 },
-    { fn_2_2DAA8, 157, 0, US_JP(50, 49), 159, 6, 0 },
-    { fn_2_2D640, 158, 0, US_JP(50, 49), 157, 6, 0 },
-    { fn_2_2D8C4, 159, 0, US_JP(50, 49), 158, 6, 0 },
-    { fn_2_2DE78, 160, 0, US_JP(50, 49), 161, 7, 0 },
-    { fn_2_2DCA8, 161, 0, US_JP(50, 49), 165, 7, 0 },
-    { fn_2_2DAA8, 162, 0, US_JP(50, 49), 164, 7, 0 },
-    { fn_2_2D640, 163, 0, US_JP(50, 49), 162, 7, 0 },
-    { fn_2_2D8C4, 164, 0, US_JP(50, 49), 163, 7, 0 },
-    { fn_2_2DE78, 165, 0, US_JP(50, 49), 166, 8, 0 },
-    { fn_2_2DCA8, 166, 0, US_JP(50, 49), 170, 8, 0 },
-    { fn_2_2DAA8, 167, 0, US_JP(50, 49), 169, 8, 0 },
-    { fn_2_2D640, 168, 0, US_JP(50, 49), 167, 8, 0 },
-    { fn_2_2D8C4, 169, 0, US_JP(50, 49), 168, 8, 0 },
-    { fn_2_2DE78, 170, 0, US_JP(50, 49), 171, 9, 0 },
-    { fn_2_2DCA8, 171, 0, US_JP(50, 49), 175, 9, 0 },
-    { fn_2_2DAA8, 172, 0, US_JP(50, 49), 174, 9, 0 },
-    { fn_2_2D640, 173, 0, US_JP(50, 49), 172, 9, 0 },
-    { fn_2_2D8C4, 174, 0, US_JP(50, 49), 173, 9, 0 },
-    { fn_2_2DE78, 175, 0, US_JP(50, 49), 176, 10, 0 },
-    { fn_2_2DCA8, 176, 0, US_JP(50, 49), 180, 10, 0 },
-    { fn_2_2DAA8, 177, 0, US_JP(50, 49), 179, 10, 0 },
-    { fn_2_2D640, 178, 0, US_JP(50, 49), 177, 10, 0 },
-    { fn_2_2D8C4, 179, 0, US_JP(50, 49), 178, 10, 0 },
-    { fn_2_2DE78, 180, 0, US_JP(50, 49), 181, 11, 0 },
-    { fn_2_2DCA8, 181, 0, US_JP(50, 49), 185, 11, 0 },
-    { fn_2_2DAA8, 182, 0, US_JP(50, 49), 184, 11, 0 },
-    { fn_2_2D640, 183, 0, US_JP(50, 49), 182, 11, 0 },
-    { fn_2_2D8C4, 184, 0, US_JP(50, 49), 183, 11, 0 },
-    { fn_2_2DE78, 185, 0, US_JP(50, 49), 186, 12, 0 },
-    { fn_2_2DCA8, 186, 0, US_JP(50, 49), 190, 12, 0 },
-    { fn_2_2DAA8, 187, 0, US_JP(50, 49), 189, 12, 0 },
-    { fn_2_2D640, 188, 0, US_JP(50, 49), 187, 12, 0 },
-    { fn_2_2D8C4, 189, 0, US_JP(50, 49), 188, 12, 0 },
-    { fn_2_2DE78, 190, 0, US_JP(50, 49), 191, 13, 0 },
-    { fn_2_2DCA8, 191, 0, US_JP(50, 49), 195, 13, 0 },
-    { fn_2_2DAA8, 192, 0, US_JP(50, 49), 194, 13, 0 },
-    { fn_2_2D640, 193, 0, US_JP(50, 49), 192, 13, 0 },
-    { fn_2_2D8C4, 194, 0, US_JP(50, 49), 193, 13, 0 },
-    { fn_2_2DE78, 195, 0, US_JP(50, 49), 196, 14, 0 },
-    { fn_2_2DCA8, 196, 0, US_JP(50, 49), 200, 14, 0 },
-    { fn_2_2DAA8, 197, 0, US_JP(50, 49), 199, 14, 0 },
-    { fn_2_2D640, 198, 0, US_JP(50, 49), 197, 14, 0 },
-    { fn_2_2D8C4, 199, 0, US_JP(50, 49), 198, 14, 0 },
-    { fn_2_2DE78, 200, 0, US_JP(50, 49), 201, 15, 0 },
-    { fn_2_2DCA8, 201, 0, US_JP(50, 49), 205, 15, 0 },
-    { fn_2_2DAA8, 202, 0, US_JP(50, 49), 204, 15, 0 },
-    { fn_2_2D640, 203, 0, US_JP(50, 49), 202, 15, 0 },
-    { fn_2_2D8C4, 204, 0, US_JP(50, 49), 203, 15, 0 },
-    { fn_2_2DE78, 205, 0, US_JP(50, 49), 206, 16, 0 },
-    { fn_2_2DCA8, 206, 0, US_JP(50, 49), 210, 16, 0 },
-    { fn_2_2DAA8, 207, 0, US_JP(50, 49), 209, 16, 0 },
-    { fn_2_2D640, 208, 0, US_JP(50, 49), 207, 16, 0 },
-    { fn_2_2D8C4, 209, 0, US_JP(50, 49), 208, 16, 0 },
-    { fn_2_2DE78, 210, 0, US_JP(50, 49), 211, 17, 0 },
-    { fn_2_2DCA8, 211, 0, US_JP(50, 49), 215, 17, 0 },
-    { fn_2_2DAA8, 212, 0, US_JP(50, 49), 214, 17, 0 },
-    { fn_2_2D640, 213, 0, US_JP(50, 49), 212, 17, 0 },
-    { fn_2_2D8C4, 214, 0, US_JP(50, 49), 213, 17, 0 },
-    { fn_2_2DE78, 215, 0, US_JP(50, 49), 216, 18, 0 },
-    { fn_2_2DCA8, 216, 0, US_JP(50, 49), 220, 18, 0 },
-    { fn_2_2DAA8, 217, 0, US_JP(50, 49), 219, 18, 0 },
-    { fn_2_2D640, 218, 0, US_JP(50, 49), 217, 18, 0 },
-    { fn_2_2D8C4, 219, 0, US_JP(50, 49), 218, 18, 0 },
-    { fn_2_2DE78, 220, 0, US_JP(50, 49), 221, 19, 0 },
-    { fn_2_2DCA8, 221, 0, US_JP(50, 49), 225, 19, 0 },
-    { fn_2_2DAA8, 222, 0, US_JP(50, 49), 224, 19, 0 },
-    { fn_2_2D640, 223, 0, US_JP(50, 49), 222, 19, 0 },
-    { fn_2_2D8C4, 224, 0, US_JP(50, 49), 223, 19, 0 },
-    { fn_2_2DE78, 225, 0, US_JP(50, 49), 226, 20, 0 },
-    { fn_2_2DCA8, 226, 0, US_JP(50, 49), 230, 20, 0 },
-    { fn_2_2DAA8, 227, 0, US_JP(50, 49), 229, 20, 0 },
-    { fn_2_2D640, 228, 0, US_JP(50, 49), 227, 20, 0 },
-    { fn_2_2D8C4, 229, 0, US_JP(50, 49), 228, 20, 0 },
-    { fn_2_2DE78, 230, 0, US_JP(50, 49), 231, 21, 0 },
-    { fn_2_2DCA8, 231, 0, US_JP(50, 49), 235, 21, 0 },
-    { fn_2_2DAA8, 232, 0, US_JP(50, 49), 234, 21, 0 },
-    { fn_2_2D640, 233, 0, US_JP(50, 49), 232, 21, 0 },
-    { fn_2_2D8C4, 234, 0, US_JP(50, 49), 233, 21, 0 },
-    { fn_2_2DE78, 235, 0, US_JP(50, 49), 236, 22, 0 },
-    { fn_2_2DCA8, 236, 0, US_JP(50, 49), 240, 22, 0 },
-    { fn_2_2DAA8, 237, 0, US_JP(50, 49), 239, 22, 0 },
-    { fn_2_2D640, 238, 0, US_JP(50, 49), 237, 22, 0 },
-    { fn_2_2D8C4, 239, 0, US_JP(50, 49), 238, 22, 0 },
-    { fn_2_2DE78, 240, 0, US_JP(50, 49), 241, 23, 0 },
-    { fn_2_2DCA8, 241, 0, US_JP(50, 49), 245, 23, 0 },
-    { fn_2_2DAA8, 242, 0, US_JP(50, 49), 244, 23, 0 },
-    { fn_2_2D640, 243, 0, US_JP(50, 49), 242, 23, 0 },
-    { fn_2_2D8C4, 244, 0, US_JP(50, 49), 243, 23, 0 },
-    { fn_2_2DE78, 245, 0, US_JP(50, 49), 246, 24, 0 },
-    { fn_2_2DCA8, 246, 0, US_JP(50, 49), 250, 24, 0 },
-    { fn_2_2DAA8, 247, 0, US_JP(50, 49), 249, 24, 0 },
-    { fn_2_2D640, 248, 0, US_JP(50, 49), 247, 24, 0 },
-    { fn_2_2D8C4, 249, 0, US_JP(50, 49), 248, 24, 0 },
-    { fn_2_2DE78, 250, 0, US_JP(50, 49), 251, 25, 0 },
-    { fn_2_2DCA8, 251, 0, US_JP(50, 49), 255, 25, 0 },
-    { fn_2_2DAA8, 252, 0, US_JP(50, 49), 254, 25, 0 },
-    { fn_2_2D640, 253, 0, US_JP(50, 49), 252, 25, 0 },
-    { fn_2_2D8C4, 254, 0, US_JP(50, 49), 253, 25, 0 },
-    { fn_2_2DE78, 255, 0, US_JP(50, 49), 256, 26, 0 },
-    { fn_2_2DCA8, 256, 0, US_JP(50, 49), 260, 26, 0 },
-    { fn_2_2DAA8, 257, 0, US_JP(50, 49), 259, 26, 0 },
-    { fn_2_2D640, 258, 0, US_JP(50, 49), 257, 26, 0 },
-    { fn_2_2D8C4, 259, 0, US_JP(50, 49), 258, 26, 0 },
-    { fn_2_2DE78, 260, 0, US_JP(50, 49), 261, 27, 0 },
-    { fn_2_2DCA8, 261, 0, US_JP(50, 49), 265, 27, 0 },
-    { fn_2_2DAA8, 262, 0, US_JP(50, 49), 264, 27, 0 },
-    { fn_2_2D640, 263, 0, US_JP(50, 49), 262, 27, 0 },
-    { fn_2_2D8C4, 264, 0, US_JP(50, 49), 263, 27, 0 },
-    { fn_2_2DE78, 265, 0, US_JP(50, 49), 266, 28, 0 },
-    { fn_2_2DCA8, 266, 0, US_JP(50, 49), 270, 28, 0 },
-    { fn_2_2DAA8, 267, 0, US_JP(50, 49), 269, 28, 0 },
-    { fn_2_2D640, 268, 0, US_JP(50, 49), 267, 28, 0 },
-    { fn_2_2D8C4, 269, 0, US_JP(50, 49), 268, 28, 0 },
-    { fn_2_2DE78, 270, 0, US_JP(50, 49), 271, 29, 0 },
-    { fn_2_2DCA8, 271, 0, US_JP(50, 49), 275, 29, 0 },
-    { fn_2_2DAA8, 272, 0, US_JP(50, 49), 274, 29, 0 },
-    { fn_2_2D640, 273, 0, US_JP(50, 49), 272, 29, 0 },
-    { fn_2_2D8C4, 274, 0, US_JP(50, 49), 273, 29, 0 },
-    { fn_2_2DE78, 275, 0, US_JP(50, 49), 276, 30, 0 },
-    { fn_2_2DCA8, 276, 0, US_JP(50, 49), 280, 30, 0 },
-    { fn_2_2DAA8, 277, 0, US_JP(50, 49), 279, 30, 0 },
-    { fn_2_2D640, 278, 0, US_JP(50, 49), 277, 30, 0 },
-    { fn_2_2D8C4, 279, 0, US_JP(50, 49), 278, 30, 0 },
-    { fn_2_2DE78, 280, 0, US_JP(50, 49), 281, 31, 0 },
-    { fn_2_2DCA8, 281, 0, US_JP(50, 49), 285, 31, 0 },
-    { fn_2_2DAA8, 282, 0, US_JP(50, 49), 284, 31, 0 },
-    { fn_2_2D640, 283, 0, US_JP(50, 49), 282, 31, 0 },
-    { fn_2_2D8C4, 284, 0, US_JP(50, 49), 283, 31, 0 },
-    { fn_2_2D508, 285, 0, US_JP(52, 51), 286, 0, 0 },
-    { fn_2_2D0D4, 286, 0, US_JP(52, 51), 288, 0, 0 },
-    { fn_2_2CF58, 287, 0, US_JP(52, 51), 287, 0, 0 },
-    { fn_2_2CDA4, 288, 0, US_JP(51, 50), 289, 0, 0 },
-    { fn_2_2CBCC, 289, 0, US_JP(51, 50), 290, 0, 0 },
-    { fn_2_2CBCC, 290, 1, US_JP(51, 50), 291, 0, 0 },
-    { fn_2_2CBCC, 291, 2, US_JP(51, 50), 292, 0, 0 },
-    { fn_2_2CBCC, 292, 3, US_JP(51, 50), 293, 0, 0 },
-    { fn_2_2CBCC, 293, 4, US_JP(51, 50), 294, 0, 0 },
-    { fn_2_2CBCC, 294, 5, US_JP(51, 50), 295, 0, 0 },
-    { fn_2_2CBCC, 295, 6, US_JP(51, 50), 296, 0, 0 },
-    { fn_2_2CBCC, 296, 7, US_JP(51, 50), 297, 0, 0 },
-    { fn_2_2CBCC, 297, 8, US_JP(51, 50), 298, 0, 0 },
-    { fn_2_2CBCC, 298, 9, US_JP(51, 50), 299, 0, 0 },
-    { fn_2_2CBCC, 299, 10, US_JP(51, 50), 300, 0, 0 },
-    { fn_2_2CBCC, 300, 11, US_JP(51, 50), 301, 0, 0 },
-    { fn_2_2CBCC, 301, 12, US_JP(51, 50), 302, 0, 0 },
-    { fn_2_2CBCC, 302, 13, US_JP(51, 50), 303, 0, 0 },
-    { fn_2_2CBCC, 303, 14, US_JP(51, 50), 304, 0, 0 },
-    { fn_2_2CBCC, 304, 15, US_JP(51, 50), 305, 0, 0 },
-    { fn_2_2CBCC, 305, 16, US_JP(51, 50), 306, 0, 0 },
-    { fn_2_2CBCC, 306, 17, US_JP(51, 50), 307, 0, 0 },
-    { fn_2_2CBCC, 307, 18, US_JP(51, 50), 308, 0, 0 },
-    { fn_2_2CBCC, 308, 19, US_JP(51, 50), 309, 0, 0 },
-    { fn_2_2CA30, 309, 0, US_JP(51, 50), 310, 0, 0 },
-    { fn_2_2C860, 310, 0, US_JP(51, 50), 311, 0, 0 },
-    { fn_2_2CA30, 311, 1, US_JP(51, 50), 312, 0, 0 },
-    { fn_2_2C860, 312, 1, US_JP(51, 50), 313, 0, 0 },
-    { fn_2_2CA30, 313, 2, US_JP(51, 50), 314, 0, 0 },
-    { fn_2_2C860, 314, 2, US_JP(51, 50), 315, 0, 0 },
-    { fn_2_2CA30, 315, 3, US_JP(51, 50), 316, 0, 0 },
-    { fn_2_2C860, 316, 3, US_JP(51, 50), 317, 0, 0 },
-    { fn_2_2CA30, 317, 4, US_JP(51, 50), 318, 0, 0 },
-    { fn_2_2C860, 318, 4, US_JP(51, 50), 319, 0, 0 },
-    { fn_2_2CA30, 319, 5, US_JP(51, 50), 320, 0, 0 },
-    { fn_2_2C860, 320, 5, US_JP(51, 50), 321, 0, 0 },
-    { fn_2_2CA30, 321, 6, US_JP(51, 50), 322, 0, 0 },
-    { fn_2_2C860, 322, 6, US_JP(51, 50), 323, 0, 0 },
-    { fn_2_2CA30, 323, 7, US_JP(51, 50), 324, 0, 0 },
-    { fn_2_2C860, 324, 7, US_JP(51, 50), 325, 0, 0 },
-    { fn_2_2CA30, 325, 8, US_JP(51, 50), 326, 0, 0 },
-    { fn_2_2C860, 326, 8, US_JP(51, 50), 327, 0, 0 },
-    { fn_2_2CA30, 327, 9, US_JP(51, 50), 328, 0, 0 },
-    { fn_2_2C860, 328, 9, US_JP(51, 50), 329, 0, 0 },
-    { fn_2_2CA30, 329, 10, US_JP(51, 50), 330, 0, 0 },
-    { fn_2_2C860, 330, 10, US_JP(51, 50), 331, 0, 0 },
-    { fn_2_2CA30, 331, 11, US_JP(51, 50), 332, 0, 0 },
-    { fn_2_2C860, 332, 11, US_JP(51, 50), 333, 0, 0 },
-    { fn_2_2CA30, 333, 12, US_JP(51, 50), 334, 0, 0 },
-    { fn_2_2C860, 334, 12, US_JP(51, 50), 335, 0, 0 },
-    { fn_2_2CA30, 335, 13, US_JP(51, 50), 336, 0, 0 },
-    { fn_2_2C860, 336, 13, US_JP(51, 50), 337, 0, 0 },
-    { fn_2_2CA30, 337, 14, US_JP(51, 50), 338, 0, 0 },
-    { fn_2_2C860, 338, 14, US_JP(51, 50), 339, 0, 0 },
-    { fn_2_2CA30, 339, 15, US_JP(51, 50), 340, 0, 0 },
-    { fn_2_2C860, 340, 15, US_JP(51, 50), 341, 0, 0 },
-    { fn_2_2CA30, 341, 16, US_JP(51, 50), 342, 0, 0 },
-    { fn_2_2C860, 342, 16, US_JP(51, 50), 343, 0, 0 },
-    { fn_2_2CA30, 343, 17, US_JP(51, 50), 344, 0, 0 },
-    { fn_2_2C860, 344, 17, US_JP(51, 50), 345, 0, 0 },
-    { fn_2_2CA30, 345, 18, US_JP(51, 50), 346, 0, 0 },
-    { fn_2_2C860, 346, 18, US_JP(51, 50), 347, 0, 0 },
-    { fn_2_2CA30, 347, 19, US_JP(51, 50), 348, 0, 0 },
-    { fn_2_2C860, 348, 19, US_JP(51, 50), 349, 0, 0 },
-    { fn_2_2C698, 349, 0, US_JP(51, 50), 350, 0, 0 },
-    { fn_2_2C698, 350, 1, US_JP(51, 50), 351, 0, 0 },
-    { fn_2_2C698, 351, 2, US_JP(51, 50), 352, 0, 0 },
-    { fn_2_2C698, 352, 3, US_JP(51, 50), 353, 0, 0 },
-    { fn_2_2C698, 353, 4, US_JP(51, 50), 354, 0, 0 },
-    { fn_2_2C698, 354, 5, US_JP(51, 50), 355, 0, 0 },
-    { fn_2_2C698, 355, 6, US_JP(51, 50), 356, 0, 0 },
-    { fn_2_2C698, 356, 7, US_JP(51, 50), 357, 0, 0 },
-    { fn_2_2C698, 357, 8, US_JP(51, 50), 358, 0, 0 },
-    { fn_2_2C698, 358, 9, US_JP(51, 50), 359, 0, 0 },
-    { fn_2_2C698, 359, 10, US_JP(51, 50), 360, 0, 0 },
-    { fn_2_2C698, 360, 11, US_JP(51, 50), 361, 0, 0 },
-    { fn_2_2C698, 361, 12, US_JP(51, 50), 362, 0, 0 },
-    { fn_2_2C698, 362, 13, US_JP(51, 50), 363, 0, 0 },
-    { fn_2_2C698, 363, 14, US_JP(51, 50), 364, 0, 0 },
-    { fn_2_2C698, 364, 15, US_JP(51, 50), 365, 0, 0 },
-    { fn_2_2C698, 365, 16, US_JP(51, 50), 366, 0, 0 },
-    { fn_2_2C698, 366, 17, US_JP(51, 50), 367, 0, 0 },
-    { fn_2_2C698, 367, 18, US_JP(51, 50), 368, 0, 0 },
-    { fn_2_2C698, 368, 19, US_JP(51, 50), 369, 0, 0 },
-    { fn_2_2C4E4, 369, 0, US_JP(53, 52), 370, 0, 0 },
-    { fn_2_2C378, 370, 0, US_JP(53, 52), 371, 0, 0 },
-    { fn_2_2C1A8, 371, 0, US_JP(53, 52), 372, 0, 0 },
-    { fn_2_2BF20, 372, 0, US_JP(53, 52), 373, 0, 0 },
-    { fn_2_2BDA4, 373, 0, US_JP(53, 52), 375, 0, 0 },
-    { fn_2_2BB34, 374, 0, US_JP(53, 52), 376, 0, 0 },
-    { fn_2_2BB34, 375, 1, US_JP(53, 52), 377, 0, 0 },
-    { fn_2_2BB34, 376, 2, US_JP(53, 52), 378, 0, 0 },
-    { fn_2_2BB34, 377, 3, US_JP(53, 52), 379, 0, 0 },
-    { fn_2_2BB34, 378, 4, US_JP(53, 52), 380, 0, 0 },
-    { fn_2_2BB34, 379, 5, US_JP(53, 52), 381, 0, 0 },
-    { fn_2_2BB34, 380, 6, US_JP(53, 52), 382, 0, 0 },
-    { fn_2_2BB34, 381, 7, US_JP(53, 52), 383, 0, 0 },
-    { fn_2_2BB34, 382, 8, US_JP(53, 52), 384, 0, 0 },
-    { fn_2_2BB34, 383, 9, US_JP(53, 52), 385, 0, 0 },
-    { fn_2_2B884, 384, 0, US_JP(53, 52), 386, 0, 0 },
-    { fn_2_2B884, 385, 1, US_JP(53, 52), 387, 0, 0 },
-    { fn_2_2B884, 386, 2, US_JP(53, 52), 388, 0, 0 },
-    { fn_2_2B884, 387, 3, US_JP(53, 52), 389, 0, 0 },
-    { fn_2_2B884, 388, 4, US_JP(53, 52), 390, 0, 0 },
-    { fn_2_2B884, 389, 5, US_JP(53, 52), 391, 0, 0 },
-    { fn_2_2B884, 390, 6, US_JP(53, 52), 392, 0, 0 },
-    { fn_2_2B884, 391, 7, US_JP(53, 52), 393, 0, 0 },
-    { fn_2_2B884, 392, 8, US_JP(53, 52), 394, 0, 0 },
-    { fn_2_2B884, 393, 9, US_JP(53, 52), 395, 0, 0 },
-    { fn_2_2B654, 394, 0, US_JP(53, 52), 396, 0, 0 },
-    { fn_2_2B654, 395, 1, US_JP(53, 52), 397, 0, 0 },
-    { fn_2_2B654, 396, 2, US_JP(53, 52), 398, 0, 0 },
-    { fn_2_2B654, 397, 3, US_JP(53, 52), 399, 0, 0 },
-    { fn_2_2B654, 398, 4, US_JP(53, 52), 400, 0, 0 },
-    { fn_2_2B654, 399, 5, US_JP(53, 52), 401, 0, 0 },
-    { fn_2_2B654, 400, 6, US_JP(53, 52), 402, 0, 0 },
-    { fn_2_2B654, 401, 7, US_JP(53, 52), 403, 0, 0 },
-    { fn_2_2B654, 402, 8, US_JP(53, 52), 404, 0, 0 },
-    { fn_2_2B654, 403, 9, US_JP(53, 52), 405, 0, 0 },
-    { fn_2_2B43C, 404, 0, US_JP(53, 52), 406, 0, 0 },
-    { fn_2_2B43C, 405, 1, US_JP(53, 52), 407, 0, 0 },
-    { fn_2_2B43C, 406, 2, US_JP(53, 52), 408, 0, 0 },
-    { fn_2_2B43C, 407, 3, US_JP(53, 52), 409, 0, 0 },
-    { fn_2_2B43C, 408, 4, US_JP(53, 52), 410, 0, 0 },
-    { fn_2_2B43C, 409, 5, US_JP(53, 52), 411, 0, 0 },
-    { fn_2_2B43C, 410, 6, US_JP(53, 52), 412, 0, 0 },
-    { fn_2_2B43C, 411, 7, US_JP(53, 52), 413, 0, 0 },
-    { fn_2_2B43C, 412, 8, US_JP(53, 52), 414, 0, 0 },
-    { fn_2_2B43C, 413, 9, US_JP(53, 52), 415, 0, 0 },
-    { fn_2_2B250, 414, 0, US_JP(53, 52), 416, 0, 0 },
-    { fn_2_2B064, 415, 0, US_JP(53, 52), 417, 0, 0 },
-    { fn_2_2AEDC, 416, 0, US_JP(53, 52), 418, 0, 0 },
-    { fn_2_2AD30, 417, 0, US_JP(53, 52), 374, 0, 0 },
-    { fn_2_2AA8C, 418, 0, US_JP(53, 52), 419, 0, 0 },
-    { fn_2_2A77C, 419, 0, US_JP(53, 52), 420, 1, 0 },
-    { fn_2_2A338, 420, 0, US_JP(53, 52), 421, 0, 0 },
-    { fn_2_33720, 421, 0, US_JP(38, 37), 422, 0, 0 },
-    { fn_2_33614, 422, 0, US_JP(38, 37), 423, 0, 0 },
-    { fn_2_331C8, 423, 0, US_JP(38, 37), 424, 0, 0 },
-    { fn_2_32F08, 424, 0, US_JP(38, 37), 425, US_JP(2, 0), 0 },
+    { growthRoster_updateRoot, 124, 0, US_JP(50, 49), 125, 0, 0 },
+    { growthRoster_updateSlot, 125, 0, US_JP(50, 49), 126, 0, 0 },
+    { growthRoster_updateCharacterIcon, 126, 0, US_JP(50, 49), 130, 0, 0 },
+    { growthRoster_updateSuperstarMark, 127, 0, US_JP(50, 49), 129, 0, 0 },
+    { growthRoster_updateCursor, 128, 0, US_JP(50, 49), 127, 0, 0 },
+    { growthRoster_updateNonSuperstarPlate, 129, 0, US_JP(50, 49), 128, 0, 0 },
+    { growthRoster_updateSlot, 130, 0, US_JP(50, 49), 131, 1, 0 },
+    { growthRoster_updateCharacterIcon, 131, 0, US_JP(50, 49), 135, 1, 0 },
+    { growthRoster_updateSuperstarMark, 132, 0, US_JP(50, 49), 134, 1, 0 },
+    { growthRoster_updateCursor, 133, 0, US_JP(50, 49), 132, 1, 0 },
+    { growthRoster_updateNonSuperstarPlate, 134, 0, US_JP(50, 49), 133, 1, 0 },
+    { growthRoster_updateSlot, 135, 0, US_JP(50, 49), 136, 2, 0 },
+    { growthRoster_updateCharacterIcon, 136, 0, US_JP(50, 49), 140, 2, 0 },
+    { growthRoster_updateSuperstarMark, 137, 0, US_JP(50, 49), 139, 2, 0 },
+    { growthRoster_updateCursor, 138, 0, US_JP(50, 49), 137, 2, 0 },
+    { growthRoster_updateNonSuperstarPlate, 139, 0, US_JP(50, 49), 138, 2, 0 },
+    { growthRoster_updateSlot, 140, 0, US_JP(50, 49), 141, 3, 0 },
+    { growthRoster_updateCharacterIcon, 141, 0, US_JP(50, 49), 145, 3, 0 },
+    { growthRoster_updateSuperstarMark, 142, 0, US_JP(50, 49), 144, 3, 0 },
+    { growthRoster_updateCursor, 143, 0, US_JP(50, 49), 142, 3, 0 },
+    { growthRoster_updateNonSuperstarPlate, 144, 0, US_JP(50, 49), 143, 3, 0 },
+    { growthRoster_updateSlot, 145, 0, US_JP(50, 49), 146, 4, 0 },
+    { growthRoster_updateCharacterIcon, 146, 0, US_JP(50, 49), 150, 4, 0 },
+    { growthRoster_updateSuperstarMark, 147, 0, US_JP(50, 49), 149, 4, 0 },
+    { growthRoster_updateCursor, 148, 0, US_JP(50, 49), 147, 4, 0 },
+    { growthRoster_updateNonSuperstarPlate, 149, 0, US_JP(50, 49), 148, 4, 0 },
+    { growthRoster_updateSlot, 150, 0, US_JP(50, 49), 151, 5, 0 },
+    { growthRoster_updateCharacterIcon, 151, 0, US_JP(50, 49), 155, 5, 0 },
+    { growthRoster_updateSuperstarMark, 152, 0, US_JP(50, 49), 154, 5, 0 },
+    { growthRoster_updateCursor, 153, 0, US_JP(50, 49), 152, 5, 0 },
+    { growthRoster_updateNonSuperstarPlate, 154, 0, US_JP(50, 49), 153, 5, 0 },
+    { growthRoster_updateSlot, 155, 0, US_JP(50, 49), 156, 6, 0 },
+    { growthRoster_updateCharacterIcon, 156, 0, US_JP(50, 49), 160, 6, 0 },
+    { growthRoster_updateSuperstarMark, 157, 0, US_JP(50, 49), 159, 6, 0 },
+    { growthRoster_updateCursor, 158, 0, US_JP(50, 49), 157, 6, 0 },
+    { growthRoster_updateNonSuperstarPlate, 159, 0, US_JP(50, 49), 158, 6, 0 },
+    { growthRoster_updateSlot, 160, 0, US_JP(50, 49), 161, 7, 0 },
+    { growthRoster_updateCharacterIcon, 161, 0, US_JP(50, 49), 165, 7, 0 },
+    { growthRoster_updateSuperstarMark, 162, 0, US_JP(50, 49), 164, 7, 0 },
+    { growthRoster_updateCursor, 163, 0, US_JP(50, 49), 162, 7, 0 },
+    { growthRoster_updateNonSuperstarPlate, 164, 0, US_JP(50, 49), 163, 7, 0 },
+    { growthRoster_updateSlot, 165, 0, US_JP(50, 49), 166, 8, 0 },
+    { growthRoster_updateCharacterIcon, 166, 0, US_JP(50, 49), 170, 8, 0 },
+    { growthRoster_updateSuperstarMark, 167, 0, US_JP(50, 49), 169, 8, 0 },
+    { growthRoster_updateCursor, 168, 0, US_JP(50, 49), 167, 8, 0 },
+    { growthRoster_updateNonSuperstarPlate, 169, 0, US_JP(50, 49), 168, 8, 0 },
+    { growthRoster_updateSlot, 170, 0, US_JP(50, 49), 171, 9, 0 },
+    { growthRoster_updateCharacterIcon, 171, 0, US_JP(50, 49), 175, 9, 0 },
+    { growthRoster_updateSuperstarMark, 172, 0, US_JP(50, 49), 174, 9, 0 },
+    { growthRoster_updateCursor, 173, 0, US_JP(50, 49), 172, 9, 0 },
+    { growthRoster_updateNonSuperstarPlate, 174, 0, US_JP(50, 49), 173, 9, 0 },
+    { growthRoster_updateSlot, 175, 0, US_JP(50, 49), 176, 10, 0 },
+    { growthRoster_updateCharacterIcon, 176, 0, US_JP(50, 49), 180, 10, 0 },
+    { growthRoster_updateSuperstarMark, 177, 0, US_JP(50, 49), 179, 10, 0 },
+    { growthRoster_updateCursor, 178, 0, US_JP(50, 49), 177, 10, 0 },
+    { growthRoster_updateNonSuperstarPlate, 179, 0, US_JP(50, 49), 178, 10, 0 },
+    { growthRoster_updateSlot, 180, 0, US_JP(50, 49), 181, 11, 0 },
+    { growthRoster_updateCharacterIcon, 181, 0, US_JP(50, 49), 185, 11, 0 },
+    { growthRoster_updateSuperstarMark, 182, 0, US_JP(50, 49), 184, 11, 0 },
+    { growthRoster_updateCursor, 183, 0, US_JP(50, 49), 182, 11, 0 },
+    { growthRoster_updateNonSuperstarPlate, 184, 0, US_JP(50, 49), 183, 11, 0 },
+    { growthRoster_updateSlot, 185, 0, US_JP(50, 49), 186, 12, 0 },
+    { growthRoster_updateCharacterIcon, 186, 0, US_JP(50, 49), 190, 12, 0 },
+    { growthRoster_updateSuperstarMark, 187, 0, US_JP(50, 49), 189, 12, 0 },
+    { growthRoster_updateCursor, 188, 0, US_JP(50, 49), 187, 12, 0 },
+    { growthRoster_updateNonSuperstarPlate, 189, 0, US_JP(50, 49), 188, 12, 0 },
+    { growthRoster_updateSlot, 190, 0, US_JP(50, 49), 191, 13, 0 },
+    { growthRoster_updateCharacterIcon, 191, 0, US_JP(50, 49), 195, 13, 0 },
+    { growthRoster_updateSuperstarMark, 192, 0, US_JP(50, 49), 194, 13, 0 },
+    { growthRoster_updateCursor, 193, 0, US_JP(50, 49), 192, 13, 0 },
+    { growthRoster_updateNonSuperstarPlate, 194, 0, US_JP(50, 49), 193, 13, 0 },
+    { growthRoster_updateSlot, 195, 0, US_JP(50, 49), 196, 14, 0 },
+    { growthRoster_updateCharacterIcon, 196, 0, US_JP(50, 49), 200, 14, 0 },
+    { growthRoster_updateSuperstarMark, 197, 0, US_JP(50, 49), 199, 14, 0 },
+    { growthRoster_updateCursor, 198, 0, US_JP(50, 49), 197, 14, 0 },
+    { growthRoster_updateNonSuperstarPlate, 199, 0, US_JP(50, 49), 198, 14, 0 },
+    { growthRoster_updateSlot, 200, 0, US_JP(50, 49), 201, 15, 0 },
+    { growthRoster_updateCharacterIcon, 201, 0, US_JP(50, 49), 205, 15, 0 },
+    { growthRoster_updateSuperstarMark, 202, 0, US_JP(50, 49), 204, 15, 0 },
+    { growthRoster_updateCursor, 203, 0, US_JP(50, 49), 202, 15, 0 },
+    { growthRoster_updateNonSuperstarPlate, 204, 0, US_JP(50, 49), 203, 15, 0 },
+    { growthRoster_updateSlot, 205, 0, US_JP(50, 49), 206, 16, 0 },
+    { growthRoster_updateCharacterIcon, 206, 0, US_JP(50, 49), 210, 16, 0 },
+    { growthRoster_updateSuperstarMark, 207, 0, US_JP(50, 49), 209, 16, 0 },
+    { growthRoster_updateCursor, 208, 0, US_JP(50, 49), 207, 16, 0 },
+    { growthRoster_updateNonSuperstarPlate, 209, 0, US_JP(50, 49), 208, 16, 0 },
+    { growthRoster_updateSlot, 210, 0, US_JP(50, 49), 211, 17, 0 },
+    { growthRoster_updateCharacterIcon, 211, 0, US_JP(50, 49), 215, 17, 0 },
+    { growthRoster_updateSuperstarMark, 212, 0, US_JP(50, 49), 214, 17, 0 },
+    { growthRoster_updateCursor, 213, 0, US_JP(50, 49), 212, 17, 0 },
+    { growthRoster_updateNonSuperstarPlate, 214, 0, US_JP(50, 49), 213, 17, 0 },
+    { growthRoster_updateSlot, 215, 0, US_JP(50, 49), 216, 18, 0 },
+    { growthRoster_updateCharacterIcon, 216, 0, US_JP(50, 49), 220, 18, 0 },
+    { growthRoster_updateSuperstarMark, 217, 0, US_JP(50, 49), 219, 18, 0 },
+    { growthRoster_updateCursor, 218, 0, US_JP(50, 49), 217, 18, 0 },
+    { growthRoster_updateNonSuperstarPlate, 219, 0, US_JP(50, 49), 218, 18, 0 },
+    { growthRoster_updateSlot, 220, 0, US_JP(50, 49), 221, 19, 0 },
+    { growthRoster_updateCharacterIcon, 221, 0, US_JP(50, 49), 225, 19, 0 },
+    { growthRoster_updateSuperstarMark, 222, 0, US_JP(50, 49), 224, 19, 0 },
+    { growthRoster_updateCursor, 223, 0, US_JP(50, 49), 222, 19, 0 },
+    { growthRoster_updateNonSuperstarPlate, 224, 0, US_JP(50, 49), 223, 19, 0 },
+    { growthRoster_updateSlot, 225, 0, US_JP(50, 49), 226, 20, 0 },
+    { growthRoster_updateCharacterIcon, 226, 0, US_JP(50, 49), 230, 20, 0 },
+    { growthRoster_updateSuperstarMark, 227, 0, US_JP(50, 49), 229, 20, 0 },
+    { growthRoster_updateCursor, 228, 0, US_JP(50, 49), 227, 20, 0 },
+    { growthRoster_updateNonSuperstarPlate, 229, 0, US_JP(50, 49), 228, 20, 0 },
+    { growthRoster_updateSlot, 230, 0, US_JP(50, 49), 231, 21, 0 },
+    { growthRoster_updateCharacterIcon, 231, 0, US_JP(50, 49), 235, 21, 0 },
+    { growthRoster_updateSuperstarMark, 232, 0, US_JP(50, 49), 234, 21, 0 },
+    { growthRoster_updateCursor, 233, 0, US_JP(50, 49), 232, 21, 0 },
+    { growthRoster_updateNonSuperstarPlate, 234, 0, US_JP(50, 49), 233, 21, 0 },
+    { growthRoster_updateSlot, 235, 0, US_JP(50, 49), 236, 22, 0 },
+    { growthRoster_updateCharacterIcon, 236, 0, US_JP(50, 49), 240, 22, 0 },
+    { growthRoster_updateSuperstarMark, 237, 0, US_JP(50, 49), 239, 22, 0 },
+    { growthRoster_updateCursor, 238, 0, US_JP(50, 49), 237, 22, 0 },
+    { growthRoster_updateNonSuperstarPlate, 239, 0, US_JP(50, 49), 238, 22, 0 },
+    { growthRoster_updateSlot, 240, 0, US_JP(50, 49), 241, 23, 0 },
+    { growthRoster_updateCharacterIcon, 241, 0, US_JP(50, 49), 245, 23, 0 },
+    { growthRoster_updateSuperstarMark, 242, 0, US_JP(50, 49), 244, 23, 0 },
+    { growthRoster_updateCursor, 243, 0, US_JP(50, 49), 242, 23, 0 },
+    { growthRoster_updateNonSuperstarPlate, 244, 0, US_JP(50, 49), 243, 23, 0 },
+    { growthRoster_updateSlot, 245, 0, US_JP(50, 49), 246, 24, 0 },
+    { growthRoster_updateCharacterIcon, 246, 0, US_JP(50, 49), 250, 24, 0 },
+    { growthRoster_updateSuperstarMark, 247, 0, US_JP(50, 49), 249, 24, 0 },
+    { growthRoster_updateCursor, 248, 0, US_JP(50, 49), 247, 24, 0 },
+    { growthRoster_updateNonSuperstarPlate, 249, 0, US_JP(50, 49), 248, 24, 0 },
+    { growthRoster_updateSlot, 250, 0, US_JP(50, 49), 251, 25, 0 },
+    { growthRoster_updateCharacterIcon, 251, 0, US_JP(50, 49), 255, 25, 0 },
+    { growthRoster_updateSuperstarMark, 252, 0, US_JP(50, 49), 254, 25, 0 },
+    { growthRoster_updateCursor, 253, 0, US_JP(50, 49), 252, 25, 0 },
+    { growthRoster_updateNonSuperstarPlate, 254, 0, US_JP(50, 49), 253, 25, 0 },
+    { growthRoster_updateSlot, 255, 0, US_JP(50, 49), 256, 26, 0 },
+    { growthRoster_updateCharacterIcon, 256, 0, US_JP(50, 49), 260, 26, 0 },
+    { growthRoster_updateSuperstarMark, 257, 0, US_JP(50, 49), 259, 26, 0 },
+    { growthRoster_updateCursor, 258, 0, US_JP(50, 49), 257, 26, 0 },
+    { growthRoster_updateNonSuperstarPlate, 259, 0, US_JP(50, 49), 258, 26, 0 },
+    { growthRoster_updateSlot, 260, 0, US_JP(50, 49), 261, 27, 0 },
+    { growthRoster_updateCharacterIcon, 261, 0, US_JP(50, 49), 265, 27, 0 },
+    { growthRoster_updateSuperstarMark, 262, 0, US_JP(50, 49), 264, 27, 0 },
+    { growthRoster_updateCursor, 263, 0, US_JP(50, 49), 262, 27, 0 },
+    { growthRoster_updateNonSuperstarPlate, 264, 0, US_JP(50, 49), 263, 27, 0 },
+    { growthRoster_updateSlot, 265, 0, US_JP(50, 49), 266, 28, 0 },
+    { growthRoster_updateCharacterIcon, 266, 0, US_JP(50, 49), 270, 28, 0 },
+    { growthRoster_updateSuperstarMark, 267, 0, US_JP(50, 49), 269, 28, 0 },
+    { growthRoster_updateCursor, 268, 0, US_JP(50, 49), 267, 28, 0 },
+    { growthRoster_updateNonSuperstarPlate, 269, 0, US_JP(50, 49), 268, 28, 0 },
+    { growthRoster_updateSlot, 270, 0, US_JP(50, 49), 271, 29, 0 },
+    { growthRoster_updateCharacterIcon, 271, 0, US_JP(50, 49), 275, 29, 0 },
+    { growthRoster_updateSuperstarMark, 272, 0, US_JP(50, 49), 274, 29, 0 },
+    { growthRoster_updateCursor, 273, 0, US_JP(50, 49), 272, 29, 0 },
+    { growthRoster_updateNonSuperstarPlate, 274, 0, US_JP(50, 49), 273, 29, 0 },
+    { growthRoster_updateSlot, 275, 0, US_JP(50, 49), 276, 30, 0 },
+    { growthRoster_updateCharacterIcon, 276, 0, US_JP(50, 49), 280, 30, 0 },
+    { growthRoster_updateSuperstarMark, 277, 0, US_JP(50, 49), 279, 30, 0 },
+    { growthRoster_updateCursor, 278, 0, US_JP(50, 49), 277, 30, 0 },
+    { growthRoster_updateNonSuperstarPlate, 279, 0, US_JP(50, 49), 278, 30, 0 },
+    { growthRoster_updateSlot, 280, 0, US_JP(50, 49), 281, 31, 0 },
+    { growthRoster_updateCharacterIcon, 281, 0, US_JP(50, 49), 285, 31, 0 },
+    { growthRoster_updateSuperstarMark, 282, 0, US_JP(50, 49), 284, 31, 0 },
+    { growthRoster_updateCursor, 283, 0, US_JP(50, 49), 282, 31, 0 },
+    { growthRoster_updateNonSuperstarPlate, 284, 0, US_JP(50, 49), 283, 31, 0 },
+    { growthHeader_updateRoot, 285, 0, US_JP(52, 51), 286, 0, 0 },
+    { growthHeader_updateTitleIcon, 286, 0, US_JP(52, 51), 288, 0, 0 },
+    { growthHeader_updateElement62, 287, 0, US_JP(52, 51), 287, 0, 0 },
+    { itemHistory_updateRoot, 288, 0, US_JP(51, 50), 289, 0, 0 },
+    { itemHistory_updateSlot, 289, 0, US_JP(51, 50), 290, 0, 0 },
+    { itemHistory_updateSlot, 290, 1, US_JP(51, 50), 291, 0, 0 },
+    { itemHistory_updateSlot, 291, 2, US_JP(51, 50), 292, 0, 0 },
+    { itemHistory_updateSlot, 292, 3, US_JP(51, 50), 293, 0, 0 },
+    { itemHistory_updateSlot, 293, 4, US_JP(51, 50), 294, 0, 0 },
+    { itemHistory_updateSlot, 294, 5, US_JP(51, 50), 295, 0, 0 },
+    { itemHistory_updateSlot, 295, 6, US_JP(51, 50), 296, 0, 0 },
+    { itemHistory_updateSlot, 296, 7, US_JP(51, 50), 297, 0, 0 },
+    { itemHistory_updateSlot, 297, 8, US_JP(51, 50), 298, 0, 0 },
+    { itemHistory_updateSlot, 298, 9, US_JP(51, 50), 299, 0, 0 },
+    { itemHistory_updateSlot, 299, 10, US_JP(51, 50), 300, 0, 0 },
+    { itemHistory_updateSlot, 300, 11, US_JP(51, 50), 301, 0, 0 },
+    { itemHistory_updateSlot, 301, 12, US_JP(51, 50), 302, 0, 0 },
+    { itemHistory_updateSlot, 302, 13, US_JP(51, 50), 303, 0, 0 },
+    { itemHistory_updateSlot, 303, 14, US_JP(51, 50), 304, 0, 0 },
+    { itemHistory_updateSlot, 304, 15, US_JP(51, 50), 305, 0, 0 },
+    { itemHistory_updateSlot, 305, 16, US_JP(51, 50), 306, 0, 0 },
+    { itemHistory_updateSlot, 306, 17, US_JP(51, 50), 307, 0, 0 },
+    { itemHistory_updateSlot, 307, 18, US_JP(51, 50), 308, 0, 0 },
+    { itemHistory_updateSlot, 308, 19, US_JP(51, 50), 309, 0, 0 },
+    { itemHistory_updateOwnedMark, 309, 0, US_JP(51, 50), 310, 0, 0 },
+    { itemHistory_updateItemPicture, 310, 0, US_JP(51, 50), 311, 0, 0 },
+    { itemHistory_updateOwnedMark, 311, 1, US_JP(51, 50), 312, 0, 0 },
+    { itemHistory_updateItemPicture, 312, 1, US_JP(51, 50), 313, 0, 0 },
+    { itemHistory_updateOwnedMark, 313, 2, US_JP(51, 50), 314, 0, 0 },
+    { itemHistory_updateItemPicture, 314, 2, US_JP(51, 50), 315, 0, 0 },
+    { itemHistory_updateOwnedMark, 315, 3, US_JP(51, 50), 316, 0, 0 },
+    { itemHistory_updateItemPicture, 316, 3, US_JP(51, 50), 317, 0, 0 },
+    { itemHistory_updateOwnedMark, 317, 4, US_JP(51, 50), 318, 0, 0 },
+    { itemHistory_updateItemPicture, 318, 4, US_JP(51, 50), 319, 0, 0 },
+    { itemHistory_updateOwnedMark, 319, 5, US_JP(51, 50), 320, 0, 0 },
+    { itemHistory_updateItemPicture, 320, 5, US_JP(51, 50), 321, 0, 0 },
+    { itemHistory_updateOwnedMark, 321, 6, US_JP(51, 50), 322, 0, 0 },
+    { itemHistory_updateItemPicture, 322, 6, US_JP(51, 50), 323, 0, 0 },
+    { itemHistory_updateOwnedMark, 323, 7, US_JP(51, 50), 324, 0, 0 },
+    { itemHistory_updateItemPicture, 324, 7, US_JP(51, 50), 325, 0, 0 },
+    { itemHistory_updateOwnedMark, 325, 8, US_JP(51, 50), 326, 0, 0 },
+    { itemHistory_updateItemPicture, 326, 8, US_JP(51, 50), 327, 0, 0 },
+    { itemHistory_updateOwnedMark, 327, 9, US_JP(51, 50), 328, 0, 0 },
+    { itemHistory_updateItemPicture, 328, 9, US_JP(51, 50), 329, 0, 0 },
+    { itemHistory_updateOwnedMark, 329, 10, US_JP(51, 50), 330, 0, 0 },
+    { itemHistory_updateItemPicture, 330, 10, US_JP(51, 50), 331, 0, 0 },
+    { itemHistory_updateOwnedMark, 331, 11, US_JP(51, 50), 332, 0, 0 },
+    { itemHistory_updateItemPicture, 332, 11, US_JP(51, 50), 333, 0, 0 },
+    { itemHistory_updateOwnedMark, 333, 12, US_JP(51, 50), 334, 0, 0 },
+    { itemHistory_updateItemPicture, 334, 12, US_JP(51, 50), 335, 0, 0 },
+    { itemHistory_updateOwnedMark, 335, 13, US_JP(51, 50), 336, 0, 0 },
+    { itemHistory_updateItemPicture, 336, 13, US_JP(51, 50), 337, 0, 0 },
+    { itemHistory_updateOwnedMark, 337, 14, US_JP(51, 50), 338, 0, 0 },
+    { itemHistory_updateItemPicture, 338, 14, US_JP(51, 50), 339, 0, 0 },
+    { itemHistory_updateOwnedMark, 339, 15, US_JP(51, 50), 340, 0, 0 },
+    { itemHistory_updateItemPicture, 340, 15, US_JP(51, 50), 341, 0, 0 },
+    { itemHistory_updateOwnedMark, 341, 16, US_JP(51, 50), 342, 0, 0 },
+    { itemHistory_updateItemPicture, 342, 16, US_JP(51, 50), 343, 0, 0 },
+    { itemHistory_updateOwnedMark, 343, 17, US_JP(51, 50), 344, 0, 0 },
+    { itemHistory_updateItemPicture, 344, 17, US_JP(51, 50), 345, 0, 0 },
+    { itemHistory_updateOwnedMark, 345, 18, US_JP(51, 50), 346, 0, 0 },
+    { itemHistory_updateItemPicture, 346, 18, US_JP(51, 50), 347, 0, 0 },
+    { itemHistory_updateOwnedMark, 347, 19, US_JP(51, 50), 348, 0, 0 },
+    { itemHistory_updateItemPicture, 348, 19, US_JP(51, 50), 349, 0, 0 },
+    { itemHistory_updateOwnedIcon, 349, 0, US_JP(51, 50), 350, 0, 0 },
+    { itemHistory_updateOwnedIcon, 350, 1, US_JP(51, 50), 351, 0, 0 },
+    { itemHistory_updateOwnedIcon, 351, 2, US_JP(51, 50), 352, 0, 0 },
+    { itemHistory_updateOwnedIcon, 352, 3, US_JP(51, 50), 353, 0, 0 },
+    { itemHistory_updateOwnedIcon, 353, 4, US_JP(51, 50), 354, 0, 0 },
+    { itemHistory_updateOwnedIcon, 354, 5, US_JP(51, 50), 355, 0, 0 },
+    { itemHistory_updateOwnedIcon, 355, 6, US_JP(51, 50), 356, 0, 0 },
+    { itemHistory_updateOwnedIcon, 356, 7, US_JP(51, 50), 357, 0, 0 },
+    { itemHistory_updateOwnedIcon, 357, 8, US_JP(51, 50), 358, 0, 0 },
+    { itemHistory_updateOwnedIcon, 358, 9, US_JP(51, 50), 359, 0, 0 },
+    { itemHistory_updateOwnedIcon, 359, 10, US_JP(51, 50), 360, 0, 0 },
+    { itemHistory_updateOwnedIcon, 360, 11, US_JP(51, 50), 361, 0, 0 },
+    { itemHistory_updateOwnedIcon, 361, 12, US_JP(51, 50), 362, 0, 0 },
+    { itemHistory_updateOwnedIcon, 362, 13, US_JP(51, 50), 363, 0, 0 },
+    { itemHistory_updateOwnedIcon, 363, 14, US_JP(51, 50), 364, 0, 0 },
+    { itemHistory_updateOwnedIcon, 364, 15, US_JP(51, 50), 365, 0, 0 },
+    { itemHistory_updateOwnedIcon, 365, 16, US_JP(51, 50), 366, 0, 0 },
+    { itemHistory_updateOwnedIcon, 366, 17, US_JP(51, 50), 367, 0, 0 },
+    { itemHistory_updateOwnedIcon, 367, 18, US_JP(51, 50), 368, 0, 0 },
+    { itemHistory_updateOwnedIcon, 368, 19, US_JP(51, 50), 369, 0, 0 },
+    { starMissionPage_updateRoot, 369, 0, US_JP(53, 52), 370, 0, 0 },
+    { starMissionPage_updateElement72, 370, 0, US_JP(53, 52), 371, 0, 0 },
+    { starMissionPage_updateClassIcon, 371, 0, US_JP(53, 52), 372, 0, 0 },
+    { starMissionPage_updateSelectedCompleteMark, 372, 0, US_JP(53, 52), 373, 0, 0 },
+    { starMissionPage_updateGrid, 373, 0, US_JP(53, 52), 375, 0, 0 },
+    { starMissionPage_updateStar, 374, 0, US_JP(53, 52), 376, 0, 0 },
+    { starMissionPage_updateStar, 375, 1, US_JP(53, 52), 377, 0, 0 },
+    { starMissionPage_updateStar, 376, 2, US_JP(53, 52), 378, 0, 0 },
+    { starMissionPage_updateStar, 377, 3, US_JP(53, 52), 379, 0, 0 },
+    { starMissionPage_updateStar, 378, 4, US_JP(53, 52), 380, 0, 0 },
+    { starMissionPage_updateStar, 379, 5, US_JP(53, 52), 381, 0, 0 },
+    { starMissionPage_updateStar, 380, 6, US_JP(53, 52), 382, 0, 0 },
+    { starMissionPage_updateStar, 381, 7, US_JP(53, 52), 383, 0, 0 },
+    { starMissionPage_updateStar, 382, 8, US_JP(53, 52), 384, 0, 0 },
+    { starMissionPage_updateStar, 383, 9, US_JP(53, 52), 385, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 384, 0, US_JP(53, 52), 386, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 385, 1, US_JP(53, 52), 387, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 386, 2, US_JP(53, 52), 388, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 387, 3, US_JP(53, 52), 389, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 388, 4, US_JP(53, 52), 390, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 389, 5, US_JP(53, 52), 391, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 390, 6, US_JP(53, 52), 392, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 391, 7, US_JP(53, 52), 393, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 392, 8, US_JP(53, 52), 394, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 393, 9, US_JP(53, 52), 395, 0, 0 },
+    { starMissionPage_updateCompletedMark, 394, 0, US_JP(53, 52), 396, 0, 0 },
+    { starMissionPage_updateCompletedMark, 395, 1, US_JP(53, 52), 397, 0, 0 },
+    { starMissionPage_updateCompletedMark, 396, 2, US_JP(53, 52), 398, 0, 0 },
+    { starMissionPage_updateCompletedMark, 397, 3, US_JP(53, 52), 399, 0, 0 },
+    { starMissionPage_updateCompletedMark, 398, 4, US_JP(53, 52), 400, 0, 0 },
+    { starMissionPage_updateCompletedMark, 399, 5, US_JP(53, 52), 401, 0, 0 },
+    { starMissionPage_updateCompletedMark, 400, 6, US_JP(53, 52), 402, 0, 0 },
+    { starMissionPage_updateCompletedMark, 401, 7, US_JP(53, 52), 403, 0, 0 },
+    { starMissionPage_updateCompletedMark, 402, 8, US_JP(53, 52), 404, 0, 0 },
+    { starMissionPage_updateCompletedMark, 403, 9, US_JP(53, 52), 405, 0, 0 },
+    { starMissionPage_updateCursor, 404, 0, US_JP(53, 52), 406, 0, 0 },
+    { starMissionPage_updateCursor, 405, 1, US_JP(53, 52), 407, 0, 0 },
+    { starMissionPage_updateCursor, 406, 2, US_JP(53, 52), 408, 0, 0 },
+    { starMissionPage_updateCursor, 407, 3, US_JP(53, 52), 409, 0, 0 },
+    { starMissionPage_updateCursor, 408, 4, US_JP(53, 52), 410, 0, 0 },
+    { starMissionPage_updateCursor, 409, 5, US_JP(53, 52), 411, 0, 0 },
+    { starMissionPage_updateCursor, 410, 6, US_JP(53, 52), 412, 0, 0 },
+    { starMissionPage_updateCursor, 411, 7, US_JP(53, 52), 413, 0, 0 },
+    { starMissionPage_updateCursor, 412, 8, US_JP(53, 52), 414, 0, 0 },
+    { starMissionPage_updateCursor, 413, 9, US_JP(53, 52), 415, 0, 0 },
+    { starMissionPage_updateElement87, 414, 0, US_JP(53, 52), 416, 0, 0 },
+    { starMissionPage_updateElement79, 415, 0, US_JP(53, 52), 417, 0, 0 },
+    { starMissionPage_updateCharacterPicture, 416, 0, US_JP(53, 52), 418, 0, 0 },
+    { starMissionPage_updateElement89, 417, 0, US_JP(53, 52), 374, 0, 0 },
+    { starMissionPage_updateNameText, 418, 0, US_JP(53, 52), 419, 0, 0 },
+    { starMissionPage_updateRankText, 419, 0, US_JP(53, 52), 420, 1, 0 },
+    { starMissionPage_updateDescriptionText, 420, 0, US_JP(53, 52), 421, 0, 0 },
+    { yesNoPrompt_updateRoot, 421, 0, US_JP(38, 37), 422, 0, 0 },
+    { yesNoPrompt_updateBacking, 422, 0, US_JP(38, 37), 423, 0, 0 },
+    { yesNoPrompt_updateCursor, 423, 0, US_JP(38, 37), 424, 0, 0 },
+    { yesNoPrompt_updateText, 424, 0, US_JP(38, 37), 425, US_JP(2, 0), 0 },
     { fn_2_2A21C, 425, 0, US_JP(55, 54), 426, 0, 0 },
-    { fn_2_2A068, 426, 0, US_JP(58, 57), 429, 0, 0 },
-    { fn_2_29F18, 427, 0, US_JP(58, 57), 430, 0, 0 },
-    { fn_2_29884, 428, 0, US_JP(58, 57), 435, 0, 0 },
-    { fn_2_2926C, 429, 0, US_JP(58, 57), 433, 0, 0 },
-    { fn_2_28EA0, 430, 0, US_JP(58, 57), 434, 0, 0 },
-    { fn_2_28948, 431, 0, US_JP(58, 57), 431, 0, 0 },
-    { fn_2_28D24, 432, 0, US_JP(58, 57), 432, 0, 0 },
-    { fn_2_29F18, 433, 0, US_JP(58, 57), 436, 1, 0 },
-    { fn_2_29884, 434, 0, US_JP(58, 57), 441, 1, 0 },
-    { fn_2_2926C, 435, 0, US_JP(58, 57), 439, 1, 0 },
-    { fn_2_28EA0, 436, 0, US_JP(58, 57), 440, 1, 0 },
-    { fn_2_28948, 437, 0, US_JP(58, 57), 437, 1, 0 },
-    { fn_2_28D24, 438, 0, US_JP(58, 57), 438, 1, 0 },
-    { fn_2_29F18, 439, 0, US_JP(58, 57), 442, 2, 0 },
-    { fn_2_29884, 440, 0, US_JP(58, 57), 447, 2, 0 },
-    { fn_2_2926C, 441, 0, US_JP(58, 57), 445, 2, 0 },
-    { fn_2_28EA0, 442, 0, US_JP(58, 57), 446, 2, 0 },
-    { fn_2_28948, 443, 0, US_JP(58, 57), 443, 2, 0 },
-    { fn_2_28D24, 444, 0, US_JP(58, 57), 444, 2, 0 },
-    { fn_2_29F18, 445, 0, US_JP(58, 57), 448, 3, 0 },
-    { fn_2_29884, 446, 0, US_JP(58, 57), 453, 3, 0 },
-    { fn_2_2926C, 447, 0, US_JP(58, 57), 451, 3, 0 },
-    { fn_2_28EA0, 448, 0, US_JP(58, 57), 452, 3, 0 },
-    { fn_2_28948, 449, 0, US_JP(58, 57), 449, 3, 0 },
-    { fn_2_28D24, 450, 0, US_JP(58, 57), 450, 3, 0 },
-    { fn_2_29F18, 451, 0, US_JP(58, 57), 454, 4, 0 },
-    { fn_2_29884, 452, 0, US_JP(58, 57), 459, 4, 0 },
-    { fn_2_2926C, 453, 0, US_JP(58, 57), 457, 4, 0 },
-    { fn_2_28EA0, 454, 0, US_JP(58, 57), 458, 4, 0 },
-    { fn_2_28948, 455, 0, US_JP(58, 57), 455, 4, 0 },
-    { fn_2_28D24, 456, 0, US_JP(58, 57), 456, 4, 0 },
-    { fn_2_29F18, 457, 0, US_JP(58, 57), 460, 5, 0 },
-    { fn_2_29884, 458, 0, US_JP(58, 57), 465, 5, 0 },
-    { fn_2_2926C, 459, 0, US_JP(58, 57), 463, 5, 0 },
-    { fn_2_28EA0, 460, 0, US_JP(58, 57), 464, 5, 0 },
-    { fn_2_28948, 461, 0, US_JP(58, 57), 461, 5, 0 },
-    { fn_2_28D24, 462, 0, US_JP(58, 57), 462, 5, 0 },
-    { fn_2_29F18, 463, 0, US_JP(58, 57), 466, 6, 0 },
-    { fn_2_29884, 464, 0, US_JP(58, 57), 471, 6, 0 },
-    { fn_2_2926C, 465, 0, US_JP(58, 57), 469, 6, 0 },
-    { fn_2_28EA0, 466, 0, US_JP(58, 57), 470, 6, 0 },
-    { fn_2_28948, 467, 0, US_JP(58, 57), 467, 6, 0 },
-    { fn_2_28D24, 468, 0, US_JP(58, 57), 468, 6, 0 },
-    { fn_2_29F18, 469, 0, US_JP(58, 57), 472, 7, 0 },
-    { fn_2_29884, 470, 0, US_JP(58, 57), 477, 7, 0 },
-    { fn_2_2926C, 471, 0, US_JP(58, 57), 475, 7, 0 },
-    { fn_2_28EA0, 472, 0, US_JP(58, 57), 476, 7, 0 },
-    { fn_2_28948, 473, 0, US_JP(58, 57), 473, 7, 0 },
-    { fn_2_28D24, 474, 0, US_JP(58, 57), 474, 7, 0 },
-    { fn_2_29F18, 475, 0, US_JP(58, 57), 478, 8, 0 },
-    { fn_2_29884, 476, 0, US_JP(58, 57), 483, 8, 0 },
-    { fn_2_2926C, 477, 0, US_JP(58, 57), 481, 8, 0 },
-    { fn_2_28EA0, 478, 0, US_JP(58, 57), 482, 8, 0 },
-    { fn_2_28948, 479, 0, US_JP(58, 57), 479, 8, 0 },
-    { fn_2_28D24, 480, 0, US_JP(58, 57), 480, 8, 0 },
-    { fn_2_29F18, 481, 0, US_JP(58, 57), 484, 9, 0 },
-    { fn_2_29884, 482, 0, US_JP(58, 57), 489, 9, 0 },
-    { fn_2_2926C, 483, 0, US_JP(58, 57), 487, 9, 0 },
-    { fn_2_28EA0, 484, 0, US_JP(58, 57), 488, 9, 0 },
-    { fn_2_28948, 485, 0, US_JP(58, 57), 485, 9, 0 },
-    { fn_2_28D24, 486, 0, US_JP(58, 57), 486, 9, 0 },
-    { fn_2_29F18, 487, 0, US_JP(58, 57), 490, 10, 0 },
-    { fn_2_29884, 488, 0, US_JP(58, 57), 495, 10, 0 },
-    { fn_2_2926C, 489, 0, US_JP(58, 57), 493, 10, 0 },
-    { fn_2_28EA0, 490, 0, US_JP(58, 57), 494, 10, 0 },
-    { fn_2_28948, 491, 0, US_JP(58, 57), 491, 10, 0 },
-    { fn_2_28D24, 492, 0, US_JP(58, 57), 492, 10, 0 },
-    { fn_2_29F18, 493, 0, US_JP(58, 57), 496, 11, 0 },
-    { fn_2_29884, 494, 0, US_JP(58, 57), 501, 11, 0 },
-    { fn_2_2926C, 495, 0, US_JP(58, 57), 499, 11, 0 },
-    { fn_2_28EA0, 496, 0, US_JP(58, 57), 500, 11, 0 },
-    { fn_2_28948, 497, 0, US_JP(58, 57), 497, 11, 0 },
-    { fn_2_28D24, 498, 0, US_JP(58, 57), 498, 11, 0 },
-    { fn_2_29F18, 499, 0, US_JP(58, 57), 502, 12, 0 },
-    { fn_2_29884, 500, 0, US_JP(58, 57), 507, 12, 0 },
-    { fn_2_2926C, 501, 0, US_JP(58, 57), 505, 12, 0 },
-    { fn_2_28EA0, 502, 0, US_JP(58, 57), 506, 12, 0 },
-    { fn_2_28948, 503, 0, US_JP(58, 57), 503, 12, 0 },
-    { fn_2_28D24, 504, 0, US_JP(58, 57), 504, 12, 0 },
-    { fn_2_29F18, 505, 0, US_JP(58, 57), 508, 13, 0 },
-    { fn_2_29884, 506, 0, US_JP(58, 57), 513, 13, 0 },
-    { fn_2_2926C, 507, 0, US_JP(58, 57), 511, 13, 0 },
-    { fn_2_28EA0, 508, 0, US_JP(58, 57), 512, 13, 0 },
-    { fn_2_28948, 509, 0, US_JP(58, 57), 509, 13, 0 },
-    { fn_2_28D24, 510, 0, US_JP(58, 57), 510, 13, 0 },
-    { fn_2_29F18, 511, 0, US_JP(58, 57), 514, 14, 0 },
-    { fn_2_29884, 512, 0, US_JP(58, 57), 519, 14, 0 },
-    { fn_2_2926C, 513, 0, US_JP(58, 57), 517, 14, 0 },
-    { fn_2_28EA0, 514, 0, US_JP(58, 57), 518, 14, 0 },
-    { fn_2_28948, 515, 0, US_JP(58, 57), 515, 14, 0 },
-    { fn_2_28D24, 516, 0, US_JP(58, 57), 516, 14, 0 },
-    { fn_2_29F18, 517, 0, US_JP(58, 57), 520, 15, 0 },
-    { fn_2_29884, 518, 0, US_JP(58, 57), 525, 15, 0 },
-    { fn_2_2926C, 519, 0, US_JP(58, 57), 523, 15, 0 },
-    { fn_2_28EA0, 520, 0, US_JP(58, 57), 524, 15, 0 },
-    { fn_2_28948, 521, 0, US_JP(58, 57), 521, 15, 0 },
-    { fn_2_28D24, 522, 0, US_JP(58, 57), 522, 15, 0 },
-    { fn_2_29F18, 523, 0, US_JP(58, 57), 526, 16, 0 },
-    { fn_2_29884, 524, 0, US_JP(58, 57), 531, 16, 0 },
-    { fn_2_2926C, 525, 0, US_JP(58, 57), 529, 16, 0 },
-    { fn_2_28EA0, 526, 0, US_JP(58, 57), 530, 16, 0 },
-    { fn_2_28948, 527, 0, US_JP(58, 57), 527, 16, 0 },
-    { fn_2_28D24, 528, 0, US_JP(58, 57), 528, 16, 0 },
-    { fn_2_29F18, 529, 0, US_JP(58, 57), 532, 17, 0 },
-    { fn_2_29884, 530, 0, US_JP(58, 57), 537, 17, 0 },
-    { fn_2_2926C, 531, 0, US_JP(58, 57), 535, 17, 0 },
-    { fn_2_28EA0, 532, 0, US_JP(58, 57), 536, 17, 0 },
-    { fn_2_28948, 533, 0, US_JP(58, 57), 533, 17, 0 },
-    { fn_2_28D24, 534, 0, US_JP(58, 57), 534, 17, 0 },
-    { fn_2_29F18, 535, 0, US_JP(58, 57), 538, 18, 0 },
-    { fn_2_29884, 536, 0, US_JP(58, 57), 543, 18, 0 },
-    { fn_2_2926C, 537, 0, US_JP(58, 57), 541, 18, 0 },
-    { fn_2_28EA0, 538, 0, US_JP(58, 57), 542, 18, 0 },
-    { fn_2_28948, 539, 0, US_JP(58, 57), 539, 18, 0 },
-    { fn_2_28D24, 540, 0, US_JP(58, 57), 540, 18, 0 },
-    { fn_2_29F18, 541, 0, US_JP(58, 57), 544, 19, 0 },
-    { fn_2_29884, 542, 0, US_JP(58, 57), 549, 19, 0 },
-    { fn_2_2926C, 543, 0, US_JP(58, 57), 547, 19, 0 },
-    { fn_2_28EA0, 544, 0, US_JP(58, 57), 548, 19, 0 },
-    { fn_2_28948, 545, 0, US_JP(58, 57), 545, 19, 0 },
-    { fn_2_28D24, 546, 0, US_JP(58, 57), 546, 19, 0 },
-    { fn_2_29F18, 547, 0, US_JP(58, 57), 550, 20, 0 },
-    { fn_2_29884, 548, 0, US_JP(58, 57), 555, 20, 0 },
-    { fn_2_2926C, 549, 0, US_JP(58, 57), 553, 20, 0 },
-    { fn_2_28EA0, 550, 0, US_JP(58, 57), 554, 20, 0 },
-    { fn_2_28948, 551, 0, US_JP(58, 57), 551, 20, 0 },
-    { fn_2_28D24, 552, 0, US_JP(58, 57), 552, 20, 0 },
-    { fn_2_29F18, 553, 0, US_JP(58, 57), 556, 21, 0 },
-    { fn_2_29884, 554, 0, US_JP(58, 57), 561, 21, 0 },
-    { fn_2_2926C, 555, 0, US_JP(58, 57), 559, 21, 0 },
-    { fn_2_28EA0, 556, 0, US_JP(58, 57), 560, 21, 0 },
-    { fn_2_28948, 557, 0, US_JP(58, 57), 557, 21, 0 },
-    { fn_2_28D24, 558, 0, US_JP(58, 57), 558, 21, 0 },
-    { fn_2_29F18, 559, 0, US_JP(58, 57), 562, 22, 0 },
-    { fn_2_29884, 560, 0, US_JP(58, 57), 567, 22, 0 },
-    { fn_2_2926C, 561, 0, US_JP(58, 57), 565, 22, 0 },
-    { fn_2_28EA0, 562, 0, US_JP(58, 57), 566, 22, 0 },
-    { fn_2_28948, 563, 0, US_JP(58, 57), 563, 22, 0 },
-    { fn_2_28D24, 564, 0, US_JP(58, 57), 564, 22, 0 },
-    { fn_2_29F18, 565, 0, US_JP(58, 57), 568, 23, 0 },
-    { fn_2_29884, 566, 0, US_JP(58, 57), 573, 23, 0 },
-    { fn_2_2926C, 567, 0, US_JP(58, 57), 571, 23, 0 },
-    { fn_2_28EA0, 568, 0, US_JP(58, 57), 572, 23, 0 },
-    { fn_2_28948, 569, 0, US_JP(58, 57), 569, 23, 0 },
-    { fn_2_28D24, 570, 0, US_JP(58, 57), 570, 23, 0 },
-    { fn_2_29F18, 571, 0, US_JP(58, 57), 574, 24, 0 },
-    { fn_2_29884, 572, 0, US_JP(58, 57), 579, 24, 0 },
-    { fn_2_2926C, 573, 0, US_JP(58, 57), 577, 24, 0 },
-    { fn_2_28EA0, 574, 0, US_JP(58, 57), 578, 24, 0 },
-    { fn_2_28948, 575, 0, US_JP(58, 57), 575, 24, 0 },
-    { fn_2_28D24, 576, 0, US_JP(58, 57), 576, 24, 0 },
-    { fn_2_29F18, 577, 0, US_JP(58, 57), 580, 25, 0 },
-    { fn_2_29884, 578, 0, US_JP(58, 57), 585, 25, 0 },
-    { fn_2_2926C, 579, 0, US_JP(58, 57), 583, 25, 0 },
-    { fn_2_28EA0, 580, 0, US_JP(58, 57), 584, 25, 0 },
-    { fn_2_28948, 581, 0, US_JP(58, 57), 581, 25, 0 },
-    { fn_2_28D24, 582, 0, US_JP(58, 57), 582, 25, 0 },
-    { fn_2_29F18, 583, 0, US_JP(58, 57), 586, 26, 0 },
-    { fn_2_29884, 584, 0, US_JP(58, 57), 591, 26, 0 },
-    { fn_2_2926C, 585, 0, US_JP(58, 57), 589, 26, 0 },
-    { fn_2_28EA0, 586, 0, US_JP(58, 57), 590, 26, 0 },
-    { fn_2_28948, 587, 0, US_JP(58, 57), 587, 26, 0 },
-    { fn_2_28D24, 588, 0, US_JP(58, 57), 588, 26, 0 },
-    { fn_2_29F18, 589, 0, US_JP(58, 57), 592, 27, 0 },
-    { fn_2_29884, 590, 0, US_JP(58, 57), 597, 27, 0 },
-    { fn_2_2926C, 591, 0, US_JP(58, 57), 595, 27, 0 },
-    { fn_2_28EA0, 592, 0, US_JP(58, 57), 596, 27, 0 },
-    { fn_2_28948, 593, 0, US_JP(58, 57), 593, 27, 0 },
-    { fn_2_28D24, 594, 0, US_JP(58, 57), 594, 27, 0 },
-    { fn_2_29F18, 595, 0, US_JP(58, 57), 598, 28, 0 },
-    { fn_2_29884, 596, 0, US_JP(58, 57), 603, 28, 0 },
-    { fn_2_2926C, 597, 0, US_JP(58, 57), 601, 28, 0 },
-    { fn_2_28EA0, 598, 0, US_JP(58, 57), 602, 28, 0 },
-    { fn_2_28948, 599, 0, US_JP(58, 57), 599, 28, 0 },
-    { fn_2_28D24, 600, 0, US_JP(58, 57), 600, 28, 0 },
-    { fn_2_29F18, 601, 0, US_JP(58, 57), 604, 29, 0 },
-    { fn_2_29884, 602, 0, US_JP(58, 57), 609, 29, 0 },
-    { fn_2_2926C, 603, 0, US_JP(58, 57), 607, 29, 0 },
-    { fn_2_28EA0, 604, 0, US_JP(58, 57), 608, 29, 0 },
-    { fn_2_28948, 605, 0, US_JP(58, 57), 605, 29, 0 },
-    { fn_2_28D24, 606, 0, US_JP(58, 57), 606, 29, 0 },
-    { fn_2_29F18, 607, 0, US_JP(58, 57), 610, 30, 0 },
-    { fn_2_29884, 608, 0, US_JP(58, 57), 615, 30, 0 },
-    { fn_2_2926C, 609, 0, US_JP(58, 57), 613, 30, 0 },
-    { fn_2_28EA0, 610, 0, US_JP(58, 57), 614, 30, 0 },
-    { fn_2_28948, 611, 0, US_JP(58, 57), 611, 30, 0 },
-    { fn_2_28D24, 612, 0, US_JP(58, 57), 612, 30, 0 },
-    { fn_2_29F18, 613, 0, US_JP(58, 57), 616, 31, 0 },
-    { fn_2_29884, 614, 0, US_JP(58, 57), 621, 31, 0 },
-    { fn_2_2926C, 615, 0, US_JP(58, 57), 619, 31, 0 },
-    { fn_2_28EA0, 616, 0, US_JP(58, 57), 620, 31, 0 },
-    { fn_2_28948, 617, 0, US_JP(58, 57), 617, 31, 0 },
-    { fn_2_28D24, 618, 0, US_JP(58, 57), 618, 31, 0 },
-    { fn_2_28794, 619, 0, US_JP(59, 58), 427, 0, 0 },
-    { fn_2_284B0, 620, 0, US_JP(59, 58), 428, 32, 0 },
-    { fn_2_2835C, 621, 0, US_JP(56, 55), 622, 0, 0 },
-    { fn_2_28224, 622, 0, US_JP(56, 55), 623, 0, 0 },
-    { fn_2_28090, 623, 0, US_JP(56, 55), 624, 0, 0 },
-    { fn_2_27EDC, 624, 0, US_JP(60, 59), 625, 0, 0 },
-    { fn_2_27D8C, 625, 0, US_JP(60, 59), 626, 0, 0 },
-    { fn_2_27B7C, 626, 0, US_JP(60, 59), 627, 3, 0 },
-    { fn_2_279F4, 627, 0, US_JP(60, 59), 628, 0, 0 },
-    { fn_2_27824, 628, 0, US_JP(60, 59), 629, 0, 0 },
-    { (MenuRowFunc)fn_2_34844, 629, 0, 31, 630, 0, 0 },
-    { (MenuRowFunc)fn_2_346D8, 630, 0, 31, 631, 0, 0 },
-    { (MenuRowFunc)fn_2_34524, 631, 0, 31, 632, 0, 0 },
-    { (MenuRowFunc)fn_2_3439C, 632, 0, 31, 633, 0, 0 },
-    { (MenuRowFunc)fn_2_3439C, 633, 1, 31, 634, 0, 0 },
-    { (MenuRowFunc)fn_2_34214, 634, 0, 31, 635, 0, 0 },
-    { (MenuRowFunc)fn_2_34060, 635, 0, 31, 636, 0, 0 },
-    { (MenuRowFunc)fn_2_33E70, 636, 0, 31, 639, 0, 0 },
-    { (MenuRowFunc)fn_2_33E70, 637, 1, 31, 638, 0, 0 },
-    { (MenuRowFunc)fn_2_33E70, 638, 2, 31, 637, 0, 0 },
-    { fn_2_338D4, 639, 3, 32, 656, 0, 0 },
-    { fn_2_338D4, 640, 2, 32, 655, 1, 0 },
-    { fn_2_338D4, 641, 1, 32, 654, 2, 0 },
-    { fn_2_338D4, 642, 0, 32, 653, 3, 0 },
-    { fn_2_338D4, 643, 3, 33, 652, 20, 0 },
-    { fn_2_338D4, 644, 2, 33, 651, 21, 0 },
-    { fn_2_338D4, 645, 1, 33, 650, 22, 0 },
-    { fn_2_338D4, 646, 0, 33, 649, 23, 0 },
-    { fn_2_338D4, 647, 3, 34, 648, 40, 0 },
-    { fn_2_338D4, 648, 2, 34, 647, 41, 0 },
-    { fn_2_338D4, 649, 1, 34, 646, 42, 0 },
-    { fn_2_338D4, 650, 0, 34, 645, 43, 0 },
-    { fn_2_338D4, 651, 3, 35, 644, 60, 0 },
-    { fn_2_338D4, 652, 2, 35, 643, 61, 0 },
-    { fn_2_338D4, 653, 1, 35, 642, 62, 0 },
-    { fn_2_338D4, 654, 0, 35, 641, 63, 0 },
-    { fn_2_27660, 655, 0, US_JP(61, 60), 657, 0, 0 },
-    { fn_2_2749C, 656, 0, US_JP(62, 61), 658, 5, 0 },
-    { (MenuRowFunc)fn_2_363C8, 657, 0, US_JP(63, 62), 660, 0, 0 },
-    { fn_2_272E8, 658, 0, US_JP(64, 63), 661, 0, 0 },
+    { matchResultRoster_updateRoot, 426, 0, US_JP(58, 57), 429, 0, 0 },
+    { matchResultRoster_updateSlot, 427, 0, US_JP(58, 57), 430, 0, 0 },
+    { matchResultRoster_updateCharacterIcon, 428, 0, US_JP(58, 57), 435, 0, 0 },
+    { matchResultRoster_updateBadge, 429, 0, US_JP(58, 57), 433, 0, 0 },
+    { matchResultRoster_updateNewStarBadge, 430, 0, US_JP(58, 57), 434, 0, 0 },
+    { matchResultRoster_updateCursor, 431, 0, US_JP(58, 57), 431, 0, 0 },
+    { matchResultRoster_updatePlate, 432, 0, US_JP(58, 57), 432, 0, 0 },
+    { matchResultRoster_updateSlot, 433, 0, US_JP(58, 57), 436, 1, 0 },
+    { matchResultRoster_updateCharacterIcon, 434, 0, US_JP(58, 57), 441, 1, 0 },
+    { matchResultRoster_updateBadge, 435, 0, US_JP(58, 57), 439, 1, 0 },
+    { matchResultRoster_updateNewStarBadge, 436, 0, US_JP(58, 57), 440, 1, 0 },
+    { matchResultRoster_updateCursor, 437, 0, US_JP(58, 57), 437, 1, 0 },
+    { matchResultRoster_updatePlate, 438, 0, US_JP(58, 57), 438, 1, 0 },
+    { matchResultRoster_updateSlot, 439, 0, US_JP(58, 57), 442, 2, 0 },
+    { matchResultRoster_updateCharacterIcon, 440, 0, US_JP(58, 57), 447, 2, 0 },
+    { matchResultRoster_updateBadge, 441, 0, US_JP(58, 57), 445, 2, 0 },
+    { matchResultRoster_updateNewStarBadge, 442, 0, US_JP(58, 57), 446, 2, 0 },
+    { matchResultRoster_updateCursor, 443, 0, US_JP(58, 57), 443, 2, 0 },
+    { matchResultRoster_updatePlate, 444, 0, US_JP(58, 57), 444, 2, 0 },
+    { matchResultRoster_updateSlot, 445, 0, US_JP(58, 57), 448, 3, 0 },
+    { matchResultRoster_updateCharacterIcon, 446, 0, US_JP(58, 57), 453, 3, 0 },
+    { matchResultRoster_updateBadge, 447, 0, US_JP(58, 57), 451, 3, 0 },
+    { matchResultRoster_updateNewStarBadge, 448, 0, US_JP(58, 57), 452, 3, 0 },
+    { matchResultRoster_updateCursor, 449, 0, US_JP(58, 57), 449, 3, 0 },
+    { matchResultRoster_updatePlate, 450, 0, US_JP(58, 57), 450, 3, 0 },
+    { matchResultRoster_updateSlot, 451, 0, US_JP(58, 57), 454, 4, 0 },
+    { matchResultRoster_updateCharacterIcon, 452, 0, US_JP(58, 57), 459, 4, 0 },
+    { matchResultRoster_updateBadge, 453, 0, US_JP(58, 57), 457, 4, 0 },
+    { matchResultRoster_updateNewStarBadge, 454, 0, US_JP(58, 57), 458, 4, 0 },
+    { matchResultRoster_updateCursor, 455, 0, US_JP(58, 57), 455, 4, 0 },
+    { matchResultRoster_updatePlate, 456, 0, US_JP(58, 57), 456, 4, 0 },
+    { matchResultRoster_updateSlot, 457, 0, US_JP(58, 57), 460, 5, 0 },
+    { matchResultRoster_updateCharacterIcon, 458, 0, US_JP(58, 57), 465, 5, 0 },
+    { matchResultRoster_updateBadge, 459, 0, US_JP(58, 57), 463, 5, 0 },
+    { matchResultRoster_updateNewStarBadge, 460, 0, US_JP(58, 57), 464, 5, 0 },
+    { matchResultRoster_updateCursor, 461, 0, US_JP(58, 57), 461, 5, 0 },
+    { matchResultRoster_updatePlate, 462, 0, US_JP(58, 57), 462, 5, 0 },
+    { matchResultRoster_updateSlot, 463, 0, US_JP(58, 57), 466, 6, 0 },
+    { matchResultRoster_updateCharacterIcon, 464, 0, US_JP(58, 57), 471, 6, 0 },
+    { matchResultRoster_updateBadge, 465, 0, US_JP(58, 57), 469, 6, 0 },
+    { matchResultRoster_updateNewStarBadge, 466, 0, US_JP(58, 57), 470, 6, 0 },
+    { matchResultRoster_updateCursor, 467, 0, US_JP(58, 57), 467, 6, 0 },
+    { matchResultRoster_updatePlate, 468, 0, US_JP(58, 57), 468, 6, 0 },
+    { matchResultRoster_updateSlot, 469, 0, US_JP(58, 57), 472, 7, 0 },
+    { matchResultRoster_updateCharacterIcon, 470, 0, US_JP(58, 57), 477, 7, 0 },
+    { matchResultRoster_updateBadge, 471, 0, US_JP(58, 57), 475, 7, 0 },
+    { matchResultRoster_updateNewStarBadge, 472, 0, US_JP(58, 57), 476, 7, 0 },
+    { matchResultRoster_updateCursor, 473, 0, US_JP(58, 57), 473, 7, 0 },
+    { matchResultRoster_updatePlate, 474, 0, US_JP(58, 57), 474, 7, 0 },
+    { matchResultRoster_updateSlot, 475, 0, US_JP(58, 57), 478, 8, 0 },
+    { matchResultRoster_updateCharacterIcon, 476, 0, US_JP(58, 57), 483, 8, 0 },
+    { matchResultRoster_updateBadge, 477, 0, US_JP(58, 57), 481, 8, 0 },
+    { matchResultRoster_updateNewStarBadge, 478, 0, US_JP(58, 57), 482, 8, 0 },
+    { matchResultRoster_updateCursor, 479, 0, US_JP(58, 57), 479, 8, 0 },
+    { matchResultRoster_updatePlate, 480, 0, US_JP(58, 57), 480, 8, 0 },
+    { matchResultRoster_updateSlot, 481, 0, US_JP(58, 57), 484, 9, 0 },
+    { matchResultRoster_updateCharacterIcon, 482, 0, US_JP(58, 57), 489, 9, 0 },
+    { matchResultRoster_updateBadge, 483, 0, US_JP(58, 57), 487, 9, 0 },
+    { matchResultRoster_updateNewStarBadge, 484, 0, US_JP(58, 57), 488, 9, 0 },
+    { matchResultRoster_updateCursor, 485, 0, US_JP(58, 57), 485, 9, 0 },
+    { matchResultRoster_updatePlate, 486, 0, US_JP(58, 57), 486, 9, 0 },
+    { matchResultRoster_updateSlot, 487, 0, US_JP(58, 57), 490, 10, 0 },
+    { matchResultRoster_updateCharacterIcon, 488, 0, US_JP(58, 57), 495, 10, 0 },
+    { matchResultRoster_updateBadge, 489, 0, US_JP(58, 57), 493, 10, 0 },
+    { matchResultRoster_updateNewStarBadge, 490, 0, US_JP(58, 57), 494, 10, 0 },
+    { matchResultRoster_updateCursor, 491, 0, US_JP(58, 57), 491, 10, 0 },
+    { matchResultRoster_updatePlate, 492, 0, US_JP(58, 57), 492, 10, 0 },
+    { matchResultRoster_updateSlot, 493, 0, US_JP(58, 57), 496, 11, 0 },
+    { matchResultRoster_updateCharacterIcon, 494, 0, US_JP(58, 57), 501, 11, 0 },
+    { matchResultRoster_updateBadge, 495, 0, US_JP(58, 57), 499, 11, 0 },
+    { matchResultRoster_updateNewStarBadge, 496, 0, US_JP(58, 57), 500, 11, 0 },
+    { matchResultRoster_updateCursor, 497, 0, US_JP(58, 57), 497, 11, 0 },
+    { matchResultRoster_updatePlate, 498, 0, US_JP(58, 57), 498, 11, 0 },
+    { matchResultRoster_updateSlot, 499, 0, US_JP(58, 57), 502, 12, 0 },
+    { matchResultRoster_updateCharacterIcon, 500, 0, US_JP(58, 57), 507, 12, 0 },
+    { matchResultRoster_updateBadge, 501, 0, US_JP(58, 57), 505, 12, 0 },
+    { matchResultRoster_updateNewStarBadge, 502, 0, US_JP(58, 57), 506, 12, 0 },
+    { matchResultRoster_updateCursor, 503, 0, US_JP(58, 57), 503, 12, 0 },
+    { matchResultRoster_updatePlate, 504, 0, US_JP(58, 57), 504, 12, 0 },
+    { matchResultRoster_updateSlot, 505, 0, US_JP(58, 57), 508, 13, 0 },
+    { matchResultRoster_updateCharacterIcon, 506, 0, US_JP(58, 57), 513, 13, 0 },
+    { matchResultRoster_updateBadge, 507, 0, US_JP(58, 57), 511, 13, 0 },
+    { matchResultRoster_updateNewStarBadge, 508, 0, US_JP(58, 57), 512, 13, 0 },
+    { matchResultRoster_updateCursor, 509, 0, US_JP(58, 57), 509, 13, 0 },
+    { matchResultRoster_updatePlate, 510, 0, US_JP(58, 57), 510, 13, 0 },
+    { matchResultRoster_updateSlot, 511, 0, US_JP(58, 57), 514, 14, 0 },
+    { matchResultRoster_updateCharacterIcon, 512, 0, US_JP(58, 57), 519, 14, 0 },
+    { matchResultRoster_updateBadge, 513, 0, US_JP(58, 57), 517, 14, 0 },
+    { matchResultRoster_updateNewStarBadge, 514, 0, US_JP(58, 57), 518, 14, 0 },
+    { matchResultRoster_updateCursor, 515, 0, US_JP(58, 57), 515, 14, 0 },
+    { matchResultRoster_updatePlate, 516, 0, US_JP(58, 57), 516, 14, 0 },
+    { matchResultRoster_updateSlot, 517, 0, US_JP(58, 57), 520, 15, 0 },
+    { matchResultRoster_updateCharacterIcon, 518, 0, US_JP(58, 57), 525, 15, 0 },
+    { matchResultRoster_updateBadge, 519, 0, US_JP(58, 57), 523, 15, 0 },
+    { matchResultRoster_updateNewStarBadge, 520, 0, US_JP(58, 57), 524, 15, 0 },
+    { matchResultRoster_updateCursor, 521, 0, US_JP(58, 57), 521, 15, 0 },
+    { matchResultRoster_updatePlate, 522, 0, US_JP(58, 57), 522, 15, 0 },
+    { matchResultRoster_updateSlot, 523, 0, US_JP(58, 57), 526, 16, 0 },
+    { matchResultRoster_updateCharacterIcon, 524, 0, US_JP(58, 57), 531, 16, 0 },
+    { matchResultRoster_updateBadge, 525, 0, US_JP(58, 57), 529, 16, 0 },
+    { matchResultRoster_updateNewStarBadge, 526, 0, US_JP(58, 57), 530, 16, 0 },
+    { matchResultRoster_updateCursor, 527, 0, US_JP(58, 57), 527, 16, 0 },
+    { matchResultRoster_updatePlate, 528, 0, US_JP(58, 57), 528, 16, 0 },
+    { matchResultRoster_updateSlot, 529, 0, US_JP(58, 57), 532, 17, 0 },
+    { matchResultRoster_updateCharacterIcon, 530, 0, US_JP(58, 57), 537, 17, 0 },
+    { matchResultRoster_updateBadge, 531, 0, US_JP(58, 57), 535, 17, 0 },
+    { matchResultRoster_updateNewStarBadge, 532, 0, US_JP(58, 57), 536, 17, 0 },
+    { matchResultRoster_updateCursor, 533, 0, US_JP(58, 57), 533, 17, 0 },
+    { matchResultRoster_updatePlate, 534, 0, US_JP(58, 57), 534, 17, 0 },
+    { matchResultRoster_updateSlot, 535, 0, US_JP(58, 57), 538, 18, 0 },
+    { matchResultRoster_updateCharacterIcon, 536, 0, US_JP(58, 57), 543, 18, 0 },
+    { matchResultRoster_updateBadge, 537, 0, US_JP(58, 57), 541, 18, 0 },
+    { matchResultRoster_updateNewStarBadge, 538, 0, US_JP(58, 57), 542, 18, 0 },
+    { matchResultRoster_updateCursor, 539, 0, US_JP(58, 57), 539, 18, 0 },
+    { matchResultRoster_updatePlate, 540, 0, US_JP(58, 57), 540, 18, 0 },
+    { matchResultRoster_updateSlot, 541, 0, US_JP(58, 57), 544, 19, 0 },
+    { matchResultRoster_updateCharacterIcon, 542, 0, US_JP(58, 57), 549, 19, 0 },
+    { matchResultRoster_updateBadge, 543, 0, US_JP(58, 57), 547, 19, 0 },
+    { matchResultRoster_updateNewStarBadge, 544, 0, US_JP(58, 57), 548, 19, 0 },
+    { matchResultRoster_updateCursor, 545, 0, US_JP(58, 57), 545, 19, 0 },
+    { matchResultRoster_updatePlate, 546, 0, US_JP(58, 57), 546, 19, 0 },
+    { matchResultRoster_updateSlot, 547, 0, US_JP(58, 57), 550, 20, 0 },
+    { matchResultRoster_updateCharacterIcon, 548, 0, US_JP(58, 57), 555, 20, 0 },
+    { matchResultRoster_updateBadge, 549, 0, US_JP(58, 57), 553, 20, 0 },
+    { matchResultRoster_updateNewStarBadge, 550, 0, US_JP(58, 57), 554, 20, 0 },
+    { matchResultRoster_updateCursor, 551, 0, US_JP(58, 57), 551, 20, 0 },
+    { matchResultRoster_updatePlate, 552, 0, US_JP(58, 57), 552, 20, 0 },
+    { matchResultRoster_updateSlot, 553, 0, US_JP(58, 57), 556, 21, 0 },
+    { matchResultRoster_updateCharacterIcon, 554, 0, US_JP(58, 57), 561, 21, 0 },
+    { matchResultRoster_updateBadge, 555, 0, US_JP(58, 57), 559, 21, 0 },
+    { matchResultRoster_updateNewStarBadge, 556, 0, US_JP(58, 57), 560, 21, 0 },
+    { matchResultRoster_updateCursor, 557, 0, US_JP(58, 57), 557, 21, 0 },
+    { matchResultRoster_updatePlate, 558, 0, US_JP(58, 57), 558, 21, 0 },
+    { matchResultRoster_updateSlot, 559, 0, US_JP(58, 57), 562, 22, 0 },
+    { matchResultRoster_updateCharacterIcon, 560, 0, US_JP(58, 57), 567, 22, 0 },
+    { matchResultRoster_updateBadge, 561, 0, US_JP(58, 57), 565, 22, 0 },
+    { matchResultRoster_updateNewStarBadge, 562, 0, US_JP(58, 57), 566, 22, 0 },
+    { matchResultRoster_updateCursor, 563, 0, US_JP(58, 57), 563, 22, 0 },
+    { matchResultRoster_updatePlate, 564, 0, US_JP(58, 57), 564, 22, 0 },
+    { matchResultRoster_updateSlot, 565, 0, US_JP(58, 57), 568, 23, 0 },
+    { matchResultRoster_updateCharacterIcon, 566, 0, US_JP(58, 57), 573, 23, 0 },
+    { matchResultRoster_updateBadge, 567, 0, US_JP(58, 57), 571, 23, 0 },
+    { matchResultRoster_updateNewStarBadge, 568, 0, US_JP(58, 57), 572, 23, 0 },
+    { matchResultRoster_updateCursor, 569, 0, US_JP(58, 57), 569, 23, 0 },
+    { matchResultRoster_updatePlate, 570, 0, US_JP(58, 57), 570, 23, 0 },
+    { matchResultRoster_updateSlot, 571, 0, US_JP(58, 57), 574, 24, 0 },
+    { matchResultRoster_updateCharacterIcon, 572, 0, US_JP(58, 57), 579, 24, 0 },
+    { matchResultRoster_updateBadge, 573, 0, US_JP(58, 57), 577, 24, 0 },
+    { matchResultRoster_updateNewStarBadge, 574, 0, US_JP(58, 57), 578, 24, 0 },
+    { matchResultRoster_updateCursor, 575, 0, US_JP(58, 57), 575, 24, 0 },
+    { matchResultRoster_updatePlate, 576, 0, US_JP(58, 57), 576, 24, 0 },
+    { matchResultRoster_updateSlot, 577, 0, US_JP(58, 57), 580, 25, 0 },
+    { matchResultRoster_updateCharacterIcon, 578, 0, US_JP(58, 57), 585, 25, 0 },
+    { matchResultRoster_updateBadge, 579, 0, US_JP(58, 57), 583, 25, 0 },
+    { matchResultRoster_updateNewStarBadge, 580, 0, US_JP(58, 57), 584, 25, 0 },
+    { matchResultRoster_updateCursor, 581, 0, US_JP(58, 57), 581, 25, 0 },
+    { matchResultRoster_updatePlate, 582, 0, US_JP(58, 57), 582, 25, 0 },
+    { matchResultRoster_updateSlot, 583, 0, US_JP(58, 57), 586, 26, 0 },
+    { matchResultRoster_updateCharacterIcon, 584, 0, US_JP(58, 57), 591, 26, 0 },
+    { matchResultRoster_updateBadge, 585, 0, US_JP(58, 57), 589, 26, 0 },
+    { matchResultRoster_updateNewStarBadge, 586, 0, US_JP(58, 57), 590, 26, 0 },
+    { matchResultRoster_updateCursor, 587, 0, US_JP(58, 57), 587, 26, 0 },
+    { matchResultRoster_updatePlate, 588, 0, US_JP(58, 57), 588, 26, 0 },
+    { matchResultRoster_updateSlot, 589, 0, US_JP(58, 57), 592, 27, 0 },
+    { matchResultRoster_updateCharacterIcon, 590, 0, US_JP(58, 57), 597, 27, 0 },
+    { matchResultRoster_updateBadge, 591, 0, US_JP(58, 57), 595, 27, 0 },
+    { matchResultRoster_updateNewStarBadge, 592, 0, US_JP(58, 57), 596, 27, 0 },
+    { matchResultRoster_updateCursor, 593, 0, US_JP(58, 57), 593, 27, 0 },
+    { matchResultRoster_updatePlate, 594, 0, US_JP(58, 57), 594, 27, 0 },
+    { matchResultRoster_updateSlot, 595, 0, US_JP(58, 57), 598, 28, 0 },
+    { matchResultRoster_updateCharacterIcon, 596, 0, US_JP(58, 57), 603, 28, 0 },
+    { matchResultRoster_updateBadge, 597, 0, US_JP(58, 57), 601, 28, 0 },
+    { matchResultRoster_updateNewStarBadge, 598, 0, US_JP(58, 57), 602, 28, 0 },
+    { matchResultRoster_updateCursor, 599, 0, US_JP(58, 57), 599, 28, 0 },
+    { matchResultRoster_updatePlate, 600, 0, US_JP(58, 57), 600, 28, 0 },
+    { matchResultRoster_updateSlot, 601, 0, US_JP(58, 57), 604, 29, 0 },
+    { matchResultRoster_updateCharacterIcon, 602, 0, US_JP(58, 57), 609, 29, 0 },
+    { matchResultRoster_updateBadge, 603, 0, US_JP(58, 57), 607, 29, 0 },
+    { matchResultRoster_updateNewStarBadge, 604, 0, US_JP(58, 57), 608, 29, 0 },
+    { matchResultRoster_updateCursor, 605, 0, US_JP(58, 57), 605, 29, 0 },
+    { matchResultRoster_updatePlate, 606, 0, US_JP(58, 57), 606, 29, 0 },
+    { matchResultRoster_updateSlot, 607, 0, US_JP(58, 57), 610, 30, 0 },
+    { matchResultRoster_updateCharacterIcon, 608, 0, US_JP(58, 57), 615, 30, 0 },
+    { matchResultRoster_updateBadge, 609, 0, US_JP(58, 57), 613, 30, 0 },
+    { matchResultRoster_updateNewStarBadge, 610, 0, US_JP(58, 57), 614, 30, 0 },
+    { matchResultRoster_updateCursor, 611, 0, US_JP(58, 57), 611, 30, 0 },
+    { matchResultRoster_updatePlate, 612, 0, US_JP(58, 57), 612, 30, 0 },
+    { matchResultRoster_updateSlot, 613, 0, US_JP(58, 57), 616, 31, 0 },
+    { matchResultRoster_updateCharacterIcon, 614, 0, US_JP(58, 57), 621, 31, 0 },
+    { matchResultRoster_updateBadge, 615, 0, US_JP(58, 57), 619, 31, 0 },
+    { matchResultRoster_updateNewStarBadge, 616, 0, US_JP(58, 57), 620, 31, 0 },
+    { matchResultRoster_updateCursor, 617, 0, US_JP(58, 57), 617, 31, 0 },
+    { matchResultRoster_updatePlate, 618, 0, US_JP(58, 57), 618, 31, 0 },
+    { matchResultRoster_updateButtonRoot, 619, 0, US_JP(59, 58), 427, 0, 0 },
+    { matchResultRoster_updateOkButton, 620, 0, US_JP(59, 58), 428, 32, 0 },
+    { matchResultHeader_updateRoot, 621, 0, US_JP(56, 55), 622, 0, 0 },
+    { matchResultHeader_updateElement61, 622, 0, US_JP(56, 55), 623, 0, 0 },
+    { matchResultHeader_updateTitleIcon, 623, 0, US_JP(56, 55), 624, 0, 0 },
+    { itemUnlockPopup_updateRoot, 624, 0, US_JP(60, 59), 625, 0, 0 },
+    { itemUnlockPopup_updateElement196, 625, 0, US_JP(60, 59), 626, 0, 0 },
+    { itemUnlockPopup_updateText, 626, 0, US_JP(60, 59), 627, 3, 0 },
+    { itemUnlockPopup_updateElement204, 627, 0, US_JP(60, 59), 628, 0, 0 },
+    { itemUnlockPopup_updateCharacterIcon, 628, 0, US_JP(60, 59), 629, 0, 0 },
+    { coinResult_updateRoot, 629, 0, 31, 630, 0, 0 },
+    { coinResult_updateElement32, 630, 0, 31, 631, 0, 0 },
+    { coinResult_updateElement40, 631, 0, 31, 632, 0, 0 },
+    { coinResult_updateElement36, 632, 0, 31, 633, 0, 0 },
+    { coinResult_updateElement36, 633, 1, 31, 634, 0, 0 },
+    { coinResult_updateElement37, 634, 0, 31, 635, 0, 0 },
+    { coinResult_updateElement38, 635, 0, 31, 636, 0, 0 },
+    { coinResult_updateLineIcon, 636, 0, 31, 639, 0, 0 },
+    { coinResult_updateLineIcon, 637, 1, 31, 638, 0, 0 },
+    { coinResult_updateLineIcon, 638, 2, 31, 637, 0, 0 },
+    { coinResult_updateDigit, 639, 3, 32, 656, 0, 0 },
+    { coinResult_updateDigit, 640, 2, 32, 655, 1, 0 },
+    { coinResult_updateDigit, 641, 1, 32, 654, 2, 0 },
+    { coinResult_updateDigit, 642, 0, 32, 653, 3, 0 },
+    { coinResult_updateDigit, 643, 3, 33, 652, 20, 0 },
+    { coinResult_updateDigit, 644, 2, 33, 651, 21, 0 },
+    { coinResult_updateDigit, 645, 1, 33, 650, 22, 0 },
+    { coinResult_updateDigit, 646, 0, 33, 649, 23, 0 },
+    { coinResult_updateDigit, 647, 3, 34, 648, 40, 0 },
+    { coinResult_updateDigit, 648, 2, 34, 647, 41, 0 },
+    { coinResult_updateDigit, 649, 1, 34, 646, 42, 0 },
+    { coinResult_updateDigit, 650, 0, 34, 645, 43, 0 },
+    { coinResult_updateDigit, 651, 3, 35, 644, 60, 0 },
+    { coinResult_updateDigit, 652, 2, 35, 643, 61, 0 },
+    { coinResult_updateDigit, 653, 1, 35, 642, 62, 0 },
+    { coinResult_updateDigit, 654, 0, 35, 641, 63, 0 },
+    { challengeMessage_updateText1, 655, 0, US_JP(61, 60), 657, 0, 0 },
+    { challengeMessage_updateText2, 656, 0, US_JP(62, 61), 658, 5, 0 },
+    { menuMessage_updateChoiceText, 657, 0, US_JP(63, 62), 660, 0, 0 },
+    { challengeHud_updateIdlePrompt, 658, 0, US_JP(64, 63), 661, 0, 0 },
 #if VERSION >= VERSION_US
-    { fn_2_33720, 659, 0, 37, 662, 0, 0 },
-    { fn_2_33614, 660, 0, 37, 663, 0, 0 },
-    { fn_2_331C8, 661, 0, 37, 664, 0, 0 },
-    { fn_2_32F08, 662, 0, 37, 665, 1, 0 },
+    { yesNoPrompt_updateRoot, 659, 0, 37, 662, 0, 0 },
+    { yesNoPrompt_updateBacking, 660, 0, 37, 663, 0, 0 },
+    { yesNoPrompt_updateCursor, 661, 0, 37, 664, 0, 0 },
+    { yesNoPrompt_updateText, 662, 0, 37, 665, 1, 0 },
 #endif
 };
 
-s16 lbl_2_data_C8F8[6] = {
+s16 messageAccentOpenFrames[6] = {
     25, 25, 54, 25, 25, 54,
 };
 
-u32 lbl_2_data_C904[8] = {
-    0x1D001D, 0x3A001D, 0x1D003A, 0x14, 0x14, 0x14, 0x14, 0x14,
+s16 messageAccentCloseFrames[16] = {
+    29, 29, 58, 29, 29, 58,
+    0, 20, 0, 20, 0, 20, 0, 20, 0, 20,
 };
 
-u32 lbl_2_data_C924[18] = {
-    1, 0x50009, 0xB0005, 1, 0x5000A, 0xB0005,
-    0x20004, 0xC000A, 0xC000C, 0xC000C, 0xC000C, 0xC000C,
-    0xC000C, 0xC000C, 0xC000C, 0xC000C, 0xC000C, 0xC000C,
+// [line][ChallengeResultKind]: frame of the label beside each coin amount; 12 is the empty label.
+s16 coinResultLineIcons[3][12] = {
+    { 0, 1, 5, 9, 11, 5, 0, 1, 5, 10, 11, 5 },
+    { 2, 4, 12, 10, 12, 12, 12, 12, 12, 12, 12, 12 },
+    { 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12 },
 };
 
-UIRecordDescriptor lbl_2_data_C96C[316] = {
+UIRecordDescriptor challengeEndingUILayout[316] = {
     {0, US_JP(291, 287), {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, US_JP(291, 287), {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 3, {0}, 0xFFFFFFFF, 0, 9, UI_NO_PARENT, 0x0C, {0}, 1, 0},
@@ -1770,367 +1742,367 @@ UIRecordDescriptor lbl_2_data_C96C[316] = {
     {UI_DESC_END},
 };
 
-MenuRowDef lbl_2_data_F0EC[314] = {
+MenuEntryDef challengeEndingMenuEntries[314] = {
     { fn_2_272BC, 0, 0, 0, 0, 0, 0 },
-    { fn_2_270B8, 1, 0, 6, 2, 0, 0 },
-    { fn_2_26F80, 2, 0, 6, 3, 0, 0 },
-    { fn_2_32D54, 3, 0, 1, 4, 0, 0 },
-    { fn_2_32C64, 4, 0, 1, 5, 0, 0 },
-    { fn_2_32A78, 5, 0, 1, 6, 3, 0 },
-    { fn_2_328C4, 6, 0, 2, 7, 0, 0 },
-    { fn_2_327D4, 7, 0, 2, 8, 0, 0 },
-    { fn_2_325E8, 8, 0, 2, 9, 0, 0 },
-    { fn_2_32434, 9, 0, 3, 10, 0, 0 },
-    { fn_2_322E4, 10, 0, 3, 11, 0, 0 },
-    { fn_2_320D8, 11, 0, 3, 12, 3, 0 },
-    { fn_2_31F50, 12, 0, 3, 13, 0, 0 },
-    { fn_2_31D94, 13, 0, 3, 14, 0, 0 },
-    { fn_2_31BE0, 14, 0, 4, 15, 0, 0 },
-    { fn_2_31A90, 15, 0, 4, 16, 0, 0 },
-    { fn_2_31880, 16, 0, 4, 17, 3, 0 },
-    { fn_2_316F8, 17, 0, 4, 18, 0, 0 },
-    { fn_2_31538, 18, 0, 4, 19, 0, 0 },
-    { (MenuRowFunc)fn_2_35088, 19, 0, 5, 20, 0, 0 },
-    { (MenuRowFunc)fn_2_34F6C, 20, 0, 5, 21, 0, 0 },
-    { (MenuRowFunc)fn_2_34D70, 21, 0, 5, 22, 3, 0 },
-    { (MenuRowFunc)fn_2_34BCC, 22, 0, 5, 23, 0, 0 },
-    { (MenuRowFunc)fn_2_349F8, 23, 0, 5, 24, 0, 0 },
-    { fn_2_26C70, 24, 0, 6, 25, 0, 0 },
-    { fn_2_26864, 25, 0, 6, 26, 0, 0 },
-    { fn_2_26AF4, 26, 0, 6, 27, 0, 0 },
-    { fn_2_26774, 27, 0, 6, 28, 0, 0 },
-    { fn_2_26170, 28, 0, 6, 62, 0, 0 },
-    { fn_2_26170, 29, 1, 6, 61, 0, 0 },
-    { fn_2_26170, 30, 2, 6, 60, 0, 0 },
-    { fn_2_26170, 31, 3, 6, 59, 0, 0 },
-    { fn_2_26170, 32, 4, 6, 58, 0, 0 },
-    { fn_2_26170, 33, 5, 6, 57, 0, 0 },
-    { fn_2_26170, 34, 6, 6, 56, 0, 0 },
-    { fn_2_26170, 35, 7, 6, 55, 0, 0 },
-    { fn_2_26170, 36, 8, 6, 54, 0, 0 },
-    { fn_2_26170, 37, 9, 6, 53, 0, 0 },
-    { fn_2_26170, 38, 10, 6, 52, 0, 0 },
-    { fn_2_26170, 39, 11, 6, 51, 0, 0 },
-    { fn_2_26170, 40, 12, 6, 50, 0, 0 },
-    { fn_2_26170, 41, 13, 6, 49, 0, 0 },
-    { fn_2_26170, 42, 14, 6, 48, 0, 0 },
-    { fn_2_26170, 43, 15, 6, 47, 0, 0 },
-    { fn_2_26170, 44, 16, 6, 46, 0, 0 },
-    { fn_2_26170, 45, 17, 6, 45, 0, 0 },
-    { fn_2_26170, 46, 18, 6, 44, 0, 0 },
-    { fn_2_26170, 47, 19, 6, 43, 0, 0 },
-    { fn_2_26170, 48, 20, 6, 42, 0, 0 },
-    { fn_2_26170, 49, 21, 6, 41, 0, 0 },
-    { fn_2_26170, 50, 22, 6, 40, 0, 0 },
-    { fn_2_26170, 51, 23, 6, 39, 0, 0 },
-    { fn_2_26170, 52, 24, 6, 38, 0, 0 },
-    { fn_2_26010, 53, 0, 6, 37, 0, 0 },
-    { fn_2_26010, 54, 1, 6, 36, 0, 0 },
-    { fn_2_26010, 55, 2, 6, 35, 0, 0 },
-    { fn_2_26010, 56, 3, 6, 34, 0, 0 },
-    { fn_2_26010, 57, 4, 6, 33, 0, 0 },
-    { fn_2_25EB0, 58, 0, 6, 32, 0, 0 },
-    { fn_2_25EB0, 59, 1, 6, 31, 0, 0 },
-    { fn_2_25EB0, 60, 2, 6, 30, 0, 0 },
-    { fn_2_25D98, 61, 0, 6, 63, 0, 0 },
-    { fn_2_2C4E4, 62, 0, 7, 64, 0, 0 },
-    { fn_2_2C378, 63, 0, 7, 65, 0, 0 },
-    { fn_2_2C1A8, 64, 0, 7, 66, 0, 0 },
-    { fn_2_2BF20, 65, 0, 7, 67, 0, 0 },
-    { fn_2_2BDA4, 66, 0, 7, 68, 0, 0 },
-    { fn_2_2BB34, 67, 0, 7, 69, 0, 0 },
-    { fn_2_2BB34, 68, 1, 7, 70, 0, 0 },
-    { fn_2_2BB34, 69, 2, 7, 71, 0, 0 },
-    { fn_2_2BB34, 70, 3, 7, 72, 0, 0 },
-    { fn_2_2BB34, 71, 4, 7, 73, 0, 0 },
-    { fn_2_2BB34, 72, 5, 7, 74, 0, 0 },
-    { fn_2_2BB34, 73, 6, 7, 75, 0, 0 },
-    { fn_2_2BB34, 74, 7, 7, 76, 0, 0 },
-    { fn_2_2BB34, 75, 8, 7, 77, 0, 0 },
-    { fn_2_2BB34, 76, 9, 7, 78, 0, 0 },
-    { fn_2_2B884, 77, 0, 7, 79, 0, 0 },
-    { fn_2_2B884, 78, 1, 7, 80, 0, 0 },
-    { fn_2_2B884, 79, 2, 7, 81, 0, 0 },
-    { fn_2_2B884, 80, 3, 7, 82, 0, 0 },
-    { fn_2_2B884, 81, 4, 7, 83, 0, 0 },
-    { fn_2_2B884, 82, 5, 7, 84, 0, 0 },
-    { fn_2_2B884, 83, 6, 7, 85, 0, 0 },
-    { fn_2_2B884, 84, 7, 7, 86, 0, 0 },
-    { fn_2_2B884, 85, 8, 7, 87, 0, 0 },
-    { fn_2_2B884, 86, 9, 7, 88, 0, 0 },
-    { fn_2_2B654, 87, 0, 7, 89, 0, 0 },
-    { fn_2_2B654, 88, 1, 7, 90, 0, 0 },
-    { fn_2_2B654, 89, 2, 7, 91, 0, 0 },
-    { fn_2_2B654, 90, 3, 7, 92, 0, 0 },
-    { fn_2_2B654, 91, 4, 7, 93, 0, 0 },
-    { fn_2_2B654, 92, 5, 7, 94, 0, 0 },
-    { fn_2_2B654, 93, 6, 7, 95, 0, 0 },
-    { fn_2_2B654, 94, 7, 7, 96, 0, 0 },
-    { fn_2_2B654, 95, 8, 7, 97, 0, 0 },
-    { fn_2_2B654, 96, 9, 7, 98, 0, 0 },
-    { fn_2_2B43C, 97, 0, 7, 99, 0, 0 },
-    { fn_2_2B43C, 98, 1, 7, 100, 0, 0 },
-    { fn_2_2B43C, 99, 2, 7, 101, 0, 0 },
-    { fn_2_2B43C, 100, 3, 7, 102, 0, 0 },
-    { fn_2_2B43C, 101, 4, 7, 103, 0, 0 },
-    { fn_2_2B43C, 102, 5, 7, 104, 0, 0 },
-    { fn_2_2B43C, 103, 6, 7, 105, 0, 0 },
-    { fn_2_2B43C, 104, 7, 7, 106, 0, 0 },
-    { fn_2_2B43C, 105, 8, 7, 107, 0, 0 },
-    { fn_2_2B43C, 106, 9, 7, 108, 0, 0 },
-    { fn_2_2B250, 107, 0, 7, 109, 0, 0 },
-    { fn_2_2B064, 108, 0, 7, 110, 0, 0 },
-    { fn_2_2AEDC, 109, 0, 7, 111, 0, 0 },
-    { fn_2_2AA8C, 110, 0, 7, 112, 0, 0 },
-    { fn_2_2A77C, 111, 0, 7, 113, 1, 0 },
-    { fn_2_2A338, 112, 0, 7, 114, 0, 0 },
+    { teamPicture_updateRoot, 1, 0, 6, 2, 0, 0 },
+    { teamPicture_updateElement4, 2, 0, 6, 3, 0, 0 },
+    { bowserUnlockPopup_updateRoot, 3, 0, 1, 4, 0, 0 },
+    { bowserUnlockPopup_updateElement196, 4, 0, 1, 5, 0, 0 },
+    { bowserUnlockPopup_updateText, 5, 0, 1, 6, 3, 0 },
+    { bowserCastleUnlockPopup_updateRoot, 6, 0, 2, 7, 0, 0 },
+    { bowserCastleUnlockPopup_updateElement196, 7, 0, 2, 8, 0, 0 },
+    { bowserCastleUnlockPopup_updateText, 8, 0, 2, 9, 0, 0 },
+    { characterUnlockPopup_updateRoot, 9, 0, 3, 10, 0, 0 },
+    { characterUnlockPopup_updateElement196, 10, 0, 3, 11, 0, 0 },
+    { characterUnlockPopup_updateText, 11, 0, 3, 12, 3, 0 },
+    { characterUnlockPopup_updateElement204, 12, 0, 3, 13, 0, 0 },
+    { characterUnlockPopup_updateCharacterIcon, 13, 0, 3, 14, 0, 0 },
+    { newSuperstarPopup_updateRoot, 14, 0, 4, 15, 0, 0 },
+    { newSuperstarPopup_updateElement196, 15, 0, 4, 16, 0, 0 },
+    { newSuperstarPopup_updateText, 16, 0, 4, 17, 3, 0 },
+    { newSuperstarPopup_updateElement204, 17, 0, 4, 18, 0, 0 },
+    { newSuperstarPopup_updateCharacterIcon, 18, 0, 4, 19, 0, 0 },
+    { difficultyUnlockPopup_updateRoot, 19, 0, 5, 20, 0, 0 },
+    { difficultyUnlockPopup_updateElement196, 20, 0, 5, 21, 0, 0 },
+    { difficultyUnlockPopup_updateText, 21, 0, 5, 22, 3, 0 },
+    { difficultyUnlockPopup_updateElement204, 22, 0, 5, 23, 0, 0 },
+    { difficultyUnlockPopup_updateDifficultyIcon, 23, 0, 5, 24, 0, 0 },
+    { teamPicture_updateElement6, 24, 0, 6, 25, 0, 0 },
+    { teamPicture_updateElement5, 25, 0, 6, 26, 0, 0 },
+    { teamPicture_updateGroupRoot, 26, 0, 6, 27, 0, 0 },
+    { teamPicture_updateElement2, 27, 0, 6, 28, 0, 0 },
+    { teamPicture_updateTeammate, 28, 0, 6, 62, 0, 0 },
+    { teamPicture_updateTeammate, 29, 1, 6, 61, 0, 0 },
+    { teamPicture_updateTeammate, 30, 2, 6, 60, 0, 0 },
+    { teamPicture_updateTeammate, 31, 3, 6, 59, 0, 0 },
+    { teamPicture_updateTeammate, 32, 4, 6, 58, 0, 0 },
+    { teamPicture_updateTeammate, 33, 5, 6, 57, 0, 0 },
+    { teamPicture_updateTeammate, 34, 6, 6, 56, 0, 0 },
+    { teamPicture_updateTeammate, 35, 7, 6, 55, 0, 0 },
+    { teamPicture_updateTeammate, 36, 8, 6, 54, 0, 0 },
+    { teamPicture_updateTeammate, 37, 9, 6, 53, 0, 0 },
+    { teamPicture_updateTeammate, 38, 10, 6, 52, 0, 0 },
+    { teamPicture_updateTeammate, 39, 11, 6, 51, 0, 0 },
+    { teamPicture_updateTeammate, 40, 12, 6, 50, 0, 0 },
+    { teamPicture_updateTeammate, 41, 13, 6, 49, 0, 0 },
+    { teamPicture_updateTeammate, 42, 14, 6, 48, 0, 0 },
+    { teamPicture_updateTeammate, 43, 15, 6, 47, 0, 0 },
+    { teamPicture_updateTeammate, 44, 16, 6, 46, 0, 0 },
+    { teamPicture_updateTeammate, 45, 17, 6, 45, 0, 0 },
+    { teamPicture_updateTeammate, 46, 18, 6, 44, 0, 0 },
+    { teamPicture_updateTeammate, 47, 19, 6, 43, 0, 0 },
+    { teamPicture_updateTeammate, 48, 20, 6, 42, 0, 0 },
+    { teamPicture_updateTeammate, 49, 21, 6, 41, 0, 0 },
+    { teamPicture_updateTeammate, 50, 22, 6, 40, 0, 0 },
+    { teamPicture_updateTeammate, 51, 23, 6, 39, 0, 0 },
+    { teamPicture_updateTeammate, 52, 24, 6, 38, 0, 0 },
+    { teamPicture_updateListCMember, 53, 0, 6, 37, 0, 0 },
+    { teamPicture_updateListCMember, 54, 1, 6, 36, 0, 0 },
+    { teamPicture_updateListCMember, 55, 2, 6, 35, 0, 0 },
+    { teamPicture_updateListCMember, 56, 3, 6, 34, 0, 0 },
+    { teamPicture_updateListCMember, 57, 4, 6, 33, 0, 0 },
+    { teamPicture_updateListBMember, 58, 0, 6, 32, 0, 0 },
+    { teamPicture_updateListBMember, 59, 1, 6, 31, 0, 0 },
+    { teamPicture_updateListBMember, 60, 2, 6, 30, 0, 0 },
+    { teamPicture_updateElement1, 61, 0, 6, 63, 0, 0 },
+    { starMissionPage_updateRoot, 62, 0, 7, 64, 0, 0 },
+    { starMissionPage_updateElement72, 63, 0, 7, 65, 0, 0 },
+    { starMissionPage_updateClassIcon, 64, 0, 7, 66, 0, 0 },
+    { starMissionPage_updateSelectedCompleteMark, 65, 0, 7, 67, 0, 0 },
+    { starMissionPage_updateGrid, 66, 0, 7, 68, 0, 0 },
+    { starMissionPage_updateStar, 67, 0, 7, 69, 0, 0 },
+    { starMissionPage_updateStar, 68, 1, 7, 70, 0, 0 },
+    { starMissionPage_updateStar, 69, 2, 7, 71, 0, 0 },
+    { starMissionPage_updateStar, 70, 3, 7, 72, 0, 0 },
+    { starMissionPage_updateStar, 71, 4, 7, 73, 0, 0 },
+    { starMissionPage_updateStar, 72, 5, 7, 74, 0, 0 },
+    { starMissionPage_updateStar, 73, 6, 7, 75, 0, 0 },
+    { starMissionPage_updateStar, 74, 7, 7, 76, 0, 0 },
+    { starMissionPage_updateStar, 75, 8, 7, 77, 0, 0 },
+    { starMissionPage_updateStar, 76, 9, 7, 78, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 77, 0, 7, 79, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 78, 1, 7, 80, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 79, 2, 7, 81, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 80, 3, 7, 82, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 81, 4, 7, 83, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 82, 5, 7, 84, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 83, 6, 7, 85, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 84, 7, 7, 86, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 85, 8, 7, 87, 0, 0 },
+    { starMissionPage_updateCompletedCursor, 86, 9, 7, 88, 0, 0 },
+    { starMissionPage_updateCompletedMark, 87, 0, 7, 89, 0, 0 },
+    { starMissionPage_updateCompletedMark, 88, 1, 7, 90, 0, 0 },
+    { starMissionPage_updateCompletedMark, 89, 2, 7, 91, 0, 0 },
+    { starMissionPage_updateCompletedMark, 90, 3, 7, 92, 0, 0 },
+    { starMissionPage_updateCompletedMark, 91, 4, 7, 93, 0, 0 },
+    { starMissionPage_updateCompletedMark, 92, 5, 7, 94, 0, 0 },
+    { starMissionPage_updateCompletedMark, 93, 6, 7, 95, 0, 0 },
+    { starMissionPage_updateCompletedMark, 94, 7, 7, 96, 0, 0 },
+    { starMissionPage_updateCompletedMark, 95, 8, 7, 97, 0, 0 },
+    { starMissionPage_updateCompletedMark, 96, 9, 7, 98, 0, 0 },
+    { starMissionPage_updateCursor, 97, 0, 7, 99, 0, 0 },
+    { starMissionPage_updateCursor, 98, 1, 7, 100, 0, 0 },
+    { starMissionPage_updateCursor, 99, 2, 7, 101, 0, 0 },
+    { starMissionPage_updateCursor, 100, 3, 7, 102, 0, 0 },
+    { starMissionPage_updateCursor, 101, 4, 7, 103, 0, 0 },
+    { starMissionPage_updateCursor, 102, 5, 7, 104, 0, 0 },
+    { starMissionPage_updateCursor, 103, 6, 7, 105, 0, 0 },
+    { starMissionPage_updateCursor, 104, 7, 7, 106, 0, 0 },
+    { starMissionPage_updateCursor, 105, 8, 7, 107, 0, 0 },
+    { starMissionPage_updateCursor, 106, 9, 7, 108, 0, 0 },
+    { starMissionPage_updateElement87, 107, 0, 7, 109, 0, 0 },
+    { starMissionPage_updateElement79, 108, 0, 7, 110, 0, 0 },
+    { starMissionPage_updateCharacterPicture, 109, 0, 7, 111, 0, 0 },
+    { starMissionPage_updateNameText, 110, 0, 7, 112, 0, 0 },
+    { starMissionPage_updateRankText, 111, 0, 7, 113, 1, 0 },
+    { starMissionPage_updateDescriptionText, 112, 0, 7, 114, 0, 0 },
     { fn_2_2A21C, 113, 0, 8, 115, 0, 0 },
-    { fn_2_2A068, 114, 0, 11, 118, 0, 0 },
-    { fn_2_29F18, 115, 0, 11, 119, 0, 0 },
-    { fn_2_29884, 116, 0, 11, 124, 0, 0 },
-    { fn_2_2926C, 117, 0, 11, 122, 0, 0 },
-    { fn_2_28EA0, 118, 0, 11, 123, 0, 0 },
-    { fn_2_28948, 119, 0, 11, 120, 0, 0 },
-    { fn_2_28D24, 120, 0, 11, 121, 0, 0 },
-    { fn_2_29F18, 121, 0, 11, 125, 1, 0 },
-    { fn_2_29884, 122, 0, 11, 130, 1, 0 },
-    { fn_2_2926C, 123, 0, 11, 128, 1, 0 },
-    { fn_2_28EA0, 124, 0, 11, 129, 1, 0 },
-    { fn_2_28948, 125, 0, 11, 126, 1, 0 },
-    { fn_2_28D24, 126, 0, 11, 127, 1, 0 },
-    { fn_2_29F18, 127, 0, 11, 131, 2, 0 },
-    { fn_2_29884, 128, 0, 11, 136, 2, 0 },
-    { fn_2_2926C, 129, 0, 11, 134, 2, 0 },
-    { fn_2_28EA0, 130, 0, 11, 135, 2, 0 },
-    { fn_2_28948, 131, 0, 11, 132, 2, 0 },
-    { fn_2_28D24, 132, 0, 11, 133, 2, 0 },
-    { fn_2_29F18, 133, 0, 11, 137, 3, 0 },
-    { fn_2_29884, 134, 0, 11, 142, 3, 0 },
-    { fn_2_2926C, 135, 0, 11, 140, 3, 0 },
-    { fn_2_28EA0, 136, 0, 11, 141, 3, 0 },
-    { fn_2_28948, 137, 0, 11, 138, 3, 0 },
-    { fn_2_28D24, 138, 0, 11, 139, 3, 0 },
-    { fn_2_29F18, 139, 0, 11, 143, 4, 0 },
-    { fn_2_29884, 140, 0, 11, 148, 4, 0 },
-    { fn_2_2926C, 141, 0, 11, 146, 4, 0 },
-    { fn_2_28EA0, 142, 0, 11, 147, 4, 0 },
-    { fn_2_28948, 143, 0, 11, 144, 4, 0 },
-    { fn_2_28D24, 144, 0, 11, 145, 4, 0 },
-    { fn_2_29F18, 145, 0, 11, 149, 5, 0 },
-    { fn_2_29884, 146, 0, 11, 154, 5, 0 },
-    { fn_2_2926C, 147, 0, 11, 152, 5, 0 },
-    { fn_2_28EA0, 148, 0, 11, 153, 5, 0 },
-    { fn_2_28948, 149, 0, 11, 150, 5, 0 },
-    { fn_2_28D24, 150, 0, 11, 151, 5, 0 },
-    { fn_2_29F18, 151, 0, 11, 155, 6, 0 },
-    { fn_2_29884, 152, 0, 11, 160, 6, 0 },
-    { fn_2_2926C, 153, 0, 11, 158, 6, 0 },
-    { fn_2_28EA0, 154, 0, 11, 159, 6, 0 },
-    { fn_2_28948, 155, 0, 11, 156, 6, 0 },
-    { fn_2_28D24, 156, 0, 11, 157, 6, 0 },
-    { fn_2_29F18, 157, 0, 11, 161, 7, 0 },
-    { fn_2_29884, 158, 0, 11, 166, 7, 0 },
-    { fn_2_2926C, 159, 0, 11, 164, 7, 0 },
-    { fn_2_28EA0, 160, 0, 11, 165, 7, 0 },
-    { fn_2_28948, 161, 0, 11, 162, 7, 0 },
-    { fn_2_28D24, 162, 0, 11, 163, 7, 0 },
-    { fn_2_29F18, 163, 0, 11, 167, 8, 0 },
-    { fn_2_29884, 164, 0, 11, 172, 8, 0 },
-    { fn_2_2926C, 165, 0, 11, 170, 8, 0 },
-    { fn_2_28EA0, 166, 0, 11, 171, 8, 0 },
-    { fn_2_28948, 167, 0, 11, 168, 8, 0 },
-    { fn_2_28D24, 168, 0, 11, 169, 8, 0 },
-    { fn_2_29F18, 169, 0, 11, 173, 9, 0 },
-    { fn_2_29884, 170, 0, 11, 178, 9, 0 },
-    { fn_2_2926C, 171, 0, 11, 176, 9, 0 },
-    { fn_2_28EA0, 172, 0, 11, 177, 9, 0 },
-    { fn_2_28948, 173, 0, 11, 174, 9, 0 },
-    { fn_2_28D24, 174, 0, 11, 175, 9, 0 },
-    { fn_2_29F18, 175, 0, 11, 179, 10, 0 },
-    { fn_2_29884, 176, 0, 11, 184, 10, 0 },
-    { fn_2_2926C, 177, 0, 11, 182, 10, 0 },
-    { fn_2_28EA0, 178, 0, 11, 183, 10, 0 },
-    { fn_2_28948, 179, 0, 11, 180, 10, 0 },
-    { fn_2_28D24, 180, 0, 11, 181, 10, 0 },
-    { fn_2_29F18, 181, 0, 11, 185, 11, 0 },
-    { fn_2_29884, 182, 0, 11, 190, 11, 0 },
-    { fn_2_2926C, 183, 0, 11, 188, 11, 0 },
-    { fn_2_28EA0, 184, 0, 11, 189, 11, 0 },
-    { fn_2_28948, 185, 0, 11, 186, 11, 0 },
-    { fn_2_28D24, 186, 0, 11, 187, 11, 0 },
-    { fn_2_29F18, 187, 0, 11, 191, 12, 0 },
-    { fn_2_29884, 188, 0, 11, 196, 12, 0 },
-    { fn_2_2926C, 189, 0, 11, 194, 12, 0 },
-    { fn_2_28EA0, 190, 0, 11, 195, 12, 0 },
-    { fn_2_28948, 191, 0, 11, 192, 12, 0 },
-    { fn_2_28D24, 192, 0, 11, 193, 12, 0 },
-    { fn_2_29F18, 193, 0, 11, 197, 13, 0 },
-    { fn_2_29884, 194, 0, 11, 202, 13, 0 },
-    { fn_2_2926C, 195, 0, 11, 200, 13, 0 },
-    { fn_2_28EA0, 196, 0, 11, 201, 13, 0 },
-    { fn_2_28948, 197, 0, 11, 198, 13, 0 },
-    { fn_2_28D24, 198, 0, 11, 199, 13, 0 },
-    { fn_2_29F18, 199, 0, 11, 203, 14, 0 },
-    { fn_2_29884, 200, 0, 11, 208, 14, 0 },
-    { fn_2_2926C, 201, 0, 11, 206, 14, 0 },
-    { fn_2_28EA0, 202, 0, 11, 207, 14, 0 },
-    { fn_2_28948, 203, 0, 11, 204, 14, 0 },
-    { fn_2_28D24, 204, 0, 11, 205, 14, 0 },
-    { fn_2_29F18, 205, 0, 11, 209, 15, 0 },
-    { fn_2_29884, 206, 0, 11, 214, 15, 0 },
-    { fn_2_2926C, 207, 0, 11, 212, 15, 0 },
-    { fn_2_28EA0, 208, 0, 11, 213, 15, 0 },
-    { fn_2_28948, 209, 0, 11, 210, 15, 0 },
-    { fn_2_28D24, 210, 0, 11, 211, 15, 0 },
-    { fn_2_29F18, 211, 0, 11, 215, 16, 0 },
-    { fn_2_29884, 212, 0, 11, 220, 16, 0 },
-    { fn_2_2926C, 213, 0, 11, 218, 16, 0 },
-    { fn_2_28EA0, 214, 0, 11, 219, 16, 0 },
-    { fn_2_28948, 215, 0, 11, 216, 16, 0 },
-    { fn_2_28D24, 216, 0, 11, 217, 16, 0 },
-    { fn_2_29F18, 217, 0, 11, 221, 17, 0 },
-    { fn_2_29884, 218, 0, 11, 226, 17, 0 },
-    { fn_2_2926C, 219, 0, 11, 224, 17, 0 },
-    { fn_2_28EA0, 220, 0, 11, 225, 17, 0 },
-    { fn_2_28948, 221, 0, 11, 222, 17, 0 },
-    { fn_2_28D24, 222, 0, 11, 223, 17, 0 },
-    { fn_2_29F18, 223, 0, 11, 227, 18, 0 },
-    { fn_2_29884, 224, 0, 11, 232, 18, 0 },
-    { fn_2_2926C, 225, 0, 11, 230, 18, 0 },
-    { fn_2_28EA0, 226, 0, 11, 231, 18, 0 },
-    { fn_2_28948, 227, 0, 11, 228, 18, 0 },
-    { fn_2_28D24, 228, 0, 11, 229, 18, 0 },
-    { fn_2_29F18, 229, 0, 11, 233, 19, 0 },
-    { fn_2_29884, 230, 0, 11, 238, 19, 0 },
-    { fn_2_2926C, 231, 0, 11, 236, 19, 0 },
-    { fn_2_28EA0, 232, 0, 11, 237, 19, 0 },
-    { fn_2_28948, 233, 0, 11, 234, 19, 0 },
-    { fn_2_28D24, 234, 0, 11, 235, 19, 0 },
-    { fn_2_29F18, 235, 0, 11, 239, 20, 0 },
-    { fn_2_29884, 236, 0, 11, 244, 20, 0 },
-    { fn_2_2926C, 237, 0, 11, 242, 20, 0 },
-    { fn_2_28EA0, 238, 0, 11, 243, 20, 0 },
-    { fn_2_28948, 239, 0, 11, 240, 20, 0 },
-    { fn_2_28D24, 240, 0, 11, 241, 20, 0 },
-    { fn_2_29F18, 241, 0, 11, 245, 21, 0 },
-    { fn_2_29884, 242, 0, 11, 250, 21, 0 },
-    { fn_2_2926C, 243, 0, 11, 248, 21, 0 },
-    { fn_2_28EA0, 244, 0, 11, 249, 21, 0 },
-    { fn_2_28948, 245, 0, 11, 246, 21, 0 },
-    { fn_2_28D24, 246, 0, 11, 247, 21, 0 },
-    { fn_2_29F18, 247, 0, 11, 251, 22, 0 },
-    { fn_2_29884, 248, 0, 11, 256, 22, 0 },
-    { fn_2_2926C, 249, 0, 11, 254, 22, 0 },
-    { fn_2_28EA0, 250, 0, 11, 255, 22, 0 },
-    { fn_2_28948, 251, 0, 11, 252, 22, 0 },
-    { fn_2_28D24, 252, 0, 11, 253, 22, 0 },
-    { fn_2_29F18, 253, 0, 11, 257, 23, 0 },
-    { fn_2_29884, 254, 0, 11, 262, 23, 0 },
-    { fn_2_2926C, 255, 0, 11, 260, 23, 0 },
-    { fn_2_28EA0, 256, 0, 11, 261, 23, 0 },
-    { fn_2_28948, 257, 0, 11, 258, 23, 0 },
-    { fn_2_28D24, 258, 0, 11, 259, 23, 0 },
-    { fn_2_29F18, 259, 0, 11, 263, 24, 0 },
-    { fn_2_29884, 260, 0, 11, 268, 24, 0 },
-    { fn_2_2926C, 261, 0, 11, 266, 24, 0 },
-    { fn_2_28EA0, 262, 0, 11, 267, 24, 0 },
-    { fn_2_28948, 263, 0, 11, 264, 24, 0 },
-    { fn_2_28D24, 264, 0, 11, 265, 24, 0 },
-    { fn_2_29F18, 265, 0, 11, 269, 25, 0 },
-    { fn_2_29884, 266, 0, 11, 274, 25, 0 },
-    { fn_2_2926C, 267, 0, 11, 272, 25, 0 },
-    { fn_2_28EA0, 268, 0, 11, 273, 25, 0 },
-    { fn_2_28948, 269, 0, 11, 270, 25, 0 },
-    { fn_2_28D24, 270, 0, 11, 271, 25, 0 },
-    { fn_2_29F18, 271, 0, 11, 275, 26, 0 },
-    { fn_2_29884, 272, 0, 11, 280, 26, 0 },
-    { fn_2_2926C, 273, 0, 11, 278, 26, 0 },
-    { fn_2_28EA0, 274, 0, 11, 279, 26, 0 },
-    { fn_2_28948, 275, 0, 11, 276, 26, 0 },
-    { fn_2_28D24, 276, 0, 11, 277, 26, 0 },
-    { fn_2_29F18, 277, 0, 11, 281, 27, 0 },
-    { fn_2_29884, 278, 0, 11, 286, 27, 0 },
-    { fn_2_2926C, 279, 0, 11, 284, 27, 0 },
-    { fn_2_28EA0, 280, 0, 11, 285, 27, 0 },
-    { fn_2_28948, 281, 0, 11, 282, 27, 0 },
-    { fn_2_28D24, 282, 0, 11, 283, 27, 0 },
-    { fn_2_29F18, 283, 0, 11, 287, 28, 0 },
-    { fn_2_29884, 284, 0, 11, 292, 28, 0 },
-    { fn_2_2926C, 285, 0, 11, 290, 28, 0 },
-    { fn_2_28EA0, 286, 0, 11, 291, 28, 0 },
-    { fn_2_28948, 287, 0, 11, 288, 28, 0 },
-    { fn_2_28D24, 288, 0, 11, 289, 28, 0 },
-    { fn_2_29F18, 289, 0, 11, 293, 29, 0 },
-    { fn_2_29884, 290, 0, 11, 298, 29, 0 },
-    { fn_2_2926C, 291, 0, 11, 296, 29, 0 },
-    { fn_2_28EA0, 292, 0, 11, 297, 29, 0 },
-    { fn_2_28948, 293, 0, 11, 294, 29, 0 },
-    { fn_2_28D24, 294, 0, 11, 295, 29, 0 },
-    { fn_2_29F18, 295, 0, 11, 299, 30, 0 },
-    { fn_2_29884, 296, 0, 11, 304, 30, 0 },
-    { fn_2_2926C, 297, 0, 11, 302, 30, 0 },
-    { fn_2_28EA0, 298, 0, 11, 303, 30, 0 },
-    { fn_2_28948, 299, 0, 11, 300, 30, 0 },
-    { fn_2_28D24, 300, 0, 11, 301, 30, 0 },
-    { fn_2_29F18, 301, 0, 11, 305, 31, 0 },
-    { fn_2_29884, 302, 0, 11, 310, 31, 0 },
-    { fn_2_2926C, 303, 0, 11, 308, 31, 0 },
-    { fn_2_28EA0, 304, 0, 11, 309, 31, 0 },
-    { fn_2_28948, 305, 0, 11, 306, 31, 0 },
-    { fn_2_28D24, 306, 0, 11, 307, 31, 0 },
-    { fn_2_28794, 307, 0, 12, 116, 0, 0 },
-    { fn_2_284B0, 308, 0, 12, 117, 32, 0 },
-    { fn_2_2835C, 309, 0, 9, 311, 0, 0 },
-    { fn_2_28224, 310, 0, 9, 312, 0, 0 },
-    { fn_2_28090, 311, 0, 9, 313, 0, 0 },
-    { fn_2_26684, 312, 0, 6, 29, 0, 0 },
-    { fn_2_262D0, 313, 0, 6, 314, 0, 0 },
+    { matchResultRoster_updateRoot, 114, 0, 11, 118, 0, 0 },
+    { matchResultRoster_updateSlot, 115, 0, 11, 119, 0, 0 },
+    { matchResultRoster_updateCharacterIcon, 116, 0, 11, 124, 0, 0 },
+    { matchResultRoster_updateBadge, 117, 0, 11, 122, 0, 0 },
+    { matchResultRoster_updateNewStarBadge, 118, 0, 11, 123, 0, 0 },
+    { matchResultRoster_updateCursor, 119, 0, 11, 120, 0, 0 },
+    { matchResultRoster_updatePlate, 120, 0, 11, 121, 0, 0 },
+    { matchResultRoster_updateSlot, 121, 0, 11, 125, 1, 0 },
+    { matchResultRoster_updateCharacterIcon, 122, 0, 11, 130, 1, 0 },
+    { matchResultRoster_updateBadge, 123, 0, 11, 128, 1, 0 },
+    { matchResultRoster_updateNewStarBadge, 124, 0, 11, 129, 1, 0 },
+    { matchResultRoster_updateCursor, 125, 0, 11, 126, 1, 0 },
+    { matchResultRoster_updatePlate, 126, 0, 11, 127, 1, 0 },
+    { matchResultRoster_updateSlot, 127, 0, 11, 131, 2, 0 },
+    { matchResultRoster_updateCharacterIcon, 128, 0, 11, 136, 2, 0 },
+    { matchResultRoster_updateBadge, 129, 0, 11, 134, 2, 0 },
+    { matchResultRoster_updateNewStarBadge, 130, 0, 11, 135, 2, 0 },
+    { matchResultRoster_updateCursor, 131, 0, 11, 132, 2, 0 },
+    { matchResultRoster_updatePlate, 132, 0, 11, 133, 2, 0 },
+    { matchResultRoster_updateSlot, 133, 0, 11, 137, 3, 0 },
+    { matchResultRoster_updateCharacterIcon, 134, 0, 11, 142, 3, 0 },
+    { matchResultRoster_updateBadge, 135, 0, 11, 140, 3, 0 },
+    { matchResultRoster_updateNewStarBadge, 136, 0, 11, 141, 3, 0 },
+    { matchResultRoster_updateCursor, 137, 0, 11, 138, 3, 0 },
+    { matchResultRoster_updatePlate, 138, 0, 11, 139, 3, 0 },
+    { matchResultRoster_updateSlot, 139, 0, 11, 143, 4, 0 },
+    { matchResultRoster_updateCharacterIcon, 140, 0, 11, 148, 4, 0 },
+    { matchResultRoster_updateBadge, 141, 0, 11, 146, 4, 0 },
+    { matchResultRoster_updateNewStarBadge, 142, 0, 11, 147, 4, 0 },
+    { matchResultRoster_updateCursor, 143, 0, 11, 144, 4, 0 },
+    { matchResultRoster_updatePlate, 144, 0, 11, 145, 4, 0 },
+    { matchResultRoster_updateSlot, 145, 0, 11, 149, 5, 0 },
+    { matchResultRoster_updateCharacterIcon, 146, 0, 11, 154, 5, 0 },
+    { matchResultRoster_updateBadge, 147, 0, 11, 152, 5, 0 },
+    { matchResultRoster_updateNewStarBadge, 148, 0, 11, 153, 5, 0 },
+    { matchResultRoster_updateCursor, 149, 0, 11, 150, 5, 0 },
+    { matchResultRoster_updatePlate, 150, 0, 11, 151, 5, 0 },
+    { matchResultRoster_updateSlot, 151, 0, 11, 155, 6, 0 },
+    { matchResultRoster_updateCharacterIcon, 152, 0, 11, 160, 6, 0 },
+    { matchResultRoster_updateBadge, 153, 0, 11, 158, 6, 0 },
+    { matchResultRoster_updateNewStarBadge, 154, 0, 11, 159, 6, 0 },
+    { matchResultRoster_updateCursor, 155, 0, 11, 156, 6, 0 },
+    { matchResultRoster_updatePlate, 156, 0, 11, 157, 6, 0 },
+    { matchResultRoster_updateSlot, 157, 0, 11, 161, 7, 0 },
+    { matchResultRoster_updateCharacterIcon, 158, 0, 11, 166, 7, 0 },
+    { matchResultRoster_updateBadge, 159, 0, 11, 164, 7, 0 },
+    { matchResultRoster_updateNewStarBadge, 160, 0, 11, 165, 7, 0 },
+    { matchResultRoster_updateCursor, 161, 0, 11, 162, 7, 0 },
+    { matchResultRoster_updatePlate, 162, 0, 11, 163, 7, 0 },
+    { matchResultRoster_updateSlot, 163, 0, 11, 167, 8, 0 },
+    { matchResultRoster_updateCharacterIcon, 164, 0, 11, 172, 8, 0 },
+    { matchResultRoster_updateBadge, 165, 0, 11, 170, 8, 0 },
+    { matchResultRoster_updateNewStarBadge, 166, 0, 11, 171, 8, 0 },
+    { matchResultRoster_updateCursor, 167, 0, 11, 168, 8, 0 },
+    { matchResultRoster_updatePlate, 168, 0, 11, 169, 8, 0 },
+    { matchResultRoster_updateSlot, 169, 0, 11, 173, 9, 0 },
+    { matchResultRoster_updateCharacterIcon, 170, 0, 11, 178, 9, 0 },
+    { matchResultRoster_updateBadge, 171, 0, 11, 176, 9, 0 },
+    { matchResultRoster_updateNewStarBadge, 172, 0, 11, 177, 9, 0 },
+    { matchResultRoster_updateCursor, 173, 0, 11, 174, 9, 0 },
+    { matchResultRoster_updatePlate, 174, 0, 11, 175, 9, 0 },
+    { matchResultRoster_updateSlot, 175, 0, 11, 179, 10, 0 },
+    { matchResultRoster_updateCharacterIcon, 176, 0, 11, 184, 10, 0 },
+    { matchResultRoster_updateBadge, 177, 0, 11, 182, 10, 0 },
+    { matchResultRoster_updateNewStarBadge, 178, 0, 11, 183, 10, 0 },
+    { matchResultRoster_updateCursor, 179, 0, 11, 180, 10, 0 },
+    { matchResultRoster_updatePlate, 180, 0, 11, 181, 10, 0 },
+    { matchResultRoster_updateSlot, 181, 0, 11, 185, 11, 0 },
+    { matchResultRoster_updateCharacterIcon, 182, 0, 11, 190, 11, 0 },
+    { matchResultRoster_updateBadge, 183, 0, 11, 188, 11, 0 },
+    { matchResultRoster_updateNewStarBadge, 184, 0, 11, 189, 11, 0 },
+    { matchResultRoster_updateCursor, 185, 0, 11, 186, 11, 0 },
+    { matchResultRoster_updatePlate, 186, 0, 11, 187, 11, 0 },
+    { matchResultRoster_updateSlot, 187, 0, 11, 191, 12, 0 },
+    { matchResultRoster_updateCharacterIcon, 188, 0, 11, 196, 12, 0 },
+    { matchResultRoster_updateBadge, 189, 0, 11, 194, 12, 0 },
+    { matchResultRoster_updateNewStarBadge, 190, 0, 11, 195, 12, 0 },
+    { matchResultRoster_updateCursor, 191, 0, 11, 192, 12, 0 },
+    { matchResultRoster_updatePlate, 192, 0, 11, 193, 12, 0 },
+    { matchResultRoster_updateSlot, 193, 0, 11, 197, 13, 0 },
+    { matchResultRoster_updateCharacterIcon, 194, 0, 11, 202, 13, 0 },
+    { matchResultRoster_updateBadge, 195, 0, 11, 200, 13, 0 },
+    { matchResultRoster_updateNewStarBadge, 196, 0, 11, 201, 13, 0 },
+    { matchResultRoster_updateCursor, 197, 0, 11, 198, 13, 0 },
+    { matchResultRoster_updatePlate, 198, 0, 11, 199, 13, 0 },
+    { matchResultRoster_updateSlot, 199, 0, 11, 203, 14, 0 },
+    { matchResultRoster_updateCharacterIcon, 200, 0, 11, 208, 14, 0 },
+    { matchResultRoster_updateBadge, 201, 0, 11, 206, 14, 0 },
+    { matchResultRoster_updateNewStarBadge, 202, 0, 11, 207, 14, 0 },
+    { matchResultRoster_updateCursor, 203, 0, 11, 204, 14, 0 },
+    { matchResultRoster_updatePlate, 204, 0, 11, 205, 14, 0 },
+    { matchResultRoster_updateSlot, 205, 0, 11, 209, 15, 0 },
+    { matchResultRoster_updateCharacterIcon, 206, 0, 11, 214, 15, 0 },
+    { matchResultRoster_updateBadge, 207, 0, 11, 212, 15, 0 },
+    { matchResultRoster_updateNewStarBadge, 208, 0, 11, 213, 15, 0 },
+    { matchResultRoster_updateCursor, 209, 0, 11, 210, 15, 0 },
+    { matchResultRoster_updatePlate, 210, 0, 11, 211, 15, 0 },
+    { matchResultRoster_updateSlot, 211, 0, 11, 215, 16, 0 },
+    { matchResultRoster_updateCharacterIcon, 212, 0, 11, 220, 16, 0 },
+    { matchResultRoster_updateBadge, 213, 0, 11, 218, 16, 0 },
+    { matchResultRoster_updateNewStarBadge, 214, 0, 11, 219, 16, 0 },
+    { matchResultRoster_updateCursor, 215, 0, 11, 216, 16, 0 },
+    { matchResultRoster_updatePlate, 216, 0, 11, 217, 16, 0 },
+    { matchResultRoster_updateSlot, 217, 0, 11, 221, 17, 0 },
+    { matchResultRoster_updateCharacterIcon, 218, 0, 11, 226, 17, 0 },
+    { matchResultRoster_updateBadge, 219, 0, 11, 224, 17, 0 },
+    { matchResultRoster_updateNewStarBadge, 220, 0, 11, 225, 17, 0 },
+    { matchResultRoster_updateCursor, 221, 0, 11, 222, 17, 0 },
+    { matchResultRoster_updatePlate, 222, 0, 11, 223, 17, 0 },
+    { matchResultRoster_updateSlot, 223, 0, 11, 227, 18, 0 },
+    { matchResultRoster_updateCharacterIcon, 224, 0, 11, 232, 18, 0 },
+    { matchResultRoster_updateBadge, 225, 0, 11, 230, 18, 0 },
+    { matchResultRoster_updateNewStarBadge, 226, 0, 11, 231, 18, 0 },
+    { matchResultRoster_updateCursor, 227, 0, 11, 228, 18, 0 },
+    { matchResultRoster_updatePlate, 228, 0, 11, 229, 18, 0 },
+    { matchResultRoster_updateSlot, 229, 0, 11, 233, 19, 0 },
+    { matchResultRoster_updateCharacterIcon, 230, 0, 11, 238, 19, 0 },
+    { matchResultRoster_updateBadge, 231, 0, 11, 236, 19, 0 },
+    { matchResultRoster_updateNewStarBadge, 232, 0, 11, 237, 19, 0 },
+    { matchResultRoster_updateCursor, 233, 0, 11, 234, 19, 0 },
+    { matchResultRoster_updatePlate, 234, 0, 11, 235, 19, 0 },
+    { matchResultRoster_updateSlot, 235, 0, 11, 239, 20, 0 },
+    { matchResultRoster_updateCharacterIcon, 236, 0, 11, 244, 20, 0 },
+    { matchResultRoster_updateBadge, 237, 0, 11, 242, 20, 0 },
+    { matchResultRoster_updateNewStarBadge, 238, 0, 11, 243, 20, 0 },
+    { matchResultRoster_updateCursor, 239, 0, 11, 240, 20, 0 },
+    { matchResultRoster_updatePlate, 240, 0, 11, 241, 20, 0 },
+    { matchResultRoster_updateSlot, 241, 0, 11, 245, 21, 0 },
+    { matchResultRoster_updateCharacterIcon, 242, 0, 11, 250, 21, 0 },
+    { matchResultRoster_updateBadge, 243, 0, 11, 248, 21, 0 },
+    { matchResultRoster_updateNewStarBadge, 244, 0, 11, 249, 21, 0 },
+    { matchResultRoster_updateCursor, 245, 0, 11, 246, 21, 0 },
+    { matchResultRoster_updatePlate, 246, 0, 11, 247, 21, 0 },
+    { matchResultRoster_updateSlot, 247, 0, 11, 251, 22, 0 },
+    { matchResultRoster_updateCharacterIcon, 248, 0, 11, 256, 22, 0 },
+    { matchResultRoster_updateBadge, 249, 0, 11, 254, 22, 0 },
+    { matchResultRoster_updateNewStarBadge, 250, 0, 11, 255, 22, 0 },
+    { matchResultRoster_updateCursor, 251, 0, 11, 252, 22, 0 },
+    { matchResultRoster_updatePlate, 252, 0, 11, 253, 22, 0 },
+    { matchResultRoster_updateSlot, 253, 0, 11, 257, 23, 0 },
+    { matchResultRoster_updateCharacterIcon, 254, 0, 11, 262, 23, 0 },
+    { matchResultRoster_updateBadge, 255, 0, 11, 260, 23, 0 },
+    { matchResultRoster_updateNewStarBadge, 256, 0, 11, 261, 23, 0 },
+    { matchResultRoster_updateCursor, 257, 0, 11, 258, 23, 0 },
+    { matchResultRoster_updatePlate, 258, 0, 11, 259, 23, 0 },
+    { matchResultRoster_updateSlot, 259, 0, 11, 263, 24, 0 },
+    { matchResultRoster_updateCharacterIcon, 260, 0, 11, 268, 24, 0 },
+    { matchResultRoster_updateBadge, 261, 0, 11, 266, 24, 0 },
+    { matchResultRoster_updateNewStarBadge, 262, 0, 11, 267, 24, 0 },
+    { matchResultRoster_updateCursor, 263, 0, 11, 264, 24, 0 },
+    { matchResultRoster_updatePlate, 264, 0, 11, 265, 24, 0 },
+    { matchResultRoster_updateSlot, 265, 0, 11, 269, 25, 0 },
+    { matchResultRoster_updateCharacterIcon, 266, 0, 11, 274, 25, 0 },
+    { matchResultRoster_updateBadge, 267, 0, 11, 272, 25, 0 },
+    { matchResultRoster_updateNewStarBadge, 268, 0, 11, 273, 25, 0 },
+    { matchResultRoster_updateCursor, 269, 0, 11, 270, 25, 0 },
+    { matchResultRoster_updatePlate, 270, 0, 11, 271, 25, 0 },
+    { matchResultRoster_updateSlot, 271, 0, 11, 275, 26, 0 },
+    { matchResultRoster_updateCharacterIcon, 272, 0, 11, 280, 26, 0 },
+    { matchResultRoster_updateBadge, 273, 0, 11, 278, 26, 0 },
+    { matchResultRoster_updateNewStarBadge, 274, 0, 11, 279, 26, 0 },
+    { matchResultRoster_updateCursor, 275, 0, 11, 276, 26, 0 },
+    { matchResultRoster_updatePlate, 276, 0, 11, 277, 26, 0 },
+    { matchResultRoster_updateSlot, 277, 0, 11, 281, 27, 0 },
+    { matchResultRoster_updateCharacterIcon, 278, 0, 11, 286, 27, 0 },
+    { matchResultRoster_updateBadge, 279, 0, 11, 284, 27, 0 },
+    { matchResultRoster_updateNewStarBadge, 280, 0, 11, 285, 27, 0 },
+    { matchResultRoster_updateCursor, 281, 0, 11, 282, 27, 0 },
+    { matchResultRoster_updatePlate, 282, 0, 11, 283, 27, 0 },
+    { matchResultRoster_updateSlot, 283, 0, 11, 287, 28, 0 },
+    { matchResultRoster_updateCharacterIcon, 284, 0, 11, 292, 28, 0 },
+    { matchResultRoster_updateBadge, 285, 0, 11, 290, 28, 0 },
+    { matchResultRoster_updateNewStarBadge, 286, 0, 11, 291, 28, 0 },
+    { matchResultRoster_updateCursor, 287, 0, 11, 288, 28, 0 },
+    { matchResultRoster_updatePlate, 288, 0, 11, 289, 28, 0 },
+    { matchResultRoster_updateSlot, 289, 0, 11, 293, 29, 0 },
+    { matchResultRoster_updateCharacterIcon, 290, 0, 11, 298, 29, 0 },
+    { matchResultRoster_updateBadge, 291, 0, 11, 296, 29, 0 },
+    { matchResultRoster_updateNewStarBadge, 292, 0, 11, 297, 29, 0 },
+    { matchResultRoster_updateCursor, 293, 0, 11, 294, 29, 0 },
+    { matchResultRoster_updatePlate, 294, 0, 11, 295, 29, 0 },
+    { matchResultRoster_updateSlot, 295, 0, 11, 299, 30, 0 },
+    { matchResultRoster_updateCharacterIcon, 296, 0, 11, 304, 30, 0 },
+    { matchResultRoster_updateBadge, 297, 0, 11, 302, 30, 0 },
+    { matchResultRoster_updateNewStarBadge, 298, 0, 11, 303, 30, 0 },
+    { matchResultRoster_updateCursor, 299, 0, 11, 300, 30, 0 },
+    { matchResultRoster_updatePlate, 300, 0, 11, 301, 30, 0 },
+    { matchResultRoster_updateSlot, 301, 0, 11, 305, 31, 0 },
+    { matchResultRoster_updateCharacterIcon, 302, 0, 11, 310, 31, 0 },
+    { matchResultRoster_updateBadge, 303, 0, 11, 308, 31, 0 },
+    { matchResultRoster_updateNewStarBadge, 304, 0, 11, 309, 31, 0 },
+    { matchResultRoster_updateCursor, 305, 0, 11, 306, 31, 0 },
+    { matchResultRoster_updatePlate, 306, 0, 11, 307, 31, 0 },
+    { matchResultRoster_updateButtonRoot, 307, 0, 12, 116, 0, 0 },
+    { matchResultRoster_updateOkButton, 308, 0, 12, 117, 32, 0 },
+    { matchResultHeader_updateRoot, 309, 0, 9, 311, 0, 0 },
+    { matchResultHeader_updateElement61, 310, 0, 9, 312, 0, 0 },
+    { matchResultHeader_updateTitleIcon, 311, 0, 9, 313, 0, 0 },
+    { teamPicture_updateElement9, 312, 0, 6, 29, 0, 0 },
+    { teamPicture_updateClearMark, 313, 0, 6, 314, 0, 0 },
 };
 
-UIRecordDescriptor lbl_2_data_1048C[3] = {
+UIRecordDescriptor challengeEndingOverlayUILayout[3] = {
     {0, US_JP(291, 287), {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 3, {0}, 0xFFFFFFFF, 0, 8, UI_NO_PARENT, 0x18, {0}, 0, 0},
     {UI_DESC_END},
 };
 
-MenuRowDef lbl_2_data_104EC[2] = {
+MenuEntryDef challengeEndingOverlayMenuEntries[2] = {
     { fn_2_25D6C, 0, 0, 1, 0, 0, 0 },
-    { fn_2_25A48, 2, 0, 1, 1, 0, 0 },
+    { challengeEndingOverlay_updateElement, 2, 0, 1, 1, 0, 0 },
 };
 
-s16 lbl_2_data_1050C[4][6] = {
+s16 challengeEndingOverlayElements[4][6] = {
     { 3, 8, 4, 3, 2, 3 },
     { 2, 7, 3, 2, 1, 2 },
     { 5, 10, 6, 5, 4, 5 },
     { 4, 9, 5, 4, 3, 4 },
 };
 
-s16 lbl_2_data_1053C[4][6] = {
+s16 challengeEndingOverlayHoldFrames[4][6] = {
     { 140, 140, 140, 140, 140, 140 },
     { 140, 140, 140, 140, 140, 140 },
     { 140, 140, 140, 140, 140, 140 },
     { 140, 140, 140, 140, 140, 140 },
 };
 
-s16 lbl_2_data_1056C[4][6] = {
+s16 challengeEndingOverlayCloseFrames[4][6] = {
     { 141, 141, 141, 141, 141, 141 },
     { 141, 141, 141, 141, 141, 141 },
     { 141, 141, 141, 141, 141, 141 },
     { 141, 141, 141, 141, 141, 141 },
 };
 
-UIRecordDescriptor lbl_2_data_1059C[3] = {
+UIRecordDescriptor challengeCreditsUILayout[3] = {
     {0, US_JP(291, 287), {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, US_JP(100, 89), {0}, 0xFFFFFFFF, 0, 8, UI_NO_PARENT, 0x17, {0}, 0, 0},
     {UI_DESC_END},
 };
 
-MenuRowDef lbl_2_data_105FC[2] = {
+MenuEntryDef challengeCreditsMenuEntries[2] = {
     { fn_2_25A1C, 0, 0, 1, 0, 0, 0 },
-    { fn_2_2587C, 1, 0, 1, 1, 0, 0 },
+    { challengeCredits_updateElement, 1, 0, 1, 1, 0, 0 },
 };
 
-UIRecordDescriptor lbl_2_data_1061C[9] = {
+UIRecordDescriptor challengeMovieUILayout[9] = {
     {0, 196, {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, US_JP(291, 287), {0}, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 1, {0}, 0xFFFFFFFF, 0, 19, UI_NO_PARENT, 0x17, {0}, 0, 0},
@@ -2142,159 +2114,109 @@ UIRecordDescriptor lbl_2_data_1061C[9] = {
     {UI_DESC_END},
 };
 
-MenuRowDef lbl_2_data_1073C[8] = {
+MenuEntryDef challengeMovieMenuEntries[8] = {
     { fn_2_25850, 0, 0, 0, 0, 0, 0 },
     { fn_2_2577C, 1, 0, 0, 1, 0, 0 },
-    { fn_2_25524, 2, 0, 1, 2, 0, 0 },
-    { fn_2_25524, 3, 1, 1, 3, 0, 0 },
-    { fn_2_25524, 4, 2, 1, 4, 0, 0 },
+    { challengeMovie_updateRow, 2, 0, 1, 2, 0, 0 },
+    { challengeMovie_updateRow, 3, 1, 1, 3, 0, 0 },
+    { challengeMovie_updateRow, 4, 2, 1, 4, 0, 0 },
     { fn_2_253B0, 5, 0, 3, 5, 0, 0 },
-    { fn_2_25200, 6, 0, 4, 6, 0, 0 },
-    { fn_2_25050, 7, 0, 5, 7, 1, 0 },
+    { challengeMovie_updateCaption4, 6, 0, 4, 6, 0, 0 },
+    { challengeMovie_updateCaption5, 7, 0, 5, 7, 1, 0 },
 };
 
-s16 lbl_2_data_107BC[4] = { 10, 410, 800, 0 };
+s16 challengeMovieRowEndFrames[4] = { 10, 410, 800, 0 };
 
 GXColor lbl_2_data_107C4 = { 0x11, 0x77, 0x55, 0x00 };
 
-GXColor lbl_2_data_107C8 = { 0x00, 0x00, 0x00, 0x00 };
+GXColor challengeBlackClearColor = { 0x00, 0x00, 0x00, 0x00 };
 
-extern u8 *largeMenuTable;
-extern u8 *smallMenuTable;
+extern LargeMenuTable *largeMenuTable;
+extern SmallMenuTable *smallMenuTable;
 extern int rand(void);
 extern void *memcpy(void *dst, const void *src, u32 n);
-extern void fn_2_6AE08(void);
-extern void fn_2_90538(void);
-extern void fn_2_46ADC(void);
-extern void fn_2_467FC(void);
-extern void fn_2_42EB0(void);
-extern void fn_2_432EC(void);
+extern void challenge_initCharacterTrackers(void);
+extern void challenge_resetRecruits(void);
+extern void challenge_showSecretMapMissions(void);
+extern void challenge_showMissionsByStarCount(void);
 
-enum {
-    MAP_NODE_STATE = 3,
-    MAP_NODE_EVENT_KIND = 4,
-    MAP_NODE_CAPTAIN = 5,
-    MAP_NODE_BYTE_6 = 6,
-    MAP_NODE_BYTE_8 = 8,
-    MAP_NODE_SIZE = 10
-};
-#define MAP_FIELD(i, field) (challengeState->_40EE[(i) * MAP_NODE_SIZE + (field)])
-
-#define CHALLENGE_BYTE(offset) (((u8 *)challengeState)[offset])
-#define CHALLENGE_S8(offset) (((s8 *)challengeState)[offset])
-#define CHALLENGE_S16(offset) (*(s16 *)((u8 *)challengeState + (offset)))
-void fn_2_53F04(void *arg0);
-void fn_2_5400C(void);
-void fn_2_53CEC(void *arg0);
 
 void addSceneElements(void *arg0, void *arg1);
-void fn_2_53F88(void *arg0);
-void fn_2_54120(void);
-void fn_2_53DF8(void *arg0);
 void removeSceneElements(void *arg0);
 extern u8 cardCheck[];
-void fn_8003BF54(int a, int b, int c, int d, int e, int f, int g, int h, int i);
-void fn_2_39408(void);
-void fn_2_3AF08(void);
-void fn_2_439D0(void);
-void fn_2_430F4(void);
-void fn_2_42FC8(void);
-void fn_2_3D878(void);
-void fn_2_399C0(void);
-void fn_2_3DDC4(void);
-void fn_2_3DC60(void);
-void fn_2_4C36C(void);
-void fn_2_38F48(void);
-void fn_2_3DAB8(void);
-void fn_2_3D5C4(void);
-void fn_2_460F8(void);
-void fn_2_4D378(void);
-void fn_2_4C81C(void);
-void fn_2_43404(void);
-void fn_2_42708(void);
-void fn_2_6AF80(int a, int b);
-void fn_2_1C41C(void);
-int fn_2_684D0(int a);
-void fn_2_68654(int a, int b);
-void fn_2_68638(int a, int b);
-int fn_2_6AFD4(int a);
-int fn_2_68690(int a);
-void fn_2_40B90(void);
+void startMemoryCardTask(int a, int b, int c, int d, int e, int f, int g, int h, int i);
+void menuMessage_yesNoTask(void);
+void challenge_playerGrowthTask(void);
+void challenge_checkClearMissions(void);
+void challenge_showDifficultyAndLineupMissions(void);
+void challenge_showHiddenMissionsByStarCount(void);
+void challenge_showEndingTeamTask(void);
+void challenge_showPostGameGrowthTask(void);
+void challenge_showFirstClearNoticeTask(void);
+void challenge_showHardestClearNoticeTask(void);
+void challenge_markCleared(void);
+void challenge_showDifficultyUnlockedTask(void);
+void challenge_showCaptainUnlockedTask(void);
+void challenge_showNewSuperstarsTask(void);
+void challenge_saveCarryOver(void);
+void challenge_prepareToyField(void);
+void challenge_setToyFieldSettings(void);
+void challenge_checkCoinMissions(void);
+void challenge_showMinigameAndCoinMissions(void);
+void challenge_showMapHud(void);
+void challenge_unloadScreenTask(void);
 void challengeModeScreen(void);
-void fn_2_4D194(void);
-void fn_2_4D67C(void);
-void fn_2_4C9C4(void);
-void fn_2_4CEE0(void);
-void fn_2_4DEE8(void);
-void fn_2_4E1C0(void);
-void fn_2_42EB0(void);
+void challenge_setCaptainMatchSettings(void);
+void challenge_prepareMinigame(void);
+void challenge_setMinigameSettings(void);
+void challenge_setBowserJrMatchSettings(void);
+void challenge_prepareBowserJrMatch(void);
+void challenge_prepareCaptainMatch(void);
+void challenge_showSecretMapMissions(void);
 extern u8 isSoundPlaying(s32 arg0);
-void unknownSettingTeamValues(void);
+void setupChallengeTeams(void);
 void changeScreenVariables(u16 screen);
 void currentScreenFunctionChooser(void);
 extern void GXSetCopyClear(GXColor clearColor, u32 clearZ);
-extern u8 lbl_8037169C[];
-extern u8 lbl_800EFBA4[];
+extern SceneChangeState sceneTransition;
+extern u8 menuFxVolumes[];
 void menuMessage_init(u8 arg0);
 void menuTables_reset(void);
-void fn_2_2469C(void);
-void fn_2_24650(void);
-void fn_2_246E0(void);
-void fn_2_1B314(void);
+void challengeEnding_startUI(void);
+void challengeEndingOverlay_startUI(void);
+void challengeBoard_startUI(void);
+void challenge_loadMapModelsTask(void);
 void challenge_loadTeamStarModelTask(void);
 void playStream(u8 streamId);
-void changeScene(u8 request, u16 duration);
-void challenge_setTransitionScreenCharacterPortrait(u8 request, s8 charID);
-void fn_2_4358C(void);
-void fn_2_42BE8(void);
-void fn_2_432EC(void);
-void fn_2_4B1AC(void);
-void fn_2_4AEE4(void);
-void fn_2_4ACF8(void);
+void changeSceneWithPortrait(u8 request, s8 charID);
+void challenge_checkEventResultMissions(void);
+void challenge_showRecruitAndCaptainMissions(void);
+void challenge_showMissionsByStarCount(void);
+void challenge_applyBowserJrResult(void);
+void challenge_applyOpponentMinigameResult(void);
+void challenge_applyToyFieldResult(void);
 void challengeScript_load(int arg0);
 void challengeScript_runTask(void);
-void fn_2_38538(void);
-void fn_2_1C490(void);
-int fn_2_686B0(int arg0);
+void menuMessage_closeWindowsTask(void);
+void challenge_hideMapHud(void);
 void sndFXStartEx(int fid, int vol, int pan, int studio);
-void challenge_addStatCounter(s32 delta);
-void fn_2_683EC(void);
-void fn_2_68308(void);
-void fn_2_6832C(void);
-void fn_2_46C2C(s32 unused, Vec *pos);
-void fn_2_1C714(s32 idx);
-void fn_2_3FA14(void);
-void fn_2_3F66C(void);
-void fn_2_1CF94(void);
-void fn_2_1C860(void);
-#define SCENE_MODE (*(s16 *)&lbl_2_bss_1A823C[0x30])
-#define WORK_S8(off) (*(s8 *)&menuWork[0x190000 + (off)])
-#define WORK_U8(off) (menuWork[0x190000 + (off)])
-#define WORK_S16(off) (*(s16 *)&menuWork[0x190000 + (off)])
-#define WORK_S32(off) (*(s32 *)&menuWork[0x190000 + (off)])
-#define PAD_PORT ((s8)WORK_U8(0x7863))
-#define PAD_PTR() ((u8 *)&g_PadInput + PAD_PORT * 32)
-#define PAD_RAW() (*(u16 *)PAD_PTR())
-#define PAD_NEW() (*(u16 *)(PAD_PTR() + 2))
-#define PAD_NEW2() (*(u16 *)((u8 *)&g_PadInput[0].trg + PAD_PORT * 32))
-#define PAD_HELD() (*(u16 *)(PAD_PTR() + 4))
-#define PAD_STICK_Y() (*(s8 *)(PAD_PTR() + 0x13))
-#define ITEM_STATE (*(s8 *)((u8 *)item + 0x28))
+void challenge_addCoins(s32 delta);
+void challengeMap_resetSecondActorSlot(void);
+void challenge_spawnParticleBurst(s32 unused, Vec *pos);
+void challenge_markCaptainAreaBeaten(s32 idx);
+void mapEvent_countCoinsUp(void);
+void mapEvent_countCoinsDown(void);
+void challengeDebug_editScoutFlagsTask(void);
+void challengeDebug_editStarMissionsTask(void);
+#define SCENE_MODE (menuControlPtr->sceneMode)
+#define PAD (g_PadInput[menuWork->activePort])
 
-extern u8 *lbl_2_bss_1A823C;
-void fn_2_6ACF4(void);
-void fn_2_71F60(void);
-void fn_2_72054(s32 index, s32 state);
-int fn_2_4C3D8(s32 index);
-void fn_2_6ABFC(s32 idx, s32 which);
-void fn_2_6AABC(s32 idx, Vec *src);
-void fn_2_68DAC(s32 idx, Vec *dst);
-s16 fn_2_689CC(s32 idx);
-void fn_2_686D0(s32 idx, s32 val);
-void fn_2_904A8(void);
-void fn_2_9257C(void);
-void fn_2_90428(int idx);
-void fn_2_92654(s32 slot, s32 value);
+extern MenuControl *menuControlPtr;
+void mapActors_updateTask(void);
+void mapActor_setState(s32 index, s32 state);
+int challenge_getStartNode(s32 index);
+void mapObjects_updateTask(void);
+void mapObject_setState(s32 slot, s32 value);
 void menuCamera_setPreset(int value);
 void menuCamera_setFollowSlot(int slot);
 void menuCamera_setEyeFollowsSlot(int follows);
@@ -2302,60 +2224,53 @@ void menuCamera_setSpringPreset(s32 preset);
 void menuCamera_snapToPreset(void);
 
 // .text:0x000338D4 size:0x59C mapped:0x80672968
-void fn_2_338D4(void *arg0, void *arg1) {
-    s16 *state;
-    int packed = *(s16 *)((u8 *)arg1 + 0x10);
+void coinResult_updateDigit(TextScene *scene, MenuEntry *entry) {
+    int packed = entry->index;
     s16 part = packed & 0xF;
     s16 value;
     s16 magnitude;
     s16 which = packed >> 4;
     s16 result;
     s16 digit;
-    state = (s16 *)((u8 *)arg1 + 4);
-    result = fn_2_53BC8(arg1);
+    result = largeMenuTable_getRequestedState(entry);
     if (result != -1) {
-        *state = result;
+        entry->state = result;
     }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
-    case 2: {
-        TextGraphicsObject *obj;
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        setRecordPlayMode(arg0, arg1, UI_PLAY_FORWARD);
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         switch (which) {
         case 0:
-            value = *(s16 *)&menuWork[0x190000 + 0x7766];
-            magnitude = abs16(*(s16 *)&menuWork[0x190000 + 0x7766]);
+            value = menuWork->resultCoinLines[0];
+            magnitude = abs16(menuWork->resultCoinLines[0]);
             break;
         case 1:
-            value = *(s16 *)&menuWork[0x190000 + 0x7768];
-            magnitude = abs16(*(s16 *)&menuWork[0x190000 + 0x7768]);
+            value = menuWork->resultCoinLines[1];
+            magnitude = abs16(menuWork->resultCoinLines[1]);
             break;
         case 2:
-            value = *(s16 *)&menuWork[0x190000 + 0x776A];
-            magnitude = abs16(*(s16 *)&menuWork[0x190000 + 0x776A]);
+            value = menuWork->resultCoinLines[2];
+            magnitude = abs16(menuWork->resultCoinLines[2]);
             break;
         case 3:
-            value = *(s16 *)&menuWork[0x190000 + 0x776C];
-            magnitude = abs16(*(s16 *)&menuWork[0x190000 + 0x776C]);
+            value = menuWork->resultCoinTotal;
+            magnitude = abs16(menuWork->resultCoinTotal);
             break;
         }
         if (magnitude == 0x2710) {
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x2C, 0x17);
+            overrideUIPartTexture(scene, entry->handle, 1, 0x2C, 0x17);
         } else {
-            switch (*(s16 *)((u8 *)arg1 + 0xA)) {
-            case 0: {
+            switch (entry->row) {
+            case 0:
                 digit = magnitude % 10;
-                load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x2C, (which == 3) ? digit : (s16)(digit + 0xC));
+                overrideUIPartTexture(scene, entry->handle, 1, 0x2C, (which == 3) ? digit : (s16)(digit + 0xC));
                 break;
-            }
-            case 1: {
+            case 1:
                 digit = magnitude / 10 % 10;
                 if (magnitude < 10) {
                     digit = 0x17;
@@ -2364,10 +2279,9 @@ void fn_2_338D4(void *arg0, void *arg1) {
                 } else {
                     digit = digit + 0xC;
                 }
-                load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x2C, digit);
+                overrideUIPartTexture(scene, entry->handle, 1, 0x2C, digit);
                 break;
-            }
-            case 2: {
+            case 2:
                 digit = magnitude / 100 % 10;
                 if (magnitude < 100) {
                     digit = 0x17;
@@ -2376,9 +2290,8 @@ void fn_2_338D4(void *arg0, void *arg1) {
                 } else {
                     digit = digit + 0xC;
                 }
-                load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x2C, digit);
+                overrideUIPartTexture(scene, entry->handle, 1, 0x2C, digit);
                 break;
-            }
             case 3: {
                 s16 icon;
                 s16 x0;
@@ -2401,12 +2314,12 @@ void fn_2_338D4(void *arg0, void *arg1) {
                 } else {
                     icon = 0x17;
                 }
-                load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x2C, icon);
-                fn_80036270(arg0, 0x280, 0, 0, &x0, &y0);
-                fn_80036270(arg0, 0x280, 2, 0, &x0, &y0);
-                fn_80036270(arg0, 0x280, 1, 0, &x1, &y1);
+                overrideUIPartTexture(scene, entry->handle, 1, 0x2C, icon);
+                getUIPartPosition(scene, 0x280, 0, 0, &x0, &y0);
+                getUIPartPosition(scene, 0x280, 2, 0, &x0, &y0);
+                getUIPartPosition(scene, 0x280, 1, 0, &x1, &y1);
                 width = abs16(x1 - x0);
-                fn_80036270(arg0, 0x280, part, 0, &x0, &y0);
+                getUIPartPosition(scene, 0x280, part, 0, &x0, &y0);
                 if (magnitude == 0) {
                     x0 = 0;
                 } else if (magnitude < 10) {
@@ -2416,1909 +2329,1455 @@ void fn_2_338D4(void *arg0, void *arg1) {
                 } else {
                     x0 = 0;
                 }
-                ((UIRecord *)SCENE_RECORD(arg0, arg1))->pos.x = x0;
+                ENTRY_RECORD(scene, entry)->pos.x = x0;
                 break;
             }
             }
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        setRecordPlayMode(arg0, arg1, UI_PLAY_BACKWARD);
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) == 0) {
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00033720 size:0x1B4 mapped:0x806727B4
-void fn_2_33720(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void yesNoPrompt_updateRoot(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 4;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((*(u32 *)((u8 *)obj + 0x5C) >> 16) == 0) {
-            *((u8 *)obj + 0x68) = 0;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00033614 size:0x10C mapped:0x806726A8
-void fn_2_33614(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void yesNoPrompt_updateBacking(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         return;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        entry->state = ENTRY_STATE_SHOWN;
         return;
-    }
-    case 5:
-    case 0x25:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
         return;
     }
 }
 
 // .text:0x000331C8 size:0x44C mapped:0x8067225C
-void fn_2_331C8(void *sceneArg, void *recordArg) {
-    MenuScene *scene = sceneArg;
-    ChallengeMenuRecord *rec = recordArg;
-    s16 state = fn_2_53BC8(rec);
+void yesNoPrompt_updateCursor(TextScene *scene, MenuEntry *entry) {
+    s16 state = largeMenuTable_getRequestedState(entry);
 
     if (state != -1) {
-        rec->state = state;
+        entry->state = state;
     }
-    switch (rec->state) {
-    case 0:
-        CHALLENGE_RECORD(scene, rec)->flags &= ~UI_FLAG_VISIBLE;
-        rec->state = 0x26;
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case 2:
-        CHALLENGE_RECORD(scene, rec)->flags |= UI_FLAG_VISIBLE;
-        if (WORK_S16(0x76DE) == 0) {
-            CHALLENGE_RECORD(scene, rec)->frame = 0;
-            CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_FORWARD;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        if (menuWork->yesNoAnswer == 0) {
+            ENTRY_RECORD(scene, entry)->frame = 0;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         } else {
-            CHALLENGE_RECORD(scene, rec)->frame = 15 << 16;
-            CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_BACKWARD;
+            ENTRY_RECORD(scene, entry)->frame = 15 << 16;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         }
-        rec->state = 3;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case 3:
-        if (WORK_S16(0x76DE) == 0) {
-            if ((CHALLENGE_RECORD(scene, rec)->frame >> 16) >= 5) {
-                CHALLENGE_RECORD(scene, rec)->frame = 5 << 16;
-                CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_STOP;
-                rec->state = 0x25;
+    case ENTRY_STATE_SHOWING:
+        if (menuWork->yesNoAnswer == 0) {
+            if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 5) {
+                ENTRY_RECORD(scene, entry)->frame = 5 << 16;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+                entry->state = ENTRY_STATE_SHOWN;
                 break;
             }
         } else {
-            if ((CHALLENGE_RECORD(scene, rec)->frame >> 16) <= 0xA) {
-                CHALLENGE_RECORD(scene, rec)->frame = 10 << 16;
-                CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_STOP;
-                rec->state = 0x25;
+            if ((ENTRY_RECORD(scene, entry)->frame >> 16) <= 0xA) {
+                ENTRY_RECORD(scene, entry)->frame = 10 << 16;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+                entry->state = ENTRY_STATE_SHOWN;
                 break;
             }
         }
         break;
-    case 0x25:
-        if (WORK_S16(0x76DE) == 0) {
-            if ((CHALLENGE_RECORD(scene, rec)->frame >> 16) <= 5) {
-                CHALLENGE_RECORD(scene, rec)->frame = 5 << 16;
-                CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_STOP;
+    case ENTRY_STATE_SHOWN:
+        if (menuWork->yesNoAnswer == 0) {
+            if ((ENTRY_RECORD(scene, entry)->frame >> 16) <= 5) {
+                ENTRY_RECORD(scene, entry)->frame = 5 << 16;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
                 break;
             }
-            CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_BACKWARD;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
             break;
         }
-        if ((CHALLENGE_RECORD(scene, rec)->frame >> 16) >= 0xA) {
-            CHALLENGE_RECORD(scene, rec)->frame = 10 << 16;
-            CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_STOP;
+        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xA) {
+            ENTRY_RECORD(scene, entry)->frame = 10 << 16;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             break;
         }
-        CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_FORWARD;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         break;
-    case 5:
-        if (WORK_S16(0x76DE) == 0) {
-            CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_BACKWARD;
+    case ENTRY_STATE_HIDE:
+        if (menuWork->yesNoAnswer == 0) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         } else {
-            CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_FORWARD;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         }
-        rec->state = 6;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6:
-        if (WORK_S16(0x76DE) == 0) {
-            if ((CHALLENGE_RECORD(scene, rec)->frame >> 16) == 0) {
-                CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_STOP;
-                rec->state = 7;
+    case ENTRY_STATE_HIDING:
+        if (menuWork->yesNoAnswer == 0) {
+            if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+                entry->state = ENTRY_STATE_HIDDEN;
                 break;
             }
         } else {
-            if ((CHALLENGE_RECORD(scene, rec)->frame >> 16) >= 0xF) {
-                CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_STOP;
-                rec->state = 7;
+            if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xF) {
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+                entry->state = ENTRY_STATE_HIDDEN;
                 break;
             }
         }
         break;
-    case 7:
-        CHALLENGE_RECORD(scene, rec)->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
     }
 }
 
 // .text:0x00032F08 size:0x2C0 mapped:0x80671F9C
-void fn_2_32F08(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *(s16 *)((u8 *)arg1 + 0x12) = 0xFF;
-        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel((UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE), (u16) * (s16 *)((u8 *)arg1 + 0x10), TEXT_BANK_CHALLENGE, 0x2E0, 0);
-        *state = 0x26;
+void yesNoPrompt_updateText(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->alpha = 0xFF;
+        entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, (u16)entry->index, TEXT_BANK_CHALLENGE, 0x2E0, 0);
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        switch (*(s16 *)&menuWork[0x190000 + 0x72B4]) {
+    case ENTRY_STATE_SHOW:
+        switch (menuWork->yesNoStyle) {
         case 0:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x2E0);
+            text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, 0x2E0);
             break;
         case 1:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x2E1);
+            text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, 0x2E1);
             break;
         case 2:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x2E2);
+            text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, 0x2E2);
             break;
         case 3:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, US_JP(0x357, 0x35B));
+            text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, US_JP(0x357, 0x35B));
             break;
         case 4:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x2DE);
+            text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, 0x2DE);
             break;
         case 5:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, US_JP(0x312, 0x316));
+            text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, US_JP(0x312, 0x316));
             break;
         case 6:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, US_JP(0x313, 0x317));
+            text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, US_JP(0x313, 0x317));
             break;
         case 7:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, US_JP(0x314, 0x318));
+            text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, US_JP(0x314, 0x318));
             break;
         case 8:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, US_JP(0x315, 0x319));
+            text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, US_JP(0x315, 0x319));
             break;
         }
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
-        *state = 3;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        screenTextArray.blocks[entry->textChannel].justify = 1;
+        entry->state = ENTRY_STATE_SHOWING;
+        break;
+    case ENTRY_STATE_SHOWING:
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
-    case 3: {
-        *state = 0x25;
-        break;
-    }
-    case 0x25: {
-        *state = 0x25;
-        break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
-        break;
-    }
-    }
-    screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
+    screenTextArray.blocks[entry->textChannel].justify = 1;
     {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->rgba = *(s16 *)((u8 *)arg1 + 0x12) | (((UIRecord *)obj)->rgba & 0xFFFFFF00);
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        obj->rgba = entry->alpha | (obj->rgba & 0xFFFFFF00);
     }
 }
 
 // .text:0x00032D54 size:0x1B4 mapped:0x80671DE8
-void fn_2_32D54(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void bowserUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 4;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((*(u32 *)((u8 *)obj + 0x5C) >> 16) == 0) {
-            *((u8 *)obj + 0x68) = 0;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00032C64 size:0xF0 mapped:0x80671CF8
-void fn_2_32C64(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void bowserUnlockPopup_updateElement196(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         return;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         return;
-    }
-    case 5:
-    case 0x25:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
         return;
     }
 }
 
 // .text:0x00032A78 size:0x1EC mapped:0x80671B0C
-void fn_2_32A78(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
-        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
-            (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, US_JP(0x30a, 0x30E), 0);
-        *state = 0x26;
+void bowserUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->alpha = 0xff;
+        entry->textChannel = text_initializeNewChannel(
+            (UnkText988Arg *)scene, entry->handle,
+            (u16)(entry->index), TEXT_BANK_CHALLENGE, US_JP(0x30a, 0x30E), 0);
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, US_JP(0x30a, 0x30E));
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
-        *state = 3;
+    case ENTRY_STATE_SHOW:
+        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, US_JP(0x30a, 0x30E));
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        screenTextArray.blocks[entry->textChannel].justify = 1;
+        entry->state = ENTRY_STATE_SHOWING;
+        break;
+    case ENTRY_STATE_SHOWING:
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
-    case 3:
-        *state = 0x25;
-        break;
-    case 0x25:
-        *state = 0x25;
-        break;
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
-        break;
-    }
-    }
-    screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
+    screenTextArray.blocks[entry->textChannel].justify = 1;
     {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *(u32 *)((u8 *)obj + 0x58) = *(s16 *)((u8 *)arg1 + 0x12) | (*(u32 *)((u8 *)obj + 0x58) & 0xFFFFFF00);
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        obj->rgba = entry->alpha | (obj->rgba & 0xFFFFFF00);
     }
 }
 
 // .text:0x000328C4 size:0x1B4 mapped:0x80671958
-void fn_2_328C4(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void bowserCastleUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 4;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((*(u32 *)((u8 *)obj + 0x5C) >> 16) == 0) {
-            *((u8 *)obj + 0x68) = 0;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x000327D4 size:0xF0 mapped:0x80671868
-void fn_2_327D4(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void bowserCastleUnlockPopup_updateElement196(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         return;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         return;
-    }
-    case 5:
-    case 0x25:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
         return;
     }
 }
 
 // .text:0x000325E8 size:0x1EC mapped:0x8067167C
-void fn_2_325E8(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
-        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
-            (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, US_JP(0x30b, 0x30F), 0);
-        *state = 0x26;
+void bowserCastleUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->alpha = 0xff;
+        entry->textChannel = text_initializeNewChannel(
+            (UnkText988Arg *)scene, entry->handle,
+            (u16)(entry->index), TEXT_BANK_CHALLENGE, US_JP(0x30b, 0x30F), 0);
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, US_JP(0x30b, 0x30F));
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
-        *state = 3;
+    case ENTRY_STATE_SHOW:
+        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, US_JP(0x30b, 0x30F));
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        screenTextArray.blocks[entry->textChannel].justify = 1;
+        entry->state = ENTRY_STATE_SHOWING;
+        break;
+    case ENTRY_STATE_SHOWING:
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
-    case 3:
-        *state = 0x25;
-        break;
-    case 0x25:
-        *state = 0x25;
-        break;
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
-        break;
-    }
-    }
-    screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
+    screenTextArray.blocks[entry->textChannel].justify = 1;
     {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *(u32 *)((u8 *)obj + 0x58) = *(s16 *)((u8 *)arg1 + 0x12) | (*(u32 *)((u8 *)obj + 0x58) & 0xFFFFFF00);
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        obj->rgba = entry->alpha | (obj->rgba & 0xFFFFFF00);
     }
 }
 
 // .text:0x00032434 size:0x1B4 mapped:0x806714C8
-void fn_2_32434(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void characterUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 4;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((*(u32 *)((u8 *)obj + 0x5C) >> 16) == 0) {
-            *((u8 *)obj + 0x68) = 0;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x000322E4 size:0x150 mapped:0x80671378
-void fn_2_322E4(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void characterUnlockPopup_updateElement196(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 3;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 3;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x000320D8 size:0x20C mapped:0x8067116C
-void fn_2_320D8(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *(s16 *)((u8 *)arg1 + 0x12) = 0xFF;
-        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel((UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE), (u16) * (s16 *)((u8 *)arg1 + 0x10), TEXT_BANK_CHALLENGE, challengeState->captain + US_JP(0x30C, 0x310), 0);
-        *state = 0x26;
+void characterUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->alpha = 0xFF;
+        entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, (u16)entry->index, TEXT_BANK_CHALLENGE, challengeState->captain + US_JP(0x30C, 0x310), 0);
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, challengeState->captain + US_JP(0x30C, 0x310));
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
-        *state = 3;
+    case ENTRY_STATE_SHOW:
+        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, challengeState->captain + US_JP(0x30C, 0x310));
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        screenTextArray.blocks[entry->textChannel].justify = 1;
+        entry->state = ENTRY_STATE_SHOWING;
+        break;
+    case ENTRY_STATE_SHOWING:
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
-    case 3: {
-        *state = 0x25;
-        break;
-    }
-    case 0x25: {
-        *state = 0x25;
-        break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
-        break;
-    }
-    }
-    screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
+    screenTextArray.blocks[entry->textChannel].justify = 1;
     {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->rgba = *(s16 *)((u8 *)arg1 + 0x12) | (((UIRecord *)obj)->rgba & 0xFFFFFF00);
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        obj->rgba = entry->alpha | (obj->rgba & 0xFFFFFF00);
     }
 }
 
 // .text:0x00031F50 size:0x188 mapped:0x80670FE4
-void fn_2_31F50(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void characterUnlockPopup_updateElement204(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 3;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 3;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj;
-            *((u8 *)SCENE_RECORD(arg0, arg1) + 0x68) = 0;
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00031D94 size:0x1BC mapped:0x80670E28
-void fn_2_31D94(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void characterUnlockPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x83, lbl_2_data_38C0[challengeState->captain]);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        overrideUIPartTexture(scene, entry->handle, 1, 0x83, challengeUnlockedCharacters[challengeState->captain]);
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        *(s16 *)((u8 *)arg1 + 6) = 3;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 3;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj;
-            setRecordPlayMode(arg0, arg1, UI_PLAY_STOP);
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00031BE0 size:0x1B4 mapped:0x80670C74
-void fn_2_31BE0(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void newSuperstarPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 4;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((*(u32 *)((u8 *)obj + 0x5C) >> 16) == 0) {
-            *((u8 *)obj + 0x68) = 0;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00031A90 size:0x150 mapped:0x80670B24
-void fn_2_31A90(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void newSuperstarPopup_updateElement196(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 3;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 3;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00031880 size:0x210 mapped:0x80670914
-void fn_2_31880(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
-        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
-            (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, US_JP(0x316, 0x31A), 0);
-        *state = 0x26;
+void newSuperstarPopup_updateText(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->alpha = 0xff;
+        entry->textChannel = text_initializeNewChannel(
+            (UnkText988Arg *)scene, entry->handle,
+            (u16)(entry->index), TEXT_BANK_CHALLENGE, US_JP(0x316, 0x31A), 0);
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        s8 *base = (s8 *)&menuWork[0x190000];
-        s8 b1 = base[0x7867];
-        s8 b2 = base[b1 + 0x7868];
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, b2 + US_JP(0x316, 0x31A));
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
-        *state = 3;
+    case ENTRY_STATE_SHOW: {
+        s8 row = menuWork->newSuperstarSelected;
+        s8 charID = menuWork->newSuperstars[row];
+        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, charID + US_JP(0x316, 0x31A));
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        screenTextArray.blocks[entry->textChannel].justify = 1;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
     }
-    case 3:
-        *state = 0x25;
+    case ENTRY_STATE_SHOWING:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 0x25:
-        *state = 0x25;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
-    }
-    screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
+    screenTextArray.blocks[entry->textChannel].justify = 1;
     {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *(u32 *)((u8 *)obj + 0x58) = *(s16 *)((u8 *)arg1 + 0x12) | (*(u32 *)((u8 *)obj + 0x58) & 0xFFFFFF00);
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        obj->rgba = entry->alpha | (obj->rgba & 0xFFFFFF00);
     }
 }
 
 // .text:0x000316F8 size:0x188 mapped:0x8067078C
-void fn_2_316F8(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void newSuperstarPopup_updateElement204(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 3;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 3;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj;
-            *((u8 *)SCENE_RECORD(arg0, arg1) + 0x68) = 0;
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00031538 size:0x1C0 mapped:0x806705CC
-void fn_2_31538(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void newSuperstarPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x83, ((s8 *)&WORK_U8(0x7868))[(s8)WORK_U8(0x7867)]);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        overrideUIPartTexture(scene, entry->handle, 1, 0x83, menuWork->newSuperstars[menuWork->newSuperstarSelected]);
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        *(s16 *)((u8 *)arg1 + 6) = 3;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 3;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj;
-            setRecordPlayMode(arg0, arg1, UI_PLAY_STOP);
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00031384 size:0x1B4 mapped:0x80670418
-void fn_2_31384(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeShop_updateRoot(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 4;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((*(u32 *)((u8 *)obj + 0x5C) >> 16) == 0) {
-            *((u8 *)obj + 0x68) = 0;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00031250 size:0x134 mapped:0x806702E4
-void fn_2_31250(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeShop_updateListRoot(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 0x11:
-        *state = 0x25;
+    case ENTRY_STATE_REFRESH:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 0xe;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0xe;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0003109C size:0x1B4 mapped:0x80670130
-void fn_2_3109C(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeShop_updateElement89(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 4;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((*(u32 *)((u8 *)obj + 0x5C) >> 16) == 0) {
-            *((u8 *)obj + 0x68) = 0;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00030EF8 size:0x1A4 mapped:0x8066FF8C
-void fn_2_30EF8(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeShop_updateSelectedItemFrame(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 8:
-    case 0x25:
+    case ENTRY_STATE_RELOAD:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2:
-    case 0x11: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        setRecordFrame(arg0, arg1, 0);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+    case ENTRY_STATE_REFRESH:
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_BACKWARD;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) == 0) {
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
     }
 }
 
 // .text:0x00030D80 size:0x178 mapped:0x8066FE14
-void fn_2_30D80(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeShop_updateSelectedItemPicture(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2:
-    case 0x11: {
-        s16 idx = *(s16 *)&menuWork[0x190000 + 0x7726];
-        s8 flag = menuWork[0x190000 + 0x789F + *(s16 *)((u8 *)arg1 + 0xA) + idx];
+    case ENTRY_STATE_SHOW:
+    case ENTRY_STATE_REFRESH: {
+        s16 idx = menuWork->shopSelected;
+        s8 flag = menuWork->shopSlots[entry->row + idx];
         int frame = 0x14;
-        TextGraphicsObject *obj;
         if (flag != 2) {
             frame = idx;
         }
-        setRecordFrame(arg0, arg1, frame << 16);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+        ENTRY_RECORD(scene, entry)->frame = frame << 16;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 5:
-        *(s16 *)((u8 *)arg1 + 6) = 0xE;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0xE;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
     }
 }
 
 // .text:0x00030C4C size:0x134 mapped:0x8066FCE0
-void fn_2_30C4C(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeShop_updateRowPlate(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 0x11:
-        *state = 0x25;
+    case ENTRY_STATE_REFRESH:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 0xe;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0xe;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00030894 size:0x3B8 mapped:0x8066F928
-void fn_2_30894(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeShop_updateRowMark(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 7:
-    case 0x25:
+    case ENTRY_STATE_HIDDEN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        s16 idx = *(s16 *)&menuWork[0x190000 + 0x772A];
-        s16 row = *(s16 *)((u8 *)arg1 + 0xA);
-        if (challengeState->_43C2[row + idx] == 1) {
-            if (lbl_2_data_373C[row + idx] == 0) {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags |= UI_FLAG_VISIBLE;
-                obj = SCENE_RECORD(arg0, arg1);
-                ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-            } else if ((s8)challengeState->_4446[5] == row + idx) {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags |= UI_FLAG_VISIBLE;
-                obj = SCENE_RECORD(arg0, arg1);
-                ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
+    case ENTRY_STATE_SHOW: {
+        s16 idx = menuWork->shopScroll;
+        s16 row = entry->row;
+        if (challengeState->itemOwned[row + idx] == 1) {
+            if (challengeShopItemIsEquippable[row + idx] == 0) {
+                ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            } else if (challengeState->currentShopItem == row + idx) {
+                ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             } else {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags &= ~UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             }
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 8:
-    case 0x11: {
-        TextGraphicsObject *obj;
-        s16 idx = *(s16 *)&menuWork[0x190000 + 0x772A];
-        s16 row = *(s16 *)((u8 *)arg1 + 0xA);
-        if (challengeState->_43C2[row + idx] == 1) {
-            if (lbl_2_data_373C[row + idx] == 0) {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags |= UI_FLAG_VISIBLE;
-                obj = SCENE_RECORD(arg0, arg1);
-                ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-            } else if ((s8)challengeState->_4446[5] == row + idx) {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags |= UI_FLAG_VISIBLE;
-                obj = SCENE_RECORD(arg0, arg1);
-                ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
+    case ENTRY_STATE_RELOAD:
+    case ENTRY_STATE_REFRESH: {
+        s16 idx = menuWork->shopScroll;
+        s16 row = entry->row;
+        if (challengeState->itemOwned[row + idx] == 1) {
+            if (challengeShopItemIsEquippable[row + idx] == 0) {
+                ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            } else if (challengeState->currentShopItem == row + idx) {
+                ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             } else {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags &= ~UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             }
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 5: {
-        TextGraphicsObject *obj;
-        *(s16 *)((u8 *)arg1 + 6) = 0xE;
-        setRecordPlayMode(arg0, arg1, UI_PLAY_STOP);
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0xE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
     }
 }
 
 // .text:0x000306D8 size:0x1BC mapped:0x8066F76C
-void fn_2_306D8(void *sceneArg, void *recordArg) {
-    ChallengeMenuRecord *rec = recordArg;
-    MenuScene *scene = sceneArg;
-    s16 state = fn_2_53BC8(rec);
+void challengeShop_updateRowName(TextScene *scene, MenuEntry *entry) {
+    s16 state = largeMenuTable_getRequestedState(entry);
     s32 index;
 
     if (state != -1) {
-        rec->state = state;
+        entry->state = state;
     }
-    switch (rec->state) {
-    case 0:
-        CHALLENGE_RECORD(scene, rec)->flags &= ~UI_FLAG_VISIBLE;
-        rec->state = 0x26;
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case 2:
-        index = rec->row + WORK_S16(0x772A);
-        load_Icon(scene, rec->handle, 1, 0x65, (s8)WORK_U8(0x789F + index) != 2 ? index : 20);
-        CHALLENGE_RECORD(scene, rec)->flags |= UI_FLAG_VISIBLE;
-        rec->state = 0x25;
+    case ENTRY_STATE_SHOW:
+        index = entry->row + menuWork->shopScroll;
+        overrideUIPartTexture(scene, entry->handle, 1, 0x65, menuWork->shopSlots[index] != 2 ? index : 20);
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 8:
-    case 0x11:
-        index = rec->row + WORK_S16(0x772A);
-        load_Icon(scene, rec->handle, 1, 0x65, (s8)WORK_U8(0x789F + index) != 2 ? index : 20);
-        rec->state = 0x25;
+    case ENTRY_STATE_RELOAD:
+    case ENTRY_STATE_REFRESH:
+        index = entry->row + menuWork->shopScroll;
+        overrideUIPartTexture(scene, entry->handle, 1, 0x65, menuWork->shopSlots[index] != 2 ? index : 20);
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 5:
-        rec->timer = 14;
-        rec->state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 14;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6:
-        if (rec->timer-- <= 0) {
-            CHALLENGE_RECORD(scene, rec)->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0003039C size:0x33C mapped:0x8066F430
-void fn_2_3039C(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeShop_updateRowPrice(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 7:
-    case 0x25:
+    case ENTRY_STATE_HIDDEN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        s16 value = challengeShopItemPrices[*(s16 *)((u8 *)arg1 + 0xA) + *(s16 *)&menuWork[0x190000 + 0x772A]][challengeState->difficulty];
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x66, value / 100 % 10);
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 2, 0x66, value / 10 % 10);
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 3, 0x66, value % 10);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW: {
+        s16 value = challengeShopItemPrices[entry->row + menuWork->shopScroll][challengeState->difficulty];
+        overrideUIPartTexture(scene, entry->handle, 1, 0x66, value / 100 % 10);
+        overrideUIPartTexture(scene, entry->handle, 2, 0x66, value / 10 % 10);
+        overrideUIPartTexture(scene, entry->handle, 3, 0x66, value % 10);
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 8:
-    case 0x11: {
-        s16 value = challengeShopItemPrices[*(s16 *)((u8 *)arg1 + 0xA) + *(s16 *)&menuWork[0x190000 + 0x772A]][challengeState->difficulty];
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x66, value / 100 % 10);
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 2, 0x66, value / 10 % 10);
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 3, 0x66, value % 10);
-        *state = 0x25;
+    case ENTRY_STATE_RELOAD:
+    case ENTRY_STATE_REFRESH: {
+        s16 value = challengeShopItemPrices[entry->row + menuWork->shopScroll][challengeState->difficulty];
+        overrideUIPartTexture(scene, entry->handle, 1, 0x66, value / 100 % 10);
+        overrideUIPartTexture(scene, entry->handle, 2, 0x66, value / 10 % 10);
+        overrideUIPartTexture(scene, entry->handle, 3, 0x66, value % 10);
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 5: {
-        *(s16 *)((u8 *)arg1 + 6) = 0xE;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0xE;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
     }
 }
 
 // .text:0x000300BC size:0x2E0 mapped:0x8066F150
-void fn_2_300BC(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeShop_updateRowHighlight(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0);
-        if (*(s16 *)&menuWork[0x190000 + 0x7728] == *(s16 *)((u8 *)arg1 + 0xA)) {
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        if (menuWork->shopCursorRow == entry->row) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         }
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 0x11: {
-        TextGraphicsObject *obj;
-        if (*(s16 *)&menuWork[0x190000 + 0x7728] == *(s16 *)((u8 *)arg1 + 0xA)) {
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
+    case ENTRY_STATE_REFRESH: {
+        UIRecord *obj;
+        if (menuWork->shopCursorRow == entry->row) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            if ((((UIRecord *)obj)->frame >> 16) >= 0xA) {
-                ((UIRecord *)obj)->frame = 0;
+            obj = ENTRY_RECORD(scene, entry);
+            if ((obj->frame >> 16) >= 0xA) {
+                obj->frame = 0;
             }
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_BACKWARD;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
         }
-        *state = 0x12;
+        entry->state = 0x12;
         break;
     }
     case 0x12: {
-        TextGraphicsObject *obj;
-        if (*(s16 *)&menuWork[0x190000 + 0x7728] != *(s16 *)((u8 *)arg1 + 0xA)) {
-            obj = SCENE_RECORD(arg0, arg1);
-            if ((((UIRecord *)obj)->frame >> 16) == 0) {
-                ((UIRecord *)obj)->frame = 0;
-                obj = SCENE_RECORD(arg0, arg1);
-                ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
+        UIRecord *obj;
+        if (menuWork->shopCursorRow != entry->row) {
+            obj = ENTRY_RECORD(scene, entry);
+            if ((obj->frame >> 16) == 0) {
+                obj->frame = 0;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             }
         }
         break;
     }
-    case 5: {
-        TextGraphicsObject *obj;
-        *(s16 *)((u8 *)arg1 + 6) = 0xE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0xE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
     }
 }
 
 // .text:0x0002FE50 size:0x26C mapped:0x8066EEE4
-void fn_2_2FE50(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeShop_updateRowCursor(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0);
-        if (*(s16 *)&menuWork[0x190000 + 0x7728] == *(s16 *)((u8 *)arg1 + 0xA)) {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags |= UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        if (menuWork->shopCursorRow == entry->row) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 0x11: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0);
-        if (*(s16 *)&menuWork[0x190000 + 0x7728] == *(s16 *)((u8 *)arg1 + 0xA)) {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags |= UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
+    case ENTRY_STATE_REFRESH:
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        if (menuWork->shopCursorRow == entry->row) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        *(s16 *)((u8 *)arg1 + 6) = 0xE;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0xE;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
     }
 }
 
 // .text:0x0002FD00 size:0x150 mapped:0x8066ED94
-void fn_2_2FD00(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeShop_updateElement99(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 0x11:
-        *state = 0x25;
+    case ENTRY_STATE_REFRESH:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 0xe;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0xe;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002FBCC size:0x134 mapped:0x8066EC60
-void fn_2_2FBCC(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeHud_updateRoot(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 0x11:
-        *state = 0x25;
+    case ENTRY_STATE_REFRESH:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 0x19;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0x19;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002FA7C size:0x150 mapped:0x8066EB10
-void fn_2_2FA7C(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeHud_updateElement15(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 0x11:
-        *state = 0x25;
+    case ENTRY_STATE_REFRESH:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 0x19;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0x19;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002F8A4 size:0x1D8 mapped:0x8066E938
-void fn_2_2F8A4(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeHud_updateDifficultyIcon(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 6, challengeState->difficulty);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        overrideUIPartTexture(scene, entry->handle, 1, 6, challengeState->difficulty);
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_BACKWARD;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) == 0) {
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
     }
 }
 
 // .text:0x0002F710 size:0x194 mapped:0x8066E7A4
-void fn_2_2F710(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeHud_updateLineupPanel(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 0x11: {
-        *state = 0x25;
+    case ENTRY_STATE_REFRESH:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_BACKWARD;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) == 0) {
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
     }
 }
 
 // .text:0x0002F544 size:0x1CC mapped:0x8066E5D8
-void fn_2_2F544(void *sceneArg, void *recordArg) {
-    ChallengeMenuRecord *rec = recordArg;
-    MenuScene *scene = sceneArg;
-    s16 result = fn_2_53BC8(rec);
+void challengeHud_updateTeammateIcon(TextScene *scene, MenuEntry *entry) {
+    s16 result = largeMenuTable_getRequestedState(entry);
 
     if (result != -1) {
-        rec->state = result;
+        entry->state = result;
     }
-    switch (rec->state) {
-    case 0: {
-        UIRecord *obj = CHALLENGE_RECORD(scene, rec);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        rec->state = 0x26;
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        UIRecord *obj;
+    case ENTRY_STATE_SHOW: {
         E(s16, CHAR_ID) nonCaptains[PLAYERS_PER_TEAM];
         s32 count = 0;
         ChallengeState *challenge = challengeState;
@@ -4332,2149 +3791,1594 @@ void fn_2_2F544(void *sceneArg, void *recordArg) {
                 count++;
             }
         }
-        CHALLENGE_RECORD(scene, rec)->frame = (u32)nonCaptains[rec->row] << 16;
-        obj = CHALLENGE_RECORD(scene, rec);
-        obj->flags |= UI_FLAG_VISIBLE;
-        rec->state = 0x25;
+        ENTRY_RECORD(scene, entry)->frame = (u32)nonCaptains[entry->row] << 16;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 5: {
-        rec->timer = 0x19;
-        rec->state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0x19;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        if (rec->timer-- <= 0) {
-            UIRecord *obj = CHALLENGE_RECORD(scene, rec);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002EFCC size:0x578 mapped:0x8066E060
-void fn_2_2EFCC(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
+void challengeHud_updateCoinDigit(TextScene *scene, MenuEntry *entry) {
     int digit;
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    SET_DIGIT(digit, *(s16 *)&menuWork[0x190000 + 0x7736], *(s16 *)((u8 *)arg1 + 0xA));
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+    takeRequestedState(entry);
+    SET_DIGIT(digit, menuWork->coinCounterShown, entry->row);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
     case 4:
-    case 8:
+    case ENTRY_STATE_RELOAD:
     case 19:
     case 22:
-    case 31:
-    case 0x25:
+    case ENTRY_STATE_PAGE_LEFT_OUT:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        SCENE_RECORD(arg0, arg1)->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->frame = 0;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *(s16 *)&menuWork[0x190000 + 0x7734] = CHALLENGE_S16(0x43BC);
-        *(s16 *)&menuWork[0x190000 + 0x7736] = *(s16 *)&menuWork[0x190000 + 0x773C] = CHALLENGE_S16(0x43BC);
-        SET_DIGIT(digit, *(s16 *)&menuWork[0x190000 + 0x7736], *(s16 *)((u8 *)arg1 + 0xA));
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0xD, digit);
-        *state = 3;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        menuWork->coinCounterTarget = challengeState->coins;
+        menuWork->coinCounterShown = menuWork->coinCounterStart = challengeState->coins;
+        SET_DIGIT(digit, menuWork->coinCounterShown, entry->row);
+        overrideUIPartTexture(scene, entry->handle, 1, 0xD, digit);
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    }
-    case 3: {
-        TextGraphicsObject *obj;
-        obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) >= 0x15) {
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 0x25;
+    case ENTRY_STATE_SHOWING:
+        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0x15) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    }
-    case 0x11: {
-        if (*(s16 *)&menuWork[0x190000 + 0x7736] != *(s16 *)&menuWork[0x190000 + 0x773C]) {
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0xD, digit);
-            *state = 0x12;
+    case ENTRY_STATE_REFRESH:
+        if (menuWork->coinCounterShown != menuWork->coinCounterStart) {
+            overrideUIPartTexture(scene, entry->handle, 1, 0xD, digit);
+            entry->state = 0x12;
         } else {
-            *state = 0x25;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    }
-    case 0x12: {
-        *state = 0x25;
+    case 0x12:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 0x14: {
-        if (*(s16 *)&menuWork[0x190000 + 0x7736] != *(s16 *)&menuWork[0x190000 + 0x773C]) {
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0xD, digit);
-            *state = 0x15;
+    case ENTRY_STATE_DECREASE:
+        if (menuWork->coinCounterShown != menuWork->coinCounterStart) {
+            overrideUIPartTexture(scene, entry->handle, 1, 0xD, digit);
+            entry->state = 0x15;
         } else {
-            *state = 0x25;
+            entry->state = ENTRY_STATE_SHOWN;
+        }
+        break;
+    case 0x15:
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    case ENTRY_STATE_PAGE_LEFT:
+    case ENTRY_STATE_PAGE_RIGHT:
+        SET_DIGIT(digit, challengeState->coins, entry->row);
+        overrideUIPartTexture(scene, entry->handle, 1, 0xD, digit);
+        entry->state = ENTRY_STATE_SHOWN;
+        break;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
+        break;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 0x15: {
-        *state = 0x25;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x1E:
-    case 0x21: {
-        SET_DIGIT(digit, CHALLENGE_S16(0x43BC), *(s16 *)((u8 *)arg1 + 0xA));
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0xD, digit);
-        *state = 0x25;
-        break;
-    }
-    case 5: {
-        TextGraphicsObject *obj;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_BACKWARD;
-        *state = 6;
-        break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) == 0) {
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 7;
-        }
-        break;
-    }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        break;
-    }
     }
 }
 
 // .text:0x0002EBE4 size:0x3E8 mapped:0x8066DC78
-void fn_2_2EBE4(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeHud_updateCurrentItem(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
     case 4:
     case 10:
     case 23:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        s8 icon = challengeState->_4446[5];
+    case ENTRY_STATE_SHOW: {
+        s8 icon = challengeState->currentShopItem;
         if (icon == -1) {
-            *state = 0x25;
+            entry->state = ENTRY_STATE_SHOWN;
             break;
         }
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 4, 0x64, icon);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 3;
+        overrideUIPartTexture(scene, entry->handle, 4, 0x64, icon);
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
     }
-    case 3: {
-        TextGraphicsObject *obj;
-        obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) >= 0xA) {
-            ((UIRecord *)obj)->frame = 0xA0000;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 0x25;
+    case ENTRY_STATE_SHOWING: {
+        UIRecord *obj;
+        obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) >= 0xA) {
+            obj->frame = 0xA0000;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
-    case 8: {
-        TextGraphicsObject *obj;
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 4, 0x64, ((s8 *)challengeState->_4446)[5]);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->frame = 0xB0000;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 9;
+    case ENTRY_STATE_RELOAD:
+        overrideUIPartTexture(scene, entry->handle, 4, 0x64, challengeState->currentShopItem);
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->frame = 0xB0000;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_RELOADING;
         break;
-    }
-    case 9: {
-        TextGraphicsObject *obj;
-        obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) >= 0x15) {
-            ((UIRecord *)obj)->frame = 0xA0000;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 0x25;
+    case ENTRY_STATE_RELOADING: {
+        UIRecord *obj;
+        obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) >= 0x15) {
+            obj->frame = 0xA0000;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
-    case 0x14: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0x160000);
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 0x15;
+    case ENTRY_STATE_DECREASE:
+        ENTRY_RECORD(scene, entry)->frame = 0x160000;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = 0x15;
         break;
-    }
     case 0x15: {
-        TextGraphicsObject *obj;
-        obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) >= 0x2D) {
-            ((UIRecord *)obj)->frame = 0;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 0x16;
+        UIRecord *obj;
+        obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) >= 0x2D) {
+            obj->frame = 0;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            entry->state = 0x16;
         }
         break;
     }
-    case 0x16: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case 0x16:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_BACKWARD;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) == 0) {
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
     }
 }
 
 // .text:0x0002E7D0 size:0x414 mapped:0x8066D864
-void fn_2_2E7D0(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeHud_updateNoItem(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
     case 4:
     case 10:
     case 23:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        if ((s8)challengeState->_4446[5] == -1) {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags |= UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-            *state = 3;
+    case ENTRY_STATE_SHOW:
+        if (challengeState->currentShopItem == -1) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            entry->state = ENTRY_STATE_SHOWING;
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
-            *state = 0x25;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            entry->state = ENTRY_STATE_SHOWN;
+        }
+        break;
+    case ENTRY_STATE_SHOWING: {
+        UIRecord *obj;
+        obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) >= 0xE) {
+            obj->frame = 0xE0000;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
-    case 3: {
-        TextGraphicsObject *obj;
-        obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) >= 0xE) {
-            ((UIRecord *)obj)->frame = 0xE0000;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 0x25;
-        }
-        break;
-    }
-    case 8: {
-        TextGraphicsObject *obj;
-        if ((s8)challengeState->_4446[6] == -1) {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags |= UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->frame = 0xF0000;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-            *state = 9;
+    case ENTRY_STATE_RELOAD:
+        if (challengeState->previousShopItem == -1) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->frame = 0xF0000;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            entry->state = ENTRY_STATE_RELOADING;
         } else {
-            *state = 0x25;
+            entry->state = ENTRY_STATE_SHOWN;
+        }
+        break;
+    case ENTRY_STATE_RELOADING: {
+        UIRecord *obj;
+        obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) >= 0x19) {
+            obj->frame = 0x190000;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
-    case 9: {
-        TextGraphicsObject *obj;
-        obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) >= 0x19) {
-            ((UIRecord *)obj)->frame = 0x190000;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 0x25;
+    case ENTRY_STATE_DECREASE:
+        entry->timer = 0x1E;
+        entry->state = 0x15;
+        break;
+    case 0x15:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->frame = 0;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            entry->state = 0x16;
         }
         break;
-    }
-    case 0x14: {
-        *(s16 *)((u8 *)arg1 + 6) = 0x1E;
-        *state = 0x15;
-        break;
-    }
-    case 0x15: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj;
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags |= UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->frame = 0;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-            *state = 0x16;
-        }
-        break;
-    }
     case 0x16: {
-        TextGraphicsObject *obj;
-        obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) >= 0xE) {
-            ((UIRecord *)obj)->frame = 0xE0000;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 0x25;
+        UIRecord *obj;
+        obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) >= 0xE) {
+            obj->frame = 0xE0000;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
-    case 5: {
-        TextGraphicsObject *obj;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_BACKWARD;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) == 0) {
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
     }
 }
 
 // .text:0x0002E5C8 size:0x208 mapped:0x8066D65C
-void fn_2_2E5C8(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void fn_2_2E5C8(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 3;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    }
-    case 3: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) >= 0xC8) {
-            if (challengeState->_4446[0] != 0) {
-                largeMenuTable[0x160000 + US_JP(0x267A, 0x2679)] = 1;
+    case ENTRY_STATE_SHOWING:
+        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xC8) {
+            if (challengeState->castleOpenShown != 0) {
+                SHOW_GROUP(US_JP(48, 47)) = 1;
             }
-            *state = 4;
+            entry->state = 4;
         }
-    }
     case 4: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) >= 0x104) {
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
-            *state = 0x25;
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) >= 0x104) {
+            obj->playMode = UI_PLAY_STOP;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002E44C size:0x17C mapped:0x8066D4E0
-void fn_2_2E44C(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void fn_2_2E44C(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        ((UIRecord *)SCENE_RECORD(arg0, arg1))->pos.x = 320.0f;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->pos.y = 0.0f;
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->pos.x = 320.0f;
+        ENTRY_RECORD(scene, entry)->pos.y = 0.0f;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
     }
 }
 
 // .text:0x0002E298 size:0x1B4 mapped:0x8066D32C
-void fn_2_2E298(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeHud_updateElement18(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 4;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((*(u32 *)((u8 *)obj + 0x5C) >> 16) == 0) {
-            *((u8 *)obj + 0x68) = 0;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002E17C size:0x11C mapped:0x8066D210
-void fn_2_2E17C(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void fn_2_2E17C(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002DFC8 size:0x1B4 mapped:0x8066D05C
-void fn_2_2DFC8(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void growthRoster_updateRoot(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 4;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((*(u32 *)((u8 *)obj + 0x5C) >> 16) == 0) {
-            *((u8 *)obj + 0x68) = 0;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002DE78 size:0x150 mapped:0x8066CF0C
-void fn_2_2DE78(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void growthRoster_updateSlot(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 0x28;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0x28;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002DCA8 size:0x1D0 mapped:0x8066CD3C
-void fn_2_2DCA8(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void growthRoster_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x43, *(s16 *)((u8 *)arg1 + 0x10));
-        if (challenge_isCharRecruited(recordsCharacterToCharID[*(s16 *)((u8 *)arg1 + 0x10)]) == 1) {
-            obj = SCENE_RECORD(arg0, arg1);
-            *(u32 *)((u8 *)obj + 0x5C) = 0;
+    case ENTRY_STATE_SHOW:
+        overrideUIPartTexture(scene, entry->handle, 1, 0x43, entry->index);
+        if (challenge_isCharRecruited(recordsCharacterToCharID[entry->index]) == 1) {
+            ENTRY_RECORD(scene, entry)->frame = 0;
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            *(u32 *)((u8 *)obj + 0x5C) = 0x10000;
+            ENTRY_RECORD(scene, entry)->frame = 0x10000;
         }
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 0x28;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0x28;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002DAA8 size:0x200 mapped:0x8066CB3C
-void fn_2_2DAA8(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void growthRoster_updateSuperstarMark(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        u8 charID = recordsCharacterToCharID[*(s16 *)((u8 *)arg1 + 0x10)];
+    case ENTRY_STATE_SHOW: {
+        u8 charID = recordsCharacterToCharID[entry->index];
         int flag = challengeState->charIsSuperstar[charID];
         if (challenge_isCharRecruited(charID)) {
             if (flag == 1) {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags |= UI_FLAG_VISIBLE;
-                obj = SCENE_RECORD(arg0, arg1);
-                ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
+                ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             } else {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags &= ~UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             }
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 5: {
-        *(s16 *)((u8 *)arg1 + 6) = 0x28;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0x28;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002D8C4 size:0x1E4 mapped:0x8066C958
-void fn_2_2D8C4(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void growthRoster_updateNonSuperstarPlate(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        u8 charID = recordsCharacterToCharID[*(s16 *)((u8 *)arg1 + 0x10)];
+    case ENTRY_STATE_SHOW: {
+        u8 charID = recordsCharacterToCharID[entry->index];
         int flag = challengeState->charIsSuperstar[charID];
         if (challenge_isCharRecruited(charID)) {
             if (flag == 1) {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags &= ~UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             } else {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags |= UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             }
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 5: {
-        *(s16 *)((u8 *)arg1 + 6) = 0x28;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0x28;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002D640 size:0x284 mapped:0x8066C6D4
-void fn_2_2D640(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void growthRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        if (*(s16 *)&menuWork[0x190000 + 0x7706] == *(s16 *)((u8 *)arg1 + 0x10)) {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags |= UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
+    case ENTRY_STATE_SHOW:
+        if (menuWork->gridCharacter == entry->index) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 0x25: {
-        TextGraphicsObject *obj;
-        if (*(s16 *)&menuWork[0x190000 + 0x7706] == *(s16 *)((u8 *)arg1 + 0x10)) {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags |= UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
+    case ENTRY_STATE_SHOWN:
+        if (menuWork->gridCharacter == entry->index) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         }
         break;
-    }
-    case 5: {
-        *(s16 *)((u8 *)arg1 + 6) = 0x28;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0x28;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
     }
 }
 
 // .text:0x0002D508 size:0x138 mapped:0x8066C59C
-void fn_2_2D508(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void growthHeader_updateRoot(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002D0D4 size:0x434 mapped:0x8066C168
-void fn_2_2D0D4(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void growthHeader_updateTitleIcon(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 6:
-    case 7:
-    case 0x25:
+    case ENTRY_STATE_HIDING:
+    case ENTRY_STATE_HIDDEN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->frame = 0x50000;
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x41, *(s16 *)&menuWork[0x190000 + 0x7730]);
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->frame = 0x50000;
+        overrideUIPartTexture(scene, entry->handle, 1, 0x41, menuWork->page);
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 0x1E: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0x50000);
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_BACKWARD;
-        *state = 0x1F;
+    case ENTRY_STATE_PAGE_LEFT:
+        ENTRY_RECORD(scene, entry)->frame = 0x50000;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_PAGE_LEFT_OUT;
         break;
-    }
-    case 0x1F: {
-        TextGraphicsObject *obj;
-        obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) == 0) {
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x41, *(s16 *)&menuWork[0x190000 + 0x7730]);
-            setRecordFrame(arg0, arg1, 0xA0000);
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_BACKWARD;
-            *state = 0x20;
+    case ENTRY_STATE_PAGE_LEFT_OUT:
+        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
+            overrideUIPartTexture(scene, entry->handle, 1, 0x41, menuWork->page);
+            ENTRY_RECORD(scene, entry)->frame = 0xA0000;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+            entry->state = ENTRY_STATE_PAGE_LEFT_IN;
+        }
+        break;
+    case ENTRY_STATE_PAGE_LEFT_IN: {
+        UIRecord *obj;
+        obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) <= 5) {
+            obj->frame = 0x50000;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_IDLE;
         }
         break;
     }
-    case 0x20: {
-        TextGraphicsObject *obj;
-        obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) <= 5) {
-            ((UIRecord *)obj)->frame = 0x50000;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 0x26;
+    case ENTRY_STATE_PAGE_RIGHT:
+        ENTRY_RECORD(scene, entry)->frame = 0x50000;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_PAGE_RIGHT_OUT;
+        break;
+    case ENTRY_STATE_PAGE_RIGHT_OUT:
+        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xA) {
+            overrideUIPartTexture(scene, entry->handle, 1, 0x41, menuWork->page);
+            ENTRY_RECORD(scene, entry)->frame = 0;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            entry->state = ENTRY_STATE_PAGE_RIGHT_IN;
+        }
+        break;
+    case ENTRY_STATE_PAGE_RIGHT_IN: {
+        UIRecord *obj;
+        obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) >= 5) {
+            obj->frame = 0x50000;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_IDLE;
         }
         break;
     }
-    case 0x21: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0x50000);
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 0x22;
+    case ENTRY_STATE_RELOAD:
+        overrideUIPartTexture(scene, entry->handle, 1, 0x41, menuWork->page);
+        ENTRY_RECORD(scene, entry)->frame = 0x50000;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
-    case 0x22: {
-        TextGraphicsObject *obj;
-        obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) >= 0xA) {
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x41, *(s16 *)&menuWork[0x190000 + 0x7730]);
-            setRecordFrame(arg0, arg1, 0);
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-            *state = 0x23;
-        }
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->frame = 0x50000;
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x23: {
-        TextGraphicsObject *obj;
-        obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) >= 5) {
-            ((UIRecord *)obj)->frame = 0x50000;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 0x26;
-        }
-        break;
-    }
-    case 8: {
-        TextGraphicsObject *obj;
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x41, *(s16 *)&menuWork[0x190000 + 0x7730]);
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->frame = 0x50000;
-        *state = 0x26;
-        break;
-    }
-    case 5: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0x50000);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        break;
-    }
     }
 }
 
 // .text:0x0002CF58 size:0x17C mapped:0x8066BFEC
-void fn_2_2CF58(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void growthHeader_updateElement62(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 8:
-    case 0x1E:
-    case 0x21:
-        *(s16 *)((u8 *)arg1 + 0x6) = 1;
-        *state = *state + 1;
+    case ENTRY_STATE_RELOAD:
+    case ENTRY_STATE_PAGE_LEFT:
+    case ENTRY_STATE_PAGE_RIGHT:
+        entry->timer = 1;
+        entry->state = entry->state + 1;
         break;
-    case 9:
-    case 0x1F:
-    case 0x22: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags |= UI_FLAG_VISIBLE;
-            *state = 0x25;
+    case ENTRY_STATE_RELOADING:
+    case ENTRY_STATE_PAGE_LEFT_OUT:
+    case ENTRY_STATE_PAGE_RIGHT_OUT:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002CDA4 size:0x1B4 mapped:0x8066BE38
-void fn_2_2CDA4(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void itemHistory_updateRoot(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 4;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((*(u32 *)((u8 *)obj + 0x5C) >> 16) == 0) {
-            *((u8 *)obj + 0x68) = 0;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002CBCC size:0x1D8 mapped:0x8066BC60
-void fn_2_2CBCC(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void itemHistory_updateSlot(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        if (challengeState->_43C2[*(s16 *)((u8 *)arg1 + 0xA)] == 1) {
-            ((UIRecord *)SCENE_RECORD(arg0, arg1))->elementIndex = 0x68;
+    case ENTRY_STATE_SHOW:
+        if (challengeState->itemOwned[entry->row] == 1) {
+            ENTRY_RECORD(scene, entry)->elementIndex = 0x68;
         } else {
-            ((UIRecord *)SCENE_RECORD(arg0, arg1))->elementIndex = 0x67;
+            ENTRY_RECORD(scene, entry)->elementIndex = 0x67;
         }
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 0x25;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        *(s16 *)((u8 *)arg1 + 6) = 0x1E;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0x1E;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002CA30 size:0x19C mapped:0x8066BAC4
-void fn_2_2CA30(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void itemHistory_updateOwnedMark(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        if (challengeState->_43C2[*(s16 *)((u8 *)arg1 + 0xA)] == 1) {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags |= UI_FLAG_VISIBLE;
+    case ENTRY_STATE_SHOW:
+        if (challengeState->itemOwned[entry->row] == 1) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        *(s16 *)((u8 *)arg1 + 6) = 0x1E;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0x1E;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
     }
 }
 
 // .text:0x0002C860 size:0x1D0 mapped:0x8066B8F4
-void fn_2_2C860(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 0;
-        *state = 0x26;
+void itemHistory_updateItemPicture(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        s16 v = *(s16 *)((u8 *)arg1 + 0xA);
-        s8 flag = challengeState->_43C2[v];
-        TextGraphicsObject *obj;
+    case ENTRY_STATE_SHOW: {
+        s16 v = entry->row;
+        s8 flag = challengeState->itemOwned[v];
         if (flag == 1) {
-            setRecordFrame(arg0, arg1, (u32)v << 16);
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->frame = (u32)v << 16;
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 0x1e;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0x1e;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002C698 size:0x1C8 mapped:0x8066B72C
-void fn_2_2C698(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void itemHistory_updateOwnedIcon(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        if (challengeState->_43C2[*(s16 *)((u8 *)arg1 + 0xA)] == 1) {
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x6C, *(s16 *)((u8 *)arg1 + 0xA));
-            setRecordPlayMode(arg0, arg1, UI_PLAY_FORWARD);
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags |= UI_FLAG_VISIBLE;
+    case ENTRY_STATE_SHOW:
+        if (challengeState->itemOwned[entry->row] == 1) {
+            overrideUIPartTexture(scene, entry->handle, 1, 0x6C, entry->row);
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        *(s16 *)((u8 *)arg1 + 6) = 0x1E;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0x1E;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002C4E4 size:0x1B4 mapped:0x8066B578
-void fn_2_2C4E4(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void starMissionPage_updateRoot(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 4;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((*(u32 *)((u8 *)obj + 0x5C) >> 16) == 0) {
-            *((u8 *)obj + 0x68) = 0;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002C378 size:0x16C mapped:0x8066B40C
-void fn_2_2C378(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void starMissionPage_updateElement72(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5:
-        *(s16 *)((u8 *)arg1 + 6) = 9;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 9;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002C1A8 size:0x1D0 mapped:0x8066B23C
-void fn_2_2C1A8(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void starMissionPage_updateClassIcon(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        u8 charID = recordsCharacterToCharID[WORK_S16(0x7706)];
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, Static_Stats_Tables.characterStats[charID / 9][charID % 9].stats.CharacterClass << 16);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW: {
+        u8 charID = recordsCharacterToCharID[menuWork->gridCharacter];
+        ENTRY_RECORD(scene, entry)->frame = Static_Stats_Tables.characterStats[charID / 9][charID % 9].stats.CharacterClass << 16;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 9;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 9;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002BF20 size:0x288 mapped:0x8066AFB4
-void fn_2_2BF20(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void starMissionPage_updateSelectedCompleteMark(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 7:
-    case 0x25:
+    case ENTRY_STATE_HIDDEN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2:
-    case 8: {
-        TextGraphicsObject *obj;
-        s16 row = *(s16 *)((u8 *)arg1 + 0xA);
-        s16 charRow = *(s16 *)&menuWork[0x190000 + 0x7706];
+    case ENTRY_STATE_SHOW:
+    case ENTRY_STATE_RELOAD: {
+        s16 row = entry->row;
+        s16 charRow = menuWork->gridCharacter;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
             s16 b;
             s8 statusA;
             s16 a;
             ChallengeTrackingStruct *tracker;
             tracker = &challengeState->characters[recordsCharacterToCharID[charRow]];
-            a = *(s16 *)&menuWork[0x190000 + 0x7710];
+            a = menuWork->starIndex;
             statusA = tracker->inGameMissionTracker[a].starMissionStatus;
-            if (!(statusA < 0 && tracker->inGameMissionTracker[b = *(s16 *)&menuWork[0x190000 + 0x7712]].starMissionStatus < 0 && a != b)) {
+            if (!(statusA < 0 && tracker->inGameMissionTracker[b = menuWork->previousStarIndex].starMissionStatus < 0 && a != b)) {
                 if (statusA < 0) {
-                    setRecordFrame(arg0, arg1, 0);
-                    obj = SCENE_RECORD(arg0, arg1);
-                    obj->flags |= UI_FLAG_VISIBLE;
-                    obj = SCENE_RECORD(arg0, arg1);
-                    ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
+                    ENTRY_RECORD(scene, entry)->frame = 0;
+                    ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+                    ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
                 } else {
-                    obj = SCENE_RECORD(arg0, arg1);
-                    obj->flags &= ~UI_FLAG_VISIBLE;
-                    obj = SCENE_RECORD(arg0, arg1);
-                    ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
+                    ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+                    ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
                 }
             }
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 5: {
-        *(s16 *)((u8 *)arg1 + 6) = 9;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 9;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
     }
 }
 
 // .text:0x0002BDA4 size:0x17C mapped:0x8066AE38
-void fn_2_2BDA4(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void starMissionPage_updateGrid(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *(u32 *)((u8 *)obj + 0x5C) = *(s16 *)&menuWork[0x190000 + 0x7714] << 16;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->frame = menuWork->starMenuSize << 16;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 9;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 9;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
     }
 }
 
 // .text:0x0002BB34 size:0x270 mapped:0x8066ABC8
-void fn_2_2BB34(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void starMissionPage_updateStar(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        s16 row = *(s16 *)((u8 *)arg1 + 0xA);
-        s16 charRow = *(s16 *)&menuWork[0x190000 + 0x7706];
+    case ENTRY_STATE_SHOW: {
+        s16 row = entry->row;
+        s16 charRow = menuWork->gridCharacter;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
             if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < 0) {
-                load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x5A, 1);
+                overrideUIPartTexture(scene, entry->handle, 1, 0x5A, 1);
             } else {
-                load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x5A, 0);
+                overrideUIPartTexture(scene, entry->handle, 1, 0x5A, 0);
             }
         } else {
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x5A, 0);
+            overrideUIPartTexture(scene, entry->handle, 1, 0x5A, 0);
         }
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 0x25;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_BACKWARD;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) == 0) {
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
     }
 }
 
 // .text:0x0002B884 size:0x2B0 mapped:0x8066A918
-void fn_2_2B884(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void starMissionPage_updateCompletedCursor(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 7:
-    case 0x25:
+    case ENTRY_STATE_HIDDEN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2:
-    case 8: {
-        TextGraphicsObject *obj;
-        s16 charRow = *(s16 *)&menuWork[0x190000 + 0x7706];
-        s16 row = *(s16 *)((u8 *)arg1 + 0xA);
+    case ENTRY_STATE_SHOW:
+    case ENTRY_STATE_RELOAD: {
+        s16 charRow = menuWork->gridCharacter;
+        s16 row = entry->row;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
             if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < 0) {
-                if (*(s16 *)&menuWork[0x190000 + 0x7710] == row) {
-                    obj = SCENE_RECORD(arg0, arg1);
-                    obj->flags |= UI_FLAG_VISIBLE;
-                    setRecordFrame(arg0, arg1, 0);
-                    obj = SCENE_RECORD(arg0, arg1);
-                    ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
+                if (menuWork->starIndex == row) {
+                    ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+                    ENTRY_RECORD(scene, entry)->frame = 0;
+                    ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
                 } else {
-                    obj = SCENE_RECORD(arg0, arg1);
-                    obj->flags &= ~UI_FLAG_VISIBLE;
-                    obj = SCENE_RECORD(arg0, arg1);
-                    ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
+                    ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+                    ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
                 }
             } else {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags &= ~UI_FLAG_VISIBLE;
-                obj = SCENE_RECORD(arg0, arg1);
-                ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
+                ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             }
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 5: {
-        *(s16 *)((u8 *)arg1 + 6) = 9;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 9;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
     }
 }
 
 // .text:0x0002B654 size:0x230 mapped:0x8066A6E8
-void fn_2_2B654(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void starMissionPage_updateCompletedMark(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        s16 row = *(s16 *)((u8 *)arg1 + 0xA);
-        s16 charRow = *(s16 *)&menuWork[0x190000 + 0x7706];
+    case ENTRY_STATE_SHOW: {
+        s16 row = entry->row;
+        s16 charRow = menuWork->gridCharacter;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
             if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < 0) {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags |= UI_FLAG_VISIBLE;
-                obj = SCENE_RECORD(arg0, arg1);
-                ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
+                ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             } else {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags &= ~UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             }
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 5: {
-        *(s16 *)((u8 *)arg1 + 6) = 9;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 9;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002B43C size:0x218 mapped:0x8066A4D0
-void fn_2_2B43C(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void starMissionPage_updateCursor(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 7:
-    case 0x25:
+    case ENTRY_STATE_HIDDEN:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2:
-    case 8: {
-        TextGraphicsObject *obj;
-        s16 row = *(s16 *)((u8 *)arg1 + 0xA);
-        if (starMissionRequirementsTable[*(s16 *)&menuWork[0x190000 + 0x7706]][row].type != STAR_MISSION_TYPE_NONE) {
-            if (*(s16 *)&menuWork[0x190000 + 0x7710] == row) {
-                setRecordFrame(arg0, arg1, 0);
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags |= UI_FLAG_VISIBLE;
-                obj = SCENE_RECORD(arg0, arg1);
-                ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
+    case ENTRY_STATE_SHOW:
+    case ENTRY_STATE_RELOAD: {
+        s16 row = entry->row;
+        if (starMissionRequirementsTable[menuWork->gridCharacter][row].type != STAR_MISSION_TYPE_NONE) {
+            if (menuWork->starIndex == row) {
+                ENTRY_RECORD(scene, entry)->frame = 0;
+                ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             } else {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags &= ~UI_FLAG_VISIBLE;
-                obj = SCENE_RECORD(arg0, arg1);
-                ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
+                ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             }
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 5: {
-        *(s16 *)((u8 *)arg1 + 6) = 9;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 9;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
     }
 }
 
 // .text:0x0002B250 size:0x1EC mapped:0x8066A2E4
-void fn_2_2B250(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void starMissionPage_updateElement87(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 4;
-        *(s16 *)((u8 *)arg1 + 0x6) = 9;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->timer = 9;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*(u32 *)((u8 *)obj + 0x5C) >> 16) == 0 || (*counter)-- <= 0) {
-            obj = SCENE_RECORD(arg0, arg1);
-            *((u8 *)obj + 0x68) = 0;
-            *state = 7;
+    case ENTRY_STATE_HIDING:
+        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0 || entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
-    }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002B064 size:0x1EC mapped:0x8066A0F8
-void fn_2_2B064(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void starMissionPage_updateElement79(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 4;
-        *(s16 *)((u8 *)arg1 + 0x6) = 9;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->timer = 9;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*(u32 *)((u8 *)obj + 0x5C) >> 16) == 0 || (*counter)-- <= 0) {
-            obj = SCENE_RECORD(arg0, arg1);
-            *((u8 *)obj + 0x68) = 0;
-            *state = 7;
+    case ENTRY_STATE_HIDING:
+        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0 || entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
-    }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002AEDC size:0x188 mapped:0x80669F70
-void fn_2_2AEDC(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void starMissionPage_updateCharacterPicture(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        s16 val = *(s16 *)&menuWork[0x190000 + 0x7706];
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, (u32)val << 16);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW: {
+        s16 val = menuWork->gridCharacter;
+        ENTRY_RECORD(scene, entry)->frame = (u32)val << 16;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 5: {
-        *(s16 *)((u8 *)arg1 + 6) = 9;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 9;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
-            *state = 7;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002AD30 size:0x1AC mapped:0x80669DC4
-void fn_2_2AD30(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void starMissionPage_updateElement89(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        determineIfMissionDescriptionIsShown(recordsCharacterToCharID[*(s16 *)&menuWork[0x190000 + 0x7706]]);
-        setRecordFrame(arg0, arg1, (u32) * (s16 *)&menuWork[0x190000 + 0x7706] << 16);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        determineIfMissionDescriptionIsShown(recordsCharacterToCharID[menuWork->gridCharacter]);
+        ENTRY_RECORD(scene, entry)->frame = (u32)menuWork->gridCharacter << 16;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        *(s16 *)((u8 *)arg1 + 6) = 9;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 9;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
-            *state = 7;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002AA8C size:0x2A4 mapped:0x80669B20
-void fn_2_2AA8C(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *(s16 *)((u8 *)arg1 + 0x12) = 0;
-        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel((UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE), (u16) * (s16 *)((u8 *)arg1 + 0x10), TEXT_BANK_MENUS, US_JP(8, 6), 0);
-        *state = 0x26;
+void starMissionPage_updateNameText(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->alpha = 0;
+        entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, (u16)entry->index, TEXT_BANK_MENUS, US_JP(8, 6), 0);
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_MENUS, recordsCharacterToCharID[*(s16 *)&menuWork[0x190000 + 0x7706]] + US_JP(8, 6));
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 3;
+    case ENTRY_STATE_SHOW:
+        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, recordsCharacterToCharID[menuWork->gridCharacter] + US_JP(8, 6));
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    }
-    case 3: {
-        *(s16 *)((u8 *)arg1 + 0x12) = *(s16 *)((u8 *)arg1 + 0x12) + (0xFF - *(s16 *)((u8 *)arg1 + 0x12)) / 4;
-        *(s16 *)((u8 *)arg1 + 0x12) = *(s16 *)((u8 *)arg1 + 0x12) + 1;
-        if (*(s16 *)((u8 *)arg1 + 0x12) > 0xFF) {
-            *(s16 *)((u8 *)arg1 + 0x12) = 0xFF;
+    case ENTRY_STATE_SHOWING:
+        entry->alpha = entry->alpha + (0xFF - entry->alpha) / 4;
+        entry->alpha = entry->alpha + 1;
+        if (entry->alpha > 0xFF) {
+            entry->alpha = 0xFF;
         }
-        if (*(s16 *)((u8 *)arg1 + 0x12) >= 0xFF) {
-            *state = 0x25;
+        if (entry->alpha >= 0xFF) {
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    }
-    case 0x25: {
-        *state = 0x25;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        *(s16 *)((u8 *)arg1 + 6) = 9;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 9;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        *(s16 *)((u8 *)arg1 + 0x12) = *(s16 *)((u8 *)arg1 + 0x12) + (-*(s16 *)((u8 *)arg1 + 0x12)) / 4;
-        *(s16 *)((u8 *)arg1 + 0x12) = *(s16 *)((u8 *)arg1 + 0x12) - 1;
-        if (*(s16 *)((u8 *)arg1 + 0x12) < 0) {
-            *(s16 *)((u8 *)arg1 + 0x12) = 0;
+    case ENTRY_STATE_HIDING:
+        entry->alpha = entry->alpha + (-entry->alpha) / 4;
+        entry->alpha = entry->alpha - 1;
+        if (entry->alpha < 0) {
+            entry->alpha = 0;
         }
-        if (*(s16 *)((u8 *)arg1 + 0x12) <= 0 || (*(s16 *)((u8 *)arg1 + 6))-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
-            *state = 7;
+        if (entry->alpha <= 0 || entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    }
-    screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 0;
+    screenTextArray.blocks[entry->textChannel].justify = 0;
     {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->rgba = *(s16 *)((u8 *)arg1 + 0x12) | (((UIRecord *)obj)->rgba & 0xFFFFFF00);
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        obj->rgba = entry->alpha | (obj->rgba & 0xFFFFFF00);
     }
 }
 
 // .text:0x0002A77C size:0x310 mapped:0x80669810
-void fn_2_2A77C(void *sceneArg, void *recordArg) {
-    ChallengeMenuRecord *rec = recordArg;
-    MenuScene *scene = sceneArg;
-    s16 state = fn_2_53BC8(rec);
+void starMissionPage_updateRankText(TextScene *scene, MenuEntry *entry) {
+    s16 state = largeMenuTable_getRequestedState(entry);
     E(u8, CHAR_ID) charID;
     s32 rankRow;
     int missionCount;
     s16 rankOffset;
 
     if (state != -1) {
-        rec->state = state;
+        entry->state = state;
     }
-    switch (rec->state) {
-    case 0:
-        CHALLENGE_RECORD(scene, rec)->flags &= ~UI_FLAG_VISIBLE;
-        rec->fade = 0;
-        rec->channel = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, rec->index, TEXT_BANK_MENUS, starRankTextIDs[0], 0);
-        rec->state = 0x26;
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->alpha = 0;
+        entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, entry->index, TEXT_BANK_MENUS, starRankTextIDs[0], 0);
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case 2:
-        charID = recordsCharacterToCharID[WORK_S16(0x7706)];
+    case ENTRY_STATE_SHOW:
+        charID = recordsCharacterToCharID[menuWork->gridCharacter];
         rankRow = challenge_getVariantClass(charID);
         missionCount = countStarMissionsCompleted(charID);
         rankOffset = starRankByMissionCount[rankRow][missionCount];
-        text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, rankOffset + starRankTextIDs[WORK_S16(0x7706)]);
-        CHALLENGE_RECORD(scene, rec)->flags |= UI_FLAG_VISIBLE;
-        rec->state = 3;
+        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, rankOffset + starRankTextIDs[menuWork->gridCharacter]);
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case 3:
-        rec->fade += (0xFF - rec->fade) / 4;
-        rec->fade++;
-        if (rec->fade > 0xFF) {
-            rec->fade = 0xFF;
+    case ENTRY_STATE_SHOWING:
+        entry->alpha += (0xFF - entry->alpha) / 4;
+        entry->alpha++;
+        if (entry->alpha > 0xFF) {
+            entry->alpha = 0xFF;
         }
-        if (rec->fade >= 0xFF) {
-            rec->state = 0x25;
+        if (entry->alpha >= 0xFF) {
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case 0x25:
-        rec->state = 0x25;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 5:
-        rec->timer = 9;
-        rec->state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 9;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6:
-        rec->fade += -rec->fade / 4;
-        rec->fade--;
-        if (rec->fade < 0) {
-            rec->fade = 0;
+    case ENTRY_STATE_HIDING:
+        entry->alpha += -entry->alpha / 4;
+        entry->alpha--;
+        if (entry->alpha < 0) {
+            entry->alpha = 0;
         }
-        if (rec->fade <= 0 || rec->timer-- <= 0) {
-            CHALLENGE_RECORD(scene, rec)->flags &= ~UI_FLAG_VISIBLE;
-            rec->state = 7;
+        if (entry->alpha <= 0 || entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     case 1:
     case 4:
         break;
     }
-    screenTextArray.blocks[rec->channel].justify = 0;
-    CHALLENGE_RECORD(scene, rec)->rgba = rec->fade | (CHALLENGE_RECORD(scene, rec)->rgba & 0xFFFFFF00);
+    screenTextArray.blocks[entry->textChannel].justify = 0;
+    ENTRY_RECORD(scene, entry)->rgba = entry->alpha | (ENTRY_RECORD(scene, entry)->rgba & 0xFFFFFF00);
 }
 
 // .text:0x0002A338 size:0x444 mapped:0x806693CC
-void fn_2_2A338(void *sceneArg, void *recordArg) {
-    ChallengeMenuRecord *rec = recordArg;
-    MenuScene *scene = sceneArg;
-    s16 state = fn_2_53BC8(rec);
+void starMissionPage_updateDescriptionText(TextScene *scene, MenuEntry *entry) {
+    s16 state = largeMenuTable_getRequestedState(entry);
     s16 textId;
     ChallengeTrackingStruct *character;
     E(s16, STAR_MISSION_FLAG) flags;
@@ -6482,2230 +5386,1710 @@ void fn_2_2A338(void *sceneArg, void *recordArg) {
     s16 textAlt;
 
     if (state != -1) {
-        rec->state = state;
+        entry->state = state;
     }
-    switch (rec->state) {
-    case 0:
-        CHALLENGE_RECORD(scene, rec)->flags &= ~UI_FLAG_VISIBLE;
-        rec->fade = 0;
-        rec->channel = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, rec->index, TEXT_BANK_MENUS, starMissionDisplayRules[0][0].textID, 0);
-        rec->state = 0x26;
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->alpha = 0;
+        entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle, entry->index, TEXT_BANK_MENUS, starMissionDisplayRules[0][0].textID, 0);
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case 2:
-    case 8:
-        textId = starMissionDisplayRules[WORK_S16(0x7706)][WORK_S16(0x7710)].textID;
-        character = &challengeState->characters[recordsCharacterToCharID[WORK_S16(0x7706)]];
-        flags = starMissionRequirementsTable[WORK_S16(0x7706)][WORK_S16(0x7710)].flags;
-        textAlt = starMissionDisplayRules[WORK_S16(0x7706)][WORK_S16(0x7710)].mode;
-        minLevel = starMissionRequirementsTable[WORK_S16(0x7706)][WORK_S16(0x7710)]._6[0];
-        if (textAlt != -1 && (s8)character->inGameMissionTracker[WORK_S16(0x7710)].shownOnPauseMenu == FALSE) {
+    case ENTRY_STATE_SHOW:
+    case ENTRY_STATE_RELOAD:
+        textId = starMissionDisplayRules[menuWork->gridCharacter][menuWork->starIndex].textID;
+        character = &challengeState->characters[recordsCharacterToCharID[menuWork->gridCharacter]];
+        flags = starMissionRequirementsTable[menuWork->gridCharacter][menuWork->starIndex].flags;
+        textAlt = starMissionDisplayRules[menuWork->gridCharacter][menuWork->starIndex].mode;
+        minLevel = starMissionRequirementsTable[menuWork->gridCharacter][menuWork->starIndex]._6[0];
+        if (textAlt != -1 && (s8)character->inGameMissionTracker[menuWork->starIndex].shownOnPauseMenu == FALSE) {
             if (challengeState->difficulty < minLevel) {
-                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_1) && challengeState->difficulty < 1) {
-                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_2) && challengeState->difficulty < 2) {
-                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) && challengeState->difficulty < 3) {
-                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else {
-                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, US_JP(0x1C5, 0x1B6));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C5, 0x1B6));
             }
-        } else if (textAlt != -1 && (s32)character->inGameMissionTracker[WORK_S16(0x7710)].shownOnPauseMenu == TRUE &&
-                   character->inGameMissionTracker[WORK_S16(0x7710)].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED) {
+        } else if (textAlt != -1 && (s32)character->inGameMissionTracker[menuWork->starIndex].shownOnPauseMenu == TRUE &&
+                   character->inGameMissionTracker[menuWork->starIndex].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED) {
             if (challengeState->difficulty < minLevel) {
-                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_1) && challengeState->difficulty < 1) {
-                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_2) && challengeState->difficulty < 2) {
-                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) && challengeState->difficulty < 3) {
-                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else {
-                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, textId);
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, textId);
             }
         } else {
-            text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, textId);
+            text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, textId);
         }
-        CHALLENGE_RECORD(scene, rec)->flags |= UI_FLAG_VISIBLE;
-        rec->state = 3;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case 3:
-        rec->fade += (0xFF - rec->fade) / 4;
-        rec->fade++;
-        if (rec->fade > 0xFF) {
-            rec->fade = 0xFF;
+    case ENTRY_STATE_SHOWING:
+        entry->alpha += (0xFF - entry->alpha) / 4;
+        entry->alpha++;
+        if (entry->alpha > 0xFF) {
+            entry->alpha = 0xFF;
         }
-        if (rec->fade >= 0xFF) {
-            rec->state = 0x25;
+        if (entry->alpha >= 0xFF) {
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case 0x25:
-        rec->state = 0x25;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 5:
-        rec->timer = 9;
-        rec->state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 9;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6:
-        rec->fade += -rec->fade / 4;
-        rec->fade--;
-        if (rec->fade < 0) {
-            rec->fade = 0;
+    case ENTRY_STATE_HIDING:
+        entry->alpha += -entry->alpha / 4;
+        entry->alpha--;
+        if (entry->alpha < 0) {
+            entry->alpha = 0;
         }
-        if (rec->fade <= 0 || rec->timer-- <= 0) {
-            CHALLENGE_RECORD(scene, rec)->flags &= ~UI_FLAG_VISIBLE;
-            rec->state = 7;
+        if (entry->alpha <= 0 || entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    screenTextArray.blocks[rec->channel].justify = 1;
-    CHALLENGE_RECORD(scene, rec)->rgba = rec->fade | (CHALLENGE_RECORD(scene, rec)->rgba & 0xFFFFFF00);
+    screenTextArray.blocks[entry->textChannel].justify = 1;
+    ENTRY_RECORD(scene, entry)->rgba = entry->alpha | (ENTRY_RECORD(scene, entry)->rgba & 0xFFFFFF00);
 }
 
 // .text:0x0002A21C size:0x11C mapped:0x806692B0
-void fn_2_2A21C(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void fn_2_2A21C(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x0002A068 size:0x1B4 mapped:0x806690FC
-void fn_2_2A068(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void matchResultRoster_updateRoot(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 4;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((*(u32 *)((u8 *)obj + 0x5C) >> 16) == 0) {
-            *((u8 *)obj + 0x68) = 0;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00029F18 size:0x150 mapped:0x80668FAC
-void fn_2_29F18(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void matchResultRoster_updateSlot(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 0x28;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0x28;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
-#define RECRUIT_CHAR_ID recordsCharacterToCharID[*(s16 *)((u8 *)arg1 + 0x10)]
+#define RECRUIT_CHAR_ID recordsCharacterToCharID[entry->index]
 
-#define RECRUIT_ICON(flagField)                                                                      \
-    if (challenge_isCharRecruited(RECRUIT_CHAR_ID) == 1) {                                           \
-        int flag = challengeState->flagField[RECRUIT_CHAR_ID];                                      \
-        if (flag == 1) {                                                                             \
-            ((UIRecord *)SCENE_RECORD(arg0, arg1))->elementIndex = 0x2E;                             \
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x43, *(s16 *)((u8 *)arg1 + 0x10));      \
-            setRecordFrame(arg0, arg1, 0);                                                           \
-            setRecordPlayMode(arg0, arg1, UI_PLAY_FORWARD);                                          \
-        } else {                                                                                     \
-            ((UIRecord *)SCENE_RECORD(arg0, arg1))->elementIndex = 0x2D;                             \
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x43, *(s16 *)((u8 *)arg1 + 0x10));      \
-            setRecordFrame(arg0, arg1, 0);                                                           \
-            setRecordPlayMode(arg0, arg1, UI_PLAY_STOP);                                             \
-        }                                                                                            \
-    } else {                                                                                         \
-        ((UIRecord *)SCENE_RECORD(arg0, arg1))->elementIndex = 0x2D;                                 \
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x43, *(s16 *)((u8 *)arg1 + 0x10));          \
-        setRecordFrame(arg0, arg1, 0x10000);                                                         \
-        setRecordPlayMode(arg0, arg1, UI_PLAY_STOP);                                                 \
+#define RECRUIT_ICON(flagField)                                     \
+    if (challenge_isCharRecruited(RECRUIT_CHAR_ID) == 1) {          \
+        int flag = challengeState->flagField[RECRUIT_CHAR_ID];      \
+        if (flag == 1) {                                            \
+            ENTRY_RECORD(scene, entry)->elementIndex = 0x2E;        \
+            overrideUIPartTexture(scene, entry->handle, 1, 0x43, entry->index); \
+            ENTRY_RECORD(scene, entry)->frame = 0;                  \
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD; \
+        } else {                                                    \
+            ENTRY_RECORD(scene, entry)->elementIndex = 0x2D;        \
+            overrideUIPartTexture(scene, entry->handle, 1, 0x43, entry->index); \
+            ENTRY_RECORD(scene, entry)->frame = 0;                  \
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;    \
+        }                                                           \
+    } else {                                                        \
+        ENTRY_RECORD(scene, entry)->elementIndex = 0x2D;            \
+        overrideUIPartTexture(scene, entry->handle, 1, 0x43, entry->index);     \
+        ENTRY_RECORD(scene, entry)->frame = 0x10000;                \
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;        \
     }
 
 // .text:0x00029884 size:0x694 mapped:0x80668918
-void fn_2_29884(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void matchResultRoster_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        if (*(u8 *)&menuWork[0x190000 + 0x78F6] == 0) {
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        if (menuWork->growthPage == 0) {
             RECRUIT_ICON(recruitedChar)
         } else {
-            RECRUIT_ICON(_44B9)
+            RECRUIT_ICON(starEarned)
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 8: {
-        RECRUIT_ICON(_44B9)
-        *state = 0x25;
+    case ENTRY_STATE_RELOAD:
+        RECRUIT_ICON(starEarned)
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 0x28;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0x28;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 7:
-    case 9:
+    case ENTRY_STATE_HIDDEN:
+    case ENTRY_STATE_RELOADING:
     case 10:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
-#define RECRUIT_BADGE_B(decls)                                                                      \
-    if (challenge_isCharRecruited(RECRUIT_CHAR_ID) == 1) {                                          \
-        decls                                                                                       \
-        flag = challengeState->_44B9[charID];                                                     \
-        a = countStarMissionsCompleted(charID);                                                                    \
-        b = countCharacterStarMissions(charID);                                                                     \
-        if (flag == 1 && a == b) {                                                                  \
-            obj = SCENE_RECORD(arg0, arg1);                                                         \
-            obj->flags |= UI_FLAG_VISIBLE;                                                          \
-            setRecordPlayMode(arg0, arg1, UI_PLAY_FORWARD);                                         \
-        } else if (flag == 0 && a == b) {                                                           \
-            obj = SCENE_RECORD(arg0, arg1);                                                         \
-            obj->flags |= UI_FLAG_VISIBLE;                                                          \
-            setRecordPlayMode(arg0, arg1, UI_PLAY_STOP);                                            \
-        } else {                                                                                    \
-            obj = SCENE_RECORD(arg0, arg1);                                                         \
-            obj->flags &= ~UI_FLAG_VISIBLE;                                                         \
-            setRecordPlayMode(arg0, arg1, UI_PLAY_STOP);                                            \
-        }                                                                                           \
-    } else {                                                                                        \
-        obj = SCENE_RECORD(arg0, arg1);                                                             \
-        obj->flags &= ~UI_FLAG_VISIBLE;                                                             \
-        setRecordPlayMode(arg0, arg1, UI_PLAY_STOP);                                                \
+#define RECRUIT_BADGE_B(decls)                                      \
+    if (challenge_isCharRecruited(RECRUIT_CHAR_ID) == 1) {          \
+        decls                                                       \
+        flag = challengeState->starEarned[charID];                  \
+        a = countStarMissionsCompleted(charID);                     \
+        b = countCharacterStarMissions(charID);                     \
+        if (flag == 1 && a == b) {                                  \
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;                          \
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD; \
+        } else if (flag == 0 && a == b) {                           \
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;                          \
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;    \
+        } else {                                                    \
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;                         \
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;    \
+        }                                                           \
+    } else {                                                        \
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;                             \
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;        \
     }
 
 // .text:0x0002926C size:0x618 mapped:0x80668300
-void fn_2_2926C(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void matchResultRoster_updateBadge(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
-    case 2: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0);
-        if (*(u8 *)&menuWork[0x190000 + 0x78F6] == 0) {
-            ((UIRecord *)SCENE_RECORD(arg0, arg1))->elementIndex = 0x2C;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        if (menuWork->growthPage == 0) {
+            ENTRY_RECORD(scene, entry)->elementIndex = 0x2C;
             if (challenge_isCharRecruited(RECRUIT_CHAR_ID) == 1) {
                 int flag = challengeState->recruitedChar[RECRUIT_CHAR_ID];
                 if (flag == 1) {
-                    obj = SCENE_RECORD(arg0, arg1);
-                    obj->flags |= UI_FLAG_VISIBLE;
-                    setRecordPlayMode(arg0, arg1, UI_PLAY_FORWARD);
+                    ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+                    ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
                 } else {
-                    obj = SCENE_RECORD(arg0, arg1);
-                    obj->flags &= ~UI_FLAG_VISIBLE;
-                    setRecordPlayMode(arg0, arg1, UI_PLAY_STOP);
+                    ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+                    ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
                 }
             } else {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags &= ~UI_FLAG_VISIBLE;
-                setRecordPlayMode(arg0, arg1, UI_PLAY_STOP);
+                ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             }
         } else {
-            ((UIRecord *)SCENE_RECORD(arg0, arg1))->elementIndex = 0x2F;
+            ENTRY_RECORD(scene, entry)->elementIndex = 0x2F;
             RECRUIT_BADGE_B(int charID = RECRUIT_CHAR_ID; int flag; int a; int b;)
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 8: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0);
-        ((UIRecord *)SCENE_RECORD(arg0, arg1))->elementIndex = 0x2F;
+    case ENTRY_STATE_RELOAD:
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        ENTRY_RECORD(scene, entry)->elementIndex = 0x2F;
         RECRUIT_BADGE_B(int flag; int charID = RECRUIT_CHAR_ID; int a; int b;)
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 0x28;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0x28;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj;
-            setRecordPlayMode(arg0, arg1, UI_PLAY_STOP);
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 7:
-    case 9:
+    case ENTRY_STATE_HIDDEN:
+    case ENTRY_STATE_RELOADING:
     case 10:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00028EA0 size:0x3CC mapped:0x80667F34
-void fn_2_28EA0(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void matchResultRoster_updateNewStarBadge(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 7:
+    case ENTRY_STATE_HIDDEN:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0);
-        if (menuWork[0x190000 + 0x78F6] == 0) {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-        } else if (challenge_isCharRecruited(recordsCharacterToCharID[*(s16 *)((u8 *)arg1 + 0x10)]) == 1) {
-            int charID = recordsCharacterToCharID[*(s16 *)((u8 *)arg1 + 0x10)];
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        if (menuWork->growthPage == 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        } else if (challenge_isCharRecruited(recordsCharacterToCharID[entry->index]) == 1) {
+            int charID = recordsCharacterToCharID[entry->index];
             int flag;
             int a;
             int b;
-            flag = challengeState->_44B9[charID];
+            flag = challengeState->starEarned[charID];
             a = countStarMissionsCompleted(charID);
             b = countCharacterStarMissions(charID);
             if (flag == 1 && a != b) {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags |= UI_FLAG_VISIBLE;
-                obj = SCENE_RECORD(arg0, arg1);
-                ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
+                ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             } else {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags &= ~UI_FLAG_VISIBLE;
-                obj = SCENE_RECORD(arg0, arg1);
-                ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
+                ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             }
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 8: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0);
+    case ENTRY_STATE_RELOAD:
+        ENTRY_RECORD(scene, entry)->frame = 0;
         {
             int flag;
-            int charID = recordsCharacterToCharID[*(s16 *)((u8 *)arg1 + 0x10)];
+            int charID = recordsCharacterToCharID[entry->index];
             int a;
             int b;
-            flag = challengeState->_44B9[charID];
+            flag = challengeState->starEarned[charID];
             a = countStarMissionsCompleted(charID);
             b = countCharacterStarMissions(charID);
             if (flag == 1 && a != b) {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags |= UI_FLAG_VISIBLE;
-                obj = SCENE_RECORD(arg0, arg1);
-                ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
+                ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             } else {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags &= ~UI_FLAG_VISIBLE;
-                obj = SCENE_RECORD(arg0, arg1);
-                ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
+                ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             }
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        *(s16 *)((u8 *)arg1 + 6) = 0x28;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0x28;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj;
-            setRecordPlayMode(arg0, arg1, UI_PLAY_STOP);
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00028D24 size:0x17C mapped:0x80667DB8
-void fn_2_28D24(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void matchResultRoster_updatePlate(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 0x25: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
+    case ENTRY_STATE_SHOWN:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         break;
-    }
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 0x28;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0x28;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
     }
 }
 
 // .text:0x00028948 size:0x3DC mapped:0x806679DC
-void fn_2_28948(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void matchResultRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 7:
+    case ENTRY_STATE_HIDDEN:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0);
-        if (menuWork[0x190000 + 0x78F6] == 0) {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        if (menuWork->growthPage == 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         } else {
-            if (*(s16 *)&menuWork[0x190000 + 0x7706] == *(s16 *)((u8 *)arg1 + 0x10)) {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags |= UI_FLAG_VISIBLE;
-                obj = SCENE_RECORD(arg0, arg1);
-                ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
+            if (menuWork->gridCharacter == entry->index) {
+                ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             } else {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags &= ~UI_FLAG_VISIBLE;
-                obj = SCENE_RECORD(arg0, arg1);
-                ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
+                ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             }
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 8: {
-        TextGraphicsObject *obj;
-        if (*(s16 *)&menuWork[0x190000 + 0x7706] == *(s16 *)((u8 *)arg1 + 0x10)) {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags |= UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
+    case ENTRY_STATE_RELOAD:
+        if (menuWork->gridCharacter == entry->index) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 0x25: {
-        TextGraphicsObject *obj;
-        if (menuWork[0x190000 + 0x78F6] == 0) {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
+    case ENTRY_STATE_SHOWN:
+        if (menuWork->growthPage == 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         } else {
-            if (*(s16 *)&menuWork[0x190000 + 0x7706] == *(s16 *)((u8 *)arg1 + 0x10)) {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags |= UI_FLAG_VISIBLE;
-                obj = SCENE_RECORD(arg0, arg1);
-                ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
+            if (menuWork->gridCharacter == entry->index) {
+                ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             } else {
-                obj = SCENE_RECORD(arg0, arg1);
-                obj->flags &= ~UI_FLAG_VISIBLE;
-                obj = SCENE_RECORD(arg0, arg1);
-                ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
+                ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
             }
         }
         break;
-    }
-    case 5: {
-        *(s16 *)((u8 *)arg1 + 6) = 0x28;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 0x28;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj;
-            setRecordPlayMode(arg0, arg1, UI_PLAY_STOP);
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
     }
 }
 
 // .text:0x00028794 size:0x1B4 mapped:0x80667828
-void fn_2_28794(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void matchResultRoster_updateButtonRoot(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 4;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((*(u32 *)((u8 *)obj + 0x5C) >> 16) == 0) {
-            *((u8 *)obj + 0x68) = 0;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x000284B0 size:0x2E4 mapped:0x80667544
-void fn_2_284B0(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void matchResultRoster_updateOkButton(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 8:
-    case 0x25:
+    case ENTRY_STATE_RELOAD:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 0x11: {
-        TextGraphicsObject *obj;
-        if (*(s16 *)&menuWork[0x190000 + 0x7706] == *(s16 *)((u8 *)arg1 + 0x10)) {
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-            *state = 0x25;
+    case ENTRY_STATE_REFRESH: {
+        UIRecord *obj;
+        if (menuWork->gridCharacter == entry->index) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            entry->state = ENTRY_STATE_SHOWN;
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            if ((((UIRecord *)obj)->frame >> 16) >= 0xA) {
-                ((UIRecord *)obj)->frame = 0xA0000;
+            obj = ENTRY_RECORD(scene, entry);
+            if ((obj->frame >> 16) >= 0xA) {
+                obj->frame = 0xA0000;
             }
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_BACKWARD;
-            *state = 0x12;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+            entry->state = 0x12;
         }
         break;
     }
     case 0x12: {
-        TextGraphicsObject *obj;
-        if (*(s16 *)&menuWork[0x190000 + 0x7706] != *(s16 *)((u8 *)arg1 + 0x10)) {
-            obj = SCENE_RECORD(arg0, arg1);
-            if ((((UIRecord *)obj)->frame >> 16) == 0) {
-                ((UIRecord *)obj)->frame = 0;
-                obj = SCENE_RECORD(arg0, arg1);
-                ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-                *state = 0x25;
+        UIRecord *obj;
+        if (menuWork->gridCharacter != entry->index) {
+            obj = ENTRY_RECORD(scene, entry);
+            if ((obj->frame >> 16) == 0) {
+                obj->frame = 0;
+                ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+                entry->state = ENTRY_STATE_SHOWN;
             }
         }
         break;
     }
-    case 5: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0xA0000);
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_BACKWARD;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->frame = 0xA0000;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) == 0) {
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
     }
 }
 
 // .text:0x0002835C size:0x154 mapped:0x806673F0
-void fn_2_2835C(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void matchResultHeader_updateRoot(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00028224 size:0x138 mapped:0x806672B8
-void fn_2_28224(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void matchResultHeader_updateElement61(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00028090 size:0x194 mapped:0x80667124
-void fn_2_28090(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void matchResultHeader_updateTitleIcon(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2:
-    case 8: {
-        TextGraphicsObject *obj;
-        if (menuWork[0x190000 + 0x78F6] == 0) {
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x41, 7);
+    case ENTRY_STATE_SHOW:
+    case ENTRY_STATE_RELOAD:
+        if (menuWork->growthPage == 0) {
+            overrideUIPartTexture(scene, entry->handle, 1, 0x41, 7);
         } else {
-            load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x41, 8);
+            overrideUIPartTexture(scene, entry->handle, 1, 0x41, 8);
         }
-        setRecordFrame(arg0, arg1, 0x50000);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+        ENTRY_RECORD(scene, entry)->frame = 0x50000;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
     }
 }
 
 // .text:0x00027EDC size:0x1B4 mapped:0x80666F70
-void fn_2_27EDC(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void itemUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 4;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((*(u32 *)((u8 *)obj + 0x5C) >> 16) == 0) {
-            *((u8 *)obj + 0x68) = 0;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00027D8C size:0x150 mapped:0x80666E20
-void fn_2_27D8C(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void itemUnlockPopup_updateElement196(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 3;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 3;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00027B7C size:0x210 mapped:0x80666C10
-void fn_2_27B7C(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
-        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
-            (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, US_JP(0x35c, 0x360), 0);
-        *state = 0x26;
+void itemUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->alpha = 0xff;
+        entry->textChannel = text_initializeNewChannel(
+            (UnkText988Arg *)scene, entry->handle,
+            (u16)(entry->index), TEXT_BANK_CHALLENGE, US_JP(0x35c, 0x360), 0);
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        s8 *base = (s8 *)&menuWork[0x190000];
-        s8 b1 = base[0x78F0];
-        s8 b2 = base[b1 + 0x78DB];
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, b2 + US_JP(0x35c, 0x360));
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
-        *state = 3;
+    case ENTRY_STATE_SHOW: {
+        s8 row = menuWork->newStarItemIndex;
+        s8 item = menuWork->newStarItems[row];
+        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, item + US_JP(0x35c, 0x360));
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        screenTextArray.blocks[entry->textChannel].justify = 1;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
     }
-    case 3:
-        *state = 0x25;
+    case ENTRY_STATE_SHOWING:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 0x25:
-        *state = 0x25;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
-    }
-    screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
+    screenTextArray.blocks[entry->textChannel].justify = 1;
     {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *(u32 *)((u8 *)obj + 0x58) = *(s16 *)((u8 *)arg1 + 0x12) | (*(u32 *)((u8 *)obj + 0x58) & 0xFFFFFF00);
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        obj->rgba = entry->alpha | (obj->rgba & 0xFFFFFF00);
     }
 }
 
 // .text:0x000279F4 size:0x188 mapped:0x80666A88
-void fn_2_279F4(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void itemUnlockPopup_updateElement204(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 3;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 3;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj;
-            *((u8 *)SCENE_RECORD(arg0, arg1) + 0x68) = 0;
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00027824 size:0x1D0 mapped:0x806668B8
-void fn_2_27824(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void itemUnlockPopup_updateCharacterIcon(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        s8 idx1 = menuWork[0x190000 + 0x78F0];
-        s8 idx2 = menuWork[0x190000 + 0x78DB + idx1];
-        TextGraphicsObject *obj;
-        load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x83, challengeShopItemCharacters[idx2]);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW: {
+        s8 row = menuWork->newStarItemIndex;
+        s8 item = menuWork->newStarItems[row];
+        overrideUIPartTexture(scene, entry->handle, 1, 0x83, challengeShopItemCharacters[item]);
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 5:
-        *(s16 *)((u8 *)arg1 + 0x6) = 3;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->timer = 3;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        s16 *counter = (s16 *)((u8 *)arg1 + 0x6);
-        if ((*counter)-- <= 0) {
-            TextGraphicsObject *obj;
-            setRecordPlayMode(arg0, arg1, UI_PLAY_STOP);
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00027660 size:0x1C4 mapped:0x806666F4
-void fn_2_27660(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
-        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
-            (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, US_JP(0x1c7, 0x1B8), 0);
-        practiceTextRelated(*(s16 *)((u8 *)arg1 + 0x14), 1, 0);
-        *(s16 *)&menuWork[0x190000 + 0x72A0] = *(s16 *)((u8 *)arg1 + 0x14);
-        *state = 0x26;
+void challengeMessage_updateText1(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->alpha = 0xff;
+        entry->textChannel = text_initializeNewChannel(
+            (UnkText988Arg *)scene, entry->handle,
+            (u16)(entry->index), TEXT_BANK_CHALLENGE, US_JP(0x1c7, 0x1B8), 0);
+        text_startLetterReveal(entry->textChannel, 1, 0);
+        menuWork->textHandles[0] = entry->textChannel;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, *(s32 *)&menuWork[0x190000 + 0x6FB8]);
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, menuWork->windowTextIDs[0]);
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
     {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *(u32 *)((u8 *)obj + 0x58) = *(s16 *)((u8 *)arg1 + 0x12) | (*(u32 *)((u8 *)obj + 0x58) & 0xFFFFFF00);
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        obj->rgba = entry->alpha | (obj->rgba & 0xFFFFFF00);
     }
 }
 
 // .text:0x0002749C size:0x1C4 mapped:0x80666530
-void fn_2_2749C(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
-        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
-            (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, US_JP(0x1c7, 0x1B8), 0);
-        practiceTextRelated(*(s16 *)((u8 *)arg1 + 0x14), 1, 0);
-        *(s16 *)&menuWork[0x190000 + 0x72A2] = *(s16 *)((u8 *)arg1 + 0x14);
-        *state = 0x26;
+void challengeMessage_updateText2(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->alpha = 0xff;
+        entry->textChannel = text_initializeNewChannel(
+            (UnkText988Arg *)scene, entry->handle,
+            (u16)(entry->index), TEXT_BANK_CHALLENGE, US_JP(0x1c7, 0x1B8), 0);
+        text_startLetterReveal(entry->textChannel, 1, 0);
+        menuWork->textHandles[1] = entry->textChannel;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, *(s32 *)&menuWork[0x190000 + 0x6FBC]);
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, menuWork->windowTextIDs[1]);
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
     {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *(u32 *)((u8 *)obj + 0x58) = *(s16 *)((u8 *)arg1 + 0x12) | (*(u32 *)((u8 *)obj + 0x58) & 0xFFFFFF00);
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        obj->rgba = entry->alpha | (obj->rgba & 0xFFFFFF00);
     }
 }
 
 // .text:0x000272E8 size:0x1B4 mapped:0x8066637C
-void fn_2_272E8(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeHud_updateIdlePrompt(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 1;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        *((u8 *)obj + 0x68) = 4;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((*(u32 *)((u8 *)obj + 0x5C) >> 16) == 0) {
-            *((u8 *)obj + 0x68) = 0;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) == 0) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x000272BC size:0x2C mapped:0x80666350
-void fn_2_272BC(void *arg0, void *arg1) {
-    u16 idx = *(u16 *)((u8 *)arg0 + 0x14);
-    s16 offset = *(s16 *)((u8 *)arg1 + 0xE);
+void fn_2_272BC(TextScene *scene, MenuEntry *entry) {
+    u16 idx = scene->firstHandle;
+    s16 offset = entry->handle;
     graphicsRelatedArray[idx + offset].object->flags &= ~UI_FLAG_VISIBLE;
 }
 
 // .text:0x000270B8 size:0x204 mapped:0x8066614C
-void fn_2_270B8(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void teamPicture_updateRoot(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
     case 4:
-    case 8:
-    case 0x25:
+    case ENTRY_STATE_RELOAD:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 3;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    }
-    case 3: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) >= 0xDC) {
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 0x25;
+    case ENTRY_STATE_SHOWING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) >= 0xDC) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
-    case 5: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0x14A0000);
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->frame = 0x14A0000;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) >= 0x140) {
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 7;
+    case ENTRY_STATE_HIDING: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) >= 0x140) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
     }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
     }
 }
 
 // .text:0x00026F80 size:0x138 mapped:0x80666014
-void fn_2_26F80(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void teamPicture_updateElement4(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 5:
-    case 0x25:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, (u32)challengeState->captain << 16);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->frame = (u32)challengeState->captain << 16;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
     }
 }
 
 // .text:0x00026C70 size:0x310 mapped:0x80665D04
-void fn_2_26C70(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void teamPicture_updateElement6(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
     case 4:
-    case 8:
-    case 0x25:
+    case ENTRY_STATE_RELOAD:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 3;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    }
-    case 3: {
-        TextGraphicsObject *obj;
-        obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) == 0xDC) {
-            *(s32 *)&menuWork[0x190000 + 0x76A8] = playMenuSound(0xD);
+    case ENTRY_STATE_SHOWING: {
+        UIRecord *obj;
+        if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0xDC) {
+            menuWork->playingSound = playMenuSound(0xD);
         }
-        obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) >= 0x12C) {
-            ((UIRecord *)obj)->frame = 0x12C0000;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 0x25;
+        obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) >= 0x12C) {
+            obj->frame = 0x12C0000;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
-    case 0x11: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0x12C0000);
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 0x12;
+    case ENTRY_STATE_REFRESH:
+        ENTRY_RECORD(scene, entry)->frame = 0x12C0000;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = 0x12;
         break;
-    }
     case 0x12: {
-        TextGraphicsObject *obj;
-        obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) >= 0x15E) {
-            ((UIRecord *)obj)->frame = 0x15E0000;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 0x25;
+        UIRecord *obj;
+        obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) >= 0x15E) {
+            obj->frame = 0x15E0000;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     }
-    case 5: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0x15E0000);
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->frame = 0x15E0000;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj;
-        obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) >= 0x140) {
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 7;
+    case ENTRY_STATE_HIDING:
+        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0x140) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
-    }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
     }
 }
 
 // .text:0x00026AF4 size:0x17C mapped:0x80665B88
-void fn_2_26AF4(void *sceneArg, void *recordArg) {
-    MenuScene *scene = sceneArg;
-    ChallengeMenuRecord *rec = recordArg;
-    s16 state = fn_2_53BC8(rec);
+void teamPicture_updateGroupRoot(TextScene *scene, MenuEntry *entry) {
+    s16 state = largeMenuTable_getRequestedState(entry);
 
     if (state != -1) {
-        rec->state = state;
+        entry->state = state;
     }
-    switch (rec->state) {
-    case 0:
-        CHALLENGE_RECORD(scene, rec)->flags &= ~UI_FLAG_VISIBLE;
-        rec->state = 0x26;
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case 2:
-        CHALLENGE_RECORD(scene, rec)->flags |= UI_FLAG_VISIBLE;
-        CHALLENGE_RECORD(scene, rec)->frame = 0;
-        rec->timer = 0xDC;
-        rec->state = 3;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        entry->timer = 0xDC;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case 3:
-        if (rec->timer-- <= 0) {
-            CHALLENGE_RECORD(scene, rec)->flags |= UI_FLAG_VISIBLE;
-            CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_FORWARD;
-            rec->state = 0x25;
+    case ENTRY_STATE_SHOWING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case 5:
-    case 0x25:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
     case 1:
         break;
     }
 }
 
 // .text:0x00026864 size:0x290 mapped:0x806658F8
-void fn_2_26864(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void teamPicture_updateElement5(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-        setRecordFrame(arg0, arg1, 0);
-        *(s16 *)((u8 *)arg1 + 6) = 0xFA;
-        *state = 3;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        entry->timer = 0xFA;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    }
-    case 3: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-            obj->flags |= UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-            *state = 0x25;
+    case ENTRY_STATE_SHOWING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            entry->state = ENTRY_STATE_SHOWN;
+        }
+        break;
+    case ENTRY_STATE_SHOWN: {
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) >= 0x78) {
+            obj->frame = 0x320000;
         }
         break;
     }
-    case 0x25: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) >= 0x78) {
-            ((UIRecord *)obj)->frame = 0x320000;
-        }
+    case ENTRY_STATE_REFRESH:
+        ENTRY_RECORD(scene, entry)->frame = 0x780000;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = 0x12;
         break;
-    }
-    case 0x11: {
-        TextGraphicsObject *obj;
-        setRecordFrame(arg0, arg1, 0x780000);
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 0x12;
-        break;
-    }
     case 0x12: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) >= 0x82) {
-            ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-            *state = 0x13;
+        UIRecord *obj = ENTRY_RECORD(scene, entry);
+        if ((obj->frame >> 16) >= 0x82) {
+            obj->playMode = UI_PLAY_STOP;
+            entry->state = 0x13;
         }
         break;
     }
-    case 0x13: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case 0x13:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
     }
 }
 
 // .text:0x00026774 size:0xF0 mapped:0x80665808
-void fn_2_26774(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void teamPicture_updateElement2(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         return;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         return;
-    }
-    case 5:
-    case 0x25:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
         return;
     }
 }
 
 // .text:0x00026684 size:0xF0 mapped:0x80665718
-void fn_2_26684(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void teamPicture_updateElement9(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         return;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWN;
         return;
-    }
-    case 5:
-    case 0x25:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
         return;
     }
 }
 
 // .text:0x000262D0 size:0x3B4 mapped:0x80665364
-void fn_2_262D0(void *sceneArg, void *recordArg) {
-    MenuScene *scene = sceneArg;
-    ChallengeMenuRecord *rec = recordArg;
-    s16 state = fn_2_53BC8(rec);
+void teamPicture_updateClearMark(TextScene *scene, MenuEntry *entry) {
+    s16 state = largeMenuTable_getRequestedState(entry);
     s32 flag;
 
     if (state != -1) {
-        rec->state = state;
+        entry->state = state;
     }
-    switch (rec->state) {
-    case 0:
-        CHALLENGE_RECORD(scene, rec)->flags &= ~UI_FLAG_VISIBLE;
-        rec->state = 0x26;
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case 2:
-        CHALLENGE_RECORD(scene, rec)->flags &= ~UI_FLAG_VISIBLE;
-        CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_STOP;
-        CHALLENGE_RECORD(scene, rec)->frame = 0;
-        rec->state = 3;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case 0x11:
+    case ENTRY_STATE_REFRESH:
         flag = 0;
         if (superstarFlagsPtr[0xE4 + challengeState->difficulty] == 0 && challengeState->difficulty < 3) {
             flag = 1;
         }
         if (flag != 0) {
-            CHALLENGE_RECORD(scene, rec)->elementIndex = 7;
-            rec->timer = 0x8C;
-            rec->state = 0x12;
+            ENTRY_RECORD(scene, entry)->elementIndex = 7;
+            entry->timer = 0x8C;
+            entry->state = 0x12;
             break;
         }
-        CHALLENGE_RECORD(scene, rec)->elementIndex = 8;
-        rec->timer = 0x8C;
-        rec->state = 0x12;
+        ENTRY_RECORD(scene, entry)->elementIndex = 8;
+        entry->timer = 0x8C;
+        entry->state = 0x12;
         break;
     case 0x12:
-        if (rec->timer-- <= 0) {
-            CHALLENGE_RECORD(scene, rec)->flags |= UI_FLAG_VISIBLE;
-            CHALLENGE_RECORD(scene, rec)->frame = 0;
-            CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_FORWARD;
-            rec->state = 0x13;
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->frame = 0;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            entry->state = 0x13;
         }
         break;
     case 0x13:
-        if ((CHALLENGE_RECORD(scene, rec)->frame >> 16) >= 0xA0) {
-            CHALLENGE_RECORD(scene, rec)->frame = 65 << 16;
+        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xA0) {
+            ENTRY_RECORD(scene, entry)->frame = 65 << 16;
         }
         break;
-    case 5:
+    case ENTRY_STATE_HIDE:
         flag = 0;
         if (superstarFlagsPtr[0xE4 + challengeState->difficulty] == 0 && challengeState->difficulty < 3) {
             flag = 1;
         }
         if (flag != 0) {
-            CHALLENGE_RECORD(scene, rec)->frame = 160 << 16;
-            CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_FORWARD;
-            rec->state = 6;
+            ENTRY_RECORD(scene, entry)->frame = 160 << 16;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            entry->state = ENTRY_STATE_HIDING;
             break;
         }
-        CHALLENGE_RECORD(scene, rec)->frame = 160 << 16;
-        CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_FORWARD;
-        rec->state = 6;
+        ENTRY_RECORD(scene, entry)->frame = 160 << 16;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6:
-        if ((CHALLENGE_RECORD(scene, rec)->frame >> 16) >= 0xB4) {
-            CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_STOP;
-            rec->state = 7;
+    case ENTRY_STATE_HIDING:
+        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xB4) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
-    case 7:
-        CHALLENGE_RECORD(scene, rec)->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00026170 size:0x160 mapped:0x80665204
-void fn_2_26170(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void teamPicture_updateTeammate(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         return;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        s16 val = ((s16 *)(menuWork + 0x190000 + 0x77A2))[*(s16 *)((u8 *)arg1 + 0xA)];
-        TextGraphicsObject *obj;
+    case ENTRY_STATE_SHOW: {
+        s16 val = menuWork->endingRecruits[entry->row];
         if (val != -1) {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags |= UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            *(u32 *)((u8 *)obj + 0x5C) = (u32)val << 16;
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->frame = (u32)val << 16;
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         return;
     }
-    case 5:
-    case 0x25:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
         return;
     }
 }
 
 // .text:0x00026010 size:0x160 mapped:0x806650A4
-void fn_2_26010(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void teamPicture_updateListCMember(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         return;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        s16 val = ((s16 *)(menuWork + 0x190000 + 0x7818))[*(s16 *)((u8 *)arg1 + 0xA)];
-        TextGraphicsObject *obj;
+    case ENTRY_STATE_SHOW: {
+        s16 val = menuWork->endingListC[entry->row];
         if (val != -1) {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags |= UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            *(u32 *)((u8 *)obj + 0x5C) = (u32)val << 16;
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->frame = (u32)val << 16;
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         return;
     }
-    case 5:
-    case 0x25:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
         return;
     }
 }
 
 // .text:0x00025EB0 size:0x160 mapped:0x80664F44
-void fn_2_25EB0(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void teamPicture_updateListBMember(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         return;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        s16 val = ((s16 *)(menuWork + 0x190000 + 0x780E))[*(s16 *)((u8 *)arg1 + 0xA)];
-        TextGraphicsObject *obj;
+    case ENTRY_STATE_SHOW: {
+        s16 val = menuWork->endingListB[entry->row];
         if (val != -1) {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags |= UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            *(u32 *)((u8 *)obj + 0x5C) = (u32)val << 16;
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->frame = (u32)val << 16;
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         }
-        *state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         return;
     }
-    case 5:
-    case 0x25:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
         return;
     }
 }
 
 // .text:0x00025D98 size:0x118 mapped:0x80664E2C
-void fn_2_25D98(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void teamPicture_updateElement1(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         return;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->frame = (u32)challengeState->captain << 16;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->frame = (u32)challengeState->captain << 16;
+        entry->state = ENTRY_STATE_SHOWN;
         return;
-    }
-    case 5:
-    case 0x25:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_SHOWN:
         return;
     }
 }
 
 // .text:0x00025D6C size:0x2C mapped:0x80664E00
-void fn_2_25D6C(void *arg0, void *arg1) {
-    u16 idx = *(u16 *)((u8 *)arg0 + 0x14);
-    s16 offset = *(s16 *)((u8 *)arg1 + 0xE);
+void fn_2_25D6C(TextScene *scene, MenuEntry *entry) {
+    u16 idx = scene->firstHandle;
+    s16 offset = entry->handle;
     graphicsRelatedArray[idx + offset].object->flags &= ~UI_FLAG_VISIBLE;
 }
 
 // .text:0x00025A48 size:0x324 mapped:0x80664ADC
-void fn_2_25A48(void *sceneArg, void *recordArg) {
-    MenuScene *scene = sceneArg;
-    ChallengeMenuRecord *rec = recordArg;
-    s16 state = fn_2_53AA4(rec);
+void challengeEndingOverlay_updateElement(TextScene *scene, MenuEntry *entry) {
+    s16 state = smallMenuTable_getRequestedState(entry);
 
     if (state != -1) {
-        rec->state = state;
+        entry->state = state;
     }
-    switch (rec->state) {
-    case 0:
-        CHALLENGE_RECORD(scene, rec)->elementIndex = lbl_2_data_1050C[challengeState->difficulty][challengeState->captain];
-        CHALLENGE_RECORD(scene, rec)->flags &= ~UI_FLAG_VISIBLE;
-        rec->state = 0x26;
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->elementIndex = challengeEndingOverlayElements[challengeState->difficulty][challengeState->captain];
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case 2:
-        CHALLENGE_RECORD(scene, rec)->flags &= ~UI_FLAG_VISIBLE;
-        CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_STOP;
-        CHALLENGE_RECORD(scene, rec)->frame = 0;
-        rec->timer = 0x1E;
-        rec->state = 3;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        entry->timer = 0x1E;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case 3:
-        if (rec->timer-- <= 0) {
-            CHALLENGE_RECORD(scene, rec)->flags |= UI_FLAG_VISIBLE;
-            CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_FORWARD;
-            rec->state = 4;
+    case ENTRY_STATE_SHOWING:
+        if (entry->timer-- <= 0) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            entry->state = 4;
         }
         break;
     case 4:
-        if ((CHALLENGE_RECORD(scene, rec)->frame >> 16) >= lbl_2_data_1053C[challengeState->difficulty][challengeState->captain]) {
-            CHALLENGE_RECORD(scene, rec)->frame = lbl_2_data_1053C[challengeState->difficulty][challengeState->captain] << 16;
-            CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_STOP;
-            rec->state = 0x25;
+        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= challengeEndingOverlayHoldFrames[challengeState->difficulty][challengeState->captain]) {
+            ENTRY_RECORD(scene, entry)->frame = challengeEndingOverlayHoldFrames[challengeState->difficulty][challengeState->captain] << 16;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    case 5:
-        CHALLENGE_RECORD(scene, rec)->frame = lbl_2_data_1056C[challengeState->difficulty][challengeState->captain] << 16;
-        CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_FORWARD;
-        rec->state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->frame = challengeEndingOverlayCloseFrames[challengeState->difficulty][challengeState->captain] << 16;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6:
-        if ((CHALLENGE_RECORD(scene, rec)->frame >> 16) >= 0xA1) {
-            CHALLENGE_RECORD(scene, rec)->playMode = UI_PLAY_STOP;
-            rec->state = 7;
+    case ENTRY_STATE_HIDING:
+        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xA1) {
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+            entry->state = ENTRY_STATE_HIDDEN;
         }
         break;
-    case 7:
-        CHALLENGE_RECORD(scene, rec)->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00025A1C size:0x2C mapped:0x80664AB0
-void fn_2_25A1C(void *arg0, void *arg1) {
-    u16 idx = *(u16 *)((u8 *)arg0 + 0x14);
-    s16 offset = *(s16 *)((u8 *)arg1 + 0xE);
+void fn_2_25A1C(TextScene *scene, MenuEntry *entry) {
+    u16 idx = scene->firstHandle;
+    s16 offset = entry->handle;
     graphicsRelatedArray[idx + offset].object->flags &= ~UI_FLAG_VISIBLE;
 }
 
 // .text:0x0002587C size:0x1A0 mapped:0x80664910
-void fn_2_2587C(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeCredits_updateElement(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->frame = 0;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        ENTRY_RECORD(scene, entry)->frame = 0;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5:
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-        *state = 7;
+    case ENTRY_STATE_HIDING:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        entry->state = ENTRY_STATE_HIDDEN;
         break;
-    }
-    case 7: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDDEN:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00025850 size:0x2C mapped:0x806648E4
-void fn_2_25850(void *arg0, void *arg1) {
-    u16 idx = *(u16 *)((u8 *)arg0 + 0x14);
-    s16 offset = *(s16 *)((u8 *)arg1 + 0xE);
+void fn_2_25850(TextScene *scene, MenuEntry *entry) {
+    u16 idx = scene->firstHandle;
+    s16 offset = entry->handle;
     graphicsRelatedArray[idx + offset].object->flags &= ~UI_FLAG_VISIBLE;
 }
 
 // .text:0x0002577C size:0xD4 mapped:0x80664810
-void fn_2_2577C(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void fn_2_2577C(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         return;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2:
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        entry->state = ENTRY_STATE_SHOWN;
         return;
-    case 5:
+    case ENTRY_STATE_HIDE:
         return;
-    case 8:
+    case ENTRY_STATE_RELOAD:
     case 0x24:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00025524 size:0x258 mapped:0x806645B8
-void fn_2_25524(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeMovie_updateRow(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        *(s16 *)&menuWork[0x190000 + 0x774E] = 0;
-        if ((s8)menuWork[0x190000 + 0x7857] == *(s16 *)((u8 *)arg1 + 0xA)) {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags |= UI_FLAG_VISIBLE;
-            obj = SCENE_RECORD(arg0, arg1);
-            ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-            *state = 3;
+    case ENTRY_STATE_SHOW:
+        menuWork->groupAnimFrame = 0;
+        if (menuWork->groupAnim == entry->row) {
+            ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+            ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+            entry->state = ENTRY_STATE_SHOWING;
         } else {
-            obj = SCENE_RECORD(arg0, arg1);
-            obj->flags &= ~UI_FLAG_VISIBLE;
-            *state = 0x25;
+            ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    }
-    case 3: {
-        TextGraphicsObject *obj;
-        (*(s16 *)&menuWork[0x190000 + 0x774E])++;
-        obj = SCENE_RECORD(arg0, arg1);
-        if ((((UIRecord *)obj)->frame >> 16) >= (u32)lbl_2_data_107BC[*(s16 *)((u8 *)arg1 + 0xA)]) {
-            menuWork[0x190000 + 0x7859] = TRUE;
-            *state = 0x25;
+    case ENTRY_STATE_SHOWING:
+        (menuWork->groupAnimFrame)++;
+        if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= (u32)challengeMovieRowEndFrames[entry->row]) {
+            menuWork->groupAnimDone = TRUE;
+            entry->state = ENTRY_STATE_SHOWN;
         }
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x000253B0 size:0x174 mapped:0x80664444
-void fn_2_253B0(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void fn_2_253B0(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
 
 // .text:0x00025200 size:0x1B0 mapped:0x80664294
-void fn_2_25200(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj;
-        *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
-        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
-            (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, US_JP(0x399, 0x39D), 0);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeMovie_updateCaption4(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        entry->alpha = 0xff;
+        entry->textChannel = text_initializeNewChannel(
+            (UnkText988Arg *)scene, entry->handle,
+            (u16)(entry->index), TEXT_BANK_CHALLENGE, US_JP(0x399, 0x39D), 0);
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, *(s16 *)&menuWork[0x190000 + 0x774C]);
-        screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 3;
+    case ENTRY_STATE_SHOW:
+        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, menuWork->captionText);
+        screenTextArray.blocks[entry->textChannel].justify = 1;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    }
-    case 3:
-        *state = 0x25;
+    case ENTRY_STATE_SHOWING:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 0x25:
-        *state = 0x25;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     }
 }
 
 // .text:0x00025050 size:0x1B0 mapped:0x806640E4
-void fn_2_25050(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 0x4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj;
-        *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
-        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
-            (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, US_JP(0x399, 0x39D), 0);
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void challengeMovie_updateCaption5(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        entry->alpha = 0xff;
+        entry->textChannel = text_initializeNewChannel(
+            (UnkText988Arg *)scene, entry->handle,
+            (u16)(entry->index), TEXT_BANK_CHALLENGE, US_JP(0x399, 0x39D), 0);
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, *(s16 *)&menuWork[0x190000 + 0x774C]);
-        screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        *state = 3;
+    case ENTRY_STATE_SHOW:
+        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, menuWork->captionText);
+        screenTextArray.blocks[entry->textChannel].justify = 1;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    }
-    case 3:
-        *state = 0x25;
+    case ENTRY_STATE_SHOWING:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 0x25:
-        *state = 0x25;
+    case ENTRY_STATE_SHOWN:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     }
 }
 
 // .text:0x00024EC4 size:0x18C mapped:0x80663F58
-void fn_2_24EC4(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
-    if (result != -1) {
-        *state = result;
-    }
-    switch (*state) {
-    case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+void fn_2_24EC4(TextScene *scene, MenuEntry *entry) {
+    takeRequestedState(entry);
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    }
     case 1:
-    case 3:
+    case ENTRY_STATE_SHOWING:
     case 4:
         break;
-    case 2: {
-        TextGraphicsObject *obj;
-        *(s16 *)&menuWork[0x190000 + 0x774E] = 0;
-        obj = SCENE_RECORD(arg0, arg1);
-        obj->flags |= UI_FLAG_VISIBLE;
-        obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
-        *state = 0x25;
+    case ENTRY_STATE_SHOW:
+        menuWork->groupAnimFrame = 0;
+        ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    }
-    case 5: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-        *state = 6;
+    case ENTRY_STATE_HIDE:
+        ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
+        entry->state = ENTRY_STATE_HIDING;
         break;
-    }
-    case 6: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
-        obj->flags &= ~UI_FLAG_VISIBLE;
+    case ENTRY_STATE_HIDING:
+        ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         break;
-    }
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
     }
 }
@@ -8721,7 +7105,7 @@ s16 getCurrentTaskState(void) {
 }
 
 // .text:0x00024800 size:0x69C mapped:0x80663894
-void fn_2_24800(void) {
+void challengeBoard_setup(void) {
     s32 i;
     s32 j;
     s16 mode;
@@ -8730,139 +7114,140 @@ void fn_2_24800(void) {
 #endif
     Vec pos;
 
-    fn_2_6ACF4();
-    insertSceneTask(fn_2_71F60, 2);
-    if (SCENE_MODE == 5) {
-        fn_2_72054(0, 8);
+    mapActors_reset();
+    insertSceneTask(mapActors_updateTask, 2);
+    if (SCENE_MODE == CHALLENGE_SCENE_MINIGAME) {
+        mapActor_setState(0, 8);
     } else {
-        fn_2_72054(0, 4);
+        mapActor_setState(0, 4);
     }
     mode = SCENE_MODE;
-    if (mode == 0) {
-        fn_2_6ABFC(0, fn_2_4C3D8(challengeState->captain));
-    } else if (mode != 4) {
+    if (mode == CHALLENGE_SCENE_NEW) {
+        mapActor_placeAtNode(0, challenge_getStartNode(challengeState->captain));
+    } else if (mode != CHALLENGE_SCENE_BOWSERJR) {
 #if VERSION >= VERSION_US
         if (challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_PEACH &&
-            (sel = challengeState->_16C2) == 0xB && mode == 3) {
+            (sel = challengeState->currentNode) == 0xB && mode == CHALLENGE_SCENE_MATCH) {
             memcpy(&pos, &challengeMapNodePositions[sel], sizeof(Vec));
             pos.x += 0.3f;
             pos.z -= 0.3f;
-            fn_2_6AABC(0, &pos);
+            mapActor_placeAt(0, &pos);
         } else
 #endif
         {
-            fn_2_6ABFC(0, challengeState->_16C2);
+            mapActor_placeAtNode(0, challengeState->currentNode);
         }
     }
-    if (SCENE_MODE == 4) {
-        fn_2_72054(1, 3);
+    if (SCENE_MODE == CHALLENGE_SCENE_BOWSERJR) {
+        mapActor_setState(1, 3);
     } else if (SCENE_MODE == 8 || SCENE_MODE == 1) {
-        if (CHALLENGE_BYTE(0x442F) == 1) {
-            int v = fn_2_689CC(1);
-            CHALLENGE_S16(0x179A) = v;
-            CHALLENGE_S16(0x1798) = v;
-            CHALLENGE_S16(0x1796) = v;
-            fn_2_6ABFC(1, (s16)v);
-            fn_2_72054(1, 6);
-            CHALLENGE_BYTE(0x442F) = 1;
+        if (challengeState->bowserJrOnMap == 1) {
+            int v = mapActor_getNearestNode(1);
+            challengeState->bowserJrCurrentNode = v;
+            challengeState->bowserJrTargetNode = v;
+            challengeState->bowserJrPreviousNode = v;
+            mapActor_placeAtNode(1, (s16)v);
+            mapActor_setState(1, 6);
+            challengeState->bowserJrOnMap = 1;
         }
     } else if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
-        fn_2_72054(1, 0);
+        mapActor_setState(1, 0);
     } else {
         int pick;
         s16 *table;
-        fn_2_68DAC(0, &pos);
+        mapActor_getPos(0, &pos);
         pick = rand() % 2;
         if (pos.x > 0.0f) {
-            table = lbl_2_data_3EEC;
-            fn_2_6ABFC(1, table[pick]);
-            CHALLENGE_S16(0x179A) = table[pick];
+            table = bowserJrStartNodesEast;
+            mapActor_placeAtNode(1, table[pick]);
+            challengeState->bowserJrCurrentNode = table[pick];
         } else {
-            table = lbl_2_data_3EF0;
-            fn_2_6ABFC(1, table[pick]);
-            CHALLENGE_S16(0x179A) = table[pick];
+            table = bowserJrStartNodesWest;
+            mapActor_placeAtNode(1, table[pick]);
+            challengeState->bowserJrCurrentNode = table[pick];
         }
-        fn_2_72054(1, 6);
-        CHALLENGE_BYTE(0x442F) = 1;
+        mapActor_setState(1, 6);
+        challengeState->bowserJrOnMap = 1;
     }
-    WORK_U8(0x782A) = 1;
-    WORK_U8(0x782B) = 1;
-    WORK_U8(0x7832) = 1;
+    menuWork->playerOnMap = 1;
+    menuWork->bowserJrOnMap = 1;
+    menuWork->_197832 = 1;
     for (i = 0; i < 5; i++) {
-        WORK_U8(0x782D + i) = 1;
-        if (SCENE_MODE == 0) {
-            fn_2_6ABFC(i + 2, challengeMapOpponentNodes[i]);
-            *(s16 *)((u8 *)challengeState + i * 0xD8 + 0x1872) = challengeMapOpponentNodes[i];
+        menuWork->opponentOnMap[i] = 1;
+        if (SCENE_MODE == CHALLENGE_SCENE_NEW) {
+            mapActor_placeAtNode(i + 2, challengeMapOpponentNodes[i]);
+            // currentNode of the map actor, which the structs here do not cover
+            challengeState->mapActors[MAP_ACTOR_HOST_FIRST + i].currentNode = challengeMapOpponentNodes[i];
         }
-        if (WORK_U8(0x782D + i) == 1) {
-            if (SCENE_MODE == 5 && challengeState->_4420[0] == i) {
-                fn_2_72054(i + 2, 8);
-                if (challengeState->_16C2 == lbl_2_data_3EE0[i]) {
-                    fn_2_6ABFC(i + 2, challengeMapOpponentNodes[i]);
+        if (menuWork->opponentOnMap[i] == 1) {
+            if (SCENE_MODE == CHALLENGE_SCENE_MINIGAME && challengeState->minigameOpponent == i) {
+                mapActor_setState(i + 2, 8);
+                if (challengeState->currentNode == challengeOpponentSideNodes[i]) {
+                    mapActor_placeAtNode(i + 2, challengeMapOpponentNodes[i]);
                 }
             } else {
-                fn_2_72054(i + 2, 7);
-                fn_2_686D0(i + 2, 0);
+                mapActor_setState(i + 2, 7);
+                mapActor_setPatrolStep(i + 2, 0);
             }
         } else {
-            fn_2_72054(i + 2, 0);
+            mapActor_setState(i + 2, 0);
         }
     }
     for (i = 0; i < 6; i++) {
-        fn_2_6ABFC(i + 7, 0);
+        mapActor_placeAtNode(i + 7, 0);
     }
-    fn_2_904A8();
-    insertSceneTask(fn_2_9257C, 2);
-    fn_2_90428(0);
-    fn_2_92654(0, 1);
+    mapObjects_reset();
+    insertSceneTask(mapObjects_updateTask, 2);
+    mapObject_placeOnMap(0);
+    mapObject_setState(0, 1);
     for (j = 0; j < 6; j++) {
-        fn_2_90428(j + 1);
-        if (challengeState->_440C[j] == 1) {
-            fn_2_92654(j + 1, 2);
+        mapObject_placeOnMap(j + 1);
+        if (challengeState->areaOpen[j] == 1) {
+            mapObject_setState(j + 1, 2);
         }
     }
-    fn_2_90428(7);
-    if (CHALLENGE_BYTE(0x440E) == 1) {
-        fn_2_92654(7, 2);
+    mapObject_placeOnMap(7);
+    if (challengeState->areaOpen[CHALLENGE_CAPTAIN_WARIO] == 1) {
+        mapObject_setState(7, 2);
     }
-    if (CHALLENGE_BYTE(0x4439) == 1) {
-        fn_2_90428(8);
-        fn_2_92654(8, 2);
+    if (challengeState->barrierStands == 1) {
+        mapObject_placeOnMap(8);
+        mapObject_setState(8, 2);
     }
     for (j = 0; j < 6; j++) {
-        fn_2_90428(j + 10);
-        fn_2_90428(j + 0x10);
-        if ((MAP_FIELD(fn_2_4C3D8(j), MAP_NODE_STATE) == 2 ||
-             MAP_FIELD(fn_2_4C3D8(j), MAP_NODE_STATE) == 3) &&
+        mapObject_placeOnMap(j + 10);
+        mapObject_placeOnMap(j + 0x10);
+        if ((challengeState->mapNodes[challenge_getStartNode(j)].state == 2 ||
+             challengeState->mapNodes[challenge_getStartNode(j)].state == 3) &&
             challengeState->captain != j) {
-            fn_2_92654(j + 10, 2);
+            mapObject_setState(j + 10, 2);
         }
     }
-    fn_2_90428(0x16);
-    fn_2_92654(0x16, 2);
-    fn_2_90428(0x17);
-    fn_2_92654(0x17, 1);
-    if (challengeState->_4446[0] == 0 && challengeState->captain != CHALLENGE_CAPTAIN_BOWSER) {
-        fn_2_90428(0x18);
-        fn_2_92654(0x18, 2);
+    mapObject_placeOnMap(0x16);
+    mapObject_setState(0x16, 2);
+    mapObject_placeOnMap(0x17);
+    mapObject_setState(0x17, 1);
+    if (challengeState->castleOpenShown == 0 && challengeState->captain != CHALLENGE_CAPTAIN_BOWSER) {
+        mapObject_placeOnMap(0x18);
+        mapObject_setState(0x18, 2);
     }
-    if (CHALLENGE_BYTE(0x442A) == 1) {
-        fn_2_90428(0x19);
-        fn_2_92654(0x19, 1);
-        fn_2_90428(0x1A);
-        fn_2_92654(0x1A, 1);
-        fn_2_90428(0x1B);
-        fn_2_92654(0x1B, 2);
+    if (challengeState->secretMapUsed == 1) {
+        mapObject_placeOnMap(0x19);
+        mapObject_setState(0x19, 1);
+        mapObject_placeOnMap(0x1A);
+        mapObject_setState(0x1A, 1);
+        mapObject_placeOnMap(0x1B);
+        mapObject_setState(0x1B, 2);
     }
     menuCamera_setPreset(0xB);
     menuCamera_setFollowSlot(0);
     menuCamera_setEyeFollowsSlot(1);
     menuCamera_setSpringPreset(1);
     menuCamera_snapToPreset();
-    CHALLENGE_BYTE(0x44F3) = 1;
+    challengeState->eventActive = 1;
     switch (SCENE_MODE) {
-    case 0:
-        challengeState->_441B = 1;
+    case CHALLENGE_SCENE_NEW:
+        challengeState->inProgress = 1;
         break;
     case 1:
     case 2:
@@ -8871,14 +7256,13 @@ void fn_2_24800(void) {
 }
 
 // .text:0x00024728 size:0xD8 mapped:0x806637BC
-BOOL fn_2_24728(s32 entry) {
-    u8 *base = (u8 *)challengeState;
+BOOL fn_2_24728(s32 opponent) {
+    ChallengeState *challenge = challengeState;
     s32 i;
-    for (i = 0; i < 51; i++) {
-        u8 *record = base + i * 10;
-        if (record[0x40F1] == 0 && record[0x40F2] == 1 &&
-            record[0x40F5] == entry &&
-            base[0x4431 + entry] == 1) {
+    for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
+        ChallengeMapNode *node = &challenge->mapNodes[i];
+        if (node->state == 0 && node->eventKind == CHALLENGE_NODE_MINIGAME && node->_7 == opponent &&
+            challenge->minigameOpponentMet[opponent] == 1) {
             return TRUE;
         }
     }
@@ -8890,1416 +7274,1544 @@ void fn_2_24724(void) {
     return;
 }
 
-#pragma dont_inline on
 // .text:0x000246E0 size:0x44 mapped:0x80663774
-void fn_2_246E0(void) {
-    DrawingSceneStruct *item = insertSceneTask(fn_2_24488, 2);
-    *(s16 *)((u8 *)item + 0x1C) = 0;
-    largeMenuTable_addEntries(lbl_2_data_9FC8, US_JP(0x293, 0x28F));
+void challengeBoard_startUI(void) {
+    MenuUITask *item = (MenuUITask *)insertSceneTask(challengeBoard_uiTask, 2);
+    item->state = 0;
+    largeMenuTable_addEntries(challengeBoardMenuEntries, US_JP(0x293, 0x28F));
 }
 
 // .text:0x0002469C size:0x44 mapped:0x80663730
-void fn_2_2469C(void) {
-    DrawingSceneStruct *item = insertSceneTask(fn_2_243BC, 2);
-    *(s16 *)((u8 *)item + 0x1C) = 0;
-    largeMenuTable_addEntries(lbl_2_data_F0EC, 0x13A);
+void challengeEnding_startUI(void) {
+    MenuUITask *item = (MenuUITask *)insertSceneTask(challengeEnding_uiTask, 2);
+    item->state = 0;
+    largeMenuTable_addEntries(challengeEndingMenuEntries, 0x13A);
 }
 
 // .text:0x00024650 size:0x4C mapped:0x806636E4
-void fn_2_24650(void) {
-    DrawingSceneStruct *item = insertSceneTask(fn_2_242FC, 2);
-    *(s16 *)((u8 *)item + 0x1C) = 0;
-    *(s16 *)((u8 *)item + 0x1E) = 0;
-    smallMenuTable_addEntries(lbl_2_data_104EC, 2);
+void challengeEndingOverlay_startUI(void) {
+    MenuUITask *item = (MenuUITask *)insertSceneTask(challengeEndingOverlay_uiTask, 2);
+    item->state = 0;
+    item->smallState = 0;
+    smallMenuTable_addEntries(challengeEndingOverlayMenuEntries, 2);
 }
 
-#pragma dont_inline reset
 
 // .text:0x0002460C size:0x44 mapped:0x806636A0
-void fn_2_2460C(void) {
-    DrawingSceneStruct *item = insertSceneTask(fn_2_24238, 2);
-    *(s16 *)((u8 *)item + 0x1C) = 0;
-    largeMenuTable_addEntries(lbl_2_data_105FC, 2);
+void challengeCredits_startUI(void) {
+    MenuUITask *item = (MenuUITask *)insertSceneTask(challengeCredits_uiTask, 2);
+    item->state = 0;
+    largeMenuTable_addEntries(challengeCreditsMenuEntries, 2);
 }
 
 // .text:0x000245C8 size:0x44 mapped:0x8066365C
-void fn_2_245C8(void) {
-    DrawingSceneStruct *item = insertSceneTask(fn_2_2416C, 2);
-    *(s16 *)((u8 *)item + 0x1C) = 0;
-    largeMenuTable_addEntries(lbl_2_data_1073C, 8);
+void challengeMovie_startUI(void) {
+    MenuUITask *item = (MenuUITask *)insertSceneTask(challengeMovie_uiTask, 2);
+    item->state = 0;
+    largeMenuTable_addEntries(challengeMovieMenuEntries, 8);
 }
 
 // .text:0x00024488 size:0x140 mapped:0x8066351C
-void fn_2_24488(void) {
-    u16 *item = (u16 *)currentDrawingItem;
-    switch (item[14]) {
+void challengeBoard_uiTask(void) {
+    MenuUITask *item = (MenuUITask *)currentDrawingItem;
+    switch (item->state) {
     case 0:
-        addSceneElements(item, lbl_2_data_4C68);
-        item[14] = 1;
-        item[12] = 0;
+        addSceneElements(item, challengeBoardUILayout);
+        item->state = 1;
+        item->_18 = 0;
         break;
     case 1:
-        if ((s32)menuWork[0x190000 + 0x78FB] == 1) {
-            largeMenuTable[0x160000 + US_JP(0x268A, 0x2689)] = 1;
-            largeMenuTable[0x160000 + US_JP(0x2874, 0x2873)] = 0;
+        if ((s32)menuWork->mapHudShown == 1) {
+            SHOW_GROUP(US_JP(64, 63)) = 1;
+            HIDE_GROUP(US_JP(64, 63)) = 0;
         } else {
-            largeMenuTable[0x160000 + US_JP(0x2874, 0x2873)] = 1;
-            largeMenuTable[0x160000 + US_JP(0x268A, 0x2689)] = 0;
+            HIDE_GROUP(US_JP(64, 63)) = 1;
+            SHOW_GROUP(US_JP(64, 63)) = 0;
         }
         break;
     }
-    fn_2_53F88(item);
-    fn_2_54120();
-    if (largeMenuTable[0x160000 + 0x2992] != 0) {
+    largeMenuTable_updateEntries(item);
+    largeMenuTable_clearFlags();
+    if (largeMenuTable->closeRequested != 0) {
         text_freeAllBlocks();
-        fn_2_53DF8(item);
-        fn_8000F8F4(item);
+        largeMenuTable_hideEntries(item);
+        detachSceneText(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
-        item[14] = 0;
-        largeMenuTable[0x160000 + 0x2992] = 0;
+        item->state = 0;
+        largeMenuTable->closeRequested = 0;
     }
 }
 
 // .text:0x000243BC size:0xCC mapped:0x80663450
-void fn_2_243BC(void) {
-    u16 *item = (u16 *)currentDrawingItem;
-    switch (item[14]) {
+void challengeEnding_uiTask(void) {
+    MenuUITask *item = (MenuUITask *)currentDrawingItem;
+    switch (item->state) {
     case 1:
         break;
     case 0:
-        addSceneElements(item, lbl_2_data_C96C);
-        item[14] = 1;
-        item[12] = 0;
+        addSceneElements(item, challengeEndingUILayout);
+        item->state = 1;
+        item->_18 = 0;
         break;
     }
-    fn_2_53F88(item);
-    fn_2_54120();
-    if (largeMenuTable[0x160000 + 0x2992] != 0) {
+    largeMenuTable_updateEntries(item);
+    largeMenuTable_clearFlags();
+    if (largeMenuTable->closeRequested != 0) {
         text_freeAllBlocks();
-        fn_2_53DF8(item);
-        fn_8000F8F4(item);
+        largeMenuTable_hideEntries(item);
+        detachSceneText(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
-        item[14] = 0;
-        largeMenuTable[0x160000 + 0x2992] = 0;
+        item->state = 0;
+        largeMenuTable->closeRequested = 0;
     }
 }
 
 // .text:0x000242FC size:0xC0 mapped:0x80663390
-void fn_2_242FC(void) {
-    u16 *item = (u16 *)currentDrawingItem;
-    switch (item[15]) {
+void challengeEndingOverlay_uiTask(void) {
+    MenuUITask *item = (MenuUITask *)currentDrawingItem;
+    switch (item->smallState) {
     case 1:
         break;
     case 0:
-        addSceneElements(item, lbl_2_data_1048C);
-        item[15] = 1;
-        item[13] = 0;
+        addSceneElements(item, challengeEndingOverlayUILayout);
+        item->smallState = 1;
+        item->_1A = 0;
         break;
     }
-    fn_2_53F04(item);
-    fn_2_5400C();
-    if (smallMenuTable[0x32A86] != 0) {
-        fn_2_53CEC(item);
+    smallMenuTable_updateEntries(item);
+    smallMenuTable_clearFlags();
+    if (smallMenuTable->closeRequested != 0) {
+        smallMenuTable_hideEntries(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
-        item[15] = 0;
-        smallMenuTable[0x32A86] = 0;
+        item->smallState = 0;
+        smallMenuTable->closeRequested = 0;
     }
 }
 
 // .text:0x00024238 size:0xC4 mapped:0x806632CC
-void fn_2_24238(void) {
-    u16 *item = (u16 *)currentDrawingItem;
-    switch (item[14]) {
+void challengeCredits_uiTask(void) {
+    MenuUITask *item = (MenuUITask *)currentDrawingItem;
+    switch (item->state) {
     case 1:
         break;
     case 0:
-        addSceneElements(item, lbl_2_data_1059C);
-        item[14] = 1;
-        item[12] = 0;
+        addSceneElements(item, challengeCreditsUILayout);
+        item->state = 1;
+        item->_18 = 0;
         break;
     }
-    fn_2_53F88(item);
-    fn_2_54120();
-    if (largeMenuTable[0x160000 + 0x2992] != 0) {
+    largeMenuTable_updateEntries(item);
+    largeMenuTable_clearFlags();
+    if (largeMenuTable->closeRequested != 0) {
         text_freeAllBlocks();
-        fn_2_53DF8(item);
+        largeMenuTable_hideEntries(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
-        item[14] = 0;
-        largeMenuTable[0x160000 + 0x2992] = 0;
+        item->state = 0;
+        largeMenuTable->closeRequested = 0;
     }
 }
 
 // .text:0x0002416C size:0xCC mapped:0x80663200
-void fn_2_2416C(void) {
-    u16 *item = (u16 *)currentDrawingItem;
-    switch (item[14]) {
+void challengeMovie_uiTask(void) {
+    MenuUITask *item = (MenuUITask *)currentDrawingItem;
+    switch (item->state) {
     case 1:
         break;
     case 0:
-        addSceneElements(item, lbl_2_data_1061C);
-        item[14] = 1;
-        item[12] = 0;
+        addSceneElements(item, challengeMovieUILayout);
+        item->state = 1;
+        item->_18 = 0;
         break;
     }
-    fn_2_53F88(item);
-    fn_2_54120();
-    if (largeMenuTable[0x160000 + 0x2992] != 0) {
+    largeMenuTable_updateEntries(item);
+    largeMenuTable_clearFlags();
+    if (largeMenuTable->closeRequested != 0) {
         text_freeAllBlocks();
-        fn_2_53DF8(item);
-        fn_8000F8F4(item);
+        largeMenuTable_hideEntries(item);
+        detachSceneText(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
-        item[14] = 0;
-        largeMenuTable[0x160000 + 0x2992] = 0;
+        item->state = 0;
+        largeMenuTable->closeRequested = 0;
     }
 }
 
+// menuControlPtr->sceneState of challenge_boardMain. A WAIT_ state follows the task or script that
+// the state before it started. The jumps in the function run the next state in the same frame.
+enum {
+    BOARD_INIT = 0,
+    BOARD_LOAD = 1,
+    BOARD_WAIT_LOAD = 2,
+    BOARD_LOAD_STAR_MODEL = 3,
+    BOARD_WAIT_STAR_MODEL = 4,
+    BOARD_SETUP = 5,
+    BOARD_START_MUSIC = 7,
+    BOARD_FADE_IN = 11,
+    BOARD_WAIT_FADE_IN = 12,
+    BOARD_INTRO = 13,
+    BOARD_WAIT_INTRO = 14,
+    BOARD_INTRO_DONE = 15,
+    BOARD_SKIP_INTRO = 16,
+    BOARD_WAIT_SKIP_INTRO = 17,
+    BOARD_IDLE = 18,
+    BOARD_KEEP_WALKING = 19, // on from a walkThrough node
+    BOARD_WALKING = 20,
+    BOARD_MATCH_ASK = 21, // nothing here goes to it
+    BOARD_WAIT_MATCH_ASK = 22,
+    BOARD_MATCH = 23,
+    BOARD_WAIT_MATCH_ANSWER = 24,
+    BOARD_MATCH_SOUND = 25,
+    BOARD_MATCH_FADE_OUT = 26,
+    BOARD_GO_TO_MATCH = 27,
+    BOARD_WARP = 28,
+    BOARD_WAIT_WARP = 29,
+    BOARD_USE_SECRET_MAP = 30,
+    BOARD_WAIT_SECRET_MAP = 31,
+    BOARD_BOWSERJR_DELAY = 32,
+    BOARD_BOWSERJR = 33,
+    BOARD_WAIT_BOWSERJR = 34,
+    BOARD_BOWSERJR_SOUND = 35,
+    BOARD_BOWSERJR_FADE_OUT = 36,
+    BOARD_GO_TO_BOWSERJR = 37,
+    BOARD_MINIGAME_HOST = 38,
+    BOARD_WAIT_MINIGAME_ANSWER = 39,
+    BOARD_MINIGAME = 40,
+    BOARD_WAIT_MINIGAME = 41,
+    BOARD_MINIGAME_FADE_OUT = 42,
+    BOARD_MINIGAME_SOUND = 43,
+    BOARD_GO_TO_MINIGAME = 44,
+    BOARD_TOY_FIELD = 45,
+    BOARD_WAIT_TOY_FIELD_ANSWER = 46,
+    BOARD_SETUP_TOY_FIELD = 47,
+    BOARD_PLAY_TOY_FIELD_SOUND = 48,
+    BOARD_TOY_FIELD_SOUND = 49,
+    BOARD_TOY_FIELD_FADE_OUT = 50,
+    BOARD_GO_TO_TOY_FIELD = 51,
+    BOARD_MATCH_RESULT = 52,
+    BOARD_WAIT_MATCH_RESULT = 53,
+    BOARD_BOWSERJR_RESULT = 54,
+    BOARD_WAIT_BOWSERJR_RESULT = 55,
+    BOARD_MINIGAME_RESULT = 56,
+    BOARD_WAIT_MINIGAME_RESULT = 57,
+    BOARD_TOY_FIELD_RESULT = 58,
+    BOARD_WAIT_TOY_FIELD_RESULT = 59,
+    BOARD_LEAVE_AFTER_ENDING = 60,
+    BOARD_WAIT_ENDING_FADE_OUT = 61,
+    BOARD_UNLOAD_ENDING = 62,
+    BOARD_GO_TO_SAVE_AFTER_ENDING = 63,
+    BOARD_PAUSE_OPENING = 64,
+    BOARD_PAUSE = 65,
+    BOARD_PAUSE_PICKED = 66,
+    BOARD_PAUSE_CHOICE = 67,
+    BOARD_PAUSE_CLOSE = 68,
+    BOARD_PAUSE_CLOSING = 69,
+    BOARD_SAVE = 70,
+    BOARD_SAVE_ASK = 72, // only the unused state 71 goes to it
+    BOARD_WAIT_SAVE_ANSWER = 73,
+    BOARD_QUIT_NO_CARD = 74,
+    BOARD_QUIT_NO_CARD_CLOSING = 75,
+    BOARD_QUIT_NO_CARD_ASK = 76,
+    BOARD_WAIT_QUIT_NO_CARD_ANSWER = 77,
+    BOARD_QUIT = 78,
+    BOARD_QUIT_CLOSING = 79,
+    BOARD_QUIT_ASK_SAVE = 80,
+    BOARD_WAIT_QUIT_SAVE_ANSWER = 81,
+    BOARD_QUIT_ASK_NO_SAVE = 82,
+    BOARD_WAIT_QUIT_NO_SAVE_ANSWER = 83,
+    BOARD_GROWTH = 86,
+    BOARD_GROWTH_PAUSE_CLOSING = 87,
+    BOARD_GROWTH_START = 88,
+    BOARD_WAIT_GROWTH = 89,
+    BOARD_SCRIPT_18 = 90, // R trigger
+    BOARD_WAIT_SCRIPT_18 = 91,
+    BOARD_SCRIPT_45_46 = 92, // nothing here goes to it; stage picks the script
+    BOARD_WAIT_SCRIPT_45_46 = 93,
+    BOARD_SCRIPT_47 = 94, // after script 45, once eventTimer is set
+    BOARD_WAIT_SCRIPT_47 = 95,
+    BOARD_SHOP = 96,
+    BOARD_WAIT_SHOP_CHOICE = 97,
+    BOARD_SHOP_LIST = 99,
+    BOARD_WAIT_SHOP_LIST = 100,
+    BOARD_ENDING = 101,
+    BOARD_WAIT_ENDING_FADE_IN = 102,
+    BOARD_ENDING_TEAM = 103,
+    BOARD_WAIT_ENDING_TEAM = 104,
+    BOARD_ENDING_TEAM_DELAY = 105,
+    BOARD_ENDING_GROWTH = 106,
+    BOARD_WAIT_ENDING_GROWTH = 107,
+    BOARD_FIRST_CLEAR_NOTICE = 108,
+    BOARD_WAIT_FIRST_CLEAR_NOTICE = 109,
+    BOARD_HARDEST_CLEAR_NOTICE = 110,
+    BOARD_WAIT_HARDEST_CLEAR_NOTICE = 111,
+    BOARD_DIFFICULTY_UNLOCKED = 112,
+    BOARD_WAIT_DIFFICULTY_UNLOCKED = 113,
+    BOARD_CAPTAIN_UNLOCKED = 114,
+    BOARD_WAIT_CAPTAIN_UNLOCKED = 115,
+    BOARD_NEW_SUPERSTARS = 116,
+    BOARD_WAIT_NEW_SUPERSTARS = 117,
+    BOARD_ENDING_DONE = 118,
+    BOARD_SAVE_ENDING = 119,
+    BOARD_WAIT_SAVE_ENDING = 120,
+    BOARD_SAVE_ENDING_DELAY = 121,
+    BOARD_SAVE_FADE_OUT = 122,
+    BOARD_GO_TO_SAVE = 123,
+    BOARD_SAVE_AND_QUIT_FADE_OUT = 124,
+    BOARD_GO_TO_SAVE_AND_QUIT = 125,
+    BOARD_QUIT_FADE_OUT = 126,
+    BOARD_GO_TO_MAIN_MENU = 127,
+    BOARD_DEBUG_MENU = 130, // nothing here goes to it
+    BOARD_WAIT_DEBUG_MENU = 131,
+};
+
 // .text:0x00020D08 size:0x3464 mapped:0x8065FD9C
-#define SCENE_STATE (*(s16 *)&lbl_2_bss_1A823C[0x32])
-#define NEW_CHILD(func)                                           \
-    {                                                             \
-        DrawingSceneStruct *child = insertSceneTask(func, 2); \
-        *(s8 *)((u8 *)child + 0x28) = 0;                          \
-        item->state = 0;                                          \
+#define SCENE_STATE (menuControlPtr->sceneState)
+// Starts a task and waits for it: childResult becomes 1 when the task ends.
+#define START_CHILD(func)                                                        \
+    {                                                                            \
+        ChallengeTask *child = (ChallengeTask *)insertSceneTask(func, 2);        \
+        child->phase = 0;                                                        \
+        item->childResult = 0;                                                   \
     }
-#define NEW_CHILD_ONLY(func)                                                \
-    {                                                                       \
-        DrawingSceneStruct *child = insertSceneTask(func, 2);  \
-        *(s8 *)((u8 *)child + 0x28) = 0;                                    \
+// The same, for a caller that clears childResult itself.
+#define START_CHILD_ONLY(func)                                                   \
+    {                                                                            \
+        ChallengeTask *child = (ChallengeTask *)insertSceneTask(func, 2);        \
+        child->phase = 0;                                                        \
     }
-#define UI_TIMER (*(s16 *)&largeMenuTable[0x160000 + 0x2600])
-#define SELECTED_FIELD(field) MAP_FIELD(challengeState->_16C2, field)
-#define PORTRAIT_OR_SCENE(captainOffset, flagOffset)                                               \
-    if ((s32)CHALLENGE_BYTE(flagOffset) == 1) {                                                       \
-        changeScene(SCENE_TRANSITION_FADE_OUT, 6);                                                                         \
-    } else {                                                                                       \
-        challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(captainOffset)]); \
-        WORK_S16(0x76F2) = 0x78;                                                                   \
+#define UI_TIMER (largeMenuTable->timer)
+#define CURRENT_NODE (challengeState->mapNodes[challengeState->currentNode])
+#define FADE_TO_EVENT(portraitCaptain, plainFade)                                                                \
+    if ((s32)(plainFade) == 1) {                                                                                 \
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);                                                               \
+    } else {                                                                                                     \
+        changeSceneWithPortrait(SCENE_TRANSITION_PORTRAIT_OUT,                            \
+                                                       (s8)challengeCaptainPortraits[(portraitCaptain)]);        \
+        menuWork->waitTimer = 120;                                                                         \
     }
 
 void challenge_boardMain(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
+    ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
     GameInitVariables *settings = &g_d_GameSettings;
     u8 *card = cardCheck;
     s32 level;
 
-    WORK_U8(0x78FB) = 0;
+    menuWork->mapHudShown = 0;
     switch (SCENE_STATE) {
-    case 0:
-        if ((s8)CHALLENGE_BYTE(0x44F4) == 0) {
-            SCENE_STATE = 1;
+    case BOARD_INIT:
+        if (challengeState->isEndingScene == 0) {
+            SCENE_STATE = BOARD_LOAD;
             break;
         }
         menuMessage_init(TEXT_BANK_CHALLENGE);
-        largeMenuTable[0x160000 + 0x2992] = 0;
-        smallMenuTable[0x30000 + 0x2A86] = 0;
+        largeMenuTable->closeRequested = 0;
+        smallMenuTable->closeRequested = 0;
         menuTables_reset();
-        fn_2_2469C();
-        fn_2_24650();
-        WORK_U8(0x7864) = 1;
-        SCENE_STATE = 0x65;
+        challengeEnding_startUI();
+        challengeEndingOverlay_startUI();
+        menuWork->_197864 = 1;
+        SCENE_STATE = BOARD_ENDING;
         break;
-    case 1: {
-        DrawingSceneStruct *child;
-        WORK_S16(0x7746) = 7;
-        child = insertSceneTask(fn_2_1B314, 2);
-        *(s8 *)((u8 *)child + 0x28) = 0;
-        GXSetCopyClear(lbl_2_data_107C8, 0xFFFFFF);
-        item->state = 0;
-        SCENE_STATE = 2;
+    case BOARD_LOAD: {
+        ChallengeTask *child;
+        menuWork->actorCount = 7;
+        child = (ChallengeTask *)insertSceneTask(challenge_loadMapModelsTask, 2);
+        child->phase = 0;
+        GXSetCopyClear(challengeBlackClearColor, 0xFFFFFF);
+        item->childResult = 0;
+        SCENE_STATE = BOARD_WAIT_LOAD;
         break;
     }
-    case 2:
-        if (item->state == 1) {
-            SCENE_STATE = 3;
+    case BOARD_WAIT_LOAD:
+        if (item->childResult == 1) {
+            SCENE_STATE = BOARD_LOAD_STAR_MODEL;
         }
         break;
-    case 3:
-        NEW_CHILD(challenge_loadTeamStarModelTask)
-        SCENE_STATE = 4;
+    case BOARD_LOAD_STAR_MODEL:
+        START_CHILD(challenge_loadTeamStarModelTask)
+        SCENE_STATE = BOARD_WAIT_STAR_MODEL;
         break;
-    case 4:
-        if (item->state == 1) {
-            SCENE_STATE = 5;
+    case BOARD_WAIT_STAR_MODEL:
+        if (item->childResult == 1) {
+            SCENE_STATE = BOARD_SETUP;
         }
         break;
-    case 5:
+    case BOARD_SETUP:
         menuMessage_init(TEXT_BANK_CHALLENGE);
-        largeMenuTable[0x160000 + 0x2992] = 0;
-        smallMenuTable[0x30000 + 0x2A86] = 0;
+        largeMenuTable->closeRequested = 0;
+        smallMenuTable->closeRequested = 0;
         menuTables_reset();
-        fn_2_246E0();
-        fn_2_24800();
-        SCENE_STATE = 7;
+        challengeBoard_startUI();
+        challengeBoard_setup();
+        SCENE_STATE = BOARD_START_MUSIC;
         break;
-    case 7:
+    case BOARD_START_MUSIC:
         playStream(0xA);
-        SCENE_STATE = 0xB;
+        SCENE_STATE = BOARD_FADE_IN;
         break;
-    case 11:
-        GXSetCopyClear(lbl_2_data_107C8, 0xFFFFFF);
+    case BOARD_FADE_IN:
+        GXSetCopyClear(challengeBlackClearColor, 0xFFFFFF);
         switch (SCENE_MODE) {
-        case 0:
+        case CHALLENGE_SCENE_NEW:
         case 1:
         case 2:
         case 7:
         case 8:
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             break;
-        case 3:
-            if (CHALLENGE_S8(0x4443) == 1) {
+        case CHALLENGE_SCENE_MATCH:
+            if (challengeState->matchPlainFade == 1) {
                 changeScene(SCENE_TRANSITION_FADE_IN, 6);
             } else {
-                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441E)]);
+                changeSceneWithPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)challengeCaptainPortraits[challengeState->opponentCaptain]);
             }
             break;
-        case 4:
-            if (CHALLENGE_S8(0x443E) == 1) {
+        case CHALLENGE_SCENE_BOWSERJR:
+            if (challengeState->bowserJrPlainFade == 1) {
                 changeScene(SCENE_TRANSITION_FADE_IN, 6);
             } else {
-                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441C)]);
+                changeSceneWithPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)challengeCaptainPortraits[challengeState->captain]);
             }
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             break;
-        case 5:
-            if (CHALLENGE_S8(0x443C) == 1) {
+        case CHALLENGE_SCENE_MINIGAME:
+            if (challengeState->minigamePlainFade == 1) {
                 changeScene(SCENE_TRANSITION_FADE_IN, 6);
             } else {
-                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441C)]);
+                changeSceneWithPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)challengeCaptainPortraits[challengeState->captain]);
             }
             break;
-        case 6:
+        case CHALLENGE_SCENE_TOY_FIELD:
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             break;
         default:
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             break;
         }
-        largeMenuTable[0x160000 + 0x264B] = 1;
-        largeMenuTable[0x160000 + 0x2657] = 1;
-        largeMenuTable[0x160000 + 0x2659] = 1;
-        largeMenuTable[0x160000 + 0x265A] = 1;
-        largeMenuTable[0x160000 + 0x265B] = 1;
-        largeMenuTable[0x160000 + US_JP(0x2676, 0x2675)] = 1;
-        largeMenuTable[0x160000 + US_JP(0x2677, 0x2676)] = 1;
-        largeMenuTable[0x160000 + US_JP(0x2678, 0x2677)] = 1;
-        largeMenuTable[0x160000 + 0x265F] = 1;
-        largeMenuTable[0x160000 + 0x2663] = 1;
-        largeMenuTable[0x160000 + US_JP(0x268A, 0x2689)] = 1;
-        SCENE_STATE = 0xC;
+        SHOW_GROUP(1) = 1;
+        SHOW_GROUP(MAP_GROUP_HUD_PORTRAIT) = 1;
+        SHOW_GROUP(15) = 1;
+        SHOW_GROUP(16) = 1;
+        SHOW_GROUP(17) = 1;
+        SHOW_GROUP(MAP_GROUP_HUD_44) = 1;
+        SHOW_GROUP(MAP_GROUP_HUD_COINS) = 1;
+        SHOW_GROUP(MAP_GROUP_HUD_HELD_ITEM) = 1;
+        SHOW_GROUP(21) = 1;
+        SHOW_GROUP(25) = 1;
+        SHOW_GROUP(US_JP(64, 63)) = 1;
+        SCENE_STATE = BOARD_WAIT_FADE_IN;
         break;
-    case 12:
-        if (lbl_8037169C[0x12] != 0) {
+    case BOARD_WAIT_FADE_IN:
+        if (sceneTransition.done != 0) {
             switch (SCENE_MODE) {
-            case 0:
-                if (CHALLENGE_BYTE(0x4505) == 0) {
-                    CHALLENGE_BYTE(0x4505) = 1;
-                    SCENE_STATE = 0xD;
+            case CHALLENGE_SCENE_NEW:
+                if (challengeState->introShown == 0) {
+                    challengeState->introShown = 1;
+                    SCENE_STATE = BOARD_INTRO;
                 } else {
-                    SCENE_STATE = 0x12;
+                    SCENE_STATE = BOARD_IDLE;
                 }
                 break;
             case 1:
-                SCENE_STATE = 0x12;
+                SCENE_STATE = BOARD_IDLE;
                 break;
             case 2:
-                SCENE_STATE = 0x12;
+                SCENE_STATE = BOARD_IDLE;
                 break;
-            case 3:
-                fn_2_4358C();
-                fn_2_42BE8();
-                fn_2_432EC();
-                SCENE_STATE = 0x34;
+            case CHALLENGE_SCENE_MATCH:
+                challenge_checkEventResultMissions();
+                challenge_showRecruitAndCaptainMissions();
+                challenge_showMissionsByStarCount();
+                SCENE_STATE = BOARD_MATCH_RESULT;
                 break;
-            case 4:
-                fn_2_4B1AC();
-                fn_2_4358C();
-                fn_2_42BE8();
-                fn_2_432EC();
-                SCENE_STATE = 0x36;
+            case CHALLENGE_SCENE_BOWSERJR:
+                challenge_applyBowserJrResult();
+                challenge_checkEventResultMissions();
+                challenge_showRecruitAndCaptainMissions();
+                challenge_showMissionsByStarCount();
+                SCENE_STATE = BOARD_BOWSERJR_RESULT;
                 break;
-            case 5:
-                fn_2_4AEE4();
-                fn_2_4358C();
-                SCENE_STATE = 0x38;
-                fn_2_42BE8();
-                fn_2_432EC();
+            case CHALLENGE_SCENE_MINIGAME:
+                challenge_applyOpponentMinigameResult();
+                challenge_checkEventResultMissions();
+                SCENE_STATE = BOARD_MINIGAME_RESULT;
+                challenge_showRecruitAndCaptainMissions();
+                challenge_showMissionsByStarCount();
                 break;
-            case 6:
-                fn_2_4ACF8();
-                fn_2_4358C();
-                SCENE_STATE = 0x3A;
-                fn_2_42BE8();
-                fn_2_432EC();
+            case CHALLENGE_SCENE_TOY_FIELD:
+                challenge_applyToyFieldResult();
+                challenge_checkEventResultMissions();
+                SCENE_STATE = BOARD_TOY_FIELD_RESULT;
+                challenge_showRecruitAndCaptainMissions();
+                challenge_showMissionsByStarCount();
                 break;
             case 7:
-                SCENE_STATE = 0x12;
+                SCENE_STATE = BOARD_IDLE;
                 break;
             case 8:
-                SCENE_STATE = 0x12;
+                SCENE_STATE = BOARD_IDLE;
                 break;
             }
         }
         break;
-    case 13:
-        challengeScript_load(0x33);
-        NEW_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0xE;
+    case BOARD_INTRO:
+        challengeScript_load(51);
+        START_CHILD(challengeScript_runTask)
+        SCENE_STATE = BOARD_WAIT_INTRO;
         break;
-    case 14:
-        if (item->state == 1) {
-            if (WORK_U8(0x783F) == 1) {
-                WORK_U8(0x783F) = 0;
-                SCENE_STATE = 0x10;
+    case BOARD_WAIT_INTRO:
+        if (item->childResult == 1) {
+            if (menuWork->skipEvent == 1) {
+                menuWork->skipEvent = 0;
+                SCENE_STATE = BOARD_SKIP_INTRO;
             } else {
-                SCENE_STATE = 0xF;
+                SCENE_STATE = BOARD_INTRO_DONE;
             }
         } else {
-            if (PAD_NEW2() & INPUT_BUTTON_START) {
-                if (WORK_U8(0x72B9) == 1) {
-                    WORK_U8(0x783F) = 1;
+            if (PAD.trg & INPUT_BUTTON_START) {
+                if (menuWork->windowVisible[0] == 1) {
+                    menuWork->skipEvent = 1;
                 }
             }
         }
         break;
-    case 15:
-        SCENE_STATE = 0x12;
+    case BOARD_INTRO_DONE:
+        SCENE_STATE = BOARD_IDLE;
         break;
-    case 16:
-        largeMenuTable[0x160000 + 0x2842] = 1;
-        largeMenuTable[0x160000 + US_JP(0x2871, 0x2870)] = 1;
-        largeMenuTable[0x160000 + US_JP(0x2872, 0x2871)] = 1;
-        NEW_CHILD(fn_2_38538)
-        SCENE_STATE = 0x11;
+    case BOARD_SKIP_INTRO:
+        HIDE_GROUP(MAP_GROUP_CHOICES) = 1;
+        HIDE_GROUP(MAP_GROUP_WINDOW_0_TEXT) = 1;
+        HIDE_GROUP(MAP_GROUP_WINDOW_1_TEXT) = 1;
+        START_CHILD(menuMessage_closeWindowsTask)
+        SCENE_STATE = BOARD_WAIT_SKIP_INTRO;
         break;
-    case 17:
-        if (item->state == 1) {
-            SCENE_STATE = 0x12;
+    case BOARD_WAIT_SKIP_INTRO:
+        if (item->childResult == 1) {
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 18:
-    state18: {
+    case BOARD_IDLE:
+    idle: {
         int input;
         int sel;
-        CHALLENGE_BYTE(0x44F3) = 0;
-        if ((s32)WORK_U8(0x789E) == 1) {
-            fn_2_1C490();
-            WORK_U8(0x789E) = 0;
-            SCENE_STATE = 0x1E;
+        challengeState->eventActive = 0;
+        if ((s32)menuWork->secretMapBought == 1) {
+            challenge_hideMapHud();
+            menuWork->secretMapBought = 0;
+            SCENE_STATE = BOARD_USE_SECRET_MAP;
             break;
         }
-        if (fn_2_686B0(0) == 1) {
-            SCENE_STATE = 0x20;
+        if (mapActor_getTouchedActor(0) == 1) {
+            SCENE_STATE = BOARD_BOWSERJR_DELAY;
             break;
         }
-        input = fn_2_20074();
-        sel = fn_2_201E4(challengeState->_16C2, input);
+        input = challengeMap_getHeldDirection();
+        sel = challengeMap_getLinkedNode(challengeState->currentNode, input);
         if (input == -1) {
-            WORK_U8(0x78FB) = 1;
+            menuWork->mapHudShown = 1;
         }
         if (sel != -1 &&
-            (MAP_FIELD(sel, MAP_NODE_EVENT_KIND) == 7 || MAP_FIELD(sel, MAP_NODE_EVENT_KIND) == 8) &&
-            CHALLENGE_BYTE(0x442A) == 1) {
-            challengeState->_16C0 = sel;
-            fn_2_1C490();
-            SCENE_STATE = 0x1C;
-        } else if (sel != -1 && MAP_FIELD(sel, MAP_NODE_STATE) != 1 && MAP_FIELD(sel, MAP_NODE_BYTE_6) == 0 &&
-                   MAP_FIELD(sel, MAP_NODE_EVENT_KIND) != 7 && MAP_FIELD(sel, MAP_NODE_EVENT_KIND) != 8) {
-            challengeState->_16C0 = sel;
-            CHALLENGE_BYTE(0x4448) = input;
-            CHALLENGE_S16(0x16BE) = challengeState->_16C2;
-            WORK_U8(0x783D) = 0;
-            fn_2_72054(0, 2);
-            fn_2_1C490();
-            SCENE_STATE = 0x14;
+            (challengeState->mapNodes[sel].eventKind == CHALLENGE_NODE_WARP_7 || challengeState->mapNodes[sel].eventKind == CHALLENGE_NODE_WARP_8) &&
+            challengeState->secretMapUsed == 1) {
+            challengeState->targetNode = sel;
+            challenge_hideMapHud();
+            SCENE_STATE = BOARD_WARP;
+        } else if (sel != -1 && challengeState->mapNodes[sel].state != 1 && challengeState->mapNodes[sel].isBlocked == 0 &&
+                   challengeState->mapNodes[sel].eventKind != CHALLENGE_NODE_WARP_7 && challengeState->mapNodes[sel].eventKind != CHALLENGE_NODE_WARP_8) {
+            challengeState->targetNode = sel;
+            challengeState->walkDirection = input;
+            challengeState->previousNode = challengeState->currentNode;
+            menuWork->isWalkingBack = 0;
+            mapActor_setState(0, 2);
+            challenge_hideMapHud();
+            SCENE_STATE = BOARD_WALKING;
             break;
         } else {
-            u16 held = PAD_RAW();
+            u16 held = PAD.hold;
             if ((held & INPUT_BUTTON_UP) || (held & INPUT_BUTTON_DOWN) || (held & INPUT_BUTTON_LEFT) ||
                 (held & INPUT_BUTTON_RIGHT)) {
-                WORK_U8(0x78FB) = 1;
+                menuWork->mapHudShown = 1;
             }
-            CHALLENGE_S8(0x4448) = -1;
+            challengeState->walkDirection = -1;
         }
-        if (PAD_NEW2() & INPUT_BUTTON_A) {
-            if (SELECTED_FIELD(MAP_NODE_STATE) == 0 && SELECTED_FIELD(MAP_NODE_EVENT_KIND) == 0 &&
-                SELECTED_FIELD(MAP_NODE_CAPTAIN) != challengeState->captain &&
-                challenge_isMapCaptainUnrecruited(challengeState->_16C2) == TRUE) {
-                challengeState->_44EF = 0;
-                CHALLENGE_BYTE(0x44F3) = 1;
-                SCENE_STATE = 0x17;
+        if (PAD.trg & INPUT_BUTTON_A) {
+            if (CURRENT_NODE.state == 0 && CURRENT_NODE.eventKind == CHALLENGE_NODE_CAPTAIN &&
+                CURRENT_NODE.captain != challengeState->captain &&
+                challenge_isMapCaptainUnrecruited(challengeState->currentNode) == TRUE) {
+                challengeState->finalBowserMatch = 0;
+                challengeState->eventActive = 1;
+                SCENE_STATE = BOARD_MATCH;
                 break;
             }
-            if (SELECTED_FIELD(MAP_NODE_STATE) == 0 && SELECTED_FIELD(MAP_NODE_EVENT_KIND) == 0 &&
-                SELECTED_FIELD(MAP_NODE_CAPTAIN) == challengeState->captain &&
-                challengeState->captain == CHALLENGE_CAPTAIN_BOWSER && CHALLENGE_BYTE(0x4422) >= 5) {
-                challengeState->_44EF = 1;
-                CHALLENGE_BYTE(0x44F3) = 1;
-                SCENE_STATE = 0x17;
+            if (CURRENT_NODE.state == 0 && CURRENT_NODE.eventKind == CHALLENGE_NODE_CAPTAIN &&
+                CURRENT_NODE.captain == challengeState->captain &&
+                challengeState->captain == CHALLENGE_CAPTAIN_BOWSER && challengeState->stage >= 5) {
+                challengeState->finalBowserMatch = 1;
+                challengeState->eventActive = 1;
+                SCENE_STATE = BOARD_MATCH;
                 break;
             }
-            if (SELECTED_FIELD(MAP_NODE_STATE) == 0 && SELECTED_FIELD(MAP_NODE_EVENT_KIND) == 0 &&
-                SELECTED_FIELD(MAP_NODE_CAPTAIN) != challengeState->captain &&
-                challenge_isMapCaptainUnrecruited(challengeState->_16C2) == FALSE) {
-                sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
+            if (CURRENT_NODE.state == 0 && CURRENT_NODE.eventKind == CHALLENGE_NODE_CAPTAIN &&
+                CURRENT_NODE.captain != challengeState->captain &&
+                challenge_isMapCaptainUnrecruited(challengeState->currentNode) == FALSE) {
+                sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
                 break;
             }
-            if (SELECTED_FIELD(MAP_NODE_STATE) == 0 && SELECTED_FIELD(MAP_NODE_EVENT_KIND) == 4 &&
-                SELECTED_FIELD(MAP_NODE_CAPTAIN) != challengeState->captain) {
-                challengeState->_44EF = 0;
-                CHALLENGE_BYTE(0x44F3) = 1;
-                SCENE_STATE = 0x2D;
+            if (CURRENT_NODE.state == 0 && CURRENT_NODE.eventKind == CHALLENGE_NODE_TOY_FIELD &&
+                CURRENT_NODE.captain != challengeState->captain) {
+                challengeState->finalBowserMatch = 0;
+                challengeState->eventActive = 1;
+                SCENE_STATE = BOARD_TOY_FIELD;
                 break;
             }
-            if (SELECTED_FIELD(MAP_NODE_STATE) == 0 && SELECTED_FIELD(MAP_NODE_EVENT_KIND) == 6) {
-                SCENE_STATE = 0x60;
-                CHALLENGE_BYTE(0x44F3) = 1;
+            if (CURRENT_NODE.state == 0 && CURRENT_NODE.eventKind == CHALLENGE_NODE_SHOP) {
+                SCENE_STATE = BOARD_SHOP;
+                challengeState->eventActive = 1;
                 break;
             }
         }
-        level = fn_2_684D0(0);
-        if (level >= 2 && level <= 6 && (PAD_NEW2() & INPUT_BUTTON_A)) {
-            fn_2_68654(0, 1);
-            fn_2_68638(0, level);
-            CHALLENGE_BYTE(0x44F3) = 1;
-            SCENE_STATE = 0x26;
-            goto state38;
+        level = mapActor_findNearbyHost(0);
+        if (level >= 2 && level <= 6 && (PAD.trg & INPUT_BUTTON_A)) {
+            mapActor_setTalking(0, 1);
+            mapActor_setTalkPartner(0, level);
+            challengeState->eventActive = 1;
+            SCENE_STATE = BOARD_MINIGAME_HOST;
+            goto minigameHost;
         }
         {
-            u16 pad = PAD_NEW2();
+            u16 pad = PAD.trg;
             if (pad & INPUT_BUTTON_START) {
-                CHALLENGE_BYTE(0x44F2) = 3;
-                WORK_S16(0x76D8) = 0;
-                item->state = 0;
-                *(s16 *)&largeMenuTable[0x160000 + 0x2600] = 0x10;
-                largeMenuTable[0x160000 + 0x2660] = 1;
-                sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
-                CHALLENGE_BYTE(0x44F3) = 1;
-                SCENE_STATE = 0x40;
+                challengeState->screenMode = 3;
+                menuWork->boardMenuCursor = 0;
+                item->childResult = 0;
+                largeMenuTable->timer = 0x10;
+                SHOW_GROUP(MAP_GROUP_PAUSE_MENU) = 1;
+                sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, 0);
+                challengeState->eventActive = 1;
+                SCENE_STATE = BOARD_PAUSE_OPENING;
             } else if (pad & INPUT_TRIGGER_R) {
-                CHALLENGE_BYTE(0x44F3) = 1;
-                SCENE_STATE = 0x5A;
+                challengeState->eventActive = 1;
+                SCENE_STATE = BOARD_SCRIPT_18;
             }
         }
         break;
     }
-    case 19:
-    state19:
-        CHALLENGE_S16(0x16BE) = challengeState->_16C2;
-        WORK_U8(0x783D) = 0;
-        fn_2_72054(0, 2);
-        SCENE_STATE = 0x14;
+    case BOARD_KEEP_WALKING:
+    keepWalking:
+        challengeState->previousNode = challengeState->currentNode;
+        menuWork->isWalkingBack = 0;
+        mapActor_setState(0, 2);
+        SCENE_STATE = BOARD_WALKING;
         break;
-    case 20:
-        if (fn_2_686B0(0) == 1) {
-            fn_2_6AF80(0, 0);
-            fn_2_1C41C();
-            WORK_S16(0x76F2) = 10;
-            SCENE_STATE = 0x20;
+    case BOARD_WALKING:
+        if (mapActor_getTouchedActor(0) == 1) {
+            mapActor_setResult(0, 0);
+            challenge_showMapHud();
+            menuWork->waitTimer = 10;
+            SCENE_STATE = BOARD_BOWSERJR_DELAY;
             break;
         }
-        level = fn_2_684D0(0);
-        if (level >= 2 && level <= 6 && (PAD_NEW2() & INPUT_BUTTON_A)) {
-            fn_2_68654(0, 1);
-            fn_2_68638(0, level);
-            CHALLENGE_BYTE(0x44F3) = 1;
-            fn_2_6AF80(0, 0);
-            fn_2_1C41C();
-            SCENE_STATE = 0x26;
-            goto state38;
+        level = mapActor_findNearbyHost(0);
+        if (level >= 2 && level <= 6 && (PAD.trg & INPUT_BUTTON_A)) {
+            mapActor_setTalking(0, 1);
+            mapActor_setTalkPartner(0, level);
+            challengeState->eventActive = 1;
+            mapActor_setResult(0, 0);
+            challenge_showMapHud();
+            SCENE_STATE = BOARD_MINIGAME_HOST;
+            goto minigameHost;
         }
-        if (fn_2_6AFD4(0) == 1) {
-            fn_2_6AF80(0, 0);
-            if (SELECTED_FIELD(MAP_NODE_BYTE_8) == 0) {
-                fn_2_1C41C();
-                SCENE_STATE = 0x12;
-                goto state18;
+        if (mapActor_takeResult(0) == 1) {
+            mapActor_setResult(0, 0);
+            if (CURRENT_NODE.walkThrough == 0) {
+                challenge_showMapHud();
+                SCENE_STATE = BOARD_IDLE;
+                goto idle;
             }
-            challengeState->_16C0 = fn_2_201E4(challengeState->_16C2, CHALLENGE_S8(0x4448));
-            SCENE_STATE = 0x13;
-            goto state19;
+            challengeState->targetNode = challengeMap_getLinkedNode(challengeState->currentNode, challengeState->walkDirection);
+            SCENE_STATE = BOARD_KEEP_WALKING;
+            goto keepWalking;
         }
         break;
-    case 28:
-        challengeScript_load(0x34);
-        NEW_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x1D;
+    case BOARD_WARP:
+        challengeScript_load(52);
+        START_CHILD(challengeScript_runTask)
+        SCENE_STATE = BOARD_WAIT_WARP;
         break;
-    case 29:
-        if (item->state == 1) {
-            fn_2_1C41C();
-            SCENE_STATE = 0x12;
+    case BOARD_WAIT_WARP:
+        if (item->childResult == 1) {
+            challenge_showMapHud();
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 30:
-        challengeScript_load(0x36);
-        NEW_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x1F;
+    case BOARD_USE_SECRET_MAP:
+        challengeScript_load(54);
+        START_CHILD(challengeScript_runTask)
+        SCENE_STATE = BOARD_WAIT_SECRET_MAP;
         break;
-    case 31:
-        if (item->state == 1) {
-            fn_2_1C41C();
-            fn_2_42EB0();
-            fn_2_432EC();
-            SCENE_STATE = 0x12;
+    case BOARD_WAIT_SECRET_MAP:
+        if (item->childResult == 1) {
+            challenge_showMapHud();
+            challenge_showSecretMapMissions();
+            challenge_showMissionsByStarCount();
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 21:
-        challengeScript_load(0x13);
-        NEW_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x16;
+    case BOARD_MATCH_ASK:
+        challengeScript_load(19);
+        START_CHILD(challengeScript_runTask)
+        SCENE_STATE = BOARD_WAIT_MATCH_ASK;
         break;
-    case 22: {
-        s16 v = item->state;
-        if (v != 0 && WORK_S16(0x72B0) == 0) {
-            SCENE_STATE = 0x17;
-        } else if (v != 0 && WORK_S16(0x72B0) == 1) {
-            SCENE_STATE = 0x12;
+    case BOARD_WAIT_MATCH_ASK: {
+        s16 v = item->childResult;
+        if (v != 0 && menuWork->choice == 0) {
+            SCENE_STATE = BOARD_MATCH;
+        } else if (v != 0 && menuWork->choice == 1) {
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
-    case 23:
-        fn_2_4E1C0();
+    case BOARD_MATCH:
+        challenge_prepareCaptainMatch();
         challengeScript_load(2);
-        NEW_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x18;
+        START_CHILD(challengeScript_runTask)
+        SCENE_STATE = BOARD_WAIT_MATCH_ANSWER;
         break;
-    case 24: {
-        s16 v = item->state;
-        if (v == 1 && WORK_S16(0x76DE) == 0) {
-            PORTRAIT_OR_SCENE(0x441E, 0x4443)
-            WORK_S32(0x76A8) = playMenuSound(0xB);
-            SCENE_STATE = 0x19;
-        } else if (v == 1 && WORK_S16(0x76DE) == 1) {
-            SCENE_STATE = 0x12;
+    case BOARD_WAIT_MATCH_ANSWER: {
+        s16 v = item->childResult;
+        if (v == 1 && menuWork->yesNoAnswer == 0) {
+            FADE_TO_EVENT(challengeState->opponentCaptain, challengeState->matchPlainFade)
+            menuWork->playingSound = playMenuSound(0xB);
+            SCENE_STATE = BOARD_MATCH_SOUND;
+        } else if (v == 1 && menuWork->yesNoAnswer == 1) {
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
-    case 25:
-        if (!(u8)isSoundPlaying(WORK_S32(0x76A8))) {
-            SCENE_STATE = 0x1A;
+    case BOARD_MATCH_SOUND:
+        if (!(u8)isSoundPlaying(menuWork->playingSound)) {
+            SCENE_STATE = BOARD_MATCH_FADE_OUT;
         }
         break;
-    case 26:
-        if (CHALLENGE_S8(0x4443) == 1) {
-            if (lbl_8037169C[0x13] != 0) {
-                NEW_CHILD(fn_2_40B90)
-                SCENE_STATE = 0x1B;
+    case BOARD_MATCH_FADE_OUT:
+        if (challengeState->matchPlainFade == 1) {
+            if (sceneTransition.covered != 0) {
+                START_CHILD(challenge_unloadScreenTask)
+                SCENE_STATE = BOARD_GO_TO_MATCH;
             }
-        } else if (WORK_S16(0x76F2)-- == 0) {
-            NEW_CHILD(fn_2_40B90)
-            SCENE_STATE = 0x1B;
+        } else if (menuWork->waitTimer-- == 0) {
+            START_CHILD(challenge_unloadScreenTask)
+            SCENE_STATE = BOARD_GO_TO_MATCH;
         }
         break;
-    case 27:
-        if (item->state == 1) {
-            if (CHALLENGE_S8(0x4443) == 1) {
+    case BOARD_GO_TO_MATCH:
+        if (item->childResult == 1) {
+            if (challengeState->matchPlainFade == 1) {
                 currentDrawingItem->func = challengeModeScreen;
-                g_MenuControl.sceneMode = 3;
+                g_MenuControl.sceneMode = CHALLENGE_SCENE_MATCH;
                 g_MenuControl.sceneState = 0;
             } else {
-                fn_2_4D194();
+                challenge_setCaptainMatchSettings();
                 currentDrawingItem->func = currentScreenFunctionChooser;
                 changeScreenVariables(MENU_SCREEN_CHARACTER_SELECT);
-                g_MenuControl.sceneMode = 3;
+                g_MenuControl.sceneMode = CHALLENGE_SCENE_MATCH;
                 g_MenuControl.sceneState = 0;
             }
         }
         break;
-    case 32:
-        if (WORK_S16(0x76F2)-- == 0) {
-            SCENE_STATE = 0x21;
+    case BOARD_BOWSERJR_DELAY:
+        if (menuWork->waitTimer-- == 0) {
+            SCENE_STATE = BOARD_BOWSERJR;
         }
         break;
-    case 33:
-        CHALLENGE_BYTE(0x4430) = 0;
-        fn_2_4DEE8();
-        unknownSettingTeamValues();
+    case BOARD_BOWSERJR:
+        challengeState->_4430 = 0;
+        challenge_prepareBowserJrMatch();
+        setupChallengeTeams();
         challengeScript_load(3);
-        NEW_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x22;
+        START_CHILD(challengeScript_runTask)
+        SCENE_STATE = BOARD_WAIT_BOWSERJR;
         break;
-    case 34:
-        if (item->state == 1) {
-            WORK_S32(0x76A8) = playMenuSound(0xB);
-            SCENE_STATE = 0x23;
+    case BOARD_WAIT_BOWSERJR:
+        if (item->childResult == 1) {
+            menuWork->playingSound = playMenuSound(0xB);
+            SCENE_STATE = BOARD_BOWSERJR_SOUND;
         }
         break;
-    case 35:
-        if (!(u8)isSoundPlaying(WORK_S32(0x76A8))) {
-            PORTRAIT_OR_SCENE(0x441C, 0x443E)
-            SCENE_STATE = 0x24;
+    case BOARD_BOWSERJR_SOUND:
+        if (!(u8)isSoundPlaying(menuWork->playingSound)) {
+            FADE_TO_EVENT(challengeState->captain, challengeState->bowserJrPlainFade)
+            SCENE_STATE = BOARD_BOWSERJR_FADE_OUT;
         }
         break;
-    case 36:
-        if (CHALLENGE_S8(0x443E) == 1) {
-            if (lbl_8037169C[0x13] != 0) {
-                NEW_CHILD(fn_2_40B90)
-                SCENE_STATE = 0x25;
+    case BOARD_BOWSERJR_FADE_OUT:
+        if (challengeState->bowserJrPlainFade == 1) {
+            if (sceneTransition.covered != 0) {
+                START_CHILD(challenge_unloadScreenTask)
+                SCENE_STATE = BOARD_GO_TO_BOWSERJR;
             }
-        } else if (WORK_S16(0x76F2)-- == 0) {
-            NEW_CHILD(fn_2_40B90)
-            SCENE_STATE = 0x25;
+        } else if (menuWork->waitTimer-- == 0) {
+            START_CHILD(challenge_unloadScreenTask)
+            SCENE_STATE = BOARD_GO_TO_BOWSERJR;
         }
         break;
-    case 37:
-        if (item->state == 1) {
-            if (CHALLENGE_S8(0x443E) == 1) {
+    case BOARD_GO_TO_BOWSERJR:
+        if (item->childResult == 1) {
+            if (challengeState->bowserJrPlainFade == 1) {
                 currentDrawingItem->func = challengeModeScreen;
-                g_MenuControl.sceneMode = 4;
+                g_MenuControl.sceneMode = CHALLENGE_SCENE_BOWSERJR;
                 g_MenuControl.sceneState = 0;
             } else {
-                fn_2_4CEE0();
+                challenge_setBowserJrMatchSettings();
                 currentDrawingItem->func = currentScreenFunctionChooser;
                 changeScreenVariables(MENU_SCREEN_EXIT);
-                g_MenuControl.sceneMode = 4;
+                g_MenuControl.sceneMode = CHALLENGE_SCENE_BOWSERJR;
                 g_MenuControl.sceneState = 0;
             }
         }
         break;
-    case 38:
-    state38: {
-        int k = fn_2_68690(0) - 2;
+    case BOARD_MINIGAME_HOST:
+    minigameHost: {
+        int k = mapActor_getNearbyHost(0) - 2;
         switch (k) {
         case 0:
-            challengeScript_load((s8)challengeState->_44F3[0x44F8 - 0x44F3 + k] + 0x14);
+            challengeScript_load(challengeState->minigameLinesLeft[k] + 20);
             break;
         case 1:
-            challengeScript_load((s8)challengeState->_44F3[0x44F8 - 0x44F3 + k] + 0x18);
+            challengeScript_load(challengeState->minigameLinesLeft[k] + 24);
             break;
         case 2:
-            challengeScript_load((s8)challengeState->_44F3[0x44F8 - 0x44F3 + k] + 0x1C);
+            challengeScript_load(challengeState->minigameLinesLeft[k] + 28);
             break;
         case 3:
-            challengeScript_load((s8)challengeState->_44F3[0x44F8 - 0x44F3 + k] + 0x20);
+            challengeScript_load(challengeState->minigameLinesLeft[k] + 32);
             break;
         case 4:
-            challengeScript_load((s8)challengeState->_44F3[0x44F8 - 0x44F3 + k] + 0x24);
+            challengeScript_load(challengeState->minigameLinesLeft[k] + 36);
             break;
         }
-        NEW_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x27;
+        START_CHILD(challengeScript_runTask)
+        SCENE_STATE = BOARD_WAIT_MINIGAME_ANSWER;
         break;
     }
-    case 39: {
-        s16 v = item->state;
-        if (v == 1 && WORK_S16(0x76DE) == 0) {
-            SCENE_STATE = 0x28;
-        } else if (v == 1 && WORK_S16(0x76DE) == 1) {
-            fn_2_68654(0, 0);
-            SCENE_STATE = 0x12;
+    case BOARD_WAIT_MINIGAME_ANSWER: {
+        s16 v = item->childResult;
+        if (v == 1 && menuWork->yesNoAnswer == 0) {
+            SCENE_STATE = BOARD_MINIGAME;
+        } else if (v == 1 && menuWork->yesNoAnswer == 1) {
+            mapActor_setTalking(0, 0);
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
-    case 40:
-        fn_2_4D67C();
+    case BOARD_MINIGAME:
+        challenge_prepareMinigame();
         challengeScript_load(4);
-        NEW_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x29;
+        START_CHILD(challengeScript_runTask)
+        SCENE_STATE = BOARD_WAIT_MINIGAME;
         break;
-    case 41:
-        if (item->state == 1) {
-            WORK_S32(0x76A8) = playMenuSound(6);
-            SCENE_STATE = 0x2B;
+    case BOARD_WAIT_MINIGAME:
+        if (item->childResult == 1) {
+            menuWork->playingSound = playMenuSound(6);
+            SCENE_STATE = BOARD_MINIGAME_SOUND;
         }
         break;
-    case 43:
-        if (!(u8)isSoundPlaying(WORK_S32(0x76A8))) {
-            PORTRAIT_OR_SCENE(0x441C, 0x443C)
-            SCENE_STATE = 0x2A;
+    case BOARD_MINIGAME_SOUND:
+        if (!(u8)isSoundPlaying(menuWork->playingSound)) {
+            FADE_TO_EVENT(challengeState->captain, challengeState->minigamePlainFade)
+            SCENE_STATE = BOARD_MINIGAME_FADE_OUT;
         }
         break;
-    case 42:
-        if (CHALLENGE_S8(0x443C) == 1) {
-            if (lbl_8037169C[0x13] != 0) {
-                NEW_CHILD(fn_2_40B90)
-                SCENE_STATE = 0x2C;
+    case BOARD_MINIGAME_FADE_OUT:
+        if (challengeState->minigamePlainFade == 1) {
+            if (sceneTransition.covered != 0) {
+                START_CHILD(challenge_unloadScreenTask)
+                SCENE_STATE = BOARD_GO_TO_MINIGAME;
             }
-        } else if (WORK_S16(0x76F2)-- == 0) {
-            NEW_CHILD(fn_2_40B90)
-            SCENE_STATE = 0x2C;
+        } else if (menuWork->waitTimer-- == 0) {
+            START_CHILD(challenge_unloadScreenTask)
+            SCENE_STATE = BOARD_GO_TO_MINIGAME;
         }
         break;
-    case 44:
-        if (item->state == 1) {
-            fn_2_68654(0, 0);
-            if (CHALLENGE_S8(0x443C) == 1) {
+    case BOARD_GO_TO_MINIGAME:
+        if (item->childResult == 1) {
+            mapActor_setTalking(0, 0);
+            if (challengeState->minigamePlainFade == 1) {
                 currentDrawingItem->func = challengeModeScreen;
-                g_MenuControl.sceneMode = 5;
+                g_MenuControl.sceneMode = CHALLENGE_SCENE_MINIGAME;
                 g_MenuControl.sceneState = 0;
             } else {
-                fn_2_4C9C4();
+                challenge_setMinigameSettings();
                 currentDrawingItem->func = currentScreenFunctionChooser;
                 changeScreenVariables(MENU_SCREEN_EXIT);
-                g_MenuControl.sceneMode = 5;
+                g_MenuControl.sceneMode = CHALLENGE_SCENE_MINIGAME;
                 g_MenuControl.sceneState = 0;
             }
         }
         break;
-    case 45:
-        challengeScript_load((s8)CHALLENGE_BYTE(0x44FD) + 0x28);
-        NEW_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x2E;
+    case BOARD_TOY_FIELD:
+        challengeScript_load(challengeState->toyFieldLinesLeft + 40);
+        START_CHILD(challengeScript_runTask)
+        SCENE_STATE = BOARD_WAIT_TOY_FIELD_ANSWER;
         break;
-    case 46: {
-        s16 v = item->state;
-        if (v == 1 && WORK_S16(0x76DE) == 0) {
-            SCENE_STATE = 0x2F;
-        } else if (v == 1 && WORK_S16(0x76DE) == 1) {
-            SCENE_STATE = 0x12;
+    case BOARD_WAIT_TOY_FIELD_ANSWER: {
+        s16 v = item->childResult;
+        if (v == 1 && menuWork->yesNoAnswer == 0) {
+            SCENE_STATE = BOARD_SETUP_TOY_FIELD;
+        } else if (v == 1 && menuWork->yesNoAnswer == 1) {
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
-    case 47:
-        fn_2_4D378();
-        SCENE_STATE = 0x30;
+    case BOARD_SETUP_TOY_FIELD:
+        challenge_prepareToyField();
+        SCENE_STATE = BOARD_PLAY_TOY_FIELD_SOUND;
         break;
-    case 48:
-        WORK_S32(0x76A8) = playMenuSound(0xB);
-        SCENE_STATE = 0x31;
+    case BOARD_PLAY_TOY_FIELD_SOUND:
+        menuWork->playingSound = playMenuSound(0xB);
+        SCENE_STATE = BOARD_TOY_FIELD_SOUND;
         break;
-    case 49:
-        if (!(u8)isSoundPlaying(WORK_S32(0x76A8))) {
-            PORTRAIT_OR_SCENE(0x441C, 0x4441)
-            SCENE_STATE = 0x32;
+    case BOARD_TOY_FIELD_SOUND:
+        if (!(u8)isSoundPlaying(menuWork->playingSound)) {
+            FADE_TO_EVENT(challengeState->captain, challengeState->toyFieldPlainFade)
+            SCENE_STATE = BOARD_TOY_FIELD_FADE_OUT;
         }
         break;
-    case 50:
-        if (CHALLENGE_S8(0x4441) == 1) {
-            if (lbl_8037169C[0x13] != 0) {
-                NEW_CHILD(fn_2_40B90)
-                SCENE_STATE = 0x33;
+    case BOARD_TOY_FIELD_FADE_OUT:
+        if (challengeState->toyFieldPlainFade == 1) {
+            if (sceneTransition.covered != 0) {
+                START_CHILD(challenge_unloadScreenTask)
+                SCENE_STATE = BOARD_GO_TO_TOY_FIELD;
             }
-        } else if (WORK_S16(0x76F2)-- == 0) {
-            NEW_CHILD(fn_2_40B90)
-            SCENE_STATE = 0x33;
+        } else if (menuWork->waitTimer-- == 0) {
+            START_CHILD(challenge_unloadScreenTask)
+            SCENE_STATE = BOARD_GO_TO_TOY_FIELD;
         }
         break;
-    case 51:
-        if (item->state == 1) {
-            if (CHALLENGE_S8(0x4441) == 1) {
+    case BOARD_GO_TO_TOY_FIELD:
+        if (item->childResult == 1) {
+            if (challengeState->toyFieldPlainFade == 1) {
                 currentDrawingItem->func = challengeModeScreen;
-                g_MenuControl.sceneMode = 6;
+                g_MenuControl.sceneMode = CHALLENGE_SCENE_TOY_FIELD;
                 g_MenuControl.sceneState = 0;
             } else {
-                fn_2_4C81C();
+                challenge_setToyFieldSettings();
                 currentDrawingItem->func = currentScreenFunctionChooser;
                 changeScreenVariables(MENU_SCREEN_EXIT);
-                g_MenuControl.sceneMode = 6;
+                g_MenuControl.sceneMode = CHALLENGE_SCENE_TOY_FIELD;
                 g_MenuControl.sceneState = 0;
             }
         }
         break;
-    case 52:
-        if (WORK_S8(0x7843) == 0) {
+    case BOARD_MATCH_RESULT:
+        if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
             if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
                 challengeScript_load(6);
             } else {
                 challengeScript_load(5);
             }
-            NEW_CHILD_ONLY(challengeScript_runTask)
-        } else if (WORK_S8(0x7843) == 1) {
+            START_CHILD_ONLY(challengeScript_runTask)
+        } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
             challengeScript_load(7);
-            NEW_CHILD_ONLY(challengeScript_runTask)
-        } else if (WORK_S8(0x7843) == 2) {
+            START_CHILD_ONLY(challengeScript_runTask)
+        } else if (menuWork->eventResult == CHALLENGE_RESULT_DRAW) {
             challengeScript_load(8);
-            NEW_CHILD_ONLY(challengeScript_runTask)
+            START_CHILD_ONLY(challengeScript_runTask)
         }
-        item->state = 0;
-        SCENE_STATE = 0x35;
+        item->childResult = 0;
+        SCENE_STATE = BOARD_WAIT_MATCH_RESULT;
         break;
-    case 53:
-        if (item->state == 1) {
-            if (WORK_S8(0x7843) == 0) {
-                challengeState->_44F3[0x44FE - 0x44F3 + challengeState->opponentCaptain] = 0;
-            } else if (WORK_S8(0x7843) == 1) {
-                challengeState->_44F3[0x44FE - 0x44F3 + challengeState->opponentCaptain] = 1;
+    case BOARD_WAIT_MATCH_RESULT:
+        if (item->childResult == 1) {
+            if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
+                challengeState->captainLastResult[challengeState->opponentCaptain] = CHALLENGE_RESULT_WIN;
+            } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
+                challengeState->captainLastResult[challengeState->opponentCaptain] = CHALLENGE_RESULT_LOSS;
             } else {
-                challengeState->_44F3[0x44FE - 0x44F3 + challengeState->opponentCaptain] = 2;
+                challengeState->captainLastResult[challengeState->opponentCaptain] = CHALLENGE_RESULT_DRAW;
             }
-            if (challengeState->_44EF != 0) {
-                challengeState->_44F0 = 1;
+            if (challengeState->finalBowserMatch != 0) {
+                challengeState->finalBowserMatchPlayed = 1;
             }
-            fn_2_45978();
-            SCENE_STATE = 0x12;
+            challenge_finishEvent();
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 54:
-        if (WORK_S8(0x7843) == 0) {
+    case BOARD_BOWSERJR_RESULT:
+        if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
             challengeScript_load(9);
-            NEW_CHILD_ONLY(challengeScript_runTask)
-        } else if (WORK_S8(0x7843) == 1) {
-            challengeScript_load(0xA);
-            NEW_CHILD_ONLY(challengeScript_runTask)
+            START_CHILD_ONLY(challengeScript_runTask)
+        } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
+            challengeScript_load(10);
+            START_CHILD_ONLY(challengeScript_runTask)
         } else {
-            challengeScript_load(0xB);
-            NEW_CHILD_ONLY(challengeScript_runTask)
+            challengeScript_load(11);
+            START_CHILD_ONLY(challengeScript_runTask)
         }
-        item->state = 0;
-        SCENE_STATE = 0x37;
+        item->childResult = 0;
+        SCENE_STATE = BOARD_WAIT_BOWSERJR_RESULT;
         break;
-    case 55:
-        if (item->state == 1) {
-            if (CHALLENGE_BYTE(0x442B) < 3) {
-                CHALLENGE_BYTE(0x442B)++;
+    case BOARD_WAIT_BOWSERJR_RESULT:
+        if (item->childResult == 1) {
+            if (challengeState->bowserJrMeetings < 3) {
+                challengeState->bowserJrMeetings++;
             }
-            if (WORK_S8(0x7843) == 0) {
-                if (CHALLENGE_BYTE(0x442C) < 3) {
-                    CHALLENGE_BYTE(0x442C)++;
+            if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
+                if (challengeState->bowserJrWins < 3) {
+                    challengeState->bowserJrWins++;
                 }
-                CHALLENGE_BYTE(0x4504) = 0;
-            } else if (WORK_S8(0x7843) == 1) {
-                if (CHALLENGE_BYTE(0x442D) < 3) {
-                    CHALLENGE_BYTE(0x442D)++;
+                challengeState->bowserJrLastResult = CHALLENGE_RESULT_WIN;
+            } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
+                if (challengeState->bowserJrLosses < 3) {
+                    challengeState->bowserJrLosses++;
                 }
-                CHALLENGE_BYTE(0x4504) = 1;
+                challengeState->bowserJrLastResult = CHALLENGE_RESULT_LOSS;
             } else {
-                if (CHALLENGE_BYTE(0x442E) < 3) {
-                    CHALLENGE_BYTE(0x442E)++;
+                if (challengeState->bowserJrDraws < 3) {
+                    challengeState->bowserJrDraws++;
                 }
-                CHALLENGE_BYTE(0x4504) = 2;
+                challengeState->bowserJrLastResult = CHALLENGE_RESULT_DRAW;
             }
-            fn_2_45978();
-            if (SELECTED_FIELD(MAP_NODE_BYTE_8) == 0) {
-                fn_2_1C41C();
-                SCENE_STATE = 0x12;
-                goto state18;
+            challenge_finishEvent();
+            if (CURRENT_NODE.walkThrough == 0) {
+                challenge_showMapHud();
+                SCENE_STATE = BOARD_IDLE;
+                goto idle;
             }
-            challengeState->_16C0 = fn_2_201E4(challengeState->_16C2, CHALLENGE_S8(0x4448));
-            SCENE_STATE = 0x13;
-            goto state19;
+            challengeState->targetNode = challengeMap_getLinkedNode(challengeState->currentNode, challengeState->walkDirection);
+            SCENE_STATE = BOARD_KEEP_WALKING;
+            goto keepWalking;
         }
         break;
-    case 56:
-        if (WORK_S8(0x7843) == 0) {
-            challengeScript_load(0xC);
-            NEW_CHILD_ONLY(challengeScript_runTask)
-        } else if (WORK_S8(0x7843) == 1) {
-            challengeScript_load(0xD);
-            NEW_CHILD_ONLY(challengeScript_runTask)
-        } else if (WORK_S8(0x7843) == 2) {
-            challengeScript_load(0xE);
-            NEW_CHILD_ONLY(challengeScript_runTask)
+    case BOARD_MINIGAME_RESULT:
+        if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
+            challengeScript_load(12);
+            START_CHILD_ONLY(challengeScript_runTask)
+        } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
+            challengeScript_load(13);
+            START_CHILD_ONLY(challengeScript_runTask)
+        } else if (menuWork->eventResult == CHALLENGE_RESULT_DRAW) {
+            challengeScript_load(14);
+            START_CHILD_ONLY(challengeScript_runTask)
         }
-        item->state = 0;
-        SCENE_STATE = 0x39;
+        item->childResult = 0;
+        SCENE_STATE = BOARD_WAIT_MINIGAME_RESULT;
         break;
-    case 57:
-        if (item->state == 1) {
-            fn_2_45978();
-            SCENE_STATE = 0x12;
+    case BOARD_WAIT_MINIGAME_RESULT:
+        if (item->childResult == 1) {
+            challenge_finishEvent();
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 58:
-        if (WORK_S8(0x7843) == 0) {
-            challengeScript_load(0xF);
-            NEW_CHILD_ONLY(challengeScript_runTask)
-        } else if (WORK_S8(0x7843) == 1) {
-            challengeScript_load(0x10);
-            NEW_CHILD_ONLY(challengeScript_runTask)
+    case BOARD_TOY_FIELD_RESULT:
+        if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
+            challengeScript_load(15);
+            START_CHILD_ONLY(challengeScript_runTask)
+        } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
+            challengeScript_load(16);
+            START_CHILD_ONLY(challengeScript_runTask)
         } else {
-            challengeScript_load(0x11);
-            NEW_CHILD_ONLY(challengeScript_runTask)
+            challengeScript_load(17);
+            START_CHILD_ONLY(challengeScript_runTask)
         }
-        item->state = 0;
-        SCENE_STATE = 0x3B;
+        item->childResult = 0;
+        SCENE_STATE = BOARD_WAIT_TOY_FIELD_RESULT;
         break;
-    case 59:
-        if (item->state == 1) {
-            fn_2_45978();
-            fn_2_43404();
-            fn_2_42708();
-            fn_2_432EC();
-            SCENE_STATE = 0x12;
+    case BOARD_WAIT_TOY_FIELD_RESULT:
+        if (item->childResult == 1) {
+            challenge_finishEvent();
+            challenge_checkCoinMissions();
+            challenge_showMinigameAndCoinMissions();
+            challenge_showMissionsByStarCount();
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 60:
+    case BOARD_LEAVE_AFTER_ENDING:
         changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
-        SCENE_STATE = 0x3D;
+        SCENE_STATE = BOARD_WAIT_ENDING_FADE_OUT;
         break;
-    case 61:
-        if (lbl_8037169C[0x13] != 0) {
-            GXSetCopyClear(lbl_2_data_107C8, 0xFFFFFF);
-            SCENE_STATE = 0x3E;
+    case BOARD_WAIT_ENDING_FADE_OUT:
+        if (sceneTransition.covered != 0) {
+            GXSetCopyClear(challengeBlackClearColor, 0xFFFFFF);
+            SCENE_STATE = BOARD_UNLOAD_ENDING;
         }
         break;
-    case 62:
-        NEW_CHILD(fn_2_40B90)
-        SCENE_STATE = 0x3F;
+    case BOARD_UNLOAD_ENDING:
+        START_CHILD(challenge_unloadScreenTask)
+        SCENE_STATE = BOARD_GO_TO_SAVE_AFTER_ENDING;
         break;
-    case 63:
-        if (item->state == 1) {
+    case BOARD_GO_TO_SAVE_AFTER_ENDING:
+        if (item->childResult == 1) {
             changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
             g_MenuControl.sceneMode = 0xA;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
-            SCENE_STATE = 0;
+            SCENE_STATE = BOARD_INIT;
         }
         break;
-    case 90:
-        challengeScript_load(0x12);
-        NEW_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x5B;
+    case BOARD_SCRIPT_18:
+        challengeScript_load(18);
+        START_CHILD(challengeScript_runTask)
+        SCENE_STATE = BOARD_WAIT_SCRIPT_18;
         break;
-    case 91:
-        if (item->state == 1) {
-            CHALLENGE_BYTE(0x44F2) = 0;
-            SCENE_STATE = 0x12;
+    case BOARD_WAIT_SCRIPT_18:
+        if (item->childResult == 1) {
+            challengeState->screenMode = 0;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 92:
-        if (CHALLENGE_BYTE(0x4422) >= 4) {
-            challengeScript_load(0x2D);
+    case BOARD_SCRIPT_45_46:
+        if (challengeState->stage >= 4) {
+            challengeScript_load(45);
         } else {
-            challengeScript_load(0x2E);
+            challengeScript_load(46);
         }
-        NEW_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x5D;
+        START_CHILD(challengeScript_runTask)
+        SCENE_STATE = BOARD_WAIT_SCRIPT_45_46;
         break;
-    case 93: {
-        s16 v = item->state;
-        if (v == 1 && CHALLENGE_BYTE(0x4422) >= 4) {
-            WORK_S16(0x76E4) = lbl_2_data_2E6C[CHALLENGE_BYTE(0x4415)];
-            SCENE_STATE = 0x5E;
-        } else if (v == 1 && CHALLENGE_BYTE(0x4422) < 4) {
-            SCENE_STATE = 0x12;
+    case BOARD_WAIT_SCRIPT_45_46: {
+        s16 v = item->childResult;
+        if (v == 1 && challengeState->stage >= 4) {
+            menuWork->eventTimer = lbl_2_data_2E6C[challengeState->difficulty];
+            SCENE_STATE = BOARD_SCRIPT_47;
+        } else if (v == 1 && challengeState->stage < 4) {
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
-    case 94:
-        challengeScript_load(0x2F);
-        NEW_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x5F;
+    case BOARD_SCRIPT_47:
+        challengeScript_load(47);
+        START_CHILD(challengeScript_runTask)
+        SCENE_STATE = BOARD_WAIT_SCRIPT_47;
         break;
-    case 95:
-        if (item->state == 1) {
-            SCENE_STATE = 0x12;
+    case BOARD_WAIT_SCRIPT_47:
+        if (item->childResult == 1) {
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 96:
-        challengeScript_load(0x30);
-        NEW_CHILD(challengeScript_runTask)
-        WORK_U8(0x78FA) = 1;
-        WORK_S32(0x76A8) = playMenuSound(0x10);
-        SCENE_STATE = 0x61;
+    case BOARD_SHOP:
+        challengeScript_load(48);
+        START_CHILD(challengeScript_runTask)
+        menuWork->windowSoundOff = 1;
+        menuWork->playingSound = playMenuSound(0x10);
+        SCENE_STATE = BOARD_WAIT_SHOP_CHOICE;
         break;
-    case 97: {
-        s16 v = item->state;
-        if (v == 1 && WORK_S16(0x72B0) == 0) {
-            SCENE_STATE = 0x63;
-        } else if (v == 1 && WORK_S16(0x72B0) == 1) {
-            CHALLENGE_BYTE(0x44F2) = 0;
-            SCENE_STATE = 0x12;
+    case BOARD_WAIT_SHOP_CHOICE: {
+        s16 v = item->childResult;
+        if (v == 1 && menuWork->choice == 0) {
+            SCENE_STATE = BOARD_SHOP_LIST;
+        } else if (v == 1 && menuWork->choice == 1) {
+            challengeState->screenMode = 0;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
     case 98:
-        if (item->state == 1) {
-            CHALLENGE_BYTE(0x44F2) = 0;
-            SCENE_STATE = 0x12;
+        if (item->childResult == 1) {
+            challengeState->screenMode = 0;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 99:
-        challengeScript_load(0x31);
-        NEW_CHILD(challengeScript_runTask)
-        SCENE_STATE = 0x64;
+    case BOARD_SHOP_LIST:
+        challengeScript_load(49);
+        START_CHILD(challengeScript_runTask)
+        SCENE_STATE = BOARD_WAIT_SHOP_LIST;
         break;
-    case 100:
-        if (item->state == 1) {
-            CHALLENGE_BYTE(0x44F2) = 0;
-            SCENE_STATE = 0x12;
+    case BOARD_WAIT_SHOP_LIST:
+        if (item->childResult == 1) {
+            challengeState->screenMode = 0;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 101:
-        fn_2_439D0();
-        fn_2_430F4();
-        fn_2_42FC8();
-        GXSetCopyClear(lbl_2_data_107C8, 0xFFFFFF);
-        settings->challengeShopItemActive[(s8)CHALLENGE_BYTE(0x444B)] = FALSE;
-        CHALLENGE_S8(0x444C) = -1;
-        CHALLENGE_S8(0x444B) = -1;
+    case BOARD_ENDING:
+        challenge_checkClearMissions();
+        challenge_showDifficultyAndLineupMissions();
+        challenge_showHiddenMissionsByStarCount();
+        GXSetCopyClear(challengeBlackClearColor, 0xFFFFFF);
+        settings->challengeShopItemActive[challengeState->currentShopItem] = FALSE;
+        challengeState->previousShopItem = -1;
+        challengeState->currentShopItem = -1;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        item->state = 1;
-        SCENE_STATE = 0x66;
+        item->childResult = 1;
+        SCENE_STATE = BOARD_WAIT_ENDING_FADE_IN;
         break;
-    case 102:
-        if (item->state == 1) {
-            SCENE_STATE = 0x67;
+    case BOARD_WAIT_ENDING_FADE_IN:
+        if (item->childResult == 1) {
+            SCENE_STATE = BOARD_ENDING_TEAM;
         }
         break;
-    case 103:
-        NEW_CHILD(fn_2_3D878)
-        SCENE_STATE = 0x68;
+    case BOARD_ENDING_TEAM:
+        START_CHILD(challenge_showEndingTeamTask)
+        SCENE_STATE = BOARD_WAIT_ENDING_TEAM;
         break;
-    case 104:
-        if (item->state == 1) {
-            largeMenuTable[0x160000 + 0x283A] = 1;
-            smallMenuTable[0x30000 + 0x2A55] = 1;
-            *(s16 *)((u8 *)item + 0x14) = 0x32;
-            SCENE_STATE = 0x69;
+    case BOARD_WAIT_ENDING_TEAM:
+        if (item->childResult == 1) {
+            HIDE_GROUP(ENDING_GROUP_TEAM) = 1;
+            smallMenuTable->flags[MENU_REQUEST_HIDE][1] = 1;
+            item->timer = 0x32;
+            SCENE_STATE = BOARD_ENDING_TEAM_DELAY;
         }
         break;
-    case 105:
-        if ((*(s16 *)((u8 *)item + 0x14))-- == 0) {
-            SCENE_STATE = 0x6A;
+    case BOARD_ENDING_TEAM_DELAY:
+        if (item->timer-- == 0) {
+            SCENE_STATE = BOARD_ENDING_GROWTH;
         }
         break;
-    case 106:
-        WORK_U8(0x78F7) = 1;
-        NEW_CHILD(fn_2_399C0)
-        SCENE_STATE = 0x6B;
+    case BOARD_ENDING_GROWTH:
+        menuWork->growthKind = CHALLENGE_GROWTH_STARS;
+        START_CHILD(challenge_showPostGameGrowthTask)
+        SCENE_STATE = BOARD_WAIT_ENDING_GROWTH;
         break;
-    case 107:
-        if (item->state == 1) {
-            SCENE_STATE = 0x6C;
+    case BOARD_WAIT_ENDING_GROWTH:
+        if (item->childResult == 1) {
+            SCENE_STATE = BOARD_FIRST_CLEAR_NOTICE;
         }
         break;
-    case 108:
+    case BOARD_FIRST_CLEAR_NOTICE:
         if (superstarFlagsPtr[0xF5] == 0) {
             superstarFlagsPtr[0xF5] = 1;
             if (settings->_12 < 1) {
                 settings->_12 = 1;
             }
-            NEW_CHILD(fn_2_3DDC4)
-            SCENE_STATE = 0x6D;
+            START_CHILD(challenge_showFirstClearNoticeTask)
+            SCENE_STATE = BOARD_WAIT_FIRST_CLEAR_NOTICE;
         } else {
-            item->state = 1;
-            SCENE_STATE = 0x6D;
+            item->childResult = 1;
+            SCENE_STATE = BOARD_WAIT_FIRST_CLEAR_NOTICE;
         }
         break;
-    case 109:
-        if (item->state == 1) {
-            SCENE_STATE = 0x6E;
+    case BOARD_WAIT_FIRST_CLEAR_NOTICE:
+        if (item->childResult == 1) {
+            SCENE_STATE = BOARD_HARDEST_CLEAR_NOTICE;
         }
         break;
-    case 110:
-        if (superstarFlagsPtr[0xE7] == 0 && CHALLENGE_BYTE(0x4415) == 3) {
+    case BOARD_HARDEST_CLEAR_NOTICE:
+        if (superstarFlagsPtr[0xE7] == 0 && challengeState->difficulty == 3) {
             superstarFlagsPtr[0xF4] = 1;
-            NEW_CHILD(fn_2_3DC60)
-            SCENE_STATE = 0x6F;
+            START_CHILD(challenge_showHardestClearNoticeTask)
+            SCENE_STATE = BOARD_WAIT_HARDEST_CLEAR_NOTICE;
         } else {
-            item->state = 1;
-            SCENE_STATE = 0x6F;
+            item->childResult = 1;
+            SCENE_STATE = BOARD_WAIT_HARDEST_CLEAR_NOTICE;
         }
         break;
-    case 111:
-        if (item->state == 1) {
-            SCENE_STATE = 0x70;
+    case BOARD_WAIT_HARDEST_CLEAR_NOTICE:
+        if (item->childResult == 1) {
+            SCENE_STATE = BOARD_DIFFICULTY_UNLOCKED;
         }
         break;
-    case 112:
-        fn_2_4C36C();
-        NEW_CHILD(fn_2_38F48)
-        SCENE_STATE = 0x71;
+    case BOARD_DIFFICULTY_UNLOCKED:
+        challenge_markCleared();
+        START_CHILD(challenge_showDifficultyUnlockedTask)
+        SCENE_STATE = BOARD_WAIT_DIFFICULTY_UNLOCKED;
         break;
-    case 113:
-        if (item->state == 1) {
-            SCENE_STATE = 0x72;
+    case BOARD_WAIT_DIFFICULTY_UNLOCKED:
+        if (item->childResult == 1) {
+            SCENE_STATE = BOARD_CAPTAIN_UNLOCKED;
         }
         break;
-    case 114:
-        NEW_CHILD(fn_2_3DAB8)
-        SCENE_STATE = 0x73;
+    case BOARD_CAPTAIN_UNLOCKED:
+        START_CHILD(challenge_showCaptainUnlockedTask)
+        SCENE_STATE = BOARD_WAIT_CAPTAIN_UNLOCKED;
         break;
-    case 115:
-        if (item->state == 1) {
-            SCENE_STATE = 0x74;
+    case BOARD_WAIT_CAPTAIN_UNLOCKED:
+        if (item->childResult == 1) {
+            SCENE_STATE = BOARD_NEW_SUPERSTARS;
         }
         break;
-    case 116:
-        NEW_CHILD(fn_2_3D5C4)
-        SCENE_STATE = 0x75;
+    case BOARD_NEW_SUPERSTARS:
+        START_CHILD(challenge_showNewSuperstarsTask)
+        SCENE_STATE = BOARD_WAIT_NEW_SUPERSTARS;
         break;
-    case 117:
-        if (item->state == 1) {
-            SCENE_STATE = 0x76;
+    case BOARD_WAIT_NEW_SUPERSTARS:
+        if (item->childResult == 1) {
+            SCENE_STATE = BOARD_ENDING_DONE;
         }
         break;
-    case 118:
-        SCENE_STATE = 0x77;
+    case BOARD_ENDING_DONE:
+        SCENE_STATE = BOARD_SAVE_ENDING;
         break;
-    case 119:
-        fn_2_42FC8();
-        fn_2_432EC();
-        fn_2_460F8();
-        fn_2_44F64();
+    case BOARD_SAVE_ENDING:
+        challenge_showHiddenMissionsByStarCount();
+        challenge_showMissionsByStarCount();
+        challenge_saveCarryOver();
+        challenge_unlockSuperstars();
         setCurrentTaskState(0);
-        fn_8003BF54(0, 0, 0, 0, 1, 4, 1, superstarUnlocked[0xF6], 0);
-        SCENE_STATE = 0x78;
+        startMemoryCardTask(0, 0, 0, 0, 1, 4, 1, superstarUnlocked[0xF6], 0);
+        SCENE_STATE = BOARD_WAIT_SAVE_ENDING;
         break;
-    case 120:
+    case BOARD_WAIT_SAVE_ENDING:
         if (getCurrentTaskState()) {
-            *(s16 *)((u8 *)item + 0x14) = 0x32;
-            SCENE_STATE = 0x79;
+            item->timer = 0x32;
+            SCENE_STATE = BOARD_SAVE_ENDING_DELAY;
         }
         break;
-    case 121:
-        if ((*(s16 *)((u8 *)item + 0x14))-- == 0) {
-            SCENE_STATE = 0x3C;
+    case BOARD_SAVE_ENDING_DELAY:
+        if (item->timer-- == 0) {
+            SCENE_STATE = BOARD_LEAVE_AFTER_ENDING;
         }
         break;
-    case 64:
+    case BOARD_PAUSE_OPENING:
         if (UI_TIMER-- == 0) {
-            SCENE_STATE = 0x41;
+            SCENE_STATE = BOARD_PAUSE;
         }
         break;
-    case 65: {
-        E(u16, INPUT_BUTTON) held = g_PadInput[PAD_PORT].rep;
+    case BOARD_PAUSE: {
+        E(u16, INPUT_BUTTON) held = PAD.rep;
         if (held & INPUT_BUTTON_UP) {
-            WORK_S16(0x76D8) = (WORK_S16(0x76D8) + 3) % 4;
-            if (card[0x47] == 1 && WORK_S16(0x76D8) == 2) {
-                WORK_S16(0x76D8) = (WORK_S16(0x76D8) + 3) % 4;
+            menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 3) % 4;
+            if (card[0x47] == 1 && menuWork->boardMenuCursor == 2) {
+                menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 3) % 4;
             }
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else if (held & INPUT_BUTTON_DOWN) {
-            WORK_S16(0x76D8) = (WORK_S16(0x76D8) + 1) % 4;
-            if (card[0x47] == 1 && WORK_S16(0x76D8) == 2) {
-                WORK_S16(0x76D8) = (WORK_S16(0x76D8) + 1) % 4;
+            menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 1) % 4;
+            if (card[0x47] == 1 && menuWork->boardMenuCursor == 2) {
+                menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 1) % 4;
             }
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         }
         {
-            u16 pressed = PAD_NEW2();
+            u16 pressed = PAD.trg;
             if (pressed & INPUT_BUTTON_A) {
-                SCENE_STATE = 0x42;
-                sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+                SCENE_STATE = BOARD_PAUSE_PICKED;
+                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
             } else if (pressed & (INPUT_BUTTON_B | INPUT_BUTTON_START)) {
-                SCENE_STATE = 0x44;
-                sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+                SCENE_STATE = BOARD_PAUSE_CLOSE;
+                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             }
         }
         break;
     }
-    case 66:
-        SCENE_STATE = 0x43;
+    case BOARD_PAUSE_PICKED:
+        SCENE_STATE = BOARD_PAUSE_CHOICE;
         break;
-    case 67:
-        switch (WORK_S16(0x76D8)) {
+    case BOARD_PAUSE_CHOICE:
+        switch (menuWork->boardMenuCursor) {
         case 0:
-            SCENE_STATE = 0x44;
+            SCENE_STATE = BOARD_PAUSE_CLOSE;
             break;
         case 1:
-            SCENE_STATE = 0x56;
+            SCENE_STATE = BOARD_GROWTH;
             break;
         case 2:
-            SCENE_STATE = 0x46;
+            SCENE_STATE = BOARD_SAVE;
             break;
         case 3:
             if (card[0x47] == 1) {
-                SCENE_STATE = 0x4A;
+                SCENE_STATE = BOARD_QUIT_NO_CARD;
             } else {
-                SCENE_STATE = 0x4E;
+                SCENE_STATE = BOARD_QUIT;
             }
             break;
         }
         break;
-    case 68:
+    case BOARD_PAUSE_CLOSE:
         UI_TIMER = 0x10;
-        largeMenuTable[0x160000 + 0x284A] = 1;
-        SCENE_STATE = 0x45;
+        HIDE_GROUP(MAP_GROUP_PAUSE_MENU) = 1;
+        SCENE_STATE = BOARD_PAUSE_CLOSING;
         break;
-    case 69:
+    case BOARD_PAUSE_CLOSING:
         if (UI_TIMER-- == 0) {
-            CHALLENGE_BYTE(0x44F2) = 0;
-            SCENE_STATE = 0x12;
+            challengeState->screenMode = 0;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 70:
+    case BOARD_SAVE:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        SCENE_STATE = 0x7A;
+        SCENE_STATE = BOARD_SAVE_FADE_OUT;
         break;
     case 71:
         if (UI_TIMER-- == 0) {
             UI_TIMER = 0x10;
-            SCENE_STATE = 0x48;
+            SCENE_STATE = BOARD_SAVE_ASK;
         }
         break;
-    case 72:
-        WORK_S16(0x72B4) = 5;
-        WORK_U8(0x72B6) = 0;
-        WORK_U8(0x72B7) = 0;
-        NEW_CHILD(fn_2_39408)
-        SCENE_STATE = 0x49;
+    case BOARD_SAVE_ASK:
+        menuWork->yesNoStyle = 5;
+        menuWork->yesNoKind = 0;
+        menuWork->yesNoFirstAnswer = 0;
+        START_CHILD(menuMessage_yesNoTask)
+        SCENE_STATE = BOARD_WAIT_SAVE_ANSWER;
         break;
-    case 73: {
-        s16 v = item->state;
+    case BOARD_WAIT_SAVE_ANSWER: {
+        s16 v = item->childResult;
         if (v == 1) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            SCENE_STATE = 0x7A;
+            SCENE_STATE = BOARD_SAVE_FADE_OUT;
         } else if (v == 2 || v == 3) {
-            CHALLENGE_BYTE(0x44F2) = 0;
-            SCENE_STATE = 0x12;
+            challengeState->screenMode = 0;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
-    case 74:
+    case BOARD_QUIT_NO_CARD:
         UI_TIMER = 0x10;
-        largeMenuTable[0x160000 + 0x284A] = 1;
-        SCENE_STATE = 0x4B;
+        HIDE_GROUP(MAP_GROUP_PAUSE_MENU) = 1;
+        SCENE_STATE = BOARD_QUIT_NO_CARD_CLOSING;
         break;
-    case 75:
+    case BOARD_QUIT_NO_CARD_CLOSING:
         if (UI_TIMER-- == 0) {
             UI_TIMER = 0x10;
-            SCENE_STATE = 0x4C;
+            SCENE_STATE = BOARD_QUIT_NO_CARD_ASK;
         }
         break;
-    case 76:
-        WORK_S16(0x72B4) = 6;
-        WORK_U8(0x72B6) = US_JP(lbl_2_data_38CC[6], 0);
-        WORK_U8(0x72B7) = 0;
-        NEW_CHILD(fn_2_39408)
-        SCENE_STATE = 0x4D;
+    case BOARD_QUIT_NO_CARD_ASK:
+        menuWork->yesNoStyle = 6;
+        menuWork->yesNoKind = US_JP(yesNoPromptStyles[6], 0);
+        menuWork->yesNoFirstAnswer = 0;
+        START_CHILD(menuMessage_yesNoTask)
+        SCENE_STATE = BOARD_WAIT_QUIT_NO_CARD_ANSWER;
         break;
-    case 77: {
-        s16 v = item->state;
+    case BOARD_WAIT_QUIT_NO_CARD_ANSWER: {
+        s16 v = item->childResult;
         if (v == 1) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            SCENE_STATE = 0x7E;
+            SCENE_STATE = BOARD_QUIT_FADE_OUT;
         } else if (v == 2 || v == 3) {
-            CHALLENGE_BYTE(0x44F2) = 0;
-            SCENE_STATE = 0x12;
+            challengeState->screenMode = 0;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
-    case 78:
+    case BOARD_QUIT:
         UI_TIMER = 0x10;
-        largeMenuTable[0x160000 + 0x284A] = 1;
-        SCENE_STATE = 0x4F;
+        HIDE_GROUP(MAP_GROUP_PAUSE_MENU) = 1;
+        SCENE_STATE = BOARD_QUIT_CLOSING;
         break;
-    case 79:
+    case BOARD_QUIT_CLOSING:
         if (UI_TIMER-- == 0) {
             UI_TIMER = 0x10;
-            SCENE_STATE = 0x50;
+            SCENE_STATE = BOARD_QUIT_ASK_SAVE;
         }
         break;
-    case 80:
-        WORK_S16(0x72B4) = 7;
-        WORK_U8(0x72B6) = US_JP(lbl_2_data_38CC[7], 0);
-        WORK_U8(0x72B7) = 0;
-        NEW_CHILD(fn_2_39408)
-        SCENE_STATE = 0x51;
+    case BOARD_QUIT_ASK_SAVE:
+        menuWork->yesNoStyle = 7;
+        menuWork->yesNoKind = US_JP(yesNoPromptStyles[7], 0);
+        menuWork->yesNoFirstAnswer = 0;
+        START_CHILD(menuMessage_yesNoTask)
+        SCENE_STATE = BOARD_WAIT_QUIT_SAVE_ANSWER;
         break;
-    case 81: {
-        s16 v = item->state;
+    case BOARD_WAIT_QUIT_SAVE_ANSWER: {
+        s16 v = item->childResult;
         if (v == 1) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            SCENE_STATE = 0x7C;
+            SCENE_STATE = BOARD_SAVE_AND_QUIT_FADE_OUT;
         } else if (v == 2) {
-            SCENE_STATE = 0x52;
+            SCENE_STATE = BOARD_QUIT_ASK_NO_SAVE;
         } else if (v == 3) {
-            CHALLENGE_BYTE(0x44F2) = 0;
-            SCENE_STATE = 0x12;
+            challengeState->screenMode = 0;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
-    case 82:
-        WORK_S16(0x72B4) = 8;
-        WORK_U8(0x72B6) = US_JP(lbl_2_data_38CC[8], 2);
-        WORK_U8(0x72B7) = 1;
-        NEW_CHILD(fn_2_39408)
-        SCENE_STATE = 0x53;
+    case BOARD_QUIT_ASK_NO_SAVE:
+        menuWork->yesNoStyle = 8;
+        menuWork->yesNoKind = US_JP(yesNoPromptStyles[8], 2);
+        menuWork->yesNoFirstAnswer = 1;
+        START_CHILD(menuMessage_yesNoTask)
+        SCENE_STATE = BOARD_WAIT_QUIT_NO_SAVE_ANSWER;
         break;
-    case 83: {
-        s16 v = item->state;
+    case BOARD_WAIT_QUIT_NO_SAVE_ANSWER: {
+        s16 v = item->childResult;
         if (v == 1) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
-            SCENE_STATE = 0x7E;
+            SCENE_STATE = BOARD_QUIT_FADE_OUT;
         } else if (v == 2 || v == 3) {
-            CHALLENGE_BYTE(0x44F2) = 0;
-            SCENE_STATE = 0x12;
+            challengeState->screenMode = 0;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
-    case 86:
+    case BOARD_GROWTH:
         UI_TIMER = 0x10;
-        largeMenuTable[0x160000 + 0x284A] = 1;
-        SCENE_STATE = 0x57;
+        HIDE_GROUP(MAP_GROUP_PAUSE_MENU) = 1;
+        SCENE_STATE = BOARD_GROWTH_PAUSE_CLOSING;
         break;
-    case 87:
+    case BOARD_GROWTH_PAUSE_CLOSING:
         if (UI_TIMER-- == 0) {
             UI_TIMER = 0x10;
-            SCENE_STATE = 0x58;
+            SCENE_STATE = BOARD_GROWTH_START;
         }
         break;
-    case 88:
-        NEW_CHILD(fn_2_3AF08)
-        SCENE_STATE = 0x59;
+    case BOARD_GROWTH_START:
+        START_CHILD(challenge_playerGrowthTask)
+        SCENE_STATE = BOARD_WAIT_GROWTH;
         break;
-    case 89:
-        if (item->state == 1) {
-            CHALLENGE_BYTE(0x44F2) = 0;
-            SCENE_STATE = 0x12;
+    case BOARD_WAIT_GROWTH:
+        if (item->childResult == 1) {
+            challengeState->screenMode = 0;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
-    case 122:
-        if (lbl_8037169C[0x13] != 0) {
-            NEW_CHILD(fn_2_40B90)
-            SCENE_STATE = 0x7B;
+    case BOARD_SAVE_FADE_OUT:
+        if (sceneTransition.covered != 0) {
+            START_CHILD(challenge_unloadScreenTask)
+            SCENE_STATE = BOARD_GO_TO_SAVE;
         }
         break;
-    case 123:
-        if (item->state == 1) {
+    case BOARD_GO_TO_SAVE:
+        if (item->childResult == 1) {
             changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
             g_MenuControl.sceneMode = 8;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
-            SCENE_STATE = 0;
+            SCENE_STATE = BOARD_INIT;
         }
         break;
-    case 124:
-        if (lbl_8037169C[0x13] != 0) {
-            NEW_CHILD(fn_2_40B90)
-            SCENE_STATE = 0x7D;
+    case BOARD_SAVE_AND_QUIT_FADE_OUT:
+        if (sceneTransition.covered != 0) {
+            START_CHILD(challenge_unloadScreenTask)
+            SCENE_STATE = BOARD_GO_TO_SAVE_AND_QUIT;
         }
         break;
-    case 125:
-        if (item->state == 1) {
+    case BOARD_GO_TO_SAVE_AND_QUIT:
+        if (item->childResult == 1) {
             changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
             g_MenuControl.sceneMode = 9;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
-            SCENE_STATE = 0;
+            SCENE_STATE = BOARD_INIT;
         }
         break;
-    case 126:
-        if (lbl_8037169C[0x13] != 0) {
-            NEW_CHILD(fn_2_40B90)
-            SCENE_STATE = 0x7F;
+    case BOARD_QUIT_FADE_OUT:
+        if (sceneTransition.covered != 0) {
+            START_CHILD(challenge_unloadScreenTask)
+            SCENE_STATE = BOARD_GO_TO_MAIN_MENU;
         }
         break;
-    case 127:
-        if (item->state == 1) {
+    case BOARD_GO_TO_MAIN_MENU:
+        if (item->childResult == 1) {
             changeScreenVariables(MENU_SCREEN_MAIN_MENU);
             g_MenuControl.sceneMode = 9;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
-            SCENE_STATE = 0;
+            SCENE_STATE = BOARD_INIT;
         }
         break;
-    case 130:
-        NEW_CHILD(fn_2_1D440)
-        SCENE_STATE = 0x83;
+    case BOARD_DEBUG_MENU:
+        START_CHILD(challengeDebugMenu_task)
+        SCENE_STATE = BOARD_WAIT_DEBUG_MENU;
         break;
-    case 131:
-        if (item->state == 1) {
-            CHALLENGE_BYTE(0x44F2) = 0;
-            SCENE_STATE = 0x12;
+    case BOARD_WAIT_DEBUG_MENU:
+        if (item->childResult == 1) {
+            challengeState->screenMode = 0;
+            SCENE_STATE = BOARD_IDLE;
         }
         break;
     default:
         break;
     }
-    fn_2_2025C();
+    challengeBoard_draw();
     settings->FrameCountWhileNotAtMainMenu += 1;
-    WORK_S32(0x76C0)++;
+    menuWork->challengeFrames++;
 }
 
 // .text:0x00020CB0 size:0x58 mapped:0x8065FD44
-int fn_2_20CB0(u32 x) {
+int challenge_captainFromCharID(u32 x) {
     int result = 0;
     switch (x) {
         case 0:
@@ -10325,195 +8837,195 @@ int fn_2_20CB0(u32 x) {
 }
 
 // .text:0x000207FC size:0x4B4 mapped:0x8065F890
-void fn_2_207FC(void) {
+void challenge_initNewGame(void) {
     int difficulty;
     s32 i;
 
-    challengeState->captain = fn_2_20CB0(Static_Stats_Tables.captainSelectedID[0]);
+    challengeState->captain = challenge_captainFromCharID(Static_Stats_Tables.captainSelectedID[0]);
     difficulty = Static_Stats_Tables._4711[0];
-    CHALLENGE_BYTE(0x4416) = difficulty;
+    challengeState->clearedDifficulty = difficulty;
     challengeState->difficulty = difficulty;
     challengeState->captainCharID = challengeCaptainCharIDs[challengeState->captain];
-    memcpy(challengeState->_40EE, challengeMapNodes[challengeState->captain], sizeof(challengeMapNodes[0]));
-    memcpy(challengeState->_440C, lbl_2_data_3F60[challengeState->captain], sizeof(lbl_2_data_3F60[0]));
-    fn_2_6AE08();
-    challengeState->_16C2 = challengeMapStartNodes[challengeState->captain];
-    challengeState->_16C0 = challengeMapStartNodes[challengeState->captain];
-    CHALLENGE_S16(0x16BE) = challengeMapStartNodes[challengeState->captain];
-    CHALLENGE_S16(0x1798) = -1;
-    CHALLENGE_S16(0x1796) = -1;
-    fn_2_90538();
-    CHALLENGE_BYTE(0x4418) = lbl_2_data_2E40[0];
-    CHALLENGE_BYTE(0x4419) = lbl_2_data_2E40[0];
-    CHALLENGE_S16(0x43BC) = 0;
-    CHALLENGE_S16(0x43BE) = 0;
+    memcpy(challengeState->mapNodes, challengeMapNodes[challengeState->captain], sizeof(challengeMapNodes[0]));
+    memcpy(challengeState->areaOpen, challengeStartingOpenAreas[challengeState->captain], sizeof(challengeStartingOpenAreas[0]));
+    mapActors_init();
+    challengeState->currentNode = challengeMapStartNodes[challengeState->captain];
+    challengeState->targetNode = challengeMapStartNodes[challengeState->captain];
+    challengeState->previousNode = challengeMapStartNodes[challengeState->captain];
+    challengeState->bowserJrTargetNode = -1;
+    challengeState->bowserJrPreviousNode = -1;
+    mapObjects_init();
+    challengeState->bowserJrCounter = challengeBowserJrCounterStart[0];
+    challengeState->_4419 = challengeBowserJrCounterStart[0];
+    challengeState->coins = 0;
+    challengeState->previousCoins = 0;
     challengeState->stage = 0;
-    CHALLENGE_BYTE(0x4423) = 0;
-    CHALLENGE_BYTE(0x4424) = 0;
-    CHALLENGE_BYTE(0x4425) = 0;
-    CHALLENGE_BYTE(0x4426) = 0;
-    CHALLENGE_BYTE(0x4427) = 0;
-    CHALLENGE_BYTE(0x4428) = 0;
-    CHALLENGE_BYTE(0x4449) = 0;
+    challengeState->minigameOpponentsBeatenCount = 0;
+    challengeState->_4424 = 0;
+    challengeState->_4425 = 0;
+    challengeState->captainsBeatenBits = 0;
+    challengeState->captainsMetBits = 0;
+    challengeState->minigameOpponentsBeatenBits = 0;
+    challengeState->_4449 = 0;
     if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
-        CHALLENGE_BYTE(0x4439) = 0;
+        challengeState->barrierStands = 0;
     } else {
-        CHALLENGE_BYTE(0x4439) = 1;
+        challengeState->barrierStands = 1;
     }
-    CHALLENGE_BYTE(0x441A) = 0;
-    CHALLENGE_BYTE(0x444A) = 0;
-    CHALLENGE_BYTE(0x4446) = 0;
-    CHALLENGE_BYTE(0x4447) = 0;
-    CHALLENGE_BYTE(0x44EF) = 0;
-    CHALLENGE_BYTE(0x44F0) = 0;
-    CHALLENGE_BYTE(0x44F4) = 0;
-    CHALLENGE_BYTE(0x442A) = 0;
-    CHALLENGE_S8(0x444C) = -1;
-    CHALLENGE_S8(0x444B) = -1;
+    challengeState->barrierBreakPending = 0;
+    challengeState->itemEquipped = 0;
+    challengeState->castleOpenShown = 0;
+    challengeState->finalMatchOpenShown = 0;
+    challengeState->finalBowserMatch = 0;
+    challengeState->finalBowserMatchPlayed = 0;
+    challengeState->isEndingScene = 0;
+    challengeState->secretMapUsed = 0;
+    challengeState->previousShopItem = -1;
+    challengeState->currentShopItem = -1;
     for (i = 0; i < 20; i++) {
-        challengeState->_43C2[i] = 0;
+        challengeState->itemOwned[i] = 0;
     }
-    CHALLENGE_BYTE(0x442B) = 0;
-    CHALLENGE_BYTE(0x442F) = 0;
-    CHALLENGE_BYTE(0x442C) = 0;
-    CHALLENGE_BYTE(0x442D) = 0;
-    CHALLENGE_BYTE(0x442E) = 0;
-    CHALLENGE_BYTE(0x4438) = 0;
+    challengeState->bowserJrMeetings = 0;
+    challengeState->bowserJrOnMap = 0;
+    challengeState->bowserJrWins = 0;
+    challengeState->bowserJrLosses = 0;
+    challengeState->bowserJrDraws = 0;
+    challengeState->_4438 = 0;
     challengeState->resumeSavedTeams = 1;
-    *(s32 *)&CHALLENGE_BYTE(0x42EC) = 0;
-    CHALLENGE_BYTE(0x4431) = 0;
-    CHALLENGE_BYTE(0x4432) = 0;
-    CHALLENGE_BYTE(0x4433) = 0;
-    CHALLENGE_BYTE(0x4434) = 0;
-    CHALLENGE_BYTE(0x4435) = 0;
-    fn_2_46ADC();
-    fn_2_467FC();
-    fn_2_45978();
-    fn_2_45810();
+    challengeState->gamesPlayed = 0;
+    challengeState->minigameOpponentMet[0] = 0;
+    challengeState->minigameOpponentMet[1] = 0;
+    challengeState->minigameOpponentMet[2] = 0;
+    challengeState->minigameOpponentMet[3] = 0;
+    challengeState->minigameOpponentMet[4] = 0;
+    challenge_initCharacterTrackers();
+    challenge_resetRecruits();
+    challenge_finishEvent();
+    challenge_clearSuperstars();
     for (i = 0; i < 9; i++) {
-        challengeState->savedLineup[i].charID = *(s16 *)((u8 *)inMemRoster + 0x24 + i * 0xA0);
+        challengeState->savedLineup[i].charID = inMemRoster[0][i].stats.CharID;
     }
-    CHALLENGE_BYTE(0x44F6) = 0;
-    CHALLENGE_BYTE(0x44F7) = 0;
-    CHALLENGE_BYTE(0x44F8) = 3;
-    CHALLENGE_BYTE(0x44F9) = 3;
-    CHALLENGE_BYTE(0x44FA) = 3;
-    CHALLENGE_BYTE(0x44FB) = 3;
-    CHALLENGE_BYTE(0x44FC) = 3;
-    CHALLENGE_BYTE(0x44FD) = 3;
-    CHALLENGE_BYTE(0x44FE) = 0;
-    CHALLENGE_BYTE(0x44FF) = 0;
-    CHALLENGE_BYTE(0x4500) = 0;
-    CHALLENGE_BYTE(0x4501) = 0;
-    CHALLENGE_BYTE(0x4502) = 0;
-    CHALLENGE_BYTE(0x4503) = 0;
-    CHALLENGE_BYTE(0x4504) = 0;
-    CHALLENGE_BYTE(0x4505) = 0;
+    challengeState->lostOrDrew = 0;
+    challengeState->playedWithoutKoopaGreen = 0;
+    challengeState->minigameLinesLeft[0] = 3;
+    challengeState->minigameLinesLeft[1] = 3;
+    challengeState->minigameLinesLeft[2] = 3;
+    challengeState->minigameLinesLeft[3] = 3;
+    challengeState->minigameLinesLeft[4] = 3;
+    challengeState->toyFieldLinesLeft = 3;
+    challengeState->captainLastResult[0] = 0;
+    challengeState->captainLastResult[1] = 0;
+    challengeState->captainLastResult[2] = 0;
+    challengeState->captainLastResult[3] = 0;
+    challengeState->captainLastResult[4] = 0;
+    challengeState->captainLastResult[5] = 0;
+    challengeState->bowserJrLastResult = 0;
+    challengeState->introShown = 0;
 }
 
 // .text:0x00020328 size:0x4D4 mapped:0x8065F3BC
-void fn_2_20328(void) {
+void challenge_initNewGameKeepItems(void) {
     int difficulty;
     s32 i;
 
-    challengeState->captain = fn_2_20CB0(Static_Stats_Tables.captainSelectedID[0]);
+    challengeState->captain = challenge_captainFromCharID(Static_Stats_Tables.captainSelectedID[0]);
     difficulty = Static_Stats_Tables._4711[0];
-    CHALLENGE_BYTE(0x4416) = difficulty;
+    challengeState->clearedDifficulty = difficulty;
     challengeState->difficulty = difficulty;
     challengeState->captainCharID = challengeCaptainCharIDs[challengeState->captain];
-    memcpy(challengeState->_40EE, challengeMapNodes[challengeState->captain], sizeof(challengeMapNodes[0]));
-    memcpy(challengeState->_440C, lbl_2_data_3F60[challengeState->captain], sizeof(lbl_2_data_3F60[0]));
-    fn_2_6AE08();
-    challengeState->_16C2 = challengeMapStartNodes[challengeState->captain];
-    challengeState->_16C0 = challengeMapStartNodes[challengeState->captain];
-    CHALLENGE_S16(0x16BE) = challengeMapStartNodes[challengeState->captain];
-    CHALLENGE_S16(0x1798) = -1;
-    CHALLENGE_S16(0x1796) = -1;
-    fn_2_90538();
-    CHALLENGE_BYTE(0x4418) = lbl_2_data_2E40[challengeState->difficulty];
-    CHALLENGE_BYTE(0x4419) = lbl_2_data_2E40[challengeState->difficulty];
-    CHALLENGE_S16(0x43BC) = 0;
-    CHALLENGE_S16(0x43BE) = 0;
+    memcpy(challengeState->mapNodes, challengeMapNodes[challengeState->captain], sizeof(challengeMapNodes[0]));
+    memcpy(challengeState->areaOpen, challengeStartingOpenAreas[challengeState->captain], sizeof(challengeStartingOpenAreas[0]));
+    mapActors_init();
+    challengeState->currentNode = challengeMapStartNodes[challengeState->captain];
+    challengeState->targetNode = challengeMapStartNodes[challengeState->captain];
+    challengeState->previousNode = challengeMapStartNodes[challengeState->captain];
+    challengeState->bowserJrTargetNode = -1;
+    challengeState->bowserJrPreviousNode = -1;
+    mapObjects_init();
+    challengeState->bowserJrCounter = challengeBowserJrCounterStart[challengeState->difficulty];
+    challengeState->_4419 = challengeBowserJrCounterStart[challengeState->difficulty];
+    challengeState->coins = 0;
+    challengeState->previousCoins = 0;
     challengeState->stage = 0;
-    CHALLENGE_BYTE(0x4423) = 0;
-    CHALLENGE_BYTE(0x4424) = 0;
-    CHALLENGE_BYTE(0x4426) = 0;
-    CHALLENGE_BYTE(0x4427) = 0;
-    CHALLENGE_BYTE(0x4428) = 0;
-    CHALLENGE_BYTE(0x4449) = 0;
+    challengeState->minigameOpponentsBeatenCount = 0;
+    challengeState->_4424 = 0;
+    challengeState->captainsBeatenBits = 0;
+    challengeState->captainsMetBits = 0;
+    challengeState->minigameOpponentsBeatenBits = 0;
+    challengeState->_4449 = 0;
     if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
-        CHALLENGE_BYTE(0x4439) = 0;
+        challengeState->barrierStands = 0;
     } else {
-        CHALLENGE_BYTE(0x4439) = 1;
+        challengeState->barrierStands = 1;
     }
-    CHALLENGE_BYTE(0x441A) = 0;
-    CHALLENGE_BYTE(0x444A) = 0;
-    CHALLENGE_BYTE(0x4446) = 0;
-    CHALLENGE_BYTE(0x4447) = 0;
-    CHALLENGE_BYTE(0x44EF) = 0;
-    CHALLENGE_BYTE(0x44F0) = 0;
-    CHALLENGE_BYTE(0x44F4) = 0;
-    CHALLENGE_BYTE(0x442A) = 0;
-    CHALLENGE_S8(0x444C) = -1;
-    CHALLENGE_S8(0x444B) = -1;
+    challengeState->barrierBreakPending = 0;
+    challengeState->itemEquipped = 0;
+    challengeState->castleOpenShown = 0;
+    challengeState->finalMatchOpenShown = 0;
+    challengeState->finalBowserMatch = 0;
+    challengeState->finalBowserMatchPlayed = 0;
+    challengeState->isEndingScene = 0;
+    challengeState->secretMapUsed = 0;
+    challengeState->previousShopItem = -1;
+    challengeState->currentShopItem = -1;
     for (i = 0; i < 20; i++) {
-        challengeState->_43C2[i] = challengeState->_0AF8[0x15F1 - 0xAF8 + i];
+        challengeState->itemOwned[i] = challengeState->carriedItems[i];
     }
-    CHALLENGE_BYTE(0x442B) = 0;
-    CHALLENGE_BYTE(0x442F) = 0;
-    CHALLENGE_BYTE(0x442C) = 0;
-    CHALLENGE_BYTE(0x442D) = 0;
-    CHALLENGE_BYTE(0x442E) = 0;
-    CHALLENGE_BYTE(0x4438) = 0;
+    challengeState->bowserJrMeetings = 0;
+    challengeState->bowserJrOnMap = 0;
+    challengeState->bowserJrWins = 0;
+    challengeState->bowserJrLosses = 0;
+    challengeState->bowserJrDraws = 0;
+    challengeState->_4438 = 0;
     challengeState->resumeSavedTeams = 1;
-    *(s32 *)&CHALLENGE_BYTE(0x42EC) = 0;
-    CHALLENGE_BYTE(0x4431) = 0;
-    CHALLENGE_BYTE(0x4432) = 0;
-    CHALLENGE_BYTE(0x4433) = 0;
-    CHALLENGE_BYTE(0x4434) = 0;
-    CHALLENGE_BYTE(0x4435) = 0;
-    fn_2_46ADC();
-    fn_2_45978();
+    challengeState->gamesPlayed = 0;
+    challengeState->minigameOpponentMet[0] = 0;
+    challengeState->minigameOpponentMet[1] = 0;
+    challengeState->minigameOpponentMet[2] = 0;
+    challengeState->minigameOpponentMet[3] = 0;
+    challengeState->minigameOpponentMet[4] = 0;
+    challenge_initCharacterTrackers();
+    challenge_finishEvent();
     for (i = 0; i < 9; i++) {
-        challengeState->savedLineup[i].charID = *(s16 *)((u8 *)inMemRoster + 0x24 + i * 0xA0);
+        challengeState->savedLineup[i].charID = inMemRoster[0][i].stats.CharID;
     }
-    CHALLENGE_BYTE(0x44F6) = 0;
-    CHALLENGE_BYTE(0x44F7) = 0;
-    fn_2_42EB0();
-    fn_2_432EC();
-    CHALLENGE_BYTE(0x44F8) = 3;
-    CHALLENGE_BYTE(0x44F9) = 3;
-    CHALLENGE_BYTE(0x44FA) = 3;
-    CHALLENGE_BYTE(0x44FB) = 3;
-    CHALLENGE_BYTE(0x44FC) = 3;
-    CHALLENGE_BYTE(0x44FD) = 3;
-    CHALLENGE_BYTE(0x44FE) = 0;
-    CHALLENGE_BYTE(0x44FF) = 0;
-    CHALLENGE_BYTE(0x4500) = 0;
-    CHALLENGE_BYTE(0x4501) = 0;
-    CHALLENGE_BYTE(0x4502) = 0;
-    CHALLENGE_BYTE(0x4503) = 0;
-    CHALLENGE_BYTE(0x4504) = 0;
-    CHALLENGE_BYTE(0x4505) = 0;
+    challengeState->lostOrDrew = 0;
+    challengeState->playedWithoutKoopaGreen = 0;
+    challenge_showSecretMapMissions();
+    challenge_showMissionsByStarCount();
+    challengeState->minigameLinesLeft[0] = 3;
+    challengeState->minigameLinesLeft[1] = 3;
+    challengeState->minigameLinesLeft[2] = 3;
+    challengeState->minigameLinesLeft[3] = 3;
+    challengeState->minigameLinesLeft[4] = 3;
+    challengeState->toyFieldLinesLeft = 3;
+    challengeState->captainLastResult[0] = 0;
+    challengeState->captainLastResult[1] = 0;
+    challengeState->captainLastResult[2] = 0;
+    challengeState->captainLastResult[3] = 0;
+    challengeState->captainLastResult[4] = 0;
+    challengeState->captainLastResult[5] = 0;
+    challengeState->bowserJrLastResult = 0;
+    challengeState->introShown = 0;
 }
 
 // .text:0x0002025C size:0xCC mapped:0x8065F2F0
-void fn_2_2025C(void) {
+void challengeBoard_draw(void) {
     ChallengeState *challenge = challengeState;
-    if (challenge->_44F2 == 2) {
+    if (challenge->screenMode == 2) {
         hugeAnimStruct._307A = 0;
-    } else if (menuWork[0x190000 + 0x78F3] != 0) {
+    } else if (menuWork->mapModelsLoaded != 0) {
         hugeAnimStruct._307A = 4;
     }
-    if (hugeAnimStruct._307A == 4 && challenge->_44F2 != 3) {
-        if (challenge->_44F2 != 4) {
-            fn_2_68E68();
+    if (hugeAnimStruct._307A == 4 && challenge->screenMode != 3) {
+        if (challenge->screenMode != 4) {
+            mapActors_updateModels();
         }
-        fn_2_8FD14();
-        fn_2_8AEE0();
-        fn_2_47FF8();
-        if (challengeState->_44F2 != 4) {
-            fn_2_47CFC();
+        mapObjects_updateModels();
+        mapModels_drawObjects();
+        updateMenuSceneCamera();
+        if (challengeState->screenMode != 4) {
+            updateMenuSceneActors();
         }
     }
     GXSetZCompLoc(FALSE);
@@ -10525,60 +9037,52 @@ void fn_2_20258(void) {
 }
 
 // .text:0x00020218 size:0x40 mapped:0x8065F2AC
-void fn_2_20218(void) {
-    menuWork[0x190000 + 0x782B] = 0;
-    menuWork[0x190000 + 0x782C] = 0;
-    menuWork[0x190000 + 0x782A] = 0;
-    menuWork[0x190000 + 0x7832] = 0;
+void challengeMap_clearActorShownFlags(void) {
+    menuWork->bowserJrOnMap = 0;
+    menuWork->_19782C = 0;
+    menuWork->playerOnMap = 0;
+    menuWork->_197832 = 0;
 }
 
-#pragma dont_inline on
 // .text:0x000201E4 size:0x34 mapped:0x8065F278
-int fn_2_201E4(s16 row, s16 col) {
+int challengeMap_getLinkedNode(s16 row, s16 col) {
     if (col < 0) {
         return -1;
     }
     return challengeMapNodeLinks[row][col];
 }
 
-#pragma dont_inline reset
 
 // .text:0x000200E4 size:0x100 mapped:0x8065F178
-BOOL fn_2_200E4(void) {
-    u8 *entry;
-    s16 *base;
-    int level;
-    base = (s16 *)challengeState;
-    entry = (u8 *)base + base[0x16C0 / 2] * 10;
+BOOL challengeMap_rollRandomEncounter(void) {
+    int meetings;
 
-    if (entry[0x40F6] == 1) {
+    if (challengeState->mapNodes[challengeState->targetNode].walkThrough == 1) {
         return FALSE;
     }
-    if (entry[0x40F0] == 5) {
+    if (challengeState->mapNodes[challengeState->targetNode].area == CHALLENGE_CAPTAIN_BOWSER) {
         return FALSE;
     }
-    level = ((u8 *)base)[0x442B];
-    if (level > 3) {
-        level = 3;
+    meetings = challengeState->bowserJrMeetings;
+    if (meetings > 3) {
+        meetings = 3;
     }
-    if (lbl_2_data_2E44[challengeState->difficulty][level] >= rand() % 100 &&
-        challengeState->captain != 5) {
+    if (challengeRandomEncounterChances[challengeState->difficulty][meetings] >= rand() % 100 &&
+        challengeState->captain != CHALLENGE_CAPTAIN_BOWSER) {
         if (challengeState->stage == 0) {
             return FALSE;
         }
-        if (((u8 *)challengeState)[0x442B] < 3) {
-            ((u8 *)challengeState)[0x442B]++;
+        if (challengeState->bowserJrMeetings < 3) {
+            challengeState->bowserJrMeetings++;
         }
         return TRUE;
     }
     return FALSE;
 }
 
-#pragma dont_inline on
 // .text:0x00020074 size:0x70 mapped:0x8065F108
-int fn_2_20074(void) {
-    s8 port = menuWork[0x190000 + 0x7863];
-    u16 value = *(u16 *)((u8 *)&g_PadInput + port * 32);
+int challengeMap_getHeldDirection(void) {
+    u16 value = PAD.hold;
     int dir;
     if (value & INPUT_BUTTON_UP) {
         dir = 0;
@@ -10593,52 +9097,41 @@ int fn_2_20074(void) {
     }
     return dir;
 }
-#pragma dont_inline reset
 
 // .text:0x0001FFC4 size:0xB0 mapped:0x8065F058
-void fn_2_1FFC4(s32 arg0) {
-    u8 *base = (u8 *)&g_PadInput + 4;
-    s8 port = menuWork[0x190000 + 0x7863];
-    u16 value = *(u16 *)(base + port * 32);
-    if (value & 8) {
-        (*(s32 *)&menuWork[0x190000 + 0x76A0])--;
-        if (*(s32 *)&menuWork[0x190000 + 0x76A0] < 0) {
-            *(s32 *)&menuWork[0x190000 + 0x76A0] = arg0 - 1;
+void debugMenu_moveCursor(s32 rowCount) {
+    if (PAD.rep & INPUT_BUTTON_UP) {
+        menuWork->debugMenuCursor--;
+        if (menuWork->debugMenuCursor < 0) {
+            menuWork->debugMenuCursor = rowCount - 1;
         }
     }
-    port = menuWork[0x190000 + 0x7863];
-    value = *(u16 *)(base + port * 32);
-    if (!(value & 4)) {
+    if (!(PAD.rep & INPUT_BUTTON_DOWN)) {
         return;
     }
-    (*(s32 *)&menuWork[0x190000 + 0x76A0])++;
-    if (*(s32 *)&menuWork[0x190000 + 0x76A0] < arg0) {
+    menuWork->debugMenuCursor++;
+    if (menuWork->debugMenuCursor < rowCount) {
         return;
     }
-    *(s32 *)&menuWork[0x190000 + 0x76A0] = 0;
+    menuWork->debugMenuCursor = 0;
 }
 
 // .text:0x0001FF14 size:0xB0 mapped:0x8065EFA8
-void fn_2_1FF14(s32 arg0) {
-    u8 *base = (u8 *)&g_PadInput + 4;
-    s8 port = menuWork[0x190000 + 0x7863];
-    u16 value = *(u16 *)(base + port * 32);
-    if (value & 8) {
-        (*(s32 *)&menuWork[0x190000 + 0x76A4])--;
-        if (*(s32 *)&menuWork[0x190000 + 0x76A4] < 0) {
-            *(s32 *)&menuWork[0x190000 + 0x76A4] = arg0 - 1;
+void debugMenu_moveSubCursor(s32 rowCount) {
+    if (PAD.rep & INPUT_BUTTON_UP) {
+        menuWork->debugSubMenuCursor--;
+        if (menuWork->debugSubMenuCursor < 0) {
+            menuWork->debugSubMenuCursor = rowCount - 1;
         }
     }
-    port = menuWork[0x190000 + 0x7863];
-    value = *(u16 *)(base + port * 32);
-    if (!(value & 4)) {
+    if (!(PAD.rep & INPUT_BUTTON_DOWN)) {
         return;
     }
-    (*(s32 *)&menuWork[0x190000 + 0x76A4])++;
-    if (*(s32 *)&menuWork[0x190000 + 0x76A4] < arg0) {
+    menuWork->debugSubMenuCursor++;
+    if (menuWork->debugSubMenuCursor < rowCount) {
         return;
     }
-    *(s32 *)&menuWork[0x190000 + 0x76A4] = 0;
+    menuWork->debugSubMenuCursor = 0;
 }
 
 // .text:0x0001FF10 size:0x4 mapped:0x8065EFA4
@@ -10651,26 +9144,25 @@ void fn_2_1FF0C(void) {
     return;
 }
 
-#define MENU_NAV(field, count)                                          \
-    {                                                                   \
-        u8 *base = (u8 *)&g_PadInput + 4;                       \
-        if (*(u16 *)(base + PAD_PORT * 32) & INPUT_BUTTON_UP) {         \
-            WORK_S32(field)--;                                          \
-            if (WORK_S32(field) < 0) {                                  \
-                WORK_S32(field) = (count) - 1;                          \
-            }                                                           \
-        }                                                               \
-        if (*(u16 *)(base + PAD_PORT * 32) & INPUT_BUTTON_DOWN) {       \
-            WORK_S32(field)++;                                          \
-            if (WORK_S32(field) >= (count)) {                           \
-                WORK_S32(field) = 0;                                    \
-            }                                                           \
-        }                                                               \
+#define MENU_NAV(field, count)                    \
+    {                                             \
+        if (PAD.rep & INPUT_BUTTON_UP) {          \
+            menuWork->field--;                    \
+            if (menuWork->field < 0) {            \
+                menuWork->field = (count) - 1;    \
+            }                                     \
+        }                                         \
+        if (PAD.rep & INPUT_BUTTON_DOWN) {        \
+            menuWork->field++;                    \
+            if (menuWork->field >= (count)) {     \
+                menuWork->field = 0;              \
+            }                                     \
+        }                                         \
     }
 
 #define CYCLE_PAD(field, count)                                         \
     {                                                                   \
-        u16 pad = PAD_NEW();                                            \
+        u16 pad = PAD.trg;                                            \
         if (pad & INPUT_BUTTON_LEFT) {                                  \
             (field) = ((field) + (count) - 1) % (count);                \
         } else if (pad & INPUT_BUTTON_RIGHT) {                          \
@@ -10678,219 +9170,221 @@ void fn_2_1FF0C(void) {
         }                                                               \
     }
 
-#define RESET_RECORDS(type, flagOffset, bit)                                                   \
-    for (k = 0; k < 0x33; k++) {                                                               \
-        if ((s32)CHALLENGE_BYTE(k * 10 + 0x40F0) == (s32)(type)) {                              \
-            if (CHALLENGE_BYTE(k * 10 + 0x40F1) == 1 || CHALLENGE_BYTE(k * 10 + 0x40F1) == 0) { \
-                if (challengeState->captain == 5) {                                          \
-                    if (CHALLENGE_BYTE(k * 10 + 0x40F2) == 1) {                                \
-                        CHALLENGE_BYTE(k * 10 + 0x40F1) = 3;                                   \
-                    } else {                                                                   \
-                        CHALLENGE_BYTE(k * 10 + 0x40F1) = 0;                                   \
-                    }                                                                          \
-                } else {                                                                       \
-                    CHALLENGE_BYTE(k * 10 + 0x40F1) = 0;                                       \
-                }                                                                              \
-            }                                                                                  \
-        }                                                                                      \
-    }                                                                                          \
-    CHALLENGE_BYTE(flagOffset) = 1;                                                            \
-    if (!(CHALLENGE_BYTE(0x4428) & (bit))) {                                                   \
-        CHALLENGE_BYTE(0x4423)++;                                                              \
-        CHALLENGE_BYTE(0x4428) |= (bit);                                                       \
+// Opens a captain's area as if that captain's minigame opponent had been beaten.
+#define OPEN_AREA(areaCaptain, opponentBit)                                                   \
+    for (k = 0; k < CHALLENGE_MAP_NODE_COUNT; k++) {                                          \
+        if ((s32)challengeState->mapNodes[k].area == (s32)(areaCaptain)) {                                          \
+            if (challengeState->mapNodes[k].state == 1 || challengeState->mapNodes[k].state == 0) {                                       \
+                if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {                    \
+                    if (challengeState->mapNodes[k].eventKind == CHALLENGE_NODE_MINIGAME) {                         \
+                        challengeState->mapNodes[k].state = 3;                                                      \
+                    } else {                                                                  \
+                        challengeState->mapNodes[k].state = 0;                                                      \
+                    }                                                                         \
+                } else {                                                                      \
+                    challengeState->mapNodes[k].state = 0;                                                          \
+                }                                                                             \
+            }                                                                                 \
+        }                                                                                     \
+    }                                                                                         \
+    challengeState->areaOpen[areaCaptain] = 1;                                                \
+    if (!(challengeState->minigameOpponentsBeatenBits & (opponentBit))) {                     \
+        challengeState->minigameOpponentsBeatenCount++;                                       \
+        challengeState->minigameOpponentsBeatenBits |= (opponentBit);                         \
     }
 
 // .text:0x0001D440 size:0x2ACC mapped:0x8065C4D4
-void fn_2_1D440(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
+void challengeDebugMenu_task(void) {
+    ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
     int i;
     s32 j;
     int k;
-    switch (ITEM_STATE) {
+    switch (item->phase) {
     case 0:
-        WORK_S32(0x76A4) = 0;
-        WORK_S32(0x76A0) = 0;
-        ITEM_STATE = 1;
+        menuWork->debugSubMenuCursor = 0;
+        menuWork->debugMenuCursor = 0;
+        item->phase = 1;
         break;
     case 1:
-        MENU_NAV(0x76A0, 0x13)
+        MENU_NAV(debugMenuCursor, 0x13)
         for (i = 0; i < 0x13; i++) {
             switch (i) {
             case 0:
-                if (WORK_S32(0x76A0) == i) {
-                    if ((PAD_NEW() & INPUT_BUTTON_A) || PAD_STICK_Y() > 0x32) {
-                        ITEM_STATE = 13;
+                if (menuWork->debugMenuCursor == i) {
+                    if ((PAD.trg & INPUT_BUTTON_A) || PAD.substickY > 0x32) {
+                        item->phase = 13;
                     }
                 }
                 break;
             case 1:
-                if (WORK_S32(0x76A0) == i) {
-                    u16 held = PAD_HELD();
+                if (menuWork->debugMenuCursor == i) {
+                    u16 held = PAD.rep;
                     if (held & INPUT_BUTTON_LEFT) {
-                        if (CHALLENGE_S16(0x43BC) > 0) {
+                        if (challengeState->coins > 0) {
                             playMenuSound(0x37);
-                            challenge_addStatCounter(-1);
+                            challenge_addCoins(-1);
                         } else {
                             playMenuSound(0x37);
-                            CHALLENGE_S16(0x43BC) = 999;
+                            challengeState->coins = 999;
                         }
-                        largeMenuTable[0x160000 + US_JP(0x2933, 0x2932)] = 1;
+                        largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][MAP_GROUP_HUD_COINS] = 1;
                     } else if (held & INPUT_BUTTON_RIGHT) {
-                        if (CHALLENGE_S16(0x43BC) < 999) {
+                        if (challengeState->coins < 999) {
                             playMenuSound(0x37);
-                            challenge_addStatCounter(1);
+                            challenge_addCoins(1);
                         } else {
                             playMenuSound(0x37);
-                            CHALLENGE_S16(0x43BC) = 0;
+                            challengeState->coins = 0;
                         }
-                        largeMenuTable[0x160000 + US_JP(0x2979, 0x2978)] = 1;
+                        largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][MAP_GROUP_HUD_COINS] = 1;
                     } else if (held & INPUT_TRIGGER_L) {
                         playMenuSound(0x37);
-                        CHALLENGE_S16(0x43BC) = 0;
+                        challengeState->coins = 0;
                     } else if (held & INPUT_TRIGGER_R) {
                         playMenuSound(0x37);
-                        CHALLENGE_S16(0x43BC) = 999;
+                        challengeState->coins = 999;
                     }
                 }
                 break;
             case 2:
-                if (WORK_S32(0x76A0) == i) {
-                    if (PAD_NEW() & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
-                        challengeState->_44F2 ^= 1;
+                if (menuWork->debugMenuCursor == i) {
+                    if (PAD.trg & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
+                        challengeState->screenMode ^= 1;
                     }
                 }
                 break;
             case 3:
-                if (WORK_S32(0x76A0) == i) {
-                    u16 held = PAD_HELD();
+                if (menuWork->debugMenuCursor == i) {
+                    u16 held = PAD.rep;
                     if (held & INPUT_BUTTON_LEFT) {
-                        if (WORK_S16(0x779C) > 0) {
-                            WORK_S16(0x779C)--;
+                        if (menuWork->debugCoinsToAdd > 0) {
+                            menuWork->debugCoinsToAdd--;
                         } else {
-                            WORK_S16(0x779C) = 999;
+                            menuWork->debugCoinsToAdd = 999;
                         }
                     } else if (held & INPUT_BUTTON_RIGHT) {
-                        if (WORK_S16(0x779C) < 999) {
-                            WORK_S16(0x779C) = WORK_S16(0x779C) + 1;
+                        if (menuWork->debugCoinsToAdd < 999) {
+                            menuWork->debugCoinsToAdd = menuWork->debugCoinsToAdd + 1;
                         } else {
-                            WORK_S16(0x779C) = 0;
+                            menuWork->debugCoinsToAdd = 0;
                         }
                     } else if (held & INPUT_TRIGGER_L) {
-                        WORK_S16(0x779C) = 0;
+                        menuWork->debugCoinsToAdd = 0;
                     } else if (held & INPUT_TRIGGER_R) {
-                        WORK_S16(0x779C) = 999;
+                        menuWork->debugCoinsToAdd = 999;
                     }
-                    if (PAD_HELD() & INPUT_BUTTON_A) {
-                        if (WORK_S16(0x773E) == 0) {
-                            DrawingSceneStruct *child;
-                            challenge_addStatCounter(WORK_S16(0x779C));
-                            child = insertSceneTask(fn_2_3FA14, 2);
-                            *(s8 *)((u8 *)child + 0x28) = 0;
-                            item->state = 0;
-                            WORK_S16(0x773E) = 1;
+                    if (PAD.rep & INPUT_BUTTON_A) {
+                        if (menuWork->coinCounterRunning == 0) {
+                            ChallengeTask *child;
+                            challenge_addCoins(menuWork->debugCoinsToAdd);
+                            child = (ChallengeTask *)insertSceneTask(mapEvent_countCoinsUp, 2);
+                            child->phase = 0;
+                            item->childResult = 0;
+                            menuWork->coinCounterRunning = 1;
                         }
                     }
                 }
                 break;
             case 4:
-                if (WORK_S32(0x76A0) == i) {
-                    u16 held = PAD_HELD();
+                if (menuWork->debugMenuCursor == i) {
+                    u16 held = PAD.rep;
+                    // BUG: LEFT edits and RIGHT tests the amount to add, not the amount to take.
                     if (held & INPUT_BUTTON_LEFT) {
-                        if (WORK_S16(0x779C) > 0) {
-                            WORK_S16(0x779C)--;
+                        if (menuWork->debugCoinsToAdd > 0) {
+                            menuWork->debugCoinsToAdd--;
                         } else {
-                            WORK_S16(0x779C) = 999;
+                            menuWork->debugCoinsToAdd = 999;
                         }
                     } else if (held & INPUT_BUTTON_RIGHT) {
-                        if (WORK_S16(0x779C) < 999) {
-                            WORK_S16(0x779E) = WORK_S16(0x779E) + 1;
+                        if (menuWork->debugCoinsToAdd < 999) {
+                            menuWork->debugCoinsToSubtract = menuWork->debugCoinsToSubtract + 1;
                         } else {
-                            WORK_S16(0x779E) = 0;
+                            menuWork->debugCoinsToSubtract = 0;
                         }
                     } else if (held & INPUT_TRIGGER_L) {
-                        WORK_S16(0x779E) = 0;
+                        menuWork->debugCoinsToSubtract = 0;
                     } else if (held & INPUT_TRIGGER_R) {
-                        WORK_S16(0x779E) = 999;
+                        menuWork->debugCoinsToSubtract = 999;
                     }
-                    if (PAD_HELD() & INPUT_BUTTON_A) {
-                        if (WORK_S16(0x773E) == 0) {
-                            challenge_addStatCounter(-WORK_S16(0x779E));
-                            if (CHALLENGE_S16(0x43BE) > 0) {
-                                DrawingSceneStruct *child = insertSceneTask(fn_2_3F66C, 2);
-                                *(s8 *)((u8 *)child + 0x28) = 0;
-                                item->state = 0;
+                    if (PAD.rep & INPUT_BUTTON_A) {
+                        if (menuWork->coinCounterRunning == 0) {
+                            challenge_addCoins(-menuWork->debugCoinsToSubtract);
+                            if (challengeState->previousCoins > 0) {
+                                ChallengeTask *child = (ChallengeTask *)insertSceneTask(mapEvent_countCoinsDown, 2);
+                                child->phase = 0;
+                                item->childResult = 0;
                             }
-                            WORK_S16(0x773E) = 1;
+                            menuWork->coinCounterRunning = 1;
                         }
                     }
                 }
                 break;
             case 5:
-                if (WORK_S32(0x76A0) == i) {
-                    if (PAD_NEW() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        ITEM_STATE = 2;
+                if (menuWork->debugMenuCursor == i) {
+                    if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
+                        item->phase = 2;
                     }
                 }
                 break;
             case 6:
-                if (WORK_S32(0x76A0) == i) {
-                    if (PAD_NEW() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        ITEM_STATE = 3;
+                if (menuWork->debugMenuCursor == i) {
+                    if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
+                        item->phase = 3;
                     }
                 }
                 break;
             case 7:
-                if (WORK_S32(0x76A0) == i) {
-                    if (PAD_NEW() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        WORK_U8(0x784A) = 1;
-                        WORK_U8(0x7846) = 1;
-                        WORK_U8(0x7847) = 0;
-                        ITEM_STATE = 4;
+                if (menuWork->debugMenuCursor == i) {
+                    if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
+                        menuWork->debugCameraActive = 1;
+                        menuWork->debugCameraKind = 1;
+                        menuWork->debugCameraToggle = 0;
+                        item->phase = 4;
                     }
                 }
                 break;
             case 8:
-                if (WORK_S32(0x76A0) == i) {
-                    if (PAD_NEW() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        WORK_U8(0x784A) = 1;
-                        WORK_U8(0x7846) = 0;
-                        WORK_U8(0x7845) = 1;
-                        ITEM_STATE = 5;
+                if (menuWork->debugMenuCursor == i) {
+                    if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
+                        menuWork->debugCameraActive = 1;
+                        menuWork->debugCameraKind = 0;
+                        menuWork->cameraMode = 1;
+                        item->phase = 5;
                     }
                 }
                 break;
             case 9:
-                if (WORK_S32(0x76A0) == i) {
-                    if (PAD_NEW() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        WORK_U8(0x784A) = 1;
-                        WORK_U8(0x7846) = 2;
-                        ITEM_STATE = 6;
+                if (menuWork->debugMenuCursor == i) {
+                    if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
+                        menuWork->debugCameraActive = 1;
+                        menuWork->debugCameraKind = 2;
+                        item->phase = 6;
                     }
                 }
                 break;
             case 10:
-                if (WORK_S32(0x76A0) == i) {
-                    if (PAD_NEW() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        ITEM_STATE = 7;
+                if (menuWork->debugMenuCursor == i) {
+                    if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
+                        item->phase = 7;
                     }
                 }
                 break;
             case 11:
-                if (WORK_S32(0x76A0) == i) {
-                    if (PAD_NEW() & (INPUT_BUTTON_A | INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
-                        CHALLENGE_BYTE(0x441A) = 1;
-                        CHALLENGE_BYTE(0x4439) = 0;
-                        CHALLENGE_S16(0x16C2) = challengeMapStartNodes[5];
-                        fn_2_6ABFC(0, CHALLENGE_S16(0x16C2));
+                if (menuWork->debugMenuCursor == i) {
+                    if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
+                        challengeState->barrierBreakPending = 1;
+                        challengeState->barrierStands = 0;
+                        challengeState->currentNode = challengeMapStartNodes[5];
+                        mapActor_placeAtNode(0, challengeState->currentNode);
                         for (j = 0; j < 5; j++) {
-                            fn_2_1C714(j);
+                            challenge_markCaptainAreaBeaten(j);
                         }
                     }
                 }
                 break;
             case 12:
-                if (WORK_S32(0x76A0) == i) {
-                    u16 pad = PAD_NEW();
+                if (menuWork->debugMenuCursor == i) {
+                    u16 pad = PAD.trg;
                     if (pad & INPUT_BUTTON_LEFT) {
                         challengeState->difficulty = (challengeState->difficulty + 3) % 4;
                     } else if (pad & INPUT_BUTTON_RIGHT) {
@@ -10899,227 +9393,227 @@ void fn_2_1D440(void) {
                 }
                 break;
             case 13:
-                if (WORK_S32(0x76A0) == i) {
-                    u16 pad = PAD_NEW();
+                if (menuWork->debugMenuCursor == i) {
+                    u16 pad = PAD.trg;
                     if (pad & (INPUT_BUTTON_A | INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
-                        fn_2_683EC();
+                        mapActor_debugPlaceBowserJrAtPlayer();
                     } else if (pad & INPUT_BUTTON_X) {
-                        fn_2_68308();
+                        challengeMap_resetSecondActorSlot();
                     } else if (pad & INPUT_BUTTON_Y) {
-                        fn_2_6832C();
+                        mapActor_debugPlaceBowserJrAtNode5();
                     }
                 }
                 break;
             case 14:
-                if (WORK_S32(0x76A0) == i) {
-                    u16 held = PAD_HELD();
+                if (menuWork->debugMenuCursor == i) {
+                    u16 held = PAD.rep;
                     if (held & INPUT_BUTTON_Y) {
-                        WORK_U8(0x785C) = ((s8)WORK_U8(0x785C) + 1) % 2;
+                        menuWork->_19785C[0] = ((s8)menuWork->_19785C[0] + 1) % 2;
                     } else if (held & INPUT_BUTTON_X) {
-                        WORK_U8(0x785C) = ((s8)WORK_U8(0x785C) + 1) % 2;
+                        menuWork->_19785C[0] = ((s8)menuWork->_19785C[0] + 1) % 2;
                     }
-                    if (PAD_NEW() & INPUT_BUTTON_A) {
+                    if (PAD.trg & INPUT_BUTTON_A) {
                         Vec zero;
                         zero.z = 0.0f;
                         zero.y = 0.0f;
                         zero.x = 0.0f;
-                        fn_2_46C2C(0, &zero);
+                        challenge_spawnParticleBurst(0, &zero);
                     }
                 }
                 break;
             case 15:
-                if (WORK_S32(0x76A0) == i) {
-                    if (PAD_NEW() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        ITEM_STATE = 9;
+                if (menuWork->debugMenuCursor == i) {
+                    if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
+                        item->phase = 9;
                     }
                 }
                 break;
             case 16:
-                if (WORK_S32(0x76A0) == i) {
-                    if (PAD_NEW() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        ITEM_STATE = 11;
+                if (menuWork->debugMenuCursor == i) {
+                    if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
+                        item->phase = 11;
                     }
                 }
                 break;
             case 17:
-                if (WORK_S32(0x76A0) == i) {
-                    if (PAD_NEW() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
+                if (menuWork->debugMenuCursor == i) {
+                    if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         for (j = 0; j < 0x14; j++) {
-                            challengeState->_43C2[j] = 1;
+                            challengeState->itemOwned[j] = 1;
                         }
                     }
                 }
                 break;
             case 18:
-                if (WORK_S32(0x76A0) == i) {
-                    u16 pad = PAD_NEW();
+                if (menuWork->debugMenuCursor == i) {
+                    u16 pad = PAD.trg;
                     if (pad & INPUT_BUTTON_LEFT) {
-                        for (j = 0; j < 6; j++) {
-                            CHALLENGE_BYTE(0x44F8 + j) = 0;
+                        for (j = 0; j < 6; j++) { // the sixth is toyFieldLinesLeft
+                            challengeState->minigameLinesLeft[j] = 0;
                         }
                     } else if (pad & INPUT_BUTTON_RIGHT) {
-                        for (j = 0; j < 6; j++) {
-                            CHALLENGE_BYTE(0x44F8 + j) = 3;
+                        for (j = 0; j < 6; j++) { // the sixth is toyFieldLinesLeft
+                            challengeState->minigameLinesLeft[j] = 3;
                         }
                     }
                 }
                 break;
             }
         }
-        if ((PAD_NEW2() & INPUT_BUTTON_B) || PAD_STICK_Y() > 0x32) {
-            ITEM_STATE = 13;
+        if ((PAD.trg & INPUT_BUTTON_B) || PAD.substickY > 0x32) {
+            item->phase = 13;
         }
         break;
     case 2:
-        MENU_NAV(0x76A4, 7)
+        MENU_NAV(debugSubMenuCursor, 7)
         for (i = 0; i < 7; i++) {
             switch (i) {
             case 0:
-                if (WORK_S32(0x76A4) == i) {
-                    if (PAD_NEW() & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
-                        WORK_S32(0x76A4) = 0;
-                        ITEM_STATE = 1;
+                if (menuWork->debugSubMenuCursor == i) {
+                    if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
+                        menuWork->debugSubMenuCursor = 0;
+                        item->phase = 1;
                     }
                 }
                 break;
             case 1:
-                if (WORK_S32(0x76A4) == i) {
-                    if (PAD_NEW() & INPUT_BUTTON_A) {
-                        fn_2_1C714(0);
+                if (menuWork->debugSubMenuCursor == i) {
+                    if (PAD.trg & INPUT_BUTTON_A) {
+                        challenge_markCaptainAreaBeaten(0);
                     }
                 }
                 break;
             case 2:
-                if (WORK_S32(0x76A4) == i) {
-                    if (PAD_NEW() & INPUT_BUTTON_A) {
-                        fn_2_1C714(1);
+                if (menuWork->debugSubMenuCursor == i) {
+                    if (PAD.trg & INPUT_BUTTON_A) {
+                        challenge_markCaptainAreaBeaten(1);
                     }
                 }
                 break;
             case 3:
-                if (WORK_S32(0x76A4) == i) {
-                    if (PAD_NEW() & INPUT_BUTTON_A) {
-                        fn_2_1C714(2);
+                if (menuWork->debugSubMenuCursor == i) {
+                    if (PAD.trg & INPUT_BUTTON_A) {
+                        challenge_markCaptainAreaBeaten(2);
                     }
                 }
                 break;
             case 4:
-                if (WORK_S32(0x76A4) == i) {
-                    if (PAD_NEW() & INPUT_BUTTON_A) {
-                        fn_2_1C714(3);
+                if (menuWork->debugSubMenuCursor == i) {
+                    if (PAD.trg & INPUT_BUTTON_A) {
+                        challenge_markCaptainAreaBeaten(3);
                     }
                 }
                 break;
             case 5:
-                if (WORK_S32(0x76A4) == i) {
-                    if (PAD_NEW() & INPUT_BUTTON_A) {
-                        fn_2_1C714(4);
+                if (menuWork->debugSubMenuCursor == i) {
+                    if (PAD.trg & INPUT_BUTTON_A) {
+                        challenge_markCaptainAreaBeaten(4);
                     }
                 }
                 break;
             case 6:
-                if (WORK_S32(0x76A4) == i) {
-                    if (PAD_NEW() & INPUT_BUTTON_A) {
-                        fn_2_1C714(5);
+                if (menuWork->debugSubMenuCursor == i) {
+                    if (PAD.trg & INPUT_BUTTON_A) {
+                        challenge_markCaptainAreaBeaten(5);
                     }
                 }
                 break;
             }
         }
-        if (PAD_NEW2() & (INPUT_BUTTON_B | INPUT_BUTTON_LEFT)) {
-            WORK_S32(0x76A4) = 0;
-            ITEM_STATE = 1;
-        } else if (PAD_STICK_Y() > 0x32) {
-            ITEM_STATE = 13;
+        if (PAD.trg & (INPUT_BUTTON_B | INPUT_BUTTON_LEFT)) {
+            menuWork->debugSubMenuCursor = 0;
+            item->phase = 1;
+        } else if (PAD.substickY > 0x32) {
+            item->phase = 13;
         }
         break;
     case 3:
-        MENU_NAV(0x76A4, 6)
+        MENU_NAV(debugSubMenuCursor, 6)
         for (i = 0; i < 6; i++) {
             switch (i) {
             case 0:
-                if (WORK_S32(0x76A4) == i) {
-                    if (PAD_NEW() & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
-                        WORK_S32(0x76A4) = 0;
-                        ITEM_STATE = 1;
+                if (menuWork->debugSubMenuCursor == i) {
+                    if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
+                        menuWork->debugSubMenuCursor = 0;
+                        item->phase = 1;
                     }
                 }
                 break;
             case 1:
-                if (WORK_S32(0x76A4) == i) {
-                    if (PAD_NEW() & INPUT_BUTTON_A) {
-                        RESET_RECORDS(0, 0x440C, 0x1)
+                if (menuWork->debugSubMenuCursor == i) {
+                    if (PAD.trg & INPUT_BUTTON_A) {
+                        OPEN_AREA(0, 0x1)
                     }
                 }
                 break;
             case 2:
-                if (WORK_S32(0x76A4) == i) {
-                    if (PAD_NEW() & INPUT_BUTTON_A) {
-                        RESET_RECORDS(1, 0x440D, 0x2)
+                if (menuWork->debugSubMenuCursor == i) {
+                    if (PAD.trg & INPUT_BUTTON_A) {
+                        OPEN_AREA(1, 0x2)
                     }
                 }
                 break;
             case 3:
-                if (WORK_S32(0x76A4) == i) {
-                    if (PAD_NEW() & INPUT_BUTTON_A) {
-                        RESET_RECORDS(2, 0x440E, 0x4)
+                if (menuWork->debugSubMenuCursor == i) {
+                    if (PAD.trg & INPUT_BUTTON_A) {
+                        OPEN_AREA(2, 0x4)
                     }
                 }
                 break;
             case 4:
-                if (WORK_S32(0x76A4) == i) {
-                    if (PAD_NEW() & INPUT_BUTTON_A) {
-                        RESET_RECORDS(3, 0x440F, 0x8)
+                if (menuWork->debugSubMenuCursor == i) {
+                    if (PAD.trg & INPUT_BUTTON_A) {
+                        OPEN_AREA(3, 0x8)
                     }
                 }
                 break;
             case 5:
-                if (WORK_S32(0x76A4) == i) {
-                    if (PAD_NEW() & INPUT_BUTTON_A) {
-                        RESET_RECORDS(4, 0x4410, 0x10)
+                if (menuWork->debugSubMenuCursor == i) {
+                    if (PAD.trg & INPUT_BUTTON_A) {
+                        OPEN_AREA(4, 0x10)
                     }
                 }
                 break;
             }
         }
-        if (PAD_NEW2() & (INPUT_TRIGGER_L | INPUT_TRIGGER_R)) {
-            RESET_RECORDS(0, 0x440C, 0x1)
-            RESET_RECORDS(1, 0x440D, 0x2)
-            RESET_RECORDS(2, 0x440E, 0x4)
-            RESET_RECORDS(3, 0x440F, 0x8)
-            RESET_RECORDS(4, 0x4410, 0x10)
+        if (PAD.trg & (INPUT_TRIGGER_L | INPUT_TRIGGER_R)) {
+            OPEN_AREA(0, 0x1)
+            OPEN_AREA(1, 0x2)
+            OPEN_AREA(2, 0x4)
+            OPEN_AREA(3, 0x8)
+            OPEN_AREA(4, 0x10)
         }
-        if (PAD_NEW2() & (INPUT_BUTTON_B | INPUT_BUTTON_LEFT)) {
-            WORK_S32(0x76A4) = 0;
-            ITEM_STATE = 1;
-        } else if (PAD_STICK_Y() > 0x32) {
-            ITEM_STATE = 13;
+        if (PAD.trg & (INPUT_BUTTON_B | INPUT_BUTTON_LEFT)) {
+            menuWork->debugSubMenuCursor = 0;
+            item->phase = 1;
+        } else if (PAD.substickY > 0x32) {
+            item->phase = 13;
         }
         break;
     case 4:
-        MENU_NAV(0x76A4, 1)
+        MENU_NAV(debugSubMenuCursor, 1)
         for (i = 0; i < 1; i++) {
             switch (i) {
             case 0:
-                if (WORK_S32(0x76A4) == i) {
-                    if (PAD_NEW() & INPUT_TRIGGER_Z) {
-                        WORK_U8(0x7847) ^= 1;
+                if (menuWork->debugSubMenuCursor == i) {
+                    if (PAD.trg & INPUT_TRIGGER_Z) {
+                        menuWork->debugCameraToggle ^= 1;
                     }
-                    if (PAD_NEW() & INPUT_BUTTON_B) {
-                        WORK_U8(0x784A) = 0;
-                        WORK_U8(0x7846) = 0;
-                        WORK_S32(0x76A4) = 0;
-                        WORK_U8(0x7847) = 0;
-                        fn_2_6ABFC(0, CHALLENGE_S16(0x16C2));
-                        ITEM_STATE = 1;
+                    if (PAD.trg & INPUT_BUTTON_B) {
+                        menuWork->debugCameraActive = 0;
+                        menuWork->debugCameraKind = 0;
+                        menuWork->debugSubMenuCursor = 0;
+                        menuWork->debugCameraToggle = 0;
+                        mapActor_placeAtNode(0, challengeState->currentNode);
+                        item->phase = 1;
                     }
-                    if (PAD_NEW() & INPUT_BUTTON_A) {
+                    if (PAD.trg & INPUT_BUTTON_A) {
                         Vec unused;
-                        fn_2_68DAC(0, &unused);
-                        WORK_S16(0x779A) = WORK_S16(0x779A) + 1;
+                        mapActor_getPos(0, &unused);
+                        menuWork->debugNodeCount = menuWork->debugNodeCount + 1;
                     }
-                    if (PAD_NEW() & INPUT_BUTTON_START) {
-                        WORK_S16(0x779A) = 0;
+                    if (PAD.trg & INPUT_BUTTON_START) {
+                        menuWork->debugNodeCount = 0;
                     }
                 }
                 break;
@@ -11127,24 +9621,24 @@ void fn_2_1D440(void) {
         }
         break;
     case 5:
-        MENU_NAV(0x76A4, 1)
+        MENU_NAV(debugSubMenuCursor, 1)
         for (i = 0; i < 1; i++) {
             switch (i) {
             case 0:
-                if (WORK_S32(0x76A4) == i) {
-                    u16 pad = PAD_NEW();
-                    if ((pad & INPUT_BUTTON_LEFT) && (PAD_RAW() & INPUT_BUTTON_A)) {
-                        WORK_U8(0x7849) = (WORK_U8(0x7849) + 0x13) % 0x14;
-                    } else if ((pad & INPUT_BUTTON_RIGHT) && (PAD_RAW() & INPUT_BUTTON_A)) {
-                        WORK_U8(0x7849) = (WORK_U8(0x7849) + 1) % 0x14;
+                if (menuWork->debugSubMenuCursor == i) {
+                    u16 pad = PAD.trg;
+                    if ((pad & INPUT_BUTTON_LEFT) && (PAD.hold & INPUT_BUTTON_A)) {
+                        menuWork->cameraPreset = (menuWork->cameraPreset + 0x13) % 0x14;
+                    } else if ((pad & INPUT_BUTTON_RIGHT) && (PAD.hold & INPUT_BUTTON_A)) {
+                        menuWork->cameraPreset = (menuWork->cameraPreset + 1) % 0x14;
                     }
-                    pad = PAD_NEW();
+                    pad = PAD.trg;
                     if (pad & INPUT_BUTTON_B) {
-                        WORK_U8(0x784A) = 0;
-                        WORK_U8(0x7846) = 0;
-                        WORK_S32(0x76A4) = 0;
-                        WORK_U8(0x7845) = 0;
-                        ITEM_STATE = 1;
+                        menuWork->debugCameraActive = 0;
+                        menuWork->debugCameraKind = 0;
+                        menuWork->debugSubMenuCursor = 0;
+                        menuWork->cameraMode = 0;
+                        item->phase = 1;
                     } else if (pad & INPUT_BUTTON_START) {
                         menuCamera_snapToPreset();
                     }
@@ -11154,27 +9648,27 @@ void fn_2_1D440(void) {
         }
         break;
     case 6:
-        MENU_NAV(0x76A4, 1)
+        MENU_NAV(debugSubMenuCursor, 1)
         for (i = 0; i < 1; i++) {
             switch (i) {
             case 0:
-                if (WORK_S32(0x76A4) == i) {
-                    u8 *pad = PAD_PTR();
-                    u16 pressed = *(u16 *)(pad + 2);
+                if (menuWork->debugSubMenuCursor == i) {
+                    PadInput *pad = &PAD;
+                    u16 pressed = pad->trg;
                     if (pressed & INPUT_BUTTON_B) {
-                        WORK_U8(0x784A) = 0;
-                        WORK_U8(0x7846) = 0;
-                        WORK_S32(0x76A4) = 0;
-                        fn_2_6ABFC(0, CHALLENGE_S16(0x16C2));
-                        ITEM_STATE = 1;
-                    } else if ((pressed & INPUT_TRIGGER_L) && (*(u16 *)pad & INPUT_BUTTON_A)) {
-                        WORK_S16(0x72BE) = (WORK_S16(0x72BE) + 0x1C) % 0x1D;
-                    } else if ((pressed & INPUT_TRIGGER_R) && (*(u16 *)pad & INPUT_BUTTON_A)) {
-                        WORK_S16(0x72BE) = (WORK_S16(0x72BE) + 1) % 0x1D;
-                    } else if (*(u16 *)(pad + 4) & INPUT_BUTTON_Y) {
-                        *(f32 *)((u8 *)challengeState + WORK_S16(0x72BE) * 0xBC + 0x2208) -= 0.1f;
-                    } else if (*(u16 *)(pad + 4) & INPUT_BUTTON_X) {
-                        *(f32 *)((u8 *)challengeState + WORK_S16(0x72BE) * 0xBC + 0x2208) += 0.1f;
+                        menuWork->debugCameraActive = 0;
+                        menuWork->debugCameraKind = 0;
+                        menuWork->debugSubMenuCursor = 0;
+                        mapActor_placeAtNode(0, challengeState->currentNode);
+                        item->phase = 1;
+                    } else if ((pressed & INPUT_TRIGGER_L) && (pad->hold & INPUT_BUTTON_A)) {
+                        menuWork->debugMapObject = (menuWork->debugMapObject + 0x1C) % 0x1D;
+                    } else if ((pressed & INPUT_TRIGGER_R) && (pad->hold & INPUT_BUTTON_A)) {
+                        menuWork->debugMapObject = (menuWork->debugMapObject + 1) % 0x1D;
+                    } else if (pad->rep & INPUT_BUTTON_Y) {
+                        challengeState->mapObjects[menuWork->debugMapObject].rotationY -= 0.1f;
+                    } else if (pad->rep & INPUT_BUTTON_X) {
+                        challengeState->mapObjects[menuWork->debugMapObject].rotationY += 0.1f;
                     }
                 }
                 break;
@@ -11182,110 +9676,110 @@ void fn_2_1D440(void) {
         }
         break;
     case 7:
-        MENU_NAV(0x76A4, 12)
+        MENU_NAV(debugSubMenuCursor, 12)
         for (i = 0; i < 12; i++) {
             switch (i) {
             case 0:
-                if (WORK_S32(0x76A4) == i) {
-                    if (PAD_NEW() & (INPUT_BUTTON_A | INPUT_BUTTON_B | INPUT_BUTTON_LEFT)) {
-                        ITEM_STATE = 1;
+                if (menuWork->debugSubMenuCursor == i) {
+                    if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B | INPUT_BUTTON_LEFT)) {
+                        item->phase = 1;
                     }
                 }
                 break;
             case 1:
-                if (WORK_S32(0x76A4) == i) {
-                    CYCLE_PAD(CHALLENGE_S8(0x443B), 4)
+                if (menuWork->debugSubMenuCursor == i) {
+                    CYCLE_PAD(challengeState->_443B, 4)
                 }
                 break;
             case 2:
-                if (WORK_S32(0x76A4) == i) {
-                    CYCLE_PAD(CHALLENGE_S8(0x443C), 2)
+                if (menuWork->debugSubMenuCursor == i) {
+                    CYCLE_PAD(challengeState->minigamePlainFade, 2)
                 }
                 break;
             case 3:
-                if (WORK_S32(0x76A4) == i) {
-                    CYCLE_PAD(CHALLENGE_S8(0x443D), 4)
+                if (menuWork->debugSubMenuCursor == i) {
+                    CYCLE_PAD(challengeState->_443D, 4)
                 }
                 break;
             case 4:
-                if (WORK_S32(0x76A4) == i) {
-                    CYCLE_PAD(CHALLENGE_S8(0x443E), 2)
+                if (menuWork->debugSubMenuCursor == i) {
+                    CYCLE_PAD(challengeState->bowserJrPlainFade, 2)
                 }
                 break;
             case 5:
-                if (WORK_S32(0x76A4) == i) {
-                    CYCLE_PAD(CHALLENGE_S8(0x443F), 3)
+                if (menuWork->debugSubMenuCursor == i) {
+                    CYCLE_PAD(challengeState->_443F, 3)
                 }
                 break;
             case 6:
-                if (WORK_S32(0x76A4) == i) {
-                    CYCLE_PAD(CHALLENGE_S8(0x4437), 4)
+                if (menuWork->debugSubMenuCursor == i) {
+                    CYCLE_PAD(challengeState->_4437, 4)
                 }
                 break;
             case 7:
-                if (WORK_S32(0x76A4) == i) {
-                    CYCLE_PAD(CHALLENGE_S8(0x4440), 4)
+                if (menuWork->debugSubMenuCursor == i) {
+                    CYCLE_PAD(challengeState->_4440, 4)
                 }
                 break;
             case 8:
-                if (WORK_S32(0x76A4) == i) {
-                    CYCLE_PAD(CHALLENGE_S8(0x4441), 2)
+                if (menuWork->debugSubMenuCursor == i) {
+                    CYCLE_PAD(challengeState->toyFieldPlainFade, 2)
                 }
                 break;
             case 9:
-                if (WORK_S32(0x76A4) == i) {
-                    CYCLE_PAD(CHALLENGE_S8(0x4442), 4)
+                if (menuWork->debugSubMenuCursor == i) {
+                    CYCLE_PAD(challengeState->_4442, 4)
                 }
                 break;
             case 10:
-                if (WORK_S32(0x76A4) == i) {
-                    CYCLE_PAD(CHALLENGE_S8(0x4443), 2)
+                if (menuWork->debugSubMenuCursor == i) {
+                    CYCLE_PAD(challengeState->matchPlainFade, 2)
                 }
                 break;
             case 11:
-                if (WORK_S32(0x76A4) == i) {
-                    CYCLE_PAD(CHALLENGE_BYTE(0x443A), 4)
+                if (menuWork->debugSubMenuCursor == i) {
+                    CYCLE_PAD(challengeState->_443A, 4)
                 }
                 break;
             }
         }
-        if (PAD_NEW2() & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
-            WORK_S32(0x76A4) = 0;
-            ITEM_STATE = 1;
-        } else if (PAD_STICK_Y() > 0x32) {
-            ITEM_STATE = 13;
+        if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
+            menuWork->debugSubMenuCursor = 0;
+            item->phase = 1;
+        } else if (PAD.substickY > 0x32) {
+            item->phase = 13;
         }
         break;
     case 8:
         break;
     case 9: {
-        DrawingSceneStruct *child = insertSceneTask(fn_2_1CF94, 2);
-        *(s8 *)((u8 *)child + 0x28) = 0;
-        item->state = 0;
-        ITEM_STATE = 10;
+        ChallengeTask *child = (ChallengeTask *)insertSceneTask(challengeDebug_editScoutFlagsTask, 2);
+        child->phase = 0;
+        item->childResult = 0;
+        item->phase = 10;
         break;
     }
     case 10:
-        if (item->state == 1) {
-            ITEM_STATE = 1;
+        if (item->childResult == 1) {
+            item->phase = 1;
         }
         break;
     case 11: {
-        DrawingSceneStruct *child = insertSceneTask(fn_2_1C860, 2);
-        *(s8 *)((u8 *)child + 0x28) = 0;
-        item->state = 0;
-        ITEM_STATE = 12;
+        ChallengeTask *child = (ChallengeTask *)insertSceneTask(challengeDebug_editStarMissionsTask, 2);
+        child->phase = 0;
+        item->childResult = 0;
+        item->phase = 12;
         break;
     }
     case 12:
-        if (item->state == 1) {
-            ITEM_STATE = 1;
+        if (item->childResult == 1) {
+            item->phase = 1;
         }
         break;
     case 13:
-        item->currentDrawingItem->state = 1;
+        item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        ITEM_STATE = 0;
+        item->phase = 0;
         break;
     }
 }

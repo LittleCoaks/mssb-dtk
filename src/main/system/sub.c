@@ -31,7 +31,7 @@ BOOL vecRingPeekTail(VecRing* ring, Vec* out) {
     return FALSE;
 }
 
-BOOL fn_80023D98(VecRing* ring, Vec* out) {
+BOOL vecRingPrev(VecRing* ring, Vec* out) {
     if (ring->cursor == ring->tail) {
         return FALSE;
     }
@@ -49,7 +49,7 @@ BOOL vecRingPeekHead(VecRing* ring, Vec* out) {
     return FALSE;
 }
 
-void fn_80023E48(VecRing* ring, Vec* point) {
+void vecRingPush(VecRing* ring, Vec* point) {
     ring->head = (ring->head + ring->advance) % ring->capacity;
     if (ring->tail == ring->head) {
         ring->tail = (ring->tail + ring->advance) % ring->capacity;
@@ -172,7 +172,7 @@ void gOz_GXSetTexture(GXTevMode mode, int texCoordFrac, BOOL useNormals) {
     GXSetTevOp(GX_TEVSTAGE0, mode);
 }
 
-void fn_80024390(Mtx44 mtx, f32* projection, GXProjectionType type) {
+void getProjectionVector(Mtx44 mtx, f32* projection, GXProjectionType type) {
     int col = type == GX_PERSPECTIVE ? 2 : 3;
 
     projection[0] = type;
@@ -238,7 +238,7 @@ void SetDisplayStateTexture(TextureBody* tex, int texMap, int tlutName) {
     GXLoadTexObj(&texObj, texMap);
 }
 
-void fn_800245EC(camera_803c639c_s* camera, Mtx view, Vec* src, f32* dst, int count, int flipY) {
+void projectPointsToScreen(camera_803c639c_s* camera, Mtx view, Vec* src, f32* dst, int count, int flipY) {
     Mtx44 m;
     Vec out;
 
@@ -254,7 +254,7 @@ void fn_800245EC(camera_803c639c_s* camera, Mtx view, Vec* src, f32* dst, int co
     }
 }
 
-void fn_800246D4(int (*compare)(const void*, const void*), void* src, void* dst, int size, int count) {
+void insertionSort(int (*compare)(const void*, const void*), void* src, void* dst, int size, int count) {
     int mid;
     int hi;
     int lo;
@@ -312,7 +312,7 @@ int getTiledTexelOffset(int x, int y, int width, int bytesPerPixel) {
     return bytesPerPixel * (fineY * 4 + (rowBase + x * 16) + fineX);
 }
 
-BOOL challengeStarRelatedInd(int charID, int mission) {
+BOOL isStarMissionComplete(int charID, int mission) {
     u8 row = characterStaticIndexes[charID].requirementRow;
     s8 status = g_Challenge.characters[charID].inGameMissionTracker[mission].starMissionStatus;
     s16 flags;
@@ -340,7 +340,7 @@ BOOL challengeStarRelatedInd(int charID, int mission) {
             }
         }
         if (flags & STAR_MISSION_FLAG_BOWSER_UNLOCK) {
-            if (g_Challenge._44EF == 0 && g_Challenge._44F0 == 0 &&
+            if (g_Challenge.finalBowserMatch == 0 && g_Challenge.finalBowserMatchPlayed == 0 &&
                 Static_Stats_Tables.captainSelectedID[1] != CHAR_ID_BOWSER) {
                 return FALSE;
             }
@@ -437,43 +437,45 @@ BOOL isCharacterUnlocked(int charID) {
     return TRUE;
 }
 
-int fn_80024C6C(fn_80024C6C_s* obj, int arg1) {
+// Which morph target of the hand model `arm` a fielder shows, or -1 to keep the animation's own.
+// `obj` is a character's model object: _252 charId, _254 its index (fielders are below 9), _25A fieldingArm.
+int getHandMorphTarget(fn_80024C6C_s* obj, int arm) {
     if (!obj->_274) {
         return -1;
     }
     if (obj->_254 >= 9) {
         return -1;
     }
-    if (obj->_25A != arg1) {
+    if (obj->_25A != arm) {
         switch (obj->_252) {
-        case 38:
-        case 40:
-        case 41:
+        case CHAR_ID_PETEY:
+        case CHAR_ID_GOOMBA:
+        case CHAR_ID_PARAGOOMBA:
             return -1;
-        case 14:
-        case 16:
-        case 37:
-        case 44:
-        case 45:
-        case 46:
-        case 47:
+        case CHAR_ID_BOO:
+        case CHAR_ID_SHYGUY_RED:
+        case CHAR_ID_KINGBOO:
+        case CHAR_ID_SHYGUY_BLUE:
+        case CHAR_ID_SHYGUY_YELLOW:
+        case CHAR_ID_SHYGUY_GREEN:
+        case CHAR_ID_SHYGUY_BLACK:
             return 2;
         }
         return 2;
     }
     switch (obj->_252) {
-    case 18:
-    case 38:
-    case 40:
-    case 41:
+    case CHAR_ID_MONTY:
+    case CHAR_ID_PETEY:
+    case CHAR_ID_GOOMBA:
+    case CHAR_ID_PARAGOOMBA:
         return -1;
-    case 14:
-    case 16:
-    case 37:
-    case 44:
-    case 45:
-    case 46:
-    case 47:
+    case CHAR_ID_BOO:
+    case CHAR_ID_SHYGUY_RED:
+    case CHAR_ID_KINGBOO:
+    case CHAR_ID_SHYGUY_BLUE:
+    case CHAR_ID_SHYGUY_YELLOW:
+    case CHAR_ID_SHYGUY_GREEN:
+    case CHAR_ID_SHYGUY_BLACK:
         return 0;
     }
     return 1;

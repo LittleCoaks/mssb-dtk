@@ -3,21 +3,21 @@
 
 #include "mssbTypes.h"
 
-void fn_2_4B1AC(void);
-void fn_2_4B2D0(void);
-void fn_2_4C314(void);
-void fn_2_4C36C(void);
-s16 fn_2_4C3C4(s32 index);
-s16 fn_2_4C3D8(s32 index);
-void fn_2_4C3EC(void);
-void fn_2_4C6A8(void);
-void fn_2_4C81C(void);
-void fn_2_4C9C4(void);
+void challenge_applyBowserJrResult(void);
+void challenge_readEventResult(void);
+void challenge_updateAllCaptainsCleared(void);
+void challenge_markCleared(void);
+s16 challenge_getOpponentNode(s32 index);
+s16 challenge_getStartNode(s32 index);
+void challenge_buildRecruitMask(void);
+void challenge_activateShopItems(void);
+void challenge_setToyFieldSettings(void);
+void challenge_setMinigameSettings(void);
 void fn_2_4CB94(void);
 void fn_2_4CD30(void);
-void fn_2_4CEE0(void);
-void fn_2_4D194(void);
-void fn_2_4D378(void);
-void fn_2_4D67C(void);
+void challenge_setBowserJrMatchSettings(void);
+void challenge_setCaptainMatchSettings(void);
+void challenge_prepareToyField(void);
+void challenge_prepareMinigame(void);
 
 #endif // !__MENUS_CHALLENGE_CHALLENGE_RESULTS_H_

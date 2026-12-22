@@ -28,16 +28,16 @@ MWCC does not share literal pools across TUs. Flipping one split alone fails to 
 seen: main/main/system/sub, main/Unknown/File_0x80024bb4, main/Unknown/File_0x80024974, and 4 more
 
 ### Base register reaches several data objects → the unit must define that data
-One pooled base reaches data in another unit (`lbl_3_data_19018 + offset`, or base + 0x200 and + 0x240). MWCC does that only inside one TU. Casts through the first table scored lower than defining both. Deep-base data (versus_screens, hud_scoreboard) moves into the reaching unit. Data reached only by symbol from several units can stay in a data-only unit.
+One pooled base reaches data in another unit (`colorChoices + offset`, or base + 0x200 and + 0x240). MWCC does that only inside one TU. Casts through the first table scored lower than defining both. Deep-base data (versus_screens, hud_scoreboard) moves into the reaching unit. Data reached only by symbol from several units can stay in a data-only unit.
 seen: debug/debug/versus_screens, debug/debug/hud_scoreboard, game/game/stadium/sta_c6, main/HVQM4/hvqm4dec, and 2 more
 
 ### Jump or switch table outside any split → add a .data range over it
-The table is outside the unit's split, so its relocs do not compare and `.data` stays at 0% while the code matches. Once the table is owned, a normal switch works (fn_2_52690 went 42.38% to 52.59%). A `.data` score that moves with code layout (100%, then 0%) reads as reloc offsets, not a regression.
+The table is outside the unit's split, so its relocs do not compare and `.data` stays at 0% while the code matches. Once the table is owned, a normal switch works (saveSelect_update went 42.38% to 52.59%). A `.data` score that moves with code layout (100%, then 0%) reads as reloc offsets, not a regression.
 seen: debug/debug/test_scenes, main/main/system/sub, main/Unknown/File_0x80024bb4, menus/menus/captain_select/teamselect, and 1 more
 
 ### Split .rodata or .data starts at a 4-aligned address, sha1 fails on flip → merge with the previous split
 MWCC gives string-only .rodata and .data 8-byte alignment. dtk warns `Alignment for <unit> .rodata expected 8`. A split can score 100% alone and still break sha1 when the Matching link moves its section.
-seen: main/Unknown/File_0x800b0938, DOGet, stadiumCollisionRelated, File_0x8006c9d8
+seen: main/Unknown/File_0x800b0938, DOGet, getStadiumSurface, File_0x8006c9d8
 
 ### Gap .text between split functions → give the gap to the unit whose data it uses
 Check which data each gap function uses before assigning it. A gap that touches the unit's data is split in and called as the real function. A static used by a gap function blocks the unit's flip until the gap joins that unit.
@@ -50,15 +50,15 @@ seen: game/game/ball/ball_fielder_collision, debug/debug/rep_7920, debug/debug/m
 
 ### TU boundary unclear → read the data layout for boundaries
 A TU's `.data` starts with a debug-menu string table and ends with its jump tables, in function order. Jump tables at the end of `.data` mark boundaries that `.rodata` does not. Code on both sides of a unit with no rodata of its own was one TU.
-Each TU reads its own copy of the debug-menu table. A function that reads a field of one copy belongs to that copy's TU (fn_2_73994 reads `text_744C8`'s `0x2B3A4`). Between functions that read no data, the link cannot decide (`0x7265C` and `0x72814` both gave `4 files OK`). Use the screen's shape instead: per-state handlers, then the dispatcher, the init that loads the UI list, and the exit.
+Each TU reads its own copy of the debug-menu table. A function that reads a field of one copy belongs to that copy's TU (captainSelect_setCaptainIcons reads `text_744C8`'s `0x2B3A4`). Between functions that read no data, the link cannot decide (`0x7265C` and `0x72814` both gave `4 files OK`). Use the screen's shape instead: per-state handlers, then the dispatcher, the init that loads the UI list, and the exit.
 seen: menus, debug REL (debug_menu), menus character_select/character_select_overlay/text_72814/text_744C8
 
 ### Functions mid-unit look like their own file → test the string base and the data order before splitting
-MWCC reaches a unit's string literals from the start of its own `.rodata` (`...rodata.0` plus an offset), even strings the function never reads: dvdsys.o's ARAMTransfer loads offset 0 and adds 0x2C, 0x38 and 0x68. So a later function whose base register holds an earlier function's string shares its unit. In movie.c, MovStreamThread's base is 0x800E7B50, YUV2RGB's error string, and the `.data` runs fn_800AE5B8's table, the converters' table, then fn_800ADD70's and fn_800AD070's, so a three-way split would make each outer part define the other's tables. The converters stayed in movie.c; their odd code came from an asm statement (diagnostics.md).
+MWCC reaches a unit's string literals from the start of its own `.rodata` (`...rodata.0` plus an offset), even strings the function never reads: dvdsys.o's ARAMTransfer loads offset 0 and adds 0x2C, 0x38 and 0x68. So a later function whose base register holds an earlier function's string shares its unit. In movie.c, MovStreamThread's base is 0x800E7B50, YUV2RGB's error string, and the `.data` runs movie_audioDMACallback's table, the converters' table, then movie_draw's and movie_update's, so a three-way split would make each outer part define the other's tables. The converters stayed in movie.c; their odd code came from an asm statement (diagnostics.md).
 seen: main/main/movie/movie
 
 ### Gap-sized .bss symbol, base-relative load names the wrong symbol → split symbols.txt at variable boundaries
-objdiff names a base-relative load by its containing symbol and addend (`lbz 0x7(r31)` as `lbl_1_bss_2FAC+3`). A 0xD or 0x13 byte symbol covering several variables makes that name differ even when the code matches.
+objdiff names a base-relative load by its containing symbol and addend (`lbz 0x7(r31)` as `gPage10Part+3`). A 0xD or 0x13 byte symbol covering several variables makes that name differ even when the code matches.
 seen: debug/debug/viewer_2d, debug/debug/sound_test
 
 ### Relocs named `...data.0` differ on .data references → widen the .data split to cover the pooled block
@@ -87,7 +87,7 @@ seen: game/game/fielding/fielder
 
 ### Wrong prototype in another unit's header → declare the correct prototype locally
 Three headers carried `void f(void)` for functions that take arguments. Local extern declarations avoid editing those headers. Check each prototype against the asm, since two others were correct.
-Check all declarations in the header before replacing a local extern. In challenge/challenge_map_actors, fn_2_4A1E8 takes two floats. Including rep_08E8.h also imports an incompatible declaration of fn_2_46C88. The local declaration keeps all 132 functions exact.
+Check all declarations in the header before replacing a local extern. In challenge/challenge_map_actors, fn_2_4A1E8 takes two floats. Including rep_08E8.h also imports an incompatible declaration of challengeMap_spawnActorBurst. The local declaration keeps all 132 functions exact.
 seen: menus/menus/challenge/challenge_map_actors, game/game/fielding/fielder
 
 ### Dolphin SDK functions in an Unknown split score 57-82% → set mw_version GC/1.2.5n
@@ -99,9 +99,9 @@ MWCC has no interprocedural register allocation. A merge changes same-TU inlinin
 seen: main/main/text/text
 
 ### Address-window split lands mid-TU → check sibling callees before naming or moving a unit
-`fn_2_112F4` in the 0x110B0 window is a sibling of `text_initializeNewChannel`. The window cut in the menus REL spans more than one original TU.
+`setElementIndexOnLastFrame` in the 0x110B0 window is a sibling of `text_initializeNewChannel`. The window cut in the menus REL spans more than one original TU.
 seen: menus/menus/stadium_select/stadium_select
 
 ### Function moved between units drops → match the destination's extern types and data shapes
-A moved function compiles against the destination's declarations. `extern int mainMenuCursorShown` in text_744C8 (`s32` is `long`) changed MWCC's alias assumptions: the moved fn_2_73CBC fell from 100 to 97.12 and fn_2_73EFC to 99.46, and `s32` restored both. Reading a field of a `DebugMenuText` struct (`tbl.unk2A8[i]`) where the source used a standalone array dropped fn_2_72E54 to 79.32. A separate `static u8[12]` matched. Compare every extern and data object that the moved code touches.
+A moved function compiles against the destination's declarations. `extern int mainMenuCursorShown` in text_744C8 (`s32` is `long`) changed MWCC's alias assumptions: the moved fn_2_73CBC fell from 100 to 97.12 and fn_2_73EFC to 99.46, and `s32` restored both. Reading a field of a `DebugMenuText` struct (`tbl.unk2A8[i]`) where the source used a standalone array dropped captainSelect_startOverlayShowAnim to 79.32. A separate `static u8[12]` matched. Compare every extern and data object that the moved code touches.
 seen: menus captain_select/captain_select_overlay, menus text_744C8

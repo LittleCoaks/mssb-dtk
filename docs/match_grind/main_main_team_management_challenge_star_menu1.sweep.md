@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## someChallengeStarFunction (2026-12-10): no improvement
+## checkStarsMenu_exitCharView (2026-12-10): no improvement
 baseline: 99.91% [REG:gv]
   [sweep 6044930d] decl: swap declarations `s16 requirementRow;` / `s16 textID;` -> 99.91% (same)
   [sweep 817307eb] decl: swap declarations `s16 textID;` / `int i;` -> 99.91% (same)

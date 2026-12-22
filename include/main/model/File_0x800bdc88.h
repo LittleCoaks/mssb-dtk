@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void animateBallRelated(void* table, u16 index, u16 slot, void* data, int anim, int arg5);
+void initActorObjectEntry(void* table, u16 index, u16 slot, void* data, int anim, int arg5);
 
 #endif // !__MODEL_FILE_0X800BDC88_H_

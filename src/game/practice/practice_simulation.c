@@ -19,68 +19,46 @@
 #include "main/sound/File_0x80062a94.h"
 #include "main/text/text.h"
 #include "HugeAnimStruct.h"
+#include "game/practice/pitching_practice.h"
+#include "main/model/File_0x8001594c.h"
+#include "game/animation/defence_animation.h"
+#include "game/sound/sound_bank_loading.h"
+#include "game/fielding/fielder.h"
+#include "main/graphics/File_0x80052f98.h"
+#include "game/stadium/stadium_draw.h"
+#include "game/practice/baserunning_practice.h"
+#include "game/practice/free_fielding_practice.h"
+#include "main/model/File_0x80014d4c.h"
+#include "main/file/dvdsys.h"
+#include "game/match_setup/match_main.h"
+#include "game/math/saturating_increment.h"
 #include "main/system/system_state.h"
 
-typedef struct PracticeProgressView {
-    /* 0x0000 */ u8 _00[0xCF4E];
-    /* 0xCF4E */ u8 levelCompleted[4][4];
-} PracticeProgressView;
-extern PracticeProgressView lbl_80354768;
-extern u8 lbl_803C6CF8[];
+extern u8 g_DiskLoader[];
 extern u8 PracticeScreenFiles[];
-extern u8 animRelated[];
-extern void pitchingPracticeControl(void);
-extern BOOL practice_loadAllGraphics(int arg);
+extern u8 g_MatchHudState[];
 extern u8 characterStaticIndexes[];
-extern u8 constantList[];
 extern u8 lineUpInfoStruct[2][9][4];
-extern void fn_3_6AEC0(void);
-extern void soundBank_unloadCharacter(int character);
-extern BOOL soundBank_loadTwoCharactersStep(int first, int second);
-extern void resetInMemFielders(void);
-extern void possiblyTransitionBlackScreen(void);
-extern void drawStadium(void);
-extern void fn_80011BE4(int character);
-extern void adjustBallSoundEffectBasedOnHeight(void);
-extern void practicePauseRelated(void);
-extern void baseRunningPracticeControl(void);
-extern void freeFieldingPracticeControl(void);
-extern BOOL loadSomethingFromDiskAtBeginningOfAB1(int index);
+extern void releaseAnimObject(int character);
 extern void relocateTextBank(void* arg);
-extern void setTextSkipPorts(int a, int b, int c, int d);
-extern BOOL soundBank_loadCharacterStep(int arg);
-extern void* ARAMTransfer(void* file, s32 arg1, s32 arg2, s32 arg3);
-extern void SetGameStatus(int status);
 
-#define ANIM_HALF(offset) (*(s16*)&animRelated[(offset)])
+#define ANIM_HALF(offset) (*(s16*)&g_MatchHudState[(offset)])
 #define CHAR_STATIC_TRACKER_IDX(charID) characterStaticIndexes[(charID) * 6 + 1]
 #define CHAR_STATIC_ROW(charID) characterStaticIndexes[(charID) * 6 + 2]
 #define CHAR_STATS(charID) (((CharacterStats*)&Static_Stats_Tables)[(charID)])
 
 // .text:0x000B482C size:0x1A8
 void practiceSimulation(void) {
-    g_Practice.readyToMoveToNextInstruction = FALSE;
+    g_Practice.skipPracticeFrameInd = FALSE;
     if (g_Practice.pauseMenuActive != 0) {
-        practicePauseRelated();
+        practice_updatePauseMenu();
         adjustBallSoundEffectBasedOnHeight();
         return;
     }
 
-    if (g_Practice.framesInCurrTransitionState < 0xFFFE) {
-        g_Practice.framesInCurrTransitionState++;
-    } else {
-        g_Practice.framesInCurrTransitionState = 0xFFFF;
-    }
-    if (g_Practice.framesSincePracticeMenuDefaultTransition < 0xFFFE) {
-        g_Practice.framesSincePracticeMenuDefaultTransition++;
-    } else {
-        g_Practice.framesSincePracticeMenuDefaultTransition = 0xFFFF;
-    }
-    if (g_Practice.totalFrames < 0xFFFE) {
-        g_Practice.totalFrames++;
-    } else {
-        g_Practice.totalFrames = 0xFFFF;
-    }
+    SATURATING_INCREMENT_U16(g_Practice.framesInCurrTransitionState);
+    SATURATING_INCREMENT_U16(g_Practice.framesSincePracticeMenuDefaultTransition);
+    SATURATING_INCREMENT_U16(g_Practice.totalFrames);
 
     switch (g_GameLogic.secondaryGameMode) {
     case SECONDARY_GAME_MODE_LOAD_PRACTICE_SCREEN:
@@ -112,10 +90,10 @@ void practiceSimulation(void) {
 
     adjustBallSoundEffectBasedOnHeight();
     if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
-        if (ANIM_HALF(0x9E) >= 0 && loadBatterModelFromDisk(ANIM_HALF(0x9E))) {
+        if (ANIM_HALF(0x9E) >= 0 && preloadBatterSecondaryModel(ANIM_HALF(0x9E))) {
             ANIM_HALF(0x9E) = -1;
         }
-        if (ANIM_HALF(0xA0) >= 0 && loadSomethingFromDiskAtBeginningOfAB1(ANIM_HALF(0xA0))) {
+        if (ANIM_HALF(0xA0) >= 0 && preloadBatterAnimBank(ANIM_HALF(0xA0))) {
             ANIM_HALF(0xA0) = -1;
         }
     }
@@ -124,10 +102,10 @@ void practiceSimulation(void) {
 static inline void practiceResetForMenu(void) {
     int row;
     int col;
-    insertSceneTask(possiblyTransitionBlackScreen, 2);
+    insertSceneTask(initCameraTask, 2);
     insertSceneTask(drawStadium, 4);
     hugeAnimStruct._307E = FALSE;
-    g_Practice.practiceType = PRACTICE_TYPE_PITCHING;
+    g_Practice.practiceTypeCursor = PRACTICE_TYPE_PITCHING;
     g_Practice.baserunningActiveRunners[0] = FALSE;
     g_Practice.baserunningActiveRunners[1] = FALSE;
     g_Practice.baserunningActiveRunners[2] = FALSE;
@@ -135,8 +113,8 @@ static inline void practiceResetForMenu(void) {
     g_Practice._1A8 = FALSE;
     g_Practice._1A9 = FALSE;
     g_Practice.pauseMenuActive = FALSE;
-    g_Practice.aIEnabled = FALSE;
-    g_Practice.practiceBatterHandedness = FALSE;
+    g_Practice.pitcherAIInd = FALSE;
+    g_Practice.batterAIInd = FALSE;
     g_Practice.freePracticeInd_writeOnly = FALSE;
     g_Practice.freeFieldingInd_writeOnly = FALSE;
     g_Practice.instructionNumber = -1;
@@ -154,39 +132,39 @@ static inline void practiceResetForMenu(void) {
 void loadPracticeScreen(void) {
     u8 team;
 
-    switch (g_GameLogic._125) {
+    switch (g_GameLogic.gameStatusStep) {
     case 0:
         practice_loadCharacterData();
-        team = lbl_80366158.titlePort;
-        g_Practice.homeAway = team;
-        g_Practice.homeAwayByte = team;
+        team = g_System.titlePort;
+        g_Practice.playerPort = team;
+        g_Practice.playerPortByte = team;
         g_GameLogic.homeTeamInd = 0;
         g_GameLogic.teamBatting = 1;
         g_GameLogic.teamFielding = 0;
-        g_GameLogic.homeTeamBattingInd_fieldingTeam = 1;
-        g_GameLogic.awayTeamBattingInd_battingTeam = 0;
-        g_GameLogic.teams[0] = team;
-        g_GameLogic.teams[1] = team;
+        g_GameLogic.battingTeamIsHome = 1;
+        g_GameLogic.fieldingTeamIsHome = 0;
+        g_GameLogic.teamPort[0] = team;
+        g_GameLogic.teamPort[1] = team;
         g_GameLogic.Team_CaptainRosterLoc[0] = 0;
         g_GameLogic.Team_CaptainRosterLoc[1] = 0;
-        g_GameLogic._125++;
+        g_GameLogic.gameStatusStep++;
         break;
     case 1:
         screenTextArray.textBanks[TEXT_BANK_PRACTICE] = (TextBank*)ARAMTransfer(PracticeScreenFiles, 0, 1, 0);
-        g_GameLogic._125++;
+        g_GameLogic.gameStatusStep++;
         break;
     case 2:
-        if ((s8)lbl_803C6CF8[0x715] == 1) {
+        if ((s8)g_DiskLoader[0x715] == 1) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_PRACTICE]);
-            sound_crowd_EffectsStruct._2C = 0;
-            g_GameLogic._125++;
-            setTextSkipPorts(g_Practice.homeAwayByte, -1, -1, -1);
+            sound_crowd_EffectsStruct.characterBankLoadStep = 0;
+            g_GameLogic.gameStatusStep++;
+            setTextSkipPorts(g_Practice.playerPortByte, -1, -1, -1);
         }
         break;
     case 3:
         if (soundBank_loadCharacterStep(0)) {
-            sound_crowd_EffectsStruct._2C = 0;
-            g_GameLogic._125++;
+            sound_crowd_EffectsStruct.characterBankLoadStep = 0;
+            g_GameLogic.gameStatusStep++;
         }
         break;
     default:
@@ -197,13 +175,13 @@ void loadPracticeScreen(void) {
         practice_loadAllGraphics(g_GameLogic.teamFielding);
         g_Practice.lakituTextIndex = -1;
         g_Practice.returnToPracticeMenuState = 1;
-        g_Practice.someCharID1 = CHAR_ID_NONE;
-        g_Practice.someCharID2 = CHAR_ID_NONE;
+        g_Practice.loadedVoiceCharID1 = CHAR_ID_NONE;
+        g_Practice.loadedVoiceCharID2 = CHAR_ID_NONE;
         g_Practice.progressNeedsSave = FALSE;
         g_Practice.showMenuIntro = TRUE;
         SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
         switchSecondaryGameMode(SECONDARY_GAME_MODE_PRACTICE_MENU);
-        practiceMenu_setScreen(0);
+        practiceMenu_setScreen(PRACTICE_MENU_SCREEN_TYPE_SELECT);
         practiceResetForMenu();
         break;
     }
@@ -212,12 +190,12 @@ void loadPracticeScreen(void) {
 void practice_loadCharacterData(void) {
     int slot, team;
 
-    g_GameLogic.battingOrderAndPositionMapping[0][0][0] = constantList[0];
-    g_GameLogic.battingOrderAndPositionMapping[1][0][0] = constantList[0];
+    g_GameLogic.battingOrderAndPositionMapping[0][0][0] = practiceLineupCharIDs[0];
+    g_GameLogic.battingOrderAndPositionMapping[1][0][0] = practiceLineupCharIDs[0];
     for (team = 0; team < TEAMS_PER_GAME; team++) {
         for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
-            g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][0] = constantList[9 + slot];
-            g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][1] = constantList[9 + slot];
+            g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][0] = practiceLineupCharIDs[9 + slot];
+            g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][1] = practiceLineupCharIDs[9 + slot];
             lineUpInfoStruct[team][slot][0] = slot;
             lineUpInfoStruct[team][slot][1] = slot;
             lineUpInfoStruct[team][slot][2] = slot;
@@ -241,7 +219,7 @@ void practice_loadCharacter(int team, int slot, int character, int handedness) {
     lineUpInfoStruct[team][slot][1] = slot;
     lineUpInfoStruct[team][slot][2] = slot;
     if (slot >= 0 && slot <= PLAYERS_PER_TEAM - 1) {
-        fn_80011BE4(slot);
+        releaseAnimObject(slot);
     }
     memcpy(&inMemRoster[team][slot], &CHAR_STATS(character), sizeof(CharacterStats));
     if (handedness >= 0) {
@@ -258,13 +236,13 @@ void practice_loadCharacter(int team, int slot, int character, int handedness) {
     }
 }
 
-void practiceLoadingRelatedMaybe(void) {
+void practice_initMenuState(void) {
     int row;
     int col;
-    insertSceneTask(possiblyTransitionBlackScreen, 2);
+    insertSceneTask(initCameraTask, 2);
     insertSceneTask(drawStadium, 4);
     hugeAnimStruct._307E = FALSE;
-    g_Practice.practiceType = PRACTICE_TYPE_PITCHING;
+    g_Practice.practiceTypeCursor = PRACTICE_TYPE_PITCHING;
     g_Practice.baserunningActiveRunners[0] = FALSE;
     g_Practice.baserunningActiveRunners[1] = FALSE;
     g_Practice.baserunningActiveRunners[2] = FALSE;
@@ -272,8 +250,8 @@ void practiceLoadingRelatedMaybe(void) {
     g_Practice._1A8 = FALSE;
     g_Practice._1A9 = FALSE;
     g_Practice.pauseMenuActive = FALSE;
-    g_Practice.aIEnabled = FALSE;
-    g_Practice.practiceBatterHandedness = FALSE;
+    g_Practice.pitcherAIInd = FALSE;
+    g_Practice.batterAIInd = FALSE;
     g_Practice.freePracticeInd_writeOnly = FALSE;
     g_Practice.freeFieldingInd_writeOnly = FALSE;
     g_Practice.instructionNumber = -1;
@@ -287,16 +265,16 @@ void practiceLoadingRelatedMaybe(void) {
     }
 }
 
-BOOL practice_relatedToSettingCharacters(void) {
+BOOL practice_loadCharacterVoices(void) {
     int primary = 0;
     int secondary = -1;
     s16 previous;
 
     if (!g_Practice.characterLoadStarted) {
         g_Practice.characterLoadStarted = TRUE;
-        g_Practice.someCharID3 = -1;
-        g_Practice.someCharID4 = -1;
-        switch (g_Practice.practiceType_2) {
+        g_Practice.voiceCharIDToLoad1 = -1;
+        g_Practice.voiceCharIDToLoad2 = -1;
+        switch (g_Practice.selectedPracticeType) {
         case PRACTICE_TYPE_BATTING:
             secondary = 1;
             break;
@@ -306,7 +284,7 @@ BOOL practice_relatedToSettingCharacters(void) {
         case PRACTICE_TYPE_BASERUNNING:
             return TRUE;
         case PRACTICE_TYPE_FREEPLAY:
-            primary = g_Minigame.selectSlots[g_Practice.homeAway].charID;
+            primary = g_Minigame.selectSlots[g_Practice.playerPort].charID;
             break;
         case PRACTICE_TYPE_PITCHING:
             break;
@@ -322,46 +300,46 @@ BOOL practice_relatedToSettingCharacters(void) {
             secondary = -1;
         }
         if (secondary < 0) {
-            if ((g_Practice.someCharID1 >= 0 && CHAR_STATIC_ROW(g_Practice.someCharID1) == CHAR_STATIC_ROW(primary)) ||
-                (g_Practice.someCharID2 >= 0 && CHAR_STATIC_ROW(g_Practice.someCharID2) == CHAR_STATIC_ROW(primary))) {
+            if ((g_Practice.loadedVoiceCharID1 >= 0 && CHAR_STATIC_ROW(g_Practice.loadedVoiceCharID1) == CHAR_STATIC_ROW(primary)) ||
+                (g_Practice.loadedVoiceCharID2 >= 0 && CHAR_STATIC_ROW(g_Practice.loadedVoiceCharID2) == CHAR_STATIC_ROW(primary))) {
                 return TRUE;
             }
-            previous = g_Practice.someCharID2;
+            previous = g_Practice.loadedVoiceCharID2;
             if (previous >= 0) {
                 soundBank_unloadCharacter(CHAR_STATIC_TRACKER_IDX(previous));
-                g_Practice.someCharID2 = CHAR_STATIC_TRACKER_IDX(primary);
-            } else if (g_Practice.someCharID1 < 0) {
-                g_Practice.someCharID1 = CHAR_STATIC_TRACKER_IDX(primary);
+                g_Practice.loadedVoiceCharID2 = CHAR_STATIC_TRACKER_IDX(primary);
+            } else if (g_Practice.loadedVoiceCharID1 < 0) {
+                g_Practice.loadedVoiceCharID1 = CHAR_STATIC_TRACKER_IDX(primary);
             } else {
-                g_Practice.someCharID2 = CHAR_STATIC_TRACKER_IDX(primary);
+                g_Practice.loadedVoiceCharID2 = CHAR_STATIC_TRACKER_IDX(primary);
             }
-            g_Practice.someCharID3 = CHAR_STATIC_TRACKER_IDX(primary);
-        } else if (g_Practice.someCharID1 >= 0) {
+            g_Practice.voiceCharIDToLoad1 = CHAR_STATIC_TRACKER_IDX(primary);
+        } else if (g_Practice.loadedVoiceCharID1 >= 0) {
             do {
-                previous = g_Practice.someCharID1;
+                previous = g_Practice.loadedVoiceCharID1;
                 if (CHAR_STATIC_TRACKER_IDX(previous) != CHAR_STATIC_TRACKER_IDX(secondary)) {
                     if (CHAR_STATIC_TRACKER_IDX(previous) == CHAR_STATIC_TRACKER_IDX(primary)) {
                         primary = secondary;
                     } else {
                         soundBank_unloadCharacter(CHAR_STATIC_TRACKER_IDX(previous));
-                        soundBank_unloadCharacter(CHAR_STATIC_TRACKER_IDX(g_Practice.someCharID2));
-                        g_Practice.someCharID3 = CHAR_STATIC_TRACKER_IDX(primary);
-                        g_Practice.someCharID4 = CHAR_STATIC_TRACKER_IDX(secondary);
-                        g_Practice.someCharID1 = CHAR_STATIC_TRACKER_IDX(primary);
-                        g_Practice.someCharID2 = CHAR_STATIC_TRACKER_IDX(secondary);
+                        soundBank_unloadCharacter(CHAR_STATIC_TRACKER_IDX(g_Practice.loadedVoiceCharID2));
+                        g_Practice.voiceCharIDToLoad1 = CHAR_STATIC_TRACKER_IDX(primary);
+                        g_Practice.voiceCharIDToLoad2 = CHAR_STATIC_TRACKER_IDX(secondary);
+                        g_Practice.loadedVoiceCharID1 = CHAR_STATIC_TRACKER_IDX(primary);
+                        g_Practice.loadedVoiceCharID2 = CHAR_STATIC_TRACKER_IDX(secondary);
                         break;
                     }
                 }
-                previous = g_Practice.someCharID2;
+                previous = g_Practice.loadedVoiceCharID2;
                 if (CHAR_STATIC_TRACKER_IDX(previous) != CHAR_STATIC_TRACKER_IDX(primary)) {
                     soundBank_unloadCharacter(CHAR_STATIC_TRACKER_IDX(previous));
-                    g_Practice.someCharID3 = CHAR_STATIC_TRACKER_IDX(primary);
-                    g_Practice.someCharID2 = CHAR_STATIC_TRACKER_IDX(primary);
+                    g_Practice.voiceCharIDToLoad1 = CHAR_STATIC_TRACKER_IDX(primary);
+                    g_Practice.loadedVoiceCharID2 = CHAR_STATIC_TRACKER_IDX(primary);
                 }
             } while (0);
         }
     }
-    if (g_Practice.someCharID3 >= 0 && !soundBank_loadTwoCharactersStep(g_Practice.someCharID3, g_Practice.someCharID4)) return FALSE;
+    if (g_Practice.voiceCharIDToLoad1 >= 0 && !soundBank_loadTwoCharactersStep(g_Practice.voiceCharIDToLoad1, g_Practice.voiceCharIDToLoad2)) return FALSE;
     return TRUE;
 }
 
@@ -403,7 +381,7 @@ void practiceSetupRunnerStatus(void) {
     }
 }
 
-void practiceRelatedReset(void) {
+void practice_finishLoading(void) {
     g_GameLogic.freeFieldingPracticeInd = FALSE;
     g_Practice.instructionNumber = -1;
     g_Practice.transitioningIndicator = FALSE;

@@ -5,6 +5,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/mtx.h"
 #include "HugeAnimStruct.h"
+#include "main/graphics/texture_header.h"
 #include "main/system/system_state.h"
 
 // One 0x50-byte particle emitter slot.
@@ -19,7 +20,7 @@ typedef struct _FireEmitterHeader {
     /*0x04*/ u32 _04[(0x44 - 0x4) / 4];
 } FireEmitterHeader;
 
-// The 0x58-byte emitter config passed to fn_8002955C; the first word is its texture.
+// The 0x58-byte emitter config passed to spawnRotatingParticles; the first word is its texture.
 typedef struct _FireEmitterConfig {
     /*0x00*/ u32 texture;
     /*0x04*/ u8 _04[0x58 - 0x4];
@@ -151,7 +152,7 @@ static FireEmitterSlot fireEmitterSlots[4][3] = {
         },
     },
 };
-// One emitter header per slot set; passed to fn_8002F5F4.
+// One emitter header per slot set; passed to spawnFireball.
 static FireEmitterHeader fireEmitterHeaders[3] = {
     {
         0x0,
@@ -179,10 +180,10 @@ static FireEmitterHeader fireEmitterHeaders[3] = {
     },
 };
 // Hand tracking vectors.
-static Vec lbl_3_data_1824C = { 0.0f, 0.0f, 1.0f };
-static Vec lbl_3_data_18258 = { 0.0f, 0.0f, -0.2f };
+static Vec handFireDirection = { 0.0f, 0.0f, 1.0f };
+static Vec handFireOffset = { 0.0f, 0.0f, -0.2f };
 static u32 lbl_3_data_18264[1] = { 0 };
-static FireEmitterConfig lbl_3_data_18268 = {
+static FireEmitterConfig fireBurstEmitterConfig = {
     0x0,
     {
         0x00, 0x00, 0x00, 0x19, 0x00, 0x00, 0x00, 0x64,
@@ -198,29 +199,28 @@ static FireEmitterConfig lbl_3_data_18268 = {
         0x00, 0x00, 0x00, 0x00,
     },
 };
-extern u16 lbl_3_data_6660[];
+extern u16 mirroredBodyPartPairs[];
 static u32 lbl_3_bss_9FDC[0xF];
 static u32 lbl_3_bss_9FD8;
 
-extern void fn_8002F5F4(Vec* start, Vec* dir, FireEmitterHeader* header);
-extern void fn_80030D88(Vec* start, Vec* dir, FireEmitterSlot* slot, int arg);
-extern void fn_80030470(Vec* start, Vec* dir, Vec* end, FireEmitterSlot* slot, int arg);
-extern void fn_8002955C(Vec* pos, int arg, void* emitter);
-extern void convertTextureHeader(void* tex);
+extern void spawnFireball(Vec* start, Vec* dir, FireEmitterHeader* header);
+extern void spawnParticleBurst(Vec* start, Vec* dir, FireEmitterSlot* slot, int arg);
+extern void spawnAlignedParticleBurst(Vec* start, Vec* dir, Vec* end, FireEmitterSlot* slot, int arg);
+extern void spawnRotatingParticles(Vec* pos, int arg, void* emitter);
 
 // .text:0x000CB6EC size:0x4C
-void fn_3_CB6EC(f32 x, f32 y, f32 z) {
+void fireEffect_spawnBurst(f32 x, f32 y, f32 z) {
     Vec pos;
 
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    lbl_3_data_18268.texture = g_SceneEffects.burstTexture;
-    fn_8002955C(&pos, 0, &lbl_3_data_18268);
+    fireBurstEmitterConfig.texture = g_SceneEffects.burstTexture;
+    spawnRotatingParticles(&pos, 0, &fireBurstEmitterConfig);
 }
 
 // .text:0x000CB6B4 size:0x38
-void pitcherFire_initTexture(void* arg) {
+void fireEffect_initTexture(void* arg) {
     u32 texture;
 
     *(u32*)arg += (u32)arg;
@@ -236,7 +236,7 @@ void fireStarSwing_spawnTrail(int mode) {
     s32 state;
     s32 i;
 
-    if (g_GameLogic.bOD_framesInLiveBallScene >= 0) {
+    if (g_GameLogic.framesInLiveBallScene >= 0) {
         state = 2;
     } else {
         state = g_Ball.framesSinceHit > 0;
@@ -252,14 +252,14 @@ void fireStarSwing_spawnTrail(int mode) {
             fireEmitterSlots[state][0].effectId = 0x15;
             fireEmitterSlots[state][1].effectId = 7;
         }
-        fn_8002F5F4(&g_SceneEffects.trailStart, &dir, &fireEmitterHeaders[state]);
-        if (lbl_80366158.animationsFrozen == 0) {
+        spawnFireball(&g_SceneEffects.trailStart, &dir, &fireEmitterHeaders[state]);
+        if (g_System.animationsFrozen == 0) {
             for (i = 1; i < 3; i++) {
-                fn_80030D88(&g_SceneEffects.trailStart, &dir, &fireEmitterSlots[state][i], 5);
+                spawnParticleBurst(&g_SceneEffects.trailStart, &dir, &fireEmitterSlots[state][i], 5);
             }
             PSVECNormalize(&dir, &dir);
             PSVECSubtract(&g_SceneEffects.trailStart, &g_SceneEffects.trailEnd, &back);
-            fn_80030470(&g_SceneEffects.trailStart, &dir, &back, &fireEmitterSlots[state][0], 5);
+            spawnAlignedParticleBurst(&g_SceneEffects.trailStart, &dir, &back, &fireEmitterSlots[state][0], 5);
         }
     }
 }
@@ -271,7 +271,7 @@ void animatePitchersHandOnFire(void) {
     s32 i;
     u16 anim;
 
-    if (PSVECMag(&lbl_3_data_1824C) && actor != NULL) {
+    if (PSVECMag(&handFireDirection) && actor != NULL) {
         fireEmitterSlots[3][0].texture = fireEmitterSlots[3][1].texture = fireEmitterSlots[3][2].texture =
             g_SceneEffects.burstTexture;
         fireEmitterSlots[3][0].effectId = 0x15;
@@ -280,22 +280,22 @@ void animatePitchersHandOnFire(void) {
         if (actor->mirrored) {
             i = 0;
             do {
-                if (lbl_3_data_6660[i * 2] == 0x1A) {
-                    anim = lbl_3_data_6660[i * 2 + 1];
+                if (mirroredBodyPartPairs[i * 2] == 0x1A) {
+                    anim = mirroredBodyPartPairs[i * 2 + 1];
                     break;
                 }
-                if (lbl_3_data_6660[i * 2 + 1] == 0x1A) {
-                    anim = lbl_3_data_6660[i * 2];
+                if (mirroredBodyPartPairs[i * 2 + 1] == 0x1A) {
+                    anim = mirroredBodyPartPairs[i * 2];
                     break;
                 }
-            } while (lbl_3_data_6660[++i * 2] != 0xFFFF);
+            } while (mirroredBodyPartPairs[++i * 2] != 0xFFFF);
         }
         getAnimRelatedCoordinates(0, anim, (VecXYZ*)&pos);
-        PSVECAdd(&pos, &lbl_3_data_18258, &pos);
-        if (lbl_80366158.animationsFrozen == 0) {
-            fn_80030D88(&pos, &lbl_3_data_1824C, &fireEmitterSlots[3][1], 5);
-            fn_80030D88(&pos, &lbl_3_data_1824C, &fireEmitterSlots[3][2], 5);
-            fn_80030470(&pos, &lbl_3_data_1824C, &lbl_3_data_1824C, &fireEmitterSlots[3][0], 5);
+        PSVECAdd(&pos, &handFireOffset, &pos);
+        if (g_System.animationsFrozen == 0) {
+            spawnParticleBurst(&pos, &handFireDirection, &fireEmitterSlots[3][1], 5);
+            spawnParticleBurst(&pos, &handFireDirection, &fireEmitterSlots[3][2], 5);
+            spawnAlignedParticleBurst(&pos, &handFireDirection, &handFireDirection, &fireEmitterSlots[3][0], 5);
         }
     }
 }

@@ -16,8 +16,8 @@ typedef struct MessageBoxEntry {
     /* 0x00 */ u16 textId;
     /* 0x02 */ u8 type;
     /* 0x03 */ u8 style;
-    /* 0x04 */ u8 unk4;
-    /* 0x05 */ u8 unk5;
+    /* 0x04 */ u8 initialCursor;
+    /* 0x05 */ u8 altChoiceElement;
 } MessageBoxEntry; // size 0x6
 
 /* The box tasks are drawing-script nodes; the header matches DrawingSceneStruct. */
@@ -35,15 +35,15 @@ typedef struct MessageBoxTask {
     /* 0x1B */ u8 unk1B;
 } MessageBoxTask;
 
-extern Unk803C5F74 lbl_803C5F74;
-extern u8 lbl_800EFBA4[0x10];
+extern MessageBoxState messageBox;
+extern u8 menuFxVolumes[0x10];
 extern Text00110Ctl* menuControlVariables;
 
-void fn_8004CA14(s32 bankIndex, s32 stringIndex);
-void fn_8004D0F0(void);
-void fn_8004A5B8(void);
-void fn_8004A7D0(void);
-void fn_8004A9E0(void);
+void messageBox_setText(s32 bankIndex, s32 stringIndex);
+void messageBox_init(void);
+void mcardMessageBox_okTask(void);
+void mcardMessageBox_yesNoTask(void);
+void mcardMessageBox_buttonTask(void);
 
 #if VERSION >= VERSION_US
 MessageBoxEntry mcardMessageBoxEntries[78] = {
@@ -202,74 +202,74 @@ MessageBoxEntry mcardMessageBoxEntries[70] = {
 #endif
 
 BOOL fn_8004A328(MessageBoxOwner* owner) {
-    if (owner->unk3E != 0) {
+    if (owner->boxState != 0) {
         return FALSE;
     }
-    owner->unk3E = 2;
+    owner->boxState = 2;
     return TRUE;
 }
 
-BOOL fn_8004A34C(MessageBoxOwner* owner, u8 arg1, u8 msgId, u8 arg3, u8 arg4) {
+BOOL mcardShowMessage(MessageBoxOwner* owner, u8 cardSlot, u8 msgId, u8 cursor, u8 textBank) {
     MessageBoxTask* task = NULL;
 
     owner->msgId = msgId;
-    owner->unk40 = arg1;
-    owner->unk41 = arg3;
-    owner->unk3E = 1;
+    owner->cardSlot = cardSlot;
+    owner->callerCursor = cursor;
+    owner->boxState = 1;
     if (mcardMessageBoxEntries[msgId].style == US_JP(10, 9)) {
 #if VERSION <= VERSION_JP
-        lbl_80366158.resetAllowed = 0;
+        g_System.resetAllowed = 0;
 #endif
-        if (cardCheck.unk49 != 0) {
-            if (cardCheck.unk48 != 0) {
-                fn_8004CC18();
-                cardCheck.unk48 = 0;
-                cardCheck.unk49 = 0;
-            } else if (cardCheck.unk4A != mcardMessageBoxEntries[msgId].textId) {
-                cardCheck.unk4A = mcardMessageBoxEntries[msgId].textId;
-                fn_8004CA14(0, mcardMessageBoxEntries[msgId].textId);
+        if (cardCheck.waitingMessageShown != 0) {
+            if (cardCheck.closeWaitingMessage != 0) {
+                messageBox_forceClosed();
+                cardCheck.closeWaitingMessage = 0;
+                cardCheck.waitingMessageShown = 0;
+            } else if (cardCheck.waitingMessageTextId != mcardMessageBoxEntries[msgId].textId) {
+                cardCheck.waitingMessageTextId = mcardMessageBoxEntries[msgId].textId;
+                messageBox_setText(0, mcardMessageBoxEntries[msgId].textId);
             }
         } else {
-            messageBox_open(mcardMessageBoxEntries[msgId].style, 1, mcardMessageBoxEntries[msgId].unk4, arg4, mcardMessageBoxEntries[msgId].textId);
+            messageBox_open(mcardMessageBoxEntries[msgId].style, 1, mcardMessageBoxEntries[msgId].initialCursor, textBank, mcardMessageBoxEntries[msgId].textId);
 #if VERSION >= VERSION_US
-            if (mcardMessageBoxEntries[msgId].unk5 != 0) {
-                lbl_803C5F74.unk1E = 1;
+            if (mcardMessageBoxEntries[msgId].altChoiceElement != 0) {
+                messageBox.altChoiceElement = 1;
             }
 #endif
-            insertSceneTask(fn_8004D0F0, 0x3000);
-            cardCheck.unk48 = 0;
-            cardCheck.unk49 = 1;
-            cardCheck.unk4A = mcardMessageBoxEntries[msgId].textId;
+            insertSceneTask(messageBox_init, 0x3000);
+            cardCheck.closeWaitingMessage = 0;
+            cardCheck.waitingMessageShown = 1;
+            cardCheck.waitingMessageTextId = mcardMessageBoxEntries[msgId].textId;
         }
     } else {
-        if (cardCheck.unk49 != 0) {
-            fn_8004CC18();
-            cardCheck.unk49 = 0;
-            cardCheck.unk48 = 0;
+        if (cardCheck.waitingMessageShown != 0) {
+            messageBox_forceClosed();
+            cardCheck.waitingMessageShown = 0;
+            cardCheck.closeWaitingMessage = 0;
         }
         cardCheck.style = mcardMessageBoxEntries[msgId].style;
         cardCheck.textId = mcardMessageBoxEntries[msgId].textId;
-        cardCheck.unk4E = mcardMessageBoxEntries[msgId].unk4;
+        cardCheck.initialCursor = mcardMessageBoxEntries[msgId].initialCursor;
 #if VERSION >= VERSION_US
-        cardCheck.unk4F = mcardMessageBoxEntries[msgId].unk5;
+        cardCheck.altChoiceElement = mcardMessageBoxEntries[msgId].altChoiceElement;
 #endif
-        cardCheck.unk4D = arg4;
+        cardCheck.textBank = textBank;
         cardCheck.result = 0;
         switch (mcardMessageBoxEntries[msgId].type) {
         case 0:
-            task = (MessageBoxTask*)insertSceneTask(fn_8004A9E0, 0x8000);
+            task = (MessageBoxTask*)insertSceneTask(mcardMessageBox_buttonTask, 0x8000);
             task->unk1B = 1;
             break;
         case 1:
-            task = (MessageBoxTask*)insertSceneTask(fn_8004A7D0, 0x8000);
+            task = (MessageBoxTask*)insertSceneTask(mcardMessageBox_yesNoTask, 0x8000);
             task->unk1B = 1;
             break;
         case 2:
-            task = (MessageBoxTask*)insertSceneTask(fn_8004A5B8, 0x8000);
+            task = (MessageBoxTask*)insertSceneTask(mcardMessageBox_okTask, 0x8000);
             task->unk1B = 1;
             break;
         case 3:
-            task = (MessageBoxTask*)insertSceneTask(fn_8004A7D0, 1);
+            task = (MessageBoxTask*)insertSceneTask(mcardMessageBox_yesNoTask, 1);
             task->unk1B = 0;
             break;
         }
@@ -282,27 +282,27 @@ BOOL fn_8004A34C(MessageBoxOwner* owner, u8 arg1, u8 msgId, u8 arg3, u8 arg4) {
     return TRUE;
 }
 
-void fn_8004A5B8(void) {
+void mcardMessageBox_okTask(void) {
     MessageBoxTask* task = (MessageBoxTask*)currentDrawingItem;
     u16 input;
 
     input = g_PadInput[task->owner->port].trg & INPUT_BUTTON_A;
-    menuControlVariables->flags10 |= 1 << task->owner->port;
+    menuControlVariables->latchedPortsRead |= 1 << task->owner->port;
     switch (task->step) {
     case 0:
-        cardCheck.unk44 = 0;
+        cardCheck.boxDone = 0;
         cardCheck.result = 0;
-        cardCheck.unk46 = 0;
+        cardCheck.closeRequested = 0;
         task->step++;
         break;
     case 1:
-        messageBox_open(cardCheck.style, 1, cardCheck.unk4E, cardCheck.unk4D, cardCheck.textId);
+        messageBox_open(cardCheck.style, 1, cardCheck.initialCursor, cardCheck.textBank, cardCheck.textId);
 #if VERSION >= VERSION_US
-        if (cardCheck.unk4F != 0) {
-            lbl_803C5F74.unk1E = 1;
+        if (cardCheck.altChoiceElement != 0) {
+            messageBox.altChoiceElement = 1;
         }
 #endif
-        insertSceneTask(fn_8004D0F0, 0x3000);
+        insertSceneTask(messageBox_init, 0x3000);
         task->step = 3;
         break;
     case 2:
@@ -310,26 +310,26 @@ void fn_8004A5B8(void) {
         task->result = 0;
         break;
     case 3:
-        if (cardCheck.unk46 != 0) {
-            fn_8004CC18();
-            cardCheck.unk46 = 0;
+        if (cardCheck.closeRequested != 0) {
+            messageBox_forceClosed();
+            cardCheck.closeRequested = 0;
             task->result = 0;
             task->step = 5;
             break;
         }
-        switch (exitMenu(input)) {
+        switch (messageBox_handleInput(input)) {
         case 0:
             task->result = 0;
             break;
         case 1:
-            set803c5f77();
+            messageBox_close();
             break;
         case 3:
             task->result = 2;
             task->step = 5;
             break;
         case 2:
-            set803c5f77();
+            messageBox_close();
             break;
         case 4:
             task->result = 2;
@@ -342,7 +342,7 @@ void fn_8004A5B8(void) {
         task->step++;
         break;
     case 5:
-        cardCheck.unk44 = 1;
+        cardCheck.boxDone = 1;
         cardCheck.result = task->result;
         removeCurrentDrawingItem();
         task->unk1B = 0;
@@ -351,50 +351,50 @@ void fn_8004A5B8(void) {
     }
 }
 
-void fn_8004A7D0(void) {
+void mcardMessageBox_yesNoTask(void) {
     MessageBoxTask* task = (MessageBoxTask*)currentDrawingItem;
     u16 input;
 
     input = g_PadInput[task->owner->port].trg;
-    menuControlVariables->flags10 |= 1 << task->owner->port;
+    menuControlVariables->latchedPortsRead |= 1 << task->owner->port;
     switch (task->step) {
     case 0:
-        cardCheck.unk44 = 0;
+        cardCheck.boxDone = 0;
         cardCheck.result = 0;
-        cardCheck.unk46 = 0;
+        cardCheck.closeRequested = 0;
         task->step++;
         break;
     case 1:
-        messageBox_open(cardCheck.style, 1, cardCheck.unk4E, cardCheck.unk4D, cardCheck.textId);
+        messageBox_open(cardCheck.style, 1, cardCheck.initialCursor, cardCheck.textBank, cardCheck.textId);
 #if VERSION >= VERSION_US
-        if (cardCheck.unk4F != 0) {
-            lbl_803C5F74.unk1E = 1;
+        if (cardCheck.altChoiceElement != 0) {
+            messageBox.altChoiceElement = 1;
         }
 #endif
-        insertSceneTask(fn_8004D0F0, 0x3000);
+        insertSceneTask(messageBox_init, 0x3000);
         task->step++;
         break;
     case 2:
-        if (cardCheck.unk46 != 0) {
-            fn_8004CC18();
-            cardCheck.unk46 = 0;
+        if (cardCheck.closeRequested != 0) {
+            messageBox_forceClosed();
+            cardCheck.closeRequested = 0;
             task->result = 0;
             task->step = 3;
             break;
         }
-        switch (exitMenu(input)) {
+        switch (messageBox_handleInput(input)) {
         case 0:
             task->result = 0;
             break;
         case 1:
-            set803c5f77();
+            messageBox_close();
             break;
         case 3:
             task->result = 2;
             task->step = 5;
             break;
         case 2:
-            set803c5f77();
+            messageBox_close();
             break;
         case 4:
             task->result = 4;
@@ -410,7 +410,7 @@ void fn_8004A7D0(void) {
         task->step++;
         break;
     case 5:
-        cardCheck.unk44 = 1;
+        cardCheck.boxDone = 1;
         cardCheck.result = task->result;
         removeCurrentDrawingItem();
         task->unk1B = 0;
@@ -419,25 +419,25 @@ void fn_8004A7D0(void) {
     }
 }
 
-void fn_8004A9E0(void) {
+void mcardMessageBox_buttonTask(void) {
     MessageBoxTask* task = (MessageBoxTask*)currentDrawingItem;
     u16 input;
 
     input = g_PadInput[task->owner->port].trg;
-    menuControlVariables->flags10 |= 1 << task->owner->port;
+    menuControlVariables->latchedPortsRead |= 1 << task->owner->port;
     switch (task->step) {
     case 0:
         task->timer = 15;
         task->step++;
         break;
     case 1:
-        messageBox_open(cardCheck.style, 1, cardCheck.unk4E, cardCheck.unk4D, cardCheck.textId);
+        messageBox_open(cardCheck.style, 1, cardCheck.initialCursor, cardCheck.textBank, cardCheck.textId);
 #if VERSION >= VERSION_US
-        if (cardCheck.unk4F != 0) {
-            lbl_803C5F74.unk1E = 1;
+        if (cardCheck.altChoiceElement != 0) {
+            messageBox.altChoiceElement = 1;
         }
 #endif
-        insertSceneTask(fn_8004D0F0, 0x3000);
+        insertSceneTask(messageBox_init, 0x3000);
         task->step++;
         break;
     case 2:
@@ -450,11 +450,11 @@ void fn_8004A9E0(void) {
         break;
     case 3:
         if (input & INPUT_BUTTON_A) {
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
             task->step++;
             task->result = 1;
         } else if (input & INPUT_BUTTON_B) {
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
             task->step++;
             task->result = 4;
         }

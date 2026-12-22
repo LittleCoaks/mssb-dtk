@@ -25,11 +25,11 @@
 #include "stl/stdlib.h"
 #include "stl/math.h"
 #include "musyx/musyx.h"
-
-typedef struct {
-    u8 count;
-    u8 points;
-} CCSGemType;
+#include "game/minigame/minigame_framework.h"
+#include "game/minigame/toy_field.h"
+#include "game/minigame/minigame_hud.h"
+#include "game/minigame/minigame_tables.h"
+#include "game/minigame/minigame_effects.h"
 
 typedef struct {
     f32 dist;
@@ -37,50 +37,17 @@ typedef struct {
     s8 pos;
 } CCSAITarget;
 
-extern BOOL checkForPauses(void);
-extern void fn_80011578(void);
-extern void fn_800115C8(u8 player);
-extern void minigameQueueHudEvent(int a, int b);
-extern void fn_3_106EB0(void);
-extern void minigameCalculateRankings(void);
-extern void minigameHudCcsSyncDisplayedPoints(void);
-extern void chainChomp_spawnLaunchFlash(void);
-extern void chainChomp_stopItemSparkles(void);
-extern void chainChomp_flyItemSparklesToScore(u8 coin, u8 runner);
-extern void chainChomp_spawnItemSparkle(u8 coin, u8 type, VecXYZ* pos);
-extern void chainChomp_spawnTrailEffect(s32 duration);
-extern void chainChomp_stopTrailEffect(void);
+extern void clearAllActorTevCallbacks(void);
+extern void clearActorTevCallback(u8 player);
 
-extern u8 lbl_800EFBA4[];
-extern u16 lbl_3_data_81FC[];
-extern u8 minigameIntroFrames[2];
-extern u8 minigameAIStrengthTable[][5];
-extern VecXYZ ccs_chompStartPos;
-extern s16 ccs_chompJumpRollWeights[][9];
-extern u8 ccs_runnerStartBases[][4];
-extern u8 ccs_timeLimitSeconds[];
-extern u8 ccs_itemWeightsByPhase[][2];
-extern CCSGemType ccs_itemGemCounts[];
-extern f32 ccs_coinPhysicsConsts[];
-extern s16 ccs_coinLifetimeFrames;
-extern u8 ccs_chompTargetThresholds[][3];
-extern s16 ccs_powerupTimers[];
-extern s8 ccsAI_bPressDelayRanges[][2];
-extern f32 ccsAI_targetDistThresholds[];
-extern s8 ccsAI_decisionDelayRanges[][2];
-extern s16 ccsAI_evadeLeadRanges[][2];
-extern s16 ccsAI_evadeLeadRangesBehind[][2];
-extern s8 ccsAI_dodgeDelayRanges[][2];
-extern s8 ccsAI_dodgeDelayRangesSpecial[][2];
-extern s8 lbl_3_data_2197C[];
-extern s8 lbl_3_data_21980[];
+extern u8 menuFxVolumes[];
+extern u16 minigameSoundIDs[];
 
 #define CCS_PLAYER_COUNT ((int)ARRAY_SIZE(g_Minigame.ccsAI))
 #define CCS_SEGMENT_COUNT ((int)ARRAY_SIZE(g_Minigame.ccs.segmentItems))
 #define CCS_ITEM_COUNT ((int)ARRAY_SIZE(g_Minigame.ccs.itemState))
 #define CCS_ITEM_COIN_COUNT 15
 #define CCS_DROPPED_COIN_COUNT 20
-#define CCS_AI_OFFSET ((u32)&((MiniGameStruct*)0)->aiInputs)
 
 s32 lbl_3_data_265F0 = -1;
 
@@ -106,7 +73,7 @@ static inline f32 ccsBasePathGap(f32 a, f32 b) {
 void chainChompSprintSwitcher(void) {
     switch (g_GameLogic.gameStatus) {
     case GAME_STATUS_LOAD_GAME:
-        chainChompSprintRelated();
+        ccs_loadGame();
         break;
     case GAME_STATUS_TRANSITION_MINIGAME_TO_BATTING:
         ccs_introTransition();
@@ -115,7 +82,7 @@ void chainChompSprintSwitcher(void) {
         ccs_startGame();
         break;
     case GAME_STATUS_LIVE_BALL:
-        chainChompSpringMainFun();
+        ccs_liveBall();
         break;
     case GAME_STATUS_TRANSITION_MINIGAME_POSTGAME:
         chainChompSprintEndGame();
@@ -128,18 +95,18 @@ void ccs_EmptyHook(void) {
 }
 
 // .text:0x001414AC size:0x580 mapped:0x80780540
-void chainChompSprintRelated(void) {
+void ccs_loadGame(void) {
     int order[CCS_PLAYER_COUNT];
     int runnerIdx;
     s32 i;
 
-    if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
-        initializeSomethingDuringTransition();
+    if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
+        clearHudPopupQueue();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT;
         g_Minigame.minigameElapsedFrames = 0;
         g_Minigame.ccs_timePhase = 0;
-        g_Minigame.turnOverStatus = 0;
-        g_Minigame.winLossResult = 0;
+        g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_PLAYING;
+        g_Minigame.winLossResult = MINIGAME_RESULT_NONE;
         for (i = 0; i < CCS_PLAYER_COUNT; i++) {
             g_Minigame.miniGameCurrentPoints[i] = 0;
             g_Minigame.miniGameLatestPoints[i] = 0;
@@ -206,9 +173,9 @@ void chainChompSprintRelated(void) {
                 }
             }
         }
-        minigamesSetSomePointers();
-        minigamesGXStuff();
-        minigamesSetSomePointers2();
+        resetParticleSystem();
+        updateAndDrawParticles();
+        initParticleSystem();
         g_Minigame.ccs.chompYaw = 0;
         g_Minigame.ccs.chompState = 0;
         g_Minigame.ccs.chompPos.x = ccs_chompStartPos.x;
@@ -219,10 +186,10 @@ void chainChompSprintRelated(void) {
         g_Minigame.ccs.chompVelocity.z = 0.0f;
         g_Minigame.ccs.chompStateTimer = 0;
         g_Minigame.ccs.chompYaw = 0xE00;
-        maybeChainChompSprintCTRLRelated();
-        g_Ball.AtBat_Contact_BallPos.z = 0.0f;
-        g_Ball.AtBat_Contact_BallPos.y = 0.0f;
-        g_Ball.AtBat_Contact_BallPos.x = 0.0f;
+        ccs_resetPalaceObjects();
+        g_Ball.ballPosition.z = 0.0f;
+        g_Ball.ballPosition.y = 0.0f;
+        g_Ball.ballPosition.x = 0.0f;
         lbl_3_bss_B791 = 0;
         lbl_3_data_265F0 = -1;
         for (i = 0; i < (int)ARRAY_SIZE(g_Minigame.coinState); i++) {
@@ -247,7 +214,7 @@ void chainChompSprintRelated(void) {
         g_Minigame.powerup.activeInd = FALSE;
         g_Minigame.playerIDWithPowerup[0] = -1;
         kinoko_initPulseTextures();
-        g_GameLogic._125++;
+        g_GameLogic.gameStatusStep++;
     } else {
         SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
     }
@@ -256,16 +223,16 @@ void chainChompSprintRelated(void) {
 // .text:0x001413E4 size:0xC8 mapped:0x80780478
 void ccs_introTransition(void) {
     ccs_running_main();
-    switch (g_GameLogic._125) {
+    switch (g_GameLogic.gameStatusStep) {
     case 0:
-        minigameQueueHudEvent(2, minigameIntroFrames[0]);
+        minigameQueueHudEvent(MINIGAME_HUD_EVENT_START, minigameIntroFrames[0]);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
-        g_GameLogic._125 = 1;
+        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
         break;
     case 1:
         if (g_GameLogic.framesInGameStatus_copy > minigameIntroFrames[0] + minigameIntroFrames[1]) {
-            g_GameLogic._125 = 2;
+            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
         }
         break;
     case 2:
@@ -311,19 +278,19 @@ void chainChompSprintEndGame(void) {
     }
     g_Minigame.ccs.specialItemCount = 0;
     g_Minigame.powerup.activeInd = FALSE;
-    fn_80011578();
+    clearAllActorTevCallbacks();
     SetGameStatus(GAME_STATUS_MVP_END_GAME);
 }
 
 // .text:0x00140CE0 size:0x410 mapped:0x8077FD74
-void chainChompSpringMainFun(void) {
+void ccs_liveBall(void) {
     if (checkForPauses()) {
         return;
     }
     if (lbl_3_bss_B791) {
         lbl_3_bss_B791 = 0;
     }
-    if (!g_Minigame.turnOverStatus) {
+    if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         if (++g_Minigame.minigameElapsedFrames >= 3600) {
             g_Minigame.ccs_timePhase = 2;
         } else if (g_Minigame.minigameElapsedFrames >= 1800) {
@@ -332,7 +299,7 @@ void chainChompSpringMainFun(void) {
     }
     if (g_Minigame.minigameFramesRemaining != 0 && --g_Minigame.minigameFramesRemaining < 600 &&
         g_Minigame.minigameFramesRemaining != 0 && g_Minigame.minigameFramesRemaining % 60 == 0) {
-        callSfx(lbl_3_data_81FC[40]);
+        callSfx(minigameSoundIDs[40]);
     }
     ccsAI_update();
     ccs_running_main();
@@ -346,19 +313,19 @@ void chainChompSpringMainFun(void) {
 
 // .text:0x00140BCC size:0x114 mapped:0x8077FC60
 void ccs_updateGameEnd(void) {
-    if (!g_Minigame.turnOverStatus) {
+    if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         if (g_Minigame.minigameFramesRemaining == 0) {
-            minigameQueueHudEvent(3, 0);
-            sndFXStartEx(0x1BE, lbl_800EFBA4[7], 0x3F, 0);
+            minigameQueueHudEvent(MINIGAME_HUD_EVENT_TIME_UP, 0);
+            sndFXStartEx(0x1BE, menuFxVolumes[7], 0x3F, 0);
             chainChomp_stopItemSparkles();
             minigameHudCcsSyncDisplayedPoints();
-            fn_80011578();
+            clearAllActorTevCallbacks();
             g_Minigame.powerup.activeInd = FALSE;
-            g_Minigame.turnOverStatus = 1;
+            g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
         }
     } else {
-        if (g_Minigame.turnOverStatus == 1) {
-            g_Minigame.turnOverStatus = 2;
+        if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_JUST_ENDED) {
+            g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_COUNTDOWN;
             g_GameLogic.CountdownUntilFade = ccs_timingConsts.turnOverFadeFrames;
         }
         if (g_Minigame.ccs.chompState != 3) {
@@ -382,9 +349,9 @@ void ccs_finishAfterFade(void) {
     if (g_Minigame.soloMinigameDifficulty <= MINIGAME_DIFFICULTY_MULTIPLAYER_CHALLENGE_HARD && !g_Minigame.multiPlayerInd) {
         if (g_Minigame.playerSlots.rank[g_Minigame.soloPlayerSlot] == 1 &&
             !g_Minigame.challenge_minigame_haven_tWonYetIndicator) {
-            g_Minigame.winLossResult = 1;
+            g_Minigame.winLossResult = MINIGAME_RESULT_WIN;
         } else {
-            g_Minigame.winLossResult = 2;
+            g_Minigame.winLossResult = MINIGAME_RESULT_LOSS;
         }
     }
     SetGameStatus(GAME_STATUS_MVP_END_GAME);
@@ -582,7 +549,7 @@ void ccs_updateChompChase(void) {
         if (dist < ccs_gameplayConsts.biteRadius) {
             g_Minigame.ccs.chompVelocity.x = dx;
             g_Minigame.ccs.chompVelocity.z = dz;
-            goto hit;
+            goto hit; // a flag or a second test of the distance changes the code
         }
         g_Minigame.ccs.chompVelocity.x = dx * (ccs_gameplayConsts.chaseSpeed / dist);
         g_Minigame.ccs.chompVelocity.z = dz * (ccs_gameplayConsts.chaseSpeed / dist);
@@ -615,7 +582,7 @@ hit:
     ccs_runnerChompHit_initKnockback(g_Minigame.playerSlots.playerRunnerIndex[g_Minigame.ccs.chasedPlayer]);
     ccs_dropCoinsOnBite(g_Minigame.ccs.chasedPlayer);
     if (g_Minigame.playerIDWithPowerup[0] == g_Minigame.ccs.chasedPlayer) {
-        fn_800115C8(g_Minigame.playerIDWithPowerup[0]);
+        clearActorTevCallback(g_Minigame.playerIDWithPowerup[0]);
         g_Minigame.playerIDWithPowerup[0] = -1;
     }
     g_Minigame.miniGameCurrentPoints[g_Minigame.ccs.chasedPlayer] /= 2;
@@ -899,14 +866,14 @@ void ccs_spawnItem(int item) {
                 g_Minigame.coinBasePathPos[coin] = pos / 100.0f;
                 g_Minigame.coinFrameCounter[coin] = 0;
                 running_basePathPosition((VecXYZ*)&g_Minigame.coinPos[coin], g_Minigame.coinBasePathPos[coin], pos % 100 / 100.0f);
-                chainChomp_spawnItemSparkle(coin, g_Minigame.ccs.itemState[item], &g_Minigame.coinPos[coin]);
+                chainChomp_spawnItemSparkle(coin, g_Minigame.ccs.itemState[item], (Vec*)&g_Minigame.coinPos[coin]);
                 break;
             }
         }
         pos += 5;
     }
     if (g_Minigame.ccs.itemState[item] == 4) {
-        fn_3_106EB0();
+        minigame_playItemSpawnSfx();
     }
 }
 
@@ -1036,7 +1003,7 @@ void ccs_updatePowerupSpawn(MinigamePowerupStruct* powerup) {
             g_Minigame.powerupHoldFrames--;
         }
         if (g_Minigame.powerupHoldFrames <= 0) {
-            fn_800115C8(g_Minigame.playerIDWithPowerup[0]);
+            clearActorTevCallback(g_Minigame.playerIDWithPowerup[0]);
             g_Minigame.playerIDWithPowerup[0] = -1;
         }
     } else {
@@ -1078,14 +1045,14 @@ void ccs_updatePowerupSpawn(MinigamePowerupStruct* powerup) {
             }
             powerup->basePathPos = (f32)*spot / 10.0f;
             running_basePathPosition(&powerup->pos, powerup->basePathPos, 0.0f);
-            memset(&powerup->_0C, 0, sizeof(VecXYZ));
+            memset(&powerup->velocity, 0, sizeof(VecXYZ));
             powerup->timer = ccs_powerupTimers[1];
         }
     }
 }
 
 // .text:0x0013E21C size:0x188 mapped:0x8077D2B0
-#pragma dont_inline on
+#pragma dont_inline on // the compiler would inline this into its caller
 void ccs_updatePowerupOnField(MinigamePowerupStruct* powerup) {
     int candidates[CCS_PLAYER_COUNT];
     int count;
@@ -1171,20 +1138,20 @@ void ccsAI_init(void) {
     u8 strength;
 
     /* The reset covers the input array, the control flags and the full AI union. */
-    memset((u8*)&g_Minigame + CCS_AI_OFFSET, 0, 0x78);
+    memset(&g_Minigame.aiInputs, 0, 0x78);
     i = 0;
     do {
         ai = &players[i];
         strength = g_Minigame.playerSlots.aiStrength[i];
         ai->evadeLeadFrames = RandomInt_Game_Range(ccsAI_evadeLeadRanges[strength][0], ccsAI_evadeLeadRanges[strength][1]);
-        if (RandomInt_Game(100) < lbl_3_data_2197C[strength]) {
-            if (lbl_3_data_21980[strength] < 8) {
-                ai->_6 = RandomInt_Game_Range(lbl_3_data_21980[strength], 8);
+        if (RandomInt_Game(100) < ccsAI_stopChances[strength]) {
+            if (ccsAI_earliestStopCycles[strength] < 8) {
+                ai->stopCycle = RandomInt_Game_Range(ccsAI_earliestStopCycles[strength], 8);
             } else {
-                ai->_6 = 8;
+                ai->stopCycle = 8;
             }
         } else {
-            ai->_6 = 0x7F;
+            ai->stopCycle = 0x7F;
         }
         ai->targetKind = 2;
         ai->decisionDelay = RandomInt_Game_Range(ccsAI_decisionDelayRanges[strength][0], ccsAI_decisionDelayRanges[strength][1]);
@@ -1268,7 +1235,7 @@ f32 ccsAI_getDistPastClosestRunner(f32 target, s8 runnerIdx, u8* direction) {
             dists[count++] = forward < backward ? forward : backward;
         }
     } while (++i < 4);
-    fn_800246D4((int (*)(const void*, const void*))ccsAI_compareDistF32, dists, dists, 4, count);
+    insertionSort((int (*)(const void*, const void*))ccsAI_compareDistF32, dists, dists, 4, count);
     return dist - dists[0];
 }
 
@@ -1360,7 +1327,7 @@ void ccsAI_update(void) {
         }
         switch (ai->state) {
         case 0:
-            if (g_Minigame.ccs.chompStateTimer / 120 == ai->_6 - 1 && g_Minigame.ccs.chompStateTimer % 120 >= 48) {
+            if (g_Minigame.ccs.chompStateTimer / 120 == ai->stopCycle - 1 && g_Minigame.ccs.chompStateTimer % 120 >= 48) {
                 ai->state = 7;
                 break;
             }
@@ -1401,7 +1368,7 @@ void ccsAI_update(void) {
                     targets[k].pos = itemPos[k];
                     targets[k].dist = ccsAI_getShortestDist((f32)targets[k].pos / 10.0f, i, &targets[k].direction);
                 } while (++k < count);
-                fn_800246D4((int (*)(const void*, const void*))ccsAI_compareTargetDist, targets, targets, sizeof(CCSAITarget), count);
+                insertionSort((int (*)(const void*, const void*))ccsAI_compareTargetDist, targets, targets, sizeof(CCSAITarget), count);
                 k = 0;
                 do {
                     if (ccsAI_getDistPastClosestRunner((f32)targets[k].pos / 10.0f, i, &direction) <= ccsAI_targetDistThresholds[strength]) {
@@ -1466,16 +1433,16 @@ void ccsAI_update(void) {
             break;
         case 9:
             if (g_Minigame.ccs.chompStateTimer % 120 >= 96) {
-                if (RandomInt_Game(100) < lbl_3_data_2197C[strength]) {
+                if (RandomInt_Game(100) < ccsAI_stopChances[strength]) {
                     int lap = g_Minigame.ccs.chompStateTimer / 120 + 2;
                     int lastLap = g_Minigame.ccs.chompWaitFrames / 120 + 1;
                     if (lap < lastLap) {
-                        ai->_6 = RandomInt_Game_Range(lap, lastLap);
+                        ai->stopCycle = RandomInt_Game_Range(lap, lastLap);
                     } else {
-                        ai->_6 = lastLap;
+                        ai->stopCycle = lastLap;
                     }
                 } else {
-                    ai->_6 = 0x7F;
+                    ai->stopCycle = 0x7F;
                 }
                 ai->state = 0;
             }
@@ -1516,14 +1483,14 @@ void ccsAI_update(void) {
                 } else {
                     ai->evadeLeadFrames = RandomInt_Game_Range(ccsAI_evadeLeadRanges[strength][0], ccsAI_evadeLeadRanges[strength][1]);
                 }
-                if (RandomInt_Game(100) < lbl_3_data_2197C[strength]) {
-                    if (lbl_3_data_21980[strength] < g_Minigame.ccs.chompWaitFrames / 120 + 1) {
-                        ai->_6 = RandomInt_Game_Range(lbl_3_data_21980[strength], g_Minigame.ccs.chompWaitFrames / 120 + 1);
+                if (RandomInt_Game(100) < ccsAI_stopChances[strength]) {
+                    if (ccsAI_earliestStopCycles[strength] < g_Minigame.ccs.chompWaitFrames / 120 + 1) {
+                        ai->stopCycle = RandomInt_Game_Range(ccsAI_earliestStopCycles[strength], g_Minigame.ccs.chompWaitFrames / 120 + 1);
                     } else {
-                        ai->_6 = g_Minigame.ccs.chompWaitFrames / 120 + 1;
+                        ai->stopCycle = g_Minigame.ccs.chompWaitFrames / 120 + 1;
                     }
                 } else {
-                    ai->_6 = 0x7F;
+                    ai->stopCycle = 0x7F;
                 }
                 ai->state = 0;
             }

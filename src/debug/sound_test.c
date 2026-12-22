@@ -17,13 +17,13 @@
 // definition order. mwld inflates the first one, lbl_1_common_bss_47698, to
 // 0x22D8 = 0x18 + 0x10 + 0x14 + 0xE4 + 0x21B8, so the five are one object's;
 // this unit reads the four after it (viewer_2d.c reads the first).
-SoundTestSelection lbl_1_common_bss_49A78;
+SoundTestSelection gSndTestSelection;
 SndTestState gSndTest;
 SndTestEmitterParams gSndTestEmitterParams;
 SndTestListenerParams gSndTestListenerParams;
 ViewerResetState lbl_1_common_bss_47698;
 
-extern u8 fn_800211F0(void);
+extern u8 getFxReverbLevel(void);
 extern s32 popSoundGroupChecked(void);
 extern void pushSoundGroup(s32 id, void *block);
 extern s32 playMenuSound(s32 arg0);
@@ -42,6 +42,68 @@ unsigned long sndAddEmitter(SND_EMITTER *em, SND_FVECTOR *pos, SND_FVECTOR *dir,
                             unsigned long flags, unsigned short fxid, unsigned char maxVol,
                             unsigned char minVol, SND_ROOM *room);
 
+/* gListenerItem, index of gListenerParamNames */
+enum LISTENER_PARAM {
+    LISTENER_POS_X,
+    LISTENER_POS_Y,
+    LISTENER_POS_Z,
+    LISTENER_DIR_X,
+    LISTENER_DIR_Y,
+    LISTENER_DIR_Z,
+    LISTENER_HEAD_X,
+    LISTENER_HEAD_Y,
+    LISTENER_HEAD_Z,
+    LISTENER_UP_X,
+    LISTENER_UP_Y,
+    LISTENER_UP_Z,
+    LISTENER_VOL,
+    LISTENER_PARAM_COUNT,
+};
+
+/* gEmitterItem, index of gEmitterParamNames */
+enum EMITTER_PARAM {
+    EMITTER_POS_X,
+    EMITTER_POS_Y,
+    EMITTER_POS_Z,
+    EMITTER_DIR_X,
+    EMITTER_DIR_Y,
+    EMITTER_DIR_Z,
+    EMITTER_VOL,
+    EMITTER_PARAM_COUNT,
+};
+
+/* gSeColumn: the four lists of the SE screen */
+enum SE_COLUMN {
+    SE_COLUMN_FX_ID, // any id from SE_FX_FIRST to SE_FX_LAST
+    SE_COLUMN_SURROUND, // gSurroundFxIds
+    SE_COLUMN_2, // gSeColumn2FxIds
+    SE_COLUMN_MENU, // playMenuSound
+    SE_COLUMN_COUNT,
+};
+
+/* AudioLoaderTask.state */
+enum AUDIO_LOAD_STATE {
+    AUDIO_LOAD_READ,
+    AUDIO_LOAD_WAIT,
+    AUDIO_LOAD_PUSH,
+};
+
+/* Entries of audioFileTable_debug. */
+enum AUDIO_FILE {
+    AUDIO_FILE_GROUP_28 = 1,
+    AUDIO_FILE_GROUP_28_PRACTICE = 3,
+    AUDIO_FILE_VOICES = 5, // the files of gVoiceGroupIds
+    AUDIO_FILE_GROUP_49 = 41,
+    AUDIO_FILE_SURROUND = 42, // the files of gSurroundGroupIds
+    AUDIO_FILE_GROUP_51 = 49,
+};
+
+#define SE_FX_FIRST 0x151
+#define SE_FX_LAST 0x1B6
+#define TRAINING_SE_FX_FIRST 0x1AD
+#define VOICES_PER_CHARACTER 13
+#define MENU_SOUND_LAST 0x44
+
 typedef struct AudioLoaderTask {
     /*0x00*/ u8 pad00[0x0C];
     /*0x0C*/ DrawingSceneStruct *parent;
@@ -52,9 +114,6 @@ typedef struct AudioLoaderTask {
     /*0x1A*/ u8 callbackState;
 } AudioLoaderTask;
 
-#define BUTTON_HELD_ADDR (*(u16 *)((u8 *)&g_PadInput + 0))
-#define BUTTON_PRESSED_ADDR (*(u16 *)((u8 *)&g_PadInput + 2))
-#define BUTTON_REPEAT_ADDR (*(u16 *)((u8 *)&g_PadInput + 4))
 
 static struct {
     u16 tbl[0x3CC];
@@ -221,7 +280,7 @@ static u16 gVoiceFxIds[18] = {
 static struct {
     u16 ids[14];
     const char *charNames[32];
-} lbl_1_data_17E8 = {
+} gVoice2Tables = {
     {
         0x0201, 0x0040, 0x005A, 0x004D, 0x021B, 0x020E, 0x0228, 0x01E7,
         0x01F4, 0x025D, 0x0235, 0x026A, 0x0277, 0x02C9,
@@ -275,18 +334,18 @@ static u16 gSurroundFxIds[48] = {
     0x0027, 0x0028, 0x0029, 0x002A, 0x002B, 0x002C, 0x002D, 0x002F,
 };
 
-static u16 lbl_1_data_18EC[24] = {
+static u16 gSeColumn2FxIds[24] = {
     0x02D6, 0x02D7, 0x02D8, 0x02D9, 0x02DA, 0x02DB, 0x02DC, 0x02DD,
     0x02DE, 0x02DF, 0x02E0, 0x02E1, 0x02E2, 0x02E3, 0x02E4, 0x02E5,
     0x02E6, 0x02E7, 0x02E8, 0x02E9, 0x02EA, 0x02EB, 0x02EC, 0x0017,
 };
 
-static const char *gListenerParamNames[13] = {
+static const char *gListenerParamNames[LISTENER_PARAM_COUNT] = {
     "POS_X", "POS_Y", "POS_Z", "DIR_X", "DIR_Y", "DIR_Z", "HEAD_X",
     "HEAD_Y", "HEAD_Z", "UP_X", "UP_Y", "UP_Z", "VOL",
 };
 
-static const char *gEmitterParamNames[7] = {
+static const char *gEmitterParamNames[EMITTER_PARAM_COUNT] = {
     "POS_X", "POS_Y", "POS_Z", "DIR_X", "DIR_Y", "DIR_Z", "VOL",
 };
 
@@ -345,9 +404,9 @@ u32 audioFileTable_debug[0xC8] = {
 
 static void (*gSndTestLoaders[5])(void) = {sndTestLoadVoice, sndTestLoadVoice2, sndTestLoadTrainingSe, sndTestLoadSe, sndTestLoadSurround};
 static u8 gVoice2Group = 0x12;
-static s16 lbl_1_data_1CA2 = 0x151;
-static s16 lbl_1_data_1CA4 = 0x151;
-static s32 lbl_1_data_1CA8 = 0x151;
+static s16 gSeFxId = SE_FX_FIRST;
+static s16 gTrainingSeFxId = SE_FX_FIRST;
+static s32 gTrainingSeVoice = 0x151;
 
 static u8 gUnused3058[0x18];
 static s16 gVoiceIndex;
@@ -357,12 +416,12 @@ static u32 gSeVoice2;
 static u32 gSeVoice1;
 static u32 gSeVoice0;
 static u8 gUnused3040[4];
-static f32 gListenerValues[13];
-static f32 gEmitterValues[7];
+static f32 gListenerValues[LISTENER_PARAM_COUNT];
+static f32 gEmitterValues[EMITTER_PARAM_COUNT];
 static u8 gTrainingState;
 static s8 gEmitterItem;
 static s8 gListenerItem;
-static s16 gListenerSel;
+static s16 gSurroundFxSel;
 static u8 gSurroundState;
 static s16 gSeIdxC;
 static s16 gSeIdxB;
@@ -394,9 +453,9 @@ void sndTestLoadVoice(void) {
         s32 group;
 
         cur->state = 0;
-        group = gVoiceGroup + 5;
+        group = gVoiceGroup + AUDIO_FILE_VOICES;
         task = (AudioLoaderTask *)insertSceneTask(sndTestAudioLoaderTask, 1);
-        task->state = 0;
+        task->state = AUDIO_LOAD_READ;
         task->fileIndex = group;
         task->pushCallback = sndTestPushVoiceGroup;
         currentDrawingItem->state = 0;
@@ -423,11 +482,11 @@ void sndTestLoadVoice(void) {
 
 // .text:0x0000BFB0 size:0x1D8
 void sndTestVoiceScreen(void) {
-    E(u16, INPUT_BUTTON) pressed = BUTTON_PRESSED_ADDR;
-    E(u16, INPUT_BUTTON) repeat = BUTTON_REPEAT_ADDR;
+    E(u16, INPUT_BUTTON) pressed = g_PadInput[0].trg;
+    E(u16, INPUT_BUTTON) repeat = g_PadInput[0].rep;
 
     if (pressed & INPUT_BUTTON_A) {
-        u16 id = gVoiceFxIds[gVoiceIndex / 13] + gVoiceIndex % 13;
+        u16 id = gVoiceFxIds[gVoiceIndex / VOICES_PER_CHARACTER] + gVoiceIndex % VOICES_PER_CHARACTER;
 
         sndTestStartFx(id);
     } else if (pressed & (INPUT_BUTTON_B | INPUT_BUTTON_START)) {
@@ -440,7 +499,7 @@ void sndTestVoiceScreen(void) {
             gVoiceIndex -= 1;
         }
         if (gVoiceIndex < 0) {
-            gVoiceIndex = 0xE9;
+            gVoiceIndex = (s32)ARRAY_COUNT(gVoiceFxIds) * VOICES_PER_CHARACTER - 1;
         }
     } else if (repeat & INPUT_BUTTON_RIGHT) {
         s16 next = gVoiceIndex + 1;
@@ -449,7 +508,7 @@ void sndTestVoiceScreen(void) {
             next = gVoiceIndex + 10;
         }
         gVoiceIndex = next;
-        if (gVoiceIndex > 0xE9) {
+        if (gVoiceIndex > (s32)ARRAY_COUNT(gVoiceFxIds) * VOICES_PER_CHARACTER - 1) {
             gVoiceIndex = 0;
         }
     }
@@ -459,14 +518,14 @@ void sndTestVoiceScreen(void) {
 s32 sndTestStartFx(s16 fxid) {
     SND_VOICEID voice = sndFXStartEx(fxid, 0x7F, 0x3F, 0);
 
-    OSReport("sndFXReverb was %s.\n", sndFXCtrl(voice, 0x5B, fn_800211F0()) ? "succeed" : "failed");
+    OSReport("sndFXReverb was %s.\n", sndFXCtrl(voice, SND_MIDICTRL_REVERB, getFxReverbLevel()) ? "succeed" : "failed");
     return voice;
 }
 
 // .text:0x0000BEF4 size:0x40
 void sndTestStopFx(s16 voice) {
     sndFXKeyOff(voice);
-    sndFXCtrl(voice, 7, 0);
+    sndFXCtrl(voice, SND_MIDICTRL_VOLUME, 0);
 }
 
 // .text:0x0000BDD8 size:0x11C
@@ -479,9 +538,9 @@ void sndTestLoadVoice2(void) {
         s32 group;
 
         cur->state = 0;
-        group = gVoice2Group + 5;
+        group = gVoice2Group + AUDIO_FILE_VOICES;
         task = (AudioLoaderTask *)insertSceneTask(sndTestAudioLoaderTask, 1);
-        task->state = 0;
+        task->state = AUDIO_LOAD_READ;
         task->fileIndex = group;
         task->pushCallback = sndTestPushVoice2Group;
         currentDrawingItem->state = 0;
@@ -508,11 +567,11 @@ void sndTestLoadVoice2(void) {
 
 // .text:0x0000BC00 size:0x1D8
 void sndTestVoice2Screen(void) {
-    E(u16, INPUT_BUTTON) pressed = BUTTON_PRESSED_ADDR;
-    E(u16, INPUT_BUTTON) repeat = BUTTON_REPEAT_ADDR;
+    E(u16, INPUT_BUTTON) pressed = g_PadInput[0].trg;
+    E(u16, INPUT_BUTTON) repeat = g_PadInput[0].rep;
 
     if (pressed & INPUT_BUTTON_A) {
-        u16 id = lbl_1_data_17E8.ids[gVoice2Index / 13] + gVoice2Index % 13;
+        u16 id = gVoice2Tables.ids[gVoice2Index / VOICES_PER_CHARACTER] + gVoice2Index % VOICES_PER_CHARACTER;
 
         sndTestStartFx(id);
     } else if (pressed & (INPUT_BUTTON_B | INPUT_BUTTON_START)) {
@@ -525,7 +584,7 @@ void sndTestVoice2Screen(void) {
             gVoice2Index -= 1;
         }
         if (gVoice2Index < 0) {
-            gVoice2Index = 0xB5;
+            gVoice2Index = (s32)ARRAY_COUNT(gVoice2Tables.ids) * VOICES_PER_CHARACTER - 1;
         }
     } else if (repeat & INPUT_BUTTON_RIGHT) {
         s16 next = gVoice2Index + 1;
@@ -534,7 +593,7 @@ void sndTestVoice2Screen(void) {
             next = gVoice2Index + 10;
         }
         gVoice2Index = next;
-        if (gVoice2Index > 0xB5) {
+        if (gVoice2Index > (s32)ARRAY_COUNT(gVoice2Tables.ids) * VOICES_PER_CHARACTER - 1) {
             gVoice2Index = 0;
         }
     }
@@ -550,8 +609,8 @@ void sndTestLoadSe(void) {
 
         cur->state = 0;
         task = (AudioLoaderTask *)insertSceneTask(sndTestAudioLoaderTask, 1);
-        task->state = 0;
-        task->fileIndex = 1;
+        task->state = AUDIO_LOAD_READ;
+        task->fileIndex = AUDIO_FILE_GROUP_28;
         task->pushCallback = sndTestPushSeGroup;
         currentDrawingItem->state = 0;
         gSeState++;
@@ -582,8 +641,8 @@ void sndTestLoadSe(void) {
 
         cur->state = 0;
         task = (AudioLoaderTask *)insertSceneTask(sndTestAudioLoaderTask, 1);
-        task->state = 0;
-        task->fileIndex = 0x29;
+        task->state = AUDIO_LOAD_READ;
+        task->fileIndex = AUDIO_FILE_GROUP_49;
         task->pushCallback = sndTestPushSeGroup2;
         currentDrawingItem->state = 0;
         gSeState++;
@@ -604,8 +663,8 @@ void sndTestLoadSe(void) {
 
 // .text:0x0000B5B8 size:0x4AC
 void sndTestSeScreen(void) {
-    E(u16, INPUT_BUTTON) repeat = BUTTON_REPEAT_ADDR;
-    E(u16, INPUT_BUTTON) pressed = BUTTON_PRESSED_ADDR;
+    E(u16, INPUT_BUTTON) repeat = g_PadInput[0].rep;
+    E(u16, INPUT_BUTTON) pressed = g_PadInput[0].trg;
     s32 fast = repeat & INPUT_BUTTON_Y;
 
     if (fast) {
@@ -614,77 +673,77 @@ void sndTestSeScreen(void) {
         gSeMode = 1;
     } else if (gSeMode == 0) {
         if (pressed & INPUT_BUTTON_A) {
-            if (gSeColumn == 0) {
+            if (gSeColumn == SE_COLUMN_FX_ID) {
                 sndTestStopFx(gSeVoice3);
-                gSeVoice3 = sndTestStartFx(lbl_1_data_1CA2);
-            } else if (gSeColumn == 1) {
+                gSeVoice3 = sndTestStartFx(gSeFxId);
+            } else if (gSeColumn == SE_COLUMN_SURROUND) {
                 u16 id = gSurroundFxIds[gSeIdxA];
 
                 sndTestStopFx(gSeVoice2);
                 gSeVoice2 = sndTestStartFx(id);
-            } else if (gSeColumn == 2) {
-                u16 id = lbl_1_data_18EC[gSeIdxB];
+            } else if (gSeColumn == SE_COLUMN_2) {
+                u16 id = gSeColumn2FxIds[gSeIdxB];
 
                 sndTestStopFx(gSeVoice1);
                 gSeVoice1 = sndTestStartFx(id);
-            } else if (gSeColumn == 3) {
+            } else if (gSeColumn == SE_COLUMN_MENU) {
                 gSeVoice0 = playMenuSound(gSeIdxC);
             }
         } else if (pressed & (INPUT_BUTTON_B | INPUT_BUTTON_START)) {
             sndTestPopGroups();
-            freeMemoryBlock(audioFileDescriptors.files[0x29]);
-            freeMemoryBlock(audioFileDescriptors.files[1]);
+            freeMemoryBlock(audioFileDescriptors.files[AUDIO_FILE_GROUP_49]);
+            freeMemoryBlock(audioFileDescriptors.files[AUDIO_FILE_GROUP_28]);
             currentDrawingItem->func = sndTestTopScreen;
         } else if (repeat & INPUT_BUTTON_LEFT) {
-            if (gSeColumn == 0) {
+            if (gSeColumn == SE_COLUMN_FX_ID) {
                 if (fast) {
-                    lbl_1_data_1CA2 -= 10;
+                    gSeFxId -= 10;
                 } else {
-                    lbl_1_data_1CA2 -= 1;
+                    gSeFxId -= 1;
                 }
-                if (lbl_1_data_1CA2 < 0x151) {
-                    lbl_1_data_1CA2 = 0x1B6;
+                if (gSeFxId < SE_FX_FIRST) {
+                    gSeFxId = SE_FX_LAST;
                 }
-            } else if (gSeColumn == 1) {
+            } else if (gSeColumn == SE_COLUMN_SURROUND) {
                 gSeIdxA--;
                 if (gSeIdxA < 0) {
                     gSeIdxA = (s32)ARRAY_COUNT(gSurroundFxIds) - 1;
                 }
-            } else if (gSeColumn == 2) {
+            } else if (gSeColumn == SE_COLUMN_2) {
                 gSeIdxB--;
                 if (gSeIdxB < 0) {
-                    gSeIdxB = (s32)ARRAY_COUNT(lbl_1_data_18EC) - 1;
+                    gSeIdxB = (s32)ARRAY_COUNT(gSeColumn2FxIds) - 1;
                 }
-            } else if (gSeColumn == 3) {
+            } else if (gSeColumn == SE_COLUMN_MENU) {
                 gSeIdxC--;
                 if (gSeIdxC < 0) {
-                    gSeIdxC = 0x44;
+                    gSeIdxC = MENU_SOUND_LAST;
                 }
             }
         } else if (repeat & INPUT_BUTTON_RIGHT) {
-            if (gSeColumn == 0) {
-                s16 next = lbl_1_data_1CA2 + 1;
+            if (gSeColumn == SE_COLUMN_FX_ID) {
+                s16 next = gSeFxId + 1;
 
                 if (fast) {
-                    next = lbl_1_data_1CA2 + 10;
+                    next = gSeFxId + 10;
                 }
-                lbl_1_data_1CA2 = next;
-                if (lbl_1_data_1CA2 > 0x1B6) {
-                    lbl_1_data_1CA2 = 0x151;
+                gSeFxId = next;
+                if (gSeFxId > SE_FX_LAST) {
+                    gSeFxId = SE_FX_FIRST;
                 }
-            } else if (gSeColumn == 1) {
+            } else if (gSeColumn == SE_COLUMN_SURROUND) {
                 gSeIdxA++;
                 if (gSeIdxA > (s32)ARRAY_COUNT(gSurroundFxIds) - 1) {
                     gSeIdxA = 0;
                 }
-            } else if (gSeColumn == 2) {
+            } else if (gSeColumn == SE_COLUMN_2) {
                 gSeIdxB++;
-                if (gSeIdxB > (s32)ARRAY_COUNT(lbl_1_data_18EC) - 1) {
+                if (gSeIdxB > (s32)ARRAY_COUNT(gSeColumn2FxIds) - 1) {
                     gSeIdxB = 0;
                 }
-            } else if (gSeColumn == 3) {
+            } else if (gSeColumn == SE_COLUMN_MENU) {
                 gSeIdxC++;
-                if (gSeIdxC > 0x44) {
+                if (gSeIdxC > MENU_SOUND_LAST) {
                     gSeIdxC = 0;
                 }
             }
@@ -692,7 +751,7 @@ void sndTestSeScreen(void) {
             gSeColumn--;
         } else if (repeat & INPUT_BUTTON_DOWN) {
             gSeColumn++;
-            if (gSeColumn > 3) {
+            if (gSeColumn > SE_COLUMN_COUNT - 1) {
                 gSeColumn = 0;
             }
         }
@@ -709,8 +768,8 @@ void sndTestLoadSurround(void) {
 
         cur->state = 0;
         task = (AudioLoaderTask *)insertSceneTask(sndTestAudioLoaderTask, 1);
-        task->state = 0;
-        task->fileIndex = 0x2A;
+        task->state = AUDIO_LOAD_READ;
+        task->fileIndex = AUDIO_FILE_SURROUND;
         task->pushCallback = sndTestPushSurroundGroup;
         currentDrawingItem->state = 0;
         gSurroundState++;
@@ -726,7 +785,7 @@ void sndTestLoadSurround(void) {
         break;
     case 2:
         cur->func = sndTestSurroundScreen;
-        gSndTest.active = 0;
+        gSndTest.active = FALSE;
         gSurroundState = 0;
         break;
     }
@@ -734,172 +793,172 @@ void sndTestLoadSurround(void) {
 
 // .text:0x0000A95C size:0xB48
 void sndTestSurroundScreen(void) {
-    E(u16, INPUT_BUTTON) pressed = BUTTON_PRESSED_ADDR;
-    E(u16, INPUT_BUTTON) held = BUTTON_HELD_ADDR;
-    E(u16, INPUT_BUTTON) repeat = BUTTON_REPEAT_ADDR;
+    E(u16, INPUT_BUTTON) pressed = g_PadInput[0].trg;
+    E(u16, INPUT_BUTTON) held = g_PadInput[0].hold;
+    E(u16, INPUT_BUTTON) repeat = g_PadInput[0].rep;
     s32 i;
 
     if (pressed & INPUT_BUTTON_A) {
-        u16 fxid = gSurroundFxIds[gListenerSel];
+        u16 fxid = gSurroundFxIds[gSurroundFxSel];
 
-        if (gSndTest.active != 0) {
-            sndRemoveListener((SND_LISTENER *)&gSndTest);
-            sndRemoveEmitter((SND_EMITTER *)gSndTest.emitter);
+        if (gSndTest.active != FALSE) {
+            sndRemoveListener(&gSndTest.listener);
+            sndRemoveEmitter(&gSndTest.emitter);
         }
         gSndTestEmitterParams.fxid = fxid;
         gSndTestEmitterParams.maxVol = 127.0f;
         gSndTestEmitterParams.minVol = 0.0f;
         gSndTestEmitterParams.comp = 0.0f;
         gSndTestEmitterParams.maxDis = 100.0f;
-        sndAddEmitter((SND_EMITTER *)gSndTest.emitter, &gSndTest.emitPos, &gSndTest.emitDir, gSndTestEmitterParams.maxDis,
+        sndAddEmitter(&gSndTest.emitter, &gSndTest.emitter.pos, &gSndTest.emitter.dir, gSndTestEmitterParams.maxDis,
                       gSndTestEmitterParams.comp, SND_EMITTER_CONTINUOUS, fxid,
                       (u8)gSndTestEmitterParams.maxVol, (u8)gSndTestEmitterParams.minVol, NULL);
         gSndTestListenerParams.frontSurround = 100.0f;
         gSndTestListenerParams.backSurround = 10.0f;
         gSndTestListenerParams.volume = 0x7F;
         gSndTestListenerParams.soundSpeed = 1.0f;
-        gSndTest.heading.x = 0.0f;
-        gSndTest.heading.y = 0.0f;
-        gSndTest.heading.z = -1.0f;
-        gSndTest.up.x = 0.0f;
-        gSndTest.up.y = 1.0f;
-        gSndTest.up.z = 0.0f;
-        sndAddListener((SND_LISTENER *)&gSndTest, &gSndTest.pos, &gSndTest.dir, &gSndTest.heading, &gSndTest.up,
+        gSndTest.listener.heading.x = 0.0f;
+        gSndTest.listener.heading.y = 0.0f;
+        gSndTest.listener.heading.z = -1.0f;
+        gSndTest.listener.up.x = 0.0f;
+        gSndTest.listener.up.y = 1.0f;
+        gSndTest.listener.up.z = 0.0f;
+        sndAddListener(&gSndTest.listener, &gSndTest.listener.pos, &gSndTest.listener.dir, &gSndTest.listener.heading, &gSndTest.listener.up,
                        gSndTestListenerParams.frontSurround, gSndTestListenerParams.backSurround,
                        gSndTestListenerParams.soundSpeed, SND_LISTENER_DEFAULT, 0x7F, NULL);
-        gSndTest.active = 1;
+        gSndTest.active = TRUE;
     } else if (pressed & (INPUT_BUTTON_B | INPUT_BUTTON_START)) {
-        gSndTest.active = 0;
+        gSndTest.active = FALSE;
         sndTestPopGroups();
         currentDrawingItem->func = sndTestTopScreen;
     } else if (held & INPUT_BUTTON_Y) {
         if (repeat & INPUT_BUTTON_LEFT) {
             switch (gListenerItem) {
-            case 0: gSndTest.pos.x -= 0.1; break;
-            case 1: gSndTest.pos.y -= 0.1; break;
-            case 2: gSndTest.pos.z -= 0.1; break;
-            case 3: gSndTest.dir.y -= 0.1; break;
-            case 4: gSndTest.dir.y -= 0.1; break;
-            case 5: gSndTest.dir.z -= 0.1; break;
-            case 6: gSndTest.heading.x -= 0.1; break;
-            case 7: gSndTest.heading.y -= 0.1; break;
-            case 8: gSndTest.heading.z -= 0.1; break;
-            case 9: gSndTest.up.x -= 0.1; break;
-            case 10: gSndTest.up.y -= 0.1; break;
-            case 11: gSndTest.up.z -= 0.1; break;
-            case 12: gSndTest.volume -= 10.0; break;
+            case LISTENER_POS_X: gSndTest.listener.pos.x -= 0.1; break;
+            case LISTENER_POS_Y: gSndTest.listener.pos.y -= 0.1; break;
+            case LISTENER_POS_Z: gSndTest.listener.pos.z -= 0.1; break;
+            case LISTENER_DIR_X: gSndTest.listener.dir.y -= 0.1; break; // BUG: y, not x
+            case LISTENER_DIR_Y: gSndTest.listener.dir.y -= 0.1; break;
+            case LISTENER_DIR_Z: gSndTest.listener.dir.z -= 0.1; break;
+            case LISTENER_HEAD_X: gSndTest.listener.heading.x -= 0.1; break;
+            case LISTENER_HEAD_Y: gSndTest.listener.heading.y -= 0.1; break;
+            case LISTENER_HEAD_Z: gSndTest.listener.heading.z -= 0.1; break;
+            case LISTENER_UP_X: gSndTest.listener.up.x -= 0.1; break;
+            case LISTENER_UP_Y: gSndTest.listener.up.y -= 0.1; break;
+            case LISTENER_UP_Z: gSndTest.listener.up.z -= 0.1; break;
+            case LISTENER_VOL: gSndTest.listener.vol -= 10.0; break;
             }
         } else if (repeat & INPUT_BUTTON_RIGHT) {
             switch (gListenerItem) {
-            case 0: gSndTest.pos.x += 0.1; break;
-            case 1: gSndTest.pos.y += 0.1; break;
-            case 2: gSndTest.pos.z += 0.1; break;
-            case 3: gSndTest.dir.y += 0.1; break;
-            case 4: gSndTest.dir.y += 0.1; break;
-            case 5: gSndTest.dir.z += 0.1; break;
-            case 6: gSndTest.heading.x += 0.1; break;
-            case 7: gSndTest.heading.y += 0.1; break;
-            case 8: gSndTest.heading.z += 0.1; break;
-            case 9: gSndTest.up.x += 0.1; break;
-            case 10: gSndTest.up.y += 0.1; break;
-            case 11: gSndTest.up.z += 0.1; break;
-            case 12: gSndTest.volume += 10.0; break;
+            case LISTENER_POS_X: gSndTest.listener.pos.x += 0.1; break;
+            case LISTENER_POS_Y: gSndTest.listener.pos.y += 0.1; break;
+            case LISTENER_POS_Z: gSndTest.listener.pos.z += 0.1; break;
+            case LISTENER_DIR_X: gSndTest.listener.dir.y += 0.1; break; // BUG: y, not x
+            case LISTENER_DIR_Y: gSndTest.listener.dir.y += 0.1; break;
+            case LISTENER_DIR_Z: gSndTest.listener.dir.z += 0.1; break;
+            case LISTENER_HEAD_X: gSndTest.listener.heading.x += 0.1; break;
+            case LISTENER_HEAD_Y: gSndTest.listener.heading.y += 0.1; break;
+            case LISTENER_HEAD_Z: gSndTest.listener.heading.z += 0.1; break;
+            case LISTENER_UP_X: gSndTest.listener.up.x += 0.1; break;
+            case LISTENER_UP_Y: gSndTest.listener.up.y += 0.1; break;
+            case LISTENER_UP_Z: gSndTest.listener.up.z += 0.1; break;
+            case LISTENER_VOL: gSndTest.listener.vol += 10.0; break;
             }
         } else if (repeat & INPUT_BUTTON_UP) {
             gListenerItem--;
             if (gListenerItem < 0) {
-                gListenerItem = (s32)ARRAY_COUNT(gListenerValues) - 1;
+                gListenerItem = LISTENER_PARAM_COUNT - 1;
             }
         } else if (repeat & INPUT_BUTTON_DOWN) {
             gListenerItem++;
-            if (gListenerItem == (s32)ARRAY_COUNT(gListenerValues)) {
+            if (gListenerItem == LISTENER_PARAM_COUNT) {
                 gListenerItem = 0;
             }
         }
     } else if (held & INPUT_BUTTON_X) {
         if (repeat & INPUT_BUTTON_LEFT) {
             switch (gEmitterItem) {
-            case 0: gSndTest.emitPos.x -= 0.1; break;
-            case 1: gSndTest.emitPos.y -= 0.1; break;
-            case 2: gSndTest.emitPos.z -= 0.1; break;
-            case 3: gSndTest.emitDir.y -= 0.1; break;
-            case 4: gSndTest.emitDir.y -= 0.1; break;
-            case 5: gSndTest.emitDir.z -= 0.1; break;
-            case 6: gSndTest.emitVolume -= 10.0; break;
+            case EMITTER_POS_X: gSndTest.emitter.pos.x -= 0.1; break;
+            case EMITTER_POS_Y: gSndTest.emitter.pos.y -= 0.1; break;
+            case EMITTER_POS_Z: gSndTest.emitter.pos.z -= 0.1; break;
+            case EMITTER_DIR_X: gSndTest.emitter.dir.y -= 0.1; break; // BUG: y, not x
+            case EMITTER_DIR_Y: gSndTest.emitter.dir.y -= 0.1; break;
+            case EMITTER_DIR_Z: gSndTest.emitter.dir.z -= 0.1; break;
+            case EMITTER_VOL: gSndTest.emitter.maxVol -= 10.0; break;
             }
         } else if (repeat & INPUT_BUTTON_RIGHT) {
             switch (gEmitterItem) {
-            case 0: gSndTest.emitPos.x += 0.1; break;
-            case 1: gSndTest.emitPos.y += 0.1; break;
-            case 2: gSndTest.emitPos.z += 0.1; break;
-            case 3: gSndTest.emitDir.y += 0.1; break;
-            case 4: gSndTest.emitDir.y += 0.1; break;
-            case 5: gSndTest.emitDir.z += 0.1; break;
-            case 6: gSndTest.emitVolume += 10.0; break;
+            case EMITTER_POS_X: gSndTest.emitter.pos.x += 0.1; break;
+            case EMITTER_POS_Y: gSndTest.emitter.pos.y += 0.1; break;
+            case EMITTER_POS_Z: gSndTest.emitter.pos.z += 0.1; break;
+            case EMITTER_DIR_X: gSndTest.emitter.dir.y += 0.1; break; // BUG: y, not x
+            case EMITTER_DIR_Y: gSndTest.emitter.dir.y += 0.1; break;
+            case EMITTER_DIR_Z: gSndTest.emitter.dir.z += 0.1; break;
+            case EMITTER_VOL: gSndTest.emitter.maxVol += 10.0; break;
             }
         } else if (repeat & INPUT_BUTTON_UP) {
             gEmitterItem--;
             if (gEmitterItem < 0) {
-                gEmitterItem = (s32)ARRAY_COUNT(gEmitterValues) - 1;
+                gEmitterItem = EMITTER_PARAM_COUNT - 1;
             }
         } else if (repeat & INPUT_BUTTON_DOWN) {
             gEmitterItem++;
-            if (gEmitterItem == (s32)ARRAY_COUNT(gEmitterValues)) {
+            if (gEmitterItem == EMITTER_PARAM_COUNT) {
                 gEmitterItem = 0;
             }
         }
     } else {
         if (repeat & INPUT_BUTTON_LEFT) {
-            if (--gListenerSel < 0) {
-                gListenerSel = 1;
+            if (--gSurroundFxSel < 0) {
+                gSurroundFxSel = 1; // BUG: 2, the last one below
             }
         } else if (repeat & INPUT_BUTTON_RIGHT) {
-            gListenerSel++;
-            if (gListenerSel > 2) {
-                gListenerSel = 0;
+            gSurroundFxSel++;
+            if (gSurroundFxSel > 2) {
+                gSurroundFxSel = 0;
             }
         }
     }
 
-    if (gSndTest.active != 0) {
-        sndUpdateListener((SND_LISTENER *)&gSndTest, &gSndTest.pos, &gSndTest.dir, &gSndTest.heading, &gSndTest.up, 0x80, NULL);
-        sndUpdateEmitter((SND_EMITTER *)gSndTest.emitter, &gSndTest.emitPos, &gSndTest.emitDir, 0x80, NULL);
+    if (gSndTest.active != FALSE) {
+        sndUpdateListener(&gSndTest.listener, &gSndTest.listener.pos, &gSndTest.listener.dir, &gSndTest.listener.heading, &gSndTest.listener.up, 0x80, NULL);
+        sndUpdateEmitter(&gSndTest.emitter, &gSndTest.emitter.pos, &gSndTest.emitter.dir, 0x80, NULL);
     }
 
-    for (i = 0; i < (s32)ARRAY_COUNT(gListenerValues); i++) {
+    for (i = 0; i < LISTENER_PARAM_COUNT; i++) {
         switch (gListenerItem) {
-        case 0: gListenerValues[0] = gSndTest.pos.x; break;
-        case 1: gListenerValues[1] = gSndTest.pos.y; break;
-        case 2: gListenerValues[2] = gSndTest.pos.z; break;
-        case 3: gListenerValues[3] = gSndTest.dir.y; break;
-        case 4: gListenerValues[4] = gSndTest.dir.y; break;
-        case 5: gListenerValues[5] = gSndTest.dir.z; break;
-        case 6: gListenerValues[6] = gSndTest.heading.x; break;
-        case 7: gListenerValues[7] = gSndTest.heading.y; break;
-        case 8: gListenerValues[8] = gSndTest.heading.z; break;
-        case 9: gListenerValues[9] = gSndTest.up.x; break;
-        case 10: gListenerValues[10] = gSndTest.up.y; break;
-        case 11: gListenerValues[11] = gSndTest.up.z; break;
-        case 12: gListenerValues[12] = gSndTest.volume; break;
+        case LISTENER_POS_X: gListenerValues[LISTENER_POS_X] = gSndTest.listener.pos.x; break;
+        case LISTENER_POS_Y: gListenerValues[LISTENER_POS_Y] = gSndTest.listener.pos.y; break;
+        case LISTENER_POS_Z: gListenerValues[LISTENER_POS_Z] = gSndTest.listener.pos.z; break;
+        case LISTENER_DIR_X: gListenerValues[LISTENER_DIR_X] = gSndTest.listener.dir.y; break; // BUG: y, not x
+        case LISTENER_DIR_Y: gListenerValues[LISTENER_DIR_Y] = gSndTest.listener.dir.y; break;
+        case LISTENER_DIR_Z: gListenerValues[LISTENER_DIR_Z] = gSndTest.listener.dir.z; break;
+        case LISTENER_HEAD_X: gListenerValues[LISTENER_HEAD_X] = gSndTest.listener.heading.x; break;
+        case LISTENER_HEAD_Y: gListenerValues[LISTENER_HEAD_Y] = gSndTest.listener.heading.y; break;
+        case LISTENER_HEAD_Z: gListenerValues[LISTENER_HEAD_Z] = gSndTest.listener.heading.z; break;
+        case LISTENER_UP_X: gListenerValues[LISTENER_UP_X] = gSndTest.listener.up.x; break;
+        case LISTENER_UP_Y: gListenerValues[LISTENER_UP_Y] = gSndTest.listener.up.y; break;
+        case LISTENER_UP_Z: gListenerValues[LISTENER_UP_Z] = gSndTest.listener.up.z; break;
+        case LISTENER_VOL: gListenerValues[LISTENER_VOL] = gSndTest.listener.vol; break;
         }
     }
 
-    for (i = 0; i < (s32)ARRAY_COUNT(gEmitterValues); i++) {
+    for (i = 0; i < EMITTER_PARAM_COUNT; i++) {
         switch (gEmitterItem) {
-        case 0: gEmitterValues[0] = gSndTest.emitPos.x; break;
-        case 1: gEmitterValues[1] = gSndTest.emitPos.y; break;
-        case 2: gEmitterValues[2] = gSndTest.emitPos.z; break;
-        case 3: gEmitterValues[3] = gSndTest.emitDir.y; break;
-        case 4: gEmitterValues[4] = gSndTest.emitDir.y; break;
-        case 5: gEmitterValues[5] = gSndTest.emitDir.z; break;
-        case 6: gEmitterValues[6] = gSndTest.emitVolume; break;
+        case EMITTER_POS_X: gEmitterValues[EMITTER_POS_X] = gSndTest.emitter.pos.x; break;
+        case EMITTER_POS_Y: gEmitterValues[EMITTER_POS_Y] = gSndTest.emitter.pos.y; break;
+        case EMITTER_POS_Z: gEmitterValues[EMITTER_POS_Z] = gSndTest.emitter.pos.z; break;
+        case EMITTER_DIR_X: gEmitterValues[EMITTER_DIR_X] = gSndTest.emitter.dir.y; break; // BUG: y, not x
+        case EMITTER_DIR_Y: gEmitterValues[EMITTER_DIR_Y] = gSndTest.emitter.dir.y; break;
+        case EMITTER_DIR_Z: gEmitterValues[EMITTER_DIR_Z] = gSndTest.emitter.dir.z; break;
+        case EMITTER_VOL: gEmitterValues[EMITTER_VOL] = gSndTest.emitter.maxVol; break;
         }
     }
 }
 
 // .text:0x0000A908 size:0x54
 s32 sndTestPushVoiceGroup(void) {
-    s32 slot = gVoiceGroup + 5;
+    s32 slot = gVoiceGroup + AUDIO_FILE_VOICES;
 
     pushSoundGroup(gVoiceGroupIds[gVoiceGroup], audioFileDescriptors.files[slot]);
     return 0;
@@ -907,7 +966,7 @@ s32 sndTestPushVoiceGroup(void) {
 
 // .text:0x0000A8B4 size:0x54
 s32 sndTestPushVoice2Group(void) {
-    s32 slot = gVoice2Group + 5;
+    s32 slot = gVoice2Group + AUDIO_FILE_VOICES;
 
     pushSoundGroup(gVoiceGroupIds[gVoice2Group], audioFileDescriptors.files[slot]);
     return 0;
@@ -915,34 +974,34 @@ s32 sndTestPushVoice2Group(void) {
 
 // .text:0x0000A880 size:0x34
 s32 sndTestPushSeGroup(void) {
-    pushSoundGroup(0x1C, audioFileDescriptors.files[1]);
+    pushSoundGroup(28, audioFileDescriptors.files[AUDIO_FILE_GROUP_28]);
     return 0;
 }
 
 // .text:0x0000A838 size:0x48
 s32 sndTestPushTrainingSeGroups(void) {
-    pushSoundGroup(0x1C, audioFileDescriptors.files[3]);
-    pushSoundGroup(0x36, audioFileDescriptors.files[3]);
+    pushSoundGroup(28, audioFileDescriptors.files[AUDIO_FILE_GROUP_28_PRACTICE]);
+    pushSoundGroup(54, audioFileDescriptors.files[AUDIO_FILE_GROUP_28_PRACTICE]);
     return 0;
 }
 
 // .text:0x0000A7E4 size:0x54
 s32 sndTestPushSurroundGroup(void) {
-    s32 slot = gAudioFileIndex + 0x2A;
+    s32 slot = gAudioFileIndex + AUDIO_FILE_SURROUND;
 
     pushSoundGroup(gSurroundGroupIds[gAudioFileIndex], audioFileDescriptors.files[slot]);
     return 0;
 }
 
 // .text:0x0000A7B0 size:0x34
-s32 fn_1_A7B0(void) {
-    pushSoundGroup(0x33, audioFileDescriptors.files[0x31]);
+s32 sndTestPushGroup51(void) {
+    pushSoundGroup(51, audioFileDescriptors.files[AUDIO_FILE_GROUP_51]);
     return 0;
 }
 
 // .text:0x0000A77C size:0x34
 s32 sndTestPushSeGroup2(void) {
-    pushSoundGroup(0x31, audioFileDescriptors.files[0x29]);
+    pushSoundGroup(49, audioFileDescriptors.files[AUDIO_FILE_GROUP_49]);
     return 0;
 }
 
@@ -972,8 +1031,8 @@ void sndTestLoadTrainingSe(void) {
 
         cur->state = 0;
         task = (AudioLoaderTask *)insertSceneTask(sndTestAudioLoaderTask, 1);
-        task->state = 0;
-        task->fileIndex = 3;
+        task->state = AUDIO_LOAD_READ;
+        task->fileIndex = AUDIO_FILE_GROUP_28_PRACTICE;
         task->pushCallback = sndTestPushTrainingSeGroups;
         currentDrawingItem->state = 0;
         gTrainingState++;
@@ -994,50 +1053,50 @@ void sndTestLoadTrainingSe(void) {
 
 // .text:0x0000A464 size:0x1D0
 void sndTestTrainingSeScreen(void) {
-    E(u16, INPUT_BUTTON) pressed = BUTTON_PRESSED_ADDR;
-    E(u16, INPUT_BUTTON) repeat = BUTTON_REPEAT_ADDR;
+    E(u16, INPUT_BUTTON) pressed = g_PadInput[0].trg;
+    E(u16, INPUT_BUTTON) repeat = g_PadInput[0].rep;
 
     if (pressed & INPUT_BUTTON_A) {
-        sndTestStopFx(lbl_1_data_1CA8);
-        lbl_1_data_1CA8 = sndTestStartFx(lbl_1_data_1CA4);
+        sndTestStopFx(gTrainingSeVoice);
+        gTrainingSeVoice = sndTestStartFx(gTrainingSeFxId);
     } else if (pressed & (INPUT_BUTTON_B | INPUT_BUTTON_START)) {
         sndTestPopGroups();
-        freeMemoryBlock(audioFileDescriptors.files[3]);
+        freeMemoryBlock(audioFileDescriptors.files[AUDIO_FILE_GROUP_28_PRACTICE]);
         currentDrawingItem->func = sndTestTopScreen;
     } else if (repeat & INPUT_BUTTON_LEFT) {
         if (repeat & INPUT_BUTTON_Y) {
-            lbl_1_data_1CA4 -= 10;
+            gTrainingSeFxId -= 10;
         } else {
-            lbl_1_data_1CA4 -= 1;
+            gTrainingSeFxId -= 1;
         }
-        if (lbl_1_data_1CA4 < 0x1AD) {
-            lbl_1_data_1CA4 = 0x1B6;
+        if (gTrainingSeFxId < TRAINING_SE_FX_FIRST) {
+            gTrainingSeFxId = SE_FX_LAST;
         }
     } else if (repeat & INPUT_BUTTON_RIGHT) {
-        s16 next = lbl_1_data_1CA4 + 1;
+        s16 next = gTrainingSeFxId + 1;
 
         if (repeat & INPUT_BUTTON_Y) {
-            next = lbl_1_data_1CA4 + 10;
+            next = gTrainingSeFxId + 10;
         }
-        lbl_1_data_1CA4 = next;
-        if (lbl_1_data_1CA4 > 0x1B6) {
-            lbl_1_data_1CA4 = 0x151;
+        gTrainingSeFxId = next;
+        if (gTrainingSeFxId > SE_FX_LAST) {
+            gTrainingSeFxId = SE_FX_FIRST; // BUG: below the lower limit used above
         }
     }
 }
 
 // .text:0x0000A348 size:0x11C
 void sndTestTopScreen(void) {
-    E(u16, INPUT_BUTTON) repeat = BUTTON_REPEAT_ADDR;
-    E(u16, INPUT_BUTTON) pressed = BUTTON_PRESSED_ADDR;
+    E(u16, INPUT_BUTTON) repeat = g_PadInput[0].rep;
+    E(u16, INPUT_BUTTON) pressed = g_PadInput[0].trg;
 
     if (repeat & INPUT_BUTTON_UP) {
-        lbl_1_common_bss_49A78.fields.loader = (lbl_1_common_bss_49A78.fields.loader + 4) % 5;
+        gSndTestSelection.fields.loader = (gSndTestSelection.fields.loader + 4) % (s32)ARRAY_COUNT(gSndTestLoaders);
     } else if (repeat & INPUT_BUTTON_DOWN) {
-        lbl_1_common_bss_49A78.fields.loader = (lbl_1_common_bss_49A78.fields.loader + 6) % 5;
+        gSndTestSelection.fields.loader = (gSndTestSelection.fields.loader + 6) % (s32)ARRAY_COUNT(gSndTestLoaders);
     } else if (pressed & INPUT_BUTTON_A) {
-        currentDrawingItem->func = gSndTestLoaders[lbl_1_common_bss_49A78.fields.loader];
-        lbl_1_common_bss_49A78.fields.unk1 = 0;
+        currentDrawingItem->func = gSndTestLoaders[gSndTestSelection.fields.loader];
+        gSndTestSelection.fields.unk1 = 0;
     } else if (pressed & (INPUT_BUTTON_B | INPUT_BUTTON_START)) {
         gTopState = 0;
         gVoiceGroup = 0;
@@ -1065,9 +1124,9 @@ void sndTestInit(void) {
     s32 i;
 
     for (i = 0; i < 11; i++) {
-        lbl_1_common_bss_49A78.fields.slots[i] = -1;
+        gSndTestSelection.fields.slots[i] = -1;
     }
-    lbl_1_common_bss_49A78.fields.unkC = -1;
+    gSndTestSelection.fields.unkC = -1;
     currentDrawingItem->func = sndTestTopScreen;
 }
 
@@ -1195,19 +1254,19 @@ void sndTestAudioLoaderTask(void) {
     AudioLoaderTask *task = (AudioLoaderTask *)currentDrawingItem;
 
     switch (task->state) {
-    case 0:
+    case AUDIO_LOAD_READ:
         audioFileDescriptors.files[task->fileIndex] =
             ARAMTransfer(&audioFileTable_debug[task->fileIndex * 4], 0, 1, 0);
-        task->state = 1;
+        task->state = AUDIO_LOAD_WAIT;
         break;
-    case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+    case AUDIO_LOAD_WAIT:
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             break;
         }
         relocateAudioGroupHeader(audioFileDescriptors.files[task->fileIndex]);
-        task->state = 2;
+        task->state = AUDIO_LOAD_PUSH;
         task->callbackState = 0;
-    case 2:
+    case AUDIO_LOAD_PUSH:
         if (task->pushCallback(&task->callbackState) == 0) {
             trimAudioGroupToSamples(&audioFileDescriptors.files[task->fileIndex]);
             task->parent->state = 1;
@@ -1221,7 +1280,7 @@ void sndTestAudioLoaderTask(void) {
 void sndTestStartAudioLoad(s32 fileIndex, s32 (*pushCallback)()) {
     AudioLoaderTask *task = (AudioLoaderTask *)insertSceneTask(sndTestAudioLoaderTask, 1);
 
-    task->state = 0;
+    task->state = AUDIO_LOAD_READ;
     task->fileIndex = fileIndex;
     task->pushCallback = pushCallback;
     currentDrawingItem->state = 0;

@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/replay/replay_state.h"
+#include "game/animation/anim_object.h"
 #include "game/replay/replay_inputs.h"
 #include "game/stats/stat_tracking.h"
 #include "game/UnknownHomes_Game.h"
@@ -10,9 +11,8 @@
 #include "main/ui/File_0x800204cc.h"
 #include "Dolphin/stl.h"
 #include "HugeAnimStruct.h"
+#include "game/match_setup/match_main.h"
 
-extern void SetGameStatus(int status);
-extern BOOL checkForButtonPressToSkip(int a, int b);
 
 // Common .bss owned by this TU (0x31ACC-0x3223C), defined last-to-first since
 // MWCC emits common symbols in reverse order. mwld inflates the first one
@@ -20,28 +20,24 @@ extern BOOL checkForButtonPressToSkip(int a, int b);
 // with 0x58 (0x3E0 minus the others) mwld sized the group 8 bytes too big.
 u8 us80893314[8];
 u8 us80893310[4];
-u8 lbl_3_common_bss_32220[0x10];
+u8 g_BatterAnimState[0x10];
 u8 g_RunnerAnimSlots[0x80];
 u8 g_UnkAnimation_31EAC[0x2F4];
 u8 g_UnkThrowing_31ACC[0x50];
-extern u8 lbl_8037169C[];
+extern SceneChangeState sceneTransition;
 
-typedef struct {
-    u8 _00[0x68];
-    s16 _68;
-} ReplayCameraTarget;
+#define BATTER_ANIM_OBJ ((AnimObject*)hugeAnimStruct.objects[9])
 
-#define STATS_AT(off) ((void*)((u8*)&g_Stats + (off)))
 
 // .text:0x0007D780 size:0x1C mapped:0x806BC814
 void initializeReplayVariables(void) {
     g_Stats.replayInd = 0;
     g_Stats.atBatPitchThrown = 0;
-    g_Stats._0038[0] = 0;
+    g_Stats.snapshotState = 0;
 }
 
 // .text:0x0007D458 size:0x328 mapped:0x806BC4EC
-void ReplayRelatedCopying_storeDataBeforePlay(void) {
+void replay_update(void) {
     GameInitVariables* settings = &g_d_GameSettings;
     g_Stats_s* stats = &g_Stats;
 
@@ -49,30 +45,30 @@ void ReplayRelatedCopying_storeDataBeforePlay(void) {
         if (stats->playFrameCounter == 9) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
         }
-        if (stats->playFrameCounter + 1 >= stats->_0028 && stats->_003A != 0) {
+        if (stats->playFrameCounter + 1 >= stats->recordedFrames && stats->_003A != 0) {
             stats->_003A = 2;
             stats->replayPending = 0xFF;
-            CopyMoreStructs(0);
+            replay_start(0);
             stats->replayPending = 3;
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             return;
         }
         if (stats->replayPending == 4) {
-            if (lbl_8037169C[0x13] != 0) {
+            if (sceneTransition.covered != FALSE) {
                 stats->replayPending = 0;
                 replaceGameStructs_postReplay(1);
             }
         } else if (stats->replayPending == 5) {
-            stats->playFrameCounter = stats->_0028 - 7;
+            stats->playFrameCounter = stats->recordedFrames - 7;
             stats->replayPending = 0;
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         } else {
             BOOL skip;
             if (g_Stats.playFrameCounter < 0x5A) {
                 skip = FALSE;
-            } else if (g_Stats.playFrameCounter > g_Stats._0028 - 0x3C) {
+            } else if (g_Stats.playFrameCounter > g_Stats.recordedFrames - 0x3C) {
                 skip = FALSE;
-            } else if (checkForButtonPressToSkip(1, 0x1100) != 0) {
+            } else if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START) != 0) {
                 skip = TRUE;
             } else {
                 skip = FALSE;
@@ -84,112 +80,112 @@ void ReplayRelatedCopying_storeDataBeforePlay(void) {
         }
         useReplayInputs();
         if (stats->replayInd == 0) {
-            if (stats->replayReason == 2 || stats->replayReason == 0xD) {
-                SetGameStatus(0x13);
-            } else if (stats->replayReason == 4 || (stats->replayReason == 1 && stats->replayArg == 4)) {
-                SetGameStatus(0x15);
+            if (stats->replayReason == REPLAY_REASON_HOME_RUN || stats->replayReason == REPLAY_REASON_LONG_HOME_RUN) {
+                SetGameStatus(GAME_STATUS_HOMERUN_END);
+            } else if (stats->replayReason == REPLAY_REASON_RBI_HIT_BATTER_SAFE || (stats->replayReason == REPLAY_REASON_OTHER && stats->replayArg == REPLAY_REASON_RBI_HIT_BATTER_SAFE)) {
+                SetGameStatus(GAME_STATUS_BATTER_CELEBRATION);
             }
         }
     } else if (stats->atBatPitchThrown != 0) {
         recordReplayInputs();
         fn_3_7C190();
     } else if (stats->replayPending == 2) {
-        CopyMoreStructs(0);
+        replay_start(0);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         stats->replayPending = 3;
         camera_requestReplay();
-    } else if (stats->_0038[0] == 1) {
+    } else if (stats->snapshotState == 1) {
         initializeReplayState();
-        stats->_0038[0] = 2;
+        stats->snapshotState = 2;
     }
-    if (g_pCamera->_AC5 != 0) {
-        fn_3_15D7C(0);
+    if (g_pCamera->scripts[0].replayQueuedInd != 0) {
+        camera_setReplayQueued(0);
         camera_requestReplay();
-        if (stats->replayReason != 0xC && stats->replayReason != 1) {
-            fn_3_15D28();
+        if (stats->replayReason != REPLAY_REASON_12 && stats->replayReason != REPLAY_REASON_OTHER) {
+            camera_updateRequestedReplay();
         }
     }
 }
 
 // .text:0x0007D39C size:0xBC mapped:0x806BC430
 void recordReplayInputs(void) {
-    ReplayFrame* rec;
+    ReplayFrame* frame;
     int i;
 
     if (g_Stats.playFrameCounter >= REPLAY_MAX_FRAMES) {
-        g_Stats._0028 = REPLAY_MAX_FRAMES - 1;
+        g_Stats.recordedFrames = REPLAY_MAX_FRAMES - 1;
         return;
     }
-    rec = &g_ReplayLogic[g_Stats.playFrameCounter];
+    frame = &g_ReplayLogic[g_Stats.playFrameCounter];
     for (i = 0; i < 2; i++) {
-        rec->pad[i].controlStickAngle = g_Controls[g_Stats.replayPort[i]].controlStickAngle;
-        rec->pad[i].buttonInput = g_Controls[g_Stats.replayPort[i]].buttonInput & (u16)~INPUT_BUTTON_START;
-        rec->pad[i].newButtonInput = g_Controls[g_Stats.replayPort[i]].newButtonInput & (u16)~INPUT_BUTTON_START;
-        rec->pad[i].right_left = g_Controls[g_Stats.replayPort[i]].right_left;
-        rec->pad[i].up_down = g_Controls[g_Stats.replayPort[i]].up_down;
+        frame->pad[i].controlStickAngle = g_Controls[g_Stats.replayPort[i]].controlStickAngle;
+        frame->pad[i].buttonInput = g_Controls[g_Stats.replayPort[i]].buttonInput & (u16)~INPUT_BUTTON_START;
+        frame->pad[i].newButtonInput = g_Controls[g_Stats.replayPort[i]].newButtonInput & (u16)~INPUT_BUTTON_START;
+        frame->pad[i].right_left = g_Controls[g_Stats.replayPort[i]].right_left;
+        frame->pad[i].up_down = g_Controls[g_Stats.replayPort[i]].up_down;
     }
     g_Stats.playFrameCounter++;
 }
 
 // .text:0x0007D2E0 size:0xBC mapped:0x806BC374
 void recordReplayInputs_init(void) {
-    ReplayFrame* rec;
+    ReplayFrame* frame;
     int i;
 
     if (g_Stats.playFrameCounter >= REPLAY_MAX_FRAMES) {
-        g_Stats._0028 = REPLAY_MAX_FRAMES - 1;
+        g_Stats.recordedFrames = REPLAY_MAX_FRAMES - 1;
         return;
     }
-    rec = &g_ReplayLogic[g_Stats.playFrameCounter];
+    frame = &g_ReplayLogic[g_Stats.playFrameCounter];
     for (i = 0; i < 2; i++) {
-        rec->pad[i].controlStickAngle = g_Controls[g_Stats.replayPort[i]].controlStickAngle;
-        rec->pad[i].buttonInput = g_Controls[g_Stats.replayPort[i]].buttonInput & (u16)~INPUT_BUTTON_START;
-        rec->pad[i].newButtonInput = g_Controls[g_Stats.replayPort[i]].newButtonInput & (u16)~INPUT_BUTTON_START;
-        rec->pad[i].right_left = g_Controls[g_Stats.replayPort[i]].right_left;
-        rec->pad[i].up_down = g_Controls[g_Stats.replayPort[i]].up_down;
+        frame->pad[i].controlStickAngle = g_Controls[g_Stats.replayPort[i]].controlStickAngle;
+        frame->pad[i].buttonInput = g_Controls[g_Stats.replayPort[i]].buttonInput & (u16)~INPUT_BUTTON_START;
+        frame->pad[i].newButtonInput = g_Controls[g_Stats.replayPort[i]].newButtonInput & (u16)~INPUT_BUTTON_START;
+        frame->pad[i].right_left = g_Controls[g_Stats.replayPort[i]].right_left;
+        frame->pad[i].up_down = g_Controls[g_Stats.replayPort[i]].up_down;
     }
     g_Stats.playFrameCounter++;
 }
 
 // .text:0x0007CF88 size:0x358 mapped:0x806BC01C
 void initializeReplayState(void) {
-    memcpy(STATS_AT(0x44), &g_GameLogic, sizeof(g_GameLogic));
-    memcpy(STATS_AT(0x19C), &g_BallsStrikesOuts, sizeof(g_BallsStrikesOuts));
-    memcpy(STATS_AT(0x1C0), &g_Scores, sizeof(g_Scores));
-    memcpy(STATS_AT(0x288), &g_Ball, sizeof(g_Ball));
-    memcpy(STATS_AT(0x1E80), &g_Pitcher, sizeof(g_Pitcher));
-    memcpy(STATS_AT(0x1FF8), &g_Batter, sizeof(g_Batter));
-    memcpy(STATS_AT(0x20A8), &g_AiLogic, sizeof(g_AiLogic));
-    memcpy(STATS_AT(0x2164), &g_FieldingLogic, sizeof(g_FieldingLogic));
-    memcpy(STATS_AT(0x22B4), &g_RunningLogic, sizeof(g_RunningLogic));
-    memcpy(STATS_AT(0x22D4), g_Fielders, sizeof(g_Fielders));
-    memcpy(STATS_AT(0x387C), g_Runners, sizeof(g_Runners));
-    memcpy(STATS_AT(0x416C), BatterStats_P1_P2, sizeof(BatterStats_P1_P2));
-    memcpy(STATS_AT(0x4418), PitcherStats_P1_P2, sizeof(PitcherStats_P1_P2));
-    memcpy(STATS_AT(0x3DCC), us80893314, 6);
-    memcpy(STATS_AT(0x3DD2), us80893310, 4);
-    memcpy(STATS_AT(0x3DD6), lbl_3_common_bss_32220, 0xE);
-    memcpy(STATS_AT(0x3DE4), g_UnkThrowing_31ACC, 0x14);
-    memcpy(STATS_AT(0x3DF8), g_UnkAnimation_31EAC, 0x2F4);
-    memcpy(STATS_AT(0x40EC), g_RunnerAnimSlots, 0x80);
+    memcpy(PLAY_START(gameLogic), &g_GameLogic, sizeof(g_GameLogic));
+    memcpy(PLAY_START(ballsStrikesOuts), &g_BallsStrikesOuts, sizeof(g_BallsStrikesOuts));
+    memcpy(PLAY_START(scores), &g_Scores, sizeof(g_Scores));
+    memcpy(PLAY_START(ball), &g_Ball, sizeof(g_Ball));
+    memcpy(PLAY_START(pitcher), &g_Pitcher, sizeof(g_Pitcher));
+    memcpy(PLAY_START(batter), &g_Batter, sizeof(g_Batter));
+    memcpy(PLAY_START(aiLogic), &g_AiLogic, sizeof(g_AiLogic));
+    memcpy(PLAY_START(fieldingLogic), &g_FieldingLogic, sizeof(g_FieldingLogic));
+    memcpy(PLAY_START(runningLogic), &g_RunningLogic, sizeof(g_RunningLogic));
+    memcpy(PLAY_START(fielders), g_Fielders, sizeof(g_Fielders));
+    memcpy(PLAY_START(runners), g_Runners, sizeof(g_Runners));
+    memcpy(PLAY_START(batterStats), BatterStats_P1_P2, sizeof(BatterStats_P1_P2));
+    memcpy(PLAY_START(pitcherStats), PitcherStats_P1_P2, sizeof(PitcherStats_P1_P2));
+    memcpy(PLAY_START(us80893314), us80893314, 6);
+    memcpy(PLAY_START(us80893310), us80893310, 4);
+    memcpy(PLAY_START(batterAnim), g_BatterAnimState, 0xE);
+    memcpy(PLAY_START(unkThrowing), g_UnkThrowing_31ACC, 0x14);
+    memcpy(PLAY_START(unkAnimation), g_UnkAnimation_31EAC, 0x2F4);
+    memcpy(PLAY_START(runnerAnimSlots), g_RunnerAnimSlots, 0x80);
     g_Stats.playFrameCounter = 0;
     g_Stats.atBatPitchThrown = 1;
     g_Stats.replayPending = 0;
     g_Stats._003B = 0;
-    g_Stats.replayReason = 0;
+    g_Stats.replayReason = REPLAY_REASON_NONE;
     g_Stats.replayArg = 0;
     g_Stats._003E = 1;
     g_Stats._003A = 0;
     g_Stats.prevAtBatResult = 0;
-    g_Stats.replayPort[0] = g_GameLogic.teams[0];
-    g_Stats.replayPort[1] = g_GameLogic.teams[1];
+    g_Stats.replayPort[0] = g_GameLogic.teamPort[0];
+    g_Stats.replayPort[1] = g_GameLogic.teamPort[1];
     recordReplayInputs_init();
     copyAnimationStructures();
-    if (((ReplayCameraTarget*)hugeAnimStruct.objects[9]) != NULL) {
-        g_Stats._0034 = ((ReplayCameraTarget*)hugeAnimStruct.objects[9])->_68;
+    if (BATTER_ANIM_OBJ != NULL) {
+        g_Stats._0034 = BATTER_ANIM_OBJ->framesLeft;
     }
-    updateStadiumObjCollision();
-    resetSomeStruct();
+    saveStadiumObjectsForReplay();
+    camera_resetPlayMarks();
 }
 
 // .text:0x0007CE90 size:0xF8 mapped:0x806BBF24
@@ -198,14 +194,14 @@ void lastPlayStats(void) {
         return;
     }
     g_Stats.atBatPitchThrown = 0;
-    g_Stats._0028 = g_Stats.playFrameCounter;
-    g_Stats.homeTeamScore = g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total;
-    g_Stats._002C = g_Scores._A0;
-    g_Stats._002E = g_Scores._C2;
-    g_Stats.awayTeamScore = g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total;
+    g_Stats.recordedFrames = g_Stats.playFrameCounter;
+    g_Stats.battingTeamScore = g_Scores.scores[g_GameLogic.battingTeamIsHome].total;
+    g_Stats.battingTeamScoreAtStartOfPlay = g_Scores.battingTeamScoreAtStartOfPlay;
+    g_Stats.runsScoredThisPlay = g_Scores.runsScoredThisPlay;
+    g_Stats.fieldingTeamScore = g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total;
     if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
-        g_Stats._002E = g_RunningLogic.nOffensivePlayersAtStartOfPlay;
-        g_Stats.homeTeamScore = g_Scores._A0 + g_RunningLogic.nOffensivePlayersAtStartOfPlay;
+        g_Stats.runsScoredThisPlay = g_RunningLogic.nOffensivePlayersAtStartOfPlay;
+        g_Stats.battingTeamScore = g_Scores.battingTeamScoreAtStartOfPlay + g_RunningLogic.nOffensivePlayersAtStartOfPlay;
     }
     g_Stats.hitVerticalAngle = g_Ball.Hit_VerticalAngle;
     g_Stats.hitHorizontalAngle = g_Ball.Hit_HorizontalAngle;

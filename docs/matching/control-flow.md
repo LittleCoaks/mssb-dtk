@@ -41,7 +41,7 @@ Source shapes for if/else, switch, return, goto and loop code that change the bl
 - Compares whose results nothing reads → a static inline that gives the same value on both paths
 
 ### Target has `bne body; b end` for the second of two early-return tests → one `if (a || b) return;`
-Two separate `if (x == NULL) return;` statements compile to two `beq end`. The combined `if (set == NULL || set->entries == NULL) return;` keeps the shared return block: `beq end` for the first test, `bne body; b end` for the second (fn_80024FA4).
+Two separate `if (x == NULL) return;` statements compile to two `beq end`. The combined `if (set == NULL || set->entries == NULL) return;` keeps the shared return block: `beq end` for the first test, `bne body; b end` for the second (applyMorphTrack).
 
 For a loop, check the branch to the increment separately. A plain `continue` after the combined guard gives one `beq next` in minigameCharSelectUpdate (99.93%). A ternary that records the confirmation flag before the `continue` keeps `bne body; b next` (100%). The compiler removes the assignment itself. Several ternaries give the same bytes. The extra jump identifies the block, but cannot identify the original expression.
 seen: main/main/model/actor_util, game/game/minigame/minigame_framework
@@ -52,10 +52,10 @@ The right order is not fixed. Default first helped one switch, and ascending ord
 seen: menus/menus/main_menu/main_menu, game/game/minigame/barrel_batter, game/game/minigame/bobomb_derby, main/main/effects/foot_effect, and 20 more
 
 ### Compare ladder on a state, mode or probe value → switch on that value
-The target dispatches on the value through a jump table or a binary-search compare tree. An if/else or if/else-if ladder on the same value builds a different tree. Measured: `switch (*state)` on a u8 went from 24.6% to 97.27%, `switch (diskReadState)` from 86.21% to 92.26%, and a 0/1/2 mode dispatch from nested if/else at 68.20% to 100%.
+The target dispatches on the value through a jump table or a binary-search compare tree. An if/else or if/else-if ladder on the same value builds a different tree. Measured: `switch (*state)` on a u8 went from 24.6% to 97.27%, `switch (uiContainerLoadStep)` from 86.21% to 92.26%, and a 0/1/2 mode dispatch from nested if/else at 68.20% to 100%.
 When the target has a range, write the range as stacked case labels, such as `case 1:` to `case 9:`. A switch whose case 1 falls into case 2 scored 84.61%, so use fall-through only where the target shows it.
 A two-value u8 step read as `cmpwi 1; beq case1; bge exit; cmpwi 0; bge case0; b exit` is `switch (step) { case 0: ... case 1: ... }`; an `if (step != 1) { if (step >= 2) return; ... }` ladder lost the extra `bge`/`b` pair and scored 73.55, the switch 97.4.
-Check for a documented status that requires no action. In `MovDecodeThread`, `fn_800AF1A8` can return 1 to retry. An explicit `case 1: break;` makes the first comparison test 2. Omitting the case makes it test 3.
+Check for a documented status that requires no action. In `MovDecodeThread`, `movie_decodePacket` can return 1 to retry. An explicit `case 1: break;` makes the first comparison test 2. Omitting the case makes it test 3.
 seen: main/main/movie/movie, game/game/stadium/sta_c2, main/main/mcard/mcard_scene, game/game/fielding/fielder, main/main/ui/spani_default, main/main/frontend/start_game, and 8 more
 
 ### Dense case set expected as a jump table → plain switch with the same dense values
@@ -87,7 +87,7 @@ seen: main/main/movie/movie, game/game/fielding/fielder, game/game/baserunning/r
 
 ### Switch compare tree or jump table has the wrong shape → add or drop empty case labels
 An empty `case N: break;` changes the compare tree. Empty labels for skipped values force a linear compare chain, while a sparse set (real cases plus the boundary) gives a jump table. Listing every intermediate value turned a jump table into a chain. Cases 0 to 7 with empty breaks for 1, 3, 4 and 0x25 matched a 15-function group.
-An extra leaf hurts: the target had 6 as the only label between 5 and 0x25, so an extra `case 7:` cost two functions. Removing it took both from 98.89% to 100%. An empty `case 0x25: break;` at the end of a switch is dropped, so group it with the other no-op labels. Root of a unit switch was wrong without empty `case 4`. A stray empty `case 3:` beside `case 1:` added one compare to the tree; dropping it took fn_2_34F6C from 95.62% to 100%.
+An extra leaf hurts: the target had 6 as the only label between 5 and 0x25, so an extra `case 7:` cost two functions. Removing it took both from 98.89% to 100%. An empty `case 0x25: break;` at the end of a switch is dropped, so group it with the other no-op labels. Root of a unit switch was wrong without empty `case 4`. A stray empty `case 3:` beside `case 1:` added one compare to the tree; dropping it took difficultyUnlockPopup_updateElement196 from 95.62% to 100%.
 In `fn_2_978`, keep separate breaks for 2 and 8. Let 3 through 6 take the default. All six reach the same store. Grouping 2 through 6 generates a comparison tree. Check both ten-entry tables after the roster descriptor at `.data+0xC8`. The inlined copy in `fn_2_794` uses `0xD8` and `fn_2_978` uses `0x100`.
 In `decideScoutFlagMission`, the compare against 6 marks the end of a range. Group cases 1 through 5 under one `break`. Let 6 and 7 take the default. This emits `cmpwi r0,6`, `bge`, then `b`. Both branches reach the same return. Grouping 6 and 7 instead removes the compare. Case 6 alone emits `beq`.
 seen: menus/menus/system/menu_boot, menus/menus/challenge/challenge_board, menus/menus/records/records_screen (former text_5E84C and text_636A4), menus/challenge/challenge_window_ui, menus/challenge/text_33E70, and 4 more
@@ -96,7 +96,7 @@ seen: menus/menus/system/menu_boot, menus/menus/challenge/challenge_board, menus
 MWCC does not tail-merge duplicate blocks. A shared bool for two arms stayed at 67.78%. Copying the release block into each arm gave 73.04%, and nesting each guard around its copy gave 79.23%. Four record-block copies in the target, one per branch, moved from 39.06 to 69.14 with a macro per branch.
 The same holds for a call: a shared `configureDisplayCopy()` after an if/else scored 48.73, and writing the call in each branch scored 77.34. Hand-unrolling a 6-iteration loop regressed one function from 36.1% to 24.7%, so apply this to branch arms only. Collapsing identical arms lost points in one function and gained in another, so measure.
 A loop that copies the same fields to `table[a]` in one arm and `table[i]` in the other (target: a ctr loop, the `[i]` arm via a strength-reduced pointer, the `[a]` arm rematerialising the base) needs both copies written out; selecting a destination pointer with a ternary or a `port` local first scored 73.55 and 85.16 against 100.
-Switch labels work the same way: `case 2: case 0x11: helper(); break;` gives one body, while the target's jump table sends the two labels to two copies. Writing `helper(); break;` under each label took fn_2_648CC from 63.09 to 93.34.
+Switch labels work the same way: `case 2: case 0x11: helper(); break;` gives one body, while the target's jump table sends the two labels to two copies. Writing `helper(); break;` under each label took records_updateRankingRowPanel from 63.09 to 93.34.
 seen: game/game/fielding/fielder, menus/menus/main_menu/main_menu, main/main/graphics/graphic, main/main/team_management/scout_flag_menu, main/main/frontend/start_game, and 6 more
 
 ### Identical return blocks merge into one → switch with a case and a default
@@ -143,7 +143,7 @@ Compare pairs written less-than first gave a register order the target does not 
 seen: game/game/minigame/chain_chomp_sprint, main/main/effects/dust_window_effect, text/text_draw_conditional, game/game/fielding/fielder, and 4 more
 
 ### Branch op is inverted (beq vs bne, blt vs bge) → invert the if and check the logic
-Inverting `if (x != 0) {A} else {B}` to the target's sense fixed the block order (fn_1_20640: 91.76% to 95.62%). In one function the wrong sense was a real logic bug, so a branch-op mismatch can mean a wrong condition, not only a wrong layout. The target's `x < 1` as `cmpwi r3,0; bgt` means the source is `x <= 0`, and swapping the if/else bodies matched two other functions.
+Inverting `if (x != 0) {A} else {B}` to the target's sense fixed the block order (texTest_setupTevStages: 91.76% to 95.62%). In one function the wrong sense was a real logic bug, so a branch-op mismatch can mean a wrong condition, not only a wrong layout. The target's `x < 1` as `cmpwi r3,0; bgt` means the source is `x <= 0`, and swapping the if/else bodies matched two other functions.
 seen: debug/debug/test_scenes, game/game/minigame/bobomb_derby, game/game/stadium/sta_c5, and 2 more
 
 ### Bool from a compare has the wrong idiom → assign a default, then override; test both polarities
@@ -169,7 +169,7 @@ seen: game/game/fielding/fielder, game/game/fielding/fielder_ai, menus/menus/cap
 
 ### Field or call re-tested without reload in the target → flat if/else-if, or re-read the global
 Where the target re-tests a field with no reload (`cmplwi r3,0; bne`), nested if/else or a fresh reload gave spurious DELETE, REPLACE and INSERT rows. Flattening the first two arms moved fn_3_40D88 from 95.36% to 100%. Nested ifs where the target has an else-if chain scored 81.37%, plain `else if` 97.20%, and `else if` with explicit guards on the last arms 99.07%.
-Calls in one condition hoist badly. `fn_2_68670(0) == 1 && fn_2_68690(0) == idx` matched only after both values were read into locals inside the `if`.
+Calls in one condition hoist badly. `mapActor_isTalking(0) == 1 && mapActor_getNearbyHost(0) == idx` matched only after both values were read into locals inside the `if`.
 seen: game/game/fielding/fielder, game/game/baserunning/runner, menus/menus/challenge/challenge_map_actors, and 1 more
 
 ### Success path or shared tail in the wrong place → move it to the target's position and goto into it
@@ -214,16 +214,16 @@ Inside `if (a != K) { ... }`, the target's `x == K` test branches with `bne L`, 
 seen: main/main/frontend/File_0x80049878
 
 ### Function already right sits just under 100 on a jump-table relocation → an earlier function in the unit is missing its switch (objdiff pairs tables by order)
-objdiff pairs a unit's jump tables in order, so one function written as an if-chain where the target has a switch shifts every later pairing. In text_60F7C, fn_2_63570 sat at 99.81 on its table relocation and reached 100 once fn_2_623AC above it got its switch.
+objdiff pairs a unit's jump tables in order, so one function written as an if-chain where the target has a switch shifts every later pairing. In text_60F7C, fn_2_63570 sat at 99.81 on its table relocation and reached 100 once records_updateRankingGrade above it got its switch.
 seen: menus text_60F7C
 
 ### Return-only loop one blr too long, 4-byte blr symbol after it → the blr is its epilogue: delete the stub
-MWCC puts an unreachable `blr` after a `for (;;)` loop whose only exits are `return`s inside it. dtk split that byte off as its own 4-byte function, so the draft carried an empty stub for it and came out 4 bytes long per function (objdiff "extra trailing blr", 97-98%). Deleting the three stubs and adding 4 to each function's size in symbols.txt took fn_2_512C0, fn_2_513E8 and fn_2_51470 to 100% and the Matching link to `4 files OK`. First check that nothing references the stub symbol.
+MWCC puts an unreachable `blr` after a `for (;;)` loop whose only exits are `return`s inside it. dtk split that byte off as its own 4-byte function, so the draft carried an empty stub for it and came out 4 bytes long per function (objdiff "extra trailing blr", 97-98%). Deleting the three stubs and adding 4 to each function's size in symbols.txt took menuMessage_countGlyphs, fn_2_513E8 and menuMessage_getStringWidth to 100% and the Matching link to `4 files OK`. First check that nothing references the stub symbol.
 Also check a loop with a preheader after the normal return. In menus.rel,
 the branch at 0x4A060 jumps back to 0x49FCC. The compiler still emits a final
 `blr` at 0x4A064. Check direct branches and REL relocations before removing a
 stub. Compare the compiled bytes to the two adjacent retail ranges.
-For `fn_2_49F7C`, all 0xEC bytes match. The next function starts at 0x4A068.
+For `glyphStrInsert`, all 0xEC bytes match. The next function starts at 0x4A068.
 seen: menus challenge/challenge_message, menus/menus/challenge/rep_08E8
 
 ### Compares whose results nothing reads → a static inline that gives the same value on both paths

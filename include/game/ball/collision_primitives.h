@@ -36,8 +36,8 @@ typedef struct _TriangleCollisionStruct {
     /*0x00*/ Mtx mtx1;
     /*0x30*/ Mtx mtx2;
     /*0x60*/ Vec normal;
-    /*0x6C*/ f32 distance; // unsure
-    /*0x70*/ f32 collisionDistance; // unsure
+    /*0x6C*/ f32 distance; // length of the tested segment; not read
+    /*0x70*/ f32 collisionDistance; // to the nearest hit so far
     /*0x74*/ E(u16, BALL_COLLISION_TYPE) collisionType;
 } TriangleCollisionStruct; // size: 0x78
 
@@ -54,7 +54,7 @@ typedef struct _TriangleGroup {
     /*0x04*/ CollisionTriangle tris[];
 } TriangleGroup; // size: at least 4, expandable
 
-extern UNK_StadiumCollision g_UNK_StadiumDetails; 
+extern UNK_StadiumCollision g_StadiumDetails; 
 
 typedef enum _BALL_COLLISION_TYPE {
     BALL_COLLISION_TYPE_NONE,

@@ -4,28 +4,28 @@
 #include "main/text/text.h"
 #include "main/system/system_state.h"
 
-extern DrawingSceneStruct* lbl_803CBD30;
+extern DrawingSceneStruct* demoOverlayScene;
 
 void endDemo(void) {
-    removeGraphicsElementFromScene(lbl_803CBD30);
-    lbl_803CBD30 = NULL;
-    lbl_80366158.demoState = 2;
+    removeGraphicsElementFromScene(demoOverlayScene);
+    demoOverlayScene = NULL;
+    g_System.demoState = DEMO_STATE_ENDED;
 }
 
 #define SCENE_RECORD(scene, n) ((UIRecord*)graphicsRelatedArray[((MenuScene*)(scene))->firstHandle + (n)].object)
 
-void fn_80069AD4(void) {
-    if (lbl_80366158.demoState == 2) {
+void demoOverlay_removeWhenEnded(void) {
+    if (g_System.demoState == DEMO_STATE_ENDED) {
         removeCurrentDrawingItem();
     }
 }
 
-void fn_80069B08(void) {
+void demoOverlay_showWhenRunning(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
-    if (lbl_80366158.demoState != 0) {
+    if (g_System.demoState != DEMO_STATE_NONE) {
         SCENE_RECORD(item, 0)->frame = 0;
         SCENE_RECORD(item, 0)->flags |= UI_FLAG_VISIBLE;
-        currentDrawingItem->func = fn_80069AD4;
+        currentDrawingItem->func = demoOverlay_removeWhenEnded;
     }
 }

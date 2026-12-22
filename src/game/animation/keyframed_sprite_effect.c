@@ -5,6 +5,7 @@
 #include "Dolphin/mtx.h"
 #include "Dolphin/gx.h"
 #include "header_rep_data.h"
+#include "game/animation/scene_fx.h"
 
 // A 16-frame keyframed sprite effect drawn through scene_effects' sprite-
 // animation player (spriteAnim_draw) with a custom node evaluator (scale X/Y,
@@ -41,7 +42,7 @@ typedef struct SpriteFxState {
 } SpriteFxState;
 
 // Animation keys for the node channels below (0xC bytes each).
-static u32 lbl_3_data_17898[0x228 / 4] = {
+static u32 spriteFxKeys[0x228 / 4] = {
     0x3F800000, 0x3F000000, 0x10000101,
     0x40000000, 0x00000000, 0x000E0000,
     0x3F800000, 0x3F800000, 0x10000101,
@@ -89,44 +90,43 @@ static u32 lbl_3_data_17898[0x228 / 4] = {
     0x3F800000, 0x3F800000, 0x10000001,
     0x00000000, 0x00000000, 0x00100000,
 };
-static SpriteFxNode lbl_3_data_17AC0 = {
+static SpriteFxNode spriteFxNode = {
     -1.0f, -0.5f, 1.0f, 1.0f,
     0, 0,
     {
-        (SpriteFxKey*)&lbl_3_data_17898[0],
-        (SpriteFxKey*)&lbl_3_data_17898[6],
-        (SpriteFxKey*)&lbl_3_data_17898[30],
+        (SpriteFxKey*)&spriteFxKeys[0],
+        (SpriteFxKey*)&spriteFxKeys[6],
+        (SpriteFxKey*)&spriteFxKeys[30],
         NULL,
         NULL,
-        (SpriteFxKey*)&lbl_3_data_17898[90],
-        (SpriteFxKey*)&lbl_3_data_17898[42],
-        (SpriteFxKey*)&lbl_3_data_17898[111],
+        (SpriteFxKey*)&spriteFxKeys[90],
+        (SpriteFxKey*)&spriteFxKeys[42],
+        (SpriteFxKey*)&spriteFxKeys[111],
     },
     { 2, 3, 2, 0, 0, 1, 1, 3 },
     { 0 },
 };
-static SpriteFxObj lbl_3_data_17B04[5] = {
-    { &lbl_3_data_17AC0, NULL, 0x11, { 0, 0, 0, 1 }, 16.0f, 0.0f },
-    { &lbl_3_data_17AC0, NULL, 0x11, { 0, 0, 0, 1 }, 16.0f, 0.0f },
-    { &lbl_3_data_17AC0, NULL, 0x12, { 0, 0, 0, 1 }, 16.0f, 0.0f },
-    { &lbl_3_data_17AC0, NULL, 0x12, { 0, 0, 0, 1 }, 16.0f, 0.0f },
+static SpriteFxObj spriteFxObjects[5] = {
+    { &spriteFxNode, NULL, 0x11, { 0, 0, 0, 1 }, 16.0f, 0.0f },
+    { &spriteFxNode, NULL, 0x11, { 0, 0, 0, 1 }, 16.0f, 0.0f },
+    { &spriteFxNode, NULL, 0x12, { 0, 0, 0, 1 }, 16.0f, 0.0f },
+    { &spriteFxNode, NULL, 0x12, { 0, 0, 0, 1 }, 16.0f, 0.0f },
     { 0 },
 };
 static u32 lbl_3_data_17B7C = 0xFF;
-static u8 lbl_3_data_17B80 = 1;
-static f32 lbl_3_data_17B84[5] = { 4.0f, 2.0f, 1.0f, 0.9f, 0.0f };
+static u8 spriteFxIgnoreDepth = 1;
+static f32 spriteFxScales[5] = { 4.0f, 2.0f, 1.0f, 0.9f, 0.0f };
 
 
-extern struct { void* base; void* texture; } g_SceneEffects;
 extern void getParticleViewMtx(Mtx out);
 
 // MWCC lays .bss out in reverse declaration order, so the phase byte (0x9F34) is declared first.
-static u8 lbl_3_bss_9F34;
-static SpriteFxState lbl_3_bss_9F20;
+static u8 spriteFxPhase;
+static SpriteFxState spriteFxState;
 #define HUD_PHASE(state) (((u8*)(state))[0x14])
 
 void keyframedSpriteEffect_stop(void) {
-    lbl_3_bss_9F34 = 2;
+    spriteFxPhase = 2;
 }
 
 f32 keyframedSpriteEffect_evalNode(SpriteFxNode* node, int frame, Mtx out, f32 t) {
@@ -165,7 +165,7 @@ f32 keyframedSpriteEffect_evalNode(SpriteFxNode* node, int frame, Mtx out, f32 t
 
 BOOL keyframedSpriteEffect_draw(void) {
     Mtx scale;
-    SpriteFxState* state = &lbl_3_bss_9F20;
+    SpriteFxState* state = &spriteFxState;
     Mtx local = {
         { 1.0f, 0.0f, 0.0f, 0.0f },
         { 0.0f, 1.0f, 0.0f, 0.0f },
@@ -189,19 +189,19 @@ BOOL keyframedSpriteEffect_draw(void) {
     }
     getParticleViewMtx(view);
     PSMTXConcat(view, local, view);
-    s = lbl_3_data_17B84[state->index];
+    s = spriteFxScales[state->index];
     PSMTXScale(scale, s, s, s);
     PSMTXConcat(view, scale, view);
-    active = lbl_3_data_17B80;
+    active = spriteFxIgnoreDepth;
     idx = state->index;
-    lbl_3_data_17B04[idx].time = state->time;
-    lbl_3_data_17B04[idx].textures = &g_SceneEffects.texture;
+    spriteFxObjects[idx].time = state->time;
+    spriteFxObjects[idx].textures = (void**)&g_SceneEffects.texture;
     if (active != 0) {
         GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
     }
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
-    spriteAnim_draw((HudObj*)&lbl_3_data_17B04[state->index], view, &state->origin, (HudEvalFn)keyframedSpriteEffect_evalNode);
-    if (lbl_3_data_17B80 != 0) {
+    spriteAnim_draw((HudObj*)&spriteFxObjects[state->index], view, &state->origin, (HudEvalFn)keyframedSpriteEffect_evalNode);
+    if (spriteFxIgnoreDepth != 0) {
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     }
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);

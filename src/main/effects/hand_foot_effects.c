@@ -1,8 +1,12 @@
 #include "main/effects/hand_foot_effects.h"
 #include "main/effects/File_0x8004ac00.h"
+#include "main/effects/dust.h"
+#include "main/effects/particle_effects.h"
 #include "main/effects/File_0x8004ad54.h"
 #include "game/ball/collision_primitives.h"
 #include "Dolphin/mtx.h"
+#include "main/model/character_model.h"
+#define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
 #include "main/model/File_0x8001b80c.h"
 #include "static/UnknownHomes_Static.h"
@@ -10,30 +14,22 @@
 
 // 0x8004ABD8-0x8004B284: one translation unit by its .sdata/.sbss/.sdata2/.data
 // (docs/splits.md, 2026-11-21): the former effects/hand_foot_effects.c, File_0x8004ac00.c
-// and File_0x8004ad54.c plus fn_8004ACC4 ... resetEffectState.
-
-/* Effect-spawn parameters the foot / hand effects patch before spawning. */
-typedef struct HandEffectParams {
-    /* 0x00 */ u32 texture;
-    /* 0x04 */ u32 _04[15];
-    /* 0x40 */ u32 color;
-    /* 0x44 */ u32 _44[3];
-} HandEffectParams; // size 0x50
+// and File_0x8004ad54.c plus takeDryBonesHitByPitch ... resetEffectState.
 
 typedef void (*HandEffectFn)();
 
-void fn_8004B284();
-void fn_8004BEB0();
-void fn_8004C510();
-void fn_8004C5F8();
-void fn_80062C60();
-void fn_80062E6C();
-void fn_8004C19C(fn_80024C6C_s* obj, int arg1, int arg2, f32 frame);
-void fn_8006C444();
-void fn_8006C3F8();
-void fn_8004ACF4(fn_80024C6C_s* obj, int arg1, int arg2, f32 frame);
+void spawnSlideDust();
+void spawnOnFireEffect();
+void hitByPitchEffect();
+void spawnFootstepDust();
+void flareBurstEffect();
+void runCharacterAnimEffect();
+void spawnMontyMoleDust(CharacterModel* obj, int arg1, int arg2, f32 frame);
+void runAnimEventOneShotHook();
+void runAnimEventLoopHook();
+void batterHitByPitchEffect(CharacterModel* obj, int arg1, int arg2, f32 frame);
 
-s16 lbl_800FB798[54] = {
+s16 baseSlideDustStartFrames[54] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -41,7 +37,7 @@ s16 lbl_800FB798[54] = {
     0, 0, 0, 0, 0, 0,
 };
 
-s16 lbl_800FB804[54] = {
+s16 baseSlideDustEndFrames[54] = {
     28, 20, 36, 27, 14, 24, 28, 24, 24, 29, 16, 19,
     29, 29, 25, 30, 26, 28, 29, 20, 30, 28, 28, 28,
     30, 30, 30, 20, 34, 29, 29, 29, 29, 30, 30, 30,
@@ -49,7 +45,7 @@ s16 lbl_800FB804[54] = {
     26, 26, 26, 26, 20, 20,
 };
 
-s16 lbl_800FB870[54] = {
+s16 bodyCheckSlideDustStartFrames[54] = {
     20, 20, 20, 25, 5, 6, 14, 14, 14, 21, 8, 14,
     20, 22, 99, 22, 22, 17, 13, 20, 16, 6, 6, 6,
     9, 9, 9, 4, 31, 22, 22, 22, 22, 14, 14, 14,
@@ -57,7 +53,7 @@ s16 lbl_800FB870[54] = {
     20, 20, 20, 20, 4, 4,
 };
 
-s16 lbl_800FB8DC[54] = {
+s16 bodyCheckSlideDustEndFrames[54] = {
     32, 32, 27, 30, 13, 13, 32, 19, 19, 35, 29, 20,
     40, 33, 99, 40, 39, 27, 28, 33, 23, 22, 22, 22,
     26, 26, 26, 20, 47, 33, 33, 33, 33, 25, 25, 25,
@@ -65,7 +61,7 @@ s16 lbl_800FB8DC[54] = {
     32, 32, 32, 32, 20, 20,
 };
 
-s16 lbl_800FB948[54] = {
+s16 homeOrBackSlideDustStartFrames[54] = {
     18, 12, 30, 20, 7, 7, 20, 3, 3, 21, 4, 12,
     21, 21, 10, 23, 20, 20, 18, 1, 21, 9, 9, 9,
     9, 9, 9, 5, 29, 21, 21, 21, 21, 21, 21, 21,
@@ -73,7 +69,7 @@ s16 lbl_800FB948[54] = {
     20, 20, 20, 20, 5, 5,
 };
 
-s16 lbl_800FB9B4[54] = {
+s16 homeOrBackSlideDustEndFrames[54] = {
     28, 20, 36, 27, 14, 24, 28, 24, 24, 29, 16, 19,
     29, 29, 25, 30, 26, 28, 29, 20, 30, 28, 28, 28,
     30, 30, 30, 20, 34, 29, 29, 29, 29, 30, 30, 30,
@@ -81,7 +77,7 @@ s16 lbl_800FB9B4[54] = {
     26, 26, 26, 26, 20, 20,
 };
 
-s16 lbl_800FBA20[54] = {
+s16 slidingCatchThrowDustStartFrames[54] = {
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
@@ -89,7 +85,7 @@ s16 lbl_800FBA20[54] = {
     99, 99, 99, 99, 99, 99,
 };
 
-s16 lbl_800FBA8C[54] = {
+s16 slidingCatchThrowDustEndFrames[54] = {
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
@@ -97,7 +93,7 @@ s16 lbl_800FBA8C[54] = {
     99, 99, 99, 99, 99, 99,
 };
 
-s16 lbl_800FBAF8[54] = {
+s16 slidingCatchDustStartFrames[54] = {
     10, 10, 14, 13, 13, 13, 99, 10, 10, 3, 10, 10,
     11, 9, 99, 9, 10, 10, 10, 10, 11, 10, 10, 10,
     10, 10, 10, 10, 9, 9, 9, 9, 9, 99, 99, 99,
@@ -105,7 +101,7 @@ s16 lbl_800FBAF8[54] = {
     10, 10, 10, 10, 10, 10,
 };
 
-s16 lbl_800FBB64[54] = {
+s16 slidingCatchDustEndFrames[54] = {
     30, 30, 28, 30, 30, 28, 25, 27, 27, 30, 28, 28,
     20, 25, 99, 25, 28, 23, 28, 28, 25, 30, 30, 30,
     30, 30, 30, 22, 25, 25, 25, 25, 25, 99, 99, 99,
@@ -113,7 +109,7 @@ s16 lbl_800FBB64[54] = {
     30, 30, 30, 30, 22, 22,
 };
 
-s16 lbl_800FBBD0[54] = {
+s16 skidDustStartFrames[54] = {
     12, 14, 8, 9, 9, 14, 12, 15, 15, 13, 12, 10,
     17, 99, 21, 22, 21, 14, 13, 13, 15, 9, 9, 9,
     9, 9, 9, 6, 27, 21, 21, 21, 21, 13, 13, 13,
@@ -121,7 +117,7 @@ s16 lbl_800FBBD0[54] = {
     12, 12, 12, 12, 6, 6,
 };
 
-s16 lbl_800FBC3C[54] = {
+s16 skidDustEndFrames[54] = {
     15, 22, 13, 12, 13, 22, 15, 22, 22, 16, 19, 13,
     45, 99, 28, 22, 25, 27, 22, 21, 20, 10, 10, 10,
     14, 14, 14, 11, 30, 28, 28, 28, 28, 25, 25, 25,
@@ -129,7 +125,7 @@ s16 lbl_800FBC3C[54] = {
     15, 15, 15, 15, 11, 11,
 };
 
-s16 lbl_800FBCA8[54] = {
+s16 onFireStartFrames[54] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -137,7 +133,7 @@ s16 lbl_800FBCA8[54] = {
     0, 0, 0, 0, 0, 0,
 };
 
-s16 lbl_800FBD14[54] = {
+s16 onFireEndFrames[54] = {
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
@@ -145,7 +141,7 @@ s16 lbl_800FBD14[54] = {
     99, 99, 99, 99, 99, 99,
 };
 
-s16 lbl_800FBD80[54] = {
+s16 hitByPitchFallFrames[54] = {
     22, 56, 99, 55, 28, 17, 50, 16, 29, 99, 35, 65,
     30, 41, 47, 19, 15, 35, 38, 16, 40, 12, 12, 12,
     13, 13, 13, 16, 18, 41, 41, 41, 41, 36, 36, 36,
@@ -153,7 +149,7 @@ s16 lbl_800FBD80[54] = {
     6, 6, 6, 6, 16, 16,
 };
 
-u8 lbl_800FBDEC[0x75] = {
+u8 animEffectTypes[0x75] = {
     11, 11, 11, 11, 11, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
     1, 11, 11, 11, 11, 11, 11, 11, 11, 11, 0, 0, 4, 11, 11, 11,
     11, 11, 3, 11, 4, 8, 11, 11, 5, 5, 5, 5, 5, 3, 3, 3,
@@ -164,46 +160,43 @@ u8 lbl_800FBDEC[0x75] = {
     11, 11, 11, 11, 11,
 };
 
-HandEffectFn lbl_800FBE64[11] = {
-    fn_8004B284,
-    fn_8004BEB0,
-    fn_8004C510,
-    fn_8004C5F8,
-    fn_80062C60,
-    fn_80062E6C,
-    (HandEffectFn)fn_8004C19C,
-    fn_8006C444,
-    fn_8006C3F8,
-    (HandEffectFn)fn_8004ACF4,
-    (HandEffectFn)newPitcherEnteringGame,
+HandEffectFn animEffectHandlers[11] = {
+    spawnSlideDust,
+    spawnOnFireEffect,
+    hitByPitchEffect,
+    spawnFootstepDust,
+    flareBurstEffect,
+    runCharacterAnimEffect,
+    (HandEffectFn)spawnMontyMoleDust,
+    runAnimEventOneShotHook,
+    runAnimEventLoopHook,
+    (HandEffectFn)batterHitByPitchEffect,
+    (HandEffectFn)pitcherTakesMoundEffect,
 };
 
-u32 lbl_800FBE90[5] = {0, 5, 40000, 128, 64};
+SkidMarkParams skidMarkParams = {NULL, 5, 40000, 128, 64};
 
-HandEffectParams lbl_800FBEA4 = {
-    0,
-    {4, 2, 80000, 30000, 78000, 50, 5, 109000, 101000, 0, 40, 0xC35000, 0x7A1200, 0, 0},
-    0xFFFFFF00,
-    {0, 75000, 0},
+ParticleBurstParams knockbackDustParamsData = {
+    NULL, 4, 2, 80000, 30000, 78000, 50, 5, 109000, 101000, 0, 40, 0xC35000, 0x7A1200, 0, 0, 0xFFFFFF00, 0, 75000, 0,
 };
 
-BOOL changesToZeroOnBlackTransitionScreen = TRUE;
-HandEffectParams* lbl_803CB84C = &lbl_800FBEA4;
+BOOL animEffectsEnabled = TRUE;
+ParticleBurstParams* knockbackDustParams = &knockbackDustParamsData;
 __declspec(section ".sdata") s32 lbl_803CB850[4] = {45, 0, 0, -1};
 
-void* lbl_803CBD0C;
-s32 lbl_803CBD08;
-s32 lbl_803CBD04;
+void* effectTexture;
+s32 peteyHitByPitchPending;
+s32 dryBonesHitByPitchPending;
 BOOL setHandOnFireAsPitcher;
-s32 lbl_803CBCFC;
-s32 lbl_803CBCF8;
+s32 marioHandFireStarted;
+s32 marioHandFireStartFrame;
 
-void Set_803cb848(BOOL value) {
-    changesToZeroOnBlackTransitionScreen = value;
+void setAnimEffectsEnabled(BOOL value) {
+    animEffectsEnabled = value;
 }
 
-s32 fn_8004ABE0(void) {
-    return lbl_803CBCFC;
+s32 getMarioHandFireStarted(void) {
+    return marioHandFireStarted;
 }
 
 BOOL marioHandOnFire_endFireAnimation(BOOL clear) {
@@ -216,216 +209,216 @@ BOOL marioHandOnFire_endFireAnimation(BOOL clear) {
 
 
 
-void newPitcherEnteringGame(fn_80024C6C_s* obj, int arg1, int arg2, f32 frame) {
-    if (lbl_80366158.animationsFrozen == 1) {
+void pitcherTakesMoundEffect(CharacterModel* obj, int arg1, int arg2, f32 frame) {
+    if (g_System.animationsFrozen == 1) {
         return;
     }
-    if (obj->_252 == 0) {
-        if (frame >= (f32)lbl_803CBCF8 && frame <= (f32)lbl_803CB850[0]) {
+    if (obj->charId == CHAR_ID_MARIO) {
+        if (frame >= (f32)marioHandFireStartFrame && frame <= (f32)lbl_803CB850[0]) {
             setHandOnFireAsPitcher = TRUE;
             if (frame == 0.5) {
-                lbl_803CBCFC = TRUE;
+                marioHandFireStarted = TRUE;
             } else {
-                lbl_803CBCFC = FALSE;
+                marioHandFireStarted = FALSE;
             }
         }
-    } else if (obj->_252 == 18) {
-        fn_8004C19C(obj, arg1, arg2, frame);
+    } else if (obj->charId == CHAR_ID_MONTY) {
+        spawnMontyMoleDust(obj, arg1, arg2, frame);
     }
 }
 
-extern u8 lbl_800FC0FC[][3];
-extern void fn_8002F1AC(Vec* pos, s32 id);
-extern void fn_8002F258(Vec* pos, s32 id, void* params);
-extern void fn_80030D88(Vec* pos, Vec* vec, void* params, s32 count);
+extern u8 surfaceDustColors[][3];
+extern void extendSkidMark(Vec* pos, s32 id);
+extern void spawnSkidMark(Vec* pos, s32 id, SkidMarkParams* params);
+extern void spawnParticleBurst(Vec* pos, Vec* dir, ParticleBurstParams* params, s32 groupType);
 
-s32 fn_8004ACC4(BOOL clear) {
-    s32 old = lbl_803CBD04;
+s32 takeDryBonesHitByPitch(BOOL clear) {
+    s32 old = dryBonesHitByPitchPending;
 
     if (clear) {
-        lbl_803CBD04 = 0;
+        dryBonesHitByPitchPending = 0;
     }
     return old;
 }
 
-s32 fn_8004ACDC(BOOL clear) {
-    s32 old = lbl_803CBD08;
+s32 takePeteyHitByPitch(BOOL clear) {
+    s32 old = peteyHitByPitchPending;
 
     if (clear) {
-        lbl_803CBD08 = 0;
+        peteyHitByPitchPending = 0;
     }
     return old;
 }
 
-void fn_8004ACF4(fn_80024C6C_s* obj, int arg1, int arg2, f32 frame) {
-    s8 state = obj->_252;
+void batterHitByPitchEffect(CharacterModel* obj, int arg1, int arg2, f32 frame) {
+    s8 charId = obj->charId;
 
-    switch (state) {
-    case 0x30:
-    case 0x31:
-    case 0x32:
-    case 0x33:
+    switch (charId) {
+    case CHAR_ID_DRYBONES_GRAY:
+    case CHAR_ID_DRYBONES_GREEN:
+    case CHAR_ID_DRYBONES_RED:
+    case CHAR_ID_DRYBONES_BLUE:
         if (frame < 0.5f) {
-            lbl_803CBD04 = 1;
+            dryBonesHitByPitchPending = 1;
         }
         break;
     }
-    lbl_800FBE64[2](obj, arg1, arg2, frame);
+    animEffectHandlers[2](obj, arg1, arg2, frame);
 }
 
-int stadiumCollisionRelated(STADIUM_ID stadiumID, int collisionType) {
+int getStadiumSurface(STADIUM_ID stadiumID, int collisionType) {
     int baseType = collisionType & 0x7F;
     int ret;
 
     switch (stadiumID) {
     case STADIUM_ID_MARIO_STADIUM:
         if (baseType == BALL_COLLISION_TYPE_GRASS) {
-            ret = 1;
+            ret = SURFACE_MARIO_GRASS;
         } else {
-            ret = 0;
+            ret = SURFACE_MARIO_GROUND;
         }
         break;
     case STADIUM_ID_BOWSERS_CASTLE:
-        ret = 5;
+        ret = SURFACE_CASTLE;
         break;
     case STADIUM_ID_WARIO_PALACE:
         if (baseType == BALL_COLLISION_TYPE_GRASS) {
-            ret = 11;
+            ret = SURFACE_WARIO_GRASS;
         } else {
-            ret = 10;
+            ret = SURFACE_WARIO_GROUND;
         }
         break;
     case STADIUM_ID_YOHSI_PARK:
         if (baseType == BALL_COLLISION_TYPE_GRASS) {
-            ret = 7;
+            ret = SURFACE_YOSHI_GRASS;
         } else {
-            ret = 6;
+            ret = SURFACE_YOSHI_GROUND;
         }
         break;
     case STADIUM_ID_PEACH_GARDEN:
         if (baseType == BALL_COLLISION_TYPE_WATER) {
-            ret = 4;
+            ret = SURFACE_PEACH_WATER;
         } else if (baseType == BALL_COLLISION_TYPE_GRASS) {
-            ret = 3;
+            ret = SURFACE_PEACH_GRASS;
         } else {
-            ret = 2;
+            ret = SURFACE_PEACH_GROUND;
         }
         break;
     case STADIUM_ID_DK_JUNGLE:
         if (baseType == BALL_COLLISION_TYPE_WATER) {
-            ret = 9;
+            ret = SURFACE_DK_WATER;
         } else {
-            ret = 8;
+            ret = SURFACE_DK_GROUND;
         }
         break;
     case STADIUM_ID_TOY_FIELD:
-        ret = 12;
+        ret = SURFACE_TOY_FIELD;
         break;
     default:
-        ret = 0;
+        ret = SURFACE_MARIO_GROUND;
         break;
     }
     return ret;
 }
 
 static inline void footEffect(s32 index) {
-    u8* obj = (u8*)hugeAnimStruct.objects[index];
+    CharacterModel* obj = hugeAnimStruct.objectPtrs[index];
     Vec v;
     Mtx rot;
 
-    lbl_800FBEA4.color =
-        ((u8)lbl_800FC0FC[stadiumCollisionRelated(g_d_GameSettings.StadiumID, obj[0x275])][0] << 24) |
-        ((u8)lbl_800FC0FC[stadiumCollisionRelated(g_d_GameSettings.StadiumID, obj[0x275])][1] << 16) |
-        ((u8)lbl_800FC0FC[stadiumCollisionRelated(g_d_GameSettings.StadiumID, obj[0x275])][2] << 8);
+    knockbackDustParamsData.color =
+        ((u8)surfaceDustColors[getStadiumSurface(g_d_GameSettings.StadiumID, obj->surfaceType)][0] << 24) |
+        ((u8)surfaceDustColors[getStadiumSurface(g_d_GameSettings.StadiumID, obj->surfaceType)][1] << 16) |
+        ((u8)surfaceDustColors[getStadiumSurface(g_d_GameSettings.StadiumID, obj->surfaceType)][2] << 8);
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 1.0f;
-    PSMTXRotRad(rot, 'Y', *(f32*)(obj + 0x44));
+    PSMTXRotRad(rot, 'Y', obj->rotation.y);
     PSMTXMultVec(rot, &v, &v);
-    fn_80030D88((Vec*)(obj + 0x34), &v, lbl_803CB84C, 5);
-    if ((s8)obj[0x252] != 0xE && (s8)obj[0x252] != 0x25) {
-        if (obj[0x276] & 2) {
+    spawnParticleBurst(&obj->pos, &v, knockbackDustParams, 5);
+    if (obj->charId != CHAR_ID_BOO && obj->charId != CHAR_ID_KINGBOO) {
+        if (obj->footFlags & 2) {
             getAnimRelatedCoordinates(index, 0x1E, (struct _VecXYZ*)&v);
-            fn_8002F1AC(&v, index * 2);
+            extendSkidMark(&v, index * 2);
         }
-        if (obj[0x276] & 4) {
+        if (obj->footFlags & 4) {
             getAnimRelatedCoordinates(index, 0x22, (struct _VecXYZ*)&v);
-            fn_8002F1AC(&v, index * 2 + 1);
+            extendSkidMark(&v, index * 2 + 1);
         }
     }
 }
 
-void fn_8004AE18(s32 index) {
-    u8* obj = (u8*)hugeAnimStruct.objects[index];
+void updateKnockbackDust(s32 index) {
+    CharacterModel* obj = hugeAnimStruct.objectPtrs[index];
     Vec v;
     Mtx rot;
 
-    lbl_800FBEA4.color =
-        ((u8)lbl_800FC0FC[stadiumCollisionRelated(g_d_GameSettings.StadiumID, obj[0x275])][0] << 24) |
-        ((u8)lbl_800FC0FC[stadiumCollisionRelated(g_d_GameSettings.StadiumID, obj[0x275])][1] << 16) |
-        ((u8)lbl_800FC0FC[stadiumCollisionRelated(g_d_GameSettings.StadiumID, obj[0x275])][2] << 8);
+    knockbackDustParamsData.color =
+        ((u8)surfaceDustColors[getStadiumSurface(g_d_GameSettings.StadiumID, obj->surfaceType)][0] << 24) |
+        ((u8)surfaceDustColors[getStadiumSurface(g_d_GameSettings.StadiumID, obj->surfaceType)][1] << 16) |
+        ((u8)surfaceDustColors[getStadiumSurface(g_d_GameSettings.StadiumID, obj->surfaceType)][2] << 8);
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 1.0f;
-    PSMTXRotRad(rot, 'Y', *(f32*)(obj + 0x44));
+    PSMTXRotRad(rot, 'Y', obj->rotation.y);
     PSMTXMultVec(rot, &v, &v);
-    fn_80030D88((Vec*)(obj + 0x34), &v, lbl_803CB84C, 5);
-    if ((s8)obj[0x252] == 0xE || (s8)obj[0x252] == 0x25) {
+    spawnParticleBurst(&obj->pos, &v, knockbackDustParams, 5);
+    if (obj->charId == CHAR_ID_BOO || obj->charId == CHAR_ID_KINGBOO) {
         return;
     }
-    if (obj[0x276] & 2) {
+    if (obj->footFlags & 2) {
         getAnimRelatedCoordinates(index, 0x1E, (struct _VecXYZ*)&v);
-        fn_8002F1AC(&v, index * 2);
+        extendSkidMark(&v, index * 2);
     }
-    if (obj[0x276] & 4) {
+    if (obj->footFlags & 4) {
         getAnimRelatedCoordinates(index, 0x22, (struct _VecXYZ*)&v);
-        fn_8002F1AC(&v, index * 2 + 1);
+        extendSkidMark(&v, index * 2 + 1);
     }
 }
 
-void fn_8004AFA8(s32 index) {
-    u8* obj = (u8*)hugeAnimStruct.objects[index];
+void startKnockbackDust(s32 index) {
+    CharacterModel* obj = hugeAnimStruct.objectPtrs[index];
     Vec v;
 
-    lbl_803CB84C->texture = (u32)lbl_803CBD0C;
-    lbl_800FBE90[0] = (u32)lbl_803CBD0C;
-    if ((s8)obj[0x252] == 0xE || (s8)obj[0x252] == 0x25) {
+    knockbackDustParams->texture = effectTexture;
+    skidMarkParams.texture = effectTexture;
+    if (obj->charId == CHAR_ID_BOO || obj->charId == CHAR_ID_KINGBOO) {
         return;
     }
     footEffect(index);
-    if (obj[0x276] & 2) {
+    if (obj->footFlags & 2) {
         getAnimRelatedCoordinates(index, 0x1E, (struct _VecXYZ*)&v);
-        fn_8002F258(&v, index * 2, lbl_800FBE90);
+        spawnSkidMark(&v, index * 2, &skidMarkParams);
     }
-    if (obj[0x276] & 4) {
+    if (obj->footFlags & 4) {
         getAnimRelatedCoordinates(index, 0x22, (struct _VecXYZ*)&v);
-        fn_8002F258(&v, index * 2 + 1, lbl_800FBE90);
+        spawnSkidMark(&v, index * 2 + 1, &skidMarkParams);
     }
 }
 
 void setEffectTexture(void* texture) {
-    lbl_803CBD0C = texture;
+    effectTexture = texture;
 }
 
-void fn_8004B1C0(s32 type, s32 a, s32 b, s32 c) {
+void runAnimEffectOfType(s32 type, s32 a, s32 b, s32 c) {
     if (type != 0xB) {
-        lbl_800FBE64[type](a, b, c);
+        animEffectHandlers[type](a, b, c);
     }
 }
 
-void fn_8004B208(s32 a, s32 index, s32 c) {
+void runAnimEffect(s32 a, s32 index, s32 c) {
     s32 type;
 
-    if (changesToZeroOnBlackTransitionScreen != 0 && index >= 0 && index < 0x75) {
-        type = (s8)lbl_800FBDEC[index];
+    if (animEffectsEnabled != 0 && index >= 0 && index < (s32)ARRAY_COUNT(animEffectTypes)) {
+        type = (s8)animEffectTypes[index];
         if (type != 0xB) {
-            lbl_800FBE64[type](a, index, c);
+            animEffectHandlers[type](a, index, c);
         }
     }
 }
 
 void resetEffectState(void) {
-    lbl_803CBD0C = NULL;
-    lbl_803CBD08 = 0;
-    lbl_803CBD04 = 0;
+    effectTexture = NULL;
+    peteyHitByPitchPending = 0;
+    dryBonesHitByPitchPending = 0;
 }

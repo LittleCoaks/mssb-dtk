@@ -17,10 +17,20 @@
 #include "main/sound/File_0x80062a94.h"
 #include "main/text/text.h"
 #include "HugeAnimStruct.h"
+#include "main/model/File_0x8001594c.h"
+#include "main/frontend/File_0x80050fe8.h"
+#include "main/frontend/File_0x80050138.h"
+#include "main/frontend/File_0x80050760.h"
+#include "game/minigame/minigame_framework.h"
+#include "main/sound/File_0x800628d4.h"
+#include "main/sound/File_0x80062a50.h"
+#include "game/match_setup/match_end.h"
+#include "game/math/saturating_increment.h"
+#include "main/frontend/File_0x8004cc18.h"
 #include "main/system/system_state.h"
 
-extern u8 lbl_800EFBA4[];
-extern u8 lbl_8037169C[];
+extern u8 menuFxVolumes[];
+extern u8 sceneTransition[];
 extern u8 practice_subMenu_length[][5];
 extern u8 practiceMenu_typeIconOrder[];
 extern struct {
@@ -30,23 +40,14 @@ extern struct {
     u8 changingType;
     u8 _BC;
     u8 direction;
-} animRelated;
+} g_MatchHudState;
 extern u8 practiceMenu_baserunningPreviewChars[];
-extern BOOL practice_loadAllGraphics(int arg);
-extern void css_initValues(int a, int b, int c, int d, int e, int f);
-extern void cssLoadingRelated_1(int a, int b, int c, int d, int e, int f);
-extern int charGrid_moveCursor(int team, int buttons, int newButtons, int other, int extra);
 extern u8 charSelectStruct[];
-extern void minigameCharLoadQueueUpdate(void);
-extern void addOrRemoveCharacterToTeam(int team, int charID, BOOL add);
-extern void playPlayerSelectedSound(int charID);
+extern void charGrid_setSlotTeam(int team, int charID, BOOL add);
 extern int getCursorCharacter(int team);
-extern void stopMenuMusic(void);
 extern void exitMenu_resetFrame(void);
 extern void endGame_resetSaveStage(void);
-extern int endGame_memoryCardSaveStep(int arg0);
-extern int exitMenu_main(int buttons);
-extern void fn_8004CC18(void);
+extern int endGame_memoryCardSaveStep(int onlyIfNewInd);
 
 #define CHAR_STATS(charID) (((CharacterStats*)&Static_Stats_Tables)[(charID)])
 #define PLAYER_KEY(charID) (CHAR_STATS(charID).stats.FieldingArm * 2 + CHAR_STATS(charID).stats.BattingStance)
@@ -56,11 +57,11 @@ void practiceMenu(void) {
     if (g_Practice.returnToPracticeMenuState != 0) {
         switch (g_Practice.returnToPracticeMenuState) {
         case 1:
-            stadiumMusic(-1);
+            setStadiumSoundReverb(-1);
             g_Practice.returnToPracticeMenuState = 2;
-            sound_crowd_EffectsStruct._2C = 0;
-            sound_crowd_EffectsStruct._2A = 1;
-            sound_crowd_EffectsStruct._24 = 1;
+            sound_crowd_EffectsStruct.characterBankLoadStep = 0;
+            sound_crowd_EffectsStruct.musicFadeState = 1;
+            sound_crowd_EffectsStruct.musicFadeFrames = 1;
             /* fallthrough */
         case 2:
             g_Practice.returnToPracticeMenuState = 3;
@@ -71,12 +72,8 @@ void practiceMenu(void) {
             break;
         }
     } else {
-        if (g_Practice.practiceMenu_framesOnCurrMenuScreen < 0xFFFE) {
-            g_Practice.practiceMenu_framesOnCurrMenuScreen++;
-        } else {
-            g_Practice.practiceMenu_framesOnCurrMenuScreen = 0xFFFF;
-        }
-        switch (g_Practice.practiceType_1) {
+        SATURATING_INCREMENT_U16(g_Practice.practiceMenu_framesOnCurrMenuScreen);
+        switch (g_Practice.practiceMenuScreen) {
         case 0:
             practice_mainMenu_stateHandling();
             break;
@@ -88,7 +85,7 @@ void practiceMenu(void) {
             practice_subMenu_stateHandling();
             break;
         case 6:
-            practiceRelatedMenu();
+            practiceMenu_characterSelectStateHandling();
             break;
         }
     }
@@ -96,7 +93,7 @@ void practiceMenu(void) {
 
 // .text:0x000B5D4C size:0x2C
 void practiceMenu_setScreen(int screen) {
-    g_Practice.practiceType_1 = screen;
+    g_Practice.practiceMenuScreen = screen;
     g_Practice.practiceState = PRACTICE_STATE_0;
     pauseControl.state = 0;
     g_Practice.practiceMenu_framesOnCurrMenuScreen = 0;
@@ -104,14 +101,14 @@ void practiceMenu_setScreen(int screen) {
 }
 
 // .text:0x000B5CB4 size:0x98
-void unused_MaybePractice(void) {
+void unused_practiceMenu_updateMusic(void) {
     switch (g_Practice.returnToPracticeMenuState) {
     case 1:
-        stadiumMusic(-1);
+        setStadiumSoundReverb(-1);
         g_Practice.returnToPracticeMenuState = 2;
-        sound_crowd_EffectsStruct._2C = 0;
-        sound_crowd_EffectsStruct._2A = 1;
-        sound_crowd_EffectsStruct._24 = 1;
+        sound_crowd_EffectsStruct.characterBankLoadStep = 0;
+        sound_crowd_EffectsStruct.musicFadeState = 1;
+        sound_crowd_EffectsStruct.musicFadeFrames = 1;
         /* fallthrough */
     case 2:
         g_Practice.returnToPracticeMenuState = 3;
@@ -152,7 +149,7 @@ void practice_mainMenu_stateHandling(void) {
         }
         break;
     case PRACTICE_STATE_4:
-        notReferenced();
+        practice_mainMenu_handleInput();
         g_Practice.framesSincePracticeMenuDefaultTransition = 0;
         break;
     case PRACTICE_STATE_5:
@@ -161,34 +158,34 @@ void practice_mainMenu_stateHandling(void) {
         }
         break;
     case PRACTICE_STATE_6:
-        if (animRelated.changingType != 0) {
+        if (g_MatchHudState.changingType != 0) {
             break;
         }
-        switch (g_Practice.practiceType_2) {
+        switch (g_Practice.selectedPracticeType) {
         case PRACTICE_TYPE_PITCHING:
-            practiceMenu_setScreen(1);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_PITCHING);
             break;
         case PRACTICE_TYPE_BATTING:
-            practiceMenu_setScreen(2);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_BATTING);
             break;
         case PRACTICE_TYPE_FIELDING:
-            practiceMenu_setScreen(3);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_FIELDING);
             break;
         case PRACTICE_TYPE_BASERUNNING:
-            practiceMenu_setScreen(4);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_BASERUNNING);
             break;
         case PRACTICE_TYPE_FREEPLAY:
-            practiceMenu_setScreen(5);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_FREEPLAY);
             break;
         }
         break;
     case PRACTICE_STATE_7: {
-        int result = exitMenu_main(g_Controls[lbl_80366158.titlePort].newButtonInput);
+        int result = exitMenu_main(g_Controls[g_System.titlePort].newButtonInput);
 
         switch (result) {
         case 1:
             if (g_Practice.progressNeedsSave != 0) {
-                fn_8004CC18();
+                messageBox_forceClosed();
                 endGame_resetSaveStage();
             } else {
                 changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
@@ -210,10 +207,10 @@ void practice_mainMenu_stateHandling(void) {
                 changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
                 g_Practice.progressNeedsSave = FALSE;
             }
-        } else if (lbl_8037169C[0x13] != 0) {
+        } else if (sceneTransition[0x13] != 0) {
             stopMenuMusic();
-            fn_8004CC18();
-            switchSecondaryGameMode(0x11);
+            messageBox_forceClosed();
+            switchSecondaryGameMode(SECONDARY_GAME_MODE_RETURN_TO_MENU);
             hugeAnimStruct._307A = FALSE;
         }
         break;
@@ -229,35 +226,35 @@ void practice_mainMenu_stateHandling(void) {
 }
 
 // .text:0x000B5694 size:0x184
-void notReferenced(void) {
-    InputStruct* input = &g_Controls[g_Practice.homeAway];
+void practice_mainMenu_handleInput(void) {
+    InputStruct* input = &g_Controls[g_Practice.playerPort];
 
-    if (animRelated.changingType == 0) {
+    if (g_MatchHudState.changingType == 0) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
             updatePracticeTransitionState(PRACTICE_STATE_5);
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
         } else if (input->newButtonInput & INPUT_BUTTON_B) {
             exitMenu_resetFrame();
             updatePracticeTransitionState(PRACTICE_STATE_7);
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
-        } else if (input->_08 & INPUT_BUTTON_LEFT) {
-            if (g_Practice.practiceType != PRACTICE_TYPE_PITCHING) {
-                g_Practice.practiceType--;
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+        } else if (input->repeatButtonInput & INPUT_BUTTON_LEFT) {
+            if (g_Practice.practiceTypeCursor != PRACTICE_TYPE_PITCHING) {
+                g_Practice.practiceTypeCursor--;
             } else {
-                g_Practice.practiceType = PRACTICE_TYPE_FREEPLAY;
+                g_Practice.practiceTypeCursor = PRACTICE_TYPE_FREEPLAY;
             }
-            animRelated.direction = 1;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
-        } else if (input->_08 & INPUT_BUTTON_RIGHT) {
-            if (++g_Practice.practiceType >= 5) {
-                g_Practice.practiceType = PRACTICE_TYPE_PITCHING;
+            g_MatchHudState.direction = 1;
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+        } else if (input->repeatButtonInput & INPUT_BUTTON_RIGHT) {
+            if (++g_Practice.practiceTypeCursor >= 5) {
+                g_Practice.practiceTypeCursor = PRACTICE_TYPE_PITCHING;
             }
-            animRelated.direction = 2;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+            g_MatchHudState.direction = 2;
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     }
-    g_Practice.practiceType_2 = practiceMenu_typeIconOrder[g_Practice.practiceType];
-    animRelated.selectedType = g_Practice.practiceType;
+    g_Practice.selectedPracticeType = practiceMenu_typeIconOrder[g_Practice.practiceTypeCursor];
+    g_MatchHudState.selectedType = g_Practice.practiceTypeCursor;
 }
 
 // .text:0x000B51E4 size:0x4B0
@@ -269,15 +266,15 @@ void practice_subMenu_stateHandling(void) {
         HUGE_ANIM_FLAG(0x2D7B) = FALSE;
         HUGE_ANIM_FLAG(0x2D7C) = FALSE;
         practice_loadCharacterData();
-        if (g_Practice.practiceType_2 == PRACTICE_TYPE_PITCHING) {
+        if (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING) {
             practice_loadCharacter(0, 0, 0, -1);
-        } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_BATTING) {
+        } else if (g_Practice.selectedPracticeType == PRACTICE_TYPE_BATTING) {
             practice_loadCharacter(0, 0, 1, -1);
             practice_loadCharacter(1, 0, 0, -1);
-        } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING) {
+        } else if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING) {
             practice_loadCharacter(0, 0, 0, -1);
             practice_loadCharacter(1, 0, 1, -1);
-        } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_BASERUNNING) {
+        } else if (g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING) {
             practice_loadCharacter(1, 0, practiceMenu_baserunningPreviewChars[1], -1);
             practice_loadCharacter(1, 1, practiceMenu_baserunningPreviewChars[2], -1);
             practice_loadCharacter(1, 2, practiceMenu_baserunningPreviewChars[3], -1);
@@ -291,7 +288,7 @@ void practice_subMenu_stateHandling(void) {
         }
         break;
     case PRACTICE_STATE_2:
-        unref();
+        practice_subMenu_handleInput();
         break;
     case PRACTICE_STATE_3:
         g_Practice.framesSincePracticeMenuDefaultTransition = 0;
@@ -306,35 +303,35 @@ void practice_subMenu_stateHandling(void) {
             break;
         }
         if (g_Practice.framesSincePracticeMenuDefaultTransition == 30) {
-            if (g_Practice.practiceType_2 != PRACTICE_TYPE_FREEPLAY) {
+            if (g_Practice.selectedPracticeType != PRACTICE_TYPE_FREEPLAY) {
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             }
             break;
         }
-        if (lbl_8037169C[0x13] == 0 && g_Practice.practiceType_2 != PRACTICE_TYPE_FREEPLAY) {
+        if (sceneTransition[0x13] == 0 && g_Practice.selectedPracticeType != PRACTICE_TYPE_FREEPLAY) {
             break;
         }
-        switch (g_Practice.practiceType_2) {
+        switch (g_Practice.selectedPracticeType) {
         case PRACTICE_TYPE_PITCHING:
-            switchSecondaryGameMode(0xB);
+            switchSecondaryGameMode(SECONDARY_GAME_MODE_PRACTICE_PITCHING);
             break;
         case PRACTICE_TYPE_BATTING:
-            switchSecondaryGameMode(0xC);
+            switchSecondaryGameMode(SECONDARY_GAME_MODE_PRACTICE_BATTING);
             break;
         case PRACTICE_TYPE_FIELDING:
-            switchSecondaryGameMode(0xD);
+            switchSecondaryGameMode(SECONDARY_GAME_MODE_PRACTICE_FIELDING);
             break;
         case PRACTICE_TYPE_BASERUNNING:
-            switchSecondaryGameMode(0xE);
+            switchSecondaryGameMode(SECONDARY_GAME_MODE_PRACTICE_BASERUNNING);
             break;
         case PRACTICE_TYPE_FREEPLAY:
-            practiceMenu_setScreen(6);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_CHARACTER_SELECT);
             break;
         }
-        if (g_Practice.practiceType_2 != PRACTICE_TYPE_FREEPLAY) {
+        if (g_Practice.selectedPracticeType != PRACTICE_TYPE_FREEPLAY) {
             stopMenuMusic();
         }
-        setTutorialState(TUTORIAL_STATE_0);
+        setTutorialState(TUTORIAL_STATE_LOADING);
         break;
     case PRACTICE_STATE_5:
         if (g_Practice.subMenuGraphicsLoaded != 0) {
@@ -347,7 +344,7 @@ void practice_subMenu_stateHandling(void) {
         break;
     case PRACTICE_STATE_7:
         if (g_Practice.framesSincePracticeMenuDefaultTransition >= 15) {
-            practiceMenu_setScreen(0);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_TYPE_SELECT);
         }
         break;
     default:
@@ -366,36 +363,36 @@ void practice_subMenu_stateHandling(void) {
 }
 
 // .text:0x000B5090 size:0x154
-void unref(void) {
-    InputStruct* input = &g_Controls[g_Practice.homeAway];
-    int count = practice_subMenu_length[g_Practice.practiceType_2][0];
+void practice_subMenu_handleInput(void) {
+    InputStruct* input = &g_Controls[g_Practice.playerPort];
+    int count = practice_subMenu_length[g_Practice.selectedPracticeType][0];
 
     if (input->newButtonInput & INPUT_BUTTON_A) {
-        g_Practice.practiceLevel = practice_subMenu_length[g_Practice.practiceType_2][g_Practice.subMenuCursor + 1];
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, SND_STUDIO_DEFAULT);
+        g_Practice.practiceLevel = practice_subMenu_length[g_Practice.selectedPracticeType][g_Practice.subMenuCursor + 1];
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
         updatePracticeTransitionState(PRACTICE_STATE_3);
     } else if (input->newButtonInput & INPUT_BUTTON_B) {
         updatePracticeTransitionState(PRACTICE_STATE_5);
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
-    } else if (input->_08 & INPUT_BUTTON_UP) {
+        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+    } else if (input->repeatButtonInput & INPUT_BUTTON_UP) {
         if (g_Practice.subMenuCursor != 0) {
             g_Practice.subMenuCursor--;
         } else {
             g_Practice.subMenuCursor = count - 1;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
-    } else if (input->_08 & INPUT_BUTTON_DOWN) {
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
+    } else if (input->repeatButtonInput & INPUT_BUTTON_DOWN) {
         g_Practice.subMenuCursor++;
         if (g_Practice.subMenuCursor >= count) {
             g_Practice.subMenuCursor = 0;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
     }
 }
 
 // .text:0x000B4C40 size:0x450
-void practiceRelatedMenu(void) {
-    if (g_GameLogic._125 <= 2) {
+void practiceMenu_characterSelectStateHandling(void) {
+    if (g_GameLogic.gameStatusStep <= 2) {
         int slot;
 
         for (slot = 0; slot < 4; slot++) {
@@ -412,9 +409,9 @@ void practiceRelatedMenu(void) {
         for (i = 0; i < 4; i++) {
             slots[i] = FALSE;
         }
-        slots[g_Practice.homeAway] = TRUE;
-        css_initValues(slots[0], slots[1], slots[2], slots[3], TRUE, TRUE);
-        cssLoadingRelated_1(0, 0, 0, 0, 0, 0);
+        slots[g_Practice.playerPort] = TRUE;
+        charGrid_initValues(slots[0], slots[1], slots[2], slots[3], TRUE, TRUE);
+        charGrid_setCursors(0, 0, 0, 0, 0, 0);
         for (i = 0; i < 4; i++) {
             CharacterStats* player;
 
@@ -438,11 +435,11 @@ void practiceRelatedMenu(void) {
     case PRACTICE_STATE_1: {
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         if (g_GameLogic.framesInGameStatus_copy == 1) {
-            InputStruct* input = &g_Controls[g_Practice.homeAway];
-            int sel = charGrid_moveCursor(g_Practice.homeAway, input->buttonInput, input->newButtonInput, input->_08, 0);
+            InputStruct* input = &g_Controls[g_Practice.playerPort];
+            int sel = charGrid_moveCursor(g_Practice.playerPort, input->buttonInput, input->newButtonInput, input->repeatButtonInput, 0);
 
-            g_Minigame.selectSlots[g_Practice.homeAway].charID = sel;
-            g_Minigame.battingHandedness[g_Practice.homeAway] = PLAYER_KEY(g_Minigame.selectSlots[g_Practice.homeAway].charID);
+            g_Minigame.selectSlots[g_Practice.playerPort].charID = sel;
+            g_Minigame.battingHandedness[g_Practice.playerPort] = PLAYER_KEY(g_Minigame.selectSlots[g_Practice.playerPort].charID);
         }
         if (g_GameLogic.framesInGameStatus_copy > 30) {
             g_Minigame.charSelectState = 0;
@@ -452,32 +449,32 @@ void practiceRelatedMenu(void) {
     }
     case PRACTICE_STATE_2:
         practiceMenu_updateCharacterSelect();
-        practice_loadCharacter(0, 0, g_Minigame.selectSlots[g_Practice.homeAway].charID, g_Minigame.battingHandedness[g_Practice.homeAway]);
-        sound_crowd_EffectsStruct._2C = 0;
+        practice_loadCharacter(0, 0, g_Minigame.selectSlots[g_Practice.playerPort].charID, g_Minigame.battingHandedness[g_Practice.playerPort]);
+        sound_crowd_EffectsStruct.characterBankLoadStep = 0;
         break;
     case PRACTICE_STATE_3:
-        if (!practice_relatedToSettingCharacters()) {
+        if (!practice_loadCharacterVoices()) {
             break;
         }
         if (g_GameLogic.framesInGameStatus_copy >= 0x5A) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             g_Practice.practiceState++;
         }
         break;
     case PRACTICE_STATE_4:
-        if (g_Practice.practiceLevel == 4) {
-            switchSecondaryGameMode(0xC);
-        } else if (g_Practice.practiceLevel == 5) {
-            switchSecondaryGameMode(0xB);
-        } else if (g_Practice.practiceLevel == 6) {
-            switchSecondaryGameMode(0xF);
+        if (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BATTING) {
+            switchSecondaryGameMode(SECONDARY_GAME_MODE_PRACTICE_BATTING);
+        } else if (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_PITCHING) {
+            switchSecondaryGameMode(SECONDARY_GAME_MODE_PRACTICE_PITCHING);
+        } else if (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BAT_AND_RUNNING) {
+            switchSecondaryGameMode(SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING);
         } else {
-            switchSecondaryGameMode(0x10);
+            switchSecondaryGameMode(SECONDARY_GAME_MODE_FREE_FIELDING);
         }
         stopMenuMusic();
-        setTutorialState(TUTORIAL_STATE_0);
+        setTutorialState(TUTORIAL_STATE_LOADING);
         break;
     case PRACTICE_STATE_5:
         g_GameLogic.framesInGameStatus_copy = 0;
@@ -485,7 +482,7 @@ void practiceRelatedMenu(void) {
         break;
     case PRACTICE_STATE_6:
         if (g_GameLogic.framesInGameStatus_copy >= 15) {
-            practiceMenu_setScreen(5);
+            practiceMenu_setScreen(PRACTICE_MENU_SCREEN_FREEPLAY);
         }
         break;
     }
@@ -502,14 +499,10 @@ void practiceMenu_updateCharacterSelect(void) {
     for (i = 0; i < 4; i++) {
         InputStruct* input;
 
-        if (i != g_Practice.homeAway) {
+        if (i != g_Practice.playerPort) {
             continue;
         }
-        if (g_Minigame.charChangeFrames[i] < 0xFFFE) {
-            g_Minigame.charChangeFrames[i]++;
-        } else {
-            g_Minigame.charChangeFrames[i] = 0xFFFF;
-        }
+        SATURATING_INCREMENT_U16(g_Minigame.charChangeFrames[i]);
         input = &g_Controls[i];
 
         if ((input->newButtonInput & INPUT_BUTTON_A) && g_Minigame.selectSlots[i].charID >= 0 &&
@@ -518,7 +511,7 @@ void practiceMenu_updateCharacterSelect(void) {
                 g_Minigame.selectSlots[i].loadedHandedness == g_Minigame.selectSlots[i].wantedHandedness &&
                 g_Minigame.selectSlots[i].charReadyInd != 0 && g_Minigame.selectSlots[i].charReadyPrevInd != 0) {
                 g_Minigame.selectSlots[i].confirmedInd = TRUE;
-                addOrRemoveCharacterToTeam(i, g_Minigame.selectSlots[i].charID, TRUE);
+                charGrid_setSlotTeam(i, g_Minigame.selectSlots[i].charID, TRUE);
                 playPlayerSelectedSound(g_Minigame.selectSlots[i].charID);
                 g_GameLogic.framesInGameStatus_copy = 0;
                 g_Practice.practiceState = PRACTICE_STATE_3;
@@ -526,11 +519,11 @@ void practiceMenu_updateCharacterSelect(void) {
         } else if (input->newButtonInput & INPUT_BUTTON_B) {
             g_GameLogic.framesInGameStatus_copy = 0;
             g_Practice.practiceState = PRACTICE_STATE_5;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
             break;
         } else {
             int prevChar = g_Minigame.selectSlots[i].charID;
-            int sel = charGrid_moveCursor(i, input->buttonInput, input->newButtonInput, input->_08, 0);
+            int sel = charGrid_moveCursor(i, input->buttonInput, input->newButtonInput, input->repeatButtonInput, 0);
 
             if (sel >= 0) {
                 g_Minigame.selectSlots[i].charID = sel;
@@ -551,7 +544,7 @@ void practiceMenu_updateCharacterSelect(void) {
             if (g_Minigame.battingHandedness[i] > 3) {
                 g_Minigame.battingHandedness[i] = 0;
             }
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     }
 }

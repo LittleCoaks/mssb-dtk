@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void maybe_somethingAnimRelated(void);
+void updateCharacterFileLoad(void);
 
 #endif // !__FILE_FILE_0X80022634_H_

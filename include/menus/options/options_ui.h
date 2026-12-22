@@ -5,20 +5,20 @@
 #include "main/ui/File_0x80034e20.h"
 
 void menuCamera_setPreset(u8 value);
-void fn_2_9486C(void);
-void fn_2_948B8(void);
-void fn_2_9493C(MenuScene *scene);
-void fn_2_94A8C(MenuScene *scene);
-void fn_2_95604(void);
-void fn_2_95654(MenuScene *scene);
-void fn_2_95B28(void);
-void fn_2_95B78(MenuScene *scene);
-void fn_2_95E80(MenuScene *scene);
-void fn_2_95F3C(MenuScene *scene);
-void fn_2_95FE0(MenuScene *scene);
-void fn_2_96118(MenuScene *scene);
-void fn_2_96698(void);
-void fn_2_96AD4(void);
-void fn_2_96D20(void);
+void options_updateOverlayTask(void);
+void options_initOverlayTask(void);
+void options_updateEditToggleAnim(MenuScene *scene);
+void options_startEditToggleAnim(MenuScene *scene);
+void options_finishValueChangeAnim(void);
+void options_startValueChangeAnim(MenuScene *scene);
+void options_finishCursorMoveAnim(void);
+void options_startCursorMoveAnim(MenuScene *scene);
+void options_updateCloseAnim(MenuScene *scene);
+void options_startCloseAnim(MenuScene *scene);
+void options_updateOpenAnim(MenuScene *scene);
+void options_startOpenAnim(MenuScene *scene);
+void options_updateUITask(void);
+void options_initUITask(void);
+void options_openUI(void);
 
 #endif // !__MENUS_OPTIONS_OPTIONS_UI_H_

@@ -1,4 +1,6 @@
 #include "game/batting/charge_effects.h"
+#include "main/system/system_state.h"
+#include "main/model/actor_object.h"
 
 /* charge_effects.c never calls dolsqrtf2(), so keep it internal. With the
  * header's default `extern` linkage MWCC materialises the unused out-of-line
@@ -21,21 +23,9 @@
 #include "C3/actor/actorAnim.h"
 #include "main/model/File_0x800bda94.h"
 #include "HugeAnimStruct.h"
-#include "main/system/system_state.h"
+#include "game/animation/anim_object.h"
 
 typedef void (*ChargeTevCallback)(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
-
-// An entry of the hugeAnimStruct actor table at +0x2C50.
-typedef struct _ChargeAnimActor {
-    /*0x000*/ u8 _000[0x34];
-    /*0x034*/ VecXYZ pos;
-    /*0x040*/ u8 _040[0x5C - 0x40];
-    /*0x05C*/ ChargeTevCallback tevCallback;
-    /*0x060*/ u8 _060[0x252 - 0x60];
-    /*0x252*/ E(s8, CHAR_ID) charId;
-    /*0x253*/ u8 _253;
-    /*0x254*/ s8 animIndex;
-} ChargeAnimActor;
 
 typedef struct _ChargeSlot {
     /*0x00*/ s16 actorIndex; // -1 = free
@@ -85,14 +75,13 @@ typedef struct _ChargeFadeNode {
     /*0x16*/ u8 timer;
 } ChargeFadeNode;
 
-#define ANIM_OBJ(i) ((ChargeAnimActor*)hugeAnimStruct.objects[i])
-extern u8 drawBufferIndex;
+#define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 
-extern ChargeAnimActor* fn_80011570(void* model);
+extern u8 drawBufferIndex;
+extern void addDrawCallback(s32 arg0, void* arg1);
+extern AnimObject* getDrawingActorObject(void* model);
 extern void spawnChargeParticles(VecXYZ* origin, VecXYZ* pos, ChargeBurstParams* params, f32 scale, u8 effectId);
 extern void setParticleGroupAlpha(u8 effectId, f32 value);
-extern void addDrawCallback(s32 arg0, void* arg1);
-extern void fn_800BDA24(void* arg);
 
 void chargeTex_addTevStage(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
 
@@ -174,7 +163,7 @@ int chargeEffect_getSlot(int actorIndex) {
 
 // .text:0x000C1770 size:0x1C0 mapped:0x80700804
 void chargeEffect_start(int actorIndex) {
-    ChargeAnimActor* actor = ANIM_OBJ(actorIndex);
+    AnimObject* actor = ANIM_OBJ(actorIndex);
     int slot;
 
     if (actor == NULL) {
@@ -199,12 +188,12 @@ void chargeEffect_start(int actorIndex) {
 
 // .text:0x000C1344 size:0x42C mapped:0x807003D8
 void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fullyCharged) {
-    ChargeAnimActor* actor;
+    AnimObject* actor;
     int slot;
     int row;
     u8 alpha;
 
-    if (lbl_80366158.animationsFrozen != 0) {
+    if (g_System.animationsFrozen != 0) {
         return;
     }
     actor = ANIM_OBJ(actorIndex);
@@ -222,7 +211,7 @@ void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fu
             chargeSlots[slot].burstTimer = chargeBurstParams.startDelay[1];
             spawnChargeParticles(&chargeSlots[slot].origin, &chargeSlots[slot].pos, &chargeBurstParams,
                         chargeBurstSettings[0] / 100000.0f, getChargeEffectId(slot));
-            actor->tevCallback = chargeTex_addTevStage;
+            actor->tevCallback = (void*)chargeTex_addTevStage;
         }
     }
     sin(charge * chargeWaveFreq[slot] / 100.0f);
@@ -246,7 +235,7 @@ void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fu
 // .text:0x000C11CC size:0x178 mapped:0x80700260
 void chargeEffect_end(int actorIndex, BOOL immediate) {
     int slot = findChargeSlot(actorIndex);
-    ChargeAnimActor* actor;
+    AnimObject* actor;
     ChargeFadeNode* node;
 
     if (slot < 0) {
@@ -271,7 +260,7 @@ void chargeEffect_end(int actorIndex, BOOL immediate) {
 void chargeEffect_updateFade(void) {
     int row;
     ChargeFadeNode* node = (ChargeFadeNode*)currentDrawingItem;
-    ChargeAnimActor* actor = ANIM_OBJ(node->actorIndex);
+    AnimObject* actor = ANIM_OBJ(node->actorIndex);
     int slot = findChargeSlot(node->actorIndex);
 
     if (slot < 0) {
@@ -299,7 +288,7 @@ void chargeTex_init(void) {
 // .text:0x000C0DD8 size:0x1B4 mapped:0x806FFE6C
 void chargeTex_addTevStage(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords) {
     Mtx texMtx;
-    int slot = findChargeSlot(fn_80011570(model)->animIndex);
+    int slot = findChargeSlot(getDrawingActorObject(model)->objIndex);
 
     if (slot >= 0) {
         GXLoadTexObj(&chargeTexObj, *map);
@@ -356,7 +345,7 @@ void chargeGlow_start(int slot) {
 // .text:0x000C0AD8 size:0x174 mapped:0x806FFB6C
 void chargeGlow_update(void) {
     ChargeGlowNode* node = (ChargeGlowNode*)currentDrawingItem;
-    ChargeAnimActor* actor = ANIM_OBJ(node->actorIndex);
+    AnimObject* actor = ANIM_OBJ(node->actorIndex);
 
     if (node->stop == FALSE && actor != NULL) {
         addDrawCallback(0, &chargeGlowEntries[node->slot][drawBufferIndex]);
@@ -364,7 +353,7 @@ void chargeGlow_update(void) {
         chargeGlowEntries[node->slot][drawBufferIndex].pos.x = actor->pos.x;
         chargeGlowEntries[node->slot][drawBufferIndex].pos.y = actor->pos.y;
         chargeGlowEntries[node->slot][drawBufferIndex].pos.z = actor->pos.z;
-        if (lbl_80366158.animationsFrozen == 0) {
+        if (g_System.animationsFrozen == 0) {
             node->frame++;
         }
     } else {
@@ -381,8 +370,8 @@ void chargeGlow_update(void) {
 void chargeGlow_drawCallback(ChargeGlowEntry* entry) {
     Mtx mtx;
     void* handles[2];
-    ActRelatedCtl* states[2];
-    StadiumModel* model = (StadiumModel*)&g_SceneEffects.actorList->entries[0];
+    MorphTrackState* states[2];
+    ActorObjectEntry* model = &g_SceneEffects.actorList->entries[0];
     s32 i;
 
     handles[0] = g_SceneEffects.effects[0].file;
@@ -391,21 +380,21 @@ void chargeGlow_drawCallback(ChargeGlowEntry* entry) {
     states[1] = &g_SceneEffects.effects[1].ctl;
 
     PSMTXTrans(mtx, entry->pos.x, entry->pos.y, entry->pos.z);
-    PSMTXConcat(returnFloatFromModeIndex(returnsCurrentMode())->view, mtx, mtx);
+    PSMTXConcat(getDrawCamera(getCurrentDrawView())->view, mtx, mtx);
     i = 1;
     do {
-        states[i]->f00 = 0.0f;
-        states[i]->s0C = 0;
-        states[i]->f04 = entry->frame;
-        fn_80024DB0((u8*)states[i]);
-        fn_80024FA4(model, handles[i], (u8*)states[i], -1);
+        states[i]->time = 0.0f;
+        states[i]->keyIndex = 0;
+        states[i]->speed = entry->frame;
+        advanceMorphTrack((u8*)states[i]);
+        applyMorphTrack((StadiumModel*)model, handles[i], (u8*)states[i], -1);
     } while (i-- != 0);
-    ((Actor*)model->root)->unk99 = 1;
-    setActorAnimFrame(model->root, entry->frame);
-    ACTSetSpeed((Actor*)model->root, 1.0f);
-    fn_800BDA24(model);
-    model->root->drawFlags = 0xFF;
-    sknRelated(model, mtx);
+    model->actor->unk99 = 1;
+    setActorAnimFrame(model->actor, entry->frame);
+    ACTSetSpeed(model->actor, 1.0f);
+    applyActorControl(model);
+    model->actor->unk98 = 0xFF;
+    drawActorObjectEntry(model, mtx);
 }
 
 // .text:0x000C0854 size:0x108 mapped:0x806FF8E8

@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 
-void possiblyTransferDataBetweenDifferentRels(void);
+void initGameSettingsScreenState(void);
 
 extern u8 lbl_803C5EF8[0xC];
 

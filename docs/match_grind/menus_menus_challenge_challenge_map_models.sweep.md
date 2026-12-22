@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_2_8D270 (2026-12-13): no improvement
+## mapModels_setupActor (2026-12-13): no improvement
 baseline: 99.96% [REG:g_vs]
   [sweep 937dae91] decl: swap declarations `Rep0F60Obj *rec = &lbl_...` / `u32 tex;` -> 98.96% (worse)
   [sweep f05c9ca4] decl: swap declarations `u32 tex;` / `ActorObjectEntry *actor;` -> 99.53% (worse)
@@ -82,7 +82,7 @@ baseline: 99.96% [REG:g_vs]
   [sweep 956b01ff] cast: L132: (void*)rec->files[..] -> ((void**)rec->files)[..] -> 99.96% (same)
   [sweep fed65176] cast: L134: (void*)rec->files[..] -> ((void**)rec->files)[..] -> 99.96% (same)
 
-## fn_2_8D9DC (2026-12-17): no improvement
+## mapModels_setupActors (2026-12-17): no improvement
 baseline: 99.32% [NONREG:]
   [sweep 68054550] decl: swap declarations `s32 i;` / `s16 modelSlot;` -> 99.32% (same)
   [sweep 173331a7] type: L1: `s32 i;` s32 -> int -> 99.32% (same)

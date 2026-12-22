@@ -41,7 +41,7 @@ The Japanese release was built about a month before the USA one. Most difference
 ### Everywhere
 
 - Many text ids and message ids, file offsets and sizes, and the offsets of some fields near the end of `Static_Stats_Tables`, which has one byte less.
-- The system state (`lbl_80366158`) has another layout. `include/main/system/system_state.h` has both.
+- The system state (`g_System`) has another layout. `include/main/system/system_state.h` has both.
 
 ### Gameplay
 
@@ -81,7 +81,7 @@ The Japanese release was built about a month before the USA one. Most difference
 | `text_744C8.c` | The blue Dry Bones gives another colour index |
 | `text_76874.c` | Added: a check for captain stars on the captain select screen |
 | `text_78F78.c` | The panels change when the exit starts. In the USA release they change when it ends |
-| `team_panels.c` | Has its own copy of `fn_2_7A748`, which the compiler inlined there |
+| `team_panels.c` | Has its own copy of `css_endExitAnim`, which the compiler inlined there |
 | `progressive_scan.c`, `stadium_select_ui.c` | The menus module sets progressive mode itself. The USA release moved that function to the DOL |
 | `challenge_board.c` | Added: four rows. The text ids differ in each row |
 | `challenge_windows.c` | The first two message box cases share a flag, so the flags after it are one lower |
@@ -106,7 +106,7 @@ The Japanese release was built about a month before the USA one. Most difference
 
 | File | What doesn't match | Why |
 |---|---|---|
-| `src/main/mcard/mcard_scene.c` | `sceneDrawingLogic` (82.6%), `fn_8003F2B8` (74.4%) | Both are state machines with other states. `sceneDrawingLogic` has 49 states against 47, and from state 7 on most are renumbered. The other eight functions match |
-| `src/main/text/text.c` | `DrawText` (81.1%), `calculateTextBlockWidth` (71.1%), `fn_8000F150` (99.96%), and 44% of `.data` | There is no alternate font. The width table has two columns, the control codes are numbered differently, and the glyph and display list tables have other contents |
+| `src/main/mcard/mcard_scene.c` | `memoryCardTask` (82.6%), `memoryCardCheckTask` (74.4%) | Both are state machines with other states. `memoryCardTask` has 49 states against 47, and from state 7 on most are renumbered. The other eight functions match |
+| `src/main/text/text.c` | `DrawText` (81.1%), `calculateTextBlockWidth` (71.1%), `drawDiscErrorScreen` (99.96%), and 44% of `.data` | There is no alternate font. The width table has two columns, the control codes are numbered differently, and the glyph and display list tables have other contents |
 
 For these two, the build links the original code that dtk splits from the game.

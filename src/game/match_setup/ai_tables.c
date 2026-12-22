@@ -1,5 +1,5 @@
 // AI probability tables and constants (.data 0x1880-0x1D28): pitcher AI first
-// (invertAILevels .. lbl_3_data_1934), then batter AI, aiDashProbabilities
+// (invertAILevels .. pitcherAIPitchStartFrames), then batter AI, aiDashProbabilities
 // (ai_defaults), fielder AI, runner and batter-steal tables. Every user
 // (batter_ai, pitcher_ai, fielder, fielder_ai, runner, ai_defaults) reaches
 // these by symbol, with no pooled base, and the pitcher tables precede the
@@ -38,7 +38,7 @@ u8 changeUpProb[4][4] = {
     {0, 10, 20, 40},
 };
 
-u8 lbl_3_data_18C4[5][4] = {
+u8 pitcherAIStarPitchProb[5][4] = {
     {0, 15, 20, 25},
     {0, 15, 25, 25},
     {0, 20, 30, 35},
@@ -46,7 +46,7 @@ u8 lbl_3_data_18C4[5][4] = {
     {0, 35, 40, 45},
 };
 
-u8 lbl_3_data_18D8[4] = {236, 10, 0, 0};
+u8 pitcherAIStarPitchProbAdjust[4] = {236, 10, 0, 0};
 
 u8 aiPitchWeakCurveProbabilities[4] = {36, 25, 10, 5};
 
@@ -73,7 +73,7 @@ u8 pickOffProb[4][4] = {
     {0, 3, 8, 10},
 };
 
-s16 lbl_3_data_1934[4] = {60, 75, 90, 0};
+s16 pitcherAIPitchStartFrames[4] = {60, 75, 90, 0};
 
 u8 batterAIInvertLevels[8] = {3, 2, 1, 0, 0, 0, 0, 0};
 
@@ -422,15 +422,15 @@ u8 batterAIBuntProb[8][4] = {
 
 u8 aiDashProbabilities[8] = {90, 60, 20, 0, 0, 0, 0, 0};
 
-u8 lbl_3_data_1C38[4] = {90, 20, 0, 0};
+u8 fielderAINormalThrowProb[4] = {90, 20, 0, 0};
 
-s16 lbl_3_data_1C3C[2] = {-3, 0};
+s16 fielderReactionFrameOffsets[2] = {-3, 0};
 
-s16 lbl_3_data_1C40 = 3;
+s16 fielderAIThrowFramesMargin = 3;
 
-f32 lbl_3_data_1C44[4] = {1e+01f, 2e+01f, 3.0f, 5.0f};
+f32 toyFieldCpuWanderPushDist[4] = {1e+01f, 2e+01f, 3.0f, 5.0f};
 
-s16 lbl_3_data_1C54[2] = {30, 45};
+s16 toyFieldCpuWanderDurationRange[2] = {30, 45};
 
 AiMashConsts aiMashConsts[5] = {
     { 30, 60, 4, 90 },

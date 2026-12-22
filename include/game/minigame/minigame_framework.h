@@ -2,6 +2,83 @@
 #define __GAME_MINIGAME_MINIGAME_FRAMEWORK_H_
 
 #include "mssbTypes.h"
+#include "game/math/saturating_increment.h"
+
+// g_Minigame.winLossResult
+typedef enum _MINIGAME_RESULT {
+    MINIGAME_RESULT_NONE = 0,
+    MINIGAME_RESULT_WIN = 1,
+    MINIGAME_RESULT_LOSS = 2
+} MINIGAME_RESULT;
+
+// pauseControl._1D0: which menu is open. The solo and grand prix values pick the post-game menu's options.
+typedef enum _MINIGAME_MENU_TYPE {
+    MINIGAME_MENU_PAUSE = 9,
+    MINIGAME_MENU_POST_SOLO = 10,
+    MINIGAME_MENU_POST_SOLO_UNLOCKED = 11, // a new difficulty was unlocked
+    MINIGAME_MENU_POST_NO_DIFFICULTY = 12, // multiplayer, or no difficulty is unlocked yet
+    MINIGAME_MENU_PAUSE_GRAND_PRIX = 13,
+    MINIGAME_MENU_POST_GRAND_PRIX = 14,
+    MINIGAME_MENU_POST_GRAND_PRIX_LAST = 15, // after the last round
+    MINIGAME_MENU_PAUSE_CHALLENGE = 16,
+    TOY_FIELD_MENU_PAUSE = 17,
+    TOY_FIELD_MENU_POST = 18
+} MINIGAME_MENU_TYPE;
+
+#define GRAND_PRIX_ROUND_COUNT 6
+#define MINIGAME_SCORE_ROW_COUNT 5
+#define MINIGAME_CHAR_TAKEN (-3) // selectSlots[].charID: another slot has this character, pick again
+
+// g_Minigame.helpMenuResult
+typedef enum _MINIGAME_HELP_RESULT {
+    MINIGAME_HELP_RESULT_NONE = 0,
+    MINIGAME_HELP_RESULT_START = 1,
+    MINIGAME_HELP_RESULT_BACK = 2
+} MINIGAME_HELP_RESULT;
+
+// g_Minigame.helpPageMode
+typedef enum _MINIGAME_HELP_MODE {
+    MINIGAME_HELP_MODE_CHALLENGE = 0,
+    MINIGAME_HELP_MODE_SOLO = 1,
+    MINIGAME_HELP_MODE_MULTIPLAYER = 2
+} MINIGAME_HELP_MODE;
+
+// pauseControl._1D4 in minigamePauseHelpUpdate
+typedef enum _MINIGAME_PAUSE_HELP_STAGE {
+    MINIGAME_PAUSE_HELP_STAGE_INIT = 0,
+    MINIGAME_PAUSE_HELP_STAGE_MENU_CLOSING = 1,
+    MINIGAME_PAUSE_HELP_STAGE_SPAWN = 2, // the HUD creates its help scene in this frame
+    MINIGAME_PAUSE_HELP_STAGE_OPENING = 3,
+    MINIGAME_PAUSE_HELP_STAGE_OPEN = 4,
+    MINIGAME_PAUSE_HELP_STAGE_CLOSING = 5
+} MINIGAME_PAUSE_HELP_STAGE;
+
+// values of minigamePauseMenuActions
+typedef enum _MINIGAME_PAUSE_ACTION {
+    MINIGAME_PAUSE_ACTION_RESUME = 0,
+    MINIGAME_PAUSE_ACTION_RETRY = 1,
+    MINIGAME_PAUSE_ACTION_HELP_PAGES = 2,
+    MINIGAME_PAUSE_ACTION_HELP_BANNER = 3,
+    MINIGAME_PAUSE_ACTION_MINIGAME_SELECT = 4,
+    MINIGAME_PAUSE_ACTION_QUIT = 5
+} MINIGAME_PAUSE_ACTION;
+
+// values of postMinigameMenuActions
+typedef enum _POST_MINIGAME_ACTION {
+    POST_MINIGAME_ACTION_RETRY = 0,
+    POST_MINIGAME_ACTION_CHARACTER_SELECT = 1,
+    POST_MINIGAME_ACTION_DIFFICULTY_SELECT = 2,
+    POST_MINIGAME_ACTION_MINIGAME_SELECT = 3,
+    POST_MINIGAME_ACTION_QUIT = 4,
+    POST_MINIGAME_ACTION_NEXT_DIFFICULTY = 5
+} POST_MINIGAME_ACTION;
+
+// mode of minigame_rankPlayers
+typedef enum _MINIGAME_RANK_BY {
+    MINIGAME_RANK_BY_POINTS = 0,
+    MINIGAME_RANK_BY_GRAND_PRIX_TOTAL = 1,
+    MINIGAME_RANK_BY_GRAND_PRIX_PREV_TOTAL = 2
+} MINIGAME_RANK_BY;
 
 typedef struct _MinigameResultsScene {
     u8 _00[0x18];
@@ -30,7 +107,7 @@ void minigames_0x25(void);
 void minigames_setupChallengeRoster(void);
 void minigames_startStadiumLoad(void);
 BOOL minigames_isStadiumLoading(void);
-void minigameQueueHudEvent(u8 arg0, s16 arg1);
+void minigameQueueHudEvent(E(u8, MINIGAME_HUD_EVENT) eventType, s16 delayFrames);
 void toyFieldStadiumLoad(void);
 void minigameSelectSwitcher(void);
 void minigameSelectMenuUpdate(void);
@@ -67,11 +144,11 @@ u32 minigame_getAIDrivenInputInd(s8 player);
 int minigame_compareDisplayedPoints(const void* a, const void* b);
 int minigame_getLeadingPlayer(void);
 BOOL minigame_displayedPointsAllTied(void);
-BOOL minigame_pointsAllTied(void);
+u32 minigame_pointsAllTied(void);
 int minigame_comparePoints(const void* a, const void* b);
 int minigame_compareGrandPrixTotals(const void* a, const void* b);
 int minigame_compareGrandPrixPrevTotals(const void* a, const void* b);
-void minigame_rankPlayers(u8 (*order)[2], int mode);
+void minigame_rankPlayers(u8 (*order)[2], int mode); // mode: MINIGAME_RANK_BY
 BOOL minigame_grandPrixHasPlayed(u32 mode);
 void minigameStartGrandPrix(void);
 void minigames_0x28(void);
@@ -81,6 +158,6 @@ void minigames_0x26(void);
 void minigames_0x27(void);
 void minigameGrandPrixCheckWin(void);
 void minigameAwardCoins(void);
-void fn_3_106EB0(void);
+void minigame_playItemSpawnSfx(void);
 
 #endif // !__GAME_MINIGAME_MINIGAME_FRAMEWORK_H_

@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 
-void QueueCharacterAnimation(int objIndex, int animId, int a2, int a3, int a4, int a5, int a6);
-void AnimateCharacter(int objIndex, int animId, int a2, int a3, int a4, int a5, int a6, int a7);
+void QueueCharacterAnimation(int objIndex, int animId, int loop, int keepRootMotion, int startFrame, int mirrored, int blendFrames);
+void AnimateCharacter(int objIndex, int animId, int loop, int start, int keepRootMotion, int startFrame, int mirrored, int blendFrames);
 
 #endif // !__MODEL_FILE_0X8001B918_H_
