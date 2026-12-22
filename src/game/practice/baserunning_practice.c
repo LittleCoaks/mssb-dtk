@@ -19,6 +19,9 @@
 
 extern u8 highLevelSimulationFlag[4];
 
+// Runner slots per baserunning practice level in baserunningPractice_activeRunners.
+#define BASERUNNING_PRACTICE_RUNNER_COUNT 4
+
 void baseRunningPracticeControl(void) {
     switch (g_Practice.tutorialState) {
     case TUTORIAL_STATE_LOADING:
@@ -64,7 +67,7 @@ void baserunningPracticeSetup(void) {
         g_GameLogic.currentBatterPerTeam[1] = 1;
         hugeAnimStruct._307D = 0;
         for (i = 0; i < ARRAY_COUNT(g_Practice.baserunningActiveRunners); i++) {
-            g_Practice.baserunningActiveRunners[i] = baserunningPractice_activeRunners[g_Practice.practiceLevel * 4 + i];
+            g_Practice.baserunningActiveRunners[i] = baserunningPractice_activeRunners[g_Practice.practiceLevel * BASERUNNING_PRACTICE_RUNNER_COUNT + i];
         }
         practiceSetupRunnerStatus();
         g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
