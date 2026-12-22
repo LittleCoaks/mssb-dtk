@@ -39,7 +39,7 @@ extern u8 *largeMenuTable;
 extern ChallengeClearRecords *superstarFlagsPtr;
 extern ChallengeState *challengeState;
 extern SceneChangeState lbl_8037169C;
-BOOL fn_8006862C(u32 frames, u32 target);
+BOOL fadeOutStream(u32 frames, u32 target);
 extern u8 *menuWork;
 s32 playMenuSound(int sfx);
 extern u8 menuFxVolumes[];
@@ -765,7 +765,7 @@ void fn_2_37D98(void) {
         break;
     }
     case 2:
-        if ((u8)fn_8006862C(0x1A4, 0) == 0) {
+        if ((u8)fadeOutStream(0x1A4, 0) == 0) {
             cur->state = 3;
         }
         break;

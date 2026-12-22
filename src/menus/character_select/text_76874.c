@@ -29,7 +29,7 @@ extern u8 menuFxVolumes[];
     ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (position) + (channel) * PLAYERS_PER_TEAM].object)
 
 static inline BOOL isAnimationDone(MenuScene *scene, s32 handle, s32 frame) {
-    return !!maybeCheckAndResetGrapicsElement(scene, handle, frame);
+    return !!stopUIRecordAtFrame(scene, handle, frame);
 }
 
 static inline BOOL stepIsClear(u8 step) {

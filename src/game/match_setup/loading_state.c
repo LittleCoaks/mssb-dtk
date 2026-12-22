@@ -20,7 +20,7 @@ extern struct {
     u8 _000[0x1CC];
     void* _1CC;
     u8 _1D0[0x578 - 0x1D0];
-} lbl_803716B8;
+} g_FileLoader;
 
 extern MatchFileDescriptor StadiumFiles[];
 extern u8 g_SceneEffects[0x480];
@@ -32,17 +32,17 @@ void manageLoadingState(void) {
     switch (node->state) {
     case 0: {
         void* file;
-        if (lbl_803716B8._1CC != NULL) {
+        if (g_FileLoader._1CC != NULL) {
             if (g_DiskLoader.cancel.bytes[1] != TRUE) {
                 break;
             }
             file = ARAMTransfer(
                 &StadiumFiles[g_d_GameSettings.StadiumID * 3 + g_d_GameSettings.miniGameStadiumIndicator],
-                0, 3, (s32)lbl_803716B8._1CC);
+                0, 3, (s32)g_FileLoader._1CC);
             *(void**)&node->unk_14 = file;
             hugeAnimStruct.stadiumFileHeader = file;
             OSReport("Sta %d-%d aram:%x -> mem:%x\n", g_d_GameSettings.StadiumID,
-                     g_d_GameSettings.miniGameStadiumIndicator, lbl_803716B8._1CC, *(void**)&node->unk_14);
+                     g_d_GameSettings.miniGameStadiumIndicator, g_FileLoader._1CC, *(void**)&node->unk_14);
         } else {
             file = ARAMTransfer(
                 &StadiumFiles[g_d_GameSettings.StadiumID * 3 + g_d_GameSettings.miniGameStadiumIndicator],

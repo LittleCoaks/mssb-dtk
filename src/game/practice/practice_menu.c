@@ -33,12 +33,12 @@ extern struct {
 } animRelated;
 extern u8 practiceMenu_baserunningPreviewChars[];
 extern BOOL practice_loadAllGraphics(int arg);
-extern void css_initValues(int a, int b, int c, int d, int e, int f);
-extern void cssLoadingRelated_1(int a, int b, int c, int d, int e, int f);
+extern void charGrid_initValues(int a, int b, int c, int d, int e, int f);
+extern void charGrid_setCursors(int a, int b, int c, int d, int e, int f);
 extern int charGrid_moveCursor(int team, int buttons, int newButtons, int other, int extra);
 extern u8 charSelectStruct[];
 extern void minigameCharLoadQueueUpdate(void);
-extern void addOrRemoveCharacterToTeam(int team, int charID, BOOL add);
+extern void charGrid_setSlotTeam(int team, int charID, BOOL add);
 extern void playPlayerSelectedSound(int charID);
 extern int getCursorCharacter(int team);
 extern void stopMenuMusic(void);
@@ -46,7 +46,7 @@ extern void exitMenu_resetFrame(void);
 extern void endGame_resetSaveStage(void);
 extern int endGame_memoryCardSaveStep(int arg0);
 extern int exitMenu_main(int buttons);
-extern void fn_8004CC18(void);
+extern void messageBox_forceClosed(void);
 
 #define CHAR_STATS(charID) (((CharacterStats*)&Static_Stats_Tables)[(charID)])
 #define PLAYER_KEY(charID) (CHAR_STATS(charID).stats.FieldingArm * 2 + CHAR_STATS(charID).stats.BattingStance)
@@ -188,7 +188,7 @@ void practice_mainMenu_stateHandling(void) {
         switch (result) {
         case 1:
             if (g_Practice.progressNeedsSave != 0) {
-                fn_8004CC18();
+                messageBox_forceClosed();
                 endGame_resetSaveStage();
             } else {
                 changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
@@ -212,7 +212,7 @@ void practice_mainMenu_stateHandling(void) {
             }
         } else if (lbl_8037169C[0x13] != 0) {
             stopMenuMusic();
-            fn_8004CC18();
+            messageBox_forceClosed();
             switchSecondaryGameMode(0x11);
             hugeAnimStruct._307A = FALSE;
         }
@@ -413,8 +413,8 @@ void practiceRelatedMenu(void) {
             slots[i] = FALSE;
         }
         slots[g_Practice.homeAway] = TRUE;
-        css_initValues(slots[0], slots[1], slots[2], slots[3], TRUE, TRUE);
-        cssLoadingRelated_1(0, 0, 0, 0, 0, 0);
+        charGrid_initValues(slots[0], slots[1], slots[2], slots[3], TRUE, TRUE);
+        charGrid_setCursors(0, 0, 0, 0, 0, 0);
         for (i = 0; i < 4; i++) {
             CharacterStats* player;
 
@@ -518,7 +518,7 @@ void practiceMenu_updateCharacterSelect(void) {
                 g_Minigame.selectSlots[i].loadedHandedness == g_Minigame.selectSlots[i].wantedHandedness &&
                 g_Minigame.selectSlots[i].charReadyInd != 0 && g_Minigame.selectSlots[i].charReadyPrevInd != 0) {
                 g_Minigame.selectSlots[i].confirmedInd = TRUE;
-                addOrRemoveCharacterToTeam(i, g_Minigame.selectSlots[i].charID, TRUE);
+                charGrid_setSlotTeam(i, g_Minigame.selectSlots[i].charID, TRUE);
                 playPlayerSelectedSound(g_Minigame.selectSlots[i].charID);
                 g_GameLogic.framesInGameStatus_copy = 0;
                 g_Practice.practiceState = PRACTICE_STATE_3;

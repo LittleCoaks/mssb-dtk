@@ -33,6 +33,6 @@ typedef struct HandItemQueue {
     /* 0x560 */ u8 _560[0x578 - 0x560];
 } HandItemQueue;
 
-extern HandItemQueue lbl_803716B8;
+extern HandItemQueue g_FileLoader;
 
 #endif // !__HAND_ITEM_QUEUE_H_

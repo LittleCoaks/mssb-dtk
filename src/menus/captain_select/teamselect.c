@@ -42,13 +42,13 @@ extern menuControlStruct* menuControlVariables;
 extern u8 challengeCaptainCharIDArray[12];
 extern u8 captainIDOrderedOnCapSS[12];
 extern GameSetUpStep gameSetUpStep;
-void fn_8004D990(s32 port, s32 team, s32 challengeCaptain);
-void fn_8004D460(s32 team, s32 selection);
+void challengeCaptainGrid_initValues(s32 port, s32 team, s32 challengeCaptain);
+void challengeCaptainGrid_setCursor(s32 team, s32 selection);
 extern u8 lbl_803CBBC4[8];
 void css_startScreenTasks(void);
 void captainSelect_initOverlay(void);
-void fn_8004EEF4(s32 port0, s32 port1, s32 port2, s32 port3, s32 active);
-void add_or_RemoveCharToATeam(s32 port, s32 characterID, s32 add);
+void captainGrid_initValues(s32 port0, s32 port1, s32 port2, s32 port3, s32 active);
+void captainGrid_setSlotTeam(s32 port, s32 characterID, s32 add);
 extern u8 menuNumber[0x28];
 extern u8 cardCheck[0x5C];
 extern u8 lbl_803CBCD8[0x8];
@@ -95,14 +95,14 @@ MatchFileDescriptor MenuCommonTexFiles_teamSelect[16] = {
 
 void captainSelect_exitOverlay(void);
 void fn_2_11EA8(void);
-BOOL challengeTransitionRelated(s32 direction);
-BOOL relatedToTransitions(s32 direction);
+BOOL challengeCaptainGrid_close(s32 direction);
+BOOL captainGrid_close(s32 direction);
 void clearModelState(void);
 void fn_80021AC0(s32 port, s32 state);
 void fn_80021AC4(void);
 void fn_80035B50(s32 id);
-void fn_8004D0F0(void);
-s32 exitMenu(u16 input);
+void messageBox_init(void);
+s32 messageBox_handleInput(u16 input);
 
 static inline void setCaptainControllerFlags(void) {
     s8 controllers[4];
@@ -118,7 +118,7 @@ static inline void setCaptainControllerFlags(void) {
         controllers[Static_Stats_Tables.playerNumberByPort[1]] = 1;
         controllers[Static_Stats_Tables.playerNumberByPort[0]] = 1;
     }
-    fn_8004EEF4(controllers[0], controllers[1], controllers[2], controllers[3], 1);
+    captainGrid_initValues(controllers[0], controllers[1], controllers[2], controllers[3], 1);
 }
 
 void captainSelectScreen_manager(void) {
@@ -174,18 +174,18 @@ void captainSelectScreen_manager(void) {
         }
         if (g_TeamManagement.loadMatchRelInd != 0) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-                transition = challengeTransitionRelated(0);
+                transition = challengeCaptainGrid_close(0);
             } else {
-                transition = relatedToTransitions(0);
+                transition = captainGrid_close(0);
             }
             if (transition == 0) {
                 break;
             }
         } else {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-                transition = challengeTransitionRelated(1);
+                transition = challengeCaptainGrid_close(1);
             } else {
-                transition = relatedToTransitions(2);
+                transition = captainGrid_close(2);
             }
             if (transition == 0) {
                 break;
@@ -275,9 +275,9 @@ void captainSelectScreen_manager(void) {
             break;
         }
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-            transition = challengeTransitionRelated(0);
+            transition = challengeCaptainGrid_close(0);
         } else {
-            transition = relatedToTransitions(0);
+            transition = captainGrid_close(0);
         }
         if (transition == 0) {
             break;
@@ -311,15 +311,15 @@ void captainSelectScreen_manager(void) {
         }
         break;
     case 10:
-        insertSceneTask(fn_8004D0F0, 0x3000);
+        insertSceneTask(messageBox_init, 0x3000);
         menuControlVariables->currentState = 11;
         break;
     case 11:
-        switch (exitMenu(Static_Stats_Tables.controllerInputs[Static_Stats_Tables.playerNumberByPort[lbl_803CBD24[4]]].newInput)) {
+        switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[Static_Stats_Tables.playerNumberByPort[lbl_803CBD24[4]]].newInput)) {
         case 0:
             break;
         case 1:
-            set803c5f77();
+            messageBox_close();
             break;
         case 3:
             setPortOfEachPlayer();
@@ -335,7 +335,7 @@ void captainSelectScreen_manager(void) {
             menuControlVariables->currentState = 5;
             break;
         case 2:
-            set803c5f77();
+            messageBox_close();
             break;
         case 4:
             lbl_803CBD24[4] = 0;
@@ -367,8 +367,8 @@ void fn_2_12CD8(void) {
         challengeCaptainRelated();
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-        fn_8004D990(Static_Stats_Tables.playerNumberByPort[0], 0, superstarUnlocked[0xF4]);
-        fn_8004D460(0, menuCursors.captain[0]);
+        challengeCaptainGrid_initValues(Static_Stats_Tables.playerNumberByPort[0], 0, superstarUnlocked[0xF4]);
+        challengeCaptainGrid_setCursor(0, menuCursors.captain[0]);
     }
     Static_Stats_Tables._4700[1] = 1;
 }
@@ -543,7 +543,7 @@ void captainSelectDefaultProcess(void) {
             capSelectState.captainLocked[0] = 1;
             capSelectState.playCaptainVoice[0] = 1;
             gameSetUpStep.portCaptainSlot[0] = 1;
-            add_or_RemoveCharToATeam(Static_Stats_Tables.playerNumberByPort[0], Static_Stats_Tables.captainSelectedID[0], 1);
+            captainGrid_setSlotTeam(Static_Stats_Tables.playerNumberByPort[0], Static_Stats_Tables.captainSelectedID[0], 1);
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             capSelectState.captainLocked[0] = 0;
             capSelectState.playCaptainVoice[0] = 0;

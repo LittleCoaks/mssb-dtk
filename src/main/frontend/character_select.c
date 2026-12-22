@@ -31,14 +31,14 @@
 #define CHAR_SELECT_BYTE(off) (((u8 *)&charSelectStruct)[off])
 #define CSS_S8(off) (((s8 *)&charSelectStruct)[off])
 
-Unk803C5F74 lbl_803C5F74;
+MessageBoxState messageBox;
 CharSelectState charSelectStruct;
 extern u8 menuFxVolumes[0x10];
-extern u8 lbl_800E854C[12];
+extern u8 captainCharIDs[12];
 s32 getUIPartColor(void *scene, s32 a, s32 b, s32 c);
 extern u8 g_System[0x30];
 
-UIRecordDescriptor lbl_800FCA60[160] = {
+UIRecordDescriptor charGridUIRecords[160] = {
     { 0, 6, { 0 }, 0xFFFFFFFF, 2, 7, UI_NO_PARENT, 9, { 0 }, 1, 0 },
     { 0, 15, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 9, { 0 }, 1, 0 },
     { 0, 19, { 0 }, 0xFFFFFFFF, 1, 7, UI_NO_PARENT, 9, { 0 }, 1, 0 },
@@ -200,7 +200,7 @@ UIRecordDescriptor lbl_800FCA60[160] = {
     { 0, 21, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 0 },
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
-u8 lbl_800FDE60[CHAR_SELECT_GRID_SLOTS] = {
+u8 charGridAnchors[CHAR_SELECT_GRID_SLOTS] = {
     35, 32, 29, 26, 23, 20, 17, 14, 11, 8, 5, 2,
     34, 31, 28, 25, 22, 19, 16, 13, 10, 7, 4, 1,
     33, 30, 27, 24, 21, 18, 15, 12, 9, 6, 3, 0,
@@ -211,7 +211,7 @@ u8 characterIconsOnCSS[CHAR_SELECT_GRID_SLOTS] = {
     0x10, 0x28, 0x0C, 0x14, 0x21, 0x30, 0x12, 0x29, 0x18, 0x15, 0x26, 0x1B,
 };
 s16 lbl_800FDEA8[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
-u8 lbl_800FDEB8[12][12] = {
+u8 charGridNearestColumns[12][12] = {
     { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 },
     { 1, 0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 },
     { 2, 1, 3, 0, 4, 5, 6, 7, 8, 9, 10, 11 },
@@ -225,7 +225,7 @@ u8 lbl_800FDEB8[12][12] = {
     { 10, 9, 11, 8, 7, 6, 5, 4, 3, 2, 1, 0 },
     { 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0 },
 };
-UIRecordDescriptor lbl_800FDF48[52] = {
+UIRecordDescriptor captainGridUIRecords[52] = {
     { 0, 6, { 0 }, 0xFFFFFFFF, 2, 6, UI_NO_PARENT, 9, { 0 }, 1, 0 },
     { 0, 15, { 0 }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 9, { 0 }, 1, 0 },
     { 0, 9, { 0 }, 0xFFFFFFFF, 1, 6, UI_NO_PARENT, 9, { 0 }, 1, 0 },
@@ -279,13 +279,13 @@ UIRecordDescriptor lbl_800FDF48[52] = {
     { 0, 12, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
-u8 lbl_800FE5C8[12] = {
+u8 captainGridAnchors[12] = {
     11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0,
 };
 u8 mapCaptainCursorPositionToCharID[12] = {
     0x00, 0x01, 0x04, 0x06, 0x02, 0x09, 0x05, 0x11, 0x0B, 0x03, 0x0A, 0x13,
 };
-u8 lbl_800FE5E0[6][6] = {
+u8 captainGridNearestColumns[6][6] = {
     { 0, 1, 2, 3, 4, 5 },
     { 1, 0, 2, 3, 4, 5 },
     { 2, 1, 3, 0, 4, 5 },
@@ -293,7 +293,7 @@ u8 lbl_800FE5E0[6][6] = {
     { 4, 3, 5, 2, 1, 0 },
     { 5, 4, 3, 2, 1, 0 },
 };
-UIRecordDescriptor lbl_800FE604[25] = {
+UIRecordDescriptor challengeCaptainGridUIRecords[25] = {
     { 0, 6, { 0 }, 0xFFFFFFFF, 2, 6, UI_NO_PARENT, 9, { 0 }, 1, 0 },
     { 0, 16, { 0 }, 0xFFFFFFFF, 1, 7, UI_NO_PARENT, 9, { 0 }, 1, 0 },
     { 0, 9, { 0 }, 0xFFFFFFFF, 1, 7, UI_NO_PARENT, 9, { 0 }, 1, 0 },
@@ -320,7 +320,7 @@ UIRecordDescriptor lbl_800FE604[25] = {
     { 0, 12, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 0 },
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
-u8 lbl_800FE924[12] = {
+u8 challengeCaptainGridAnchors[12] = {
     4, 3, 2, 1, 0, 0,
     5, 4, 3, 2, 1, 0,
 };
@@ -339,7 +339,7 @@ u8 variantCharIDs[9][5] = {
     { CHAR_ID_MAGIKOOPA_BLUE, CHAR_ID_MAGIKOOPA_RED, CHAR_ID_MAGIKOOPA_GREEN, CHAR_ID_MAGIKOOPA_YELLOW, (u8)CHAR_ID_NONE },
     { CHAR_ID_DRYBONES_GRAY, CHAR_ID_DRYBONES_GREEN, CHAR_ID_DRYBONES_RED, CHAR_ID_DRYBONES_BLUE, (u8)CHAR_ID_NONE },
 };
-UIRecordDescriptor lbl_800FE96C[10] = {
+UIRecordDescriptor messageBoxUIRecords[10] = {
     { 0, 209, { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 223, { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 195, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
@@ -351,7 +351,7 @@ UIRecordDescriptor lbl_800FE96C[10] = {
     { 1, 212, { 0 }, 0xFFFFFFFF, 0, 2, 1, 1, { 0 }, 1, 0 },
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
-u16 lbl_800FEAAC[11][3] = {
+u16 messageBoxLayoutElements[11][3] = {
     { 0xDC, 0xC7, 0x0 },
     { 0xDC, 0xC7, 0x0 },
     { 0xDB, 0xC6, 0x1 },
@@ -364,52 +364,52 @@ u16 lbl_800FEAAC[11][3] = {
     { 0xE0, 0xC4, 0x3 },
     { 0xE0, 0xC4, 0x3 },
 };
-u8 lbl_800FEAF0[11 * 2] = {
+u8 messageBoxLayoutAnchors[11 * 2] = {
     2, 3, 0, 1, 2, 3, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1,
 };
 
-u16 lbl_803CB870[2] = { 0xB, 0xA };
-s32 lbl_803CB874 = -1;
-s32 lbl_803CB878 = -1;
+u16 challengeCaptainGridElements[2] = { 0xB, 0xA };
+s32 messageBoxAutoConfirmTimer = -1;
+s32 messageBoxAutoConfirmFrames = -1;
 
-void fn_8004C9FC(void) {
-    lbl_803CB874 = lbl_803CB878;
+void messageBox_resetAutoConfirm(void) {
+    messageBoxAutoConfirmTimer = messageBoxAutoConfirmFrames;
 }
 
-void fn_8004CA08(s32 frames) {
-    lbl_803CB878 = frames;
-    lbl_803CB874 = frames;
+void messageBox_setAutoConfirm(s32 frames) {
+    messageBoxAutoConfirmFrames = frames;
+    messageBoxAutoConfirmTimer = frames;
 }
 
-void fn_8004CA14(s32 bankIndex, s32 stringIndex) {
-    text_setPtrToWhereCharsAreStored(lbl_803C5F74.unk16, bankIndex, stringIndex);
+void messageBox_setText(s32 bankIndex, s32 stringIndex) {
+    text_setPtrToWhereCharsAreStored(messageBox.unk16, bankIndex, stringIndex);
 }
 
-void fn_8004CA48(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    lbl_803C5F74.unk1C = 1;
-    lbl_803C5F74.unk0E[0] = arg0;
-    lbl_803C5F74.unk0E[1] = arg1;
-    lbl_803C5F74.unk0E[2] = arg2;
-    lbl_803C5F74.unk0E[3] = arg3;
+void messageBox_setSubstrings(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+    messageBox.unk1C = 1;
+    messageBox.unk0E[0] = arg0;
+    messageBox.unk0E[1] = arg1;
+    messageBox.unk0E[2] = arg2;
+    messageBox.unk0E[3] = arg3;
 }
 
-int exitMenu(u16 input) {
-    if (lbl_803C5F74.state == 4) {
-        if (lbl_803C5F74.unk02 == 0) {
+int messageBox_handleInput(u16 input) {
+    if (messageBox.state == 4) {
+        if (messageBox.unk02 == 0) {
             return 3;
         }
         return 4;
     }
-    if (lbl_803C5F74.state == 2) {
+    if (messageBox.state == 2) {
         int quiet;
 
         if (input != 0) {
-            lbl_803CB874 = lbl_803CB878;
+            messageBoxAutoConfirmTimer = messageBoxAutoConfirmFrames;
         }
-        if (lbl_803CB874 > 0) {
-            lbl_803CB874--;
+        if (messageBoxAutoConfirmTimer > 0) {
+            messageBoxAutoConfirmTimer--;
         }
-        quiet = lbl_803CB874 == 0;
+        quiet = messageBoxAutoConfirmTimer == 0;
         if (quiet) {
             input |= INPUT_BUTTON_A;
         }
@@ -417,24 +417,24 @@ int exitMenu(u16 input) {
             if (!quiet) {
                 sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
             }
-            if (lbl_803C5F74.unk02 == 0) {
+            if (messageBox.unk02 == 0) {
                 return 1;
             }
             return 2;
         }
         if (input & INPUT_BUTTON_B) {
             sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
-            if (lbl_803C5F74.unk02 == 0) {
-                lbl_803C5F74.unk02 = 1;
+            if (messageBox.unk02 == 0) {
+                messageBox.unk02 = 1;
             } else {
                 return 2;
             }
-        } else if ((input & INPUT_BUTTON_LEFT) && lbl_803C5F74.unk02 == 1) {
-            lbl_803C5F74.unk02 = 0;
+        } else if ((input & INPUT_BUTTON_LEFT) && messageBox.unk02 == 1) {
+            messageBox.unk02 = 0;
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         } else if (input & INPUT_BUTTON_RIGHT) {
-            if (lbl_803C5F74.unk02 == 0) {
-                lbl_803C5F74.unk02 = 1;
+            if (messageBox.unk02 == 0) {
+                messageBox.unk02 = 1;
                 sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
             }
         }
@@ -442,38 +442,38 @@ int exitMenu(u16 input) {
     return 0;
 }
 
-void fn_8004CC18(void) {
-    lbl_803C5F74.state = 4;
+void messageBox_forceClosed(void) {
+    messageBox.state = 4;
 }
 
-void set803c5f77(void) {
-    if (lbl_803C5F74.state != 4) {
-        lbl_803C5F74.state = 3;
+void messageBox_close(void) {
+    if (messageBox.state != 4) {
+        messageBox.state = 3;
     }
 }
 
 void messageBox_open(u8 arg0, u8 arg1, u8 arg2, int arg3, u16 arg4) {
     int i;
 
-    if (lbl_803C5F74.unk00 != 0) {
+    if (messageBox.unk00 != 0) {
         return;
     }
-    lbl_803C5F74.unk01 = arg0;
-    lbl_803C5F74.unk02 = arg2;
-    lbl_803C5F74.state = 0;
-    lbl_803C5F74.unk04 = arg1;
-    lbl_803C5F74.unk1E = 0;
+    messageBox.unk01 = arg0;
+    messageBox.unk02 = arg2;
+    messageBox.state = 0;
+    messageBox.unk04 = arg1;
+    messageBox.unk1E = 0;
     for (i = 0; i < 4; i++) {
-        lbl_803C5F74.unk06[i] = 0;
-        lbl_803C5F74.unk0E[i] = -1;
+        messageBox.unk06[i] = 0;
+        messageBox.unk0E[i] = -1;
     }
-    lbl_803C5F74.unk1B = 0;
-    lbl_803C5F74.unk1C = 0;
+    messageBox.unk1B = 0;
+    messageBox.unk1C = 0;
     if (arg3 >= 0) {
-        lbl_803C5F74.unk1A = arg3;
-        lbl_803C5F74.unk18 = arg4;
+        messageBox.unk1A = arg3;
+        messageBox.unk18 = arg4;
     } else {
-        lbl_803C5F74.unk1A = -1;
+        messageBox.unk1A = -1;
     }
 }
 
@@ -487,35 +487,35 @@ void messageBox_draw(void) {
     int flags;
     s32 frame;
 
-    if (lbl_803C5F74.state == 0) {
-        lbl_803C5F74.state = 1;
-        if (lbl_803C5F74.unk1A >= 0) {
+    if (messageBox.state == 0) {
+        messageBox.state = 1;
+        if (messageBox.unk1A >= 0) {
             u16 block;
 
-            lbl_803C5F74.unk16 = text_initializeNewChannel((UnkText988Arg *)item, 8, lbl_800FEAAC[lbl_803C5F74.unk01][2],
-                                                           lbl_803C5F74.unk1A, lbl_803C5F74.unk18, 0);
-            block = lbl_803C5F74.unk16;
+            messageBox.unk16 = text_initializeNewChannel((UnkText988Arg *)item, 8, messageBoxLayoutElements[messageBox.unk01][2],
+                                                           messageBox.unk1A, messageBox.unk18, 0);
+            block = messageBox.unk16;
             screenTextArray.blocks[block].justify = 1;
             screenTextArray.blocks[block].verticalAlign = 1;
-            if (lbl_803C5F74.unk1B != 0) {
+            if (messageBox.unk1B != 0) {
                 ((void (*)(s32, s16, s16, s16, s16))text_setInsertedValues)(
-                    block, lbl_803C5F74.unk06[0], lbl_803C5F74.unk06[1], lbl_803C5F74.unk06[2], lbl_803C5F74.unk06[3]);
+                    block, messageBox.unk06[0], messageBox.unk06[1], messageBox.unk06[2], messageBox.unk06[3]);
             }
-            if (lbl_803C5F74.unk1C != 0) {
-                text_setSubstringIndices(lbl_803C5F74.unk16, lbl_803C5F74.unk0E[0], lbl_803C5F74.unk0E[1],
-                                         lbl_803C5F74.unk0E[2], lbl_803C5F74.unk0E[3]);
+            if (messageBox.unk1C != 0) {
+                text_setSubstringIndices(messageBox.unk16, messageBox.unk0E[0], messageBox.unk0E[1],
+                                         messageBox.unk0E[2], messageBox.unk0E[3]);
             }
         }
-    } else if (lbl_803C5F74.state == 1) {
+    } else if (messageBox.state == 1) {
         flags = 0;
-        if (lbl_803C5F74.unk01 == 7 || lbl_803C5F74.unk01 == 8 || lbl_803C5F74.unk01 == 10) {
+        if (messageBox.unk01 == 7 || messageBox.unk01 == 8 || messageBox.unk01 == 10) {
             frame = CSS_TEXT_SCENE_RECORD(1)->frame >> 16;
             if (frame >= 3) {
                 flags |= 1;
             }
         } else {
             frame = CSS_TEXT_SCENE_RECORD(3)->frame >> 16;
-            if (lbl_803C5F74.unk02 == 0) {
+            if (messageBox.unk02 == 0) {
                 if (frame >= 5) {
                     flags |= 1;
                     CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_STOP;
@@ -526,12 +526,12 @@ void messageBox_draw(void) {
             }
         }
         if (flags == 1) {
-            lbl_803C5F74.state = 2;
+            messageBox.state = 2;
         }
-    } else if (lbl_803C5F74.state == 2) {
-        if (lbl_803C5F74.unk01 != 7 && lbl_803C5F74.unk01 != 8 && lbl_803C5F74.unk01 != 10) {
+    } else if (messageBox.state == 2) {
+        if (messageBox.unk01 != 7 && messageBox.unk01 != 8 && messageBox.unk01 != 10) {
             frame = CSS_TEXT_SCENE_RECORD(3)->frame >> 16;
-            if (lbl_803C5F74.unk02 == 0) {
+            if (messageBox.unk02 == 0) {
                 if (frame <= 5) {
                     CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_STOP;
                 } else {
@@ -543,13 +543,13 @@ void messageBox_draw(void) {
                 CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_FORWARD;
             }
         }
-    } else if (lbl_803C5F74.state == 3) {
-        if (lbl_803C5F74.unk04 != 0) {
+    } else if (messageBox.state == 3) {
+        if (messageBox.unk04 != 0) {
             CSS_TEXT_SCENE_RECORD(0)->playMode = UI_PLAY_BACKWARD;
         }
         CSS_TEXT_SCENE_RECORD(1)->playMode = UI_PLAY_BACKWARD;
-        if (lbl_803C5F74.unk01 == 7 || lbl_803C5F74.unk01 == 8 || lbl_803C5F74.unk01 == 10 ||
-            lbl_803C5F74.unk01 == 9) {
+        if (messageBox.unk01 == 7 || messageBox.unk01 == 8 || messageBox.unk01 == 10 ||
+            messageBox.unk01 == 9) {
             flags = 0;
             frame = CSS_TEXT_SCENE_RECORD(1)->frame >> 16;
             if (frame <= 0) {
@@ -558,7 +558,7 @@ void messageBox_draw(void) {
         } else {
             flags = 0;
             frame = CSS_TEXT_SCENE_RECORD(3)->frame >> 16;
-            if (lbl_803C5F74.unk02 == 0) {
+            if (messageBox.unk02 == 0) {
                 CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_BACKWARD;
                 if (frame <= 0) {
                     flags |= 1;
@@ -573,11 +573,11 @@ void messageBox_draw(void) {
         if (flags == 1) {
             goto remove;
         }
-    } else if (lbl_803C5F74.state == 4) {
+    } else if (messageBox.state == 4) {
         goto remove;
     }
 
-    if (lbl_803C5F74.unk1D != 0) {
+    if (messageBox.unk1D != 0) {
         CSS_TEXT_SCENE_RECORD(6)->flags |= UI_FLAG_VISIBLE;
         CSS_TEXT_SCENE_RECORD(6)->playMode = UI_PLAY_FORWARD;
     } else {
@@ -586,71 +586,71 @@ void messageBox_draw(void) {
     return;
 
 remove:
-    if (lbl_803C5F74.unk1A >= 0) {
-        text_freeBlock(lbl_803C5F74.unk16);
+    if (messageBox.unk1A >= 0) {
+        text_freeBlock(messageBox.unk16);
         fn_8000F8F4(item);
     }
-    lbl_803C5F74.state = 4;
-    lbl_803C5F74.unk00 = 0;
+    messageBox.state = 4;
+    messageBox.unk00 = 0;
     removeGraphicsElementFromScene(item);
     removeCurrentDrawingItem();
     g_System[0x20] = 1;
 }
 
-#define CSS_TEXT_LAYOUT_ELEMENTS lbl_800FEAAC
-#define CSS_TEXT_LAYOUT_ANCHORS  lbl_800FEAF0
+#define CSS_TEXT_LAYOUT_ELEMENTS messageBoxLayoutElements
+#define CSS_TEXT_LAYOUT_ANCHORS  messageBoxLayoutAnchors
 
-void fn_8004D0F0(void) {
+void messageBox_init(void) {
     DrawingSceneStruct *item = currentDrawingItem;
 
-    if (lbl_803C5F74.unk00 != 0) {
+    if (messageBox.unk00 != 0) {
         removeCurrentDrawingItem();
         return;
     }
 
-    lbl_803C5F74.unk00 = 1;
-    addGraphicsElementToScene(item, lbl_800FE96C);
-    if (lbl_803C5F74.unk04 == 0) {
+    messageBox.unk00 = 1;
+    addGraphicsElementToScene(item, messageBoxUIRecords);
+    if (messageBox.unk04 == 0) {
         CSS_TEXT_SCENE_RECORD(0)->flags &= ~UI_FLAG_VISIBLE;
     }
 
-    CSS_TEXT_SCENE_RECORD(1)->elementIndex = CSS_TEXT_LAYOUT_ELEMENTS[lbl_803C5F74.unk01][0];
-    CSS_TEXT_SCENE_RECORD(2)->elementIndex = CSS_TEXT_LAYOUT_ELEMENTS[lbl_803C5F74.unk01][1];
-    CSS_TEXT_SCENE_RECORD(8)->frame = CSS_TEXT_LAYOUT_ELEMENTS[lbl_803C5F74.unk01][2] << 16;
-    CSS_TEXT_SCENE_RECORD(2)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[lbl_803C5F74.unk01 * 2];
-    CSS_TEXT_SCENE_RECORD(3)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[lbl_803C5F74.unk01 * 2 + 1];
-    CSS_TEXT_SCENE_RECORD(8)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[lbl_803C5F74.unk01 * 2];
+    CSS_TEXT_SCENE_RECORD(1)->elementIndex = CSS_TEXT_LAYOUT_ELEMENTS[messageBox.unk01][0];
+    CSS_TEXT_SCENE_RECORD(2)->elementIndex = CSS_TEXT_LAYOUT_ELEMENTS[messageBox.unk01][1];
+    CSS_TEXT_SCENE_RECORD(8)->frame = CSS_TEXT_LAYOUT_ELEMENTS[messageBox.unk01][2] << 16;
+    CSS_TEXT_SCENE_RECORD(2)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[messageBox.unk01 * 2];
+    CSS_TEXT_SCENE_RECORD(3)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[messageBox.unk01 * 2 + 1];
+    CSS_TEXT_SCENE_RECORD(8)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[messageBox.unk01 * 2];
 
-    if (lbl_803C5F74.unk1E == 1) {
+    if (messageBox.unk1E == 1) {
         CSS_TEXT_SCENE_RECORD(3)->elementIndex = 0xE3;
     }
-    if (lbl_803C5F74.unk02 == 1) {
+    if (messageBox.unk02 == 1) {
         CSS_TEXT_SCENE_RECORD(3)->frame = 15 << 16;
         CSS_TEXT_SCENE_RECORD(3)->playMode = 4;
     }
-    if (lbl_803C5F74.unk01 == 7 || lbl_803C5F74.unk01 == 10) {
+    if (messageBox.unk01 == 7 || messageBox.unk01 == 10) {
         CSS_TEXT_SCENE_RECORD(3)->flags &= ~UI_FLAG_VISIBLE;
     }
 
-    if (lbl_803C5F74.unk01 != 9) {
+    if (messageBox.unk01 != 9) {
         CSS_TEXT_SCENE_RECORD(4)->flags &= ~UI_FLAG_VISIBLE;
         CSS_TEXT_SCENE_RECORD(5)->flags &= ~UI_FLAG_VISIBLE;
     } else {
-        load_Icon(item, 4, 1, 0xCD, lbl_803C5F74.unk02);
+        load_Icon(item, 4, 1, 0xCD, messageBox.unk02);
         CSS_TEXT_SCENE_RECORD(3)->flags &= ~UI_FLAG_VISIBLE;
     }
 
-    if (lbl_803C5F74.unk01 != 10) {
+    if (messageBox.unk01 != 10) {
         CSS_TEXT_SCENE_RECORD(6)->flags &= ~UI_FLAG_VISIBLE;
-        lbl_803C5F74.unk1D = 0;
+        messageBox.unk1D = 0;
     } else {
-        lbl_803C5F74.unk1D = 1;
+        messageBox.unk1D = 1;
     }
 
-    if (lbl_803C5F74.unk1D != 0) {
+    if (messageBox.unk1D != 0) {
         sndFXStartEx(0x1C2, menuFxVolumes[11], 0x3F, SND_STUDIO_DEFAULT);
-    } else if (lbl_803C5F74.unk01 == 0 || (u8)(lbl_803C5F74.unk01 - 1) <= 4 ||
-               lbl_803C5F74.unk01 == 6) {
+    } else if (messageBox.unk01 == 0 || (u8)(messageBox.unk01 - 1) <= 4 ||
+               messageBox.unk01 == 6) {
         sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, SND_STUDIO_DEFAULT);
     }
 
@@ -663,7 +663,7 @@ void fn_8004D0F0(void) {
 
 extern u8 menuFxVolumes[];
 
-void fn_8004D460(s32 isCharID, s32 value) {
+void challengeCaptainGrid_setCursor(s32 isCharID, s32 value) {
     s32 values[4];
     s32 i;
     s32 charID;
@@ -690,7 +690,7 @@ void fn_8004D460(s32 isCharID, s32 value) {
     }
 }
 
-void fn_8004D4F0(int team, int charID, BOOL add) {
+void challengeCaptainGrid_setSlotTeam(int team, int charID, BOOL add) {
     int i;
     u8* ids;
     int id = characterStaticIndexes[charID].trackerIdx;
@@ -788,7 +788,7 @@ int challengeCaptainSelect_returnsCharID(u16 currentHeldInput, u16 newInput, u16
 #define CHAR_SELECT_BYTE(off) (((u8 *)&charSelectStruct)[off])
 
 
-BOOL challengeTransitionRelated(BOOL arg0) {
+BOOL challengeCaptainGrid_close(BOOL arg0) {
     if (CHAR_SELECT_BYTE(0x7E) == 0) {
         if (arg0 != 0) {
             CHAR_SELECT_BYTE(0x7E) = 3;
@@ -804,7 +804,7 @@ BOOL challengeTransitionRelated(BOOL arg0) {
     return FALSE;
 }
 
-void fn_8004D990(u8 arg0, BOOL arg1, u8 arg2) {
+void challengeCaptainGrid_initValues(u8 arg0, BOOL arg1, u8 arg2) {
     s8 *state = (s8 *)&charSelectStruct;
     s32 i;
 
@@ -841,7 +841,7 @@ void fn_8004D990(u8 arg0, BOOL arg1, u8 arg2) {
 #define CSS_CAPTAIN_SCENE_PHASE (*(u16 *)((u8 *)item + 0x1C))
 #define CSS_CAPTAIN_RECORD(n)   CSS_TEXT_SCENE_RECORD(n)
 
-void fn_8004DB90(void) {
+void challengeCaptainGrid_update(void) {
     DrawingSceneStruct *item;
     s32 i;
     s32 k;
@@ -948,7 +948,7 @@ void fn_8004DB90(void) {
     }
 
     if (charSelectStruct.cursorTimer[charSelectStruct.activePort] != 0 && CSS_CAPTAIN_SCENE_PHASE == 1) {
-        table = lbl_800FE924;
+        table = challengeCaptainGridAnchors;
         CSS_CAPTAIN_RECORD(10)->flags |= UI_FLAG_VISIBLE;
         CSS_CAPTAIN_RECORD(9)->flags |= UI_FLAG_VISIBLE;
         CSS_CAPTAIN_RECORD(23)->flags |= UI_FLAG_VISIBLE;
@@ -981,23 +981,23 @@ remove:
     removeCurrentDrawingItem();
 }
 
-void fn_8004E2EC(void) {
+void challengeCaptainGrid_init(void) {
     DrawingSceneStruct *item;
     s32 mode = charSelectStruct.captainPage;
     s32 i;
 
-    lbl_800FE604[2].elementIndex = lbl_803CB870[mode];
-    addGraphicsElementToScene(item = currentDrawingItem, lbl_800FE604);
+    challengeCaptainGridUIRecords[2].elementIndex = challengeCaptainGridElements[mode];
+    addGraphicsElementToScene(item = currentDrawingItem, challengeCaptainGridUIRecords);
     for (i = 0; i < 6; i++) {
         if (i == 5 && mode == 0) {
             continue;
         }
         load_Icon(item, 11 + i, 1, 0x19, (challengeCaptainCharIDArray + mode * 6)[i]);
-        CSS_SCENE_RECORD_AT(11, i)->anchorSub = (lbl_800FE924 + mode * 6)[i];
+        CSS_SCENE_RECORD_AT(11, i)->anchorSub = (challengeCaptainGridAnchors + mode * 6)[i];
         CSS_SCENE_RECORD_AT(17, i)->flags &= ~UI_FLAG_VISIBLE;
-        CSS_SCENE_RECORD_AT(17, i)->anchorSub = (lbl_800FE924 + mode * 6)[i];
+        CSS_SCENE_RECORD_AT(17, i)->anchorSub = (challengeCaptainGridAnchors + mode * 6)[i];
         load_Icon(item, 17 + i, 1, 0x1A, charSelectStruct.activePort);
-        CSS_SCENE_RECORD_AT(3, i)->anchorSub = (lbl_800FE924 + mode * 6)[i];
+        CSS_SCENE_RECORD_AT(3, i)->anchorSub = (challengeCaptainGridAnchors + mode * 6)[i];
     }
     CSS_CAPTAIN_RECORD(10)->frame = charSelectStruct.activePort << 16;
     load_Icon(item, 23, 1, 0x1A, charSelectStruct.activePort);
@@ -1009,10 +1009,10 @@ void fn_8004E2EC(void) {
     CHAR_SELECT_BYTE(0x7E) = 0;
     CHAR_SELECT_BYTE(0x92) = 0;
     CSS_CAPTAIN_SCENE_PHASE = 0;
-    currentDrawingItem->func = fn_8004DB90;
+    currentDrawingItem->func = challengeCaptainGrid_update;
 }
 
-void storeCursorLocOrCharIDs(BOOL isCharID, int port0, int port1, int port2, int port3) {
+void captainGrid_setCursors(BOOL isCharID, int port0, int port1, int port2, int port3) {
     int values[4];
     int i;
     int charID;
@@ -1039,7 +1039,7 @@ void storeCursorLocOrCharIDs(BOOL isCharID, int port0, int port1, int port2, int
     }
 }
 
-void add_or_RemoveCharToATeam(int team, int charID, BOOL add) {
+void captainGrid_setSlotTeam(int team, int charID, BOOL add) {
     int i;
     int id = characterStaticIndexes[charID].trackerIdx;
 
@@ -1128,12 +1128,12 @@ int captainSelect_processCursorMovement_getCharID(int player, u16 held, u16 pres
         row = (charSelectStruct.cursorPos[player] / 6 + 1) % 2;
         col = charSelectStruct.cursorPos[player] % 6;
         for (k = 0; k < 12; k++) {
-            if (taken[row * 6 + lbl_800FE5E0[col][k]] < 0) {
+            if (taken[row * 6 + captainGridNearestColumns[col][k]] < 0) {
                 break;
             }
         }
         if (k < 12) {
-            charSelectStruct.cursorPos[player] = row * 6 + lbl_800FE5E0[col][k];
+            charSelectStruct.cursorPos[player] = row * 6 + captainGridNearestColumns[col][k];
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     } else if (repeat & INPUT_BUTTON_UP) {
@@ -1143,12 +1143,12 @@ int captainSelect_processCursorMovement_getCharID(int player, u16 held, u16 pres
             row = 1;
         }
         for (k = 0; k < 12; k++) {
-            if (taken[row * 6 + lbl_800FE5E0[col][k]] < 0) {
+            if (taken[row * 6 + captainGridNearestColumns[col][k]] < 0) {
                 break;
             }
         }
         if (k < 12) {
-            charSelectStruct.cursorPos[player] = row * 6 + lbl_800FE5E0[col][k];
+            charSelectStruct.cursorPos[player] = row * 6 + captainGridNearestColumns[col][k];
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     }
@@ -1174,7 +1174,7 @@ int captainSelect_processCursorMovement_getCharID(int player, u16 held, u16 pres
     return charSelectStruct.selectedCharID[player];
 }
 
-BOOL relatedToTransitions(s32 arg) {
+BOOL captainGrid_close(s32 arg) {
     u8 *state = (u8 *)&charSelectStruct;
 
     if (state[0x7D] == 0) {
@@ -1195,7 +1195,7 @@ BOOL relatedToTransitions(s32 arg) {
     return FALSE;
 }
 
-void fn_8004EEF4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void captainGrid_initValues(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s8 *state = (s8 *)&charSelectStruct;
     s32 i;
 
@@ -1237,7 +1237,7 @@ void fn_8004EEF4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
-void fn_8004F10C(void) {
+void captainGrid_update(void) {
     DrawingSceneStruct *item;
     s32 i;
     s32 k;
@@ -1376,9 +1376,9 @@ void fn_8004F10C(void) {
             CSS_SCENE_RECORD_AT(i, 19)->flags |= UI_FLAG_VISIBLE;
             CSS_SCENE_RECORD_AT(i, 15)->flags |= UI_FLAG_VISIBLE;
             CSS_SCENE_RECORD_AT(i, 47)->flags |= UI_FLAG_VISIBLE;
-            CSS_SCENE_RECORD_AT(i, 19)->anchorSub = lbl_800FE5C8[charSelectStruct.cursorPos[i]];
-            CSS_SCENE_RECORD_AT(i, 15)->anchorSub = lbl_800FE5C8[charSelectStruct.cursorPos[i]];
-            CSS_SCENE_RECORD_AT(i, 47)->anchorSub = lbl_800FE5C8[charSelectStruct.cursorPos[i]];
+            CSS_SCENE_RECORD_AT(i, 19)->anchorSub = captainGridAnchors[charSelectStruct.cursorPos[i]];
+            CSS_SCENE_RECORD_AT(i, 15)->anchorSub = captainGridAnchors[charSelectStruct.cursorPos[i]];
+            CSS_SCENE_RECORD_AT(i, 47)->anchorSub = captainGridAnchors[charSelectStruct.cursorPos[i]];
             if ((CSS_SCENE_RECORD_AT(i, 47)->frame >> 16) < 12) {
                 CSS_SCENE_RECORD_AT(i, 47)->playMode = UI_PLAY_FORWARD;
             } else {
@@ -1407,13 +1407,13 @@ remove:
     removeCurrentDrawingItem();
 }
 
-void fn_8004F964(void) {
+void captainGrid_init(void) {
     DrawingSceneStruct *item;
     s32 i;
     s32 j;
     s8 team;
 
-    addGraphicsElementToScene(item = currentDrawingItem, lbl_800FDF48);
+    addGraphicsElementToScene(item = currentDrawingItem, captainGridUIRecords);
     if (charSelectStruct._90 != 0) {
         CSS_CAPTAIN_RECORD(2)->frame = 55 << 16;
         CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_BACKWARD;
@@ -1428,10 +1428,10 @@ void fn_8004F964(void) {
 
     for (i = 0; i < 12; i++) {
         load_Icon(item, 23 + i, 1, 0x19, mapCaptainCursorPositionToCharID[i]);
-        CSS_SCENE_RECORD_AT(23, i)->anchorSub = lbl_800FE5C8[i];
+        CSS_SCENE_RECORD_AT(23, i)->anchorSub = captainGridAnchors[i];
         if (charSelectStruct._90 != 0) {
             for (j = 0; j < 12; j++) {
-                if (lbl_800E854C[j] == mapCaptainCursorPositionToCharID[i]) {
+                if (captainCharIDs[j] == mapCaptainCursorPositionToCharID[i]) {
                     CSS_SCENE_RECORD_AT(23, i)->frame = 5 << 16;
                     CSS_SCENE_RECORD_AT(23, i)->playMode = 0;
                     break;
@@ -1439,8 +1439,8 @@ void fn_8004F964(void) {
             }
         }
         CSS_SCENE_RECORD_AT(35, i)->flags &= ~UI_FLAG_VISIBLE;
-        CSS_SCENE_RECORD_AT(35, i)->anchorSub = lbl_800FE5C8[i];
-        CSS_SCENE_RECORD_AT(3, i)->anchorSub = lbl_800FE5C8[i];
+        CSS_SCENE_RECORD_AT(35, i)->anchorSub = captainGridAnchors[i];
+        CSS_SCENE_RECORD_AT(3, i)->anchorSub = captainGridAnchors[i];
         if (charSelectStruct.slotTeam[i] >= 0) {
             CSS_SCENE_RECORD_AT(23, i)->frame = 25 << 16;
             CSS_SCENE_RECORD_AT(23, i)->playMode = 0;
@@ -1471,7 +1471,7 @@ void fn_8004F964(void) {
     CHAR_SELECT_BYTE(0x92) = 0;
     CSS_CAPTAIN_SCENE_PHASE = 0;
     charSelectStruct._8E = 1;
-    currentDrawingItem->func = fn_8004F10C;
+    currentDrawingItem->func = captainGrid_update;
 }
 
 int getCursorCharacter(int team) {
@@ -1494,7 +1494,7 @@ void markCharacterUnavailable(int charID) {
     }
 }
 
-int fn_8004FDE8(int portA, int portB) {
+int charGrid_separateCursors(int portA, int portB) {
     s32 candidates[8];
     s32 state[CHAR_SELECT_GRID_SLOTS];
     s32 count;
@@ -1560,7 +1560,7 @@ int fn_8004FDE8(int portA, int portB) {
     return characterIconsOnCSS[cur];
 }
 
-void cssLoadingRelated_1(BOOL valuesAreCharIDs, int cursor0, int cursor1, int cursor2, int cursor3, BOOL excludeAllCursors) {
+void charGrid_setCursors(BOOL valuesAreCharIDs, int cursor0, int cursor1, int cursor2, int cursor3, BOOL excludeAllCursors) {
     int requests[4];
     int avail[CHAR_SELECT_GRID_SLOTS];
     int count;
@@ -1675,7 +1675,7 @@ void cssLoadingRelated_1(BOOL valuesAreCharIDs, int cursor0, int cursor1, int cu
     }
 }
 
-void addOrRemoveCharacterToTeam(int team, int charID, BOOL add) {
+void charGrid_setSlotTeam(int team, int charID, BOOL add) {
     int i;
     int id = characterStaticIndexes[charID].trackerIdx;
 
@@ -1772,12 +1772,12 @@ s32 charGrid_moveCursor(s32 player, u16 held, u16 pressed, u16 repeat, s32 solo)
         j = (charSelectStruct.cursorPos[player] / 12 + 1) % 3;
         col = charSelectStruct.cursorPos[player] % 12;
         for (k = 0; k < 12; k++) {
-            if (taken[j * 12 + lbl_800FDEB8[col][k]] < 0) {
+            if (taken[j * 12 + charGridNearestColumns[col][k]] < 0) {
                 break;
             }
         }
         if (k < 12) {
-            charSelectStruct.cursorPos[player] = j * 12 + lbl_800FDEB8[col][k];
+            charSelectStruct.cursorPos[player] = j * 12 + charGridNearestColumns[col][k];
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     } else if (repeat & INPUT_BUTTON_UP) {
@@ -1787,12 +1787,12 @@ s32 charGrid_moveCursor(s32 player, u16 held, u16 pressed, u16 repeat, s32 solo)
             j = 2;
         }
         for (k = 0; k < 12; k++) {
-            if (taken[j * 12 + lbl_800FDEB8[col][k]] < 0) {
+            if (taken[j * 12 + charGridNearestColumns[col][k]] < 0) {
                 break;
             }
         }
         if (k < 12) {
-            charSelectStruct.cursorPos[player] = j * 12 + lbl_800FDEB8[col][k];
+            charSelectStruct.cursorPos[player] = j * 12 + charGridNearestColumns[col][k];
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     }
@@ -1825,7 +1825,7 @@ s32 charGrid_moveCursor(s32 player, u16 held, u16 pressed, u16 repeat, s32 solo)
     return charSelectStruct.selectedCharID[player];
 }
 
-s32 fn_80050F78(s32 arg) {
+s32 charGrid_close(s32 arg) {
     if (CHAR_SELECT_BYTE(0x7C) == 0) {
         if (arg == 2) {
             CHAR_SELECT_BYTE(0x7C) = 4;
@@ -1847,7 +1847,7 @@ s32 fn_80050F78(s32 arg) {
 /* File_0x80050fe8 viewed charSelectStruct as s8[0x94]. */
 #define charSelectStruct (*(s8(*)[0x94])&charSelectStruct)
 
-void css_initValues(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
+void charGrid_initValues(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
     s8 *state;
     s32 i;
 
@@ -1919,7 +1919,7 @@ void css_initValues(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
 
 #undef charSelectStruct
 
-void fn_8005138C(void) {
+void charGrid_update(void) {
     DrawingSceneStruct *item;
     s32 i;
     s32 k;
@@ -2053,9 +2053,9 @@ void fn_8005138C(void) {
             CSS_SCENE_RECORD_AT(i, 43)->flags |= UI_FLAG_VISIBLE;
             CSS_SCENE_RECORD_AT(i, 39)->flags |= UI_FLAG_VISIBLE;
             CSS_SCENE_RECORD_AT(i, 155)->flags |= UI_FLAG_VISIBLE;
-            CSS_SCENE_RECORD_AT(i, 43)->anchorSub = lbl_800FDE60[charSelectStruct.cursorPos[i]];
-            CSS_SCENE_RECORD_AT(i, 39)->anchorSub = lbl_800FDE60[charSelectStruct.cursorPos[i]];
-            CSS_SCENE_RECORD_AT(i, 155)->anchorSub = lbl_800FDE60[charSelectStruct.cursorPos[i]];
+            CSS_SCENE_RECORD_AT(i, 43)->anchorSub = charGridAnchors[charSelectStruct.cursorPos[i]];
+            CSS_SCENE_RECORD_AT(i, 39)->anchorSub = charGridAnchors[charSelectStruct.cursorPos[i]];
+            CSS_SCENE_RECORD_AT(i, 155)->anchorSub = charGridAnchors[charSelectStruct.cursorPos[i]];
             if ((CSS_SCENE_RECORD_AT(i, 155)->frame >> 16) < 12) {
                 CSS_SCENE_RECORD_AT(i, 155)->playMode = UI_PLAY_FORWARD;
             } else {
@@ -2084,7 +2084,7 @@ remove:
     removeCurrentDrawingItem();
 }
 
-void fn_80051D00(void) {
+void charGrid_init(void) {
     DrawingSceneStruct *item = currentDrawingItem;
     s32 i;
     s32 j;
@@ -2095,7 +2095,7 @@ void fn_80051D00(void) {
         return;
     }
 
-    addGraphicsElementToScene(item, lbl_800FCA60);
+    addGraphicsElementToScene(item, charGridUIRecords);
     if (charSelectStruct._8F == 1) {
         CSS_CAPTAIN_RECORD(2)->elementIndex = 0x14;
     }
@@ -2111,10 +2111,10 @@ void fn_80051D00(void) {
                 icon = 0x36;
             }
             load_Icon(item, 47 + i, 1, 0x19, icon);
-            CSS_SCENE_RECORD_AT(47, i)->anchorSub = lbl_800FDE60[i];
+            CSS_SCENE_RECORD_AT(47, i)->anchorSub = charGridAnchors[i];
             if (charSelectStruct._8F == 1) {
                 for (j = 0; j < 12; j++) {
-                    if (lbl_800E854C[j] == icon) {
+                    if (captainCharIDs[j] == icon) {
                         CSS_SCENE_RECORD_AT(47, i)->frame = 5 << 16;
                         CSS_SCENE_RECORD_AT(47, i)->playMode = 0;
                         break;
@@ -2132,7 +2132,7 @@ void fn_80051D00(void) {
             }
         }
         CSS_SCENE_RECORD_AT(119, i)->flags &= ~UI_FLAG_VISIBLE;
-        CSS_SCENE_RECORD_AT(119, i)->anchorSub = lbl_800FDE60[i];
+        CSS_SCENE_RECORD_AT(119, i)->anchorSub = charGridAnchors[i];
         if (charSelectStruct.slotTeam[i] >= 0) {
             CSS_SCENE_RECORD_AT(47, i)->frame = 25 << 16;
             CSS_SCENE_RECORD_AT(47, i)->playMode = 0;
@@ -2162,10 +2162,10 @@ void fn_80051D00(void) {
     CHAR_SELECT_BYTE(0x7C) = 0;
     CHAR_SELECT_BYTE(0x92) = 0;
     CSS_CAPTAIN_SCENE_PHASE = 0;
-    currentDrawingItem->func = fn_8005138C;
+    currentDrawingItem->func = charGrid_update;
 }
 
-void fn_80052188(void) {
+void resetCharGridTransitions(void) {
     CHAR_SELECT_BYTE(0x8E) = 0;
     CHAR_SELECT_BYTE(0x8F) = 0;
     CHAR_SELECT_BYTE(0x90) = 0;

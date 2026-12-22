@@ -16,7 +16,7 @@ s16 fn_2_53BC8(void *arg0);
 void fn_2_1FF10(s32 arg0);
 void fn_2_1FFC4(s32 arg0);
 void fn_80036134(void *scene, s32 a, s32 b, s32 c);
-void fn_8006C2B4(void *dst, void *src);
+void calcGrandPrixPoints(void *dst, void *src);
 
 extern s16 lbl_2_data_1FD84[];
 extern u8 recordsCharacterToCharID[];
@@ -1717,7 +1717,7 @@ void fn_2_5853C(void) {
     menuWork->character._13 = lbl_2_bss_1A8240->characters[i]._13;
     menuWork->character._14 = lbl_2_bss_1A8240->characters[i]._14;
     menuWork->character._12 = lbl_2_bss_1A8240->characters[i]._12;
-    fn_8006C2B4(menuWork->summary, &menuWork->character);
+    calcGrandPrixPoints(menuWork->summary, &menuWork->character);
     memcpy(&menuWork->original, &menuWork->character, sizeof(CharacterRecord));
     memcpy(menuWork->originalSummary, menuWork->summary, sizeof(menuWork->summary));
     menuWork->character.values[0] = menuWork->original.values[0];

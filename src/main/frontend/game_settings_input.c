@@ -76,14 +76,14 @@ void gameSettingsControllerInputs(u8 port) {
                 }
             }
             updateCharacterSelectProcessCode(0, 0x30);
-            sndFXRelated(0x8);
+            playMenuInputSound(0x8);
         } else if (inputs.processedInput & INPUT_BUTTON_DOWN) {
             cursor++;
             if (cursor == limit) {
                 cursor = 0;
             }
             updateCharacterSelectProcessCode(0, 0x30);
-            sndFXRelated(0x4);
+            playMenuInputSound(0x4);
         }
         GS[0x65] = cursor;
     } else if (inputs.processedInput & INPUT_BUTTON_LEFT) {
@@ -121,7 +121,7 @@ void gameSettingsControllerInputs(u8 port) {
             GS[0x35] = 0;
         } else {
             ((u8 *)&Static_Stats_Tables)[0x48B0] = 1;
-            lbl_803C5EE0.removeRequested = TRUE;
+            gameSetupScreenState.removeRequested = TRUE;
             stopMenuMusic();
             maybeLoadsGameSoundFiles();
             GS[0x35] = 1;
@@ -129,7 +129,7 @@ void gameSettingsControllerInputs(u8 port) {
         changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
         gameSettings.step = 5;
         GS[0x34] = 1;
-        sndFXRelated(0x100);
+        playMenuInputSound(0x100);
     } else if (inputs.newInput & INPUT_BUTTON_B) {
         if ((s8)GS[0x65] != 0) {
             GS[0x69] = GS[0x65];
@@ -142,6 +142,6 @@ void gameSettingsControllerInputs(u8 port) {
             GS[0x34] = 0;
             GS[0x35] = 1;
         }
-        sndFXRelated(0x200);
+        playMenuInputSound(0x200);
     }
 }

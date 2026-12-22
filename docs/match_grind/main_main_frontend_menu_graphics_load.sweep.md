@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_8006CF6C (2026-12-10): no improvement
+## scoutFlagHelp_open (2026-12-10): no improvement
 baseline: 95.33% [REORDER/OPCODE]
   [sweep bb1a6f79] decl: swap declarations `DrawingSceneStruct* sce...` / `s32 i;` -> 94.57% (worse)
   [sweep bb1a6f79] perm: order i,scene -> 94.57% (worse)

@@ -58,14 +58,14 @@ extern u8 lbl_8037169C[];
 extern void camScript_stop(void);
 extern void fn_3_FBD58(void);
 extern MatchEndFile CommonUIFiles_matchEnd[];
-extern int exitMenu(u16 buttons);
-extern void set803c5f77(void);
+extern int messageBox_handleInput(u16 buttons);
+extern void messageBox_close(void);
 extern void messageBox_open(int, int, int, int, int);
-extern void fn_8004CA48(int, int, int, int);
+extern void messageBox_setSubstrings(int, int, int, int);
 extern int loadMVPMaybe(void);
-extern u8 lbl_803C5F74[];
+extern u8 messageBox[];
 extern u8 menuFxVolumes[];
-extern void fn_8003BF54(int, int, int, int, int, int, int, int, int);
+extern void startMemoryCardTask(int, int, int, int, int, int, int, int, int);
 
 // .text:0x0005BD40 size:0x6D8 mapped:0x8069ADD4
 void matchEndGameScreenFunction(void) {
@@ -134,18 +134,18 @@ void matchEndGameScreenFunction(void) {
             messageBox_open(7, 0, 0, TEXT_BANK_MENUS, TEXT_MENUS_MVP_RECORDED);
             mvp = StatsScreenScores.mvpRosterLoc[0];
             if (mvp >= 0) {
-                fn_8004CA48(inMemRoster[0][mvp].stats.CharID, 0, 0, 0);
+                messageBox_setSubstrings(inMemRoster[0][mvp].stats.CharID, 0, 0, 0);
             } else {
                 mvp = StatsScreenScores.mvpRosterLoc[1];
                 if (mvp >= 0) {
-                    fn_8004CA48(inMemRoster[0][mvp].stats.CharID, 0, 0, 0);
+                    messageBox_setSubstrings(inMemRoster[0][mvp].stats.CharID, 0, 0, 0);
                 }
             }
         }
         if (g_GameLogic.framesInGameStatus_copy >= 0x14 && (input->newButtonInput & INPUT_BUTTON_A)) {
-            set803c5f77();
+            messageBox_close();
         }
-        if (lbl_803C5F74[3] == 4) {
+        if (messageBox[3] == 4) {
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic._125 = 6;
         }
@@ -406,11 +406,11 @@ int exitMenu_main(u16 buttons) {
         g_GameLogic.frame_exitMenuShowing = 0x7FFF;
     }
     if (g_GameLogic.frame_exitMenuShowing > 0x14) {
-        int result = exitMenu(buttons);
+        int result = messageBox_handleInput(buttons);
         if (result == 1) {
             return 1;
         } else if (result == 2) {
-            set803c5f77();
+            messageBox_close();
         } else if (result == 4) {
             return 2;
         }
@@ -437,7 +437,7 @@ int endGame_memoryCardSaveStep(int arg0) {
             g_Minigame.newRecordRank == 0) {
             return 1;
         }
-        fn_8003BF54(g_System[0x27], 0, 0, 1, 0, 4, 5, 0, 0);
+        startMemoryCardTask(g_System[0x27], 0, 0, 1, 0, 4, 5, 0, 0);
         g_GameLogic.endGameStage++;
         break;
     case 1:

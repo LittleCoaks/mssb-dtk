@@ -10,33 +10,33 @@
 #define STAT_CAP 999
 #define TOTAL_CAP 9999
 
-f32 lbl_801093E8[6] = { 0.29f, 3.3f, 0.3f, 20.0f, 9.1f, 8.3f };
-s16 lbl_80109400[8] = { 7000, 6500, 6000, 5500, 5000, 4000, 0, 0 };
-s16 lbl_80109410[8] = { 999, 9999, 9999, 9999, 99, 999, 999, 0 };
-s16 lbl_803CB8E0[4] = { 999, 600, 200, 0 };
-s16 lbl_803CB8E8[4] = { 15, 0, 0, 0 };
+f32 minigameScoreFactors[6] = { 0.29f, 3.3f, 0.3f, 20.0f, 9.1f, 8.3f };
+s16 grandPrixRankThresholds[8] = { 7000, 6500, 6000, 5500, 5000, 4000, 0, 0 };
+s16 minigameScoreCaps[8] = { 999, 9999, 9999, 9999, 99, 999, 999, 0 };
+s16 grandPrixPlacePoints[4] = { 999, 600, 200, 0 };
+s16 grandPrixBonusPoints[4] = { 15, 0, 0, 0 };
 
 // Converts raw stat `id` through its cap and scale factor, clamped to 999.
 static inline s16 scaledStat(u8* rec, u8 id) {
     s16 raw = ((s16*)rec)[id - 1];
     s16 value;
 
-    if (raw > lbl_80109410[id]) {
-        raw = lbl_80109410[id];
+    if (raw > minigameScoreCaps[id]) {
+        raw = minigameScoreCaps[id];
     }
-    value = (s16)(raw * lbl_801093E8[id - 1]);
+    value = (s16)(raw * minigameScoreFactors[id - 1]);
     if (value > STAT_CAP) {
         value = STAT_CAP;
     }
     return value;
 }
 
-u8 fn_8006C100(s16 value) {
+u8 getGrandPrixRank(s16 value) {
     u32 i;
 
     i = 0;
     do {
-        if (value >= lbl_80109400[i]) {
+        if (value >= grandPrixRankThresholds[i]) {
             return i;
         }
         i++;
@@ -74,26 +74,26 @@ static inline void fillStats(s16* dst, u8* rec) {
         dst[id - 1] = scaledStat(rec, id);
         i++;
     } while (i < STAT_COUNT);
-    level = lbl_803CB8E0[rec[0x12]];
+    level = grandPrixPlacePoints[rec[0x12]];
     if (level > STAT_CAP) {
         level = STAT_CAP;
     }
     dst[6] = level;
-    count = rec[0x13] * lbl_803CB8E8[0];
+    count = rec[0x13] * grandPrixBonusPoints[0];
     if (count > STAT_CAP) {
         count = STAT_CAP;
     }
     dst[7] = count;
 }
 
-int fn_8006C13C(u8* rec) {
+int calcGrandPrixTotal(u8* rec) {
     s16 stats[8];
 
     fillStats(stats, rec);
     return sumStats(stats);
 }
 
-int fn_8006C268(s16* stats) {
+int sumGrandPrixPoints(s16* stats) {
     int total = 0;
     s16* p = stats;
     u32 i = 0;
@@ -111,7 +111,7 @@ int fn_8006C268(s16* stats) {
     return total;
 }
 
-void fn_8006C2B4(s16* dst, u8* rec) {
+void calcGrandPrixPoints(s16* dst, u8* rec) {
     u32 i;
     s16 level;
     s16 count;
@@ -123,12 +123,12 @@ void fn_8006C2B4(s16* dst, u8* rec) {
         dst[id - 1] = scaledStat(rec, id);
         i++;
     } while (i < STAT_COUNT);
-    level = lbl_803CB8E0[rec[0x12]];
+    level = grandPrixPlacePoints[rec[0x12]];
     if (level > STAT_CAP) {
         level = STAT_CAP;
     }
     dst[6] = level;
-    count = rec[0x13] * lbl_803CB8E8[0];
+    count = rec[0x13] * grandPrixBonusPoints[0];
     if (count > STAT_CAP) {
         count = STAT_CAP;
     }

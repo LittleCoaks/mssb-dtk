@@ -489,7 +489,7 @@ void fn_3_AEC50(void) {
             pauseControl._1D9 = 2;
             g_d_GameSettings._13 = TRUE;
             fn_80035B50(0x13);
-            fn_8004CC18();
+            messageBox_forceClosed();
         }
         break;
     }
@@ -711,7 +711,7 @@ void fn_3_AE334(void) {
             pauseControl._1D9 = 2;
             g_d_GameSettings._13 = TRUE;
             fn_80035B50(0x13);
-            fn_8004CC18();
+            messageBox_forceClosed();
         }
         break;
     }

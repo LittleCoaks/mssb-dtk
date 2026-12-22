@@ -20,8 +20,8 @@ void stadiumSelect(void) {
     g_MatchInfo.unk36 = 1;
     g_MatchInfo.unk37 = g_MatchInfo.unk38;
     g_MatchInfo.unk38 = 3;
-    possiblyTransferDataBetweenDifferentRels();
-    memset(&lbl_803C5EE0, 0, sizeof(lbl_803C5EE0));
+    initGameSettingsScreenState();
+    memset(&gameSetupScreenState, 0, sizeof(gameSetupScreenState));
     updateMenuNumbers();
     updateCharacterSelectProcessCode(0, 0x29);
 }

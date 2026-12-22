@@ -21,8 +21,8 @@ extern struct {
 } g_TeamManagement;
 
 extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
-extern UIRecordDescriptor lbl_801000A8[];
-extern UIRecordDescriptor lbl_801041C8[];
+extern UIRecordDescriptor teamManagementUIRecords[];
+extern UIRecordDescriptor teamManagementInGameUIRecords[];
 
 // The scene's records are graphicsRelatedArray[firstHandle + k].
 #define RECORD(k) ((UIRecord*)graphicsRelatedArray[((MenuScene*)scene)->firstHandle + (k)].object)
@@ -109,7 +109,7 @@ void teamManagementGraphics_initialLoad(void) {
     playerWho = g_TeamManagement.playerWhoPaused;
 
     if (g_d_GameSettings._06 != 2) {
-        addGraphicsElementToScene(scene, lbl_801000A8);
+        addGraphicsElementToScene(scene, teamManagementUIRecords);
         frame = Static_Stats_Tables.playerNumberByPort[0];
         RECORD(16)->frame = frame << 16;
 
@@ -139,7 +139,7 @@ void teamManagementGraphics_initialLoad(void) {
             RECORD(23)->flags &= ~UI_FLAG_VISIBLE;
         }
     } else {
-        addGraphicsElementToScene(scene, lbl_801041C8);
+        addGraphicsElementToScene(scene, teamManagementInGameUIRecords);
 
         if (isSecondTeamPanel(playerWho)) {
             RECORD(6)->flags &= ~UI_FLAG_VISIBLE;

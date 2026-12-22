@@ -105,7 +105,7 @@ objdiff scored 100%, but the DOL had `DSS_Head1` and all later common objects 4 
 seen: main/main/system/scene_task_list
 
 ### `every function at 100% but extabindex at 0% and the flip fails sha1 → two functions are defined in the wrong order`
-objdiff pairs functions by name, so it does not see their order. file/character_files stayed unlinked with all 20 functions at 100% because `fn_80022B14` was defined above `fn_80022A24`. Compare the relocations: `objdump -r -j extabindex` on the target and our object lists the functions in order. Put the definitions in address order and declare the later one above its caller.
+objdiff pairs functions by name, so it does not see their order. file/character_files stayed unlinked with all 20 functions at 100% because `waitForStadiumFile` was defined above `fn_80022A24`. Compare the relocations: `objdump -r -j extabindex` on the target and our object lists the functions in order. Put the definitions in address order and declare the later one above its caller.
 seen: main/main/file/character_files
 
 ### `dtk rel make: "Failed to find symbol X in any module" after a flip → define the split's common object with -common on`

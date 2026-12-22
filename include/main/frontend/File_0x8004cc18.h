@@ -3,12 +3,12 @@
 
 #include "mssbTypes.h"
 
-// lbl_803C5F74 (0xB4 bytes of .bss); only the fields these setters touch.
-typedef struct Unk803C5F74 {
+// messageBox (0xB4 bytes of .bss); only the fields these setters touch.
+typedef struct MessageBoxState {
     /* 0x00 */ u8 unk00;        // messageBox_open does nothing while nonzero
     /* 0x01 */ u8 unk01;
     /* 0x02 */ u8 unk02;
-    /* 0x03 */ u8 state;        // 0 on setup, 3 via set803c5f77 (unless already 4), 4 via fn_8004CC18
+    /* 0x03 */ u8 state;        // 0 on setup, 3 via messageBox_close (unless already 4), 4 via messageBox_forceClosed
     /* 0x04 */ u8 unk04;
     /* 0x05 */ u8 _05;
     /* 0x06 */ s16 unk06[4];
@@ -21,10 +21,10 @@ typedef struct Unk803C5F74 {
     /* 0x1D */ u8 unk1D;
     /* 0x1E */ u8 unk1E;
     /* 0x1F */ u8 _1F;
-} Unk803C5F74; // size 0x20; the linker's common inflation gives it 0xB4
+} MessageBoxState; // size 0x20; the linker's common inflation gives it 0xB4
 
-void fn_8004CC18(void);
-void set803c5f77(void);
+void messageBox_forceClosed(void);
+void messageBox_close(void);
 void messageBox_open(u8 arg0, u8 arg1, u8 arg2, int arg3, u16 arg4);
 
 #endif // !__FRONTEND_FILE_0X8004CC18_H_

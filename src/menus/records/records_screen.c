@@ -53,7 +53,7 @@ extern u8 lbl_8037169C[0x1C];
 extern u8 lbl_2_data_20C68[];
 u8 lbl_2_bss_A169;
 u8 lbl_2_bss_A168;
-extern u8 lbl_803616CC[];
+extern u8 g_MinigameRecords[];
 extern u8 *lbl_2_bss_340140;
 extern u8 *lbl_2_bss_3401BC;
 extern u8 lbl_2_bss_3401C0[];
@@ -64,14 +64,14 @@ extern s16 lbl_2_data_296B8[];
 s16 fn_2_53BC8(void *arg0);
 SND_VOICEID playMenuSound(int index);
 void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
-u8 fn_8006C100(s16 value);
+u8 getGrandPrixRank(s16 value);
 void resetGameStadiumStateOnExit(void);
 void fn_80035B50(s32 arg0);
 void freeMemoryBlock(void *block);
 void relocateTextBank(void *block);
 s32 diskReadRelated(void *desc, s32 arg1);
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
-s32 fn_8006C268(s16 *stats);
+s32 sumGrandPrixPoints(s16 *stats);
 void initMenuHeaderScene(void);
 void largeMenuTable_addEntries(void *arg0, int count);
 void addSceneElements(DrawingSceneStruct *item, void *data);
@@ -103,7 +103,7 @@ void menuTables_reset(void);
 void fn_2_904A8(void);
 void fn_2_9257C(void);
 void fn_2_8E6A4(void);
-void fn_8006C2B4(void *dst, void *src);
+void calcGrandPrixPoints(void *dst, void *src);
 
 #define REC_TIMER(rec) (*(s16 *)(rec)->unk6)
 #define REC_OBJECT(scene, rec) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (rec)->handle].object)
@@ -1702,7 +1702,7 @@ void fn_2_623AC(TextScene *scene, TextHandleRec *rec) {
             rec->state = 0x25;
         } else {
             if (menuWork->selectedGroup == 6) {
-                nodeSetFrame(nodeOf(scene, rec), fn_8006C100(selectedScore(rec)) << 16);
+                nodeSetFrame(nodeOf(scene, rec), getGrandPrixRank(selectedScore(rec)) << 16);
                 nodeShow(nodeOf(scene, rec));
             } else {
                 nodeHide(nodeOf(scene, rec));
@@ -2371,8 +2371,8 @@ void fn_2_607DC(TextScene *scene, TextHandleRec *rec) {
         hideRecord(scene, rec);
         break;
     case 2: {
-        s16 value = fn_8006C268(menuWork->summary);
-        nodeSetFrame(nodeOf(scene, rec), fn_8006C100(value) << 16);
+        s16 value = sumGrandPrixPoints(menuWork->summary);
+        nodeSetFrame(nodeOf(scene, rec), getGrandPrixRank(value) << 16);
         nodeShow(nodeOf(scene, rec));
         rec->state = 0x25;
         break;
@@ -2402,7 +2402,7 @@ void fn_2_6051C(TextScene *scene, TextHandleRec *rec) {
         hideRecord(scene, rec);
         break;
     case 2: {
-        drawBlanked4(scene, rec, (s16)fn_8006C268(menuWork->summary), 0x74);
+        drawBlanked4(scene, rec, (s16)sumGrandPrixPoints(menuWork->summary), 0x74);
         showRecord(scene, rec);
         break;
     }
@@ -2894,7 +2894,7 @@ static inline void copySelectedRecord(void) {
     menuWork->character._14 = lbl_2_bss_1A8240->characters[index]._14;
     menuWork->character._12 = lbl_2_bss_1A8240->characters[index]._12;
 
-    fn_8006C2B4(menuWork->summary, &menuWork->character);
+    calcGrandPrixPoints(menuWork->summary, &menuWork->character);
     memcpy(&menuWork->original, &menuWork->character, sizeof(CharacterRecord));
     memcpy(menuWork->originalSummary, menuWork->summary, sizeof(menuWork->summary));
 
@@ -2940,7 +2940,7 @@ void recordsScreen(void) {
     menuWork = (RecordsWork *)&menuWorkBuffer;
     challengeState = (u8 *)&g_Challenge;
     superstarFlagsPtr = (void *)superstarUnlocked;
-    lbl_2_bss_1A8240 = (SavedRecords *)lbl_803616CC;
+    lbl_2_bss_1A8240 = (SavedRecords *)g_MinigameRecords;
     lbl_2_bss_1A823C = (u8 *)&g_MenuControl;
     largeMenuTable = (u8 *)&menuWorkBuffer;
     smallMenuTable = (u8 *)&menuWorkBuffer.small;

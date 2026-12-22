@@ -1398,7 +1398,7 @@ void toyFieldPause(void) {
         if (lbl_8037169C[0x13] != 0) {
             pauseControl._1D9 = 2;
             g_d_GameSettings._13 = 1;
-            fn_8004CC18();
+            messageBox_forceClosed();
             g_GameLogic.framesOfExitingToMenu = 1;
         }
         break;
@@ -1522,7 +1522,7 @@ void toyFieldPostMenu(void) {
         }
         if (lbl_8037169C[0x13] != 0) {
             pauseControl._1D9 = 2;
-            fn_8004CC18();
+            messageBox_forceClosed();
             g_GameLogic.framesOfExitingToMenu = 1;
         }
         break;

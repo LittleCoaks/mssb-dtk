@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-int exitMenu(u16 input);
+int messageBox_handleInput(u16 input);
 
 #endif // !__FRONTEND_FILE_0X8004CA6C_H_

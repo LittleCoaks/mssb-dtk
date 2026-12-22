@@ -44,7 +44,7 @@
     ENTRY(0, element, mode, layer, parent, 1, 3), \
     ENTRY(0, element, mode, layer, parent, 1, 4)
 
-UIRecordDescriptor lbl_801000A8[] = {
+UIRecordDescriptor teamManagementUIRecords[] = {
     ENTRY(0, 0x49, 0, 7, UI_NO_PARENT, 1, 0),
     ENTRY(0, 0x49, 0, 7, UI_NO_PARENT, 1, 0),
     ENTRY(0, 0x52, 0, 7, 0, 1, 1),
@@ -200,7 +200,7 @@ UIRecordDescriptor lbl_801000A8[] = {
     { UI_DESC_END },
 };
 
-UIRecordDescriptor lbl_801041C8[] = {
+UIRecordDescriptor teamManagementInGameUIRecords[] = {
     ENTRY(0, 0x4F, 0, 7, UI_NO_PARENT, 1, 0),
     ENTRY(0, 0x4F, 0, 7, UI_NO_PARENT, 1, 0),
     ENTRY(0, 0x47, 0, 7, UI_NO_PARENT, 1, 0),
@@ -306,7 +306,7 @@ UIRecordDescriptor lbl_801041C8[] = {
     { UI_DESC_END },
 };
 
-UIRecordDescriptor lbl_801075A8[] = {
+UIRecordDescriptor scoutFlagHelpUIRecords[] = {
     ENTRY(0, 0x80, 1, 6, UI_NO_PARENT, 1, 0),
     ENTRY(0, 0x7F, 1, 7, UI_NO_PARENT, 1, 0),
     ENTRY(1, 0x7E, 0, 6, 1, 1, 3),
@@ -316,7 +316,7 @@ UIRecordDescriptor lbl_801075A8[] = {
     { UI_DESC_END },
 };
 
-UIRecordDescriptor lbl_80107688[] = {
+UIRecordDescriptor scoutFlagMenuUIRecords[] = {
     ENTRY(0, 0x1A, 0, 6, UI_NO_PARENT, 1, 0),
     ENTRY(0, 0x19, 0, 6, 0, 1, 0),
     ENTRY(0, 0x2, 2, 6, 0, 15, 10),
@@ -361,7 +361,7 @@ UIRecordDescriptor lbl_80107688[] = {
     { UI_DESC_END },
 };
 
-UIRecordDescriptor lbl_80108048[] = {
+UIRecordDescriptor starMissionMenuUIRecords[] = {
     ENTRY(0, 0x5F, 0, 6, UI_NO_PARENT, 1, 0),
     ENTRY(0, 0x60, 0, 6, UI_NO_PARENT, 1, 0),
     ENTRY(0, 0x61, 0, 6, UI_NO_PARENT, 1, 0),

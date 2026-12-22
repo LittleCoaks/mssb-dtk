@@ -1,8 +1,8 @@
 #include "mssbTypes.h"
 
 // 0x8006CEBC-0x8006D024: menu-graphics load/unload pair. Kept out of
-// challenge_progress.c on evidence (docs/splits.md: fn_8006CF6C is installed by
-// SetMenuNumber and reads lbl_801075A8 from the menu .data block, so it is menu
+// challenge_progress.c on evidence (docs/splits.md: scoutFlagHelp_open is installed by
+// SetMenuNumber and reads scoutFlagHelpUIRecords from the menu .data block, so it is menu
 // glue, not Challenge logic), and the next unit is the Dolphin SDK, so the pair
 // gets its own unit until its real neighbours are known.
 
@@ -12,9 +12,9 @@
 #include "main/ui/File_0x80034e20.h"
 #include "main/ui/File_0x80034cec.h"
 
-extern UIRecordDescriptor lbl_801075A8[];
+extern UIRecordDescriptor scoutFlagHelpUIRecords[];
 
-void fn_8006CEBC(void) {
+void scoutFlagHelp_update(void) {
     DrawingSceneStruct* scene = currentDrawingItem;
     s32 i;
 
@@ -33,15 +33,15 @@ void fn_8006CEBC(void) {
     }
 }
 
-void fn_8006CF6C(void) {
+void scoutFlagHelp_open(void) {
     MenuScene* scene = (MenuScene*)currentDrawingItem;
     s32 i;
 
     g_TeamManagement.unkCF6B = FALSE;
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_801075A8);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, scoutFlagHelpUIRecords);
     for (i = 0; i < 4; i++) {
         g_TeamManagement.unkCF6C[i] = text_initializeNewChannel((UnkText988Arg*)scene, i + 2, 0, TEXT_BANK_MENUS, i + TEXT_MENUS_SCOUT_FLAG_HELP, 0);
         screenTextArray.blocks[g_TeamManagement.unkCF6C[i]].justify = 1;
     }
-    currentDrawingItem->func = fn_8006CEBC;
+    currentDrawingItem->func = scoutFlagHelp_update;
 }

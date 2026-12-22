@@ -22,7 +22,7 @@
 // 2026-11-20). The title / boot-sequence scenes.
 
 extern u8 g_System[0x30];
-extern u8 lbl_803716B8[];
+extern u8 g_FileLoader[];
 
 /* Audio group load request (the layout requestAudioGroupLoad takes). */
 typedef struct BootAudioRequest {
@@ -31,16 +31,16 @@ typedef struct BootAudioRequest {
     /* 0x8 */ void* status;
 } BootAudioRequest;
 
-void fn_80069A68(BootAudioRequest* request);
+void pushTitleSoundGroup(BootAudioRequest* request);
 
 /* 608x448 render modes: interlaced double-field and progressive. */
-struct _GXRenderModeObj lbl_80109250 = {
+struct _GXRenderModeObj videoModeInterlaced = {
     VI_TVMODE_NTSC_INT, 608, 448, 448, 27, 16, 666, 448, VI_XFBMODE_DF, GX_FALSE, GX_FALSE,
     6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
     8, 8, 10, 12, 10, 8, 8,
 };
 
-struct _GXRenderModeObj lbl_8010928C = {
+struct _GXRenderModeObj videoModeProgressive = {
     VI_TVMODE_NTSC_PROG, 608, 448, 448, 27, 16, 666, 448, VI_XFBMODE_SF, GX_FALSE, GX_FALSE,
     6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
     0, 0, 21, 22, 21, 0, 0,
@@ -50,39 +50,39 @@ MatchFileDescriptor BootSequenceFiles[1] = {
     { ASSET_MOVIE_MOVIE1 },
 };
 
-/* The logo texture file (loaded by fn_8006BE00). */
+/* The logo texture file (loaded by bootScenes_load). */
 MatchFileDescriptor bootScreensFileDescriptor = { ASSET_TEX_BOOT_SCREENS_HEALTH_WARNING_NINTENDO_LOGO };
 
 MatchFileDescriptor titleScreenTexturesFileDescriptor = { ASSET_TEX_TITLE_SCREEN_LOGO_AND_ARTWORK };
 
-UIRecordDescriptor lbl_801092F8[4] = {
+UIRecordDescriptor titleScreenUIRecords[4] = {
     { 0, 1, { 0 }, 0xFFFFFFFF, 2, 20, UI_NO_PARENT, 0x16, { 0 }, 1, 0 },
     { 0, 0, { 0 }, 0xFFFFFFFF, 3, 20, 0, 0x16, { 0 }, 1, 1 },
     { 0, 2, { 0 }, 0xFFFFFFFF, 3, 2, 0, 0x16, { 0 }, 1, 1 },
     { UI_DESC_END },
 };
 
-UIRecordDescriptor lbl_80109378[2] = {
+UIRecordDescriptor demoOverlayUIRecords[2] = {
     { 0, 3, { 0 }, 0xFFFFFFFF, 3, 1, UI_NO_PARENT, 0x16, { 0 }, 0, 0 },
     { UI_DESC_END },
 };
 
-BootAudioRequest lbl_801093B8 = { 0x2F, fn_80069A68, NULL };
+BootAudioRequest titleSoundGroupRequest = { 0x2F, pushTitleSoundGroup, NULL };
 
-s32 lbl_803CB8D8 = TRUE;
-GXColor lbl_803CB8DC = { 0, 0, 0, 0 };
+s32 attractPlaysMovieNext = TRUE;
+GXColor bootClearColor = { 0, 0, 0, 0 };
 
-const struct _GXRenderModeObj* lbl_803CBD34;
-DrawingSceneStruct* lbl_803CBD30;
+const struct _GXRenderModeObj* currentVideoMode;
+DrawingSceneStruct* demoOverlayScene;
 
-void fn_80069B08(void);
-void fn_8006B230(void);
+void demoOverlay_showWhenRunning(void);
+void titleScreenUITask(void);
 void updateFileLoadQueue(void);
 void enableReset(void);
 void setBlackScreenCallback(void (*func)(void));
 void fn_800A7F10(void);
-void fn_8006AC24(void* rec);
-void fn_80069BDC(u32 a, u32 b, f32 alphaA, u32 c, f32 alphaB);
+void bootScenes_draw(void* rec);
+void bootScenes_drawHealthWarning(u32 a, u32 b, f32 alphaA, u32 c, f32 alphaB);
 
 void fn_8006A194(u32 a, u32 b, f32 alpha);
 void fn_8006A500(u32 a, u32 b, f32 alpha);
@@ -102,7 +102,7 @@ void movie_quit(void);
 void movie_stop(void* dec);
 void movie_update(void);
 void freeMemoryBlock(void* block);
-void fn_8006B668(void);
+void bootScenes_updateTitleScreen(void);
 void initBootSequence(void);
 void popSoundGroupChecked(void);
 void freeAudioFile(s32 arg);
@@ -114,12 +114,12 @@ void* ARAMTransfer(void* file, s32 arg1, s32 arg2, s32 arg3);
 void requestAudioGroupLoad(void* arg);
 void fn_80035750(void* buffer, void* textures, s32 id);
 void convertTextureHeader(void* tex);
-void fn_8006B78C(void);
-void fn_8006BB60(void);
+void bootScenes_updateLogos(void);
+void bootScenes_updateHealthWarning(void);
 void setBootVideoMode(BOOL widescreen);
 extern u8 drawBufferIndex;
 
-// One queued draw for fn_8006AC24, which picks the routine by mode.
+// One queued draw for bootScenes_draw, which picks the routine by mode.
 typedef struct BootFadeRecord {
     /* 0x00 */ u32 unk0;
     /* 0x04 */ void (*draw)(void*);
@@ -154,22 +154,22 @@ typedef struct BootFadeRecord {
         BOOT_FADE_REC(it)->texB = (extra);                         \
         BOOT_FADE_REC(it)->alphaA = (f32)it[0x38] / 30.0f;         \
         BOOT_FADE_REC(it)->unk0 = 0;                               \
-        BOOT_FADE_REC(it)->draw = fn_8006AC24;                     \
+        BOOT_FADE_REC(it)->draw = bootScenes_draw;                     \
         addDrawCallback(0, BOOT_FADE_REC(it));                         \
     } while (0)
 
 BOOL loadTitleScreenTextures(void) {
     if (diskReadRelated(&titleScreenTexturesFileDescriptor, 0x16)) {
-        lbl_803CBD30 = insertSceneTask(fn_80069B08, currentDrawingItem->priority);
-        addGraphicsElementToScene(lbl_803CBD30, lbl_80109378);
+        demoOverlayScene = insertSceneTask(demoOverlay_showWhenRunning, currentDrawingItem->priority);
+        addGraphicsElementToScene(demoOverlayScene, demoOverlayUIRecords);
         g_System[0x2A] = 0;
         return TRUE;
     }
     return FALSE;
 }
 
-void fn_80069BDC(u32 a, u32 b, f32 alphaA, u32 c, f32 alphaB) {
-    const struct _GXRenderModeObj* rm = &lbl_80109250;
+void bootScenes_drawHealthWarning(u32 a, u32 b, f32 alphaA, u32 c, f32 alphaB) {
+    const struct _GXRenderModeObj* rm = &videoModeInterlaced;
     f32 ca;
     f32 cb;
 
@@ -245,7 +245,7 @@ void fn_80069BDC(u32 a, u32 b, f32 alphaA, u32 c, f32 alphaB) {
 }
 
 void fn_8006A194(u32 a, u32 b, f32 alpha) {
-    const struct _GXRenderModeObj* rm = &lbl_80109250;
+    const struct _GXRenderModeObj* rm = &videoModeInterlaced;
     f32 c;
 
     GXSetDispCopySrc(0, 0, ((u16*)rm)[2], ((u16*)rm)[3]);
@@ -288,7 +288,7 @@ void fn_8006A194(u32 a, u32 b, f32 alpha) {
 }
 
 void fn_8006A500(u32 a, u32 b, f32 alpha) {
-    const struct _GXRenderModeObj* rm = &lbl_80109250;
+    const struct _GXRenderModeObj* rm = &videoModeInterlaced;
     s32 halfW;
     s32 halfH;
     f32 c;
@@ -332,7 +332,7 @@ void fn_8006A500(u32 a, u32 b, f32 alpha) {
 }
 
 void fn_8006A824(u32 a, u32 b, f32 alpha) {
-    const struct _GXRenderModeObj* rm = &lbl_80109250;
+    const struct _GXRenderModeObj* rm = &videoModeInterlaced;
     f32 c;
 
     GXSetDispCopySrc(0, 0, ((u16*)rm)[2], ((u16*)rm)[3]);
@@ -386,13 +386,13 @@ void fn_8006A824(u32 a, u32 b, f32 alpha) {
     GXTexCoord2s8(0, 1);
 }
 
-void fn_8006AC24(void* recArg) {
+void bootScenes_draw(void* recArg) {
     u8* rec = (u8*)recArg;
 
     switch (*(s32*)(rec + 8)) {
     case 0:
         BOOT_ORTHO(-23.0f, 448.0f, 0.0f, 608.0f, -100.0f, 100.0f);
-        fn_80069BDC(*(u32*)(rec + 0xC), *(u32*)(rec + 0x10), *(f32*)(rec + 0x18), *(u32*)(rec + 0x14), *(f32*)(rec + 0x1C));
+        bootScenes_drawHealthWarning(*(u32*)(rec + 0xC), *(u32*)(rec + 0x10), *(f32*)(rec + 0x18), *(u32*)(rec + 0x14), *(f32*)(rec + 0x1C));
         break;
     case 1:
         BOOT_ORTHO(-23.0f, 448.0f, 0.0f, 608.0f, -100.0f, 100.0f);
@@ -422,7 +422,7 @@ void fn_8006AC24(void* recArg) {
     }
 }
 
-void fn_8006AF6C(void) {
+void bootScenes_removeWhenDone(void) {
     if (((u8*)currentDrawingItem)[0x3B] == 0) {
         removeCurrentDrawingItem();
     }
@@ -473,7 +473,7 @@ void initBootSequence(void) {
             freeMemoryBlock(*(void**)(it + 0x1C));
             *(s16*)(it + 0x34) = 0;
             ((u8*)currentDrawingItem)[0x3B] = 0;
-            currentDrawingItem->func = fn_8006B668;
+            currentDrawingItem->func = bootScenes_updateTitleScreen;
             return;
         }
         break;
@@ -492,12 +492,12 @@ void initBootSequence(void) {
         BOOT_FADE_REC(it)->mode = 4;
         BOOT_FADE_REC(it)->alphaA = (f32)it[0x38];
         BOOT_FADE_REC(it)->unk0 = 0;
-        BOOT_FADE_REC(it)->draw = fn_8006AC24;
+        BOOT_FADE_REC(it)->draw = bootScenes_draw;
         addDrawCallback(0xE, BOOT_FADE_REC(it));
     }
 }
 
-void fn_8006B230(void) {
+void titleScreenUITask(void) {
     DrawingSceneStruct* item = currentDrawingItem;
     u8* parent = (u8*)item->currentDrawingItem;
     s32 i;
@@ -541,12 +541,12 @@ void fn_8006B230(void) {
             *(s16*)(parent + 0x34) = 4;
             sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (sndFXCheck(*(u32*)(parent + 0x30)) == SND_ID_ERROR) {
-            if (lbl_803CB8D8 != 0) {
+            if (attractPlaysMovieNext != 0) {
                 *(s16*)(parent + 0x34) = 6;
             } else {
                 *(s16*)(parent + 0x34) = 5;
             }
-            lbl_803CB8D8 = lbl_803CB8D8 ^ 1;
+            attractPlaysMovieNext = attractPlaysMovieNext ^ 1;
         }
         if (*(s16*)(parent + 0x34) != 3) {
             BOOT_REC(1)->playMode = 0;
@@ -602,19 +602,19 @@ void fn_8006B230(void) {
     }
 }
 
-void fn_8006B668(void) {
+void bootScenes_updateTitleScreen(void) {
     DrawingSceneStruct* item = currentDrawingItem;
     DrawingSceneStruct* node;
 
-    if (lbl_803716B8[0x1E9] == 0 && *(s16*)((u8*)item + 0x34) != 6) {
+    if (g_FileLoader[0x1E9] == 0 && *(s16*)((u8*)item + 0x34) != 6) {
         updateFileLoadQueue();
     }
 
     switch (*(s16*)((u8*)item + 0x34)) {
     case 0:
         if (item->state != 0) {
-            node = insertSceneTask(fn_8006B230, currentDrawingItem->priority);
-            addGraphicsElementToScene(node, lbl_801092F8);
+            node = insertSceneTask(titleScreenUITask, currentDrawingItem->priority);
+            addGraphicsElementToScene(node, titleScreenUIRecords);
             changeScene(SCENE_TRANSITION_FADE_OUT, 0);
             ((u8*)item)[0x38] = 0;
             *(s16*)((u8*)item + 0x36) = 1;
@@ -631,13 +631,13 @@ void fn_8006B668(void) {
     case 6:
         if (((u8*)currentDrawingItem)[0x3B] != 0) {
             *(s16*)((u8*)item + 0x34) = 0;
-            currentDrawingItem->func = fn_8006AF6C;
+            currentDrawingItem->func = bootScenes_removeWhenDone;
         }
         break;
     }
 }
 
-void fn_8006B78C(void) {
+void bootScenes_updateLogos(void) {
     DrawingSceneStruct* item = currentDrawingItem;
     u8* it = (u8*)item;
     BOOL flag = TRUE;
@@ -705,7 +705,7 @@ void fn_8006B78C(void) {
     }
 }
 
-void fn_8006BB60(void) {
+void bootScenes_updateHealthWarning(void) {
     DrawingSceneStruct* item = currentDrawingItem;
     u8* it = (u8*)item;
 
@@ -739,7 +739,7 @@ void fn_8006BB60(void) {
     case 4:
         if (--it[0x38] == 0) {
             *(s16*)(it + 0x34) = 0;
-            currentDrawingItem->func = fn_8006B78C;
+            currentDrawingItem->func = bootScenes_updateLogos;
         }
         break;
     }
@@ -751,11 +751,11 @@ void fn_8006BB60(void) {
     BOOT_FADE_REC(it)->texC = 7;
     BOOT_FADE_REC(it)->alphaB = ((f32)it[0x39] / 30.0f) * (f32)it[0x38] / 30.0f;
     BOOT_FADE_REC(it)->unk0 = 0;
-    BOOT_FADE_REC(it)->draw = fn_8006AC24;
+    BOOT_FADE_REC(it)->draw = bootScenes_draw;
     addDrawCallback(0, BOOT_FADE_REC(it));
 }
 
-void fn_8006BE00(void) {
+void bootScenes_load(void) {
     DrawingSceneStruct* item = currentDrawingItem;
     u8* it = (u8*)item;
     u8* p;
@@ -765,7 +765,7 @@ void fn_8006BE00(void) {
         if ((it[0x3A] = lbl_8037169C[0x13]) != 0) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
         }
-        GXSetCopyClear(lbl_803CB8DC, 0xFFFFFF);
+        GXSetCopyClear(bootClearColor, 0xFFFFFF);
         *(u16*)(it + 0x36) = 0;
         *(void**)(it + 0x18) = allocateAlignedMemoryBlock(0x20, 0x40);
         *(void**)(it + 0x28) = allocateAlignedMemoryBlock(0x20, titleScreenTexturesFileDescriptor._4 & 0x0FFFFFFF);
@@ -797,8 +797,8 @@ void fn_8006BE00(void) {
         if (g_System[0x29] == 0 || g_System[0x29] == 1) {
             setBlackScreenCallback((void (*)(void))setBootVideoMode);
         }
-        lbl_801093B8.status = currentDrawingItem;
-        requestAudioGroupLoad(&lbl_801093B8);
+        titleSoundGroupRequest.status = currentDrawingItem;
+        requestAudioGroupLoad(&titleSoundGroupRequest);
         p = *(u8**)(it + 0x14);
         *(u32*)p = *(u32*)p + (u32)p;
         convertTextureHeader(*(void**)*(u8**)(it + 0x14));
@@ -807,13 +807,13 @@ void fn_8006BE00(void) {
         it[0x39] = 0;
         switch (g_System[0x29]) {
         case 0:
-            currentDrawingItem->func = fn_8006BB60;
+            currentDrawingItem->func = bootScenes_updateHealthWarning;
             break;
         case 1:
-            currentDrawingItem->func = fn_8006B78C;
+            currentDrawingItem->func = bootScenes_updateLogos;
             break;
         case 2:
-            currentDrawingItem->func = fn_8006B668;
+            currentDrawingItem->func = bootScenes_updateTitleScreen;
             break;
         }
         break;
@@ -822,16 +822,16 @@ void fn_8006BE00(void) {
 
 void setBootVideoMode(BOOL widescreen) {
     if (widescreen) {
-        lbl_803CBD34 = &lbl_8010928C;
+        currentVideoMode = &videoModeProgressive;
     } else {
-        lbl_803CBD34 = &lbl_80109250;
+        currentVideoMode = &videoModeInterlaced;
     }
-    VIConfigure(lbl_803CBD34);
+    VIConfigure(currentVideoMode);
     VIFlush();
     VIWaitForRetrace();
     VIWaitForRetrace();
 }
 
-DrawingSceneStruct* fn_8006C0D0(void) {
-    return insertSceneTask(fn_8006BE00, currentDrawingItem->priority);
+DrawingSceneStruct* startBootScenes(void) {
+    return insertSceneTask(bootScenes_load, currentDrawingItem->priority);
 }

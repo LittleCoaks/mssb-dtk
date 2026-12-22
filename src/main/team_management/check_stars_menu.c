@@ -63,7 +63,7 @@ void challengeCheckStarsMenuLoading(void) {
         if (g_TeamManagement.challengeCheckStarsMenuLoadingInd != FALSE) {
             int n = 0;
 
-            n += maybeCheckAndResetGrapicsElement(scene, 1, 0x0A) != FALSE;
+            n += stopUIRecordAtFrame(scene, 1, 0x0A) != FALSE;
             if (n == 1) {
                 g_TeamManagement.challengeCheckStarsMenuLoadingInd = FALSE;
                 g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_NONE;
@@ -80,8 +80,8 @@ void challengeCheckStarsMenuLoading(void) {
         if (g_TeamManagement.challengeCheckStarsMenuLoadingInd != FALSE) {
             int n = 0;
 
-            n += maybeCheckAndResetGrapicsElement(scene, 1, 0) != FALSE;
-            n += maybeCheckAndResetGrapicsElement(scene, 0x1E, 0) != FALSE;
+            n += stopUIRecordAtFrame(scene, 1, 0) != FALSE;
+            n += stopUIRecordAtFrame(scene, 0x1E, 0) != FALSE;
             if (n == 2) {
                 g_TeamManagement.unkCF94 = TRUE;
                 g_TeamManagement.challengeCheckStarsMenuLoadingInd = FALSE;
@@ -135,7 +135,7 @@ void challengeCheckStarsMenuLoading(void) {
         if (g_TeamManagement.challengeCheckStarsMenuLoadingInd != FALSE) {
             int n = 0;
 
-            n += maybeCheckAndResetGrapicsElement(scene, 1, 0x14) != FALSE;
+            n += stopUIRecordAtFrame(scene, 1, 0x14) != FALSE;
             if (n == 1) {
                 g_TeamManagement.challengeCheckStarsMenuLoadingInd = FALSE;
                 g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_NONE;

@@ -16,7 +16,7 @@
 extern Text00110Ctl *menuControlVariables;
 extern GameSetUpStep gameSetUpStep;
 extern u8 g_System[];
-extern u32 lbl_803CB750;
+extern u32 menuRandomSeed;
 /* Commons. The tick is the object's first common, so mwld gives it the size of
  * both (4 + 0x1188) and puts the unreferenced block after that. */
 u8 lbl_2_bss_C7D0[0x1188];
@@ -119,7 +119,7 @@ void menuRel_mainStep(void) {
 void menuRel_init(void) {
     DrawingSceneStruct *node = currentDrawingItem;
 
-    lbl_803CB750 += OSGetTick();
+    menuRandomSeed += OSGetTick();
     calcSaveFileSize();
     setStickDeadZone(0x10, 0x1E);
     menuControlVariables->unk00 = MENU_REL_STEP_INIT;

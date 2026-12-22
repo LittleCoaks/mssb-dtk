@@ -406,7 +406,7 @@ void maybeProcessUIUpdates(void) {
 }
 
 void resetScreenTextBlocks(void);
-extern Unk803C5F74 lbl_803C5F74;
+extern MessageBoxState messageBox;
 
 void fn_800356B8(void) {
     int i;
@@ -421,7 +421,7 @@ void fn_800356B8(void) {
         graphicsRelatedArray[i].unk4 = 0;
     }
     resetScreenTextBlocks();
-    lbl_803C5F74.unk00 = 0;
+    messageBox.unk00 = 0;
 }
 
 static inline s8 findEmptyTextureContainerSlot(void) {

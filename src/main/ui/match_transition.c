@@ -4,7 +4,7 @@
 #include "Dolphin/rand.h"
 #include "static/UnknownHomes_Static.h"
 
-extern s8 lbl_800E86BC[][3];
+extern s8 loadingScreenWeights[][3];
 extern SceneChangeState lbl_8037169C;
 
 int calledWhenStartingMatch(void) {
@@ -25,7 +25,7 @@ int calledWhenStartingMatch(void) {
     }
 
     for (i = 0, count = 0, total = 0; i < 0x11; i++) {
-        s8 *entry = lbl_800E86BC[i];
+        s8 *entry = loadingScreenWeights[i];
 
         if ((entry[0] < 0 || g_d_GameSettings.StadiumID == entry[0]) && lbl_8037169C.textureFileLast != i) {
             if (g_d_GameSettings._00 & (1 << i)) {

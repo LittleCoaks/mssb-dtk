@@ -33,5 +33,5 @@ void updateMenuNumbers(void) {
     } else {
         SET_MENU(MENU_HEADER_GAME_SETTINGS);
     }
-    insertSceneTask(newMenuRelated, 0x3000);
+    insertSceneTask(gameSetup_init, 0x3000);
 }

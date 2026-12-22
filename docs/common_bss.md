@@ -105,8 +105,8 @@ builds of the real units).
   when that common is defined for real in another object. The inflation is
   then lost, and the next common keeps its own size. In `team_management.c`
   tentative definitions of `inMemRoster` and `lineUpInfoStruct` (both
-  defined in `roster_data.c`, and both used before `lbl_803C5144`) left
-  `lbl_803C5144` at `0x140` with no inflation. A tentative definition that
+  defined in `roster_data.c`, and both used before `swapCharacterStats`) left
+  `swapCharacterStats` at `0x140` with no inflation. A tentative definition that
   counts toward a common's inflation must come after it in the symbol table.
   The same happens when the first common was already placed by an earlier
   object: the object's other commons keep their own sizes.
@@ -133,7 +133,7 @@ builds of the real units).
   therefore add to its first common's slot and leave no other trace.
 - `config/US_DEMO` and `config/JP_DEMO` hold the symbol lists of two other
   builds. An inflation formula has to hold there too, with that build's sizes.
-  That ruled out a wrong set of objects for `lbl_803C5144` that fitted retail
+  That ruled out a wrong set of objects for `swapCharacterStats` that fitted retail
   exactly, and gave the right one (docs/splits.md, "Fifth pass: main DOL").
 - objdiff counts no common symbols. Moving a matched ordinary `.bss` range
   into common takes its bytes out of both the data total and the matched

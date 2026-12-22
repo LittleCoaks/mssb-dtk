@@ -12,7 +12,7 @@
 // Its slot is its own size, so it is the only common of its object.
 GameSettingsScreenState gameSettings;
 
-void fn_80049D3C(void) {
+void gameSettings_noOp(void) {
     int i;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
@@ -59,7 +59,7 @@ void gameSettingsLeftRightPressed(u8 direction, int idx) {
             }
             if ((s8)GS(0x40 + value) != (s8)GS(0x3B + value)) {
                 updateCharacterSelectProcessCode((u8)idx, 0x30);
-                sndFXRelated(0x2);
+                playMenuInputSound(0x2);
             }
         } else {
             GS(0x55 + (port << 2) + value) = GS(0x45 + (port << 2) + value);
@@ -87,7 +87,7 @@ void gameSettingsLeftRightPressed(u8 direction, int idx) {
             }
             if ((s8)GS(0x55 + (port << 2) + value) != (s8)GS(0x45 + (port << 2) + value)) {
                 updateCharacterSelectProcessCode((u8)idx, 0x30);
-                sndFXRelated(0x2);
+                playMenuInputSound(0x2);
             }
         }
     } else {
@@ -113,7 +113,7 @@ void gameSettingsLeftRightPressed(u8 direction, int idx) {
             }
             if ((s8)GS(0x40 + value) != (s8)GS(0x3B + value)) {
                 updateCharacterSelectProcessCode((u8)idx, 0x30);
-                sndFXRelated(0x2);
+                playMenuInputSound(0x2);
             }
         } else {
             GS(0x55 + (port << 2) + value) = GS(0x45 + (port << 2) + value);
@@ -141,13 +141,13 @@ void gameSettingsLeftRightPressed(u8 direction, int idx) {
             }
             if ((s8)GS(0x55 + (port << 2) + value) != (s8)GS(0x45 + (port << 2) + value)) {
                 updateCharacterSelectProcessCode((u8)idx, 0x30);
-                sndFXRelated(0x2);
+                playMenuInputSound(0x2);
             }
         }
     }
 }
 
-void fn_8004A0FC(void) {
+void resetGameSettingsToDefaults(void) {
     int i;
 
     GS(0x3B) = 0;

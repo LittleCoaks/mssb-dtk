@@ -66,7 +66,7 @@ void stopMenuMusic(void);
 void resetMenuMusic(void);
 void startMenuMusic(void);
 void startRumble(int arg0, int arg1, int arg2);
-void fn_8003BF54(int, int, int, int, int, int, int, int, int);
+void startMemoryCardTask(int, int, int, int, int, int, int, int, int);
 void fn_2_96D20(void);
 void changeScreenVariables(u16 screen);
 
@@ -113,7 +113,7 @@ void optionsScreen(void) {
         break;
     case OPTIONS_SCREEN_SAVE:
         fn_2_194E8();
-        fn_8003BF54(0, 0, 0, 0, 1, 4, 1, 0, 4);
+        startMemoryCardTask(0, 0, 0, 0, 1, 4, 1, 0, 4);
         currentDrawingItem->state = 0;
         OPTIONS.screen = OPTIONS_SCREEN_SAVE_WAIT;
         break;

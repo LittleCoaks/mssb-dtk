@@ -37,14 +37,14 @@ static u8 lbl_2_bss_758[0x388];
 
 void stadiumSelect_startUiTasks(void);
 void stadiumSelect_startScene(void);
-s32 exitMenu(u16 arg0);
-void set803c5f77(void);
+s32 messageBox_handleInput(u16 arg0);
+void messageBox_close(void);
 void unregisterObjectByID(s32 id);
-void fn_8004D0F0(void);
+void messageBox_init(void);
 void stopMenuMusic(void);
 
 void setMemoryStackLo(void *arg0);
-void fn_8004EEF4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void captainGrid_initValues(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void stadiumLoadQueue_pushLoad(void);
 void stadiumLoadQueue_pushUnload(void);
@@ -120,7 +120,7 @@ void fn_2_1216C(void) {
         buf[Static_Stats_Tables.playerNumberByPort[0]] = 1;
     }
 
-    fn_8004EEF4(buf[0], buf[1], buf[2], buf[3], 1);
+    captainGrid_initValues(buf[0], buf[1], buf[2], buf[3], 1);
 }
 
 // .text:0x000120D0 size:0x9C mapped:0x80651164
@@ -360,17 +360,17 @@ void selectStadiumScreen(void) {
         break;
 
     case 9:
-        insertSceneTask(fn_8004D0F0, 0x3000);
+        insertSceneTask(messageBox_init, 0x3000);
         menuControlVariables->currentState = 0xA;
         break;
 
     case 10:
-        switch (exitMenu(Static_Stats_Tables.controllerInputs[0].newInput)) {
+        switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[0].newInput)) {
         case 0:
             break;
 
         case 1:
-            set803c5f77();
+            messageBox_close();
             break;
 
         case 3:
@@ -390,7 +390,7 @@ void selectStadiumScreen(void) {
             break;
 
         case 2:
-            set803c5f77();
+            messageBox_close();
             break;
 
         case 4:

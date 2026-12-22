@@ -21,7 +21,7 @@ extern struct {
 
 #define MENU_RECORD(scene, slot) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (slot)].object)
 
-void zMenuLoadGraphics(MenuScene* scene) {
+void zMenuLoadStarMovesPageInGame(MenuScene* scene) {
     u8* loadedFlags;
     u8 pw;
     E(s32, CHAR_ID) charID;
@@ -84,7 +84,7 @@ static inline UIRecord* portRecord(MenuScene* scene, s32 port, s32 index) {
     return (UIRecord*)graphicsRelatedArray[index + scene->firstHandle + port].object;
 }
 
-void fn_80058644(MenuScene* scene) {
+void zMenuLoadMainPageInGame(MenuScene* scene) {
     u8* loadedFlags;
     u8 pw;
     E(s32, CHAR_ID) charID;
@@ -109,7 +109,7 @@ void fn_80058644(MenuScene* scene) {
     MENU_RECORD(scene, 291)->frame = charID << 16;
     MENU_RECORD(scene, 292)->frame = fn_80064918(charID) << 16;
     MENU_RECORD(scene, 301)->frame = charID << 16;
-    fn_80059458(scene, g_TeamManagement.playerWhoPaused, abilities);
+    zMenu_setAbilityIcons(scene, g_TeamManagement.playerWhoPaused, abilities);
     MENU_RECORD(scene, 295)->frame = 0;
     MENU_RECORD(scene, 296)->frame = 1 << 16;
     MENU_RECORD(scene, 297)->frame = 2 << 16;
@@ -179,7 +179,7 @@ void fn_80058644(MenuScene* scene) {
     loadedFlags[g_TeamManagement.playerWhoPaused] = TRUE;
 }
 
-void fn_80058B20(MenuScene* scene, u8 port) {
+void zMenuLoadStarMovesPage(MenuScene* scene, u8 port) {
     E(s32, CHAR_ID) charID;
     int swing;
     int pitch;
@@ -234,7 +234,7 @@ void fn_80058B20(MenuScene* scene, u8 port) {
     g_TeamManagement.zMenuPageLoaded[port] = TRUE;
 }
 
-void fn_80058E0C(MenuScene* scene, u8 port) {
+void zMenuLoadMainPage(MenuScene* scene, u8 port) {
     E(s32, CHAR_ID) charID;
     u8 pushPull;
     u8 highLow;
@@ -259,7 +259,7 @@ void fn_80058E0C(MenuScene* scene, u8 port) {
     portRecord(scene, port, 0x1B2)->frame = iconFrame << 16;
     portRecord(scene, port, 0x1AC)->frame = 0;
     portRecord(scene, port, 0x1C4)->frame = charID << 16;
-    fn_80059458(scene, port, abilities);
+    zMenu_setAbilityIcons(scene, port, abilities);
     portRecord(scene, port, 0x1B8)->frame = 0;
     portRecord(scene, port, 0x1BA)->frame = 1 << 16;
     portRecord(scene, port, 0x1BC)->frame = 2 << 16;

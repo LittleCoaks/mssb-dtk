@@ -35,8 +35,8 @@ extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[6];
 extern u8 lbl_803CBCD8[8];
 extern u8 *menuControlVariables;
 extern void initMenuHeaderScene(void);
-extern void fn_8004E2EC(void);
-extern void fn_8004F964(void);
+extern void challengeCaptainGrid_init(void);
+extern void captainGrid_init(void);
 
 /* This unit's copy of the debug-menu text and tables (the same values as
  * DebugMenuText in menus/debug_menu_text.h). Kept as separate arrays, as in
@@ -80,7 +80,7 @@ UIRecordDescriptor captainSelectOverlayLayout[13] = {
 #define SCENE_RECORD(scene, base) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base)].object)
 
 static inline BOOL isAnimationDone(MenuScene *scene, s32 handle, s32 frame) {
-    return !!maybeCheckAndResetGrapicsElement(scene, handle, frame);
+    return !!stopUIRecordAtFrame(scene, handle, frame);
 }
 
 static inline BOOL selectionFlagIs(int index, u8 value) {
@@ -96,12 +96,12 @@ void captainSelect_exitOverlay(void) {
         menuNumber[0] = MENU_HEADER_CHALLENGE_CAPTAIN_SELECT;
         menuNumber[9] = menuNumber[8];
         menuNumber[8] = menuHeaderScreens[MENU_HEADER_CHALLENGE_CAPTAIN_SELECT].id;
-        insertSceneTask(fn_8004E2EC, 0x3000);
+        insertSceneTask(challengeCaptainGrid_init, 0x3000);
     } else {
         menuNumber[0] = MENU_HEADER_CAPTAIN_SELECT;
         menuNumber[9] = menuNumber[8];
         menuNumber[8] = menuHeaderScreens[MENU_HEADER_CAPTAIN_SELECT].id;
-        insertSceneTask(fn_8004F964, 0x3000);
+        insertSceneTask(captainGrid_init, 0x3000);
     }
 }
 
@@ -194,7 +194,7 @@ void fn_2_72E54(MenuScene *scene) {
 // .text:0x00072DDC size:0x78
 void fn_2_72DDC(MenuScene *scene) {
     if (selectionFlagIs(3, 1)) {
-        if ((maybeCheckAndResetGrapicsElement(scene, 0, 25) ? TRUE : FALSE) == TRUE) {
+        if ((stopUIRecordAtFrame(scene, 0, 25) ? TRUE : FALSE) == TRUE) {
             lbl_803CBBC4[3] = 0;
             lbl_803CBBC4[2] = 0;
             lbl_803CBBC4[0] = 0;

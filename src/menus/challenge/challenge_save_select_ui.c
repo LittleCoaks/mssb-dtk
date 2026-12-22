@@ -192,7 +192,7 @@ static inline BOOL isEqual(s32 a, s32 b) {
     ((UIRecord *)graphicsRelatedArray[((MenuScene *)(node))->firstHandle + 26 + (slot) * 8 + (player)].object)
 
 static inline BOOL isAnimDone(DrawingSceneStruct *node, s32 index, s32 value) {
-    return maybeCheckAndResetGrapicsElement((MenuScene *)node, index, value) ? TRUE : FALSE;
+    return stopUIRecordAtFrame((MenuScene *)node, index, value) ? TRUE : FALSE;
 }
 
 // .text:0x0008ACDC size:0x4 mapped:0x806C9D70
@@ -484,10 +484,10 @@ void fn_2_8975C(void) {
             for (k = 0; k < n; k++) {
                 if (k == 0) {
                     total++;
-                    count += (maybeCheckAndResetGrapicsElement((MenuScene *)node, k + 3, 8) != 0);
+                    count += (stopUIRecordAtFrame((MenuScene *)node, k + 3, 8) != 0);
                 } else {
                     total++;
-                    count += (maybeCheckAndResetGrapicsElement((MenuScene *)node, k + 3, 3) != 0);
+                    count += (stopUIRecordAtFrame((MenuScene *)node, k + 3, 3) != 0);
                 }
             }
             if (count == total) {
@@ -510,7 +510,7 @@ void fn_2_8975C(void) {
             lbl_2_bss_33FBCC[0x21] = 1;
         }
         if (lbl_2_bss_33FBCC[0x21] != 0) {
-            if (isEqual(maybeCheckAndResetGrapicsElement((MenuScene *)node, 1, 0) != 0, TRUE)) {
+            if (isEqual(stopUIRecordAtFrame((MenuScene *)node, 1, 0) != 0, TRUE)) {
                 lbl_2_bss_33FBCC[0x20] = 0;
                 lbl_2_bss_33FBCC[0x21] = 0;
                 lbl_2_bss_33FBCC[0x22] = 0;
@@ -742,7 +742,7 @@ void fn_2_88D90(DrawingSceneStruct *node) {
     }
 
     if (isEqual(lbl_2_bss_33FBCC[0x19], 1)) {
-        done = maybeCheckAndResetGrapicsElement((MenuScene *)node, 0, 0) != 0;
+        done = stopUIRecordAtFrame((MenuScene *)node, 0, 0) != 0;
         if ((sceneRecord(node, 0, 0)->frame >> 16) == 3) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
@@ -889,13 +889,13 @@ void fn_2_883C8(DrawingSceneStruct *node) {
                     if (lbl_80354768.files[i]._1606 == 0 ||
                         (lbl_80354768.files[i]._1606 != 0 && lbl_80354768.files[i]._441B != 0)) {
                         total++;
-                        count += maybeCheckAndResetGrapicsElement((MenuScene *)node, i + 0xB, 0x16) != 0;
+                        count += stopUIRecordAtFrame((MenuScene *)node, i + 0xB, 0x16) != 0;
                     }
                 } else if ((s8)lbl_2_bss_33FBCC[0x0D] == i && i != (s8)lbl_2_bss_33FBCC[0x0F]) {
                     if (lbl_80354768.files[i]._1606 == 0 ||
                         (lbl_80354768.files[i]._1606 != 0 && lbl_80354768.files[i]._441B != 0)) {
                         total++;
-                        count += maybeCheckAndResetGrapicsElement((MenuScene *)node, i + 0xB, 0x1A) != 0;
+                        count += stopUIRecordAtFrame((MenuScene *)node, i + 0xB, 0x1A) != 0;
                     }
                 }
             }
@@ -960,10 +960,10 @@ void fn_2_87FB0(DrawingSceneStruct *node) {
             if (lbl_80354768.occupied[i] != 0) {
                 if (lbl_80354768.files[i].currentShopItem != -1) {
                     total++;
-                    count += maybeCheckAndResetGrapicsElement((MenuScene *)node, i + 0x32, 10) != 0;
+                    count += stopUIRecordAtFrame((MenuScene *)node, i + 0x32, 10) != 0;
                 } else if (lbl_80354768.files[i]._1606 == 0) {
                     total++;
-                    count += maybeCheckAndResetGrapicsElement((MenuScene *)node, i + 0x35, 0xE) != 0;
+                    count += stopUIRecordAtFrame((MenuScene *)node, i + 0x35, 0xE) != 0;
                 }
             }
         }

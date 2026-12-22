@@ -241,7 +241,7 @@ typedef union {
     };
 } ChallengeRoster; // size: 0x48
 
-// lbl_80353260: one entry per roster slot, per team.
+// playerAppearances: one entry per roster slot, per team.
 typedef struct {
     /* 0x0 */ u8 a : 5;
     u8 : 3;
@@ -252,9 +252,9 @@ typedef struct {
     u8 d : 4;
     /* 0x3 */ u8 e : 4;
     u8 f : 4;
-} StatsTableEntryA; // size: 0x4
+} PlayerAppearance; // size: 0x4
 
-// lbl_803532A8: 100 entries per team.
+// plateAppearanceLog: 100 entries per team.
 typedef struct {
     /* 0x0 */ u16 a : 5;
     u16 b : 4;
@@ -262,7 +262,7 @@ typedef struct {
     u16 d : 3;
     /* 0x2 */ s8 e;
     /* 0x3 */ u8 f;
-} StatsTableEntryB; // size: 0x4
+} PlateAppearanceRecord; // size: 0x4
 
 typedef struct {
     /* 0x0000 */ CharacterStats characterStats[NUM_CHOOSABLE_CHARACTERS / 9][9]; // the master stat table, indexed [charID / 9][charID % 9] (copied into inMemRoster)
@@ -303,8 +303,8 @@ extern Static_MSSB_Data Static_Stats_Tables;
 
 /* Two objects split out of the tail of the old 0x4C28-byte Static_Stats_Tables
  * symbol: references to them carry their own @ha/@l relocation in the target. */
-extern StatsTableEntryA lbl_80353260[2][9];
-extern StatsTableEntryB lbl_803532A8[2][100];
+extern PlayerAppearance playerAppearances[2][9];
+extern PlateAppearanceRecord plateAppearanceLog[2][100];
 
 /* The original symbol table gave Static_Stats_Tables a size of 0x51F8, but
  * every reference past 0x4C28 is to exactly +0x4C28, +0x4E44 or +0x50F0:
@@ -418,14 +418,14 @@ typedef struct {
 
 extern MatchInfo_s g_MatchInfo;
 
-/* ---- lbl_803C5EE0 (0x16 bytes; stadiumSelect clears all of it) ------------- */
+/* ---- gameSetupScreenState (0x16 bytes; stadiumSelect clears all of it) ------------- */
 typedef struct {
-    /* 0x00 */ s16 selected[4];                 // newMenuRelated copies gameSettings.selected here
+    /* 0x00 */ s16 selected[4];                 // gameSetup_init copies gameSettings.selected here
     /* 0x08 */ u8 _08[0x15 - 0x08];
     /* 0x15 */ E(u8, BOOL) removeRequested;     // the game setup screen removes itself and clears this
 } GameSetupScreenState; // size: 0x16
 
-extern GameSetupScreenState lbl_803C5EE0;
+extern GameSetupScreenState gameSetupScreenState;
 
 /* ---- g_TeamManagement (0x803297E0, 0x24C98 bytes) ---------------------------
  * State of the pre-game and pause-menu team-management screens (roster
@@ -478,8 +478,8 @@ typedef enum _TEAM_MENU_TYPE {
  * services, then clears. */
 typedef enum _STAR_MENU_DRAW_STEP {
     /* 0 */ STAR_MENU_DRAW_STEP_NONE,
-    /* 1 */ STAR_MENU_DRAW_STEP_OPEN,         // Y in challenge mode -> starMissionRelated1
-    /* 2 */ STAR_MENU_DRAW_STEP_CURSOR_MOVED, // starMenuCursor -> fn_800596D4
+    /* 1 */ STAR_MENU_DRAW_STEP_OPEN,         // Y in challenge mode -> starMissionMenu_open
+    /* 2 */ STAR_MENU_DRAW_STEP_CURSOR_MOVED, // starMenuCursor -> starMissionMenu_moveCursor
     /* 3 */ STAR_MENU_DRAW_STEP_CLOSE,        // A/B in starMenuCursor
 } STAR_MENU_DRAW_STEP;
 
@@ -488,15 +488,15 @@ typedef enum _STAR_MENU_DRAW_STEP {
  * switch. */
 typedef enum _Z_MENU_PAGE {
     /* 0 */ Z_MENU_PAGE_MAIN,
-    /* 1 */ Z_MENU_PAGE_STAR_MOVES, // star swing/pitch (fn_80058B20, zMenuLoadGraphics)
+    /* 1 */ Z_MENU_PAGE_STAR_MOVES, // star swing/pitch (zMenuLoadStarMovesPage, zMenuLoadStarMovesPageInGame)
 } Z_MENU_PAGE;
 
-/* g_TeamManagement.scoutFlagMenuState: fn_80057CAC's state machine. */
+/* g_TeamManagement.scoutFlagMenuState: scoutFlagMenu_update's state machine. */
 typedef enum _SCOUT_FLAG_MENU_STATE {
     /* 0 */ SCOUT_FLAG_MENU_STATE_IDLE,
     /* 1 */ SCOUT_FLAG_MENU_STATE_OPEN,       // set on entry (initTeamManagementScreen)
     /* 2 */ SCOUT_FLAG_MENU_STATE_SHOW_FLAGS, // after the open animation: plays the flag animations
-    /* 3 */ SCOUT_FLAG_MENU_STATE_CLOSE,      // B (pauseMenuSelection); then requests scene removal
+    /* 3 */ SCOUT_FLAG_MENU_STATE_CLOSE,      // B (updateTeamManagementProcess); then requests scene removal
 } SCOUT_FLAG_MENU_STATE;
 
 /* Per-port process codes passed to updateCharacterSelectProcessCode and
@@ -612,10 +612,10 @@ typedef struct {
     /* 0xCF63 */ E(u8, BOOL) zMenuPageLoaded[2];
     /* 0xCF65 */ E(u8, BOOL) zMenuActive[2];        // window open or still animating closed
     /* 0xCF67 */ E(u8, Z_MENU_PAGE) zMenuPage[2];
-    /* 0xCF69 */ u8 unkCF69;                        // fn_8006CEBC sets this and unkCF6A once
+    /* 0xCF69 */ u8 unkCF69;                        // scoutFlagHelp_update sets this and unkCF6A once
     /* 0xCF6A */ u8 unkCF6A;
-    /* 0xCF6B */ u8 unkCF6B;                        // set when unkCF70 is dismissed with A/B; fn_8006CEBC then unloads its scene
-    /* 0xCF6C */ u8 unkCF6C[4];                     // fn_8006CF6C's text_initializeNewChannel handles
+    /* 0xCF6B */ u8 unkCF6B;                        // set when unkCF70 is dismissed with A/B; scoutFlagHelp_update then unloads its scene
+    /* 0xCF6C */ u8 unkCF6C[4];                     // scoutFlagHelp_open's text_initializeNewChannel handles
     /* 0xCF70 */ u8 unkCF70;                        // challenge: set on resuming saved teams; blocks input until A/B
     /* 0xCF71 */ E(u8, BOOL) starMenuOpen;          // Y in challenge mode
     /* 0xCF72 */ E(u8, BOOL) starMenuActive;        // cleared once the close step finishes
@@ -627,7 +627,7 @@ typedef struct {
     /* 0xCF78 */ E(s16, CHAR_ID) starMenuCharID;
     /* 0xCF7A */ u8 textBlocks[3];                  // text_initializeNewChannel handles, freed with text_freeBlock
     /* 0xCF7D */ E(u8, SCOUT_FLAG_MENU_STATE) scoutFlagMenuState;
-    /* 0xCF7E */ E(u8, BOOL) scoutFlagMenuStepStarted; // fn_80057CAC: current state has done its setup
+    /* 0xCF7E */ E(u8, BOOL) scoutFlagMenuStepStarted; // scoutFlagMenu_update: current state has done its setup
     /* 0xCF7F */ E(u8, BOOL) scoutFlagMenuRemoveRequested; // set when the close animation ends
     /* 0xCF80 */ s8 scoutFlagsRequired[9];          // per inMemRoster[1] player
     /* 0xCF89 */ s8 scoutFlagsAchieved[9];

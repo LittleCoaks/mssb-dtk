@@ -628,7 +628,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/main/file/character_files.c` | `Unknown/File_0x80021ac8.c` | med | CharacterFiles/StadiumFiles/HandPoseEventSetFiles tables and the ARAM file-load queue |
 | `src/main/system/progressive_mode.c` | `Unknown/File_0x80023cf4.c` | high | OSSetProgressiveMode setter/getters and the .sbss flag |
 | `src/main/system/sub.c` | `Unknown/sub.c` | high | own "sub.c" literal; mixed helpers (gOz_GXSetTexture, VecRing, LERP); move only |
-| `src/main/mcard/mcard_scene.c` | `Unknown/File_0x8003ae64.c` | med | sceneDrawingLogic, startMemoryCardCheck, mcard* scene tasks; sCardIcon/sCardBanner |
+| `src/main/mcard/mcard_scene.c` | `Unknown/File_0x8003ae64.c` | med | memoryCardTask, startMemoryCardCheck, mcard* scene tasks; sCardIcon/sCardBanner |
 | `src/main/mcard/save_data.c` | `Unknown/File_0x80040fe0.c` | med | save image CRC stamp/check, apply loaded data, validation (comments) |
 | `src/main/mcard/mcard_message_box.c` | `Unknown/File_0x8004a328.c` | med | memory-card message box with its .data table (file comment) |
 | `src/main/sound/menu_sound.c` | `Unknown/File_0x80062764.c` | med | menu sound helpers: group pushes, playMenuSound, playPlayerSelectedSound (file comment) |
@@ -688,20 +688,20 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/main/graphics/texture_header.c` | `Unknown/File_0x800c0770.c` | inferred | convertTextureHeader only |
 | `src/main/challenge/cap_application.c` | `Unknown/File_0x8004207c.c` | inferred | capApplicationFunction only (Challenge stat buffs) |
 | `src/main/team_management/orderchange.c` | `Unknown/orderchange.c` | high | own "orderchange.c" literal; move only |
-| `src/main/team_management/team_management.c` | `Unknown/File_0x8004617c.c` | med | teamManagement_takeInputs, initTeamManagementScreen, pauseMenuSelection |
+| `src/main/team_management/team_management.c` | `Unknown/File_0x8004617c.c` | med | teamManagement_takeInputs, initTeamManagementScreen, updateTeamManagementProcess |
 | `src/main/team_management/create_team_management_ingame.c` | `Unknown/File_0x800486e0.c` | inferred | createTeamManagementScreen_inGame only |
 | `src/main/team_management/create_team_management_pregame.c` | `Unknown/File_0x80048764.c` | inferred | createTeamManagementScreen_preGame plus the debug-menu input/draw pair (odd neighbours; see needs a person) |
-| `src/main/frontend/start_game.c` | `Unknown/File_0x80048eb8.c` | inferred | startGameRelated ("Goto Game ..... option end") |
+| `src/main/frontend/start_game.c` | `Unknown/File_0x80048eb8.c` | inferred | exitGameSettings ("Goto Game ..... option end") |
 | `src/main/frontend/control_options_screen.c` | `Unknown/File_0x80049220.c` | inferred | controlOptionsScreen only |
 | `src/main/frontend/game_settings_input.c` | `Unknown/File_0x800494cc.c` | inferred | gameSettingsControllerInputs only |
-| `src/main/frontend/File_0x80049878.c` | `Unknown/File_0x80049878.c` | keep | `possiblyTransferDataBetweenDifferentRels` only; purpose unclear, so the placeholder name stays |
+| `src/main/frontend/File_0x80049878.c` | `Unknown/File_0x80049878.c` | keep | `initGameSettingsScreenState` only; purpose unclear, so the placeholder name stays |
 | `src/main/frontend/stadium_select_dol.c` | `Unknown/File_0x80049c80.c` | inferred | stadiumSelect only |
 | `src/main/frontend/game_settings_values.c` | `Unknown/File_0x80049d8c.c` | inferred | gameSettingsLeftRightPressed plus two gameSettings helpers |
-| `src/main/frontend/game_settings_related.c` | `Unknown/File_0x8004a1bc.c` | inferred | gameSettingsRelated only (weak function name; see needs a person) |
+| `src/main/frontend/game_settings_related.c` | `Unknown/File_0x8004a1bc.c` | inferred | updateGameSettingsScreen only (weak function name; see needs a person) |
 | `src/main/frontend/game_settings_screen.c` | `Unknown/File_0x8004a2bc.c` | inferred | gameSettingsScreen only |
 | `src/main/frontend/character_select.c` | `Unknown/File_0x8004c9fc.c` | med | the character-select (CSS) unit by its .data (file comment); captainSelect, charSelectStruct |
 | `src/main/frontend/menu_header.c` | `Unknown/File_0x800531d0.c` | med | menu header scene (file comment) and two siblings |
-| `src/main/frontend/game_setup_screen.c` | `Unknown/File_0x800542c4.c` | inferred | newMenuRelated and gameSetUpStep/gameSettings screen functions |
+| `src/main/frontend/game_setup_screen.c` | `Unknown/File_0x800542c4.c` | inferred | gameSetup_init and gameSetUpStep/gameSettings screen functions |
 | `src/main/frontend/menu_numbers.c` | `Unknown/File_0x800569c8.c` | inferred | updateMenuNumbers only |
 | `src/main/team_management/star_progression_menu.c` | `Unknown/File_0x80056ae4.c` | inferred | drawStarProgressionMenu only |
 | `src/main/team_management/challenge_star_menu1.c` | `Unknown/File_0x80056f70.c` | inferred | someChallengeStarFunction only (weak; see needs a person) |
@@ -709,7 +709,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/main/team_management/check_stars_menu.c` | `Unknown/File_0x800576f0.c` | inferred | challengeCheckStarsMenuLoading only |
 | `src/main/team_management/star_menu.c` | `Unknown/File_0x80057c08.c` | inferred | starMenu only |
 | `src/main/team_management/scout_flag_menu.c` | `Unknown/File_0x80058050.c` | inferred | scoutFlagMenu plus its task |
-| `src/main/team_management/z_menu.c` | `Unknown/File_0x80058394.c` | inferred | zMenuLoadGraphics and three batting-order draw helpers |
+| `src/main/team_management/z_menu.c` | `Unknown/File_0x80058394.c` | inferred | zMenuLoadStarMovesPageInGame and three batting-order draw helpers |
 | `src/main/team_management/team_management_screens.c` | `Unknown/team_management_screens.c` | high | already named; move only |
 | `src/main/team_management/team_management_load.c` | `Unknown/File_0x80061b9c.c` | inferred | teamManagementGraphics_initialLoad only |
 | `src/main/frontend/set_menu_number.c` | `Unknown/File_0x8006236c.c` | inferred | SetMenuNumber only |

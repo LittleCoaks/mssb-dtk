@@ -54,9 +54,9 @@ extern u8 lbl_3_data_9D50[][5];
 extern s16 practiceFrameConsts;
 
 extern void fn_80011BE4(int arg0);
-extern void fn_8004D0F0(void);
-extern void fn_80050F78(int arg0);
-extern void fn_80051D00(void);
+extern void messageBox_init(void);
+extern void charGrid_close(int arg0);
+extern void charGrid_init(void);
 extern void initMenuHeaderScene(void);
 extern void matchTransitionFunction2(void);
 extern void practiceRelatedReset(void);
@@ -229,7 +229,7 @@ void animationOrDrawingRelated(void) {
             }
             if (g_Practice.practiceState == PRACTICE_STATE_7 && g_Practice.framesSincePracticeMenuDefaultTransition == 1) {
                 messageBox_open(0, 1, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT);
-                insertSceneTask(fn_8004D0F0, 2);
+                insertSceneTask(messageBox_init, 2);
             }
         }
         if ((g_Practice.practiceType_1 == 1 || g_Practice.practiceType_1 == 2 || g_Practice.practiceType_1 == 3 ||
@@ -255,17 +255,17 @@ void animationOrDrawingRelated(void) {
                 animRelated[0xC2] = 1;
                 insertSceneTask(practiceMenu_subMenu_init, 2);
             }
-            insertSceneTask(fn_80051D00, 2);
+            insertSceneTask(charGrid_init, 2);
             insertSceneTask(practiceMenu_charSelect_init, 2);
             menuNumber[0] = MENU_HEADER_PRACTICE_CHARACTER_SELECT;
             menuNumber[9] = menuNumber[8];
             menuNumber[8] = *(u16*)&menuHeaderScreens[0x3E8];
         }
         if (g_Practice.practiceState == PRACTICE_STATE_5) {
-            fn_80050F78(0);
+            charGrid_close(0);
         }
         if (g_Practice.practiceState == PRACTICE_STATE_4) {
-            fn_80050F78(1);
+            charGrid_close(1);
         }
     }
 }

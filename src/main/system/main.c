@@ -30,7 +30,7 @@ extern u32 OSGetResetCode(void);
 extern void minigamesSetSomePointers2(void);
 extern void fn_8003A2EC(void);
 extern void resetEffectState(void);
-extern void fn_80052188(void);
+extern void resetCharGridTransitions(void);
 extern void fn_80064534(void);
 extern s32 OSWaitSemaphore(void *sem);
 extern void *GXSetCurrentGXThread(void);
@@ -232,7 +232,7 @@ void main(void) {
     fn_8003A2EC();
     resetEffectState();
     g_System[0x28] = 0;
-    fn_80052188();
+    resetCharGridTransitions();
     fn_80064534();
 
     sem = g_Graphic + 0x388;

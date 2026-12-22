@@ -664,7 +664,7 @@ void practiceLogicRelatedPause(void) {
         switch (menuResult) {
         case 1:
             if (g_Practice.progressNeedsSave != 0) {
-                fn_8004CC18();
+                messageBox_forceClosed();
                 endGame_resetSaveStage();
             } else {
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
@@ -686,7 +686,7 @@ void practiceLogicRelatedPause(void) {
         } else if (lbl_8037169C[0x13] != 0) {
             g_GameLogic.framesOfExitingToMenu = 1;
             pauseControl._1D9 = 2;
-            fn_8004CC18();
+            messageBox_forceClosed();
         }
         break;
     default:
@@ -889,7 +889,7 @@ void practicePauseRelated(void) {
         case 1:
             pauseControl.state = 0xD;
             if (g_Practice.progressNeedsSave != 0) {
-                fn_8004CC18();
+                messageBox_forceClosed();
                 endGame_resetSaveStage();
             } else {
                 changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
@@ -910,7 +910,7 @@ void practicePauseRelated(void) {
         } else if (lbl_8037169C[0x13] != 0) {
             g_GameLogic.framesOfExitingToMenu = 1;
             pauseControl._1D9 = 2;
-            fn_8004CC18();
+            messageBox_forceClosed();
         }
         break;
     default:

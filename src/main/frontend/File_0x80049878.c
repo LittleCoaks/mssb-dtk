@@ -8,7 +8,7 @@ u8 lbl_803C5EF8[0xC];
 
 #define GS ((u8 *)&gameSettings)
 
-void possiblyTransferDataBetweenDifferentRels(void) {
+void initGameSettingsScreenState(void) {
     int i;
 
     lbl_803C5EF8[0] = 0;

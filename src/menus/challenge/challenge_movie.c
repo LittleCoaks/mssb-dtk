@@ -22,8 +22,8 @@ void fn_2_245C8(void);
 void challengeScript_load(s32 arg);
 void challengeScript_runTask(void);
 void changeScene(u8 request, u16 duration);
-BOOL fn_80068514(u32 frames, u32 target);
-BOOL fn_8006862C(u32 frames, u32 target);
+BOOL fadeInStream(u32 frames, u32 target);
+BOOL fadeOutStream(u32 frames, u32 target);
 void playStream(u8 streamId);
 void jukeboxCmd(u32 cmd);
 void *_OSAllocFromHeap(s32 heap, u32 size);
@@ -233,7 +233,7 @@ void fn_2_379D0(void) {
         }
         break;
     case 5: {
-        BOOL result = fn_80068514(0x78, 0x7F);
+        BOOL result = fadeInStream(0x78, 0x7F);
 
         if (ITEM_S16(item, 0x10) == 1) {
             WORK_BASE()[0x783F] = FALSE;
@@ -254,7 +254,7 @@ void fn_2_379D0(void) {
         break;
     }
     case 6:
-        if ((u8)fn_8006862C(0x78, 0) == 0) {
+        if ((u8)fadeOutStream(0x78, 0) == 0) {
             ITEM_STATE(item) = 7;
         }
         break;

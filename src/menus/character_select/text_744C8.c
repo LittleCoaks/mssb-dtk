@@ -372,7 +372,7 @@ UIRecordDescriptor mainMenuButtonLayout[35] = {
     ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (position) + (channel) * 5].object)
 
 static inline BOOL isAnimationDone(MenuScene *scene, s32 handle, s32 frame) {
-    return !!maybeCheckAndResetGrapicsElement(scene, handle, frame);
+    return !!stopUIRecordAtFrame(scene, handle, frame);
 }
 
 static inline BOOL cursorLockStateIs(u8 state) {
@@ -563,7 +563,7 @@ E(u8, BOOL) fn_2_75B58(MenuScene *scene, s32 channel) {
 
     for (i = 0; i < count; i++) {
         total++;
-        hits += maybeCheckAndResetGrapicsElement(scene, 0x6E + i + channel * 5, 0x1E) != 0;
+        hits += stopUIRecordAtFrame(scene, 0x6E + i + channel * 5, 0x1E) != 0;
     }
     return hits == total;
 }
@@ -609,7 +609,7 @@ void gfx_cssCharStatBars_and_sthgElse(MenuScene *scene, s32 channel) {
     } else {
         character = CHAR_ID_NONE;
     }
-    if (character != CHAR_ID_NONE && addRemoveCharVariantRelated(0, character, 2) && g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
+    if (character != CHAR_ID_NONE && setVariantsSelected(0, character, 2) && g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
         CHANNEL_RECORD(scene, channel, 0xB2)->flags |= UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, 0xB2)->frame = 0;
         CHANNEL_RECORD(scene, channel, 0xB2)->playMode = UI_PLAY_FORWARD;

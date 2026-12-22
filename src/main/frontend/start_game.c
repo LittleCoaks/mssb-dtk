@@ -21,18 +21,18 @@ typedef struct MenuLabel {
 
 extern u8 menuNumber[0x28];
 extern MenuLabel menuHeaderScreens[];
-GameSetupScreenState lbl_803C5EE0;
+GameSetupScreenState gameSetupScreenState;
 extern GameSetUpStep gameSetUpStep;
 
 /* Byte view of gameSettings, whose fields past 0x33 are not yet named. */
 #define GS ((u8 *)&gameSettings)
 
-void startGameRelated(void) {
+void exitGameSettings(void) {
     int i;
 
     switch (GS[0x35]) {
     case 0:
-        lbl_803C5EE0.removeRequested = TRUE;
+        gameSetupScreenState.removeRequested = TRUE;
         Static_Stats_Tables._48AF[0] = 1;
         menuNumber[0x26] = 1;
         stopMenuMusic();
@@ -106,7 +106,7 @@ void startGameRelated(void) {
                 changeMenuScreen(MENU_SCREEN_STADIUM_SELECT);
             } else {
                 gameSettings.unk32 = 0;
-                lbl_803C5EE0.removeRequested = TRUE;
+                gameSetupScreenState.removeRequested = TRUE;
                 changeMenuScreen(MENU_SCREEN_TEAM_MANAGEMENT);
             }
         }

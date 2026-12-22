@@ -50,7 +50,7 @@ void *memset(void *dst, s32 c, u32 n);
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 void convertTextureHeader(void *tex);
 void setEffectTexture(void *p);
-void playMenuStream(u8 index);
+void stopMenuStream(u8 index);
 void freeMemoryBlock(void *block);
 void resetGameStadiumStateOnExit(void);
 BOOL maybeLoadsGameSoundFiles(void);
@@ -523,7 +523,7 @@ void challenge_initWork(void) {
 
 // .text:0x0001BFD0 size:0x104 mapped:0x8065B064
 void fn_2_1BFD0(void) {
-    playMenuStream(0xA);
+    stopMenuStream(0xA);
     menuWork[0x1972BC] = 1;
     menuWork[0x1972C0] = 1;
     *(s16 *)&menuWork[0x1976D6] = 0;
@@ -551,7 +551,7 @@ void fn_2_1BFD0(void) {
 
 // .text:0x0001BF50 size:0x80 mapped:0x8065AFE4
 void fn_2_1BF50(void) {
-    playMenuStream(0xD);
+    stopMenuStream(0xD);
     menuWork[0x1972BC] = 1;
     menuWork[0x1972C0] = 1;
     *(s16 *)&menuWork[0x1976D6] = 0;

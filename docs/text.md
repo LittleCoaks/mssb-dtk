@@ -150,10 +150,10 @@ The same engine as the Challenge dialogue: a `ScreenText` block pointed at a ban
 | what | code | bank, text ID |
 |---|---|---|
 | the ticker, the help line that scrolls along the bottom of most menus | `menu_header.c` | `TEXT_BANK_MENUS`, a range per screen from `menuHeaderScreens` (below) |
-| the message box: quit prompts, MVP recorded, unlocks, memory card messages | `messageBox_open` opens it and `messageBox_draw` draws it (`main/frontend/character_select.c`, state `lbl_803C5F74`); callers include `match_scene.c`, `match_end.c`, `minigame_framework.c`, `mcard_message_box.c` | the caller passes bank and string: `TEXT_MENUS_QUIT_PROMPT` and the other message box IDs in `text.h`, or `mcardMessageBoxEntries[].textId` |
+| the message box: quit prompts, MVP recorded, unlocks, memory card messages | `messageBox_open` opens it and `messageBox_draw` draws it (`main/frontend/character_select.c`, state `messageBox`); callers include `match_scene.c`, `match_end.c`, `minigame_framework.c`, `mcard_message_box.c` | the caller passes bank and string: `TEXT_MENUS_QUIT_PROMPT` and the other message box IDs in `text.h`, or `mcardMessageBoxEntries[].textId` |
 | the loading screen caption | `scene_transition.c`, `transition_portrait_draw.c` | `TEXT_MENUS_LOADING_CAPTION_BASE` + loading picture |
 | star menus: character name, star rank, mission text | `star_progression_menu.c`, `team_management_screens.c`, `challenge_star_menu1.c`/`2.c` | `TEXT_MENUS_CHARACTER_NAME_BASE` + `CHAR_ID`, `starRankTextIDs`, `starMissionDisplayRules[].textID`, `TEXT_MENUS_STAR_MISSION_*` |
-| the scout flag help panel | `fn_8006CF6C` (`menu_graphics_load.c`) | `TEXT_MENUS_SCOUT_FLAG_HELP` to `+ 3`, one per record |
+| the scout flag help panel | `scoutFlagHelp_open` (`menu_graphics_load.c`) | `TEXT_MENUS_SCOUT_FLAG_HELP` to `+ 3`, one per record |
 | Records: character profiles and the book's rows | `records_screen.c`, `dictionary.c` | `TEXT_BANK_RECORDS`, `TEXT_RECORDS_CHARACTER_PROFILE_BASE` + character |
 | practice menus | `practice_scene.c` | `TEXT_BANK_PRACTICE` tables |
 
@@ -171,9 +171,9 @@ There is no third system. The ticker is font text whose records are animated.
 
 ### The menu header and its ticker
 
-`menu_header.c` builds the header scene (`initMenuHeaderScene`, then `fn_80053810` once a frame). A screen picks its header by writing a `MenuHeaderScreen` (`include/main/frontend/menu_header.h`) to `menuNumber` byte 0 and that entry's `label` to byte 8. `menuHeaderScreens` holds 93 `MenuScreenInfo` entries, one per id: the category (0 exhibition, 1 Challenge, 2 Toy Field, 3 minigames, 4 practice, 5 Records, 6 dictionary, 7 options), the title frame, the label and the ticker range `firstString` to `endString - 1` in `TEXT_BANK_MENUS` (`NO_TICKER` for none).
+`menu_header.c` builds the header scene (`initMenuHeaderScene`, then `menuHeader_update` once a frame). A screen picks its header by writing a `MenuHeaderScreen` (`include/main/frontend/menu_header.h`) to `menuNumber` byte 0 and that entry's `label` to byte 8. `menuHeaderScreens` holds 93 `MenuScreenInfo` entries, one per id: the category (0 exhibition, 1 Challenge, 2 Toy Field, 3 minigames, 4 practice, 5 Records, 6 dictionary, 7 options), the title frame, the label and the ticker range `firstString` to `endString - 1` in `TEXT_BANK_MENUS` (`NO_TICKER` for none).
 
-When `fn_80053810` sees the screen change, it points up to `TICKER_MAX` (10) text blocks at the screen's strings, one per text record `22 + i`. `fn_800531D0` then runs the ticker: state 0 waits for the box's open animation (record 21), state 1 waits for its frame `0x73`, and state 2 scrolls. Each string's text record hangs under scroll record `10 + i`, so playing that record forward slides the string across. When string i's scroll frame passes its width (`calculateTextBlockWidth`), string i + 1 starts, and after the last string the first starts again. A string that has left is stopped at frame `0x500`. The strings carry their own colour code and `TEXT_CODE_ICON` button icons.
+When `menuHeader_update` sees the screen change, it points up to `TICKER_MAX` (10) text blocks at the screen's strings, one per text record `22 + i`. `menuHeader_updateTicker` then runs the ticker: state 0 waits for the box's open animation (record 21), state 1 waits for its frame `0x73`, and state 2 scrolls. Each string's text record hangs under scroll record `10 + i`, so playing that record forward slides the string across. When string i's scroll frame passes its width (`calculateTextBlockWidth`), string i + 1 starts, and after the last string the first starts again. A string that has left is stopped at frame `0x500`. The strings carry their own colour code and `TEXT_CODE_ICON` button icons.
 
 Some ranges, from the table:
 

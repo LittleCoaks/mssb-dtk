@@ -35,8 +35,8 @@ u8 menuSoundVolumes[0x48] = {
 
 DrawItemRequest menuSoundGroupRequest = { 0x25, onMenuSoundGroupLoaded, NULL };
 
-extern u16 lbl_80108DF4[0x22];
-extern u16 lbl_80108E38[];
+extern u16 characterSelectedSounds[0x22];
+extern u16 menuSoundIDs[];
 extern void requestAudioGroupLoad(void* request);
 extern void pushSoundGroup(s32 id, void* block);
 
@@ -69,7 +69,7 @@ int pushMenuSoundGroup(void) {
 }
 
 SND_VOICEID playMenuSound(int index) {
-    return sndFXStartEx(lbl_80108E38[index], menuSoundVolumes[index], 0x3F, SND_STUDIO_DEFAULT);
+    return sndFXStartEx(menuSoundIDs[index], menuSoundVolumes[index], 0x3F, SND_STUDIO_DEFAULT);
 }
 
 static inline SND_VOICEID startMenuVoice(u8* vol, u16 id) {
@@ -80,7 +80,7 @@ static inline SND_VOICEID startMenuVoice(u8* vol, u16 id) {
 
 SND_VOICEID playPlayerSelectedSound(int charID) {
     Static_Stats_Tables.unk48AE = 1;
-    return startMenuVoice(menuVoiceVolumes, lbl_80108DF4[findCharacterID(charID)]);
+    return startMenuVoice(menuVoiceVolumes, characterSelectedSounds[findCharacterID(charID)]);
 }
 
 // Asks menuMusicTask to stop the second menu voice.

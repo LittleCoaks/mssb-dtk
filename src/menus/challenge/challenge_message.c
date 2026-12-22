@@ -7163,7 +7163,7 @@ extern u8 stadiumPreviewsFileDescriptor[];
 extern u8 menuBarsFileDescriptor[];
 extern u32 g_MemoryStack[];
 
-void fn_8003BF54(s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void startMemoryCardTask(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void setMemoryStackRange(s32 lo, s32 hi);
 void fn_80035B50(s32 id);
 s32 diskReadRelated(void *arg0, s32 arg1);
@@ -8127,7 +8127,7 @@ void restoreMenuHeapMarks(void) {
 
 // .text:0x0004E7A4 size:0x48 mapped:0x8068D838
 void fn_2_4E7A4(void) {
-    fn_8003BF54(0, 0, 0, 1, 1, 4, 1, 3, 0);
+    startMemoryCardTask(0, 0, 0, 1, 1, 4, 1, 3, 0);
 }
 
 // .text:0x0004E1C0 size:0x5E4 mapped:0x8068D254

@@ -412,9 +412,9 @@ void fn_2_4A340(void) {
     }
 
     for (i = 0; i < 3; i++) {
-        lbl_803532A8[0][i].e = 0;
-        lbl_803532A8[0][i].d = 1;
-        lbl_803532A8[0][i].f = 10;
+        plateAppearanceLog[0][i].e = 0;
+        plateAppearanceLog[0][i].d = 1;
+        plateAppearanceLog[0][i].f = 10;
         StatsScreenScores._A0[i] = i;
     }
 

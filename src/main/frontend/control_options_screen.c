@@ -48,14 +48,14 @@ static inline void moveOptionsCursor(controllerInputStruct *in, u8 idx) {
             }
         }
         updateCharacterSelectProcessCode(idx, 0x30);
-        sndFXRelated(0x8);
+        playMenuInputSound(0x8);
     } else if (in->processedInput & INPUT_BUTTON_DOWN) {
         value++;
         if (value == limit) {
             value = 0;
         }
         updateCharacterSelectProcessCode(idx, 0x30);
-        sndFXRelated(0x4);
+        playMenuInputSound(0x4);
     }
 
     GS(0x65 + idx) = value;
@@ -111,7 +111,7 @@ void controlOptionsScreen(u8 port) {
 
             updateCharacterSelectProcessCode(0, 0x2C);
             if (inputs.newInput & INPUT_BUTTON_B) {
-                sndFXRelated(0x200);
+                playMenuInputSound(0x200);
             } else {
                 sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             }

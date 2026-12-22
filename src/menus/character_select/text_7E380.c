@@ -12,7 +12,7 @@
 
 extern GameSetUpStep gameSetUpStep;
 extern CssWork cssWork;
-BOOL maybeCheckAndResetGrapicsElement(MenuScene *scene, int handle, int frame);
+BOOL stopUIRecordAtFrame(MenuScene *scene, int handle, int frame);
 void updateCharacterSelectProcessCode(int port, u8 process);
 void captainSelect_setModelVisible(s32 port, s32 flag);
 void fn_2_CCE0(u8 channel);
@@ -29,7 +29,7 @@ static inline UIRecord *rosterRecord(MenuScene *scene, s32 channel, s32 position
 }
 
 static inline BOOL isAnimationDone(MenuScene *scene, s32 handle, s32 frame) {
-    return !!maybeCheckAndResetGrapicsElement(scene, handle, frame);
+    return !!stopUIRecordAtFrame(scene, handle, frame);
 }
 
 static inline BOOL isStepClear(u8 step) {
@@ -48,7 +48,7 @@ static inline u8 resetChemistryStars(MenuScene *scene, s32 channel) {
 
     for (i = 0; i < count; i++) {
         expected++;
-        ready += maybeCheckAndResetGrapicsElement(scene, 0x6E + i + channel * 5, 30) != 0;
+        ready += stopUIRecordAtFrame(scene, 0x6E + i + channel * 5, 30) != 0;
     }
     return ready == expected;
 }
@@ -110,8 +110,8 @@ void fn_2_805DC(MenuScene *scene, s32 channel) {
         gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_PLAYING;
     }
     if (gameSetUpStep.stepFlags[2][channel] == SET_UP_STEP_PLAYING) {
-        ready = maybeCheckAndResetGrapicsElement(scene, 0x86, 0) != 0;
-        if (ready + (maybeCheckAndResetGrapicsElement(scene, 0x8A, 0) != 0) == 2) {
+        ready = stopUIRecordAtFrame(scene, 0x86, 0) != 0;
+        if (ready + (stopUIRecordAtFrame(scene, 0x8A, 0) != 0) == 2) {
             if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME && capSelectState.captainLocked[0] == 0) {
                 captainSelect_setModelVisible(1, 0);
             }
@@ -163,10 +163,10 @@ void fn_2_802EC(MenuScene *scene) {
         gameSetUpStep.stepFlags[2][1] = SET_UP_STEP_PLAYING;
     }
     if (gameSetUpStep.stepFlags[2][1] == SET_UP_STEP_PLAYING) {
-        ready = maybeCheckAndResetGrapicsElement(scene, 0x81, 20) != 0;
-        ready += maybeCheckAndResetGrapicsElement(scene, 0x7D, 20) != 0;
-        ready += maybeCheckAndResetGrapicsElement(scene, 0x86, 10) != 0;
-        ready += maybeCheckAndResetGrapicsElement(scene, 0x8A, 5) != 0;
+        ready = stopUIRecordAtFrame(scene, 0x81, 20) != 0;
+        ready += stopUIRecordAtFrame(scene, 0x7D, 20) != 0;
+        ready += stopUIRecordAtFrame(scene, 0x86, 10) != 0;
+        ready += stopUIRecordAtFrame(scene, 0x8A, 5) != 0;
         if (ready == 4) {
             makeCursorMovable(1);
             gameSetUpStep.stepFlags[2][1] = SET_UP_STEP_DONE;
@@ -197,8 +197,8 @@ void captainSelectUnloadCSSLoadRelated(MenuScene *scene, s32 channel) {
         gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_PLAYING;
     }
     if (gameSetUpStep.stepFlags[2][channel] == SET_UP_STEP_PLAYING) {
-        ready = maybeCheckAndResetGrapicsElement(scene, channel, 30) != 0;
-        if (ready + (maybeCheckAndResetGrapicsElement(scene, channel + 2, 30) != 0) == 2) {
+        ready = stopUIRecordAtFrame(scene, channel, 30) != 0;
+        if (ready + (stopUIRecordAtFrame(scene, channel + 2, 30) != 0) == 2) {
             makeCursorMovable(channel);
             gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
         }
@@ -250,10 +250,10 @@ void fn_2_7FAFC(MenuScene *scene, s32 channel) {
         gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_PLAYING;
     }
     if (gameSetUpStep.stepFlags[2][channel] == SET_UP_STEP_PLAYING) {
-        first = maybeCheckAndResetGrapicsElement(scene, channel, 20) != 0;
-        ready = first + (maybeCheckAndResetGrapicsElement(scene, channel + 2, 20) != 0);
-        ready += maybeCheckAndResetGrapicsElement(scene, channel + 0x85, 10) != 0;
-        ready += maybeCheckAndResetGrapicsElement(scene, channel + 0x89, 5) != 0;
+        first = stopUIRecordAtFrame(scene, channel, 20) != 0;
+        ready = first + (stopUIRecordAtFrame(scene, channel + 2, 20) != 0);
+        ready += stopUIRecordAtFrame(scene, channel + 0x85, 10) != 0;
+        ready += stopUIRecordAtFrame(scene, channel + 0x89, 5) != 0;
         if (ready == 4) {
             makeCursorMovable(channel);
             gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
@@ -388,17 +388,17 @@ void cssRemoveCharacter2(MenuScene *scene, s32 channel) {
         }
         if (selected == previous) {
             expected++;
-            ready += maybeCheckAndResetGrapicsElement(scene, 0x34 + selected + channel * PLAYERS_PER_TEAM, 0) != 0;
+            ready += stopUIRecordAtFrame(scene, 0x34 + selected + channel * PLAYERS_PER_TEAM, 0) != 0;
         } else {
             character = cursorPositions.roster.rosterCharID[channel][slot];
             if (character != CHAR_ID_NONE && character != NUM_CHOOSABLE_CHARACTERS) {
                 expected++;
-                ready += maybeCheckAndResetGrapicsElement(scene, 0x34 + selected + channel * PLAYERS_PER_TEAM, 10) != 0;
+                ready += stopUIRecordAtFrame(scene, 0x34 + selected + channel * PLAYERS_PER_TEAM, 10) != 0;
             }
         }
         if (Static_Stats_Tables.captainSelectedID[channel] == cursorPositions.roster.rosterCharID[channel][oldSlot]) {
             expected++;
-            ready += maybeCheckAndResetGrapicsElement(scene, 0x34 + previous + channel * PLAYERS_PER_TEAM, 20) != 0;
+            ready += stopUIRecordAtFrame(scene, 0x34 + previous + channel * PLAYERS_PER_TEAM, 20) != 0;
         }
         if (resetChemistryStars(scene, channel) && ready == expected) {
             if (selected == previous) {
@@ -503,11 +503,11 @@ void fn_2_7E860(MenuScene *scene, s32 channel) {
     if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
         s32 ready;
 
-        ready = maybeCheckAndResetGrapicsElement(scene, channel + 0xC, 0xA) != 0;
-        ready += maybeCheckAndResetGrapicsElement(scene, channel + 0xE, 0xE) != 0;
-        ready += maybeCheckAndResetGrapicsElement(scene, channel + 0x12, 0xA) != 0;
-        ready += maybeCheckAndResetGrapicsElement(scene, channel + 0x1C, 0x14) != 0;
-        ready += maybeCheckAndResetGrapicsElement(scene, channel + 0x6A, 0x1E) != 0;
+        ready = stopUIRecordAtFrame(scene, channel + 0xC, 0xA) != 0;
+        ready += stopUIRecordAtFrame(scene, channel + 0xE, 0xE) != 0;
+        ready += stopUIRecordAtFrame(scene, channel + 0x12, 0xA) != 0;
+        ready += stopUIRecordAtFrame(scene, channel + 0x1C, 0x14) != 0;
+        ready += stopUIRecordAtFrame(scene, channel + 0x6A, 0x1E) != 0;
         if (ready == 5) {
             makeCursorMovable(channel);
             gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;

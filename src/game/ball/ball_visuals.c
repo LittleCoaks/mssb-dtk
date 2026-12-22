@@ -31,7 +31,7 @@ extern void addDrawCallback(s32 arg0, void* arg1);
 extern u8 drawBufferIndex;
 extern u8 g_System[0x30];
 extern u8 animRelated[0x124];
-extern f32 lbl_803CB740[];
+extern f32 toyFieldBallScales[];
 extern f32 ballScaleFactors[13][3];
 extern void displayChem_antiChemGraphics(int fielder, BOOL anti);
 extern void baseballCTRLSetScale(f32 x, f32 y, f32 z, int model);
@@ -385,7 +385,7 @@ void ballAnimations(void) {
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
         applyUniformScaleToObject(lbl_3_data_6838[g_Minigame.bOD_KingBombInd], 0);
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        scale = lbl_803CB740[scene];
+        scale = toyFieldBallScales[scene];
         baseballCTRLSetScale(scale, scale, scale, starBallOffsets[animRelated[0xCB]]);
     } else {
         scale = ballScaleFactors[animRelated[0xCB]][scene];

@@ -91,7 +91,7 @@ static inline void scoutFlagMenuClose(MenuScene* scene) {
     }
     if (g_TeamManagement.scoutFlagMenuStepStarted) {
         done = 0;
-        done += maybeCheckAndResetGrapicsElement(scene, 0, 0) != FALSE;
+        done += stopUIRecordAtFrame(scene, 0, 0) != FALSE;
         if (done == 1) {
             g_TeamManagement.scoutFlagMenuRemoveRequested = TRUE;
             g_TeamManagement.scoutFlagMenuStepStarted = FALSE;
@@ -100,7 +100,7 @@ static inline void scoutFlagMenuClose(MenuScene* scene) {
     }
 }
 
-void fn_80057CAC(void) {
+void scoutFlagMenu_update(void) {
     MenuScene* scene = (MenuScene*)currentDrawingItem;
 
     switch (g_TeamManagement.scoutFlagMenuState) {
@@ -127,7 +127,7 @@ void scoutFlagMenu(void) {
     s32 i;
     s32 j;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)(scene = (MenuScene*)currentDrawingItem), lbl_80107688);
+    addGraphicsElementToScene((DrawingSceneStruct*)(scene = (MenuScene*)currentDrawingItem), scoutFlagMenuUIRecords);
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         g_TeamManagement.scoutFlagsRequired[i] =
             g_Challenge.characters[inMemRoster[1][i].stats.CharID].scoutFlagPointer->flagsRequired[g_Challenge.difficulty][g_Challenge.captain];
@@ -158,5 +158,5 @@ void scoutFlagMenu(void) {
     } else {
         showScoutCaptain(scene, 3);
     }
-    currentDrawingItem->func = fn_80057CAC;
+    currentDrawingItem->func = scoutFlagMenu_update;
 }

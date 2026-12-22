@@ -2189,7 +2189,7 @@ void fn_2_54120(void);
 void fn_2_53DF8(void *arg0);
 void removeSceneElements(void *arg0);
 extern u8 cardCheck[];
-void fn_8003BF54(int a, int b, int c, int d, int e, int f, int g, int h, int i);
+void startMemoryCardTask(int a, int b, int c, int d, int e, int f, int g, int h, int i);
 void fn_2_39408(void);
 void fn_2_3AF08(void);
 void fn_2_439D0(void);
@@ -2225,7 +2225,7 @@ void fn_2_4DEE8(void);
 void fn_2_4E1C0(void);
 void fn_2_42EB0(void);
 extern u8 isSoundPlaying(s32 arg0);
-void unknownSettingTeamValues(void);
+void setupChallengeTeams(void);
 void changeScreenVariables(u16 screen);
 void currentScreenFunctionChooser(void);
 extern void GXSetCopyClear(GXColor clearColor, u32 clearZ);
@@ -9509,7 +9509,7 @@ void challenge_boardMain(void) {
     case 33:
         CHALLENGE_BYTE(0x4430) = 0;
         fn_2_4DEE8();
-        unknownSettingTeamValues();
+        setupChallengeTeams();
         challengeScript_load(3);
         NEW_CHILD(challengeScript_runTask)
         SCENE_STATE = 0x22;
@@ -10019,7 +10019,7 @@ void challenge_boardMain(void) {
         fn_2_460F8();
         fn_2_44F64();
         setCurrentTaskState(0);
-        fn_8003BF54(0, 0, 0, 0, 1, 4, 1, superstarUnlocked[0xF6], 0);
+        startMemoryCardTask(0, 0, 0, 0, 1, 4, 1, superstarUnlocked[0xF6], 0);
         SCENE_STATE = 0x78;
         break;
     case 120:

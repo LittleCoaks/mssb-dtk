@@ -234,7 +234,7 @@ static void model_commonOrder(void) {
     destAnimStructs[0] = 0;
 }
 
-extern u8 lbl_803716B8[0x578];
+extern u8 g_FileLoader[0x578];
 
 /* initShortsHandleCompressedDiskReads addresses its tables as offsets from the
  * start of this unit's .data, which begins at lbl_800EE800, so the objects ahead
@@ -358,7 +358,7 @@ typedef struct {
     /* 0x1E8 */ u8 unk1E8;
     /* 0x1E9 */ u8 _1E9[0x578 - 0x1E9];
 } lbl_803716B8_view_800127f8;
-#define lbl_803716B8 (*(lbl_803716B8_view_800127f8*)&lbl_803716B8)
+#define g_FileLoader (*(lbl_803716B8_view_800127f8*)&g_FileLoader)
 
 typedef u8 lbl_803CB7C4_view_800127f8[];
 #define lbl_803CB7C4 (*(lbl_803CB7C4_view_800127f8*)&lbl_803CB7C4)
@@ -439,7 +439,7 @@ extern void fn_800238E0(void* entries, s32 slot, s32 slot2, void* layout);
     } while (0)
 
 #undef lbl_803CB7C4
-#undef lbl_803716B8
+#undef g_FileLoader
 extern void fn_800238E0(void* entries, s32 slot, s32 slot2, void* layout);
 extern u8 lbl_803CBBFB;
 extern u8 lbl_803CBBFC;
@@ -481,13 +481,13 @@ typedef struct {
     /*0x1E9*/ u8 _1E9[0x578 - 0x1E9];
 } lbl_803716B8_view_80014e50;
 
-#define lbl_803716B8 (*(lbl_803716B8_view_80014e50*)&lbl_803716B8)
+#define g_FileLoader (*(lbl_803716B8_view_80014e50*)&g_FileLoader)
 typedef CompressedFileEntry* lbl_803CB790_view_80014e50;
 
 #define lbl_803CB790 (*(lbl_803CB790_view_80014e50*)&lbl_803CB790)
-void* fn_8002204C(int index, s32 dest);
+void* loadCharacterModelFile(int index, s32 dest);
 
-#undef lbl_803716B8
+#undef g_FileLoader
 #undef lbl_803CB790
 #undef hugeAnimStruct
 typedef struct {
@@ -1210,7 +1210,7 @@ static inline u32 maxFileSizeOfSix(u32 maxSize, s32 idx) {
     return maxSize;
 }
 extern u8 lbl_800EEA58[];
-extern void fn_80021BBC(int charId, int dest);
+extern void loadCharacterSelectAnimFile(int charId, int dest);
 static inline int loadSlotAnimBank(int slot) {
     u8* rec = HA_SLOTS.pool[slot];
 
@@ -1219,13 +1219,13 @@ static inline int loadSlotAnimBank(int slot) {
         HA_SLOTS.flags[0x2D7F - 0x2D6A + slot] = rec[0x252];
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             *(u32*)(rec + 0x24) = HA_U32(0x2CAC);
-            fn_80021BBC(((ModelLoadObject*)rec)->charId, *(s32*)(rec + 0x24));
+            loadCharacterSelectAnimFile(((ModelLoadObject*)rec)->charId, *(s32*)(rec + 0x24));
         } else if (slot >= 9) {
             *(u32*)(rec + 0x24) = HA_U32(0x2CAC);
             ARAMTransfer((u8*)lbl_803CB790 + ((s8)rec[0x252] * 0x13 + 0x10) * 16, *(s32*)(rec + 0x24), 0, 0);
         } else {
             *(u32*)(rec + 0x24) = ((u32*)HA(0x2CFC))[slot * 5];
-            fn_80021BBC(((ModelLoadObject*)rec)->charId, *(s32*)(rec + 0x24));
+            loadCharacterSelectAnimFile(((ModelLoadObject*)rec)->charId, *(s32*)(rec + 0x24));
         }
     } else if ((s8)((u8*)&g_DiskLoader)[0x715] == 1) {
         ANIMGet(*(void**)(rec + 0x24));
@@ -1340,7 +1340,7 @@ static inline u8 finishHandItemLoad(u32 tex) {
     Actor** partSlot;
     u8 ret;
 
-    if (lbl_803716B8[0x1E8] == 0) {
+    if (g_FileLoader[0x1E8] == 0) {
         block = (ModelSlotBlock*)lbl_803CBC1C;
         lbl_803CBC0C = 0;
         for (i = 0; i < 4; i++) {
@@ -2058,7 +2058,7 @@ void fn_800126EC(ModelSlotBlock* block, void* texPalette, u8* partIndex) {
 }
 
 #define lbl_803CB7C4 (*(lbl_803CB7C4_view_800127f8*)&lbl_803CB7C4)
-#define lbl_803716B8 (*(lbl_803716B8_view_800127f8*)&lbl_803716B8)
+#define g_FileLoader (*(lbl_803716B8_view_800127f8*)&g_FileLoader)
 #define NO_BONE          0xFFFF
 
 static inline void linkHandItemNode(s32 playerIdx) {
@@ -2152,7 +2152,7 @@ BOOL LoadModel(void* objPtr) {
         lbl_803CBC14 = 1;
     }
 
-    if (lbl_803716B8.unk1E8 == 0) {
+    if (g_FileLoader.unk1E8 == 0) {
         block = lbl_803CBC10;
         texPalette = obj->owner->texPalette;
         for (i = 0; i < 4; i++) {
@@ -2186,7 +2186,7 @@ BOOL LoadModel(void* objPtr) {
 }
 
 #undef lbl_803CB7C4
-#undef lbl_803716B8
+#undef g_FileLoader
 #undef NO_BONE
 
 BOOL loadCharacterHandItemSets(void* objPtr) {
@@ -2626,7 +2626,7 @@ BOOL loadSomethingFromDiskAtBeginningOfAB1(int index) {
 
 #undef lbl_803CB790
 #undef hugeAnimStruct
-#define lbl_803716B8 (*(lbl_803716B8_view_80014e50*)&lbl_803716B8)
+#define g_FileLoader (*(lbl_803716B8_view_80014e50*)&g_FileLoader)
 #define lbl_803CB790 (*(lbl_803CB790_view_80014e50*)&lbl_803CB790)
 #define hugeAnimStruct (*(hugeAnimStruct_view_80014e50*)&hugeAnimStruct)
 
@@ -2641,11 +2641,11 @@ BOOL loadSomethingFromDiskAtBeginningOfAB2(int index) {
             hugeAnimStruct.fileLoadState = 1;
             return FALSE;
         }
-        if (fn_8002204C(index, hugeAnimStruct.fileDest) == NULL) {
+        if (loadCharacterModelFile(index, hugeAnimStruct.fileDest) == NULL) {
             ARAMTransfer(&lbl_803CB790[file], hugeAnimStruct.fileDest, 0, 0);
         }
         hugeAnimStruct.fileLoadState = 2;
-    } else if (lbl_803716B8.unk1E8 == 0 && g_DiskLoader.cancel.bytes[1] == 1) {
+    } else if (g_FileLoader.unk1E8 == 0 && g_DiskLoader.cancel.bytes[1] == 1) {
         hugeAnimStruct.fileIndex = index;
         hugeAnimStruct.fileLoadState = 0;
         return TRUE;
@@ -2653,7 +2653,7 @@ BOOL loadSomethingFromDiskAtBeginningOfAB2(int index) {
     return FALSE;
 }
 
-#undef lbl_803716B8
+#undef g_FileLoader
 #undef lbl_803CB790
 #undef hugeAnimStruct
 #define lbl_803CB790 (*(lbl_803CB790_view_80014f40*)&lbl_803CB790)
@@ -3399,14 +3399,14 @@ BOOL fn_8001758C(u8* state, s32 slot, E(u8, CHAR_ID) charId, u8 team, u8 player,
                 memcpy(obj->modelData, hugeAnimStruct.loadSlots[0].dest, hugeAnimStruct.loadSlots[0]._4);
                 goto finish;
             }
-            if (variant == 0 || fn_8002204C(obj->charId, (s32)obj->modelData) == NULL) {
+            if (variant == 0 || loadCharacterModelFile(obj->charId, (s32)obj->modelData) == NULL) {
                 ARAMTransfer(&((MatchFileDescriptor*)lbl_803CB790)[fileIndex], (s32)obj->modelData, 0, 0);
             }
             *state = 1;
         }
         break;
     case 1:
-        if (lbl_803716B8[0x1E8] == 0 && MODEL_ANIM_READY) {
+        if (g_FileLoader[0x1E8] == 0 && MODEL_ANIM_READY) {
         finish:
             fn_80017814((u8*)obj, obj->actorSlot, objIndex, fn_8001FDD4);
             return TRUE;

@@ -51,8 +51,8 @@ void mcardLoad(McardRequest* req, u64 serialNo);
 void mcardCheckFile(u8 chan, u8 async, const char* fileName, u64 serialNo, u8 useSerialNo);
 void mcardFormat(u8 chan, u8 async, u64 serialNo);
 void mcardDelete(u8 chan, u8 async, u64 serialNo);
-void memoryCardRelatedFunction(McardRequest* req, u64 serialNo);
-void processBannerImage(const char* fileName, void* banner, s32 bannerSize, void* icon, s32 iconSize,
+void mcardSave(McardRequest* req, u64 serialNo);
+void mcardBuildHeader(const char* fileName, void* banner, s32 bannerSize, void* icon, s32 iconSize,
                         u32 iconSpeed, u32 animType, const char* title, const char* comment, s32 blocks);
 
 #endif // !__MCARD_MCARD_H_

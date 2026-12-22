@@ -266,7 +266,7 @@ typedef struct {
     u8 _420[0x34];
 } MinigameRecords;
 
-extern MinigameRecords lbl_803616CC;
+extern MinigameRecords g_MinigameRecords;
 extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
 extern void clearStatRecord(MiniGrandPrixScoreInput* input);
 
@@ -276,23 +276,23 @@ void fn_80064534(void) {
 
     for (i = 0; i < 6; i++) {
         for (j = 0; j < 5; j++) {
-            lbl_803616CC.scores[i + 1][j].score = lbl_800E88C4[i][j].score;
-            lbl_803616CC.scores[i + 1][j].count = lbl_800E88C4[i][j].count;
-            lbl_803616CC.scores[i + 1][j].charID = lbl_800E88C4[i][j].charID;
+            g_MinigameRecords.scores[i + 1][j].score = defaultMinigameScores[i][j].score;
+            g_MinigameRecords.scores[i + 1][j].count = defaultMinigameScores[i][j].count;
+            g_MinigameRecords.scores[i + 1][j].charID = defaultMinigameScores[i][j].charID;
         }
     }
     for (j = 0; j < 5; j++) {
-        lbl_803616CC.scores[0][j].score = lbl_800E8A2C[j].score;
-        lbl_803616CC.scores[0][j].count = lbl_800E8A2C[j].count;
-        lbl_803616CC.scores[0][j].charID = lbl_800E8A2C[j].charID;
+        g_MinigameRecords.scores[0][j].score = defaultToyFieldScores[j].score;
+        g_MinigameRecords.scores[0][j].count = defaultToyFieldScores[j].count;
+        g_MinigameRecords.scores[0][j].charID = defaultToyFieldScores[j].charID;
     }
     for (j = 0; j < 5; j++) {
-        lbl_803616CC.scores[7][j].score = lbl_800E8A68[j].score;
-        lbl_803616CC.scores[7][j].count = lbl_800E8A68[j].count;
-        lbl_803616CC.scores[7][j].charID = lbl_800E8A68[j].charID;
+        g_MinigameRecords.scores[7][j].score = defaultGrandPrixScores[j].score;
+        g_MinigameRecords.scores[7][j].count = defaultGrandPrixScores[j].count;
+        g_MinigameRecords.scores[7][j].charID = defaultGrandPrixScores[j].charID;
     }
     for (i = 0; i < 32; i++) {
-        clearStatRecord(&lbl_803616CC.grandPrixBest[i]);
-        lbl_803616CC.grandPrixBest[i].charID = recordsCharacterToCharID[i];
+        clearStatRecord(&g_MinigameRecords.grandPrixBest[i]);
+        g_MinigameRecords.grandPrixBest[i].charID = recordsCharacterToCharID[i];
     }
 }

@@ -30,6 +30,6 @@ typedef struct CharSelectState {
 
 extern CharSelectState charSelectStruct;
 
-void add_or_RemoveCharToATeam(int team, int charID, BOOL add);
+void captainGrid_setSlotTeam(int team, int charID, BOOL add);
 
 #endif // !__FRONTEND_FILE_0X8004E5B4_H_

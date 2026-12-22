@@ -21,7 +21,7 @@
 static u8 lbl_2_bss_20[0x380];
 u8 lbl_2_bss_D988[0x360]; // common, unreferenced
 
-extern u32 lbl_803CB750[4];
+extern u32 menuRandomSeed[4];
 extern GameSetUpStep gameSetUpStep;
 extern u8 menuNumber[0x28];
 extern u8 menuFxVolumes[0x10];
@@ -31,7 +31,7 @@ extern u8 g_System[0x30];
 extern u8 lineUpInfoStruct[0x48];
 extern E(s16, CHAR_ID) lbl_2_data_E64[2][9];
 extern E(s16, CHAR_ID) lbl_2_data_E88[18];
-extern u8 lbl_803CBCE0[0x8];
+extern u8 startupCardCheckDone[0x8];
 extern u8 cardCheck[0x5C];
 extern u8 audioFileDescriptors[0x39C];
 extern u8 menuMusic[0x10];
@@ -55,16 +55,16 @@ void fn_80035B50(int arg0);
 void maybeLoadsGameSoundFiles(void);
 void changeScreenVariables(u16 screen);
 
-void fn_800670A0(u8 arg0);
+void calcStartingChemStars(u8 arg0);
 
 extern u8 unlockableCharacter_noDupeNoGapCharID[0x8];
 
-void fn_800684A4(void);
+void pickRandomDemoCaptains(void);
 void setDemoMatchSettings(void);
 void copyInfoToInMemRoster(void);
 void teamLogoDetermination(int team);
-void unsure_FillRosterPositions(u8 team);
-void characterSelectScreen(u8 team);
+void assignFieldingPositions(u8 team);
+void assignBattingOrder(u8 team);
 void setCaptainLocInRoster(void);
 void selectRandomStadium(void);
 
@@ -139,7 +139,7 @@ void loadDemoMatch(u8 mode, BOOL finish, BOOL rebuild) {
 
     switch (mode) {
     case 9:
-        fn_800684A4();
+        pickRandomDemoCaptains();
         if (!rebuild) {
             break;
         }
@@ -153,15 +153,15 @@ void loadDemoMatch(u8 mode, BOOL finish, BOOL rebuild) {
         }
         markLockedCharactersTaken();
 
-        DraftRandomTeamDemo(0);
-        DraftRandomTeamDemo(1);
+        draftRandomDemoTeam(0);
+        draftRandomDemoTeam(1);
         copyInfoToInMemRoster();
         teamLogoDetermination(0);
         teamLogoDetermination(1);
-        unsure_FillRosterPositions(0);
-        unsure_FillRosterPositions(1);
-        characterSelectScreen(0);
-        characterSelectScreen(1);
+        assignFieldingPositions(0);
+        assignFieldingPositions(1);
+        assignBattingOrder(0);
+        assignBattingOrder(1);
         setCaptainLocInRoster();
 
         if (!rebuild) {
@@ -233,7 +233,7 @@ void setDemoRosterFromCaptain(void) {
                 lineUpInfoStruct[t * 0x24 + i * 4 + 2] = i;
         }
 
-        fn_800670A0(t);
+        calcStartingChemStars(t);
     }
 }
 
@@ -334,7 +334,7 @@ void mainMenuScreen(void) {
 
     case 9:
         if (((u8 *)&Static_Stats_Tables)[0x48B4] != 0) {
-            if (lbl_803CBCE0[0] == 0) {
+            if (startupCardCheckDone[0] == 0) {
                 startMemoryCardCheck();
             }
             lbl_2_bss_20[0]++;
@@ -344,10 +344,10 @@ void mainMenuScreen(void) {
         break;
 
     case 10:
-        if (lbl_803CBCE0[0] == 0) {
+        if (startupCardCheckDone[0] == 0) {
             k = *(s16 *)(currentDrawingItem + 0x10);
             if (k == 1 || k == 0xB) {
-                lbl_803CBCE0[0] = 1;
+                startupCardCheckDone[0] = 1;
                 superstarUnlocked[0xDE] = 1;
                 superstarUnlocked[0xDF] = 1;
                 superstarUnlocked[0xE0] = 1;
@@ -534,7 +534,7 @@ void mainMenuRelated(void) {
 
     case 6:
         ((u8 *)&Static_Stats_Tables)[0x48B4] = 0;
-        lbl_803CBCE0[0] = 0;
+        startupCardCheckDone[0] = 0;
         stopMenuMusic();
         fn_80035B50(0xF);
         fn_80035B50(0x12);
@@ -549,7 +549,7 @@ void mainMenuRelated(void) {
         Static_Stats_Tables.sceneAlive = 0;
         changeScreenVariables(MENU_SCREEN_TITLE);
         ((u8 *)&Static_Stats_Tables)[0x48B4] = 0;
-        lbl_803CBCE0[0] = 0;
+        startupCardCheckDone[0] = 0;
         break;
 
     case 3:

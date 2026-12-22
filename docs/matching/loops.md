@@ -184,11 +184,11 @@ fn_8000E2D4 clears 257 Vecs with `li r0, 0x101; mtctr; bdnz`. A count-up `for` o
 seen: main/main/ui/ui_draw
 
 ### Inner-loop handle `j + k + C` becomes an extra induction variable the target lacks → write `j + C + k`
-newMenuRelated's slot loop passes `j + i * 4 + 0x33` to load_Icon. Ours turned `j + i * 4` into its own induction variable (an extra `addi rN, rN, 1` per pass, and a spill elsewhere from the extra register); the target computes `add r15, j, i4; addi r15, 0x33` in each branch. Writing it `j + 0x33 + i * 4` matched the loop (94.69 to 99.21). `i * 4 + j + 0x33` and `0x33 + i * 4 + j` scored lower.
+gameSetup_init's slot loop passes `j + i * 4 + 0x33` to load_Icon. Ours turned `j + i * 4` into its own induction variable (an extra `addi rN, rN, 1` per pass, and a spill elsewhere from the extra register); the target computes `add r15, j, i4; addi r15, 0x33` in each branch. Writing it `j + 0x33 + i * 4` matched the loop (94.69 to 99.21). `i * 4 + j + 0x33` and `0x33 + i * 4 + j` scored lower.
 seen: main/main/frontend/game_setup_screen
 
 ### Record frame stores at fixed handles fold the handle into the displacement, target adds it → two-step loop
-newMenuRelated writes the two team-name frames to records 0x18 and 0x19. `setupRecord(scene, 0x18)` folds the handle into `lwz r3, 0xc0(r4)`; the target has `addi r0, r4, 0x18; slwi; lwzx`. `for (i = 0; i < 2; i++) MENU_REC_AT(scene, 0x18, i)->frame = teamName[i] << 16;` unrolls to the target's form (90.14 to 92.56). The same file's selected-row copy matched only as one `for` loop over all four entries after the other copies (92.78 to 94.69).
+gameSetup_init writes the two team-name frames to records 0x18 and 0x19. `setupRecord(scene, 0x18)` folds the handle into `lwz r3, 0xc0(r4)`; the target has `addi r0, r4, 0x18; slwi; lwzx`. `for (i = 0; i < 2; i++) MENU_REC_AT(scene, 0x18, i)->frame = teamName[i] << 16;` unrolls to the target's form (90.14 to 92.56). The same file's selected-row copy matched only as one `for` loop over all four entries after the other copies (92.78 to 94.69).
 seen: main/main/frontend/game_setup_screen
 
 ### Unrolled loop folds a member offset into the index (`addi r0, iv, off; lbzx`), target has `add; lbz off(r)` → element pointer local set in several places

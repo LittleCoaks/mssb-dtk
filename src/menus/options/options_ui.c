@@ -298,11 +298,11 @@ void fn_2_95FE0(MenuScene *scene) {
         done = 0;
         count = 0;
         count++;
-        done += maybeCheckAndResetGrapicsElement(scene, 0, 0xF) != 0;
+        done += stopUIRecordAtFrame(scene, 0, 0xF) != 0;
         for (i = 0; i < 3; i++) {
             if (i != optionsWork.selected) {
                 count++;
-                done += maybeCheckAndResetGrapicsElement(scene, i + 6, 0xF) != 0;
+                done += stopUIRecordAtFrame(scene, i + 6, 0xF) != 0;
             }
         }
         if (done == count) {
@@ -337,7 +337,7 @@ void fn_2_95E80(MenuScene *scene) {
         done = 0;
         count = 0;
         count++;
-        done += maybeCheckAndResetGrapicsElement(scene, 0, 0) != 0;
+        done += stopUIRecordAtFrame(scene, 0, 0) != 0;
         if ((SCENE_RECORD(scene, 0)->frame >> 16) == 3) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
@@ -645,7 +645,7 @@ void fn_2_9493C(MenuScene *scene) {
         count = 0;
         if (optionsWork.active != 0 && optionsWork.selected == 0 && optionsWork.unkB == 0) {
             count++;
-            done += maybeCheckAndResetGrapicsElement(scene, 0x13, 0) != 0;
+            done += stopUIRecordAtFrame(scene, 0x13, 0) != 0;
         }
         if (done == count) {
             if (optionsWork.active != 0 && optionsWork.selected == 0 && optionsWork.unkB == 0) {

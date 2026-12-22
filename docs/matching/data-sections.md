@@ -34,7 +34,7 @@ MWCC lays out file-scope .bss and .sbss statics in reverse declaration order, so
 seen: debug/debug/stadium_viewer/stadium_viewer, debug/debug/viewer_2d, debug/debug/sound_test, main/main/team_management/team_management, and 18 more
 
 ### dtk split one object, or merged two, so the symbols differ from the target's objects → split or merge the symbol in symbols.txt, whichever the target's addresses show
-Split won in frontend/boot_scenes (a 0x10 descriptor and a 0xC request had been merged), in m_sound (`lbl_3_bss_1774` as s32[3] became three s32 statics, 91.5 to 98.6), in main_menu (`lbl_803CBCD0` as three 8-byte objects), and in fielder_ai (`lbl_3_bss_17F8` split into named arrays, 94.9%). Merge won where two symbols were one object: the 0x96000-byte UITexture buffer, which C cannot split because MWCC 4-aligns the second array (graphics/screen_capture), and byte tables where separate arrays grew .data by 4 bytes per pair (data_428C, data_8D88).
+Split won in frontend/boot_scenes (a 0x10 descriptor and a 0xC request had been merged), in m_sound (`lbl_3_bss_1774` as s32[3] became three s32 statics, 91.5 to 98.6), in main_menu (`swapLineupSlot` as three 8-byte objects), and in fielder_ai (`lbl_3_bss_17F8` split into named arrays, 94.9%). Merge won where two symbols were one object: the 0x96000-byte UITexture buffer, which C cannot split because MWCC 4-aligns the second array (graphics/screen_capture), and byte tables where separate arrays grew .data by 4 bytes per pair (data_428C, data_8D88).
 seen: main/main/frontend/boot_scenes, menus/menus/main_menu/main_menu, m_sound, fielder_ai, and 12 more
 
 ### symbols.txt size larger than the target object (padding, gap, or extra bytes) → shrink the size to the bytes the code uses
@@ -80,7 +80,7 @@ In pitcher_fire_effect a local `slots` pointer scored 99.78, direct `lbl[N]` 95.
 seen: pitcher_fire_effect, stadium_select/stadium_select_ui, sta_c5, rep_7920, and 1 more
 
 ### Object is 4 or 8 bytes in the target but the declared size differs → fix the declaration or the symbol size, whichever the boundaries show
-Two opposite fixes both worked. In hardware.c, dspSRCType and dspCoefSel went from [3] to [4] (a trailing zero), so each is 8 bytes like the target's .sdata objects. In frustum.c, the symbols.txt size of lbl_803CCFD0 went from 0x8 to 0x4, and .sdata2 went from 90.91 to 100. lbl_803CB8E8 is 8 bytes in the target with only [0] read, so it is modelled as s16[4]. The next object's address decides which fix applies.
+Two opposite fixes both worked. In hardware.c, dspSRCType and dspCoefSel went from [3] to [4] (a trailing zero), so each is 8 bytes like the target's .sdata objects. In frustum.c, the symbols.txt size of lbl_803CCFD0 went from 0x8 to 0x4, and .sdata2 went from 90.91 to 100. grandPrixBonusPoints is 8 bytes in the target with only [0] read, so it is modelled as s16[4]. The next object's address decides which fix applies.
 seen: main/Musyx/hardware, main/C3/control/frustum, main/main/graphics/gx_perf_overlay, main/main/frontend/stat_rating
 
 ### Zero-initialised object lands in .bss but the target has it in .data → write it as an initialised object

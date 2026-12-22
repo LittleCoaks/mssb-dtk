@@ -77,7 +77,7 @@ void someChallengeStarFunction(MenuScene* scene) {
     }
 
     if (g_TeamManagement.challengeCheckStarsMenuLoadingInd != 0) {
-        BOOL reset = maybeCheckAndResetGrapicsElement(scene, 1, 10) != FALSE;
+        BOOL reset = stopUIRecordAtFrame(scene, 1, 10) != FALSE;
         if (reset == TRUE) {
             g_TeamManagement.challengeCheckStarsMenuLoadingInd = 0;
             g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_NONE;

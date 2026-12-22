@@ -21,7 +21,7 @@ extern GameSetUpStep gameSetUpStep;
 extern menuControlStruct* menuControlVariables;
 
 static inline void createTeamManagementScreen(u32 priority, s8 team, u8 player) {
-    insertSceneTask(pauseMenuSelection, priority);
+    insertSceneTask(updateTeamManagementProcess, priority);
     g_TeamManagement.teamManagementProcessID = 0;
     g_TeamManagement.teamThatPaused = team;
     g_TeamManagement.onMainPauseMenu = 0;

@@ -15,7 +15,7 @@ typedef struct MenuLabel {
 
 extern u8 menuNumber[0x28];
 extern MenuLabel menuHeaderScreens[];
-extern void fn_8006CF6C(void);
+extern void scoutFlagHelp_open(void);
 
 #define SET_MENU(id)                                              \
     menuNumber[0] = (id);                                         \
@@ -52,7 +52,7 @@ void SetMenuNumber(void) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE &&
             g_TeamManagement.unkCF70 != 0 &&
             superstarUnlocked[0xE4] == 0) {
-            insertSceneTask(fn_8006CF6C, 0x3000);
+            insertSceneTask(scoutFlagHelp_open, 0x3000);
         }
         insertSceneTask(teamManagementGraphics_initialLoad, 0x3000);
     } else {
