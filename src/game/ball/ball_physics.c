@@ -28,6 +28,16 @@
 // Low seven bits of a collision code: the collision kind.
 #define BALL_COLLISION_KIND_MASK 0x7F
 
+// Toy field pads: collision kinds from TOY_FIELD_PAD_KIND_FIRST up to, not including, TOY_FIELD_PAD_KIND_END.
+#define TOY_FIELD_PAD_KIND_FIRST 0x70
+#define TOY_FIELD_PAD_KIND_END 0x79
+// Slow roller: horizontal power below this (HIT_PLAY_TYPE_SLOW_ROLLER).
+#define SLOW_ROLLER_MAX_HORIZONTAL_POWER 0x46
+// Hang time in frames of a long hit (HIT_PLAY_TYPE_INFIELD_POPUP and DEEP_OUTFIELD).
+#define LONG_HANG_TIME_FRAMES 0xB4
+// Fielders in g_Fielders (one per FIELDING_POSITION from PITCHER to RIGHT_FIELD).
+#define NUM_FIELDERS 9
+
 extern void QueueTextToDisplay(int popupCode, int unused);
 extern void CrossProduct(VecXYZ* out, VecXYZ* a, VecXYZ* b);
 static const f32 zeroCoord = 0.0f;
@@ -446,7 +456,7 @@ void setLiveBallVariablesAfterContact(void) {
             } else {
                 magnitude = RandomF32_Game_Range(fielderActionConstants[41], fielderActionConstants[42]);
             }
-            getComponentsFromSAng(RandomInt_Game(0x1000), &dirX, &dirZ);
+            getComponentsFromSAng(RandomInt_Game(ANGLE4K(360)), &dirX, &dirZ);
             g_Ball.peachDaisyStarHitFielderLoc.x =
                 dirX * magnitude + g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
             g_Ball.peachDaisyStarHitFielderLoc.z =
@@ -895,7 +905,7 @@ void estimateAndSetFutureCoords(int mode) {
                         zVel *= ballBounceConstants[g_d_GameSettings.StadiumID].x1stBounceSpeedKept;
                         kind = g_Ball.collisionCode & BALL_COLLISION_KIND_MASK;
                         gameMode = g_d_GameSettings.GameModeSelected;
-                        if (gameMode == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
+                        if (gameMode == GAME_TYPE_TOY_FIELD && kind >= TOY_FIELD_PAD_KIND_FIRST && kind < TOY_FIELD_PAD_KIND_END) {
                             yVel *= toyFieldPadBounceConstants.y1stBounceSpeedKept;
                         } else {
                             yVel *= ballBounceConstants[g_d_GameSettings.StadiumID].y1stBounceSpeedKept;
@@ -909,7 +919,7 @@ void estimateAndSetFutureCoords(int mode) {
                     } else {
                         kind = g_Ball.collisionCode & BALL_COLLISION_KIND_MASK;
                         gameMode = g_d_GameSettings.GameModeSelected;
-                        if (gameMode == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
+                        if (gameMode == GAME_TYPE_TOY_FIELD && kind >= TOY_FIELD_PAD_KIND_FIRST && kind < TOY_FIELD_PAD_KIND_END) {
                             if (framesOnGround == 0) {
                                 yVel *= toyFieldPadBounceConstants.y1stBounceSpeedKept;
                             } else {
@@ -926,7 +936,7 @@ void estimateAndSetFutureCoords(int mode) {
                         if (notMoving) {
                             yVel = 0.0f;
                         }
-                        if (gameMode == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
+                        if (gameMode == GAME_TYPE_TOY_FIELD && kind >= TOY_FIELD_PAD_KIND_FIRST && kind < TOY_FIELD_PAD_KIND_END) {
                             if (notMoving) {
                                 xVel *= toyFieldPadBounceConstants.rollingSpeedKept;
                                 zVel *= toyFieldPadBounceConstants.rollingSpeedKept;
@@ -945,7 +955,7 @@ void estimateAndSetFutureCoords(int mode) {
                 } else {
                     kind = g_Ball.collisionCode & BALL_COLLISION_KIND_MASK;
                     gameMode = g_d_GameSettings.GameModeSelected;
-                    if (gameMode == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
+                    if (gameMode == GAME_TYPE_TOY_FIELD && kind >= TOY_FIELD_PAD_KIND_FIRST && kind < TOY_FIELD_PAD_KIND_END) {
                         if (framesOnGround == 0) {
                             yVel *= toyFieldPadBounceConstants.y1stBounceSpeedKept;
                         } else {
@@ -962,7 +972,7 @@ void estimateAndSetFutureCoords(int mode) {
                     if (notMoving) {
                         yVel = 0.0f;
                     }
-                    if (gameMode == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
+                    if (gameMode == GAME_TYPE_TOY_FIELD && kind >= TOY_FIELD_PAD_KIND_FIRST && kind < TOY_FIELD_PAD_KIND_END) {
                         if (notMoving) {
                             xVel *= toyFieldPadBounceConstants.rollingSpeedKept;
                             zVel *= toyFieldPadBounceConstants.rollingSpeedKept;
@@ -1159,21 +1169,21 @@ void classifyHit(void) {
         f32 sqz = dz * dz;
         f32 dist60 = dolsqrtf2(sqx + sqz);
 
-        if (g_Ball.Hit_HorizontalPower < 0x46 && dist60 < 14.0f) {
+        if (g_Ball.Hit_HorizontalPower < SLOW_ROLLER_MAX_HORIZONTAL_POWER && dist60 < 14.0f) {
             g_Ball.hitPlayType = HIT_PLAY_TYPE_SLOW_ROLLER;
         } else {
             g_Ball.hitPlayType = HIT_PLAY_TYPE_GROUNDER;
         }
     } else {
         do {
-            if ((u8)zone <= 1) {
+            if ((u8)zone <= BALL_ZONE_IF_DIRT) {
                 f32 dx = g_Ball.physicsSubstruct.futureCoordsAndDist[60].pos.x;
                 f32 dz = g_Ball.physicsSubstruct.futureCoordsAndDist[60].pos.z;
                 f32 sqx = dx * dx;
                 f32 sqz = dz * dz;
                 f32 dist60 = dolsqrtf2(sqx + sqz);
 
-                if (g_Ball.Hit_HorizontalPower < 0x46 && dist60 < 10.0f &&
+                if (g_Ball.Hit_HorizontalPower < SLOW_ROLLER_MAX_HORIZONTAL_POWER && dist60 < 10.0f &&
                     g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 18.0f) {
                     g_Ball.hitPlayType = HIT_PLAY_TYPE_SLOW_ROLLER;
                     break;
@@ -1184,16 +1194,16 @@ void classifyHit(void) {
                 g_Ball.hitPlayType = HIT_PLAY_TYPE_GROUNDER;
             } else if (g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 20.0f && g_Ball.maxYOfHit < 4.0f) {
                 g_Ball.hitPlayType = HIT_PLAY_TYPE_GROUNDER;
-            } else if ((u8)zone <= 1 && g_Ball.hangtimeOfHit > 0xB4) {
+            } else if ((u8)zone <= BALL_ZONE_IF_DIRT && g_Ball.hangtimeOfHit > LONG_HANG_TIME_FRAMES) {
                 g_Ball.hitPlayType = HIT_PLAY_TYPE_INFIELD_POPUP;
-            } else if ((u8)zone <= 1) {
+            } else if ((u8)zone <= BALL_ZONE_IF_DIRT) {
                 g_Ball.hitPlayType = HIT_PLAY_TYPE_INFIELD_LINER;
-            } else if ((u8)zone == 2 && g_Ball.maxYOfHit < 4.5f) {
+            } else if ((u8)zone == BALL_ZONE_OF_SHALLOW && g_Ball.maxYOfHit < 4.5f) {
                 g_Ball.hitPlayType = HIT_PLAY_TYPE_INFIELD_LINER;
-            } else if ((u8)zone <= 2) {
+            } else if ((u8)zone <= BALL_ZONE_OF_SHALLOW) {
                 g_Ball.hitPlayType = HIT_PLAY_TYPE_OUTFIELD;
             } else if (g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 70.0f ||
-                       (g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 80.0f && g_Ball.hangtimeOfHit < 0xB4)) {
+                       (g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 80.0f && g_Ball.hangtimeOfHit < LONG_HANG_TIME_FRAMES)) {
                 g_Ball.hitPlayType = HIT_PLAY_TYPE_OUTFIELD;
             } else {
                 g_Ball.hitPlayType = HIT_PLAY_TYPE_DEEP_OUTFIELD;
@@ -1831,7 +1841,7 @@ void warioWaluStarHit(void) {
                 int nearest;
                 f32 minDist = 999.9f;
 
-                for (i = 0, nearest = -1; i < 9; i++) {
+                for (i = 0, nearest = -1; i < NUM_FIELDERS; i++) {
                     f32 dx = g_Ball.warioStarHitCoords[2].x - g_Fielders[i].pos.x;
                     f32 dz = g_Ball.warioStarHitCoords[2].z - g_Fielders[i].pos.z;
                     f32 sqx = dx * dx;
@@ -1958,7 +1968,7 @@ void processBallInAir_Landed(void) {
         g_Ball.physicsSubstruct.velocity.x = g_Ball.savedVelocity.x;
         g_Ball.physicsSubstruct.velocity.z = g_Ball.savedVelocity.z;
         g_Ball.knockoutProcessedFlag = 0;
-    } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && collisionKind >= 0x70 && collisionKind < 0x79) {
+    } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && collisionKind >= TOY_FIELD_PAD_KIND_FIRST && collisionKind < TOY_FIELD_PAD_KIND_END) {
         g_Ball.physicsSubstruct.velocity.x *= toyFieldPadBounceConstants.x1stBounceSpeedKept;
 #if VERSION >= VERSION_US
         g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = 0;
@@ -2008,7 +2018,7 @@ void processLandedBallBouncing(void) {
         g_Ball.physicsSubstruct.velocity.x = g_Ball.savedVelocity.x;
         g_Ball.physicsSubstruct.velocity.z = g_Ball.savedVelocity.z;
         g_Ball.knockoutProcessedFlag = 0;
-    } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && collisionKind >= 0x70 && collisionKind < 0x79) {
+    } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && collisionKind >= TOY_FIELD_PAD_KIND_FIRST && collisionKind < TOY_FIELD_PAD_KIND_END) {
         if (isRolling != 0) {
             g_Ball.physicsSubstruct.velocity.x *= toyFieldPadBounceConstants.rollingSpeedKept;
             g_Ball.physicsSubstruct.velocity.z *= toyFieldPadBounceConstants.rollingSpeedKept;
@@ -2069,7 +2079,7 @@ void fairOrFoulBall(BALL_COLLISION_TYPE collType) {
                 } else if (g_Ball.ballPosition.y < fairCallMaxBallHeight) {
                     int i;
 
-                    for (i = 0; i < 9; i++) {
+                    for (i = 0; i < NUM_FIELDERS; i++) {
                         if (g_Fielders[i].distanceFromBall < 2.0f) {
                             QueueTextToDisplay(HUD_BANNER_FAIR, 1);
                             break;
@@ -2165,17 +2175,17 @@ void handleBallBounceAndRoll(f32* verticalVelocity, int bounceFrameCount, u8* ba
         speed = VEC_DISTANCE(&g_Ball.pastCoordinates[1], &g_Ball.pastCoordinates[0]);
 
         bounceVelocity = speed * g_hitFloats.eggVeloMaintainedOnBounce;
-        getComponentsFromSAng((s16)(RandomInt_Game(0x200) + 0x80), &cx, &cy);
+        getComponentsFromSAng((s16)(RandomInt_Game(ANGLE4K(45)) + 0x80), &cx, &cy);
         *verticalVelocity = bounceVelocity * cy;
         bounceVelocity = bounceVelocity * cx;
-        angleOffset = RandomInt_Game(0x800);
+        angleOffset = RandomInt_Game(ANGLE4K(180));
         getComponentsFromSAng((s16)(g_Ball.ballTravelAngle + angleOffset - ANGLE4K(90)), &cx, &cy);
         g_Ball.savedVelocity.x = bounceVelocity * cx;
         g_Ball.savedVelocity.z = bounceVelocity * cy;
         g_Ball.knockoutProcessedFlag = 1;
         g_FieldingLogic.knockoutFinished = 1;
         processFielderAutoCatch();
-    } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && collisionKind >= 0x70 && collisionKind < 0x79) {
+    } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && collisionKind >= TOY_FIELD_PAD_KIND_FIRST && collisionKind < TOY_FIELD_PAD_KIND_END) {
         if (bounceFrameCount == 0) {
             *verticalVelocity = *verticalVelocity * toyFieldPadBounceConstants.y1stBounceSpeedKept;
         } else {
@@ -2375,7 +2385,7 @@ void ballCollisionLogic(void) {
                 g_Ball.physicsSubstruct.velocity.x = g_Ball.savedVelocity.x;
                 g_Ball.physicsSubstruct.velocity.z = g_Ball.savedVelocity.z;
                 g_Ball.knockoutProcessedFlag = 0;
-            } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
+            } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && kind >= TOY_FIELD_PAD_KIND_FIRST && kind < TOY_FIELD_PAD_KIND_END) {
                 if (isRolling != 0) {
                     g_Ball.physicsSubstruct.velocity.x *= toyFieldPadBounceConstants.rollingSpeedKept;
                     g_Ball.physicsSubstruct.velocity.z *= toyFieldPadBounceConstants.rollingSpeedKept;
@@ -2411,7 +2421,7 @@ void ballCollisionLogic(void) {
                     g_Ball.physicsSubstruct.velocity.x = g_Ball.savedVelocity.x;
                     g_Ball.physicsSubstruct.velocity.z = g_Ball.savedVelocity.z;
                     g_Ball.knockoutProcessedFlag = 0;
-                } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
+                } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && kind >= TOY_FIELD_PAD_KIND_FIRST && kind < TOY_FIELD_PAD_KIND_END) {
                     if (isRolling != 0) {
                         g_Ball.physicsSubstruct.velocity.x *= toyFieldPadBounceConstants.rollingSpeedKept;
                         g_Ball.physicsSubstruct.velocity.z *= toyFieldPadBounceConstants.rollingSpeedKept;
@@ -2440,7 +2450,7 @@ void ballCollisionLogic(void) {
                     g_Ball.physicsSubstruct.velocity.x = g_Ball.savedVelocity.x;
                     g_Ball.physicsSubstruct.velocity.z = g_Ball.savedVelocity.z;
                     g_Ball.knockoutProcessedFlag = 0;
-                } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
+                } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && kind >= TOY_FIELD_PAD_KIND_FIRST && kind < TOY_FIELD_PAD_KIND_END) {
                     if (isRolling != 0) {
                         g_Ball.physicsSubstruct.velocity.x *= toyFieldPadBounceConstants.rollingSpeedKept;
                         g_Ball.physicsSubstruct.velocity.z *= toyFieldPadBounceConstants.rollingSpeedKept;
@@ -2609,7 +2619,7 @@ void ballCollisionLogic(void) {
             processFielderAutoCatch();
             g_Ball.wallClearanceLevel = 0;
             g_Ball.hitStadiumObjectInd = 1;
-        } else if (collKind >= 0x70 && collKind < 0x79) {
+        } else if (collKind >= TOY_FIELD_PAD_KIND_FIRST && collKind < TOY_FIELD_PAD_KIND_END) {
             if (collKind == 0x70) {
                 g_Ball.physicsSubstruct.velocity.x = 0.3f * g_Ball.physicsSubstruct.velocity.x;
                 g_Ball.physicsSubstruct.velocity.y = 0.3f * g_Ball.physicsSubstruct.velocity.y;
@@ -2686,7 +2696,7 @@ void ballCollisionLogic(void) {
         if (g_GameLogic.teamAIInd[g_GameLogic.fieldingTeamIsHome] != 0) {
             s32 i;
 
-            for (i = 0; i < 9; i++) {
+            for (i = 0; i < NUM_FIELDERS; i++) {
                 g_Fielders[i]._01E1 = 0;
             }
         }
