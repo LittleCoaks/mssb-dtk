@@ -74,10 +74,10 @@ void matchEndGameScreenFunction(void) {
     u32 stage = g_GameLogic.gameStatusStep;
 
     if (stage >= 3) {
-        if (pauseControl.stateFrames < 0x7FFE) {
+        if (pauseControl.stateFrames < (S16_MAX - 1)) {
             (pauseControl.stateFrames)++;
         } else {
-            pauseControl.stateFrames = 0x7FFF;
+            pauseControl.stateFrames = S16_MAX;
         }
     }
     switch (stage) {
@@ -400,10 +400,10 @@ void exitMenu_resetFrame(void) {
 
 // .text:0x0005B380 size:0x88 mapped:0x8069A414
 int exitMenu_main(u16 buttons) {
-    if (g_GameLogic.frame_exitMenuShowing < 0x7FFE) {
+    if (g_GameLogic.frame_exitMenuShowing < (S16_MAX - 1)) {
         g_GameLogic.frame_exitMenuShowing++;
     } else {
-        g_GameLogic.frame_exitMenuShowing = 0x7FFF;
+        g_GameLogic.frame_exitMenuShowing = S16_MAX;
     }
     if (g_GameLogic.frame_exitMenuShowing > 0x14) {
         int result = messageBox_handleInput(buttons);
@@ -426,10 +426,10 @@ void endGame_resetSaveStage(void) {
 
 // .text:0x0005B220 size:0x148 mapped:0x8069A2B4
 int endGame_memoryCardSaveStep(int caller) {
-    if (g_GameLogic.frames_memoryCardWriteOnMVP < 0x7FFE) {
+    if (g_GameLogic.frames_memoryCardWriteOnMVP < (S16_MAX - 1)) {
         g_GameLogic.frames_memoryCardWriteOnMVP++;
     } else {
-        g_GameLogic.frames_memoryCardWriteOnMVP = 0x7FFF;
+        g_GameLogic.frames_memoryCardWriteOnMVP = S16_MAX;
     }
     switch (g_GameLogic.endGameStage) {
     case 0:

@@ -74,6 +74,13 @@ extern u8 sceneTransition[];
 extern u8 starChanceProb;
 extern void freeSceneTransitionTexture(void);
 
+// g_Stats.replayPending. A replay is asked for at the end of a play (REQUESTED), then queued once the play's
+// transition has started (QUEUED). camera_script.c sets it to 5, which is not named here.
+typedef enum _REPLAY_PENDING_STATE {
+    REPLAY_PENDING_REQUESTED = 1,
+    REPLAY_PENDING_QUEUED = 2,
+} REPLAY_PENDING_STATE;
+
 // Steps inside gameStatusStep, one set per gameStatus. Each value is the step number the code uses.
 typedef enum _LOAD_GAME_STEP {
     LOAD_GAME_STEP_CAMERA = 0,  // GAME_STATUS_LOAD_GAME: set up the camera task
@@ -126,10 +133,10 @@ void baseballMatchSimulation(void) {
 
     g_GameLogic.hudElementLoadingInd = 0;
     g_GameLogic.hudHiddenBetweenPlays = 0;
-    if (g_Ball.totalFramesAtPlay < 0x7FFE) {
+    if (g_Ball.totalFramesAtPlay < (S16_MAX - 1)) {
         g_Ball.totalFramesAtPlay++;
     } else {
-        g_Ball.totalFramesAtPlay = 0x7FFF;
+        g_Ball.totalFramesAtPlay = S16_MAX;
     }
     if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
         g_FieldingLogic.framesSince3rdOutWasMade++;
@@ -569,11 +576,11 @@ void newPitch(void) {
     g_Scores.runsScoredThisPlay = 0;
     g_Scores.fairBallCallQueued = 0;
     g_Scores.gameEndBannerQueued = 0;
-    if (diff < -0x8000) {
-        diff = -0x8000;
+    if (diff < S16_MIN) {
+        diff = S16_MIN;
     }
-    if (diff > 0x7FFF) {
-        diff = 0x7FFF;
+    if (diff > S16_MAX) {
+        diff = S16_MAX;
     }
     g_Scores.scoreDifference = __abs(diff);
     g_BallsStrikesOuts.storedOuts = g_BallsStrikesOuts.outs;
@@ -694,8 +701,8 @@ void endBatterTransition(void) {
         iterateBatter(g_GameLogic.battingTeamIsHome);
     }
     SetGameStatus(GAME_STATUS_TRANSITION);
-    if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_NONE && g_Stats.replayPending == 1) {
-        g_Stats.replayPending = 2;
+    if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_NONE && g_Stats.replayPending == REPLAY_PENDING_REQUESTED) {
+        g_Stats.replayPending = REPLAY_PENDING_QUEUED;
     }
     pauseAnimations();
     spawnStadiumAmbientParticles();
@@ -746,10 +753,10 @@ void checkIfPlayOver(void) {
         g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
     }
     if (g_FieldingLogic.framesSincePlayEnded != 0) {
-        if (g_FieldingLogic.framesSincePlayEnded < 0x7FFE) {
+        if (g_FieldingLogic.framesSincePlayEnded < (S16_MAX - 1)) {
             g_FieldingLogic.framesSincePlayEnded++;
         } else {
-            g_FieldingLogic.framesSincePlayEnded = 0x7FFF;
+            g_FieldingLogic.framesSincePlayEnded = S16_MAX;
         }
         if (g_FieldingLogic.framesSincePlayEnded > 0x5A) {
             g_FieldingLogic.framesSincePlayEnded = 0;
@@ -825,10 +832,10 @@ void checkIfPlayOver(void) {
             }
         }
     }
-    if (g_FieldingLogic.playOverCounter < 0x7FFE) {
+    if (g_FieldingLogic.playOverCounter < (S16_MAX - 1)) {
         g_FieldingLogic.playOverCounter++;
     } else {
-        g_FieldingLogic.playOverCounter = 0x7FFF;
+        g_FieldingLogic.playOverCounter = S16_MAX;
     }
     if (g_GameLogic.framePlayEnd > endFrame) {
         if (g_FieldingLogic.playOverCounter > endFrame - 0x5A) {
@@ -1016,11 +1023,11 @@ void endPlayAndPickNextStatus(void) {
     pauseAnimations();
     setAnimEffectsEnabled(0);
     spawnStadiumAmbientParticles();
-    if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_NONE && g_Stats.replayPending == 1 && didTransition != 0) {
+    if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_NONE && g_Stats.replayPending == REPLAY_PENDING_REQUESTED && didTransition != 0) {
         if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN && g_Stats.replayInd == 0) {
             SetGameStatus(GAME_STATUS_HOMERUN_LAP);
         } else {
-            g_Stats.replayPending = 2;
+            g_Stats.replayPending = REPLAY_PENDING_QUEUED;
             stopStreamedMusic();
         }
 #if VERSION >= VERSION_US
@@ -1528,11 +1535,11 @@ void processScoreChanges(int ignoreOuts) {
     }
     g_Scores.scores[g_Scores.halfInning].total = total;
     diff = g_Scores.scores[0].total - g_Scores.scores[1].total;
-    if (diff < -0x8000) {
-        diff = -0x8000;
+    if (diff < S16_MIN) {
+        diff = S16_MIN;
     }
-    if (diff > 0x7FFF) {
-        diff = 0x7FFF;
+    if (diff > S16_MAX) {
+        diff = S16_MAX;
     }
     if (diff < 0) {
         diff = -diff;
