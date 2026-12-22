@@ -30,14 +30,6 @@ extern MenuCursors menuCursors;
 #include "header_rep_data.h"
 #include "main/system/system_state.h"
 
-// Tags for loadUIContainer and freeUIContainer.
-enum {
-    MAIN_MENU_TAG_BACKGROUND = 6,
-    MAIN_MENU_TAG_HELP_TEXT = 9,
-    MAIN_MENU_TAG_OPTIONS_TEXT = 0x12,
-    MAIN_MENU_TAG_TEAM_LOGOS = 0xF,
-};
-
 // mainMenuStep[0]: loads what the menus need, then stays at RUN.
 enum {
     MAIN_MENU_STEP_INIT,
@@ -383,25 +375,25 @@ void mainMenuScreen(void) {
         break;
 
     case MAIN_MENU_STEP_LOAD_BACKGROUND:
-        if (loadUIContainer(MenuCommonTexFiles_mainMenu, MAIN_MENU_TAG_BACKGROUND) != 0) {
+        if (loadUIContainer(MenuCommonTexFiles_mainMenu, MENU_UI_TAG_BACKGROUND) != 0) {
             mainMenuStep[0]++;
         }
         break;
 
     case MAIN_MENU_STEP_LOAD_HELP_TEXT:
-        if (loadUIContainer(helpTextFileDescriptorMainMenu, MAIN_MENU_TAG_HELP_TEXT) != 0) {
+        if (loadUIContainer(helpTextFileDescriptorMainMenu, MENU_UI_TAG_HELP_TEXT) != 0) {
             mainMenuStep[0]++;
         }
         break;
 
     case MAIN_MENU_STEP_LOAD_OPTIONS_TEXT:
-        if (loadUIContainer(optionsTextFileDescriptorMainMenu, MAIN_MENU_TAG_OPTIONS_TEXT) != 0) {
+        if (loadUIContainer(optionsTextFileDescriptorMainMenu, MENU_UI_TAG_OPTIONS_TEXT) != 0) {
             mainMenuStep[0]++;
         }
         break;
 
     case MAIN_MENU_STEP_LOAD_TEAM_LOGOS:
-        if (loadUIContainer(TeamLogoFiles_mainMenu, MAIN_MENU_TAG_TEAM_LOGOS) != 0) {
+        if (loadUIContainer(TeamLogoFiles_mainMenu, MENU_UI_TAG_TEAM_LOGOS) != 0) {
             if (menuControlVariables->previousScreen == MENU_SCREEN_TITLE) {
                 mainMenuStep[0] = MAIN_MENU_STEP_START_MUSIC;
             } else {
@@ -551,10 +543,10 @@ static inline void handleInput(void) {
 
 // Frees what the main menu loaded.
 static inline void unloadMainMenuFiles(void) {
-    freeUIContainer(MAIN_MENU_TAG_TEAM_LOGOS);
-    freeUIContainer(MAIN_MENU_TAG_OPTIONS_TEXT);
-    freeUIContainer(MAIN_MENU_TAG_HELP_TEXT);
-    freeUIContainer(MAIN_MENU_TAG_BACKGROUND);
+    freeUIContainer(MENU_UI_TAG_TEAM_LOGOS);
+    freeUIContainer(MENU_UI_TAG_OPTIONS_TEXT);
+    freeUIContainer(MENU_UI_TAG_HELP_TEXT);
+    freeUIContainer(MENU_UI_TAG_BACKGROUND);
     setMemoryStackRange((int)Static_Stats_Tables._46E8[2], (int)Static_Stats_Tables._46E8[3]);
 }
 

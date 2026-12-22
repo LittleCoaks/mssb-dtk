@@ -25,6 +25,7 @@ enum {
     MENU_SFX_CURSOR = 0x1B7,
     MENU_SFX_CONFIRM = 0x1B8,
     MENU_SFX_CANCEL = 0x1B9,
+    MENU_SFX_LOCKED = 0x1BA, // a choice that is still locked
 };
 
 #endif // !__MENUS_SYSTEM_MENU_UTILS_H_
