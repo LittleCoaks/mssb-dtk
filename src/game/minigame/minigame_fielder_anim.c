@@ -87,7 +87,7 @@ void graphicsFunction_minigames(void) {
     int i;
 
     hugeAnimStruct._3087 = TRUE;
-    if (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE && g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_5) {
+    if (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE && g_GameLogic.gameStatusStep == MINIGAME_START_STEP_INTRO_BEGIN) {
         mm_LoadModels();
     }
 
@@ -423,11 +423,11 @@ void minigameUpdateResultsScene(void) {
     int participants;
 
     if (g_d_GameSettings.minigamesEnabled != 0) {
-        if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
+        if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.gameStatusStep == MINIGAME_END_STEP_START) {
             showWinners = TRUE;
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {
-        if (g_GameLogic.gameStatusStep < TRANSITION_CALCULATION_TYPE_4 || (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_4 && g_GameLogic.framesInGameStatus_copy == 0)) {
+        if (g_GameLogic.gameStatusStep < MINIGAME_END_STEP_AFTER_SAVE || (g_GameLogic.gameStatusStep == MINIGAME_END_STEP_AFTER_SAVE && g_GameLogic.framesInGameStatus_copy == 0)) {
             showWinners = TRUE;
         }
     }
@@ -465,7 +465,7 @@ void minigameUpdateResultsScene(void) {
             (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_GameLogic.framesInGameStatus == 1)) {
             showWinners = TRUE;
         }
-    } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_4 &&
+    } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.gameStatusStep == MINIGAME_END_STEP_AFTER_SAVE &&
                g_GameLogic.framesInGameStatus_copy == 1) {
         showWinners = TRUE;
     }

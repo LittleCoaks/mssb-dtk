@@ -86,6 +86,34 @@ typedef enum _MINIGAME_RANK_BY {
     MINIGAME_RANK_BY_GRAND_PRIX_PREV_TOTAL = 2
 } MINIGAME_RANK_BY;
 
+// g_GameLogic.gameStatusStep in minigameStartSwitcher (the intro before the first pitch)
+typedef enum _MINIGAME_START_STEP {
+    MINIGAME_START_STEP_SCENE_START = 0,
+    MINIGAME_START_STEP_WAIT_CHAR_LOAD = 1,
+    MINIGAME_START_STEP_WAIT_ANIM_BANKS = 2,
+    MINIGAME_START_STEP_WAIT_PLAYER_SOUND = 3,
+    // 4 is never set
+    MINIGAME_START_STEP_INTRO_BEGIN = 5,
+    MINIGAME_START_STEP_INTRO_WAIT = 6,
+    MINIGAME_START_STEP_INTRO_FADE_OUT = 7,
+    MINIGAME_START_STEP_GAME_START = 8,
+} MINIGAME_START_STEP;
+
+// g_GameLogic.gameStatusStep in minigameEndSwitcher (after the last inning or a grand prix round)
+typedef enum _MINIGAME_END_STEP {
+    MINIGAME_END_STEP_START = 0, // awards coins, checks for a new record, fades in
+    MINIGAME_END_STEP_SHOW_RESULTS_START = 1,
+    MINIGAME_END_STEP_RESULTS_WAIT = 2,
+    MINIGAME_END_STEP_SAVE = 3,
+    MINIGAME_END_STEP_AFTER_SAVE = 4,
+    MINIGAME_END_STEP_DIFFICULTY_UNLOCKED = 5,
+    MINIGAME_END_STEP_GRAND_PRIX_UNLOCKED = 6,
+    MINIGAME_END_STEP_HIDDEN_HOLD = 7, // entered by holding Z, Y and B on the results; B goes back to RESULTS_WAIT
+    MINIGAME_END_STEP_NEXT_SCREEN = 8, // picks the next game status
+    MINIGAME_END_STEP_CHALLENGE_PORTRAIT = 9,
+    MINIGAME_END_STEP_CHALLENGE_EXIT = 10,
+} MINIGAME_END_STEP;
+
 // Results of exitMenu_main (match_setup/match_end.c), the "quit?" prompt. Its own header is outside the minigame folder.
 typedef enum _MINIGAME_EXIT_PROMPT_RESULT {
     MINIGAME_EXIT_PROMPT_CONFIRM = 1, // leave
