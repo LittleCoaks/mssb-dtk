@@ -225,7 +225,7 @@ UIRecord* allocateGraphicsSlot(UIRecordDescriptor* desc) {
 extern f32 uiPlaneDistance;
 extern u8 lbl_803CBBE4;
 
-void fn_8000F534(UIRecord* rec, s32 arg);
+void updateTextBlockFromRecord(UIRecord* rec, s32 arg);
 void selectSpriteRenderState(s32 arg);
 void setCurrentSpriteProjection(void* proj, s32 arg);
 
@@ -278,13 +278,13 @@ void updateAndDrawUIRecords(void) {
         }
         if (!(rec->flags & UI_FLAG_VISIBLE)) {
             if (rec->flags & UI_FLAG_TEXT) {
-                fn_8000F534(rec, 0);
+                updateTextBlockFromRecord(rec, 0);
             }
             continue;
         }
         if (rec->parent != NULL && !rec->attachedThisFrame) {
             if (rec->flags & UI_FLAG_TEXT) {
-                fn_8000F534(rec, 0);
+                updateTextBlockFromRecord(rec, 0);
             }
             continue;
         }
@@ -391,7 +391,7 @@ void updateAndDrawUIRecords(void) {
         }
 
         if (rec->flags & UI_FLAG_TEXT) {
-            fn_8000F534(rec, 1);
+            updateTextBlockFromRecord(rec, 1);
         }
     }
 
@@ -399,7 +399,7 @@ void updateAndDrawUIRecords(void) {
     do {
         selectSpriteRenderState(k);
         setSpriteZPreset(0);
-        DrawTextOnCondition(k);
+        drawTextGroup(k);
         k++;
     } while (k < 9);
     selectSpriteRenderState(2);

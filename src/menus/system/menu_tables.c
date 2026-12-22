@@ -53,7 +53,7 @@ void menuCamera_snapToPreset(void);
 void addMenuDrawCallback(void);
 void addSceneElements(void *item, const void *data);
 void removeSceneElements(void *item);
-void fn_8000F8F4(void *item);
+void detachSceneText(void *item);
 
 // One 0x10-byte record of a source table that fills the 0x18-byte entries
 // of smallMenuTable / largeMenuTable.
@@ -370,7 +370,7 @@ void fn_2_5389C(void) {
     fn_2_54120();
 
     if (largeMenuTable->closeRequested != FALSE) {
-        fn_8000F8F4(item);
+        detachSceneText(item);
         text_freeAllBlocks();
         removeSceneElements(item);
         removeCurrentDrawingItem();

@@ -378,7 +378,7 @@ void fn_80053810(void) {
     for (i = 0; i < TICKER_MAX; i++) {
         text_freeBlock(menuNumber.textBlocks[i]);
     }
-    fn_8000F8F4(node);
+    detachSceneText(node);
     removeGraphicsElementFromScene(node);
     removeCurrentDrawingItem();
 }

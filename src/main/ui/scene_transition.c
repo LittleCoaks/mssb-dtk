@@ -420,7 +420,7 @@ void updateSceneTransition(void) {
             sceneTransition.state = SCENE_TRANSITION_NONE;
             sceneTransition.textureStage = 0;
             text_freeBlock(ITEM_TEXT(item));
-            fn_8000F8F4(item);
+            detachSceneText(item);
         } else {
             sceneTransition.fade = 0xFF - ITEM_FRAME(item) * 0xFF / sceneTransition.duration;
         }

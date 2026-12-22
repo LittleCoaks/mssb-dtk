@@ -512,7 +512,7 @@ void battingOrderProcessInputs(MenuScene* scene, s32 port) {
                     TEAM_MANAGEMENT_RECORD(scene, (g_d_GameSettings._06 == 2 ? 0x16C : 0x1D5))->flags &= ~UI_FLAG_VISIBLE;
                     TEAM_MANAGEMENT_RECORD(scene, (g_d_GameSettings._06 == 2 ? 0x16E : 0x1D7))->flags &= ~UI_FLAG_VISIBLE;
                     releaseStarTextBlocks();
-                    fn_8000F8F4(scene);
+                    detachSceneText(scene);
                     g_TeamManagement.starMenuActive = FALSE;
                     g_TeamManagement.starMenuDrawStep = STAR_MENU_DRAW_STEP_NONE;
                     g_TeamManagement.starMenuStepStarted = FALSE;

@@ -501,7 +501,7 @@ void practiceMenu_subMenu_update(void) {
                 text_freeBlock(scene->channels[i]);
             }
         }
-        fn_8000F8F4(scene);
+        detachSceneText(scene);
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     }
@@ -635,7 +635,7 @@ void practiceInstruction_update(void) {
             g_Practice.laukituTextChannelIndex = text_initializeNewChannel((UnkText988Arg*)scene, 9, 0, TEXT_BANK_PRACTICE, 0, 0);
             screenTextArray.blocks[g_Practice.laukituTextChannelIndex].justify = 0;
             screenTextArray.blocks[g_Practice.laukituTextChannelIndex].verticalAlign = 1;
-            practiceTextRelated(g_Practice.laukituTextChannelIndex, 2, 0);
+            text_startLetterReveal(g_Practice.laukituTextChannelIndex, 2, 0);
             g_Practice.diagramTextChannelIndex = text_initializeNewChannel((UnkText988Arg*)scene, 10, 0, TEXT_BANK_PRACTICE, 0, 0);
             screenTextArray.blocks[g_Practice.diagramTextChannelIndex].justify = 1;
             screenTextArray.blocks[g_Practice.diagramTextChannelIndex].verticalAlign = 1;
@@ -700,7 +700,7 @@ void practiceInstruction_update(void) {
             text_freeBlock(g_Practice.diagramTextChannelIndex);
         }
         if (g_Practice.laukituTextChannelIndex >= 0 || g_Practice.diagramTextChannelIndex >= 0) {
-            fn_8000F8F4(scene);
+            detachSceneText(scene);
         }
         menuNumber[0x26] = 1;
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -795,7 +795,7 @@ void practiceGoalHud_update(void) {
             }
         }
         if (freed) {
-            fn_8000F8F4(scene);
+            detachSceneText(scene);
         }
         animRelated[0xC6] = 0;
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -880,7 +880,7 @@ void practiceGuidedMessage_update(void) {
         scene->_1E = text_initializeNewChannel((UnkText988Arg*)scene, 4, 0, TEXT_BANK_PRACTICE, 0, 0);
         screenTextArray.blocks[scene->_1E].justify = 0;
         screenTextArray.blocks[scene->_1E].verticalAlign = 1;
-        practiceTextRelated(scene->_1E, 2, 0);
+        text_startLetterReveal(scene->_1E, 2, 0);
         scene->_1C++;
     } else if (scene->_1C == 1) {
         UIRecord* record = PRACTICE_RECORD(scene, 0);
@@ -916,7 +916,7 @@ void practiceGuidedMessage_update(void) {
 
 remove:
     text_freeBlock(scene->_1E);
-    fn_8000F8F4(scene);
+    detachSceneText(scene);
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
 }

@@ -1267,7 +1267,7 @@ void minigameHudSelectInfoUpdate(void) {
     return;
 remove:
     text_freeBlock(scene->_1E);
-    fn_8000F8F4(scene);
+    detachSceneText(scene);
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
     animRelated[0xBC] = 0;

@@ -87,7 +87,7 @@ void challengeCheckStarsMenuLoading(void) {
                 g_TeamManagement.challengeCheckStarsMenuLoadingInd = FALSE;
                 g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_NONE;
                 freeTextBlocks();
-                fn_8000F8F4(scene);
+                detachSceneText(scene);
             }
         }
         break;

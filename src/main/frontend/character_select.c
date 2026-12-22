@@ -588,7 +588,7 @@ void messageBox_draw(void) {
 remove:
     if (lbl_803C5F74.unk1A >= 0) {
         text_freeBlock(lbl_803C5F74.unk16);
-        fn_8000F8F4(item);
+        detachSceneText(item);
     }
     lbl_803C5F74.state = 4;
     lbl_803C5F74.unk00 = 0;

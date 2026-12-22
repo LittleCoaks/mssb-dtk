@@ -207,7 +207,7 @@ fn_80037BAC works on a stack copy of its argument. `RigidBody* st = &buf;` left 
 seen: main/main/model/body_physics
 
 ### Target has lwzu on a table element's field → repeat `table[i].field` with a local index, no element pointer
-fn_8000F534 reads `textureContainerSlots[slot].layout` three times. A pointer to the slot gives plain `lwz 0x38(r)`. `int slot = graphics->textureSlot;` with the full expression at each use makes MWCC share the address and load the first with `lwzu`.
+updateTextBlockFromRecord reads `textureContainerSlots[slot].layout` three times. A pointer to the slot gives plain `lwz 0x38(r)`. `int slot = graphics->textureSlot;` with the full expression at each use makes MWCC share the address and load the first with `lwzu`.
 seen: main/main/text/text
 
 ### Menu descriptor reads use a larger stride than the asset table

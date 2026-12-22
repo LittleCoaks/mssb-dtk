@@ -13,7 +13,7 @@
 // the unowned setBlackScreenCallback ... registerBaseSceneTasks, which have no C yet.
 
 extern void initShadowMaps(s32 a);
-extern void somethingSetTexturePointer(void);
+extern void initDiscErrorTexture(void);
 extern void initDebugFontTexture(void);
 extern void initializeDVDSystem(void);
 extern void setDiskReadTimeout(s32 a, s32 b);
@@ -208,7 +208,7 @@ void main(void) {
 
     initRenderMode(NULL, 0x40000, 0x10);
     initShadowMaps(1);
-    somethingSetTexturePointer();
+    initDiscErrorTexture();
     initDebugFontTexture();
     initializeDVDSystem();
     setDiskReadTimeout(1, 0x438);

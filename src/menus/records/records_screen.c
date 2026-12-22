@@ -4077,7 +4077,7 @@ void fn_2_5AE54(void) {
     fn_2_54120();
     if (WA(0x162992) != 0) {
         fn_2_53DF8(item);
-        fn_8000F8F4(item);
+        detachSceneText(item);
         text_freeAllBlocks();
         removeSceneElements(item);
         removeCurrentDrawingItem();

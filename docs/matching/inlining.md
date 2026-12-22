@@ -223,11 +223,11 @@ seen: main/main/ui/ui_keyframe
 seen: main/main/text/text
 
 ### Pooled data base and the parameter swap r30/r31 → compute a call argument in a static inline getter
-fn_8000F150 was at 97.23 with only that swap left, and declaration orders did not move it. The swap came from one argument: `SetDisplayStateTexture(getTexture(palette), 0, 0)` with `return &palette->textures[palette->textures[0].unk1C];` in the getter matched. Type the file as a header plus a texture array first, so the getter needs no casts.
+drawDiscErrorScreen was at 97.23 with only that swap left, and declaration orders did not move it. The swap came from one argument: `SetDisplayStateTexture(getTexture(palette), 0, 0)` with `return &palette->textures[palette->textures[0].unk1C];` in the getter matched. Type the file as a header plus a texture array first, so the getter needs no casts.
 seen: main/main/text/text
 
 ### Two field stores repeated in both arms of an if swap registers → one static inline setter called in each arm
-fn_8000F534 stores x and y to `blocks[channel->blockIndex]` in both arms. With the stores written out the registers differed. `static inline void setBlockPosition(s32 blockIndex, s16 x, s16 y)` called in both arms matched.
+updateTextBlockFromRecord stores x and y to `blocks[channel->blockIndex]` in both arms. With the stores written out the registers differed. `static inline void setBlockPosition(s32 blockIndex, s16 x, s16 y)` called in both arms matched.
 seen: main/main/text/text
 
 ### SDK caller inlines one call to a helper and keeps another as a bl → port the SDK's layer of static helpers

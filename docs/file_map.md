@@ -872,8 +872,8 @@ translation unit (see `docs/splits.md`, "The text engine is one unit"); 9 of its
 
 | file | was | fns | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `text.c` | `File_0x8000f48c.c`, `text_channel.c`, `text_width.c`, `text_block.c`, `text_alloc.c`, `sprite_draw.c`, `text_draw.c` and five unowned functions | 17 | 7644 | `somethingSetTexturePointer`, `text_initializeNewChannel` (claims a block for a graphics object's glyph string; the header defines the engine's core types `ScreenText`, `ScreenTextPool`, `TextChannel`, `TextBank`), `calculateTextBlockWidth`, the per-block setters (`text_setSubstringIndices`, `text_setInsertedValues`, `practiceTextRelated`, `text_setPtrToWhereCharsAreStored`, `text_freeAllBlocks`, `text_freeBlock`), `initializeTextParameters`, `drawTransformedSprite` and `DrawText`. | high |
-| `text_draw_conditional.c` | `File_0x80010f2c.c` | 1 | 116 | `DrawTextOnCondition` — gating wrapper around the draw pass. | high |
+| `text.c` | `File_0x8000f48c.c`, `text_channel.c`, `text_width.c`, `text_block.c`, `text_alloc.c`, `sprite_draw.c`, `text_draw.c` and five unowned functions | 17 | 7644 | `initDiscErrorTexture`, `text_initializeNewChannel` (claims a block for a graphics object's glyph string; the header defines the engine's core types `ScreenText`, `ScreenTextPool`, `TextChannel`, `TextBank`), `calculateTextBlockWidth`, the per-block setters (`text_setSubstringIndices`, `text_setInsertedValues`, `text_startLetterReveal`, `text_setPtrToWhereCharsAreStored`, `text_freeAllBlocks`, `text_freeBlock`), `initializeTextParameters`, `drawTransformedSprite` and `DrawText`. | high |
+| `text_draw_conditional.c` | `File_0x80010f2c.c` | 1 | 116 | `drawTextGroup` — gating wrapper around the draw pass. | high |
 | `text_init.c` | `File_0x80010fa0.c` | 1 | 96 | `initTextRendering`. | high |
 
 ## Outside `src/game`

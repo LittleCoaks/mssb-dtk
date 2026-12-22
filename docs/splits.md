@@ -1008,8 +1008,8 @@ units 260 -> 260.
 
 `File_0x8000f48c`, `text_channel`, `text_width`, `text_block`, `text_alloc`,
 `sprite_draw` and `text_draw` were cut as separate units, each starting at its
-first named function; the five unowned functions in front of them (`fn_8000F150`,
-`fn_8000F3E8`, `fn_8000F4B8`, `fn_8000F534`, `fn_8000F8F4`) have no `.data`
+first named function; the five unowned functions in front of them (`drawDiscErrorScreen`,
+`fn_8000F3E8`, `fn_8000F4B8`, `updateTextBlockFromRecord`, `detachSceneText`) have no `.data`
 of their own to go by. The linker evidence says they are one translation unit
 (`text_draw_conditional` and `text_init` are not part of it, see below).
 
@@ -1018,13 +1018,13 @@ of their own to go by. The linker evidence says they are one translation unit
 | `.text` | `0x8000F150-0x80010F2C` | the seven units and the five gap functions |
 | `extab` / `extabindex` | `0x800056D8-0x80005720` / `0x80006DA4-0x80006E10` | the entries of the units plus the gap functions' |
 | `.data` | `0x800EE6A0-0x800EE800` | `text_draw.c` had `0x800EE6D4-0x800EE800`; `jumptable_800EE6A0` (0x34 bytes, `fn_8000F3E8`) was unowned |
-| `.sdata` | `0x803CB760-0x803CB790` | unowned (`lbl_803CB760`, `lbl_803CB780`/`784`/`788`, read by `fn_8000F3E8` and `fn_8000F150` only) |
-| `.sbss` | `0x803CBBE8-0x803CBBF0` | unowned (`lbl_803CBBE8`) |
+| `.sdata` | `0x803CB760-0x803CB790` | unowned (`discErrorScreens`, `discErrorVertexColor`/`784`/`788`, read by `fn_8000F3E8` and `drawDiscErrorScreen` only) |
+| `.sbss` | `0x803CBBE8-0x803CBBF0` | unowned (`discErrorTexturePalette`) |
 | `.sdata2` | `0x803CC490-0x803CC4B8` | unowned (seven literals) |
 
 Evidence:
 
-- **One `.sdata2` pool.** `fn_8000F150` reads `0x803CC490-0x803CC4A0` (`0.0f`,
+- **One `.sdata2` pool.** `drawDiscErrorScreen` reads `0x803CC490-0x803CC4A0` (`0.0f`,
   the constants `448.0f`, `640.0f`, `2.0f`, and the int-to-float magic double at
   `0x803CC4A0`) and `drawTransformedSprite` reads `0x803CC490` (`0.0f`),
   `0x803CC4A0` (the same double), `0x803CC4A8` (`1.0f`) and `0x803CC4B0` (the
@@ -1038,10 +1038,10 @@ Evidence:
   address, which no unit's first `.data` byte can be, so the old `text_draw.c`
   `.data` start was impossible: `fn_8000F3E8` and `DrawText` are one unit and
   so is everything in between.
-- **`.sbss`.** `lbl_803CBBE8` (the texture-header pointer) is written by
-  `somethingSetTexturePointer` and read by `fn_8000F150`.
+- **`.sbss`.** `discErrorTexturePalette` (the texture-header pointer) is written by
+  `initDiscErrorTexture` and read by `drawDiscErrorScreen`.
 
-Left out on purpose: `text_draw_conditional` (`DrawTextOnCondition`) and
+Left out on purpose: `text_draw_conditional` (`drawTextGroup`) and
 `text_init` (`initTextRendering`) are `Matching`, share no pool with the engine and
 only touch `screenTextArray`; `fn_80011000`/`fn_80011140` next to them likewise.
 
@@ -1054,10 +1054,10 @@ Source notes: sources are in address order (the unit's literal pool is in ascend
 The units differed in flags: `text_block.c` was built without `-cpp_exceptions on` and
 the other six with it; the merged unit uses `-cpp_exceptions on`, and the six
 `text_block` functions, which are frameless leaves, still compile to the same bytes (no
-extab entries, 100%). `text_width.c` and `text_draw.c` declared `lbl_800E8F60` with different types
+extab entries, 100%). `text_width.c` and `text_draw.c` declared `altFontWidths` with different types
 (`u8[][4]` and `FontMetricsTables`); the merged file uses the struct, and
-`calculateTextBlockWidth` reads `lbl_800E8F60.altWidths[(u16)glyph][style]`, which
-generates the same code. `somethingSetTexturePointer` no longer includes
+`calculateTextBlockWidth` reads `altFontWidths.altWidths[(u16)glyph][style]`, which
+generates the same code. `initDiscErrorTexture` no longer includes
 `C3/skinning/SKNAsm.h`, which redeclared `LCStoreBlocks` against `OSCache.h` in the merged
 translation unit and was not needed. The seven headers became `include/main/text/text.h`
 (37 files include it).
@@ -1869,7 +1869,7 @@ Resolved the same day by marking the common region (next section): `synth.c`,
 
 | unit | added | evidence |
 |---|---|---|
-| `text/text.c` | `.data` now `0x800E8F60-0x800EE800` (was from `0x800EE6A0`) | after `handleLoadingProcess`'s jump table and a 0x1C hole come `lbl_800E8F60` (`fn_8000F150`, `calculateTextBlockWidth`, `DrawText`), `lbl_800E90F4` (`calculateTextBlockWidth`), `lbl_800E9908` (`fn_8000F3E8`), `lbl_800E9920` (`somethingSetTexturePointer`) and thirteen unreferenced font tables, then `text.c`'s own jump tables; no TU between `system/rel_loader` and `text.c` has `.data`, and an earlier TU's objects cannot follow `text.c`'s |
+| `text/text.c` | `.data` now `0x800E8F60-0x800EE800` (was from `0x800EE6A0`) | after `handleLoadingProcess`'s jump table and a 0x1C hole come `altFontWidths` (`drawDiscErrorScreen`, `calculateTextBlockWidth`, `DrawText`), `fontWidths` (`calculateTextBlockWidth`), `discErrorDrawEntries` (`fn_8000F3E8`), `discErrorTextureFile` (`initDiscErrorTexture`) and thirteen unreferenced font tables, then `text.c`'s own jump tables; no TU between `system/rel_loader` and `text.c` has `.data`, and an earlier TU's objects cannot follow `text.c`'s |
 | `system/rel_loader.c` | `.data 0x800E8F08-0x800E8F60`, `.rodata 0x800E6588-0x800E65D0` | `handleLoadingProcess`'s jump table, and the two `.rodata` objects only it reads, between `system/loader_files`'s and the next unit's |
 | `ui/bezier.c` | `.sdata2 0x803CC400-0x803CC420` | the pool of `computeBezierControlPoints`/`BezierInterpolate`, noted on 2026-11-20 but not claimed |
 | `file/dvd_init.c` | `.data 0x8010F420-0x8010F460` | read only by `initializeDVDSystem`, right after `SISamplingRate.c`'s |
@@ -3606,7 +3606,7 @@ every case here.
 | common `0x803716B8-0x80371C30` | `file/character_files.c` | lone common; main reader and the only one in the slot |
 | `.bss 0x802E4BC0-0x802E4CE8` | `effects/ball_water.c` | a file static, see below |
 | `.sdata 0x803CB740-0x803CB754` | `team_management/character_tables.c` | it owns the first `.data` and the first `.rodata`, so the first `.sdata` is its too |
-| `.sdata 0x803CB754-0x803CB760` | padding before `text.c` | `text.c` hands `lbl_803CB780` to `GXSetArray`, like the two arrays it already aligns to 32 |
+| `.sdata 0x803CB754-0x803CB760` | padding before `text.c` | `text.c` hands `discErrorVertexColor` to `GXSetArray`, like the two arrays it already aligns to 32 |
 | `.data 0x801101B0-0x801101C0` | padding before `movie.c` | `movie.c` hands `lbl_801112C0` to `GXCallDisplayList`, which needs 32-byte alignment |
 | `.sbss 0x803CBC48-0x803CBC58` | `file/character_files.c` | `sound_setup.c`'s `.sbss` ends at `0x803CBC44`, so a new TU starts at `0x803CBC48`; the same check rules out `objinit.c`. `character_files.c` is the only other file with code in the slot |
 | `.sbss 0x803CBCD8-0x803CBCE8` | `team_management/team_management.c` | tie-break only: read by menus alone, so it goes to the unit whose objects come before it. `create_team_management_ingame.c` and `_pregame.c` would link the same |

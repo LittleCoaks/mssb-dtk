@@ -23,7 +23,7 @@ void fn_8006CEBC(void) {
         for (i = 0; i < 4; i++) {
             text_freeBlock(g_TeamManagement.unkCF6C[i]);
         }
-        fn_8000F8F4(scene);
+        detachSceneText(scene);
         removeGraphicsElementFromScene(scene);
         removeCurrentDrawingItem();
     }

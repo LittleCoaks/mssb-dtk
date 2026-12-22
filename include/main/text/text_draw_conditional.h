@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void DrawTextOnCondition(s32 group);
+void drawTextGroup(s32 group);
 
 #endif // !__TEXT_TEXT_DRAW_CONDITIONAL_H_

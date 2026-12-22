@@ -183,7 +183,7 @@ s32 initializeTextParameters(s32 bankIndex, s32 stringIndex, s32 x, s32 y, u8 dr
 
 void text_setSubstringIndices(s32 blockIndex, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
 void text_setInsertedValues(s32 blockIndex, u16 arg1, u16 arg2, u16 arg3, u16 arg4);
-void practiceTextRelated(s32 blockIndex, s32 arg1, s32 maxLetters);
+void text_startLetterReveal(s32 blockIndex, s32 arg1, s32 maxLetters);
 void text_setPtrToWhereCharsAreStored(s32 blockIndex, s32 bankIndex, s32 stringIndex);
 void text_freeAllBlocks(void);
 void text_freeBlock(s32 blockIndex);
@@ -203,10 +203,10 @@ void drawTransformedSprite(s32 x, s32 y, u16 s, u16 t, u16 w, u32 color, s32 sty
 
 void DrawText(s32 blockIndex);
 
-void somethingSetTexturePointer(void);
+void initDiscErrorTexture(void);
 
 void setDiscErrorScreen(s32 arg0);
 void setTextSkipPorts(int a, int b, int c, int d);
-void fn_8000F8F4(void* scene);
+void detachSceneText(void* scene);
 
 #endif // !__TEXT_TEXT_H_

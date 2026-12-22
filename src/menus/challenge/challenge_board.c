@@ -7605,7 +7605,7 @@ void fn_2_27660(void *arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
             (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
             (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, 0x1c7, 0);
-        practiceTextRelated(*(s16 *)((u8 *)arg1 + 0x14), 1, 0);
+        text_startLetterReveal(*(s16 *)((u8 *)arg1 + 0x14), 1, 0);
         *(s16 *)&menuWork[0x190000 + 0x72A0] = *(s16 *)((u8 *)arg1 + 0x14);
         *state = 0x26;
         break;
@@ -7651,7 +7651,7 @@ void fn_2_2749C(void *arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
             (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
             (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, 0x1c7, 0);
-        practiceTextRelated(*(s16 *)((u8 *)arg1 + 0x14), 1, 0);
+        text_startLetterReveal(*(s16 *)((u8 *)arg1 + 0x14), 1, 0);
         *(s16 *)&menuWork[0x190000 + 0x72A2] = *(s16 *)((u8 *)arg1 + 0x14);
         *state = 0x26;
         break;
@@ -8944,7 +8944,7 @@ void fn_2_24488(void) {
     if (largeMenuTable[0x160000 + 0x2992] != 0) {
         text_freeAllBlocks();
         fn_2_53DF8(item);
-        fn_8000F8F4(item);
+        detachSceneText(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
         item[14] = 0;
@@ -8969,7 +8969,7 @@ void fn_2_243BC(void) {
     if (largeMenuTable[0x160000 + 0x2992] != 0) {
         text_freeAllBlocks();
         fn_2_53DF8(item);
-        fn_8000F8F4(item);
+        detachSceneText(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
         item[14] = 0;
@@ -9041,7 +9041,7 @@ void fn_2_2416C(void) {
     if (largeMenuTable[0x160000 + 0x2992] != 0) {
         text_freeAllBlocks();
         fn_2_53DF8(item);
-        fn_8000F8F4(item);
+        detachSceneText(item);
         removeSceneElements(item);
         removeCurrentDrawingItem();
         item[14] = 0;
