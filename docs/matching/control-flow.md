@@ -143,7 +143,7 @@ Compare pairs written less-than first gave a register order the target does not 
 seen: game/game/minigame/chain_chomp_sprint, main/main/effects/dust_window_effect, text/text_draw_conditional, game/game/fielding/fielder, and 4 more
 
 ### Branch op is inverted (beq vs bne, blt vs bge) → invert the if and check the logic
-Inverting `if (x != 0) {A} else {B}` to the target's sense fixed the block order (fn_1_20640: 91.76% to 95.62%). In one function the wrong sense was a real logic bug, so a branch-op mismatch can mean a wrong condition, not only a wrong layout. The target's `x < 1` as `cmpwi r3,0; bgt` means the source is `x <= 0`, and swapping the if/else bodies matched two other functions.
+Inverting `if (x != 0) {A} else {B}` to the target's sense fixed the block order (texTest_setupTevStages: 91.76% to 95.62%). In one function the wrong sense was a real logic bug, so a branch-op mismatch can mean a wrong condition, not only a wrong layout. The target's `x < 1` as `cmpwi r3,0; bgt` means the source is `x <= 0`, and swapping the if/else bodies matched two other functions.
 seen: debug/debug/test_scenes, game/game/minigame/bobomb_derby, game/game/stadium/sta_c5, and 2 more
 
 ### Bool from a compare has the wrong idiom → assign a default, then override; test both polarities

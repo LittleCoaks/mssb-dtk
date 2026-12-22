@@ -38,7 +38,7 @@ seen: game/game/stadium/sta_c4, game/game/stadium/sta_c2, bowser, game/game/stad
 seen: main/main/system/memory_stack, debug/debug/stadium_viewer/stadium_viewer, menus/menus/challenge/challenge_map_objects, game/game/stadium/sta_c1 and 4 more
 
 ### Float constant register, load order or reuse differs → no lever yet
-The f0 zero constant `lbl_3_rodata_B20` sits in f0 at 27 of 31 sites in the target and at one site in ours. Ours gives it the highest free volatile FPR, the target the lowest. A named `f32 zero` local dropped `fn_3_3C270` from 99.74 to 92.26. The target reloads a float constant at each use in a loop (`fn_1_21040`), and ours keeps one copy. A `-1.0` constant swaps registers with `v.x` in `fn_2_6A708`, and `*=`, `-1*v` and comma forms did not fix it.
+The f0 zero constant `lbl_3_rodata_B20` sits in f0 at 27 of 31 sites in the target and at one site in ours. Ours gives it the highest free volatile FPR, the target the lowest. A named `f32 zero` local dropped `fn_3_3C270` from 99.74 to 92.26. The target reloads a float constant at each use in a loop (`chainTest_drawGrid`), and ours keeps one copy. A `-1.0` constant swaps registers with `v.x` in `fn_2_6A708`, and `*=`, `-1*v` and comma forms did not fix it.
 seen: game/game/fielding/fielder, debug/debug/test_scenes, menus/menus/challenge/challenge_map_actors, debug/debug/rep_7920 and 3 more
 
 ### Target reloads a global or field that ours forwards or CSEs → no lever yet; store-alias hypothesis untested
@@ -80,7 +80,7 @@ The target's extab entry says Large Frame and lists saved GPRs r30 to r31. Ours 
 seen: main/main/frontend/set_menu_number, main/main/frontend/start_game, main/main/team_management/challenge_star_menu1
 
 ### Callee-saved register count or set differs by one → no lever yet
-Ours saves one more register than the target in `fn_1_25F98`, `fn_1_23B54` and `fn_1_1E90C`, and reordering locals did not move it. In `palaceMinigameObjectLoading` the target keeps `idx = 1` in a register, where ours folds it to an immediate, leaving `stmw r15` against `r16`. In `team_management/z_menu` the target keeps 7 GPRs across the record stores, and ours keeps 5.
+Ours saves one more register than the target in `fn_1_25F98`, `waveTest_update` and `bodySim_handleMenu`, and reordering locals did not move it. In `palaceMinigameObjectLoading` the target keeps `idx = 1` in a register, where ours folds it to an immediate, leaving `stmw r15` against `r16`. In `team_management/z_menu` the target keeps 7 GPRs across the record stores, and ours keeps 5.
 seen: debug/debug/test_scenes, game/game/stadium/sta_c2, main/main/team_management/z_menu
 
 ### Branchless select in ours, branch in target before a call → no lever yet; measure both

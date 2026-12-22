@@ -118,8 +118,8 @@ carries a relocation. That is why C in `src/` may still write `lbl_2_data_720[0x
 
 | symbol | was | evidence | index / contents |
 |---|---|---|---|
-| `StadiumFiles_debug_10518` | `lbl_1_data_10518` | code, high | [stadium id][variant]; code only uses element 0 |
-| `StadiumFiles_debug_10674` | `lbl_1_data_10674` | code, high | [stadium id][variant]; code only uses element 0 |
+| `TexTestStadiumFiles_debug` | `lbl_1_data_10518` | code, high | [stadium id][variant]; code only uses element 0 |
+| `TileAnimStadiumFiles_debug` | `lbl_1_data_10674` | code, high | [stadium id][variant]; code only uses element 0 |
 | `skyPanoramaFileDescriptorDebug` | `lbl_1_data_B70` | code, medium | single descriptor |
 | `StadiumPropFiles_debug` | split from `lbl_1_data_0` | code, medium | STADIUM_ID 0..6 |
 | `movie1FileDescriptorDebug` | split from `lbl_1_data_112D8` | code, medium | single descriptor |
@@ -138,7 +138,7 @@ Symbols that hold descriptors but were left alone, and why:
 - `lbl_800EF508` (dol): This is a no-rename proposal. The symbol is already audioFileTable in config/GYQE01/symbols.txt (line 4207, size 0x300, which is 48 descriptors), and include/main/sound/File_0x80062a94.h documents it. The collision flag is set only because the name is this symbol's own existing name.
 - `lbl_1_data_196C` (debug): The name rests on content alone. The function that reads the table was never decompiled, and the 'debug-menu sound test' index meaning is a guess. The table is also not a copy of audioFileTable: it has 50 slots, some entries appear twice, and entry 77 is missing, so its purpose is unknown. Repo poli
 - `lbl_800E8AA8` (dol): The address is already named relFileTable (size 0x440) at config/GYQE01/symbols.txt:4161, so there is nothing to rename. The collision flag is only the symbol matching itself. The existing name stays per policy. No split: nobody verified that code references +0x30 or +0x60 separately.
-- `lbl_1_data_FB98` (debug): No rename is correct. Per the proposal (not re-checked here), the symbol mixes 63 descriptors with float and viewer data under one float-typed object, so a whole-symbol name would mislead. Split it first.
+- `gSpriteViewFiles` (debug): No rename is correct. Per the proposal (not re-checked here), the symbol mixes 63 descriptors with float and viewer data under one float-typed object, so a whole-symbol name would mislead. Split it first.
 - `lbl_1_data_F968` (debug): The facts check out: fn_1_1CBE4 indexes it by (u8)item+0x14 << 4 and calls ARAMTransfer, and the dossier shows 24 development test-model packs. The symbol is 0x1A0 bytes, though, and its last 0x20 bytes are function pointers. The data asm shows fn_1_26AF8 relocations inside it, not the fn_1_1ADA4 / 
 - `lbl_1_data_108F0` (debug): No rename. The symbol is a mixed object and needs a split first.
 - `lbl_1_data_A940` (debug): No rename. It is a mixed struct with an unresolved first record.
