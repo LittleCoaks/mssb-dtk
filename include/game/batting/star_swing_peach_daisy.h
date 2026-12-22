@@ -4,47 +4,35 @@
 #include "mssbTypes.h"
 #include "game/UnknownHomes_Game.h"
 
-// One entry of Daisy's ball-trajectory-based star-swing prediction table.
-typedef struct _StarSwingEntryB {
-    u32 unk0;
-    int unk4;
-    int unk8;
-    int unkC;
-    int frames;
-    int unk14;
-    int unk18;
-    int unk1c;
-    int unk20;
-    int unk24;
-    int unk28;
-    int unk2c;
-    int unk30;
-    int unk34;
-    int unk38;
-    int unk3c;
-    int unk40;
-    int unk44;
-    int unk48;
-    int unk4c;
-    int unk50;
-    int unk54;
-    int unk58;
-    int unk5c;
-    int unk60;
-    int unk64;
-    int unk68;
-    int unk6c;
-    int unk70;
-    int unk74;
-    int unk78;
-    int unk7c;
-    int unk80;
-} StarSwingEntryB; // size: 0x84
+// Daisy's star swing / star pitch effect: particles that spread out from the ball, close in on the
+// target and scatter from it. Every pair is a {min, max} range picked from per particle; except for
+// the frame and particle counts, values are multiplied by 100000.
+typedef struct _DaisyStarEffectParams {
+    /*0x00*/ u32 texture;
+    /*0x04*/ int texIndex;
+    /*0x08*/ int count;
+    /*0x0C*/ int startDelay;       // frames, at most
+    /*0x10*/ int frames;           // frames until the target; read as the frame Daisy's ball reappears
+    /*0x14*/ int travelTime[2];    // fraction of frames
+    /*0x1C*/ int spreadTime[2];    // fraction of the travel time spent spreading out
+    /*0x24*/ int scatterFrames[2];
+    /*0x2C*/ int fadeFrames[2];
+    /*0x34*/ int size[2];
+    /*0x3C*/ int yaw[2];
+    /*0x44*/ int pitch[2];
+    /*0x4C*/ int radius[2];
+    /*0x54*/ int spriteAngle[2];   // degrees
+    /*0x5C*/ int swirlSpeed[2];    // degrees per frame around the path
+    /*0x64*/ int travelRadius[2];  // scales radius on the way to the target
+    /*0x6C*/ int scatterRadius[2]; // scales radius after it
+    /*0x74*/ int spreadDistance[2]; // fraction of the path covered while spreading out
+    /*0x7C*/ int targetOffset[2];
+} DaisyStarEffectParams; // size: 0x84
 
 void peachDaisyStarPitch_updateEffectTarget(BOOL side);
 void peachDaisyStarEffect_setup(int side);
-void peachDaisyStarSwingRelated2(void);
-int peachDaisyStarSwingRelated(void);
+void daisyStarSwing_end(void);
+int daisyStarSwing_getReappearFrame(void);
 void peachDaisyStarPitch_stepPhysics(VecXYZ* pos, VecXYZ* vel, VecXYZ* accel, BOOL applySteer);
 
 #endif // !__GAME_BATTING_STAR_SWING_PEACH_DAISY_H_

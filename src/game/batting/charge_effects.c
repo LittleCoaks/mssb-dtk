@@ -134,7 +134,7 @@ extern void fn_80027918(u8 effectId, f32 value);
 extern void addDrawCallback(s32 arg0, void* arg1);
 extern void fn_800BDA24(void* arg);
 
-void fn_3_C0DD8(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
+void chargeTex_addTevStage(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
 
 static u8 chargeAlpha[2] = {0x50, 0x50};
 static f32 chargeWaveFreq[3] = {18.849556f, 18.849556f, 37.699112f};
@@ -213,7 +213,7 @@ int chargeEffect_getSlot(int actorIndex) {
 }
 
 // .text:0x000C1770 size:0x1C0 mapped:0x80700804
-void maybeConfigureChargeEffectGraphics(int actorIndex) {
+void chargeEffect_start(int actorIndex) {
     ChargeAnimActor* actor = ANIM_OBJ(actorIndex);
     int slot;
 
@@ -262,7 +262,7 @@ void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fu
             chargeSlots[slot].burstTimer = chargeBurstParams.lifetime;
             fn_80027674(&chargeSlots[slot].origin, &chargeSlots[slot].pos, &chargeBurstParams,
                         chargeBurstSettings[0] / 100000.0f, getChargeEffectId(slot));
-            actor->tevCallback = fn_3_C0DD8;
+            actor->tevCallback = chargeTex_addTevStage;
         }
     }
     sin(charge * chargeWaveFreq[slot] / 100.0f);
@@ -300,7 +300,7 @@ void chargeEffect_end(int actorIndex, BOOL immediate) {
         chargeSlots[slot].actorIndex = -1;
         fn_80027918(getChargeEffectId(slot), 0.0f);
     } else {
-        node = (ChargeFadeNode*)insertSceneTask(fn_3_C1004, currentDrawingItem->priority);
+        node = (ChargeFadeNode*)insertSceneTask(chargeEffect_updateFade, currentDrawingItem->priority);
         node->actorIndex = actorIndex;
         node->alpha = chargeAlpha[slot] * (0.5 * sin(chargeWaveFreq[slot] * chargeSlots[slot].phase / 100.0f) + 0.5);
         node->timer = 10;
@@ -308,7 +308,7 @@ void chargeEffect_end(int actorIndex, BOOL immediate) {
 }
 
 // .text:0x000C1004 size:0x1C8 mapped:0x80700098
-void fn_3_C1004(void) {
+void chargeEffect_updateFade(void) {
     int row;
     ChargeFadeNode* node = (ChargeFadeNode*)currentDrawingItem;
     ChargeAnimActor* actor = ANIM_OBJ(node->actorIndex);
@@ -337,7 +337,7 @@ void chargeTex_init(void) {
 }
 
 // .text:0x000C0DD8 size:0x1B4 mapped:0x806FFE6C
-void fn_3_C0DD8(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords) {
+void chargeTex_addTevStage(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords) {
     Mtx texMtx;
     int slot = findChargeSlot(fn_80011570(model)->animIndex);
 
@@ -449,7 +449,7 @@ void chargeGlow_drawCallback(ChargeGlowEntry* entry) {
 }
 
 // .text:0x000C0854 size:0x108 mapped:0x806FF8E8
-void fn_3_C0854(void) {
+void chargeEffect_stopAll(void) {
     int i;
     for (i = 0; i < 2; i++) {
         if (chargeDrawItems[i] != NULL) {

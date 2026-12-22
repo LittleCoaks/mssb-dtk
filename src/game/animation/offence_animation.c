@@ -32,7 +32,7 @@ extern void minigameUpdateResultsScene(void);
 extern BOOL fn_8004ACDC(BOOL flag);
 extern BOOL fn_8004ACC4(BOOL flag);
 extern void fn_3_6A254(void);
-extern void fn_3_6A2A4(E(s8, CHAR_ID) charId);
+extern void dryBonesHitByPitch_start(E(s8, CHAR_ID) charId);
 
 // .text:0x0006C4D0 size:0x384 mapped:0x806AB564
 void animateOffence(void) {
@@ -83,7 +83,7 @@ void animateOffence(void) {
                        charId == CHAR_ID_DRYBONES_RED || charId == CHAR_ID_DRYBONES_BLUE) {
                 runnerObj->displayState = 2;
                 if (fn_8004ACC4(TRUE)) {
-                    fn_3_6A2A4(runnerObj->charId);
+                    dryBonesHitByPitch_start(runnerObj->charId);
                 }
                 continue;
             }

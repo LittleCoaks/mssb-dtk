@@ -12,7 +12,7 @@
 
 // An additive-blended glow quad drawn at the captain star-effect position
 // (the shared effects block's +0x440, which scene_effects' captainStarEffect_start and
-// animationRelated set for both star swings and star pitches). It is smaller
+// captainStarEffect_update set for both star swings and star pitches). It is smaller
 // before contact and larger once the ball is hit or a live-ball scene runs.
 // Nothing in the REL calls starEffectGlow_queue, so this looks like leftover
 // code; which captain's effect it belonged to is not known (it links between

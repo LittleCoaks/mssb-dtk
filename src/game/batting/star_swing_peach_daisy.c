@@ -11,12 +11,12 @@
 extern s16 pitchConstantsArray[][7];
 
 // The part of the shared effects block (g_SceneEffects, used by ~30 units) that this
-// unit reads: a pointer-sized value at +0x4, and an in-use flag at +0x464.
+// unit reads.
 typedef struct _StarSwingSharedEffectsBlock {
     u8 _000[0x4];
-    u32 unk4;
+    u32 texture;
     u8 _008[0x464 - 0x8];
-    s16 unk464;
+    s16 starEffectFrames;
     u8 _466[0x480 - 0x466];
 } StarSwingSharedEffectsBlock;
 
@@ -24,7 +24,7 @@ extern StarSwingSharedEffectsBlock g_SceneEffects;
 
 extern void setDaisyStarEffectTarget(VecXYZ* pos);
 extern void setPeachStarEffectTarget(VecXYZ* pos);
-extern void spawnDaisyStarEffect(VecXYZ* pos, VecXYZ* vel, StarSwingEntryB* entry);
+extern void spawnDaisyStarEffect(VecXYZ* pos, VecXYZ* vel, DaisyStarEffectParams* entry);
 
 // lbl_3_data_26F78: star-pitch effect tuning, indexed by side (0 = Peach, 1 = Daisy)
 static DriftParams starPitchTargets[2] = {
@@ -58,12 +58,12 @@ static DriftParams starSwingTargets[2] = {
 static int daisySwingTargetHeight = 200000;
 
 // lbl_3_data_2709C: Daisy star-swing effect; .frames is read by ball_physics.c
-static StarSwingEntryB daisySwingEffect = {
+static DaisyStarEffectParams daisySwingEffect = {
     0, 40, 0x100, 30, 10000, 90000, 100000, 60000, 70000, 30, 40, 0x20, 0x20, 80000, 150000, -6000000, 6000000, -4500000, 4500000, 2000000, 3000000, -4500000, 4500000, 400000, 800000, 70000, 80000, -100000, -120000, 25000, 50000, 0, 25000
 };
 
 // lbl_3_data_27120: Daisy star-pitch effect
-static StarSwingEntryB daisyPitchEffect = {
+static DaisyStarEffectParams daisyPitchEffect = {
     0, 40, 0x80, 30, 10000, 90000, 100000, 80000, 90000, 20, 30, 0x80, 0x80, 70000, 90000, -3000000, 6000000, -4500000, 4500000, 1500000, 2000000, -4500000, 4500000, 400000, 800000, 70000, 80000, -100000, -120000, 25000, 50000, 0, 25000
 };
 
@@ -110,12 +110,12 @@ void peachDaisyStarPitch_stepPhysics(VecXYZ* pos, VecXYZ* vel, VecXYZ* accel, BO
 }
 
 // .text:0x0015C014 size:0x10 mapped:0x8079B0A8
-int peachDaisyStarSwingRelated(void) {
+int daisyStarSwing_getReappearFrame(void) {
     return daisySwingEffect.frames;
 }
 
 // .text:0x0015C000 size:0x14 mapped:0x8079B094
-void peachDaisyStarSwingRelated2(void) {
+void daisyStarSwing_end(void) {
     daisySwingEffect.frames = 2;
 }
 
@@ -133,7 +133,7 @@ void peachDaisyStarEffect_setup(int side) {
 
     switch (mode) {
     case 0:
-        if (g_SceneEffects.unk464 != 0) {
+        if (g_SceneEffects.starEffectFrames != 0) {
             break;
         }
 
@@ -156,11 +156,11 @@ void peachDaisyStarEffect_setup(int side) {
             vB.z = g_Pitcher.ballCurrentPosition.z;
 
             if (side) {
-                daisyPitchEffect.unk0 = g_SceneEffects.unk4;
+                daisyPitchEffect.texture = g_SceneEffects.texture;
                 daisyPitchEffect.frames = starPitchTargets[side].frameCount;
                 spawnDaisyStarEffect(&vB, &vA, &daisyPitchEffect);
             } else {
-                starPitchTargets[side].texture = g_SceneEffects.unk4;
+                starPitchTargets[side].texture = g_SceneEffects.texture;
                 spawnPeachStarEffect((Vec*)&vB, (Vec*)&vA, &starPitchTargets[side]);
             }
         }
@@ -169,7 +169,7 @@ void peachDaisyStarEffect_setup(int side) {
     case 1:
     case 2:
         if (side) {
-            daisySwingEffect.unk0 = g_SceneEffects.unk4;
+            daisySwingEffect.texture = g_SceneEffects.texture;
             memcpy(&vA, &g_Ball.AtBat_Contact_BallPos, sizeof(VecXYZ));
 
             i = 0;
@@ -194,7 +194,7 @@ void peachDaisyStarEffect_setup(int side) {
         } else {
             f32 lo, range;
 
-            starSwingTargets[side].texture = g_SceneEffects.unk4;
+            starSwingTargets[side].texture = g_SceneEffects.texture;
             lo = (f32)starSwingTargets[side].target[0] / 100000.0f / 100.0f;
             range = (f32)starSwingTargets[side].target[1] / 100000.0f / 100.0f - lo;
 

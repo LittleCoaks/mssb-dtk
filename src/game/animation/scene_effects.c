@@ -81,21 +81,22 @@ typedef struct _SceneFx {
     /*0x41A*/ u8 contactHandle;
     /*0x41B*/ u8 _41B[0x1];
     /*0x41C*/ VecXYZ contactPos;
-    /*0x428*/ VecXYZ ballScreenPos;
-    /*0x434*/ VecXYZ hitScreenPos;
+    /*0x428*/ VecXYZ starPitchEffectPos;  // where the star pitch and star swing flashes are drawn
+    /*0x434*/ VecXYZ starSwingEffectPos;
     /*0x440*/ VecXYZ starEffectPos;
     /*0x44C*/ VecXYZ starEffectPrevPos;
-    /*0x458*/ u8 _458[0xC];
-    /*0x464*/ s16 _464;
-    /*0x466*/ u8 _466;
-    /*0x467*/ s8 starHitLevel;
+    /*0x458*/ VecXYZ garlicDecoyPrevPos;
+    /*0x464*/ s16 starEffectFrames;
+    /*0x466*/ E(u8, BOOL) starEffectActive;
+    /*0x467*/ E(s8, CAPTAIN_STAR_TYPE) starEffectCaptain;
     /*0x468*/ u8 _468[0x8];
     /*0x470*/ u8 winnerSpotlightActive;
     /*0x471*/ u8 _471[0x1];
     /*0x472*/ u8 winnerSpotlightSlots[5]; // [0] = count, [1..4] = actor slots
-    /*0x477*/ u8 _477[0x2];
+    /*0x477*/ E(u8, BOOL) chargeGlowActive[2];
     /*0x479*/ u8 paused;
-    /*0x47A*/ u8 _47A[0x6];
+    /*0x47A*/ u16 garlicLandingBurstFrames[2]; // Wario, Waluigi
+    /*0x47E*/ u8 _47E[0x2];
 } SceneFx; // size: 0x480
 
 SceneFx g_SceneEffects;
@@ -1224,7 +1225,7 @@ extern void bowserCastleSomething(void);
 extern void warioPalaceSomething(void);
 extern void peachGardenSomething(void);
 extern void minigamesSetSomePointers(void);
-extern void fn_3_C0854(void);
+extern void chargeEffect_stopAll(void);
 extern void peachDaisyStarEffect_setup(int side);
 extern void peachDaisyStarPitch_updateEffectTarget(BOOL side);
 extern void freeParticleGroupsOfType(u8 arg);
@@ -1290,7 +1291,7 @@ void batterSwingTrail_start(void) {
 }
 
 // .text:0x000C07A0 size:0x10 mapped:0x8070A834
-void chargeAnimRelated(void) {
+void batterSwingTrail_fadeOut(void) {
     batterSwingTrailState = 3;
 }
 
@@ -1813,7 +1814,7 @@ void pauseAnimations(void) {
     int i;
 
     minigamesSetSomePointers();
-    fn_3_C0854();
+    chargeEffect_stopAll();
     perfectPitchTrail_stopAll();
     i = 12;
     do {
@@ -1935,7 +1936,7 @@ void contactWord_update(void) {
             } else {
                 alpha = 0xFF;
             }
-            PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&g_SceneEffects.ballScreenPos, &pos);
+            PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&g_SceneEffects.starPitchEffectPos, &pos);
             PSMTX44MultVec(returnFloatFromModeIndex(0)->proj, &pos, &pos);
             if (g_Stats.replayInd != 0) {
                 pos.y = 0.0f;
@@ -1943,10 +1944,10 @@ void contactWord_update(void) {
             pos.x *= 320.0f;
             pos.y *= 224.0f;
             for (i = 4; i < 10; i++) {
-                load_Icon(node, 8, i, 0xD, g_SceneEffects.starHitLevel - 1);
+                load_Icon(node, 8, i, 0xD, g_SceneEffects.starEffectCaptain - 1);
             }
             for (i = 1; i < 5; i++) {
-                fn_8003656C(node, 6, i, 0x11, g_SceneEffects.starHitLevel - 1);
+                fn_8003656C(node, 6, i, 0x11, g_SceneEffects.starEffectCaptain - 1);
             }
             if (g_SceneEffects.flags & 0x10) {
                 g_SceneEffects.flags &= ~0x30;
@@ -1960,7 +1961,7 @@ void contactWord_update(void) {
             } else if ((UI_REC(7)->frame >> 16) == 0x23) {
                 UI_REC(7)->flags &= ~2;
                 UI_REC(7)->frame = 0;
-                if (g_SceneEffects.starHitLevel != 0) {
+                if (g_SceneEffects.starEffectCaptain != 0) {
                     UI_REC(8)->x = 320.0f;
                     UI_REC(8)->y = 224.0f - pos.y;
                     UI_REC(8)->z = 0.0f;
@@ -1992,16 +1993,16 @@ void contactWord_update(void) {
             UI_REC(5)->frame = 0;
             UI_REC(6)->frame = 0;
             g_SceneEffects.flags &= ~0xC0;
-        } else if (g_SceneEffects.starHitLevel != 0) {
-            PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&g_SceneEffects.hitScreenPos, &pos);
+        } else if (g_SceneEffects.starEffectCaptain != 0) {
+            PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&g_SceneEffects.starSwingEffectPos, &pos);
             PSMTX44MultVec(returnFloatFromModeIndex(0)->proj, &pos, &pos);
             pos.x *= 320.0f;
             pos.y *= 224.0f;
             for (i = 4; i < 10; i++) {
-                load_Icon(node, 5, i, 0xD, g_SceneEffects.starHitLevel - 1);
+                load_Icon(node, 5, i, 0xD, g_SceneEffects.starEffectCaptain - 1);
             }
             for (i = 1; i < 5; i++) {
-                fn_8003656C(node, 6, i, 0x11, g_SceneEffects.starHitLevel - 1);
+                fn_8003656C(node, 6, i, 0x11, g_SceneEffects.starEffectCaptain - 1);
             }
             UI_REC(5)->x = 320.0f;
             UI_REC(5)->y = 224.0f - pos.y;
@@ -2031,7 +2032,7 @@ void contactWord_update(void) {
             UI_REC(4)->frame = 0;
             g_SceneEffects.flags &= ~0x300;
         } else {
-            PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&g_SceneEffects.hitScreenPos, &pos);
+            PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&g_SceneEffects.starSwingEffectPos, &pos);
             PSMTX44MultVec(returnFloatFromModeIndex(0)->proj, &pos, &pos);
             pos.x *= 320.0f;
             pos.y *= 224.0f;
@@ -2296,11 +2297,11 @@ void captainStarEffect_start(BOOL isBatter, f32 x, f32 y, f32 z) {
     SceneFx* fx = &g_SceneEffects;
     u8 type;
 
-    fx->_466 = TRUE;
+    fx->starEffectActive = TRUE;
     fx->starEffectPos.x = x;
     fx->starEffectPos.y = y;
     fx->starEffectPos.z = z;
-    fx->_464 = 0;
+    fx->starEffectFrames = 0;
     if (isBatter) {
         type = g_Ball.currentStarSwing;
         switch (type) {
@@ -2321,7 +2322,7 @@ void captainStarEffect_start(BOOL isBatter, f32 x, f32 y, f32 z) {
 }
 
 // .text:0x000BD504 size:0x1A8 mapped:0x806FC598
-void animationRelated(f32 x, f32 y, f32 z, BOOL isBatter) {
+void captainStarEffect_update(f32 x, f32 y, f32 z, BOOL isBatter) {
     u8 type;
 
     if (lbl_80366158._28 == 0) {
@@ -2330,7 +2331,7 @@ void animationRelated(f32 x, f32 y, f32 z, BOOL isBatter) {
         g_SceneEffects.starEffectPos.y = y;
         g_SceneEffects.starEffectPos.z = z;
     }
-    if (g_SceneEffects._466 != 0) {
+    if (g_SceneEffects.starEffectActive != 0) {
         if (isBatter) {
             type = g_Ball.currentStarSwing;
             switch (type) {
@@ -2368,14 +2369,14 @@ void animationRelated(f32 x, f32 y, f32 z, BOOL isBatter) {
             }
         }
         if (lbl_80366158._28 == 0) {
-            g_SceneEffects._464++;
+            g_SceneEffects.starEffectFrames++;
         }
     }
 }
 
 // .text:0x000BD4F0 size:0x14 mapped:0x806FC584
 void captainStarEffect_stop(void) {
-    g_SceneEffects._466 = FALSE;
+    g_SceneEffects.starEffectActive = FALSE;
 }
 
 // .text:0x000BD434 size:0xBC mapped:0x806FC4C8

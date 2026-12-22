@@ -63,8 +63,8 @@ extern struct {
     f32 _04;
     f32 _08;
 } bOD_ballConsts;
-extern int peachDaisyStarSwingRelated(void);
-extern void peachDaisyStarSwingRelated2(void);
+extern int daisyStarSwing_getReappearFrame(void);
+extern void daisyStarSwing_end(void);
 
 // .text:0x0001014C size:0x17C
 void ballPhysics(void) {
@@ -1787,11 +1787,11 @@ void liveBallHitPhysics(int mode) {
             if (ballHandled || g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_IN_AIR) {
                 g_Ball.currentStarSwing = CAPTAIN_STAR_TYPE_NONE;
                 g_Batter.invisibleBallForPeachStarHit = 0;
-                if (peachDaisyStarSwingRelated() != 0) {
-                    peachDaisyStarSwingRelated2();
+                if (daisyStarSwing_getReappearFrame() != 0) {
+                    daisyStarSwing_end();
                 }
             } else if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_DAISY) {
-                int appearFrame = peachDaisyStarSwingRelated();
+                int appearFrame = daisyStarSwing_getReappearFrame();
 
                 if (g_Ball.framesSinceHit >= appearFrame) {
                     g_Ball.currentStarSwing = CAPTAIN_STAR_TYPE_NONE;

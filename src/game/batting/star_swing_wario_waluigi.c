@@ -29,7 +29,7 @@ typedef struct {
 
 extern Rep3D50Shared g_SceneEffects;
 extern u8 lbl_80366158[];
-u32 lbl_3_data_281F0[8][0x10] = {
+u32 garlicStarSwingEmitters[8][0x10] = {
     {
         0x00000000, 0x00000004, 0x00000003, 0x0001ADB0, 0x000003E8, 0x00015F90, 0x00000028, 0x00000001,
         0x00018E70, 0x00018A88, 0x00000064, 0x00989680, 0xFFFF0000, 0x00000000, 0x0000C350, 0x00004E20,
@@ -63,10 +63,10 @@ u32 lbl_3_data_281F0[8][0x10] = {
         0x00018E70, 0x00018A88, 0x00000064, 0x00989680, 0xB559FF00, 0x00000000, 0x0000C350, 0x00004E20,
     },
 };
-u32 lbl_3_data_283F0[8] = {
+u32 garlicStarSwingEmitDelays[8] = {
     0x0000000A, 0x0000000A, 0x0000000A, 0x0000000A, 0x0000000A, 0x0000000A, 0x0000000A, 0x00000001,
 };
-u32 lbl_3_data_28410[2] = {
+u32 garlicStarSwingLandingBurstFrames[2] = {
     0x00000028, 0x00000028,
 };
 extern void fn_8002C2D0(VecXYZ*, VecXYZ*, void*);
@@ -91,10 +91,10 @@ void garlicStarSwing_start(int side) {
         activeNode = garlicStarSwingState.node;
         nodeSide = activeNode->side;
         activeNode->state = 0;
-        garlicStarSwingState.node->delay = *(u32*)((u8*)lbl_3_data_283F0 + nodeSide * 0x10);
+        garlicStarSwingState.node->delay = *(u32*)((u8*)garlicStarSwingEmitDelays + nodeSide * 0x10);
         garlicStarSwingState.node->remaining = 0;
         tableSide = garlicStarSwingState.node->side;
-        g_SceneEffects.duration[tableSide != 0] = *(u32*)((u8*)lbl_3_data_28410 + (tableSide << 2));
+        g_SceneEffects.duration[tableSide != 0] = *(u32*)((u8*)garlicStarSwingLandingBurstFrames + (tableSide << 2));
     }
 }
 
@@ -137,8 +137,8 @@ void garlicStarSwing_update(void) {
     }
     PSVECSubtract((Vec*)&g_SceneEffects.previousPosition, (Vec*)&g_SceneEffects.position, (Vec*)&delta);
     if (PSVECMag((Vec*)&delta)) {
-        *(u32*)((u8*)lbl_3_data_281F0 + effectIndex * 0x40) = *(u32*)((u8*)&g_SceneEffects + 4);
-        fn_8002C2D0(&g_SceneEffects.position, &delta, (u8*)lbl_3_data_281F0 + effectIndex * 0x40);
+        *(u32*)((u8*)garlicStarSwingEmitters + effectIndex * 0x40) = *(u32*)((u8*)&g_SceneEffects + 4);
+        fn_8002C2D0(&g_SceneEffects.position, &delta, (u8*)garlicStarSwingEmitters + effectIndex * 0x40);
     }
     ballPosition.x = *(f32*)((u8*)&g_Ball + 0x1A80);
     ballPosition.y = -*(f32*)((u8*)&g_Ball + 0x1A84);
@@ -149,7 +149,7 @@ void garlicStarSwing_update(void) {
             if (g_Ball.framesUntilBallHitsGround == g_SceneEffects.duration[node->side != 0]) {
                 effectIndex--;
             }
-            fn_8002C2D0(&ballPosition, &delta, (u8*)lbl_3_data_281F0 + effectIndex * 0x40);
+            fn_8002C2D0(&ballPosition, &delta, (u8*)garlicStarSwingEmitters + effectIndex * 0x40);
         }
     }
     if (node->state == 2) {

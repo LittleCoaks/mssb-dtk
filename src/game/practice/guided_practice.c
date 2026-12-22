@@ -20,7 +20,7 @@ extern u8 lbl_800EFBA4[0x10];
 extern void practiceMenu_setScreen(int arg0);
 extern void fn_80011A60(void);
 extern void QueueTextToDisplay(int code, int arg1);
-extern void fn_3_6AB30(void);
+extern void stopAllEffects(void);
 extern void fn_80011BE4(int arg0);
 extern void fn_80035B50(int arg0);
 extern void minigamesSetSomePointers(void);
@@ -858,7 +858,7 @@ void practicePauseRelated(void) {
         g_Practice.framesInCurrTransitionState = 0;
         g_Practice.practiceState = PRACTICE_STATE_0;
         fn_80011A60();
-        fn_3_6AB30();
+        stopAllEffects();
         transitionToReplay();
         break;
     }

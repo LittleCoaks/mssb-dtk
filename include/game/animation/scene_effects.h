@@ -40,7 +40,7 @@ void fn_3_BD1D4(void);
 void sunRelated(Mtx view);
 void setSunLocation(int a, int b);
 void captainStarEffect_stop(void);
-void animationRelated(f32 x, f32 y, f32 z, BOOL isBatter);
+void captainStarEffect_update(f32 x, f32 y, f32 z, BOOL isBatter);
 void captainStarEffect_start(BOOL isBatter, f32 x, f32 y, f32 z);
 void fn_3_BD758(void);
 BOOL fn_3_BD7D0(void);
@@ -68,7 +68,7 @@ f32 spriteAnim_evalNode(HudNode* node, int frame, Mtx out, f32 t);
 f32 spriteAnim_interpKeys(HudKey* keys, int count, int endFrame, u8 index, u8* outIndex, f32 t);
 int batterSwingTrail_draw(void);
 void batterSwingTrail_stop(void);
-void chargeAnimRelated(void);
+void batterSwingTrail_fadeOut(void);
 void batterSwingTrail_start(void);
 
 #endif // !__GAME_ANIMATION_SCENE_EFFECTS_H_

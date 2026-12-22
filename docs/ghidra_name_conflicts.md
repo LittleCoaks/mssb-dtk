@@ -61,7 +61,7 @@ are true same-offset disagreements rather than layout drift.
 | `InMemBallType` | 0x1BCF | `buntInd` | `isBuntedBall` |
 | `InMemBallType` | 0x1BD3 | `foulBuntStrikeoutInd` | `isFoulBuntWith2Strikes` |
 
-## Symbols (183: 130 functions, 53 data)
+## Symbols (182: 129 functions, 53 data)
 
 | address | kind | repo | ghidra |
 |---|---|---|---|

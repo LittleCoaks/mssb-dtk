@@ -3190,7 +3190,7 @@ void minigamePause(void) {
         g_Minigame.minigameInactiveInd = TRUE;
         pauseControl._1D9 = 2;
         g_Minigame.pauseInd = FALSE;
-        fn_3_6AB30();
+        stopAllEffects();
         mm_UnloadModels();
         g_Minigame.nextGameStatus = GAME_STATUS_MINIGAME_SELECT;
         SetGameStatus(GAME_STATUS_TOY_STADIUM_LOAD);
@@ -3240,7 +3240,7 @@ void minigamePause(void) {
         g_Minigame.retryInd = TRUE;
         mm_UnloadModels();
         hugeAnimStruct._307A = 0;
-        fn_3_6AB30();
+        stopAllEffects();
         g_Minigame.minigameInactiveInd = TRUE;
         pauseControl._1D9 = 2;
         g_Minigame.pauseInd = FALSE;
