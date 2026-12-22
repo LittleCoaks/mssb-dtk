@@ -30,9 +30,9 @@ void startKnockbackDust(int index);
 void updateKnockbackDust(int index);
 
 static s32 fielderDesperationLevel[42];
-static s32 framesRunnerIsOutOfReach[4];
-static s32 runningStratToMakePlay[4];
-static s32 throwStratToMakePlay[4];
+static s32 framesRunnerIsOutOfReach[RUNNER_SLOT_COUNT];
+static s32 runningStratToMakePlay[RUNNER_SLOT_COUNT];
+static s32 throwStratToMakePlay[RUNNER_SLOT_COUNT];
 static s32 hexBaserunnerTracker;
 static s32 numRunnersOnField;
 static s32 urgencyLevel;
@@ -212,7 +212,7 @@ void makeThrowVariables(int fielderIndex) {
     if (g_FieldingLogic.cutoffFielderIndex == fielderIndex) {
         g_FieldingLogic.cutoffFielderIndex = FIELDING_POSITION_NONE;
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD) {
             g_Runners[i].baseReachedAtTimeOfThrow = g_Runners[i].currentBase;
         } else {
@@ -280,12 +280,12 @@ void initializeThrowAngle_Speed_Length(int framesForFielderToGetToLoc, f32* thro
                                      FIELDING_ABILITY_LASER);
     if (laserAbility != 0) {
         if (g_FieldingLogic.locationThrownTo == COVER_LOCATION_HOME) {
-            if (g_RunningLogic.runnersByCurrentBaseMask & 0x1000) {
+            if (g_RunningLogic.runnersByCurrentBaseMask & RUNNER_BIT_ON_THIRD) {
                 g_FieldingLogic.laserThrowInFlight = 1;
                 g_FieldingLogic.lastThrowWasLaser = 1;
                 playSoundEffect(SFX_FIELDING_ABILITY);
             }
-        } else if (g_FieldingLogic.locationThrownTo == COVER_LOCATION_HOME && (g_RunningLogic.runnersByCurrentBaseMask & 0x1100)) {
+        } else if (g_FieldingLogic.locationThrownTo == COVER_LOCATION_HOME && (g_RunningLogic.runnersByCurrentBaseMask & (RUNNER_BIT_ON_SECOND | RUNNER_BIT_ON_THIRD))) {
             g_FieldingLogic.laserThrowInFlight = 1;
             g_FieldingLogic.lastThrowWasLaser = 1;
             playSoundEffect(SFX_FIELDING_ABILITY);
@@ -576,7 +576,7 @@ void fielderAI_checkRundownToss(int fielderIdx) {
         return;
     }
     if (g_FieldingLogic.locationThrownTo == g_FieldingLogic.ballHolderTargetBase_stored &&
-        g_FieldingLogic.runnerChasingAfter_stored >= 0 && g_FieldingLogic.runnerChasingAfter_stored <= 3 &&
+        g_FieldingLogic.runnerChasingAfter_stored >= 0 && g_FieldingLogic.runnerChasingAfter_stored <= RUNNER_SLOT_COUNT - 1 &&
         (g_FieldingLogic.tagChaseFromBase ==
              g_Runners[g_FieldingLogic.runnerChasingAfter_stored].nextBase ||
          g_FieldingLogic.tagChaseFromBase ==
@@ -584,7 +584,7 @@ void fielderAI_checkRundownToss(int fielderIdx) {
         g_FieldingLogic.setThrowSpeedTypeTo9Ind = 1;
     }
     if (g_FieldingLogic.ballHolderTargetBase_stored == BALL_HOLDER_TARGET_CHASE_RUNNER && g_FieldingLogic.runnerChasingAfter_stored >= 0 &&
-        g_FieldingLogic.runnerChasingAfter_stored <= 3 &&
+        g_FieldingLogic.runnerChasingAfter_stored <= RUNNER_SLOT_COUNT - 1 &&
         g_Runners[g_FieldingLogic.runnerChasingAfter_stored].runnerStatus ==
             RUNNER_STATUS_ON_FIELD &&
         g_FieldingLogic.locationThrownTo ==
@@ -1026,9 +1026,9 @@ void knockBallLoose(int fielderIndex, int knockOutCause) {
         g_FieldingLogic.baseFielderIsOn = -1;
         g_FieldingLogic.targetBaseLockFrames = 0;
         {
-            InMemRunnerType* runner = &g_Runners[0];
+            InMemRunnerType* runner = &g_Runners[RUNNER_SLOT_BATTER];
             int i;
-            for (i = 0; i < 4; i++, runner++) {
+            for (i = 0; i < RUNNER_SLOT_COUNT; i++, runner++) {
                 if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD) {
                     if (runner->tagUpStatus == TAG_UP_TYPE_MUST_RETURN) {
                         runner->baseReachedAtTimeOfThrow = runner->startingBase_baseAchieved;
@@ -1072,7 +1072,7 @@ void fielderAIChooseThrowSpeed(void) {
     }
     if (g_Runners[1].runnerStatus != RUNNER_STATUS_NONE && g_Runners[1].actionCode != RUNNER_ACTION_NONE &&
         g_Runners[1].fractionalBasesRan >= 1.8f && g_Runners[1].fractionalBasesRan <= 2.0f &&
-        g_FieldingLogic.locationThrownTo == COVER_LOCATION_FIRST && g_Ball.baseBallAndFielderAreOn == 2) {
+        g_FieldingLogic.locationThrownTo == COVER_LOCATION_FIRST && g_Ball.baseBallAndFielderAreOn == BASE_SECOND) {
         g_FieldingLogic.throwSpeedType = THROW_SPEED_TYPE_NO_CHANGE;
         return;
     }
@@ -1105,8 +1105,8 @@ void fielderAIChooseThrowSpeed(void) {
         }
     }
     zone = g_Ball.ballZoneAwayFromHome;
-    if (zone <= 2) {
-        for (i = 0; i < 4; i++) {
+    if (zone <= BALL_ZONE_OF_SHALLOW) {
+        for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
             if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD &&
                 (g_Runners[i].forceOutCd == FORCE_OUT_TYPE_FORCED_TO_ADVANCE ||
                  g_Runners[i].tagUpStatus == TAG_UP_TYPE_MUST_RETURN || g_Runners[i].overrunBaseStage >= OVERRUN_STAGE_RETURN ||
@@ -1116,7 +1116,7 @@ void fielderAIChooseThrowSpeed(void) {
                 break;
             }
         }
-        if (i >= 4) {
+        if (i >= RUNNER_SLOT_COUNT) {
             if (dist < 15.0f) {
                 g_FieldingLogic.throwSpeedType = THROW_SPEED_TYPE_FIXED_LOW;
             } else {
@@ -1138,9 +1138,9 @@ void fielderAIChooseThrowSpeed(void) {
         g_FieldingLogic.throwSpeedType = THROW_SPEED_TYPE_SLOW_2;
         return;
     }
-    if (zone >= 3) {
-        if (contact != BALL_RESULT_TYPE_CAUGHT && g_Runners[0].runnerStatus == RUNNER_STATUS_ON_FIELD &&
-            g_Runners[0].fractionalBasesRan < 1.0f && g_FieldingLogic.locationThrownTo == COVER_LOCATION_FIRST) {
+    if (zone >= BALL_ZONE_OF_MID) {
+        if (contact != BALL_RESULT_TYPE_CAUGHT && g_Runners[RUNNER_SLOT_BATTER].runnerStatus == RUNNER_STATUS_ON_FIELD &&
+            g_Runners[RUNNER_SLOT_BATTER].fractionalBasesRan < 1.0f && g_FieldingLogic.locationThrownTo == COVER_LOCATION_FIRST) {
             g_FieldingLogic.throwSpeedType = THROW_SPEED_TYPE_NORMAL;
         }
         return;
@@ -1158,7 +1158,7 @@ void setThrowSpeedType2(f32 dist) {
     int frames;
 
     runnersOnField = 0;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD) {
             runnersOnField++;
         }
@@ -1198,7 +1198,7 @@ BOOL runnerTagUpOrBatterTo1B(int* outBase, int* outFrames) {
         g_Runners[throwLoc].tagUpStatus == TAG_UP_TYPE_MUST_RETURN) {
         *outBase = throwLoc;
     } else {
-        if (throwLoc == 0) {
+        if (throwLoc == BASE_HOME) {
             prevBase = BASE_THIRD;
         } else {
             prevBase = throwLoc - 1;
@@ -1295,7 +1295,7 @@ void setRunnerChasingAfter(int fielderIndex) {
             forwards = TRUE;
         }
         if (forwards) {
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
                 if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD && base == g_Runners[i].currentBase &&
                     g_Runners[i].baseStandingOn < 0 && fielder->distanceToBases[toBase] > g_Runners[i].distToNextBase) {
                     result = i;
@@ -2569,7 +2569,7 @@ void fielderAICheckTimeForLeadRunnerAt2B(void) {
         fielder = &g_Fielders[g_Ball.fielderWBallIndex];
         frames = estimatedThrowFramesFromBallHolder(base_MoundCoordinates[COVER_LOCATION_SECOND].x,
                                                     base_MoundCoordinates[COVER_LOCATION_SECOND].z);
-        if (frames + 0x32 < g_Runners[0].framesToNextBase) {
+        if (frames + 0x32 < g_Runners[RUNNER_SLOT_BATTER].framesToNextBase) {
             enoughTimeToGetLeadRunnerAt2B = 1;
         }
     }
@@ -2618,7 +2618,7 @@ BOOL isBallAheadOfBatterOnFirstBaseLine(void) {
     if (g_Ball.ballPosition.z < 15.0f && g_Ball.ballPosition.z > 8.0f &&
         g_Ball.ballPosition.z < 1.5f + g_Ball.ballPosition.x &&
         g_Ball.ballPosition.z > g_Ball.ballPosition.x - 1.5f &&
-        g_Ball.ballPosition.x > g_Runners[0].position.x) {
+        g_Ball.ballPosition.x > g_Runners[RUNNER_SLOT_BATTER].position.x) {
         return 1;
     }
     return 0;
