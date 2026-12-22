@@ -18,6 +18,30 @@ s32 playMenuSound(int sfx);
 extern u8 menuFxVolumes[];
 u32 sndFXStartEx(u16, u8, u8, u8);
 
+typedef enum ChallengeUseItemPhase {
+    USE_ITEM_PHASE_START = 0,
+    USE_ITEM_PHASE_SOUND = 1,
+    USE_ITEM_PHASE_CLEAR = 2,
+    USE_ITEM_PHASE_WAIT = 3,
+    USE_ITEM_PHASE_FINISH = 4,
+} ChallengeUseItemPhase;
+
+typedef enum ChallengeNewStarsPhase {
+    NEW_STARS_PHASE_CHECK = 0,
+    NEW_STARS_PHASE_DELAY = 1,
+    NEW_STARS_PHASE_SHOW = 2,
+    NEW_STARS_PHASE_SHOW_WAIT = 3,
+    NEW_STARS_PHASE_FINISH = 4,
+} ChallengeNewStarsPhase;
+
+typedef enum ChallengeEndingTextPhase {
+    ENDING_TEXT_PHASE_SETUP = 0,
+    ENDING_TEXT_PHASE_SCROLL = 1,
+    ENDING_TEXT_PHASE_FADE_OUT = 2,
+    ENDING_TEXT_PHASE_CHANGE_SCENE = 3,
+    ENDING_TEXT_PHASE_WAIT_COVERED = 4,
+} ChallengeEndingTextPhase;
+
 AssetLoadInstructions challengeDialogueTextFileDescriptor = { ASSET_TEXT_CHALLENGE_DIALOGUE };
 
 #define CUR_NODE() ((ChallengeTask *)currentDrawingItem)
@@ -35,17 +59,17 @@ void challenge_textPromptTask(void) {
     u16 input;
 
     switch (cur->phase) {
-    case 0:
+    case PROMPT_PHASE_SETUP:
         cur->timer = 30;
         menuWork->textPromptAnswer = 0;
-        cur->phase = 1;
+        cur->phase = PROMPT_PHASE_OPEN_WAIT;
         break;
-    case 1:
+    case PROMPT_PHASE_OPEN_WAIT:
         if (cur->timer-- == 0) {
-            cur->phase = 2;
+            cur->phase = PROMPT_PHASE_INPUT;
         }
         break;
-    case 2:
+    case PROMPT_PHASE_INPUT:
         input = repeatButtons();
         if ((input & INPUT_BUTTON_LEFT) && menuWork->textPromptAnswer == 1) {
             menuWork->textPromptAnswer = 0;
@@ -54,21 +78,21 @@ void challenge_textPromptTask(void) {
         }
         input = pressedButtons();
         if (input & INPUT_BUTTON_A) {
-            cur->phase = 3;
+            cur->phase = PROMPT_PHASE_CLOSE;
         } else if (input & INPUT_BUTTON_B) {
             if (menuWork->textPromptAnswer == 0) {
                 menuWork->textPromptAnswer = 1;
             } else {
-                cur->phase = 3;
+                cur->phase = PROMPT_PHASE_CLOSE;
             }
         }
         initializeTextParameters(TEXT_BANK_CHALLENGE, 0x2DF, 100, 200, 9, -1, 0);
         break;
-    case 3:
+    case PROMPT_PHASE_CLOSE:
         cur->timer = 16;
-        cur->phase = 4;
+        cur->phase = PROMPT_PHASE_FINISH;
         break;
-    case 4:
+    case PROMPT_PHASE_FINISH:
         if (cur->timer-- == 0) {
             if (menuWork->textPromptAnswer == 0) {
                 CUR_NODE()->parent->childResult = 1;
@@ -76,7 +100,7 @@ void challenge_textPromptTask(void) {
                 CUR_NODE()->parent->childResult = 2;
             }
             removeCurrentDrawingItem();
-            cur->phase = 0;
+            cur->phase = PROMPT_PHASE_SETUP;
         }
         break;
     }
@@ -88,7 +112,7 @@ void menuMessage_yesNoTask(void) {
     u16 input;
 
     switch (cur->phase) {
-    case 0:
+    case PROMPT_PHASE_SETUP:
         switch (menuWork->yesNoKind) {
         case 0:
 #if VERSION >= VERSION_US
@@ -105,14 +129,14 @@ void menuMessage_yesNoTask(void) {
         cur->timer = 10;
         cur->arg = 0;
         menuWork->yesNoAnswer = menuWork->yesNoFirstAnswer;
-        cur->phase = 1;
+        cur->phase = PROMPT_PHASE_OPEN_WAIT;
         break;
-    case 1:
+    case PROMPT_PHASE_OPEN_WAIT:
         if (cur->timer-- == 0) {
-            cur->phase = 2;
+            cur->phase = PROMPT_PHASE_INPUT;
         }
         break;
-    case 2:
+    case PROMPT_PHASE_INPUT:
         input = repeatButtons();
         if ((input & INPUT_BUTTON_LEFT) && menuWork->yesNoAnswer == 1) {
             menuWork->yesNoAnswer = 0;
@@ -124,18 +148,18 @@ void menuMessage_yesNoTask(void) {
         input = pressedButtons();
         if (input & INPUT_BUTTON_A) {
             sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
-            cur->phase = 3;
+            cur->phase = PROMPT_PHASE_CLOSE;
         } else if (input & INPUT_BUTTON_B) {
             if (menuWork->yesNoAnswer == 0) {
                 menuWork->yesNoAnswer = 1;
             } else {
                 cur->arg = 1;
-                cur->phase = 3;
+                cur->phase = PROMPT_PHASE_CLOSE;
             }
             sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         break;
-    case 3:
+    case PROMPT_PHASE_CLOSE:
         switch (menuWork->yesNoKind) {
         case 0:
 #if VERSION >= VERSION_US
@@ -150,9 +174,9 @@ void menuMessage_yesNoTask(void) {
             break;
         }
         cur->timer = 10;
-        cur->phase = 4;
+        cur->phase = PROMPT_PHASE_FINISH;
         break;
-    case 4:
+    case PROMPT_PHASE_FINISH:
         if (cur->timer-- == 0) {
             if (menuWork->yesNoAnswer == 0) {
                 CUR_NODE()->parent->childResult = 1;
@@ -162,7 +186,7 @@ void menuMessage_yesNoTask(void) {
                 CUR_NODE()->parent->childResult = 3;
             }
             removeCurrentDrawingItem();
-            cur->phase = 0;
+            cur->phase = PROMPT_PHASE_SETUP;
         }
         break;
     }
@@ -174,17 +198,17 @@ void challenge_textPrompt2Task(void) {
     u16 input;
 
     switch (cur->phase) {
-    case 0:
+    case PROMPT_PHASE_SETUP:
         cur->timer = 30;
         menuWork->textPromptAnswer2 = 0;
-        cur->phase = 1;
+        cur->phase = PROMPT_PHASE_OPEN_WAIT;
         break;
-    case 1:
+    case PROMPT_PHASE_OPEN_WAIT:
         if (cur->timer-- == 0) {
-            cur->phase = 2;
+            cur->phase = PROMPT_PHASE_INPUT;
         }
         break;
-    case 2:
+    case PROMPT_PHASE_INPUT:
         input = repeatButtons();
         if ((input & INPUT_BUTTON_LEFT) && menuWork->textPromptAnswer2 == 1) {
             menuWork->textPromptAnswer2 = 0;
@@ -193,12 +217,12 @@ void challenge_textPrompt2Task(void) {
         }
         input = pressedButtons();
         if (input & INPUT_BUTTON_A) {
-            cur->phase = 3;
+            cur->phase = PROMPT_PHASE_CLOSE;
         } else if (input & INPUT_BUTTON_B) {
             if (menuWork->textPromptAnswer2 == 0) {
                 menuWork->textPromptAnswer2 = 1;
             } else {
-                cur->phase = 3;
+                cur->phase = PROMPT_PHASE_CLOSE;
             }
         }
         if (cur->arg == 0) {
@@ -207,11 +231,11 @@ void challenge_textPrompt2Task(void) {
             initializeTextParameters(TEXT_BANK_CHALLENGE, challengeState->minigameOpponent + 0x2ED, 100, 200, 9, -1, 0);
         }
         break;
-    case 3:
+    case PROMPT_PHASE_CLOSE:
         cur->timer = 16;
-        cur->phase = 4;
+        cur->phase = PROMPT_PHASE_FINISH;
         break;
-    case 4:
+    case PROMPT_PHASE_FINISH:
         if (cur->timer-- == 0) {
             if (menuWork->textPromptAnswer2 == 0) {
                 CUR_NODE()->parent->childResult = 1;
@@ -219,7 +243,7 @@ void challenge_textPrompt2Task(void) {
                 CUR_NODE()->parent->childResult = 2;
             }
             removeCurrentDrawingItem();
-            cur->phase = 0;
+            cur->phase = PROMPT_PHASE_SETUP;
         }
         break;
     }
@@ -231,10 +255,10 @@ void challenge_showDifficultyUnlockedTask(void) {
     BOOL activate;
 
     switch (cur->phase) {
-    case 0:
+    case DIALOG_PHASE_SETUP:
         activate = FALSE;
         if (!superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] &&
-            challengeState->difficulty < 3) {
+            challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
             activate = TRUE;
         }
         challenge_recordDifficultyCleared();
@@ -242,39 +266,39 @@ void challenge_showDifficultyUnlockedTask(void) {
             cur->timer = 18;
             SHOW_GROUP(ENDING_GROUP_DIFFICULTY_UNLOCKED) = TRUE;
             playMenuSound(0x38);
-            cur->phase = 1;
+            cur->phase = DIALOG_PHASE_OPEN_WAIT;
         } else {
-            cur->phase = 4;
+            cur->phase = DIALOG_PHASE_FINISH;
         }
         break;
-    case 1:
+    case DIALOG_PHASE_OPEN_WAIT:
         if (cur->timer-- == 0) {
-            cur->phase = 2;
+            cur->phase = DIALOG_PHASE_INPUT;
         }
         break;
-    case 2:
+    case DIALOG_PHASE_INPUT:
         if (pressedButtons() & INPUT_BUTTON_A) {
             cur->timer = 18;
             HIDE_GROUP(ENDING_GROUP_DIFFICULTY_UNLOCKED) = TRUE;
-            cur->phase = 3;
+            cur->phase = DIALOG_PHASE_CLOSE;
         }
         break;
-    case 3:
+    case DIALOG_PHASE_CLOSE:
         if (cur->timer-- == 0) {
-            cur->phase = 4;
+            cur->phase = DIALOG_PHASE_FINISH;
         }
         break;
-    case 4:
+    case DIALOG_PHASE_FINISH:
         cur->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = 0;
+        cur->phase = DIALOG_PHASE_SETUP;
         break;
     }
 
     if (menuWork->skipEvent == TRUE) {
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = 0;
+        cur->phase = DIALOG_PHASE_SETUP;
     }
 }
 
@@ -282,7 +306,7 @@ void challenge_showDifficultyUnlockedTask(void) {
 void challenge_recordDifficultyCleared(void) {
     challengeState->clearedDifficulty = challengeState->difficulty;
     superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] = TRUE;
-    if (challengeState->difficulty < 3) {
+    if (challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
         if (!superstarFlagsPtr->clearedCaptain[challengeState->captain]) {
             superstarFlagsPtr->clearedCaptain[challengeState->captain] = TRUE;
         }
@@ -296,41 +320,41 @@ void challenge_showNewStarsNoticeTask(void) {
     ChallengeTask *cur = CUR_NODE();
 
     switch (cur->phase) {
-    case 0:
+    case NEW_STARS_PHASE_CHECK:
         if (challenge_findNewlyEarnedStars() == TRUE) {
             cur->timer = 1;
-            cur->phase = 1;
+            cur->phase = NEW_STARS_PHASE_DELAY;
         } else {
-            cur->phase = 4;
+            cur->phase = NEW_STARS_PHASE_FINISH;
         }
         break;
-    case 1:
+    case NEW_STARS_PHASE_DELAY:
         if (cur->timer-- == 0) {
-            cur->phase = 2;
+            cur->phase = NEW_STARS_PHASE_SHOW;
         }
         break;
-    case 2:
+    case NEW_STARS_PHASE_SHOW:
         SHOW_GROUP(MAP_GROUP_NEW_STARS_NOTICE) = TRUE;
         cur->timer = 0x5A;
-        cur->phase = 3;
+        cur->phase = NEW_STARS_PHASE_SHOW_WAIT;
         break;
-    case 3:
+    case NEW_STARS_PHASE_SHOW_WAIT:
         if (cur->timer-- == 0) {
             HIDE_GROUP(MAP_GROUP_NEW_STARS_NOTICE) = TRUE;
-            cur->phase = 4;
+            cur->phase = NEW_STARS_PHASE_FINISH;
         }
         break;
-    case 4:
+    case NEW_STARS_PHASE_FINISH:
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = 0;
+        cur->phase = NEW_STARS_PHASE_CHECK;
         break;
     }
 
     if (menuWork->skipEvent == TRUE) {
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = 0;
+        cur->phase = NEW_STARS_PHASE_CHECK;
     }
 }
 
@@ -375,7 +399,7 @@ void menuMessage_openWindowsTask(void) {
     ChallengeTask *cur = CUR_NODE();
 
     switch (cur->phase) {
-    case 0:
+    case TIMED_PHASE_START:
         challengeState->screenMode = 3;
         cur->timer = 0xF;
         if (menuWork->enableWindow[0] != 0) {
@@ -391,24 +415,24 @@ void menuMessage_openWindowsTask(void) {
             menuWork->playingSound = playMenuSound(0x11);
         }
         menuWork->windowSoundOff = FALSE;
-        cur->phase = 1;
+        cur->phase = TIMED_PHASE_WAIT;
         break;
-    case 1:
+    case TIMED_PHASE_WAIT:
         if (cur->timer-- == 0) {
-            cur->phase = 2;
+            cur->phase = TIMED_PHASE_FINISH;
         }
         break;
-    case 2:
+    case TIMED_PHASE_FINISH:
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = 0;
+        cur->phase = TIMED_PHASE_START;
         break;
     }
 
     if (menuWork->skipEvent == TRUE) {
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = 0;
+        cur->phase = TIMED_PHASE_START;
     }
 }
 
@@ -417,19 +441,19 @@ void menuMessage_showBubblesTask(void) {
     ChallengeTask *cur = CUR_NODE();
 
     switch (cur->phase) {
-    case 0:
+    case TIMED_PHASE_START:
         cur->timer = 0xA;
         if (cur->bubbleStart[0] == 1) {
             cur->bubbleStart[0] = 0;
             switch (menuWork->bubbleKind[0]) {
-            case 0:
+            case MESSAGE_BUBBLE_ROUND:
                 SHOW_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_0) = TRUE;
                 break;
-            case 1:
+            case MESSAGE_BUBBLE_CLOUD:
                 SHOW_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_1) = TRUE;
                 break;
-            case 2:
-            case 3:
+            case MESSAGE_BUBBLE_SPIKY:
+            case MESSAGE_BUBBLE_SPIKY_BURST:
                 SHOW_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_2) = TRUE;
                 break;
             }
@@ -437,36 +461,36 @@ void menuMessage_showBubblesTask(void) {
         if (cur->bubbleStart[1] == 1) {
             cur->bubbleStart[1] = 0;
             switch (menuWork->bubbleKind[1]) {
-            case 0:
+            case MESSAGE_BUBBLE_ROUND:
                 SHOW_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_0) = TRUE;
                 break;
-            case 1:
+            case MESSAGE_BUBBLE_CLOUD:
                 SHOW_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_1) = TRUE;
                 break;
-            case 2:
-            case 3:
+            case MESSAGE_BUBBLE_SPIKY:
+            case MESSAGE_BUBBLE_SPIKY_BURST:
                 SHOW_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_2) = TRUE;
                 break;
             }
         }
-        cur->phase = 1;
+        cur->phase = TIMED_PHASE_WAIT;
         break;
-    case 1:
+    case TIMED_PHASE_WAIT:
         if (cur->timer-- == 0) {
-            cur->phase = 2;
+            cur->phase = TIMED_PHASE_FINISH;
         }
         break;
-    case 2:
+    case TIMED_PHASE_FINISH:
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = 0;
+        cur->phase = TIMED_PHASE_START;
         break;
     }
 
     if (menuWork->skipEvent == TRUE) {
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = 0;
+        cur->phase = TIMED_PHASE_START;
     }
 }
 
@@ -475,7 +499,7 @@ void menuMessage_closeWindowsTask(void) {
     ChallengeTask *cur = CUR_NODE();
 
     switch (cur->phase) {
-    case 0:
+    case TIMED_PHASE_START:
         cur->timer = 30;
         if (menuWork->enableWindow[0] != 0) {
             HIDE_GROUP(MAP_GROUP_WINDOW_0) = TRUE;
@@ -484,14 +508,14 @@ void menuMessage_closeWindowsTask(void) {
         }
         if (menuWork->bubbleShown[0] != 0) {
             switch (menuWork->bubbleKind[0]) {
-            case 0:
+            case MESSAGE_BUBBLE_ROUND:
                 HIDE_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_0) = TRUE;
                 break;
-            case 1:
+            case MESSAGE_BUBBLE_CLOUD:
                 HIDE_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_1) = TRUE;
                 break;
-            case 2:
-            case 3:
+            case MESSAGE_BUBBLE_SPIKY:
+            case MESSAGE_BUBBLE_SPIKY_BURST:
                 HIDE_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_2) = TRUE;
                 break;
             }
@@ -502,40 +526,40 @@ void menuMessage_closeWindowsTask(void) {
         }
         if (menuWork->bubbleShown[1] != 0) {
             switch (menuWork->bubbleKind[1]) {
-            case 0:
+            case MESSAGE_BUBBLE_ROUND:
                 HIDE_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_0) = TRUE;
                 break;
-            case 1:
+            case MESSAGE_BUBBLE_CLOUD:
                 HIDE_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_1) = TRUE;
                 break;
-            case 2:
-            case 3:
+            case MESSAGE_BUBBLE_SPIKY:
+            case MESSAGE_BUBBLE_SPIKY_BURST:
                 HIDE_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_2) = TRUE;
                 break;
             }
         }
         menuWork->playingSound = playMenuSound(0x11);
-        cur->phase = 1;
+        cur->phase = TIMED_PHASE_WAIT;
         break;
-    case 1:
+    case TIMED_PHASE_WAIT:
         if (cur->timer-- == 0) {
-            cur->phase = 2;
+            cur->phase = TIMED_PHASE_FINISH;
         }
         break;
-    case 2:
+    case TIMED_PHASE_FINISH:
         challengeState->screenMode = 0;
         menuWork->bubbleShown[1] = 0;
         menuWork->bubbleShown[0] = 0;
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = 0;
+        cur->phase = TIMED_PHASE_START;
         break;
     }
 
     if (menuWork->skipEvent == TRUE) {
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = 0;
+        cur->phase = TIMED_PHASE_START;
     }
 }
 
@@ -544,19 +568,19 @@ void menuMessage_hideBubblesTask(void) {
     ChallengeTask *cur = CUR_NODE();
 
     switch (cur->phase) {
-    case 0:
+    case TIMED_PHASE_START:
         cur->timer = 5;
         if (cur->arg == 0 || cur->arg == 2) {
             if (menuWork->bubbleShown[0] != 0) {
                 switch (menuWork->bubbleKind[0]) {
-                case 0:
+                case MESSAGE_BUBBLE_ROUND:
                     HIDE_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_0) = TRUE;
                     break;
-                case 1:
+                case MESSAGE_BUBBLE_CLOUD:
                     HIDE_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_1) = TRUE;
                     break;
-                case 2:
-                case 3:
+                case MESSAGE_BUBBLE_SPIKY:
+                case MESSAGE_BUBBLE_SPIKY_BURST:
                     HIDE_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_2) = TRUE;
                     break;
                 }
@@ -565,27 +589,27 @@ void menuMessage_hideBubblesTask(void) {
         if (cur->arg == 1 || cur->arg == 2) {
             if (menuWork->bubbleShown[1] != 0) {
                 switch (menuWork->bubbleKind[1]) {
-                case 0:
+                case MESSAGE_BUBBLE_ROUND:
                     HIDE_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_0) = TRUE;
                     break;
-                case 1:
+                case MESSAGE_BUBBLE_CLOUD:
                     HIDE_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_1) = TRUE;
                     break;
-                case 2:
-                case 3:
+                case MESSAGE_BUBBLE_SPIKY:
+                case MESSAGE_BUBBLE_SPIKY_BURST:
                     HIDE_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_2) = TRUE;
                     break;
                 }
             }
         }
-        cur->phase = 1;
+        cur->phase = TIMED_PHASE_WAIT;
         break;
-    case 1:
+    case TIMED_PHASE_WAIT:
         if (cur->timer-- == 0) {
-            cur->phase = 2;
+            cur->phase = TIMED_PHASE_FINISH;
         }
         break;
-    case 2:
+    case TIMED_PHASE_FINISH:
         if (cur->arg == 0 || cur->arg == 2) {
             menuWork->bubbleShown[0] = 0;
         }
@@ -594,14 +618,14 @@ void menuMessage_hideBubblesTask(void) {
         }
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = 0;
+        cur->phase = TIMED_PHASE_START;
         break;
     }
 
     if (menuWork->skipEvent == TRUE) {
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = 0;
+        cur->phase = TIMED_PHASE_START;
     }
 }
 
@@ -610,27 +634,27 @@ void menuMessage_hidePortraitTask(void) {
     ChallengeTask *cur = CUR_NODE();
 
     switch (cur->phase) {
-    case 0:
+    case TIMED_PHASE_START:
         cur->timer = 0x15;
         HIDE_GROUP(MAP_GROUP_WINDOW_0_PORTRAIT) = TRUE;
-        cur->phase = 1;
+        cur->phase = TIMED_PHASE_WAIT;
         break;
-    case 1:
+    case TIMED_PHASE_WAIT:
         if (cur->timer-- == 0) {
-            cur->phase = 2;
+            cur->phase = TIMED_PHASE_FINISH;
         }
         break;
-    case 2:
+    case TIMED_PHASE_FINISH:
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = 0;
+        cur->phase = TIMED_PHASE_START;
         break;
     }
 
     if (menuWork->skipEvent == TRUE) {
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = 0;
+        cur->phase = TIMED_PHASE_START;
     }
 }
 
@@ -639,27 +663,27 @@ void menuMessage_showPortraitTask(void) {
     ChallengeTask *cur = CUR_NODE();
 
     switch (cur->phase) {
-    case 0:
+    case TIMED_PHASE_START:
         cur->timer = 0x15;
         SHOW_GROUP(MAP_GROUP_WINDOW_0_PORTRAIT) = TRUE;
-        cur->phase = 1;
+        cur->phase = TIMED_PHASE_WAIT;
         break;
-    case 1:
+    case TIMED_PHASE_WAIT:
         if (cur->timer-- == 0) {
-            cur->phase = 2;
+            cur->phase = TIMED_PHASE_FINISH;
         }
         break;
-    case 2:
+    case TIMED_PHASE_FINISH:
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = 0;
+        cur->phase = TIMED_PHASE_START;
         break;
     }
 
     if (menuWork->skipEvent == TRUE) {
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = 0;
+        cur->phase = TIMED_PHASE_START;
     }
 }
 
@@ -669,23 +693,23 @@ void challenge_useUpShopItemTask(void) {
     GameInitVariables *settings = &g_d_GameSettings;
 
     switch (cur->phase) {
-    case 0:
+    case USE_ITEM_PHASE_START:
         if (challengeState->currentShopItem != -1) {
             cur->timer = 20;
-            cur->phase = 1;
+            cur->phase = USE_ITEM_PHASE_SOUND;
         } else {
-            cur->phase = 4;
+            cur->phase = USE_ITEM_PHASE_FINISH;
         }
         break;
-    case 1:
+    case USE_ITEM_PHASE_SOUND:
         if (cur->timer == 4) {
             playMenuSound(0x43);
         }
         if (cur->timer-- == 0) {
-            cur->phase = 2;
+            cur->phase = USE_ITEM_PHASE_CLEAR;
         }
         break;
-    case 2: {
+    case USE_ITEM_PHASE_CLEAR: {
         s8 idx = challengeState->currentShopItem;
 
         settings->challengeShopItemActive[idx] = FALSE;
@@ -693,25 +717,25 @@ void challenge_useUpShopItemTask(void) {
         challengeState->currentShopItem = -1;
         largeMenuTable->flags[MENU_REQUEST_DECREASE][MAP_GROUP_HUD_HELD_ITEM] = TRUE;
         cur->timer = 0x3C;
-        cur->phase = 3;
+        cur->phase = USE_ITEM_PHASE_WAIT;
         break;
     }
-    case 3:
+    case USE_ITEM_PHASE_WAIT:
         if (cur->timer-- == 0) {
-            cur->phase = 4;
+            cur->phase = USE_ITEM_PHASE_FINISH;
         }
         break;
-    case 4:
+    case USE_ITEM_PHASE_FINISH:
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = 0;
+        cur->phase = USE_ITEM_PHASE_START;
         break;
     }
 
     if (menuWork->skipEvent == TRUE) {
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = 0;
+        cur->phase = USE_ITEM_PHASE_START;
     }
 }
 
@@ -720,43 +744,43 @@ void challenge_endingTextTask(void) {
     ChallengeTask *cur = CUR_NODE();
 
     switch (cur->phase) {
-    case 0:
+    case ENDING_TEXT_PHASE_SETUP:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         cur->timer = US_JP(0x26AE, 0x22BD);
         cur->arg = 0;
         SHOW_GROUP(1) = TRUE;
-        cur->phase = 1;
+        cur->phase = ENDING_TEXT_PHASE_SCROLL;
         break;
-    case 1: {
+    case ENDING_TEXT_PHASE_SCROLL: {
         s16 old = cur->timer;
 
         cur->timer = old - 1;
         if (old == 0) {
-            cur->phase = 2;
+            cur->phase = ENDING_TEXT_PHASE_FADE_OUT;
         }
         cur->arg += 1;
         break;
     }
-    case 2:
+    case ENDING_TEXT_PHASE_FADE_OUT:
         if ((u8)fadeOutStream(0x1A4, 0) == 0) {
-            cur->phase = 3;
+            cur->phase = ENDING_TEXT_PHASE_CHANGE_SCENE;
         }
         break;
-    case 3:
+    case ENDING_TEXT_PHASE_CHANGE_SCENE:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        cur->phase = 4;
+        cur->phase = ENDING_TEXT_PHASE_WAIT_COVERED;
         break;
-    case 4:
+    case ENDING_TEXT_PHASE_WAIT_COVERED:
         if (sceneTransition.covered) {
             cur->parent->childResult = 1;
             removeCurrentDrawingItem();
-            cur->phase = 0;
+            cur->phase = ENDING_TEXT_PHASE_SETUP;
         }
         break;
     }
     if (menuWork->skipEvent == TRUE) {
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = 0;
+        cur->phase = ENDING_TEXT_PHASE_SETUP;
     }
 }

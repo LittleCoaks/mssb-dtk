@@ -17,9 +17,26 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_message
 #include "header_rep_data.h"
 
+// Glyph codes in message text: a code with bit 0x4000 set is a control code, and these are the ones
+// with a meaning in this file. Code 0 ends the text; 2 and 3 are spacing.
+typedef enum MessageGlyphCode {
+    MESSAGE_CODE_END = 0,
+    MESSAGE_CODE_HALF_SPACE = 2,
+    MESSAGE_CODE_FULL_SPACE = 3,
+} MessageGlyphCode;
 
-u16 menuMessageComposeBuffers[2][0x100];
-u16 menuMessageNumberBuffers[2][0x100];
+typedef enum MessageTaskPhase {
+    MESSAGE_TASK_START = 0,
+    MESSAGE_TASK_RUN = 1,
+    MESSAGE_TASK_IDLE = 2, // nothing sets this phase
+} MessageTaskPhase;
+
+
+
+// Length of the two compose and number text buffers, in u16 units.
+#define MESSAGE_BUFFER_LEN 0x100
+u16 menuMessageComposeBuffers[2][MESSAGE_BUFFER_LEN];
+u16 menuMessageNumberBuffers[2][MESSAGE_BUFFER_LEN];
 u16 menuMessageComposeLengths[2];
 u16 menuMessageNumberLengths[2];
 s32 menuMessageScriptBuffer[0x1000];
@@ -7187,10 +7204,10 @@ u16 menuMessage_getStringWidth(s32 index, u16 font) {
         glyph = *text++;
         if (glyph & 0x4000) {
             switch (glyph & 0x3FFF) {
-            case 2:
+            case MESSAGE_CODE_HALF_SPACE:
                 width += menuMessageFontGlyphWidths[font] / 2;
                 break;
-            case 3:
+            case MESSAGE_CODE_FULL_SPACE:
                 width += menuMessageFontGlyphWidths[font];
                 break;
             default:
@@ -7216,10 +7233,10 @@ u16 glyphTextWidthForFont(u16 *text, u16 font) {
         glyph = *text++;
         if (glyph & 0x4000) {
             switch (glyph & 0x3FFF) {
-            case 2:
+            case MESSAGE_CODE_HALF_SPACE:
                 width += menuMessageFontGlyphWidths[font] / 2;
                 break;
-            case 3:
+            case MESSAGE_CODE_FULL_SPACE:
                 width += menuMessageFontGlyphWidths[font];
                 break;
             default:
@@ -7268,11 +7285,11 @@ void menuMessage_countGlyphs(s32 idx) {
         c = *p++;
         if (c & 0x4000) {
             switch (c & 0x3FFF) {
-            case 0:
+            case MESSAGE_CODE_END:
                 return;
             case 1:
-            case 2:
-            case 3:
+            case MESSAGE_CODE_HALF_SPACE:
+            case MESSAGE_CODE_FULL_SPACE:
             case 5:
                 break;
             }
@@ -7320,7 +7337,7 @@ void menuMessage_clearComposeBuffers(void) {
     menuMessageComposeLengths[0] = 0;
     menuWork->_196FCA[1] = 1;
     menuWork->_196FCA[0] = 1;
-    for (i = 0; i < 0x100; i++) {
+    for (i = 0; i < MESSAGE_BUFFER_LEN; i++) {
         menuMessageComposeBuffers[0][i] = 0;
         menuMessageComposeBuffers[1][i] = 0;
     }
@@ -7332,7 +7349,7 @@ void menuMessage_clearComposeBuffer(s32 idx) {
 
     menuMessageComposeLengths[idx] = 0;
     menuWork->_196FCA[idx] = 1;
-    for (i = 0; i < 0x100; i++) {
+    for (i = 0; i < MESSAGE_BUFFER_LEN; i++) {
         menuMessageComposeBuffers[idx][i] = 0;
     }
 }
@@ -7350,7 +7367,7 @@ void menuMessage_appendString(s32 idx, s32 sel, u16 *p) {
         c = *p++;
         menuMessageComposeBuffers[idx][menuMessageComposeLengths[idx]] = c;
         menuMessageComposeLengths[idx]++;
-        if (menuMessageComposeLengths[idx] == 0x100) {
+        if (menuMessageComposeLengths[idx] == MESSAGE_BUFFER_LEN) {
             return;
         }
     } while (!(c & 0x4000) || (c & 0x3FFF));
@@ -7361,7 +7378,7 @@ void menuMessage_clearNumberBuffer(s32 idx) {
     s32 i;
 
     menuMessageNumberLengths[idx] = 0;
-    for (i = 0; i < 0x100; i++) {
+    for (i = 0; i < MESSAGE_BUFFER_LEN; i++) {
         menuMessageNumberBuffers[idx][i] = 0;
     }
 }
@@ -7380,7 +7397,7 @@ void menuMessage_appendToNumberBuffer(s32 idx, s32 sel, u16 *p) {
         c = *src++;
         menuMessageNumberBuffers[idx][menuMessageNumberLengths[idx]] = c;
         menuMessageNumberLengths[idx]++;
-        if (menuMessageNumberLengths[idx] == 0x100) {
+        if (menuMessageNumberLengths[idx] == MESSAGE_BUFFER_LEN) {
             return;
         }
     } while (!(c & 0x4000) || (c & 0x3FFF));
@@ -7399,7 +7416,7 @@ void menuMessage_appendNumberBuffer(s32 idx) {
         c = *src++;
         menuMessageComposeBuffers[idx][menuMessageComposeLengths[idx]] = c;
         menuMessageComposeLengths[idx]++;
-        if (menuMessageComposeLengths[idx] == 0x100) {
+        if (menuMessageComposeLengths[idx] == MESSAGE_BUFFER_LEN) {
             return;
         }
     } while (!(c & 0x4000) || (c & 0x3FFF));
@@ -7451,12 +7468,12 @@ void menuMessage_runTask(void) {
     s16 result;
 
     switch (((ChallengeTask *)task)->phase) {
-    case 0:
+    case MESSAGE_TASK_START:
         menuWork->_196FD4 = 0;
         menuWork->_196FD2 = 0;
         reloadMenuScript();
         (((ChallengeTask *)task)->phase)++;
-    case 1:
+    case MESSAGE_TASK_RUN:
         result = menuMessage_step();
         if (result != 0) {
             switch (result) {
@@ -7469,16 +7486,16 @@ void menuMessage_runTask(void) {
                 removeCurrentDrawingItem();
                 break;
             }
-            ((ChallengeTask *)task)->phase = 0;
+            ((ChallengeTask *)task)->phase = MESSAGE_TASK_START;
         }
         break;
-    case 2:
+    case MESSAGE_TASK_IDLE:
         break;
     }
     if (menuWork->skipEvent == 1) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        ((ChallengeTask *)task)->phase = 0;
+        ((ChallengeTask *)task)->phase = MESSAGE_TASK_START;
     }
 }
 

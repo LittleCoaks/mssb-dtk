@@ -26,12 +26,22 @@
 #include "HugeAnimStruct.h"
 #include "main/system/system_state.h"
 
+// The mode argument of mapModels_setupActors: which characters go on the actors.
+typedef enum MapModelSetupMode {
+    MAP_MODEL_SETUP_MAP_ACTORS = 0,
+    MAP_MODEL_SETUP_TOADSWORTH = 1,
+    MAP_MODEL_SETUP_RECORDS = 2,
+} MapModelSetupMode;
+
+// The map character files: six captains, Bowser Jr., five minigame hosts and Toadsworth.
+#define CHALLENGE_MAP_CHARACTER_FILE_COUNT 13
+
 void fn_2_8ACDC(void);
 
 extern MatchFileDescriptor CharacterHandFiles[];
 extern MatchFileDescriptor HandPoseEventSetFiles[];
 
-MatchFileDescriptor ChallengeMapCharacterFiles[13] = {
+MatchFileDescriptor ChallengeMapCharacterFiles[CHALLENGE_MAP_CHARACTER_FILE_COUNT] = {
     { ASSET_PROP_CHALLENGE_MAP_MARIO },
     { ASSET_PROP_CHALLENGE_MAP_PEACH },
     { ASSET_PROP_CHALLENGE_MAP_WARIO },
@@ -257,7 +267,7 @@ void mapModels_loadActorsTask(void) {
         }
         break;
     case 5:
-        mapModels_setupActors(0);
+        mapModels_setupActors(MAP_MODEL_SETUP_MAP_ACTORS);
         task->phase = 6;
         break;
     case 6:
@@ -493,7 +503,7 @@ void mapModels_allocArchives(void) {
     u32 max = 0;
     s32 stride;
 
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < CHALLENGE_MAP_CHARACTER_FILE_COUNT; i++) {
         u32 v = ChallengeMapCharacterFiles[i]._4 & 0x0FFFFFFF;
 
         if (max < v) {
@@ -536,13 +546,13 @@ void mapModels_setupActors(s32 mode) {
     for (i = 0; i < menuWork->actorCount; i++) {
         bindMapModel(i, (s16)i);
         switch (mode) {
-        case 0:
+        case MAP_MODEL_SETUP_MAP_ACTORS:
             hugeAnimStructPtr->objectPtrs[i]->charId = challengeMapActorCharacters[i];
             break;
-        case 1:
+        case MAP_MODEL_SETUP_TOADSWORTH:
             hugeAnimStructPtr->objectPtrs[i]->charId = CHAR_ID_TOADSWORTH;
             break;
-        case 2:
+        case MAP_MODEL_SETUP_RECORDS:
             hugeAnimStructPtr->objectPtrs[i]->charId = recordsCharacterToCharID[menuWork->gridCharacter];
             break;
         }

@@ -358,14 +358,14 @@ void menuMessage_updateBubbleBurstMarks(TextScene *scene, MenuEntry *entry) {
     case 1:
         break;
     case ENTRY_STATE_SHOW:
-        if (menuWork->bubbleKind[entry->row] == 3) {
+        if (menuWork->bubbleKind[entry->row] == MESSAGE_BUBBLE_SPIKY_BURST) {
             nodeShow(nodeOf(scene, entry));
             nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
         }
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
-        if (menuWork->bubbleKind[entry->row] == 3) {
+        if (menuWork->bubbleKind[entry->row] == MESSAGE_BUBBLE_SPIKY_BURST) {
             nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
         }
         entry->state = ENTRY_STATE_HIDING;

@@ -263,7 +263,7 @@ void mapObject_warpAppear_start(MapObject *obj) {
 
     mapObject_setVisible(obj->index, 1);
     idx = obj->index;
-    if (idx == 0x19) {
+    if (idx == MAP_OBJECT_WARP_A) {
         mapObject_setWarpAAnim(obj->index, 1);
     } else {
         mapObject_setWarpBAnim(obj->index, 1);
@@ -296,7 +296,7 @@ void mapObject_warpUse_start(MapObject *obj) {
 
     mapObject_setVisible(obj->index, 1);
     idx = obj->index;
-    if (idx == 0x19) {
+    if (idx == MAP_OBJECT_WARP_A) {
         mapObject_setWarpAAnim(obj->index, 3);
     } else {
         mapObject_setWarpBAnim(obj->index, 3);
@@ -360,7 +360,7 @@ void mapObject_giveCoins_hop(MapObject *obj) {
     obj->pos.z -= v.z;
     if (obj->pos.y >= 0.0f) {
         challenge_addCoins(challengeMapObjectCoins);
-        if (challengeState->previousCoins < 999) {
+        if (challengeState->previousCoins < CHALLENGE_MAX_COINS) {
             ChallengeTask *child = (ChallengeTask *)insertSceneTask(mapEvent_countCoinsUp, 2);
             child->phase = 0;
             task->childResult = 0;

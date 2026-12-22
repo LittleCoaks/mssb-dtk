@@ -9,20 +9,20 @@
  * minigame coins, movie cues and camera presets. Only other files read them.
  * The unreferenced ones carry the type their neighbours and values suggest. */
 
-u8 challengeBowserJrCounterStart[4] = { 5, 3, 2, 1 };
-s16 challengeRandomEncounterChances[4][4] = {
+u8 challengeBowserJrCounterStart[CHALLENGE_DIFFICULTY_COUNT] = { 5, 3, 2, 1 };
+s16 challengeRandomEncounterChances[CHALLENGE_DIFFICULTY_COUNT][4] = {
     { 0, 0, 0, 1 },
     { 20, 20, 10, 1 },
     { 30, 20, 10, 1 },
     { 50, 20, 10, 1 },
 };
-E(u8, MINI_GAME_ID) challengeMinigameIds[5] = {
+E(u8, MINI_GAME_ID) challengeMinigameIds[CHALLENGE_MINIGAME_OPPONENT_COUNT] = {
     MINI_GAME_ID_BOBOMB_DERBY, MINI_GAME_ID_WALLBALL, MINI_GAME_ID_CHAINCHOMP_SPRINT,
     MINI_GAME_ID_BARREL_BATTER, MINI_GAME_ID_PIRANHA_PANIC,
 };
-s16 barrierBreakEventTimers[4] = { 80, 100, 120, 150 };
+s16 barrierBreakEventTimers[CHALLENGE_DIFFICULTY_COUNT] = { 80, 100, 120, 150 };
 s16 lbl_2_data_2E74[6] = { 14, 14, 14, 14, 14, 20 }; // unreferenced
-s16 challengeCaptainStepCues[6][3] = {
+s16 challengeCaptainStepCues[CHALLENGE_CAPTAIN_COUNT][3] = {
     { 16, 7, 15 }, { 22, 8, 19 }, { 17, 8, 17 },
     { 20, 9, 19 }, { 14, 7, 14 }, { 36, 13, 31 },
 };
@@ -117,7 +117,7 @@ E(s16, CHAR_ID) challengeShopItemCharacters[CHALLENGE_SHOP_ITEM_COUNT] = {
 s16 challengeShopItemIsEquippable[CHALLENGE_SHOP_ITEM_COUNT] = {
     1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
 };
-s16 challengeShopItemPrices[CHALLENGE_SHOP_ITEM_COUNT][4] = {
+s16 challengeShopItemPrices[CHALLENGE_SHOP_ITEM_COUNT][CHALLENGE_DIFFICULTY_COUNT] = {
     { 100, 150, 180, 200 }, // CHALLENGE_SHOP_ITEM_NICE_BAT
     { 100, 150, 180, 200 }, // CHALLENGE_SHOP_ITEM_POWER_BAT
     { 100, 150, 180, 200 }, // CHALLENGE_SHOP_ITEM_SUPER_BALL
@@ -139,21 +139,21 @@ s16 challengeShopItemPrices[CHALLENGE_SHOP_ITEM_COUNT][4] = {
     { 500, 500, 500, 500 }, // CHALLENGE_SHOP_ITEM_SECRET_MAP
     { 600, 700, 800, 900 }, // CHALLENGE_SHOP_ITEM_SUPERSTAR
 };
-f32 challengeMinigameScoreCoins[5][3] = {
+f32 challengeMinigameScoreCoins[CHALLENGE_MINIGAME_OPPONENT_COUNT][3] = {
     { 0.1f, 0.1f, 0.1f }, { 0.3f, 0.5f, 1.0f }, { 3.0f, 5.0f, 7.0f },
     { 0.1f, 0.1f, 0.1f }, { 1.0f, 1.5f, 2.0f },
 };
-s32 challengeMinigameWinCoins[5][3] = {
+s32 challengeMinigameWinCoins[CHALLENGE_MINIGAME_OPPONENT_COUNT][3] = {
     { 100, 150, 200 }, { 100, 150, 200 }, { 100, 150, 200 },
     { 100, 150, 200 }, { 100, 150, 200 },
 };
-s32 challengeMinigameLossCoins[5][3] = {
+s32 challengeMinigameLossCoins[CHALLENGE_MINIGAME_OPPONENT_COUNT][3] = {
     { -50, -100, -150 }, { -50, -100, -150 }, { -50, -100, -150 },
     { -50, -100, -150 }, { -50, -100, -150 },
 };
 s32 challengeToyFieldLossCoins = -100;
 s32 challengeMapObjectCoins = 100;
-E(s16, CHAR_ID) challengeUnlockedCharacters[6] = {
+E(s16, CHAR_ID) challengeUnlockedCharacters[CHALLENGE_CAPTAIN_COUNT] = {
     CHAR_ID_MONTY, CHAR_ID_TOADETTE, CHAR_ID_PETEY,
     CHAR_ID_DIXIE, CHAR_ID_BABYLUIGI, CHAR_ID_BRO_HAMMER,
 };
@@ -201,29 +201,29 @@ s16 challengeOpponentPatrolNodes1[2] = { 9, 8 };
 s16 challengeOpponentPatrolNodes2[2] = { 34, 33 };
 s16 challengeOpponentPatrolNodes3[2] = { 28, 45 };
 s16 challengeOpponentPatrolNodes4[2] = { 14, 44 };
-s16 challengeOpponentPatrolLengths[5] = { 2, 2, 2, 2, 2 };
-s16 *challengeOpponentPatrolNodes[5] = {
+s16 challengeOpponentPatrolLengths[CHALLENGE_MINIGAME_OPPONENT_COUNT] = { 2, 2, 2, 2, 2 };
+s16 *challengeOpponentPatrolNodes[CHALLENGE_MINIGAME_OPPONENT_COUNT] = {
     challengeOpponentPatrolNodes0, challengeOpponentPatrolNodes1, challengeOpponentPatrolNodes2, challengeOpponentPatrolNodes3, challengeOpponentPatrolNodes4,
 };
-s32 challengeCaptainWinVoices[7] = { 20, 25, 30, 35, 40, 45, 50 };
-s32 challengeCaptainLossVoices[7] = { 21, 26, 31, 36, 41, 46, 51 };
+s32 challengeCaptainWinVoices[CHALLENGE_MAP_CAPTAIN_COUNT] = { 20, 25, 30, 35, 40, 45, 50 };
+s32 challengeCaptainLossVoices[CHALLENGE_MAP_CAPTAIN_COUNT] = { 21, 26, 31, 36, 41, 46, 51 };
 s16 lbl_2_data_3C78[6] = { 0, 1, 4, 3, 2, 5 }; // unreferenced
 ChallengeMapAnim challengeMapAnims[10] = {
     { 0, 0, 1 }, { 1, 0, 1 }, { 2, 0, 0 }, { 3, 0, 0 }, { 4, 0, 0 },
     { 5, 0, 1 }, { 6, 0, 1 }, { 7, 0, 1 }, { 8, 0, 0 }, { 9, 0, 1 },
 };
-E(u8, STADIUM_ID) challengeCaptainStadiums[7] = {
+E(u8, STADIUM_ID) challengeCaptainStadiums[CHALLENGE_MAP_CAPTAIN_COUNT] = {
     STADIUM_ID_MARIO_STADIUM, STADIUM_ID_PEACH_GARDEN, STADIUM_ID_WARIO_PALACE, STADIUM_ID_DK_JUNGLE,
     STADIUM_ID_YOHSI_PARK, STADIUM_ID_BOWSERS_CASTLE, STADIUM_ID_TOY_FIELD,
 };
-u8 challengeCaptainUnlockIndex[6] = { 0, 1, 2, 4, 3, 5 };
+u8 challengeCaptainUnlockIndex[CHALLENGE_CAPTAIN_COUNT] = { 0, 1, 2, 4, 3, 5 };
 E(u8, CHAR_ID) challengeMapActorCharacters[13] = {
     CHAR_ID_MARIO, CHAR_ID_BOWSERJR, CHAR_ID_PIANTA_BLUE, CHAR_ID_TOAD_RED,
     CHAR_ID_MAGIKOOPA_BLUE, CHAR_ID_KOOPA_GREEN, CHAR_ID_SHYGUY_RED,
 };
-u8 challengeCaptainPortraits[6] = { 0, 1, 4, 3, 2, 5 };
+u8 challengeCaptainPortraits[CHALLENGE_CAPTAIN_COUNT] = { 0, 1, 4, 3, 2, 5 };
 /* The captain whose area opens at each stage. */
-E(s16, CHALLENGE_CAPTAIN) challengeAreaOrder[6][6] = {
+E(s16, CHALLENGE_CAPTAIN) challengeAreaOrder[CHALLENGE_CAPTAIN_COUNT][6] = {
     {
         CHALLENGE_CAPTAIN_MARIO, CHALLENGE_CAPTAIN_PEACH, CHALLENGE_CAPTAIN_YOSHI,
         CHALLENGE_CAPTAIN_DK, CHALLENGE_CAPTAIN_WARIO, CHALLENGE_CAPTAIN_BOWSER,
@@ -263,17 +263,17 @@ s16 challengeMapNodeLinks[CHALLENGE_MAP_NODE_COUNT][4] = {
     { 28, 27, -1, -1 }, { -1, -1, 1, 12 }, { 25, 21, -1, -1 }, { -1, -1, -1, -1 }, { -1, -1, -1, -1 },
     { -1, -1, 49, -1 },
 };
-s16 challengeMapStartNodes[6] = { 0, 11, 37, 26, 15, 42 };
-s16 challengeMapOpponentNodes[5] = { 3, 9, 34, 28, 14 };
-s16 challengeOpponentSideNodes[5] = { 43, 8, 33, 45, 44 };
+s16 challengeMapStartNodes[CHALLENGE_CAPTAIN_COUNT] = { 0, 11, 37, 26, 15, 42 };
+s16 challengeMapOpponentNodes[CHALLENGE_MINIGAME_OPPONENT_COUNT] = { 3, 9, 34, 28, 14 };
+s16 challengeOpponentSideNodes[CHALLENGE_MINIGAME_OPPONENT_COUNT] = { 43, 8, 33, 45, 44 };
 s16 bowserJrStartNodesEast[2] = { 4, 7 };
 s16 bowserJrStartNodesWest[2] = { 30, 31 };
-f32 challengeCaptainRadii[6] = { 0.4f, 0.4f, 0.4f, 0.5f, 0.4f, 0.5f };
+f32 challengeCaptainRadii[CHALLENGE_CAPTAIN_COUNT] = { 0.4f, 0.4f, 0.4f, 0.5f, 0.4f, 0.5f };
 f32 challengeMapActorRadii[8] = { 0.35f, 0.35f, 0.35f, 0.35f, 0.35f, 0.35f, 0.35f, 0.35f };
-f32 challengeCaptainExtraRadii[6] = { 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f };
-f32 challengeCaptainWalkSpeeds[6] = { 0.04f, 0.04f, 0.04f, 0.04f, 0.04f, 0.024f };
+f32 challengeCaptainExtraRadii[CHALLENGE_CAPTAIN_COUNT] = { 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f };
+f32 challengeCaptainWalkSpeeds[CHALLENGE_CAPTAIN_COUNT] = { 0.04f, 0.04f, 0.04f, 0.04f, 0.04f, 0.024f };
 f32 challengeMapObjectRadius = 0.35f;
-u8 challengeStartingOpenAreas[6][9] = {
+u8 challengeStartingOpenAreas[CHALLENGE_CAPTAIN_COUNT][9] = {
     { 1, 1, 1, 1, 1, 1, 1, 1, 1 },
     { 1, 1, 1, 1, 1, 1, 1, 1, 1 },
     { 1, 1, 1, 1, 1, 1, 1, 1, 1 },
@@ -319,7 +319,7 @@ u8 challengeStartingOpenAreas[6][9] = {
         { 48, PEACH, 0, NODE_WARP_7, NONE, 0, NONE }, { 49, PEACH, 0, NODE_WARP_8, NONE, 0, NONE }, { 50, PEACH, 0, NODE_TOY_FIELD, NONE, 0, NONE } \
     }
 
-ChallengeMapNode challengeMapNodes[6][CHALLENGE_MAP_NODE_COUNT] = {
+ChallengeMapNode challengeMapNodes[CHALLENGE_CAPTAIN_COUNT][CHALLENGE_MAP_NODE_COUNT] = {
     MAP_NODES(CHALLENGE_NODE_BARRIER, TRUE),
     MAP_NODES(CHALLENGE_NODE_BARRIER, TRUE),
     MAP_NODES(CHALLENGE_NODE_BARRIER, TRUE),

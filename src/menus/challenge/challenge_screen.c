@@ -82,6 +82,19 @@ void fn_2_8ACB0(s32 idx, s32 val);
 #define SCOUT_COUNT(character) (*(s8 *)&(character)->scoutFlagsAchieved)
 #define SCOUT_REQUIRED(character) ((character)->scoutFlagPointer->flagsRequired[CHALLENGE->difficulty][CHALLENGE->captain])
 
+typedef enum ChallengeDebugScoutPhase {
+    DEBUG_SCOUT_PHASE_SETUP = 0,
+    DEBUG_SCOUT_PHASE_EDIT = 1,
+    DEBUG_SCOUT_PHASE_CLOSE = 2,
+} ChallengeDebugScoutPhase;
+
+typedef enum ChallengeDebugMissionsState {
+    DEBUG_MISSIONS_STATE_SETUP = 0,
+    DEBUG_MISSIONS_STATE_CHARACTERS = 1,
+    DEBUG_MISSIONS_STATE_MISSIONS = 2,
+    DEBUG_MISSIONS_STATE_CLOSE = 3,
+} ChallengeDebugMissionsState;
+
 static inline ChallengeMapNode *challengeMapNode(s32 index) {
     // Without the cast the compiler adds the node array's offset separately.
     return &((ChallengeMapNode *)CHALLENGE->mapNodes)[index];
@@ -95,13 +108,13 @@ void challengeDebug_editScoutFlagsTask(void) {
     s32 i;
 
     switch (node->phase) {
-    case 0:
+    case DEBUG_SCOUT_PHASE_SETUP:
         menuWork->debugCharacterRow = 0;
         menuWork->debugCharacterScroll = 0;
         menuWork->debugCharacterCount = NUM_CHOOSABLE_CHARACTERS;
-        node->phase = 1;
+        node->phase = DEBUG_SCOUT_PHASE_EDIT;
         break;
-    case 1:
+    case DEBUG_SCOUT_PHASE_EDIT:
         if (DEBUG_PAD.rep == INPUT_BUTTON_UP || DEBUG_PAD.rep == INPUT_BUTTON_DOWN) {
             menuList_moveCursor(&menuWork->debugCharacterRow, &menuWork->debugCharacterScroll, menuWork->debugCharacterCount, 10, 9);
         }
@@ -118,7 +131,7 @@ void challengeDebug_editScoutFlagsTask(void) {
         }
         if (DEBUG_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
             node->timer = 16;
-            node->phase = 2;
+            node->phase = DEBUG_SCOUT_PHASE_CLOSE;
         }
         if (DEBUG_PAD.trg & INPUT_TRIGGER_L) {
             for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
@@ -142,10 +155,10 @@ void challengeDebug_editScoutFlagsTask(void) {
             }
         }
         break;
-    case 2:
+    case DEBUG_SCOUT_PHASE_CLOSE:
         node->parent->childResult = 1;
         removeCurrentDrawingItem();
-        node->phase = 0;
+        node->phase = DEBUG_SCOUT_PHASE_SETUP;
         break;
     }
 }
@@ -164,24 +177,24 @@ void challengeDebug_editStarMissionsTask(void) {
     E(u8, BOOL) hasMissions;
 
     switch (DRAW_STATE(node)) {
-    case 0:
+    case DEBUG_MISSIONS_STATE_SETUP:
         menuWork->debugCharacterRow = 0;
         menuWork->debugCharacterScroll = 0;
         menuWork->debugMissionRow = 0;
         menuWork->debugMissionScroll = 0;
         menuWork->debugCharacterCount = NUM_CHOOSABLE_CHARACTERS;
         menuWork->debugMissionCount = STAR_MISSIONS_PER_CHARACTER;
-        DRAW_STATE(node) = 1;
+        DRAW_STATE(node) = DEBUG_MISSIONS_STATE_CHARACTERS;
         break;
-    case 1:
+    case DEBUG_MISSIONS_STATE_CHARACTERS:
         if (DEBUG_PAD.rep == INPUT_BUTTON_UP || DEBUG_PAD.rep == INPUT_BUTTON_DOWN) {
             menuList_moveCursor(&menuWork->debugCharacterRow, &menuWork->debugCharacterScroll, menuWork->debugCharacterCount, 10, 9);
         }
         menuWork->debugCharacter = menuWork->debugCharacterRow + menuWork->debugCharacterScroll;
         if (DEBUG_PAD.trg & INPUT_BUTTON_A) {
-            DRAW_STATE(node) = 2;
+            DRAW_STATE(node) = DEBUG_MISSIONS_STATE_MISSIONS;
         } else if (DEBUG_PAD.trg & INPUT_BUTTON_B) {
-            DRAW_STATE(node) = 3;
+            DRAW_STATE(node) = DEBUG_MISSIONS_STATE_CLOSE;
         }
         if (DEBUG_PAD.trg & INPUT_TRIGGER_L) {
             for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
@@ -209,7 +222,7 @@ void challengeDebug_editStarMissionsTask(void) {
             }
         }
         break;
-    case 2:
+    case DEBUG_MISSIONS_STATE_MISSIONS:
         if (DEBUG_PAD.rep == INPUT_BUTTON_UP || DEBUG_PAD.rep == INPUT_BUTTON_DOWN) {
             menuList_moveCursor(&menuWork->debugMissionRow, &menuWork->debugMissionScroll, menuWork->debugMissionCount, 10, 9);
         }
@@ -233,7 +246,7 @@ void challengeDebug_editStarMissionsTask(void) {
                 countStarMissionsCompleted(menuWork->debugCharacter);
             }
         } else if (DEBUG_PAD.trg & INPUT_BUTTON_B) {
-            DRAW_STATE(node) = 1;
+            DRAW_STATE(node) = DEBUG_MISSIONS_STATE_CHARACTERS;
         }
         if (DEBUG_PAD.trg & INPUT_TRIGGER_L) {
             for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
@@ -253,9 +266,9 @@ void challengeDebug_editStarMissionsTask(void) {
             }
         }
         break;
-    case 3:
+    case DEBUG_MISSIONS_STATE_CLOSE:
         node->currentDrawingItem->state = 1;
-        DRAW_STATE((removeCurrentDrawingItem(), node)) = 0;
+        DRAW_STATE((removeCurrentDrawingItem(), node)) = DEBUG_MISSIONS_STATE_SETUP;
         break;
     }
 }
@@ -270,7 +283,7 @@ void challenge_markCaptainAreaBeaten(s32 idx) {
     for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
         record = challengeMapNode(i);
         if (idx == record->area && (record->state == 1 || record->state == 0)) {
-            if (record->eventKind == 0 && CHALLENGE->captain != idx) {
+            if (record->eventKind == CHALLENGE_NODE_CAPTAIN && CHALLENGE->captain != idx) {
                 if (CHALLENGE->captain == CHALLENGE_CAPTAIN_BOWSER) {
                     record->state = 3;
                 } else {
@@ -280,7 +293,7 @@ void challenge_markCaptainAreaBeaten(s32 idx) {
                 record->state = 0;
             }
             record = challengeMapNode(i);
-            if (record->eventKind == 2) {
+            if (record->eventKind == CHALLENGE_NODE_EMPTY) {
                 record->state = 0;
             }
         }
@@ -316,7 +329,7 @@ void fn_2_1C5C8(s32 idx) {
     for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
         record = challengeMapNode(i);
         if (idx == record->area && (record->state == 1 || record->state == 0)) {
-            if (record->eventKind == 0 && CHALLENGE->captain != idx) {
+            if (record->eventKind == CHALLENGE_NODE_CAPTAIN && CHALLENGE->captain != idx) {
                 if (CHALLENGE->captain == CHALLENGE_CAPTAIN_BOWSER) {
                     record->state = 3;
                 } else {
@@ -326,7 +339,7 @@ void fn_2_1C5C8(s32 idx) {
                 record->state = 0;
             }
             record = challengeMapNode(i);
-            if (record->eventKind == 2) {
+            if (record->eventKind == CHALLENGE_NODE_EMPTY) {
                 record->state = 0;
             }
         }
@@ -360,7 +373,7 @@ void challenge_markMinigameAreaBeaten(s32 idx) {
         if (idx == challengeMapNode(i)->area &&
             (challengeMapNode(i)->state == 1 || challengeMapNode(i)->state == 0)) {
             if (CHALLENGE->captain == CHALLENGE_CAPTAIN_BOWSER) {
-                if (challengeMapNode(i)->eventKind == 1) {
+                if (challengeMapNode(i)->eventKind == CHALLENGE_NODE_MINIGAME) {
                     challengeMapNode(i)->state = 3;
                 } else {
                     challengeMapNode(i)->state = 0;
@@ -417,20 +430,20 @@ void challenge_assertStateValid(void) {
     ChallengeState *p = CHALLENGE;
     s16 v;
 
-    if (p->captain >= CHALLENGE_CAPTAIN_BOWSER + 1) {
+    if (p->captain >= CHALLENGE_CAPTAIN_COUNT) {
         while (TRUE) {}
     }
-    if (p->difficulty >= 4) {
+    if (p->difficulty >= CHALLENGE_DIFFICULTY_COUNT) {
         while (TRUE) {}
     }
     v = p->coins;
-    if (v < 0 || v > 999) {
+    if (v < 0 || v > CHALLENGE_MAX_COINS) {
         while (TRUE) {}
     }
     if (menuControlPtr->sceneMode != CHALLENGE_SCENE_MINIGAME) {
         return;
     }
-    if (p->minigameOpponent >= 5) {
+    if (p->minigameOpponent >= CHALLENGE_MINIGAME_OPPONENT_COUNT) {
         while (TRUE) {}
     }
 }
@@ -471,7 +484,7 @@ void challenge_initWork(void) {
 
     menuControlPtr->_34 = 1;
     memset(&menuWorkBuffer, 0, sizeof(menuWorkBuffer));
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < (s32)ARRAY_COUNT(menuWork->actorAnims); i++) {
         menuWork->actorAnims[i] = -1;
     }
     menuTables_reset();
@@ -535,7 +548,7 @@ static inline BOOL shouldChangeChallengeScene(void) {
                 if (challenge_isBowserCampaignComplete() != 0) {
                     change = TRUE;
                 }
-            } else if (CHALLENGE->captainsBeatenBits & 0x20) {
+            } else if (CHALLENGE->captainsBeatenBits & (1 << CHALLENGE_CAPTAIN_BOWSER)) {
                 change = TRUE;
             }
         }
@@ -613,7 +626,7 @@ void challengeModeScreen(void) {
         } else {
             GXSetCopyClear(*(GXColor *)challengeModeCopyClearColor, 0xFFFFFF);
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
-            if (CHALLENGE->difficulty >= 3) {
+            if (CHALLENGE->difficulty >= CHALLENGE_HARDEST_DIFFICULTY) {
                 if (loadMenuFont() == TRUE) {
                     SCENE_STATE = SCREEN_ENDING_MOVIE;
                 }
@@ -738,7 +751,7 @@ void challengeModeScreen(void) {
         }
         break;
     case SCREEN_LOAD_MAP_MODELS:
-        menuWork->actorCount = 7;
+        menuWork->actorCount = MAP_ACTOR_HOST_LAST + 1; // the player, Bowser Jr. and the five hosts
         fresh = insertSceneTask(challenge_loadMapModelsTask, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
@@ -876,7 +889,7 @@ void challenge_loadMapModelsTask(void) {
 
     switch (DRAW_STATE(node)) {
     case 0:
-        menuWork->actorCount = 7;
+        menuWork->actorCount = MAP_ACTOR_HOST_LAST + 1; // the player, Bowser Jr. and the five hosts
         fresh = insertSceneTask(mapModels_loadActorsTask, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;

@@ -18,6 +18,13 @@
 #include "menus/challenge/challenge_tables.h"
 #include "menus/challenge/challenge_work.h"
 
+// menuWork->talkFacing: which way a host faces while it talks to the player.
+typedef enum TalkFacing {
+    TALK_FACING_HOST_TOWARD = 0, // the host faces the player
+    TALK_FACING_OTHER = 1,
+    TALK_FACING_HOST_AWAY = 2, // the host faces away
+} TalkFacing;
+
 // Degrees to radians.
 #define DEGREES(angle) (3.1415927f * (angle) / 180.0f)
 #define IS_HOST(actor) ((actor) >= MAP_ACTOR_HOST_FIRST && (actor) <= MAP_ACTOR_HOST_LAST)
@@ -172,12 +179,12 @@ static inline void updateTalkFacing(MapActor *actor, s32 idx) {
     f32 diff = wrapAngleRad(other->heading) - heading;
     if (other->state == MAP_ACTOR_STATE_PATROL && (actor->step == 0 || actor->step == 1)) {
         if ((f32)fabs(diff) < DEGREES(90.0f)) {
-            menuWork->talkFacing = 0;
+            menuWork->talkFacing = TALK_FACING_HOST_TOWARD;
         } else {
-            menuWork->talkFacing = 2;
+            menuWork->talkFacing = TALK_FACING_HOST_AWAY;
         }
     } else {
-        menuWork->talkFacing = 1;
+        menuWork->talkFacing = TALK_FACING_OTHER;
     }
 }
 
@@ -596,7 +603,7 @@ void mapActor_wander_pickNode(MapActor *actor) {
     for (j = 0; j < 4; j++) {
         id = challengeMapNodeLinks[MAP->mapActors[idx].currentNode][j];
         if (id != -1 && MAP->mapNodes[id].isBlocked == 0 &&
-            MAP->mapNodes[id].eventKind != 7 && MAP->mapNodes[id].eventKind != 8) {
+            MAP->mapNodes[id].eventKind != CHALLENGE_NODE_WARP_7 && MAP->mapNodes[id].eventKind != CHALLENGE_NODE_WARP_8) {
             candidates[count] = id;
             count++;
         }
@@ -923,8 +930,8 @@ void mapActor_win_start(MapActor *actor) {
     MAP->mapActors[n].isVisible = TRUE;
     if (actor->modelIndex == 0) {
         playMenuSound(challengeCaptainWinVoices[MAP->captain]);
-    } else if (actor->modelIndex == 1) {
-        playMenuSound(challengeCaptainWinVoices[6]);
+    } else if (actor->modelIndex == MAP_ACTOR_BOWSER_JR) {
+        playMenuSound(challengeCaptainWinVoices[CHALLENGE_MAP_CAPTAIN_BOWSER_JR]);
     }
     actor->facing = 0.0f;
     actor->heading = 0.0f;
@@ -957,8 +964,8 @@ void mapActor_lose_start(MapActor *actor) {
     MAP->mapActors[n].isVisible = TRUE;
     if (actor->modelIndex == 0) {
         playMenuSound(challengeCaptainLossVoices[MAP->captain]);
-    } else if (actor->modelIndex == 1) {
-        playMenuSound(challengeCaptainLossVoices[6]);
+    } else if (actor->modelIndex == MAP_ACTOR_BOWSER_JR) {
+        playMenuSound(challengeCaptainLossVoices[CHALLENGE_MAP_CAPTAIN_BOWSER_JR]);
     }
     actor->facing = 0.0f;
     actor->heading = 0.0f;
@@ -1731,7 +1738,7 @@ void mapActor_updateMovement(s32 idx) {
         actor->speed = 0.12f;
         break;
     case MAP_ACTOR_MOVE_WALK:
-        if (idx == 0) {
+        if (idx == MAP_ACTOR_PLAYER) {
             kind = MAP->captain;
             actor->speed = challengeCaptainWalkSpeeds[kind];
         } else {
@@ -1882,13 +1889,13 @@ void mapActor_accelerate(s32 idx) {
         s16 a1 = radToSAng(actor->heading);
         s16 a2 = radToSAng(actor->startHeading);
         s16 d = wrapAngleS16((s16)(a1 - a2));
-        if (d < 0x200) {
+        if (d < ANGLE4K(45)) {
             actor->turnKind = 0;
-        } else if (d < 0x600) {
+        } else if (d < ANGLE4K(135)) {
             actor->turnKind = 3;
-        } else if (d < 0xA00) {
+        } else if (d < ANGLE4K(225)) {
             actor->turnKind = 1;
-        } else if (d < 0xE00) {
+        } else if (d < ANGLE4K(315)) {
             actor->turnKind = 2;
         } else {
             actor->turnKind = 0;
@@ -2097,7 +2104,7 @@ u8 mapActor_isTouching(s32 idx, s32 otherIdx) {
     f32 distance = PSVECDistance(&actor->pos, &other->pos);
     f32 lhs;
     f32 rhs;
-    if (idx == 0) {
+    if (idx == MAP_ACTOR_PLAYER) {
         lhs = challengeCaptainRadii[MAP->captain];
         rhs = challengeMapActorRadii[otherIdx];
     } else {
@@ -2117,7 +2124,7 @@ u8 mapActor_isNear(s32 idx, s32 otherIdx) {
     f32 distance = PSVECDistance(&actor->pos, &other->pos);
     f32 lhs;
     f32 rhs;
-    if (idx == 0) {
+    if (idx == MAP_ACTOR_PLAYER) {
         lhs = challengeCaptainRadii[MAP->captain] + challengeCaptainExtraRadii[MAP->captain];
         rhs = challengeMapActorRadii[otherIdx];
     } else {
@@ -2268,9 +2275,9 @@ s32 mapActor_findNearbyHost(s32 idx) {
 // .text:0x000683EC size:0xE4 mapped:0x806A7480
 void mapActor_debugPlaceBowserJrAtPlayer(void) {
     ChallengeState *map = MAP;
-    map->mapActors[1].pos.x = map->mapActors[MAP_ACTOR_PLAYER].pos.x;
-    map->mapActors[1].pos.y = map->mapActors[MAP_ACTOR_PLAYER].pos.y;
-    map->mapActors[1].pos.z = map->mapActors[MAP_ACTOR_PLAYER].pos.z;
+    map->mapActors[MAP_ACTOR_BOWSER_JR].pos.x = map->mapActors[MAP_ACTOR_PLAYER].pos.x;
+    map->mapActors[MAP_ACTOR_BOWSER_JR].pos.y = map->mapActors[MAP_ACTOR_PLAYER].pos.y;
+    map->mapActors[MAP_ACTOR_BOWSER_JR].pos.z = map->mapActors[MAP_ACTOR_PLAYER].pos.z;
     mapActor_placeAtNode(MAP_ACTOR_BOWSER_JR, MAP->mapActors[MAP_ACTOR_PLAYER].currentNode);
     MAP->mapActors[MAP_ACTOR_BOWSER_JR].currentNode = MAP->mapActors[MAP_ACTOR_PLAYER].currentNode;
     setState(MAP_ACTOR_BOWSER_JR, MAP_ACTOR_STATE_WANDER);

@@ -6,7 +6,7 @@
 #include "menus/challenge/challenge_tables.h"
 #include "menus/system/menu_work_buffer.h"
 
-extern u8 challengeCaptainCharIDs[6];
+extern u8 challengeCaptainCharIDs[CHALLENGE_CAPTAIN_COUNT];
 extern ParticleBurstParams *challengeParticleBurst;
 void *memcpy(void *dst, const void *src, u32 n);
 

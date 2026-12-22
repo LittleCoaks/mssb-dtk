@@ -16,6 +16,59 @@
 void mapObject_setState(s32 slot, u8 value);
 s32 playMenuSound(s32 value);
 void challenge_setCoinResultLines(void);
+typedef enum ChallengeGrowthPhase {
+    GROWTH_PHASE_START = 0,
+    GROWTH_PHASE_WAIT_COVERED = 1,
+    GROWTH_PHASE_OPEN_MENU = 2,
+    GROWTH_PHASE_WAIT_FADE_IN = 3,
+    GROWTH_PHASE_SHOW_PANEL = 4,
+    GROWTH_PHASE_WAIT_PANEL = 5,
+    GROWTH_PHASE_BROWSE = 6,
+    GROWTH_PHASE_PAGE_TURN_WAIT = 7,
+    GROWTH_PHASE_OPEN_STAR_LIST = 8,
+    GROWTH_PHASE_WAIT_STAR_LIST = 9,
+    GROWTH_PHASE_OPEN_ITEM_HISTORY = 10,
+    GROWTH_PHASE_WAIT_ITEM_HISTORY = 11,
+    GROWTH_PHASE_ITEM_HISTORY = 12,
+    GROWTH_PHASE_WAIT_PAGE_BACK = 13,
+    GROWTH_PHASE_CLOSE_TIMER = 14,
+    GROWTH_PHASE_WAIT_FADE_OUT = 15,
+    GROWTH_PHASE_CLOSE_MENU = 16,
+    GROWTH_PHASE_WAIT_FADE_IN_DONE = 17,
+    GROWTH_PHASE_FINISH = 18,
+} ChallengeGrowthPhase;
+
+typedef enum ChallengePostGamePhase {
+    POST_GAME_PHASE_START = 0,
+    POST_GAME_PHASE_WAIT_COVERED = 1,
+    POST_GAME_PHASE_OPEN_SCREEN = 2,
+    POST_GAME_PHASE_WAIT_FADE_IN = 3,
+    POST_GAME_PHASE_SHOW_HEADER = 4,
+    POST_GAME_PHASE_HEADER_WAIT = 5,
+    POST_GAME_PHASE_WAIT_PRESS = 6,
+    POST_GAME_PHASE_HEADER_AFTER_PRESS = 7,
+    POST_GAME_PHASE_BROWSE = 8,
+    POST_GAME_PHASE_CURSOR_MOVED = 9,
+    POST_GAME_PHASE_OPEN_STAR_LIST = 10,
+    POST_GAME_PHASE_WAIT_STAR_LIST = 11,
+    POST_GAME_PHASE_EXIT_GRID = 12,
+    POST_GAME_PHASE_EXIT_TIMER = 13,
+    POST_GAME_PHASE_WAIT_FADE_OUT = 14,
+    POST_GAME_PHASE_CLOSE_MENU = 15,
+    POST_GAME_PHASE_WAIT_FADE_IN_DONE = 16,
+    POST_GAME_PHASE_FINISH = 17,
+    POST_GAME_PHASE_ENDING_TIMER = 18,
+} ChallengePostGamePhase;
+
+typedef enum ChallengeStarListPhase {
+    STAR_LIST_PHASE_SHOW = 0,
+    STAR_LIST_PHASE_WAIT = 1,
+    STAR_LIST_PHASE_BROWSE = 2,
+    STAR_LIST_PHASE_RELOAD = 3,
+    STAR_LIST_PHASE_HIDE_TIMER = 4,
+    STAR_LIST_PHASE_FINISH = 5,
+} ChallengeStarListPhase;
+
 s16 starMenuLastCells[][2] = { { 3, 0 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
 extern u8 menuFxVolumes[];
 s32 sndFXStartEx(u16 soundId, u8 volume, u8 pan, u8 studio);
@@ -134,30 +187,30 @@ void challenge_showCoinResultsTask(void) {
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
     s32 i;
     switch (item->phase) {
-    case 0:
+    case DIALOG_PHASE_SETUP:
         item->timer = 60;
         challenge_setCoinResultLines();
         for (i = 0; i < 5; i++) SHOW_GROUP(31 + i) = TRUE;
-        item->phase = 1;
+        item->phase = DIALOG_PHASE_OPEN_WAIT;
         break;
-    case 1:
-        if (item->timer-- == 0) item->phase = 2;
+    case DIALOG_PHASE_OPEN_WAIT:
+        if (item->timer-- == 0) item->phase = DIALOG_PHASE_INPUT;
         break;
-    case 2:
+    case DIALOG_PHASE_INPUT:
         if (pressedButtons() &
             (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
             item->timer = 50;
             for (i = 0; i < 5; i++) HIDE_GROUP(31 + i) = TRUE;
-            item->phase = 3;
+            item->phase = DIALOG_PHASE_CLOSE;
         }
         break;
-    case 3:
-        if (item->timer-- == 0) item->phase = 4;
+    case DIALOG_PHASE_CLOSE:
+        if (item->timer-- == 0) item->phase = DIALOG_PHASE_FINISH;
         break;
-    case 4:
+    case DIALOG_PHASE_FINISH:
         item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = DIALOG_PHASE_SETUP;
         break;
     }
     finishCancelledItem(item);
@@ -169,7 +222,7 @@ void challenge_playerGrowthTask(void) {
     s32 i, count;
     u16 buttons;
     switch (item->phase) {
-    case 0:
+    case GROWTH_PHASE_START:
         for (i = 0; i < CHALLENGE_SHOP_ITEM_COUNT; i++) {
         }
         count = 0;
@@ -178,12 +231,12 @@ void challenge_playerGrowthTask(void) {
                 menuWork->itemList[count++] = TRUE;
         }
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        item->phase = 1;
+        item->phase = GROWTH_PHASE_WAIT_COVERED;
         break;
-    case 1:
-        if (sceneTransition.covered) item->phase = 2;
+    case GROWTH_PHASE_WAIT_COVERED:
+        if (sceneTransition.covered) item->phase = GROWTH_PHASE_OPEN_MENU;
         break;
-    case 2:
+    case GROWTH_PHASE_OPEN_MENU:
         menuWork->page = 6;
         challengeState->screenMode = 2;
         menuWork->gridCharacter = 0;
@@ -196,21 +249,21 @@ void challenge_playerGrowthTask(void) {
         menuNumber.screen = MENU_HEADER_CHALLENGE_PLAYER_GROWTH;
         setMenu(MENU_HEADER_CHALLENGE_PLAYER_GROWTH);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        item->phase = 3;
+        item->phase = GROWTH_PHASE_WAIT_FADE_IN;
         break;
-    case 3:
+    case GROWTH_PHASE_WAIT_FADE_IN:
         item->timer--;
-        if (sceneTransition.done) item->phase = 4;
+        if (sceneTransition.done) item->phase = GROWTH_PHASE_SHOW_PANEL;
         break;
-    case 4:
+    case GROWTH_PHASE_SHOW_PANEL:
         item->timer = 40;
         SHOW_GROUP(MAP_GROUP_PLAYER_GROWTH) = TRUE;
-        item->phase = 5;
+        item->phase = GROWTH_PHASE_WAIT_PANEL;
         break;
-    case 5:
-        if (item->timer-- <= 0) item->phase = 6;
+    case GROWTH_PHASE_WAIT_PANEL:
+        if (item->timer-- <= 0) item->phase = GROWTH_PHASE_BROWSE;
         break;
-    case 6:
+    case GROWTH_PHASE_BROWSE:
         updateRecordGridCursor();
         buttons = pressedButtons();
         if (buttons & INPUT_TRIGGER_L) {
@@ -219,14 +272,14 @@ void challenge_playerGrowthTask(void) {
             HIDE_GROUP(MAP_GROUP_PLAYER_GROWTH) = TRUE;
             sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
             item->timer = 50;
-            item->phase = 7;
+            item->phase = GROWTH_PHASE_PAGE_TURN_WAIT;
         } else if (buttons & INPUT_TRIGGER_R) {
             menuWork->page = 1;
             largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][MAP_GROUP_GROWTH_PAGE_ARROWS] = TRUE;
             HIDE_GROUP(MAP_GROUP_PLAYER_GROWTH) = TRUE;
             sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
             item->timer = 50;
-            item->phase = 7;
+            item->phase = GROWTH_PHASE_PAGE_TURN_WAIT;
         } else if (buttons & INPUT_BUTTON_A) {
             if (challenge_isCharRecruited(recordsCharacterToCharID[menuWork->gridCharacter]) == TRUE) {
                 menuWork->previousStarIndex = 0;
@@ -235,40 +288,40 @@ void challenge_playerGrowthTask(void) {
                 menuWork->starRow = 0;
                 menuWork->starMenuSize = starRecordMenuSizes[challenge_getVariantClass(recordsCharacterToCharID[menuWork->gridCharacter])];
                 sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, 0);
-                item->phase = 8;
+                item->phase = GROWTH_PHASE_OPEN_STAR_LIST;
             } else {
                 sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
             }
         } else if (buttons & INPUT_BUTTON_B) {
             HIDE_GROUP(MAP_GROUP_PLAYER_GROWTH) = TRUE;
             item->timer = 40;
-            item->phase = 14;
+            item->phase = GROWTH_PHASE_CLOSE_TIMER;
             sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         break;
-    case 7:
-        if (item->timer-- == 0) item->phase = 10;
+    case GROWTH_PHASE_PAGE_TURN_WAIT:
+        if (item->timer-- == 0) item->phase = GROWTH_PHASE_OPEN_ITEM_HISTORY;
         break;
-    case 8: {
+    case GROWTH_PHASE_OPEN_STAR_LIST: {
         ChallengeTask *child = (ChallengeTask *)insertSceneTask(challenge_starMissionListTask, 2);
-        child->phase = 0;
+        child->phase = STAR_LIST_PHASE_SHOW;
         item->childResult = 0;
-        item->phase = 9;
+        item->phase = GROWTH_PHASE_WAIT_STAR_LIST;
         break;
     }
-    case 9:
-        if (item->childResult == 1) item->phase = 6;
+    case GROWTH_PHASE_WAIT_STAR_LIST:
+        if (item->childResult == 1) item->phase = GROWTH_PHASE_BROWSE;
         break;
-    case 10:
+    case GROWTH_PHASE_OPEN_ITEM_HISTORY:
         item->timer = 30;
         setMenu(MENU_HEADER_CHALLENGE_ITEM_HISTORY);
         SHOW_GROUP(MAP_GROUP_ITEM_HISTORY) = TRUE;
-        item->phase = 11;
+        item->phase = GROWTH_PHASE_WAIT_ITEM_HISTORY;
         break;
-    case 11:
-        if (item->timer-- <= 0) item->phase = 12;
+    case GROWTH_PHASE_WAIT_ITEM_HISTORY:
+        if (item->timer-- <= 0) item->phase = GROWTH_PHASE_ITEM_HISTORY;
         break;
-    case 12:
+    case GROWTH_PHASE_ITEM_HISTORY:
         buttons = pressedButtons();
         if (buttons & INPUT_TRIGGER_L) {
             menuWork->page = 6;
@@ -277,7 +330,7 @@ void challenge_playerGrowthTask(void) {
             sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
             item->timer = 30;
             setMenu(MENU_HEADER_CHALLENGE_PLAYER_GROWTH);
-            item->phase = 13;
+            item->phase = GROWTH_PHASE_WAIT_PAGE_BACK;
         } else if (buttons & INPUT_TRIGGER_R) {
             menuWork->page = 6;
             largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][MAP_GROUP_GROWTH_PAGE_ARROWS] = TRUE;
@@ -285,43 +338,43 @@ void challenge_playerGrowthTask(void) {
             sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
             item->timer = 30;
             setMenu(MENU_HEADER_CHALLENGE_PLAYER_GROWTH);
-            item->phase = 13;
+            item->phase = GROWTH_PHASE_WAIT_PAGE_BACK;
         } else if (buttons & INPUT_BUTTON_B) {
             HIDE_GROUP(MAP_GROUP_ITEM_HISTORY) = TRUE;
             item->timer = 30;
             sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
-            item->phase = 14;
+            item->phase = GROWTH_PHASE_CLOSE_TIMER;
         }
         break;
-    case 13:
-        if (item->timer-- == 0) item->phase = 4;
+    case GROWTH_PHASE_WAIT_PAGE_BACK:
+        if (item->timer-- == 0) item->phase = GROWTH_PHASE_SHOW_PANEL;
         break;
-    case 14:
+    case GROWTH_PHASE_CLOSE_TIMER:
         if (item->timer-- == 0) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            item->phase = 15;
+            item->phase = GROWTH_PHASE_WAIT_FADE_OUT;
         }
         break;
-    case 15:
-        if (sceneTransition.covered) item->phase = 16;
+    case GROWTH_PHASE_WAIT_FADE_OUT:
+        if (sceneTransition.covered) item->phase = GROWTH_PHASE_CLOSE_MENU;
         break;
-    case 16:
+    case GROWTH_PHASE_CLOSE_MENU:
         challengeState->screenMode = 0;
         menuNumber.removeNow = TRUE;
         HIDE_GROUP(US_JP(49, 48)) = TRUE;
         HIDE_GROUP(MAP_GROUP_GROWTH_PAGE_ARROWS) = TRUE;
         item->timer = 50;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        item->phase = 17;
+        item->phase = GROWTH_PHASE_WAIT_FADE_IN_DONE;
         break;
-    case 17:
+    case GROWTH_PHASE_WAIT_FADE_IN_DONE:
         item->timer--;
-        if (sceneTransition.done) item->phase = 18;
+        if (sceneTransition.done) item->phase = GROWTH_PHASE_FINISH;
         break;
-    case 18:
+    case GROWTH_PHASE_FINISH:
         item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = GROWTH_PHASE_START;
         break;
     }
     finishCancelledItem(item);
@@ -332,15 +385,15 @@ void challenge_starMissionListTask(void) {
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
     u16 buttons;
     switch (item->phase) {
-    case 0:
+    case STAR_LIST_PHASE_SHOW:
         setStarListFlag(MENU_REQUEST_SHOW);
         item->timer = 12;
-        item->phase = 1;
+        item->phase = STAR_LIST_PHASE_WAIT;
         break;
-    case 1:
-        if (item->timer-- == 0) item->phase = 2;
+    case STAR_LIST_PHASE_WAIT:
+        if (item->timer-- == 0) item->phase = STAR_LIST_PHASE_BROWSE;
         break;
-    case 2:
+    case STAR_LIST_PHASE_BROWSE:
         buttons = repeatButtons();
         if (buttons & INPUT_BUTTON_LEFT) {
             menuWork->previousStarIndex = menuWork->starIndex;
@@ -379,12 +432,12 @@ void challenge_starMissionListTask(void) {
         if ((buttons & INPUT_BUTTON_UP) || (buttons & INPUT_BUTTON_DOWN)) {
             if (starMenuLastCells[menuWork->starMenuSize][1] != 0) {
                 setStarListFlag(MENU_REQUEST_RELOAD);
-                item->phase = 3;
+                item->phase = STAR_LIST_PHASE_RELOAD;
                 break;
             }
         } else if ((buttons & INPUT_BUTTON_LEFT) || (buttons & INPUT_BUTTON_RIGHT)) {
             setStarListFlag(MENU_REQUEST_RELOAD);
-            item->phase = 3;
+            item->phase = STAR_LIST_PHASE_RELOAD;
             break;
         }
         buttons = pressedButtons();
@@ -392,24 +445,24 @@ void challenge_starMissionListTask(void) {
             setStarListFlag(MENU_REQUEST_HIDE);
             item->timer = 12;
             sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
-            item->phase = 4;
+            item->phase = STAR_LIST_PHASE_HIDE_TIMER;
         } else if (buttons & INPUT_BUTTON_B) {
             setStarListFlag(MENU_REQUEST_HIDE);
             item->timer = 12;
             sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
-            item->phase = 4;
+            item->phase = STAR_LIST_PHASE_HIDE_TIMER;
         }
         break;
-    case 3:
-        item->phase = 2;
+    case STAR_LIST_PHASE_RELOAD:
+        item->phase = STAR_LIST_PHASE_BROWSE;
         break;
-    case 4:
-        if (item->timer-- == 0) item->phase = 5;
+    case STAR_LIST_PHASE_HIDE_TIMER:
+        if (item->timer-- == 0) item->phase = STAR_LIST_PHASE_FINISH;
         break;
-    case 5:
+    case STAR_LIST_PHASE_FINISH:
         item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = STAR_LIST_PHASE_SHOW;
         break;
     }
     finishCancelledItem(item);
@@ -423,7 +476,7 @@ void challenge_showPostGameGrowthTask(void) {
     s32 i;
 
     switch (cur->phase) {
-    case 0:
+    case POST_GAME_PHASE_START:
         challenge_findNewSuperstars();
         challenge_findNewlyEarnedStars();
         for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
@@ -435,18 +488,18 @@ void challenge_showPostGameGrowthTask(void) {
             }
         }
         if (menuWork->growthKind == CHALLENGE_GROWTH_NONE) {
-            cur->phase = 17;
+            cur->phase = POST_GAME_PHASE_FINISH;
         } else {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            cur->phase = 1;
+            cur->phase = POST_GAME_PHASE_WAIT_COVERED;
         }
         break;
-    case 1:
+    case POST_GAME_PHASE_WAIT_COVERED:
         if (sceneTransition.covered) {
-            cur->phase = 2;
+            cur->phase = POST_GAME_PHASE_OPEN_SCREEN;
         }
         break;
-    case 2:
+    case POST_GAME_PHASE_OPEN_SCREEN:
         challengeState->screenMode = 2;
         menuWork->growthPage = FALSE;
         menuWork->gridCharacter = 0;
@@ -465,15 +518,15 @@ void challenge_showPostGameGrowthTask(void) {
             menuWork->growthPage = TRUE;
         }
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        cur->phase = 3;
+        cur->phase = POST_GAME_PHASE_WAIT_FADE_IN;
         break;
-    case 3:
+    case POST_GAME_PHASE_WAIT_FADE_IN:
         cur->timer--;
         if (sceneTransition.done) {
-            cur->phase = 4;
+            cur->phase = POST_GAME_PHASE_SHOW_HEADER;
         }
         break;
-    case 4:
+    case POST_GAME_PHASE_SHOW_HEADER:
         cur->timer = 40;
         if (menuWork->growthKind == CHALLENGE_GROWTH_JOINED_AND_STARS) {
             menuNumber.unk3 = challengeState->difficulty;
@@ -518,25 +571,25 @@ void challenge_showPostGameGrowthTask(void) {
         } else {
             SHOW_GROUP(11) = TRUE;
         }
-        cur->phase = 5;
+        cur->phase = POST_GAME_PHASE_HEADER_WAIT;
         break;
-    case 5:
+    case POST_GAME_PHASE_HEADER_WAIT:
         if (cur->timer-- <= 0) {
             if (menuWork->growthKind == CHALLENGE_GROWTH_JOINED_AND_STARS) {
-                cur->phase = 6;
+                cur->phase = POST_GAME_PHASE_WAIT_PRESS;
             } else {
-                cur->phase = 8;
+                cur->phase = POST_GAME_PHASE_BROWSE;
             }
         }
         break;
-    case 6:
+    case POST_GAME_PHASE_WAIT_PRESS:
         if (pressedButtons() & INPUT_BUTTON_A) {
             cur->timer = 10;
             sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
-            cur->phase = 7;
+            cur->phase = POST_GAME_PHASE_HEADER_AFTER_PRESS;
         }
         break;
-    case 7:
+    case POST_GAME_PHASE_HEADER_AFTER_PRESS:
         if (cur->timer-- == 0) {
             menuWork->growthPage = TRUE;
             if (menuWork->someoneEarnedStar == TRUE) {
@@ -554,10 +607,10 @@ void challenge_showPostGameGrowthTask(void) {
                 largeMenuTable->flags[MENU_REQUEST_RELOAD][9] = TRUE;
                 largeMenuTable->flags[MENU_REQUEST_RELOAD][11] = TRUE;
             }
-            cur->phase = 8;
+            cur->phase = POST_GAME_PHASE_BROWSE;
         }
         break;
-    case 8:
+    case POST_GAME_PHASE_BROWSE:
         if (repeatButtons() & INPUT_BUTTON_LEFT) {
             menuWork->gridColumn--;
             if (menuWork->gridColumn == 0 && menuWork->gridRow == 0) {
@@ -608,11 +661,11 @@ void challenge_showPostGameGrowthTask(void) {
             } else {
                 largeMenuTable->flags[MENU_REQUEST_REFRESH][12] = TRUE;
             }
-            cur->phase = 9;
+            cur->phase = POST_GAME_PHASE_CURSOR_MOVED;
         } else if (pressedButtons() & INPUT_BUTTON_A) {
             if (menuWork->gridRow == 0 && menuWork->gridColumn == 5) {
                 sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
-                cur->phase = 12;
+                cur->phase = POST_GAME_PHASE_EXIT_GRID;
             } else if (challenge_isCharRecruited(recordsCharacterToCharID[menuWork->gridCharacter]) == TRUE) {
                 menuWork->previousStarIndex = 0;
                 menuWork->starIndex = 0;
@@ -620,7 +673,7 @@ void challenge_showPostGameGrowthTask(void) {
                 menuWork->starRow = 0;
                 menuWork->starMenuSize = starRecordMenuSizes[challenge_getVariantClass(recordsCharacterToCharID[menuWork->gridCharacter])];
                 sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, 0);
-                cur->phase = 10;
+                cur->phase = POST_GAME_PHASE_OPEN_STAR_LIST;
             } else {
                 sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
             }
@@ -633,47 +686,47 @@ void challenge_showPostGameGrowthTask(void) {
             } else {
                 largeMenuTable->flags[MENU_REQUEST_REFRESH][12] = TRUE;
             }
-            cur->phase = 9;
+            cur->phase = POST_GAME_PHASE_CURSOR_MOVED;
             sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         break;
-    case 9:
-        cur->phase = 8;
+    case POST_GAME_PHASE_CURSOR_MOVED:
+        cur->phase = POST_GAME_PHASE_BROWSE;
         break;
-    case 10:
+    case POST_GAME_PHASE_OPEN_STAR_LIST:
         child = (ChallengeTask *)insertSceneTask(challenge_starMissionListTask, 2);
-        child->phase = 0;
+        child->phase = STAR_LIST_PHASE_SHOW;
         cur->childResult = 0;
-        cur->phase = 11;
+        cur->phase = POST_GAME_PHASE_WAIT_STAR_LIST;
         break;
-    case 11:
+    case POST_GAME_PHASE_WAIT_STAR_LIST:
         if (cur->childResult == 1) {
-            cur->phase = 8;
+            cur->phase = POST_GAME_PHASE_BROWSE;
         }
         break;
-    case 12:
+    case POST_GAME_PHASE_EXIT_GRID:
         if (challengeState->isEndingScene == 0) {
             HIDE_GROUP(US_JP(59, 58)) = TRUE;
             HIDE_GROUP(US_JP(58, 57)) = TRUE;
             cur->timer = 40;
-            cur->phase = 13;
+            cur->phase = POST_GAME_PHASE_EXIT_TIMER;
         } else {
             cur->timer = 10;
-            cur->phase = 18;
+            cur->phase = POST_GAME_PHASE_ENDING_TIMER;
         }
         break;
-    case 13:
+    case POST_GAME_PHASE_EXIT_TIMER:
         if (cur->timer-- == 0) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            cur->phase = 14;
+            cur->phase = POST_GAME_PHASE_WAIT_FADE_OUT;
         }
         break;
-    case 14:
+    case POST_GAME_PHASE_WAIT_FADE_OUT:
         if (sceneTransition.covered) {
-            cur->phase = 15;
+            cur->phase = POST_GAME_PHASE_CLOSE_MENU;
         }
         break;
-    case 15:
+    case POST_GAME_PHASE_CLOSE_MENU:
         menuNumber.removeNow = TRUE;
         challengeState->screenMode = 0;
         if (challengeState->isEndingScene == 0) {
@@ -685,22 +738,22 @@ void challenge_showPostGameGrowthTask(void) {
         }
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
-        cur->phase = 16;
+        cur->phase = POST_GAME_PHASE_WAIT_FADE_IN_DONE;
         break;
-    case 16:
+    case POST_GAME_PHASE_WAIT_FADE_IN_DONE:
         cur->timer--;
         if (sceneTransition.done) {
-            cur->phase = 17;
+            cur->phase = POST_GAME_PHASE_FINISH;
         }
         break;
-    case 17:
+    case POST_GAME_PHASE_FINISH:
         cur->parent->childResult = 1;
         removeCurrentDrawingItem();
-        cur->phase = 0;
+        cur->phase = POST_GAME_PHASE_START;
         break;
-    case 18:
+    case POST_GAME_PHASE_ENDING_TIMER:
         if (cur->timer-- == 0) {
-            cur->phase = 17;
+            cur->phase = POST_GAME_PHASE_FINISH;
         }
         break;
     }

@@ -16,6 +16,18 @@ extern void mapObject_setState(s32 arg0, s32 arg1);
 extern void playMenuSound(s32 arg0);
 extern void *memcpy(void *dest, const void *src, size_t n);
 
+// Phases of challengeMap_warpTask.
+typedef enum ChallengeWarpPhase {
+    WARP_PHASE_START = 0,
+    WARP_PHASE_WAIT = 1,
+    WARP_PHASE_JUMP_IN = 2,
+    WARP_PHASE_PAUSE = 3,
+    WARP_PHASE_PLACE_AT_EXIT = 4,
+    WARP_PHASE_JUMP_OUT = 5,
+    WARP_PHASE_WAIT_LANDED = 6,
+    WARP_PHASE_FINISH = 7,
+} ChallengeWarpPhase;
+
 // Nodes at the two ends of the secret map's warps
 enum { NODE_WARP_A_END = 18, NODE_WARP_A = 48, NODE_TOY_FIELD = 50 };
 
@@ -24,19 +36,19 @@ void challengeMap_warpTask(void) {
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
     switch (item->phase) {
-        case 0:
+        case WARP_PHASE_START:
             item->timer = 1;
-            item->phase = 1;
+            item->phase = WARP_PHASE_WAIT;
             break;
-        case 1:
+        case WARP_PHASE_WAIT:
             if (item->timer-- != 0) {
                 break;
             }
             mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_JUMP_INTO_WARP);
             item->timer = 50;
-            item->phase = 2;
+            item->phase = WARP_PHASE_JUMP_IN;
             break;
-        case 2:
+        case WARP_PHASE_JUMP_IN:
             if (item->timer == 0xc) {
                 if (challengeState->currentNode == NODE_WARP_A_END) {
                     mapObject_setState(MAP_OBJECT_WARP_A, MAP_OBJECT_STATE_WARP_USE);
@@ -47,37 +59,37 @@ void challengeMap_warpTask(void) {
             if (item->timer-- == 0) {
                 playMenuSound(0xb);
             }
-            if (mapActor_hasLanded(0) == 1) {
+            if (mapActor_hasLanded(MAP_ACTOR_PLAYER) == 1) {
                 mapActor_setResult(MAP_ACTOR_PLAYER, 0);
-                item->phase = 3;
+                item->phase = WARP_PHASE_PAUSE;
             }
             break;
-        case 3:
-            item->phase = 4;
+        case WARP_PHASE_PAUSE:
+            item->phase = WARP_PHASE_PLACE_AT_EXIT;
             break;
-        case 4: {
+        case WARP_PHASE_PLACE_AT_EXIT: {
             Vec vec;
 
             if (challengeState->targetNode == NODE_WARP_A) {
-                memcpy(&vec, &challengeMapObjectPlacements[26].pos, sizeof(Vec));
+                memcpy(&vec, &challengeMapObjectPlacements[MAP_OBJECT_WARP_B].pos, sizeof(Vec));
                 PSVECScale(&vec, 0.5f, &vec);
                 mapActor_placeAt(MAP_ACTOR_PLAYER, &vec);
                 mapObject_setState(MAP_OBJECT_WARP_B, MAP_OBJECT_STATE_WARP_USE);
             } else {
-                memcpy(&vec, &challengeMapObjectPlacements[25].pos, sizeof(Vec));
+                memcpy(&vec, &challengeMapObjectPlacements[MAP_OBJECT_WARP_A].pos, sizeof(Vec));
                 PSVECScale(&vec, 0.5f, &vec);
                 mapActor_placeAt(MAP_ACTOR_PLAYER, &vec);
                 mapObject_setState(MAP_OBJECT_WARP_A, MAP_OBJECT_STATE_WARP_USE);
             }
-            item->phase = 5;
+            item->phase = WARP_PHASE_JUMP_OUT;
             break;
         }
-        case 5:
+        case WARP_PHASE_JUMP_OUT:
             mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_JUMP_OUT_OF_WARP);
-            item->phase = 6;
+            item->phase = WARP_PHASE_WAIT_LANDED;
             break;
-        case 6:
-            if (mapActor_hasLanded(0) == 1) {
+        case WARP_PHASE_WAIT_LANDED:
+            if (mapActor_hasLanded(MAP_ACTOR_PLAYER) == 1) {
                 mapActor_setResult(MAP_ACTOR_PLAYER, 0);
                 mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
                 if (challengeState->targetNode == NODE_WARP_A) {
@@ -87,19 +99,19 @@ void challengeMap_warpTask(void) {
                     challengeState->currentNode = NODE_WARP_A_END;
                     challengeState->targetNode = NODE_WARP_A_END;
                 }
-                item->phase = 7;
+                item->phase = WARP_PHASE_FINISH;
             }
             break;
-        case 7:
+        case WARP_PHASE_FINISH:
             item->parent->childResult = 1;
             removeCurrentDrawingItem();
-            item->phase = 0;
+            item->phase = WARP_PHASE_START;
             break;
     }
 
     if (menuWork->skipEvent == 1) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = WARP_PHASE_START;
     }
 }
