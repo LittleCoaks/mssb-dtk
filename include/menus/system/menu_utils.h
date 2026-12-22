@@ -20,4 +20,11 @@ int glyphStringWidth(u16 *s);
 int randomRange(int a, int b);
 u32 menuRandomNext(void);
 
+// Menu sound effect ids. menuFxVolumes is indexed by id - MENU_SFX_CURSOR.
+enum {
+    MENU_SFX_CURSOR = 0x1B7,
+    MENU_SFX_CONFIRM = 0x1B8,
+    MENU_SFX_CANCEL = 0x1B9,
+};
+
 #endif // !__MENUS_SYSTEM_MENU_UTILS_H_

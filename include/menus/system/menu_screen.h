@@ -39,4 +39,7 @@ typedef enum _MENU_ENTRY {
     /* 9 */ MENU_ENTRY_BOOT,             // cold boot: MENU_SCREEN_TITLE
 } MENU_ENTRY;
 
+// Frames of the scene change between menu screens (changeScene).
+#define MENU_SCENE_DURATION 6
+
 #endif // !__MENUS_SYSTEM_MENU_SCREEN_H_

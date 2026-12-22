@@ -11,6 +11,7 @@
 #include "main/sound/File_0x80062a94.h"
 #include "menus/system/menu_work_buffer.h"
 #include "menus/character_select/css_work.h"
+#include "menus/system/menu_utils.h"
 
 extern MenuCursors menuCursors;
 #define SQRT2_LINKAGE static
@@ -28,9 +29,6 @@ extern MenuCursors menuCursors;
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_main_menu
 #include "header_rep_data.h"
 #include "main/system/system_state.h"
-
-// changeScene duration, in frames, for every scene change from the main menu.
-#define MAIN_MENU_SCENE_DURATION 6
 
 // Tags for loadUIContainer and freeUIContainer.
 enum {
@@ -459,13 +457,6 @@ void mainMenuScreen(void) {
     }
 }
 
-// menuFxVolumes holds the volumes of these three sounds.
-enum {
-    MENU_SFX_CURSOR = 0x1B7,
-    MENU_SFX_CONFIRM = 0x1B8,
-    MENU_SFX_CANCEL = 0x1B9,
-};
-
 #define playMenuSfx(id) sndFXStartEx(id, menuFxVolumes[(id) - MENU_SFX_CURSOR], 0x3F, 0)
 
 #if VERSION >= VERSION_US
@@ -482,19 +473,19 @@ static inline void selectMode(void) {
     case MAIN_MENU_OPTION_MINIGAMES:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_MINIGAMES;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
-        changeScene(SCENE_TRANSITION_RANDOM_OUT, MAIN_MENU_SCENE_DURATION);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
         break;
     case MAIN_MENU_OPTION_TOY_FIELD:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_TOY_FIELD;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_TOY_FIELD;
-        changeScene(SCENE_TRANSITION_RANDOM_OUT, MAIN_MENU_SCENE_DURATION);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
         break;
     case MAIN_MENU_OPTION_PRACTICE:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_PRACTICE;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
         g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
         g_d_GameSettings.miniGameStadiumIndicator = 2;
-        changeScene(SCENE_TRANSITION_RANDOM_OUT, MAIN_MENU_SCENE_DURATION);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
         break;
     case MAIN_MENU_OPTION_OPTIONS:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_OPTIONS;
@@ -622,7 +613,7 @@ void mainMenu_update(void) {
         case MAIN_MENU_OPTION_EXHIBITION:
             fn_80021AC8();
             startTeamPanelTasks();
-            changeScene(SCENE_TRANSITION_FADE_OUT, MAIN_MENU_SCENE_DURATION);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_CHANGE_SCREEN;
             break;
         case MAIN_MENU_OPTION_TOY_FIELD:
@@ -633,20 +624,20 @@ void mainMenu_update(void) {
         case MAIN_MENU_OPTION_OPTIONS:
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            changeScene(SCENE_TRANSITION_FADE_OUT, MAIN_MENU_SCENE_DURATION);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_OPEN_OPTIONS;
             break;
         case MAIN_MENU_OPTION_RECORDS:
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            changeScene(SCENE_TRANSITION_FADE_OUT, MAIN_MENU_SCENE_DURATION);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_OPEN_RECORDS;
             break;
         case MAIN_MENU_OPTION_CHALLENGE:
             Static_Stats_Tables._4744[0x12] = 0;
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            changeScene(SCENE_TRANSITION_FADE_OUT, MAIN_MENU_SCENE_DURATION);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_CHANGE_SCREEN;
             break;
         }
@@ -658,7 +649,7 @@ void mainMenu_update(void) {
             Static_Stats_Tables.sceneAlive = 0;
             fn_80021AC8();
             startTeamPanelTasks();
-            changeScene(SCENE_TRANSITION_FADE_OUT, MAIN_MENU_SCENE_DURATION);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_CHANGE_SCREEN;
             break;
         case MAIN_MENU_OPTION_TOY_FIELD:
@@ -678,21 +669,21 @@ void mainMenu_update(void) {
             Static_Stats_Tables.sceneAlive = 0;
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            changeScene(SCENE_TRANSITION_FADE_OUT, MAIN_MENU_SCENE_DURATION);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_OPEN_OPTIONS;
             break;
         case MAIN_MENU_OPTION_DICTIONARY:
             Static_Stats_Tables.sceneAlive = 0;
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            changeScene(SCENE_TRANSITION_FADE_OUT, MAIN_MENU_SCENE_DURATION);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_OPEN_DICTIONARY;
             break;
         case MAIN_MENU_OPTION_RECORDS:
             Static_Stats_Tables.sceneAlive = 0;
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            changeScene(SCENE_TRANSITION_FADE_OUT, MAIN_MENU_SCENE_DURATION);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_OPEN_RECORDS;
             break;
         case MAIN_MENU_OPTION_CHALLENGE:
@@ -700,7 +691,7 @@ void mainMenu_update(void) {
             Static_Stats_Tables._4744[0x12] = 0;
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            changeScene(SCENE_TRANSITION_FADE_OUT, MAIN_MENU_SCENE_DURATION);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_CHANGE_SCREEN;
             break;
         }
@@ -797,13 +788,13 @@ void mainMenu_selectMode(void) {
     case MAIN_MENU_OPTION_MINIGAMES:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_MINIGAMES;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
-        changeScene(SCENE_TRANSITION_RANDOM_OUT, MAIN_MENU_SCENE_DURATION);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
         menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
         break;
     case MAIN_MENU_OPTION_TOY_FIELD:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_TOY_FIELD;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_TOY_FIELD;
-        changeScene(SCENE_TRANSITION_RANDOM_OUT, MAIN_MENU_SCENE_DURATION);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
         menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
         break;
     case MAIN_MENU_OPTION_PRACTICE:
@@ -811,7 +802,7 @@ void mainMenu_selectMode(void) {
         g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
         g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
         g_d_GameSettings.miniGameStadiumIndicator = 2;
-        changeScene(SCENE_TRANSITION_RANDOM_OUT, MAIN_MENU_SCENE_DURATION);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
         menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
         break;
     case MAIN_MENU_OPTION_OPTIONS:
