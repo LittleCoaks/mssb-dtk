@@ -60,8 +60,6 @@ typedef struct HudGaugeScene {
 // Frame at which the charge gauge is full.
 #define CHARGE_GAUGE_FULL_FRAME 106
 #define CHARGE_GAUGE_FULL_FRAME_F 106.0f
-// Frame of a team's port icon when the team is CPU-controlled. The port icon frames come before it.
-#define TEAM_PORT_ICON_CPU_FRAME_OFFSET 4
 
 // Texture state of one ball, strike or out light, passed to setUIPartTextureFromElement.
 typedef enum _BALL_STRIKE_OUT_LIGHT {
@@ -123,9 +121,9 @@ void matchHudDrawingControl(void) {
             insertSceneTask(draw_OnBaseChemLinks, 2);
         }
     }
-    if (g_MatchHudState[MATCH_HUD_STAR_CHANCE] == 1 && g_GameLogic.framesInGameStatus == 10) {
+    if (g_MatchHudState[MATCH_HUD_STAR_CHANCE] == HUD_OPEN_STATE_REQUESTED && g_GameLogic.framesInGameStatus == 10) {
         insertSceneTask(HUD_initStarChance, 2);
-        g_MatchHudState[MATCH_HUD_STAR_CHANCE] = 2;
+        g_MatchHudState[MATCH_HUD_STAR_CHANCE] = HUD_OPEN_STATE_OPENED;
     }
     if (g_MatchHudState[MATCH_HUD_AT_BAT_SHOWN] != 0 && g_MatchHudState[MATCH_HUD_AT_BAT_FADE_IN] < 0xFF) {
         if (g_MatchHudState[MATCH_HUD_AT_BAT_FADE_IN] < 0xF0) {

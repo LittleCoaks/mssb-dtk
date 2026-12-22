@@ -44,12 +44,26 @@ typedef struct HudScene {
     };
 } HudScene;
 
+// Why a scout mission progress panel is open, in HudScene.openReason.
+typedef enum _SCOUT_PROGRESS_REASON {
+    SCOUT_PROGRESS_REASON_MATCH,
+    SCOUT_PROGRESS_REASON_STAR_CHANCE_VS,
+    SCOUT_PROGRESS_REASON_MISSION_SUCCESS
+} SCOUT_PROGRESS_REASON;
+
 typedef struct HudEventTiming {
     /*0x0*/ s16 elementIndex;
     /*0x2*/ s16 frameThreshold;
     /*0x4*/ s16 holdFrames;
     /*0x6*/ s16 yOffset;
 } HudEventTiming; // size 0x8
+
+// The phase of an event banner, in HudScene.phase.
+typedef enum _EVENT_BANNER_PHASE {
+    EVENT_BANNER_PHASE_PLAYING_IN,
+    EVENT_BANNER_PHASE_HOLD,
+    EVENT_BANNER_PHASE_PLAYING_OUT
+} EVENT_BANNER_PHASE;
 
 
 // Largest score the HUD shows (two digits).
@@ -1607,7 +1621,7 @@ typedef struct HudDigitScene {
 #define REC_AT(scene, i, off) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i) + (off)].object)
 
 static inline BOOL hudRecordFinished(UIRecord* rec) {
-    return rec->animResult == 2 ? TRUE : FALSE;
+    return rec->animResult == UI_ANIM_ENDED ? TRUE : FALSE;
 }
 
 // .text:0x00096CA4 size:0x4A0 mapped:0x806D5D38
@@ -1746,7 +1760,7 @@ void inGameEventBanner_init(void) {
     }
     scene->frameCount = 0;
     scene->holdFrames = 0;
-    scene->phase = 0;
+    scene->phase = EVENT_BANNER_PHASE_PLAYING_IN;
     currentDrawingItem->func = inGameEventBanner_update;
 }
 
@@ -1763,7 +1777,7 @@ void inGameEventBanner_update(void) {
         goto remove;
     }
     if (scene->eventId == HUD_BANNER_HOME_RUN) {
-        if (REC(scene, 0)->animResult == 2) {
+        if (REC(scene, 0)->animResult == UI_ANIM_ENDED) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 insertSceneTask(toyFieldHud_runsScoredBannerInit, 2);
             }
@@ -1773,8 +1787,8 @@ void inGameEventBanner_update(void) {
             g_GameLogic.gameStatus != GAME_STATUS_DEFAULT && g_GameLogic.gameStatus != GAME_STATUS_HOMERUN_LAP) {
             goto remove;
         }
-    } else if (scene->phase == 2) {
-        if (REC(scene, 0)->animResult == 2 ||
+    } else if (scene->phase == EVENT_BANNER_PHASE_PLAYING_OUT) {
+        if (REC(scene, 0)->animResult == UI_ANIM_ENDED ||
             g_GameLogic.hudElementLoadingInd != 0) {
             goto remove;
         }
@@ -1782,22 +1796,22 @@ void inGameEventBanner_update(void) {
             g_GameLogic.gameStatus != GAME_STATUS_DEFAULT) {
             goto remove;
         }
-    } else if (scene->phase == 1) {
+    } else if (scene->phase == EVENT_BANNER_PHASE_HOLD) {
         if (g_GameLogic.hudElementLoadingInd != 0 ||
             (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL && g_GameLogic.gameStatus != GAME_STATUS_AT_BAT &&
             g_GameLogic.gameStatus != GAME_STATUS_DEFAULT)) {
             goto remove;
         }
     }
-    if (scene->phase == 0) {
+    if (scene->phase == EVENT_BANNER_PHASE_PLAYING_IN) {
         if ((REC(scene, 0)->frame >> 16) >= (u32)hudEventTimings[scene->eventId].frameThreshold) {
-            scene->phase = 1;
+            scene->phase = EVENT_BANNER_PHASE_HOLD;
             REC(scene, 0)->playMode = UI_PLAY_STOP;
         }
-    } else if (scene->phase == 1) {
+    } else if (scene->phase == EVENT_BANNER_PHASE_HOLD) {
         if (g_HudEventQueue.queue[0] != 0 || (g_d_GameSettings.exhibitionMatchInd == 0 && g_MatchHudState[MATCH_HUD_SCOUT_RESULT] != 0)) {
             REC(scene, 0)->playMode = UI_PLAY_FORWARD;
-            scene->phase = 2;
+            scene->phase = EVENT_BANNER_PHASE_PLAYING_OUT;
         } else {
             if (scene->holdFrames < 0xFFFE) {
                 scene->holdFrames++;
@@ -1806,7 +1820,7 @@ void inGameEventBanner_update(void) {
             }
             if (scene->holdFrames >= hudEventTimings[scene->eventId].holdFrames) {
                 REC(scene, 0)->playMode = UI_PLAY_FORWARD;
-                scene->phase = 2;
+                scene->phase = EVENT_BANNER_PHASE_PLAYING_OUT;
             }
         }
     }
@@ -1818,7 +1832,7 @@ void inGameEventBanner_update(void) {
     return;
 // The exits above share this block. Moving the checks into an inline helper changes the code.
 remove:
-    g_HudEventQueue.currentEvent = 0;
+    g_HudEventQueue.currentEvent = HUD_BANNER_NONE;
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
 }
@@ -2009,7 +2023,7 @@ void drawDiamondMiniMap_ongoing(void) {
                     REC(scene, idx)->pos.y = mapY;
                 }
                 base = runner->currentBase;
-                if (base >= 1 && base <= 3) {
+                if (base >= BASE_FIRST && base <= BASE_THIRD) {
                     REC_PREV_AT(scene, 9, base)->flags |= UI_FLAG_VISIBLE;
                 }
             }
@@ -2140,7 +2154,7 @@ void HUD_initStarChance(void) {
 void HUD_ongoingStarChance(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || REC(scene, 0)->animResult == 2) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || REC(scene, 0)->animResult == UI_ANIM_ENDED) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     }
@@ -2239,7 +2253,7 @@ void scoutMissionStart_init(void) {
 void scoutMissionStart_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || REC(scene, 0)->animResult == 2) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || REC(scene, 0)->animResult == UI_ANIM_ENDED) {
         insertSceneTask(scoutMissionBanner_init, 2);
         g_MatchHudState[MATCH_HUD_SCOUT_MISSION] = 0;
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -2291,11 +2305,11 @@ void scoutMissionProgress_init(void) {
     int achieved;
 
     if (g_MatchHudState[MATCH_HUD_SCOUT_RESULT] != 0) {
-        scene->openReason = 2;
+        scene->openReason = SCOUT_PROGRESS_REASON_MISSION_SUCCESS;
     } else if (g_GameLogic.gameStatus == GAME_STATUS_STAR_CHANCE_VS) {
-        scene->openReason = 1;
+        scene->openReason = SCOUT_PROGRESS_REASON_STAR_CHANCE_VS;
     } else {
-        scene->openReason = 0;
+        scene->openReason = SCOUT_PROGRESS_REASON_MATCH;
     }
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoutMissionProgressDescriptors);
     for (i = 0, shown = 0; i < PLAYERS_PER_TEAM; i++) {
@@ -2316,7 +2330,7 @@ void scoutMissionProgress_init(void) {
                     if (k < achieved) {
                         REC(scene, slot)->frame = US_JP(1, 60) << 16;
                     } else if (k < scoutState.entries[i].amount + achieved) {
-                        if (scene->openReason == 2) {
+                        if (scene->openReason == SCOUT_PROGRESS_REASON_MISSION_SUCCESS) {
                             REC(scene, slot)->frame = 40 << 16;
                         } else {
                             REC(scene, slot)->frame = US_JP(60, 1) << 16;
@@ -2351,18 +2365,18 @@ void scoutMissionProgress_update(void) {
             REC(scene, 4)->playMode = UI_PLAY_FORWARD;
             REC(scene, 5)->playMode = UI_PLAY_FORWARD;
         }
-        if (scene->openReason == 2) {
+        if (scene->openReason == SCOUT_PROGRESS_REASON_MISSION_SUCCESS) {
             if (g_MatchHudState[MATCH_HUD_SCOUT_RESULT] == 0) {
                 goto remove;
             }
-        } else if (scene->openReason != 0) {
+        } else if (scene->openReason != SCOUT_PROGRESS_REASON_MATCH) {
             if (g_GameLogic.gameStatus != GAME_STATUS_STAR_CHANCE_VS) {
                 goto remove;
             }
         } else if (g_MatchHudState[MATCH_HUD_SCOUT_MISSION] == 0) {
             goto remove;
         }
-        if (scene->openReason != 2) {
+        if (scene->openReason != SCOUT_PROGRESS_REASON_MISSION_SUCCESS) {
             for (i = 0; i < scene->rowCount; i++) {
                 for (k = 1; k <= 5; k++) {
                     if ((graphicsRelatedArray[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object->frame >> 16) > 40) {
@@ -2389,14 +2403,14 @@ void championshipHud_init(void) {
 void championshipHud_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_CHAMPIONSHIP || REC(scene, 0)->animResult == 2) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_CHAMPIONSHIP || REC(scene, 0)->animResult == UI_ANIM_ENDED) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     }
 }
 
 static inline int teamIconFrame(int team) {
-    return g_GameLogic.teamPort[team] + g_GameLogic.teamIsCPU[team] * 4;
+    return g_GameLogic.teamPort[team] + g_GameLogic.teamIsCPU[team] * TEAM_PORT_ICON_CPU_FRAME_OFFSET;
 }
 
 // .text:0x00094760 size:0x158 mapped:0x806D37F4
@@ -3046,19 +3060,19 @@ void ballLandingMarker_update(void) {
         } else {
             scene->frameCount = 0xFFFF;
         }
-        if (g_HudEventQueue.hudPopupCode != 0) {
+        if (g_HudEventQueue.hudPopupCode != HUD_POPUP_CODE_NONE) {
             if (g_Stats.replayInd != 0) {
-                g_HudEventQueue.hudPopupCode = 0;
+                g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_NONE;
                 return;
             }
             if (g_GameLogic.framesOfExitingToMenu != 0) {
-                g_HudEventQueue.hudPopupCode = 0;
+                g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_NONE;
                 return;
             }
             projectWorldToScreen(&x, &y, FALSE, g_Ball.ballPosition.x, -g_Ball.ballPosition.y,
                        g_Ball.ballPosition.z);
             switch (g_HudEventQueue.hudPopupCode) {
-            case 1:
+            case HUD_POPUP_CODE_PERFECT_PITCH:
                 if (scene->markerShown[0] == 0) {
                     REC(scene, 0)->frame = 0;
                     REC(scene, 0)->flags |= UI_FLAG_VISIBLE;
@@ -3090,9 +3104,9 @@ void ballLandingMarker_update(void) {
                     scene->markerShown[1] = 1;
                 }
                 break;
-            case 4:
+            case HUD_POPUP_CODE_BIG_PLAY:
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-                    g_HudEventQueue.hudPopupCode = 0;
+                    g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_NONE;
                     return;
                 }
                 if (scene->markerShown[2] == 0) {
@@ -3106,7 +3120,7 @@ void ballLandingMarker_update(void) {
                 break;
             }
             scene->frameCount = 0;
-            g_HudEventQueue.hudPopupCode = 0;
+            g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_NONE;
         } else {
             if (scene->markerShown[0] != 0 && hudRecordFinished(REC(scene, 0))) {
                 REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
