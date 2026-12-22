@@ -77,6 +77,14 @@ typedef struct _ChargeFadeNode {
 
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 
+// Two charge slots, one per batter side. Each slot uses one 16 byte row of the glow texture.
+#define CHARGE_SLOT_COUNT 2
+#define CHARGE_TEX_ROW_BYTES 16
+// Burst and pull values are fixed point, scaled by 100000.
+#define CHARGE_FIXED_POINT_SCALE 100000.0f
+// Frames the glow takes to fade out after the batter lets go.
+#define CHARGE_FADE_FRAMES 10
+
 extern u8 drawBufferIndex;
 extern void addDrawCallback(s32 arg0, void* arg1);
 extern AnimObject* getDrawingActorObject(void* model);
@@ -85,10 +93,10 @@ extern void setParticleGroupAlpha(u8 effectId, f32 value);
 
 void chargeTex_addTevStage(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
 
-static u8 chargeAlpha[2] = {0x50, 0x50};
+static u8 chargeAlpha[CHARGE_SLOT_COUNT] = {0x50, 0x50};
 static f32 chargeWaveFreq[3] = {18.849556f, 18.849556f, 37.699112f};
-static u8 chargeColor[2][3] = {{0xFF, 0xF7, 0x88}, {0xFF, 0xF7, 0x88}};
-static ChargeSlot chargeSlots[2] = {{-1}, {-1}};
+static u8 chargeColor[CHARGE_SLOT_COUNT][3] = {{0xFF, 0xF7, 0x88}, {0xFF, 0xF7, 0x88}};
+static ChargeSlot chargeSlots[CHARGE_SLOT_COUNT] = {{-1}, {-1}};
 static s32 chargeBurstSettings[3] = {250000, 150000, 4};
 static ChargeBurstParams chargeBurstParams = {
     0, 3, 30, 8000, {10, 20}, {1, 15}, {99000, 99800}, {-500, -899}, 255, 20, 10, -1
@@ -111,7 +119,7 @@ static s32 chargeCharacterParams[54][2] = {
     {150000, 250000}, {150000, 250000},
 };
 static f32 chargeThreshold = 95.0f;
-static ChargeGlowNode* chargeDrawItems[2] = {NULL, NULL};
+static ChargeGlowNode* chargeDrawItems[CHARGE_SLOT_COUNT] = {NULL, NULL};
 static ChargeGlowEntry chargeGlowEntries[2][2] = {
     {{0, chargeGlow_drawCallback}, {0, chargeGlow_drawCallback}},
     {{0, chargeGlow_drawCallback}, {0, chargeGlow_drawCallback}},
@@ -178,7 +186,7 @@ void chargeEffect_start(int actorIndex) {
     chargeSlots[slot].actorIndex = actorIndex;
     chargeSlots[slot].origin.x = actor->pos.x;
     chargeSlots[slot].origin.z = actor->pos.z;
-    chargeSlots[slot].origin.y = -(chargeCharacterParams[actor->charId][0] / 100000.0f);
+    chargeSlots[slot].origin.y = -(chargeCharacterParams[actor->charId][0] / CHARGE_FIXED_POINT_SCALE);
     memcpy(&chargeSlots[slot].pos, &chargeSlots[slot].origin, sizeof(VecXYZ));
     chargeSlots[slot].burstTimer = 0;
     setParticleGroupAlpha(getChargeEffectId(slot), 0.0f);
@@ -210,19 +218,19 @@ void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fu
         if (chargeSlots[slot].burstTimer-- == 0) {
             chargeSlots[slot].burstTimer = chargeBurstParams.startDelay[1];
             spawnChargeParticles(&chargeSlots[slot].origin, &chargeSlots[slot].pos, &chargeBurstParams,
-                        chargeBurstSettings[0] / 100000.0f, getChargeEffectId(slot));
+                        chargeBurstSettings[0] / CHARGE_FIXED_POINT_SCALE, getChargeEffectId(slot));
             actor->tevCallback = (void*)chargeTex_addTevStage;
         }
     }
     sin(charge * chargeWaveFreq[slot] / 100.0f);
     if (charge < 100.0f) {
         alpha = chargeAlpha[slot] * (0.5 * sin(charge * chargeWaveFreq[slot] / 100.0f) + 0.5);
-        row = slot * 16;
+        row = slot * CHARGE_TEX_ROW_BYTES;
         chargeTex_writeRow(chargeTexData, row, chargeColor[slot][0], chargeColor[slot][1], chargeColor[slot][2], alpha);
         chargeSlots[slot].phase = charge;
     } else {
         alpha = chargeAlpha[slot] * (0.5 * sin(release * chargeWaveFreq[slot] / 100.0f) + 0.5);
-        row = slot * 16;
+        row = slot * CHARGE_TEX_ROW_BYTES;
         chargeTex_writeRow(chargeTexData, row, chargeColor[slot][0], chargeColor[slot][1], chargeColor[slot][2], alpha);
         chargeSlots[slot].phase = release;
     }
@@ -252,7 +260,7 @@ void chargeEffect_end(int actorIndex, BOOL immediate) {
         node = (ChargeFadeNode*)insertSceneTask(chargeEffect_updateFade, currentDrawingItem->priority);
         node->actorIndex = actorIndex;
         node->alpha = chargeAlpha[slot] * (0.5 * sin(chargeWaveFreq[slot] * chargeSlots[slot].phase / 100.0f) + 0.5);
-        node->timer = 10;
+        node->timer = CHARGE_FADE_FRAMES;
     }
 }
 
@@ -273,10 +281,10 @@ void chargeEffect_updateFade(void) {
         chargeSlots[slot].actorIndex = -1;
         removeCurrentDrawingItem();
     }
-    row = slot * 16;
+    row = slot * CHARGE_TEX_ROW_BYTES;
     chargeTex_writeRow(chargeTexData, row, chargeColor[slot][0], chargeColor[slot][1], chargeColor[slot][2],
-                       node->alpha * node->timer / 10);
-    setParticleGroupAlpha(getChargeEffectId(slot), node->timer / 10.0f);
+                       node->alpha * node->timer / CHARGE_FADE_FRAMES);
+    setParticleGroupAlpha(getChargeEffectId(slot), node->timer / (f32)CHARGE_FADE_FRAMES);
 }
 
 // .text:0x000C0F8C size:0x78 mapped:0x80700020
@@ -313,7 +321,7 @@ void chargeTex_addTevStage(void* model, GXTevStageID* stage, GXTexCoordID* coord
 // +0x00 and the GB half at +0x20 of the tile.
 // .text:0x000C0D10 size:0xC8 mapped:0x806FFDA4
 void chargeTex_setRowColor(int row, u8 r, u8 g, u8 b, u8 a) {
-    row *= 16;
+    row *= CHARGE_TEX_ROW_BYTES;
     chargeTex_writeRow(chargeTexData, row, r, g, b, a);
 }
 
@@ -333,7 +341,7 @@ void chargeGlow_start(int slot) {
     node->frame = 0;
     node->actorIndex = chargeSlots[slot].actorIndex;
     node->stop = FALSE;
-    for (slot = 0; slot < 2; slot++) {
+    for (slot = 0; slot < CHARGE_SLOT_COUNT; slot++) {
         if (chargeDrawItems[slot] == NULL) {
             chargeDrawItems[slot] = node;
             node->slot = slot;
@@ -400,7 +408,7 @@ void chargeGlow_drawCallback(ChargeGlowEntry* entry) {
 // .text:0x000C0854 size:0x108 mapped:0x806FF8E8
 void chargeEffect_stopAll(void) {
     int i;
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < CHARGE_SLOT_COUNT; i++) {
         if (chargeDrawItems[i] != NULL) {
             chargeDrawItems[i]->stop = TRUE;
         }
