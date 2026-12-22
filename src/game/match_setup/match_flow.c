@@ -75,9 +75,13 @@ extern u8 starChanceProb;
 extern void freeSceneTransitionTexture(void);
 
 // Steps inside gameStatusStep, one set per gameStatus. Each value is the step number the code uses.
+// Lockout frames at the start of an at-bat, counted down in atBatScreen (set when a new at-bat or inning starts)
+#define AT_BAT_LOCKOUT_FRAMES 0x5A
+
 typedef enum _LOAD_GAME_STEP {
     LOAD_GAME_STEP_CAMERA = 0,  // GAME_STATUS_LOAD_GAME: set up the camera task
-    LOAD_GAME_STEP_STADIUM = 1, // draw the stadium, then start the start movie
+    LOAD_GAME_STEP_STADIUM = 1, // draw the stadium
+    LOAD_GAME_STEP_DONE = 2,    // any later step: SetGameStatus starts the start movie
 } LOAD_GAME_STEP;
 
 typedef enum _GAME_START_MOVIE_STEP {
@@ -294,7 +298,7 @@ void matchStartFadeIn(void) {
         break;
     case LOAD_GAME_STEP_STADIUM:
         insertSceneTask(drawStadium, 4);
-        g_GameLogic.gameStatusStep = 2;
+        g_GameLogic.gameStatusStep = LOAD_GAME_STEP_DONE;
         break;
     default:
         SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
@@ -318,7 +322,7 @@ void gameStartMovie_update(void) {
             if (state == GAME_START_MOVIE_STEP_RELOAD_FIELD) {
                 hugeAnimStruct._3082 = 1;
             }
-            if (state == GAME_START_MOVIE_STEP_RELOAD_FIELD || state >= 8 || g_GameLogic.framesInGameStatus_copy == 1) {
+            if (state == GAME_START_MOVIE_STEP_RELOAD_FIELD || state >= GAME_START_MOVIE_STEP_WAIT_FOR_SKIP || g_GameLogic.framesInGameStatus_copy == 1) {
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
                 if (g_GameLogic.framesInGameStatus_copy == 1) {
                     g_GameLogic.framesInGameStatus_copy = 0;
@@ -364,8 +368,8 @@ void gameStartMovie_update(void) {
         }
         break;
     case GAME_START_MOVIE_STEP_LOAD_FIELDERS:
-        for (i = 1; i < 10; i++) {
-            if (g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][i][1] == 1) {
+        for (i = 1; i <= PLAYERS_PER_TEAM; i++) {
+            if (g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][i][1] == FIELDING_POSITION_CATCHER) {
                 charID = inMemRoster[g_GameLogic.teamFielding]
                                         [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][i][0]]
                                             .stats.CharID;
@@ -438,7 +442,7 @@ void initNewInning(void) {
     g_BallsStrikesOuts.balls = 0;
     g_BallsStrikesOuts.pitcherChargedWithWalk = -1;
     g_BallsStrikesOuts.unused_21 = 0;
-    g_GameLogic.frameCountdownAtBeginningOfAtBatLockout = 0x5A;
+    g_GameLogic.frameCountdownAtBeginningOfAtBatLockout = AT_BAT_LOCKOUT_FRAMES;
     g_GameLogic.humanMvpInd = 0;
 }
 
@@ -481,7 +485,7 @@ void matchTransitionPrepareNextAB(void) {
         g_BallsStrikesOuts.unused_21 = 0;
         g_GameLogic.playersResetPending = 1;
         g_GameLogic.playersJustReset = 1;
-        g_GameLogic.frameCountdownAtBeginningOfAtBatLockout = 0x5A;
+        g_GameLogic.frameCountdownAtBeginningOfAtBatLockout = AT_BAT_LOCKOUT_FRAMES;
         g_GameLogic.pausesThisAtBat[0] = 0;
         g_GameLogic.pausesThisAtBat[1] = 0;
         if (g_Scores.atBatTransitionsThisInning < 0xFE) {
