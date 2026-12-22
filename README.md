@@ -71,7 +71,7 @@ Supported versions:
 | Version | Game | Build date | State |
 |---|---|---|---|
 | `GYQE01` | USA release. The main target and the default. | 2005-07-23 | fully matched |
-| `GYQJ01` | Japanese release | 2005-06-22 | linked from source except for two files ([docs/versions.md](docs/versions.md)) |
+| `GYQJ01` | Japanese release | 2005-06-22 | fully linked from source ([docs/versions.md](docs/versions.md)) |
 | `GYQP01` | European release | 2005-09-23 | splits and rebuilds; no source linked yet |
 | `US_DEMO` | USA and Europe demo | 2005-06-07 | the same |
 | `JP_DEMO` | Japanese demo | 2005-06-07 | the same |
