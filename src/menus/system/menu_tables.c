@@ -57,16 +57,6 @@ void fn_8000F8F4(void *item);
 
 // One 0x10-byte record of a source table that fills the 0x18-byte entries
 // of smallMenuTable / largeMenuTable.
-typedef struct MenuEntryDescriptor {
-    /* 0x00 */ MenuEntryUpdate update;
-    /* 0x04 */ s16 slot;
-    /* 0x06 */ s16 row;
-    /* 0x08 */ s16 group;
-    /* 0x0A */ s16 handle;
-    /* 0x0C */ s16 index;
-    /* 0x0E */ u8 _0E[2];
-} MenuEntryDescriptor;
-
 extern SmallMenuTable *smallMenuTable;
 extern LargeMenuTable *largeMenuTable;
 
@@ -116,8 +106,8 @@ static inline void clearTableEntry(MenuEntry *entry) {
     entry->row = 0;
     entry->group = 0;
     entry->handle = 0;
-    entry->_12 = 0;
-    entry->_14 = 0;
+    entry->alpha = 0;
+    entry->textChannel = 0;
 }
 
 // .text:0x00054474 size:0x3D0 mapped:0x80693508
@@ -142,7 +132,7 @@ void menuTables_reset(void) {
 
 // .text:0x00054354 size:0x120 mapped:0x806933E8
 void largeMenuTable_addEntries(void *srcv, s32 count) {
-    MenuEntryDescriptor *src = (MenuEntryDescriptor *)srcv;
+    MenuEntryDef *src = (MenuEntryDef *)srcv;
     s32 k;
 
     for (k = 0; k < count; k++) {
@@ -158,7 +148,7 @@ void largeMenuTable_addEntries(void *srcv, s32 count) {
 
 // .text:0x00054234 size:0x120 mapped:0x806932C8
 void smallMenuTable_addEntries(void *srcv, s32 count) {
-    MenuEntryDescriptor *src = (MenuEntryDescriptor *)srcv;
+    MenuEntryDef *src = (MenuEntryDef *)srcv;
     s32 k;
 
     for (k = 0; k < count; k++) {

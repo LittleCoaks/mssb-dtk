@@ -1575,7 +1575,7 @@ static inline void nodeSetFrame(TextGraphicsObject *node, u32 value) {
 }
 
 static inline s16 workTableLookup(void) {
-    return dictionaryEntryPageCounts[menuWork->selectedGroup + menuWork->_1976FE];
+    return dictionaryEntryPageCounts[menuWork->listCursorRow + menuWork->listFirstEntry];
 }
 
 static inline void copyRecordRankings(void) {
@@ -1585,15 +1585,15 @@ static inline void copyRecordRankings(void) {
     for (i = 0; i < 7; i++) {
         if (i == 6) {
             for (j = 0; j < 5; j++) {
-                copyLastScore(i, j);
+                copyGrandPrixRanking(i, j);
             }
         } else {
             for (j = 0; j < 5; j++) {
-                copyMappedScore(i, j);
+                copyMinigameRanking(i, j);
             }
         }
     }
-    copyOverallRecords();
+    copyToyFieldRanking();
 }
 
 // .text:0x000587F8 size:0xFA4 mapped:0x8069788C
@@ -1606,8 +1606,8 @@ void records_debugMenuTask(void) {
 
     switch ((s8)ITEM_STATE(item)) {
     case 0:
-        menuWork->_1976A4 = 0;
-        menuWork->debugSelection = 0;
+        menuWork->debugSubMenuCursor = 0;
+        menuWork->debugMenuCursor = 0;
         ITEM_STATE(item) = 1;
         break;
     case 1:
@@ -1616,56 +1616,56 @@ void records_debugMenuTask(void) {
             fn_2_1FF10(i);
             switch (i) {
             case 0:
-                if (menuWork->debugSelection == i) {
+                if (menuWork->debugMenuCursor == i) {
                     if ((recordsButtons() & INPUT_BUTTON_A) || g_PadInput[0].substickY > 50) {
                         ITEM_STATE(item) = 4;
                     }
                 }
                 break;
             case 1:
-                if (menuWork->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
-                    superstarFlagsPtr->_F4 ^= 1;
+                if (menuWork->debugMenuCursor == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
+                    superstarFlagsPtr->bowserUnlocked ^= 1;
                     records_refreshTrophies();
                 }
                 break;
             case 2:
-                if (menuWork->debugSelection == i) {
+                if (menuWork->debugMenuCursor == i) {
                     if (recordsButtons() & INPUT_BUTTON_LEFT) {
                         for (i = 0; i < 32; i++) {
-                            savedRecords->_400[i] = (savedRecords->_400[i] + 3) % 4;
+                            savedRecords->grandPrixBestPlace[i] = (savedRecords->grandPrixBestPlace[i] + 3) % 4;
                         }
                     } else if (recordsButtons() & INPUT_BUTTON_RIGHT) {
                         for (i = 0; i < 32; i++) {
-                            savedRecords->_400[i] = (savedRecords->_400[i] + 1) % 4;
+                            savedRecords->grandPrixBestPlace[i] = (savedRecords->grandPrixBestPlace[i] + 1) % 4;
                         }
                     }
                 }
                 if (recordsButtons() & INPUT_TRIGGER_R) {
                     for (i = 0; i < 32; i++) {
-                        savedRecords->characters[i]._13 = 70;
+                        savedRecords->grandPrixBest[i].points = 70;
                     }
                 }
                 if (recordsButtons() & INPUT_TRIGGER_L) {
                     for (i = 0; i < 32; i++) {
-                        savedRecords->characters[i]._13 = 0;
+                        savedRecords->grandPrixBest[i].points = 0;
                     }
                 }
                 break;
             case 3:
-                if (menuWork->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
+                if (menuWork->debugMenuCursor == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
                     menuWork->_19785E = (menuWork->_19785E + 1) % 5;
                     records_refreshTrophies();
                 }
                 break;
             case 4:
-                if (menuWork->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
+                if (menuWork->debugMenuCursor == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
                     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-                        characterFlags->flags[i] = (characterFlags->flags[i] + 1) % 2;
+                        characterFlags->wasMvp[i] = (characterFlags->wasMvp[i] + 1) % 2;
                     }
                 }
                 break;
             case 5:
-                if (menuWork->debugSelection == i) {
+                if (menuWork->debugMenuCursor == i) {
                     if (recordsButtons() & INPUT_BUTTON_LEFT) {
                         settings->_12 = (settings->_12 + 2) % 3;
                         records_refreshTrophies();
@@ -1676,14 +1676,14 @@ void records_debugMenuTask(void) {
                 }
                 break;
             case 6:
-                if (menuWork->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
+                if (menuWork->debugMenuCursor == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
                     menuWork->showSampleRecords ^= 1;
                     records_refreshTrophies();
                     copyRecordRankings();
                 }
                 break;
             case 7:
-                if (menuWork->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
+                if (menuWork->debugMenuCursor == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
                     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
                         idx = recordsCharacterToCharID[i];
                         superstarFlagsPtr->starUnlocked[idx] = (superstarFlagsPtr->starUnlocked[idx] + 1) % 2;
@@ -1707,31 +1707,31 @@ void records_debugMenuTask(void) {
 
 // .text:0x0005853C size:0x2BC mapped:0x806975D0
 void records_loadSelectedGrandPrixRecord(void) {
-    s32 i = menuWork->selectedCharacter;
+    s32 i = menuWork->gridCharacter;
     s32 j;
 
     for (j = 0; j < 6; j++) {
-        menuWork->character.values[j] = savedRecords->characters[i].values[j];
-        menuWork->character.flags[j] = savedRecords->characters[i].flags[j];
+        menuWork->grandPrixRecord.minigameScores[j] = savedRecords->grandPrixBest[i].minigameScores[j];
+        menuWork->grandPrixRecord.minigameOrder[j] = savedRecords->grandPrixBest[i].minigameOrder[j];
     }
-    menuWork->character._13 = savedRecords->characters[i]._13;
-    menuWork->character._14 = savedRecords->characters[i]._14;
-    menuWork->character._12 = savedRecords->characters[i]._12;
-    fn_8006C2B4(menuWork->summary, &menuWork->character);
-    memcpy(&menuWork->original, &menuWork->character, sizeof(CharacterRecord));
-    memcpy(menuWork->originalSummary, menuWork->summary, sizeof(menuWork->summary));
-    menuWork->character.values[0] = menuWork->original.values[0];
-    menuWork->character.values[1] = menuWork->original.values[1];
-    menuWork->character.values[2] = menuWork->original.values[3];
-    menuWork->character.values[3] = menuWork->original.values[4];
-    menuWork->character.values[4] = menuWork->original.values[2];
-    menuWork->character.values[5] = menuWork->original.values[5];
-    menuWork->summary[0] = menuWork->originalSummary[0];
-    menuWork->summary[1] = menuWork->originalSummary[1];
-    menuWork->summary[2] = menuWork->originalSummary[3];
-    menuWork->summary[3] = menuWork->originalSummary[4];
-    menuWork->summary[4] = menuWork->originalSummary[2];
-    menuWork->summary[5] = menuWork->originalSummary[5];
+    menuWork->grandPrixRecord.points = savedRecords->grandPrixBest[i].points;
+    menuWork->grandPrixRecord.charID = savedRecords->grandPrixBest[i].charID;
+    menuWork->grandPrixRecord.place = savedRecords->grandPrixBest[i].place;
+    fn_8006C2B4(menuWork->grandPrixScores, &menuWork->grandPrixRecord);
+    memcpy(&menuWork->originalGrandPrixRecord, &menuWork->grandPrixRecord, sizeof(GrandPrixRecord));
+    memcpy(menuWork->originalGrandPrixScores, menuWork->grandPrixScores, sizeof(menuWork->grandPrixScores));
+    menuWork->grandPrixRecord.minigameScores[0] = menuWork->originalGrandPrixRecord.minigameScores[0];
+    menuWork->grandPrixRecord.minigameScores[1] = menuWork->originalGrandPrixRecord.minigameScores[1];
+    menuWork->grandPrixRecord.minigameScores[2] = menuWork->originalGrandPrixRecord.minigameScores[3];
+    menuWork->grandPrixRecord.minigameScores[3] = menuWork->originalGrandPrixRecord.minigameScores[4];
+    menuWork->grandPrixRecord.minigameScores[4] = menuWork->originalGrandPrixRecord.minigameScores[2];
+    menuWork->grandPrixRecord.minigameScores[5] = menuWork->originalGrandPrixRecord.minigameScores[5];
+    menuWork->grandPrixScores[0] = menuWork->originalGrandPrixScores[0];
+    menuWork->grandPrixScores[1] = menuWork->originalGrandPrixScores[1];
+    menuWork->grandPrixScores[2] = menuWork->originalGrandPrixScores[3];
+    menuWork->grandPrixScores[3] = menuWork->originalGrandPrixScores[4];
+    menuWork->grandPrixScores[4] = menuWork->originalGrandPrixScores[2];
+    menuWork->grandPrixScores[5] = menuWork->originalGrandPrixScores[5];
 }
 
 // .text:0x00058510 size:0x2C mapped:0x806975A4
@@ -1888,7 +1888,7 @@ void dictionary_updateListRowPanel(TextScene *scene, TextHandleRec *rec) {
         rec->state = 3;
         break;
     case 3: {
-        s32 selected = menuWork->selectedGroup;
+        s32 selected = menuWork->listCursorRow;
         if (selected == rec->unkA) {
             if ((nodeFrame(nodeOf(scene, rec)) >> 16) >= 0x14) {
                 nodeSetFrame(nodeOf(scene, rec), 0x140000);
@@ -1905,7 +1905,7 @@ void dictionary_updateListRowPanel(TextScene *scene, TextHandleRec *rec) {
         break;
     }
     case 0x25: {
-        s32 selected = menuWork->selectedGroup;
+        s32 selected = menuWork->listCursorRow;
         if (selected == rec->unkA) {
             nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
             if ((nodeFrame(nodeOf(scene, rec)) >> 16) >= 0x14) {
