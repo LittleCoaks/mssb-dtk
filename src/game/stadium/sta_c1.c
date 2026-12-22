@@ -415,8 +415,8 @@ void loadBowserCastle(void** files) {
     ((CastleObj*)o)->type = CASTLE_OBJ_LAVA;
     o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[0];
     o->triangles = NULL;
-    o->callback = (StadiumObjectCallback)bowserCastle_animateLava;
-    o->func = NULL;
+    o->update = (StadiumObjectCallback)bowserCastle_animateLava;
+    o->onHit = NULL;
     o->isVisible = 1;
     o->hasCollision = o->isVisible && o->triangles != NULL;
     ((Control*)o)->type = 0;
@@ -436,8 +436,8 @@ void loadBowserCastle(void** files) {
     ((CastleObj*)o)->type = CASTLE_OBJ_MORPHING_LAVA;
     o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[1];
     o->triangles = NULL;
-    o->callback = (StadiumObjectCallback)bowserCastle_animateMorphingLava;
-    o->func = NULL;
+    o->update = (StadiumObjectCallback)bowserCastle_animateMorphingLava;
+    o->onHit = NULL;
     o->isVisible = 1;
     o->hasCollision = o->isVisible && o->triangles != NULL;
     ((Control*)o)->type = 0;
@@ -471,8 +471,8 @@ void loadBowserCastle(void** files) {
             entry->type = thwompPlacements[j].type;
             o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[2];
             o->triangles = files[ids[7]];
-            o->callback = (StadiumObjectCallback)thwomp_slamControl;
-            o->func = (StadiumBallHitCallback)thwomp_ballHit;
+            o->update = (StadiumObjectCallback)thwomp_slamControl;
+            o->onHit = (StadiumBallHitCallback)thwomp_ballHit;
             o->isVisible = thwompPlacements[j].visible;
             o->hasCollision = o->isVisible && o->triangles != NULL;
             ((Control*)o)->type = 0;
@@ -515,8 +515,8 @@ void loadBowserCastle(void** files) {
             entry->type = castleFireballSpawners[j].type;
             o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[j + 3];
             o->triangles = NULL;
-            o->callback = (StadiumObjectCallback)castleFireball_update;
-            o->func = NULL;
+            o->update = (StadiumObjectCallback)castleFireball_update;
+            o->onHit = NULL;
             o->isVisible = castleFireballSpawners[j].visible;
             o->hasCollision = o->isVisible && o->triangles != NULL;
             entry->fire.launchTimer = rng(240) + 1;
@@ -571,8 +571,8 @@ void loadBowserCastle(void** files) {
                 o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[groundPadActor];
                 o->triangles = files[ids[9]];
             }
-            o->callback = NULL;
-            o->func = (StadiumBallHitCallback)castleStarPad_ballHit;
+            o->update = NULL;
+            o->onHit = (StadiumBallHitCallback)castleStarPad_ballHit;
             o->isVisible = castleStarPadPlacements[j].visible;
             o->hasCollision = o->isVisible && o->triangles != NULL;
             ((Control*)o)->type = 0;
@@ -596,8 +596,8 @@ void loadBowserCastle(void** files) {
             ((CastleObj*)o)->type = CASTLE_OBJ_LAVA;
             o->model = NULL;
             o->triangles = NULL;
-            o->callback = NULL;
-            o->func = NULL;
+            o->update = NULL;
+            o->onHit = NULL;
             o->isVisible = 0;
             o->hasCollision = 0;
             o->fadeByDepth = 0;
@@ -638,7 +638,7 @@ void bowserCastle_buildBoundingBoxes(void) {
     if (stadiumObjectCollision.hazardBoxes == NULL) {
         stadiumObjectCollision.hazardBoxes = (VecSrcDst*)_OSAllocFromHeap(4, size);
         stadiumObjectCollision.boxObjectCounts = (s32*)(stadiumObjectCollision.hazardBoxes + stadiumObjectCollision.objectCount);
-        stadiumObjectCollision.boxObjectIndices = (f32*)(stadiumObjectCollision.boxObjectCounts + stadiumObjectCollision.objectCount);
+        stadiumObjectCollision.boxObjectIndices = (s32*)(stadiumObjectCollision.boxObjectCounts + stadiumObjectCollision.objectCount);
         stadiumObjectCollision.boxObjectStarts = (u16*)(stadiumObjectCollision.boxObjectIndices + stadiumObjectCollision.objectCount);
     }
     memset(stadiumObjectCollision.hazardBoxes, 0, size);
@@ -677,7 +677,7 @@ void bowserCastle_buildThwompBoundingBoxes(s32* idx, s32* count) {
         for (j = 0; j < CASTLE_PLACEMENT_COUNT; j++) {
             if (i == thwompPlacements[j].group && thwompPlacements[j].type != CASTLE_OBJ_END) {
                 if (stadiumObjectCollision.objects[j + castleFirstThwomp].hasCollision) {
-                    ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = j + castleFirstThwomp;
+                    stadiumObjectCollision.boxObjectIndices[off] = j + castleFirstThwomp;
                     off++;
                     stadiumObjectCollision.boxObjectCounts[*idx]++;
                     obj = &stadiumObjectCollision.objects[j + castleFirstThwomp];
@@ -905,7 +905,7 @@ void bowserCastle_buildFireballBoundingBoxes(s32* idx, s32* count) {
         for (j = 0; j < CASTLE_PLACEMENT_COUNT; j++) {
             if (i == castleFireballSpawners[j].group && castleFireballSpawners[j].type != CASTLE_OBJ_END) {
                 if (stadiumObjectCollision.objects[*count].hasCollision) {
-                    ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = *count;
+                    stadiumObjectCollision.boxObjectIndices[off] = *count;
                     off++;
                     stadiumObjectCollision.boxObjectCounts[*idx]++;
                     obj = &stadiumObjectCollision.objects[*count];
@@ -1481,7 +1481,7 @@ void bowserCastle_buildStarPadBoundingBoxes(s32* idx, s32* count) {
         for (j = 0; j < CASTLE_PLACEMENT_COUNT; j++) {
             if (i == castleStarPadPlacements[j].group && castleStarPadPlacements[j].type != CASTLE_OBJ_END) {
                 if (stadiumObjectCollision.objects[j + castleFirstStarPad].hasCollision) {
-                    ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = j + castleFirstStarPad;
+                    stadiumObjectCollision.boxObjectIndices[off] = j + castleFirstStarPad;
                     off++;
                     stadiumObjectCollision.boxObjectCounts[*idx]++;
                     obj = &stadiumObjectCollision.objects[j + castleFirstStarPad];

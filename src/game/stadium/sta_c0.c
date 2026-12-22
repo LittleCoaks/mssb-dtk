@@ -199,8 +199,8 @@ void loadMarioStadium(void** files) {
     prop->variant = MARIO_OBJ_BOAT;
     object->model = (StadiumModel*)&MARIO_ACTORS->entries[1];
     object->triangles = NULL;
-    object->callback = (StadiumObjectCallback)marioStadium_updateBoat;
-    object->func = NULL;
+    object->update = (StadiumObjectCallback)marioStadium_updateBoat;
+    object->onHit = NULL;
     object->isVisible = TRUE;
     object->hasCollision = object->isVisible && object->triangles != NULL;
     ((Control*)object)->type = 0;
@@ -220,8 +220,8 @@ void loadMarioStadium(void** files) {
     prop->variant = MARIO_OBJ_NONE;
     object->model = (StadiumModel*)&MARIO_ACTORS->entries[0];
     object->triangles = NULL;
-    object->callback = (StadiumObjectCallback)marioStadium_updateSea;
-    object->func = NULL;
+    object->update = (StadiumObjectCallback)marioStadium_updateSea;
+    object->onHit = NULL;
     object->isVisible = TRUE;
     object->hasCollision = object->isVisible && object->triangles != NULL;
     ((Control*)object)->type = 0;
@@ -253,8 +253,8 @@ void loadMarioStadium(void** files) {
         prop->animOffset = i * 100;
         object->model = (StadiumModel*)&MARIO_ACTORS->entries[i + 2];
         object->triangles = NULL;
-        object->callback = (StadiumObjectCallback)marioStadium_updatePalmTree;
-        object->func = NULL;
+        object->update = (StadiumObjectCallback)marioStadium_updatePalmTree;
+        object->onHit = NULL;
         object->isVisible = TRUE;
         object->hasCollision = object->isVisible && object->triangles != NULL;
         ((Control*)object)->type = 0;
@@ -277,8 +277,8 @@ void loadMarioStadium(void** files) {
         prop->type = MARIO_OBJ_LIGHT;
         object->model = (StadiumModel*)&MARIO_ACTORS->entries[slot];
         object->triangles = NULL;
-        object->callback = NULL;
-        object->func = NULL;
+        object->update = NULL;
+        object->onHit = NULL;
         object->isVisible = TRUE;
         object->hasCollision = object->isVisible && object->triangles != NULL;
         ((Control*)object)->type = 0;
@@ -379,8 +379,8 @@ void loadMarioStadium(void** files) {
             prop->variant = MARIO_OBJ_NONE;
             object->model = NULL;
             object->triangles = NULL;
-            object->callback = NULL;
-            object->func = NULL;
+            object->update = NULL;
+            object->onHit = NULL;
             object->isVisible = FALSE;
             object->hasCollision = 0;
             object->fadeByDepth = FALSE;

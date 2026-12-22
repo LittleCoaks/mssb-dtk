@@ -317,13 +317,13 @@ void loadDKJungle(void** files) {
                 break;
             }
             barrel = (DKJungleBarrel*)entry;
-            barrel->_9D[0] = DK_OBJ_BARREL;
+            barrel->type = DK_OBJ_BARREL;
             obj->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstActor + i];
             barrel->actorIndices[0] = firstActor + i;
             barrel->actorIndices[1] = breakingBarrelActor;
             obj->triangles = files[ids[9]];
-            obj->callback = NULL;
-            obj->func = (int (*)(int, int, void*))dkBarrelOnHitByBall;
+            obj->update = NULL;
+            obj->onHit = (int (*)(int, int, void*))dkBarrelOnHitByBall;
             obj->hasCollision = obj->isVisible && obj->triangles != NULL;
             barrel->index = i;
             barrel->objectIndex = objIdx;
@@ -355,7 +355,7 @@ void loadDKJungle(void** files) {
             break;
         }
         cannon = (DKJungleCannon*)entry;
-        cannon->_9D[0] = DK_OBJ_CANNON;
+        cannon->type = DK_OBJ_CANNON;
         cannon->index = i;
         cannon->objectIndex = objIdx;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
@@ -367,8 +367,8 @@ void loadDKJungle(void** files) {
         cannon->mode = DK_CANNON_IDLE;
         obj->model = (StadiumModel*)getJungleActor(cannonActor);
         obj->triangles = files[ids[10]];
-        obj->callback = dkJungleBarrelCannonUpdate;
-        obj->func = (int (*)(int, int, void*))dkCannonOnHitByBall;
+        obj->update = dkJungleBarrelCannonUpdate;
+        obj->onHit = (int (*)(int, int, void*))dkCannonOnHitByBall;
         obj->isVisible = 1;
         obj->hasCollision = obj->isVisible && obj->triangles != NULL;
         dkCannonReset(cannon);
@@ -398,11 +398,11 @@ void loadDKJungle(void** files) {
                 break;
             }
             klaptrap = (DKJungleKlaptrap*)entry;
-            klaptrap->_9D[0] = DK_OBJ_KLAPTRAP;
+            klaptrap->type = DK_OBJ_KLAPTRAP;
             obj->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstKlaptrapActor + i];
             obj->triangles = files[ids[11]];
-            obj->callback = dkKlaptrapUpdate;
-            obj->func = (int (*)(int, int, void*))dkKlaptrapOnHitByBall;
+            obj->update = dkKlaptrapUpdate;
+            obj->onHit = (int (*)(int, int, void*))dkKlaptrapOnHitByBall;
             obj->isVisible = 1;
             obj->hasCollision = obj->isVisible && obj->triangles != NULL;
             klaptrap->index = i;
@@ -420,11 +420,11 @@ void loadDKJungle(void** files) {
         insertSceneTask(dkKlaptrapAttachedTask, 0x6001);
     }
 
-    entry->_9D[0] = DK_OBJ_UPPER_SURFACE;
+    entry->type = DK_OBJ_UPPER_SURFACE;
     obj->model = (StadiumModel*)getJungleActor(actorIdx);
     obj->triangles = NULL;
-    obj->callback = NULL;
-    obj->func = NULL;
+    obj->update = NULL;
+    obj->onHit = NULL;
     obj->isVisible = 1;
     obj->hasCollision = obj->isVisible && obj->triangles != NULL;
     ((Control*)obj)->type = 0;
@@ -439,11 +439,11 @@ void loadDKJungle(void** files) {
     obj->drawPass = 1;
     lowerSurfaceObj = objIdx + 1;
 
-    obj[1]._9D[0] = DK_OBJ_LOWER_SURFACE;
+    obj[1].type = DK_OBJ_LOWER_SURFACE;
     obj[1].model = (StadiumModel*)getJungleActor(lowerSurfaceActor);
     obj[1].triangles = NULL;
-    obj[1].callback = NULL;
-    obj[1].func = NULL;
+    obj[1].update = NULL;
+    obj[1].onHit = NULL;
     obj[1].isVisible = 1;
     obj[1].hasCollision = obj[1].isVisible && obj[1].triangles != NULL;
     ((Control*)&obj[1])->type = 0;
@@ -459,11 +459,11 @@ void loadDKJungle(void** files) {
     obj[1].drawPass = 1;
     insertSceneTask(dkJungle_distortionTask, 5);
 
-    obj[2]._9D[0] = DK_OBJ_BACKGROUND;
+    obj[2].type = DK_OBJ_BACKGROUND;
     obj[2].model = (StadiumModel*)getJungleActor(actorIdx + 3);
     obj[2].triangles = NULL;
-    obj[2].callback = NULL;
-    obj[2].func = NULL;
+    obj[2].update = NULL;
+    obj[2].onHit = NULL;
     obj[2].isVisible = 1;
     obj[2].hasCollision = obj[2].isVisible && obj[2].triangles != NULL;
     ((Control*)&obj[2])->type = 0;
@@ -486,11 +486,11 @@ void loadDKJungle(void** files) {
     objIdx += 3;
     if (stadiumObjectCollision.objectCount > objIdx) {
         for (i = objIdx; i < stadiumObjectCollision.objectCount; i++) {
-            entry->_9D[0] = DK_OBJ_BARREL;
+            entry->type = DK_OBJ_BARREL;
             obj->model = NULL;
             obj->triangles = NULL;
-            obj->callback = NULL;
-            obj->func = NULL;
+            obj->update = NULL;
+            obj->onHit = NULL;
             obj->isVisible = 0;
             obj->hasCollision = 0;
             obj->fadeByDepth = 0;
@@ -527,7 +527,7 @@ void dkJungle_buildBoundingBoxes(void) {
     if (stadiumObjectCollision.hazardBoxes == NULL) {
         stadiumObjectCollision.hazardBoxes = _OSAllocFromHeap(4, size);
         stadiumObjectCollision.boxObjectCounts = (s32*)(stadiumObjectCollision.hazardBoxes + stadiumObjectCollision.objectCount);
-        stadiumObjectCollision.boxObjectIndices = (f32*)(stadiumObjectCollision.boxObjectCounts + stadiumObjectCollision.objectCount);
+        stadiumObjectCollision.boxObjectIndices = (s32*)(stadiumObjectCollision.boxObjectCounts + stadiumObjectCollision.objectCount);
         stadiumObjectCollision.boxObjectStarts =
             (u16*)(stadiumObjectCollision.boxObjectIndices + stadiumObjectCollision.objectCount);
     }
@@ -563,7 +563,7 @@ void dkJungle_buildBarrelBoundingBox(s32* box) {
     stadiumObjectCollision.boxObjectStarts[*box] = start;
     slot = start;
     for (i = 0; i < barrelObjCount; i++) {
-        ((s32*)stadiumObjectCollision.boxObjectIndices)[slot] = firstBarrelObj + i;
+        stadiumObjectCollision.boxObjectIndices[slot] = firstBarrelObj + i;
         slot++;
         stadiumObjectCollision.boxObjectCounts[*box]++;
     }
@@ -601,12 +601,12 @@ void dkJungle_buildCannonBoundingBoxes(s32* box) {
         slot = stadiumObjectCollision.boxObjectStarts[boxIdx - 1] + stadiumObjectCollision.boxObjectCounts[boxIdx - 1];
         stadiumObjectCollision.boxObjectStarts[boxIdx] = slot;
         objIdx = firstCannonObj + i;
-        ((s32*)stadiumObjectCollision.boxObjectIndices)[slot] = objIdx;
+        stadiumObjectCollision.boxObjectIndices[slot] = objIdx;
         stadiumObjectCollision.boxObjectCounts[*box]++;
         obj = stadiumObjectCollision.objects + objIdx;
         mesh = (StadiumMeshData*)obj->triangles;
         ctrl.ctrl.type = 0;
-        launcher = &barrelLauncherDataStruct[obj->_9C];
+        launcher = &barrelLauncherDataStruct[obj->index];
         CTRLSetTranslation(&ctrl.ctrl, launcher->pos.x, -launcher->pos.y, launcher->pos.z);
         CTRLSetScale(&ctrl.ctrl, 1.5f, 1.5f, 1.5f);
         CTRLBuildMatrix(&ctrl.ctrl, mtx);
@@ -636,13 +636,13 @@ void dkJungle_buildKlaptrapBoundingBoxes(s32* box) {
         slot = stadiumObjectCollision.boxObjectStarts[*box] =
             stadiumObjectCollision.boxObjectStarts[*box - 1] + stadiumObjectCollision.boxObjectCounts[*box - 1];
         objIdx = firstKlaptrapObj + i;
-        ((s32*)stadiumObjectCollision.boxObjectIndices)[slot] = objIdx;
+        stadiumObjectCollision.boxObjectIndices[slot] = objIdx;
         stadiumObjectCollision.boxObjectCounts[*box]++;
         obj = &stadiumObjectCollision.objects[objIdx];
-        minX = maxX = klaptrapZones[obj->_9C][0].x;
-        minZ = maxZ = klaptrapZones[obj->_9C][0].z;
+        minX = maxX = klaptrapZones[obj->index][0].x;
+        minZ = maxZ = klaptrapZones[obj->index][0].z;
         for (j = 1; j < 4; j++) {
-            DKJungleZoneCorner* corner = &klaptrapZones[obj->_9C][j];
+            DKJungleZoneCorner* corner = &klaptrapZones[obj->index][j];
 
             if (minX > corner->x) {
                 minX = corner->x;
@@ -679,7 +679,7 @@ void dkJungle_buildSurfaceBoundingBox_unused(s32* box) {
 
     slot = stadiumObjectCollision.boxObjectStarts[*box - 1] + stadiumObjectCollision.boxObjectCounts[*box - 1];
     stadiumObjectCollision.boxObjectStarts[*box] = slot;
-    ((s32*)stadiumObjectCollision.boxObjectIndices)[slot] = lowerSurfaceObj;
+    stadiumObjectCollision.boxObjectIndices[slot] = lowerSurfaceObj;
     stadiumObjectCollision.boxObjectCounts[*box]++;
     mesh = (StadiumMeshData*)obj->triangles;
     ctrl.ctrl.type = 0;
@@ -694,13 +694,13 @@ void dkJungle_buildSurfaceBoundingBox_unused(s32* box) {
 TriangleGroup* dkJungle_getHazardTriangles(int objIdx, Mtx mtx) {
     StadiumObject* obj = &stadiumObjectCollision.objects[objIdx];
 
-    if (obj->_9D[0] == DK_OBJ_KLAPTRAP) {
+    if (obj->type == DK_OBJ_KLAPTRAP) {
         if (((DKJungleKlaptrap*)obj)->state < DK_KLAPTRAP_ATTACHED && g_Ball.ballState != BALL_STATE_HELD) {
             CTRLBuildMatrix((Control*)obj, mtx);
         } else {
             return NULL;
         }
-    } else if (obj->_9D[0] == DK_OBJ_BARREL) {
+    } else if (obj->type == DK_OBJ_BARREL) {
         if (((DKJungleBarrel*)obj)->state == DK_BARREL_BREAKING) {
             return NULL;
         }
@@ -803,7 +803,7 @@ void dkJungle_fadeObjectsInFrontOfBall(Mtx view) {
         entry = &stadiumObjectCollision.drawOrder[i];
         obj = &stadiumObjectCollision.objects[entry->index];
         if (obj->isVisible) {
-            if (obj->_9D[0] == DK_OBJ_CANNON) {
+            if (obj->type == DK_OBJ_CANNON) {
                 entry->depth = 1.0f;
             } else if (entry->depth < 2.0f + ball.z) {
                 entry->depth = 1.0f;
@@ -892,7 +892,7 @@ void dkJungleBarrelCannonUpdate(StadiumObject* o) {
     status = g_GameLogic.gameStatus;
     if (status == GAME_STATUS_INNING_TRANSITION) {
         dkCannonReset(cannon);
-        cannon->callback = dkJungleBarrelCannonCutsceneUpdate;
+        cannon->update = dkJungleBarrelCannonCutsceneUpdate;
     } else if (status != GAME_STATUS_LIVE_BALL) {
         if (status == GAME_STATUS_DEFAULT) {
             dkCannonReset(cannon);
@@ -1151,7 +1151,7 @@ void dkJungleBarrelCannonCutsceneUpdate(StadiumObject* o) {
 
     if (g_GameLogic.gameStatus != GAME_STATUS_INNING_TRANSITION) {
         dkCannonReset(cannon);
-        cannon->callback = dkJungleBarrelCannonUpdate;
+        cannon->update = dkJungleBarrelCannonUpdate;
     } else {
         dkBarrelUpdate(cannon->barrel);
         switch (cannon->mode) {

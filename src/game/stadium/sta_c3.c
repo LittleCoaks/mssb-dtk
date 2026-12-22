@@ -248,8 +248,8 @@ void loadYoshiPark(void** files) {
             setPlantPlacement(entry, i, cur);
             o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[actorIndex];
             o->triangles = files[ids[3]];
-            o->callback = (StadiumObjectCallback)parkPlant_update;
-            o->func = (StadiumBallHitCallback)parkPlant_ballHit;
+            o->update = (StadiumObjectCallback)parkPlant_update;
+            o->onHit = (StadiumBallHitCallback)parkPlant_ballHit;
             o->isVisible = TRUE;
             o->hasCollision = o->isVisible && o->triangles != NULL;
             o->shadowEnabled = TRUE;
@@ -273,8 +273,8 @@ void loadYoshiPark(void** files) {
     ((YoshiPlantObj*)entry)->plantID = 0;
     o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[propActorIndex];
     o->triangles = NULL;
-    o->callback = (StadiumObjectCallback)yoshiPark_updatePropAnim;
-    o->func = NULL;
+    o->update = (StadiumObjectCallback)yoshiPark_updatePropAnim;
+    o->onHit = NULL;
     o->isVisible = TRUE;
     o->hasCollision = 0;
     o->shadowEnabled = FALSE;
@@ -296,8 +296,8 @@ void loadYoshiPark(void** files) {
             ((YoshiPlantObj*)entry)->type = PARK_OBJ_PLANT;
             o->model = NULL;
             o->triangles = NULL;
-            o->callback = NULL;
-            o->func = NULL;
+            o->update = NULL;
+            o->onHit = NULL;
             o->isVisible = FALSE;
             o->hasCollision = 0;
             o->fadeByDepth = FALSE;
@@ -331,7 +331,7 @@ void yoshiPark_buildBoundingBoxes(void) {
         stadiumObjectCollision.boxObjectCounts =
             (s32*)((Vec*)common->hazardBoxes + stadiumObjectCollision.objectCount * 2);
         stadiumObjectCollision.boxObjectIndices =
-            (f32*)(stadiumObjectCollision.boxObjectCounts + stadiumObjectCollision.objectCount);
+            (s32*)(stadiumObjectCollision.boxObjectCounts + stadiumObjectCollision.objectCount);
         stadiumObjectCollision.boxObjectStarts =
             (u16*)(stadiumObjectCollision.boxObjectIndices + stadiumObjectCollision.objectCount);
     }
@@ -361,7 +361,7 @@ void yoshiPark_buildPlantBoundingBoxes(s32* idx, s32* count) {
                 continue;
             }
             if (stadiumObjectCollision.objects[*count].hasCollision) {
-                ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = *count;
+                stadiumObjectCollision.boxObjectIndices[off] = *count;
                 off++;
                 stadiumObjectCollision.boxObjectCounts[*idx]++;
                 obj = &stadiumObjectCollision.objects[*count];

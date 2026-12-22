@@ -7,15 +7,15 @@
 #include "game/stadium/stadium_framework.h"
 #include "main/model/File_0x800bdd74.h"
 
-// Kinds of DK Jungle object (byte 0x9D of a stadium object).
-typedef enum _DK_OBJ_KIND {
+// Types of DK Jungle object (byte 0x9D of a stadium object).
+typedef enum _DK_OBJ_TYPE {
     DK_OBJ_BARREL = 0,
     DK_OBJ_CANNON = 1,
     DK_OBJ_KLAPTRAP = 2,
     DK_OBJ_UPPER_SURFACE = 3,
     DK_OBJ_LOWER_SURFACE = 4,
     DK_OBJ_BACKGROUND = 5,
-} DK_OBJ_KIND;
+} DK_OBJ_TYPE;
 
 #define DK_OBJECT_COUNT 25
 #define DK_PLACEMENT_END 6 // usedFlag of the entry after the last one in a placement table
@@ -75,7 +75,8 @@ typedef struct _DKJungleKlaptrap {
     /*0x99*/ u8 isReset;
     /*0x9A*/ u8 _9A[2];
     /*0x9C*/ u8 index;
-    /*0x9D*/ u8 _9D[3];
+    /*0x9D*/ E(u8, DK_OBJ_TYPE) type;
+    /*0x9E*/ u8 _9E[2];
     /*0xA0*/ Vec pos;
     /*0xAC*/ f32 yaw;
     /*0xB0*/ f32 pitch;
@@ -118,7 +119,8 @@ typedef struct _DKJungleBarrel {
     /*0x99*/ u8 isReset;
     /*0x9A*/ u8 _9A[2];
     /*0x9C*/ u8 index;
-    /*0x9D*/ u8 _9D[3];
+    /*0x9D*/ E(u8, DK_OBJ_TYPE) type;
+    /*0x9E*/ u8 _9E[2];
     /*0xA0*/ Vec pos;
     /*0xAC*/ f32 launcherX;
     /*0xB0*/ f32 launcherZ;
@@ -141,12 +143,13 @@ typedef struct _DKJungleCannonEmitter {
 typedef struct _DKJungleCannon {
     /*0x00*/ u8 ctrlType;
     /*0x01*/ u8 _01[0x7B];
-    /*0x7C*/ void (*callback)(struct _StadiumObject* obj);
+    /*0x7C*/ void (*update)(struct _StadiumObject* obj);
     /*0x80*/ u8 _80[0x99 - 0x80];
     /*0x99*/ u8 isReset;
     /*0x9A*/ u8 _9A[2];
     /*0x9C*/ u8 index;
-    /*0x9D*/ u8 _9D[3];
+    /*0x9D*/ E(u8, DK_OBJ_TYPE) type;
+    /*0x9E*/ u8 _9E[2];
     /*0xA0*/ DKJungleBarrel* barrel;
     /*0xA4*/ DKJungleCannonEmitter* emitter;
     /*0xA8*/ Vec pos;

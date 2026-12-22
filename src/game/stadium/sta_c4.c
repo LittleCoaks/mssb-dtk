@@ -552,8 +552,8 @@ void loadPeachGarden(void** files) {
                 // Harmless: peachGarden_onHitBrickBlock sets the model before the piece is shown.
                 obj->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[j + GARDEN_ACTOR_FIRST_DEBRIS];
                 obj->triangles = NULL;
-                obj->callback = NULL;
-                obj->func = NULL;
+                obj->update = NULL;
+                obj->onHit = NULL;
                 obj->isVisible = 0;
                 obj->hasCollision = 0;
                 obj->fadeByDepth = 0;
@@ -563,8 +563,8 @@ void loadPeachGarden(void** files) {
                 block->variant = GARDEN_BLOCK_BRICK;
                 obj->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[GARDEN_BLOCK_BRICK];
                 obj->triangles = files[ids[9]];
-                obj->callback = NULL;
-                obj->func = NULL;
+                obj->update = NULL;
+                obj->onHit = NULL;
                 obj->isVisible = 0;
                 obj->hasCollision = 0;
                 obj->fadeByDepth = 1;
@@ -577,8 +577,8 @@ void loadPeachGarden(void** files) {
                     block->variant = GARDEN_BLOCK_BRICK;
                     obj->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[GARDEN_BLOCK_SHADOW];
                     obj->triangles = NULL;
-                    obj->callback = NULL;
-                    obj->func = NULL;
+                    obj->update = NULL;
+                    obj->onHit = NULL;
                     obj->isVisible = blocks[blockIdx].shown;
                     obj->hasCollision = 0;
                     ((Control*)obj)->type = 0;
@@ -612,8 +612,8 @@ void loadPeachGarden(void** files) {
                 }
                 obj->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[block->type];
                 obj->triangles = files[ids[block->variant + 9]];
-                obj->callback = NULL;
-                obj->func = (int (*)(int, int, void*))blockHitFuncs[block->type];
+                obj->update = NULL;
+                obj->onHit = (int (*)(int, int, void*))blockHitFuncs[block->type];
                 obj->isVisible = placement->shown;
                 obj->hasCollision = obj->isVisible && obj->triangles != NULL;
                 ((Control*)obj)->type = 0;
@@ -638,8 +638,8 @@ void loadPeachGarden(void** files) {
     peachGarden_spawnFountainSpray();
     fountain->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[GARDEN_ACTOR_FOUNTAIN];
     fountain->triangles = NULL;
-    fountain->callback = (void (*)(StadiumObject*))peachGarden_updateFountain;
-    fountain->func = NULL;
+    fountain->update = (void (*)(StadiumObject*))peachGarden_updateFountain;
+    fountain->onHit = NULL;
     fountain->isVisible = 1;
     fountain->hasCollision = fountain->isVisible && fountain->triangles != NULL;
     ((Control*)fountain)->type = 0;
@@ -659,8 +659,8 @@ void loadPeachGarden(void** files) {
     ((GardenBlockObj*)fountain)->type = GARDEN_BLOCK_FOUNTAIN_FX;
     fountain->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[GARDEN_ACTOR_FOUNTAIN_FX];
     fountain->triangles = NULL;
-    fountain->callback = NULL;
-    fountain->func = NULL;
+    fountain->update = NULL;
+    fountain->onHit = NULL;
     fountain->isVisible = 1;
     fountain->hasCollision = fountain->isVisible && fountain->triangles != NULL;
     ((Control*)fountain)->type = 0;
@@ -772,7 +772,7 @@ void peachGarden_buildBoundingBoxes(void) {
     if (stadiumObjectCollision.hazardBoxes == NULL) {
         stadiumObjectCollision.hazardBoxes = (VecSrcDst*)_OSAllocFromHeap(4, i);
         stadiumObjectCollision.boxObjectCounts = (s32*)(stadiumObjectCollision.hazardBoxes + stadiumObjectCollision.objectCount);
-        stadiumObjectCollision.boxObjectIndices = (f32*)(stadiumObjectCollision.boxObjectCounts + stadiumObjectCollision.objectCount);
+        stadiumObjectCollision.boxObjectIndices = (s32*)(stadiumObjectCollision.boxObjectCounts + stadiumObjectCollision.objectCount);
         stadiumObjectCollision.boxObjectStarts = (u16*)(stadiumObjectCollision.boxObjectIndices + stadiumObjectCollision.objectCount);
     }
     memset(stadiumObjectCollision.hazardBoxes, 0, i);
@@ -786,7 +786,7 @@ void peachGarden_buildBoundingBoxes(void) {
         placements = blocks;
         for (j = 0; j < stadiumObjectCollision.objectCount; j++) {
             if (i == placements[j].group && stadiumObjectCollision.objects[j].hasCollision) {
-                ((s32*)stadiumObjectCollision.boxObjectIndices)[slot] = j;
+                stadiumObjectCollision.boxObjectIndices[slot] = j;
                 slot++;
                 stadiumObjectCollision.boxObjectCounts[count]++;
                 obj = &stadiumObjectCollision.objects[j];
@@ -821,8 +821,8 @@ void peachGarden_onHitBrickBlock(int idx, int collisionType, void* hit) {
                 debris = &stadiumObjectCollision.objects[firstDebrisObj + i];
                 debris->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[i + GARDEN_ACTOR_FIRST_DEBRIS];
                 debris->triangles = NULL;
-                debris->callback = (void (*)(StadiumObject*))peachGarden_updateDebris;
-                debris->func = NULL;
+                debris->update = (void (*)(StadiumObject*))peachGarden_updateDebris;
+                debris->onHit = NULL;
                 debris->hasCollision = 0;
                 debris->isVisible = 1;
                 ((ACTActor*)debris->model)->boneParam = 2;
@@ -845,8 +845,8 @@ void peachGarden_onHitBrickBlock(int idx, int collisionType, void* hit) {
         obj = &stadiumObjectCollision.objects[idx];
         obj->model = NULL;
         obj->triangles = NULL;
-        obj->callback = NULL;
-        obj->func = NULL;
+        obj->update = NULL;
+        obj->onHit = NULL;
         obj->isVisible = 0;
         obj->hasCollision = 0;
         if (inningSetting.starSkillsSetting) {
@@ -859,7 +859,7 @@ void peachGarden_onHitBrickBlock(int idx, int collisionType, void* hit) {
             peachGarden_startBlockKnock(idx, hit);
         }
         obj->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[((GardenBlockObj*)obj)->variant];
-        obj->func = (int (*)(int, int, void*))blockHitFuncs[((GardenBlockObj*)obj)->variant];
+        obj->onHit = (int (*)(int, int, void*))blockHitFuncs[((GardenBlockObj*)obj)->variant];
         collides = 0;
         if (obj->isVisible && obj->triangles != NULL) {
             collides = 1;
@@ -882,8 +882,8 @@ void peachGarden_updateDebris(GardenBlockObj* debris) {
         obj->isVisible = 0;
         obj->model = NULL;
         obj->triangles = NULL;
-        obj->callback = NULL;
-        obj->func = NULL;
+        obj->update = NULL;
+        obj->onHit = NULL;
         obj->hasCollision = 0;
         for (i = 0; i < GARDEN_DEBRIS_COUNT; i++) {
             if (debrisSlots[i] == debris->index) {
@@ -911,13 +911,13 @@ void peachGarden_onHitMysteryBlock(int idx, int collisionType, void* hit) {
             peachGarden_startBlockKnock(idx, hit);
         }
         obj->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[((GardenBlockObj*)obj)->variant];
-        obj->func = (int (*)(int, int, void*))blockHitFuncs[((GardenBlockObj*)obj)->variant];
+        obj->onHit = (int (*)(int, int, void*))blockHitFuncs[((GardenBlockObj*)obj)->variant];
         collides = 0;
         if (obj->isVisible && obj->triangles != NULL) {
             collides = 1;
         }
         obj->hasCollision = collides;
-        obj->func(idx, collisionType, hit);
+        obj->onHit(idx, collisionType, hit);
         obj->fadeByDepth = 0;
         node = (GardenTimerNode*)insertSceneTask(peachGarden_restoreDepthFade, 0);
         node->timer = 90;

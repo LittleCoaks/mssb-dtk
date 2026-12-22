@@ -39,8 +39,6 @@
 #include "HugeAnimStruct.h"
 #include "game/stadium/stadium_hazards.h"
 
-// StadiumObject has no name for the type of a palace object.
-#define PALACE_TYPE _9D[0]
 
 // The bone of the tornado model that carries its spin.
 #define PALACE_NADO_SPIN_BONE(model) (((Actor*)(model)->root)->boneArray[3])
@@ -458,8 +456,8 @@ void loadWarioPalace(void** files) {
         }
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstChompActor + i];
         o->triangles = files[ids[13]];
-        o->callback = chomp_update;
-        o->func = (StadiumBallHitCallback)chomp_ballHit;
+        o->update = chomp_update;
+        o->onHit = (StadiumBallHitCallback)chomp_ballHit;
         o->hasCollision = 1;
         o->fadeByDepth = TRUE;
         chomp->index = i;
@@ -491,11 +489,11 @@ void loadWarioPalace(void** files) {
         }
         chompObj = &stadiumObjectCollision.objects[i / 3];
         rot = -chompPlacementConfig[i / 3].sleepRotation.y;
-        entry->PALACE_TYPE = PALACE_OBJ_ZZZ;
+        entry->type = PALACE_OBJ_ZZZ;
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstZzzActor + i];
         o->triangles = NULL;
-        o->callback = (StadiumObjectCallback)chompZzz_update;
-        o->func = NULL;
+        o->update = (StadiumObjectCallback)chompZzz_update;
+        o->onHit = NULL;
         o->isVisible = FALSE;
         o->hasCollision = 0;
         ((PalaceZzzObj*)entry)->speed = ((ACTActor*)o->model)->speed;
@@ -516,7 +514,7 @@ void loadWarioPalace(void** files) {
         o->animIndex = -1;
         o->drawPass = 1;
         ((PalaceZzzObj*)entry)->chompState = &((PalaceChompObj*)chompObj)->state;
-        entry->_9C = i;
+        entry->index = i;
         ((PalaceZzzObj*)entry)->delay = i % 3 * 30;
         ((PalaceZzzObj*)entry)->_AD = 0;
         objCount++;
@@ -538,8 +536,8 @@ void loadWarioPalace(void** files) {
             idx++;
         }
         o->triangles = NULL;
-        o->callback = (StadiumObjectCallback)chainChomp_updateLink;
-        o->func = NULL;
+        o->update = (StadiumObjectCallback)chainChomp_updateLink;
+        o->onHit = NULL;
         o->isVisible = TRUE;
         o->hasCollision = 0;
         o->fadeByDepth = TRUE;
@@ -578,8 +576,8 @@ void loadWarioPalace(void** files) {
         nado->objIndex = objCount;
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstNadoActor + i];
         o->triangles = NULL;
-        o->callback = palaceNado_update;
-        o->func = NULL;
+        o->update = palaceNado_update;
+        o->onHit = NULL;
         o->isVisible = TRUE;
         o->hasCollision = o->isVisible && o->triangles != NULL;
         CTRLGetQuat(&PALACE_NADO_SPIN_BONE(nado->model)->orientationCtrl,
@@ -600,15 +598,15 @@ void loadWarioPalace(void** files) {
 
     palaceFirstNadoRing = objCount;
     for (i = 0; i < palaceNadoCount; i++) {
-        entry->PALACE_TYPE = PALACE_OBJ_NADO_RING;
-        entry->_9C = i;
+        entry->type = PALACE_OBJ_NADO_RING;
+        entry->index = i;
         ((PalaceNadoRingObj*)entry)->nado = (PalaceNadoObj*)&stadiumObjectCollision.objects[palaceFirstNado + i];
         ((PalaceNadoRingObj*)entry)->objIndex = objCount;
         ((PalaceNadoRingObj*)entry)->radius = 1.0f;
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[ringActor];
         o->triangles = NULL;
-        o->callback = palaceNadoRing_update;
-        o->func = NULL;
+        o->update = palaceNadoRing_update;
+        o->onHit = NULL;
         o->isVisible = TRUE;
         o->hasCollision = o->isVisible && o->triangles != NULL;
         ((Control*)o)->type = 0;
@@ -630,15 +628,15 @@ void loadWarioPalace(void** files) {
 
     palaceFirstNadoSand = objCount;
     for (i = 0; i < palaceNadoCount; i++) {
-        entry->PALACE_TYPE = PALACE_OBJ_NADO_SAND;
-        entry->_9C = i;
+        entry->type = PALACE_OBJ_NADO_SAND;
+        entry->index = i;
         ((PalaceNadoSandObj*)entry)->nado = (PalaceNadoObj*)&stadiumObjectCollision.objects[palaceFirstNado + i];
         ((PalaceNadoSandObj*)entry)->ring = (PalaceNadoRingObj*)&stadiumObjectCollision.objects[palaceFirstNadoRing + i];
         ((PalaceNadoSandObj*)entry)->objIndex = objCount;
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[nadoSandActor];
         o->triangles = NULL;
-        o->callback = palaceNadoSand_update;
-        o->func = NULL;
+        o->update = palaceNadoSand_update;
+        o->onHit = NULL;
         o->isVisible = TRUE;
         o->hasCollision = 0;
         ((Control*)o)->type = 0;
@@ -667,12 +665,12 @@ void loadWarioPalace(void** files) {
             }
             break;
         }
-        entry->PALACE_TYPE = treeCfg->type;
+        entry->type = treeCfg->type;
         ((PalaceTreeObj*)entry)->phase = i * 30;
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstTreeActor + i];
         o->triangles = NULL;
-        o->callback = palaceTree_update;
-        o->func = NULL;
+        o->update = palaceTree_update;
+        o->onHit = NULL;
         o->isVisible = TRUE;
         o->hasCollision = o->isVisible && o->triangles != NULL;
         ((Control*)o)->type = 0;
@@ -703,14 +701,14 @@ void loadWarioPalace(void** files) {
             }
             break;
         }
-        entry->PALACE_TYPE = i + PALACE_OBJ_SAND_STAR;
-        entry->_9C = i;
+        entry->type = i + PALACE_OBJ_SAND_STAR;
+        entry->index = i;
         ((PalaceStarObj*)entry)->awarded = FALSE;
         ((PalaceStarObj*)entry)->particles = NULL;
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstStarActor + i];
         o->triangles = files[ids[14]];
-        o->callback = (StadiumObjectCallback)palaceSandStar_update;
-        o->func = (StadiumBallHitCallback)palaceSandStar_ballHit;
+        o->update = (StadiumObjectCallback)palaceSandStar_update;
+        o->onHit = (StadiumBallHitCallback)palaceSandStar_ballHit;
         o->isVisible = TRUE;
         o->hasCollision = o->isVisible && o->triangles != NULL;
         ((Control*)o)->type = 0;
@@ -739,11 +737,11 @@ void loadWarioPalace(void** files) {
             }
             break;
         }
-        entry->PALACE_TYPE = dustCfg->type;
+        entry->type = dustCfg->type;
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstDustActor + i];
         o->triangles = NULL;
-        o->callback = (StadiumObjectCallback)palaceDust_update;
-        o->func = NULL;
+        o->update = (StadiumObjectCallback)palaceDust_update;
+        o->onHit = NULL;
         o->isVisible = TRUE;
         o->hasCollision = o->isVisible && o->triangles != NULL;
         ((Control*)o)->type = 0;
@@ -779,7 +777,7 @@ void palace_buildBoundingBoxes(void) {
     if (stadiumObjectCollision.hazardBoxes == NULL) {
         stadiumObjectCollision.hazardBoxes = _OSAllocFromHeap(4, size);
         stadiumObjectCollision.boxObjectCounts = (s32*)(stadiumObjectCollision.hazardBoxes + stadiumObjectCollision.objectCount);
-        stadiumObjectCollision.boxObjectIndices = (f32*)(stadiumObjectCollision.boxObjectCounts + stadiumObjectCollision.objectCount);
+        stadiumObjectCollision.boxObjectIndices = (s32*)(stadiumObjectCollision.boxObjectCounts + stadiumObjectCollision.objectCount);
         stadiumObjectCollision.boxObjectStarts =
             (u16*)(stadiumObjectCollision.boxObjectIndices + stadiumObjectCollision.objectCount);
     }
@@ -803,20 +801,20 @@ void palace_buildChompBoundingBoxes(s32* idx) {
         off = (u16)(stadiumObjectCollision.boxObjectStarts[*idx - 1] + stadiumObjectCollision.boxObjectCounts[*idx - 1]);
         stadiumObjectCollision.boxObjectStarts[*idx] = off;
         k = palaceFirstChomp + i;
-        ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = k;
+        stadiumObjectCollision.boxObjectIndices[off] = k;
         stadiumObjectCollision.boxObjectCounts[*idx]++;
         obj = &stadiumObjectCollision.objects[k];
         ctrl = *(PalaceObjControl*)obj;
         CTRLBuildMatrix(&ctrl.ctrl, m);
         transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
-        CTRLSetTranslation(&ctrl.ctrl, 14.250000447034836 + chompPlacementConfig[obj->_9C].position.x,
-                           -(9.375f + chompPlacementConfig[obj->_9C].position.y),
-                           14.250000447034836 + chompPlacementConfig[obj->_9C].position.z);
+        CTRLSetTranslation(&ctrl.ctrl, 14.250000447034836 + chompPlacementConfig[obj->index].position.x,
+                           -(9.375f + chompPlacementConfig[obj->index].position.y),
+                           14.250000447034836 + chompPlacementConfig[obj->index].position.z);
         CTRLBuildMatrix(&ctrl.ctrl, m);
         transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
-        CTRLSetTranslation(&ctrl.ctrl, chompPlacementConfig[obj->_9C].position.x - 14.250000447034836,
-                           -(9.375f + chompPlacementConfig[obj->_9C].position.y),
-                           chompPlacementConfig[obj->_9C].position.z - 14.250000447034836);
+        CTRLSetTranslation(&ctrl.ctrl, chompPlacementConfig[obj->index].position.x - 14.250000447034836,
+                           -(9.375f + chompPlacementConfig[obj->index].position.y),
+                           chompPlacementConfig[obj->index].position.z - 14.250000447034836);
         CTRLBuildMatrix(&ctrl.ctrl, m);
         transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
         if ((u32)stadiumObjectCollision.boxObjectCounts[*idx] != 0) {
@@ -848,19 +846,19 @@ void palace_buildNadoBoundingBoxes(s32* idx) {
             if (i == cfg->group && cfg->type != PALACE_OBJ_END) {
                 if (stadiumObjectCollision.objects[j + palaceFirstNado].hasCollision) {
                     k = j + palaceFirstNado;
-                    ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = k;
+                    stadiumObjectCollision.boxObjectIndices[off] = k;
                     stadiumObjectCollision.boxObjectCounts[*idx]++;
                     obj = &stadiumObjectCollision.objects[k];
                     off++;
                     ctrl = *(PalaceObjControl*)obj;
-                    CTRLSetTranslation(&ctrl.ctrl, TornadoPlacementConfig[obj->_9C].restPos.x,
-                                       -(TornadoPlacementConfig[obj->_9C].restPos.y - 0.5),
-                                       TornadoPlacementConfig[obj->_9C].restPos.z);
+                    CTRLSetTranslation(&ctrl.ctrl, TornadoPlacementConfig[obj->index].restPos.x,
+                                       -(TornadoPlacementConfig[obj->index].restPos.y - 0.5),
+                                       TornadoPlacementConfig[obj->index].restPos.z);
                     CTRLBuildMatrix(&ctrl.ctrl, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
-                    CTRLSetTranslation(&ctrl.ctrl, TornadoPlacementConfig[obj->_9C].restPos.x,
-                                       -(0.5 + TornadoPlacementConfig[obj->_9C].restPos.y),
-                                       TornadoPlacementConfig[obj->_9C].restPos.z);
+                    CTRLSetTranslation(&ctrl.ctrl, TornadoPlacementConfig[obj->index].restPos.x,
+                                       -(0.5 + TornadoPlacementConfig[obj->index].restPos.y),
+                                       TornadoPlacementConfig[obj->index].restPos.z);
                     CTRLBuildMatrix(&ctrl.ctrl, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
                 }
@@ -896,7 +894,7 @@ void palace_buildUnusedHazardBoundingBoxes(s32* idx) {
             if (i == cfg->group && cfg->type != PALACE_OBJ_END) {
                 k = j + palaceFirstUnusedHazard;
                 if (stadiumObjectCollision.objects[k].hasCollision) {
-                    ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = k;
+                    stadiumObjectCollision.boxObjectIndices[off] = k;
                     stadiumObjectCollision.boxObjectCounts[*idx]++;
                     obj = (PalaceUnusedHazardObj*)&stadiumObjectCollision.objects[k];
                     off++;
@@ -947,7 +945,7 @@ void palace_buildSandStarBoundingBoxes(s32* idx) {
             if (i == cfg->group && cfg->type != PALACE_OBJ_END) {
                 k = j + palaceFirstSandStar;
                 if (stadiumObjectCollision.objects[k].hasCollision) {
-                    ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = k;
+                    stadiumObjectCollision.boxObjectIndices[off] = k;
                     stadiumObjectCollision.boxObjectCounts[*idx]++;
                     obj = &stadiumObjectCollision.objects[k];
                     off++;
@@ -978,7 +976,7 @@ void palace_buildSingleBoundingBox(s32* idx) {
 
     off = (u16)(stadiumObjectCollision.boxObjectStarts[*idx - 1] + stadiumObjectCollision.boxObjectCounts[*idx - 1]);
     stadiumObjectCollision.boxObjectStarts[*idx] = off;
-    ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = palaceSingleBoxObject;
+    stadiumObjectCollision.boxObjectIndices[off] = palaceSingleBoxObject;
     stadiumObjectCollision.boxObjectCounts[*idx]++;
     obj = &stadiumObjectCollision.objects[palaceSingleBoxObject];
     ctrl = *(PalaceObjControl*)obj;
@@ -1082,7 +1080,7 @@ void palace_fadeObjectsInFrontOfBall(Mtx view) {
         obj = &stadiumObjectCollision.objects[entry->index];
 
         if (obj->isVisible) {
-            u8 type = obj->PALACE_TYPE;
+            u8 type = obj->type;
 
             if (type == PALACE_OBJ_CHOMP || type == PALACE_OBJ_NADO_RING || type == PALACE_OBJ_NADO_SAND ||
                 (type > PALACE_OBJ_TREE && type < PALACE_OBJ_DUST)) {
@@ -3137,11 +3135,11 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
     obj->links = ccsChompChainLinks;
     obj->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[0];
     obj->triangles = files[ids[13]];
-    obj->callback = (StadiumObjectCallback)ccsChompModel_update;
-    obj->func = NULL;
+    obj->update = (StadiumObjectCallback)ccsChompModel_update;
+    obj->onHit = NULL;
     obj->hasCollision = 0;
     obj->fadeByDepth = TRUE;
-    obj->_9C = 0;
+    obj->index = 0;
     obj->alpha = 0xFF;
     obj->preDraw = (StadiumObjectCallback)ccsChompModel_setEyeTexture;
     obj->effect = (StadiumObjectEffect*)&chompMorphs[0];
@@ -3159,11 +3157,11 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
     count = 1;
     for (i = 0; i < 3; i++) {
         objects = stadiumObjectCollision.objects;
-        entry->PALACE_TYPE = PALACE_OBJ_ZZZ;
+        entry->type = PALACE_OBJ_ZZZ;
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[i + 1];
         o->triangles = NULL;
-        o->callback = (StadiumObjectCallback)chompZzz_update;
-        o->func = NULL;
+        o->update = (StadiumObjectCallback)chompZzz_update;
+        o->onHit = NULL;
         o->isVisible = FALSE;
         o->hasCollision = 0;
         ((PalaceZzzObj*)entry)->speed = ((ACTActor*)o->model)->speed;
@@ -3177,7 +3175,7 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
         o->animIndex = -1;
         o->drawPass = 1;
         ((PalaceZzzObj*)entry)->chompState = &((PalaceChompObj*)objects)->state;
-        entry->_9C = i;
+        entry->index = i;
         ((PalaceZzzObj*)entry)->delay = i % 3 * 30;
         ((PalaceZzzObj*)entry)->_AD = 0;
         count++;
@@ -3187,11 +3185,11 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
     for (i = 0; i < 3; i++) {
         ((PalaceChainLinkObj*)entry)->from = &ccsChompChainLinks[i];
         ((PalaceChainLinkObj*)entry)->to = &ccsChompChainLinks[i + 1];
-        entry->PALACE_TYPE = PALACE_OBJ_CHAIN_LINK;
+        entry->type = PALACE_OBJ_CHAIN_LINK;
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[linkActor];
         o->triangles = NULL;
-        o->callback = (StadiumObjectCallback)chainChomp_updateLink;
-        o->func = NULL;
+        o->update = (StadiumObjectCallback)chainChomp_updateLink;
+        o->onHit = NULL;
         o->isVisible = TRUE;
         o->hasCollision = 0;
         o->fadeByDepth = TRUE;
@@ -3203,7 +3201,7 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
         o->animActive = FALSE;
         o->animIndex = -1;
         o->drawPass = 1;
-        entry->_9C = i;
+        entry->index = i;
         entry = ++o;
         count++;
     }
@@ -3218,12 +3216,12 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
             }
             break;
         }
-        o->PALACE_TYPE = palaceTreePlacements[i].type;
+        o->type = palaceTreePlacements[i].type;
         ((PalaceTreeObj*)o)->phase = i * 30;
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstTreeActor + i];
         o->triangles = NULL;
-        o->callback = palaceTree_update;
-        o->func = NULL;
+        o->update = palaceTree_update;
+        o->onHit = NULL;
         o->isVisible = TRUE;
         o->hasCollision = o->isVisible && o->triangles != NULL;
         ((Control*)o)->type = 0;
@@ -3242,11 +3240,11 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
 
     if (stadiumObjectCollision.objectCount > count) {
         for (i = count; i < stadiumObjectCollision.objectCount; i++, o++) {
-            o->PALACE_TYPE = PALACE_OBJ_NONE;
+            o->type = PALACE_OBJ_NONE;
             o->model = NULL;
             o->triangles = NULL;
-            o->callback = NULL;
-            o->func = NULL;
+            o->update = NULL;
+            o->onHit = NULL;
             o->isVisible = FALSE;
             o->hasCollision = 0;
             o->fadeByDepth = FALSE;
@@ -3270,7 +3268,7 @@ void ccs_resetPalaceObjects(void) {
 
     for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
         obj = (PalaceChompObj*)&stadiumObjectCollision.objects[i];
-        if (stadiumObjectCollision.objects[i].PALACE_TYPE == PALACE_OBJ_CHOMP) {
+        if (stadiumObjectCollision.objects[i].type == PALACE_OBJ_CHOMP) {
             ccsChompModel_reset(obj);
             break;
         }
@@ -3357,7 +3355,7 @@ void ccsChompModel_resetZzz(void) {
     v.z = 0.0f;
     PSMTXMultVec(m, &v, &v);
     for (first = 0; first < stadiumObjectCollision.objectCount; first++) {
-        if (stadiumObjectCollision.objects[first].PALACE_TYPE == PALACE_OBJ_ZZZ) {
+        if (stadiumObjectCollision.objects[first].type == PALACE_OBJ_ZZZ) {
             break;
         }
     }

@@ -582,8 +582,8 @@ void updateStadiumObjects(void) {
         }
         for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
             StadiumObject* obj = &stadiumObjectCollision.objects[i];
-            if (obj->callback != NULL) {
-                obj->callback(obj);
+            if (obj->update != NULL) {
+                obj->update(obj);
             }
         }
     }
@@ -642,8 +642,8 @@ TriangleGroup* getStadiumHazardTriangles(int stadiumId, int objIdx, Mtx mtx) {
 // .text:0x000B916C size:0x5C mapped:0x806F8200
 void callStadiumObjectHitFunc(int stadiumId, int objIdx, int collisionType, void* hit) {
     if (objIdx < stadiumObjectCollision.objectCount) {
-        if (stadiumObjectCollision.objects[objIdx].func != NULL) {
-            stadiumObjectCollision.objects[objIdx].func(objIdx, collisionType, hit);
+        if (stadiumObjectCollision.objects[objIdx].onHit != NULL) {
+            stadiumObjectCollision.objects[objIdx].onHit(objIdx, collisionType, hit);
         }
     }
 }

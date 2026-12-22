@@ -98,8 +98,8 @@ typedef struct _StadiumObject {
     /*0x44*/ Mtx worldMtx;
     /*0x74*/ StadiumModel* model;
     /*0x78*/ TriangleGroup* triangles;
-    /*0x7C*/ void (*callback)(struct _StadiumObject* obj);
-    /*0x80*/ int (*func)(int objIdx, int collisionType, void* hit);
+    /*0x7C*/ void (*update)(struct _StadiumObject* obj);
+    /*0x80*/ int (*onHit)(int objIdx, int collisionType, void* hit);
     /*0x84*/ void (*preDraw)(struct _StadiumObject* obj);
     /*0x88*/ void (*postDraw)(struct _StadiumObject* obj);
     /*0x8C*/ StadiumObjectEffect* effect;
@@ -120,8 +120,9 @@ typedef struct _StadiumObject {
     /*0x99*/ u8 _99;
     /*0x9A*/ u8 shadowEnabled;
     /*0x9B*/ u8 _9B;
-    /*0x9C*/ u8 _9C;
-    /*0x9D*/ u8 _9D[0xA0 - 0x9D];
+    /*0x9C*/ u8 index; // in its placement table
+    /*0x9D*/ u8 type;  // the stadium's own ..._OBJ_TYPE
+    /*0x9E*/ u8 _9E[2];
     /*0xA0*/ Vec pos;
     /*0xAC*/ struct _StadiumLink* anchorA;
     /*0xB0*/ struct _StadiumLink* anchorB;
@@ -179,7 +180,7 @@ typedef struct _StadiumObjectCollision {
     /*0x38*/ void* stadiumData;
     /*0x3C*/ s32* boxObjectCounts;
     /*0x40*/ u16* boxObjectStarts;
-    /*0x44*/ f32* boxObjectIndices;
+    /*0x44*/ s32* boxObjectIndices;
     /*0x48*/ VecSrcDst* hazardBoxes;
     /*0x4C*/ Vec hitBallPos;
     /*0x58*/ Vec hitBallVel;

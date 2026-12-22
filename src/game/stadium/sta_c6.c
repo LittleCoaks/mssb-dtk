@@ -608,8 +608,8 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
             entry->type = TOY_TYPE_END;
             obj->model = NULL;
             obj->triangles = NULL;
-            obj->callback = NULL;
-            obj->func = NULL;
+            obj->update = NULL;
+            obj->onHit = NULL;
             obj->isVisible = 0;
             obj->hasCollision = 0;
             obj->fadeByDepth = 0;
@@ -638,8 +638,8 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
 
 // .text:0x000E7A2C size:0xF4 mapped:0x80726AC0
 void toyField_setObjectCallbacks(StadiumObject* obj) {
-    obj->callback = NULL;
-    obj->func = NULL;
+    obj->update = NULL;
+    obj->onHit = NULL;
     obj->preDraw = NULL;
     obj->postDraw = NULL;
     switch (((ToyFieldObj*)obj)->type) {
@@ -659,7 +659,7 @@ void toyField_setObjectCallbacks(StadiumObject* obj) {
     case 13:
     case 14:
     case 15:
-        obj->func = (int (*)(int, int, void*))toyField_onPanelTouched;
+        obj->onHit = (int (*)(int, int, void*))toyField_onPanelTouched;
         obj->preDraw = toyField_drawPanel;
         placedPropCount++;
         break;
@@ -670,7 +670,7 @@ void toyField_setObjectCallbacks(StadiumObject* obj) {
     case 20:
     case 21:
     case 22:
-        obj->callback = (void (*)(StadiumObject*))toyField_updateProp;
+        obj->update = (void (*)(StadiumObject*))toyField_updateProp;
         obj->preDraw = toyField_drawPropOverlay;
         break;
     case TOY_TYPE_WALL_LIGHTS:
@@ -682,10 +682,10 @@ void toyField_setObjectCallbacks(StadiumObject* obj) {
         obj->postDraw = (void (*)(StadiumObject*))toyField_restoreBaseNodes;
         break;
     case TOY_TYPE_ANIM_20_TO_340:
-        obj->callback = (void (*)(StadiumObject*))toyField_loopAnim20To340;
+        obj->update = (void (*)(StadiumObject*))toyField_loopAnim20To340;
         break;
     case TOY_TYPE_ANIM_60_TO_420:
-        obj->callback = (void (*)(StadiumObject*))toyField_loopAnim60To420;
+        obj->update = (void (*)(StadiumObject*))toyField_loopAnim60To420;
         break;
     }
 }
@@ -706,7 +706,7 @@ void toyField_buildBoundingBoxes(void) {
     if (stadiumObjectCollision.hazardBoxes == NULL) {
         stadiumObjectCollision.hazardBoxes = (VecSrcDst*)_OSAllocFromHeap(4, group);
         stadiumObjectCollision.boxObjectCounts = (s32*)(stadiumObjectCollision.hazardBoxes + stadiumObjectCollision.objectCount);
-        stadiumObjectCollision.boxObjectIndices = (f32*)(stadiumObjectCollision.boxObjectCounts + stadiumObjectCollision.objectCount);
+        stadiumObjectCollision.boxObjectIndices = (s32*)(stadiumObjectCollision.boxObjectCounts + stadiumObjectCollision.objectCount);
         stadiumObjectCollision.boxObjectStarts = (u16*)(stadiumObjectCollision.boxObjectIndices + stadiumObjectCollision.objectCount);
     }
     memset(stadiumObjectCollision.hazardBoxes, 0, group);
@@ -731,7 +731,7 @@ void toyField_buildBoundingBoxes(void) {
             }
             obj = &stadiumObjectCollision.objects[j];
             if (obj->hasCollision && obj->triangles != NULL) {
-                ((s32*)stadiumObjectCollision.boxObjectIndices)[slot] = j;
+                stadiumObjectCollision.boxObjectIndices[slot] = j;
                 slot++;
                 stadiumObjectCollision.boxObjectCounts[count]++;
                 ctrl.type = 0;
@@ -760,7 +760,7 @@ void toyField_buildBoundingBoxes(void) {
             }
             obj = &stadiumObjectCollision.objects[j];
             if (obj->hasCollision && obj->triangles != NULL) {
-                ((s32*)stadiumObjectCollision.boxObjectIndices)[slot] = j + firstWallPanelObj;
+                stadiumObjectCollision.boxObjectIndices[slot] = j + firstWallPanelObj;
                 slot++;
                 stadiumObjectCollision.boxObjectCounts[count]++;
                 obj = &stadiumObjectCollision.objects[j + firstWallPanelObj];
