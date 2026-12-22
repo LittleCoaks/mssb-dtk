@@ -26,6 +26,14 @@
 #include "HugeAnimStruct.h"
 #include "main/system/system_state.h"
 
+// The mode argument of mapModels_setupActors: which characters go on the actors.
+typedef enum MapModelSetupMode {
+    MAP_MODEL_SETUP_MAP_ACTORS = 0,
+    MAP_MODEL_SETUP_TOADSWORTH = 1,
+    MAP_MODEL_SETUP_RECORDS = 2,
+} MapModelSetupMode;
+
+
 void fn_2_8ACDC(void);
 
 extern MatchFileDescriptor CharacterHandFiles[];
@@ -257,7 +265,7 @@ void mapModels_loadActorsTask(void) {
         }
         break;
     case 5:
-        mapModels_setupActors(0);
+        mapModels_setupActors(MAP_MODEL_SETUP_MAP_ACTORS);
         task->phase = 6;
         break;
     case 6:
@@ -536,13 +544,13 @@ void mapModels_setupActors(s32 mode) {
     for (i = 0; i < menuWork->actorCount; i++) {
         bindMapModel(i, (s16)i);
         switch (mode) {
-        case 0:
+        case MAP_MODEL_SETUP_MAP_ACTORS:
             hugeAnimStructPtr->objectPtrs[i]->charId = challengeMapActorCharacters[i];
             break;
-        case 1:
+        case MAP_MODEL_SETUP_TOADSWORTH:
             hugeAnimStructPtr->objectPtrs[i]->charId = CHAR_ID_TOADSWORTH;
             break;
-        case 2:
+        case MAP_MODEL_SETUP_RECORDS:
             hugeAnimStructPtr->objectPtrs[i]->charId = recordsCharacterToCharID[menuWork->gridCharacter];
             break;
         }
