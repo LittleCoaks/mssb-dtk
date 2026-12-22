@@ -24,13 +24,6 @@ enum {
     OPTIONS_SCREEN_SAVE_WAIT = 6,
 };
 
-enum {
-    OPTIONS_ITEM_MUSIC = 0,
-    OPTIONS_ITEM_SOUND_MODE = 1,
-    OPTIONS_ITEM_RUMBLE = 2,
-    OPTIONS_ITEM_COUNT = 3,
-};
-
 DebugMenuText optionsScreenDebugMenuText = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
@@ -70,13 +63,11 @@ void fn_8003BF54(int, int, int, int, int, int, int, int, int);
 void options_openUI(void);
 void changeScreenVariables(u16 screen);
 
-#define OPTIONS optionsWork
-
 static inline BOOL optionsDiffer(void) {
     BOOL changed = FALSE;
 
-    if (audioFileDescriptors.enableMusic != getSavedOptionValue(0) || audioFileDescriptors._397 != getSavedOptionValue(1) ||
-        lbl_80366158[0x1F] != getSavedOptionValue(2)) {
+    if (audioFileDescriptors.enableMusic != getSavedOptionValue(OPTIONS_ITEM_MUSIC) || audioFileDescriptors._397 != getSavedOptionValue(OPTIONS_ITEM_SOUND_MODE) ||
+        lbl_80366158[0x1F] != getSavedOptionValue(OPTIONS_ITEM_RUMBLE)) {
         changed = TRUE;
     }
     return changed;
@@ -84,28 +75,28 @@ static inline BOOL optionsDiffer(void) {
 
 // .text:0x00019D04 size:0x228 mapped:0x80658D98
 void optionsScreen(void) {
-    switch (OPTIONS.screen) {
+    switch (optionsWork.screen) {
     case OPTIONS_SCREEN_ENTER:
         if (lbl_8037169C[0x13] == 0) {
             break;
         }
-        OPTIONS.screen = OPTIONS_SCREEN_SETUP;
+        optionsWork.screen = OPTIONS_SCREEN_SETUP;
     case OPTIONS_SCREEN_SETUP:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         menuCursors[2] = 0;
         menuCursors[3] = 0;
         options_openUI();
         updateCharacterSelectProcessCode(0, 0x59);
-        OPTIONS.prevCursor = 0;
-        OPTIONS.cursor = 0;
-        OPTIONS.editing = FALSE;
+        optionsWork.prevCursor = 0;
+        optionsWork.cursor = 0;
+        optionsWork.editing = FALSE;
         options_loadCurrentSettings();
-        OPTIONS.musicWasOn = OPTIONS.music != 0;
-        OPTIONS.screen = OPTIONS_SCREEN_WAIT_SETUP;
+        optionsWork.musicWasOn = optionsWork.music != 0;
+        optionsWork.screen = OPTIONS_SCREEN_WAIT_SETUP;
         break;
     case OPTIONS_SCREEN_WAIT_SETUP:
         if (gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
-            OPTIONS.screen = OPTIONS_SCREEN_INPUT;
+            optionsWork.screen = OPTIONS_SCREEN_INPUT;
         }
         break;
     case OPTIONS_SCREEN_INPUT:
@@ -115,7 +106,7 @@ void optionsScreen(void) {
         options_saveSettings();
         fn_8003BF54(0, 0, 0, 0, 1, 4, 1, 0, 4);
         currentDrawingItem->state = 0;
-        OPTIONS.screen = OPTIONS_SCREEN_SAVE_WAIT;
+        optionsWork.screen = OPTIONS_SCREEN_SAVE_WAIT;
         break;
     case OPTIONS_SCREEN_SAVE_WAIT: {
         s16 result = currentDrawingItem->state;
@@ -125,10 +116,10 @@ void optionsScreen(void) {
             case 1:
             case 0xB:
                 updateCharacterSelectProcessCode(0, 0x5A);
-                OPTIONS.screen = OPTIONS_SCREEN_EXIT;
+                optionsWork.screen = OPTIONS_SCREEN_EXIT;
                 break;
             default:
-                OPTIONS.screen = OPTIONS_SCREEN_SAVE;
+                optionsWork.screen = OPTIONS_SCREEN_SAVE;
                 break;
             }
         }
@@ -136,8 +127,8 @@ void optionsScreen(void) {
     }
     case OPTIONS_SCREEN_EXIT:
         if (gameSetUpStep.preventCursorMovement[0] == 0) {
-            OPTIONS.closeOverlay = TRUE;
-            OPTIONS.screen = OPTIONS_SCREEN_ENTER;
+            optionsWork.closeOverlay = TRUE;
+            optionsWork.screen = OPTIONS_SCREEN_ENTER;
             menuNumber[0x26] = 1;
             changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         }
@@ -159,78 +150,78 @@ void options_handleInput(u8 port) {
     input.processedInput = Static_Stats_Tables.controllerInputs[port].processedInput;
 
     if (input.newInput & INPUT_BUTTON_A) {
-        if (OPTIONS.editing != 0) {
+        if (optionsWork.editing != FALSE) {
             options_applySetting();
         } else {
-            OPTIONS.editing = TRUE;
+            optionsWork.editing = TRUE;
         }
         updateCharacterSelectProcessCode(0, 0x5C);
         sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
     } else if (input.newInput & INPUT_BUTTON_B) {
-        if (OPTIONS.editing != 0) {
-            OPTIONS.editing = FALSE;
+        if (optionsWork.editing != FALSE) {
+            optionsWork.editing = FALSE;
             updateCharacterSelectProcessCode(0, 0x5C);
             options_revertSettings();
         } else if (cardCheck[0x47] != 0) {
             options_saveSettings();
             updateCharacterSelectProcessCode(0, 0x5A);
-            OPTIONS.screen = OPTIONS_SCREEN_EXIT;
+            optionsWork.screen = OPTIONS_SCREEN_EXIT;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
             return;
         } else {
             if (optionsDiffer()) {
-                OPTIONS.screen = OPTIONS_SCREEN_SAVE;
+                optionsWork.screen = OPTIONS_SCREEN_SAVE;
             } else {
                 updateCharacterSelectProcessCode(0, 0x5A);
-                OPTIONS.screen = OPTIONS_SCREEN_EXIT;
+                optionsWork.screen = OPTIONS_SCREEN_EXIT;
             }
         }
         sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
     } else if (input.processedInput & INPUT_BUTTON_UP) {
-        if (OPTIONS.editing == 0) {
-            OPTIONS.prevCursor = OPTIONS.cursor;
-            OPTIONS.cursor--;
-            if (OPTIONS.cursor < 0) {
-                OPTIONS.cursor = OPTIONS_ITEM_RUMBLE;
-            } else if (OPTIONS.music == 0 && OPTIONS.cursor == OPTIONS_ITEM_SOUND_MODE) {
-                OPTIONS.cursor--;
+        if (optionsWork.editing == FALSE) {
+            optionsWork.prevCursor = optionsWork.cursor;
+            optionsWork.cursor--;
+            if (optionsWork.cursor < 0) {
+                optionsWork.cursor = OPTIONS_ITEM_RUMBLE;
+            } else if (optionsWork.music == 0 && optionsWork.cursor == OPTIONS_ITEM_SOUND_MODE) {
+                optionsWork.cursor--;
             }
             updateCharacterSelectProcessCode(0, 0x5B);
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
     } else if (input.processedInput & INPUT_BUTTON_DOWN) {
-        if (OPTIONS.editing == 0) {
-            OPTIONS.prevCursor = OPTIONS.cursor;
-            OPTIONS.cursor = OPTIONS.cursor + 1;
-            if (OPTIONS.cursor == OPTIONS_ITEM_COUNT) {
-                OPTIONS.cursor = OPTIONS_ITEM_MUSIC;
-            } else if (OPTIONS.music == 0 && OPTIONS.cursor == OPTIONS_ITEM_SOUND_MODE) {
-                OPTIONS.cursor = OPTIONS.cursor + 1;
+        if (optionsWork.editing == FALSE) {
+            optionsWork.prevCursor = optionsWork.cursor;
+            optionsWork.cursor = optionsWork.cursor + 1;
+            if (optionsWork.cursor == OPTIONS_ITEM_COUNT) {
+                optionsWork.cursor = OPTIONS_ITEM_MUSIC;
+            } else if (optionsWork.music == 0 && optionsWork.cursor == OPTIONS_ITEM_SOUND_MODE) {
+                optionsWork.cursor = optionsWork.cursor + 1;
             }
             updateCharacterSelectProcessCode(0, 0x5B);
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
     } else if (input.newInput & INPUT_BUTTON_LEFT) {
-        if (OPTIONS.editing != 0) {
-            switch (OPTIONS.cursor) {
+        if (optionsWork.editing != FALSE) {
+            switch (optionsWork.cursor) {
             case OPTIONS_ITEM_MUSIC: {
-                changed = OPTIONS.music == 0;
-                OPTIONS.music = 1;
-                OPTIONS._0A = 0;
+                changed = optionsWork.music == 0;
+                optionsWork.music = 1;
+                optionsWork._0A = 0;
                 break;
             }
             case OPTIONS_ITEM_SOUND_MODE: {
-                s8 old = OPTIONS.soundMode;
-                OPTIONS.prevSoundMode = old;
+                s8 old = optionsWork.soundMode;
+                optionsWork.prevSoundMode = old;
                 if (old > 0) {
-                    OPTIONS.soundMode = old - 1;
+                    optionsWork.soundMode = old - 1;
                     changed = TRUE;
                 }
                 break;
             }
             case OPTIONS_ITEM_RUMBLE: {
-                changed = OPTIONS.rumble == 0;
-                OPTIONS.rumble = 1;
+                changed = optionsWork.rumble == 0;
+                optionsWork.rumble = 1;
                 break;
             }
             }
@@ -240,37 +231,37 @@ void options_handleInput(u8 port) {
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
     } else if (input.newInput & INPUT_BUTTON_RIGHT) {
-        if (OPTIONS.editing != 0) {
-            switch (OPTIONS.cursor) {
+        if (optionsWork.editing != FALSE) {
+            switch (optionsWork.cursor) {
             case OPTIONS_ITEM_MUSIC: {
-                u8 old = OPTIONS.music;
-                OPTIONS.music = 0;
-                if (OPTIONS.music == 0) {
-                    OPTIONS._0A = 0;
+                u8 old = optionsWork.music;
+                optionsWork.music = 0;
+                if (optionsWork.music == 0) {
+                    optionsWork._0A = 0;
                 } else {
-                    OPTIONS._0A = 1;
+                    optionsWork._0A = 1;
                 }
-                if (old != OPTIONS.music) {
+                if (old != optionsWork.music) {
                     changed = TRUE;
                 }
                 break;
             }
             case OPTIONS_ITEM_SOUND_MODE: {
-                u8 old = OPTIONS.soundMode;
-                OPTIONS.prevSoundMode = old;
-                OPTIONS.soundMode = OPTIONS.soundMode + 1;
-                if (OPTIONS.soundMode == 3) {
-                    OPTIONS.soundMode = 2;
+                u8 old = optionsWork.soundMode;
+                optionsWork.prevSoundMode = old;
+                optionsWork.soundMode = optionsWork.soundMode + 1;
+                if (optionsWork.soundMode == 3) {
+                    optionsWork.soundMode = 2;
                 }
-                if (old != OPTIONS.soundMode) {
+                if (old != optionsWork.soundMode) {
                     changed = TRUE;
                 }
                 break;
             }
             case OPTIONS_ITEM_RUMBLE: {
-                u8 old = OPTIONS.rumble;
-                OPTIONS.rumble = 0;
-                if (old != OPTIONS.rumble) {
+                u8 old = optionsWork.rumble;
+                optionsWork.rumble = 0;
+                if (old != optionsWork.rumble) {
                     changed = TRUE;
                 }
                 break;
@@ -286,41 +277,41 @@ void options_handleInput(u8 port) {
 
 // .text:0x00019778 size:0x34 mapped:0x8065880C
 void options_loadCurrentSettings(void) {
-    OPTIONS.music = audioFileDescriptors.enableMusic;
-    OPTIONS.rumble = lbl_80366158[0x1F];
-    OPTIONS.soundMode = audioFileDescriptors.soundMode;
+    optionsWork.music = audioFileDescriptors.enableMusic;
+    optionsWork.rumble = lbl_80366158[0x1F];
+    optionsWork.soundMode = audioFileDescriptors.soundMode;
 }
 
 // .text:0x000195DC size:0x19C mapped:0x80658670
 void options_applySetting(void) {
-    switch (OPTIONS.cursor) {
+    switch (optionsWork.cursor) {
     case OPTIONS_ITEM_MUSIC:
-        if (OPTIONS.music != 0 && audioFileDescriptors.enableMusic == 0) {
+        if (optionsWork.music != 0 && audioFileDescriptors.enableMusic == 0) {
             initializeUnknown();
             insertSceneTask(startMenuMusic, 0x1000);
-        } else if (OPTIONS.music == 0 && audioFileDescriptors.enableMusic != 0) {
+        } else if (optionsWork.music == 0 && audioFileDescriptors.enableMusic != 0) {
             stopMenuMusic();
         }
-        audioFileDescriptors.enableMusic = OPTIONS.music;
-        OPTIONS.musicWasOn = OPTIONS.music;
+        audioFileDescriptors.enableMusic = optionsWork.music;
+        optionsWork.musicWasOn = optionsWork.music;
         break;
     case OPTIONS_ITEM_SOUND_MODE:
-        if (OPTIONS.soundMode != audioFileDescriptors.soundMode) {
+        if (optionsWork.soundMode != audioFileDescriptors.soundMode) {
             stopMenuMusic();
-            if (OPTIONS.soundMode == 1) {
+            if (optionsWork.soundMode == 1) {
                 audioFileDescriptors.soundMode = 1;
-            } else if (OPTIONS.soundMode == 0) {
+            } else if (optionsWork.soundMode == 0) {
                 audioFileDescriptors.soundMode = 0;
             } else {
                 audioFileDescriptors.soundMode = 2;
             }
             setSoundOutputMode(audioFileDescriptors.soundMode);
             insertSceneTask(startMenuMusic, 0x1000);
-            audioFileDescriptors.soundMode = OPTIONS.soundMode;
+            audioFileDescriptors.soundMode = optionsWork.soundMode;
         }
         break;
     case OPTIONS_ITEM_RUMBLE:
-        if (OPTIONS.rumble != 0) {
+        if (optionsWork.rumble != 0) {
             lbl_80366158[0x1F] = 1;
             startRumble(0, 0x32, 1);
         } else {
@@ -328,7 +319,7 @@ void options_applySetting(void) {
         }
         break;
     }
-    OPTIONS.editing = FALSE;
+    optionsWork.editing = FALSE;
 }
 
 // .text:0x000195D8 size:0x4 mapped:0x8065866C
@@ -339,8 +330,8 @@ void fn_2_195D8(void) {
 BOOL options_haveSettingsChanged(void) {
     s8 changed = FALSE;
 
-    if (audioFileDescriptors.enableMusic != getSavedOptionValue(0) || audioFileDescriptors._397 != getSavedOptionValue(1) ||
-        lbl_80366158[0x1F] != getSavedOptionValue(2)) {
+    if (audioFileDescriptors.enableMusic != getSavedOptionValue(OPTIONS_ITEM_MUSIC) || audioFileDescriptors._397 != getSavedOptionValue(OPTIONS_ITEM_SOUND_MODE) ||
+        lbl_80366158[0x1F] != getSavedOptionValue(OPTIONS_ITEM_RUMBLE)) {
         changed = TRUE;
     }
     return changed;
@@ -348,9 +339,9 @@ BOOL options_haveSettingsChanged(void) {
 
 // .text:0x00019520 size:0x34 mapped:0x806585B4
 void options_revertSettings(void) {
-    OPTIONS.music = audioFileDescriptors.enableMusic;
-    OPTIONS.rumble = lbl_80366158[0x1F];
-    OPTIONS.soundMode = audioFileDescriptors.soundMode;
+    optionsWork.music = audioFileDescriptors.enableMusic;
+    optionsWork.rumble = lbl_80366158[0x1F];
+    optionsWork.soundMode = audioFileDescriptors.soundMode;
 }
 
 // .text:0x000194E8 size:0x38 mapped:0x8065857C

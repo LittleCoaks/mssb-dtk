@@ -10,11 +10,12 @@
 #include "main/text/text.h"
 #include "main/frontend/game_set_up_step.h"
 #include "menus/system/debug_menu_text.h"
+#include "menus/system/menu_work_buffer.h"
 #include "main/frontend/menu_header.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_options_ui
 #include "header_rep_data.h"
 
-extern u8 *menuWork;
+extern MenuWorkBuffer *menuWork;
 DebugMenuText optionsUIDebugMenuText = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
@@ -97,11 +98,33 @@ extern struct {
 } menuHeaderScreens;
 extern void initMenuHeaderScene(void);
 
-extern OptionsState optionsWork;
-
 #define SCENE_RECORD(scene, offset) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (offset)].object)
 #define GROUP_RECORD(scene, base, index) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base) + (index)].object)
 
+#define SET_OPAQUE(record) ((record)->rgba = ((record)->rgba & ~0xFF) | 0xFF)
+#define SET_TRANSPARENT(record) ((record)->rgba &= ~0xFF)
+
+// Handles of the value records in optionsUIRecords. The marks are seen only while editing.
+enum {
+    OPTIONS_RECORD_MUSIC_ON = 24,
+    OPTIONS_RECORD_MUSIC_OFF = 25,
+    OPTIONS_RECORD_SOUND_MODES = 26, // mono, stereo, surround
+    OPTIONS_RECORD_RUMBLE_ON = 29,
+    OPTIONS_RECORD_RUMBLE_OFF = 30,
+    OPTIONS_RECORD_MUSIC_ON_MARK = 31,
+    OPTIONS_RECORD_MUSIC_OFF_MARK = 32,
+    OPTIONS_RECORD_SOUND_MODE_MARKS = 33,
+    OPTIONS_RECORD_RUMBLE_ON_MARK = 36,
+    OPTIONS_RECORD_RUMBLE_OFF_MARK = 37
+};
+
+// Layout elements of a value. The sound modes are disabled while the music is off.
+enum {
+    OPTIONS_ELEMENT_VALUE = 0x15,
+    OPTIONS_ELEMENT_VALUE_DISABLED = 0x17,
+    OPTIONS_ELEMENT_VALUE_CURRENT = 0x18,
+    OPTIONS_ELEMENT_VALUE_CURRENT_DISABLED = 0x19
+};
 
 static inline BOOL stepStateIs(u8 state) {
     return (gameSetUpStep.stepFlags[13][0] == state) ? TRUE : FALSE;
@@ -123,22 +146,22 @@ void options_initUITask(void) {
     int i;
 
     addGraphicsElementToScene((DrawingSceneStruct *)scene, optionsUIRecords);
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < OPTIONS_ITEM_COUNT; i++) {
         load_Icon(scene, i + 15, 1, 0, i);
         load_Icon(scene, i + 15, 2, 0, i);
         load_Icon(scene, i + 21, 1, 1, i);
         load_Icon(scene, i + 21, 2, 1, i);
         switch (i) {
-        case 0:
+        case OPTIONS_ITEM_MUSIC:
             load_Icon(scene, 0x18, 1, 2, 0);
             load_Icon(scene, 0x19, 1, 2, 1);
             break;
-        case 1:
+        case OPTIONS_ITEM_SOUND_MODE:
             load_Icon(scene, 0x1A, 1, 2, 3);
             load_Icon(scene, 0x1B, 1, 2, 2);
             load_Icon(scene, 0x1C, 1, 2, 4);
             break;
-        case 2:
+        case OPTIONS_ITEM_RUMBLE:
             load_Icon(scene, 0x1D, 1, 2, 0);
             load_Icon(scene, 0x1E, 1, 2, 1);
             break;
@@ -170,7 +193,7 @@ void options_updateUITask(void) {
         options_updateCloseAnim(scene);
         break;
     case 0x5B:
-        if (optionsWork.editing != 0) {
+        if (optionsWork.editing != FALSE) {
             options_startValueChangeAnim(scene);
             options_finishValueChangeAnim();
         } else {
@@ -197,13 +220,13 @@ void options_startOpenAnim(MenuScene *scene) {
 
     if (stepStateIs(SET_UP_STEP_START)) {
         SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < OPTIONS_ITEM_COUNT; i++) {
             if (i == optionsWork.cursor) {
                 GROUP_RECORD(scene, 15, i)->frame = 0;
                 GROUP_RECORD(scene, 15, i)->playMode = UI_PLAY_FORWARD;
                 GROUP_RECORD(scene, 18, i)->frame = 0;
                 GROUP_RECORD(scene, 18, i)->playMode = UI_PLAY_FORWARD;
-            } else if (optionsWork.music != 0 || i != 1) {
+            } else if (optionsWork.music != 0 || i != OPTIONS_ITEM_SOUND_MODE) {
                 GROUP_RECORD(scene, 15, i)->frame = 0;
                 GROUP_RECORD(scene, 15, i)->playMode = UI_PLAY_STOP;
                 GROUP_RECORD(scene, 18, i)->frame = 0;
@@ -212,60 +235,60 @@ void options_startOpenAnim(MenuScene *scene) {
                 GROUP_RECORD(scene, 6, i)->playMode = UI_PLAY_FORWARD;
             }
             switch (i) {
-            case 0:
-                SCENE_RECORD(scene, 24)->frame = 0;
-                SCENE_RECORD(scene, 25)->frame = 0;
+            case OPTIONS_ITEM_MUSIC:
+                SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->frame = 0;
+                SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->frame = 0;
                 if (optionsWork.music != 0) {
-                    SCENE_RECORD(scene, 24)->elementIndex = 0x18;
-                    SCENE_RECORD(scene, 25)->elementIndex = 0x15;
-                    SCENE_RECORD(scene, 24)->playMode = UI_PLAY_STOP;
-                    SCENE_RECORD(scene, 25)->playMode = UI_PLAY_STOP;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->elementIndex = OPTIONS_ELEMENT_VALUE;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->playMode = UI_PLAY_STOP;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->playMode = UI_PLAY_STOP;
                 } else {
-                    SCENE_RECORD(scene, 24)->elementIndex = 0x15;
-                    SCENE_RECORD(scene, 25)->elementIndex = 0x18;
-                    SCENE_RECORD(scene, 24)->playMode = UI_PLAY_STOP;
-                    SCENE_RECORD(scene, 25)->playMode = UI_PLAY_STOP;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->elementIndex = OPTIONS_ELEMENT_VALUE;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->playMode = UI_PLAY_STOP;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->playMode = UI_PLAY_STOP;
                 }
                 break;
-            case 1:
+            case OPTIONS_ITEM_SOUND_MODE:
                 for (j = 0; j < 3; j++) {
-                    GROUP_RECORD(scene, 26, j)->frame = 0;
+                    GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, j)->frame = 0;
                     if (optionsWork.music != 0) {
                         if (optionsWork.soundMode == j) {
-                            GROUP_RECORD(scene, 26, j)->elementIndex = 0x18;
-                            GROUP_RECORD(scene, 26, j)->playMode = UI_PLAY_STOP;
+                            GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, j)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
+                            GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, j)->playMode = UI_PLAY_STOP;
                         } else {
-                            GROUP_RECORD(scene, 26, j)->elementIndex = 0x15;
-                            GROUP_RECORD(scene, 26, j)->playMode = UI_PLAY_STOP;
+                            GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, j)->elementIndex = OPTIONS_ELEMENT_VALUE;
+                            GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, j)->playMode = UI_PLAY_STOP;
                         }
                     } else {
                         SCENE_RECORD(scene, 7)->playMode = UI_PLAY_FORWARD;
                         if (optionsWork.soundMode == j) {
-                            GROUP_RECORD(scene, 26, j)->elementIndex = 0x19;
+                            GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, j)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT_DISABLED;
                         } else {
-                            GROUP_RECORD(scene, 26, j)->elementIndex = 0x17;
+                            GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, j)->elementIndex = OPTIONS_ELEMENT_VALUE_DISABLED;
                         }
-                        GROUP_RECORD(scene, 26, j)->playMode = UI_PLAY_FORWARD;
+                        GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, j)->playMode = UI_PLAY_FORWARD;
                     }
                 }
                 break;
-            case 2:
-                SCENE_RECORD(scene, 29)->frame = 0;
-                SCENE_RECORD(scene, 30)->frame = 0;
+            case OPTIONS_ITEM_RUMBLE:
+                SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->frame = 0;
+                SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->frame = 0;
                 if (optionsWork.rumble != 0) {
-                    SCENE_RECORD(scene, 29)->elementIndex = 0x18;
-                    SCENE_RECORD(scene, 30)->elementIndex = 0x15;
-                    SCENE_RECORD(scene, 29)->playMode = UI_PLAY_STOP;
-                    SCENE_RECORD(scene, 30)->playMode = UI_PLAY_STOP;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->elementIndex = OPTIONS_ELEMENT_VALUE;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->playMode = UI_PLAY_STOP;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->playMode = UI_PLAY_STOP;
                 } else {
-                    SCENE_RECORD(scene, 29)->elementIndex = 0x15;
-                    SCENE_RECORD(scene, 30)->elementIndex = 0x18;
-                    SCENE_RECORD(scene, 29)->playMode = UI_PLAY_STOP;
-                    SCENE_RECORD(scene, 30)->playMode = UI_PLAY_STOP;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->elementIndex = OPTIONS_ELEMENT_VALUE;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->playMode = UI_PLAY_STOP;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->playMode = UI_PLAY_STOP;
                 }
                 break;
             }
-            GROUP_RECORD(scene, 12, i)->rgba &= ~0xFF;
+            SET_TRANSPARENT(GROUP_RECORD(scene, 12, i));
             GROUP_RECORD(scene, 21, i)->frame = 0;
             GROUP_RECORD(scene, 21, i)->playMode = UI_PLAY_STOP;
         }
@@ -285,7 +308,7 @@ void options_updateOpenAnim(MenuScene *scene) {
         count = 0;
         count++;
         done += maybeCheckAndResetGrapicsElement(scene, 0, 0xF) != 0;
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < OPTIONS_ITEM_COUNT; i++) {
             if (i != optionsWork.cursor) {
                 count++;
                 done += maybeCheckAndResetGrapicsElement(scene, i + 6, 0xF) != 0;
@@ -294,7 +317,7 @@ void options_updateOpenAnim(MenuScene *scene) {
         if (done == count) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             for (i = 6; i < 9; i++) {
-                SCENE_RECORD(scene, i)->rgba = (SCENE_RECORD(scene, i)->rgba & ~0xFF) | 0xFF;
+                SET_OPAQUE(SCENE_RECORD(scene, i));
             }
             makeCursorMovable(0);
             gameSetUpStep.stepFlags[13][0] = SET_UP_STEP_DONE;
@@ -340,7 +363,7 @@ void options_startCursorMoveAnim(MenuScene *scene) {
     s32 i;
 
     if (stepStateIs(SET_UP_STEP_START)) {
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < OPTIONS_ITEM_COUNT; i++) {
             if (i == optionsWork.cursor) {
                 GROUP_RECORD(scene, 15, i)->frame = 0;
                 GROUP_RECORD(scene, 15, i)->playMode = UI_PLAY_FORWARD;
@@ -353,7 +376,7 @@ void options_startCursorMoveAnim(MenuScene *scene) {
                 GROUP_RECORD(scene, 18, i)->frame = 10 << 16;
                 GROUP_RECORD(scene, 18, i)->playMode = UI_PLAY_BACKWARD;
                 GROUP_RECORD(scene, 6, i)->playMode = UI_PLAY_FORWARD;
-            } else if (optionsWork.music != 0 || i != 1) {
+            } else if (optionsWork.music != 0 || i != OPTIONS_ITEM_SOUND_MODE) {
                 GROUP_RECORD(scene, 15, i)->frame = 0;
                 GROUP_RECORD(scene, 15, i)->playMode = UI_PLAY_STOP;
                 GROUP_RECORD(scene, 18, i)->frame = 0;
@@ -387,65 +410,65 @@ void options_startValueChangeAnim(MenuScene *scene) {
 
     if (stepStateIs(SET_UP_STEP_START)) {
         switch (optionsWork.cursor) {
-        case 0:
-            SCENE_RECORD(scene, 24)->elementIndex = 0x15;
-            SCENE_RECORD(scene, 25)->elementIndex = 0x15;
+        case OPTIONS_ITEM_MUSIC:
+            SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->elementIndex = OPTIONS_ELEMENT_VALUE;
+            SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->elementIndex = OPTIONS_ELEMENT_VALUE;
             if (optionsWork.music != 0) {
-                SCENE_RECORD(scene, 24)->frame = 0;
-                SCENE_RECORD(scene, 25)->frame = 15 << 16;
-                SCENE_RECORD(scene, 24)->playMode = UI_PLAY_FORWARD;
-                SCENE_RECORD(scene, 25)->playMode = UI_PLAY_BACKWARD;
-                SCENE_RECORD(scene, 31)->rgba = (SCENE_RECORD(scene, 31)->rgba & ~0xFF) | 0xFF;
-                SCENE_RECORD(scene, 32)->rgba &= ~0xFF;
+                SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->frame = 0;
+                SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->frame = 15 << 16;
+                SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->playMode = UI_PLAY_FORWARD;
+                SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->playMode = UI_PLAY_BACKWARD;
+                SET_OPAQUE(SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON_MARK));
+                SET_TRANSPARENT(SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF_MARK));
             } else {
-                SCENE_RECORD(scene, 24)->frame = 15 << 16;
-                SCENE_RECORD(scene, 25)->frame = 0;
-                SCENE_RECORD(scene, 24)->playMode = UI_PLAY_BACKWARD;
-                SCENE_RECORD(scene, 25)->playMode = UI_PLAY_FORWARD;
-                SCENE_RECORD(scene, 31)->rgba &= ~0xFF;
-                SCENE_RECORD(scene, 32)->rgba = (SCENE_RECORD(scene, 32)->rgba & ~0xFF) | 0xFF;
+                SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->frame = 15 << 16;
+                SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->frame = 0;
+                SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->playMode = UI_PLAY_BACKWARD;
+                SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->playMode = UI_PLAY_FORWARD;
+                SET_TRANSPARENT(SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON_MARK));
+                SET_OPAQUE(SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF_MARK));
             }
             break;
-        case 1:
-            SCENE_RECORD(scene, 26)->elementIndex = 0x15;
-            SCENE_RECORD(scene, 27)->elementIndex = 0x15;
-            SCENE_RECORD(scene, 28)->elementIndex = 0x15;
-            for (i = 0; i < 3; i++) {
+        case OPTIONS_ITEM_SOUND_MODE:
+            SCENE_RECORD(scene, OPTIONS_RECORD_SOUND_MODES)->elementIndex = OPTIONS_ELEMENT_VALUE;
+            SCENE_RECORD(scene, OPTIONS_RECORD_SOUND_MODES + 1)->elementIndex = OPTIONS_ELEMENT_VALUE;
+            SCENE_RECORD(scene, OPTIONS_RECORD_SOUND_MODES + 2)->elementIndex = OPTIONS_ELEMENT_VALUE;
+            for (i = 0; i < OPTIONS_ITEM_COUNT; i++) {
                 if (optionsWork.music != 0) {
                     if (optionsWork.soundMode == i) {
-                        GROUP_RECORD(scene, 26, i)->frame = 0;
-                        GROUP_RECORD(scene, 26, i)->playMode = UI_PLAY_FORWARD;
-                        GROUP_RECORD(scene, 33, i)->rgba = (GROUP_RECORD(scene, 33, i)->rgba & ~0xFF) | 0xFF;
+                        GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->frame = 0;
+                        GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->playMode = UI_PLAY_FORWARD;
+                        SET_OPAQUE(GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODE_MARKS, i));
                     } else {
                         if (optionsWork.prevSoundMode == i) {
-                            GROUP_RECORD(scene, 26, i)->frame = 15 << 16;
-                            GROUP_RECORD(scene, 26, i)->playMode = UI_PLAY_BACKWARD;
+                            GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->frame = 15 << 16;
+                            GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->playMode = UI_PLAY_BACKWARD;
                         } else {
-                            GROUP_RECORD(scene, 26, i)->frame = 0;
-                            GROUP_RECORD(scene, 26, i)->playMode = UI_PLAY_STOP;
+                            GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->frame = 0;
+                            GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->playMode = UI_PLAY_STOP;
                         }
-                        GROUP_RECORD(scene, 33, i)->rgba &= ~0xFF;
+                        SET_TRANSPARENT(GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODE_MARKS, i));
                     }
                 }
             }
             break;
-        case 2:
-            SCENE_RECORD(scene, 29)->elementIndex = 0x15;
-            SCENE_RECORD(scene, 30)->elementIndex = 0x15;
+        case OPTIONS_ITEM_RUMBLE:
+            SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->elementIndex = OPTIONS_ELEMENT_VALUE;
+            SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->elementIndex = OPTIONS_ELEMENT_VALUE;
             if (optionsWork.rumble != 0) {
-                SCENE_RECORD(scene, 29)->frame = 0;
-                SCENE_RECORD(scene, 30)->frame = 15 << 16;
-                SCENE_RECORD(scene, 29)->playMode = UI_PLAY_FORWARD;
-                SCENE_RECORD(scene, 30)->playMode = UI_PLAY_BACKWARD;
-                SCENE_RECORD(scene, 36)->rgba = (SCENE_RECORD(scene, 36)->rgba & ~0xFF) | 0xFF;
-                SCENE_RECORD(scene, 37)->rgba &= ~0xFF;
+                SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->frame = 0;
+                SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->frame = 15 << 16;
+                SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->playMode = UI_PLAY_FORWARD;
+                SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->playMode = UI_PLAY_BACKWARD;
+                SET_OPAQUE(SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON_MARK));
+                SET_TRANSPARENT(SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF_MARK));
             } else {
-                SCENE_RECORD(scene, 29)->frame = 15 << 16;
-                SCENE_RECORD(scene, 30)->frame = 0;
-                SCENE_RECORD(scene, 29)->playMode = UI_PLAY_BACKWARD;
-                SCENE_RECORD(scene, 30)->playMode = UI_PLAY_FORWARD;
-                SCENE_RECORD(scene, 36)->rgba &= ~0xFF;
-                SCENE_RECORD(scene, 37)->rgba = (SCENE_RECORD(scene, 37)->rgba & ~0xFF) | 0xFF;
+                SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->frame = 15 << 16;
+                SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->frame = 0;
+                SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->playMode = UI_PLAY_BACKWARD;
+                SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->playMode = UI_PLAY_FORWARD;
+                SET_TRANSPARENT(SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON_MARK));
+                SET_OPAQUE(SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF_MARK));
             }
             break;
         }
@@ -467,53 +490,53 @@ void options_startEditToggleAnim(MenuScene *scene) {
     s32 i;
 
     if (stepStateIs(SET_UP_STEP_START)) {
-        if (optionsWork.editing != 0) {
+        if (optionsWork.editing != FALSE) {
             switch (optionsWork.cursor) {
-            case 0:
-                SCENE_RECORD(scene, 24)->frame = 0;
-                SCENE_RECORD(scene, 25)->frame = 0;
+            case OPTIONS_ITEM_MUSIC:
+                SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->frame = 0;
+                SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->frame = 0;
                 if (optionsWork.music != 0) {
-                    SCENE_RECORD(scene, 24)->elementIndex = 0x18;
-                    SCENE_RECORD(scene, 25)->elementIndex = 0x15;
-                    SCENE_RECORD(scene, 24)->playMode = UI_PLAY_FORWARD;
-                    SCENE_RECORD(scene, 25)->playMode = UI_PLAY_STOP;
-                    SCENE_RECORD(scene, 31)->rgba = (SCENE_RECORD(scene, 31)->rgba & ~0xFF) | 0xFF;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->elementIndex = OPTIONS_ELEMENT_VALUE;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->playMode = UI_PLAY_FORWARD;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->playMode = UI_PLAY_STOP;
+                    SET_OPAQUE(SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON_MARK));
                 } else {
-                    SCENE_RECORD(scene, 24)->elementIndex = 0x15;
-                    SCENE_RECORD(scene, 25)->elementIndex = 0x18;
-                    SCENE_RECORD(scene, 24)->playMode = UI_PLAY_STOP;
-                    SCENE_RECORD(scene, 25)->playMode = UI_PLAY_FORWARD;
-                    SCENE_RECORD(scene, 32)->rgba = (SCENE_RECORD(scene, 32)->rgba & ~0xFF) | 0xFF;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->elementIndex = OPTIONS_ELEMENT_VALUE;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->playMode = UI_PLAY_STOP;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->playMode = UI_PLAY_FORWARD;
+                    SET_OPAQUE(SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF_MARK));
                 }
                 break;
-            case 1:
-                for (i = 0; i < 3; i++) {
-                    GROUP_RECORD(scene, 26, i)->frame = 0;
+            case OPTIONS_ITEM_SOUND_MODE:
+                for (i = 0; i < OPTIONS_ITEM_COUNT; i++) {
+                    GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->frame = 0;
                     if (optionsWork.soundMode == i) {
-                        GROUP_RECORD(scene, 26, i)->elementIndex = 0x18;
-                        GROUP_RECORD(scene, 26, i)->playMode = UI_PLAY_FORWARD;
-                        GROUP_RECORD(scene, 33, i)->rgba = (GROUP_RECORD(scene, 33, i)->rgba & ~0xFF) | 0xFF;
+                        GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
+                        GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->playMode = UI_PLAY_FORWARD;
+                        SET_OPAQUE(GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODE_MARKS, i));
                     } else {
-                        GROUP_RECORD(scene, 26, i)->elementIndex = 0x15;
-                        GROUP_RECORD(scene, 26, i)->playMode = UI_PLAY_STOP;
+                        GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->elementIndex = OPTIONS_ELEMENT_VALUE;
+                        GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->playMode = UI_PLAY_STOP;
                     }
                 }
                 break;
-            case 2:
-                SCENE_RECORD(scene, 29)->frame = 0;
-                SCENE_RECORD(scene, 30)->frame = 0;
+            case OPTIONS_ITEM_RUMBLE:
+                SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->frame = 0;
+                SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->frame = 0;
                 if (optionsWork.rumble != 0) {
-                    SCENE_RECORD(scene, 29)->elementIndex = 0x18;
-                    SCENE_RECORD(scene, 30)->elementIndex = 0x15;
-                    SCENE_RECORD(scene, 29)->playMode = UI_PLAY_FORWARD;
-                    SCENE_RECORD(scene, 30)->playMode = UI_PLAY_STOP;
-                    SCENE_RECORD(scene, 36)->rgba = (SCENE_RECORD(scene, 36)->rgba & ~0xFF) | 0xFF;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->elementIndex = OPTIONS_ELEMENT_VALUE;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->playMode = UI_PLAY_FORWARD;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->playMode = UI_PLAY_STOP;
+                    SET_OPAQUE(SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON_MARK));
                 } else {
-                    SCENE_RECORD(scene, 29)->elementIndex = 0x15;
-                    SCENE_RECORD(scene, 30)->elementIndex = 0x18;
-                    SCENE_RECORD(scene, 29)->playMode = UI_PLAY_STOP;
-                    SCENE_RECORD(scene, 30)->playMode = UI_PLAY_FORWARD;
-                    SCENE_RECORD(scene, 37)->rgba = (SCENE_RECORD(scene, 37)->rgba & ~0xFF) | 0xFF;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->elementIndex = OPTIONS_ELEMENT_VALUE;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->playMode = UI_PLAY_STOP;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->playMode = UI_PLAY_FORWARD;
+                    SET_OPAQUE(SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF_MARK));
                 }
                 break;
             }
@@ -521,31 +544,31 @@ void options_startEditToggleAnim(MenuScene *scene) {
             GROUP_RECORD(scene, 18, optionsWork.cursor)->playMode = UI_PLAY_BACKWARD;
             GROUP_RECORD(scene, 15, optionsWork.cursor)->frame = 10 << 16;
             GROUP_RECORD(scene, 15, optionsWork.cursor)->playMode = UI_PLAY_BACKWARD;
-            GROUP_RECORD(scene, 12, optionsWork.cursor)->rgba = (GROUP_RECORD(scene, 12, optionsWork.cursor)->rgba & ~0xFF) | 0xFF;
+            SET_OPAQUE(GROUP_RECORD(scene, 12, optionsWork.cursor));
             GROUP_RECORD(scene, 21, optionsWork.cursor)->frame = 0;
             GROUP_RECORD(scene, 21, optionsWork.cursor)->playMode = UI_PLAY_FORWARD;
         } else {
             switch (optionsWork.cursor) {
-            case 0:
-                SCENE_RECORD(scene, 24)->frame = 0;
-                SCENE_RECORD(scene, 25)->frame = 0;
+            case OPTIONS_ITEM_MUSIC:
+                SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->frame = 0;
+                SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->frame = 0;
                 if (optionsWork.music != 0) {
                     SCENE_RECORD(scene, 7)->frame = 15 << 16;
                     SCENE_RECORD(scene, 7)->playMode = UI_PLAY_STOP;
-                    SCENE_RECORD(scene, 24)->elementIndex = 0x18;
-                    SCENE_RECORD(scene, 25)->elementIndex = 0x15;
-                    SCENE_RECORD(scene, 24)->playMode = UI_PLAY_STOP;
-                    SCENE_RECORD(scene, 25)->playMode = UI_PLAY_STOP;
-                    SCENE_RECORD(scene, 31)->rgba &= ~0xFF;
-                    SCENE_RECORD(scene, 32)->rgba &= ~0xFF;
-                    for (i = 0; i < 3; i++) {
-                        GROUP_RECORD(scene, 26, i)->frame = 0;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->elementIndex = OPTIONS_ELEMENT_VALUE;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->playMode = UI_PLAY_STOP;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->playMode = UI_PLAY_STOP;
+                    SET_TRANSPARENT(SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON_MARK));
+                    SET_TRANSPARENT(SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF_MARK));
+                    for (i = 0; i < OPTIONS_ITEM_COUNT; i++) {
+                        GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->frame = 0;
                         if (optionsWork.soundMode == i) {
-                            GROUP_RECORD(scene, 26, i)->elementIndex = 0x19;
+                            GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT_DISABLED;
                         } else {
-                            GROUP_RECORD(scene, 26, i)->elementIndex = 0x17;
+                            GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->elementIndex = OPTIONS_ELEMENT_VALUE_DISABLED;
                         }
-                        GROUP_RECORD(scene, 26, i)->playMode = UI_PLAY_BACKWARD;
+                        GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->playMode = UI_PLAY_BACKWARD;
                     }
                     SCENE_RECORD(scene, 22)->elementIndex = 0x11;
                     SCENE_RECORD(scene, 22)->playMode = UI_PLAY_BACKWARD;
@@ -553,19 +576,19 @@ void options_startEditToggleAnim(MenuScene *scene) {
                     SCENE_RECORD(scene, 19)->playMode = UI_PLAY_BACKWARD;
                 } else {
                     SCENE_RECORD(scene, 7)->playMode = UI_PLAY_FORWARD;
-                    SCENE_RECORD(scene, 24)->elementIndex = 0x15;
-                    SCENE_RECORD(scene, 25)->elementIndex = 0x18;
-                    SCENE_RECORD(scene, 24)->playMode = UI_PLAY_STOP;
-                    SCENE_RECORD(scene, 25)->playMode = UI_PLAY_STOP;
-                    SCENE_RECORD(scene, 31)->rgba &= ~0xFF;
-                    SCENE_RECORD(scene, 32)->rgba &= ~0xFF;
-                    for (i = 0; i < 3; i++) {
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->elementIndex = OPTIONS_ELEMENT_VALUE;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON)->playMode = UI_PLAY_STOP;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF)->playMode = UI_PLAY_STOP;
+                    SET_TRANSPARENT(SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_ON_MARK));
+                    SET_TRANSPARENT(SCENE_RECORD(scene, OPTIONS_RECORD_MUSIC_OFF_MARK));
+                    for (i = 0; i < OPTIONS_ITEM_COUNT; i++) {
                         if (optionsWork.soundMode == i) {
-                            GROUP_RECORD(scene, 26, i)->elementIndex = 0x19;
+                            GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT_DISABLED;
                         } else {
-                            GROUP_RECORD(scene, 26, i)->elementIndex = 0x17;
+                            GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->elementIndex = OPTIONS_ELEMENT_VALUE_DISABLED;
                         }
-                        GROUP_RECORD(scene, 26, i)->playMode = UI_PLAY_FORWARD;
+                        GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->playMode = UI_PLAY_FORWARD;
                     }
                     SCENE_RECORD(scene, 22)->elementIndex = 0x11;
                     SCENE_RECORD(scene, 22)->playMode = UI_PLAY_FORWARD;
@@ -573,38 +596,38 @@ void options_startEditToggleAnim(MenuScene *scene) {
                     SCENE_RECORD(scene, 19)->playMode = UI_PLAY_FORWARD;
                 }
                 break;
-            case 1:
-                for (i = 0; i < 3; i++) {
-                    GROUP_RECORD(scene, 26, i)->frame = 0;
+            case OPTIONS_ITEM_SOUND_MODE:
+                for (i = 0; i < OPTIONS_ITEM_COUNT; i++) {
+                    GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->frame = 0;
                     if (optionsWork.soundMode == i) {
-                        GROUP_RECORD(scene, 26, i)->elementIndex = 0x18;
-                        GROUP_RECORD(scene, 26, i)->playMode = UI_PLAY_STOP;
-                        SCENE_RECORD(scene, 33)->rgba &= ~0xFF;
-                        SCENE_RECORD(scene, 34)->rgba &= ~0xFF;
-                        SCENE_RECORD(scene, 35)->rgba &= ~0xFF;
+                        GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
+                        GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->playMode = UI_PLAY_STOP;
+                        SET_TRANSPARENT(SCENE_RECORD(scene, OPTIONS_RECORD_SOUND_MODE_MARKS));
+                        SET_TRANSPARENT(SCENE_RECORD(scene, OPTIONS_RECORD_SOUND_MODE_MARKS + 1));
+                        SET_TRANSPARENT(SCENE_RECORD(scene, OPTIONS_RECORD_SOUND_MODE_MARKS + 2));
                     } else {
-                        GROUP_RECORD(scene, 26, i)->elementIndex = 0x15;
-                        GROUP_RECORD(scene, 26, i)->playMode = UI_PLAY_STOP;
+                        GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->elementIndex = OPTIONS_ELEMENT_VALUE;
+                        GROUP_RECORD(scene, OPTIONS_RECORD_SOUND_MODES, i)->playMode = UI_PLAY_STOP;
                     }
                 }
                 break;
-            case 2:
-                SCENE_RECORD(scene, 29)->frame = 0;
-                SCENE_RECORD(scene, 30)->frame = 0;
+            case OPTIONS_ITEM_RUMBLE:
+                SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->frame = 0;
+                SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->frame = 0;
                 if (optionsWork.rumble != 0) {
-                    SCENE_RECORD(scene, 29)->elementIndex = 0x18;
-                    SCENE_RECORD(scene, 30)->elementIndex = 0x15;
-                    SCENE_RECORD(scene, 29)->playMode = UI_PLAY_STOP;
-                    SCENE_RECORD(scene, 30)->playMode = UI_PLAY_STOP;
-                    SCENE_RECORD(scene, 36)->rgba &= ~0xFF;
-                    SCENE_RECORD(scene, 37)->rgba &= ~0xFF;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->elementIndex = OPTIONS_ELEMENT_VALUE;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->playMode = UI_PLAY_STOP;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->playMode = UI_PLAY_STOP;
+                    SET_TRANSPARENT(SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON_MARK));
+                    SET_TRANSPARENT(SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF_MARK));
                 } else {
-                    SCENE_RECORD(scene, 29)->elementIndex = 0x15;
-                    SCENE_RECORD(scene, 30)->elementIndex = 0x18;
-                    SCENE_RECORD(scene, 29)->playMode = UI_PLAY_STOP;
-                    SCENE_RECORD(scene, 30)->playMode = UI_PLAY_STOP;
-                    SCENE_RECORD(scene, 36)->rgba &= ~0xFF;
-                    SCENE_RECORD(scene, 37)->rgba &= ~0xFF;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->elementIndex = OPTIONS_ELEMENT_VALUE;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->elementIndex = OPTIONS_ELEMENT_VALUE_CURRENT;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON)->playMode = UI_PLAY_STOP;
+                    SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF)->playMode = UI_PLAY_STOP;
+                    SET_TRANSPARENT(SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_ON_MARK));
+                    SET_TRANSPARENT(SCENE_RECORD(scene, OPTIONS_RECORD_RUMBLE_OFF_MARK));
                 }
                 break;
             }
@@ -612,7 +635,7 @@ void options_startEditToggleAnim(MenuScene *scene) {
             GROUP_RECORD(scene, 18, optionsWork.cursor)->playMode = UI_PLAY_FORWARD;
             GROUP_RECORD(scene, 15, optionsWork.cursor)->frame = 0;
             GROUP_RECORD(scene, 15, optionsWork.cursor)->playMode = UI_PLAY_FORWARD;
-            GROUP_RECORD(scene, 12, optionsWork.cursor)->rgba &= ~0xFF;
+            SET_TRANSPARENT(GROUP_RECORD(scene, 12, optionsWork.cursor));
             GROUP_RECORD(scene, 21, optionsWork.cursor)->frame = 10 << 16;
             GROUP_RECORD(scene, 21, optionsWork.cursor)->playMode = UI_PLAY_BACKWARD;
         }
@@ -629,12 +652,12 @@ void options_updateEditToggleAnim(MenuScene *scene) {
     if (stepStateIs(SET_UP_STEP_PLAYING)) {
         done = 0;
         count = 0;
-        if (optionsWork.music != 0 && optionsWork.cursor == 0 && optionsWork.editing == 0) {
+        if (optionsWork.music != 0 && optionsWork.cursor == OPTIONS_ITEM_MUSIC && optionsWork.editing == FALSE) {
             count++;
             done += maybeCheckAndResetGrapicsElement(scene, 0x13, 0) != 0;
         }
         if (done == count) {
-            if (optionsWork.music != 0 && optionsWork.cursor == 0 && optionsWork.editing == 0) {
+            if (optionsWork.music != 0 && optionsWork.cursor == OPTIONS_ITEM_MUSIC && optionsWork.editing == FALSE) {
                 SCENE_RECORD(scene, 19)->frame = 0;
                 SCENE_RECORD(scene, 22)->frame = 0;
                 SCENE_RECORD(scene, 19)->elementIndex = 0x1A;
@@ -669,5 +692,5 @@ void options_updateOverlayTask(void) {
 
 // .text:0x00094854 size:0x18 mapped:0x806D38E8
 void menuCamera_setPreset(u8 value) {
-    *(menuWork + 0x197849) = value;
+    menuWork->cameraPreset = value;
 }

@@ -2,24 +2,33 @@
 #define __MENUS_OPTIONS_OPTIONS_SCREEN_H_
 
 #include "mssbTypes.h"
+#include "main/model/File_0x800bdd74.h"
+
+enum {
+    OPTIONS_ITEM_MUSIC = 0,
+    OPTIONS_ITEM_SOUND_MODE = 1,
+    OPTIONS_ITEM_RUMBLE = 2,
+    OPTIONS_ITEM_COUNT = 3,
+};
 
 /* Working copy of the options being edited (sound mode, music, rumble). */
 typedef struct {
     /* 0x00 */ u16 screen;
-    /* 0x02 */ s16 cursor;
+    /* 0x02 */ s16 cursor; // OPTIONS_ITEM_*
     /* 0x04 */ s16 prevCursor;
     /* 0x06 */ s8 music;
-    /* 0x07 */ s8 soundMode;
+    /* 0x07 */ s8 soundMode; // 0 mono, 1 stereo, 2 surround
     /* 0x08 */ s8 rumble;
     /* 0x09 */ s8 prevSoundMode;
-    /* 0x0A */ s8 _0A;
+    /* 0x0A */ s8 _0A; // written by left and right on the music row, never read
     /* 0x0B */ E(u8, BOOL) editing;
     /* 0x0C */ u8 _0C;
     /* 0x0D */ E(u8, BOOL) musicWasOn;
-    /* 0x0E */ E(u8, BOOL) closeMenu;
+    /* 0x0E */ E(u8, BOOL) closeMenu;    // the closing animation is over
     /* 0x0F */ E(u8, BOOL) closeOverlay;
 } OptionsState; // size: 0x10
-#include "main/model/File_0x800bdd74.h"
+
+extern OptionsState optionsWork;
 
 void fn_2_194BC(ActorObjectEntry *entry);
 void options_saveSettings(void);
