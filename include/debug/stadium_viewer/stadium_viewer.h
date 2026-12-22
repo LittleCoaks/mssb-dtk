@@ -6,7 +6,7 @@
 #include "Dolphin/gd.h"
 #include "Dolphin/mtx.h"
 
-struct DbgActorSet;
+#include "C3/actor.h"
 struct DbgOffsetTable;
 struct StadiumFile;
 
@@ -35,8 +35,21 @@ typedef struct StadiumDrawNode {
     /*0x04*/ void (*draw)(struct StadiumDrawNode *);
     /*0x08*/ Mtx local;
     /*0x38*/ Mtx world;
-    /*0x68*/ struct DbgActorSet *model;
+    /*0x68*/ ActorLayoutFile *model;
 } StadiumDrawNode;
+
+/* StadiumView.tool: the menu's rows. Rows 0-3 and 5 run a function of gStadiumViewTools. */
+enum STADIUM_TOOL {
+    STADIUM_TOOL_SELECT_ACTOR,
+    STADIUM_TOOL_COLLISION,
+    STADIUM_TOOL_FOG,
+    STADIUM_TOOL_SELECT_ACTOR_2, // same function as the first
+    STADIUM_TOOL_4,              // toggles StadiumView._234, which nothing reads
+    STADIUM_TOOL_PERF_COUNTERS,
+    STADIUM_TOOL_ENV_MAP, // on/off
+    STADIUM_TOOL_NORMALS, // on/off
+    STADIUM_TOOL_COUNT,
+};
 
 /* The state of the stadium viewer and its collision display. It starts like DbgCamera. */
 typedef struct StadiumView {
@@ -62,7 +75,7 @@ typedef struct StadiumView {
     /*0x230*/ s8 stadium;
     /*0x231*/ s8 variant; // 0-2: game, minigame, practice
     /*0x232*/ u8 menuOpen;
-    /*0x233*/ s8 tool; // index of gStadiumViewTools
+    /*0x233*/ s8 tool; // enum STADIUM_TOOL
     /*0x234*/ u8 _234; // only toggled
     /*0x235*/ s8 toolRunning;
     /*0x236*/ u8 pad236[2];
@@ -75,14 +88,14 @@ typedef struct StadiumView {
 
 void stadiumView_relocateCollision(struct DbgOffsetTable *table);
 void stadiumView_drawNormals(void *dispObj, MtxPtr view);
-void stadiumView_transformLights(void *arg0);
+void stadiumView_transformLights(MtxPtr view);
 void fn_1_5540(void);
-void stadiumView_setupEnvMapTev(int stage, int indStage, int indMtx, int coord, int map);
+void stadiumView_setupEnvMapTev(GXTevStageID stage, int indStage, int indMtx, GXTexCoordID coord, GXTexMapID map);
 void stadiumView_drawEnvMapPreview(void);
 s32 debugGetTiledTexelOffset(s32 w, s32 x, s32 y, s32 bpp, s32 flag);
-void stadiumView_fillEnvMapWindow(void *arg0, s32 arg1, s32 arg2, f32 arg3);
-void stadiumView_fillEnvMap(void *arg0, s32 arg1, s32 arg2, f32 arg3);
-void stadiumView_initEnvMapTexture(GXTexObj *arg0, void *arg1, s32 arg2, s32 arg3);
+void stadiumView_fillEnvMapWindow(void *texels, s32 width, s32 height, f32 angleScale);
+void stadiumView_fillEnvMap(void *texels, s32 width, s32 height, f32 angleScale);
+void stadiumView_initEnvMapTexture(GXTexObj *texObj, void *texels, s32 w, s32 h);
 void stadiumView_init(void);
 void stadiumView_selectStadium(void);
 void stadiumView_update(void);
