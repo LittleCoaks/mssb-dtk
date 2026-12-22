@@ -2408,7 +2408,9 @@ s32 initializeTextParameters(s32 bankIndex, s32 stringIndex, s32 x, s32 y, u8 dr
     block->unk34 = FALSE;
     block->unk33 = 0;
     block->unk35 = FALSE;
+#if VERSION >= VERSION_US
     block->useAltFont = FALSE;
+#endif
     return i;
 }
 
