@@ -208,14 +208,14 @@ void copyTeam0RosterToInMemRoster(void) {
 
 // .text:0x00011698 size:0x810 mapped:0x8065072C
 void selectStadiumScreen(void) {
-    s8 best;
+    s8 bestCleared;
     int i;
-    u32 v;
+    u32 difficulty;
     s32* cursor;
-    u8* ss;
-    u8* cb;
+    u8* stadiumFlags;
+    u8* overlayFlags;
 
-    best = -1;
+    bestCleared = -1;
 
     switch (menuControlVariables->currentState) {
     case 0:
@@ -228,13 +228,13 @@ void selectStadiumScreen(void) {
             cssWork.challengeMaxDifficulty = 0;
 
             for (i = 0; i < 4; i++) {
-                if (superstarUnlocked[UNLOCK_CHALLENGE_DIFFICULTY_CLEARED + i] != 0 && best < i) {
-                    best = i;
+                if (superstarUnlocked[UNLOCK_CHALLENGE_DIFFICULTY_CLEARED + i] != 0 && bestCleared < i) {
+                    bestCleared = i;
                 }
             }
 
-            if (best != -1) {
-                cssWork.challengeMaxDifficulty = best + 1;
+            if (bestCleared != -1) {
+                cssWork.challengeMaxDifficulty = bestCleared + 1;
                 if (cssWork.challengeMaxDifficulty > 3) {
                     cssWork.challengeMaxDifficulty = 3;
                 }
@@ -277,8 +277,8 @@ void selectStadiumScreen(void) {
         break;
 
     case 3:
-        ss = lbl_803CBCD8;
-        if (ss[4] == 0 && gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
+        stadiumFlags = lbl_803CBCD8;
+        if (stadiumFlags[4] == 0 && gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
             gameSetUpStep.screen = 3;
             menuControlVariables->currentState = 0xB;
         }
@@ -293,40 +293,40 @@ void selectStadiumScreen(void) {
 
     case 5:
         if (gameSetUpStep.preventCursorMovement[0] == 0) {
-            cb = lbl_803CBBC4;
-            cb[0] = 0;
-            cb[2] = 0;
-            cb[3] = 0;
-            cb[4] = 0;
+            overlayFlags = lbl_803CBBC4;
+            overlayFlags[0] = 0;
+            overlayFlags[2] = 0;
+            overlayFlags[3] = 0;
+            overlayFlags[4] = 0;
             menuCursors.stadium = 0;
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             g_MatchInfo.unk36 = 1;
             g_MatchInfo.unk37 = g_MatchInfo.unk38;
             g_MatchInfo.unk38 = 4;
-            cb[0] = CHALLENGE_DIFFICULTY_ENTER;
-            cb[5] = 0;
+            overlayFlags[0] = CHALLENGE_DIFFICULTY_ENTER;
+            overlayFlags[5] = 0;
             menuControlVariables->currentState = 6;
         }
         break;
 
     case 6:
         if (gameSetUpStep.preventCursorMovement[0] == 0) {
-            cb = lbl_803CBBC4;
+            overlayFlags = lbl_803CBBC4;
             cursor = &menuCursors.stadium;
-            cb[1] = *cursor;
+            overlayFlags[1] = *cursor;
             stepCursorLeftRight(cursor, 0, cssWork.challengeMaxDifficulty);
             Static_Stats_Tables._4711[0] = *cursor;
 
-            if (cb[1] != Static_Stats_Tables._4711[0]) {
+            if (overlayFlags[1] != Static_Stats_Tables._4711[0]) {
                 lbl_803CBBC4[0] = CHALLENGE_DIFFICULTY_CURSOR_MOVE;
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
 
             if (Static_Stats_Tables.controllerInputs[0].newInput & INPUT_BUTTON_A) {
                 if (*cursor < 6) {
-                    v = Static_Stats_Tables._4711[0];
+                    difficulty = Static_Stats_Tables._4711[0];
 
-                    if (superstarUnlocked[UNLOCK_CHALLENGE_DIFFICULTY_CLEARED - 1 + v] == 0 && v != 0) {
+                    if (superstarUnlocked[UNLOCK_CHALLENGE_DIFFICULTY_CLEARED - 1 + difficulty] == 0 && difficulty != 0) {
                         sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
                     } else {
                         lbl_803CBBC4[0] = CHALLENGE_DIFFICULTY_CLOSE;
@@ -345,17 +345,17 @@ void selectStadiumScreen(void) {
         break;
 
     case 7:
-        cb = lbl_803CBBC4;
-        if (cb[5] != 0) {
-            cb[5] = 0;
+        overlayFlags = lbl_803CBBC4;
+        if (overlayFlags[5] != 0) {
+            overlayFlags[5] = 0;
             captainLoadFlags.leaving = 1;
             menuControlVariables->currentState = 0xC;
         }
         break;
 
     case 8:
-        cb = lbl_803CBBC4;
-        if (cb[5] != 0) {
+        overlayFlags = lbl_803CBBC4;
+        if (overlayFlags[5] != 0) {
             menuControlVariables->currentState = 0xB;
         }
         break;
@@ -376,8 +376,8 @@ void selectStadiumScreen(void) {
 
         case 3:
             loadDemoMatch(0xC, 1, 1);
-            ss = lbl_803CBCD8;
-            ss[4] = 1;
+            stadiumFlags = lbl_803CBCD8;
+            stadiumFlags[4] = 1;
             unregisterObjectByID(0xF);
             unregisterObjectByID(0x12);
             unregisterObjectByID(9);
@@ -403,20 +403,20 @@ void selectStadiumScreen(void) {
 
     case 11:
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-            ss = lbl_803CBCD8;
+            stadiumFlags = lbl_803CBCD8;
 
-            if (ss[4] != 0) {
+            if (stadiumFlags[4] != 0) {
                 break;
             }
             if (gameSetUpStep.currentCharacterSelectProcess[0] != 0) {
                 break;
             }
-            ss[1] = 0;
-            ss[0] = 0;
+            stadiumFlags[1] = 0;
+            stadiumFlags[0] = 0;
             changeScreenVariables(MENU_SCREEN_TEAM_MANAGEMENT);
         } else {
-            cb = lbl_803CBBC4;
-            cb[4] = 1;
+            overlayFlags = lbl_803CBBC4;
+            overlayFlags[4] = 1;
 
             if (cardCheck[0x47] == 0) {
                 changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
@@ -438,15 +438,15 @@ void selectStadiumScreen(void) {
                 changeScreenVariables(MENU_SCREEN_EXIT);
             }
         } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-            ss = lbl_803CBCD8;
-            ss[4] = 0;
+            stadiumFlags = lbl_803CBCD8;
+            stadiumFlags[4] = 0;
             cssWork.stadiumChosen = FALSE;
             changeScreenVariables(MENU_SCREEN_GAME_SETTINGS);
         } else {
-            cb = lbl_803CBBC4;
+            overlayFlags = lbl_803CBBC4;
 
-            if (cb[3] != 1) {
-                cb[4] = 1;
+            if (overlayFlags[3] != 1) {
+                overlayFlags[4] = 1;
                 changeScreenVariables(MENU_SCREEN_CAPTAIN_SELECT);
             }
         }
@@ -455,31 +455,31 @@ void selectStadiumScreen(void) {
 }
 
 // .text:0x00011340 size:0x358 mapped:0x806503D4
-void stadiumSelectControls(u8 idx) {
-    int cur;
-    s32 v;
+void stadiumSelectControls(u8 port) {
+    int current;
+    s32 next;
     u8 mode;
-    u8 flag;
-    u16 pad[3];
+    u8 isPlaying;
+    u16 input[3];
     s32 *cursor;
-    int r;
+    int roll;
     int i;
     u8 rerolling;
 
-    flag = FALSE;
+    isPlaying = FALSE;
 
     if ((rerolling = lbl_803CBCD8[0]) != 0) {
-        cur = menuCursors.stadium;
+        current = menuCursors.stadium;
 
         do {
             if (superstarUnlocked[UNLOCK_BOWSERS_CASTLE] != 0) {
-                r = randomRange(0, 5);
+                roll = randomRange(0, 5);
             } else {
-                r = randomRange(0, 4);
+                roll = randomRange(0, 4);
             }
-        } while (cur == r);
+        } while (current == roll);
 
-        menuCursors.stadium = r;
+        menuCursors.stadium = roll;
         lbl_803CBCD8[1] = lbl_803CBCD8[1] - 1;
         updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_STADIUM_CURSOR_MOVE);
         return;
@@ -491,53 +491,53 @@ void stadiumSelectControls(u8 idx) {
 
     if ((mode = g_d_GameSettings.GameModeSelected) != GAME_TYPE_CHALLENGE) {
         for (i = 0; i < ARRAY_COUNT(g_d_GameSettings.PlayerPorts); i++) {
-            if (g_d_GameSettings.PlayerPorts[i] == Static_Stats_Tables.playerNumberByPort[idx]) {
-                flag = TRUE;
+            if (g_d_GameSettings.PlayerPorts[i] == Static_Stats_Tables.playerNumberByPort[port]) {
+                isPlaying = TRUE;
             }
         }
 
-        if (!flag) {
+        if (!isPlaying) {
             return;
         }
-    } else if (idx != 0) {
+    } else if (port != 0) {
         return;
     }
 
-    for (i = 0; i < ARRAY_COUNT(pad); i++) {
-        pad[i] = 0;
+    for (i = 0; i < ARRAY_COUNT(input); i++) {
+        input[i] = 0;
     }
-    pad[0] = Static_Stats_Tables.controllerInputs[idx].currentHeldInput;
-    pad[1] = Static_Stats_Tables.controllerInputs[idx].newInput;
-    pad[2] = Static_Stats_Tables.controllerInputs[idx].processedInput;
+    input[0] = Static_Stats_Tables.controllerInputs[port].currentHeldInput;
+    input[1] = Static_Stats_Tables.controllerInputs[port].newInput;
+    input[2] = Static_Stats_Tables.controllerInputs[port].processedInput;
 
-    if (pad[2] & INPUT_BUTTON_LEFT) {
+    if (input[2] & INPUT_BUTTON_LEFT) {
         if (gameSetUpStep.currentCharacterSelectProcess[0] != CHAR_SELECT_PROCESS_STADIUM_EXIT) {
-            v = menuCursors.stadium;
-            v--;
-            if (v < 0) {
-                v = 5;
+            next = menuCursors.stadium;
+            next--;
+            if (next < 0) {
+                next = 5;
             }
-            menuCursors.stadium = v;
+            menuCursors.stadium = next;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_STADIUM_CURSOR_MOVE);
             cursorSndFx(INPUT_BUTTON_LEFT);
         }
-    } else if (pad[2] & INPUT_BUTTON_RIGHT) {
+    } else if (input[2] & INPUT_BUTTON_RIGHT) {
         if (gameSetUpStep.currentCharacterSelectProcess[0] != CHAR_SELECT_PROCESS_STADIUM_EXIT) {
-            v = menuCursors.stadium;
-            v++;
-            if (v == 6) {
-                v = 0;
+            next = menuCursors.stadium;
+            next++;
+            if (next == 6) {
+                next = 0;
             }
-            menuCursors.stadium = v;
+            menuCursors.stadium = next;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_STADIUM_CURSOR_MOVE);
             cursorSndFx(INPUT_BUTTON_RIGHT);
         }
-    } else if (pad[1] & INPUT_TRIGGER_R) {
+    } else if (input[1] & INPUT_TRIGGER_R) {
         if (mode != GAME_TYPE_CHALLENGE) {
             lbl_803CBCD8[0] = 1;
             lbl_803CBCD8[1] = 6;
         }
-    } else if (pad[1] & INPUT_BUTTON_A) {
+    } else if (input[1] & INPUT_BUTTON_A) {
         cursor = &menuCursors.stadium;
         if (*cursor < 6) {
             if (superstarUnlocked[UNLOCK_BOWSERS_CASTLE] == 0 &&
@@ -552,7 +552,7 @@ void stadiumSelectControls(u8 idx) {
                 menuControlVariables->currentState = 4;
             }
         }
-    } else if (pad[1] & INPUT_BUTTON_B) {
+    } else if (input[1] & INPUT_BUTTON_B) {
         if (rerolling == 0 && gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
             stadiumLoadQueue_pushUnload();
             cursorSndFx(INPUT_BUTTON_B);
