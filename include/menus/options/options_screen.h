@@ -39,7 +39,7 @@ typedef struct {
 
 extern OptionsState optionsWork;
 
-void fn_2_194BC(ActorObjectEntry *entry);
+void options_setActorLight(ActorObjectEntry *entry);
 void options_saveSettings(void);
 void options_revertSettings(void);
 BOOL options_haveSettingsChanged(void);

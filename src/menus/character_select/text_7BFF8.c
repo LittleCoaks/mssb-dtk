@@ -13,6 +13,8 @@
 #include "menus/character_select/text_744C8.h"
 #include "menus/system/menu_screen.h"
 
+extern MenuCursors menuCursors;
+
 extern u8 captainIDMappings[12];
 extern menuControlStruct *menuControlVariables;
 

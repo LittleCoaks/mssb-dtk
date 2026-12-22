@@ -9,6 +9,9 @@
 #include "menus/system/menu_screen.h"
 #include "main/ui/scene_transition.h"
 #include "main/file/assets.h"
+#include "main/system/system_state.h"
+#include "main/mcard/mcard_message_box.h"
+#include "main/mcard/mcard_scene.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_title_screen
 #include "header_rep_data.h"
 
@@ -50,10 +53,8 @@ TitleScreenWork titleScreenWork;
 static u8 lbl_2_bss_B2C4[0x37C];
 static TitlePrompt *titlePrompt;
 extern menuControlStruct *menuControlVariables;
-extern u8 cardCheck[];
-extern u8 g_System[];
 
-DebugMenuText titleScreenDebugMenuText = {
+DebugMenuText debugMenuText_titleScreen = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -176,21 +177,21 @@ void title_checkMemoryCard(void) {
     TitleScreenWork *work = &titleScreenWork;
     switch (work->cardStep) {
     case TITLE_CARD_START:
-        if (cardCheck[0] == 0) {
-            g_System[0x1F] = TRUE;
+        if (cardCheck._00[0] == 0) {
+            g_System.rumbleOn = TRUE;
             startMemoryCardCheck();
             work->cardStep++;
             break;
         }
         // Fall through.
     case TITLE_CARD_WAIT:
-        if (cardCheck[0] == 0) {
+        if (cardCheck._00[0] == 0) {
             s16 cardResult = currentDrawingItem->state;
-            if (cardResult == 1 || cardResult == 0xB) {
-                if (cardResult != 1) {
+            if (cardResult == MCARD_RESULT_OK || cardResult == MCARD_RESULT_DECLINED) {
+                if (cardResult != MCARD_RESULT_OK) {
                     setSoundOutputMode((u8)OSGetSoundMode());
                 }
-                cardCheck[0] = TRUE;
+                cardCheck._00[0] = TRUE;
                 work->cardStep++;
             }
             break;
@@ -208,7 +209,7 @@ void title_checkMemoryCard(void) {
 void title_setupDemoMatch(void) {
     g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_CPU_VS_CPU;
     g_d_GameSettings.home_AwaySetting = 0;
-    loadDemoMatch(MENU_SCREEN_CAPTAIN_SELECT, FALSE, TRUE);
+    randomizeMatchSetup(MENU_SCREEN_CAPTAIN_SELECT, FALSE, TRUE);
     resetGameSettingsToDefaults();
     gameSettings.value[GAME_SETTING_INNINGS] = 0;
     resetGameSettingsToDefaults();

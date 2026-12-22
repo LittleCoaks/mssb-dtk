@@ -36,7 +36,7 @@ typedef struct MovieCue {
 extern u8 challengeBowserJrCounterStart[4];         // starting value of ChallengeState 0x4418 and 0x4419
 extern s16 challengeRandomEncounterChances[4][4];     // percent chances, [difficulty][ChallengeState 0x442B]
 extern E(u8, MINI_GAME_ID) challengeMinigameIds[5];
-extern s16 lbl_2_data_2E6C[4];
+extern s16 barrierBreakEventTimers[4];
 extern s16 challengeCaptainStepCues[6][3];     // animation length and the two sound cues, counted back from its end
 extern Vec challengeMapNodePositions[CHALLENGE_MAP_NODE_COUNT];
 extern Vec challengeMapExtraActorPositions[6];        // start positions of map actors 7-12
@@ -54,7 +54,7 @@ extern s32 challengeMinigameLossCoins[5][3];  // coins after a loss
 extern s32 challengeToyFieldLossCoins;
 extern s32 challengeMapObjectCoins;
 extern E(s16, CHAR_ID) challengeUnlockedCharacters[6];
-extern s16 yesNoPromptStyles[10];       // window style of each prompt kind (work byte 0x72B6)
+extern s16 yesNoPromptKinds[10];       // which yes/no window each prompt style uses (MenuWorkBuffer.yesNoKind)
 extern s16 challengeOpponentPatrolLengths[5];        // length of each challengeOpponentPatrolNodes row
 extern s16 *challengeOpponentPatrolNodes[5];       // map nodes an opponent walks between
 extern s32 challengeCaptainWinVoices[7];        // menu sound IDs, by captain; [6] is Bowser Jr.

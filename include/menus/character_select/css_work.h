@@ -95,7 +95,7 @@ typedef struct MenuCursors {
 #define CAP_STATE_TEAM_CONFIRMED        0x2E /* u8[2]: character select: team ready */
 #define CAP_STATE_MODEL_ANIM_SETTLED    0x40 /* u8[2]: selected/deselected animation finished (indexed up to MODEL_SLOT_COUNT) */
 #define CAP_STATE_MODEL_LOAD_QUEUED     0x42 /* u8[4]: a load for this slot is in the queue */
-#define CAP_STATE_SHOW_MODEL_ON_LOAD    0x46 /* u8[4]: captainSelect_setShowModelOnLoad; copied into CapSlot.visible */
+#define CAP_STATE_SHOW_MODEL_ON_LOAD    0x46 /* u8[4]: captainSelect_setShowModelOnLoad; copied into CharacterModel.drawMode */
 #define CAP_STATE_DEBUG_CAMERA_MENU     0x4A /* u8: debug camera tweak; force-cleared every frame */
 
 /* The typed layouts. Byte fields are u8 because the code reads them unsigned
@@ -192,6 +192,11 @@ typedef struct CaptainLoadFlags {
     /* 0x0 */ u8 leaving; // set before every captain/character-select exit; the model-load tasks then remove themselves
     /* 0x1 */ u8 loading; // set while a captain model loads (captainSelectLoad_transferModel)
 } CaptainLoadFlags;       // size: 0x2
+
+extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6]; // [Bowser unlocked][menuCursors.captain[0]]
+extern CssWork cssWork;
+extern CapSelectState capSelectState;
+extern CaptainLoadFlags captainLoadFlags;
 
 /* lbl_803CBBC4[0]: what the challenge captain overlay (captain_select_overlay.c)
  * or the challenge difficulty screen (stadium_select_ui.c) is doing. */

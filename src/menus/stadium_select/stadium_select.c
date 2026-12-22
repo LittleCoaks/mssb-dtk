@@ -1,6 +1,7 @@
 #include "menus/stadium_select/stadium_select.h"
 #include "main/challenge/unlocks.h"
 #include "menus/system/menu_screen.h"
+#include "menus/system/menu_work_buffer.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_stadium_select
@@ -21,18 +22,17 @@
 #include "menus/character_select/css_globals.h"
 #include "main/file/assets.h"
 #include "main/frontend/menu_header.h"
+#include "main/mcard/mcard_message_box.h"
+
+extern MenuCursors menuCursors;
 
 extern GameSetUpStep gameSetUpStep;
-extern MenuNumber menuNumber;
 extern u8 lineUpInfoStruct[0x48];
 extern menuControlStruct* menuControlVariables;
 CssWork cssWork;
-extern CaptainLoadFlags captainLoadFlags;
 extern u8 lbl_803CBCD8[0x8];
 extern u8 menuFxVolumes[0x10];
 extern u8 lbl_803CBBC4[8];
-extern u8 cardCheck[0x5C];
-extern MenuScreenInfo menuHeaderScreens[MENU_HEADER_SCREEN_COUNT];
 static u8 stadiumSelectLoadingMatch[0x388];
 
 void stadiumSelect_startUiTasks(void);
@@ -103,7 +103,7 @@ char debugStadiumNames_stadiumSelect[12][0x20] = {
 };
 
 // .text:0x0001216C size:0xCC mapped:0x80651200
-void stadiumSelect_setControllerFlags(void) {
+void stadiumSelect_initCaptainGridCursors(void) {
     s8 buf[4];
 
     memset(buf, 2, 4);
@@ -374,7 +374,7 @@ void selectStadiumScreen(void) {
             break;
 
         case 3:
-            loadDemoMatch(0xC, 1, 1);
+            randomizeMatchSetup(0xC, 1, 1);
             stadiumFlags = lbl_803CBCD8;
             stadiumFlags[STADIUM_SELECT_REMOVE_SCENE] = 1;
             unregisterUIContainer(0xF);
@@ -417,7 +417,7 @@ void selectStadiumScreen(void) {
             overlayFlags = lbl_803CBBC4;
             overlayFlags[CHALLENGE_SELECT_REMOVE] = 1;
 
-            if (cardCheck[0x47] == 0) {
+            if (cardCheck.cardDeclined == 0) {
                 changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
             } else {
                 menuNumber.removeNow = 1;

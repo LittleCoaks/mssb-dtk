@@ -3,9 +3,6 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0730
 #include "header_rep_data.h"
 
-extern SmallMenuTable *smallMenuTable;
-extern LargeMenuTable *largeMenuTable;
-extern MenuWorkBuffer *menuWork;
 extern void *memset(void *dest, int val, size_t count);
 
 // .text:0x0001A4C8 size:0xCF4 mapped:0x8065955C

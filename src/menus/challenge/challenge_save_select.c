@@ -21,8 +21,13 @@
 #include "main/file/assets.h"
 #include "menus/character_select/css_work.h"
 #include "main/mcard/save.h"
+#include "main/mcard/mcard_scene.h"
+#include "menus/challenge/challenge_work.h"
+#include "menus/system/menu_work_buffer.h"
 
-DebugMenuText lbl_2_data_1F4D8 = {
+extern MenuCursors menuCursors;
+
+DebugMenuText debugMenuText_saveSelect = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -41,7 +46,7 @@ u8 lbl_2_data_1F79C[0x28] = {
     4, 3, 1, 2, 5, 1, 2, 4, 6, 8, 7, 6, 8, 5, 3, 3, 5, 7, 4, 6,
 };
 
-char lbl_2_data_1F7C4[6][0x20] = {
+char fileOptionNames_saveSelect[6][0x20] = {
     "FIRST", "CONTINUE", "STRONG FIRST", "COPY", "DELETE", "CANCEL",
 };
 
@@ -54,10 +59,8 @@ MatchFileDescriptor skyPanoramaFileDescriptorChallengeMap[1] = {
 
 s16 saveSelectState;
 extern SaveSelectWork saveSelectWork;
-extern u8 saveSelectMessageBox[];
-extern MenuCursors menuCursors;
+extern MessageBoxOwner saveSelectMessageBox;
 extern MenuControl *menuControlVariables;
-extern u8 menuNumber[];
 extern struct {
     u8 _0;
     u8 _1;
@@ -65,11 +68,6 @@ extern struct {
     u8 _3;
 } lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 extern u8 menuFxVolumes[];
-extern struct {
-    u8 _0[8];
-    u16 label;
-    u8 _A[6];
-} menuHeaderScreens[];
 extern SceneChangeState sceneTransition;
 
 extern void saveSelect_initFileMenu(void);
@@ -136,8 +134,8 @@ static inline void copyCharacterStats(CharacterStats* dst, CharacterStats* src) 
     dst->UnusedShorts[20] = src->UnusedShorts[20];
 }
 
-static inline void saveSelect_startSave(s32 slot, s32 mode) {
-    startMemoryCardTask(0, 0, 0, 0, 1, 1, 2, slot, mode);
+static inline void saveSelect_startSave(s32 slot, s32 dialog) {
+    startMemoryCardTask(0, 0, 0, 0, 1, MCARD_OPERATION_SAVE_CHALLENGE, 2, slot, dialog);
     currentDrawingItem->state = 0;
     saveSelectState = SAVE_SELECT_SAVING;
 }
@@ -183,17 +181,17 @@ void saveSelect_update(void) {
         } else {
             saveSelectState = SAVE_SELECT_CHOOSE_FILE;
         }
-        menuCursors.challengeFileAction = superstarUnlocked[0xF6];
+        menuCursors.challengeFileAction = superstarUnlocked[UNLOCK_CHALLENGE_FILE];
         break;
     case SAVE_SELECT_ASK_SAVE:
         v = g_MenuControl.sceneMode;
-        if (v == 8 || v == 9) {
-            if (v == 9) {
+        if (v == CHALLENGE_SCENE_SAVE || v == CHALLENGE_SCENE_SAVE_AND_QUIT) {
+            if (v == CHALLENGE_SCENE_SAVE_AND_QUIT) {
                 cardCheck.menuContext = 3;
             } else {
                 cardCheck.menuContext = 1;
             }
-            saveSelect_startSave(superstarUnlocked[0xF6], 0);
+            saveSelect_startSave(superstarUnlocked[UNLOCK_CHALLENGE_FILE], MCARD_DIALOG_SAVE);
         } else {
             mcardShowMessage(&cardCheck, 0, 0x34, 0, 0);
             cardCheck.menuContext = 2;
@@ -202,18 +200,18 @@ void saveSelect_update(void) {
         break;
     case SAVE_SELECT_WAIT_ASK_SAVE:
         switch (cardCheck.result) {
-        case 2:
+        case MCARD_ANSWER_YES:
             v = g_MenuControl.sceneMode;
-            if (v == 9) {
+            if (v == CHALLENGE_SCENE_SAVE_AND_QUIT) {
                 g_MatchInfo._39[0] = 1;
-            } else if (v == 10) {
+            } else if (v == CHALLENGE_SCENE_SAVE_AFTER_ENDING) {
                 g_Challenge.coins = 0;
             }
-            saveSelect_startSave(superstarUnlocked[0xF6], 0);
+            saveSelect_startSave(superstarUnlocked[UNLOCK_CHALLENGE_FILE], MCARD_DIALOG_SAVE);
             break;
-        case 3:
-        case 4:
-            if (g_MenuControl.sceneMode == 10) {
+        case MCARD_ANSWER_UNUSED_3:
+        case MCARD_ANSWER_NO:
+            if (g_MenuControl.sceneMode == CHALLENGE_SCENE_SAVE_AFTER_ENDING) {
                 mcardShowMessage(&cardCheck, 0, 0x35, 0, 0);
                 saveSelectState = SAVE_SELECT_WAIT_ASK_QUIT;
             } else {
@@ -226,13 +224,13 @@ void saveSelect_update(void) {
         break;
     case SAVE_SELECT_WAIT_ASK_QUIT:
         switch (cardCheck.result) {
-        case 2:
+        case MCARD_ANSWER_YES:
             saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
             saveSelectWork.copySource = -1;
             saveSelectState = SAVE_SELECT_CLOSE;
             break;
-        case 3:
-        case 4:
+        case MCARD_ANSWER_UNUSED_3:
+        case MCARD_ANSWER_NO:
             saveSelectState = SAVE_SELECT_ASK_SAVE;
             break;
         }
@@ -250,24 +248,24 @@ void saveSelect_update(void) {
         break;
     case SAVE_SELECT_CONFIRM:
         switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[0].newInput)) {
-        case 0:
+        case MESSAGE_BOX_NO_INPUT:
             break;
-        case 1:
+        case MESSAGE_BOX_CONFIRMED:
             messageBox_close();
             break;
-        case 3:
+        case MESSAGE_BOX_CLOSED_YES:
             if (saveSelectWork.copySource != -1) {
-                startMemoryCardTask(0, 0, 0, 0, 1, 1, 2, SELECTED_FILE, 2);
+                startMemoryCardTask(0, 0, 0, 0, 1, MCARD_OPERATION_SAVE_CHALLENGE, 2, SELECTED_FILE, MCARD_DIALOG_COPY);
             } else {
-                startMemoryCardTask(0, 0, 0, 0, 1, 1, 2, SELECTED_FILE, 0);
+                startMemoryCardTask(0, 0, 0, 0, 1, MCARD_OPERATION_SAVE_CHALLENGE, 2, SELECTED_FILE, MCARD_DIALOG_SAVE);
             }
             currentDrawingItem->state = 0;
             saveSelectState = SAVE_SELECT_SAVING;
             break;
-        case 2:
+        case MESSAGE_BOX_DECLINED:
             messageBox_close();
             break;
-        case 4:
+        case MESSAGE_BOX_CLOSED_NO:
             saveSelectWork.anim = SAVE_SELECT_ANIM_COPY_CANCEL;
             saveSelectWork.endedCopySource = saveSelectWork.copySource;
             saveSelectWork.copySource = -1;
@@ -282,7 +280,7 @@ void saveSelect_update(void) {
         }
         if (FILE_MODE == 1) {
             switch (choice) {
-            case 1:
+            case MCARD_RESULT_OK:
                 if (saveSelectWork.copySource != -1) {
                     saveSelectWork.anim = SAVE_SELECT_ANIM_COPY_CANCEL;
                     saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
@@ -296,15 +294,15 @@ void saveSelect_update(void) {
                     saveSelectState = SAVE_SELECT_CLOSE_DELAY;
                 }
                 break;
-            case 0xB:
+            case MCARD_RESULT_DECLINED:
                 if (saveSelectWork.copySource != -1) {
                     saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
                     saveSelectState = SAVE_SELECT_CHOOSE_FILE;
                 } else {
                     v = g_MenuControl.sceneMode;
-                    if (v == 9) {
+                    if (v == CHALLENGE_SCENE_SAVE_AND_QUIT) {
                         mcardShowMessage(&cardCheck, 0, 0x24, 0, 0);
-                    } else if (v == 10) {
+                    } else if (v == CHALLENGE_SCENE_SAVE_AFTER_ENDING) {
                         saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
                         saveSelectState = SAVE_SELECT_CLOSE_DELAY;
                         break;
@@ -332,7 +330,7 @@ void saveSelect_update(void) {
             }
         } else {
             switch (choice) {
-            case 1:
+            case MCARD_RESULT_OK:
                 if (saveSelectWork.copySource != -1) {
                     if (saveSelectWork.selectedOption == FILE_OPTION_DELETE) {
                         saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
@@ -347,7 +345,7 @@ void saveSelect_update(void) {
                 } else if (saveSelectWork.exitKind == SAVE_SELECT_EXIT_CONTINUE) {
                     saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
                     saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
-                    menuNumber[0x26] = 1;
+                    menuNumber.removeNow = 1;
                     saveSelectWork.closeFileMenu = TRUE;
                     saveSelectState = SAVE_SELECT_CLOSE;
                 } else {
@@ -399,16 +397,16 @@ void saveSelect_update(void) {
                 break;
             }
             saveSelectWork.exitKind = SAVE_SELECT_EXIT_NEW_GAME;
-            saveSelect_setScene(1);
+            saveSelect_setScene(CHALLENGE_SCENE_CONTINUE);
         } else {
             freeUIContainer(6);
             freeUIContainer(8);
-            if (g_MenuControl.sceneMode == 8) {
+            if (g_MenuControl.sceneMode == CHALLENGE_SCENE_SAVE) {
                 changeMenuScreen(MENU_SCREEN_CHALLENGE);
             } else {
                 changeMenuScreen(MENU_SCREEN_MAIN_MENU);
             }
-            menuNumber[0x26] = 1;
+            menuNumber.removeNow = 1;
         }
         saveSelect_finish();
         break;
@@ -418,20 +416,20 @@ void saveSelect_update(void) {
         }
         break;
     case SAVE_SELECT_GO_BACK:
-        menuNumber[0x26] = 1;
+        menuNumber.removeNow = 1;
         Static_Stats_Tables._48AF[0] = 1;
         if (FILE_MODE == 0) {
             freeUIContainer(8);
             changeMenuScreen(MENU_SCREEN_MAIN_MENU);
-            saveSelect_setScene(1);
+            saveSelect_setScene(CHALLENGE_SCENE_CONTINUE);
         } else {
             freeUIContainer(6);
             freeUIContainer(8);
-            if (g_MenuControl.sceneMode != 10) {
-                saveSelect_setScene(8);
+            if (g_MenuControl.sceneMode != CHALLENGE_SCENE_SAVE_AFTER_ENDING) {
+                saveSelect_setScene(CHALLENGE_SCENE_SAVE);
                 changeMenuScreen(MENU_SCREEN_CHALLENGE);
             } else {
-                saveSelect_setScene(9);
+                saveSelect_setScene(CHALLENGE_SCENE_SAVE_AND_QUIT);
                 changeMenuScreen(MENU_SCREEN_MAIN_MENU);
             }
         }
@@ -440,8 +438,8 @@ void saveSelect_update(void) {
     case SAVE_SELECT_WAIT_MESSAGE:
         if (cardCheck.result != 0) {
             switch (cardCheck.result) {
-            case 2:
-            case 3:
+            case MCARD_ANSWER_YES:
+            case MCARD_ANSWER_UNUSED_3:
                 saveSelectState = SAVE_SELECT_CHOOSE_FILE;
                 break;
             }
@@ -460,8 +458,8 @@ void saveSelect_update(void) {
         break;
     case SAVE_SELECT_WAIT_STRONG_FIRST:
         switch (cardCheck.result) {
-        case 1:
-        case 2:
+        case MCARD_ANSWER_A_BUTTON:
+        case MCARD_ANSWER_YES:
             applyLoadedSaveData(2, SELECTED_FILE);
             saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
             saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
@@ -472,13 +470,13 @@ void saveSelect_update(void) {
         break;
     case SAVE_SELECT_WAIT_SAVE_FAILED:
         switch (cardCheck.result) {
-        case 2:
+        case MCARD_ANSWER_YES:
             saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
             saveSelectState = SAVE_SELECT_CLOSE_DELAY;
             break;
-        case 3:
-        case 4:
-            saveSelect_startSave(superstarUnlocked[0xF6], 0);
+        case MCARD_ANSWER_UNUSED_3:
+        case MCARD_ANSWER_NO:
+            saveSelect_startSave(superstarUnlocked[UNLOCK_CHALLENGE_FILE], MCARD_DIALOG_SAVE);
             break;
         }
         break;
@@ -529,7 +527,7 @@ void saveSelect_chooseFile(void) {
         u8 mode = FILE_MODE;
 
         SELECTED_FILE = idx;
-        superstarUnlocked[0xF6] = idx;
+        superstarUnlocked[UNLOCK_CHALLENGE_FILE] = idx;
         if (mode == 0 && saveSelectWork.copySource == -1) {
             saveSelectWork.fileMenuState = FILE_MENU_INIT;
             menuCursors.challengeFileAction = FILE_OPTION_FIRST;
@@ -538,17 +536,17 @@ void saveSelect_chooseFile(void) {
         } else if (mode == 1 || saveSelectWork.copySource != -1) {
             if (saveSelectWork.copySource != -1) {
                 if (lbl_80354768.challengeSlotUsed[idx] != 0) {
-                    mcardShowMessage((MessageBoxOwner*)saveSelectMessageBox, 0, 0x29, 0, 0);
+                    mcardShowMessage(&saveSelectMessageBox, 0, 0x29, 0, 0);
                     sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
                     saveSelectState = SAVE_SELECT_CONFIRM_START;
                 } else {
-                    startMemoryCardTask(0, 0, 0, 0, 1, 1, 2, (u8)idx, 2);
+                    startMemoryCardTask(0, 0, 0, 0, 1, MCARD_OPERATION_SAVE_CHALLENGE, 2, (u8)idx, MCARD_DIALOG_COPY);
                     sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
                     currentDrawingItem->state = 0;
                     saveSelectState = SAVE_SELECT_SAVING;
                 }
             } else {
-                mcardShowMessage((MessageBoxOwner*)saveSelectMessageBox, 0, 0x1B, 0, 0);
+                mcardShowMessage(&saveSelectMessageBox, 0, 0x1B, 0, 0);
                 sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
                 saveSelectState = SAVE_SELECT_CONFIRM_START;
             }
@@ -581,12 +579,12 @@ void saveSelect_insertSceneTasks(void) {
     if (FILE_MODE == 0) {
         screen = 0xB;
     } else {
-        menuNumber[3] = Static_Stats_Tables._4711[0];
+        menuNumber.unk3 = Static_Stats_Tables._4711[0];
         screen = 0x10;
     }
-    menuNumber[0] = screen;
-    menuNumber[9] = menuNumber[8];
-    menuNumber[8] = menuHeaderScreens[screen].label;
+    menuNumber.screen = screen;
+    menuNumber.prevLabel = menuNumber.label;
+    menuNumber.label = menuHeaderScreens[screen].label;
     insertSceneTask(saveSelect_initFileScene, 0x3000);
 }
 
@@ -643,7 +641,7 @@ void saveSelect_chooseFileOption(void) {
             // Everything kept from an earlier campaign, from carriedCharacters through fileCleared.
             memset(lbl_80354768.challenge[SELECTED_FILE].carriedCharacters, 0, 0xB10);
             memcpy(&g_Challenge, &lbl_80354768.challenge[SELECTED_FILE], sizeof(ChallengeState));
-            superstarUnlocked[0xF6] = idx;
+            superstarUnlocked[UNLOCK_CHALLENGE_FILE] = idx;
             saveSelectWork.exitKind = SAVE_SELECT_EXIT_NEW_GAME;
             saveSelectWork.fileMenuState = FILE_MENU_LEAVE;
             break;
@@ -651,9 +649,9 @@ void saveSelect_chooseFileOption(void) {
             applyLoadedSaveData(2, SELECTED_FILE);
             saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
             saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
-            menuNumber[0x26] = 1;
+            menuNumber.removeNow = 1;
             saveSelect_loadSavedTeam();
-            superstarUnlocked[0xF6] = idx;
+            superstarUnlocked[UNLOCK_CHALLENGE_FILE] = idx;
             saveSelectWork.exitKind = SAVE_SELECT_EXIT_CONTINUE;
             saveSelectWork.closeFileMenu = TRUE;
             saveSelectState = SAVE_SELECT_CLOSE;
@@ -664,7 +662,7 @@ void saveSelect_chooseFileOption(void) {
             } else {
                 mcardShowMessage(&cardCheck, 0, 0x37, 0, 0);
             }
-            superstarUnlocked[0xF6] = idx;
+            superstarUnlocked[UNLOCK_CHALLENGE_FILE] = idx;
             saveSelectWork.exitKind = SAVE_SELECT_EXIT_NEW_GAME;
             saveSelectState = SAVE_SELECT_WAIT_STRONG_FIRST;
             break;
@@ -720,9 +718,9 @@ void saveSelect_updateDelete(void) {
     switch (saveSelectWork.deleteState) {
     case 0:
         if (saveSelectWork.deleteConfirmCount == 0) {
-            mcardShowMessage((MessageBoxOwner*)saveSelectMessageBox, 0, 0x2E, 0, 0);
+            mcardShowMessage(&saveSelectMessageBox, 0, 0x2E, 0, 0);
         } else {
-            mcardShowMessage((MessageBoxOwner*)saveSelectMessageBox, 0, 0x2F, 0, 0);
+            mcardShowMessage(&saveSelectMessageBox, 0, 0x2F, 0, 0);
         }
         saveSelectWork.deleteState = 1;
         break;
@@ -731,15 +729,15 @@ void saveSelect_updateDelete(void) {
         break;
     case 2:
         switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[0].newInput)) {
-        case 0:
+        case MESSAGE_BOX_NO_INPUT:
             break;
-        case 1:
+        case MESSAGE_BOX_CONFIRMED:
             messageBox_close();
             break;
-        case 3:
+        case MESSAGE_BOX_CLOSED_YES:
             if (++saveSelectWork.deleteConfirmCount == 2) {
                 fn_2_460EC(SELECTED_FILE);
-                startMemoryCardTask(0, 0, 0, 0, 1, 5, 3, SELECTED_FILE, 3);
+                startMemoryCardTask(0, 0, 0, 0, 1, MCARD_OPERATION_DELETE_CHALLENGE, 3, SELECTED_FILE, MCARD_DIALOG_DELETE);
                 cardCheck.menuContext = 4;
                 currentDrawingItem->state = 0;
                 saveSelectWork.deleteConfirmCount = 0;
@@ -748,10 +746,10 @@ void saveSelect_updateDelete(void) {
                 saveSelectWork.deleteState = 0;
             }
             break;
-        case 2:
+        case MESSAGE_BOX_DECLINED:
             messageBox_close();
             break;
-        case 4:
+        case MESSAGE_BOX_CLOSED_NO:
             saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
             saveSelectWork.closeFileMenu = TRUE;
             saveSelectWork.copySource = -1;
@@ -780,7 +778,7 @@ void saveSelect_insertFileMenuTask(void) {
 }
 
 void saveSelect_initFileMenu(void) {
-    if (lbl_80354768.challenge[superstarUnlocked[0xF6]].fileCleared != 0) {
+    if (lbl_80354768.challenge[superstarUnlocked[UNLOCK_CHALLENGE_FILE]].fileCleared != 0) {
         if (lbl_80354768.challenge[SELECTED_FILE].inProgress != 0) {
             menuCursors.challengeFileAction = FILE_OPTION_CONTINUE;
             saveSelectWork.menuKind = FILE_MENU_CLEARED_IN_PROGRESS;

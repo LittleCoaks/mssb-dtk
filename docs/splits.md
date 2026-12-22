@@ -2330,7 +2330,7 @@ Result: **three code units and one code-less table**, paired in order.
 Evidence, in the order it carries weight:
 
 - **`0x194BC-0x19F2C` is one TU.** `fn_2_197AC` and `optionsScreen` contain, expanded inline, the bodies of
-  `options_saveSettings`, `options_revertSettings`, `options_haveSettingsChanged` and `options_loadCurrentSettings`; none of those four, nor `fn_2_194BC` or the empty
+  `options_saveSettings`, `options_revertSettings`, `options_haveSettingsChanged` and `options_loadCurrentSettings`; none of those four, nor `options_setActorLight` or the empty
   `fn_2_195D8`, is called or referenced by name anywhere in the REL. They are the out-of-line copies of inlined
   helpers (the "inlined and also kept standalone" case in `matching_notes.md`), and a helper can only be inlined
   where its definition is visible, so the callers and the helpers are one TU. The unit's only `.data` is the
@@ -2364,7 +2364,7 @@ The first pass left open whether `0x194BC-0x19F2C` was the tail of `captain_mode
   8-aligned, and MWCC gives every object's `.data` 8-byte alignment (checked on our objects). Where the end of
   the previous TU is not 8-aligned, there is a pad (`0x1E24`, `0x19E4`). Code never reads the table's
   own contents. Its address appears only as the pooled base for the statics after it (`main_menu` at
-  `mainMenuDebugMenuText + 0x2C4..`, `captain_select` at `debugMenuText_captainSelect + 0x418..`). So it is most likely a static from a
+  `debugMenuText_mainMenu + 0x2C4..`, `captain_select` at `debugMenuText_captainSelect + 0x418..`). So it is most likely a static from a
   header that each of these TUs includes, emitted whether or not it is used.
 - So `.data 0x2798-0x2B78` is one TU: table, its own option labels, then its jump table. Its code is the options
   screen, and `captain_model_load.c`'s `.data` ends at `0x2798`. That settles the question with high confidence.
@@ -2376,7 +2376,7 @@ The first pass left open whether `0x194BC-0x19F2C` was the tail of `captain_mode
   `captainSelectLoad_applyVisibleActorAnims`/`fn_2_1937C` read its float pool, while the options code uses no `.rodata` at all. *Pooled bases:* neither side reads the other's `.data` or `.bss` (`lbl_2_bss_1033C` against
   `lbl_2_bss_100B8`/`1224`/`1228`/`122C`), and neither uses pooled offsets into the other. *Call graph:* no call
   crosses the boundary in either direction.
-- **Changes:** `options_screen.c` `.data` became `0x2798-0x2B78`, and it defines the table and the labels (`optionsScreenDebugMenuText`,
+- **Changes:** `options_screen.c` `.data` became `0x2798-0x2B78`, and it defines the table and the labels (`debugMenuText_optionsScreen`,
   `optionsScreenLabels`). `captain_model_load.c` got `.data 0x1E28-0x2798`, defined in C. `captainModelScreenOffsets` (0x324) was
   also two objects: the two team model positions (`f32[2][3]`), then an unreferenced 0x30C-byte table of u16/u8
   indices and f32 scales (`lbl_2_data_2110`, kept as raw words). Both `.data` sections are 100%.
@@ -2405,7 +2405,7 @@ of the three tables would be code-less.
   that nothing calls. That function is the standalone copy of an inlined helper, so the two are in one TU. Written as
   a plain `fn_2_86EC()` call, MWCC inlines it and the function is 100%. *(c)* It shares the global `.bss`
   (`lbl_2_bss_F468`, `100B4`) with the css code. In our build, its five single-call callees
-  (`css_updateExitMenu`, `cssChangeScreens`, `cssSelectCPUDifficulty`,
+  (`css_updateStartMatchConfirm`, `cssChangeScreens`, `cssSelectCPUDifficulty`,
   `characterSelectScreenControlable`, `css_loadScreen`) get inlined unless they carry `#pragma dont_inline`. The
   target keeps them out of line, as it does with other single-call css functions of that size (`fn_2_87A8`, 0x194,
   is `bl`'d from css code), so the pragma is scaffolding rather than evidence against the TU.
@@ -3072,7 +3072,7 @@ The Challenge, Records and Dictionary screens share the allocation.
 | Evidence | Layout |
 | --- | --- |
 | `challenge_initWork` at `.text+0x1C0D4`, `recordsScreen` and `dictionaryScreen` | All three clear `0x1978FC` bytes. The next symbol starts at `0x1A8250 + 0x1978FC = 0x33FB4C`. |
-| `fn_2_1C3A8` at `.text+0x1C3B8` | The byte load at `menuWork + 0x1978FB` reads the final byte. |
+| `challenge_updateCallLakituPromptGroup` at `.text+0x1C3B8` | The byte load at `menuWork + 0x1978FB` reads the final byte. |
 | `menuWork_reset` and `menuTables_reset` | The large table has 70 groups. The small table has 10. Each group holds 864 entries of 24 bytes each. |
 | The three screen entry points | `menuWork` and `largeMenuTable` point to the start. `smallMenuTable` points to offset `0x162998`. |
 | `challenge_playMovie2Task` | The cue frame at `+0x1976B0` advances when `movie_lastDecodeOk()` returns 1. The tick count at `+0x1976B4` advances on each playback update. The next two words hold the cue index and active flag. |

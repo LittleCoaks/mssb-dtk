@@ -7,7 +7,7 @@ void fn_2_4D960(void);
 void fn_2_4DC24(void);
 void challenge_prepareBowserJrMatch(void);
 void challenge_prepareCaptainMatch(void);
-void fn_2_4E7A4(void);
+void startSaveOptionsCardTask(void);
 void restoreMenuHeapMarks(void);
 void saveMenuHeapMarks(void);
 void removeSceneElements(void *node);

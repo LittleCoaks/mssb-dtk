@@ -18,6 +18,6 @@ void fn_2_73028(void);
 s32 captainSelect_getChallengeCaptainIndex(void);
 void captainSelect_updateOverlay(void);
 void captainSelect_initOverlay(void);
-void captainSelect_exitOverlay(void);
+void captainSelect_startScreenTasks(void);
 
 #endif // !__MENUS_CAPTAIN_SELECT_CAPTAIN_SELECT_OVERLAY_H_

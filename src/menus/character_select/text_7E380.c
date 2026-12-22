@@ -12,7 +12,6 @@
 #include "menus/character_select/team_panel_anim.h"
 
 void captainSelect_setModelVisible(s32 port, s32 flag);
-extern CapSelectState capSelectState;
 
 // .text:0x000805DC size:0x250 mapped:0x806BF670
 void captainSelect_updateCancelAnim(MenuScene *scene, s32 channel) {

@@ -18,8 +18,8 @@
 #include "menus/character_select/team_panel_anim.h"
 #include "menus/character_select/challenge_captain_icons.h"
 
-extern CapSelectState capSelectState;
-extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
+extern MenuCursors menuCursors;
+
 extern UIRecordDescriptor cssTeamPanelLayout[];
 
 /* Static_Stats_Tables + 0x474C, 0x48B1 and 0x48B2. */

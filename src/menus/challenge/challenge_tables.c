@@ -20,7 +20,7 @@ E(u8, MINI_GAME_ID) challengeMinigameIds[5] = {
     MINI_GAME_ID_BOBOMB_DERBY, MINI_GAME_ID_WALLBALL, MINI_GAME_ID_CHAINCHOMP_SPRINT,
     MINI_GAME_ID_BARREL_BATTER, MINI_GAME_ID_PIRANHA_PANIC,
 };
-s16 lbl_2_data_2E6C[4] = { 80, 100, 120, 150 };
+s16 barrierBreakEventTimers[4] = { 80, 100, 120, 150 };
 s16 lbl_2_data_2E74[6] = { 14, 14, 14, 14, 14, 20 }; // unreferenced
 s16 challengeCaptainStepCues[6][3] = {
     { 16, 7, 15 }, { 22, 8, 19 }, { 17, 8, 17 },
@@ -157,7 +157,7 @@ E(s16, CHAR_ID) challengeUnlockedCharacters[6] = {
     CHAR_ID_MONTY, CHAR_ID_TOADETTE, CHAR_ID_PETEY,
     CHAR_ID_DIXIE, CHAR_ID_BABYLUIGI, CHAR_ID_BRO_HAMMER,
 };
-s16 yesNoPromptStyles[10] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+s16 yesNoPromptKinds[10] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 CamPreset menuCameraPresets[20] = {
     { { -0.730432f, -0.705668f, -9.87143f }, { -0.47468f, -0.79242f, -8.908588f }, 906.0f, 2708.0f, 1.0f },

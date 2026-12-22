@@ -16,7 +16,7 @@ void mainMenu_update(void);
 void mainMenuScreen(void);
 void setDemoRosterFromCaptain(void);
 void setDemoRosterWarioVsDK(void);
-void loadDemoMatch(u8 mode, BOOL finish, BOOL rebuild);
-void reloadDemoMatch(void);
+void randomizeMatchSetup(u8 mode, BOOL finish, BOOL rebuild);
+void randomizeRestOfMatchSetup(void);
 
 #endif // !__MENUS_MAIN_MENU_MAIN_MENU_H_

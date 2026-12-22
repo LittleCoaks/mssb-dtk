@@ -1,5 +1,6 @@
 #include "menus/stadium_select/stadium_select_ui.h"
 #include "main/challenge/unlocks.h"
+#include "menus/system/menu_work_buffer.h"
 
 #include "menus/system/yd_step.h"
 #include "main/text/text.h"
@@ -16,17 +17,15 @@
 #include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
 #include "main/frontend/menu_header.h"
+#include "main/mcard/mcard_message_box.h"
+
+extern MenuCursors menuCursors;
 
 extern menuControlStruct *menuControlVariables;
-extern MenuNumber menuNumber;
-extern u8 cardCheck[0x5C];
 extern GameSetUpStep gameSetUpStep;
-extern MenuScreenInfo menuHeaderScreens[MENU_HEADER_SCREEN_COUNT];
 extern u8 lbl_803CBCD8[8];
 extern UIRecordDescriptor menuBackgroundLayout[];
-extern MenuCursors menuCursors;
 extern u8 menuFxVolumes[];
-extern CssWork cssWork;
 extern u8 lbl_803CBBC4[];
 
 void initMenuHeaderScene(void);
@@ -592,7 +591,7 @@ void stadiumSelect_updateLeaveAnim(MenuScene *scene) {
 
 // .text:0x000836A4 size:0xA0 mapped:0x806C2738
 void stadiumSelect_startUiTasks(void) {
-    if (cardCheck[0x47] != 0) {
+    if (cardCheck.cardDeclined != 0) {
         insertSceneTask(initMenuHeaderScene, 0);
     }
     menuNumber.prevLabel = menuNumber.label;
@@ -751,7 +750,7 @@ void challengeDifficulty_updateScene(void) {
 }
 
 // .text:0x00082E58 size:0x68 mapped:0x806C1EEC
-void css_startScreenTasks(void) {
+void startTeamPanelTasks(void) {
     if (menuControlVariables->previousScreen != MENU_SCREEN_TEAM_MANAGEMENT &&
         g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
         insertSceneTask(menuBackground_initTask, 0x3000);

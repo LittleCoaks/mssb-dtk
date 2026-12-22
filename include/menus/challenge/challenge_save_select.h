@@ -2,6 +2,7 @@
 #define __MENUS_CHALLENGE_CHALLENGE_SAVE_SELECT_H_
 
 #include "mssbTypes.h"
+#include "menus/system/menu_work_buffer.h"
 
 // saveSelectState: steps of saveSelect_update.
 typedef enum SaveSelectStep {

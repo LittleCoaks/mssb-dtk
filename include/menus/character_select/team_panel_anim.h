@@ -11,7 +11,6 @@
  * also exists as a function in text_78F78.c, text_7BFF8.c or text_7E380.c. */
 
 extern GameSetUpStep gameSetUpStep;
-extern CssWork cssWork;
 extern MenuCursors menuCursors;
 extern u8 captainStarIconFrames[];
 

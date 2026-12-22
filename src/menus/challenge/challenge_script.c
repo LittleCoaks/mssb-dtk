@@ -19,6 +19,9 @@
 #include "HugeAnimStruct.h"
 #include "static/UnknownHomes_Static.h"
 #include "menus/challenge/challenge_tables.h"
+#include "main/file/dvd_cancel.h"
+#include "main/frontend/menu_header.h"
+#include "menus/system/menu_work_buffer.h"
 
 // Local prototypes and externs for symbols owned by other units.
 void challenge_showPostGameGrowthTask(void);
@@ -32,12 +35,6 @@ void challenge_unloadScreenFiles(void);
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 void *memcpy(void *dest, const void *src, u32 n);
 
-extern MenuWorkBuffer *menuWork;
-extern ChallengeState *challengeState;
-extern LargeMenuTable *largeMenuTable;
-extern SmallMenuTable *smallMenuTable;
-extern u8 g_DiskLoader[];
-extern u8 menuNumber[];
 extern u8 challengeDialogueTextFileDescriptor[];
 
 s32 challengeScript0[44] = {
@@ -634,7 +631,6 @@ s32 challengeScriptBuffer[0x1000];
 
 void menuMessage_closeWindowsTask(void);
 void menuMessage_openWindowsTask(void);
-extern MenuControl *menuControlPtr;
 
 #define SCRIPT() (menuWork->eventPc)
 
@@ -830,15 +826,15 @@ s32 challengeScript_step(void) {
         case CS_OP_START_PLAYER_WALK_BACK:
             menuWork->isWalkingBack = 1;
             if (menuControlPtr->sceneMode == CHALLENGE_SCENE_BOWSERJR) {
-                mapActor_setState(0, 0xC);
+                mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_WALK_BACK);
                 challengeState->targetNode = challengeState->previousNode;
             } else {
-                mapActor_setResult(0, 1);
+                mapActor_setResult(MAP_ACTOR_PLAYER, 1);
             }
             advanceScript(1);
             continue;
         case CS_OP_WAIT_PLAYER_WALK_BACK:
-            if (mapActor_takeResult(0) == TRUE) {
+            if (mapActor_takeResult(MAP_ACTOR_PLAYER) == TRUE) {
                 advanceScript(1);
             }
             break;
@@ -914,11 +910,11 @@ s32 challengeScript_step(void) {
             waitForScriptChild(item);
             break;
         case CS_OP_START_BOWSERJR_RUN_AWAY:
-            mapActor_setState(1, 0xE);
+            mapActor_setState(MAP_ACTOR_BOWSER_JR, MAP_ACTOR_STATE_RUN_AWAY);
             advanceScript(1);
             continue;
         case CS_OP_WAIT_BOWSERJR_RUN_AWAY:
-            if (mapActor_takeResult(1) == 1) {
+            if (mapActor_takeResult(MAP_ACTOR_BOWSER_JR) == 1) {
                 advanceScript(1);
             }
             break;
@@ -929,11 +925,11 @@ s32 challengeScript_step(void) {
             }
             break;
         case CS_OP_START_PLAYER_WALK:
-            mapActor_setState(0, 2);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_WALK_TO_NODE);
             advanceScript(1);
             continue;
         case CS_OP_WAIT_PLAYER_WALK:
-            if (mapActor_takeResult(0) == TRUE) {
+            if (mapActor_takeResult(MAP_ACTOR_PLAYER) == TRUE) {
                 advanceScript(1);
             }
             break;
@@ -1036,11 +1032,11 @@ s32 challengeScript_step(void) {
         case CS_OP_WAIT_PLAYER_LOSE_TIMED_2:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_408BC:
-            startScriptChild(item, fn_2_408BC);
+        case CS_OP_START_BOWSERJR_APPEAR:
+            startScriptChild(item, mapEvent_bowserJrAppear);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_408BC:
+        case CS_OP_WAIT_BOWSERJR_APPEAR:
             waitForScriptChild(item);
             break;
         case CS_OP_SHOW_TEXT_4:
@@ -1091,20 +1087,20 @@ s32 challengeScript_step(void) {
             waitForScriptChild(item);
             break;
         case CS_OP_74:
-            mapActor_setState(0, 3);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_STAND);
             advanceScript(1);
             continue;
         case CS_OP_75:
-            mapActor_setState(0, 3);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_STAND);
             advanceScript(1);
             continue;
         case CS_OP_76:
-            mapActor_setState(0, 3);
-            mapActor_setState(challengeState->opponentCaptain, 7);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_STAND);
+            mapActor_setState(challengeState->opponentCaptain, MAP_ACTOR_STATE_PATROL);
             advanceScript(1);
             continue;
         case CS_OP_77:
-            mapActor_setState(0, 3);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_STAND);
             advanceScript(1);
             continue;
         case CS_OP_START_MEET_OPPONENT:
@@ -1242,7 +1238,7 @@ void challenge_unloadScreenTask(void) {
         item->phase = 4;
         break;
     case 4:
-        menuNumber[0x26] = 1;
+        menuNumber.removeNow = 1;
         item->phase = 5;
         break;
     case 5:
@@ -1292,7 +1288,7 @@ void challenge_loadDialogueTextTask(void) {
         item->phase = 1;
         break;
     case 1:
-        if ((s8)g_DiskLoader[0x715] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_CHALLENGE]);
             item->phase = 2;
         }
@@ -1305,15 +1301,16 @@ void challenge_loadDialogueTextTask(void) {
     }
 }
 
+// Script opcodes 61 and 62, which no script uses.
 // .text:0x000408BC size:0x110 mapped:0x8067F950
-void fn_2_408BC(void) {
+void mapEvent_bowserJrAppear(void) {
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
     switch (item->phase) {
     case 0:
         item->timer = 0x3C;
         menuWork->_19782C = 1;
-        mapActor_setState(1, 0xD);
+        mapActor_setState(MAP_ACTOR_BOWSER_JR, MAP_ACTOR_STATE_APPEAR_BY_PLAYER);
         playMenuSound(9);
         item->phase = 1;
         break;

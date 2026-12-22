@@ -1,6 +1,7 @@
 #include "menus/challenge/challenge_results.h"
 #include "main/challenge/unlocks.h"
 #include "menus/challenge/challenge_map_actors.h"
+#include "menus/system/menu_work_buffer.h"
 
 #include "game/challenge/challenge_state.h"
 #include "main/challenge/challenge_progress.h"
@@ -10,15 +11,9 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_results
 #include "header_rep_data.h"
 
-extern MenuWorkBuffer *menuWork;
-extern MenuControl *menuControlPtr;
-extern u8 *superstarFlagsPtr;
-extern ChallengeState *challengeState;
 extern u8 challengeCaptainCharIDs[];
 int rand(void);
 /* Byte at ChallengeState offset `off` + idx * 10 (a table of 10-byte records). */
-/* Per-captain, per-difficulty "challenge cleared" bytes (4 per captain) behind superstarFlagsPtr. */
-#define CAPTAIN_CLEARED(captain, difficulty) ((superstarFlagsPtr + (captain) * 4)[(difficulty) + 0xC6])
 
 static inline void restoreScoutFlags(void) {
     ChallengeTrackingStruct *record;
@@ -168,7 +163,7 @@ void challenge_setBowserJrMatchSettings(void) {
 }
 
 // .text:0x0004CD30 size:0x1B0 mapped:0x8068BDC4
-void fn_2_4CD30(void) {
+void challenge_setBowserJrMinigameSettings(void) {
     GameInitVariables *settings = &g_d_GameSettings;
 
     settings->GameModeSelected = GAME_TYPE_MINIGAMES;
@@ -184,7 +179,7 @@ void fn_2_4CD30(void) {
 }
 
 // .text:0x0004CB94 size:0x19C mapped:0x8068BC28
-void fn_2_4CB94(void) {
+void challenge_setBowserJrToyFieldSettings(void) {
     GameInitVariables *settings = &g_d_GameSettings;
 
     settings->GameModeSelected = GAME_TYPE_TOY_FIELD;
@@ -302,25 +297,25 @@ void challenge_markCleared(void) {
 
     captain = challengeState->captain;
     difficulty = challengeState->difficulty;
-    CAPTAIN_CLEARED(captain, difficulty) = TRUE;
+    superstarFlagsPtr->challengeCleared[captain][difficulty] = TRUE;
 
     challengeState->fileCleared = TRUE;
 }
 
 // .text:0x0004C314 size:0x58 mapped:0x8068B3A8
-void challenge_updateAllCaptainsCleared(void) {
+void challenge_updateBowserUnlocked(void) {
     BOOL allSet = TRUE;
     s32 captain;
     s32 difficulty;
 
     for (captain = 0; captain < 5; captain++) {
         for (difficulty = 0; difficulty < 3; difficulty++) {
-            if (CAPTAIN_CLEARED(captain, difficulty) == 0) {
+            if (superstarFlagsPtr->challengeCleared[captain][difficulty] == 0) {
                 allSet = FALSE;
             }
         }
     }
-    superstarFlagsPtr[0xF4] = allSet;
+    superstarFlagsPtr->bowserUnlocked = allSet;
 }
 
 // .text:0x0004B2D0 size:0x1044 mapped:0x8068A364

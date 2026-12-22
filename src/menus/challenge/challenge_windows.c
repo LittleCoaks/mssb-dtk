@@ -10,20 +10,10 @@
 #include "main/text/text.h"
 #include "main/file/disk_read.h"
 #include "main/file/assets.h"
+#include "menus/system/menu_work_buffer.h"
 
-typedef struct ChallengeClearRecords {
-    u8 _00[0xDE];
-    /*0xDE*/ u8 clearsByCaptain[6];
-    /*0xE4*/ E(u8, BOOL) clearedDifficulty[4];
-    /*0xE8*/ E(u8, BOOL) clearedCaptain[6];
-} ChallengeClearRecords;
-
-extern LargeMenuTable *largeMenuTable;
-extern ChallengeClearRecords *superstarFlagsPtr;
-extern ChallengeState *challengeState;
 extern SceneChangeState sceneTransition;
 BOOL fadeOutStream(u32 frames, u32 target);
-extern MenuWorkBuffer *menuWork;
 s32 playMenuSound(int sfx);
 extern u8 menuFxVolumes[];
 u32 sndFXStartEx(u16, u8, u8, u8);
@@ -40,7 +30,7 @@ static inline u16 repeatButtons(void) {
 }
 
 // .text:0x000397AC size:0x214 mapped:0x80678840
-void fn_2_397AC(void) {
+void challenge_textPromptTask(void) {
     ChallengeTask *cur = CUR_NODE();
     u16 input;
 
@@ -175,7 +165,7 @@ void menuMessage_yesNoTask(void) {
 }
 
 // .text:0x000391B4 size:0x254 mapped:0x80678248
-void fn_2_391B4(void) {
+void challenge_textPrompt2Task(void) {
     ChallengeTask *cur = CUR_NODE();
     u16 input;
 
@@ -419,39 +409,39 @@ void menuMessage_openWindowsTask(void) {
 }
 
 // .text:0x00038824 size:0x21C mapped:0x806778B8
-void menuMessage_showAccentsTask(void) {
+void menuMessage_showBubblesTask(void) {
     ChallengeTask *cur = CUR_NODE();
 
     switch (cur->phase) {
     case 0:
         cur->timer = 0xA;
-        if (cur->accentStart[0] == 1) {
-            cur->accentStart[0] = 0;
-            switch (menuWork->accentKind[0]) {
+        if (cur->bubbleStart[0] == 1) {
+            cur->bubbleStart[0] = 0;
+            switch (menuWork->bubbleKind[0]) {
             case 0:
-                SHOW_GROUP(MAP_GROUP_WINDOW_0_ACCENT_0) = TRUE;
+                SHOW_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_0) = TRUE;
                 break;
             case 1:
-                SHOW_GROUP(MAP_GROUP_WINDOW_0_ACCENT_1) = TRUE;
+                SHOW_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_1) = TRUE;
                 break;
             case 2:
             case 3:
-                SHOW_GROUP(MAP_GROUP_WINDOW_0_ACCENT_2) = TRUE;
+                SHOW_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_2) = TRUE;
                 break;
             }
         }
-        if (cur->accentStart[1] == 1) {
-            cur->accentStart[1] = 0;
-            switch (menuWork->accentKind[1]) {
+        if (cur->bubbleStart[1] == 1) {
+            cur->bubbleStart[1] = 0;
+            switch (menuWork->bubbleKind[1]) {
             case 0:
-                SHOW_GROUP(MAP_GROUP_WINDOW_1_ACCENT_0) = TRUE;
+                SHOW_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_0) = TRUE;
                 break;
             case 1:
-                SHOW_GROUP(MAP_GROUP_WINDOW_1_ACCENT_1) = TRUE;
+                SHOW_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_1) = TRUE;
                 break;
             case 2:
             case 3:
-                SHOW_GROUP(MAP_GROUP_WINDOW_1_ACCENT_2) = TRUE;
+                SHOW_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_2) = TRUE;
                 break;
             }
         }
@@ -488,17 +478,17 @@ void menuMessage_closeWindowsTask(void) {
             HIDE_GROUP(MAP_GROUP_WINDOW_0_ARROW) = TRUE;
             HIDE_GROUP(MAP_GROUP_WINDOW_0_PORTRAIT) = TRUE;
         }
-        if (menuWork->accentShown[0] != 0) {
-            switch (menuWork->accentKind[0]) {
+        if (menuWork->bubbleShown[0] != 0) {
+            switch (menuWork->bubbleKind[0]) {
             case 0:
-                HIDE_GROUP(MAP_GROUP_WINDOW_0_ACCENT_0) = TRUE;
+                HIDE_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_0) = TRUE;
                 break;
             case 1:
-                HIDE_GROUP(MAP_GROUP_WINDOW_0_ACCENT_1) = TRUE;
+                HIDE_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_1) = TRUE;
                 break;
             case 2:
             case 3:
-                HIDE_GROUP(MAP_GROUP_WINDOW_0_ACCENT_2) = TRUE;
+                HIDE_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_2) = TRUE;
                 break;
             }
         }
@@ -506,17 +496,17 @@ void menuMessage_closeWindowsTask(void) {
             HIDE_GROUP(MAP_GROUP_WINDOW_1) = TRUE;
             HIDE_GROUP(MAP_GROUP_WINDOW_1_ARROW) = TRUE;
         }
-        if (menuWork->accentShown[1] != 0) {
-            switch (menuWork->accentKind[1]) {
+        if (menuWork->bubbleShown[1] != 0) {
+            switch (menuWork->bubbleKind[1]) {
             case 0:
-                HIDE_GROUP(MAP_GROUP_WINDOW_1_ACCENT_0) = TRUE;
+                HIDE_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_0) = TRUE;
                 break;
             case 1:
-                HIDE_GROUP(MAP_GROUP_WINDOW_1_ACCENT_1) = TRUE;
+                HIDE_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_1) = TRUE;
                 break;
             case 2:
             case 3:
-                HIDE_GROUP(MAP_GROUP_WINDOW_1_ACCENT_2) = TRUE;
+                HIDE_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_2) = TRUE;
                 break;
             }
         }
@@ -530,8 +520,8 @@ void menuMessage_closeWindowsTask(void) {
         break;
     case 2:
         challengeState->screenMode = 0;
-        menuWork->accentShown[1] = 0;
-        menuWork->accentShown[0] = 0;
+        menuWork->bubbleShown[1] = 0;
+        menuWork->bubbleShown[0] = 0;
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();
         cur->phase = 0;
@@ -546,40 +536,40 @@ void menuMessage_closeWindowsTask(void) {
 }
 
 // .text:0x000382A0 size:0x298 mapped:0x80677334
-void menuMessage_hideAccentsTask(void) {
+void menuMessage_hideBubblesTask(void) {
     ChallengeTask *cur = CUR_NODE();
 
     switch (cur->phase) {
     case 0:
         cur->timer = 5;
         if (cur->arg == 0 || cur->arg == 2) {
-            if (menuWork->accentShown[0] != 0) {
-                switch (menuWork->accentKind[0]) {
+            if (menuWork->bubbleShown[0] != 0) {
+                switch (menuWork->bubbleKind[0]) {
                 case 0:
-                    HIDE_GROUP(MAP_GROUP_WINDOW_0_ACCENT_0) = TRUE;
+                    HIDE_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_0) = TRUE;
                     break;
                 case 1:
-                    HIDE_GROUP(MAP_GROUP_WINDOW_0_ACCENT_1) = TRUE;
+                    HIDE_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_1) = TRUE;
                     break;
                 case 2:
                 case 3:
-                    HIDE_GROUP(MAP_GROUP_WINDOW_0_ACCENT_2) = TRUE;
+                    HIDE_GROUP(MAP_GROUP_WINDOW_0_BUBBLE_2) = TRUE;
                     break;
                 }
             }
         }
         if (cur->arg == 1 || cur->arg == 2) {
-            if (menuWork->accentShown[1] != 0) {
-                switch (menuWork->accentKind[1]) {
+            if (menuWork->bubbleShown[1] != 0) {
+                switch (menuWork->bubbleKind[1]) {
                 case 0:
-                    HIDE_GROUP(MAP_GROUP_WINDOW_1_ACCENT_0) = TRUE;
+                    HIDE_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_0) = TRUE;
                     break;
                 case 1:
-                    HIDE_GROUP(MAP_GROUP_WINDOW_1_ACCENT_1) = TRUE;
+                    HIDE_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_1) = TRUE;
                     break;
                 case 2:
                 case 3:
-                    HIDE_GROUP(MAP_GROUP_WINDOW_1_ACCENT_2) = TRUE;
+                    HIDE_GROUP(MAP_GROUP_WINDOW_1_BUBBLE_2) = TRUE;
                     break;
                 }
             }
@@ -593,10 +583,10 @@ void menuMessage_hideAccentsTask(void) {
         break;
     case 2:
         if (cur->arg == 0 || cur->arg == 2) {
-            menuWork->accentShown[0] = 0;
+            menuWork->bubbleShown[0] = 0;
         }
         if (cur->arg == 1 || cur->arg == 2) {
-            menuWork->accentShown[1] = 0;
+            menuWork->bubbleShown[1] = 0;
         }
         CUR_NODE()->parent->childResult = 1;
         removeCurrentDrawingItem();

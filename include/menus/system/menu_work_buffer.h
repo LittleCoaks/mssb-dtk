@@ -3,6 +3,7 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
+#include "main/frontend/menu_header.h"
 #include "menus/challenge/challenge_star_missions.h"
 
 /*
@@ -175,14 +176,14 @@ typedef struct MenuWorkBuffer {
     /* 0x197298 */ s16 nextPageArrowShown[2]; // per message window
     /* 0x19729C */ s16 enableWindow[2]; // windows that menuMessage_openWindowsTask opens
     /* 0x1972A0 */ s16 textHandles[2];
-    /* 0x1972A4 */ s16 accentShown[2]; // per message window
+    /* 0x1972A4 */ s16 bubbleShown[2]; // per message window
     /* 0x1972A8 */ u8 _1972A8[0x1972AA - 0x1972A8];
     /* 0x1972AA */ s16 portrait; // icon beside window 0
-    /* 0x1972AC */ s16 accentKind[2]; // per message window
+    /* 0x1972AC */ s16 bubbleKind[2]; // per message window: 0 round, 1 cloud, 2 spiky, 3 spiky with burst marks
     /* 0x1972B0 */ s16 choice; // line picked in a choice list
     /* 0x1972B2 */ s16 choosing;
     /* 0x1972B4 */ s16 yesNoStyle;
-    /* 0x1972B6 */ u8 yesNoKind; // yesNoPromptStyles[yesNoStyle]
+    /* 0x1972B6 */ u8 yesNoKind; // which of the three yes/no windows: yesNoPromptKinds[yesNoStyle]
     /* 0x1972B7 */ u8 yesNoFirstAnswer;
     /* 0x1972B8 */ u8 textBank;
     /* 0x1972B9 */ u8 windowVisible[2];
@@ -241,9 +242,9 @@ typedef struct MenuWorkBuffer {
     /* 0x1976D6 */ s16 _1976D6;
     /* 0x1976D8 */ s16 boardMenuCursor; // 0-3
     /* 0x1976DA */ s16 saveAnswer; // cursor of the save question, 0 or 1
-    /* 0x1976DC */ s16 textPromptAnswer; // fn_2_397AC, uncalled
+    /* 0x1976DC */ s16 textPromptAnswer; // challenge_textPromptTask, uncalled
     /* 0x1976DE */ s16 yesNoAnswer; // 0 yes, 1 no
-    /* 0x1976E0 */ s16 textPromptAnswer2; // fn_2_391B4, uncalled
+    /* 0x1976E0 */ s16 textPromptAnswer2; // challenge_textPrompt2Task, uncalled
     /* 0x1976E2 */ s16 _1976E2;
     /* 0x1976E4 */ s16 eventTimer;
     /* 0x1976E6 */ s16 _1976E6;
@@ -326,8 +327,8 @@ typedef struct MenuWorkBuffer {
     /* 0x19779E */ s16 debugCoinsToSubtract;
     /* 0x1977A0 */ s16 cancelScriptID;
     /* 0x1977A2 */ E(s16, CHAR_ID) endingRecruits[NUM_CHOOSABLE_CHARACTERS]; // characters on the ending screen
-    /* 0x19780E */ E(s16, CHAR_ID) endingListB[5];
-    /* 0x197818 */ E(s16, CHAR_ID) endingListC[5];
+    /* 0x19780E */ E(s16, CHAR_ID) endingFlyers[5];
+    /* 0x197818 */ E(s16, CHAR_ID) endingLargeCharacters[5];
     /* 0x197822 */ s8 dictionaryPage;
     /* 0x197823 */ u8 _197823;
     /* 0x197824 */ u8 _197824;
@@ -381,7 +382,7 @@ typedef struct MenuWorkBuffer {
     /* 0x19785F */ u8 _pad19785F[0x197862 - 0x19785F];
     /* 0x197862 */ E(s8, BOOL) showSampleRecords;
     /* 0x197863 */ s8 activePort; // controller port driving the menus
-    /* 0x197864 */ u8 _197864; // 0: leaving Challenge restores the heap marks
+    /* 0x197864 */ u8 skipHeapRestore; // set for the ending: leaving it must not restore the heap marks
     /* 0x197865 */ u8 _197865;
     /* 0x197866 */ s8 newSuperstarCount;
     /* 0x197867 */ s8 newSuperstarSelected;
@@ -406,6 +407,15 @@ typedef struct MenuWorkBuffer {
     /* 0x1978FB */ E(u8, BOOL) mapHudShown; // group 64
 } MenuWorkBuffer; // size: 0x1978FC
 
+// What messageBox_handleInput returns.
+typedef enum MessageBoxInput {
+    MESSAGE_BOX_NO_INPUT = 0,
+    MESSAGE_BOX_CONFIRMED = 1,   // A on the first choice; the box still has to close
+    MESSAGE_BOX_DECLINED = 2,    // B, or A on the second choice
+    MESSAGE_BOX_CLOSED_YES = 3,
+    MESSAGE_BOX_CLOSED_NO = 4
+} MessageBoxInput;
+
 typedef struct TeamStarTexture {
     u8 _0[4];
     void *texture;
@@ -415,5 +425,29 @@ typedef struct TeamStarTexture {
 
 extern TeamStarTexture teamStarTexture;
 extern MenuWorkBuffer menuWorkBuffer;
+
+extern MenuNumber menuNumber;
+extern MenuScreenInfo menuHeaderScreens[];
+
+extern MenuWorkBuffer *menuWork;       // &menuWorkBuffer
+extern LargeMenuTable *largeMenuTable; // &menuWorkBuffer.large
+extern SmallMenuTable *smallMenuTable; // &menuWorkBuffer.small
+
+// superstarUnlocked (main/challenge/unlocks.h), the unlock flags kept in the save options.
+typedef struct UnlockFlags {
+    /* 0x00 */ E(u8, BOOL) starUnlocked[NUM_CHOOSABLE_CHARACTERS]; // by CHAR_ID
+    /* 0x36 */ u8 _36[0xC6 - 0x36];
+    /* 0xC6 */ E(u8, BOOL) challengeCleared[6][4]; // [captain][difficulty]; the Records trophies
+    /* 0xDE */ u8 clearsByCaptain[6];
+    /* 0xE4 */ E(u8, BOOL) clearedDifficulty[4];
+    /* 0xE8 */ E(u8, BOOL) clearedCaptain[6];
+    /* 0xEE */ u8 _EE[0xF4 - 0xEE];
+    /* 0xF4 */ E(u8, BOOL) bowserUnlocked; // as a Challenge captain
+    /* 0xF5 */ E(u8, BOOL) bowsersCastleUnlocked;
+    /* 0xF6 */ u8 challengeFile; // Challenge save file last used
+    /* 0xF7 */ u8 _F7;
+} UnlockFlags; // size: 0xF8
+
+extern UnlockFlags *superstarFlagsPtr;
 
 #endif // !__MENUS_SYSTEM_MENU_WORK_BUFFER_H_

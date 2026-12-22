@@ -24,14 +24,11 @@
 #include "game/match_setup/match_loading.h"
 #include "main/ui/scene_transition.h"
 #include "main/file/assets.h"
+#include "main/file/dvd_cancel.h"
+#include "menus/system/menu_work_buffer.h"
 
 
-extern LargeMenuTable *largeMenuTable;
-extern MenuControl *menuControlPtr;
-extern ChallengeState *challengeState;
-extern MenuWorkBuffer *menuWork;
 
-extern u8 g_DiskLoader[];
 
 MatchFileDescriptor teamStarModelFileDescriptorMenus[1] = {
     { ASSET_PROP_TEAM_STAR },
@@ -41,9 +38,7 @@ GXColor lbl_2_data_4BA4 = { 0x11, 0x77, 0x55, 0x00 };
 u8 challengeModeCopyClearColor[0xC] = {
     0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x01, 0x02, 0x01, 0x00, 0x00,
 };
-extern SmallMenuTable *smallMenuTable;
 extern MapActor *mapActorsPtr;
-extern u8 *superstarFlagsPtr;
 extern HugeAnimStruct *hugeAnimStructPtr;
 extern u8 challengeCaptainCharIDs[];
 
@@ -407,13 +402,13 @@ void challenge_showMapHud(void) {
 }
 
 // .text:0x0001C3A8 size:0x74 mapped:0x8065B43C
-void fn_2_1C3A8(void) {
+void challenge_updateCallLakituPromptGroup(void) {
     if ((s32)menuWork->mapHudShown == 1) {
-        SHOW_GROUP(64) = 1;
-        HIDE_GROUP(64) = 0;
+        SHOW_GROUP(MAP_GROUP_CALL_LAKITU_PROMPT) = 1;
+        HIDE_GROUP(MAP_GROUP_CALL_LAKITU_PROMPT) = 0;
     } else {
-        HIDE_GROUP(64) = 1;
-        SHOW_GROUP(64) = 0;
+        HIDE_GROUP(MAP_GROUP_CALL_LAKITU_PROMPT) = 1;
+        SHOW_GROUP(MAP_GROUP_CALL_LAKITU_PROMPT) = 0;
     }
 }
 
@@ -466,7 +461,7 @@ void fn_2_1C244(void) {
 void fn_2_1C21C(void) {
     u8 buf[0x18];
 
-    mapActor_getPos(0, buf);
+    mapActor_getPos(MAP_ACTOR_PLAYER, buf);
 }
 
 // .text:0x0001C0D4 size:0x148 mapped:0x8065B168
@@ -498,7 +493,7 @@ void challenge_unloadScreenFiles(void) {
     menuWork->mapTaskExit = 1;
     menuWork->_1976D6 = 0;
     CHALLENGE->screenMode = 0;
-    if (menuWork->_197864 == 0) {
+    if (menuWork->skipHeapRestore == 0) {
         restoreMenuHeapMarks();
     }
     resetGameStadiumStateOnExit();
@@ -548,6 +543,32 @@ static inline BOOL shouldChangeChallengeScene(void) {
     return change != FALSE;
 }
 
+// menuControlPtr->sceneState of challengeModeScreen, until challenge_boardMain takes over with its own states.
+enum {
+    SCREEN_INIT = 0,
+    SCREEN_WAIT_CHILD = 1, // nothing here goes to it
+    SCREEN_STEP_2 = 2, // these two do nothing
+    SCREEN_STEP_3 = 3,
+    SCREEN_CHECK_ENDING = 4, // a won last match goes to the ending: movie and credits first on the hardest difficulty
+    SCREEN_ENDING_MOVIE = 5,
+    SCREEN_WAIT_ENDING_MOVIE = 6,
+    SCREEN_START_CREDITS = 7,
+    SCREEN_CREDITS = 8,
+    SCREEN_WAIT_CREDITS = 9,
+    SCREEN_UNLOAD_CREDITS = 10,
+    SCREEN_WAIT_UNLOAD_CREDITS = 11,
+    SCREEN_LOAD_FILES = 12,
+    SCREEN_WAIT_LOAD_FILES = 13,
+    SCREEN_LOAD_SOUNDS = 14,
+    SCREEN_WAIT_LOAD_SOUNDS = 15,
+    SCREEN_START_MODE = 18,
+    SCREEN_WAIT_OPENING = 19,
+    SCREEN_LOAD_MAP_MODELS = 20, // nothing here goes to it: challenge_boardMain loads the models
+    SCREEN_WAIT_LOAD_MAP_MODELS = 21,
+    SCREEN_LOAD_STAR_MODEL = 22,
+    SCREEN_GO_TO_BOARD = 23,
+};
+
 // .text:0x0001B7B4 size:0x79C mapped:0x8065A848
 void challengeModeScreen(void) {
     Static_MSSB_Data *stats;
@@ -561,118 +582,118 @@ void challengeModeScreen(void) {
     menuWork = &menuWorkBuffer;
     challengeState = &g_Challenge;
     mapActorsPtr = g_Challenge.mapActors;
-    superstarFlagsPtr = superstarUnlocked;
+    superstarFlagsPtr = (UnlockFlags *)superstarUnlocked;
     menuControlPtr = &g_MenuControl;
     largeMenuTable = &menuWorkBuffer.large;
     smallMenuTable = &menuWorkBuffer.small;
     hugeAnimStructPtr = &hugeAnimStruct;
     switch (SCENE_STATE) {
-    case 0:
+    case SCREEN_INIT:
         fn_8006C488();
         resetGameStadiumStateOnExit();
         challenge_initWork();
         setTextSkipPorts(0, -1, -1, -1);
-        SCENE_STATE = 2;
+        SCENE_STATE = SCREEN_STEP_2;
         break;
-    case 1:
+    case SCREEN_WAIT_CHILD:
         if (node->state == 1) {
-            SCENE_STATE = 2;
+            SCENE_STATE = SCREEN_STEP_2;
         }
         break;
-    case 2:
-        SCENE_STATE = 3;
+    case SCREEN_STEP_2:
+        SCENE_STATE = SCREEN_STEP_3;
         break;
-    case 3:
-        SCENE_STATE = 4;
+    case SCREEN_STEP_3:
+        SCENE_STATE = SCREEN_CHECK_ENDING;
         break;
-    case 4:
+    case SCREEN_CHECK_ENDING:
         CHALLENGE->isEndingScene = shouldChangeChallengeScene();
         if (CHALLENGE->isEndingScene == 0) {
-            SCENE_STATE = 12;
+            SCENE_STATE = SCREEN_LOAD_FILES;
         } else {
             GXSetCopyClear(*(GXColor *)challengeModeCopyClearColor, 0xFFFFFF);
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             if (CHALLENGE->difficulty >= 3) {
                 if (loadMenuFont() == TRUE) {
-                    SCENE_STATE = 5;
+                    SCENE_STATE = SCREEN_ENDING_MOVIE;
                 }
             } else {
-                SCENE_STATE = 12;
+                SCENE_STATE = SCREEN_LOAD_FILES;
             }
         }
         break;
-    case 5:
+    case SCREEN_ENDING_MOVIE:
         fresh = insertSceneTask(challenge_playMovie3Task, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
-        SCENE_STATE = 6;
+        SCENE_STATE = SCREEN_WAIT_ENDING_MOVIE;
         break;
-    case 6:
+    case SCREEN_WAIT_ENDING_MOVIE:
         if (node->state == 1) {
-            SCENE_STATE = 7;
+            SCENE_STATE = SCREEN_START_CREDITS;
         }
         break;
-    case 7:
+    case SCREEN_START_CREDITS:
         largeMenuTable->closeRequested = 0;
         smallMenuTable->closeRequested = 0;
         menuTables_reset();
         challengeCredits_startUI();
-        SCENE_STATE = 8;
+        SCENE_STATE = SCREEN_CREDITS;
         break;
-    case 8:
+    case SCREEN_CREDITS:
         playStream(13);
         fresh = insertSceneTask(challenge_endingTextTask, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
-        SCENE_STATE = 9;
+        SCENE_STATE = SCREEN_WAIT_CREDITS;
         break;
-    case 9:
+    case SCREEN_WAIT_CREDITS:
         if (node->state == 1) {
-            SCENE_STATE = 10;
+            SCENE_STATE = SCREEN_UNLOAD_CREDITS;
         }
         break;
-    case 10:
+    case SCREEN_UNLOAD_CREDITS:
         fresh = insertSceneTask(challenge_unloadEndingTask, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
-        SCENE_STATE = 11;
+        SCENE_STATE = SCREEN_WAIT_UNLOAD_CREDITS;
         break;
-    case 11:
+    case SCREEN_WAIT_UNLOAD_CREDITS:
         if (node->state == 1) {
-            SCENE_STATE = 12;
+            SCENE_STATE = SCREEN_LOAD_FILES;
         }
         break;
-    case 12:
+    case SCREEN_LOAD_FILES:
         if (CHALLENGE->isEndingScene == 0) {
             fresh = insertSceneTask(challenge_loadMapFilesTask, 2);
             DRAW_STATE(fresh) = 0;
             node->state = 0;
-            SCENE_STATE = 13;
+            SCENE_STATE = SCREEN_WAIT_LOAD_FILES;
         } else {
             fresh = insertSceneTask(challenge_loadScreenFilesTask, 2);
             DRAW_STATE(fresh) = 0;
             node->state = 0;
-            SCENE_STATE = 13;
+            SCENE_STATE = SCREEN_WAIT_LOAD_FILES;
         }
         break;
-    case 13:
+    case SCREEN_WAIT_LOAD_FILES:
         if (node->state == 1) {
-            SCENE_STATE = 14;
+            SCENE_STATE = SCREEN_LOAD_SOUNDS;
         }
         break;
-    case 14:
+    case SCREEN_LOAD_SOUNDS:
         startAudioFileLoaderTask(0x26, pushChallengeSoundGroup);
         node->state = 0;
-        SCENE_STATE = 15;
+        SCENE_STATE = SCREEN_WAIT_LOAD_SOUNDS;
         break;
-    case 15:
+    case SCREEN_WAIT_LOAD_SOUNDS:
         if (node->state == 1) {
-            SCENE_STATE = 18;
+            SCENE_STATE = SCREEN_START_MODE;
         }
         break;
-    case 18:
+    case SCREEN_START_MODE:
         switch (menuControlPtr->sceneMode) {
-        case 0:
+        case CHALLENGE_SCENE_NEW:
             CHALLENGE->captain = challenge_captainFromCharID(stats->captainSelectedID[0]);
             CHALLENGE->captainCharID = challengeCaptainCharIDs[CHALLENGE->captain];
             if (CHALLENGE->fileCleared == 0) {
@@ -690,55 +711,55 @@ void challengeModeScreen(void) {
             fresh = insertSceneTask(challenge_openingTask, 2);
             DRAW_STATE(fresh) = 0;
             node->state = 0;
-            SCENE_STATE = 19;
+            SCENE_STATE = SCREEN_WAIT_OPENING;
             break;
-        case 1:
+        case CHALLENGE_SCENE_CONTINUE:
             challenge_linkScoutFlagTables();
-            SCENE_STATE = 23;
+            SCENE_STATE = SCREEN_GO_TO_BOARD;
             break;
         case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
+        case CHALLENGE_SCENE_MATCH:
+        case CHALLENGE_SCENE_BOWSERJR:
+        case CHALLENGE_SCENE_MINIGAME:
+        case CHALLENGE_SCENE_TOY_FIELD:
         case 7:
             CHALLENGE->screenMode = 0;
-            SCENE_STATE = 23;
+            SCENE_STATE = SCREEN_GO_TO_BOARD;
             break;
-        case 8:
+        case CHALLENGE_SCENE_SAVE:
             CHALLENGE->screenMode = 0;
-            SCENE_STATE = 23;
+            SCENE_STATE = SCREEN_GO_TO_BOARD;
             break;
         }
         break;
-    case 19:
+    case SCREEN_WAIT_OPENING:
         if (node->state == 1) {
-            SCENE_STATE = 23;
+            SCENE_STATE = SCREEN_GO_TO_BOARD;
         }
         break;
-    case 20:
+    case SCREEN_LOAD_MAP_MODELS:
         menuWork->actorCount = 7;
         fresh = insertSceneTask(challenge_loadMapModelsTask, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
-        SCENE_STATE = 21;
+        SCENE_STATE = SCREEN_WAIT_LOAD_MAP_MODELS;
         break;
-    case 21:
+    case SCREEN_WAIT_LOAD_MAP_MODELS:
         if (node->state == 1) {
-            SCENE_STATE = 22;
+            SCENE_STATE = SCREEN_LOAD_STAR_MODEL;
         }
         break;
-    case 22:
+    case SCREEN_LOAD_STAR_MODEL:
         fresh = insertSceneTask(challenge_loadTeamStarModelTask, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
-        SCENE_STATE = 23;
+        SCENE_STATE = SCREEN_GO_TO_BOARD;
         break;
-    case 23:
+    case SCREEN_GO_TO_BOARD:
         if (node->state == 1) {
             node->state = 0;
             currentDrawingItem->func = challenge_boardMain;
-            SCENE_STATE = 0;
+            SCENE_STATE = 0; // BOARD_INIT
         }
         break;
     }
@@ -939,7 +960,7 @@ void challenge_loadTeamStarModelTask(void) {
         DRAW_STATE(node) = 1;
         break;
     case 1:
-        if ((s32)g_DiskLoader[0x715] == 1) {
+        if ((s32)g_DiskLoader.loadStatus.flags[1] == 1) {
             DRAW_STATE(node) = 2;
         }
         break;

@@ -15,8 +15,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_options_ui
 #include "header_rep_data.h"
 
-extern MenuWorkBuffer *menuWork;
-DebugMenuText optionsUIDebugMenuText = {
+DebugMenuText debugMenuText_optionsUI = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -90,8 +89,6 @@ UIRecordDescriptor optionsOverlayUIRecords[6] = {
     {UI_DESC_END},
 };
 extern GameSetUpStep gameSetUpStep;
-extern u8 menuNumber[0x28];
-extern MenuScreenInfo menuHeaderScreens[];
 extern void initMenuHeaderScene(void);
 
 #define SCENE_RECORD(scene, offset) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (offset)].object)
@@ -129,9 +126,9 @@ static inline BOOL stepStateIs(u8 state) {
 // .text:0x00096D20 size:0x74 mapped:0x806D5DB4
 void options_openUI(void) {
     insertSceneTask(initMenuHeaderScene, 0x3000);
-    menuNumber[0] = MENU_HEADER_OPTIONS;
-    menuNumber[9] = menuNumber[8];
-    menuNumber[8] = menuHeaderScreens[MENU_HEADER_OPTIONS].label;
+    menuNumber.screen = MENU_HEADER_OPTIONS;
+    menuNumber.prevLabel = menuNumber.label;
+    menuNumber.label = menuHeaderScreens[MENU_HEADER_OPTIONS].label;
     insertSceneTask(options_initOverlayTask, 0x3000);
     insertSceneTask(options_initUITask, 0x3000);
 }
