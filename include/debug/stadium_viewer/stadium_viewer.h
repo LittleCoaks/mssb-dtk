@@ -8,7 +8,6 @@
 
 #include "C3/actor.h"
 struct DbgOffsetTable;
-struct StadiumFile;
 
 typedef struct DlVertex {
     Vec pos;
@@ -33,6 +32,16 @@ typedef struct CollisionList {
     StadiumPartBox *boxes;
     DlPrim *prims[1];
 } CollisionList;
+
+/* Header of a stadium file: offsets from its start. */
+typedef struct StadiumFile {
+    /*0x00*/ s32 layout;
+    /*0x04*/ s32 backdropLayout; // drawn turned by StadiumView.angle
+    /*0x08*/ s32 collision;
+    /*0x0C*/ s32 geometry;
+    /*0x10*/ s32 backdropGeometry;
+    /*0x14*/ s32 textures;
+} StadiumFile;
 
 typedef struct StadiumDrawNode {
     /*0x00*/ u32 link;
@@ -103,7 +112,7 @@ void stadiumView_initEnvMapTexture(GXTexObj *texObj, void *texels, s32 w, s32 h)
 void stadiumView_init(void);
 void stadiumView_selectStadium(void);
 void stadiumView_update(void);
-void stadiumView_relocateStadium(struct StadiumFile *file);
+void stadiumView_relocateStadium(StadiumFile *file);
 void stadiumView_queueDraw(void);
 void stadiumView_drawActors(void *node, u8 lightCount, ...);
 void stadiumView_drawStadium(StadiumDrawNode *node);

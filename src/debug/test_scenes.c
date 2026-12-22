@@ -26,9 +26,11 @@
 #include "main/text/text.h"
 #include "main/ui/File_0x800363d8.h"
 #include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_draw.h"
 #include "main/file/assets.h"
 #include "main/graphics/texture_header.h"
 #include "debug/debug_menu.h"
+#include "debug/stadium_viewer/stadium_viewer.h"
 
 
 extern void *ARAMTransfer(void *arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -84,6 +86,17 @@ typedef struct TestMenuScene {
     /* 0x14 */ u8 cursor; // index of gTestMenuEntries
 } TestMenuScene;
 
+/* SpriteViewScene.cursor */
+enum SPRITE_VIEW_ROW {
+    SPRITE_ROW_SPRITE,
+    SPRITE_ROW_PLAY,
+    SPRITE_ROW_KEY,
+    SPRITE_ROW_TEXTURE,
+    SPRITE_ROW_X,
+    SPRITE_ROW_Y,
+    SPRITE_ROW_COUNT,
+};
+
 typedef struct SpriteViewScene {
     SCENE_HEADER;
     /* 0x14 */ DrawingSceneStruct *sprite; // child task that owns the shown record
@@ -98,6 +111,22 @@ typedef struct SpriteViewScene {
     /* 0x23 */ E(u8, BOOL) manualFrame;
     /* 0x24 */ u8 keyIndex;
 } SpriteViewScene;
+
+/* RopeTestScene.cursor */
+enum ROPE_TEST_ROW {
+    ROPE_ROW_NODE_COUNT,
+    ROPE_ROW_SUBSTEPS,
+    ROPE_ROW_STIFFNESS,
+    ROPE_ROW_DAMPING,
+    ROPE_ROW_REST_LENGTH,
+    ROPE_ROW_MASS,
+    ROPE_ROW_WIND_STRENGTH,
+    ROPE_ROW_DRAG,
+    ROPE_ROW__26, // RopeTestScene._26, which nothing else reads
+    ROPE_ROW_FRICTION,
+    ROPE_ROW_FLOOR_HEIGHT,
+    ROPE_ROW_COUNT,
+};
 
 /* Fixed point: the comment gives the unit. */
 typedef struct RopeTestScene {
@@ -117,6 +146,19 @@ typedef struct RopeTestScene {
     /* 0x2C */ u8 cursor;
 } RopeTestScene;
 
+/* WaveTestScene.cursor */
+enum WAVE_TEST_ROW {
+    WAVE_ROW_COLS,
+    WAVE_ROW_ROWS,
+    WAVE_ROW_PAUSED,
+    WAVE_ROW_FAR_Z,
+    WAVE_ROW_NEAR_Z,
+    WAVE_ROW_WAVE_ON,
+    WAVE_ROW_SPLASH_HEIGHT,
+    WAVE_ROW__20, // WaveTestScene._20, which nothing else reads
+    WAVE_ROW_COUNT,
+};
+
 typedef struct WaveTestScene {
     SCENE_HEADER;
     /* 0x14 */ f32 farZ;
@@ -133,9 +175,34 @@ typedef struct WaveTestScene {
     /* 0x2C */ u8 pingPong; // its low bit picks the current half of gWaveHeights
 } WaveTestScene;
 
+/* ChainTestScene.cursor */
+enum CHAIN_TEST_ROW {
+    CHAIN_ROW_SUBSTEPS,
+    CHAIN_ROW_NODE_COUNT,
+    CHAIN_ROW_REST_LENGTH,
+    CHAIN_ROW_MASS,
+    CHAIN_ROW_STIFFNESS,
+    CHAIN_ROW_DAMPING,
+    CHAIN_ROW_FRICTION,
+    CHAIN_ROW_DRAG,
+    CHAIN_ROW_WIND_STRENGTH,
+    CHAIN_ROW_DRAW_SHADOW,
+    CHAIN_ROW_END_FIXED,
+    CHAIN_ROW_SCALE_X,
+    CHAIN_ROW_SCALE_Y,
+    CHAIN_ROW_SCALE_Z,
+    CHAIN_ROW_COUNT,
+};
+
+/* The chain model file: offsets from its start. */
+typedef struct ChainModelFile {
+    /* 0x0 */ u32 layoutOffset;
+    /* 0x4 */ u32 geometryOffset;
+} ChainModelFile;
+
 typedef struct ChainTestScene {
     SCENE_HEADER;
-    /* 0x14 */ u8 *modelFile;
+    /* 0x14 */ ChainModelFile *modelFile;
     /* 0x18 */ f32 mass;
     /* 0x1C */ f32 windStrength;
     /* 0x20 */ u8 substeps;
@@ -146,17 +213,68 @@ typedef struct ChainTestScene {
     /* 0x25 */ u8 cursor; // the load tasks count their steps here
 } ChainTestScene;
 
+/* TexTestScene.cursor in tile mode */
+enum TEX_TEST_TILES_ROW {
+    TEX_TILES_ROW_MODE,
+    TEX_TILES_ROW_PERF_COUNTER_0,
+    TEX_TILES_ROW_PERF_COUNTER_1,
+    TEX_TILES_ROW_QUAD_COUNT,
+    TEX_TILES_ROW_TILE_SIZE,
+    TEX_TILES_ROW_LAYER_COUNT,
+    TEX_TILES_ROW_COUNT,
+};
+
+/* TexTestScene.cursor in full screen mode */
+enum TEX_TEST_FULL_ROW {
+    TEX_FULL_ROW_MODE,
+    TEX_FULL_ROW_PERF_COUNTER_0,
+    TEX_FULL_ROW_PERF_COUNTER_1,
+    TEX_FULL_ROW_QUAD_COUNT,
+    TEX_FULL_ROW_COUNT,
+};
+
+enum TEX_TEST_MODE {
+    TEX_TEST_TILES,
+    TEX_TEST_FULL_SCREEN,
+    TEX_TEST_MODE_COUNT,
+};
+
+#define TEX_TEST_MAX_LAYERS 4
+/* Set in gTexTestTextures entries whose texture has a palette. The rest is the texture object index. */
+#define TEX_TEST_HAS_TLUT 0x80000000
+
 typedef struct TexTestScene {
     SCENE_HEADER;
     /* 0x14 */ TextureHeader *textures;
-    /* 0x18 */ u8 *file;
+    /* 0x18 */ StadiumFile *file;
     /* 0x1C */ u32 quadCount;
-    /* 0x20 */ u8 mode; // 0: tiles, 1: full screen (gTexTestDrawFuncs)
+    /* 0x20 */ u8 mode; // TEX_TEST_MODE, index of gTexTestDrawFuncs
     /* 0x21 */ u8 cursor; // texTest_load counts its steps here
     /* 0x22 */ u8 layerCount; // TEV stages
     /* 0x23 */ u8 tileSize;
     /* 0x24 */ u8 _24; // only cleared
 } TexTestScene;
+
+/* The body simulation's menu row. The rows of the current mode follow these. */
+enum BODY_SIM_ROW {
+    BODY_SIM_ROW_MODE,
+    BODY_SIM_ROW_RESET,
+    BODY_SIM_ROW_APPLY,
+    BODY_SIM_ROW_LENGTH,
+    BODY_SIM_ROW_CENTER,
+    BODY_SIM_ROW_RADIUS,
+    BODY_SIM_ROW_MASS,
+    BODY_SIM_ROW_DRAG,
+    BODY_SIM_ROW_COUNT,
+};
+
+enum BODY_SIM_FORCE_ROW {
+    BODY_SIM_FORCE_ROW_POINT,
+    BODY_SIM_FORCE_ROW_X,
+    BODY_SIM_FORCE_ROW_Y,
+    BODY_SIM_FORCE_ROW_Z,
+    BODY_SIM_FORCE_ROW_COUNT,
+};
 
 enum {
     BODY_SIM_MENU = 1,
@@ -179,7 +297,7 @@ typedef struct BodySimScene {
 
 typedef struct TileAnimScene {
     SCENE_HEADER;
-    /* 0x14 */ u8 *file;
+    /* 0x14 */ StadiumFile *file;
     /* 0x18 */ TextureHeader *textures;
     /* 0x1C */ u16 frameCount;
     /* 0x1E */ u16 frame;
@@ -192,7 +310,22 @@ typedef struct TileAnimScene {
 } TileAnimScene;
 
 #define SPRITE_RECORD(item) \
-    ((UIRecord *)graphicsRelatedArray[*(u16 *)&(item)->sprite->unk_14].object)
+    ((UIRecord *)graphicsRelatedArray[((MenuScene *)(item)->sprite)->firstHandle].object)
+
+/* A layout's element table, as in spani_default.c: element i points to its parts. */
+typedef struct LayoutTable {
+    /* 0x0 */ u32 count;
+    /* 0x4 */ u32 _04;
+    /* 0x8 */ void *entries[1];
+} LayoutTable;
+
+typedef struct LayoutPart {
+    /* 0x0 */ u16 frameCount;
+    /* 0x2 */ u16 frameSize;
+    /* 0x4 */ LayoutFrameInfo frames[1];
+} LayoutPart;
+
+#define LAYOUT_ELEMENTS(slot) ((LayoutTable *)((UILayout *)textureContainerSlots[slot].layout)->elementTable)
 
 /* The position UIRecordDescriptor keeps in its unk4. */
 #define SPRITE_DESC_X (*(f32 *)&gSpriteViewDesc[0].unk4[0])
@@ -400,7 +533,7 @@ static u32 TexTestStadiumFiles_debug[NUM_STADIUMS * 3][4] = {
 };
 static s16 (*gBodySimEditFuncs[1])(s16) = {(s16 (*)(s16))bodySim_editForce};
 static void (*gBodySimDrawFuncs[1])(s16) = {(void (*)(s16))bodySim_drawForceParams};
-static s32 gBodySimParamCounts[1] = {4};
+static s32 gBodySimParamCounts[1] = {BODY_SIM_FORCE_ROW_COUNT};
 static u32 TileAnimStadiumFiles_debug[NUM_STADIUMS * 3][4] = {
     {ASSET_STADIUM_MARIO_STADIUM},
     {ASSET_STADIUM_MARIO_STADIUM_MINIGAME},
@@ -459,8 +592,12 @@ typedef struct {
 #define GRID_COLS 112
 #define GRID_ROWS 160
 
+/* The height field wraps around at its edges. */
+#define WAVE_ROWS 32
+#define WAVE_COLS 128
+
 static GridPoint gWaveGrid[GRID_ROWS][GRID_COLS];
-static f32 gWaveHeights[0x2000];
+static f32 gWaveHeights[2 * WAVE_ROWS * WAVE_COLS]; // two buffers, this step's and the last one's
 static f32 gWaveCosTable[0x80];
 
 static RopeNode gChainNodes[20];
@@ -555,18 +692,17 @@ void spriteView_loadFile(void) {
         break;
     }
     case 1: {
-        s32 idx2;
+        s32 slot;
 
         item->sprite = insertSceneTask(spriteView_spriteTask, 1);
         (item->sprite)->state = 0;
 
-        idx2 = fn_80035DD4(0);
-        if (idx2 == -1) {
+        slot = fn_80035DD4(0);
+        if (slot == -1) {
             OSPanic("spr.c", 0xf5, "It is a number not registered. \n");
         }
 
-        item->spriteCount =
-            *(u32 *)(*(u8 **)((u8 *)textureContainerSlots[idx2].layout + 0x8));
+        item->spriteCount = LAYOUT_ELEMENTS(slot)->count;
         addGraphicsElementToScene(item->sprite, gSpriteViewDesc);
 
         item->spriteIndex = 0;
@@ -593,9 +729,9 @@ void spriteView_update(void) {
     s32 row;
     LayoutFrameInfo info;
 
-    for (row = 0; row < 6; row++) {
+    for (row = 0; row < SPRITE_ROW_COUNT; row++) {
         switch (row) {
-        case 0:
+        case SPRITE_ROW_SPRITE:
             if (row == item->cursor) {
                 u16 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_RIGHT) {
@@ -627,7 +763,7 @@ void spriteView_update(void) {
                 }
             }
             break;
-        case 1:
+        case SPRITE_ROW_PLAY:
             if (row == item->cursor) {
                 if (g_PadInput[0].trg & INPUT_BUTTON_A) {
                     item->manualFrame = !item->manualFrame;
@@ -651,7 +787,7 @@ void spriteView_update(void) {
                 }
             }
             break;
-        case 2: {
+        case SPRITE_ROW_KEY: {
             if (row == item->cursor) {
                 u16 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_RIGHT) {
@@ -664,10 +800,10 @@ void spriteView_update(void) {
                 item->keyIndex, &info);
             break;
         }
-        case 3: {
+        case SPRITE_ROW_TEXTURE: {
             if (row == item->cursor) {
                 u16 rep = g_PadInput[0].rep;
-                u8 *layout;
+                LayoutTable *element;
 
                 if (rep & INPUT_BUTTON_RIGHT) {
                     info.textureIndex += 1;
@@ -675,14 +811,13 @@ void spriteView_update(void) {
                     info.textureIndex -= 1;
                 }
 
-                layout = textureContainerSlots[SPRITE_RECORD(item)->textureSlot].layout;
-                layout = *(u8 **)(layout + 8);
-                layout = *(u8 **)(layout + item->spriteIndex * 4 + 8);
-                *(u16 *)(*(u8 **)(layout + 0xc) + 0xa) = info.textureIndex;
+                element = LAYOUT_ELEMENTS(SPRITE_RECORD(item)->textureSlot);
+                element = element->entries[item->spriteIndex];
+                ((LayoutPart *)element->entries[1])->frames[0].textureIndex = info.textureIndex;
             }
             break;
         }
-        case 4:
+        case SPRITE_ROW_X:
             if (row == item->cursor) {
                 u16 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_Y) {
@@ -698,7 +833,7 @@ void spriteView_update(void) {
                 SPRITE_RECORD(item)->pos.x = (f32)item->x;
             }
             break;
-        case 5:
+        case SPRITE_ROW_Y:
             if (row == item->cursor) {
                 u16 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_Y) {
@@ -719,12 +854,12 @@ void spriteView_update(void) {
 
     if (g_PadInput[0].trg & INPUT_BUTTON_DOWN) {
         item->cursor += 1;
-        if (item->cursor == 6) {
+        if (item->cursor == SPRITE_ROW_COUNT) {
             item->cursor = 0;
         }
     } else if (g_PadInput[0].trg & INPUT_BUTTON_UP) {
         if (item->cursor == 0) {
-            item->cursor = 6;
+            item->cursor = SPRITE_ROW_COUNT;
         }
         item->cursor -= 1;
     }
@@ -946,11 +1081,11 @@ void ropeTest_update(void) {
         coarseStep = 0xa;
     }
 
-    for (row = 0; row < 11; row++) {
+    for (row = 0; row < ROPE_ROW_COUNT; row++) {
         u16 rep;
 
         switch (row) {
-        case 0:
+        case ROPE_ROW_NODE_COUNT:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -962,7 +1097,7 @@ void ropeTest_update(void) {
                 }
             }
             break;
-        case 1:
+        case ROPE_ROW_SUBSTEPS:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -975,7 +1110,7 @@ void ropeTest_update(void) {
                 }
             }
             break;
-        case 2:
+        case ROPE_ROW_STIFFNESS:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -985,7 +1120,7 @@ void ropeTest_update(void) {
                 }
             }
             break;
-        case 3:
+        case ROPE_ROW_DAMPING:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -995,7 +1130,7 @@ void ropeTest_update(void) {
                 }
             }
             break;
-        case 4:
+        case ROPE_ROW_REST_LENGTH:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -1005,7 +1140,7 @@ void ropeTest_update(void) {
                 }
             }
             break;
-        case 5:
+        case ROPE_ROW_MASS:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -1015,7 +1150,7 @@ void ropeTest_update(void) {
                 }
             }
             break;
-        case 6:
+        case ROPE_ROW_WIND_STRENGTH:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -1025,7 +1160,7 @@ void ropeTest_update(void) {
                 }
             }
             break;
-        case 7:
+        case ROPE_ROW_DRAG:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -1035,7 +1170,7 @@ void ropeTest_update(void) {
                 }
             }
             break;
-        case 8:
+        case ROPE_ROW__26:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -1045,7 +1180,7 @@ void ropeTest_update(void) {
                 }
             }
             break;
-        case 9:
+        case ROPE_ROW_FRICTION:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -1055,7 +1190,7 @@ void ropeTest_update(void) {
                 }
             }
             break;
-        case 10:
+        case ROPE_ROW_FLOOR_HEIGHT:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -1073,12 +1208,12 @@ void ropeTest_update(void) {
 
         if (rep & INPUT_BUTTON_UP) {
             if (item->cursor == 0) {
-                item->cursor = 0xb;
+                item->cursor = ROPE_ROW_COUNT;
             }
             item->cursor -= 1;
         } else if (rep & INPUT_BUTTON_DOWN) {
             item->cursor += 1;
-            if (item->cursor == 0xb) {
+            if (item->cursor == ROPE_ROW_COUNT) {
                 item->cursor = 0;
             }
         } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
@@ -1387,15 +1522,15 @@ void waveTest_init(void) {
     }
 
     item->pingPong = 0;
-    memset(gWaveHeights, 0, 0x8000);
+    memset(gWaveHeights, 0, sizeof(gWaveHeights));
 
     {
         s32 i;
         s32 idx;
 
         for (i = 0; i < 0x20; i++) {
-            idx = (rand() % 0x20) * 0x80;
-            idx += rand() % 0x80;
+            idx = (rand() % WAVE_ROWS) * WAVE_COLS;
+            idx += rand() % WAVE_COLS;
             gWaveHeights[idx] = 1.0f;
         }
     }
@@ -1430,9 +1565,9 @@ void waveTest_update(void) {
     f32 minZ;
     WaveTestScene *item = (WaveTestScene *)currentDrawingItem;
 
-    for (row = 0; row < 8; row++) {
+    for (row = 0; row < WAVE_ROW_COUNT; row++) {
         switch (row) {
-        case 0:
+        case WAVE_ROW_COLS:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -1448,7 +1583,7 @@ void waveTest_update(void) {
                 }
             }
             break;
-        case 1:
+        case WAVE_ROW_ROWS:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -1464,7 +1599,7 @@ void waveTest_update(void) {
                 }
             }
             break;
-        case 2:
+        case WAVE_ROW_PAUSED:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
@@ -1472,7 +1607,7 @@ void waveTest_update(void) {
                 }
             }
             break;
-        case 3:
+        case WAVE_ROW_FAR_Z:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -1486,7 +1621,7 @@ void waveTest_update(void) {
                 }
             }
             break;
-        case 4:
+        case WAVE_ROW_NEAR_Z:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -1500,7 +1635,7 @@ void waveTest_update(void) {
                 }
             }
             break;
-        case 5:
+        case WAVE_ROW_WAVE_ON:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
@@ -1508,7 +1643,7 @@ void waveTest_update(void) {
                 }
             }
             break;
-        case 6:
+        case WAVE_ROW_SPLASH_HEIGHT:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -1522,7 +1657,7 @@ void waveTest_update(void) {
                 }
             }
             break;
-        case 7:
+        case WAVE_ROW__20:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -1543,12 +1678,12 @@ void waveTest_update(void) {
 
     if (rep & INPUT_BUTTON_UP) {
         if (item->cursor == 0) {
-            item->cursor = 8;
+            item->cursor = WAVE_ROW_COUNT;
         }
         item->cursor -= 1;
     } else if (rep & INPUT_BUTTON_DOWN) {
         item->cursor += 1;
-        if (item->cursor == 8) {
+        if (item->cursor == WAVE_ROW_COUNT) {
             item->cursor = 0;
         }
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
@@ -1558,8 +1693,8 @@ void waveTest_update(void) {
         s32 i;
 
         for (i = 0; i < 0x10; i++) {
-            idx = (rand() % 0x20) * 0x80;
-            idx += rand() % 0x80;
+            idx = (rand() % WAVE_ROWS) * WAVE_COLS;
+            idx += rand() % WAVE_COLS;
             gWaveHeights[idx] += item->splashHeight;
         }
     }
@@ -1574,8 +1709,8 @@ void waveTest_update(void) {
             u8 pingFlag = item->pingPong;
 
             item->pingPong += 1;
-            waveTest_stepHeights(0x20, 0x80, gWaveHeights + (1 - (pingFlag & 1)) * 0x1000,
-                       gWaveHeights + (pingFlag & 1) * 0x1000, gWaveHeights + (1 - (pingFlag & 1)) * 0x1000);
+            waveTest_stepHeights(WAVE_ROWS, WAVE_COLS, gWaveHeights + (1 - (pingFlag & 1)) * (WAVE_ROWS * WAVE_COLS),
+                       gWaveHeights + (pingFlag & 1) * (WAVE_ROWS * WAVE_COLS), gWaveHeights + (1 - (pingFlag & 1)) * (WAVE_ROWS * WAVE_COLS));
 
             maxZ = (-100.0f);
             minZ = 100.0f;
@@ -1590,8 +1725,8 @@ void waveTest_update(void) {
                     f32 v = gridFrac(z);
                     s32 idx = (s32)u;
 
-                    idx += (s32)(16.0f * v) * 0x80;
-                    p->y = ((f32 (*)[0x1000])gWaveHeights)[ping & 1][idx];
+                    idx += (s32)(16.0f * v) * WAVE_COLS;
+                    p->y = ((f32 (*)[WAVE_ROWS * WAVE_COLS])gWaveHeights)[ping & 1][idx];
 
                     if (p->y < minZ) {
                         minZ = p->y;
@@ -1960,9 +2095,9 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
         step = 10;
     }
 
-    for (row = 0; row < 14; row++) {
+    for (row = 0; row < CHAIN_ROW_COUNT; row++) {
         switch (row) {
-        case 0:
+        case CHAIN_ROW_SUBSTEPS:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -1975,7 +2110,7 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
                 }
             }
             break;
-        case 1:
+        case CHAIN_ROW_NODE_COUNT:
             oldNodeCount = item->nodeCount;
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
@@ -1989,7 +2124,7 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
                 }
             }
             break;
-        case 2:
+        case CHAIN_ROW_REST_LENGTH:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -1999,7 +2134,7 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
                 }
             }
             break;
-        case 3:
+        case CHAIN_ROW_MASS:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -2009,7 +2144,7 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
                 }
             }
             break;
-        case 4:
+        case CHAIN_ROW_STIFFNESS:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -2019,7 +2154,7 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
                 }
             }
             break;
-        case 5:
+        case CHAIN_ROW_DAMPING:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -2029,7 +2164,7 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
                 }
             }
             break;
-        case 6:
+        case CHAIN_ROW_FRICTION:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -2039,7 +2174,7 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
                 }
             }
             break;
-        case 7:
+        case CHAIN_ROW_DRAG:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -2049,7 +2184,7 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
                 }
             }
             break;
-        case 8:
+        case CHAIN_ROW_WIND_STRENGTH:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -2059,7 +2194,7 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
                 }
             }
             break;
-        case 9:
+        case CHAIN_ROW_DRAW_SHADOW:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
@@ -2067,7 +2202,7 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
                 }
             }
             break;
-        case 10:
+        case CHAIN_ROW_END_FIXED:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
@@ -2075,7 +2210,7 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
                 }
             }
             break;
-        case 11:
+        case CHAIN_ROW_SCALE_X:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -2085,7 +2220,7 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
                 }
             }
             break;
-        case 12:
+        case CHAIN_ROW_SCALE_Y:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -2095,7 +2230,7 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
                 }
             }
             break;
-        case 13:
+        case CHAIN_ROW_SCALE_Z:
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -2112,12 +2247,12 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
 
     if (rep & INPUT_BUTTON_UP) {
         if (item->cursor == 0) {
-            item->cursor = 14;
+            item->cursor = CHAIN_ROW_COUNT;
         }
         item->cursor -= 1;
     } else if (rep & INPUT_BUTTON_DOWN) {
         item->cursor += 1;
-        if (item->cursor == 14) {
+        if (item->cursor == CHAIN_ROW_COUNT) {
             item->cursor = 0;
         }
     }
@@ -2530,7 +2665,7 @@ void chainTest_setupModel(ChainTestScene *scene) {
     u16 j;
     GXColor lightColor = {0x80, 0x80, 0xFF, 0xFF};
     GXColor color;
-    u8 *file;
+    ChainModelFile *file;
     u32 layoutOffset;
     u32 geoOffset;
     u8 *layout;
@@ -2546,10 +2681,10 @@ void chainTest_setupModel(ChainTestScene *scene) {
     LITInitColor(gChainLight, &color);
 
     file = scene->modelFile;
-    layoutOffset = *(u32 *)file;
-    geoOffset = *(u32 *)(file + 4);
-    layout = file + layoutOffset;
-    geo = file + geoOffset;
+    layoutOffset = file->layoutOffset;
+    geoOffset = file->geometryOffset;
+    layout = (u8 *)file + layoutOffset;
+    geo = (u8 *)file + geoOffset;
 
     gChainActors = ((void *(*)(s32, u32, void *))ActorObjectInitTable)(20, layoutOffset, file);
 
@@ -2728,11 +2863,11 @@ void texTest_setupTevStages(TexTestScene *scene, u32 *entries) {
 
         entry = entries[i];
         {
-            u32 tlutIdx = entry & 0x7fffffff;
+            u32 tlutIdx = entry & ~TEX_TEST_HAS_TLUT;
 
             GXLoadTexObj(&gTexTestTexObjs[entry], i);
 
-            if (entry & 0x80000000) {
+            if (entry & TEX_TEST_HAS_TLUT) {
                 GXLoadTlut(&gTexTestTlutObjs[tlutIdx], i);
             }
         }
@@ -2768,7 +2903,7 @@ void texTest_init(void) {
     item->quadCount = 0;
     item->tileSize = 0;
     item->_24 = 0;
-    item->mode = 0;
+    item->mode = TEX_TEST_TILES;
     item->cursor = 0;
     item->layerCount = 1;
 
@@ -2837,14 +2972,14 @@ void texTest_load(void) {
         break;
     }
     case 1: {
-        u8 *hdr;
+        StadiumFile *file;
 
         if (lbl_803C6CF8.cancel.bytes[1] != 1) {
             break;
         }
 
-        hdr = item->file;
-        item->textures = (TextureHeader *)(hdr + *(u32 *)(hdr + 0x14));
+        file = item->file;
+        item->textures = (TextureHeader *)((u8 *)file + (u32)file->textures);
         convertTextureHeader(item->textures);
 
         for (i = 0; i < 8; i++) {
@@ -2852,7 +2987,7 @@ void texTest_load(void) {
 
             if (texTest_initTexObj((TextureBody *)&item->textures->records[indices[i]], &gTexTestTexObjs[i],
                            &gTexTestTlutObjs[i], i)) {
-                gTexTestTextures[i] |= 0x80000000;
+                gTexTestTextures[i] |= TEX_TEST_HAS_TLUT;
             }
         }
 
@@ -2868,28 +3003,28 @@ void texTest_editTiles(TexTestScene *item) {
     u32 step = (g_PadInput[0].hold & INPUT_TRIGGER_R) ? 0x64 : 1;
     s32 i;
 
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < TEX_TILES_ROW_COUNT; i++) {
         u8 sel = item->cursor;
 
         switch (i) {
-        case 0:
+        case TEX_TILES_ROW_MODE:
             if (i == sel) {
                 u16 btn = g_PadInput[0].rep;
 
                 if (btn & INPUT_BUTTON_LEFT) {
                     if (item->mode == 0) {
-                        item->mode = 2;
+                        item->mode = TEX_TEST_MODE_COUNT;
                     }
                     item->mode -= 1;
                 } else if (btn & INPUT_BUTTON_RIGHT) {
                     item->mode += 1;
-                    if (item->mode == 2) {
+                    if (item->mode == TEX_TEST_MODE_COUNT) {
                         item->mode = 0;
                     }
                 }
             }
             break;
-        case 1: {
+        case TEX_TILES_ROW_PERF_COUNTER_0: {
             s32 delta = getGXPerfCounter(0);
 
             if (i == item->cursor) {
@@ -2904,7 +3039,7 @@ void texTest_editTiles(TexTestScene *item) {
             }
             break;
         }
-        case 2: {
+        case TEX_TILES_ROW_PERF_COUNTER_1: {
             s32 delta = getGXPerfCounter(1);
 
             if (i == item->cursor) {
@@ -2919,7 +3054,7 @@ void texTest_editTiles(TexTestScene *item) {
             }
             break;
         }
-        case 3:
+        case TEX_TILES_ROW_QUAD_COUNT:
             if (i == sel) {
                 u16 btn = g_PadInput[0].rep;
 
@@ -2937,7 +3072,7 @@ void texTest_editTiles(TexTestScene *item) {
                 }
             }
             break;
-        case 4:
+        case TEX_TILES_ROW_TILE_SIZE:
             if (i == sel) {
                 u16 btn = g_PadInput[0].rep;
 
@@ -2948,7 +3083,7 @@ void texTest_editTiles(TexTestScene *item) {
                 }
             }
             break;
-        case 5:
+        case TEX_TILES_ROW_LAYER_COUNT:
             if (i == sel) {
                 u16 btn = g_PadInput[0].rep;
 
@@ -2957,7 +3092,7 @@ void texTest_editTiles(TexTestScene *item) {
                         item->layerCount -= 1;
                     }
                 } else if (btn & INPUT_BUTTON_RIGHT) {
-                    if (item->layerCount < 4) {
+                    if (item->layerCount < TEX_TEST_MAX_LAYERS) {
                         item->layerCount += 1;
                     }
                 }
@@ -2971,12 +3106,12 @@ void texTest_editTiles(TexTestScene *item) {
 
         if (btn & INPUT_BUTTON_UP) {
             if (item->cursor == 0) {
-                item->cursor = 6;
+                item->cursor = TEX_TILES_ROW_COUNT;
             }
             item->cursor -= 1;
         } else if (btn & INPUT_BUTTON_DOWN) {
             item->cursor += 1;
-            if (item->cursor == 6) {
+            if (item->cursor == TEX_TILES_ROW_COUNT) {
                 item->cursor = 0;
             }
         }
@@ -2991,7 +3126,7 @@ void texTest_drawTiles(TexTestScene *item) {
         s32 cell = (n % 480) % 48;
         s32 xIdx = cell % 8;
         s32 yIdx = cell / 8;
-        u32 entries[4];
+        u32 entries[TEX_TEST_MAX_LAYERS];
         s32 i;
 
         for (i = 0; i < item->layerCount; i++) {
@@ -3018,9 +3153,9 @@ void texTest_drawTiles(TexTestScene *item) {
                 GXSetTevAlphaOp(i, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             }
 
-            idx = entries[i] & 0x7fffffff;
+            idx = entries[i] & ~TEX_TEST_HAS_TLUT;
             GXLoadTexObj(&gTexTestTexObjs[idx], i);
-            if ((entries[i] & 0x80000000) != 0) {
+            if ((entries[i] & TEX_TEST_HAS_TLUT) != 0) {
                 GXLoadTlut(&gTexTestTlutObjs[idx], i);
             }
         }
@@ -3050,7 +3185,7 @@ void texTest_drawTiles(TexTestScene *item) {
     }
 }
 
-// texTest_setupTevStages's body, except entries[i] is re-read for the 0x80000000 test: the copy
+// texTest_setupTevStages's body, except entries[i] is re-read for the palette test: the copy
 // inlined into texTest_drawFullScreen differs from the standalone function in that one load.
 static inline void setupTevStages(TexTestScene *scene, u32 *entries) {
     s32 i;
@@ -3077,11 +3212,11 @@ static inline void setupTevStages(TexTestScene *scene, u32 *entries) {
 
         entry = entries[i];
         {
-            u32 tlutIdx = entry & 0x7fffffff;
+            u32 tlutIdx = entry & ~TEX_TEST_HAS_TLUT;
 
             GXLoadTexObj(&gTexTestTexObjs[entry], i);
 
-            if (entries[i] & 0x80000000) {
+            if (entries[i] & TEX_TEST_HAS_TLUT) {
                 GXLoadTlut(&gTexTestTlutObjs[tlutIdx], i);
             }
         }
@@ -3123,28 +3258,28 @@ void texTest_drawFullScreen(TexTestScene *item) {
 void texTest_editFullScreen(TexTestScene *item) {
     s32 i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < TEX_FULL_ROW_COUNT; i++) {
         u8 sel = item->cursor;
 
         switch (i) {
-        case 0:
+        case TEX_FULL_ROW_MODE:
             if (i == sel) {
                 u16 btn = g_PadInput[0].rep;
 
                 if (btn & INPUT_BUTTON_LEFT) {
                     if (item->mode == 0) {
-                        item->mode = 2;
+                        item->mode = TEX_TEST_MODE_COUNT;
                     }
                     item->mode -= 1;
                 } else if (btn & INPUT_BUTTON_RIGHT) {
                     item->mode += 1;
-                    if (item->mode == 2) {
+                    if (item->mode == TEX_TEST_MODE_COUNT) {
                         item->mode = 0;
                     }
                 }
             }
             break;
-        case 1: {
+        case TEX_FULL_ROW_PERF_COUNTER_0: {
             s32 delta = getGXPerfCounter(0);
 
             if (i == item->cursor) {
@@ -3159,7 +3294,7 @@ void texTest_editFullScreen(TexTestScene *item) {
             }
             break;
         }
-        case 2: {
+        case TEX_FULL_ROW_PERF_COUNTER_1: {
             s32 delta = getGXPerfCounter(1);
 
             if (i == item->cursor) {
@@ -3174,7 +3309,7 @@ void texTest_editFullScreen(TexTestScene *item) {
             }
             break;
         }
-        case 3:
+        case TEX_FULL_ROW_QUAD_COUNT:
             if (i == sel) {
                 u16 btn = g_PadInput[0].rep;
 
@@ -3195,12 +3330,12 @@ void texTest_editFullScreen(TexTestScene *item) {
 
         if (btn & INPUT_BUTTON_UP) {
             if (item->cursor == 0) {
-                item->cursor = 4;
+                item->cursor = TEX_FULL_ROW_COUNT;
             }
             item->cursor -= 1;
         } else if (btn & INPUT_BUTTON_DOWN) {
             item->cursor += 1;
-            if (item->cursor == 4) {
+            if (item->cursor == TEX_FULL_ROW_COUNT) {
                 item->cursor = 0;
             }
         }
@@ -3307,7 +3442,7 @@ void testMenu_updateBodySim(void) {
     if (item->flags & BODY_SIM_MENU) {
         void (*fn)(s16) = gBodySimDrawFuncs[item->mode];
 
-        fn((s16)(item->state - 8));
+        fn((s16)(item->state - BODY_SIM_ROW_COUNT));
     }
 
     dbgCam_load(&gBodySimCamera, 0);
@@ -3337,16 +3472,16 @@ s16 bodySim_handleMenu(s16 row, u16 hold, u16 trg, u16 rep) {
     f32 radius = item->radius;
     f32 mass = item->mass;
     f32 drag = item->drag;
-    s16 newRow = gBodySimEditFuncs[item->mode]((s16)(row - 8)) + 8;
+    s16 newRow = gBodySimEditFuncs[item->mode]((s16)(row - BODY_SIM_ROW_COUNT)) + BODY_SIM_ROW_COUNT;
 
     if (row != newRow) {
-        s32 rowCount = gBodySimParamCounts[BODY_SIM_SCENE->mode] + 8;
+        s32 rowCount = gBodySimParamCounts[BODY_SIM_SCENE->mode] + BODY_SIM_ROW_COUNT;
         row = (newRow + rowCount) % rowCount;
     } else if (trg & INPUT_BUTTON_A) {
         switch (row) {
-        case 0:
+        case BODY_SIM_ROW_MODE:
             break;
-        case 1: {
+        case BODY_SIM_ROW_RESET: {
             BodySimScene *cur;
 
             rodInitY(&gBodySimRod, BODY_SIM_SCENE->length, BODY_SIM_SCENE->center,
@@ -3362,60 +3497,61 @@ s16 bodySim_handleMenu(s16 row, u16 hold, u16 trg, u16 rep) {
             BODY_SIM_SCENE->flags |= BODY_SIM_DRAW_ROD;
             break;
         }
-        case 2:
+        case BODY_SIM_ROW_APPLY:
             BODY_SIM_SCENE->flags ^= BODY_SIM_APPLY_FORCE;
             break;
-        case 3:
+        case BODY_SIM_ROW_LENGTH:
             break;
         }
     } else if (rep & INPUT_BUTTON_LEFT) {
         switch (row) {
-        case 0:
+        case BODY_SIM_ROW_MODE:
+            // BUG: gBodySimEditFuncs, gBodySimDrawFuncs and gBodySimParamCounts have one entry, not 8
             BODY_SIM_SCENE->mode = (BODY_SIM_SCENE->mode + 7) % 8;
             break;
-        case 3:
+        case BODY_SIM_ROW_LENGTH:
             length = stepClampedValue(hold, TRUE, length, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
             break;
-        case 4:
+        case BODY_SIM_ROW_CENTER:
             center = stepClampedValue(hold, TRUE, center, 0.0001f, 0.01f, 0.1f, 0.0f, 1.0f);
             break;
-        case 5:
+        case BODY_SIM_ROW_RADIUS:
             radius = stepClampedValue(hold, TRUE, radius, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
             break;
-        case 7:
+        case BODY_SIM_ROW_DRAG:
             drag = stepClampedValue(hold, TRUE, drag, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
             break;
         }
     } else if (rep & INPUT_BUTTON_RIGHT) {
         switch (row) {
-        case 0:
+        case BODY_SIM_ROW_MODE:
             BODY_SIM_SCENE->mode = (BODY_SIM_SCENE->mode + 1) % 8;
             break;
-        case 3:
+        case BODY_SIM_ROW_LENGTH:
             length = stepClampedValue(hold, FALSE, length, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
             break;
-        case 4:
+        case BODY_SIM_ROW_CENTER:
             center = stepClampedValue(hold, FALSE, center, 0.0001f, 0.01f, 0.1f, 0.0f, 1.0f);
             break;
-        case 5:
+        case BODY_SIM_ROW_RADIUS:
             radius = stepClampedValue(hold, FALSE, radius, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
             break;
-        case 6:
+        case BODY_SIM_ROW_MASS:
             mass = stepClampedValue(hold, FALSE, mass, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
             break;
-        case 7:
+        case BODY_SIM_ROW_DRAG:
             drag = stepClampedValue(hold, FALSE, drag, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
             break;
         }
     } else if (rep & INPUT_BUTTON_UP) {
-        if (row < 8) {
+        if (row < BODY_SIM_ROW_COUNT) {
             s32 paramCount = gBodySimParamCounts[BODY_SIM_SCENE->mode];
 
-            row = (paramCount + 7 + row) % (paramCount + 8);
+            row = (paramCount + BODY_SIM_ROW_COUNT - 1 + row) % (paramCount + BODY_SIM_ROW_COUNT);
         }
     } else if (rep & INPUT_BUTTON_DOWN) {
-        if (row < 8) {
-            s32 rowCount = gBodySimParamCounts[BODY_SIM_SCENE->mode] + 8;
+        if (row < BODY_SIM_ROW_COUNT) {
+            s32 rowCount = gBodySimParamCounts[BODY_SIM_SCENE->mode] + BODY_SIM_ROW_COUNT;
 
             row = (row + 1) % rowCount;
         }
@@ -3431,8 +3567,8 @@ s16 bodySim_handleMenu(s16 row, u16 hold, u16 trg, u16 rep) {
 }
 
 // .text:0x0001E8C0 size:0x4C
-void bodySim_drawModeParams(s32 arg0) {
-    gBodySimDrawFuncs[BODY_SIM_SCENE->mode]((s16)(arg0 - 8));
+void bodySim_drawModeParams(s32 row) {
+    gBodySimDrawFuncs[BODY_SIM_SCENE->mode]((s16)(row - BODY_SIM_ROW_COUNT));
 }
 
 // .text:0x0001E5D0 size:0x2F0
@@ -3601,37 +3737,37 @@ void fn_1_1E28C(void) {
 
 // .text:0x0001DE60 size:0x42C
 s32 bodySim_editForce(s32 row, u16 hold, u32 trg, u16 rep) {
-    if ((s16)row < 0 || (s16)row >= 4) {
+    if ((s16)row < 0 || (s16)row >= BODY_SIM_FORCE_ROW_COUNT) {
         return row;
     }
 
     if (rep & INPUT_BUTTON_LEFT) {
         switch ((s16)row) {
-        case 0:
+        case BODY_SIM_FORCE_ROW_POINT:
             stepValue(&gBodySimForce.point, hold, TRUE, 0.0f, 1.0f);
             break;
-        case 1:
+        case BODY_SIM_FORCE_ROW_X:
             stepValue(&gBodySimForce.force.x, hold, TRUE, -10.0f, 10.0f);
             break;
-        case 2:
+        case BODY_SIM_FORCE_ROW_Y:
             stepValue(&gBodySimForce.force.y, hold, TRUE, -10.0f, 10.0f);
             break;
-        case 3:
+        case BODY_SIM_FORCE_ROW_Z:
             stepValue(&gBodySimForce.force.z, hold, TRUE, -10.0f, 10.0f);
             break;
         }
     } else if (rep & INPUT_BUTTON_RIGHT) {
         switch ((s16)row) {
-        case 0:
+        case BODY_SIM_FORCE_ROW_POINT:
             stepValue(&gBodySimForce.point, hold, FALSE, 0.0f, 1.0f);
             break;
-        case 1:
+        case BODY_SIM_FORCE_ROW_X:
             stepValue(&gBodySimForce.force.x, hold, FALSE, -10.0f, 10.0f);
             break;
-        case 2:
+        case BODY_SIM_FORCE_ROW_Y:
             stepValue(&gBodySimForce.force.y, hold, FALSE, -10.0f, 10.0f);
             break;
-        case 3:
+        case BODY_SIM_FORCE_ROW_Z:
             stepValue(&gBodySimForce.force.z, hold, FALSE, -10.0f, 10.0f);
             break;
         }
@@ -3744,10 +3880,10 @@ void tileAnim_setup(void) {
     }
 
     {
-        u8 *hdr = item->file;
+        StadiumFile *file = item->file;
         u32 size;
 
-        item->textures = (TextureHeader *)(hdr + *(u32 *)(hdr + 0x14));
+        item->textures = (TextureHeader *)((u8 *)file + (u32)file->textures);
         convertTextureHeader(item->textures);
 
         item->firstTexture = 2;
@@ -3763,9 +3899,9 @@ void tileAnim_setup(void) {
 
         if (item->texture->tlut != 0) {
             switch (item->texture->tlutFormat) {
-            case 0:
-            case 1:
-            case 2:
+            case GX_TL_IA8:
+            case GX_TL_RGB565:
+            case GX_TL_RGB5A3:
                 size = item->texture->tlutEntries * 2;
                 item->texture->tlut = _OSAllocFromHeap(0x20, size);
                 memcpy(item->texture->tlut, ((TextureBody *)&item->textures->records[2])->tlut, size);
@@ -3775,10 +3911,10 @@ void tileAnim_setup(void) {
             DCStoreRangeNoSync(item->texture->tlut, size);
 
             switch (item->texture->gxFormat) {
-            case 8:
+            case GX_TF_C4:
                 size = (((item->texture->width + 7) / 8) * 8) * (((item->texture->height + 7) / 8) * 8);
                 break;
-            case 9:
+            case GX_TF_C8:
                 size = (((item->texture->width + 7) / 8) * 8) * (((item->texture->height + 3) / 4) * 4);
                 break;
             default:
@@ -3789,7 +3925,7 @@ void tileAnim_setup(void) {
             }
         } else {
             switch (item->texture->gxFormat) {
-            case 0xe:
+            case GX_TF_CMPR:
                 size = (((item->texture->width + 7) / 8) * 8) * (((item->texture->height + 7) / 8) * 8);
                 break;
             default:

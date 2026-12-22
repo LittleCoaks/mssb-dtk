@@ -31,6 +31,16 @@ typedef struct Particle {
     /*0x4A*/ s16 index;
 } Particle;
 
+/* Speed, spin and size are in units of 1/100000. */
+typedef struct SkinTestParticleParams {
+    s32 count;
+    s32 speed;
+    s32 spin;
+    s32 width;
+    s32 height;
+    s32 minColor; // lowest value of a random colour component
+} SkinTestParticleParams;
+
 typedef struct ParticleEffect {
     /*0x00*/ u8 pad00[0xC];
     /*0x0C*/ Particle *head;

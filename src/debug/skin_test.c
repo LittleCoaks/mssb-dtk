@@ -100,7 +100,7 @@ static DbgDrawEntry gSkinTestBoneDraw[2] = {{0, skinTest_drawBones}, {0, NULL}};
 static GXColor gSkinTestFogColor = {0xFF, 0xFF, 0xFF, 0xFF};
 static Vec gSkinTestCamUp = {0.0f, 1.0f, 0.0f};
 static Vec gSkinTestModelRotation = {0.0f, 0.0f, 0.0f};
-static s32 gSkinTestParticleParams[6] = {0x32, 0x7D0, 0x124F80, 0x186A0, 0x186A0, 0x3C};
+static SkinTestParticleParams gSkinTestParticleParams = {50, 2000, 1200000, 100000, 100000, 60};
 
 static u8 lbl_1_bss_6BD4[4]; // unread
 static DbgCamera gSkinTestCamera;
@@ -958,7 +958,7 @@ int getGXCompTypeSize(u8 fmt) {
 
 // .text:0x0001994C size:0x3D0
 void fn_1_1994C(void) {
-    ParticleEffect *effect = allocParticleEffect(skinTest_updateParticles, 0, 0, gSkinTestParticleParams[0], 1, 0x80);
+    ParticleEffect *effect = allocParticleEffect(skinTest_updateParticles, 0, 0, gSkinTestParticleParams.count, 1, 0x80);
 
     if (effect != NULL) {
         skinTest_initParticles(effect);
@@ -967,7 +967,7 @@ void fn_1_1994C(void) {
 
 // .text:0x0001957C size:0x3D0
 void skinTest_spawnParticles(void) {
-    ParticleEffect *effect = allocParticleEffect(skinTest_updateParticles, 0, 0, gSkinTestParticleParams[0], 1, 0x80);
+    ParticleEffect *effect = allocParticleEffect(skinTest_updateParticles, 0, 0, gSkinTestParticleParams.count, 1, 0x80);
 
     if (effect != NULL) {
         skinTest_initParticles(effect);
@@ -982,10 +982,10 @@ void skinTest_initParticles(ParticleEffect *effect) {
 
     do {
         p->index = i;
-        p->sizeX = (f32)gSkinTestParticleParams[3] / 100000.0f;
-        p->sizeY = (f32)gSkinTestParticleParams[4] / 100000.0f;
+        p->sizeX = (f32)gSkinTestParticleParams.width / 100000.0f;
+        p->sizeY = (f32)gSkinTestParticleParams.height / 100000.0f;
         skinTest_respawnParticle(p);
-        lifeSpan = gSkinTestParticleParams[0] / 5;
+        lifeSpan = gSkinTestParticleParams.count / 5;
         p->life = ((i % 5) * lifeSpan + rand() % lifeSpan) * 2;
         p = p->next;
         i++;
@@ -994,16 +994,16 @@ void skinTest_initParticles(ParticleEffect *effect) {
 
 // .text:0x00018EE4 size:0x2F8
 void skinTest_respawnParticle(Particle *p) {
-    u8 base = gSkinTestParticleParams[5];
-    u8 range = 0xFF - gSkinTestParticleParams[5];
+    u8 base = gSkinTestParticleParams.minColor;
+    u8 range = 0xFF - gSkinTestParticleParams.minColor;
     f32 spin;
 
-    p->pos.x = (f32)(p->index * 2) / (f32)gSkinTestParticleParams[0] - 1.0f;
+    p->pos.x = (f32)(p->index * 2) / (f32)gSkinTestParticleParams.count - 1.0f;
     p->pos.y = -1.0f;
     p->pos.z = 50.0f * ((f32)rand() / 32767.0f) + 50.0f;
     skinTest_setParticleVelocity(p, 0.0f);
     p->rot.x = p->rot.y = p->rot.z = 0.0f;
-    spin = (f32)gSkinTestParticleParams[2] / 100000.0f;
+    spin = (f32)gSkinTestParticleParams.spin / 100000.0f;
     p->rotVel.x = spin * ((f32)rand() / 32767.0f);
     p->rotVel.y = spin * ((f32)rand() / 32767.0f);
     p->rotVel.z = spin * ((f32)rand() / 32767.0f);
@@ -1025,8 +1025,8 @@ void skinTest_setParticleVelocity(Particle *p, f32 angle) {
     rad = 0.017453292f * angle;
     s = sinf_kludge(rad);
     c = cosf_kludge(rad);
-    p->vel.x = s * (f32)gSkinTestParticleParams[1] / 100000.0f;
-    p->vel.y = c * (f32)gSkinTestParticleParams[1] / 100000.0f;
+    p->vel.x = s * (f32)gSkinTestParticleParams.speed / 100000.0f;
+    p->vel.y = c * (f32)gSkinTestParticleParams.speed / 100000.0f;
     p->vel.z = 0.0f;
 }
 

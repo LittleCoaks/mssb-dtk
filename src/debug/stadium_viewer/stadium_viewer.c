@@ -46,16 +46,6 @@ typedef struct StadiumViewScene {
 } StadiumViewScene;
 
 
-/* Header of a stadium file: offsets from its start. */
-typedef struct StadiumFile {
-    /*0x00*/ s32 layout;
-    /*0x04*/ s32 backdropLayout; // drawn turned by StadiumView.angle
-    /*0x08*/ s32 collision;
-    /*0x0C*/ s32 geometry;
-    /*0x10*/ s32 backdropGeometry;
-    /*0x14*/ s32 textures;
-} StadiumFile;
-
 typedef struct DbgOffsetTable {
     /*0x00*/ u16 count;
     /*0x04*/ u32 offsets[1];
