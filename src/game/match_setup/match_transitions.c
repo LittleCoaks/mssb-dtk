@@ -25,7 +25,7 @@ BOOL loadFieldingTeamGraphics(void) {
 
     if (g_MatchHudState[MATCH_HUD_FIELDERS_LOAD_STEP] == 0) {
         releaseFielderObjects();
-        hugeAnimStruct.loadState = 0;
+        hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
         HUGE_ANIM_FLAG(0x2D7B) = 0;
         HUGE_ANIM_FLAG(0x2D7C) = 0;
 
@@ -55,7 +55,7 @@ BOOL loadRunnerActors(void) {
 
     if (g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] == 0) {
         HUGE_ANIM_FLAG(0x2D7A) = 0;
-        hugeAnimStruct.loadState = 0;
+        hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
         g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 1;
     }
 
@@ -211,7 +211,7 @@ void animateShadows_nonBall(void) {
 BOOL loadMVPCharacter(void) {
     switch (g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP]) {
     case 0:
-        hugeAnimStruct.loadState = 0;
+        hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
         sound_crowd_EffectsStruct.characterBankLoadStep = 0;
         g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP]++;
         break;
@@ -230,7 +230,7 @@ BOOL championshipScreen_loadCaptain(void) {
 
     if (g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] == 0) {
         releaseRunnerObjects();
-        hugeAnimStruct.loadState = 0;
+        hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
         g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 1;
     }
 

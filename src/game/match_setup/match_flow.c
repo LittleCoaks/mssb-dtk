@@ -349,7 +349,7 @@ void gameStartMovie_update(void) {
         g_MatchHudState[MATCH_HUD_PITCHER_LOAD_STEP] = 0;
         highLevelSimulationFlag[2] = 0;
         highLevelSimulationFlag[3] = 0;
-        hugeAnimStruct.loadState = 0;
+        hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
         HUGE_ANIM_FLAG(0x2D7B) = 0;
         HUGE_ANIM_FLAG(0x2D7C) = 0;
         break;
@@ -357,7 +357,7 @@ void gameStartMovie_update(void) {
         if (reloadFieldModelsStep(g_GameLogic.framesInGameStatus_copy) != 0) {
             g_GameLogic.gameStatusStep = GAME_START_MOVIE_STEP_LOAD_PITCHER;
             g_GameLogic.framesInGameStatus_copy = 0;
-            hugeAnimStruct.loadState = 0;
+            hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
             if (g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] != 0) {
                 freeSceneTransitionTexture();
             }
