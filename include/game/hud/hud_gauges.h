@@ -6,8 +6,8 @@
 
 void chargeGaugeHud_update(void);
 void chargeGaugeHud_init(void);
-void minigameGaugeHud_update(void);
-void minigameGaugeHud_init(void);
+void pitchChargeGaugeHud_update(void);
+void pitchChargeGaugeHud_init(void);
 void onBaseChemLinkHud_update(void);
 void draw_OnBaseChemLinks(void);
 void draw_ongoingStarGuageHud(void);

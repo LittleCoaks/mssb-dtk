@@ -15,6 +15,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "musyx/musyx.h"
+#include "main/system/system_state.h"
 
 typedef void (*StadiumObjectCallback)(StadiumObject* obj);
 typedef int (*StadiumBallHitCallback)(int idx, int arg2, void* arg3);
@@ -148,13 +149,7 @@ typedef struct _StadiumBlurState {
 
 extern StadiumBlurState screenBlurState;
 
-// The state block in main/system/main.c, a plain u8[0x30] there.
-extern struct {
-    /*0x00*/ u8 _00[0x28];
-    /*0x28*/ E(u8, BOOL) isSimulationPaused;
-    /*0x29*/ u8 _29[0x30 - 0x29];
-} g_System;
-#define HAZARDS_ANIMATE (g_System.isSimulationPaused == 0)
+#define HAZARDS_ANIMATE (g_System.animationsFrozen == 0)
 
 // Plays one of the current stadium's hazard sounds at its volume and reverb from the sound tables.
 static inline SND_VOICEID playStadiumHazardSound(s32 sound) {

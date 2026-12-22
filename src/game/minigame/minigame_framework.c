@@ -115,13 +115,6 @@ extern void setLightsForStadium(int);
 extern void releaseAnimObject(int);
 extern void allocToyFieldAnimBanks(void);
 
-typedef struct {
-    MinigameResultEntry scores[8][5];
-    MiniGrandPrixScoreInput grandPrixBest[32];
-    s8 grandPrixBestPlace[32];
-    u8 _420[0x34];
-} MinigameRecords;
-extern MinigameRecords g_MinigameRecords;
 extern s16 minigameScoreCaps[];
 extern void clearStatRecord(MiniGrandPrixScoreInput* input);
 extern int calcGrandPrixTotal(MiniGrandPrixScoreInput* input);

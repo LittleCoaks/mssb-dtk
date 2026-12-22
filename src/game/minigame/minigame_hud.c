@@ -71,12 +71,6 @@ extern s16 barrelCollisionHitboxes[54];
 extern MenuNumber menuNumber;
 extern u16 minigameHudEventBannerElements[];
 extern void clearUITextureOverrides(DrawingSceneStruct* node, int arg);
-extern struct {
-    u32 pointsToWin;
-    u8 _04[2];
-    s16 rank;
-    u8 _08[0x20];
-} g_MinigameRecords[];
 extern s16 minigameScoreCaps[];
 extern u16 minigameSoundIDs[];
 extern u8 minigameSoundVolumes[];
@@ -977,7 +971,7 @@ void minigameHudSpawnWallBall(void) {
         g_MatchHudState[0xB7] = 0;
         g_MatchHudState[0xB6] = 0;
         insertSceneTask(minigameHudEventBannerInit, 2);
-        insertSceneTask(minigameGaugeHud_init, 2);
+        insertSceneTask(pitchChargeGaugeHud_init, 2);
     }
 }
 
@@ -2464,8 +2458,8 @@ void minigameHudHelpInit(void) {
         }
     } else if (g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE) {
         HUD_RECORD(scene, 0x29)->flags |= UI_FLAG_VISIBLE;
-        n = g_MinigameRecords[g_Minigame.GameMode_MiniGame].pointsToWin;
-        HUD_RECORD(scene, 0x28)->frame = g_MinigameRecords[g_Minigame.GameMode_MiniGame].rank << 16;
+        n = g_MinigameRecords.scores[g_Minigame.GameMode_MiniGame][0].score;
+        HUD_RECORD(scene, 0x28)->frame = g_MinigameRecords.scores[g_Minigame.GameMode_MiniGame][0].charID << 16;
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
             HUD_RECORD(scene, 0x26)->elementIndex = 0xD;
             if (g_d_GameSettings.exhibitionMatchInd == 0) {
@@ -3055,7 +3049,7 @@ void minigameHudTargetPoints(void) {
         break;
     case 1:
         if (scene->_1E != 0) {
-            target = g_MinigameRecords[g_Minigame.GameMode_MiniGame].pointsToWin;
+            target = g_MinigameRecords.scores[g_Minigame.GameMode_MiniGame][0].score;
         } else {
             target = g_Minigame.pointsReqToWin_challenge;
         }

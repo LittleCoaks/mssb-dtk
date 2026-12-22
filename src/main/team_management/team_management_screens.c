@@ -18,7 +18,7 @@ extern void updateCharacterSelectProcessCode(s32 port, u8 process);
 extern BOOL stopUIRecordAtFrame(MenuScene* scene, s32 handle, s32 frame);
 extern s8 lineUpInfoStruct[][9][4];
 extern void teamManagement_showHighChemTeammates(MenuScene* scene, s32 port, s32 selection);
-extern s8 getRosterSlotAtPosition(u8 team, int position);
+extern s8 teamManagement_getCursorPosForPosition(u8 team, int position);
 extern s32 determineIfMissionDescriptionIsShown(s32 tracker);
 extern void transferStatsToInMemRoster(u8 team);
 extern void playMenuInputSound(u16 input);
@@ -1055,7 +1055,7 @@ void teamManagement_animateSwap(MenuScene* scene, s32 port) {
             TEAM_MANAGEMENT_RECORD_C(scene, 0x35, swapPosition)->playMode = UI_PLAY_FORWARD;
         }
         teamManagement_showHighChemTeammates(scene, port, swapSelection);
-        g_TeamManagement.teamManagement_cursorPos[port] = getRosterSlotAtPosition((u8)port, lineUpInfoStruct[port][swapSelection][2]);
+        g_TeamManagement.teamManagement_cursorPos[port] = teamManagement_getCursorPosForPosition((u8)port, lineUpInfoStruct[port][swapSelection][2]);
     }
     g_TeamManagement.charSelectedToBeSwappedSlot[port] = (u8)CHAR_ID_NONE;
     gameSetUpStep.currentCharacterSelectProcess[port] = 0;
