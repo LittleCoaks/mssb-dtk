@@ -11,13 +11,13 @@ menus/system/menu_rel.c:
 	.rodata     start:0x00000000 end:0x00000060
 	.data       start:0x00000000 end:0x000000C8
 
-menus/rep_0060.c:
+menus/data_only/rep_0060.c:
 	.rodata     start:0x00000060 end:0x000000B0
 
-menus/rep_00B0.c:
+menus/data_only/rep_00B0.c:
 	.rodata     start:0x000000B0 end:0x00000100
 
-menus/rep_0100.c:
+menus/data_only/rep_0100.c:
 	.rodata     start:0x00000100 end:0x00000150
 
 menus/system/menu_boot.c:
@@ -53,7 +53,7 @@ menus/main_menu/main_menu.c:
 menus/character_select/position_labels.c:
 	.rodata     start:0x00000318 end:0x00000398
 
-menus/rep_0398.c:
+menus/data_only/rep_0398.c:
 	.rodata     start:0x00000398 end:0x000003E8
 
 menus/character_select/character_select.c:
@@ -266,10 +266,10 @@ menus/main_menu/progressive_scan.c:
 	.rodata     start:0x00000CF0 end:0x00000D40
 	.data       start:0x0002E328 end:0x0002E608
 
-menus/rep_0D40.c:
+menus/data_only/rep_0D40.c:
 	.rodata     start:0x00000D40 end:0x00000D90
 
-menus/rep_0D90.c:
+menus/data_only/rep_0D90.c:
 	.rodata     start:0x00000D90 end:0x00000DE0
 
 menus/records/rep_0DE0.c:
