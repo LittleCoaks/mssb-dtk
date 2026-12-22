@@ -237,7 +237,7 @@ static u8 bowserCastleFileTypes[16] = {
 };
 
 static u16 castleMorphingLavaTexIndex = 4;
-static u32 castleLightningFogBlend = 2;
+static u32 castleLightningBlurRepeat = 2;
 static u8 castleLightningLight[0xC] = { 0, 0xC8, 5, 0x92, 8, 0x68, 0xFF, 0xFF, 0xFF, 0, 0, 0 };
 
 static CastleLightningDraw castleLightningDraws[2] = {
@@ -1921,7 +1921,7 @@ void castleLightning_updateFlash(void) {
         lbl_803C5090.scale = 1.0f;
         lbl_803C5090.textureHeight = 0x1C0;
         lbl_803C5090.alpha = brightness;
-        lbl_803C5090.repeat = (u8)castleLightningFogBlend;
+        lbl_803C5090.repeat = (u8)castleLightningBlurRepeat;
         lbl_803C5090.textMode = 1;
     }
     dir.x = -lbl_80367318[0].pos.x;
