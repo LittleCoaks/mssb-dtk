@@ -93,7 +93,7 @@ void afterMatch_drawTask(void) {
     switch (task->step) {
     case DRAW_STEP_START:
         menuWork->aPressed = FALSE;
-        changeScene(SCENE_TRANSITION_FADE_IN, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, MENU_SCENE_DURATION);
         task->step = DRAW_STEP_WAIT_SCENE;
         break;
     case DRAW_STEP_WAIT_SCENE:
@@ -103,7 +103,7 @@ void afterMatch_drawTask(void) {
         break;
     case DRAW_STEP_WAIT_A:
         if (g_PadInput[menuWork->activePort].trg & INPUT_BUTTON_A) {
-            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
             task->step = DRAW_STEP_WAIT_EXIT;
         }
         break;
@@ -144,7 +144,7 @@ void afterMatchScreen(void) {
         afterMatchStep = AFTER_MATCH_STEP_DONE;
         break;
     case AFTER_MATCH_STEP_DONE:
-        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, MENU_SCENE_DURATION);
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         } else {

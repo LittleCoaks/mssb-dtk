@@ -9,6 +9,9 @@ typedef struct MenuSongEntry {
     /* 0x04 */ u16 arr;
 } MenuSongEntry; // size 0x6
 
+// Menu music slots: each plays one sequence. playMenuMusic and stopMenuMusicSlot take one.
+#define MENU_MUSIC_SLOT_COUNT 4
+
 void startMenuSoundEffectFadeOut(u16 frames);
 void menuSoundEffectFadeStep(void);
 void stopMenuSoundEffect(void);
