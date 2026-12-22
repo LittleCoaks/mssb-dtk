@@ -125,21 +125,6 @@ typedef struct _StadiumModelFile {
 // Texture `index` of the file. Its unk1C is the texture that models asking for `index` are drawn with.
 #define STADIUM_TEXTURE(file, index) (&((TextureBody*)((u8*)(file) + (file)->texturesOffset + 4))[index])
 
-typedef struct _CastleLightParticleParams {
-    /*0x00*/ f32 _00;
-    /*0x04*/ u8 _04[0x14 - 0x04];
-    /*0x14*/ s16 _14;
-    /*0x16*/ u8 _16;
-    /*0x17*/ u8 _17;
-    /*0x18*/ u8 _18;
-    /*0x19*/ u8 _19;
-    /*0x1A*/ u8 _1A[0x1D - 0x1A];
-    /*0x1D*/ u8 _1D;
-    /*0x1E*/ u8 _1E[0x20 - 0x1E];
-} CastleLightParticleParams; // size 0x20
-
-extern CastleLightParticleParams lbl_803C5090;
-
 typedef struct _CastlePlacement {
     /*0x00*/ Vec pos;
     /*0x0C*/ f32 rotation;
@@ -1932,12 +1917,12 @@ void castleLightning_updateFlash(void) {
         if (file != NULL) {
             STADIUM_TEXTURE(file, 2)->unk1C = 3;
         }
-        lbl_803C5090._1D = 0xB;
-        lbl_803C5090._00 = 1.0f;
-        lbl_803C5090._14 = 0x1C0;
-        lbl_803C5090._17 = brightness;
-        lbl_803C5090._19 = (u8)castleLightningFogBlend;
-        lbl_803C5090._18 = 1;
+        lbl_803C5090.flags = 0xB; // UI_BLUR_CAPTURE_ONCE | UI_BLUR_HALF_RES | UI_BLUR_TINT
+        lbl_803C5090.scale = 1.0f;
+        lbl_803C5090.textureHeight = 0x1C0;
+        lbl_803C5090.alpha = brightness;
+        lbl_803C5090.repeat = (u8)castleLightningFogBlend;
+        lbl_803C5090.textMode = 1;
     }
     dir.x = -lbl_80367318[0].pos.x;
     dir.y = -lbl_80367318[0].pos.y;

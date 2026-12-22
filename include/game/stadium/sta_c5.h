@@ -206,27 +206,6 @@ typedef enum _DKJungleEntryKind {
     DKJUNGLE_ENTRY_SETUP_EFFECT = 3,
 } DKJungleEntryKind;
 
-// State of the full-screen blur; the same struct as UIBlurState in main/graphics/screen_capture.c.
-typedef struct _StadiumBlurState {
-    /*0x00*/ f32 scale;
-    /*0x04*/ f32 f4;
-    /*0x08*/ f32 jitterX;
-    /*0x0C*/ f32 jitterY;
-    /*0x10*/ u16 width;
-    /*0x12*/ u16 height;
-    /*0x14*/ u16 textureHeight;
-    /*0x16*/ u8 _16;
-    /*0x17*/ u8 alpha;
-    /*0x18*/ u8 textMode;
-    /*0x19*/ u8 repeat;
-    /*0x1A*/ u8 red;
-    /*0x1B*/ u8 green;
-    /*0x1C*/ u8 blue;
-    /*0x1D*/ u8 flags;
-    /*0x1E*/ u8 _1E[2];
-} StadiumBlurState; // size: 0x20
-
-extern StadiumBlurState lbl_803C5090;
 void addDrawCallback(s32 arg0, void* arg1);
 
 void dkJungle_updateAmbientSound(void);

@@ -3,6 +3,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_stadiumDraw
 #include "header_rep_data.h"
 #include "game/stadium/stadium_framework.h"
+#include "game/stadium/stadium_hazards.h"
 #include "game/ball/collision_primitives.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/graphics/File_0x80052694.h"
