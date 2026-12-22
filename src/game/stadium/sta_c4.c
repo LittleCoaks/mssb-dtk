@@ -32,6 +32,10 @@
 #include "C3/actor/actorAnim.h"
 #include "main/model/File_0x800bdc88.h"
 #include "main/model/File_0x800bdd74.h"
+#include "Dolphin/OS/OSCache.h"
+#include "C3/actor.h"
+#include "C3/anim.h"
+#include "C3/skinning.h"
 #include "C3/light/light.h"
 #include "main/model/File_0x800bd478.h"
 #include "HugeAnimStruct.h"
@@ -110,52 +114,6 @@ typedef struct _GardenBlockObj {
 
 // The fountain object reuses variant/frame as its water-texture scroll state.
 #define fountainScroll variant
-
-// Material reached from the fountain's model; the low 13 bits of `flags`
-// select the water texture's scroll row.
-typedef struct _GardenMaterial {
-    /*0x00*/ u8 _00[4];
-    /*0x04*/ u32 flags;
-} GardenMaterial;
-
-typedef struct _GardenModelLevel4 {
-    /*0x00*/ u8 _00[4];
-    /*0x04*/ GardenMaterial* material;
-} GardenModelLevel4;
-
-typedef struct _GardenModelLevel3 {
-    /*0x00*/ u8 _00[0x10];
-    /*0x10*/ GardenModelLevel4* next;
-} GardenModelLevel3;
-
-typedef struct _GardenModelLevel2 {
-    /*0x00*/ u8 _00[0x14];
-    /*0x14*/ GardenModelLevel3* next;
-} GardenModelLevel2;
-
-typedef struct _GardenModelLevel1 {
-    /*0x00*/ GardenModelLevel2* next;
-} GardenModelLevel1;
-
-typedef struct _GardenModelRoot {
-    /*0x00*/ u8 _00[0x18];
-    /*0x18*/ GardenModelLevel1* next;
-} GardenModelRoot;
-
-typedef struct _GardenAnimSeq {
-    /*0x00*/ f32 length;
-    /*0x04*/ u8 _04[0xC];
-} GardenAnimSeq; // size: 0x10
-
-typedef struct _GardenAnimBankData {
-    /*0x00*/ u8 _00[4];
-    /*0x04*/ GardenAnimSeq* seqs;
-} GardenAnimBankData;
-
-typedef struct _GardenAnimBank {
-    /*0x00*/ u8 _00[4];
-    /*0x04*/ GardenAnimBankData* data;
-} GardenAnimBank;
 
 // Drawing-script node that pushes a hit block along the ball's path.
 typedef struct _GardenKnockNode {
@@ -340,8 +298,6 @@ static u8 poolWedges[20][3] = {
     { 0x14, 4, 5 },
     { 0x14, 0xD, 0xE },
 };
-
-#define GARDEN_ANIM_TABLE (((u8*)hugeAnimStruct.actorTables[3]))
 
 static const Vec sprayOrigin = {0.0f, 0.5f, 60.0f};
 
@@ -612,7 +568,7 @@ void loadPeachGarden(void** files) {
                 }
                 debrisSlots[nDebris] = 0xFF;
                 nDebris++;
-                o->model = (StadiumModel*)(GARDEN_ANIM_TABLE + (j + 5) * 0x90 + 0x34);
+                o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[j + 5];
                 o->triangles = NULL;
                 o->callback = NULL;
                 o->func = NULL;
@@ -766,6 +722,7 @@ void loadPeachGarden(void** files) {
         stadiumObjectCollision.crowdAlt->ticksPerFrame = 8;
         for (i = 0; i < 0x10; i++) {
             stadiumObjectCollision.crowdAlt->fans[i * 3] = gardenCrowdAltSeats[i].type;
+            // BUG: >= where < is needed (compare the main crowd above), so out-of-range values are kept.
             if (gardenCrowdAltSeats[i].frame >= 2) {
                 stadiumObjectCollision.crowdAlt->fans[i * 3 + 1] = gardenCrowdAltSeats[i].frame;
             } else {
@@ -853,6 +810,7 @@ void peachGarden_buildBoundingBoxes(void) {
             }
         }
         if ((u32)stadiumObjectCollision.boxObjectCounts[count] != 0) {
+            // The .src and .dst members give different code here.
             storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.hazardBoxes)[count * 2],
                                         &((Vec*)stadiumObjectCollision.hazardBoxes)[count * 2 + 1]);
             count++;
@@ -869,14 +827,14 @@ void peachGarden_onHitBrickBlock(int idx, int arg1, void* hit) {
     ACTActor* act;
     GardenTimerNode* node;
     Vec pos;
-    int shadowBit;
+    int collides;
 
     peachGarden_playBlockHitEffects((GardenBlockObj*)o);
     if (((GardenBlockObj*)o)->variant == GARDEN_BLOCK_BRICK) {
         for (i = 0; i < GARDEN_DEBRIS_COUNT; i++) {
             if (debrisSlots[i] == 0xFF) {
                 d = &stadiumObjectCollision.objects[nBlockObj + i];
-                d->model = (StadiumModel*)(GARDEN_ANIM_TABLE + (i + 5) * 0x90 + 0x34);
+                d->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[i + 5];
                 d->triangles = NULL;
                 d->callback = (void (*)(StadiumObject*))peachGarden_updateDebris;
                 d->func = NULL;
@@ -915,13 +873,13 @@ void peachGarden_onHitBrickBlock(int idx, int arg1, void* hit) {
         if (((GardenBlockObj*)o)->variant == GARDEN_BLOCK_NOTE) {
             peachGarden_startBlockKnock(idx, hit);
         }
-        o->model = (StadiumModel*)(GARDEN_ANIM_TABLE + ((GardenBlockObj*)o)->variant * 0x90 + 0x34);
+        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[((GardenBlockObj*)o)->variant];
         o->func = (int (*)(int, int, void*))blockHitFuncs[((GardenBlockObj*)o)->variant];
-        shadowBit = 0;
+        collides = 0;
         if (o->isVisible && o->triangles != NULL) {
-            shadowBit = 1;
+            collides = 1;
         }
-        o->hasCollision = shadowBit;
+        o->hasCollision = collides;
         o->fadeByDepth = 0;
         node = (GardenTimerNode*)insertSceneTask(peachGarden_restoreDepthFade, 0);
         node->timer = 90;
@@ -935,7 +893,7 @@ void peachGarden_updateDebris(GardenBlockObj* obj) {
     ACTActor* act = obj->actor;
     int i;
 
-    if (obj->debrisFrame >= ((GardenAnimBank*)act->animBank)->data->seqs[act->sequenceNum].length) {
+    if (obj->debrisFrame >= ((ANIMBank*)act->animBank)->animSequences->trackArray[act->sequenceNum].animTime) {
         o->isVisible = 0;
         o->model = NULL;
         o->triangles = NULL;
@@ -958,7 +916,7 @@ void peachGarden_updateDebris(GardenBlockObj* obj) {
 void peachGarden_onHitMysteryBlock(int idx, int arg1, void* hit) {
     StadiumObject* o = &stadiumObjectCollision.objects[idx];
     GardenTimerNode* node;
-    int shadowBit;
+    int collides;
 
     ((GardenBlockObj*)o)->type = ((GardenBlockObj*)o)->variant;
     if (((GardenBlockObj*)o)->type == GARDEN_BLOCK_BRICK) {
@@ -967,13 +925,13 @@ void peachGarden_onHitMysteryBlock(int idx, int arg1, void* hit) {
         if (((GardenBlockObj*)o)->type == GARDEN_BLOCK_NOTE) {
             peachGarden_startBlockKnock(idx, hit);
         }
-        o->model = (StadiumModel*)(GARDEN_ANIM_TABLE + ((GardenBlockObj*)o)->variant * 0x90 + 0x34);
+        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[((GardenBlockObj*)o)->variant];
         o->func = (int (*)(int, int, void*))blockHitFuncs[((GardenBlockObj*)o)->variant];
-        shadowBit = 0;
+        collides = 0;
         if (o->isVisible && o->triangles != NULL) {
-            shadowBit = 1;
+            collides = 1;
         }
-        o->hasCollision = shadowBit;
+        o->hasCollision = collides;
         o->func(idx, arg1, hit);
         o->fadeByDepth = 0;
         node = (GardenTimerNode*)insertSceneTask(peachGarden_restoreDepthFade, 0);
@@ -1192,8 +1150,9 @@ void peachGarden_initNoiseTexture(void) {
 // .text:0x000F8BA8 size:0x158 mapped:0x80737C3C
 void peachGarden_updateFountain(GardenBlockObj* obj) {
     u8 frame = obj->frame;
-    GardenMaterial* mat =
-        ((GardenModelRoot*)((StadiumModel*)obj->actor)->root)->next->next->next->next->material;
+    // The low 13 bits of the setting pick the pool texture.
+    DisplayStateList* state =
+        ((Actor*)obj->actor->actor)->boneArray[0]->dispObj->displayData->displayStateList;
     u32 x;
     u32 y;
     int offset;
@@ -1206,8 +1165,8 @@ void peachGarden_updateFountain(GardenBlockObj* obj) {
             obj->fountainScroll = 10;
             obj->frame = 0;
         }
-        mat->flags &= ~0x1FFF;
-        mat->flags |= obj->fountainScroll;
+        state->setting &= ~0x1FFF;
+        state->setting |= obj->fountainScroll;
         for (x = 0; x < 128; x++) {
             for (y = 0; y < 128; y++) {
                 if (y == 0) {
