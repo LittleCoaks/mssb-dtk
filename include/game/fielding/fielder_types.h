@@ -265,6 +265,28 @@ typedef enum _FIELDER_COLLISION {
     /* 2 */ FIELDER_COLLISION_PUSHED,  // the fielder is pushed away from a wall; the out position holds the new spot
 } FIELDER_COLLISION;
 
+// InMemFielder.fielderTrackingBallState: the fielder's ball-tracking state (fielderTrackingBall_* functions).
+typedef enum _FIELDER_TRACKING_BALL_STATE {
+    /* 0 */ FIELDER_TRACKING_BALL_NOT_STARTED, // reset; becomes TRACKING on the first frame with a hit ball
+    /* 1 */ FIELDER_TRACKING_BALL_TRACKING,    // steers toward the ball each frame (fielderTrackingBall_updateVariables)
+    /* 2 */ FIELDER_TRACKING_BALL_FINISHED,    // a catch animation started, or tracking is over
+} FIELDER_TRACKING_BALL_STATE;
+
+// InMemFielder.actionAngleType: the angle between the ball and the fielder's action start (setFielderActionAngleType).
+typedef enum _ACTION_ANGLE_TYPE {
+    /* 0 */ ACTION_ANGLE_TYPE_AHEAD,    // within 45 degrees of the start direction
+    /* 1 */ ACTION_ANGLE_TYPE_SIDE_NEG, // 45 to 112.5 degrees off, on the negative side
+    /* 2 */ ACTION_ANGLE_TYPE_SIDE_POS, // 45 to 112.5 degrees off, on the positive side
+    /* 3 */ ACTION_ANGLE_TYPE_BACKWARD, // more than 112.5 degrees off, either side
+} ACTION_ANGLE_TYPE;
+
+// InMemFielder.catchAnimKind: the kind of catch animation, from the animation slot's lastCatchAnimation (animation_dispatch.c).
+typedef enum _CATCH_ANIM_KIND {
+    /* 0 */ CATCH_ANIM_KIND_NONE,
+    /* 1 */ CATCH_ANIM_KIND_STANDARD, // lastCatchAnimation 1 or 2
+    /* 2 */ CATCH_ANIM_KIND_DIVE,     // lastCatchAnimation 3; medium confidence, behaves like CATCH_ANIMATION_DIVE
+} CATCH_ANIM_KIND;
+
 // symbols.txt: g_Fielders size 0x15A8 == 9 * 0x268 -- matches this exactly.
 typedef struct _InMemFielder {
     /*0x000*/ VecXYZ pos;
@@ -430,7 +452,7 @@ typedef struct _InMemFielder {
     /*0x1FC*/ u8 wallActionFacingAngleInd;
     /*0x1FD*/ u8 tagAnimPlayingInd;
     /*0x1FE*/ u8 anim0FPlayingInd; // no code asks for animation 0x0F
-    /*0x1FF*/ u8 fielderTrackingBallState;
+    /*0x1FF*/ E(u8, FIELDER_TRACKING_BALL_STATE) fielderTrackingBallState;
     /*0x200*/ u8 knockedBackByBallInd;
     /*0x201*/ u8 fielderIsInitialOutfielderSelectedInd;
     /*0x202*/ u8 cutoffWaitingToInterceptThrownBall;
@@ -480,14 +502,14 @@ typedef struct _InMemFielder {
 #endif
     /*0x258*/ u8 bobble;
     /*0x259*/ E(u8, FIELDER_ACTION) action;
-    /*0x25A*/ u8 catchAnimKind;
+    /*0x25A*/ E(u8, CATCH_ANIM_KIND) catchAnimKind;
     /*0x25B*/ u8 autoCatch0_noCatchAnimationOnly1;
     /*0x25C*/ u8 wallJumpFramesTillTopOfWallContact;
     /*0x25D*/ u8 wallActionFrameCounter;
     /*0x25E*/ E(u8, WALL_JUMP_STATUS) wallJumpStatus;
     /*0x25F*/ u8 wallActionCountDown;
     /*0x260*/ u8 runningCatchInd;
-    /*0x261*/ u8 actionAngleType;
+    /*0x261*/ E(u8, ACTION_ANGLE_TYPE) actionAngleType;
     /*0x262*/ u8 runningCatchCountDown;
     /*0x263*/ u8 _0263;
     /*0x264*/ u8 caughtBallInAir;
