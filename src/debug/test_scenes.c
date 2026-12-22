@@ -48,6 +48,8 @@
 /* DrawingSceneStruct.state: 1 tells the scene (or the child task) to end. */
 #define SCENE_STATE_END 1
 #define TEST_MENU_ENTRY_COUNT 4
+/* The chain test has this many actor links; their table and the loops over it use the same count. */
+#define CHAIN_ACTOR_COUNT 20
 
 extern void setGXPerfOverlayEnabled(s32 arg0);
 extern void setGXPerfCounter(s32 arg0, s32 arg1);
@@ -2294,7 +2296,7 @@ static inline void updateChainLinks(RopeNode *nodes, s32 linkCount, Mtx view) {
     ActorObjectEntry *link;
     s32 j;
 
-    j = 20;
+    j = CHAIN_ACTOR_COUNT;
     while (j-- != 0) {
         RopeNode *node;
         Mtx m;
@@ -2371,7 +2373,7 @@ void chainTest_editUpdate(void) {
         currentDrawingItem->func = chainTest_update;
     }
 
-    if (item->endFixed != 0) {
+    if (item->endFixed != FALSE) {
         f32 windMul;
         s8 stickX;
         s8 substickY;
@@ -2449,7 +2451,7 @@ void chainTest_update(void) {
 
     charView_freeCamera(TEST_CAMERA);
 
-    if (item->endFixed != 0) {
+    if (item->endFixed != FALSE) {
         f32 windMul;
         s8 stickX;
         s8 substickY;
@@ -2516,7 +2518,7 @@ void chainTest_drawLines(ChainTestScene *scene) {
     s32 i;
     RopeNode *entry;
 
-    if (scene->drawShadow != 0) {
+    if (scene->drawShadow != FALSE) {
         GXBegin(GX_LINESTRIP, GX_VTXFMT0, (scene->nodeCount - 1) * 2);
 
         i = scene->nodeCount;
@@ -2535,7 +2537,7 @@ void chainTest_drawLines(ChainTestScene *scene) {
         }
     }
 
-    if (scene->drawLines != 0) {
+    if (scene->drawLines != FALSE) {
         GXBegin(GX_LINESTRIP, GX_VTXFMT0, (scene->nodeCount - 1) * 2);
 
         i = scene->nodeCount;
@@ -2682,13 +2684,13 @@ void chainTest_setupModel(ChainTestScene *scene) {
     layout = (u8 *)file + layoutOffset;
     geo = (u8 *)file + geoOffset;
 
-    gChainActors = ((void *(*)(s32, u32, void *))ActorObjectInitTable)(20, layoutOffset, file);
+    gChainActors = ((void *(*)(s32, u32, void *))ActorObjectInitTable)(CHAIN_ACTOR_COUNT, layoutOffset, file);
 
     LoadActorLayout(layout);
     convertGeometryAndSknHeader(geo, 0);
     haveActLayoutPointToGeoHeader(layout, geo);
 
-    for (j = 0; j < 20; j++) {
+    for (j = 0; j < CHAIN_ACTOR_COUNT; j++) {
         initActorObjectEntry(gChainActors, j, j, layout, 0, 0);
         fn_800B2C08(gChainActors->entries[j].actor, 0);
         storeActorDrawArgs(&gChainActors->entries[j], 1, gChainLight);
@@ -2733,7 +2735,7 @@ void chainTest_drawLinks(RopeNode *nodes, s32 linkCount, Mtx view) {
     ActorObjectEntry *link;
     s32 j;
 
-    j = 20;
+    j = CHAIN_ACTOR_COUNT;
     while (j-- != 0) {
         RopeNode *node;
         Mtx m;
