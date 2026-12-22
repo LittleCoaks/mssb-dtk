@@ -12,6 +12,11 @@ typedef struct {
 } BODBallConsts;
 
 typedef struct {
+    VecXYZ points[7][4]; // per spawner: base, throw target, spit origin of a small and of a big plant
+    f32 _150[2];
+} PPSpawnerTable;
+
+typedef struct {
     u8 count;
     u8 points;
 } CCSGemType;
@@ -126,6 +131,7 @@ extern f32 sD_aiCoinBagRadii[4];
 extern s8 sD_aiFireBarWideAvoidChance[4];
 extern s16 sD_aiTurnDivisors[4];
 extern VecXYZ pP_fielderStartPositions[4];
+extern PPSpawnerTable pP_spawnerPositions;
 extern f32 pP_spawnerYRanges[4];
 extern f32 pP_standYOffsets[2];
 extern VecXYZ pP_goalBallPositions[4][3];

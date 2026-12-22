@@ -35,14 +35,7 @@ extern u8 highLevelSimulationFlag[3];
 extern u8 us80893314[8];
 extern u8 animRelated[0x124];
 
-typedef struct {
-    u8 _00[5];
-    u8 _05;
-    u8 _06;
-    u8 _07[5];
-} UnkSimulationStruct_31AC0;
-extern UnkSimulationStruct_31AC0 g_UnkSimulation_31AC0;
-
+extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
 
 enum {
     BB_BASE_BLOW_UP_DELAY,
@@ -50,13 +43,11 @@ enum {
     BB_BOMB_BARREL_THRESHOLD
 };
 
-
 typedef struct {
     s8 barrelIndex;
     s8 barrelsCleared;
     s16 score;
 } BB_AICandidate;
-
 
 static inline void bB_shiftBarrelDown(int i) {
     g_Minigame.barrels[i - 1].barrelState = g_Minigame.barrels[i].barrelState;

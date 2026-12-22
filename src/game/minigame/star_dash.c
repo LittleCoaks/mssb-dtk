@@ -65,8 +65,6 @@ typedef struct {
     f32 d;
 } SDSide;
 
-
-
 #define SD_PLAYER_COUNT ((int)ARRAY_SIZE(g_Minigame.sD_aiState.ai))
 #define SD_COIN_COUNT ((int)ARRAY_SIZE(g_Minigame.coinState))
 #define SD_BAG_CAPACITY ((int)ARRAY_SIZE(g_Minigame.sD_coinBag.coin))
@@ -91,7 +89,6 @@ static GXTexObj sD_pulseTexObj;
 static s32 sD_pulseFrame;
 static s16 sD_cameraShakeFrames;
 static u8 lbl_3_bss_B700;
-
 
 typedef struct {
     f32 distSq;

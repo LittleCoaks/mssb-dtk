@@ -60,6 +60,7 @@ typedef struct {
     s32 beamHeight;
 } SpotlightSettings;
 
+// scene_fx.h cannot be included here: its headers add constants to .rodata
 extern u8 g_SceneEffects[];
 
 typedef struct {

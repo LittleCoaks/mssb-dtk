@@ -57,14 +57,7 @@ inline const Vec *getLbl_3_rodata_3240(void) {
     return &lbl_3_rodata_3240;
 }
 
-
-typedef struct {
-    u8 _00[5];
-    u8 _05;
-    u8 _06;
-    u8 _07[5];
-} UnkSimulationStruct_31AC0;
-extern UnkSimulationStruct_31AC0 g_UnkSimulation_31AC0;
+extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
 
 #define BOD_LAUNCH_FIREWORKS(pos, count) \
     maybeFireworks((int)(pos), (int)&getCameraByMode(0)->eye, (count), 1)

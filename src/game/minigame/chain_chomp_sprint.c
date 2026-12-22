@@ -29,8 +29,7 @@
 #include "game/minigame/toy_field.h"
 #include "game/minigame/minigame_hud.h"
 #include "game/minigame/minigame_tables.h"
-
-
+#include "game/minigame/minigame_effects.h"
 
 typedef struct {
     f32 dist;
@@ -40,12 +39,6 @@ typedef struct {
 
 extern void fn_80011578(void);
 extern void fn_800115C8(u8 player);
-extern void chainChomp_spawnLaunchFlash(void);
-extern void chainChomp_stopItemSparkles(void);
-extern void chainChomp_flyItemSparklesToScore(u8 coin, u8 runner);
-extern void chainChomp_spawnItemSparkle(u8 coin, u8 type, VecXYZ* pos);
-extern void chainChomp_spawnTrailEffect(s32 duration);
-extern void chainChomp_stopTrailEffect(void);
 
 extern u8 lbl_800EFBA4[];
 extern u16 lbl_3_data_81FC[];
@@ -873,7 +866,7 @@ void ccs_spawnItem(int item) {
                 g_Minigame.coinBasePathPos[coin] = pos / 100.0f;
                 g_Minigame.coinFrameCounter[coin] = 0;
                 running_basePathPosition((VecXYZ*)&g_Minigame.coinPos[coin], g_Minigame.coinBasePathPos[coin], pos % 100 / 100.0f);
-                chainChomp_spawnItemSparkle(coin, g_Minigame.ccs.itemState[item], &g_Minigame.coinPos[coin]);
+                chainChomp_spawnItemSparkle(coin, g_Minigame.ccs.itemState[item], (Vec*)&g_Minigame.coinPos[coin]);
                 break;
             }
         }

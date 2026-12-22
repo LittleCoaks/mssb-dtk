@@ -54,8 +54,8 @@
 #include "game/sound/sound_bank_loading.h"
 #include "main/graphics/texture_header.h"
 #include "game/minigame/minigame_tables.h"
+#include "game/minigame/minigame_effects.h"
 
-extern VecXYZ pP_spawnerPositions[][4];
 extern UIRecordDescriptor flameSpriteRecords[];
 extern u8 animRelated[0x124];
 
@@ -139,7 +139,6 @@ static inline PMMeshC* pmGetFirstMesh(int idx) {
     return ((PMModel*)pmGetActorAt(idx * sizeof(ActorObjectEntry)))->parts[0]->b->c;
 }
 
-
 extern void fn_80033B58(void* tex, int sub, int a, int b);
 
 static inline void pmSetupQuadState(void) {
@@ -173,12 +172,6 @@ static inline void pmSetupQuadCamera(int sub) {
 extern u8 lbl_80366158[0x30];
 #define PauseSimulation lbl_80366158[0x28]
 
-extern void barrelBatter_spawnBarrelExplosion(s8 slot);
-extern void barrelBatter_releaseBarrelExplosion(s8 slot);
-extern void wallBall_spawnNoteBlockBurst(void* modelObj, VecXYZ* pos);
-extern void bobOmbFuseSpark_spawnFollow(s16 idx, VecXYZ* pos, VecXYZ* rot);
-extern void barrelBatter_spawnMachineSparks(int frames, f32* pos);
-extern void barrelBatterRel(VecXYZ* pos);
 extern void fn_80062C24(VecXYZ* pos);
 
 #define PM_COMMON_MODEL_COUNT 27
@@ -195,10 +188,6 @@ typedef struct {
 } PMCommonAssets;
 
 #define PM_ASSETS (*(PMCommonAssets*)animRelated)
-
-
-
-extern void wallBall_spawnWallHitPuff(Vec* pos, u8 flag);
 
 static u8 lbl_3_bss_B6C0[0x40];
 static f32 machineRecoil;
@@ -254,7 +243,6 @@ static inline void pmDisableWallBallEffects(void) {
     FX(0x109).visible = FALSE;
     FX(0x110).visible = FALSE;
 }
-
 
 static inline f32 pmLerp(f32 start, f32 end, f32 t) {
     return (1.0f - t) * start + end * t;
@@ -641,13 +629,13 @@ void mm_PlacePitchingMachine(PMEffect* fx, int idx) {
         } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
             if (g_Pitcher.currentStateFrameCounter == 1) {
                 if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_PRE_PITCH) {
-                    barrelBatter_spawnMachineSparks(bOD_bB_frameConsts[6] + bOD_bB_frameConsts[7], mm_machinePos);
+                    barrelBatter_spawnMachineSparks(bOD_bB_frameConsts[6] + bOD_bB_frameConsts[7], (Vec*)mm_machinePos);
                     callSfx(0x30E);
                 } else if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_IN_AIR) {
                     v.x = bOD_bB_pitchBallPos.x;
                     v.y = 0.4f + bOD_bB_pitchBallPos.y;
                     v.z = bOD_bB_pitchBallPos.z - 0.5f;
-                    barrelBatterRel(&v);
+                    barrelBatterRel((Vec*)&v);
                 }
             }
         }
@@ -685,7 +673,7 @@ void mm_UpdateWallBallBlocks(void) {
                     v.y = g_Ball.AtBat_Contact_BallPos.y;
                     v.z = wall->pos.z;
                     mm_StartWallAnim(idx, 3);
-                    wallBall_spawnNoteBlockBurst(PM_MODEL(idx), &v);
+                    wallBall_spawnNoteBlockBurst((MGWeatherCtx*)PM_MODEL(idx), (Vec*)&v);
                     callSfx(0x2EB);
                 } else {
                     mm_StartWallAnim(idx, wall->kind);
@@ -1154,7 +1142,7 @@ void mm_UpdatePiranhaBalls(void) {
                     }
                 }
                 if (g_Minigame.pP_ballKind[i] == PP_BALL_KIND_BOMB && g_Minigame.pP_ballFrames[i] == 1) {
-                    bobOmbFuseSpark_spawnFollow(i, &a->pos, &a->rot);
+                    bobOmbFuseSpark_spawnFollow(i, (Vec*)&a->pos, (Vec*)&a->rot);
                 }
                 if (g_Minigame.pP_ballKind[i] == PP_BALL_KIND_BOMB) {
                     a->update = mm_AttachPulseTexture;
@@ -1329,9 +1317,9 @@ void mm_PlacePiranhaPipes(void) {
             applyNonUniformScaleToObject(mm_pipeScales[2], mm_pipeScales[3], mm_pipeScales[2], 0xE9 + i);
             fx->update = mm_SetPipeFrame;
         } else {
-            fx->pos.x = pP_spawnerPositions[i - 4][0].x;
-            fx->pos.y = -pP_spawnerPositions[i - 4][0].y;
-            fx->pos.z = pP_spawnerPositions[i - 4][0].z;
+            fx->pos.x = pP_spawnerPositions.points[i - 4][0].x;
+            fx->pos.y = -pP_spawnerPositions.points[i - 4][0].y;
+            fx->pos.z = pP_spawnerPositions.points[i - 4][0].z;
             applyNonUniformScaleToObject(mm_pipeScales[0], mm_pipeScales[1], mm_pipeScales[0], 0xE9 + i);
             fx->update = mm_SetPipeFrame;
         }
@@ -1780,9 +1768,9 @@ void mm_PlaceExtraPipes(void) {
         fx->visible = FALSE;
         if (i >= 4) {
             fx->visible = TRUE;
-            fx->pos.x = pP_spawnerPositions[i - 4][0].x;
-            fx->pos.y = -pP_spawnerPositions[i - 4][0].y;
-            fx->pos.z = pP_spawnerPositions[i - 4][0].z;
+            fx->pos.x = pP_spawnerPositions.points[i - 4][0].x;
+            fx->pos.y = -pP_spawnerPositions.points[i - 4][0].y;
+            fx->pos.z = pP_spawnerPositions.points[i - 4][0].z;
             applyNonUniformScaleToObject(mm_pipeScales[0], mm_pipeScales[1], mm_pipeScales[0], 0xE9 + i);
             fx->update = mm_SetPipeFrame;
         }

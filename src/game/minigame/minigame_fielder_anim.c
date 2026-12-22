@@ -70,8 +70,6 @@ typedef struct MinigameAnimSlot {
 
 extern MinigameAnimSlot g_UnkAnimation_31EAC[9];
 
-
-
 // .data:0x18D98, size 0x38.
 f32 toyFieldCoinModelConsts[14] = {
     1.0f, 1.2f, 18.8f, 0.15f, 19.5f, 0.7f, 0.0f, 0.15f, 38.8f, 0.0f, -18.8f, 0.15f, 19.5f, -0.7f,

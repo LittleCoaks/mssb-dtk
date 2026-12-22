@@ -45,7 +45,6 @@
 #include "game/camera/camera_script.h"
 #include "game/minigame/minigame_tables.h"
 
-
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_8037169C[0x1C];
 extern u8 highLevelSimulationFlag[3];
@@ -53,11 +52,7 @@ extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
 extern u8 lbl_3_data_84B8[0x3C];
 extern u8 lbl_3_data_88DC;
-extern struct {
-    u8 _00[5];
-    u8 _05;
-    u8 _06;
-} g_UnkSimulation_31AC0;
+extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
 
 extern void QueueTextToDisplay(int code, int arg1);
 extern int fn_3_59AE4(void);

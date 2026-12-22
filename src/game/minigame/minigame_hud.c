@@ -91,8 +91,6 @@ extern struct {
 extern u16 lbl_3_data_81FC[];
 extern u8 lbl_3_data_84F4[];
 
-
-
 extern void fn_8004D0F0(void);
 extern u8 lbl_8037169C[];
 extern void initMenuHeaderScene(void);

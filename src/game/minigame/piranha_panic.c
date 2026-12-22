@@ -29,6 +29,7 @@
 #include "HugeAnimStruct.h"
 #include "game/minigame/minigame_framework.h"
 #include "game/minigame/minigame_tables.h"
+#include "game/minigame/minigame_effects.h"
 
 extern u8 lbl_80366158[0x30];
 #define PauseSimulation lbl_80366158[0x28]
@@ -37,20 +38,12 @@ f32 pP_piranhaRestAngles[3] = { 0.5f, 0.0f, -0.5f };
 s8 pP_pulseStep = -1;
 
 extern s16 barrelCollisionHitboxes[];
-extern VecXYZ pP_spawnerPositions[][4];
 extern f32 fielderHitboxesForGarlicKnockout[];
 
 extern u8 lbl_800EFBA4[0x10];
 extern u16 lbl_3_data_81FC[0x30];
-extern void minigameTrail_finish(void);
-extern void minigameTrail_alloc(int arg);
-extern void bobOmbFuseSpark_stopFollow(void);
 extern void DOClearTevSetupCallback(void);
 extern void DOSetTevSetupCallback(void* callback);
-extern void minigameTrail_setPoint(int index, f32 x, f32 y, f32 z);
-extern void piranhaPanic_emitFielderHitFire(int arg);
-extern void piranhaPanic_spawnBombExplosion(VecXYZ* pos);
-extern void bobOmbFuseSpark_removeFollow(s16 index);
 extern void fn_80062BE4(Vec* pos);
 
 #define SATURATING_INCREMENT(counter) \
@@ -60,15 +53,12 @@ extern void fn_80062BE4(Vec* pos);
         (counter) = S16_MAX;          \
     }
 
-
 static u8 lbl_3_bss_B840[0x10];
 static u8 pP_pulseTexels[4 * 4 * 4] ATTRIBUTE_ALIGN(32);
 static u32 pP_pulseFrame;
 static GXTexObj pP_pulseTexObj;
 static u8 pP_pulseDrawCount;
 static u8 lbl_3_bss_B7C0;
-
-
 
 /* minigamePlayerSelectedOrder is -1 when no player is selected; it is written
  * through a signed-byte lvalue (the shared header still declares it u8). */
@@ -215,9 +205,9 @@ void pP_LoadGame(void) {
             sp->bigSpitFrames = 0;
             sp->_22 = 0;
             sp->anim = PP_SPAWNER_ANIM_NONE;
-            sp->pos.x = pP_spawnerPositions[k][0].x;
-            sp->pos.y = pP_spawnerPositions[k][0].y;
-            sp->pos.z = pP_spawnerPositions[k][0].z;
+            sp->pos.x = pP_spawnerPositions.points[k][0].x;
+            sp->pos.y = pP_spawnerPositions.points[k][0].y;
+            sp->pos.z = pP_spawnerPositions.points[k][0].z;
             sp->queue[0] = -1;
             sp->queue[1] = -1;
             sp->queue[2] = -1;
@@ -479,7 +469,7 @@ void pP_UpdateThrownBall(int p) {
             PP_BALL_VEL(p).z *= pP_ballPhysicsConsts[12];
         } else if (g_Minigame.pP_ballFrames[p] >= pP_frameConsts[23]) {
             victim = -1 - g_Minigame.pP_ballTarget[p];
-            piranhaPanic_spawnBombExplosion(&PP_BALL_POS(p));
+            piranhaPanic_spawnBombExplosion((Vec*)&PP_BALL_POS(p));
             callSfx(0x309);
             bobOmbFuseSpark_removeFollow(p);
             if (g_Minigame.pP_playerState[victim] == PP_CROUCH_STATE_STANDING && g_Minigame.pP_hitState[victim] == PP_HIT_STATE_NONE) {
@@ -523,8 +513,8 @@ void pP_UpdateThrownBall(int p) {
     if (target >= 0) {
         f32 x = PP_BALL_POS(p).x;
         f32 z = PP_BALL_POS(p).z;
-        f32 dxSquared = SQ(x - pP_spawnerPositions[target][1].x);
-        f32 dzSquared = SQ(z - pP_spawnerPositions[target][1].z);
+        f32 dxSquared = SQ(x - pP_spawnerPositions.points[target][1].x);
+        f32 dzSquared = SQ(z - pP_spawnerPositions.points[target][1].z);
         dist = dolsqrtf2(dxSquared + dzSquared);
         sp = PP_SPAWNER(target);
         if (sp->mode == PP_SPAWNER_MODE_ACTIVE && dist < pP_ballPhysicsConsts[1]) {
@@ -533,7 +523,7 @@ void pP_UpdateThrownBall(int p) {
                 memcpy(&hitPos, &PP_BALL_POS(p), sizeof(VecXYZ));
                 hitPos.y *= -1.0f;
                 if (g_Minigame.pP_ballKind[p] == PP_BALL_KIND_BOMB) {
-                    piranhaPanic_spawnBombExplosion(&hitPos);
+                    piranhaPanic_spawnBombExplosion((Vec*)&hitPos);
                     bobOmbFuseSpark_removeFollow(p);
                 } else {
                     fn_80062BE4((Vec*)&hitPos);
@@ -644,7 +634,7 @@ void pP_UpdatePlayers(void) {
                 fielder->pos.z = fielder->zMovementDir * pP_ballPhysicsConsts[14] + fielder->pos.z;
                 fielder->currentVelocity -= pP_ballPhysicsConsts[16];
             }
-            piranhaPanic_emitFielderHitFire((int)hugeAnimStruct.objects[i]);
+            piranhaPanic_emitFielderHitFire((MGFxActor*)hugeAnimStruct.objects[i]);
         } else if (g_Minigame.pP_hitState[i] == PP_HIT_STATE_RECOVERING) {
             if (g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {
                 continue;
@@ -700,9 +690,9 @@ void pP_UpdatePlayers(void) {
             target = g_Minigame.pP_heldBalls[i][0];
             if (g_Minigame.pP_ballKind[target] != PP_BALL_KIND_BOMB || g_Minigame.pP_throwDirection[i] != 3) {
                 g_Minigame.pP_ballTarget[target] = g_Minigame.pP_throwDirection[i];
-                fielder->throwTarget.x = pP_spawnerPositions[g_Minigame.pP_ballTarget[target]][1].x;
-                fielder->throwTarget.y = pP_spawnerPositions[g_Minigame.pP_ballTarget[target]][1].y;
-                fielder->throwTarget.z = pP_spawnerPositions[g_Minigame.pP_ballTarget[target]][1].z;
+                fielder->throwTarget.x = pP_spawnerPositions.points[g_Minigame.pP_ballTarget[target]][1].x;
+                fielder->throwTarget.y = pP_spawnerPositions.points[g_Minigame.pP_ballTarget[target]][1].y;
+                fielder->throwTarget.z = pP_spawnerPositions.points[g_Minigame.pP_ballTarget[target]][1].z;
             } else {
                 for (k = 0, count = 0; k < PP_PLAYER_COUNT; k++) {
                     if (k != i) {
@@ -1267,13 +1257,13 @@ void pP_SpawnLobbedProjectile(int idx) {
         f32 dz;
         obj = PP_PROJECTILE(j);
         if (sp->isBig != 0) {
-            obj->pos.x = pP_spawnerPositions[idx][3].x;
-            obj->pos.y = pP_spawnerPositions[idx][3].y;
-            obj->pos.z = pP_spawnerPositions[idx][3].z;
+            obj->pos.x = pP_spawnerPositions.points[idx][3].x;
+            obj->pos.y = pP_spawnerPositions.points[idx][3].y;
+            obj->pos.z = pP_spawnerPositions.points[idx][3].z;
         } else {
-            obj->pos.x = pP_spawnerPositions[idx][2].x;
-            obj->pos.y = pP_spawnerPositions[idx][2].y;
-            obj->pos.z = pP_spawnerPositions[idx][2].z;
+            obj->pos.x = pP_spawnerPositions.points[idx][2].x;
+            obj->pos.y = pP_spawnerPositions.points[idx][2].y;
+            obj->pos.z = pP_spawnerPositions.points[idx][2].z;
         }
         obj->_22 = sp->targetPlayer;
         fielder = &g_Fielders[sp->targetFielder];

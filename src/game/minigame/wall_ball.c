@@ -32,28 +32,20 @@
 #include "game/camera/camera_script.h"
 #include "game/minigame/minigame_framework.h"
 #include "game/minigame/minigame_tables.h"
+#include "main/effects/dust.h"
+#include "main/system/sub.h"
 
 extern s16 lbl_3_data_5F3C[];
 extern f32 fieldingStartingCoords_regular[];
-extern void fn_800246D4(void* cmp, void* base, void* scratch, int size, int count);
-extern void fn_8004C108(VecXYZ* pos, BOOL flag);
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_8037169C[0x1C];
 extern u8 us80893314[8];
 
-typedef struct {
-    u8 _00[5];
-    u8 _05;
-    u8 _06;
-    u8 _07[5];
-} UnkSimulationStruct_31AC0;
-extern UnkSimulationStruct_31AC0 g_UnkSimulation_31AC0;
+extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
 
 #define WALL_BALL_MAX_COINS 100
 
 #define WALL_BALL_WALL_COUNT 7
-
-
 
 // .text:0x001160BC size:0x5E0
 void wallBallSituationSwitcher(void) {
@@ -631,7 +623,7 @@ void wallBallCalculateNewWalls(void) {
         else desired = 4;
     }
 
-    fn_800246D4(wallBallCompareWalls, g_Minigame.wallIndexTracker, g_Minigame.wallIndexTracker, 1, WALL_BALL_WALL_COUNT);
+    fn_800246D4((int (*)(const void*, const void*))wallBallCompareWalls, g_Minigame.wallIndexTracker, g_Minigame.wallIndexTracker, 1, WALL_BALL_WALL_COUNT);
     {
         unsigned int rank = 0;
         do {
@@ -797,7 +789,7 @@ void wallBallDropInNewWalls(void) {
                 if (wall->pos.y <= wall->targetPos.y) {
                     wall->pos.y = wall->targetPos.y;
                     wall->state = WALL_BALL_WALL_STATE_STANDING;
-                    fn_8004C108((VecXYZ*)&wall->targetPos.x, TRUE);
+                    fn_8004C108((Vec*)&wall->targetPos.x, TRUE);
                     callSfx(0x2F4);
                 }
                 active++;

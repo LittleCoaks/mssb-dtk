@@ -30,7 +30,7 @@
 #include "HugeAnimStruct.h"
 #include "game/minigame/minigame_framework.h"
 #include "game/minigame/minigame_tables.h"
-
+#include "game/animation/scene_fx.h"
 
 #define MG_PLAYER_COUNT 4
 #define BB_BARREL_COUNT 15
@@ -39,20 +39,15 @@
 
 extern u8 animRelated[0x124];
 extern u8 lbl_80366158[0x30];
-extern u8 g_SceneEffects[];
 
 extern void fn_8002F5F4(Vec* start, Vec* dir, void* header);
 extern void fn_80030D88(Vec* start, Vec* dir, MGFxSlot* slot, int arg);
 extern void fn_80030470(Vec* start, Vec* dir, Vec* end, MGFxSlot* slot, int arg);
 
-
 extern MGParticle* fn_80031F34(MGParticle* particles, int count);
 extern void selectSpriteRenderState(int arg);
 extern void fn_800B27DC(Mtx44 proj, int arg);
 extern void fn_800B1468(Vec* quad, int arg, void* texture);
-
-
-
 
 static f32 chainChomp_trailOffsets[2] = {0.45f, -0.4f};
 
@@ -182,8 +177,6 @@ static inline void mgInitHitParticle(MGParticle* p) {
 
 extern void fn_80033B58(void* tex, int sub, int a, int b);
 
-
-
 // .text:0x157DB8 size:0x70
 // Spawns the trail effect that follows the chomp; it lives for `duration` frames.
 void chainChomp_spawnTrailEffect(s32 duration) {
@@ -277,7 +270,7 @@ BOOL piranhaPanic_updateSpitTrailEffect(MGTrailEffect* effect) {
                 if (PSVECMag(&dir)) {
                     spitTrailSlots[0].texture = spitTrailSlots[1].texture =
                         spitTrailSlots[2].texture = *(u32*)&animRelated[0x6C];
-                    spitTrailHeader.texture = *(u32*)&g_SceneEffects[4];
+                    spitTrailHeader.texture = g_SceneEffects.texture;
                     if (obj->targetPlayer <= 3 && obj->targetPlayer >= 0) {
                         ids = minigameFxEffectIds[obj->targetPlayer];
                         spitTrailSlots[0].effectId = ids[0];
@@ -2489,7 +2482,6 @@ int wallBall_updateWallHitPuff(MGEffect* effect) {
     s32 alpha;
     s32 alphaStep;
     f32 sizeStep;
-
 
     if (lbl_80366158[0x28] != 0) {
         return 0;
