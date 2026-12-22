@@ -7,13 +7,6 @@
 extern u8 rumbleFramesByStrength[];
 extern void startRumble(int arg0, int arg1, int arg2);
 
-// inputKind for isSkipButtonPressedForPlayer and checkForButtonPressToSkip: which pad field the mask is read from.
-typedef enum _SKIP_INPUT_KIND {
-    SKIP_INPUT_HELD = 0,    // buttonInput
-    SKIP_INPUT_PRESSED = 1, // newButtonInput
-    SKIP_INPUT_REPEAT = 2,  // repeatButtonInput, and any other value
-} SKIP_INPUT_KIND;
-
 // .text:0x0006CC30 size:0x158 mapped:0x806ABCC4
 BOOL isSkipButtonPressedForPlayer(int player, int inputKind, int mask) {
     if (g_d_GameSettings.minigamesEnabled) {

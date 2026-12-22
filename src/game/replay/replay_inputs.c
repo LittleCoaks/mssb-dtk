@@ -206,7 +206,7 @@ BOOL checkReplaySkipButton(void) {
     if (g_Stats.playFrameCounter > g_Stats.recordedFrames - REPLAY_SKIP_LAST_FRAMES) {
         return FALSE;
     }
-    return checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START) != 0;
+    return checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START) != 0;
 }
 
 // .text:0x0007C190 size:0x4 mapped:0x806BB224
