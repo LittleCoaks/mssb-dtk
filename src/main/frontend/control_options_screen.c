@@ -23,9 +23,9 @@ static inline void moveOptionsCursor(controllerInputStruct *in, u8 idx) {
     gameSettings.prevCursor[idx] = gameSettings.cursor[idx];
 
     if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
-        limit = 5;
+        limit = GAME_SETTING_COUNT;
     } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-        limit = 4;
+        limit = CONTROL_OPTION_COUNT;
     } else {
         limit = 2;
     }
@@ -34,9 +34,9 @@ static inline void moveOptionsCursor(controllerInputStruct *in, u8 idx) {
         value--;
         if (value < 0) {
             if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
-                value = 4;
+                value = GAME_SETTING_MERCY;
             } else {
-                value = 3;
+                value = CONTROL_OPTION_DROP_SPOT;
             }
         }
         updateCharacterSelectProcessCode(idx, GAME_SETTINGS_PROCESS_CHANGE);

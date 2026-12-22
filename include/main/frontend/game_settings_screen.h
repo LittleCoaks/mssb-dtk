@@ -38,6 +38,12 @@ typedef enum _GAME_SETTINGS_PROCESS {
     GAME_SETTINGS_PROCESS_START_MATCH = 0x31,
 } GAME_SETTINGS_PROCESS;
 
+/* GameSettingsScreenState.exitStep: exitGameSettings runs from BEGIN; the challenge path starts at APPLY. */
+typedef enum _GAME_SETTINGS_EXIT_STEP {
+    GAME_SETTINGS_EXIT_BEGIN = 0,
+    GAME_SETTINGS_EXIT_APPLY = 1,
+} GAME_SETTINGS_EXIT_STEP;
+
 typedef struct GameSettingsScreenState {
     /* 0x00 */ u8 _00[0x2C];
     /* 0x2C */ u16 unk2C;
@@ -47,8 +53,8 @@ typedef struct GameSettingsScreenState {
     /* 0x32 */ u8 unk32;
     /* 0x33 */ u8 _33;
     /* 0x34 */ u8 startMatch;      // leave for the match, not back to the previous screen
-    /* 0x35 */ u8 exitStep;
-    /* 0x36 */ u8 page;
+    /* 0x35 */ E(u8, GAME_SETTINGS_EXIT_STEP) exitStep;
+    /* 0x36 */ E(u8, GAME_SETTINGS_PAGE) page;
     /* 0x37 */ u8 direction[4];    // per port: the last press, 0 left, 1 right
     /* 0x3B */ s8 value[GAME_SETTING_COUNT];
     /* 0x40 */ s8 prevValue[GAME_SETTING_COUNT];
