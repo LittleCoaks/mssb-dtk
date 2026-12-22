@@ -95,7 +95,6 @@ Repository layout
 | `config/<VERSION>` | `config.yml`, `splits.txt` and `symbols.txt` for each version. |
 | `docs` | Project notes: splits and symbols, matching notes, file maps and per-file match checkpoints (`docs/match_grind`). |
 | `objects.py` | The list of source files, with the compiler and flags each is built with. |
-| `mod_sources.py` | An empty list where a mod adds its own source files. |
 | `tools` | Build and matching helper scripts. |
 
 Dependencies
@@ -168,18 +167,18 @@ Building
 Changing the game
 =================
 
-The whole game is compiled from this source, so a fork can change any of it.
-To add a source file, put it in `src/` and list it in `mod_sources.py` under
-the module it belongs to:
+The whole game is compiled from this source, so a fork can change any of it:
 
-```python
-"game": ["mymod/hud.c"],  # game.rel, loaded during a match
+```
+python configure.py --non-matching
+ninja
 ```
 
-Then run `python configure.py` and `ninja`. The new file is linked after the
-module's own files. If you only change existing files, use
-`python configure.py --non-matching`, which skips the check against the
-original game.
+`--non-matching` skips the check against the original game. It also builds any
+new `.c` file you add, linked after the original files of its module. The
+folder decides the module: `src/main` for `main.dol`, or `src/game`,
+`src/menus` or `src/debug` for that REL. Run `configure.py` again after adding
+or removing a file.
 
 The build writes `main.dol` and the three RELs to `build/GYQE01`. It doesn't
 pack them into a disc image yet.

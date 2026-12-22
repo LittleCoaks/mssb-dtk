@@ -1,7 +1,7 @@
 """The game's source files, and the compiler and flags each is built with.
 
-configure.py calls game_libs(). To add a new source file for a mod, list it in
-mod_sources.py instead, so this file stays the same as the decomp's.
+configure.py calls game_libs(). A mod's new files don't need to be listed here:
+add_new_sources() finds them.
 """
 
 import sys
@@ -851,24 +851,40 @@ def game_libs(config: ProjectConfig, version_num: int, cflags_base: List[str]) -
     return libs
 
 
-# The library whose compiler settings each module's MOD_SOURCES get.
-MOD_LIBS = {"main": "unk", "game": "game", "menus": "menus", "debug": "debug"}
+# Each folder of src/ is a module. These are the libraries whose compiler
+# settings a new file in it gets.
+NEW_SOURCE_LIBS = {"main": "unk", "game": "game", "menus": "menus", "debug": "debug"}
 
 
-def add_mod_sources(libs: List[Dict[str, Any]], mod_sources: Dict[str, List[str]]) -> None:
-    """Add the files in mod_sources.py to their modules' libraries."""
-    listed = {obj.name for lib in libs for obj in lib["objects"]}
-    for module, names in mod_sources.items():
-        if module not in MOD_LIBS:
-            sys.exit(f"mod_sources.py: unknown module {module!r}, expected one of {', '.join(MOD_LIBS)}")
-        objects = next(lib["objects"] for lib in libs if lib["lib"] == MOD_LIBS[module])
-        for name in names:
-            if name in listed:
-                sys.exit(f"mod_sources.py: {name} is already a source file")
-            if not (Path("src") / name).is_file():
-                sys.exit(f"mod_sources.py: src/{name} doesn't exist")
-            listed.add(name)
-            # The linker drops code in main.dol that only a REL uses, unless
-            # it is marked as active.
-            extra_cflags = ['-pragma "force_active on"'] if module == "main" else []
-            objects.append(Object(True, name, extra_cflags=extra_cflags))
+def add_new_sources(config: ProjectConfig) -> Dict[str, List[str]]:
+    """Add the files in src/ that game_libs() doesn't list, which a mod added.
+
+    Returns their names by module. Only a --non-matching build takes them, so a
+    stray file can't get into a build that is checked against the original.
+    """
+    listed = {obj.name for lib in config.libs for obj in lib["objects"]}
+    found = sorted(
+        path.relative_to("src").as_posix()
+        for path in Path("src").rglob("*")
+        if path.suffix in (".c", ".cp", ".cpp")
+    )
+    new = [name for name in found if name not in listed]
+    if new and not config.non_matching:
+        sys.exit(
+            "Not listed in objects.py:\n"
+            + "".join(f"  src/{name}\n" for name in new)
+            + "To build a mod with new files, run: python configure.py --non-matching"
+        )
+
+    sources: Dict[str, List[str]] = {}
+    for name in new:
+        module = name.split("/")[0]
+        if module not in NEW_SOURCE_LIBS:
+            sys.exit(f"src/{name} must be in one of these folders of src/: {', '.join(NEW_SOURCE_LIBS)}")
+        # The linker drops code in main.dol that only a REL uses, unless it is
+        # marked as active.
+        extra_cflags = ['-pragma "force_active on"'] if module == "main" else []
+        lib = next(lib for lib in config.libs if lib["lib"] == NEW_SOURCE_LIBS[module])
+        lib["objects"].append(Object(True, name, extra_cflags=extra_cflags))
+        sources.setdefault(module, []).append(name)
+    return sources

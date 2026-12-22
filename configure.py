@@ -17,8 +17,7 @@ import sys
 from pathlib import Path
 from typing import List
 
-from mod_sources import MOD_SOURCES
-from objects import LIB_INCLUDE_FLAGS, add_mod_sources, game_libs
+from objects import LIB_INCLUDE_FLAGS, add_new_sources, game_libs
 from tools.project import (
     ProgressCategory,
     ProjectConfig,
@@ -152,8 +151,7 @@ config.objdiff_path = args.objdiff
 config.binutils_path = args.binutils
 config.compilers_path = args.compilers
 config.generate_map = args.map
-# A mod's own files change the game, so they need a --non-matching build.
-config.non_matching = args.non_matching or any(MOD_SOURCES.values())
+config.non_matching = args.non_matching
 config.sjiswrap_path = args.sjiswrap
 config.ninja_path = args.ninja
 config.progress = args.progress
@@ -192,7 +190,7 @@ if args.map:
     # config.ldflags.append("-listclosure") # For Wii linkers
 
 # Use for any additional files that should cause a re-configure when modified
-config.reconfig_deps = [Path("objects.py"), Path("mod_sources.py")]
+config.reconfig_deps = [Path("objects.py")]
 
 # Optional numeric ID for decomp.me preset
 # Can be overridden in libraries or objects
@@ -241,14 +239,14 @@ config.linker_version = "GC/1.3.2"
 config.warn_missing_config = True
 config.warn_missing_source = False
 config.libs = game_libs(config, version_num, cflags_base)
-add_mod_sources(config.libs, MOD_SOURCES)
+new_sources = add_new_sources(config)
 
-# Links each module's MOD_SOURCES after its own files. Called once per module.
+# Links a mod's new files after their module's own files. Called once per module.
 MODULE_IDS = {"main": 0, "debug": 1, "menus": 2, "game": 3}
 
 
 def link_order_callback(module_id: int, objects: List[str]) -> List[str]:
-    for module, names in MOD_SOURCES.items():
+    for module, names in new_sources.items():
         if MODULE_IDS[module] == module_id:
             return objects + names
     return objects
