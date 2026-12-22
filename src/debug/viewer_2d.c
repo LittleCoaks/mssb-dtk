@@ -9,15 +9,49 @@
 #include "main/ui/File_0x80035ca4.h"
 #include "main/ui/File_0x80034cec.h"
 #include "main/ui/File_0x80034e20.h"
+#include "main/ui/File_0x800363d8.h"
 #include "main/text/text.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/file/assets.h"
 
-typedef struct UIPos16 {
-    /*0x00*/ u8 pad00[0x14];
-    /*0x14*/ s16 x;
-    /*0x16*/ s16 y;
-} UIPos16;
+/* currentDrawingItem->state in viewer2D_texViewer */
+enum TEX_VIEWER_STATE {
+    TEX_VIEWER_INIT,
+    TEX_VIEWER_LOAD,
+    TEX_VIEWER_RUN,
+};
+
+/* gTexturePage, index of gViewer2DMenuText and DebugTexFiles */
+enum TEXTURE_PAGE {
+    TEXTURE_PAGE_FIRST, // has its own functions, viewer2D_*Page0
+    TEXTURE_PAGE_10 = 10, // viewer2D_*Page10; the pages in between show one record
+    TEXTURE_PAGE_GAME_TD, // shows nothing
+    TEXTURE_PAGE_COUNT,
+};
+
+/* gMode, changed with A */
+enum PAGE_MODE {
+    PAGE_MODE_FIXED,
+    PAGE_MODE_COUNTDOWN, // on page 10: step through its parts
+    PAGE_MODE_ANIM,
+    PAGE_MODE_COUNT,
+};
+
+/* gPhase */
+enum PAGE_PHASE {
+    PAGE_PHASE_WAIT, // a frame for the old page to remove itself
+    PAGE_PHASE_START,
+    PAGE_PHASE_RUN,
+};
+
+/* Viewer2DState.menuCursor */
+enum VIEWER_2D_MENU {
+    VIEWER_2D_MENU_TEXTURES,
+    VIEWER_2D_MENU_MOVIES,
+    VIEWER_2D_MENU_COUNT,
+};
+
+#define MOVIE_PAGE_COUNT 3
 
 typedef struct Viewer2DScene {
     /*0x00*/ void (*func)(void);
@@ -37,7 +71,7 @@ extern void relocateTextBank(void *arg0);
 extern s32 diskReadRelated(void *arg0, s32 arg1);
 extern void clearUIRecordFlags(s32 arg0);
 extern void clampUIRecordFrame(s32 arg0, s32 arg1);
-extern UIPos16 *fn_80035F20(u8 arg0, s32 arg1, u16 arg2, s16 arg3);
+extern LayoutFrameInfo *fn_80035F20(u8 arg0, s32 arg1, u16 arg2, s16 arg3);
 extern void fn_8003664C(u8 arg0, s32 arg1, u16 arg2, s32 arg3);
 extern u16 fn_80036824(u8 arg0, s32 arg1, s32 arg2);
 
@@ -60,13 +94,17 @@ Viewer2DState gViewer2D;
 #define SCENE_REC(scene, k) \
     ((UIRecord *)graphicsRelatedArray[((MenuScene *)(scene))->firstHandle + (k)].object)
 
-u32 lbl_1_data_AB0[0x30] = {
-    0x00030000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
-    0x20324420, 0x20205649, 0x45574552, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
-    0x4D4F5649, 0x45205649, 0x45574552, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
-    0x54455354, 0x204D4F56, 0x49452030, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
-    0x54455354, 0x204D4F56, 0x49452031, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
-    0x54455354, 0x204D4F56, 0x49452032, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+UIRecordDescriptor lbl_1_data_AB0[1] = {
+    {UI_DESC_END},
+};
+
+/* The two entries of the menu, then the pages of the movie viewer. */
+char gViewer2DLabels[VIEWER_2D_MENU_COUNT + MOVIE_PAGE_COUNT][0x20] = {
+    " 2D   VIEWER",
+    "MOVIE VIEWER",
+    "TEST MOVIE 0",
+    "TEST MOVIE 1",
+    "TEST MOVIE 2",
 };
 
 u32 skyPanoramaFileDescriptorDebug[4] = {ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS};
@@ -98,7 +136,7 @@ UIRecordDescriptor gPage10Desc[3] = {
     {0, 9, {0}, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0x0A, {0}, 1, 0},
     {UI_DESC_END},
 };
-char gViewer2DMenuText[12][0x20] = {
+char gViewer2DMenuText[TEXTURE_PAGE_COUNT][0x20] = {
     "TEX_TEST1", "TEX_TEST2", "TEX_TEST3", "TEX_TEST4", "TEX_TEST5", "TEX_TEST6",
     "TEX_TEST7", "TEX_TEST8", "TEX_TEST9", "TEX_TEST10", "TEX_TEST11", "GAME_TD",
 };
@@ -185,7 +223,7 @@ void viewer2D_texViewer(void) {
     Viewer2DScene *item = (Viewer2DScene *)currentDrawingItem;
 
     switch (currentDrawingItem->state) {
-    case 0:
+    case TEX_VIEWER_INIT:
         relocateTextBank(gViewer2DTextBank);
         gTextBank = gViewer2DTextBank + 4;
         lbl_1_common_bss_47698.fields.unk0 = 0;
@@ -193,31 +231,31 @@ void viewer2D_texViewer(void) {
         lbl_1_common_bss_47698.fields.unkC = 0;
         item->cursor = 0;
         gLoadIndex = 0;
-        gTexturePage = 0;
-        gMode = 0;
+        gTexturePage = TEXTURE_PAGE_FIRST;
+        gMode = PAGE_MODE_FIXED;
         lbl_1_bss_2FB1 = 1;
-        gPhase = 0;
-        currentDrawingItem->state = 1;
+        gPhase = PAGE_PHASE_WAIT;
+        currentDrawingItem->state = TEX_VIEWER_LOAD;
         break;
-    case 1:
+    case TEX_VIEWER_LOAD:
         {
             s32 idx = gLoadIndex;
             // BUG: DebugTexFiles has 11 entries, so index 11 is past the end.
-            if (idx > 11) {
-                item->state = 2;
+            if (idx > TEXTURE_PAGE_GAME_TD) {
+                item->state = TEX_VIEWER_RUN;
             } else if (diskReadRelated(&DebugTexFiles[idx * 4], idx & 0xFF)) {
                 gLoadIndex++;
             }
         }
         break;
-    case 2:
+    case TEX_VIEWER_RUN:
         viewer2D_texViewerControls();
         switch (gTexturePage) {
-        case 0:
-            if (gPhase == 0) {
-                gPhase = 1;
+        case TEXTURE_PAGE_FIRST:
+            if (gPhase == PAGE_PHASE_WAIT) {
+                gPhase = PAGE_PHASE_START;
             } else {
-                if (gMode == 1) {
+                if (gMode == PAGE_MODE_COUNTDOWN) {
                     if (--gCountdownValue < 0) {
                         gCountdownValue = 3000;
                     }
@@ -226,7 +264,7 @@ void viewer2D_texViewer(void) {
                         viewer2D_redrawCountdown(value);
                     }
                 }
-                gPhase = 2;
+                gPhase = PAGE_PHASE_RUN;
             }
             break;
         case 1:
@@ -238,34 +276,34 @@ void viewer2D_texViewer(void) {
         case 7:
         case 8:
         case 9:
-            if (gPhase == 0) {
-                gPhase = 1;
+            if (gPhase == PAGE_PHASE_WAIT) {
+                gPhase = PAGE_PHASE_START;
             } else {
-                if (gPhase == 1) {
+                if (gPhase == PAGE_PHASE_START) {
                     viewer2D_startTexturePage();
                 }
-                gPhase = 2;
+                gPhase = PAGE_PHASE_RUN;
             }
             break;
-        case 11:
-            if (gPhase == 0) {
-                gPhase = 1;
+        case TEXTURE_PAGE_GAME_TD:
+            if (gPhase == PAGE_PHASE_WAIT) {
+                gPhase = PAGE_PHASE_START;
             } else {
-                gPhase = 2;
+                gPhase = PAGE_PHASE_RUN;
             }
             break;
-        case 10:
-            if (gPhase == 0) {
-                gPhase = 1;
+        case TEXTURE_PAGE_10:
+            if (gPhase == PAGE_PHASE_WAIT) {
+                gPhase = PAGE_PHASE_START;
             } else {
-                if (gPhase == 1) {
-                    if (gMode == 1 || gMode == 3) {
+                if (gPhase == PAGE_PHASE_START) {
+                    if (gMode == PAGE_MODE_COUNTDOWN || gMode == PAGE_MODE_COUNT) {
                         viewer2D_startPage10();
                     } else {
                         viewer2D_startPage10();
                     }
                 }
-                gPhase = 2;
+                gPhase = PAGE_PHASE_RUN;
             }
             break;
         }
@@ -281,12 +319,12 @@ void viewer2D_texViewerControls(void) {
     case INPUT_BUTTON_A:
         lbl_1_bss_2FB0 = 0;
         lbl_1_bss_2FB1 = 0;
-        gPhase = 0;
+        gPhase = PAGE_PHASE_WAIT;
         gMode++;
-        if (gMode == 3) {
-            gMode = 0;
+        if (gMode == PAGE_MODE_COUNT) {
+            gMode = PAGE_MODE_FIXED;
         }
-        if (gTexturePage != 11) {
+        if (gTexturePage != TEXTURE_PAGE_GAME_TD) {
             removeGraphicsElementFromScene(gPageScene);
         }
         gPage10Restarted = FALSE;
@@ -331,8 +369,8 @@ void viewer2D_texViewerControls(void) {
         case 0:
             lbl_1_bss_2FB8 = 0;
             gTexturePage++;
-            if (gTexturePage >= 12) {
-                gTexturePage = 0;
+            if (gTexturePage >= TEXTURE_PAGE_COUNT) {
+                gTexturePage = TEXTURE_PAGE_FIRST;
             }
             break;
         case 1:
@@ -342,7 +380,7 @@ void viewer2D_texViewerControls(void) {
             }
             break;
         }
-        gPhase = 0;
+        gPhase = PAGE_PHASE_WAIT;
         break;
     case INPUT_BUTTON_RIGHT:
         switch (item->cursor) {
@@ -350,7 +388,7 @@ void viewer2D_texViewerControls(void) {
             lbl_1_bss_2FB8 = 0;
             gTexturePage--;
             if (gTexturePage < 0) {
-                gTexturePage = 11;
+                gTexturePage = TEXTURE_PAGE_COUNT - 1;
             }
             break;
         case 1:
@@ -360,7 +398,7 @@ void viewer2D_texViewerControls(void) {
             }
             break;
         }
-        gPhase = 0;
+        gPhase = PAGE_PHASE_WAIT;
         break;
     }
 }
@@ -408,17 +446,17 @@ void viewer2D_startPage0(void) {
 void viewer2D_initPage0(void) {
     u8 tag = gCountdownDesc[0].tag;
     Viewer2DScene *item = (Viewer2DScene *)currentDrawingItem;
-    UIPos16 *pos;
+    LayoutFrameInfo *pos;
     u16 count;
     s32 value;
 
     gPageScene = (DrawingSceneStruct *)item;
-    if (gMode == 0) {
+    if (gMode == PAGE_MODE_FIXED) {
         addGraphicsElementToScene((DrawingSceneStruct *)item, gCountdownDesc);
         count = fn_80036824(tag, 1, 4);
         fn_8003664C(tag, 0, count, 2);
         fn_8003664C(tag, 1, 0x11, 3);
-    } else if (gMode == 1) {
+    } else if (gMode == PAGE_MODE_COUNTDOWN) {
         addGraphicsElementToScene((DrawingSceneStruct *)item, gCountdownDesc);
         value = gCountdownValue;
         SCENE_REC(gPageScene, 0)->frame = 0x80000;
@@ -454,11 +492,11 @@ void viewer2D_updatePage0(void) {
     Viewer2DScene *item = (Viewer2DScene *)currentDrawingItem;
 
     item->timer++;
-    if (gMode == 0) {
+    if (gMode == PAGE_MODE_FIXED) {
         clampUIRecordFrame(3, 0);
         clampUIRecordFrame(7, 1);
         clearUIRecordFlags(2);
-    } else if (gMode == 1) {
+    } else if (gMode == PAGE_MODE_COUNTDOWN) {
         clampUIRecordFrame(0xB, 0);
         clampUIRecordFrame(0xF, 1);
         clampUIRecordFrame(0x13, 2);
@@ -498,8 +536,8 @@ void viewer2D_initPage10(void) {
     }
     gPageScene = (DrawingSceneStruct *)item;
     addGraphicsElementToScene((DrawingSceneStruct *)item, gPage10Desc);
-    if (gMode == 1 || gMode == 3) {
-        UIPos16 *pos = fn_80035F20(gPage10Desc[0].tag, 1, gPage10Part, gPage10Part + 2);
+    if (gMode == PAGE_MODE_COUNTDOWN || gMode == PAGE_MODE_COUNT) {
+        LayoutFrameInfo *pos = fn_80035F20(gPage10Desc[0].tag, 1, gPage10Part, gPage10Part + 2);
 
         SCENE_REC(item, 0)->pos.x = pos->x;
         SCENE_REC(item, 0)->pos.y = pos->y;
@@ -523,7 +561,7 @@ void viewer2D_updatePage10(void) {
     u16 buttons;
 
     item->timer++;
-    if (gMode == 1 || gMode == 3) {
+    if (gMode == PAGE_MODE_COUNTDOWN || gMode == PAGE_MODE_COUNT) {
         if (menuGraphicsStructures[0].unk69[0] == 1) {
             if (gPage10Restarted == FALSE) {
                 removeCurrentDrawingItem();
@@ -544,7 +582,7 @@ void viewer2D_updatePage10(void) {
 
 // .text:0x00008CD4 size:0xE8
 void viewer2D_advancePage10Part(void) {
-    UIPos16 *pos = fn_80035F20(gPage10Desc[0].tag, 1, gPage10Part, gPage10Part + 2);
+    LayoutFrameInfo *pos = fn_80035F20(gPage10Desc[0].tag, 1, gPage10Part, gPage10Part + 2);
 
     SCENE_REC(gPageScene, 0)->pos.x = pos->x;
     SCENE_REC(gPageScene, 0)->pos.y = pos->y;
@@ -576,14 +614,14 @@ void viewer2D_menu(void) {
         buttons = g_PadInput[0].trg;
         if (buttons & INPUT_BUTTON_UP) {
             if (--gViewer2D.menuCursor < 0) {
-                gViewer2D.menuCursor = 1;
+                gViewer2D.menuCursor = VIEWER_2D_MENU_COUNT - 1;
             }
         } else if (buttons & INPUT_BUTTON_DOWN) {
-            if (++gViewer2D.menuCursor == 2) {
+            if (++gViewer2D.menuCursor == VIEWER_2D_MENU_COUNT) {
                 gViewer2D.menuCursor = 0;
             }
         } else if (buttons & INPUT_BUTTON_A) {
-            if (gViewer2D.menuCursor == 0) {
+            if (gViewer2D.menuCursor == VIEWER_2D_MENU_TEXTURES) {
                 item->func = viewer2D_texViewer;
             } else {
                 item->func = viewer2D_movieViewer;
@@ -609,14 +647,14 @@ void viewer2D_menuControls(void) {
 
     if (buttons & INPUT_BUTTON_UP) {
         if (--gViewer2D.menuCursor < 0) {
-            gViewer2D.menuCursor = 1;
+            gViewer2D.menuCursor = VIEWER_2D_MENU_COUNT - 1;
         }
     } else if (buttons & INPUT_BUTTON_DOWN) {
-        if (++gViewer2D.menuCursor == 2) {
+        if (++gViewer2D.menuCursor == VIEWER_2D_MENU_COUNT) {
             gViewer2D.menuCursor = 0;
         }
     } else if (buttons & INPUT_BUTTON_A) {
-        if (gViewer2D.menuCursor == 0) {
+        if (gViewer2D.menuCursor == VIEWER_2D_MENU_TEXTURES) {
             item->func = viewer2D_texViewer;
         } else {
             item->func = viewer2D_movieViewer;
@@ -636,7 +674,7 @@ void viewer2D_movieViewer(void) {
     case 0:
         if (diskReadRelated(skyPanoramaFileDescriptorDebug, 6)) {
             gViewer2D.pageDirty = 0;
-            gViewer2D.prevPage = 3;
+            gViewer2D.prevPage = MOVIE_PAGE_COUNT;
             gViewer2D.phase++;
         }
         break;
@@ -644,10 +682,10 @@ void viewer2D_movieViewer(void) {
         buttons = g_PadInput[0].trg;
         if (buttons & INPUT_BUTTON_UP) {
             if (--gViewer2D.pageCursor < 0) {
-                gViewer2D.pageCursor = 2;
+                gViewer2D.pageCursor = MOVIE_PAGE_COUNT - 1;
             }
         } else if (buttons & INPUT_BUTTON_DOWN) {
-            if (++gViewer2D.pageCursor == 3) {
+            if (++gViewer2D.pageCursor == MOVIE_PAGE_COUNT) {
                 gViewer2D.pageCursor = 0;
             }
         } else if (buttons & INPUT_BUTTON_A) {
@@ -677,10 +715,10 @@ void viewer2D_movieViewerControls(void) {
 
     if (buttons & INPUT_BUTTON_UP) {
         if (--gViewer2D.pageCursor < 0) {
-            gViewer2D.pageCursor = 2;
+            gViewer2D.pageCursor = MOVIE_PAGE_COUNT - 1;
         }
     } else if (buttons & INPUT_BUTTON_DOWN) {
-        if (++gViewer2D.pageCursor == 3) {
+        if (++gViewer2D.pageCursor == MOVIE_PAGE_COUNT) {
             gViewer2D.pageCursor = 0;
         }
     } else if (buttons & INPUT_BUTTON_A) {
