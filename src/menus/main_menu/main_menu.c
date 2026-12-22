@@ -116,7 +116,7 @@ char lbl_2_data_544[7][0x20] = {
     "EXHIBITION", "CHALLENGE", "TOY FIELD", "MINI GAME", "TRAINING", "RECORD", "GAME OPTION",
 };
 #else
-u32 lbl_2_data_544_GYQJ01 = 0;
+u32 lbl_2_data_544_GYQJ01[1] = { 0 };
 char lbl_2_data_544[8][0x20] = {
     "EXHIBITION", "CHALLENGE", "TOY FIELD", "MINI GAME", "TRAINING", "BASEBALL DICTIONARY", "RECORD", "GAME OPTION",
 };

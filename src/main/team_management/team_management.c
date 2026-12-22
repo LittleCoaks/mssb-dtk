@@ -167,11 +167,13 @@ void teamManagement_takeInputs(s32 playerIndex) {
     input.processedInput = g_TeamManagement.teamThatPaused == -1
                                ? Static_Stats_Tables.controllerInputs[playerIndex].processedInput
                                : g_TeamManagement.playerInputs[playerIndex].processedInput;
+#if VERSION >= VERSION_US
     if (g_TeamManagement.teamConfirmed[team] != 0) {
         input.currentHeldInput &= PAD_BUTTON_B;
         input.newInput &= PAD_BUTTON_B;
         input.processedInput &= PAD_BUTTON_B;
     }
+#endif
 
     if (input.newInput & PAD_TRIGGER_Z) {
         if (g_TeamManagement.zMenuOpen[team] != 0) {
@@ -280,7 +282,13 @@ void teamManagement_takeInputs(s32 playerIndex) {
         return;
     }
 
+#if VERSION >= VERSION_US
     if (input.newInput & PAD_TRIGGER_L) {
+#else
+    if ((g_TeamManagement.teamThatPaused == -1
+             ? Static_Stats_Tables.controllerInputs[playerIndex].newInput
+             : g_TeamManagement.playerInputs[playerIndex].newInput) & PAD_TRIGGER_L) {
+#endif
         if (g_TeamManagement.zMenuOpen[team] != 0) {
             g_TeamManagement.zMenuOpen[team] = 0;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);

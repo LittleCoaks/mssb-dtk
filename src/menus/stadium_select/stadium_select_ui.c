@@ -441,9 +441,13 @@ void fn_2_84194(TextScene *scene) {
         lbl_2_data_2E2EC = menuCursors[US_JP(0x11, 0x12)];
         makeCursorMovable(0);
         gameSetUpStep.stepFlags[7][0] = SET_UP_STEP_DONE;
+#if VERSION >= VERSION_US
         lbl_2_data_2E2EC = -1;
         removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
         removeCurrentDrawingItem();
+#else
+        lbl_803CBCD8[4] = 1;
+#endif
     }
 }
 

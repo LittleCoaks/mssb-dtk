@@ -247,7 +247,7 @@ void fn_2_3FA14(void) {
         }
         WORK_S16(0x7736) += WORK_S16(0x773A);
         WORK_S16(0x773A)++;
-        MENU_FLAG(6, 45) = TRUE;
+        MENU_FLAG(6, US_JP(45, 44)) = TRUE;
         WORK_U32(0x76A8) = playMenuSound(55);
         if (WORK_S16(0x7736) >= WORK_S16(0x7738) || WORK_S16(0x7736) >= WORK_S16(0x7734)) {
             if (WORK_S16(0x7736) >= WORK_S16(0x7734)) {
@@ -270,7 +270,7 @@ void fn_2_3FA14(void) {
         } else {
             WORK_S16(0x7736) += (WORK_S16(0x7734) - WORK_S16(0x7736)) / 20;
             WORK_S16(0x7736)++;
-            MENU_FLAG(6, 45) = TRUE;
+            MENU_FLAG(6, US_JP(45, 44)) = TRUE;
             WORK_U32(0x76A8) = playMenuSound(55);
             if (g_PadInput[WORK_S8(MENU_WORK_ACTIVE_PORT)].trg & INPUT_BUTTON_A) {
                 WORK_S16(0x7736) = WORK_S16(0x7734);
@@ -321,7 +321,7 @@ void fn_2_3F66C(void) {
         }
         WORK_S16(0x7736) -= WORK_S16(0x773A);
         WORK_S16(0x773A)++;
-        MENU_FLAG(7, 45) = TRUE;
+        MENU_FLAG(7, US_JP(45, 44)) = TRUE;
         WORK_U32(0x76A8) = playMenuSound(55);
         if (WORK_S16(0x7736) <= WORK_S16(0x7734)) {
             WORK_S16(0x7736) = WORK_S16(0x7734);
@@ -339,7 +339,7 @@ void fn_2_3F66C(void) {
         WORK_S16(0x7736) += (WORK_S16(0x7734) - WORK_S16(0x7736)) / 20;
         WORK_S16(0x7736)--;
         WORK_U32(0x76A8) = playMenuSound(55);
-        MENU_FLAG(7, 45) = TRUE;
+        MENU_FLAG(7, US_JP(45, 44)) = TRUE;
         if (WORK_S16(0x7736) <= WORK_S16(0x7734)) {
             WORK_S16(0x7736) = WORK_S16(0x7734);
             node->phase = 4;
@@ -539,12 +539,13 @@ void fn_2_3F004(void) {
         break;
     case 1:
         if (node->timer-- == 0) {
-            node->timer = 80;
+            node->timer = US_JP(80, 60);
             fn_2_72054(0, 10);
             node->phase = 2;
         }
         break;
     case 2:
+#if VERSION >= VERSION_US
         if ((challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_PEACH &&
              challengeState->_16C2 == 11) ||
             (challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_BOWSER &&
@@ -552,7 +553,9 @@ void fn_2_3F004(void) {
             if (node->timer-- == 0) {
                 node->phase = 3;
             }
-        } else if (fn_2_8CC88(0) != 0) {
+        } else
+#endif
+        if (fn_2_8CC88(0) != 0) {
             node->phase = 3;
         }
         break;
@@ -876,7 +879,7 @@ void fn_2_3E38C(void) {
         }
         break;
     case 3:
-        MENU_FLAG(1, 47) = TRUE;
+        MENU_FLAG(1, US_JP(47, 46)) = TRUE;
         node->timer = 200;
         node->phase = 4;
         break;

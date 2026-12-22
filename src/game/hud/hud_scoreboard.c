@@ -2345,7 +2345,7 @@ void scoutMissionProgress_update(void) {
             for (i = 0; i < scene->unk1A; i++) {
                 for (k = 1; k <= 5; k++) {
                     if ((graphicsRelatedArray[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object->frame >> 16) > 40) {
-                        graphicsRelatedArray[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object->frame = US_JP(60, 1) << 16;
+                        graphicsRelatedArray[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object->frame = 60 << 16;
                     }
                 }
             }

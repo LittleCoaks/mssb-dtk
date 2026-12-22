@@ -31,10 +31,12 @@ u8 lbl_3_data_F4A8[0x28] = {
     0x05, 0x07, 0x04, 0x06,
 };
 
+#if VERSION >= VERSION_US
 u8 lbl_3_data_F4D0[0x10] = {
-    US_JP(0x00, 0x05), 0x01, 0x02, US_JP(0x03, 0x04), US_JP(0x03, 0x06), US_JP(0x03, 0x08), US_JP(0x03, 0x07), US_JP(0x03, 0x06),
-    US_JP(0x03, 0x08), US_JP(0x03, 0x05), 0x03, 0x03, US_JP(0x00, 0x05), US_JP(0x00, 0x07), US_JP(0x00, 0x04), US_JP(0x00, 0x06),
+    0x00, 0x01, 0x02, 0x03, 0x03, 0x03, 0x03, 0x03,
+    0x03, 0x03, 0x03, 0x03, 0x00, 0x00, 0x00, 0x00,
 };
+#endif
 
 extern s16 lbl_3_data_5F3C[];
 extern u16 lbl_3_data_D22C[];
@@ -266,13 +268,15 @@ void draw_ScoreInningHud(void) {
     HUD_RECORD(scene, 6)->frame = g_GameLogic.logo[1].variationID << 16;
 
     if (g_Scores.halfInning != 0) {
-        HUD_RECORD(scene, 1)->elementIndex = 0x11B;
-        HUD_RECORD(scene, 2)->elementIndex = 0x119;
-        HUD_RECORD(scene, 3)->elementIndex = 0x116;
+        HUD_RECORD(scene, 1)->elementIndex = US_JP(0x11B, 0x115);
+        HUD_RECORD(scene, 2)->elementIndex = US_JP(0x119, 0x113);
+        HUD_RECORD(scene, 3)->elementIndex = US_JP(0x116, 0x110);
     }
 
+#if VERSION >= VERSION_US
     setIndicatorSlotState((DrawingSceneStruct*)scene, 3, 1, 0x110, lbl_3_data_F4D0[g_Scores.Inning - 1]);
     setIndicatorSlotState((DrawingSceneStruct*)scene, 3, 3, 0x110, lbl_3_data_F4D0[g_Scores.Inning - 1]);
+#endif
 
     if (g_Scores.Inning >= 10) {
         HUD_RECORD(scene, 7)->flags &= ~UI_FLAG_VISIBLE;
@@ -280,14 +284,14 @@ void draw_ScoreInningHud(void) {
         HUD_RECORD(scene, 9)->flags |= UI_FLAG_VISIBLE;
         HUD_RECORD(scene, 9)->frame = 0;
         HUD_RECORD(scene, 8)->frame = 1 << 16;
-        setIndicatorSlotState((DrawingSceneStruct*)scene, 9, 1, 0x112, g_Scores.Inning / 10);
-        setIndicatorSlotState((DrawingSceneStruct*)scene, 8, 2, 0x112, g_Scores.Inning % 10);
-        setIndicatorSlotState((DrawingSceneStruct*)scene, 9, 4, 0x112, g_Scores.Inning / 10);
-        setIndicatorSlotState((DrawingSceneStruct*)scene, 8, 5, 0x112, g_Scores.Inning % 10);
+        setIndicatorSlotState((DrawingSceneStruct*)scene, 9, 1, US_JP(0x112, 0x10C), g_Scores.Inning / 10);
+        setIndicatorSlotState((DrawingSceneStruct*)scene, 8, 2, US_JP(0x112, 0x10C), g_Scores.Inning % 10);
+        setIndicatorSlotState((DrawingSceneStruct*)scene, 9, 4, US_JP(0x112, 0x10C), g_Scores.Inning / 10);
+        setIndicatorSlotState((DrawingSceneStruct*)scene, 8, 5, US_JP(0x112, 0x10C), g_Scores.Inning % 10);
     } else {
         HUD_RECORD(scene, 7)->frame = 2 << 16;
-        setIndicatorSlotState((DrawingSceneStruct*)scene, 7, 3, 0x112, g_Scores.Inning);
-        setIndicatorSlotState((DrawingSceneStruct*)scene, 7, 6, 0x112, g_Scores.Inning);
+        setIndicatorSlotState((DrawingSceneStruct*)scene, 7, 3, US_JP(0x112, 0x10C), g_Scores.Inning);
+        setIndicatorSlotState((DrawingSceneStruct*)scene, 7, 6, US_JP(0x112, 0x10C), g_Scores.Inning);
     }
 
     if (g_Scores.scores[0].total >= 10) {

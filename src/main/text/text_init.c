@@ -5,14 +5,17 @@
 extern u16 glyphRemapTable[];
 
 void initTextRendering(void) {
+#if VERSION >= VERSION_US
     u16* src;
     s32 i;
 
+#endif
     screenTextArray.textBanks[TEXT_BANK_MENUS_SHIFTED] = (TextBank*)screenTextArray.textBanks[TEXT_BANK_MENUS]->strings;
     screenTextArray.digitGlyphs = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings[1];
     screenTextArray.unk7F0 = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings[2];
     screenTextArray.unk7F8 = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings[6];
     screenTextArray.glyphBase = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings[5];
+#if VERSION >= VERSION_US
 
     src = screenTextArray.textBanks[TEXT_BANK_MENUS_SHIFTED]->strings[6];
     i = 0;
@@ -23,4 +26,5 @@ void initTextRendering(void) {
         glyphRemapTable[i] = src[i];
         i++;
     }
+#endif
 }

@@ -184,10 +184,10 @@ void fn_800542C4(u8 row, u8 activeRow, MenuScene* scene) {
     case 3:
         for (i = 0; i < 5; i++) {
             if (i == selection) {
-                rowRecord(scene, i, 0x10)->elementIndex = 0x108;
+                rowRecord(scene, i, 0x10)->elementIndex = US_JP(0x108, 0x104);
                 rowRecord(scene, i, 0x10)->playMode = UI_PLAY_FORWARD;
             } else if (i == previousSelection && row == activeRow) {
-                rowRecord(scene, i, 0x10)->elementIndex = 0x108;
+                rowRecord(scene, i, 0x10)->elementIndex = US_JP(0x108, 0x104);
                 rowRecord(scene, i, 0x10)->frame = 10 << 16;
                 rowRecord(scene, i, 0x10)->playMode = UI_PLAY_BACKWARD;
             }
@@ -281,22 +281,22 @@ extern struct {
 static inline void animateRowSelection(MenuScene* scene, u8 row, s8 selection) {
     switch (row) {
     case 1:
-        MENU_REC_AT(scene, 0xC, selection)->elementIndex = 0x107;
+        MENU_REC_AT(scene, 0xC, selection)->elementIndex = US_JP(0x107, 0x103);
         MENU_REC_AT(scene, 0xC, selection)->frame = 10 << 16;
         MENU_REC_AT(scene, 0xC, selection)->playMode = UI_PLAY_BACKWARD;
         break;
     case 2:
-        MENU_REC_AT(scene, 0xE, (selection ^ 1))->elementIndex = 0x107;
+        MENU_REC_AT(scene, 0xE, (selection ^ 1))->elementIndex = US_JP(0x107, 0x103);
         MENU_REC_AT(scene, 0xE, (selection ^ 1))->frame = 10 << 16;
         MENU_REC_AT(scene, 0xE, (selection ^ 1))->playMode = UI_PLAY_BACKWARD;
         break;
     case 3:
-        MENU_REC_AT(scene, 0x10, selection)->elementIndex = 0x109;
+        MENU_REC_AT(scene, 0x10, selection)->elementIndex = US_JP(0x109, 0x105);
         MENU_REC_AT(scene, 0x10, selection)->frame = 10 << 16;
         MENU_REC_AT(scene, 0x10, selection)->playMode = UI_PLAY_BACKWARD;
         break;
     case 4:
-        MENU_REC_AT(scene, 0x15, (selection ^ 1))->elementIndex = 0x107;
+        MENU_REC_AT(scene, 0x15, (selection ^ 1))->elementIndex = US_JP(0x107, 0x103);
         MENU_REC_AT(scene, 0x15, (selection ^ 1))->frame = 10 << 16;
         MENU_REC_AT(scene, 0x15, (selection ^ 1))->playMode = UI_PLAY_BACKWARD;
         break;

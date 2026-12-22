@@ -178,6 +178,12 @@ static MatchFileDescriptor TeamLogoFiles_characterSelect[13] = {
     { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER },
     { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER_JR },
 };
+#if VERSION <= VERSION_JP
+/* Unused. */
+static MatchFileDescriptor lbl_2_data_E54_GYQJ01[1] = {
+    { ASSET_TEX_MENU_SCREEN_BACKGROUNDS_TEAM_SETUP },
+};
+#endif
 static u8 lbl_2_data_E14[40] = {
     2, 5, 4, 3, 8, 3, 4, 5, 2, 6, 0, 1, 8, 6, 7, 1, 2, 0, 7, 4,
     4, 3, 1, 2, 5, 1, 2, 4, 6, 8, 7, 6, 8, 5, 3, 3, 5, 7, 4, 6,

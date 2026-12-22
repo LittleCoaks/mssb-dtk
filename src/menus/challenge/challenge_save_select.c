@@ -323,7 +323,11 @@ void fn_2_52690(void) {
                 } else if (cardCheck.unk52 == 4) {
                     B33(0xE) = 1;
                     lbl_2_bss_9E08 = 5;
+#if VERSION >= VERSION_US
                 } else if (cardCheck.unk52 == 1 || cardCheck.unk52 == 3) {
+#else
+                } else if (cardCheck.unk52 == 1) {
+#endif
                     B33(0x17) = 0x4B;
                     B33(0x16) = 100;
                     lbl_2_bss_9E08 = 0xF;

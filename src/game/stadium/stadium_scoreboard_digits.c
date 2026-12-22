@@ -11,7 +11,11 @@
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
 
+#if VERSION >= VERSION_US
 void animateScoreBoardCheck(void* texture, int subTexture);
+#else
+void animateScoreBoardCheck(void);
+#endif
 void fn_3_16E328(void);
 void fn_3_16E2FC(void* texture, int subTexture);
 void scoreboardDigits_draw(void);
@@ -47,6 +51,7 @@ static void* lbl_3_bss_D6E4;
 static u8 lbl_3_bss_D6E0;
 
 // .text:0x0016E338 size:0x6C mapped:0x807AD3CC
+#if VERSION >= VERSION_US
 void animateScoreBoardCheck(void* texture, int subTexture) {
     if (texture != NULL && (int)*(u16*)texture - 1 >= subTexture) {
         lbl_3_bss_D6E4 = texture;
@@ -56,6 +61,13 @@ void animateScoreBoardCheck(void* texture, int subTexture) {
         insertSceneTask(animateScoreBoard, 5);
     }
 }
+#else
+void animateScoreBoardCheck(void) {
+    lbl_3_bss_D6EC = FALSE;
+    memset(scoreboardDigitValues, 0, 0x18);
+    insertSceneTask(animateScoreBoard, 5);
+}
+#endif
 
 // .text:0x0016E328 size:0x10 mapped:0x807AD3BC
 void fn_3_16E328(void) {

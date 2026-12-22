@@ -88,6 +88,9 @@ static f32 lbl_3_bss_AF04_GYQJ01;
 static f32 lbl_3_bss_AF00;
 static s32 lbl_3_bss_AEFC;
 static s32 lbl_3_bss_AEF8;
+#if VERSION <= VERSION_JP
+static u8 lbl_3_bss_AEF8_GYQJ01;
+#endif
 static void* lbl_3_bss_AEF4;
 static s32 lbl_3_bss_AEF0;
 static f32 barrelLaunchX;
@@ -2566,6 +2569,12 @@ void fn_3_EE388(void) {
     } else if ((s32)(fabsInline(lbl_3_bss_AF04) / lbl_3_bss_AF04) != (s32)(fabsInline(lbl_3_bss_AF08) / lbl_3_bss_AF08)) {
         lbl_3_data_1BA6E = 1;
     }
+#if VERSION <= VERSION_JP
+    if (lbl_3_bss_AEF8_GYQJ01) {
+        memset(&lbl_3_data_1BA70, 0, sizeof(lbl_3_data_1BA70));
+        lbl_3_data_1BA6D = 1;
+    }
+#endif
 }
 
 // .text:0x000EE100 size:0x288 mapped:0x8072D194

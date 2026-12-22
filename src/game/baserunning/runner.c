@@ -2328,11 +2328,15 @@ int runnerAI_ballThrownDecision(int runnerIdx) {
     }
     direction = runner->runningDirectionCode;
     if (direction == RUNNER_MOVEMENT_FORWARDS && runner->percentTowardsNextBase > 0.8f) {
+#if VERSION >= VERSION_US
         runner->baseRunningTowards = nextBase;
+#endif
         return RUNNER_DIRECTION_REQUEST_NONE;
     }
     if (direction == RUNNER_MOVEMENT_BACKWARDS && runner->percentTowardsNextBase < 0.2f && g_Ball.ballZoneAwayFromHome <= BALL_ZONE_OF_MID) {
+#if VERSION >= VERSION_US
         runner->baseRunningTowards = currBase;
+#endif
         return RUNNER_DIRECTION_REQUEST_NONE;
     }
     thrownTo = g_FieldingLogic.locationThrownTo;

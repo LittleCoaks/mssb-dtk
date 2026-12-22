@@ -276,8 +276,13 @@ void selectStadiumScreen(void) {
         break;
 
     case 3:
+#if VERSION >= VERSION_US
         ss = lbl_803CBCD8;
-        if (ss[4] == 0 && gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
+        if (ss[4] == 0 && gameSetUpStep.currentCharacterSelectProcess[0] == 0)
+#else
+        if (gameSetUpStep.currentCharacterSelectProcess[0] == 0)
+#endif
+        {
             gameSetUpStep.screen = 3;
             menuControlVariables->currentState = 0xB;
         }
@@ -402,6 +407,7 @@ void selectStadiumScreen(void) {
 
     case 11:
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
+#if VERSION >= VERSION_US
             ss = lbl_803CBCD8;
 
             if (ss[4] != 0) {
@@ -410,6 +416,15 @@ void selectStadiumScreen(void) {
             if (gameSetUpStep.currentCharacterSelectProcess[0] != 0) {
                 break;
             }
+#else
+            if (gameSetUpStep.preventCursorMovement[0] != 0) {
+                break;
+            }
+            if (gameSetUpStep.preventCursorMovement[1] != 0) {
+                break;
+            }
+            ss = lbl_803CBCD8;
+#endif
             ss[1] = 0;
             ss[0] = 0;
             changeScreenVariables(MENU_SCREEN_TEAM_MANAGEMENT);
@@ -510,7 +525,10 @@ void stadiumSelectControls(u8 idx) {
     pad[2] = Static_Stats_Tables.controllerInputs[idx].processedInput;
 
     if (pad[2] & INPUT_BUTTON_LEFT) {
-        if (gameSetUpStep.currentCharacterSelectProcess[0] != 0x24) {
+#if VERSION >= VERSION_US
+        if (gameSetUpStep.currentCharacterSelectProcess[0] != 0x24)
+#endif
+        {
             v = menuCursors.stadium;
             v--;
             if (v < 0) {
@@ -521,7 +539,10 @@ void stadiumSelectControls(u8 idx) {
             cursorSndFx(INPUT_BUTTON_LEFT);
         }
     } else if (pad[2] & INPUT_BUTTON_RIGHT) {
-        if (gameSetUpStep.currentCharacterSelectProcess[0] != 0x24) {
+#if VERSION >= VERSION_US
+        if (gameSetUpStep.currentCharacterSelectProcess[0] != 0x24)
+#endif
+        {
             v = menuCursors.stadium;
             v++;
             if (v == 6) {

@@ -276,7 +276,9 @@ void selectSpriteRenderState(s32 idx) {
 
 void fn_800B2240(SpriteBufEntry* layer) {
     GDCurrentDL* dl = layer->rec;
+#if VERSION >= VERSION_US
     GXColor fogColor;
+#endif
     GXTexObj texObj;
     Mtx identity;
 
@@ -285,9 +287,13 @@ void fn_800B2240(SpriteBufEntry* layer) {
     GXSetZCompLoc(GX_TRUE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXSetCullMode(GX_CULL_NONE);
+#if VERSION >= VERSION_US
     /* GXSetFog sends only the high 24 bits to the BP fog color register. */
     fogColor.r = fogColor.g = fogColor.b = 0;
     GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, fogColor);
+#else
+    SetFogNone();
+#endif
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);

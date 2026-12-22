@@ -1552,7 +1552,9 @@ void minigameCharSelectUpdate(void) {
                     g_Minigame.selectSlots[i].onBottomControlInd = 0;
                 } else {
                     g_Minigame.selectSlots[i].onBottomControlInd = 1;
+#if VERSION >= VERSION_US
                     g_Minigame.selectSlots[i].charReadyInd = FALSE;
+#endif
                 }
             afterMove3:
                 if ((pad->newButtonInput & INPUT_BUTTON_X) && g_Minigame.selectSlots[i].onBottomControlInd == 0) {
@@ -1603,11 +1605,17 @@ void minigameCharSelectUpdate(void) {
                                         if (g_Minigame.selectSlots[k].charID >= 0) {
                                             if (g_Minigame.selectSlots[k].loadedCharID == CHAR_ID_NONE) {
                                                 g_Minigame.selectSlots[k].loadedHandedness = 1;
+#if VERSION <= VERSION_JP
+                                                break;
+#endif
                                             } else {
                                                 g_Minigame.selectSlots[k].charID = CHAR_ID_NONE;
                                                 g_Minigame.selectSlots[k].loadedCharID = CHAR_ID_NONE;
                                                 g_Minigame.charLoadPending[k] = 1;
                                                 g_Minigame.selectSlots[k].confirmedInd = FALSE;
+#if VERSION <= VERSION_JP
+                                                break;
+#endif
                                             }
                                         }
                                         g_Minigame.selectSlotState[k] = -1;
@@ -1709,9 +1717,11 @@ tail:
     if (g_d_GameSettings.exhibitionMatchInd != FALSE) {
         if (g_Minigame.charSelectState == 1 || (u8)(g_Minigame.charSelectState - 2) <= 2 || g_Minigame.charSelectState == 5) {
             if (g_GameLogic.framesInGameStatus_copy >= 30) {
+#if VERSION >= VERSION_US
                 for (i = 0; i < 4; i++) {
                     sel[i] = -1;
                 }
+#endif
                 for (i = 0; i < 4; i++) {
                     sel[i] = -1;
                     if (g_Minigame.selectSlotState[i] != 0 && (g_Controls[i].newButtonInput & INPUT_BUTTON_A)) {
@@ -2486,7 +2496,9 @@ void minigameEndSwitcher(void) {
         g_Minigame.difficultyUnlockedInd = 0;
         g_Minigame.grandPrixUnlockedInd = 0;
         g_Minigame.newRecordRank = 0;
+#if VERSION >= VERSION_US
         g_Minigame.grandPrixFinalHumanCount = 0;
+#endif
         if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
             awardMinigameCoins();
         } else if (g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE ||

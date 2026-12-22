@@ -16,6 +16,7 @@
 #include "main/system/system_state.h"
 
 enum {
+#if VERSION >= VERSION_US
     OPTIONS_SCREEN_ENTER = 0,
     OPTIONS_SCREEN_SETUP = 1,
     OPTIONS_SCREEN_WAIT_SETUP = 2,
@@ -23,6 +24,13 @@ enum {
     OPTIONS_SCREEN_EXIT = 4,
     OPTIONS_SCREEN_SAVE = 5,
     OPTIONS_SCREEN_SAVE_WAIT = 6,
+#else
+    OPTIONS_SCREEN_SETUP = 0,
+    OPTIONS_SCREEN_INPUT = 1,
+    OPTIONS_SCREEN_EXIT = 2,
+    OPTIONS_SCREEN_SAVE = 3,
+    OPTIONS_SCREEN_SAVE_WAIT = 4,
+#endif
 };
 
 enum {
@@ -85,15 +93,17 @@ static inline BOOL optionsDiffer(void) {
 // .text:0x00019D04 size:0x228 mapped:0x80658D98
 void optionsScreen(void) {
     switch (OPTIONS.screen) {
+#if VERSION >= VERSION_US
     case OPTIONS_SCREEN_ENTER:
         if (lbl_8037169C[0x13] == 0) {
             break;
         }
         OPTIONS.screen = OPTIONS_SCREEN_SETUP;
+#endif
     case OPTIONS_SCREEN_SETUP:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        menuCursors[2] = 0;
-        menuCursors[3] = 0;
+        menuCursors[US_JP(2, 3)] = 0;
+        menuCursors[US_JP(3, 4)] = 0;
         fn_2_96D20();
         updateCharacterSelectProcessCode(0, 0x59);
         OPTIONS.prevCursor = 0;
@@ -101,13 +111,15 @@ void optionsScreen(void) {
         OPTIONS.editing = FALSE;
         fn_2_19778();
         OPTIONS.musicWasOn = OPTIONS.music != 0;
-        OPTIONS.screen = OPTIONS_SCREEN_WAIT_SETUP;
+        OPTIONS.screen = US_JP(OPTIONS_SCREEN_WAIT_SETUP, OPTIONS_SCREEN_INPUT);
         break;
+#if VERSION >= VERSION_US
     case OPTIONS_SCREEN_WAIT_SETUP:
         if (gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
             OPTIONS.screen = OPTIONS_SCREEN_INPUT;
         }
         break;
+#endif
     case OPTIONS_SCREEN_INPUT:
         options_handleInput(Static_Stats_Tables.playerNumberByPort[0]);
         break;
@@ -137,7 +149,7 @@ void optionsScreen(void) {
     case OPTIONS_SCREEN_EXIT:
         if (gameSetUpStep.preventCursorMovement[0] == 0) {
             OPTIONS.exitRequested = TRUE;
-            OPTIONS.screen = OPTIONS_SCREEN_ENTER;
+            OPTIONS.screen = US_JP(OPTIONS_SCREEN_ENTER, OPTIONS_SCREEN_SETUP);
             menuNumber[0x26] = 1;
             changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         }
@@ -175,7 +187,9 @@ void options_handleInput(u8 port) {
             fn_2_194E8();
             updateCharacterSelectProcessCode(0, 0x5A);
             OPTIONS.screen = OPTIONS_SCREEN_EXIT;
+#if VERSION >= VERSION_US
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+#endif
             return;
         } else {
             if (optionsDiffer()) {

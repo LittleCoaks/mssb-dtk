@@ -1462,7 +1462,11 @@ void minigameHudCharSelectUpdate(void) {
         } else {
             HUD_RECORD_AT(scene, 18, i)->playMode = UI_PLAY_BACKWARD;
         }
+#if VERSION >= VERSION_US
         if (g_Minigame.selectSlots[i].charID < 0 || g_Minigame.selectSlots[i].charReadyInd == 0) {
+#else
+        if (g_Minigame.selectSlots[i].charID < 0) {
+#endif
             HUD_RECORD_AT(scene, 18, i)->flags &= ~UI_FLAG_VISIBLE;
         } else {
             HUD_RECORD_AT(scene, 18, i)->flags |= UI_FLAG_VISIBLE;
@@ -1484,7 +1488,11 @@ void minigameHudCharSelectUpdate(void) {
                 }
             }
         }
+#if VERSION >= VERSION_US
         if (active && characterStaticIndexes[g_Minigame.selectSlots[i].charID].variantGroup != 0 && g_Minigame.selectSlots[i].charReadyInd != 0) {
+#else
+        if (active && characterStaticIndexes[g_Minigame.selectSlots[i].charID].variantGroup != 0) {
+#endif
             HUD_RECORD_AT(scene, 30, i)->flags |= UI_FLAG_VISIBLE;
         } else {
             HUD_RECORD_AT(scene, 30, i)->flags &= ~UI_FLAG_VISIBLE;
@@ -1509,7 +1517,11 @@ void minigameHudCharSelectUpdate(void) {
             && ((g_d_GameSettings.exhibitionMatchInd != 0 && superstarUnlocked[g_Minigame.selectSlots[i].charID] != 0)
                 || (g_d_GameSettings.exhibitionMatchInd == 0
                     && g_Challenge.charIsSuperstar[g_Minigame.selectSlots[i].charID] != 0))
+#if VERSION >= VERSION_US
             && g_Minigame.selectSlots[i].charReadyInd != 0) {
+#else
+        ) {
+#endif
             HUD_RECORD_AT(scene, 34, i)->flags |= UI_FLAG_VISIBLE;
             HUD_RECORD_AT(scene, 34, i)->playMode = UI_PLAY_FORWARD;
             HUD_RECORD_AT(scene, 38, i)->playMode = UI_PLAY_FORWARD;

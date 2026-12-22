@@ -2645,22 +2645,22 @@ void fn_2_32F08(void *arg0, void *arg1) {
             text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x2E2);
             break;
         case 3:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x357);
+            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, US_JP(0x357, 0x35B));
             break;
         case 4:
             text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x2DE);
             break;
         case 5:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x312);
+            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, US_JP(0x312, 0x316));
             break;
         case 6:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x313);
+            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, US_JP(0x313, 0x317));
             break;
         case 7:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x314);
+            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, US_JP(0x314, 0x318));
             break;
         case 8:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x315);
+            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, US_JP(0x315, 0x319));
             break;
         }
         obj = SCENE_RECORD(arg0, arg1);
@@ -6496,26 +6496,26 @@ void fn_2_2A338(void *sceneArg, void *recordArg) {
         minLevel = starMissionRequirementsTable[WORK_S16(0x7706)][WORK_S16(0x7710)]._6[0];
         if (textAlt != -1 && (s8)character->inGameMissionTracker[WORK_S16(0x7710)].shownOnPauseMenu == FALSE) {
             if (challengeState->difficulty < minLevel) {
-                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, 0x1C6);
+                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_1) && challengeState->difficulty < 1) {
-                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, 0x1C6);
+                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_2) && challengeState->difficulty < 2) {
-                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, 0x1C6);
+                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) && challengeState->difficulty < 3) {
-                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, 0x1C6);
+                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else {
-                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, 0x1C5);
+                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, US_JP(0x1C5, 0x1B6));
             }
         } else if (textAlt != -1 && (s32)character->inGameMissionTracker[WORK_S16(0x7710)].shownOnPauseMenu == TRUE &&
                    character->inGameMissionTracker[WORK_S16(0x7710)].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED) {
             if (challengeState->difficulty < minLevel) {
-                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, 0x1C6);
+                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_1) && challengeState->difficulty < 1) {
-                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, 0x1C6);
+                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_2) && challengeState->difficulty < 2) {
-                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, 0x1C6);
+                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) && challengeState->difficulty < 3) {
-                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, 0x1C6);
+                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
             } else {
                 text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, textId);
             }
@@ -10725,7 +10725,7 @@ void fn_2_1D440(void) {
                             playMenuSound(0x37);
                             CHALLENGE_S16(0x43BC) = 999;
                         }
-                        largeMenuTable[0x160000 + 0x2933] = 1;
+                        largeMenuTable[0x160000 + US_JP(0x2933, 0x2932)] = 1;
                     } else if (held & INPUT_BUTTON_RIGHT) {
                         if (CHALLENGE_S16(0x43BC) < 999) {
                             playMenuSound(0x37);
@@ -10734,7 +10734,7 @@ void fn_2_1D440(void) {
                             playMenuSound(0x37);
                             CHALLENGE_S16(0x43BC) = 0;
                         }
-                        largeMenuTable[0x160000 + 0x2979] = 1;
+                        largeMenuTable[0x160000 + US_JP(0x2979, 0x2978)] = 1;
                     } else if (held & INPUT_TRIGGER_L) {
                         playMenuSound(0x37);
                         CHALLENGE_S16(0x43BC) = 0;

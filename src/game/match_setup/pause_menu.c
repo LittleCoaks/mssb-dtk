@@ -126,9 +126,11 @@ void match_checkForPause(void) {
     if (hugeAnimStruct.loadSlots[1].state != FALSE) {
         return;
     }
+#if VERSION >= VERSION_US
     if (hugeAnimStruct.loadSlots[2].state != FALSE) {
         return;
     }
+#endif
     if (g_d_GameSettings.exhibitionMatchInd == FALSE && animRelated[0xB3] != FALSE) {
         return;
     }
@@ -138,9 +140,11 @@ void match_checkForPause(void) {
     if (pauseControl.isPaused != FALSE) {
         return;
     }
+#if VERSION >= VERSION_US
     if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_WINDUP) {
         return;
     }
+#endif
 
     pauseControl._201 = 0;
     if (pauseControl._202[g_GameLogic.teamFielding] != 0) {

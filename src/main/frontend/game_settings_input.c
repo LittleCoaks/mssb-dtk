@@ -120,7 +120,7 @@ void gameSettingsControllerInputs(u8 port) {
             updateCharacterSelectProcessCode(0, 0x31);
             GS[0x35] = 0;
         } else {
-            ((u8 *)&Static_Stats_Tables)[0x48B0] = 1;
+            ((u8 *)&Static_Stats_Tables)[US_JP(0x48B0, 0x48AF)] = 1;
             lbl_803C5EE0.removeRequested = TRUE;
             stopMenuMusic();
             maybeLoadsGameSoundFiles();

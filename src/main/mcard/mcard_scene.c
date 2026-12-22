@@ -2537,7 +2537,11 @@ void fn_8004053C(void) {
         break;
     case 5:
         node->flag1D = 0;
+#if VERSION >= VERSION_US
         mcardCheckFile(node->chan, node->flag18, lbl_800E6910, lbl_802D4AE0[node->chan], node->mode1A ? FALSE : TRUE);
+#else
+        mcardCheckFile(node->chan, node->flag18, lbl_800E6910, lbl_802D4AE0[node->chan]);
+#endif
         node->step++;
         break;
     case 6:

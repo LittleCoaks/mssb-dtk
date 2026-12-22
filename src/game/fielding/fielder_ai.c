@@ -2352,10 +2352,13 @@ int fielderAIMakePlay(int targetRunner) {
         if (g_FieldingLogic.somethingForTryingTagOutTargetBase != strat) {
             g_FieldingLogic.somethingForTryingTagOutTargetBase = strat;
             if ((s16)strat == 9) {
+#if VERSION >= VERSION_US
                 if (g_FieldingLogic.throwWaitingInd != 0 &&
                     g_GameLogic.autoFielding[g_GameLogic.awayTeamBattingInd_battingTeam] == 0) {
                     g_FieldingLogic.somethingForTryingTagOutTargetBase = -1;
-                } else {
+                } else
+#endif
+                {
                     g_FieldingLogic.runnerChasingAfter = targetRunner;
                 }
             }

@@ -995,7 +995,9 @@ void playOverTransitionStuff(void) {
             g_Stats.replayPending = 2;
             transitionToReplay();
         }
+#if VERSION >= VERSION_US
         Set_803cb848(1);
+#endif
     }
 }
 

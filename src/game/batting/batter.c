@@ -1579,7 +1579,9 @@ void calculateHorizontalPower(void) {
             g_UnkSound_32718.hudPopupCode = 2;
         } else {
             g_Ball.Hit_VerticalAngle = RandomInt_Game_Range(bOD_hitVertAngleRanges[0][0], bOD_hitVertAngleRanges[0][1]);
+#if VERSION >= VERSION_US
             power *= 0.7f;
+#endif
         }
     }
 

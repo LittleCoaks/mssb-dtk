@@ -95,7 +95,12 @@ extern u8 lbl_3_data_10F88[];
 extern u8 lbl_3_data_11008[];
 extern MarioCrowdSeat lbl_3_data_11048[32];
 extern MarioCrowdSeat lbl_3_data_11108[16];
+#if VERSION >= VERSION_US
 extern void animateScoreBoardCheck(void* file, int arg);
+#else
+extern void animateScoreBoardCheck(void);
+extern void fn_3_16E2FC(void* texture, int subTexture);
+#endif
 
 static const Vec crowdFacing = {0.0f, 0.0f, 1.0f};
 
@@ -131,7 +136,12 @@ void loadMarioStadium(void** files) {
     processStadiumFileObjects(marioStadiumInputArray, 9, (u8*)files, ids);
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES &&
         g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
+#if VERSION >= VERSION_US
         animateScoreBoardCheck(files[0], 0xB);
+#else
+        fn_3_16E2FC(files[0], 0xB);
+        animateScoreBoardCheck();
+#endif
     }
 
     tree = marioStadiumTrees;
