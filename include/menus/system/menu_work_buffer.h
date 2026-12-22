@@ -32,7 +32,7 @@ enum {
 enum {
     ENTRY_STATE_NONE = -1,
     ENTRY_STATE_INIT = 0,
-    ENTRY_STATE_INIT_UNUSED = 1,
+    ENTRY_STATE_INIT_UNUSED = 1, // a no-op in every switch; nothing sets it
     ENTRY_STATE_SHOW = 2,
     ENTRY_STATE_SHOWING = 3,
     ENTRY_STATE_SHOWING_END = 4, // the last step of showing, in the few entries that have one

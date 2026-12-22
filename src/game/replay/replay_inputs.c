@@ -157,7 +157,7 @@ void replaceGameStructs_postReplay(int resetCameraInd) {
     g_Stats_s* stats = &g_Stats;
 
     stats->replayInd = 0;
-    stats->replayPending = 0;
+    stats->replayPending = REPLAY_PENDING_NONE;
     memcpy(&g_GameLogic, &g_ReplayCopies.gameLogic, sizeof(g_GameLogic));
     memcpy(&g_BallsStrikesOuts, &g_ReplayCopies.ballsStrikesOuts, sizeof(g_BallsStrikesOuts));
     memcpy(&g_Scores, &g_ReplayCopies.scores, sizeof(g_Scores));

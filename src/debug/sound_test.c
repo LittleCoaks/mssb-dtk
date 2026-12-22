@@ -523,7 +523,7 @@ void sndTestVoiceScreen(void) {
 
 // .text:0x0000BF34 size:0x7C
 s32 sndTestStartFx(s16 fxid) {
-    SND_VOICEID voice = sndFXStartEx(fxid, 0x7F, 0x3F, 0);
+    SND_VOICEID voice = sndFXStartEx(fxid, 0x7F, SOUND_PAN_CENTER, 0);
 
     OSReport("sndFXReverb was %s.\n", sndFXCtrl(voice, SND_MIDICTRL_REVERB, getFxReverbLevel()) ? "succeed" : "failed");
     return voice;

@@ -452,7 +452,7 @@ void mainMenuScreen(void) {
 
 // miniGameStadiumIndicator value for the practice stadium variant (0 game, 1 minigame, 2 practice: stadium_viewer.h).
 #define STADIUM_VARIANT_PRACTICE 2
-#define playMenuSfx(id) sndFXStartEx(id, menuFxVolumes[(id) - MENU_SFX_CURSOR], 0x3F, 0)
+#define playMenuSfx(id) sndFXStartEx(id, menuFxVolumes[(id) - MENU_SFX_CURSOR], SOUND_PAN_CENTER, 0)
 
 #if VERSION >= VERSION_US
 static inline void selectMode(void) {

@@ -1723,7 +1723,7 @@ void minigameCharSelectUpdate(void) {
     }
     if (g_d_GameSettings.exhibitionMatchInd != FALSE) {
         if (g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_OPPONENT_COUNT || (u8)(g_Minigame.charSelectState - MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS) <= MINIGAME_CHAR_SELECT_STATE_OPPONENT_STRENGTH - MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS || g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_DIFFICULTY) {
-            if (g_GameLogic.framesInGameStatus_copy >= 30) {
+            if (g_GameLogic.framesInGameStatus_copy >= MINIGAME_INPUT_DELAY_FRAMES) {
 #if VERSION >= VERSION_US
                 for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                     sel[i] = -1;

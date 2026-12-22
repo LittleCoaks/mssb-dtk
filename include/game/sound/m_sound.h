@@ -4,8 +4,6 @@
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
 
-// Pan value for a sound effect in the middle.
-#define SOUND_PAN_CENTER 0x3F
 
 // What soundControl plays, by the moment that asks for it. Up to 0x12 they index crowdSequenceTable.
 typedef enum MUSIC_TRACK {

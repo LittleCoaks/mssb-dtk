@@ -7616,13 +7616,13 @@ s16 menuMessage_step(void) {
             confirmed = FALSE;
             if (g_PadInput[menuWork->activePort].rep & PAD_BUTTON_UP) {
                 menuWork->choice = (menuWork->choice + 1) % 2;
-                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             } else if (g_PadInput[menuWork->activePort].rep & PAD_BUTTON_DOWN) {
                 menuWork->choice = (menuWork->choice + 1) % 2;
-                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
             if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_A) {
-                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
                 confirmed = TRUE;
             } else if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_B) {
                 if (menuWork->choice == 0) {
@@ -7630,7 +7630,7 @@ s16 menuMessage_step(void) {
                 } else {
                     confirmed = TRUE;
                 }
-                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
             }
             if (confirmed) {
                 menuWork->_196FCA[1] = 0;
@@ -7644,13 +7644,13 @@ s16 menuMessage_step(void) {
             confirmed = FALSE;
             if (g_PadInput[menuWork->activePort].rep & PAD_BUTTON_UP) {
                 menuWork->choice = (menuWork->choice + 2) % 3;
-                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             } else if (g_PadInput[menuWork->activePort].rep & PAD_BUTTON_DOWN) {
                 menuWork->choice = (menuWork->choice + 1) % 3;
-                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
             if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_A) {
-                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
                 confirmed = TRUE;
             } else if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_B) {
                 if (menuWork->choice == 0 || menuWork->choice == 1) {
@@ -7658,7 +7658,7 @@ s16 menuMessage_step(void) {
                 } else {
                     confirmed = TRUE;
                 }
-                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
             }
             if (confirmed) {
                 menuWork->_196FCA[1] = 0;

@@ -314,7 +314,7 @@ void battingOrderProcessInputs(MenuScene* scene, s32 port) {
                 inMemRoster[port][selection].stats.BattingStance = stance % 2;
                 inMemRoster[port][selection].stats.FieldingArm = stance / 2;
                 TEAM_MANAGEMENT_RECORD_C(scene, 0xAC, selection + port * PLAYERS_PER_TEAM)->frame = stance << 16;
-                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
             g_TeamManagement.stanceChangeRequested[port] = FALSE;
         }
@@ -326,7 +326,7 @@ void battingOrderProcessInputs(MenuScene* scene, s32 port) {
                 transferStatsToInMemRoster((u8)port);
                 playMenuInputSound(INPUT_TRIGGER_L);
             } else {
-                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, 0);
             }
             if (g_TeamManagement.teamManagement_cursorPos[port] != 0 &&
                 g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
@@ -572,9 +572,9 @@ void teamManagementGraphics_battingOrderScreen(MenuScene* scene) {
                 } else if (flag < requiredFlags) {
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x13D, flag + player * SCOUT_FLAGS_PER_CHARACTER)->playMode = UI_PLAY_FORWARD;
                     if (g_d_GameSettings.activeRel == ACTIVE_REL_GAME) {
-                        sndFXStartEx(TM_SOUND_SCOUT_FLAG, 0x7F, 0x3F, 0);
+                        sndFXStartEx(TM_SOUND_SCOUT_FLAG, 0x7F, SOUND_PAN_CENTER, 0);
                     } else {
-                        sndFXStartEx(TM_SOUND_SCOUT_FLAG_MENU, 0x7F, 0x3F, 0);
+                        sndFXStartEx(TM_SOUND_SCOUT_FLAG_MENU, 0x7F, SOUND_PAN_CENTER, 0);
                     }
                 } else if (flag >= requiredFlags) {
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x13D, flag + player * SCOUT_FLAGS_PER_CHARACTER)->flags &= ~UI_FLAG_VISIBLE;
@@ -1971,9 +1971,9 @@ static inline void teamManagementShowScoutFlags(MenuScene* scene) {
         }
         if ((u8)playedFlag != 0) {
             if (g_d_GameSettings.activeRel == ACTIVE_REL_GAME) {
-                sndFXStartEx(TM_SOUND_SCOUT_FLAG, 0x7F, 0x3F, 0);
+                sndFXStartEx(TM_SOUND_SCOUT_FLAG, 0x7F, SOUND_PAN_CENTER, 0);
             } else {
-                sndFXStartEx(TM_SOUND_SCOUT_FLAG_MENU, 0x7F, 0x3F, 0);
+                sndFXStartEx(TM_SOUND_SCOUT_FLAG_MENU, 0x7F, SOUND_PAN_CENTER, 0);
             }
         }
         makeCursorUnmovable(0);

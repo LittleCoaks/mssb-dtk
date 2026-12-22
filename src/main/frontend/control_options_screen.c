@@ -106,7 +106,7 @@ void controlOptionsScreen(u8 port) {
             if (inputs.newInput & INPUT_BUTTON_B) {
                 playMenuInputSound(0x200);
             } else {
-                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
         }
     }

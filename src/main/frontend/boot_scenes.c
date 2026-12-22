@@ -621,7 +621,7 @@ void titleScreenUITask(void) {
                 }
             }
             scene->step = TITLE_STEP_START;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (sndFXCheck(scene->titleVoice) == SND_ID_ERROR) {
             if (attractPlaysDemoNext != 0) {
                 scene->step = TITLE_STEP_DEMO;

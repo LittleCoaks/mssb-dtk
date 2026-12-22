@@ -309,7 +309,7 @@ void captainSelectLoad_applyVisibleActorAnims(ActorObjectTable *table) {
 
     for (i = 0; (u16)i < table->count; i++) {
         CharacterModel *obj = hugeAnimStruct.objectPtrs[(u16)i];
-        if (obj != NULL && obj->drawMode != HUGE_ANIM_DRAW_OFF) {
+        if (obj != NULL && obj->drawMode != DRAW_MODE_HIDDEN) {
             ActorObjectEntry *e = &table->entries[(u16)i];
             u8 bp;
             if (e->actor != NULL) {

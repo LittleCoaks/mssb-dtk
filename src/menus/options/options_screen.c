@@ -172,7 +172,7 @@ void options_handleInput(u8 port) {
             optionsWork.editing = TRUE;
         }
         updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_TOGGLE_EDIT);
-        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[MENU_SFX_CONFIRM - MENU_SFX_CURSOR], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[MENU_SFX_CONFIRM - MENU_SFX_CURSOR], SOUND_PAN_CENTER, 0);
     } else if (input.newInput & INPUT_BUTTON_B) {
         if (optionsWork.editing != FALSE) {
             optionsWork.editing = FALSE;
@@ -183,7 +183,7 @@ void options_handleInput(u8 port) {
             updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_CLOSE);
             optionsWork.screen = OPTIONS_SCREEN_EXIT;
 #if VERSION >= VERSION_US
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[MENU_SFX_CANCEL - MENU_SFX_CURSOR], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[MENU_SFX_CANCEL - MENU_SFX_CURSOR], SOUND_PAN_CENTER, 0);
 #endif
             return;
         } else {
@@ -194,7 +194,7 @@ void options_handleInput(u8 port) {
                 optionsWork.screen = OPTIONS_SCREEN_EXIT;
             }
         }
-        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[MENU_SFX_CANCEL - MENU_SFX_CURSOR], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[MENU_SFX_CANCEL - MENU_SFX_CURSOR], SOUND_PAN_CENTER, 0);
     } else if (input.processedInput & INPUT_BUTTON_UP) {
         if (optionsWork.editing == FALSE) {
             optionsWork.prevCursor = optionsWork.cursor;
@@ -205,7 +205,7 @@ void options_handleInput(u8 port) {
                 optionsWork.cursor--;
             }
             updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_MOVE);
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
     } else if (input.processedInput & INPUT_BUTTON_DOWN) {
         if (optionsWork.editing == FALSE) {
@@ -217,7 +217,7 @@ void options_handleInput(u8 port) {
                 optionsWork.cursor = optionsWork.cursor + 1;
             }
             updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_MOVE);
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
     } else if (input.newInput & INPUT_BUTTON_LEFT) {
         if (optionsWork.editing != FALSE) {
@@ -246,7 +246,7 @@ void options_handleInput(u8 port) {
             if (changed) {
                 updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_MOVE);
             }
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
     } else if (input.newInput & INPUT_BUTTON_RIGHT) {
         if (optionsWork.editing != FALSE) {
@@ -289,7 +289,7 @@ void options_handleInput(u8 port) {
             if (changed) {
                 updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_MOVE);
             }
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
     }
 }

@@ -1039,19 +1039,19 @@ void dictionaryScreen(void) {
         if (g_PadInput[menuWork->activePort].rep == PAD_BUTTON_LEFT) {
             menuWork->prevDictionaryCategory = menuWork->dictionaryCategory;
             menuWork->dictionaryCategory = (menuWork->dictionaryCategory + DICTIONARY_CATEGORY_COUNT - 1) % DICTIONARY_CATEGORY_COUNT;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         } else if (g_PadInput[menuWork->activePort].rep == PAD_BUTTON_RIGHT) {
             menuWork->prevDictionaryCategory = menuWork->dictionaryCategory;
             menuWork->dictionaryCategory = (menuWork->dictionaryCategory + 1) % DICTIONARY_CATEGORY_COUNT;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
         buttons = g_PadInput[menuWork->activePort].trg;
         if (buttons & PAD_BUTTON_A) {
             menuControlVariables->currentState = DICTIONARY_STEP_CONFIRM_CATEGORY;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (buttons & PAD_BUTTON_B) {
             menuControlVariables->currentState = DICTIONARY_STEP_CANCEL;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         }
         break;
 
@@ -1108,7 +1108,7 @@ void dictionaryScreen(void) {
             menuWork->listFirstEntry = dictionaryCategoryFirstEntries[menuWork->dictionaryCategory];
             menuWork->listCursorRow = 0;
             menuWork->dictionaryPage = 0;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             largeMenuTable->flags[MENU_REQUEST_RELOAD][DICTIONARY_GROUP_PAGE_COUNTER] = 1;
             menuControlVariables->currentState = DICTIONARY_STEP_ENTRY_CHANGED;
         } else if (g_PadInput[menuWork->activePort].rep == PAD_BUTTON_RIGHT) {
@@ -1119,7 +1119,7 @@ void dictionaryScreen(void) {
             menuWork->listFirstEntry = dictionaryCategoryFirstEntries[menuWork->dictionaryCategory];
             menuWork->listCursorRow = 0;
             menuWork->dictionaryPage = 0;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             largeMenuTable->flags[MENU_REQUEST_RELOAD][DICTIONARY_GROUP_PAGE_COUNTER] = 1;
             menuControlVariables->currentState = DICTIONARY_STEP_ENTRY_CHANGED;
         } else if (g_PadInput[menuWork->activePort].rep == PAD_BUTTON_UP || g_PadInput[menuWork->activePort].rep == PAD_BUTTON_DOWN) {
@@ -1134,11 +1134,11 @@ void dictionaryScreen(void) {
             buttons = g_PadInput[menuWork->activePort].trg;
             if ((buttons & PAD_BUTTON_A) && (pageCount = dictionaryEntryPageCounts[menuWork->listCursorRow + menuWork->listFirstEntry]) >= 2) {
                 menuWork->dictionaryPage = ((s8)menuWork->dictionaryPage + 1) % pageCount;
-                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
                 largeMenuTable->flags[MENU_REQUEST_REFRESH][DICTIONARY_GROUP_PAGE_COUNTER] = 1;
             } else if (buttons & PAD_BUTTON_B) {
                 menuControlVariables->currentState = DICTIONARY_STEP_CLOSE_LIST;
-                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
             }
         }
         break;

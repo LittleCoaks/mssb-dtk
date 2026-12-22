@@ -2818,7 +2818,7 @@ static inline void updateRecordGridCursor(void) {
         } else if (menuWork->gridColumn < 0) {
             menuWork->gridColumn = RECORDS_GRID_COLUMNS - 1;
         }
-        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     } else if (buttons & INPUT_BUTTON_RIGHT) {
         menuWork->gridColumn++;
         if (menuWork->gridColumn == RECORDS_GRID_COLUMNS - 1 &&
@@ -2827,7 +2827,7 @@ static inline void updateRecordGridCursor(void) {
         } else if (menuWork->gridColumn > RECORDS_GRID_COLUMNS - 1) {
             menuWork->gridColumn = 0;
         }
-        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     }
     buttons = RECORD_PAD.rep;
     if (buttons & INPUT_BUTTON_UP) {
@@ -2838,7 +2838,7 @@ static inline void updateRecordGridCursor(void) {
         } else if (menuWork->gridRow < 0) {
             menuWork->gridRow = RECORDS_GRID_ROWS - 1;
         }
-        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     } else if (buttons & INPUT_BUTTON_DOWN) {
         menuWork->gridRow++;
         if (menuWork->gridRow == RECORDS_GRID_ROWS - 1 &&
@@ -2847,7 +2847,7 @@ static inline void updateRecordGridCursor(void) {
         } else if (menuWork->gridRow > RECORDS_GRID_ROWS - 1) {
             menuWork->gridRow = 0;
         }
-        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     }
     menuWork->gridCharacter =
         recordsGridToRecordsCharacter[menuWork->gridColumn + menuWork->gridRow * RECORDS_GRID_COLUMNS];
@@ -3049,19 +3049,19 @@ void records_menuTask(void) {
         if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
             cursor = menuWork->listFirstEntry;
             menuWork->listFirstEntry = (cursor + RECORDS_OPTION_COUNT - 1) % RECORDS_OPTION_COUNT;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
             cursor = menuWork->listFirstEntry;
             menuWork->listFirstEntry = (cursor + 1) % RECORDS_OPTION_COUNT;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
 
         if (RECORD_PAD.trg & INPUT_BUTTON_A) {
             menuControlPtr->sceneState = RECORDS_MENU_HIDE;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             menuControlPtr->sceneState = RECORDS_MENU_LEAVE;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         }
         break;
     }
@@ -3234,17 +3234,17 @@ void records_trophyPageTask(void) {
             menuControlPtr->sceneState = RECORDS_TROPHIES_FLIP_PAGE;
             largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][RECORDS_GROUP_TITLE] = TRUE;
             largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_TROPHIES] = TRUE;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (buttons & INPUT_TRIGGER_R) {
             menuWork->page = RECORDS_PAGE_SUPERSTARS;
             menuControlPtr->sceneState = RECORDS_TROPHIES_FLIP_PAGE;
             largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][RECORDS_GROUP_TITLE] = TRUE;
             largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_TROPHIES] = TRUE;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (buttons & INPUT_BUTTON_B) {
             menuWork->listFirstEntry = 0;
             menuControlPtr->sceneState = RECORDS_TROPHIES_OPEN_POPUP;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         }
         break;
 
@@ -3276,10 +3276,10 @@ void records_trophyPageTask(void) {
     case RECORDS_TROPHIES_SELECT_PAGE:
         if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
             menuWork->listFirstEntry = (menuWork->listFirstEntry + RECORDS_OPTION_COUNT - 1) % RECORDS_OPTION_COUNT;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
             menuWork->listFirstEntry = (menuWork->listFirstEntry + 1) % RECORDS_OPTION_COUNT;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
 
         if (RECORD_PAD.trg & INPUT_BUTTON_A) {
@@ -3288,10 +3288,10 @@ void records_trophyPageTask(void) {
             } else {
                 menuControlPtr->sceneState = RECORDS_TROPHIES_HIDE;
             }
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             menuControlPtr->sceneState = RECORDS_TROPHIES_LEAVE;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         }
         break;
 
@@ -3419,17 +3419,17 @@ void records_superstarPageTask(void) {
             menuControlPtr->sceneState = RECORDS_SUPERSTARS_FLIP_PAGE;
             largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_SUPERSTARS] = TRUE;
             largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][RECORDS_GROUP_TITLE] = TRUE;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (buttons & INPUT_TRIGGER_R) {
             largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_SUPERSTARS] = TRUE;
             menuWork->page = RECORDS_PAGE_TROPHIES;
             menuControlPtr->sceneState = RECORDS_SUPERSTARS_FLIP_PAGE;
             largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][RECORDS_GROUP_TITLE] = TRUE;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (buttons & INPUT_BUTTON_B) {
             menuWork->listFirstEntry = 0;
             menuControlPtr->sceneState = RECORDS_SUPERSTARS_OPEN_POPUP;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         }
         break;
 
@@ -3463,10 +3463,10 @@ void records_superstarPageTask(void) {
     case RECORDS_SUPERSTARS_SELECT_PAGE:
         if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
             menuWork->listFirstEntry = (menuWork->listFirstEntry + RECORDS_OPTION_COUNT - 1) % RECORDS_OPTION_COUNT;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
             menuWork->listFirstEntry = (menuWork->listFirstEntry + 1) % RECORDS_OPTION_COUNT;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
 
         if (RECORD_PAD.trg & INPUT_BUTTON_A) {
@@ -3475,10 +3475,10 @@ void records_superstarPageTask(void) {
             } else {
                 menuControlPtr->sceneState = RECORDS_SUPERSTARS_HIDE;
             }
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             menuControlPtr->sceneState = RECORDS_SUPERSTARS_LEAVE;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         }
         break;
 
@@ -3566,7 +3566,7 @@ void records_toyFieldPageTask(void) {
         if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             menuWork->listFirstEntry = 0;
             menuControlPtr->sceneState = RECORDS_TOY_FIELD_OPEN_POPUP;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         }
         break;
 
@@ -3585,10 +3585,10 @@ void records_toyFieldPageTask(void) {
     case RECORDS_TOY_FIELD_SELECT_PAGE:
         if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
             menuWork->listFirstEntry = (menuWork->listFirstEntry + RECORDS_OPTION_COUNT - 1) % RECORDS_OPTION_COUNT;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
             menuWork->listFirstEntry = (menuWork->listFirstEntry + 1) % RECORDS_OPTION_COUNT;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
 
         if (RECORD_PAD.trg & INPUT_BUTTON_A) {
@@ -3597,10 +3597,10 @@ void records_toyFieldPageTask(void) {
             } else {
                 menuControlPtr->sceneState = RECORDS_TOY_FIELD_HIDE;
             }
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             menuControlPtr->sceneState = RECORDS_TOY_FIELD_LEAVE;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         }
         break;
 
@@ -3697,27 +3697,27 @@ void records_grandPrixMedalPageTask(void) {
             menuControlPtr->sceneState = RECORDS_GRAND_PRIX_FLIP_PAGE;
             largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][RECORDS_GROUP_TITLE] = TRUE;
             largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_GRAND_PRIX] = TRUE;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (buttons & INPUT_TRIGGER_R) {
             menuWork->page = RECORDS_PAGE_MINIGAMES;
             menuControlPtr->sceneState = RECORDS_GRAND_PRIX_FLIP_PAGE;
             largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][RECORDS_GROUP_TITLE] = TRUE;
             largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_GRAND_PRIX] = TRUE;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (buttons & INPUT_BUTTON_A) {
             if ((s32)savedRecords->grandPrixBest[menuWork->gridCharacter].points > 0) {
                 largeMenuTable->timer = 10;
                 largeMenuTable->flags[MENU_REQUEST_SHOW][RECORDS_GROUP_GRAND_PRIX_WINDOW] = TRUE;
                 copySelectedRecord();
                 menuControlPtr->sceneState = RECORDS_GRAND_PRIX_WAIT_WINDOW;
-                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
             } else {
-                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, 0);
             }
         } else if (buttons & INPUT_BUTTON_B) {
             menuWork->listFirstEntry = 0;
             menuControlPtr->sceneState = RECORDS_GRAND_PRIX_OPEN_POPUP;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         }
         break;
     case RECORDS_GRAND_PRIX_FLIP_PAGE:
@@ -3742,10 +3742,10 @@ void records_grandPrixMedalPageTask(void) {
         buttons = RECORD_PAD.rep;
         if (buttons & INPUT_BUTTON_UP) {
             menuWork->listFirstEntry = (menuWork->listFirstEntry + RECORDS_OPTION_COUNT - 1) % RECORDS_OPTION_COUNT;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         } else if (buttons & INPUT_BUTTON_DOWN) {
             menuWork->listFirstEntry = (menuWork->listFirstEntry + 1) % RECORDS_OPTION_COUNT;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
         buttons = RECORD_PAD.trg;
         if (buttons & INPUT_BUTTON_A) {
@@ -3754,10 +3754,10 @@ void records_grandPrixMedalPageTask(void) {
             } else {
                 menuControlPtr->sceneState = RECORDS_GRAND_PRIX_HIDE;
             }
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (buttons & INPUT_BUTTON_B) {
             menuControlPtr->sceneState = RECORDS_GRAND_PRIX_LEAVE;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         }
         break;
     case RECORDS_GRAND_PRIX_HIDE:
@@ -3808,12 +3808,12 @@ void records_grandPrixMedalPageTask(void) {
             largeMenuTable->timer = 4;
             largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_GRAND_PRIX_WINDOW] = TRUE;
             menuControlPtr->sceneState = RECORDS_GRAND_PRIX_WAIT_WINDOW_CLOSED;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (buttons & INPUT_BUTTON_B) {
             largeMenuTable->timer = 4;
             largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_GRAND_PRIX_WINDOW] = TRUE;
             menuControlPtr->sceneState = RECORDS_GRAND_PRIX_WAIT_WINDOW_CLOSED;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         }
         break;
     case RECORDS_GRAND_PRIX_WAIT_WINDOW_CLOSED:
@@ -3867,28 +3867,28 @@ void records_minigamePageTask(void) {
                 (-1 + menuWork->listEntryCount + menuWork->listCursorRow) % menuWork->listEntryCount;
             largeMenuTable->flags[MENU_REQUEST_REFRESH][RECORDS_GROUP_MINIGAMES] = TRUE;
             largeMenuTable->flags[MENU_REQUEST_REFRESH][RECORDS_GROUP_MINIGAME_TABS] = TRUE;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             menuControlPtr->sceneState = RECORDS_MINIGAMES_TAB_CHANGED;
         } else if (RECORD_PAD.rep & INPUT_BUTTON_RIGHT) {
             menuWork->listCursorRow = (menuWork->listCursorRow + 1) % menuWork->listEntryCount;
             largeMenuTable->flags[MENU_REQUEST_REFRESH][RECORDS_GROUP_MINIGAMES] = TRUE;
             largeMenuTable->flags[MENU_REQUEST_REFRESH][RECORDS_GROUP_MINIGAME_TABS] = TRUE;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             menuControlPtr->sceneState = RECORDS_MINIGAMES_TAB_CHANGED;
         } else if (RECORD_PAD.trg & INPUT_TRIGGER_L) {
             menuWork->page = RECORDS_PAGE_GRAND_PRIX;
             menuControlPtr->sceneState = RECORDS_MINIGAMES_FLIP_PAGE;
             largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][RECORDS_GROUP_TITLE] = TRUE;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (RECORD_PAD.trg & INPUT_TRIGGER_R) {
             menuWork->page = RECORDS_PAGE_GRAND_PRIX;
             menuControlPtr->sceneState = RECORDS_MINIGAMES_FLIP_PAGE;
             largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][RECORDS_GROUP_TITLE] = TRUE;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             menuWork->listFirstEntry = 0;
             menuControlPtr->sceneState = RECORDS_MINIGAMES_OPEN_POPUP;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         }
         break;
 
@@ -3926,10 +3926,10 @@ void records_minigamePageTask(void) {
     case RECORDS_MINIGAMES_SELECT_PAGE:
         if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
             menuWork->listFirstEntry = (menuWork->listFirstEntry + RECORDS_OPTION_COUNT - 1) % RECORDS_OPTION_COUNT;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
             menuWork->listFirstEntry = (menuWork->listFirstEntry + 1) % RECORDS_OPTION_COUNT;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
 
         if (RECORD_PAD.trg & INPUT_BUTTON_A) {
@@ -3938,10 +3938,10 @@ void records_minigamePageTask(void) {
             } else {
                 menuControlPtr->sceneState = RECORDS_MINIGAMES_HIDE;
             }
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             menuControlPtr->sceneState = RECORDS_MINIGAMES_LEAVE;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         }
         break;
 
@@ -4087,15 +4087,15 @@ void records_mvpPageTask(void) {
         if (buttons & INPUT_BUTTON_A) {
             if (status->wasMvp[recordsCharacterToCharID[menuWork->gridCharacter]] != 0) {
                 largeMenuTable->timer = RECORDS_WAIT_FRAMES;
-                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
                 menuControlPtr->sceneState = RECORDS_MVPS_OPEN_PROFILE;
             } else {
-                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, 0);
             }
         } else if (buttons & INPUT_BUTTON_B) {
             menuWork->listFirstEntry = 0;
             menuControlPtr->sceneState = RECORDS_MVPS_OPEN_POPUP;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         }
         break;
     case RECORDS_MVPS_OPEN_POPUP:
@@ -4110,10 +4110,10 @@ void records_mvpPageTask(void) {
         buttons = RECORD_PAD.rep;
         if (buttons & INPUT_BUTTON_UP) {
             menuWork->listFirstEntry = (menuWork->listFirstEntry + RECORDS_OPTION_COUNT - 1) % RECORDS_OPTION_COUNT;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         } else if (buttons & INPUT_BUTTON_DOWN) {
             menuWork->listFirstEntry = (menuWork->listFirstEntry + 1) % RECORDS_OPTION_COUNT;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
         buttons = RECORD_PAD.trg;
         if (buttons & INPUT_BUTTON_A) {
@@ -4122,10 +4122,10 @@ void records_mvpPageTask(void) {
             } else {
                 menuControlPtr->sceneState = RECORDS_MVPS_HIDE;
             }
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (buttons & INPUT_BUTTON_B) {
             menuControlPtr->sceneState = RECORDS_MVPS_LEAVE;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         }
         break;
     case RECORDS_MVPS_HIDE:
@@ -4198,13 +4198,13 @@ void records_mvpPageTask(void) {
             largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MVP_PROFILE] = TRUE;
             mapActor_setState(0, 0x12);
             menuControlPtr->sceneState = RECORDS_MVPS_WAIT_PROFILE_HIDDEN;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (buttons & INPUT_BUTTON_B) {
             largeMenuTable->timer = RECORDS_PROFILE_FADE_FRAMES;
             largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MVP_PROFILE] = TRUE;
             mapActor_setState(0, 0x12);
             menuControlPtr->sceneState = RECORDS_MVPS_WAIT_PROFILE_HIDDEN;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         }
         break;
     case RECORDS_MVPS_WAIT_PROFILE_HIDDEN:

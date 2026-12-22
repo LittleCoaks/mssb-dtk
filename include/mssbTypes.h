@@ -95,6 +95,9 @@ typedef enum _CHAR_ID {
 #define NUM_CAPTAINS        12
 #define CHAR_STATS_PER_ROW 9 // characterStats is [NUM_CHOOSABLE_CHARACTERS / 9][9], indexed [charID / 9][charID % 9]
 
+// The pan argument of sndFXStartEx: 0 is left, 0x7F right.
+#define SOUND_PAN_CENTER 0x3F
+
 /* Challenge mode */
 #define CHALLENGE_CAPTAIN_COUNT 6    // CHALLENGE_CAPTAIN_MARIO to CHALLENGE_CAPTAIN_BOWSER
 #define CHALLENGE_DIFFICULTY_COUNT 4 // the four difficulties, 0 to 3
@@ -377,7 +380,7 @@ typedef enum _STADIUM_ID {
     STADIUM_ID_TOY_FIELD,
     NUM_STADIUMS,
 } STADIUM_ID;
-#define STADIUM_VARIANT_COUNT 3 // stadium files per stadium: the game, minigame and practice versions
+#define STADIUM_VARIANT_COUNT 3 // stadium files per stadium; the game loads 0 (match) and 1 (minigame), only the debug viewer 2
 
 /* Defensive positions (Ghidra: enumFielder). */
 typedef enum _FIELDING_POSITION {

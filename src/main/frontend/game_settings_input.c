@@ -102,7 +102,7 @@ void gameSettingsControllerInputs(u8 port) {
         }
 
         updateCharacterSelectProcessCode(0, GAME_SETTINGS_PROCESS_TO_CONTROLS);
-        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     } else if (inputs.newInput & INPUT_BUTTON_A) {
         if (gameSettings.cursor[0] != 0) {
             return;

@@ -12,7 +12,7 @@ u8 menuVoice2Volume = 0x7D;
 void menuMusicTask(void) {
     if (audioFileDescriptors.enableMusic) {
         if (!menuMusic.playing2) {
-            menuMusic.handle2 = sndFXStartEx(0, menuVoice2Volume, 0x3F, SND_STUDIO_DEFAULT);
+            menuMusic.handle2 = sndFXStartEx(0, menuVoice2Volume, SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             menuMusic.playing2 = TRUE;
             menuMusic.stopping2 = FALSE;
         }
@@ -48,7 +48,7 @@ void stopMenuMusic(void) {
 void startMenuMusic(void) {
     if (audioFileDescriptors.enableMusic) {
         if (!menuMusic.playing) {
-            menuMusic.handle = sndFXStartEx(0x1E4, menuMusicStartVolume, 0x3F, SND_STUDIO_DEFAULT);
+            menuMusic.handle = sndFXStartEx(0x1E4, menuMusicStartVolume, SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             menuMusic.playing = TRUE;
             menuMusic.stopping = FALSE;
             menuMusic.fade = 0;

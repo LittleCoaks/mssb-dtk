@@ -519,7 +519,7 @@ void saveSelect_chooseFile(void) {
             }
         }
         saveSelectWork.anim = SAVE_SELECT_ANIM_CURSOR;
-        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     } else if (buf[1] & PAD_BUTTON_DOWN) {
         if (++idx == SAVE_CHALLENGE_SLOTS) {
             idx = 0;
@@ -530,7 +530,7 @@ void saveSelect_chooseFile(void) {
             }
         }
         saveSelectWork.anim = SAVE_SELECT_ANIM_CURSOR;
-        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     } else if (buf[1] & PAD_BUTTON_A) {
         u8 mode = FILE_MODE;
 
@@ -540,22 +540,22 @@ void saveSelect_chooseFile(void) {
             saveSelectWork.fileMenuState = FILE_MENU_INIT;
             menuCursors.challengeFileAction = FILE_OPTION_FIRST;
             saveSelectState = SAVE_SELECT_FILE_MENU;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (mode == SAVE_SELECT_MODE_SAVE || saveSelectWork.copySource != -1) {
             if (saveSelectWork.copySource != -1) {
                 if (lbl_80354768.challengeSlotUsed[idx] != 0) {
                     mcardShowMessage(&saveSelectMessageBox, 0, 0x29, 0, 0);
-                    sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+                    sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
                     saveSelectState = SAVE_SELECT_CONFIRM_START;
                 } else {
                     startMemoryCardTask(0, 0, 0, 0, 1, MCARD_OPERATION_SAVE_CHALLENGE, 2, (u8)idx, MCARD_DIALOG_COPY);
-                    sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+                    sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
                     currentDrawingItem->state = 0;
                     saveSelectState = SAVE_SELECT_SAVING;
                 }
             } else {
                 mcardShowMessage(&saveSelectMessageBox, 0, 0x1B, 0, 0);
-                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
                 saveSelectState = SAVE_SELECT_CONFIRM_START;
             }
         }
@@ -566,10 +566,10 @@ void saveSelect_chooseFile(void) {
             saveSelectState = SAVE_SELECT_FILE_MENU;
             saveSelectWork.anim = SAVE_SELECT_ANIM_COPY_CANCEL;
             cardCheck.menuContext = MCARD_CONTEXT_NONE;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         } else {
             saveSelectWork.anim = SAVE_SELECT_ANIM_CLOSE;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
             saveSelectWork.copySource = -1;
             saveSelectState = SAVE_SELECT_CLOSE_TO_GO_BACK;
         }
@@ -696,9 +696,9 @@ void saveSelect_chooseFileOption(void) {
             saveSelectWork.fileMenuState = FILE_MENU_BACK;
             break;
         }
-        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
     } else if (buf[1] & PAD_BUTTON_B) {
-        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         saveSelectWork.fileMenuState = FILE_MENU_BACK;
     } else if (buf[2] & PAD_BUTTON_UP) {
         saveSelectWork.previousOption = state;
@@ -708,7 +708,7 @@ void saveSelect_chooseFileOption(void) {
             }
         } while (saveSelectWork.optionEnabled[state] == 0);
         saveSelectWork.menuAnim = FILE_MENU_ANIM_CURSOR;
-        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     } else if (buf[2] & PAD_BUTTON_DOWN) {
         saveSelectWork.previousOption = state;
         do {
@@ -717,7 +717,7 @@ void saveSelect_chooseFileOption(void) {
             }
         } while (saveSelectWork.optionEnabled[state] == 0);
         saveSelectWork.menuAnim = FILE_MENU_ANIM_CURSOR;
-        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     }
     menuCursors.challengeFileAction = state;
 }

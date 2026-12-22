@@ -295,7 +295,7 @@ void css_updateRosterClearAndZMenu(MenuScene *scene, s32 port) {
             if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && channel != 0) {
                 gameSetUpStep.currentCharacterSelectProcess[channel] = 0;
             }
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         }
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             if (Static_Stats_Tables.captainSelectedID[channel] == cursorPositions.roster.rosterCharID[channel][i]) {

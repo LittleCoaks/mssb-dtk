@@ -492,11 +492,11 @@ void mcardMessageBox_buttonTask(void) {
         break;
     case BUTTON_BOX_WAIT_INPUT:
         if (input & INPUT_BUTTON_A) {
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             task->step++;
             task->result = MCARD_ANSWER_A_BUTTON;
         } else if (input & INPUT_BUTTON_B) {
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             task->step++;
             task->result = MCARD_ANSWER_NO;
         }

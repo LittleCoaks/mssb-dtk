@@ -403,7 +403,7 @@ void challenge_showNewSuperstarsTask(void) {
             } else {
                 HIDE_GROUP(MAP_GROUP_NEW_SUPERSTAR) = 1;
             }
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
             item->timer = 0xC;
             item->phase = NEW_SUPERSTAR_PHASE_NEXT;
         }
@@ -466,23 +466,23 @@ void challengeShop_task(void) {
 
                 if (menuWork->shopSlots[slot] == SHOP_SLOT_LOCKED) {
                     menuMessage_setScript(0x267, 0);
-                    sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
+                    sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, 0);
                 } else if (menuWork->shopSlots[slot] == SHOP_SLOT_PURCHASED) {
                     menuMessage_setScript(0x269, 0);
-                    sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
+                    sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, 0);
                 } else if (menuWork->shopSlots[slot] == SHOP_SLOT_AVAILABLE &&
                            challengeShopItemPrices[slot][challengeState->difficulty] >
                                challengeState->coins) {
                     menuMessage_setScript(0x268, 0);
-                    sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
+                    sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, 0);
                 } else if (challengeState->currentShopItem == slot && challengeShopItemIsEquippable[slot] == 1) {
                     menuMessage_setScript(0x269, 0);
-                    sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
+                    sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, 0);
                 } else {
                     item->phase = SHOP_PHASE_ASK_CONFIRM;
                 }
             } else if (buttons & INPUT_BUTTON_B) {
-                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
                 HIDE_GROUP(MAP_GROUP_SHOP) = 1;
                 item->phase = SHOP_PHASE_GOODBYE;
             }
@@ -699,12 +699,12 @@ void challengeShop_showNewStarItemsTask(void) {
         if (buttons & INPUT_BUTTON_A) {
             HIDE_GROUP(MAP_GROUP_NEW_STAR_ITEM) = 1;
             item->timer = 0xA;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
             item->phase = STAR_ITEM_PHASE_NEXT;
         } else if (buttons & INPUT_BUTTON_B) {
             HIDE_GROUP(MAP_GROUP_NEW_STAR_ITEM) = 1;
             item->timer = 0xA;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
             item->phase = STAR_ITEM_PHASE_NEXT;
         }
         break;

@@ -44,9 +44,6 @@ typedef enum _STADIUM_TASK_STATE {
     STADIUM_TASK_STATE_FINISH = 4, // the default case removes the task
 } STADIUM_TASK_STATE;
 
-// StadiumFiles has this many entries per stadium (see NUM_STADIUMS * 3 in character_files.c).
-#define STADIUM_FILE_VARIANTS 3
-
 void manageLoadingState(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
@@ -58,7 +55,7 @@ void manageLoadingState(void) {
                 break;
             }
             file = ARAMTransfer(
-                &StadiumFiles[g_d_GameSettings.StadiumID * STADIUM_FILE_VARIANTS + g_d_GameSettings.miniGameStadiumIndicator],
+                &StadiumFiles[g_d_GameSettings.StadiumID * STADIUM_VARIANT_COUNT + g_d_GameSettings.miniGameStadiumIndicator],
                 0, 3, (s32)g_FileLoader.spare);
             *(void**)&node->unk_14 = file;
             hugeAnimStruct.stadiumFileHeader = file;
@@ -66,7 +63,7 @@ void manageLoadingState(void) {
                      g_d_GameSettings.miniGameStadiumIndicator, g_FileLoader.spare, *(void**)&node->unk_14);
         } else {
             file = ARAMTransfer(
-                &StadiumFiles[g_d_GameSettings.StadiumID * STADIUM_FILE_VARIANTS + g_d_GameSettings.miniGameStadiumIndicator],
+                &StadiumFiles[g_d_GameSettings.StadiumID * STADIUM_VARIANT_COUNT + g_d_GameSettings.miniGameStadiumIndicator],
                 0, 0, 0);
             *(void**)&node->unk_14 = file;
             hugeAnimStruct.stadiumFileHeader = file;
@@ -136,7 +133,7 @@ void manageStadiumLoading(void) {
     case STADIUM_TASK_STATE_READ_FILE:
         initStadiumLighting();
         hugeAnimStruct.stadiumFileHeader = ARAMTransfer(
-            &StadiumFiles[g_d_GameSettings.StadiumID * STADIUM_FILE_VARIANTS + g_d_GameSettings.miniGameStadiumIndicator],
+            &StadiumFiles[g_d_GameSettings.StadiumID * STADIUM_VARIANT_COUNT + g_d_GameSettings.miniGameStadiumIndicator],
             0, 0, 0);
         node->state++;
         break;

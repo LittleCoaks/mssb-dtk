@@ -2539,7 +2539,7 @@ void dkJungle_drawDistortionDispObj(struct DODisplayObj* dispObj, Mtx view) {
             GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
             dkJungle_setupScreenTexGen(dispObj, view);
             break;
-        case 4:
+        case DISPLAY_STATE_KIND_SKIN_MTX:
             break;
         }
         if (entry->primitiveList != NULL) {

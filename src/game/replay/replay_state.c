@@ -49,7 +49,7 @@ void replay_update(void) {
         }
         if (stats->playFrameCounter + 1 >= stats->recordedFrames && stats->always0_loopReplayInd != 0) {
             stats->always0_loopReplayInd = 2;
-            stats->replayPending = 0xFF;
+            stats->replayPending = 0xFF; // set only while replay_start runs; nothing tests it
             replay_start(0);
             stats->replayPending = REPLAY_PENDING_PLAYING;
             changeScene(SCENE_TRANSITION_FADE_IN, 6);

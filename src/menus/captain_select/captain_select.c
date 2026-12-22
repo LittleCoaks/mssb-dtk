@@ -270,7 +270,7 @@ void captainSelect_handleInputs(int port) {
             if (cssWork.zMenuPage[slot] == Z_MENU_PAGE_MAIN) {
                 cssWork.zMenuPage[slot] = Z_MENU_PAGE_STAR_MOVES;
                 cssWork.zMenuPageDrawn[slot] = 0;
-                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
             input.currentHeldInput = 0;
             input.newInput = 0;
@@ -279,7 +279,7 @@ void captainSelect_handleInputs(int port) {
             if (cssWork.zMenuPage[slot] == Z_MENU_PAGE_STAR_MOVES) {
                 cssWork.zMenuPage[slot] = Z_MENU_PAGE_MAIN;
                 cssWork.zMenuPageDrawn[slot] = 0;
-                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
             input.currentHeldInput = 0;
             input.newInput = 0;
@@ -287,7 +287,7 @@ void captainSelect_handleInputs(int port) {
         } else {
             if (newI != 0 && !(newI & INPUT_BUTTON_UP) && !(newI & INPUT_BUTTON_DOWN)) {
                 cssWork.zMenuOpen[slot] = 0;
-                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[MENU_SFX_CANCEL - MENU_SFX_CURSOR], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[MENU_SFX_CANCEL - MENU_SFX_CURSOR], SOUND_PAN_CENTER, 0);
             }
             input.currentHeldInput = 0;
             input.newInput = 0;
@@ -473,7 +473,7 @@ void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16
                 cssWork.zMenuOpen[gameSetUpStep.portCaptainSlot[port]] = 1;
                 cssWork.zMenuActive[gameSetUpStep.portCaptainSlot[port]] = 1;
                 cssWork.zMenuPage[gameSetUpStep.portCaptainSlot[port]] = Z_MENU_PAGE_MAIN;
-                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[MENU_SFX_OPEN - MENU_SFX_CURSOR], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[MENU_SFX_OPEN - MENU_SFX_CURSOR], SOUND_PAN_CENTER, 0);
             }
         }
     }
@@ -869,10 +869,10 @@ void checkForNewPlayer(void) {
         Static_Stats_Tables.gameSettingsInitialized = 0;
         if (cssWork.zMenuOpen[1] != 0) {
             cssWork.zMenuOpen[1] = 0;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[MENU_SFX_CANCEL - MENU_SFX_CURSOR], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[MENU_SFX_CANCEL - MENU_SFX_CURSOR], SOUND_PAN_CENTER, 0);
         }
         Static_Stats_Tables.controllerInputs[1].currentHeldInput = Static_Stats_Tables.controllerInputs[1].newInput = Static_Stats_Tables.controllerInputs[1].processedInput = 0;
-        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[MENU_SFX_CONFIRM - MENU_SFX_CURSOR], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[MENU_SFX_CONFIRM - MENU_SFX_CURSOR], SOUND_PAN_CENTER, 0);
     }
 }
 

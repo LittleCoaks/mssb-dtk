@@ -125,7 +125,7 @@ static inline void updateRecordGridCursor(void) {
         } else if (menuWork->gridColumn < 0) {
             menuWork->gridColumn = 5;
         }
-        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     } else if (pad & INPUT_BUTTON_RIGHT) {
         menuWork->gridColumn++;
         if (menuWork->gridColumn == 5 && (menuWork->gridRow == 0 || menuWork->gridRow == 5)) {
@@ -133,7 +133,7 @@ static inline void updateRecordGridCursor(void) {
         } else if (menuWork->gridColumn > 5) {
             menuWork->gridColumn = 0;
         }
-        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     }
     pad = repeatButtons();
     if (pad & INPUT_BUTTON_UP) {
@@ -143,7 +143,7 @@ static inline void updateRecordGridCursor(void) {
         } else if (menuWork->gridRow < 0) {
             menuWork->gridRow = 5;
         }
-        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     } else if (pad & INPUT_BUTTON_DOWN) {
         menuWork->gridRow++;
         if (menuWork->gridRow == 5 && (menuWork->gridColumn == 0 || menuWork->gridColumn == 5)) {
@@ -151,7 +151,7 @@ static inline void updateRecordGridCursor(void) {
         } else if (menuWork->gridRow > 5) {
             menuWork->gridRow = 0;
         }
-        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     }
     menuWork->gridCharacter = recordsGridToRecordsCharacter[menuWork->gridColumn + menuWork->gridRow * 6];
 }
@@ -278,14 +278,14 @@ void challenge_playerGrowthTask(void) {
             menuWork->page = 1;
             largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][MAP_GROUP_GROWTH_PAGE_ARROWS] = TRUE;
             HIDE_GROUP(MAP_GROUP_PLAYER_GROWTH) = TRUE;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
             item->timer = 50;
             item->phase = GROWTH_PHASE_PAGE_TURN_WAIT;
         } else if (buttons & INPUT_TRIGGER_R) {
             menuWork->page = 1;
             largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][MAP_GROUP_GROWTH_PAGE_ARROWS] = TRUE;
             HIDE_GROUP(MAP_GROUP_PLAYER_GROWTH) = TRUE;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
             item->timer = 50;
             item->phase = GROWTH_PHASE_PAGE_TURN_WAIT;
         } else if (buttons & INPUT_BUTTON_A) {
@@ -295,16 +295,16 @@ void challenge_playerGrowthTask(void) {
                 menuWork->starColumn = 0;
                 menuWork->starRow = 0;
                 menuWork->starMenuSize = starRecordMenuSizes[challenge_getVariantClass(recordsCharacterToCharID[menuWork->gridCharacter])];
-                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
                 item->phase = GROWTH_PHASE_OPEN_STAR_LIST;
             } else {
-                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, 0);
             }
         } else if (buttons & INPUT_BUTTON_B) {
             HIDE_GROUP(MAP_GROUP_PLAYER_GROWTH) = TRUE;
             item->timer = 40;
             item->phase = GROWTH_PHASE_CLOSE_TIMER;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         }
         break;
     case GROWTH_PHASE_PAGE_TURN_WAIT:
@@ -335,7 +335,7 @@ void challenge_playerGrowthTask(void) {
             menuWork->page = 6;
             largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][MAP_GROUP_GROWTH_PAGE_ARROWS] = TRUE;
             HIDE_GROUP(MAP_GROUP_ITEM_HISTORY) = TRUE;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
             item->timer = 30;
             setMenu(MENU_HEADER_CHALLENGE_PLAYER_GROWTH);
             item->phase = GROWTH_PHASE_WAIT_PAGE_BACK;
@@ -343,14 +343,14 @@ void challenge_playerGrowthTask(void) {
             menuWork->page = 6;
             largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][MAP_GROUP_GROWTH_PAGE_ARROWS] = TRUE;
             HIDE_GROUP(MAP_GROUP_ITEM_HISTORY) = TRUE;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
             item->timer = 30;
             setMenu(MENU_HEADER_CHALLENGE_PLAYER_GROWTH);
             item->phase = GROWTH_PHASE_WAIT_PAGE_BACK;
         } else if (buttons & INPUT_BUTTON_B) {
             HIDE_GROUP(MAP_GROUP_ITEM_HISTORY) = TRUE;
             item->timer = 30;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
             item->phase = GROWTH_PHASE_CLOSE_TIMER;
         }
         break;
@@ -408,13 +408,13 @@ void challenge_starMissionListTask(void) {
             menuWork->starColumn--;
             if (menuWork->starColumn < 0)
                 menuWork->starColumn = starMenuLastCells[menuWork->starMenuSize][0];
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         } else if (buttons & INPUT_BUTTON_RIGHT) {
             menuWork->previousStarIndex = menuWork->starIndex;
             menuWork->starColumn++;
             if (menuWork->starColumn > starMenuLastCells[menuWork->starMenuSize][0])
                 menuWork->starColumn = 0;
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
         buttons = repeatButtons();
         if (buttons & INPUT_BUTTON_UP) {
@@ -423,7 +423,7 @@ void challenge_starMissionListTask(void) {
                 menuWork->starRow--;
                 if (menuWork->starRow < 0)
                     menuWork->starRow = starMenuLastCells[menuWork->starMenuSize][1];
-                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
         } else if (buttons & INPUT_BUTTON_DOWN) {
             if (starMenuLastCells[menuWork->starMenuSize][1] != 0) {
@@ -431,7 +431,7 @@ void challenge_starMissionListTask(void) {
                 menuWork->starRow++;
                 if (menuWork->starRow > starMenuLastCells[menuWork->starMenuSize][1])
                     menuWork->starRow = 0;
-                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
         }
         menuWork->starIndex = menuWork->starColumn + menuWork->starRow *
@@ -452,12 +452,12 @@ void challenge_starMissionListTask(void) {
         if (buttons & INPUT_BUTTON_A) {
             setStarListFlag(MENU_REQUEST_HIDE);
             item->timer = 12;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
             item->phase = STAR_LIST_PHASE_HIDE_TIMER;
         } else if (buttons & INPUT_BUTTON_B) {
             setStarListFlag(MENU_REQUEST_HIDE);
             item->timer = 12;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
             item->phase = STAR_LIST_PHASE_HIDE_TIMER;
         }
         break;
@@ -593,7 +593,7 @@ void challenge_showPostGameGrowthTask(void) {
     case POST_GAME_PHASE_WAIT_PRESS:
         if (pressedButtons() & INPUT_BUTTON_A) {
             cur->timer = 10;
-            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
             cur->phase = POST_GAME_PHASE_HEADER_AFTER_PRESS;
         }
         break;
@@ -628,7 +628,7 @@ void challenge_showPostGameGrowthTask(void) {
             } else if (menuWork->gridColumn < 0) {
                 menuWork->gridColumn = 5;
             }
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         } else if (repeatButtons() & INPUT_BUTTON_RIGHT) {
             menuWork->gridColumn++;
             if (menuWork->gridColumn == 6 && menuWork->gridRow == 0) {
@@ -638,7 +638,7 @@ void challenge_showPostGameGrowthTask(void) {
             } else if (menuWork->gridColumn > 5) {
                 menuWork->gridColumn = 0;
             }
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
         if (repeatButtons() & INPUT_BUTTON_UP) {
             menuWork->gridRow--;
@@ -649,7 +649,7 @@ void challenge_showPostGameGrowthTask(void) {
             } else if (menuWork->gridRow < 0) {
                 menuWork->gridRow = 5;
             }
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         } else if (repeatButtons() & INPUT_BUTTON_DOWN) {
             menuWork->gridRow++;
             if (menuWork->gridRow == 5 && menuWork->gridColumn == 0) {
@@ -659,7 +659,7 @@ void challenge_showPostGameGrowthTask(void) {
             } else if (menuWork->gridRow > 5) {
                 menuWork->gridRow = 0;
             }
-            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         }
         menuWork->gridCharacter = growthGridToRecordsCharacter[menuWork->gridColumn + menuWork->gridRow * 6];
         if ((repeatButtons() & INPUT_BUTTON_UP) || (repeatButtons() & INPUT_BUTTON_DOWN) ||
@@ -672,7 +672,7 @@ void challenge_showPostGameGrowthTask(void) {
             cur->phase = POST_GAME_PHASE_CURSOR_MOVED;
         } else if (pressedButtons() & INPUT_BUTTON_A) {
             if (menuWork->gridRow == 0 && menuWork->gridColumn == 5) {
-                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
                 cur->phase = POST_GAME_PHASE_EXIT_GRID;
             } else if (challenge_isCharRecruited(recordsCharacterToCharID[menuWork->gridCharacter]) == TRUE) {
                 menuWork->previousStarIndex = 0;
@@ -680,10 +680,10 @@ void challenge_showPostGameGrowthTask(void) {
                 menuWork->starColumn = 0;
                 menuWork->starRow = 0;
                 menuWork->starMenuSize = starRecordMenuSizes[challenge_getVariantClass(recordsCharacterToCharID[menuWork->gridCharacter])];
-                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, 0);
                 cur->phase = POST_GAME_PHASE_OPEN_STAR_LIST;
             } else {
-                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, 0);
             }
         } else if ((pressedButtons() & INPUT_BUTTON_B) && (menuWork->gridRow != 0 || menuWork->gridColumn != 5)) {
             menuWork->gridRow = 0;
@@ -695,7 +695,7 @@ void challenge_showPostGameGrowthTask(void) {
                 largeMenuTable->flags[MENU_REQUEST_REFRESH][12] = TRUE;
             }
             cur->phase = POST_GAME_PHASE_CURSOR_MOVED;
-            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         }
         break;
     case POST_GAME_PHASE_CURSOR_MOVED:

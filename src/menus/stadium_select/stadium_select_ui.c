@@ -179,7 +179,7 @@ BOOL twoChoicePrompt_handleInput(u16 held, u16 buttons, u32 repeat) {
     BOOL result = FALSE;
 
     if ((repeat & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) != 0) {
-        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         if (menuCursors.mainMenu == 1) {
             updateCharacterSelectProcessCode(0, TWO_CHOICE_PROMPT_PROCESS_CURSOR_TO_CHOICE_0);
         } else {
@@ -187,11 +187,11 @@ BOOL twoChoicePrompt_handleInput(u16 held, u16 buttons, u32 repeat) {
         }
         menuCursors.mainMenu ^= 1;
     } else if ((buttons & PAD_BUTTON_A) != 0) {
-        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[MENU_SFX_CONFIRM - MENU_SFX_CURSOR], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[MENU_SFX_CONFIRM - MENU_SFX_CURSOR], SOUND_PAN_CENTER, 0);
         updateCharacterSelectProcessCode(0, TWO_CHOICE_PROMPT_PROCESS_DECIDED);
         result = TRUE;
     } else if ((buttons & PAD_BUTTON_B) != 0) {
-        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[MENU_SFX_CANCEL - MENU_SFX_CURSOR], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[MENU_SFX_CANCEL - MENU_SFX_CURSOR], SOUND_PAN_CENTER, 0);
         if (menuCursors.mainMenu == 1) {
             updateCharacterSelectProcessCode(0, TWO_CHOICE_PROMPT_PROCESS_DECIDED);
             result = TRUE;
