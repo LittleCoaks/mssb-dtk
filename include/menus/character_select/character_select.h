@@ -12,7 +12,7 @@ void css_removeCharacterAtCursor(u8 team, s32 charID);
 void css_randomFillOrClearRoster(u8 port);
 void css_startCpuTeamSelect(void);
 void css_confirmTeam(u8 port);
-s32 fn_2_57E8(s32 arg0, s32 arg1);
+s32 fn_2_57E8(s32 unused, s32 value);
 void css_moveLineupCursor(u8 port, u16 held, u16 pressed, u16 repeat);
 void css_rosterFromLineup(void);
 void css_setLineupCursorDone(u8 port);
