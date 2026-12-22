@@ -3701,7 +3701,7 @@ void charView_setupModel(void) {
     s0->pos.y = 0.0f;
     s0->pos.z = 10.0f;
     s0->speed = 0.5f;
-    s0->drawMode = 1;
+    s0->drawMode = DRAW_MODE_NORMAL;
     s0->charId = gCharViewScene.characters[0];
     s0->active = TRUE;
     s0->alpha = 0xFF;

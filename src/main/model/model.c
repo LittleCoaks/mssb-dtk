@@ -3861,6 +3861,18 @@ void initMatchModelMemory(int mode) {
     clearBankFlags();
 }
 
+/* ModelInitTask.step in lineupModelLoadTask. Step 2 is the same start as MATCH_MODEL_INIT_START_BALLS.
+ * Steps 4 and 5 are never set. */
+enum LINEUP_MODEL_LOAD_STEP {
+    LINEUP_MODEL_LOAD_START,         // resets the load state and the lineup step
+    LINEUP_MODEL_LOAD_CHARACTERS,    // loadLineupCharacters, then the ball models
+    LINEUP_MODEL_LOAD_START_BALLS,   // inserts loadBallModelsTask and sets _307B
+    LINEUP_MODEL_LOAD_WAIT_BALLS = 3, // waits for _307B to clear
+    LINEUP_MODEL_LOAD_SETUP = 6,     // shadows and ball models
+    LINEUP_MODEL_LOAD_RESET_ANIM,    // resetAnimObjects
+    LINEUP_MODEL_LOAD_FINISH,        // sets _307C and removes the task
+};
+
 void lineupModelLoadTask(void) {
     ModelInitTask *node = (ModelInitTask *)currentDrawingItem;
 
@@ -3869,21 +3881,21 @@ void lineupModelLoadTask(void) {
     }
 
     switch (node->step) {
-    case 0:
+    case LINEUP_MODEL_LOAD_START:
         hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
         LINEUP_LOAD_STEP = 0;
         END_OF_GAME_LINEUP = 0;
         RUNNER_LOAD_INDEX = 0;
         node->_16 = 0;
         node->_18 = 0;
-        node->step = 1;
+        node->step = LINEUP_MODEL_LOAD_CHARACTERS;
         break;
-    case 1:
+    case LINEUP_MODEL_LOAD_CHARACTERS:
         if (loadLineupCharacters(g_d_GameSettings.home_AwaySetting ^ 1) != FALSE) {
-            node->step = 2;
+            node->step = LINEUP_MODEL_LOAD_START_BALLS;
         }
         break;
-    case 2: {
+    case LINEUP_MODEL_LOAD_START_BALLS: {
         ModelInitTask *fresh =
             (ModelInitTask *)insertSceneTask(loadBallModelsTask, 0);
 
@@ -3894,12 +3906,12 @@ void lineupModelLoadTask(void) {
         node->step++;
         break;
     }
-    case 3:
+    case LINEUP_MODEL_LOAD_WAIT_BALLS:
         if (hugeAnimStruct._307B == 0) {
-            node->step = 6;
+            node->step = LINEUP_MODEL_LOAD_SETUP;
         }
         break;
-    case 6:
+    case LINEUP_MODEL_LOAD_SETUP:
         enableStadiumShadows();
         hugeAnimStruct._3082 = 0;
         hugeAnimStruct._307C = 0;
@@ -3907,11 +3919,11 @@ void lineupModelLoadTask(void) {
         initBallModels();
         node->step++;
         break;
-    case 7:
+    case LINEUP_MODEL_LOAD_RESET_ANIM:
         resetAnimObjects();
         node->step++;
         break;
-    case 8:
+    case LINEUP_MODEL_LOAD_FINISH:
         hugeAnimStruct._307C = 1;
         node->parent->state = 1;
         removeCurrentDrawingItem();
@@ -4617,7 +4629,7 @@ void resetCharacterAnimStates(void) {
         p->queuedAnimId = -1;
         p->animFrame = 0;
         p->framesInAnim = 0;
-        p->nextStart = 1;
+        p->nextStart = ANIM_START_NOW;
         p->loop = 0;
         p->keepRootMotion = 0;
         p->rootMotionKept = 0;
@@ -5437,7 +5449,7 @@ void resetAnimObjects(void) {
         obj->animId = 0;
         obj->nextAnimId = 0;
         obj->framesInAnim = 0;
-        obj->nextStart = 1;
+        obj->nextStart = ANIM_START_NOW;
         obj->rootMotionKept = 0;
         obj->_273 = 0;
         obj->_274 = 0;

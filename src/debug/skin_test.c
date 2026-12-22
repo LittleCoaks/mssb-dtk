@@ -394,7 +394,7 @@ void skinTest_handleInput(void) {
             }
             break;
         case SKIN_ROW_BONE_MODE:
-            if (scene->boneMode != 0) {
+            if (scene->boneMode != SKIN_BONES_MIX) {
                 scene->boneMode--;
             } else {
                 scene->boneMode = SKIN_BONES_MODEL_ONLY;
