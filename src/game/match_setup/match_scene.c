@@ -578,7 +578,7 @@ void pauseControlsMenu_update(void) {
         if (scene->counter == 9) {
             return;
         }
-        if (pauseControl.controlOptionRow[pauseControl.port] == 0) {
+        if (pauseControl.controlOptionRow[pauseControl.port] == CONTROL_OPTION_ROW_NONE) {
             REC(scene, 1)->playMode = UI_PLAY_FORWARD;
         } else {
             if ((REC(scene, 1)->frame >> 16) > 10) {
@@ -592,7 +592,7 @@ void pauseControlsMenu_update(void) {
                 if (i == 0) {
                     row = j + 5;
                 }
-                if (pauseControl.controlOptionRow[i] == j + 1) {
+                if (pauseControl.controlOptionRow[i] == CONTROL_OPTION_ROW_EASY_BATTING + j) {
                     REC(scene, row)->playMode = UI_PLAY_FORWARD;
                 } else {
                     if ((REC(scene, row)->frame >> 16) > 10) {
@@ -637,7 +637,7 @@ void pauseControlsMenu_update(void) {
                     }
                     b = j + 0x25;
                 }
-                if (pauseControl.controlOptionRow[i] == j + 1) {
+                if (pauseControl.controlOptionRow[i] == CONTROL_OPTION_ROW_EASY_BATTING + j) {
                     REC(scene, a)->flags |= UI_FLAG_VISIBLE;
                     REC(scene, b)->playMode = UI_PLAY_FORWARD;
                 } else {
@@ -670,13 +670,13 @@ void initMatchHud(void) {
     g_MatchHudState[MATCH_HUD_MINI_MAP_SHOWN] = 0;
     g_MatchHudState[0xD6] = 0;
     g_MatchHudState[0xB6] = 0;
-    g_MatchHudState[0xD9] = 0;
+    g_MatchHudState[MATCH_HUD_MENU_BANNER_SHOWN] = 0;
     g_MatchHudState[0xDA] = 0;
-    g_MatchHudState[0xBC] = 0;
-    g_MatchHudState[0xC0] = 0;
-    g_MatchHudState[0xC1] = 0;
-    g_MatchHudState[0xC2] = 0;
-    g_MatchHudState[0xC6] = 0;
+    g_MatchHudState[MATCH_HUD_MENU_INFO_SHOWN] = 0;
+    g_MatchHudState[MATCH_HUD_PRACTICE_TYPE_ICONS_SHOWN] = 0;
+    g_MatchHudState[MATCH_HUD_PRACTICE_SUB_MENU_SHOWN] = 0;
+    g_MatchHudState[MATCH_HUD_PRACTICE_SUB_MENU_PRE_OPENED] = 0;
+    g_MatchHudState[MATCH_HUD_PRACTICE_GOAL_SHOWN] = 0;
     g_MatchHudState[MATCH_HUD_PAUSE_SUB_PANEL_OPEN] = 0;
     g_MatchHudState[MATCH_HUD_PAUSE_OPTIONS_OPEN] = 0;
     g_MatchHudState[MATCH_HUD_PAGE_INDICATOR_BUSY] = 0;
