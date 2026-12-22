@@ -49,7 +49,7 @@ g_Stats_s g_Stats;
 ReplayFrame g_ReplayLogic[REPLAY_MAX_FRAMES];
 PlaySnapshot g_ReplayCopies;
 
-static u32 replayVoiceIds[6];
+static u32 replayVoiceIds[6]; // only the first is read, and nothing sets it
 
 
 // Puts the state from the start of the play back and replays the recorded inputs on it.
