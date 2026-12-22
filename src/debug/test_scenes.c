@@ -621,11 +621,17 @@ static ActorObjectTable *gChainActors;
 static s32 gSpriteViewTextureIndex;
 static s32 gSpriteViewShowTexture;
 
+/* SpriteViewScene.loadState, used by spriteView_loadFile. */
+enum SPRITE_VIEW_LOAD_STATE {
+    SPRITE_VIEW_LOAD_CONTAINER,
+    SPRITE_VIEW_LOAD_SPRITE,
+};
+
 // .text:0x00026AF8 size:0x84
 void spriteView_init(void) {
     SpriteViewScene *item = (SpriteViewScene *)currentDrawingItem;
 
-    item->loadState = 0;
+    item->loadState = SPRITE_VIEW_LOAD_CONTAINER;
     item->fileIndex = 0;
     item->spriteIndex = 0;
     item->fileCount = 0;
@@ -669,7 +675,7 @@ void spriteView_selectFile(void) {
         }
         item->fileIndex -= 1;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
-        item->loadState = 0;
+        item->loadState = SPRITE_VIEW_LOAD_CONTAINER;
         currentDrawingItem->func = spriteView_loadFile;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         setMemoryStackLo((void *)g_System.heapLoAfterRel);
@@ -688,7 +694,7 @@ void spriteView_loadFile(void) {
     SpriteViewScene *item = (SpriteViewScene *)currentDrawingItem;
 
     switch (item->loadState) {
-    case 0: {
+    case SPRITE_VIEW_LOAD_CONTAINER: {
         u8 idx = item->fileIndex;
         u32 *entry = gSpriteViewFiles.files[idx];
 
@@ -697,7 +703,7 @@ void spriteView_loadFile(void) {
         }
         break;
     }
-    case 1: {
+    case SPRITE_VIEW_LOAD_SPRITE: {
         s32 slot;
 
         item->sprite = insertSceneTask(spriteView_spriteTask, 1);
@@ -2280,19 +2286,25 @@ void chainTest_init(void) {
     currentDrawingItem->func = chainTest_waitLoad;
 }
 
+/* ChainTestScene.cursor while chainTest_waitLoad runs: the load starts, then the scene waits for it. */
+enum CHAIN_TEST_WAIT_STEP {
+    CHAIN_TEST_START_LOAD,
+    CHAIN_TEST_WAIT_LOAD,
+};
+
 // .text:0x000225B8 size:0x8C
 void chainTest_waitLoad(void) {
     ChainTestScene *item = (ChainTestScene *)currentDrawingItem;
     ChainTestScene *newItem;
 
     switch (item->cursor) {
-    case 0:
+    case CHAIN_TEST_START_LOAD:
         newItem = (ChainTestScene *)insertSceneTask(chainTest_loadTask, 1);
         newItem->cursor = 0;
         newItem->state = 0;
         item->cursor += 1;
         break;
-    case 1:
+    case CHAIN_TEST_WAIT_LOAD:
         if (item->state != 0) {
             item->func = chainTest_update;
         }
@@ -2645,19 +2657,25 @@ void chainTest_drawGrid(void) {
     }
 }
 
+/* States of chainTest_loadModel. */
+enum CHAIN_MODEL_LOAD_STATE {
+    CHAIN_MODEL_LOAD_START,
+    CHAIN_MODEL_LOAD_WAIT_DISK,
+};
+
 // .text:0x00020F8C size:0xB4
 void chainTest_loadModel(void) {
     ChainTestScene *item = (ChainTestScene *)currentDrawingItem->currentDrawingItem;
 
     switch (currentDrawingItem->state) {
-    case 0:
+    case CHAIN_MODEL_LOAD_START:
         if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
             break;
         }
         item->modelFile = ARAMTransfer(chainModelFileDescriptorDebug, 0, DISK_LOAD_DECOMPRESS, 0);
         currentDrawingItem->state += 1;
         break;
-    case 1:
+    case CHAIN_MODEL_LOAD_WAIT_DISK:
         if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
             break;
         }
@@ -2713,20 +2731,26 @@ void chainTest_startLoad(void) {
     item->state = 0;
 }
 
+/* States of chainTest_loadTask, held in its cursor. */
+enum CHAIN_LOAD_STATE {
+    CHAIN_LOAD_START_MODEL,
+    CHAIN_LOAD_WAIT_MODEL,
+};
+
 // .text:0x00020BD8 size:0x1F0
 void chainTest_loadTask(void) {
     ChainTestScene *item = (ChainTestScene *)currentDrawingItem;
     u8 state = item->cursor;
 
     switch (state) {
-    case 0: {
+    case CHAIN_LOAD_START_MODEL: {
         ChainTestScene *newItem = (ChainTestScene *)insertSceneTask(chainTest_loadModel, 1);
 
         newItem->state = 0;
         item->cursor += 1;
         break;
     }
-    case 1: {
+    case CHAIN_LOAD_WAIT_MODEL: {
         if (item->state != 0) {
             chainTest_setupModel(item);
 
