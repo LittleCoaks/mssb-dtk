@@ -28,9 +28,11 @@ typedef struct UIPart {
 /* The sprite system takes one size per pass. rebalanceUIPassSizes keeps the passes at SPRITE_PASS_BUDGET
  * in total, and falls back to SPRITE_PASS_FALLBACK_SIZE per pass. */
 #define SPRITE_PASS_COUNT 0x17
-#define SPRITE_PASS_BUDGET 0x22800
-#define SPRITE_PASS_FALLBACK_SIZE 0x1800
 #define SPRITE_BUFFER_SIZE 0x45000
+// Half the sprite buffer, the total the passes may take.
+#define SPRITE_PASS_BUDGET (SPRITE_BUFFER_SIZE / 2)
+// The budget split evenly over the passes.
+#define SPRITE_PASS_FALLBACK_SIZE (SPRITE_PASS_BUDGET / SPRITE_PASS_COUNT)
 
 static inline void* getTableEntry(UIPointerTable* table, int i) {
     void* entry = &table->entries[i];
