@@ -105,7 +105,7 @@ void applyLoadedSaveData(u8 mode, u8 slotIdx) {
         memcpy(lbl_80354768._CF18, table0, sizeof(lbl_80354768._CF18));
         memcpy(lbl_80354768._CF4E, table1, sizeof(lbl_80354768._CF4E));
     }
-    if (mode & 2) {
+    if (mode & SAVE_BLOCK_CHALLENGE) {
         if (slotIdx != SAVE_CHALLENGE_SLOTS) {
             dst = &lbl_80354768.challenge[slotIdx];
             memcpy(dst, &slot[slotIdx].state, sizeof(ChallengeState));
