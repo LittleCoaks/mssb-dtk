@@ -43,16 +43,6 @@ typedef enum _DK_KLAPTRAP_STATE {
     DK_KLAPTRAP_BLINKING_OUT = 6,
 } DK_KLAPTRAP_STATE;
 
-typedef struct _DKJungleObject {
-    /*0x00*/ u8 _00[0x74];
-    /*0x74*/ ActorObjectEntry* model;
-} DKJungleObject;
-
-// Control local that has the size of the whole per-object control block (0x44).
-typedef struct _DKJungleObjControl {
-    Control ctrl;
-} DKJungleObjControl;
-
 typedef struct _DKJungleKlaptrapData {
     /*0x00*/ Vec pos;
     /*0x0C*/ f32 rotY;
@@ -266,7 +256,7 @@ void dkKlaptrapAttachedTask(void);
 void dkKlaptrapChaseUpdate(DKJungleKlaptrap* obj);
 void dkKlaptrapRoamUpdate(DKJungleKlaptrap* obj);
 void dkKlaptrapUpdate(StadiumObject* o);
-void dkKlaptrapStopAnimation(DKJungleObject* obj);
+void dkKlaptrapStopAnimation(StadiumObject* obj);
 void dkKlaptrapMoveHome(DKJungleKlaptrap* obj);
 void dkKlaptrapReset(DKJungleKlaptrap* obj);
 void dkBarrelOnHitByBall(void);
@@ -282,7 +272,7 @@ void dkBarrelSetPath(DKJungleBarrel* barrel, f32 x, f32 z);
 void dkBarrelLaunch(DKJungleBarrel* barrel, f32 x, f32 z);
 u32 binomialCoefficient(u32 n, u32 k);
 void initBinomialTable(void);
-void fn_3_F3A04(DKJungleObject* obj);
+void fn_3_F3A04(StadiumObject* obj);
 void dkBarrelSetTransform(DKJungleBarrel* obj, f32 x, f32 y, f32 z, f32 angle);
 void dkBarrelMoveToLauncher(DKJungleBarrel* obj);
 void dkBarrelReset(DKJungleBarrel* obj);

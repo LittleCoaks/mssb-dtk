@@ -44,6 +44,7 @@
 #include "HugeAnimStruct.h"
 #include "main/graphics/graphic.h"
 #include "game/stadium/stadium_hazards.h"
+#include "main/model/stadium_lights.h"
 
 typedef enum _CASTLE_OBJ_TYPE {
     CASTLE_OBJ_LAVA = 0, // also the type of unused objects
@@ -115,23 +116,14 @@ typedef struct _CastleFlameScene {
     /*0x14*/ HazardParticleGroup* flames[6];
 } CastleFlameScene;
 
-extern u8 drawBufferIndex;
-
-extern u8 inputParams[14][0x2C];
-typedef struct _StadiumLightInput {
-    Vec pos;
-    GXColor color;
-} StadiumLightInput;
-extern StadiumLightInput lbl_80367318[4];
-
 // The stadium model file that hugeAnimStruct.stadiumFileHeader points at.
 typedef struct _StadiumModelFile {
     /*0x00*/ u8 _00[0x14];
     /*0x14*/ u32 texturesOffset; // from the start of the file
 } StadiumModelFile;
 
-// Which texture of the file is drawn where a model asks for texture `index`.
-#define STADIUM_TEXTURE_SOURCE(file, index) (*(u16*)((u8*)(file) + (file)->texturesOffset + (index) * 0x20 + 0x20))
+// Texture `index` of the file. Its unk1C is the texture that models asking for `index` are drawn with.
+#define STADIUM_TEXTURE(file, index) (&((TextureBody*)((u8*)(file) + (file)->texturesOffset + 4))[index])
 
 typedef struct _CastleLightParticleParams {
     /*0x00*/ f32 _00;
@@ -157,10 +149,6 @@ typedef struct _CastlePlacement {
     /*0x13*/ u8 _13;
 } CastlePlacement; // size: 0x14
 
-typedef struct _CastleObjControl {
-    Control ctrl;
-} CastleObjControl;
-
 extern void fn_80035750(void* a, void* b, int c);
 extern UIRecordDescriptor bowserCastleRecords[];
 
@@ -174,12 +162,6 @@ typedef struct _CastleFireSpawner {
     /*0x14*/ u16 launchAngleBase; // degrees
     /*0x16*/ u16 launchAngleSpread;
 } CastleFireSpawner; // size: 0x18
-
-// An entry of hugeAnimStruct.objects; only the position is read here.
-typedef struct _CastleAnimActor {
-    /*0x00*/ u8 _00[0x34];
-    /*0x34*/ Vec pos;
-} CastleAnimActor;
 
 typedef struct _CastleLightningPos {
     /*0x00*/ s16 x;
@@ -262,7 +244,12 @@ static CastlePlacement castleStarPadPlacements[11] = {
     { { 0.0f, 0.0f, 0.0f }, 0.0f, 0, 0, 0, 0 },
     { { 0.0f, 0.0f, 0.0f }, 0.0f, 0, 0, 0, 0 },
 };
-static u8 bowserCastleFileTypes[16] = { 1, 2, 2, 2, 2, 2, 2, 6, 6, 6, 8, 9, 8, 9, 0, 0 };
+static u8 bowserCastleFileTypes[16] = {
+    STADIUM_FILE_TEXTURES, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL,
+    STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION,
+    STADIUM_FILE_COLLISION, STADIUM_FILE_MORPH, STADIUM_FILE_MORPH_TRACKS, STADIUM_FILE_MORPH,
+    STADIUM_FILE_MORPH_TRACKS, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER,
+};
 
 static u16 castleMorphingLavaTexIndex = 4;
 static u32 castleLightningFogBlend = 2;
@@ -309,7 +296,7 @@ static u8 castleStarPadCount;
 static u8 castleFirstStarPad;
 static u8 lbl_3_bss_9DA0[0x40];
 static s32 castleLightningStopped;
-static u32 castleLightningTextures;
+static TextureBody* castleLightningTextures;
 static s32 castleShadowObject;
 static CastleLightning* castleLightning;
 static u32 thwompScreenShakeTimeRemaining;
@@ -664,7 +651,7 @@ TriangleGroup* bowserCastle_getHazardTriangles(int offset, Mtx m) {
 // .text:0x000C805C size:0x1E0 mapped:0x807070F0
 void bowserCastle_buildThwompBoundingBoxes(s32* idx, s32* count) {
     Mtx m;
-    CastleObjControl ctrl;
+    Control ctrl;
     StadiumObject* obj;
     s32 off;
     s32 i;
@@ -681,11 +668,11 @@ void bowserCastle_buildThwompBoundingBoxes(s32* idx, s32* count) {
                     off++;
                     stadiumObjectCollision.boxObjectCounts[*idx]++;
                     obj = &stadiumObjectCollision.objects[j + castleFirstThwomp];
-                    ctrl = *(CastleObjControl*)obj;
+                    ctrl = *(Control*)obj;
                     CTRLBuildMatrix((Control*)obj, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
-                    CTRLSetTranslation(&ctrl.ctrl, thwompPlacements[j].pos.x, -5.0f, thwompPlacements[j].pos.z);
-                    CTRLBuildMatrix(&ctrl.ctrl, m);
+                    CTRLSetTranslation(&ctrl, thwompPlacements[j].pos.x, -5.0f, thwompPlacements[j].pos.z);
+                    CTRLBuildMatrix(&ctrl, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
                     (*count)++;
                 }
@@ -888,7 +875,7 @@ void thwomp_setFaceTexture(StadiumObject* obj) {
 // .text:0x000C71CC size:0x278 mapped:0x80706260
 void bowserCastle_buildFireballBoundingBoxes(s32* idx, s32* count) {
     Mtx m;
-    CastleObjControl ctrl;
+    Control ctrl;
     StadiumObject* obj;
     s32 off;
     s32 i;
@@ -909,18 +896,18 @@ void bowserCastle_buildFireballBoundingBoxes(s32* idx, s32* count) {
                     off++;
                     stadiumObjectCollision.boxObjectCounts[*idx]++;
                     obj = &stadiumObjectCollision.objects[*count];
-                    ctrl = *(CastleObjControl*)obj;
+                    ctrl = *(Control*)obj;
                     CTRLBuildMatrix((Control*)obj, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
                     y = -0.3 * scale + base;
                     jitter = castleFireballSpeeds[2] * (2.0f * scale);
-                    CTRLSetTranslation(&ctrl.ctrl, jitter + castleFireballSpawners[j].pos.x, y + castleFireballSpawners[j].pos.y,
+                    CTRLSetTranslation(&ctrl, jitter + castleFireballSpawners[j].pos.x, y + castleFireballSpawners[j].pos.y,
                                        jitter + castleFireballSpawners[j].pos.z);
-                    CTRLBuildMatrix(&ctrl.ctrl, m);
+                    CTRLBuildMatrix(&ctrl, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
-                    CTRLSetTranslation(&ctrl.ctrl, castleFireballSpawners[j].pos.x - jitter, y + castleFireballSpawners[j].pos.y,
+                    CTRLSetTranslation(&ctrl, castleFireballSpawners[j].pos.x - jitter, y + castleFireballSpawners[j].pos.y,
                                        castleFireballSpawners[j].pos.z - jitter);
-                    CTRLBuildMatrix(&ctrl.ctrl, m);
+                    CTRLBuildMatrix(&ctrl, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
                     (*count)++;
                 }
@@ -969,8 +956,8 @@ void castleFireball_update(CastleObj* fire) {
     case FLAME_IDLE:
         if (fire->fire.launchTimer == 0) {
             for (i = 6; i < 9; i++) {
-                if ((f32)sqrt(pow(((CastleAnimActor*)hugeAnimStruct.objects[i])->pos.x - fire->pos.x, 2.0) +
-                              pow(((CastleAnimActor*)hugeAnimStruct.objects[i])->pos.z - fire->pos.z, 2.0)) < 5.0) {
+                if ((f32)sqrt(pow(((StadiumCharacter*)hugeAnimStruct.objects[i])->pos.x - fire->pos.x, 2.0) +
+                              pow(((StadiumCharacter*)hugeAnimStruct.objects[i])->pos.z - fire->pos.z, 2.0)) < 5.0) {
                     fire->pos.x = castleFireballSpawners[fire->index].pos.x;
                     fire->pos.y = castleFireballSpawners[fire->index].pos.y;
                     fire->pos.z = castleFireballSpawners[fire->index].pos.z;
@@ -1929,10 +1916,10 @@ void castleLightning_updateFlash(void) {
     currentDrawingItem->state--;
     if (currentDrawingItem->state == 0) {
         removeCurrentDrawingItem();
-        characterLightingRelated(&inputParams[g_d_GameSettings._54], lbl_80367318);
+        characterLightingRelated(inputParams[g_d_GameSettings._54].lights, lbl_80367318);
         file = (StadiumModelFile*)hugeAnimStruct.stadiumFileHeader;
         if (file != NULL) {
-            STADIUM_TEXTURE_SOURCE(file, 2) = 2;
+            STADIUM_TEXTURE(file, 2)->unk1C = 2;
         }
     } else {
         if (currentDrawingItem->state < LIGHTNING_FADE_FRAMES) {
@@ -1943,7 +1930,7 @@ void castleLightning_updateFlash(void) {
         characterLightingRelated(castleLightningLight, lbl_80367318);
         file = (StadiumModelFile*)hugeAnimStruct.stadiumFileHeader;
         if (file != NULL) {
-            STADIUM_TEXTURE_SOURCE(file, 2) = 3;
+            STADIUM_TEXTURE(file, 2)->unk1C = 3;
         }
         lbl_803C5090._1D = 0xB;
         lbl_803C5090._00 = 1.0f;
@@ -2059,7 +2046,7 @@ void castleLightning_draw(CastleLightningDraw* slot) {
     GXLoadPosMtxImm(m, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     for (i = 0; i <= 2; i++) {
-        SetDisplayStateTexture((void*)(castleLightningTextures + i * 0x20), i, i);
+        SetDisplayStateTexture(&castleLightningTextures[i], i, i);
     }
     color = (s32)(scene->alpha * castleLightningGlowAlpha) | 0xFFFFFF00;
     PSMTXMultVec(slot->mtx, &scene->pos, &pos);
@@ -2084,7 +2071,7 @@ void castleLightning_draw(CastleLightningDraw* slot) {
     color = scene->alpha | 0xFFFFFF00;
     for (i = scene->firstBolt; i < 2; i++) {
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, scene->boltTexture[i], GX_COLOR0A0);
-        SetDisplayStateTexture((void*)(castleLightningTextures + (scene->boltTexture[i] << 5)), 0, 0);
+        SetDisplayStateTexture(&castleLightningTextures[scene->boltTexture[i]], 0, 0);
         dx = (100.0f + scene->boltScale[i]) / 100.0f * size * cos(0.0000958738f * scene->boltAngle[i]);
         dy = (100.0f + scene->boltScale[i]) / 100.0f * size * sin(0.0000958738f * scene->boltAngle[i]);
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
@@ -2145,7 +2132,7 @@ void castleLightning_strike(void) {
 void castleLightning_start(int textures) {
     DrawingSceneStruct* item = insertSceneTask(castleLightning_updateTimer, 4);
     item->state = 0;
-    castleLightningTextures = textures + CASTLE_TEX_LIGHTNING_GLOW * 0x20 + 4;
+    castleLightningTextures = (TextureBody*)(textures + 4) + CASTLE_TEX_LIGHTNING_GLOW;
     castleLightningStopped = 0;
 }
 

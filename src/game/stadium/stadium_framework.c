@@ -259,13 +259,7 @@ u8 indirectTevStages[0x10] = {0};
 
 f32 randomSoundAngles[5] = {18.0f, 90.0f, 162.0f, 234.0f, 306.0f};
 
-typedef struct _StadiumLightInput {
-    Vec pos;
-    GXColor color;
-} StadiumLightInput;
-
 #define STADIUM_ACTOR_TABLE hugeAnimStruct.actorTables[3]
-extern StadiumLightInput lbl_80367318[4];
 
 static void (*stadiumCleanupFunc[4])(void);
 StadiumObjectCollision stadiumObjectCollision;

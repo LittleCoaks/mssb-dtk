@@ -124,19 +124,15 @@ typedef struct _StadiumObject {
     /*0x9C*/ u8 index; // in its placement table
     /*0x9D*/ u8 type;  // the stadium's own ..._OBJ_TYPE
     /*0x9E*/ u8 _9E[2];
-    /*0xA0*/ Vec pos;
-    /*0xAC*/ struct _StadiumLink* anchorA;
-    /*0xB0*/ struct _StadiumLink* anchorB;
-    /*0xB4*/ u8 _B4[0xC0 - 0xB4];
-    /*0xC0*/ f32 yaw;
-    /*0xC4*/ struct _StadiumLink* links;
-    /*0xC8*/ u8 _C8[2];
-    /*0xCA*/ u8 _CA;
-    /*0xCB*/ u8 _CB[0xD0 - 0xCB];
-    /*0xD0*/ s8 _D0;
-    /*0xD1*/ u8 _D1;
-    /*0xD2*/ u8 _D2[0xE8 - 0xD2];
+    /*0xA0*/ u8 _A0[0xE8 - 0xA0]; // laid out by each stadium, see the ...Obj structs in the sta_cN files
 } StadiumObject; // size: 0xE8
+
+// One spectator of a crowd. The seat tables give the values each one starts with.
+typedef struct _StadiumCrowdSeat {
+    /*0x00*/ u8 type;  // which picture
+    /*0x01*/ u8 frame; // index into frameSequence
+    /*0x02*/ u8 phase; // ticks left before the next frame
+} StadiumCrowdSeat;
 
 // Crowd animation blocks, carved out of the tail of savedObjects by the
 // stadium loaders that have a crowd (see loadPeachGarden).
@@ -145,19 +141,12 @@ typedef struct _StadiumCrowdAnim {
     /*0x04*/ void* dstTexture;
     /*0x08*/ const void* frameTiles;
     /*0x0C*/ const void* frameSequence;
-    /*0x10*/ u8* fans;
+    /*0x10*/ StadiumCrowdSeat* fans;
     /*0x14*/ u16 fanCount;
     /*0x16*/ u16 ticksPerFrame;
     /*0x18*/ u16 framesPerLoop;
     /*0x1A*/ u8 _1A[2];
 } StadiumCrowdAnim; // size: 0x1C
-
-// One spectator of a crowd. The seat tables give the values each one starts with.
-typedef struct _StadiumCrowdSeat {
-    /*0x00*/ u8 type;  // which picture
-    /*0x01*/ u8 frame; // index into frameSequence
-    /*0x02*/ u8 phase; // ticks left before the next frame
-} StadiumCrowdSeat;
 
 typedef struct _StadiumCrowdTextureSwap {
     /*0x00*/ u8 pattern[0x18];

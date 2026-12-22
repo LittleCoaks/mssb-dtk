@@ -56,24 +56,14 @@ typedef struct _MarioStadiumObj {
     /*0xA4*/ s32 animOffset;
 } MarioStadiumObj;
 
-// One record of the crowd's frame table; `frame` selects the fan pose.
-typedef struct _MarioCrowdRecord {
-    /*0x00*/ u8 _00[0x1C];
-    /*0x1C*/ u16 frame;
-    /*0x1E*/ u8 _1E[2];
-} MarioCrowdRecord; // size: 0x20
-
-typedef struct _MarioCrowdSeat {
-    /*0x00*/ u8 type;
-    /*0x01*/ u8 frame;
-    /*0x02*/ u8 phase;
-} MarioCrowdSeat;
-
 #define MARIO_ACTORS (hugeAnimStruct.actorTables[3])
 
 #define SCOREBOARD_DIGITS_TEXTURE 0xB
 #define MARIO_CROWD_SIZE 32
 #define MARIO_CROWD_ALT_SIZE 16
+// The crowd data after the last object, see loadMarioStadium.
+#define MARIO_CROWD_DATA_SIZE \
+    (2 * sizeof(StadiumCrowdAnim) + (MARIO_CROWD_SIZE + MARIO_CROWD_ALT_SIZE) * sizeof(StadiumCrowdSeat) + sizeof(StadiumCrowdTextureSwap))
 
 static MarioTreePlacement marioStadiumTrees[MARIO_TREE_COUNT + 1] = {
     { { 24.4f, 0.0f, 117.2f }, { 1.0f, 1.0f, 1.0f }, -16.0f, MARIO_OBJ_PALM_TREE, { 1, 0, 0 } },
@@ -88,13 +78,14 @@ static MarioTreePlacement marioStadiumTrees[MARIO_TREE_COUNT + 1] = {
     { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, MARIO_OBJ_NONE, { 0, 0, 0 } },
     { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, MARIO_OBJ_NONE, { 0, 0, 0 } },
 };
-static u8 marioStadiumFileTypes[0x10] = { 1, 2, 4, 4, 4, 4, 2, 8, 9, 0, 0, 0, 0, 0, 0, 0 };
-extern u8 crowdFrameSequence[];
-extern u8 crowdAltFrameSequence[];
-extern u8 crowdFrameTiles[];
-extern u8 crowdAltFrameTiles[];
-extern MarioCrowdSeat marioCrowdSeats[32];
-extern MarioCrowdSeat marioCrowdAltSeats[16];
+static u8 marioStadiumFileTypes[16] = {
+    STADIUM_FILE_TEXTURES, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_MODEL_ANIM,
+    STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_MODEL, STADIUM_FILE_MORPH,
+    STADIUM_FILE_MORPH_TRACKS, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER,
+    STADIUM_FILE_OTHER, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER,
+};
+extern StadiumCrowdSeat marioCrowdSeats[32];
+extern StadiumCrowdSeat marioCrowdAltSeats[16];
 
 static const Vec crowdFacing = {0.0f, 0.0f, 1.0f};
 
@@ -175,7 +166,7 @@ void loadMarioStadium(void** files) {
         actorRelated(&marioSeaMorph, 0, 0);
     }
 
-    size = 20 * sizeof(StadiumObject) + (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE ? 0xEC : 0);
+    size = 20 * sizeof(StadiumObject) + (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE ? MARIO_CROWD_DATA_SIZE : 0);
     stadiumObjectCollision.objectCount = 20;
     stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, size);
     memset(stadiumObjectCollision.objects, 0, size);
@@ -184,9 +175,9 @@ void loadMarioStadium(void** files) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
         stadiumObjectCollision.crowd = (StadiumCrowdAnim*)(stadiumObjectCollision.savedObjects + 20);
         stadiumObjectCollision.crowdAlt = stadiumObjectCollision.crowd + 1;
-        stadiumObjectCollision.crowd->fans = (u8*)(stadiumObjectCollision.crowdAlt + 1);
-        stadiumObjectCollision.crowdAlt->fans = stadiumObjectCollision.crowd->fans + 0x60;
-        stadiumObjectCollision.crowdTextureSwap = (StadiumCrowdTextureSwap*)(stadiumObjectCollision.crowdAlt->fans + 0x30);
+        stadiumObjectCollision.crowd->fans = (StadiumCrowdSeat*)(stadiumObjectCollision.crowdAlt + 1);
+        stadiumObjectCollision.crowdAlt->fans = stadiumObjectCollision.crowd->fans + MARIO_CROWD_SIZE;
+        stadiumObjectCollision.crowdTextureSwap = (StadiumCrowdTextureSwap*)(stadiumObjectCollision.crowdAlt->fans + MARIO_CROWD_ALT_SIZE);
     } else {
         stadiumObjectCollision.crowd = NULL;
         stadiumObjectCollision.crowdAlt = NULL;
@@ -229,7 +220,7 @@ void loadMarioStadium(void** files) {
     CTRLSetRotation((Control*)object, 0.0f, 0.0f, 0.0f);
     object->fadeByDepth = TRUE;
     object->alpha = 0xFF;
-    object->effect = (ActRelatedEffect*)&marioSeaMorph;
+    object->effect = &marioSeaMorph;
     object->preDraw = (StadiumObjectCallback)marioStadium_setupSeaTev;
     object->facesCamera = FALSE;
     object->cameraBone = -1;
@@ -297,46 +288,46 @@ void loadMarioStadium(void** files) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
         stadiumObjectCollision.crowd->frameSequence = crowdFrameSequence;
         stadiumObjectCollision.crowd->frameTiles = crowdFrameTiles;
-        stadiumObjectCollision.crowd->srcTexture = (u8*)g_StadiumDetails._00 + 0x60;
-        stadiumObjectCollision.crowd->dstTexture = (u8*)g_StadiumDetails._00 + 0x40;
+        stadiumObjectCollision.crowd->srcTexture = (TextureBody*)g_StadiumDetails._00 + 3;
+        stadiumObjectCollision.crowd->dstTexture = (TextureBody*)g_StadiumDetails._00 + 2;
         stadiumObjectCollision.crowd->fanCount = MARIO_CROWD_SIZE;
         stadiumObjectCollision.crowd->framesPerLoop = 6;
         stadiumObjectCollision.crowd->ticksPerFrame = 5;
         for (i = 0; i < MARIO_CROWD_SIZE; i++) {
-            stadiumObjectCollision.crowd->fans[i * 3] = marioCrowdSeats[i].type;
+            stadiumObjectCollision.crowd->fans[i].type = marioCrowdSeats[i].type;
             if (marioCrowdSeats[i].frame < 6) {
-                stadiumObjectCollision.crowd->fans[i * 3 + 1] = marioCrowdSeats[i].frame;
+                stadiumObjectCollision.crowd->fans[i].frame = marioCrowdSeats[i].frame;
             } else {
-                stadiumObjectCollision.crowd->fans[i * 3 + 1] = rand() % 6;
+                stadiumObjectCollision.crowd->fans[i].frame = rand() % 6;
             }
             if (marioCrowdSeats[i].phase < 5) {
-                stadiumObjectCollision.crowd->fans[i * 3 + 2] = marioCrowdSeats[i].phase;
+                stadiumObjectCollision.crowd->fans[i].phase = marioCrowdSeats[i].phase;
             } else {
                 crowd = stadiumObjectCollision.crowd;
-                crowd->fans[i * 3 + 2] = rand() % crowd->ticksPerFrame;
+                crowd->fans[i].phase = rand() % crowd->ticksPerFrame;
             }
         }
 
         stadiumObjectCollision.crowdAlt->frameSequence = crowdAltFrameSequence;
         stadiumObjectCollision.crowdAlt->frameTiles = crowdAltFrameTiles;
-        stadiumObjectCollision.crowdAlt->srcTexture = (u8*)g_StadiumDetails._00 + 0xA0;
-        stadiumObjectCollision.crowdAlt->dstTexture = (u8*)g_StadiumDetails._00 + 0x80;
+        stadiumObjectCollision.crowdAlt->srcTexture = (TextureBody*)g_StadiumDetails._00 + 5;
+        stadiumObjectCollision.crowdAlt->dstTexture = (TextureBody*)g_StadiumDetails._00 + 4;
         stadiumObjectCollision.crowdAlt->fanCount = MARIO_CROWD_ALT_SIZE;
         stadiumObjectCollision.crowdAlt->framesPerLoop = 2;
         stadiumObjectCollision.crowdAlt->ticksPerFrame = 8;
         for (i = 0; i < MARIO_CROWD_ALT_SIZE; i++) {
-            stadiumObjectCollision.crowdAlt->fans[i * 3] = marioCrowdAltSeats[i].type;
+            stadiumObjectCollision.crowdAlt->fans[i].type = marioCrowdAltSeats[i].type;
             if (marioCrowdAltSeats[i].frame < 2) {
-                stadiumObjectCollision.crowdAlt->fans[i * 3 + 1] = marioCrowdAltSeats[i].frame;
+                stadiumObjectCollision.crowdAlt->fans[i].frame = marioCrowdAltSeats[i].frame;
             } else {
                 // BUG: this group has 2 frames per loop, not 6.
-                stadiumObjectCollision.crowdAlt->fans[i * 3 + 1] = rand() % 6;
+                stadiumObjectCollision.crowdAlt->fans[i].frame = rand() % 6;
             }
             if (marioCrowdAltSeats[i].phase < 8) {
-                stadiumObjectCollision.crowdAlt->fans[i * 3 + 2] = marioCrowdAltSeats[i].phase;
+                stadiumObjectCollision.crowdAlt->fans[i].phase = marioCrowdAltSeats[i].phase;
             } else {
                 crowd = stadiumObjectCollision.crowdAlt;
-                crowd->fans[i * 3 + 2] = rand() % crowd->ticksPerFrame;
+                crowd->fans[i].phase = rand() % crowd->ticksPerFrame;
             }
         }
 
@@ -531,8 +522,8 @@ void marioStadium_updateCrowdForCamera(void) {
     row = &wave->pattern[mode * 12];
     state = row + pose;
     for (i = 0; i < wave->rowCount; i++) {
-        ((MarioCrowdRecord*)wave->textureRecords)[row[0]].frame = state[1];
-        ((MarioCrowdRecord*)wave->textureRecords)[row[3]].frame = state[4];
+        ((TextureBody*)wave->textureRecords)[row[0]].unk1C = state[1];
+        ((TextureBody*)wave->textureRecords)[row[3]].unk1C = state[4];
         row += 6;
         state += 6;
     }

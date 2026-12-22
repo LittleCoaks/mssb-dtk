@@ -51,11 +51,6 @@
 
 #define PALACE_FLAME_COUNT 4
 
-typedef struct _PalaceAnimObject {
-    /*0x00*/ u8 _00[0x34];
-    /*0x34*/ Vec pos;
-} PalaceAnimObject;
-
 static u32 palaceTextures[12];
 static StadiumLink chompChainLinksLeft[8];
 static StadiumLink chompChainLinksRight[8];
@@ -85,10 +80,6 @@ static u8 pad_A021;
 static u8 palaceSingleBoxObject;
 static const u8* palaceFlameColor;
 static u8 lbl_3_bss_A018;
-
-typedef struct _PalaceObjControl {
-    Control ctrl;
-} PalaceObjControl;
 
 typedef struct _PalaceSandStarPlacement {
     /*0x00*/ Vec pos;
@@ -194,7 +185,12 @@ PalaceChompPlacement lbl_3_data_18890 = {
 };
 
 static u8 palaceFileTypes[26] = {
-    1, 2, 2, 4, 2, 2, 2, 2, 4, 2, 2, 2, 2, 6, 6, 8, 8, 9, 8, 9, 8, 8, 8, 9, 0, 0,
+    STADIUM_FILE_TEXTURES, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL_ANIM,
+    STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL_ANIM,
+    STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_COLLISION,
+    STADIUM_FILE_COLLISION, STADIUM_FILE_MORPH, STADIUM_FILE_MORPH, STADIUM_FILE_MORPH_TRACKS,
+    STADIUM_FILE_MORPH, STADIUM_FILE_MORPH_TRACKS, STADIUM_FILE_MORPH, STADIUM_FILE_MORPH, STADIUM_FILE_MORPH,
+    STADIUM_FILE_MORPH_TRACKS, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER,
 };
 
 f32 chompChainLinkWeight = 0.1f;
@@ -790,7 +786,7 @@ void palace_buildBoundingBoxes(void) {
 
 // .text:0x000D62F0 size:0x224 mapped:0x80715384
 void palace_buildChompBoundingBoxes(s32* idx) {
-    PalaceObjControl ctrl;
+    Control ctrl;
     Mtx m;
     int off;
     StadiumObject* obj;
@@ -804,18 +800,18 @@ void palace_buildChompBoundingBoxes(s32* idx) {
         stadiumObjectCollision.boxObjectIndices[off] = k;
         stadiumObjectCollision.boxObjectCounts[*idx]++;
         obj = &stadiumObjectCollision.objects[k];
-        ctrl = *(PalaceObjControl*)obj;
-        CTRLBuildMatrix(&ctrl.ctrl, m);
+        ctrl = *(Control*)obj;
+        CTRLBuildMatrix(&ctrl, m);
         transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
-        CTRLSetTranslation(&ctrl.ctrl, 14.250000447034836 + chompPlacementConfig[obj->index].position.x,
+        CTRLSetTranslation(&ctrl, 14.250000447034836 + chompPlacementConfig[obj->index].position.x,
                            -(9.375f + chompPlacementConfig[obj->index].position.y),
                            14.250000447034836 + chompPlacementConfig[obj->index].position.z);
-        CTRLBuildMatrix(&ctrl.ctrl, m);
+        CTRLBuildMatrix(&ctrl, m);
         transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
-        CTRLSetTranslation(&ctrl.ctrl, chompPlacementConfig[obj->index].position.x - 14.250000447034836,
+        CTRLSetTranslation(&ctrl, chompPlacementConfig[obj->index].position.x - 14.250000447034836,
                            -(9.375f + chompPlacementConfig[obj->index].position.y),
                            chompPlacementConfig[obj->index].position.z - 14.250000447034836);
-        CTRLBuildMatrix(&ctrl.ctrl, m);
+        CTRLBuildMatrix(&ctrl, m);
         transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
         if ((u32)stadiumObjectCollision.boxObjectCounts[*idx] != 0) {
             storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.hazardBoxes)[*idx * 2],
@@ -828,7 +824,7 @@ void palace_buildChompBoundingBoxes(s32* idx) {
 // .text:0x000D60C0 size:0x230 mapped:0x80715154
 // Not called.
 void palace_buildNadoBoundingBoxes(s32* idx) {
-    PalaceObjControl ctrl;
+    Control ctrl;
     Mtx m;
     int off;
     PalaceTornadoPlacement* cfg;
@@ -850,16 +846,16 @@ void palace_buildNadoBoundingBoxes(s32* idx) {
                     stadiumObjectCollision.boxObjectCounts[*idx]++;
                     obj = &stadiumObjectCollision.objects[k];
                     off++;
-                    ctrl = *(PalaceObjControl*)obj;
-                    CTRLSetTranslation(&ctrl.ctrl, TornadoPlacementConfig[obj->index].restPos.x,
+                    ctrl = *(Control*)obj;
+                    CTRLSetTranslation(&ctrl, TornadoPlacementConfig[obj->index].restPos.x,
                                        -(TornadoPlacementConfig[obj->index].restPos.y - 0.5),
                                        TornadoPlacementConfig[obj->index].restPos.z);
-                    CTRLBuildMatrix(&ctrl.ctrl, m);
+                    CTRLBuildMatrix(&ctrl, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
-                    CTRLSetTranslation(&ctrl.ctrl, TornadoPlacementConfig[obj->index].restPos.x,
+                    CTRLSetTranslation(&ctrl, TornadoPlacementConfig[obj->index].restPos.x,
                                        -(0.5 + TornadoPlacementConfig[obj->index].restPos.y),
                                        TornadoPlacementConfig[obj->index].restPos.z);
-                    CTRLBuildMatrix(&ctrl.ctrl, m);
+                    CTRLBuildMatrix(&ctrl, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
                 }
             }
@@ -875,7 +871,7 @@ void palace_buildNadoBoundingBoxes(s32* idx) {
 // .text:0x000D5E80 size:0x240 mapped:0x80714F14
 // Not called. The hazard it is for is gone apart from its placement table.
 void palace_buildUnusedHazardBoundingBoxes(s32* idx) {
-    PalaceObjControl ctrl;
+    Control ctrl;
     Mtx m;
     int off;
     PalaceUnusedHazardPlacement* cfg;
@@ -898,18 +894,18 @@ void palace_buildUnusedHazardBoundingBoxes(s32* idx) {
                     stadiumObjectCollision.boxObjectCounts[*idx]++;
                     obj = (PalaceUnusedHazardObj*)&stadiumObjectCollision.objects[k];
                     off++;
-                    ctrl = *(PalaceObjControl*)obj;
-                    CTRLBuildMatrix(&ctrl.ctrl, m);
+                    ctrl = *(Control*)obj;
+                    CTRLBuildMatrix(&ctrl, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
                     r = obj->radius;
-                    CTRLSetTranslation(&ctrl.ctrl, r + palaceUnusedHazardPlacements[obj->index].pos.x, 0.0f,
+                    CTRLSetTranslation(&ctrl, r + palaceUnusedHazardPlacements[obj->index].pos.x, 0.0f,
                                        r + palaceUnusedHazardPlacements[obj->index].pos.z);
-                    CTRLBuildMatrix(&ctrl.ctrl, m);
+                    CTRLBuildMatrix(&ctrl, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
                     r = obj->radius;
-                    CTRLSetTranslation(&ctrl.ctrl, palaceUnusedHazardPlacements[obj->index].pos.x - r, 0.0f,
+                    CTRLSetTranslation(&ctrl, palaceUnusedHazardPlacements[obj->index].pos.x - r, 0.0f,
                                        palaceUnusedHazardPlacements[obj->index].pos.z - r);
-                    CTRLBuildMatrix(&ctrl.ctrl, m);
+                    CTRLBuildMatrix(&ctrl, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
                 }
             }
@@ -926,7 +922,7 @@ void palace_buildUnusedHazardBoundingBoxes(s32* idx) {
 void palace_buildSandStarBoundingBoxes(s32* idx) {
     Mtx m;
     Mtx scale;
-    PalaceObjControl ctrl;
+    Control ctrl;
     int off;
     PalaceSandStarPlacement* cfg;
     StadiumObject* obj;
@@ -949,8 +945,8 @@ void palace_buildSandStarBoundingBoxes(s32* idx) {
                     stadiumObjectCollision.boxObjectCounts[*idx]++;
                     obj = &stadiumObjectCollision.objects[k];
                     off++;
-                    ctrl = *(PalaceObjControl*)obj;
-                    CTRLBuildMatrix(&ctrl.ctrl, m);
+                    ctrl = *(Control*)obj;
+                    CTRLBuildMatrix(&ctrl, m);
                     PSMTXConcat(m, scale, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
                     m[1][3] *= 100.0f;
@@ -969,7 +965,7 @@ void palace_buildSandStarBoundingBoxes(s32* idx) {
 // .text:0x000D5B6C size:0x120 mapped:0x80714C00
 // Not called.
 void palace_buildSingleBoundingBox(s32* idx) {
-    PalaceObjControl ctrl;
+    Control ctrl;
     Mtx m;
     int off;
     StadiumObject* obj;
@@ -979,8 +975,8 @@ void palace_buildSingleBoundingBox(s32* idx) {
     stadiumObjectCollision.boxObjectIndices[off] = palaceSingleBoxObject;
     stadiumObjectCollision.boxObjectCounts[*idx]++;
     obj = &stadiumObjectCollision.objects[palaceSingleBoxObject];
-    ctrl = *(PalaceObjControl*)obj;
-    CTRLBuildMatrix(&ctrl.ctrl, m);
+    ctrl = *(Control*)obj;
+    CTRLBuildMatrix(&ctrl, m);
     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
     storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.hazardBoxes)[*idx * 2],
                                 &((Vec*)stadiumObjectCollision.hazardBoxes)[*idx * 2 + 1]);
@@ -1347,7 +1343,7 @@ void chomp_updateAsleep(PalaceChompObj* obj) {
     u8 left[4] = {4, 5, 6, 7};
     u8* sel;
     u8* p;
-    PalaceAnimObject* a;
+    StadiumCharacter* a;
     u32 i;
 
     if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
@@ -1362,7 +1358,7 @@ void chomp_updateAsleep(PalaceChompObj* obj) {
         }
         p = sel;
         for (i = 0; i < 4; i++) {
-            a = (PalaceAnimObject*)hugeAnimStruct.objects[p[i]];
+            a = (StadiumCharacter*)hugeAnimStruct.objects[p[i]];
             if (a != 0) {
                 PSVECSubtract(&obj->pos, &a->pos, &d);
                 if (PSVECMag(&d) <= 12.5f) {
@@ -1682,7 +1678,7 @@ Vec* chomp_findActorInRange(PalaceChompObj* obj) {
     u8* sel;
     u8* p;
     u32 i;
-    PalaceAnimObject* a;
+    StadiumCharacter* a;
 
     if (obj->pos.x > 0.0f) {
         sel = right;
@@ -1692,7 +1688,7 @@ Vec* chomp_findActorInRange(PalaceChompObj* obj) {
     p = sel;
     // BUG: only looks at the first 4 of the 9 entries.
     for (i = 0; i < 4; i++) {
-        a = (PalaceAnimObject*)hugeAnimStruct.objects[p[i]];
+        a = (StadiumCharacter*)hugeAnimStruct.objects[p[i]];
         if (a != 0) {
             PSVECSubtract(&obj->pos, &a->pos, &d);
             if (PSVECMag(&d) <= 12.5f) {
@@ -3130,9 +3126,10 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
     stadiumObjectCollision.objectCount = 67;
     stadiumObjectCollision.objects = _OSAllocFromHeap(32, 67 * sizeof(StadiumObject));
     stadiumObjectCollision.savedObjects = _OSAllocFromHeap(32, 67 * sizeof(StadiumObject));
+    // BUG: clears 0x28D4 of the 0x3CB8 bytes, so the last objects keep what was on the heap.
     memset(obj = stadiumObjectCollision.objects, 0, 0x28D4);
     palaceFirstChomp = 0;
-    obj->links = ccsChompChainLinks;
+    ((PalaceChompObj*)obj)->links = ccsChompChainLinks;
     obj->model = &hugeAnimStruct.actorTables[3]->entries[0];
     obj->triangles = files[ids[13]];
     obj->update = (StadiumObjectCallback)ccsChompModel_update;
@@ -3149,7 +3146,7 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
     chomp = (PalaceChompObj*)obj;
     ccsChompModel_reset(chomp);
     ((Control*)obj)->type = 0;
-    obj->_CA = 0xFF;
+    chomp->state = 0xFF; // matches no chompState, so the first update sets the animation
     palaceChompCount++;
 
     o = obj + 1;
@@ -3194,7 +3191,7 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
         o->hasCollision = 0;
         o->fadeByDepth = TRUE;
         ((Control*)o)->type = 0;
-        memset(&o->pos, 0, sizeof(Vec));
+        memset(&((PalaceChainLinkObj*)o)->pos, 0, sizeof(Vec));
         o->alpha = 0xFF;
         o->preDraw = (StadiumObjectCallback)chainChomp_preDrawLink;
         o->effect = NULL;
@@ -3376,7 +3373,7 @@ void ccsChompModel_layOutChain(PalaceChompObj* obj) {
     Vec v;
     Vec w;
     Mtx m;
-    PalaceObjControl ctrl;
+    Control ctrl;
     u32 i;
     f32 t;
     f32 a;
@@ -3384,9 +3381,9 @@ void ccsChompModel_layOutChain(PalaceChompObj* obj) {
 
     v = chompChainAttachOffset[0];
     v.y = -4.5f;
-    ctrl.ctrl.type = 0;
-    CTRLSetRotation(&ctrl.ctrl, 0.0f, obj->yaw, 0.0f);
-    CTRLBuildMatrix(&ctrl.ctrl, m);
+    ctrl.type = 0;
+    CTRLSetRotation(&ctrl, 0.0f, obj->yaw, 0.0f);
+    CTRLBuildMatrix(&ctrl, m);
     PSMTXMultVec(m, &v, &v);
     v.y *= -1.0f;
     v.x = v.x + obj->pos.x;

@@ -550,7 +550,7 @@ void dkJungle_buildBoundingBoxes(void) {
 
 // .text:0x000F6A94 size:0x1CC mapped:0x80735B28
 void dkJungle_buildBarrelBoundingBox(s32* box) {
-    DKJungleObjControl ctrl;
+    Control ctrl;
     Mtx m;
     u16 start;
     s32 slot;
@@ -569,13 +569,13 @@ void dkJungle_buildBarrelBoundingBox(s32* box) {
     }
     initBoundingBoxLimits();
     mesh = (StadiumMeshData*)stadiumObjectCollision.objects[firstBarrelObj].triangles;
-    ctrl.ctrl.type = 0;
-    CTRLSetTranslation(&ctrl.ctrl, -50.0f, 0.0f, 40.0f);
-    CTRLBuildMatrix(&ctrl.ctrl, m);
+    ctrl.type = 0;
+    CTRLSetTranslation(&ctrl, -50.0f, 0.0f, 40.0f);
+    CTRLBuildMatrix(&ctrl, m);
     transformVectorsUpdateBoundingBox(m, mesh);
-    ctrl.ctrl.type = 0;
-    CTRLSetTranslation(&ctrl.ctrl, 50.0f, -20.0f, 95.0f);
-    CTRLBuildMatrix(&ctrl.ctrl, m);
+    ctrl.type = 0;
+    CTRLSetTranslation(&ctrl, 50.0f, -20.0f, 95.0f);
+    CTRLBuildMatrix(&ctrl, m);
     transformVectorsUpdateBoundingBox(m, mesh);
     if ((u32)stadiumObjectCollision.boxObjectCounts[*box] != 0) {
         storeBoundingBoxCoordinates(&stadiumObjectCollision.hazardBoxes[*box].src,
@@ -586,7 +586,7 @@ void dkJungle_buildBarrelBoundingBox(s32* box) {
 
 // .text:0x000F6938 size:0x15C mapped:0x807359CC
 void dkJungle_buildCannonBoundingBoxes(s32* box) {
-    DKJungleObjControl ctrl;
+    Control ctrl;
     Mtx mtx;
     int i;
 
@@ -605,11 +605,11 @@ void dkJungle_buildCannonBoundingBoxes(s32* box) {
         stadiumObjectCollision.boxObjectCounts[*box]++;
         obj = stadiumObjectCollision.objects + objIdx;
         mesh = (StadiumMeshData*)obj->triangles;
-        ctrl.ctrl.type = 0;
+        ctrl.type = 0;
         launcher = &barrelLauncherDataStruct[obj->index];
-        CTRLSetTranslation(&ctrl.ctrl, launcher->pos.x, -launcher->pos.y, launcher->pos.z);
-        CTRLSetScale(&ctrl.ctrl, 1.5f, 1.5f, 1.5f);
-        CTRLBuildMatrix(&ctrl.ctrl, mtx);
+        CTRLSetTranslation(&ctrl, launcher->pos.x, -launcher->pos.y, launcher->pos.z);
+        CTRLSetScale(&ctrl, 1.5f, 1.5f, 1.5f);
+        CTRLBuildMatrix(&ctrl, mtx);
         initBoundingBoxLimits();
         transformVectorsUpdateBoundingBox(mtx, mesh);
         storeBoundingBoxCoordinates(&stadiumObjectCollision.hazardBoxes[*box].src,
@@ -620,7 +620,7 @@ void dkJungle_buildCannonBoundingBoxes(s32* box) {
 
 // .text:0x000F66C8 size:0x270 mapped:0x8073575C
 void dkJungle_buildKlaptrapBoundingBoxes(s32* box) {
-    DKJungleObjControl ctrl; // BUG: type is never cleared, so leftover stack data can add a rotation or scale.
+    Control ctrl; // BUG: type is never cleared, so leftover stack data can add a rotation or scale.
     Mtx m;
     int i;
 
@@ -656,11 +656,11 @@ void dkJungle_buildKlaptrapBoundingBoxes(s32* box) {
             }
         }
         mesh = (StadiumMeshData*)stadiumObjectCollision.objects[firstKlaptrapObj].triangles;
-        CTRLSetTranslation(&ctrl.ctrl, minX, 0.0f, maxZ);
-        CTRLBuildMatrix(&ctrl.ctrl, m);
+        CTRLSetTranslation(&ctrl, minX, 0.0f, maxZ);
+        CTRLBuildMatrix(&ctrl, m);
         transformVectorsUpdateBoundingBox(m, mesh);
-        CTRLSetTranslation(&ctrl.ctrl, maxX, -5.0f, minZ);
-        CTRLBuildMatrix(&ctrl.ctrl, m);
+        CTRLSetTranslation(&ctrl, maxX, -5.0f, minZ);
+        CTRLBuildMatrix(&ctrl, m);
         transformVectorsUpdateBoundingBox(m, mesh);
         storeBoundingBoxCoordinates(&stadiumObjectCollision.hazardBoxes[*box].src,
                                     (Vec*)stadiumObjectCollision.hazardBoxes + (*box * 2 + 1));
@@ -671,7 +671,7 @@ void dkJungle_buildKlaptrapBoundingBoxes(s32* box) {
 
 // .text:0x000F65C8 size:0x100 mapped:0x8073565C
 void dkJungle_buildSurfaceBoundingBox_unused(s32* box) {
-    DKJungleObjControl ctrl;
+    Control ctrl;
     Mtx m;
     u16 slot;
     StadiumObject* obj = &stadiumObjectCollision.objects[lowerSurfaceObj];
@@ -682,8 +682,8 @@ void dkJungle_buildSurfaceBoundingBox_unused(s32* box) {
     stadiumObjectCollision.boxObjectIndices[slot] = lowerSurfaceObj;
     stadiumObjectCollision.boxObjectCounts[*box]++;
     mesh = (StadiumMeshData*)obj->triangles;
-    ctrl.ctrl.type = 0;
-    CTRLBuildMatrix(&ctrl.ctrl, m);
+    ctrl.type = 0;
+    CTRLBuildMatrix(&ctrl, m);
     transformVectorsUpdateBoundingBox(m, mesh);
     storeBoundingBoxCoordinates(&stadiumObjectCollision.hazardBoxes[*box].src,
                                 (Vec*)stadiumObjectCollision.hazardBoxes + (*box * 2 + 1));
@@ -1292,7 +1292,7 @@ void dkBarrelSetTransform(DKJungleBarrel* obj, f32 x, f32 y, f32 z, f32 angle) {
 }
 
 // .text:0x000F3A04 size:0x58 mapped:0x80732A98
-void fn_3_F3A04(DKJungleObject* obj) {
+void fn_3_F3A04(StadiumObject* obj) {
     Actor* actor = obj->model->actor;
     u32 i;
     for (i = 0; i < actor->totalBones; i++) {
@@ -1650,7 +1650,7 @@ void dkBarrelUpdate(DKJungleBarrel* barrel) {
             updateAndRemoveStadiumEmitter(barrelRollSfxEmitterId);
             barrelRollSfxEmitterId = -1;
             playStadiumHazardSound(3);
-            fn_3_F3A04((DKJungleObject*)barrel);
+            fn_3_F3A04((StadiumObject*)barrel);
             dkBarrelStartBreak(barrel);
         } else if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
             fielderIdx = dkBarrel_collisionWithFielder(barrel);
@@ -1733,7 +1733,7 @@ void dkKlaptrapMoveHome(DKJungleKlaptrap* obj) {
 }
 
 // .text:0x000F13F8 size:0x50 mapped:0x8073048C
-void dkKlaptrapStopAnimation(DKJungleObject* obj) {
+void dkKlaptrapStopAnimation(StadiumObject* obj) {
     Actor* actor = obj->model->actor;
     u32 i;
     for (i = 0; i < actor->totalBones; i++) {
@@ -1938,7 +1938,7 @@ void dkKlaptrapChaseUpdate(DKJungleKlaptrap* obj) {
     diff.y *= -1.0f;
     if ((f32)sqrt(pow(fielder->pos.x - obj->pos.x, 2.0) + pow(fielder->pos.z - obj->pos.z, 2.0)) < 1.25f &&
         fabsInline(diff.y) <= 0.5) {
-        dkKlaptrapStopAnimation((DKJungleObject*)obj);
+        dkKlaptrapStopAnimation((StadiumObject*)obj);
         for (i = 0; i < klaptrapCount; i++) {
             if (i != obj->index) {
                 other = (DKJungleKlaptrap*)&stadiumObjectCollision.objects[i + firstKlaptrapObj];
@@ -2137,7 +2137,7 @@ void dkKlaptrapLaunchedUpdate(DKJungleKlaptrap* obj) {
 
 // .text:0x000EF890 size:0xA0 mapped:0x8072E924
 void dkKlaptrapFlatten(DKJungleKlaptrap* obj) {
-    dkKlaptrapStopAnimation((DKJungleObject*)obj);
+    dkKlaptrapStopAnimation((StadiumObject*)obj);
     CTRLSetScale((Control*)obj, 2.0f, 0.1f, 2.0f);
     obj->state = DK_KLAPTRAP_BLINKING_OUT;
     obj->timer = 0x4B;
@@ -2295,7 +2295,7 @@ void dkKlaptrapOnHitByBall(int idx) {
         obj->hitAngle = angle;
         obj->velY = 0.5f;
         obj->state = DK_KLAPTRAP_LAUNCHED;
-        dkKlaptrapStopAnimation((DKJungleObject*)obj);
+        dkKlaptrapStopAnimation((StadiumObject*)obj);
         if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_FIELDED && inningSetting.starSkillsSetting != 0) {
             CTRLGetTranslation((Control*)obj, &pos.x, &pos.y, &pos.z);
             stadiumStar_award(pos.x, pos.y - 5.0f, pos.z);

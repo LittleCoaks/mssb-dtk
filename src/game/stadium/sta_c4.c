@@ -523,9 +523,9 @@ void loadPeachGarden(void** files) {
     if (g_d_GameSettings.miniGameStadiumIndicator == 0) {
         stadiumObjectCollision.crowd = (StadiumCrowdAnim*)(stadiumObjectCollision.savedObjects + GARDEN_BLOCK_COUNT);
         stadiumObjectCollision.crowdAlt = stadiumObjectCollision.crowd + 1;
-        stadiumObjectCollision.crowd->fans = (u8*)(stadiumObjectCollision.crowdAlt + 1);
-        stadiumObjectCollision.crowdAlt->fans = stadiumObjectCollision.crowd->fans + GARDEN_CROWD_SEAT_COUNT * sizeof(StadiumCrowdSeat);
-        stadiumObjectCollision.crowdTextureSwap = (StadiumCrowdTextureSwap*)(stadiumObjectCollision.crowdAlt->fans + GARDEN_CROWD_ALT_SEAT_COUNT * sizeof(StadiumCrowdSeat));
+        stadiumObjectCollision.crowd->fans = (StadiumCrowdSeat*)(stadiumObjectCollision.crowdAlt + 1);
+        stadiumObjectCollision.crowdAlt->fans = stadiumObjectCollision.crowd->fans + GARDEN_CROWD_SEAT_COUNT;
+        stadiumObjectCollision.crowdTextureSwap = (StadiumCrowdTextureSwap*)(stadiumObjectCollision.crowdAlt->fans + GARDEN_CROWD_ALT_SEAT_COUNT);
     } else {
         stadiumObjectCollision.crowd = NULL;
         stadiumObjectCollision.crowdAlt = NULL;
@@ -683,16 +683,16 @@ void loadPeachGarden(void** files) {
         stadiumObjectCollision.crowd->framesPerLoop = 6;
         stadiumObjectCollision.crowd->ticksPerFrame = 5;
         for (i = 0; i < GARDEN_CROWD_SEAT_COUNT; i++) {
-            ((StadiumCrowdSeat*)stadiumObjectCollision.crowd->fans)[i].type = gardenCrowdSeats[i].type;
+            stadiumObjectCollision.crowd->fans[i].type = gardenCrowdSeats[i].type;
             if (gardenCrowdSeats[i].frame < 6) {
-                ((StadiumCrowdSeat*)stadiumObjectCollision.crowd->fans)[i].frame = gardenCrowdSeats[i].frame;
+                stadiumObjectCollision.crowd->fans[i].frame = gardenCrowdSeats[i].frame;
             } else {
-                ((StadiumCrowdSeat*)stadiumObjectCollision.crowd->fans)[i].frame = rand() % 6;
+                stadiumObjectCollision.crowd->fans[i].frame = rand() % 6;
             }
             if (gardenCrowdSeats[i].phase < 5) {
-                ((StadiumCrowdSeat*)stadiumObjectCollision.crowd->fans)[i].phase = gardenCrowdSeats[i].phase;
+                stadiumObjectCollision.crowd->fans[i].phase = gardenCrowdSeats[i].phase;
             } else {
-                ((StadiumCrowdSeat*)stadiumObjectCollision.crowd->fans)[i].phase = rand() % stadiumObjectCollision.crowd->ticksPerFrame;
+                stadiumObjectCollision.crowd->fans[i].phase = rand() % stadiumObjectCollision.crowd->ticksPerFrame;
             }
         }
         stadiumObjectCollision.crowdAlt->frameSequence = crowdAltFrameSequence;
@@ -703,18 +703,18 @@ void loadPeachGarden(void** files) {
         stadiumObjectCollision.crowdAlt->framesPerLoop = 2;
         stadiumObjectCollision.crowdAlt->ticksPerFrame = 8;
         for (i = 0; i < GARDEN_CROWD_ALT_SEAT_COUNT; i++) {
-            ((StadiumCrowdSeat*)stadiumObjectCollision.crowdAlt->fans)[i].type = gardenCrowdAltSeats[i].type;
+            stadiumObjectCollision.crowdAlt->fans[i].type = gardenCrowdAltSeats[i].type;
             // BUG: both checks are reversed (compare the main crowd above), so the table's values, which
             // are all in range, are replaced by random ones.
             if (gardenCrowdAltSeats[i].frame >= 2) {
-                ((StadiumCrowdSeat*)stadiumObjectCollision.crowdAlt->fans)[i].frame = gardenCrowdAltSeats[i].frame;
+                stadiumObjectCollision.crowdAlt->fans[i].frame = gardenCrowdAltSeats[i].frame;
             } else {
-                ((StadiumCrowdSeat*)stadiumObjectCollision.crowdAlt->fans)[i].frame = rand() % 6;
+                stadiumObjectCollision.crowdAlt->fans[i].frame = rand() % 6;
             }
             if (gardenCrowdAltSeats[i].phase >= 8) {
-                ((StadiumCrowdSeat*)stadiumObjectCollision.crowdAlt->fans)[i].phase = gardenCrowdAltSeats[i].phase;
+                stadiumObjectCollision.crowdAlt->fans[i].phase = gardenCrowdAltSeats[i].phase;
             } else {
-                ((StadiumCrowdSeat*)stadiumObjectCollision.crowdAlt->fans)[i].phase = rand() % stadiumObjectCollision.crowdAlt->ticksPerFrame;
+                stadiumObjectCollision.crowdAlt->fans[i].phase = rand() % stadiumObjectCollision.crowdAlt->ticksPerFrame;
             }
         }
         setCrowdTextureSwapFunc((int)marioStadium_updateCrowdForCamera);

@@ -69,12 +69,6 @@ typedef struct _YoshiPlantPlacement {
     /*0x18*/ f32 spitAngleRange;
 } YoshiPlantPlacement; // size 0x1C
 
-// A stack copy of an object's Control plus the 8 bytes after it (0x44 total),
-// used to build offset collision boxes without touching the real object.
-typedef struct _YoshiObjControl {
-    Control ctrl;
-} YoshiObjControl;
-
 // Names from the annotated Ghidra project, except PLANT_POP_UP: parkPlant_checkForBall sets it
 // together with the pop-up animation and parkPlant_updatePopUp moves it on to TRACKING.
 typedef enum _PLANT_STATE {
@@ -135,7 +129,13 @@ static YoshiPlantPlacement parkPlantData[11] = {
     { { 0.0f, 0.0f, 0.0f }, 0.0f, 0, 0, 0, 0, 0.0f, 0.0f },
     { { 0.0f, 0.0f, 0.0f }, 0.0f, 0, 0, 0, 0, 0.0f, 0.0f },
 };
-static u8 yoshiParkFileTypes[0x14] = { 1, 3, 4, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0 };
+static u8 yoshiParkFileTypes[20] = {
+    STADIUM_FILE_TEXTURES, STADIUM_FILE_MODEL_SKIN, STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_COLLISION,
+    STADIUM_FILE_ANIM, STADIUM_FILE_ANIM, STADIUM_FILE_ANIM, STADIUM_FILE_ANIM, STADIUM_FILE_ANIM,
+    STADIUM_FILE_ANIM, STADIUM_FILE_ANIM, STADIUM_FILE_ANIM, STADIUM_FILE_ANIM, STADIUM_FILE_ANIM,
+    STADIUM_FILE_OTHER, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER, STADIUM_FILE_OTHER,
+    STADIUM_FILE_OTHER,
+};
 
 // MWCC lays these out in reverse declaration order, so they are declared from the
 // highest address (plantAnimationPointers, 0xAE18) down to lbl_3_bss_AE00.
@@ -344,7 +344,7 @@ void yoshiPark_buildBoundingBoxes(void) {
 
 // .text:0x000E4CB0 size:0x244 mapped:0x80723D44
 void yoshiPark_buildPlantBoundingBoxes(s32* idx, s32* count) {
-    YoshiObjControl ctrl;
+    Control ctrl;
     Mtx m;
     Vec pos;
     StadiumObject* obj;
@@ -365,13 +365,13 @@ void yoshiPark_buildPlantBoundingBoxes(s32* idx, s32* count) {
                 off++;
                 stadiumObjectCollision.boxObjectCounts[*idx]++;
                 obj = &stadiumObjectCollision.objects[*count];
-                ctrl = *(YoshiObjControl*)obj;
-                CTRLGetTranslation(&ctrl.ctrl, &pos.x, &pos.y, &pos.z);
-                CTRLSetTranslation(&ctrl.ctrl, pos.x - 4.0, pos.y, pos.z - 4.0);
-                CTRLBuildMatrix(&ctrl.ctrl, m);
+                ctrl = *(Control*)obj;
+                CTRLGetTranslation(&ctrl, &pos.x, &pos.y, &pos.z);
+                CTRLSetTranslation(&ctrl, pos.x - 4.0, pos.y, pos.z - 4.0);
+                CTRLBuildMatrix(&ctrl, m);
                 transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
-                CTRLSetTranslation(&ctrl.ctrl, 4.0 + pos.x, pos.y - 10.0, 4.0 + pos.z);
-                CTRLBuildMatrix(&ctrl.ctrl, m);
+                CTRLSetTranslation(&ctrl, 4.0 + pos.x, pos.y - 10.0, 4.0 + pos.z);
+                CTRLBuildMatrix(&ctrl, m);
                 transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
                 (*count)++;
             }

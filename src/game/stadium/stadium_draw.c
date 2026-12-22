@@ -473,7 +473,7 @@ void freeStadiumFile(void) {
 }
 
 static inline StadiumCrowdSeat* getCrowdFan(StadiumCrowdAnim* animation, s32 index) {
-    return &((StadiumCrowdSeat*)animation->fans)[index];
+    return &animation->fans[index];
 }
 
 // .text:0x00005C68 size:0x1F8 mapped:0x80644CFC
