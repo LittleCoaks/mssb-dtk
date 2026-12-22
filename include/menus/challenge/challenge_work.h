@@ -75,6 +75,19 @@ typedef enum MessageBubbleKind {
 // One bit per minigame opponent, set when that opponent is beaten (five opponents).
 #define CHALLENGE_ALL_MINIGAME_OPPONENTS 0x1F
 
+// ChallengeState.screenMode on the map. The state header says 4 leaves the map actors out of the frame.
+typedef enum ChallengeScreenMode {
+    CHALLENGE_SCREEN_MODE_NO_ACTORS = 4,
+} ChallengeScreenMode;
+
+// ChallengeMapNode.state: where a map node stands. Read in challenge_map_events.c, challenge_screen.c and challenge_shop.c.
+typedef enum ChallengeNodeState {
+    CHALLENGE_NODE_STATE_OPEN = 0,
+    CHALLENGE_NODE_STATE_LOCKED = 1,   // its area is not open yet; mapEvent_openNextArea sets OPEN
+    CHALLENGE_NODE_STATE_BEATEN = 2,   // a captain beaten here; the captain marker shows next
+    CHALLENGE_NODE_STATE_DONE = 3,     // beaten and finished, with no marker (Bowser's captain, or the marker has shown)
+} ChallengeNodeState;
+
 // Menu groups of the Challenge map screen. GYQJ01 has one yes/no group fewer, so the numbers after it are one lower.
 typedef enum ChallengeMapGroup {
     MAP_GROUP_WINDOW_0 = 2,

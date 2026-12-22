@@ -95,6 +95,46 @@ typedef enum ChallengeDebugMissionsState {
     DEBUG_MISSIONS_STATE_CLOSE = 3,
 } ChallengeDebugMissionsState;
 
+typedef enum ChallengeLoadMapFilesStep {
+    LOAD_MAP_FILES_START,
+    LOAD_MAP_FILES_WAIT_TEXT,
+    LOAD_MAP_FILES_TEXTURES,
+    LOAD_MAP_FILES_MENU_BARS,
+    LOAD_MAP_FILES_FINISH,
+} ChallengeLoadMapFilesStep;
+
+typedef enum ChallengeLoadScreenFilesStep {
+    LOAD_SCREEN_FILES_START,
+    LOAD_SCREEN_FILES_WAIT_TEXT,
+    LOAD_SCREEN_FILES_TEXTURES,
+    LOAD_SCREEN_FILES_MENU_BARS,
+    LOAD_SCREEN_FILES_STADIUM_PREVIEWS,
+    LOAD_SCREEN_FILES_CAPTAIN_FILES,
+    LOAD_SCREEN_FILES_FINISH,
+} ChallengeLoadScreenFilesStep;
+
+typedef enum ChallengeLoadFontStep {
+    LOAD_FONT_START = 0,
+    // 1 only moves on to the finish step, so it stays a number.
+    LOAD_FONT_FINISH = 6,
+} ChallengeLoadFontStep;
+
+typedef enum ChallengeLoadMapModelsStep {
+    LOAD_MAP_MODELS_START,
+    LOAD_MAP_MODELS_WAIT_ACTORS,
+    LOAD_MAP_MODELS_LOAD_MAP,
+    LOAD_MAP_MODELS_WAIT_MAP,
+    // 4 to 11 are never set in this task, so they stay numbers.
+    LOAD_MAP_MODELS_FINISH = 12,
+} ChallengeLoadMapModelsStep;
+
+typedef enum ChallengeLoadTeamStarStep {
+    TEAM_STAR_LOAD_START,
+    TEAM_STAR_WAIT_LOAD,
+    TEAM_STAR_CONVERT,
+    TEAM_STAR_FINISH,
+} ChallengeLoadTeamStarStep;
+
 static inline ChallengeMapNode *challengeMapNode(s32 index) {
     // Without the cast the compiler adds the node array's offset separately.
     return &((ChallengeMapNode *)CHALLENGE->mapNodes)[index];
@@ -282,24 +322,24 @@ void challenge_markCaptainAreaBeaten(s32 idx) {
 
     for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
         record = challengeMapNode(i);
-        if (idx == record->area && (record->state == 1 || record->state == 0)) {
+        if (idx == record->area && (record->state == CHALLENGE_NODE_STATE_LOCKED || record->state == CHALLENGE_NODE_STATE_OPEN)) {
             if (record->eventKind == CHALLENGE_NODE_CAPTAIN && CHALLENGE->captain != idx) {
                 if (CHALLENGE->captain == CHALLENGE_CAPTAIN_BOWSER) {
-                    record->state = 3;
+                    record->state = CHALLENGE_NODE_STATE_DONE;
                 } else {
-                    record->state = 0;
+                    record->state = CHALLENGE_NODE_STATE_OPEN;
                 }
             } else {
-                record->state = 0;
+                record->state = CHALLENGE_NODE_STATE_OPEN;
             }
             record = challengeMapNode(i);
             if (record->eventKind == CHALLENGE_NODE_EMPTY) {
-                record->state = 0;
+                record->state = CHALLENGE_NODE_STATE_OPEN;
             }
         }
         record = challengeMapNode(i);
         if (record->area == 6 || record->area == 7 || record->area == 8) {
-            record->state = 0;
+            record->state = CHALLENGE_NODE_STATE_OPEN;
             CHALLENGE->areaOpen[6] = TRUE;
             CHALLENGE->areaOpen[7] = TRUE;
             CHALLENGE->areaOpen[8] = TRUE;
@@ -328,24 +368,24 @@ void fn_2_1C5C8(s32 idx) {
 
     for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
         record = challengeMapNode(i);
-        if (idx == record->area && (record->state == 1 || record->state == 0)) {
+        if (idx == record->area && (record->state == CHALLENGE_NODE_STATE_LOCKED || record->state == CHALLENGE_NODE_STATE_OPEN)) {
             if (record->eventKind == CHALLENGE_NODE_CAPTAIN && CHALLENGE->captain != idx) {
                 if (CHALLENGE->captain == CHALLENGE_CAPTAIN_BOWSER) {
-                    record->state = 3;
+                    record->state = CHALLENGE_NODE_STATE_DONE;
                 } else {
-                    record->state = 2;
+                    record->state = CHALLENGE_NODE_STATE_BEATEN;
                 }
             } else {
-                record->state = 0;
+                record->state = CHALLENGE_NODE_STATE_OPEN;
             }
             record = challengeMapNode(i);
             if (record->eventKind == CHALLENGE_NODE_EMPTY) {
-                record->state = 0;
+                record->state = CHALLENGE_NODE_STATE_OPEN;
             }
         }
         record = challengeMapNode(i);
         if (record->area == 6 || record->area == 7 || record->area == 8) {
-            record->state = 0;
+            record->state = CHALLENGE_NODE_STATE_OPEN;
             CHALLENGE->areaOpen[6] = TRUE;
             CHALLENGE->areaOpen[7] = TRUE;
             CHALLENGE->areaOpen[8] = TRUE;
@@ -371,15 +411,15 @@ void challenge_markMinigameAreaBeaten(s32 idx) {
 
     for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
         if (idx == challengeMapNode(i)->area &&
-            (challengeMapNode(i)->state == 1 || challengeMapNode(i)->state == 0)) {
+            (challengeMapNode(i)->state == CHALLENGE_NODE_STATE_LOCKED || challengeMapNode(i)->state == CHALLENGE_NODE_STATE_OPEN)) {
             if (CHALLENGE->captain == CHALLENGE_CAPTAIN_BOWSER) {
                 if (challengeMapNode(i)->eventKind == CHALLENGE_NODE_MINIGAME) {
-                    challengeMapNode(i)->state = 3;
+                    challengeMapNode(i)->state = CHALLENGE_NODE_STATE_DONE;
                 } else {
-                    challengeMapNode(i)->state = 0;
+                    challengeMapNode(i)->state = CHALLENGE_NODE_STATE_OPEN;
                 }
             } else {
-                challengeMapNode(i)->state = 0;
+                challengeMapNode(i)->state = CHALLENGE_NODE_STATE_OPEN;
             }
         }
     }
@@ -786,31 +826,31 @@ void challenge_loadMapFilesTask(void) {
     DrawingSceneStruct *fresh;
 
     switch (DRAW_STATE(node)) {
-    case 0:
+    case LOAD_MAP_FILES_START:
         fresh = insertSceneTask(challenge_loadDialogueTextTask, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
-        DRAW_STATE(node) = 1;
+        DRAW_STATE(node) = LOAD_MAP_FILES_WAIT_TEXT;
         break;
-    case 1:
+    case LOAD_MAP_FILES_WAIT_TEXT:
         if (node->state == 1) {
-            DRAW_STATE(node) = 2;
+            DRAW_STATE(node) = LOAD_MAP_FILES_TEXTURES;
         }
         break;
-    case 2:
+    case LOAD_MAP_FILES_TEXTURES:
         if (loadChallengeMapTextures() == TRUE) {
-            DRAW_STATE(node) = 3;
+            DRAW_STATE(node) = LOAD_MAP_FILES_MENU_BARS;
         }
         break;
-    case 3:
+    case LOAD_MAP_FILES_MENU_BARS:
         if (loadMenuBars() == TRUE) {
-            DRAW_STATE(node) = 4;
+            DRAW_STATE(node) = LOAD_MAP_FILES_FINISH;
         }
         break;
-    case 4:
+    case LOAD_MAP_FILES_FINISH:
         node->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        DRAW_STATE(node) = 0;
+        DRAW_STATE(node) = LOAD_MAP_FILES_START;
         break;
     }
 }
@@ -821,41 +861,41 @@ void challenge_loadScreenFilesTask(void) {
     DrawingSceneStruct *fresh;
 
     switch (DRAW_STATE(node)) {
-    case 0:
+    case LOAD_SCREEN_FILES_START:
         fresh = insertSceneTask(challenge_loadDialogueTextTask, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
-        DRAW_STATE(node) = 1;
+        DRAW_STATE(node) = LOAD_SCREEN_FILES_WAIT_TEXT;
         break;
-    case 1:
+    case LOAD_SCREEN_FILES_WAIT_TEXT:
         if (node->state == 1) {
-            DRAW_STATE(node) = 2;
+            DRAW_STATE(node) = LOAD_SCREEN_FILES_TEXTURES;
         }
         break;
-    case 2:
+    case LOAD_SCREEN_FILES_TEXTURES:
         if (loadChallengeMapTextures() == 1) {
-            DRAW_STATE(node) = 3;
+            DRAW_STATE(node) = LOAD_SCREEN_FILES_MENU_BARS;
         }
         break;
-    case 3:
+    case LOAD_SCREEN_FILES_MENU_BARS:
         if (loadMenuBars() == 1) {
-            DRAW_STATE(node) = 4;
+            DRAW_STATE(node) = LOAD_SCREEN_FILES_STADIUM_PREVIEWS;
         }
         break;
-    case 4:
+    case LOAD_SCREEN_FILES_STADIUM_PREVIEWS:
         if (loadStadiumPreviews() == 1) {
-            DRAW_STATE(node) = 5;
+            DRAW_STATE(node) = LOAD_SCREEN_FILES_CAPTAIN_FILES;
         }
         break;
-    case 5:
+    case LOAD_SCREEN_FILES_CAPTAIN_FILES:
         if (loadChallengeCaptainFiles() == 1) {
-            DRAW_STATE(node) = 6;
+            DRAW_STATE(node) = LOAD_SCREEN_FILES_FINISH;
         }
         break;
-    case 6:
+    case LOAD_SCREEN_FILES_FINISH:
         node->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        DRAW_STATE(node) = 0;
+        DRAW_STATE(node) = LOAD_SCREEN_FILES_START;
         break;
     }
 }
@@ -865,18 +905,18 @@ void challenge_loadFontTask(void) {
     DrawingSceneStruct *node = currentDrawingItem;
 
     switch (DRAW_STATE(node)) {
-    case 0:
+    case LOAD_FONT_START:
         if (loadMenuFont() == TRUE) {
             DRAW_STATE(node) = 1;
         }
         break;
     case 1:
-        DRAW_STATE(node) = 6;
+        DRAW_STATE(node) = LOAD_FONT_FINISH;
         break;
-    case 6:
+    case LOAD_FONT_FINISH:
         node->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        DRAW_STATE(node) = 0;
+        DRAW_STATE(node) = LOAD_FONT_START;
         break;
     }
 }
@@ -888,27 +928,27 @@ void challenge_loadMapModelsTask(void) {
     s32 i;
 
     switch (DRAW_STATE(node)) {
-    case 0:
+    case LOAD_MAP_MODELS_START:
         menuWork->actorCount = MAP_ACTOR_HOST_LAST + 1; // the player, Bowser Jr. and the five hosts
         fresh = insertSceneTask(mapModels_loadActorsTask, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
-        DRAW_STATE(node) = 1;
+        DRAW_STATE(node) = LOAD_MAP_MODELS_WAIT_ACTORS;
         break;
-    case 1:
+    case LOAD_MAP_MODELS_WAIT_ACTORS:
         if (node->state == 1) {
-            DRAW_STATE(node) = 2;
+            DRAW_STATE(node) = LOAD_MAP_MODELS_LOAD_MAP;
         }
         break;
-    case 2:
+    case LOAD_MAP_MODELS_LOAD_MAP:
         fresh = insertSceneTask(mapModels_loadMapTask, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
-        DRAW_STATE(node) = 3;
+        DRAW_STATE(node) = LOAD_MAP_MODELS_WAIT_MAP;
         break;
-    case 3:
+    case LOAD_MAP_MODELS_WAIT_MAP:
         if (node->state == 1) {
-            DRAW_STATE(node) = 12;
+            DRAW_STATE(node) = LOAD_MAP_MODELS_FINISH;
         }
         break;
     case 4:
@@ -949,12 +989,12 @@ void challenge_loadMapModelsTask(void) {
         break;
     case 11:
         mapModels_drawObjects();
-        DRAW_STATE(node) = 12;
+        DRAW_STATE(node) = LOAD_MAP_MODELS_FINISH;
         break;
-    case 12:
+    case LOAD_MAP_MODELS_FINISH:
         node->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        DRAW_STATE(node) = 0;
+        DRAW_STATE(node) = LOAD_MAP_MODELS_START;
         break;
     }
 }
@@ -967,17 +1007,17 @@ void challenge_loadTeamStarModelTask(void) {
     s32 i;
 
     switch (DRAW_STATE(node)) {
-    case 0:
+    case TEAM_STAR_LOAD_START:
         challengeTeamStarModel = &teamStarTexture;
         challengeTeamStarModel->file = ARAMTransfer(teamStarModelFileDescriptorMenus, 0, 0, 0);
-        DRAW_STATE(node) = 1;
+        DRAW_STATE(node) = TEAM_STAR_WAIT_LOAD;
         break;
-    case 1:
+    case TEAM_STAR_WAIT_LOAD:
         if ((s32)g_DiskLoader.loadStatus.flags[1] == 1) {
-            DRAW_STATE(node) = 2;
+            DRAW_STATE(node) = TEAM_STAR_CONVERT;
         }
         break;
-    case 2:
+    case TEAM_STAR_CONVERT:
         file = challengeTeamStarModel->file;
         i = 0;
         texture = (u8 *)file + file[i++];
@@ -987,12 +1027,12 @@ void challenge_loadTeamStarModelTask(void) {
         convertTextureHeader(texture);
         challengeTeamStarModel->texture = (void *)challengeTeamStarModel->file[0];
         setEffectTexture(challengeTeamStarModel->texture);
-        DRAW_STATE(node) = 3;
+        DRAW_STATE(node) = TEAM_STAR_FINISH;
         break;
-    case 3:
+    case TEAM_STAR_FINISH:
         node->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        DRAW_STATE(node) = 0;
+        DRAW_STATE(node) = TEAM_STAR_LOAD_START;
         break;
     }
 }

@@ -50,6 +50,39 @@ typedef enum ChallengeStarItemPhase {
     STAR_ITEM_PHASE_FINISH = 7,
 } ChallengeStarItemPhase;
 
+typedef enum ChallengeWaitAPhase {
+    WAIT_AB_PHASE_START,
+    WAIT_AB_PHASE_DELAY,
+    WAIT_AB_PHASE_PRESS,
+    WAIT_AB_PHASE_FINISH,
+} ChallengeWaitAPhase;
+
+typedef enum ChallengeEndingTeamPhase {
+    ENDING_TEAM_PHASE_SETUP,
+    ENDING_TEAM_PHASE_SHOW_TEAM,
+    ENDING_TEAM_PHASE_SHOW_OVERLAY,
+    ENDING_TEAM_PHASE_CAPTAIN_VOICE,
+    // 4 and 5 are waits between the voice and the finish. Their jobs are not clear, so they stay numbers.
+    ENDING_TEAM_PHASE_FINISH = 6,
+} ChallengeEndingTeamPhase;
+
+typedef enum ChallengeNewSuperstarPhase {
+    NEW_SUPERSTAR_PHASE_SETUP,
+    NEW_SUPERSTAR_PHASE_DELAY,
+    NEW_SUPERSTAR_PHASE_SHOW,
+    NEW_SUPERSTAR_PHASE_SHOW_TIMER,
+    NEW_SUPERSTAR_PHASE_WAIT_PRESS,
+    NEW_SUPERSTAR_PHASE_NEXT,
+    NEW_SUPERSTAR_PHASE_FINISH,
+} ChallengeNewSuperstarPhase;
+
+typedef enum ChallengeMeetOpponentPhase {
+    MEET_OPPONENT_PHASE_SETUP,
+    MEET_OPPONENT_PHASE_CHECK_MET,
+    MEET_OPPONENT_PHASE_GREET_WAIT,
+    MEET_OPPONENT_PHASE_FINISH,
+} ChallengeMeetOpponentPhase;
+
 extern s16 challengeEndingOverlayCloseFrames[][CHALLENGE_CAPTAIN_COUNT];
 extern u8 menuFxVolumes[];
 
@@ -94,7 +127,7 @@ static inline void endIfSkipped(ChallengeTask *item) {
 static inline void setNextAreaIfOpen(s16 area, s32 node) {
     ChallengeMapNode *nodes = challengeState->mapNodes;
 
-    if (area == nodes[node].area && nodes[node].state == 1) {
+    if (area == nodes[node].area && nodes[node].state == CHALLENGE_NODE_STATE_LOCKED) {
         menuWork->nextArea = area;
     }
 }
@@ -133,25 +166,25 @@ void challenge_waitForAOrBTask(void) {
     s8 phase = item->phase;
 
     switch (phase) {
-    case 0:
+    case WAIT_AB_PHASE_START:
         item->timer = 0x14;
-        item->phase = 1;
+        item->phase = WAIT_AB_PHASE_DELAY;
         break;
-    case 1:
+    case WAIT_AB_PHASE_DELAY:
         if (item->timer-- == 0) {
-            item->phase = 2;
+            item->phase = WAIT_AB_PHASE_PRESS;
         }
         break;
-    case 2:
+    case WAIT_AB_PHASE_PRESS:
         if (pressedButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
             item->timer = 0x32;
-            item->phase = 3;
+            item->phase = WAIT_AB_PHASE_FINISH;
         }
         break;
-    case 3:
+    case WAIT_AB_PHASE_FINISH:
         item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = WAIT_AB_PHASE_START;
         break;
     }
 
@@ -271,30 +304,30 @@ void challenge_showEndingTeamTask(void) {
     s8 phase = item->phase;
 
     switch (phase) {
-    case 0:
+    case ENDING_TEAM_PHASE_SETUP:
         challenge_buildEndingTeamLists();
         SHOW_GROUP(ENDING_GROUP_TEAM) = 1;
         item->timer = 0x12C;
-        item->phase = 1;
+        item->phase = ENDING_TEAM_PHASE_SHOW_TEAM;
         break;
-    case 1:
+    case ENDING_TEAM_PHASE_SHOW_TEAM:
         if (item->timer == 0x118) {
             playMenuSound(0x44);
         }
         if (item->timer-- == 0) {
             item->timer = 0x64;
-            item->phase = 2;
+            item->phase = ENDING_TEAM_PHASE_SHOW_OVERLAY;
         }
         break;
-    case 2:
+    case ENDING_TEAM_PHASE_SHOW_OVERLAY:
         if (item->timer-- == 0) {
             largeMenuTable->flags[MENU_REQUEST_REFRESH][ENDING_GROUP_TEAM] = 1;
             smallMenuTable->flags[MENU_REQUEST_SHOW][1] = 1;
             item->timer = challengeEndingOverlayCloseFrames[challengeState->difficulty][challengeState->captain];
-            item->phase = 3;
+            item->phase = ENDING_TEAM_PHASE_CAPTAIN_VOICE;
         }
         break;
-    case 3:
+    case ENDING_TEAM_PHASE_CAPTAIN_VOICE:
         if (item->timer == 0x32) {
             playMenuSound(challengeCaptainWinVoices[challengeState->captain]);
         }
@@ -314,13 +347,13 @@ void challenge_showEndingTeamTask(void) {
         break;
     case 5:
         if (item->timer-- == 0) {
-            item->phase = 6;
+            item->phase = ENDING_TEAM_PHASE_FINISH;
         }
         break;
-    case 6:
+    case ENDING_TEAM_PHASE_FINISH:
         item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = ENDING_TEAM_PHASE_SETUP;
         break;
     }
 
@@ -332,22 +365,22 @@ void challenge_showNewSuperstarsTask(void) {
     s8 phase = item->phase;
 
     switch (phase) {
-    case 0:
+    case NEW_SUPERSTAR_PHASE_SETUP:
         challenge_listNewSuperstars();
         menuWork->newSuperstarSelected = 0;
         item->timer = 1;
         if (menuWork->newSuperstarCount == 0) {
-            item->phase = 6;
+            item->phase = NEW_SUPERSTAR_PHASE_FINISH;
         } else {
-            item->phase = 1;
+            item->phase = NEW_SUPERSTAR_PHASE_DELAY;
         }
         break;
-    case 1:
+    case NEW_SUPERSTAR_PHASE_DELAY:
         if (item->timer-- == 0) {
-            item->phase = 2;
+            item->phase = NEW_SUPERSTAR_PHASE_SHOW;
         }
         break;
-    case 2:
+    case NEW_SUPERSTAR_PHASE_SHOW:
         if (challengeState->isEndingScene != 0) {
             SHOW_GROUP(ENDING_GROUP_NEW_SUPERSTAR) = 1;
         } else {
@@ -355,14 +388,14 @@ void challenge_showNewSuperstarsTask(void) {
         }
         item->timer = 0xC;
         playMenuSound(0x38);
-        item->phase = 3;
+        item->phase = NEW_SUPERSTAR_PHASE_SHOW_TIMER;
         break;
-    case 3:
+    case NEW_SUPERSTAR_PHASE_SHOW_TIMER:
         if (item->timer-- == 0) {
-            item->phase = 4;
+            item->phase = NEW_SUPERSTAR_PHASE_WAIT_PRESS;
         }
         break;
-    case 4:
+    case NEW_SUPERSTAR_PHASE_WAIT_PRESS:
         if (pressedButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
             if (challengeState->isEndingScene != 0) {
                 HIDE_GROUP(ENDING_GROUP_NEW_SUPERSTAR) = 1;
@@ -371,22 +404,22 @@ void challenge_showNewSuperstarsTask(void) {
             }
             sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
             item->timer = 0xC;
-            item->phase = 5;
+            item->phase = NEW_SUPERSTAR_PHASE_NEXT;
         }
         break;
-    case 5:
+    case NEW_SUPERSTAR_PHASE_NEXT:
         menuWork->newSuperstarSelected++;
         if (menuWork->newSuperstarCount <= menuWork->newSuperstarSelected) {
-            item->phase = 6;
+            item->phase = NEW_SUPERSTAR_PHASE_FINISH;
         } else {
-            item->phase = 2;
+            item->phase = NEW_SUPERSTAR_PHASE_SHOW;
         }
         break;
-    case 6:
+    case NEW_SUPERSTAR_PHASE_FINISH:
         challenge_applyNewSuperstars();
         ((ChallengeTask *)currentDrawingItem)->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = NEW_SUPERSTAR_PHASE_SETUP;
         break;
     }
 
@@ -702,11 +735,11 @@ void challenge_meetMinigameOpponentTask(void) {
     s8 phase = item->phase;
 
     switch (phase) {
-    case 0:
+    case MEET_OPPONENT_PHASE_SETUP:
         item->timer = 1;
-        item->phase = 1;
+        item->phase = MEET_OPPONENT_PHASE_CHECK_MET;
         break;
-    case 1:
+    case MEET_OPPONENT_PHASE_CHECK_MET:
         if (item->timer-- == 0) {
             ChallengeState *challenge = challengeState;
             s32 opponent = challenge->minigameOpponent;
@@ -715,21 +748,21 @@ void challenge_meetMinigameOpponentTask(void) {
                 challenge->minigameOpponentMet[opponent] = 1;
                 item->timer = 0x3C;
                 mapActor_setState(challengeState->opponentCaptain, MAP_ACTOR_STATE_GREET_PLAYER);
-                item->phase = 2;
+                item->phase = MEET_OPPONENT_PHASE_GREET_WAIT;
             } else {
-                item->phase = 3;
+                item->phase = MEET_OPPONENT_PHASE_FINISH;
             }
         }
         break;
-    case 2:
+    case MEET_OPPONENT_PHASE_GREET_WAIT:
         if (item->timer-- == 0) {
-            item->phase = 3;
+            item->phase = MEET_OPPONENT_PHASE_FINISH;
         }
         break;
-    case 3:
+    case MEET_OPPONENT_PHASE_FINISH:
         item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = MEET_OPPONENT_PHASE_SETUP;
         break;
     }
 
