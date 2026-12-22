@@ -21,6 +21,11 @@ SceneChangeState sceneTransition;
 extern int rand(void);
 extern void drawLoadingTipTexture(SceneTransitionTask* task);
 
+// The loading tip textures are the last 17 entries of CommonUIFiles_main (see match_transition.c).
+#define LOADING_TIP_TEXTURE_BASE 0x2D
+// textureFileLast when no tip has been shown.
+#define TEXTURE_FILE_NONE 0xFF
+
 MatchFileDescriptor CommonUIFiles_main[62] = {
     { ASSET_TEX_IN_GAME_HUD_TEXT_COUNTS_TEAM_NAMES_RESULTS },
     { ASSET_TEX_HUD_FRAMES },
@@ -91,7 +96,7 @@ UIRecordDescriptor transitionRecordDescs[6] = {
     { 0, 0x15, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
     { 0, 0x10, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
     { 0, 0xD, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
-    { 1, 0xE, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
+    { UI_DESC_TEXT, 0xE, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
     { UI_DESC_END },
 };
 
@@ -113,7 +118,7 @@ BOOL loadSceneTransitionTexture(s32 file) {
     MatchFileDescriptor* desc;
 
     if (sceneTransition.textureStage == 0) {
-        desc = &CommonUIFiles_main[file + 0x2D];
+        desc = &CommonUIFiles_main[file + LOADING_TIP_TEXTURE_BASE];
         sceneTransition.texture = allocateAlignedMemoryBlock(0x20, desc->_4 & 0x0FFFFFFF);
         ARAMTransfer(desc, (s32)sceneTransition.texture, 1, 0);
         sceneTransition.textureFile = file;
@@ -292,8 +297,8 @@ void updateSceneTransition(void) {
             task->captionBlock = text_initializeNewChannel((MenuScene*)task, 4, 0, TEXT_BANK_MENUS, TEXT_MENUS_LOADING_CAPTION_BASE, 0);
             REC(task, 4)->flags |= UI_FLAG_VISIBLE;
             REC(task, 4)->rgba &= ~0xFF;
-            screenTextArray.blocks[task->captionBlock].justify = 1;
-            screenTextArray.blocks[task->captionBlock].verticalAlign = 1;
+            screenTextArray.blocks[task->captionBlock].justify = TEXT_JUSTIFY_CENTER;
+            screenTextArray.blocks[task->captionBlock].verticalAlign = TEXT_ALIGN_MIDDLE;
         }
     }
 
@@ -482,7 +487,7 @@ void initSceneTransition(void) {
     sceneTransition.texture = NULL;
     sceneTransition.textureStage = 0;
     sceneTransition.textureAlpha = 0;
-    sceneTransition.textureFileLast = 0xFF;
+    sceneTransition.textureFileLast = TEXTURE_FILE_NONE;
     task->captionBlock = 0;
     task->_1E = 0;
     task->frame = 0;

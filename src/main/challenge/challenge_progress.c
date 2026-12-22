@@ -880,7 +880,7 @@ static inline int countStarMissions(int charID) {
         return 0;
     }
     count = 0;
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
         if (isStarMissionComplete(charID, i)) {
             count++;
         }
@@ -898,9 +898,9 @@ void challengeDrawStarsOnMissionMenu(void) {
     int scoutRow;
 
     scoutRow = g_Challenge.difficulty;
-    for (c = 0; c < 54; c++) {
+    for (c = 0; c < NUM_CHOOSABLE_CHARACTERS; c++) {
         if (characterStaticIndexes[c].hasOwnStarMissions == 1 && (int)g_Challenge.characters[c].recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
-            for (m = 0; m < 10; m++) {
+            for (m = 0; m < STAR_MISSIONS_PER_CHARACTER; m++) {
                 rule = &starMissionDisplayRules[characterStaticIndexes[c].requirementRow][m];
                 mode = rule->mode;
                 minStars = rule->minStars;
@@ -1054,7 +1054,7 @@ f32 intermediateStatBuffForCompletedMissions(int charID) {
         count = 0;
     } else {
         count = 0;
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
             if (t->inGameMissionTracker[i].starMissionStatus < 0) {
                 count++;
             }

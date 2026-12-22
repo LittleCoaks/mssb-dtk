@@ -93,6 +93,7 @@ typedef struct UIRecordDescriptor {
 } UIRecordDescriptor; // size 0x20
 
 #define UI_DESC_END       3
+#define UI_DESC_TEXT      1 // a text record: allocateGraphicsSlot sets UI_FLAG_TEXT
 #define UI_NO_PARENT      0xFF
 
 /* A texture record inside a loaded container (0x20 bytes each, right after

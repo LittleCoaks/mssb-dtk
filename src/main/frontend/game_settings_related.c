@@ -18,31 +18,31 @@ void updateGameSettingsScreen(void) {
     int i;
 
     switch (settings->step) {
-    case 0:
+    case GAME_SETTINGS_STEP_STADIUM_SELECT:
         stadiumSelect();
         break;
-    case 1:
+    case GAME_SETTINGS_STEP_WAIT_PROCESS:
         if (gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
             settings->step++;
         }
         break;
-    case 2:
+    case GAME_SETTINGS_STEP_SETTINGS_INPUT:
         for (i = 0; i < 2; i++) {
             gameSettingsControllerInputs(i);
         }
         break;
-    case 3:
+    case GAME_SETTINGS_STEP_CONTROLS_INPUT:
         for (i = 0; i < 2; i++) {
             controlOptionsScreen(i);
         }
         break;
-    case 4:
+    case GAME_SETTINGS_STEP_LOAD_SKY:
         if (loadUIContainer(skyPanoramaFileDescriptor, 6) != 0) {
             gameSettings.unk32 = 1;
-            settings->step = 0;
+            settings->step = GAME_SETTINGS_STEP_STADIUM_SELECT;
         }
         break;
-    case 5:
+    case GAME_SETTINGS_STEP_EXIT:
         exitGameSettings();
         break;
     }

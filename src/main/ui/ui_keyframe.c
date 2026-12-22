@@ -52,10 +52,10 @@ void interpolatePointsBezier_Vec2s(Vec2f* out, UIAnimRecord* p0, UIAnimRecord* p
     pts[9].x = p3->pos.x;
     pts[9].y = p3->pos.y;
 
-    if (mode == 0) {
+    if (mode == BEZIER_SEGMENT_FIRST) {
         computeBezierControlPoints(3, pts, TRUE, FALSE);
         BezierInterpolate(out, (Vec2f*)&pts[0], (Vec2f*)&pts[1], (Vec2f*)&pts[2], (Vec2f*)&pts[3], t);
-    } else if (mode == 1) {
+    } else if (mode == BEZIER_SEGMENT_MIDDLE) {
         computeBezierControlPoints(3, pts, TRUE, FALSE);
         computeBezierControlPoints(6, pts, FALSE, TRUE);
         BezierInterpolate(out, (Vec2f*)&pts[3], (Vec2f*)&pts[4], (Vec2f*)&pts[5], (Vec2f*)&pts[6], t);
@@ -134,7 +134,8 @@ u32 blendUIKeyframes(Mtx dest, UIDrawBlock* out, UIKeyframe* from, UIKeyframe* t
                 } else {
                     blended[k] = fromColor[k];
                 }
-                if (from->renderMode == UI_RENDER_PREMULTIPLIED && k <= 2) {
+                /* Subtract mode ignores alpha when drawn, so the colour is multiplied by alpha here. */
+                if (from->renderMode == UI_RENDER_SUBTRACT && k <= 2) {
                     blended[k] = color.channels[3] * blended[k] / 255;
                 }
             }

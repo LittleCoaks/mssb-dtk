@@ -7,8 +7,8 @@
 #define CHAR_SELECT_GRID_SLOTS 0x24
 #define CHAR_SELECT_GRID_COLUMNS 12 // slots per row; the grid has CHAR_SELECT_GRID_SLOTS / this rows
 #define CHAR_SELECT_GRID_ROWS 3
-#define CAPTAINS_PER_PAGE 6 // captain grid page: six captains, two pages
-#define CAPTAIN_GRID_ROWS 2 // captain grid rows: the two pages
+#define CAPTAINS_PER_PAGE 6 // slots per captain grid page; Challenge page 0 shows five
+#define CAPTAIN_GRID_ROWS 2 // rows of the regular captain grid (pages exist only in the Challenge grid)
 #define CSS_VARIANT_GROUPS 9 // characters that have colour variants (variantCharIDs rows)
 #define CSS_VARIANTS_PER_GROUP 5 // variantCharIDs columns, padded with CHAR_ID_NONE
 
@@ -44,7 +44,7 @@ typedef struct CharSelectState {
     /* 0x78 */ u8 cursorTimer[4];
     /* 0x7C */ u8 gridClose[3];                    // GRID_CLOSE, one per GRID_KIND
     /* 0x7F */ s8 randomTimer[4];
-    /* 0x83 */ u8 variantIndex[9];
+    /* 0x83 */ u8 variantIndex[CSS_VARIANT_GROUPS];
     /* 0x8C */ u8 captainPage;
     /* 0x8D */ u8 activePort;
     /* 0x8E */ u8 captainGridActive;               // 1 shown, 2 done
