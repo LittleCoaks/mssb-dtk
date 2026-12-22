@@ -112,8 +112,8 @@ void animateDefence(void) {
                 model->displayState = 1;
             }
         }
-        if (fielder->clamberStatus == 1 ||
-            (u8)(fielder->clamberStatus - 2) <= 3 || fielder->clamberStatus == 6) {
+        if (fielder->clamberStatus == CLAMBER_STATUS_CLIMBING ||
+            (u8)(fielder->clamberStatus - CLAMBER_STATUS_ON_WALL) <= 3 || fielder->clamberStatus == CLAMBER_STATUS_JUMP_OFF_FALLING) {
             model->displayState = 3;
         }
     }

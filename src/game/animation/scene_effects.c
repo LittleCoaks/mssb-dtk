@@ -1792,7 +1792,7 @@ void contactWord_update(void) {
             UI_REC(g_SceneEffects.contactKind)->y = g_SceneEffects.contactPos.y;
             UI_REC(g_SceneEffects.contactKind)->z = g_SceneEffects.contactPos.z;
             if (g_SceneEffects.flags & SCENE_FX_CONTACT_WORD_START) {
-                if (g_SceneEffects.contactKind == 4) {
+                if (g_SceneEffects.contactKind == CONTACT_WORD_STAR) {
                     g_SceneEffects.contactHandle = 3;
                 } else {
                     g_SceneEffects.contactHandle = g_SceneEffects.contactKind;
@@ -1800,7 +1800,7 @@ void contactWord_update(void) {
                 UI_REC(g_SceneEffects.contactHandle)->flags |= 2;
                 g_SceneEffects.flags &= ~SCENE_FX_CONTACT_WORD;
                 g_SceneEffects.flags |= SCENE_FX_CONTACT_WORD_RUNNING;
-                if (g_SceneEffects.contactKind == 4) {
+                if (g_SceneEffects.contactKind == CONTACT_WORD_STAR) {
                     g_SceneEffects.flags |= SCENE_FX_CAPTAIN_SWING_START;
                 }
             } else if (uiRecordDone(UI_REC(g_SceneEffects.contactHandle))) {
@@ -1985,7 +1985,7 @@ void setContactWordSprite(int kind, f32 x, f32 y, f32 z) {
     g_SceneEffects.contactPos.y = y;
     g_SceneEffects.contactPos.z = z;
     g_SceneEffects.contactKind = kind;
-    if (kind == 4) {
+    if (kind == CONTACT_WORD_STAR) {
         item = insertSceneTask(contactBurst_startAtBall, 3);
         item->state = 2;
     }

@@ -53,7 +53,7 @@ void animateOffence(void) {
         if (i == 0) {
             runnerObj->firstRunner = TRUE;
         }
-        if (g_Runners[i].runningToDugoutStage == 3) {
+        if (g_Runners[i].runningToDugoutStage == RUNNING_TO_DUGOUT_STAGE_ARRIVED) {
             runnerObj->displayState = FALSE;
             continue;
         }
@@ -74,7 +74,7 @@ void animateOffence(void) {
         }
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_NONE || g_Runners[i].rosterID < 0) {
             runnerObj->displayState = FALSE;
-        } else if (g_Runners[i].runningToDugoutStage == 3) {
+        } else if (g_Runners[i].runningToDugoutStage == RUNNING_TO_DUGOUT_STAGE_ARRIVED) {
             runnerObj->displayState = FALSE;
         } else {
             runnerObj->displayState = TRUE;
