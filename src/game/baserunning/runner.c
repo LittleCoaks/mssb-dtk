@@ -1726,7 +1726,7 @@ int runnerAI_getRundownDirection(int runnerIdx) {
     s16 framesToPreviousBase;
     int result;
 
-    if (g_FieldingLogic.ballHolderTargetBase == 9 && g_FieldingLogic.runnerChasingAfter != runnerIdx) {
+    if (g_FieldingLogic.ballHolderTargetBase == BALL_HOLDER_TARGET_CHASE_RUNNER && g_FieldingLogic.runnerChasingAfter != runnerIdx) {
         return -2;
     }
     if (runner->baseStandingOn >= 0) {
@@ -1737,12 +1737,12 @@ int runnerAI_getRundownDirection(int runnerIdx) {
     currentBase = runner->currentBase;
     if (nextBase == g_FieldingLogic.tagChaseFromBase &&
         (g_FieldingLogic.ballHolderTargetBase == currentBase ||
-         g_FieldingLogic.ballHolderTargetBase == 9)) {
+         g_FieldingLogic.ballHolderTargetBase == BALL_HOLDER_TARGET_CHASE_RUNNER)) {
         return -1;
     }
     if (currentBase == g_FieldingLogic.tagChaseFromBase &&
         (g_FieldingLogic.ballHolderTargetBase == nextBase ||
-         g_FieldingLogic.ballHolderTargetBase == 9)) {
+         g_FieldingLogic.ballHolderTargetBase == BALL_HOLDER_TARGET_CHASE_RUNNER)) {
         return 1;
     }
 

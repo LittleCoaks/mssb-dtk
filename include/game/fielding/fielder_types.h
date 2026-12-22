@@ -76,7 +76,7 @@ typedef struct {
     /*0x00f8*/ E(u8, FIELDER_MOVEMENT_CODE) fielderAutoMovementCode[9];
     /*0x0101*/ u8 baseCoveredInd[4]; // by COVER_LOCATION_HOME..THIRD
     /*0x0105*/ u8 playerAtMoundCutoffLocation;
-    /*0x0106*/ u8 throwSpeedType;
+    /*0x0106*/ E(u8, THROW_SPEED_TYPE) throwSpeedType;
     /*0x0107*/ E(u8, PICKOFF_STEAL_CODE) liveBallReason;
     /*0x0108*/ u8 infieldFlyIndicator;
     /*0x0109*/ u8 birdoFarThrowInd_forAnimation;
@@ -197,6 +197,58 @@ typedef enum _FIELDING_ERROR_TYPE {
     /* 0x2 */ FIELDING_ERROR_TYPE_GROUNDBALL,
     /* 0x3 */ FIELDING_ERROR_TYPE_FAILED_RUNDOWN,
 } FIELDING_ERROR_TYPE;
+
+// g_FieldingLogic.throwSpeedType: how hard the ball holder throws. The first
+// seven scale the throw speed (fielder_ai.c throw code); 7 to 9 set it to a
+// fixed value; 10 leaves the speed alone.
+typedef enum _THROW_SPEED_TYPE {
+    /* 0 */ THROW_SPEED_TYPE_BOOST_3,        // speed * 1.3
+    /* 1 */ THROW_SPEED_TYPE_BOOST_2,        // speed * 1.2
+    /* 2 */ THROW_SPEED_TYPE_BOOST_1,        // speed * 1.1
+    /* 3 */ THROW_SPEED_TYPE_NORMAL,         // speed unchanged (no case in the switch)
+    /* 4 */ THROW_SPEED_TYPE_SLOW_1,         // speed * 0.9
+    /* 5 */ THROW_SPEED_TYPE_SLOW_2,         // speed * 0.8
+    /* 6 */ THROW_SPEED_TYPE_SLOW_3,         // speed * 0.7
+    /* 7 */ THROW_SPEED_TYPE_FIXED_LOW,      // 0.35, or 0.3 / 0.325 for close targets
+    /* 8 */ THROW_SPEED_TYPE_LOB,            // 0.25 at an angle of 0.6
+    /* 9 */ THROW_SPEED_TYPE_FIXED_MID,      // 0.55; set by setThrowSpeedTypeTo9Ind
+    /* 10 */ THROW_SPEED_TYPE_NO_CHANGE,     // no case in the switch; set for the first-base throw on a runner 1.8 to 2 bases out
+} THROW_SPEED_TYPE;
+
+// InMemFielder.clamberStatus: the wall clamber, set by clamberInitialization and clamber_setPosAndVelo.
+typedef enum _CLAMBER_STATUS {
+    /* 0 */ CLAMBER_STATUS_NONE,
+    /* 1 */ CLAMBER_STATUS_CLIMBING,           // moving to the wall; faces its travel direction
+    /* 2 */ CLAMBER_STATUS_ON_WALL,            // at the wall; the stick moves it along (setClamberPos)
+    /* 3 */ CLAMBER_STATUS_LET_GO,             // leaves the wall now (ball held, A pressed, or out of height)
+    /* 4 */ CLAMBER_STATUS_LET_GO_FALLING,     // in the air after LET_GO; faces its travel direction
+    /* 5 */ CLAMBER_STATUS_JUMP_OFF_DELAYED,   // AI jump off: waits clamberJumpOffDelay frames on the wall
+    /* 6 */ CLAMBER_STATUS_JUMP_OFF_FALLING,   // in the air after JUMP_OFF_DELAYED; faces the wall
+} CLAMBER_STATUS;
+
+// InMemFielder.clamberMoveDirection: the stick direction a clamber moved in (setClamberPos).
+typedef enum _CLAMBER_MOVE_DIRECTION {
+    /* 0 */ CLAMBER_MOVE_DIRECTION_NONE,
+    /* 1 */ CLAMBER_MOVE_DIRECTION_UP,
+    /* 2 */ CLAMBER_MOVE_DIRECTION_DOWN,
+    /* 3 */ CLAMBER_MOVE_DIRECTION_RIGHT,
+    /* 4 */ CLAMBER_MOVE_DIRECTION_LEFT,
+} CLAMBER_MOVE_DIRECTION;
+
+// InMemFielder.fielderVeloAdjustmentCode: how the fielder's speed changes each frame (fielder.c speed switch).
+// 1 to 4 lose speed and never drop below 0.03; 5 to 8 lose the same speed with no floor.
+typedef enum _FIELDER_VELO_ADJUST {
+    /* 0 */ FIELDER_VELO_ADJUST_JOG,                     // setFielderJogVelocity
+    /* 1 */ FIELDER_VELO_ADJUST_DECEL_1,                 // -0.0005 a frame, with the 0.03 floor
+    /* 2 */ FIELDER_VELO_ADJUST_DECEL_2,                 // -0.001
+    /* 3 */ FIELDER_VELO_ADJUST_DECEL_3,                 // -0.002
+    /* 4 */ FIELDER_VELO_ADJUST_DECEL_4,                 // -0.003
+    /* 5 */ FIELDER_VELO_ADJUST_DECEL_NO_FLOOR_1,        // -0.0005 a frame, no floor
+    /* 6 */ FIELDER_VELO_ADJUST_DECEL_NO_FLOOR_2,        // -0.001, no floor
+    /* 7 */ FIELDER_VELO_ADJUST_DECEL_NO_FLOOR_3,        // -0.002, no floor
+    /* 8 */ FIELDER_VELO_ADJUST_DECEL_NO_FLOOR_4,        // -0.003, no floor
+    /* 9 */ FIELDER_VELO_ADJUST_STOP,                    // velocity 0
+} FIELDER_VELO_ADJUST;
 
 // symbols.txt: g_Fielders size 0x15A8 == 9 * 0x268 -- matches this exactly.
 typedef struct _InMemFielder {
@@ -322,7 +374,7 @@ typedef struct _InMemFielder {
     /*0x1D3*/ E(u8, AUTO_MOVEMENT_FUNCTION_INDEX) autoMovementFunctionIndex;
     /*0x1D4*/ u8 presetLocationToStandAt;
     /*0x1D5*/ u8 writeOnly_stopReason; // never read: 0 on (re)start of movement, 2/3/4 when sent to AUTO_MOVEMENT_STOP_BETWEEN_INSTRUCTIONS (2 outfielder / 3 infielder losing the ball, 4 displaced)
-    /*0x1D6*/ u8 fielderVeloAdjustmentCode;
+    /*0x1D6*/ E(u8, FIELDER_VELO_ADJUST) fielderVeloAdjustmentCode;
     /*0x1D7*/ E(u8, COVER_ROLE) coverRole;
     /*0x1D8*/ u8 pitcherHeadingToCover1stOr3rd;
     /*0x1D9*/ u8 goingToAutoLocationInd;
@@ -369,8 +421,8 @@ typedef struct _InMemFielder {
     /*0x202*/ u8 cutoffWaitingToInterceptThrownBall;
     /*0x203*/ u8 isJump;
     /*0x204*/ u8 jumpCountUp;
-    /*0x205*/ u8 clamberStatus;
-    /*0x206*/ u8 clamberMoveDirection;
+    /*0x205*/ E(u8, CLAMBER_STATUS) clamberStatus;
+    /*0x206*/ E(u8, CLAMBER_MOVE_DIRECTION) clamberMoveDirection;
     /*0x207*/ u8 wallSplatStatus;
     /*0x208*/ E(u8, MINIGAME_CHASE_TARGET) minigameChaseTarget;
     /*0x209*/ u8 _0209;
@@ -590,6 +642,12 @@ typedef enum _AUTO_MOVEMENT_FUNCTION_INDEX {
     /* 28 */ AUTO_MOVEMENT_MOVE_TO_INTENDED_LOCATION, // autoMovement28_moveToIntendedLocation (keeps moving to intended location)
     AUTO_MOVEMENT_COUNT
 } AUTO_MOVEMENT_FUNCTION_INDEX;
+
+// g_FieldingLogic.ballHolderTargetBase and runningStratToMakePlay hold a base number, -1 for none, or this value
+// to chase the runner (the ball holder runs at the runner instead of a base).
+typedef enum _BALL_HOLDER_TARGET {
+    BALL_HOLDER_TARGET_CHASE_RUNNER = 9,
+} BALL_HOLDER_TARGET;
 
 /* Defined as s16[44] in data_only/gameplay_tables.c; the trailing comments give those values.
  * _0A and _38 are never read. */
