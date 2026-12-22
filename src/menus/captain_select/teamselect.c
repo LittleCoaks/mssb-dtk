@@ -24,6 +24,9 @@
 #include "menus/captain_select/captain_select.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "menus/character_select/css_work.h"
+#include "menus/captain_select/captain_state.h"
+#define HUGE_ANIM_OBJECT_T CapSlot
+#define HUGE_ANIM_RECORD_T CapEntry
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
 #include "main/frontend/menu_header.h"
@@ -242,7 +245,7 @@ void captainSelectScreen_manager(void) {
             } else {
                 Static_Stats_Tables._48AF[0] = 1;
                 setPortOfEachPlayer();
-                if ((s8)hugeAnimStruct.pool[0][0x252] != Static_Stats_Tables.captainSelectedID[0]) {
+                if (hugeAnimStruct.poolObjects[0].charID != Static_Stats_Tables.captainSelectedID[0]) {
                     capSelectState.modelLoadRequested[0] = 1;
                 }
                 copyTeam0RosterToInMemRoster();

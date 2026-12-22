@@ -49,58 +49,6 @@ typedef struct {
     /* 0x0C */ u32 _0C;
 } ModelFileEntry; // size: 0x10
 
-typedef struct {
-    /* 0x00 */ CapBuffer bufs[2];
-    /* 0xC8 */ u32 _C8;
-    /* 0xCC */ u8 _CC;
-    /* 0xCD */ u8 _CD;
-    /* 0xCE */ u8 _CE;
-    /* 0xCF */ s8 _CF;
-    /* 0xD0 */ s8 _D0;
-    /* 0xD1 */ s8 _D1;
-    /* 0xD2 */ u8 _D2[2];
-} CapEntry; // size: 0xD4
-
-/* One loaded captain model. */
-typedef struct {
-    /* 0x000 */ void *actor;
-    /* 0x004 */ u8 _004[4];
-    /* 0x008 */ u32 *files;
-    /* 0x00C */ u8 _00C[4];
-    /* 0x010 */ void *_10[6];
-    /* 0x028 */ u8 _028[4];
-    /* 0x02C */ u8 *_2C;
-    /* 0x030 */ CapEntry *entry;
-    /* 0x034 */ f32 _34;
-    /* 0x038 */ f32 _38;
-    /* 0x03C */ f32 _3C;
-    /* 0x040 */ f32 _40;
-    /* 0x044 */ f32 _44;
-    /* 0x048 */ f32 _48;
-    /* 0x04C */ f32 _4C;
-    /* 0x050 */ u8 _050[0x62 - 0x50];
-    /* 0x062 */ s16 _62;
-    /* 0x064 */ u8 _064[4];
-    /* 0x068 */ s16 _68;
-    /* 0x06A */ u8 _06A[0x162 - 0x6A];
-    /* 0x162 */ u16 boneSlots[0x32];
-    /* 0x1C6 */ u8 _1C6[0x252 - 0x1C6];
-    /* 0x252 */ E(s8, CHAR_ID) charID;
-    /* 0x253 */ u8 _253;
-    /* 0x254 */ u8 _254;
-    /* 0x255 */ s8 entryIdx;
-    /* 0x256 */ u8 _256[0x25C - 0x256];
-    /* 0x25C */ u8 _25C;
-    /* 0x25D */ u8 visible;
-    /* 0x25E */ u8 _25E[0x265 - 0x25E];
-    /* 0x265 */ u8 _265;
-    /* 0x266 */ u8 _266[0x268 - 0x266];
-    /* 0x268 */ u8 _268;
-    /* 0x269 */ u8 _269[3];
-    /* 0x26C */ u8 _26C;
-    /* 0x26D */ u8 _26D[0x27C - 0x26D];
-} CapSlot; // size: 0x27C
-
 /* Scene state of the load-screen tasks; shares the DrawingSceneStruct header. */
 typedef struct {
     /* 0x00 */ u8 _00[0x10];
@@ -310,8 +258,8 @@ void captainSelectLoad_drawPreviews(ActorObjectTable *table, Mtx cam) {
         if (obj != NULL) {
             ActorObjectEntry *e = &table->entries[i];
             if (e->actor != NULL && e->applyControl != 0) {
-                f32 w = obj->_34 / 1280.0f;
-                f32 h = obj->_38 / 1280.0f;
+                f32 w = obj->screenOffsetX / 1280.0f;
+                f32 h = obj->screenOffsetY / 1280.0f;
                 C_MTXFrustum(proj, -0.175f + h, 0.175f + h, 0.25f + w, -0.25f + w, 1.0f, 512.0f);
                 GXSetProjection(proj, GX_PERSPECTIVE);
                 sknRelated(e, cam);
@@ -736,7 +684,7 @@ done:
         hugeAnimStruct.recordObjects[i]._D0 = -1;
         hugeAnimStruct.recordObjects[i]._CD = 0xFF;
         hugeAnimStruct.recordObjects[i]._C8 = 0;
-        hugeAnimStruct.recordObjects[i]._CC = 0;
+        hugeAnimStruct.recordObjects[i].attached = 0;
         hugeAnimStruct.recordObjects[i].bufs[0].index = i * 2;
         hugeAnimStruct.recordObjects[i].bufs[1].index = i * 2 + 1;
     }
@@ -795,13 +743,13 @@ void captainSelectLoad_setupModel(u8 idx) {
     convertGeometryAndSknHeader(geo, skn);
     haveActLayoutPointToGeoHeader(layout, geo);
     UpdateTexturePalettePointers(geo, tex);
-    anim = slot->_10[5] = (void *)slot->files[4];
-    ANIMGet(slot->_10[5]);
+    anim = slot->animBanks[5] = (void *)slot->files[4];
+    ANIMGet(slot->animBanks[5]);
     entry = getAnimObjectActor(slot);
     characterAndBallDisplayRelated(entry, idx, idx, layout, anim, (int)skn);
 
     e = &hugeAnimStruct.actorTables[0]->entries[idx];
-    bank = slot->_10[5];
+    bank = slot->animBanks[5];
     e->anim = bank;
     e->seqNum = 0;
     e->frame = 0.0f;
@@ -828,10 +776,10 @@ void captainSelectLoad_setupModel(u8 idx) {
                 hugeAnimStruct.objectPtrs[idx] != NULL ? hugeAnimStruct.objectPtrs[idx]->boneSlots[4] : BONE_SLOT_NONE);
     initShortsHandleCompressedDiskReads((ShortsTableOwner *)hugeAnimStruct.objectPtrs[idx]);
     pos = (VecXYZ *)captainModelScreenOffsets[idx];
-    slot->_34 = pos->x;
-    slot->_38 = pos->y;
-    slot->_3C = pos->z;
-    slot->_4C = 0.5f;
+    slot->screenOffsetX = pos->x;
+    slot->screenOffsetY = pos->y;
+    slot->screenOffsetZ = pos->z;
+    slot->animSpeed = 0.5f;
     slot->visible = FALSE;
     captainActor(idx)->callback = captainSelectLoad_setActorLight;
     slot->actor = entry->actor;
@@ -909,7 +857,7 @@ void captainSelectLoad_setupModel(u8 idx) {
             ACTActorRelated(file13, entry);
         }
     }
-    slot->entry->_CC = 1;
+    slot->entry->attached = 1;
     slot->entry->bufs[1].effect.ctl.f04 = 0.5f;
     slot->entry->bufs[0].effect.ctl.f04 = 0.5f;
     switch (slot->charID) {
@@ -983,7 +931,7 @@ void captainSelectLoad_checkModelAnimsSettled(void) {
 
     for (i = 0; i < capSelectState.modelSlotCount; i++) {
         slot = hugeAnimStruct.objectPtrs[i];
-        if (slot != NULL && slot->_62 == 0x6B) {
+        if (slot != NULL && slot->currentAnim == 0x6B) {
             capSelectState.modelAnimSettled[i] = TRUE;
         }
     }
@@ -1026,14 +974,14 @@ void captainSelectLoad_playModelAnim(s32 idx, s32 anim, u8 loop, s8 val, s16 fra
         if (obj->_2C != NULL) {
             actorRelated(obj->_2C + 4, 5, seq);
         }
-        if (obj->entry != NULL && obj->entry->_CC != 0) {
+        if (obj->entry != NULL && obj->entry->attached != 0) {
             checkCaptainEffect(&obj->entry->bufs[1].effect);
             actorRelated(&obj->entry->bufs[1].effect, 5, seq);
             checkCaptainEffect(&obj->entry->bufs[0].effect);
             actorRelated(&obj->entry->bufs[0].effect, 5, seq);
         }
         if (idx < capSelectState.modelSlotCount) {
-            void *bank = obj->_10[boneKind];
+            void *bank = obj->animBanks[boneKind];
             if (bank != NULL) {
                 if (animIdx >= *(u16 *)((u8 *)bank + 0xA)) {
                     return;
@@ -1052,7 +1000,7 @@ void captainSelectLoad_playModelAnim(s32 idx, s32 anim, u8 loop, s8 val, s16 fra
         } else {
             e->boneParam = 2;
         }
-        e->frame = frameScale * obj->_4C;
+        e->frame = frameScale * obj->animSpeed;
         e->framePending = TRUE;
         obj->_268 = val;
     }

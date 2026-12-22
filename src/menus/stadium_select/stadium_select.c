@@ -25,7 +25,6 @@
 extern GameSetUpStep gameSetUpStep;
 extern MenuNumber menuNumber;
 extern u8 lineUpInfoStruct[0x48];
-extern u8 lbl_8037169C[0x1C];
 extern menuControlStruct* menuControlVariables;
 CssWork cssWork;
 extern CaptainLoadFlags captainLoadFlags;

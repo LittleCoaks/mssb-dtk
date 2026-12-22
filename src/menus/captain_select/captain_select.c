@@ -21,6 +21,8 @@
 #include "menus/character_select/character_select.h"
 #include "menus/character_select/css_work.h"
 #include "menus/captain_select/captain_state.h"
+#define HUGE_ANIM_OBJECT_T CapSlot
+#define HUGE_ANIM_RECORD_T CapEntry
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
 
@@ -530,7 +532,7 @@ void captainSelect_APress(u8 port) {
         return;
     }
 
-    if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && *((u8 *)hugeAnimStruct.objects[port] + 0x25D) == 0 && port != 0) {
+    if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && hugeAnimStruct.objectPtrs[port]->visible == 0 && port != 0) {
         return;
     }
 
