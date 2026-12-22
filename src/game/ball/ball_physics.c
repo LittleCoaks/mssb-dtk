@@ -303,6 +303,56 @@ void setDefaultInMemBall(void) {
     g_Ball.ballCughtByPlantInd = 0;
 }
 
+// Calls a foul: adds a strike, up to two, or strikes the batter out on a foul bunt.
+static inline void recordFoulBall(void) {
+    BOOL runnerWasOut;
+
+    g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_FOUL;
+    g_Ball.ballInitialHitDoneInd = 1;
+    runnerWasOut = FALSE;
+    if (g_FieldingLogic.hasProcessedFoulBall != 1) {
+        g_FieldingLogic.hasProcessedFoulBall = 1;
+        g_BallsStrikesOuts.strikes++;
+        if (g_BallsStrikesOuts.strikes >= 3) {
+            if (g_Ball.buntInd != 0) {
+                g_Ball.foulBuntStrikeoutInd = 1;
+                running_recordOut(0);
+                runnerWasOut = TRUE;
+            } else {
+                g_BallsStrikesOuts.strikes = 2;
+            }
+        }
+        if (runnerWasOut == 0) {
+            QueueTextToDisplay(HUD_BANNER_FOUL, 0);
+        }
+    }
+}
+
+static inline void deadBallFoul(void) {
+    if (g_Ball.deadBallReason == DEAD_BALL_REASON_NONE) {
+        g_Ball.deadBallReason = DEAD_BALL_REASON_FOUL_BALL;
+        g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
+        g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
+        g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
+        recordFoulBall();
+    }
+}
+
+static inline void deadBallHomeRun(void) {
+    if (g_Ball.deadBallReason == DEAD_BALL_REASON_NONE) {
+        g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
+        g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
+        g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
+        g_Ball.deadBallReason = DEAD_BALL_REASON_HOME_RUN;
+        g_Ball.matchFramesAndBallAngle.ballOverWallFrames = 1;
+        g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_LANDED;
+        g_Ball.ballInitialHitDoneInd = 1;
+        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
+            QueueTextToDisplay(HUD_BANNER_HOME_RUN, 0);
+        }
+    }
+}
+
 // .text:0x0000EE4C size:0x390 mapped:0x8064DEE0
 void setLiveBallVariablesAfterContact(void) {
     f32 magnitude;
@@ -427,6 +477,19 @@ static inline int findClosestFutureFrame(f32 x, f32 z, int maxFrame, int step) {
     return bestFrame;
 }
 
+// offset: how far the ball lands inside the nearer foul line, negative in foul ground.
+static inline void setHowFoulFromOffset(f32 offset) {
+    if (offset < -20.0f) {
+        g_Ball.howFoulTheBallWillBe = 3;
+    } else if (offset < -10.0f) {
+        g_Ball.howFoulTheBallWillBe = 2;
+    } else if (offset < -5.0f) {
+        g_Ball.howFoulTheBallWillBe = 1;
+    } else {
+        g_Ball.howFoulTheBallWillBe = 0;
+    }
+}
+
 // .text:0x0000E2D4 size:0xB78 mapped:0x8064D368
 void calculateImplicationsOfTheHitTrajectory(void) {
     int i;
@@ -473,15 +536,7 @@ void calculateImplicationsOfTheHitTrajectory(void) {
         } else {
             offset = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z + x;
         }
-        if (offset < -20.0f) {
-            g_Ball.howFoulTheBallWillBe = 3;
-        } else if (offset < -10.0f) {
-            g_Ball.howFoulTheBallWillBe = 2;
-        } else if (offset < -5.0f) {
-            g_Ball.howFoulTheBallWillBe = 1;
-        } else {
-            g_Ball.howFoulTheBallWillBe = 0;
-        }
+        setHowFoulFromOffset(offset);
 
         if (g_Ball.physicsSubstruct.hitLandingSpotDistFromHome > 110.0f) {
             x = g_Ball.ballWillHitWallPos.x;
@@ -489,15 +544,7 @@ void calculateImplicationsOfTheHitTrajectory(void) {
                 x = -x;
             }
             offset = g_Ball.ballWillHitWallPos.z - x;
-            if (offset < -20.0f) {
-                g_Ball.howFoulTheBallWillBe = 3;
-            } else if (offset < -10.0f) {
-                g_Ball.howFoulTheBallWillBe = 2;
-            } else if (offset < -5.0f) {
-                g_Ball.howFoulTheBallWillBe = 1;
-            } else {
-                g_Ball.howFoulTheBallWillBe = 0;
-            }
+            setHowFoulFromOffset(offset);
         }
 
         if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
@@ -1289,8 +1336,6 @@ void setHitSpeedClass(void) {
 
 // .text:0x0000BC54 size:0x124 mapped:0x8064ACE8
 void checkFoulBallNearHome(void) {
-    BOOL runnerWasOut;
-
     if (foul_ifBallConsideredPastTheBases(g_Ball.ballPosition.x, g_Ball.ballPosition.z) == 0) {
         f32 offset;
 
@@ -1304,25 +1349,7 @@ void checkFoulBallNearHome(void) {
         }
     }
 
-    g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_FOUL;
-    g_Ball.ballInitialHitDoneInd = 1;
-    runnerWasOut = 0;
-    if (g_FieldingLogic.hasProcessedFoulBall != 1) {
-        g_FieldingLogic.hasProcessedFoulBall = 1;
-        g_BallsStrikesOuts.strikes++;
-        if (g_BallsStrikesOuts.strikes >= 3) {
-            if (g_Ball.buntInd != 0) {
-                g_Ball.foulBuntStrikeoutInd = 1;
-                running_recordOut(0);
-                runnerWasOut = 1;
-            } else {
-                g_BallsStrikesOuts.strikes = 2;
-            }
-        }
-        if (runnerWasOut == 0) {
-            QueueTextToDisplay(HUD_BANNER_FOUL, 0);
-        }
-    }
+    recordFoulBall();
 }
 
 // .text:0x0000BBBC size:0x98 mapped:0x8064AC50
@@ -1835,74 +1862,17 @@ void warioWaluStarHit(void) {
 
 // .text:0x0000A0F0 size:0xA8 mapped:0x80649184
 void foulBall(void) {
-    BOOL runnerWasOut;
-
-    g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_FOUL;
-    g_Ball.ballInitialHitDoneInd = 1;
-    runnerWasOut = 0;
-    if (g_FieldingLogic.hasProcessedFoulBall != 1) {
-        g_FieldingLogic.hasProcessedFoulBall = 1;
-        g_BallsStrikesOuts.strikes++;
-        if (g_BallsStrikesOuts.strikes >= 3) {
-            if (g_Ball.buntInd != 0) {
-                g_Ball.foulBuntStrikeoutInd = 1;
-                running_recordOut(0);
-                runnerWasOut = 1;
-            } else {
-                g_BallsStrikesOuts.strikes = 2;
-            }
-        }
-        if (runnerWasOut == 0) {
-            QueueTextToDisplay(HUD_BANNER_FOUL, 0);
-        }
-    }
+    recordFoulBall();
 }
 
 // .text:0x0000A020 size:0xD0 mapped:0x806490B4
 void setDeadBall_foulBall(void) {
-    if (g_Ball.deadBallReason == DEAD_BALL_REASON_NONE) {
-        BOOL runnerWasOut;
-
-        g_Ball.deadBallReason = DEAD_BALL_REASON_FOUL_BALL;
-        g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
-        g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
-        g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
-        g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_FOUL;
-        g_Ball.ballInitialHitDoneInd = 1;
-        runnerWasOut = 0;
-        if (g_FieldingLogic.hasProcessedFoulBall != 1) {
-            g_FieldingLogic.hasProcessedFoulBall = 1;
-            g_BallsStrikesOuts.strikes++;
-            if (g_BallsStrikesOuts.strikes >= 3) {
-                if (g_Ball.buntInd != 0) {
-                    g_Ball.foulBuntStrikeoutInd = 1;
-                    running_recordOut(0);
-                    runnerWasOut = 1;
-                } else {
-                    g_BallsStrikesOuts.strikes = 2;
-                }
-            }
-            if (runnerWasOut == 0) {
-                QueueTextToDisplay(HUD_BANNER_FOUL, 0);
-            }
-        }
-    }
+    deadBallFoul();
 }
 
 // .text:0x00009FA4 size:0x7C mapped:0x80649038
 void setDeadBall_homeRun(void) {
-    if (g_Ball.deadBallReason == DEAD_BALL_REASON_NONE) {
-        g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
-        g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
-        g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
-        g_Ball.deadBallReason = DEAD_BALL_REASON_HOME_RUN;
-        g_Ball.matchFramesAndBallAngle.ballOverWallFrames = 1;
-        g_Ball.AtBat_ContactResult = 1;
-        g_Ball.ballInitialHitDoneInd = 1;
-        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-            QueueTextToDisplay(HUD_BANNER_HOME_RUN, 0);
-        }
-    }
+    deadBallHomeRun();
 }
 
 // .text:0x00009E84 size:0x120 mapped:0x80648F18
@@ -1974,15 +1944,7 @@ void calcHowFoulTheBallWillBe(void) {
             x = -x;
         }
         offset = g_Ball.ballWillHitWallPos.z - x;
-        if (offset < -20.0f) {
-            g_Ball.howFoulTheBallWillBe = 3;
-        } else if (offset < -10.0f) {
-            g_Ball.howFoulTheBallWillBe = 2;
-        } else if (offset < -5.0f) {
-            g_Ball.howFoulTheBallWillBe = 1;
-        } else {
-            g_Ball.howFoulTheBallWillBe = 0;
-        }
+        setHowFoulFromOffset(offset);
     }
 
     if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
@@ -2755,109 +2717,20 @@ void checkForBallDead(void) {
     if (collType == BALL_COLLISION_TYPE_STRUCTURE && g_Ball.deadBallReason == DEAD_BALL_REASON_NONE) {
         switch (g_Ball.AtBat_ContactResult) {
             case BALL_RESULT_TYPE_FOUL:
-                if (g_Ball.deadBallReason == DEAD_BALL_REASON_NONE) {
-                    BOOL runnerWasOut;
-
-                    g_Ball.deadBallReason = DEAD_BALL_REASON_FOUL_BALL;
-                    g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
-                    g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
-                    g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
-                    g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_FOUL;
-                    g_Ball.ballInitialHitDoneInd = 1;
-                    runnerWasOut = FALSE;
-                    if (g_FieldingLogic.hasProcessedFoulBall != 1) {
-                        g_FieldingLogic.hasProcessedFoulBall = 1;
-                        g_BallsStrikesOuts.strikes++;
-                        if (g_BallsStrikesOuts.strikes >= 3) {
-                            if (g_Ball.buntInd != 0) {
-                                g_Ball.foulBuntStrikeoutInd = 1;
-                                running_recordOut(0);
-                                runnerWasOut = TRUE;
-                            } else {
-                                g_BallsStrikesOuts.strikes = 2;
-                            }
-                        }
-                        if (runnerWasOut == 0) {
-                            QueueTextToDisplay(HUD_BANNER_FOUL, 0);
-                        }
-                    }
-                }
+                deadBallFoul();
                 break;
             case BALL_RESULT_TYPE_IN_AIR:
                 if (g_Ball.matchFramesAndBallAngle.ballOverWallFrames >= 5) {
                     if (isFoul != 0) {
-                        if (g_Ball.deadBallReason == DEAD_BALL_REASON_NONE) {
-                            BOOL runnerWasOut;
-
-                            g_Ball.deadBallReason = DEAD_BALL_REASON_FOUL_BALL;
-                            g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
-                            g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
-                            g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
-                            g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_FOUL;
-                            g_Ball.ballInitialHitDoneInd = 1;
-                            runnerWasOut = FALSE;
-                            if (g_FieldingLogic.hasProcessedFoulBall != 1) {
-                                g_FieldingLogic.hasProcessedFoulBall = 1;
-                                g_BallsStrikesOuts.strikes++;
-                                if (g_BallsStrikesOuts.strikes >= 3) {
-                                    if (g_Ball.buntInd != 0) {
-                                        g_Ball.foulBuntStrikeoutInd = 1;
-                                        running_recordOut(0);
-                                        runnerWasOut = TRUE;
-                                    } else {
-                                        g_BallsStrikesOuts.strikes = 2;
-                                    }
-                                }
-                                if (runnerWasOut == 0) {
-                                    QueueTextToDisplay(HUD_BANNER_FOUL, 0);
-                                }
-                            }
-                        }
+                        deadBallFoul();
                     } else {
-                        if (g_Ball.deadBallReason == DEAD_BALL_REASON_NONE) {
-                            g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
-                            g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
-                            g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
-                            g_Ball.deadBallReason = DEAD_BALL_REASON_HOME_RUN;
-                            g_Ball.matchFramesAndBallAngle.ballOverWallFrames = 1;
-                            g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_LANDED;
-                            g_Ball.ballInitialHitDoneInd = 1;
-                            if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-                                QueueTextToDisplay(HUD_BANNER_HOME_RUN, 0);
-                            }
-                        }
+                        deadBallHomeRun();
                     }
                 }
                 break;
             case BALL_RESULT_TYPE_LANDED:
                 if (g_Ball.ballInitialHitDoneInd == 0 && isFoul != 0) {
-                    if (g_Ball.deadBallReason == DEAD_BALL_REASON_NONE) {
-                        BOOL runnerWasOut;
-
-                        g_Ball.deadBallReason = DEAD_BALL_REASON_FOUL_BALL;
-                        g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
-                        g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
-                        g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
-                        g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_FOUL;
-                        g_Ball.ballInitialHitDoneInd = 1;
-                        runnerWasOut = FALSE;
-                        if (g_FieldingLogic.hasProcessedFoulBall != 1) {
-                            g_FieldingLogic.hasProcessedFoulBall = 1;
-                            g_BallsStrikesOuts.strikes++;
-                            if (g_BallsStrikesOuts.strikes >= 3) {
-                                if (g_Ball.buntInd != 0) {
-                                    g_Ball.foulBuntStrikeoutInd = 1;
-                                    running_recordOut(0);
-                                    runnerWasOut = TRUE;
-                                } else {
-                                    g_BallsStrikesOuts.strikes = 2;
-                                }
-                            }
-                            if (runnerWasOut == 0) {
-                                QueueTextToDisplay(HUD_BANNER_FOUL, 0);
-                            }
-                        }
-                    }
+                    deadBallFoul();
                 } else if ((g_Ball.prevCollisionCode & 0x7F) == BALL_COLLISION_TYPE_STRUCTURE) {
                     if (g_Ball.deadBallReason == DEAD_BALL_REASON_NONE) {
                         if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
@@ -2886,27 +2759,7 @@ void checkForBallDead(void) {
                g_Ball.ballPosition.z > base_MoundCoordinates[1].z) {
         g_Ball.ballInitialHitDoneInd = 1;
         if (isFoul != 0) {
-            BOOL runnerWasOut;
-
-            g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_FOUL;
-            g_Ball.ballInitialHitDoneInd = 1;
-            runnerWasOut = FALSE;
-            if (g_FieldingLogic.hasProcessedFoulBall != 1) {
-                g_FieldingLogic.hasProcessedFoulBall = 1;
-                g_BallsStrikesOuts.strikes++;
-                if (g_BallsStrikesOuts.strikes >= 3) {
-                    if (g_Ball.buntInd != 0) {
-                        g_Ball.foulBuntStrikeoutInd = 1;
-                        running_recordOut(0);
-                        runnerWasOut = TRUE;
-                    } else {
-                        g_BallsStrikesOuts.strikes = 2;
-                    }
-                }
-                if (runnerWasOut == 0) {
-                    QueueTextToDisplay(HUD_BANNER_FOUL, 0);
-                }
-            }
+            recordFoulBall();
         } else {
             g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_LANDED;
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {

@@ -30,6 +30,8 @@
 #include "game/minigame/minigame_tables.h"
 #include "game/stadium/stadium_framework.h"
 #include "game/hud/match_hud_state.h"
+#include "main/model/character_model.h"
+#include "game/animation/character_anims.h"
 
 void fielderControl_classifyControlStickDirection(void);
 
@@ -2414,7 +2416,7 @@ void setStandingOnBaseVariables(int fielderIndex) {
 int updateFielderPositionAndVelocityForSpecialActions(int fielderIndex) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
     s8 idx;
-    void* animPtr = hugeAnimStruct.objects[9];
+    CharacterModel* animPtr = hugeAnimStruct.objects[9];
 
     if (g_d_GameSettings.minigamesEnabled) {
         idx = (s8)g_Minigame.playerSlots.participantSlot[fielderIndex - FIELDING_POSITION_FIRST_BASE];
@@ -2422,8 +2424,8 @@ int updateFielderPositionAndVelocityForSpecialActions(int fielderIndex) {
     }
 
     if (fielder->autoMovementFunctionIndex == AUTO_MOVEMENT_STOP_BETWEEN_INSTRUCTIONS && animPtr != NULL) {
-        s16 animFrame = *(s16*)((u8*)animPtr + 0x62);
-        if (animFrame >= 0x11 && animFrame <= 0x1c) {
+        s16 animId = animPtr->animId;
+        if (animId >= CHARACTER_ANIM_CATCH_CENTRE_HIGH && animId <= CHARACTER_ANIM_CATCH_BOBBLED) {
             return 2;
         }
     }
@@ -8986,7 +8988,7 @@ void moveFielder_CheckForAndSetJump(int fielderIndex) {
                     if (checkFieldingStat(g_GameLogic.teamFielding, fielder->rosterLocation,
                                            FIELDING_ABILITY_BALL_DASH)) {
                         velo = velo * ballDashSpeedMultiplier;
-                        ((u8*)hugeAnimStruct.objects[minigameIdx])[0x27A] = 1;
+                        ((CharacterModel*)hugeAnimStruct.objects[minigameIdx])->runStarted = 1;
                         if (fielder->framesSinceStartedMoving == 1) {
                             starSparks_startForFieldingAbility(hugeAnimStruct.objects[minigameIdx], 0xb);
                         }
@@ -9093,7 +9095,7 @@ void setFielderJogVelocity(int fielderIndex) {
         if (checkFieldingStat(g_GameLogic.teamFielding, fielder->rosterLocation,
                               FIELDING_ABILITY_BALL_DASH)) {
             fielder->currentVelocity = fielder->currentVelocity * ballDashSpeedMultiplier;
-            ((u8*)hugeAnimStruct.objects[idx])[0x27A] = 1;
+            ((CharacterModel*)hugeAnimStruct.objects[idx])->runStarted = 1;
             if (fielder->framesSinceStartedMoving == 1) {
                 starSparks_startForFieldingAbility(hugeAnimStruct.objects[idx], 11);
             }

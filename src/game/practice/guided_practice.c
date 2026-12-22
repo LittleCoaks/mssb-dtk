@@ -575,6 +575,21 @@ static inline void incrementCapped(s16* value) {
     }
 }
 
+static inline void enterTutorialState(int state) {
+    g_Practice.practiceState = PRACTICE_STATE_0;
+    g_Practice.tutorialState = state;
+    g_Practice.framesSincePracticeMenuDefaultTransition = 0;
+}
+
+static inline void practice_returnToMenu(void) {
+    g_Practice.returnToPracticeMenuState = 1;
+    g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_PRACTICE_MENU;
+    g_Practice.totalFrames = 0;
+    g_Practice.framesInCurrTransitionState = 0;
+    g_Practice.practiceState = PRACTICE_STATE_0;
+    releaseRunnerObjects();
+}
+
 void practiceResetPauseMenuState(void) {
     g_Practice.frames_onPauseScreen = 0;
     pauseControl.state = PRACTICE_PAUSE_STATE_OPEN;
@@ -648,12 +663,7 @@ void practice_updateCompletionMenu(void) {
             hugeAnimStruct._307D = 0;
             hugeAnimStruct._307E = 0;
             practiceMenu_setScreen(PRACTICE_MENU_SCREEN_TYPE_SELECT);
-            g_Practice.returnToPracticeMenuState = 1;
-            g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_PRACTICE_MENU;
-            g_Practice.totalFrames = 0;
-            g_Practice.framesInCurrTransitionState = 0;
-            g_Practice.practiceState = PRACTICE_STATE_0;
-            releaseRunnerObjects();
+            practice_returnToMenu();
             transitionToReplay();
         }
         break;
@@ -844,12 +854,7 @@ void practice_updatePauseMenu(void) {
         } else {
             practiceMenu_setScreen(PRACTICE_MENU_SCREEN_TYPE_SELECT);
         }
-        g_Practice.returnToPracticeMenuState = 1;
-        g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_PRACTICE_MENU;
-        g_Practice.totalFrames = 0;
-        g_Practice.framesInCurrTransitionState = 0;
-        g_Practice.practiceState = PRACTICE_STATE_0;
-        releaseRunnerObjects();
+        practice_returnToMenu();
         stopAllEffects();
         transitionToReplay();
         break;
@@ -871,9 +876,7 @@ void practice_updatePauseMenu(void) {
         g_Practice.pauseMenuActive = FALSE;
         hugeAnimStruct._307D = 0;
         g_Practice.practiceLevel++;
-        g_Practice.practiceState = PRACTICE_STATE_0;
-        g_Practice.tutorialState = TUTORIAL_STATE_LOADING;
-        g_Practice.framesSincePracticeMenuDefaultTransition = 0;
+        enterTutorialState(TUTORIAL_STATE_LOADING);
         break;
     case PRACTICE_PAUSE_STATE_QUIT_PROMPT: {
         int menuResult = exitMenu_main(g_Controls[pauseControl.port].newButtonInput);
@@ -1128,16 +1131,12 @@ void practice_giveAndDemonstrateInstructions(void) {
     }
     if (g_Practice.tutorialState == TUTORIAL_STATE_DEMONSTRATION && (input->newButtonInput & INPUT_BUTTON_START)) {
         if (g_Practice.tutorialState != TUTORIAL_STATE_HANDING_OVER) {
-            g_Practice.practiceState = PRACTICE_STATE_0;
-            g_Practice.tutorialState = TUTORIAL_STATE_HANDING_OVER;
-            g_Practice.framesSincePracticeMenuDefaultTransition = 0;
+            enterTutorialState(TUTORIAL_STATE_HANDING_OVER);
         }
     } else if (g_Practice.allInstructionsComplete != 0) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
             if (g_Practice.tutorialState != TUTORIAL_STATE_HANDING_OVER) {
-                g_Practice.practiceState = PRACTICE_STATE_0;
-                g_Practice.tutorialState = TUTORIAL_STATE_HANDING_OVER;
-                g_Practice.framesSincePracticeMenuDefaultTransition = 0;
+                enterTutorialState(TUTORIAL_STATE_HANDING_OVER);
             }
         }
     } else {
