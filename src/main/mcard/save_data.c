@@ -10,19 +10,11 @@
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
 #include "main/system/system_state.h"
+#include "main/sound/File_0x80021308.h"
+#include "main/mcard/mcard.h"
 
 #define ROSTER_SLOT_EMPTY 0x36
 
-extern u8 g_MinigameRecords[0x454];
-extern u32 saveFileBlocks;
-extern u32 saveBannerSize;
-extern u32 saveIconSize;
-extern s16 variantPairs[9][5];
-extern s8 recruitVariantGroups[10][5];
-
-u16 mcardCrc16(u8* data, s32 length);
-int mcardCalcBlocks(int bannerFormat, int iconSize, int dataSize);
-void restoreSoundOutputMode(u8 mode);
 
 u16 memoryCardTimer;
 

@@ -197,7 +197,7 @@ void transitionToPauseScreen(void) {
         pauseControl._010 = 0;
         SetGameStatus(GAME_STATUS_PAUSED);
         pauseAnimations();
-        pauseStateOnStadiums();
+        spawnStadiumAmbientParticles();
     } else {
         atBat_Fielders();
         running_main();

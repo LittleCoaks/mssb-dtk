@@ -1,4 +1,5 @@
 #include "mssbTypes.h"
+#include "main/team_management/scout_flag_menu.h"
 
 // 0x8006CEBC-0x8006D024: menu-graphics load/unload pair. Kept out of
 // challenge_progress.c on evidence (docs/splits.md: scoutFlagHelp_open is installed by
@@ -12,7 +13,6 @@
 #include "main/ui/File_0x80034e20.h"
 #include "main/ui/File_0x80034cec.h"
 
-extern UIRecordDescriptor scoutFlagHelpUIRecords[];
 
 void scoutFlagHelp_update(void) {
     DrawingSceneStruct* scene = currentDrawingItem;

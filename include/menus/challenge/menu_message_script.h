@@ -30,7 +30,7 @@ typedef enum MenuMessageOp {
     MSG_OP_WAIT_TYPING = 0x0D,          // internal: MSG_OP_TEXT waiting for the text to finish
     MSG_OP_OPEN_WINDOWS = 0x0E,         // window0, window1, portrait: open the windows marked 1
     MSG_OP_WAIT_OPEN = 0x0F,            // internal
-    MSG_OP_CLOSE_WINDOWS = 0x10,        // close the open windows and accents
+    MSG_OP_CLOSE_WINDOWS = 0x10,        // close the open windows and bubbles
     MSG_OP_WAIT_CLOSE = 0x11,           // internal
     MSG_OP_SHOW_CHOICES = 0x12,         // show the choice list (menu group 14)
     MSG_OP_HIDE_CHOICES = 0x13,         // hide the choice list
@@ -40,8 +40,8 @@ typedef enum MenuMessageOp {
     MSG_OP_RESTART = 0x17,              // restart the current script
     MSG_OP_JUMP = 0x18,                 // script: run another script
     MSG_OP_CHOOSE_3 = 0x19,             // as MSG_OP_CHOOSE_2 with three lines
-    MSG_OP_SHOW_ACCENT = 0x1A,          // window, kind: animate in one of a window's three accents (kind 3 = kind 2)
-    MSG_OP_WAIT_ACCENT = 0x1B,          // internal
+    MSG_OP_SHOW_BUBBLE = 0x1A,          // window, kind: open a window's speech bubble (0 round, 1 cloud, 2 spiky, 3 spiky with burst marks)
+    MSG_OP_WAIT_BUBBLE = 0x1B,          // internal
     MSG_OP_TEXT_NO_BUTTON_0 = 0x1C,     // text: type out text in window 0; don't wait for A
     MSG_OP_WAIT_TEXT_NO_BUTTON_0 = 0x1D, // internal
     MSG_OP_JUMP_IF_FIRST = 0x1E,        // script: jump if the player picked the first line
@@ -54,17 +54,17 @@ typedef enum MenuMessageOp {
     MSG_OP_TEXT_NO_BUTTON = 0x25,       // window, text: type out text; don't wait for A
     MSG_OP_WAIT_TEXT_NO_BUTTON = 0x26,  // internal
     MSG_OP_BRANCH_2 = 0x27,             // script0, script1: jump by the line picked
-    MSG_OP_HIDE_ACCENT = 0x28,          // window: hide window 0's or 1's accent, or both with 2
-    MSG_OP_WAIT_HIDE_ACCENT = 0x29,     // internal
+    MSG_OP_HIDE_BUBBLE = 0x28,          // window: hide window 0's or 1's bubble, or both with 2
+    MSG_OP_WAIT_HIDE_BUBBLE = 0x29,     // internal
     MSG_OP_HIDE_PORTRAIT = 0x2A,        // hide window 0's portrait (menu group 4)
     MSG_OP_WAIT_HIDE_PORTRAIT = 0x2B,   // internal
     MSG_OP_SHOW_PORTRAIT = 0x2C,        // portrait: show icon portrait by window 0
     MSG_OP_WAIT_SHOW_PORTRAIT = 0x2D,   // internal
     MSG_OP_2E = 0x2E,                   // set MenuScriptState._1976DE
-    MSG_OP_SHOW_GROUP_63 = 0x2F,        // show menu group 63
-    MSG_OP_HIDE_GROUP_63 = 0x30,        // hide menu group 63
-    MSG_OP_HIDE_ACCENTS = 0x32,         // hide both windows' accents
-    MSG_OP_WAIT_HIDE_ACCENTS = 0x33,    // internal
+    MSG_OP_SHOW_TEXT_CHOICE_CURSOR = 0x2F,        // show the cursor of a choice made inside the message text
+    MSG_OP_HIDE_TEXT_CHOICE_CURSOR = 0x30,        // hide that cursor
+    MSG_OP_HIDE_BUBBLES = 0x32,         // hide both windows' bubbles
+    MSG_OP_WAIT_HIDE_BUBBLES = 0x33,    // internal
     MSG_OP_SET_CANCEL = 0x34,           // enable, script: with enable 1, Start jumps to script
     MSG_OP_SHOW_ARROW_0 = 0x35,         // show window 0's next-page arrow
     MSG_OP_HIDE_ARROW_0 = 0x36,         // hide window 0's next-page arrow
@@ -94,7 +94,7 @@ typedef enum MenuMessageOp {
 #define MSG_RESTART MSG_OP_RESTART
 #define MSG_JUMP(script) MSG_OP_JUMP, (script)
 #define MSG_CHOOSE_3 MSG_OP_CHOOSE_3
-#define MSG_SHOW_ACCENT(window, kind) MSG_OP_SHOW_ACCENT, (window), (kind)
+#define MSG_SHOW_BUBBLE(window, kind) MSG_OP_SHOW_BUBBLE, (window), (kind)
 #define MSG_TEXT_NO_BUTTON_0(text) MSG_OP_TEXT_NO_BUTTON_0, (text)
 #define MSG_JUMP_IF_FIRST(script) MSG_OP_JUMP_IF_FIRST, (script)
 #define MSG_BRANCH_3(script0, script1, script2) MSG_OP_BRANCH_3, (script0), (script1), (script2)
@@ -105,13 +105,13 @@ typedef enum MenuMessageOp {
 #define MSG_BRANCH_YES_NO(yes, no) MSG_OP_BRANCH_YES_NO, (yes), (no)
 #define MSG_TEXT_NO_BUTTON(window, text) MSG_OP_TEXT_NO_BUTTON, (window), (text)
 #define MSG_BRANCH_2(script0, script1) MSG_OP_BRANCH_2, (script0), (script1)
-#define MSG_HIDE_ACCENT(window) MSG_OP_HIDE_ACCENT, (window)
+#define MSG_HIDE_BUBBLE(window) MSG_OP_HIDE_BUBBLE, (window)
 #define MSG_HIDE_PORTRAIT MSG_OP_HIDE_PORTRAIT
 #define MSG_SHOW_PORTRAIT(portrait) MSG_OP_SHOW_PORTRAIT, (portrait)
 #define MSG_2E MSG_OP_2E
-#define MSG_SHOW_GROUP_63 MSG_OP_SHOW_GROUP_63
-#define MSG_HIDE_GROUP_63 MSG_OP_HIDE_GROUP_63
-#define MSG_HIDE_ACCENTS MSG_OP_HIDE_ACCENTS
+#define MSG_SHOW_TEXT_CHOICE_CURSOR MSG_OP_SHOW_TEXT_CHOICE_CURSOR
+#define MSG_HIDE_TEXT_CHOICE_CURSOR MSG_OP_HIDE_TEXT_CHOICE_CURSOR
+#define MSG_HIDE_BUBBLES MSG_OP_HIDE_BUBBLES
 #define MSG_SET_CANCEL(enable, script) MSG_OP_SET_CANCEL, (enable), (script)
 #define MSG_SHOW_ARROW_0 MSG_OP_SHOW_ARROW_0
 #define MSG_HIDE_ARROW_0 MSG_OP_HIDE_ARROW_0
@@ -119,7 +119,11 @@ typedef enum MenuMessageOp {
 #define MSG_SHOW_ARROW_1_2 MSG_OP_SHOW_ARROW_1_2
 #define MSG_HIDE_ARROWS MSG_OP_HIDE_ARROWS
 
-// MSG_OPEN_WINDOWS portrait: an icon id for overrideUIPartTexture, or MSG_NO_PORTRAIT.
+// MSG_OPEN_WINDOWS portrait: a CHALLENGE_CAPTAIN value, one of these, or MSG_NO_PORTRAIT.
+#define MSG_PORTRAIT_LAKITU 6
+#define MSG_PORTRAIT_BOWSER_JR 7
+#define MSG_PORTRAIT_HAMMER_BRO 8
+#define MSG_PORTRAIT_TOAD 9
 #define MSG_NO_PORTRAIT 10
 
 #endif // !__MENUS_CHALLENGE_MENU_MESSAGE_SCRIPT_H_

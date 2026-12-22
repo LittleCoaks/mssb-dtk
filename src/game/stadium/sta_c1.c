@@ -271,7 +271,7 @@ static MorphEffect castleLavaMorph;
 static MenuScene* castleHitMarkerScene;
 static u8 castleHitMarkerStates[8];
 static Vec castleHitMarkerPositions[8];
-static u8 castleHitMarkersStopped;
+static u8 castleHitMarkersStopRequested;
 static u8 lbl_3_bss_9DE6;
 static u8 castleThwompCount;
 static u8 castleFirstThwomp;
@@ -288,7 +288,7 @@ static u32 thwompScreenShakeTimeRemaining;
 static u32 castleMorphingLavaTimer;
 static u32 castleLavaTimer;
 static u8 lbl_3_bss_9D83;
-static u8 castleFireballHitsStopped;
+static u8 castleFireballHitsStopRequested;
 static u8 startScreenShake;
 static u8 lbl_3_bss_9D80;
 
@@ -518,7 +518,7 @@ void loadBowserCastle(void** files) {
             castleFireballCount++;
         }
 
-        castleFireballHitsStopped = 0;
+        castleFireballHitsStopRequested = 0;
         insertSceneTask(castleFireball_updateFielderHits, 0x6001);
 
         done = FALSE;
@@ -736,7 +736,7 @@ void thwomp_slamControl(CastleObj* thwomp) {
             thwomp->thwomp.framesOnGround = 0;
             startScreenShake = TRUE;
             setCameraShakeCallback(thwomp_screenShake);
-            initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 5, &soundPos,
+            initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 5, &soundPos,
                                            NULL, 9);
         }
         if (4.0f * thwomp->thwomp.fallSpeed + thwomp->pos.y >= -5.0) {
@@ -1056,8 +1056,8 @@ void castleFireball_updateFielderHits(void) {
     HazardParticleGroup* handle;
     u32 i;
 
-    if (castleFireballHitsStopped != 0) {
-        castleFireballHitsStopped = 0;
+    if (castleFireballHitsStopRequested != 0) {
+        castleFireballHitsStopRequested = 0;
         removeCurrentDrawingItem();
         return;
     }
@@ -1591,10 +1591,10 @@ void castleHitMarker_update(void) {
             break;
         }
     }
-    if (castleHitMarkersStopped != 0) {
+    if (castleHitMarkersStopRequested != 0) {
         removeCurrentDrawingItem();
         removeGraphicsElementFromScene((DrawingSceneStruct*)castleHitMarkerScene);
-        castleHitMarkersStopped = 0;
+        castleHitMarkersStopRequested = 0;
     }
 }
 
@@ -1859,8 +1859,8 @@ void castleFlame_keepSpawned(void) {
 
 // .text:0x000C2974 size:0x18 mapped:0x80701A08
 void bowserCastle_requestCleanup(void) {
-    castleHitMarkersStopped = 1;
-    castleFireballHitsStopped = 1;
+    castleHitMarkersStopRequested = 1;
+    castleFireballHitsStopRequested = 1;
 }
 
 // .text:0x000C2644 size:0x330 mapped:0x807016D8
@@ -1917,7 +1917,7 @@ void castleLightning_updateFlash(void) {
         if (file != NULL) {
             STADIUM_TEXTURE(file, 2)->unk1C = 3;
         }
-        screenBlurState.flags = 0xB; // UI_BLUR_CAPTURE_ONCE | UI_BLUR_HALF_RES | UI_BLUR_TINT
+        screenBlurState.flags = UI_BLUR_CAPTURE_ONCE | UI_BLUR_HALF_RES | UI_BLUR_TINT;
         screenBlurState.scale = 1.0f;
         screenBlurState.textureHeight = 0x1C0;
         screenBlurState.alpha = brightness;
@@ -2091,7 +2091,7 @@ void castleLightning_strike(void) {
         castleLightning = (CastleLightning*)insertSceneTask(castleLightning_queueDraw, 5);
     }
     if (currentDrawingItem->state != 310) {
-        playStadiumSoundAtRandomAngle(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 6, 8);
+        playStadiumSoundAtRandomAngle(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 6, 8);
     }
     castleLightning->alpha = 0xFF;
     castleLightning->firstBolt = 2;

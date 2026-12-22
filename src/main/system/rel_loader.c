@@ -21,23 +21,18 @@
 #include "main/file/dvdsys.h"
 #include "main/file/assets.h"
 #include "main/system/system_state.h"
+#include "main/sound/jukebox.h"
+#include "main/file/hand_item_queue.h"
+#include "main/file/character_files.h"
+#include "main/system/progressive_mode.h"
+#include "main/system/File_0x80009180.h"
 
 extern s32 s32DataId;
 extern s32 s32ProgId;
 
-void registerBaseSceneTasks(void);
 void initFontTextureBanks(void);
 void relocateTextBank(void* bank);
 void initSceneTransition(void);
-void pushCommonSoundGroup(void);
-void startAudioFileLoaderTask(u8 fileIndex, void* pushGroups);
-void resetFileLoadQueue(void);
-void initAramCharacterFileCache(void);
-void setProgressiveMode(u32 on);
-void setProgressiveModeFlag(s32 on);
-s32 jukeboxTryCmd(s32 cmd);
-struct JukeboxTrack* jukeboxGetCurrent(void);
-s32 jukeboxRemoveTrack(struct JukeboxTrack* track);
 
 /* OSGetResetCode sets the top bit when the game itself reset the console. */
 #define OS_RESET_CODE_FROM_GAME 0x80000000

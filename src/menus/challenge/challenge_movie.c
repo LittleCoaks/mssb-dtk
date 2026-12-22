@@ -42,10 +42,6 @@ void movie_quit(void);
 void movie_stop(void *dec);
 void movie_init(void *buf, u32 size);
 
-extern MenuWorkBuffer *menuWork;
-extern ChallengeState *challengeState;
-extern LargeMenuTable *largeMenuTable;
-extern SmallMenuTable *smallMenuTable;
 extern u8 sceneTransition[];
 
 extern u32 lbl_803CB850[4];

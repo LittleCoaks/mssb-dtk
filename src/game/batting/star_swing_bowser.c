@@ -9,7 +9,7 @@
 #include "main/system/system_state.h"
 
 
-static BallTrailParams bowserStarSwingEmitters[3] = {
+static BallTrailParams bowserStarSwingTrailParams[3] = {
     {0, 4, 6, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFFFF00, {0, 50000}, 20000},
     {0, 4, 6, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFFFF00, {0, 50000}, 20000},
     {0, 4, 6, 150000, 1000, 90000, 40, 1, 102000, 101000, 100, 2000000, 0xFFFFFF00, {0, 50000}, 20000},
@@ -28,9 +28,9 @@ void bowserStarSwing_spawnTrail(void) {
 
     PSVECSubtract((Vec*)&g_SceneEffects.starEffectPrevPos, (Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta);
     if (PSVECMag((Vec*)&delta)) {
-        bowserStarSwingEmitters[effectIndex].texture = g_SceneEffects.texture;
+        bowserStarSwingTrailParams[effectIndex].texture = g_SceneEffects.texture;
         if (g_System.animationsFrozen == FALSE) {
-            spawnBallTrailParticles((Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta, (u8*)&bowserStarSwingEmitters[effectIndex]);
+            spawnBallTrailParticles((Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta, (u8*)&bowserStarSwingTrailParams[effectIndex]);
         }
     }
 }

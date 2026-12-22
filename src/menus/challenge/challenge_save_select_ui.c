@@ -20,20 +20,21 @@
 #include "menus/challenge/challenge_save_select.h"
 #include "menus/character_select/css_work.h"
 #include "main/mcard/save.h"
+#include "menus/system/menu_work_buffer.h"
+
+extern MenuCursors menuCursors;
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_map_hud
 #include "header_rep_data.h"
 
 extern SaveSelectWork saveSelectWork;
 extern MapObjectAnims *mapObjectAnimsPtr;
-extern MenuCursors menuCursors;
 u8 lbl_2_bss_34009C[0xA4];
 // Nothing in the shipped game reads this 0x400-byte buffer. It is this unit's
 // first common (emitted last-defined first), so mwld gives it a 0x4A4 slot:
 // 0x400 plus lbl_2_bss_34009C's 0xA4, which lands right after it.
 u8 lbl_2_bss_33FBF8[0x400];
-extern u8 menuNumber[];
 
-DebugMenuText lbl_2_data_2E9F8 = {
+DebugMenuText debugMenuText_saveSelectUI = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -55,111 +56,111 @@ u8 lbl_2_data_2ECBC[0x28] = {
 };
 
 static UIRecordDescriptor saveSelectFileRecords[70] = {
-    { 0, 14, { 0 }, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 8, { 0 }, 1, 0 },
-    { 0, 15, { 0 }, 0xFFFFFFFF, 1, 19, 0, 8, { 0 }, 1, 2 },
-    { 0, 15, { 0 }, 0xFFFFFFFF, 1, 19, 0, 8, { 0 }, 1, 1 },
-    { 0, 15, { 0 }, 0xFFFFFFFF, 1, 19, 0, 8, { 0 }, 1, 0 },
-    { 0, 17, { 0 }, 0xFFFFFFFF, 1, 7, 0, 8, { 0 }, 1, 2 },
-    { 0, 17, { 0 }, 0xFFFFFFFF, 1, 7, 0, 8, { 0 }, 1, 1 },
-    { 0, 17, { 0 }, 0xFFFFFFFF, 1, 7, 0, 8, { 0 }, 1, 0 },
-    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 8, 0, 8, { 0 }, 1, 2 },
-    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 8, 0, 8, { 0 }, 1, 1 },
-    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 8, 0, 8, { 0 }, 1, 0 },
-    { 0, 11, { 0 }, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 8, { 0 }, 1, 0 },
-    { 0, 12, { 0 }, 0xFFFFFFFF, 1, 8, 10, 8, { 0 }, 1, 5 },
-    { 0, 12, { 0 }, 0xFFFFFFFF, 1, 8, 10, 8, { 0 }, 1, 4 },
-    { 0, 12, { 0 }, 0xFFFFFFFF, 1, 8, 10, 8, { 0 }, 1, 3 },
-    { 0, 10, { 0 }, 0xFFFFFFFF, 1, 7, 1, 8, { 0 }, 1, 2 },
-    { 0, 10, { 0 }, 0xFFFFFFFF, 1, 7, 1, 8, { 0 }, 1, 3 },
-    { 0, 10, { 0 }, 0xFFFFFFFF, 1, 7, 1, 8, { 0 }, 1, 4 },
-    { 0, 10, { 0 }, 0xFFFFFFFF, 1, 7, 2, 8, { 0 }, 1, 2 },
-    { 0, 10, { 0 }, 0xFFFFFFFF, 1, 7, 2, 8, { 0 }, 1, 3 },
-    { 0, 10, { 0 }, 0xFFFFFFFF, 1, 7, 2, 8, { 0 }, 1, 4 },
-    { 0, 10, { 0 }, 0xFFFFFFFF, 1, 7, 3, 8, { 0 }, 1, 2 },
-    { 0, 10, { 0 }, 0xFFFFFFFF, 1, 7, 3, 8, { 0 }, 1, 3 },
-    { 0, 10, { 0 }, 0xFFFFFFFF, 1, 7, 3, 8, { 0 }, 1, 4 },
-    { 0, 22, { 0 }, 0xFFFFFFFF, 1, 7, 1, 8, { 0 }, 1, 1 },
-    { 0, 22, { 0 }, 0xFFFFFFFF, 1, 7, 2, 8, { 0 }, 1, 1 },
-    { 0, 22, { 0 }, 0xFFFFFFFF, 1, 7, 3, 8, { 0 }, 1, 1 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 23, 1, { 0 }, 1, 0 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 23, 1, { 0 }, 1, 1 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 23, 1, { 0 }, 1, 2 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 23, 1, { 0 }, 1, 3 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 23, 1, { 0 }, 1, 4 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 23, 1, { 0 }, 1, 5 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 23, 1, { 0 }, 1, 6 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 23, 1, { 0 }, 1, 7 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 24, 1, { 0 }, 1, 0 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 24, 1, { 0 }, 1, 1 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 24, 1, { 0 }, 1, 2 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 24, 1, { 0 }, 1, 3 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 24, 1, { 0 }, 1, 4 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 24, 1, { 0 }, 1, 5 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 24, 1, { 0 }, 1, 6 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 24, 1, { 0 }, 1, 7 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 25, 1, { 0 }, 1, 0 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 25, 1, { 0 }, 1, 1 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 25, 1, { 0 }, 1, 2 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 25, 1, { 0 }, 1, 3 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 25, 1, { 0 }, 1, 4 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 25, 1, { 0 }, 1, 5 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 25, 1, { 0 }, 1, 6 },
-    { 0, 131, { 0 }, 0xFFFFFFFF, 0, 7, 25, 1, { 0 }, 1, 7 },
-    { 0, 23, { 0 }, 0xFFFFFFFF, 1, 7, 1, 8, { 0 }, 1, 5 },
-    { 0, 23, { 0 }, 0xFFFFFFFF, 1, 7, 2, 8, { 0 }, 1, 5 },
-    { 0, 23, { 0 }, 0xFFFFFFFF, 1, 7, 3, 8, { 0 }, 1, 5 },
-    { 0, 25, { 0 }, 0xFFFFFFFF, 0, 7, 1, 8, { 0 }, 1, 6 },
-    { 0, 25, { 0 }, 0xFFFFFFFF, 0, 7, 2, 8, { 0 }, 1, 6 },
-    { 0, 25, { 0 }, 0xFFFFFFFF, 0, 7, 3, 8, { 0 }, 1, 6 },
-    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 7, 1, 8, { 0 }, 1, 7 },
-    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 7, 2, 8, { 0 }, 1, 7 },
-    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 7, 3, 8, { 0 }, 1, 7 },
-    { 0, 7, { 0 }, 0xFFFFFFFF, 2, 7, 1, 8, { 0 }, 1, 8 },
-    { 0, 7, { 0 }, 0xFFFFFFFF, 2, 7, 2, 8, { 0 }, 1, 8 },
-    { 0, 7, { 0 }, 0xFFFFFFFF, 2, 7, 3, 8, { 0 }, 1, 8 },
-    { 0, 2, { 0 }, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 8, { 0 }, 1, 0 },
-    { 0, 3, { 0 }, 0xFFFFFFFF, 1, 7, 62, 8, { 0 }, 1, 2 },
-    { 0, 3, { 0 }, 0xFFFFFFFF, 1, 7, 62, 8, { 0 }, 1, 1 },
-    { 0, 3, { 0 }, 0xFFFFFFFF, 1, 7, 62, 8, { 0 }, 1, 0 },
-    { 0, 0, { 0 }, 0xFFFFFFFF, 2, 7, 1, 8, { 0 }, 1, 0 },
-    { 0, 0, { 0 }, 0xFFFFFFFF, 2, 7, 2, 8, { 0 }, 1, 0 },
-    { 0, 0, { 0 }, 0xFFFFFFFF, 2, 7, 3, 8, { 0 }, 1, 0 },
-    { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
+    { 0, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 8, 0.0f, 0, 1, 0 },
+    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 0, 8, 0.0f, 0, 1, 2 },
+    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 0, 8, 0.0f, 0, 1, 1 },
+    { 0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 0, 8, 0.0f, 0, 1, 0 },
+    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 0, 8, 0.0f, 0, 1, 2 },
+    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 0, 8, 0.0f, 0, 1, 1 },
+    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 0, 8, 0.0f, 0, 1, 0 },
+    { 0, 18, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 0, 8, 0.0f, 0, 1, 2 },
+    { 0, 18, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 0, 8, 0.0f, 0, 1, 1 },
+    { 0, 18, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 0, 8, 0.0f, 0, 1, 0 },
+    { 0, 11, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 8, 0.0f, 0, 1, 0 },
+    { 0, 12, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 10, 8, 0.0f, 0, 1, 5 },
+    { 0, 12, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 10, 8, 0.0f, 0, 1, 4 },
+    { 0, 12, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 10, 8, 0.0f, 0, 1, 3 },
+    { 0, 10, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 1, 8, 0.0f, 0, 1, 2 },
+    { 0, 10, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 1, 8, 0.0f, 0, 1, 3 },
+    { 0, 10, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 1, 8, 0.0f, 0, 1, 4 },
+    { 0, 10, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 2, 8, 0.0f, 0, 1, 2 },
+    { 0, 10, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 2, 8, 0.0f, 0, 1, 3 },
+    { 0, 10, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 2, 8, 0.0f, 0, 1, 4 },
+    { 0, 10, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 3, 8, 0.0f, 0, 1, 2 },
+    { 0, 10, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 3, 8, 0.0f, 0, 1, 3 },
+    { 0, 10, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 3, 8, 0.0f, 0, 1, 4 },
+    { 0, 22, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 1, 8, 0.0f, 0, 1, 1 },
+    { 0, 22, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 2, 8, 0.0f, 0, 1, 1 },
+    { 0, 22, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 3, 8, 0.0f, 0, 1, 1 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 23, 1, 0.0f, 0, 1, 0 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 23, 1, 0.0f, 0, 1, 1 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 23, 1, 0.0f, 0, 1, 2 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 23, 1, 0.0f, 0, 1, 3 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 23, 1, 0.0f, 0, 1, 4 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 23, 1, 0.0f, 0, 1, 5 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 23, 1, 0.0f, 0, 1, 6 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 23, 1, 0.0f, 0, 1, 7 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 24, 1, 0.0f, 0, 1, 0 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 24, 1, 0.0f, 0, 1, 1 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 24, 1, 0.0f, 0, 1, 2 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 24, 1, 0.0f, 0, 1, 3 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 24, 1, 0.0f, 0, 1, 4 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 24, 1, 0.0f, 0, 1, 5 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 24, 1, 0.0f, 0, 1, 6 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 24, 1, 0.0f, 0, 1, 7 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 25, 1, 0.0f, 0, 1, 0 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 25, 1, 0.0f, 0, 1, 1 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 25, 1, 0.0f, 0, 1, 2 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 25, 1, 0.0f, 0, 1, 3 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 25, 1, 0.0f, 0, 1, 4 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 25, 1, 0.0f, 0, 1, 5 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 25, 1, 0.0f, 0, 1, 6 },
+    { 0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 25, 1, 0.0f, 0, 1, 7 },
+    { 0, 23, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 1, 8, 0.0f, 0, 1, 5 },
+    { 0, 23, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 2, 8, 0.0f, 0, 1, 5 },
+    { 0, 23, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 3, 8, 0.0f, 0, 1, 5 },
+    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 1, 8, 0.0f, 0, 1, 6 },
+    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 2, 8, 0.0f, 0, 1, 6 },
+    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 3, 8, 0.0f, 0, 1, 6 },
+    { 0, 8, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 1, 8, 0.0f, 0, 1, 7 },
+    { 0, 8, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 2, 8, 0.0f, 0, 1, 7 },
+    { 0, 8, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 3, 8, 0.0f, 0, 1, 7 },
+    { 0, 7, { 0.0f, 0.0f }, 0xFFFFFFFF, 2, 7, 1, 8, 0.0f, 0, 1, 8 },
+    { 0, 7, { 0.0f, 0.0f }, 0xFFFFFFFF, 2, 7, 2, 8, 0.0f, 0, 1, 8 },
+    { 0, 7, { 0.0f, 0.0f }, 0xFFFFFFFF, 2, 7, 3, 8, 0.0f, 0, 1, 8 },
+    { 0, 2, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 8, 0.0f, 0, 1, 0 },
+    { 0, 3, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 62, 8, 0.0f, 0, 1, 2 },
+    { 0, 3, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 62, 8, 0.0f, 0, 1, 1 },
+    { 0, 3, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 62, 8, 0.0f, 0, 1, 0 },
+    { 0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 2, 7, 1, 8, 0.0f, 0, 1, 0 },
+    { 0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 2, 7, 2, 8, 0.0f, 0, 1, 0 },
+    { 0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 2, 7, 3, 8, 0.0f, 0, 1, 0 },
+    { UI_DESC_END },
 };
 
 static UIRecordDescriptor saveSelectMenuRecords5[9] = {
-    { 0, US_JP(209, 207), { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, US_JP(216, 214), { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 192, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
-    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 5 },
-    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 4 },
-    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 3 },
-    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 2 },
-    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 1 },
-    { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
+    { 0, US_JP(209, 207), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(216, 214), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, 192, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 5 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 4 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 3 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 2 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 1 },
+    { UI_DESC_END },
 };
 
 static UIRecordDescriptor saveSelectMenuRecords4[8] = {
-    { 0, US_JP(209, 207), { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, US_JP(215, 213), { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 192, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
-    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 4 },
-    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 3 },
-    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 2 },
-    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 1 },
-    { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
+    { 0, US_JP(209, 207), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(215, 213), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, 192, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 4 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 3 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 2 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 1 },
+    { UI_DESC_END },
 };
 
 static UIRecordDescriptor saveSelectMenuRecords2[6] = {
-    { 0, US_JP(209, 207), { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, US_JP(214, 212), { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 191, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
-    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 2 },
-    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 1 },
-    { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
+    { 0, US_JP(209, 207), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(214, 212), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, 191, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 2 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 1 },
+    { UI_DESC_END },
 };
 
-char lbl_2_data_2F884[6][0x20] = {
+char fileOptionNames_saveSelectUI[6][0x20] = {
     "FIRST", "CONTINUE", "STRONG FIRST", "COPY", "DELETE", "CANCEL"
 };
 
@@ -226,7 +227,7 @@ static inline void setupScene(DrawingSceneStruct *node) {
 void saveSelect_initFileScene(void) {
     setupScene(currentDrawingItem);
     if (Static_Stats_Tables._4744[0x12] == 1) {
-        menuCursors.challengeSaveFile = superstarUnlocked[0xF6];
+        menuCursors.challengeSaveFile = superstarUnlocked[UNLOCK_CHALLENGE_FILE];
     }
     currentDrawingItem->func = saveSelect_updateFileScene;
 }
@@ -301,7 +302,7 @@ void saveSelect_updateFileScene(void) {
         saveSelectWork.animRunning = FALSE;
         removeGraphicsElementFromScene(node);
         removeCurrentDrawingItem();
-        menuNumber[3] = 0;
+        menuNumber.unk3 = 0;
     }
 }
 
@@ -1051,7 +1052,7 @@ void saveSelect_animateCopied(DrawingSceneStruct *node) {
     }
 }
 
-void fn_2_8782C(void) {
+void convertMenuModelArchive(void) {
     u32 *tbl;
     int i;
     void *layout;

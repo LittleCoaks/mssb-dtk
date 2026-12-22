@@ -15,13 +15,11 @@
 #include "main/file/assets.h"
 
 // 0x80020278-0x80021188: one translation unit by its .sdata and .data order
-// (docs/splits.md, 2026-11-21): the former File_0x800203e0.c and
-// File_0x800204cc.c plus loadSceneTransitionTexture, loadStadiumUIFile, transitionOverlayTask, startTransitionOverlayTask,
-// updateSceneTransition and initSceneTransition, which have no C yet.
+// (docs/splits.md, 2026-11-21).
 
 SceneChangeState sceneTransition;
 extern int rand(void);
-extern void drawLoadingTipTexture(DrawingSceneStruct* item);
+extern void drawLoadingTipTexture(SceneTransitionTask* task);
 
 MatchFileDescriptor CommonUIFiles_main[62] = {
     { ASSET_TEX_IN_GAME_HUD_TEXT_COUNTS_TEAM_NAMES_RESULTS },
@@ -89,16 +87,16 @@ MatchFileDescriptor CommonUIFiles_main[62] = {
 };
 
 UIRecordDescriptor transitionRecordDescs[6] = {
-    { 0, 0x14, { 0 }, 0x00000000, 0, 1, UI_NO_PARENT, 0, { 0 }, 1, 0 },
-    { 0, 0x15, { 0 }, 0xFFFFFFFF, 1, 1, UI_NO_PARENT, 0, { 0 }, 1, 0 },
-    { 0, 0x10, { 0 }, 0xFFFFFFFF, 1, 1, UI_NO_PARENT, 0, { 0 }, 1, 0 },
-    { 0, 0xD, { 0 }, 0xFFFFFFFF, 1, 1, UI_NO_PARENT, 0, { 0 }, 1, 0 },
-    { 1, 0xE, { 0 }, 0xFFFFFFFF, 0, 1, UI_NO_PARENT, 0, { 0 }, 1, 0 },
+    { 0, 0x14, { 0.0f, 0.0f }, 0x00000000, 0, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
+    { 0, 0x15, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
+    { 0, 0x10, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
+    { 0, 0xD, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
+    { 1, 0xE, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 1, UI_NO_PARENT, 0, 0.0f, 0, 1, 0 },
     { UI_DESC_END },
 };
 
 UIRecordDescriptor transitionOverlayRecordDescs[2] = {
-    { 0, 0x1, { 0 }, 0xFFFFFFFF, 0, 1, UI_NO_PARENT, 13, { 0 }, 1, 0 },
+    { 0, 0x1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 1, UI_NO_PARENT, 13, 0.0f, 0, 1, 0 },
     { UI_DESC_END },
 };
 
@@ -107,12 +105,7 @@ u32 portraitFrameByCaptain[6] = {0, 1, 2, 3, 4, 5};
 u16 randomTransitionElements[2] = {0x15, 0x09};
 __declspec(section ".sdata") u8 stadiumUIFileIndex[12] = {0, 1, 2, 3, 4, 5, 6};
 
-#define ITEM_U16(item, off) (*(u16*)((u8*)(item) + (off)))
-#define ITEM_FRAME(item) ITEM_U16(item, 0x18)
-#define ITEM_TEXT(item) ITEM_U16(item, 0x1C)
-#define REC(item, n) ((UIRecord*)graphicsRelatedArray[((MenuScene*)(item))->firstHandle + (n)].object)
-
-void startTransitionOverlayTask(void);
+#define REC(task, n) ((UIRecord*)graphicsRelatedArray[(task)->firstHandle + (n)].object)
 
 void startTransitionOverlayTask(void);
 
@@ -131,7 +124,7 @@ BOOL loadSceneTransitionTexture(s32 file) {
             return FALSE;
         }
         convertTextureHeader(sceneTransition.texture);
-        sceneTransition.textureEnd = (u8*)sceneTransition.texture + *(u16*)((u8*)sceneTransition.texture + 0x20) * 0x20 + 4;
+        sceneTransition.image = &((TextureHeader*)sceneTransition.texture)->records[*(u16*)((u8*)sceneTransition.texture + 0x20)];
         sceneTransition.textureStage = 2;
         return TRUE;
     }
@@ -169,8 +162,6 @@ void changeSceneWithPortrait(E(u8, SCENE_TRANSITION) request, s8 charID) {
     sceneTransition.requestDuration = 1;
 }
 
-void startTransitionOverlayTask(void);
-
 void changeScene(E(u8, SCENE_TRANSITION) request, u16 duration) {
     if (request == SCENE_TRANSITION_OVERLAY_PLAY) {
         sceneTransition.requestDuration = duration;
@@ -196,9 +187,9 @@ void changeScene(E(u8, SCENE_TRANSITION) request, u16 duration) {
 }
 
 void transitionOverlayTask(void) {
-    DrawingSceneStruct* item = currentDrawingItem;
+    SceneTransitionTask* task = (SceneTransitionTask*)currentDrawingItem;
 
-    if (sceneTransition.state == SCENE_TRANSITION_OVERLAY_PLAY && REC(item, 0)->animResult == UI_ANIM_ENDED) {
+    if (sceneTransition.state == SCENE_TRANSITION_OVERLAY_PLAY && REC(task, 0)->animResult == UI_ANIM_ENDED) {
         sceneTransition.done = TRUE;
         sceneTransition.state = SCENE_TRANSITION_NONE;
     } else {
@@ -206,29 +197,29 @@ void transitionOverlayTask(void) {
         return;
     }
     sceneTransition.overlayActive = FALSE;
-    removeGraphicsElementFromScene(item);
+    removeGraphicsElementFromScene((DrawingSceneStruct*)task);
     removeCurrentDrawingItem();
 }
 
 void startTransitionOverlayTask(void) {
-    DrawingSceneStruct* item = currentDrawingItem;
+    SceneTransitionTask* task = (SceneTransitionTask*)currentDrawingItem;
 
     if (sceneTransition.overlayActive != 0) {
         removeCurrentDrawingItem();
     } else {
-        addGraphicsElementToScene(item, transitionOverlayRecordDescs);
+        addGraphicsElementToScene((DrawingSceneStruct*)task, transitionOverlayRecordDescs);
         if (sceneTransition.state == SCENE_TRANSITION_OVERLAY_PLAY) {
-            REC(item, 0)->playMode = UI_PLAY_FORWARD;
-            REC(item, 0)->frame = 0;
+            REC(task, 0)->playMode = UI_PLAY_FORWARD;
+            REC(task, 0)->frame = 0;
         }
-        REC(item, 0)->flags |= UI_FLAG_VISIBLE;
+        REC(task, 0)->flags |= UI_FLAG_VISIBLE;
         sceneTransition.overlayActive = TRUE;
         currentDrawingItem->func = transitionOverlayTask;
     }
 }
 
 void updateSceneTransition(void) {
-    DrawingSceneStruct* item = currentDrawingItem;
+    SceneTransitionTask* task = (SceneTransitionTask*)currentDrawingItem;
     u8 prev = sceneTransition.state;
     s32 i;
 
@@ -240,7 +231,7 @@ void updateSceneTransition(void) {
             } else {
                 sceneTransition.duration = sceneTransition.requestDuration;
                 sceneTransition.state = SCENE_TRANSITION_FADE_OUT;
-                ITEM_FRAME(item) = 0;
+                task->frame = 0;
             }
         } else if (sceneTransition.request == SCENE_TRANSITION_RANDOM_OUT) {
             if (sceneTransition.requestDuration == 0) {
@@ -248,9 +239,9 @@ void updateSceneTransition(void) {
             } else {
                 sceneTransition.duration = sceneTransition.requestDuration;
                 sceneTransition.state = SCENE_TRANSITION_RANDOM_OUT;
-                ITEM_FRAME(item) = 0;
-                REC(item, 1)->elementIndex = randomTransitionElements[rand() % 2];
-                REC(item, 1)->frame = 0;
+                task->frame = 0;
+                REC(task, 1)->elementIndex = randomTransitionElements[rand() % 2];
+                REC(task, 1)->frame = 0;
             }
         } else if (sceneTransition.request == SCENE_TRANSITION_OVERLAY_PLAY) {
             if (sceneTransition.requestDuration == 0) {
@@ -258,7 +249,7 @@ void updateSceneTransition(void) {
             } else {
                 sceneTransition.state = SCENE_TRANSITION_OVERLAY_PLAY;
                 sceneTransition.duration = sceneTransition.requestDuration;
-                ITEM_FRAME(item) = 0;
+                task->frame = 0;
                 insertSceneTask(startTransitionOverlayTask, 2);
             }
         } else if (sceneTransition.request == SCENE_TRANSITION_OVERLAY_SHOW) {
@@ -274,14 +265,14 @@ void updateSceneTransition(void) {
             } else {
                 sceneTransition.duration = sceneTransition.requestDuration;
                 sceneTransition.state = SCENE_TRANSITION_PORTRAIT_IN;
-                ITEM_FRAME(item) = 0;
+                task->frame = 0;
             }
         } else if (sceneTransition.request == SCENE_TRANSITION_PORTRAIT_OUT) {
             if (sceneTransition.requestDuration == 0) {
                 sceneTransition.state = SCENE_TRANSITION_PORTRAIT_HOLD;
             } else {
                 sceneTransition.state = SCENE_TRANSITION_PORTRAIT_OUT;
-                REC(item, 2)->frame = 0;
+                REC(task, 2)->frame = 0;
             }
         } else if (sceneTransition.request == SCENE_TRANSITION_LOADING_IN) {
             if (sceneTransition.requestDuration == 0) {
@@ -289,7 +280,7 @@ void updateSceneTransition(void) {
             } else {
                 sceneTransition.duration = sceneTransition.requestDuration;
                 sceneTransition.state = SCENE_TRANSITION_LOADING_IN;
-                ITEM_FRAME(item) = 0;
+                task->frame = 0;
             }
         } else if (sceneTransition.request == SCENE_TRANSITION_LOADING_OUT) {
             if (sceneTransition.requestDuration == 0) {
@@ -298,22 +289,22 @@ void updateSceneTransition(void) {
                 sceneTransition.duration = sceneTransition.requestDuration;
                 sceneTransition.state = SCENE_TRANSITION_LOADING_OUT;
             }
-            ITEM_TEXT(item) = text_initializeNewChannel((UnkText988Arg*)item, 4, 0, TEXT_BANK_MENUS, TEXT_MENUS_LOADING_CAPTION_BASE, 0);
-            REC(item, 4)->flags |= UI_FLAG_VISIBLE;
-            REC(item, 4)->rgba &= ~0xFF;
-            screenTextArray.blocks[ITEM_TEXT(item)].justify = 1;
-            screenTextArray.blocks[ITEM_TEXT(item)].verticalAlign = 1;
+            task->captionBlock = text_initializeNewChannel((MenuScene*)task, 4, 0, TEXT_BANK_MENUS, TEXT_MENUS_LOADING_CAPTION_BASE, 0);
+            REC(task, 4)->flags |= UI_FLAG_VISIBLE;
+            REC(task, 4)->rgba &= ~0xFF;
+            screenTextArray.blocks[task->captionBlock].justify = 1;
+            screenTextArray.blocks[task->captionBlock].verticalAlign = 1;
         }
     }
 
     switch (sceneTransition.state) {
     case SCENE_TRANSITION_FADE_OUT:
-        ITEM_FRAME(item)++;
-        if (sceneTransition.duration <= ITEM_FRAME(item)) {
+        task->frame++;
+        if (sceneTransition.duration <= task->frame) {
             sceneTransition.state = SCENE_TRANSITION_FADE_HOLD;
             sceneTransition.fade = 0xFF;
         } else {
-            sceneTransition.fade = ITEM_FRAME(item) * 0xFF / sceneTransition.duration;
+            sceneTransition.fade = task->frame * 0xFF / sceneTransition.duration;
         }
         break;
     case SCENE_TRANSITION_FADE_HOLD:
@@ -324,26 +315,26 @@ void updateSceneTransition(void) {
             } else {
                 sceneTransition.duration = sceneTransition.requestDuration;
                 sceneTransition.state = SCENE_TRANSITION_FADE_IN;
-                ITEM_FRAME(item) = 0;
+                task->frame = 0;
             }
         }
         sceneTransition.covered = TRUE;
         break;
     case SCENE_TRANSITION_FADE_IN:
-        ITEM_FRAME(item)++;
-        if (sceneTransition.duration <= ITEM_FRAME(item)) {
+        task->frame++;
+        if (sceneTransition.duration <= task->frame) {
             sceneTransition.done = TRUE;
             sceneTransition.state = SCENE_TRANSITION_NONE;
         } else {
-            sceneTransition.fade = 0xFF - ITEM_FRAME(item) * 0xFF / sceneTransition.duration;
+            sceneTransition.fade = 0xFF - task->frame * 0xFF / sceneTransition.duration;
         }
         break;
     case SCENE_TRANSITION_RANDOM_OUT:
-        ITEM_FRAME(item)++;
-        if (sceneTransition.duration <= ITEM_FRAME(item)) {
+        task->frame++;
+        if (sceneTransition.duration <= task->frame) {
             sceneTransition.state = SCENE_TRANSITION_RANDOM_HOLD;
         } else {
-            sceneTransition.fade = ITEM_FRAME(item) * 0xFF / sceneTransition.duration;
+            sceneTransition.fade = task->frame * 0xFF / sceneTransition.duration;
         }
         break;
     case SCENE_TRANSITION_RANDOM_HOLD:
@@ -354,22 +345,22 @@ void updateSceneTransition(void) {
             } else {
                 sceneTransition.duration = sceneTransition.requestDuration;
                 sceneTransition.state = SCENE_TRANSITION_RANDOM_IN;
-                ITEM_FRAME(item) = 0;
+                task->frame = 0;
             }
         }
         sceneTransition.covered = TRUE;
         break;
     case SCENE_TRANSITION_RANDOM_IN:
-        ITEM_FRAME(item)++;
-        if (sceneTransition.duration <= ITEM_FRAME(item)) {
+        task->frame++;
+        if (sceneTransition.duration <= task->frame) {
             sceneTransition.done = TRUE;
             sceneTransition.state = SCENE_TRANSITION_NONE;
         } else {
-            sceneTransition.fade = 0xFF - ITEM_FRAME(item) * 0xFF / sceneTransition.duration;
+            sceneTransition.fade = 0xFF - task->frame * 0xFF / sceneTransition.duration;
         }
         break;
     case SCENE_TRANSITION_PORTRAIT_OUT:
-        REC(item, 2)->playMode = UI_PLAY_FORWARD;
+        REC(task, 2)->playMode = UI_PLAY_FORWARD;
         sceneTransition.state = SCENE_TRANSITION_PORTRAIT_HOLD;
         break;
     case SCENE_TRANSITION_PORTRAIT_HOLD:
@@ -377,27 +368,27 @@ void updateSceneTransition(void) {
         if (sceneTransition.request == SCENE_TRANSITION_PORTRAIT_IN) {
             sceneTransition.state = SCENE_TRANSITION_PORTRAIT_IN;
             sceneTransition.duration = 6;
-            ITEM_FRAME(item) = 0;
+            task->frame = 0;
         }
-        if ((REC(item, 2)->frame >> 16) >= 10) {
+        if ((REC(task, 2)->frame >> 16) >= 10) {
             sceneTransition.covered = TRUE;
         }
         break;
     case SCENE_TRANSITION_PORTRAIT_IN:
-        ITEM_FRAME(item)++;
-        if (sceneTransition.duration <= ITEM_FRAME(item)) {
+        task->frame++;
+        if (sceneTransition.duration <= task->frame) {
             sceneTransition.done = TRUE;
             sceneTransition.state = SCENE_TRANSITION_NONE;
         } else {
-            sceneTransition.fade = 0xFF - ITEM_FRAME(item) * 0xFF / sceneTransition.duration;
+            sceneTransition.fade = 0xFF - task->frame * 0xFF / sceneTransition.duration;
         }
         break;
     case SCENE_TRANSITION_LOADING_OUT:
-        ITEM_FRAME(item)++;
-        if (sceneTransition.duration <= ITEM_FRAME(item)) {
+        task->frame++;
+        if (sceneTransition.duration <= task->frame) {
             sceneTransition.state = SCENE_TRANSITION_LOADING_HOLD;
         } else {
-            sceneTransition.fade = ITEM_FRAME(item) * 0xFF / sceneTransition.duration;
+            sceneTransition.fade = task->frame * 0xFF / sceneTransition.duration;
         }
         break;
     case SCENE_TRANSITION_LOADING_HOLD:
@@ -408,56 +399,56 @@ void updateSceneTransition(void) {
             } else {
                 sceneTransition.duration = sceneTransition.requestDuration;
                 sceneTransition.state = SCENE_TRANSITION_LOADING_IN;
-                ITEM_FRAME(item) = 0;
+                task->frame = 0;
             }
         }
         sceneTransition.covered = TRUE;
         break;
     case SCENE_TRANSITION_LOADING_IN:
-        ITEM_FRAME(item)++;
-        if (sceneTransition.duration <= ITEM_FRAME(item)) {
+        task->frame++;
+        if (sceneTransition.duration <= task->frame) {
             sceneTransition.done = TRUE;
             sceneTransition.state = SCENE_TRANSITION_NONE;
             sceneTransition.textureStage = 0;
-            text_freeBlock(ITEM_TEXT(item));
-            detachSceneText(item);
+            text_freeBlock(task->captionBlock);
+            detachSceneText((DrawingSceneStruct*)task);
         } else {
-            sceneTransition.fade = 0xFF - ITEM_FRAME(item) * 0xFF / sceneTransition.duration;
+            sceneTransition.fade = 0xFF - task->frame * 0xFF / sceneTransition.duration;
         }
         break;
     }
 
     if (sceneTransition.state >= SCENE_TRANSITION_FADE_IN && sceneTransition.state <= SCENE_TRANSITION_FADE_OUT) {
         sceneTransition.done = FALSE;
-        REC(item, 0)->flags |= UI_FLAG_VISIBLE;
-        REC(item, 0)->rgba = (REC(item, 0)->rgba & ~0xFF) | sceneTransition.fade;
+        REC(task, 0)->flags |= UI_FLAG_VISIBLE;
+        REC(task, 0)->rgba = (REC(task, 0)->rgba & ~0xFF) | sceneTransition.fade;
     } else {
-        REC(item, 0)->flags &= ~UI_FLAG_VISIBLE;
+        REC(task, 0)->flags &= ~UI_FLAG_VISIBLE;
     }
     if (sceneTransition.state >= SCENE_TRANSITION_RANDOM_OUT && sceneTransition.state <= SCENE_TRANSITION_RANDOM_IN) {
         sceneTransition.done = FALSE;
-        REC(item, 1)->flags |= UI_FLAG_VISIBLE;
-        REC(item, 1)->rgba = (REC(item, 1)->rgba & ~0xFF) | sceneTransition.fade;
+        REC(task, 1)->flags |= UI_FLAG_VISIBLE;
+        REC(task, 1)->rgba = (REC(task, 1)->rgba & ~0xFF) | sceneTransition.fade;
     } else {
-        REC(item, 1)->flags &= ~UI_FLAG_VISIBLE;
+        REC(task, 1)->flags &= ~UI_FLAG_VISIBLE;
     }
     if (sceneTransition.state >= SCENE_TRANSITION_PORTRAIT_IN && sceneTransition.state <= SCENE_TRANSITION_PORTRAIT_OUT) {
         sceneTransition.done = FALSE;
-        REC(item, 2)->flags |= UI_FLAG_VISIBLE;
+        REC(task, 2)->flags |= UI_FLAG_VISIBLE;
         for (i = 2; i <= 13; i++) {
-            setUIPartTextureFromElement(item, 2, i, 0x13, portraitFrameByCaptain[*(u8*)&sceneTransition.transitionPortraitCharID]);
+            setUIPartTextureFromElement((DrawingSceneStruct*)task, 2, i, 0x13, portraitFrameByCaptain[*(u8*)&sceneTransition.transitionPortraitCharID]);
         }
     } else {
-        REC(item, 2)->flags &= ~UI_FLAG_VISIBLE;
+        REC(task, 2)->flags &= ~UI_FLAG_VISIBLE;
     }
     if (sceneTransition.state >= SCENE_TRANSITION_LOADING_IN && sceneTransition.state <= SCENE_TRANSITION_LOADING_OUT) {
         sceneTransition.done = FALSE;
-        REC(item, 3)->flags |= UI_FLAG_VISIBLE;
-        REC(item, 3)->rgba = (REC(item, 3)->rgba & ~0xFF) | sceneTransition.fade;
-        drawLoadingTipTexture(item);
+        REC(task, 3)->flags |= UI_FLAG_VISIBLE;
+        REC(task, 3)->rgba = (REC(task, 3)->rgba & ~0xFF) | sceneTransition.fade;
+        drawLoadingTipTexture(task);
     } else {
-        REC(item, 3)->flags &= ~UI_FLAG_VISIBLE;
-        REC(item, 4)->flags &= ~UI_FLAG_VISIBLE;
+        REC(task, 3)->flags &= ~UI_FLAG_VISIBLE;
+        REC(task, 4)->flags &= ~UI_FLAG_VISIBLE;
     }
 
     if (sceneTransition.request == SCENE_TRANSITION_FADE_IN) {
@@ -473,14 +464,14 @@ void updateSceneTransition(void) {
 }
 
 void initSceneTransition(void) {
-    DrawingSceneStruct* item = currentDrawingItem;
+    SceneTransitionTask* task = (SceneTransitionTask*)currentDrawingItem;
 
-    addGraphicsElementToScene(item, transitionRecordDescs);
-    REC(item, 0)->flags &= ~UI_FLAG_VISIBLE;
-    REC(item, 1)->flags &= ~UI_FLAG_VISIBLE;
-    REC(item, 2)->flags &= ~UI_FLAG_VISIBLE;
-    REC(item, 3)->flags &= ~UI_FLAG_VISIBLE;
-    REC(item, 4)->flags &= ~UI_FLAG_VISIBLE;
+    addGraphicsElementToScene((DrawingSceneStruct*)task, transitionRecordDescs);
+    REC(task, 0)->flags &= ~UI_FLAG_VISIBLE;
+    REC(task, 1)->flags &= ~UI_FLAG_VISIBLE;
+    REC(task, 2)->flags &= ~UI_FLAG_VISIBLE;
+    REC(task, 3)->flags &= ~UI_FLAG_VISIBLE;
+    REC(task, 4)->flags &= ~UI_FLAG_VISIBLE;
     sceneTransition.fade = 0;
     sceneTransition.state = SCENE_TRANSITION_NONE;
     sceneTransition.request = SCENE_TRANSITION_NONE;
@@ -492,10 +483,10 @@ void initSceneTransition(void) {
     sceneTransition.textureStage = 0;
     sceneTransition.textureAlpha = 0;
     sceneTransition.textureFileLast = 0xFF;
-    ITEM_TEXT(item) = 0;
-    ITEM_U16(item, 0x1E) = 0;
-    ITEM_FRAME(item) = 0;
-    ITEM_U16(item, 0x1A) = 0;
+    task->captionBlock = 0;
+    task->_1E = 0;
+    task->frame = 0;
+    task->_1A = 0;
     currentDrawingItem->func = updateSceneTransition;
 }
 

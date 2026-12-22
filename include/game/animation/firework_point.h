@@ -5,7 +5,7 @@
 
 /* One point of a firework shape. The first record of a shape is its header: color holds
  * 0x8000 (the points have a z) | the point count, x, y and z hold the range of the coordinates.
- * Read by spawnFirework in main/effects/particle_effects.c, which has its own copy of the type. */
+ * Read by spawnFirework in main/effects/particle_effects.c. */
 typedef struct FireworkPoint {
     /*0x0*/ u16 color; // index into the colours
     /*0x2*/ u16 x;

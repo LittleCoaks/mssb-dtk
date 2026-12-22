@@ -22,5 +22,9 @@ typedef struct
 extern AramStack aramStack;
 
 void initAramStack(void);
+u32 allocAramHigh(u32 size);
+void freeAramHigh(void);
+u32 allocAramLow(u32 size);
+void freeAramLow(void);
 
 #endif

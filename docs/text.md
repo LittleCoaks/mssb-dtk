@@ -74,7 +74,7 @@ The scripts are written with one macro per instruction:
 s32 menuMessageScript0[16] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 941),
     MSG_TEXT(0, 942),
     MSG_CLOSE_WINDOWS,
@@ -101,26 +101,26 @@ Opcodes the scripts use. Words counts the opcode.
 | `0x08` | `MSG_SET_TEXT(text)` | 2 | put a string in window 0 without waiting |
 | `0x0B` | `MSG_TEXT(window, text)` | 3 | type a string out in a window, then wait for A |
 | `0x0E` | `MSG_OPEN_WINDOWS(w0, w1, portrait)` | 4 | open window 0 and/or 1; `portrait` is window 0's icon |
-| `0x10` | `MSG_CLOSE_WINDOWS` | 1 | close the windows and accents |
+| `0x10` | `MSG_CLOSE_WINDOWS` | 1 | close the windows and bubbles |
 | `0x12`, `0x13` | `MSG_SHOW_CHOICES`, `MSG_HIDE_CHOICES` | 1 | show or hide the choice list (menu group 14) |
 | `0x14`, `0x19` | `MSG_CHOOSE_2`, `MSG_CHOOSE_3` | 1 | pick a line with Up/Down and A; B picks the last |
 | `0x18` | `MSG_JUMP(script)` | 2 | run another script |
-| `0x1A` | `MSG_SHOW_ACCENT(window, kind)` | 3 | animate in one of a window's accents (menu groups 5-7 or 10-12) |
+| `0x1A` | `MSG_SHOW_BUBBLE(window, kind)` | 3 | open a window's speech bubble (menu groups 5-7 or 10-12): 0 round, 1 cloud, 2 spiky, 3 spiky with burst marks beside it |
 | `0x1C` | `MSG_TEXT_NO_BUTTON_0(text)` | 2 | type a string out in window 0; don't wait for A |
 | `0x1F`, `0x27` | `MSG_BRANCH_3(a, b, c)`, `MSG_BRANCH_2(a, b)` | 4, 3 | jump by the line picked |
 | `0x22` | `MSG_START_YES_NO(style)` | 2 | start the left/right two-option prompt |
 | `0x23` | `MSG_WAIT_YES_NO` | 1 | wait for it |
 | `0x24` | `MSG_BRANCH_YES_NO(yes, no)` | 3 | jump by its result; B counts as no |
 | `0x25` | `MSG_TEXT_NO_BUTTON(window, text)` | 3 | type a string out; don't wait for A |
-| `0x28` | `MSG_HIDE_ACCENT(window)` | 2 | hide window 0's or 1's accent, both with 2 |
+| `0x28` | `MSG_HIDE_BUBBLE(window)` | 2 | hide window 0's or 1's bubble, both with 2 |
 | `0x2E` | `MSG_2E` | 1 | sets `MenuScriptState._1976DE` |
-| `0x32` | `MSG_HIDE_ACCENTS` | 1 | hide both accents |
+| `0x32` | `MSG_HIDE_BUBBLES` | 1 | hide both bubbles |
 | `0x34` | `MSG_SET_CANCEL(enable, script)` | 3 | with enable 1, Start during a message jumps to `script` |
 | `0x39` | `MSG_HIDE_ARROWS` | 1 | hide both next-page arrows |
 
 The header also defines the opcodes the interpreter handles but no script uses (compose buffers, `MSG_APPEND_NUMBER`, portrait show and hide, arrows), and the internal wait opcodes. `0x0A` and `0x31` are not handled: the interpreter would stop on them.
 
-The `portrait` operand of `MSG_OPEN_WINDOWS` and `MSG_SHOW_PORTRAIT` goes to `overrideUIPartTexture(..., 0x54, id)`. Window 1's portrait is always `challengeState->captain` through the same call, so ids 0-5 are `CHALLENGE_CAPTAIN` values and the scripts write them that way. Ids 6-9 are other characters, not yet identified. `MSG_NO_PORTRAIT` (10) shows none.
+The `portrait` operand of `MSG_OPEN_WINDOWS` and `MSG_SHOW_PORTRAIT` goes to `overrideUIPartTexture(..., 0x54, id)`. Window 1's portrait is always `challengeState->captain` through the same call, so ids 0-5 are `CHALLENGE_CAPTAIN` values and the scripts write them that way. Ids 6-9 are Lakitu, Bowser Jr., Hammer Bro and Toad (`MSG_PORTRAIT_*`), read from the frames of the portrait element in the challenge map layout. `MSG_NO_PORTRAIT` (10) shows none.
 
 ## Challenge scripts
 
@@ -208,7 +208,6 @@ The table itself is still assembly (`auto_08_800FEF70_data`): it sits between `m
 
 ## Open questions
 
-- **Accents.** `MSG_SHOW_ACCENT` animates one of three pieces of a window (kinds 0, 1 and 2; 3 acts as 2). What they look like is not known from the code.
-- **Portrait ids 6-9** and the yes/no prompt styles (`yesNoPromptStyles`).
+- **Yes/no prompt styles** (`yesNoStyle`, the index of `yesNoPromptKinds`).
 - **Text ID names.** `text.h` names the menu text IDs whose meaning the code shows (`TEXT_MENUS_*`, `TEXT_RECORDS_*`); `starRankTextIDs`, `practiceMenu_subMenuTextIds` and `practiceGuidedMessage_textIds` are text ID tables already named. A full per-bank enum would need each ID's meaning from code, not from the file's contents.
 - **Header labels and Records sub-screens.** `MenuScreenInfo.label` (records 7 and 8's frame) is not understood, and header ids `0x54`-`0x5A` (Records sub-screens) wait for their setters' names.

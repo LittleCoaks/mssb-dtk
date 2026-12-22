@@ -11,6 +11,6 @@ void stadiumSelectControls(u8 idx);
 void selectStadiumScreen(void);
 void copyTeam0RosterToInMemRoster(void);
 void stadiumSelect_resetForMainMenu(void);
-void stadiumSelect_setControllerFlags(void);
+void stadiumSelect_initCaptainGridCursors(void);
 
 #endif // !__MENUS_STADIUM_SELECT_STADIUM_SELECT_H_

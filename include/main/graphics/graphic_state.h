@@ -17,9 +17,9 @@ typedef struct GraphicState {
     /* 0x00C */ GXRenderModeObj* renderMode;
     /* 0x010 */ GXRenderModeObj renderModeOverscan;
     /* 0x04C */ DrawCallbackNode* callbacks;
-    /* 0x050 */ void* fifoEnd;
-    /* 0x054 */ void* arenaHi;
-    /* 0x058 */ u32 spareSize;
+    /* 0x050 */ void* stackStart; /* the range last given to setMemoryStackRange */
+    /* 0x054 */ void* stackEnd;
+    /* 0x058 */ u32 stackSize;
     /* 0x05C */ OSThreadQueue retraceQueue; /* woken at the vertical blank; waitRetraceAndCopyDisp sleeps on it */
     /* 0x064 */ u8 _064[0x68 - 0x64];
     /* 0x068 */ OSThread drawThread;

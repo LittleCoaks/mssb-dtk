@@ -37,7 +37,7 @@ typedef struct {
 u8 lbl_2_bss_B2A8[0x10];
 u8 trophyCameraMode;
 u8 lbl_2_bss_B2A4;
-f32 trophyModelHeading;
+f32 lastTrophyModelHeading;
 f32 trophyFirstModelHeading;
 u8 lbl_2_bss_B298[4];
 
@@ -197,7 +197,7 @@ DrawCallbackNode trophyDrawCallbacks[2] = {
 f32 trophyFirstModelRotation[3] = { 0.0f, 0.0f, 0.0f };
 Vec trophyFirstModelPrevPos = { 0.0f, 0.0f, 0.0f };
 f32 trophyModelRotation[3] = { -1.5707964f, 0.0f, 0.0f };
-Vec trophyModelPrevPos = { 0.0f, 0.0f, 0.0f };
+Vec lastTrophyModelPos = { 0.0f, 0.0f, 0.0f };
 
 #define TROPHY_ENTRIES ((MenuActorEntry *)hugeAnimStructPtr->actorEntries)
 
@@ -436,13 +436,13 @@ void recordsTrophy_updateModels(void) {
         Vec delta;
 
         memcpy(&pos, &entry->pos, sizeof(Vec));
-        PSVECSubtract(&pos, &trophyModelPrevPos, &delta);
+        PSVECSubtract(&pos, &lastTrophyModelPos, &delta);
         delta.x *= -1.0f;
         delta.z *= -1.0f;
         if (delta.x != 0.0f || delta.z != 0.0f) {
-            trophyModelHeading = atan2Safe(delta.z, delta.x);
+            lastTrophyModelHeading = atan2Safe(delta.z, delta.x);
         }
-        memcpy(&trophyModelPrevPos, &entry->pos, sizeof(Vec));
+        memcpy(&lastTrophyModelPos, &entry->pos, sizeof(Vec));
         entry->pos.x = pos.x;
         entry->pos.y = pos.y;
         entry->pos.z = pos.z;

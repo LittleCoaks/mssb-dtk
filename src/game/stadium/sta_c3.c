@@ -42,7 +42,7 @@ typedef enum _PLANT_TYPE {
     PLANT_TYPE_STAR = 1,  // yellow: gives a star when the ball hits it
 } PLANT_TYPE;
 
-// Index into plantAnimationPointers.
+// Index into plantAnimBanks.
 typedef enum _PLANT_ANIM {
     PLANT_ANIM_IDLE = 0,
     PLANT_ANIM_POP_UP = 1,
@@ -116,7 +116,7 @@ typedef struct _YoshiPlantObj {
 
 #define PARK_PLANT_SLOTS 10
 
-static YoshiPlantPlacement parkPlantData[11] = {
+static YoshiPlantPlacement plantPlacements[11] = {
     { { -18.0f, 0.0f, 52.0f }, 0.0f, PARK_OBJ_PLANT, 1, 1, 0, 0.0f, 360.0f },
     { { -35.0f, 0.0f, 35.0f }, 0.0f, PARK_OBJ_PLANT, 1, 2, 0, 315.0f, 180.0f },
     { { 35.0f, 0.0f, 35.0f }, 0.0f, PARK_OBJ_PLANT, 1, 3, 0, 225.0f, 180.0f },
@@ -138,8 +138,8 @@ static u8 yoshiParkFileTypes[20] = {
 };
 
 // MWCC lays these out in reverse declaration order, so they are declared from the
-// highest address (plantAnimationPointers, 0xAE18) down to lbl_3_bss_AE00.
-static u32 plantAnimationPointers[14];
+// highest address (plantAnimBanks, 0xAE18) down to lbl_3_bss_AE00.
+static u32 plantAnimBanks[14];
 static u8 parkPlantCount;
 static u8 firstParkPlant;
 static u8 yoshiParkPropCount;
@@ -185,7 +185,7 @@ void loadYoshiPark(void** files) {
 
     plantCount = 0;
     for (i = 0; i < PARK_PLANT_SLOTS; i++) {
-        if (parkPlantData[i].type == PARK_OBJ_END) {
+        if (plantPlacements[i].type == PARK_OBJ_END) {
             break;
         }
         plantCount++;
@@ -210,7 +210,7 @@ void loadYoshiPark(void** files) {
                           hugeAnimStruct.actorTables[3]->entries[idx].frame);
     }
     for (i = 0; i < PLANT_ANIM_COUNT; i++) {
-        plantAnimationPointers[i] = (u32)files[ids[i + 4]];
+        plantAnimBanks[i] = (u32)files[ids[i + 4]];
     }
     for (i = 0; i < actorCount; i++) {
         storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
@@ -232,7 +232,7 @@ void loadYoshiPark(void** files) {
     } else {
         firstParkPlant = 0;
         for (i = 0; i < PARK_PLANT_SLOTS; i++, count++) {
-            const YoshiPlantPlacement* cur = &parkPlantData[i];
+            const YoshiPlantPlacement* cur = &plantPlacements[i];
             int actorIndex = i;
             YoshiPlantObj* plant = (YoshiPlantObj*)entry;
 
@@ -241,7 +241,7 @@ void loadYoshiPark(void** files) {
             }
             if (done) {
                 for (; i < 11; i++) {
-                    parkPlantData[i].type = PARK_OBJ_END;
+                    plantPlacements[i].type = PARK_OBJ_END;
                 }
                 break;
             }
@@ -357,7 +357,7 @@ void yoshiPark_buildPlantBoundingBoxes(s32* idx, s32* count) {
             stadiumObjectCollision.boxObjectStarts[*idx - 1] + stadiumObjectCollision.boxObjectCounts[*idx - 1];
         initBoundingBoxLimits();
         for (j = 0; j < PARK_PLANT_SLOTS; j++) {
-            if (i != parkPlantData[j].group || parkPlantData[j].type == PARK_OBJ_END) {
+            if (i != plantPlacements[j].group || plantPlacements[j].type == PARK_OBJ_END) {
                 continue;
             }
             if (stadiumObjectCollision.objects[*count].hasCollision) {
@@ -482,9 +482,9 @@ void parkPlant_resetWithStar(YoshiPlantObj* plant) {
 // .text:0x000E4658 size:0x108 mapped:0x807236EC
 void parkPlant_resetTransform(YoshiPlantObj* plant) {
     plant->control.type = 0;
-    CTRLSetTranslation(&plant->control, parkPlantData[plant->index].pos.x, 0.24f + parkPlantData[plant->index].pos.y,
-                       parkPlantData[plant->index].pos.z);
-    PSVECScale(&parkPlantData[plant->index].pos, 1.0f, &plant->pos);
+    CTRLSetTranslation(&plant->control, plantPlacements[plant->index].pos.x, 0.24f + plantPlacements[plant->index].pos.y,
+                       plantPlacements[plant->index].pos.z);
+    PSVECScale(&plantPlacements[plant->index].pos, 1.0f, &plant->pos);
     plant->pos.y -= 0.24f;
     parkPlant_resetRotation(plant);
     parkPlant_resetScale(plant);
@@ -492,8 +492,8 @@ void parkPlant_resetTransform(YoshiPlantObj* plant) {
 
 // .text:0x000E45F0 size:0x68 mapped:0x80723684
 void parkPlant_resetRotation(YoshiPlantObj* plant) {
-    CTRLSetRotation(&plant->control, 0.0f, parkPlantData[plant->index].rotation, 0.0f);
-    plant->rotation = parkPlantData[plant->index].rotation;
+    CTRLSetRotation(&plant->control, 0.0f, plantPlacements[plant->index].rotation, 0.0f);
+    plant->rotation = plantPlacements[plant->index].rotation;
 }
 
 // .text:0x000E45A8 size:0x48 mapped:0x8072363C
@@ -668,8 +668,8 @@ E(u8, BOOL) parkPlant_tryCatchBall(YoshiPlantObj* plant) {
         parkPlant_setAnim(plant, PLANT_ANIM_HOLD);
         plant->holdingBall = TRUE;
         setValsForPlantCatches();
-        ang = parkPlantData[plant->index].spitAngleBase;
-        plant->spitAngle = ang + (s16)rng((s16)(u32)(10.0f * parkPlantData[plant->index].spitAngleRange)) / 10.0;
+        ang = plantPlacements[plant->index].spitAngleBase;
+        plant->spitAngle = ang + (s16)rng((s16)(u32)(10.0f * plantPlacements[plant->index].spitAngleRange)) / 10.0;
         g_Ball.physicsSubstruct.velocity.z = 0.0f;
         g_Ball.physicsSubstruct.velocity.y = 0.0f;
         g_Ball.physicsSubstruct.velocity.x = 0.0f;
@@ -861,7 +861,7 @@ void parkPlant_updateAnim(YoshiPlantObj* plant) {
 
 // .text:0x000E25D0 size:0x9C mapped:0x80721664
 void parkPlant_setAnim(YoshiPlantObj* plant, u32 anim) {
-    plant->animBank = plantAnimationPointers[anim];
+    plant->animBank = plantAnimBanks[anim];
     actorSetAnimBank(plant->actor, plant->animBank);
     if (anim != PLANT_ANIM_IDLE && anim != PLANT_ANIM_SWAY_BITER && anim != PLANT_ANIM_SWAY_STAR) {
         plant->actor->loopAnim = 2;
@@ -1007,19 +1007,19 @@ void yoshiPark_updateAmbientSounds(void) {
     }
     if (!ambientActive) {
         ambientEmitter =
-            initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 5, NULL, NULL, 6);
+            initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 5, NULL, NULL, 6);
         ambientActive = TRUE;
         ambientTimerA = rand() % 900 + 100;
         ambientTimerB = rand() % 900 + 100;
     }
     if (ambientTimerA <= 0) {
-        playStadiumSoundAtRandomAngle(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 6, 7);
+        playStadiumSoundAtRandomAngle(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 6, 7);
         ambientTimerA = rand() % 900 + 100;
     } else {
         ambientTimerA--;
     }
     if (ambientTimerB <= 0) {
-        playStadiumSoundAtRandomAngle(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 7, 7);
+        playStadiumSoundAtRandomAngle(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 7, 7);
         ambientTimerB = rand() % 900 + 100;
     } else {
         ambientTimerB--;
@@ -1035,7 +1035,7 @@ void parkPlant_drawShadows(void) {
     setShadowModelCallback(drawShadowedObjectModel);
     setFlatDrawStateCallback(parkPlant_setupShadowTev);
     for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
-        if (parkPlantData[i].type == PARK_OBJ_END) {
+        if (plantPlacements[i].type == PARK_OBJ_END) {
             break;
         }
         obj = &stadiumObjectCollision.objects[i];

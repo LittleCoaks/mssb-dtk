@@ -15,5 +15,6 @@ typedef struct GameSetUpStep {
     /* 0x5D */ E(u8, CHAR_SELECT_PROCESS) currentCharacterSelectProcess[4];
     /* 0x61 */ u8 _61[3];
 } GameSetUpStep; // size: 0x64
+extern GameSetUpStep gameSetUpStep;
 
 #endif // !__FRONTEND_GAME_SET_UP_STEP_H_

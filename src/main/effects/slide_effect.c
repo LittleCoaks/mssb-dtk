@@ -10,7 +10,7 @@
 // 0x8004C5F8-0x8004C9FC: one translation unit by its literal pool and .data (docs/splits.md,
 // 2026-11-21): the stadium-coloured footstep dust of one actor.
 
-/* Dust for a walking step, a running step and the first frame of a run (obj+0x27A set). */
+/* Dust for a walking step, a running step and a Ball Dash (a burst every update). */
 ParticleBurstParams walkDustParams = { NULL, 4, 4, 40000, 10000, 10000, 60, 15, 110000, 102000, 0, 40, 12800000, 1000000, 0, 0, 0xFFFFFF00, 0, 75000, 0 };
 ParticleBurstParams runDustParams = { NULL, 4, 7, 64999, 10000, 10000, 60, 15, 110000, 101000, 0, 40, 12800000, 3000000, 0, 0, 0xFFFFFF00, 0, 75000, 0 };
 ParticleBurstParams ballDashDustParams = { NULL, 4, 3, 64999, 0, 10000, 30, 5, 129999, 104999, 0, 60, 12800000, 6000000, 0, 0, 0xFFFFFF00, 0, 75000, 0 };
@@ -21,8 +21,8 @@ RotatingParticleParams runGrassParams = { NULL, 29, 15, { 10, 20 }, { 20000, 210
 extern u8 surfaceDustColors[][3];
 extern u8 drawBufferIndex;
 
-extern f32 particleSin(s32 angle);
 extern f32 particleCos(s32 angle);
+extern f32 particleSin(s32 angle);
 extern void spawnRotatingParticles(Vec* pos, Vec* dir, RotatingParticleParams* params);
 extern void spawnParticleBurst(Vec* pos, Vec* dir, ParticleBurstParams* params, s32 groupType);
 
@@ -42,8 +42,8 @@ void spawnFootstepDust(CharacterModel* obj, int unused, u32 surface) {
         return;
     }
 
-    dir.x = particleCos(SLIDE_ANGLE(obj));
-    dir.z = particleSin(SLIDE_ANGLE(obj));
+    dir.x = particleSin(SLIDE_ANGLE(obj));
+    dir.z = particleCos(SLIDE_ANGLE(obj));
     dir.y = 0.0f;
     isRunning = obj->footFlags & 1;
 
@@ -53,15 +53,15 @@ void spawnFootstepDust(CharacterModel* obj, int unused, u32 surface) {
     case SURFACE_YOSHI_GRASS:
         if (isRunning) {
             grass = &runGrassParams;
-            burst = obj->runStarted != 0 ? &ballDashDustParams : &runDustParams;
+            burst = obj->ballDashing != 0 ? &ballDashDustParams : &runDustParams;
             burst->texture = effectTexture;
             burst->color = SLIDE_COLOR(surface);
         } else {
             grass = &walkGrassParams;
         }
         grass->texture = effectTexture;
-        if (isRunning && obj->runStarted != 0) {
-            obj->runStarted = 0;
+        if (isRunning && obj->ballDashing != 0) {
+            obj->ballDashing = 0;
             if (drawBufferIndex != 0) {
                 getAnimRelatedCoordinates(obj->objIndex, 0x1E, (struct _VecXYZ*)&pos);
                 pos.y = 0.0f;
@@ -75,7 +75,7 @@ void spawnFootstepDust(CharacterModel* obj, int unused, u32 surface) {
         if ((obj->footFlags & 0xA) == 2) {
             getAnimRelatedCoordinates(obj->objIndex, 0x1E, (struct _VecXYZ*)&pos);
             pos.y = 0.0f;
-            if (isRunning && obj->runStarted == 0) {
+            if (isRunning && obj->ballDashing == 0) {
                 spawnParticleBurst(&pos, &dir, burst, 5);
             }
             spawnRotatingParticles(&pos, &dir, grass);
@@ -83,7 +83,7 @@ void spawnFootstepDust(CharacterModel* obj, int unused, u32 surface) {
         if ((obj->footFlags & 0x14) == 4) {
             getAnimRelatedCoordinates(obj->objIndex, 0x22, (struct _VecXYZ*)&pos);
             pos.y = 0.0f;
-            if (isRunning && obj->runStarted == 0) {
+            if (isRunning && obj->ballDashing == 0) {
                 spawnParticleBurst(&pos, &dir, burst, 5);
             }
             spawnRotatingParticles(&pos, &dir, grass);
@@ -102,15 +102,15 @@ void spawnFootstepDust(CharacterModel* obj, int unused, u32 surface) {
     case SURFACE_TOY_FIELD:
         if (!isRunning) {
             burst = &walkDustParams;
-        } else if (obj->runStarted != 0) {
+        } else if (obj->ballDashing != 0) {
             burst = &ballDashDustParams;
         } else {
             burst = &runDustParams;
         }
         burst->texture = effectTexture;
         burst->color = SLIDE_COLOR(surface);
-        if (isRunning && obj->runStarted != 0) {
-            obj->runStarted = 0;
+        if (isRunning && obj->ballDashing != 0) {
+            obj->ballDashing = 0;
             if (drawBufferIndex != 0) {
                 getAnimRelatedCoordinates(obj->objIndex, 0x1E, (struct _VecXYZ*)&pos);
                 pos.y = 0.0f;

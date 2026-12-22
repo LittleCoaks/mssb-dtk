@@ -5,7 +5,6 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 
-extern u8 stadiumHitAngleCFOffsets[8];
 extern const f32 tagUpFromThirdMinBasesRan;
 
 #define RUNNER_FROM_THIRD 3

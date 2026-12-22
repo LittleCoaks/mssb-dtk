@@ -21,22 +21,12 @@
 #include "game/match_setup/roster_init.h"
 #include "game/match_setup/match_flow.h"
 #include "game/math/saturating_increment.h"
+#include "game/match_setup/ai_tables.h"
+#include "game/hud/match_hud_state.h"
 
-extern f32 overrunBaseDistance;
-extern u8 bodyCheckProbabiliities[][5];
-extern s16 runnerAIDropGradeAdjust[];
-extern s16 chemThresholds[4];
-extern s16 runnerAIThrowFramesAdjust[];
-extern VecXZ base_MoundCoordinates[5];
-extern VecXZ overrun1BPathPoints[];
-extern f32 roundingStrengthPerFrame;
-extern f32 dugoutRunSpeed;
-extern s16 dugoutRunFrames;
 extern struct {
     VecXZ team[2];
 } dugoutCoordinates[7];
-extern VecXZ baseCoordsForRunning[];
-extern VecXZ baseRoundingPathPoints[][13];
 extern u32 minigame_getCcsAIControlledInd(int port);
 extern void QueueTextToDisplay(int popupCode, int unused);
 
@@ -620,11 +610,11 @@ void running_recordOut(int runnerIdx) {
         }
 
         if (g_Ball.buntInd != FALSE && g_BallsStrikesOuts.strikes >= 3) {
-            QueueTextToDisplay(0x16, 0);
+            QueueTextToDisplay(HUD_BANNER_BUNT_STRIKEOUT, 0);
         } else if (runner->fractionalBasesRan >= 3.8f && g_Ball.baseBallAndFielderAreOn == 0) {
-            QueueTextToDisplay(1, 1);
+            QueueTextToDisplay(HUD_BANNER_OUT, 1);
         } else {
-            QueueTextToDisplay(1, 0);
+            QueueTextToDisplay(HUD_BANNER_OUT, 0);
         }
 
         for (i = 0; i < 3; i++) {
@@ -642,9 +632,9 @@ void running_recordOut(int runnerIdx) {
             }
             endOfGameCheck(0);
             if (g_GameLogic.EventTriggers_EndOfGame != 0) {
-                QueueTextToDisplay(0xd, 0);
+                QueueTextToDisplay(HUD_BANNER_GAME_END, 0);
             } else {
-                QueueTextToDisplay(5, 0);
+                QueueTextToDisplay(HUD_BANNER_SIDE_OVER, 0);
             }
         }
         runner->runnerStatus = RUNNER_STATUS_OUT_DURING_PLAY;
@@ -3275,18 +3265,18 @@ void running_updateBaseArrival(int runnerIdx) {
                         }
                     } else if (g_BallsStrikesOuts.outs < 3 && (runner->tagUpStatus != TAG_UP_TYPE_MUST_RETURN ||
                                                       g_Ball.baseBallAndFielderAreOn == runner->startingBase_baseAchieved)) {
-                        QueueTextToDisplay(2, 0);
+                        QueueTextToDisplay(HUD_BANNER_SAFE, 0);
                     }
                 } else if (baseOnStored == -1 && g_Ball.framesSinceHit > 100 && g_Ball.fielderWBallIndex >= 0 &&
                            g_Ball.ballDistanceFromBase[runner->baseStandingOn] < 2.5f) {
                     if (runner->forceOutCd == FORCE_OUT_TYPE_FORCED_TO_ADVANCE) {
-                        QueueTextToDisplay(2, 0);
+                        QueueTextToDisplay(HUD_BANNER_SAFE, 0);
                     } else if (runner->tagUpStatus == TAG_UP_TYPE_MUST_RETURN) {
-                        QueueTextToDisplay(2, 0);
+                        QueueTextToDisplay(HUD_BANNER_SAFE, 0);
                     } else if (runner->baseOfFailedBodyCheck < 0 && runner->taggedState != RUNNER_TAGGED_IN_ACTION &&
                                runner->runnerStatus != RUNNER_STATUS_OUT_DURING_PLAY &&
                                (g_FieldingLogic.fielderTagType == FIELDER_TAG_RUNNING || g_FieldingLogic.fielderTagType == FIELDER_TAG_UNUSED_4)) {
-                        QueueTextToDisplay(2, 0);
+                        QueueTextToDisplay(HUD_BANNER_SAFE, 0);
                     }
                 }
                 running_updateDistAndFramesToClosestBases(runnerIdx);
@@ -3878,7 +3868,7 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
               g_Ball.framesUntilThrowReachesDest < 15))) {
             int fielderIdx = g_FieldingLogic.fielderAssignedLocationIndex[runner->baseRunningTowards];
             u8 weight = runner->weight;
-            u8 probability = bodyCheckProbabiliities[weight][getFielder(fielderIdx)->Weight];
+            u8 probability = bodyCheckProbabilities[weight][getFielder(fielderIdx)->Weight];
 
             g_Fielders[fielderIdx].bodyCheckResult = 1;
             g_Fielders[fielderIdx].bodyCheckBase = runner->baseRunningTowards;
@@ -4217,7 +4207,7 @@ void running_liveBall_human(void) {
     u16 input;
     InputStruct* inputs = &g_Controls[g_GameLogic.teamPort[g_GameLogic.teamBatting]];
 
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.loadingGuidedPractice != 0) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.guidedMessageActive != 0) {
         return;
     }
     if (ACTIVE_TUTORIAL()) {

@@ -12,7 +12,7 @@ typedef struct _SortEntry {
 void challenge_showMinigameAndCoinMissions(void);
 void challenge_showRecruitAndCaptainMissions(void);
 void challenge_showSecretMapMissions(void);
-void challenge_showHiddenMissionsByStarCount(void);
+void challenge_showMissionsByStarCountSkipShown(void);
 void challenge_showDifficultyAndLineupMissions(void);
 void challenge_showMissionsByStarCount(void);
 void challenge_checkCoinMissions(void);
@@ -20,7 +20,7 @@ void challenge_checkEventResultMissions(void);
 void challenge_checkClearMissions(void);
 void challenge_checkShopPurchaseMissions(void);
 void challenge_checkStarItemMissions(void);
-void fn_2_44184(void);
+void challenge_checkPlayedWithoutKoopaGreen(void);
 BOOL challenge_isInSavedLineup(int charID);
 BOOL challenge_lineupHasMarioAndLuigi(void);
 BOOL challenge_lineupHasFiveToads(void);

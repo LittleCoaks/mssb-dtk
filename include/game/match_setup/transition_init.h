@@ -5,7 +5,7 @@
 
 void syncAnimObjectsToFieldersAndRunners(void);
 void practice_showOnlySelectedCharacter(void);
-void resetPlayAnimFlags(void);
+void resetPlayHudFlags(void);
 void clearVsMatchupFlag(void);
 void clearInningOverBannerFlag(void);
 void initMatchAnimationState(void);

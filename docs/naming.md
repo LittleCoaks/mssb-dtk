@@ -17,7 +17,7 @@ These rules describe what the repo already does. Where existing names break them
 
 - **Globals: `g_` + `PascalCase` or `lowerCamelCase`**, matching the module's existing style: `g_RunningLogic`, `g_d_GameSettings`. debug.rel uses `g` + `PascalCase` (`gVoice2Index`, `gSeMode`); keep that inside debug.rel.
 - **File-local statics: `s` prefix** where the module already does it (`sCardIcon`).
-- **Constant tables: say what the table maps.** `batterRunDelayFrames`, `stadiumHazardSoundIDs`, `menuCameraPresets`. Float and double constants that compilers pool keep their `@1234` names. Name a pooled constant only if the source declares it by name.
+- **Constant tables: say what the table maps.** `batterRunDelayFrames`, `stadiumHazardSoundIDBases`, `menuCameraPresets`. Float and double constants that compilers pool keep their `@1234` names. Name a pooled constant only if the source declares it by name.
 - **File descriptor tables** follow [file_descriptor_tables.md](file_descriptor_tables.md): `PascalCaseFiles` for a table, `...FileDescriptor` for one descriptor.
 - **Split a mixed symbol before naming it.** If one `lbl_` covers a table plus pointers, or two structs, split it in `symbols.txt` first (as `challenge_map_models.c`'s `recordsCharacterToCharID_menus` was). A whole-symbol name over mixed data misleads.
 
@@ -39,7 +39,7 @@ These rules describe what the repo already does. Where existing names break them
 
 ## Weak names
 
-Some existing names hedge: `stadiumScreenAnimations_maybe`, `assignFieldingPositions`, `charGrid_setCursors`. A name containing `maybe`, `Related`, `Something`, `unk` or `probably` counts as weak. Replace a weak name when you have high-confidence evidence for a better one, and list the change separately in your report so a reviewer sees it. Correct a name that isn't weak only on evidence that contradicts it. A name that is right but so vague that it doesn't say what the code does (`batterAIRNGValueSetting`) counts as weak too.
+Some existing names hedge: `somethingWithDust_maybe`, `cssLoadingRelated_1`, `doesSomethingWithCursor`. A name containing `maybe`, `Related`, `Something`, `unk` or `probably` counts as weak. Replace a weak name when you have high-confidence evidence for a better one, and list the change separately in your report so a reviewer sees it. Correct a name that isn't weak only on evidence that contradicts it. A name that is right but so vague that it doesn't say what the code does (`batterAIRNGValueSetting`) counts as weak too.
 
 Don't add new weak names. If you can't name it plainly, leave the placeholder or use a generic descriptive name.
 

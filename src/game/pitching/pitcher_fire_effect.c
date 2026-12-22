@@ -7,6 +7,8 @@
 #include "HugeAnimStruct.h"
 #include "main/graphics/texture_header.h"
 #include "main/system/system_state.h"
+#include "game/animation/scene_fx.h"
+#include "main/model/character_model.h"
 
 // One 0x50-byte particle emitter slot.
 typedef struct _FireEmitterSlot {
@@ -26,24 +28,6 @@ typedef struct _FireEmitterConfig {
     /*0x04*/ u8 _04[0x58 - 0x4];
 } FireEmitterConfig;
 
-// The part of the shared effects block (g_SceneEffects, used by ~30 units) that this
-// unit touches.
-typedef struct _FireSharedBlock {
-    /*0x000*/ u8 _000[0x4];
-    /*0x004*/ u32 burstTexture;
-    /*0x008*/ u8 _008[0x440 - 0x8];
-    /*0x440*/ Vec trailStart;
-    /*0x44C*/ Vec trailEnd;
-    /*0x458*/ u8 _458[0x480 - 0x458];
-} FireSharedBlock;
-
-typedef struct _FireAnimActor {
-    /*0x000*/ u8 _000[0x25A];
-    /*0x25A*/ u8 mirrored;
-} FireAnimActor;
-
-extern FireSharedBlock g_SceneEffects;
-#define ANIM_OBJ(i) ((FireAnimActor*)hugeAnimStruct.objects[i])
 
 // Four sets of three emitter slots.
 static FireEmitterSlot fireEmitterSlots[4][3] = {
@@ -215,7 +199,7 @@ void fireEffect_spawnBurst(f32 x, f32 y, f32 z) {
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    fireBurstEmitterConfig.texture = g_SceneEffects.burstTexture;
+    fireBurstEmitterConfig.texture = g_SceneEffects.texture;
     spawnRotatingParticles(&pos, 0, &fireBurstEmitterConfig);
 }
 
@@ -241,10 +225,10 @@ void fireStarSwing_spawnTrail(int mode) {
     } else {
         state = g_Ball.framesSinceHit > 0;
     }
-    PSVECSubtract(&g_SceneEffects.trailEnd, &g_SceneEffects.trailStart, &dir);
+    PSVECSubtract((Vec*)&g_SceneEffects.starEffectPrevPos, (Vec*)&g_SceneEffects.starEffectPos, &dir);
     if (PSVECMag(&dir)) {
         fireEmitterSlots[state][0].texture = fireEmitterSlots[state][1].texture = fireEmitterSlots[state][2].texture =
-            fireEmitterHeaders[state].texture = g_SceneEffects.burstTexture;
+            fireEmitterHeaders[state].texture = g_SceneEffects.texture;
         if (mode == 2) {
             fireEmitterSlots[state][0].effectId = 0x1B;
             fireEmitterSlots[state][1].effectId = 0x1C;
@@ -252,14 +236,14 @@ void fireStarSwing_spawnTrail(int mode) {
             fireEmitterSlots[state][0].effectId = 0x15;
             fireEmitterSlots[state][1].effectId = 7;
         }
-        spawnFireball(&g_SceneEffects.trailStart, &dir, &fireEmitterHeaders[state]);
+        spawnFireball((Vec*)&g_SceneEffects.starEffectPos, &dir, &fireEmitterHeaders[state]);
         if (g_System.animationsFrozen == 0) {
             for (i = 1; i < 3; i++) {
-                spawnParticleBurst(&g_SceneEffects.trailStart, &dir, &fireEmitterSlots[state][i], 5);
+                spawnParticleBurst((Vec*)&g_SceneEffects.starEffectPos, &dir, &fireEmitterSlots[state][i], 5);
             }
             PSVECNormalize(&dir, &dir);
-            PSVECSubtract(&g_SceneEffects.trailStart, &g_SceneEffects.trailEnd, &back);
-            spawnAlignedParticleBurst(&g_SceneEffects.trailStart, &dir, &back, &fireEmitterSlots[state][0], 5);
+            PSVECSubtract((Vec*)&g_SceneEffects.starEffectPos, (Vec*)&g_SceneEffects.starEffectPrevPos, &back);
+            spawnAlignedParticleBurst((Vec*)&g_SceneEffects.starEffectPos, &dir, &back, &fireEmitterSlots[state][0], 5);
         }
     }
 }
@@ -267,17 +251,17 @@ void fireStarSwing_spawnTrail(int mode) {
 // .text:0x000CB3AC size:0x18C mapped:0x8070A440
 void animatePitchersHandOnFire(void) {
     Vec pos;
-    FireAnimActor* actor = ANIM_OBJ(0);
+    CharacterModel* actor = hugeAnimStruct.objects[0];
     s32 i;
     u16 anim;
 
     if (PSVECMag(&handFireDirection) && actor != NULL) {
         fireEmitterSlots[3][0].texture = fireEmitterSlots[3][1].texture = fireEmitterSlots[3][2].texture =
-            g_SceneEffects.burstTexture;
+            g_SceneEffects.texture;
         fireEmitterSlots[3][0].effectId = 0x15;
         fireEmitterSlots[3][1].effectId = 7;
         anim = 0x1A;
-        if (actor->mirrored) {
+        if (actor->fieldingArm) {
             i = 0;
             do {
                 if (mirroredBodyPartPairs[i * 2] == 0x1A) {

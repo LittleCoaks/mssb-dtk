@@ -34,5 +34,8 @@ typedef struct HandItemQueue {
 } HandItemQueue;
 
 extern HandItemQueue g_FileLoader;
+BOOL queueFileLoad(void* src, void* dest, s32 kind, u32 param, HandItemCallback callback, u32 key);
+BOOL updateFileLoadQueue(void);
+void resetFileLoadQueue(void);
 
 #endif // !__HAND_ITEM_QUEUE_H_

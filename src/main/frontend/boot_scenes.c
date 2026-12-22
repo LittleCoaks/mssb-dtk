@@ -21,18 +21,19 @@
 #include "main/file/assets.h"
 #include "main/system/system_state.h"
 #include "main/file/hand_item_queue.h"
+#include "main/graphics/texture_header.h"
+#include "main/system/File_0x80009180.h"
+#include "main/system/memory_stack.h"
+#include "main/sound/File_0x80021410.h"
+#include "main/sound/File_0x80021308.h"
+#include "main/file/dvdsys.h"
+#include "main/frontend/mb_subfunc.h"
+#include "main/frontend/end_demo.h"
+#include "main/frontend/boot_scenes.h"
 
 // .text 0x80069B68-0x8006C0D0: one translation unit by its literal pool (docs/splits.md,
 // 2026-11-20). The title / boot-sequence scenes.
 
-/* Audio group load request (the layout requestAudioGroupLoad takes). */
-typedef struct BootAudioRequest {
-    /* 0x0 */ s32 fileIndex;
-    /* 0x4 */ void (*onLoaded)(struct BootAudioRequest*);
-    /* 0x8 */ void* status;
-} BootAudioRequest;
-
-void pushTitleSoundGroup(BootAudioRequest* request);
 
 /* 608x448 render modes: interlaced double-field and progressive. */
 struct _GXRenderModeObj videoModeInterlaced = {
@@ -57,18 +58,18 @@ MatchFileDescriptor bootScreensFileDescriptor = { ASSET_TEX_BOOT_SCREENS_HEALTH_
 MatchFileDescriptor titleScreenTexturesFileDescriptor = { ASSET_TEX_TITLE_SCREEN_LOGO_AND_ARTWORK };
 
 UIRecordDescriptor titleScreenUIRecords[4] = {
-    { 0, 1, { 0 }, 0xFFFFFFFF, 2, 20, UI_NO_PARENT, 0x16, { 0 }, 1, 0 },
-    { 0, 0, { 0 }, 0xFFFFFFFF, 3, 20, 0, 0x16, { 0 }, 1, 1 },
-    { 0, 2, { 0 }, 0xFFFFFFFF, 3, 2, 0, 0x16, { 0 }, 1, 1 },
+    { 0, 1, { 0.0f, 0.0f }, 0xFFFFFFFF, 2, 20, UI_NO_PARENT, 0x16, 0.0f, 0, 1, 0 },
+    { 0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 3, 20, 0, 0x16, 0.0f, 0, 1, 1 },
+    { 0, 2, { 0.0f, 0.0f }, 0xFFFFFFFF, 3, 2, 0, 0x16, 0.0f, 0, 1, 1 },
     { UI_DESC_END },
 };
 
 UIRecordDescriptor demoOverlayUIRecords[2] = {
-    { 0, 3, { 0 }, 0xFFFFFFFF, 3, 1, UI_NO_PARENT, 0x16, { 0 }, 0, 0 },
+    { 0, 3, { 0.0f, 0.0f }, 0xFFFFFFFF, 3, 1, UI_NO_PARENT, 0x16, 0.0f, 0, 0, 0 },
     { UI_DESC_END },
 };
 
-BootAudioRequest titleSoundGroupRequest = { 0x2F, pushTitleSoundGroup, NULL };
+AudioGroupRequest titleSoundGroupRequest = { 0x2F, (void (*)(AudioGroupRequest*))pushTitleSoundGroup, NULL };
 
 s32 attractPlaysDemoNext = TRUE;
 GXColor bootClearColor = { 0, 0, 0, 0 };
@@ -76,35 +77,20 @@ GXColor bootClearColor = { 0, 0, 0, 0 };
 const struct _GXRenderModeObj* currentVideoMode;
 DrawingSceneStruct* demoOverlayScene;
 
-void demoOverlay_showWhenRunning(void);
 void titleScreenUITask(void);
-void updateFileLoadQueue(void);
-void enableReset(void);
-void setBlackScreenCallback(void (*func)(void));
 void bootScenes_draw(void* item);
 void bootScenes_drawHealthWarning(TextureRecord* textures, u32 index, f32 alpha, u32 promptIndex, f32 promptAlpha);
 
 void bootScenes_drawLastLogo(TextureRecord* textures, u32 index, f32 alpha);
 void bootScenes_drawCenteredLogo(TextureRecord* textures, u32 index, f32 alpha);
 void bootScenes_drawRedLogo(TextureRecord* textures, u32 index, f32 alpha);
-void setActiveDecoder(void* arg);
-void freeMemoryBlock(void* block);
 void bootScenes_updateTitleScreen(void);
 void initBootSequence(void);
-void popSoundGroupChecked(void);
-void freeAudioFile(s32 arg);
-void freeAlignedMemoryBlock(void* arg);
-extern u8 sceneTransition[];
-extern u8 menuFxVolumes[];
-void* allocateAlignedMemoryBlock(s32 align, s32 size);
-void* ARAMTransfer(void* file, s32 arg1, s32 arg2, s32 arg3);
-void requestAudioGroupLoad(void* arg);
+extern SceneChangeState sceneTransition;
 void registerUIContainer(void* buffer, void* textures, s32 id);
-void convertTextureHeader(void* tex);
 void bootScenes_updateLogos(void);
 void bootScenes_updateHealthWarning(void);
 void setBootVideoMode(BOOL progressive);
-extern u8 drawBufferIndex;
 
 /* DrawItem.mode */
 typedef enum _BOOT_DRAW {
@@ -560,7 +546,7 @@ void titleScreenUITask(void) {
             BOOT_REC(2)->flags |= UI_FLAG_VISIBLE;
             BOOT_REC(1)->playMode = UI_PLAY_STOP;
             BOOT_REC(2)->playMode = UI_PLAY_STOP;
-        } else if (sceneTransition[0x12] != 0) {
+        } else if (sceneTransition.done != 0) {
             BOOT_REC(1)->playMode = UI_PLAY_FORWARD;
             BOOT_REC(2)->playMode = UI_PLAY_FORWARD;
             scene->voiceFade = 8;
@@ -807,7 +793,7 @@ void bootScenes_load(void) {
 
     switch (scene->step) {
     case 0:
-        if ((scene->fadeInRequested = sceneTransition[0x13]) != 0) {
+        if ((scene->fadeInRequested = sceneTransition.covered) != 0) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
         }
         GXSetCopyClear(bootClearColor, 0xFFFFFF);
@@ -833,7 +819,7 @@ void bootScenes_load(void) {
             scene->timer--;
             break;
         }
-        if (scene->fadeInRequested != 0 && sceneTransition[0x12] == 0) {
+        if (scene->fadeInRequested != 0 && sceneTransition.done == 0) {
             break;
         }
         if (g_DiskLoader.loadStatus.bytes[1] != 1) {
@@ -842,7 +828,7 @@ void bootScenes_load(void) {
         if (g_System.bootEntry == BOOT_ENTRY_COLD || g_System.bootEntry == BOOT_ENTRY_RESET) {
             setBlackScreenCallback((void (*)(void))setBootVideoMode);
         }
-        titleSoundGroupRequest.status = currentDrawingItem;
+        titleSoundGroupRequest.task = currentDrawingItem;
         requestAudioGroupLoad(&titleSoundGroupRequest);
         file = scene->bootTextures;
         file->textures = (TextureRecord*)((u32)file->textures + (u32)file);

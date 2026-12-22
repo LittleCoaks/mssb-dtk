@@ -3,18 +3,14 @@
 #include "static/UnknownHomes_Static.h"
 #include "main/sound/File_0x80021410.h"
 #include "main/sound/File_0x80062a94.h"
+#include "main/sound/File_0x80021308.h"
+#include "main/sound/menu_sound.h"
 
 // 0x80062764-0x80062948: one translation unit by its .data (docs/splits.md,
 // 2026-11-21): menu sound helpers (draw-item registration, audio group pushes, per-id
 // sound-effect start) and playPlayerSelectedSound.
 
-typedef struct DrawItemRequest {
-    /* 0x00 */ s32 id;
-    /* 0x04 */ void (*callback)(void);
-    /* 0x08 */ void* item;
-} DrawItemRequest;
-
-void onMenuSoundGroupLoaded(void);
+void pushMenuSoundGroupWhenLoaded(void);
 
 // Per-character menu voice volumes (0x7F = full).
 u8 menuVoiceVolumes[0x24] = {
@@ -33,15 +29,11 @@ u8 menuSoundVolumes[0x48] = {
     0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x00, 0x00, 0x00,
 };
 
-DrawItemRequest menuSoundGroupRequest = { 0x25, onMenuSoundGroupLoaded, NULL };
+AudioGroupRequest menuSoundGroupRequest = { 0x25, (void (*)(AudioGroupRequest*))pushMenuSoundGroupWhenLoaded, NULL };
 
-extern u16 characterSelectedSounds[0x22];
-extern u16 menuSoundIDs[];
-extern void requestAudioGroupLoad(void* request);
-extern void pushSoundGroup(s32 id, void* block);
 
 void requestMenuSoundGroupLoad(void* item) {
-    menuSoundGroupRequest.item = item;
+    menuSoundGroupRequest.task = item;
     requestAudioGroupLoad(&menuSoundGroupRequest);
 }
 
@@ -59,7 +51,7 @@ int pushChallengeSoundGroup(void) {
     return 0;
 }
 
-void onMenuSoundGroupLoaded(void) {
+void pushMenuSoundGroupWhenLoaded(void) {
     pushSoundGroup(0x20, audioFileDescriptors.files[0x25]);
 }
 

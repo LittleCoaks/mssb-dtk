@@ -7,13 +7,12 @@
 #include "main/team_management/orderchange.h"
 #include "musyx/musyx.h"
 #include "main/frontend/menu_header.h"
+#include "main/sound/File_0x80021410.h"
+#include "main/frontend/game_set_up_step.h"
+#include "main/frontend/menu_numbers.h"
 
 /* Byte at offset off of gameSettings, whose fields past 0x33 are not yet named. */
 
-extern MenuNumber menuNumber;
-extern MenuScreenInfo menuHeaderScreens[];
-extern u8 menuFxVolumes[];
-extern GameSetUpStep gameSetUpStep;
 
 /* Moves the port's cursor (gameSettings + 0x65) up or down the settings list, keeping the old row at + 0x69. */
 static inline void moveOptionsCursor(controllerInputStruct *in, u8 idx) {

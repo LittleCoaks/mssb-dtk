@@ -1,4 +1,3 @@
-#define TEAM_MANAGEMENT_LOCAL_VIEW
 #define SQRT2_LINKAGE static
 #include "menus/character_select/character_select.h"
 #include "menus/character_select/position_labels.h"
@@ -19,6 +18,7 @@
 #include "main/frontend/process_code_update.h"
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/css_globals.h"
+#include "menus/system/menu_work_buffer.h"
 #include "main/frontend/game_set_up_step.h"
 #include "main/team_management/roster_copy.h"
 #include "main/frontend/mb_subfunc.h"
@@ -32,49 +32,38 @@
 #include "main/system/memory_stack.h"
 #include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
-#include "main/frontend/menu_header.h"
+#include "menus/system/menu_work_buffer.h"
 #include "menus/challenge/challenge_tables.h"
+
+extern MenuCursors menuCursors;
 
 void charGrid_setSlotTeam(s32 team, s32 charID, BOOL add);
 void captainSelect_setModelVisible(int idx, int flag);
 
 void messageBox_init(void);
 void messageBox_close(void);
-void loadDemoMatch(s32 arg0, s32 arg1, s32 arg2);
+void randomizeMatchSetup(s32 arg0, s32 arg1, s32 arg2);
 void cursorSndFx(s32 id);
 s32 randomRange(s32 min, s32 max);
 void moveCursorVertical(s32 *cursor, u8 port, s32 count);
 void startAudioFileLoaderTask(s32 arg0, void (*func)(void));
 void pushMenuSoundGroup(void);
 
-void css_startScreenTasks(void);
+void startTeamPanelTasks(void);
 void startMenuMusic(void);
-
-extern struct {
-    u8 _0000[0xCF5F];
-    /* 0xCF5F */ u8 loadMatchRelInd;
-    /* 0xCF60 */ u8 _CF60[0xCF70 - 0xCF60];
-    /* 0xCF70 */ u8 scoutFlagHelpOpen;
-    /* 0xCF71 */ u8 _CF71[0xCFA1 - 0xCF71];
-    /* 0xCFA1 */ E(u8, BOOL) challengeLoadingNormalMatchInd;
-} g_TeamManagement;
 
 extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[];
 extern E(u8, CHAR_ID) characterIconsOnCSS[];
 extern GameSetUpStep gameSetUpStep;
 extern u8 lbl_803CBD24[];
-extern u8 aiDifficultyByCursor[];
+extern u8 aiDifficultyOptions[];
 
 extern E(s16, CHAR_ID) variantPairs[][5];
-extern CssWork cssWork;
-extern CaptainLoadFlags captainLoadFlags;
-extern CapSelectState capSelectState;
 extern SceneChangeState sceneTransition;
 
-extern E(u8, CHAR_ID) randomTeammateCharIDs[10];
+extern E(u8, CHAR_ID) marioOpponentCharIDs[10];
 extern u8 unlockableCharacter_noDupeNoGapCharID[0x8];
 extern menuControlStruct *menuControlVariables;
-extern MenuNumber menuNumber;
 extern u8 menuFxVolumes[0x10];
 extern E(u8, CHAR_ID) mainCharArray[];
 void charGrid_initValues(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
@@ -214,7 +203,7 @@ static u8 lbl_2_bss_408[0x350];
 static E(s16, CHAR_ID) cssRosterCharIDs[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 static s8 cssPresetUsable[4];
 static u8 cssHandedness[0x38];
-static u8 cssExitMenuStep[0x8];
+static u8 cssStartMatchConfirmStep[0x8];
 
 // .text:0x000110B0 size:0x244 mapped:0x80650144
 void teamSelectScreenMain(void) {
@@ -252,7 +241,7 @@ void teamSelectScreenMain(void) {
         css_loadScreen();
         break;
     case 6:
-        css_updateExitMenu();
+        css_updateStartMatchConfirm();
         break;
     case 7:
         if (*(s8 *)&cssWork.exitDelayTimer < 0) {
@@ -1476,7 +1465,7 @@ done: // goto: leaves both loops; an inline search does not match
 }
 
 // .text:0x0000BF90 size:0x394 mapped:0x8064B024
-void challengeSetRoster(void) {
+void css_applyChallengeOpponentPreset(void) {
     s32 i;
     s32 captainIndex;
     s32 opponentIndex = -1;
@@ -2287,7 +2276,7 @@ void css_moveDifficultyCursor(void) {
         updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CANCEL);
         cursorSndFx(PAD_BUTTON_B);
     } else if (g_PadInput[port].trg & PAD_BUTTON_A) {
-        inningSetting.aiDifficulty = aiDifficultyByCursor[oldCursor];
+        inningSetting.aiDifficulty = aiDifficultyOptions[oldCursor];
         updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CONFIRM);
         cssWork.cpuDifficultyStep = 2;
         cssWork.cpuDifficultyMenuOpened = 0;
@@ -2630,7 +2619,7 @@ void css_loadScreen(void) {
         } else {
             g_TeamManagement.scoutFlagHelpOpen = 1;
         }
-        challengeSetRoster();
+        css_applyChallengeOpponentPreset();
         assignFieldingPositions(1);
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_Challenge.resumeSavedTeams == FALSE) {
         if (g_Challenge.captainCharID == CHAR_ID_BOWSER && g_Challenge.finalBowserMatch != 0) {
@@ -2644,7 +2633,7 @@ void css_loadScreen(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         setPortOfEachPlayer();
     }
-    css_startScreenTasks();
+    startTeamPanelTasks();
     menuControlVariables->currentState = 1;
 }
 
@@ -2725,7 +2714,7 @@ void css_loadMarioOpponentRoster(void) {
                 s32 earlier;
 
                 found = FALSE;
-                picked = randomTeammateCharIDs[(s16)randRangeInclusive(0, 9)];
+                picked = marioOpponentCharIDs[(s16)randRangeInclusive(0, 9)];
                 for (earlier = 0; earlier < i; earlier++) {
                     if (cursorPositions.roster.rosterCharID[1][earlier] == picked) {
                         found = TRUE;
@@ -3811,35 +3800,35 @@ s32 css_challengeLineupPositionsValid(void) {
 // .text:0x0000323C size:0x180 mapped:0x806422D0
 /* Kept out of line: its caller would otherwise inline it. */
 #pragma dont_inline on
-void css_updateExitMenu(void) {
-    switch (cssExitMenuStep[0]) {
+void css_updateStartMatchConfirm(void) {
+    switch (cssStartMatchConfirmStep[0]) {
     case 0:
         insertSceneTask(messageBox_init, 0x3000);
-        cssExitMenuStep[0]++;
+        cssStartMatchConfirmStep[0]++;
         break;
     case 1:
         switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[lbl_803CBD24[4]].newInput)) {
-        case 0:
+        case MESSAGE_BOX_NO_INPUT:
             break;
-        case 1:
+        case MESSAGE_BOX_CONFIRMED:
             messageBox_close();
             break;
-        case 3:
-            loadDemoMatch(0xA, 1, 1);
+        case MESSAGE_BOX_CLOSED_YES:
+            randomizeMatchSetup(0xA, 1, 1);
             lbl_803CBD24[4] = 0;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_LEAVE);
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LEAVE);
             changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
-            cssExitMenuStep[0] = 0;
+            cssStartMatchConfirmStep[0] = 0;
             cssWork.returnToCaptainSelect = FALSE;
             captainLoadFlags.leaving = 1;
             menuControlVariables->currentState = 8;
             break;
-        case 2:
+        case MESSAGE_BOX_DECLINED:
             messageBox_close();
             break;
-        case 4:
-            cssExitMenuStep[0] = 0;
+        case MESSAGE_BOX_CLOSED_NO:
+            cssStartMatchConfirmStep[0] = 0;
             lbl_803CBD24[4] = 0;
             g_TeamManagement.loadMatchRelInd = 0;
             menuControlVariables->currentState = 2;

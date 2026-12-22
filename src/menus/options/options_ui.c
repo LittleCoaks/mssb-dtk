@@ -15,8 +15,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_options_ui
 #include "header_rep_data.h"
 
-extern MenuWorkBuffer *menuWork;
-DebugMenuText optionsUIDebugMenuText = {
+DebugMenuText debugMenuText_optionsUI = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -40,58 +39,56 @@ u8 lbl_2_data_30CDC[0x28] = {
 };
 
 UIRecordDescriptor optionsUIRecords[39] = {
-    {0, 11, {0}, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 0x12, {0}, 1, 0},
-    {0, 18, {0}, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 0x12, {0}, 1, 0},
-    {0, 9, {0}, 0xFFFFFFFF, 1, 19, 1, 0x12, {0}, 1, 0},
-    {0, 19, {0}, 0xFFFFFFFF, 1, 19, UI_NO_PARENT, 0x12, {0}, 1, 0},
-    {0, 20, {0}, 0xFFFFFFFF, 1, 19, UI_NO_PARENT, 0x12, {0}, 1, 0},
-    {0, 10, {0}, 0xFFFFFFFF, 1, 20, 0, 0x12, {0}, 1, 1},
-    {0, 13, {0}, 0xFFFFFFFF, 0, 20, 0, 0x12, {0}, 1, 0},
-    {0, 13, {0}, 0xFFFFFFFF, 0, 20, 0, 0x12, {0}, 1, 0},
-    {0, 13, {0}, 0xFFFFFFFF, 0, 20, 0, 0x12, {0}, 1, 0},
-    {0, 12, {0}, 0xFFFFFFFF, 1, 19, 6, 0x12, {0}, 1, 2},
-    {0, 12, {0}, 0xFFFFFFFF, 1, 19, 7, 0x12, {0}, 1, 1},
-    {0, 12, {0}, 0xFFFFFFFF, 1, 19, 8, 0x12, {0}, 1, 0},
-    {0, 15, {0}, 0xFFFFFFFF, 1, 19, 9, 0x12, {0}, 1, 0},
-    {0, 15, {0}, 0xFFFFFFFF, 1, 19, 10, 0x12, {0}, 1, 0},
-    {0, 15, {0}, 0xFFFFFFFF, 1, 19, 11, 0x12, {0}, 1, 0},
-    {0, 14, {0}, 0xFFFFFFFF, 1, 18, 9, 0x12, {0}, 1, 6},
-    {0, 14, {0}, 0xFFFFFFFF, 1, 18, 10, 0x12, {0}, 1, 6},
-    {0, 14, {0}, 0xFFFFFFFF, 1, 18, 11, 0x12, {0}, 1, 6},
-    {0, 26, {0}, 0xFFFFFFFF, 1, 19, 9, 0x12, {0}, 1, 5},
-    {0, 26, {0}, 0xFFFFFFFF, 1, 19, 10, 0x12, {0}, 1, 5},
-    {0, 26, {0}, 0xFFFFFFFF, 1, 19, 11, 0x12, {0}, 1, 5},
-    {0, 16, {0}, 0xFFFFFFFF, 1, 19, 9, 0x12, {0}, 1, 4},
-    {0, 16, {0}, 0xFFFFFFFF, 1, 19, 10, 0x12, {0}, 1, 4},
-    {0, 16, {0}, 0xFFFFFFFF, 1, 19, 11, 0x12, {0}, 1, 4},
-    {0, 21, {0}, 0xFFFFFFFF, 1, 19, 9, 0x12, {0}, 1, 3},
-    {0, 21, {0}, 0xFFFFFFFF, 1, 19, 9, 0x12, {0}, 1, 1},
-    {0, 21, {0}, 0xFFFFFFFF, 1, 19, 10, 0x12, {0}, 1, 3},
-    {0, 21, {0}, 0xFFFFFFFF, 1, 19, 10, 0x12, {0}, 1, 2},
-    {0, 21, {0}, 0xFFFFFFFF, 1, 19, 10, 0x12, {0}, 1, 1},
-    {0, 21, {0}, 0xFFFFFFFF, 1, 19, 11, 0x12, {0}, 1, 3},
-    {0, 21, {0}, 0xFFFFFFFF, 1, 19, 11, 0x12, {0}, 1, 1},
-    {0, 28, {0}, 0xFFFFFF00, 1, 7, 9, 0x12, {0}, 1, 3},
-    {0, 28, {0}, 0xFFFFFF00, 1, 7, 9, 0x12, {0}, 1, 1},
-    {0, 28, {0}, 0xFFFFFF00, 1, 19, 10, 0x12, {0}, 1, 3},
-    {0, 28, {0}, 0xFFFFFF00, 1, 19, 10, 0x12, {0}, 1, 2},
-    {0, 28, {0}, 0xFFFFFF00, 1, 19, 10, 0x12, {0}, 1, 1},
-    {0, 28, {0}, 0xFFFFFF00, 1, 19, 11, 0x12, {0}, 1, 3},
-    {0, 28, {0}, 0xFFFFFF00, 1, 19, 11, 0x12, {0}, 1, 1},
+    {0, 11, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 0x12, 0.0f, 0, 1, 0},
+    {0, 18, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 0x12, 0.0f, 0, 1, 0},
+    {0, 9, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 1, 0x12, 0.0f, 0, 1, 0},
+    {0, 19, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, UI_NO_PARENT, 0x12, 0.0f, 0, 1, 0},
+    {0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, UI_NO_PARENT, 0x12, 0.0f, 0, 1, 0},
+    {0, 10, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 20, 0, 0x12, 0.0f, 0, 1, 1},
+    {0, 13, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 20, 0, 0x12, 0.0f, 0, 1, 0},
+    {0, 13, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 20, 0, 0x12, 0.0f, 0, 1, 0},
+    {0, 13, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 20, 0, 0x12, 0.0f, 0, 1, 0},
+    {0, 12, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 6, 0x12, 0.0f, 0, 1, 2},
+    {0, 12, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 7, 0x12, 0.0f, 0, 1, 1},
+    {0, 12, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 8, 0x12, 0.0f, 0, 1, 0},
+    {0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 9, 0x12, 0.0f, 0, 1, 0},
+    {0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 10, 0x12, 0.0f, 0, 1, 0},
+    {0, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 11, 0x12, 0.0f, 0, 1, 0},
+    {0, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 18, 9, 0x12, 0.0f, 0, 1, 6},
+    {0, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 18, 10, 0x12, 0.0f, 0, 1, 6},
+    {0, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 18, 11, 0x12, 0.0f, 0, 1, 6},
+    {0, 26, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 9, 0x12, 0.0f, 0, 1, 5},
+    {0, 26, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 10, 0x12, 0.0f, 0, 1, 5},
+    {0, 26, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 11, 0x12, 0.0f, 0, 1, 5},
+    {0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 9, 0x12, 0.0f, 0, 1, 4},
+    {0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 10, 0x12, 0.0f, 0, 1, 4},
+    {0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 11, 0x12, 0.0f, 0, 1, 4},
+    {0, 21, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 9, 0x12, 0.0f, 0, 1, 3},
+    {0, 21, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 9, 0x12, 0.0f, 0, 1, 1},
+    {0, 21, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 10, 0x12, 0.0f, 0, 1, 3},
+    {0, 21, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 10, 0x12, 0.0f, 0, 1, 2},
+    {0, 21, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 10, 0x12, 0.0f, 0, 1, 1},
+    {0, 21, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 11, 0x12, 0.0f, 0, 1, 3},
+    {0, 21, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 19, 11, 0x12, 0.0f, 0, 1, 1},
+    {0, 28, { 0.0f, 0.0f }, 0xFFFFFF00, 1, 7, 9, 0x12, 0.0f, 0, 1, 3},
+    {0, 28, { 0.0f, 0.0f }, 0xFFFFFF00, 1, 7, 9, 0x12, 0.0f, 0, 1, 1},
+    {0, 28, { 0.0f, 0.0f }, 0xFFFFFF00, 1, 19, 10, 0x12, 0.0f, 0, 1, 3},
+    {0, 28, { 0.0f, 0.0f }, 0xFFFFFF00, 1, 19, 10, 0x12, 0.0f, 0, 1, 2},
+    {0, 28, { 0.0f, 0.0f }, 0xFFFFFF00, 1, 19, 10, 0x12, 0.0f, 0, 1, 1},
+    {0, 28, { 0.0f, 0.0f }, 0xFFFFFF00, 1, 19, 11, 0x12, 0.0f, 0, 1, 3},
+    {0, 28, { 0.0f, 0.0f }, 0xFFFFFF00, 1, 19, 11, 0x12, 0.0f, 0, 1, 1},
     {UI_DESC_END},
 };
 
 UIRecordDescriptor optionsOverlayUIRecords[6] = {
-    {0, US_JP(301, 297), {0}, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 0x01, {0}, 1, 0},
-    {0, US_JP(301, 297), {0}, 0xFFFFFFFF, 0, 22, UI_NO_PARENT, 0x01, {0}, 1, 0},
-    {0, US_JP(299, 295), {0}, 0xFFFFFFFF, 1, 22, 0, 0x01, {0}, 1, 0},
-    {0, US_JP(299, 295), {0}, 0xFFFFFFFF, 0, 22, 1, 0x01, {0}, 1, 0},
-    {0, US_JP(302, 298), {0}, 0xFFFFFFFF, 1, 21, UI_NO_PARENT, 0x01, {0}, 1, 0},
+    {0, US_JP(301, 297), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
+    {0, US_JP(301, 297), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 22, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
+    {0, US_JP(299, 295), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, 0, 0x01, 0.0f, 0, 1, 0},
+    {0, US_JP(299, 295), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 22, 1, 0x01, 0.0f, 0, 1, 0},
+    {0, US_JP(302, 298), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 21, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
     {UI_DESC_END},
 };
 extern GameSetUpStep gameSetUpStep;
-extern u8 menuNumber[0x28];
-extern MenuScreenInfo menuHeaderScreens[];
 extern void initMenuHeaderScene(void);
 
 #define SCENE_RECORD(scene, offset) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (offset)].object)
@@ -129,9 +126,9 @@ static inline BOOL stepStateIs(u8 state) {
 // .text:0x00096D20 size:0x74 mapped:0x806D5DB4
 void options_openUI(void) {
     insertSceneTask(initMenuHeaderScene, 0x3000);
-    menuNumber[0] = MENU_HEADER_OPTIONS;
-    menuNumber[9] = menuNumber[8];
-    menuNumber[8] = menuHeaderScreens[MENU_HEADER_OPTIONS].label;
+    menuNumber.screen = MENU_HEADER_OPTIONS;
+    menuNumber.prevLabel = menuNumber.label;
+    menuNumber.label = menuHeaderScreens[MENU_HEADER_OPTIONS].label;
     insertSceneTask(options_initOverlayTask, 0x3000);
     insertSceneTask(options_initUITask, 0x3000);
 }

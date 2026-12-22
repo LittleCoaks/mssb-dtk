@@ -114,7 +114,7 @@ static inline BOOL streamToAram(u32 size) {
     u8* src;
     u8* wrap;
 
-    while (g_DiskLoader.streamReady < size) {
+    while (g_DiskLoader.streamBytesReady < size) {
     }
     enabled = OSDisableInterrupts();
     src = g_DiskLoader.readPtr;
@@ -192,7 +192,7 @@ BOOL copyMovieStreamToAram(u32 size) {
     u8* src;
     u8* wrap;
 
-    while (g_DiskLoader.streamReady < size) {
+    while (g_DiskLoader.streamBytesReady < size) {
     }
     enabled = OSDisableInterrupts();
     if (g_DiskLoader.readPtr + size < movieRamBuffer.streamStart + movieRamBuffer.streamSize) {
@@ -237,7 +237,7 @@ void aramReadMovieData(u8* dest, u32 size) {
         ring->busy = 2;
         DCInvalidateRange(dest, first);
         ARQPostRequest(&movieAramReadRequests[0], 0, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_HIGH, ring->readPos, (u32)dest, first,
-                       aramReadMovieDone);
+                       advanceMovieAramRead);
         DCInvalidateRange(dest, first);
         if (second != 0) {
             while (ring->busy != 0) {
@@ -245,13 +245,13 @@ void aramReadMovieData(u8* dest, u32 size) {
             ring->busy = 2;
             DCInvalidateRange(dest + first, second);
             ARQPostRequest(&movieAramReadRequests[1], 0, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_HIGH, ring->start, (u32)dest + first,
-                           second, aramReadMovieDone);
+                           second, advanceMovieAramRead);
             DCInvalidateRange(dest + first, second);
         }
     }
 }
 
-void aramReadMovieDone(u32 request) {
+void advanceMovieAramRead(u32 request) {
     MovieRing* ring = &movieAramRing;
 
     ring->readPos += ring->readStep;
@@ -295,18 +295,18 @@ void aramWriteMovieData(u8* src, u32 size) {
     ring->busy = 1;
     DCFlushRangeNoSync(src, first);
     ARQPostRequest(&movieAramWriteRequests[0], 0, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_HIGH, (u32)src, ring->writePos, first,
-                   aramWriteMovieDone);
+                   advanceMovieAramWrite);
     if (second != 0) {
         while (ring->busy != 0) {
         }
         ring->busy = 1;
         DCFlushRangeNoSync(src + first, second);
         ARQPostRequest(&movieAramWriteRequests[1], 0, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_HIGH, (u32)src + first, ring->start,
-                       second, aramWriteMovieDone);
+                       second, advanceMovieAramWrite);
     }
 }
 
-void aramWriteMovieDone(u32 request) {
+void advanceMovieAramWrite(u32 request) {
     MovieRing* ring = &movieAramRing;
 
     ring->writePos += ring->writeStep;

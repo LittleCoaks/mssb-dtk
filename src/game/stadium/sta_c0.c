@@ -95,7 +95,7 @@ static u8 emitterPaused;
 static GXTexObj noiseTexObj;
 static u8* noiseTex;
 static int seagullEmitterID;
-static int emitterID;
+static int ambientEmitterID;
 static u32 seaScrollDelay;
 static u32 lbl_3_bss_9F38;
 
@@ -540,21 +540,21 @@ void marioStadium_updateSoundEmitters(void) {
         g_GameLogic.gameStatus != GAME_STATUS_MINIGAME_READY) {
         if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {
             if (!emitterPaused) {
-                updateAndRemoveStadiumEmitter(emitterID);
+                updateAndRemoveStadiumEmitter(ambientEmitterID);
                 if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
                     updateAndRemoveStadiumEmitter(seagullEmitterID);
                 }
                 emitterPaused = TRUE;
             }
         } else if (emitterPaused) {
-            emitterID =
-                initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 1, NULL, NULL, 1);
+            ambientEmitterID =
+                initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 1, NULL, NULL, 1);
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-                seagullEmitterID = playStadiumSoundAtRandomAngle(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID], 0);
+                seagullEmitterID = playStadiumSoundAtRandomAngle(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID], 0);
             }
             emitterPaused = FALSE;
         } else {
-            updateOrRemoveEmitter(emitterID, NULL, NULL);
+            updateOrRemoveEmitter(ambientEmitterID, NULL, NULL);
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
                 updateOrRemoveEmitter(seagullEmitterID, NULL, NULL);
             }

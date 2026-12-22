@@ -9,6 +9,19 @@
 #include "main/movie/movie.h"
 #include "Dolphin/pad.h"
 #include "static/UnknownHomes_Static.h"
+#include "game/match_setup/game_rel_entry.h"
+#include "main/frontend/File_0x80050fe8.h"
+#include "main/effects/particle_effects.h"
+#include "main/system/progressive_mode.h"
+#include "main/system/scene_task_run.h"
+#include "main/system/controller_init.h"
+#include "main/sound/File_0x800219b4.h"
+#include "main/sound/sound.h"
+#include "main/file/character_files.h"
+#include "main/file/dvd_init.h"
+#include "main/text/text.h"
+#include "main/graphics/screen_capture.h"
+#include "main/graphics/shadow_map.h"
 
 /* Holding all three for 30 frames requests a reset. */
 #define RESET_COMBO (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)
@@ -18,52 +31,21 @@
 // 2026-11-21): main, the former File_0x80008fd0.c (PostRetraceCallback) and
 // the unowned setBlackScreenCallback ... registerBaseSceneTasks, which have no C yet.
 
-extern void initShadowMaps(s32 a);
-extern void initDiscErrorTexture(void);
 extern void initDebugFontTexture(void);
-extern void initializeDVDSystem(void);
-extern void setDiskReadTimeout(s32 a, s32 b);
-extern void StartThreadForReadingFromDisk(void);
-extern void f_initSound(void);
-extern void initInputDevices(void);
-extern void resetAllDrawingStructs_tonop(void);
-extern void initMemoryCards(void);
 extern void initUISystem(void);
 extern void resetUIRecords(void);
-extern void VIFlush(void);
 extern void VIWaitForRetrace(void);
-extern u32 OSGetResetCode(void);
-extern void initParticleSystem(void);
-extern void initScreenBlur(void);
-extern void resetEffectState(void);
-extern void resetCharGridTransitions(void);
 extern void loadDefaultMinigameRecords(void);
 extern s32 OSWaitSemaphore(void *sem);
 extern void *GXSetCurrentGXThread(void);
-extern void GXFlush(void);
-extern void GXSetDrawSync(u16 token);
-extern u16 GXReadDrawSync(void);
 extern void wakeDrawThread(s32 a);
 extern void applyCharacterActorControls(void);
 extern void drawShadowMap(void);
 extern void drawScene3D(void);
-extern void readControllers(void);
 extern s32 restoreMasterVolume(void (*fn)(void));
 extern s32 muteMasterVolume(void (*fn)(void));
-extern void setDiscErrorScreen(s32 a);
-extern void runSceneTasks(void);
 extern void flushSpriteLayers(void);
-extern void captureBlurFrame(void);
-extern u8 GetDrawShadows(void);
-extern void DrawShadows(u8 enable);
-extern void waitRetraceAndCopyDisp(void);
-extern s32 getProgressiveMode(void);
-extern void DVDDumpWaitingQueue(void);
 extern s32 rand(void);
-extern void AIResetStreamSampleCount(void);
-extern void AISetStreamPlayState(u32 state);
-extern void soundQuit(void);
-extern void recalibrateControllers(void);
 #if VERSION <= VERSION_JP
 extern void OSReport(const char* format, ...);
 // These follow character_tables.c's strings with no 8-byte alignment between, so the two files were
@@ -78,7 +60,7 @@ SystemState g_System;
 static u8 drawCallbackLists[0x80];
 
 /* .sbss, declared in reverse address order (MWCC emits .sbss last-declared first). */
-void* menuControlVariables;
+MenuControl* menuControlVariables;
 u8 lbl_803CBBC4[8];
 u8 resetButtonPressed;
 u8 resetComboTriggered;

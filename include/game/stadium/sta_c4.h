@@ -9,7 +9,7 @@ struct _GardenSprayEmitter;
 struct _GardenBlockObj;
 struct TextureBody;
 
-void peachGarden_cleanup(void);
+void peachGarden_requestCleanup(void);
 void peachGarden_updateFountainSound(void);
 void peachGarden_resetSprayParticle(struct _GardenSprayParticle* p);
 BOOL peachGarden_updateFountainSpray(struct _GardenSprayEmitter* emitter);

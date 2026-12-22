@@ -6,7 +6,7 @@
 void captainSelect_loadChallengeCaptainRoster(void);
 void captainSelect_initState(void);
 void saveMenuMemoryStackRange(void);
-void captainSelect_saveMemoryStackLo(void);
+void captainSelect_saveMemoryStackRange(void);
 void captainSelect_resetModelLoadState(void);
 void captainSelect_checkCaptainsLocked(void);
 void captainSelect_updateCursors(void);

@@ -32,22 +32,15 @@
 #include "main/ui/File_0x800204cc.h"
 #include "main/file/assets.h"
 #include "main/frontend/menu_header.h"
+#include "main/file/dvd_cancel.h"
+#include "menus/challenge/challenge_work.h"
 
-extern u8 g_DiskLoader[];
 void relocateTextBank(void *bank);
 void startAudioFileLoaderTask(u8 fileIndex, void* callback);
 int pushDictionaryAudioGroup(void);
 
-extern SmallMenuTable *smallMenuTable;
-extern LargeMenuTable *largeMenuTable;
-extern MenuControl *menuControlPtr;
-extern u8 *superstarFlagsPtr;
-extern ChallengeState *challengeState;
-extern MenuWorkBuffer *menuWork;
-extern u8 menuNumber[0x28];
 extern menuControlStruct *menuControlVariables;
 extern u8 menuFxVolumes[0x10];
-extern MenuScreenInfo menuHeaderScreens[];
 extern SceneChangeState sceneTransition;
 
 extern void setTextSkipPorts(int arg0, int arg1, int arg2, int arg3);
@@ -74,7 +67,7 @@ void moveUIRecordToPart(void *scene, s32 a, s32 b, s32 c);
 void overrideUIPartTexture(void *scene, s32 handle, u32 part, u32 element, s32 frame);
 s32 getUIPartColor(void *scene, s32 a, s32 b, s32 c);
 
-DebugMenuText dictionaryDebugMenuText = {
+DebugMenuText debugMenuText_dictionary = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -145,72 +138,72 @@ u32 RecordsBookFiles[2][4] = {
 };
 
 UIRecordDescriptor dictionaryUIRecords[49] = {
-    { 0, 19, { 0 }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, US_JP(291, 287), { 0 }, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 24, { 0 }, 0xFFFFFFFF, 0, 17, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 13, { 0 }, 0xFFFFFFFF, 0, 19, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 8, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 26, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 26, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 26, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 26, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 26, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 18, { 0 }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 16, { 0 }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 27, { 0 }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 27, { 0 }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 29, { 0x42, 0xC8, 0, 0, 0x42, 0x48, 0, 0 }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 23, { 0 }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 19, { 0 }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 22, { 0 }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 28, { 0 }, 0xFFFFFF00, 0, 6, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 25, { 0 }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 21, { 0 }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 1, 14, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 1, 14, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 1, 15, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 1, 15, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 1, 15, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 1, 14, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 1, 14, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 1, 14, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 1, 14, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 1, 14, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 1, 14, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 7, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 6, { 0 }, 0xFFFFFFFF, 0, 7, 43, 10, { 0 }, 1, 0 },
-    { 0, 8, { 0 }, 0xFFFFFFFF, 0, 7, 43, 10, { 0 }, 1, 0 },
-    { 0, 9, { 0 }, 0xFFFFFFFF, 0, 7, 45, 10, { 0 }, 1, 0 },
-    { 0, 9, { 0 }, 0xFFFFFFFF, 0, 7, 45, 10, { 0 }, 1, 1 },
-    { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
+    { 0, 19, { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, US_JP(291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, 24, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 17, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 13, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 17, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 26, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 26, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 26, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 26, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 26, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 18, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 16, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 27, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 27, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 29, { 100.0f, 50.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 23, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 19, { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 22, { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 28, { 0.0f, 0.0f }, 0xFFFFFF00, 0, 6, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 21, { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 1, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 1, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 1, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 1, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 1, 15, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 1, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 1, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 1, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 1, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 1, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 1, 14, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 7, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, 0.0f, 0, 1, 0 },
+    { 0, 6, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 43, 10, 0.0f, 0, 1, 0 },
+    { 0, 8, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 43, 10, 0.0f, 0, 1, 0 },
+    { 0, 9, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 45, 10, 0.0f, 0, 1, 0 },
+    { 0, 9, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 45, 10, 0.0f, 0, 1, 1 },
+    { UI_DESC_END },
 };
 
 MenuEntryDef dictionaryRowLayout[43] = {
     { dictionary_hideLayoutRecord, 0, 0, 0, 27, 0, 0 },
     { dictionary_updateStaticRecord, 1, 0, 0, 1, 0, 0 },
-    { fn_2_58328, 2, 0, 0, 2, 0, 0 },
-    { fn_2_581E0, 3, 0, 0, 3, 0, 0 },
-    { fn_2_58098, 4, 0, 3, 4, 0, 0 },
+    { dictionary_updateWindow, 2, 0, 0, 2, 0, 0 },
+    { dictionary_updateBottomPanel, 3, 0, 0, 3, 0, 0 },
+    { dictionary_updateTitleBar, 4, 0, 3, 4, 0, 0 },
     { dictionary_updateListRowPanel, 5, 0, 3, 5, 0, 0 },
     { dictionary_updateListRowPanel, 6, 1, 3, 6, 0, 0 },
     { dictionary_updateListRowPanel, 7, 2, 3, 7, 0, 0 },
     { dictionary_updateListRowPanel, 8, 3, 3, 8, 0, 0 },
     { dictionary_updateListRowPanel, 9, 4, 3, 9, 0, 0 },
-    { fn_2_57F50, 10, 0, 2, 10, 0, 0 },
-    { dictionary_updateMultiPageMark, 11, 0, 3, 11, 0, 0 },
-    { fn_2_5786C, 12, 0, 3, 12, 0, 0 },
-    { fn_2_57724, 13, 1, 3, 13, 0, 0 },
+    { dictionary_updateBook, 10, 0, 2, 10, 0, 0 },
+    { dictionary_updateNextPageButton, 11, 0, 3, 11, 0, 0 },
+    { dictionary_updateScrollArrows, 12, 0, 3, 12, 0, 0 },
+    { dictionary_updateScrollArrows2, 13, 1, 3, 13, 0, 0 },
     { dictionary_updateListCursor, 14, 0, 5, 14, 0, 0 },
     { dictionary_updateCategoryTab, 15, 0, 0, 15, 0, 0 },
     { dictionary_updateCategoryTab, 16, 1, 0, 16, 0, 0 },
@@ -224,10 +217,10 @@ MenuEntryDef dictionaryRowLayout[43] = {
     { dictionary_updateCategoryTab, 24, 9, 0, 24, 0, 0 },
     { dictionary_updateCategoryTab, 25, 10, 0, 25, 0, 0 },
     { dictionary_updateCategoryCursor, 26, 0, 4, 26, 0, 0 },
-    { fn_2_56E8C, 27, 0, 2, 32, 6, 0 },
-    { fn_2_56E8C, 28, 1, 2, 33, 7, 0 },
-    { fn_2_56C34, 29, 0, 2, 34, 0, 0 },
-    { fn_2_56C34, 30, 1, 2, 35, 1, 0 },
+    { dictionary_updateIntroText, 27, 0, 2, 32, 6, 0 },
+    { dictionary_updateIntroText, 28, 1, 2, 33, 7, 0 },
+    { dictionary_updateIntroTitle, 29, 0, 2, 34, 0, 0 },
+    { dictionary_updateIntroTitle, 30, 1, 2, 35, 1, 0 },
     { dictionary_updateEntryTitle, 31, 0, 3, 36, 2, 0 },
     { dictionary_updateListRow, 32, 0, 3, 37, 0, 0 },
     { dictionary_updateListRow, 33, 1, 3, 38, 1, 0 },
@@ -235,9 +228,9 @@ MenuEntryDef dictionaryRowLayout[43] = {
     { dictionary_updateListRow, 35, 3, 3, 40, 3, 0 },
     { dictionary_updateListRow, 36, 4, 3, 41, 4, 0 },
     { dictionary_updateDescription, 37, 0, 3, 42, 8, 0 },
-    { dictionary_updatePagePrompt, 38, 0, 6, 43, 0, 0 },
-    { dictionary_updatePagePromptIcon, 39, 0, 6, 44, 0, 0 },
-    { dictionary_updatePageCounter, 40, 0, 6, 45, 0, 0 },
+    { dictionary_updatePageCounterRoot, 38, 0, 6, 43, 0, 0 },
+    { dictionary_updatePageCounterWindow, 39, 0, 6, 44, 0, 0 },
+    { dictionary_updatePageDigitsRoot, 40, 0, 6, 45, 0, 0 },
     { dictionary_updatePageTotal, 41, 0, 6, 46, 0, 0 },
     { dictionary_updatePageNumber, 42, 0, 6, 47, 0, 0 },
 };
@@ -277,7 +270,7 @@ static inline s16 dictionaryPageCount(void) {
 }
 
 // .text:0x0005786C size:0x148 mapped:0x80696900
-void fn_2_5786C(TextScene *scene, MenuEntry *entry) {
+void dictionary_updateScrollArrows(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -301,7 +294,7 @@ void fn_2_5786C(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00057724 size:0x148 mapped:0x806967B8
-void fn_2_57724(TextScene *scene, MenuEntry *entry) {
+void dictionary_updateScrollArrows2(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -428,7 +421,7 @@ void dictionary_updateCategoryCursor(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00056E8C size:0x258 mapped:0x80695F20
-void fn_2_56E8C(TextScene *scene, MenuEntry *entry) {
+void dictionary_updateIntroText(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -474,7 +467,7 @@ void fn_2_56E8C(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00056C34 size:0x258 mapped:0x80695CC8
-void fn_2_56C34(TextScene *scene, MenuEntry *entry) {
+void dictionary_updateIntroTitle(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -682,7 +675,7 @@ void dictionary_updateDescription(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00056160 size:0x260 mapped:0x806951F4
-void dictionary_updatePagePrompt(TextScene *scene, MenuEntry *entry) {
+void dictionary_updatePageCounterRoot(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -723,7 +716,7 @@ void dictionary_updatePagePrompt(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00055FD8 size:0x188 mapped:0x8069506C
-void dictionary_updatePagePromptIcon(TextScene *scene, MenuEntry *entry) {
+void dictionary_updatePageCounterWindow(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -758,7 +751,7 @@ void dictionary_updatePagePromptIcon(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00055DD8 size:0x200 mapped:0x80694E6C
-void dictionary_updatePageCounter(TextScene *scene, MenuEntry *entry) {
+void dictionary_updatePageDigitsRoot(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -939,7 +932,7 @@ void dictionaryScreen(void) {
 
     menuWork = &menuWorkBuffer;
     challengeState = &g_Challenge;
-    superstarFlagsPtr = superstarUnlocked;
+    superstarFlagsPtr = (UnlockFlags *)superstarUnlocked;
     menuControlPtr = &g_MenuControl;
     largeMenuTable = &menuWorkBuffer.large;
     smallMenuTable = &menuWorkBuffer.small;
@@ -981,9 +974,9 @@ void dictionaryScreen(void) {
         mapActor_placeFacingCenter(0, &origin, 0.0f);
         mapActor_setState(0, 0);
         largeMenuTable->closeRequested = FALSE;
-        menuNumber[0] = MENU_HEADER_DICTIONARY;
-        menuNumber[9] = menuNumber[8];
-        menuNumber[8] = menuHeaderScreens[MENU_HEADER_DICTIONARY].label;
+        menuNumber.screen = MENU_HEADER_DICTIONARY;
+        menuNumber.prevLabel = menuNumber.label;
+        menuNumber.label = menuHeaderScreens[MENU_HEADER_DICTIONARY].label;
         insertSceneTask(initMenuHeaderScene, 0);
         task = (MenuTableTask *)insertSceneTask(dictionary_updateUITask, 0);
         task->state = 0;
@@ -1064,7 +1057,7 @@ void dictionaryScreen(void) {
         largeMenuTable->flags[MENU_REQUEST_HIDE][1] = 1;
         largeMenuTable->flags[MENU_REQUEST_HIDE][2] = 1;
         largeMenuTable->flags[MENU_REQUEST_HIDE][4] = 1;
-        menuNumber[5] = 1;
+        menuNumber.closeRequest = 1;
         menuControlVariables->currentState = DICTIONARY_STEP_WAIT_HIDDEN;
         break;
 
@@ -1235,7 +1228,7 @@ void dictionary_loadTask(void) {
         item->phase = DICTIONARY_LOAD_WAIT_TEXT;
         break;
     case DICTIONARY_LOAD_WAIT_TEXT:
-        if ((s8)g_DiskLoader[0x715] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
             item->phase = DICTIONARY_LOAD_LOAD_TEXTURES;
         }

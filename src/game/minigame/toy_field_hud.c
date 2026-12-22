@@ -55,7 +55,7 @@ extern void messageBox_init(void);
     menuNumber.label = menuHeaderScreens[(id)].label
 
 #define UI_DESC(element, mode, layer, parent, tag, anchorSub) \
-    { 0, element, { 0 }, 0xFFFFFFFF, mode, layer, parent, tag, { 0 }, 1, anchorSub }
+    { 0, element, { 0.0f, 0.0f }, 0xFFFFFFFF, mode, layer, parent, tag, 0.0f, 0, 1, anchorSub }
 
 #define OFFSCREEN_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 #define OFFSCREEN_RECORD_AT(scene, base, i) \
@@ -379,7 +379,7 @@ static inline BOOL toyFieldRecordDone(UIRecord* rec) {
 
 static inline SND_VOICEID toyFieldPlayHazardSound(int idOffset, int fxOffset) {
     int stadium = g_d_GameSettings.StadiumID;
-    SND_VOICEID voice = sndFXStartEx(stadiumHazardSoundIDs[stadium] + idOffset,
+    SND_VOICEID voice = sndFXStartEx(stadiumHazardSoundIDBases[stadium] + idOffset,
                                      g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                          ? toyFieldHazardSoundMix[fxOffset]
                                          : stadiumHazardSoundMix[stadium * 0x1E + fxOffset],

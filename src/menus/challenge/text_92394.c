@@ -1,5 +1,6 @@
 #include "menus/challenge/text_92394.h"
 #include "game/challenge/challenge_state.h"
+#include "menus/challenge/challenge_work.h"
 
 #include "C3/light/light.h"
 #include "HugeAnimStruct.h"
@@ -11,8 +12,6 @@
 typedef void (*MapObjectDrawFn)(s32 idx);
 
 extern HugeAnimStruct *hugeAnimStructPtr;
-extern ChallengeState *challengeState;
-extern MenuWorkBuffer *menuWork;
 extern MapObjectFn mapObjectLoopAnimSteps[];
 extern MapObjectFn mapObjectHideSteps[];
 extern MapObjectFn mapObjectShowSteps[];

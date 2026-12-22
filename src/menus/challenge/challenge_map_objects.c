@@ -1,4 +1,5 @@
 #include "menus/challenge/challenge_map_objects.h"
+#include "menus/system/menu_work_buffer.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_rep_1028
 #include "header_rep_data.h"
 #include "Dolphin/GX/GXTypes.h"
@@ -37,12 +38,10 @@ extern MapObjectFn mapObjectShowBSteps[];
 extern Vec mapObjectDebugPrevPos;
 extern MapObjectDrawFn mapObjectDrawFns[];
 
-extern ChallengeState *challengeState;
 extern HugeAnimStruct *hugeAnimStructPtr;
 extern MapObjectAnims *mapObjectAnimsPtr;
 
 extern DrawingSceneStruct *currentDrawingItem;
-extern MenuWorkBuffer *menuWork;
 
 // Three accessors only match through this cast.
 #define MAP ((ChallengeState *)(u8 *)challengeState)

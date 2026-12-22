@@ -4,11 +4,12 @@
 #include "mssbTypes.h"
 #include "game/challenge/challenge_items.h"
 #include "main/system/scene_task_list.h"
+#include "static/menu_control.h"
+#include "game/challenge/challenge_state.h"
 #include "menus/challenge/challenge_star_missions.h"
 #include "menus/system/menu_work_buffer.h"
 
-// Shared by the Challenge mode menu files: the task node and the menu group flags. Other menus files declare menuWork and the menu table pointers with
-// other types, so each file declares them itself.
+// Shared by the Challenge mode menu files: the task node and the menu group flags.
 
 // Result of a match or minigame (MenuWorkBuffer.eventResult).
 typedef enum ChallengeResult {
@@ -37,10 +38,14 @@ typedef enum ChallengeResultKind {
 // MenuControl.sceneMode in Challenge mode: the event the game went to or returns from.
 typedef enum ChallengeSceneMode {
     CHALLENGE_SCENE_NEW = 0,
+    CHALLENGE_SCENE_CONTINUE = 1, // a loaded save file
     CHALLENGE_SCENE_MATCH = 3,
     CHALLENGE_SCENE_BOWSERJR = 4,
     CHALLENGE_SCENE_MINIGAME = 5,
-    CHALLENGE_SCENE_TOY_FIELD = 6
+    CHALLENGE_SCENE_TOY_FIELD = 6,
+    CHALLENGE_SCENE_SAVE = 8,             // save select from the pause menu, then back to the map
+    CHALLENGE_SCENE_SAVE_AND_QUIT = 9,    // also set when quitting to the main menu without saving
+    CHALLENGE_SCENE_SAVE_AFTER_ENDING = 10
 } ChallengeSceneMode;
 
 // Which pages challenge_showPostGameGrowthTask shows (MenuWorkBuffer.growthKind).
@@ -58,14 +63,14 @@ typedef enum ChallengeMapGroup {
     MAP_GROUP_WINDOW_0 = 2,
     MAP_GROUP_WINDOW_0_ARROW = 3,
     MAP_GROUP_WINDOW_0_PORTRAIT = 4,
-    MAP_GROUP_WINDOW_0_ACCENT_0 = 5,
-    MAP_GROUP_WINDOW_0_ACCENT_1 = 6,
-    MAP_GROUP_WINDOW_0_ACCENT_2 = 7,
+    MAP_GROUP_WINDOW_0_BUBBLE_0 = 5,
+    MAP_GROUP_WINDOW_0_BUBBLE_1 = 6,
+    MAP_GROUP_WINDOW_0_BUBBLE_2 = 7,
     MAP_GROUP_WINDOW_1 = 8,
     MAP_GROUP_WINDOW_1_ARROW = 9,
-    MAP_GROUP_WINDOW_1_ACCENT_0 = 10,
-    MAP_GROUP_WINDOW_1_ACCENT_1 = 11,
-    MAP_GROUP_WINDOW_1_ACCENT_2 = 12,
+    MAP_GROUP_WINDOW_1_BUBBLE_0 = 10,
+    MAP_GROUP_WINDOW_1_BUBBLE_1 = 11,
+    MAP_GROUP_WINDOW_1_BUBBLE_2 = 12,
     MAP_GROUP_HUD_PORTRAIT = 13,
     MAP_GROUP_CHOICES = 14,
     MAP_GROUP_PAUSE_MENU = 22,
@@ -85,7 +90,8 @@ typedef enum ChallengeMapGroup {
     MAP_GROUP_NEW_STAR_ITEM = US_JP(60, 59),
     MAP_GROUP_WINDOW_0_TEXT = US_JP(61, 60),
     MAP_GROUP_WINDOW_1_TEXT = US_JP(62, 61),
-    MAP_GROUP_CHOICE_TEXT = US_JP(63, 62)
+    MAP_GROUP_TEXT_CHOICE_CURSOR = US_JP(63, 62),
+    MAP_GROUP_CALL_LAKITU_PROMPT = US_JP(64, 63) // shown with the map HUD
 } ChallengeMapGroup;
 
 // Menu groups of the ending screen (ChallengeState.isEndingScene is set). The message window groups are
@@ -117,9 +123,12 @@ typedef struct ChallengeTask {
     /* 0x12 */ u16 priority;
     /* 0x14 */ s16 timer;
     /* 0x16 */ s16 arg;
-    /* 0x18 */ s16 accentStart[2]; // menuMessage_showAccentsTask: windows whose accent starts
+    /* 0x18 */ s16 bubbleStart[2]; // menuMessage_showBubblesTask: windows whose bubble starts
     /* 0x1C */ u8 _1C[0x28 - 0x1C];
     /* 0x28 */ s8 phase;
 } ChallengeTask;
+
+extern ChallengeState *challengeState; // &g_Challenge
+extern MenuControl *menuControlPtr;    // &g_MenuControl
 
 #endif // !__MENUS_CHALLENGE_CHALLENGE_WORK_H_

@@ -593,7 +593,7 @@ void batterAIFrameToSwingAndStickInput(void) {
         timing = RandomIndexFromWeights(batterAISwingTimingWeights[g_AiLogic.aIBatterDifficulty][1], 9);
         isCharged = TRUE;
     }
-    g_AiLogic.aIDesiredFrameToSwing = g_AiLogic.frameToStartSwing = g_Pitcher.framesUntilBallReachesBatterZ + g_Ball.pitchHangtimeCounter - swingSoundFrame[isCharged][1];
+    g_AiLogic.aIDesiredFrameToSwing = g_AiLogic.frameToStartSwing = g_Pitcher.framesUntilBallReachesBatterZ + g_Ball.pitchHangtimeCounter - swingTimingFrames[isCharged][1];
     g_AiLogic.frameToStartSwing = timing - 4 + g_AiLogic.aIDesiredFrameToSwing;
     if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BOWSER || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BOWSERJR) {
         if (RandomInt_Game(100) >= batterAIIgnoreBulletLoopProb[g_AiLogic.aIBatterDifficulty]) {

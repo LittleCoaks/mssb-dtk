@@ -6,7 +6,7 @@
 MenuWorkBuffer menuWorkBuffer;
 MenuWorkBuffer *menuWork;
 ChallengeState *challengeState;
-u8 *superstarFlagsPtr;
+UnlockFlags *superstarFlagsPtr;
 struct SavedRecords *savedRecords;
 MenuControl *menuControlPtr;
 MapActor *mapActorsPtr;

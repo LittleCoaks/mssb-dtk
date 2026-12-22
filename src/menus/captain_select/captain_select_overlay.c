@@ -15,19 +15,17 @@
 #include "main/ui/File_0x80034cec.h"
 #include "game/match_setup/match_loading.h"
 #include "menus/system/menu_screen.h"
-#include "main/frontend/menu_header.h"
+#include "menus/system/menu_work_buffer.h"
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/scene_anim.h"
 #include "menus/system/yd_step.h"
+
+extern MenuCursors menuCursors;
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_captain_select_overlay
 #include "header_rep_data.h"
 
 extern u8 lbl_803CBBC4[8];
-extern MenuNumber menuNumber;
 
-extern MenuScreenInfo menuHeaderScreens[MENU_HEADER_SCREEN_COUNT];
-extern MenuCursors menuCursors;
-extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
 extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[6];
 extern u8 lbl_803CBCD8[8];
 extern menuControlStruct *menuControlVariables;
@@ -59,19 +57,19 @@ static u8 lbl_2_data_2AF24[40] = {
 };
 
 UIRecordDescriptor captainSelectOverlayLayout[13] = {
-    { 0, 44, { 0 }, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 9, { 0 }, 1, 0 },
-    { 0, 43, { 0 }, 0xFFFFFFFF, 0, 8, 0, 9, { 0 }, 1, 0 },
-    { 0, 0, { 0 }, 0xFFFFFFFF, 0, 6, 0, 15, { 0 }, 1, 10 },
-    { 0, 1, { 0 }, 0xFFFFFFFF, 0, 6, 0, 15, { 0 }, 1, 9 },
-    { 0, 25, { 0 }, 0xFFFFFFFF, 0, 6, 0, 9, { 0 }, 1, 8 },
-    { 0, 25, { 0 }, 0xFFFFFFFF, 0, 6, 0, 9, { 0 }, 1, 7 },
-    { 0, 25, { 0 }, 0xFFFFFFFF, 0, 6, 0, 9, { 0 }, 1, 6 },
-    { 0, 25, { 0 }, 0xFFFFFFFF, 0, 6, 0, 9, { 0 }, 1, 5 },
-    { 0, 25, { 0 }, 0xFFFFFFFF, 0, 6, 0, 9, { 0 }, 1, 4 },
-    { 0, 25, { 0 }, 0xFFFFFFFF, 0, 6, 0, 9, { 0 }, 1, 3 },
-    { 0, 25, { 0 }, 0xFFFFFFFF, 0, 6, 0, 9, { 0 }, 1, 2 },
-    { 0, 25, { 0 }, 0xFFFFFFFF, 0, 6, 0, 9, { 0 }, 1, 1 },
-    { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
+    { 0, 44, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 9, 0.0f, 0, 1, 0 },
+    { 0, 43, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 0, 9, 0.0f, 0, 1, 0 },
+    { 0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 15, 0.0f, 0, 1, 10 },
+    { 0, 1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 15, 0.0f, 0, 1, 9 },
+    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 9, 0.0f, 0, 1, 8 },
+    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 9, 0.0f, 0, 1, 7 },
+    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 9, 0.0f, 0, 1, 6 },
+    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 9, 0.0f, 0, 1, 5 },
+    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 9, 0.0f, 0, 1, 4 },
+    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 9, 0.0f, 0, 1, 3 },
+    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 9, 0.0f, 0, 1, 2 },
+    { 0, 25, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 9, 0.0f, 0, 1, 1 },
+    { UI_DESC_END },
 };
 
 
@@ -80,7 +78,7 @@ static inline BOOL selectionFlagIs(int index, u8 value) {
 }
 
 // .text:0x000738C8 size:0xCC
-void captainSelect_exitOverlay(void) {
+void captainSelect_startScreenTasks(void) {
     if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU) {
         insertSceneTask(initMenuHeaderScene, 0);
     }

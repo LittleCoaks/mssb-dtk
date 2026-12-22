@@ -11,6 +11,7 @@
 #include "main/system/scene_task_list.h"
 #include "main/graphics/screen_capture.h"
 #include "main/model/character_lighting.h"
+#include "game/animation/firework_point.h"
 
 static ParticleGroup particleGroups[16];
 static ParticleNode particleNodes[0x1400];
@@ -24,11 +25,10 @@ static Vec particlePositions[18];
 static u32 particleColors[18];
 static f32 particleWidths[18];
 
-f32 particleSin(s32 angle);
 f32 particleCos(s32 angle);
+f32 particleSin(s32 angle);
 void* sortParticleList(void* head, s32 count);
 void spawnParticleBurst(Vec* pos, Vec* dir, void* params, s32 id);
-void randomDirectionInRange(Vec* in, Vec* out, f32 lo1, f32 hi1, f32 lo2, f32 hi2);
 void makeBillboardRotation(void* a, void* b);
 void mergeSort(void* base, void* scratch, int count, int size, s32 (*cmp)(const f32*, const f32*));
 void* _OSAllocFromHeap(s32 alignment, s32 size);
@@ -432,28 +432,11 @@ void initParticleBurst(ParticleGroup* g, Vec* pos, Vec* dir, ParticleBurstParams
 void initAlignedParticleBurst(ParticleGroup* g, Vec* pos, Vec* dir, Vec* vel, ParticleBurstParams* params);
 BOOL updateAndDrawSkidMarks(u8* group);
 
-typedef union FireworkWord {
-    u16 raw;
-    struct {
-        u16 half : 15;
-        u16 low : 1;
-    } b;
-} FireworkWord;
-
-typedef union FireworkHeader {
-    u16 raw;
-    struct {
-        u16 hasZ : 1;
-        u16 count : 15;
-    } b;
+/* The first word of a shape: the color of its header record. */
+typedef struct FireworkHeader {
+    u16 hasZ : 1;
+    u16 count : 15;
 } FireworkHeader;
-
-typedef struct FireworkPoint {
-    FireworkWord color;
-    FireworkWord x;
-    FireworkWord y;
-    FireworkWord z;
-} FireworkPoint;
 
 typedef struct RibbonEmitter {
     /* 0x00 */ u8 _00[0x10];
@@ -615,7 +598,7 @@ static inline f32 easeCos(f32 t) {
     }
     n = easeCosIterations;
     while (n--) {
-        fr = (1.0f - particleSin((s32)(1024.0f * fr))) / 2.0f;
+        fr = (1.0f - particleCos((s32)(1024.0f * fr))) / 2.0f;
     }
     return whole + fr;
 }
@@ -692,9 +675,9 @@ void freeParticleGroupsOfType(u8 arg0);
 ParticleGroup* allocParticleNodes(void* buf, int count, int requireAll);
 void freeParticleList(void* particles);
 void sortParticleGroupByDepth(ParticleGroup* group);
-f32 particleCos(s32 angle);
 f32 particleSin(s32 angle);
-void randomDirectionInRange(Vec* in, Vec* out, f32 lo1, f32 hi1, f32 lo2, f32 hi2);
+f32 particleCos(s32 angle);
+void randomDirectionInRange(Vec* in, Vec* out, f32 minElevation, f32 maxElevation, f32 minAzimuth, f32 maxAzimuth);
 void spawnBouncingParticles(s32 count, u32 color, Vec* start, Vec* direction, f32 speed, u32 spawnFrames, f32 size, s32 texture);
 BOOL updateAndDrawBouncingParticles(u8* group);
 void spawnFlareBurstAtBone(u16 id, s32 player, s32 other, RadialParticleParams* params);
@@ -732,7 +715,7 @@ BOOL updateAndDrawRadialParticles(u8* group);
 void initRotatingParticles(ParticleGroup* g, Vec* origin, Vec* dirIn, RotatingParticleParams* params);
 void spawnRotatingParticles(Vec* pos, Vec* dirIn, RotatingParticleParams* params);
 BOOL updateAndDrawRotatingParticles(u8* group);
-void spawnFirework(Vec* from, Vec* to, FireworkParams* params, FireworkPoint* ids, u32* colors, ParticleBurstParams* sparkParams, s32 flash);
+void spawnFirework(Vec* from, Vec* to, FireworkParams* params, FireworkPoint* pattern, u32* colors, ParticleBurstParams* sparkParams, s32 flash);
 void updateFireworkLight(void);
 BOOL updateAndDrawFirework(u8* group);
 void setParticleGroupAlpha(u8 id, f32 value);
@@ -1128,7 +1111,7 @@ void sortParticleGroupByDepth(ParticleGroup* group) {
     }
 }
 
-f32 particleCos(s32 angle) {
+f32 particleSin(s32 angle) {
     s32 idx = angle + 0x600;
 
     if (idx < 0) {
@@ -1141,7 +1124,7 @@ f32 particleCos(s32 angle) {
     return particleCosine[idx];
 }
 
-f32 particleSin(s32 angle) {
+f32 particleCos(s32 angle) {
     s32 idx;
 
     if (angle < 0) {
@@ -1174,14 +1157,14 @@ void randomDirectionInRange(Vec* in, Vec* out, f32 minElevation, f32 maxElevatio
     elevation = (maxElevation != minElevation)
                     ? elevation + rand() % (s32)(2048.0f * ((maxElevation - minElevation) / 360.0f) + 0.5f)
                     : elevation;
-    out->x = particleCos(elevation - 0x600);
-    out->y = particleCos(elevation);
+    out->x = particleSin(elevation - 0x600);
+    out->y = particleSin(elevation);
 
     azimuth = (s32)(2048.0f * (minAzimuth / 360.0f) + 0.5f);
     if (maxAzimuth != minAzimuth) {
         azimuth += rand() % (s32)(2048.0f * ((maxAzimuth - minAzimuth) / 360.0f) + 0.5f);
     }
-    out->z = out->x * particleCos(azimuth);
+    out->z = out->x * particleSin(azimuth);
     if ((s32)azimuth < 0) {
         azimuth = -azimuth;
     }
@@ -1338,7 +1321,7 @@ BOOL updateAndDrawBouncingParticles(u8* group) {
             }
             velocity.x = speed * cosPitch * particleCosine[index];
             velocity.y = -speed * sinPitch;
-            velocity.z = speed * cosPitch * particleCos(yaw);
+            velocity.z = speed * cosPitch * particleSin(yaw);
             velocity.y += 0.16344418f;
             PSMTXMultVec(rotation, &velocity, &velocity);
             p->vel.x = velocity.x;
@@ -1539,7 +1522,7 @@ void initParticleRing(ParticleGroup* g, Vec* pos, ParticleBurstParams* params) {
             index = 0x800 - index;
         }
         sine = particleCosine[index];
-        cosine = particleSin(angle);
+        cosine = particleCos(angle);
         node->pos.x = pos->x;
         node->pos.y = pos->y;
         node->pos.z = pos->z;
@@ -2243,10 +2226,10 @@ void spawnPeachStarEffect(Vec* start, Vec* end, DriftParams* params) {
     f32 speed;
     f32 sizeMin;
     f32 sizeRange;
-    f32 yawMin;
-    f32 yawMax;
-    f32 pitchMin;
-    f32 pitchMax;
+    f32 minElevation;
+    f32 maxElevation;
+    f32 minAzimuth;
+    f32 maxAzimuth;
     f32 angleBase;
     f32 angleRange;
     Vec d;
@@ -2259,10 +2242,10 @@ void spawnPeachStarEffect(Vec* start, Vec* end, DriftParams* params) {
     s32 i;
     s32 sign = 1;
 
-    yawMin = params->yaw[0] / 100000.0f;
-    yawMax = params->yaw[1] / 100000.0f;
-    pitchMin = params->pitch[0] / 100000.0f;
-    pitchMax = params->pitch[1] / 100000.0f;
+    minElevation = params->elevation[0] / 100000.0f;
+    maxElevation = params->elevation[1] / 100000.0f;
+    minAzimuth = params->azimuth[0] / 100000.0f;
+    maxAzimuth = params->azimuth[1] / 100000.0f;
     sizeMin = params->size[0] / 100000.0f;
     sizeRange = params->size[1] / 100000.0f - sizeMin;
     angleBase = 45.0f + params->angle[0] / 100000.0f;
@@ -2285,7 +2268,7 @@ void spawnPeachStarEffect(Vec* start, Vec* end, DriftParams* params) {
             p->vel.x = d.x / (f32)(p->remaining - 1);
             p->vel.y = d.y / (f32)(p->remaining - 1);
             p->vel.z = d.z / (f32)(p->remaining - 1);
-            randomDirectionInRange(NULL, &p->force, yawMin, yawMax, pitchMin, pitchMax);
+            randomDirectionInRange(NULL, &p->force, minElevation, maxElevation, minAzimuth, maxAzimuth);
             PSVECScale(&p->force, speed * (0.5f * (rand() % 256) + 0.75f), &p->force);
             p->force.x *= sign;
             sign = -sign;
@@ -2304,7 +2287,7 @@ void spawnPeachStarEffect(Vec* start, Vec* end, DriftParams* params) {
                     i = 0x800 - i;
                 }
                 w = size * particleCosine[i];
-                h = size * particleCos(a);
+                h = size * particleSin(a);
                 p->w = w;
                 p->h = h;
                 p->texCoords = (rand() & 1) ? 0x1B : 0xE4;
@@ -2404,10 +2387,10 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, DaisyStarParams* params) {
     s32 v;
     f32 scaleLo;
     f32 scaleRange;
-    f32 turnLo1;
-    f32 turnHi1;
-    f32 turnLo2;
-    f32 turnHi2;
+    f32 minElevation;
+    f32 maxElevation;
+    f32 minAzimuth;
+    f32 maxAzimuth;
     f32 velLo;
     f32 velRange;
     f32 spinLo;
@@ -2441,10 +2424,10 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, DaisyStarParams* params) {
         lifeRange = params->scatterFrames[1] - lifeLo;
         delayLo = params->fadeFrames[0];
         delayRange = params->fadeFrames[1] - delayLo;
-        turnLo1 = (f32)params->elevation[0] / 100000.0f;
-        turnHi1 = (f32)params->elevation[1] / 100000.0f;
-        turnLo2 = (f32)params->azimuth[0] / 100000.0f;
-        turnHi2 = (f32)params->azimuth[1] / 100000.0f;
+        minElevation = (f32)params->elevation[0] / 100000.0f;
+        maxElevation = (f32)params->elevation[1] / 100000.0f;
+        minAzimuth = (f32)params->azimuth[0] / 100000.0f;
+        maxAzimuth = (f32)params->azimuth[1] / 100000.0f;
         spinLo = (f32)params->tilt[0] / 100000.0f;
         spinRange = (f32)(params->tilt[1] - params->tilt[0]) / 100000.0f;
         velLo = (f32)params->radius[0] / 100000.0f;
@@ -2482,7 +2465,7 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, DaisyStarParams* params) {
             node->radius.x = velLo + velRange * (f32)rand() / 32767.0f;
             node->radius.y = 0.0f;
             node->radius.z = 0.0f;
-            randomDirectionInRange(&node->radius, &node->radius, turnLo1, turnHi1, turnLo2, turnHi2);
+            randomDirectionInRange(&node->radius, &node->radius, minElevation, maxElevation, minAzimuth, maxAzimuth);
             node->radius.x = node->radius.x * (f32)sign;
             sign *= -1;
             PSVECNormalize(&node->radius, &unit);
@@ -2494,8 +2477,8 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, DaisyStarParams* params) {
             val = spinLo + spinRange * (f32)rand() / 32767.0f;
             angle = (s32)(0.5f + 2048.0f * val / 360.0f);
             radius = 1.4142135f * ((radLo + radRange * (f32)rand() / 32767.0f) / 2.0f);
-            width = radius * particleCos(angle - 0x600);
-            sn = particleCos(angle);
+            width = radius * particleSin(angle - 0x600);
+            sn = particleSin(angle);
             node->cornerX = width;
             node->cornerY = radius * sn;
             node->rgba = -1;
@@ -3033,7 +3016,7 @@ u8 updateAndDrawSplashSpray(u8* group, u8* item) {
 
 void spawnRadialParticles(Vec* pos, RadialParticleParams* params) {
     f32 step;
-    f32 yaw;
+    f32 elevation;
     ParticleGroup* g;
     RadialNode* node;
     s32 left;
@@ -3051,7 +3034,7 @@ void spawnRadialParticles(Vec* pos, RadialParticleParams* params) {
     f32 bRange;
     f32 dLo;
     f32 dRange;
-    f32 pitch;
+    f32 azimuth;
 
     g = allocParticleEffect(updateAndDrawRadialParticles, 0x80, 0, params->count, TRUE, 0xB);
     if (g != NULL) {
@@ -3072,8 +3055,8 @@ void spawnRadialParticles(Vec* pos, RadialParticleParams* params) {
         left = params->undelayedCount;
         lifeRange = params->life[1] - params->life[0];
         step = 360.0f / (f32)(s32)(f32)sqrt((f64)params->undelayedCount);
-        pitch = -180.0f;
-        yaw = pitch;
+        azimuth = -180.0f;
+        elevation = azimuth;
         node = (RadialNode*)g->nodes;
         do {
             node->texIndex = params->texIndex;
@@ -3084,13 +3067,13 @@ void spawnRadialParticles(Vec* pos, RadialParticleParams* params) {
             }
             node->life = node->remaining = params->life[0] + lifeRange * rand() / 0x7FFF;
             memcpy(&node->pos, pos, sizeof(Vec));
-            randomDirectionInRange(NULL, &node->vel, yaw, yaw + step, pitch, pitch + step);
-            yaw += step;
-            if (yaw >= 180.0f) {
-                pitch += step;
-                yaw -= 360.0f;
-                if (pitch >= 180.0f) {
-                    pitch -= 360.0f;
+            randomDirectionInRange(NULL, &node->vel, elevation, elevation + step, azimuth, azimuth + step);
+            elevation += step;
+            if (elevation >= 180.0f) {
+                azimuth += step;
+                elevation -= 360.0f;
+                if (azimuth >= 180.0f) {
+                    azimuth -= 360.0f;
                 }
             }
             PSVECScale(&node->vel, boostLo + boostRange * (f32)rand() / 32767.0f, &node->accel);
@@ -3181,7 +3164,7 @@ BOOL updateAndDrawRadialParticles(u8* group) {
 }
 
 void initRotatingParticles(ParticleGroup* g, Vec* origin, Vec* dirIn, RotatingParticleParams* params) {
-    f32 yaw;
+    f32 elevation;
     RotatingNode* node;
     s32 lifeRange;
     s32 fadeOutFrames;
@@ -3193,9 +3176,9 @@ void initRotatingParticles(ParticleGroup* g, Vec* origin, Vec* dirIn, RotatingPa
     f32 rotLo;
     f32 rotRange;
     f32 gap;
-    f32 yawRange;
-    f32 pitchRange;
-    f32 pitch;
+    f32 elevationRange;
+    f32 azimuthRange;
+    f32 azimuth;
     f32 step;
 
     g->texture = (u32)params->texture;
@@ -3209,16 +3192,16 @@ void initRotatingParticles(ParticleGroup* g, Vec* origin, Vec* dirIn, RotatingPa
     gap = (f32)params->gravity / 100000.0f;
     node = (RotatingNode*)g->nodes;
     if (dirIn != NULL) {
-        yaw = (f32)params->elevation[0] / 100000.0f;
-        yawRange = (f32)(params->elevation[1] - params->elevation[0]) / 100000.0f;
-        pitch = (f32)params->azimuth[0] / 100000.0f;
-        pitchRange = (f32)(params->azimuth[1] - params->azimuth[0]) / 100000.0f;
+        elevation = (f32)params->elevation[0] / 100000.0f;
+        elevationRange = (f32)(params->elevation[1] - params->elevation[0]) / 100000.0f;
+        azimuth = (f32)params->azimuth[0] / 100000.0f;
+        azimuthRange = (f32)(params->azimuth[1] - params->azimuth[0]) / 100000.0f;
     } else {
         step = 360.0f / (f32)(s32)(f32)sqrt((f64)params->count);
-        pitch = -180.0f;
-        yaw = pitch;
-        pitchRange = step;
-        yawRange = step;
+        azimuth = -180.0f;
+        elevation = azimuth;
+        azimuthRange = step;
+        elevationRange = step;
     }
     peakAlpha = (u8)params->color;
     if (params->fadeOutStep != 0) {
@@ -3234,18 +3217,18 @@ void initRotatingParticles(ParticleGroup* g, Vec* origin, Vec* dirIn, RotatingPa
         node->pos.x = origin->x;
         node->pos.y = origin->y - node->size / 2.0f;
         node->pos.z = origin->z;
-        randomDirectionInRange(dirIn, &node->vel, yaw, yaw + yawRange, pitch, pitch + pitchRange);
+        randomDirectionInRange(dirIn, &node->vel, elevation, elevation + elevationRange, azimuth, azimuth + azimuthRange);
         if (dirIn == NULL) {
-            yaw += yawRange;
-            if (yaw >= 180.0f) {
-                pitch += pitchRange;
-                yaw -= 360.0f;
-                if (pitch >= 180.0f) {
-                    pitch -= 360.0f;
+            elevation += elevationRange;
+            if (elevation >= 180.0f) {
+                azimuth += azimuthRange;
+                elevation -= 360.0f;
+                if (azimuth >= 180.0f) {
+                    azimuth -= 360.0f;
                 }
             }
         } else {
-            pitch = -(pitch + pitchRange);
+            azimuth = -(azimuth + azimuthRange);
         }
         PSVECScale(&node->vel, sizeLo + sizeRange * (f32)rand() / 32767.0f, &node->vel);
         node->accel.z = node->accel.x = 0.0f;
@@ -3375,8 +3358,8 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
             PSMTXMultVec(particleView, &node->pos, &pos);
             hc = node->size / 2.0f;
             angle = 2048.0f * node->angle;
-            hs = hc * particleSin((s32)angle);
-            hc = hc * particleCos((s32)angle);
+            hs = hc * particleCos((s32)angle);
+            hc = hc * particleSin((s32)angle);
 
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
             GXPosition3f32(pos.x + hs, pos.y + hc, pos.z);
@@ -3463,7 +3446,7 @@ void spawnFirework(Vec* from, Vec* to, FireworkParams* params, FireworkPoint* pa
     if (nodesPerParticle < 1) {
         nodesPerParticle = 1;
     }
-    g = allocParticleEffect(updateAndDrawFirework, 0x12, 0, ((FireworkHeader*)pattern)->b.count * nodesPerParticle, TRUE, 4);
+    g = allocParticleEffect(updateAndDrawFirework, 0x12, 0, ((FireworkHeader*)pattern)->count * nodesPerParticle, TRUE, 4);
     if (g != NULL) {
         emitter = (RibbonEmitter*)g;
         PSVECSubtract(to, from, &dir);
@@ -3509,9 +3492,9 @@ void spawnFirework(Vec* from, Vec* to, FireworkParams* params, FireworkPoint* pa
                 light->_25 = 1;
             }
             if (colors != NULL) {
-                *(u32*)light->color = colors[point->color.raw];
+                *(u32*)light->color = colors[point->color];
             } else {
-                *(u32*)light->color = NIBBLES_TO_BYTES(point->color.raw);
+                *(u32*)light->color = NIBBLES_TO_BYTES(point->color);
             }
             channel = light->color[0] + params->flashColorAdd;
             if (channel > 0xFF) {
@@ -3543,10 +3526,10 @@ void spawnFirework(Vec* from, Vec* to, FireworkParams* params, FireworkPoint* pa
         emitter->colorScale = params->sparkColorScale;
         drag = -drag;
         while (node != NULL) {
-            side.x = ((f32)point->x.raw - (f32)(s32)((pattern->x.raw >> 1) & 0x7FFF)) / (f32)pattern->x.raw;
-            side.y = ((f32)point->y.raw - (f32)(s32)((pattern->y.raw >> 1) & 0x7FFF)) / (f32)pattern->y.raw;
-            if (((FireworkHeader*)pattern)->b.hasZ) {
-                side.z = ((f32)point->z.raw - (f32)(s32)((pattern->z.raw >> 1) & 0x7FFF)) / (f32)pattern->z.raw;
+            side.x = ((f32)point->x - (f32)(s32)((pattern->x >> 1) & 0x7FFF)) / (f32)pattern->x;
+            side.y = ((f32)point->y - (f32)(s32)((pattern->y >> 1) & 0x7FFF)) / (f32)pattern->y;
+            if (((FireworkHeader*)pattern)->hasZ) {
+                side.z = ((f32)point->z - (f32)(s32)((pattern->z >> 1) & 0x7FFF)) / (f32)pattern->z;
             } else {
                 side.z = 0.0f;
             }
@@ -3561,9 +3544,9 @@ void spawnFirework(Vec* from, Vec* to, FireworkParams* params, FireworkPoint* pa
             node->accelY = gravity;
             node->size = (s16)(100.0f * size);
             if (colors != NULL) {
-                node->rgba = colors[point->color.raw];
+                node->rgba = colors[point->color];
             } else {
-                node->rgba = NIBBLES_TO_BYTES(point->color.raw);
+                node->rgba = NIBBLES_TO_BYTES(point->color);
             }
             node->color[3] = params->startAlpha;
             node->fadeStep = params->fadeStep;
@@ -3864,7 +3847,7 @@ void spawnChargeParticles(f32 scale, Vec* origin, Vec* target, ChargeParticlePar
 
 void initChargeParticles(ChargeEmitter* emitter, Vec* origin, Vec* target, ChargeParticleParams* params, f32 scale) {
     f32 step;
-    f32 yaw;
+    f32 elevation;
     ChargeNode* node;
     s32 lifeRange;
     s32 delayRange;
@@ -3873,7 +3856,7 @@ void initChargeParticles(ChargeEmitter* emitter, Vec* origin, Vec* target, Charg
     f32 xRange;
     f32 yLo;
     f32 yRange;
-    f32 pitch;
+    f32 azimuth;
 
     emitter->texture = params->texture;
     emitter->alphaScale = 1.0f;
@@ -3883,21 +3866,21 @@ void initChargeParticles(ChargeEmitter* emitter, Vec* origin, Vec* target, Charg
     step = 360.0f / (f32)(s32)(f32)sqrt((f64)params->count);
     lifeRange = params->life[1] - params->life[0];
     delayRange = params->delay[1] - params->delay[0];
-    pitch = -180.0f;
+    azimuth = -180.0f;
     xLo = (f32)params->pull[0] / 100000.0f;
     xRange = (f32)params->pull[1] / 100000.0f - xLo;
     yLo = (f32)params->pullStep[0] / 100000.0f;
     yRange = (f32)params->pullStep[1] / 100000.0f - yLo;
     zVal = (f32)params->halfSize / 100000.0f;
-    yaw = pitch;
+    elevation = azimuth;
     do {
-        randomDirectionInRange(NULL, &node->pos, yaw, yaw + step, pitch, pitch + step);
-        yaw += step;
-        if (yaw >= 180.0f) {
-            pitch += step;
-            yaw -= 360.0f;
-            if (pitch >= 180.0f) {
-                pitch -= 360.0f;
+        randomDirectionInRange(NULL, &node->pos, elevation, elevation + step, azimuth, azimuth + step);
+        elevation += step;
+        if (elevation >= 180.0f) {
+            azimuth += step;
+            elevation -= 360.0f;
+            if (azimuth >= 180.0f) {
+                azimuth -= 360.0f;
             }
         }
         PSVECScale(&node->pos, scale, &node->pos);

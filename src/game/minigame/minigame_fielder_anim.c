@@ -41,7 +41,7 @@ typedef struct MinigameModelRec {
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 #define ANIM_MODELS ((MinigameModelRec*)hugeAnimStruct.actorEntries)
 
-extern AnimSlot g_UnkAnimation_31EAC[9];
+extern AnimSlot g_FielderAnimSlots[9];
 
 // .data:0x18D98, size 0x38.
 f32 toyFieldCoinModelConsts[14] = {
@@ -223,7 +223,7 @@ void updateMinigameFielderAnimations(void) {
 
             obj->displayState = 1;
             obj->firstRunner = 0;
-            animSlot = &g_UnkAnimation_31EAC[fielderSlot];
+            animSlot = &g_FielderAnimSlots[fielderSlot];
             fielder = &g_Fielders[fielderSlot];
             if (animSlot->rootMotionActive == 0) {
                 obj->pos.x = fielder->pos.x;
@@ -300,8 +300,8 @@ void updateMinigameFielderAnimations(void) {
 
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && runnerIdx == 0 &&
                 g_Pitcher.strikeOutOrWalk == AT_BAT_END_HIT_BY_PITCH) {
-                s8 catchAnim = runnerObj->charId;
-                if (catchAnim == 0x30 || (u8)(catchAnim - 0x31) <= 1 || catchAnim == 0x33) {
+                s8 charId = runnerObj->charId;
+                if (charId == CHAR_ID_DRYBONES_GRAY || (u8)(charId - CHAR_ID_DRYBONES_GREEN) <= 1 || charId == CHAR_ID_DRYBONES_BLUE) {
                     runnerObj->displayState = 2;
                     if (takeDryBonesHitByPitch(TRUE)) {
                         dryBonesHitByPitch_start(runnerObj->charId);

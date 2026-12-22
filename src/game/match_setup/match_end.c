@@ -190,7 +190,7 @@ void matchEndGameScreenFunction(void) {
         break;
     case 10:
         if (g_GameLogic.framesInGameStatus_copy > 0xA) {
-            transitionToReplay();
+            stopStreamedMusic();
             g_GameLogic.gameStatusStep = 11;
             g_MatchHudState[MATCH_HUD_SCOREBOARD_REMOVE] = 1;
         }

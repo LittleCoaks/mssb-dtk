@@ -2,6 +2,7 @@
 #include "main/system/scene_task_list.h"
 #include "menus/challenge/challenge_work.h"
 #include "static/UnknownHomes_Static.h"
+#include "menus/system/menu_work_buffer.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "menus/challenge/challenge_tables.h"
@@ -14,10 +15,6 @@ typedef enum ShopSlotState {
     SHOP_SLOT_LOCKED,
 } ShopSlotState;
 
-extern MenuWorkBuffer *menuWork;
-extern ChallengeState *challengeState;
-extern LargeMenuTable *largeMenuTable;
-extern SmallMenuTable *smallMenuTable;
 extern s16 challengeEndingOverlayCloseFrames[][6];
 extern u8 menuFxVolumes[];
 
@@ -498,7 +495,7 @@ void challengeShop_task(void) {
             HIDE_GROUP(MAP_GROUP_WINDOW_0) = 1;
             HIDE_GROUP(MAP_GROUP_WINDOW_0_ARROW) = 1;
             HIDE_GROUP(MAP_GROUP_WINDOW_0_PORTRAIT) = 1;
-            menuWork->accentKind[0] = 0;
+            menuWork->bubbleKind[0] = 0;
             menuWork->windowVisible[0] = 0;
             HIDE_GROUP(MAP_GROUP_CHOICES) = 1;
             HIDE_GROUP(MAP_GROUP_WINDOW_0_TEXT) = 1;
@@ -682,7 +679,7 @@ void challenge_meetMinigameOpponentTask(void) {
             if (challenge->minigameOpponentMet[opponent] == 0) {
                 challenge->minigameOpponentMet[opponent] = 1;
                 item->timer = 0x3C;
-                mapActor_setState(challengeState->opponentCaptain, 0xF);
+                mapActor_setState(challengeState->opponentCaptain, MAP_ACTOR_STATE_GREET_PLAYER);
                 item->phase = 2;
             } else {
                 item->phase = 3;

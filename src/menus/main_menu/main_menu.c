@@ -9,6 +9,10 @@
 #include "main/system/scene_task_list.h"
 #include "main/sound/File_0x80021410.h"
 #include "main/sound/File_0x80062a94.h"
+#include "menus/system/menu_work_buffer.h"
+#include "menus/character_select/css_work.h"
+
+extern MenuCursors menuCursors;
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "musyx/musyx.h"
@@ -19,6 +23,8 @@
 #include "main/frontend/mb_subfunc.h"
 #include "main/system/memory_stack.h"
 #include "main/file/assets.h"
+#include "main/system/system_state.h"
+#include "main/mcard/mcard_message_box.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_main_menu
 #include "header_rep_data.h"
 #include "main/system/system_state.h"
@@ -63,8 +69,7 @@ enum {
     MAIN_MENU_PROCESS_CONFIRM = 0x58,
 };
 
-// The rows of the main menu, in menuCursors[0]. The row before it is kept in
-// menuCursors[MAIN_MENU_PREV_CURSOR].
+// The rows of the main menu, in menuCursors.mainMenu.
 enum {
     MAIN_MENU_OPTION_EXHIBITION,
     MAIN_MENU_OPTION_CHALLENGE,
@@ -79,22 +84,18 @@ enum {
     MAIN_MENU_OPTION_COUNT
 };
 
-#define MAIN_MENU_PREV_CURSOR US_JP(1, 2)
 
 static u8 mainMenuStep[0x380];
 u8 lbl_2_bss_D988[0x360]; // common, unreferenced
 
 extern u32 menuRandomSeed[4];
 extern GameSetUpStep gameSetUpStep;
-extern u8 menuNumber[0x28];
 extern u8 menuFxVolumes[0x10];
-extern int menuCursors[0x16];
 extern menuControlStruct *menuControlVariables;
 extern u8 lineUpInfoStruct[2][9][4];
 extern E(s16, CHAR_ID) demoRostersWarioDK[2][9];
 extern E(s16, CHAR_ID) demoRostersMarioWario[18];
 extern u8 startupCardCheckDone[0x8];
-extern u8 cardCheck[0x5C];
 
 void clearModelState(void);
 void resetMenuMusic(void);
@@ -107,7 +108,7 @@ void startMenuMusic(void);
 
 void mainMenu_startButtonScene(void);
 void fn_80021AC8(void);
-void css_startScreenTasks(void);
+void startTeamPanelTasks(void);
 void stopMenuMusic(void);
 void freeUIContainer(int arg0);
 
@@ -124,7 +125,7 @@ void assignBattingOrder(u8 team);
 void setCaptainLocInRoster(void);
 void selectRandomStadium(void);
 
-DebugMenuText mainMenuDebugMenuText = {
+DebugMenuText debugMenuText_mainMenu = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -180,8 +181,8 @@ static MatchFileDescriptor lbl_2_data_688[1] = {
 #endif
 
 // .text:0x00003204 size:0x38 mapped:0x80642298
-void reloadDemoMatch(void) {
-    loadDemoMatch(g_TeamManagement.loadMatchRelInd, TRUE, TRUE);
+void randomizeRestOfMatchSetup(void) {
+    randomizeMatchSetup(g_TeamManagement.loadMatchRelInd, TRUE, TRUE);
 }
 
 static inline void markLockedCharactersTaken(void) {
@@ -201,7 +202,7 @@ static inline void markLockedCharactersTaken(void) {
 
 // .text:0x00002FC0 size:0x244 mapped:0x80642054
 // Fills in the teams and stadium at random, from the given MENU_SCREEN on.
-void loadDemoMatch(u8 screen, BOOL finish, BOOL rebuild) {
+void randomizeMatchSetup(u8 screen, BOOL finish, BOOL rebuild) {
     int team;
     u8 *taken;
 
@@ -434,8 +435,8 @@ void mainMenuScreen(void) {
             insertSceneTask(startMenuMusic, 0x1000);
         }
 #if VERSION <= VERSION_JP
-        menuCursors[0] = 0;
-        menuCursors[MAIN_MENU_PREV_CURSOR] = 0;
+        menuCursors.mainMenu = 0;
+        menuCursors.mainMenuPrev = 0;
 #endif
         menuControlVariables->currentState = MAIN_MENU_RESET;
         mainMenuStep[0]++;
@@ -458,7 +459,7 @@ enum {
 
 #if VERSION >= VERSION_US
 static inline void selectMode(void) {
-    switch (menuCursors[0]) {
+    switch (menuCursors.mainMenu) {
     case MAIN_MENU_OPTION_EXHIBITION:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_EXHIBITION;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_EXHIBITION_GAME;
@@ -521,7 +522,7 @@ static inline void handleInput(void) {
     }
 
     if (input.newInput & INPUT_BUTTON_B) {
-        g_System.bootEntry = 2;
+        g_System.bootEntry = BOOT_ENTRY_TITLE;
         Static_Stats_Tables.sceneAlive = 0;
         menuControlVariables->currentState = MAIN_MENU_BACK_TO_TITLE;
         playMenuSfx(MENU_SFX_CANCEL);
@@ -529,15 +530,15 @@ static inline void handleInput(void) {
     }
 
     if ((input.processedInput & INPUT_BUTTON_UP) || (input.processedInput & INPUT_BUTTON_DOWN)) {
-        menuCursors[MAIN_MENU_PREV_CURSOR] = menuCursors[0];
+        menuCursors.mainMenuPrev = menuCursors.mainMenu;
 
         if (Static_Stats_Tables.controllerInputs[0].processedInput & INPUT_BUTTON_UP) {
-            if (--menuCursors[0] < 0) {
-                menuCursors[0] = MAIN_MENU_OPTION_COUNT - 1;
+            if (--menuCursors.mainMenu < 0) {
+                menuCursors.mainMenu = MAIN_MENU_OPTION_COUNT - 1;
             }
         } else if (Static_Stats_Tables.controllerInputs[0].processedInput & INPUT_BUTTON_DOWN) {
-            if (++menuCursors[0] == MAIN_MENU_OPTION_COUNT) {
-                menuCursors[0] = 0;
+            if (++menuCursors.mainMenu == MAIN_MENU_OPTION_COUNT) {
+                menuCursors.mainMenu = 0;
             }
         }
 
@@ -561,7 +562,7 @@ static inline void clearGameSetupState(void) {
     gameSetUpStep.preventCursorMovement[0] = 0;
     memset(&g_MatchInfo, 0, 0x3A);
     memset(Static_Stats_Tables.charIsStarred, 0, sizeof(Static_Stats_Tables.charIsStarred));
-    memset(menuNumber, 0, 0x28);
+    memset(&menuNumber, 0, sizeof(menuNumber));
 }
 
 // .text:0x00001F30 size:0x8B0 mapped:0x80640FC4
@@ -575,11 +576,11 @@ void mainMenu_update(void) {
         clearGameSetupState();
 #if VERSION >= VERSION_US
         memset(&Static_Stats_Tables._4711[1], 0, 2);
-        menuCursors[0] = Static_Stats_Tables._4711[1];
-        menuCursors[1] = Static_Stats_Tables._4711[2];
+        menuCursors.mainMenu = Static_Stats_Tables._4711[1];
+        menuCursors.mainMenuPrev = Static_Stats_Tables._4711[2];
 #else
-        menuCursors[0] = 0;
-        menuCursors[MAIN_MENU_PREV_CURSOR] = 0;
+        menuCursors.mainMenu = 0;
+        menuCursors.mainMenuPrev = 0;
 #endif
         g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
         gameSetUpStep.screen = 0;
@@ -603,13 +604,13 @@ void mainMenu_update(void) {
             break;
         }
 #if VERSION >= VERSION_US
-        Static_Stats_Tables._4711[1] = menuCursors[0];
-        Static_Stats_Tables._4711[2] = menuCursors[1];
+        Static_Stats_Tables._4711[1] = menuCursors.mainMenu;
+        Static_Stats_Tables._4711[2] = menuCursors.mainMenuPrev;
 
         switch (Static_Stats_Tables.mainMenuOptionSelectedIndex) {
         case MAIN_MENU_OPTION_EXHIBITION:
             fn_80021AC8();
-            css_startScreenTasks();
+            startTeamPanelTasks();
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             menuControlVariables->currentState = MAIN_MENU_CHANGE_SCREEN;
             break;
@@ -645,7 +646,7 @@ void mainMenu_update(void) {
         case MAIN_MENU_OPTION_EXHIBITION:
             Static_Stats_Tables.sceneAlive = 0;
             fn_80021AC8();
-            css_startScreenTasks();
+            startTeamPanelTasks();
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             menuControlVariables->currentState = MAIN_MENU_CHANGE_SCREEN;
             break;
@@ -719,7 +720,7 @@ void mainMenu_update(void) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_EXHIBITION_GAME) {
             changeScreenVariables(MENU_SCREEN_CAPTAIN_SELECT);
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-            if (cardCheck[0x47] != 0) {
+            if (cardCheck.cardDeclined != 0) {
                 g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
                 changeScreenVariables(MENU_SCREEN_STADIUM_SELECT);
             } else {
@@ -771,7 +772,7 @@ void mainMenu_selectMode(void) {
 }
 #else
 void mainMenu_selectMode(void) {
-    switch (menuCursors[0]) {
+    switch (menuCursors.mainMenu) {
     case MAIN_MENU_OPTION_EXHIBITION:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_EXHIBITION;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_EXHIBITION_GAME;
@@ -848,7 +849,7 @@ void mainMenu_resetSceneFlags(void) {
     Static_Stats_Tables._4744[0x12] = 0;
     Static_Stats_Tables._4744[0x10] = 0;
     Static_Stats_Tables._4744[0x11] = 3;
-    Static_Stats_Tables.menuMusicStopped = 0;
+    Static_Stats_Tables.menuMusicStopRequested = 0;
 }
 
 // .text:0x00001C34 size:0xF4 mapped:0x80640CC8

@@ -39,7 +39,7 @@ extern s16 chargePitchFrames[];
 extern f32 fieldingStartingCoords_regular[];
 extern u8 menuFxVolumes[0x10];
 extern u8 sceneTransition[0x1C];
-extern u8 us80893314[8];
+extern u8 g_PlayAnimState[8];
 
 extern SimulationControl g_SimulationControl;
 
@@ -54,7 +54,7 @@ void wallBallSituationSwitcher(void) {
         wallBallInitializeValues();
         break;
     case GAME_STATUS_TRANSITION_MINIGAME_TO_BATTING:
-        wallBallTransitionToBatting();
+        wallBallTransitionToMinigameStart();
         break;
     case GAME_STATUS_TRANSITION_TO_MINIGAME_START:
         wallBallStartRound();
@@ -174,13 +174,13 @@ void wallBallInitializeValues(void) {
         peachGarden_spawnFountainSpray();
         g_GameLogic.gameStatusStep++;
     } else {
-        us80893314[1] = 1;
+        g_PlayAnimState[1] = 1;
         SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
     }
 }
 
 // .text:0x00115BDC size:0x48
-void wallBallTransitionToBatting(void) {
+void wallBallTransitionToMinigameStart(void) {
     sndFXStartEx(0x1bd, menuFxVolumes[6], 0x3f, 0);
     wallBallRotatePitchers(1);
     SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);

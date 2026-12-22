@@ -1,5 +1,6 @@
 #include "menus/challenge/challenge_map_actors.h"
 #include "menus/character_select/character_select_overlay.h"
+#include "menus/system/menu_work_buffer.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0B08
 #include "header_rep_data.h"
 #include "Dolphin/mtx.h"
@@ -10,7 +11,7 @@
 #include "main/model/stadium_lights.h"
 #include "static/UnknownHomes_Static.h"
 #include "menus/challenge/challenge_map_models.h"
-#define HUGE_ANIM_OBJECT_T MapModel
+#define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
 #include "menus/challenge/challenge_map_objects.h"
 #include "menus/challenge/text_92394.h"
@@ -21,14 +22,11 @@
 #define DEGREES(angle) (3.1415927f * (angle) / 180.0f)
 #define IS_HOST(actor) ((actor) >= MAP_ACTOR_HOST_FIRST && (actor) <= MAP_ACTOR_HOST_LAST)
 
-// The cast is needed for a match: declaring challengeState as a ChallengeState * gives other code.
-#define MAP ((ChallengeState *)challengeState)
+// The cast through u8 * is needed for a match: plain challengeState gives other code.
+#define MAP ((ChallengeState *)(u8 *)challengeState)
 #define ACTOR(idx) (&MAP->mapActors[idx])
 // Same array as MAP->mapActors, but indexed from its own address. Some functions only match this way.
 #define ACTORS ((MapActor *)MAP->mapActors)
-
-extern u8 *challengeState;
-extern MenuWorkBuffer *menuWork;
 
 MapActorFn mapActorWalkSlowSteps[3] = {
     mapActor_walkSlow_start, mapActor_walkSlow_walk, mapActor_walkSlow_stop,
@@ -154,8 +152,8 @@ static inline void playFootsteps(MapActor *actor) {
     s32 cueA = length - challengeCaptainStepCues[captain][2] * 2;
     s32 cueB = length - challengeCaptainStepCues[captain][1] * 2;
     if (actor->index == MAP_ACTOR_PLAYER) {
-        MapModel *model = &hugeAnimStruct.poolObjects[0];
-        if (model != NULL && (model->frame == cueA || model->frame == cueB)) {
+        CharacterModel *model = &hugeAnimStruct.poolObjects[0];
+        if (model != NULL && (model->animFrame == cueA || model->animFrame == cueB)) {
             if (captain == CHALLENGE_CAPTAIN_BOWSER) {
                 playMenuSound(1);
             } else {
@@ -322,7 +320,7 @@ void mapActor_walkToNode_start(MapActor *actor) {
         if (nearby && IS_HOST(i)) {
             actor->moveMode = MAP_ACTOR_MOVE_STOP;
             actor->result = MAP_ACTOR_RESULT_ARRIVED;
-            actor->currentNode = mapActor_getNearestNode(0);
+            actor->currentNode = mapActor_getNearestNode(MAP_ACTOR_PLAYER);
             setState(idx, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
             return;
         }
@@ -333,7 +331,7 @@ void mapActor_walkToNode_start(MapActor *actor) {
         updateTalkFacing(actor, idx);
         actor->moveMode = MAP_ACTOR_MOVE_STOP;
         actor->result = MAP_ACTOR_RESULT_ARRIVED;
-        actor->currentNode = mapActor_getNearestNode(0);
+        actor->currentNode = mapActor_getNearestNode(MAP_ACTOR_PLAYER);
         setState(idx, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
     }
     if (!(actor->targetDistance <= 0.0f)) {
@@ -348,7 +346,7 @@ void mapActor_walkToNode_start(MapActor *actor) {
     }
     mapActor_setAnim(idx, MAP_ACTOR_ANIM_STAND);
     actor->result = MAP_ACTOR_RESULT_ARRIVED;
-    actor->currentNode = mapActor_getNearestNode(0);
+    actor->currentNode = mapActor_getNearestNode(MAP_ACTOR_PLAYER);
     setState(idx, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
 }
 
@@ -2058,14 +2056,14 @@ void mapActor_setVisible(s32 idx, u8 visible) {
 // .text:0x00068E68 size:0xA0 mapped:0x806A7EFC
 void mapActors_updateModels(void) {
     MapActor *actor;
-    MapModel *model;
+    CharacterModel *model;
     s32 i;
     for (i = 0; i < menuWork->actorCount; i++) {
         model = &hugeAnimStruct.poolObjects[i];
         actor = ACTOR(i);
         memcpy(&model->pos, &actor->pos, sizeof(Vec));
         model->rotation.y = actor->heading;
-        model->isVisible = actor->isVisible;
+        model->drawMode = actor->isVisible;
         model->alpha = actor->alpha;
     }
 }

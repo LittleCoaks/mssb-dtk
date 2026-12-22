@@ -38,7 +38,8 @@ typedef struct AnimObject {
     /*0x252*/ E(s8, CHAR_ID) charId;
     /*0x253*/ u8 _253;
     /*0x254*/ s8 objIndex; // this object's place in the pool
-    /*0x255*/ u8 _255[0x257 - 0x255];
+    /*0x255*/ s8 actorSlot;
+    /*0x256*/ u8 _256;
     /*0x257*/ s8 rosterLoc;
     /*0x258*/ u8 _258[0x25A - 0x258];
     /*0x25A*/ u8 fieldingArm;
@@ -59,7 +60,7 @@ typedef struct AnimObject {
     /*0x27A*/ u8 _27A[2];
 } AnimObject; // size: 0x27C
 
-// Per-fielder animation bookkeeping (g_UnkAnimation_31EAC).
+// Per-fielder animation bookkeeping (g_FielderAnimSlots).
 typedef struct AnimSlot {
     /*0x00*/ f32 speed;
     /*0x04*/ u8 _04[0x10 - 0x04];

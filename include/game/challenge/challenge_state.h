@@ -50,8 +50,8 @@ typedef struct _starMissionTrackingPair {
 typedef struct _ScoutFlagTable {
     /*0x00*/ E(u8, CHALLENGE_CAPTAIN) challengeCaptain;
     /*0x01*/ E(s8, CHARACTER_VARIANT_CLASSIFICATION) variantClassification;
-    /*0x02*/ u8 _2;
-    /*0x03*/ u8 _3;
+    /*0x02*/ u8 sizeClass; // 0 smallest to 4 largest; orders the ending's team picture
+    /*0x03*/ E(u8, BOOL) flies;
     /*0x04*/ s8 flagsRequired[4][6]; // [difficulty][CHALLENGE_CAPTAIN]
 } ScoutFlagTable; // size: 0x1C
 
@@ -75,7 +75,7 @@ typedef struct _ChallengeTrackingStruct {
 // Saved Challenge-mode lineup slot.
 typedef struct _SavedChallengeSlot {
     /*0x0*/ s16 charID;
-    /*0x2*/ u8 battingOrder;
+    /*0x2*/ s8 battingOrder;
     /*0x3*/ union {
         u8 fieldingPosition;
         E(s8, FIELDING_POSITION) signedFieldingPosition;

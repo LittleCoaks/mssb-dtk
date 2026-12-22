@@ -28,8 +28,6 @@ static u8 chunkThreadStack[0x1000];
 // does not use it. The 4 bytes after it align g_Graphic to 8.
 LoadState g_DiskLoader;
 
-void resumeDiskChunkThread(u32 ptrToRequest);
-void aramWriteChunkCallback(u32 request);
 s32 OSWaitSemaphore(OSSemaphore* sem);
 void ignoreDriveStatus(void);
 void diskReadCallback(s32 result, DVDFileInfo* fileInfo);
@@ -158,7 +156,7 @@ void manageFileReadingProcess(void) {
 void cancelDiskStream(void) {
     cancelPendingRead();
     g_DiskLoader.remaining = 0;
-    g_DiskLoader.streamReady = 0;
+    g_DiskLoader.streamBytesReady = 0;
 }
 
 static inline void readNextChunk(void) {
@@ -191,7 +189,7 @@ void consumeDiskStream(s32 consumed) {
     if (g_DiskLoader.readPtr >= g_DiskLoader.bufEnd) {
         g_DiskLoader.readPtr -= g_DiskLoader.streamSize;
     }
-    g_DiskLoader.streamReady -= consumed;
+    g_DiskLoader.streamBytesReady -= consumed;
     if (g_DiskLoader.streamFull) {
         g_DiskLoader.loadStatus.flags[0] = DVD_READ_STREAM;
         g_DiskLoader.streamFull = 0;
@@ -209,7 +207,7 @@ void startDiskStream(AssetLoadInstructions* instr, u8* buf, s32 size) {
     g_DiskLoader.writePtr = buf;
     g_DiskLoader.readPtr = buf;
     g_DiskLoader.bufStart = buf;
-    g_DiskLoader.streamReady = 0;
+    g_DiskLoader.streamBytesReady = 0;
     g_DiskLoader.streamFull = 0;
     g_DiskLoader.streamSize = size;
     g_DiskLoader.bufEnd = buf + size;
@@ -222,14 +220,14 @@ void startDiskStream(AssetLoadInstructions* instr, u8* buf, s32 size) {
 
 void diskStreamReadCallback(s32 result, DVDFileInfo* fileInfo) {
     if (result > 0) {
-        g_DiskLoader.streamReady += result;
+        g_DiskLoader.streamBytesReady += result;
         g_DiskLoader.readOffset += result;
         g_DiskLoader.writePtr += result;
         g_DiskLoader.remaining -= result;
         if (g_DiskLoader.writePtr == g_DiskLoader.bufEnd) {
             g_DiskLoader.writePtr = g_DiskLoader.bufStart;
         }
-        if (g_DiskLoader.streamReady == g_DiskLoader.streamSize) {
+        if (g_DiskLoader.streamBytesReady == g_DiskLoader.streamSize) {
             g_DiskLoader.streamFull = 1;
             g_DiskLoader.loadStatus.flags[0] = DVD_READ_IDLE;
         } else if (g_DiskLoader.readOffset == g_DiskLoader.readSize) {
@@ -440,7 +438,7 @@ void* diskChunkThread(void* param) {
         case 2:
             DCFlushRange(dst, (len + 0x1F) & ~0x1F);
             idx = g_DiskLoader.aramReqIndex;
-            ARQPostRequest((ARQRequest*)((u8*)&g_DiskLoader + 0x63C + (idx << 5)), 0x7D0,
+            ARQPostRequest(&g_DiskLoader.aramReq[idx], 0x7D0,
                            ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_LOW, (u32)dst, g_DiskLoader.aramAddr, (g_DiskLoader.chunk + 0x1F) & ~0x1F, aramWriteChunkCallback);
             if (g_DiskLoader.readPtr == g_DiskLoader.aramBufEnd) {
                 g_DiskLoader.readPtr = g_DiskLoader.bufStart;
@@ -478,7 +476,7 @@ void* diskChunkThread(void* param) {
             g_DiskLoader.chunk = chunk;
             DCInvalidateRange(g_DiskLoader.readPtr, chunk);
             idx = g_DiskLoader.aramReqIndex;
-            ARQPostRequest((ARQRequest*)((u8*)&g_DiskLoader + 0x63C + (idx << 5)), 0x7D0,
+            ARQPostRequest(&g_DiskLoader.aramReq[idx], 0x7D0,
                            ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW, g_DiskLoader.aramAddr, (u32)g_DiskLoader.readPtr, (g_DiskLoader.chunk + 0x1F) & ~0x1F, resumeDiskChunkThread);
             g_DiskLoader.aramReqIndex = (g_DiskLoader.aramReqIndex + 1) % 4;
             g_DiskLoader.aramAddr = g_DiskLoader.aramAddr + ((g_DiskLoader.chunk + 0x1F) & ~0x1F);

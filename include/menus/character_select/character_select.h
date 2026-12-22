@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 
-void css_updateExitMenu(void);
+void css_updateStartMatchConfirm(void);
 s32 css_challengeLineupPositionsValid(void);
 void css_markLockedCharacters(void);
 E(u8, BOOL) closeZMenu(u8 port);
@@ -50,7 +50,7 @@ void css_resetLineupOrder(void);
 void css_clearCpuRoster(void);
 void css_loadCpuPresetRoster(void);
 void css_loadPresetRosters(void);
-void challengeSetRoster(void);
+void css_applyChallengeOpponentPreset(void);
 s8 css_findVariantGroupOnRoster(s32 id);
 void css_releaseCharacter(u8 team, s16 charID);
 void css_takeSlotCharacter(u8 idx, u8 port);

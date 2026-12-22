@@ -24,12 +24,12 @@
 #include "game/practice/player_control_transition.h"
 #include "game/match_setup/match_transitions.h"
 #include "game/math/saturating_increment.h"
+#include "game/hud/match_hud_state.h"
 
 // Common .bss owned by this TU (0x34EF4-0x350E4): the first practice unit
 // after pause_menu.c and the main reader there.
 PracticeStruct g_Practice;
 
-extern u8 g_MatchHudState[0x124];
 extern u8 highLevelSimulationFlag[4];
 
 extern void releaseAnimObject(int index);
@@ -83,8 +83,8 @@ void fieldingPracticeSetup(void) {
         initializeInMemRunner(0, 0);
         g_GameLogic.currentBatterPerTeam[0] = 1;
         g_GameLogic.currentBatterPerTeam[1] = 1;
-        g_MatchHudState[0x9A] = 0;
-        g_MatchHudState[0x9C] = 0;
+        g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
+        g_MatchHudState[MATCH_HUD_PITCHER_LOAD_STEP] = 0;
         highLevelSimulationFlag[2] = 0;
         g_Practice.pitcherAIInd = TRUE;
         g_Practice.batterAIInd = 1;
@@ -231,7 +231,7 @@ void fieldingPracticeBeginPlay(void) {
     g_FieldingLogic.unused_always0__ = 0;
     g_FieldingLogic.hasProcessedFoulBall = 0;
     g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
-    g_FieldingLogic.always0__ = 0;
+    g_FieldingLogic.always0_suppressErrorInd = 0;
     g_RunningLogic.predictedHomeRunInd = 0;
     g_GameLogic.playersResetPending = 0;
     g_GameLogic.playersJustReset = 0;
@@ -242,7 +242,7 @@ void fieldingPracticeBeginPlay(void) {
     g_Practice.frames_sincePlayStart = 0;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
-    resetPlayAnimFlags();
+    resetPlayHudFlags();
 }
 
 void fieldingPracticeAtBat(void) {
@@ -375,7 +375,7 @@ void fieldingPracticeAISwingDecision(void) {
     if (g_Practice.aiBuntIndicator != 0) {
         return;
     }
-    if (g_Pitcher.framesUntilUnhittable + 1 != swingSoundFrame[0][1]) {
+    if (g_Pitcher.framesUntilUnhittable + 1 != swingTimingFrames[0][1]) {
         return;
     }
     g_AiLogic.batterAISwingInd = 1;
@@ -469,8 +469,8 @@ void battingPracticeSetup(void) {
         }
         g_GameLogic.currentBatterPerTeam[0] = 1;
         g_GameLogic.currentBatterPerTeam[1] = 1;
-        g_MatchHudState[0x9A] = 0;
-        g_MatchHudState[0x9C] = 0;
+        g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
+        g_MatchHudState[MATCH_HUD_PITCHER_LOAD_STEP] = 0;
         highLevelSimulationFlag[2] = 0;
         g_Practice.characterLoadStarted = FALSE;
         releaseAnimObject(9);
@@ -623,7 +623,7 @@ void battingPracticeBeginPlay(void) {
     g_FieldingLogic.unused_always0__ = 0;
     g_FieldingLogic.hasProcessedFoulBall = 0;
     g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
-    g_FieldingLogic.always0__ = 0;
+    g_FieldingLogic.always0_suppressErrorInd = 0;
     g_RunningLogic.predictedHomeRunInd = 0;
     if (g_GameLogic.playersResetPending != 0) {
         g_GameLogic.playersJustReset = 1;
@@ -633,11 +633,11 @@ void battingPracticeBeginPlay(void) {
     }
     g_GameLogic.playersResetPending = 0;
     g_GameLogic.playersJustReset = 0;
-    g_Practice.attemptCountedInd = FALSE;
+    g_Practice.attemptJudgedInd = FALSE;
     g_Practice.homeRunWaitSkipped = FALSE;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
-    resetPlayAnimFlags();
+    resetPlayHudFlags();
     if (sound_crowd_EffectsStruct.musicFadeState != 0) {
         sound_crowd_EffectsStruct.musicFadeState = 2;
         sound_crowd_EffectsStruct.musicFadeFrames = 0x78;
@@ -665,7 +665,7 @@ void battingPracticeLiveBall(void) {
     }
     battingPracticeCheckPlayEnd();
     if (g_Practice.instructionNumber < 0) {
-        if (g_Practice.attemptCountedInd == 0) {
+        if (g_Practice.attemptJudgedInd == 0) {
             battingPracticeCountSuccess();
         }
     }
@@ -675,7 +675,7 @@ void battingPracticeCountSuccess(void) {
     if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
         return;
     }
-    if (g_Practice.attemptCountedInd != 0) {
+    if (g_Practice.attemptJudgedInd != 0) {
         return;
     }
     if (g_Ball.deadBallReason != DEAD_BALL_REASON_NONE) {
@@ -717,7 +717,7 @@ void battingPracticeCountSuccess(void) {
     if (g_Practice.goalProgress >= guidedPracticeThresholds[g_Practice.selectedPracticeType][g_Practice.practiceLevel]) {
         g_Practice.goalReachedInd = TRUE;
     }
-    g_Practice.attemptCountedInd = TRUE;
+    g_Practice.attemptJudgedInd = TRUE;
 }
 
 void battingPracticeCheckPlayEnd(void) {

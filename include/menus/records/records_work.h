@@ -20,15 +20,6 @@ typedef struct SavedRecords {
     u8 _420[0x454 - 0x420];
 } SavedRecords;
 
-extern MenuWorkBuffer *menuWork;
-extern struct {
-    /* 0x00 */ u8 starUnlocked[NUM_CHOOSABLE_CHARACTERS];
-    u8 _36[0xC6 - 0x36];
-    /* 0xC6 */ u8 challengeTrophies[5][4]; // the last index is the trophy
-    u8 _DA[0xF4 - 0xDA];
-    /* 0xF4 */ u8 bowserUnlocked;
-    u8 _F5[0xF8 - 0xF5];
-} *superstarFlagsPtr;
 extern SavedRecords *savedRecords;
 extern s16 recordsMinigameTabToScoreTable[];
 

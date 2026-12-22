@@ -9,10 +9,8 @@
 #include "static/UnknownHomes_Static.h"
 #include "main/file/assets.h"
 #include "menus/challenge/challenge_work.h"
+#include "menus/system/menu_work_buffer.h"
 
-extern ChallengeState *challengeState;
-extern MenuWorkBuffer *menuWork;
-extern MenuControl *menuControlPtr;
 extern u8 challengeCaptainCharIDs[];
 
 extern u8 CharacterHandFiles[];
@@ -83,9 +81,9 @@ MatchFileDescriptor CharacterCaptainSelectModelFiles_text42BE8[NUM_CHOOSABLE_CHA
     {ASSET_PROP_CAPTAIN_SELECT_MARIO},
 };
 
-/* Unreferenced; captain_model_load.c has the same pair of pointers. */
-void *lbl_2_data_13220 = CharacterHandFiles;
-void *lbl_2_data_13224 = HandPoseEventSetFiles;
+/* Unreferenced; model.c and challenge_map_models.c have the same pair of pointers. */
+void *characterHandFiles_starMissions = CharacterHandFiles;
+void *handPoseFiles_starMissions = HandPoseEventSetFiles;
 
 DrawCallbackNode menuDebugGridCallbacks[2] = {{2, drawMenuDebugGrid}, {2, drawMenuDebugGrid}};
 u16 fontGlyphWidths[2] = {22, 11};
@@ -117,7 +115,7 @@ Vec menuPreviewRotation = {0.0f, 0.0f, 0.0f};
 Vec menuPreviewPrevPos = {0.0f, 0.0f, 0.0f};
 Vec menuPreviewStickRotation = {0.0f, 0.0f, 0.0f};
 Vec menuPreviewStickPrevPos = {0.0f, 0.0f, 0.0f};
-DrawCallbackNode lbl_2_data_1331C = {2, drawMenuActorTable};
+DrawCallbackNode menuActorTableDrawCallback = {2, drawMenuActorTable};
 ParticleBurstParams challengeParticleBurstParams = {
     NULL, 4, 20, 80000, 30000,
     78000, 60, 10, 109000, 101000, 0, 60, 0xC35000, 0, 0, 0,
@@ -176,8 +174,8 @@ void challenge_buildEndingTeamLists(void) {
         menuWork->endingRecruits[i] = STAR_SCRATCH_SENTINEL;
     }
     for (i = 0; i < 5; i++) {
-        menuWork->endingListB[i] = CHAR_ID_NONE;
-        menuWork->endingListC[i] = CHAR_ID_NONE;
+        menuWork->endingFlyers[i] = CHAR_ID_NONE;
+        menuWork->endingLargeCharacters[i] = CHAR_ID_NONE;
     }
     // Recruited characters other than the captain's character.
     n = challenge_countRecruitedCharacters();
@@ -203,34 +201,34 @@ void challenge_buildEndingTeamLists(void) {
             }
         }
     }
-    // Entries whose scout flag record has _2 == 4 move to endingListC.
+    // The largest characters (sizeClass 4) move to endingLargeCharacters.
     m = 0;
     for (i = 0; i < k; i++) {
-        if (menuWork->endingRecruits[i] != STAR_SCRATCH_SENTINEL && (s32)challengeState->characters[menuWork->endingRecruits[i]].scoutFlagPointer->_2 == 4) {
-            menuWork->endingListC[m] = menuWork->endingRecruits[i];
+        if (menuWork->endingRecruits[i] != STAR_SCRATCH_SENTINEL && (s32)challengeState->characters[menuWork->endingRecruits[i]].scoutFlagPointer->sizeClass == 4) {
+            menuWork->endingLargeCharacters[m] = menuWork->endingRecruits[i];
             m++;
             menuWork->endingRecruits[i] = STAR_SCRATCH_SENTINEL;
         }
     }
-    // With at least 10 recruits, entries whose record has _3 == 1 move to endingListB.
+    // With at least 10 recruits, the flying characters move to endingFlyers.
     if (n >= 10) {
         m = 0;
         for (i = 0; i < k; i++) {
-            if (menuWork->endingRecruits[i] != STAR_SCRATCH_SENTINEL && (s32)challengeState->characters[menuWork->endingRecruits[i]].scoutFlagPointer->_3 == 1) {
-                menuWork->endingListB[m] = menuWork->endingRecruits[i];
+            if (menuWork->endingRecruits[i] != STAR_SCRATCH_SENTINEL && (s32)challengeState->characters[menuWork->endingRecruits[i]].scoutFlagPointer->flies == 1) {
+                menuWork->endingFlyers[m] = menuWork->endingRecruits[i];
                 m++;
                 menuWork->endingRecruits[i] = STAR_SCRATCH_SENTINEL;
             }
         }
     }
-    // Sort pairs (scout _2, charID); slot 0 is the insertion sort's scratch slot.
+    // Sort pairs (sizeClass, charID); slot 0 is the insertion sort's scratch slot.
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS + 1; i++) {
         menuWork->sortEntries[i].key = STAR_SCRATCH_SENTINEL;
         menuWork->sortEntries[i].value = STAR_SCRATCH_SENTINEL;
     }
     for (i = 0; i < k + 1; i++) {
         if (menuWork->endingRecruits[i] != STAR_SCRATCH_SENTINEL) {
-            menuWork->sortEntries[i + 1].key = (s8)challengeState->characters[menuWork->endingRecruits[i]].scoutFlagPointer->_2;
+            menuWork->sortEntries[i + 1].key = (s8)challengeState->characters[menuWork->endingRecruits[i]].scoutFlagPointer->sizeClass;
             menuWork->sortEntries[i + 1].value = menuWork->endingRecruits[i];
         } else {
             menuWork->sortEntries[i + 1].key = STAR_SCRATCH_SENTINEL;
@@ -249,12 +247,12 @@ void challenge_buildEndingTeamLists(void) {
             k++;
         }
     }
-    // Petey always takes slot 2 of endingListC.
+    // Petey always takes slot 2 of endingLargeCharacters.
     for (i = 0; i < 5; i++) {
-        if (menuWork->endingListC[i] == CHAR_ID_PETEY) {
-            s16 tmp = menuWork->endingListC[2];
-            menuWork->endingListC[2] = menuWork->endingListC[i];
-            menuWork->endingListC[i] = tmp;
+        if (menuWork->endingLargeCharacters[i] == CHAR_ID_PETEY) {
+            s16 tmp = menuWork->endingLargeCharacters[2];
+            menuWork->endingLargeCharacters[2] = menuWork->endingLargeCharacters[i];
+            menuWork->endingLargeCharacters[i] = tmp;
         }
     }
 }
@@ -302,7 +300,7 @@ BOOL challenge_isInSavedLineup(int charID) {
     return (savedLineupCountOf(charID) != 0) ? TRUE : FALSE;
 }
 
-void fn_2_44184(void) {
+void challenge_checkPlayedWithoutKoopaGreen(void) {
     s32 count = 0;
     s32 k;
     for (k = 0; k < (s32)ARRAY_COUNT(challengeState->savedLineup); k++) {
@@ -660,7 +658,8 @@ void challenge_showDifficultyAndLineupMissions(void) {
     }
 }
 
-void challenge_showHiddenMissionsByStarCount(void) {
+// Same rule as challenge_showMissionsByStarCount; only missions not shown yet are tested.
+void challenge_showMissionsByStarCountSkipShown(void) {
     E(int, CHAR_ID) charID;
     s32 mission;
     s16 mode;

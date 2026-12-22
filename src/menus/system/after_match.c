@@ -14,6 +14,7 @@
 #include "main/ui/File_0x800204cc.h"
 #include "main/system/scene_task_list.h"
 #include "main/file/assets.h"
+#include "menus/challenge/challenge_work.h"
 
 // The scene task of afterMatch_drawTask.
 typedef struct {
@@ -39,9 +40,6 @@ enum {
 };
 
 static int afterMatchStep;
-extern MenuControl *menuControlPtr;
-extern MenuWorkBuffer *menuWork;
-extern ChallengeState *challengeState;
 extern SceneChangeState sceneTransition;
 
 void clearModelState(void);
@@ -49,7 +47,7 @@ void changeScreenVariables(u16 screen);
 void challenge_applyCaptainMatchResult(void);
 int challenge_isBowserCampaignComplete(void);
 
-DebugMenuText afterMatchDebugMenuText = {
+DebugMenuText debugMenuText_afterMatch = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -73,7 +71,7 @@ u32 lbl_2_data_2E78[8] = { ASSET_TEX_MENU_SCREEN_BACKGROUNDS_TEAM_SETUP, ASSET_T
 BOOL challenge_applyResultAndCheckCleared(void) {
     BOOL cleared = FALSE;
 
-    if (menuControlPtr->sceneMode == 3) { // a match, not a minigame or toy field
+    if (menuControlPtr->sceneMode == CHALLENGE_SCENE_MATCH) { // a match, not a minigame or toy field
         challenge_applyCaptainMatchResult();
         if (menuWork->eventResult == 0) { // won
             if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {

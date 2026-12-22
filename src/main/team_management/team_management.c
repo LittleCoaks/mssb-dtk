@@ -18,15 +18,16 @@
 #include "menus/system/menu_screen.h"
 #include "main/mcard/mcard_message_box.h"
 #include "main/frontend/menu_header.h"
+#include "main/frontend/game_set_up_step.h"
+#include "main/sound/File_0x80021410.h"
+#include "main/frontend/menu_numbers.h"
 
-extern GameSetUpStep gameSetUpStep;
 
-extern u8 menuFxVolumes[0x10];
 /* .sbss is laid out in reverse declaration order. The first two are read only
  * by menus.rel; docs/splits.md, "Fifth pass", says why they are here. */
 u8 startupCardCheckDone;
 u8 lbl_803CBCD8[8];
-s8 swapLineupSlot[TEAMS_PER_GAME][4];
+LineUpInfo swapLineUpInfo[TEAMS_PER_GAME];
 u8 swapRosterSlot[4];
 u8 startMatchConfirmStep;
 u8 unused_swapStarted;
@@ -35,7 +36,7 @@ u8 unused_swapStarted;
  * "Fifth pass"). */
 CharacterStats swapCharacterStats[TEAMS_PER_GAME];
 MatchInfo_s g_MatchInfo;
-s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
+LineUpInfo lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 CharacterStats inMemRoster[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 MessageBoxOwner cardCheck;
 
@@ -47,7 +48,7 @@ static CharacterStats* teamManagement_firstCommon(void) { return swapCharacterSt
 extern u8 swapHighChemTeammates[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 extern u8 swapCharIsStarred[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
-u8 teamManagement_swapCharacters(u8 charSelected, u8 team);
+u8 teamManagement_pickOrSwapCharacter(u8 charSelected, u8 team);
 
 static inline void teamManagement_setRosterView(u8 team, u8 view) {
     g_TeamManagement.prevRosterView[team] = g_TeamManagement.rosterView[team];
@@ -387,14 +388,14 @@ void teamManagement_takeInputs(s32 playerIndex) {
         } else if (g_TeamManagement.charSelectedToBeSwapped[team] == 0) {
             g_TeamManagement.teamManagement_prevCursorPos[team] = g_TeamManagement.teamManagement_cursorPos[team];
             g_TeamManagement.charSelectedToBeSwappedSlot[team] =
-                teamManagement_swapCharacters(g_TeamManagement.charSelectedToBeSwapped[team], team);
+                teamManagement_pickOrSwapCharacter(g_TeamManagement.charSelectedToBeSwapped[team], team);
             g_TeamManagement.charSelectedToBeSwapped[team] = 1;
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_MOVE);
             unused_swapStarted = 1;
         } else {
             g_TeamManagement.teamManagement_prevCursorPos[team] = g_TeamManagement.teamManagement_cursorPos[team];
             g_TeamManagement.charSelectedToBeSwappedSlot[team] =
-                teamManagement_swapCharacters(g_TeamManagement.charSelectedToBeSwapped[team], team);
+                teamManagement_pickOrSwapCharacter(g_TeamManagement.charSelectedToBeSwapped[team], team);
             g_TeamManagement.charSelectedToBeSwapped[team] = 0;
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_MOVE);
             g_TeamManagement.swapCompleted[team] = 1;
@@ -483,9 +484,10 @@ void teamManagement_takeInputs(s32 playerIndex) {
     }
 }
 
-extern menuControlStruct* menuControlVariables;
 
-u8 teamManagement_swapCharacters(u8 charSelected, u8 team) {
+// First press (charSelected 0): copies the character under the cursor. Second press: swaps it
+// with the one under the cursor. Returns the roster slot of the first one.
+u8 teamManagement_pickOrSwapCharacter(u8 charSelected, u8 team) {
     s32 i;
     u8 old;
 
@@ -494,7 +496,7 @@ u8 teamManagement_swapCharacters(u8 charSelected, u8 team) {
             if (i == g_TeamManagement.teamManagement_cursorPos[team] - 1) {
                 swapRosterSlot[team] = i;
                 copyCharacterStats(&swapCharacterStats[team], &inMemRoster[team][swapRosterSlot[team]]);
-                swapLineupSlot[team][2] = lineUpInfoStruct[team][swapRosterSlot[team]][2];
+                swapLineUpInfo[team].fieldingPosition = lineUpInfoStruct[team][swapRosterSlot[team]].fieldingPosition;
                 memcpy(swapHighChemTeammates[team], Static_Stats_Tables.highChemTeammates[team][swapRosterSlot[team]], 9);
                 memcpy(swapCharIsStarred[team], Static_Stats_Tables.charIsStarred[team], 9);
             }
@@ -504,11 +506,11 @@ u8 teamManagement_swapCharacters(u8 charSelected, u8 team) {
             if (i == g_TeamManagement.teamManagement_cursorPos[team] - 1) {
                 if (g_TeamManagement.rosterView[team] == ROSTER_VIEW_BATTING_ORDER) {
                     copyCharacterStats(&inMemRoster[team][swapRosterSlot[team]], &inMemRoster[team][i]);
-                    lineUpInfoStruct[team][swapRosterSlot[team]][2] = lineUpInfoStruct[team][i][2];
+                    lineUpInfoStruct[team][swapRosterSlot[team]].fieldingPosition = lineUpInfoStruct[team][i].fieldingPosition;
                     memcpy(Static_Stats_Tables.highChemTeammates[team][swapRosterSlot[team]],
                            Static_Stats_Tables.highChemTeammates[team][i], 9);
                     copyCharacterStats(&inMemRoster[team][i], &swapCharacterStats[team]);
-                    lineUpInfoStruct[team][i][2] = swapLineupSlot[team][2];
+                    lineUpInfoStruct[team][i].fieldingPosition = swapLineUpInfo[team].fieldingPosition;
                     old = swapHighChemTeammates[team][i];
                     swapHighChemTeammates[team][i] = swapHighChemTeammates[team][swapRosterSlot[team]];
                     swapHighChemTeammates[team][swapRosterSlot[team]] = old;
@@ -521,9 +523,9 @@ u8 teamManagement_swapCharacters(u8 charSelected, u8 team) {
                     g_TeamManagement.swapSlots[team][1] = i;
                 } else {
                     g_TeamManagement.swapSlots[team][0] = swapRosterSlot[team];
-                    lineUpInfoStruct[team][swapRosterSlot[team]][2] = lineUpInfoStruct[team][i][2];
+                    lineUpInfoStruct[team][swapRosterSlot[team]].fieldingPosition = lineUpInfoStruct[team][i].fieldingPosition;
                     g_TeamManagement.swapSlots[team][1] = i;
-                    lineUpInfoStruct[team][i][2] = swapLineupSlot[team][2];
+                    lineUpInfoStruct[team][i].fieldingPosition = swapLineUpInfo[team].fieldingPosition;
                 }
             }
         }
@@ -572,7 +574,7 @@ void initTeamManagementScreen(void) {
 
         g_TeamManagement.teamMenuType[1] = TEAM_MENU_TYPE_FIELDER_SWAP;
         g_TeamManagement.teamMenuType[g_TeamManagement.playerWhoPaused] = TEAM_MENU_TYPE_FIELDER_SWAP;
-        g_MatchInfo.menuBackgroundChanged = 1;
+        g_MatchInfo.menuBackgroundChangeRequested = 1;
         g_MatchInfo.prevMenuBackground = g_MatchInfo.menuBackground;
         g_MatchInfo.menuBackground = 1;
     } else if (g_TeamManagement.teamMenuType[g_TeamManagement.playerWhoPaused] == TEAM_MENU_TYPE_FIELDER_SWAP) {
@@ -614,7 +616,6 @@ void initTeamManagementScreen(void) {
 #include "main/frontend/File_0x8004ca6c.h"
 #include "main/frontend/File_0x8004cc18.h"
 #include "main/ui/File_0x800204cc.h"
-#include "main/sound/File_0x80021410.h"
 #include "main/ui/File_0x80035ca4.h"
 #include "main/system/scene_task_list.h"
 #include "main/sound/File_0x80062a50.h"
@@ -622,11 +623,8 @@ void initTeamManagementScreen(void) {
 /* File_0x80047fe4.c's own view of g_TeamManagement is merged into the
  * declaration at the top of this file. */
 
-extern MenuNumber menuNumber;
 extern u8 lbl_803CBD24[8];
-extern menuControlStruct *menuControlVariables;
 extern void teamManagement_takeInputs(s32 player);
-extern void messageBox_init(void);
 
 void updateTeamManagementProcess(void) {
     s32 i;
@@ -687,14 +685,14 @@ void updateTeamManagementProcess(void) {
 
         case 1:
             switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[Static_Stats_Tables.playerNumberByPort[lbl_803CBD24[4]]].newInput)) {
-            case 0:
+            case MESSAGE_BOX_INPUT_NONE:
                 break;
 
-            case 1:
+            case MESSAGE_BOX_INPUT_PICK_FIRST:
                 messageBox_close();
                 break;
 
-            case 3:
+            case MESSAGE_BOX_INPUT_CLOSED_FIRST:
                 assignBattingOrder(0);
                 assignBattingOrder(1);
                 selectRandomStadium();
@@ -705,11 +703,11 @@ void updateTeamManagementProcess(void) {
                 g_TeamManagement.teamManagementProcessID = TEAM_MANAGEMENT_PROCESS_UNLOAD_MENU_2;
                 break;
 
-            case 2:
+            case MESSAGE_BOX_INPUT_PICK_SECOND:
                 messageBox_close();
                 break;
 
-            case 4:
+            case MESSAGE_BOX_INPUT_CLOSED_SECOND:
                 lbl_803CBD24[4] = 0;
                 startMatchConfirmStep = 0;
                 g_TeamManagement.loadMatchRelInd = 0;
@@ -751,8 +749,8 @@ void updateTeamManagementProcess(void) {
                     g_TeamManagement.teamMenuType[g_TeamManagement.playerWhoPaused] != TEAM_MENU_TYPE_STAR_MISSIONS) {
                     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                         g_Challenge.savedLineup[i].charID = inMemRoster[0][i].stats.CharID;
-                        g_Challenge.savedLineup[i].battingOrder = lineUpInfoStruct[0][i][1];
-                        g_Challenge.savedLineup[i].fieldingPosition = lineUpInfoStruct[0][i][2];
+                        g_Challenge.savedLineup[i].battingOrder = lineUpInfoStruct[0][i].battingOrder;
+                        g_Challenge.savedLineup[i].fieldingPosition = lineUpInfoStruct[0][i].fieldingPosition;
                         g_Challenge.savedLineup[i].handedness =
                             inMemRoster[0][i].stats.BattingStance + (inMemRoster[0][i].stats.FieldingArm << 1);
                     }
@@ -829,7 +827,7 @@ void updateTeamManagementProcess(void) {
         g_TeamManagement.waitingForOtherTeam[0] = 0;
         g_TeamManagement.teamConfirmed[1] = 0;
         g_TeamManagement.teamConfirmed[0] = 0;
-        g_MatchInfo.menuBackgroundChanged = 1;
+        g_MatchInfo.menuBackgroundChangeRequested = 1;
         g_MatchInfo.prevMenuBackground = g_MatchInfo.menuBackground;
         g_MatchInfo.menuBackground = 0;
         menuControlVariables->previousScreen = menuControlVariables->currentScreen;

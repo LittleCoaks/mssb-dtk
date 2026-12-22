@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## draw_ongoingStarGuageHud (2026-12-10): 99.09% -> 99.53% (not applied)
+## draw_ongoingStarGaugeHud (2026-12-10): 99.09% -> 99.53% (not applied)
 baseline: 99.09% [REG:g_vs+gs+gv]
   [sweep 4753b6a9] decl: swap declarations `StarGaugeScene* scene =...` / `int gainTeam = -1;` -> 99.09% (same)
   [sweep d83e7d03] decl: swap declarations `int gainTeam = -1;` / `int loseTeam = -1;` -> 99.06% (worse)
@@ -210,7 +210,7 @@ baseline: 99.09% [REG:g_vs+gs+gv]
   [sweep 1b7bae35] invert: L97: invert if (gainTeam == g_GameLogic.tea...) / else -> 99.22% (worse)
   [sweep fb90781c] invert: L121: invert if (loseTeam == g_GameLogic.tea...) / else -> 99.52% (worse)
 
-## draw_ongoingStarGuageHud (2026-12-10): no improvement
+## draw_ongoingStarGaugeHud (2026-12-10): no improvement
 baseline: 99.53% [REG:g_vs+gv]
   [sweep 845c5155] perm: order j,frame,team,stars,slot -> 99.53% (same)
   [sweep 73cafefa] perm: order j,frame,team,slot,stars -> 99.34% (worse)
@@ -323,7 +323,7 @@ baseline: 99.53% [REG:g_vs+gv]
   [sweep 52bb9e2c] perm: order team,slot,stars,j,frame -> 99.48% (worse)
   [sweep 5a0873cc] perm: order team,slot,stars,frame,j -> 99.48% (worse)
 
-## draw_ongoingStarGuageHud (2026-12-10): no improvement
+## draw_ongoingStarGaugeHud (2026-12-10): no improvement
 baseline: 99.53% [REG:g_vs+gv]
   [sweep e770038c] perm: order gainTeam,j,slot,team,newStars,loseTeam -> 99.32% (worse)
   [sweep 3ef66b2d] perm: order slot,team,gainTeam,j,loseTeam,newStars -> 99.28% (worse)
@@ -446,7 +446,7 @@ baseline: 99.53% [REG:g_vs+gv]
   [sweep 51275f58] perm: order newStars,j,slot,gainTeam,team,loseTeam -> 99.31% (worse)
   [sweep 16c1411b] perm: order slot,team,gainTeam,j,newStars,loseTeam -> 99.27% (worse)
 
-## draw_ongoingStarGuageHud (2026-12-10): no improvement
+## draw_ongoingStarGaugeHud (2026-12-10): no improvement
 baseline: 99.53% [REG:g_vs+gv]
   [sweep d7875a74] perm: order j,scene,gainTeam,slot,team,stars,i,bannerFrame,newStars,loseTeam,frame -> 99.32% (worse)
   [sweep c256c698] perm: order j,scene,i,stars,frame,loseTeam,bannerFrame,gainTeam,team,slot,newStars -> 99.48% (worse)
@@ -569,7 +569,7 @@ baseline: 99.53% [REG:g_vs+gv]
   [sweep be730eb9] perm: order j,scene,gainTeam,loseTeam,stars,bannerFrame,team,i,frame,newStars,slot -> 99.53% (same)
   [sweep 52b7fd92] perm: order j,scene,loseTeam,i,bannerFrame,stars,team,newStars,gainTeam,frame,slot -> 99.49% (worse)
 
-## draw_ongoingStarGuageHud (2026-12-10): no improvement
+## draw_ongoingStarGaugeHud (2026-12-10): no improvement
 baseline: 99.53% [REG:g_vs+gv]
   [sweep e6032250] perm: order scene,j,slot,team,stars,frame -> 99.34% (worse)
   [sweep 99a7d5be] perm: order slot,team,scene,j,frame,stars -> 99.28% (worse)

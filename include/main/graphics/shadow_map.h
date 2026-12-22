@@ -34,7 +34,7 @@ typedef struct _ShadowState {
     /*0x0C*/ GXTlutObj* tlut;
     /*0x10*/ u16* tlutData;
     /*0x14*/ ShadowCamera* camera;
-    /*0x18*/ ShadowCallback boundsCallback; // adds the points the shadow map must cover
+    /*0x18*/ ShadowCallback beginCallback; // runs before the shadow map is drawn, to set the TEV up
     /*0x1C*/ void (*modelCallback)(StadiumModel* model, Mtx m);
     /*0x20*/ void (*copyCallback)(void); // runs before the shadow map is copied
     /*0x24*/ u16 pointCount;     // points accumulated by addShadowBoundsPoint since the last reset

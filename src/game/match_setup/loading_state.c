@@ -67,7 +67,7 @@ void manageLoadingState(void) {
         }
         break;
     case 3:
-        if (stadiumObjectCollision.objectsLoaded == 0) {
+        if (stadiumObjectCollision.objectsLoading == 0) {
             node->state = 4;
         }
         break;
@@ -132,7 +132,7 @@ void manageStadiumLoading(void) {
         }
         break;
     case 3:
-        if (stadiumObjectCollision.objectsLoaded == 0) {
+        if (stadiumObjectCollision.objectsLoading == 0) {
             node->state++;
         }
         break;

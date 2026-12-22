@@ -10,7 +10,7 @@ struct _ShadowState;
 
 void lineupModelLoadTask(void);
 
-BOOL practice_loadAllGraphics(int team);
+BOOL loadLineupCharacters(int team);
 void loadBallModelsTask(void);
 void shadowMapBeginCallback(struct ActorObjectTable** table, struct _ShadowState* state);
 void drawActorShadow(StadiumModel *model, Mtx m);

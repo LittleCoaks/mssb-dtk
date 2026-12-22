@@ -48,7 +48,7 @@ void wallBallResetPlayState(void);
 void wallBallPrepareNextPitch(void);
 void wallBallPrepareNextBatter(void);
 void wallBallStartRound(void);
-void wallBallTransitionToBatting(void);
+void wallBallTransitionToMinigameStart(void);
 void wallBallInitializeValues(void);
 void wallBallEmptyHook(void);
 void wallBallSituationSwitcher(void);

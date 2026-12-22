@@ -6,7 +6,6 @@
 #include "game/UnknownHomes_Game.h"
 #include "game/ball/collision_primitives.h"
 
-extern VecXZ base_MoundCoordinates[5];
 
 // .text:0x000B7E44 size:0xAC mapped:0x806F6ED8
 // 0 = not near the wall, 1/2 = past the near/far depth threshold. The thresholds grow toward

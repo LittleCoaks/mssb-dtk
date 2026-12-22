@@ -102,7 +102,7 @@ graphics:
     } else {
         graphicsFunction_nonMiniGame();
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-            practice_postGraphicsUpdate();
+            practice_updatePropModels();
         }
     }
     cameraControl();
@@ -241,7 +241,7 @@ void initGameState(void) {
     g_GameLogic.EventTriggers_EndOfGame = 0;
     g_GameLogic.exitingToMenu = 0;
     g_GameLogic.sceneID = SCENE_ID_0;
-    g_GameLogic.EventTriggers_GameHasStarted = 0;
+    g_GameLogic.gameStartBannerShownInd = 0;
     g_GameLogic._124 = 0;
     g_GameLogic.playersResetPending = 1;
     g_GameLogic.playersJustReset = 1;
@@ -362,7 +362,7 @@ void exitToMenuControl(void) {
         unregisterMatchHudObjects();
         resetGameStadiumStateOnExit();
         sound_resetVolume();
-        transitionToReplay();
+        stopStreamedMusic();
         g_GameLogic.framesOfExitingToMenu++;
         g_d_GameSettings._55 = 1;
         break;

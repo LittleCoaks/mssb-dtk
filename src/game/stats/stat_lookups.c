@@ -3,7 +3,6 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 
-extern f32 shopItemStatBoosts[12];
 
 // .text:0x0006D658 size:0x7C mapped:0x806AC6EC
 int calculateChemistry(int team, E(int, CHAR_ID) charIdA, E(int, CHAR_ID) charIdB) {

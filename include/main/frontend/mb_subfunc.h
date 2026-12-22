@@ -27,13 +27,18 @@ u8 setVariantsSelected(u8 port, u8 charID, u8 flag);
 void sortCharactersByCaptainChemistry(u8 team);
 void draftRandomDemoTeam(u8 team);
 void pickRandomDemoCaptains(void);
-BOOL fadeInStream(u32 frames, u32 target);
-BOOL fadeOutStream(u32 frames, u32 target);
+BOOL fadeInStream(u32 frames, u8 target);
+BOOL fadeOutStream(u32 frames, u8 target);
 void stopMenuStream(u8 index);
 void playStream(u8 streamId);
 void setupChallengeTeams(void);
 BOOL loadTestTextFile(void);
 void setCaptainLocInRoster(void);
 int findCharacterID(int charID);
+void pushTitleSoundGroup(void);
+extern E(s16, CHAR_ID) variantPairs[9][5];
+extern E(s8, CHAR_ID) recruitVariantGroups[10][5];
+extern u16 characterSelectedSounds[33];
+extern u16 menuSoundIDs[69];
 
 #endif // !__FRONTEND_MB_SUBFUNC_H_

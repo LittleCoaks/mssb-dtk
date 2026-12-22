@@ -10,7 +10,6 @@
 #include "Dolphin/GX/GXTransform.h"
 #include "C3/control/frustum.h"
 
-extern MenuWorkBuffer *menuWork;
 extern MenuCamera menuCamera;
 extern f32 wrapAngleRad(f32 arg0);
 extern void applyYScale14Over15(void *arg0, void *arg1);

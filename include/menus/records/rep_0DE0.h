@@ -42,9 +42,9 @@ extern Vec trophyFirstModelPrevPos;
 extern f32 trophyFirstModelHeading;
 extern f32 trophyFirstModelRotation[];
 extern TrophyCameraPose trophyCameraPoses[];
-extern Vec trophyModelPrevPos;
+extern Vec lastTrophyModelPos;
 extern f32 trophyModelRotation[];
-extern f32 trophyModelHeading;
+extern f32 lastTrophyModelHeading;
 extern u8 lbl_2_bss_B2A4;
 extern u8 trophyCameraMode;
 

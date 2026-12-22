@@ -22,11 +22,11 @@
 
 extern void restoreAnimationStructures(void);
 
-extern u8 us80893314[];
-extern u8 us80893310[];
+extern u8 g_PlayAnimState[];
+extern u8 g_PitcherAnimState[];
 extern u8 g_BatterAnimState[];
-extern u8 g_UnkThrowing_31ACC[];
-extern u8 g_UnkAnimation_31EAC[];
+extern u8 g_ThrowAnimState[];
+extern u8 g_FielderAnimSlots[];
 extern u8 g_RunnerAnimSlots[];
 
 // Common .bss owned by this TU (0x13748-0x31ACC). MWCC emits common symbols in
@@ -73,17 +73,17 @@ void replay_start(int alreadyReplayingInd) {
     memcpy(g_Runners, PLAY_START(runners), sizeof(g_Runners));
     memcpy(BatterStats_P1_P2, PLAY_START(batterStats), sizeof(BatterStats_P1_P2));
     memcpy(PitcherStats_P1_P2, PLAY_START(pitcherStats), sizeof(PitcherStats_P1_P2));
-    memcpy(us80893314, PLAY_START(us80893314), 6);
-    memcpy(us80893310, PLAY_START(us80893310), 4);
+    memcpy(g_PlayAnimState, PLAY_START(g_PlayAnimState), 6);
+    memcpy(g_PitcherAnimState, PLAY_START(g_PitcherAnimState), 4);
     memcpy(g_BatterAnimState, PLAY_START(batterAnim), 0xE);
-    memcpy(g_UnkThrowing_31ACC, PLAY_START(unkThrowing), 0x14);
-    memcpy(g_UnkAnimation_31EAC, PLAY_START(unkAnimation), 0x2F4);
+    memcpy(g_ThrowAnimState, PLAY_START(throwAnim), 0x14);
+    memcpy(g_FielderAnimSlots, PLAY_START(fielderAnimSlots), 0x2F4);
     memcpy(g_RunnerAnimSlots, PLAY_START(runnerAnimSlots), 0x80);
     g_Stats.replayInd = 1;
     g_Stats.playFrameCounter = 0;
     useReplayInputs();
     camera_resetForAtBat();
-    newAtBatPlaySound();
+    stopCrowdReactionSounds();
     g_MatchHudState[0xC8] = 0;
     restoreAnimationStructures();
     loadStadiumObjectsForReplay();
@@ -108,11 +108,11 @@ void replay_saveLiveState(void) {
     memcpy(g_ReplayCopies.runners, g_Runners, sizeof(g_Runners));
     memcpy(g_ReplayCopies.batterStats, BatterStats_P1_P2, sizeof(BatterStats_P1_P2));
     memcpy(g_ReplayCopies.pitcherStats, PitcherStats_P1_P2, sizeof(PitcherStats_P1_P2));
-    memcpy(g_ReplayCopies.us80893314, us80893314, 6);
-    memcpy(g_ReplayCopies.us80893310, us80893310, 4);
+    memcpy(g_ReplayCopies.g_PlayAnimState, g_PlayAnimState, 6);
+    memcpy(g_ReplayCopies.g_PitcherAnimState, g_PitcherAnimState, 4);
     memcpy(g_ReplayCopies.batterAnim, g_BatterAnimState, 0xE);
-    memcpy(g_ReplayCopies.unkThrowing, g_UnkThrowing_31ACC, 0x14);
-    memcpy(g_ReplayCopies.unkAnimation, g_UnkAnimation_31EAC, 0x2F4);
+    memcpy(g_ReplayCopies.throwAnim, g_ThrowAnimState, 0x14);
+    memcpy(g_ReplayCopies.fielderAnimSlots, g_FielderAnimSlots, 0x2F4);
     memcpy(g_ReplayCopies.runnerAnimSlots, g_RunnerAnimSlots, 0x80);
 }
 
@@ -168,11 +168,11 @@ void replaceGameStructs_postReplay(int resetCameraInd) {
     memcpy(g_Runners, g_ReplayCopies.runners, sizeof(g_Runners));
     memcpy(BatterStats_P1_P2, g_ReplayCopies.batterStats, sizeof(BatterStats_P1_P2));
     memcpy(PitcherStats_P1_P2, g_ReplayCopies.pitcherStats, sizeof(PitcherStats_P1_P2));
-    memcpy(us80893314, g_ReplayCopies.us80893314, 6);
-    memcpy(us80893310, g_ReplayCopies.us80893310, 4);
+    memcpy(g_PlayAnimState, g_ReplayCopies.g_PlayAnimState, 6);
+    memcpy(g_PitcherAnimState, g_ReplayCopies.g_PitcherAnimState, 4);
     memcpy(g_BatterAnimState, g_ReplayCopies.batterAnim, 0xE);
-    memcpy(g_UnkThrowing_31ACC, g_ReplayCopies.unkThrowing, 0x14);
-    memcpy(g_UnkAnimation_31EAC, g_ReplayCopies.unkAnimation, 0x2F4);
+    memcpy(g_ThrowAnimState, g_ReplayCopies.throwAnim, 0x14);
+    memcpy(g_FielderAnimSlots, g_ReplayCopies.fielderAnimSlots, 0x2F4);
     memcpy(g_RunnerAnimSlots, g_ReplayCopies.runnerAnimSlots, 0x80);
     if (g_Stats.replayReason != REPLAY_REASON_HOME_RUN && stats->replayReason != REPLAY_REASON_LONG_HOME_RUN) {
         camScript_stop();
@@ -184,11 +184,11 @@ void replaceGameStructs_postReplay(int resetCameraInd) {
     setScissorMode(1);
     sound_crowd_EffectsStruct.musicFadeState = 1;
     sound_crowd_EffectsStruct.musicFadeFrames = 1;
-    transitionToReplay();
-    sound_crowd_EffectsStruct.resumeStadiumMusic = 2;
+    stopStreamedMusic();
+    sound_crowd_EffectsStruct.stadiumMusicResumeFrames = 2;
     ballTrail_startFade(0);
     pauseAnimations();
-    pauseStateOnStadiums();
+    spawnStadiumAmbientParticles();
     restoreStadiumObjectsAfterReplay();
     if (replayVoiceIds[0] != 0) {
         sndFXKeyOff(replayVoiceIds[0]);
@@ -239,7 +239,7 @@ void determineIfReplayShouldPlay(void) {
     }
     if (ball->deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
         reason = REPLAY_REASON_HOME_RUN;
-        if (storedInningInfo.goAheadRunOccurrences != 0) {
+        if (storedInningInfo.walkOffInning != 0) {
             reason = REPLAY_REASON_WALK_OFF_HOME_RUN;
         }
         if (g_Ball.homeRunClassification == 1) {
@@ -272,7 +272,7 @@ void determineIfReplayShouldPlay(void) {
             } else if (g_Scores.scoreDifference <= 1 && g_Scores.inningPhase >= 3) { // BUG: never true, the test above has the same bound
                 reason = REPLAY_REASON_SAC_FLY;
             }
-            if (storedInningInfo.goAheadRunOccurrences != 0) {
+            if (storedInningInfo.walkOffInning != 0) {
                 reason = REPLAY_REASON_WALK_OFF_SAC_FLY;
             }
         }

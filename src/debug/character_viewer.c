@@ -3669,7 +3669,7 @@ void charView_setupModel(void) {
     s0->drawMode = 1;
     s0->charId = gCharViewScene.characters[0];
     s0->active = TRUE;
-    s0->shadowAlpha = 0xFF;
+    s0->alpha = 0xFF;
     hugeAnimStruct.actorTables[0]->entries[0].callback = charView_setActorLight;
     if (gHasHandFiles[gCharViewScene.characters[0]] != 0) {
         callDSInsertListObject((void *)hugeAnimStruct.actorTables[0]->entries[0].actor, s0->partBones[PART_LEFT_HAND]);
@@ -3984,7 +3984,7 @@ void charView_drawActors(ActorObjectTable *objs, Mtx cam) {
         if (o->actor != NULL) {
             o->actor->unk98 = 0xFF;
             if (objs->entries[i].applyControl != 0) {
-                u8 level = a->shadowAlpha;
+                u8 level = a->alpha;
                 if (lastLevel != level) {
                     lastLevel = level;
                     if (0xFF - level != 0) {

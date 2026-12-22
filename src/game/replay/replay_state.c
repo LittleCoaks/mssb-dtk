@@ -16,14 +16,14 @@
 
 // Common .bss owned by this TU (0x31ACC-0x3223C), defined last-to-first since
 // MWCC emits common symbols in reverse order. mwld inflates the first one
-// (g_UnkThrowing_31ACC) to the whole group's size (0x3E0). 0x50 is what links:
+// (g_ThrowAnimState) to the whole group's size (0x3E0). 0x50 is what links:
 // with 0x58 (0x3E0 minus the others) mwld sized the group 8 bytes too big.
-u8 us80893314[8];
-u8 us80893310[4];
+u8 g_PlayAnimState[8];
+u8 g_PitcherAnimState[4];
 u8 g_BatterAnimState[0x10];
 u8 g_RunnerAnimSlots[0x80];
-u8 g_UnkAnimation_31EAC[0x2F4];
-u8 g_UnkThrowing_31ACC[0x50];
+u8 g_FielderAnimSlots[0x2F4];
+u8 g_ThrowAnimState[0x50];
 extern SceneChangeState sceneTransition;
 
 #define BATTER_ANIM_OBJ ((AnimObject*)hugeAnimStruct.objects[9])
@@ -45,8 +45,8 @@ void replay_update(void) {
         if (stats->playFrameCounter == 9) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
         }
-        if (stats->playFrameCounter + 1 >= stats->recordedFrames && stats->_003A != 0) {
-            stats->_003A = 2;
+        if (stats->playFrameCounter + 1 >= stats->recordedFrames && stats->always0_loopReplayInd != 0) {
+            stats->always0_loopReplayInd = 2;
             stats->replayPending = 0xFF;
             replay_start(0);
             stats->replayPending = 3;
@@ -162,34 +162,34 @@ void initializeReplayState(void) {
     memcpy(PLAY_START(runners), g_Runners, sizeof(g_Runners));
     memcpy(PLAY_START(batterStats), BatterStats_P1_P2, sizeof(BatterStats_P1_P2));
     memcpy(PLAY_START(pitcherStats), PitcherStats_P1_P2, sizeof(PitcherStats_P1_P2));
-    memcpy(PLAY_START(us80893314), us80893314, 6);
-    memcpy(PLAY_START(us80893310), us80893310, 4);
+    memcpy(PLAY_START(g_PlayAnimState), g_PlayAnimState, 6);
+    memcpy(PLAY_START(g_PitcherAnimState), g_PitcherAnimState, 4);
     memcpy(PLAY_START(batterAnim), g_BatterAnimState, 0xE);
-    memcpy(PLAY_START(unkThrowing), g_UnkThrowing_31ACC, 0x14);
-    memcpy(PLAY_START(unkAnimation), g_UnkAnimation_31EAC, 0x2F4);
+    memcpy(PLAY_START(throwAnim), g_ThrowAnimState, 0x14);
+    memcpy(PLAY_START(fielderAnimSlots), g_FielderAnimSlots, 0x2F4);
     memcpy(PLAY_START(runnerAnimSlots), g_RunnerAnimSlots, 0x80);
     g_Stats.playFrameCounter = 0;
     g_Stats.atBatPitchThrown = 1;
     g_Stats.replayPending = 0;
-    g_Stats._003B = 0;
+    g_Stats.unused_playEndHandledInd = 0;
     g_Stats.replayReason = REPLAY_REASON_NONE;
     g_Stats.replayArg = 0;
-    g_Stats._003E = 1;
-    g_Stats._003A = 0;
+    g_Stats.replayScenesEnabled = 1;
+    g_Stats.always0_loopReplayInd = 0;
     g_Stats.prevAtBatResult = 0;
     g_Stats.replayPort[0] = g_GameLogic.teamPort[0];
     g_Stats.replayPort[1] = g_GameLogic.teamPort[1];
     recordReplayInputs_init();
     copyAnimationStructures();
     if (BATTER_ANIM_OBJ != NULL) {
-        g_Stats._0034 = BATTER_ANIM_OBJ->framesLeft;
+        g_Stats.batterAnimFramesLeft = BATTER_ANIM_OBJ->framesLeft;
     }
     saveStadiumObjectsForReplay();
     camera_resetPlayMarks();
 }
 
 // .text:0x0007CE90 size:0xF8 mapped:0x806BBF24
-void lastPlayStats(void) {
+void recordPlayStatsForReplay(void) {
     if (g_Stats.atBatPitchThrown == 0) {
         return;
     }

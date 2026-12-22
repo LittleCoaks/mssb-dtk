@@ -1,5 +1,9 @@
 #include "menus/options/options_screen.h"
 #include "menus/system/menu_screen.h"
+#include "menus/system/menu_work_buffer.h"
+#include "menus/character_select/css_work.h"
+
+extern MenuCursors menuCursors;
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_options_screen
 #include "header_rep_data.h"
@@ -14,6 +18,8 @@
 #include "main/frontend/process_code_update.h"
 #include "C3/geoPalette/DisplayObject.h"
 #include "main/system/system_state.h"
+#include "main/mcard/mcard_message_box.h"
+#include "main/mcard/mcard_scene.h"
 
 enum {
 #if VERSION >= VERSION_US
@@ -33,7 +39,7 @@ enum {
 #endif
 };
 
-DebugMenuText optionsScreenDebugMenuText = {
+DebugMenuText debugMenuText_optionsScreen = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -54,11 +60,8 @@ char optionsScreenLabels[8][0x20] = {
 
 OptionsState optionsWork;
 extern u8 menuFxVolumes[0x10];
-extern u8 cardCheck[0x5C];
 extern SceneChangeState sceneTransition;
 extern GameSetUpStep gameSetUpStep;
-extern u8 menuNumber[0x28];
-extern int menuCursors[0x16];
 
 void saveSoundSettings(void);
 void setSoundOutputMode(int mode);
@@ -93,8 +96,8 @@ void optionsScreen(void) {
 #endif
     case OPTIONS_SCREEN_SETUP:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        menuCursors[US_JP(2, 3)] = 0;
-        menuCursors[US_JP(3, 4)] = 0;
+        menuCursors.options[0] = 0;
+        menuCursors.options[1] = 0;
         options_openUI();
         updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_OPEN);
         optionsWork.prevCursor = 0;
@@ -116,7 +119,7 @@ void optionsScreen(void) {
         break;
     case OPTIONS_SCREEN_SAVE:
         options_saveSettings();
-        startMemoryCardTask(0, 0, 0, 0, 1, 4, 1, 0, 4);
+        startMemoryCardTask(0, 0, 0, 0, 1, MCARD_OPERATION_SAVE_OPTIONS, 1, 0, MCARD_DIALOG_OPTIONS);
         currentDrawingItem->state = 0;
         optionsWork.screen = OPTIONS_SCREEN_SAVE_WAIT;
         break;
@@ -125,8 +128,8 @@ void optionsScreen(void) {
 
         if (result != 0) {
             switch (result) {
-            case 1:
-            case 0xB:
+            case MCARD_RESULT_OK:
+            case MCARD_RESULT_DECLINED:
                 updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_CLOSE);
                 optionsWork.screen = OPTIONS_SCREEN_EXIT;
                 break;
@@ -141,7 +144,7 @@ void optionsScreen(void) {
         if (gameSetUpStep.preventCursorMovement[0] == 0) {
             optionsWork.closeOverlay = TRUE;
             optionsWork.screen = US_JP(OPTIONS_SCREEN_ENTER, OPTIONS_SCREEN_SETUP);
-            menuNumber[0x26] = 1;
+            menuNumber.removeNow = 1;
             changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         }
         break;
@@ -174,7 +177,7 @@ void options_handleInput(u8 port) {
             optionsWork.editing = FALSE;
             updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_TOGGLE_EDIT);
             options_revertSettings();
-        } else if (cardCheck[0x47] != 0) {
+        } else if (cardCheck.cardDeclined != 0) {
             options_saveSettings();
             updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_CLOSE);
             optionsWork.screen = OPTIONS_SCREEN_EXIT;
@@ -365,7 +368,7 @@ void options_saveSettings(void) {
 }
 
 // .text:0x000194BC size:0x2C mapped:0x80658550
-void fn_2_194BC(ActorObjectEntry *entry) {
+void options_setActorLight(ActorObjectEntry *entry) {
     if (entry->drawArgs[0] != 0) {
         setLITLightPtr((void *)entry->drawArgs[0]);
     }

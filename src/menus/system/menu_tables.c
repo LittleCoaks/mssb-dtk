@@ -8,6 +8,7 @@
 #include "main/text/text.h"
 #include "menus/challenge/challenge_window_ui.h"
 #include "menus/challenge/challenge_save_select.h"
+#include "menus/challenge/challenge_work.h"
 #include "menus/character_select/css_work.h"
 #include "Dolphin/GX/GXPixel.h"
 #include "main/ui/File_0x80035838.h"
@@ -19,17 +20,15 @@
 #include "menus/system/yd_step.h"
 #include "main/ui/scene_transition.h"
 #include "main/frontend/menu_header.h"
+#include "main/mcard/mcard_message_box.h"
+
+extern MenuCursors menuCursors;
 
 // Local prototypes and externs for symbols owned by other units.
 extern menuControlStruct *menuControlVariables;
-extern MenuWorkBuffer *menuWork;
 extern u8 saveSelectState[];
 extern u8 challengeMapTexturesFileDescriptor[];
 extern u8 skyPanoramaFileDescriptorChallengeMap[];
-extern u8 cardCheck[];
-extern MenuCursors menuCursors;
-extern u8 menuNumber[];
-extern MenuScreenInfo menuHeaderScreens[];
 static u8 dictionaryDebugDrawEnabled[0x358];
 
 // Common .bss owned by this TU (0x33FB4C-0x33FBF0), emitted in reverse
@@ -37,7 +36,7 @@ static u8 dictionaryDebugDrawEnabled[0x358];
 // two are one object's; challenge_save_select.c reads them but cannot be the owner,
 // since -common on would also make its saveSelectState (read here) common.
 SaveSelectWork saveSelectWork;
-u8 saveSelectMessageBox[0x5C]; // a MessageBoxOwner
+MessageBoxOwner saveSelectMessageBox;
 
 void saveSelect_update(void);
 void freeUIContainer(int arg0);
@@ -56,16 +55,14 @@ void addSceneElements(void *item, const void *data);
 void removeSceneElements(void *item);
 void detachSceneText(void *item);
 
-extern SmallMenuTable *smallMenuTable;
-extern LargeMenuTable *largeMenuTable;
 
 // .text:0x00054890 size:0x124 mapped:0x80693924
 void dictionary_openUI(void) {
     MenuTableTask *item;
 
-    menuNumber[0] = MENU_HEADER_DICTIONARY;
-    menuNumber[9] = menuNumber[8];
-    menuNumber[8] = menuHeaderScreens[MENU_HEADER_DICTIONARY].label;
+    menuNumber.screen = MENU_HEADER_DICTIONARY;
+    menuNumber.prevLabel = menuNumber.label;
+    menuNumber.label = menuHeaderScreens[MENU_HEADER_DICTIONARY].label;
     insertSceneTask(initMenuHeaderScene, 0);
     item = (MenuTableTask *)insertSceneTask(dictionary_updateUITask, 0);
     item->state = 0;
@@ -469,17 +466,17 @@ void challengeSaveSelectScreen(void) {
             } else {
                 saveSelectWork.loadState = SAVE_SELECT_START;
             }
-            if (g_MenuControl.sceneMode == 0xA && cardCheck[0x47] != 0) {
+            if (g_MenuControl.sceneMode == CHALLENGE_SCENE_SAVE_AFTER_ENDING && cardCheck.cardDeclined != 0) {
                 changeScene(SCENE_TRANSITION_RANDOM_IN, 6);
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
                 freeUIContainer(8);
-                g_MenuControl.sceneMode = 9;
+                g_MenuControl.sceneMode = CHALLENGE_SCENE_SAVE_AND_QUIT;
                 g_MenuControl.sceneState = 0;
                 changeMenuScreen(MENU_SCREEN_MAIN_MENU);
                 saveSelectWork.loadState = SAVE_SELECT_LOAD_MAP;
                 menuCursors.challengeSaveFile = 0;
                 *(s16 *)saveSelectState = 0;
-                cardCheck[0x52] = 0;
+                cardCheck.menuContext = 0;
             }
         }
         break;

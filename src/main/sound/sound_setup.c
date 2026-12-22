@@ -14,6 +14,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "game/match_setup/match_loading.h"
 #include "main/file/assets.h"
+#include "main/file/hand_item_queue.h"
 
 // 0x800211F0-0x80021AA0: the sound-setup translation unit, one unit by its .data
 // order (docs/splits.md, 2026-11-21): the former File_0x80021308.c,
@@ -102,27 +103,7 @@ u8 unused_sndMarkerBuffer[0x4000];
 u8 sndHeapBuffer[0x40000];
 void* sndHeapCursor;
 
-/* Header of a loaded audio group file: four offsets (relocated to pointers once loaded)
- * that sndPushGroup takes. */
-typedef struct AudioGroupHeader {
-    /* 0x00 */ void* projectData;
-    /* 0x04 */ u32 _04;
-    /* 0x08 */ void* sampleDir;
-    /* 0x0C */ u32 _0C;
-    /* 0x10 */ void* pool;
-    /* 0x14 */ u32 _14;
-    /* 0x18 */ void* samples;
-} AudioGroupHeader;
-
-/* Request handed to queueFileLoad (the ARAM load queue) for one audio group file. */
-typedef struct AudioGroupRequest {
-    /* 0x00 */ u32 fileIndex;
-    /* 0x04 */ void (*onLoaded)(struct AudioGroupRequest*);
-    /* 0x08 */ u8* status; // u16 at +0x10 is set to 1 when the file is ready
-} AudioGroupRequest;
-
 extern u32 sndPushGroup(void* prjData, s32 groupId, void* samples, void* sdir, void* pool);
-extern BOOL queueFileLoad(void* src, void* dest, s32 kind, u32 param, void (*callback)(void*, void*, void*), void* key);
 
 static inline void relocateAudioGroup(AudioGroupHeader* h) {
     h->projectData = (u8*)h->projectData + (u32)h;
@@ -234,8 +215,8 @@ BOOL pushCommonSoundGroup(void) {
 void onAudioGroupLoaded(void* src, void* dest, AudioGroupRequest* request);
 
 void requestAudioGroupLoad(AudioGroupRequest* request) {
-    *(u16*)(request->status + 0x10) = 0;
-    queueFileLoad(&audioFileTable[request->fileIndex], NULL, 1, 0, (void (*)(void*, void*, void*))onAudioGroupLoaded, request);
+    request->task->state = 0;
+    queueFileLoad(&audioFileTable[request->fileIndex], NULL, 1, 0, (HandItemCallback)onAudioGroupLoaded, (u32)request);
 }
 
 void onAudioGroupLoaded(void* src, void* dest, AudioGroupRequest* request) {
@@ -245,7 +226,7 @@ void onAudioGroupLoaded(void* src, void* dest, AudioGroupRequest* request) {
     relocateAudioGroup(*slot);
     request->onLoaded(request);
     resizeMemoryBlock(*slot, (u8*)(*slot)->samples - (u8*)*slot);
-    *(u16*)(request->status + 0x10) = 1;
+    request->task->state = 1;
 }
 
 /* The scene task that loads one audio group file and pushes its sound groups. */

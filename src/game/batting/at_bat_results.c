@@ -243,13 +243,13 @@ void shuffleU8Array(u8* values, int count, BOOL useGameRandom) {
 void initializeInningTrackers(void) {
     storedInningInfo.inningOfFirstRun = 0;
     storedInningInfo.inningOfLastTie = 0;
-    storedInningInfo.comebackCounter = 0;
+    storedInningInfo.timesTied = 0;
     storedInningInfo.inningOfComeback = 0;
-    storedInningInfo.comebackCounter2 = 0;
-    storedInningInfo.inningOfLeadTakenBack = 0;
-    storedInningInfo.leadsTakenBack = 0;
+    storedInningInfo.comebackCount = 0;
+    storedInningInfo.inningOfTieBroken = 0;
+    storedInningInfo.tiesBroken = 0;
     storedInningInfo.inningOfGoAheadRun = 0;
-    storedInningInfo.goAheadRunOccurrences = 0;
+    storedInningInfo.walkOffInning = 0;
 }
 
 // .text:0x0009DB5C size:0x88 mapped:0x806DCBF0

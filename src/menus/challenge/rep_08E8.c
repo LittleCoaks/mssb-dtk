@@ -27,13 +27,13 @@
 #include "static/menu_control.h"
 #include "menus/system/menu_camera.h"
 #include "main/graphics/graphic.h"
+#include "menus/system/menu_work_buffer.h"
+#include "menus/challenge/challenge_work.h"
 
-#define HUGE_ANIM_OBJECT_T MapModel
+#define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
 #include "menus/challenge/challenge_tables.h"
 
-extern ChallengeState *challengeState;
-extern MenuWorkBuffer *menuWork;
 extern u8 drawBufferIndex;
 extern AssetLoadInstructions CharacterCaptainSelectModelFiles_text42BE8[];
 extern DrawCallbackNode menuDebugGridCallbacks[2];
@@ -49,10 +49,9 @@ extern Vec menuPreviewRotation;
 extern Vec menuPreviewPrevPos;
 extern Vec menuActorScale;
 extern Vec menuActorScaleUnbounded;
-extern MenuControl *menuControlPtr;
 s32 playMenuSound(s32 arg);
 extern u32 g_MemoryStack[];
-s32 loadMinigameCharacter(s32 character, s32 item);
+s32 loadPoolCharacter(s32 character, s32 item);
 void menuCamera_snapToPreset(void);
 void removeCurrentDrawingItem(void);
 void advanceMorphTrack(void *state);
@@ -843,7 +842,7 @@ void transformMenuModelLights(void) {
 
 // .text:0x00048D08 size:0x4C mapped:0x80687D9C
 void menuPreview_resetTransform(void) {
-    MapModel *player = &hugeAnimStruct.poolObjects[menuWork->previewSlot];
+    CharacterModel *player = &hugeAnimStruct.poolObjects[menuWork->previewSlot];
 
     player->pos.x = 0.0f;
     player->pos.y = 0.0f;
@@ -857,7 +856,7 @@ void menuPreview_resetTransform(void) {
 void menuPreview_updateFacing(void) {
     Vec pos;
     Vec delta;
-    MapModel *player = &hugeAnimStruct.poolObjects[menuWork->previewSlot];
+    CharacterModel *player = &hugeAnimStruct.poolObjects[menuWork->previewSlot];
 
     memcpy(&pos, &player->pos, sizeof(Vec));
     PSVECSubtract(&pos, &menuPreviewPrevPos, &delta);
@@ -879,7 +878,7 @@ void menuPreview_updateFacing(void) {
 void menuPreview_moveWithStick(void) {
     Vec pos;
     Vec delta;
-    MapModel *player = &hugeAnimStruct.poolObjects[menuWork->previewSlot];
+    CharacterModel *player = &hugeAnimStruct.poolObjects[menuWork->previewSlot];
 
     memcpy(&pos, &player->pos, sizeof(Vec));
     PSVECSubtract(&pos, &menuPreviewStickPrevPos, &delta);
@@ -967,7 +966,7 @@ void menuPreview_loadCharacterTask(void) {
         previewLoadState = 1;
         break;
     case 1:
-        if (loadMinigameCharacter(character, task->arg) != 0) {
+        if (loadPoolCharacter(character, task->arg) != 0) {
             menuWork->previewSlot = task->arg;
             menuPreview_resetTransform();
             previewLoadState = 0;
@@ -1030,7 +1029,7 @@ static inline void updateHandAnim(MorphEffect *hand, ActorObjectEntry *model) {
 void updateMenuSceneActors(void) {
     Mtx44 proj;
     Vec scale;
-    MapModel *model;
+    CharacterModel *model;
     s32 i;
     ActorObjectEntry *entry;
     f32 speed;
@@ -1045,7 +1044,7 @@ void updateMenuSceneActors(void) {
     for (i = 0; i < menuWork->actorCount; i++) {
         model = &hugeAnimStruct.poolObjects[i];
         entry = &hugeAnimStruct.actorTables[0]->entries[i];
-        entry->applyControl = model->isVisible & 1;
+        entry->applyControl = model->drawMode & 1;
         CTRLSetTranslation(&entry->control, model->pos.x, model->pos.y, model->pos.z);
         CTRLSetRotation(&entry->control, toDegrees * model->rotation.x, toDegrees * model->rotation.y,
                         toDegrees * model->rotation.z);
@@ -1065,12 +1064,12 @@ void updateMenuSceneActors(void) {
         entry->speed = speed;
         entry->speedPending = TRUE;
 
-        if (model->animState != NULL && model->animState->parts[0].effect.header != NULL &&
-            model->animState->parts[1].effect.header != NULL && model->animState->active) {
-            updateHandAnim(&model->animState->parts[0].effect,
-                           &((ActorObjectTable *)hugeAnimStruct._013C)->entries[model->animState->parts[0].slot]);
-            updateHandAnim(&model->animState->parts[1].effect,
-                           &((ActorObjectTable *)hugeAnimStruct._013C)->entries[model->animState->parts[1].slot]);
+        if (model->handItems != NULL && model->handItems->blocks[0].effect.header != NULL &&
+            model->handItems->blocks[1].effect.header != NULL && model->handItems->ready) {
+            updateHandAnim(&model->handItems->blocks[0].effect,
+                           &((ActorObjectTable *)hugeAnimStruct._013C)->entries[model->handItems->blocks[0].slot]);
+            updateHandAnim(&model->handItems->blocks[1].effect,
+                           &((ActorObjectTable *)hugeAnimStruct._013C)->entries[model->handItems->blocks[1].slot]);
         }
     }
     updateMenuActorModels(hugeAnimStruct.actorTables[0]);
@@ -1084,7 +1083,7 @@ void updateMenuActorModels(ActorObjectTable *table) {
     u16 k;
     Mtx mtx;
     ActorObjectEntry *entry;
-    MapModel *model;
+    CharacterModel *model;
     u8 boneFlag;
 
     if (hugeAnimStructPtr->_307A == 3) {
@@ -1092,7 +1091,7 @@ void updateMenuActorModels(ActorObjectTable *table) {
     }
     for (i = 0; i < table->count; i++) {
         model = hugeAnimStruct.objectPtrs[i];
-        if (model != NULL && model->isVisible) {
+        if (model != NULL && model->drawMode) {
             entry = getAnimObjectActor(model);
             if (entry->actor != NULL) {
                 if (entry->animPending) {
@@ -1146,10 +1145,10 @@ void initMenuPreviewSlots(void) {
     allocHandItemSets(4);
     hugeAnimStruct._013C = initHandItemActorBuffers();
     for (i = 0; i < 4; i++) {
-        hugeAnimStruct.poolObjects[i].slotIndex = i;
+        hugeAnimStruct.poolObjects[i].actorSlot = i;
         hugeAnimStruct.objectPtrs[i] = NULL;
         hugeAnimStruct.slotOwner[i] = -1;
-        hugeAnimStruct.poolObjects[i]._257 = -1;
+        hugeAnimStruct.poolObjects[i].player = -1;
     }
     for (i = 0; i < 9; i++) {
         ((s8 *)&hugeAnimStruct._2D7A[5])[i] = -1;
@@ -1179,7 +1178,7 @@ void allocMenuModelData(void) {
     hugeAnimStruct.modelData = pool;
     next = pool;
     for (i = 0; i < 4; i++) {
-        hugeAnimStruct.poolObjects[i].archive = (u32 *)next;
+        hugeAnimStruct.poolObjects[i].modelData = next;
         next += maxSize;
     }
 }

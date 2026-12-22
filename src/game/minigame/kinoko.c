@@ -151,7 +151,7 @@ void gardenSFXRelated(u8 alt) {
         } else {
             vol = stadiumHazardSoundMix[stadiumID * 0x1E + mode * 2];
         }
-        voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + mode, vol, 0x3F, 0);
+        voice = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + mode, vol, 0x3F, 0);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             ctrlValue = toyFieldHazardSoundMix[mode * 2 + 1];
         } else {

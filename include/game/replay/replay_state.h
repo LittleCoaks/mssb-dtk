@@ -34,11 +34,11 @@ typedef struct PlaySnapshot {
     /*0x2270*/ g_RunningLogic_s runningLogic;
     /*0x2290*/ InMemFielder fielders[9];
     /*0x3838*/ InMemRunnerType runners[4];
-    /*0x3D88*/ u8 us80893314[6];
-    /*0x3D8E*/ u8 us80893310[4];
+    /*0x3D88*/ u8 g_PlayAnimState[6];
+    /*0x3D8E*/ u8 g_PitcherAnimState[4];
     /*0x3D92*/ u8 batterAnim[0xE];
-    /*0x3DA0*/ u8 unkThrowing[0x14];
-    /*0x3DB4*/ u8 unkAnimation[0x2F4];
+    /*0x3DA0*/ u8 throwAnim[0x14];
+    /*0x3DB4*/ u8 fielderAnimSlots[0x2F4];
     /*0x40A8*/ u8 runnerAnimSlots[0x80];
     /*0x4128*/ StatisticsBatter batterStats[2][9];
     /*0x43D4*/ StatisticsPitcher pitcherStats[2][9];
@@ -50,7 +50,7 @@ typedef struct PlaySnapshot {
 
 extern ReplayFrame g_ReplayLogic[REPLAY_MAX_FRAMES];
 
-void lastPlayStats(void);
+void recordPlayStatsForReplay(void);
 void initializeReplayState(void);
 void recordReplayInputs_init(void);
 void recordReplayInputs(void);

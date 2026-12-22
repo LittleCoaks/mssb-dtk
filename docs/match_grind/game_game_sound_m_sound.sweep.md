@@ -4,16 +4,16 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## processSoundReplayQueue (2026-12-10): no improvement
+## processStreamCommandQueue (2026-12-10): no improvement
 baseline: 99.82% [REG:gv]
-  [sweep 56ce88c8] decl: swap declarations `SoundReplayQueue* queue...` / `u8* bytes = (u8*)curren...` -> 99.82% (same)
+  [sweep 56ce88c8] decl: swap declarations `StreamCommandQueue* queue...` / `u8* bytes = (u8*)curren...` -> 99.82% (same)
   [sweep 38a7491c] decl: swap declarations `u8* bytes = (u8*)curren...` / `u8 tail;` -> 99.82% (same)
   [sweep 638dfc97] decl: swap declarations `u8 tail;` / `u8 streamId;` -> 99.82% (same)
   [sweep 7d7a441d] decl: swap declarations `u8 streamId;` / `u8 nextTail;` -> 99.51% (worse)
   [sweep 4c757424] decl: swap declarations `u8 nextTail;` / `int vol;` -> 99.82% (same)
   [sweep db40b181] decl: swap declarations `int vol;` / `int cmdIdx;` -> 99.82% (same)
   [sweep be70ab33] decl: reverse all declarations -> 99.51% (worse)
-  [sweep 21da75fe] decl: move `SoundReplayQueue* queue...` last -> 99.82% (same)
+  [sweep 21da75fe] decl: move `StreamCommandQueue* queue...` last -> 99.82% (same)
   [sweep 1cfd6186] decl: move `u8* bytes = (u8*)curren...` last -> 99.82% (same)
   [sweep 06f4bbd5] decl: move `u8 tail;` first -> 99.82% (same)
   [sweep 981cf824] decl: move `u8 tail;` last -> 99.82% (same)

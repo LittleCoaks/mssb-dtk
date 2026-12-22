@@ -212,7 +212,7 @@ between link-order neighbours can move; each moved function was already
 | `determineIfReplayShouldPlay`, `fn_3_7C190`, `checkReplaySkipButton` (`0x7BC20`) + `.data 0x8110` jump table | `stat_tracking` -> `replay_inputs` | replay trigger; the jump table is its switch |
 | `fn_3_910F4`, `fn_3_911A8` (`0x910F4`) | `sound_bank_loading` (then `character_loading`) -> `outs_indicator` | outs-lamp update, installed as the per-frame func by `fn_3_912B4` |
 | `matchHudDrawingControl` (`0x9C578`) | `run_scoring` -> `hud_gauges` | only registers `hud_gauges`' own draw functions |
-| `parkPlant_setupShadowTev`, `parkPlant_drawShadows` (`0xE1C60`) | `minigame_fielder_anim` -> `sta_c3` | only data is `sta_c3`'s `parkPlantData` |
+| `parkPlant_setupShadowTev`, `parkPlant_drawShadows` (`0xE1C60`) | `minigame_fielder_anim` -> `sta_c3` | only data is `sta_c3`'s `plantPlacements` |
 | `camScript_loadMotionFile`, `camScript_allocMotionBuffers` (`0x106DFC`) | `minigame_framework` -> `camera_script` | camera-script heap and its data file (`cameraDataFileDescriptor`) |
 
 Considered and **rejected** because the data says otherwise: the charge-glow
@@ -416,7 +416,7 @@ is unchanged.
   still unsplit.
 - **`resetFielderSplashState`, `handleBallRollInWater`,
   `spawnScaledWaterSplash`** (`0x80063958-0x80064534`) sit in front of `mb_subfunc`.
-  They share `.sbss 0x803CBD0C` with `updateFielderSplash` and `spawnImpactFlare`/`C60`/`D94`
+  They share `.sbss 0x803CBD0C` with `updateFielderSplash` and `spawnFlareBurstAtPos`/`C60`/`D94`
   and read the small `.data` tables `0x80108D30-0x80108DB8`; they are
   field-terrain effects with no Challenge links. Left as they are.
 - **Challenge menu functions** (`0x80056AE4-0x80059B38`: `drawStarProgressionMenu`,
@@ -1238,13 +1238,13 @@ string plus the `.data`, `.bss` and `.sbss` layout.
 
 | section | range | was |
 |---|---|---|
-| `.text` | `0x8003AE64-0x80040FE0` | `File_0x8003c00c` (`memoryCardTask`) and the unowned `saveBackupTransferDone`, `fn_8003AE70`, `unused_loadSaveTask`, `writeSaveTask`, `fn_8003BB90`, `startMemoryCardTask`, `unused_loadSaveSlotTask`, `startMemoryCardCheck`, `memoryCardCheckTask`, `checkCardTask`, `readSaveTask` |
+| `.text` | `0x8003AE64-0x80040FE0` | `File_0x8003c00c` (`memoryCardTask`) and the unowned `clearSaveBackupBusy`, `fn_8003AE70`, `unused_loadSaveTask`, `writeSaveTask`, `fn_8003BB90`, `startMemoryCardTask`, `unused_loadSaveSlotTask`, `startMemoryCardCheck`, `memoryCardCheckTask`, `checkCardTask`, `readSaveTask` |
 | `extab` / `extabindex` | `0x80005F60-0x80005FB0` / `0x80007A70-0x80007AE8` | the entries from `unused_loadSaveTask` to `readSaveTask` |
 | `.rodata` | `0x800E6910-0x800E6920` | unowned (`"MarioBaseball"`) |
 | `.data` | `0x800F7B00-0x800FB3F8` | unowned: `lbl_800F7B00` (0x32A0) and 25 jump tables |
 | `.bss` | `0x802D4AC0-0x802E4B00` | unowned (`saveBackupRequest`, `cardSerials`, `lbl_802D4B00`) |
 | `.sdata` | `0x803CB830-0x803CB838` | unowned (`memoryCardTask`) |
-| `.sbss` | `0x803CBCB8-0x803CBCC0` | unowned (`saveBackupTransferDone` + `memoryCardTask`, `memoryCardTask`) |
+| `.sbss` | `0x803CBCB8-0x803CBCC0` | unowned (`clearSaveBackupBusy` + `memoryCardTask`, `memoryCardTask`) |
 
 - **One string literal.** `"MarioBaseball"` (`.rodata 0x800E6910`, the card file
   name) is read by `writeSaveTask`, `memoryCardTask`, `memoryCardCheckTask`,
@@ -1264,8 +1264,8 @@ string plus the `.data`, `.bss` and `.sbss` layout.
   `lbl_802D4B00` (`fn_8003AE70` and six others), directly after
   `File_0x8003a688`'s `lbl_802D3D80`. In `.sbss`, `File_0x8003a688`'s
   `setupFlatShadowTev` shares `shadowGreyLevel` with `getShadowGreyLevel`/`setShadowGreyLevel`, and the
-  next object, `saveBackupBusy`, is shared by `saveBackupTransferDone` and
-  `memoryCardTask`. So the unit starts at `saveBackupTransferDone`; `getShadowGreyLevel` and
+  next object, `saveBackupBusy`, is shared by `clearSaveBackupBusy` and
+  `memoryCardTask`. So the unit starts at `clearSaveBackupBusy`; `getShadowGreyLevel` and
   `setShadowGreyLevel` stay unowned (they belong with `File_0x8003a688`, which this pass
   does not change).
 - **Not included:** `0x80040FE0-0x8004207C` (`fn_80040FE0` ... `fillChallengeOpponentRoster`)
@@ -1536,8 +1536,8 @@ contradictory `0x8004AC00` region), `Musyx/hardware.c`'s `.sdata2`
 
 | unit | sections | was | evidence |
 |---|---|---|---|
-| `sound/menu_sound.c` (`NonMatching`) | `.text 0x80062764-0x80062948`, `extab 0x80006398-0x800063D8`, `extabindex 0x800080C4-0x80008124`, `.data 0x80108B18-0x80108B90` | `File_0x800628d4` (`playPlayerSelectedSound`, `Matching`) + `fn_80062764`, `fn_80062794`, `pushDictionaryAudioGroup`, `pushChallengeSoundGroup`, `onMenuSoundGroupLoaded`, `pushMenuSoundGroup`, `fn_80062890` | the `.data` run after `team_management_screens.c`'s (`0x80108B18`) is `menuVoiceVolumes` (`playPlayerSelectedSound`), `menuSoundVolumes` (`fn_80062890`), `menuSoundGroupRequest` (`fn_80062764`): the reverse of their readers' order, with no 8-aligned break before `0x80108B90`, so one TU holds all three readers and the sound helpers between them |
-| `effects/terrain_effects.c` (`NonMatching`) | `.text 0x80062BE4-0x80062F38`, `extab 0x800063E8-0x80006410`, `extabindex 0x8000813C-0x80008178`, `.data 0x80108B90-0x80108D30`, `.sdata2 0x803CC8D0-0x803CC8D8` | `spawnImpactFlare`, `spawnPitchingMachineFlash`, `flareBurstEffect`, `spawnActorFlareBurst`, `runCharacterAnimEffect`, `setShyGuyMirrorBones` | the rest of that `.data` run, up to the 4-byte hole at `0x80108D2C`, is read only by this code: `flareBurstParams` (`spawnImpactFlare`, `flareBurstEffect`, `spawnActorFlareBurst`), `flareBurstBones` (`flareBurstEffect`, `spawnActorFlareBurst`), `characterAnimEffectTypes` (`runCharacterAnimEffect`) and `setShyGuyMirrorBones`'s jump table last; `flareBurstEffect`'s `0.5f` is the 8-byte pool between `graphics/camera_projection`'s and `model/bone_matrix`'s. `magikoopaMirrorBoneCallback`/`setMagikoopaMirrorCallback` (no data) stay unowned: they may open `model/bone_matrix`'s TU |
+| `sound/menu_sound.c` (`NonMatching`) | `.text 0x80062764-0x80062948`, `extab 0x80006398-0x800063D8`, `extabindex 0x800080C4-0x80008124`, `.data 0x80108B18-0x80108B90` | `File_0x800628d4` (`playPlayerSelectedSound`, `Matching`) + `fn_80062764`, `fn_80062794`, `pushDictionaryAudioGroup`, `pushChallengeSoundGroup`, `pushMenuSoundGroupWhenLoaded`, `pushMenuSoundGroup`, `fn_80062890` | the `.data` run after `team_management_screens.c`'s (`0x80108B18`) is `menuVoiceVolumes` (`playPlayerSelectedSound`), `menuSoundVolumes` (`fn_80062890`), `menuSoundGroupRequest` (`fn_80062764`): the reverse of their readers' order, with no 8-aligned break before `0x80108B90`, so one TU holds all three readers and the sound helpers between them |
+| `effects/terrain_effects.c` (`NonMatching`) | `.text 0x80062BE4-0x80062F38`, `extab 0x800063E8-0x80006410`, `extabindex 0x8000813C-0x80008178`, `.data 0x80108B90-0x80108D30`, `.sdata2 0x803CC8D0-0x803CC8D8` | `spawnFlareBurstAtPos`, `spawnFadingFlareAtPos`, `flareBurstEffect`, `spawnActorFlareBurst`, `runCharacterAnimEffect`, `setShyGuyMirrorBones` | the rest of that `.data` run, up to the 4-byte hole at `0x80108D2C`, is read only by this code: `flareBurstParams` (`spawnFlareBurstAtPos`, `flareBurstEffect`, `spawnActorFlareBurst`), `flareBurstBones` (`flareBurstEffect`, `spawnActorFlareBurst`), `characterAnimEffectTypes` (`runCharacterAnimEffect`) and `setShyGuyMirrorBones`'s jump table last; `flareBurstEffect`'s `0.5f` is the 8-byte pool between `graphics/camera_projection`'s and `model/bone_matrix`'s. `magikoopaMirrorBoneCallback`/`setMagikoopaMirrorCallback` (no data) stay unowned: they may open `model/bone_matrix`'s TU |
 | `effects/ball_water.c` (`NonMatching`) | `.text 0x800639BC-0x80064534`, `extab 0x80006448-0x80006460`, `extabindex 0x800081CC-0x800081F0`, `.data 0x80108D30-0x80108DB8`, `.sdata 0x803CB898-0x803CB8D0`, `.sdata2 0x803CC8F0-0x803CC8F8` | `updateFielderSplash` + `File_0x80064344` (`handleBallRollInWater`) + `File_0x80064430` (`spawnScaledWaterSplash`, `Matching`) | the pool `0x803CC8F0` (`0.0f`, `updateFielderSplash`), `0x803CC8F4` (`3.0f`, `handleBallRollInWater`) is followed by `frontend/boot_scenes`'s at `0x803CC8F8`; `0x803CC8F4` cannot start a TU, so both readers share one; `.data splashParams` is read by `handleBallRollInWater` and `spawnScaledWaterSplash`, after `updateFielderSplash`'s `smallSplashCharacters` and before `mb_subfunc.c`'s `0x80108DB8`; the `.sdata` run `0x803CB898-0x803CB8D0` is read only by `updateFielderSplash` and ends at `mb_subfunc.c`'s |
 
 `effects/fielder_terrain` (`resetFielderSplashState`) and `resetAllFielderSplashes` share
@@ -1786,7 +1786,7 @@ only by `GetUITexture` ... `initScreenBlur`) then `lbl_802D3D80` (only
 | unit | sections | was | evidence |
 |---|---|---|---|
 | `team_management/orderchange.c` (`Matching`) | `.bss 0x802E4B00-0x802E4B28` | from `team_management/team_management.c` | The Star Player and chemistry buffers share this unit. See the 2026-12-12 link tests below. |
-| `team_management/team_management.c` (`Matching`) | `.text 0x8004617C-0x800486E0`, `extab 0x80006018-0x80006038`, `extabindex 0x80007B84-0x80007BB4`, `.data 0x800FB488-0x800FB4C8`, `.sbss 0x803CBCC8-0x803CBCD8` | `team_management/team_management` (`teamManagement_takeInputs`), `File_0x80047ce0` (`initTeamManagementScreen`), `File_0x80047fe4` (`updateTeamManagementProcess`) + `teamManagement_swapCharacters` | `.sbss` bytes `0x803CBCC8` (`teamManagement_takeInputs`), `0x803CBCC9` (`updateTeamManagementProcess`) and the words `0x803CBCCC`/`0x803CBCD0` (`teamManagement_swapCharacters`) are packed in one 8-byte slot, `updateTeamManagementProcess`'s before `teamManagement_swapCharacters`'s. `updateTeamManagementProcess`'s jump table is the run's only `.data`, right after `orderchange.c`'s |
+| `team_management/team_management.c` (`Matching`) | `.text 0x8004617C-0x800486E0`, `extab 0x80006018-0x80006038`, `extabindex 0x80007B84-0x80007BB4`, `.data 0x800FB488-0x800FB4C8`, `.sbss 0x803CBCC8-0x803CBCD8` | `team_management/team_management` (`teamManagement_takeInputs`), `File_0x80047ce0` (`initTeamManagementScreen`), `File_0x80047fe4` (`updateTeamManagementProcess`) + `teamManagement_pickOrSwapCharacter` | `.sbss` bytes `0x803CBCC8` (`teamManagement_takeInputs`), `0x803CBCC9` (`updateTeamManagementProcess`) and the words `0x803CBCCC`/`0x803CBCD0` (`teamManagement_pickOrSwapCharacter`) are packed in one 8-byte slot, `updateTeamManagementProcess`'s before `teamManagement_pickOrSwapCharacter`'s. `updateTeamManagementProcess`'s jump table is the run's only `.data`, right after `orderchange.c`'s |
 | `graphics/gx_perf_overlay.c` | `.text 0x80048C14-0x80048EB8`, `extab 0x80006050-0x80006068`, `extabindex 0x80007BD8-0x80007BFC`, `.data 0x800FB4C8-0x800FB5B0`, `.bss 0x802E4B28-0x802E4BB0`, `.sdata 0x803CB838-0x803CB848`, `.sbss 0x803CBCE8-0x803CBCF0` | `fn_80048C14`, `drawGXPerfOverlay`, `fn_80048C28`, `fn_80048D4C`, `setGXPerfCounter`, `fn_80048EA8` | every object is read only by these six and shared among them (`.sbss 0x803CBCE8`: four of them; `.sdata 0x803CB838`/`0x803CB83C`; `.bss 0x802E4B28`; `.data 0x800FB4C8`/`0x800FB554`), each run starting where the previous unit's ends; `fn_80048820`/`fn_80048BEC` (no data) stay unowned |
 | `frontend/game_setup_screen.c` (`NonMatching`) | `.text 0x800542C4-0x800569C8`, `extab 0x80006240-0x80006278`, `extabindex 0x80007EC0-0x80007F14`, `.data 0x800FF540-0x801000A8`, `.bss 0x802E4BB0-0x802E4BC0` | `File_0x80056120` (`gameSetup_init`) + `gameSetup_animateRowValue`, `gameSetup_finishChange`, `gameSetup_startChange`, `gameSetup_startControlsOpen`, `gameSetup_startOpen`, `gameSetup_update` | `gameSetup_init`'s `.data gameSetupUIRecords` comes before `gameSetup_update`'s jump table, the last object before the 4-byte hole; `gameSetup_update` is called only by `gameSetup_init`, `gameSetup_finishChange`/`gameSetup_startChange`/`gameSetup_startControlsOpen`/`gameSetup_startOpen` only by `gameSetup_update`, `gameSetup_animateRowValue` only by `gameSetup_startChange` |
 
@@ -2330,7 +2330,7 @@ Result: **three code units and one code-less table**, paired in order.
 Evidence, in the order it carries weight:
 
 - **`0x194BC-0x19F2C` is one TU.** `fn_2_197AC` and `optionsScreen` contain, expanded inline, the bodies of
-  `options_saveSettings`, `options_revertSettings`, `options_haveSettingsChanged` and `options_loadCurrentSettings`; none of those four, nor `fn_2_194BC` or the empty
+  `options_saveSettings`, `options_revertSettings`, `options_haveSettingsChanged` and `options_loadCurrentSettings`; none of those four, nor `options_setActorLight` or the empty
   `fn_2_195D8`, is called or referenced by name anywhere in the REL. They are the out-of-line copies of inlined
   helpers (the "inlined and also kept standalone" case in `matching_notes.md`), and a helper can only be inlined
   where its definition is visible, so the callers and the helpers are one TU. The unit's only `.data` is the
@@ -2364,7 +2364,7 @@ The first pass left open whether `0x194BC-0x19F2C` was the tail of `captain_mode
   8-aligned, and MWCC gives every object's `.data` 8-byte alignment (checked on our objects). Where the end of
   the previous TU is not 8-aligned, there is a pad (`0x1E24`, `0x19E4`). Code never reads the table's
   own contents. Its address appears only as the pooled base for the statics after it (`main_menu` at
-  `mainMenuDebugMenuText + 0x2C4..`, `captain_select` at `debugMenuText_captainSelect + 0x418..`). So it is most likely a static from a
+  `debugMenuText_mainMenu + 0x2C4..`, `captain_select` at `debugMenuText_captainSelect + 0x418..`). So it is most likely a static from a
   header that each of these TUs includes, emitted whether or not it is used.
 - So `.data 0x2798-0x2B78` is one TU: table, its own option labels, then its jump table. Its code is the options
   screen, and `captain_model_load.c`'s `.data` ends at `0x2798`. That settles the question with high confidence.
@@ -2376,7 +2376,7 @@ The first pass left open whether `0x194BC-0x19F2C` was the tail of `captain_mode
   `captainSelectLoad_applyVisibleActorAnims`/`fn_2_1937C` read its float pool, while the options code uses no `.rodata` at all. *Pooled bases:* neither side reads the other's `.data` or `.bss` (`lbl_2_bss_1033C` against
   `lbl_2_bss_100B8`/`1224`/`1228`/`122C`), and neither uses pooled offsets into the other. *Call graph:* no call
   crosses the boundary in either direction.
-- **Changes:** `options_screen.c` `.data` became `0x2798-0x2B78`, and it defines the table and the labels (`optionsScreenDebugMenuText`,
+- **Changes:** `options_screen.c` `.data` became `0x2798-0x2B78`, and it defines the table and the labels (`debugMenuText_optionsScreen`,
   `optionsScreenLabels`). `captain_model_load.c` got `.data 0x1E28-0x2798`, defined in C. `captainModelScreenOffsets` (0x324) was
   also two objects: the two team model positions (`f32[2][3]`), then an unreferenced 0x30C-byte table of u16/u8
   indices and f32 scales (`lbl_2_data_2110`, kept as raw words). Both `.data` sections are 100%.
@@ -2405,7 +2405,7 @@ of the three tables would be code-less.
   that nothing calls. That function is the standalone copy of an inlined helper, so the two are in one TU. Written as
   a plain `fn_2_86EC()` call, MWCC inlines it and the function is 100%. *(c)* It shares the global `.bss`
   (`lbl_2_bss_F468`, `100B4`) with the css code. In our build, its five single-call callees
-  (`css_updateExitMenu`, `cssChangeScreens`, `cssSelectCPUDifficulty`,
+  (`css_updateStartMatchConfirm`, `cssChangeScreens`, `cssSelectCPUDifficulty`,
   `characterSelectScreenControlable`, `css_loadScreen`) get inlined unless they carry `#pragma dont_inline`. The
   target keeps them out of line, as it does with other single-call css functions of that size (`fn_2_87A8`, 0x194,
   is `bl`'d from css code), so the pragma is scaffolding rather than evidence against the TU.
@@ -2615,7 +2615,7 @@ start at the beginning of each section.
 
 - `team_management/orderchange.c` owns `.bss 0x802E4B00-0x802E4B28`. Each buffer
   has two rows of nine bytes. `transferStatsToInMemRoster` copies the Star
-  Player flags to `0x802E4B00`. `teamManagement_swapCharacters` in `team_management/team_management.c`
+  Player flags to `0x802E4B00`. `teamManagement_pickOrSwapCharacter` in `team_management/team_management.c`
   uses that buffer and the chemistry buffer at `0x802E4B14` during a swap.
   Defining both in the swap unit reversed their addresses. Moving only the
   first added four bytes of padding. Keeping both in `orderchange.c`
@@ -3072,7 +3072,7 @@ The Challenge, Records and Dictionary screens share the allocation.
 | Evidence | Layout |
 | --- | --- |
 | `challenge_initWork` at `.text+0x1C0D4`, `recordsScreen` and `dictionaryScreen` | All three clear `0x1978FC` bytes. The next symbol starts at `0x1A8250 + 0x1978FC = 0x33FB4C`. |
-| `fn_2_1C3A8` at `.text+0x1C3B8` | The byte load at `menuWork + 0x1978FB` reads the final byte. |
+| `challenge_updateCallLakituPromptGroup` at `.text+0x1C3B8` | The byte load at `menuWork + 0x1978FB` reads the final byte. |
 | `menuWork_reset` and `menuTables_reset` | The large table has 70 groups. The small table has 10. Each group holds 864 entries of 24 bytes each. |
 | The three screen entry points | `menuWork` and `largeMenuTable` point to the start. `smallMenuTable` points to offset `0x162998`. |
 | `challenge_playMovie2Task` | The cue frame at `+0x1976B0` advances when `movie_lastDecodeOk()` returns 1. The tick count at `+0x1976B4` advances on each playback update. The next two words hold the cue index and active flag. |

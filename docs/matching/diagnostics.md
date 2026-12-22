@@ -269,7 +269,7 @@ In oracle.trace's `views.cse`, `@2903 = *(*first + 12)  [#3979 line 1001; first 
 seen: game/game/camera/camera
 
 ### trace.search's only one-step answer is `degree of %N +1` → look for a value that lives across that range with no instruction of its own
-In loadMinigameCharacter, trace.force reached the target's colours from our graph, so only the colouring order was wrong. trace.search found one single-edit answer, one more neighbour for a common-subexpression temporary; renumbering needed two moves that no source form gave. The missing neighbour had no instructions: a typed copy of a parameter that shares the parameter's register (registers.md, `s32` copy entry). Check a matched twin for the extra live value first: in loadSingleCharacter it is a parameter used only by the last call.
+In loadPoolCharacter, trace.force reached the target's colours from our graph, so only the colouring order was wrong. trace.search found one single-edit answer, one more neighbour for a common-subexpression temporary; renumbering needed two moves that no source form gave. The missing neighbour had no instructions: a typed copy of a parameter that shares the parameter's register (registers.md, `s32` copy entry). Check a matched twin for the extra live value first: in loadSingleCharacter it is a parameter used only by the last call.
 seen: main/main/model/model
 
 ### Two symmetric chains in the wrong order with their registers → find a variant whose pre-colouring schedule equals the target's final order, then trace.search it

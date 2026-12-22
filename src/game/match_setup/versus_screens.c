@@ -666,7 +666,7 @@ void homeRunTrot(void) {
         for (i = 0; i < CUTSCENE_SLOT_COUNT; i++) {
             setCharacterCastsShadow(i, 1);
         }
-        transitionToReplay();
+        stopStreamedMusic();
         if (g_pCutsceneState->skippedInd != 0) {
             SetGameStatus(g_GameLogic.gameStatus_prev);
             g_Stats.replayPending = 2;
@@ -815,7 +815,7 @@ void championshipScreen(void) {
         {
             ChallengeState *tracker = &g_Challenge;
 
-            if (inning->goAheadRunOccurrences != 0) {
+            if (inning->walkOffInning != 0) {
                 camera_switchScene(championshipWalkOff_cameraSceneIDs[tracker->captain]);
             } else {
                 camera_switchScene(championship_cameraSceneIDs[tracker->captain]);
@@ -1175,7 +1175,7 @@ void cutscene_holdPictureTask(void) {
     case 0:
         item->frame = 0;
         item->alpha = 0xFF;
-        screenBlurState.flags = 9; // UI_BLUR_CAPTURE_ONCE | UI_BLUR_TINT
+        screenBlurState.flags = UI_BLUR_CAPTURE_ONCE | UI_BLUR_TINT;
         screenBlurState.scale = 1.0f;
         screenBlurState.textureHeight = 0x1C0;
         screenBlurState.repeat = 1;
@@ -1187,7 +1187,7 @@ void cutscene_holdPictureTask(void) {
         holdPictureTaskState = holdPictureTaskState + 1;
         break;
     case 1:
-        screenBlurState.flags = 8; // UI_BLUR_TINT
+        screenBlurState.flags = UI_BLUR_TINT;
         screenBlurState.scale = 1.0f;
         screenBlurState.textureHeight = 0x1C0;
         screenBlurState.repeat = 1;
@@ -1217,7 +1217,7 @@ void cutscene_crossfadeTask(void) {
     case 0:
         item->frame = 0;
         item->alpha = 0xFF;
-        screenBlurState.flags = 9; // UI_BLUR_CAPTURE_ONCE | UI_BLUR_TINT
+        screenBlurState.flags = UI_BLUR_CAPTURE_ONCE | UI_BLUR_TINT;
         screenBlurState.scale = 1.0f;
         screenBlurState.textureHeight = 0x1C0;
         screenBlurState.repeat = 1;
@@ -1229,7 +1229,7 @@ void cutscene_crossfadeTask(void) {
         crossfadeTaskState.state = crossfadeTaskState.state + 1;
         break;
     case 1:
-        screenBlurState.flags = 8; // UI_BLUR_TINT
+        screenBlurState.flags = UI_BLUR_TINT;
         screenBlurState.scale = 1.0f;
         screenBlurState.textureHeight = 0x1C0;
         screenBlurState.repeat = 1;

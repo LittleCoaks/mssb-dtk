@@ -2,7 +2,7 @@
 
 The USA release (`GYQE01`) is fully matched: all 6,472 functions match, and all of its files are linked from source. This page says what comes next and in what order. It is a draft plan: change it by pull request.
 
-Counts are from 2026-12-21.
+Counts are from 2026-12-22.
 
 ## Goals
 
@@ -21,9 +21,9 @@ These hold throughout:
 |---|---|---|
 | 1 | [Version support](#1-version-support) | our source compiles for `GYQJ01`, and CI checks every version |
 | 2 | [Organization, round 1](#2-organization) | done: every file in `src/menus` is in a folder named for what it does |
-| 3 | A trial of [naming](#4-naming) and [cleanup](#5-cleanup) on `src/game/batting` | the folder is done, and we know how long one takes and which rules need changing |
+| 3 | A trial of [naming](#4-naming) and [cleanup](#5-cleanup) on `src/game/batting` | done |
 | 4 | [The other versions](#3-the-other-versions) | each version's sha1 check passes with our source linked |
-| 4 | Naming and cleanup for the rest, folder by folder | see each section |
+| 4 | Naming and cleanup for the rest | first pass done for every folder. What is left is in each section |
 | 5 | Organization, round 2 | file names, merges and headers use what naming found |
 
 Round 1 of the organization comes early and stays short, because moving files disturbs every other branch, and the layout files of each new version list the source files by name. The two parts of phase 4 can run at the same time.
@@ -81,11 +81,12 @@ Version differences go behind `#if` in the shared file. `src/main/system/build_d
 
 ## 4. Naming
 
-- 1,989 of 6,472 functions still have placeholder names (`applyMorphTrack`), as do about 2,200 global variables.
-- Some names only hedge (`charGrid_setCursors`, `..._maybe`). [naming.md](naming.md) calls these weak names. Replace them when there is evidence.
+- Every folder has had a pass. 120 of the 6,472 functions defined in `src` still have placeholder names, down from 1,989, and so do 216 global variables, down from about 2,200. Nothing in the code says what these do.
+- Most names come from reading the code. Three reviewers who had not chosen the names checked 370 at random: 333 held, 22 were vague or claimed too much, 7 were wrong and 8 could not be judged from code. The wrong ones were fixed and the other names searched for the same mistakes, but expect about one name in fifty to be wrong. If a name disagrees with what you see, trust the code and change the name.
+- `config/GYQE01` also lists constants, strings and jump tables with placeholder names. Most need none.
 - Names live in the shared source, so one good name serves every version.
 
-Work folder by folder, following [agents/label-symbols.md](agents/label-symbols.md). Start with the functions and structs that mods touch most: batting, pitching, fielding, baserunning and stats.
+To name what is left, or to check a name, follow [agents/label-symbols.md](agents/label-symbols.md). Unnamed struct fields (`_1C`) are the largest group left.
 
 Playing the game gives evidence that reading can't. If a tool can show which functions run, or which variables change, during a known event such as a bunt or a star hit, that is strong support for a name. Record what was done in the game along with the name, so that others can repeat it.
 
@@ -95,14 +96,16 @@ A folder is done when each symbol in it has a name with evidence, or a note of w
 
 Code that matches but that a person is unlikely to have written:
 
-| What | How much | Where to start |
-|---|---|---|
-| Raw offsets into memory (`*(u8*)((u8*)obj + 0x2F)`) in place of struct fields | about 760 lines in 58 files | `challenge_board.c` and `test_scenes.c` hold two thirds |
-| `goto` | about 450 lines in 40 files | some may be original, so check each |
-| `#pragma dont_inline` | 40 uses in 23 files | `fielder.c` has 9 |
-| Several views of one global through macros and casts | not counted | `model.c` |
-| Unused functions that only set the order of variables | not counted | `-inline deferred` may remove the need (see [splits.md](splits.md)) |
-| Inline `asm` | `movie.c` and `disk_read.c` | approved, with the evidence in their checkpoints |
+| What | How much | Before the first pass | Where to start |
+|---|---|---|---|
+| Raw offsets into memory (`((u8*)obj + 0x2F)`) in place of struct fields | 84 lines | 1,290 | read the comment beside it first: some were tried and are needed to match |
+| `goto` | 306 lines in 37 files | 447 in 40 | `fielder.c` has 73. Many were tried and are needed to match |
+| `#pragma dont_inline` | 28 uses in 18 files | 40 in 23 | |
+| Several views of one global through macros and casts | not counted | | `extern` lines in `.c` files for things a header declares |
+| Unused functions that only set the order of variables | not counted | | `-inline deferred` may remove the need (see [splits.md](splits.md)) |
+| Inline `asm` | `movie.c` and `disk_read.c` | | approved, with the evidence in their checkpoints |
+
+`// BUG:` comments (110) mark what look like mistakes in the original game. They come from reading the code, and the code has to keep them to match.
 
 Fix the types first. A correct struct in a shared header usually removes the casts, offsets and repeated views together.
 

@@ -23,5 +23,6 @@ typedef struct {
 extern AudioFileDescriptors audioFileDescriptors;
 
 BOOL popAllButCommonSoundGroup(void);
+extern u8 menuFxVolumes[0x10];
 
 #endif // !__SOUND_FILE_0X80021410_H_

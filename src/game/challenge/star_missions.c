@@ -37,7 +37,7 @@ static inline void fillRosterCharIDs(s16* ids) {
 }
 
 // .text:0x001663AC size:0x9C mapped:0x807A5440
-void practice_postGraphicsUpdate(void) {
+void practice_updatePropModels(void) {
     if (g_GameLogic.secondaryGameMode == 0xA || g_GameLogic.secondaryGameMode == 0x12) {
         if (hugeAnimStruct.actorCount != 0) {
             BallModel* entry;
@@ -215,7 +215,7 @@ chosen:
         cs->scoutTargetTrackerIdx = idx;
         cs->scoutMissionPending = 1;
         g_MatchHudState[MATCH_HUD_SCOUT_MISSION] = 1;
-        g_GameLogic.IsStarChance = 0;
+        g_GameLogic.starChanceState = 0;
         g_MatchHudState[MATCH_HUD_STAR_CHANCE] = 0;
         resetScoutChanceTier();
         return TRUE;
@@ -1033,7 +1033,7 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                 mreq = &req[i];
                 done = FALSE;
                 if (mreq->type == STAR_MISSION_TYPE_STAR_CHANCES) {
-                    if (g_GameLogic.IsStarChance == 2) {
+                    if (g_GameLogic.starChanceState == 2) {
                         MISSION_ADVANCE(tracker, req, i);
                     }
                 } else {
@@ -1107,7 +1107,7 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                 mreq = &req[i];
                 done = FALSE;
                 if (mreq->type == STAR_MISSION_TYPE_STAR_CHANCES) {
-                    if (g_GameLogic.IsStarChance == 3 || g_GameLogic.stadiumStarObtained != 0) {
+                    if (g_GameLogic.starChanceState == 3 || g_GameLogic.stadiumStarObtained != 0) {
                         MISSION_ADVANCE(tracker, req, i);
                     }
                 } else {
@@ -1341,7 +1341,7 @@ void challenge_postPitchStarMissionTracking(void) {
                     }
                 }
                 if (req[i].type == STAR_MISSION_TYPE_STAR_CHANCES) {
-                    if (g_GameLogic.IsStarChance == 3 || g_GameLogic.stadiumStarObtained != 0) {
+                    if (g_GameLogic.starChanceState == 3 || g_GameLogic.stadiumStarObtained != 0) {
                         MISSION_STATUS(tracker, i)++;
                         if (MISSION_STATUS(tracker, i) >= req[i].target) {
                             MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;

@@ -18,17 +18,9 @@
 #include "main/model/File_0x800bda94.h"
 #include "HugeAnimStruct.h"
 #include "main/system/system_state.h"
-
-// The perfect-pitch trail model: a stadium model whose root actor is driven
-// by ACTSetAnimation.
-typedef struct _PerfectPitchModel {
-    /*0x00*/ u8* root;
-    /*0x04*/ void* animBank;
-    /*0x08*/ u8 _08[0xE - 0x8];
-    /*0x0E*/ u16 sequenceNum;
-    /*0x10*/ u8 _10[0x60 - 0x10];
-    /*0x60*/ f32 animTime;
-} PerfectPitchModel;
+#include "game/animation/scene_fx.h"
+#include "main/model/character_model.h"
+#include "main/model/actor_object.h"
 
 // Per-camera-slot drawing entry; _04 is the draw callback that receives the entry.
 typedef struct _PerfectPitchEntry {
@@ -56,42 +48,6 @@ typedef struct _PerfectPitchNode {
     /*0x34*/ E(u8, BOOL) stop;
 } PerfectPitchNode;
 
-typedef struct _PerfectPitchActor {
-    /*0x00*/ u8 _00[0x34];
-    /*0x34*/ VecXYZ pos;
-} PerfectPitchActor;
-
-typedef struct _PerfectPitchState {
-    /*0x00*/ f32 _00;
-    /*0x04*/ f32 frame;
-    /*0x08*/ u8 _08[4];
-    /*0x0C*/ s16 _0C;
-    /*0x0E*/ u8 _0E[0x18 - 0xE];
-    /*0x18*/ u16 trailFrames;
-    /*0x1A*/ u8 _1A[0x20 - 0x1A];
-    /*0x20*/ void* handle;
-    /*0x24*/ u8 _24[0x5C - 0x24];
-} PerfectPitchState;
-
-// The part of the shared effects block (g_SceneEffects, used by ~30 units) that this
-// unit touches.
-typedef struct _PerfectPitchSharedBlock {
-    /*0x000*/ u8 _000[0x10];
-    /*0x010*/ u8* trailOwner;
-    /*0x014*/ u8 _014[0xD8 - 0x14];
-    /*0x0D8*/ PerfectPitchState states[3];
-    /*0x1EC*/ u8 _1EC[0x3AC - 0x1EC];
-    /*0x3AC*/ u32 flags;
-    /*0x3B0*/ u8 _3B0[0x428 - 0x3B0];
-    /*0x428*/ VecXYZ starHitPos;
-    /*0x434*/ u8 _434[0x467 - 0x434];
-    /*0x467*/ s8 starHitPitch;
-    /*0x468*/ u8 _468[0x480 - 0x468];
-} PerfectPitchSharedBlock;
-
-extern u8 drawBufferIndex;
-extern PerfectPitchSharedBlock g_SceneEffects;
-#define ANIM_OBJ(i) ((PerfectPitchActor*)hugeAnimStruct.objects[i])
 
 static int perfectPitchTrailParams[2] = { 0x59D8, 8 };
 static PerfectPitchNode* perfectPitchTrailNodes[2] = { NULL, NULL };
@@ -106,7 +62,6 @@ static PerfectPitchEntryTable perfectPitchTrailEntries = {
 };
 
 extern void addDrawCallback(s32 slot, void* node);
-extern void applyActorControl(void* arg);
 
 // .text:0x000CB344 size:0x68
 void pitcherCharge_start(int actorIndex, int starType) {
@@ -115,22 +70,22 @@ void pitcherCharge_start(int actorIndex, int starType) {
             && g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER)) {
         chargeEffect_start(actorIndex);
     }
-    g_SceneEffects.starHitPitch = starType;
+    g_SceneEffects.starEffectCaptain = starType;
 }
 
 // .text:0x000CB284 size:0xC0 mapped:0x8070A318
 void pitcherCharge_update(int actorIndex, int frame, f32 charge) {
-    PerfectPitchActor* actor;
+    CharacterModel* actor;
 
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES
         || (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BOBOMB_DERBY
             && g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER)) {
-        if (g_SceneEffects.starHitPitch != 0 && frame == 0x23) {
-            actor = ANIM_OBJ(actorIndex);
-            g_SceneEffects.starHitPos.x = actor->pos.x;
-            g_SceneEffects.starHitPos.y = -actor->pos.y;
-            g_SceneEffects.starHitPos.z = actor->pos.z;
-            g_SceneEffects.flags |= 0x10;
+        if (g_SceneEffects.starEffectCaptain != 0 && frame == 0x23) {
+            actor = hugeAnimStruct.objects[actorIndex];
+            g_SceneEffects.starPitchEffectPos.x = actor->pos.x;
+            g_SceneEffects.starPitchEffectPos.y = -actor->pos.y;
+            g_SceneEffects.starPitchEffectPos.z = actor->pos.z;
+            g_SceneEffects.flags |= SCENE_FX_STAR_PITCH_START;
         }
         applyChargeAnimationEffect(actorIndex, 100.0f * charge, 100.0f, frame == 0x1E);
     }
@@ -147,18 +102,18 @@ void pitcherCharge_end(int actorIndex, BOOL immediate) {
 
 // .text:0x000CB1B0 size:0x84 mapped:0x8070A244
 void queueStarPitchEffect(int actorIndex, u8 pitch, int frame) {
-    PerfectPitchActor* actor;
+    CharacterModel* actor;
 
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES
         || (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BOBOMB_DERBY
             && g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER)) {
         if (frame == 0x23) {
-            g_SceneEffects.starHitPitch = pitch;
-            actor = ANIM_OBJ(actorIndex);
-            g_SceneEffects.starHitPos.x = actor->pos.x;
-            g_SceneEffects.starHitPos.y = -actor->pos.y;
-            g_SceneEffects.starHitPos.z = actor->pos.z;
-            g_SceneEffects.flags |= 0x10;
+            g_SceneEffects.starEffectCaptain = pitch;
+            actor = hugeAnimStruct.objects[actorIndex];
+            g_SceneEffects.starPitchEffectPos.x = actor->pos.x;
+            g_SceneEffects.starPitchEffectPos.y = -actor->pos.y;
+            g_SceneEffects.starPitchEffectPos.z = actor->pos.z;
+            g_SceneEffects.flags |= SCENE_FX_STAR_PITCH_START;
         }
     }
 }
@@ -213,7 +168,7 @@ void perfectPitchTrail_start(void) {
 // .text:0x000CAE00 size:0x19C mapped:0x80709E94
 void perfectPitchTrail_update(void) {
     PerfectPitchNode* node = (PerfectPitchNode*)currentDrawingItem;
-    PerfectPitchActor* actor = ANIM_OBJ(node->actorIndex);
+    CharacterModel* actor = hugeAnimStruct.objects[node->actorIndex];
 
     if (node->stop == FALSE && actor != NULL) {
         addDrawCallback(0, &perfectPitchTrailEntries.entries[node->slot][drawBufferIndex]);
@@ -229,7 +184,7 @@ void perfectPitchTrail_update(void) {
         perfectPitchTrailNodes[node->slot] = NULL;
         removeCurrentDrawingItem();
     }
-    if (node->frame >= g_SceneEffects.states[0].trailFrames) {
+    if (node->frame >= g_SceneEffects.effects[2].ctl.track.duration) {
         perfectPitchTrailNodes[node->slot] = NULL;
         removeCurrentDrawingItem();
     }
@@ -239,18 +194,18 @@ void perfectPitchTrail_update(void) {
 void perfectPitchTrail_draw(PerfectPitchTrail* trail) {
     Mtx mtx;
     void* handles[3];
-    PerfectPitchState* states[3];
-    PerfectPitchModel* model;
+    MorphTrackState* states[3];
+    ActorObjectEntry* model;
     f32 scale;
-    PerfectPitchState** state;
+    MorphTrackState** state;
     void** handle;
     s32 i;
 
     scale = perfectPitchTrailParams[0] / 100000.0f;
-    model = (PerfectPitchModel*)(g_SceneEffects.trailOwner + 0xC4);
+    model = &g_SceneEffects.actorList->entries[1];
     for (i = 0; i < 3; i++) {
-        handles[i] = g_SceneEffects.states[i].handle;
-        states[i] = &g_SceneEffects.states[i];
+        handles[i] = g_SceneEffects.effects[i + 2].file;
+        states[i] = &g_SceneEffects.effects[i + 2].ctl;
     }
 
     PSMTXQuat(mtx, &trail->rot);
@@ -262,21 +217,21 @@ void perfectPitchTrail_draw(PerfectPitchTrail* trail) {
     handle = &handles[2];
     i = 2;
     do {
-        (*state)->_00 = 0.0f;
-        (*state)->_0C = 0;
-        (*state)->frame = trail->frame;
+        (*state)->time = 0.0f;
+        (*state)->keyIndex = 0;
+        (*state)->speed = trail->frame;
         advanceMorphTrack((u8*)*state);
         applyMorphTrack((StadiumModel*)model, *handle, (u8*)*state, -1);
         state--;
         handle--;
     } while (i-- != 0);
 
-    model->root[0x99] = 1;
-    ACTSetAnimation((Actor*)model->root, model->animBank, NULL, model->sequenceNum, 0.0f, model->animTime);
-    setActorAnimFrame(model->root, trail->frame);
-    ACTSetSpeed((Actor*)model->root, 1.0f);
+    model->actor->unk99 = 1;
+    ACTSetAnimation(model->actor, model->anim, NULL, model->seqNum, 0.0f, model->blendTime);
+    setActorAnimFrame((u8*)model->actor, trail->frame);
+    ACTSetSpeed(model->actor, 1.0f);
     applyActorControl(model);
-    model->root[0x98] = 0xFF;
+    model->actor->unk98 = 0xFF;
     drawActorObjectEntry(model, mtx);
 }
 
