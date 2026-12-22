@@ -191,4 +191,18 @@ typedef struct CaptainLoadFlags {
     /* 0x1 */ u8 loading; // set while a captain model loads (captainSelectLoad_transferModel)
 } CaptainLoadFlags;       // size: 0x2
 
+/* lbl_803CBBC4[0]: what the challenge captain overlay (captain_select_overlay.c)
+ * or the challenge difficulty screen (stadium_select_ui.c) is doing. */
+typedef enum CHALLENGE_SELECT_STATE {
+    CHALLENGE_CAPTAIN_SHOW = 1,
+    CHALLENGE_CAPTAIN_HIDE = 2,
+    CHALLENGE_CAPTAIN_CHANGE = 3,
+    CHALLENGE_CAPTAIN_EXIT = 71, // same as HIDE; never set
+    CHALLENGE_DIFFICULTY_ENTER = 0x5D,
+    CHALLENGE_DIFFICULTY_CURSOR_MOVE = 0x5E,
+    CHALLENGE_DIFFICULTY_IDLE = 0x5F,
+    CHALLENGE_DIFFICULTY_CLOSE = 0x60,
+    CHALLENGE_DIFFICULTY_SLIDE_OUT = 0x61,
+} CHALLENGE_SELECT_STATE;
+
 #endif // !__MENUS_CHARACTER_SELECT_CSS_WORK_H_

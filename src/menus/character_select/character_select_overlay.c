@@ -26,15 +26,9 @@ extern void (*lbl_2_data_2A1E8[3])(CssSlot *slot);
 extern void (*lbl_2_data_2A2EC[21])(CssSlot *slot);
 extern void menuBackground_initTask(void);
 extern void fn_80051D00(void);
-extern u8 menuNumber[0x28];
+extern MenuNumber menuNumber;
 
-typedef struct {
-    u8 _00[8];
-    u16 id;
-    u8 _0A[6];
-} MenuEntry;
-
-extern MenuEntry menuHeaderScreens[0x5D0 / sizeof(MenuEntry)];
+extern MenuScreenInfo menuHeaderScreens[MENU_HEADER_SCREEN_COUNT];
 extern u8 lbl_803CB8D0[];
 extern s32 menuCursors[0x16];
 extern GameSetUpStep gameSetUpStep;
@@ -168,9 +162,9 @@ void css_startMenuHeader(void) {
     } else {
         mode = MENU_HEADER_CHALLENGE_CHARACTER_SELECT;
     }
-    menuNumber[0] = mode;
-    menuNumber[9] = menuNumber[8];
-    menuNumber[8] = menuHeaderScreens[mode].id;
+    menuNumber.screen = mode;
+    menuNumber.prevLabel = menuNumber.label;
+    menuNumber.label = menuHeaderScreens[mode].label;
     insertSceneTask(fn_80051D00, 0x3000);
 }
 

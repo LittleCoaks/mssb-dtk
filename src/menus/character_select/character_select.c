@@ -32,6 +32,7 @@
 #include "main/system/memory_stack.h"
 #include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
+#include "main/frontend/menu_header.h"
 #include "menus/challenge/challenge_tables.h"
 
 void addOrRemoveCharacterToTeam(s32 team, s32 charID, BOOL add);
@@ -73,7 +74,7 @@ extern SceneChangeState lbl_8037169C;
 extern E(u8, CHAR_ID) lbl_80109038[10];
 extern u8 unlockableCharacter_noDupeNoGapCharID[0x8];
 extern menuControlStruct *menuControlVariables;
-extern u8 menuNumber[0x28];
+extern MenuNumber menuNumber;
 extern u8 lbl_800EFBA4[0x10];
 extern E(u8, CHAR_ID) mainCharArray[];
 void css_initValues(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
@@ -2857,7 +2858,7 @@ void cssChangeScreens(void) {
             unregisterObjectByID(6);
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            menuNumber[0x26] = 1;
+            menuNumber.removeNow = 1;
             g_TeamManagement.loadMatchRelInd = 0;
             changeScreenVariables(MENU_SCREEN_EXIT);
         } else {
@@ -2877,7 +2878,7 @@ void cssChangeScreens(void) {
             }
         }
     } else {
-        if (menuNumber[0x24] != 0) {
+        if (menuNumber.closing != 0) {
             return;
         }
         cssWork.onCharacterGrid[1] = FALSE;

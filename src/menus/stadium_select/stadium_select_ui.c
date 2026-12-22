@@ -10,6 +10,7 @@
 #include "main/ui/File_0x80034cec.h"
 #include "main/frontend/process_code_update.h"
 #include "main/frontend/cursor_lock.h"
+#include "Dolphin/pad.h"
 #include "main/ui/File_0x800363d8.h"
 #include "menus/character_select/css_work.h"
 #include "menus/system/menu_screen.h"
@@ -17,10 +18,10 @@
 #include "main/frontend/menu_header.h"
 
 extern Text00110Ctl *menuControlVariables;
-extern u8 menuNumber[0x28];
+extern MenuNumber menuNumber;
 extern u8 cardCheck[0x5C];
 extern GameSetUpStep gameSetUpStep;
-extern u8 menuHeaderScreens[0x5D0];
+extern MenuScreenInfo menuHeaderScreens[MENU_HEADER_SCREEN_COUNT];
 extern u8 lbl_803CBCD8[8];
 extern UIRecordDescriptor menuBackgroundLayout[];
 extern MenuCursors menuCursors;
@@ -137,20 +138,19 @@ static inline BOOL stadiumStepIsSet(u8 step) {
     return step == 1 ? TRUE : FALSE;
 }
 
-static inline UIRecord *stadiumRec(TextScene *scene, s32 index) {
+static inline UIRecord *stadiumRec(StadiumScene *scene, s32 index) {
     return (UIRecord *)graphicsRelatedArray[scene->firstHandle + index].object;
 }
 
-static inline UIRecord *stadiumSlotRec(TextScene *scene, s32 slot) {
+static inline UIRecord *stadiumSlotRec(StadiumScene *scene, s32 slot) {
     return (UIRecord *)graphicsRelatedArray[3 + scene->firstHandle + slot].object;
 }
 
-static inline UIRecord *stadiumCursorRec(TextScene *scene, s32 base, s32 cursor) {
+static inline UIRecord *stadiumCursorRec(StadiumScene *scene, s32 base, s32 cursor) {
     return (UIRecord *)graphicsRelatedArray[base + scene->firstHandle + cursor].object;
 }
 
 #define STADIUM_REC(scene, index) stadiumRec(scene, index)
-#define STADIUM_TIMER(scene) (*(u16 *)((u8 *)(scene) + 0x18))
 #define SCENE_RECORD(scene, base) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base)].object)
 #define CHANNEL_RECORD(scene, channel, base) ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (channel)].object)
 
@@ -164,12 +164,14 @@ static inline s16 stadiumPreviewIcon(s32 current, s16 special) {
     return locked ? special : stadiumCursorToStadiumID[current];
 }
 
+#define PROMPT_TIMEOUT 600 /* idle frames until the prompt confirms by itself */
+
 // .text:0x00085310 size:0x1A0 mapped:0x806C43A4
-BOOL twoChoicePrompt_handleInput(u16 unkR3, u16 buttons, u32 unkR5) {
-    u16 lowR5 = unkR5;
+BOOL twoChoicePrompt_handleInput(u16 held, u16 buttons, u32 repeat) {
+    u16 repeat16 = repeat;
     BOOL result = FALSE;
 
-    if ((unkR5 & 3) != 0) {
+    if ((repeat & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) != 0) {
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         if (menuCursors.mainMenu == 1) {
             updateCharacterSelectProcessCode(0, 1);
@@ -177,11 +179,11 @@ BOOL twoChoicePrompt_handleInput(u16 unkR3, u16 buttons, u32 unkR5) {
             updateCharacterSelectProcessCode(0, 2);
         }
         menuCursors.mainMenu ^= 1;
-    } else if ((buttons & 0x100) != 0) {
+    } else if ((buttons & PAD_BUTTON_A) != 0) {
         sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         updateCharacterSelectProcessCode(0, 3);
         result = TRUE;
-    } else if ((buttons & 0x200) != 0) {
+    } else if ((buttons & PAD_BUTTON_B) != 0) {
         sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         if (menuCursors.mainMenu == 1) {
             updateCharacterSelectProcessCode(0, 3);
@@ -192,8 +194,8 @@ BOOL twoChoicePrompt_handleInput(u16 unkR3, u16 buttons, u32 unkR5) {
         }
     }
 
-    if ((unkR3 | buttons | lowR5) != 0) {
-        menuCursors.mainMenuPrev = 0x258;
+    if ((held | buttons | repeat16) != 0) {
+        menuCursors.mainMenuPrev = PROMPT_TIMEOUT;
     } else {
         s32 remaining = menuCursors.mainMenuPrev - 1;
 
@@ -235,7 +237,7 @@ void twoChoicePrompt_updateTask(void) {
             case 3:
                 if (menuCursors.mainMenu == 0) {
                     gameSetUpStep.stepFlags[0][0] = 2;
-                    insertSceneTask(twoChoicePrompt_closeAfterDelayTask, currentDrawingItem->priority)->state = 0xB4;
+                    insertSceneTask(twoChoicePrompt_closeAfterDelayTask, currentDrawingItem->priority)->state = 180;
                 } else {
                     updateCharacterSelectProcessCode(0, 4);
                 }
@@ -266,9 +268,9 @@ void fn_2_8515C(void) {
 
 // .text:0x00085108 size:0x54 mapped:0x806C419C
 void stadiumSelect_startScene(void) {
-    menuNumber[0] = MENU_HEADER_STADIUM_SELECT;
-    menuNumber[9] = menuNumber[8];
-    menuNumber[8] = *(u16 *)(menuHeaderScreens + 0x58);
+    menuNumber.screen = MENU_HEADER_STADIUM_SELECT;
+    menuNumber.prevLabel = menuNumber.label;
+    menuNumber.label = menuHeaderScreens[MENU_HEADER_STADIUM_SELECT].label;
     insertSceneTask(stadiumSelect_initSceneTask, 0x3000);
 }
 
@@ -296,13 +298,13 @@ void stadiumSelect_initSceneTask(void) {
         load_Icon(node, 0, 1, 0x20, icon);
     }
     lbl_803CBCD8[4] = 0;
-    *(s16 *)((u8 *)node + 0x18) = 0;
+    ((StadiumScene *)node)->previewTimer = 0;
     currentDrawingItem->func = stadiumSelect_updateScene;
 }
 
 // .text:0x000845A8 size:0xA00 mapped:0x806C363C
 void stadiumSelect_updateScene(void) {
-    TextScene *scene = (TextScene *)currentDrawingItem;
+    StadiumScene *scene = (StadiumScene *)currentDrawingItem;
     u8 base;
     s32 first;
     s32 i;
@@ -348,7 +350,7 @@ void stadiumSelect_updateScene(void) {
                 return;
             }
             for (i = 0; i < 3; i++) {
-                if (STADIUM_TIMER(scene) == i * 100) {
+                if (scene->previewTimer == i * 100) {
                     base = stadiumCursorToStadiumID[current];
                     first = base + i * 6;
                     if (stadiumPreviewWrapped) {
@@ -371,9 +373,9 @@ void stadiumSelect_updateScene(void) {
             }
             maybeCheckAndResetGrapicsElement(scene, 0, 10);
             maybeCheckAndResetGrapicsElement(scene, 1, 0);
-            STADIUM_TIMER(scene)++;
-            if ((s32)STADIUM_TIMER(scene) > 300) {
-                STADIUM_TIMER(scene) = 0;
+            scene->previewTimer++;
+            if ((s32)scene->previewTimer > 300) {
+                scene->previewTimer = 0;
                 stadiumPreviewWrapped = 1;
             }
         }
@@ -381,7 +383,7 @@ void stadiumSelect_updateScene(void) {
 }
 
 // .text:0x00084388 size:0x220 mapped:0x806C341C
-void stadiumSelect_updateEnterAnim(TextScene *scene) {
+void stadiumSelect_updateEnterAnim(StadiumScene *scene) {
     s32 i;
     s32 count;
     s32 cursor;
@@ -413,7 +415,7 @@ void stadiumSelect_updateEnterAnim(TextScene *scene) {
 }
 
 // .text:0x00084194 size:0x1F4 mapped:0x806C3228
-void stadiumSelect_updateExitAnim(TextScene *scene) {
+void stadiumSelect_updateExitAnim(StadiumScene *scene) {
     s32 count;
 
     if (stadiumStepIsClear(gameSetUpStep.stepFlags[7][0])) {
@@ -448,7 +450,7 @@ void stadiumSelect_updateExitAnim(TextScene *scene) {
 }
 
 // .text:0x00083B34 size:0x660 mapped:0x806C2BC8
-void stadiumSelect_updateCursorMoveAnim(TextScene *scene, s32 current) {
+void stadiumSelect_updateCursorMoveAnim(StadiumScene *scene, s32 current) {
     s32 i;
     s16 icon;
     u8 previousIcon;
@@ -520,7 +522,7 @@ void stadiumSelect_updateCursorMoveAnim(TextScene *scene, s32 current) {
         if (ready == expected) {
             stadiumCursorPrevious = stadiumCursorShown;
             stadiumCursorShown = current;
-            STADIUM_TIMER(scene) = 0;
+            scene->previewTimer = 0;
             if (*(s8 *)&lbl_803CBCD8[1] < 0) {
                 lbl_803CBCD8[1] = 0;
                 lbl_803CBCD8[0] = 0;
@@ -532,7 +534,7 @@ void stadiumSelect_updateCursorMoveAnim(TextScene *scene, s32 current) {
 }
 
 // .text:0x00083974 size:0x1C0 mapped:0x806C2A08
-void stadiumSelect_updateConfirmAnim(TextScene *scene) {
+void stadiumSelect_updateConfirmAnim(StadiumScene *scene) {
     s32 count;
 
     if (stadiumStepIsClear(gameSetUpStep.stepFlags[7][0])) {
@@ -563,7 +565,7 @@ void stadiumSelect_updateConfirmAnim(TextScene *scene) {
 }
 
 // .text:0x000837D8 size:0x19C mapped:0x806C286C
-void stadiumSelect_updateReturnAnim(TextScene *scene) {
+void stadiumSelect_updateReturnAnim(StadiumScene *scene) {
     s32 count;
 
     if (stadiumStepIsClear(gameSetUpStep.stepFlags[7][0])) {
@@ -596,7 +598,7 @@ void stadiumSelect_updateReturnAnim(TextScene *scene) {
 }
 
 // .text:0x00083744 size:0x94 mapped:0x806C27D8
-void stadiumSelect_updateLeaveAnim(TextScene *scene) {
+void stadiumSelect_updateLeaveAnim(StadiumScene *scene) {
     GraphicsArrayEntry *first = &graphicsRelatedArray[scene->firstHandle];
 
     if ((((UIRecord *)first->object)->frame >> 16) == 0x14) {
@@ -615,9 +617,9 @@ void stadiumSelect_startUiTasks(void) {
     if (cardCheck[0x47] != 0) {
         insertSceneTask(initMenuHeaderScene, 0);
     }
-    menuNumber[9] = menuNumber[8];
-    menuNumber[0] = MENU_HEADER_CHALLENGE_DIFFICULTY;
-    menuNumber[8] = *(u16 *)(menuHeaderScreens + 0xC8);
+    menuNumber.prevLabel = menuNumber.label;
+    menuNumber.screen = MENU_HEADER_CHALLENGE_DIFFICULTY;
+    menuNumber.label = menuHeaderScreens[MENU_HEADER_CHALLENGE_DIFFICULTY].label;
     if (menuControlVariables->previousScreen != MENU_SCREEN_CAPTAIN_SELECT) {
         insertSceneTask(menuBackground_initTask, 0x3000);
     }
@@ -627,7 +629,7 @@ void stadiumSelect_startUiTasks(void) {
 // .text:0x000834F0 size:0x1B4 mapped:0x806C2584
 void challengeDifficulty_initScene(void) {
     DrawingSceneStruct *node = currentDrawingItem;
-    TextScene *scene = (TextScene *)node;
+    StadiumScene *scene = (StadiumScene *)node;
     s32 i;
 
     addGraphicsElementToScene(node, challengeDifficultyLayout);
@@ -657,14 +659,14 @@ void challengeDifficulty_initScene(void) {
 
 // .text:0x00082EC0 size:0x630 mapped:0x806C1F54
 void challengeDifficulty_updateScene(void) {
-    TextScene *scene = (TextScene *)currentDrawingItem;
+    StadiumScene *scene = (StadiumScene *)currentDrawingItem;
     s32 cursor = menuCursors.stadium;
     s32 arg = lbl_803CBBC4[1];
     s32 i;
     s32 count;
 
     switch (lbl_803CBBC4[0]) {
-    case 0x5D:
+    case CHALLENGE_DIFFICULTY_ENTER:
         if (stadiumStepIsClear(lbl_803CBBC4[2])) {
             STADIUM_REC(scene, 0)->playMode = UI_PLAY_FORWARD;
             STADIUM_REC(scene, 1)->playMode = UI_PLAY_FORWARD;
@@ -677,10 +679,10 @@ void challengeDifficulty_updateScene(void) {
             lbl_803CBBC4[0] = 0;
             lbl_803CBBC4[3] = 0;
             lbl_803CBBC4[2] = 0;
-            lbl_803CBBC4[0] = 0x5F;
+            lbl_803CBBC4[0] = CHALLENGE_DIFFICULTY_IDLE;
         }
         break;
-    case 0x5F:
+    case CHALLENGE_DIFFICULTY_IDLE:
         if ((stadiumSlotRec(scene, cursor)->frame >> 16) >= 0x37) {
             stadiumSlotRec(scene, cursor)->frame = 5 << 16;
             stadiumSlotRec(scene, cursor)->playMode = UI_PLAY_FORWARD;
@@ -690,7 +692,7 @@ void challengeDifficulty_updateScene(void) {
             STADIUM_REC(scene, 0)->playMode = UI_PLAY_STOP;
         }
         break;
-    case 0x5E:
+    case CHALLENGE_DIFFICULTY_CURSOR_MOVE:
         if (stadiumStepIsClear(lbl_803CBBC4[2])) {
             stadiumSlotRec(scene, cursor)->playMode = UI_PLAY_FORWARD;
             if (cssWork.challengeMaxDifficulty >= cursor) {
@@ -720,10 +722,10 @@ void challengeDifficulty_updateScene(void) {
             lbl_803CBBC4[0] = 0;
             lbl_803CBBC4[3] = 0;
             lbl_803CBBC4[2] = 0;
-            lbl_803CBBC4[0] = 0x5F;
+            lbl_803CBBC4[0] = CHALLENGE_DIFFICULTY_IDLE;
         }
         break;
-    case 0x60:
+    case CHALLENGE_DIFFICULTY_CLOSE:
         if (stadiumStepIsClear(lbl_803CBBC4[2])) {
             STADIUM_REC(scene, 0)->frame = 35 << 16;
             STADIUM_REC(scene, 0)->playMode = UI_PLAY_FORWARD;
@@ -741,10 +743,10 @@ void challengeDifficulty_updateScene(void) {
             lbl_803CBBC4[0] = 0;
             lbl_803CBBC4[3] = 0;
             lbl_803CBBC4[2] = 0;
-            lbl_803CBBC4[0] = 0x61;
+            lbl_803CBBC4[0] = CHALLENGE_DIFFICULTY_SLIDE_OUT;
         }
         break;
-    case 0x61:
+    case CHALLENGE_DIFFICULTY_SLIDE_OUT:
         if (stadiumStepIsClear(lbl_803CBBC4[2])) {
             STADIUM_REC(scene, 2)->playMode = UI_PLAY_BACKWARD;
             for (i = 3; i < 7; i++) {
@@ -782,7 +784,7 @@ void css_startScreenTasks(void) {
 // .text:0x00082DE8 size:0x70 mapped:0x806C1E7C
 void menuBackground_initTask(void) {
     *(DrawingSceneStruct **)((u8 *)&Static_Stats_Tables + 0x4748) = currentDrawingItem;
-    ((u8 *)&Static_Stats_Tables)[0x48AF] = 0;
+    Static_Stats_Tables._48AF[0] = 0;
     g_MatchInfo.unk37 = 0;
     g_MatchInfo.unk38 = 0;
     addGraphicsElementToScene(currentDrawingItem, menuBackgroundLayout);
@@ -792,7 +794,7 @@ void menuBackground_initTask(void) {
 // .text:0x00082CF0 size:0xF8 mapped:0x806C1D84
 void menuBackground_updateTask(void) {
     DrawingSceneStruct *node = *(DrawingSceneStruct **)((u8 *)&Static_Stats_Tables + 0x4748);
-    TextScene *scene = (TextScene *)node;
+    StadiumScene *scene = (StadiumScene *)node;
 
     if (g_MatchInfo.unk36 != 0) {
         SCENE_RECORD(scene, 0)->frame = 0;
@@ -803,8 +805,8 @@ void menuBackground_updateTask(void) {
         SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
         g_MatchInfo.unk36 = 0;
     }
-    if (((u8 *)&Static_Stats_Tables)[0x48AF] != 0) {
-        ((u8 *)&Static_Stats_Tables)[0x48AF] = 0;
+    if (Static_Stats_Tables._48AF[0] != 0) {
+        Static_Stats_Tables._48AF[0] = 0;
         removeGraphicsElementFromScene(node);
         removeCurrentDrawingItem();
     }

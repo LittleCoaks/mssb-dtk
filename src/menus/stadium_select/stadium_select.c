@@ -20,9 +20,10 @@
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/css_globals.h"
 #include "main/file/assets.h"
+#include "main/frontend/menu_header.h"
 
 extern GameSetUpStep gameSetUpStep;
-extern u8 menuNumber[0x28];
+extern MenuNumber menuNumber;
 extern u8 lineUpInfoStruct[0x48];
 extern u8 lbl_8037169C[0x1C];
 extern menuControlStruct* menuControlVariables;
@@ -32,7 +33,7 @@ extern u8 lbl_803CBCD8[0x8];
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_803CBBC4[8];
 extern u8 cardCheck[0x5C];
-extern u8 menuHeaderScreens[0x5D0];
+extern MenuScreenInfo menuHeaderScreens[MENU_HEADER_SCREEN_COUNT];
 static u8 stadiumSelectLoadingMatch[0x388];
 
 void stadiumSelect_startUiTasks(void);
@@ -134,7 +135,7 @@ void stadiumSelect_resetForMainMenu(void) {
     Static_Stats_Tables._48AF[0] = 1;
     Static_Stats_Tables._48AF[2] = 1;
     memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
-    menuNumber[0x26] = 1;
+    menuNumber.removeNow = 1;
     setMemoryStackLo(Static_Stats_Tables._46E8[0]);
     g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
 }
@@ -243,9 +244,9 @@ void selectStadiumScreen(void) {
             stadiumSelect_startScene();
 
             if (gameSetUpStep.preventCursorMovement[0] == 0 && gameSetUpStep.preventCursorMovement[1] == 0) {
-                menuNumber[0] = 5;
-                menuNumber[9] = menuNumber[8];
-                menuNumber[8] = *(u16*)&menuHeaderScreens[0x58];
+                menuNumber.screen = MENU_HEADER_STADIUM_SELECT;
+                menuNumber.prevLabel = menuNumber.label;
+                menuNumber.label = menuHeaderScreens[MENU_HEADER_STADIUM_SELECT].label;
                 g_MatchInfo.unk36 = 1;
                 g_MatchInfo.unk37 = g_MatchInfo.unk38;
                 g_MatchInfo.unk38 = 2;
@@ -302,7 +303,7 @@ void selectStadiumScreen(void) {
             g_MatchInfo.unk36 = 1;
             g_MatchInfo.unk37 = g_MatchInfo.unk38;
             g_MatchInfo.unk38 = 4;
-            cb[0] = 0x5D;
+            cb[0] = CHALLENGE_DIFFICULTY_ENTER;
             cb[5] = 0;
             menuControlVariables->currentState = 6;
         }
@@ -317,7 +318,7 @@ void selectStadiumScreen(void) {
             Static_Stats_Tables._4711[0] = *cursor;
 
             if (cb[1] != Static_Stats_Tables._4711[0]) {
-                lbl_803CBBC4[0] = 0x5E;
+                lbl_803CBBC4[0] = CHALLENGE_DIFFICULTY_CURSOR_MOVE;
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
 
@@ -325,10 +326,10 @@ void selectStadiumScreen(void) {
                 if (*cursor < 6) {
                     v = Static_Stats_Tables._4711[0];
 
-                    if (superstarUnlocked[0xE3 + v] == 0 && v != 0) {
+                    if (superstarUnlocked[UNLOCK_CHALLENGE_DIFFICULTY_CLEARED - 1 + v] == 0 && v != 0) {
                         sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
                     } else {
-                        lbl_803CBBC4[0] = 0x60;
+                        lbl_803CBBC4[0] = CHALLENGE_DIFFICULTY_CLOSE;
                         Static_Stats_Tables.sceneAlive = 1;
                         cursorSndFx(INPUT_BUTTON_A);
                         menuControlVariables->currentState = 7;
@@ -336,7 +337,7 @@ void selectStadiumScreen(void) {
                 }
             } else if (Static_Stats_Tables.controllerInputs[0].newInput & INPUT_BUTTON_B) {
                 cursorSndFx(INPUT_BUTTON_B);
-                lbl_803CBBC4[0] = 0x60;
+                lbl_803CBBC4[0] = CHALLENGE_DIFFICULTY_CLOSE;
                 Static_Stats_Tables.sceneAlive = 1;
                 menuControlVariables->currentState = 8;
             }
@@ -383,7 +384,7 @@ void selectStadiumScreen(void) {
             unregisterObjectByID(6);
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            menuNumber[0x26] = 1;
+            menuNumber.removeNow = 1;
             changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
             menuControlVariables->currentState = 0xC;
             stadiumSelectLoadingMatch[0] = 1;
@@ -420,7 +421,7 @@ void selectStadiumScreen(void) {
             if (cardCheck[0x47] == 0) {
                 changeScreenVariables(MENU_SCREEN_CHALLENGE_SAVE_SELECT);
             } else {
-                menuNumber[0x26] = 1;
+                menuNumber.removeNow = 1;
                 Static_Stats_Tables._48AF[0] = 1;
                 changeScreenVariables(MENU_SCREEN_MAIN_MENU);
             }
@@ -430,7 +431,7 @@ void selectStadiumScreen(void) {
 
     case 12:
         if (stadiumSelectLoadingMatch[0] != 0) {
-            if (menuNumber[0x24] == 0) {
+            if (menuNumber.closing == 0) {
                 stopMenuMusic();
                 stadiumSelectLoadingMatch[0] = 0;
                 changeScene(SCENE_TRANSITION_LOADING_OUT, 6);

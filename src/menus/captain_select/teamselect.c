@@ -26,6 +26,7 @@
 #include "menus/character_select/css_work.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
+#include "main/frontend/menu_header.h"
 
 extern struct {
     u8 _0000[0xCF5F];
@@ -49,7 +50,7 @@ void css_startScreenTasks(void);
 void captainSelect_initOverlay(void);
 void fn_8004EEF4(s32 port0, s32 port1, s32 port2, s32 port3, s32 active);
 void add_or_RemoveCharToATeam(s32 port, s32 characterID, s32 add);
-extern u8 menuNumber[0x28];
+extern MenuNumber menuNumber;
 extern u8 cardCheck[0x5C];
 extern u8 lbl_803CBCD8[0x8];
 extern u8 lbl_803CBD24[0xC];
@@ -213,7 +214,7 @@ void captainSelectScreen_manager(void) {
             unregisterObjectByID(6);
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            menuNumber[0x26] = 1;
+            menuNumber.removeNow = 1;
             g_TeamManagement.loadMatchRelInd = 0;
             changeScreenVariables(MENU_SCREEN_EXIT);
         } else {
@@ -246,7 +247,7 @@ void captainSelectScreen_manager(void) {
                 }
                 copyTeam0RosterToInMemRoster();
                 changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
-                menuNumber[0x26] = 1;
+                menuNumber.removeNow = 1;
                 Static_Stats_Tables._48AF[3] = 1;
                 Static_Stats_Tables._48AF[0] = 1;
                 setMemoryStackLo(Static_Stats_Tables._46E8[0]);
@@ -286,14 +287,14 @@ void captainSelectScreen_manager(void) {
     case 9:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             if (cardCheck[0x47] != 0) {
-                menuNumber[0x26] = 1;
+                menuNumber.removeNow = 1;
             }
             lbl_803CBCD8[5] = 1;
             Static_Stats_Tables._48AF[2] = 1;
             setMemoryStackLo(Static_Stats_Tables._46E8[0]);
             changeScreenVariables(MENU_SCREEN_STADIUM_SELECT);
         } else {
-            menuNumber[0x26] = 1;
+            menuNumber.removeNow = 1;
             fn_80021AC4();
             Static_Stats_Tables._48AD = 1;
             Static_Stats_Tables._4744[0x11] = 3;
@@ -304,7 +305,7 @@ void captainSelectScreen_manager(void) {
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
             memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
-            menuNumber[0x26] = 1;
+            menuNumber.removeNow = 1;
             setMemoryStackLo(Static_Stats_Tables._46E8[0]);
             g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
             changeScreenVariables(MENU_SCREEN_MAIN_MENU);
@@ -502,7 +503,7 @@ void captainSelect_initState(void) {
             css_startScreenTasks();
             insertSceneTask(captainSelect_initOverlay, 0x3000);
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_LOAD);
-            lbl_803CBBC4[0] = 1;
+            lbl_803CBBC4[0] = CHALLENGE_CAPTAIN_SHOW;
         }
         gameSetUpStep.portCaptainSlot[0] = 0;
         gameSetUpStep.portCaptainSlot[1] = 1;
