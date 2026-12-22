@@ -457,7 +457,7 @@ void bootScenes_draw(void* itemArg) {
     }
 }
 
-void bootScenes_removeWhenDone(void) {
+void bootScenes_removeWhenResultRead(void) {
     if (((BootScene*)currentDrawingItem)->result == BOOT_RESULT_RUNNING) {
         removeCurrentDrawingItem();
     }
@@ -663,7 +663,7 @@ void bootScenes_updateTitleScreen(void) {
     case 6:
         if (((BootScene*)currentDrawingItem)->result != BOOT_RESULT_RUNNING) {
             scene->step = 0;
-            currentDrawingItem->func = bootScenes_removeWhenDone;
+            currentDrawingItem->func = bootScenes_removeWhenResultRead;
         }
         break;
     }

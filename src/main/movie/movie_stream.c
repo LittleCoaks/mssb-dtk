@@ -114,7 +114,7 @@ static inline BOOL streamToAram(u32 size) {
     u8* src;
     u8* wrap;
 
-    while (g_DiskLoader.streamDone < size) {
+    while (g_DiskLoader.streamReady < size) {
     }
     enabled = OSDisableInterrupts();
     src = g_DiskLoader.readPtr;
@@ -192,7 +192,7 @@ BOOL copyMovieStreamToAram(u32 size) {
     u8* src;
     u8* wrap;
 
-    while (g_DiskLoader.streamDone < size) {
+    while (g_DiskLoader.streamReady < size) {
     }
     enabled = OSDisableInterrupts();
     if (g_DiskLoader.readPtr + size < movieRamBuffer.streamStart + movieRamBuffer.streamSize) {

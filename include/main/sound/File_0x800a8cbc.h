@@ -10,7 +10,7 @@
 #define JUKEBOX_EVENT_STOPPED  0x02
 #define JUKEBOX_EVENT_PAUSED   0x04
 #define JUKEBOX_EVENT_QUEUED   0x08
-#define JUKEBOX_EVENT_READY    0x10
+#define JUKEBOX_EVENT_ENDED    0x10
 #define JUKEBOX_EVENT_PREPARED 0x20
 
 typedef void (*JukeboxCallback)(u32 event);

@@ -40,7 +40,7 @@ typedef struct {
     /* 0x704 */ u8* writePtr;
     /* 0x708 */ u8* readPtr;
     /* 0x70C */ s32 streamSize;
-    /* 0x710 */ s32 streamDone;
+    /* 0x710 */ s32 streamReady; // bytes read from the disc and not yet consumed
     /* 0x714 */ union {
         volatile u16 word;
         volatile u8 flags[2]; // [0] the read state, [1] 1 when no load is running
@@ -52,7 +52,7 @@ typedef struct {
     /* 0x71C */ struct AssetLoadInstructions* instr;
     /* 0x720 */ s16 compressionConstants;
     /* 0x722 */ u8 driveStatus;
-    /* 0x723 */ u8 streamEnd;
+    /* 0x723 */ u8 streamFull;   // the ring is full: reading waits for consumeDiskStream
 } LoadState;
 
 extern LoadState g_DiskLoader;

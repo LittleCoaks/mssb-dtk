@@ -505,8 +505,8 @@ void jukeboxPlayAddrCallback(s32 result, DVDCommandBlock* block) {
     if (jukeboxTrackEnded != 0) {
         node = jukeboxCurrentNode;
         jukeboxTrackEnded = 0;
-        if (node != NULL && node->callback != NULL && (node->flags & JUKEBOX_EVENT_READY)) {
-            node->callback(node->flags & JUKEBOX_EVENT_READY);
+        if (node != NULL && node->callback != NULL && (node->flags & JUKEBOX_EVENT_ENDED)) {
+            node->callback(node->flags & JUKEBOX_EVENT_ENDED);
         }
         jukeboxState = JUKEBOX_STATE_BUSY;
         switch (jukeboxMode) {
