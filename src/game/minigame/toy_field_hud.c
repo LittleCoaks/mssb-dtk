@@ -104,12 +104,6 @@ typedef enum _TOY_FIELD_SCORE_HUD_STATE {
     TOY_FIELD_SCORE_HUD_STATE_COUNT_UP,
 } TOY_FIELD_SCORE_HUD_STATE;
 
-// Scene states for toyFieldHud_pointsChange.
-typedef enum _TOY_FIELD_POINTS_CHANGE_STATE {
-    TOY_FIELD_POINTS_CHANGE_STATE_SETUP,
-    TOY_FIELD_POINTS_CHANGE_STATE_UPDATE,
-} TOY_FIELD_POINTS_CHANGE_STATE;
-
 // Scene states for minigameHud_finalScores.
 typedef enum _TOY_FIELD_FINAL_SCORES_STATE {
     TOY_FIELD_FINAL_SCORES_STATE_SETUP,
@@ -1456,7 +1450,7 @@ void toyFieldHud_pointsChange(void) {
         return;
     }
     switch (scene->state) {
-        case TOY_FIELD_POINTS_CHANGE_STATE_SETUP:
+        case MINIGAME_HUD_STATE_SETUP:
             addGraphicsElementToScene((DrawingSceneStruct*)scene, pointsChangeRecords);
             if (scene->_18 != 0) {
                 OFFSCREEN_RECORD(scene, 0)->frame = 0xA0000;
@@ -1469,9 +1463,9 @@ void toyFieldHud_pointsChange(void) {
                 OFFSCREEN_RECORD(scene, 3)->elementIndex = US_JP(0x58, 0x56);
                 OFFSCREEN_RECORD(scene, 4)->elementIndex = US_JP(0x58, 0x56);
             }
-            scene->state = TOY_FIELD_POINTS_CHANGE_STATE_UPDATE;
+            scene->state = MINIGAME_HUD_STATE_UPDATE;
             break;
-        case TOY_FIELD_POINTS_CHANGE_STATE_UPDATE:
+        case MINIGAME_HUD_STATE_UPDATE:
             i = 0;
             do {
                 if (scene->_18 != 0) {
