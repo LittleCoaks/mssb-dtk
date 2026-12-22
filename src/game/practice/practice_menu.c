@@ -47,7 +47,7 @@ extern void addOrRemoveCharacterToTeam(int team, int charID, BOOL add);
 extern int getCursorCharacter(int team);
 extern void exitMenu_resetFrame(void);
 extern void endGame_resetSaveStage(void);
-extern int endGame_memoryCardSaveStep(int arg0);
+extern int endGame_memoryCardSaveStep(int onlyIfNewInd);
 
 #define CHAR_STATS(charID) (((CharacterStats*)&Static_Stats_Tables)[(charID)])
 #define PLAYER_KEY(charID) (CHAR_STATS(charID).stats.FieldingArm * 2 + CHAR_STATS(charID).stats.BattingStance)

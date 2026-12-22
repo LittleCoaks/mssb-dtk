@@ -129,7 +129,7 @@ void makeThrowVariables(int fielderIndex) {
                 int angle;
                 int angleOffset;
                 int turnLeftInd;
-                int ang;
+                int offsetAngle;
 
                 xDist = targetX - g_Ball.ballPosition.x;
                 zDist = targetZ - g_Ball.ballPosition.z;
@@ -139,11 +139,11 @@ void makeThrowVariables(int fielderIndex) {
                 angle = calculateAngleFromCoordinates(xDist, zDist);
                 angleOffset = RandomInt_Game_Range(specialFielderActionConstants.antiChemistryThrowAngleMin, specialFielderActionConstants.antiChemistryThrowAngleMax);
                 turnLeftInd = RandomInt_Game(2);
-                ang = angle - angleOffset;
+                offsetAngle = angle - angleOffset;
                 if (turnLeftInd != 0) {
-                    ang = angle + angleOffset;
+                    offsetAngle = angle + angleOffset;
                 }
-                getComponentsFromSAng(ang, &xDist, &zDist);
+                getComponentsFromSAng(offsetAngle, &xDist, &zDist);
                 xDist = xDist * dist;
                 zDist = zDist * dist;
                 targetX = g_Ball.ballPosition.x + xDist;

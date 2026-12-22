@@ -266,8 +266,8 @@ typedef struct _FielderHitboxConstsEntry {
 
 extern const FielderHitboxConstsEntry FielderHitboxConsts[55];
 
-// int arg5 here, u16 in camera.h: the calls do not match with the narrower type.
-extern void camera_zoomInDuringFielderAction_slide_clamber_wallJump(u8 arg4, int arg5, f32 arg1, f32 arg2, f32 arg3);
+// int delayFrames here, u16 in camera.h: the calls do not match with the narrower type.
+extern void camera_zoomInDuringFielderAction_slide_clamber_wallJump(u8 action, int delayFrames, f32 x, f32 y, f32 z);
 
 extern s16 slidingCatchFrames[6];
 extern f32 slidingCatchMultipliers[6];
@@ -10428,9 +10428,11 @@ compareAngles:
     return angleA < angleB ? fielderIndexA : fielderIndexB;
 }
 
+// mode: 0 can return -1 when neither fielder is clearly better; 0 and 1 favour the selected fielder;
+// 3 compares stick direction only.
 // .text:0x00036678 size:0xA9C mapped:0x8067570C
 int selectBestFielder(int fielderIndexA, int fielderIndexB, int mode, f32 x, f32 z) {
-    // Kept goto: it leaves two nested blocks, and a mode adds a test.
+    // Kept goto: it leaves two nested blocks, and a flag adds a test.
     s16 angleA;
     s16 angleB;
     s16 angleDiff;
