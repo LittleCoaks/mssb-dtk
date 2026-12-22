@@ -122,7 +122,8 @@ def rename_sections(m, head):
     m.data = {new.get(k, k): v for k, v in m.data.items()}
     m.start = {new.get(k, k): v for k, v in m.start.items()}
     m.ref = {(new.get(k[0], k[0]), k[1]): (r, (t[0], new.get(t[1], t[1]) if t[0] == m.name else t[1], t[2])) for k, (r, t) in m.ref.items()}
-    m.head = [l.replace(l.split()[0].ljust(11), new[l.split()[0]].ljust(11)) for l in m.head]
+    # USA's section types, this version's alignments.
+    m.head = [re.sub(r"align:\d+", re.search(r"align:\d+", l)[0], h) for l, h in zip(m.head, head)]
     m.index()
 
 
@@ -221,9 +222,17 @@ def load(version, conf, out):
     return mods
 
 
+def dtk_split(cfg, out, update):
+    dtk = next(p for p in (ROOT / "build/tools/dtk.exe", ROOT / "build/tools/dtk") if p.exists())
+    cmd = [str(dtk), "dol", "split", "-j", "5", *([] if update else ["--no-update"]),
+           cfg.relative_to(ROOT).as_posix(), out.relative_to(ROOT).as_posix()]
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode:
+        sys.exit(r.stdout + r.stderr)
+
+
 def split_game(version, conf, work, fresh):
     """Run dtk on a version, into work/. With fresh, ignore the version's symbols.txt and splits.txt."""
-    dtk = next(p for p in (ROOT / "build/tools/dtk.exe", ROOT / "build/tools/dtk") if p.exists())
     if (work / "out").exists():
         shutil.rmtree(work / "out")
     for n in MODS:
@@ -239,11 +248,7 @@ def split_game(version, conf, work, fresh):
         y = y.replace(f"config/{version}/", rel + "/")
     cfg = work / "config.yml"
     cfg.write_text(y, encoding="utf-8")
-    cmd = [str(dtk), "dol", "split", "-j", "5", *([] if fresh else ["--no-update"]),
-           cfg.relative_to(ROOT).as_posix(), (work / "out").relative_to(ROOT).as_posix()]
-    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    if r.returncode:
-        sys.exit(r.stdout + r.stderr)
+    dtk_split(cfg, work / "out", fresh)
     return load(version, work if fresh else conf, work / "out")
 
 
@@ -587,7 +592,7 @@ def splits(n, u, j, pairs, fixed, nocommon):
             f = file.split(":")[0]
             fx = fixed.get((f, r[0] if seen[r[0]] == 1 else f"{r[0]}#{seen[r[0]]}"))
             ranges[r[0]].append([r[1], r[2], fx[0] if fx else None, fx[1] if fx else None, f, r])
-    new = {}
+    new, align = {}, {}
     for sec, rs in ranges.items():
         rs.sort(key=lambda r: r[0])
         keys = sorted(a for s, a in place if s == sec)
@@ -622,15 +627,25 @@ def splits(n, u, j, pairs, fixed, nocommon):
                         r[3] = min(r[3], nxt[2])
                     else:
                         r[3] = min(r[3], j.start[sec] + len(j.data[sec]) if sec in j.data else max(s.addr + s.size for s in j.by_sec[sec]))
+            # A gap in front of a file that wants a coarse alignment, which USA hides if its own address fits.
+            before = [pairs[x] for x in u.by_sec[sec] if x.addr < r[0] and x in pairs][-1:] if sec not in CODE else []
+            hole = r[2] - before[0][0] - before[0][1] if before else 0
+            if k and rs[k - 1][1] == r[0] and 8 <= hole < 32 and "align" not in r[5][3]:
+                al = 16 if hole < 16 and r[2] % 32 else 32
+                if r[2] % al == 0:
+                    align[id(r[5])] = al
             nxt = r
             new[id(r[5])] = (r[2], r[3])
     out = ["Sections:"] + j.head
     for file, rs in u.units:
+        if not any(id(r) in new and new[id(r)][0] < new[id(r)][1] for r in rs):
+            continue
         out += ["", file]
         for r in rs:
             if id(r) in new and new[id(r)][0] < new[id(r)][1]:
                 a, b = new[id(r)]
                 more = "".join(f" {k}" if v is None else f" {k}:{v}" for k, v in r[3].items())
+                more += f" align:{align[id(r)]}" if id(r) in align else ""
                 out.append(f"\t{r[0]:11} start:0x{a:08X} end:0x{b:08X}{more}")
     return "\n".join(out) + "\n"
 
@@ -738,6 +753,8 @@ def write(version, conf, work, us, jp, funcs, data, fix, extra, args):
                 print(f"{n}:0x{a:X} {s.name}+0x{a - s.addr:X} -> 0x{y + a - s.addr:X} ({c}, {r})")
     if not args.dry:
         shutil.copytree(work / "new", conf, dirs_exist_ok=True)
+        # dtk adds a symbol for anything left uncovered. Let it, so that the build changes nothing later.
+        dtk_split(conf / "config.yml", work / "out", True)
         print(f"wrote {conf.relative_to(ROOT).as_posix()}")
 
 

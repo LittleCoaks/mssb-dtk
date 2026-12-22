@@ -164,7 +164,7 @@ main/system/sub.c:
 	extabindex  start:0x800073F4 end:0x80007460
 	.text       start:0x800239B8 end:0x80024998
 	.rodata     start:0x800E4FE0 end:0x800E5028
-	.data       start:0x800F60C0 end:0x800F6210
+	.data       start:0x800F60C0 end:0x800F6210 align:32
 	.sdata2     start:0x803CA280 end:0x803CA2A8
 
 main/model/actor_util.c:
@@ -581,7 +581,7 @@ Dolphin/base/PPCArch.c:
 Dolphin/os/OS.c:
 	.text       start:0x8006BB10 end:0x8006C5DC
 	.data       start:0x80109DA8 end:0x80109FA0
-	.bss        start:0x802E3840 end:0x802E38B0
+	.bss        start:0x802E3840 end:0x802E38B0 align:32
 	.sdata      start:0x803C9630 end:0x803C9640
 	.sbss       start:0x803C9A30 end:0x803C9A68
 
@@ -664,7 +664,7 @@ Dolphin/os/OSResetSW.c:
 
 Dolphin/os/OSRtc.c:
 	.text       start:0x80071510 end:0x800720A0
-	.bss        start:0x802E3900 end:0x802E3958
+	.bss        start:0x802E3900 end:0x802E3958 align:32
 
 Dolphin/os/OSSemaphore.c:
 	.text       start:0x800720A0 end:0x800721C8
@@ -822,7 +822,7 @@ Dolphin/card/CARDBios.c:
 
 Dolphin/card/CARDUnlock.c:
 	.text       start:0x80081E54 end:0x800830B4
-	.data       start:0x8010C120 end:0x8010C280
+	.data       start:0x8010C120 end:0x8010C280 align:32
 	.sdata      start:0x803C9708 end:0x803C9710
 
 Dolphin/card/CARDRdwr.c:
@@ -1682,7 +1682,7 @@ Musyx/hw_aramdma.c:
 
 Musyx/hw_dolphin.c:
 	.text       start:0x800DCB28 end:0x800DD078
-	.bss        start:0x80325380 end:0x803273E0
+	.bss        start:0x80325380 end:0x803273E0 align:32
 	.sbss       start:0x803CA0B8 end:0x803CA0E8
 
 Musyx/hw_memory.c:
