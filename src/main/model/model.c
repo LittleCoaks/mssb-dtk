@@ -461,10 +461,8 @@ typedef struct {
     /*0x2D53*/ u8 _2D53[0x3154 - 0x2D53];
 } hugeAnimStruct_view_80014d4c;
 
-#define hugeAnimStruct (*(hugeAnimStruct_view_80014d4c*)&hugeAnimStruct)
 typedef CompressedFileEntry* characterFiles_view_80014d4c;
 
-#undef hugeAnimStruct
 typedef struct {
     /*0x0000*/ u8 _0000[0x2D54];
     /*0x2D54*/ s32 fileDest;
@@ -474,7 +472,6 @@ typedef struct {
     /*0x2D5F*/ u8 _2D5F[0x3154 - 0x2D5F];
 } hugeAnimStruct_view_80014e50;
 
-#define hugeAnimStruct (*(hugeAnimStruct_view_80014e50*)&hugeAnimStruct)
 typedef struct {
     /*0x000*/ u8 _000[0x1E8];
     /*0x1E8*/ u8 unk1E8;
@@ -489,7 +486,6 @@ void* fn_8002204C(int index, s32 dest);
 
 #undef lbl_803716B8
 #undef characterFiles
-#undef hugeAnimStruct
 typedef struct {
     /*0x0000*/ u8 _0000[0x2D3C];
     /*0x2D3C*/ s32 batterModelDest;
@@ -499,10 +495,8 @@ typedef struct {
     /*0x2D47*/ u8 _2D47[0x3154 - 0x2D47];
 } hugeAnimStruct_view_80014f40;
 
-#define hugeAnimStruct (*(hugeAnimStruct_view_80014f40*)&hugeAnimStruct)
 typedef CompressedFileEntry* characterFiles_view_80014f40;
 
-#undef hugeAnimStruct
 extern LineUpInfo lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 extern s16 handPoseFileByCharacter[];
 typedef u8 lbl_803C6CF8_view_8001594c[0x708];
@@ -604,7 +598,6 @@ typedef struct {
     /* 0x3087 */ u8 _3087;
 } hugeAnimStruct_view_8001a6b0;
 
-#define hugeAnimStruct (*(hugeAnimStruct_view_8001a6b0*)&hugeAnimStruct)
 typedef Vec sceneLights_view_8001a6b0;
 
 #define sceneLights (*(sceneLights_view_8001a6b0*)&sceneLights)
@@ -628,14 +621,13 @@ static inline void enableStadiumShadows(void) {
     setShadowLightDir(0, dir);
     setShadowCallback(shadowMapBeginCallback);
     setShadowModelCallback(drawActorShadow);
-    base = (u32)hugeAnimStruct.offsetTable;
+    base = (u32)((u32*)hugeAnimStruct.actLayout);
     for (i = 0; i < 80; i++) {
-        hugeAnimStruct.offsetTable[i] = base + ((u32*)base)[i];
+        ((u32*)hugeAnimStruct.actLayout)[i] = base + ((u32*)base)[i];
     }
 }
 
 #undef sceneLights
-#undef hugeAnimStruct
 typedef u8 hugeAnimStruct_view_8001b2d0[0x3154];
 typedef struct CollisionObject {
     /*0x000*/ u8 _000[0x34];
@@ -647,10 +639,8 @@ typedef struct CollisionObject {
 } CollisionObject;
 typedef u8 hugeAnimStruct_view_8001b728[0x3154];
 
-#define hugeAnimStruct (*(hugeAnimStruct_view_8001b728*)&hugeAnimStruct)
 extern void ACTTransformByBoneMtx(void* actor, u16 bone, Vec* vec);
 
-#undef hugeAnimStruct
 #define NO_BONE 0xFFFF
 /* An entry of the hugeAnimStruct object table at +0x2C50. */
 typedef struct AnimObject {
@@ -760,7 +750,6 @@ typedef struct {
     /*0x3086*/ u8 _3086[0x3154 - 0x3086];
 } hugeAnimStruct_view_8001ce74;
 
-#define hugeAnimStruct (*(hugeAnimStruct_view_8001ce74*)&hugeAnimStruct)
 static inline void applyStadiumLightParams(void) {
     StadiumLightParams* params;
     s32 stadium;
@@ -822,7 +811,6 @@ static inline void setupStadiumLighting(void) {
 extern void initMatchModelsTask(void);
 extern void initMinigameModelsTask(void);
 
-#undef hugeAnimStruct
 typedef struct {
     u8 _00[0x68];
     u8* models;
@@ -2593,16 +2581,15 @@ int loadLineupEndOfGameBanks(int team) {
 }
 
 #define characterFiles (*(characterFiles_view_80014d4c*)&characterFiles)
-#define hugeAnimStruct (*(hugeAnimStruct_view_80014d4c*)&hugeAnimStruct)
 
 BOOL preloadBatterAnimBank(int index) {
     if (index < 0) {
         return TRUE;
     }
-    if (hugeAnimStruct.modelIndex == index) {
+    if (hugeAnimStruct.loadSlots[1].index == index) {
         return TRUE;
     }
-    if (hugeAnimStruct.modelLoadState <= 1) {
+    if (hugeAnimStruct.loadSlots[1].state <= 1) {
         int file;
 
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
@@ -2611,43 +2598,41 @@ BOOL preloadBatterAnimBank(int index) {
             file = index * 0x13 + 2;
         }
         if (lbl_803C6CF8.cancel.bytes[1] != 1) {
-            hugeAnimStruct.modelLoadState = 1;
+            hugeAnimStruct.loadSlots[1].state = 1;
             return FALSE;
         }
-        ARAMTransfer(&characterFiles[file], hugeAnimStruct.modelDest, 0, 0);
-        hugeAnimStruct.modelLoadState = 2;
+        ARAMTransfer(&characterFiles[file], (s32)hugeAnimStruct.loadSlots[1].dest, 0, 0);
+        hugeAnimStruct.loadSlots[1].state = 2;
     } else if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-        hugeAnimStruct.modelIndex = index;
-        hugeAnimStruct.modelLoadState = 0;
+        hugeAnimStruct.loadSlots[1].index = index;
+        hugeAnimStruct.loadSlots[1].state = 0;
         return TRUE;
     }
     return FALSE;
 }
 
 #undef characterFiles
-#undef hugeAnimStruct
 #define lbl_803716B8 (*(lbl_803716B8_view_80014e50*)&lbl_803716B8)
 #define characterFiles (*(characterFiles_view_80014e50*)&characterFiles)
-#define hugeAnimStruct (*(hugeAnimStruct_view_80014e50*)&hugeAnimStruct)
 
 BOOL preloadBatterModel(int index) {
     if (index < 0) {
         return TRUE;
     }
-    if (hugeAnimStruct.fileLoadState <= 1) {
+    if (hugeAnimStruct.loadSlots[2].state <= 1) {
         int file = index * 0x13;
 
         if (lbl_803C6CF8.cancel.bytes[1] != 1) {
-            hugeAnimStruct.fileLoadState = 1;
+            hugeAnimStruct.loadSlots[2].state = 1;
             return FALSE;
         }
-        if (fn_8002204C(index, hugeAnimStruct.fileDest) == NULL) {
-            ARAMTransfer(&characterFiles[file], hugeAnimStruct.fileDest, 0, 0);
+        if (fn_8002204C(index, (s32)hugeAnimStruct.loadSlots[2].dest) == NULL) {
+            ARAMTransfer(&characterFiles[file], (s32)hugeAnimStruct.loadSlots[2].dest, 0, 0);
         }
-        hugeAnimStruct.fileLoadState = 2;
+        hugeAnimStruct.loadSlots[2].state = 2;
     } else if (lbl_803716B8.unk1E8 == 0 && lbl_803C6CF8.cancel.bytes[1] == 1) {
-        hugeAnimStruct.fileIndex = index;
-        hugeAnimStruct.fileLoadState = 0;
+        hugeAnimStruct.loadSlots[2].index = index;
+        hugeAnimStruct.loadSlots[2].state = 0;
         return TRUE;
     }
     return FALSE;
@@ -2655,33 +2640,30 @@ BOOL preloadBatterModel(int index) {
 
 #undef lbl_803716B8
 #undef characterFiles
-#undef hugeAnimStruct
 #define characterFiles (*(characterFiles_view_80014f40*)&characterFiles)
-#define hugeAnimStruct (*(hugeAnimStruct_view_80014f40*)&hugeAnimStruct)
 
 BOOL preloadBatterSecondaryModel(int index) {
     if (index < 0) {
         return TRUE;
     }
-    if (hugeAnimStruct.batterModelLoadState <= 1) {
+    if (hugeAnimStruct.loadSlots[0].state <= 1) {
         int file = index * 0x13 + 1;
 
         if (lbl_803C6CF8.cancel.bytes[1] != 1) {
-            hugeAnimStruct.batterModelLoadState = 1;
+            hugeAnimStruct.loadSlots[0].state = 1;
             return FALSE;
         }
-        ARAMTransfer(&characterFiles[file], hugeAnimStruct.batterModelDest, 0, 0);
-        hugeAnimStruct.batterModelLoadState = 2;
+        ARAMTransfer(&characterFiles[file], (s32)hugeAnimStruct.loadSlots[0].dest, 0, 0);
+        hugeAnimStruct.loadSlots[0].state = 2;
     } else if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-        hugeAnimStruct.batterModelIndex = index;
-        hugeAnimStruct.batterModelLoadState = 0;
+        hugeAnimStruct.loadSlots[0].index = index;
+        hugeAnimStruct.loadSlots[0].state = 0;
         return TRUE;
     }
     return FALSE;
 }
 
 #undef characterFiles
-#undef hugeAnimStruct
 
 static inline u8 findOrLoadPracticeEffect(ModelLoadObject* obj, u8 typeId, u8 slot) {
     u8 found;
@@ -4178,7 +4160,6 @@ void initMatchModelsTask(void) {
     }
 }
 
-#define hugeAnimStruct (*(hugeAnimStruct_view_8001ce74*)&hugeAnimStruct)
 
 void startMatchModelInit(void) {
     StadiumLightInput* light = sceneLights.lights;
@@ -4201,15 +4182,14 @@ void startMatchModelInit(void) {
 
     initStadiumLights(light);
 
-    if (hugeAnimStruct.propEntries != NULL) {
-        for (i = 0; i < *(u16*)hugeAnimStruct.propEntries; i++) {
-            storeActorDrawArgs((u8*)hugeAnimStruct.propEntries + i * 0x90 + 0x34, 4, hugeAnimStruct.lights[0],
+    if (hugeAnimStruct.actorTables[3] != NULL) {
+        for (i = 0; i < hugeAnimStruct.actorTables[3]->count; i++) {
+            storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, hugeAnimStruct.lights[0],
                         hugeAnimStruct.lights[1], hugeAnimStruct.lights[2], hugeAnimStruct.lights[3]);
         }
     }
 }
 
-#undef hugeAnimStruct
 
 static inline void resetActorSlot(s32 slot) {
     HA_SLOTS.actors[slot].actorSlot = slot;
@@ -4311,7 +4291,6 @@ void initMinigameModelsTask(void) {
     }
 }
 
-#define hugeAnimStruct (*(hugeAnimStruct_view_8001ce74*)&hugeAnimStruct)
 
 void startMinigameModelInit(void) {
     StadiumLightInput* light = sceneLights.lights;
@@ -4334,15 +4313,14 @@ void startMinigameModelInit(void) {
 
     initStadiumLights(light);
 
-    if (hugeAnimStruct.propEntries != NULL) {
-        for (i = 0; i < *(u16*)hugeAnimStruct.propEntries; i++) {
-            storeActorDrawArgs((u8*)hugeAnimStruct.propEntries + i * 0x90 + 0x34, 4, hugeAnimStruct.lights[0],
+    if (hugeAnimStruct.actorTables[3] != NULL) {
+        for (i = 0; i < hugeAnimStruct.actorTables[3]->count; i++) {
+            storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, hugeAnimStruct.lights[0],
                         hugeAnimStruct.lights[1], hugeAnimStruct.lights[2], hugeAnimStruct.lights[3]);
         }
     }
 }
 
-#undef hugeAnimStruct
 
 static inline void initHandPool(void) {
     s32 i;
@@ -4390,7 +4368,6 @@ void initMatchModelMemory(int mode) {
 }
 
 #define sceneLights (*(sceneLights_view_8001a6b0*)&sceneLights)
-#define hugeAnimStruct (*(hugeAnimStruct_view_8001a6b0*)&hugeAnimStruct)
 
 void lineupModelLoadTask(void) {
     ChallengeMapNode *node = (ChallengeMapNode *)currentDrawingItem;
@@ -4401,10 +4378,10 @@ void lineupModelLoadTask(void) {
 
     switch (node->step) {
     case 0:
-        hugeAnimStruct._2D77 = 0;
-        hugeAnimStruct._2D7B = 0;
-        hugeAnimStruct._2D7C = 0;
-        hugeAnimStruct._2D7A = 0;
+        hugeAnimStruct.loadState = 0;
+        HUGE_ANIM_FLAG(0x2D7B) = 0;
+        HUGE_ANIM_FLAG(0x2D7C) = 0;
+        HUGE_ANIM_FLAG(0x2D7A) = 0;
         node->_16 = 0;
         node->_18 = 0;
         node->step = 1;
@@ -4453,7 +4430,6 @@ void lineupModelLoadTask(void) {
 }
 
 #undef sceneLights
-#undef hugeAnimStruct
 
 void startLineupModelLoad(void) {
     DrawingSceneStruct* item = insertSceneTask(lineupModelLoadTask, 0);
@@ -4629,13 +4605,11 @@ void restoreAnimationStructures(void) {
     }
 }
 
-#define hugeAnimStruct (*(hugeAnimStruct_view_8001b2d0*)&hugeAnimStruct)
 
 void copyAnimationStructures(void) {
-    memcpy(destAnimStructs, hugeAnimStruct + 0xC04, sizeof(destAnimStructs));
+    memcpy(destAnimStructs, hugeAnimStruct.pool, sizeof(destAnimStructs));
 }
 
-#undef hugeAnimStruct
 
 static inline void setActorAttachment(ModelAnimObject* obj, int attach) {
     ActorObjectEntry* entry = &hugeAnimStruct.actorTables[0]->entries[obj->slot];
@@ -4743,7 +4717,6 @@ void setCharacterRootMotion(int index, BOOL alt) {
     }
 }
 
-#define hugeAnimStruct (*(hugeAnimStruct_view_8001b728*)&hugeAnimStruct)
 
 BOOL getAnimationCollisionOffset(int animIdx, int node, Vec* out) {
     CollisionObject* obj;
@@ -4751,7 +4724,7 @@ BOOL getAnimationCollisionOffset(int animIdx, int node, Vec* out) {
     u8* trackBlock;
     void* actor;
 
-    obj = ((CollisionObject**)(hugeAnimStruct + 0x2C50))[animIdx];
+    obj = ((CollisionObject**)hugeAnimStruct.objects)[animIdx];
     if (obj == NULL) {
         return FALSE;
     }
@@ -4765,7 +4738,7 @@ BOOL getAnimationCollisionOffset(int animIdx, int node, Vec* out) {
         return FALSE;
     }
 
-    trackBlock = *(u8**)(hugeAnimStruct + 0x60);
+    trackBlock = (u8*)hugeAnimStruct.actorTables[0];
     actor = *(void**)(trackBlock + obj->slot * 0x90 + 0x34);
     ACTTransformByBoneMtx(actor, (u16)bone, out);
 
@@ -4775,7 +4748,6 @@ BOOL getAnimationCollisionOffset(int animIdx, int node, Vec* out) {
     return TRUE;
 }
 
-#undef hugeAnimStruct
 #define NO_BONE 0xFFFF
 
 BOOL getAnimRelatedCoordinates(int objIndex, int part, VecXYZ* out) {
@@ -5353,7 +5325,6 @@ void initStadiumLighting(void) {
 
 #undef inputParams
 #undef sceneLights
-#define hugeAnimStruct (*(hugeAnimStruct_view_8001ce74*)&hugeAnimStruct)
 
 void initLightsFromStadiumParams(void) {
     StadiumLightInput* light = sceneLights.lights;
@@ -5367,15 +5338,14 @@ void setupStadiumAndPropLights(void) {
 
     setupStadiumLighting();
 
-    if (hugeAnimStruct.propEntries != NULL) {
-        for (i = 0; i < *(u16*)hugeAnimStruct.propEntries; i++) {
-            storeActorDrawArgs((u8*)hugeAnimStruct.propEntries + i * 0x90 + 0x34, 4, hugeAnimStruct.lights[0],
+    if (hugeAnimStruct.actorTables[3] != NULL) {
+        for (i = 0; i < hugeAnimStruct.actorTables[3]->count; i++) {
+            storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, hugeAnimStruct.lights[0],
                         hugeAnimStruct.lights[1], hugeAnimStruct.lights[2], hugeAnimStruct.lights[3]);
         }
     }
 }
 
-#undef hugeAnimStruct
 
 void setCharacterCastsShadow(int index, int enable) {
     u8* obj = (u8*)hugeAnimStruct.objects[index];
@@ -5392,27 +5362,21 @@ void setCharacterCastsShadow(int index, int enable) {
     }
 }
 
-#define hugeAnimStruct (*(hugeAnimStruct_view_8001d0d0*)&hugeAnimStruct)
 
 void applyUniformScaleToObject(f32 scale, int model) {
-    CTRLSetScale((Control*)(hugeAnimStruct.models + model * 0x90 + 0x44), scale, scale, scale);
+    CTRLSetScale(&hugeAnimStruct.actorTables[2]->entries[model].control, scale, scale, scale);
 }
 
-#undef hugeAnimStruct
-#define hugeAnimStruct (*(hugeAnimStruct_view_8001d110*)&hugeAnimStruct)
 
 void applyNonUniformScaleToObject(f32 x, f32 y, f32 z, int model) {
-    CTRLSetScale((Control*)(hugeAnimStruct.models + model * 0x90 + 0x44), x, y, z);
+    CTRLSetScale(&hugeAnimStruct.actorTables[2]->entries[model].control, x, y, z);
 }
 
-#undef hugeAnimStruct
-#define hugeAnimStruct (*(hugeAnimStruct_view_8001d148*)&hugeAnimStruct)
 
 void baseballCTRLSetScale(f32 x, f32 y, f32 z, int model) {
-    CTRLSetScale((Control*)(hugeAnimStruct.balls + model * 0x90 + 0x44), x, y, z);
+    CTRLSetScale(&hugeAnimStruct.actorTables[1]->entries[model].control, x, y, z);
 }
 
-#undef hugeAnimStruct
 #define NO_BONE 0xFFFF
 #define handItemFileBase (*(handItemFileBase_view_8001d180*)&handItemFileBase)
 
