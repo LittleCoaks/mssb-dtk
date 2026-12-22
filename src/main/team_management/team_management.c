@@ -86,7 +86,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
 
     if (g_d_GameSettings._06 != 2) {
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME) {
-            if (playerIndex > 1) {
+            if (playerIndex > TEAMS_PER_GAME - 1) {
                 return;
             }
             team = playerIndex;
