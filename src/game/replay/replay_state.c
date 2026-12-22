@@ -26,10 +26,13 @@ u8 g_UnkAnimation_31EAC[0x2F4];
 u8 g_UnkThrowing_31ACC[0x50];
 extern SceneChangeState lbl_8037169C;
 
-typedef struct {
-    u8 _00[0x68];
-    s16 _68;
-} ReplayCameraTarget;
+// The part of an animated object this file reads.
+typedef struct ReplayAnimObject {
+    /*0x00*/ u8 _00[0x68];
+    /*0x68*/ s16 animFramesLeft;
+} ReplayAnimObject;
+
+#define BATTER_ANIM_OBJ ((ReplayAnimObject*)hugeAnimStruct.objects[9])
 
 
 // .text:0x0007D780 size:0x1C mapped:0x806BC814
@@ -112,40 +115,40 @@ void replay_update(void) {
 
 // .text:0x0007D39C size:0xBC mapped:0x806BC430
 void recordReplayInputs(void) {
-    ReplayFrame* rec;
+    ReplayFrame* frame;
     int i;
 
     if (g_Stats.playFrameCounter >= REPLAY_MAX_FRAMES) {
         g_Stats._0028 = REPLAY_MAX_FRAMES - 1;
         return;
     }
-    rec = &g_ReplayLogic[g_Stats.playFrameCounter];
+    frame = &g_ReplayLogic[g_Stats.playFrameCounter];
     for (i = 0; i < 2; i++) {
-        rec->pad[i].controlStickAngle = g_Controls[g_Stats.replayPort[i]].controlStickAngle;
-        rec->pad[i].buttonInput = g_Controls[g_Stats.replayPort[i]].buttonInput & (u16)~INPUT_BUTTON_START;
-        rec->pad[i].newButtonInput = g_Controls[g_Stats.replayPort[i]].newButtonInput & (u16)~INPUT_BUTTON_START;
-        rec->pad[i].right_left = g_Controls[g_Stats.replayPort[i]].right_left;
-        rec->pad[i].up_down = g_Controls[g_Stats.replayPort[i]].up_down;
+        frame->pad[i].controlStickAngle = g_Controls[g_Stats.replayPort[i]].controlStickAngle;
+        frame->pad[i].buttonInput = g_Controls[g_Stats.replayPort[i]].buttonInput & (u16)~INPUT_BUTTON_START;
+        frame->pad[i].newButtonInput = g_Controls[g_Stats.replayPort[i]].newButtonInput & (u16)~INPUT_BUTTON_START;
+        frame->pad[i].right_left = g_Controls[g_Stats.replayPort[i]].right_left;
+        frame->pad[i].up_down = g_Controls[g_Stats.replayPort[i]].up_down;
     }
     g_Stats.playFrameCounter++;
 }
 
 // .text:0x0007D2E0 size:0xBC mapped:0x806BC374
 void recordReplayInputs_init(void) {
-    ReplayFrame* rec;
+    ReplayFrame* frame;
     int i;
 
     if (g_Stats.playFrameCounter >= REPLAY_MAX_FRAMES) {
         g_Stats._0028 = REPLAY_MAX_FRAMES - 1;
         return;
     }
-    rec = &g_ReplayLogic[g_Stats.playFrameCounter];
+    frame = &g_ReplayLogic[g_Stats.playFrameCounter];
     for (i = 0; i < 2; i++) {
-        rec->pad[i].controlStickAngle = g_Controls[g_Stats.replayPort[i]].controlStickAngle;
-        rec->pad[i].buttonInput = g_Controls[g_Stats.replayPort[i]].buttonInput & (u16)~INPUT_BUTTON_START;
-        rec->pad[i].newButtonInput = g_Controls[g_Stats.replayPort[i]].newButtonInput & (u16)~INPUT_BUTTON_START;
-        rec->pad[i].right_left = g_Controls[g_Stats.replayPort[i]].right_left;
-        rec->pad[i].up_down = g_Controls[g_Stats.replayPort[i]].up_down;
+        frame->pad[i].controlStickAngle = g_Controls[g_Stats.replayPort[i]].controlStickAngle;
+        frame->pad[i].buttonInput = g_Controls[g_Stats.replayPort[i]].buttonInput & (u16)~INPUT_BUTTON_START;
+        frame->pad[i].newButtonInput = g_Controls[g_Stats.replayPort[i]].newButtonInput & (u16)~INPUT_BUTTON_START;
+        frame->pad[i].right_left = g_Controls[g_Stats.replayPort[i]].right_left;
+        frame->pad[i].up_down = g_Controls[g_Stats.replayPort[i]].up_down;
     }
     g_Stats.playFrameCounter++;
 }
@@ -184,8 +187,8 @@ void initializeReplayState(void) {
     g_Stats.replayPort[1] = g_GameLogic.teams[1];
     recordReplayInputs_init();
     copyAnimationStructures();
-    if (((ReplayCameraTarget*)hugeAnimStruct.objects[9]) != NULL) {
-        g_Stats._0034 = ((ReplayCameraTarget*)hugeAnimStruct.objects[9])->_68;
+    if (BATTER_ANIM_OBJ != NULL) {
+        g_Stats._0034 = BATTER_ANIM_OBJ->animFramesLeft;
     }
     updateStadiumObjCollision();
     camera_resetPlayMarks();

@@ -136,13 +136,13 @@ void useReplayInputs(void) {
         g_Controls[g_Stats.replayPort[i]].up_down = g_ReplayLogic[g_Stats.playFrameCounter].pad[i].up_down;
         g_Controls[g_Stats.replayPort[i]].controlStickAngle = g_ReplayLogic[g_Stats.playFrameCounter].pad[i].controlStickAngle;
         {
-            f32 mag = dolsqrtf2((f32)g_Controls[g_Stats.replayPort[i]].right_left * (f32)g_Controls[g_Stats.replayPort[i]].right_left +
+            f32 magnitude = dolsqrtf2((f32)g_Controls[g_Stats.replayPort[i]].right_left * (f32)g_Controls[g_Stats.replayPort[i]].right_left +
                                 (f32)g_Controls[g_Stats.replayPort[i]].up_down * (f32)g_Controls[g_Stats.replayPort[i]].up_down);
-            mag -= 16.0f;
-            if (mag > 56.0f) {
-                mag = 56.0f;
+            magnitude -= 16.0f;
+            if (magnitude > 56.0f) {
+                magnitude = 56.0f;
             }
-            g_Controls[g_Stats.replayPort[i]].controlStickMagnitude = 64.0f * mag / 56.0f;
+            g_Controls[g_Stats.replayPort[i]].controlStickMagnitude = 64.0f * magnitude / 56.0f;
         }
     }
     g_Stats.playFrameCounter++;
@@ -203,7 +203,7 @@ BOOL checkReplaySkipButton(void) {
     if (g_Stats.playFrameCounter > g_Stats._0028 - 0x3C) {
         return FALSE;
     }
-    return checkForButtonPressToSkip(1, 0x1100) != 0;
+    return checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START) != 0;
 }
 
 // .text:0x0007C190 size:0x4 mapped:0x806BB224
@@ -211,15 +211,28 @@ void fn_3_7C190(void) {
     return;
 }
 
+// Picks the reason for a big catch or force out, or keeps the one already found.
+static inline void replaySetBigOutReason(inMemCamera* cam, s32* reason) {
+    if (cam->scripts[0].bigPlayFielderFrame > 0 &&
+        (storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT || storedInningInfo.abResultTemporary == DETAILED_RESULT_LINE_OUT ||
+         storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT_DOUBLE_PLAY)) {
+        *reason = REPLAY_REASON_BIG_CATCH;
+    } else if (cam->scripts[0].bigPlayFielderFrame > 0 && storedInningInfo.abResultTemporary >= DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE &&
+               storedInningInfo.abResultTemporary <= DETAILED_RESULT_UNUSED_1B) {
+        *reason = REPLAY_REASON_BIG_FORCE_OUT;
+    }
+}
+
 // .text:0x0007BC20 size:0x570 mapped:0x806BACB4
 void determineIfReplayShouldPlay(void) {
     s32 reason = REPLAY_REASON_NONE;
-    int arg = 0;
+    int originalReason = 0;
     InMemBallType* ball = &g_Ball;
-    inMemBallsStrikesOuts* strikes = &g_BallsStrikesOuts;
+    inMemBallsStrikesOuts* ballsStrikesOuts = &g_BallsStrikesOuts;
     int result;
-    int count;
-    int count2;
+    int lead;
+    int runnersOn;
+    int runnersInScoringPosition;
 
     if (g_GameLogic.freeFieldingPracticeInd != 0) {
         return;
@@ -238,18 +251,18 @@ void determineIfReplayShouldPlay(void) {
             reason = REPLAY_REASON_RBI_HIT;
             if (reason == REPLAY_REASON_RBI_HIT) {
                 InMemRunnerType* runner = &g_Runners[0];
-                if (strikes->outs != 3 && runner->runnerStatus != RUNNER_STATUS_OUT_DURING_PLAY &&
+                if (ballsStrikesOuts->outs != 3 && runner->runnerStatus != RUNNER_STATUS_OUT_DURING_PLAY &&
                     runner->runnerStatus != RUNNER_STATUS_SCORED_DURING_PLAY) {
                     reason = REPLAY_REASON_RBI_HIT_BATTER_SAFE;
                 }
             }
             if (ball->fielderWithBallIndexStored2 != 6 && ball->fielderWithBallIndexStored2 != 7 &&
                 ball->fielderWithBallIndexStored2 != 8) {
-                arg = reason;
+                originalReason = reason;
                 reason = REPLAY_REASON_OTHER;
             }
             if (g_pCamera->scripts[0].deadBallReason == DEAD_BALL_REASON_GROUND_RULE_DOUBLE) {
-                arg = reason;
+                originalReason = reason;
                 reason = REPLAY_REASON_OTHER;
             }
         }
@@ -263,9 +276,9 @@ void determineIfReplayShouldPlay(void) {
                 reason = REPLAY_REASON_GO_AHEAD_SAC_FLY;
             }
         }
-        result = g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total -
+        lead = g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total -
                  g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total;
-        if (result > 4 || result < -4) {
+        if (lead > 4 || lead < -4) {
             reason = REPLAY_REASON_NONE;
         }
     } else {
@@ -274,51 +287,30 @@ void determineIfReplayShouldPlay(void) {
 
         if (cam->scripts[0].outsBeforePlay >= 2) {
             if (gameEnding) {
-                if (cam->scripts[0].bigPlayFielderFrame > 0 &&
-                    (storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT || storedInningInfo.abResultTemporary == DETAILED_RESULT_LINE_OUT ||
-                     storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT_DOUBLE_PLAY)) {
-                    reason = REPLAY_REASON_BIG_CATCH;
-                } else if (cam->scripts[0].bigPlayFielderFrame > 0 && storedInningInfo.abResultTemporary >= DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE &&
-                           storedInningInfo.abResultTemporary <= DETAILED_RESULT_UNUSED_1B) {
-                    reason = REPLAY_REASON_BIG_FORCE_OUT;
-                }
+                replaySetBigOutReason(cam, &reason);
             } else {
-                count = 0;
+                runnersOn = 0;
                 if (g_Runners[1].rosterID != -1) {
-                    count = 1;
+                    runnersOn = 1;
                 }
                 if (g_Runners[2].rosterID != -1) {
-                    count++;
+                    runnersOn++;
                 }
                 if (g_Runners[3].rosterID != -1) {
-                    count++;
+                    runnersOn++;
                 }
-                if (g_Scores._A6 <= 4 && count == 3) {
-                    if (cam->scripts[0].bigPlayFielderFrame > 0 &&
-                    (storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT || storedInningInfo.abResultTemporary == DETAILED_RESULT_LINE_OUT ||
-                     storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT_DOUBLE_PLAY)) {
-                    reason = REPLAY_REASON_BIG_CATCH;
-                } else if (cam->scripts[0].bigPlayFielderFrame > 0 && storedInningInfo.abResultTemporary >= DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE &&
-                           storedInningInfo.abResultTemporary <= DETAILED_RESULT_UNUSED_1B) {
-                    reason = REPLAY_REASON_BIG_FORCE_OUT;
+                if (g_Scores._A6 <= 4 && runnersOn == 3) {
+                    replaySetBigOutReason(cam, &reason);
                 }
-                }
-                count2 = 0;
+                runnersInScoringPosition = 0;
                 if (g_Runners[2].rosterID != -1) {
-                    count2 = 1;
+                    runnersInScoringPosition = 1;
                 }
                 if (g_Runners[3].rosterID != -1) {
-                    count2++;
+                    runnersInScoringPosition++;
                 }
-                if (g_Scores._A6 <= count2 && count2 > 0) {
-                    if (cam->scripts[0].bigPlayFielderFrame > 0 &&
-                    (storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT || storedInningInfo.abResultTemporary == DETAILED_RESULT_LINE_OUT ||
-                     storedInningInfo.abResultTemporary == DETAILED_RESULT_FLY_OUT_DOUBLE_PLAY)) {
-                    reason = REPLAY_REASON_BIG_CATCH;
-                } else if (cam->scripts[0].bigPlayFielderFrame > 0 && storedInningInfo.abResultTemporary >= DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE &&
-                           storedInningInfo.abResultTemporary <= DETAILED_RESULT_UNUSED_1B) {
-                    reason = REPLAY_REASON_BIG_FORCE_OUT;
-                }
+                if (g_Scores._A6 <= runnersInScoringPosition && runnersInScoringPosition > 0) {
+                    replaySetBigOutReason(cam, &reason);
                 }
             }
         }
@@ -327,27 +319,27 @@ void determineIfReplayShouldPlay(void) {
             if (g_GameLogic.EventTriggers_EndOfGame) {
                 reason = REPLAY_REASON_STRIKEOUT;
             } else {
-                count = 0;
+                runnersOn = 0;
                 if (g_Runners[1].rosterID != -1) {
-                    count = 1;
+                    runnersOn = 1;
                 }
                 if (g_Runners[2].rosterID != -1) {
-                    count++;
+                    runnersOn++;
                 }
                 if (g_Runners[3].rosterID != -1) {
-                    count++;
+                    runnersOn++;
                 }
-                if (g_Scores._A6 <= 4 && count == 3) {
+                if (g_Scores._A6 <= 4 && runnersOn == 3) {
                     reason = REPLAY_REASON_STRIKEOUT;
                 }
-                count2 = 0;
+                runnersInScoringPosition = 0;
                 if (g_Runners[2].rosterID != -1) {
-                    count2 = 1;
+                    runnersInScoringPosition = 1;
                 }
                 if (g_Runners[3].rosterID != -1) {
-                    count2++;
+                    runnersInScoringPosition++;
                 }
-                if (g_Scores._A6 <= count2 && count2 > 0) {
+                if (g_Scores._A6 <= runnersInScoringPosition && runnersInScoringPosition > 0) {
                     reason = REPLAY_REASON_STRIKEOUT;
                 }
             }
@@ -390,7 +382,7 @@ void determineIfReplayShouldPlay(void) {
         break;
     default:
         g_Stats.replayReason = REPLAY_REASON_OTHER;
-        g_Stats.replayArg = arg;
+        g_Stats.replayArg = originalReason;
         break;
     }
     g_Stats.replayPending = 1;
