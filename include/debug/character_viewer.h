@@ -21,18 +21,18 @@ enum CHAR_VIEW_PAGE {
     CHAR_VIEW_PAGE_CAMERA,
     CHAR_VIEW_PAGE_MOTION,
     CHAR_VIEW_PAGE_BONES,
-    CHAR_VIEW_PAGE_6,
+    CHAR_VIEW_PAGE_HIGHLIGHT,
     CHAR_VIEW_PAGE_SEQUENCE,
     CHAR_VIEW_PAGE_TRACKED_BODY,
     CHAR_VIEW_PAGE_LOOK_AT,
     CHAR_VIEW_PAGE_EFFECT_MENU, // its rows open the pages below, in order
-    CHAR_VIEW_PAGE_ARC_EFFECT,
+    CHAR_VIEW_PAGE_BOUNCING_PARTICLES,
     CHAR_VIEW_PAGE_FIREWORK,
     CHAR_VIEW_PAGE_BURST_EFFECT,
     CHAR_VIEW_PAGE_MOVING_EFFECT,
     CHAR_VIEW_PAGE_FLARE_EFFECT,
     CHAR_VIEW_PAGE_FIRE_EFFECT,
-    CHAR_VIEW_PAGE_17,
+    CHAR_VIEW_PAGE_ROTATING_PARTICLES,
     CHAR_VIEW_PAGE_COUNT,
 };
 
@@ -273,7 +273,7 @@ void charView_initMotionSets(void);
 void fn_1_E9F8(Actor *m, s32 start, s32 count);
 void charView_trackedBodyPage(void);
 void charView_attachHands(s32 idx, s32 kind, s32 flag);
-void fn_1_F040(void);
+void charView_rotatingParticlesPage(void);
 void charView_fireEffectPage(void);
 void charView_fireEffectTask(void);
 void charView_flareEffectPage(void);
@@ -282,7 +282,7 @@ void charView_movingEffectTask(void);
 void charView_burstEffectPage(void);
 void charView_editEffectParam(s32 *vals, u8 *map, s32 n);
 void charView_fireworkPage(void);
-void charView_arcEffectPage(void);
+void charView_bouncingParticlesPage(void);
 void charView_effectMenuPage(void);
 void charView_loadStarModel(void);
 void charView_startStarLoad(void);
@@ -317,13 +317,13 @@ void charView_exit(void);
 void charView_selectCharacter(void);
 void charView_mainPage(void);
 void charView_topPage(void);
-void fn_1_151F8(void);
+void charView_highlightPage(void);
 void charView_bonePage(void);
 void charView_motionPage(void);
 void charView_cameraPage(void);
 s32 charView_getRowColor(s8 row, s8 cursor);
-void fn_1_160F8(s32 dir);
-void fn_1_161D0(void);
+void charView_stepHighlightSize(s32 dir);
+void charView_toggleHighlightSize(void);
 void charView_resetView(void);
 void fn_1_163FC(void);
 void charView_stepSelectedBone(s8 delta);
