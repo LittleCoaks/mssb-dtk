@@ -5,6 +5,16 @@
 
 #include "mssbTypes.h"
 
+// Ball positions kept for the live ball camera's smoothed target (camera_updateBallHistory).
+#define BALL_POS_HISTORY_COUNT 10
+
+// Set by a practice lesson to move the camera to the practice view, or back.
+enum PRACTICE_VIEW_REQUEST {
+    PRACTICE_VIEW_REQUEST_NONE = 0,
+    PRACTICE_VIEW_REQUEST_GO_TO = 1,
+    PRACTICE_VIEW_REQUEST_GO_BACK = 2,
+};
+
 // One sampled step of the camera spline (0x40 bytes). v[0..2] position, v[3..4] yaw and pitch, v[15] cumulative distance.
 typedef struct CamSample {
     f32 v[16];
@@ -220,7 +230,7 @@ typedef struct {
     /* 0x0018 */ VecXYZ liveTarget;
     /* 0x0024 */ VecXYZ livePrevTarget;
     /* 0x0030 */ VecXYZ liveLead; // how far liveTarget runs ahead of the averaged ball position
-    /* 0x003C */ VecXYZ ballPosHistory[10]; // averaged to smooth the target, [0] = latest
+    /* 0x003C */ VecXYZ ballPosHistory[BALL_POS_HISTORY_COUNT]; // averaged to smooth the target, [0] = latest
     /* 0x00B4 */ VecXYZ frozenBallPos;      // used in place of the ball once it is dead
     /* 0x00C0 */ f32 _0C0;                  // cleared, never read
     /* 0x00C4 */ f32 liveDist;
@@ -250,7 +260,7 @@ typedef struct {
     /* 0x2814 */ s16 practiceBlendFrame;
     /* 0x2816 */ s16 practiceBlendLength;
     /* 0x2818 */ u8 practiceViewActive;
-    /* 0x2819 */ u8 practiceViewRequest; // 1 go to practiceView, 2 go back
+    /* 0x2819 */ E(u8, PRACTICE_VIEW_REQUEST) practiceViewRequest;
     /* 0x281A */ u8 practiceViewState;   // 0 blending in, 1 there, 2 blending out
     // Close-up of a fielder action or body check (camera_updateActionZoom).
     /* 0x281C */ VecXYZ actionZoomEye;

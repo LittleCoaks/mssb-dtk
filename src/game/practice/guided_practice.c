@@ -1820,11 +1820,11 @@ void playPracticeCPUInputs(void) {
             g_Practice.diagramPanelShown = 1;
             break;
         case PRACTICE_OP_CAMERA_VIEW:
-            g_Camera.practiceViewRequest = 1;
+            g_Camera.practiceViewRequest = PRACTICE_VIEW_REQUEST_GO_TO;
             g_Camera.practiceView = (u8)cmd;
             break;
         case PRACTICE_OP_END_CAMERA_VIEW:
-            g_Camera.practiceViewRequest = 2;
+            g_Camera.practiceViewRequest = PRACTICE_VIEW_REQUEST_GO_BACK;
             break;
         case PRACTICE_OP_END:
             g_Practice.allInstructionsComplete = 1;
