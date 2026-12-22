@@ -53,6 +53,7 @@ void updateHighUrgencySituationTracker(void) {
         runners++;
     }
     inning = g_Scores.inningPhase;
+    // >= INNING_PHASE_FINAL includes extra innings.
     if (inning >= INNING_PHASE_FINAL && g_Scores.halfInning != 0 && runners != 0) {
         if (g_Scores.scores[g_GameLogic.battingTeamIsHome].total + runners >
             g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total) {
