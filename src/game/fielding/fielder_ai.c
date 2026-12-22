@@ -1190,7 +1190,7 @@ BOOL runnerTagUpOrBatterTo1B(int* outBase, int* outFrames) {
     int throwLoc = g_FieldingLogic.locationThrownTo;
     int prevBase;
 
-    if (throwLoc >= 4 || (s16)throwLoc < 0) {
+    if (throwLoc >= NUM_BASES || (s16)throwLoc < 0) {
         return FALSE;
     }
     if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT &&
@@ -1199,7 +1199,7 @@ BOOL runnerTagUpOrBatterTo1B(int* outBase, int* outFrames) {
         *outBase = throwLoc;
     } else {
         if (throwLoc == 0) {
-            prevBase = 3;
+            prevBase = BASE_THIRD;
         } else {
             prevBase = throwLoc - 1;
         }
@@ -1291,7 +1291,7 @@ void setRunnerChasingAfter(int fielderIndex) {
         base = g_FieldingLogic.ballHolderTargetBase;
     }
     if (base >= 0) {
-        if (toBase > fromBase || (toBase == 0 && fromBase == 3)) {
+        if (toBase > fromBase || (toBase == BASE_HOME && fromBase == BASE_THIRD)) {
             forwards = TRUE;
         }
         if (forwards) {
@@ -1927,7 +1927,7 @@ int howManyFramesTheRunnerIsOutOfReach(int runnerIndex, BOOL forwards, int* thro
     frames = estimatedThrowFramesFromBallHolder(baseX, baseZ);
     ballDist = g_Ball.ballDistanceFromBase[base];
     totalFrames = fielder->throwWindupEstimate + frames;
-    if (ballDist > 60.0f && ballDist < 70.0f && (base == 0 || base == 3)) {
+    if (ballDist > 60.0f && ballDist < 70.0f && (base == BASE_HOME || base == BASE_THIRD)) {
         totalFrames -= 0x2d;
     }
     runFrames = fRunningTimeToDestination(g_Ball.fielderWBallIndex, baseX, baseZ);
@@ -3084,23 +3084,23 @@ BOOL fielderAI_throwAheadOfRunners(void) {
     }
     if (g_Ball.ballAngleFromHome > 0x500) {
         if (flags & 0x1000) {
-            fielderAI_runOrThrowToBase(3);
+            fielderAI_runOrThrowToBase(BASE_THIRD);
             return 1;
         } else if (flags & 0x100) {
-            fielderAI_runOrThrowToBase(3);
+            fielderAI_runOrThrowToBase(BASE_THIRD);
             return 1;
         } else if (flags & 0x10) {
-            fielderAI_runOrThrowToBase(2);
+            fielderAI_runOrThrowToBase(BASE_SECOND);
             return 1;
         }
         return 0;
     }
     if (g_Ball.ballAngleFromHome > ANGLE4K(90)) {
         if (flags & 0x1000) {
-            fielderAI_runOrThrowToBase(3);
+            fielderAI_runOrThrowToBase(BASE_THIRD);
             return 1;
         } else if ((flags & 0x100) && !(flags & 0x1000)) {
-            fielderAI_runOrThrowToBase(2);
+            fielderAI_runOrThrowToBase(BASE_SECOND);
             return 1;
         }
         return 0;
@@ -3111,7 +3111,7 @@ BOOL fielderAI_throwAheadOfRunners(void) {
             return 1;
         }
     } else if (flags & 0x100) {
-        fielderAI_runOrThrowToBase(3);
+        fielderAI_runOrThrowToBase(BASE_THIRD);
         return 1;
     }
     return 0;
@@ -3126,7 +3126,7 @@ BOOL fielderAI_playOnRunnerPastThird(void) {
         return 0;
     }
     base = originalBaseOfRunnerInThisBaseline[3];
-    if (base < 0 || base > 3) {
+    if (base < 0 || base > BASE_THIRD) {
         return 0;
     }
     if (fielderDesperationLevel[base] >= 7) {
