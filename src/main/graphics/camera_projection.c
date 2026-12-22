@@ -36,12 +36,6 @@ DrawingSceneStruct* startActorFadeTask(CharacterModel* obj, struct ActorObjectEn
     return (DrawingSceneStruct*)task;
 }
 
-/* scissorMode: one view on the full screen, or two views side by side. setScissorMode clamps to these. */
-typedef enum SCISSOR_MODE {
-    SCISSOR_MODE_FULL = 1,
-    SCISSOR_MODE_SPLIT = 2,
-} SCISSOR_MODE;
-
 int scissorMode = SCISSOR_MODE_FULL;
 
 /* .sbss is laid out in reverse declaration order. */
