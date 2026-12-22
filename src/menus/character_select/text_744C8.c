@@ -31,26 +31,26 @@ extern CssWork cssWork;
 extern Text00110Ctl *menuControlVariables;
 extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
 
-s32 lbl_2_bss_A844[0x37C / sizeof(s32)];
+s32 mainMenuHeldCursor[0x37C / sizeof(s32)];
 s32 mainMenuCursorShown;
 
 s32 getUIPartColor(MenuScene *scene, s32 arg1, s32 arg2, s32 size);
 s32 css_getTeamLineupIndex(s32 arg0, s32 arg1);
 
-static char lbl_2_data_2B0F0[2][0x20] = { "BAT FIRST", "BAT LAST" };
-static char lbl_2_data_2B130[2][0x20] = { "FL", "PC" };
-static char lbl_2_data_2B170[4][4] = { "RR", "RL", "LR", "LL" };
-static char lbl_2_data_2B180[2][0x20] = { "OFF", "ON" };
-static char lbl_2_data_2B1C0[5][0x20] = {
+static char debugBatOrder_text744C8[2][0x20] = { "BAT FIRST", "BAT LAST" };
+static char debugFlPc_text744C8[2][0x20] = { "FL", "PC" };
+static char debugHands_text744C8[4][4] = { "RR", "RL", "LR", "LL" };
+static char debugOffOn_text744C8[2][0x20] = { "OFF", "ON" };
+static char debugMenuItems_text744C8[5][0x20] = {
     "SELECT DEBUG MENU", "HIDE CHARA SET", "STAR PLAYER SET", "KOOPA STA FLAG SET", "CHALLE LEVEL FREE SET",
 };
-static char lbl_2_data_2B260[8][0x20] = {
+static char debugPortLabels_text744C8[8][0x20] = {
     "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>",
 };
-static u32 lbl_2_data_2B360[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
-static s16 lbl_2_data_2B380[12] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
-static u8 lbl_2_data_2B398[12] = { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 };
-u8 lbl_2_data_2B3A4[16] = { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 };
+static u32 debugColors_text744C8[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
+static s16 captainCharIDs_text744C8[12] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
+static u8 captainIconIndexes_text744C8[12] = { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 };
+u8 captainStarIconFrames[16] = { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 };
 static u8 lbl_2_data_2B3B4[40] = {
     2, 5, 4, 3, 8, 3, 4, 5, 2, 6, 0, 1, 8, 6, 7, 1, 2, 0, 7, 4,
     4, 3, 1, 2, 5, 1, 2, 4, 6, 8, 7, 6, 8, 5, 3, 3, 5, 7, 4, 6,
@@ -75,7 +75,7 @@ static MatchFileDescriptor MenuCommonTexFiles_text744C8[16] = {
     { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER_JR },
 };
 
-UIRecordDescriptor lbl_2_data_2B4DC[6] = {
+UIRecordDescriptor menuBackgroundLayout[6] = {
     { 0, 301, { 0 }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 301, { 0 }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 291, { 0 }, 0xFFFFFFFF, 1, 22, 0, 1, { 0 }, 1, 0 },
@@ -380,7 +380,7 @@ static inline BOOL cursorLockStateIs(u8 state) {
 }
 
 // .text:0x00076650 size:0x224 mapped:0x806B56E4
-void fn_2_76650(MenuScene *scene, u8 channel, u32 mask) {
+void css_setFieldingAbilityIcons(MenuScene *scene, u8 channel, u32 mask) {
     s32 icons[2];
     s32 iconCount;
     s32 i;
@@ -453,7 +453,7 @@ void fn_2_7664C(void) {
 }
 
 // .text:0x0007630C size:0x340 mapped:0x806B53A0
-void fn_2_7630C(MenuScene *scene, u8 channel) {
+void captainSelect_animateCaptainIcons(MenuScene *scene, u8 channel) {
     u8 slot;
     E(s32, CHAR_ID) current;
     E(s32, CHAR_ID) previous;
@@ -469,14 +469,14 @@ void fn_2_7630C(MenuScene *scene, u8 channel) {
     previous = mapCaptainCursorPositionToCharID[cursorPositions.cursor[slot]];
     currentStar = Static_Stats_Tables.characterStats[current / PLAYERS_PER_TEAM][current % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
     previousStar = Static_Stats_Tables.characterStats[previous / PLAYERS_PER_TEAM][previous % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
-    CHANNEL_RECORD(scene, slot, 0x82)->frame = lbl_2_data_2B3A4[currentStar] << 16;
+    CHANNEL_RECORD(scene, slot, 0x82)->frame = captainStarIconFrames[currentStar] << 16;
     CHANNEL_RECORD(scene, slot, 0x85)->frame = 10 << 16;
     CHANNEL_RECORD(scene, slot, 0x87)->frame = 10 << 16;
     CHANNEL_RECORD(scene, slot, 0x85)->playMode = UI_PLAY_STOP;
     CHANNEL_RECORD(scene, slot, 0x87)->playMode = UI_PLAY_STOP;
-    load_Icon(scene, slot + 0x89, 1, 3, lbl_2_data_2B3A4[currentStar]);
-    load_Icon(scene, slot + 0x8B, 1, 3, lbl_2_data_2B3A4[previousStar]);
-    CHANNEL_RECORD(scene, slot, 0x7E)->frame = lbl_2_data_2B3A4[currentStar] << 16;
+    load_Icon(scene, slot + 0x89, 1, 3, captainStarIconFrames[currentStar]);
+    load_Icon(scene, slot + 0x8B, 1, 3, captainStarIconFrames[previousStar]);
+    CHANNEL_RECORD(scene, slot, 0x7E)->frame = captainStarIconFrames[currentStar] << 16;
     CHANNEL_RECORD(scene, slot, 0x1A)->flags |= UI_FLAG_VISIBLE;
     CHANNEL_RECORD(scene, slot, 0x1A)->playMode = UI_PLAY_FORWARD;
     CHANNEL_RECORD(scene, slot, 0x80)->frame = 0;
@@ -492,7 +492,7 @@ void fn_2_7630C(MenuScene *scene, u8 channel) {
 }
 
 // .text:0x000760CC size:0x240 mapped:0x806B5160
-void fn_2_760CC(MenuScene *scene) {
+void captainSelect_animateChallengeCaptainIcons(MenuScene *scene) {
     E(s32, CHAR_ID) current = challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[4]];
     E(s32, CHAR_ID) previous = challengeCaptainCharIDArray[superstarUnlocked[0xF4]][cursorPositions.cursor[0]];
     E(u8, CAPTAIN_STAR_TYPE) currentStar = Static_Stats_Tables.characterStats[current / PLAYERS_PER_TEAM][current % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
@@ -569,7 +569,7 @@ E(u8, BOOL) fn_2_75B58(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x00074F40 size:0xC18 mapped:0x806B3FD4
-void gfx_cssCharStatBars_and_sthgElse(MenuScene *scene, s32 channel) {
+void css_showCharacterStats(MenuScene *scene, s32 channel) {
     E(s32, CHAR_ID) character;
     s32 pitching;
     s32 batting;
@@ -588,10 +588,10 @@ void gfx_cssCharStatBars_and_sthgElse(MenuScene *scene, s32 channel) {
         batting = Static_Stats_Tables.characterStats[character / PLAYERS_PER_TEAM][character % PLAYERS_PER_TEAM].stats.BattingStatBar;
         running = Static_Stats_Tables.characterStats[character / PLAYERS_PER_TEAM][character % PLAYERS_PER_TEAM].stats.RunningStatBar;
         fielding = Static_Stats_Tables.characterStats[character / PLAYERS_PER_TEAM][character % PLAYERS_PER_TEAM].stats.FieldingStatBar;
-        fn_2_74E14(scene, channel, pitching, 1);
-        fn_2_74E14(scene, channel, running, 3);
-        fn_2_74E14(scene, channel, batting, 0);
-        fn_2_74E14(scene, channel, fielding, 2);
+        css_setStatBar(scene, channel, pitching, 1);
+        css_setStatBar(scene, channel, running, 3);
+        css_setStatBar(scene, channel, batting, 0);
+        css_setStatBar(scene, channel, fielding, 2);
         CHANNEL_RECORD(scene, channel, 0xAE)->flags &= ~UI_FLAG_VISIBLE;
         return;
     }
@@ -613,7 +613,7 @@ void gfx_cssCharStatBars_and_sthgElse(MenuScene *scene, s32 channel) {
         CHANNEL_RECORD(scene, channel, 0xB2)->flags |= UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, 0xB2)->frame = 0;
         CHANNEL_RECORD(scene, channel, 0xB2)->playMode = UI_PLAY_FORWARD;
-        variant = fn_2_74DB8(character);
+        variant = css_getVariantColor(character);
         CHANNEL_RECORD(scene, channel, 0xAE)->flags |= UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, 0xAE)->frame = variant << 16;
     } else {
@@ -638,17 +638,17 @@ void gfx_cssCharStatBars_and_sthgElse(MenuScene *scene, s32 channel) {
         CHANNEL_RECORD(scene, channel, 0xB0)->flags &= ~UI_FLAG_VISIBLE;
     }
     if (character >= 0 && character < NUM_CHOOSABLE_CHARACTERS) {
-        fn_2_74E14(scene, channel, pitching, 1);
-        fn_2_74E14(scene, channel, running, 3);
-        fn_2_74E14(scene, channel, batting, 0);
-        fn_2_74E14(scene, channel, fielding, 2);
+        css_setStatBar(scene, channel, pitching, 1);
+        css_setStatBar(scene, channel, running, 3);
+        css_setStatBar(scene, channel, batting, 0);
+        css_setStatBar(scene, channel, fielding, 2);
     } else {
         CHANNEL_RECORD(scene, channel, 0x97)->flags &= ~UI_FLAG_VISIBLE;
     }
 }
 
 // .text:0x00074E14 size:0x12C mapped:0x806B3EA8
-void fn_2_74E14(MenuScene *scene, s32 channel, s32 rating, u8 bar) {
+void css_setStatBar(MenuScene *scene, s32 channel, s32 rating, u8 bar) {
     s32 rgba;
 
     CHANNEL_RECORD(scene, channel, 0x97)->flags |= UI_FLAG_VISIBLE;
@@ -661,7 +661,7 @@ void fn_2_74E14(MenuScene *scene, s32 channel, s32 rating, u8 bar) {
 }
 
 // .text:0x00074DB8 size:0x5C mapped:0x806B3E4C
-s32 fn_2_74DB8(E(s32, CHAR_ID) character) {
+s32 css_getVariantColor(E(s32, CHAR_ID) character) {
     switch (character) {
     case CHAR_ID_TOAD_RED:
     case CHAR_ID_SHYGUY_RED:
@@ -737,8 +737,8 @@ void mainMenu_updateButtonScene(void) {
     }
     switch (gameSetUpStep.currentCharacterSelectProcess[0]) {
     case 0x54:
-        fn_2_7463C(scene);
-        fn_2_74564(scene);
+        mainMenu_startOpenAnim(scene);
+        mainMenu_endOpenAnim(scene);
         break;
     case 0x55:
         if (cursorLockStateIs(SET_UP_STEP_START)) {
@@ -767,7 +767,7 @@ void mainMenu_updateButtonScene(void) {
                 if (menuCursors[0] != menuCursors[1]) {
                     updateCharacterSelectProcessCode(0, 0x56);
                 }
-                mainMenuCursorShown = lbl_2_bss_A844[0];
+                mainMenuCursorShown = mainMenuHeldCursor[0];
                 Static_Stats_Tables._4744[0xD] = 0;
             } else {
                 handle = cursor + 0x11;
@@ -796,7 +796,7 @@ void mainMenu_updateButtonScene(void) {
 }
 
 // .text:0x0007463C size:0x1C0 mapped:0x806B36D0
-void fn_2_7463C(MenuScene *scene) {
+void mainMenu_startOpenAnim(MenuScene *scene) {
     s32 i;
     s32 current;
 
@@ -826,7 +826,7 @@ void fn_2_7463C(MenuScene *scene) {
 }
 
 // .text:0x00074564 size:0xD8 mapped:0x806B35F8
-void fn_2_74564(MenuScene *scene) {
+void mainMenu_endOpenAnim(MenuScene *scene) {
     s32 i;
     s32 ready;
     s32 expected;
@@ -852,7 +852,7 @@ void fn_2_74564(MenuScene *scene) {
 }
 
 // .text:0x00074518 size:0x4C mapped:0x806B35AC
-void fn_2_74518(void) {
+void mainMenu_startStepWithoutAnim(void) {
     if (cursorLockStateIs(SET_UP_STEP_START)) {
         makeCursorUnmovable(0);
         gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_PLAYING;
@@ -860,7 +860,7 @@ void fn_2_74518(void) {
 }
 
 // .text:0x000744C8 size:0x50 mapped:0x806B355C
-void fn_2_744C8(void) {
+void mainMenu_endStepWithoutAnim(void) {
     if (cursorLockStateIs(SET_UP_STEP_PLAYING)) {
         makeCursorMovable(0);
         gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_DONE;
@@ -897,8 +897,8 @@ void mainMenu_startCursorMoveAnim(MenuScene *scene) {
                 s32 mode;
 
                 Static_Stats_Tables._4744[0xD] = 0;
-                frame = fn_2_73BF0(current);
-                mode = fn_2_73B54(current);
+                frame = mainMenu_getCursorStartFrame(current);
+                mode = mainMenu_getCursorPlayMode(current);
                 if (current == i) {
                     CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
                     CHANNEL_RECORD(scene, i, 3)->frame = frame << 16;
@@ -954,7 +954,7 @@ void mainMenu_endCursorMoveAnim(MenuScene *scene) {
         expected = 0;
         if (Static_Stats_Tables._4744[0xD] == 0) {
             for (i = 0; i < 7; i++) {
-                s32 value = fn_2_73B94(current);
+                s32 value = mainMenu_getCursorEndFrame(current);
 
                 if (menuCursors[0] == i) {
                     expected++;
@@ -974,7 +974,7 @@ void mainMenu_endCursorMoveAnim(MenuScene *scene) {
         }
         if (ready == expected) {
             if (Static_Stats_Tables._4744[0xD]) {
-                lbl_2_bss_A844[0] = mainMenuCursorShown;
+                mainMenuHeldCursor[0] = mainMenuCursorShown;
             }
             mainMenuCursorShown = current;
             Static_Stats_Tables._4744[0xE] = 0;
@@ -988,7 +988,7 @@ void mainMenu_endCursorMoveAnim(MenuScene *scene) {
 }
 
 // .text:0x00073BF0 size:0xCC
-s32 fn_2_73BF0(s32 cursor) {
+s32 mainMenu_getCursorStartFrame(s32 cursor) {
     s32 ret;
 
     if (mainMenuCursorShown == 0 && cursor == 6) {
@@ -1020,7 +1020,7 @@ s32 fn_2_73BF0(s32 cursor) {
 }
 
 // .text:0x00073B94 size:0x5C
-s32 fn_2_73B94(s32 cursor) {
+s32 mainMenu_getCursorEndFrame(s32 cursor) {
     if (mainMenuCursorShown == 0 && cursor == 6) {
         return 45;
     }
@@ -1036,7 +1036,7 @@ s32 fn_2_73B94(s32 cursor) {
 }
 
 // .text:0x00073B54 size:0x40
-s32 fn_2_73B54(s32 cursor) {
+s32 mainMenu_getCursorPlayMode(s32 cursor) {
     if (mainMenuCursorShown == 0 && cursor == 6) {
         return 4;
     }
@@ -1047,7 +1047,7 @@ s32 fn_2_73B54(s32 cursor) {
 }
 
 // .text:0x00073994 size:0x1C0
-void fn_2_73994(MenuScene *scene, s32 channel) {
+void captainSelect_setCaptainIcons(MenuScene *scene, s32 channel) {
     E(s32, CHAR_ID) current;
     E(s32, CHAR_ID) previous;
     u8 currentStar;
@@ -1063,8 +1063,8 @@ void fn_2_73994(MenuScene *scene, s32 channel) {
     }
     currentStar = Static_Stats_Tables.characterStats[current / PLAYERS_PER_TEAM][current % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
     previousStar = Static_Stats_Tables.characterStats[previous / PLAYERS_PER_TEAM][previous % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
-    CHANNEL_RECORD(scene, channel, 0x82)->frame = lbl_2_data_2B3A4[currentStar] << 16;
-    CHANNEL_RECORD(scene, channel, 0x7E)->frame = lbl_2_data_2B3A4[currentStar] << 16;
-    load_Icon(scene, channel + 0x89, 1, 3, lbl_2_data_2B3A4[currentStar]);
-    load_Icon(scene, channel + 0x8B, 1, 3, lbl_2_data_2B3A4[previousStar]);
+    CHANNEL_RECORD(scene, channel, 0x82)->frame = captainStarIconFrames[currentStar] << 16;
+    CHANNEL_RECORD(scene, channel, 0x7E)->frame = captainStarIconFrames[currentStar] << 16;
+    load_Icon(scene, channel + 0x89, 1, 3, captainStarIconFrames[currentStar]);
+    load_Icon(scene, channel + 0x8B, 1, 3, captainStarIconFrames[previousStar]);
 }

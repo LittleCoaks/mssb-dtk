@@ -124,7 +124,7 @@ typedef struct CssWork {
     /* 0x49 */ u8 zMenuPageDrawn[2];
     /* 0x4B */ u8 zMenuActive[2];
     /* 0x4D */ u8 zMenuCharID[2];       // CHAR_ID, compared unsigned
-    /* 0x4F */ u8 bothTeamsConfirmed;                // set when both 2P teams confirm; never read
+    /* 0x4F */ u8 bothTeamsConfirmed; // set when both 2P teams confirm; never read
     /* 0x50 */ u8 variantChanged[2];
     /* 0x52 */ u8 rosterClearPending[2];
     /* 0x54 */ u8 rosterClearAnimating[2];

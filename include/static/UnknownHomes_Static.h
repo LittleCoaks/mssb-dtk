@@ -500,7 +500,7 @@ typedef enum _SCOUT_FLAG_MENU_STATE {
 } SCOUT_FLAG_MENU_STATE;
 
 /* Per-port process codes passed to updateCharacterSelectProcessCode and
- * dispatched on via gameSetUpStep[0x5D + i]: by cssActions (team_panels.c)
+ * dispatched on via gameSetUpStep[0x5D + i]: by css_updateTeamPanels (team_panels.c)
  * for captain select (gameSetUpStep[0] == 1) and character select
  * (gameSetUpStep[0] == 2), and by teamManagementGraphics_steadyState for
  * team management. The value space is shared by all of these screens (and
@@ -524,14 +524,14 @@ typedef enum _CHAR_SELECT_PROCESS {
     /* 0x0B */ CHAR_SELECT_PROCESS_CSS_EXIT = 0x0B,                // backing out of the screen
     /* 0x0D */ CHAR_SELECT_PROCESS_CSS_TOGGLE_GRID = 0x0D,         // onto or off the character grid
     /* 0x0E */ CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE = 0x0E,
-    /* 0x0F */ CHAR_SELECT_PROCESS_CSS_SELECT_CHARACTER = 0x0F,    // cssSelectCharacter
+    /* 0x0F */ CHAR_SELECT_PROCESS_CSS_SELECT_CHARACTER = 0x0F,    // css_startSelectCharacterAnim
     /* 0x10 */ CHAR_SELECT_PROCESS_CSS_REMOVE_CHARACTER = 0x10,
-    /* 0x11 */ CHAR_SELECT_PROCESS_CSS_READY = 0x11,               // cssReady
-    /* 0x12 */ CHAR_SELECT_PROCESS_CSS_UNREADY = 0x12,             // cssUnready
+    /* 0x11 */ CHAR_SELECT_PROCESS_CSS_READY = 0x11,               // css_startReadyAnim
+    /* 0x12 */ CHAR_SELECT_PROCESS_CSS_UNREADY = 0x12,             // css_startUnreadyAnim
     /* 0x13 */ CHAR_SELECT_PROCESS_CSS_LEAVE = 0x13,               // both ports: leaving forward to the match
     /* 0x14 */ CHAR_SELECT_PROCESS_CSS_ROSTER_COMPLETE = 0x14,     // all 9 filled, cursor jumps to DONE
     /* 0x15 */ CHAR_SELECT_PROCESS_CSS_CURSOR_BACK_FROM_DONE = 0x15, // B on DONE/random: back into the lineup
-    /* 0x16 */ CHAR_SELECT_PROCESS_CSS_RANDOM_FILL = 0x16,         // randomTeamMemberSelection
+    /* 0x16 */ CHAR_SELECT_PROCESS_CSS_RANDOM_FILL = 0x16,         // css_startRandomFillAnim
     /* 0x17 */ CHAR_SELECT_PROCESS_CSS_CURSOR_TO_DONE = 0x17,      // css_setLineupCursorDone
     /* 0x18 */ CHAR_SELECT_PROCESS_CSS_CURSOR_DONE_RANDOM_SWITCH = 0x18, // cursor between DONE (9) and random (10)
     /* 0x19 */ CHAR_SELECT_PROCESS_CSS_CLEAR_ROSTER = 0x19,        // then cssRandomFillRoster
@@ -564,7 +564,7 @@ typedef enum _CHAR_SELECT_PROCESS {
  * clears every row). Each process starts its animation and locks the
  * cursor (START), waits for it (PLAYING), then unlocks the cursor (DONE).
  * Row 2 (gameSetUpStep[0xD + port]) is the captain-select and
- * character-select action step (cssActions and its handlers), row 9
+ * character-select action step (css_updateTeamPanels and its handlers), row 9
  * (gameSetUpStep[0x37 + port]) the team-management one (GameSetUpStep,
  * frontend/game_set_up_step.h). */
 typedef enum _SET_UP_STEP {

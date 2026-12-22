@@ -22,7 +22,7 @@ extern u8 cardCheck[0x5C];
 extern GameSetUpStep gameSetUpStep;
 extern u8 menuHeaderScreens[0x5D0];
 extern u8 lbl_803CBCD8[8];
-extern UIRecordDescriptor lbl_2_data_2B4DC[];
+extern UIRecordDescriptor menuBackgroundLayout[];
 extern int menuCursors[0x16];
 extern u8 lbl_800EFBA4[];
 extern CssWork cssWork;
@@ -785,7 +785,7 @@ void fn_2_82DE8(void) {
     ((u8 *)&Static_Stats_Tables)[0x48AF] = 0;
     g_MatchInfo.unk37 = 0;
     g_MatchInfo.unk38 = 0;
-    addGraphicsElementToScene(currentDrawingItem, lbl_2_data_2B4DC);
+    addGraphicsElementToScene(currentDrawingItem, menuBackgroundLayout);
     currentDrawingItem->func = fn_2_82CF0;
 }
 

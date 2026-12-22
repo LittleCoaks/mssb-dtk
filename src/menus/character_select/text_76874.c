@@ -37,7 +37,7 @@ static inline BOOL stepIsClear(u8 step) {
 }
 
 // .text:0x00078AC0 size:0x4B8 mapped:0x806B7B54
-void cssAction_0x1b(MenuScene *scene, s32 channel) {
+void css_updateLineupEditExitAnim(MenuScene *scene, s32 channel) {
     E(s8, FIELDING_POSITION) previous;
     s8 previousSlot;
     E(s8, FIELDING_POSITION) current;
@@ -110,7 +110,7 @@ void cssAction_0x1b(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x0007836C size:0x754 mapped:0x806B7400
-void cssAction_0x1c(MenuScene *scene, s32 channel) {
+void css_updateLineupEditPickAnim(MenuScene *scene, s32 channel) {
     s32 ready;
     s32 expected;
     E(s8, FIELDING_POSITION) previous;
@@ -197,7 +197,7 @@ void cssAction_0x1c(MenuScene *scene, s32 channel) {
                 CHANNEL_RECORD(scene, channel, 0x93)->frame = 10 << 16;
                 CHANNEL_RECORD(scene, channel, 0x93)->playMode = UI_PLAY_STOP;
             }
-            gfx_cssCharStatBars_and_sthgElse(scene, channel);
+            css_showCharacterStats(scene, channel);
             makeCursorUnmovable(channel);
             gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_PLAYING;
         }
@@ -225,7 +225,7 @@ static inline E(s8, FIELDING_POSITION) getSwapSourcePosition(s32 channel) {
 }
 
 // .text:0x0007805C size:0x310 mapped:0x806B70F0
-void cssAction_0x1d(MenuScene *scene, s32 channel) {
+void css_updateLineupEditCancelAnim(MenuScene *scene, s32 channel) {
     s32 ready;
     E(s8, FIELDING_POSITION) previous;
     s32 expected;
@@ -272,14 +272,14 @@ void cssAction_0x1d(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x00078034 size:0x28 mapped:0x806B70C8
-void fn_2_78034(int unused, int channel) {
+void css_startStepWithoutAnim(int unused, int channel) {
     if (stepIsClear(gameSetUpStep.stepFlags[2][channel])) {
         gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_PLAYING;
     }
 }
 
 // .text:0x000776A0 size:0x994 mapped:0x806B6734
-void removeAllPlayersFromTeam(MenuScene *scene, s32 controller) {
+void css_updateRosterClearAndZMenu(MenuScene *scene, s32 controller) {
     s32 port = gameSetUpStep.portCaptainSlot[controller];
     u16 buttons = Static_Stats_Tables.controllerInputs[controller].newInput;
     E(u8, FIELDING_POSITION) captainPosition;
@@ -289,10 +289,10 @@ void removeAllPlayersFromTeam(MenuScene *scene, s32 controller) {
     if (gameSetUpStep.screen == 2 && cssWork.zMenuOpen[port] == 0) {
         if (cssWork.onCharacterGrid[port] == 0) {
             if (cssWork.lineupCursorPrev[port] != cssWork.lineupCursor[port]) {
-                gfx_cssCharStatBars_and_sthgElse(scene, port);
+                css_showCharacterStats(scene, port);
             }
         } else if (cssWork.gridCursorPrev[port] != menuCursors[port + 8]) {
-            gfx_cssCharStatBars_and_sthgElse(scene, port);
+            css_showCharacterStats(scene, port);
         }
     }
     if ((buttons & INPUT_BUTTON_Y) && menuControlVariables->currentScreen == MENU_SCREEN_CHARACTER_SELECT && cssWork.rosterClearPending[port] != 0 &&
@@ -350,7 +350,7 @@ void removeAllPlayersFromTeam(MenuScene *scene, s32 controller) {
             }
         }
         ROSTER_RECORD(scene, 0x58, position, port)->frame = cursorPositions.roster.rosterCharID[port][i] << 16;
-        gfx_cssCharStatBars_and_sthgElse(scene, port);
+        css_showCharacterStats(scene, port);
         cssWork.variantChanged[port] = 0;
     }
     if (cssWork.rosterClearAnimating[port]) {
@@ -369,10 +369,10 @@ void removeAllPlayersFromTeam(MenuScene *scene, s32 controller) {
         if (cssWork.zMenuOpen[port]) {
             switch (cssWork.zMenuPage[port]) {
             case Z_MENU_PAGE_MAIN:
-                fn_2_76DF0(scene, port);
+                css_updateZMenuMainPage(scene, port);
                 break;
             case Z_MENU_PAGE_STAR_MOVES:
-                fn_2_76874(scene, port);
+                css_updateZMenuStarMovesPage(scene, port);
                 break;
             }
         } else {
@@ -405,7 +405,7 @@ void removeAllPlayersFromTeam(MenuScene *scene, s32 controller) {
 }
 
 // .text:0x00076DF0 size:0x8B0 mapped:0x806B5E84
-void fn_2_76DF0(MenuScene *scene, u8 channel) {
+void css_updateZMenuMainPage(MenuScene *scene, u8 channel) {
     E(s32, CHAR_ID) character;
     s32 j;
     u32 characterFrame;
@@ -450,7 +450,7 @@ void fn_2_76DF0(MenuScene *scene, u8 channel) {
         CHANNEL_RECORD(scene, channel, 0xCC)->frame = fn_80064918(character) << 16;
         CHANNEL_RECORD(scene, channel, 0xC6)->frame = 0;
         CHANNEL_RECORD(scene, channel, 0xDE)->frame = characterFrame;
-        fn_2_76650(scene, channel, abilities);
+        css_setFieldingAbilityIcons(scene, channel, abilities);
         CHANNEL_RECORD(scene, channel, 0xD2)->frame = 0;
         CHANNEL_RECORD(scene, channel, 0xD4)->frame = 1 << 16;
         CHANNEL_RECORD(scene, channel, 0xD6)->frame = 2 << 16;
@@ -522,13 +522,13 @@ void fn_2_76DF0(MenuScene *scene, u8 channel) {
     if (menuControlVariables->currentScreen == MENU_SCREEN_CHARACTER_SELECT && cssWork.onCharacterGrid[channel] != 0 &&
         cssWork.zMenuCharID[channel] != menuCursors[(s32)channel + 8])
     {
-        gfx_cssCharStatBars_and_sthgElse(scene, channel);
+        css_showCharacterStats(scene, channel);
         cssWork.zMenuPageDrawn[channel] = 0;
     }
 }
 
 // .text:0x00076874 size:0x57C mapped:0x806B5908
-void fn_2_76874(MenuScene *scene, u8 channel) {
+void css_updateZMenuStarMovesPage(MenuScene *scene, u8 channel) {
     E(s32, CHAR_ID) character;
     s32 j;
     s32 star;
@@ -604,7 +604,7 @@ void fn_2_76874(MenuScene *scene, u8 channel) {
     if (menuControlVariables->currentScreen == MENU_SCREEN_CHARACTER_SELECT && cssWork.onCharacterGrid[channel] != 0 &&
         cssWork.zMenuCharID[channel] != menuCursors[(s32)channel + 8])
     {
-        gfx_cssCharStatBars_and_sthgElse(scene, channel);
+        css_showCharacterStats(scene, channel);
         cssWork.zMenuPageDrawn[channel] = 0;
     }
 }

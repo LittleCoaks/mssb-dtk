@@ -582,7 +582,7 @@ names. The call from `captain_select.c` and the shared state identify the
 screen. No separate `.rodata` table identifies the original file.
 
 One further unit holds a `captainSelect*` symbol and would belong in this folder once its own evidence
-supports a name: whichever unit holds `captainSelectUnloadCSSLoadRelated` at
+supports a name: whichever unit holds `captainSelect_updateLeaveAnim` at
 `.text:0x000800B0`.
 
 ### Units renamed in the 2026-12-17 naming round

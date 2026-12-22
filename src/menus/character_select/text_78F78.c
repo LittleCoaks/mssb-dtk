@@ -48,7 +48,7 @@ static inline BOOL isStepActive(u8 step) {
 }
 
 // .text:0x0007AE3C size:0x11BC mapped:0x806B9ED0
-void fn_2_7AE3C(MenuScene *scene, s32 channel) {
+void css_startLoadFromCaptainSelectAnim(MenuScene *scene, s32 channel) {
     s32 i;
     E(s8, FIELDING_POSITION) captainPosition;
     E(s8, FIELDING_POSITION) position;
@@ -255,7 +255,7 @@ void fn_2_7AE3C(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x0007AC64 size:0x1D8 mapped:0x806B9CF8
-void fn_2_7AC64(MenuScene *scene, int channel) {
+void css_endLoadFromCaptainSelectAnim(MenuScene *scene, int channel) {
     if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
         s32 ready;
         s32 expected = 2;
@@ -282,7 +282,7 @@ void fn_2_7AC64(MenuScene *scene, int channel) {
 }
 
 // .text:0x0007A9D8 size:0x28C mapped:0x806B9A6C
-void fn_2_7A9D8(MenuScene *scene, s32 channel) {
+void css_startExitAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
         SCENE_RECORD(scene, channel)->frame = 20 << 16;
         CHANNEL_RECORD(scene, channel, 2)->frame = 20 << 16;
@@ -311,7 +311,7 @@ void fn_2_7A9D8(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x0007A748 size:0x290 mapped:0x806B97DC
-void fn_2_7A748(MenuScene *scene, int channel) {
+void css_endExitAnim(MenuScene *scene, int channel) {
     if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
         s32 ready = isAnimationDone(scene, channel, 0);
 
@@ -341,7 +341,7 @@ void fn_2_7A748(MenuScene *scene, int channel) {
 }
 
 // .text:0x0007A5B8 size:0x190 mapped:0x806B964C
-void fn_2_7A5B8(MenuScene *scene, s32 channel) {
+void css_startLeaveAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
         SCENE_RECORD(scene, channel)->frame = 20 << 16;
         CHANNEL_RECORD(scene, channel, 2)->frame = 20 << 16;
@@ -362,7 +362,7 @@ void fn_2_7A5B8(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x0007A460 size:0x158 mapped:0x806B94F4
-void fn_2_7A460(MenuScene *scene, int channel) {
+void css_endLeaveAnim(MenuScene *scene, int channel) {
     if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
         s32 ready = isAnimationDone(scene, channel, 40);
 
@@ -380,7 +380,7 @@ void fn_2_7A460(MenuScene *scene, int channel) {
 }
 
 // .text:0x0007A194 size:0x2CC mapped:0x806B9228
-void fn_2_7A194(MenuScene *scene, s32 channel) {
+void css_startRosterCompleteAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
         s32 previous = cssWork.lineupCursorPrev[channel];
         s8 rosterSlot;
@@ -413,7 +413,7 @@ void fn_2_7A194(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x00079FAC size:0x1E8 mapped:0x806B9040
-void fn_2_79FAC(MenuScene *scene, s32 channel) {
+void css_endRosterCompleteAnim(MenuScene *scene, s32 channel) {
     if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
         s32 ready = 0;
         s32 expected = 0;
@@ -441,7 +441,7 @@ void fn_2_79FAC(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x00079CF8 size:0x2B4 mapped:0x806B8D8C
-void fn_2_79CF8(MenuScene *scene, s32 channel) {
+void css_startCursorBackFromDoneAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
         s8 current = cssWork.lineupCursor[channel];
         s8 previous = cssWork.lineupCursorPrev[channel];
@@ -473,7 +473,7 @@ void fn_2_79CF8(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x00079B24 size:0x1D4 mapped:0x806B8BB8
-void fn_2_79B24(MenuScene *scene, s32 channel) {
+void css_endCursorBackFromDoneAnim(MenuScene *scene, s32 channel) {
     if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
         s32 ready = 0;
         s32 expected = 0;
@@ -499,7 +499,7 @@ void fn_2_79B24(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x00079930 size:0x1F4 mapped:0x806B89C4
-void randomTeamMemberSelection(MenuScene *scene, s32 channel) {
+void css_startRandomFillAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
         s32 i;
 
@@ -527,7 +527,7 @@ void randomTeamMemberSelection(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x00079764 size:0x1CC mapped:0x806B87F8
-void fn_2_79764(MenuScene *scene, s32 channel) {
+void css_endRandomFillAnim(MenuScene *scene, s32 channel) {
     if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
         s32 ready = 0;
         s32 total = 0;
@@ -550,7 +550,7 @@ void fn_2_79764(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x00079688 size:0xDC mapped:0x806B871C
-void fn_2_79688(MenuScene *scene, s32 channel) {
+void css_startCursorToDoneAnim(MenuScene *scene, s32 channel) {
     s32 i;
 
     if (gameSetUpStep.stepFlags[2][channel] == SET_UP_STEP_START) {
@@ -563,7 +563,7 @@ void fn_2_79688(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x00079634 size:0x54 mapped:0x806B86C8
-void fn_2_79634(void *unused, s32 index) {
+void css_endCursorToDoneAnim(void *unused, s32 index) {
 
     if (isStepActive(gameSetUpStep.stepFlags[2][index])) {
         makeCursorMovable(index);
@@ -572,7 +572,7 @@ void fn_2_79634(void *unused, s32 index) {
 }
 
 // .text:0x00079394 size:0x2A0 mapped:0x806B8428
-void cssAction_0x18(MenuScene *scene, s32 channel) {
+void css_updateDoneRandomSwitchAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
         if (cssWork.lineupCursor[channel] == CSS_LINEUP_CURSOR_DONE) {
             CHANNEL_RECORD(scene, channel, 0x95)->frame = 0;
@@ -610,7 +610,7 @@ void cssAction_0x18(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x0007912C size:0x268 mapped:0x806B81C0
-void cssAction_0x19(MenuScene *scene, s32 channel) {
+void css_updateClearRosterAnim(MenuScene *scene, s32 channel) {
     s32 i;
 
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
@@ -653,7 +653,7 @@ void cssAction_0x19(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x00078F78 size:0x1B4 mapped:0x806B800C
-void cssAction_0x1a(MenuScene *scene, s32 channel) {
+void css_updateLineupEditEnterAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
         CHANNEL_RECORD(scene, channel, 0xA)->flags |= UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, 0xA)->playMode = UI_PLAY_FORWARD;

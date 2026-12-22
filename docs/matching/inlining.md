@@ -167,7 +167,7 @@ The target sets `li r3, 0x40` right before `bl`. An existing `s32` prototype fro
 seen: menus/menus/challenge/challenge_map_objects, menus/menus/challenge/rep_08E8
 
 ### Unused call result looks redundant → keep the call
-The inlined roster-slot search in fn_2_7F714 has an unused result. The target keeps its otherwise dead comparisons, so removing the call cost points. Check the original assembly before removing such a call.
+The inlined roster-slot search in css_endSelectCharacterAnim has an unused result. The target keeps its otherwise dead comparisons, so removing the call cost points. Check the original assembly before removing such a call.
 seen: menus/menus/character_select/text_7E380
 
 ### Predicate or lookup moved into a helper drops the score → keep each test in its branch

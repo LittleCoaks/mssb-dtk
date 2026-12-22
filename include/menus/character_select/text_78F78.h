@@ -4,22 +4,22 @@
 #include "mssbTypes.h"
 #include "main/ui/File_0x80034e20.h"
 
-void cssAction_0x1a(MenuScene *scene, s32 index);
-void cssAction_0x19(MenuScene *scene, s32 index);
-void cssAction_0x18(MenuScene *scene, s32 index);
-void fn_2_79634(void *unused, s32 index);
-void fn_2_79688(MenuScene *scene, s32 index);
-void fn_2_79764(MenuScene *scene, s32 index);
-void randomTeamMemberSelection(MenuScene *scene, s32 index);
-void fn_2_79B24(MenuScene *scene, s32 index);
-void fn_2_79CF8(MenuScene *scene, s32 index);
-void fn_2_79FAC(MenuScene *scene, s32 index);
-void fn_2_7A194(MenuScene *scene, s32 index);
-void fn_2_7A460(MenuScene *scene, int channel);
-void fn_2_7A5B8(MenuScene *scene, s32 index);
-void fn_2_7A748(MenuScene *scene, int channel);
-void fn_2_7A9D8(MenuScene *scene, s32 index);
-void fn_2_7AC64(MenuScene *scene, int channel);
-void fn_2_7AE3C(MenuScene *scene, s32 index);
+void css_updateLineupEditEnterAnim(MenuScene *scene, s32 index);
+void css_updateClearRosterAnim(MenuScene *scene, s32 index);
+void css_updateDoneRandomSwitchAnim(MenuScene *scene, s32 index);
+void css_endCursorToDoneAnim(void *unused, s32 index);
+void css_startCursorToDoneAnim(MenuScene *scene, s32 index);
+void css_endRandomFillAnim(MenuScene *scene, s32 index);
+void css_startRandomFillAnim(MenuScene *scene, s32 index);
+void css_endCursorBackFromDoneAnim(MenuScene *scene, s32 index);
+void css_startCursorBackFromDoneAnim(MenuScene *scene, s32 index);
+void css_endRosterCompleteAnim(MenuScene *scene, s32 index);
+void css_startRosterCompleteAnim(MenuScene *scene, s32 index);
+void css_endLeaveAnim(MenuScene *scene, int channel);
+void css_startLeaveAnim(MenuScene *scene, s32 index);
+void css_endExitAnim(MenuScene *scene, int channel);
+void css_startExitAnim(MenuScene *scene, s32 index);
+void css_endLoadFromCaptainSelectAnim(MenuScene *scene, int channel);
+void css_startLoadFromCaptainSelectAnim(MenuScene *scene, s32 index);
 
 #endif // !__MENUS_CHARACTER_SELECT_TEXT_78F78_H_

@@ -17,7 +17,7 @@ extern CssWork cssWork;
 void updateCharacterSelectProcessCode(int port, u8 process);
 extern int menuCursors[0x16];
 extern u8 captainIDMappings[12];
-extern u8 lbl_2_data_2B3A4[];
+extern u8 captainStarIconFrames[];
 extern menuControlStruct *menuControlVariables;
 
 #define SCENE_RECORD(scene, base) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base)].object)
@@ -51,7 +51,7 @@ static inline u8 resetChemistryStars(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x0007E194 size:0x1EC mapped:0x806BD228
-void fn_2_7E194(MenuScene *scene, s32 channel) {
+void css_endUnreadyAnim(MenuScene *scene, s32 channel) {
     if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
         s32 ready;
         s32 expected = 2;
@@ -79,7 +79,7 @@ void fn_2_7E194(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x0007DAB8 size:0x6DC mapped:0x806BCB4C
-void fn_2_7DAB8(MenuScene *scene, s32 channel) {
+void css_startCursorMoveAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
         s32 current;
         s32 i;
@@ -120,7 +120,7 @@ void fn_2_7DAB8(MenuScene *scene, s32 channel) {
                 ROSTER_RECORD(scene, 0x22, current, channel)->playMode = UI_PLAY_FORWARD;
             }
         }
-        gfx_cssCharStatBars_and_sthgElse(scene, channel);
+        css_showCharacterStats(scene, channel);
         if (current == CSS_LINEUP_CURSOR_DONE) {
             CHANNEL_RECORD(scene, channel, 0x95)->playMode = UI_PLAY_FORWARD;
         } else if (current == CSS_LINEUP_CURSOR_RANDOM) {
@@ -164,7 +164,7 @@ void fn_2_7DAB8(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x0007D85C size:0x25C mapped:0x806BC8F0
-void fn_2_7D85C(MenuScene *scene, s32 channel) {
+void css_endCursorMoveAnim(MenuScene *scene, s32 channel) {
     if (gameSetUpStep.stepFlags[2][channel] == SET_UP_STEP_PLAYING) {
         s32 ready;
         s32 expected;
@@ -212,7 +212,7 @@ void fn_2_7D85C(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x0007BFF8 size:0x1864 mapped:0x806BB08C
-void cssAction_case9(MenuScene *scene, s32 channel) {
+void css_updateLoadAnim(MenuScene *scene, s32 channel) {
     E(s32, CHAR_ID) captain;
     E(s32, CHAR_ID) previousCaptain;
     u8 currentStar;
@@ -241,10 +241,10 @@ void cssAction_case9(MenuScene *scene, s32 channel) {
         }
         currentStar = Static_Stats_Tables.characterStats[captain / PLAYERS_PER_TEAM][captain % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
         previousStar = Static_Stats_Tables.characterStats[previousCaptain / PLAYERS_PER_TEAM][previousCaptain % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
-        CHANNEL_RECORD(scene, channel, 0x82)->frame = lbl_2_data_2B3A4[currentStar] << 16;
-        CHANNEL_RECORD(scene, channel, 0x7E)->frame = lbl_2_data_2B3A4[currentStar] << 16;
-        load_Icon(scene, channel + 0x89, 1, 3, lbl_2_data_2B3A4[currentStar]);
-        load_Icon(scene, channel + 0x8B, 1, 3, lbl_2_data_2B3A4[previousStar]);
+        CHANNEL_RECORD(scene, channel, 0x82)->frame = captainStarIconFrames[currentStar] << 16;
+        CHANNEL_RECORD(scene, channel, 0x7E)->frame = captainStarIconFrames[currentStar] << 16;
+        load_Icon(scene, channel + 0x89, 1, 3, captainStarIconFrames[currentStar]);
+        load_Icon(scene, channel + 0x8B, 1, 3, captainStarIconFrames[previousStar]);
         SCENE_RECORD(scene, 6)->playMode = UI_PLAY_FORWARD;
         SCENE_RECORD(scene, 8)->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 0x1A)->flags |= UI_FLAG_VISIBLE;

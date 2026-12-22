@@ -6,16 +6,16 @@
 #include "main/ui/File_0x80034e20.h"
 #include "main/ui/File_0x800363d8.h"
 
-extern u8 lbl_2_data_2B3A4[];
+extern u8 captainStarIconFrames[];
 
 #define SCENE_RECORD(scene, base) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base)].object)
 
 static inline void animateChallengeCaptainStars(MenuScene *scene, E(u8, CAPTAIN_STAR_TYPE) currentStar,
                                                 E(u8, CAPTAIN_STAR_TYPE) previousStar) {
-    SCENE_RECORD(scene, 0x82)->frame = lbl_2_data_2B3A4[currentStar] << 16;
-    load_Icon(scene, 0x89, 1, 3, lbl_2_data_2B3A4[currentStar]);
-    load_Icon(scene, 0x8B, 1, 3, lbl_2_data_2B3A4[previousStar]);
-    SCENE_RECORD(scene, 0x7E)->frame = lbl_2_data_2B3A4[currentStar] << 16;
+    SCENE_RECORD(scene, 0x82)->frame = captainStarIconFrames[currentStar] << 16;
+    load_Icon(scene, 0x89, 1, 3, captainStarIconFrames[currentStar]);
+    load_Icon(scene, 0x8B, 1, 3, captainStarIconFrames[previousStar]);
+    SCENE_RECORD(scene, 0x7E)->frame = captainStarIconFrames[currentStar] << 16;
     SCENE_RECORD(scene, 0x80)->frame = 0;
     SCENE_RECORD(scene, 0x89)->frame = 0;
     SCENE_RECORD(scene, 0x8B)->frame = 10 << 16;

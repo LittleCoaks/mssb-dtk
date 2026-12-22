@@ -8,7 +8,7 @@
  * The SET_UP_STEP and CHAR_SELECT_PROCESS enums are in
  * static/UnknownHomes_Static.h. */
 typedef struct GameSetUpStep {
-    /* 0x00 */ u8 screen; // 1 captain select, 2 character select (cssActions); 3/4 stadium select; 0 on exit
+    /* 0x00 */ u8 screen; // 1 captain select, 2 character select (css_updateTeamPanels); 3/4 stadium select; 0 on exit
     /* 0x01 */ E(u8, SET_UP_STEP) stepFlags[14][6]; // [row][port]; cleared by updateCharacterSelectProcessCode
     /* 0x55 */ u8 preventCursorMovement[4];          // makeCursorUnmovable / makeCursorMovable
     /* 0x59 */ u8 portCaptainSlot[4];                // team slot this port controls
