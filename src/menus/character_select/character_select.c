@@ -2375,7 +2375,7 @@ void css_initCursorsAndGrid(void) {
         memset(Static_Stats_Tables.charOnCharacterGridSelected, 0, sizeof(Static_Stats_Tables.charOnCharacterGridSelected));
     }
     Static_Stats_Tables._48AD = 0;
-    gameSetUpStep.screen = 2;
+    gameSetUpStep.screen = SET_UP_SCREEN_CHARACTER_SELECT;
     memset(ports, 0xFF, sizeof(ports));
     if (menuControlVariables->previousScreen == MENU_SCREEN_CAPTAIN_SELECT) {
         gameSetUpStep.portCaptainSlot[0] = 0;
@@ -2513,7 +2513,7 @@ void css_initCursorsAndGrid(void) {
         updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_LOAD);
         updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LOAD);
     }
-    gameSetUpStep.screen = 2;
+    gameSetUpStep.screen = SET_UP_SCREEN_CHARACTER_SELECT;
 }
 
 // .text:0x00007D44 size:0x98 mapped:0x80646DD8
@@ -2897,7 +2897,7 @@ void cssChangeScreens(void) {
         if (g_TeamManagement.loadMatchRelInd != 0) {
             clearModelState();
             Static_Stats_Tables._48AD = 1;
-            gameSetUpStep.screen = 0;
+            gameSetUpStep.screen = SET_UP_SCREEN_NONE;
             memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
             Static_Stats_Tables._4744[0x11] = 3;
             stopMenuMusic();
@@ -2918,7 +2918,7 @@ void cssChangeScreens(void) {
             cssWork.challengeMusicRestarted = 0;
             copyInfoToInMemRoster();
             css_sortBothChemistryOrders();
-            gameSetUpStep.screen = 0;
+            gameSetUpStep.screen = SET_UP_SCREEN_NONE;
             memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
             Static_Stats_Tables._48AF[2] = 1;
             changeScreenVariables(MENU_SCREEN_TEAM_MANAGEMENT);

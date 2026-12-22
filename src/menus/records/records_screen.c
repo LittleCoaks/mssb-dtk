@@ -2717,7 +2717,7 @@ void records_loadTextTask(void) {
         ((MenuTableTask *)item)->phase = RECORDS_LOAD_WAIT_TEXT;
         break;
     case RECORDS_LOAD_WAIT_TEXT:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
             ((MenuTableTask *)item)->phase = RECORDS_LOAD_LOAD_TEXTURES;
         }

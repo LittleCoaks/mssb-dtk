@@ -296,7 +296,7 @@ BOOL loadTestTextFile(void) {
         lbl_803CBD24[0]++;
         break;
     case TEST_TEXT_LOAD_WAIT:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_TEST]);
             lbl_803CBD24[0] = TEST_TEXT_LOAD_START;
             return FALSE;

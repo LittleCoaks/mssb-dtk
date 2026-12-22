@@ -728,7 +728,7 @@ void updateTeamManagementProcess(void) {
     case TEAM_MANAGEMENT_PROCESS_UNLOAD_MENU_2: {
         if (g_TeamManagement.loadMatchRelInd != 0) {
             Static_Stats_Tables._48AD = 1;
-            gameSetUpStep.screen = 0;
+            gameSetUpStep.screen = SET_UP_SCREEN_NONE;
             memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
             g_TeamManagement.waitingForOtherTeam[1] = 0;
             g_TeamManagement.waitingForOtherTeam[0] = 0;

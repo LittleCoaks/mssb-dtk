@@ -615,7 +615,7 @@ void captainSelectLoad_transferModel(CapLoadTask *task) {
         task->loadStep++;
         break;
     case CAP_TRANSFER_STEP_WAIT_DISK:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             u8 cpuCode;
 
             captainSelectLoad_setupModel(task->index);

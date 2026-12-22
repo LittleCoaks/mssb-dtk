@@ -1248,7 +1248,7 @@ void dictionary_loadTask(void) {
         item->phase = DICTIONARY_LOAD_WAIT_TEXT;
         break;
     case DICTIONARY_LOAD_WAIT_TEXT:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
             item->phase = DICTIONARY_LOAD_LOAD_TEXTURES;
         }

@@ -7,6 +7,7 @@
 #include "game/character_stats.h"   // CharacterStats
 #include "game/challenge/challenge_items.h"
 #include "main/frontend/game_set_up_step.h" // GameSetUpStep
+#include "game/stats/result_stats.h" // WINNER_SLOT, NO_HITTER_STATE
 
 typedef enum _P2_CPU_CODE {
     /* 0 */ P2_CPU_CODE_1_PLAYER_GAME,   // team 1 (P2 side) is the CPU
@@ -342,12 +343,12 @@ typedef struct {
     } pitcherLog[TEAMS_PER_GAME][10];
     /* 0xE6 */ s8 catcherLog[TEAMS_PER_GAME][5];
     /* 0xF0 */ u8 stealsAgainst[TEAMS_PER_GAME];
-    /* 0xF2 */ u8 winnerSlot;
+    /* 0xF2 */ E(u8, WINNER_SLOT) winnerSlot;
     /* 0xF3 */ s8 winningPitcher;
     /* 0xF4 */ s8 losingPitcher;
     /* 0xF5 */ s8 savePitcher;
     /* 0xF6 */ u8 inning;
-    /* 0xF7 */ u8 noHitterKind;
+    /* 0xF7 */ E(u8, NO_HITTER_STATE) noHitterKind;
     /* 0xF8 */ s8 goAheadRunPitcher;    // pitcher who allowed the latest go-ahead run
     /* 0xF9 */ s8 walkOffRunner;        // runner who scored the walk-off winning run
     /* 0xFA */ s8 walkOffBatter;        // batter at the plate for the walk-off

@@ -1,4 +1,5 @@
 #include "menus/main_menu/main_menu.h"
+#include "main/frontend/game_set_up_step.h"
 #include "main/challenge/unlocks.h"
 #include "menus/system/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
@@ -579,7 +580,7 @@ void mainMenu_update(void) {
         menuCursors.mainMenuPrev = 0;
 #endif
         g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
-        gameSetUpStep.screen = 0;
+        gameSetUpStep.screen = SET_UP_SCREEN_NONE;
         memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
         Static_Stats_Tables.sceneAlive = 0xFF;
         mainMenu_startButtonScene();
