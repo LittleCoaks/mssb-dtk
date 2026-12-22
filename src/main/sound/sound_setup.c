@@ -219,7 +219,7 @@ void onAudioGroupLoaded(void* src, void* dest, AudioGroupRequest* request);
 
 void requestAudioGroupLoad(AudioGroupRequest* request) {
     request->task->state = 0;
-    queueFileLoad(&audioFileTable[request->fileIndex], NULL, 1, 0, (HandItemCallback)onAudioGroupLoaded, (u32)request);
+    queueFileLoad(&audioFileTable[request->fileIndex], NULL, DISK_LOAD_RAW, 0, (HandItemCallback)onAudioGroupLoaded, (u32)request);
 }
 
 void onAudioGroupLoaded(void* src, void* dest, AudioGroupRequest* request) {
@@ -269,12 +269,12 @@ void audioFileLoaderTask(void) {
     case AUDIO_LOAD_START:
         if (task->fileIndex == 1) {
             if (audioFileDescriptors._399[0] != 0) {
-                audioFileDescriptors.files[task->fileIndex] = ARAMTransfer(&audioFileTable[task->fileIndex], 0, 3, 0xB44000);
+                audioFileDescriptors.files[task->fileIndex] = ARAMTransfer(&audioFileTable[task->fileIndex], 0, DISK_LOAD_ARAM_DECOMPRESS, 0xB44000);
             } else {
-                audioFileDescriptors.files[task->fileIndex] = ARAMTransfer(&audioFileTable[task->fileIndex], 0, 1, 0);
+                audioFileDescriptors.files[task->fileIndex] = ARAMTransfer(&audioFileTable[task->fileIndex], 0, DISK_LOAD_RAW, 0);
             }
         } else {
-            audioFileDescriptors.files[task->fileIndex] = ARAMTransfer(&audioFileTable[task->fileIndex], 0, 1, 0);
+            audioFileDescriptors.files[task->fileIndex] = ARAMTransfer(&audioFileTable[task->fileIndex], 0, DISK_LOAD_RAW, 0);
         }
         task->state = AUDIO_LOAD_WAIT;
         break;
