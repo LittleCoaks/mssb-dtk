@@ -19,20 +19,6 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_battingFieldingPractice
 #include "header_rep_data.h"
 
-// g_Practice.fieldingPlayStatus: whether a fielding practice play has counted toward the goal yet.
-typedef enum _FIELDING_PLAY_STATUS {
-    FIELDING_PLAY_PENDING = 0,
-    FIELDING_PLAY_COUNTED = 1,
-    FIELDING_PLAY_TIMED_OUT = 2,
-} FIELDING_PLAY_STATUS;
-
-// The batting goal of each guided batting level (g_Practice.practiceLevel), named by what counts toward it.
-typedef enum _BATTING_PRACTICE_GOAL {
-    BATTING_PRACTICE_GOAL_NON_BUNT = 0,
-    BATTING_PRACTICE_GOAL_CHARGE = 1,
-    BATTING_PRACTICE_GOAL_BUNT = 2,
-    BATTING_PRACTICE_GOAL_STAR = 3,
-} BATTING_PRACTICE_GOAL;
 #include "HugeAnimStruct.h"
 #include "game/math/game_math.h"
 #include "game/practice/practice_menu.h"
@@ -40,6 +26,21 @@ typedef enum _BATTING_PRACTICE_GOAL {
 #include "game/match_setup/match_transitions.h"
 #include "game/math/saturating_increment.h"
 #include "game/hud/match_hud_state.h"
+
+// g_Practice.fieldingPlayStatus: whether a fielding practice play is pending, ended, or timed out.
+typedef enum _FIELDING_PLAY_STATUS {
+    FIELDING_PLAY_PENDING = 0,
+    FIELDING_PLAY_ENDED = 1,
+    FIELDING_PLAY_TIMED_OUT = 2,
+} FIELDING_PLAY_STATUS;
+
+// The batting goal of each guided batting level (g_Practice.practiceLevel), named by what counts toward it.
+typedef enum _BATTING_PRACTICE_GOAL {
+    BATTING_PRACTICE_GOAL_NON_BUNT = 0,
+    BATTING_PRACTICE_GOAL_CHARGE_OR_MOONSHOT = 1,
+    BATTING_PRACTICE_GOAL_BUNT = 2,
+    BATTING_PRACTICE_GOAL_STAR_NO_MOONSHOT = 3,
+} BATTING_PRACTICE_GOAL;
 
 // Common .bss owned by this TU (0x34EF4-0x350E4): the first practice unit
 // after pause_menu.c and the main reader there.
@@ -303,15 +304,15 @@ void fieldingPracticeCheckPlayEnd(void) {
             if (g_Ball.numThrowsDuringPlay != 0) {
                 playEndFrame = fieldingPractice_frameThresholds[1];
                 if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
-                    g_Practice.fieldingPlayStatus = FIELDING_PLAY_COUNTED;
+                    g_Practice.fieldingPlayStatus = FIELDING_PLAY_ENDED;
                     g_Practice.goalProgress++;
                 }
             }
         } else if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_GET_OUT) {
-            if (g_BallsStrikesOuts.outs != 0 || g_Practice.fieldingPlayStatus == FIELDING_PLAY_COUNTED) {
+            if (g_BallsStrikesOuts.outs != 0 || g_Practice.fieldingPlayStatus == FIELDING_PLAY_ENDED) {
                 playEndFrame = fieldingPractice_frameThresholds[2];
                 if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
-                    g_Practice.fieldingPlayStatus = FIELDING_PLAY_COUNTED;
+                    g_Practice.fieldingPlayStatus = FIELDING_PLAY_ENDED;
                     g_Practice.goalProgress++;
                 }
             }
@@ -319,7 +320,7 @@ void fieldingPracticeCheckPlayEnd(void) {
                 if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_IN_AIR) {
                     playEndFrame = fieldingPractice_frameThresholds[2];
                     if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
-                        g_Practice.fieldingPlayStatus = FIELDING_PLAY_COUNTED;
+                        g_Practice.fieldingPlayStatus = FIELDING_PLAY_ENDED;
                     }
                 }
             }
@@ -330,7 +331,7 @@ void fieldingPracticeCheckPlayEnd(void) {
                     if (g_Practice.fieldingSprintMaxed != 0) {
                         g_Practice.goalProgress++;
                     }
-                    g_Practice.fieldingPlayStatus = FIELDING_PLAY_COUNTED;
+                    g_Practice.fieldingPlayStatus = FIELDING_PLAY_ENDED;
                 }
             } else if (g_Ball.framesSinceHit >= fieldingPractice_frameThresholds[4]) {
                 g_Practice.fieldingPlayStatus = FIELDING_PLAY_TIMED_OUT;
@@ -342,7 +343,7 @@ void fieldingPracticeCheckPlayEnd(void) {
                     if (g_FieldingLogic.fielderActionBeingProcessed == FIELDER_ACTION_DIVE) {
                         g_Practice.goalProgress++;
                     }
-                    g_Practice.fieldingPlayStatus = FIELDING_PLAY_COUNTED;
+                    g_Practice.fieldingPlayStatus = FIELDING_PLAY_ENDED;
                 }
             } else if (g_Ball.framesSinceBallHitGroundOrWasCaught >= fieldingPractice_frameThresholds[6]) {
                 g_Practice.fieldingPlayStatus = FIELDING_PLAY_TIMED_OUT;
@@ -711,7 +712,7 @@ void battingPracticeCountSuccess(void) {
             g_Practice.goalProgress++;
         }
         break;
-    case BATTING_PRACTICE_GOAL_CHARGE:
+    case BATTING_PRACTICE_GOAL_CHARGE_OR_MOONSHOT:
         if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_CHARGE || (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_STAR && g_Batter.moonShotInd != 0)) {
             g_Practice.goalProgress++;
         }
@@ -721,7 +722,7 @@ void battingPracticeCountSuccess(void) {
             g_Practice.goalProgress++;
         }
         break;
-    case BATTING_PRACTICE_GOAL_STAR:
+    case BATTING_PRACTICE_GOAL_STAR_NO_MOONSHOT:
         if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_STAR) {
             if (g_Batter.moonShotInd == 0) {
                 g_Practice.goalProgress++;

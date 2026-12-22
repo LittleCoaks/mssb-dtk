@@ -808,7 +808,7 @@ typedef struct _PracticeStruct {
     /*0x1E1*/ u8 hitVariablesSetIndicator;
     /*0x1E2*/ u8 _1E2;
     /*0x1E3*/ u8 aiBuntIndicator;
-    /*0x1E4*/ u8 fieldingPlayStatus; // 0 pending, 1 counted, 2 timed out
+    /*0x1E4*/ u8 fieldingPlayStatus; // 0 pending, 1 ended, 2 timed out
     /*0x1E5*/ u8 _1E5; // only written, by fn_3_B777C
     /*0x1E6*/ u8 _1E6;
     /*0x1E7*/ u8 _1E7; // 0x1E7-0x1EB: only written, by baserunningPracticeResetTutorialState
