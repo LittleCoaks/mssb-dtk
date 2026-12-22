@@ -2750,7 +2750,7 @@ void DrawText(s32 blockIndex) {
     color = text->color;
     speedOverride = -1;
 
-    if (text->maxLettersToDraw >= 3) {
+    if (text->maxLettersToDraw >= TEXT_LETTERS_SHOWN_MIN) {
         if (((g_PadInput[0].trg & (PAD_BUTTON_START | PAD_BUTTON_A)) && (screenTextArray.skipFlags & (1 << 0)))
          || ((g_PadInput[1].trg & (PAD_BUTTON_START | PAD_BUTTON_A)) && (screenTextArray.skipFlags & (1 << 1)))
          || ((g_PadInput[2].trg & (PAD_BUTTON_START | PAD_BUTTON_A)) && (screenTextArray.skipFlags & (1 << 2)))
@@ -3159,7 +3159,7 @@ void DrawText(s32 blockIndex) {
                 text->maxLettersToDraw = S16_MAX;
             }
             if (drewLetter) {
-                if (settings->GameModeSelected == GAME_TYPE_CHALLENGE && text->maxLettersToDraw > 2) {
+                if (settings->GameModeSelected == GAME_TYPE_CHALLENGE && text->maxLettersToDraw > TEXT_LETTERS_SHOWN_MIN - 1) {
                     playMenuSound(2);
                 }
             }

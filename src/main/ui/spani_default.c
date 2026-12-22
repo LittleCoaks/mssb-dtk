@@ -45,26 +45,28 @@ extern Mtx44 uiWorldProjection;
 extern Mtx44 uiProjection;
 extern u8 spriteBufferMemory[SPRITE_BUFFER_SIZE];
 
-/* 2D projection matrices: identity, then x/y/z scaled by n / 1280 and z offset by -n, for n = 511, 2 and 256.5. */
+// The width the UI is laid out in.
+#define UI_DESIGN_WIDTH 1280.0f
+/* 2D projection matrices: identity, then x/y/z scaled by n / UI_DESIGN_WIDTH and z offset by -n, for n = 511, 2 and 256.5. */
 static Mtx uiProjIdentity = {
     { 1.0f, 0.0f, 0.0f, 0.0f },
     { 0.0f, 1.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 1.0f, 0.0f },
 };
 static Mtx uiProj511 = {
-    { 511.0f / 1280.0f, 0.0f, 0.0f, 0.0f },
-    { 0.0f, 511.0f / 1280.0f, 0.0f, 0.0f },
-    { 0.0f, 0.0f, 511.0f / 1280.0f, -511.0f },
+    { 511.0f / UI_DESIGN_WIDTH, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 511.0f / UI_DESIGN_WIDTH, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 511.0f / UI_DESIGN_WIDTH, -511.0f },
 };
 static Mtx uiProj2 = {
-    { 2.0f / 1280.0f, 0.0f, 0.0f, 0.0f },
-    { 0.0f, 2.0f / 1280.0f, 0.0f, 0.0f },
-    { 0.0f, 0.0f, 2.0f / 1280.0f, -2.0f },
+    { 2.0f / UI_DESIGN_WIDTH, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 2.0f / UI_DESIGN_WIDTH, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 2.0f / UI_DESIGN_WIDTH, -2.0f },
 };
 static Mtx uiProj256 = {
-    { 256.5f / 1280.0f, 0.0f, 0.0f, 0.0f },
-    { 0.0f, 256.5f / 1280.0f, 0.0f, 0.0f },
-    { 0.0f, 0.0f, 256.5f / 1280.0f, -256.5f },
+    { 256.5f / UI_DESIGN_WIDTH, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 256.5f / UI_DESIGN_WIDTH, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 256.5f / UI_DESIGN_WIDTH, -256.5f },
 };
 
 s32 loadingContainerTag = -1;
