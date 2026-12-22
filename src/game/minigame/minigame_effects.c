@@ -28,6 +28,8 @@
 #include "stl/stdlib.h"
 #include "stl/math.h"
 #include "HugeAnimStruct.h"
+#include "game/minigame/minigame_framework.h"
+#include "game/minigame/minigame_tables.h"
 
 
 #define MG_PLAYER_COUNT 4
@@ -36,7 +38,6 @@
 #define SD_STAR_SPARK_INDEX 4
 
 extern u8 animRelated[0x124];
-extern f32 bB_barrelConsts[6];
 extern u8 lbl_80366158[0x30];
 extern u8 g_SceneEffects[];
 

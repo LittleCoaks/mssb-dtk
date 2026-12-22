@@ -22,6 +22,9 @@
 #include "game/match_setup/match_transitions.h"
 #include "game/minigame/toy_field_hud.h"
 #include "game/minigame/minigame_hud.h"
+#include "game/minigame/minigame_framework.h"
+#include "game/minigame/toy_field.h"
+#include "game/minigame/minigame_tables.h"
 
 // The fields this file uses of an animation object in hugeAnimStruct.
 typedef struct MinigameAnimObj {
@@ -67,10 +70,6 @@ typedef struct MinigameAnimSlot {
 
 extern MinigameAnimSlot g_UnkAnimation_31EAC[9];
 
-extern u8 mapping_minigame_Stadium[8];
-extern s16 toyField_coinLifetimeFrames[4];
-extern f32 resultsFielderMinigameOffsets[7][4];
-extern s16 minigameResultsFrames[2];
 
 
 // .data:0x18D98, size 0x38.
@@ -103,7 +102,6 @@ f32 resultsFielderOffsets[4][4][3] = {
 f32 resultsFielderRowOffsets[3] = { -1.5f, 0.0f, 1.5f };
 
 // .data:0x217D8, size 0x20 -- per-fielder {x, z} table.
-extern f32 ccs_resultsRunnerOffsets[4][2];
 
 // Engine-wide .dol function, not declared anywhere else in the repo yet
 // (same situation as barrel_batter.c's fn_8004C108). Returns the same/a
@@ -117,7 +115,7 @@ void graphicsFunction_minigames(void) {
     int i;
 
     hugeAnimStruct._3087 = TRUE;
-    if (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE && g_GameLogic._125 == 5) {
+    if (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE && g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_5) {
         mm_LoadModels();
     }
 
@@ -453,11 +451,11 @@ void minigameUpdateResultsScene(void) {
     int participants;
 
     if (g_d_GameSettings.minigamesEnabled != 0) {
-        if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic._125 == 0) {
+        if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
             showWinners = TRUE;
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {
-        if (g_GameLogic._125 < 4 || (g_GameLogic._125 == 4 && g_GameLogic.framesInGameStatus_copy == 0)) {
+        if (g_GameLogic._125 < TRANSITION_CALCULATION_TYPE_4 || (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_4 && g_GameLogic.framesInGameStatus_copy == 0)) {
             showWinners = TRUE;
         }
     }
@@ -495,7 +493,7 @@ void minigameUpdateResultsScene(void) {
             (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_GameLogic.framesInGameStatus == 1)) {
             showWinners = TRUE;
         }
-    } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic._125 == 4 &&
+    } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_4 &&
                g_GameLogic.framesInGameStatus_copy == 1) {
         showWinners = TRUE;
     }
@@ -629,7 +627,7 @@ void minigameUpdateResultsScene(void) {
         }
         obj->_25D = 0;
         if (g_GameLogic.gameStatus == GAME_STATUS_MINIGAME_POST_MENU) {
-            if (pauseControl.state == 7) {
+            if (pauseControl.state == MINIGAME_PAUSE_STATE_EXIT) {
                 continue;
             }
             if (g_GameLogic.framesOfExitingToMenu != 0) {

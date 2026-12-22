@@ -3,6 +3,92 @@
 
 #include "mssbTypes.h"
 
+// g_Minigame.helpMenuResult
+typedef enum _MINIGAME_HELP_RESULT {
+    MINIGAME_HELP_RESULT_NONE = 0,
+    MINIGAME_HELP_RESULT_START = 1,
+    MINIGAME_HELP_RESULT_BACK = 2
+} MINIGAME_HELP_RESULT;
+
+// g_Minigame.helpPageMode
+typedef enum _MINIGAME_HELP_MODE {
+    MINIGAME_HELP_MODE_CHALLENGE = 0,
+    MINIGAME_HELP_MODE_SOLO = 1,
+    MINIGAME_HELP_MODE_MULTIPLAYER = 2
+} MINIGAME_HELP_MODE;
+
+// pauseControl.state in minigamePause and postMinigame
+typedef enum _MINIGAME_PAUSE_STATE {
+    MINIGAME_PAUSE_STATE_INIT = 0,
+    MINIGAME_PAUSE_STATE_OPENING = 1,
+    MINIGAME_PAUSE_STATE_OPEN_WAIT = 2,
+    MINIGAME_PAUSE_STATE_MENU = 3,
+    MINIGAME_PAUSE_STATE_RESUME = 4,
+    MINIGAME_PAUSE_STATE_RESUME_WAIT = 5,
+    MINIGAME_PAUSE_STATE_EXIT_FADE = 6,
+    MINIGAME_PAUSE_STATE_EXIT = 7, // minigame select from the pause menu, any choice from the post-game menu
+    MINIGAME_PAUSE_STATE_QUIT_PROMPT = 8,
+    MINIGAME_PAUSE_STATE_QUIT = 9,
+    MINIGAME_PAUSE_STATE_HELP_BANNER = 10,
+    MINIGAME_PAUSE_STATE_HELP_PAGES = 11,
+    MINIGAME_PAUSE_STATE_RETRY_FADE = 12,
+    MINIGAME_PAUSE_STATE_RETRY = 13
+} MINIGAME_PAUSE_STATE;
+
+// pauseControl.state in toyFieldPause and toyFieldPostMenu
+typedef enum _TOY_FIELD_PAUSE_STATE {
+    TOY_FIELD_PAUSE_STATE_INIT = 0,
+    TOY_FIELD_PAUSE_STATE_OPENING = 1,
+    TOY_FIELD_PAUSE_STATE_OPEN_WAIT = 2,
+    TOY_FIELD_PAUSE_STATE_MENU = 3,
+    TOY_FIELD_PAUSE_STATE_RESUME = 4,
+    TOY_FIELD_PAUSE_STATE_RESUME_WAIT = 5,
+    TOY_FIELD_PAUSE_STATE_POST_FADE = 4, // post-game menu only
+    TOY_FIELD_PAUSE_STATE_POST_EXIT = 5, // post-game menu only
+    TOY_FIELD_PAUSE_STATE_HOW_TO_PLAY = 6,
+    TOY_FIELD_PAUSE_STATE_HOW_TO_PLAY_WAIT = 7,
+    TOY_FIELD_PAUSE_STATE_HELP_PAGES = 8,
+    TOY_FIELD_PAUSE_STATE_QUIT_PROMPT = 9,
+    TOY_FIELD_PAUSE_STATE_QUIT = 10
+} TOY_FIELD_PAUSE_STATE;
+
+// pauseControl._1D4 in minigamePauseHelpUpdate
+typedef enum _MINIGAME_PAUSE_HELP_STAGE {
+    MINIGAME_PAUSE_HELP_STAGE_INIT = 0,
+    MINIGAME_PAUSE_HELP_STAGE_MENU_CLOSING = 1,
+    MINIGAME_PAUSE_HELP_STAGE_SPAWN = 2, // the HUD creates its help scene in this frame
+    MINIGAME_PAUSE_HELP_STAGE_OPENING = 3,
+    MINIGAME_PAUSE_HELP_STAGE_OPEN = 4,
+    MINIGAME_PAUSE_HELP_STAGE_CLOSING = 5
+} MINIGAME_PAUSE_HELP_STAGE;
+
+// values of minigamePauseMenuActions
+typedef enum _MINIGAME_PAUSE_ACTION {
+    MINIGAME_PAUSE_ACTION_RESUME = 0,
+    MINIGAME_PAUSE_ACTION_RETRY = 1,
+    MINIGAME_PAUSE_ACTION_HELP_PAGES = 2,
+    MINIGAME_PAUSE_ACTION_HELP_BANNER = 3,
+    MINIGAME_PAUSE_ACTION_MINIGAME_SELECT = 4,
+    MINIGAME_PAUSE_ACTION_QUIT = 5
+} MINIGAME_PAUSE_ACTION;
+
+// values of postMinigameMenuActions
+typedef enum _POST_MINIGAME_ACTION {
+    POST_MINIGAME_ACTION_RETRY = 0,
+    POST_MINIGAME_ACTION_CHARACTER_SELECT = 1,
+    POST_MINIGAME_ACTION_DIFFICULTY_SELECT = 2,
+    POST_MINIGAME_ACTION_MINIGAME_SELECT = 3,
+    POST_MINIGAME_ACTION_QUIT = 4,
+    POST_MINIGAME_ACTION_NEXT_DIFFICULTY = 5
+} POST_MINIGAME_ACTION;
+
+// mode of minigame_rankPlayers
+typedef enum _MINIGAME_RANK_BY {
+    MINIGAME_RANK_BY_POINTS = 0,
+    MINIGAME_RANK_BY_GRAND_PRIX_TOTAL = 1,
+    MINIGAME_RANK_BY_GRAND_PRIX_PREV_TOTAL = 2
+} MINIGAME_RANK_BY;
+
 typedef struct _MinigameResultsScene {
     u8 _00[0x18];
     u16 _18;
@@ -30,7 +116,7 @@ void minigames_0x25(void);
 void minigames_setupChallengeRoster(void);
 void minigames_startStadiumLoad(void);
 BOOL minigames_isStadiumLoading(void);
-void minigameQueueHudEvent(u8 arg0, s16 arg1);
+void minigameQueueHudEvent(E(u8, MINIGAME_HUD_EVENT) eventType, s16 delayFrames);
 void toyFieldStadiumLoad(void);
 void minigameSelectSwitcher(void);
 void minigameSelectMenuUpdate(void);
@@ -67,11 +153,11 @@ u32 minigame_getAIDrivenInputInd(s8 player);
 int minigame_compareDisplayedPoints(const void* a, const void* b);
 int minigame_getLeadingPlayer(void);
 BOOL minigame_displayedPointsAllTied(void);
-BOOL minigame_pointsAllTied(void);
+u32 minigame_pointsAllTied(void);
 int minigame_comparePoints(const void* a, const void* b);
 int minigame_compareGrandPrixTotals(const void* a, const void* b);
 int minigame_compareGrandPrixPrevTotals(const void* a, const void* b);
-void minigame_rankPlayers(u8 (*order)[2], int mode);
+void minigame_rankPlayers(u8 (*order)[2], int mode); // mode: MINIGAME_RANK_BY
 BOOL minigame_grandPrixHasPlayed(u32 mode);
 void minigameStartGrandPrix(void);
 void minigames_0x28(void);

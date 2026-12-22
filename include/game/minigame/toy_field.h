@@ -41,4 +41,16 @@ void toyFieldWaitForCharacterLoad(void);
 void toyFieldInit(void);
 void toyfieldSimulation(void);
 
+extern u8 minigamePauseMenuActions[20];
+extern u8 postMinigameMenuActions[16];
+extern u8 mapping_minigame_Stadium[8];
+extern u8 lbl_3_data_18918[8];
+extern u8 minigameParticipantCounts[36];
+extern u8 minigameChallengeOpponentCounts[8];
+extern u8 minigameChallengeOpponentPools[44];
+extern u8 minigameChallengeAIStrength[8];
+extern s16 toyField_reelSymbols[3][7];
+extern s16 toyField_coinLifetimeFrames[4];
+extern s16 minigameTuningConstants[10];
+
 #endif // !__GAME_MINIGAME_TOY_FIELD_H_

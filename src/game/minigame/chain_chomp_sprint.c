@@ -28,11 +28,9 @@
 #include "game/minigame/minigame_framework.h"
 #include "game/minigame/toy_field.h"
 #include "game/minigame/minigame_hud.h"
+#include "game/minigame/minigame_tables.h"
 
-typedef struct {
-    u8 count;
-    u8 points;
-} CCSGemType;
+
 
 typedef struct {
     f32 dist;
@@ -51,27 +49,6 @@ extern void chainChomp_stopTrailEffect(void);
 
 extern u8 lbl_800EFBA4[];
 extern u16 lbl_3_data_81FC[];
-extern u8 minigameIntroFrames[2];
-extern u8 minigameAIStrengthTable[][5];
-extern VecXYZ ccs_chompStartPos;
-extern s16 ccs_chompJumpRollWeights[][9];
-extern u8 ccs_runnerStartBases[][4];
-extern u8 ccs_timeLimitSeconds[];
-extern u8 ccs_itemWeightsByPhase[][2];
-extern CCSGemType ccs_itemGemCounts[];
-extern f32 ccs_coinPhysicsConsts[];
-extern s16 ccs_coinLifetimeFrames;
-extern u8 ccs_chompTargetThresholds[][3];
-extern s16 ccs_powerupTimers[];
-extern s8 ccsAI_bPressDelayRanges[][2];
-extern f32 ccsAI_targetDistThresholds[];
-extern s8 ccsAI_decisionDelayRanges[][2];
-extern s16 ccsAI_evadeLeadRanges[][2];
-extern s16 ccsAI_evadeLeadRangesBehind[][2];
-extern s8 ccsAI_dodgeDelayRanges[][2];
-extern s8 ccsAI_dodgeDelayRangesSpecial[][2];
-extern s8 ccsAI_stopChances[];
-extern s8 ccsAI_earliestStopCycles[];
 
 #define CCS_PLAYER_COUNT ((int)ARRAY_SIZE(g_Minigame.ccsAI))
 #define CCS_SEGMENT_COUNT ((int)ARRAY_SIZE(g_Minigame.ccs.segmentItems))
@@ -135,7 +112,7 @@ void ccs_loadGame(void) {
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT;
         g_Minigame.minigameElapsedFrames = 0;
         g_Minigame.ccs_timePhase = 0;
-        g_Minigame.turnOverStatus = 0;
+        g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_PLAYING;
         g_Minigame.winLossResult = 0;
         for (i = 0; i < CCS_PLAYER_COUNT; i++) {
             g_Minigame.miniGameCurrentPoints[i] = 0;
@@ -255,14 +232,14 @@ void ccs_introTransition(void) {
     ccs_running_main();
     switch (g_GameLogic._125) {
     case 0:
-        minigameQueueHudEvent(2, minigameIntroFrames[0]);
+        minigameQueueHudEvent(MINIGAME_HUD_EVENT_START, minigameIntroFrames[0]);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
-        g_GameLogic._125 = 1;
+        g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_1;
         break;
     case 1:
         if (g_GameLogic.framesInGameStatus_copy > minigameIntroFrames[0] + minigameIntroFrames[1]) {
-            g_GameLogic._125 = 2;
+            g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_2;
         }
         break;
     case 2:
@@ -320,7 +297,7 @@ void ccs_liveBall(void) {
     if (lbl_3_bss_B791) {
         lbl_3_bss_B791 = 0;
     }
-    if (!g_Minigame.turnOverStatus) {
+    if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         if (++g_Minigame.minigameElapsedFrames >= 3600) {
             g_Minigame.ccs_timePhase = 2;
         } else if (g_Minigame.minigameElapsedFrames >= 1800) {
@@ -343,19 +320,19 @@ void ccs_liveBall(void) {
 
 // .text:0x00140BCC size:0x114 mapped:0x8077FC60
 void ccs_updateGameEnd(void) {
-    if (!g_Minigame.turnOverStatus) {
+    if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         if (g_Minigame.minigameFramesRemaining == 0) {
-            minigameQueueHudEvent(3, 0);
+            minigameQueueHudEvent(MINIGAME_HUD_EVENT_TIME_UP, 0);
             sndFXStartEx(0x1BE, lbl_800EFBA4[7], 0x3F, 0);
             chainChomp_stopItemSparkles();
             minigameHudCcsSyncDisplayedPoints();
             fn_80011578();
             g_Minigame.powerup.activeInd = FALSE;
-            g_Minigame.turnOverStatus = 1;
+            g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
         }
     } else {
-        if (g_Minigame.turnOverStatus == 1) {
-            g_Minigame.turnOverStatus = 2;
+        if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_JUST_ENDED) {
+            g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_COUNTDOWN;
             g_GameLogic.CountdownUntilFade = ccs_timingConsts.turnOverFadeFrames;
         }
         if (g_Minigame.ccs.chompState != 3) {

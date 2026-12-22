@@ -1424,6 +1424,42 @@ typedef enum _MINIGAME_DIFFICULTY {
 dropInNewWalls	1
 pitchOrWaitingForPitch	2	*/
 
+// g_Minigame.turnOverStatus
+typedef enum _MINIGAME_TURN_STATUS {
+    MINIGAME_TURN_STATUS_PLAYING = 0,
+    MINIGAME_TURN_STATUS_JUST_ENDED = 1,
+    MINIGAME_TURN_STATUS_COUNTDOWN = 2 // the end-of-turn countdown is running
+} MINIGAME_TURN_STATUS;
+
+// event banners queued with minigameQueueHudEvent
+typedef enum _MINIGAME_HUD_EVENT {
+    MINIGAME_HUD_EVENT_NONE = 0,
+    MINIGAME_HUD_EVENT_GOAL_REACHED = 1,
+    MINIGAME_HUD_EVENT_START = 2,
+    MINIGAME_HUD_EVENT_TIME_UP = 3,
+    MINIGAME_HUD_EVENT_NEW_ROUND = 4 // also shows the round number
+} MINIGAME_HUD_EVENT;
+
+// g_Minigame.charSelectState
+typedef enum _MINIGAME_CHAR_SELECT_STATE {
+    MINIGAME_CHAR_SELECT_STATE_PICK_CHARACTERS = 0,
+    MINIGAME_CHAR_SELECT_STATE_OPPONENT_COUNT = 1, // how many CPU opponents to add
+    MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS = 2,
+    MINIGAME_CHAR_SELECT_STATE_PICK_OPPONENTS = 3, // pick the CPU opponents' characters
+    MINIGAME_CHAR_SELECT_STATE_OPPONENT_STRENGTH = 4,
+    MINIGAME_CHAR_SELECT_STATE_DIFFICULTY = 5,
+    MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS_RANDOM = 6, // reached from the difficulty menu and in a grand prix
+    MINIGAME_CHAR_SELECT_STATE_DONE = 7,
+    MINIGAME_CHAR_SELECT_STATE_DONE_RANDOM = 8 // the opponents are picked by the game
+} MINIGAME_CHAR_SELECT_STATE;
+
+// g_Minigame.selectSlotState
+typedef enum _MINIGAME_SLOT_STATE {
+    MINIGAME_SLOT_STATE_EMPTY = -1,
+    MINIGAME_SLOT_STATE_HUMAN = 0,
+    MINIGAME_SLOT_STATE_CPU = 1
+} MINIGAME_SLOT_STATE;
+
 typedef enum _WALL_BALL_GAME_STATE {
     WALL_BALL_GAME_STATE_CALCULATE_NEW_WALLS = 0,
     WALL_BALL_GAME_STATE_DROP_IN_NEW_WALLS = 1,
@@ -1500,7 +1536,7 @@ typedef struct _MiniGameStruct {
     /*0x1908*/ s8 soloPlayerSlot;
     /*0x1909*/ u8 multiPlayerInd;
     /*0x190A*/ u8 challengeModeInd;
-    /*0x190B*/ u8 turnOverStatus;
+    /*0x190B*/ E(u8, MINIGAME_TURN_STATUS) turnOverStatus;
     /*0x190C*/ u8 turnNumberWithinRound;
     /*0x190D*/ u8 toyField_maxOuts;
     /*0x190E*/ u8 _190E; // only ever set to 0
@@ -1578,8 +1614,8 @@ typedef struct _MiniGameStruct {
     /*0x19D0*/ u8 toyField_turnPlayerRunsHomeInd;
     /*0x19D1*/ u8 _19D1;
     /*0x19D2*/ u16 charChangeFrames[4]; // frames since each slot's cursor last changed character
-    /*0x19DA*/ s8 selectSlotState[4];
-    /*0x19DE*/ u8 charSelectState;
+    /*0x19DA*/ E(s8, MINIGAME_SLOT_STATE) selectSlotState[4];
+    /*0x19DE*/ E(u8, MINIGAME_CHAR_SELECT_STATE) charSelectState;
     /*0x19DF*/ u8 nextGameStatus;
     /*0x19E0*/ u8 charReselectInd;
     /*0x19E1*/ u8 selectMenuCursor;
@@ -1598,10 +1634,10 @@ typedef struct _MiniGameStruct {
     /*0x1A17*/ u8 battingHandedness[4];
     /*0x1A1B*/ u8 charLoadStartedInd;
     /*0x1A1C*/ u8 menuMusicStartedInd;
-    /*0x1A1D*/ u8 helpMenuResult; // 0 = none, 1 = start, 2 = back
+    /*0x1A1D*/ u8 helpMenuResult; // MINIGAME_HELP_RESULT
     /*0x1A1E*/ u8 helpPage;
     /*0x1A1F*/ u8 helpPageDelay;
-    /*0x1A20*/ u8 helpPageMode;
+    /*0x1A20*/ u8 helpPageMode; // MINIGAME_HELP_MODE
     /*0x1A21*/ u8 helpPageCount;
     /*0x1A22*/ u8 helpPageDirLeft;
     /*0x1A23*/ u8 toyField_settingsRow;
@@ -1625,7 +1661,7 @@ typedef struct _MiniGameStruct {
     /*0x1A3E*/ u8 grandPrixFinalInd;
     /*0x1A3F*/ u8 grandPrixWonInd;
     /*0x1A40*/ u8 minigameInactiveInd;
-    /*0x1A41*/ u8 hudEventType;
+    /*0x1A41*/ E(u8, MINIGAME_HUD_EVENT) hudEventType;
     /*0x1A42*/ u8 hudEventBannerActiveInd;
     /*0x1A43*/ u8 newRecordRank;
     /*0x1A44*/ u8 difficultyUnlockedInd;

@@ -28,26 +28,13 @@
 #include "main/system/sub.h"
 #include "HugeAnimStruct.h"
 #include "game/minigame/minigame_framework.h"
+#include "game/minigame/minigame_tables.h"
 
 extern u8 lbl_80366158[0x30];
 #define PauseSimulation lbl_80366158[0x28]
 
 f32 pP_piranhaRestAngles[3] = { 0.5f, 0.0f, -0.5f };
 s8 pP_pulseStep = -1;
-extern s16 pP_frameConsts[26];
-extern f32 pP_ballPhysicsConsts[17];
-extern f32 pP_spawnerYRanges[4];
-extern f32 pP_standYOffsets[2];
-extern VecXYZ pP_fielderStartPositions[4];
-extern s16 pP_spawnDelayRange[2];
-extern s16 lbl_3_data_21E04[2];
-extern u8 pP_hitsRequiredByKind[8];
-extern s16 pP_aiActionDelayRanges[4][2];
-extern u8 pP_aiActionWeights[4][4];
-extern s8 pP_aiAnyThrowChance[4];
-extern s8 pP_aiBombPlayerChance[4];
-extern u8 pP_throwFramesRange[2];
-extern s16 pP_bigPiranhaTimes[5][6];
 
 extern s16 barrelCollisionHitboxes[];
 extern VecXYZ pP_spawnerPositions[][4];
@@ -55,9 +42,6 @@ extern f32 fielderHitboxesForGarlicKnockout[];
 
 extern u8 lbl_800EFBA4[0x10];
 extern u16 lbl_3_data_81FC[0x30];
-extern u8 minigameIntroFrames[2];
-extern u8 minigameAIStrengthTable[8][5];
-extern u8 pP_timeLimitSeconds[8];
 extern void minigameTrail_finish(void);
 extern void minigameTrail_alloc(int arg);
 extern void bobOmbFuseSpark_stopFollow(void);
@@ -68,9 +52,6 @@ extern void piranhaPanic_emitFielderHitFire(int arg);
 extern void piranhaPanic_spawnBombExplosion(VecXYZ* pos);
 extern void bobOmbFuseSpark_removeFollow(s16 index);
 extern void fn_80062BE4(Vec* pos);
-extern VecXYZ pP_goalBallPositions[4][3];
-extern s8 pP_opponentRankWeights[3];
-extern u8 pP_piranhaPoints[4];
 
 #define SATURATING_INCREMENT(counter) \
     if ((counter) < S16_MAX - 1) {    \
@@ -144,7 +125,7 @@ void pP_LoadGame(void) {
         initializeSomethingDuringTransition();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_PIRANHA_PANIC;
         g_Minigame.minigameElapsedFrames = 0;
-        g_Minigame.turnOverStatus = 0;
+        g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_PLAYING;
         g_Minigame.winLossResult = 0;
         for (i = 0; i < PP_PLAYER_COUNT; i++) {
             g_Minigame.miniGameCurrentPoints[i] = 0;
@@ -272,7 +253,7 @@ void pP_LoadGame(void) {
 void pP_RoundIntro(void) {
     switch (g_GameLogic._125) {
         case TRANSITION_CALCULATION_TYPE_0:
-            minigameQueueHudEvent(2, minigameIntroFrames[0]);
+            minigameQueueHudEvent(MINIGAME_HUD_EVENT_START, minigameIntroFrames[0]);
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_1;
@@ -300,7 +281,7 @@ void piranhaPanicLiveBall(void) {
     if (checkForPauses()) {
         return;
     }
-    if (g_Minigame.turnOverStatus == 0) {
+    if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         g_Minigame.minigameElapsedFrames++;
     }
     if (g_Minigame.minigameFramesRemaining != 0) {
@@ -320,15 +301,15 @@ void piranhaPanicLiveBall(void) {
 
 // .text:0x001461A4 size:0x264 mapped:0x80785238
 void pP_UpdateTimeUp(void) {
-    if (g_Minigame.turnOverStatus == 0) {
+    if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         if (g_Minigame.minigameFramesRemaining == 0) {
-            g_Minigame.turnOverStatus = 1;
-            minigameQueueHudEvent(3, 0);
+            g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
+            minigameQueueHudEvent(MINIGAME_HUD_EVENT_TIME_UP, 0);
             sndFXStartEx(0x1BE, lbl_800EFBA4[7], 0x3F, 0);
         }
     } else {
-        if (g_Minigame.turnOverStatus == 1) {
-            g_Minigame.turnOverStatus = 2;
+        if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_JUST_ENDED) {
+            g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_COUNTDOWN;
             g_GameLogic.CountdownUntilFade = pP_frameConsts[17];
         }
         g_GameLogic.CountdownUntilFade--;
@@ -392,7 +373,7 @@ void pP_RefillHeldBalls(void) {
     int openCount;
     int k;
 
-    if (g_Minigame.turnOverStatus != 0) {
+    if (g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {
         return;
     }
     for (i = 0; i < PP_PLAYER_COUNT; i++) {
@@ -665,7 +646,7 @@ void pP_UpdatePlayers(void) {
             }
             piranhaPanic_emitFielderHitFire((int)hugeAnimStruct.objects[i]);
         } else if (g_Minigame.pP_hitState[i] == PP_HIT_STATE_RECOVERING) {
-            if (g_Minigame.turnOverStatus != 0) {
+            if (g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {
                 continue;
             }
             g_Minigame.pP_stateFrames[i]--;
@@ -691,12 +672,12 @@ void pP_UpdatePlayers(void) {
         } else {
             pressed = input->newButtonInput;
             if (pressed & INPUT_BUTTON_B) {
-                if (g_Minigame.turnOverStatus != 0) {
+                if (g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {
                     continue;
                 }
                 g_Minigame.pP_throwDirection[i] = 3;
             } else if (pressed & INPUT_BUTTON_A) {
-                if (g_Minigame.turnOverStatus != 0) {
+                if (g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {
                     continue;
                 }
                 if (input->controlStickAngle >= 0xE00 || (input->buttonInput & INPUT_BUTTON_RIGHT)) {
@@ -917,7 +898,7 @@ void pP_ScheduleBigPiranha(void) {
     int high;
     int k;
 
-    if (g_Minigame.turnOverStatus != 0) {
+    if (g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {
         return;
     }
     if (g_Minigame.pP_bigPiranhaActiveInd != 0) {
@@ -988,7 +969,7 @@ void pP_UpdateHiddenPiranha(int idx) {
     int freeCount;
     int k;
 
-    if (g_Minigame.turnOverStatus == 0) {
+    if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         if (g_Minigame.pP_spawners[idx].modeTimer < 0) {
             g_Minigame.pP_spawners[idx].modeTimer = RandomInt_Game_Range(pP_spawnDelayRange[0], pP_spawnDelayRange[1]);
         } else if (g_Minigame.pP_bigPiranhaActiveInd == 0 && g_Minigame.pP_bigPiranhaPendingState == 0) {

@@ -37,6 +37,7 @@
 #include "musyx/musyx.h"
 #include "game/minigame/minigame_framework.h"
 #include "game/stadium/sta_c5.h"
+#include "game/minigame/minigame_tables.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
@@ -49,47 +50,14 @@ extern u8 lbl_80366158[0x30];
 #define PauseSimulation lbl_80366158[0x28]
 
 extern f32 fielderHitboxesForGarlicKnockout[];
-extern VecXYZ sD_fireBarCenter;
-extern f32 sD_fireBarRadii[3];
-extern s16 sD_fireBarGrowParams[2];
-extern s16 sD_fireBarWaveTimes[2][2];
-extern s16 sD_fireBarAngleStep;
-extern s16 sD_thwompSectorDivisors[4];
-extern VecXYZ sD_starSpawnPos;
-extern f32 sD_coinPhysicsConsts[19];
-extern s16 sD_frameConsts[4];
-extern f32 sD_aiPowerup2Radii[4];
-extern s8 sD_aiFireBarWideAvoidChance[4];
-extern s16 sD_aiTurnDivisors[];
 
 extern VecXZ base_MoundCoordinates[5];
-extern f32 sD_stunPushFactors[2];
-extern VecXZ sD_fielderStartPositions[4];
 extern void fn_800115C8(s8 player);
 extern void fn_80011578(void);
 extern void fn_80011604(s8 index, u32 value);
 extern u8 lbl_800EFBA4[0x10];
 extern u16 lbl_3_data_81FC[0x30];
-extern u8 minigameIntroFrames[2];
-extern u8 minigameAIStrengthTable[8][5];
-extern u8 sD_timeLimitSeconds[5];
-extern f32 sD_starConsts[6];
-extern s16 sD_starTimings[6];
-extern f32 sD_powerupConsts[6];
-extern f32 sD_thwompConsts[9];
-extern s16 sD_coinConsts[8];
 extern u8 lbl_3_data_88DC[2];
-extern s16 sD_thwompTimingRanges[4][4][2];
-extern s16 sD_thwompHoverSeconds[4][4];
-extern u8 sD_powerupRollThreshold;
-extern s16 sD_powerupTimers[3];
-extern s16 sD_cameraShakeDuration;
-extern f32 sD_cameraShakeAmplitude;
-extern f32 sD_aiSprintThresholds[4];
-extern f32 sD_aiHolderChaseRadii[4];
-extern f32 sD_aiThwompAvoidRadii[4];
-extern f32 sD_aiPowerup1Radii[4];
-extern f32 sD_aiCoinBagRadii[4];
 
 typedef struct {
     f32 nx;
@@ -241,7 +209,7 @@ void sD_LoadGame(void) {
         initializeSomethingDuringTransition();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_STAR_DASH;
         g_Minigame.minigameElapsedFrames = 0;
-        g_Minigame.turnOverStatus = 0;
+        g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_PLAYING;
         g_Minigame.winLossResult = 0;
         for (i = 0; i < 4; i++) {
             g_Minigame.miniGameCurrentPoints[i] = 0;
@@ -354,7 +322,7 @@ void sD_LoadGame(void) {
 void sD_RoundIntro(void) {
     switch (g_GameLogic._125) {
     case TRANSITION_CALCULATION_TYPE_0:
-        minigameQueueHudEvent(2, minigameIntroFrames[0]);
+        minigameQueueHudEvent(MINIGAME_HUD_EVENT_START, minigameIntroFrames[0]);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
         g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_1;
@@ -403,7 +371,7 @@ void starDashLiveBall(void) {
     if (checkForPauses()) {
         return;
     }
-    if (g_Minigame.turnOverStatus == 0) {
+    if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         g_Minigame.minigameElapsedFrames++;
     }
     if (g_Minigame.minigameFramesRemaining != 0 && --g_Minigame.minigameFramesRemaining < 600 &&
@@ -426,16 +394,16 @@ void starDashLiveBall(void) {
 
 // .text:0x0013AFE4 size:0x2A0 mapped:0x8077A078
 void sD_UpdateTimeUp(void) {
-    if (g_Minigame.turnOverStatus == 0) {
+    if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         if (g_Minigame.minigameFramesRemaining == 0) {
-            g_Minigame.turnOverStatus = 1;
-            minigameQueueHudEvent(3, 0);
+            g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
+            minigameQueueHudEvent(MINIGAME_HUD_EVENT_TIME_UP, 0);
             sndFXStartEx(0x1BE, lbl_800EFBA4[7], 0x3F, 0);
         }
         return;
     }
-    if (g_Minigame.turnOverStatus == 1) {
-        g_Minigame.turnOverStatus = 2;
+    if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_JUST_ENDED) {
+        g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_COUNTDOWN;
         g_GameLogic.CountdownUntilFade = sD_frameConsts[0];
         starDash_stopAllSparks();
     }
@@ -521,7 +489,7 @@ void sD_UpdateStarAndHolder(void) {
         sD_UpdateStarSpawn();
     }
     if ((s8)g_Minigame.starDashStarHolder >= 0) {
-        if (--g_Minigame.sD_starHolderFrames < 0 || g_Minigame.turnOverStatus != 0) {
+        if (--g_Minigame.sD_starHolderFrames < 0 || g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {
             starDash_stopSparks(g_Minigame.starDashStarHolder);
             fn_800115C8(g_Minigame.starDashStarHolderSigned);
             g_Minigame.starDashStarHolderSigned = -1;
@@ -531,7 +499,7 @@ void sD_UpdateStarAndHolder(void) {
 
 // .text:0x0013A89C size:0x1DC mapped:0x80779930
 void sD_UpdateStarSpawn(void) {
-    if (g_Minigame.turnOverStatus == 0) {
+    if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         if (--g_Minigame.sD_starSpawnTimer <= 0) {
             g_Minigame.sD_starPos.x = sD_starSpawnPos.x;
             g_Minigame.sD_starPos.y = sD_starSpawnPos.y;
@@ -587,7 +555,7 @@ void sD_UpdateStar(void) {
 
     g_Minigame.sD_starFrames++;
     g_Minigame.sD_starPathFrames++;
-    if (g_Minigame.turnOverStatus != 0) {
+    if (g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {
         g_Minigame.sD_starActiveInd = FALSE;
     } else if (g_Minigame.sD_starFrames > sD_starTimings[0]) {
         g_Minigame.sD_starActiveInd = FALSE;
@@ -686,7 +654,7 @@ void sD_SpawnCoins(void) {
     f32 base;
     f32 speed;
 
-    if (g_Minigame.turnOverStatus != 0) {
+    if (g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {
         return;
     }
     if (--g_Minigame.sD_coinSpawnTimer > 0) {
@@ -795,7 +763,7 @@ void sD_UpdateLooseCoins(void) {
             memcpy(&g_Minigame.coinVelocity[i], &hit.normal, sizeof(Vec));
             sdBounce(&g_Minigame.coinPos[i], &g_Minigame.coinVelocity[i], &probe, &hit);
         }
-        if (g_Minigame.turnOverStatus == 0) {
+        if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
             bestDistSq = 99999.9f;
             for (p = 0, best = -1; p < 4; p++) {
                 if (g_Minigame.playerSlots.fielderIndex[p] >= 0 &&
@@ -854,7 +822,7 @@ void sD_UpdateCollectedCoins(void) {
 // .text:0x00139700 size:0x4C mapped:0x80778794
 void sD_CheckCoinBag(void) {
     if (g_Minigame.sD_coinBag.active != 0) {
-        if (g_Minigame.turnOverStatus != 0) {
+        if (g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {
             g_Minigame.sD_coinBag.active = 0;
         } else {
             sD_UpdateCoinBag();
@@ -991,7 +959,7 @@ void sD_UpdateCoinBag(void) {
 void sD_UpdateThwomps(void) {
     u32 i;
 
-    if (g_Minigame.turnOverStatus == 0) {
+    if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         for (i = 0; i < sD_thwompCount; i++) {
             if (i >= 4) {
                 break;
@@ -1529,7 +1497,7 @@ void sD_CameraShakeCallback(camera_803c639c_s* cam) {
 
 // .text:0x00136EA4 size:0x1FC mapped:0x80775F38
 void sD_UpdatePowerup(void) {
-    if (g_Minigame.turnOverStatus != 0) {
+    if (g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {
         g_Minigame.playerIDWithPowerup[0] = -1;
         g_Minigame.powerup.activeInd = SD_POWERUP_NONE;
     } else if (g_Minigame.powerup.activeInd != SD_POWERUP_NONE) {
@@ -1906,7 +1874,7 @@ void sD_FireBarBurnPlayers(void) {
     int diff;
     f32 dist;
 
-    if (g_Minigame.turnOverStatus == 0 && !(g_Minigame.sD_fireBarExtent < 0.3f)) {
+    if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING && !(g_Minigame.sD_fireBarExtent < 0.3f)) {
         for (p = 0; p < SD_PLAYER_COUNT; p++) {
             if (g_Minigame.playerSlots.fielderIndex[p] < 0) {
                 continue;

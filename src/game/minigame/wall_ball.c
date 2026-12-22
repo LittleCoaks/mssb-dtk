@@ -31,30 +31,12 @@
 #include "main/effects/hand_foot_effects.h"
 #include "game/camera/camera_script.h"
 #include "game/minigame/minigame_framework.h"
+#include "game/minigame/minigame_tables.h"
 
-extern f32 wallBall_wallBounceConsts[];
-extern f32 wallBall_coinPhysicsConsts[];
-extern s16 wallBall_frameConsts[];
-extern f32 sD_coinPhysicsConsts[];
-extern f32 wallBall_wallMotionConsts[];
-extern f32 wallBall_wallStateOffsets[];
-extern VecXYZ wallBall_coinSpawnPositions[];
-extern s16 wallBall_pitchPowerAndCoinTable[];
-extern u32 wallBall_nCoinsToGenerate[];
-extern s8 wallBall_aiOffsetChance[4][7];
-extern s8 wallBall_aiOffsetRange[4][2];
-extern s8 wallBall_aiPerfectMissChance[];
 extern s16 lbl_3_data_5F3C[];
-extern f32 wallBall_pitcherWaitingOffsets[];
 extern f32 fieldingStartingCoords_regular[];
-extern VecXYZ wallBall_wallPosTable[];
 extern void fn_800246D4(void* cmp, void* base, void* scratch, int size, int count);
 extern void fn_8004C108(VecXYZ* pos, BOOL flag);
-extern s16 minigameTuningConstants[10];
-extern u8 wallBall_inningLimits[5];
-extern u8 wallBall_inningLimitThreshold;
-extern s16 wallBall_lastInningMultiplier;
-extern u8 minigameAIStrengthTable[8][5];
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_8037169C[0x1C];
 extern u8 us80893314[8];
@@ -219,7 +201,7 @@ void wallBallStartRound(void) {
     SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
     if (g_Minigame.multiPlayerInd != 0 || g_Minigame.grandPrixInd != 0 ||
         g_Minigame.soloMinigameDifficulty != MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE) {
-        minigameQueueHudEvent(4, 0);
+        minigameQueueHudEvent(MINIGAME_HUD_EVENT_NEW_ROUND, 0);
     }
 }
 
@@ -241,7 +223,7 @@ void wallBallPrepareNextBatter(void) {
 // .text:0x00115978 size:0x13C
 void wallBallPrepareNextPitch(void) {
     wallBallResetPlayState();
-    g_Minigame.turnOverStatus = 0;
+    g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_PLAYING;
     g_Minigame.ballStoppedBreakingWallsInd = FALSE;
     g_Minigame.postBallStoppedCounter = 0;
     g_Minigame.wallBallPitchPower = 0;
@@ -478,7 +460,7 @@ void wallBallCalculatePointsAndEndTurn(void) {
             if (g_Minigame.multiPlayerInd != 0 || g_Minigame.grandPrixInd != 0 ||
                 g_Minigame.soloMinigameDifficulty != MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE) {
                 if (g_Minigame.turnNumberWithinRound == 0) {
-                    minigameQueueHudEvent(4, 0);
+                    minigameQueueHudEvent(MINIGAME_HUD_EVENT_NEW_ROUND, 0);
                 }
             }
         }
@@ -487,8 +469,8 @@ void wallBallCalculatePointsAndEndTurn(void) {
 
 // .text:0x0011502C size:0xDC
 void wallBallTurnOverCountdown(void) {
-    if (g_Minigame.turnOverStatus == 1) {
-        g_Minigame.turnOverStatus = 2;
+    if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_JUST_ENDED) {
+        g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_COUNTDOWN;
         g_GameLogic.CountdownUntilFade = wallBall_frameConsts[0];
     }
     g_GameLogic.CountdownUntilFade--;

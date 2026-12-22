@@ -53,11 +53,8 @@
 #include "game/stadium/stadium_draw.h"
 #include "game/sound/sound_bank_loading.h"
 #include "main/graphics/texture_header.h"
+#include "game/minigame/minigame_tables.h"
 
-extern f32 sD_thwompConsts[9];
-extern VecXYZ sD_fireBarCenter;
-extern s16 sD_coinConsts[8];
-extern VecXYZ pP_fielderStartPositions[4];
 extern VecXYZ pP_spawnerPositions[][4];
 extern UIRecordDescriptor flameSpriteRecords[];
 extern u8 animRelated[0x124];
@@ -173,12 +170,6 @@ static inline void pmSetupQuadCamera(int sub) {
     fn_80033B58(*(void**)(animRelated + 0x6C), sub, 0, 0);
 }
 
-extern s16 pP_frameConsts[26];
-extern s16 bOD_bB_frameConsts[];
-extern VecXYZ bOD_bB_pitchBallPos;
-extern s16 wallBall_pitchPowerAndCoinTable[];
-extern VecXYZ wallBall_wallPosTable[];
-extern f32 ccs_coinPhysicsConsts[];
 extern u8 lbl_80366158[0x30];
 #define PauseSimulation lbl_80366158[0x28]
 
@@ -1039,7 +1030,7 @@ void mm_UpdateChainChompItems(void) {
     for (i = 15; i < 35; i++) {
         e = &FX(0x82 + i);
         e->visible = FALSE;
-        if (g_Minigame.turnOverStatus == 0 && g_Minigame.coinState[i] == 1) {
+        if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING && g_Minigame.coinState[i] == 1) {
             e->visible = TRUE;
             e->pos.x = g_Minigame.coinPos[i].x;
             e->pos.y = -g_Minigame.coinPos[i].y;
