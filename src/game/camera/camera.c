@@ -1812,7 +1812,7 @@ void camera_startGameResults(void) {
 }
 
 // .text:0x00016014 size:0x20 mapped:0x806550A8
-void fn_3_16014(void) {
+void camera_updateGameResults(void) {
     camScript_update();
 }
 
@@ -1822,7 +1822,7 @@ void camera_startSoloMinigameResults(void) {
 }
 
 // .text:0x00015FD0 size:0x20 mapped:0x80655064
-void fn_3_15FD0(void) {
+void camera_updateSoloMinigameResults(void) {
     camScript_update();
 }
 
@@ -1832,7 +1832,7 @@ void pauseMenuCameraAngle(void) {
 }
 
 // .text:0x00015F74 size:0x20 mapped:0x80655008
-void fn_3_15F74(void) {
+void camera_updatePauseMenu(void) {
     camScript_update();
 }
 
