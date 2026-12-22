@@ -258,7 +258,7 @@ void bB_startTurn(void) {
         }
         break;
     default:
-        g_MatchHudState[0xB6] = 1;
+        g_MatchHudState[MATCH_HUD_TURN_HUD_PENDING] = 1;
         SetGameStatus(GAME_STATUS_DEFAULT);
         break;
     }

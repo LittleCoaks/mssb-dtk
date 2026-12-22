@@ -668,10 +668,10 @@ void initMatchHud(void) {
     g_MatchHudState[MATCH_HUD_REPLAY_REQUESTED] = 0;
     g_MatchHudState[MATCH_HUD_REPLAY_PENDING_SHOWN] = 0;
     g_MatchHudState[MATCH_HUD_MINI_MAP_SHOWN] = 0;
-    g_MatchHudState[0xD6] = 0;
-    g_MatchHudState[0xB6] = 0;
+    g_MatchHudState[MATCH_HUD_TOY_FIELD_SCORE_SHOWN] = 0;
+    g_MatchHudState[MATCH_HUD_TURN_HUD_PENDING] = 0;
     g_MatchHudState[MATCH_HUD_MENU_BANNER_SHOWN] = 0;
-    g_MatchHudState[0xDA] = 0;
+    g_MatchHudState[MATCH_HUD_CHAR_SELECT_HUD] = 0;
     g_MatchHudState[MATCH_HUD_MENU_INFO_SHOWN] = 0;
     g_MatchHudState[MATCH_HUD_PRACTICE_TYPE_ICONS_SHOWN] = 0;
     g_MatchHudState[MATCH_HUD_PRACTICE_SUB_MENU_SHOWN] = 0;
