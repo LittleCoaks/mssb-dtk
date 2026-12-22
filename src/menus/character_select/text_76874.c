@@ -11,7 +11,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "game/challenge/challenge_state.h"
 #include "main/frontend/mb_subfunc.h"
-#include "menus/system/menu_boot.h"
+#include "menus/system/yd_step.h"
 #include "musyx/musyx.h"
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/scene_anim.h"
@@ -19,7 +19,7 @@
 
 extern GameSetUpStep gameSetUpStep;
 extern CssWork cssWork;
-extern Text00110Ctl *menuControlVariables;
+extern menuControlStruct *menuControlVariables;
 /* Kept as a plain word array: the MenuCursors struct (css_work.h) changes the code of css_updateZMenuMainPage. */
 #define MENU_CURSOR_CAPTAIN 4 /* [4], per captain slot */
 #define MENU_CURSOR_GRID    8 /* [2], per team */

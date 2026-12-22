@@ -2,7 +2,7 @@
 #include "menus/character_select/text_78F78.h"
 #include "menus/character_select/text_744C8.h"
 #include "menus/character_select/character_select.h"
-#include "menus/system/menu_boot.h"
+#include "menus/system/yd_step.h"
 #include "game/UnknownHomes_Game.h"
 #include "main/frontend/process_code_update.h"
 #include "static/UnknownHomes_Static.h"
@@ -16,7 +16,7 @@
 
 extern GameSetUpStep gameSetUpStep;
 extern CssWork cssWork;
-extern Text00110Ctl *menuControlVariables;
+extern menuControlStruct *menuControlVariables;
 
 
 // .text:0x0007AE3C size:0x11BC mapped:0x806B9ED0

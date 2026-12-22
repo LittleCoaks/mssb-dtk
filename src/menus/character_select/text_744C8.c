@@ -11,7 +11,7 @@
 #include "main/team_management/orderchange.h"
 #include "main/ui/File_0x800204cc.h"
 #include "main/text/text.h"
-#include "menus/system/menu_boot.h"
+#include "menus/system/yd_step.h"
 #include "game/character_stats.h"
 #include "game/match_setup/match_loading.h"
 #include "main/frontend/mb_subfunc.h"
@@ -29,7 +29,7 @@ extern GameSetUpStep gameSetUpStep;
 extern MenuCursors menuCursors;
 extern SceneChangeState lbl_8037169C;
 extern CssWork cssWork;
-extern Text00110Ctl *menuControlVariables;
+extern menuControlStruct *menuControlVariables;
 extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
 
 s32 mainMenuHeldCursor[0x37C / sizeof(s32)];

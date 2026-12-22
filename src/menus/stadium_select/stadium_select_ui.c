@@ -1,7 +1,6 @@
 #include "menus/stadium_select/stadium_select_ui.h"
 #include "main/challenge/unlocks.h"
 
-#include "menus/system/menu_boot.h"
 #include "menus/system/yd_step.h"
 #include "main/text/text.h"
 #include "static/UnknownHomes_Static.h"
@@ -18,7 +17,7 @@
 #include "main/file/assets.h"
 #include "main/frontend/menu_header.h"
 
-extern Text00110Ctl *menuControlVariables;
+extern menuControlStruct *menuControlVariables;
 extern MenuNumber menuNumber;
 extern u8 cardCheck[0x5C];
 extern GameSetUpStep gameSetUpStep;
