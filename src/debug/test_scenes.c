@@ -45,6 +45,10 @@
 #include "debug/character_viewer.h"
 
 
+/* DrawingSceneStruct.state: 1 tells the scene (or the child task) to end. */
+#define SCENE_STATE_END 1
+#define TEST_MENU_ENTRY_COUNT 4
+
 extern void setGXPerfOverlayEnabled(s32 arg0);
 extern void setGXPerfCounter(s32 arg0, s32 arg1);
 extern s32 selectSpriteRenderState(s32 arg0);
@@ -487,7 +491,7 @@ static Vec gRopeCamUp = {0.0f, -1.0f, 0.0f};
 static Vec gRopeCamEye = {0.0f, 0.0f, -5.0f};
 static Vec gRopeCamTarget = {0.0f, 0.0f, 0.0f};
 static f32 gRopeVectorScale = 50.0f;
-static void (*gTestMenuEntries[4])(void) = {testMenu_initBodySim, waveTest_init, chainTest_init, texTest_init};
+static void (*gTestMenuEntries[TEST_MENU_ENTRY_COUNT])(void) = {testMenu_initBodySim, waveTest_init, chainTest_init, texTest_init};
 static f32 lbl_1_data_104B8 = 0.3f;
 static f32 gWaveCellSize = 0.031496063f;
 static f32 gWaveSpeed = 1.0f;
@@ -659,7 +663,7 @@ void spriteView_selectFile(void) {
         currentDrawingItem->func = spriteView_loadFile;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         setMemoryStackLo((void *)g_System.heapLoAfterRel);
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_END;
         removeCurrentDrawingItem();
     } else if (g_PadInput[0].trg & INPUT_BUTTON_START) {
         item->func = ropeTest_init;
@@ -858,7 +862,7 @@ void spriteView_update(void) {
 
     if (g_PadInput[0].trg & INPUT_BUTTON_START) {
         removeGraphicsElementFromScene(item->sprite);
-        item->sprite->state = 1;
+        item->sprite->state = SCENE_STATE_END;
         currentDrawingItem->func = spriteView_selectFile;
         unregisterTransientUIContainers();
     }
@@ -1215,7 +1219,7 @@ void ropeTest_update(void) {
 
             GXSetCopyClear(*(GXColor *)&clearColor, 0xFFFFFF);
 
-            currentDrawingItem->currentDrawingItem->state = 1;
+            currentDrawingItem->currentDrawingItem->state = SCENE_STATE_END;
             removeCurrentDrawingItem();
         }
     }
@@ -1463,18 +1467,18 @@ void testMenu_select(void) {
 
     if (rep & INPUT_BUTTON_UP) {
         if (item->cursor == 0) {
-            item->cursor = 4;
+            item->cursor = TEST_MENU_ENTRY_COUNT;
         }
         item->cursor -= 1;
     } else if (rep & INPUT_BUTTON_DOWN) {
         item->cursor += 1;
-        if (item->cursor == 4) {
+        if (item->cursor == TEST_MENU_ENTRY_COUNT) {
             item->cursor = 0;
         }
     } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
         item->func = gTestMenuEntries[item->cursor];
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        item->parent->state = 1;
+        item->parent->state = SCENE_STATE_END;
         removeCurrentDrawingItem();
     }
 }
@@ -1493,13 +1497,13 @@ void waveTest_init(void) {
     item->cols = 0x40;
     item->visibleCols = 0x40;
     item->rows = 0x40;
-    item->paused = 0;
+    item->paused = FALSE;
     item->farZ = 500.0f;
     item->nearZ = 32.0f;
     item->frame = 0;
     item->splashHeight = 0.15f;
     item->_20 = 0.08f;
-    item->waveOn = 1;
+    item->waveOn = TRUE;
 
     {
         f32 c1 = 3.1415925f;
@@ -1564,11 +1568,11 @@ void waveTest_update(void) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
                     if (item->cols == 2) {
-                        item->cols = 0x70;
+                        item->cols = GRID_COLS;
                     }
                     item->cols -= 1;
                 } else if (rep & INPUT_BUTTON_RIGHT) {
-                    if (item->cols == 0x70) {
+                    if (item->cols == GRID_COLS) {
                         item->cols = 2;
                     }
                     item->cols += 1;
@@ -1580,11 +1584,11 @@ void waveTest_update(void) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
                     if (item->rows == 2) {
-                        item->rows = 0xa0;
+                        item->rows = GRID_ROWS;
                     }
                     item->rows -= 1;
                 } else if (rep & INPUT_BUTTON_RIGHT) {
-                    if (item->rows == 0xa0) {
+                    if (item->rows == GRID_ROWS) {
                         item->rows = 2;
                     }
                     item->rows += 1;
@@ -2062,9 +2066,9 @@ void chainTest_setDefaults(ChainTestScene *scene) {
     scene->cursor = 0;
     scene->substeps = 10;
     scene->nodeCount = 10;
-    scene->drawShadow = 1;
-    scene->endFixed = 0;
-    scene->drawLines = 0;
+    scene->drawShadow = TRUE;
+    scene->endFixed = FALSE;
+    scene->drawLines = FALSE;
 
     ropeSetDefaults(&gChainRope);
 
