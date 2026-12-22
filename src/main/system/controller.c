@@ -17,6 +17,13 @@ typedef struct {
     /* 0x9 */ s8 stickMax;      // stick value above which right/up is pressed
 } PadSettings;
 
+/* PadInput.rumbleState (declared in static/UnknownHomes_Static.h). */
+typedef enum _RUMBLE_STATE {
+    RUMBLE_STATE_IDLE = 0,
+    RUMBLE_STATE_START_REQUESTED = 1,
+    RUMBLE_STATE_RUNNING = 2
+} RUMBLE_STATE;
+
 PadSettings g_PadSettings = { 0, 12, 2, 0, 32, -50, 50 };
 PadInput g_PadInput[PAD_MAX_CONTROLLERS];
 
@@ -53,17 +60,17 @@ void readControllers(void) {
         if (port->err == PAD_ERR_NO_CONTROLLER) {
             PADReset(PAD_CHAN0_BIT >> chan);
         }
-        if (port->rumbleState == 1) {
-            port->rumbleState = 0;
+        if (port->rumbleState == RUMBLE_STATE_START_REQUESTED) {
+            port->rumbleState = RUMBLE_STATE_IDLE;
             if (port->rumbleStop == 0) {
                 PADControlMotor(chan, PAD_MOTOR_STOP_HARD);
             } else {
                 PADControlMotor(chan, PAD_MOTOR_RUMBLE);
-                port->rumbleState = 2;
+                port->rumbleState = RUMBLE_STATE_RUNNING;
             }
-        } else if (port->rumbleState == 2) {
+        } else if (port->rumbleState == RUMBLE_STATE_RUNNING) {
             if (--port->rumbleTimer == 0) {
-                port->rumbleState = 0;
+                port->rumbleState = RUMBLE_STATE_IDLE;
                 PADControlMotor(chan, port->rumbleStop & ~PAD_MOTOR_RUMBLE);
             }
         }
@@ -120,5 +127,5 @@ void startRumble(s32 chan, u32 frames, u32 stop) {
     if (frames != 0) {
         port->rumbleStop = stop;
     }
-    port->rumbleState = 1;
+    port->rumbleState = RUMBLE_STATE_START_REQUESTED;
 }
