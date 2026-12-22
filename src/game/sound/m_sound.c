@@ -970,9 +970,9 @@ void soundControl(void) {
         }
         if (g_Practice.pauseMenuActive != 0) {
             pauseState = pauseControl.state;
-            // States 6 to 9: the practice menu and lesson menu, with their fades (no music).
+            // States 6 to 9: the practice menu and the character select, with their fades (no music).
             if (pauseState == PRACTICE_PAUSE_STATE_PRACTICE_MENU_FADE || (u8)(pauseState - PRACTICE_PAUSE_STATE_PRACTICE_MENU) <= 1 ||
-                pauseState == PRACTICE_PAUSE_STATE_LESSON_MENU) {
+                pauseState == PRACTICE_PAUSE_STATE_CHARACTER_SELECT) {
                 track = MUSIC_TRACK_NONE;
                 goto pick;
             }

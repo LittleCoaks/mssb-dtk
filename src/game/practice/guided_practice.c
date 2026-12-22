@@ -1346,7 +1346,7 @@ void practice_updatePauseMenu(void) {
         }
         break;
     case PRACTICE_PAUSE_STATE_PRACTICE_MENU:
-    case PRACTICE_PAUSE_STATE_LESSON_MENU: {
+    case PRACTICE_PAUSE_STATE_CHARACTER_SELECT: {
         int i;
         if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING || g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_FIELDING) {
             i = 0;
@@ -1359,7 +1359,7 @@ void practice_updatePauseMenu(void) {
         g_Practice.pauseMenuActive = 0;
         hugeAnimStruct._307D = 0;
         hugeAnimStruct._307E = 0;
-        if (pauseControl.state == PRACTICE_PAUSE_STATE_LESSON_MENU) {
+        if (pauseControl.state == PRACTICE_PAUSE_STATE_CHARACTER_SELECT) {
             practiceMenu_setScreen(PRACTICE_MENU_SCREEN_CHARACTER_SELECT);
         } else {
             practiceMenu_setScreen(PRACTICE_MENU_SCREEN_TYPE_SELECT);
@@ -1369,10 +1369,10 @@ void practice_updatePauseMenu(void) {
         stopStreamedMusic();
         break;
     }
-    case PRACTICE_PAUSE_STATE_LESSON_MENU_FADE:
+    case PRACTICE_PAUSE_STATE_CHARACTER_SELECT_FADE:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         if (sceneTransition.covered != 0) {
-            pauseControl.state = PRACTICE_PAUSE_STATE_LESSON_MENU;
+            pauseControl.state = PRACTICE_PAUSE_STATE_CHARACTER_SELECT;
         }
         break;
     case PRACTICE_PAUSE_STATE_NEXT_LEVEL_FADE:
@@ -1447,7 +1447,7 @@ void practicePauseMenuControl(void) {
                 pauseControl.state = PRACTICE_PAUSE_STATE_HELP;
                 break;
             case PRACTICE_PAUSE_FREEPLAY_LESSON_MENU:
-                pauseControl.state = PRACTICE_PAUSE_STATE_LESSON_MENU_FADE;
+                pauseControl.state = PRACTICE_PAUSE_STATE_CHARACTER_SELECT_FADE;
                 break;
             case PRACTICE_PAUSE_FREEPLAY_PRACTICE_MENU:
                 pauseControl.state = PRACTICE_PAUSE_STATE_PRACTICE_MENU_FADE;
