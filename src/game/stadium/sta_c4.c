@@ -57,6 +57,19 @@ typedef enum _GARDEN_BLOCK_TYPE {
 #define GARDEN_BLOCK_COUNT 52
 #define GARDEN_DEBRIS_COUNT 9
 #define GARDEN_HIT_FX_COUNT 6
+#define GARDEN_CROWD_SEAT_COUNT 32
+#define GARDEN_CROWD_ALT_SEAT_COUNT 16
+
+// The actor table: one model per kind of block, then the debris and the fountain.
+#define GARDEN_ACTOR_FIRST_DEBRIS 5
+#define GARDEN_ACTOR_FOUNTAIN 14
+#define GARDEN_ACTOR_FOUNTAIN_FX 15
+#define GARDEN_ACTOR_COUNT 16
+
+// The crowd data after the last saved object, see loadPeachGarden.
+#define GARDEN_CROWD_SIZE                                                                      \
+    (2 * sizeof(StadiumCrowdAnim) + GARDEN_CROWD_SEAT_COUNT * sizeof(StadiumCrowdSeat) +       \
+     GARDEN_CROWD_ALT_SEAT_COUNT * sizeof(StadiumCrowdSeat) + sizeof(StadiumCrowdTextureSwap))
 
 typedef enum _HIT_FX_STATE {
     HIT_FX_IDLE,
@@ -139,46 +152,13 @@ typedef struct _GardenHitFxScene {
     /*0x14*/ u16 firstHandle;
 } GardenHitFxScene;
 
-typedef struct _GardenActEffect {
-    /*0x00*/ u32 file;
-    /*0x04*/ u8 _04[0x58];
-} GardenActEffect; // size: 0x5C
-
-typedef struct _GardenTexInfo {
-    /*0x00*/ void* data;
-    /*0x04*/ void* tlut;
-    /*0x08*/ u16 height;
-    /*0x0A*/ u16 width;
-    /*0x0C*/ u8 wrapS;
-    /*0x0D*/ u8 wrapT;
-    /*0x0E*/ u8 minFilter;
-    /*0x0F*/ u8 magFilter;
-    /*0x10*/ f32 lodBias;
-    /*0x14*/ u8 _14;
-    /*0x15*/ u8 minLOD;
-    /*0x16*/ u8 maxLOD;
-    /*0x17*/ u8 format;
-    /*0x18*/ u16 tlutEntries;
-    /*0x1A*/ u8 tlutFormat;
-} GardenTexInfo;
-
-typedef struct _GardenView {
-    /*0x00*/ u8 _00[0x38];
-    /*0x38*/ Mtx mtx;
-} GardenView;
-
 typedef void (*GardenHitFn)(int idx, int arg1, void* hit);
 
-extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundFxRelated[0xB4];
-extern u8 lbl_3_data_84B8[0x3C];
 extern UIRecordDescriptor peachGardenRecords[];
 extern void fn_80035750(void* a, void* b, int c);
 extern void fn_8003403C(f32 w, f32 h);
 extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
-extern void fn_8003A144(void);
 extern void addDrawCallback(s32 arg0, void* arg1);
-extern u8 drawBufferIndex;
 
 typedef struct _GardenCameraSlot {
     /*0x00*/ u32 _00;
@@ -226,7 +206,25 @@ static GardenBlockPlacement blocks[50] = {
     { 0.0f, 0.0f, 0.0f, 0.0f, GARDEN_BLOCK_SHADOW, 1, 9, GARDEN_BLOCK_RANDOM },
 };
 
-static u8 gardenFileTypes[] = { 1, 2, 4, 2, 2, 2, 2, 2, 2, 6, 6, 6, 6, 8, 9, 0, 0 };
+static u8 gardenFileTypes[] = {
+    STADIUM_FILE_TEXTURES,
+    STADIUM_FILE_MODEL,      // brick block
+    STADIUM_FILE_MODEL_ANIM, // brick debris
+    STADIUM_FILE_MODEL,      // used block
+    STADIUM_FILE_MODEL,      // note block
+    STADIUM_FILE_MODEL,      // mystery block
+    STADIUM_FILE_MODEL,      // block shadow
+    STADIUM_FILE_MODEL,      // fountain
+    STADIUM_FILE_MODEL,      // fountain effect
+    STADIUM_FILE_COLLISION,  // brick block
+    STADIUM_FILE_COLLISION,  // used block
+    STADIUM_FILE_COLLISION,  // note block
+    STADIUM_FILE_COLLISION,  // mystery block
+    STADIUM_FILE_MORPH,      // fountain effect
+    STADIUM_FILE_MORPH_TRACKS,
+    STADIUM_FILE_OTHER, // hit effect textures
+    STADIUM_FILE_OTHER, // hit effect layout
+};
 
 static GardenCameraSlot poolDrawTasks[2] = {
     { 2, peachGarden_drawFountainPool },
@@ -293,7 +291,7 @@ static GardenHitFxScene* hitFxScene;
 static E(u8, HIT_FX_STATE) hitFxState[GARDEN_HIT_FX_COUNT];
 static Vec hitFxPos[GARDEN_HIT_FX_COUNT];
 static u8 hitFxTeardown;
-static GardenActEffect fountainEffect;
+static StadiumObjectEffect fountainEffect;
 static int emitterID;
 static u8 lbl_3_bss_B570;
 
@@ -321,17 +319,17 @@ void peachGarden_preUpdate(void) {
 }
 
 // .text:0x000FBBA0 size:0x130 mapped:0x8073AC34
-void peachGarden_loadTexture(GardenTexInfo* info) {
+void peachGarden_loadTexture(TextureBody* info) {
     GXTlutObj tlut;
     GXTexObj tex;
 
     if (info->tlut != NULL) {
-        GXInitTexObjCI(&tex, info->data, info->width, info->height, info->format, info->wrapS, info->wrapT,
+        GXInitTexObjCI(&tex, info->pixels, info->width, info->height, info->gxFormat, info->wrapS, info->wrapT,
                        info->minLOD != info->maxLOD, 0);
         GXInitTlutObj(&tlut, info->tlut, info->tlutFormat, info->tlutEntries);
         GXLoadTlut(&tlut, 0);
     } else {
-        GXInitTexObj(&tex, info->data, info->width, info->height, info->format, info->wrapS, info->wrapT,
+        GXInitTexObj(&tex, info->pixels, info->width, info->height, info->gxFormat, info->wrapS, info->wrapT,
                      info->minLOD != info->maxLOD);
     }
     GXInitTexObjLOD(&tex, info->minFilter, info->magFilter, info->minLOD, info->maxLOD, info->lodBias, GX_DISABLE,
@@ -344,7 +342,7 @@ void peachGarden_drawFountainPool(void* view) {
     f32 ringUV[21 * 2];
     Vec diff;
     Vec step;
-    GardenTexInfo* tex;
+    TextureBody* tex;
     f32* uv;
     Vec* pos;
     s32 n;
@@ -378,7 +376,7 @@ void peachGarden_drawFountainPool(void* view) {
     }
 
     camera = getCameraByMode(0);
-    mtx = ((GardenView*)view)->mtx;
+    mtx = ((GardenCameraSlot*)view)->mtx;
     fn_800245EC(camera, mtx, poolRimPoints, ringUV, 21, 1);
     fn_800245EC(getCameraByMode(0), mtx, pos, uv, 400, 1);
 
@@ -488,34 +486,34 @@ void loadPeachGarden(void** files) {
     hitFxScene = (GardenHitFxScene*)insertSceneTask(peachGarden_updateHitFx, 2);
     addGraphicsElementToScene((DrawingSceneStruct*)hitFxScene, peachGardenRecords);
 
-    hugeAnimStruct.actorTables[3] = ActorObjectInitTable(0x10);
-    animateBallRelated(hugeAnimStruct.actorTables[3], 0, 0, files[ids[1]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], 1, 1, files[ids[3]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], 2, 2, files[ids[4]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], 3, 3, files[ids[5]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], 4, 4, files[ids[6]], 0, 0);
+    hugeAnimStruct.actorTables[3] = ActorObjectInitTable(GARDEN_ACTOR_COUNT);
+    animateBallRelated(hugeAnimStruct.actorTables[3], GARDEN_BLOCK_BRICK, GARDEN_BLOCK_BRICK, files[ids[1]], 0, 0);
+    animateBallRelated(hugeAnimStruct.actorTables[3], GARDEN_BLOCK_USED, GARDEN_BLOCK_USED, files[ids[3]], 0, 0);
+    animateBallRelated(hugeAnimStruct.actorTables[3], GARDEN_BLOCK_NOTE, GARDEN_BLOCK_NOTE, files[ids[4]], 0, 0);
+    animateBallRelated(hugeAnimStruct.actorTables[3], GARDEN_BLOCK_MYSTERY, GARDEN_BLOCK_MYSTERY, files[ids[5]], 0, 0);
+    animateBallRelated(hugeAnimStruct.actorTables[3], GARDEN_BLOCK_SHADOW, GARDEN_BLOCK_SHADOW, files[ids[6]], 0, 0);
     for (i = 0; i < GARDEN_DEBRIS_COUNT; i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], i + 5, i + 5, files[ids[2]], (int)files[ids[2] + 2], 0);
-        actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[i + 5], (u32)files[ids[2] + 2]);
-        hugeAnimStruct.actorTables[3]->entries[i + 5].animPending = FALSE;
+        animateBallRelated(hugeAnimStruct.actorTables[3], i + GARDEN_ACTOR_FIRST_DEBRIS, i + GARDEN_ACTOR_FIRST_DEBRIS, files[ids[2]], (int)files[ids[2] + 2], 0);
+        actorSetAnimBank(&hugeAnimStruct.actorTables[3]->entries[i + GARDEN_ACTOR_FIRST_DEBRIS], (u32)files[ids[2] + 2]);
+        hugeAnimStruct.actorTables[3]->entries[i + GARDEN_ACTOR_FIRST_DEBRIS].animPending = FALSE;
     }
-    animateBallRelated(hugeAnimStruct.actorTables[3], 14, 14, files[ids[7]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], 15, 15, files[ids[8]], 0, 0);
-    stadiumObjectCollision.propCount = 0x10;
-    for (i = 0; i < 0x10; i++) {
+    animateBallRelated(hugeAnimStruct.actorTables[3], GARDEN_ACTOR_FOUNTAIN, GARDEN_ACTOR_FOUNTAIN, files[ids[7]], 0, 0);
+    animateBallRelated(hugeAnimStruct.actorTables[3], GARDEN_ACTOR_FOUNTAIN_FX, GARDEN_ACTOR_FOUNTAIN_FX, files[ids[8]], 0, 0);
+    stadiumObjectCollision.propCount = GARDEN_ACTOR_COUNT;
+    for (i = 0; i < GARDEN_ACTOR_COUNT; i++) {
         storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
     if (files[ids[13]] != NULL) {
         adjustInternalPointers(files[ids[13]]);
-        ACTActorRelated(files[ids[13]], &hugeAnimStruct.actorTables[3]->entries[15]);
-        fountainEffect.file = (u32)files[ids[14]];
+        ACTActorRelated(files[ids[13]], &hugeAnimStruct.actorTables[3]->entries[GARDEN_ACTOR_FOUNTAIN_FX]);
+        fountainEffect.header = files[ids[14]];
         actRelated(files[ids[13]], &fountainEffect);
         actorRelated(&fountainEffect, 0, 0);
     }
 
-    size = GARDEN_BLOCK_COUNT * sizeof(StadiumObject) + (g_d_GameSettings.miniGameStadiumIndicator == 0 ? 0xEC : 0);
+    size = GARDEN_BLOCK_COUNT * sizeof(StadiumObject) + (g_d_GameSettings.miniGameStadiumIndicator == 0 ? GARDEN_CROWD_SIZE : 0);
     stadiumObjectCollision.objectCount = GARDEN_BLOCK_COUNT;
     stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, size);
     memset(stadiumObjectCollision.objects, 0, size);
@@ -525,8 +523,8 @@ void loadPeachGarden(void** files) {
         stadiumObjectCollision.crowd = (StadiumCrowdAnim*)(stadiumObjectCollision.savedObjects + GARDEN_BLOCK_COUNT);
         stadiumObjectCollision.crowdAlt = stadiumObjectCollision.crowd + 1;
         stadiumObjectCollision.crowd->fans = (u8*)(stadiumObjectCollision.crowdAlt + 1);
-        stadiumObjectCollision.crowdAlt->fans = stadiumObjectCollision.crowd->fans + 0x60;
-        stadiumObjectCollision.crowdTextureSwap = (StadiumCrowdTextureSwap*)(stadiumObjectCollision.crowdAlt->fans + 0x30);
+        stadiumObjectCollision.crowdAlt->fans = stadiumObjectCollision.crowd->fans + GARDEN_CROWD_SEAT_COUNT * sizeof(StadiumCrowdSeat);
+        stadiumObjectCollision.crowdTextureSwap = (StadiumCrowdTextureSwap*)(stadiumObjectCollision.crowdAlt->fans + GARDEN_CROWD_ALT_SEAT_COUNT * sizeof(StadiumCrowdSeat));
     } else {
         stadiumObjectCollision.crowd = NULL;
         stadiumObjectCollision.crowdAlt = NULL;
@@ -549,7 +547,9 @@ void loadPeachGarden(void** files) {
                 }
                 debrisSlots[nDebris] = 0xFF;
                 nDebris++;
-                o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[j + 5];
+                // BUG: j is the object number (16 to 24), so this points past the end of the actor table.
+                // Harmless: peachGarden_onHitBrickBlock sets the model before the piece is shown.
+                o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[j + GARDEN_ACTOR_FIRST_DEBRIS];
                 o->triangles = NULL;
                 o->callback = NULL;
                 o->func = NULL;
@@ -558,9 +558,9 @@ void loadPeachGarden(void** files) {
                 o->fadeByDepth = 0;
                 ((Control*)o)->type = 0;
             } else if (shadowsDone) {
-                b->type = 0;
-                b->variant = 0;
-                o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[0];
+                b->type = GARDEN_BLOCK_BRICK;
+                b->variant = GARDEN_BLOCK_BRICK;
+                o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[GARDEN_BLOCK_BRICK];
                 o->triangles = files[ids[9]];
                 o->callback = NULL;
                 o->func = NULL;
@@ -572,9 +572,9 @@ void loadPeachGarden(void** files) {
                 CTRLSetRotation((Control*)o, 0.0f, 0.0f, 0.0f);
             } else if (shadowsDone = (cfg->type == GARDEN_BLOCK_SHADOW)) {
                 for (k = 0; k < firstDebrisObj; k++) {
-                    b->type = 0;
-                    b->variant = 0;
-                    o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[4];
+                    b->type = GARDEN_BLOCK_BRICK;
+                    b->variant = GARDEN_BLOCK_BRICK;
+                    o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[GARDEN_BLOCK_SHADOW];
                     o->triangles = NULL;
                     o->callback = NULL;
                     o->func = NULL;
@@ -635,7 +635,7 @@ void loadPeachGarden(void** files) {
     ((GardenBlockObj*)f)->type = GARDEN_BLOCK_FOUNTAIN;
     ((GardenBlockObj*)f)->variant = 10;
     peachGarden_spawnFountainSpray();
-    f->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[14];
+    f->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[GARDEN_ACTOR_FOUNTAIN];
     f->triangles = NULL;
     f->callback = (void (*)(StadiumObject*))peachGarden_updateFountain;
     f->func = NULL;
@@ -656,7 +656,7 @@ void loadPeachGarden(void** files) {
     f++;
     ((GardenBlockObj*)f)->index = 0x33;
     ((GardenBlockObj*)f)->type = GARDEN_BLOCK_FOUNTAIN_FX;
-    f->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[15];
+    f->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[GARDEN_ACTOR_FOUNTAIN_FX];
     f->triangles = NULL;
     f->callback = NULL;
     f->func = NULL;
@@ -668,7 +668,7 @@ void loadPeachGarden(void** files) {
     f->fadeByDepth = 1;
     f->alpha = 0xFF;
     f->preDraw = NULL;
-    f->effect = (StadiumObjectEffect*)&fountainEffect;
+    f->effect = &fountainEffect;
     f->animActive = 0;
     f->animIndex = -1;
     f->drawPass = 1;
@@ -676,43 +676,44 @@ void loadPeachGarden(void** files) {
     if (g_d_GameSettings.miniGameStadiumIndicator == 0) {
         stadiumObjectCollision.crowd->frameSequence = crowdFrameSequence;
         stadiumObjectCollision.crowd->frameTiles = crowdFrameTiles;
-        stadiumObjectCollision.crowd->srcTexture = (u8*)g_StadiumDetails._00 + 0x60;
-        stadiumObjectCollision.crowd->dstTexture = (u8*)g_StadiumDetails._00 + 0x40;
-        stadiumObjectCollision.crowd->fanCount = 0x20;
+        stadiumObjectCollision.crowd->srcTexture = (TextureBody*)g_StadiumDetails._00 + 3;
+        stadiumObjectCollision.crowd->dstTexture = (TextureBody*)g_StadiumDetails._00 + 2;
+        stadiumObjectCollision.crowd->fanCount = GARDEN_CROWD_SEAT_COUNT;
         stadiumObjectCollision.crowd->framesPerLoop = 6;
         stadiumObjectCollision.crowd->ticksPerFrame = 5;
-        for (i = 0; i < 0x20; i++) {
-            stadiumObjectCollision.crowd->fans[i * 3] = gardenCrowdSeats[i].type;
+        for (i = 0; i < GARDEN_CROWD_SEAT_COUNT; i++) {
+            ((StadiumCrowdSeat*)stadiumObjectCollision.crowd->fans)[i].type = gardenCrowdSeats[i].type;
             if (gardenCrowdSeats[i].frame < 6) {
-                stadiumObjectCollision.crowd->fans[i * 3 + 1] = gardenCrowdSeats[i].frame;
+                ((StadiumCrowdSeat*)stadiumObjectCollision.crowd->fans)[i].frame = gardenCrowdSeats[i].frame;
             } else {
-                stadiumObjectCollision.crowd->fans[i * 3 + 1] = rand() % 6;
+                ((StadiumCrowdSeat*)stadiumObjectCollision.crowd->fans)[i].frame = rand() % 6;
             }
             if (gardenCrowdSeats[i].phase < 5) {
-                stadiumObjectCollision.crowd->fans[i * 3 + 2] = gardenCrowdSeats[i].phase;
+                ((StadiumCrowdSeat*)stadiumObjectCollision.crowd->fans)[i].phase = gardenCrowdSeats[i].phase;
             } else {
-                stadiumObjectCollision.crowd->fans[i * 3 + 2] = rand() % stadiumObjectCollision.crowd->ticksPerFrame;
+                ((StadiumCrowdSeat*)stadiumObjectCollision.crowd->fans)[i].phase = rand() % stadiumObjectCollision.crowd->ticksPerFrame;
             }
         }
         stadiumObjectCollision.crowdAlt->frameSequence = crowdAltFrameSequence;
         stadiumObjectCollision.crowdAlt->frameTiles = crowdAltFrameTiles;
-        stadiumObjectCollision.crowdAlt->srcTexture = (u8*)g_StadiumDetails._00 + 0xA0;
-        stadiumObjectCollision.crowdAlt->dstTexture = (u8*)g_StadiumDetails._00 + 0x80;
-        stadiumObjectCollision.crowdAlt->fanCount = 0x10;
+        stadiumObjectCollision.crowdAlt->srcTexture = (TextureBody*)g_StadiumDetails._00 + 5;
+        stadiumObjectCollision.crowdAlt->dstTexture = (TextureBody*)g_StadiumDetails._00 + 4;
+        stadiumObjectCollision.crowdAlt->fanCount = GARDEN_CROWD_ALT_SEAT_COUNT;
         stadiumObjectCollision.crowdAlt->framesPerLoop = 2;
         stadiumObjectCollision.crowdAlt->ticksPerFrame = 8;
-        for (i = 0; i < 0x10; i++) {
-            stadiumObjectCollision.crowdAlt->fans[i * 3] = gardenCrowdAltSeats[i].type;
-            // BUG: >= where < is needed (compare the main crowd above), so out-of-range values are kept.
+        for (i = 0; i < GARDEN_CROWD_ALT_SEAT_COUNT; i++) {
+            ((StadiumCrowdSeat*)stadiumObjectCollision.crowdAlt->fans)[i].type = gardenCrowdAltSeats[i].type;
+            // BUG: both checks are reversed (compare the main crowd above), so the table's values, which
+            // are all in range, are replaced by random ones.
             if (gardenCrowdAltSeats[i].frame >= 2) {
-                stadiumObjectCollision.crowdAlt->fans[i * 3 + 1] = gardenCrowdAltSeats[i].frame;
+                ((StadiumCrowdSeat*)stadiumObjectCollision.crowdAlt->fans)[i].frame = gardenCrowdAltSeats[i].frame;
             } else {
-                stadiumObjectCollision.crowdAlt->fans[i * 3 + 1] = rand() % 6;
+                ((StadiumCrowdSeat*)stadiumObjectCollision.crowdAlt->fans)[i].frame = rand() % 6;
             }
             if (gardenCrowdAltSeats[i].phase >= 8) {
-                stadiumObjectCollision.crowdAlt->fans[i * 3 + 2] = gardenCrowdAltSeats[i].phase;
+                ((StadiumCrowdSeat*)stadiumObjectCollision.crowdAlt->fans)[i].phase = gardenCrowdAltSeats[i].phase;
             } else {
-                stadiumObjectCollision.crowdAlt->fans[i * 3 + 2] = rand() % stadiumObjectCollision.crowdAlt->ticksPerFrame;
+                ((StadiumCrowdSeat*)stadiumObjectCollision.crowdAlt->fans)[i].phase = rand() % stadiumObjectCollision.crowdAlt->ticksPerFrame;
             }
         }
         setCrowdTextureSwapFunc((int)fanAnimationRelated);
@@ -776,6 +777,8 @@ void peachGarden_buildBoundingBoxes(void) {
     memset(stadiumObjectCollision.hazardBoxes, 0, i);
     count = 0;
     for (i = 0; i < 10; i++) {
+        // BUG: reads element -1 of both arrays for the first box. Harmless: those are the ends of
+        // the zeroed boxObjectIndices and hazardBoxes.
         off = stadiumObjectCollision.boxObjectStarts[count] =
             stadiumObjectCollision.boxObjectStarts[count - 1] + stadiumObjectCollision.boxObjectCounts[count - 1];
         initBoundingBoxLimits();
@@ -815,7 +818,7 @@ void peachGarden_onHitBrickBlock(int idx, int arg1, void* hit) {
         for (i = 0; i < GARDEN_DEBRIS_COUNT; i++) {
             if (debrisSlots[i] == 0xFF) {
                 d = &stadiumObjectCollision.objects[firstDebrisObj + i];
-                d->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[i + 5];
+                d->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[i + GARDEN_ACTOR_FIRST_DEBRIS];
                 d->triangles = NULL;
                 d->callback = (void (*)(StadiumObject*))peachGarden_updateDebris;
                 d->func = NULL;

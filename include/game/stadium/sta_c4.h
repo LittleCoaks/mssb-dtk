@@ -7,7 +7,7 @@
 struct _GardenSprayParticle;
 struct _GardenSprayEmitter;
 struct _GardenBlockObj;
-struct _GardenTexInfo;
+struct TextureBody;
 
 void peachGarden_cleanup(void);
 void peachGarden_updateFountainSound(void);
@@ -34,7 +34,7 @@ void peachGarden_onHitBrickBlock(int idx, int arg1, void* hit);
 void peachGarden_buildBoundingBoxes(void);
 void loadPeachGarden(void** files);
 void peachGarden_drawFountainPool(void* view);
-void peachGarden_loadTexture(struct _GardenTexInfo* info);
+void peachGarden_loadTexture(struct TextureBody* info);
 void peachGarden_preUpdate(void);
 
 #endif // !__GAME_STADIUM_STA_C4_H_

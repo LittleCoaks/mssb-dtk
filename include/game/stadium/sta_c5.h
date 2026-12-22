@@ -17,6 +17,9 @@ typedef enum _DK_OBJ_KIND {
     DK_OBJ_BACKGROUND = 5,
 } DK_OBJ_KIND;
 
+#define DK_OBJECT_COUNT 25
+#define DK_PLACEMENT_END 6 // usedFlag of the entry after the last one in a placement table
+
 typedef enum _DK_BARREL_STATE {
     DK_BARREL_LOADED = 0,
     DK_BARREL_ROLLING = 1,
@@ -210,13 +213,6 @@ typedef enum _DKJungleEntryKind {
     DKJUNGLE_ENTRY_SETUP_EFFECT = 3,
 } DKJungleEntryKind;
 
-typedef struct _DKJungleActEffect {
-    /*0x00*/ u32 file;
-    /*0x04*/ u8 _04[0x0C];
-    /*0x10*/ f32 _10;
-    /*0x14*/ u8 _14[0x48];
-} DKJungleActEffect; // size: 0x5C
-
 // State of the full-screen blur; the same struct as UIBlurState in main/graphics/screen_capture.c.
 typedef struct _StadiumBlurState {
     /*0x00*/ f32 scale;
@@ -238,8 +234,6 @@ typedef struct _StadiumBlurState {
 } StadiumBlurState; // size: 0x20
 
 extern StadiumBlurState lbl_803C5090;
-extern u8 drawBufferIndex;
-void fn_8003A144(void);
 void addDrawCallback(s32 arg0, void* arg1);
 
 void dkJungle_updateAmbientSound(void);

@@ -150,11 +150,11 @@ typedef struct _StadiumCrowdAnim {
     /*0x1A*/ u8 _1A[2];
 } StadiumCrowdAnim; // size: 0x1C
 
-// One spectator of a crowd: its picture and the frame and timer it starts with.
+// One spectator of a crowd. The seat tables give the values each one starts with.
 typedef struct _StadiumCrowdSeat {
-    /*0x00*/ u8 type;
-    /*0x01*/ u8 frame;
-    /*0x02*/ u8 phase;
+    /*0x00*/ u8 type;  // which picture
+    /*0x01*/ u8 frame; // index into frameSequence
+    /*0x02*/ u8 phase; // ticks left before the next frame
 } StadiumCrowdSeat;
 
 typedef struct _StadiumCrowdTextureSwap {
@@ -206,6 +206,10 @@ typedef struct _StadiumAnimData {
 
 extern StadiumObjectCollision stadiumObjectCollision;
 extern u8 indirectTevStages[];
+extern u16 stadiumHazardSoundIDs[16];
+extern u8 stadiumHazardSoundFxRelated[0xB4];
+extern u8 lbl_3_data_84B8[0x3C];
+extern u8 drawBufferIndex;
 extern u8 crowdFrameSequence[];
 extern u8 crowdAltFrameSequence[];
 extern u8 crowdFrameTiles[];

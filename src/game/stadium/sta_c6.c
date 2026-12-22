@@ -28,6 +28,7 @@
 #include "C3/light/light.h"
 #include "main/model/File_0x800bd478.h"
 #include "HugeAnimStruct.h"
+#include "main/model/actor_object.h"
 
 // What TextureData::texturePalette points at in the panel model.
 typedef struct _ToyTevSetting {
@@ -49,6 +50,18 @@ typedef enum _TOY_TYPE {
     TOY_TYPE_END = 27,
 } TOY_TYPE;
 
+// Entries of the actor table. The first 23 are the models of the TOY_TYPE with the same number.
+typedef enum _TOY_ACTOR {
+    TOY_ACTOR_GROUND_EXTRA = 23, // drawn with every ground panel (ToyFieldObj.extraModel)
+    TOY_ACTOR_WALL_EXTRA = 24,   // drawn with every wall panel
+    TOY_ACTOR_PROP_OVERLAY = 25, // drawn over every pop-up
+    TOY_ACTOR_WALL_LIGHTS = 26,
+    TOY_ACTOR_BASE_LIGHTS = 27,
+    TOY_ACTOR_ANIM_20_TO_340 = 28,
+    TOY_ACTOR_ANIM_60_TO_420 = 29,
+    TOY_ACTOR_COUNT = 30,
+} TOY_ACTOR;
+
 typedef struct _ToyPlacement {
     /*0x00*/ Vec pos;
     /*0x0C*/ f32 rotY;
@@ -65,6 +78,7 @@ typedef struct _ToyHomeType {
     /*0x03*/ u8 _03;
 } ToyWallPanelType;
 
+#define TOY_OBJECT_COUNT 32
 #define TOY_LAYOUT_SLOTS 16
 #define TOY_WALL_SLOTS 8
 
@@ -97,13 +111,9 @@ typedef struct _ToyFieldObj {
 /* C3 defines this returning int (act.c); the game REL was built against a
  * prototype returning u8, which sta_c6 toyField_updatePanelMatrices needs to match. */
 u8 fn_800B3C04(s32 slot, StadiumModelNode* bone, Mtx camera);
-extern void fn_800BDA24(void* arg);
 extern void attachShadowDisplayObjects(void* actor, void* file);
 extern u8 lbl_80366158[0x30];
 #define PauseSimulation lbl_80366158[0x28]
-extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundFxRelated[0xB4];
-extern u8 lbl_3_data_84B8[0x3C];
 
 static u8 colorChoices[3][4] = {{0xBE, 0x00, 0x00, 0xFF}, {0xC8, 0x76, 0x00, 0xFF}, {0x00, 0xA0, 0x00, 0xFF}};
 static u8 toyFieldColors[9][3][4] = {
@@ -126,7 +136,7 @@ static ToyPlacement toyFieldLayout2P[TOY_LAYOUT_SLOTS] = {
     {{0.0f, 0.11f, 76.2f}, 0.0f, 5, 1, 1, 5},
     {{-19.4f, 0.11f, 70.0f}, -25.0f, 0, 1, 1, 0},
     {{-34.6f, 0.11f, 53.0f}, -40.0f, 2, 1, 1, 2},
-    {{0.0f, 0.0f, 0.0f}, 0.0f, 27, 0, 255, 27},
+    {{0.0f, 0.0f, 0.0f}, 0.0f, TOY_TYPE_END, 0, 255, TOY_TYPE_END},
     {{0.0f, 0.0f, 0.0f}, 0.0f, 0, 0, 0, 0},
     {{0.0f, 0.0f, 0.0f}, 0.0f, 0, 0, 0, 0},
     {{0.0f, 0.0f, 0.0f}, 0.0f, 0, 0, 0, 0},
@@ -144,7 +154,7 @@ static ToyPlacement toyFieldLayout3P[TOY_LAYOUT_SLOTS] = {
     {{0.0f, 0.11f, 76.2f}, 0.0f, 5, 1, 1, 5},
     {{-19.4f, 0.11f, 70.0f}, -25.0f, 0, 1, 1, 0},
     {{-34.6f, 0.11f, 53.0f}, -40.0f, 5, 1, 1, 5},
-    {{0.0f, 0.0f, 0.0f}, 0.0f, 27, 0, 255, 27},
+    {{0.0f, 0.0f, 0.0f}, 0.0f, TOY_TYPE_END, 0, 255, TOY_TYPE_END},
     {{0.0f, 0.0f, 0.0f}, 0.0f, 0, 0, 0, 0},
     {{0.0f, 0.0f, 0.0f}, 0.0f, 0, 0, 0, 0},
     {{0.0f, 0.0f, 0.0f}, 0.0f, 0, 0, 0, 0},
@@ -162,7 +172,7 @@ static ToyPlacement toyFieldLayout4P[TOY_LAYOUT_SLOTS] = {
     {{0.0f, 0.11f, 76.2f}, 0.0f, 5, 1, 1, 5},
     {{-19.4f, 0.11f, 70.0f}, -25.0f, 0, 1, 1, 0},
     {{-34.6f, 0.11f, 53.0f}, -40.0f, 2, 1, 1, 2},
-    {{0.0f, 0.0f, 0.0f}, 0.0f, 27, 0, 255, 27},
+    {{0.0f, 0.0f, 0.0f}, 0.0f, TOY_TYPE_END, 0, 255, TOY_TYPE_END},
     {{0.0f, 0.0f, 0.0f}, 0.0f, 0, 0, 0, 0},
     {{0.0f, 0.0f, 0.0f}, 0.0f, 0, 0, 0, 0},
     {{0.0f, 0.0f, 0.0f}, 0.0f, 0, 0, 0, 0},
@@ -180,7 +190,7 @@ static ToyPlacement toyFieldLayoutAllHits[TOY_LAYOUT_SLOTS] = {
     {{-19.4f, 0.11f, 70.0f}, -25.0f, 7, 1, 1, 7},
     {{-17.6f, 0.11f, 36.0f}, -40.0f, 7, 1, 1, 7},
     {{-34.6f, 0.11f, 53.0f}, -40.0f, 7, 1, 1, 7},
-    {{0.0f, 0.0f, 0.0f}, 0.0f, 27, 0, 255, 27},
+    {{0.0f, 0.0f, 0.0f}, 0.0f, TOY_TYPE_END, 0, 255, TOY_TYPE_END},
     {{0.0f, 0.0f, 0.0f}, 0.0f, 0, 0, 0, 0},
     {{0.0f, 0.0f, 0.0f}, 0.0f, 0, 0, 0, 0},
     {{0.0f, 0.0f, 0.0f}, 0.0f, 0, 0, 0, 0},
@@ -197,7 +207,7 @@ static ToyWallPanelType toyFieldWallTypes2P[TOY_WALL_SLOTS] = {
     {10, 1, 1, 10},
     {13, 1, 1, 13},
     {14, 1, 1, 14},
-    {27, 0, 255, 27},
+    {TOY_TYPE_END, 0, 255, TOY_TYPE_END},
 };
 static ToyWallPanelType toyFieldWallTypes3P[TOY_WALL_SLOTS] = {
     {10, 1, 1, 10},
@@ -207,7 +217,7 @@ static ToyWallPanelType toyFieldWallTypes3P[TOY_WALL_SLOTS] = {
     {10, 1, 1, 10},
     {14, 1, 1, 14},
     {10, 1, 1, 10},
-    {27, 0, 255, 27},
+    {TOY_TYPE_END, 0, 255, TOY_TYPE_END},
 };
 static ToyWallPanelType toyFieldWallTypes4P[TOY_WALL_SLOTS] = {
     {14, 1, 1, 14},
@@ -217,7 +227,7 @@ static ToyWallPanelType toyFieldWallTypes4P[TOY_WALL_SLOTS] = {
     {10, 1, 1, 10},
     {13, 1, 1, 13},
     {14, 1, 1, 14},
-    {27, 0, 255, 27},
+    {TOY_TYPE_END, 0, 255, TOY_TYPE_END},
 };
 static ToyWallPanelType toyFieldWallTypesAllHits[TOY_WALL_SLOTS] = {
     {15, 1, 1, 15},
@@ -227,12 +237,30 @@ static ToyWallPanelType toyFieldWallTypesAllHits[TOY_WALL_SLOTS] = {
     {15, 1, 1, 15},
     {15, 1, 1, 15},
     {15, 1, 1, 15},
-    {27, 0, 255, 27},
+    {TOY_TYPE_END, 0, 255, TOY_TYPE_END},
 };
-static u8 toyFieldFileTypes[0x2F] = {
-    0x01, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02,
-    0x02, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04, 0x02, 0x02, 0x04, 0x02, 0x02, 0x04, 0x04, 0x06,
-    0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06,
+static u8 toyFieldFileTypes[47] = {
+    STADIUM_FILE_TEXTURES,
+    // ground and wall panels
+    STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL,
+    STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL,
+    STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL,
+    STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL, STADIUM_FILE_MODEL,
+    // pop-ups
+    STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_MODEL_ANIM,
+    STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_MODEL_ANIM, STADIUM_FILE_MODEL_ANIM,
+    STADIUM_FILE_MODEL,      // ground panel extra
+    STADIUM_FILE_MODEL,      // wall panel extra
+    STADIUM_FILE_MODEL_ANIM, // pop-up overlay
+    STADIUM_FILE_MODEL,      // wall lights
+    STADIUM_FILE_MODEL,      // base lights
+    STADIUM_FILE_MODEL_ANIM, // TOY_TYPE_ANIM_20_TO_340
+    STADIUM_FILE_MODEL_ANIM, // TOY_TYPE_ANIM_60_TO_420
+    // ground and wall panels
+    STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION,
+    STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION,
+    STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION,
+    STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION, STADIUM_FILE_COLLISION,
 };
 static s8 confirmedPanel = -1;
 static s8 touchedPanel = -1;
@@ -306,9 +334,9 @@ void loadToyField(void** files) {
 
     stadiumObjectCollision.preUpdateFunc = toyField_preUpdate;
     stadiumObjectCollision.gameStatusIsLiveBall = FALSE;
-    ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, 0xBC);
-    processStadiumFileObjects(toyFieldFileTypes, 0x2F, (u8*)files, ids);
-    TOY_ANIM_TABLE = ActorObjectInitTable(30);
+    ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, sizeof(toyFieldFileTypes) * sizeof(u32));
+    processStadiumFileObjects(toyFieldFileTypes, sizeof(toyFieldFileTypes), (u8*)files, ids);
+    TOY_ANIM_TABLE = ActorObjectInitTable(TOY_ACTOR_COUNT);
     animateBallRelated(TOY_ANIM_TABLE, 0, 0, files[ids[1]], 0, 0);
     animateBallRelated(TOY_ANIM_TABLE, 1, 1, files[ids[2]], 0, 0);
     animateBallRelated(TOY_ANIM_TABLE, 2, 2, files[ids[3]], 0, 0);
@@ -327,32 +355,32 @@ void loadToyField(void** files) {
     animateBallRelated(TOY_ANIM_TABLE, 15, 15, files[ids[16]], 0, 0);
     for (i = 0; i < TOY_PROP_COUNT; i++) {
         animateBallRelated(TOY_ANIM_TABLE, TOY_TYPE_PROP + i, TOY_TYPE_PROP + i, files[ids[i + 17]], 0, 0);
-        actorSetAnimBank((ACTActor*)&TOY_MODELS[TOY_TYPE_PROP + i], (u32)files[ids[i + 17] + 2]);
+        actorSetAnimBank(&TOY_MODELS[TOY_TYPE_PROP + i], (u32)files[ids[i + 17] + 2]);
     }
-    animateBallRelated(TOY_ANIM_TABLE, 23, 23, files[ids[24]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 24, 24, files[ids[25]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 25, 25, files[ids[26]], 0, 0);
-    actorSetAnimBank((ACTActor*)&TOY_MODELS[25], (u32)files[ids[26] + 2]);
-    animateBallRelated(TOY_ANIM_TABLE, 26, 26, files[ids[27]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 27, 27, files[ids[28]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 28, 28, files[ids[29]], 0, 0);
-    actorSetAnimBank((ACTActor*)&TOY_MODELS[28], (u32)files[ids[29] + 2]);
-    toyActSetFrame(&TOY_MODELS[28], 20.0f);
-    setActorAnimFrame(TOY_MODELS[28].actor, TOY_MODELS[28].frame);
-    animateBallRelated(TOY_ANIM_TABLE, 29, 29, files[ids[30]], 0, 0);
-    actorSetAnimBank((ACTActor*)&TOY_MODELS[29], (u32)files[ids[30] + 2]);
-    toyActSetFrame(&TOY_MODELS[29], 60.0f);
-    setActorAnimFrame(TOY_MODELS[29].actor, TOY_MODELS[29].frame);
-    stadiumObjectCollision.propCount = 30;
+    animateBallRelated(TOY_ANIM_TABLE, TOY_ACTOR_GROUND_EXTRA, TOY_ACTOR_GROUND_EXTRA, files[ids[24]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, TOY_ACTOR_WALL_EXTRA, TOY_ACTOR_WALL_EXTRA, files[ids[25]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, TOY_ACTOR_PROP_OVERLAY, TOY_ACTOR_PROP_OVERLAY, files[ids[26]], 0, 0);
+    actorSetAnimBank(&TOY_MODELS[TOY_ACTOR_PROP_OVERLAY], (u32)files[ids[26] + 2]);
+    animateBallRelated(TOY_ANIM_TABLE, TOY_ACTOR_WALL_LIGHTS, TOY_ACTOR_WALL_LIGHTS, files[ids[27]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, TOY_ACTOR_BASE_LIGHTS, TOY_ACTOR_BASE_LIGHTS, files[ids[28]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, TOY_ACTOR_ANIM_20_TO_340, TOY_ACTOR_ANIM_20_TO_340, files[ids[29]], 0, 0);
+    actorSetAnimBank(&TOY_MODELS[TOY_ACTOR_ANIM_20_TO_340], (u32)files[ids[29] + 2]);
+    toyActSetFrame(&TOY_MODELS[TOY_ACTOR_ANIM_20_TO_340], 20.0f);
+    setActorAnimFrame(TOY_MODELS[TOY_ACTOR_ANIM_20_TO_340].actor, TOY_MODELS[TOY_ACTOR_ANIM_20_TO_340].frame);
+    animateBallRelated(TOY_ANIM_TABLE, TOY_ACTOR_ANIM_60_TO_420, TOY_ACTOR_ANIM_60_TO_420, files[ids[30]], 0, 0);
+    actorSetAnimBank(&TOY_MODELS[TOY_ACTOR_ANIM_60_TO_420], (u32)files[ids[30] + 2]);
+    toyActSetFrame(&TOY_MODELS[TOY_ACTOR_ANIM_60_TO_420], 60.0f);
+    setActorAnimFrame(TOY_MODELS[TOY_ACTOR_ANIM_60_TO_420].actor, TOY_MODELS[TOY_ACTOR_ANIM_60_TO_420].frame);
+    stadiumObjectCollision.propCount = TOY_ACTOR_COUNT;
     for (i = 0; i < stadiumObjectCollision.propCount; i++) {
         attachShadowDisplayObjects(&TOY_MODELS[i], files[ids[i + 1]]);
     }
-    for (i = 0; i < 30; i++) {
+    for (i = 0; i < TOY_ACTOR_COUNT; i++) {
         storeActorDrawArgs(&TOY_MODELS[i], 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
-    stadiumObjectCollision.objectCount = 32;
+    stadiumObjectCollision.objectCount = TOY_OBJECT_COUNT;
     stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, stadiumObjectCollision.objectCount * sizeof(StadiumObject));
     memset(stadiumObjectCollision.objects, 0, stadiumObjectCollision.objectCount * sizeof(StadiumObject));
     stadiumObjectCollision.savedObjects = _OSAllocFromHeap(0x20, stadiumObjectCollision.objectCount * sizeof(StadiumObject));
@@ -424,7 +452,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
         }
         entry->slot = i;
         entry->type = toyPlacements[i].type;
-        entry->extraModel = &TOY_MODELS[23];
+        entry->extraModel = &TOY_MODELS[TOY_ACTOR_GROUND_EXTRA];
         obj->model = (StadiumModel*)&TOY_MODELS[entry->type];
         obj->triangles = files[ids[entry->type + 31]];
         obj->isVisible = 1;
@@ -465,7 +493,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
         entry->type = wallPanelTypes[i].type;
         entry->wallIndex = i;
         entry->prop = TOY_PROP_COUNT - 1 - i;
-        entry->extraModel = &TOY_MODELS[24];
+        entry->extraModel = &TOY_MODELS[TOY_ACTOR_WALL_EXTRA];
         obj->model = (StadiumModel*)&TOY_MODELS[entry->type];
         obj->triangles = files[ids[entry->type + 31]];
         obj->isVisible = 1;
@@ -497,7 +525,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
              state++, slot++, model++) {
             entry->slot = slot;
             entry->type = state;
-            entry->extraModel = &TOY_MODELS[25];
+            entry->extraModel = &TOY_MODELS[TOY_ACTOR_PROP_OVERLAY];
             obj->model = (StadiumModel*)&TOY_MODELS[TOY_TYPE_PROP + model];
             obj->triangles = NULL;
             obj->isVisible = 1;
@@ -521,7 +549,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
 
     ((ToyFieldObj*)&obj[0])->slot = count;
     ((ToyFieldObj*)&obj[0])->type = TOY_TYPE_WALL_LIGHTS;
-    obj[0].model = (StadiumModel*)&TOY_MODELS[26];
+    obj[0].model = (StadiumModel*)&TOY_MODELS[TOY_ACTOR_WALL_LIGHTS];
     obj[0].triangles = NULL;
     obj[0].isVisible = 1;
     obj[0].hasCollision = 0;
@@ -537,7 +565,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
 
     ((ToyFieldObj*)&obj[1])->slot = count + 1;
     ((ToyFieldObj*)&obj[1])->type = TOY_TYPE_BASE_LIGHTS;
-    obj[1].model = (StadiumModel*)&TOY_MODELS[27];
+    obj[1].model = (StadiumModel*)&TOY_MODELS[TOY_ACTOR_BASE_LIGHTS];
     obj[1].triangles = NULL;
     obj[1].isVisible = 1;
     obj[1].hasCollision = 0;
@@ -554,7 +582,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
 
     ((ToyFieldObj*)&obj[2])->slot = count + 2;
     ((ToyFieldObj*)&obj[2])->type = TOY_TYPE_ANIM_20_TO_340;
-    obj[2].model = (StadiumModel*)&TOY_MODELS[28];
+    obj[2].model = (StadiumModel*)&TOY_MODELS[TOY_ACTOR_ANIM_20_TO_340];
     obj[2].triangles = NULL;
     obj[2].isVisible = 1;
     obj[2].hasCollision = 0;
@@ -571,7 +599,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
 
     ((ToyFieldObj*)&obj[3])->slot = count + 3;
     ((ToyFieldObj*)&obj[3])->type = TOY_TYPE_ANIM_60_TO_420;
-    obj[3].model = (StadiumModel*)&TOY_MODELS[29];
+    obj[3].model = (StadiumModel*)&TOY_MODELS[TOY_ACTOR_ANIM_60_TO_420];
     obj[3].triangles = NULL;
     obj[3].isVisible = 1;
     obj[3].hasCollision = 0;
@@ -698,6 +726,8 @@ void toyField_buildBoundingBoxes(void) {
     memset(stadiumObjectCollision.hazardBoxes, 0, group);
     count = 0;
     for (group = 0; group < 10; group++) {
+        // BUG: reads element -1 of both arrays for the first box. Harmless: those are the ends of
+        // the zeroed boxObjectIndices and hazardBoxes.
         off = stadiumObjectCollision.boxObjectStarts[count] =
             stadiumObjectCollision.boxObjectStarts[count - 1] + stadiumObjectCollision.boxObjectCounts[count - 1];
         initBoundingBoxLimits();
@@ -737,7 +767,8 @@ void toyField_buildBoundingBoxes(void) {
             stadiumObjectCollision.boxObjectStarts[count - 1] + stadiumObjectCollision.boxObjectCounts[count - 1];
         initBoundingBoxLimits();
         for (j = 0; j < TOY_PROP_COUNT; j++) {
-            // BUG: tests the ground layout, not wallPanelTypes. Both hold group 1 here.
+            // BUG: this test and the next one read the ground panel with the same number, not the wall
+            // panel. Harmless with the tables above: both kinds are in group 1 and have collision.
             if (toyPlacements[j].group != group) {
                 continue;
             }
@@ -1086,6 +1117,7 @@ void toyField_writePanelColors(ToyFieldObj* obj) {
         break;
     case GX_RGB8:
     case GX_RGBX8:
+        // BUG: red belongs in the top byte (see toyField_unpackColor), so every component is one byte late.
         *(u32*)dst = obj->color[0] << 16;
         *(u32*)dst |= obj->color[1] << 8;
         *(u32*)dst |= obj->color[2];
@@ -1131,6 +1163,7 @@ void toyField_writePanelColors(ToyFieldObj* obj) {
         break;
     case GX_RGB8:
     case GX_RGBX8:
+        // BUG: every component is one byte late, as above.
         *(u32*)dst = obj->bodyColor[0] << 16;
         *(u32*)dst |= obj->bodyColor[1] << 8;
         *(u32*)dst |= obj->bodyColor[2];
@@ -1185,6 +1218,7 @@ void toyField_unpackColor(u8* out, u8 formatBits, void* src) {
         out[3] = 0xFF;
         break;
     case GX_RGBA6:
+        // BUG: reads two of the three bytes, so red is always 0 and the others are wrong.
         out[0] = (*(u16*)src & 0xFC0000) >> 16;
         out[1] = (*(u16*)src >> 10) & 0xFC;
         out[2] = (*(u16*)src >> 4) & 0xFC;

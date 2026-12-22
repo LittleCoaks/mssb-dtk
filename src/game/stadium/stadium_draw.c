@@ -16,6 +16,7 @@
 #include "Dolphin/mtx.h"
 #include "Dolphin/OS/OSCache.h"
 #include "C3/control.h"
+#include "C3/control/frustum.h"
 #include "C3/geoPalette.h"
 #include "game/animation/scene_effects.h"
 #include "game/animation/scene_fx.h"
@@ -29,6 +30,8 @@
 #include "main/graphics/File_0x8003a688.h"
 #include "main/text/text.h"
 #include "HugeAnimStruct.h"
+#include "main/graphics/screen_capture.h"
+#include "main/system/sub.h"
 #include "main/file/assets.h"
 
 static struct {
@@ -36,14 +39,11 @@ static struct {
     u8 _04[20];
 } crowdTextureSwapFunc;
 UNK_StadiumCollision g_StadiumDetails;
-extern u8 drawBufferIndex;
-extern void* getSceneMode(void);
-extern void GEOFreePaletteTextures(void* block);
+extern void* getSceneMode(void); // returns u8 in main/system/main.c, which gives different code here
+extern void GEOFreePaletteTextures(DODisplayDataPtr palette);
 static const GXColor fogBlack = {0, 0, 0, 0};
 extern void copyTextureRect(void* source, void* destination, s32 sourceX, s32 sourceY,
                        s32 width, s32 height, s32 destinationX, s32 destinationY);
-extern int checkObjectVisibility(int mode, void* box, MtxPtr matrix);
-extern void startScreenCaptureTask(void);
 extern void fn_8003AE5C(u8 mode);
 extern u32 GXGetTexObjHeight(GXTexObj* texture);
 #define STADIUM_EXTRA_VIEW_COUNT 0
@@ -138,6 +138,8 @@ typedef struct {
 GameFrameCounters FrameCountOfEntireGame = {0};
 // Indexed by miniGameStadiumIndicator * NUM_STADIUMS + StadiumID. The practice
 // variant only has a row for Mario Stadium.
+// BUG: the practice variant of any other stadium would read past the end of the table. The menus
+// set the practice variant together with Mario Stadium, so this doesn't happen in normal play.
 StadiumDrawSettings stadiumDrawSettings[15] = {
     { // Mario Stadium
         {{{170, 190, 210, GX_FOG_NONE}, 80.0f, 450.0f},
@@ -364,20 +366,6 @@ void (*queuedStadiumObjectDraw[2])(Mtx view, int flag, u32 pass) = { 0, 0 };
 #define STADIUM_ATLAS_CELLS_PER_PAGE (STADIUM_ATLAS_COLUMNS * STADIUM_ATLAS_COLUMNS)
 #define STADIUM_ATLAS_HALF_COLUMNS (STADIUM_ATLAS_COLUMNS * 2)
 
-typedef struct {
-    void* pixels;
-    u8 _04[4];
-    u16 height;
-    u16 width;
-    u8 _0C[0x20 - 0xC];
-} StadiumTextureBuffer;
-
-typedef struct {
-    u8 id;
-    u8 frame;
-    u8 timer;
-} StadiumTileAnimation;
-
 void loadStadiumFile_unused(void) {
     u8 stadium = g_d_GameSettings.StadiumID;
     u8 variant = g_d_GameSettings.miniGameStadiumIndicator;
@@ -479,13 +467,13 @@ void initStadiumFile(void* file) {
 void freeStadiumFile(void) {
     u8* bytes = (u8*)hugeAnimStruct.stadiumFileHeader;
     unregisterObjectByID(5);
-    GEOFreePaletteTextures(bytes + ((StadiumFileHeader*)bytes)->skyGeometry);
-    GEOFreePaletteTextures(bytes + ((StadiumFileHeader*)bytes)->stadiumGeometry);
+    GEOFreePaletteTextures((DODisplayDataPtr)(bytes + ((StadiumFileHeader*)bytes)->skyGeometry));
+    GEOFreePaletteTextures((DODisplayDataPtr)(bytes + ((StadiumFileHeader*)bytes)->stadiumGeometry));
     freeMemoryBlock(hugeAnimStruct.stadiumFileHeader);
 }
 
-static inline StadiumTileAnimation* getCrowdFan(StadiumCrowdAnim* animation, s32 index) {
-    return &((StadiumTileAnimation*)animation->fans)[index];
+static inline StadiumCrowdSeat* getCrowdFan(StadiumCrowdAnim* animation, s32 index) {
+    return &((StadiumCrowdSeat*)animation->fans)[index];
 }
 
 // .text:0x00005C68 size:0x1F8 mapped:0x80644CFC
@@ -512,25 +500,25 @@ void updateStadiumCrowdTextures(void* context) {
         }
         changed = 0;
         for (index = 0; index < animation->fanCount; index++) {
-            if (getCrowdFan(animation, index)->timer-- == 0) {
+            if (getCrowdFan(animation, index)->phase-- == 0) {
                 getCrowdFan(animation, index)->frame = (getCrowdFan(animation, index)->frame + 1) % animation->framesPerLoop;
                 dstY = (index / 8) * 64;
                 dstX = (index % 8) * 32;
                 frame = ((const u8*)animation->frameSequence)[getCrowdFan(animation, index)->frame];
                 if (pass != 0) {
-                    srcX = ((const u8(*)[2][2])animation->frameTiles)[getCrowdFan(animation, index)->id][frame][0] * 32;
-                    srcY = ((const u8(*)[2][2])animation->frameTiles)[getCrowdFan(animation, index)->id][frame][1] * 64;
+                    srcX = ((const u8(*)[2][2])animation->frameTiles)[getCrowdFan(animation, index)->type][frame][0] * 32;
+                    srcY = ((const u8(*)[2][2])animation->frameTiles)[getCrowdFan(animation, index)->type][frame][1] * 64;
                 } else {
-                    srcX = ((const u8(*)[4][2])animation->frameTiles)[getCrowdFan(animation, index)->id][frame][0] * 32;
-                    srcY = ((const u8(*)[4][2])animation->frameTiles)[getCrowdFan(animation, index)->id][frame][1] * 64;
+                    srcX = ((const u8(*)[4][2])animation->frameTiles)[getCrowdFan(animation, index)->type][frame][0] * 32;
+                    srcY = ((const u8(*)[4][2])animation->frameTiles)[getCrowdFan(animation, index)->type][frame][1] * 64;
                 }
                 copyTextureRect(animation->srcTexture, animation->dstTexture, srcX, srcY, 32, 64, dstX, dstY);
-                getCrowdFan(animation, index)->timer = animation->ticksPerFrame;
+                getCrowdFan(animation, index)->phase = animation->ticksPerFrame;
                 changed++;
             }
         }
         if (changed) {
-            StadiumTextureBuffer* destination = animation->dstTexture;
+            TextureBody* destination = animation->dstTexture;
 
             DCStoreRange(destination->pixels, destination->width * destination->height);
         }
@@ -671,8 +659,8 @@ void drawStadiumObjects(void) {
 // .text:0x00005518 size:0x164 mapped:0x806445AC
 void updateStadiumScoreboardTexture(void) {
     s16 offsets[7] = {0x49, 0x95, 0x1DB, 0x121, 0x1B2, 0xFB, 0};
-    StadiumTextureBuffer* textures = g_StadiumDetails._00;
-    StadiumTextureBuffer* scoreTexture = &textures[offsets[g_d_GameSettings.StadiumID]];
+    TextureBody* textures = g_StadiumDetails._00;
+    TextureBody* scoreTexture = &textures[offsets[g_d_GameSettings.StadiumID]];
     void* texture;
 
     setScoreboardOrtho();
@@ -781,7 +769,7 @@ void drawStadiumScoreDigits(GXTexObj* texture, s16 x, s16 y, s16 value, u8 digit
 
 // .text:0x00004A38 size:0x558 mapped:0x80643ACC
 void drawInningScores(u8 stadium) {
-    GXTexObj texture;
+    GXTexObj texture; // BUG: never given an image, so the digits are drawn from an uninitialised GXTexObj.
     GXColor colors[7][2] = {
         {{0x66, 0x66, 0x66, 0xFF}, {0, 0, 0, 0xFF}},
         {{0x66, 0x66, 0x66, 0xFF}, {0, 0, 0, 0xFF}},
@@ -823,7 +811,6 @@ void drawInningScores(u8 stadium) {
     s32 lastInning;
     s32 offset;
     u8 outline;
-    // BUG: texture is never given an image, so the digits are drawn from an uninitialised GXTexObj.
     s16* runs[2]; // runs[t][2 + 19 * t] is g_Scores.scores[t].byInning[inning - 1]
 
     GXInitTexObjLOD(&texture, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
@@ -982,7 +969,7 @@ void drawStadiumGlyph(GXTexObj* texture, s16 left, s16 top, s16 right, s16 botto
 // .text:0x00003EE8 size:0x3E4 mapped:0x80642F7C
 void drawStadiumTextureRect(void* textureRecord, s16 left, s16 top, s16 right, s16 bottom,
                   s16 textureX, s16 textureY, s16 textureWidth, s16 textureHeight) {
-    StadiumTextureBuffer* record = textureRecord;
+    TextureBody* record = textureRecord;
     GXTexObj texture;
     u16 height = record->height;
     u16 width = record->width;
@@ -1030,7 +1017,7 @@ void drawStadiumTextureRect(void* textureRecord, s16 left, s16 top, s16 right, s
 // .text:0x00003BE8 size:0x300 mapped:0x80642C7C
 void drawStadiumTextureRectFixed(void* textureRecord, s16 left, s16 top, s16 right, s16 bottom,
                   s16 textureX, s16 textureY, s16 textureWidth, s16 textureHeight) {
-    StadiumTextureBuffer* record = textureRecord;
+    TextureBody* record = textureRecord;
     GXTexObj texture;
     f32 x0 = left;
     f32 y0 = top;
@@ -1071,14 +1058,14 @@ void drawStadiumTextureRectFixed(void* textureRecord, s16 left, s16 top, s16 rig
 // .text:0x00003904 size:0x2E4 mapped:0x80642998
 void drawStadiumAtlasText(s16 x, s16 y, int textIndex, const GXColor* foreground,
                   const GXColor* background, u8 alternate) {
-    GXTexObj texture;
+    GXTexObj texture; // BUG: never given an image, as in drawInningScores.
     s16 column;
     s16 row;
     s16 cellWidth;
     s16 cellHeight;
     f32 drawWidth;
     f32 drawHeight;
-    u16 code; // BUG: texture is never given an image, as in drawInningScores.
+    u16 code;
     u16* text;
     s16 initialX;
 
