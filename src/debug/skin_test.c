@@ -232,11 +232,11 @@ void skinTest_loadModels(void) {
             || (char *)file[0] == "test/obj/skin/test06/model11.dat" || (char *)file[0] == "test/obj/skin/test07/model11.dat") {
             gSkinTestIsModel[scene->slot] = TRUE;
         }
-        hugeAnimStruct.poolObjects[scene->slot].modelData = ARAMTransfer(SkinTestModelFiles[scene->slot], 0, 0, 0);
+        hugeAnimStruct.poolObjects[scene->slot].modelData = ARAMTransfer(SkinTestModelFiles[scene->slot], 0, DISK_LOAD_DECOMPRESS, 0);
         currentDrawingItem->state++;
         break;
     case SKIN_LOAD_READ:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             scene->state = SKIN_LOAD_NEXT;
         }
         break;

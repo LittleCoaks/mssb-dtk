@@ -279,8 +279,8 @@ void debugMenu_update(void) {
 
 // .text:0x00001634 size:0x6C
 void debugLoadPropTexture(void) {
-    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-        ((TextureQuadScene *)currentDrawingItem)->file = ARAMTransfer(&StadiumPropFiles_debug[STADIUM_ID_YOHSI_PARK], 0, 0, 0);
+    if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
+        ((TextureQuadScene *)currentDrawingItem)->file = ARAMTransfer(&StadiumPropFiles_debug[STADIUM_ID_YOHSI_PARK], 0, DISK_LOAD_DECOMPRESS, 0);
         currentDrawingItem->func = debugWaitPropTexture;
     }
 }
@@ -289,7 +289,7 @@ void debugLoadPropTexture(void) {
 void debugWaitPropTexture(void) {
     TextureQuadScene *scene = (TextureQuadScene *)currentDrawingItem;
 
-    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
         scene->u.tex = (u8 *)scene->file + *scene->file;
         convertTextureHeader(scene->u.tex);
         currentDrawingItem->func = debugQueueTextureQuad;
@@ -571,7 +571,7 @@ void debugMenu_startCharacterPreload(void) {
 
 // .text:0x00000568 size:0x24
 void debugMenu_waitCharacterPreload(void) {
-    if (currentDrawingItem->state == 1) {
+    if (currentDrawingItem->state == SCENE_STATE_DONE) {
         currentDrawingItem->func = debugMenu_update;
     }
 }
@@ -591,12 +591,12 @@ void debugMenu_preloadCharacterFiles(void) {
         break;
     case PRELOAD_WAIT_BUTTON:
         if (g_PadInput[0].rep & INPUT_BUTTON_A) {
-            scene->file = ARAMTransfer(&CharacterFiles[scene->u.index], 0, 0, 0);
+            scene->file = ARAMTransfer(&CharacterFiles[scene->u.index], 0, DISK_LOAD_DECOMPRESS, 0);
             currentDrawingItem->state++;
         }
         break;
     case PRELOAD_READ:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             switch (scene->u.index % CHARACTER_FILE_COUNT) {
             case 0:
                 loadPackedFile((PackedModelFile *)scene->file);
@@ -628,7 +628,7 @@ void debugMenu_preloadCharacterFiles(void) {
             if (g_PadInput[0].hold & INPUT_BUTTON_B) {
                 currentDrawingItem->state++;
             } else {
-                scene->file = ARAMTransfer(&CharacterFiles[++scene->u.index], 0, 0, 0);
+                scene->file = ARAMTransfer(&CharacterFiles[++scene->u.index], 0, DISK_LOAD_DECOMPRESS, 0);
             }
         }
         break;

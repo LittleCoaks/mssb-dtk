@@ -243,7 +243,7 @@ void aramWriteChunkCallback(u32 request)
 {
     if (g_DiskLoader.remaining == 0)
     {
-        g_DiskLoader.loadStatus.flags[0] = 3;
+        g_DiskLoader.loadStatus.flags[0] = DVD_READ_DONE;
     }
     else
     {

@@ -9,28 +9,12 @@
 // (docs/splits.md, 2026-11-21): the former File_0x800a8cbc.c (jukeboxQueueTrack) plus
 // jukeboxTryCmd ... jukeboxErrorStatusCallback, which have no C yet.
 
-/* Commands taken by jukeboxCmd (the public entry). */
-enum {
-    JUKEBOX_CMD_PLAY = 1,
-    JUKEBOX_CMD_PAUSE = 2,
-    JUKEBOX_CMD_STOP = 3,
-    JUKEBOX_CMD_NEXT = 4,
-    JUKEBOX_CMD_PREVIOUS = 5,
-};
-
 /* Transport commands of jukeboxSetTransport. */
 enum {
     JUKEBOX_TRANSPORT_STOP = 0,
     JUKEBOX_TRANSPORT_PLAY = 1,
     JUKEBOX_TRANSPORT_PAUSE = 2,
     JUKEBOX_TRANSPORT_PREPARE_PAUSED = 4,
-};
-
-/* What happens when a track ends (jukeboxMode). */
-enum {
-    JUKEBOX_MODE_STOP_AT_END,
-    JUKEBOX_MODE_LOOP_LIST,
-    JUKEBOX_MODE_REPEAT_TRACK,
 };
 
 enum {
@@ -274,7 +258,7 @@ s32 jukeboxRemoveTrack(JukeboxTrack* node) {
     BOOL enabled;
 
     if (node == jukeboxCurrentNode) {
-        return 2;
+        return JUKEBOX_RESULT_IS_CURRENT;
     }
     enabled = OSDisableInterrupts();
     DVDClose(&node->fileInfo);
@@ -282,7 +266,7 @@ s32 jukeboxRemoveTrack(JukeboxTrack* node) {
         jukeboxQueueHead = NULL;
         jukeboxQueueTail = NULL;
         OSRestoreInterrupts(enabled);
-        return 0;
+        return JUKEBOX_RESULT_OK;
     }
     if (node == jukeboxQueueHead) {
         next = node->next;
@@ -292,7 +276,7 @@ s32 jukeboxRemoveTrack(JukeboxTrack* node) {
             jukeboxQueueTail->next = jukeboxQueueHead;
         }
         OSRestoreInterrupts(enabled);
-        return 0;
+        return JUKEBOX_RESULT_OK;
     }
     if (node == jukeboxQueueTail) {
         prev = node->prev;
@@ -302,14 +286,14 @@ s32 jukeboxRemoveTrack(JukeboxTrack* node) {
             jukeboxQueueTail->next = jukeboxQueueHead;
         }
         OSRestoreInterrupts(enabled);
-        return 0;
+        return JUKEBOX_RESULT_OK;
     }
     if (node->prev != NULL && node->next != NULL) {
         node->prev->next = node->next;
         node->next->prev = node->prev;
     }
     OSRestoreInterrupts(enabled);
-    return 0;
+    return JUKEBOX_RESULT_OK;
 }
 
 s32 jukeboxQueueTrack(char** path, JukeboxTrack* node, u32 flags, JukeboxCallback callback, u32 checkQueued) {
@@ -321,7 +305,7 @@ s32 jukeboxQueueTrack(char** path, JukeboxTrack* node, u32 flags, JukeboxCallbac
     if ((checkQueued & 1) && jukeboxQueueHead != NULL) {
         for (it = jukeboxQueueHead; it != NULL; it = it->next) {
             if (it == node) {
-                return 0x100;
+                return JUKEBOX_RESULT_ALREADY_QUEUED;
             }
         }
     }
@@ -330,7 +314,7 @@ s32 jukeboxQueueTrack(char** path, JukeboxTrack* node, u32 flags, JukeboxCallbac
     savedEntryNum = g_DiskLoader.entryNum;
     g_DiskLoader.entryNum = ConvertPathToEntryNum(path);
     if (!openFileByEntryNum(path, &node->fileInfo)) {
-        return 1;
+        return JUKEBOX_RESULT_OPEN_FAILED;
     }
     g_DiskLoader.entryNum = savedEntryNum;
 
@@ -366,7 +350,7 @@ s32 jukeboxQueueTrack(char** path, JukeboxTrack* node, u32 flags, JukeboxCallbac
         jukeboxState = JUKEBOX_STATE_BUSY;
         DVDPrepareStreamAsync(&jukeboxCurrentNode->fileInfo, 0, 0, jukeboxPreparedCallback);
     }
-    return 0;
+    return JUKEBOX_RESULT_OK;
 }
 
 s32 jukeboxQueueTrackUnchecked(char** path, JukeboxTrack* node, u32 flags, JukeboxCallback callback) {
@@ -377,7 +361,7 @@ s32 jukeboxQueueTrackUnchecked(char** path, JukeboxTrack* node, u32 flags, Jukeb
     savedEntryNum = g_DiskLoader.entryNum;
     g_DiskLoader.entryNum = ConvertPathToEntryNum(path);
     if (!openFileByEntryNum(path, &node->fileInfo)) {
-        return 1;
+        return JUKEBOX_RESULT_OPEN_FAILED;
     }
     g_DiskLoader.entryNum = savedEntryNum;
 
@@ -413,7 +397,7 @@ s32 jukeboxQueueTrackUnchecked(char** path, JukeboxTrack* node, u32 flags, Jukeb
         jukeboxState = JUKEBOX_STATE_BUSY;
         DVDPrepareStreamAsync(&jukeboxCurrentNode->fileInfo, 0, 0, jukeboxPreparedCallback);
     }
-    return 0;
+    return JUKEBOX_RESULT_OK;
 }
 
 void jukeboxInit(void) {

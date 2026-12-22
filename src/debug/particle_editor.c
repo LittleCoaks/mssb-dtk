@@ -147,10 +147,10 @@ void particleEdit_loadTexture(void) {
     switch (item->state) {
     case 0:
         item->state++;
-        item->tex = ARAMTransfer(particleTexFileDescriptorDebug, 0, 0, 0);
+        item->tex = ARAMTransfer(particleTexFileDescriptorDebug, 0, DISK_LOAD_DECOMPRESS, 0);
         // fallthrough
     case 1:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             item->tex = (u8 *)item->tex + *(u32 *)item->tex;
             convertTextureHeader(item->tex);
             particleEdit_setTexture(item->tex);
@@ -212,7 +212,7 @@ void particleEdit_update(void) {
 // .text:0x00027E50 size:0x48
 void particleEdit_exit(void) {
     setMemoryStackLo((void *)g_System.heapLoAfterRel);
-    currentDrawingItem->currentDrawingItem->state = 1;
+    currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
     removeCurrentDrawingItem();
 }
 
@@ -281,7 +281,7 @@ void particleEdit_topMenu(void) {
         item->cursor = 0;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         setMemoryStackLo((void *)g_System.heapLoAfterRel);
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
     }
 }

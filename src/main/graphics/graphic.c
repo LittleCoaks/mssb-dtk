@@ -85,7 +85,7 @@ void initDrawCallbackList(DrawCallbackNode* first, s32 count) {
 
 void waitRetraceAndCopyDisp(void) {
     OSSleepThread(&g_Graphic.retraceQueue);
-    GXSetColorUpdate(TRUE);
+    GXSetColorUpdate(GX_TRUE);
     VIFlush();
     GXDrawDone();
     GXCopyDisp(g_Graphic.xfb, TRUE);

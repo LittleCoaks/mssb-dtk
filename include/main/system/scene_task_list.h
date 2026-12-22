@@ -27,6 +27,10 @@ typedef struct DrawingSceneStruct {
     /* 0x38 */ u32 unk_38[2];
 } DrawingSceneStruct; // size 0x40
 
+/* DrawingSceneStruct.state. A child task sets it when it has finished. Its parent or its own loop reads it and decides what to do;
+ * the task runner never reads it. */
+#define SCENE_STATE_DONE 1
+
 extern DrawingSceneStruct DSS_Head1[64];
 extern DrawingSceneStruct relLoaderNode;    // 0x80111300: the root node the REL loader state machine runs on
 extern DrawingSceneStruct *currentDrawingItem;

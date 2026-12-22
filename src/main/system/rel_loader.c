@@ -138,31 +138,31 @@ void handleLoadingProcess(void) {
         setMemoryStackRange((int)g_System.heapLo, (int)g_System.heapHi);
         initSoundHooksAndEffects();
         g_DiskLoader.entryNum = s32DataId;
-        screenTextArray.fontTextureFile = ARAMTransfer(&textFileTable[0], 0, 0, 0);
+        screenTextArray.fontTextureFile = ARAMTransfer(&textFileTable[0], 0, DISK_LOAD_DECOMPRESS, 0);
         node->loaderState = REL_LOADER_BUTTON_ICONS;
         break;
     case REL_LOADER_BUTTON_ICONS:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            screenTextArray.iconTextureFile = ARAMTransfer(&textFileTable[2], 0, 1, 0);
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
+            screenTextArray.iconTextureFile = ARAMTransfer(&textFileTable[2], 0, DISK_LOAD_RAW, 0);
             node->loaderState = REL_LOADER_TEXT_BANK;
         }
         break;
     case REL_LOADER_TEXT_BANK:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             initFontTextureBanks();
-            screenTextArray.textBanks[TEXT_BANK_MENUS] = ARAMTransfer(&textFileTable[1], 0, 1, 0);
+            screenTextArray.textBanks[TEXT_BANK_MENUS] = ARAMTransfer(&textFileTable[1], 0, DISK_LOAD_RAW, 0);
             node->loaderState = REL_LOADER_INIT_TEXT;
         }
         break;
     case REL_LOADER_INIT_TEXT:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_MENUS]);
             initTextRendering();
             node->loaderState = REL_LOADER_WAIT_TEXT;
         }
         break;
     case REL_LOADER_WAIT_TEXT:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             node->loaderState = REL_LOADER_PORTRAITS;
         }
         break;
@@ -225,13 +225,13 @@ void handleLoadingProcess(void) {
         g_d_GameSettings._06 = 1;
         setMemoryStackLo((void*)g_System.heapLo);
         g_DiskLoader.entryNum = s32ProgId;
-        node->module = (OSModuleHeader*)ARAMTransfer(&relFileTable[REL_FILE_MENU], 0, 0, 0);
+        node->module = (OSModuleHeader*)ARAMTransfer(&relFileTable[REL_FILE_MENU], 0, DISK_LOAD_DECOMPRESS, 0);
         node->moduleSize = relFileTable[REL_FILE_MENU]._4 & FILE_SIZE_MASK;
         OSReport("Load dll. (%d) at %x\n", 0, node->module);
         node->loaderState = REL_LOADER_LINK_MENU;
         break;
     case REL_LOADER_LINK_MENU:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             module = node->module;
             g_DiskLoader.entryNum = s32DataId;
             OSLink(&module->info, _OSAllocFromHeap(0x20, module->bssSize));
@@ -263,14 +263,14 @@ void handleLoadingProcess(void) {
         setMemoryStackLo((void*)g_System.heapLo);
         g_DiskLoader.entryNum = s32ProgId;
         entry = &relFileTable[REL_FILE_GAME];
-        node->module = (OSModuleHeader*)ARAMTransfer(entry, 0, 0, 0);
+        node->module = (OSModuleHeader*)ARAMTransfer(entry, 0, DISK_LOAD_DECOMPRESS, 0);
         node->moduleSize = entry->_4 & FILE_SIZE_MASK;
         OSReport("Load dll. (%d) at %x\n", 1, node->module);
         node->loaderState = REL_LOADER_LINK_GAME;
         g_System.matchExitCode = 0;
         break;
     case REL_LOADER_LINK_GAME:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             module = node->module;
             g_DiskLoader.entryNum = s32DataId;
             OSLink(&module->info, _OSAllocFromHeap(0x20, module->bssSize));
@@ -290,7 +290,7 @@ void handleLoadingProcess(void) {
         node->loaderState = REL_LOADER_RUN_GAME;
         /* fall through */
     case REL_LOADER_RUN_GAME:
-        if (g_System.matchExitCode != 0 && jukeboxTryCmd(3)) {
+        if (g_System.matchExitCode != 0 && jukeboxTryCmd(JUKEBOX_CMD_STOP)) {
             jukeboxRemoveTrack(jukeboxGetCurrent());
             popAllButCommonSoundGroup();
             resetAllDrawingStructs();

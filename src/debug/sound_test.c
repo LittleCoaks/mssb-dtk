@@ -439,7 +439,7 @@ static u8 gUnused2FD8;
 
 // .text:0x0000C2A4 size:0x38
 void sndTestExit(void) {
-    currentDrawingItem->currentDrawingItem->state = 1;
+    currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
     removeCurrentDrawingItem();
 }
 
@@ -464,7 +464,7 @@ void sndTestLoadVoice(void) {
     }
     case 1:
         if (cur->state != 0) {
-            if (gVoiceGroup != 0x11) {
+            if (gVoiceGroup != (s32)ARRAY_COUNT(gVoiceFxIds) - 1) {
                 gVoiceGroup++;
                 gVoiceState = 0;
             } else {
@@ -549,7 +549,7 @@ void sndTestLoadVoice2(void) {
     }
     case 1:
         if (cur->state != 0) {
-            if (gVoice2Group != 0x1F) {
+            if (gVoice2Group != (s32)ARRAY_COUNT(gVoiceGroupIds) - 1) {
                 gVoice2Group++;
                 gVoice2State = 0;
             } else {
@@ -1256,11 +1256,11 @@ void sndTestAudioLoaderTask(void) {
     switch (task->state) {
     case AUDIO_LOAD_READ:
         audioFileDescriptors.files[task->fileIndex] =
-            ARAMTransfer(&audioFileTable_debug[task->fileIndex * 4], 0, 1, 0);
+            ARAMTransfer(&audioFileTable_debug[task->fileIndex * 4], 0, DISK_LOAD_RAW, 0);
         task->state = AUDIO_LOAD_WAIT;
         break;
     case AUDIO_LOAD_WAIT:
-        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
             break;
         }
         relocateAudioGroupHeader(audioFileDescriptors.files[task->fileIndex]);

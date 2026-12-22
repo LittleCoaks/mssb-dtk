@@ -24,6 +24,11 @@
 #include "debug/stadium_viewer/collision_draw.h"
 #include "main/file/dvdsys.h"
 
+/* Three entries per stadium in the stadium file table: the game, minigame and practice versions. */
+#define STADIUM_VARIANT_COUNT 3
+/* The three colour lights of the viewer. */
+#define STADIUM_LIGHT_COUNT 3
+
 typedef struct StadiumFog {
     /*0x0*/ GXColor color; // a holds the GXFogType
     /*0x4*/ f32 nearZ;
@@ -68,6 +73,21 @@ enum {
     FOG_ROW_NEAR,
     FOG_ROW_FAR,
     FOG_ROW_COUNT,
+};
+
+/* gHiddenActorsReset: what stadiumView_drawActors does with gHiddenActors before it draws. */
+enum HIDDEN_ACTORS_RESET {
+    HIDDEN_ACTORS_RESET_NONE,
+    HIDDEN_ACTORS_RESET_SHOW_ALL,
+    HIDDEN_ACTORS_RESET_HIDE_ALL,
+};
+
+/* StadiumViewScene.state: the stadium browser and its load. */
+enum STADIUM_SELECT_STATE {
+    STADIUM_SELECT_INIT,
+    STADIUM_SELECT_BROWSE,
+    STADIUM_SELECT_START_LOAD,
+    STADIUM_SELECT_WAIT_LOAD,
 };
 
 extern void readGXPerfMetrics(void);
@@ -242,7 +262,7 @@ static StadiumViewParams gStadiumFogParams[15] = {
         {0x37F403C5, 0x00000000, 0x08800000},
     },
 };
-static void *gStadiumViewLights[3] = {NULL, NULL, NULL};
+static void *gStadiumViewLights[STADIUM_LIGHT_COUNT] = {NULL, NULL, NULL};
 static s32 gEnvMapSize = 0x40;
 static GXColor gStadiumViewClearColor = {0xFF, 0x80, 0x80, 0x00};
 static u8 gPerfOverlayEnabled = 1;
@@ -252,9 +272,9 @@ static DrawCallbackNode gStadiumFogResetDraw[3] = {{0, stadiumView_resetFog}, {0
 static DrawCallbackNode gStadiumFogDraw[2] = {{0, stadiumView_applyFog}, {0, stadiumView_applyFog}};
 static DrawCallbackNode gPerfMetricsDraw[2] = {{0, stadiumView_readPerfMetrics}, {0, stadiumView_readPerfMetrics}};
 static GXCullMode gStadiumCullMode = GX_CULL_BACK;
-static u8 gHiddenActorsReset = 1;
-static s32 gStadiumCount = 7;
-static u32 StadiumFiles_stadiumViewer[NUM_STADIUMS * 3 * 4] = {
+static u8 gHiddenActorsReset = HIDDEN_ACTORS_RESET_SHOW_ALL;
+static s32 gStadiumCount = NUM_STADIUMS;
+static u32 StadiumFiles_stadiumViewer[NUM_STADIUMS * STADIUM_VARIANT_COUNT * 4] = {
     ASSET_STADIUM_MARIO_STADIUM,
     ASSET_STADIUM_MARIO_STADIUM_MINIGAME,
     ASSET_STADIUM_MARIO_STADIUM_PRACTICE,
@@ -562,7 +582,7 @@ void stadiumView_readPerfMetrics(void) {
 // .text:0x000077EC size:0x5C
 void stadiumView_drawStadium(StadiumDrawNode *node) {
     GXSetCullMode(gStadiumCullMode);
-    stadiumView_drawActors(node, 3, gStadiumViewLights[0], gStadiumViewLights[1], gStadiumViewLights[2]);
+    stadiumView_drawActors(node, STADIUM_LIGHT_COUNT, gStadiumViewLights[0], gStadiumViewLights[1], gStadiumViewLights[2]);
 }
 
 // The corners of the object's box: unk54..unk68 are min x, max x, min y, max y, min z, max z.
@@ -608,12 +628,12 @@ void stadiumView_drawActors(void *node, u8 lightCount, ...) {
 
     set = ((StadiumDrawNode *)node)->model;
     palette = (DODisplayDataPtr)set->header.geoPaletteName; // a pointer after haveActLayoutPointToGeoHeader
-    if (gHiddenActorsReset == 1) {
+    if (gHiddenActorsReset == HIDDEN_ACTORS_RESET_SHOW_ALL) {
         memset(gHiddenActors, 0, sizeof(gHiddenActors));
-        gHiddenActorsReset = 0;
-    } else if (gHiddenActorsReset == 2) {
+        gHiddenActorsReset = HIDDEN_ACTORS_RESET_NONE;
+    } else if (gHiddenActorsReset == HIDDEN_ACTORS_RESET_HIDE_ALL) {
         memset(gHiddenActors, 1, sizeof(gHiddenActors));
-        gHiddenActorsReset = 0;
+        gHiddenActorsReset = HIDDEN_ACTORS_RESET_NONE;
     }
 
     end = set->header.totalBones;
@@ -802,7 +822,7 @@ void stadiumView_update(void) {
                         gStadiumView.toolRunning = 1;
                         gStadiumView.menuOpen = 0;
                         break;
-                    case 4:
+                    case STADIUM_TOOL_UNUSED_TOGGLE:
                         gStadiumView._234 ^= 1;
                         break;
                     case STADIUM_TOOL_PERF_COUNTERS:
@@ -841,7 +861,7 @@ void stadiumView_selectStadium(void) {
     StadiumViewScene *item = (StadiumViewScene *)currentDrawingItem;
 
     switch (item->state) {
-        case 0:
+        case STADIUM_SELECT_INIT:
             setLITLightPtr(NULL);
             stadiumView_initEnvMapTexture(&gEnvMapTexObj, gEnvMapTexture, gEnvMapSize, gEnvMapSize);
             DOSetTevStageCallback(stadiumView_setupEnvMapTev);
@@ -869,9 +889,9 @@ void stadiumView_selectStadium(void) {
                 LITInitColor(gStadiumViewLights[2], colors[2]);
             }
 
-            item->state = 1;
+            item->state = STADIUM_SELECT_BROWSE;
         /* fallthrough */
-        case 1:
+        case STADIUM_SELECT_BROWSE:
             switch (g_PadInput[0].rep) {
                 case INPUT_BUTTON_UP:
                     if (--gStadiumView.stadium < 0) {
@@ -884,29 +904,29 @@ void stadiumView_selectStadium(void) {
                     }
                     break;
                 case INPUT_BUTTON_B:
-                    if (++gStadiumView.variant > 2) {
+                    if (++gStadiumView.variant > STADIUM_VARIANT_COUNT - 1) {
                         gStadiumView.variant = 0;
                     }
                     break;
                 case INPUT_BUTTON_A:
-                    item->state = 2;
+                    item->state = STADIUM_SELECT_START_LOAD;
                     break;
                 case INPUT_BUTTON_START:
                     DOSetTevStageCallback(NULL);
-                    item->parent->state = 1;
+                    item->parent->state = SCENE_STATE_DONE;
                     break;
             }
             break;
 
-        case 2:
-            item->index = gStadiumView.stadium * 3 + gStadiumView.variant;
-            item->file = ARAMTransfer(&StadiumFiles_stadiumViewer[item->index * 4], 0, 0, 0);
-            item->state = 3;
+        case STADIUM_SELECT_START_LOAD:
+            item->index = gStadiumView.stadium * STADIUM_VARIANT_COUNT + gStadiumView.variant;
+            item->file = ARAMTransfer(&StadiumFiles_stadiumViewer[item->index * 4], 0, DISK_LOAD_DECOMPRESS, 0);
+            item->state = STADIUM_SELECT_WAIT_LOAD;
             gStadiumFog = &gStadiumFogParams[gStadiumView.stadium].fog[gStadiumView.variant];
             break;
 
-        case 3:
-            if (g_DiskLoader.loadStatus.bytes[1] != 1) {
+        case STADIUM_SELECT_WAIT_LOAD:
+            if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
                 break;
             }
             stadiumView_relocateStadium(item->file);
@@ -1350,7 +1370,7 @@ void fn_1_5540(void) {
 // .text:0x000054E0 size:0x60
 void stadiumView_transformLights(MtxPtr view) {
     s32 i;
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < STADIUM_LIGHT_COUNT; i++) {
         LITXForm(gStadiumViewLights[i], view);
     }
 }
