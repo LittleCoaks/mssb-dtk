@@ -1427,9 +1427,9 @@ void practicePauseMenuControl(void) {
     int menuLength = 5;
 
     if (pauseControl.optionSet == PRACTICE_OPTION_SET_PAUSE_FREEPLAY) {
-        menuLength = 5;
+        menuLength = PRACTICE_PAUSE_FREEPLAY_QUIT + 1;
     } else if (pauseControl.optionSet == PRACTICE_OPTION_SET_PAUSE_LAST_LEVEL) {
-        menuLength = 4;
+        menuLength = PRACTICE_PAUSE_LAST_LEVEL_QUIT + 1;
     }
     if (input->newButtonInput & INPUT_BUTTON_START) {
         sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, 0);

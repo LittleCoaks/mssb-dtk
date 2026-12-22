@@ -3,7 +3,8 @@
 
 #include "mssbTypes.h"
 
-// Frame of a team's port icon when the team is CPU-controlled. The port icon frames come before it.
+// Frame of a team's port icon when the team is CPU-controlled. The port icon frames come before it: one per
+// controller port, so the offset is PAD_MAX_CONTROLLERS (4).
 #define TEAM_PORT_ICON_CPU_FRAME_OFFSET 4
 
 typedef struct PauseOptionLayout {
