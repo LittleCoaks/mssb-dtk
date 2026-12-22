@@ -27,7 +27,7 @@ void initGameSettingsScreenState(void) {
         gameSettings.prevValue[GAME_SETTING_STAR_SKILLS] = 1;
         gameSettings.prevValue[GAME_SETTING_INNINGS] = 2;
         gameSettings.prevValue[GAME_SETTING_MERCY] = 0;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
             gameSettings.control[i][CONTROL_OPTION_EASY_BATTING] = FALSE;
             gameSettings.control[i][CONTROL_OPTION_AUTO_FIELDING] = FALSE;
             gameSettings.control[i][CONTROL_OPTION_AUTO_RUNNING] = FALSE;
@@ -103,8 +103,8 @@ void initGameSettingsScreenState(void) {
     }
 
     if (g_d_GameSettings._06 == 2) {
-        gameSettings.page = 1;
-        for (i = 0; i < 4; i++) {
+        gameSettings.page = GAME_SETTINGS_PAGE_CONTROLS;
+        for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
             gameSettings.prevCursor[i] = 0;
             gameSettings.cursor[i] = 0;
         }
@@ -112,7 +112,7 @@ void initGameSettingsScreenState(void) {
     } else {
         gameSettings.prevCursor[0] = 0;
         gameSettings.cursor[0] = 0;
-        gameSettings.page = 0;
+        gameSettings.page = GAME_SETTINGS_PAGE_SETTINGS;
         gameSettings.step = 1;
     }
 }

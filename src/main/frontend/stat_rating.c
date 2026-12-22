@@ -13,6 +13,9 @@
 #define GRAND_PRIX_PARTS (MINIGAME_COUNT + 2) // the mini-games, the place and the total
 #define PART_CAP 999
 #define SUM_CAP 9999
+// The indexes of the place and the total in parts[] (after the six mini-game parts).
+#define GRAND_PRIX_PART_PLACE 6
+#define GRAND_PRIX_PART_TOTAL 7
 
 f32 minigameScoreFactors[6] = { 0.29f, 3.3f, 0.3f, 20.0f, 9.1f, 8.3f };
 s16 grandPrixRankThresholds[8] = { 7000, 6500, 6000, 5500, 5000, 4000, 0, 0 };
@@ -59,8 +62,8 @@ static inline int sumParts(s16* parts) {
         total += *p;
         p++;
     } while (i < MINIGAME_COUNT);
-    total += parts[6];
-    total += parts[7];
+    total += parts[GRAND_PRIX_PART_PLACE];
+    total += parts[GRAND_PRIX_PART_TOTAL];
     if ((s16)total > SUM_CAP) {
         total = SUM_CAP;
     }
@@ -83,12 +86,12 @@ static inline void fillParts(s16* parts, MiniGrandPrixScoreInput* input) {
     if (place > PART_CAP) {
         place = PART_CAP;
     }
-    parts[6] = place;
+    parts[GRAND_PRIX_PART_PLACE] = place;
     total = input->extra * grandPrixTotalFactor[0];
     if (total > PART_CAP) {
         total = PART_CAP;
     }
-    parts[7] = total;
+    parts[GRAND_PRIX_PART_TOTAL] = total;
 }
 
 int calcGrandPrixTotal(MiniGrandPrixScoreInput* input) {
@@ -109,8 +112,8 @@ int sumGrandPrixPoints(s16* parts) {
         total += *p;
         p++;
     } while (i < MINIGAME_COUNT);
-    total += parts[6];
-    total += parts[7];
+    total += parts[GRAND_PRIX_PART_PLACE];
+    total += parts[GRAND_PRIX_PART_TOTAL];
     if ((s16)total > SUM_CAP) {
         total = SUM_CAP;
     }
@@ -134,12 +137,12 @@ void calcGrandPrixPoints(s16* parts, MiniGrandPrixScoreInput* input) {
     if (place > PART_CAP) {
         place = PART_CAP;
     }
-    parts[6] = place;
+    parts[GRAND_PRIX_PART_PLACE] = place;
     total = input->extra * grandPrixTotalFactor[0];
     if (total > PART_CAP) {
         total = PART_CAP;
     }
-    parts[7] = total;
+    parts[GRAND_PRIX_PART_TOTAL] = total;
 }
 
 // No scores, the mini-games in order and last place.
