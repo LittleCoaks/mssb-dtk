@@ -397,7 +397,7 @@ void dictionary_debugMenuTask(void) {
                 if (menuWork->debugMenuCursor == i) {
                     if (ACTIVE_BUTTONS & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         menuWork->debugCameraActive = 1;
-                        menuWork->debugCameraKind = 0;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_CAMERA;
                         menuWork->cameraMode = MENU_CAM_MODE_DEBUG_FREE_LOOK;
                         dictionaryDebugDrawEnabled[0] = 1;
                         item->phase = DICTIONARY_DEBUG_PHASE_CAMERA;
@@ -421,7 +421,7 @@ void dictionary_debugMenuTask(void) {
 
                     if (buttons & INPUT_BUTTON_B) {
                         menuWork->debugCameraActive = 0;
-                        menuWork->debugCameraKind = 0;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_CAMERA;
                         menuWork->debugSubMenuCursor = 0;
                         menuWork->cameraMode = MENU_CAM_MODE_PRESET;
                         item->phase = DICTIONARY_DEBUG_PHASE_MENU;
