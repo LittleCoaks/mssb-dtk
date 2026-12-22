@@ -7245,7 +7245,7 @@ void challengeBoard_setup(void) {
     case CHALLENGE_SCENE_NEW:
         challengeState->inProgress = 1;
         break;
-    case 1:
+    case CHALLENGE_SCENE_CONTINUE:
     case 2:
         break;
     }
@@ -7652,10 +7652,10 @@ void challenge_boardMain(void) {
         GXSetCopyClear(challengeBlackClearColor, 0xFFFFFF);
         switch (SCENE_MODE) {
         case CHALLENGE_SCENE_NEW:
-        case 1:
+        case CHALLENGE_SCENE_CONTINUE:
         case 2:
         case 7:
-        case 8:
+        case CHALLENGE_SCENE_SAVE:
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             break;
         case CHALLENGE_SCENE_MATCH:
@@ -7711,7 +7711,7 @@ void challenge_boardMain(void) {
                     SCENE_STATE = BOARD_IDLE;
                 }
                 break;
-            case 1:
+            case CHALLENGE_SCENE_CONTINUE:
                 SCENE_STATE = BOARD_IDLE;
                 break;
             case 2:
@@ -7747,7 +7747,7 @@ void challenge_boardMain(void) {
             case 7:
                 SCENE_STATE = BOARD_IDLE;
                 break;
-            case 8:
+            case CHALLENGE_SCENE_SAVE:
                 SCENE_STATE = BOARD_IDLE;
                 break;
             }
@@ -8810,23 +8810,23 @@ void challenge_boardMain(void) {
 int challenge_captainFromCharID(u32 x) {
     int result = 0;
     switch (x) {
-        case 0:
-            result = 0;
+        case CHAR_ID_MARIO:
+            result = CHALLENGE_CAPTAIN_MARIO;
             break;
-        case 4:
-            result = 1;
+        case CHAR_ID_PEACH:
+            result = CHALLENGE_CAPTAIN_PEACH;
             break;
-        case 10:
-            result = 2;
+        case CHAR_ID_WARIO:
+            result = CHALLENGE_CAPTAIN_WARIO;
             break;
-        case 2:
-            result = 3;
+        case CHAR_ID_DK:
+            result = CHALLENGE_CAPTAIN_DK;
             break;
-        case 6:
-            result = 4;
+        case CHAR_ID_YOSHI:
+            result = CHALLENGE_CAPTAIN_YOSHI;
             break;
-        case 9:
-            result = 5;
+        case CHAR_ID_BOWSER:
+            result = CHALLENGE_CAPTAIN_BOWSER;
             break;
     }
     return result;
@@ -9221,11 +9221,11 @@ void challengeDebugMenu_task(void) {
                             challenge_addCoins(-1);
                         } else {
                             playMenuSound(0x37);
-                            challengeState->coins = 999;
+                            challengeState->coins = CHALLENGE_MAX_COINS;
                         }
                         largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][MAP_GROUP_HUD_COINS] = 1;
                     } else if (held & INPUT_BUTTON_RIGHT) {
-                        if (challengeState->coins < 999) {
+                        if (challengeState->coins < CHALLENGE_MAX_COINS) {
                             playMenuSound(0x37);
                             challenge_addCoins(1);
                         } else {
@@ -9238,7 +9238,7 @@ void challengeDebugMenu_task(void) {
                         challengeState->coins = 0;
                     } else if (held & INPUT_TRIGGER_R) {
                         playMenuSound(0x37);
-                        challengeState->coins = 999;
+                        challengeState->coins = CHALLENGE_MAX_COINS;
                     }
                 }
                 break;
@@ -9256,10 +9256,10 @@ void challengeDebugMenu_task(void) {
                         if (menuWork->debugCoinsToAdd > 0) {
                             menuWork->debugCoinsToAdd--;
                         } else {
-                            menuWork->debugCoinsToAdd = 999;
+                            menuWork->debugCoinsToAdd = CHALLENGE_MAX_COINS;
                         }
                     } else if (held & INPUT_BUTTON_RIGHT) {
-                        if (menuWork->debugCoinsToAdd < 999) {
+                        if (menuWork->debugCoinsToAdd < CHALLENGE_MAX_COINS) {
                             menuWork->debugCoinsToAdd = menuWork->debugCoinsToAdd + 1;
                         } else {
                             menuWork->debugCoinsToAdd = 0;
@@ -9267,7 +9267,7 @@ void challengeDebugMenu_task(void) {
                     } else if (held & INPUT_TRIGGER_L) {
                         menuWork->debugCoinsToAdd = 0;
                     } else if (held & INPUT_TRIGGER_R) {
-                        menuWork->debugCoinsToAdd = 999;
+                        menuWork->debugCoinsToAdd = CHALLENGE_MAX_COINS;
                     }
                     if (PAD.rep & INPUT_BUTTON_A) {
                         if (menuWork->coinCounterRunning == 0) {
@@ -9289,10 +9289,10 @@ void challengeDebugMenu_task(void) {
                         if (menuWork->debugCoinsToAdd > 0) {
                             menuWork->debugCoinsToAdd--;
                         } else {
-                            menuWork->debugCoinsToAdd = 999;
+                            menuWork->debugCoinsToAdd = CHALLENGE_MAX_COINS;
                         }
                     } else if (held & INPUT_BUTTON_RIGHT) {
-                        if (menuWork->debugCoinsToAdd < 999) {
+                        if (menuWork->debugCoinsToAdd < CHALLENGE_MAX_COINS) {
                             menuWork->debugCoinsToSubtract = menuWork->debugCoinsToSubtract + 1;
                         } else {
                             menuWork->debugCoinsToSubtract = 0;
@@ -9300,7 +9300,7 @@ void challengeDebugMenu_task(void) {
                     } else if (held & INPUT_TRIGGER_L) {
                         menuWork->debugCoinsToSubtract = 0;
                     } else if (held & INPUT_TRIGGER_R) {
-                        menuWork->debugCoinsToSubtract = 999;
+                        menuWork->debugCoinsToSubtract = CHALLENGE_MAX_COINS;
                     }
                     if (PAD.rep & INPUT_BUTTON_A) {
                         if (menuWork->coinCounterRunning == 0) {
