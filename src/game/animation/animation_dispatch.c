@@ -311,7 +311,7 @@ void updateFielderAndBatterAnimState(void) {
         return;
     }
 
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         ANIM_POOL(i)->_274 = 0;
     }
 
@@ -324,7 +324,7 @@ void updateFielderAndBatterAnimState(void) {
         }
     }
 
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         obj = ANIM_OBJ(i);
         if (ANIM_OBJ(i) != NULL && obj->displayState != 0) {
             time = 1.0f;
@@ -338,9 +338,9 @@ void updateFielderAndBatterAnimState(void) {
     }
 
     if (g_Stats.replayInd != 0 && g_Stats.playFrameCounter == 1) {
-        if (ANIM_OBJ(9) != NULL && g_Stats.batterAnimFramesLeft != 0) {
-            ANIM_OBJ(9)->framesLeft = g_Stats.batterAnimFramesLeft - 1;
-            ANIM_OBJ(9)->_70 = g_Stats.batterAnimFramesLeft - 1;
+        if (ANIM_OBJ(ACTOR_SLOT_BATTER) != NULL && g_Stats.batterAnimFramesLeft != 0) {
+            ANIM_OBJ(ACTOR_SLOT_BATTER)->framesLeft = g_Stats.batterAnimFramesLeft - 1;
+            ANIM_OBJ(ACTOR_SLOT_BATTER)->_70 = g_Stats.batterAnimFramesLeft - 1;
         }
     }
 
@@ -449,7 +449,7 @@ void updateFielderAndBatterAnimState(void) {
     }
 
     if (hugeAnimStruct._307D == 0) {
-        batterObj = ANIM_OBJ(9);
+        batterObj = ANIM_OBJ(ACTOR_SLOT_BATTER);
         if (g_d_GameSettings.minigamesEnabled) {
             batterObj = ANIM_POOL(g_Minigame.playerSlots.characterIndex[(s8)g_Minigame.rosterID]);
         }
@@ -517,7 +517,7 @@ void matchAnimations(void) {
             g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU && g_Practice.practiceMenuScreen == 6) {
             minigameIdleAnimations();
         } else {
-            for (i = 0; i < 13; i++) {
+            for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
                 AnimateCharacter(i, CHARACTER_ANIM_STAND, 1, 1, 0, 0, 0, 0);
             }
         }
@@ -617,8 +617,8 @@ void minigameIdleAnimations(void) {
         flag = 0;
         obj = ANIM_OBJ(i);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-            idx = 9;
-            obj = ANIM_OBJ(9);
+            idx = ACTOR_SLOT_BATTER;
+            obj = ANIM_OBJ(ACTOR_SLOT_BATTER);
         }
         if (obj != NULL) {
             if (g_Minigame.selectSlots[i].loadedHandedness == 0 || g_Minigame.selectSlots[i].loadedHandedness == 2) {

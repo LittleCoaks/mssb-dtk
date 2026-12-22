@@ -144,9 +144,9 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
         }
         g_pCutsceneState->visibleInd[slot] = 1;
         g_pCutsceneState->setupAppliedInd[slot] = 1;
-    } else if (slot <= 12) {
+    } else if (slot <= HUGE_ANIM_OBJECT_COUNT - 1) {
         obj = ANIM_OBJ(slot);
-        if (slot == 10) {
+        if (slot == ACTOR_SLOT_FIRST_RUNNER) {
             if (obj == NULL) {
                 return;
             }
@@ -159,7 +159,7 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
                 return;
             }
         }
-        runner = &g_Runners[slot - 9];
+        runner = &g_Runners[slot - ACTOR_SLOT_BATTER];
         if (entry->keepPosition == 0) {
             memcpy(runner, entry, 0xC);
             if (obj != NULL) {
@@ -175,7 +175,7 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
         }
         g_pCutsceneState->visibleInd[slot] = 1;
         g_pCutsceneState->setupAppliedInd[slot] = 1;
-        if (slot == 9) {
+        if (slot == ACTOR_SLOT_BATTER) {
             if (g_pCutsceneState->kind == CUTSCENE_KIND_STAR_CHANCE_VS || g_pCutsceneState->kind == CUTSCENE_KIND_1) {
                 if (g_Batter.batterHand == BATTING_HAND_LEFT) {
                     animFlag = 0;
