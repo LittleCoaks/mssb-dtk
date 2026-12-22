@@ -40,21 +40,21 @@ extern void fn_8004F964(void);
 
 /* This unit's copy of the debug-menu text and tables (the same values as
  * DebugMenuText in menus/debug_menu_text.h). Kept as separate arrays, as in
- * text_744C8.c, because the code below indexes lbl_2_data_2AF08 on its own. */
-static char lbl_2_data_2AC60[2][0x20] = { "BAT FIRST", "BAT LAST" };
-static char lbl_2_data_2ACA0[2][0x20] = { "FL", "PC" };
-static char lbl_2_data_2ACE0[4][4] = { "RR", "RL", "LR", "LL" };
-static char lbl_2_data_2ACF0[2][0x20] = { "OFF", "ON" };
-static char lbl_2_data_2AD30[5][0x20] = {
+ * text_744C8.c, because the code below indexes captainIconIndexes_captainSelectOverlay on its own. */
+static char debugBatOrder_captainSelectOverlay[2][0x20] = { "BAT FIRST", "BAT LAST" };
+static char debugFlPc_captainSelectOverlay[2][0x20] = { "FL", "PC" };
+static char debugHands_captainSelectOverlay[4][4] = { "RR", "RL", "LR", "LL" };
+static char debugOffOn_captainSelectOverlay[2][0x20] = { "OFF", "ON" };
+static char debugMenuItems_captainSelectOverlay[5][0x20] = {
     "SELECT DEBUG MENU", "HIDE CHARA SET", "STAR PLAYER SET", "KOOPA STA FLAG SET", "CHALLE LEVEL FREE SET",
 };
-static char lbl_2_data_2ADD0[8][0x20] = {
+static char debugPortLabels_captainSelectOverlay[8][0x20] = {
     "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>",
 };
-static u32 lbl_2_data_2AED0[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
-static s16 lbl_2_data_2AEF0[12] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
-static u8 lbl_2_data_2AF08[12] = { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 };
-static u8 lbl_2_data_2AF14[16] = { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 };
+static u32 debugColors_captainSelectOverlay[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
+static s16 captainCharIDs_captainSelectOverlay[12] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
+static u8 captainIconIndexes_captainSelectOverlay[12] = { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 };
+static u8 captainStarIconFrames_captainSelectOverlay[16] = { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 };
 /* Unreferenced; an identical copy is in teamselect.c. */
 static u8 lbl_2_data_2AF24[40] = {
     2, 5, 4, 3, 8, 3, 4, 5, 2, 6, 0, 1, 8, 6, 7, 1, 2, 0, 7, 4,
@@ -125,20 +125,20 @@ void captainSelect_updateOverlay(void) {
 
     switch (lbl_803CBBC4[0]) {
     case 1:
-        fn_2_72E54(scene);
-        fn_2_72DDC(scene);
+        captainSelect_startOverlayShowAnim(scene);
+        captainSelect_endOverlayShowAnim(scene);
         break;
     case 2:
-        fn_2_72D60(scene);
-        fn_2_72CB4(scene);
+        captainSelect_startOverlayHideAnim(scene);
+        captainSelect_endOverlayHideAnim(scene);
         break;
     case 3:
-        fn_2_72A88(scene);
-        fn_2_72A58();
+        captainSelect_startOverlayCaptainChangeAnim(scene);
+        captainSelect_endOverlayCaptainChangeAnim();
         break;
     case 71:
-        fn_2_728C0(scene);
-        fn_2_72814(scene);
+        captainSelect_startOverlayExitAnim(scene);
+        captainSelect_endOverlayExitAnim(scene);
         break;
     }
     if (lbl_803CBCD8[5]) {
@@ -149,7 +149,7 @@ void captainSelect_updateOverlay(void) {
 }
 
 // .text:0x0007302C size:0x60
-s32 fn_2_7302C(void) {
+s32 captainSelect_getChallengeCaptainIndex(void) {
     s32 i;
 
     for (i = 0; i < (superstarUnlocked[0xF4] ? 6 : 5); i++) {
@@ -165,7 +165,7 @@ void fn_2_73028(void) {
 }
 
 // .text:0x00072E54 size:0x1D4
-void fn_2_72E54(MenuScene *scene) {
+void captainSelect_startOverlayShowAnim(MenuScene *scene) {
     s32 found = -1;
     s32 i;
 
@@ -180,7 +180,7 @@ void fn_2_72E54(MenuScene *scene) {
                 break;
             }
         }
-        SCENE_RECORD(scene, 2)->frame = lbl_2_data_2AF08[found] << 18;
+        SCENE_RECORD(scene, 2)->frame = captainIconIndexes_captainSelectOverlay[found] << 18;
         for (i = 0; i < 6; i++) {
             if (captainIDOrderedOnCapSS[i] == mapCaptainCursorPositionToCharID[menuCursors[4]]) {
                 break;
@@ -192,7 +192,7 @@ void fn_2_72E54(MenuScene *scene) {
 }
 
 // .text:0x00072DDC size:0x78
-void fn_2_72DDC(MenuScene *scene) {
+void captainSelect_endOverlayShowAnim(MenuScene *scene) {
     if (selectionFlagIs(3, 1)) {
         if ((maybeCheckAndResetGrapicsElement(scene, 0, 25) ? TRUE : FALSE) == TRUE) {
             lbl_803CBBC4[3] = 0;
@@ -203,7 +203,7 @@ void fn_2_72DDC(MenuScene *scene) {
 }
 
 // .text:0x00072D60 size:0x7C
-void fn_2_72D60(MenuScene *scene) {
+void captainSelect_startOverlayHideAnim(MenuScene *scene) {
     if (selectionFlagIs(2, 0)) {
         SCENE_RECORD(scene, 0)->frame = 25 << 16;
         SCENE_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
@@ -215,7 +215,7 @@ void fn_2_72D60(MenuScene *scene) {
 }
 
 // .text:0x00072CB4 size:0xAC
-void fn_2_72CB4(MenuScene *scene) {
+void captainSelect_endOverlayHideAnim(MenuScene *scene) {
     if (selectionFlagIs(3, 1)) {
         s32 ready = isAnimationDone(scene, 0, 0);
 
@@ -230,7 +230,7 @@ void fn_2_72CB4(MenuScene *scene) {
 }
 
 // .text:0x00072A88 size:0x22C
-void fn_2_72A88(MenuScene *scene) {
+void captainSelect_startOverlayCaptainChangeAnim(MenuScene *scene) {
     s32 found = -1;
     s32 i;
 
@@ -241,8 +241,8 @@ void fn_2_72A88(MenuScene *scene) {
                 break;
             }
         }
-        SCENE_RECORD(scene, 2)->frame = lbl_2_data_2AF08[found] << 18;
-        SCENE_RECORD(scene, 3)->frame = lbl_2_data_2AF08[found] << 18;
+        SCENE_RECORD(scene, 2)->frame = captainIconIndexes_captainSelectOverlay[found] << 18;
+        SCENE_RECORD(scene, 3)->frame = captainIconIndexes_captainSelectOverlay[found] << 18;
         for (i = 0; i < 8; i++) {
             SCENE_RECORD(scene, 4 + i)->frame = cursorPositions.roster.rosterCharID[0][1 + i] << 16;
         }
@@ -252,7 +252,7 @@ void fn_2_72A88(MenuScene *scene) {
 }
 
 // .text:0x00072A58 size:0x30
-void fn_2_72A58(void) {
+void captainSelect_endOverlayCaptainChangeAnim(void) {
     if (selectionFlagIs(3, 1)) {
         lbl_803CBBC4[3] = 0;
         lbl_803CBBC4[2] = 0;
@@ -287,7 +287,7 @@ void fn_2_7293C(MenuScene *scene) {
 }
 
 // .text:0x000728C0 size:0x7C
-void fn_2_728C0(MenuScene *scene) {
+void captainSelect_startOverlayExitAnim(MenuScene *scene) {
     if (selectionFlagIs(2, 0)) {
         SCENE_RECORD(scene, 0)->frame = 25 << 16;
         SCENE_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
@@ -299,7 +299,7 @@ void fn_2_728C0(MenuScene *scene) {
 }
 
 // .text:0x00072814 size:0xAC
-void fn_2_72814(MenuScene *scene) {
+void captainSelect_endOverlayExitAnim(MenuScene *scene) {
     if (selectionFlagIs(3, 1)) {
         s32 ready = isAnimationDone(scene, 0, 0);
 

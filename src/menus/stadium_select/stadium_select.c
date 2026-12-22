@@ -27,7 +27,7 @@ extern u8 lineUpInfoStruct[0x48];
 extern u8 lbl_8037169C[0x1C];
 extern menuControlStruct* menuControlVariables;
 CssWork cssWork;
-extern CaptainLoadFlags lbl_2_bss_100B4;
+extern CaptainLoadFlags captainLoadFlags;
 extern u8 lbl_803CBCD8[0x8];
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_803CBBC4[8];
@@ -285,7 +285,7 @@ void selectStadiumScreen(void) {
 
     case 4:
         if (gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
-            lbl_2_bss_100B4.leaving = 1;
+            captainLoadFlags.leaving = 1;
             menuControlVariables->currentState = 0xC;
         }
         break;
@@ -313,7 +313,7 @@ void selectStadiumScreen(void) {
             cb = lbl_803CBBC4;
             cursor = &menuCursors.stadium;
             cb[1] = *cursor;
-            fn_2_15A90(cursor, 0, cssWork.challengeStadiumMaxCursor);
+            stepCursorLeftRight(cursor, 0, cssWork.challengeStadiumMaxCursor);
             Static_Stats_Tables._4711[0] = *cursor;
 
             if (cb[1] != Static_Stats_Tables._4711[0]) {
@@ -347,7 +347,7 @@ void selectStadiumScreen(void) {
         cb = lbl_803CBBC4;
         if (cb[5] != 0) {
             cb[5] = 0;
-            lbl_2_bss_100B4.leaving = 1;
+            captainLoadFlags.leaving = 1;
             menuControlVariables->currentState = 0xC;
         }
         break;

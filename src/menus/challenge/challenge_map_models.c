@@ -310,7 +310,7 @@ void fn_8001B5EC(int slot, BOOL alternate);
 void fn_8001B308(int slot, int attach);
 extern u8 lbl_2_bss_1A81D4[];
 u8 *getCameraByMode(s32 idx);
-void fn_2_190DC(void *a, void *b);
+void captainSelectLoad_applyActorAnims(void *a, void *b);
 ActorObjectEntry *getAnimObjectActor(void *obj);
 f32 getActorBoneAnimTime(void *actor, u16 bone);
 typedef struct Rep0F60AnimSet {
@@ -1256,7 +1256,7 @@ void fn_2_8B118(f32 x) {
 void fn_2_8AEE0(void) {
     fn_2_8ACE0();
     PSMTXCopy((MtxPtr)lbl_2_bss_1A81D4, (MtxPtr)(getCameraByMode(0) + 0x40));
-    fn_2_190DC(lbl_2_bss_340140->actorTable, getCameraByMode(0) + 0x40);
+    captainSelectLoad_applyActorAnims(lbl_2_bss_340140->actorTable, getCameraByMode(0) + 0x40);
 }
 
 // .text:0x0008ACE0 size:0x200 mapped:0x806C9D74

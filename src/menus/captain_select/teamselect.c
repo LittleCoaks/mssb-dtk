@@ -32,12 +32,12 @@ extern struct {
     u8 loadMatchRelInd;
 } g_TeamManagement;
 CapSelectState capSelectState;
-CaptainLoadFlags lbl_2_bss_100B4;
+CaptainLoadFlags captainLoadFlags;
 /* After the two commons above, so that its copies come first in the symbol
- * table (reverse definition order) and lbl_2_bss_100B4 keeps its own size. */
+ * table (reverse definition order) and captainLoadFlags keeps its own size. */
 #include "menus/character_select/css_globals.h"
 static u8 lbl_2_bss_AE4[0x73C];
-static u16 lbl_2_bss_AE0;
+static u16 captainSelectFrameCounter;
 extern menuControlStruct* menuControlVariables;
 extern u8 challengeCaptainCharIDArray[12];
 extern u8 captainIDOrderedOnCapSS[12];
@@ -53,7 +53,7 @@ extern u8 menuNumber[0x28];
 extern u8 cardCheck[0x5C];
 extern u8 lbl_803CBCD8[0x8];
 extern u8 lbl_803CBD24[0xC];
-DebugMenuText lbl_2_data_15C8 = {
+DebugMenuText debugMenuText_teamSelect = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -132,11 +132,11 @@ void captainSelectScreen_manager(void) {
             g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && gameSetUpStep.preventCursorMovement[0] != 0) {
             break;
         }
-        captainSelectDefaultProcess();
+        captainSelect_initState();
         menuControlVariables->currentState++;
     case 1:
         menuControlVariables->currentState = 2;
-        fn_2_12CD8();
+        captainSelect_initScreen();
         captainSelect_exitOverlay();
         if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU ||
             (menuControlVariables->previousScreen == MENU_SCREEN_STADIUM_SELECT && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE)) {
@@ -145,9 +145,9 @@ void captainSelectScreen_manager(void) {
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         break;
     case 2:
-        fn_2_12B60();
+        captainSelect_updateCursors();
         checkForNewPlayer();
-        fn_2_12A70();
+        captainSelect_checkCaptainsLocked();
         break;
     case 4:
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
@@ -161,7 +161,7 @@ void captainSelectScreen_manager(void) {
             if (capSelectState.modelAnimSettled[0] == 0) {
                 break;
             }
-            lbl_2_bss_100B4.leaving = TRUE;
+            captainLoadFlags.leaving = TRUE;
             lbl_803CBCD8[5] = 1;
             Static_Stats_Tables._48AF[2] = 1;
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
@@ -169,7 +169,7 @@ void captainSelectScreen_manager(void) {
         menuControlVariables->currentState = 5;
         break;
     case 5:
-        if (lbl_2_bss_100B4.loading != 0) {
+        if (captainLoadFlags.loading != 0) {
             break;
         }
         if (g_TeamManagement.loadMatchRelInd != 0) {
@@ -266,7 +266,7 @@ void captainSelectScreen_manager(void) {
         }
         break;
     case 8:
-        if (lbl_2_bss_100B4.loading != 0) {
+        if (captainLoadFlags.loading != 0) {
             break;
         }
         capSelectState.modelAnimSettled[0] = 1;
@@ -327,7 +327,7 @@ void captainSelectScreen_manager(void) {
             capSelectState.modelAnimSettled[1] = 1;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_DONE);
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CAP_DONE);
-            lbl_2_bss_100B4.leaving = TRUE;
+            captainLoadFlags.leaving = TRUE;
             lbl_803CBD24[4] = 0;
             capSelectState.modelAnimSettled[1] = 1;
             capSelectState.modelAnimSettled[0] = 1;
@@ -347,7 +347,7 @@ void captainSelectScreen_manager(void) {
     }
 }
 
-void fn_2_12CD8(void) {
+void captainSelect_initScreen(void) {
     if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU) {
         menuCursors.captain[0] = 0;
         menuCursors.captain[1] = 1;
@@ -361,10 +361,10 @@ void fn_2_12CD8(void) {
     }
     gameSetUpStep.screen = 1;
     Static_Stats_Tables._4744[0x11] = 0;
-    fn_2_129AC();
+    captainSelect_saveMemoryStackLo();
     captainSelectLoadScreen();
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-        challengeCaptainRelated();
+        captainSelect_loadChallengeCaptainRoster();
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         fn_8004D990(Static_Stats_Tables.playerNumberByPort[0], 0, superstarUnlocked[0xF4]);
@@ -373,7 +373,7 @@ void fn_2_12CD8(void) {
     Static_Stats_Tables._4700[1] = 1;
 }
 
-void fn_2_12C34(void) {
+void captainSelect_countFrames(void) {
     s32 count;
     s32 cursor;
     s32 i;
@@ -382,10 +382,10 @@ void fn_2_12C34(void) {
         return;
     }
     if (capSelectState._20 == 1 || g_MatchInfo.player2Ind2 == 0) {
-        if (lbl_2_bss_AE0 == 60000) {
-            lbl_2_bss_AE0 = 0;
+        if (captainSelectFrameCounter == 60000) {
+            captainSelectFrameCounter = 0;
         }
-        lbl_2_bss_AE0++;
+        captainSelectFrameCounter++;
     }
     count = 12;
     cursor = 4;
@@ -400,7 +400,7 @@ void fn_2_12C34(void) {
     }
 }
 
-void fn_2_12B60(void) {
+void captainSelect_updateCursors(void) {
     s32 previous[2];
     s32 slot;
 
@@ -411,14 +411,14 @@ void fn_2_12B60(void) {
         captainSelect_handleInputs(1);
     }
     for (slot = 0; slot < 2; slot++) {
-        while (loadNewCaptainModelOnCapSelectScreen(menuCursors.captain[slot], previous[slot], slot, 1) == 0 &&
+        while (captainSelect_changeModel(menuCursors.captain[slot], previous[slot], slot, 1) == 0 &&
                capSelectState.captainLocked[slot] != 0) {
             previous[slot] = menuCursors.captain[slot];
         }
     }
 }
 
-void fn_2_12A70(void) {
+void captainSelect_checkCaptainsLocked(void) {
     if (capSelectState.playCaptainVoice[0] != 0) {
         capSelectState.playCaptainVoice[0] = 0;
         playPlayerSelectedSound(Static_Stats_Tables.captainSelectedID[0]);
@@ -429,7 +429,7 @@ void fn_2_12A70(void) {
     }
     if (capSelectState.captainLocked[0] != 0 && capSelectState.captainLocked[1] != 0) {
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-            lbl_2_bss_100B4.leaving = TRUE;
+            captainLoadFlags.leaving = TRUE;
         }
         menuControlVariables->currentState = 4;
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
@@ -439,7 +439,7 @@ void fn_2_12A70(void) {
     }
 }
 
-void fn_2_129D0(void) {
+void captainSelect_resetModelLoadState(void) {
     memset(&capSelectState.modelLoadRequested[0], 0, capSelectState.modelSlotCount);
     memset(&capSelectState.modelLoadDelay[0], 0, capSelectState.modelSlotCount);
     memset(&capSelectState._23[0], -1, 2);
@@ -454,17 +454,17 @@ void fn_2_129D0(void) {
     capSelectState.modelSlotCount = 0;
 }
 
-void fn_2_129AC(void) {
+void captainSelect_saveMemoryStackLo(void) {
     Static_Stats_Tables._46E8[0] = memoryUsedOrStorage.lo;
     Static_Stats_Tables._46E8[1] = memoryUsedOrStorage.hi;
 }
 
-void fn_2_12988(void) {
+void saveMenuMemoryStackRange(void) {
     Static_Stats_Tables._46E8[2] = memoryUsedOrStorage.lo;
     Static_Stats_Tables._46E8[3] = memoryUsedOrStorage.hi;
 }
 
-void captainSelectDefaultProcess(void) {
+void captainSelect_initState(void) {
     memset(Static_Stats_Tables.charOnCharacterGridSelected, 0, 54);
     Static_Stats_Tables.startingChemStars[1] = 0;
     Static_Stats_Tables.startingChemStars[0] = 0;
@@ -475,7 +475,7 @@ void captainSelectDefaultProcess(void) {
     }
     if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU ||
         (menuControlVariables->previousScreen == MENU_SCREEN_STADIUM_SELECT && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE)) {
-        fn_2_129D0();
+        captainSelect_resetModelLoadState();
         Static_Stats_Tables.sceneAlive = 0xFF;
         Static_Stats_Tables.captainSelectedID[1] = CHAR_ID_NONE;
         Static_Stats_Tables.captainSelectedID[0] = CHAR_ID_NONE;
@@ -530,7 +530,7 @@ void captainSelectDefaultProcess(void) {
             }
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 s32 previous = CHAR_ID_NONE;
-                while (loadNewCaptainModelOnCapSelectScreen(menuCursors.captain[slot], previous, slot, 1) == 0) {
+                while (captainSelect_changeModel(menuCursors.captain[slot], previous, slot, 1) == 0) {
                     previous = menuCursors.captain[slot];
                 }
             }
@@ -552,11 +552,11 @@ void captainSelectDefaultProcess(void) {
         updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_RETURN);
         updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CAP_RETURN);
     }
-    lbl_2_bss_100B4.leaving = FALSE;
+    captainLoadFlags.leaving = FALSE;
     Static_Stats_Tables.sceneAlive = 0xFF;
 }
 
-void challengeCaptainRelated(void) {
+void captainSelect_loadChallengeCaptainRoster(void) {
     s32 captain;
     s32 i;
     u8* choices = &challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6];

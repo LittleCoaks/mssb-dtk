@@ -43,8 +43,8 @@ void *fn_8001CB10(void *arg0, int arg1);
 void fn_8001CCC8(void *arg0);
 
 u8 lbl_2_bss_10164[0x48];
-lbl_2_bss_1010C_t lbl_2_bss_1010C;
-extern float lbl_2_data_20F8[];
+CaptainSelectCamera captainSelectCamera;
+extern float captainModelScreenOffsets[];
 
 typedef struct CaptainPortState {
     u8 _00[0x74];
@@ -69,16 +69,16 @@ extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_803CBBC4[8];
 extern u8 lbl_803CBCD8[0x8];
 /* Tentative: stadium_select.c's copy is the one that links. It comes first in
- * this object's symbol table, so lbl_2_bss_1010C keeps its own size. */
+ * this object's symbol table, so captainSelectCamera keeps its own size. */
 CssWork cssWork;
-extern CaptainLoadFlags lbl_2_bss_100B4;
+extern CaptainLoadFlags captainLoadFlags;
 
 extern menuControlStruct *menuControlVariables;
 
 void captainSelect_setModelVisible(int idx, int flag);
 void cursorSndFx(int arg0);
 
-void challengeCaptainRelated(void);
+void captainSelect_loadChallengeCaptainRoster(void);
 
 void fn_8004D4F0(int team, int charID, BOOL add);
 
@@ -86,14 +86,14 @@ void fn_8004D4F0(int team, int charID, BOOL add);
 void fn_80052D70(void);
 void makeLookAtMatrix(Mtx viewMtx, Vec *eye, Vec *up, Vec *at);
 
-extern float lbl_2_data_20EC[3];
+extern float captainSelectCameraStart[3];
 
 void fn_800B806C(int arg0, float arg1, float arg2, float arg3, float arg4, float arg5, float arg6, float arg7);
 
 const s32 lbl_2_rodata_500 = -1;
 
 
-DebugMenuText lbl_2_data_19E8 = {
+DebugMenuText debugMenuText_captainSelect = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -133,7 +133,7 @@ u32 MenuCommonTexFiles_captainSelect[0x100 / 4] = {
     ASSET_TEX_TEAM_NAME_LOGOS_BOWSER_JR
 };
 
-u8 lbl_2_data_1DD4[0x2C] = {
+u8 captainSelectLightFile[0x2C] = {
     0x00, 0xC8, 0x06, 0xEF, 0x0E, 0x87, 0xFF, 0xFF, 0xE4, 0x00, 0x00, 0xC8,
     0x05, 0x23, 0x02, 0x86, 0x96, 0x8C, 0x82, 0x00, 0x00, 0xC8, 0x04, 0x4A,
     0x0A, 0x44, 0x58, 0x58, 0x58, 0x00, 0x00, 0xC8, 0x01, 0x53, 0x06, 0x01,
@@ -148,33 +148,33 @@ static Vec captainSelect_cameraUp = { 0.0f, 1.0f, 0.0f };
 void captainSelect_setupCameraProjection(void) {
     Mtx44 frustum;
 
-    lbl_2_bss_1010C.unk48 = lbl_2_data_20EC[0];
-    lbl_2_bss_1010C.unk4C = lbl_2_data_20EC[1];
-    lbl_2_bss_1010C.unk50 = lbl_2_data_20EC[2];
-    lbl_2_bss_1010C.unk3C = 0.0f;
-    lbl_2_bss_1010C.unk40 = 0.0f;
-    lbl_2_bss_1010C.unk44 = 10.0f;
+    captainSelectCamera.eyeX = captainSelectCameraStart[0];
+    captainSelectCamera.eyeY = captainSelectCameraStart[1];
+    captainSelectCamera.eyeZ = captainSelectCameraStart[2];
+    captainSelectCamera.targetX = 0.0f;
+    captainSelectCamera.targetY = 0.0f;
+    captainSelectCamera.targetZ = 10.0f;
 
     C_MTXFrustum(frustum, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(frustum, GX_PERSPECTIVE);
     fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
 
-    lbl_2_bss_1010C.unk54 = 0;
-    lbl_2_bss_1010C.unk38 = 0.0f;
-    lbl_2_bss_1010C.unk30 = 0;
-    lbl_2_bss_1010C.unk32 = 0;
+    captainSelectCamera._54 = 0;
+    captainSelectCamera.forwardSpeed = 0.0f;
+    captainSelectCamera.pitch = 0;
+    captainSelectCamera.yaw = 0;
 }
 
 // .text:0x000166CC size:0x58 mapped:0x80655760
-void fn_2_166CC(void) {
+void captainSelect_loadLights(void) {
     E(u8, STADIUM_ID) savedStadium = g_d_GameSettings.StadiumID;
     g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
-    fn_8001CCC8(fn_8001CB10(lbl_2_data_1DD4, 4));
+    fn_8001CCC8(fn_8001CB10(captainSelectLightFile, 4));
     g_d_GameSettings.StadiumID = savedStadium;
 }
 
 // .text:0x00016664 size:0x68 mapped:0x806556F8
-void fn_2_16664(void) {
+void captainSelect_transformLights(void) {
     int i;
     for (i = 0; i < 4; i++) {
         LITXForm(hugeAnimStruct.lights[i], &lbl_2_bss_10164[0x14]);
@@ -182,7 +182,7 @@ void fn_2_16664(void) {
 }
 
 // .text:0x00016460 size:0x204 mapped:0x806554F4
-void fn_2_16460(void) {
+void captainSelect_updateCamera(void) {
     Vec rot;
     Vec offset = { 0.0f, 0.0f, 100.0f };
     Mtx mtxX, mtxY, mtxConcat;
@@ -192,8 +192,8 @@ void fn_2_16460(void) {
     Vec *at;
     Vec *eye;
 
-    rot.x = lbl_2_bss_1010C.unk30;
-    rot.y = lbl_2_bss_1010C.unk32;
+    rot.x = captainSelectCamera.pitch;
+    rot.y = captainSelectCamera.yaw;
     rot.z = 0.0f;
     PSVECScale(&rot, 0.0000958738f, &rot);
 
@@ -202,19 +202,19 @@ void fn_2_16460(void) {
     sinY = mtxY[0][2];
     cosY = mtxY[0][0];
     PSMTXConcat(mtxY, mtxX, mtxConcat);
-    at = (Vec *)&lbl_2_bss_1010C.unk3C;
+    at = (Vec *)&captainSelectCamera.targetX;
     PSMTXMultVec(mtxConcat, &offset, at);
 
-    eye = (Vec *)&lbl_2_bss_1010C.unk48;
-    rx = lbl_2_bss_1010C.unk34;
-    rz = lbl_2_bss_1010C.unk38;
+    eye = (Vec *)&captainSelectCamera.eyeX;
+    rx = captainSelectCamera.sideSpeed;
+    rz = captainSelectCamera.forwardSpeed;
     dx = rz * sinY - rx * cosY;
     dz = rz * cosY + rx * sinY;
-    lbl_2_bss_1010C.unk48 += dx;
-    lbl_2_bss_1010C.unk50 += dz;
-    at->x += lbl_2_bss_1010C.unk48;
-    lbl_2_bss_1010C.unk40 += lbl_2_bss_1010C.unk4C;
-    lbl_2_bss_1010C.unk44 += lbl_2_bss_1010C.unk50;
+    captainSelectCamera.eyeX += dx;
+    captainSelectCamera.eyeZ += dz;
+    at->x += captainSelectCamera.eyeX;
+    captainSelectCamera.targetY += captainSelectCamera.eyeY;
+    captainSelectCamera.targetZ += captainSelectCamera.eyeZ;
 
     fn_80052D70();
 
@@ -228,7 +228,7 @@ void fn_2_16460(void) {
 
     graphics_relatedToVsScreen();
 
-    makeLookAtMatrix(lbl_2_bss_1010C.viewMtx, eye, &captainSelect_cameraUp, at);
+    makeLookAtMatrix(captainSelectCamera.viewMtx, eye, &captainSelect_cameraUp, at);
 }
 
 // .text:0x0001641C size:0x44 mapped:0x806554B0
@@ -319,7 +319,7 @@ commonTail:
         if (input.newInput & INPUT_BUTTON_START) {
             capSelectState.debugCameraMenu = FALSE;
         } else {
-            fn_2_14574(&input);
+            captainSelect_debugMoveCamera(&input);
         }
         return;
     }
@@ -386,7 +386,7 @@ commonTail:
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         if (input.processedInput & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
-            challengeCaptainRelated();
+            captainSelect_loadChallengeCaptainRoster();
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_CURSOR_MOVE);
             lbl_803CBBC4[0] = 3;
         }
@@ -445,7 +445,7 @@ void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16
                     table++;
                 }
                 menuCursors[4] = val;
-                challengeCaptainRelated();
+                captainSelect_loadChallengeCaptainRoster();
                 lbl_803CBBC4[0] = 3;
             }
             g_TeamManagement.capSS_isRandomizingCursor[gameSetUpStep.portCaptainSlot[port]] = FALSE;
@@ -490,7 +490,7 @@ void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16
 }
 
 // .text:0x00015A90 size:0x6C mapped:0x80654B24
-void fn_2_15A90(s32 *value, u8 port, int max) {
+void stepCursorLeftRight(s32 *value, u8 port, int max) {
     u16 input = Static_Stats_Tables.controllerInputs[port].processedInput;
     if (input & INPUT_BUTTON_LEFT) {
         (*value)--;
@@ -519,7 +519,7 @@ void captainSelect_APress(u8 port) {
         capSelectState.captainLocked[0] = TRUE;
         capSelectState.playCaptainVoice[0] = TRUE;
         fn_8004D4F0(Static_Stats_Tables.playerNumberByPort[0], Static_Stats_Tables.captainSelectedID[0], TRUE);
-        fn_2_14BB8(0, 0);
+        captainSelect_setModelAnim(0, 0);
         menuControlVariables->currentState = 4;
         return;
     }
@@ -532,7 +532,7 @@ void captainSelect_APress(u8 port) {
         return;
     }
 
-    fn_2_14BB8(port, 0);
+    captainSelect_setModelAnim(port, 0);
     if (capSelectState.captainLocked[port] != 0) {
         return;
     }
@@ -600,7 +600,7 @@ void captainSelect_APress(u8 port) {
 
     val = menuCursors[5];
     cursorPositions.cursor[1] = val;
-    loadNewCaptainModelOnCapSelectScreen(val, -1, 1, TRUE);
+    captainSelect_changeModel(val, -1, 1, TRUE);
 }
 
 // .text:0x000151BC size:0x450 mapped:0x80654250
@@ -627,7 +627,7 @@ void captainSelect_BPress(u8 port) {
             Static_Stats_Tables.captainSelectedID[0] = CHAR_ID_NONE;
             Static_Stats_Tables.captainSelectedID[1] = CHAR_ID_NONE;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_CANCEL);
-            fn_2_14BB8(port ^ 1, 1);
+            captainSelect_setModelAnim(port ^ 1, 1);
         } else {
             Static_Stats_Tables.portsActiveInMatch[Static_Stats_Tables.playerNumberByPort[1]] = 1;
             if (capSelectState.captainLocked[0] != 0) {
@@ -661,7 +661,7 @@ void captainSelect_BPress(u8 port) {
         }
         g_TeamManagement.capSS_isRandomizingCursor[1] = FALSE;
         g_TeamManagement.capSS_isRandomizingCursor[0] = FALSE;
-        lbl_2_bss_100B4.leaving = 1;
+        captainLoadFlags.leaving = 1;
         for (i = 0; i < capSelectState.modelSlotCount; i++) {
             captainSelect_setModelVisible(i, 0);
         }
@@ -682,13 +682,13 @@ void captainSelect_BPress(u8 port) {
         menuControlVariables->currentState = 8;
     }
     if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME) {
-        fn_2_14BB8(port, 1);
+        captainSelect_setModelAnim(port, 1);
     }
     cursorSndFx(INPUT_BUTTON_B);
 }
 
 // .text:0x00015104 size:0xB8 mapped:0x80654198
-BOOL loadNewCaptainModelOnCapSelectScreen(int currentCharId, int newCharId, u8 port, int showModel) {
+BOOL captainSelect_changeModel(int currentCharId, int newCharId, u8 port, int showModel) {
     if (newCharId != currentCharId) {
         capSelectState.modelLoadDelay[port] = 1;
     } else if (capSelectState.modelLoadDelay[port] != 0) {
@@ -702,7 +702,7 @@ BOOL loadNewCaptainModelOnCapSelectScreen(int currentCharId, int newCharId, u8 p
 }
 
 // .text:0x000150D0 size:0x34 mapped:0x80654164
-void fn_2_150D0(u8 idx) {
+void captainSelect_requestModelLoad(u8 idx) {
     if (capSelectState.modelLoadRequested[idx] == 0) {
         capSelectState.modelLoadRequested[idx] = TRUE;
         capSelectState.modelLoadDelay[idx] = 0;
@@ -792,7 +792,7 @@ void captainSelect_handleCursor(u8 port, controllerInputStruct *input) {
 }
 
 // .text:0x00014BB8 size:0xE8 mapped:0x80653C4C
-void fn_2_14BB8(u8 port, int state) {
+void captainSelect_setModelAnim(u8 port, int state) {
     switch (state) {
     case 0:
         AnimateCharacter(port, 0x6A, 0, 1, 1, 0, 0, -1);
@@ -869,7 +869,7 @@ void checkForNewPlayer(void) {
             break;
         }
         prev = -1;
-        while (!loadNewCaptainModelOnCapSelectScreen(menuCursors[5], prev, 1, 1)) {
+        while (!captainSelect_changeModel(menuCursors[5], prev, 1, 1)) {
             prev = menuCursors[5];
         }
         Static_Stats_Tables.unk4704 = 0;
@@ -895,40 +895,40 @@ static inline f32 stepValueUp(f32 v) {
 }
 
 // .text:0x00014574 size:0x21C mapped:0x80653608
-void fn_2_14574(controllerInputStruct *input) {
+void captainSelect_debugMoveCamera(controllerInputStruct *input) {
     if (input->processedInput & INPUT_BUTTON_UP) {
         if (input->currentHeldInput & INPUT_BUTTON_B) {
-            lbl_2_bss_1010C.unk48 += 0.1f;
+            captainSelectCamera.eyeX += 0.1f;
         } else if (input->currentHeldInput & INPUT_BUTTON_A) {
-            lbl_2_bss_1010C.unk4C += 1.0f;
+            captainSelectCamera.eyeY += 1.0f;
         } else if (input->currentHeldInput & INPUT_BUTTON_X) {
-            lbl_2_bss_1010C.unk50 += 0.1f;
+            captainSelectCamera.eyeZ += 0.1f;
         }
         return;
     }
     if (input->processedInput & INPUT_BUTTON_DOWN) {
         if (input->currentHeldInput & INPUT_BUTTON_B) {
-            lbl_2_bss_1010C.unk48 -= 0.1f;
+            captainSelectCamera.eyeX -= 0.1f;
         } else if (input->currentHeldInput & INPUT_BUTTON_A) {
-            lbl_2_bss_1010C.unk4C -= 0.1f;
+            captainSelectCamera.eyeY -= 0.1f;
         } else if (input->currentHeldInput & INPUT_BUTTON_X) {
-            lbl_2_bss_1010C.unk50 -= 0.1f;
+            captainSelectCamera.eyeZ -= 0.1f;
         }
         return;
     }
     if (input->processedInput & INPUT_BUTTON_LEFT) {
         if (input->currentHeldInput & INPUT_BUTTON_B) {
-            lbl_2_data_20F8[0] = stepValueDown(lbl_2_data_20F8[0]);
+            captainModelScreenOffsets[0] = stepValueDown(captainModelScreenOffsets[0]);
         } else if (input->currentHeldInput & INPUT_BUTTON_A) {
-            lbl_2_data_20F8[1] = stepValueDown(lbl_2_data_20F8[1]);
+            captainModelScreenOffsets[1] = stepValueDown(captainModelScreenOffsets[1]);
         }
         return;
     }
     if (input->processedInput & INPUT_BUTTON_RIGHT) {
         if (input->currentHeldInput & INPUT_BUTTON_B) {
-            lbl_2_data_20F8[0] = stepValueUp(lbl_2_data_20F8[0]);
+            captainModelScreenOffsets[0] = stepValueUp(captainModelScreenOffsets[0]);
         } else if (input->currentHeldInput & INPUT_BUTTON_A) {
-            lbl_2_data_20F8[1] = stepValueUp(lbl_2_data_20F8[1]);
+            captainModelScreenOffsets[1] = stepValueUp(captainModelScreenOffsets[1]);
         }
     }
 }

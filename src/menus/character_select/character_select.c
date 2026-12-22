@@ -66,7 +66,7 @@ extern u8 lbl_803CB8D0[];
 
 extern E(s16, CHAR_ID) variantPairs[][5];
 extern CssWork cssWork;
-extern CaptainLoadFlags lbl_2_bss_100B4;
+extern CaptainLoadFlags captainLoadFlags;
 extern CapSelectState capSelectState;
 extern SceneChangeState lbl_8037169C;
 
@@ -253,7 +253,7 @@ void teamSelectScreenMain(void) {
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LEAVE);
             cssWork._4F = 0;
             cssWork.returnToCaptainSelect = FALSE;
-            lbl_2_bss_100B4.leaving = 1;
+            captainLoadFlags.leaving = 1;
             menuControlVariables->currentState = 8;
         } else {
             cssWork.exitDelayTimer--;
@@ -888,7 +888,7 @@ void fn_2_EC54(s32 port) {
     }
     fn_2_EC34();
     cssWork.returnToCaptainSelect = TRUE;
-    lbl_2_bss_100B4.leaving = 1;
+    captainLoadFlags.leaving = 1;
     menuControlVariables->currentState = 8;
 }
 
@@ -2800,7 +2800,7 @@ void cssSelectCPUDifficulty(void) {
         ((u8 *)&Static_Stats_Tables)[0x472A] = 1;
         if (cssWork.cpuDifficultyCancelled == 0) {
             cssWork.returnToCaptainSelect = FALSE;
-            lbl_2_bss_100B4.leaving = 1;
+            captainLoadFlags.leaving = 1;
             menuControlVariables->currentState = 8;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_LEAVE);
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LEAVE);
@@ -2904,7 +2904,7 @@ void css_leaveScreen(void) {
     updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LEAVE);
     cssWork._4F = 0;
     cssWork.returnToCaptainSelect = FALSE;
-    lbl_2_bss_100B4.leaving = 1;
+    captainLoadFlags.leaving = 1;
     menuControlVariables->currentState = 8;
 }
 
@@ -3196,7 +3196,7 @@ void teamReady1(u8 port) {
         updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_LEAVE);
         updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LEAVE);
         cssWork.returnToCaptainSelect = FALSE;
-        lbl_2_bss_100B4.leaving = 1;
+        captainLoadFlags.leaving = 1;
         menuControlVariables->currentState = 8;
     } else if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && capSelectState.teamConfirmed[0] != 0) {
         updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_READY);
@@ -3642,7 +3642,7 @@ void fn_2_3624(u8 port) {
                     g_Challenge.savedLineup[i].signedFieldingPosition = lineUpInfoStruct[0][i].fieldingPosition = cursorPositions.roster.signedPositionSwapMapping[0][i];
                 }
                 cssWork.returnToCaptainSelect = FALSE;
-                lbl_2_bss_100B4.leaving = 1;
+                captainLoadFlags.leaving = 1;
                 menuControlVariables->currentState = 8;
             } else if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
                 if (team != 0) {
@@ -3818,7 +3818,7 @@ void cssTransitionToNewScreen_maybe(void) {
             changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
             lbl_2_bss_3A0[0] = 0;
             cssWork.returnToCaptainSelect = FALSE;
-            lbl_2_bss_100B4.leaving = 1;
+            captainLoadFlags.leaving = 1;
             menuControlVariables->currentState = 8;
             break;
         case 2:

@@ -289,7 +289,7 @@ void fn_2_86FEC(void) {
     PSMTXCopy(lbl_2_bss_1A81D4.mtx, cam->view);
     addDrawCallback(0, &lbl_2_data_2E9B4[drawBufferIndex]);
     cam = getCameraByMode(0);
-    fn_2_190DC(lbl_2_bss_340140->actorTables[2], cam->view);
+    captainSelectLoad_applyActorAnims(lbl_2_bss_340140->actorTables[2], cam->view);
 }
 
 // .text:0x00086F40 size:0xAC mapped:0x806C5FD4

@@ -41,7 +41,7 @@ void clearModelState(void);
 void initializeUnknown(void);
 void requestMenuSoundGroupLoad(void *arg0);
 int updateFileLoadQueue(void);
-void fn_2_12988(void);
+void saveMenuMemoryStackRange(void);
 int loadTestTextFile(void);
 void startMemoryCardCheck(void);
 void startMenuMusic(void);
@@ -294,7 +294,7 @@ void mainMenuScreen(void) {
         break;
 
     case 3:
-        fn_2_12988();
+        saveMenuMemoryStackRange();
         lbl_2_bss_20[0]++;
         break;
 

@@ -103,5 +103,5 @@ seen: main/main/text/text
 seen: menus/menus/stadium_select/stadium_select
 
 ### Function moved between units drops → match the destination's extern types and data shapes
-A moved function compiles against the destination's declarations. `extern int mainMenuCursorShown` in text_744C8 (`s32` is `long`) changed MWCC's alias assumptions: the moved fn_2_73CBC fell from 100 to 97.12 and fn_2_73EFC to 99.46, and `s32` restored both. Reading a field of a `DebugMenuText` struct (`tbl.unk2A8[i]`) where the source used a standalone array dropped fn_2_72E54 to 79.32. A separate `static u8[12]` matched. Compare every extern and data object that the moved code touches.
+A moved function compiles against the destination's declarations. `extern int mainMenuCursorShown` in text_744C8 (`s32` is `long`) changed MWCC's alias assumptions: the moved fn_2_73CBC fell from 100 to 97.12 and fn_2_73EFC to 99.46, and `s32` restored both. Reading a field of a `DebugMenuText` struct (`tbl.unk2A8[i]`) where the source used a standalone array dropped captainSelect_startOverlayShowAnim to 79.32. A separate `static u8[12]` matched. Compare every extern and data object that the moved code touches.
 seen: menus captain_select/captain_select_overlay, menus text_744C8

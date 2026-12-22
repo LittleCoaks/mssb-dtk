@@ -547,9 +547,9 @@ category sibling in this REL.
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
 | `captain_select.c` | `rep_04B0` | 17 (10) | 8,956 | Captain Select screen: per-port cursor movement, A/B press handling, new-player/controller detection, swapping the displayed captain model as the cursor moves, and initial port activation on first load of the screen. | high |
-| `teamselect.c` | `rep_0438` | 10 (3) | 6,508 | Owns `.data 0x15C8-0x19E4` (debug-menu table, a 0x28-byte table and 16 stadium file descriptors that `stadium_select.c` also has, then the jump table). Captain-select support functions: `challengeCaptainRelated`, `captainSelectDefaultProcess`, `captainSelectScreen_manager` (the menu REL's screen-table slot 9 main loop), plus 7 unnamed helpers. | high (filename) |
+| `teamselect.c` | `rep_0438` | 10 (3) | 6,508 | Owns `.data 0x15C8-0x19E4` (debug-menu table, a 0x28-byte table and 16 stadium file descriptors that `stadium_select.c` also has, then the jump table). Captain-select support functions: `captainSelect_loadChallengeCaptainRoster`, `captainSelect_initState`, `captainSelectScreen_manager` (the menu REL's screen-table slot 9 main loop), plus 7 unnamed helpers. | high (filename) |
 | `debug_unlocks.c` | generated `.text 0x13BA4-0x14574` | 6 (0) | 2,512 | `fn_2_14220` dispatches the debug root and four unlock pages. `captain_select.c` calls it. The five handlers use `capSelectState` to select pages and edit character unlocks, Star Player flags, access to Bowser's Castle and difficulty clears. | inferred |
-| `captain_model_load.c` | `rep_0568` + `0x16870-0x16A98` | 25 (5) | 11,340 | `.text 0x16870-0x194BC`, `.data 0x1E28-0x2798`. Loads the captain models for the Captain Select screen: `captainSelectLoadScreen` starts the load-screen drawing task (`fn_2_188EC`), which allocates the model buffers, queues one load task per port (`fn_2_18650`/`fn_2_18398`/`fn_2_18748`: ARAM transfer, `fn_2_16F78` unpacks the model files and sets up the actor, hand models and bone flags), then per-frame helpers apply the pending animation state and draw the 3D previews (`fn_2_190DC`, `fn_2_19224`, `fn_2_1937C`). | med |
+| `captain_model_load.c` | `rep_0568` + `0x16870-0x16A98` | 25 (5) | 11,340 | `.text 0x16870-0x194BC`, `.data 0x1E28-0x2798`. Loads the captain models for the Captain Select screen: `captainSelectLoadScreen` starts the load-screen drawing task (`fn_2_188EC`), which allocates the model buffers, queues one load task per port (`fn_2_18650`/`captainSelectLoad_loadQueuedModelsTask`/`captainSelectLoad_loadInitialModelsTask`: ARAM transfer, `fn_2_16F78` unpacks the model files and sets up the actor, hand models and bone flags), then per-frame helpers apply the pending animation state and draw the 3D previews (`captainSelectLoad_applyActorAnims`, `captainSelectLoad_applyVisibleActorAnims`, `fn_2_1937C`). | med |
 
 `captainSelect*` is a distinct symbol family from the much larger
 `characterSelect*`/`css*` one — `characterSelectBPress` (the CSS B handler) can return *to* captain
@@ -558,7 +558,7 @@ rather than one category.
 
 `teamselect.c` (renamed from `rep_0438`, 2026-09) is the module's second
 `yd_step.c`-style case: its own `OSPanic` calls
-(`challengeCaptainRelated`, `fn_2_12CD8`, `captainSelectScreen_manager`)
+(`captainSelect_loadChallengeCaptainRoster`, `captainSelect_initScreen`, `captainSelectScreen_manager`)
 all pass the literal string `"teamselect.c"` as `__FILE__`, which is
 direct evidence of the original filename rather than an inference -- the
 same standard `yd_step.c` was named under, confirmed by a sweep of every
@@ -570,12 +570,12 @@ original developer filename and the repo's category-folder convention
 are two different, non-conflicting things. `captain_model_load.c` (renamed from `rep_0568`) is a
 `med` name. Its five named functions cover `captainSelectLoadScreen`,
 model loading and visibility. `teamselect.c` calls `captainSelectLoadScreen`.
-The loading tasks call `fn_2_14BB8`, `fn_2_166CC`,
-`captainSelect_setupCameraProjection` and `fn_2_16460` in `captain_select.c`.
+The loading tasks call `captainSelect_setModelAnim`, `captainSelect_loadLights`,
+`captainSelect_setupCameraProjection` and `captainSelect_updateCamera` in `captain_select.c`.
 The two files share `capSelectState`. The loader follows `captain_select.c`
 in `.text` and `.rodata`. Its `.rodata` starts at `0x568`.
-Since 2026-10-21 it also holds the former gap `0x16870-0x16A98`: `fn_2_16870` is
-the standalone copy of a block `fn_2_188EC` inlines, and it inlines `fn_2_18650` and `fn_2_16CE0` itself.
+Since 2026-10-21 it also holds the former gap `0x16870-0x16A98`: `captainSelectLoad_updateModels` is
+the standalone copy of a block `fn_2_188EC` inlines, and it inlines `fn_2_18650` and `captainSelectLoad_checkModelAnimsSettled` itself.
 
 `debug_unlocks.c` is a descriptive name. All six symbols still have `fn_2_*`
 names. The call from `captain_select.c` and the shared state identify the

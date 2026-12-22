@@ -170,7 +170,7 @@ A `charIdA` parameter as u8, s8, u16 or s16 scored 62.26, and int or u32 scored 
 seen: game/game/stats/stat_lookups, main/main/effects/ball_water, main/main/model/model, stadium_draw, and 2 more
 
 ### Second use of an index, or a narrowing cast, changes CSE or the lookup → cast the second use, or drop the narrowing cast
-`[(u16)buffer]` on the second use kept the table address from being reused across memset (83% to 99.85%). Removing a narrowing cast on a loop-bounded parameter lifted fn_2_12B60 from 44.11% to 97.08%.
+`[(u16)buffer]` on the second use kept the table address from being reused across memset (83% to 99.85%). Removing a narrowing cast on a loop-bounded parameter lifted captainSelect_updateCursors from 44.11% to 97.08%.
 seen: game/game/stadium/sta_c4, main/Unknown/File_0x8002399c, menus/menus/captain_select/teamselect, twelve-small pass, and 2 more
 
 ### Global or field reloaded before each compare, or a load kept after a store → declare it volatile, or drop const from the pointer parameter

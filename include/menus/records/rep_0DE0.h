@@ -40,7 +40,7 @@ extern f32 lbl_2_bss_B2A0;
 extern u8 lbl_2_bss_B2A4;
 extern u8 lbl_2_bss_B2A5;
 
-void fn_2_190DC(void *table, void *view);
+void captainSelectLoad_applyActorAnims(void *table, void *view);
 
 void fn_2_8563C(Rep0DEMtxBlock *self);
 void fn_2_858A4(Rep0DEMtxBlock *self);
