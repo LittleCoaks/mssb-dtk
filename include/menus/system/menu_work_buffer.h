@@ -330,14 +330,10 @@ typedef struct MenuWorkBuffer {
     /* 0x197827 */ u8 _197827;
     /* 0x197828 */ u8 _197828;
     /* 0x197829 */ u8 _197829;
-    /* 0x19782A */ u8 _19782A;
-    /* 0x19782B */ u8 _19782B;
+    /* 0x19782A */ E(u8, BOOL) playerOnMap; // the next flags are set when the map scene starts; nothing acts on them
+    /* 0x19782B */ E(u8, BOOL) bowserJrOnMap;
     /* 0x19782C */ u8 _19782C;
-    /* 0x19782D */ u8 _19782D;
-    /* 0x19782E */ u8 _19782E;
-    /* 0x19782F */ u8 _19782F;
-    /* 0x197830 */ u8 _197830;
-    /* 0x197831 */ u8 _197831;
+    /* 0x19782D */ E(u8, BOOL) opponentOnMap[5];
     /* 0x197832 */ u8 _197832;
     /* 0x197833 */ u8 _197833;
     /* 0x197834 */ u8 _197834;
