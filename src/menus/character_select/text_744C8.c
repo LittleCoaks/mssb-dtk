@@ -363,7 +363,6 @@ UIRecordDescriptor mainMenuButtonLayout[35] = {
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
 
-
 #define STAT_RECORD(scene, base, position, channel) \
     ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (position) + (channel) * 4].object)
 

@@ -13,14 +13,8 @@
 #include "menus/character_select/text_744C8.h"
 #include "menus/system/menu_screen.h"
 
-extern GameSetUpStep gameSetUpStep;
-extern CssWork cssWork;
-void updateCharacterSelectProcessCode(int port, u8 process);
-extern MenuCursors menuCursors;
 extern u8 captainIDMappings[12];
-extern u8 captainStarIconFrames[];
 extern menuControlStruct *menuControlVariables;
-
 
 // .text:0x0007E194 size:0x1EC mapped:0x806BD228
 void css_endUnreadyAnim(MenuScene *scene, s32 channel) {
@@ -116,7 +110,6 @@ void css_startCursorMoveAnim(MenuScene *scene, s32 channel) {
                         sourceSlot = i;
                     }
                 }
-                cssWork.swapSourceSlot[channel] = cssWork.swapSourceSlot[channel];
                 if (cursorPositions.roster.rosterCharID[channel][sourceSlot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[channel][sourceSlot] != NUM_CHOOSABLE_CHARACTERS) {
                     ROSTER_RECORD(scene, 0x34, cssWork.swapSourceSlot[channel], channel)->frame = 10 << 16;
                     ROSTER_RECORD(scene, 0x34, cssWork.swapSourceSlot[channel], channel)->playMode = UI_PLAY_STOP;
@@ -276,7 +269,6 @@ void css_updateLoadAnim(MenuScene *scene, s32 channel) {
                     captainPosition = (s8)cursorPositions.roster.positionSwapMapping[channel][i];
                 }
             }
-            Static_Stats_Tables.captainSelectedID[channel] = Static_Stats_Tables.captainSelectedID[channel];
             for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                 if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && cssWork.rosterComplete[channel] == 0 && channel == 1) {
                     if (i == captainPosition) {

@@ -18,20 +18,14 @@
 #include "menus/character_select/team_panel_anim.h"
 #include "menus/character_select/challenge_captain_icons.h"
 
-extern GameSetUpStep gameSetUpStep;
 extern CapSelectState capSelectState;
-extern CssWork cssWork;
-extern MenuCursors menuCursors;
 extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
 extern UIRecordDescriptor cssTeamPanelLayout[];
-void css_moveToNextEmptySlot(u8 channel);
-void updateCharacterSelectProcessCode(int port, u8 process);
 
 /* Static_Stats_Tables + 0x474C, 0x48B1 and 0x48B2. */
 #define TEAM_PANELS_SCENE  (*(MenuScene **)&Static_Stats_Tables._4744[8])
 #define REMOVE_TEAM_PANELS (Static_Stats_Tables._48AF[2])
 #define REMOVE_TEAM_PANELS_AT_ONCE (Static_Stats_Tables._48AF[3])
-
 
 static inline u16 firstHandle(MenuScene *scene) {
     return scene->firstHandle;

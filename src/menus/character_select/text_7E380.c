@@ -13,9 +13,6 @@
 
 void captainSelect_setModelVisible(s32 port, s32 flag);
 extern CapSelectState capSelectState;
-extern MenuCursors menuCursors;
-extern u8 captainStarIconFrames[];
-
 
 // .text:0x000805DC size:0x250 mapped:0x806BF670
 void captainSelect_updateCancelAnim(MenuScene *scene, s32 channel) {

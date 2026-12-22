@@ -14,10 +14,7 @@
 #include "menus/character_select/team_panel_anim.h"
 #include "menus/system/menu_screen.h"
 
-extern GameSetUpStep gameSetUpStep;
-extern CssWork cssWork;
 extern menuControlStruct *menuControlVariables;
-
 
 // .text:0x0007AE3C size:0x11BC mapped:0x806B9ED0
 void css_startLoadFromCaptainSelectAnim(MenuScene *scene, s32 channel) {
