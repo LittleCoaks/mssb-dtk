@@ -1777,7 +1777,7 @@ void chomp_knockOutFielder(PalaceChompObj* obj, s8 fielderIdx) {
 BOOL chomp_isChainStretched(PalaceChompObj* obj) {
     Vec d;
 
-    PSVECSubtract(&obj->links[7].pos, &obj->links[0].pos, &d);
+    PSVECSubtract(&obj->links[PALACE_CHAIN_SEGMENTS].pos, &obj->links[0].pos, &d);
     return PSVECMag(&d) > 14.250000447034836;
 }
 
@@ -1825,9 +1825,9 @@ void chainChomp_updateChain(PalaceChompObj* obj) {
     PSMTXMultVec(m, &chompChainAttachOffset[0], &v);
     PSVECAdd(&v, &obj->pos, &v);
     v.y += 4.5;
-    links[7].pos = v;
-    links[7].prevPos = links[7].pos;
-    chainChomp_simulateAndCollide(&chainChompPhysicsParams, obj->links, 8, &force, obj);
+    links[PALACE_CHAIN_SEGMENTS].pos = v;
+    links[PALACE_CHAIN_SEGMENTS].prevPos = links[PALACE_CHAIN_SEGMENTS].pos;
+    chainChomp_simulateAndCollide(&chainChompPhysicsParams, obj->links, PALACE_CHAIN_SEGMENTS + 1, &force, obj);
 }
 
 // .text:0x000D1F2C size:0x2F4 mapped:0x80710FC0
@@ -2039,7 +2039,7 @@ void chompZzz_update(PalaceZzzObj* obj) {
     if (*obj->chompState != PALACE_CHOMP_ASLEEP) {
         if (obj->isVisible) {
             obj->isVisible = 0;
-            obj->delay = obj->index % 3 * 30;
+            obj->delay = obj->index % PALACE_ZZZ_PER_CHOMP * 30;
             obj->frame = 0.0f;
             actor->frame = obj->frame;
             actor->framePending = TRUE;
@@ -3105,7 +3105,7 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
     u32 linkActor;
     u32 j;
 
-    for (treeCount = 0; treeCount < 10; treeCount++) {
+    for (treeCount = 0; treeCount < PALACE_TREE_MAX; treeCount++) {
         if (palaceTreePlacements[treeCount].type == PALACE_OBJ_END) {
             break;
         }
@@ -3117,7 +3117,7 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
     idx = 0;
     initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[1]], 0, 0);
     idx++;
-    for (i = 0; i < 3; i++, idx++) {
+    for (i = 0; i < PALACE_ZZZ_PER_CHOMP; i++, idx++) {
         initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[3]], 0, 0);
         actorSetAnimBank(&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[3] + 2]);
     }
@@ -3175,7 +3175,7 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
     o = obj + 1;
     entry = o;
     count = 1;
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < PALACE_ZZZ_PER_CHOMP; i++) {
         objects = stadiumObjectCollision.objects;
         entry->type = PALACE_OBJ_ZZZ;
         o->model = &hugeAnimStruct.actorTables[3]->entries[i + 1];
@@ -3226,12 +3226,12 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
         count++;
     }
 
-    for (i = 0; i < 10; i++, o++, count++) {
+    for (i = 0; i < PALACE_TREE_MAX; i++, o++, count++) {
         if (palaceTreePlacements[i].type == PALACE_OBJ_END) {
             done = TRUE;
         }
         if (done) {
-            for (j = i; j < 11; j++) {
+            for (j = i; j < PALACE_TREE_MAX + 1; j++) {
                 palaceTreePlacements[j].type = PALACE_OBJ_END;
             }
             break;
@@ -3379,7 +3379,7 @@ void ccsChompModel_resetZzz(void) {
             break;
         }
     }
-    for (i = first; i < first + 3; i++) {
+    for (i = first; i < first + PALACE_ZZZ_PER_CHOMP; i++) {
         obj = &stadiumObjectCollision.objects[i];
         CTRLSetTranslation((Control*)obj, g_Minigame.ccs.chompPos.x + v.x, g_Minigame.ccs.chompPos.y - v.y, g_Minigame.ccs.chompPos.z + v.z);
         actor = obj->model;
