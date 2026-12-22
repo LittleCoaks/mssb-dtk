@@ -1795,15 +1795,17 @@ only by `GetUITexture` ... `fn_8003A2EC`) then `lbl_802D3D80` (only
 unit or close `graphics/camera_projection`'s. `team_management/create_team_management_ingame`/`team_management/create_team_management_pregame` (the
 `createTeamManagementScreen_*` pair, `Matching`, no data) stay separate.
 
-Source of `team_management/team_management.c`: the three files in address order with
-`TEAM_MANAGEMENT_LOCAL_VIEW` defined first. `team_management/team_management.c` and
-`File_0x80047fe4.c` each declared a small view of `g_TeamManagement`; a
-`#define` cast to the second view cost `updateTeamManagementProcess` 1.1 points, so the
-two views are merged into one declaration that names the fields of both (same
-size and offsets). `File_0x80047ce0.c`'s stretch, which used the full
-`TeamManagementState_s`, reads it through a `#define` view; its
-`initTeamManagementScreen` rises 74.0% -> 76.3%. No `Matching` unit is
-absorbed in this group.
+Source of `team_management/team_management.c`: the three files in address order.
+Every unit in `src/main/team_management` reads `g_TeamManagement` through the
+shared `TeamManagementState_s` in `include/static/UnknownHomes_Static.h`. The
+type ends at `0xCFA8`, although the object is `0x24C98` bytes: MWCC 2.6 moves
+loads of other globals past stores into an object declared larger than `0xFFFF`
+bytes, and nothing is known to use the rest. Only
+`team_management/team_state.c`, which defines the object at its full size,
+defines `TEAM_MANAGEMENT_LOCAL_VIEW` in that folder. The macro leaves out the
+header's `extern`. The private views that `team_management.c`, `File_0x80047fe4.c`
+and `File_0x80047ce0.c` had when these files were joined are gone. No
+`Matching` unit is absorbed in this group.
 
 ### Four more gap-only units
 
