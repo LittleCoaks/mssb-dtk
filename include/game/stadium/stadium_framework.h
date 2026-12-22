@@ -266,7 +266,7 @@ void* acquireIndirectTexBuffer(int w, int h, GXTexObj* obj);
 void cleanupStadium(void);
 void setStadiumCleanupFunc(void (*func)(void));
 void actorSetAnimBank(ACTActor* act, u32 animBankId);
-void initStadiumBoneAnimRecords(StadiumAnimData* d);
+void allocStadiumBoneAnimPipes(StadiumAnimData* d);
 void waitForStadiumProps(void);
 BOOL loadStadiumObjects(int stadiumId);
 void processStadiumFileObjects(u8* types, int count, u8* base, u32* out);

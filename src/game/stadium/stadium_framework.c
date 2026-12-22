@@ -423,7 +423,7 @@ void waitForStadiumProps(void) {
 }
 
 // .text:0x000B98E8 size:0xFC mapped:0x806F897C
-void initStadiumBoneAnimRecords(StadiumAnimData* d) {
+void allocStadiumBoneAnimPipes(StadiumAnimData* d) {
     u32 i;
 
     for (i = 0; i < d->actor->totalBones; i++) {

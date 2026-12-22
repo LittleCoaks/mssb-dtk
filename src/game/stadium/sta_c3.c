@@ -228,7 +228,7 @@ void loadYoshiPark(void** files) {
     idx = 0;
     for (i = 0; i < plantCount; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[1]], 0, (int)files[ids[1] + 2]);
-        initStadiumBoneAnimRecords((StadiumAnimData*)&hugeAnimStruct.actorTables[3]->entries[i]);
+        allocStadiumBoneAnimPipes((StadiumAnimData*)&hugeAnimStruct.actorTables[3]->entries[i]);
     }
     idleActorIndex = idx;
     for (i = 0; i < 1; idx++, i++) {

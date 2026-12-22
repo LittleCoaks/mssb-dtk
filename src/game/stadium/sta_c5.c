@@ -274,7 +274,7 @@ void loadDKJungle(void** files) {
     klapAnim = idx;
     for (i = 0; i < klapCount; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, (int)files[ids[4] + 2]);
-        initStadiumBoneAnimRecords((StadiumAnimData*)getJungleActor(idx));
+        allocStadiumBoneAnimPipes((StadiumAnimData*)getJungleActor(idx));
     }
     animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[5]], 0, 0);
     hazeAnim = idx + 1;
