@@ -925,7 +925,7 @@ s32 dictionary_getSelectedCategory(void) {
 }
 
 static inline void finishDictionaryFrame(void) {
-    if (hugeAnimStruct._307A == 2) {
+    if (hugeAnimStruct._307A == HUGE_ANIM_DRAW_CHARACTERS) {
         if (challengeState->screenMode != CHALLENGE_SCREEN_MODE_NO_ACTORS) {
             mapActors_updateModels();
         }
@@ -1176,7 +1176,7 @@ void dictionaryScreen(void) {
 
     case DICTIONARY_STEP_WAIT_FADE_OUT:
         if (sceneTransition.covered != 0) {
-            hugeAnimStruct._307A = 0;
+            hugeAnimStruct._307A = HUGE_ANIM_DRAW_OFF;
             largeMenuTable->closeRequested = TRUE;
             smallMenuTable->closeRequested = TRUE;
             menuControlVariables->currentState = DICTIONARY_STEP_EXIT;

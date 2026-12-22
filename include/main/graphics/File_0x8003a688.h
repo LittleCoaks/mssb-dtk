@@ -47,6 +47,15 @@ void setShadowBlobTexScale(int slot, f32 scaleS, f32 scaleT);
 void setShadowBlobTexture(int slot, TextureBody* texture, f32 scaleS, f32 scaleT);
 void setShadowBlobColor(u8 r, u8 g, u8 b);
 void resetShadowBlobs(u8 value);
+/* DisplayStateList.id values. The same ids as the switch in C3's SetState (libs/C3 geoPalette/DisplayObject.c):
+ * 1 texture, 2 vertex description, 3 custom callback, 4 skin matrices. */
+typedef enum DISPLAY_STATE_KIND {
+    DISPLAY_STATE_KIND_TEXTURE = 1,
+    DISPLAY_STATE_KIND_VTX_DESC = 2,
+    DISPLAY_STATE_KIND_CALLBACK = 3,
+    DISPLAY_STATE_KIND_SKIN_MTX = 4,
+} DISPLAY_STATE_KIND;
+
 void drawDisplayObjectFlat(struct DODisplayObj* dispObj, MtxPtr camera, int flag);
 void setupFlatShadowTev(void);
 void initStadiumRampTexObj(TextureRecord* texture);

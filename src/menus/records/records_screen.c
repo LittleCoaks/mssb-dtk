@@ -2373,9 +2373,9 @@ void records_updateGrandPrixGrade(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWN;
         break;
     }
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
@@ -2399,9 +2399,9 @@ void records_updateGrandPrixTotalScore(TextScene *scene, MenuEntry *entry) {
         showFromFirstFrame(scene, entry);
         break;
     }
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
@@ -2508,9 +2508,9 @@ void records_updateGrandPrixRowScore(TextScene *scene, MenuEntry *entry) {
         showFromFirstFrame(scene, entry);
         break;
     }
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
@@ -2587,9 +2587,9 @@ void records_updateGrandPrixMinigameResult(TextScene *scene, MenuEntry *entry) {
         showFromFirstFrame(scene, entry);
         break;
     }
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
@@ -2640,9 +2640,9 @@ void records_updateGrandPrixPoints(TextScene *scene, MenuEntry *entry) {
         showFromFirstFrame(scene, entry);
         break;
     }
-    case 1:
+    case ENTRY_STATE_INIT_UNUSED:
     case ENTRY_STATE_SHOWING:
-    case 4:
+    case ENTRY_STATE_SHOWING_END:
     case ENTRY_STATE_SHOWN:
         break;
     case ENTRY_STATE_HIDE:
@@ -3380,7 +3380,7 @@ void records_trophyPageTask(void) {
         break;
     }
 
-    if (hugeAnimStructPtr->_307A == 3) {
+    if (hugeAnimStructPtr->_307A == HUGE_ANIM_DRAW_OBJECTS) {
         mapObjects_updateModels();
         mapModels_drawObjects();
         updateMenuSceneCamera();
@@ -4247,7 +4247,7 @@ void records_mvpPageTask(void) {
         if (item->state == 1) menuControlPtr->sceneState = RECORDS_MVPS_VIEW_PROFILE;
         break;
     }
-    if (hugeAnimStruct._307A == 2) {
+    if (hugeAnimStruct._307A == HUGE_ANIM_DRAW_CHARACTERS) {
         mapActors_updateModels();
         updateMenuSceneCamera();
         updateMenuSceneActors();
@@ -4295,7 +4295,7 @@ void records_mvpDebugMenuTask(void) {
                 if (menuWork->debugMenuCursor == row) {
                     if (RECORD_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         menuWork->debugCameraActive = 1;
-                        menuWork->debugCameraKind = 0;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_CAMERA;
                         menuWork->cameraMode = MENU_CAM_MODE_DEBUG_FREE_LOOK;
                         recordsMvpDebugDrawEnabled = 1;
                         ((MenuTableTask *)item)->phase = MVP_DEBUG_CAMERA;
@@ -4336,7 +4336,7 @@ void records_mvpDebugMenuTask(void) {
                     buttons = RECORD_PAD.trg;
                     if (buttons & INPUT_BUTTON_B) {
                         menuWork->debugCameraActive = 0;
-                        menuWork->debugCameraKind = 0;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_CAMERA;
                         menuWork->debugSubMenuCursor = 0;
                         menuWork->cameraMode = MENU_CAM_MODE_PRESET;
                         ((MenuTableTask *)item)->phase = MVP_DEBUG_MENU;
@@ -4404,7 +4404,7 @@ void records_trophyDebugMenuTask(void) {
                 if (menuWork->debugMenuCursor == row) {
                     if (RECORD_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         menuWork->debugCameraActive = 1;
-                        menuWork->debugCameraKind = 0;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_CAMERA;
                         menuWork->cameraMode = MENU_CAM_MODE_DEBUG_FREE_LOOK;
                         recordsTrophyDebugDrawEnabled = 1;
                         ((MenuTableTask *)item)->phase = TROPHY_DEBUG_CAMERA;
@@ -4449,7 +4449,7 @@ void records_trophyDebugMenuTask(void) {
                 if (menuWork->debugSubMenuCursor == row) {
                     if (RECORD_PAD.trg & INPUT_BUTTON_B) {
                         menuWork->debugCameraActive = 0;
-                        menuWork->debugCameraKind = 0;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_CAMERA;
                         menuWork->debugSubMenuCursor = 0;
                         menuWork->cameraMode = MENU_CAM_MODE_PRESET;
                         ((MenuTableTask *)item)->phase = TROPHY_DEBUG_MENU;
@@ -4476,7 +4476,7 @@ void records_trophyDebugMenuTask(void) {
                 if (menuWork->debugSubMenuCursor == row) {
                     if (RECORD_PAD.trg & INPUT_BUTTON_B) {
                         menuWork->debugCameraActive = 0;
-                        menuWork->debugCameraKind = 0;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_CAMERA;
                         menuWork->debugSubMenuCursor = 0;
                         ((MenuTableTask *)item)->phase = TROPHY_DEBUG_MENU;
                     } else if ((RECORD_PAD.trg & INPUT_TRIGGER_L) && (RECORD_PAD.hold & INPUT_BUTTON_A)) {

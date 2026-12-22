@@ -16,7 +16,7 @@
 // The indexes of the place and the total in parts[] (after the six mini-game parts).
 #define GRAND_PRIX_PART_PLACE 6
 #define GRAND_PRIX_PART_TOTAL 7
-// Rank index for a value under every threshold, and the place index of last place in grandPrixPlacePoints.
+// Rank index for a value under every real threshold (grandPrixRankThresholds[0] to [5]), and the place index of last place in grandPrixPlacePoints.
 #define GRAND_PRIX_RANK_BELOW_ALL 6
 #define GRAND_PRIX_LAST_PLACE 3
 

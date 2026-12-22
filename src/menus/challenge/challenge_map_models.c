@@ -317,7 +317,7 @@ void mapModels_loadActorsTask(void) {
         menuCamera_setEyeFollowsSlot(0);
         menuCamera_setSpringPreset(1);
         menuCamera_snapToPreset();
-        hugeAnimStructPtr->_307A = 2;
+        hugeAnimStructPtr->_307A = HUGE_ANIM_DRAW_CHARACTERS;
         finishTask(task);
         break;
     }
@@ -374,7 +374,7 @@ void mapModels_loadToadsworthTask(void) {
         task->phase = LOAD_CHARACTER_FINISH;
         break;
     case LOAD_CHARACTER_FINISH:
-        hugeAnimStructPtr->_307A = 2;
+        hugeAnimStructPtr->_307A = HUGE_ANIM_DRAW_CHARACTERS;
         finishTask(task);
         break;
     }
@@ -411,7 +411,7 @@ void mapModels_loadRecordsCharacterTask(void) {
         task->phase = LOAD_CHARACTER_FINISH;
         break;
     case LOAD_CHARACTER_FINISH:
-        hugeAnimStructPtr->_307A = 2;
+        hugeAnimStructPtr->_307A = HUGE_ANIM_DRAW_CHARACTERS;
         finishTask(task);
         break;
     }
@@ -446,7 +446,7 @@ void mapModels_loadMapTask(void) {
         mapModels_clearObjects();
         initCameras();
         menuWork->mapModelsLoaded = TRUE; // the map models are loaded
-        hugeAnimStructPtr->_307A = 4;
+        hugeAnimStructPtr->_307A = HUGE_ANIM_DRAW_CHARACTERS_OVERLAY;
         finishTask(task);
         break;
     }
@@ -491,14 +491,14 @@ void mapModels_loadCupsTask(void) {
         task->phase = 8;
         break;
     case 8:
-        hugeAnimStructPtr->_307A = 3;
+        hugeAnimStructPtr->_307A = HUGE_ANIM_DRAW_OBJECTS;
         task->phase = 9;
         break;
     case 9:
         task->phase = LOAD_CUPS_FINISH;
         break;
     case LOAD_CUPS_FINISH:
-        hugeAnimStructPtr->_307A = 3;
+        hugeAnimStructPtr->_307A = HUGE_ANIM_DRAW_OBJECTS;
         finishTask(task);
         break;
     }
@@ -1168,9 +1168,9 @@ void mapModels_createCupObjects(void) {
 // .text:0x0008B118 size:0x40 mapped:0x806CA1AC
 void mapModels_setObjectsDrawn(f32 x) {
     if (x) {
-        hugeAnimStructPtr->_307A = 3;
+        hugeAnimStructPtr->_307A = HUGE_ANIM_DRAW_OBJECTS;
     } else {
-        hugeAnimStructPtr->_307A = 0;
+        hugeAnimStructPtr->_307A = HUGE_ANIM_DRAW_OFF;
     }
 }
 

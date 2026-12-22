@@ -236,7 +236,7 @@ void challenge_activateShopItems(void) {
             settings->challengeShopItemActive[item] = TRUE;
         }
     }
-    if (challengeState->currentShopItem != -1) {
+    if (challengeState->currentShopItem != CHALLENGE_SHOP_ITEM_NONE) {
         settings->challengeShopItemActive[challengeState->currentShopItem] = TRUE;
     }
 }

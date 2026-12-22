@@ -205,7 +205,7 @@ void menuWork_reset(void) {
     menuWork->eventResult = 0;
     menuWork->_197844 = 0;
     menuWork->cameraMode = 0;
-    menuWork->debugCameraKind = 0;
+    menuWork->debugCameraKind = DEBUG_CAMERA_KIND_CAMERA;
     menuWork->debugCameraToggle = 0;
     menuWork->cameraUnbounded = 0;
     menuWork->cameraPreset = 0;

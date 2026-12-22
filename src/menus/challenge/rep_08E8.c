@@ -1004,7 +1004,7 @@ void updateMenuSceneCamera(void) {
     GXSetProjection(proj, GX_PERSPECTIVE);
     transformMenuModelLights();
     if (menuWork->debugCameraActive != 0) {
-        if (menuWork->debugCameraKind == DEBUG_CAMERA_KIND_FREE) {
+        if (menuWork->debugCameraKind == DEBUG_CAMERA_KIND_MAP_PLAYER) {
             if (menuWork->debugCameraToggle == 0) {
                 mapActor_debugUpdatePlayer();
             } else {
@@ -1100,7 +1100,7 @@ void updateMenuActorModels(ActorObjectTable *table) {
     CharacterModel *model;
     u8 boneFlag;
 
-    if (hugeAnimStructPtr->_307A == 3) {
+    if (hugeAnimStructPtr->_307A == HUGE_ANIM_DRAW_OBJECTS) {
         return;
     }
     for (i = 0; i < table->count; i++) {

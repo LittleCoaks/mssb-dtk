@@ -154,13 +154,6 @@ static inline u8 getCompSize(u8 compType) {
     }
 }
 
-/* DisplayStateList.id values read by drawDisplayObjectFlat. */
-typedef enum DISPLAY_STATE_KIND {
-    DISPLAY_STATE_KIND_TEXTURE = 1,
-    DISPLAY_STATE_KIND_VTX_DESC = 2,
-    DISPLAY_STATE_KIND_CALLBACK = 3,
-} DISPLAY_STATE_KIND;
-
 void drawDisplayObjectFlat(struct DODisplayObj* dispObj, MtxPtr camera, int flag) {
     Mtx mv;
     GXVtxDescList vcd[GX_VA_MAX_ATTR + 1];
@@ -234,7 +227,7 @@ void drawDisplayObjectFlat(struct DODisplayObj* dispObj, MtxPtr camera, int flag
                 flatDrawStateCallback();
             }
             break;
-        case 4:
+        case DISPLAY_STATE_KIND_SKIN_MTX:
             break;
         }
         if (state->primitiveList != NULL) {
