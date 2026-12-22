@@ -90,9 +90,6 @@ void calcGrandPrixPoints(void *dst, void *src);
 // Frames a Records show or hide takes; the largeMenuTable timer counts them.
 #define RECORDS_WAIT_FRAMES 0x10
 
-// The Grand Prix minigames, which copySelectedRecord copies: GrandPrixRecord.minigameScores.
-#define RECORDS_GRAND_PRIX_MINIGAMES 6
-
 // Menu headers of the Records sub-screens, set with SET_MENU. MENU_HEADER_RECORDS is the Records menu itself.
 enum {
     RECORDS_HEADER_MVPS = 0x54,
@@ -730,19 +727,19 @@ void records_updateMedalGridMedal(TextScene *scene, MenuEntry *entry) {
         break;
     case ENTRY_STATE_SHOW:
         switch (savedRecords->grandPrixBestPlace[entry->index]) {
-        case 3:
+        case RECORD_MEDAL_GOLD:
             showRecord(scene, entry);
             setRecordFrame(scene, entry, 0);
             break;
-        case 2:
+        case RECORD_MEDAL_SILVER:
             showRecord(scene, entry);
             setRecordFrame(scene, entry, 1 << 16);
             break;
-        case 1:
+        case RECORD_MEDAL_BRONZE:
             showRecord(scene, entry);
             setRecordFrame(scene, entry, 2 << 16);
             break;
-        case 0:
+        case RECORD_MEDAL_NONE:
             hideRecord(scene, entry);
             break;
         }
@@ -797,7 +794,7 @@ void records_updateMedalGridNotFirstPlate(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        if (savedRecords->grandPrixBestPlace[entry->index] == 3) {
+        if (savedRecords->grandPrixBestPlace[entry->index] == RECORD_MEDAL_GOLD) {
             hideRecord(scene, entry);
         } else {
             showRecord(scene, entry);

@@ -9,6 +9,16 @@
 #define RECORDS_RANKING_GRAND_PRIX 6
 // Places kept in each ranking, and in the toy field ranking.
 #define RECORDS_RANKING_ROWS 5
+// Minigames in a Grand Prix: GrandPrixRecord.minigameScores.
+#define RECORDS_GRAND_PRIX_MINIGAMES 6
+
+// Medal of a saved Grand Prix record, as grandPrixBestPlace holds it. recordsMedalNames is indexed by it.
+enum {
+    RECORD_MEDAL_NONE,
+    RECORD_MEDAL_BRONZE,
+    RECORD_MEDAL_SILVER,
+    RECORD_MEDAL_GOLD,
+};
 
 // View of the save mirror (SaveMirror in main/mcard/save.h).
 typedef struct RecordCharacterFlags {
