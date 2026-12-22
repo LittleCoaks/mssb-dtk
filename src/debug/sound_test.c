@@ -103,6 +103,8 @@ enum AUDIO_FILE {
 #define TRAINING_SE_FX_FIRST 0x1AD
 #define VOICES_PER_CHARACTER 13
 #define MENU_SOUND_LAST 0x44
+/* DrawingSceneStruct.state: 1 tells the scene (or the child task) to end. */
+#define SCENE_STATE_END 1
 
 typedef struct AudioLoaderTask {
     /*0x00*/ u8 pad00[0x0C];
@@ -439,7 +441,7 @@ static u8 gUnused2FD8;
 
 // .text:0x0000C2A4 size:0x38
 void sndTestExit(void) {
-    currentDrawingItem->currentDrawingItem->state = 1;
+    currentDrawingItem->currentDrawingItem->state = SCENE_STATE_END;
     removeCurrentDrawingItem();
 }
 
@@ -464,7 +466,7 @@ void sndTestLoadVoice(void) {
     }
     case 1:
         if (cur->state != 0) {
-            if (gVoiceGroup != 0x11) {
+            if (gVoiceGroup != (s32)ARRAY_COUNT(gVoiceFxIds) - 1) {
                 gVoiceGroup++;
                 gVoiceState = 0;
             } else {
@@ -549,7 +551,7 @@ void sndTestLoadVoice2(void) {
     }
     case 1:
         if (cur->state != 0) {
-            if (gVoice2Group != 0x1F) {
+            if (gVoice2Group != (s32)ARRAY_COUNT(gVoiceGroupIds) - 1) {
                 gVoice2Group++;
                 gVoice2State = 0;
             } else {

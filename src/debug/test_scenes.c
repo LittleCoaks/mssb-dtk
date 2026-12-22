@@ -45,6 +45,12 @@
 #include "debug/character_viewer.h"
 
 
+/* DrawingSceneStruct.state: 1 tells the scene (or the child task) to end. */
+#define SCENE_STATE_END 1
+#define TEST_MENU_ENTRY_COUNT 4
+/* The chain test has this many actor links; their table and the loops over it use the same count. */
+#define CHAIN_ACTOR_COUNT 20
+
 extern void setGXPerfOverlayEnabled(s32 arg0);
 extern void setGXPerfCounter(s32 arg0, s32 arg1);
 extern s32 selectSpriteRenderState(s32 arg0);
@@ -234,6 +240,9 @@ enum TEX_TEST_MODE {
 };
 
 #define TEX_TEST_MAX_LAYERS 4
+/* The test has this many textures, and this many quads at most. */
+#define TEX_TEST_TEXTURE_COUNT 8
+#define TEX_TEST_MAX_QUADS 0x1000
 /* Set in gTexTestTextures entries whose texture has a palette. The rest is the texture object index. */
 #define TEX_TEST_HAS_TLUT 0x80000000
 
@@ -268,6 +277,13 @@ enum BODY_SIM_FORCE_ROW {
     BODY_SIM_FORCE_ROW_Y,
     BODY_SIM_FORCE_ROW_Z,
     BODY_SIM_FORCE_ROW_COUNT,
+};
+
+enum BODY_SIM_SPIN_ROW {
+    BODY_SIM_SPIN_ROW_X,
+    BODY_SIM_SPIN_ROW_Y,
+    BODY_SIM_SPIN_ROW_Z,
+    BODY_SIM_SPIN_ROW_COUNT,
 };
 
 enum {
@@ -487,7 +503,7 @@ static Vec gRopeCamUp = {0.0f, -1.0f, 0.0f};
 static Vec gRopeCamEye = {0.0f, 0.0f, -5.0f};
 static Vec gRopeCamTarget = {0.0f, 0.0f, 0.0f};
 static f32 gRopeVectorScale = 50.0f;
-static void (*gTestMenuEntries[4])(void) = {testMenu_initBodySim, waveTest_init, chainTest_init, texTest_init};
+static void (*gTestMenuEntries[TEST_MENU_ENTRY_COUNT])(void) = {testMenu_initBodySim, waveTest_init, chainTest_init, texTest_init};
 static f32 lbl_1_data_104B8 = 0.3f;
 static f32 gWaveCellSize = 0.031496063f;
 static f32 gWaveSpeed = 1.0f;
@@ -597,9 +613,9 @@ static RopeParams gChainRope;
 static f32 lbl_1_bss_6FB4;
 static Vec gChainEndPos;
 static void *gChainLight;
-static GXTexObj gTexTestTexObjs[8];
-static GXTlutObj gTexTestTlutObjs[8];
-static u32 gTexTestTextures[8];
+static GXTexObj gTexTestTexObjs[TEX_TEST_TEXTURE_COUNT];
+static GXTlutObj gTexTestTlutObjs[TEX_TEST_TEXTURE_COUNT];
+static u32 gTexTestTextures[TEX_TEST_TEXTURE_COUNT];
 static DbgCam gBodySimCamera;
 static RigidBody gBodySimRod;
 static BodySimForce gBodySimForce;
@@ -659,7 +675,7 @@ void spriteView_selectFile(void) {
         currentDrawingItem->func = spriteView_loadFile;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         setMemoryStackLo((void *)g_System.heapLoAfterRel);
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_END;
         removeCurrentDrawingItem();
     } else if (g_PadInput[0].trg & INPUT_BUTTON_START) {
         item->func = ropeTest_init;
@@ -858,7 +874,7 @@ void spriteView_update(void) {
 
     if (g_PadInput[0].trg & INPUT_BUTTON_START) {
         removeGraphicsElementFromScene(item->sprite);
-        item->sprite->state = 1;
+        item->sprite->state = SCENE_STATE_END;
         currentDrawingItem->func = spriteView_selectFile;
         unregisterTransientUIContainers();
     }
@@ -1215,7 +1231,7 @@ void ropeTest_update(void) {
 
             GXSetCopyClear(*(GXColor *)&clearColor, 0xFFFFFF);
 
-            currentDrawingItem->currentDrawingItem->state = 1;
+            currentDrawingItem->currentDrawingItem->state = SCENE_STATE_END;
             removeCurrentDrawingItem();
         }
     }
@@ -1463,18 +1479,18 @@ void testMenu_select(void) {
 
     if (rep & INPUT_BUTTON_UP) {
         if (item->cursor == 0) {
-            item->cursor = 4;
+            item->cursor = TEST_MENU_ENTRY_COUNT;
         }
         item->cursor -= 1;
     } else if (rep & INPUT_BUTTON_DOWN) {
         item->cursor += 1;
-        if (item->cursor == 4) {
+        if (item->cursor == TEST_MENU_ENTRY_COUNT) {
             item->cursor = 0;
         }
     } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
         item->func = gTestMenuEntries[item->cursor];
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        item->parent->state = 1;
+        item->parent->state = SCENE_STATE_END;
         removeCurrentDrawingItem();
     }
 }
@@ -1493,13 +1509,13 @@ void waveTest_init(void) {
     item->cols = 0x40;
     item->visibleCols = 0x40;
     item->rows = 0x40;
-    item->paused = 0;
+    item->paused = FALSE;
     item->farZ = 500.0f;
     item->nearZ = 32.0f;
     item->frame = 0;
     item->splashHeight = 0.15f;
     item->_20 = 0.08f;
-    item->waveOn = 1;
+    item->waveOn = TRUE;
 
     {
         f32 c1 = 3.1415925f;
@@ -1564,11 +1580,11 @@ void waveTest_update(void) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
                     if (item->cols == 2) {
-                        item->cols = 0x70;
+                        item->cols = GRID_COLS;
                     }
                     item->cols -= 1;
                 } else if (rep & INPUT_BUTTON_RIGHT) {
-                    if (item->cols == 0x70) {
+                    if (item->cols == GRID_COLS) {
                         item->cols = 2;
                     }
                     item->cols += 1;
@@ -1580,11 +1596,11 @@ void waveTest_update(void) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
                     if (item->rows == 2) {
-                        item->rows = 0xa0;
+                        item->rows = GRID_ROWS;
                     }
                     item->rows -= 1;
                 } else if (rep & INPUT_BUTTON_RIGHT) {
-                    if (item->rows == 0xa0) {
+                    if (item->rows == GRID_ROWS) {
                         item->rows = 2;
                     }
                     item->rows += 1;
@@ -2062,9 +2078,9 @@ void chainTest_setDefaults(ChainTestScene *scene) {
     scene->cursor = 0;
     scene->substeps = 10;
     scene->nodeCount = 10;
-    scene->drawShadow = 1;
-    scene->endFixed = 0;
-    scene->drawLines = 0;
+    scene->drawShadow = TRUE;
+    scene->endFixed = FALSE;
+    scene->drawLines = FALSE;
 
     ropeSetDefaults(&gChainRope);
 
@@ -2290,7 +2306,7 @@ static inline void updateChainLinks(RopeNode *nodes, s32 linkCount, Mtx view) {
     ActorObjectEntry *link;
     s32 j;
 
-    j = 20;
+    j = CHAIN_ACTOR_COUNT;
     while (j-- != 0) {
         RopeNode *node;
         Mtx m;
@@ -2367,7 +2383,7 @@ void chainTest_editUpdate(void) {
         currentDrawingItem->func = chainTest_update;
     }
 
-    if (item->endFixed != 0) {
+    if (item->endFixed != FALSE) {
         f32 windMul;
         s8 stickX;
         s8 substickY;
@@ -2445,7 +2461,7 @@ void chainTest_update(void) {
 
     charView_freeCamera(TEST_CAMERA);
 
-    if (item->endFixed != 0) {
+    if (item->endFixed != FALSE) {
         f32 windMul;
         s8 stickX;
         s8 substickY;
@@ -2512,7 +2528,7 @@ void chainTest_drawLines(ChainTestScene *scene) {
     s32 i;
     RopeNode *entry;
 
-    if (scene->drawShadow != 0) {
+    if (scene->drawShadow != FALSE) {
         GXBegin(GX_LINESTRIP, GX_VTXFMT0, (scene->nodeCount - 1) * 2);
 
         i = scene->nodeCount;
@@ -2531,7 +2547,7 @@ void chainTest_drawLines(ChainTestScene *scene) {
         }
     }
 
-    if (scene->drawLines != 0) {
+    if (scene->drawLines != FALSE) {
         GXBegin(GX_LINESTRIP, GX_VTXFMT0, (scene->nodeCount - 1) * 2);
 
         i = scene->nodeCount;
@@ -2678,13 +2694,13 @@ void chainTest_setupModel(ChainTestScene *scene) {
     layout = (u8 *)file + layoutOffset;
     geo = (u8 *)file + geoOffset;
 
-    gChainActors = ((void *(*)(s32, u32, void *))ActorObjectInitTable)(20, layoutOffset, file);
+    gChainActors = ((void *(*)(s32, u32, void *))ActorObjectInitTable)(CHAIN_ACTOR_COUNT, layoutOffset, file);
 
     LoadActorLayout(layout);
     convertGeometryAndSknHeader(geo, 0);
     haveActLayoutPointToGeoHeader(layout, geo);
 
-    for (j = 0; j < 20; j++) {
+    for (j = 0; j < CHAIN_ACTOR_COUNT; j++) {
         initActorObjectEntry(gChainActors, j, j, layout, 0, 0);
         fn_800B2C08(gChainActors->entries[j].actor, 0);
         storeActorDrawArgs(&gChainActors->entries[j], 1, gChainLight);
@@ -2729,7 +2745,7 @@ void chainTest_drawLinks(RopeNode *nodes, s32 linkCount, Mtx view) {
     ActorObjectEntry *link;
     s32 j;
 
-    j = 20;
+    j = CHAIN_ACTOR_COUNT;
     while (j-- != 0) {
         RopeNode *node;
         Mtx m;
@@ -2930,7 +2946,7 @@ void texTest_update(void) {
         u32 colorWord = 0x11775500;
 
         GXSetCopyClear(*(GXColor *)&colorWord, 0xffffff);
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_END;
         removeCurrentDrawingItem();
     }
 
@@ -2974,7 +2990,7 @@ void texTest_load(void) {
         item->textures = (TextureHeader *)((u8 *)file + (u32)file->textures);
         convertTextureHeader(item->textures);
 
-        for (i = 0; i < 8; i++) {
+        for (i = 0; i < TEX_TEST_TEXTURE_COUNT; i++) {
             gTexTestTextures[i] = i;
 
             if (texTest_initTexObj((TextureBody *)&item->textures->records[indices[i]], &gTexTestTexObjs[i],
@@ -3058,8 +3074,8 @@ void texTest_editTiles(TexTestScene *item) {
                     }
                 } else if (btn & INPUT_BUTTON_RIGHT) {
                     item->quadCount += step;
-                    if (item->quadCount > 0x1000) {
-                        item->quadCount = 0x1000;
+                    if (item->quadCount > TEX_TEST_MAX_QUADS) {
+                        item->quadCount = TEX_TEST_MAX_QUADS;
                     }
                 }
             }
@@ -3122,7 +3138,7 @@ void texTest_drawTiles(TexTestScene *item) {
         s32 i;
 
         for (i = 0; i < item->layerCount; i++) {
-            entries[i] = gTexTestTextures[(xIdx + yIdx) % 8];
+            entries[i] = gTexTestTextures[(xIdx + yIdx) % TEX_TEST_TEXTURE_COUNT];
         }
 
         GXSetNumTevStages(item->layerCount);
@@ -3683,31 +3699,31 @@ static inline void stepValue(f32 *p, u16 hold, BOOL negative, f32 min, f32 max) 
 
 // .text:0x0001E290 size:0x340
 s32 bodySim_editSpin(s32 row, u16 hold, u32 trg, u16 rep) {
-    if ((s16)row < 0 || (s16)row >= 3) {
+    if ((s16)row < 0 || (s16)row >= BODY_SIM_SPIN_ROW_COUNT) {
         return row;
     }
 
     if (rep & INPUT_BUTTON_LEFT) {
         switch ((s16)row) {
-        case 0:
+        case BODY_SIM_SPIN_ROW_X:
             stepValue(&gBodySimRod.localSpin.x, hold, TRUE, -10.0f, 10.0f);
             break;
-        case 1:
+        case BODY_SIM_SPIN_ROW_Y:
             stepValue(&gBodySimRod.localSpin.y, hold, TRUE, -10.0f, 10.0f);
             break;
-        case 2:
+        case BODY_SIM_SPIN_ROW_Z:
             stepValue(&gBodySimRod.localSpin.z, hold, TRUE, -10.0f, 10.0f);
             break;
         }
     } else if (rep & INPUT_BUTTON_RIGHT) {
         switch ((s16)row) {
-        case 0:
+        case BODY_SIM_SPIN_ROW_X:
             stepValue(&gBodySimRod.localSpin.x, hold, FALSE, -10.0f, 10.0f);
             break;
-        case 1:
+        case BODY_SIM_SPIN_ROW_Y:
             stepValue(&gBodySimRod.localSpin.y, hold, FALSE, -10.0f, 10.0f);
             break;
-        case 2:
+        case BODY_SIM_SPIN_ROW_Z:
             stepValue(&gBodySimRod.localSpin.z, hold, FALSE, -10.0f, 10.0f);
             break;
         }
@@ -3911,7 +3927,7 @@ void tileAnim_setup(void) {
                 break;
             default:
                 setMemoryStackLo((void *)g_System.heapLoAfterRel);
-                currentDrawingItem->currentDrawingItem->state = 1;
+                currentDrawingItem->currentDrawingItem->state = SCENE_STATE_END;
                 removeCurrentDrawingItem();
                 return;
             }
@@ -3922,7 +3938,7 @@ void tileAnim_setup(void) {
                 break;
             default:
                 setMemoryStackLo((void *)g_System.heapLoAfterRel);
-                currentDrawingItem->currentDrawingItem->state = 1;
+                currentDrawingItem->currentDrawingItem->state = SCENE_STATE_END;
                 removeCurrentDrawingItem();
                 return;
             }
@@ -3944,7 +3960,7 @@ void tileAnim_update(void) {
 
     if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         setMemoryStackLo((void *)g_System.heapLoAfterRel);
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_END;
         removeCurrentDrawingItem();
         return;
     }
@@ -3969,7 +3985,7 @@ void tileAnim_update(void) {
 void tileAnim_draw(void *arg0) {
     TileAnimDrawNode *node = arg0;
 
-    if (node->copyTiles != 0) {
+    if (node->copyTiles != FALSE) {
         tileAnim_copyTiles(node->src, node->dst, node->map, 32, 64);
     }
 
