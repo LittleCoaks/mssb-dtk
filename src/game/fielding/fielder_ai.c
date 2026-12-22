@@ -821,7 +821,7 @@ void autoMovement10_HasBall(int fielderIndex) {
                 fielder->fielderMadeThrow = 1;
                 fielder->framesSinceThrowWasMade = 0;
                 g_FieldingLogic.fielderTagType = FIELDER_TAG_NONE;
-                g_FieldingLogic.tagResult_1out_2safe = 0;
+                g_FieldingLogic.tagResult_1out_2safe = TAG_RESULT_NONE;
             }
         }
         if (g_Ball.fielderWBallIndex == fielderIndex && g_FieldingLogic.locationThrownTo < 0 && !tagOutRelated) {
@@ -1628,7 +1628,7 @@ void fielder_tryStartTag(int fielderIndex) {
                         g_Ball.timeSinceBallPickedUp > 15 && runner->position.x < 20.0f) {
                         g_FieldingLogic.fielderTagType = FIELDER_TAG_STANDING;
                         g_FieldingLogic.runnerBeingTargettedForOut = i;
-                        g_FieldingLogic.tagResult_1out_2safe = 1;
+                        g_FieldingLogic.tagResult_1out_2safe = TAG_RESULT_OUT;
                         g_FieldingLogic.framesRunnerIsOutBy = 1;
                         g_FieldingLogic.tagAnimationCountdown = 15;
                         g_FieldingLogic.tagOutFirstFrameInd = 1;
@@ -1645,7 +1645,7 @@ void fielder_tryStartTag(int fielderIndex) {
                             if (runner->actionFrames_countDown < 6) {
                                 g_FieldingLogic.fielderTagType = FIELDER_TAG_BASE_ON_SLIDE;
                                 g_FieldingLogic.runnerBeingTargettedForOut = i;
-                                g_FieldingLogic.tagResult_1out_2safe = 1;
+                                g_FieldingLogic.tagResult_1out_2safe = TAG_RESULT_OUT;
                                 g_FieldingLogic.tagAnimationCountdown = 15;
                                 g_FieldingLogic.baseFielderIsOn = base;
                                 g_FieldingLogic.tagOutFirstFrameInd = 1;
@@ -1663,7 +1663,7 @@ void fielder_tryStartTag(int fielderIndex) {
                                     g_FieldingLogic.fielderTagType = FIELDER_TAG_RUNNING;
                                 }
                                 g_FieldingLogic.runnerBeingTargettedForOut = i;
-                                g_FieldingLogic.tagResult_1out_2safe = 1;
+                                g_FieldingLogic.tagResult_1out_2safe = TAG_RESULT_OUT;
                                 g_FieldingLogic.framesRunnerIsOutBy = 1;
                                 g_FieldingLogic.tagAnimationCountdown = 15;
                                 g_FieldingLogic.tagOutFirstFrameInd = 1;
@@ -1700,7 +1700,7 @@ void fielder_tryStartTag(int fielderIndex) {
                             if (gap < 1.8f) {
                                 g_FieldingLogic.fielderTagType = FIELDER_TAG_RUNNING;
                                 g_FieldingLogic.runnerBeingTargettedForOut = i;
-                                g_FieldingLogic.tagResult_1out_2safe = 1;
+                                g_FieldingLogic.tagResult_1out_2safe = TAG_RESULT_OUT;
                                 g_FieldingLogic.framesRunnerIsOutBy = 1;
                                 g_FieldingLogic.tagAnimationCountdown = 15;
                                 g_FieldingLogic.tagOutFirstFrameInd = 1;
@@ -1746,7 +1746,7 @@ void fielder_tryStartTag(int fielderIndex) {
                             if (result != 0) {
                                 g_FieldingLogic.fielderTagType = FIELDER_TAG_RUNNING;
                                 g_FieldingLogic.runnerBeingTargettedForOut = i;
-                                g_FieldingLogic.tagResult_1out_2safe = 1;
+                                g_FieldingLogic.tagResult_1out_2safe = TAG_RESULT_OUT;
                                 g_FieldingLogic.framesRunnerIsOutBy = 1;
                                 g_FieldingLogic.tagAnimationCountdown = 15;
                                 g_FieldingLogic.tagOutFirstFrameInd = 1;
@@ -1802,9 +1802,9 @@ void fielder_continueTag(int fielderIndex) {
         }
     }
     if (g_FieldingLogic.framesRunnerIsOutBy <= 0) {
-        g_FieldingLogic.tagResult_1out_2safe = 2;
+        g_FieldingLogic.tagResult_1out_2safe = TAG_RESULT_SAFE;
     }
-    if (g_FieldingLogic.fielderTagType == FIELDER_TAG_RUNNING && g_FieldingLogic.tagResult_1out_2safe == 1) {
+    if (g_FieldingLogic.fielderTagType == FIELDER_TAG_RUNNING && g_FieldingLogic.tagResult_1out_2safe == TAG_RESULT_OUT) {
         setFielderAutoCoords(fielderIndex, g_Runners[g_FieldingLogic.runnerBeingTargettedForOut].position.x,
                              g_Runners[g_FieldingLogic.runnerBeingTargettedForOut].position.z);
         if (g_FieldingLogic.ballHolderTargetBase == BALL_HOLDER_TARGET_CHASE_RUNNER) {

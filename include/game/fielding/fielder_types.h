@@ -88,7 +88,7 @@ typedef struct {
     /*0x010f*/ u8 unused_always0__;
     /*0x0110*/ u8 hasProcessedFoulBall;
     /*0x0111*/ E(u8, FIELDER_TAG_TYPE) fielderTagType;
-    /*0x0112*/ u8 tagResult_1out_2safe;
+    /*0x0112*/ E(u8, TAG_RESULT) tagResult_1out_2safe;
     /*0x0113*/ u8 processErrorCode;
     /*0x0114*/ E(u8, FIELDER_ACTION) fielderActionBeingProcessed;
     /*0x0115*/ E(s8, FIELDER_ACTION) fielderActionBeingProcessed_prev;
@@ -320,6 +320,13 @@ typedef enum _KNOCKOUT_STATUS {
     /* 1 */ KNOCKOUT_STATUS_SLIDING, // sliding back at knockOutVelo along knockOutAngle (knockOutStage1Frames)
     /* 2 */ KNOCKOUT_STATUS_DOWN,    // lying down, no movement (knockOutStage2Frames)
 } KNOCKOUT_STATUS;
+
+// g_FieldingLogic.tagResult_1out_2safe: the result of a tag play, set in fielder_ai.c and read in runner.c and fielder.c (named after the field's own labels).
+typedef enum _TAG_RESULT {
+    /* 0 */ TAG_RESULT_NONE,
+    /* 1 */ TAG_RESULT_OUT,  // the runner is tagged out
+    /* 2 */ TAG_RESULT_SAFE, // the runner is safe
+} TAG_RESULT;
 
 // symbols.txt: g_Fielders size 0x15A8 == 9 * 0x268 -- matches this exactly.
 typedef struct _InMemFielder {

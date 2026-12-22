@@ -767,7 +767,7 @@ void running_checkForOuts(void) {
                     }
                 }
             } else if (g_FieldingLogic.fielderTagType >= FIELDER_TAG_RUNNING && g_FieldingLogic.fielderTagType <= FIELDER_TAG_STANDING &&
-                       g_FieldingLogic.tagResult_1out_2safe == 2) {
+                       g_FieldingLogic.tagResult_1out_2safe == TAG_RESULT_SAFE) {
                 if (runner->tagUpStatus == TAG_UP_TYPE_MUST_RETURN) {
                     running_recordOut(g_FieldingLogic.runnerBeingTargettedForOut);
                     runner->outType = OUT_TYPE_WHILE_TAGGING_UP;
@@ -795,7 +795,7 @@ void running_checkForOuts(void) {
                     }
                 }
                 g_FieldingLogic.fielderTagType = FIELDER_TAG_NONE;
-                g_FieldingLogic.tagResult_1out_2safe = 0;
+                g_FieldingLogic.tagResult_1out_2safe = TAG_RESULT_NONE;
                 g_FieldingLogic.ballHolderTargetBase = -1;
             }
 

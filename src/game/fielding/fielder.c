@@ -2647,7 +2647,7 @@ void setFielderVelocity(int fielderIndex) {
             if (fielderIndex == g_Ball.fielderWBallIndex && g_FieldingLogic.runnerChasingAfter >= 0 &&
                 (g_FieldingLogic.fielderTagType == FIELDER_TAG_RUNNING || g_FieldingLogic.fielderTagType == FIELDER_TAG_UNUSED_3 ||
                  g_FieldingLogic.fielderTagType == FIELDER_TAG_UNUSED_4) &&
-                g_FieldingLogic.tagResult_1out_2safe == 1) {
+                g_FieldingLogic.tagResult_1out_2safe == TAG_RESULT_OUT) {
                 fielder->standingStillInd = FALSE;
 
                 dx = g_Runners[g_FieldingLogic.runnerChasingAfter].position.x - fielder->pos.x;
