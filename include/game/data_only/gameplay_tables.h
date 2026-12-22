@@ -47,7 +47,7 @@ extern HitFloats g_hitFloats;
 extern HitShorts g_hitShorts;
 extern u8 buntPower[5][2];
 extern VecXYZ s_ballCurveData[2];
-extern u8 swingTimingFrames[2][4];
+extern u8 swingTimingFrames[2][4];                 // {slap, charge}: [1] is the contact frame, which also plays the swing sound
 extern s16 CaptainStarSwingBattingVerticalAngleRanges[12][5][2];
 extern s16 NonCaptainStarSwingBattingVerticalAngleRanges[3][5][2];
 extern s16 HitVertTrajRanges[2][5][5][2];

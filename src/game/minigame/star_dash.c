@@ -56,7 +56,7 @@ extern void clearAllActorTevCallbacks(void);
 extern void setActorTevCallback(s8 index, u32 value);
 extern u8 menuFxVolumes[0x10];
 extern u16 minigameSoundIDs[0x30];
-extern u8 coinSoundCooldownFrames[2];
+extern u8 coinSoundCooldownFrames[4];
 
 typedef struct {
     f32 nx;

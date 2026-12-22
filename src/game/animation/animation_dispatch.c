@@ -121,6 +121,8 @@ typedef struct PitchAnimState {
 
 extern PitchAnimState g_PitcherAnimState;
 extern s16 pitcherStaminaChangesAndPenalties[];
+// [0]: the characters are being put back in their starting poses. [1]: a game file asks for that.
+// [2..5]: each minigame player's result pose, 0 win, 1 lose, 2 draw.
 extern u8 g_PlayAnimState[6];
 extern u8 highLevelSimulationFlag[4];
 

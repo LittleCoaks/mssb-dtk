@@ -1917,7 +1917,7 @@ void castleLightning_updateFlash(void) {
         if (file != NULL) {
             STADIUM_TEXTURE(file, 2)->unk1C = 3;
         }
-        screenBlurState.flags = 0xB; // UI_BLUR_CAPTURE_ONCE | UI_BLUR_HALF_RES | UI_BLUR_TINT
+        screenBlurState.flags = UI_BLUR_CAPTURE_ONCE | UI_BLUR_HALF_RES | UI_BLUR_TINT;
         screenBlurState.scale = 1.0f;
         screenBlurState.textureHeight = 0x1C0;
         screenBlurState.alpha = brightness;

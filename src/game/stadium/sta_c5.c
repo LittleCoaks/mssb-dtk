@@ -2335,7 +2335,7 @@ void dkJungle_drawDistortion(void) {
     Vec pos;
     MtxPtr m;
 
-    screenBlurState.flags = 1;
+    screenBlurState.flags = UI_BLUR_CAPTURE_ONCE;
     captureFullFrame();
     SetDisplayStateTexture(getUITextureObj(), 0, 0);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);

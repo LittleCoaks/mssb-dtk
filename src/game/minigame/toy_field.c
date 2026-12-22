@@ -50,7 +50,7 @@
 extern u8 menuFxVolumes[0x10];
 extern u8 sceneTransition[0x1C];
 extern u8 highLevelSimulationFlag[3];
-extern u8 coinSoundCooldownFrames;
+extern u8 coinSoundCooldownFrames[4];
 extern SimulationControl g_SimulationControl;
 
 extern void QueueTextToDisplay(int code, int arg1);
@@ -1896,7 +1896,7 @@ void toyFieldUpdateCoins(void) {
                     }
                     if (sound_crowd_EffectsStruct.coinSoundCooldown == 0) {
                         toyFieldPlayHazardSound(0xC, 0x18);
-                        sound_crowd_EffectsStruct.coinSoundCooldown = coinSoundCooldownFrames;
+                        sound_crowd_EffectsStruct.coinSoundCooldown = coinSoundCooldownFrames[0];
                     }
                 }
             }
