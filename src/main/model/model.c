@@ -358,7 +358,7 @@ typedef struct BallModelArchive {
 /* Size of one of the files of character `i`. */
 #define CHAR_FILE_SIZE(i, kind) (((MatchFileDescriptor*)characterFiles)[(i) * CHARACTER_FILE_COUNT + (kind)]._4 & 0x0FFFFFFF)
 #define ROUND_UP_32(v) (((v) + 0x1F) & ~0x1F)
-#define MODEL_ANIM_READY ((s8)g_DiskLoader.loadStatus.bytes[1] == 1)
+#define MODEL_ANIM_READY ((s8)g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING)
 #define FILE_ENTRY_SIZE(files, kind) (*(u32*)((u8*)(files) + (kind) * 16 + 4) & 0x0FFFFFFF)
 #define TRACK_MAX(maxVar, files, kind)      \
     do {                                    \

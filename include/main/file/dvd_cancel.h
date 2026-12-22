@@ -10,6 +10,17 @@ struct AssetLoadInstructions;
 
 typedef void (*DriveStatusHandler)(void);
 
+/* loadStatus.flags[0]: the read state. */
+typedef enum _DVD_READ_STATE {
+    DVD_READ_IDLE = 0,
+    DVD_READ_RETRY = 1,
+    DVD_READ_ACTIVE = 2,
+    DVD_READ_STREAM = 4
+} DVD_READ_STATE;
+
+/* loadStatus.flags[1] (also bytes[1]) is this while no load is running. */
+#define DISK_LOAD_NONE_RUNNING 1
+
 /* Disk-loader state, one 0x728-byte common object (g_DiskLoader). movie.c
  * reads the fields at 0x708 and 0x710 directly; dtk used to label them as
  * separate objects. Only the fields in use are named. */
@@ -43,7 +54,7 @@ typedef struct {
     /* 0x710 */ s32 streamBytesReady; // bytes read from the disc and not yet consumed
     /* 0x714 */ union {
         volatile u16 word;
-        volatile u8 flags[2]; // [0] the read state, [1] 1 when no load is running
+        volatile u8 flags[2]; // [0] a DVD_READ_STATE, [1] DISK_LOAD_NONE_RUNNING when no load is running
         volatile s8 bytes[2];
     } loadStatus;
     /* 0x716 */ u8 _716;

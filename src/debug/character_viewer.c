@@ -2414,7 +2414,7 @@ void charView_loadCharacter(void) {
         currentDrawingItem->state++;
         break;
     case LOAD_WAIT_MODEL:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             currentDrawingItem->state = LOAD_BATTER;
         }
         break;
@@ -2429,7 +2429,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case LOAD_WAIT_BATTER:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_BATTER]);
             currentDrawingItem->state++;
         }
@@ -2445,7 +2445,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case LOAD_WAIT_RUNNER:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_RUNNER]);
             currentDrawingItem->state++;
         }
@@ -2461,7 +2461,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case LOAD_WAIT_FIELDER:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_FIELDER]);
             currentDrawingItem->state++;
         }
@@ -2477,7 +2477,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case LOAD_WAIT_PITCHER:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_PITCHER]);
             currentDrawingItem->state++;
         }
@@ -2493,7 +2493,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case LOAD_WAIT_CATCHER:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_CATCHER]);
             currentDrawingItem->state++;
         }
@@ -2509,7 +2509,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case LOAD_WAIT_DIR:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_DIR]);
             currentDrawingItem->state++;
         }
@@ -2525,7 +2525,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case LOAD_WAIT_OTHER:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             if (gMotionCategoryEnabled[gCharViewSlot * MOTION_CATEGORY_COUNT + MOTION_CATEGORY_OTHER] != 0) {
                 ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].banks[MOTION_CATEGORY_OTHER]);
             }
@@ -2550,7 +2550,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case LOAD_WAIT_HAND_POSES:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             currentDrawingItem->state++;
         }
         break;
@@ -2565,7 +2565,7 @@ void charView_loadCharacter(void) {
         break;
     }
     case LOAD_WAIT_HAND_FILES:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             currentDrawingItem->state = LOAD_NEXT_SLOT;
         }
         break;
@@ -2574,7 +2574,7 @@ void charView_loadCharacter(void) {
         currentDrawingItem->state++;
         break;
     case LOAD_WAIT_BALL:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             currentDrawingItem->state++;
         }
         break;
@@ -2592,7 +2592,7 @@ void charView_loadCharacter(void) {
         currentDrawingItem->state = LOAD_WAIT_ATTACH_MODELS;
         break;
     case LOAD_WAIT_ATTACH_MODELS:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             void *geo;
             void *layout;
             gAttachModels = ActorObjectInitTable(5);
@@ -4482,7 +4482,7 @@ void charView_loadStarModel(void) {
         currentDrawingItem->state = 1;
         break;
     case 1:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             gStarTexture = (u32)gStarFile + *gStarFile;
             convertTextureHeader((void *)gStarTexture);
             gGroundTexture = ARAMTransfer(gGroundTextureFile, 0, 1, 0);
@@ -4490,7 +4490,7 @@ void charView_loadStarModel(void) {
         }
         break;
     case 2:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             convertTextureHeader(gGroundTexture);
             removeCurrentDrawingItem();
         }

@@ -142,27 +142,27 @@ void handleLoadingProcess(void) {
         node->loaderState = REL_LOADER_BUTTON_ICONS;
         break;
     case REL_LOADER_BUTTON_ICONS:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             screenTextArray.iconTextureFile = ARAMTransfer(&textFileTable[2], 0, 1, 0);
             node->loaderState = REL_LOADER_TEXT_BANK;
         }
         break;
     case REL_LOADER_TEXT_BANK:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             initFontTextureBanks();
             screenTextArray.textBanks[TEXT_BANK_MENUS] = ARAMTransfer(&textFileTable[1], 0, 1, 0);
             node->loaderState = REL_LOADER_INIT_TEXT;
         }
         break;
     case REL_LOADER_INIT_TEXT:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_MENUS]);
             initTextRendering();
             node->loaderState = REL_LOADER_WAIT_TEXT;
         }
         break;
     case REL_LOADER_WAIT_TEXT:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             node->loaderState = REL_LOADER_PORTRAITS;
         }
         break;
@@ -231,7 +231,7 @@ void handleLoadingProcess(void) {
         node->loaderState = REL_LOADER_LINK_MENU;
         break;
     case REL_LOADER_LINK_MENU:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             module = node->module;
             g_DiskLoader.entryNum = s32DataId;
             OSLink(&module->info, _OSAllocFromHeap(0x20, module->bssSize));
@@ -270,7 +270,7 @@ void handleLoadingProcess(void) {
         g_System.matchExitCode = 0;
         break;
     case REL_LOADER_LINK_GAME:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             module = node->module;
             g_DiskLoader.entryNum = s32DataId;
             OSLink(&module->info, _OSAllocFromHeap(0x20, module->bssSize));

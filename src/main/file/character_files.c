@@ -2248,7 +2248,7 @@ s32 loadStadiumFileAsync(s32 file, s32 variant) {
 void waitForStadiumFile(void) {
     HandItemQueue* q;
 
-    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
         void* active;
 
         q = &g_FileLoader;

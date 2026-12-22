@@ -236,7 +236,7 @@ void skinTest_loadModels(void) {
         currentDrawingItem->state++;
         break;
     case SKIN_LOAD_READ:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             scene->state = SKIN_LOAD_NEXT;
         }
         break;

@@ -279,7 +279,7 @@ void debugMenu_update(void) {
 
 // .text:0x00001634 size:0x6C
 void debugLoadPropTexture(void) {
-    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
         ((TextureQuadScene *)currentDrawingItem)->file = ARAMTransfer(&StadiumPropFiles_debug[STADIUM_ID_YOHSI_PARK], 0, 0, 0);
         currentDrawingItem->func = debugWaitPropTexture;
     }
@@ -289,7 +289,7 @@ void debugLoadPropTexture(void) {
 void debugWaitPropTexture(void) {
     TextureQuadScene *scene = (TextureQuadScene *)currentDrawingItem;
 
-    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
         scene->u.tex = (u8 *)scene->file + *scene->file;
         convertTextureHeader(scene->u.tex);
         currentDrawingItem->func = debugQueueTextureQuad;
@@ -596,7 +596,7 @@ void debugMenu_preloadCharacterFiles(void) {
         }
         break;
     case PRELOAD_READ:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             switch (scene->u.index % CHARACTER_FILE_COUNT) {
             case 0:
                 loadPackedFile((PackedModelFile *)scene->file);
