@@ -9,20 +9,6 @@
 
 #define MENU_RECORD(scene, slot) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (slot)].object)
 
-// Batter.trajectoryPushPull: the horizontal hit bias. Pull hitters get more power toward their pull side.
-typedef enum _TRAJ_PUSH_PULL {
-    TRAJ_PUSH_PULL_NEUTRAL,
-    TRAJ_PUSH_PULL_PULL,
-    TRAJ_PUSH_PULL_PUSH,
-} TRAJ_PUSH_PULL;
-
-// Batter.trajectoryHighLow: the vertical hit bias. High hitters weight the upper trajectory zones, low hitters the lower ones.
-typedef enum _TRAJ_HIGH_LOW {
-    TRAJ_HIGH_LOW_LEVEL,
-    TRAJ_HIGH_LOW_HIGH,
-    TRAJ_HIGH_LOW_LOW,
-} TRAJ_HIGH_LOW;
-
 void zMenuLoadStarMovesPageInGame(MenuScene* scene) {
     u8* loadedFlags;
     u8 pw;

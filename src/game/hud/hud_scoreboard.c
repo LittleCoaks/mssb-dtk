@@ -1699,12 +1699,12 @@ void inGameEventBanner_init(void) {
             voice = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + 0x19,
                                  g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                      ? toyFieldHazardSoundMix[0x32]
-                                     : stadiumHazardSoundMix[stadiumID * 0x1E + 0x32],
+                                     : stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + 0x32],
                                  SOUND_PAN_CENTER, 0);
             sndFXCtrl(voice, 0x5B,
                       g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                           ? toyFieldHazardSoundMix[0x33]
-                          : stadiumHazardSoundMix[stadiumID * 0x1E + 0x33]);
+                          : stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + 0x33]);
         }
         break;
     case HUD_BANNER_STRIKEOUT:

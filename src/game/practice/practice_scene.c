@@ -195,7 +195,7 @@ void practice_drawHud(void) {
             g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] = 0xF0;
         }
         if (g_Practice.pauseMenuActive != 0) {
-            if (pauseControl.state == PRACTICE_PAUSE_STATE_PRACTICE_MENU || pauseControl.state == PRACTICE_PAUSE_STATE_LESSON_MENU ||
+            if (pauseControl.state == PRACTICE_PAUSE_STATE_PRACTICE_MENU || pauseControl.state == PRACTICE_PAUSE_STATE_CHARACTER_SELECT ||
                 pauseControl.state == PRACTICE_PAUSE_STATE_NEXT_LEVEL) {
                 g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] = 0;
                 g_MatchHudState[MATCH_HUD_AT_BAT_SHOWN] = 0;

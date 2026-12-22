@@ -25,6 +25,7 @@
 #include "HugeAnimStruct.h"
 #include "game/animation/anim_object.h"
 #include "main/file/assets.h"
+#include "main/model/character_model.h"
 
 #define ANIM_PLAYER(i) ((AnimObject*)hugeAnimStruct.pool[i])
 
@@ -298,7 +299,7 @@ void loadMatchFiles(void) {
         // fallthrough
     case MATCH_LOAD_STEP_SETUP_LIGHTS_AND_MODELS:
         setupStadiumAndPropLights();
-        initMatchModelMemory(0);
+        initMatchModelMemory(MODEL_MEMORY_MATCH);
         g_SimulationControl.loadStep = MATCH_LOAD_STEP_START_SEQUENCED_SONGS;
         break;
     case MATCH_LOAD_STEP_START_SEQUENCED_SONGS:
@@ -498,7 +499,7 @@ void loadPracticeFiles(void) {
     case PRACTICE_LOAD_STEP_START_MODEL_INIT:
         setupStadiumAndPropLights();
         practice_loadCharacterData();
-        initMatchModelMemory(2);
+        initMatchModelMemory(MODEL_MEMORY_PRACTICE);
         HUGE_ANIM_FLAG(0x2D7D) = 0;
         startMatchModelInit();
         g_SimulationControl.loadStep++;

@@ -694,10 +694,10 @@ void minigameEndOfGameAnimations(void) {
 
     if (trigger) {
         if (!g_d_GameSettings.minigamesEnabled) {
-            // mvpKind is set in MVPCalculation (result_stats.c). 2: the MVP's team lost. 3: a tie. Otherwise a win.
-            if (StatsScreenScores.mvpKind == 2) {
+            // mvpKind is set in MVPCalculation (result_stats.c). Otherwise a win.
+            if (StatsScreenScores.mvpKind == MVP_KIND_LOST) {
                 g_PlayAnimState[2] = PLAY_ANIM_RESULT_LOSE;
-            } else if (StatsScreenScores.mvpKind == 3) {
+            } else if (StatsScreenScores.mvpKind == MVP_KIND_TIE) {
                 g_PlayAnimState[2] = PLAY_ANIM_RESULT_DRAW;
             } else {
                 g_PlayAnimState[2] = PLAY_ANIM_RESULT_WIN;

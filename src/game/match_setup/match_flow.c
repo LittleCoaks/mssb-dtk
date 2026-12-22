@@ -74,12 +74,12 @@ extern u8 sceneTransition[];
 extern u8 starChanceProb;
 extern void freeSceneTransitionTexture(void);
 
-// Steps inside gameStatusStep, one set per gameStatus. Each value is the step number the code uses.
 // Lockout frames at the start of an at-bat, counted down in atBatScreen (set when a new at-bat or inning starts)
 #define AT_BAT_LOCKOUT_FRAMES 0x5A
 // A score in one inning or the total is capped here.
 #define MAX_SCORE 99
 
+// Steps inside gameStatusStep, one set per gameStatus. Each value is the step number the code uses.
 typedef enum _LOAD_GAME_STEP {
     LOAD_GAME_STEP_CAMERA = 0,  // GAME_STATUS_LOAD_GAME: set up the camera task
     LOAD_GAME_STEP_STADIUM = 1, // draw the stadium
@@ -349,7 +349,7 @@ void gameStartMovie_update(void) {
         g_MatchHudState[MATCH_HUD_PITCHER_LOAD_STEP] = 0;
         highLevelSimulationFlag[2] = 0;
         highLevelSimulationFlag[3] = 0;
-        hugeAnimStruct.loadState = 0;
+        hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
         HUGE_ANIM_FLAG(0x2D7B) = 0;
         HUGE_ANIM_FLAG(0x2D7C) = 0;
         break;
@@ -357,7 +357,7 @@ void gameStartMovie_update(void) {
         if (reloadFieldModelsStep(g_GameLogic.framesInGameStatus_copy) != 0) {
             g_GameLogic.gameStatusStep = GAME_START_MOVIE_STEP_LOAD_PITCHER;
             g_GameLogic.framesInGameStatus_copy = 0;
-            hugeAnimStruct.loadState = 0;
+            hugeAnimStruct.loadState = CHAR_LOAD_IDLE;
             if (g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] != 0) {
                 freeSceneTransitionTexture();
             }
@@ -918,7 +918,7 @@ void checkIfPlayOver(void) {
                 if (g_GameLogic.TeamStars[team] < MAX_TEAM_STARS && g_GameLogic.EventTriggers_EndOfGame == 0) {
                     g_GameLogic.TeamStars[team]++;
                     if (g_Stats.replayInd == 0) {
-                        playSoundEffect(0x19D);
+                        playSoundEffect(SFX_STAR_EARNED);
                     }
                 }
             }

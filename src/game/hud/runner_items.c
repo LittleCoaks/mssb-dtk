@@ -51,7 +51,7 @@ void fn_3_21BDC(void) {
     switch (node->state) {
     case TIMED_WAIT_STATE_START:
         node->state = TIMED_WAIT_STATE_COUNTING;
-        node->framesLeft = 0x5A;
+        node->framesLeft = 0x5A; // 90 frames
         break;
     case TIMED_WAIT_STATE_COUNTING:
         if (node->framesLeft-- == 0) {

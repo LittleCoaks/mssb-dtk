@@ -56,6 +56,7 @@
 #include "menus/challenge/challenge_tables.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchEnd
 #include "header_rep_data.h"
+#include "menus/system/menu_sounds.h"
 
 extern s16 challenge_baseCoinsAwarded[16];
 
@@ -215,29 +216,29 @@ void endOfGame_menuControl(void) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
             if (pauseControl.cursor == 0) {
                 g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_FADE_OUT;
-                sndFXStartEx(PAUSE_SFX_CONFIRM,menuFxVolumes[1], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CONFIRM,menuFxVolumes[1], SOUND_PAN_CENTER, 0);
             } else {
                 g_MatchHudState[MATCH_HUD_SCOREBOARD_CLOSE] = 1;
                 g_GameLogic.framesInGameStatus_copy = 0;
                 g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_STAT_BOOK_CLOSE;
-                sndFXStartEx(PAUSE_SFX_CONFIRM,menuFxVolumes[1], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CONFIRM,menuFxVolumes[1], SOUND_PAN_CENTER, 0);
             }
         } else if (input->newButtonInput & INPUT_BUTTON_RIGHT) {
             if (pauseControl.cursor == 0) {
                 pauseControl.cursor = 1;
-                sndFXStartEx(PAUSE_SFX_MOVE,menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR,menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
         } else if (input->newButtonInput & INPUT_BUTTON_LEFT) {
             if (pauseControl.cursor == 1) {
                 pauseControl.cursor = 0;
-                sndFXStartEx(PAUSE_SFX_MOVE,menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR,menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
         }
     } else if (g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] == 0) {
         if (input->newButtonInput & INPUT_BUTTON_B) {
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_STAT_BOOK_CLOSE;
-            sndFXStartEx(PAUSE_SFX_BACK,menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL,menuFxVolumes[2], SOUND_PAN_CENTER, 0);
         } else if ((input->newButtonInput & INPUT_TRIGGER_R) || (input->newButtonInput & INPUT_TRIGGER_L)) {
             if (input->newButtonInput & INPUT_TRIGGER_L) {
                 g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 0;
@@ -245,26 +246,26 @@ void endOfGame_menuControl(void) {
                 g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 1;
             }
             g_GameLogic.scoreBook_teamDisplayed ^= 1;
-            sndFXStartEx(PAUSE_SFX_MOVE,menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR,menuFxVolumes[0], SOUND_PAN_CENTER, 0);
         } else if (input->newButtonInput & INPUT_BUTTON_RIGHT) {
             if (g_GameLogic.scoreBook_batter_pitcherStatsDisplayed == 0) {
                 g_GameLogic.scoreBook_batter_pitcherStatsDisplayed = 1;
-                sndFXStartEx(PAUSE_SFX_MOVE,menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR,menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
         } else if (input->newButtonInput & INPUT_BUTTON_LEFT) {
             if (g_GameLogic.scoreBook_batter_pitcherStatsDisplayed == 1) {
                 g_GameLogic.scoreBook_batter_pitcherStatsDisplayed = 0;
-                sndFXStartEx(PAUSE_SFX_MOVE,menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR,menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
         } else if (input->buttonInput & INPUT_BUTTON_UP) {
             if (g_GameLogic.scoreBook_scrollIndex != 0) {
                 g_GameLogic.scoreBook_scrollIndex--;
-                sndFXStartEx(PAUSE_SFX_MOVE,menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR,menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
         } else if (input->buttonInput & INPUT_BUTTON_DOWN) {
             if (g_GameLogic.scoreBook_scrollIndex < 4) {
                 g_GameLogic.scoreBook_scrollIndex++;
-                sndFXStartEx(PAUSE_SFX_MOVE,menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR,menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
         }
     }

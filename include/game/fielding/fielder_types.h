@@ -559,7 +559,8 @@ typedef struct _InMemFielder {
     /*0x267*/ u8 _0267;
 } InMemFielder; // size: 0x268
 
-extern InMemFielder g_Fielders[9];
+#define NUM_FIELDERS 9 // g_Fielders: the 9 fielding positions, pitcher to right field
+extern InMemFielder g_Fielders[NUM_FIELDERS];
 
 /* Enum constants the mods use that the decomp had no counterpart for.
    Values from ProjectRio-ASM docs/enum_map.md, which pairs enum to enum by

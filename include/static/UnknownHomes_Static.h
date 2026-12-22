@@ -360,7 +360,7 @@ typedef struct {
     /* 0x100 */ s8 goAheadRbiWasHit; // 1 if goAheadRbiBatter reached base on the play
     /* 0x101 */ s8 mvpRosterLoc[TEAMS_PER_GAME];
     /* 0x103 */ s8 mvpCharID;
-    /* 0x104 */ u8 mvpKind;
+    /* 0x104 */ E(u8, MVP_KIND) mvpKind;
     /* 0x105 */ s8 _105[0x108 - 0x105];
 } StatsScreenScoresStruct; // size: 0x108
 

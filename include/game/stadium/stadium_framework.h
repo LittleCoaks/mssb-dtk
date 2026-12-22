@@ -190,6 +190,9 @@ typedef struct _StadiumObjectCollision {
 extern StadiumObjectCollision stadiumObjectCollision;
 extern u8 indirectTevStages[];
 extern u16 stadiumHazardSoundIDBases[16];
+// Bytes per stadium in stadiumHazardSoundMix: 15 {volume, reverb} pairs.
+#define HAZARD_SOUND_MIX_PER_STADIUM 0x1E
+
 extern u8 stadiumHazardSoundMix[0xB4]; // {volume, reverb} per sound, 15 sounds per stadium
 extern u8 toyFieldHazardSoundMix[0x3C];             // the same pairs for Toy Field
 extern u8 drawBufferIndex;

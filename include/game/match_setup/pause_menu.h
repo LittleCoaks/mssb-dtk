@@ -141,8 +141,8 @@ typedef enum PRACTICE_PAUSE_STATE {
     PRACTICE_PAUSE_STATE_RESUME = 5,
     PRACTICE_PAUSE_STATE_PRACTICE_MENU_FADE = 6,
     PRACTICE_PAUSE_STATE_PRACTICE_MENU = 7,
-    PRACTICE_PAUSE_STATE_LESSON_MENU_FADE = 8,
-    PRACTICE_PAUSE_STATE_LESSON_MENU = 9,
+    PRACTICE_PAUSE_STATE_CHARACTER_SELECT_FADE = 8,
+    PRACTICE_PAUSE_STATE_CHARACTER_SELECT = 9,
     PRACTICE_PAUSE_STATE_NEXT_LEVEL_FADE = 10,
     PRACTICE_PAUSE_STATE_NEXT_LEVEL = 11,
     PRACTICE_PAUSE_STATE_QUIT_PROMPT = 12,
@@ -189,11 +189,6 @@ typedef enum PAUSE_INPUT {
     PAUSE_INPUT_NEW = 1,
     PAUSE_INPUT_REPEAT = 2
 } PAUSE_INPUT;
-
-/* Sound effects of the match menus (the pause menu and the end-of-game scoreboard), played by sndFXStartEx. */
-#define PAUSE_SFX_MOVE 0x1B7    // cursor moves and option toggles, menuFxVolumes[0]
-#define PAUSE_SFX_CONFIRM 0x1B8 // selecting an option, menuFxVolumes[1]
-#define PAUSE_SFX_BACK 0x1B9    // B, going back, menuFxVolumes[2]
 
 /* PauseControl.optionSet: the row of pauseOptionSets that the match pause menu draws. */
 typedef enum PAUSE_OPTION_SET {

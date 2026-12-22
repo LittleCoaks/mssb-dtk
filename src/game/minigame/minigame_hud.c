@@ -32,6 +32,7 @@
 #include "game/minigame/minigame_tables.h"
 #include "game/minigame/chain_chomp_sprint.h"
 #include "main/system/system_state.h"
+#include "game/stadium/stadium_framework.h"
 
 extern u8 menuFxVolumes[];
 extern UIRecordDescriptor minigameHudEventBannerRecords[];
@@ -206,8 +207,6 @@ extern void calcGrandPrixPoints(s16* out, u8* in);
 extern s16 sumGrandPrixPoints(s16* out);
 extern u8 getGrandPrixRank(s16 score);
 
-// Bytes of stadiumHazardSoundMix per stadium: 15 {volume, reverb} pairs.
-#define HAZARD_SOUND_MIX_PER_STADIUM 0x1E
 
 static inline void toyPlaySound(int sfx) {
     int stadiumID = g_d_GameSettings.StadiumID;
@@ -215,7 +214,7 @@ static inline void toyPlaySound(int sfx) {
                                      g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                          ? toyFieldHazardSoundMix[sfx * 2]
                                          : stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + sfx * 2],
-                                     0x3F, 0);
+                                     SOUND_PAN_CENTER, 0);
     sndFXCtrl(voice, 0x5B,
               g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                   ? toyFieldHazardSoundMix[sfx * 2 + 1]
@@ -913,7 +912,7 @@ void minigameHudSpawnScenes(void) {
                 insertSceneTask(pauseOptionList_init, 2);
             }
         } else {
-            g_MatchHudState[0xDA] = 0;
+            g_MatchHudState[MATCH_HUD_CHAR_SELECT_HUD] = 0;
         }
         if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME || g_GameLogic.gameStatus == GAME_STATUS_MINIGAME_POST_MENU) {
             minigameHudEndGameGraphics();
@@ -1001,7 +1000,7 @@ void minigameHudMenuGraphics(void) {
                 insertSceneTask(charGrid_init, 2);
                 g_MatchHudState[0xDC] = 1;
             }
-            if (g_MatchHudState[0xDA] != 1) {
+            if (g_MatchHudState[MATCH_HUD_CHAR_SELECT_HUD] != 1) {
                 insertSceneTask(minigameHudCharSelectInit, 2);
             }
         }
@@ -1094,7 +1093,7 @@ void minigameHudMenuGraphics(void) {
 
 // .text:0x0012C984 size:0x10C
 void minigameHudSpawnBobombDerby(void) {
-    if (g_MatchHudState[0xB6] != 0) {
+    if (g_MatchHudState[MATCH_HUD_TURN_HUD_PENDING] != 0) {
         memset(&g_Minigame.bOD_pitchTypeReadyInd, 0, 0xE);
         insertSceneTask(minigameHudBodPitchRoulette, 2);
         if (g_Minigame.multiPlayerInd != 0) {
@@ -1107,7 +1106,7 @@ void minigameHudSpawnBobombDerby(void) {
         insertSceneTask(minigameHudTargetPoints, 2);
         insertSceneTask(minigameHud_atBatScores, 2);
         g_MatchHudState[0xB7] = 0;
-        g_MatchHudState[0xB6] = 0;
+        g_MatchHudState[MATCH_HUD_TURN_HUD_PENDING] = 0;
         insertSceneTask(minigameHudEventBannerInit, 2);
     }
     manageEventStates();
@@ -1129,7 +1128,7 @@ void minigameHudSpawnWallBall(void) {
         insertSceneTask(minigameHudTargetPoints, 2);
         insertSceneTask(minigameHudWallBallScoreboard, 2);
         g_MatchHudState[0xB7] = 0;
-        g_MatchHudState[0xB6] = 0;
+        g_MatchHudState[MATCH_HUD_TURN_HUD_PENDING] = 0;
         insertSceneTask(minigameHudEventBannerInit, 2);
         insertSceneTask(pitchChargeGaugeHud_init, 2);
     }
@@ -1137,7 +1136,7 @@ void minigameHudSpawnWallBall(void) {
 
 // .text:0x0012C74C size:0x11C
 void minigameHudSpawnBarrelBatter(void) {
-    if (g_MatchHudState[0xB6] != 0) {
+    if (g_MatchHudState[MATCH_HUD_TURN_HUD_PENDING] != 0) {
         memset(&g_Minigame.bOD_pitchTypeReadyInd, 0, 0xE);
         if (g_Minigame.multiPlayerInd == 0) {
             insertSceneTask(minigameHudBarrelBatterBombBarrel, 2);
@@ -1152,7 +1151,7 @@ void minigameHudSpawnBarrelBatter(void) {
         insertSceneTask(minigameHudTargetPoints, 2);
         insertSceneTask(minigameHud_atBatScores, 2);
         g_MatchHudState[0xB7] = 0;
-        g_MatchHudState[0xB6] = 0;
+        g_MatchHudState[MATCH_HUD_TURN_HUD_PENDING] = 0;
         insertSceneTask(minigameHudEventBannerInit, 2);
     }
 }
@@ -1168,7 +1167,7 @@ void minigameHudSpawnChainChompSprint(void) {
         insertSceneTask(minigameHudTargetPoints, 2);
         insertSceneTask(minigameHudCcsScoreboard, 2);
         g_MatchHudState[0xB7] = 0;
-        g_MatchHudState[0xB6] = 0;
+        g_MatchHudState[MATCH_HUD_TURN_HUD_PENDING] = 0;
         insertSceneTask(minigameHudEventBannerInit, 2);
     }
 }
@@ -1183,7 +1182,7 @@ void minigameHudSpawnStarDash(void) {
         insertSceneTask(minigameHudTargetPoints, 2);
         insertSceneTask(minigameHudStarDashScoreboard, 2);
         g_MatchHudState[0xB7] = 0;
-        g_MatchHudState[0xB6] = 0;
+        g_MatchHudState[MATCH_HUD_TURN_HUD_PENDING] = 0;
         insertSceneTask(minigameHudEventBannerInit, 2);
     }
 }
@@ -1198,7 +1197,7 @@ void minigameHudSpawnPiranhaPanic(void) {
         insertSceneTask(minigameHudTargetPoints, 2);
         insertSceneTask(minigameHudPiranhaPanicScoreboard, 2);
         g_MatchHudState[0xB7] = 0;
-        g_MatchHudState[0xB6] = 0;
+        g_MatchHudState[MATCH_HUD_TURN_HUD_PENDING] = 0;
         insertSceneTask(minigameHudEventBannerInit, 2);
     }
 }
@@ -1444,7 +1443,7 @@ void minigameHudCharSelectInit(void) {
             HUD_RECORD_AT(scene, 12, i)->flags &= ~UI_FLAG_VISIBLE;
         }
     }
-    g_MatchHudState[0xDA] = 1;
+    g_MatchHudState[MATCH_HUD_CHAR_SELECT_HUD] = 1;
     scene->_18 = 0;
     scene->_1A = 0;
     currentDrawingItem->func = minigameHudCharSelectUpdate;
@@ -1706,7 +1705,7 @@ void minigameHudCharSelectUpdate(void) {
 remove: // shared exit; writing it out at each goto changes the code
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
-    g_MatchHudState[0xDA] = 2;
+    g_MatchHudState[MATCH_HUD_CHAR_SELECT_HUD] = 2;
 }
 
 // .text:0x0012A6C4 size:0x24C
@@ -1974,7 +1973,7 @@ void minigameHudSelectMenuInit(void) {
             HUD_RECORD(scene, i)->frame = minigameHudSelectMenuFrames[j] << 16;
         }
     }
-    g_MatchHudState[0xDA] = 0;
+    g_MatchHudState[MATCH_HUD_CHAR_SELECT_HUD] = 0;
     g_MatchHudState[0xBB] = 0;
     SET_MENU(MENU_HEADER_MINIGAME_SELECT);
     g_MatchHudState[0xBA] = g_MatchHudState[0xB9];
@@ -2090,7 +2089,7 @@ remove: // shared exit; writing it out at each goto changes the code
 void minigameHudEndGameGraphics(void) {
     if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.gameStatusStep == MINIGAME_END_STEP_SHOW_RESULTS_START) {
         g_MatchHudState[0xB7] = 0;
-        g_MatchHudState[0xB6] = 0;
+        g_MatchHudState[MATCH_HUD_TURN_HUD_PENDING] = 0;
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY && g_Minigame.multiPlayerInd == 0
             && g_Minigame.grandPrixInd == 0 && g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE) {
             insertSceneTask(mm_DrawResultCode, 2);
@@ -3068,7 +3067,7 @@ void minigameHudEventBannerUpdate(void) {
             }
             if (scene->state == MINIGAME_HUD_EVENT_START) {
                 if (scene->_18 == 0x46) {
-                    sndFXStartEx(0x1BD, menuFxVolumes[6], 0x3F, 0);
+                    sndFXStartEx(0x1BD, menuFxVolumes[6], SOUND_PAN_CENTER, 0);
                 }
             } else if (scene->state == MINIGAME_HUD_EVENT_GOAL_REACHED) {
                 if (scene->_18 == 1 && audioFileDescriptors.enableMusic == 1) {
@@ -4267,7 +4266,7 @@ void minigameHudWallBallScoreboard(void) {
             break;
         }
         if (changed != 0) {
-            sndFXStartEx(0x1C0, menuFxVolumes[9], 0x3F, 0);
+            sndFXStartEx(0x1C0, menuFxVolumes[9], SOUND_PAN_CENTER, 0);
         }
     }
 }
@@ -4876,7 +4875,7 @@ void minigameHudCcsScoreboard(void) {
             break;
         }
         if (changed != 0) {
-            sndFXStartEx(0x1C0, menuFxVolumes[9], 0x3F, 0);
+            sndFXStartEx(0x1C0, menuFxVolumes[9], SOUND_PAN_CENTER, 0);
         }
     }
 }
@@ -5091,7 +5090,7 @@ void minigameHudPiranhaPanicScoreboard(void) {
         break;
     }
     if (moved) {
-        sndFXStartEx(0x1C0, menuFxVolumes[9], 0x3F, 0);
+        sndFXStartEx(0x1C0, menuFxVolumes[9], SOUND_PAN_CENTER, 0);
     }
 }
 

@@ -46,7 +46,7 @@ g_RunningLogic_s g_RunningLogic;
 InMemBallType g_Ball;
 InMemPitcherType g_Pitcher;
 InMemBatterType g_Batter;
-InMemFielder g_Fielders[9];
+InMemFielder g_Fielders[NUM_FIELDERS];
 InMemRunnerType g_Runners[4];
 g_Stats_s g_Stats;
 ReplayFrame g_ReplayLogic[REPLAY_MAX_FRAMES];

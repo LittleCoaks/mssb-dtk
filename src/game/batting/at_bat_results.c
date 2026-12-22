@@ -3,6 +3,7 @@
 #include "main/challenge/unlocks.h"
 #include "game/ball/ball_trajectory.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/match_setup/roster_init.h" // LINEUP_POSITION_DH
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/rand.h"
 
@@ -12,9 +13,6 @@ extern SimulationControl g_SimulationControl;
 #define RUNNER_ON_FIRST (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST)
 #define RUNNERS_ON_FIRST_AND_SECOND (RUNNER_ON_FIRST | RUNNER_BIT_ON_SECOND)
 #define BASES_LOADED (RUNNERS_ON_FIRST_AND_SECOND | RUNNER_BIT_ON_THIRD)
-
-// The lineup position of a player who bats without fielding
-#define LINEUP_POSITION_DH 9
 
 // g_FieldingLogic.infieldFlyIndicator; 1 is a pop-up that may still be called
 #define INFIELD_FLY_CALLED 2

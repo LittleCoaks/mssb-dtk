@@ -2106,7 +2106,7 @@ void fielding_handleCollisionsAndSpecialActions(void) {
                         volume = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
                                   ? toyFieldHazardSoundMix[0xe]
                                   : stadiumHazardSoundMix[0x86];
-                        voiceID = sndFXStartEx(stadiumHazardSoundIDBases[4] + 7, volume, 0x3f, 0);
+                        voiceID = sndFXStartEx(stadiumHazardSoundIDBases[4] + 7, volume, SOUND_PAN_CENTER, 0);
                         reverb = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
                                   ? toyFieldHazardSoundMix[0xf]
                                   : stadiumHazardSoundMix[0x87];
@@ -2115,7 +2115,7 @@ void fielding_handleCollisionsAndSpecialActions(void) {
                         volume = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
                                   ? toyFieldHazardSoundMix[0x18]
                                   : stadiumHazardSoundMix[0xae];
-                        voiceID = sndFXStartEx(stadiumHazardSoundIDBases[5] + 0xc, volume, 0x3f, 0);
+                        voiceID = sndFXStartEx(stadiumHazardSoundIDBases[5] + 0xc, volume, SOUND_PAN_CENTER, 0);
                         reverb = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
                                   ? toyFieldHazardSoundMix[0x19]
                                   : stadiumHazardSoundMix[0xaf];
@@ -15135,12 +15135,12 @@ void updateVariablesPostCatch(int fielderIndex) {
         SND_VOICEID voiceID = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + 0x16,
                                            g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                                ? toyFieldHazardSoundMix[0x2c]
-                                               : stadiumHazardSoundMix[stadiumID * 0x1e + 0x2c],
-                                           0x3f, 0);
+                                               : stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + 0x2c],
+                                           SOUND_PAN_CENTER, 0);
         sndFXCtrl(voiceID, SND_MIDICTRL_REVERB,
                   g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                       ? toyFieldHazardSoundMix[0x2d]
-                      : stadiumHazardSoundMix[stadiumID * 0x1e + 0x2d]);
+                      : stadiumHazardSoundMix[stadiumID * HAZARD_SOUND_MIX_PER_STADIUM + 0x2d]);
     }
 }
 
