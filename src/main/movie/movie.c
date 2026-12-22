@@ -210,6 +210,8 @@ DrawCallbackNode movieDrawCallbacks[2] = {
 #define AUDIO_MODE_48KHZ 1 // the AI DSP sample rate value for 48 kHz audio
 #define MOVIE_SAMPLE_RATE_32KHZ 32028 // the HVQM4 header's sampleRate
 #define MOVIE_SAMPLE_RATE_48KHZ 48042
+#define MOVIE_SCREEN_WIDTH 640 // the 640x480 frame the movie is centred in
+#define MOVIE_SCREEN_HEIGHT 480
 /* movieDecodeStep: the step movie_decodePacket runs next. */
 enum {
     MOVIE_DECODE_STEP_NEXT_BLOCK = 0,
@@ -747,8 +749,8 @@ BOOL MovStreamThread(MovieDecoder* movie) {
     }
     movie->width = movie->video.width;
     movie->height = movie->video.height;
-    movie->top = (480 - movie->height) >> 1;
-    movie->left = (640 - movie->width) >> 1;
+    movie->top = (MOVIE_SCREEN_HEIGHT - movie->height) >> 1;
+    movie->left = (MOVIE_SCREEN_WIDTH - movie->width) >> 1;
     return TRUE;
 }
 
@@ -778,7 +780,7 @@ void* movie_controlThread(void* argument) {
             }
             if (!movieUseAram) {
                 cancelDiskStream();
-                while (g_DiskLoader.loadStatus.bytes[1] != 1) {
+                while (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
                 }
             }
             for (i = 0; i < MOVIE_SLOTS; i++) {
@@ -1240,9 +1242,9 @@ u32 movie_getStatus(MovieDecoder* movie) {
     }
     error = (s8)g_DiskLoader.driveStatus;
     switch (error) {
-    case 0:
+    case DVD_STATE_END:
         break;
-    case -1:
+    case DVD_STATE_FATAL_ERROR:
         return MOVIE_STATUS_FATAL_ERROR;
     default:
         return error | MOVIE_STATUS_DRIVE_ERROR;
