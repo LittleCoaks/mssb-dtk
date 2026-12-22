@@ -7,20 +7,14 @@
 #include "main/system/scene_task_list.h"
 #include "main/frontend/menu_header.h"
 
-typedef struct MenuLabel {
-    /* 0x0 */ u8 _0[8];
-    /* 0x8 */ u16 label;
-    /* 0xA */ u8 _A[6];
-} MenuLabel;
-
-extern u8 menuNumber[0x28];
-extern MenuLabel menuHeaderScreens[];
+extern MenuNumber menuNumber;
+extern MenuScreenInfo menuHeaderScreens[];
 extern void scoutFlagHelp_open(void);
 
 #define SET_MENU(id)                                              \
-    menuNumber[0] = (id);                                         \
-    menuNumber[9] = menuNumber[8];                                \
-    menuNumber[8] = menuHeaderScreens[(id)].label
+    menuNumber.screen = (id);                                         \
+    menuNumber.prevLabel = menuNumber.label;                                \
+    menuNumber.label = menuHeaderScreens[(id)].label
 
 void SetMenuNumber(void) {
     int i;

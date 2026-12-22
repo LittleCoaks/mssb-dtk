@@ -18,6 +18,7 @@
 #include "musyx/musyx.h"
 #include "menus/system/menu_screen.h"
 #include "main/mcard/mcard_message_box.h"
+#include "main/frontend/menu_header.h"
 
 extern struct {
     /* 0x0000 */ controllerInputStruct playerInputs[4];
@@ -671,7 +672,7 @@ void initTeamManagementScreen(void) {
 /* File_0x80047fe4.c's own view of g_TeamManagement is merged into the
  * declaration at the top of this file. */
 
-extern u8 menuNumber[0x28];
+extern MenuNumber menuNumber;
 extern u8 lbl_803CBD24[8];
 extern menuControlStruct *menuControlVariables;
 extern void teamManagement_takeInputs(s32 player);
@@ -747,7 +748,7 @@ void updateTeamManagementProcess(void) {
                 assignBattingOrder(0);
                 assignBattingOrder(1);
                 selectRandomStadium();
-                menuNumber[0x26] = 1;
+                menuNumber.removeNow = 1;
                 changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
                 lbl_803CBD24[4] = 0;
                 startMatchConfirmStep = 0;
@@ -792,7 +793,7 @@ void updateTeamManagementProcess(void) {
             menuControlVariables->currentScreen = MENU_SCREEN_EXIT;
             menuControlVariables->currentState = 0;
         } else {
-            if (menuNumber[0x24] != 0) {
+            if (menuNumber.closing != 0) {
                 break;
             }
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {

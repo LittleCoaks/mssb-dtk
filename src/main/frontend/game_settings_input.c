@@ -11,20 +11,13 @@
 #include "musyx/musyx.h"
 #include "main/frontend/menu_header.h"
 
-typedef struct MenuLabel {
-    /* 0x0 */ u8 _0[8];
-    /* 0x8 */ u16 label;
-    /* 0xA */ u8 _A[6];
-} MenuLabel;
-
 /* Byte view of gameSettings, whose fields past 0x33 are not yet named. */
-#define GS ((u8 *)&gameSettings)
 
 extern GameSetUpStep gameSetUpStep;
 u32 lbl_803CBCF0;
-extern u8 menuNumber[0x28];
+extern MenuNumber menuNumber;
 extern u8 menuFxVolumes[];
-extern MenuLabel menuHeaderScreens[];
+extern MenuScreenInfo menuHeaderScreens[];
 
 void gameSettingsControllerInputs(u8 port) {
     s32 limit;
@@ -55,9 +48,9 @@ void gameSettingsControllerInputs(u8 port) {
             return;
         }
 
-        GS[0x69] = GS[0x65];
-        cursor = ((s8 *)&gameSettings)[0x65];
-        mode = GS[0x36];
+        gameSettings.prevCursor[0] = gameSettings.cursor[0];
+        cursor = gameSettings.cursor[0];
+        mode = gameSettings.page;
         if (mode == 0) {
             limit = 5;
         } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
@@ -75,17 +68,17 @@ void gameSettingsControllerInputs(u8 port) {
                     cursor = 3;
                 }
             }
-            updateCharacterSelectProcessCode(0, 0x30);
+            updateCharacterSelectProcessCode(0, GAME_SETTINGS_PROCESS_CHANGE);
             playMenuInputSound(0x8);
         } else if (inputs.processedInput & INPUT_BUTTON_DOWN) {
             cursor++;
             if (cursor == limit) {
                 cursor = 0;
             }
-            updateCharacterSelectProcessCode(0, 0x30);
+            updateCharacterSelectProcessCode(0, GAME_SETTINGS_PROCESS_CHANGE);
             playMenuInputSound(0x4);
         }
-        GS[0x65] = cursor;
+        gameSettings.cursor[0] = cursor;
     } else if (inputs.processedInput & INPUT_BUTTON_LEFT) {
         gameSettingsLeftRightPressed(0, 0);
     } else if (inputs.processedInput & INPUT_BUTTON_RIGHT) {
@@ -95,52 +88,52 @@ void gameSettingsControllerInputs(u8 port) {
             return;
         }
 
-        GS[0x36] = 1;
+        gameSettings.page = GAME_SETTINGS_PAGE_CONTROLS;
         gameSettings.step = 3;
-        GS[0x69] = GS[0x65];
-        GS[0x65] = 0;
+        gameSettings.prevCursor[0] = gameSettings.cursor[0];
+        gameSettings.cursor[0] = 0;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-            menuNumber[0] = MENU_HEADER_CHALLENGE_CONTROL_SETTINGS;
-            menuNumber[9] = menuNumber[8];
-            menuNumber[8] = menuHeaderScreens[MENU_HEADER_CHALLENGE_CONTROL_SETTINGS].label;
+            menuNumber.screen = MENU_HEADER_CHALLENGE_CONTROL_SETTINGS;
+            menuNumber.prevLabel = menuNumber.label;
+            menuNumber.label = menuHeaderScreens[MENU_HEADER_CHALLENGE_CONTROL_SETTINGS].label;
         } else {
-            menuNumber[0] = MENU_HEADER_CONTROL_SETTINGS;
-            menuNumber[9] = menuNumber[8];
-            menuNumber[8] = menuHeaderScreens[MENU_HEADER_CONTROL_SETTINGS].label;
+            menuNumber.screen = MENU_HEADER_CONTROL_SETTINGS;
+            menuNumber.prevLabel = menuNumber.label;
+            menuNumber.label = menuHeaderScreens[MENU_HEADER_CONTROL_SETTINGS].label;
         }
 
-        updateCharacterSelectProcessCode(0, 0x2B);
+        updateCharacterSelectProcessCode(0, GAME_SETTINGS_PROCESS_TO_CONTROLS);
         sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     } else if (inputs.newInput & INPUT_BUTTON_A) {
-        if ((s8)GS[0x65] != 0) {
+        if (gameSettings.cursor[0] != 0) {
             return;
         }
 
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-            updateCharacterSelectProcessCode(0, 0x31);
-            GS[0x35] = 0;
+            updateCharacterSelectProcessCode(0, GAME_SETTINGS_PROCESS_START_MATCH);
+            gameSettings.exitStep = 0;
         } else {
             ((u8 *)&Static_Stats_Tables)[0x48B0] = 1;
             gameSetupScreenState.removeRequested = TRUE;
             stopMenuMusic();
             maybeLoadsGameSoundFiles();
-            GS[0x35] = 1;
+            gameSettings.exitStep = 1;
         }
         changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
         gameSettings.step = 5;
-        GS[0x34] = 1;
+        gameSettings.startMatch = 1;
         playMenuInputSound(0x100);
     } else if (inputs.newInput & INPUT_BUTTON_B) {
-        if ((s8)GS[0x65] != 0) {
-            GS[0x69] = GS[0x65];
-            GS[0x65] = 0;
-            updateCharacterSelectProcessCode(0, 0x30);
+        if (gameSettings.cursor[0] != 0) {
+            gameSettings.prevCursor[0] = gameSettings.cursor[0];
+            gameSettings.cursor[0] = 0;
+            updateCharacterSelectProcessCode(0, GAME_SETTINGS_PROCESS_CHANGE);
         } else {
             lbl_803CBCF0 = 0;
-            updateCharacterSelectProcessCode(0, 0x2A);
+            updateCharacterSelectProcessCode(0, GAME_SETTINGS_PROCESS_EXIT);
             gameSettings.step = 5;
-            GS[0x34] = 0;
-            GS[0x35] = 1;
+            gameSettings.startMatch = 0;
+            gameSettings.exitStep = 1;
         }
         playMenuInputSound(0x200);
     }

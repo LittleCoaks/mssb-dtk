@@ -13,35 +13,28 @@
 #include "menus/system/menu_screen.h"
 #include "main/frontend/menu_header.h"
 
-typedef struct MenuLabel {
-    /* 0x0 */ u8 _0[8];
-    /* 0x8 */ u16 label;
-    /* 0xA */ u8 _A[6];
-} MenuLabel;
-
-extern u8 menuNumber[0x28];
-extern MenuLabel menuHeaderScreens[];
+extern MenuNumber menuNumber;
+extern MenuScreenInfo menuHeaderScreens[];
 GameSetupScreenState gameSetupScreenState;
 extern GameSetUpStep gameSetUpStep;
 
 /* Byte view of gameSettings, whose fields past 0x33 are not yet named. */
-#define GS ((u8 *)&gameSettings)
 
 void exitGameSettings(void) {
     int i;
 
-    switch (GS[0x35]) {
+    switch (gameSettings.exitStep) {
     case 0:
         gameSetupScreenState.removeRequested = TRUE;
         Static_Stats_Tables._48AF[0] = 1;
-        menuNumber[0x26] = 1;
+        menuNumber.removeNow = 1;
         stopMenuMusic();
         maybeLoadsGameSoundFiles();
-        GS[0x35]++;
+        gameSettings.exitStep++;
         break;
     case 1:
         if (gameSetUpStep.preventCursorMovement[0] != 0 || gameSetUpStep.preventCursorMovement[1] != 0) {
-            if (gameSetUpStep.currentCharacterSelectProcess[0] == 0x31 && gameSetUpStep.currentCharacterSelectProcess[1] != 0) {
+            if (gameSetUpStep.currentCharacterSelectProcess[0] == GAME_SETTINGS_PROCESS_START_MATCH && gameSetUpStep.currentCharacterSelectProcess[1] != 0) {
                 makeCursorMovable(1);
             }
             return;
@@ -49,29 +42,29 @@ void exitGameSettings(void) {
 
         for (i = 0; i < ARRAY_COUNT(g_d_GameSettings.PlayerPorts); i++) {
             if (g_d_GameSettings.PlayerPorts[i] < ARRAY_COUNT(inningSetting.controlOptions)) {
-                inningSetting.controlOptions[g_d_GameSettings.PlayerPorts[i]].easyBatting = GS[0x45 + 4 * i];
-                inningSetting.controlOptions[g_d_GameSettings.PlayerPorts[i]].autoFielding = GS[0x46 + 4 * i];
-                inningSetting.controlOptions[g_d_GameSettings.PlayerPorts[i]].autoRunning = GS[0x47 + 4 * i];
-                inningSetting.controlOptions[g_d_GameSettings.PlayerPorts[i]].dropSpot = GS[0x48 + 4 * i];
+                inningSetting.controlOptions[g_d_GameSettings.PlayerPorts[i]].easyBatting = gameSettings.control[i][CONTROL_OPTION_EASY_BATTING];
+                inningSetting.controlOptions[g_d_GameSettings.PlayerPorts[i]].autoFielding = gameSettings.control[i][CONTROL_OPTION_AUTO_FIELDING];
+                inningSetting.controlOptions[g_d_GameSettings.PlayerPorts[i]].autoRunning = gameSettings.control[i][CONTROL_OPTION_AUTO_RUNNING];
+                inningSetting.controlOptions[g_d_GameSettings.PlayerPorts[i]].dropSpot = gameSettings.control[i][CONTROL_OPTION_DROP_SPOT];
             } else {
-                inningSetting.controlOptions[i].easyBatting = GS[0x45 + 4 * i];
-                inningSetting.controlOptions[i].autoFielding = GS[0x46 + 4 * i];
-                inningSetting.controlOptions[i].autoRunning = GS[0x47 + 4 * i];
-                inningSetting.controlOptions[i].dropSpot = GS[0x48 + 4 * i];
+                inningSetting.controlOptions[i].easyBatting = gameSettings.control[i][CONTROL_OPTION_EASY_BATTING];
+                inningSetting.controlOptions[i].autoFielding = gameSettings.control[i][CONTROL_OPTION_AUTO_FIELDING];
+                inningSetting.controlOptions[i].autoRunning = gameSettings.control[i][CONTROL_OPTION_AUTO_RUNNING];
+                inningSetting.controlOptions[i].dropSpot = gameSettings.control[i][CONTROL_OPTION_DROP_SPOT];
             }
         }
 
-        g_d_GameSettings.home_AwaySetting = ((s8 *)&gameSettings)[0x3C];
-        inningSetting.starSkillsSetting = ((s8 *)&gameSettings)[0x3D];
-        inningSetting.inningCount = ((s8 *)&gameSettings)[0x3E] * 2 + 1;
-        if (((s8 *)&gameSettings)[0x3F]) {
+        g_d_GameSettings.home_AwaySetting = gameSettings.value[GAME_SETTING_BATTING_ORDER];
+        inningSetting.starSkillsSetting = gameSettings.value[GAME_SETTING_STAR_SKILLS];
+        inningSetting.inningCount = gameSettings.value[GAME_SETTING_INNINGS] * 2 + 1;
+        if (gameSettings.value[GAME_SETTING_MERCY]) {
             inningSetting.runsNeededForMercy = 10;
         } else {
             inningSetting.runsNeededForMercy = 0;
         }
 
         inningSetting._pad_6[0] = 0;
-        if (GS[0x34] == 1) {
+        if (gameSettings.startMatch == 1) {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 unregisterObjectByID(0xF);
                 unregisterObjectByID(0x12);
@@ -92,7 +85,7 @@ void exitGameSettings(void) {
                 changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
                 ((u8 *)&g_MatchInfo)[0x11] = 0;
                 Static_Stats_Tables._48AF[0] = 1;
-                menuNumber[0x26] = 1;
+                menuNumber.removeNow = 1;
                 changeMenuScreen(MENU_SCREEN_EXIT);
             }
         } else {
@@ -100,9 +93,9 @@ void exitGameSettings(void) {
                 g_MatchInfo.menuBackgroundChanged = 1;
                 g_MatchInfo.prevMenuBackground = g_MatchInfo.menuBackground;
                 g_MatchInfo.menuBackground = 2;
-                menuNumber[0x00] = MENU_HEADER_STADIUM_SELECT;
-                menuNumber[0x09] = menuNumber[0x08];
-                menuNumber[0x08] = menuHeaderScreens[MENU_HEADER_STADIUM_SELECT].label;
+                menuNumber.screen = MENU_HEADER_STADIUM_SELECT;
+                menuNumber.prevLabel = menuNumber.label;
+                menuNumber.label = menuHeaderScreens[MENU_HEADER_STADIUM_SELECT].label;
                 changeMenuScreen(MENU_SCREEN_STADIUM_SELECT);
             } else {
                 gameSettings.unk32 = 0;
@@ -111,7 +104,7 @@ void exitGameSettings(void) {
             }
         }
 
-        GS[0x35] = 0;
+        gameSettings.exitStep = 0;
         gameSettings.step = 0;
         removeCurrentDrawingItem();
         break;

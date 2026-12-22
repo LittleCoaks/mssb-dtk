@@ -2,6 +2,7 @@
 #include "main/ui/File_0x800204cc.h"
 #include "main/frontend/File_0x80049878.h"
 #include "main/frontend/menu_numbers.h"
+#include "main/frontend/game_settings_screen.h"
 #include "main/frontend/process_code_update.h"
 #include "static/UnknownHomes_Static.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
@@ -23,5 +24,5 @@ void stadiumSelect(void) {
     initGameSettingsScreenState();
     memset(&gameSetupScreenState, 0, sizeof(gameSetupScreenState));
     updateMenuNumbers();
-    updateCharacterSelectProcessCode(0, 0x29);
+    updateCharacterSelectProcessCode(0, GAME_SETTINGS_PROCESS_OPEN);
 }

@@ -5,7 +5,6 @@
 #include "static/UnknownHomes_Static.h"
 
 /* Byte at offset off of gameSettings, whose fields past 0x33 are not yet named. */
-#define GS(off) gameSettings.unk33[(off) - 0x33]
 
 // Common .bss owned by this TU (0x803C5F04): the first unit after
 // File_0x80049878.c that uses it, and its main reader before character_select.c.
@@ -18,129 +17,132 @@ void gameSettings_noOp(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         return;
     }
-    if (GS(0x36) == 0) {
+    if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
         return;
     }
     for (i = 0; i < (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? 4 : 2); i++) {
     }
 }
 
-void gameSettingsLeftRightPressed(u8 direction, int idx) {
-    s8 value;
+// direction is 0 for left and 1 for right. The two-value rows shown as on then off (star skills and
+// mercy) step the other way, so each branch jumps into the other for them.
+void gameSettingsLeftRightPressed(u8 direction, int portArg) {
+    s8 row;
     s32 limit = 0;
-    int port = idx & 0xFF;
+    int port = portArg & 0xFF;
 
-    GS(0x69 + port) = GS(0x65 + port);
-    value = GS(0x65 + port);
-    if (value == 0 && GS(0x36) == 0) {
+    gameSettings.prevCursor[port] = gameSettings.cursor[port];
+    // The original reads the cursor unsigned here, and the (u8) cast is needed to match.
+    row = (u8)gameSettings.cursor[port];
+    if (row == GAME_SETTING_START && gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
         return;
     }
-    GS(0x37 + port) = direction;
+    gameSettings.direction[port] = direction;
     if (direction == 0) {
-        if (GS(0x36) == 0) {
-            if (value == 2 || value == 4) {
+        if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
+            if (row == GAME_SETTING_STAR_SKILLS || row == GAME_SETTING_MERCY) {
                 goto inc;
             }
         dec:
-            GS(0x40 + value) = GS(0x3B + value);
-            GS(0x3B + value)--;
-            switch (value) {
-            case 3:
+            gameSettings.prevValue[row] = gameSettings.value[row];
+            gameSettings.value[row]--;
+            switch (row) {
+            case GAME_SETTING_INNINGS:
                 limit = 5;
                 break;
-            case 1:
-            case 2:
-            case 4:
+            case GAME_SETTING_BATTING_ORDER:
+            case GAME_SETTING_STAR_SKILLS:
+            case GAME_SETTING_MERCY:
                 limit = 2;
                 break;
             }
-            if ((s8)GS(0x3B + value) < 0) {
-                GS(0x3B + value) = limit - 1;
+            if (gameSettings.value[row] < 0) {
+                gameSettings.value[row] = limit - 1;
             }
-            if ((s8)GS(0x40 + value) != (s8)GS(0x3B + value)) {
-                updateCharacterSelectProcessCode((u8)idx, 0x30);
+            if (gameSettings.prevValue[row] != gameSettings.value[row]) {
+                updateCharacterSelectProcessCode((u8)portArg, GAME_SETTINGS_PROCESS_CHANGE);
                 playMenuInputSound(0x2);
             }
         } else {
-            GS(0x55 + (port << 2) + value) = GS(0x45 + (port << 2) + value);
-            switch (value) {
-            case 0:
-                if ((s8)GS(0x45 + (port << 2)) != 0) {
-                    GS(0x45 + (port << 2)) = 0;
+            gameSettings.prevControl[port][row] = gameSettings.control[port][row];
+            switch (row) {
+            case CONTROL_OPTION_EASY_BATTING:
+                if (gameSettings.control[port][CONTROL_OPTION_EASY_BATTING] != 0) {
+                    gameSettings.control[port][CONTROL_OPTION_EASY_BATTING] = 0;
                 }
                 break;
-            case 1:
-                if ((s8)GS(0x45 + (port << 2) + 1) != 0) {
-                    GS(0x45 + (port << 2) + 1) = 0;
+            case CONTROL_OPTION_AUTO_FIELDING:
+                if (gameSettings.control[port][CONTROL_OPTION_AUTO_FIELDING] != 0) {
+                    gameSettings.control[port][CONTROL_OPTION_AUTO_FIELDING] = 0;
                 }
                 break;
-            case 2:
-                if ((s8)GS(0x45 + (port << 2) + 2) != 0) {
-                    GS(0x45 + (port << 2) + 2) = 0;
+            case CONTROL_OPTION_AUTO_RUNNING:
+                if (gameSettings.control[port][CONTROL_OPTION_AUTO_RUNNING] != 0) {
+                    gameSettings.control[port][CONTROL_OPTION_AUTO_RUNNING] = 0;
                 }
                 break;
-            case 3:
-                if ((s8)GS(0x45 + (port << 2) + 3) == 0) {
-                    GS(0x45 + (port << 2) + 3) = 1;
+            case CONTROL_OPTION_DROP_SPOT:
+                if (gameSettings.control[port][CONTROL_OPTION_DROP_SPOT] == 0) {
+                    gameSettings.control[port][CONTROL_OPTION_DROP_SPOT] = 1;
                 }
                 break;
             }
-            if ((s8)GS(0x55 + (port << 2) + value) != (s8)GS(0x45 + (port << 2) + value)) {
-                updateCharacterSelectProcessCode((u8)idx, 0x30);
+            if (gameSettings.prevControl[port][row] != gameSettings.control[port][row]) {
+                updateCharacterSelectProcessCode((u8)portArg, GAME_SETTINGS_PROCESS_CHANGE);
                 playMenuInputSound(0x2);
             }
         }
     } else {
-        if (GS(0x36) == 0) {
-            if (value == 2 || value == 4) {
+        if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
+            if (row == GAME_SETTING_STAR_SKILLS || row == GAME_SETTING_MERCY) {
                 goto dec;
             }
         inc:
-            GS(0x40 + value) = GS(0x3B + value);
-            GS(0x3B + value)++;
-            switch (value) {
-            case 3:
+            gameSettings.prevValue[row] = gameSettings.value[row];
+            gameSettings.value[row]++;
+            switch (row) {
+            case GAME_SETTING_INNINGS:
                 limit = 5;
                 break;
-            case 1:
-            case 2:
-            case 4:
+            case GAME_SETTING_BATTING_ORDER:
+            case GAME_SETTING_STAR_SKILLS:
+            case GAME_SETTING_MERCY:
                 limit = 2;
                 break;
             }
-            if ((s8)GS(0x3B + value) == limit) {
-                GS(0x3B + value) = 0;
+            if (gameSettings.value[row] == limit) {
+                gameSettings.value[row] = 0;
             }
-            if ((s8)GS(0x40 + value) != (s8)GS(0x3B + value)) {
-                updateCharacterSelectProcessCode((u8)idx, 0x30);
+            if (gameSettings.prevValue[row] != gameSettings.value[row]) {
+                updateCharacterSelectProcessCode((u8)portArg, GAME_SETTINGS_PROCESS_CHANGE);
                 playMenuInputSound(0x2);
             }
         } else {
-            GS(0x55 + (port << 2) + value) = GS(0x45 + (port << 2) + value);
-            switch (value) {
-            case 0:
-                if ((s8)GS(0x45 + (port << 2)) == 0) {
-                    GS(0x45 + (port << 2)) = 1;
+            gameSettings.prevControl[port][row] = gameSettings.control[port][row];
+            switch (row) {
+            case CONTROL_OPTION_EASY_BATTING:
+                if (gameSettings.control[port][CONTROL_OPTION_EASY_BATTING] == 0) {
+                    gameSettings.control[port][CONTROL_OPTION_EASY_BATTING] = 1;
                 }
                 break;
-            case 1:
-                if ((s8)GS(0x45 + (port << 2) + 1) == 0) {
-                    GS(0x45 + (port << 2) + 1) = 1;
+            case CONTROL_OPTION_AUTO_FIELDING:
+                if (gameSettings.control[port][CONTROL_OPTION_AUTO_FIELDING] == 0) {
+                    gameSettings.control[port][CONTROL_OPTION_AUTO_FIELDING] = 1;
                 }
                 break;
-            case 2:
-                if ((s8)GS(0x45 + (port << 2) + 2) == 0) {
-                    GS(0x45 + (port << 2) + 2) = 1;
+            case CONTROL_OPTION_AUTO_RUNNING:
+                if (gameSettings.control[port][CONTROL_OPTION_AUTO_RUNNING] == 0) {
+                    gameSettings.control[port][CONTROL_OPTION_AUTO_RUNNING] = 1;
                 }
                 break;
-            case 3:
-                if ((s8)GS(0x45 + (port << 2) + 3) != 0) {
-                    GS(0x45 + (port << 2) + 3) = 0;
+            case CONTROL_OPTION_DROP_SPOT:
+                if (gameSettings.control[port][CONTROL_OPTION_DROP_SPOT] != 0) {
+                    gameSettings.control[port][CONTROL_OPTION_DROP_SPOT] = 0;
                 }
                 break;
             }
-            if ((s8)GS(0x55 + (port << 2) + value) != (s8)GS(0x45 + (port << 2) + value)) {
-                updateCharacterSelectProcessCode((u8)idx, 0x30);
+            if (gameSettings.prevControl[port][row] != gameSettings.control[port][row]) {
+                updateCharacterSelectProcessCode((u8)portArg, GAME_SETTINGS_PROCESS_CHANGE);
                 playMenuInputSound(0x2);
             }
         }
@@ -150,24 +152,24 @@ void gameSettingsLeftRightPressed(u8 direction, int idx) {
 void resetGameSettingsToDefaults(void) {
     int i;
 
-    GS(0x3B) = 0;
-    GS(0x40) = 0;
-    GS(0x3C) = 1;
-    GS(0x3D) = 1;
-    GS(0x3E) = 2;
-    GS(0x3F) = 0;
-    GS(0x41) = 1;
-    GS(0x42) = 1;
-    GS(0x43) = 2;
-    GS(0x44) = 0;
+    gameSettings.value[GAME_SETTING_START] = 0;
+    gameSettings.prevValue[GAME_SETTING_START] = 0;
+    gameSettings.value[GAME_SETTING_BATTING_ORDER] = 1;
+    gameSettings.value[GAME_SETTING_STAR_SKILLS] = 1;
+    gameSettings.value[GAME_SETTING_INNINGS] = 2;
+    gameSettings.value[GAME_SETTING_MERCY] = 0;
+    gameSettings.prevValue[GAME_SETTING_BATTING_ORDER] = 1;
+    gameSettings.prevValue[GAME_SETTING_STAR_SKILLS] = 1;
+    gameSettings.prevValue[GAME_SETTING_INNINGS] = 2;
+    gameSettings.prevValue[GAME_SETTING_MERCY] = 0;
     for (i = 0; i < 4; i++) {
-        GS(0x45 + (i << 2)) = 0;
-        GS(0x46 + (i << 2)) = 0;
-        GS(0x47 + (i << 2)) = 0;
-        GS(0x48 + (i << 2)) = 1;
-        GS(0x55 + (i << 2)) = 0;
-        GS(0x56 + (i << 2)) = 0;
-        GS(0x57 + (i << 2)) = 0;
-        GS(0x58 + (i << 2)) = 1;
+        gameSettings.control[i][CONTROL_OPTION_EASY_BATTING] = 0;
+        gameSettings.control[i][CONTROL_OPTION_AUTO_FIELDING] = 0;
+        gameSettings.control[i][CONTROL_OPTION_AUTO_RUNNING] = 0;
+        gameSettings.control[i][CONTROL_OPTION_DROP_SPOT] = 1;
+        gameSettings.prevControl[i][CONTROL_OPTION_EASY_BATTING] = 0;
+        gameSettings.prevControl[i][CONTROL_OPTION_AUTO_FIELDING] = 0;
+        gameSettings.prevControl[i][CONTROL_OPTION_AUTO_RUNNING] = 0;
+        gameSettings.prevControl[i][CONTROL_OPTION_DROP_SPOT] = 1;
     }
 }

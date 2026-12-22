@@ -3,13 +3,60 @@
 
 #include "mssbTypes.h"
 
+/* Rows of the game settings page. */
+typedef enum _GAME_SETTING {
+    GAME_SETTING_START = 0,         // the button that starts the match; it has no value
+    GAME_SETTING_BATTING_ORDER = 1, // copied to g_d_GameSettings.home_AwaySetting
+    GAME_SETTING_STAR_SKILLS = 2,
+    GAME_SETTING_INNINGS = 3,       // innings = value * 2 + 1
+    GAME_SETTING_MERCY = 4,         // mercy rule at 10 runs
+    GAME_SETTING_COUNT = 5,
+} GAME_SETTING;
+
+/* Rows of each player's list on the controls page, in the order of inningSetting.controlOptions. */
+typedef enum _CONTROL_OPTION {
+    CONTROL_OPTION_EASY_BATTING = 0,
+    CONTROL_OPTION_AUTO_FIELDING = 1,
+    CONTROL_OPTION_AUTO_RUNNING = 2,
+    CONTROL_OPTION_DROP_SPOT = 3,
+    CONTROL_OPTION_COUNT = 4,
+} CONTROL_OPTION;
+
+/* GameSettingsScreenState.page */
+typedef enum _GAME_SETTINGS_PAGE {
+    GAME_SETTINGS_PAGE_SETTINGS = 0,
+    GAME_SETTINGS_PAGE_CONTROLS = 1,
+} GAME_SETTINGS_PAGE;
+
+/* Process codes of this screen, passed to updateCharacterSelectProcessCode. */
+typedef enum _GAME_SETTINGS_PROCESS {
+    GAME_SETTINGS_PROCESS_OPEN = 0x29,
+    GAME_SETTINGS_PROCESS_EXIT = 0x2A,
+    GAME_SETTINGS_PROCESS_TO_CONTROLS = 0x2B,
+    GAME_SETTINGS_PROCESS_TO_SETTINGS = 0x2C,
+    GAME_SETTINGS_PROCESS_CHANGE = 0x30, // the cursor or a value changed
+    GAME_SETTINGS_PROCESS_START_MATCH = 0x31,
+} GAME_SETTINGS_PROCESS;
+
 typedef struct GameSettingsScreenState {
-    /* 0x00 */ u8 unk0[0x2C];
+    /* 0x00 */ u8 _00[0x2C];
     /* 0x2C */ u16 unk2C;
-    /* 0x2E */ u8 unk2E[0x30 - 0x2E];
+    /* 0x2E */ u8 unk2E;
+    /* 0x2F */ u8 _2F;
     /* 0x30 */ u16 step;
     /* 0x32 */ u8 unk32;
-    /* 0x33 */ u8 unk33[0x70 - 0x33];
+    /* 0x33 */ u8 _33;
+    /* 0x34 */ u8 startMatch;      // leave for the match, not back to the previous screen
+    /* 0x35 */ u8 exitStep;
+    /* 0x36 */ u8 page;
+    /* 0x37 */ u8 direction[4];    // per port: the last press, 0 left, 1 right
+    /* 0x3B */ s8 value[GAME_SETTING_COUNT];
+    /* 0x40 */ s8 prevValue[GAME_SETTING_COUNT];
+    /* 0x45 */ s8 control[4][CONTROL_OPTION_COUNT];
+    /* 0x55 */ s8 prevControl[4][CONTROL_OPTION_COUNT];
+    /* 0x65 */ s8 cursor[4];       // per port; the settings page uses [0]
+    /* 0x69 */ s8 prevCursor[4];
+    /* 0x6D */ u8 _6D[3];
 } GameSettingsScreenState; // size 0x70
 
 extern GameSettingsScreenState gameSettings;

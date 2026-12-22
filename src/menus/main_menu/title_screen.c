@@ -189,7 +189,7 @@ void title_setupDemoMatch(void) {
     g_d_GameSettings.home_AwaySetting = 0;
     loadDemoMatch(9, FALSE, TRUE);
     resetGameSettingsToDefaults();
-    gameSettings.unk33[0x3E - 0x33] = 0;
+    gameSettings.value[GAME_SETTING_INNINGS] = 0;
     resetGameSettingsToDefaults();
     inningSetting.inningCount = 3;
     g_d_GameSettings.GameModeSelected = GAME_TYPE_DEMO;
