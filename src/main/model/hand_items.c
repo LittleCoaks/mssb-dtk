@@ -9,7 +9,7 @@ extern void ACTRestoreBoneDisplayObject(Actor* actor, u16 bone);
 
 u16 specialBatAttachSlots[4][2] = {{2, 3}, {6, 7}, {6, 7}, {4, 5}};
 
-void fn_8004B6EC(CharacterStateActor* a, ActorObjectEntry* entry) {
+void updateBowserJrHandParts(CharacterStateActor* a, ActorObjectEntry* entry) {
     BOOL hidden;
 
     if (a == NULL || a->_02C == NULL) {
@@ -35,7 +35,7 @@ void fn_8004B6EC(CharacterStateActor* a, ActorObjectEntry* entry) {
     }
 }
 
-BOOL fn_8004B7B4(CharacterStateActor* a, ActorObjectEntry* entry) {
+BOOL hideBowserJrSpareHandPart(CharacterStateActor* a, ActorObjectEntry* entry) {
     u16 bone = a->partIdx[76];
 
     if (bone != 0xFFFF) {
@@ -44,7 +44,7 @@ BOOL fn_8004B7B4(CharacterStateActor* a, ActorObjectEntry* entry) {
     return FALSE;
 }
 
-void processCharacterStateBasedOnGameMode(CharacterStateActor* a) {
+void updateGoombaBatAttach(CharacterStateActor* a) {
     s32 i;
     BOOL flag;
     u16 slots[2];

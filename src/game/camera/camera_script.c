@@ -1198,8 +1198,8 @@ void screenParticles_startFromScript(void);
 void fn_3_7BC0C(void);
 void fn_3_7BBF8(void);
 void setScissorMode(int);
-void fn_80011358(int, int);
-void fn_8001CA40(int);
+void attachPropToBone36(int, int);
+void setLightsForStadium(int);
 extern u8 LoadModel(void*);
 
 
@@ -3663,12 +3663,12 @@ BOOL fn_3_FDB30(void) {
             continue;
         case 88:
             CAM_FIND_CAPTAIN(value, idx, captainActor, idx);
-            fn_80011358(value, trackerA);
+            attachPropToBone36(value, trackerA);
             ctx->_0000 += 1;
             continue;
         case 89:
             CAM_FIND_CAPTAIN(value, idx, captainActor, idx);
-            fn_80011358(value, 4);
+            attachPropToBone36(value, 4);
             ctx->_0000 += 1;
             continue;
         case 90:
@@ -3731,7 +3731,7 @@ BOOL fn_3_FDB30(void) {
             ctx->_0000 += 2;
             continue;
         case 106:
-            fn_8001CA40(ctx->_0000[1]);
+            setLightsForStadium(ctx->_0000[1]);
             ctx->_0000 += 2;
             continue;
         default:

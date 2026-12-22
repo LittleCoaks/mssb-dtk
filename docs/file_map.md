@@ -656,8 +656,8 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/main/ui/scene_transition.c` | `Unknown/File_0x80020278.c` | med | changeScene, changeSceneWithPortrait, transition texture and overlay tasks |
 | `src/main/model/objinit.c` | `Unknown/objinit.c` | high | own "objinit.c" literal; move only |
 | `src/main/model/actor_array.c` | `Unknown/File_0x80023b04.c` | inferred | initActorArray only |
-| `src/main/model/character_lighting.c` | `Unknown/File_0x80023b90.c` | inferred | characterLightingRelated only (rotates light dirs) |
-| `src/main/model/actor_util.c` | `Unknown/File_0x80024d2c.c` | inferred | getHandTrackFlags, ACTActorRelated, adjustInternalPointers, actorRelated, actRelated |
+| `src/main/model/character_lighting.c` | `Unknown/File_0x80023b90.c` | inferred | unpackLightParams only (rotates light dirs) |
+| `src/main/model/actor_util.c` | `Unknown/File_0x80024d2c.c` | inferred | getHandTrackFlags, bindMorphTracksToActor, relocateMorphFile, selectMorphTrack, bindMorphFile |
 | `src/main/model/bone_look_at.c` | `Unknown/File_0x80026134.c` | med | aimBoneAtTarget (head look-at, comment) |
 | `src/main/effects/particle_effects.c` | `Unknown/particle_effects.c` | med | move only |
 | `src/main/ui/spani_default.c` | `Unknown/spani_default.c` | high | own "spani_default.c" literal; move only |
@@ -667,7 +667,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/main/graphics/gx_perf_overlay.c` | `Unknown/File_0x80048c14.c` | med | GXPerf counter overlay (file comment) |
 | `src/main/effects/hand_foot_effects.c` | `Unknown/File_0x8004abd8.c` | inferred | effect-spawn parameters, hand/foot effect state, setAnimEffectsEnabled, marioHandOnFire_endFireAnimation |
 | `src/main/effects/foot_effect.c` | `Unknown/File_0x8004b284.c` | inferred | stadium-coloured foot/impact effect spawner (file comment) |
-| `src/main/model/hand_items.c` | `Unknown/File_0x8004b7f4.c` | inferred | processCharacterStateBasedOnGameMode, updateSpecialBatAttach, initSpecialHandBones |
+| `src/main/model/hand_items.c` | `Unknown/File_0x8004b7f4.c` | inferred | updateGoombaBatAttach, updateSpecialBatAttach, initSpecialHandBones |
 | `src/main/effects/dust_window_effect.c` | `Unknown/File_0x8004beb0.c` | inferred | dust/impact effect in a per-character frame window (file comment) |
 | `src/main/effects/dust.c` | `Unknown/File_0x8004c094.c` | inferred | spawnDust and three siblings (file comment) |
 | `src/main/effects/slide_effect.c` | `Unknown/File_0x8004c5f8.c` | inferred | landing/slide effect spawner (file comment) |
@@ -683,7 +683,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/main/graphics/look_at.c` | `Unknown/File_0x800b0724.c` | inferred | makeLookAtMatrix only |
 | `src/main/graphics/sprt.c` | `Unknown/sprt.c` | high | own "sprt.c" literal; move only |
 | `src/main/model/actor_draw_table.c` | `Unknown/File_0x800bd548.c` | med | stores/replays the draw args of ActorObjectEntry and draws the table (file comment) |
-| `src/main/model/actor_object.c` | `Unknown/File_0x800bd8c4.c` | inferred | sknRelated, animateBallRelated, ActorObjectInitTable |
+| `src/main/model/actor_object.c` | `Unknown/File_0x800bd8c4.c` | inferred | drawActorObjectEntry, initActorObjectEntry, ActorObjectInitTable |
 | `src/main/graphics/shadow_map.c` | `Unknown/File_0x800bde8c.c` | med | addShadowBoundsPoint, DrawShadows, GetDrawShadows, shadow projection and buffers |
 | `src/main/graphics/texture_header.c` | `Unknown/File_0x800c0770.c` | inferred | convertTextureHeader only |
 | `src/main/challenge/cap_application.c` | `Unknown/File_0x8004207c.c` | inferred | capApplicationFunction only (Challenge stat buffs) |
@@ -893,7 +893,7 @@ translation unit (see `docs/splits.md`, "The text engine is one unit"); 9 of its
 | `src/main/graphics/sprt.c` | 1 | the sprite renderer (`AllocateSprite`, `DrawSprite` and its wrappers `DrawNullSprite`, `renderSprite`, `DrawSprite_TexObj`, `setTextRenderingMode`, the render-state and projection setters and the per-frame draw callback `drawSpriteLayer`; main.dol `.text` `0x800B0D28-0x800B2AC8`, 23 functions, `Matching`, `-inline deferred`); named by its own `OSPanic` file string. |
 | `src/main/graphics/shadow_map.c` | 1 | the shadow-map pass (`addShadowBoundsPoint`, `DrawShadows`/`GetDrawShadows`/`getShadowState`, `loadShadowTlut` and eight functions without C; main.dol `.text` `0x800BDE8C-0x800BF074`, `NonMatching`); address-named because the binary gives no file name. |
 | `src/main/sound/sound.c` | 1 | the game's MusyX wrapper (`initSound`, `soundQuit`, `SndAlloc`, `SndFree`; main.dol `.text` `0x800B07FC-0x800B0A14`, `Matching`, `-inline deferred`); named by its own `OSPanic` file string. |
-| `src/main/model/model.c` | 1 | the character model / animation / stadium-load TU (`LoadModel`, the disk-load helpers, `practice_loadAllGraphics`, `QueueCharacterAnimation`/`AnimateCharacter`, `loadAndAnimateCharacter`, stadium lighting and scale setters, `initShortsHandleCompressedDiskReads`; main.dol `.text` `0x80011468-0x8001FE00`, 102 functions, `Matching`); named by its own `"model.c"` literal; replaces 27 `Unknown/File_0x800127f8 ... 1fc4c.c` units (docs/splits.md, 2026-11-20). |
+| `src/main/model/model.c` | 1 | the character model / animation / stadium-load TU (`LoadModel`, the disk-load helpers, `practice_loadAllGraphics`, `QueueCharacterAnimation`/`AnimateCharacter`, `loadAndAnimateCharacter`, stadium lighting and scale setters, `initMirrorBoneMap`; main.dol `.text` `0x80011468-0x8001FE00`, 102 functions, `Matching`); named by its own `"model.c"` literal; replaces 27 `Unknown/File_0x800127f8 ... 1fc4c.c` units (docs/splits.md, 2026-11-20). |
 | `src/main/ui/spani_default.c` | 1 | the UI graphics-slot / icon TU (`removeGraphicsElementFromScene`, `addGraphicsElementToScene`, `allocateGraphicsSlot`, `updateAndDrawUIRecords`, `loadUIContainer`, `unregisterUIContainer`, `overrideUIPartTexture`, `setUIPartTextureFromElement`; main.dol `.text` `0x80034BCC-0x80036C88`, `NonMatching`); named by its own `OSPanic` file string; replaces eight `Unknown/File_0x*.c` units, whose headers it gathers. |
 | `src/main/system`, `file`, `graphics`, `model`, `effects`, `ui`, `sound`, `movie`, `mcard`, `frontend`, `team_management` | 105 | the game's own DOL code, sorted by subsystem in the 2026-12-17 naming round (the table of renamed units above lists each file with its old `Unknown/` name): `system` (boot, main loop, REL loader, scene task list, memory stack, controllers), `file` (DVD/ARAM loading and file tables), `graphics` (render setup, sprites, shadows, screen capture, camera projection), `model` (models, actors, bones, lighting), `effects` (particles and effect spawners), `ui` (the 2D UI record pool, keyframes, scene transitions), `sound` (MusyX wrapper, sound setup, jukebox, menu sound and music), `movie` (movie playback), `mcard` (memory card and save data), `frontend` (DOL-side menu and set-up screens shared by the RELs; menus.rel itself is `src/menus`) and `team_management` (pause and team management screens with the Challenge star and scout menus). `challenge/cap_application.c` joined `src/main/challenge`. Two keep their address names because their purpose is unclear: `frontend/File_0x80049878.c` and `file/File_0x800a6304.c`. The SDK GD library and the HVQM4 decoder moved to `libs/Dolphin/src/gd/GDTexture.c` and `libs/HVQM4/src/hvqm4dec.c`. |
 
@@ -944,8 +944,8 @@ Measured against the `in_game` snapshot, the decomp is ahead, not behind:
 Of the 64 addresses Ghidra has that the decomp lacks, 40 are labels *inside*
 functions the decomp already has (`__DBVECTOR`, `__OSEVSetNumber` and `__OSEVEnd`
 inside `OSExceptionVector`, and so on) and the other 24 are all `FUN_*`
-placeholders. Exactly **two** real name upgrades exist — `fn_800111FC` →
-`animationRelated` and `fn_8001DB74` → `animRelated`. On the data side Ghidra has
+placeholders. Exactly **two** real name upgrades exist — `selectToyFieldActor` →
+`animationRelated` and `updateCharacterActors` → `animRelated`. On the data side Ghidra has
 786 hand-named DOL variables to the decomp's 605, and 377 of the 563-symbol
 difference are field-level labels inside objects the decomp already has, which
 belong in struct definitions rather than in `symbols.txt`.

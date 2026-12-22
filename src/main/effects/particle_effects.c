@@ -26,7 +26,7 @@ f32 particleCos(s32 angle);
 void* sortParticleList(void* head, s32 count);
 void spawnParticleBurst(Vec* pos, Vec* dir, void* params, s32 id);
 void randomDirectionInRange(Vec* in, Vec* out, f32 lo1, f32 hi1, f32 lo2, f32 hi2);
-void fn_800118AC(void* a, void* b);
+void makeBillboardRotation(void* a, void* b);
 void mergeSort(void* base, void* scratch, int count, int size, s32 (*cmp)(const f32*, const f32*));
 void* _OSAllocFromHeap(s32 alignment, s32 size);
 void freeMemoryBlock(void* block);
@@ -39,9 +39,9 @@ BOOL updateAndDrawFlares(u8* group);
 BOOL updateAndDrawFirework(u8* group);
 BOOL updateAndDrawSparkParticles(u8* group);
 extern u8 inputParams[];
-extern u8 lbl_80367318[];
+extern u8 sceneLights[];
 extern u8 screenBlurState[0x20];
-void characterLightingRelated(void* input, void* output);
+void unpackLightParams(void* input, void* output);
 void SetFogNone(void);
 u32 getCurrentDrawView(void);
 void* getDrawCamera(int mode);
@@ -707,7 +707,7 @@ void resetParticleSystem(void) {
 
 void setParticleViewMtx(Mtx src) {
     PSMTXCopy(src, particleView);
-    fn_800118AC(src, particleInverse);
+    makeBillboardRotation(src, particleInverse);
     PSMTXCopy(particleInverse, particleRotation);
     particleRotation[2][3] = 0.0f;
     particleRotation[1][3] = 0.0f;
@@ -3612,13 +3612,13 @@ void updateFireworkLight(void) {
 
     if (--item[0x23] == 0) {
         fireworkLightTask = NULL;
-        characterLightingRelated(&inputParams[((u8*)&g_d_GameSettings)[0x54] * 0x2C], lbl_80367318);
+        unpackLightParams(&inputParams[((u8*)&g_d_GameSettings)[0x54] * 0x2C], sceneLights);
         removeCurrentDrawingItem();
     } else {
         item[0x1A] = item[0x1E];
         item[0x1B] = item[0x1F];
         item[0x1C] = item[0x20];
-        characterLightingRelated(item + 0x14, lbl_80367318);
+        unpackLightParams(item + 0x14, sceneLights);
 
         out = screenBlurState;
         out[0x1D] = 9;

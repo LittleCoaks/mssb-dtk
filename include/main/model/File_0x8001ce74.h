@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void stadiumSetupRelated(void);
+void setupStadiumAndPropLights(void);
 
 #endif // !__MODEL_FILE_0X8001CE74_H_

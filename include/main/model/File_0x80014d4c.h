@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-BOOL loadSomethingFromDiskAtBeginningOfAB1(int index);
+BOOL preloadBatterAnimBank(int index);
 
 #endif // !__MODEL_FILE_0X80014D4C_H_

@@ -287,7 +287,7 @@ typedef struct _StadiumLightParams {
     GXColor ambient;
 } StadiumLightParams;
 extern StadiumLightParams inputParams[14];
-extern StadiumLightInput lbl_80367318[4];
+extern StadiumLightInput sceneLights[4];
 
 static void (*cleanupFunction[4])(void);
 StadiumObjectCollision stadiumObjectCollision;
@@ -307,12 +307,12 @@ void loadStadiumLighting(int stadiumType, void* stadiumData) {
     GXColor color;
     int i;
 
-    setNullPtrForStadiumObjs();
+    clearStadiumDrawHooks();
     memset(&stadiumObjectCollision, 0, sizeof(stadiumObjectCollision));
     fn_3_35E4(0);
     if (stadiumData != NULL) {
         for (i = 0; i < 4; i++) {
-            characterLightingRelated(inputParams[g_d_GameSettings._54].lights[i], &input);
+            unpackLightParams(inputParams[g_d_GameSettings._54].lights[i], &input);
             LITAlloc(&light);
             LITInitAttn(light, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
             LITInitPos(light, input.pos.x, input.pos.y, input.pos.z);
@@ -325,7 +325,7 @@ void loadStadiumLighting(int stadiumType, void* stadiumData) {
         stadiumObjectCollision.crowdAlt = NULL;
         callStadiumPointerFun[stadiumType]((void**)stadiumData);
         stadiumObjectCollision.objectScratch = _OSAllocFromHeap(4, stadiumObjectCollision.objectCount << 3);
-        fn_8001B214(fn_3_B8298);
+        setExtraShadowCallback(fn_3_B8298);
         stadiumObjectCollision.rngConfig = rand();
         hugeAnimStruct._3088 = 1;
         lbl_3_bss_1901 = 0;
@@ -508,7 +508,7 @@ void cleanupMinigameResources(void) {
         cleanupFunction[0] = NULL;
     }
     if (g_d_GameSettings.minigamesEnabled) {
-        fn_8001B200();
+        clearExtraShadowCallback();
         if (stadiumObjectCollision.objectScratch != NULL) {
             freeMemoryBlock(stadiumObjectCollision.objectScratch);
         }
@@ -543,7 +543,7 @@ void cleanupMinigameResources(void) {
         fn_3_C1964();
         fn_3_16E328();
         clearCameraShakeCallback();
-        setNullPtrForStadiumObjs();
+        clearStadiumDrawHooks();
         lbl_3_bss_1902 = 0;
         memset(&stadiumObjectCollision, 0, sizeof(stadiumObjectCollision));
         lbl_3_bss_1901 = 1;
@@ -713,7 +713,7 @@ void fn_3_B8C08(Mtx view) {
         return;
     }
     fn_3_38E8(loadStadiumObjectVisuals);
-    fn_8001E460(loadStadiumObjectVisuals);
+    setStadiumDrawHook(loadStadiumObjectVisuals);
     for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
         obj = &stadiumObjectCollision.objects[i];
         if (obj->hasShadow && obj->model != NULL) {
@@ -726,9 +726,9 @@ void fn_3_B8C08(Mtx view) {
             PSMTXConcat(view, obj->worldMtx, world);
             if (obj->animActive != 0) {
                 if (obj->animIndex == -1) {
-                    fn_800117CC(obj->worldMtx, view, obj->worldMtx);
+                    makeBillboardMtx(obj->worldMtx, view, obj->worldMtx);
                 } else {
-                    fn_800116DC(obj->model, world, obj->animIndex);
+                    billboardModelBone(obj->model, world, obj->animIndex);
                 }
             }
             obj->nodeDrawFlags = (obj->nodeDrawFlags & 0xFC) | fn_800B3C04(0, obj->model->root, world);
@@ -738,8 +738,8 @@ void fn_3_B8C08(Mtx view) {
                 addShadowBoundsPoint(origin);
             }
             if (obj->effect != NULL && lbl_80366158._28 == 0 && obj->nodeDrawFlags != 0) {
-                fn_80024DB0(obj->effect->state);
-                fn_80024FA4(obj->model, obj->effect->handle, obj->effect->state, -1);
+                advanceMorphTrack(obj->effect->state);
+                applyMorphTrack(obj->model, obj->effect->handle, obj->effect->state, -1);
             }
         }
     }
@@ -800,7 +800,7 @@ void loadStadiumObjectVisuals(Mtx view, int flag, u32 pass) {
 
     ambient = inputParams[g_d_GameSettings._54].ambient;
     restore = ambient;
-    input = lbl_80367318;
+    input = sceneLights;
     if (hugeAnimStruct._3088) {
         GXSetCullMode(GX_CULL_BACK);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
@@ -853,7 +853,7 @@ void loadStadiumObjectVisuals(Mtx view, int flag, u32 pass) {
                 if (obj->preDraw != NULL) {
                     obj->preDraw(obj);
                 }
-                sknRelated(obj->model, world);
+                drawActorObjectEntry(obj->model, world);
                 for (j = 0; j < 16; j++) {
                     if (lbl_3_data_11168[j] != 0) {
                         GXSetTevDirect((GXTevStageID)j);

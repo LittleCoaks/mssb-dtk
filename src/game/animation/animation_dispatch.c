@@ -158,13 +158,13 @@ extern s16 barrelCollisionHitboxes[54];
 // a halfword and the handedness flag to a byte, as these declarations do.
 extern void AnimateCharacter(int charId, int animId, int a2, int a3, int a4, s16 a5, u8 a6, int a7);
 extern void QueueCharacterAnimation(int charId, int animId, int a2, int a3, int a4, u8 a5, int a6);
-extern void fn_8001B4D8(int idx);
-extern void fn_8001B5EC(int idx, int arg);
+extern void applyRootBoneOffset(int idx);
+extern void setCharacterRootMotion(int idx, int arg);
 extern void updateKnockbackDust(int index);
-extern void fn_8001C528(int arg);
+extern void resetCharacterAnimStates(int arg);
 extern void** getAnimObjectActor(AnimObject* obj);
 extern f32 getActorBoneAnimTime(void* actor, u16 bone);
-extern s16 fn_8001B35C(int idx, int arg);
+extern s16 countHalfUnitStepsToGround(int idx, int arg);
 extern PlayTracking lbl_3_common_bss_32220;
 typedef struct PitchAnimState {
     /*0x0*/ s16 timer;
@@ -267,7 +267,7 @@ void resetAndRunAnimations(int arg) {
     AnimSlot* slot;
     AnimObject* obj;
 
-    fn_8001C528(arg);
+    resetCharacterAnimStates(arg);
     us80893310.timer = 0;
     lbl_3_common_bss_32220._06 = 0;
     lbl_3_common_bss_32220._09 = 0;
@@ -477,8 +477,8 @@ void unsure_updateAnimations(void) {
         } else {
             fielder->_01FE = 0;
         }
-        slot->_3C = fn_8001B35C(idx, 1);
-        slot->_3E = fn_8001B35C(idx, 0);
+        slot->_3C = countHalfUnitStepsToGround(idx, 1);
+        slot->_3E = countHalfUnitStepsToGround(idx, 0);
     }
 
     if (g_FieldingLogic.pitcher_inPitchingState != 0) {
@@ -2530,7 +2530,7 @@ void foulAnimationRelatedMaybe(int fielderIdx, AnimObject* obj) {
                     idx = MINIGAME_SLOT_OF(idx);
                 }
             }
-            fn_8001B5EC(idx, 0);
+            setCharacterRootMotion(idx, 0);
             fielder->pos.x = fielder->posXLastFrame;
             fielder->pos.z = fielder->posZLastFrame;
             fielder->_01FB = 0;
@@ -2571,7 +2571,7 @@ void updateFielderState(int fielderIdx, int reset) {
             slot->_48 = 1;
         }
     } else if (slot->_42 == 0) {
-        fn_8001B4D8(idx);
+        applyRootBoneOffset(idx);
         if (slot->_48 == 1) {
             slot->pos.x = slot->target.x;
             slot->pos.z = slot->target.z;

@@ -52,7 +52,7 @@ computeShadowBoundsFromFrustum used eight `Vec` values as four points and four d
 seen: main/main/graphics/shadow_map
 
 ### Vec or struct copy is lwz/stw where the target uses lfs/stfs → copy each float field on its own, or measure scalar temporaries
-A whole-struct VecXYZ copy compiles to integer word copies with another base register. Field-by-field copies fixed fn_3_12FD6C (72.21 to 100), launcher.pos (90.58 to 99.77) and stadiumSetupRelated (79.19 to 88.12). Measure both: in camera_script a direct component copy scored 41.43, one vector assignment 48.57, and scalar temporaries loaded in x, y, z order 96.71 (97.43 with reverse declaration).
+A whole-struct VecXYZ copy compiles to integer word copies with another base register. Field-by-field copies fixed fn_3_12FD6C (72.21 to 100), launcher.pos (90.58 to 99.77) and setupStadiumAndPropLights (79.19 to 88.12). Measure both: in camera_script a direct component copy scored 41.43, one vector assignment 48.57, and scalar temporaries loaded in x, y, z order 96.71 (97.43 with reverse declaration).
 seen: game/game/fielding/fielder, game/game/minigame/barrel_batter, game/game/stadium/sta_c5, game/game/sound/m_sound and 7 more
 
 ### Indexed load shape differs (addis/addi/lwzx vs folded lwz) → measure the typed index against the byte-offset form
@@ -114,7 +114,7 @@ Two loops with their own locals reserve two sets of slots. Block scope gave the 
 seen: game/game/stadium/sta_c1, main/main/model/body_physics, main/main/file/dvdsys
 
 ### Cached local scores worse than re-reading the field → re-read the field at each use
-A `hdr` local in actRelated scored worse. Re-reading `act->header` at each use matched. Caching charID and starIdx gave a 0x30 frame and fell from 93.50 to 79.93. Exception: READ_TREE copies the reader into a local at its start, as the target does, and took fn_800E4FF4 from 50 to 97.8.
+A `hdr` local in bindMorphFile scored worse. Re-reading `act->header` at each use matched. Caching charID and starIdx gave a 0x30 frame and fell from 93.50 to 79.93. Exception: READ_TREE copies the reader into a local at its start, as the target does, and took fn_800E4FF4 from 50 to 97.8.
 seen: main/main/model/actor_util, main/main/team_management/team_management_screens, main/main/team_management/challenge_star_menu1, main/main/frontend/start_game
 
 ### Struct passed or assigned by value gives a different copy or register → pass or assign by value
@@ -230,7 +230,7 @@ Use `-common on` for this unit. The REL compiler emits these three objects in re
 - In fn_2_8C910 the 19 model triples precede three animation groups of 7, 2 and 7. Use an int source index and s32 indices for the last six offsets.
 - fn_2_8D270 relocates up to 15 nonzero archive words. A null layout at word 1 stops the load. A present word 5 initializes the animation state. The code uses that state without another null check.
 - Each model record at +0xC04 has a 0x27C stride. The lookup table at +0x162 stores 120 u16 indices. Read each bone ID through the bone pointer array. Skip 0xFFFF. The code has no upper-bound check on the other IDs.
-- The character byte at +0x252 selects attached hands. Monty uses 4 and 5. Petey uses 2 and 3. Goomba and Paragoomba use 6 and 7. Other characters use 1 and 0. Paragoomba also calls fn_800637D4 before initSpecialHandBones.
+- The character byte at +0x252 selects attached hands. Monty uses 4 and 5. Petey uses 2 and 3. Goomba and Paragoomba use 6 and 7. Other characters use 1 and 0. Paragoomba also calls setParagoombaMirrorCallback before initSpecialHandBones.
 - fn_2_8CCCC writes the sequence ID at +0x64 even if the transition mode is not 3. Mode 3 becomes 1.
 
 #### Orientation

@@ -24,7 +24,7 @@ static inline void updateDrawFlags(Actor* actor, Mtx m) {
     actor->unk98 = (actor->unk98 & 0xFC) | fn_800B3C04(0, (StadiumModelNode*)actor, m);
 }
 
-void fn_800BD8C4(ActorObjectTable* table, Mtx m) {
+void updateActorObjectTable(ActorObjectTable* table, Mtx m) {
     u16 i;
 
     for (i = 0; i < table->count; i++) {
@@ -55,7 +55,7 @@ void fn_800BD8C4(ActorObjectTable* table, Mtx m) {
     }
 }
 
-void fn_800BDA24(ActorObjectEntry* entry) {
+void applyActorControl(ActorObjectEntry* entry) {
     Control* dst = &entry->actor->worldControl;
     Actor* actor = entry->actor;
 
@@ -66,7 +66,7 @@ void fn_800BDA24(ActorObjectEntry* entry) {
     fn_800B313C((StadiumModelNode*)actor);
 }
 
-void sknRelated(void* model, Mtx m) {
+void drawActorObjectEntry(void* model, Mtx m) {
     ActorObjectEntry* entry = model;
     Actor* actor = entry->actor;
 
@@ -108,7 +108,7 @@ void sknRelated(void* model, Mtx m) {
     }
 }
 
-void animateBallRelated(void* table, u16 index, u16 slot, void* data, int anim, int arg5) {
+void initActorObjectEntry(void* table, u16 index, u16 slot, void* data, int anim, int arg5) {
     ActorObjectTable* t = table;
 
     maybeBallRelated(&t->entries[index].actor, data, (u16)index);

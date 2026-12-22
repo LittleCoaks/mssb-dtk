@@ -24,7 +24,7 @@ typedef struct {
 /* One of the two draw buffers of a CapEntry. */
 typedef struct {
     /* 0x00 */ void *buffer;
-    /* 0x04 */ ActRelatedEffect effect;
+    /* 0x04 */ MorphEffect effect;
     /* 0x60 */ s8 index;
     /* 0x61 */ s8 _61;
     /* 0x62 */ u8 _62[2];

@@ -173,19 +173,19 @@ void baseballMatchSimulation(void) {
             if (pauseControl.isPaused == 0) {
                 loadIndex = *(s16*)&animRelated[0x9E];
                 if (loadIndex >= 0) {
-                    if (loadBatterModelFromDisk(loadIndex)) {
+                    if (preloadBatterSecondaryModel(loadIndex)) {
                         *(s16*)&animRelated[0x9E] = -1;
                     }
                 } else {
                     loadIndex = *(s16*)&animRelated[0xA0];
                     if (loadIndex >= 0) {
-                        if (loadSomethingFromDiskAtBeginningOfAB1(loadIndex)) {
+                        if (preloadBatterAnimBank(loadIndex)) {
                             *(s16*)&animRelated[0xA0] = -1;
                         }
                     } else {
                         loadIndex = *(s16*)&animRelated[0xA2];
                         if (loadIndex >= 0) {
-                            if (loadSomethingFromDiskAtBeginningOfAB2(loadIndex)) {
+                            if (preloadBatterModel(loadIndex)) {
                                 *(s16*)&animRelated[0xA2] = -1;
                             }
                         }

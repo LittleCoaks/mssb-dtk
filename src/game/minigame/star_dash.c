@@ -65,11 +65,11 @@ extern s16 sD_aiTurnDivisors[];
 extern VecXZ base_MoundCoordinates[5];
 extern f32 sD_stunPushFactors[2];
 extern VecXZ sD_fielderStartPositions[4];
-extern void fn_800115C8(s8 player);
+extern void clearActorTevCallback(s8 player);
 extern void fn_3_106EB0(void);
 extern void minigameQueueHudEvent(int a, int b);
-extern void fn_80011578(void);
-extern void fn_80011604(s8 index, u32 value);
+extern void clearAllActorTevCallbacks(void);
+extern void setActorTevCallback(s8 index, u32 value);
 extern u8 lbl_800EFBA4[0x10];
 extern u16 lbl_3_data_81FC[0x30];
 extern u8 minigameIntroFrames[2];
@@ -396,7 +396,7 @@ void sD_Postgame(void) {
     minigameTrail_finish();
     minigameCalculateRankings();
     SetGameStatus(GAME_STATUS_MVP_END_GAME);
-    fn_80011578();
+    clearAllActorTevCallbacks();
     for (i = 0; i < 100; i++) {
         g_Minigame.coinState[i] = 0;
     }
@@ -471,7 +471,7 @@ void sD_EndGame(void) {
         }
     }
     SetGameStatus(GAME_STATUS_MVP_END_GAME);
-    fn_80011578();
+    clearAllActorTevCallbacks();
     for (i = 0; i < 100; i++) {
         g_Minigame.coinState[i] = 0;
     }
@@ -534,7 +534,7 @@ void sD_UpdateStarAndHolder(void) {
     if ((s8)g_Minigame.starDashStarHolder >= 0) {
         if (--SD.holderFrames < 0 || g_Minigame.turnOverStatus != 0) {
             starDash_stopSparks(g_Minigame.starDashStarHolder);
-            fn_800115C8(SD.holder);
+            clearActorTevCallback(SD.holder);
             SD.holder = -1;
         }
     }
@@ -652,13 +652,13 @@ void sD_UpdateStar(void) {
             SD.holderFrames = sD_starTimings[1];
             starDash_stopSparks(4);
             if (g_Minigame.playerIDWithPowerup[0] == best) {
-                fn_800115C8(best);
+                clearActorTevCallback(best);
                 if (SD.factor == &sD_powerupConsts[5]) {
                     g_Minigame.playerIDWithPowerup[0] = -1;
                 }
             }
             starDash_startSparks(best);
-            fn_80011604(best, (u32)sD_PulseTevCallback);
+            setActorTevCallback(best, (u32)sD_PulseTevCallback);
             if (g_d_GameSettings.exhibitionMatchInd == 0 && best == scoutState.humanTeam) {
                 starMissionsMinigamesSpecialAction(STAR_MISSION_MINIGAME_EVENT_CHAIN_CHOMP_SPRINT, 0, 0);
             }
@@ -1558,7 +1558,7 @@ void sD_UpdatePowerupTimer(MinigamePowerupStruct* powerup) {
     if (g_Minigame.playerIDWithPowerup[0] != -1) {
         if (--g_Minigame.powerupHoldFrames <= 0) {
             if ((s8)g_Minigame.starDashStarHolder != g_Minigame.playerIDWithPowerup[0]) {
-                fn_800115C8(g_Minigame.playerIDWithPowerup[0]);
+                clearActorTevCallback(g_Minigame.playerIDWithPowerup[0]);
             }
             g_Minigame.playerIDWithPowerup[0] = -1;
         }
@@ -1647,7 +1647,7 @@ void sD_UpdateLoosePowerup(MinigamePowerupStruct* powerup) {
         if (g_Minigame.powerup.activeInd == 2) {
             if ((s8)g_Minigame.starDashStarHolder == best) {
                 starDash_stopSparks(g_Minigame.starDashStarHolder);
-                fn_800115C8(best);
+                clearActorTevCallback(best);
                 SD.holder = -1;
             }
             SD.factor = &sD_powerupConsts[5];
@@ -1695,7 +1695,7 @@ void sD_UpdateStuns(void) {
                 SD.stunFrames[p] = 0;
                 g_Minigame.starDashStunType[p] = 2;
                 if (g_Minigame.playerIDWithPowerup[0] == p) {
-                    fn_800115C8(g_Minigame.playerIDWithPowerup[0]);
+                    clearActorTevCallback(g_Minigame.playerIDWithPowerup[0]);
                     g_Minigame.playerIDWithPowerup[0] = -1;
                 }
                 sD_DropCoins(p);

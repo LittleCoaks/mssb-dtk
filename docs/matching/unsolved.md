@@ -88,7 +88,7 @@ Every ternary in `applyChargeAnimationEffect` and `charge_effects` compiled to a
 seen: game/game/batting/charge_effects, applyChargeAnimationEffect, menus/menus/challenge/challenge_board
 
 ### Loop unroll shape differs → no lever yet
-The target unrolls a 13-trip attribute loop 6 times with `mtctr 2` and a peeled tail, and no tried loop shape unrolled it. A one-pass loop in `fn_80018DEC` is unrolled 8 times with a remainder in the target. An unrolled 16-byte option copy hoists every load before the stores.
+The target unrolls a 13-trip attribute loop 6 times with `mtctr 2` and a peeled tail, and no tried loop shape unrolled it. A one-pass loop in `allocMatchAnimBanks` is unrolled 8 times with a remainder in the target. An unrolled 16-byte option copy hoists every load before the stores.
 seen: debug/debug/skin_test, main/main/model/model, main/main/frontend/game_setup_screen
 
 ### Store or instruction placement in the schedule differs → no source lever; reordering did not move it

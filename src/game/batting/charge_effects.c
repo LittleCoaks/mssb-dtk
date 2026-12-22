@@ -91,11 +91,11 @@ extern struct {
     u8 _28;
 } lbl_80366158;
 
-extern ChargeAnimActor* fn_80011570(void* model);
+extern ChargeAnimActor* getDrawingActorObject(void* model);
 extern void spawnChargeParticles(VecXYZ* origin, VecXYZ* pos, ChargeBurstParams* params, f32 scale, u8 effectId);
 extern void setParticleGroupAlpha(u8 effectId, f32 value);
 extern void addDrawCallback(s32 arg0, void* arg1);
-extern void fn_800BDA24(void* arg);
+extern void applyActorControl(void* arg);
 
 void chargeTex_addTevStage(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
 
@@ -302,7 +302,7 @@ void chargeTex_init(void) {
 // .text:0x000C0DD8 size:0x1B4 mapped:0x806FFE6C
 void chargeTex_addTevStage(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords) {
     Mtx texMtx;
-    int slot = findChargeSlot(fn_80011570(model)->animIndex);
+    int slot = findChargeSlot(getDrawingActorObject(model)->animIndex);
 
     if (slot >= 0) {
         GXLoadTexObj(&chargeTexObj, *map);
@@ -384,7 +384,7 @@ void chargeGlow_update(void) {
 void chargeGlow_drawCallback(ChargeGlowEntry* entry) {
     Mtx mtx;
     void* handles[2];
-    ActRelatedCtl* states[2];
+    MorphTrackState* states[2];
     StadiumModel* model = (StadiumModel*)&g_SceneEffects.actorList->entries[0];
     s32 i;
 
@@ -400,15 +400,15 @@ void chargeGlow_drawCallback(ChargeGlowEntry* entry) {
         states[i]->f00 = 0.0f;
         states[i]->s0C = 0;
         states[i]->f04 = entry->frame;
-        fn_80024DB0((u8*)states[i]);
-        fn_80024FA4(model, handles[i], (u8*)states[i], -1);
+        advanceMorphTrack((u8*)states[i]);
+        applyMorphTrack(model, handles[i], (u8*)states[i], -1);
     } while (i-- != 0);
     ((Actor*)model->root)->unk99 = 1;
     setActorAnimFrame(model->root, entry->frame);
     ACTSetSpeed((Actor*)model->root, 1.0f);
-    fn_800BDA24(model);
+    applyActorControl(model);
     model->root->drawFlags = 0xFF;
-    sknRelated(model, mtx);
+    drawActorObjectEntry(model, mtx);
 }
 
 // .text:0x000C0854 size:0x108 mapped:0x806FF8E8

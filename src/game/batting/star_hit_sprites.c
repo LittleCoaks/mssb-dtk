@@ -73,7 +73,7 @@ extern AtBatEffectState animRelated;
 extern BatterSwingAnimState lbl_3_common_bss_32220;
 extern CameraAngleState lbl_3_common_bss_3223C;
 
-extern void fn_80011578(void);
+extern void clearAllActorTevCallbacks(void);
 
 // .text:0x0006AB58 size:0x368 mapped:0x806A9BEC
 void updateAtBatEffects(void) {
@@ -111,7 +111,7 @@ void updateAtBatEffects(void) {
 void stopAllEffects(void) {
     pauseAnimations();
     perfectPitchTrail_stopAll();
-    fn_80011578();
+    clearAllActorTevCallbacks();
 }
 
 // .text:0x0006AA98 size:0x98 mapped:0x806A9B2C

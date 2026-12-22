@@ -18,10 +18,10 @@ extern u8 sceneTransition[0x1C];
 extern u8 lbl_80366158[0x30];
 extern u8 lbl_800EFBA4[0x10];
 extern void practiceMenu_setScreen(int arg0);
-extern void fn_80011A60(void);
+extern void releaseRunnerObjects(void);
 extern void QueueTextToDisplay(int code, int arg1);
 extern void stopAllEffects(void);
-extern void fn_80011BE4(int arg0);
+extern void releaseAnimObject(int arg0);
 extern void freeUIContainer(int arg0);
 extern void resetParticleSystem(void);
 extern void transitionToPlayerControl(void);
@@ -655,7 +655,7 @@ void practiceLogicRelatedPause(void) {
             g_Practice.totalFrames = 0;
             g_Practice.framesInCurrTransitionState = 0;
             g_Practice.practiceState = PRACTICE_STATE_0;
-            fn_80011A60();
+            releaseRunnerObjects();
             transitionToReplay();
         }
         break;
@@ -839,7 +839,7 @@ void practicePauseRelated(void) {
         if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING || g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_FIELDING) {
             i = 0;
             do {
-                fn_80011BE4(i + 9);
+                releaseAnimObject(i + 9);
                 i++;
             } while (i < 4);
         }
@@ -857,7 +857,7 @@ void practicePauseRelated(void) {
         g_Practice.totalFrames = 0;
         g_Practice.framesInCurrTransitionState = 0;
         g_Practice.practiceState = PRACTICE_STATE_0;
-        fn_80011A60();
+        releaseRunnerObjects();
         stopAllEffects();
         transitionToReplay();
         break;

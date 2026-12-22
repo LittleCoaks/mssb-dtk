@@ -39,8 +39,8 @@ int randomRange(int min, int max);
 void add_or_RemoveCharToATeam(int team, int charID, BOOL add);
 
 void assignPlayerPorts(void);
-void *fn_8001CB10(void *arg0, int arg1);
-void fn_8001CCC8(void *arg0);
+void *setCustomLights(void *arg0, int arg1);
+void initLightsFromStadiumParams(void *arg0);
 
 u8 lbl_2_bss_10164[0x48];
 lbl_2_bss_1010C_t lbl_2_bss_1010C;
@@ -169,7 +169,7 @@ void captainSelect_setupCameraProjection(void) {
 void fn_2_166CC(void) {
     E(u8, STADIUM_ID) savedStadium = g_d_GameSettings.StadiumID;
     g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
-    fn_8001CCC8(fn_8001CB10(lbl_2_data_1DD4, 4));
+    initLightsFromStadiumParams(setCustomLights(lbl_2_data_1DD4, 4));
     g_d_GameSettings.StadiumID = savedStadium;
 }
 

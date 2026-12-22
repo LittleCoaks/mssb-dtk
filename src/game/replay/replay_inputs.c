@@ -19,7 +19,7 @@
 extern void camScript_stop(void);
 extern void fn_3_FBD58(void);
 extern void setScissorMode(int mode);
-extern void fn_8001B224(void);
+extern void restoreAnimationStructures(void);
 extern void fn_3_21C7C(int a, int b);
 
 extern u8 us80893314[];
@@ -87,7 +87,7 @@ void CopyMoreStructs(int arg) {
     fn_3_1CBCC();
     newAtBatPlaySound();
     animRelated[0xC8] = 0;
-    fn_8001B224();
+    restoreAnimationStructures();
     initStadiumObjectData();
     for (i = 0; i < 13; i++) {
         fn_3_21C7C(i, 1);

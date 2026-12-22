@@ -31,7 +31,7 @@ typedef struct _SceneFx {
     /*0x008*/ void* hudModel;
     /*0x00C*/ u32* contactWordFiles; // 44 offsets relative to the table before relocation
     /*0x010*/ ActorObjectTable* actorList;
-    /*0x014*/ ActRelatedEffect effects[10];
+    /*0x014*/ MorphEffect effects[10];
     /*0x3AC*/ u32 flags;
     /*0x3B0*/ u8 hudLoaded;
     /*0x3B1*/ u8 _3B1;

@@ -227,13 +227,13 @@ extern u8 lbl_3_data_84B8[0x3C];
 // (raw byte view; the struct's real layout is only partly known -- see
 // stadium_framework.c's own richer partial-struct view of the same symbol).
 // stadium_framework.c's own partial view of the same 14-row light-input
-// table and 4-entry light-input array used by characterLightingRelated.
+// table and 4-entry light-input array used by unpackLightParams.
 extern u8 inputParams[14][0x2C];
 typedef struct _StadiumLightInput {
     Vec pos;
     GXColor color;
 } StadiumLightInput;
-extern StadiumLightInput lbl_80367318[4];
+extern StadiumLightInput sceneLights[4];
 
 // The pointer hugeAnimStruct+0x4 refers to; `_14` is a self-relative byte
 // offset (added to the object's own address) rather than a pointer.
@@ -587,33 +587,33 @@ void loadBowserCastle(void** files) {
     animCount = fireCount + 5;
     stadiumObjectCollision.propCount = animCount;
     hugeAnimStruct.actorTables[3] = ActorObjectInitTable(animCount);
-    animateBallRelated(hugeAnimStruct.actorTables[3], 0, 0, files[ids[1]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], 1, 1, files[ids[2]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], 2, 2, files[ids[3]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], 0, 0, files[ids[1]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], 1, 1, files[ids[2]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], 2, 2, files[ids[3]], 0, 0);
     for (idx = 3, i = 0; i < fireCount; idx++, i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, 0);
     }
-    animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[5]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[5]], 0, 0);
     padSlot = idx + 1;
-    animateBallRelated(hugeAnimStruct.actorTables[3], padSlot, padSlot, files[ids[6]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], padSlot, padSlot, files[ids[6]], 0, 0);
     for (i = 0; i < animCount; i++) {
         storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
 
-    adjustInternalPointers(files[ids[10]]);
+    relocateMorphFile(files[ids[10]]);
     for (j = 0; j < fireCount; j++) {
-        ACTActorRelated(files[ids[10]], &hugeAnimStruct.actorTables[3]->entries[j + 3]);
+        bindMorphTracksToActor(files[ids[10]], &hugeAnimStruct.actorTables[3]->entries[j + 3]);
     }
     lbl_3_bss_9EB0.file = (u32)files[ids[11]];
-    actRelated(files[ids[10]], &lbl_3_bss_9EB0);
-    actorRelated(&lbl_3_bss_9EB0, 0, 0);
-    adjustInternalPointers(files[ids[12]]);
-    ACTActorRelated(files[ids[12]], &hugeAnimStruct.actorTables[3]->entries[1]);
+    bindMorphFile(files[ids[10]], &lbl_3_bss_9EB0);
+    selectMorphTrack(&lbl_3_bss_9EB0, 0, 0);
+    relocateMorphFile(files[ids[12]]);
+    bindMorphTracksToActor(files[ids[12]], &hugeAnimStruct.actorTables[3]->entries[1]);
     lbl_3_bss_9E54.file = (u32)files[ids[13]];
-    actRelated(files[ids[12]], &lbl_3_bss_9E54);
-    actorRelated(&lbl_3_bss_9E54, 0, 0);
+    bindMorphFile(files[ids[12]], &lbl_3_bss_9E54);
+    selectMorphTrack(&lbl_3_bss_9E54, 0, 0);
     registerUIContainer(files[ids[15]], files[ids[14]], 5);
     castleGfxScene = (CastleGfxScene*)insertSceneTask(fn_3_C3C2C, 2);
     addGraphicsElementToScene((DrawingSceneStruct*)castleGfxScene, bowserCastleRecords);
@@ -2147,7 +2147,7 @@ void fn_3_C24A0(void) {
     currentDrawingItem->state--;
     if (currentDrawingItem->state == 0) {
         removeCurrentDrawingItem();
-        characterLightingRelated(&inputParams[g_d_GameSettings._54], lbl_80367318);
+        unpackLightParams(&inputParams[g_d_GameSettings._54], sceneLights);
         h = (CastleAnimSubStruct*)hugeAnimStruct.stadiumFileHeader;
         if (h != NULL) {
             *(u16*)((u8*)h + h->_14 + 0x60) = 2;
@@ -2158,7 +2158,7 @@ void fn_3_C24A0(void) {
         } else {
             brightness = 0x80;
         }
-        characterLightingRelated(lbl_3_data_177F8, lbl_80367318);
+        unpackLightParams(lbl_3_data_177F8, sceneLights);
         h = (CastleAnimSubStruct*)hugeAnimStruct.stadiumFileHeader;
         if (h != NULL) {
             *(u16*)((u8*)h + h->_14 + 0x60) = 3;
@@ -2170,9 +2170,9 @@ void fn_3_C24A0(void) {
         screenBlurState._19 = (u8)lbl_3_data_177F4;
         screenBlurState._18 = 1;
     }
-    dir.x = -lbl_80367318[0].pos.x;
-    dir.y = -lbl_80367318[0].pos.y;
-    dir.z = -lbl_80367318[0].pos.z;
+    dir.x = -sceneLights[0].pos.x;
+    dir.y = -sceneLights[0].pos.y;
+    dir.z = -sceneLights[0].pos.z;
     PSVECNormalize(&dir, &dir);
     setShadowLightDir(0, dir);
 }

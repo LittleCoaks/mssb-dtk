@@ -4,40 +4,40 @@
 #include "C3/skinning.h"
 
 // 0x80063718-0x800638CC: two actor bone callbacks with their installers, and the
-// .sdata word that only fn_80063718 reads (docs/splits.md, round 4).
+// .sdata word that only paratroopaMirrorBoneCallback reads (docs/splits.md, round 4).
 
 // model/bone_matrix.c; Control has the same layout as the BoneXform it takes there.
 extern void buildBoneMtxSeparateTrans(Control* bone, Mtx out, u32 flipAxes);
 extern void buildBoneMtx(Control* bone, Mtx out, u32 flipAxes);
 extern void CTRLBuildMatrix_Flip(Control* control, Mtx m, u32 r5);
 
-// Flip axes for fn_80063718's bones: bit 0 = X, bit 1 = Y, bit 2 = Z.
-u32 lbl_803CB890 = 1;
+// Flip axes for paratroopaMirrorBoneCallback's bones: bit 0 = X, bit 1 = Y, bit 2 = Z.
+u32 paratroopaFlipAxes = 1;
 
-s32 fn_80063718(sBone* bone, sBone* parentBone, MtxPtr local, f32 weight) {
+s32 paratroopaMirrorBoneCallback(sBone* bone, sBone* parentBone, MtxPtr local, f32 weight) {
     switch (bone->boneID) {
     case 'J':
         fn_800B84AC(&parentBone->animationCtrl, &parentBone->unkA4, &parentBone->animationCtrl, weight);
-        buildBoneMtx(&parentBone->animationCtrl, local, lbl_803CB890);
+        buildBoneMtx(&parentBone->animationCtrl, local, paratroopaFlipAxes);
         return TRUE;
     case 'K':
         fn_800B84AC(&parentBone->animationCtrl, &parentBone->unkA4, &parentBone->animationCtrl, weight);
-        buildBoneMtx(&parentBone->animationCtrl, local, lbl_803CB890);
+        buildBoneMtx(&parentBone->animationCtrl, local, paratroopaFlipAxes);
         return TRUE;
     }
     return FALSE;
 }
 
-int fn_800637BC(void* obj, Actor** actor) {
-    (*actor)->unk94 = fn_80063718;
+int setParatroopaMirrorCallback(void* obj, Actor** actor) {
+    (*actor)->unk94 = paratroopaMirrorBoneCallback;
     return 0;
 }
 
-int fn_800637D4(void) {
+int setParagoombaMirrorCallback(void) {
     return 0;
 }
 
-s32 fn_800637DC(sBone* bone, sBone* parentBone, MtxPtr local, f32 weight) {
+s32 donkeyKongMirrorBoneCallback(sBone* bone, sBone* parentBone, MtxPtr local, f32 weight) {
     switch (bone->boneID) {
     case 'G':
         fn_800B84AC(&parentBone->animationCtrl, &parentBone->unkA4, &parentBone->animationCtrl, weight);
@@ -55,7 +55,7 @@ s32 fn_800637DC(sBone* bone, sBone* parentBone, MtxPtr local, f32 weight) {
     return FALSE;
 }
 
-int fn_800638B4(void* obj, Actor** actor) {
-    (*actor)->unk94 = fn_800637DC;
+int setDonkeyKongMirrorCallback(void* obj, Actor** actor) {
+    (*actor)->unk94 = donkeyKongMirrorBoneCallback;
     return 0;
 }

@@ -143,37 +143,37 @@ void loadMarioStadium(void** files) {
     stadiumObjectCollision.propCount = treeCount + 3;
     MARIO_ANIM_TABLE = ActorObjectInitTable(treeCount + 3);
     slot = 0;
-    animateBallRelated(MARIO_ANIM_TABLE, slot, slot, files[ids[1]], 0, 0);
+    initActorObjectEntry(MARIO_ANIM_TABLE, slot, slot, files[ids[1]], 0, 0);
     slot++;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-        animateBallRelated(MARIO_ANIM_TABLE, slot, slot, files[ids[4]], (int)files[ids[4] + 2], 0);
+        initActorObjectEntry(MARIO_ANIM_TABLE, slot, slot, files[ids[4]], (int)files[ids[4] + 2], 0);
         actorSetAnimBank((ACTActor*)(MARIO_ANIM_TABLE + slot * 0x90 + 0x34), (u32)files[ids[4] + 2]);
     } else {
-        animateBallRelated(MARIO_ANIM_TABLE, slot, slot, files[ids[2]], (int)files[ids[2] + 2], 0);
+        initActorObjectEntry(MARIO_ANIM_TABLE, slot, slot, files[ids[2]], (int)files[ids[2] + 2], 0);
         actorSetAnimBank((ACTActor*)(MARIO_ANIM_TABLE + slot * 0x90 + 0x34), (u32)files[ids[2] + 2]);
     }
     slot++;
     for (i = 0; i < treeCount; slot++, i++) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-            animateBallRelated(MARIO_ANIM_TABLE, slot, slot, files[ids[5]], (int)files[ids[5] + 2], 0);
+            initActorObjectEntry(MARIO_ANIM_TABLE, slot, slot, files[ids[5]], (int)files[ids[5] + 2], 0);
             actorSetAnimBank((ACTActor*)(MARIO_ANIM_TABLE + slot * 0x90 + 0x34), (u32)files[ids[5] + 2]);
         } else {
-            animateBallRelated(MARIO_ANIM_TABLE, slot, slot, files[ids[3]], (int)files[ids[3] + 2], 0);
+            initActorObjectEntry(MARIO_ANIM_TABLE, slot, slot, files[ids[3]], (int)files[ids[3] + 2], 0);
             actorSetAnimBank((ACTActor*)(MARIO_ANIM_TABLE + slot * 0x90 + 0x34), (u32)files[ids[3] + 2]);
         }
     }
-    animateBallRelated(MARIO_ANIM_TABLE, slot, slot, files[ids[6]], 0, 0);
+    initActorObjectEntry(MARIO_ANIM_TABLE, slot, slot, files[ids[6]], 0, 0);
     for (i = 0; i < stadiumObjectCollision.propCount; i++) {
         storeActorDrawArgs(MARIO_ANIM_TABLE + i * 0x90 + 0x34, 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
     if (files[ids[7]] != NULL) {
-        adjustInternalPointers(files[ids[7]]);
-        ACTActorRelated(files[ids[7]], MARIO_ANIM_TABLE + 0x34);
+        relocateMorphFile(files[ids[7]]);
+        bindMorphTracksToActor(files[ids[7]], MARIO_ANIM_TABLE + 0x34);
         waterEffect.file = (u32)files[ids[8]];
-        actRelated(files[ids[7]], &waterEffect);
-        actorRelated(&waterEffect, 0, 0);
+        bindMorphFile(files[ids[7]], &waterEffect);
+        selectMorphTrack(&waterEffect, 0, 0);
     }
 
     size = 0x14 * sizeof(StadiumObject) + (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE ? 0xEC : 0);

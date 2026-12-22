@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void animationInitializationRunnerRelated(int mode);
+void allocMatchModelMemory(int mode);
 
 #endif // !__MODEL_FILE_0X80018270_H_

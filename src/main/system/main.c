@@ -38,9 +38,9 @@ extern void GXFlush(void);
 extern void GXSetDrawSync(u16 token);
 extern u16 GXReadDrawSync(void);
 extern void wakeDrawThread(s32 a);
-extern void fn_8001F16C(void);
+extern void applyCharacterActorControls(void);
 extern void drawShadowMap(void);
-extern void setupStadiumLights(void);
+extern void drawScene3D(void);
 extern void readControllers(void);
 extern s32 restoreMasterVolume(void (*fn)(void));
 extern s32 muteMasterVolume(void (*fn)(void));
@@ -238,14 +238,14 @@ void main(void) {
     sem = g_Graphic + 0x388;
     do {
         if (mode == 0) {
-            fn_8001F16C();
+            applyCharacterActorControls();
             drawShadowMap();
         }
         wakeDrawThread(1);
         OSWaitSemaphore(sem);
         GXSetCurrentGXThread();
         if (mode == 0) {
-            setupStadiumLights();
+            drawScene3D();
         }
         wakeDrawThread(0);
         drawBufferIndex ^= 1;

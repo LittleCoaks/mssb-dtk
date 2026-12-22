@@ -16,7 +16,7 @@ extern u8 animRelated[0x124];
 extern u8 constantList[0x1C];
 extern s16 practiceFrameConsts;
 
-extern void fn_80011BE4(int arg0);
+extern void releaseAnimObject(int arg0);
 extern void matchTransitionFunction2(void);
 extern void practiceRelatedReset(void);
 extern void practice_loadCharacter(int arg0, int arg1, int arg2, int arg3);
@@ -48,7 +48,7 @@ void freeFieldingPracticeSwitcher(void) {
         hugeAnimStruct._307D = 0;
         freeFieldingPracticeLoadCharacters();
         fieldingPractice_resetMem();
-        fn_80011BE4(9);
+        releaseAnimObject(9);
         updatePracticeTransitionState(PRACTICE_STATE_1);
         break;
     case PRACTICE_STATE_1:
@@ -70,7 +70,7 @@ void freeFieldingPracticeSwitcher(void) {
         row = inMemRoster;
         row += batting;
         batter = g_GameLogic.battingOrderAndPositionMapping[team][batter][0];
-        if (loadSomethingFromDiskAtBeginningOfAB1((*row)[batter].stats.CharID)) {
+        if (preloadBatterAnimBank((*row)[batter].stats.CharID)) {
             updatePracticeTransitionState(PRACTICE_STATE_4);
         }
         break;

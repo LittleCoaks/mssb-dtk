@@ -258,30 +258,30 @@ void loadDKJungle(void** files) {
     idx = 0;
     lbl_3_bss_B219 = barrelBase = idx;
     for (i = 0; i < barrelCount; idx++, i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[1]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[1]], 0, 0);
         actorSetAnimBank((ACTActor*)getJungleActor(idx), (u32)files[ids[1] + 2]);
     }
     lbl_3_bss_B218 = idx;
     barrelAnim = idx;
-    animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[2]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[2]], 0, 0);
     act = getJungleActor(idx);
     actorSetAnimBank((ACTActor*)act, (u32)files[ids[2] + 2]);
     getJungleActor(idx)->boneParam = 2;
     updateBoneParam(getJungleActor(idx)->actor, getJungleActor(idx)->boneParam & 1);
     cannonAnim = idx + 1;
-    animateBallRelated(hugeAnimStruct.actorTables[3], (u8)(idx + 1), (u8)(idx + 1), files[ids[3]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], (u8)(idx + 1), (u8)(idx + 1), files[ids[3]], 0, 0);
     idx += 2;
     klapAnim = idx;
     for (i = 0; i < klapCount; idx++, i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, (int)files[ids[4] + 2]);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, (int)files[ids[4] + 2]);
         fn_3_B98E8((StadiumAnimData*)getJungleActor(idx));
     }
-    animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[5]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[5]], 0, 0);
     hazeAnim = idx + 1;
-    animateBallRelated(hugeAnimStruct.actorTables[3], hazeAnim, hazeAnim, files[ids[6]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], (u8)(idx + 2), (u8)(idx + 2), files[ids[7]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], hazeAnim, hazeAnim, files[ids[6]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], (u8)(idx + 2), (u8)(idx + 2), files[ids[7]], 0, 0);
     lbl_3_bss_B55C = getJungleActor(idx + 2);
-    animateBallRelated(hugeAnimStruct.actorTables[3], (u8)(idx + 3), (u8)(idx + 3), files[ids[8]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], (u8)(idx + 3), (u8)(idx + 3), files[ids[8]], 0, 0);
     klaptrapAnimBanks[0] = (u32)files[ids[16]];
     klaptrapAnimBanks[1] = (u32)files[ids[17]];
     for (i = 0; i < (u8)(propCount + 4); i++) {
@@ -289,17 +289,17 @@ void loadDKJungle(void** files) {
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
-    adjustInternalPointers(files[ids[14]]);
-    ACTActorRelated(files[ids[14]], getJungleActor(hazeAnim));
+    relocateMorphFile(files[ids[14]]);
+    bindMorphTracksToActor(files[ids[14]], getJungleActor(hazeAnim));
     lbl_3_bss_B1BC.file = (u32)files[ids[15]];
-    actRelated(files[ids[14]], &lbl_3_bss_B1BC);
-    actorRelated(&lbl_3_bss_B1BC, 0, 0);
+    bindMorphFile(files[ids[14]], &lbl_3_bss_B1BC);
+    selectMorphTrack(&lbl_3_bss_B1BC, 0, 0);
     lbl_3_bss_B1BC._10 = 0.3f;
-    adjustInternalPointers(files[ids[12]]);
-    ACTActorRelated(files[ids[12]], getJungleActor(idx));
+    relocateMorphFile(files[ids[12]]);
+    bindMorphTracksToActor(files[ids[12]], getJungleActor(idx));
     lbl_3_bss_B160.file = (u32)files[ids[13]];
-    actRelated(files[ids[12]], &lbl_3_bss_B160);
-    actorRelated(&lbl_3_bss_B160, 0, 0);
+    bindMorphFile(files[ids[12]], &lbl_3_bss_B160);
+    selectMorphTrack(&lbl_3_bss_B160, 0, 0);
 
     stadiumObjectCollision.objectCount = 25;
     stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, 25 * sizeof(StadiumObject));
@@ -2315,7 +2315,7 @@ void fn_3_EEF24(void) {
     if (hugeAnimStruct._3088 == 0) {
         removeCurrentDrawingItem();
     } else if (hugeAnimStruct._307E != 0) {
-        fn_800BDA24(lbl_3_bss_B55C);
+        applyActorControl(lbl_3_bss_B55C);
         fn_3_EE388();
         fn_3_EEB94();
         addDrawCallback(1, (u8*)&lbl_3_data_1BA5C + drawBufferIndex * 8);

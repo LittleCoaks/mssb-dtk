@@ -37,7 +37,7 @@ extern void setTutorialState(int state);
 extern int setUpPlayerTryingSkill(void);
 extern void practiceStartGuidedMessage(int arg0, int arg1);
 extern void updatePracticeTransitionState(int state);
-extern void fn_80011BE4(int arg0);
+extern void releaseAnimObject(int arg0);
 extern void practiceRelatedReset(void);
 extern void practiceRelatedInit(void);
 extern int loadRunnerActors(void);
@@ -108,7 +108,7 @@ void fieldingPracticeRelated(void) {
         g_Practice.aIEnabled = TRUE;
         g_Practice.practiceBatterHandedness = 1;
         g_Practice.characterLoadStarted = FALSE;
-        fn_80011BE4(9);
+        releaseAnimObject(9);
         updatePracticeTransitionState(PRACTICE_STATE_1);
         break;
     case PRACTICE_STATE_1:
@@ -661,7 +661,7 @@ void battingPracticeSwitcher(void) {
         animRelated[0x9C] = 0;
         highLevelSimulationFlag[2] = 0;
         g_Practice.characterLoadStarted = FALSE;
-        fn_80011BE4(9);
+        releaseAnimObject(9);
         updatePracticeTransitionState(PRACTICE_STATE_1);
         break;
     case PRACTICE_STATE_1:

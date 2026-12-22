@@ -109,7 +109,7 @@ static PerfectPitchEntryTable perfectPitchTrailEntries = {
 };
 
 extern void addDrawCallback(s32 arg0, void* arg1);
-extern void fn_800BDA24(void* arg);
+extern void applyActorControl(void* arg);
 
 // .text:0x000CB344 size:0x68
 void pitcherCharge_start(int actorIndex, int starType) {
@@ -268,8 +268,8 @@ void perfectPitchTrail_draw(PerfectPitchTrail* trail) {
         (*state)->unk0 = 0.0f;
         (*state)->unkC = 0;
         (*state)->frame = trail->frame;
-        fn_80024DB0((u8*)*state);
-        fn_80024FA4((StadiumModel*)model, *handle, (u8*)*state, -1);
+        advanceMorphTrack((u8*)*state);
+        applyMorphTrack((StadiumModel*)model, *handle, (u8*)*state, -1);
         state--;
         handle--;
     } while (i-- != 0);
@@ -278,9 +278,9 @@ void perfectPitchTrail_draw(PerfectPitchTrail* trail) {
     ACTSetAnimation((Actor*)model->root, model->animBank, NULL, model->sequenceNum, 0.0f, model->animTime);
     setActorAnimFrame(model->root, trail->frame);
     ACTSetSpeed((Actor*)model->root, 1.0f);
-    fn_800BDA24(model);
+    applyActorControl(model);
     model->root[0x98] = 0xFF;
-    sknRelated(model, mtx);
+    drawActorObjectEntry(model, mtx);
 }
 
 // .text:0x000CABB4 size:0x3C

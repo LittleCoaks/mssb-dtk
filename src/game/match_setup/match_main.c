@@ -362,7 +362,7 @@ void exitToMenuControl(void) {
         } else {
             cleanupMinigameResources();
         }
-        setNullPtrForStadiumObjs();
+        clearStadiumDrawHooks();
         contactWord_removeSceneElement();
         unregisterMatchHudObjects();
         resetGameStadiumStateOnExit();

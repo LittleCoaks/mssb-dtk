@@ -269,7 +269,7 @@ void convertGeometryAndSknHeader(void *geo, void *skn);
 void haveActLayoutPointToGeoHeader(void *a, void *b);
 void convertTextureHeader(void *a);
 void UpdateTexturePalettePointers(void *a, void *b);
-void animateBallRelated(void *table, u16 index, u16 slot, void *data, int anim, int arg5);
+void initActorObjectEntry(void *table, u16 index, u16 slot, void *data, int anim, int arg5);
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 void removeCurrentDrawingItem(void);
 void saveMenuHeapMarks(void);
@@ -280,34 +280,34 @@ extern s8 lbl_803C6CF8[];
 extern u8 lbl_80366158[];
 extern u8 highLevelSimulationFlag;
 void *memset(void *dst, s32 value, u32 size);
-void characterAndBallDisplayRelated(ActorObjectEntry *entry, u16 buffer, u16 slot, ActorLayout *layout, void *anim,
+void initCharacterActorEntry(ActorObjectEntry *entry, u16 buffer, u16 slot, ActorLayout *layout, void *anim,
                                     int skin);
 void ACTShareBoneDisplayObject(void *actor, u16 bone, s32 a, s32 b);
 void setHandModelAttached(s32 idx, s32 hand, BOOL attach);
-void adjustInternalPointers(void *p);
-void fn_80014990(s32 idx, void *a, void *b);
-void ACTActorRelated(void *a, void *b);
+void relocateMorphFile(void *p);
+void bindObjectHandPose(s32 idx, void *a, void *b);
+void bindMorphTracksToActor(void *a, void *b);
 void fn_800B2C08(void *a, u16 b);
-void initShortsHandleCompressedDiskReads(void *rec);
-void fn_800126EC(void *dst, void *src, void *tbl);
-void fn_800638B4(void *rec, void *actor);
+void initMirrorBoneMap(void *rec);
+void setupHandItemModel(void *dst, void *src, void *tbl);
+void setDonkeyKongMirrorCallback(void *rec, void *actor);
 void setMagikoopaMirrorCallback(void *rec, void *actor);
-void fn_8004B7B4(void *rec, void *actor);
-void fn_800637BC(void *rec, void *actor);
-void fn_800637D4(void *rec, void *actor);
+void hideBowserJrSpareHandPart(void *rec, void *actor);
+void setParatroopaMirrorCallback(void *rec, void *actor);
+void setParagoombaMirrorCallback(void *rec, void *actor);
 void startActorFadeTask(void *rec, void *actor);
 void setShyGuyMirrorBones(void *rec, void *actor);
 void initSpecialHandBones(void *rec, void *actor);
-void fn_80014204(s32 count);
-void *initObjectBuffers(void);
+void allocHandItemSets(s32 count);
+void *initHandItemActorBuffers(void);
 extern void *challengeState;
 void menuCamera_setPreset(s32 a);
 void menuCamera_setFollowSlot(s32 a);
 void menuCamera_setEyeFollowsSlot(s32 a);
 void menuCamera_setSpringPreset(s32 a);
-void actorRelated(void *a, u32 b, u32 c);
-void fn_8001B5EC(int slot, BOOL alternate);
-void fn_8001B308(int slot, int attach);
+void selectMorphTrack(void *a, u32 b, u32 c);
+void setCharacterRootMotion(int slot, BOOL alternate);
+void setCharacterMirrored(int slot, int attach);
 extern u8 lbl_2_bss_1A81D4[];
 u8 *getCameraByMode(s32 idx);
 void fn_2_190DC(void *a, void *b);
@@ -589,8 +589,8 @@ void fn_2_8DCD8(void) {
     fn_2_8DB14();
 
     initActorArray(menuWork->modelCount);
-    fn_80014204(menuWork->modelCount);
-    lbl_2_bss_340140->_13C = initObjectBuffers();
+    allocHandItemSets(menuWork->modelCount);
+    lbl_2_bss_340140->_13C = initHandItemActorBuffers();
 
     for (i = 0; i < menuWork->modelCount; i++) {
         lbl_2_bss_340140->records[i].slotIndex = i;
@@ -726,7 +726,7 @@ void fn_2_8D270(u8 idx) {
     }
     obj->bank = (ANIMBank *)obj->archive[4];
     ANIMGet(obj->bank);
-    characterAndBallDisplayRelated(entry, obj->slotIndex, idx, layout, obj->bank, (int)skin);
+    initCharacterActorEntry(entry, obj->slotIndex, idx, layout, obj->bank, (int)skin);
     model = &lbl_2_bss_340140->models->entries[idx];
     if (obj == NULL && lbl_2_bss_340140->models == NULL && model == NULL) {
         return;
@@ -785,9 +785,9 @@ void fn_2_8D270(u8 idx) {
     if (obj->archive[5] != 0) {
         obj->animState = &lbl_2_bss_340140->animStates[idx];
         anim->parts[0].archive = obj->archive;
-        fn_800126EC(&anim->parts[0], texture, &lbl_2_data_2FE7C[0]);
+        setupHandItemModel(&anim->parts[0], texture, &lbl_2_data_2FE7C[0]);
         anim->parts[1].archive = obj->archive;
-        fn_800126EC(&anim->parts[1], texture, &lbl_2_data_2FE7C[4]);
+        setupHandItemModel(&anim->parts[1], texture, &lbl_2_data_2FE7C[4]);
     }
     if ((u8)usesSpecialHands(obj->character) & 1) {
         switch (obj->character) {
@@ -817,16 +817,16 @@ void fn_2_8D270(u8 idx) {
     if (sub != NULL) {
         sub2 = (void *)obj->archive[14];
         if (sub2 != NULL) {
-            adjustInternalPointers(sub);
-            fn_80014990(slot, sub, sub2);
-            ACTActorRelated(sub, entry);
+            relocateMorphFile(sub);
+            bindObjectHandPose(slot, sub, sub2);
+            bindMorphTracksToActor(sub, entry);
         }
     }
     obj->animState->active = TRUE;
     obj->animState->parts[1].speed = 0.5f;
     obj->animState->parts[0].speed = 0.5f;
     fn_800B2C08(entry->actor, obj->boneMap[4]);
-    initShortsHandleCompressedDiskReads(obj);
+    initMirrorBoneMap(obj);
     entry->callback = fn_2_8D24C;
     obj->previousSequence = -1;
     obj->sequence = -1;
@@ -863,7 +863,7 @@ void fn_2_8D270(u8 idx) {
     obj->frameScale = 0.5f;
     switch (obj->character) {
     case CHAR_ID_DK:
-        fn_800638B4(obj, entry);
+        setDonkeyKongMirrorCallback(obj, entry);
         break;
     case CHAR_ID_YOSHI:
     case CHAR_ID_WARIO:
@@ -876,7 +876,7 @@ void fn_2_8D270(u8 idx) {
         setMagikoopaMirrorCallback(obj, entry);
         break;
     case CHAR_ID_BOWSERJR:
-        fn_8004B7B4(obj, entry);
+        hideBowserJrSpareHandPart(obj, entry);
         break;
     case CHAR_ID_KOOPA_GREEN:
     case CHAR_ID_KOOPA_RED:
@@ -889,14 +889,14 @@ void fn_2_8D270(u8 idx) {
         break;
     case CHAR_ID_PARATROOPA_RED:
     case CHAR_ID_PARATROOPA_GREEN:
-        fn_800637BC(obj, entry);
+        setParatroopaMirrorCallback(obj, entry);
         break;
     case CHAR_ID_PETEY:
         entry->actor->unk99 = 1;
         initSpecialHandBones(obj, entry);
         break;
     case CHAR_ID_PARAGOOMBA:
-        fn_800637D4(obj, entry);
+        setParagoombaMirrorCallback(obj, entry);
         /* fall through */
     case CHAR_ID_MONTY:
     case CHAR_ID_GOOMBA:
@@ -1014,11 +1014,11 @@ void fn_2_8CD58(int slot, int sequence, u8 boneParam, u8 alternateRange, s16 fra
         entry->actor->unk8C = 0.0f;
     }
     if (obj->_2C != NULL) {
-        actorRelated((u8 *)obj->_2C + 4, tableA, tableB);
+        selectMorphTrack((u8 *)obj->_2C + 4, tableA, tableB);
     }
     if (obj->animState != NULL && obj->animState->active) {
-        actorRelated((u8 *)obj->animState + 0x68, tableA, tableB);
-        actorRelated((u8 *)obj->animState + 4, tableA, tableB);
+        selectMorphTrack((u8 *)obj->animState + 0x68, tableA, tableB);
+        selectMorphTrack((u8 *)obj->animState + 4, tableA, tableB);
     }
     anim = obj->bank;
     if (anim != NULL) {
@@ -1042,8 +1042,8 @@ void fn_2_8CD58(int slot, int sequence, u8 boneParam, u8 alternateRange, s16 fra
     }
     entry->frame = frame * obj->frameScale;
     entry->framePending = TRUE;
-    fn_8001B5EC(slot, alternateRange);
-    fn_8001B308(slot, attach);
+    setCharacterRootMotion(slot, alternateRange);
+    setCharacterMirrored(slot, attach);
     obj->_268 = alternateRange;
 }
 
@@ -1142,7 +1142,7 @@ void fn_2_8C80C(s32 slot, s32 start, s32 count, int animA, int animB) {
     s32 i;
 
     for (i = start; i < start + count; i++) {
-        animateBallRelated(lbl_2_bss_340140->actorTable, (u16)i, (u16)i,
+        initActorObjectEntry(lbl_2_bss_340140->actorTable, (u16)i, (u16)i,
                            lbl_2_bss_340140->slots[slot].layout, animA, animB);
         lbl_2_bss_340140->actorTable->entries[i].actor->unk99 = 1;
         storeActorDrawArgs(&lbl_2_bss_340140->actorTable->entries[i], 4,

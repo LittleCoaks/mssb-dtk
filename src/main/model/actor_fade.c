@@ -3,11 +3,11 @@
 #include "C3/actor/actorAnim.h"
 
 // .text 0x800521B0-0x80052634: one translation unit by its literal pool (docs/splits.md,
-// 2026-11-20): the actor fade-alpha updater (fn_8005240C) and the drawing-item task that
+// 2026-11-20): the actor fade-alpha updater (updateBooFade) and the drawing-item task that
 // calls it (actorFadeTask).
 
 /* Per-animation fade keyframes: four frame numbers each (-1 = unused). */
-s16 lbl_800FEB08[5][4] = {
+s16 actorFadeKeyframes[5][4] = {
     {-1, -1, 30, 64},
     {-1, -1, 0, 30},
     {0, 15, 55, 85},
@@ -60,7 +60,7 @@ static inline void updateActorFade(u8* obj, FadeEntry* entry) {
         return;
     }
 
-    t = lbl_800FEB08[idx];
+    t = actorFadeKeyframes[idx];
     if (t != NULL) {
         for (i = 0; i < 4; i++) {
             if (frame < t[i]) {
@@ -69,14 +69,14 @@ static inline void updateActorFade(u8* obj, FadeEntry* entry) {
                     alpha = 0;
                     goto done;
                 case 3:
-                    alpha = (s32)(255.0f * (frame - lbl_800FEB08[idx][i - 1]) /
-                                  (f32)(t[i] - lbl_800FEB08[idx][i - 1]));
+                    alpha = (s32)(255.0f * (frame - actorFadeKeyframes[idx][i - 1]) /
+                                  (f32)(t[i] - actorFadeKeyframes[idx][i - 1]));
                     goto done;
                 case 0:
                     alpha = 0xFF;
                     goto done;
                 case 1:
-                    alpha = (s32)(255.0f * (t[i] - frame) / (f32)(t[i] - lbl_800FEB08[idx][i - 1]));
+                    alpha = (s32)(255.0f * (t[i] - frame) / (f32)(t[i] - actorFadeKeyframes[idx][i - 1]));
                     goto done;
                 }
             }
@@ -100,7 +100,7 @@ void actorFadeTask(void) {
 }
 
 /* updateActorFade with a u16 row index: the game carries two copies of this
- * body, and fn_8005240C's masks the index where the task's does not. */
+ * body, and updateBooFade's masks the index where the task's does not. */
 static inline void updateActorFadeU16(u8* obj, FadeEntry* entry) {
     f32 frame;
     u16 idx;
@@ -136,7 +136,7 @@ static inline void updateActorFadeU16(u8* obj, FadeEntry* entry) {
         return;
     }
 
-    t = lbl_800FEB08[idx];
+    t = actorFadeKeyframes[idx];
     if (t != NULL) {
         for (i = 0; i < 4; i++) {
             if (frame < t[i]) {
@@ -145,14 +145,14 @@ static inline void updateActorFadeU16(u8* obj, FadeEntry* entry) {
                     alpha = 0;
                     goto done;
                 case 3:
-                    alpha = (s32)(255.0f * (frame - lbl_800FEB08[idx][i - 1]) /
-                                  (f32)(t[i] - lbl_800FEB08[idx][i - 1]));
+                    alpha = (s32)(255.0f * (frame - actorFadeKeyframes[idx][i - 1]) /
+                                  (f32)(t[i] - actorFadeKeyframes[idx][i - 1]));
                     goto done;
                 case 0:
                     alpha = 0xFF;
                     goto done;
                 case 1:
-                    alpha = (s32)(255.0f * (t[i] - frame) / (f32)(t[i] - lbl_800FEB08[idx][i - 1]));
+                    alpha = (s32)(255.0f * (t[i] - frame) / (f32)(t[i] - actorFadeKeyframes[idx][i - 1]));
                     goto done;
                 }
             }
@@ -163,6 +163,6 @@ done:
     obj[0x277] = alpha;
 }
 
-void fn_8005240C(u8* obj, FadeEntry* entry) {
+void updateBooFade(u8* obj, FadeEntry* entry) {
     updateActorFadeU16(obj, entry);
 }

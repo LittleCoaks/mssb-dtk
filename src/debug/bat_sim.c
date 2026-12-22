@@ -19,7 +19,7 @@ extern void setMemoryStackLo(void *arg0);
 extern void setStickDeadZone(s32 arg0, s32 arg1);
 extern void rodInit(void *cam, s32 mode, f32 length, f32 center, f32 radius, f32 mass, s32 simNum);
 extern void rodStepGroundSpring(void *arg0, void *arg1);
-extern void fn_800383BC(void *arg0);
+extern void rodUpdateMatrices(void *arg0);
 extern void dbgCam_init(void *arg0);
 extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 extern void debugMenuDraw(void *arg0, s32 arg1, s32 arg2);
@@ -281,7 +281,7 @@ void batSim_step(void) {
             ((Vec *)(gBatSim + 0x140))->z = (f32)gBatSimParams.val30 / 100000.0f;
             PSMTXRotRad(m, 'X', ((f32)gBatSimParams.val18 / 100000.0f) * 0.017453292f);
             C_QUATMtx((Quaternion *)(gBatSim + 0xF4), m);
-            fn_800383BC(gBatSim);
+            rodUpdateMatrices(gBatSim);
         }
         break;
     }

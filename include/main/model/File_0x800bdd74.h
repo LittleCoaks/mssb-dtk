@@ -9,12 +9,12 @@ typedef struct ActorObjectEntry ActorObjectEntry;
 struct ActorObjectEntry {
     /* 0x00 */ Actor* actor;
     /* 0x04 */ void* anim;           // ANIMBank handed to ACTSetAnimation
-    /* 0x08 */ void (*callback)(ActorObjectEntry* entry); // run by sknRelated before drawing
+    /* 0x08 */ void (*callback)(ActorObjectEntry* entry); // run by drawActorObjectEntry before drawing
     /* 0x0C */ u16 slot;
     /* 0x0E */ u16 seqNum;           // ACTSetAnimation sequence number
     /* 0x10 */ Control control;      // copied into actor->worldControl when applyControl is set
     /* 0x54 */ f32 speed;            // ACTSetSpeed
-    /* 0x58 */ u8 animPending;       // the four pending flags are consumed by fn_800BD8C4
+    /* 0x58 */ u8 animPending;       // the four pending flags are consumed by updateActorObjectTable
     /* 0x59 */ u8 framePending;
     /* 0x5A */ u8 speedPending;
     /* 0x5B */ u8 boneParam;         // bit 1: pending, bit 0: value for updateBoneParam
@@ -24,7 +24,7 @@ struct ActorObjectEntry {
     /* 0x66 */ u16 unk66;
     /* 0x68 */ u32 unk68;
     /* 0x6C */ u8 applyControl;
-    /* 0x6D */ u8 drawArgCount;      // number of drawArgs sknRelated forwards (0-8)
+    /* 0x6D */ u8 drawArgCount;      // number of drawArgs drawActorObjectEntry forwards (0-8)
     /* 0x6E */ u8 _6E[2];
     /* 0x70 */ u32 drawArgs[8];
 }; // size: 0x90

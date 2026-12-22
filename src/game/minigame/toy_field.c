@@ -66,7 +66,7 @@ extern void minigameResultsSwitcher(void);
 extern void howToPlayScreen(void);
 extern int fn_3_59AE4(void);
 extern void loadToyFieldCharacterFiles(void);
-extern int fn_80016F7C(void);
+extern int loadAllMinigameAnimBanks(void);
 extern int soundBank_loadMinigamePlayersStep(void);
 extern int camScript_isFinished(void);
 extern u8 lbl_3_data_21270;
@@ -629,7 +629,7 @@ void toyFieldGameStartMovie(void) {
         }
         g_GameLogic._125 = 3;
     case 3:
-        if (fn_80016F7C() == 0) {
+        if (loadAllMinigameAnimBanks() == 0) {
             break;
         }
         if (g_Minigame.retryInd != 0) {

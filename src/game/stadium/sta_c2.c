@@ -401,38 +401,38 @@ void loadWarioPalace(void** files) {
 
     for (i = 0; i < chompCount; idx++, i++) {
         chompBase = 0;
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[i + 1]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[i + 1]], 0, 0);
     }
     chompBodyBase = idx;
     for (j = 0; j < chompAnims; idx++, j++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[3]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[3]], 0, 0);
         actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[3] + 2]);
     }
     linkAnim = idx;
-    animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, 0);
     idx++;
     tornadoBase = idx;
     for (i = 0; i < tornadoCount; idx++, i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[5]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[5]], 0, 0);
     }
     ringAnim = idx;
-    animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[6]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[6]], 0, 0);
     idx++;
     hazeAnim = idx;
-    animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[7]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[7]], 0, 0);
     idx++;
     sandBase = idx;
     for (i = 0; i < sandCount; idx++, i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[8]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[8]], 0, 0);
         actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[8] + 2]);
     }
     starBase = idx;
     for (i = 0; i < starCount; idx++, i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[i + 9]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[i + 9]], 0, 0);
     }
     sunBase = idx;
     for (i = 0; i < sunCount; idx++, i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[12]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[12]], 0, 0);
     }
     for (i = 0; i < propCount; i++) {
         storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
@@ -441,57 +441,57 @@ void loadWarioPalace(void** files) {
     }
 
     if (files[ids[15]] != NULL && files[ids[16]] != NULL && files[ids[17]] != NULL) {
-        adjustInternalPointers(files[ids[15]]);
-        adjustInternalPointers(files[ids[16]]);
+        relocateMorphFile(files[ids[15]]);
+        relocateMorphFile(files[ids[16]]);
         for (i = 0; i < chompCount; i++) {
-            ACTActorRelated(files[ids[i + 15]], &hugeAnimStruct.actorTables[3]->entries[chompBase + i]);
+            bindMorphTracksToActor(files[ids[i + 15]], &hugeAnimStruct.actorTables[3]->entries[chompBase + i]);
         }
         for (i = 0; i < chompCount; i++) {
             effect = &lbl_3_bss_A764[i];
             if (i == 0) {
                 effect->file = (u32)files[ids[17]];
-                actRelated(files[ids[15]], effect);
+                bindMorphFile(files[ids[15]], effect);
             } else {
                 memcpy(effect, &lbl_3_bss_A764[i - 1], sizeof(PalaceActEffect));
                 effect->srcFile = (u32)files[ids[i + 15]];
             }
-            actorRelated(effect, 0, 1);
+            selectMorphTrack(effect, 0, 1);
         }
     }
     if (files[ids[18]] != NULL && files[ids[19]] != NULL) {
-        adjustInternalPointers(files[ids[18]]);
+        relocateMorphFile(files[ids[18]]);
         for (i = 0; i < sunCount; i++) {
-            ACTActorRelated(files[ids[i + 18]], &hugeAnimStruct.actorTables[3]->entries[sunBase + i]);
+            bindMorphTracksToActor(files[ids[i + 18]], &hugeAnimStruct.actorTables[3]->entries[sunBase + i]);
         }
         for (i = 0; i < sunCount; i++) {
             effect = &lbl_3_bss_A3CC[i];
             if (i == 0) {
                 effect->file = (u32)files[ids[19]];
-                actRelated(files[ids[18]], effect);
+                bindMorphFile(files[ids[18]], effect);
             } else {
                 memcpy(effect, &lbl_3_bss_A3CC[i - 1], sizeof(PalaceActEffect));
                 effect->srcFile = (u32)files[ids[i + 18]];
             }
-            actorRelated(effect, 0, 0);
+            selectMorphTrack(effect, 0, 0);
         }
     }
     if (files[ids[20]] != NULL && files[ids[21]] != NULL && files[ids[22]] != NULL && files[ids[23]] != NULL) {
-        adjustInternalPointers(files[ids[20]]);
-        adjustInternalPointers(files[ids[21]]);
-        adjustInternalPointers(files[ids[22]]);
+        relocateMorphFile(files[ids[20]]);
+        relocateMorphFile(files[ids[21]]);
+        relocateMorphFile(files[ids[22]]);
         for (i = 0; i < starCount; i++) {
-            ACTActorRelated(files[ids[i + 20]], &hugeAnimStruct.actorTables[3]->entries[starBase + i]);
+            bindMorphTracksToActor(files[ids[i + 20]], &hugeAnimStruct.actorTables[3]->entries[starBase + i]);
         }
         for (i = 0; i < starCount; i++) {
             effect = &lbl_3_bss_A034[i];
             if (i == 0) {
                 effect->file = (u32)files[ids[23]];
-                actRelated(files[ids[20]], effect);
+                bindMorphFile(files[ids[20]], effect);
             } else {
                 memcpy(effect, &lbl_3_bss_A034[i - 1], sizeof(PalaceActEffect));
                 effect->srcFile = (u32)files[ids[i + 20]];
             }
-            actorRelated(effect, 0, 0);
+            selectMorphTrack(effect, 0, 0);
         }
     }
     registerUIContainer(files[ids[25]], files[ids[24]], 5);
@@ -1242,10 +1242,10 @@ void someCTRLButNotCalled2(PalaceChompObj* obj) {
     obj->state = rand() % 10;
     if (obj->state < 3) {
         obj->state = PALACE_CHOMP_ASLEEP;
-        actorRelated(obj->effect, 0, 2);
+        selectMorphTrack(obj->effect, 0, 2);
     } else {
         obj->state = PALACE_CHOMP_AWAKE;
-        actorRelated(obj->effect, 0, 1);
+        selectMorphTrack(obj->effect, 0, 1);
     }
     obj->priorState = obj->state;
     obj->hasShadow = TRUE;
@@ -1368,7 +1368,7 @@ void palaceChainChompControl(StadiumObject* o) {
         if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
             if (obj->state != PALACE_CHOMP_ASLEEP) {
                 obj->state = PALACE_CHOMP_AWAKE;
-                actorRelated(obj->effect, 0, 1);
+                selectMorphTrack(obj->effect, 0, 1);
             }
             someCTRLButNotCalled(obj);
             obj->attacksRemaining = 1;
@@ -1433,7 +1433,7 @@ void chompState0(PalaceChompObj* obj) {
                         obj->priorState = obj->state;
                         obj->state = PALACE_CHOMP_WAKING;
                         obj->velo.y = 0.5f;
-                        actorRelated(obj->effect, 0, 3);
+                        selectMorphTrack(obj->effect, 0, 3);
                     }
                     break;
                 }
@@ -1501,7 +1501,7 @@ void chompState1_awake(PalaceChompObj* obj) {
                     obj->state = PALACE_CHOMP_STALKING;
                     obj->velo.y = 0.4f;
                 }
-                actorRelated(obj->effect, 0, 4);
+                selectMorphTrack(obj->effect, 0, 4);
                 initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 4, &sndPos,
                                                &sndVel, 12);
             }
@@ -1520,7 +1520,7 @@ void fn_3_D36B0(PalaceChompObj* obj) {
         if ((obj->flags & 4) == 0) {
             obj->priorState = obj->state;
             obj->state = PALACE_CHOMP_AWAKE;
-            actorRelated(obj->effect, 0, 1);
+            selectMorphTrack(obj->effect, 0, 1);
         }
         obj->flags &= 0xFB;
         spawnDust(&obj->pos);
@@ -1594,7 +1594,7 @@ void chompState3_longDistanceAttack_Stalk(PalaceChompObj* obj) {
         } else if (PSVECMag(&d) > 21.250000447034836) {
             obj->state = PALACE_CHOMP_AWAKE;
             obj->velo.y = 0.0f;
-            actorRelated(obj->effect, 0, 1);
+            selectMorphTrack(obj->effect, 0, 1);
         }
         memcpy(&snd, &obj->pos, sizeof(Vec));
         snd.y *= -1.0f;
@@ -1696,7 +1696,7 @@ void chomp_attack(PalaceChompObj* obj) {
             ang *= -1.0f;
         }
         obj->yaw = ang;
-        actorRelated(obj->effect, 0, 1);
+        selectMorphTrack(obj->effect, 0, 1);
     }
 }
 
@@ -2053,7 +2053,7 @@ void fn_3_D196C(int idx) {
             obj->_CB[0] = obj->_CA;
             obj->_CA = 2;
             *(f32*)&obj->anchorB = 0.5f;
-            actorRelated(obj->effect, 0, 3);
+            selectMorphTrack(obj->effect, 0, 3);
         }
         memcpy(&v, &g_Ball, sizeof(Vec));
         v.y *= -1.0f;
@@ -2725,7 +2725,7 @@ void starHitAnimation(int idx) {
             fn_3_CF278(obj, pos);
         }
         obj->actor = (PalaceStarActor*)&lbl_3_bss_A034[obj->index];
-        actorRelated(obj->actor, 0, 0);
+        selectMorphTrack(obj->actor, 0, 0);
         obj->actor->_1A = 1;
         obj->actor->_58 = -1;
         palacePlayHazardSfx(0);
@@ -3148,18 +3148,18 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
     hugeAnimStruct.actorTables[3] = ActorObjectInitTable(propCount);
 
     idx = 0;
-    animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[1]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[1]], 0, 0);
     idx++;
     for (i = 0; i < 3; i++, idx++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[3]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[3]], 0, 0);
         actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[3] + 2]);
     }
     chompIdx = idx;
-    animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, 0);
     idx++;
     firstProp = idx;
     for (i = 0; i < sandCount; idx++, i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[8]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[8]], 0, 0);
         actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[8] + 2]);
     }
     for (i = 0; i < propCount; i++) {
@@ -3168,11 +3168,11 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
                     stadiumObjectCollision.lights[3]);
     }
     if (files[ids[15]] != NULL && files[ids[17]] != NULL) {
-        adjustInternalPointers(files[ids[15]]);
-        ACTActorRelated(files[ids[15]], &hugeAnimStruct.actorTables[3]->entries[0]);
+        relocateMorphFile(files[ids[15]]);
+        bindMorphTracksToActor(files[ids[15]], &hugeAnimStruct.actorTables[3]->entries[0]);
         lbl_3_bss_A764[0].file = (u32)files[ids[17]];
-        actRelated(files[ids[15]], &lbl_3_bss_A764[0]);
-        actorRelated(&lbl_3_bss_A764[0], 0, 1);
+        bindMorphFile(files[ids[15]], &lbl_3_bss_A764[0]);
+        selectMorphTrack(&lbl_3_bss_A764[0], 0, 1);
     }
     registerUIContainer(files[ids[25]], files[ids[24]], 5);
     palaceGfxScene = (PalaceGfxScene*)insertSceneTask(fn_3_CE954, 2);
@@ -3332,7 +3332,7 @@ void maybeChainChompSprintCTRLRelated(void) {
 // .text:0x000CC5C4 size:0x258 mapped:0x8070B658
 void mPalaceObjHandling(PalaceChompObj* obj) {
     obj->state = g_Minigame.ccs.chompState;
-    actorRelated(obj->effect, 0, 2);
+    selectMorphTrack(obj->effect, 0, 2);
     obj->priorState = obj->state;
     obj->hasShadow = TRUE;
     ((Control*)obj)->type = 0;
@@ -3515,18 +3515,18 @@ void fn_3_CBA9C(StadiumObject* obj) {
 void fn_3_CB8A8(StadiumObject* obj) {
     switch (obj->_CA) {
     case 0:
-        actorRelated(obj->effect, 0, 2);
+        selectMorphTrack(obj->effect, 0, 2);
         fn_3_CC1D4();
         break;
     case 3:
-        actorRelated(obj->effect, 0, 4);
+        selectMorphTrack(obj->effect, 0, 4);
         break;
     case 1:
-        actorRelated(obj->effect, 0, 3);
+        selectMorphTrack(obj->effect, 0, 3);
         break;
     case 2:
     default:
-        actorRelated(obj->effect, 0, 1);
+        selectMorphTrack(obj->effect, 0, 1);
         break;
     }
 }

@@ -205,7 +205,7 @@ extern void spawnPitchingMachineFlash(VecXYZ* pos);
 /* The first effect's controller starts at animRelated + 0x10. */
 typedef struct {
     /*0x00*/ void* files[1];
-    /*0x04*/ ActRelatedEffect effects[1];
+    /*0x04*/ MorphEffect effects[1];
     /*0x60*/ void* skin;
     /*0x64*/ void* textures[3];
     /*0x70*/ ANIMBank* animations[3];
@@ -226,10 +226,10 @@ static u32 lbl_3_bss_B6B8;
 
 extern void freeUIContainer(int arg);
 extern void fn_3_5E60(void);
-extern void fn_80018B38(void);
+extern void freeMinigameAnimBanks(void);
 extern void soundBank_unloadStadium(void);
 extern void soundBank_unloadMinigame(void);
-extern void fn_80011B64(int player);
+extern void releaseObjectParts(int player);
 extern void DOClearTevSetupCallback(void);
 extern void soundBank_unloadMinigamePlayers(void);
 
@@ -327,7 +327,7 @@ void mm_ParseCommonArchive(void) {
     for (j = 0; j < (int)ARRAY_SIZE(PM_ASSETS.effects); j++) {
         entry = &file[i];
         PM_ASSETS.files[j] = (u8*)file + entry[0];
-        PM_ASSETS.effects[j].header = (ActRelatedHeader*)((u8*)file + entry[1]);
+        PM_ASSETS.effects[j].header = (MorphFileHeader*)((u8*)file + entry[1]);
         i += 2;
     }
     PM_ASSETS.skin = (u8*)file + file[i++];
@@ -360,9 +360,9 @@ void mm_ParseCommonArchive(void) {
         UpdateTexturePalettePointers(geo, tex);
     }
     for (i = 0; i < (int)ARRAY_SIZE(PM_ASSETS.effects); i++) {
-        adjustInternalPointers(PM_ASSETS.files[i]);
-        actRelated(PM_ASSETS.files[i], &PM_ASSETS.effects[i]);
-        actorRelated(&PM_ASSETS.effects[i], 0, 0);
+        relocateMorphFile(PM_ASSETS.files[i]);
+        bindMorphFile(PM_ASSETS.files[i], &PM_ASSETS.effects[i]);
+        selectMorphTrack(&PM_ASSETS.effects[i], 0, 0);
         if (i == 0) {
             PM_ASSETS.effects[i].ctl.s0E = 1;
         }
@@ -377,7 +377,7 @@ void mm_LoadModelAsset(int asset, int start, int count, int animation, int skin)
     int i;
 
     for (i = start; i < start + count; i++) {
-        animateBallRelated(PM_MODEL_TABLE, i, i, hugeAnimStruct.sources[asset].layout, animation, skin);
+        initActorObjectEntry(PM_MODEL_TABLE, i, i, hugeAnimStruct.sources[asset].layout, animation, skin);
         storeActorDrawArgs(&PM_ACTORS->entries[i], 4, hugeAnimStruct.lights[0], hugeAnimStruct.lights[1], hugeAnimStruct.lights[2],
                     hugeAnimStruct.lights[3]);
         CTRLSetTranslation(&PM_ACTORS->entries[i].control, 0.0f, 0.0f, 0.0f);
@@ -427,7 +427,7 @@ void mm_UnloadModels(void) {
 
     if ((g_Minigame.grandPrixInd == 0 || g_Minigame.grandPrixRound >= 6) && g_Minigame.retryInd == 0) {
         for (i = 0; i < 4; i++) {
-            fn_80011B64(i);
+            releaseObjectParts(i);
         }
     }
     for (i = hugeAnimStruct.actorCount - 1; i >= 0; i--) {
@@ -462,7 +462,7 @@ void mm_CleanupResources(void) {
     freeUIContainer(0xD);
     cleanupMinigameResources();
     fn_3_5E60();
-    fn_80018B38();
+    freeMinigameAnimBanks();
     soundBank_unloadStadium();
     soundBank_unloadMinigame();
     freeUIContainer(0x11);
@@ -478,7 +478,7 @@ void mm_LoadBobombDerbyModels(void) {
     mm_LoadModelAsset(14, 1, 1, 0, 0);
     mm_LoadModelAsset(15, 2, 1, 0, 0);
     PM_ASSETS.effects[0].ctl.f04 = 0.5f;
-    ACTActorRelated(PM_ASSETS.files[0], PM_MODEL(2));
+    bindMorphTracksToActor(PM_ASSETS.files[0], PM_MODEL(2));
 }
 
 // .text:0x0011C5F8 size:0x708 mapped:0x8075B68C
@@ -622,13 +622,13 @@ void mm_UpdatePitchingMachine(void) {
         fx->visible = TRUE;
         mm_PlacePitchingMachine(fx, idx);
         if (g_Pitcher.pitcherActionState >= PITCHER_ACTION_STATE_WINDUP && PauseSimulation == 0) {
-            ActRelatedCtl* state = &PM_ASSETS.effects[0].ctl;
+            MorphTrackState* state = &PM_ASSETS.effects[0].ctl;
 
             if (state != NULL) {
                 PM_ASSETS.effects[0].ctl.active = 1;
             }
-            fn_80024DB0((u8*)state);
-            fn_80024FA4((StadiumModel*)PM_MODEL(idx), PM_ASSETS.effects[0].file, (u8*)state, -1);
+            advanceMorphTrack((u8*)state);
+            applyMorphTrack((StadiumModel*)PM_MODEL(idx), PM_ASSETS.effects[0].file, (u8*)state, -1);
         } else if (g_Pitcher.pitcherActionState < PITCHER_ACTION_STATE_WINDUP) {
             if (PM_ASSETS.effects[0].ctl.s0E == FALSE) {
                 PM_ASSETS.effects[0].ctl.f00 = PM_ASSETS.effects[0].ctl.s0C = 0;

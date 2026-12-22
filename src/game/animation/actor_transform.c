@@ -137,7 +137,7 @@ extern struct {
 } lbl_80366158;
 
 extern void addDrawCallback(s32 arg0, void* arg1);
-extern void fn_800BDA24(void* arg);
+extern void applyActorControl(void* arg);
 
 // .text:0x00169150 size:0x2C
 void actorFx_queueFrameReset(void) {
@@ -264,15 +264,15 @@ void mUpdateActorTransformAndAnimation(ActorTransformEntry* entry) {
     slot->unk0 = 0.0f;
     slot->unkC = 0;
     slot->frame = entry->frame;
-    fn_80024DB0((u8*)slot);
-    fn_80024FA4((StadiumModel*)model, handle, (u8*)slot, -1);
+    advanceMorphTrack((u8*)slot);
+    applyMorphTrack((StadiumModel*)model, handle, (u8*)slot, -1);
     ((u8*)model->root)[0x99] = 1;
     ACTSetAnimation((Actor*)model->root, model->animBank, NULL, model->sequenceNum, 0.0f, model->animTime);
     setActorAnimFrame(model->root, entry->frame);
     ACTSetSpeed((Actor*)model->root, 1.0f);
-    fn_800BDA24(model);
+    applyActorControl(model);
     ((u8*)model->root)[0x98] = 0xFF;
-    sknRelated(model, mtx);
+    drawActorObjectEntry(model, mtx);
 }
 
 // .text:0x0016892C size:0x140 mapped:0x807A79C0
@@ -366,15 +366,15 @@ void actorFx_drawLoop(ActorTransformEntry* entry) {
         slots[i]->unk0 = 0.0f;
         slots[i]->unkC = 0;
         slots[i]->frame = entry->frame;
-        fn_80024DB0((u8*)slots[i]);
-        fn_80024FA4((StadiumModel*)model, handles[i], (u8*)slots[i], -1);
+        advanceMorphTrack((u8*)slots[i]);
+        applyMorphTrack((StadiumModel*)model, handles[i], (u8*)slots[i], -1);
     }
 
     ((u8*)model->root)[0x99] = 1;
     ACTSetAnimation((Actor*)model->root, model->animBank, NULL, model->sequenceNum, 0.0f, model->animTime);
     setActorAnimFrame(model->root, entry->frame + 15);
     ACTSetSpeed((Actor*)model->root, 1.0f);
-    fn_800BDA24(model);
+    applyActorControl(model);
 
     for (i = 0; i < model->root->count; i++) {
         switch (i) {
@@ -394,5 +394,5 @@ void actorFx_drawLoop(ActorTransformEntry* entry) {
     }
 
     ((u8*)model->root)[0x98] = 0xFF;
-    sknRelated(model, mtx);
+    drawActorObjectEntry(model, mtx);
 }

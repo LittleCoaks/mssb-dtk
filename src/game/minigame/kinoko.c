@@ -93,7 +93,7 @@ typedef enum _RIBBON_BONE {
 
 extern u8 lbl_80366158[0x30];
 extern u8 drawBufferIndex;
-extern void fn_80011604(s8 index, u32 value);
+extern void setActorTevCallback(s8 index, u32 value);
 extern void addDrawCallback(s32 arg0, void* arg1);
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
@@ -581,7 +581,7 @@ void kinoko_startPulseGlow(s8 playerSlot, u8 alt) {
         curTex = texB;
         curTexObj = &texObjB;
     }
-    fn_80011604(playerSlot, (u32)kinoko_pulseTevCallback);
+    setActorTevCallback(playerSlot, (u32)kinoko_pulseTevCallback);
 }
 
 // .text:0x001695A0 size:0x4 mapped:0x807A8634

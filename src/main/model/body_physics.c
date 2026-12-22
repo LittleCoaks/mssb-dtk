@@ -152,9 +152,9 @@ typedef struct TrackCapture {
     /* 0x84 */ s32 unk84;
 } TrackCapture; // size 0x88
 
-Vec lbl_800F79A0 = { 0.0f, 0.0f, 0.0f };
-Vec lbl_800F79AC = { 0.0f, 0.0f, 0.0f };
-TrackCapture lbl_800F79B8 = {
+Vec trackedBodyAddedVel = { 0.0f, 0.0f, 0.0f };
+Vec trackedBodyFixedVel = { 0.0f, 0.0f, 0.0f };
+TrackCapture trackedBody = {
     { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f } },
     { 0.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 0.0f },
@@ -168,14 +168,14 @@ TrackCapture lbl_800F79B8 = {
 };
 
 s16 lbl_803CB818 = -1;
-f32 lbl_803CB81C = 1.0f;
+f32 trackedBodyTimeScale = 1.0f;
 s32 lbl_803CB820 = -1;
-f32 lbl_803CB824 = 0.25f;
+f32 trackedBodyVelScale = 0.25f;
 
 /* .sbss is laid out in reverse declaration order. */
 u8 lbl_803CBCA2;
-u8 lbl_803CBCA1;
-u8 lbl_803CBCA0;
+u8 trackedBodyHasBounced;
+u8 trackedBodyUseFixedVel;
 
 s32 rodSumForcesGroundSpring(RigidBody* obj, RigidBodyTuning* tuning);
 void rodSumForcesSampled(RigidBody* obj);
@@ -369,7 +369,7 @@ void rodInit(RigidBody* obj, s32 axis, s32 substeps, f32 length, f32 center, f32
     obj->contactA = FALSE;
 }
 
-void fn_80037964(void) {
+void endBodyHoldTask(void) {
     removeCurrentDrawingItem();
 }
 
@@ -398,7 +398,7 @@ void bodyHoldTask(void) {
     getAnimRelatedCoordinates(task->objectIndex, task->bone, (struct _VecXYZ*)&pos);
     if (getHandTrackFlags(task->handTrack) & HAND_TRACK_RELEASE) {
         rodPlaceOnBone(task->body, &pos, &quat, &task->pos, &task->quat);
-        currentDrawingItem->func = fn_80037964;
+        currentDrawingItem->func = endBodyHoldTask;
     } else {
         memcpy(&task->pos, &pos, sizeof(Vec));
         memcpy(&task->quat, &quat, sizeof(Quaternion));
@@ -606,7 +606,7 @@ void rodSumForcesSampled(RigidBody* obj) {
 }
 
 /* Rebuilds the matrices from the position and rotation. */
-f32 (*fn_800383BC(RigidBody* obj))[4] {
+f32 (*rodUpdateMatrices(RigidBody* obj))[4] {
     PSMTXQuat(obj->rot, &obj->quat);
     PSMTXInverse(obj->rot, obj->invRot);
     PSMTXTransApply(obj->rot, obj->mtx, obj->pos.x, obj->pos.y, obj->pos.z);
@@ -883,9 +883,9 @@ void ropeSetDefaults(RopeParams* rope) {
     rope->velScale = 1.0f / (2.0f * rope->timeStep);
 }
 
-void fn_80038EC4(AnimObject* anim, ActorObjectEntry* entry, s32 slot) {
-    if (lbl_800F79B8.state < TRACK_STATE_START) {
-        lbl_800F79B8.state = TRACK_STATE_START;
+void startTrackedBody(AnimObject* anim, ActorObjectEntry* entry, s32 slot) {
+    if (trackedBody.state < TRACK_STATE_START) {
+        trackedBody.state = TRACK_STATE_START;
     }
     trackedBodyUpdate(anim, entry->actor, (u8)slot);
 }
@@ -908,13 +908,13 @@ static inline void writeTrackedBone(TrackCapture* S, AnimObject* anim, Actor* ac
 
 /* Runs the tracked body: two frames that copy the bone and measure its motion, then the free simulation. */
 void trackedBodyUpdate(AnimObject* anim, Actor* actor, u8 slot) {
-    TrackCapture* S = &lbl_800F79B8;
+    TrackCapture* S = &trackedBody;
     sBone* srcBone;
     Vec pos;
     Vec prevPos;
     Mtx rotRate;
     Mtx m;
-    f32 dt = FRAME_TIME * lbl_803CB81C;
+    f32 dt = FRAME_TIME * trackedBodyTimeScale;
     s32 i;
 
     srcBone = TRACK_BONE(anim, actor, S->srcBone + slot);
@@ -935,12 +935,12 @@ void trackedBodyUpdate(AnimObject* anim, Actor* actor, u8 slot) {
         prevPos.y = S->mtx[1][3];
         prevPos.z = S->mtx[2][3];
         PSVECSubtract(&pos, &prevPos, &S->vel);
-        if (lbl_803CBCA0 != 0) {
-            memcpy(&S->vel, &lbl_800F79AC, sizeof(Vec));
+        if (trackedBodyUseFixedVel != 0) {
+            memcpy(&S->vel, &trackedBodyFixedVel, sizeof(Vec));
         } else {
-            PSVECAdd(&S->vel, &lbl_800F79A0, &S->vel);
+            PSVECAdd(&S->vel, &trackedBodyAddedVel, &S->vel);
         }
-        PSVECScale(&S->vel, lbl_803CB824, &S->vel);
+        PSVECScale(&S->vel, trackedBodyVelScale, &S->vel);
         PSVECScale(&S->vel, 1.0f / dt, &S->vel);
         for (i = 0; i < 3; i++) {
             rotRate[i][0] = (srcBone->forwardMtx[i][0] - S->mtx[i][0]) / dt;
@@ -960,7 +960,7 @@ void trackedBodyUpdate(AnimObject* anim, Actor* actor, u8 slot) {
         S->mtx[0][3] = pos.x;
         S->mtx[1][3] = pos.y;
         S->mtx[2][3] = pos.z;
-        PSVECScale(&S->spin, 0.5f * lbl_803CB824, &S->spin);
+        PSVECScale(&S->spin, 0.5f * trackedBodyVelScale, &S->spin);
         writeTrackedBone(S, anim, actor, &pos);
         S->state++;
     } else {
@@ -1000,7 +1000,7 @@ void releasedBodyStep(TrackCapture* S, f32 ground, f32 restLimit) {
     f32 gravity = 20.0f;
     s32 i;
 
-    dt = FRAME_TIME * lbl_803CB81C;
+    dt = FRAME_TIME * trackedBodyTimeScale;
     invX = 1.0f / S->inertia.x;
     invY = 1.0f / S->inertia.y;
     invZ = 1.0f / S->inertia.z;
@@ -1093,7 +1093,7 @@ void releasedBodyStep(TrackCapture* S, f32 ground, f32 restLimit) {
             S->spin.y = v.y * invY;
             S->spin.z = v.z * invZ;
             S->mtx[1][3] -= height - ground;
-            lbl_803CBCA1 = TRUE;
+            trackedBodyHasBounced = TRUE;
         }
     }
 
@@ -1135,11 +1135,11 @@ void releasedBodyStep(TrackCapture* S, f32 ground, f32 restLimit) {
 
 /* Stops tracking. */
 void trackedBodyStop(void) {
-    lbl_800F79B8.state = TRACK_STATE_IDLE;
+    trackedBody.state = TRACK_STATE_IDLE;
     lbl_803CBCA2 = 0;
-    memset(&lbl_800F79A0, 0, sizeof(Vec));
+    memset(&trackedBodyAddedVel, 0, sizeof(Vec));
     lbl_803CB818 = -1;
     lbl_803CB820 = -1;
-    lbl_803CBCA1 = FALSE;
+    trackedBodyHasBounced = FALSE;
 }
 

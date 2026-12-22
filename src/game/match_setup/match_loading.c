@@ -38,10 +38,10 @@ extern u8 g_SceneEffects[0x480];
 extern u8 audioFileDescriptors[0x39C];
 extern MatchFileDescriptor CharacterFiles[];
 
-extern void fn_80017D28(int);
+extern void setupToyFieldSecondaryModel(int);
 extern int updateFileLoadQueue(void);
 extern void queueFileLoad(void* file, u32 arg1, int arg2, int arg3, void (*callback)(), void* arg5);
-extern void fn_8001AAA4(void);
+extern void startLineupModelLoad(void);
 extern void fn_3_6AEC0(void);
 extern void startAudioFileLoaderTask(u8 id, void* callback);
 extern void fn_3_90764(void);
@@ -51,11 +51,11 @@ extern void soundBank_pushMinigameGroups(void);
 extern void fn_3_91064(void);
 extern void sound_relocateSoundTables(void);
 extern int fn_3_90928(void);
-extern void stadiumSetupRelated(void);
+extern void setupStadiumAndPropLights(void);
 extern void practice_loadCharacterData(void);
-extern void fn_8001A3FC(int);
-extern void fn_80019A60(void);
-extern void fn_8001A25C(void);
+extern void initMatchModelMemory(int);
+extern void startMatchModelInit(void);
+extern void startMinigameModelInit(void);
 extern int practiceModel_loadStep(void);
 extern void loadSomeDataFile(void);
 extern void someAllocFunction(void);
@@ -241,8 +241,8 @@ void fn_3_5A28C(void) {
         g_UnkSimulation_31AC0.step++;
         // fallthrough
     case 14:
-        stadiumSetupRelated();
-        fn_8001A3FC(0);
+        setupStadiumAndPropLights();
+        initMatchModelMemory(0);
         g_UnkSimulation_31AC0.step = 0x11;
         break;
     case 17:
@@ -296,9 +296,9 @@ void fn_3_59F40(void) {
         }
         break;
     case 5:
-        stadiumSetupRelated();
+        setupStadiumAndPropLights();
         HUGE_ANIM_FLAG(0x2D7D) = 0;
-        fn_8001A25C();
+        startMinigameModelInit();
         g_UnkSimulation_31AC0.step++;
         break;
     case 6:
@@ -440,11 +440,11 @@ void fn_3_59C2C(void) {
         }
         break;
     case 12:
-        stadiumSetupRelated();
+        setupStadiumAndPropLights();
         practice_loadCharacterData();
-        fn_8001A3FC(2);
+        initMatchModelMemory(2);
         HUGE_ANIM_FLAG(0x2D7D) = 0;
-        fn_80019A60();
+        startMatchModelInit();
         g_UnkSimulation_31AC0.step++;
         break;
     case 13:
@@ -481,7 +481,7 @@ int fn_3_59BCC(int arg0) {
         return 0;
     }
     if (arg0 == 1) {
-        fn_8001AAA4();
+        startLineupModelLoad();
     }
     if (item->state != 0) {
         fn_3_6AEC0();
@@ -512,7 +512,7 @@ int fn_3_59AE4(void) {
 
 // .text:0x00059AC0 size:0x24 mapped:0x80698B54
 void fn_3_59AC0(int arg0, int arg1, int arg2) {
-    fn_80017D28(arg2);
+    setupToyFieldSecondaryModel(arg2);
 }
 
 // .text:0x00059A90 size:0x30 mapped:0x80698B24

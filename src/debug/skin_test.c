@@ -44,7 +44,7 @@ typedef struct _StadiumLightInput {
     Vec pos;
     GXColor color;
 } StadiumLightInput;
-extern StadiumLightInput lbl_80367318[4];
+extern StadiumLightInput sceneLights[4];
 
 
 extern void drawActorObjectTable(ActorObjectTable *table, Mtx m);
@@ -180,7 +180,7 @@ void fn_1_1D110(void) {
         entry = &hugeAnimStruct.actorTables[0]->entries[i];
         entry->applyControl = TRUE;
     }
-    fn_800BD8C4(hugeAnimStruct.actorTables[0], gSkinTestView.mtx);
+    updateActorObjectTable(hugeAnimStruct.actorTables[0], gSkinTestView.mtx);
 }
 
 // .text:0x0001D10C size:0x4
@@ -299,7 +299,7 @@ void skinTest_setupModels(void) {
             anim = 0;
         }
         slot = &hugeAnimStruct.poolObjects[i];
-        animateBallRelated(hugeAnimStruct.actorTables[0], (u16)i, (u16)i, layout, anim, (int)skn);
+        initActorObjectEntry(hugeAnimStruct.actorTables[0], (u16)i, (u16)i, layout, anim, (int)skn);
         storeActorDrawArgs(&hugeAnimStruct.actorTables[0]->entries[i], 3, hugeAnimStruct.lights[0], hugeAnimStruct.lights[1], hugeAnimStruct.lights[2],
                     hugeAnimStruct.lights[3]);
         CTRLSetTranslation(&hugeAnimStruct.actorTables[0]->entries[i].control, 0.0f, 0.0f, 0.0f);
@@ -614,7 +614,7 @@ void skinTest_initLights(void) {
 // .text:0x0001B038 size:0xC4
 void skinTest_updateLights(void) {
     GXColor color = {0xFF, 0xFF, 0xFF, 0xFF};
-    StadiumLightInput *light = lbl_80367318;
+    StadiumLightInput *light = sceneLights;
     int i;
 
     for (i = 0; i < 3; i++) {

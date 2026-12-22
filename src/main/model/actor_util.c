@@ -2,7 +2,7 @@
 #include "Dolphin/OS/OSCache.h"
 #include <string.h>
 
-static inline void bindTracks(ActorBindFile* file, ActorBindActor* actor) {
+static inline void bindTracks(MorphFile* file, ActorBindActor* actor) {
     u32* ptr;
     int i;
     int type;
@@ -79,19 +79,19 @@ static inline void bindTracks(ActorBindFile* file, ActorBindActor* actor) {
     }
 }
 
-#define ACT_DESC(ctl) ((ActRelatedDesc*)((u8*)(ctl) + 0x18 + (ctl)->s0A * 8))
+#define ACT_DESC(ctl) ((MorphTrack*)((u8*)(ctl) + 0x18 + (ctl)->s0A * 8))
 
-s32 lbl_803CBC68; // added to every blended component; nothing sets it
+s32 morphBias; // added to every blended component; nothing sets it
 extern u8 drawBufferIndex;
 
-static inline int ctlMidActive(ActRelatedCtl* ctl) {
+static inline int ctlMidActive(MorphTrackState* ctl) {
     if (ctl != NULL) {
         return ctl->flagMid & (1 << (drawBufferIndex != 0));
     }
     return 0;
 }
 
-static inline int ctlLowActive(ActRelatedCtl* ctl) {
+static inline int ctlLowActive(MorphTrackState* ctl) {
     if (ctl != NULL) {
         return ctl->flagLow & (1 << (drawBufferIndex != 0));
     }
@@ -99,8 +99,8 @@ static inline int ctlLowActive(ActRelatedCtl* ctl) {
 }
 
 u32 getHandTrackFlags(void* p) {
-    ActRelatedCtl* ctl = p;
-    ActRelatedDesc* desc = ACT_DESC(ctl);
+    MorphTrackState* ctl = p;
+    MorphTrack* desc = ACT_DESC(ctl);
     s32 i = desc->keyCount;
 
     while (i-- != 0) {
@@ -111,11 +111,11 @@ u32 getHandTrackFlags(void* p) {
     return 0;
 }
 
-s32 fn_80024DB0(void* p) {
-    ActRelatedCtl* ctl = p;
+s32 advanceMorphTrack(void* p) {
+    MorphTrackState* ctl = p;
     u32 atRest;
-    ActRelatedDesc* desc = ACT_DESC(ctl);
-    ActRelatedKey* keys;
+    MorphTrack* desc = ACT_DESC(ctl);
+    MorphKey* keys;
     u16 oldIdx;
     s32 done;
 
@@ -235,11 +235,11 @@ static inline void getMorphRange(ActMorphEntry* ent, MorphSource* src, MorphRang
     }
 }
 
-void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
+void applyMorphTrack(void* actorp, void* setp, void* ctlp, s32 slot) {
     ActorBindActor* actor = actorp;
     ActMorphSet* set = setp;
-    ActRelatedCtl* ctl = ctlp;
-    ActRelatedDesc* desc = ACT_DESC(ctl);
+    MorphTrackState* ctl = ctlp;
+    MorphTrack* desc = ACT_DESC(ctl);
     MorphSource src;
     MorphRange range;
     ActMorphEntry* ent;
@@ -408,7 +408,7 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
                             for (j = 0; j < rec->spans[k].count; j++) {
                                 for (i = 0, c = comps; c > 0; c--, i++) {
                                     dst[(start + j) * (comps * elemSize) + i] =
-                                        (w24[0] * srcA[off] + w24[1] * srcB[off] + (lbl_803CBC68 << 24)) / 0x1000000;
+                                        (w24[0] * srcA[off] + w24[1] * srcB[off] + (morphBias << 24)) / 0x1000000;
                                     off += elemSize;
                                 }
                             }
@@ -421,7 +421,7 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
                                 s16* a = (s16*)(srcA + off);
                                 for (i = 0, c = comps; c > 0; c--, i++) {
                                     ((s16*)dst)[comps * (start + j) + i] =
-                                        (w16[0] * a[i] + w16[1] * b[i] + (lbl_803CBC68 << 16)) / 0x10000;
+                                        (w16[0] * a[i] + w16[1] * b[i] + (morphBias << 16)) / 0x10000;
                                     off += elemSize;
                                 }
                             }
@@ -445,18 +445,18 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
     }
 }
 
-void ACTActorRelated(void* file, void* actor) {
+void bindMorphTracksToActor(void* file, void* actor) {
     bindTracks(file, actor);
 }
 
 /* Default track: two keys, at times 0 and 100, both at full weight. */
-ActRelatedKey lbl_803CB7E8[2] = {
+MorphKey defaultMorphKeys[2] = {
     { 0, 0, 0, 0, 0, 100, 0 },
     { 0, 0, 0, 0, 100, 100, 0 },
 };
-ActRelatedDesc lbl_803CB7F0 = { 100, 2, lbl_803CB7E8 };
+MorphTrack defaultMorphTrack = { 100, 2, defaultMorphKeys };
 
-static inline void initActRelatedCtl(ActRelatedCtl* ctl) {
+static inline void initMorphTrackState(MorphTrackState* ctl) {
     f32 defaultA;
     f32 defaultB;
 
@@ -474,7 +474,7 @@ static inline void initActRelatedCtl(ActRelatedCtl* ctl) {
     }
 }
 
-void adjustInternalPointers(void* file) {
+void relocateMorphFile(void* file) {
     RelocSub* sub;
     RelocSeq* seq;
     s32 i;
@@ -510,7 +510,7 @@ void adjustInternalPointers(void* file) {
     }
 }
 
-static inline void selectTrack(ActRelatedCtl* ctl, ActRelatedEffect* act, s32 id) {
+static inline void selectTrack(MorphTrackState* ctl, MorphEffect* act, s32 id) {
     if ((ctl->active = id > -1)) {
         EffectTrack* track = act->tracks[id];
         ctl->s0A = 0;
@@ -518,21 +518,21 @@ static inline void selectTrack(ActRelatedCtl* ctl, ActRelatedEffect* act, s32 id
         ctl->track.keyCount = track->keyCount;
         ctl->track.keys = track->keys;
     } else {
-        ctl->track = lbl_803CB7F0;
+        ctl->track = defaultMorphTrack;
     }
 }
 
-void actorRelated(void* effect, int category, int animation) {
-    ActRelatedEffect* act = effect;
+void selectMorphTrack(void* effect, int category, int animation) {
+    MorphEffect* act = effect;
     s8 id;
-    ActRelatedCtl* ctl = &act->ctl;
+    MorphTrackState* ctl = &act->ctl;
 
     id = act->seqTables[category][animation];
     if (act->cur != -0x80 && id == act->cur) {
         return;
     }
     selectTrack(ctl, act, id);
-    initActRelatedCtl(ctl);
+    initMorphTrackState(ctl);
     if (ctl != NULL) {
         ctl->flagMid = 3;
     }
@@ -542,9 +542,9 @@ void actorRelated(void* effect, int category, int animation) {
     act->cur = id;
 }
 
-void actRelated(void* file, void* effect) {
-    ActRelatedEffect* act = effect;
-    ActRelatedCtl* ctl;
+void bindMorphFile(void* file, void* effect) {
+    MorphEffect* act = effect;
+    MorphTrackState* ctl;
     u32 i;
 
     if (file == NULL || effect == NULL) {
@@ -568,8 +568,8 @@ void actRelated(void* file, void* effect) {
     }
 
     ctl = &act->ctl;
-    initActRelatedCtl(ctl);
-    ctl->track = lbl_803CB7F0;
+    initMorphTrackState(ctl);
+    ctl->track = defaultMorphTrack;
     act->cur = -0x80;
     act->enabled = TRUE;
 }

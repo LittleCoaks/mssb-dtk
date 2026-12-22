@@ -71,11 +71,11 @@ extern void startScreenCaptureTask(void);
 extern void spawnBouncingParticles(s32 a, u32 b, Vec *c, Vec *d, f32 e, u32 f, f32 g, s32 h);
 extern void applyYScale14Over15(void *a, void *b);
 extern int fn_800B3C04(int a, void *model, Mtx m);
-extern void fn_800BDA24(void *arg);
-extern s32 fn_80024DB0(void *state);
-extern void fn_80024FA4(void *model, void *handle, void *state, s32 arg);
-extern void fn_800BD8C4(void *table, Mtx m);
-extern void fn_80038EC4(void *a, void *b, s32 c);
+extern void applyActorControl(void *arg);
+extern s32 advanceMorphTrack(void *state);
+extern void applyMorphTrack(void *model, void *handle, void *state, s32 arg);
+extern void updateActorObjectTable(void *table, Mtx m);
+extern void startTrackedBody(void *a, void *b, s32 c);
 extern void setParticleViewMtx(Mtx m);
 extern void LITAlloc(void **light);
 extern void LITInitAttn(void *light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
@@ -88,19 +88,19 @@ extern void adjustLightingParams(u8 enable, GXColor color);
 extern void LITInitColor(void *light, GXColor color);
 extern void fn_1_26B7C(void *slot);
 extern void setEffectTexture(void *p);
-extern void adjustInternalPointers(void *file);
-extern void ACTActorRelated(void *file, void *actor);
-extern void actRelated(void *file, void *effect);
-extern void actorRelated(void *effect, int a, int b);
+extern void relocateMorphFile(void *file);
+extern void bindMorphTracksToActor(void *file, void *actor);
+extern void bindMorphFile(void *file, void *effect);
+extern void selectMorphTrack(void *effect, int a, int b);
 extern void initActorArray(int count);
-extern void characterAndBallDisplayRelated(void *entry, u16 buffer, u16 slot, void *layout, void *anim, int arg5);
+extern void initCharacterActorEntry(void *entry, u16 buffer, u16 slot, void *layout, void *anim, int arg5);
 extern void storeActorDrawArgs(void *actor, int mode, ...);
 extern void fn_800B2C08(void *a, int b);
 extern u32 setMagikoopaMirrorCallback(void *a, void *b);
-extern u32 fn_800638B4(void *a, void *b);
-extern u32 fn_8004B7B4(void *a, void *b);
-extern u32 fn_800637BC(void *a, void *b);
-extern u32 fn_800637D4(void *a, void *b);
+extern u32 setDonkeyKongMirrorCallback(void *a, void *b);
+extern u32 hideBowserJrSpareHandPart(void *a, void *b);
+extern u32 setParatroopaMirrorCallback(void *a, void *b);
+extern u32 setParagoombaMirrorCallback(void *a, void *b);
 extern u32 startActorFadeTask(void *a, void *b);
 extern u32 setShyGuyMirrorBones(void *a, void *b);
 extern u8 flareParams[];
@@ -2526,7 +2526,7 @@ void charView_loadCharacter(void) {
                         tex = (void *)((u32 *)lbl_1_bss_60DC)[i];
                         convertTextureHeader(tex);
                         UpdateTexturePalettePointers(geo, tex);
-                        animateBallRelated(lbl_1_bss_60E0, i / 3, i / 3, layout, 0, 0);
+                        initActorObjectEntry(lbl_1_bss_60E0, i / 3, i / 3, layout, 0, 0);
                         break;
                     }
                 }
@@ -3399,7 +3399,7 @@ void charView_setupModel(void) {
                 convertGeometryAndSknHeader(g2, NULL);
                 haveActLayoutPointToGeoHeader(l2, g2);
                 UpdateTexturePalettePointers(g2, tex);
-                animateBallRelated(lbl_1_bss_5F7C, (u16)i / 2, (u16)i / 2, l2, 0, 0);
+                initActorObjectEntry(lbl_1_bss_5F7C, (u16)i / 2, (u16)i / 2, l2, 0, 0);
             }
             for (i = 0; i < lbl_1_bss_5F7C->count; i++) {
                 lbl_1_bss_5F7C->e[i].applyControl = TRUE;
@@ -3423,23 +3423,23 @@ void charView_setupModel(void) {
             lbl_1_bss_6940[lbl_1_bss_5F73].f45 = 0;
         }
     }
-    characterAndBallDisplayRelated((u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0], 0, 0, layout, anim, (int)geoExtra);
+    initCharacterActorEntry((u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0], 0, 0, layout, anim, (int)geoExtra);
     dbgSetAnim(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73], hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[lbl_1_bss_6940[lbl_1_bss_5F73].f44], lbl_1_bss_6940[lbl_1_bss_5F73].f45);
     lbl_1_bss_67CC[0] = (void *)hugeAnimStruct.poolObjects[0].p8->f10;
     if (lbl_1_bss_67CC[0] != NULL && lbl_1_bss_6940[lbl_1_bss_5F73].f46 == 0) {
-        adjustInternalPointers(lbl_1_bss_67CC[0]);
-        ACTActorRelated(lbl_1_bss_67CC[0], (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0]);
+        relocateMorphFile(lbl_1_bss_67CC[0]);
+        bindMorphTracksToActor(lbl_1_bss_67CC[0], (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0]);
         if (gCharViewCharacterIds[lbl_1_bss_68FC.f40[0]] >= 0) {
             for (i = 0; i < 4; i++) {
                 lbl_1_bss_67CC[i + 1] = ((void **)lbl_1_bss_60A0[0])[8 + i];
-                adjustInternalPointers(lbl_1_bss_67CC[i + 1]);
-                ACTActorRelated(lbl_1_bss_67CC[i + 1], (u8 *)&lbl_1_bss_5F7C->e[i]);
+                relocateMorphFile(lbl_1_bss_67CC[i + 1]);
+                bindMorphTracksToActor(lbl_1_bss_67CC[i + 1], (u8 *)&lbl_1_bss_5F7C->e[i]);
                 if (i + 1 == 4) {
                     *(u32 *)(&lbl_1_bss_60EC[i * 0x5C] + 0x5C) = ((u32 *)lbl_1_bss_60A0[0])[15];
                 } else {
                     *(u32 *)(&lbl_1_bss_60EC[i * 0x5C] + 0x5C) = ((u32 *)lbl_1_bss_60A0[0])[i + 13];
-                    actRelated(lbl_1_bss_67CC[i + 1], &lbl_1_bss_60EC[(i + 1) * 0x5C]);
-                    actorRelated(&lbl_1_bss_60EC[(i + 1) * 0x5C], 0, 0);
+                    bindMorphFile(lbl_1_bss_67CC[i + 1], &lbl_1_bss_60EC[(i + 1) * 0x5C]);
+                    selectMorphTrack(&lbl_1_bss_60EC[(i + 1) * 0x5C], 0, 0);
                 }
                 lbl_1_bss_67B8[i + 1] = &lbl_1_bss_60EC[(i + 1) * 0x5C] + 0xC;
             }
@@ -3447,8 +3447,8 @@ void charView_setupModel(void) {
         }
         if (lbl_1_bss_3070 != 0) {
             *(u32 *)lbl_1_bss_60EC = ((u32 *)lbl_1_bss_60A0[0])[12];
-            actRelated(lbl_1_bss_67CC[0], lbl_1_bss_60EC);
-            actorRelated(lbl_1_bss_60EC, 0, 0);
+            bindMorphFile(lbl_1_bss_67CC[0], lbl_1_bss_60EC);
+            selectMorphTrack(lbl_1_bss_60EC, 0, 0);
             lbl_1_bss_67B8[0] = &lbl_1_bss_60EC[0xC];
         }
     } else {
@@ -3499,7 +3499,7 @@ void charView_setupModel(void) {
         }
     }
     fn_800B2C08((void *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].model, 4);
-    initShortsHandleCompressedDiskReads((ShortsTableOwner *)hugeAnimStruct.objectPtrs[j]);
+    initMirrorBoneMap((MirrorBoneOwner *)hugeAnimStruct.objectPtrs[j]);
     s0->p4 = (void *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].model;
     s0->pos.x = 0.0f;
     s0->pos.y = 0.0f;
@@ -3524,14 +3524,14 @@ void charView_setupModel(void) {
         setMagikoopaMirrorCallback(s0, entry0);
         break;
     case 2:
-        lbl_1_bss_60E8 = fn_800638B4(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
+        lbl_1_bss_60E8 = setDonkeyKongMirrorCallback(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
         break;
     case 19:
-        lbl_1_bss_60E8 = fn_8004B7B4(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
+        lbl_1_bss_60E8 = hideBowserJrSpareHandPart(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
         break;
     case 20:
     case 43:
-        lbl_1_bss_60E8 = fn_800637BC(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
+        lbl_1_bss_60E8 = setParatroopaMirrorCallback(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
         break;
     case 38:
         *((u8 *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)].model + 0x99) = 1;
@@ -3539,7 +3539,7 @@ void charView_setupModel(void) {
         fn_1_D300(s0);
         break;
     case 41:
-        lbl_1_bss_60E8 = fn_800637D4(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
+        lbl_1_bss_60E8 = setParagoombaMirrorCallback(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
         /* fallthrough */
     case 18:
     case 40:
@@ -3632,7 +3632,7 @@ void charView_applyAnimation(DbgActorTbl *objs, Mtx cam) {
             }
             Set_FUN_800b2b6c((void *)o->model, o->unk68);
             if (objs->e[i].applyControl != 0) {
-                fn_800BDA24(o);
+                applyActorControl(o);
                 if (lbl_1_bss_3081 != 0) {
                     Vec v;
                     v.x = gCharViewCamera.f108 - hugeAnimStruct.poolObjects[i].pos.x;
@@ -3765,7 +3765,7 @@ void charView_updateModels(void) {
             if (lbl_1_bss_67CC[k] != NULL && lbl_1_bss_67B8[k] != NULL) {
                 void *mdl;
                 ((DbgGaugeLink *)lbl_1_bss_67B8[k])->value = speed;
-                if (fn_80024DB0(lbl_1_bss_67B8[k]) != 0 && lbl_1_bss_67B8[k] != NULL) {
+                if (advanceMorphTrack(lbl_1_bss_67B8[k]) != 0 && lbl_1_bss_67B8[k] != NULL) {
                     ((DbgGaugeLink *)lbl_1_bss_67B8[k])->mode = 3;
                 }
                 if (k == 0) {
@@ -3776,11 +3776,11 @@ void charView_updateModels(void) {
                     mdl = (u8 *)&lbl_1_bss_5F7C->e[(k - 1)];
                 }
                 if (k == 0 || lbl_1_bss_5F69 == 0) {
-                    fn_80024FA4(mdl, lbl_1_bss_67CC[k], lbl_1_bss_67B8[k], -1);
+                    applyMorphTrack(mdl, lbl_1_bss_67CC[k], lbl_1_bss_67B8[k], -1);
                 } else if (k == 2) {
-                    fn_80024FA4(mdl, lbl_1_bss_67CC[k - 1], lbl_1_bss_67B8[k], -1);
+                    applyMorphTrack(mdl, lbl_1_bss_67CC[k - 1], lbl_1_bss_67B8[k], -1);
                 } else {
-                    fn_80024FA4(mdl, lbl_1_bss_67CC[k + 1], lbl_1_bss_67B8[k], -1);
+                    applyMorphTrack(mdl, lbl_1_bss_67CC[k + 1], lbl_1_bss_67B8[k], -1);
                 }
             }
         }
@@ -3791,13 +3791,13 @@ void charView_updateModels(void) {
     PSMTXCopy(lbl_1_bss_68FC.mtx10, lbl_1_data_AC9C[drawBufferIndex].mtx);
     addDrawCallback(7, &lbl_1_data_AC9C[drawBufferIndex]);
     if (gCharViewCharacterIds[lbl_1_bss_68FC.f40[0]] >= 0) {
-        fn_800BD8C4(lbl_1_bss_5F7C, lbl_1_bss_68FC.mtx10);
+        updateActorObjectTable(lbl_1_bss_5F7C, lbl_1_bss_68FC.mtx10);
     }
     (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].applyControl = TRUE;
     charView_applyAnimation((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]), lbl_1_bss_68FC.mtx10);
     (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].applyControl = (lbl_1_bss_3080 == 0) & (lbl_1_bss_5F73 == 0);
     if (hugeAnimStruct._3083 != 0) {
-        fn_80038EC4(&hugeAnimStruct.poolObjects[hugeAnimStruct._3084], (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[hugeAnimStruct._3084], 0);
+        startTrackedBody(&hugeAnimStruct.poolObjects[hugeAnimStruct._3084], (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[hugeAnimStruct._3084], 0);
     }
     setParticleViewMtx(gCharViewCamera.mtx0);
 }
@@ -3839,7 +3839,7 @@ void fn_1_12820(DbgActorTbl *objs, Mtx cam) {
                 }
                 PSMTXTrans(t, hugeAnimStruct.poolObjects[i].pos.x, hugeAnimStruct.poolObjects[i].pos.y, hugeAnimStruct.poolObjects[i].pos.z);
                 PSMTXConcat(cam, t, t);
-                sknRelated(&o->model, t);
+                drawActorObjectEntry(&o->model, t);
             }
         }
     }

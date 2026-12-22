@@ -102,8 +102,8 @@ extern void cssLoadingRelated_1(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4
 extern s32 charGrid_moveCursor(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4);
 extern void css_initValues(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
 extern void markCharacterUnavailable(int);
-extern void fn_80011B64(int);
-extern int fn_80016710(int charID, int arg1);
+extern void releaseObjectParts(int);
+extern int loadMinigameCharacter(int charID, int arg1);
 extern u8 lbl_80366158[0x30];
 extern u8 lbl_800EFBA4[0x10];
 extern u8 mapping_minigame_Stadium[8];
@@ -119,24 +119,24 @@ extern u8 postMinigameMenuActions[16];
 extern u8 minigameParticipantCounts[36];
 extern void camScript_stop(void);
 extern void fn_3_FBD58(void);
-extern int fn_80016F7C(void);
+extern int loadAllMinigameAnimBanks(void);
 extern int soundBank_loadMinigamePlayersStep(void);
 extern s8 minigameHelpPageIDs[8][3][5];
 extern void freeUIContainer(int arg0);
 extern void fn_3_908E8(void);
-extern void fn_800189B8(void);
+extern void freeAnimBankMemory(void);
 extern int loadStadiumUIFile(void);
-extern void fn_80018B74(void);
-extern void fn_80018B38(void);
+extern void allocMinigameAnimBanks(void);
+extern void freeMinigameAnimBanks(void);
 extern void soundBank_unloadStadium(void);
 extern void soundBank_unloadMinigame(void);
 extern int soundBank_loadMinigameStep(void);
 extern int soundBank_loadStadiumStep(void);
 
-extern void fn_8001CA40(int);
-extern void fn_80011BE4(int);
+extern void setLightsForStadium(int);
+extern void releaseAnimObject(int);
 extern int fn_3_90928(void);
-extern void fn_800189E4(void);
+extern void allocToyFieldAnimBanks(void);
 extern void minigamePause(void);
 extern void minigameSelectSwitcher(void);
 extern void minigameStartSwitcher(void);
@@ -944,7 +944,7 @@ void toyFieldStadiumLoad(void) {
         }
         break;
     default:
-        fn_800189E4();
+        allocToyFieldAnimBanks();
         insertSceneTask(startMenuMusic, 1);
         g_Minigame.menuMusicStartedInd = 1;
         SetGameStatus(g_Minigame.nextGameStatus);
@@ -1828,12 +1828,12 @@ void minigameCharLoadQueueUpdate(void) {
             }
             if (g_Minigame.charLoadStartedInd == FALSE) {
                 g_Minigame.charLoadStartedInd = TRUE;
-                fn_80011B64(sel);
+                releaseObjectParts(sel);
             }
             if (g_Minigame.selectSlots[slot].pendingCharID >= 0) {
-                fontCharID = fn_80016710(g_Minigame.selectSlots[slot].pendingCharID, sel);
+                fontCharID = loadMinigameCharacter(g_Minigame.selectSlots[slot].pendingCharID, sel);
             } else {
-                fontCharID = fn_80016710(g_Minigame.selectSlots[slot].charID, sel);
+                fontCharID = loadMinigameCharacter(g_Minigame.selectSlots[slot].charID, sel);
             }
             if (fontCharID != 0) {
                 g_Minigame.selectSlots[slot].loadedCharID = g_Minigame.selectSlots[slot].pendingCharID;
@@ -1865,9 +1865,9 @@ void minigameCharLoadQueueUpdate(void) {
 void minigameCharSelectReset(void) {
     int i;
 
-    fn_8001CA40(0);
+    setLightsForStadium(0);
     for (i = 0; i < 4; i++) {
-        fn_80011BE4(i);
+        releaseAnimObject(i);
         g_Minigame.selectSlots[i].confirmedInd = FALSE;
         g_Minigame.selectSlots[i].loadedCharID = CHAR_ID_NONE;
     }
@@ -2058,7 +2058,7 @@ void minigameReadySwitcher(void) {
         hugeAnimStruct._307E = 0;
         if ((g_Minigame.grandPrixInd == 0 || g_Minigame.grandPrixRound <= 1) && g_Minigame.retryInd == 0) {
             stopMenuMusic();
-            fn_800189B8();
+            freeAnimBankMemory();
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
                 freeUIContainer(0x11);
             }
@@ -2126,7 +2126,7 @@ void minigameReadySwitcher(void) {
         }
         break;
     case TRANSITION_CALCULATION_TYPE_4:
-        fn_80018B74();
+        allocMinigameAnimBanks();
         g_GameLogic._125++;
         // fallthrough
     case TRANSITION_CALCULATION_TYPE_5:
@@ -2317,7 +2317,7 @@ void minigameBackToCharSelect(void) {
     freeUIContainer(0xD);
     cleanupMinigameResources();
     fn_3_5E60();
-    fn_80018B38();
+    freeMinigameAnimBanks();
     soundBank_unloadStadium();
     soundBank_unloadMinigame();
     freeUIContainer(0x11);
@@ -2349,7 +2349,7 @@ void minigameStartSwitcher(void) {
         }
         break;
     case TRANSITION_CALCULATION_TYPE_2:
-        if (fn_80016F7C()) {
+        if (loadAllMinigameAnimBanks()) {
             g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_3;
             sound_crowd_EffectsStruct._2C = 0;
         }

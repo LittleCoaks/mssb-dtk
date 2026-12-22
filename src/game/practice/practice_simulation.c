@@ -40,12 +40,12 @@ extern BOOL soundBank_loadTwoCharactersStep(int first, int second);
 extern void resetInMemFielders(void);
 extern void initCameraTask(void);
 extern void drawStadium(void);
-extern void fn_80011BE4(int character);
+extern void releaseAnimObject(int character);
 extern void adjustBallSoundEffectBasedOnHeight(void);
 extern void practicePauseRelated(void);
 extern void baseRunningPracticeControl(void);
 extern void freeFieldingPracticeControl(void);
-extern BOOL loadSomethingFromDiskAtBeginningOfAB1(int index);
+extern BOOL preloadBatterAnimBank(int index);
 extern void relocateTextBank(void* arg);
 extern void setTextSkipPorts(int a, int b, int c, int d);
 extern BOOL soundBank_loadCharacterStep(int arg);
@@ -112,10 +112,10 @@ void practiceSimulation(void) {
 
     adjustBallSoundEffectBasedOnHeight();
     if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
-        if (ANIM_HALF(0x9E) >= 0 && loadBatterModelFromDisk(ANIM_HALF(0x9E))) {
+        if (ANIM_HALF(0x9E) >= 0 && preloadBatterSecondaryModel(ANIM_HALF(0x9E))) {
             ANIM_HALF(0x9E) = -1;
         }
-        if (ANIM_HALF(0xA0) >= 0 && loadSomethingFromDiskAtBeginningOfAB1(ANIM_HALF(0xA0))) {
+        if (ANIM_HALF(0xA0) >= 0 && preloadBatterAnimBank(ANIM_HALF(0xA0))) {
             ANIM_HALF(0xA0) = -1;
         }
     }
@@ -241,7 +241,7 @@ void practice_loadCharacter(int team, int slot, int character, int handedness) {
     lineUpInfoStruct[team][slot][1] = slot;
     lineUpInfoStruct[team][slot][2] = slot;
     if (slot >= 0 && slot <= PLAYERS_PER_TEAM - 1) {
-        fn_80011BE4(slot);
+        releaseAnimObject(slot);
     }
     memcpy(&inMemRoster[team][slot], &CHAR_STATS(character), sizeof(CharacterStats));
     if (handedness >= 0) {

@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_80024DB0 (2026-12-03): 99.32% -> 100.00%
+## advanceMorphTrack (2026-12-03): 99.32% -> 100.00%
 baseline: 99.32% [REG:gv]
   [sweep 48681090] perm: order desc,ctl,done,atRest,oldIdx,keys -> - (build failed)
   [sweep f38e1c48] perm: order done,atRest,desc,ctl,keys,oldIdx -> - (build failed)
@@ -20,7 +20,7 @@ baseline: 99.32% [REG:gv]
   [sweep 1d7f6022] perm: order ctl,atRest,desc,keys,oldIdx,done -> 100.00% (better)
   kept after round 1: perm: order ctl,atRest,desc,keys,oldIdx,done -> 100.00%
 
-## adjustInternalPointers (2026-12-03): 99.04% -> 100.00%
+## relocateMorphFile (2026-12-03): 99.04% -> 100.00%
 baseline: 99.04% [REG:gv]
   [sweep 55adaea4] perm: order seq,f,j,k,i,sub -> 98.16% (worse)
   [sweep 63601373] perm: order j,k,seq,f,sub,i -> 98.16% (worse)
@@ -44,7 +44,7 @@ baseline: 99.04% [REG:gv]
   [sweep 0a492f8e] perm: order sub,seq,i,j,f,k -> 100.00% (better)
   kept after round 1: perm: order sub,seq,i,j,f,k -> 100.00%
 
-## actRelated (2026-12-03): no improvement
+## bindMorphFile (2026-12-03): no improvement
 baseline: 90.00% [SIZE_DIFF]
   [sweep cca81263] perm: order act,ctl,k,i -> 90.00% (same)
   [sweep 9c841c02] perm: order act,i,ctl,k -> 90.00% (same)
@@ -77,18 +77,18 @@ baseline: 90.00% [SIZE_DIFF]
   [sweep 2ee53366] loop: L21: for (i = 0; i < act->header...; ...) -> do/while -> 86.62% (worse)
   [sweep 7f75a997] loop: L25: for (k = 0; k < act->header...; ...) -> while -> 90.00% (same)
   [sweep fc2d704e] loop: L25: for (k = 0; k < act->header...; ...) -> do/while -> 86.43% (worse)
-  [sweep 4e6538e3] decl: swap declarations `ActRelatedEffect* act =...` / `ActRelatedCtl* ctl;` -> 90.00% (same)
-  [sweep 9c841c02] decl: swap declarations `ActRelatedCtl* ctl;` / `s32 i;` -> 90.00% (same)
+  [sweep 4e6538e3] decl: swap declarations `MorphEffect* act =...` / `MorphTrackState* ctl;` -> 90.00% (same)
+  [sweep 9c841c02] decl: swap declarations `MorphTrackState* ctl;` / `s32 i;` -> 90.00% (same)
   [sweep cca81263] decl: swap declarations `s32 i;` / `s32 k;` -> 90.00% (same)
   [sweep bffac154] decl: reverse all declarations -> 90.00% (same)
-  [sweep b290b6df] decl: move `ActRelatedEffect* act =...` last -> 90.00% (same)
-  [sweep 486961d8] decl: move `ActRelatedCtl* ctl;` last -> 90.00% (same)
+  [sweep b290b6df] decl: move `MorphEffect* act =...` last -> 90.00% (same)
+  [sweep 486961d8] decl: move `MorphTrackState* ctl;` last -> 90.00% (same)
   [sweep bb465013] decl: move `s32 i;` first -> 90.00% (same)
   [sweep 73c7a220] decl: move `s32 k;` first -> 90.00% (same)
   [sweep 02574c51] deinit: L1: `act` initialiser -> assignment after the declarations -> 90.00% (same)
   [sweep 3445f203] cast: L27: (u8*)act->arr2[..] -> ((u8**)act->arr2)[..] -> 90.00% (same)
 
-## actorRelated (2026-12-03): no improvement
+## selectMorphTrack (2026-12-03): no improvement
 baseline: 88.16% [SIZE_DIFF]
   [sweep 8a65349b] perm: order act,ctl,cur,x,id -> 88.16% (same)
   [sweep c53cbccc] perm: order act,ctl,id,cur,x -> 88.16% (same)
@@ -211,7 +211,7 @@ baseline: 88.16% [SIZE_DIFF]
   [sweep a57718ca] perm: order x,id,cur,ctl,act -> - (build failed)
   [sweep 56c332db] type: L3: `s8 cur = act->cur;` s8 -> int -> 86.03% (worse)
 
-## fn_80024FA4 (2026-12-03): 90.56% -> 91.55%
+## applyMorphTrack (2026-12-03): 90.56% -> 91.55%
 baseline: 90.56% [SIZE_DIFF]
   [sweep dd820a3b] type: L10: `u32 extraVal;` u32 -> s32 -> 90.68% (better)
   [sweep dcc08ce8] type: L10: `u32 extraVal;` u32 -> int -> 90.68% (better)
@@ -292,10 +292,10 @@ baseline: 90.56% [SIZE_DIFF]
   [sweep f8ef74a6] loop: L229: for (c = comps; c > 0; ...) -> while -> 90.56% (same)
   [sweep 11bbed0c] loop: L229: for (c = comps; c > 0; ...) -> do/while -> 86.09% (worse)
   [sweep 8b8e419c] decl: swap declarations `ActorBindActor* actor =...` / `ActMorphSet* set = setp;` -> 90.56% (same)
-  [sweep d5e72ed7] decl: swap declarations `ActMorphSet* set = setp;` / `ActRelatedCtl* ctl = ctlp;` -> 90.56% (same)
-  [sweep 6de49aab] decl: swap declarations `ActRelatedCtl* ctl = ctlp;` / `ActRelatedDesc* desc = ...` -> - (build failed)
-  [sweep f8a6c544] decl: swap declarations `ActRelatedDesc* desc = ...` / `ActRelatedKey* keys;` -> 90.56% (same)
-  [sweep b202ea6d] decl: swap declarations `ActRelatedKey* keys;` / `ActorBindExtra* extra;` -> 90.56% (same)
+  [sweep d5e72ed7] decl: swap declarations `ActMorphSet* set = setp;` / `MorphTrackState* ctl = ctlp;` -> 90.56% (same)
+  [sweep 6de49aab] decl: swap declarations `MorphTrackState* ctl = ctlp;` / `MorphTrack* desc = ...` -> - (build failed)
+  [sweep f8a6c544] decl: swap declarations `MorphTrack* desc = ...` / `MorphKey* keys;` -> 90.56% (same)
+  [sweep b202ea6d] decl: swap declarations `MorphKey* keys;` / `ActorBindExtra* extra;` -> 90.56% (same)
   [sweep 5f1a8d0f] decl: swap declarations `ActorBindExtra* extra;` / `ActorBindSkeleton* skel;` -> 90.56% (same)
   [sweep ba3816ea] decl: swap declarations `ActorBindSkeleton* skel;` / `ActorBindNode* nodes;` -> 90.56% (same)
   [sweep e8f6a9f5] decl: swap declarations `ActorBindNode* nodes;` / `u32* extraPtr;` -> 90.56% (same)
@@ -412,10 +412,10 @@ baseline: 90.56% [SIZE_DIFF]
   [sweep 45737a38] loop: L229: for (c = comps; c > 0; ...) -> while -> 91.18% (same)
   [sweep 2e09c2e8] loop: L229: for (c = comps; c > 0; ...) -> do/while -> 86.32% (worse)
   [sweep d0ff3499] decl: swap declarations `ActorBindActor* actor =...` / `ActMorphSet* set = setp;` -> 91.18% (same)
-  [sweep dc987e7a] decl: swap declarations `ActMorphSet* set = setp;` / `ActRelatedCtl* ctl = ctlp;` -> 91.18% (same)
-  [sweep e75e24cf] decl: swap declarations `ActRelatedCtl* ctl = ctlp;` / `ActRelatedDesc* desc = ...` -> - (build failed)
-  [sweep a0ff3631] decl: swap declarations `ActRelatedDesc* desc = ...` / `ActRelatedKey* keys;` -> 91.18% (same)
-  [sweep bdbc5d74] decl: swap declarations `ActRelatedKey* keys;` / `ActorBindExtra* extra;` -> 91.18% (same)
+  [sweep dc987e7a] decl: swap declarations `ActMorphSet* set = setp;` / `MorphTrackState* ctl = ctlp;` -> 91.18% (same)
+  [sweep e75e24cf] decl: swap declarations `MorphTrackState* ctl = ctlp;` / `MorphTrack* desc = ...` -> - (build failed)
+  [sweep a0ff3631] decl: swap declarations `MorphTrack* desc = ...` / `MorphKey* keys;` -> 91.18% (same)
+  [sweep bdbc5d74] decl: swap declarations `MorphKey* keys;` / `ActorBindExtra* extra;` -> 91.18% (same)
   [sweep d280f94c] decl: swap declarations `ActorBindExtra* extra;` / `ActorBindSkeleton* skel;` -> 91.18% (same)
   [sweep 9d551037] decl: swap declarations `ActorBindSkeleton* skel;` / `ActorBindNode* nodes;` -> 91.18% (same)
   [sweep bfb41319] decl: swap declarations `ActorBindNode* nodes;` / `u32* extraPtr;` -> 91.18% (same)
@@ -531,10 +531,10 @@ baseline: 90.56% [SIZE_DIFF]
   [sweep 9d849704] loop: L229: for (c = comps; c > 0; ...) -> while -> 91.33% (same)
   [sweep 61de96b9] loop: L229: for (c = comps; c > 0; ...) -> do/while -> 86.29% (worse)
   [sweep 50cd1f86] decl: swap declarations `ActorBindActor* actor =...` / `ActMorphSet* set = setp;` -> 91.33% (same)
-  [sweep e08b5e0c] decl: swap declarations `ActMorphSet* set = setp;` / `ActRelatedCtl* ctl = ctlp;` -> 91.33% (same)
-  [sweep 4bc98613] decl: swap declarations `ActRelatedCtl* ctl = ctlp;` / `ActRelatedDesc* desc = ...` -> - (build failed)
-  [sweep 8e0f83b9] decl: swap declarations `ActRelatedDesc* desc = ...` / `ActRelatedKey* keys;` -> 91.33% (same)
-  [sweep 0d904c6a] decl: swap declarations `ActRelatedKey* keys;` / `ActorBindExtra* extra;` -> 91.33% (same)
+  [sweep e08b5e0c] decl: swap declarations `ActMorphSet* set = setp;` / `MorphTrackState* ctl = ctlp;` -> 91.33% (same)
+  [sweep 4bc98613] decl: swap declarations `MorphTrackState* ctl = ctlp;` / `MorphTrack* desc = ...` -> - (build failed)
+  [sweep 8e0f83b9] decl: swap declarations `MorphTrack* desc = ...` / `MorphKey* keys;` -> 91.33% (same)
+  [sweep 0d904c6a] decl: swap declarations `MorphKey* keys;` / `ActorBindExtra* extra;` -> 91.33% (same)
   [sweep ccc00627] decl: swap declarations `ActorBindExtra* extra;` / `ActorBindSkeleton* skel;` -> 91.33% (same)
   [sweep 46d5e676] decl: swap declarations `ActorBindSkeleton* skel;` / `ActorBindNode* nodes;` -> 91.33% (same)
   [sweep 29de3664] decl: swap declarations `ActorBindNode* nodes;` / `u32* extraPtr;` -> 91.33% (same)

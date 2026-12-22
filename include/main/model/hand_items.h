@@ -27,6 +27,6 @@ extern u16 specialBatAttachSlots[4][2];
 
 u32 getHandTrackFlags(void* hand);
 
-void processCharacterStateBasedOnGameMode(CharacterStateActor* a);
+void updateGoombaBatAttach(CharacterStateActor* a);
 
 #endif // !__MODEL_HAND_ITEMS_H_

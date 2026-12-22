@@ -4,6 +4,6 @@
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 
-void sknRelated(void* model, Mtx m);
+void drawActorObjectEntry(void* model, Mtx m);
 
 #endif // !__MODEL_FILE_0X800BDA94_H_

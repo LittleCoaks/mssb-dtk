@@ -41,7 +41,7 @@ Source shapes for if/else, switch, return, goto and loop code that change the bl
 - Compares whose results nothing reads → a static inline that gives the same value on both paths
 
 ### Target has `bne body; b end` for the second of two early-return tests → one `if (a || b) return;`
-Two separate `if (x == NULL) return;` statements compile to two `beq end`. The combined `if (set == NULL || set->entries == NULL) return;` keeps the shared return block: `beq end` for the first test, `bne body; b end` for the second (fn_80024FA4).
+Two separate `if (x == NULL) return;` statements compile to two `beq end`. The combined `if (set == NULL || set->entries == NULL) return;` keeps the shared return block: `beq end` for the first test, `bne body; b end` for the second (applyMorphTrack).
 
 For a loop, check the branch to the increment separately. A plain `continue` after the combined guard gives one `beq next` in minigameCharSelectUpdate (99.93%). A ternary that records the confirmation flag before the `continue` keeps `bne body; b next` (100%). The compiler removes the assignment itself. Several ternaries give the same bytes. The extra jump identifies the block, but cannot identify the original expression.
 seen: main/main/model/actor_util, game/game/minigame/minigame_framework

@@ -1148,7 +1148,7 @@ static s32 screenParticleParams[6] = {
 extern void setShadowBlobTexScale(int a, f32 x, f32 y);
 extern void drawActorObjectTable(void* model, int arg);
 extern void storeActorDrawArgs(void* model, int mode, ...);
-extern void fn_800BD8C4(void* model, int arg);
+extern void updateActorObjectTable(void* model, int arg);
 extern void setAnimEventOneShotHook(void* fn);
 extern void setAnimEventLoopHook(void* fn);
 extern void perfectPitchTrail_stopAll(void);
@@ -1547,7 +1547,7 @@ void maybeHudRelated(void) {
         setEffectTexture((void*)g_SceneEffects.texture);
         registerUIContainer(((void**)g_SceneEffects.hudModel)[1], ((void**)g_SceneEffects.hudModel)[2], 4);
         hugeAnimStruct.actorTables[4] = ActorObjectInitTable(1);
-        animateBallRelated(hugeAnimStruct.actorTables[4], 0, 0, ((void**)g_SceneEffects.hudModel)[out[4]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[4], 0, 0, ((void**)g_SceneEffects.hudModel)[out[4]], 0, 0);
         resetShadowBlobs(lbl_3_data_111A8[g_d_GameSettings.StadiumID]);
         setShadowBlobColor(lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3], lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3 + 1], lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3 + 2]);
         hud = *(u8**)((u8*)g_SceneEffects.hudModel + 0x18);
@@ -1575,7 +1575,7 @@ void contactWord_loadModels(void) {
     s32 actorCount;
     void* anim;
     ActorObjectEntry* act;
-    ActRelatedEffect* effect;
+    MorphEffect* effect;
 
     if (lbl_803C6CF8.cancel.bytes[1] == 1) {
         actorCount = 0;
@@ -1621,7 +1621,7 @@ void contactWord_loadModels(void) {
                     ANIMGet(anim);
                     UpdateTexturePalettePointers(geo, tex);
                     haveActLayoutPointToGeoHeader(layout, geo);
-                    animateBallRelated(g_SceneEffects.actorList, (u16)actorCount, (u16)actorCount, layout, (int)anim, 0);
+                    initActorObjectEntry(g_SceneEffects.actorList, (u16)actorCount, (u16)actorCount, layout, (int)anim, 0);
                     act = &g_SceneEffects.actorList->entries[actorCount];
                     ACTSetAnimation(act->actor, act->anim, NULL, act->seqNum, 0.0f, act->blendTime);
                     actorCount++;
@@ -1631,8 +1631,8 @@ void contactWord_loadModels(void) {
                     anim = (void*)g_SceneEffects.contactWordFiles[i];
                     effect = &g_SceneEffects.effects[i - 4];
                     effect->file = anim;
-                    adjustInternalPointers(anim);
-                    ACTActorRelated(anim, &g_SceneEffects.actorList->entries[0]);
+                    relocateMorphFile(anim);
+                    bindMorphTracksToActor(anim, &g_SceneEffects.actorList->entries[0]);
                     break;
                 case 12:
                 case 13:
@@ -1640,37 +1640,37 @@ void contactWord_loadModels(void) {
                     anim = (void*)g_SceneEffects.contactWordFiles[i];
                     effect = &g_SceneEffects.effects[i - 10];
                     effect->file = anim;
-                    adjustInternalPointers(anim);
-                    ACTActorRelated(anim, &g_SceneEffects.actorList->entries[1]);
+                    relocateMorphFile(anim);
+                    bindMorphTracksToActor(anim, &g_SceneEffects.actorList->entries[1]);
                     break;
                 case 22:
                     anim = (void*)g_SceneEffects.contactWordFiles[i];
                     effect = &g_SceneEffects.effects[i - 17];
                     effect->file = anim;
-                    adjustInternalPointers(anim);
-                    ACTActorRelated(anim, &g_SceneEffects.actorList->entries[2]);
+                    relocateMorphFile(anim);
+                    bindMorphTracksToActor(anim, &g_SceneEffects.actorList->entries[2]);
                     break;
                 case 28:
                     anim = (void*)g_SceneEffects.contactWordFiles[i];
                     effect = &g_SceneEffects.effects[i - 22];
                     effect->file = anim;
-                    adjustInternalPointers(anim);
-                    ACTActorRelated(anim, &g_SceneEffects.actorList->entries[3]);
+                    relocateMorphFile(anim);
+                    bindMorphTracksToActor(anim, &g_SceneEffects.actorList->entries[3]);
                     break;
                 case 34:
                     anim = (void*)g_SceneEffects.contactWordFiles[i];
                     effect = &g_SceneEffects.effects[i - 27];
                     effect->file = anim;
-                    adjustInternalPointers(anim);
-                    ACTActorRelated(anim, &g_SceneEffects.actorList->entries[4]);
+                    relocateMorphFile(anim);
+                    bindMorphTracksToActor(anim, &g_SceneEffects.actorList->entries[4]);
                     break;
                 case 40:
                 case 41:
                     anim = (void*)g_SceneEffects.contactWordFiles[i];
                     effect = &g_SceneEffects.effects[i - 32];
                     effect->file = anim;
-                    adjustInternalPointers(anim);
-                    ACTActorRelated(anim, &g_SceneEffects.actorList->entries[5]);
+                    relocateMorphFile(anim);
+                    bindMorphTracksToActor(anim, &g_SceneEffects.actorList->entries[5]);
                     break;
                 case 6:
                 case 7:
@@ -1678,8 +1678,8 @@ void contactWord_loadModels(void) {
                         int index = i - 6;
                         g_SceneEffects.effects[index].header = (void*)g_SceneEffects.contactWordFiles[i];
                         effect = &g_SceneEffects.effects[index];
-                        actRelated(effect->file, effect);
-                        actorRelated(effect, 0, 0);
+                        bindMorphFile(effect->file, effect);
+                        selectMorphTrack(effect, 0, 0);
                     }
                     break;
                 case 15:
@@ -1689,8 +1689,8 @@ void contactWord_loadModels(void) {
                         int index = i - 13;
                         g_SceneEffects.effects[index].header = (void*)g_SceneEffects.contactWordFiles[i];
                         effect = &g_SceneEffects.effects[index];
-                        actRelated(effect->file, effect);
-                        actorRelated(effect, 0, 0);
+                        bindMorphFile(effect->file, effect);
+                        selectMorphTrack(effect, 0, 0);
                     }
                     break;
                 case 23:
@@ -1698,8 +1698,8 @@ void contactWord_loadModels(void) {
                         int index = i - 18;
                         g_SceneEffects.effects[index].header = (void*)g_SceneEffects.contactWordFiles[i];
                         effect = &g_SceneEffects.effects[index];
-                        actRelated(effect->file, effect);
-                        actorRelated(effect, 0, 0);
+                        bindMorphFile(effect->file, effect);
+                        selectMorphTrack(effect, 0, 0);
                     }
                     break;
                 case 29:
@@ -1707,8 +1707,8 @@ void contactWord_loadModels(void) {
                         int index = i - 23;
                         g_SceneEffects.effects[index].header = (void*)g_SceneEffects.contactWordFiles[i];
                         effect = &g_SceneEffects.effects[index];
-                        actRelated(effect->file, effect);
-                        actorRelated(effect, 0, 0);
+                        bindMorphFile(effect->file, effect);
+                        selectMorphTrack(effect, 0, 0);
                     }
                     break;
                 case 35:
@@ -1716,8 +1716,8 @@ void contactWord_loadModels(void) {
                         int index = i - 28;
                         g_SceneEffects.effects[index].header = (void*)g_SceneEffects.contactWordFiles[i];
                         effect = &g_SceneEffects.effects[index];
-                        actRelated(effect->file, effect);
-                        actorRelated(effect, 0, 0);
+                        bindMorphFile(effect->file, effect);
+                        selectMorphTrack(effect, 0, 0);
                     }
                     break;
                 case 42:
@@ -1726,8 +1726,8 @@ void contactWord_loadModels(void) {
                         int index = i - 34;
                         g_SceneEffects.effects[index].header = (void*)g_SceneEffects.contactWordFiles[i];
                         effect = &g_SceneEffects.effects[index];
-                        actRelated(effect->file, effect);
-                        actorRelated(effect, 0, 0);
+                        bindMorphFile(effect->file, effect);
+                        selectMorphTrack(effect, 0, 0);
                     }
                     break;
                 }
@@ -2200,7 +2200,7 @@ void fn_3_BD80C(int arg) {
                                hugeAnimStruct.lights[1], hugeAnimStruct.lights[2], hugeAnimStruct.lights[3]);
         }
     }
-    fn_800BD8C4(hugeAnimStruct.actorTables[4], arg);
+    updateActorObjectTable(hugeAnimStruct.actorTables[4], arg);
 }
 
 // .text:0x000BD7DC size:0x30 mapped:0x806FC870

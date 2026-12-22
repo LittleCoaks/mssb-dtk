@@ -10,7 +10,7 @@
 // 0x80026134-0x800263FC: one translation unit by its own literal pool (docs/splits.md,
 // 2026-11-21): aims one bone of an animation object at a point (head look-at).
 
-const Vec lbl_800E6768 = {0.0f, 0.0f, 1.0f};
+const Vec boneForwardAxis = {0.0f, 0.0f, 1.0f};
 extern void fn_800B2DD0(Actor* actor, void* bone);
 
 // Turns the bone selected by the animation object's bone slot (+0x174) toward `target`,
@@ -18,7 +18,7 @@ extern void fn_800B2DD0(Actor* actor, void* bone);
 void aimBoneAtTarget(s32 index, Vec* target) {
     Control saved;
     Mtx m;
-    Vec ref = lbl_800E6768;
+    Vec ref = boneForwardAxis;
     Vec dir;
     Vec axis;
     Quaternion q;

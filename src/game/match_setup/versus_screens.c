@@ -31,7 +31,7 @@
 
 extern void SetGameStatus(GAME_STATUS status);
 extern BOOL checkForButtonPressToSkip(int a, int b);
-extern void fn_8001D074(int index, int enable);
+extern void setCharacterCastsShadow(int index, int enable);
 extern void resetAndRunAnimations(int arg);
 extern void fn_3_8C104(int arg);
 extern int fn_3_6B4C8(void);
@@ -547,9 +547,9 @@ void postReplayBatterCelebration(void) {
         }
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
             if (i == 0 || i == 1 || i == 9) {
-                fn_8001D074(i, 1);
+                setCharacterCastsShadow(i, 1);
             } else {
-                fn_8001D074(i, 0);
+                setCharacterCastsShadow(i, 0);
             }
         }
         break;
@@ -559,7 +559,7 @@ void postReplayBatterCelebration(void) {
         fn_3_FBD58();
         replaceGameStructs_postReplay(1);
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
-            fn_8001D074(i, 1);
+            setCharacterCastsShadow(i, 1);
         }
         break;
     }
@@ -608,9 +608,9 @@ void homeRunEnd(void) {
         }
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
             if (i == 0 || i == 1 || i == 9) {
-                fn_8001D074(i, 1);
+                setCharacterCastsShadow(i, 1);
             } else {
-                fn_8001D074(i, 0);
+                setCharacterCastsShadow(i, 0);
             }
         }
         break;
@@ -620,7 +620,7 @@ void homeRunEnd(void) {
         fn_3_FBD58();
         replaceGameStructs_postReplay(1);
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
-            fn_8001D074(i, 1);
+            setCharacterCastsShadow(i, 1);
         }
         break;
     }
@@ -682,9 +682,9 @@ void homeRunTrot(void) {
         }
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
             if (i == 0 || i == 1 || i == 9) {
-                fn_8001D074(i, 1);
+                setCharacterCastsShadow(i, 1);
             } else {
-                fn_8001D074(i, 0);
+                setCharacterCastsShadow(i, 0);
             }
         }
         break;
@@ -699,7 +699,7 @@ void homeRunTrot(void) {
         break;
     case 6:
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
-            fn_8001D074(i, 1);
+            setCharacterCastsShadow(i, 1);
         }
         transitionToReplay();
         if (lbl_3_common_bss_1323C->_27C != 0) {
@@ -756,7 +756,7 @@ void starChanceVsScreenProcess(void) {
         }
         vsScreenAdvanceFrame();
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
-            fn_8001D074(i, 1);
+            setCharacterCastsShadow(i, 1);
         }
         if (checkForButtonPressToSkip(1, 0x1100)) {
             if (lbl_3_common_bss_1323C->frame < lbl_3_common_bss_1323C->endFrame - 7 && settings->GameModeSelected != GAME_TYPE_DEMO &&
@@ -806,7 +806,7 @@ void fn_3_230D4(void) {
         }
         vsScreenAdvanceFrame();
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
-            fn_8001D074(i, 1);
+            setCharacterCastsShadow(i, 1);
         }
         if (checkForButtonPressToSkip(1, 0x1100)) {
             if (lbl_3_common_bss_1323C->frame < lbl_3_common_bss_1323C->endFrame - 7 && settings->GameModeSelected != GAME_TYPE_DEMO &&
@@ -865,7 +865,7 @@ void championshipScreen(void) {
         }
         vsScreenAdvanceFrame();
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
-            fn_8001D074(i, 1);
+            setCharacterCastsShadow(i, 1);
         }
         if (checkForButtonPressToSkip(1, 0x1100) && lbl_3_common_bss_1323C->frame < lbl_3_common_bss_1323C->endFrame - 0x5B &&
             settings->GameModeSelected != GAME_TYPE_DEMO) {

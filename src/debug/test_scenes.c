@@ -62,7 +62,7 @@ extern void LITInitColor(void *light, GXColor *color);
 extern void *ActorObjectInitTable(s32 arg0, u32 arg1, void *arg2);
 extern void LoadActorLayout(void *arg0);
 extern void convertGeometryAndSknHeader(void *arg0, s32 arg1);
-extern void animateBallRelated(void *arg0, u16 arg1, u16 arg2, void *arg3, s32 arg4, s32 arg5);
+extern void initActorObjectEntry(void *arg0, u16 arg1, u16 arg2, void *arg3, s32 arg4, s32 arg5);
 extern void fn_800B2C08(void *arg0, s32 arg1);
 extern void storeActorDrawArgs(void *arg0, s32 arg1, ...);
 extern void haveActLayoutPointToGeoHeader(void *arg0, void *arg1);
@@ -74,7 +74,7 @@ extern s32 getGXPerfCounter(s32 arg0);
 extern void ropeStep(void *arg0, void *arg1, s32 arg2, void *arg3);
 extern void ropeInit(u8 arg0, void *arg1, void *arg2, f32 arg3, f32 arg4);
 extern void convertTextureHeader(void *arg0);
-extern void fn_800BDA24(void *arg0);
+extern void applyActorControl(void *arg0);
 extern void drawActorObjectTable(void *arg0, void *arg1);
 extern void charView_freeCamera(void *arg0);
 extern void *_OSAllocFromHeap(s32 arg0, s32 arg1);
@@ -2107,7 +2107,7 @@ static inline void updateChainLinks(void *arg0, s32 arg1, Mtx arg2) {
             }
 
             CTRLSetScale((Control *)(rec + 0x10), lbl_1_data_104D0[0], lbl_1_data_104D0[1], lbl_1_data_104D0[2]);
-            fn_800BDA24(rec);
+            applyActorControl(rec);
         }
 
         PSMTXTrans(m, 0.0f, 0.0f, 0.0f);
@@ -2450,7 +2450,7 @@ void fn_1_20E00(void *arg0) {
     haveActLayoutPointToGeoHeader(layout, geo);
 
     for (j = 0; j < 20; j++) {
-        animateBallRelated(lbl_1_bss_6BE0, j, j, layout, 0, 0);
+        initActorObjectEntry(lbl_1_bss_6BE0, j, j, layout, 0, 0);
         fn_800B2C08(*(void **)((u8 *)lbl_1_bss_6BE0 + j * 0x90 + 0x34), 0);
         storeActorDrawArgs((u8 *)lbl_1_bss_6BE0 + j * 0x90 + 0x34, 1, lbl_1_bss_6FA4);
     }
@@ -2546,7 +2546,7 @@ void fn_1_20950(void *arg0, s32 arg1, Mtx arg2) {
             }
 
             CTRLSetScale((Control *)(rec + 0x10), lbl_1_data_104D0[0], lbl_1_data_104D0[1], lbl_1_data_104D0[2]);
-            fn_800BDA24(rec);
+            applyActorControl(rec);
         }
 
         PSMTXTrans(m, 0.0f, 0.0f, 0.0f);

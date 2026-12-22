@@ -38,8 +38,8 @@ typedef struct {
 } CCSAITarget;
 
 extern BOOL checkForPauses(void);
-extern void fn_80011578(void);
-extern void fn_800115C8(u8 player);
+extern void clearAllActorTevCallbacks(void);
+extern void clearActorTevCallback(u8 player);
 extern void minigameQueueHudEvent(int a, int b);
 extern void fn_3_106EB0(void);
 extern void minigameCalculateRankings(void);
@@ -311,7 +311,7 @@ void chainChompSprintEndGame(void) {
     }
     g_Minigame.ccs.specialItemCount = 0;
     g_Minigame.powerup.activeInd = FALSE;
-    fn_80011578();
+    clearAllActorTevCallbacks();
     SetGameStatus(GAME_STATUS_MVP_END_GAME);
 }
 
@@ -352,7 +352,7 @@ void ccs_updateGameEnd(void) {
             sndFXStartEx(0x1BE, lbl_800EFBA4[7], 0x3F, 0);
             chainChomp_stopItemSparkles();
             minigameHudCcsSyncDisplayedPoints();
-            fn_80011578();
+            clearAllActorTevCallbacks();
             g_Minigame.powerup.activeInd = FALSE;
             g_Minigame.turnOverStatus = 1;
         }
@@ -615,7 +615,7 @@ hit:
     ccs_runnerChompHit_initKnockback(g_Minigame.playerSlots.playerRunnerIndex[g_Minigame.ccs.chasedPlayer]);
     ccs_dropCoinsOnBite(g_Minigame.ccs.chasedPlayer);
     if (g_Minigame.playerIDWithPowerup[0] == g_Minigame.ccs.chasedPlayer) {
-        fn_800115C8(g_Minigame.playerIDWithPowerup[0]);
+        clearActorTevCallback(g_Minigame.playerIDWithPowerup[0]);
         g_Minigame.playerIDWithPowerup[0] = -1;
     }
     g_Minigame.miniGameCurrentPoints[g_Minigame.ccs.chasedPlayer] /= 2;
@@ -1036,7 +1036,7 @@ void ccs_updatePowerupSpawn(MinigamePowerupStruct* powerup) {
             g_Minigame.powerupHoldFrames--;
         }
         if (g_Minigame.powerupHoldFrames <= 0) {
-            fn_800115C8(g_Minigame.playerIDWithPowerup[0]);
+            clearActorTevCallback(g_Minigame.playerIDWithPowerup[0]);
             g_Minigame.playerIDWithPowerup[0] = -1;
         }
     } else {

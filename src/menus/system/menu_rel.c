@@ -39,7 +39,7 @@ void _prolog(void) {
     addDrawCallback(0, &menuRelDrawCallback);
     insertSceneTask(menuRel_init, 0x8000);
     resetCursorFramesTillMovable();
-    setNullPtrForStadiumObjs();
+    clearStadiumDrawHooks();
     rebalanceUIPassSizes(lbl_2_data_0.requested, lbl_2_data_0.allocated);
     setSpriteLayerSizes(lbl_2_data_0.allocated);
 }

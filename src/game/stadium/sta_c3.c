@@ -227,12 +227,12 @@ void loadYoshiPark(void** files) {
     stadiumObjectCollision.propCount = animCount;
     idx = 0;
     for (i = 0; i < plantCount; idx++, i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[1]], 0, (int)files[ids[1] + 2]);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[1]], 0, (int)files[ids[1] + 2]);
         fn_3_B98E8((StadiumAnimData*)&hugeAnimStruct.actorTables[3]->entries[i]);
     }
     idleActorIndex = idx;
     for (i = 0; i < 1; idx++, i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[2]], 0, 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], idx, idx, files[ids[2]], 0, 0);
         actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[2] + 2]);
         act = &hugeAnimStruct.actorTables[3]->entries[idx];
         act->frame = 180.0f;

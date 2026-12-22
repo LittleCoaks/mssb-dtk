@@ -147,7 +147,7 @@ typedef struct _ToyFieldObj {
 /* C3 defines this returning int (act.c); the game REL was built against a
  * prototype returning u8, which sta_c6 fn_3_E5A84 needs to match. */
 u8 fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
-extern void fn_800BDA24(void* arg);
+extern void applyActorControl(void* arg);
 extern void attachShadowDisplayObjects(void* actor, void* file);
 extern u8 lbl_80366158[0x30];
 #define PauseSimulation lbl_80366158[0x28]
@@ -359,37 +359,37 @@ void loadToyField(void** files) {
     ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, 0xBC);
     processStadiumFileObjects(enumObjTypeInFile_ARRAY_807cac10, 0x2F, (u8*)files, ids);
     TOY_ANIM_TABLE = ActorObjectInitTable(30);
-    animateBallRelated(TOY_ANIM_TABLE, 0, 0, files[ids[1]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 1, 1, files[ids[2]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 2, 2, files[ids[3]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 3, 3, files[ids[4]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 4, 4, files[ids[5]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 5, 5, files[ids[6]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 6, 6, files[ids[7]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 7, 7, files[ids[8]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 8, 8, files[ids[9]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 9, 9, files[ids[10]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 10, 10, files[ids[11]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 11, 11, files[ids[12]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 12, 12, files[ids[13]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 13, 13, files[ids[14]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 14, 14, files[ids[15]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 15, 15, files[ids[16]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 0, 0, files[ids[1]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 1, 1, files[ids[2]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 2, 2, files[ids[3]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 3, 3, files[ids[4]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 4, 4, files[ids[5]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 5, 5, files[ids[6]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 6, 6, files[ids[7]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 7, 7, files[ids[8]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 8, 8, files[ids[9]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 9, 9, files[ids[10]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 10, 10, files[ids[11]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 11, 11, files[ids[12]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 12, 12, files[ids[13]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 13, 13, files[ids[14]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 14, 14, files[ids[15]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 15, 15, files[ids[16]], 0, 0);
     for (i = 0; i < TOY_PROP_COUNT; i++) {
-        animateBallRelated(TOY_ANIM_TABLE, TOY_PROP_SLOT + i, TOY_PROP_SLOT + i, files[ids[i + 17]], 0, 0);
+        initActorObjectEntry(TOY_ANIM_TABLE, TOY_PROP_SLOT + i, TOY_PROP_SLOT + i, files[ids[i + 17]], 0, 0);
         actorSetAnimBank((ACTActor*)&TOY_MODELS[TOY_PROP_SLOT + i], (u32)files[ids[i + 17] + 2]);
     }
-    animateBallRelated(TOY_ANIM_TABLE, 23, 23, files[ids[24]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 24, 24, files[ids[25]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 25, 25, files[ids[26]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 23, 23, files[ids[24]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 24, 24, files[ids[25]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 25, 25, files[ids[26]], 0, 0);
     actorSetAnimBank((ACTActor*)&TOY_MODELS[25], (u32)files[ids[26] + 2]);
-    animateBallRelated(TOY_ANIM_TABLE, 26, 26, files[ids[27]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 27, 27, files[ids[28]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 28, 28, files[ids[29]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 26, 26, files[ids[27]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 27, 27, files[ids[28]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 28, 28, files[ids[29]], 0, 0);
     actorSetAnimBank((ACTActor*)&TOY_MODELS[28], (u32)files[ids[29] + 2]);
     toyActSetFrame(&TOY_MODELS[28], 20.0f);
     setActorAnimFrame(TOY_MODELS[28].actor, TOY_MODELS[28].frame);
-    animateBallRelated(TOY_ANIM_TABLE, 29, 29, files[ids[30]], 0, 0);
+    initActorObjectEntry(TOY_ANIM_TABLE, 29, 29, files[ids[30]], 0, 0);
     actorSetAnimBank((ACTActor*)&TOY_MODELS[29], (u32)files[ids[30] + 2]);
     toyActSetFrame(&TOY_MODELS[29], 60.0f);
     setActorAnimFrame(TOY_MODELS[29].actor, TOY_MODELS[29].frame);
@@ -935,7 +935,7 @@ void fn_3_E6D90(StadiumObject* object) {
     fn_3_E5FEC(obj);
     fn_3_E6578(obj);
     if (obj->extraModel != NULL) {
-        sknRelated(obj->extraModel, getCameraByMode(getCurrentDrawView())->view);
+        drawActorObjectEntry(obj->extraModel, getCameraByMode(getCurrentDrawView())->view);
         obj->extraModel->root->nodes[2]->dispObj = obj->extraModel->root->nodes[2]->altDispObj;
     }
 }
@@ -948,7 +948,7 @@ void fn_3_E6A48(StadiumObject* object) {
     fn_3_E6578(obj);
     if (obj->extraModel != NULL) {
         fn_3_E5FEC(obj);
-        sknRelated(obj->extraModel, getCameraByMode(getCurrentDrawView())->view);
+        drawActorObjectEntry(obj->extraModel, getCameraByMode(getCurrentDrawView())->view);
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyFieldBallStateResult != 0 &&
         g_Minigame.toyFieldBallStateResult == lbl_3_data_1972C[obj->state] && lbl_3_data_1963F == obj->slot &&
@@ -984,10 +984,10 @@ void fn_3_E68A8(StadiumObject* object) {
     if (obj->extraModel != NULL) {
         memcpy(obj->extraModel->ctrl, obj, sizeof(obj->extraModel->ctrl));
         setActorAnimFrame(extraRoot, frame);
-        fn_800BDA24(obj->extraModel);
+        applyActorControl(obj->extraModel);
         obj->extraModel->root->drawFlags =
             fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->root, getDrawCamera(getCurrentDrawView())->view);
-        sknRelated(obj->extraModel, getCameraByMode(getCurrentDrawView())->view);
+        drawActorObjectEntry(obj->extraModel, getCameraByMode(getCurrentDrawView())->view);
     }
 }
 

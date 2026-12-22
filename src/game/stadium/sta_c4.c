@@ -560,18 +560,18 @@ void loadPeachGarden(void** files) {
     addGraphicsElementToScene((DrawingSceneStruct*)hitFxScene, peachGardenRecords);
 
     hugeAnimStruct.actorTables[3] = ActorObjectInitTable(0x10);
-    animateBallRelated(hugeAnimStruct.actorTables[3], 0, 0, files[ids[1]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], 1, 1, files[ids[3]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], 2, 2, files[ids[4]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], 3, 3, files[ids[5]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], 4, 4, files[ids[6]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], 0, 0, files[ids[1]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], 1, 1, files[ids[3]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], 2, 2, files[ids[4]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], 3, 3, files[ids[5]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], 4, 4, files[ids[6]], 0, 0);
     for (i = 0; i < GARDEN_DEBRIS_COUNT; i++) {
-        animateBallRelated(hugeAnimStruct.actorTables[3], i + 5, i + 5, files[ids[2]], (int)files[ids[2] + 2], 0);
+        initActorObjectEntry(hugeAnimStruct.actorTables[3], i + 5, i + 5, files[ids[2]], (int)files[ids[2] + 2], 0);
         actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[i + 5], (u32)files[ids[2] + 2]);
         hugeAnimStruct.actorTables[3]->entries[i + 5].animPending = FALSE;
     }
-    animateBallRelated(hugeAnimStruct.actorTables[3], 14, 14, files[ids[7]], 0, 0);
-    animateBallRelated(hugeAnimStruct.actorTables[3], 15, 15, files[ids[8]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], 14, 14, files[ids[7]], 0, 0);
+    initActorObjectEntry(hugeAnimStruct.actorTables[3], 15, 15, files[ids[8]], 0, 0);
     stadiumObjectCollision.propCount = 0x10;
     for (i = 0; i < 0x10; i++) {
         storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
@@ -579,11 +579,11 @@ void loadPeachGarden(void** files) {
                     stadiumObjectCollision.lights[3]);
     }
     if (files[ids[13]] != NULL) {
-        adjustInternalPointers(files[ids[13]]);
-        ACTActorRelated(files[ids[13]], &hugeAnimStruct.actorTables[3]->entries[15]);
+        relocateMorphFile(files[ids[13]]);
+        bindMorphTracksToActor(files[ids[13]], &hugeAnimStruct.actorTables[3]->entries[15]);
         fountainEffect.file = (u32)files[ids[14]];
-        actRelated(files[ids[13]], &fountainEffect);
-        actorRelated(&fountainEffect, 0, 0);
+        bindMorphFile(files[ids[13]], &fountainEffect);
+        selectMorphTrack(&fountainEffect, 0, 0);
     }
 
     size = GARDEN_BLOCK_COUNT * sizeof(StadiumObject) + (g_d_GameSettings.miniGameStadiumIndicator == 0 ? 0xEC : 0);
