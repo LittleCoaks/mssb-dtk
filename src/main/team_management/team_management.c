@@ -17,6 +17,7 @@
 #include "Dolphin/stl.h"
 #include "musyx/musyx.h"
 #include "menus/menu_screen.h"
+#include "menus/css_roster_backup.h"
 
 extern struct {
     /* 0x0000 */ controllerInputStruct playerInputs[4];
@@ -81,7 +82,10 @@ s8 lbl_803CBCD0[TEAMS_PER_GAME][4];
 u8 lbl_803CBCCC[4];
 u8 lbl_803CBCC9;
 u8 lbl_803CBCC8;
-extern CharacterStats lbl_803C5144[];
+/* Commons. The unused ones in css_roster_backup.h follow these two and inflate
+ * lbl_803C5144's slot from 0x140 to 0xD60 (docs/splits.md, "Fifth pass"). */
+CharacterStats lbl_803C5144[TEAMS_PER_GAME];
+MatchInfo_s g_MatchInfo;
 extern u8 lbl_802E4B14[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 extern u8 lbl_802E4B00[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];

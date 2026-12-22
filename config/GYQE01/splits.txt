@@ -250,15 +250,6 @@ main/mcard/save_data.c:
 	.bss        start:0x803C50E8 end:0x803C5144 align:4 common
 	.sbss       start:0x803CBCC0 end:0x803CBCC8
 
-common_bss_803C5144.s:
-	.bss        start:0x803C5144 end:0x803C5EA4 align:4 common
-
-common_bss_803C5EA4.s:
-	.bss        start:0x803C5EA4 end:0x803C5EE0 align:4 common
-
-common_bss_803C5EE0.s:
-	.bss        start:0x803C5EE0 end:0x803C5EF8 align:4 common
-
 main/challenge/cap_application.c:
 	extab       start:0x80005FD8 end:0x80005FE0
 	extabindex  start:0x80007B24 end:0x80007B30
@@ -278,6 +269,7 @@ main/team_management/team_management.c:
 	extabindex  start:0x80007B84 end:0x80007BB4
 	.text       start:0x8004617C end:0x800486E0
 	.data       start:0x800FB488 end:0x800FB4C8
+	.bss        start:0x803C5144 end:0x803C5EE0 align:4 common
 	.sbss       start:0x803CBCC8 end:0x803CBCD8
 
 main/team_management/create_team_management_ingame.c:
@@ -304,6 +296,7 @@ main/frontend/start_game.c:
 	extabindex  start:0x80007BFC end:0x80007C08
 	.text       start:0x80048EB8 end:0x80049220
 	.rodata     start:0x800E6950 end:0x800E6970
+	.bss        start:0x803C5EE0 end:0x803C5EF8 align:4 common
 
 main/frontend/control_options_screen.c:
 	extab       start:0x80006070 end:0x80006078
