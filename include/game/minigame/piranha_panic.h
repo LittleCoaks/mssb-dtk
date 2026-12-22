@@ -26,7 +26,7 @@ u8 pP_AIThrow(s8 slot, u8 force);
 void pP_InitAI(void);
 void pP_TallyScores(void);
 void pP_SpawnLobbedProjectile(int idx);
-void pP_SpawnProjectile(int arg, int owner);
+void pP_SpawnProjectile(int spawnerIndex, int owner);
 void pP_UpdateProjectile(int idx);
 void pP_UpdateProjectiles(void);
 BOOL pP_PiranhaAimAtPlayer(struct _PPSpawner* sp);

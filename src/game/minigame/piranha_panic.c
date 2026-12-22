@@ -1231,7 +1231,7 @@ void pP_UpdateProjectile(int idx) {
 }
 
 // .text:0x001430D0 size:0x288 mapped:0x80782164
-void pP_SpawnProjectile(int arg, int owner) {
+void pP_SpawnProjectile(int spawnerIndex, int owner) {
     PPProjectile* obj;
     int j;
 
@@ -1248,7 +1248,7 @@ void pP_SpawnProjectile(int arg, int owner) {
         f32 dy;
         f32 dz;
         obj = PP_PROJECTILE(j);
-        mm_GetPiranhaSpitPos(arg, &obj->pos);
+        mm_GetPiranhaSpitPos(spawnerIndex, &obj->pos);
         fielder = &g_Fielders[(s8)g_Minigame.playerSlots.fielderIndex[owner]];
         dx = pP_fielderStartPositions[g_Minigame.pP_goalIndex[owner]].x - obj->pos.x;
         dy = pP_fielderStartPositions[g_Minigame.pP_goalIndex[owner]].y - obj->pos.y;
