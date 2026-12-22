@@ -86,14 +86,6 @@ typedef enum _HUD_BANNER {
     HUD_BANNER_TRIPLE_PLAY = 24
 } HUD_BANNER;
 
-// Values of g_HudEventQueue.hudPopupCode, read and cleared by the ball landing marker.
-// Codes 2 and 3 mark a hit's contact point. Their meaning is not confirmed, so they have no names here.
-typedef enum _HUD_POPUP_CODE {
-    HUD_POPUP_CODE_NONE = 0,
-    HUD_POPUP_CODE_PERFECT_PITCH = 1,
-    HUD_POPUP_CODE_BIG_PLAY = 4
-} HUD_POPUP_CODE;
-
 // A HUD that is opened by one flag and then reports back: the flag is 1 to ask for it, and 2 once it is open.
 typedef enum _HUD_OPEN_STATE {
     HUD_OPEN_STATE_CLOSED = 0,
