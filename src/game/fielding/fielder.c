@@ -7694,7 +7694,7 @@ void fielding_reassignAfterKnockout(void) {
         setFielderAutoMovementIfValid(i, AUTO_MOVEMENT_STAY_STILL);
     }
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < NUM_BASES; i++) {
         g_FieldingLogic.fielderAssignedLocationIndex[i] = FIELDING_POSITION_NONE;
         g_FieldingLogic.baseCoveredInd[i] = FALSE;
     }
