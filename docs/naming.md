@@ -39,7 +39,7 @@ These rules describe what the repo already does. Where existing names break them
 
 ## Weak names
 
-Some existing names hedge: `stadiumScreenAnimations_maybe`, `assignFieldingPositions`, `charGrid_setCursors`. A name containing `maybe`, `Related`, `Something`, `unk` or `probably` counts as weak. Replace a weak name when you have high-confidence evidence for a better one, and list the change separately in your report so a reviewer sees it. Correct a name that isn't weak only on evidence that contradicts it. A name that is right but so vague that it doesn't say what the code does (`batterAIRNGValueSetting`) counts as weak too.
+Some existing names hedge: `somethingWithDust_maybe`, `cssLoadingRelated_1`, `doesSomethingWithCursor`. A name containing `maybe`, `Related`, `Something`, `unk` or `probably` counts as weak. Replace a weak name when you have high-confidence evidence for a better one, and list the change separately in your report so a reviewer sees it. Correct a name that isn't weak only on evidence that contradicts it. A name that is right but so vague that it doesn't say what the code does (`batterAIRNGValueSetting`) counts as weak too.
 
 Don't add new weak names. If you can't name it plainly, leave the placeholder or use a generic descriptive name.
 
