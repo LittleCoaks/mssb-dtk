@@ -133,7 +133,6 @@ void UpdateRandomInts(void) {
 // .text:0x0000FBA8 size:0x3A4 mapped:0x8064EC3C
 void initBallAndGameStateOnLoad(void) {
     s32 i;
-    u32 mixed;
 
     g_Ball.ballPosition.x = fieldingStartingCoords_regular[0].x;
     g_Ball.ballPosition.y = 0.0f;
@@ -187,12 +186,7 @@ void initBallAndGameStateOnLoad(void) {
         g_Ball.groundYForBounces = lbl_3_data_45F4[0];
     }
 
-    mixed = g_Ball.StaticRandomInt1 * rand() * (FrameCountOfEntireGame.frameCount % 10 + 1) + rand() * 16
-            + (FrameCountOfEntireGame.frameCount >> 1) + g_d_GameSettings.FrameCountWhileNotAtMainMenu;
-    g_Ball.StaticRandomInt1 = mixed & 0x7FFF;
-    mixed = (g_Ball.StaticRandomInt2 + 1) * rand() * (FrameCountOfEntireGame.frameCount % 10 + 1) + rand() * 8
-            + (FrameCountOfEntireGame.frameCount >> 1) + (g_d_GameSettings.FrameCountWhileNotAtMainMenu >> 1);
-    g_Ball.StaticRandomInt2 = mixed & 0x7FFF;
+    updateBallStaticRandomInts();
 }
 
 // .text:0x0000F9F8 size:0x1B0 mapped:0x8064EA8C
@@ -222,107 +216,25 @@ void resetBallToMound(void) {
 
 // .text:0x0000F7B8 size:0x240 mapped:0x8064E84C
 void resetInMemBall(void) {
-    s32 i;
-    u32 mixed;
-    u32 frames;
-
-    g_Ball.ballPosition.x = fieldingStartingCoords_regular[0].x;
-    g_Ball.ballPosition.y = 0.0f;
-    g_Ball.ballPosition.z = fieldingStartingCoords_regular[0].z;
-    if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
-        g_Ball.ballPosition.x = 0.0f;
-        g_Ball.ballPosition.z = 0.0f;
-        g_Ball.ballPosition.y = 1.0f;
-    }
-    for (i = 0; i < 60; i++) {
-        g_Ball.pastCoordinates[i].x = g_Ball.ballPosition.x;
-        g_Ball.pastCoordinates[i].y = g_Ball.ballPosition.y;
-        g_Ball.pastCoordinates[i].z = g_Ball.ballPosition.z;
-    }
-    frames = FrameCountOfEntireGame.frameCount;
-    g_Ball.physicsSubstruct.velocity.x = 0.0f;
-    g_Ball.physicsSubstruct.acceleration.x = 0.0f;
-    g_Ball.physicsSubstruct.velocity.y = 0.0f;
-    g_Ball.physicsSubstruct.acceleration.y = 0.0f;
-    g_Ball.physicsSubstruct.velocity.z = 0.0f;
-    g_Ball.physicsSubstruct.acceleration.z = 0.0f;
-    mixed = (g_Ball.StaticRandomInt2 << 4) + (frames % 10 + 1) * (g_Ball.StaticRandomInt2 * g_Ball.StaticRandomInt1)
-            + (frames >> 1) + g_d_GameSettings.FrameCountWhileNotAtMainMenu;
-    g_Ball.StaticRandomInt1 = mixed & 0x7FFF;
-    g_Ball.StaticRandomInt1_prePitch = g_Ball.StaticRandomInt1;
-    g_Ball.StaticRandomInt2 = ((g_Ball.StaticRandomInt1 << 3)
-                               + (frames % 10 + 1) * (g_Ball.StaticRandomInt2 * (g_Ball.StaticRandomInt2 + 1))
-                               + (frames >> 1)
-                               + (g_d_GameSettings.FrameCountWhileNotAtMainMenu >> 1))
-                              & 0x7FFF;
+    resetBallToMound();
+    updateBallStaticRandomIntsPrePitch();
     g_Ball.fielderWBallIndex = -1;
 }
 
 // .text:0x0000F578 size:0x240 mapped:0x8064E60C
 void resetBallValuesBetweenBatters(void) {
-    s32 i;
-    u32 mixed;
-    u32 frames;
-
-    g_Ball.ballPosition.x = fieldingStartingCoords_regular[0].x;
-    g_Ball.ballPosition.y = 0.0f;
-    g_Ball.ballPosition.z = fieldingStartingCoords_regular[0].z;
-    if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
-        g_Ball.ballPosition.x = 0.0f;
-        g_Ball.ballPosition.z = 0.0f;
-        g_Ball.ballPosition.y = 1.0f;
-    }
-    for (i = 0; i < 60; i++) {
-        g_Ball.pastCoordinates[i].x = g_Ball.ballPosition.x;
-        g_Ball.pastCoordinates[i].y = g_Ball.ballPosition.y;
-        g_Ball.pastCoordinates[i].z = g_Ball.ballPosition.z;
-    }
-    frames = FrameCountOfEntireGame.frameCount;
-    g_Ball.physicsSubstruct.velocity.x = 0.0f;
-    g_Ball.physicsSubstruct.acceleration.x = 0.0f;
-    g_Ball.physicsSubstruct.velocity.y = 0.0f;
-    g_Ball.physicsSubstruct.acceleration.y = 0.0f;
-    g_Ball.physicsSubstruct.velocity.z = 0.0f;
-    g_Ball.physicsSubstruct.acceleration.z = 0.0f;
-    mixed = (g_Ball.StaticRandomInt2 << 4) + (frames % 10 + 1) * (g_Ball.StaticRandomInt2 * g_Ball.StaticRandomInt1)
-            + (frames >> 1) + g_d_GameSettings.FrameCountWhileNotAtMainMenu;
-    g_Ball.StaticRandomInt1 = mixed & 0x7FFF;
-    g_Ball.StaticRandomInt1_prePitch = g_Ball.StaticRandomInt1;
-    g_Ball.StaticRandomInt2 = ((g_Ball.StaticRandomInt1 << 3)
-                               + (frames % 10 + 1) * (g_Ball.StaticRandomInt2 * (g_Ball.StaticRandomInt2 + 1))
-                               + (frames >> 1)
-                               + (g_d_GameSettings.FrameCountWhileNotAtMainMenu >> 1))
-                              & 0x7FFF;
+    resetBallToMound();
+    updateBallStaticRandomIntsPrePitch();
     g_Ball.deadBallReason = 0;
 }
 
 // .text:0x0000F1DC size:0x39C mapped:0x8064E270
 void setDefaultInMemBall(void) {
-    s32 i;
     u32 mixed;
     u32 frames;
 
-    g_Ball.ballPosition.x = fieldingStartingCoords_regular[0].x;
-    g_Ball.ballPosition.y = 0.0f;
-    g_Ball.ballPosition.z = fieldingStartingCoords_regular[0].z;
-    if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
-        g_Ball.ballPosition.x = 0.0f;
-        g_Ball.ballPosition.z = 0.0f;
-        g_Ball.ballPosition.y = 1.0f;
-    }
-    for (i = 0; i < 60; i++) {
-        g_Ball.pastCoordinates[i].x = g_Ball.ballPosition.x;
-        g_Ball.pastCoordinates[i].y = g_Ball.ballPosition.y;
-        g_Ball.pastCoordinates[i].z = g_Ball.ballPosition.z;
-    }
-
+    resetBallToMound();
     frames = FrameCountOfEntireGame.frameCount;
-    g_Ball.physicsSubstruct.velocity.x = 0.0f;
-    g_Ball.physicsSubstruct.acceleration.x = 0.0f;
-    g_Ball.physicsSubstruct.velocity.y = 0.0f;
-    g_Ball.physicsSubstruct.acceleration.y = 0.0f;
-    g_Ball.physicsSubstruct.velocity.z = 0.0f;
-    g_Ball.physicsSubstruct.acceleration.z = 0.0f;
     mixed = (g_Ball.StaticRandomInt2 << 4) + (frames % 10 + 1) * (g_Ball.StaticRandomInt2 * g_Ball.StaticRandomInt1)
             + (frames >> 1) + g_d_GameSettings.FrameCountWhileNotAtMainMenu;
     g_Ball.StaticRandomInt1 = mixed & 0x7FFF;
@@ -2018,25 +1930,9 @@ void setDeadBall_homeRun(void) {
 void relatedToGroundRuleDouble(void) {
     if (g_Ball.deadBallReason == 0) {
         if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
-            if (g_Ball.deadBallReason != 4) {
-                g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
-                g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
-                g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
-                g_Ball.deadBallReason = 4;
-                if (g_RunningLogic.runnersOnFieldMask != 0) {
-                    QueueTextToDisplay(0x14, 0);
-                }
-            }
+            setDeadBall_ballDead();
         } else if (g_Ball.numFieldersWhoHandledBallDuringPlay != 0 && g_Ball.numberOfThrowsDuringPlay != 0) {
-            if (g_Ball.deadBallReason != 4) {
-                g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
-                g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
-                g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
-                g_Ball.deadBallReason = 4;
-                if (g_RunningLogic.runnersOnFieldMask != 0) {
-                    QueueTextToDisplay(0x14, 0);
-                }
-            }
+            setDeadBall_ballDead();
         } else {
             g_Ball.deadBallReason = 3;
             g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
@@ -2301,25 +2197,9 @@ void handleBallHitDeadBallOutcome(void) {
             g_Ball.homeRunInd = 1;
         } else if (g_Ball.deadBallReason == 0) {
             if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
-                if (g_Ball.deadBallReason != 4) {
-                    g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
-                    g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
-                    g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
-                    g_Ball.deadBallReason = 4;
-                    if (g_RunningLogic.runnersOnFieldMask != 0) {
-                        QueueTextToDisplay(0x14, 0);
-                    }
-                }
+                setDeadBall_ballDead();
             } else if (g_Ball.numFieldersWhoHandledBallDuringPlay != 0 && g_Ball.numberOfThrowsDuringPlay != 0) {
-                if (g_Ball.deadBallReason != 4) {
-                    g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
-                    g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
-                    g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
-                    g_Ball.deadBallReason = 4;
-                    if (g_RunningLogic.runnersOnFieldMask != 0) {
-                        QueueTextToDisplay(0x14, 0);
-                    }
-                }
+                setDeadBall_ballDead();
             } else {
                 g_Ball.deadBallReason = 3;
                 g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
@@ -2379,25 +2259,9 @@ void handleBallBounceAndRoll(f32* verticalVelocity, int bounceFrameCount, u8* ba
 static inline void deadBallGroundRuleDouble(void) {
     if (g_Ball.deadBallReason == 0) {
         if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
-            if (g_Ball.deadBallReason != 4) {
-                g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
-                g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
-                g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
-                g_Ball.deadBallReason = 4;
-                if (g_RunningLogic.runnersOnFieldMask != 0) {
-                    QueueTextToDisplay(0x14, 0);
-                }
-            }
+            setDeadBall_ballDead();
         } else if (g_Ball.numFieldersWhoHandledBallDuringPlay != 0 && g_Ball.numberOfThrowsDuringPlay != 0) {
-            if (g_Ball.deadBallReason != 4) {
-                g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
-                g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
-                g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
-                g_Ball.deadBallReason = 4;
-                if (g_RunningLogic.runnersOnFieldMask != 0) {
-                    QueueTextToDisplay(0x14, 0);
-                }
-            }
+            setDeadBall_ballDead();
         } else {
             g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
             g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
@@ -2754,9 +2618,7 @@ void ballCollisionLogic(void) {
                     g_Ball.physicsSubstruct.velocity.z = 0.03f * (g_Ball.physicsSubstruct.velocity.z / speed);
                 }
             }
-            if (g_Ball.ballState == BALL_STATE_THROWN) {
-                g_Ball.ballState = BALL_STATE_HELD;
-            }
+            ballState_thrown_to_holding();
             processFielderAutoCatch();
             g_Ball.wallClearanceLevel = 0;
             g_Ball.hitStadiumObjectInd = 1;
@@ -2781,9 +2643,7 @@ void ballCollisionLogic(void) {
                 }
             }
             g_Ball.wallClearanceLevel = 0;
-            if (g_Ball.ballState == BALL_STATE_THROWN) {
-                g_Ball.ballState = BALL_STATE_HELD;
-            }
+            ballState_thrown_to_holding();
             g_Ball.hitStadiumObjectInd = 1;
         } else if (collKind == 0x30 || collKind == 0x40 || collKind == 0x60 || collKind == 0x61) {
             g_Ball.physicsSubstruct.velocity.x = 0.5f * g_Ball.physicsSubstruct.velocity.x;
@@ -3022,26 +2882,10 @@ void checkForBallDead(void) {
                 } else if ((g_Ball.prevCollisionCode & 0x7F) == BALL_COLLISION_TYPE_STRUCTURE) {
                     if (g_Ball.deadBallReason == 0) {
                         if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
-                            if (g_Ball.deadBallReason != 4) {
-                                g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
-                                g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
-                                g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
-                                g_Ball.deadBallReason = 4;
-                                if (g_RunningLogic.runnersOnFieldMask != 0) {
-                                    QueueTextToDisplay(0x14, 0);
-                                }
-                            }
+                            setDeadBall_ballDead();
                         } else if (g_Ball.numFieldersWhoHandledBallDuringPlay != 0 &&
                                    g_Ball.numberOfThrowsDuringPlay != 0) {
-                            if (g_Ball.deadBallReason != 4) {
-                                g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
-                                g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
-                                g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
-                                g_Ball.deadBallReason = 4;
-                                if (g_RunningLogic.runnersOnFieldMask != 0) {
-                                    QueueTextToDisplay(0x14, 0);
-                                }
-                            }
+                            setDeadBall_ballDead();
                         } else {
                             g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
                             g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
@@ -3053,15 +2897,7 @@ void checkForBallDead(void) {
                 }
                 break;
             default:
-                if (g_Ball.deadBallReason != 4) {
-                    g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
-                    g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
-                    g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
-                    g_Ball.deadBallReason = 4;
-                    if (g_RunningLogic.runnersOnFieldMask != 0) {
-                        QueueTextToDisplay(0x14, 0);
-                    }
-                }
+                setDeadBall_ballDead();
                 break;
         }
         if (g_Ball.matchFramesAndBallAngle.ballOverWallFrames == 0) {
@@ -3144,9 +2980,7 @@ void ballState_thrown_to_holding(void) {
 // .text:0x00006530 size:0x78 mapped:0x806455C4
 void chompCollision_processStarHitVariables(void) {
     g_Ball.hitStadiumObjectInd = 1;
-    if (g_Ball.ballState == BALL_STATE_THROWN) {
-        g_Ball.ballState = BALL_STATE_HELD;
-    }
+    ballState_thrown_to_holding();
     g_Ball.currentStarSwing = 0;
     g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = 0;
     g_Ball.hitStadiumObjectInd = 1;

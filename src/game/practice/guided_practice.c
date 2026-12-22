@@ -756,11 +756,7 @@ BOOL practice_checkForPause(void) {
         lbl_80366158[0x28] = 1;
         g_Practice.frames_sinceTimeCalled++;
         if (g_Practice.frames_sinceTimeCalled >= 0x3C) {
-            g_Practice.pauseMenuLoading = 0;
-            g_Practice.pauseMenuActive = 1;
-            g_Practice.frames_onPauseScreen = 0;
-            pauseControl.state = 0;
-            pauseControl.cursor = 0;
+            practiceOpenPauseMenu();
         }
         return TRUE;
     }
@@ -779,9 +775,7 @@ BOOL practice_checkForPause(void) {
 void practiceOpenPauseMenu(void) {
     g_Practice.pauseMenuLoading = 0;
     g_Practice.pauseMenuActive = 1;
-    g_Practice.frames_onPauseScreen = 0;
-    pauseControl.state = 0;
-    pauseControl.cursor = 0;
+    practiceResetPauseMenuState();
 }
 
 void practice_updatePauseMenu(void) {

@@ -566,10 +566,7 @@ void running_initLiveBallWithoutContact(void) {
     InMemRunnerType* runner = &g_Runners[1];
     int i;
 
-    g_Runners[0].leadOffStatus = LEADOFF_STATUS_NONE;
-    g_Runners[1].leadOffStatus = LEADOFF_STATUS_NONE;
-    g_Runners[2].leadOffStatus = LEADOFF_STATUS_NONE;
-    g_Runners[3].leadOffStatus = LEADOFF_STATUS_NONE;
+    running_cancelLeadoffs();
     for (i = 1; i < 4; i++, runner++) {
         runner->unused_AIRelated = 0;
         runner->tagUpStatus = TAG_UP_TYPE_NONE;
