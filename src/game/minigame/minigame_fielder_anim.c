@@ -25,6 +25,7 @@
 #include "game/minigame/minigame_framework.h"
 #include "game/minigame/toy_field.h"
 #include "game/minigame/minigame_tables.h"
+#include "game/minigame/star_dash.h"
 #include "game/animation/anim_object.h"
 
 // One 0x28-byte record of the model table at hugeAnimStruct+0x2D94.
@@ -40,6 +41,7 @@ typedef struct MinigameModelRec {
 
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 #define ANIM_MODELS ((MinigameModelRec*)hugeAnimStruct.actorEntries)
+#define TOY_FIELD_COIN_MODEL_COUNT 30 // one model per coin
 
 extern AnimSlot g_FielderAnimSlots[9];
 
@@ -243,7 +245,7 @@ void updateMinigameFielderAnimations(void) {
                 obj->displayState = 2;
             }
             if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
-                if (fielder->onFire == 0 && g_Minigame.starDashStunType[i] == 3 &&
+                if (fielder->onFire == 0 && g_Minigame.starDashStunType[i] == SD_STUN_PROTECTED &&
                     (g_d_GameSettings.FrameCountWhileNotAtMainMenu & 1) != 0) {
                     obj->displayState = 2;
                 }
@@ -650,7 +652,7 @@ void toyFieldSetCoinScaleAndSpin(void) {
     MinigameModelRec *rec;
     int i;
 
-    for (i = 0; i < 30; i++) {
+    for (i = 0; i < TOY_FIELD_COIN_MODEL_COUNT; i++) {
         rec = &ANIM_MODELS[i];
 
         applyUniformScaleToObject(toyFieldCoinModelConsts[0], i);
@@ -663,7 +665,7 @@ void toyFieldUpdateCoinModels(void) {
     MinigameModelRec *rec;
     int i;
 
-    for (i = 0; i < 30; i++) {
+    for (i = 0; i < TOY_FIELD_COIN_MODEL_COUNT; i++) {
         rec = &ANIM_MODELS[i];
 
         if (g_Minigame.coinState[i] == 0) {

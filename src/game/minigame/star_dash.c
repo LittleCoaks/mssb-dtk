@@ -245,7 +245,7 @@ void sD_LoadGame(void) {
                 g_Minigame.playerSlots.fielderIndex[g_Minigame.playerSlots.participantSlot[n]] = n + 2;
                 setFielderValues(i, g_Minigame.playerSlots.fielderIndex[g_Minigame.playerSlots.participantSlot[n]]);
                 fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[g_Minigame.playerSlots.participantSlot[n]]];
-                g_Minigame.starDashStunType[i] = 0;
+                g_Minigame.starDashStunType[i] = SD_STUN_NONE;
                 fielder->minigamePlayerSlot = i;
                 fielder->pos.x = sD_fielderStartPositions[n].x;
                 fielder->pos.z = sD_fielderStartPositions[n].z;
@@ -764,7 +764,7 @@ void sD_UpdateLooseCoins(void) {
             bestDistSq = 99999.9f;
             for (p = 0, best = -1; p < 4; p++) {
                 if (g_Minigame.playerSlots.fielderIndex[p] >= 0 &&
-                    (g_Minigame.starDashStunType[p] == 0 || g_Minigame.starDashStunType[p] == 3)) {
+                    (g_Minigame.starDashStunType[p] == SD_STUN_NONE || g_Minigame.starDashStunType[p] == SD_STUN_PROTECTED)) {
                     fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[p]];
                     if (fielder->isJump == 0 || fielder->jumpCountUp <= 3) {
                         if (!(fielder->height + fielder->actionYOffset <
@@ -909,7 +909,7 @@ void sD_UpdateCoinBag(void) {
         if (g_Minigame.playerSlots.fielderIndex[i] < 0) {
             continue;
         }
-        if (g_Minigame.starDashStunType[i] != 0 && g_Minigame.starDashStunType[i] != 3) {
+        if (g_Minigame.starDashStunType[i] != SD_STUN_NONE && g_Minigame.starDashStunType[i] != SD_STUN_PROTECTED) {
             continue;
         }
         fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[i]];
@@ -1243,7 +1243,7 @@ u8 sD_ThwompHitPlayers(SDThwomp* item) {
 
     for (p = 0; p < 4; p++) {
         if (g_Minigame.playerSlots.fielderIndex[p] >= 0 &&
-            (g_Minigame.starDashStunType[p] == 0 || g_Minigame.starDashStunType[p] == 3)) {
+            (g_Minigame.starDashStunType[p] == SD_STUN_NONE || g_Minigame.starDashStunType[p] == SD_STUN_PROTECTED)) {
             if (item->state == SD_THWOMP_STATE_FALL || p == g_Minigame.starDashStarHolderSigned) {
                 fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[p]];
                 y = fielder->jumpY + (fielder->actionYOffset + fielder->pos.y);
@@ -1266,7 +1266,7 @@ u8 sD_ThwompHitPlayers(SDThwomp* item) {
                                 item->state = SD_THWOMP_STATE_KICKED;
                             }
                         } else {
-                            g_Minigame.starDashStunType[p] = 1;
+                            g_Minigame.starDashStunType[p] = SD_STUN_JUST_HIT;
                             g_Minigame.starDashCollisionPushDelta[p].x = fielder->pos.x - item->pos.x;
                             g_Minigame.starDashCollisionPushDelta[p].z = fielder->pos.z - item->pos.z;
                             item->stunSfxPending = TRUE;
@@ -1576,7 +1576,7 @@ void sD_UpdateLoosePowerup(MinigamePowerupStruct* powerup) {
     radius = sD_powerupConsts[3];
     for (p = 0, best = -1; p < 4; p++) {
         if (g_Minigame.playerSlots.fielderIndex[p] >= 0 &&
-            (g_Minigame.starDashStunType[p] == 0 || g_Minigame.starDashStunType[p] == 3)) {
+            (g_Minigame.starDashStunType[p] == SD_STUN_NONE || g_Minigame.starDashStunType[p] == SD_STUN_PROTECTED)) {
             fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[p]];
             if (fielder->isJump == 0 || fielder->jumpCountUp <= 3) {
                 if (!(fielder->height + fielder->actionYOffset < powerup->pos.y)) {
@@ -1640,13 +1640,13 @@ void sD_UpdateStuns(void) {
         }
         fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[p]];
         if (fielder->onFire == 0) {
-            if (g_Minigame.starDashStunType[p] == 1) {
+            if (g_Minigame.starDashStunType[p] == SD_STUN_JUST_HIT) {
                 len = VEC_LENGTH_XZ(&g_Minigame.starDashCollisionPushDelta[p]);
                 g_Minigame.starDashCollisionPushDelta[p].x *= sD_stunPushFactors[0] / len;
                 g_Minigame.starDashCollisionPushDelta[p].z *= sD_stunPushFactors[0] / len;
                 g_Minigame.starDashCollisionPushDelta[p].y = 0.0f;
                 g_Minigame.sD_stunFrames[p] = 0;
-                g_Minigame.starDashStunType[p] = 2;
+                g_Minigame.starDashStunType[p] = SD_STUN_STUNNED;
                 if (g_Minigame.playerIDWithPowerup[0] == p) {
                     clearActorTevCallback(g_Minigame.playerIDWithPowerup[0]);
                     g_Minigame.playerIDWithPowerup[0] = -1;
@@ -1655,7 +1655,7 @@ void sD_UpdateStuns(void) {
                 callSfx(0x2E7);
                 playCharacterSound(fielder->CharID, 10);
                 rumblePlayer(g_Minigame.playerSlots.characterIndex[p], 2);
-            } else if (g_Minigame.starDashStunType[p] == 2) {
+            } else if (g_Minigame.starDashStunType[p] == SD_STUN_STUNNED) {
                 g_Minigame.sD_stunFrames[p]++;
                 len = VEC_LENGTH_XZ(&g_Minigame.starDashCollisionPushDelta[p]);
                 if (len > 0.0f) {
@@ -1677,16 +1677,16 @@ void sD_UpdateStuns(void) {
                     g_Minigame.starDashCollisionPushDelta[p].z *= sD_stunPushFactors[1];
                 }
                 if (g_Minigame.sD_stunFrames[p] > sD_frameConsts[1]) {
-                    g_Minigame.starDashStunType[p] = 3;
+                    g_Minigame.starDashStunType[p] = SD_STUN_PROTECTED;
                     fielder->velocityX = 0.0f;
                     fielder->velocityZ = 0.0f;
                     g_Minigame.sD_stunFrames[p] = 0;
                     fielder->currentVelocity = 0.0f;
                 }
-            } else if (g_Minigame.starDashStunType[p] == 3) {
+            } else if (g_Minigame.starDashStunType[p] == SD_STUN_PROTECTED) {
                 g_Minigame.sD_stunFrames[p]++;
                 if (g_Minigame.sD_stunFrames[p] > sD_frameConsts[2]) {
-                    g_Minigame.starDashStunType[p] = 0;
+                    g_Minigame.starDashStunType[p] = SD_STUN_NONE;
                 }
             }
         }
@@ -1879,7 +1879,7 @@ void sD_FireBarBurnPlayers(void) {
             if (p == g_Minigame.starDashStarHolderSigned) {
                 continue;
             }
-            if (g_Minigame.starDashStunType[p] != 0) {
+            if (g_Minigame.starDashStunType[p] != SD_STUN_NONE) {
                 continue;
             }
             fielder = &SD_FIELDER(p);
@@ -1895,7 +1895,7 @@ void sD_FireBarBurnPlayers(void) {
                 dist = calculateBallInterceptDistance(&g_Minigame.sD_fireBars[k].start, &g_Minigame.sD_fireBars[k].end, &fielder->pos, NULL);
                 if (dist < sD_fireBarRadii[2] + fielderHitRadius_ByWeight[fielder->Weight] && dist >= 0.0f) {
                     sD_DropCoins(p);
-                    g_Minigame.starDashStunType[p] = 3;
+                    g_Minigame.starDashStunType[p] = SD_STUN_PROTECTED;
                     g_Minigame.sD_stunFrames[p] = 0;
                     fielder_setOnFire(g_Minigame.playerSlots.fielderIndex[p], 2);
                     rumblePlayer(g_Minigame.playerSlots.characterIndex[p], 2);
@@ -2287,7 +2287,7 @@ void sD_AIPickTargetPlayer(u32 target, f32* outX, f32* outZ, u32* outQuadrant) {
         if (i == target) {
             continue;
         }
-        if (g_Minigame.starDashStunType[i] != 0) {
+        if (g_Minigame.starDashStunType[i] != SD_STUN_NONE) {
             continue;
         }
         other = &g_Fielders[g_Minigame.playerSlots.fielderIndex[i]];
