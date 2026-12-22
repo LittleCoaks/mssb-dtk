@@ -1010,8 +1010,8 @@ void processPalaceSingleBoundingBox(s32* idx) {
 }
 
 // .text:0x000D55EC size:0x580 mapped:0x80714680
-// Fills order far to near. The three models of an active tornado keep their places in the list but are
-// drawn tornado parts first to last.
+// Fills order from far to near, objects that are not drawn first. The three models of an active tornado
+// are then put in the order sand, tornado, ring within the places they got.
 void palace_sortObjectsByDepth(Mtx view, struct _StadiumDrawOrder* order) {
     s32 slots[3];
     Vec pos;
