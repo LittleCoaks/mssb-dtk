@@ -3,8 +3,8 @@
 #include "main/system/scene_task_list.h"
 #include "main/text/text.h"
 #include "main/system/system_state.h"
+#include "main/frontend/boot_scenes.h"
 
-extern DrawingSceneStruct* demoOverlayScene;
 
 void endDemo(void) {
     removeGraphicsElementFromScene(demoOverlayScene);

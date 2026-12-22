@@ -23,6 +23,7 @@
 #include "main/text/text.h"
 #include "game/challenge/challenge_state.h"
 #include "main/system/system_state.h"
+#include "main/sound/File_0x80021410.h"
 
 // 0x8004C9FC-0x80052188: the character-select (CSS) translation unit, one unit by
 // its .data/.sdata order (docs/splits.md, 2026-11-21): the former
@@ -31,7 +32,6 @@
 
 MessageBoxState messageBox;
 CharSelectState charSelectStruct;
-extern u8 menuFxVolumes[0x10];
 extern u8 captainCharIDs[12];
 s32 getUIPartColor(void *scene, s32 a, s32 b, s32 c);
 
@@ -393,9 +393,9 @@ void messageBox_setSubstrings(s16 text0, s16 text1, s16 text2, s16 text3) {
 int messageBox_handleInput(u16 input) {
     if (messageBox.state == 4) {
         if (messageBox.cursor == 0) {
-            return 3;
+            return MESSAGE_BOX_INPUT_CLOSED_FIRST;
         }
-        return 4;
+        return MESSAGE_BOX_INPUT_CLOSED_SECOND;
     }
     if (messageBox.state == 2) {
         int quiet;
@@ -415,16 +415,16 @@ int messageBox_handleInput(u16 input) {
                 sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
             }
             if (messageBox.cursor == 0) {
-                return 1;
+                return MESSAGE_BOX_INPUT_PICK_FIRST;
             }
-            return 2;
+            return MESSAGE_BOX_INPUT_PICK_SECOND;
         }
         if (input & INPUT_BUTTON_B) {
             sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
             if (messageBox.cursor == 0) {
                 messageBox.cursor = 1;
             } else {
-                return 2;
+                return MESSAGE_BOX_INPUT_PICK_SECOND;
             }
         } else if ((input & INPUT_BUTTON_LEFT) && messageBox.cursor == 1) {
             messageBox.cursor = 0;
@@ -436,7 +436,7 @@ int messageBox_handleInput(u16 input) {
             }
         }
     }
-    return 0;
+    return MESSAGE_BOX_INPUT_NONE;
 }
 
 void messageBox_forceClosed(void) {
@@ -655,7 +655,6 @@ void messageBox_init(void) {
     currentDrawingItem->func = messageBox_draw;
 }
 
-extern u8 menuFxVolumes[];
 
 void challengeCaptainGrid_setCursor(s32 isCharID, s32 value) {
     s32 values[4];

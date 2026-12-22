@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "main/system/sub.h"
+#include "main/model/character_model.h"
 #include "game/challenge/star_mission_data.h"
 #include "main/system/memory_stack.h"
 #include "static/UnknownHomes_Static.h"
@@ -439,15 +440,15 @@ BOOL isCharacterUnlocked(int charID) {
 
 // Which morph target of the hand model `arm` a fielder shows, or -1 to keep the animation's own.
 // `obj` is a character's model object: _252 charId, _254 its index (fielders are below 9), _25A fieldingArm.
-int getHandMorphTarget(fn_80024C6C_s* obj, int arm) {
+int getHandMorphTarget(CharacterModel* obj, int arm) {
     if (!obj->_274) {
         return -1;
     }
-    if (obj->_254 >= 9) {
+    if (obj->objIndex >= 9) {
         return -1;
     }
-    if (obj->_25A != arm) {
-        switch (obj->_252) {
+    if (obj->fieldingArm != arm) {
+        switch (obj->charId) {
         case CHAR_ID_PETEY:
         case CHAR_ID_GOOMBA:
         case CHAR_ID_PARAGOOMBA:
@@ -463,7 +464,7 @@ int getHandMorphTarget(fn_80024C6C_s* obj, int arm) {
         }
         return 2;
     }
-    switch (obj->_252) {
+    switch (obj->charId) {
     case CHAR_ID_MONTY:
     case CHAR_ID_PETEY:
     case CHAR_ID_GOOMBA:

@@ -116,7 +116,7 @@ extern void releaseAnimObject(int);
 extern void allocToyFieldAnimBanks(void);
 
 extern s16 minigameScoreCaps[];
-extern void clearStatRecord(MiniGrandPrixScoreInput* input);
+extern void initGrandPrixScoreInput(MiniGrandPrixScoreInput* input);
 extern int calcGrandPrixTotal(MiniGrandPrixScoreInput* input);
 
 E(u8, MINI_GAME_ID) minigameSelectMenuGameIDs[8] = {
@@ -3602,7 +3602,7 @@ void minigameGrandPrixNextRound(void) {
 }
 
 void minigameFillGrandPrixScoreInput(MiniGrandPrixScoreInput* input) {
-    clearStatRecord(input);
+    initGrandPrixScoreInput(input);
     if (g_Minigame.grandPrixInd != 0 && g_Minigame.soloPlayerSlot >= 0 && g_Minigame.soloPlayerSlot < 4) {
         u32 i;
         u8 order[4][2];

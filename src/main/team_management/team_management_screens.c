@@ -10,25 +10,17 @@
 #include "game/challenge/star_mission_data.h"
 #include "main/system/sub.h"
 #include "musyx/musyx.h"
+#include "main/sound/File_0x80021410.h"
+#include "main/frontend/game_set_up_step.h"
+#include "main/ui/File_0x80034cec.h"
+#include "main/challenge/challenge_progress.h"
+#include "main/team_management/z_menu.h"
+#include "main/team_management/orderchange.h"
+#include "main/frontend/process_code_update.h"
+#include "main/frontend/cursor_lock.h"
+#include "main/team_management/team_management.h"
 
-extern GameSetUpStep gameSetUpStep;
-extern void makeCursorUnmovable(s32 port);
-extern void makeCursorMovable(s32 port);
-extern void updateCharacterSelectProcessCode(s32 port, u8 process);
-extern BOOL stopUIRecordAtFrame(MenuScene* scene, s32 handle, s32 frame);
-extern s8 lineUpInfoStruct[][9][4];
 extern void teamManagement_showHighChemTeammates(MenuScene* scene, s32 port, s32 selection);
-extern s8 teamManagement_getCursorPosForPosition(u8 team, int position);
-extern s32 determineIfMissionDescriptionIsShown(s32 tracker);
-extern void transferStatsToInMemRoster(u8 team);
-extern void playMenuInputSound(u16 input);
-extern u8 menuFxVolumes[0x10];
-extern void zMenuLoadMainPage(MenuScene* scene, u8 port);
-extern void zMenuLoadStarMovesPage(MenuScene* scene, u8 port);
-extern void zMenuLoadMainPageInGame(MenuScene* scene);
-extern void zMenuLoadStarMovesPageInGame(MenuScene* scene);
-extern BOOL checkUIRecordReachedFrame(MenuScene* scene, int handle, int frame);
-extern void removeGraphicsElementFromScene(DrawingSceneStruct* node);
 
 static inline UIRecord* TEAM_MANAGEMENT_RECORD(MenuScene* scene, s32 handle) {
     return (UIRecord*)graphicsRelatedArray[scene->firstHandle + handle].object;
@@ -40,7 +32,7 @@ static inline BOOL isGraphicsElementDone(MenuScene* scene, s32 handle, s32 frame
     return stopUIRecordAtFrame(scene, handle, frame) != 0 ? TRUE : FALSE;
 }
 
-static inline void countElementDone(MenuScene* scene, s32 handle, s32 frame, s32* completeCount, s32* requiredCount) {
+static inline void countElementDone(MenuScene* scene, int handle, int frame, s32* completeCount, s32* requiredCount) {
     (*requiredCount)++;
     *completeCount += stopUIRecordAtFrame(scene, handle, frame) != 0;
 }
@@ -336,7 +328,7 @@ void battingOrderProcessInputs(MenuScene* scene, s32 port) {
                 s8 position;
                 s32 teamOffset = port * 9;
                 selection = g_TeamManagement.teamManagement_cursorPos[port] - 1;
-                position = lineUpInfoStruct[port][selection][2];
+                position = lineUpInfoStruct[port][selection].fieldingPosition;
                 if (Static_Stats_Tables.charIsStarred[port][selection] != 0) {
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x76, selection + teamOffset)->flags |= UI_FLAG_VISIBLE;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x76, selection + teamOffset)->playMode = UI_PLAY_FORWARD;
@@ -502,7 +494,7 @@ void teamManagementGraphics_fieldingAlignmentScreen(MenuScene* scene) {
             continue;
         }
 
-        position = lineUpInfoStruct[team][player][2];
+        position = lineUpInfoStruct[team][player].fieldingPosition;
         stats = &inMemRoster[team][player];
         overrideUIPartTexture(scene, 0x23 + position, 1, 0x83, stats->stats.CharID);
         TEAM_MANAGEMENT_RECORD_C(scene, 0x11, player)->flags &= ~UI_FLAG_VISIBLE;
@@ -619,7 +611,7 @@ void teamManagement_startEnterRosterInGame(MenuScene* scene, s32 port) {
 
         if (selection != 0) {
             s32 index = selection - 1;
-            s8 lineupPosition = lineUpInfoStruct[port][index][2];
+            s8 lineupPosition = lineUpInfoStruct[port][index].fieldingPosition;
             s32 i;
 
             for (i = 0; i < 9; i++) {
@@ -718,7 +710,7 @@ void teamManagementGraphics_fieldingAlignmentInfo(MenuScene* scene) {
         for (player = 0; player < 9; player++) {
             BOOL isSuperstar;
 
-            overrideUIPartTexture(scene, 0x10A + lineUpInfoStruct[team][player][2] + team * 9, 1, 0x83, inMemRoster[team][player].stats.CharID);
+            overrideUIPartTexture(scene, 0x10A + lineUpInfoStruct[team][player].fieldingPosition + team * 9, 1, 0x83, inMemRoster[team][player].stats.CharID);
             TEAM_MANAGEMENT_RECORD_C(scene, 0xE6, player + team * 9)->flags &= ~UI_FLAG_VISIBLE;
 
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
@@ -728,17 +720,17 @@ void teamManagementGraphics_fieldingAlignmentInfo(MenuScene* scene) {
             }
 
             if ((u8)isSuperstar != 0) {
-                TEAM_MANAGEMENT_RECORD_C(scene, 0x140, lineUpInfoStruct[team][player][2] + team * 9)->playMode = UI_PLAY_FORWARD;
-                TEAM_MANAGEMENT_RECORD_C(scene, 0x152, lineUpInfoStruct[team][player][2] + team * 9)->flags |= UI_FLAG_VISIBLE;
-                TEAM_MANAGEMENT_RECORD_C(scene, 0x152, lineUpInfoStruct[team][player][2] + team * 9)->frame = 0;
-                TEAM_MANAGEMENT_RECORD_C(scene, 0x152, lineUpInfoStruct[team][player][2] + team * 9)->playMode = UI_PLAY_FORWARD;
+                TEAM_MANAGEMENT_RECORD_C(scene, 0x140, lineUpInfoStruct[team][player].fieldingPosition + team * 9)->playMode = UI_PLAY_FORWARD;
+                TEAM_MANAGEMENT_RECORD_C(scene, 0x152, lineUpInfoStruct[team][player].fieldingPosition + team * 9)->flags |= UI_FLAG_VISIBLE;
+                TEAM_MANAGEMENT_RECORD_C(scene, 0x152, lineUpInfoStruct[team][player].fieldingPosition + team * 9)->frame = 0;
+                TEAM_MANAGEMENT_RECORD_C(scene, 0x152, lineUpInfoStruct[team][player].fieldingPosition + team * 9)->playMode = UI_PLAY_FORWARD;
             } else if (superstarUnlocked[inMemRoster[team][player].stats.CharID] != 0) {
-                TEAM_MANAGEMENT_RECORD_C(scene, 0x140, lineUpInfoStruct[team][player][2] + team * 9)->playMode = UI_PLAY_FORWARD;
-                TEAM_MANAGEMENT_RECORD_C(scene, 0x152, lineUpInfoStruct[team][player][2] + team * 9)->flags |= UI_FLAG_VISIBLE;
-                TEAM_MANAGEMENT_RECORD_C(scene, 0x152, lineUpInfoStruct[team][player][2] + team * 9)->frame = 0;
-                TEAM_MANAGEMENT_RECORD_C(scene, 0x152, lineUpInfoStruct[team][player][2] + team * 9)->playMode = UI_PLAY_STOP;
+                TEAM_MANAGEMENT_RECORD_C(scene, 0x140, lineUpInfoStruct[team][player].fieldingPosition + team * 9)->playMode = UI_PLAY_FORWARD;
+                TEAM_MANAGEMENT_RECORD_C(scene, 0x152, lineUpInfoStruct[team][player].fieldingPosition + team * 9)->flags |= UI_FLAG_VISIBLE;
+                TEAM_MANAGEMENT_RECORD_C(scene, 0x152, lineUpInfoStruct[team][player].fieldingPosition + team * 9)->frame = 0;
+                TEAM_MANAGEMENT_RECORD_C(scene, 0x152, lineUpInfoStruct[team][player].fieldingPosition + team * 9)->playMode = UI_PLAY_STOP;
             } else {
-                TEAM_MANAGEMENT_RECORD_C(scene, 0x152, lineUpInfoStruct[team][player][2] + team * 9)->flags &= ~UI_FLAG_VISIBLE;
+                TEAM_MANAGEMENT_RECORD_C(scene, 0x152, lineUpInfoStruct[team][player].fieldingPosition + team * 9)->flags &= ~UI_FLAG_VISIBLE;
             }
 
             TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, player + team * 9)->flags &= ~UI_FLAG_VISIBLE;
@@ -855,10 +847,10 @@ void teamManagement_showHighChemTeammates(MenuScene* scene, s32 port, s32 select
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x64, rosterIndex + (port * 9))->elementIndex = 0x2B;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x64, rosterIndex + (port * 9))->playMode = UI_PLAY_FORWARD;
                 } else {
-                    TEAM_MANAGEMENT_RECORD_C(scene, 0x35, lineUpInfoStruct[port][rosterIndex][2])->flags |= UI_FLAG_VISIBLE;
-                    TEAM_MANAGEMENT_RECORD_C(scene, 0x35, lineUpInfoStruct[port][rosterIndex][2])->elementIndex = 0x2B;
-                    TEAM_MANAGEMENT_RECORD_C(scene, 0x35, lineUpInfoStruct[port][rosterIndex][2])->frame = 0;
-                    TEAM_MANAGEMENT_RECORD_C(scene, 0x35, lineUpInfoStruct[port][rosterIndex][2])->playMode = UI_PLAY_FORWARD;
+                    TEAM_MANAGEMENT_RECORD_C(scene, 0x35, lineUpInfoStruct[port][rosterIndex].fieldingPosition)->flags |= UI_FLAG_VISIBLE;
+                    TEAM_MANAGEMENT_RECORD_C(scene, 0x35, lineUpInfoStruct[port][rosterIndex].fieldingPosition)->elementIndex = 0x2B;
+                    TEAM_MANAGEMENT_RECORD_C(scene, 0x35, lineUpInfoStruct[port][rosterIndex].fieldingPosition)->frame = 0;
+                    TEAM_MANAGEMENT_RECORD_C(scene, 0x35, lineUpInfoStruct[port][rosterIndex].fieldingPosition)->playMode = UI_PLAY_FORWARD;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x6C, rosterIndex)->flags |= UI_FLAG_VISIBLE;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x6C, rosterIndex)->frame = 0;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x6C, rosterIndex)->playMode = UI_PLAY_FORWARD;
@@ -868,15 +860,15 @@ void teamManagement_showHighChemTeammates(MenuScene* scene, s32 port, s32 select
                 }
             } else {
                 if (g_d_GameSettings._06 != 2) {
-                    TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, lineUpInfoStruct[port][rosterIndex][2] + (port * 9))->flags |= UI_FLAG_VISIBLE;
-                    TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, lineUpInfoStruct[port][rosterIndex][2] + (port * 9))->elementIndex = 0x2B;
-                    TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, lineUpInfoStruct[port][rosterIndex][2] + (port * 9))->frame = 0;
-                    TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, lineUpInfoStruct[port][rosterIndex][2] + (port * 9))->playMode = UI_PLAY_FORWARD;
+                    TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, lineUpInfoStruct[port][rosterIndex].fieldingPosition + (port * 9))->flags |= UI_FLAG_VISIBLE;
+                    TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, lineUpInfoStruct[port][rosterIndex].fieldingPosition + (port * 9))->elementIndex = 0x2B;
+                    TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, lineUpInfoStruct[port][rosterIndex].fieldingPosition + (port * 9))->frame = 0;
+                    TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, lineUpInfoStruct[port][rosterIndex].fieldingPosition + (port * 9))->playMode = UI_PLAY_FORWARD;
                 } else {
-                    TEAM_MANAGEMENT_RECORD_C(scene, 0x35, lineUpInfoStruct[port][rosterIndex][2])->flags |= UI_FLAG_VISIBLE;
-                    TEAM_MANAGEMENT_RECORD_C(scene, 0x35, lineUpInfoStruct[port][rosterIndex][2])->elementIndex = 0x2B;
-                    TEAM_MANAGEMENT_RECORD_C(scene, 0x35, lineUpInfoStruct[port][rosterIndex][2])->frame = 0;
-                    TEAM_MANAGEMENT_RECORD_C(scene, 0x35, lineUpInfoStruct[port][rosterIndex][2])->playMode = UI_PLAY_FORWARD;
+                    TEAM_MANAGEMENT_RECORD_C(scene, 0x35, lineUpInfoStruct[port][rosterIndex].fieldingPosition)->flags |= UI_FLAG_VISIBLE;
+                    TEAM_MANAGEMENT_RECORD_C(scene, 0x35, lineUpInfoStruct[port][rosterIndex].fieldingPosition)->elementIndex = 0x2B;
+                    TEAM_MANAGEMENT_RECORD_C(scene, 0x35, lineUpInfoStruct[port][rosterIndex].fieldingPosition)->frame = 0;
+                    TEAM_MANAGEMENT_RECORD_C(scene, 0x35, lineUpInfoStruct[port][rosterIndex].fieldingPosition)->playMode = UI_PLAY_FORWARD;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x6C, rosterIndex)->flags |= UI_FLAG_VISIBLE;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x6C, rosterIndex)->frame = 0;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x6C, rosterIndex)->playMode = UI_PLAY_FORWARD;
@@ -909,8 +901,8 @@ void teamManagement_animateSwap(MenuScene* scene, s32 port) {
     }
     swapSelection = g_TeamManagement.charSelectedToBeSwappedSlot[port];
     selection = g_TeamManagement.teamManagement_cursorPos[port] - 1;
-    position = lineUpInfoStruct[port][selection][2];
-    swapPosition = lineUpInfoStruct[port][swapSelection][2];
+    position = lineUpInfoStruct[port][selection].fieldingPosition;
+    swapPosition = lineUpInfoStruct[port][swapSelection].fieldingPosition;
 
     if (g_TeamManagement.rosterView[port] == ROSTER_VIEW_BATTING_ORDER) {
         if (selection != swapSelection) {
@@ -972,7 +964,7 @@ void teamManagement_animateSwap(MenuScene* scene, s32 port) {
             TEAM_MANAGEMENT_RECORD_C(scene, 0xF8, swapPosition + (port * 9))->playMode = UI_PLAY_FORWARD;
             for (player = 0; player < 9; player++) {
                 stanceOrMode = g_d_GameSettings.GameModeSelected;
-                lineupPosition = lineUpInfoStruct[port][player][2];
+                lineupPosition = lineUpInfoStruct[port][player].fieldingPosition;
                 if (stanceOrMode == GAME_TYPE_CHALLENGE) {
                     isSuperstar = g_Challenge.charIsSuperstar[inMemRoster[port][player].stats.CharID];
                 } else {
@@ -1009,7 +1001,7 @@ void teamManagement_animateSwap(MenuScene* scene, s32 port) {
             TEAM_MANAGEMENT_RECORD_C(scene, 0x23, swapPosition)->playMode = UI_PLAY_FORWARD;
             TEAM_MANAGEMENT_RECORD_C(scene, 0x1A, swapPosition)->playMode = UI_PLAY_FORWARD;
             for (player = 0; player < 9; player++) {
-                lineupPosition = lineUpInfoStruct[port][player][2];
+                lineupPosition = lineUpInfoStruct[port][player].fieldingPosition;
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                     isSuperstar = g_Challenge.charIsSuperstar[inMemRoster[port][player].stats.CharID];
                 } else {
@@ -1055,7 +1047,7 @@ void teamManagement_animateSwap(MenuScene* scene, s32 port) {
             TEAM_MANAGEMENT_RECORD_C(scene, 0x35, swapPosition)->playMode = UI_PLAY_FORWARD;
         }
         teamManagement_showHighChemTeammates(scene, port, swapSelection);
-        g_TeamManagement.teamManagement_cursorPos[port] = teamManagement_getCursorPosForPosition((u8)port, lineUpInfoStruct[port][swapSelection][2]);
+        g_TeamManagement.teamManagement_cursorPos[port] = teamManagement_getCursorPosForPosition((u8)port, lineUpInfoStruct[port][swapSelection].fieldingPosition);
     }
     g_TeamManagement.charSelectedToBeSwappedSlot[port] = (u8)CHAR_ID_NONE;
     gameSetUpStep.currentCharacterSelectProcess[port] = 0;
@@ -1103,7 +1095,7 @@ void teamManagement_animateCursorMove(MenuScene* scene, s32 port) {
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x40, swapSelection + port * 9)->playMode = UI_PLAY_FORWARD;
             }
         } else {
-            position = lineUpInfoStruct[port][selection][2];
+            position = lineUpInfoStruct[port][selection].fieldingPosition;
             for (i = 0; i < 9; i++) {
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x75, i)->flags &= ~UI_FLAG_VISIBLE;
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x35, i)->flags &= ~UI_FLAG_VISIBLE;
@@ -1132,9 +1124,9 @@ void teamManagement_animateCursorMove(MenuScene* scene, s32 port) {
             }
         }
     } else {
-        position = lineUpInfoStruct[port][selection][2];
-        previousPosition = lineUpInfoStruct[port][previousSelection][2];
-        swapPosition = lineUpInfoStruct[port][swapSelection][2];
+        position = lineUpInfoStruct[port][selection].fieldingPosition;
+        previousPosition = lineUpInfoStruct[port][previousSelection].fieldingPosition;
+        swapPosition = lineUpInfoStruct[port][swapSelection].fieldingPosition;
         if (g_d_GameSettings._06 != 2) {
             TEAM_MANAGEMENT_RECORD_C(scene, 0x10A, position + port * 9)->playMode = UI_PLAY_FORWARD;
             TEAM_MANAGEMENT_RECORD_C(scene, 0xF8, position + port * 9)->playMode = UI_PLAY_FORWARD;
@@ -1197,7 +1189,7 @@ void teamManagement_updateCursorMove(MenuScene* scene, s32 port) {
     } else if (g_TeamManagement.charSelectedToBeSwapped[port] != 0) {
         if (isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
             u8 selection = g_TeamManagement.charSelectedToBeSwappedSlot[port];
-            s8 position = lineUpInfoStruct[port][g_TeamManagement.charSelectedToBeSwappedSlot[port]][2];
+            s8 position = lineUpInfoStruct[port][g_TeamManagement.charSelectedToBeSwappedSlot[port]].fieldingPosition;
 
             if (g_TeamManagement.rosterView[port] == ROSTER_VIEW_BATTING_ORDER) {
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x1C, selection + port * 9)->frame = 0x000A0000;
@@ -1231,7 +1223,7 @@ void teamManagement_startEnterRoster(MenuScene* scene, s32 port) {
 
         if (selection != 0) {
             s32 index = selection - 1;
-            s8 lineupPosition = lineUpInfoStruct[port][index][2];
+            s8 lineupPosition = lineUpInfoStruct[port][index].fieldingPosition;
 
             for (i = 0; i < 9; i++) {
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x64, i + port * 9)->flags &= ~UI_FLAG_VISIBLE;
@@ -1280,10 +1272,10 @@ void teamManagement_startRosterViewChange(MenuScene* scene, s32 port) {
     }
 
     selection = (s8)(g_TeamManagement.teamManagement_cursorPos[port] - 1);
-    selectedPosition = lineUpInfoStruct[port][selection][2];
+    selectedPosition = lineUpInfoStruct[port][selection].fieldingPosition;
     if (g_TeamManagement.charSelectedToBeSwappedSlot[port] != (u8)CHAR_ID_NONE) {
         swapSelection = g_TeamManagement.charSelectedToBeSwappedSlot[port];
-        swapPosition = lineUpInfoStruct[port][swapSelection][2];
+        swapPosition = lineUpInfoStruct[port][swapSelection].fieldingPosition;
     }
 
     switch (g_TeamManagement.rosterView[port]) {
@@ -1678,7 +1670,7 @@ static inline void teamManagementCursorToConfirm(MenuScene* scene, s32 port) {
     if (isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
         if ((s8)g_TeamManagement.teamManagement_cursorPos[port] == 0) {
             previousSelection = g_TeamManagement.teamManagement_prevCursorPos[port] - 1;
-            position = lineUpInfoStruct[port][previousSelection][2];
+            position = lineUpInfoStruct[port][previousSelection].fieldingPosition;
             switch (g_TeamManagement.rosterView[port]) {
             case ROSTER_VIEW_BATTING_ORDER:
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x40, previousSelection + port * 9)->playMode = UI_PLAY_BACKWARD;
@@ -1727,7 +1719,7 @@ static inline void teamManagementCursorToConfirmAlt(MenuScene* scene, s32 port) 
             }
             break;
         case ROSTER_VIEW_DEFENSIVE_ALIGNMENT:
-            position = lineUpInfoStruct[port][g_TeamManagement.teamManagement_prevCursorPos[port] - 1][2];
+            position = lineUpInfoStruct[port][g_TeamManagement.teamManagement_prevCursorPos[port] - 1].fieldingPosition;
             TEAM_MANAGEMENT_RECORD_C(scene, 0x23, position)->playMode = UI_PLAY_BACKWARD;
             TEAM_MANAGEMENT_RECORD_C(scene, 0x1A, position)->playMode = UI_PLAY_BACKWARD;
             TEAM_MANAGEMENT_RECORD_C(scene, 0x11, position)->flags &= ~UI_FLAG_VISIBLE;
@@ -1917,8 +1909,8 @@ static inline void teamManagementCancelSwap(MenuScene* scene, s32 port) {
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x40, previousSelection + port * 9)->playMode = UI_PLAY_BACKWARD;
             }
         } else {
-            position = lineUpInfoStruct[port][selection][2];
-            swapPosition = lineUpInfoStruct[port][previousSelection][2];
+            position = lineUpInfoStruct[port][selection].fieldingPosition;
+            swapPosition = lineUpInfoStruct[port][previousSelection].fieldingPosition;
             if (g_d_GameSettings._06 != 2) {
                 if (previousSelection != CHAR_ID_NONE && swapPosition != position) {
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x10A, swapPosition + port * 9)->playMode = UI_PLAY_BACKWARD;

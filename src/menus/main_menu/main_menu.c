@@ -714,7 +714,7 @@ void mainMenu_resetSceneFlags(void) {
     Static_Stats_Tables._4744[0x12] = 0;
     Static_Stats_Tables._4744[0x10] = 0;
     Static_Stats_Tables._4744[0x11] = 3;
-    Static_Stats_Tables.menuMusicStopped = 0;
+    Static_Stats_Tables.menuMusicStopRequested = 0;
 }
 
 // .text:0x00001C34 size:0xF4 mapped:0x80640CC8

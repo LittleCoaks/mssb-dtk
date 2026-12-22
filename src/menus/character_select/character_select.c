@@ -56,12 +56,12 @@ extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[];
 extern E(u8, CHAR_ID) characterIconsOnCSS[];
 extern GameSetUpStep gameSetUpStep;
 extern u8 lbl_803CBD24[];
-extern u8 aiDifficultyByCursor[];
+extern u8 aiDifficultyOptions[];
 
 extern E(s16, CHAR_ID) variantPairs[][5];
 extern SceneChangeState sceneTransition;
 
-extern E(u8, CHAR_ID) randomTeammateCharIDs[10];
+extern E(u8, CHAR_ID) marioOpponentCharIDs[10];
 extern u8 unlockableCharacter_noDupeNoGapCharID[0x8];
 extern menuControlStruct *menuControlVariables;
 extern u8 menuFxVolumes[0x10];
@@ -2270,7 +2270,7 @@ void css_moveDifficultyCursor(void) {
         updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CANCEL);
         cursorSndFx(PAD_BUTTON_B);
     } else if (g_PadInput[port].trg & PAD_BUTTON_A) {
-        inningSetting.aiDifficulty = aiDifficultyByCursor[oldCursor];
+        inningSetting.aiDifficulty = aiDifficultyOptions[oldCursor];
         updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CONFIRM);
         cssWork.cpuDifficultyStep = 2;
         cssWork.cpuDifficultyMenuOpened = 0;
@@ -2708,7 +2708,7 @@ void css_loadMarioOpponentRoster(void) {
                 s32 earlier;
 
                 found = FALSE;
-                picked = randomTeammateCharIDs[(s16)randRangeInclusive(0, 9)];
+                picked = marioOpponentCharIDs[(s16)randRangeInclusive(0, 9)];
                 for (earlier = 0; earlier < i; earlier++) {
                     if (cursorPositions.roster.rosterCharID[1][earlier] == picked) {
                         found = TRUE;

@@ -34,7 +34,7 @@ void menuMusicTask(void) {
 }
 
 void resetMenuMusic(void) {
-    Static_Stats_Tables.menuMusicStopped = 0;
+    Static_Stats_Tables.menuMusicStopRequested = 0;
     menuMusic.handle = 0;
     menuMusic.stopping = 0;
     menuMusic.playing = 0;
@@ -42,7 +42,7 @@ void resetMenuMusic(void) {
 
 void stopMenuMusic(void) {
     menuMusic.stopping = 1;
-    Static_Stats_Tables.menuMusicStopped = 1;
+    Static_Stats_Tables.menuMusicStopRequested = 1;
 }
 
 void startMenuMusic(void) {

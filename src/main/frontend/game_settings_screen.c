@@ -3,7 +3,6 @@
 #include "main/system/scene_task_list.h"
 #include "menus/system/yd_step.h"
 
-extern menuControlStruct* menuControlVariables;
 
 void gameSettingsScreen(void) {
     switch (menuControlVariables->currentState) {

@@ -168,7 +168,7 @@ void saveSelect_update(void) {
         break;
     case SAVE_SELECT_OPEN:
         saveSelect_insertSceneTasks();
-        g_MatchInfo.menuBackgroundChanged = 1;
+        g_MatchInfo.menuBackgroundChangeRequested = 1;
         g_MatchInfo.prevMenuBackground = g_MatchInfo.menuBackground;
         g_MatchInfo.menuBackground = 0;
         saveSelectWork.anim = SAVE_SELECT_ANIM_OPEN;

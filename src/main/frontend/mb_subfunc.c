@@ -11,12 +11,13 @@
 #include "main/file/dvd_cancel.h"
 #include "main/text/text.h"
 #include "main/file/assets.h"
+#include "main/sound/File_0x80021308.h"
+#include "main/sound/jukebox.h"
+#include "main/team_management/team_management.h"
 
-extern u8 lineUpInfoStruct[2][9][4];
 extern u8 streamVolumes[][2];
-extern u8 jukeboxWork[][0x50];
 
-static u8 unqueuedStreamTracks[16][0x50];
+static JukeboxTrack unqueuedStreamTracks[16];
 CursorPositions_s cursorPositions;
 
 /* .sbss, declared from the highest address down. */
@@ -30,14 +31,10 @@ u16 lbl_803CBD1A;
 u8 streamFadeOutFrame;
 u8 streamFadeOutActive;
 
-extern void jukeboxRemoveTrack(void* stream);
-extern u16 jukeboxGetVolume(void);
-extern void jukeboxSetVolume(u32 left, u32 right);
-extern void jukeboxSetMode(u32 mode);
-extern void jukeboxQueueTrackUnchecked(StreamDescriptor* desc, void* work, u32 arg2, u32 arg3);
 extern void relocateTextBank(TextBank* bank);
 
-u8 aiDifficultyByCursor[3] = { 3, 2, 1 };
+// aiDifficulty for each option of the difficulty menu, top to bottom.
+u8 aiDifficultyOptions[3] = { 3, 2, 1 };
 
 u8 mainCharArray[33] = {
     CHAR_ID_MARIO, CHAR_ID_LUIGI, CHAR_ID_DK, CHAR_ID_DIDDY,
@@ -88,7 +85,7 @@ u8 captainIDMappings[12] = {
     CHAR_ID_DK, CHAR_ID_DIDDY, CHAR_ID_BOWSER, CHAR_ID_BOWSERJR,
 };
 
-s16 variantPairs[][5] = {
+E(s16, CHAR_ID) variantPairs[9][5] = {
     { CHAR_ID_KOOPA_GREEN, CHAR_ID_KOOPA_RED, CHAR_ID_NONE, CHAR_ID_NONE, CHAR_ID_NONE },
     { CHAR_ID_TOAD_RED, CHAR_ID_TOAD_BLUE, CHAR_ID_TOAD_YELLOW, CHAR_ID_TOAD_GREEN, CHAR_ID_TOAD_PURPLE },
     { CHAR_ID_PARATROOPA_RED, CHAR_ID_PARATROOPA_GREEN, CHAR_ID_NONE, CHAR_ID_NONE, CHAR_ID_NONE },
@@ -127,7 +124,7 @@ static u16 teamLogoCharacterSets[24][4] = {
     { CHAR_ID_DIDDY, CHAR_ID_DIXIE, CHAR_ID_BABYMARIO, CHAR_ID_BABYLUIGI },
 };
 
-u8 recruitVariantGroups[10][5] = {
+E(s8, CHAR_ID) recruitVariantGroups[10][5] = {
     { CHAR_ID_PIANTA_BLUE, CHAR_ID_PIANTA_RED, CHAR_ID_PIANTA_YELLOW, CHAR_ID_NONE, CHAR_ID_NONE },
     { CHAR_ID_NOKI_BLUE, CHAR_ID_NOKI_RED, CHAR_ID_NOKI_GREEN, CHAR_ID_NONE, CHAR_ID_NONE },
     { CHAR_ID_TOAD_RED, CHAR_ID_TOAD_BLUE, CHAR_ID_TOAD_YELLOW, CHAR_ID_TOAD_GREEN, CHAR_ID_TOAD_PURPLE },
@@ -146,7 +143,8 @@ E(u8, CHARACTER_CLASS) captainFavoredClasses[12] = {
     CHARACTER_CLASS_POWER, CHARACTER_CLASS_SPEED, CHARACTER_CLASS_POWER, CHARACTER_CLASS_POWER,
 };
 
-E(u8, CHAR_ID) randomTeammateCharIDs[10] = {
+// css_loadMarioOpponentRoster picks the computer team from these.
+E(u8, CHAR_ID) marioOpponentCharIDs[10] = {
     CHAR_ID_LUIGI, CHAR_ID_DK, CHAR_ID_DIDDY,
     CHAR_ID_PEACH, CHAR_ID_DAISY, CHAR_ID_YOSHI,
     CHAR_ID_WARIO, CHAR_ID_WALUIGI, CHAR_ID_BIRDO, CHAR_ID_MARIO,
@@ -154,7 +152,8 @@ E(u8, CHAR_ID) randomTeammateCharIDs[10] = {
 
 u32 testTextFileDescriptor[4] = { ASSET_TEXT_TEST };
 
-u8 battingOrderPriorityPositions[2][4][5] = {
+// Five choices per character class, best first: [0] batting order slots, [1] fielding positions.
+u8 classPreferredLineupSpots[2][4][5] = {
     {
         { 0x02, 0x05, 0x04, 0x03, 0x08 },
         { 0x03, 0x04, 0x05, 0x02, 0x06 },
@@ -169,7 +168,6 @@ u8 battingOrderPriorityPositions[2][4][5] = {
     },
 };
 
-extern void pushSoundGroup(s32 id, void* block);
 
 void pushTitleSoundGroup(void) {
     pushSoundGroup(0x35, audioFileDescriptors.files[0x2F]);
@@ -420,8 +418,8 @@ void setupChallengeTeams(void) {
         assignBattingOrder(1);
         for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
             g_Challenge.savedLineup[slot].charID = inMemRoster[0][slot].stats.CharID;
-            g_Challenge.savedLineup[slot].battingOrder = lineUpInfoStruct[0][slot][1];
-            g_Challenge.savedLineup[slot].fieldingPosition = lineUpInfoStruct[0][slot][2];
+            g_Challenge.savedLineup[slot].battingOrder = lineUpInfoStruct[0][slot].battingOrder;
+            g_Challenge.savedLineup[slot].fieldingPosition = lineUpInfoStruct[0][slot].fieldingPosition;
             g_Challenge.savedLineup[slot].handedness = inMemRoster[0][slot].stats.BattingStance + inMemRoster[0][slot].stats.FieldingArm * 2;
         }
     } else {
@@ -455,9 +453,9 @@ void setupChallengeTeams(void) {
                 copyCharacterStats(&inMemRoster[team][slot], &Static_Stats_Tables.characterStats[statRow][statCol]);
                 if (team == 0) {
                     handedness = g_Challenge.savedLineup[slot].handedness;
-                    lineUpInfoStruct[team][slot][0] = slot;
-                    lineUpInfoStruct[team][slot][1] = g_Challenge.savedLineup[slot].battingOrder;
-                    lineUpInfoStruct[team][slot][2] = g_Challenge.savedLineup[slot].fieldingPosition;
+                    lineUpInfoStruct[team][slot].rosterSlot = slot;
+                    lineUpInfoStruct[team][slot].battingOrder = g_Challenge.savedLineup[slot].battingOrder;
+                    lineUpInfoStruct[team][slot].fieldingPosition = g_Challenge.savedLineup[slot].signedFieldingPosition;
                     inMemRoster[team][slot].stats.FieldingArm = handedness / 2U;
                     inMemRoster[team][slot].stats.BattingStance = handedness % 2;
                 }
@@ -490,7 +488,7 @@ void playStream(u8 streamId) {
         } else {
             jukeboxSetMode(2);
         }
-        jukeboxQueueTrackUnchecked(&streamDescriptors[id], jukeboxWork[id], 0, 0);
+        jukeboxQueueTrackUnchecked((char**)&streamDescriptors[id], &jukeboxWork[id], 0, NULL);
         jukeboxCmd(4);
         jukeboxCmd(1);
     }
@@ -500,12 +498,12 @@ void stopMenuStream(u8 index) {
     if (audioFileDescriptors.enableMusic) {
         jukeboxCmd(3);
         // Likely a bug: nothing in this unit queues a track from this array.
-        jukeboxRemoveTrack(unqueuedStreamTracks[index]);
+        jukeboxRemoveTrack(&unqueuedStreamTracks[index]);
     }
 }
 
-BOOL fadeOutStream(u32 frames, u32 target) {
-    u32 volume = (u8)(jukeboxGetVolume() >> 8);
+BOOL fadeOutStream(u32 frames, u8 target) {
+    u8 volume = jukeboxGetVolume() >> 8;
 
     if (streamFadeOutActive == 0) {
         streamFadeOutRate = volume / (frames / 60);
@@ -518,7 +516,7 @@ BOOL fadeOutStream(u32 frames, u32 target) {
         volume--;
         streamFadeOutFrame = 0;
     }
-    if ((u8)volume <= (u8)target || frames == 1) {
+    if (volume <= target || frames == 1) {
         streamFadeOutFrame = 0;
         lbl_803CBD1A = 0;
         streamFadeOutRate = 0;
@@ -530,16 +528,16 @@ BOOL fadeOutStream(u32 frames, u32 target) {
     return TRUE;
 }
 
-BOOL fadeInStream(u32 frames, u32 target) {
+BOOL fadeInStream(u32 frames, u8 target) {
     u8 volume = jukeboxGetVolume() >> 8;
 
     streamFadeInVolume = volume;
-    if (volume >= (u8)target) {
+    if (volume >= target) {
         streamFadeInVolume = target;
         return FALSE;
     }
     if (streamFadeInActive == 0) {
-        streamFadeInRate = (u8)target / (frames / 60);
+        streamFadeInRate = target / (frames / 60);
         if (streamFadeInRate > 60) {
             streamFadeInRate = 60;
         }
@@ -549,7 +547,7 @@ BOOL fadeInStream(u32 frames, u32 target) {
         streamFadeInFrame = 0;
         streamFadeInVolume++;
     }
-    if (streamFadeInVolume >= (u8)target) {
+    if (streamFadeInVolume >= target) {
         streamFadeInFrame = 0;
         streamFadeInRate = 0;
         streamFadeInActive = 0;
@@ -636,7 +634,7 @@ void draftRandomDemoTeam(u8 team) {
             Static_Stats_Tables.characterStats[pick / 9][pick % 9].chemistryByCharacter[captain];
     }
     for (slot = 0; slot < 9; slot++) {
-        lineUpInfoStruct[team][slot][0] = lineUpInfoStruct[team][slot][1] = lineUpInfoStruct[team][slot][2] = slot;
+        lineUpInfoStruct[team][slot].rosterSlot = lineUpInfoStruct[team][slot].battingOrder = lineUpInfoStruct[team][slot].fieldingPosition = slot;
     }
     calcStartingChemStars(team);
 }
@@ -989,7 +987,7 @@ void assignBattingOrder(u8 team) {
         ids[i] = inMemRoster[team][i].stats.CharID;
         positions[i] = cursorPositions.roster.positionSwapMapping[team][i];
     }
-    order[battingOrderPriorityPositions[0][inMemRoster[team][0].stats.CharacterClass][0]] = inMemRoster[team][0].stats.CharID;
+    order[classPreferredLineupSpots[0][inMemRoster[team][0].stats.CharacterClass][0]] = inMemRoster[team][0].stats.CharID;
     count = 0;
     for (j = 1; j < 9; j++) {
         for (k = 0; k < 12; k++) {
@@ -1004,7 +1002,7 @@ void assignBattingOrder(u8 team) {
             statCol = captains[0] % 9;
             charClass = Static_Stats_Tables.characterStats[statRow][statCol].stats.CharacterClass;
             for (k = 0; k < 5; k++) {
-                position = battingOrderPriorityPositions[0][charClass][k];
+                position = classPreferredLineupSpots[0][charClass][k];
                 if (order[position] == CHAR_ID_NONE) {
                     order[position] = captains[0];
                     break;
@@ -1055,7 +1053,7 @@ void assignBattingOrder(u8 team) {
                 statCol = captains[j] % 9;
                 charClass = Static_Stats_Tables.characterStats[statRow][statCol].stats.CharacterClass;
                 for (k = 0; k < 5; k++) {
-                    position = battingOrderPriorityPositions[0][charClass][k];
+                    position = classPreferredLineupSpots[0][charClass][k];
                     if (order[position] == CHAR_ID_NONE) {
                         order[position] = captains[j];
                         break;
@@ -1117,7 +1115,7 @@ void assignBattingOrder(u8 team) {
         }
         charClass = Static_Stats_Tables.characterStats[others[j] / 9][others[j] % 9].stats.CharacterClass;
         for (k = 0; k < 5; k++) {
-            position = battingOrderPriorityPositions[0][charClass][k];
+            position = classPreferredLineupSpots[0][charClass][k];
             if (order[position] == CHAR_ID_NONE) {
                 order[position] = others[j];
                 break;
@@ -1133,15 +1131,15 @@ void assignBattingOrder(u8 team) {
     for (j = 0; j < 9; j++) {
         copyCharacterStats(&inMemRoster[team][j], &Static_Stats_Tables.characterStats[order[j] / 9][order[j] % 9]);
         sortHighChemTeammates(team, inMemRoster[team]);
-        lineUpInfoStruct[team][j][0] = j;
-        lineUpInfoStruct[team][j][1] = j;
+        lineUpInfoStruct[team][j].rosterSlot = j;
+        lineUpInfoStruct[team][j].battingOrder = j;
         for (k = 0; k < 9; k++) {
             if (order[j] == ids[k] && ids[k] != CHAR_ID_NONE) {
                 ids[k] = CHAR_ID_NONE;
                 break;
             }
         }
-        lineUpInfoStruct[team][j][2] = positions[k];
+        lineUpInfoStruct[team][j].fieldingPosition = positions[k];
     }
 }
 
@@ -1201,7 +1199,7 @@ void assignFieldingPositions(u8 team) {
             statCol = captains[0] % 9;
             charClass = Static_Stats_Tables.characterStats[statRow][statCol].stats.CharacterClass;
             for (j = 0; j < 5; j++) {
-                position = battingOrderPriorityPositions[1][charClass][j];
+                position = classPreferredLineupSpots[1][charClass][j];
                 for (m = 0; m < 9; m++) {
                     if (positions[m] == position) {
                         break;
@@ -1275,7 +1273,7 @@ void assignFieldingPositions(u8 team) {
                 statCol = captains[j] % 9;
                 charClass = Static_Stats_Tables.characterStats[statRow][statCol].stats.CharacterClass;
                 for (k = 0; k < 5; k++) {
-                    position = battingOrderPriorityPositions[1][charClass][k];
+                    position = classPreferredLineupSpots[1][charClass][k];
                     for (m = 0; m < 9; m++) {
                         if (positions[m] == position) {
                             break;
@@ -1361,7 +1359,7 @@ void assignFieldingPositions(u8 team) {
         }
         charClass = Static_Stats_Tables.characterStats[others[j] / 9][others[j] % 9].stats.CharacterClass;
         for (k = 0; k < 5; k++) {
-            position = battingOrderPriorityPositions[1][charClass][k];
+            position = classPreferredLineupSpots[1][charClass][k];
             for (m = 0; m < 9; m++) {
                 if (positions[m] == position) {
                     break;
@@ -1404,7 +1402,7 @@ void assignFieldingPositions(u8 team) {
 void setDemoMatchSettings(void) {
     g_d_GameSettings.home_AwaySetting = randRangeInclusive(0, 1);
     inningSetting.inningCount = 3;
-    inningSetting.aiDifficulty = aiDifficultyByCursor[0];
+    inningSetting.aiDifficulty = aiDifficultyOptions[0];
 }
 
 void setPortOfEachPlayer(void) {

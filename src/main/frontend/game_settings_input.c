@@ -10,14 +10,12 @@
 #include "static/UnknownHomes_Static.h"
 #include "musyx/musyx.h"
 #include "main/frontend/menu_header.h"
+#include "main/frontend/game_set_up_step.h"
+#include "main/frontend/menu_numbers.h"
 
 /* Byte view of gameSettings, whose fields past 0x33 are not yet named. */
 
-extern GameSetUpStep gameSetUpStep;
 u32 lbl_803CBCF0;
-extern MenuNumber menuNumber;
-extern u8 menuFxVolumes[];
-extern MenuScreenInfo menuHeaderScreens[];
 
 void gameSettingsControllerInputs(u8 port) {
     s32 limit;
@@ -113,7 +111,7 @@ void gameSettingsControllerInputs(u8 port) {
             updateCharacterSelectProcessCode(0, GAME_SETTINGS_PROCESS_START_MATCH);
             gameSettings.exitStep = 0;
         } else {
-            ((u8 *)&Static_Stats_Tables)[0x48B0] = 1;
+            Static_Stats_Tables._48AF[1] = 1;
             gameSetupScreenState.removeRequested = TRUE;
             stopMenuMusic();
             popAllButCommonSoundGroup();

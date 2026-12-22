@@ -6,10 +6,8 @@
 #include "main/team_management/team_management_load.h"
 #include "main/system/scene_task_list.h"
 #include "main/frontend/menu_header.h"
+#include "main/frontend/menu_numbers.h"
 
-extern MenuNumber menuNumber;
-extern MenuScreenInfo menuHeaderScreens[];
-extern void scoutFlagHelp_open(void);
 
 #define SET_MENU(id)                                              \
     menuNumber.screen = (id);                                         \

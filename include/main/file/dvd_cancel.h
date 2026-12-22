@@ -40,7 +40,7 @@ typedef struct {
     /* 0x704 */ u8* writePtr;
     /* 0x708 */ u8* readPtr;
     /* 0x70C */ s32 streamSize;
-    /* 0x710 */ s32 streamReady; // bytes read from the disc and not yet consumed
+    /* 0x710 */ s32 streamBytesReady; // bytes read from the disc and not yet consumed
     /* 0x714 */ union {
         volatile u16 word;
         volatile u8 flags[2]; // [0] the read state, [1] 1 when no load is running
