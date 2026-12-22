@@ -3,6 +3,9 @@
 
 #include "mssbTypes.h"
 
+// The character grid has 9 columns. CHAR_ID / CSS_GRID_COLUMNS is the row, CHAR_ID % CSS_GRID_COLUMNS the column.
+#define CSS_GRID_COLUMNS 9
+
 typedef struct MenuCursors {
 #if VERSION >= VERSION_US
     /* 0x00 */ s32 mainMenu;       // also the two-choice prompt's cursor (0 or 1)

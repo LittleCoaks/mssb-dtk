@@ -29,6 +29,17 @@ extern MenuCursors menuCursors;
 #include "header_rep_data.h"
 #include "main/system/system_state.h"
 
+// changeScene duration, in frames, for every scene change from the main menu.
+#define MAIN_MENU_SCENE_DURATION 6
+
+// Tags for loadUIContainer and freeUIContainer.
+enum {
+    MAIN_MENU_TAG_BACKGROUND = 6,
+    MAIN_MENU_TAG_HELP_TEXT = 9,
+    MAIN_MENU_TAG_OPTIONS_TEXT = 0x12,
+    MAIN_MENU_TAG_TEAM_LOGOS = 0xF,
+};
+
 // mainMenuStep[0]: loads what the menus need, then stays at RUN.
 enum {
     MAIN_MENU_STEP_INIT,
@@ -216,7 +227,7 @@ void randomizeMatchSetup(u8 screen, BOOL finish, BOOL rebuild) {
     case MENU_SCREEN_CHARACTER_SELECT:
         taken = Static_Stats_Tables.charOnCharacterGridSelected;
         memset(taken, 0, sizeof(Static_Stats_Tables.charOnCharacterGridSelected));
-        for (team = 0; team < 2; team++) {
+        for (team = 0; team < TEAMS_PER_GAME; team++) {
             E(int, CHAR_ID) captain = Static_Stats_Tables.captainSelectedID[team];
             taken[captain] = TRUE;
         }
@@ -257,17 +268,17 @@ void setDemoRosterWarioVsDK(void) {
     Static_Stats_Tables.captainSelectedID[0] = CHAR_ID_WARIO;
     Static_Stats_Tables.captainSelectedID[1] = CHAR_ID_DK;
 
-    for (team = 0; team < 2; team++) {
-        for (slot = 0; slot < 9; slot++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
+        for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
             cursorPositions.roster.rosterCharID[team][slot] = demoRostersWarioDK[team][slot];
             cursorPositions.roster.chemWCaptain[team][slot] =
-                Static_Stats_Tables.characterStats[demoRostersWarioDK[team][slot] / 9][demoRostersWarioDK[team][slot] % 9]
+                Static_Stats_Tables.characterStats[demoRostersWarioDK[team][slot] / CSS_GRID_COLUMNS][demoRostersWarioDK[team][slot] % CSS_GRID_COLUMNS]
                     .chemistryByCharacter[Static_Stats_Tables.captainSelectedID[team]];
         }
     }
 
-    for (team = 0; team < 2; team++) {
-        for (slot = 0; slot < 9; slot++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
+        for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
             lineUpInfoStruct[team][slot][2] = slot;
             lineUpInfoStruct[team][slot][1] = slot;
             lineUpInfoStruct[team][slot][0] = slot;
@@ -282,19 +293,19 @@ void setDemoRosterFromCaptain(void) {
     int slot;
     E(s16, CHAR_ID) id;
 
-    for (team = 0; team < 2; team++) {
-        for (slot = 0; slot < 9; slot++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
+        for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
             if (Static_Stats_Tables.captainSelectedID[team] == CHAR_ID_MARIO) {
                 id = demoRostersMarioWario[slot];
                 cursorPositions.roster.rosterCharID[team][slot] = id;
                 cursorPositions.roster.chemWCaptain[team][slot] =
-                    ((u8 *)&Static_Stats_Tables.characterStats[id / 9][id % 9].chemistry)
+                    ((u8 *)&Static_Stats_Tables.characterStats[id / CSS_GRID_COLUMNS][id % CSS_GRID_COLUMNS].chemistry)
                         [Static_Stats_Tables.captainSelectedID[team]];
             } else {
-                id = demoRostersMarioWario[slot + 9];
+                id = demoRostersMarioWario[slot + PLAYERS_PER_TEAM];
                 cursorPositions.roster.rosterCharID[team][slot] = id;
                 cursorPositions.roster.chemWCaptain[team][slot] =
-                    ((u8 *)&Static_Stats_Tables.characterStats[id / 9][id % 9].chemistry)
+                    ((u8 *)&Static_Stats_Tables.characterStats[id / CSS_GRID_COLUMNS][id % CSS_GRID_COLUMNS].chemistry)
                         [Static_Stats_Tables.captainSelectedID[team]];
             }
 
@@ -374,25 +385,25 @@ void mainMenuScreen(void) {
         break;
 
     case MAIN_MENU_STEP_LOAD_BACKGROUND:
-        if (loadUIContainer(MenuCommonTexFiles_mainMenu, 6) != 0) {
+        if (loadUIContainer(MenuCommonTexFiles_mainMenu, MAIN_MENU_TAG_BACKGROUND) != 0) {
             mainMenuStep[0]++;
         }
         break;
 
     case MAIN_MENU_STEP_LOAD_HELP_TEXT:
-        if (loadUIContainer(helpTextFileDescriptorMainMenu, 9) != 0) {
+        if (loadUIContainer(helpTextFileDescriptorMainMenu, MAIN_MENU_TAG_HELP_TEXT) != 0) {
             mainMenuStep[0]++;
         }
         break;
 
     case MAIN_MENU_STEP_LOAD_OPTIONS_TEXT:
-        if (loadUIContainer(optionsTextFileDescriptorMainMenu, 0x12) != 0) {
+        if (loadUIContainer(optionsTextFileDescriptorMainMenu, MAIN_MENU_TAG_OPTIONS_TEXT) != 0) {
             mainMenuStep[0]++;
         }
         break;
 
     case MAIN_MENU_STEP_LOAD_TEAM_LOGOS:
-        if (loadUIContainer(TeamLogoFiles_mainMenu, 0xF) != 0) {
+        if (loadUIContainer(TeamLogoFiles_mainMenu, MAIN_MENU_TAG_TEAM_LOGOS) != 0) {
             if (menuControlVariables->previousScreen == MENU_SCREEN_TITLE) {
                 mainMenuStep[0] = MAIN_MENU_STEP_START_MUSIC;
             } else {
@@ -471,19 +482,19 @@ static inline void selectMode(void) {
     case MAIN_MENU_OPTION_MINIGAMES:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_MINIGAMES;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
-        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, MAIN_MENU_SCENE_DURATION);
         break;
     case MAIN_MENU_OPTION_TOY_FIELD:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_TOY_FIELD;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_TOY_FIELD;
-        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, MAIN_MENU_SCENE_DURATION);
         break;
     case MAIN_MENU_OPTION_PRACTICE:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_PRACTICE;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
         g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
         g_d_GameSettings.miniGameStadiumIndicator = 2;
-        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, MAIN_MENU_SCENE_DURATION);
         break;
     case MAIN_MENU_OPTION_OPTIONS:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_OPTIONS;
@@ -549,10 +560,10 @@ static inline void handleInput(void) {
 
 // Frees what the main menu loaded.
 static inline void unloadMainMenuFiles(void) {
-    freeUIContainer(0xF);
-    freeUIContainer(0x12);
-    freeUIContainer(9);
-    freeUIContainer(6);
+    freeUIContainer(MAIN_MENU_TAG_TEAM_LOGOS);
+    freeUIContainer(MAIN_MENU_TAG_OPTIONS_TEXT);
+    freeUIContainer(MAIN_MENU_TAG_HELP_TEXT);
+    freeUIContainer(MAIN_MENU_TAG_BACKGROUND);
     setMemoryStackRange((int)Static_Stats_Tables._46E8[2], (int)Static_Stats_Tables._46E8[3]);
 }
 
@@ -611,7 +622,7 @@ void mainMenu_update(void) {
         case MAIN_MENU_OPTION_EXHIBITION:
             fn_80021AC8();
             startTeamPanelTasks();
-            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MAIN_MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_CHANGE_SCREEN;
             break;
         case MAIN_MENU_OPTION_TOY_FIELD:
@@ -622,20 +633,20 @@ void mainMenu_update(void) {
         case MAIN_MENU_OPTION_OPTIONS:
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MAIN_MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_OPEN_OPTIONS;
             break;
         case MAIN_MENU_OPTION_RECORDS:
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MAIN_MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_OPEN_RECORDS;
             break;
         case MAIN_MENU_OPTION_CHALLENGE:
             Static_Stats_Tables._4744[0x12] = 0;
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MAIN_MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_CHANGE_SCREEN;
             break;
         }
@@ -647,7 +658,7 @@ void mainMenu_update(void) {
             Static_Stats_Tables.sceneAlive = 0;
             fn_80021AC8();
             startTeamPanelTasks();
-            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MAIN_MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_CHANGE_SCREEN;
             break;
         case MAIN_MENU_OPTION_TOY_FIELD:
@@ -667,21 +678,21 @@ void mainMenu_update(void) {
             Static_Stats_Tables.sceneAlive = 0;
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MAIN_MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_OPEN_OPTIONS;
             break;
         case MAIN_MENU_OPTION_DICTIONARY:
             Static_Stats_Tables.sceneAlive = 0;
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MAIN_MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_OPEN_DICTIONARY;
             break;
         case MAIN_MENU_OPTION_RECORDS:
             Static_Stats_Tables.sceneAlive = 0;
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MAIN_MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_OPEN_RECORDS;
             break;
         case MAIN_MENU_OPTION_CHALLENGE:
@@ -689,7 +700,7 @@ void mainMenu_update(void) {
             Static_Stats_Tables._4744[0x12] = 0;
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, MAIN_MENU_SCENE_DURATION);
             menuControlVariables->currentState = MAIN_MENU_CHANGE_SCREEN;
             break;
         }
@@ -786,13 +797,13 @@ void mainMenu_selectMode(void) {
     case MAIN_MENU_OPTION_MINIGAMES:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_MINIGAMES;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
-        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, MAIN_MENU_SCENE_DURATION);
         menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
         break;
     case MAIN_MENU_OPTION_TOY_FIELD:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_TOY_FIELD;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_TOY_FIELD;
-        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, MAIN_MENU_SCENE_DURATION);
         menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
         break;
     case MAIN_MENU_OPTION_PRACTICE:
@@ -800,7 +811,7 @@ void mainMenu_selectMode(void) {
         g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
         g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
         g_d_GameSettings.miniGameStadiumIndicator = 2;
-        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, MAIN_MENU_SCENE_DURATION);
         menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
         break;
     case MAIN_MENU_OPTION_OPTIONS:
@@ -889,13 +900,13 @@ void assignPlayerPorts(void) {
     Static_Stats_Tables.playerNumberByPort[0] = 0;
     count = 1;
 
-    for (port = 1; port < 4; port++) {
+    for (port = 1; port < PAD_MAX_CONTROLLERS; port++) {
         if (g_PadInput[port].err != -1) {
             Static_Stats_Tables.playerNumberByPort[count++] = port;
         }
     }
 
-    while (count < 4) {
+    while (count < PAD_MAX_CONTROLLERS) {
         Static_Stats_Tables.playerNumberByPort[count++] = -1;
     }
 }
