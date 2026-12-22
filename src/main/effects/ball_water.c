@@ -22,10 +22,12 @@ typedef struct {
 #define HUGE_ANIM_OBJECT_T FielderAnimObject
 #include "HugeAnimStruct.h"
 
-// 0x800639BC-0x80064534: one translation unit by its literal pool and .data
-// (docs/splits.md, 2026-11-21): fn_800639BC plus the former
-// File_0x80064344.c and File_0x80064430.c. fn_80064534 (to 0x80064754) was
-// placed here by default (docs/splits.md, 2026-12-10).
+// 0x800638CC-0x80064754: one translation unit built with -inline deferred, so
+// the functions are in reverse address order. fn_800638CC and
+// maybeUpdateFielderTerrainStatus reset the static lbl_802E4BC0 that
+// fn_800639BC uses, and three functions inline a function that follows them in
+// .text (docs/splits.md, "Fifth pass"). fn_80064534 was placed here by default
+// (docs/splits.md, 2026-12-10).
 
 /* Small characters: smaller splashes. */
 E(s8, CHAR_ID) lbl_80108D30[10] = {
@@ -94,9 +96,53 @@ typedef struct {
     /* 0x1D */ u8 _1D[3];
 } FielderSplash; // size 0x20
 
-extern FielderSplash lbl_802E4BC0[];
+/* The 8 bytes after the nine fielders have no reader. They are not an object
+ * of their own, because MWCC puts objects of 8 bytes or less in .sbss. */
+static struct {
+    /* 0x000 */ FielderSplash fielders[9];
+    /* 0x120 */ u8 _120[8];
+} lbl_802E4BC0;
 
-static inline void spawnPuff(Vec* pos, int count, f32 size, f32 height) {
+/* Saved mini-game records (the layout minigame_framework.c declares). */
+typedef struct {
+    MinigameResultEntry scores[8][5];
+    MiniGrandPrixScoreInput grandPrixBest[32];
+    s8 grandPrixBestPlace[32];
+    u8 _420[0x34];
+} MinigameRecords;
+
+extern MinigameRecords lbl_803616CC;
+extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
+extern void clearStatRecord(MiniGrandPrixScoreInput* input);
+
+void fn_80064534(void) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 6; i++) {
+        for (j = 0; j < 5; j++) {
+            lbl_803616CC.scores[i + 1][j].score = lbl_800E88C4[i][j].score;
+            lbl_803616CC.scores[i + 1][j].count = lbl_800E88C4[i][j].count;
+            lbl_803616CC.scores[i + 1][j].charID = lbl_800E88C4[i][j].charID;
+        }
+    }
+    for (j = 0; j < 5; j++) {
+        lbl_803616CC.scores[0][j].score = lbl_800E8A2C[j].score;
+        lbl_803616CC.scores[0][j].count = lbl_800E8A2C[j].count;
+        lbl_803616CC.scores[0][j].charID = lbl_800E8A2C[j].charID;
+    }
+    for (j = 0; j < 5; j++) {
+        lbl_803616CC.scores[7][j].score = lbl_800E8A68[j].score;
+        lbl_803616CC.scores[7][j].count = lbl_800E8A68[j].count;
+        lbl_803616CC.scores[7][j].charID = lbl_800E8A68[j].charID;
+    }
+    for (i = 0; i < 32; i++) {
+        clearStatRecord(&lbl_803616CC.grandPrixBest[i]);
+        lbl_803616CC.grandPrixBest[i].charID = recordsCharacterToCharID[i];
+    }
+}
+
+void spawnDustPuff(Vec* pos, int count, f32 size, f32 height) {
     EffectSpawnParams params;
 
     memcpy(&params, &lbl_80108D48, sizeof(params));
@@ -114,9 +160,15 @@ static inline void spawnPuff(Vec* pos, int count, f32 size, f32 height) {
     fn_8002B7F8(pos, &params, count);
 }
 
+void handleBallRollInWater(Vec* pos, Vec* vel) {
+    f32 scale = 3.0f * PSVECMag(vel);
+
+    spawnDustPuff(pos, 1, scale, scale);
+}
+
 u8 fn_800639BC(s8 index, Vec* currentPos, Vec* prevFramePos) {
     int fielderIndex = index;
-    FielderSplash* splash = &lbl_802E4BC0[fielderIndex];
+    FielderSplash* splash = &lbl_802E4BC0.fielders[fielderIndex];
     u8 ret = SPLASH_NONE;
     FielderAnimObject* obj = hugeAnimStruct.objectPtrs[fielderIndex];
     f32 sizeScale;
@@ -156,12 +208,12 @@ u8 fn_800639BC(s8 index, Vec* currentPos, Vec* prevFramePos) {
             offset.x = offset.y = offset.z = 0.0f;
             if (getAnimationCollisionOffset(fielderIndex, FOOT_A_NODE, &offset)) {
                 offset.y = 0.0f;
-                spawnPuff(&offset, 0, sizeScale, 0.0f);
+                spawnDustPuff(&offset, 0, sizeScale, 0.0f);
             }
             offset.x = offset.y = offset.z = 0.0f;
             if (getAnimationCollisionOffset(fielderIndex, FOOT_B_NODE, &offset)) {
                 offset.y = 0.0f;
-                spawnPuff(&offset, 0, sizeScale, 0.0f);
+                spawnDustPuff(&offset, 0, sizeScale, 0.0f);
             }
             ret = SPLASH_STANDING;
             splash->counter++;
@@ -188,7 +240,7 @@ u8 fn_800639BC(s8 index, Vec* currentPos, Vec* prevFramePos) {
         if (getAnimationCollisionOffset(fielderIndex, FOOT_A_NODE, &offset)) {
             if (offset.y >= -threshold && splash->footA.y < -threshold) {
                 offset.y = 0.0f;
-                spawnPuff(&offset, 1, sizeScale, heightScale);
+                spawnDustPuff(&offset, 1, sizeScale, heightScale);
                 ret = SPLASH_STEP;
             }
             splash->footA = offset;
@@ -197,7 +249,7 @@ u8 fn_800639BC(s8 index, Vec* currentPos, Vec* prevFramePos) {
         if (getAnimationCollisionOffset(fielderIndex, FOOT_B_NODE, &offset)) {
             if (offset.y >= -threshold && splash->footB.y < -threshold) {
                 offset.y = 0.0f;
-                spawnPuff(&offset, 1, sizeScale, heightScale);
+                spawnDustPuff(&offset, 1, sizeScale, heightScale);
                 ret = SPLASH_STEP;
             }
             splash->footB = offset;
@@ -207,14 +259,14 @@ u8 fn_800639BC(s8 index, Vec* currentPos, Vec* prevFramePos) {
         if ((splash->footFlags & FOOT_A_DOWN) && !(obj->footFlags & FOOT_A_DOWN)) {
             getAnimationCollisionOffset(fielderIndex, FOOT_A_NODE, &offset);
             offset.y = 0.0f;
-            spawnPuff(&offset, 1, sizeScale, heightScale);
+            spawnDustPuff(&offset, 1, sizeScale, heightScale);
             ret = SPLASH_STEP;
         }
         offset.x = offset.y = offset.z = 0.0f;
         if ((splash->footFlags & FOOT_B_DOWN) && !(obj->footFlags & FOOT_B_DOWN)) {
             getAnimationCollisionOffset(fielderIndex, FOOT_B_NODE, &offset);
             offset.y = 0.0f;
-            spawnPuff(&offset, 1, sizeScale, heightScale);
+            spawnDustPuff(&offset, 1, sizeScale, heightScale);
             ret = SPLASH_STEP;
         }
         splash->footFlags = obj->footFlags;
@@ -222,51 +274,19 @@ u8 fn_800639BC(s8 index, Vec* currentPos, Vec* prevFramePos) {
     return ret;
 }
 
-void handleBallRollInWater(Vec* pos, Vec* vel) {
-    f32 scale = 3.0f * PSVECMag(vel);
+void maybeUpdateFielderTerrainStatus(s8 fielderIndex) {
+    FielderSplash* splash = &lbl_802E4BC0.fielders[fielderIndex];
 
-    spawnPuff(pos, 1, scale, scale);
+    memset(&splash->footA, 0, sizeof(splash->footA));
+    memset(&splash->footB, 0, sizeof(splash->footB));
+    splash->counter = 0;
+    splash->footFlags = 0;
 }
 
-void spawnDustPuff(Vec* pos, int count, f32 size, f32 height) {
-    spawnPuff(pos, count, size, height);
-}
+void fn_800638CC(void) {
+    u32 i;
 
-/* Saved mini-game records (the layout minigame_framework.c declares). */
-typedef struct {
-    MinigameResultEntry scores[8][5];
-    MiniGrandPrixScoreInput grandPrixBest[32];
-    s8 grandPrixBestPlace[32];
-    u8 _420[0x34];
-} MinigameRecords;
-
-extern MinigameRecords lbl_803616CC;
-extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
-extern void clearStatRecord(MiniGrandPrixScoreInput* input);
-
-void fn_80064534(void) {
-    s32 i;
-    s32 j;
-
-    for (i = 0; i < 6; i++) {
-        for (j = 0; j < 5; j++) {
-            lbl_803616CC.scores[i + 1][j].score = lbl_800E88C4[i][j].score;
-            lbl_803616CC.scores[i + 1][j].count = lbl_800E88C4[i][j].count;
-            lbl_803616CC.scores[i + 1][j].charID = lbl_800E88C4[i][j].charID;
-        }
-    }
-    for (j = 0; j < 5; j++) {
-        lbl_803616CC.scores[0][j].score = lbl_800E8A2C[j].score;
-        lbl_803616CC.scores[0][j].count = lbl_800E8A2C[j].count;
-        lbl_803616CC.scores[0][j].charID = lbl_800E8A2C[j].charID;
-    }
-    for (j = 0; j < 5; j++) {
-        lbl_803616CC.scores[7][j].score = lbl_800E8A68[j].score;
-        lbl_803616CC.scores[7][j].count = lbl_800E8A68[j].count;
-        lbl_803616CC.scores[7][j].charID = lbl_800E8A68[j].charID;
-    }
-    for (i = 0; i < 32; i++) {
-        clearStatRecord(&lbl_803616CC.grandPrixBest[i]);
-        lbl_803616CC.grandPrixBest[i].charID = recordsCharacterToCharID[i];
+    for (i = 0; i < ARRAY_COUNT(lbl_802E4BC0.fielders); i++) {
+        maybeUpdateFielderTerrainStatus(i);
     }
 }

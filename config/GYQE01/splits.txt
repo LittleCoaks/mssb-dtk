@@ -522,21 +522,17 @@ main/model/bone_matrix.c:
 	.sdata2     start:0x803CC8D8 end:0x803CC8F0
 
 main/model/bone_callbacks.c:
-	extab       start:0x80006428 end:0x80006440
-	extabindex  start:0x8000819C end:0x800081C0
-	.text       start:0x80063718 end:0x80063958
+	extab       start:0x80006428 end:0x80006438
+	extabindex  start:0x8000819C end:0x800081B4
+	.text       start:0x80063718 end:0x800638CC
 	.sdata      start:0x803CB890 end:0x803CB898
 
-main/effects/fielder_terrain.c:
-	extab       start:0x80006440 end:0x80006448
-	extabindex  start:0x800081C0 end:0x800081CC
-	.text       start:0x80063958 end:0x800639BC
-
 main/effects/ball_water.c:
-	extab       start:0x80006448 end:0x80006468
-	extabindex  start:0x800081CC end:0x800081FC
-	.text       start:0x800639BC end:0x80064754
+	extab       start:0x80006438 end:0x80006468
+	extabindex  start:0x800081B4 end:0x800081FC
+	.text       start:0x800638CC end:0x80064754
 	.data       start:0x80108D30 end:0x80108DB8
+	.bss        start:0x802E4BC0 end:0x802E4CE8
 	.sdata      start:0x803CB898 end:0x803CB8D0
 	.sdata2     start:0x803CC8F0 end:0x803CC8F8
 

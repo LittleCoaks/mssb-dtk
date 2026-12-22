@@ -19,6 +19,10 @@ typedef struct {
 
 void fn_8002B7F8(Vec* pos, EffectSpawnParams* params, int count);
 
+/* Clears every fielder's splash state, then one fielder's. */
+void fn_800638CC(void);
+void maybeUpdateFielderTerrainStatus(s8 fielderIndex);
+
 /* Water splash effects for fielder `fielderIndex` from the movement since last frame; returns 3 when a splash was spawned by a foot crossing the surface, 1 when standing still. */
 u8 fn_800639BC(s8 fielderIndex, Vec* currentPos, Vec* prevFramePos);
 
