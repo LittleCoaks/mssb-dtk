@@ -62,8 +62,8 @@ void setShadowViewport(ActorObjectTable* table, ShadowCamera* cam) {
     if (drawShadows.enabled) {
         GXSetScissor(2, 2, 636, 476);
         GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1.0f);
-        if (drawShadows.boundsCallback) {
-            drawShadows.boundsCallback(&table, &drawShadows);
+        if (drawShadows.beginCallback) {
+            drawShadows.beginCallback(&table, &drawShadows);
         }
         computeShadowBoundsFromFrustum(cam->viewMtx, 640.0f, 448.0f, 1.0f, 512.0f, 1280.0f);
         setupShadowProjection(drawShadows.camera, cam);
@@ -392,7 +392,7 @@ void initShadowMaps(u8 count) {
 
     drawShadows.count = count;
     drawShadows.enabled = 0;
-    drawShadows.boundsCallback = NULL;
+    drawShadows.beginCallback = NULL;
     drawShadows.modelCallback = NULL;
     drawShadows.upY = 1;
 }
@@ -406,7 +406,7 @@ void setShadowCopyCallback(void (*func)(void)) {
 }
 
 void setShadowBeginCallback(ShadowCallback func) {
-    drawShadows.boundsCallback = func;
+    drawShadows.beginCallback = func;
 }
 
 void setShadowModelCallback(void (*func)(StadiumModel* model, Mtx m)) {

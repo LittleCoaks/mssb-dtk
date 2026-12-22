@@ -3,10 +3,10 @@
 #include "Dolphin/stl.h"
 #include "main/model/File_0x8001b728.h"
 #include "main/system/sub.h"
+#include "game/animation/character_anims.h"
 
 // 0x8004C094-0x8004C5F8: one translation unit by its .sdata and literal pool
-// (docs/splits.md, 2026-11-21): spawnDust plus spawnColoredDust, spawnMontyMoleDust and
-// hitByPitchEffect, which have no C yet.
+// (docs/splits.md, 2026-11-21).
 
 void spawnDust(Vec* pos) {
     ParticleBurstParams params;
@@ -22,8 +22,9 @@ void spawnDust(Vec* pos) {
 }
 
 
-/* The footprint-dust data: the default burst, four timing tables (fixed point, 1/100000 frame; entries 0 and 1
- * are the two feet of animation 0x12, entry 2 the single burst of its 0x48 variant) and three burst records. */
+/* The default burst, then the dust of Monty Mole digging: four timing tables (fixed point, 1/100000 frame) and
+ * three burst records. Entries 0 and 1 are for his animations after a pitch (0x41 and 0x43), one for each of the two
+ * times he digs; entry 2 is for taking the mound. */
 ParticleBurstParams defaultDustParamsData = {
     NULL, 4, 20, 80000, 30000, 78000, 60, 10, 109000, 101000, 0, 40, 0xC35000, 0, 0, 0, 0xFFFFFF00, 0, 75000, 0,
 };
@@ -69,7 +70,7 @@ void spawnMontyMoleDust(CharacterModel* obj, int arg1, int arg2, f32 frame) {
     s32 i;
 
     if (obj->charId == CHAR_ID_MONTY) {
-        if (arg1 == 0x48) {
+        if (arg1 == CHARACTER_ANIM_PITCHER_TAKES_MOUND) {
             if (frame < (f32)montyHiddenFrames[2] / 100000.0f) {
                 obj->drawMode = 2;
             }

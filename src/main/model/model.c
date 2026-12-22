@@ -402,7 +402,7 @@ void* loadCharacterModelFile(int index, s32 dest);
 
 extern LineUpInfo lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
-static inline u8 loadPracticeEffect(CharacterModel* obj, u8 typeId, u8 idxByte)
+static inline u8 loadHandPose(CharacterModel* obj, u8 typeId, u8 idxByte)
 {
     s32 n = freeHandPoseBlock;
     s16 file;
@@ -1690,7 +1690,7 @@ BOOL loadCharacterHandItemSets(void* objPtr) {
     return FALSE;
 }
 
-static inline u8 loadEvenHandItem(s32 lowPart, u8 selSet) {
+static inline u8 loadLeftHandItem(s32 lowPart, u8 selSet) {
     s32 kind;
     u32 tex;
     u8 match;
@@ -1714,7 +1714,7 @@ static inline u8 loadEvenHandItem(s32 lowPart, u8 selSet) {
     return finishHandItemLoad(tex);
 }
 
-static inline u8 loadOddHandItem(s32 lowPart, u8 selSet) {
+static inline u8 loadRightHandItem(s32 lowPart, u8 selSet) {
     s32 kind;
     u32 tex;
     u8 match;
@@ -1842,14 +1842,14 @@ BOOL loadHandItems(void* actorPtr) {
 
         for (;;) {
             if (rightHandItemLoaded == 0) {
-                ready = loadOddHandItem(part < 9, selSet);
+                ready = loadRightHandItem(part < 9, selSet);
                 if (!ready) {
                     break;
                 }
                 rightHandItemLoaded = 1;
             } else {
                 if (leftHandItemLoaded == 0) {
-                    ready = loadEvenHandItem(part < 9, selSet);
+                    ready = loadLeftHandItem(part < 9, selSet);
                     if (ready) {
                         leftHandItemLoaded = 1;
                     }
@@ -2085,7 +2085,7 @@ BOOL preloadBatterSecondaryModel(int index) {
     return FALSE;
 }
 
-static inline u8 findOrLoadPracticeEffect(CharacterModel* obj, u8 typeId, u8 slot) {
+static inline u8 findOrLoadHandPose(CharacterModel* obj, u8 typeId, u8 slot) {
     u8 found;
     int i;
 
@@ -2109,7 +2109,7 @@ static inline u8 findOrLoadPracticeEffect(CharacterModel* obj, u8 typeId, u8 slo
         }
         freeHandPoseBlock = i;
     }
-    if (loadPracticeEffect(obj, typeId, slot)) {
+    if (loadHandPose(obj, typeId, slot)) {
         handPoseSearchDone = 0;
         found = TRUE;
     } else {
@@ -2153,7 +2153,7 @@ int loadRunnerActor(int team, int idx, int slot) {
     }
 
     if (hugeAnimStruct.loadState == 4) {
-        if (findOrLoadPracticeEffect((CharacterModel*)hugeAnimStruct.objects[slot],
+        if (findOrLoadHandPose((CharacterModel*)hugeAnimStruct.objects[slot],
                                      ((CharacterModel*)hugeAnimStruct.objects[slot])->charId, slot)) {
             if (MODEL_REQUEST_RESULT != 0 && hugeAnimStruct.objectPtrs[slot]->handItems != NULL) {
                 hugeAnimStruct.loadState = 0;
@@ -2280,7 +2280,7 @@ static inline u8 stepPracticeEffects(void) {
     } else {
         CharacterModel* obj = hugeAnimStruct.objectPtrs[characterLoadIndex + firstHandPoseIndex];
 
-        if (findOrLoadPracticeEffect(obj, hugeAnimStruct.objectPtrs[characterLoadIndex + firstHandPoseIndex]->charId,
+        if (findOrLoadHandPose(obj, hugeAnimStruct.objectPtrs[characterLoadIndex + firstHandPoseIndex]->charId,
                                      characterLoadIndex + firstHandPoseIndex)) {
             characterLoadIndex = characterLoadIndex + 1;
         }
