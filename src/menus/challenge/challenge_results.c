@@ -327,21 +327,21 @@ void fn_2_4C314(void) {
 void fn_2_4B2D0(void) {
     u8 result;
     s16 kind;
-    u8 playerPort;
+    u8 homeAway;
     u8 winner;
     GameInitVariables *settings = &g_d_GameSettings;
 
     *(s8 *)(WORK_BASE() + 0x7843) = 1;
-    playerPort = settings->home_AwaySetting;
+    homeAway = settings->home_AwaySetting;
     winner = StatsScreenScores.winnerSlot;
     challengeState->_4416[2] = settings->bJMatchRelated;
-    if (playerPort == 0 && winner == 0) {
+    if (homeAway == 0 && winner == 0) {
         result = 0;
-    } else if (playerPort == 1 && winner == 0) {
+    } else if (homeAway == 1 && winner == 0) {
         result = 0;
-    } else if (playerPort == 0 && winner == 1) {
+    } else if (homeAway == 0 && winner == 1) {
         result = 1;
-    } else if (playerPort == 1 && winner == 1) {
+    } else if (homeAway == 1 && winner == 1) {
         result = 1;
     } else {
         result = 2;
