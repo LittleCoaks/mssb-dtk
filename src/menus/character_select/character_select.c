@@ -84,9 +84,7 @@ void unregisterUIContainer(s32 id);
 // Team 1's lineup indexes differ from team 0's by this much. Only css_getTeamLineupIndex, css_getLastLineupIndex
 // and one cursor function (which subtracts it) use it.
 #define CSS_TEAM1_INDEX_OFFSET 10
-// Variant table: variantPairs[VARIANT_GROUP_COUNT][VARIANT_GROUP_SIZE] (mb_subfunc.h). Entry 0 is the base character.
-#define VARIANT_GROUP_COUNT 9
-#define VARIANT_GROUP_SIZE 5
+// Variant table: variantPairs[CSS_VARIANT_GROUPS][CSS_VARIANTS_PER_GROUP] (mb_subfunc.h). Entry 0 is the base character.
 
 // menuControlVariables->currentState on the character select screen.
 enum {
@@ -372,8 +370,8 @@ void characterSelectControls(u16 port) {
         }
         if (cssWork.lineupCursor[team] != CSS_LINEUP_CURSOR_DONE && cssWork.lineupCursor[team] != CSS_LINEUP_CURSOR_RANDOM) {
             cssWork.variantChanged[team] = FALSE;
-            for (group = 0; group < VARIANT_GROUP_COUNT; group++) {
-                for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
+            for (group = 0; group < CSS_VARIANT_GROUPS; group++) {
+                for (variant = 0; variant < CSS_VARIANTS_PER_GROUP; variant++) {
                     if (id == variantPairs[group][variant]) {
                         cssWork.variantChanged[team] = TRUE;
                         goto found;
@@ -535,8 +533,8 @@ void css_randomFillByChemistry(u8 port) {
 
     memset(pool, CHAR_ID_NONE, sizeof(pool));
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        for (group = 0; group < VARIANT_GROUP_COUNT; group++) {
-            for (j = 1; j < VARIANT_GROUP_SIZE; j++) {
+        for (group = 0; group < CSS_VARIANT_GROUPS; group++) {
+            for (j = 1; j < CSS_VARIANTS_PER_GROUP; j++) {
                 if (Static_Stats_Tables.captainChemistryOrder[port][i] == variantPairs[group][j]) {
                     Static_Stats_Tables.charOnCharacterGridSelected[Static_Stats_Tables.captainChemistryOrder[port][i]] = TRUE;
                 }
@@ -582,11 +580,11 @@ void css_randomFillByChemistry(u8 port) {
                 charGrid_setSlotTeam(Static_Stats_Tables.playerNumberByPort[port], id, TRUE);
             }
             setVariantsSelected(port, id, TRUE);
-            for (group = 0; group < VARIANT_GROUP_COUNT; group++) {
-                for (j = 0; j < VARIANT_GROUP_SIZE; j++) {
+            for (group = 0; group < CSS_VARIANT_GROUPS; group++) {
+                for (j = 0; j < CSS_VARIANTS_PER_GROUP; j++) {
                     if (id == variantPairs[group][j]) {
                         id = variantPairs[group][0];
-                        for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
+                        for (variant = 0; variant < CSS_VARIANTS_PER_GROUP; variant++) {
                             variantID = variantPairs[group][variant];
                             if (variantID != CHAR_ID_NONE) {
                                 for (poolSlot = 0; poolSlot < NUM_CHOOSABLE_CHARACTERS; poolSlot++) {
@@ -607,8 +605,8 @@ void css_randomFillByChemistry(u8 port) {
                 Static_Stats_Tables.characterStats[id / CHAR_STATS_PER_ROW][id % CHAR_STATS_PER_ROW].chemistryByCharacter[captain];
         }
     }
-    for (group = 0; group < VARIANT_GROUP_COUNT; group++) {
-        for (j = 0; j < VARIANT_GROUP_SIZE; j++) {
+    for (group = 0; group < CSS_VARIANT_GROUPS; group++) {
+        for (j = 0; j < CSS_VARIANTS_PER_GROUP; j++) {
             GRID_FLAG(variantPairs[group][j]) = FALSE;
         }
     }
@@ -637,8 +635,8 @@ void css_randomFillAny(u8 port) {
                 id = randRangeInclusive(CHAR_ID_MIN, CHAR_ID_MAX);
             } while (Static_Stats_Tables.charOnCharacterGridSelected[id] != 0);
             setVariantsSelected(port, id, TRUE);
-            for (group = 0; group < VARIANT_GROUP_COUNT; group++) {
-                for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
+            for (group = 0; group < CSS_VARIANT_GROUPS; group++) {
+                for (variant = 0; variant < CSS_VARIANTS_PER_GROUP; variant++) {
                     if (id == variantPairs[group][variant]) {
                         GRID_FLAG(variantPairs[group][1]) = TRUE;
                         GRID_FLAG(variantPairs[group][2]) = TRUE;
@@ -801,8 +799,8 @@ void css_randomFillByClass(u8 port) {
             } while (Static_Stats_Tables.charOnCharacterGridSelected[id] != 0);
         found: // goto: skips the random pick
             setVariantsSelected(port, id, TRUE);
-            for (group = 0; group < VARIANT_GROUP_COUNT; group++) {
-                for (j = 0; j < VARIANT_GROUP_SIZE; j++) {
+            for (group = 0; group < CSS_VARIANT_GROUPS; group++) {
+                for (j = 0; j < CSS_VARIANTS_PER_GROUP; j++) {
                     if (id == variantPairs[group][j]) {
                         GRID_FLAG(variantPairs[group][1]) = TRUE;
                         GRID_FLAG(variantPairs[group][2]) = TRUE;
@@ -1069,8 +1067,8 @@ void characterSelectAPress(int port) {
         }
         if (cursorPositions.roster.rosterCharID[port][slot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[port][slot] != NUM_CHOOSABLE_CHARACTERS) {
             if (setVariantsSelected(port, cursorPositions.roster.rosterCharID[port][slot], 2)) {
-                for (row = 0; row < VARIANT_GROUP_COUNT; row++) {
-                    for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
+                for (row = 0; row < CSS_VARIANT_GROUPS; row++) {
+                    for (variant = 0; variant < CSS_VARIANTS_PER_GROUP; variant++) {
                         if (cursorPositions.roster.rosterCharID[port][slot] == variantPairs[row][variant]) {
                             group = row;
                             goto found;
@@ -1080,7 +1078,7 @@ void characterSelectAPress(int port) {
             found: // goto: leaves both loops; a flag or an inline search does not match
                 if (group != -1) {
                     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-                        for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
+                        for (variant = 0; variant < CSS_VARIANTS_PER_GROUP; variant++) {
                             if (cursorPositions.roster.rosterCharID[port][i] == variantPairs[group][variant] && i != slot && variantPairs[group][variant] != CHAR_ID_NONE) {
                                 goto done; // the roster still has this character in another color
                             }
@@ -1482,8 +1480,8 @@ s8 css_findVariantGroupOnRoster(s32 id) {
     s32 found = -1;
     s32 i, variant;
 
-    for (i = 0; i < VARIANT_GROUP_COUNT; i++) {
-        for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
+    for (i = 0; i < CSS_VARIANT_GROUPS; i++) {
+        for (variant = 0; variant < CSS_VARIANTS_PER_GROUP; variant++) {
             if (id == variantPairs[i][variant]) {
                 found = i;
                 goto done;
@@ -1501,7 +1499,7 @@ done: // goto: leaves both loops; an inline search does not match
 
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             s16 charID = *(s16 *)(entry + 0x24);
-            for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
+            for (variant = 0; variant < CSS_VARIANTS_PER_GROUP; variant++) {
                 if (charID == variantPairs[found][variant] && charID != id) {
                     return found;
                 }
@@ -1989,9 +1987,9 @@ void css_cycleSlotVariant(s32 group, s32 variant, u8 team, u8 slot) {
     s32 rosterTeam;
     s32 j;
 
-    if (variantPairs[group][variant] != CHAR_ID_NONE && variant < VARIANT_GROUP_SIZE - 1) {
+    if (variantPairs[group][variant] != CHAR_ID_NONE && variant < CSS_VARIANTS_PER_GROUP - 1) {
         variant++;
-        if (variant == VARIANT_GROUP_SIZE || variantPairs[group][variant] == CHAR_ID_NONE) {
+        if (variant == CSS_VARIANTS_PER_GROUP || variantPairs[group][variant] == CHAR_ID_NONE) {
             variant = 0;
         }
         for (rosterTeam = 0; rosterTeam < TEAMS_PER_GAME; rosterTeam++) {
@@ -2433,10 +2431,10 @@ void css_initCursorsAndGrid(void) {
             Static_Stats_Tables.charOnCharacterGridSelected[cursorPositions.roster.rosterCharID[0][k]] = TRUE;
             charGrid_setSlotTeam(0, cursorPositions.roster.rosterCharID[0][k], TRUE);
             if (setVariantsSelected(0, cursorPositions.roster.rosterCharID[0][k], 2)) {
-                for (i = 0; i < VARIANT_GROUP_COUNT; i++) {
-                    for (g = 0; g < VARIANT_GROUP_SIZE; g++) {
+                for (i = 0; i < CSS_VARIANT_GROUPS; i++) {
+                    for (g = 0; g < CSS_VARIANTS_PER_GROUP; g++) {
                         if (cursorPositions.roster.rosterCharID[0][k] == variantPairs[i][g]) {
-                            for (charID = 0; charID < VARIANT_GROUP_SIZE; charID++) {
+                            for (charID = 0; charID < CSS_VARIANTS_PER_GROUP; charID++) {
                                 if (variantPairs[i][charID] == CHAR_ID_NONE) {
                                     goto next;
                                 }
@@ -3366,8 +3364,8 @@ void css_removeCharacterAtCursor(u8 port, s32 captain) {
                 setVariantsSelected(port, cursorPositions.roster.rosterCharID[port][slot], FALSE);
                 Static_Stats_Tables.charOnCharacterGridSelected[cursorPositions.roster.rosterCharID[port][slot]] = FALSE;
             } else if (setVariantsSelected(port, cursorPositions.roster.rosterCharID[port][slot], 2)) {
-                for (row = 0; row < VARIANT_GROUP_COUNT; row++) {
-                    for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
+                for (row = 0; row < CSS_VARIANT_GROUPS; row++) {
+                    for (variant = 0; variant < CSS_VARIANTS_PER_GROUP; variant++) {
                         if (cursorPositions.roster.rosterCharID[port][slot] == variantPairs[row][variant]) {
                             group = row;
                             goto found;
@@ -3376,7 +3374,7 @@ void css_removeCharacterAtCursor(u8 port, s32 captain) {
                 }
             found: // goto: leaves both loops; an inline search does not match
                 for (k = 0; k < PLAYERS_PER_TEAM; k++) {
-                    for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
+                    for (variant = 0; variant < CSS_VARIANTS_PER_GROUP; variant++) {
                         if (cursorPositions.roster.rosterCharID[port][k] == variantPairs[group][variant] && variantPairs[group][variant] != CHAR_ID_NONE &&
                             cursorPositions.roster.rosterCharID[port][k] != cursorPositions.roster.rosterCharID[port][slot]) {
                             inUse = TRUE;
@@ -3402,8 +3400,8 @@ void css_removeCharacterAtCursor(u8 port, s32 captain) {
             setVariantsSelected(port, cursorPositions.roster.rosterCharID[port][slot], FALSE);
             Static_Stats_Tables.charOnCharacterGridSelected[cursorPositions.roster.rosterCharID[port][slot]] = FALSE;
         } else if (setVariantsSelected(port, cursorPositions.roster.rosterCharID[port][slot], 2)) {
-            for (row = 0; row < VARIANT_GROUP_COUNT; row++) {
-                for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
+            for (row = 0; row < CSS_VARIANT_GROUPS; row++) {
+                for (variant = 0; variant < CSS_VARIANTS_PER_GROUP; variant++) {
                     if (cursorPositions.roster.rosterCharID[port][slot] == variantPairs[row][variant]) {
                         group = row;
                         goto found2;
@@ -3412,7 +3410,7 @@ void css_removeCharacterAtCursor(u8 port, s32 captain) {
             }
         found2: // goto: as above
             for (k = 0; k < PLAYERS_PER_TEAM; k++) {
-                for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
+                for (variant = 0; variant < CSS_VARIANTS_PER_GROUP; variant++) {
                     if (cursorPositions.roster.rosterCharID[port][k] == variantPairs[group][variant] && variantPairs[group][variant] != CHAR_ID_NONE &&
                         cursorPositions.roster.rosterCharID[port][k] != cursorPositions.roster.rosterCharID[port][slot]) {
                         inUse = TRUE;
@@ -3769,8 +3767,8 @@ void css_updateLineupEditor(u8 port) {
         }
         if (cssWork.lineupCursor[team] != CSS_LINEUP_CURSOR_DONE) {
             cssWork.variantChanged[team] = FALSE;
-            for (i = 0; i < VARIANT_GROUP_COUNT; i++) {
-                for (j = 0; j < VARIANT_GROUP_SIZE; j++) {
+            for (i = 0; i < CSS_VARIANT_GROUPS; i++) {
+                for (j = 0; j < CSS_VARIANTS_PER_GROUP; j++) {
                     if (id == variantPairs[i][j]) {
                         cssWork.variantChanged[team] = TRUE;
                         goto found;

@@ -137,7 +137,7 @@ void batSim_init(void) {
 void batSim_exit(void) {
     setMemoryStackLo((void *)g_System.heapLoAfterRel);
     setStickDeadZone(0x10, 0x1e);
-    currentDrawingItem->currentDrawingItem->state = 1;
+    currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
     removeCurrentDrawingItem();
 }
 

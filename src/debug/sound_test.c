@@ -1285,7 +1285,7 @@ void sndTestAudioLoaderTask(void) {
     case AUDIO_LOAD_PUSH:
         if (task->pushCallback(&task->callbackState) == 0) {
             trimAudioGroupToSamples(&audioFileDescriptors.files[task->fileIndex]);
-            task->parent->state = 1;
+            task->parent->state = SCENE_STATE_DONE;
             removeCurrentDrawingItem();
         }
         break;
