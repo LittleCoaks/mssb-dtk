@@ -803,27 +803,27 @@ updatePositions:
             continue;
         }
         switch (FIELDING_ORDER(i)[1]) {
-            case 0:
+            case FIELDING_POSITION_PITCHER:
                 FIELDING_POSITIONS(i)[0] = 1;
                 break;
-            case 1:
+            case FIELDING_POSITION_CATCHER:
                 FIELDING_POSITIONS(i)[1] = 1;
                 break;
-            case 2:
+            case FIELDING_POSITION_FIRST_BASE:
                 FIELDING_POSITIONS(i)[2] = 1;
                 break;
-            case 3:
+            case FIELDING_POSITION_SECOND_BASE:
                 FIELDING_POSITIONS(i)[3] = 1;
                 break;
-            case 4:
+            case FIELDING_POSITION_THIRD_BASE:
                 FIELDING_POSITIONS(i)[4] = 1;
                 break;
-            case 5:
+            case FIELDING_POSITION_SHORTSTOP:
                 FIELDING_POSITIONS(i)[5] = 1;
                 break;
-            case 6:
-            case 7:
-            case 8:
+            case FIELDING_POSITION_LEFT_FIELD:
+            case FIELDING_POSITION_CENTER_FIELD:
+            case FIELDING_POSITION_RIGHT_FIELD:
                 FIELDING_POSITIONS(i)[6] = 1;
                 break;
             case 9:
