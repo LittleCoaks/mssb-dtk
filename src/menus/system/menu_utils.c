@@ -38,6 +38,10 @@ int randomRange(int a, int b) {
     return value;
 }
 
+// Widths of the large font, as text.c draws them: a cell is 22 (FONT_SIZE_LARGE) and a half space is 11.
+#define GLYPH_CELL_WIDTH 0x16
+#define GLYPH_HALF_SPACE_WIDTH 0xB
+
 // .text:0x0000148C size:0x6C mapped:0x80640520
 int glyphStringWidth(u16 *s) {
     int width = 0;
@@ -50,14 +54,14 @@ int glyphStringWidth(u16 *s) {
             case TEXT_CODE_END:
                 goto done; // a return here adds a branch
             case TEXT_CODE_HALF_SPACE:
-                width += 0xB;
+                width += GLYPH_HALF_SPACE_WIDTH;
                 break;
             case TEXT_CODE_SPACE:
-                width += 0x16;
+                width += GLYPH_CELL_WIDTH;
                 break;
             }
         } else if (c & TEXT_GLYPH_DIRECT_FLAG) {
-            width += 0x16;
+            width += GLYPH_CELL_WIDTH;
         } else {
             width += 0xB;
         }
