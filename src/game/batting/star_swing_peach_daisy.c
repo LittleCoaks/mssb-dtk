@@ -4,23 +4,12 @@
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/rand.h"
+#include "game/animation/scene_fx.h"
 #include "main/effects/particle_effects.h"
 #include "Dolphin/stl.h"
 #include "static/UnknownHomes_Static.h"
 
 extern s16 pitchConstantsArray[][7];
-
-// The part of the shared effects block (g_SceneEffects, used by ~30 units) that this
-// unit reads.
-typedef struct _StarSwingSharedEffectsBlock {
-    u8 _000[0x4];
-    u32 texture;
-    u8 _008[0x464 - 0x8];
-    s16 starEffectFrames;
-    u8 _466[0x480 - 0x466];
-} StarSwingSharedEffectsBlock;
-
-extern StarSwingSharedEffectsBlock g_SceneEffects;
 
 extern void setDaisyStarEffectTarget(VecXYZ* pos);
 extern void setPeachStarEffectTarget(VecXYZ* pos);

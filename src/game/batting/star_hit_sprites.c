@@ -3,6 +3,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_star_hit_sprites
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/animation/scene_fx.h"
 #include "game/camera/camera.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/batting/charge_effects.h"
@@ -95,18 +96,9 @@ typedef struct _CameraAngleState {
     /*0x4*/ f32 cameraYaw;
 } CameraAngleState;
 
-// The part of the shared effects block (g_SceneEffects, used by ~30 units) that this
-// unit touches.
-typedef struct _StarHitSharedBlock {
-    /*0x000*/ u8 _000[0x3AC];
-    /*0x3AC*/ u32 flags;
-    /*0x3B0*/ u8 _3B0[0x480 - 0x3B0];
-} StarHitSharedBlock;
-
 extern AtBatEffectState animRelated;
 extern BatterSwingAnimState lbl_3_common_bss_32220;
 extern CameraAngleState lbl_3_common_bss_3223C;
-extern StarHitSharedBlock g_SceneEffects;
 
 extern void captainStarEffect_stop(void);
 extern void captainStarEffect_update(f32 x, f32 y, f32 z, BOOL afterHit);

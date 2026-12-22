@@ -8,6 +8,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_chargeEffects
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/animation/scene_fx.h"
 #include "game/stadium/stadium_framework.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/gx.h"
@@ -43,23 +44,21 @@ typedef struct _ChargeSlot {
     /*0x1C*/ f32 phase;
 } ChargeSlot;
 
+// Particles that are drawn in towards the character while the charge builds. Pairs are {min, max};
+// sizes and pulls are multiplied by 100000.
 typedef struct _ChargeBurstParams {
     /*0x00*/ u32 texture;
-    /*0x04*/ s32 unk04;
-    /*0x08*/ s32 unk08;
-    /*0x0C*/ s32 unk0C;
-    /*0x10*/ s32 unk10;
-    /*0x14*/ s32 unk14;
-    /*0x18*/ s32 unk18;
-    /*0x1C*/ s32 lifetime;
-    /*0x20*/ s32 unk20;
-    /*0x24*/ s32 unk24;
-    /*0x28*/ s32 unk28;
-    /*0x2C*/ s32 unk2C;
-    /*0x30*/ s32 unk30;
-    /*0x34*/ s32 unk34;
-    /*0x38*/ s32 unk38;
-    /*0x3C*/ s32 unk3C;
+    /*0x04*/ s32 texIndex;
+    /*0x08*/ s32 count;
+    /*0x0C*/ s32 size;
+    /*0x10*/ s32 life[2];
+    /*0x18*/ s32 startDelay[2];
+    /*0x20*/ s32 pull[2];     // distance left after one frame, as a fraction
+    /*0x28*/ s32 pullStep[2]; // added to pull every frame
+    /*0x30*/ s32 alpha;
+    /*0x34*/ s32 fadeInFrames;
+    /*0x38*/ s32 fadeOutFrames;
+    /*0x3C*/ s32 color;
 } ChargeBurstParams;
 
 typedef struct _ChargeGlowEntry {
@@ -85,42 +84,6 @@ typedef struct _ChargeFadeNode {
     /*0x16*/ u8 timer;
 } ChargeFadeNode;
 
-typedef struct _ChargeAnimState {
-    /*0x00*/ f32 unk0;
-    /*0x04*/ f32 frame;
-    /*0x08*/ u8 _08[4];
-    /*0x0C*/ s16 unkC;
-} ChargeAnimState;
-
-// The part of the shared effects block (g_SceneEffects, used by ~30 units) that this
-// unit touches.
-typedef struct _ChargeSharedEffectsBlock {
-    /*0x000*/ u8 _000[0x4];
-    /*0x004*/ u32 burstTexture;
-    /*0x008*/ u8 _008[0x10 - 0x8];
-    /*0x010*/ u8* glowOwner;
-    /*0x014*/ u8 _014[0x20 - 0x14];
-    /*0x020*/ ChargeAnimState glowStateA;
-    /*0x030*/ u8 _030[0x38 - 0x30];
-    /*0x038*/ u16 glowFrames;
-    /*0x03A*/ u8 _03A[0x40 - 0x3A];
-    /*0x040*/ void* glowHandleA;
-    /*0x044*/ u8 _044[0x7C - 0x44];
-    /*0x07C*/ ChargeAnimState glowStateB;
-    /*0x08C*/ u8 _08C[0x9C - 0x8C];
-    /*0x09C*/ void* glowHandleB;
-    /*0x0A0*/ u8 _0A0[0x3AC - 0xA0];
-    /*0x3AC*/ u32 flags;
-    /*0x3B0*/ u8 _3B0[0x434 - 0x3B0];
-    /*0x434*/ VecXYZ starHitPos;
-    /*0x440*/ u8 _440[0x467 - 0x440];
-    /*0x467*/ u8 starHitPitch;
-    /*0x468*/ u8 _468[0x477 - 0x468];
-    /*0x477*/ E(u8, BOOL) glowActive[2];
-    /*0x479*/ u8 _479[0x480 - 0x479];
-} ChargeSharedEffectsBlock;
-
-extern ChargeSharedEffectsBlock g_SceneEffects;
 #define ANIM_OBJ(i) ((ChargeAnimActor*)hugeAnimStruct.objects[i])
 extern u8 drawBufferIndex;
 extern struct {
@@ -142,7 +105,7 @@ static u8 chargeColor[2][3] = {{0xFF, 0xF7, 0x88}, {0xFF, 0xF7, 0x88}};
 static ChargeSlot chargeSlots[2] = {{-1}, {-1}};
 static s32 chargeBurstSettings[3] = {250000, 150000, 4};
 static ChargeBurstParams chargeBurstParams = {
-    0, 3, 30, 8000, 10, 20, 1, 15, 99000, 99800, -500, -899, 255, 20, 10, -1
+    0, 3, 30, 8000, {10, 20}, {1, 15}, {99000, 99800}, {-500, -899}, 255, 20, 10, -1
 };
 // Indexed by character id.
 static s32 chargeCharacterParams[54][2] = {
@@ -225,7 +188,7 @@ void chargeEffect_start(int actorIndex) {
         return;
     }
 
-    chargeBurstParams.texture = g_SceneEffects.burstTexture;
+    chargeBurstParams.texture = g_SceneEffects.texture;
     chargeSlots[slot].actorIndex = actorIndex;
     chargeSlots[slot].origin.x = actor->pos.x;
     chargeSlots[slot].origin.z = actor->pos.z;
@@ -234,7 +197,7 @@ void chargeEffect_start(int actorIndex) {
     chargeSlots[slot].burstTimer = 0;
     fn_80027918(getChargeEffectId(slot), 0.0f);
     chargeTex_init();
-    g_SceneEffects.glowActive[slot] = FALSE;
+    g_SceneEffects.chargeGlowActive[slot] = FALSE;
 }
 
 // .text:0x000C1344 size:0x42C mapped:0x807003D8
@@ -259,7 +222,7 @@ void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fu
     getAnimRelatedCoordinates(actorIndex, 4, &chargeSlots[slot].pos);
     if (charge > 0.0f && charge < chargeThreshold) {
         if (chargeSlots[slot].burstTimer-- == 0) {
-            chargeSlots[slot].burstTimer = chargeBurstParams.lifetime;
+            chargeSlots[slot].burstTimer = chargeBurstParams.startDelay[1];
             fn_80027674(&chargeSlots[slot].origin, &chargeSlots[slot].pos, &chargeBurstParams,
                         chargeBurstSettings[0] / 100000.0f, getChargeEffectId(slot));
             actor->tevCallback = chargeTex_addTevStage;
@@ -277,8 +240,8 @@ void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fu
         chargeTex_writeRow(chargeTexData, row, chargeColor[slot][0], chargeColor[slot][1], chargeColor[slot][2], alpha);
         chargeSlots[slot].phase = release;
     }
-    if (fullyCharged && g_SceneEffects.glowActive[slot] == FALSE) {
-        g_SceneEffects.glowActive[slot] = TRUE;
+    if (fullyCharged && g_SceneEffects.chargeGlowActive[slot] == FALSE) {
+        g_SceneEffects.chargeGlowActive[slot] = TRUE;
         chargeGlow_start(slot);
     }
 }
@@ -369,11 +332,11 @@ void chargeTex_setRowColor(int row, u8 r, u8 g, u8 b, u8 a) {
 }
 
 // .text:0x000C0CE8 size:0x28 mapped:0x806FFD7C
-void queueStarHitEffect(int pitch, f32 x, f32 y, f32 z) {
-    g_SceneEffects.starHitPos.x = x;
-    g_SceneEffects.starHitPos.y = y;
-    g_SceneEffects.starHitPos.z = z;
-    g_SceneEffects.starHitPitch = pitch;
+void queueStarHitEffect(int captain, f32 x, f32 y, f32 z) {
+    g_SceneEffects.starSwingEffectPos.x = x;
+    g_SceneEffects.starSwingEffectPos.y = y;
+    g_SceneEffects.starSwingEffectPos.z = z;
+    g_SceneEffects.starEffectCaptain = captain;
     g_SceneEffects.flags |= 0x100;
 }
 
@@ -411,7 +374,7 @@ void chargeGlow_update(void) {
         chargeDrawItems[node->slot] = NULL;
         removeCurrentDrawingItem();
     }
-    if (node->frame >= g_SceneEffects.glowFrames) {
+    if (node->frame >= g_SceneEffects.effects[0].ctl.track.duration) {
         chargeDrawItems[node->slot] = NULL;
         removeCurrentDrawingItem();
     }
@@ -421,22 +384,22 @@ void chargeGlow_update(void) {
 void chargeGlow_drawCallback(ChargeGlowEntry* entry) {
     Mtx mtx;
     void* handles[2];
-    ChargeAnimState* states[2];
-    StadiumModel* model = (StadiumModel*)(g_SceneEffects.glowOwner + 0x34);
+    ActRelatedCtl* states[2];
+    StadiumModel* model = (StadiumModel*)&g_SceneEffects.actorList->entries[0];
     s32 i;
 
-    handles[0] = g_SceneEffects.glowHandleA;
-    states[0] = &g_SceneEffects.glowStateA;
-    handles[1] = g_SceneEffects.glowHandleB;
-    states[1] = &g_SceneEffects.glowStateB;
+    handles[0] = g_SceneEffects.effects[0].file;
+    states[0] = &g_SceneEffects.effects[0].ctl;
+    handles[1] = g_SceneEffects.effects[1].file;
+    states[1] = &g_SceneEffects.effects[1].ctl;
 
     PSMTXTrans(mtx, entry->pos.x, entry->pos.y, entry->pos.z);
     PSMTXConcat(returnFloatFromModeIndex(returnsCurrentMode())->view, mtx, mtx);
     i = 1;
     do {
-        states[i]->unk0 = 0.0f;
-        states[i]->unkC = 0;
-        states[i]->frame = entry->frame;
+        states[i]->f00 = 0.0f;
+        states[i]->s0C = 0;
+        states[i]->f04 = entry->frame;
         fn_80024DB0((u8*)states[i]);
         fn_80024FA4(model, handles[i], (u8*)states[i], -1);
     } while (i-- != 0);

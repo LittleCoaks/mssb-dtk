@@ -3,6 +3,7 @@
 #include "game/batting/star_effect_glow.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/animation/scene_fx.h"
 #include "main/graphics/File_0x80052734.h"
 #include "main/system/sub.h"
 #include "Dolphin/mtx.h"
@@ -11,7 +12,7 @@
 #include "main/ui/File_0x80034e20.h"
 
 // An additive-blended glow quad drawn at the captain star-effect position
-// (the shared effects block's +0x440, which scene_effects' captainStarEffect_start and
+// (g_SceneEffects.starEffectPos, which scene_effects' captainStarEffect_start and
 // captainStarEffect_update set for both star swings and star pitches). It is smaller
 // before contact and larger once the ball is hit or a live-ball scene runs.
 // Nothing in the REL calls starEffectGlow_queue, so this looks like leftover
@@ -37,13 +38,6 @@ typedef struct {
 void starEffectGlow_draw(StarGlowEntry* entry);
 extern u8 drawBufferIndex;
 
-// The part of the shared effects block (g_SceneEffects) this unit reads.
-extern struct {
-    /*0x000*/ u8 _000[4];
-    /*0x004*/ TextureHeader* textures;
-    /*0x008*/ u8 _008[0x440 - 0x8];
-    /*0x440*/ VecXYZ starEffectPos;
-} g_SceneEffects;
 extern void getParticleRotationMtx(Mtx);
 extern void addDrawCallback(s32, void*);
 
@@ -116,7 +110,7 @@ void starEffectGlow_draw(StarGlowEntry* entry) {
     gOz_GXSetTexture(GX_MODULATE, 0, FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
     GXSetZMode(TRUE, GX_LEQUAL, FALSE);
-    SetDisplayStateTexture((TextureBody*)&g_SceneEffects.textures->records[23], 0, 0);
+    SetDisplayStateTexture((TextureBody*)&((TextureHeader*)g_SceneEffects.texture)->records[23], 0, 0);
     GXSetProjectionv((f32*)entry->projection);
     GXLoadPosMtxImm(entry->transform, 0);
     GXSetCurrentMtx(0);
