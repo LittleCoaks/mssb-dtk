@@ -3894,7 +3894,7 @@ void calcKnockoutCatchStrategy(s32 fielderIndex, BOOL flag) {
         f32 ddzSq = ddz * ddz;
         f32 landingDist = fielderSqrt(ddxSq + ddzSq);
 
-        if (landingDist < 3.0f && resultCode == 1) {
+        if (landingDist < 3.0f && resultCode == CATCH_STRATEGY_IN_REACH) {
             fielder->nonCatchFlyBallStratInd = FALSE;
         } else {
             fielder->nonCatchFlyBallStratInd = TRUE;
@@ -3905,7 +3905,7 @@ void calcKnockoutCatchStrategy(s32 fielderIndex, BOOL flag) {
         if (framesNeeded + 30 < fielder->framesToGetToBallLandingSpot) {
             g_FieldingLogic.fieldersWhoCanCatchBall_bitIndicators |= (1 << fielderIndex);
         }
-    } else if (resultCode == 1) {
+    } else if (resultCode == CATCH_STRATEGY_IN_REACH) {
         int landingFrame = fielder->framesToGetToBallLandingSpot;
         f32 lx = g_Ball.physicsSubstruct.futureCoordsAndDist[landingFrame].pos.x;
         f32 lz = g_Ball.physicsSubstruct.futureCoordsAndDist[landingFrame].pos.z;
