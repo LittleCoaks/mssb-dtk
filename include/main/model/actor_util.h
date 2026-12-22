@@ -57,6 +57,20 @@ typedef struct ActorBindActor {
     /* 0x00 */ ActorBindData* data;
 } ActorBindActor;
 
+/* The array a bind track or morph entry writes: ActorBindTrack.type and ActMorphEntry.kind.
+ * 4 to 7 are targets->c[kind - 4]. */
+enum {
+    BIND_TARGET_NODE = 0,
+    BIND_TARGET_A = 1,  /* the extra data when the track's subType is 6 or the entry has 6 components */
+    BIND_TARGET_D = 2,
+    BIND_TARGET_B = 3,
+    BIND_TARGET_C = 4,
+};
+/* ActMorphRecord.kind: 3 is RGBA4 colour, whose 4-bit channels blend one by one. */
+enum {
+    MORPH_RECORD_KIND_RGBA4 = 3,
+};
+
 typedef struct ActorBindTrack {
     /* 0x00 */ u16 index;
     /* 0x02 */ u8 flag : 1;
