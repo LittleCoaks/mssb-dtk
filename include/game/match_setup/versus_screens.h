@@ -4,6 +4,8 @@
 #include "mssbTypes.h"
 
 #define VS_SITUATION_COUNT 33
+// The index in vsSituations that chooseVsScreenSituation picks for a scout star mission.
+#define VS_SITUATION_SCOUT_STAR_MISSION 0x1C
 
 // One evaluated vsSituations row: the game state it requires (-1 = don't care) and the flags it
 // records once chosen.
