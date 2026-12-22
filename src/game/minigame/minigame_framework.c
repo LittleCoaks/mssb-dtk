@@ -2428,6 +2428,7 @@ static inline void awardMinigameCoins(void) {
     } else if (g_Minigame.challenge_minigame_haven_tWonYetIndicator != 0) {
         g_d_GameSettings.challengeMinigame_baseCoinsEarned += challenge_baseCoinsAwarded[7];
     } else if (g_Minigame.playerSlots.rank[g_d_GameSettings._35] == 1) {
+        // the result of this loop is not used
         for (i = 0; i < 4; i++) {
             if (g_Minigame.playerSlots.rank[i] > 1) {
                 break;

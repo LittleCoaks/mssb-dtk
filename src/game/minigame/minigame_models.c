@@ -826,7 +826,7 @@ void mm_UpdateBarrels(void) {
     fx = PM_EFFECTS;
     special = &fx[15];
     fx[15].visible = FALSE;
-    for (i = 0; i < 15; i++) {
+    for (i = 0; i < BB_BARREL_COUNT; i++) {
         barrel = &g_Minigame.barrels[i];
         e = &FX(i);
         shadow = &FX(0x10 + i);
@@ -857,7 +857,7 @@ void mm_UpdateBarrels(void) {
                             }
                             shadow->visible = FALSE;
                             continue;
-                        } else if (t == 0) {
+                        } else if (t == 0) { // BUG: 0 is even, so the explosion is never released
                             barrelBatter_releaseBarrelExplosion(i);
                         }
                     }
