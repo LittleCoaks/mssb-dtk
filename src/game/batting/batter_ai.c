@@ -667,6 +667,13 @@ void batterAIFrameToSwingAndStickInput(void) {
     }
 }
 
+// Where a pitch is headed, for the swing chance: the middle, the edges, or outside the plate.
+typedef enum _SWING_ZONE_KIND {
+    SWING_ZONE_KIND_MIDDLE,
+    SWING_ZONE_KIND_EDGE,
+    SWING_ZONE_KIND_OUTSIDE,
+} SWING_ZONE_KIND;
+
 // .text:0x0001E7F4 size:0x2B4 mapped:0x8065D888
 // Rolls whether to offer at the pitch, from where it is headed. FALSE means take it.
 BOOL batterAIRollSwingAtPitch(void) {
@@ -674,22 +681,22 @@ BOOL batterAIRollSwingAtPitch(void) {
     int zoneKind; // 0 middle, 1 edges, 2 outside; then the chance to swing
     int prob;
     if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WARIO || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WALUIGI) {
-        zoneKind = 0;
+        zoneKind = SWING_ZONE_KIND_MIDDLE;
     } else if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_PEACH || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_DAISY) {
-        zoneKind = 0;
+        zoneKind = SWING_ZONE_KIND_MIDDLE;
     } else if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_MARIO || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_LUIGI) {
-        zoneKind = 0;
+        zoneKind = SWING_ZONE_KIND_MIDDLE;
     } else {
         zone = getPitchZone();
         if (zone == 1 || zone == 3) {
-            zoneKind = 1;
+            zoneKind = SWING_ZONE_KIND_EDGE;
         } else if (zone == 2) {
-            zoneKind = 0;
+            zoneKind = SWING_ZONE_KIND_MIDDLE;
         } else {
-            zoneKind = 2;
+            zoneKind = SWING_ZONE_KIND_OUTSIDE;
         }
         if (g_AiLogic.batterAIBuntInd != TRUE) {
-            if (g_AiLogic.aIBatterTrackingCode != BATTER_AI_TRACKING_NONE || zoneKind == 0 || g_AiLogic.lastPitchBallLocZone == zone) {
+            if (g_AiLogic.aIBatterTrackingCode != BATTER_AI_TRACKING_NONE || zoneKind == SWING_ZONE_KIND_MIDDLE || g_AiLogic.lastPitchBallLocZone == zone) {
                 if (g_AiLogic.batterAISwingEarly1OrLate2 == BATTER_AI_TIMING_OK) {
                     prob = batterAIConsiderSwingProb[1][g_AiLogic.aIBatterDifficulty];
                 } else {
