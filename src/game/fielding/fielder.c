@@ -4088,7 +4088,7 @@ void aISetFielderWithBallIndex(void) {
 
     if (g_Ball.fielderAboutToGetBall_hasBall >= 0) {
         g_Ball.ballIsLooseInd_unused = 0;
-        g_Ball.looseThrowState = 0;
+        g_Ball.looseThrowState = LOOSE_THROW_STATE_NONE;
         g_Ball.fielderBeingThrownTo = FIELDING_POSITION_NONE;
     }
 }
@@ -4144,12 +4144,12 @@ void checkForAndHandleLooseBalls(void) {
     if (g_Ball.framesSinceThrowStarted > 5 &&
         (3.0f + throwDist < distBallToThrowStart ||
          (throwDist < distBallToThrowStart && angleDiff < 0x20))) {
-        g_Ball.looseThrowState = 1;
+        g_Ball.looseThrowState = LOOSE_THROW_STATE_PASSED_TARGET;
         if (g_GameLogic.walkOffWinInd == 0) {
             g_FieldingLogic.canEndPlayOnLooseBallInd = 1;
         }
     } else {
-        g_Ball.looseThrowState = 2;
+        g_Ball.looseThrowState = LOOSE_THROW_STATE_SHORT_OF_TARGET;
         g_FieldingLogic.ballWontBeControlledByFielderAnytimeSoonInd = 1;
     }
 
@@ -8615,7 +8615,7 @@ void humanSetFielderWithBallIndex(void) {
 
     if (g_Ball.fielderAboutToGetBall_hasBall >= 0) {
         g_Ball.ballIsLooseInd_unused = 0;
-        g_Ball.looseThrowState = 0;
+        g_Ball.looseThrowState = LOOSE_THROW_STATE_NONE;
         g_Ball.fielderBeingThrownTo = FIELDING_POSITION_NONE;
     }
 }
@@ -11795,7 +11795,7 @@ void stealSetFielders(void) {
     g_Ball.fielderAboutToGetBall_hasBall = 0;
     g_Ball.fielderBeingThrownTo = FIELDING_POSITION_NONE;
     g_Ball.ballIsLooseInd_unused = 0;
-    g_Ball.looseThrowState = 0;
+    g_Ball.looseThrowState = LOOSE_THROW_STATE_NONE;
 
     code = g_FieldingLogic.liveBallReason;
     if (code == PICKOFF_STEAL_CODE_PICKOFF || code == PICKOFF_STEAL_CODE_STEAL) {
@@ -11907,7 +11907,7 @@ void wildPitchSetFielders(void) {
     g_Ball.fielderAboutToGetBall_hasBall = FIELDING_POSITION_NONE;
     g_Ball.fielderBeingThrownTo = FIELDING_POSITION_NONE;
     g_Ball.ballIsLooseInd_unused = 0;
-    g_Ball.looseThrowState = 0;
+    g_Ball.looseThrowState = LOOSE_THROW_STATE_NONE;
 }
 
 // .text:0x00031678 size:0x3C4 mapped:0x8067070C
@@ -15067,7 +15067,7 @@ void updateVariablesPostCatch(int fielderIndex) {
         g_Ball.fielderAboutToGetBall_hasBall = fielderIndex;
         g_Ball.fielderBeingThrownTo = FIELDING_POSITION_NONE;
         g_Ball.ballIsLooseInd_unused = 0;
-        g_Ball.looseThrowState = 0;
+        g_Ball.looseThrowState = LOOSE_THROW_STATE_NONE;
         g_Ball.timeSinceBallPickedUp = 0;
         g_Ball.looseBall_5FrameCountdown = 0;
         g_Ball.ballPickedUpCaught.x = fielder->pos.x;

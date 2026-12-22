@@ -295,7 +295,7 @@ void setDefaultInMemBall(void) {
     g_Ball.wallHitCount = 0;
     g_Ball.landingSpotZoneAwayFromHome = BALL_ZONE_IF_GRASS;
     g_Ball.ballZoneAwayFromHome = BALL_ZONE_IF_GRASS;
-    g_Ball.looseThrowState = 0;
+    g_Ball.looseThrowState = LOOSE_THROW_STATE_NONE;
     g_Ball.hitHeightAt33m = -1.0f;
     g_Ball.looseBall_5FrameCountdown = 0;
     g_Ball.ballIsRollingIndicator = 0;

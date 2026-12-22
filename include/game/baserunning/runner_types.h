@@ -113,7 +113,7 @@ typedef struct _InMemRunnerType {
     /*0x0A4*/ f32 percentRanPerFrame; // groundVelocity[0] / calculatedLengthOfCurrentBaseline
     /*0x0A8*/ f32 velocityPercent_stamAdj;
     /*0x0AC*/ f32 accelerationPercent_stamAdj;
-    /*0x0B0*/ f32 roundingStrengthPercent;                    // unsure
+    /*0x0B0*/ f32 roundingStrengthPercent; // 0 to 1
     /*0x0B4*/ f32 overrunStepPerFrame;   // per-frame step scale for both overrun stages
     /*0x0B8*/ f32 overrun1BPathProgress; // spline parameter along overrun1BPathPoints, 0 to ~1
     /*0x0BC*/ f32 leadoffDistancePercent;

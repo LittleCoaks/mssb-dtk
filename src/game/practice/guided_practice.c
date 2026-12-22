@@ -1095,7 +1095,7 @@ void practice_resetInstructionState(void) {
     g_Practice.cpu_inputDuration[1] = 0;
     g_Practice.frames_sincePracticeCompleted = 0;
     g_Practice.pitcherAIInd = FALSE;
-    g_Practice.batterAIInd = BATTING_HAND_RIGHT;
+    g_Practice.batterAIInd = FALSE;
     g_GameLogic.pitcherAIInd[0] = g_GameLogic.pitcherAIInd[1] = FALSE;
     g_GameLogic.batterAIInd[0] = g_GameLogic.batterAIInd[1] = FALSE;
     g_GameLogic.teamAIInd[0] = g_GameLogic.teamAIInd[1] = FALSE;

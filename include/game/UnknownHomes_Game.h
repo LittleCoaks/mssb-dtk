@@ -184,13 +184,13 @@ typedef struct {
 } BallPathState;
 
 typedef struct _matchShorts {
-    /*0x00*/ s16 always0_pickupDelayFrames; // unsure
+    /*0x00*/ s16 always0_pickupDelayFrames; // would keep fielders off a loose ball for its first 20 to 30 frames, but nothing starts it
     /*0x02*/ s16 ballAndFielderOnBaseFrames;
     /*0x04*/ s16 ballOverWallFrames;
     /*0x06*/ Orientationf ballSpinAngle;
     /*0x0C*/ s16 _0C;
     /*0x0E*/ s16 framesSinceFoulCalled;
-    /*0x10*/ s16 unused_framesHeldBeforeThrow; // unsure
+    /*0x10*/ s16 unused_framesHeldBeforeThrow;
     /*0x12*/ s16 framesOnGround;
     /*0x14*/ s16 bananaHitStartFrame;
     /*0x16*/ s16 bananaHitEndFrame;
@@ -205,6 +205,13 @@ typedef enum{
     /* 0x2*/ BALL_STATE_THROWN,
     /* 0x3*/ BALL_STATE_LOOSE,
 } BallStateE;
+
+// g_Ball.looseThrowState
+typedef enum _LOOSE_THROW_STATE {
+    /* 0 */ LOOSE_THROW_STATE_NONE,
+    /* 1 */ LOOSE_THROW_STATE_PASSED_TARGET,
+    /* 2 */ LOOSE_THROW_STATE_SHORT_OF_TARGET,
+} LOOSE_THROW_STATE;
 
 typedef struct _InMemBallType {
     /*0x0000*/ VecXYZ ballPosition;
@@ -270,11 +277,11 @@ typedef struct _InMemBallType {
     /*0x1B86*/ s16 baseBallAndFielderAreOn;
     /*0x1B88*/ s16 unused_always_neg1; // -1
     /*0x1B8A*/ s16 fielderBeingThrownTo;
-    /*0x1B8C*/ s16 wallBounceFrames; // unsure
+    /*0x1B8C*/ s16 wallBounceFrames; // 3 when the ball bounces off a wall, then counts down
     /*0x1B8E*/ s16 fielderWithBallIndexStored;
     /*0x1B90*/ s16 fielderWithBallIndexStored2;
-    /*0x1B92*/ s16 fielderWhoGotFirstOut; // unsure
-    /*0x1B94*/ s16 throwingFielder;      // unsure, Maybe Cut off Related
+    /*0x1B92*/ s16 fielderWhoGotFirstOut; // of the play
+    /*0x1B94*/ s16 throwingFielder;
     /*0x1B96*/ s16 wallHitCount; // times the ball hit a wall; 2 or more is a ground rule double
     /*0x1B98*/ s16 unused_frameHitGetsAboveY_1_3; // unused_frameHitGetsAboveY=1.3
     /*0x1B9A*/ s16 Hit_VerticalAngle;
@@ -299,7 +306,7 @@ typedef struct _InMemBallType {
     /*0x1BCD*/ u8 homeRunClassification;
     /*0x1BCE*/ u8 lineDriveThroughPitcherInd;
     /*0x1BCF*/ u8 buntInd;
-    /*0x1BD0*/ u8 groundRuleDoubleInd; // unsure
+    /*0x1BD0*/ u8 groundRuleDoubleInd; // the ball has hit a wall twice or left the field; it stops moving
     /*0x1BD1*/ E(u8, DEAD_BALL_REASON) deadBallReason;
     /*0x1BD2*/ u8 deadBallRBIsAddedInd;
     /*0x1BD3*/ u8 foulBuntStrikeoutInd; // bunted foul for the third strike
@@ -316,7 +323,7 @@ typedef struct _InMemBallType {
     /*0x1BDE*/ u8 ballStoppingCode1ReallySlow2Stopped;
     /*0x1BDF*/ u8 unused_fieldersHoldStillCode; // 1-4 would keep every fielder still
     /*0x1BE0*/ u8 throwTimeEstimatesCompleteInd;
-    /*0x1BE1*/ u8 looseThrowState; // unsure
+    /*0x1BE1*/ E(u8, LOOSE_THROW_STATE) looseThrowState;
     /*0x1BE2*/ u8 ballZoneFromHomeAtStartOfThrow;
     /*0x1BE3*/ u8 looseBall_5FrameCountdown;
     /*0x1BE4*/ u8 ballIsRollingIndicator;
@@ -406,10 +413,10 @@ typedef struct _InMemPitcherType {
     /*0x0CC*/ f32 horizontalOffsetParabolaMidpoint;
     /*0x0D0*/ f32 horizontalGlobalParabolicVelo;
     /*0x0D4*/ f32 pitchX_parabolicAdjustment;
-    /*0x0D8*/ f32 pitchXAtBatterNoCurve;  // unsure
-    /*0x0DC*/ f32 pitchXAtBatterWithCurve; // unsure
+    /*0x0D8*/ f32 pitchXAtBatterNoCurve; // x where the pitch crosses the batter's z if it stops curving now
+    /*0x0DC*/ f32 pitchXAtBatterWithCurve; // the same with the current curve kept on
     /*0x0E0*/ f32 pitchChargeUp;
-    /*0x0E4*/ f32 pitchChargeUpAnimationProportion; // unsure
+    /*0x0E4*/ f32 pitchChargeUpAnimationProportion;
     /*0x0E8*/ VecXYZ starPitchPositionAdjustment;
     /*0x0F4*/ VecXYZ _F4;
     /*0x100*/ f32 bulletPitchLoopAngleRadians;
@@ -436,7 +443,7 @@ typedef struct _InMemPitcherType {
     /*0x13A*/ s16 ballBouncePeakZ;
     /*0x13C*/ s16 warioWaluStarHasPlayedSound;
     /*0x13E*/ E(u8, PITCHER_ACTION_STATE) pitcherActionState;
-    /*0x13F*/ u8 AIInd; // unsure
+    /*0x13F*/ u8 AIInd;
     /*0x140*/ u8 aiLevel;
     /*0x141*/ u8 handedness;
     /*0x142*/ u8 curveBallSpeed;
@@ -454,7 +461,7 @@ typedef struct _InMemPitcherType {
     /*0x14E*/ E(u8, AT_BAT_END) strikeOutOrWalk;
     /*0x14F*/ u8 strikeZoneProcessNumber;
     /*0x150*/ u8 specialPitchTypeCode;
-    /*0x151*/ u8 frameBallCanStartBeingControlled; // unsure
+    /*0x151*/ u8 frameBallCanStartBeingControlled; // first frame past pitchZ_whenAirResistanceStarts
     /*0x152*/ u8 pitchInAirInd;
     /*0x153*/ u8 cancelParabolicAdjustmentInd;
     /*0x154*/ u8 pitchDidntResultInLiveBallInd;
@@ -488,10 +495,10 @@ typedef struct _InMemPitcherType {
     /*0x170*/ u8 _170;
     /*0x171*/ u8 eggBallBounceNumber;
     /*0x172*/ u8 pitcherOffCenter;
-    /*0x173*/ u8 playStartOfGameAnimation; // unsure
+    /*0x173*/ u8 playStartOfGameAnimation;
     /*0x174*/ u8 nonCaptainStarPitchTriggeredType;
     /*0x175*/ u8 walkedInRunInd;
-    /*0x176*/ u8 unused_pitcherIsFielder; // unsure
+    /*0x176*/ u8 unused_pitcherIsFielder;
 } InMemPitcherType;                       // size: 0x178
 
 extern f32 charSizeMultipliers[NUM_CHOOSABLE_CHARACTERS][2];
@@ -699,7 +706,7 @@ typedef enum _TUTORIAL_STATE {
 
 typedef struct _PracticeStruct {
     /*0x000*/ InputStruct inputs[2];
-    /*0x020*/ void* commandList; // unsure
+    /*0x020*/ void* commandList; // s16 script for the current level
     /*0x024*/ int playerPort;
     artificial_padding(0x24, 0x140, int);
     /*0x140*/ u16 totalFrames;
@@ -719,7 +726,7 @@ typedef struct _PracticeStruct {
     /*0x15C*/ frame_t loadedVoiceCharID2;
     /*0x15E*/ frame_t voiceCharIDToLoad1;
     /*0x160*/ frame_t voiceCharIDToLoad2;
-    /*0x162*/ frame_t framesOnAllInstructions; // unsure
+    /*0x162*/ frame_t framesOnAllInstructions;
     /*0x164*/ frame_t _164;
     /*0x166*/ frame_t framesOnCurrInstruction;
     /*0x168*/ frame_t laukituTextChannelIndex;
@@ -737,7 +744,7 @@ typedef struct _PracticeStruct {
     /*0x184*/ frame_t practice_hitHorizontalAngle;
     /*0x186*/ frame_t frames_sincePracticeCompleted; // counts once the goal is reached; the completion menu opens at 150
     /*0x188*/ frame_t frames_onGuidedMessage;
-    /*0x18A*/ s16 unused_playCounts[4]; // unsure
+    /*0x18A*/ s16 unused_playCounts[4];
     /*0x192*/ u8 playerPortByte; // byte copy of playerPort (controller port)
     /*0x193*/ E(u8, PRACTICE_TYPE) selectedPracticeType;
     /*0x194*/ u8 practiceLevel; // PRACTICE_LEVEL, or the guided level of selectedPracticeType
@@ -750,11 +757,11 @@ typedef struct _PracticeStruct {
     /*0x19B*/ u8 _19B;
     /*0x19C*/ u8 menuGraphicsLoaded; // practice_loadAllGraphics finished for the current practice menu screen
     /*0x19D*/ u8 subMenuGraphicsLoaded; // second load pass on the sub-menu screens finished
-    /*0x19E*/ u8 pauseMenuLoading; // unsure
+    /*0x19E*/ u8 pauseMenuLoading; // START was pressed; the menu opens after 60 frames
     /*0x19F*/ u8 pauseMenuActive;
     /*0x1A0*/ u8 _1A0;
     /*0x1A1*/ u8 pitcherAIInd;
-    /*0x1A2*/ u8 batterAIInd; // unsure
+    /*0x1A2*/ u8 batterAIInd;
     /*0x1A3*/ u8 freePracticeInd_writeOnly;
     /*0x1A4*/ u8 freeFieldingInd_writeOnly;
     /*0x1A5*/ u8 _1A5;
@@ -762,14 +769,14 @@ typedef struct _PracticeStruct {
     /*0x1A7*/ u8 _1A7;
     /*0x1A8*/ u8 _1A8;
     /*0x1A9*/ u8 _1A9;
-    /*0x1AA*/ u8 transitioningIndicator; // unsure
+    /*0x1AA*/ u8 transitioningIndicator; // the player skipped ahead from the pause menu
     /*0x1AB*/ u8 baserunningActiveRunners[4]; // g_Runners[0..3] enabled in baserunning practice
     /*0x1AF*/ u8 returnToPracticeMenuState;
     /*0x1B0*/ u8 homeRunWaitSkipped; // A/Start pressed during the home run wait
     /*0x1B1*/ u8 progressNeedsSave; // a level was newly completed; memory card write pending
     /*0x1B2*/ u8 levelCompleted[4][4]; // [selectedPracticeType][practiceLevel]
     /*0x1C2*/ s8 instructionNumber;
-    /*0x1C3*/ u8 skipPracticeFrameInd; // unsure
+    /*0x1C3*/ u8 skipPracticeFrameInd; // the script is paused or waiting for A
     /*0x1C4*/ u8 practice_runner_countInputForMashing;
     /*0x1C5*/ u8 practice_fielding_enableSprinting;
     /*0x1C6*/ u8 scriptedSwingMode; // set by script opcode 0x33: 0 off, 1..3 forced swing variants (batter.c)
@@ -786,7 +793,7 @@ typedef struct _PracticeStruct {
     /*0x1D1*/ u8 diagramElement; // script opcode 0x42; index into practiceInstruction_diagramElements
     /*0x1D2*/ u8 diagramPanelShown; // script opcodes 0x48 (hide) / 0x49 (show)
     /*0x1D3*/ u8 diagramFrame; // script opcode 0x43
-    /*0x1D4*/ u8 loadingGuidedPractice; // unsure
+    /*0x1D4*/ u8 loadingGuidedPractice; // a guided message is on screen
     /*0x1D5*/ u8 guidedMessageSceneStarted;
     /*0x1D6*/ u8 guidedMessageSet; // practice type * 4 + level
     /*0x1D7*/ u8 guidedMessageVariant; // 0 shown before the attempt, 1 shown on completion
@@ -801,7 +808,7 @@ typedef struct _PracticeStruct {
     /*0x1E0*/ u8 _1E0;
     /*0x1E1*/ u8 hitVariablesSetIndicator;
     /*0x1E2*/ u8 _1E2;
-    /*0x1E3*/ u8 aiBuntIndicator; // unsure
+    /*0x1E3*/ u8 aiBuntIndicator;
     /*0x1E4*/ u8 fieldingPlayStatus; // 0 pending, 1 counted, 2 timed out
     /*0x1E5*/ u8 _1E5; // only written, by fn_3_B777C
     /*0x1E6*/ u8 _1E6;
@@ -813,7 +820,7 @@ typedef struct _PracticeStruct {
     /*0x1EC*/ u8 _1EC; // the pitcher never starts his windup in baserunning practice while this is 0; only ever cleared
     /*0x1ED*/ u8 _1ED;
     /*0x1EE*/ u8 baserunningPracticeBuntInd;
-    /*0x1EF*/ u8 rosterID; // unsure
+    /*0x1EF*/ u8 rosterID;
 } PracticeStruct;          // size: 0x1f0
 
 extern PracticeStruct g_Practice;
@@ -864,7 +871,7 @@ typedef enum _GAME_STATUS {
     /* 0x06 */ GAME_STATUS_TRANSITION_TO_MINIGAME_START,
     /* 0x07 */ GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY,
     /* 0x08 */ GAME_STATUS_TRANSITION,
-    /* 0x09 */ GAME_STATUS_END_OF_GAME, // unsure
+    /* 0x09 */ GAME_STATUS_END_OF_GAME,
     /* 0x0A */ GAME_STATUS_0xA,
     /* 0x0B */ GAME_STATUS_PAUSED,
     /* 0x0C */ GAME_STATUS_0xC,
@@ -880,7 +887,7 @@ typedef enum _GAME_STATUS {
     /* 0x16 */ GAME_STATUS_STAR_CHANCE_VS,
     /* 0x17 */ GAME_STATUS_CHAMPIONSHIP,
     /* 0x18 */ GAME_STATUS_0x18,
-    /* 0x19 */ GAME_STATUS_MINIGAME_NEW_ROUND,             // unsure
+    /* 0x19 */ GAME_STATUS_MINIGAME_NEW_ROUND,
     /* 0x1A */ GAME_STATUS_TRANSITION_MINIGAME_TO_BATTING, // unsure
     /* 0x1B */ GAME_STATUS_0x1B,
     /* 0x1C */ GAME_STATUS_MINIGAME_SELECT,
@@ -1002,7 +1009,7 @@ typedef struct _GameControlsStruct {
     /*0x126*/ u8 homeRunWordAnimationCompletedInd;
     /*0x127*/ u8 EventTriggers_EndOfGame;
     /*0x128*/ u8 exitingToMenu;
-    /*0x129*/ u8 EventTriggers_GameHasStarted; // unsure
+    /*0x129*/ u8 EventTriggers_GameHasStarted;
     /*0x12A*/ u8 playBatterWalkupAnimation;
     /*0x12B*/ u8 playersResetPending; // the next pitch puts everyone back on their starting spots (the screen faded out)
     /*0x12C*/ u8 playersJustReset;    // playersResetPending was set when this pitch was prepared
@@ -1017,7 +1024,7 @@ typedef struct _GameControlsStruct {
     /*0x137*/ s8 playOverFadeOutStarted;
     /*0x138*/ u8 playOver;
     /*0x139*/ u8 playOverInd;
-    /*0x13A*/ u8 walkOffWinInd; // unsure
+    /*0x13A*/ u8 walkOffWinInd;
     /*0x13B*/ u8 gameOverInd;
     /*0x13C*/ u8 scoutFlag_VsScreenInd;
     /*0x13D*/ u8 humanMvpInd; // a human player won the MVP in a single-player game of 5 innings or more
@@ -1033,9 +1040,9 @@ typedef struct _GameControlsStruct {
     /*0x14E*/ u8 PauseSimulationFrameCount;
     /*0x14F*/ u8 freeFieldingPracticeInd;
     /*0x150*/ frame_t frame_exitMenuShowing;
-    /*0x152*/ frame_t frames_memoryCardWriteOnMVP; // unsure
+    /*0x152*/ frame_t frames_memoryCardWriteOnMVP;
     /*0x154*/ u8 endGameStage;
-    /*0x155*/ u8 rosterLoc_skippingCap; // unsure
+    /*0x155*/ u8 rosterLoc_skippingCap; // counter used while the rosters are filled
     /*0x156*/ u8 _156;
     /*0x157*/ u8 _157;
 } GameControlsStruct; // size: 0x158
@@ -2218,13 +2225,13 @@ typedef struct {
     /* 0x59 */ u8 _59;
     /* 0x5A */ u8 batterAIStartingBoxSpot; // where to stand before the pitch: 0 inside, 1 middle, 2 outside
     /* 0x5B */ u8 batterAISwingInd;
-    /* 0x5C */ u8 batterAI_GuessedPitchLocZone; // unsure
+    /* 0x5C */ u8 batterAI_GuessedPitchLocZone;
     /* 0x5D */ u8 batterAIDecisionFrame; // decide whether to offer at the pitch when it is this many frames from the batter
     /* 0x5E */ u8 batterAIPitchGuessed;
     /* 0x5F */ E(u8, BATTER_AI_TIMING) batterAISwingEarly1OrLate2;
     /* 0x60 */ u8 batterAIPitchReadFrame; // frames after the release at which the batter tries to read where the pitch is going
-    /* 0x61 */ u8 batterAILeftRightInput; // unsure
-    /* 0x62 */ u8 batterAIUpDownInput;    // unsure
+    /* 0x61 */ u8 batterAILeftRightInput;
+    /* 0x62 */ u8 batterAIUpDownInput;
     /* 0x63 */ u8 frameToStartSwing;
     /* 0x64 */ u8 batterAITakePitchInd; // decided not to swing at this pitch
     /* 0x65 */ u8 batterAIPulledBackBuntInd; // decided not to bunt this pitch; also stops a swing at it
@@ -2246,7 +2253,7 @@ typedef struct {
     /* 0x76 */ u8 batterAIStealingStartFrame;
     /* 0x77 */ u8 aiMashCooldownFrames; // aiMashConsts[difficulty].cooldownFrames between press rolls
     /* 0x78 */ u8 AIControlFlag;
-    /* 0x79 */ u8 fielderAIGarlicHitGuess[3];
+    /* 0x79 */ u8 fielderAIGarlicHitGuess[3]; // [0]: 1 sends the AI fielder to the wrong ball
     /* Toy Field CPU fielder wander (toyFieldCpuWanderInput), per minigame slot. */
     /* 0x7C */ VecXZ toyFieldCpuWanderTarget[4]; // spot pushed away from home (mode 0)
     /* 0x9C */ s16 toyFieldCpuWanderFrames[4];   // frames in the current phase
@@ -2395,7 +2402,7 @@ typedef struct {
     /* 0x04 */ int balls;
     /* 0x08 */ int outs;
     /* 0x0C */ int storedOuts;
-    /* 0x10 */ int forcedOutToEndInningInd; // unsure
+    /* 0x10 */ int forcedOutToEndInningInd;
     /* 0x14 */ int howRunnerReachedBase;
     /* 0x18 */ s16 runnerIndexForEachOutThisPitch[3];
     /* 0x1E */ s16 pitcherChargedWithWalk; // -1 = the current pitcher (never set to another)

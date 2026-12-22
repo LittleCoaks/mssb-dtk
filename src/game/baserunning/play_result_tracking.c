@@ -359,7 +359,7 @@ void monitorForErrors(void) {
             g_FieldingLogic.runnerTargetedOnThrowDuringSteal >= 0) {
             target = g_FieldingLogic.runnerTargetedOnThrowDuringSteal;
             if (target <= 3) {
-                if (g_Ball.looseThrowState == 1) {
+                if (g_Ball.looseThrowState == LOOSE_THROW_STATE_PASSED_TARGET) {
                     g_FieldingLogic.runnerTargetedOnThrowDuringSteal += 4;
                 }
             } else if (target <= 7) {
@@ -386,7 +386,7 @@ void monitorForErrors(void) {
                 g_FieldingLogic.pickoffTargetStatus = PICKOFF_TARGET_STATUS_NONE;
                 return;
             }
-            if (g_Ball.looseThrowState != 1) {
+            if (g_Ball.looseThrowState != LOOSE_THROW_STATE_PASSED_TARGET) {
                 return;
             }
             g_FieldingLogic.runnerTargetedOnThrowDuringSteal += 4;
