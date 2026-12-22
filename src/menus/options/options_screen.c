@@ -268,6 +268,7 @@ void options_handleInput(u8 port) {
                 u8 old = optionsWork.soundMode;
                 optionsWork.prevSoundMode = old;
                 optionsWork.soundMode = optionsWork.soundMode + 1;
+                // Past the end of the list, the mode stays on the last one (SURROUND) and does not wrap.
                 if (optionsWork.soundMode == OPTIONS_SOUND_MODE_COUNT) {
                     optionsWork.soundMode = OPTIONS_SOUND_MODE_SURROUND;
                 }

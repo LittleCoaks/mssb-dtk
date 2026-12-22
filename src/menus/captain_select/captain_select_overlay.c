@@ -26,7 +26,7 @@ extern MenuCursors menuCursors;
 
 extern u8 lbl_803CBBC4[8];
 
-extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[CHALLENGE_CAPTAIN_COUNT];
+extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[NUM_CAPTAINS];
 extern u8 lbl_803CBCD8[8];
 extern menuControlStruct *menuControlVariables;
 extern void initMenuHeaderScene(void);
@@ -102,7 +102,7 @@ void captainSelect_initOverlay(void) {
     int i;
 
     addGraphicsElementToScene(node, captainSelectOverlayLayout);
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM - 1; i++) {
         SCENE_RECORD(scene, 4 + i)->frame = cursorPositions.roster.rosterCharID[0][1 + i] << 16;
     }
     lbl_803CBCD8[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY] = 0;
@@ -233,7 +233,7 @@ void captainSelect_startOverlayCaptainChangeAnim(MenuScene *scene) {
         }
         SCENE_RECORD(scene, 2)->frame = captainIconIndexes_captainSelectOverlay[found] << 18;
         SCENE_RECORD(scene, 3)->frame = captainIconIndexes_captainSelectOverlay[found] << 18;
-        for (i = 0; i < 8; i++) {
+        for (i = 0; i < PLAYERS_PER_TEAM - 1; i++) {
             SCENE_RECORD(scene, 4 + i)->frame = cursorPositions.roster.rosterCharID[0][1 + i] << 16;
         }
         lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 1;

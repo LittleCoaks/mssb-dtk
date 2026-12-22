@@ -628,6 +628,7 @@ void captainSelectLoad_allocModelFileBuffers(void) {
     u32 maxSize = 0;
     u32 size;
 
+    // The 12 is a row bound. The loop always leaves at CHAR_ID_MAX first, so the row count never matters.
     for (i = 0; i < 12; i++) {
         for (j = 0; j < CSS_GRID_COLUMNS; j++) {
             if (i * CSS_GRID_COLUMNS + j == CHAR_ID_MAX) {
@@ -669,6 +670,7 @@ void captainSelectLoad_allocHandFileBuffers(void) {
     // Not a proven bug: this sizes the buffers from the first character's hand files, and 20 of the
     // 324 hand files are larger, but nothing loads one here. captainSelectLoad_setupModel points
     // blocks[] at the captain's own model file, which holds its hands.
+    // The 12 is a row bound. The test on j leaves both loops at j = 1 of row 0 at the latest.
     for (i = 0; i < 12; i++) {
         for (j = 0; j < CSS_GRID_COLUMNS; j++) {
             if (i * CSS_GRID_COLUMNS + j == CHAR_ID_MAX || j != 0) {

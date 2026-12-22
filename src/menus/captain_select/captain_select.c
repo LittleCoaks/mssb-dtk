@@ -322,7 +322,7 @@ void captainSelect_handleInputs(int port) {
         Static_Stats_Tables.captainSelectedID[(u8)port] != CHAR_ID_NONE &&
         g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
         captainGrid_setSlotTeam(0, mapCaptainCursorPositionToCharID[menuCursors[MENU_CURSOR_CAPTAIN]], TRUE);
-        for (i = 0; i < 2; i++) {
+        for (i = 0; i < TEAMS_PER_GAME; i++) {
             s8 cIdx = Static_Stats_Tables.playerNumberByPort[i];
             switch (cIdx) {
             case 0:
@@ -510,7 +510,7 @@ void captainSelect_APress(u8 port) {
         capSelectState.playCaptainVoice[0] = TRUE;
         challengeCaptainGrid_setSlotTeam(Static_Stats_Tables.playerNumberByPort[0], Static_Stats_Tables.captainSelectedID[0], TRUE);
         captainSelect_setModelAnim(0, 0);
-        menuControlVariables->currentState = 4;
+        menuControlVariables->currentState = CAPTAIN_SELECT_STATE_CAPTAINS_LOCKED;
         return;
     }
 
@@ -669,7 +669,7 @@ void captainSelect_BPress(u8 port) {
         }
         cssWork.zMenuOpen[1] = 0;
         cssWork.zMenuOpen[0] = 0;
-        menuControlVariables->currentState = 8;
+        menuControlVariables->currentState = CAPTAIN_SELECT_STATE_CANCEL_WAIT;
     }
     if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME) {
         captainSelect_setModelAnim(port, 1);
@@ -677,14 +677,16 @@ void captainSelect_BPress(u8 port) {
     cursorSndFx(INPUT_BUTTON_B);
 }
 
-// Waits until the cursor has stayed on one captain for 15 frames, then asks for that captain's model.
+// Frames the cursor must rest on one captain before its model is requested.
+#define CAPTAIN_CURSOR_REST_FRAMES 15
+// Waits until the cursor has stayed on one captain for CAPTAIN_CURSOR_REST_FRAMES frames, then asks for that captain's model.
 // Returns TRUE when it is not waiting.
 // .text:0x00015104 size:0xB8 mapped:0x80654198
 BOOL captainSelect_requestModelLoadWhenCursorRests(int cursor, int previousCursor, u8 slot, int showModel) {
     if (previousCursor != cursor) {
         capSelectState.modelLoadDelay[slot] = 1;
     } else if (capSelectState.modelLoadDelay[slot] != 0) {
-        if (++capSelectState.modelLoadDelay[slot] >= 0xF) {
+        if (++capSelectState.modelLoadDelay[slot] >= CAPTAIN_CURSOR_REST_FRAMES) {
             capSelectState.modelLoadRequested[slot] = TRUE;
             capSelectState.modelLoadDelay[slot] = 0;
             captainSelect_setShowModelOnLoad(slot, showModel);
@@ -709,7 +711,7 @@ void captainSelect_randomizeCaptainForSlot(int slot) {
     chosen[0] = captainIDOrderedOnCapSS[menuCursors[MENU_CURSOR_CAPTAIN]];
     chosen[1] = captainIDOrderedOnCapSS[menuCursors[MENU_CURSOR_CAPTAIN + 1]];
     do {
-        chosen[slot] = randomRange(0, 0x13);
+        chosen[slot] = randomRange(0, CHAR_ID_BOWSERJR); // every captain's CHAR_ID is at most this
         for (i = 0; i < NUM_CAPTAINS; i++) {
             if (captainIDOrderedOnCapSS[i] == chosen[slot]) {
                 break;
@@ -807,7 +809,7 @@ void checkForNewPlayer(void) {
     if (capSelectState.initialModelsLoaded == 0 || capSelectState.modelLoadBusy != 0 || g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         return;
     }
-    if (gameSetUpStep.stepFlags[CSS_ACTION_STEP_ROW][1] == SET_UP_STEP_PLAYING) {
+    if (gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][1] == SET_UP_STEP_PLAYING) {
         return;
     }
     for (i = 1; i < PAD_MAX_CONTROLLERS; i++) {

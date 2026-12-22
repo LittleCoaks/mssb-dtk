@@ -182,7 +182,7 @@ void css_initOverlay(void) {
 }
 
 static inline BOOL difficultyStepIsClear(void) {
-    return gameSetUpStep.stepFlags[5][0] == SET_UP_STEP_START ? TRUE : FALSE;
+    return gameSetUpStep.stepFlags[CSS_CPU_DIFFICULTY_STEP_ROW][0] == SET_UP_STEP_START ? TRUE : FALSE;
 }
 
 // .text:0x0007207C size:0x518
@@ -196,7 +196,7 @@ void css_updateOverlay(void) {
             SCENE_RECORD(scene, 0)->frame = 0;
             SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
             SCENE_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < CSS_CPU_DIFFICULTY_PART_COUNT; i++) {
                 CHANNEL_RECORD(scene, i, 3)->rgba &= ~0xFF;
             }
             CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 3)->playMode = UI_PLAY_FORWARD;
@@ -204,16 +204,16 @@ void css_updateOverlay(void) {
             CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 7)->frame = 0;
             CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 7)->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
-            gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_PLAYING;
+            gameSetUpStep.stepFlags[CSS_CPU_DIFFICULTY_STEP_ROW][0] = SET_UP_STEP_PLAYING;
         }
-        if (gameSetUpStep.stepFlags[5][0] == SET_UP_STEP_PLAYING) {
+        if (gameSetUpStep.stepFlags[CSS_CPU_DIFFICULTY_STEP_ROW][0] == SET_UP_STEP_PLAYING) {
             s32 ready = isAnimationDone(scene, 0, 0x16);
 
             ready += isAnimationDone(scene, aiDifficultyOptions[menuCursors.cpuDifficulty] + 7, 5);
             if (ready == 2) {
                 gameSetUpStep.currentCharacterSelectProcess[1] = 0;
                 makeCursorMovable(0);
-                gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_DONE;
+                gameSetUpStep.stepFlags[CSS_CPU_DIFFICULTY_STEP_ROW][0] = SET_UP_STEP_DONE;
             }
         }
         break;
@@ -221,18 +221,18 @@ void css_updateOverlay(void) {
         if (difficultyStepIsClear()) {
             SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
-            gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_PLAYING;
+            gameSetUpStep.stepFlags[CSS_CPU_DIFFICULTY_STEP_ROW][0] = SET_UP_STEP_PLAYING;
         }
-        if (gameSetUpStep.stepFlags[5][0] == SET_UP_STEP_PLAYING) {
+        if (gameSetUpStep.stepFlags[CSS_CPU_DIFFICULTY_STEP_ROW][0] == SET_UP_STEP_PLAYING) {
             if (stopUIRecordAtFrame(scene, 0, 0x1C)) {
                 makeCursorMovable(0);
-                gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_DONE;
+                gameSetUpStep.stepFlags[CSS_CPU_DIFFICULTY_STEP_ROW][0] = SET_UP_STEP_DONE;
             }
         }
         break;
     case CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CURSOR_MOVE:
         if (difficultyStepIsClear()) {
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < CSS_CPU_DIFFICULTY_PART_COUNT; i++) {
                 CHANNEL_RECORD(scene, i, 3)->playMode = UI_PLAY_STOP;
                 CHANNEL_RECORD(scene, i, 7)->playMode = UI_PLAY_STOP;
                 CHANNEL_RECORD(scene, i, 3)->frame = 0;
@@ -244,12 +244,12 @@ void css_updateOverlay(void) {
             CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 7)->frame = 0;
             CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 7)->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
-            gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_PLAYING;
+            gameSetUpStep.stepFlags[CSS_CPU_DIFFICULTY_STEP_ROW][0] = SET_UP_STEP_PLAYING;
         }
-        if (gameSetUpStep.stepFlags[5][0] == SET_UP_STEP_PLAYING) {
+        if (gameSetUpStep.stepFlags[CSS_CPU_DIFFICULTY_STEP_ROW][0] == SET_UP_STEP_PLAYING) {
             if (stopUIRecordAtFrame(scene, aiDifficultyOptions[menuCursors.cpuDifficulty] + 7, 5)) {
                 makeCursorMovable(0);
-                gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_DONE;
+                gameSetUpStep.stepFlags[CSS_CPU_DIFFICULTY_STEP_ROW][0] = SET_UP_STEP_DONE;
             }
         }
         break;
@@ -257,11 +257,11 @@ void css_updateOverlay(void) {
         if (difficultyStepIsClear()) {
             SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
-            gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_PLAYING;
+            gameSetUpStep.stepFlags[CSS_CPU_DIFFICULTY_STEP_ROW][0] = SET_UP_STEP_PLAYING;
         }
-        if (gameSetUpStep.stepFlags[5][0] == SET_UP_STEP_PLAYING) {
+        if (gameSetUpStep.stepFlags[CSS_CPU_DIFFICULTY_STEP_ROW][0] == SET_UP_STEP_PLAYING) {
             makeCursorMovable(0);
-            gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[CSS_CPU_DIFFICULTY_STEP_ROW][0] = SET_UP_STEP_DONE;
         }
         break;
     }

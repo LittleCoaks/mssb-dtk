@@ -262,7 +262,7 @@ void setDemoRosterWarioVsDK(void) {
         for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
             cursorPositions.roster.rosterCharID[team][slot] = demoRostersWarioDK[team][slot];
             cursorPositions.roster.chemWCaptain[team][slot] =
-                Static_Stats_Tables.characterStats[demoRostersWarioDK[team][slot] / CSS_GRID_COLUMNS][demoRostersWarioDK[team][slot] % CSS_GRID_COLUMNS]
+                Static_Stats_Tables.characterStats[demoRostersWarioDK[team][slot] / CHAR_STATS_PER_ROW][demoRostersWarioDK[team][slot] % CHAR_STATS_PER_ROW]
                     .chemistryByCharacter[Static_Stats_Tables.captainSelectedID[team]];
         }
     }
@@ -289,13 +289,13 @@ void setDemoRosterFromCaptain(void) {
                 id = demoRostersMarioWario[slot];
                 cursorPositions.roster.rosterCharID[team][slot] = id;
                 cursorPositions.roster.chemWCaptain[team][slot] =
-                    ((u8 *)&Static_Stats_Tables.characterStats[id / CSS_GRID_COLUMNS][id % CSS_GRID_COLUMNS].chemistry)
+                    ((u8 *)&Static_Stats_Tables.characterStats[id / CHAR_STATS_PER_ROW][id % CHAR_STATS_PER_ROW].chemistry)
                         [Static_Stats_Tables.captainSelectedID[team]];
             } else {
                 id = demoRostersMarioWario[slot + PLAYERS_PER_TEAM];
                 cursorPositions.roster.rosterCharID[team][slot] = id;
                 cursorPositions.roster.chemWCaptain[team][slot] =
-                    ((u8 *)&Static_Stats_Tables.characterStats[id / CSS_GRID_COLUMNS][id % CSS_GRID_COLUMNS].chemistry)
+                    ((u8 *)&Static_Stats_Tables.characterStats[id / CHAR_STATS_PER_ROW][id % CHAR_STATS_PER_ROW].chemistry)
                         [Static_Stats_Tables.captainSelectedID[team]];
             }
 
@@ -375,7 +375,7 @@ void mainMenuScreen(void) {
         break;
 
     case MAIN_MENU_STEP_LOAD_BACKGROUND:
-        if (loadUIContainer(MenuCommonTexFiles_mainMenu, MENU_UI_TAG_BACKGROUND) != 0) {
+        if (loadUIContainer(MenuCommonTexFiles_mainMenu, MENU_UI_TAG_COMMON_TEXTURES) != 0) {
             mainMenuStep[0]++;
         }
         break;
@@ -449,6 +449,8 @@ void mainMenuScreen(void) {
     }
 }
 
+// miniGameStadiumIndicator value for the practice stadium variant (0 game, 1 minigame, 2 practice: stadium_viewer.h).
+#define STADIUM_VARIANT_PRACTICE 2
 #define playMenuSfx(id) sndFXStartEx(id, menuFxVolumes[(id) - MENU_SFX_CURSOR], 0x3F, 0)
 
 #if VERSION >= VERSION_US
@@ -476,7 +478,7 @@ static inline void selectMode(void) {
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_PRACTICE;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
         g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
-        g_d_GameSettings.miniGameStadiumIndicator = 2;
+        g_d_GameSettings.miniGameStadiumIndicator = STADIUM_VARIANT_PRACTICE;
         changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
         break;
     case MAIN_MENU_OPTION_OPTIONS:
@@ -546,7 +548,7 @@ static inline void unloadMainMenuFiles(void) {
     freeUIContainer(MENU_UI_TAG_TEAM_LOGOS);
     freeUIContainer(MENU_UI_TAG_OPTIONS_TEXT);
     freeUIContainer(MENU_UI_TAG_HELP_TEXT);
-    freeUIContainer(MENU_UI_TAG_BACKGROUND);
+    freeUIContainer(MENU_UI_TAG_COMMON_TEXTURES);
     setMemoryStackRange((int)Static_Stats_Tables._46E8[2], (int)Static_Stats_Tables._46E8[3]);
 }
 
@@ -793,7 +795,7 @@ void mainMenu_selectMode(void) {
         Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_PRACTICE;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
         g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
-        g_d_GameSettings.miniGameStadiumIndicator = 2;
+        g_d_GameSettings.miniGameStadiumIndicator = STADIUM_VARIANT_PRACTICE;
         changeScene(SCENE_TRANSITION_RANDOM_OUT, MENU_SCENE_DURATION);
         menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
         break;

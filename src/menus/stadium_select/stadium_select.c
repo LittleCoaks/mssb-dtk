@@ -150,7 +150,7 @@ void stadiumSelect_resetForMainMenu(void) {
     Static_Stats_Tables.sceneAlive = 0xFF;
     Static_Stats_Tables._48AF[0] = 1;
     Static_Stats_Tables._48AF[2] = 1;
-    memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
+    memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
     menuNumber.removeNow = 1;
     setMemoryStackLo(Static_Stats_Tables._46E8[0]);
     g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
@@ -165,7 +165,7 @@ void copyTeam0RosterToInMemRoster(void) {
 
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         id = cursorPositions.roster.rosterCharID[0][i];
-        src = &Static_Stats_Tables.characterStats[id / CSS_GRID_COLUMNS][id % CSS_GRID_COLUMNS];
+        src = &Static_Stats_Tables.characterStats[id / CHAR_STATS_PER_ROW][id % CHAR_STATS_PER_ROW];
         dst = &inMemRoster[0][i];
 
         memcpy(&dst->stats, &src->stats, 0x1E);
@@ -287,7 +287,7 @@ void selectStadiumScreen(void) {
         break;
 
     case STADIUM_SELECT_STATE_INPUT:
-        for (i = 0; i < 2; i++) {
+        for (i = 0; i < TEAMS_PER_GAME; i++) {
             stadiumSelectControls(i);
         }
         break;
@@ -301,14 +301,14 @@ void selectStadiumScreen(void) {
 #endif
         {
             gameSetUpStep.screen = 3;
-            menuControlVariables->currentState = 0xB;
+            menuControlVariables->currentState = STADIUM_SELECT_STATE_CHANGE_SCREEN;
         }
         break;
 
     case STADIUM_SELECT_STATE_WAIT_CONFIRM:
         if (gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
             captainLoadFlags.leaving = 1;
-            menuControlVariables->currentState = 0xC;
+            menuControlVariables->currentState = STADIUM_SELECT_STATE_LEAVE;
         }
         break;
 
@@ -370,20 +370,20 @@ void selectStadiumScreen(void) {
         if (overlayFlags[CHALLENGE_SELECT_REMOVED] != 0) {
             overlayFlags[CHALLENGE_SELECT_REMOVED] = 0;
             captainLoadFlags.leaving = 1;
-            menuControlVariables->currentState = 0xC;
+            menuControlVariables->currentState = STADIUM_SELECT_STATE_LEAVE;
         }
         break;
 
     case STADIUM_SELECT_STATE_CHALLENGE_BACK:
         overlayFlags = lbl_803CBBC4;
         if (overlayFlags[CHALLENGE_SELECT_REMOVED] != 0) {
-            menuControlVariables->currentState = 0xB;
+            menuControlVariables->currentState = STADIUM_SELECT_STATE_CHANGE_SCREEN;
         }
         break;
 
     case STADIUM_SELECT_STATE_MESSAGE_OPEN:
         insertSceneTask(messageBox_init, 0x3000);
-        menuControlVariables->currentState = 0xA;
+        menuControlVariables->currentState = STADIUM_SELECT_STATE_MESSAGE;
         break;
 
     case STADIUM_SELECT_STATE_MESSAGE:
@@ -402,12 +402,12 @@ void selectStadiumScreen(void) {
             unregisterUIContainer(MENU_UI_TAG_TEAM_LOGOS);
             unregisterUIContainer(MENU_UI_TAG_OPTIONS_TEXT);
             unregisterUIContainer(MENU_UI_TAG_HELP_TEXT);
-            unregisterUIContainer(MENU_UI_TAG_BACKGROUND);
+            unregisterUIContainer(MENU_UI_TAG_COMMON_TEXTURES);
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
             menuNumber.removeNow = 1;
             changeScene(SCENE_TRANSITION_LOADING_OUT, MENU_SCENE_DURATION);
-            menuControlVariables->currentState = 0xC;
+            menuControlVariables->currentState = STADIUM_SELECT_STATE_LEAVE;
             stadiumSelectLoadingMatch[0] = 1;
             break;
 
@@ -504,9 +504,9 @@ void stadiumSelectControls(u8 port) {
 
         do {
             if (superstarUnlocked[UNLOCK_BOWSERS_CASTLE] != 0) {
-                roll = randomRange(0, 5);
+                roll = randomRange(0, STADIUM_SELECT_CURSOR_COUNT - 1); // any cursor, Bowser's Castle included
             } else {
-                roll = randomRange(0, 4);
+                roll = randomRange(0, STADIUM_SELECT_CURSOR_COUNT - 2); // Bowser's Castle is locked: it is the last cursor
             }
         } while (current == roll);
 

@@ -265,7 +265,7 @@ typedef struct {
 } PlateAppearanceRecord; // size: 0x4
 
 typedef struct {
-    /* 0x0000 */ CharacterStats characterStats[NUM_CHOOSABLE_CHARACTERS / 9][9]; // the master stat table, indexed [charID / 9][charID % 9] (copied into inMemRoster)
+    /* 0x0000 */ CharacterStats characterStats[NUM_CHOOSABLE_CHARACTERS / CHAR_STATS_PER_ROW][CHAR_STATS_PER_ROW]; // the master stat table, indexed [charID / 9][charID % 9] (copied into inMemRoster)
     /* 0x21C0 */ u8 _21C0[0x4380 - 0x21C0];
     /* 0x4380 */ ChallengeRoster challengeRosters[NUM_CAPTAINS]; // captain-select order; [11] is Bowser Jr.'s (Ghidra: bjChallengeRoster)
     /* 0x46E0 */ int captainSelectedID[TEAMS_PER_GAME];

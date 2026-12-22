@@ -10,6 +10,7 @@
 #define CHALLENGE_DIFFICULTY_COUNT 4
 #define STADIUM_ROULETTE_CURSOR_MOVES 6
 // gameSetUpStep.stepFlags rows of the stadium screen animations, and of its exit animation.
+// game_setup_screen.c (lines 210-573) uses row 8 for its own steps, so this row is shared with it.
 #define STADIUM_SELECT_STEP_ROW 7
 #define STADIUM_SELECT_LEAVE_STEP_ROW 8
 

@@ -29,6 +29,8 @@ extern MenuCursors menuCursors;
 
 /* The Japanese release has the dictionary on the main menu, as option 5. */
 #define MAIN_MENU_OPTIONS US_JP(7, 8)
+/* gameSetUpStep.stepFlags row of the main menu cursor animations. */
+#define MAIN_MENU_STEP_ROW 1
 
 extern GameSetUpStep gameSetUpStep;
 extern SceneChangeState sceneTransition;
@@ -384,7 +386,7 @@ UIRecordDescriptor mainMenuButtonLayout[US_JP(35, 39)] = {
     ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (position) + (channel) * 4].object)
 
 #define STAR_RECORD(scene, base, position, channel) \
-    ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (position) + (channel) * 5].object)
+    ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (position) + (channel) * MAX_TEAM_STARS].object)
 
 /* Set while a held direction keeps moving the main menu cursor; those moves are not animated. */
 #define MAIN_MENU_MOVE_HELD (Static_Stats_Tables._4744[0xD])
@@ -392,7 +394,7 @@ UIRecordDescriptor mainMenuButtonLayout[US_JP(35, 39)] = {
 #define MAIN_MENU_HOLD_ENDED (Static_Stats_Tables._4744[0xE])
 
 static inline BOOL cursorLockStateIs(u8 state) {
-    return (gameSetUpStep.stepFlags[1][0] == state) ? TRUE : FALSE;
+    return (gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] == state) ? TRUE : FALSE;
 }
 
 // .text:0x00076650 size:0x224 mapped:0x806B56E4
@@ -484,8 +486,8 @@ void captainSelect_animateCaptainIcons(MenuScene *scene, u8 channel) {
     }
     current = mapCaptainCursorPositionToCharID[menuCursors.captain[slot]];
     previous = mapCaptainCursorPositionToCharID[cursorPositions.cursor[slot]];
-    currentStar = Static_Stats_Tables.characterStats[current / PLAYERS_PER_TEAM][current % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
-    previousStar = Static_Stats_Tables.characterStats[previous / PLAYERS_PER_TEAM][previous % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
+    currentStar = Static_Stats_Tables.characterStats[current / CHAR_STATS_PER_ROW][current % CHAR_STATS_PER_ROW].stats.CaptainStarHitPitch;
+    previousStar = Static_Stats_Tables.characterStats[previous / CHAR_STATS_PER_ROW][previous % CHAR_STATS_PER_ROW].stats.CaptainStarHitPitch;
     CHANNEL_RECORD(scene, slot, 0x82)->frame = captainStarIconFrames[currentStar] << 16;
     CHANNEL_RECORD(scene, slot, 0x85)->frame = 10 << 16;
     CHANNEL_RECORD(scene, slot, 0x87)->frame = 10 << 16;
@@ -512,8 +514,8 @@ void captainSelect_animateCaptainIcons(MenuScene *scene, u8 channel) {
 void captainSelect_animateChallengeCaptainIcons(MenuScene *scene) {
     E(s32, CHAR_ID) current = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors.captain[0]];
     E(s32, CHAR_ID) previous = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][cursorPositions.cursor[0]];
-    E(u8, CAPTAIN_STAR_TYPE) currentStar = Static_Stats_Tables.characterStats[current / PLAYERS_PER_TEAM][current % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
-    E(u8, CAPTAIN_STAR_TYPE) previousStar = Static_Stats_Tables.characterStats[previous / PLAYERS_PER_TEAM][previous % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
+    E(u8, CAPTAIN_STAR_TYPE) currentStar = Static_Stats_Tables.characterStats[current / CHAR_STATS_PER_ROW][current % CHAR_STATS_PER_ROW].stats.CaptainStarHitPitch;
+    E(u8, CAPTAIN_STAR_TYPE) previousStar = Static_Stats_Tables.characterStats[previous / CHAR_STATS_PER_ROW][previous % CHAR_STATS_PER_ROW].stats.CaptainStarHitPitch;
 
     animateChallengeCaptainStars(scene, currentStar, previousStar);
 }
@@ -560,7 +562,7 @@ void teamSelectionSetChemStars(MenuScene *scene, s32 channel) {
         level = 1;
     }
     Static_Stats_Tables.startingChemStars[channel] = level;
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < MAX_TEAM_STARS; i++) {
         if (STAR_RECORD(scene, 0x6E, i, channel)->frame >> 16 == 30) {
             STAR_RECORD(scene, 0x6E, i, channel)->playMode = UI_PLAY_FORWARD;
         }
@@ -581,7 +583,7 @@ E(u8, BOOL) css_chemistryStarsDone(MenuScene *scene, s32 channel) {
 
     for (i = 0; i < count; i++) {
         expected++;
-        ready += stopUIRecordAtFrame(scene, 0x6E + i + channel * 5, 30) != 0;
+        ready += stopUIRecordAtFrame(scene, 0x6E + i + channel * MAX_TEAM_STARS, 30) != 0;
     }
     return ready == expected;
 }
@@ -602,10 +604,10 @@ void css_showCharacterStats(MenuScene *scene, s32 channel) {
         } else {
             character = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][menuCursors.captain[0]];
         }
-        pitching = Static_Stats_Tables.characterStats[character / PLAYERS_PER_TEAM][character % PLAYERS_PER_TEAM].stats.PitchingStatBar;
-        batting = Static_Stats_Tables.characterStats[character / PLAYERS_PER_TEAM][character % PLAYERS_PER_TEAM].stats.BattingStatBar;
-        running = Static_Stats_Tables.characterStats[character / PLAYERS_PER_TEAM][character % PLAYERS_PER_TEAM].stats.RunningStatBar;
-        fielding = Static_Stats_Tables.characterStats[character / PLAYERS_PER_TEAM][character % PLAYERS_PER_TEAM].stats.FieldingStatBar;
+        pitching = Static_Stats_Tables.characterStats[character / CHAR_STATS_PER_ROW][character % CHAR_STATS_PER_ROW].stats.PitchingStatBar;
+        batting = Static_Stats_Tables.characterStats[character / CHAR_STATS_PER_ROW][character % CHAR_STATS_PER_ROW].stats.BattingStatBar;
+        running = Static_Stats_Tables.characterStats[character / CHAR_STATS_PER_ROW][character % CHAR_STATS_PER_ROW].stats.RunningStatBar;
+        fielding = Static_Stats_Tables.characterStats[character / CHAR_STATS_PER_ROW][character % CHAR_STATS_PER_ROW].stats.FieldingStatBar;
         css_setStatBar(scene, channel, pitching, 1);
         css_setStatBar(scene, channel, running, 3);
         css_setStatBar(scene, channel, batting, 0);
@@ -646,10 +648,10 @@ void css_showCharacterStats(MenuScene *scene, s32 channel) {
     }
     CHANNEL_RECORD(scene, channel, 0xAC)->flags |= UI_FLAG_VISIBLE;
     if (character >= 0 && character < NUM_CHOOSABLE_CHARACTERS) {
-        batting = Static_Stats_Tables.characterStats[character / PLAYERS_PER_TEAM][character % PLAYERS_PER_TEAM].stats.BattingStatBar;
-        running = Static_Stats_Tables.characterStats[character / PLAYERS_PER_TEAM][character % PLAYERS_PER_TEAM].stats.RunningStatBar;
-        pitching = Static_Stats_Tables.characterStats[character / PLAYERS_PER_TEAM][character % PLAYERS_PER_TEAM].stats.PitchingStatBar;
-        fielding = Static_Stats_Tables.characterStats[character / PLAYERS_PER_TEAM][character % PLAYERS_PER_TEAM].stats.FieldingStatBar;
+        batting = Static_Stats_Tables.characterStats[character / CHAR_STATS_PER_ROW][character % CHAR_STATS_PER_ROW].stats.BattingStatBar;
+        running = Static_Stats_Tables.characterStats[character / CHAR_STATS_PER_ROW][character % CHAR_STATS_PER_ROW].stats.RunningStatBar;
+        pitching = Static_Stats_Tables.characterStats[character / CHAR_STATS_PER_ROW][character % CHAR_STATS_PER_ROW].stats.PitchingStatBar;
+        fielding = Static_Stats_Tables.characterStats[character / CHAR_STATS_PER_ROW][character % CHAR_STATS_PER_ROW].stats.FieldingStatBar;
         CHANNEL_RECORD(scene, channel, 0xB0)->flags |= UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, 0xB0)->frame = character << 16;
         CHANNEL_RECORD(scene, channel, 0xAC)->frame = 0;
@@ -681,6 +683,16 @@ void css_setStatBar(MenuScene *scene, s32 channel, s32 rating, u8 bar) {
     STAT_RECORD(scene, 0xA3, bar, channel)->rgba = rgba;
 }
 
+// Variant colour index that css_getVariantColor returns (0 is the base colour). The palette
+// frame of the variant record is this number.
+typedef enum _CSS_VARIANT_COLOR {
+    CSS_VARIANT_COLOR_RED = 1,
+    CSS_VARIANT_COLOR_BLUE = 2,
+    CSS_VARIANT_COLOR_YELLOW = 3,
+    CSS_VARIANT_COLOR_GREEN = 4,
+    CSS_VARIANT_COLOR_PURPLE = 5,
+} CSS_VARIANT_COLOR;
+
 // .text:0x00074DB8 size:0x5C mapped:0x806B3E4C
 s32 css_getVariantColor(E(s32, CHAR_ID) character) {
     switch (character) {
@@ -693,7 +705,7 @@ s32 css_getVariantColor(E(s32, CHAR_ID) character) {
     case CHAR_ID_KOOPA_RED:
     case CHAR_ID_DRYBONES_RED:
     case CHAR_ID_BRO_FIRE:
-        return 1;
+        return CSS_VARIANT_COLOR_RED;
     case CHAR_ID_PIANTA_BLUE:
     case CHAR_ID_NOKI_BLUE:
     case CHAR_ID_TOAD_BLUE:
@@ -703,12 +715,12 @@ s32 css_getVariantColor(E(s32, CHAR_ID) character) {
     case CHAR_ID_DRYBONES_BLUE:
 #endif
     case CHAR_ID_BRO_BOOMERANG:
-        return 2;
+        return CSS_VARIANT_COLOR_BLUE;
     case CHAR_ID_PIANTA_YELLOW:
     case CHAR_ID_TOAD_YELLOW:
     case CHAR_ID_MAGIKOOPA_YELLOW:
     case CHAR_ID_SHYGUY_YELLOW:
-        return 3;
+        return CSS_VARIANT_COLOR_YELLOW;
     case CHAR_ID_KOOPA_GREEN:
     case CHAR_ID_NOKI_GREEN:
     case CHAR_ID_BRO_HAMMER:
@@ -717,9 +729,9 @@ s32 css_getVariantColor(E(s32, CHAR_ID) character) {
     case CHAR_ID_PARATROOPA_GREEN:
     case CHAR_ID_SHYGUY_GREEN:
     case CHAR_ID_DRYBONES_GREEN:
-        return UI_PLAY_BACKWARD;
+        return CSS_VARIANT_COLOR_GREEN;
     case CHAR_ID_TOAD_PURPLE:
-        return 5;
+        return CSS_VARIANT_COLOR_PURPLE;
     case CHAR_ID_SHYGUY_BLACK:
 #if VERSION <= VERSION_JP
     case CHAR_ID_DRYBONES_BLUE:
@@ -772,11 +784,11 @@ void mainMenu_updateButtonScene(void) {
     case CHAR_SELECT_PROCESS_MAIN_MENU_NO_ANIM:
         if (cursorLockStateIs(SET_UP_STEP_START)) {
             makeCursorUnmovable(0);
-            gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_PLAYING;
+            gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
         }
-        if (gameSetUpStep.stepFlags[1][0] == SET_UP_STEP_PLAYING) {
+        if (gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] == SET_UP_STEP_PLAYING) {
             makeCursorMovable(0);
-            gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_DONE;
         }
         break;
     case CHAR_SELECT_PROCESS_MAIN_MENU_CURSOR_MOVE:
@@ -788,9 +800,9 @@ void mainMenu_updateButtonScene(void) {
             handle = cursor + US_JP(0x11, 0x13);
             SCENE_RECORD(scene, handle)->frame = 14 << 16;
             SCENE_RECORD(scene, handle)->playMode = UI_PLAY_FORWARD;
-            gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_PLAYING;
+            gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
         }
-        if (gameSetUpStep.stepFlags[1][0] == SET_UP_STEP_PLAYING) {
+        if (gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] == SET_UP_STEP_PLAYING) {
             if (Static_Stats_Tables.controllerInputs[0].currentHeldInput == 0 && MAIN_MENU_MOVE_HELD != 0) {
                 MAIN_MENU_HOLD_ENDED = 1;
                 if (menuCursors.mainMenu != menuCursors.mainMenuPrev) {
@@ -812,12 +824,12 @@ void mainMenu_updateButtonScene(void) {
             CHANNEL_RECORD(scene, cursor, US_JP(0x11, 0x13))->frame = 55 << 16;
             CHANNEL_RECORD(scene, cursor, US_JP(0x11, 0x13))->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
-            gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_PLAYING;
+            gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
         }
-        if (gameSetUpStep.stepFlags[1][0] == SET_UP_STEP_PLAYING) {
+        if (gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] == SET_UP_STEP_PLAYING) {
             if (isAnimationDone(scene, cursor + US_JP(0x11, 0x13), 65) == TRUE) {
                 makeCursorMovable(0);
-                gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_DONE;
+                gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_DONE;
             }
         }
         break;
@@ -845,12 +857,12 @@ void mainMenu_startOpenAnim(MenuScene *scene) {
             }
         }
         if (sceneTransition.state != SCENE_TRANSITION_NONE) {
-            changeScene(SCENE_TRANSITION_FADE_IN, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, MENU_SCENE_DURATION);
         }
         SCENE_RECORD(scene, US_JP(0x20, 0x24))->frame = 0;
         SCENE_RECORD(scene, US_JP(0x20, 0x24))->playMode = UI_PLAY_FORWARD;
         makeCursorUnmovable(0);
-        gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
     }
 }
 
@@ -874,7 +886,7 @@ void mainMenu_endOpenAnim(MenuScene *scene) {
         ready += isAnimationDone(scene, US_JP(0x20, 0x24), 10);
         if (ready == expected + 1) {
             makeCursorMovable(0);
-            gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_DONE;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_MAIN_MENU_IDLE);
         }
     }
@@ -884,7 +896,7 @@ void mainMenu_endOpenAnim(MenuScene *scene) {
 void mainMenu_startStepWithoutAnim(void) {
     if (cursorLockStateIs(SET_UP_STEP_START)) {
         makeCursorUnmovable(0);
-        gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
     }
 }
 
@@ -892,7 +904,7 @@ void mainMenu_startStepWithoutAnim(void) {
 void mainMenu_endStepWithoutAnim(void) {
     if (cursorLockStateIs(SET_UP_STEP_PLAYING)) {
         makeCursorMovable(0);
-        gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_DONE;
+        gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_DONE;
     }
 }
 
@@ -966,7 +978,7 @@ void mainMenu_startCursorMoveAnim(MenuScene *scene) {
         if (MAIN_MENU_MOVE_HELD == 0) {
             makeCursorUnmovable(0);
         }
-        gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_PLAYING;
+        gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_PLAYING;
     }
 }
 
@@ -1019,7 +1031,7 @@ void mainMenu_endCursorMoveAnim(MenuScene *scene) {
             if (MAIN_MENU_MOVE_HELD == 0) {
                 makeCursorMovable(0);
             }
-            gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_DONE;
+            gameSetUpStep.stepFlags[MAIN_MENU_STEP_ROW][0] = SET_UP_STEP_DONE;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_MAIN_MENU_IDLE);
         }
     }
@@ -1100,8 +1112,8 @@ void captainSelect_setCaptainIcons(MenuScene *scene, s32 channel) {
     } else {
         current = previous = g_Challenge.captainCharID;
     }
-    currentStar = Static_Stats_Tables.characterStats[current / PLAYERS_PER_TEAM][current % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
-    previousStar = Static_Stats_Tables.characterStats[previous / PLAYERS_PER_TEAM][previous % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
+    currentStar = Static_Stats_Tables.characterStats[current / CHAR_STATS_PER_ROW][current % CHAR_STATS_PER_ROW].stats.CaptainStarHitPitch;
+    previousStar = Static_Stats_Tables.characterStats[previous / CHAR_STATS_PER_ROW][previous % CHAR_STATS_PER_ROW].stats.CaptainStarHitPitch;
     CHANNEL_RECORD(scene, channel, 0x82)->frame = captainStarIconFrames[currentStar] << 16;
     CHANNEL_RECORD(scene, channel, 0x7E)->frame = captainStarIconFrames[currentStar] << 16;
     overrideUIPartTexture(scene, channel + 0x89, 1, 3, captainStarIconFrames[currentStar]);

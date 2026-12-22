@@ -78,6 +78,48 @@ void css_startOverlayTask(void);
 void popAllButCommonSoundGroup(void);
 void unregisterUIContainer(s32 id);
 
+// Frames the screen waits after a team confirm, before the 1P CPU difficulty menu opens or the team leaves.
+#define CSS_CONFIRM_WAIT_FRAMES 30
+// Team 1's lineup indexes differ from team 0's by this much. Only css_getTeamLineupIndex, css_getLastLineupIndex
+// and one cursor function (which subtracts it) use it.
+#define CSS_TEAM1_INDEX_OFFSET 10
+// Variant table: variantPairs[VARIANT_GROUP_COUNT][VARIANT_GROUP_SIZE] (mb_subfunc.h). Entry 0 is the base character.
+#define VARIANT_GROUP_COUNT 9
+#define VARIANT_GROUP_SIZE 5
+
+// menuControlVariables->currentState on the character select screen.
+enum {
+    CSS_STATE_INIT,
+    CSS_STATE_RELOAD,                // css_reload: sets up the cursors and grid, then CONTROL
+    CSS_STATE_CONTROL,               // players pick characters
+    CSS_STATE_CPU_DIFFICULTY_WAIT,   // exit delay before the CPU difficulty menu
+    CSS_STATE_CPU_DIFFICULTY,        // cssSelectCPUDifficulty
+    CSS_STATE_LOAD,                  // css_loadScreen
+    CSS_STATE_START_MATCH_CONFIRM,   // css_updateStartMatchConfirm
+    CSS_STATE_LEAVE_WAIT,            // exit delay after both teams confirmed, then leave
+    CSS_STATE_CHANGE_SCREENS,        // cssChangeScreens
+};
+
+// cssWork.cpuDifficultyStep
+enum {
+    CSS_CPU_DIFFICULTY_STEP_OPEN,
+    CSS_CPU_DIFFICULTY_STEP_INPUT,
+    CSS_CPU_DIFFICULTY_STEP_FINISH,
+};
+
+// lbl_803CBD24[2]: how cssRandomFillRoster fills the roster
+enum {
+    CSS_RANDOM_FILL_BY_CHEMISTRY,
+    CSS_RANDOM_FILL_ANY,
+    CSS_RANDOM_FILL_BY_CLASS,
+};
+
+// cssStartMatchConfirmStep[0]
+enum {
+    CSS_START_CONFIRM_OPEN,
+    CSS_START_CONFIRM_INPUT,
+};
+
 /* A short variant row ends in CHAR_ID_NONE. Its flag is the byte before the grid. */
 #define GRID_FLAG(id) (((u8 *)&Static_Stats_Tables)[OFFSET_OF(Static_MSSB_Data, charOnCharacterGridSelected) + (id)])
 
@@ -208,54 +250,54 @@ static u8 cssStartMatchConfirmStep[0x8];
 // .text:0x000110B0 size:0x244 mapped:0x80650144
 void teamSelectScreenMain(void) {
     switch (menuControlVariables->currentState) {
-    case 0:
+    case CSS_STATE_INIT:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE || menuControlVariables->previousScreen != MENU_SCREEN_CAPTAIN_SELECT) {
-            menuControlVariables->currentState = 5;
+            menuControlVariables->currentState = CSS_STATE_LOAD;
         } else {
             g_TeamManagement.challengeLoadingNormalMatchInd = 0;
-            menuControlVariables->currentState = 1;
+            menuControlVariables->currentState = CSS_STATE_RELOAD;
         }
         break;
-    case 1:
+    case CSS_STATE_RELOAD:
         css_reload();
         break;
-    case 2:
+    case CSS_STATE_CONTROL:
         if ((g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE ? sceneTransition.done : 1) != 0) {
             characterSelectScreenControlable();
         }
         break;
-    case 3:
+    case CSS_STATE_CPU_DIFFICULTY_WAIT:
         if (*(s8 *)&cssWork.exitDelayTimer < 0 && gameSetUpStep.currentCharacterSelectProcess[0] == 0 &&
             gameSetUpStep.currentCharacterSelectProcess[1] == 0) {
             css_startOverlayTask();
-            cssWork.cpuDifficultyStep = 0;
-            menuControlVariables->currentState = 4;
+            cssWork.cpuDifficultyStep = CSS_CPU_DIFFICULTY_STEP_OPEN;
+            menuControlVariables->currentState = CSS_STATE_CPU_DIFFICULTY;
         } else {
             cssWork.exitDelayTimer--;
         }
         break;
-    case 4:
+    case CSS_STATE_CPU_DIFFICULTY:
         cssSelectCPUDifficulty();
         break;
-    case 5:
+    case CSS_STATE_LOAD:
         css_loadScreen();
         break;
-    case 6:
+    case CSS_STATE_START_MATCH_CONFIRM:
         css_updateStartMatchConfirm();
         break;
-    case 7:
+    case CSS_STATE_LEAVE_WAIT:
         if (*(s8 *)&cssWork.exitDelayTimer < 0) {
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_LEAVE);
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LEAVE);
             cssWork.bothTeamsConfirmed = 0;
             cssWork.returnToCaptainSelect = FALSE;
             captainLoadFlags.leaving = 1;
-            menuControlVariables->currentState = 8;
+            menuControlVariables->currentState = CSS_STATE_CHANGE_SCREENS;
         } else {
             cssWork.exitDelayTimer--;
         }
         break;
-    case 8:
+    case CSS_STATE_CHANGE_SCREENS:
         cssChangeScreens();
         break;
     }
@@ -310,7 +352,7 @@ void characterSelectControls(u16 port) {
             return;
         }
         cursor = cssWork.lineupCursor[team];
-        for (i = 0; i < 9; i++) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             if (cursorPositions.roster.signedPositionSwapMapping[team][i] == cursor) {
                 slot = i;
                 break;
@@ -323,8 +365,8 @@ void characterSelectControls(u16 port) {
         }
         if (cssWork.lineupCursor[team] != CSS_LINEUP_CURSOR_DONE && cssWork.lineupCursor[team] != CSS_LINEUP_CURSOR_RANDOM) {
             cssWork.variantChanged[team] = FALSE;
-            for (group = 0; group < 9; group++) {
-                for (variant = 0; variant < 5; variant++) {
+            for (group = 0; group < VARIANT_GROUP_COUNT; group++) {
+                for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
                     if (id == variantPairs[group][variant]) {
                         cssWork.variantChanged[team] = TRUE;
                         goto found;
@@ -345,7 +387,7 @@ void characterSelectControls(u16 port) {
         if (closeZMenu(team)) {
             return;
         }
-        for (i = 0; i < 9; i++) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             if (cursorPositions.roster.rosterCharID[team][i] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[team][i] != NUM_CHOOSABLE_CHARACTERS) {
                 filled++;
             }
@@ -356,7 +398,7 @@ void characterSelectControls(u16 port) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             return;
         }
-        for (i = 1; i < 9; i++) {
+        for (i = 1; i < PLAYERS_PER_TEAM; i++) {
             if (cursorPositions.roster.rosterCharID[team][i] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[team][i] != NUM_CHOOSABLE_CHARACTERS) {
                 Static_Stats_Tables.charOnCharacterGridSelected[cursorPositions.roster.rosterCharID[team][i]] = FALSE;
                 charGrid_setSlotTeam(Static_Stats_Tables.playerNumberByPort[team], cursorPositions.roster.rosterCharID[team][i], FALSE);
@@ -377,7 +419,7 @@ void characterSelectControls(u16 port) {
         if (closeZMenu(team)) {
             return;
         }
-        for (i = 0; i < 9; i++) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             if (cursorPositions.roster.signedPositionSwapMapping[team][i] == cssWork.lineupCursor[team]) {
                 slot = i;
                 break;
@@ -412,7 +454,7 @@ void characterSelectControls(u16 port) {
         } else if (cssWork.lineupCursor[team] == CSS_LINEUP_CURSOR_RANDOM) {
             cssWork.enterLineupEditAfterMove[team] = TRUE;
             cssWork.lineupCursorPrev[team] = cssWork.lineupCursor[team];
-            cssWork.lineupCursor[team] = 1;
+            cssWork.lineupCursor[team] = FIELDING_POSITION_CATCHER;
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE);
         } else {
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_CSS_LINEUP_EDIT_ENTER);
@@ -443,13 +485,13 @@ void cssRandomFillRoster(u8 port) {
         } while (lbl_803CBD24[3] == lbl_803CBD24[2]);
         cssSortCaptainChemistryOrder(port);
         switch (lbl_803CBD24[2]) {
-        case 0:
+        case CSS_RANDOM_FILL_BY_CHEMISTRY:
             css_randomFillByChemistry(port);
             break;
-        case 1:
+        case CSS_RANDOM_FILL_ANY:
             css_randomFillAny(port);
             break;
-        case 2:
+        case CSS_RANDOM_FILL_BY_CLASS:
             css_randomFillByClass(port);
             break;
         }
@@ -486,8 +528,8 @@ void css_randomFillByChemistry(u8 port) {
 
     memset(pool, CHAR_ID_NONE, sizeof(pool));
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        for (group = 0; group < 9; group++) {
-            for (j = 1; j < 5; j++) {
+        for (group = 0; group < VARIANT_GROUP_COUNT; group++) {
+            for (j = 1; j < VARIANT_GROUP_SIZE; j++) {
                 if (Static_Stats_Tables.captainChemistryOrder[port][i] == variantPairs[group][j]) {
                     Static_Stats_Tables.charOnCharacterGridSelected[Static_Stats_Tables.captainChemistryOrder[port][i]] = TRUE;
                 }
@@ -506,14 +548,14 @@ void css_randomFillByChemistry(u8 port) {
             }
         }
     }
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         if (cursorPositions.roster.rosterCharID[port][i] == CHAR_ID_NONE || cursorPositions.roster.rosterCharID[port][i] == NUM_CHOOSABLE_CHARACTERS) {
             empty++;
         }
     }
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         if (cursorPositions.roster.rosterCharID[port][i] == CHAR_ID_NONE || cursorPositions.roster.rosterCharID[port][i] == NUM_CHOOSABLE_CHARACTERS) {
-            range = 20 - (9 - empty);
+            range = 20 - (PLAYERS_PER_TEAM - empty);
             do {
                 do {
                     poolIndex = randomRange(0, range);
@@ -533,11 +575,11 @@ void css_randomFillByChemistry(u8 port) {
                 charGrid_setSlotTeam(Static_Stats_Tables.playerNumberByPort[port], id, TRUE);
             }
             setVariantsSelected(port, id, TRUE);
-            for (group = 0; group < 9; group++) {
-                for (j = 0; j < 5; j++) {
+            for (group = 0; group < VARIANT_GROUP_COUNT; group++) {
+                for (j = 0; j < VARIANT_GROUP_SIZE; j++) {
                     if (id == variantPairs[group][j]) {
                         id = variantPairs[group][0];
-                        for (variant = 0; variant < 5; variant++) {
+                        for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
                             variantID = variantPairs[group][variant];
                             if (variantID != CHAR_ID_NONE) {
                                 for (poolSlot = 0; poolSlot < NUM_CHOOSABLE_CHARACTERS; poolSlot++) {
@@ -555,15 +597,15 @@ void css_randomFillByChemistry(u8 port) {
             cursorPositions.roster.rosterCharID[port][i] = id;
             empty--;
             cursorPositions.roster.chemWCaptain[port][i] =
-                Static_Stats_Tables.characterStats[id / PLAYERS_PER_TEAM][id % PLAYERS_PER_TEAM].chemistryByCharacter[captain];
+                Static_Stats_Tables.characterStats[id / CHAR_STATS_PER_ROW][id % CHAR_STATS_PER_ROW].chemistryByCharacter[captain];
         }
     }
-    for (group = 0; group < 9; group++) {
-        for (j = 0; j < 5; j++) {
+    for (group = 0; group < VARIANT_GROUP_COUNT; group++) {
+        for (j = 0; j < VARIANT_GROUP_SIZE; j++) {
             GRID_FLAG(variantPairs[group][j]) = FALSE;
         }
     }
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         setVariantsSelected(port ^ 1, cursorPositions.roster.rosterCharID[port ^ 1][i], TRUE);
         setVariantsSelected(port, cursorPositions.roster.rosterCharID[port][i], TRUE);
     }
@@ -582,14 +624,14 @@ void css_randomFillAny(u8 port) {
     E(s16, CHAR_ID) id;
     s32 captain = Static_Stats_Tables.captainSelectedID[port];
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         if (cursorPositions.roster.rosterCharID[port][i] == CHAR_ID_NONE || cursorPositions.roster.rosterCharID[port][i] == NUM_CHOOSABLE_CHARACTERS) {
             do {
                 id = randRangeInclusive(CHAR_ID_MIN, CHAR_ID_MAX);
             } while (Static_Stats_Tables.charOnCharacterGridSelected[id] != 0);
             setVariantsSelected(port, id, TRUE);
-            for (group = 0; group < 9; group++) {
-                for (variant = 0; variant < 5; variant++) {
+            for (group = 0; group < VARIANT_GROUP_COUNT; group++) {
+                for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
                     if (id == variantPairs[group][variant]) {
                         GRID_FLAG(variantPairs[group][1]) = TRUE;
                         GRID_FLAG(variantPairs[group][2]) = TRUE;
@@ -614,7 +656,7 @@ void css_randomFillAny(u8 port) {
             cursorPositions.roster.rosterCharID[port][i] = id;
             Static_Stats_Tables.charOnCharacterGridSelected[id] = TRUE;
             cursorPositions.roster.chemWCaptain[port][i] =
-                Static_Stats_Tables.characterStats[id / PLAYERS_PER_TEAM][id % PLAYERS_PER_TEAM].chemistryByCharacter[captain];
+                Static_Stats_Tables.characterStats[id / CHAR_STATS_PER_ROW][id % CHAR_STATS_PER_ROW].chemistryByCharacter[captain];
         }
     }
 }
@@ -641,10 +683,10 @@ void css_randomFillByClass(u8 port) {
     s32 captain = Static_Stats_Tables.captainSelectedID[port];
 
     memset(classes, -1, sizeof(classes));
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         charID = cursorPositions.roster.rosterCharID[port][i];
         if (charID != -1 && charID != NUM_CHOOSABLE_CHARACTERS) {
-            classes[i] = Static_Stats_Tables.characterStats[charID / 9][charID % 9].stats.CharacterClass;
+            classes[i] = Static_Stats_Tables.characterStats[charID / CHAR_STATS_PER_ROW][charID % CHAR_STATS_PER_ROW].stats.CharacterClass;
             switch (classes[i]) {
             case CHARACTER_CLASS_BALANCED:
                 balancedCount++;
@@ -673,14 +715,14 @@ void css_randomFillByClass(u8 port) {
             }
         }
     }
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         if (cursorPositions.roster.rosterCharID[port][i] == CHAR_ID_NONE || cursorPositions.roster.rosterCharID[port][i] == NUM_CHOOSABLE_CHARACTERS) {
             memset(pool, CHAR_ID_NONE, sizeof(pool));
             poolLast = -1;
             if (!balancedFull) {
-                for (gridIndex = 0; gridIndex < 32; gridIndex++) {
+                for (gridIndex = 0; gridIndex < NUM_BASE_CHARACTERS; gridIndex++) {
                     id = mainCharArray[gridIndex];
-                    if (Static_Stats_Tables.characterStats[id / 9][id % 9].stats.CharacterClass == CHARACTER_CLASS_BALANCED && Static_Stats_Tables.charOnCharacterGridSelected[id] == 0) {
+                    if (Static_Stats_Tables.characterStats[id / CHAR_STATS_PER_ROW][id % CHAR_STATS_PER_ROW].stats.CharacterClass == CHARACTER_CLASS_BALANCED && Static_Stats_Tables.charOnCharacterGridSelected[id] == 0) {
                         poolLast++;
                         pool[poolLast] = id;
                     }
@@ -695,9 +737,9 @@ void css_randomFillByClass(u8 port) {
                 }
                 goto found;
             } else if (!powerFull) {
-                for (j = 0; j < 32; j++) {
+                for (j = 0; j < NUM_BASE_CHARACTERS; j++) {
                     id = mainCharArray[j];
-                    if (Static_Stats_Tables.characterStats[id / 9][id % 9].stats.CharacterClass == CHARACTER_CLASS_POWER && Static_Stats_Tables.charOnCharacterGridSelected[id] == 0) {
+                    if (Static_Stats_Tables.characterStats[id / CHAR_STATS_PER_ROW][id % CHAR_STATS_PER_ROW].stats.CharacterClass == CHARACTER_CLASS_POWER && Static_Stats_Tables.charOnCharacterGridSelected[id] == 0) {
                         poolLast++;
                         pool[poolLast] = id;
                     }
@@ -712,9 +754,9 @@ void css_randomFillByClass(u8 port) {
                 }
                 goto found;
             } else if (!speedFull) {
-                for (j = 0; j < 32; j++) {
+                for (j = 0; j < NUM_BASE_CHARACTERS; j++) {
                     id = mainCharArray[j];
-                    if (Static_Stats_Tables.characterStats[id / 9][id % 9].stats.CharacterClass == CHARACTER_CLASS_SPEED && Static_Stats_Tables.charOnCharacterGridSelected[id] == 0) {
+                    if (Static_Stats_Tables.characterStats[id / CHAR_STATS_PER_ROW][id % CHAR_STATS_PER_ROW].stats.CharacterClass == CHARACTER_CLASS_SPEED && Static_Stats_Tables.charOnCharacterGridSelected[id] == 0) {
                         poolLast++;
                         pool[poolLast] = id;
                     }
@@ -729,9 +771,9 @@ void css_randomFillByClass(u8 port) {
                 }
                 goto found;
             } else if (!techniqueFull) {
-                for (j = 0; j < 32; j++) {
+                for (j = 0; j < NUM_BASE_CHARACTERS; j++) {
                     id = mainCharArray[j];
-                    if (Static_Stats_Tables.characterStats[id / 9][id % 9].stats.CharacterClass == CHARACTER_CLASS_TECHNIQUE && Static_Stats_Tables.charOnCharacterGridSelected[id] == 0) {
+                    if (Static_Stats_Tables.characterStats[id / CHAR_STATS_PER_ROW][id % CHAR_STATS_PER_ROW].stats.CharacterClass == CHARACTER_CLASS_TECHNIQUE && Static_Stats_Tables.charOnCharacterGridSelected[id] == 0) {
                         poolLast++;
                         pool[poolLast] = id;
                     }
@@ -752,8 +794,8 @@ void css_randomFillByClass(u8 port) {
             } while (Static_Stats_Tables.charOnCharacterGridSelected[id] != 0);
         found: // goto: skips the random pick
             setVariantsSelected(port, id, TRUE);
-            for (group = 0; group < 9; group++) {
-                for (j = 0; j < 5; j++) {
+            for (group = 0; group < VARIANT_GROUP_COUNT; group++) {
+                for (j = 0; j < VARIANT_GROUP_SIZE; j++) {
                     if (id == variantPairs[group][j]) {
                         GRID_FLAG(variantPairs[group][1]) = TRUE;
                         GRID_FLAG(variantPairs[group][2]) = TRUE;
@@ -778,7 +820,7 @@ void css_randomFillByClass(u8 port) {
             cursorPositions.roster.rosterCharID[port][i] = id;
             Static_Stats_Tables.charOnCharacterGridSelected[id] = TRUE;
             cursorPositions.roster.chemWCaptain[port][i] =
-                Static_Stats_Tables.characterStats[id / PLAYERS_PER_TEAM][id % PLAYERS_PER_TEAM].chemistryByCharacter[captain];
+                Static_Stats_Tables.characterStats[id / CHAR_STATS_PER_ROW][id % CHAR_STATS_PER_ROW].chemistryByCharacter[captain];
         }
     }
 }
@@ -877,8 +919,8 @@ void css_returnToCaptainSelect(s32 port) {
     } else {
         capSelectState.teamConfirmed[port] = FALSE;
     }
-    for (team = 0; team < 2; team++) {
-        for (i = 0; i < 9; i++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             cursorPositions.roster.chemWCaptain[team][i] = 0;
         }
         if (cssWork.zMenuOpen[team] != 0) {
@@ -888,7 +930,7 @@ void css_returnToCaptainSelect(s32 port) {
     css_setLeavingScreen();
     cssWork.returnToCaptainSelect = TRUE;
     captainLoadFlags.leaving = 1;
-    menuControlVariables->currentState = 8;
+    menuControlVariables->currentState = CSS_STATE_CHANGE_SCREENS;
 }
 
 // .text:0x0000EC34 size:0x20 mapped:0x8064DCC8
@@ -943,7 +985,7 @@ void characterSelectAPress(int port) {
     if (gameSetUpStep.currentCharacterSelectProcess[0] == CHAR_SELECT_PROCESS_CSS_EXIT) {
         return;
     }
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         if (cursor == cursorPositions.roster.signedPositionSwapMapping[port][i]) {
             slot = i;
             break;
@@ -1004,7 +1046,7 @@ void characterSelectAPress(int port) {
             setVariantsSelected(port, cursorPositions.roster.rosterCharID[port][slot], FALSE);
         }
     } else {
-        for (i = 0; i < 9; i++) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             if (cursorPositions.roster.rosterCharID[port][i] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[port][i] != NUM_CHOOSABLE_CHARACTERS && cursorPositions.roster.rosterCharID[port][i] != captain) {
                 filled++;
             }
@@ -1014,14 +1056,14 @@ void characterSelectAPress(int port) {
                 freeCount++;
             }
         }
-        if (freeCount <= 8 - filled && cursorPositions.roster.rosterCharID[port][slot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[port][slot] != NUM_CHOOSABLE_CHARACTERS) {
+        if (freeCount <= (PLAYERS_PER_TEAM - 1) - filled && cursorPositions.roster.rosterCharID[port][slot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[port][slot] != NUM_CHOOSABLE_CHARACTERS) {
             sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
             return;
         }
         if (cursorPositions.roster.rosterCharID[port][slot] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[port][slot] != NUM_CHOOSABLE_CHARACTERS) {
             if (setVariantsSelected(port, cursorPositions.roster.rosterCharID[port][slot], 2)) {
-                for (row = 0; row < 9; row++) {
-                    for (variant = 0; variant < 5; variant++) {
+                for (row = 0; row < VARIANT_GROUP_COUNT; row++) {
+                    for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
                         if (cursorPositions.roster.rosterCharID[port][slot] == variantPairs[row][variant]) {
                             group = row;
                             goto found;
@@ -1030,8 +1072,8 @@ void characterSelectAPress(int port) {
                 }
             found: // goto: leaves both loops; a flag or an inline search does not match
                 if (group != -1) {
-                    for (i = 0; i < 9; i++) {
-                        for (variant = 0; variant < 5; variant++) {
+                    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+                        for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
                             if (cursorPositions.roster.rosterCharID[port][i] == variantPairs[group][variant] && i != slot && variantPairs[group][variant] != CHAR_ID_NONE) {
                                 goto done; // the roster still has this character in another color
                             }
@@ -1055,7 +1097,7 @@ done:
     css_takeSlotCharacter(slot, port);
     ((MenuMatchInfo *)&g_MatchInfo)->pickedSlot[port] = slot;
     ((MenuMatchInfo *)&g_MatchInfo)->characterPicked[port] = 1;
-    cursorPositions.roster.chemWCaptain[port][slot] = Static_Stats_Tables.characterStats[id / 9][id % 9].chemistryByCharacter[captain];
+    cursorPositions.roster.chemWCaptain[port][slot] = Static_Stats_Tables.characterStats[id / CHAR_STATS_PER_ROW][id % CHAR_STATS_PER_ROW].chemistryByCharacter[captain];
     updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_SELECT_CHARACTER);
     if (cssWork.rosterComplete[port] != 0) {
         cssWork.onCharacterGrid[port] = FALSE;
@@ -1083,7 +1125,7 @@ void characterSelectBPress(s32 port) {
         updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_TOGGLE_GRID);
     } else {
         captain = Static_Stats_Tables.captainSelectedID[port];
-        for (index = 0; index < 9; index++) {
+        for (index = 0; index < PLAYERS_PER_TEAM; index++) {
             if (cursorPositions.roster.rosterCharID[port][index] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[port][index] != NUM_CHOOSABLE_CHARACTERS && cursorPositions.roster.rosterCharID[port][index] != captain) {
                 filled++;
             }
@@ -1094,7 +1136,7 @@ void characterSelectBPress(s32 port) {
                     freeCount++;
                 }
             }
-            if (freeCount <= 8 - filled) {
+            if (freeCount <= (PLAYERS_PER_TEAM - 1) - filled) {
                 sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
                 return;
             }
@@ -1103,16 +1145,16 @@ void characterSelectBPress(s32 port) {
         if (filled == 0) {
             cssWork.rosterComplete[port] = FALSE;
             if (cssWork.lineupCursor[port] == CSS_LINEUP_CURSOR_DONE) {
-                cssWork.lineupCursor[port] = 0;
+                cssWork.lineupCursor[port] = FIELDING_POSITION_PITCHER;
                 switch (port) {
                 case 0:
                     if (cursorPositions.roster.rosterCharID[0][0] == Static_Stats_Tables.captainSelectedID[0]) {
-                        cssWork.lineupCursor[0] = 1;
+                        cssWork.lineupCursor[0] = FIELDING_POSITION_CATCHER;
                     }
                     break;
                 case 1:
                     if (cursorPositions.roster.rosterCharID[1][0] == Static_Stats_Tables.captainSelectedID[1]) {
-                        cssWork.lineupCursor[1] = 1;
+                        cssWork.lineupCursor[1] = FIELDING_POSITION_CATCHER;
                     }
                     break;
                 }
@@ -1139,20 +1181,20 @@ void characterSelectBPress(s32 port) {
                     cssWork.lineupCursor[0] = CSS_LINEUP_CURSOR_DONE;
                     updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_UNREADY);
                 } else if (filled == 0 && ((MenuMatchInfo *)&g_MatchInfo)->choosingCpuTeam == 0) {
-                    for (index = 0; index < 2; index++) {
+                    for (index = 0; index < TEAMS_PER_GAME; index++) {
                         if (gameSetUpStep.preventCursorMovement[index] != 0) {
                             return;
                         }
                     }
-                    for (index = 0; index < 2; index++) {
-                        for (i = 0; i < 9; i++) {
+                    for (index = 0; index < TEAMS_PER_GAME; index++) {
+                        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                             cursorPositions.roster.chemWCaptain[index][i] = 0;
                         }
                     }
                     css_returnToCaptainSelect(port);
                 } else {
                     cssWork.lineupCursorPrev[port] = cssWork.lineupCursor[port];
-                    cssWork.lineupCursor[port] = 8;
+                    cssWork.lineupCursor[port] = FIELDING_POSITION_RIGHT_FIELD;
                     if (captain == cursorPositions.roster.rosterCharID[port][8]) {
                         cssWork.lineupCursor[port]--;
                     }
@@ -1168,13 +1210,13 @@ void characterSelectBPress(s32 port) {
                 cssWork.lineupCursor[0] = CSS_LINEUP_CURSOR_DONE;
                 updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_UNREADY);
             } else if (filled == 0) {
-                for (index = 0; index < 2; index++) {
+                for (index = 0; index < TEAMS_PER_GAME; index++) {
                     if (gameSetUpStep.preventCursorMovement[index] != 0) {
                         return;
                     }
                 }
-                for (index = 0; index < 2; index++) {
-                    for (i = 0; i < 9; i++) {
+                for (index = 0; index < TEAMS_PER_GAME; index++) {
+                    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                         cursorPositions.roster.chemWCaptain[index][i] = 0;
                     }
                 }
@@ -1183,21 +1225,21 @@ void characterSelectBPress(s32 port) {
         } else if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME) {
             if (cssWork.lineupCursor[port] != CSS_LINEUP_CURSOR_DONE && cssWork.lineupCursor[port] != CSS_LINEUP_CURSOR_RANDOM) {
                 if (filled == 0) {
-                    for (index = 0; index < 2; index++) {
+                    for (index = 0; index < TEAMS_PER_GAME; index++) {
                         if (gameSetUpStep.preventCursorMovement[index] != 0) {
                             return;
                         }
                     }
                     cssWork.zMenuOpen[1] = FALSE;
                     cssWork.zMenuOpen[0] = FALSE;
-                    cssWork.lineupCursor[1] = 0;
-                    cssWork.lineupCursor[0] = 0;
+                    cssWork.lineupCursor[1] = FIELDING_POSITION_PITCHER;
+                    cssWork.lineupCursor[0] = FIELDING_POSITION_PITCHER;
                     cssWork.swapSourceSelected[1] = FALSE;
                     cssWork.swapSourceSelected[0] = FALSE;
                     css_returnToCaptainSelect(port);
                     return;
                 }
-                for (i = 0; i < 9; i++) {
+                for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                     if (cursorPositions.roster.signedPositionSwapMapping[port][i] == cssWork.lineupCursor[port]) {
                         slot = i;
                     }
@@ -1209,16 +1251,16 @@ void characterSelectBPress(s32 port) {
                 cssWork.lineupCursorPrev[port] = cssWork.lineupCursor[port];
                 cssWork.lineupCursor[port]--;
                 if (cssWork.lineupCursor[port] < 0) {
-                    cssWork.lineupCursor[port] = 8;
+                    cssWork.lineupCursor[port] = FIELDING_POSITION_RIGHT_FIELD;
                 }
                 if (cursorPositions.roster.rosterCharID[port][cssWork.lineupCursor[port]] == captain) {
                     cssWork.lineupCursor[port]--;
                     if (cssWork.lineupCursor[port] < 0) {
-                        cssWork.lineupCursor[port] = 8;
+                        cssWork.lineupCursor[port] = FIELDING_POSITION_RIGHT_FIELD;
                     }
                 }
                 previousPosition = cssWork.lineupCursorPrev[port];
-                for (i = 0; i < 9; i++) {
+                for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                     if (cursorPositions.roster.signedPositionSwapMapping[port][i] == previousPosition) {
                         slot = i;
                     }
@@ -1244,7 +1286,7 @@ void characterSelectBPress(s32 port) {
                     return;
                 } else if (filled != 0) {
                     cssWork.lineupCursorPrev[port] = cssWork.lineupCursor[port];
-                    cssWork.lineupCursor[port] = 8;
+                    cssWork.lineupCursor[port] = FIELDING_POSITION_RIGHT_FIELD;
                     if (Static_Stats_Tables.captainSelectedID[port] == cursorPositions.roster.rosterCharID[port][8]) {
                         cssWork.lineupCursor[port]--;
                     }
@@ -1252,24 +1294,24 @@ void characterSelectBPress(s32 port) {
                     cursorSndFx(0x200);
                     return;
                 } else {
-                    for (index = 0; index < 2; index++) {
+                    for (index = 0; index < TEAMS_PER_GAME; index++) {
                         if (gameSetUpStep.preventCursorMovement[index] != 0) {
                             return;
                         }
                     }
-                    for (index = 0; index < 2; index++) {
-                        for (i = 0; i < 9; i++) {
+                    for (index = 0; index < TEAMS_PER_GAME; index++) {
+                        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                             cursorPositions.roster.chemWCaptain[index][i] = 0;
                         }
                     }
                     cssWork.zMenuOpen[1] = FALSE;
                     cssWork.zMenuOpen[0] = FALSE;
-                    cssWork.lineupCursor[1] = 0;
-                    cssWork.lineupCursor[0] = 0;
+                    cssWork.lineupCursor[1] = FIELDING_POSITION_PITCHER;
+                    cssWork.lineupCursor[0] = FIELDING_POSITION_PITCHER;
                     cssWork.swapSourceSelected[1] = FALSE;
                     cssWork.swapSourceSelected[0] = FALSE;
-                    for (index = 0; index < 2; index++) {
-                        for (i = 1; i < 9; i++) {
+                    for (index = 0; index < TEAMS_PER_GAME; index++) {
+                        for (i = 1; i < PLAYERS_PER_TEAM; i++) {
                             Static_Stats_Tables.charOnCharacterGridSelected[cursorPositions.roster.rosterCharID[index][i]] = FALSE;
                             charGrid_setSlotTeam(Static_Stats_Tables.playerNumberByPort[index], cursorPositions.roster.rosterCharID[index][i], FALSE);
                             setVariantsSelected(index, cursorPositions.roster.rosterCharID[index][i], FALSE);
@@ -1279,11 +1321,11 @@ void characterSelectBPress(s32 port) {
                         }
                         cssWork.rosterComplete[index] = FALSE;
                         if (cssWork.lineupCursor[index] == CSS_LINEUP_CURSOR_DONE) {
-                            cssWork.lineupCursor[index] = 0;
+                            cssWork.lineupCursor[index] = FIELDING_POSITION_PITCHER;
                             switch (index) {
                             case 0:
                                 if (cursorPositions.roster.rosterCharID[0][0] == Static_Stats_Tables.captainSelectedID[0]) {
-                                    cssWork.lineupCursor[0] = 1;
+                                    cssWork.lineupCursor[0] = FIELDING_POSITION_CATCHER;
                                 }
                                 break;
                             case 1:
@@ -1309,12 +1351,12 @@ void css_moveToNextEmptySlot(u8 port) {
     s32 i;
 
     if (cssWork.rosterComplete[port] == 0) {
-        for (i = 0; i < 9; i++) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             if (cursorPositions.roster.rosterCharID[port][i] == CHAR_ID_NONE || cursorPositions.roster.rosterCharID[port][i] == NUM_CHOOSABLE_CHARACTERS) {
                 break;
             }
         }
-        if (i == 9) {
+        if (i == PLAYERS_PER_TEAM) {
             cssWork.rosterComplete[port] = TRUE;
             cssWork.lineupCursorPrev[port] = cssWork.lineupCursor[port];
             cssWork.lineupCursor[port] = CSS_LINEUP_CURSOR_DONE;
@@ -1367,7 +1409,7 @@ retry: // goto: a do loop around an inline search does not match
     } while (Static_Stats_Tables.charOnCharacterGridSelected[characterIconsOnCSS[pick]] != FALSE);
 
     for (earlier = 0; earlier < slot; earlier++) {
-        for (otherTeam = 0; otherTeam < 2; otherTeam++) {
+        for (otherTeam = 0; otherTeam < TEAMS_PER_GAME; otherTeam++) {
             s16 id = inMemRoster[otherTeam][earlier].stats.CharID;
             if (id == pick) {
                 goto retry;
@@ -1433,8 +1475,8 @@ s8 css_findVariantGroupOnRoster(s32 id) {
     s32 found = -1;
     s32 i, variant;
 
-    for (i = 0; i < 9; i++) {
-        for (variant = 0; variant < 5; variant++) {
+    for (i = 0; i < VARIANT_GROUP_COUNT; i++) {
+        for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
             if (id == variantPairs[i][variant]) {
                 found = i;
                 goto done;
@@ -1450,9 +1492,9 @@ done: // goto: leaves both loops; an inline search does not match
     {
         u8 *entry = (u8 *)inMemRoster;
 
-        for (i = 0; i < 9; i++) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             s16 charID = *(s16 *)(entry + 0x24);
-            for (variant = 0; variant < 5; variant++) {
+            for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
                 if (charID == variantPairs[found][variant] && charID != id) {
                     return found;
                 }
@@ -1546,8 +1588,8 @@ void css_loadPresetRosters(void) {
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         css_applyRosterSlot(i, 0);
     }
-    lineUpInfoStruct[1][0].fieldingPosition = 0;
-    lbl_80353B98[1][0].fieldingPosition = 0;
+    lineUpInfoStruct[1][0].fieldingPosition = FIELDING_POSITION_PITCHER;
+    lbl_80353B98[1][0].fieldingPosition = FIELDING_POSITION_PITCHER;
     cursorPositions.roster.rosterCharID[1][0] = Static_Stats_Tables.captainSelectedID[1];
     cursorPositions.roster.rosterSpotFilledInd[1][0] = TRUE;
     for (i = 1; i < PLAYERS_PER_TEAM; i++) {
@@ -1590,7 +1632,7 @@ void css_loadCpuPresetRoster(void) {
 
     cssSortCaptainChemistryOrder(1);
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         css_applyRosterSlot(i, 1);
     }
 }
@@ -1600,7 +1642,7 @@ void css_clearCpuRoster(void) {
     s32 i, j;
 
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        for (j = 1; j < 9; j++) {
+        for (j = 1; j < PLAYERS_PER_TEAM; j++) {
             E(s8, CHAR_ID) id = cursorPositions.roster.rosterCharID[1][j];
             if (id == i) {
                 Static_Stats_Tables.charOnCharacterGridSelected[i] = FALSE;
@@ -1660,7 +1702,7 @@ void css_resetLineupOrder(void) {
     int captain0 = Static_Stats_Tables.captainSelectedID[0];
     int captain1 = Static_Stats_Tables.captainSelectedID[1];
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         lineUpInfoStruct[1][i].rosterSlot = i;
         lineUpInfoStruct[0][i].rosterSlot = i;
         lbl_80353B98[1][i].rosterSlot = i;
@@ -1678,7 +1720,7 @@ void css_resetLineupOrder(void) {
         inMemRoster[0][i].stats.CharID = captain0 + i;
         inMemRoster[1][i].stats.CharID = captain1 + i;
     }
-    for (; i < 9; i++) {
+    for (; i < PLAYERS_PER_TEAM; i++) {
         lineUpInfoStruct[1][i].rosterSlot = i;
         lineUpInfoStruct[0][i].rosterSlot = i;
         lbl_80353B98[1][i].rosterSlot = i;
@@ -1712,15 +1754,15 @@ void css_sortBothChemistryOrders(void) {
     u8 tmpValue;
     int col;
 
-    for (team = 0; team < 2; team++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
         for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
             order[team][i] = i;
         }
     }
-    for (team = 0; team < 2; team++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
         captain = Static_Stats_Tables.captainSelectedID[team];
-        row = captain / 9;
-        col = captain % 9;
+        row = captain / CHAR_STATS_PER_ROW;
+        col = captain % CHAR_STATS_PER_ROW;
         for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
             value[i] = Static_Stats_Tables.characterStats[row][col].chemistryByCharacter[i];
         }
@@ -1739,7 +1781,7 @@ void css_sortBothChemistryOrders(void) {
             }
         }
     }
-    for (team = 0; team < 2; team++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
         for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
             Static_Stats_Tables.captainChemistryOrder[team][i] = order[team][i];
         }
@@ -1762,8 +1804,8 @@ void cssSortCaptainChemistryOrder(u8 port) {
     s32 col;
 
     captain = Static_Stats_Tables.captainSelectedID[(u8)port];
-    col = captain % 9;
-    row = captain / 9;
+    col = captain % CHAR_STATS_PER_ROW;
+    row = captain / CHAR_STATS_PER_ROW;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         value[i] = Static_Stats_Tables.characterStats[row][col].chemistryByCharacter[i];
         order[i] = i;
@@ -1833,9 +1875,9 @@ s32 css_teamsShareCharacterNotEmpty(void) {
     s32 j;
     s32 id;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         id = cursorPositions.roster.rosterCharID[0][i];
-        for (j = 0; j < 9; j++) {
+        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
             if (id == cursorPositions.roster.rosterCharID[1][j] && id != 0xFF) {
                 return 1;
             }
@@ -1850,9 +1892,9 @@ s32 css_teamsShareCharacter(void) {
     s32 j;
     int id;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         id = cursorPositions.roster.rosterCharID[0][i];
-        for (j = 0; j < 9; j++) {
+        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
             if (id == cursorPositions.roster.rosterCharID[1][j]) {
                 return 1;
             }
@@ -1921,7 +1963,7 @@ retry: // goto: an endless loop with breaks does not match
     while (Static_Stats_Tables.charOnCharacterGridSelected[CHAR_ID_MARIO] != FALSE) {
     }
     for (earlier = 0; earlier < slot; earlier++) {
-        for (otherTeam = 0; otherTeam < 2; otherTeam++) {
+        for (otherTeam = 0; otherTeam < TEAMS_PER_GAME; otherTeam++) {
             if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && capSelectState.teamConfirmed[0] != 0) {
                 id = cursorPositions.roster.rosterCharID[otherTeam][earlier];
             } else {
@@ -1940,13 +1982,13 @@ void css_cycleSlotVariant(s32 group, s32 variant, u8 team, u8 slot) {
     s32 rosterTeam;
     s32 j;
 
-    if (variantPairs[group][variant] != CHAR_ID_NONE && variant < 4) {
+    if (variantPairs[group][variant] != CHAR_ID_NONE && variant < VARIANT_GROUP_SIZE - 1) {
         variant++;
-        if (variant == 5 || variantPairs[group][variant] == CHAR_ID_NONE) {
+        if (variant == VARIANT_GROUP_SIZE || variantPairs[group][variant] == CHAR_ID_NONE) {
             variant = 0;
         }
-        for (rosterTeam = 0; rosterTeam < 2; rosterTeam++) {
-            for (j = 0; j < 9; j++) {
+        for (rosterTeam = 0; rosterTeam < TEAMS_PER_GAME; rosterTeam++) {
+            for (j = 0; j < PLAYERS_PER_TEAM; j++) {
                 if (cursorPositions.roster.rosterCharID[rosterTeam][j] == variantPairs[group][variant]) {
                     return;
                 }
@@ -1980,9 +2022,9 @@ s32 css_pickOtherPresetLineup(s8 port) {
         break;
     }
 retry: // goto: an endless loop with breaks does not match
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         u8 id = inMemRoster[(s8)other][i].stats.CharID;
-        for (j = 0; j < 9; j++) {
+        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
             if (id == CHAR_ID_MARIO) {
                 if (lineup == 1 || lineup == 2) {
                     return 3;
@@ -2003,7 +2045,7 @@ void css_restoreRosterStats(u16 team) {
     CharacterStats *src;
 
     if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME) {
-        for (i = 0; i < 9; i++) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             if (capSelectState.fillRosterWithCaptain[team] != 0) {
                 src = &savedInMemRoster[team][i];
                 dst = &inMemRoster[team][i];
@@ -2016,8 +2058,8 @@ void css_restoreRosterStats(u16 team) {
             }
         }
     } else {
-        for (slotTeam = 0; slotTeam < 2; slotTeam++) {
-            for (i = 0; i < 9; i++) {
+        for (slotTeam = 0; slotTeam < TEAMS_PER_GAME; slotTeam++) {
+            for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                 if (capSelectState.fillRosterWithCaptain[slotTeam] != 0) {
                     src = &savedInMemRoster[slotTeam][i];
                     dst = &inMemRoster[slotTeam][i];
@@ -2046,14 +2088,14 @@ void css_calcDebugRosterColors(void) {
     s32 row;
     s32 character;
 
-    if (menuControlVariables->currentState < 4) {
+    if (menuControlVariables->currentState < CSS_STATE_CPU_DIFFICULTY) {
         GameInitVariables *settings = &g_d_GameSettings;
 
         for (team = 0; team < TEAMS_PER_GAME; team++) {
             if (team == 0) {
                 cursor = cssWork.lineupCursor[team];
             } else {
-                cursor = cssWork.lineupCursor[team] - 10;
+                cursor = cssWork.lineupCursor[team] - CSS_TEAM1_INDEX_OFFSET;
             }
             if (team == 0) {
                 color[team] = 0xFF0F;
@@ -2134,9 +2176,9 @@ void css_calcDebugRosterColors(void) {
         }
     }
 
-    if ((menuControlVariables->currentState < 2 || menuControlVariables->currentState >= 4) &&
+    if ((menuControlVariables->currentState < CSS_STATE_CONTROL || menuControlVariables->currentState >= CSS_STATE_CPU_DIFFICULTY) &&
         menuControlVariables->currentState != 9 && menuControlVariables->currentState != 19) {
-        if (menuControlVariables->currentState == 4) {
+        if (menuControlVariables->currentState == CSS_STATE_CPU_DIFFICULTY) {
             return;
         }
     }
@@ -2151,8 +2193,8 @@ void css_backupRosterStats(u16 team) {
 
     if (capSelectState.fillRosterWithCaptain[team] != 0) {
         if (g_d_GameSettings.p2_CPU_match_code != P2_CPU_CODE_2_PLAYER_GAME) {
-            for (slotTeam = 0; slotTeam < 2; slotTeam++) {
-                for (i = 0; i < 9; i++) {
+            for (slotTeam = 0; slotTeam < TEAMS_PER_GAME; slotTeam++) {
+                for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                     src = &inMemRoster[slotTeam][i];
                     dst = &savedInMemRoster[slotTeam][i];
                     copyCharacterStats(dst, src);
@@ -2164,7 +2206,7 @@ void css_backupRosterStats(u16 team) {
                 }
             }
         } else {
-            for (i = 0; i < 9; i++) {
+            for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                 src = &inMemRoster[team][i];
                 dst = &savedInMemRoster[team][i];
                 copyCharacterStats(dst, src);
@@ -2177,8 +2219,8 @@ void css_backupRosterStats(u16 team) {
         }
         css_restoreRosterStats(team);
     } else if (g_d_GameSettings.p2_CPU_match_code != P2_CPU_CODE_2_PLAYER_GAME) {
-        for (slotTeam = 0; slotTeam < 2; slotTeam++) {
-            for (i = 0; i < 9; i++) {
+        for (slotTeam = 0; slotTeam < TEAMS_PER_GAME; slotTeam++) {
+            for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                 src = &savedInMemRoster[slotTeam][i];
                 dst = &inMemRoster[slotTeam][i];
                 copyCharacterStats(dst, src);
@@ -2190,7 +2232,7 @@ void css_backupRosterStats(u16 team) {
             }
         }
     } else {
-        for (i = 0; i < 9; i++) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             src = &savedInMemRoster[team][i];
             dst = &inMemRoster[team][i];
             copyCharacterStats(dst, src);
@@ -2212,10 +2254,10 @@ void copyInfoToInMemRoster(void) {
     E(s8, CHAR_ID) id;
     u16 handedness;
 
-    for (team = 0; team < 2; team++) {
-        for (i = 0; i < 9; i++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             id = cursorPositions.roster.rosterCharID[team][i];
-            src = &Static_Stats_Tables.characterStats[id / 9][id % 9];
+            src = &Static_Stats_Tables.characterStats[id / CHAR_STATS_PER_ROW][id % CHAR_STATS_PER_ROW];
             dst = &inMemRoster[team][i];
             copyCharacterStats(dst, src);
             lineUpInfoStruct[team][i].fieldingPosition = cursorPositions.roster.positionSwapMapping[team][i];
@@ -2226,8 +2268,8 @@ void copyInfoToInMemRoster(void) {
             }
         }
     }
-    for (team = 0; team < 2; team++) {
-        for (i = 0; i < 9; i++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             ((MenuMatchInfo *)&g_MatchInfo)->rosterCharID[team][i] = cursorPositions.roster.rosterCharID[team][i];
         }
     }
@@ -2253,7 +2295,7 @@ void css_moveDifficultyCursor(void) {
     if (g_PadInput[port].rep & PAD_BUTTON_UP) {
         menuCursors.cpuDifficulty = oldCursor - 1;
         if (menuCursors.cpuDifficulty < 0) {
-            menuCursors.cpuDifficulty = 3;
+            menuCursors.cpuDifficulty = CSS_CPU_DIFFICULTY_COUNT - 1;
         }
         if (oldCursor != menuCursors.cpuDifficulty) {
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CURSOR_MOVE);
@@ -2261,7 +2303,7 @@ void css_moveDifficultyCursor(void) {
         cursorSndFx(PAD_BUTTON_UP);
     } else if (g_PadInput[port].rep & PAD_BUTTON_DOWN) {
         menuCursors.cpuDifficulty = oldCursor + 1;
-        if (menuCursors.cpuDifficulty == 4) {
+        if (menuCursors.cpuDifficulty == CSS_CPU_DIFFICULTY_COUNT) {
             menuCursors.cpuDifficulty = 0;
         }
         if (oldCursor != menuCursors.cpuDifficulty) {
@@ -2269,7 +2311,7 @@ void css_moveDifficultyCursor(void) {
         }
         cursorSndFx(PAD_BUTTON_DOWN);
     } else if (g_PadInput[port].trg & PAD_BUTTON_B) {
-        cssWork.cpuDifficultyStep = 2;
+        cssWork.cpuDifficultyStep = CSS_CPU_DIFFICULTY_STEP_FINISH;
         cssWork.cpuDifficultyMenuOpened = 0;
         cssWork.cpuDifficultyCancelled = 1;
         ((MenuMatchInfo *)&g_MatchInfo)->choosingCpuTeam = 1;
@@ -2278,7 +2320,7 @@ void css_moveDifficultyCursor(void) {
     } else if (g_PadInput[port].trg & PAD_BUTTON_A) {
         inningSetting.aiDifficulty = aiDifficultyOptions[oldCursor];
         updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CONFIRM);
-        cssWork.cpuDifficultyStep = 2;
+        cssWork.cpuDifficultyStep = CSS_CPU_DIFFICULTY_STEP_FINISH;
         cssWork.cpuDifficultyMenuOpened = 0;
         cssWork.cpuDifficultyCancelled = 0;
         cursorSndFx(PAD_BUTTON_A);
@@ -2288,7 +2330,7 @@ void css_moveDifficultyCursor(void) {
 // .text:0x00008794 size:0x14 mapped:0x80647828
 s32 css_getTeamLineupIndex(s32 team, s32 index) {
     if (team != 0) {
-        index += 10;
+        index += CSS_TEAM1_INDEX_OFFSET;
     }
     return index;
 }
@@ -2296,9 +2338,9 @@ s32 css_getTeamLineupIndex(s32 team, s32 index) {
 // .text:0x00008780 size:0x14 mapped:0x80647814
 s32 css_getLastLineupIndex(s32 team) {
     if (team != 0) {
-        return 0x13;
+        return CSS_LINEUP_CURSOR_DONE + CSS_TEAM1_INDEX_OFFSET;
     }
-    return 9;
+    return CSS_LINEUP_CURSOR_DONE;
 }
 
 // .text:0x000086EC size:0x94 mapped:0x80647780
@@ -2309,7 +2351,7 @@ void css_reload(void) {
     css_initCursorsAndGrid();
     cssResetRosterStruct();
     cssWork.leavingScreen = 0;
-    menuControlVariables->currentState = 2;
+    menuControlVariables->currentState = CSS_STATE_CONTROL;
 }
 
 // .text:0x00007DDC size:0x910 mapped:0x80646E70
@@ -2380,14 +2422,14 @@ void css_initCursorsAndGrid(void) {
                 }
             }
         }
-        for (k = 0; k < 9; k++) {
+        for (k = 0; k < PLAYERS_PER_TEAM; k++) {
             Static_Stats_Tables.charOnCharacterGridSelected[cursorPositions.roster.rosterCharID[0][k]] = TRUE;
             charGrid_setSlotTeam(0, cursorPositions.roster.rosterCharID[0][k], TRUE);
             if (setVariantsSelected(0, cursorPositions.roster.rosterCharID[0][k], 2)) {
-                for (i = 0; i < 9; i++) {
-                    for (g = 0; g < 5; g++) {
+                for (i = 0; i < VARIANT_GROUP_COUNT; i++) {
+                    for (g = 0; g < VARIANT_GROUP_SIZE; g++) {
                         if (cursorPositions.roster.rosterCharID[0][k] == variantPairs[i][g]) {
-                            for (charID = 0; charID < 5; charID++) {
+                            for (charID = 0; charID < VARIANT_GROUP_SIZE; charID++) {
                                 if (variantPairs[i][charID] == CHAR_ID_NONE) {
                                     goto next;
                                 }
@@ -2402,8 +2444,8 @@ void css_initCursorsAndGrid(void) {
         cssWork.rosterComplete[0] = TRUE;
     } else {
         css_markLockedCharacters();
-        for (g = 0; g < 2; g++) {
-            for (j = 0; j < 9; j++) {
+        for (g = 0; g < TEAMS_PER_GAME; g++) {
+            for (j = 0; j < PLAYERS_PER_TEAM; j++) {
                 if (cursorPositions.roster.rosterCharID[g][j] != CHAR_ID_NONE) {
                     Static_Stats_Tables.charOnCharacterGridSelected[cursorPositions.roster.rosterCharID[g][j]] = TRUE;
                     if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && g != 0) {
@@ -2506,11 +2548,11 @@ void cssResetRosterStruct(void) {
             capSelectState.teamConfirmed[0] = FALSE;
         }
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-            for (team = 0; team < 2; team++) {
+            for (team = 0; team < TEAMS_PER_GAME; team++) {
                 if (team == 0) {
                     captain = g_Challenge.captainCharID;
                     positionsValid = 1;
-                    for (i = 1; i < 9; i++) {
+                    for (i = 1; i < PLAYERS_PER_TEAM; i++) {
                         if (g_Challenge.savedLineup[0].signedFieldingPosition == g_Challenge.savedLineup[i].signedFieldingPosition) {
                             positionsValid = 0;
                         }
@@ -2519,7 +2561,7 @@ void cssResetRosterStruct(void) {
                 } else {
                     captain = g_Challenge.signedOpponentCaptainCharID;
                 }
-                for (j = 0; j < 9; j++) {
+                for (j = 0; j < PLAYERS_PER_TEAM; j++) {
                     id = cursorPositions.roster.rosterCharID[team][j];
                     if (team == 0 && g_TeamManagement.challengeLoadingNormalMatchInd == 0) {
                         cursorPositions.roster.signedPositionSwapMapping[team][j] = g_Challenge.savedLineup[j].signedFieldingPosition;
@@ -2528,21 +2570,21 @@ void cssResetRosterStruct(void) {
                     } else {
                         cursorPositions.roster.signedPositionSwapMapping[team][j] = j;
                     }
-                    cursorPositions.roster.chemWCaptain[team][j] = Static_Stats_Tables.characterStats[id / 9][id % 9].chemistryByCharacter[captain];
+                    cursorPositions.roster.chemWCaptain[team][j] = Static_Stats_Tables.characterStats[id / CHAR_STATS_PER_ROW][id % CHAR_STATS_PER_ROW].chemistryByCharacter[captain];
                 }
             }
             for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-                cssHandedness[i] = Static_Stats_Tables.characterStats[i / 9][i % 9].stats.BattingStance + Static_Stats_Tables.characterStats[i / 9][i % 9].stats.FieldingArm * 2;
+                cssHandedness[i] = Static_Stats_Tables.characterStats[i / CHAR_STATS_PER_ROW][i % CHAR_STATS_PER_ROW].stats.BattingStance + Static_Stats_Tables.characterStats[i / CHAR_STATS_PER_ROW][i % CHAR_STATS_PER_ROW].stats.FieldingArm * 2;
             }
             if (menuControlVariables->previousScreen != MENU_SCREEN_TEAM_MANAGEMENT && g_TeamManagement.challengeLoadingNormalMatchInd == 0) {
-                for (i = 0; i < 9; i++) {
+                for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                     cssHandedness[g_Challenge.savedLineup[i].charID] = g_Challenge.savedLineup[i].handedness;
                 }
             }
         }
     } else {
-        for (team = 0; team < 2; team++) {
-            for (i = 0; i < 9; i++) {
+        for (team = 0; team < TEAMS_PER_GAME; team++) {
+            for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                 cursorPositions.roster.signedPositionSwapMapping[team][i] = i;
                 cursorPositions.roster.rosterSpotFilledInd[team][i] = FALSE;
                 cursorPositions.roster.chemWCaptain[team][i] = 0;
@@ -2553,7 +2595,7 @@ void cssResetRosterStruct(void) {
         }
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-        for (team = 0; team < 2; team++) {
+        for (team = 0; team < TEAMS_PER_GAME; team++) {
             teamLogoDetermination(team);
         }
     }
@@ -2598,15 +2640,15 @@ void css_loadScreen(void) {
             return;
         }
         cssWork.challengeFileLoadDone[0] = TRUE;
-        if (cssWork.challengeFileLoadDone[1] == FALSE && loadUIContainer(MenuCommonTexFiles_text0323C, 6) == 0) {
+        if (cssWork.challengeFileLoadDone[1] == FALSE && loadUIContainer(MenuCommonTexFiles_text0323C, MENU_UI_TAG_COMMON_TEXTURES) == 0) {
             return;
         }
         cssWork.challengeFileLoadDone[1] = TRUE;
-        if (cssWork.challengeFileLoadDone[2] == FALSE && loadUIContainer(HelpAndOptionsTextFiles_characterSelect, 9) == 0) {
+        if (cssWork.challengeFileLoadDone[2] == FALSE && loadUIContainer(HelpAndOptionsTextFiles_characterSelect, MENU_UI_TAG_HELP_TEXT) == 0) {
             return;
         }
         cssWork.challengeFileLoadDone[2] = TRUE;
-        if (cssWork.challengeFileLoadDone[3] == FALSE && loadUIContainer(TeamLogoFiles_characterSelect, 0xF) == 0) {
+        if (cssWork.challengeFileLoadDone[3] == FALSE && loadUIContainer(TeamLogoFiles_characterSelect, MENU_UI_TAG_TEAM_LOGOS) == 0) {
             return;
         }
         cssWork.challengeFileLoadDone[3] = TRUE;
@@ -2634,7 +2676,7 @@ void css_loadScreen(void) {
         setPortOfEachPlayer();
     }
     startTeamPanelTasks();
-    menuControlVariables->currentState = 1;
+    menuControlVariables->currentState = CSS_STATE_RELOAD;
 }
 
 // .text:0x00006AF4 size:0x248 mapped:0x80645B88
@@ -2651,7 +2693,7 @@ void css_loadChallengeOpponentRoster(void) {
     }
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         id = Static_Stats_Tables.challengeRosters[captainIndex].presets[0].charID[i];
-        cursorPositions.roster.rosterCharID[1][i] = Static_Stats_Tables.characterStats[(u8)(id / PLAYERS_PER_TEAM)][(u8)(id % PLAYERS_PER_TEAM)].stats.CharID;
+        cursorPositions.roster.rosterCharID[1][i] = Static_Stats_Tables.characterStats[(u8)(id / CHAR_STATS_PER_ROW)][(u8)(id % CHAR_STATS_PER_ROW)].stats.CharID;
         lineUpInfoStruct[1][i].rosterSlot = i;
         lineUpInfoStruct[1][i].fieldingPosition = i;
         lineUpInfoStruct[1][i].battingOrder = i;
@@ -2700,7 +2742,7 @@ void css_loadChallengeSavedLineup(void) {
 void css_loadMarioOpponentRoster(void) {
     s32 i;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         if (i == 0) {
             Static_Stats_Tables.captainSelectedID[1] = CHAR_ID_MARIO;
             cursorPositions.roster.rosterCharID[1][0] = Static_Stats_Tables.captainSelectedID[1];
@@ -2714,7 +2756,7 @@ void css_loadMarioOpponentRoster(void) {
                 s32 earlier;
 
                 found = FALSE;
-                picked = marioOpponentCharIDs[(s16)randRangeInclusive(0, 9)];
+                picked = marioOpponentCharIDs[(s16)randRangeInclusive(0, ARRAY_COUNT(marioOpponentCharIDs) - 1)];
                 for (earlier = 0; earlier < i; earlier++) {
                     if (cursorPositions.roster.rosterCharID[1][earlier] == picked) {
                         found = TRUE;
@@ -2740,13 +2782,13 @@ void characterSelectScreenControlable(void) {
     if (cssWork.lineupEditMode[0] != 0) {
         css_updateLineupEditor(0);
     } else if (cssWork.lineupEditMode[1] != 0 && capSelectState.teamConfirmed[0] != 0 &&
-               g_d_GameSettings.p2_CPU_match_code == 0) {
+               g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
         css_updateLineupEditor(0);
     } else {
         characterSelectControls(0);
     }
 
-    if (g_d_GameSettings.p2_CPU_match_code == 1) {
+    if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME) {
         if (cssWork.lineupEditMode[1] != 0) {
             css_updateLineupEditor(1);
         } else {
@@ -2760,8 +2802,8 @@ void characterSelectScreenControlable(void) {
         capSelectState.fillRosterWithCaptain[1] = 0;
         capSelectState.fillRosterWithCaptain[0] = 0;
 
-        if (g_d_GameSettings.p2_CPU_match_code == 0) {
-            *(u32 *)&cssWork = 9;
+        if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
+            *(u32 *)&cssWork = CSS_LINEUP_CURSOR_DONE;
             gameSetUpStep.portCaptainSlot[0] = 0;
         }
 
@@ -2779,7 +2821,7 @@ void characterSelectScreenControlable(void) {
 // .text:0x00006484 size:0x184 mapped:0x80645518
 void cssSelectCPUDifficulty(void) {
     switch (cssWork.cpuDifficultyStep) {
-    case 0:
+    case CSS_CPU_DIFFICULTY_STEP_OPEN:
         if (gameSetUpStep.currentCharacterSelectProcess[0] != 0 && gameSetUpStep.currentCharacterSelectProcess[1] != 0) {
             return;
         }
@@ -2787,15 +2829,15 @@ void cssSelectCPUDifficulty(void) {
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CPU_DIFFICULTY_OPEN);
             cssWork.cpuDifficultyMenuOpened = 1;
         }
-        cssWork.cpuDifficultyStep = 1;
+        cssWork.cpuDifficultyStep = CSS_CPU_DIFFICULTY_STEP_INPUT;
         break;
-    case 1:
+    case CSS_CPU_DIFFICULTY_STEP_INPUT:
         if (gameSetUpStep.currentCharacterSelectProcess[0] != 0 && gameSetUpStep.currentCharacterSelectProcess[1] != 0) {
             return;
         }
         css_moveDifficultyCursor();
         break;
-    case 2:
+    case CSS_CPU_DIFFICULTY_STEP_FINISH:
         if (gameSetUpStep.currentCharacterSelectProcess[0] != 0 && gameSetUpStep.currentCharacterSelectProcess[1] != 0) {
             return;
         }
@@ -2803,15 +2845,15 @@ void cssSelectCPUDifficulty(void) {
         if (cssWork.cpuDifficultyCancelled == 0) {
             cssWork.returnToCaptainSelect = FALSE;
             captainLoadFlags.leaving = 1;
-            menuControlVariables->currentState = 8;
+            menuControlVariables->currentState = CSS_STATE_CHANGE_SCREENS;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_LEAVE);
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LEAVE);
         } else {
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_UNREADY);
-            menuControlVariables->currentState = 2;
+            menuControlVariables->currentState = CSS_STATE_CONTROL;
         }
         cssWork.cpuDifficultyCancelled = 0;
-        cssWork.cpuDifficultyStep = 0;
+        cssWork.cpuDifficultyStep = CSS_CPU_DIFFICULTY_STEP_OPEN;
         break;
     }
 }
@@ -2853,17 +2895,17 @@ void cssChangeScreens(void) {
             Static_Stats_Tables._4744[0x11] = 3;
             stopMenuMusic();
             popAllButCommonSoundGroup();
-            unregisterUIContainer(15);
-            unregisterUIContainer(18);
-            unregisterUIContainer(9);
-            unregisterUIContainer(6);
+            unregisterUIContainer(MENU_UI_TAG_TEAM_LOGOS);
+            unregisterUIContainer(MENU_UI_TAG_OPTIONS_TEXT);
+            unregisterUIContainer(MENU_UI_TAG_HELP_TEXT);
+            unregisterUIContainer(MENU_UI_TAG_COMMON_TEXTURES);
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
             menuNumber.removeNow = 1;
             g_TeamManagement.loadMatchRelInd = 0;
             changeScreenVariables(MENU_SCREEN_EXIT);
         } else {
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < ARRAY_COUNT(cssWork.challengeFileLoadDone); i++) {
                 cssWork.challengeFileLoadDone[i] = 0;
             }
             cssWork.challengeMusicRestarted = 0;
@@ -2873,7 +2915,7 @@ void cssChangeScreens(void) {
             memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
             Static_Stats_Tables._48AF[2] = 1;
             changeScreenVariables(MENU_SCREEN_TEAM_MANAGEMENT);
-            for (i = 1; i < 9; i++) {
+            for (i = 1; i < PLAYERS_PER_TEAM; i++) {
                 fn_80021AC0(0, i);
                 fn_80021AC0(1, i);
             }
@@ -2886,8 +2928,8 @@ void cssChangeScreens(void) {
         cssWork.onCharacterGrid[0] = FALSE;
         cssWork.rosterComplete[1] = FALSE;
         cssWork.rosterComplete[0] = FALSE;
-        for (team = 0; team < 2; team++) {
-            for (j = 0; j < 9; j++) {
+        for (team = 0; team < TEAMS_PER_GAME; team++) {
+            for (j = 0; j < PLAYERS_PER_TEAM; j++) {
                 cursorPositions.roster.rosterSpotFilledInd[team][j] = FALSE;
             }
         }
@@ -2907,7 +2949,7 @@ void css_leaveScreen(void) {
     cssWork.bothTeamsConfirmed = 0;
     cssWork.returnToCaptainSelect = FALSE;
     captainLoadFlags.leaving = 1;
-    menuControlVariables->currentState = 8;
+    menuControlVariables->currentState = CSS_STATE_CHANGE_SCREENS;
 }
 
 // .text:0x000060D4 size:0x64 mapped:0x80645168
@@ -2933,9 +2975,9 @@ void css_rosterFromLineup(void) {
     s32 player;
     s32 other;
 
-    for (team = 0; team < 2; team++) {
-        for (player = 0; player < 9; player++) {
-            for (other = 0; other < 9; other++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
+        for (player = 0; player < PLAYERS_PER_TEAM; player++) {
+            for (other = 0; other < PLAYERS_PER_TEAM; other++) {
                 if (lineUpInfoStruct[team][player].fieldingPosition == lineUpInfoStruct[team][other].fieldingPosition) {
                     cursorPositions.roster.rosterCharID[team][player] = inMemRoster[team][other].stats.CharID;
                 }
@@ -2950,7 +2992,7 @@ void css_moveLineupCursor(u8 port, u16 held, u16 trg, u16 rep) {
     cssWork.lineupCursorPrev[port] = cssWork.lineupCursor[port];
     if ((rep & PAD_BUTTON_UP) || (trg & PAD_BUTTON_UP)) {
         if (cssWork.lineupCursor[port] == CSS_LINEUP_CURSOR_DONE) {
-            cssWork.lineupCursor[port] = 2;
+            cssWork.lineupCursor[port] = FIELDING_POSITION_FIRST_BASE;
             updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE);
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else if (cssWork.lineupCursor[port] == CSS_LINEUP_CURSOR_RANDOM) {
@@ -2958,44 +3000,44 @@ void css_moveLineupCursor(u8 port, u16 held, u16 trg, u16 rep) {
                 cssWork.lineupCursor[port] = CSS_LINEUP_CURSOR_DONE;
                 updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_CURSOR_DONE_RANDOM_SWITCH);
             } else {
-                cssWork.lineupCursor[port] = 2;
+                cssWork.lineupCursor[port] = FIELDING_POSITION_FIRST_BASE;
                 updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE);
             }
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else {
             switch (cssWork.lineupCursor[port]) {
-            case 0:
-                cssWork.lineupCursor[port] = 5;
+            case FIELDING_POSITION_PITCHER:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_SHORTSTOP;
                 break;
-            case 1:
-                cssWork.lineupCursor[port] = 0;
+            case FIELDING_POSITION_CATCHER:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_PITCHER;
                 break;
-            case 2:
-                cssWork.lineupCursor[port] = 8;
+            case FIELDING_POSITION_FIRST_BASE:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_RIGHT_FIELD;
                 break;
-            case 3:
-                cssWork.lineupCursor[port] = 7;
+            case FIELDING_POSITION_SECOND_BASE:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_CENTER_FIELD;
                 break;
-            case 4:
-                cssWork.lineupCursor[port] = 6;
+            case FIELDING_POSITION_THIRD_BASE:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_LEFT_FIELD;
                 break;
-            case 5:
-                cssWork.lineupCursor[port] = 7;
+            case FIELDING_POSITION_SHORTSTOP:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_CENTER_FIELD;
                 break;
-            case 6:
-                cssWork.lineupCursor[port] = 4;
+            case FIELDING_POSITION_LEFT_FIELD:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_THIRD_BASE;
                 break;
-            case 8:
+            case FIELDING_POSITION_RIGHT_FIELD:
                 if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                     cssWork.lineupCursor[port] = CSS_LINEUP_CURSOR_RANDOM;
                 } else if (cssWork.rosterComplete[port] != 0) {
                     cssWork.lineupCursor[port] = CSS_LINEUP_CURSOR_DONE;
                 } else {
-                    cssWork.lineupCursor[port] = 2;
+                    cssWork.lineupCursor[port] = FIELDING_POSITION_FIRST_BASE;
                 }
                 break;
-            case 7:
-                cssWork.lineupCursor[port] = 1;
+            case FIELDING_POSITION_CENTER_FIELD:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_CATCHER;
                 break;
             }
             if (cssWork.lineupCursorPrev[port] != cssWork.lineupCursor[port]) {
@@ -3009,20 +3051,20 @@ void css_moveLineupCursor(u8 port, u16 held, u16 trg, u16 rep) {
                 cssWork.lineupCursor[port] = CSS_LINEUP_CURSOR_RANDOM;
                 updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_CURSOR_DONE_RANDOM_SWITCH);
             } else {
-                cssWork.lineupCursor[port] = 8;
+                cssWork.lineupCursor[port] = FIELDING_POSITION_RIGHT_FIELD;
                 updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE);
             }
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else if (cssWork.lineupCursor[port] == CSS_LINEUP_CURSOR_RANDOM) {
-            cssWork.lineupCursor[port] = 8;
+            cssWork.lineupCursor[port] = FIELDING_POSITION_RIGHT_FIELD;
             updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE);
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else {
             switch (cssWork.lineupCursor[port]) {
-            case 0:
-                cssWork.lineupCursor[port] = 1;
+            case FIELDING_POSITION_PITCHER:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_CATCHER;
                 break;
-            case 2:
+            case FIELDING_POSITION_FIRST_BASE:
                 if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                     if (cssWork.rosterComplete[port] != 0) {
                         cssWork.lineupCursor[port] = CSS_LINEUP_CURSOR_DONE;
@@ -3032,29 +3074,29 @@ void css_moveLineupCursor(u8 port, u16 held, u16 trg, u16 rep) {
                 } else if (cssWork.rosterComplete[port] != 0) {
                     cssWork.lineupCursor[port] = CSS_LINEUP_CURSOR_DONE;
                 } else {
-                    cssWork.lineupCursor[port] = 8;
+                    cssWork.lineupCursor[port] = FIELDING_POSITION_RIGHT_FIELD;
                 }
                 break;
-            case 4:
-                cssWork.lineupCursor[port] = 6;
+            case FIELDING_POSITION_THIRD_BASE:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_LEFT_FIELD;
                 break;
-            case 3:
-                cssWork.lineupCursor[port] = 0;
+            case FIELDING_POSITION_SECOND_BASE:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_PITCHER;
                 break;
-            case 5:
-                cssWork.lineupCursor[port] = 0;
+            case FIELDING_POSITION_SHORTSTOP:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_PITCHER;
                 break;
-            case 7:
-                cssWork.lineupCursor[port] = 5;
+            case FIELDING_POSITION_CENTER_FIELD:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_SHORTSTOP;
                 break;
-            case 6:
-                cssWork.lineupCursor[port] = 4;
+            case FIELDING_POSITION_LEFT_FIELD:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_THIRD_BASE;
                 break;
-            case 8:
-                cssWork.lineupCursor[port] = 2;
+            case FIELDING_POSITION_RIGHT_FIELD:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_FIRST_BASE;
                 break;
-            case 1:
-                cssWork.lineupCursor[port] = 7;
+            case FIELDING_POSITION_CATCHER:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_CENTER_FIELD;
                 break;
             }
             if (cssWork.lineupCursorPrev[port] != cssWork.lineupCursor[port]) {
@@ -3064,19 +3106,19 @@ void css_moveLineupCursor(u8 port, u16 held, u16 trg, u16 rep) {
         }
     } else if ((rep & PAD_BUTTON_LEFT) || (trg & PAD_BUTTON_LEFT)) {
         if (cssWork.lineupCursor[port] == CSS_LINEUP_CURSOR_DONE) {
-            cssWork.lineupCursor[port] = 0;
+            cssWork.lineupCursor[port] = FIELDING_POSITION_PITCHER;
             updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE);
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else if (cssWork.lineupCursor[port] == CSS_LINEUP_CURSOR_RANDOM) {
-            cssWork.lineupCursor[port] = 1;
+            cssWork.lineupCursor[port] = FIELDING_POSITION_CATCHER;
             updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE);
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else {
             switch (cssWork.lineupCursor[port]) {
-            case 0:
-                cssWork.lineupCursor[port] = 4;
+            case FIELDING_POSITION_PITCHER:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_THIRD_BASE;
                 break;
-            case 1:
+            case FIELDING_POSITION_CATCHER:
                 if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                     cssWork.lineupCursor[port] = CSS_LINEUP_CURSOR_RANDOM;
                 } else if (cssWork.rosterComplete[port] == 0) {
@@ -3085,29 +3127,29 @@ void css_moveLineupCursor(u8 port, u16 held, u16 trg, u16 rep) {
                     cssWork.lineupCursor[port] = CSS_LINEUP_CURSOR_DONE;
                 }
                 break;
-            case 2:
-                cssWork.lineupCursor[port] = 3;
+            case FIELDING_POSITION_FIRST_BASE:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_SECOND_BASE;
                 break;
-            case 3:
-                cssWork.lineupCursor[port] = 5;
+            case FIELDING_POSITION_SECOND_BASE:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_SHORTSTOP;
                 break;
-            case 7:
-                cssWork.lineupCursor[port] = 6;
+            case FIELDING_POSITION_CENTER_FIELD:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_LEFT_FIELD;
                 break;
-            case 8:
-                cssWork.lineupCursor[port] = 7;
+            case FIELDING_POSITION_RIGHT_FIELD:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_CENTER_FIELD;
                 break;
-            case 4:
-                cssWork.lineupCursor[port] = 2;
+            case FIELDING_POSITION_THIRD_BASE:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_FIRST_BASE;
                 break;
-            case 10:
-                cssWork.lineupCursor[port] = 1;
+            case CSS_LINEUP_CURSOR_RANDOM:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_CATCHER;
                 break;
-            case 5:
-                cssWork.lineupCursor[port] = 4;
+            case FIELDING_POSITION_SHORTSTOP:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_THIRD_BASE;
                 break;
-            case 6:
-                cssWork.lineupCursor[port] = 8;
+            case FIELDING_POSITION_LEFT_FIELD:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_RIGHT_FIELD;
                 break;
             }
             if (cssWork.lineupCursorPrev[port] != cssWork.lineupCursor[port]) {
@@ -3117,7 +3159,7 @@ void css_moveLineupCursor(u8 port, u16 held, u16 trg, u16 rep) {
         }
     } else if ((rep & PAD_BUTTON_RIGHT) || (trg & PAD_BUTTON_RIGHT)) {
         if (cssWork.lineupCursor[port] == CSS_LINEUP_CURSOR_DONE) {
-            cssWork.lineupCursor[port] = 0;
+            cssWork.lineupCursor[port] = FIELDING_POSITION_PITCHER;
             updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE);
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else if (cssWork.lineupCursor[port] == CSS_LINEUP_CURSOR_RANDOM) {
@@ -3125,22 +3167,22 @@ void css_moveLineupCursor(u8 port, u16 held, u16 trg, u16 rep) {
                 cssWork.lineupCursor[port] = CSS_LINEUP_CURSOR_DONE;
                 updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_CURSOR_DONE_RANDOM_SWITCH);
             } else {
-                cssWork.lineupCursor[port] = 1;
+                cssWork.lineupCursor[port] = FIELDING_POSITION_CATCHER;
                 updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE);
             }
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else {
             switch (cssWork.lineupCursor[port]) {
-            case 0:
+            case FIELDING_POSITION_PITCHER:
                 if (cssWork.rosterComplete[port] != 0) {
                     cssWork.lineupCursor[port] = CSS_LINEUP_CURSOR_DONE;
                     updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_CURSOR_DONE_RANDOM_SWITCH);
                 } else {
-                    cssWork.lineupCursor[port] = 2;
+                    cssWork.lineupCursor[port] = FIELDING_POSITION_FIRST_BASE;
                     updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE);
                 }
                 break;
-            case 1:
+            case FIELDING_POSITION_CATCHER:
                 if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                     cssWork.lineupCursor[port] = CSS_LINEUP_CURSOR_RANDOM;
                 } else if (cssWork.rosterComplete[port] == 0) {
@@ -3149,26 +3191,26 @@ void css_moveLineupCursor(u8 port, u16 held, u16 trg, u16 rep) {
                     cssWork.lineupCursor[port] = CSS_LINEUP_CURSOR_DONE;
                 }
                 break;
-            case 4:
-                cssWork.lineupCursor[port] = 5;
+            case FIELDING_POSITION_THIRD_BASE:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_SHORTSTOP;
                 break;
-            case 5:
-                cssWork.lineupCursor[port] = 3;
+            case FIELDING_POSITION_SHORTSTOP:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_SECOND_BASE;
                 break;
-            case 6:
-                cssWork.lineupCursor[port] = 7;
+            case FIELDING_POSITION_LEFT_FIELD:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_CENTER_FIELD;
                 break;
-            case 7:
-                cssWork.lineupCursor[port] = 8;
+            case FIELDING_POSITION_CENTER_FIELD:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_RIGHT_FIELD;
                 break;
-            case 2:
-                cssWork.lineupCursor[port] = 4;
+            case FIELDING_POSITION_FIRST_BASE:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_THIRD_BASE;
                 break;
-            case 8:
-                cssWork.lineupCursor[port] = 6;
+            case FIELDING_POSITION_RIGHT_FIELD:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_LEFT_FIELD;
                 break;
-            case 3:
-                cssWork.lineupCursor[port] = 2;
+            case FIELDING_POSITION_SECOND_BASE:
+                cssWork.lineupCursor[port] = FIELDING_POSITION_FIRST_BASE;
                 break;
             }
             if (cssWork.lineupCursorPrev[port] != cssWork.lineupCursor[port]) {
@@ -3199,12 +3241,12 @@ void css_confirmTeam(u8 port) {
         updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LEAVE);
         cssWork.returnToCaptainSelect = FALSE;
         captainLoadFlags.leaving = 1;
-        menuControlVariables->currentState = 8;
+        menuControlVariables->currentState = CSS_STATE_CHANGE_SCREENS;
     } else if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && capSelectState.teamConfirmed[0] != 0) {
         updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_READY);
         Static_Stats_Tables.sceneAlive = 0xFF;
-        cssWork.exitDelayTimer = 30;
-        menuControlVariables->currentState = 3;
+        cssWork.exitDelayTimer = CSS_CONFIRM_WAIT_FRAMES;
+        menuControlVariables->currentState = CSS_STATE_CPU_DIFFICULTY_WAIT;
     } else if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
         css_startCpuTeamSelect();
         updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_READY);
@@ -3213,8 +3255,8 @@ void css_confirmTeam(u8 port) {
         updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_READY);
         if (capSelectState.teamConfirmed[0] != 0 && capSelectState.teamConfirmed[1] != 0) {
             cssWork.bothTeamsConfirmed = 1;
-            cssWork.exitDelayTimer = 30;
-            menuControlVariables->currentState = 7;
+            cssWork.exitDelayTimer = CSS_CONFIRM_WAIT_FRAMES;
+            menuControlVariables->currentState = CSS_STATE_LEAVE_WAIT;
         }
     }
 }
@@ -3225,7 +3267,7 @@ void css_startCpuTeamSelect(void) {
 
     capSelectState.teamConfirmed[0] = TRUE;
     gameSetUpStep.portCaptainSlot[0] = 1;
-    cssWork.lineupCursor[gameSetUpStep.portCaptainSlot[0]] = 10;
+    cssWork.lineupCursor[gameSetUpStep.portCaptainSlot[0]] = CSS_LINEUP_CURSOR_RANDOM;
     ((MenuMatchInfo *)&g_MatchInfo)->choosingCpuTeam = 1;
     if (Static_Stats_Tables.charOnCharacterGridSelected[menuCursors.grid[1]] != 0) {
         for (i = 0; i < 32; i++) {
@@ -3264,7 +3306,7 @@ void css_randomFillOrClearRoster(u8 port) {
         cssWork.lineupCursor[port] = CSS_LINEUP_CURSOR_DONE;
         return;
     }
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         if (Static_Stats_Tables.captainSelectedID[port] != cursorPositions.roster.rosterCharID[port][i]) {
             Static_Stats_Tables.charOnCharacterGridSelected[cursorPositions.roster.rosterCharID[port][i]] = FALSE;
             charGrid_setSlotTeam(Static_Stats_Tables.playerNumberByPort[port], cursorPositions.roster.rosterCharID[port][i], FALSE);
@@ -3292,7 +3334,7 @@ void css_removeCharacterAtCursor(u8 port, s32 captain) {
     s8 group = 0;
 
     cursor = cssWork.lineupCursor[port];
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         if (cursorPositions.roster.signedPositionSwapMapping[port][i] == cursor) {
             slot = i;
         }
@@ -3301,14 +3343,14 @@ void css_removeCharacterAtCursor(u8 port, s32 captain) {
     if (charID == captain) {
         cssWork.lineupCursor[port]--;
         if (cssWork.lineupCursor[port] < 0) {
-            cssWork.lineupCursor[port] = 8;
+            cssWork.lineupCursor[port] = FIELDING_POSITION_RIGHT_FIELD;
         }
     } else {
         if (cssWork.rosterComplete[port] == 0 && cssWork._3D[port] == 0) {
             cssWork.lineupCursorPrev[port] = cursor;
             cssWork.lineupCursor[port]--;
             if (cssWork.lineupCursor[port] < 0) {
-                cssWork.lineupCursor[port] = 8;
+                cssWork.lineupCursor[port] = FIELDING_POSITION_RIGHT_FIELD;
             }
             if (charID != -1 && charID != NUM_CHOOSABLE_CHARACTERS) {
             css_takeSlotCharacter(slot, port);
@@ -3317,8 +3359,8 @@ void css_removeCharacterAtCursor(u8 port, s32 captain) {
                 setVariantsSelected(port, cursorPositions.roster.rosterCharID[port][slot], FALSE);
                 Static_Stats_Tables.charOnCharacterGridSelected[cursorPositions.roster.rosterCharID[port][slot]] = FALSE;
             } else if (setVariantsSelected(port, cursorPositions.roster.rosterCharID[port][slot], 2)) {
-                for (row = 0; row < 9; row++) {
-                    for (variant = 0; variant < 5; variant++) {
+                for (row = 0; row < VARIANT_GROUP_COUNT; row++) {
+                    for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
                         if (cursorPositions.roster.rosterCharID[port][slot] == variantPairs[row][variant]) {
                             group = row;
                             goto found;
@@ -3326,8 +3368,8 @@ void css_removeCharacterAtCursor(u8 port, s32 captain) {
                     }
                 }
             found: // goto: leaves both loops; an inline search does not match
-                for (k = 0; k < 9; k++) {
-                    for (variant = 0; variant < 5; variant++) {
+                for (k = 0; k < PLAYERS_PER_TEAM; k++) {
+                    for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
                         if (cursorPositions.roster.rosterCharID[port][k] == variantPairs[group][variant] && variantPairs[group][variant] != CHAR_ID_NONE &&
                             cursorPositions.roster.rosterCharID[port][k] != cursorPositions.roster.rosterCharID[port][slot]) {
                             inUse = TRUE;
@@ -3353,8 +3395,8 @@ void css_removeCharacterAtCursor(u8 port, s32 captain) {
             setVariantsSelected(port, cursorPositions.roster.rosterCharID[port][slot], FALSE);
             Static_Stats_Tables.charOnCharacterGridSelected[cursorPositions.roster.rosterCharID[port][slot]] = FALSE;
         } else if (setVariantsSelected(port, cursorPositions.roster.rosterCharID[port][slot], 2)) {
-            for (row = 0; row < 9; row++) {
-                for (variant = 0; variant < 5; variant++) {
+            for (row = 0; row < VARIANT_GROUP_COUNT; row++) {
+                for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
                     if (cursorPositions.roster.rosterCharID[port][slot] == variantPairs[row][variant]) {
                         group = row;
                         goto found2;
@@ -3362,8 +3404,8 @@ void css_removeCharacterAtCursor(u8 port, s32 captain) {
                 }
             }
         found2: // goto: as above
-            for (k = 0; k < 9; k++) {
-                for (variant = 0; variant < 5; variant++) {
+            for (k = 0; k < PLAYERS_PER_TEAM; k++) {
+                for (variant = 0; variant < VARIANT_GROUP_SIZE; variant++) {
                     if (cursorPositions.roster.rosterCharID[port][k] == variantPairs[group][variant] && variantPairs[group][variant] != CHAR_ID_NONE &&
                         cursorPositions.roster.rosterCharID[port][k] != cursorPositions.roster.rosterCharID[port][slot]) {
                         inUse = TRUE;
@@ -3414,7 +3456,7 @@ void css_updateLineupEditor(u8 port) {
             return;
         }
         if (cssWork.lineupCursor[team] == CSS_LINEUP_CURSOR_DONE) {
-            cssWork.lineupCursor[team] = 2;
+            cssWork.lineupCursor[team] = FIELDING_POSITION_FIRST_BASE;
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE);
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else if (cssWork.lineupCursor[team] == CSS_LINEUP_CURSOR_RANDOM) {
@@ -3422,43 +3464,43 @@ void css_updateLineupEditor(u8 port) {
                 cssWork.lineupCursor[team] = CSS_LINEUP_CURSOR_DONE;
                 updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_CSS_CURSOR_DONE_RANDOM_SWITCH);
             } else {
-                cssWork.lineupCursor[team] = 2;
+                cssWork.lineupCursor[team] = FIELDING_POSITION_FIRST_BASE;
                 updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE);
             }
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else {
             cssWork.lineupCursorPrev[team] = cssWork.lineupCursor[team];
             switch (cssWork.lineupCursor[team]) {
-            case 0:
-                cssWork.lineupCursor[team] = 5;
+            case FIELDING_POSITION_PITCHER:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_SHORTSTOP;
                 break;
-            case 1:
-                cssWork.lineupCursor[team] = 0;
+            case FIELDING_POSITION_CATCHER:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_PITCHER;
                 break;
-            case 2:
-                cssWork.lineupCursor[team] = 8;
+            case FIELDING_POSITION_FIRST_BASE:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_RIGHT_FIELD;
                 break;
-            case 3:
-                cssWork.lineupCursor[team] = 7;
+            case FIELDING_POSITION_SECOND_BASE:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_CENTER_FIELD;
                 break;
-            case 4:
-                cssWork.lineupCursor[team] = 6;
+            case FIELDING_POSITION_THIRD_BASE:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_LEFT_FIELD;
                 break;
-            case 5:
-                cssWork.lineupCursor[team] = 7;
+            case FIELDING_POSITION_SHORTSTOP:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_CENTER_FIELD;
                 break;
-            case 6:
-                cssWork.lineupCursor[team] = 4;
+            case FIELDING_POSITION_LEFT_FIELD:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_THIRD_BASE;
                 break;
-            case 8:
+            case FIELDING_POSITION_RIGHT_FIELD:
                 if (cssWork.rosterComplete[team] != 0 && cssWork.swapSourceSelected[team] == 0) {
                     cssWork.lineupCursor[team] = CSS_LINEUP_CURSOR_DONE;
                 } else {
-                    cssWork.lineupCursor[team] = 2;
+                    cssWork.lineupCursor[team] = FIELDING_POSITION_FIRST_BASE;
                 }
                 break;
-            case 7:
-                cssWork.lineupCursor[team] = 1;
+            case FIELDING_POSITION_CENTER_FIELD:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_CATCHER;
                 break;
             }
             if (cssWork.lineupCursorPrev[team] != cssWork.lineupCursor[team]) {
@@ -3471,42 +3513,42 @@ void css_updateLineupEditor(u8 port) {
             return;
         }
         if (cssWork.lineupCursor[team] == CSS_LINEUP_CURSOR_DONE) {
-            cssWork.lineupCursor[team] = 8;
+            cssWork.lineupCursor[team] = FIELDING_POSITION_RIGHT_FIELD;
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE);
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else {
             cssWork.lineupCursorPrev[team] = cssWork.lineupCursor[team];
             switch (cssWork.lineupCursor[team]) {
-            case 0:
-                cssWork.lineupCursor[team] = 1;
+            case FIELDING_POSITION_PITCHER:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_CATCHER;
                 break;
-            case 2:
+            case FIELDING_POSITION_FIRST_BASE:
                 if (cssWork.rosterComplete[team] != 0 && cssWork.swapSourceSelected[team] == 0) {
                     cssWork.lineupCursor[team] = CSS_LINEUP_CURSOR_DONE;
                 } else {
-                    cssWork.lineupCursor[team] = 8;
+                    cssWork.lineupCursor[team] = FIELDING_POSITION_RIGHT_FIELD;
                 }
                 break;
-            case 4:
-                cssWork.lineupCursor[team] = 6;
+            case FIELDING_POSITION_THIRD_BASE:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_LEFT_FIELD;
                 break;
-            case 3:
-                cssWork.lineupCursor[team] = 0;
+            case FIELDING_POSITION_SECOND_BASE:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_PITCHER;
                 break;
-            case 5:
-                cssWork.lineupCursor[team] = 0;
+            case FIELDING_POSITION_SHORTSTOP:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_PITCHER;
                 break;
-            case 7:
-                cssWork.lineupCursor[team] = 5;
+            case FIELDING_POSITION_CENTER_FIELD:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_SHORTSTOP;
                 break;
-            case 6:
-                cssWork.lineupCursor[team] = 4;
+            case FIELDING_POSITION_LEFT_FIELD:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_THIRD_BASE;
                 break;
-            case 8:
-                cssWork.lineupCursor[team] = 2;
+            case FIELDING_POSITION_RIGHT_FIELD:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_FIRST_BASE;
                 break;
-            case 1:
-                cssWork.lineupCursor[team] = 7;
+            case FIELDING_POSITION_CATCHER:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_CENTER_FIELD;
                 break;
             }
             if (cssWork.lineupCursorPrev[team] != cssWork.lineupCursor[team]) {
@@ -3522,16 +3564,16 @@ void css_updateLineupEditor(u8 port) {
                 sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             }
         } else if (cssWork.lineupCursor[team] == CSS_LINEUP_CURSOR_DONE) {
-            cssWork.lineupCursor[team] = 0;
+            cssWork.lineupCursor[team] = FIELDING_POSITION_PITCHER;
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE);
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else {
             cssWork.lineupCursorPrev[team] = cssWork.lineupCursor[team];
             switch (cssWork.lineupCursor[team]) {
-            case 0:
-                cssWork.lineupCursor[team] = 4;
+            case FIELDING_POSITION_PITCHER:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_THIRD_BASE;
                 break;
-            case 1:
+            case FIELDING_POSITION_CATCHER:
                 if (cssWork.rosterComplete[team] == 0) {
                     return;
                 } else if (cssWork.swapSourceSelected[team] != 0) {
@@ -3540,29 +3582,29 @@ void css_updateLineupEditor(u8 port) {
                     cssWork.lineupCursor[team] = CSS_LINEUP_CURSOR_DONE;
                 }
                 break;
-            case 2:
-                cssWork.lineupCursor[team] = 3;
+            case FIELDING_POSITION_FIRST_BASE:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_SECOND_BASE;
                 break;
-            case 3:
-                cssWork.lineupCursor[team] = 5;
+            case FIELDING_POSITION_SECOND_BASE:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_SHORTSTOP;
                 break;
-            case 7:
-                cssWork.lineupCursor[team] = 6;
+            case FIELDING_POSITION_CENTER_FIELD:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_LEFT_FIELD;
                 break;
-            case 8:
-                cssWork.lineupCursor[team] = 7;
+            case FIELDING_POSITION_RIGHT_FIELD:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_CENTER_FIELD;
                 break;
-            case 4:
-                cssWork.lineupCursor[team] = 2;
+            case FIELDING_POSITION_THIRD_BASE:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_FIRST_BASE;
                 break;
-            case 10:
-                cssWork.lineupCursor[team] = 1;
+            case CSS_LINEUP_CURSOR_RANDOM:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_CATCHER;
                 break;
-            case 5:
-                cssWork.lineupCursor[team] = 4;
+            case FIELDING_POSITION_SHORTSTOP:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_THIRD_BASE;
                 break;
-            case 6:
-                cssWork.lineupCursor[team] = 8;
+            case FIELDING_POSITION_LEFT_FIELD:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_RIGHT_FIELD;
                 break;
             }
             if (cssWork.lineupCursorPrev[team] != cssWork.lineupCursor[team]) {
@@ -3578,22 +3620,22 @@ void css_updateLineupEditor(u8 port) {
                 sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             }
         } else if (cssWork.lineupCursor[team] == CSS_LINEUP_CURSOR_DONE) {
-            cssWork.lineupCursor[team] = 0;
+            cssWork.lineupCursor[team] = FIELDING_POSITION_PITCHER;
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE);
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else {
             cssWork.lineupCursorPrev[team] = cssWork.lineupCursor[team];
             switch (cssWork.lineupCursor[team]) {
-            case 0:
+            case FIELDING_POSITION_PITCHER:
                 if (cssWork.rosterComplete[team] != 0 && cssWork.swapSourceSelected[team] == 0) {
                     cssWork.lineupCursor[team] = CSS_LINEUP_CURSOR_DONE;
                     updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_CSS_CURSOR_DONE_RANDOM_SWITCH);
                 } else {
-                    cssWork.lineupCursor[team] = 2;
+                    cssWork.lineupCursor[team] = FIELDING_POSITION_FIRST_BASE;
                     updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE);
                 }
                 break;
-            case 1:
+            case FIELDING_POSITION_CATCHER:
                 if (cssWork.rosterComplete[team] == 0) {
                     return;
                 } else if (cssWork.swapSourceSelected[team] != 0) {
@@ -3602,26 +3644,26 @@ void css_updateLineupEditor(u8 port) {
                     cssWork.lineupCursor[team] = CSS_LINEUP_CURSOR_DONE;
                 }
                 break;
-            case 4:
-                cssWork.lineupCursor[team] = 5;
+            case FIELDING_POSITION_THIRD_BASE:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_SHORTSTOP;
                 break;
-            case 5:
-                cssWork.lineupCursor[team] = 3;
+            case FIELDING_POSITION_SHORTSTOP:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_SECOND_BASE;
                 break;
-            case 6:
-                cssWork.lineupCursor[team] = 7;
+            case FIELDING_POSITION_LEFT_FIELD:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_CENTER_FIELD;
                 break;
-            case 7:
-                cssWork.lineupCursor[team] = 8;
+            case FIELDING_POSITION_CENTER_FIELD:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_RIGHT_FIELD;
                 break;
-            case 2:
-                cssWork.lineupCursor[team] = 4;
+            case FIELDING_POSITION_FIRST_BASE:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_THIRD_BASE;
                 break;
-            case 8:
-                cssWork.lineupCursor[team] = 6;
+            case FIELDING_POSITION_RIGHT_FIELD:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_LEFT_FIELD;
                 break;
-            case 3:
-                cssWork.lineupCursor[team] = 2;
+            case FIELDING_POSITION_SECOND_BASE:
+                cssWork.lineupCursor[team] = FIELDING_POSITION_FIRST_BASE;
                 break;
             }
             if (cssWork.lineupCursorPrev[team] != cssWork.lineupCursor[team]) {
@@ -3645,11 +3687,11 @@ void css_updateLineupEditor(u8 port) {
                 }
                 cssWork.returnToCaptainSelect = FALSE;
                 captainLoadFlags.leaving = 1;
-                menuControlVariables->currentState = 8;
+                menuControlVariables->currentState = CSS_STATE_CHANGE_SCREENS;
             } else if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
                 if (team != 0) {
-                    cssWork.exitDelayTimer = 30;
-                    menuControlVariables->currentState = 3;
+                    cssWork.exitDelayTimer = CSS_CONFIRM_WAIT_FRAMES;
+                    menuControlVariables->currentState = CSS_STATE_CPU_DIFFICULTY_WAIT;
                 } else {
                     css_startCpuTeamSelect();
                 }
@@ -3657,8 +3699,8 @@ void css_updateLineupEditor(u8 port) {
                 capSelectState.teamConfirmed[team] = TRUE;
                 if (capSelectState.teamConfirmed[0] != 0 && capSelectState.teamConfirmed[1] != 0) {
                     cssWork.bothTeamsConfirmed = 1;
-                    cssWork.exitDelayTimer = 30;
-                    menuControlVariables->currentState = 7;
+                    cssWork.exitDelayTimer = CSS_CONFIRM_WAIT_FRAMES;
+                    menuControlVariables->currentState = CSS_STATE_LEAVE_WAIT;
                 }
             }
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_CSS_LINEUP_EDIT_EXIT);
@@ -3720,8 +3762,8 @@ void css_updateLineupEditor(u8 port) {
         }
         if (cssWork.lineupCursor[team] != CSS_LINEUP_CURSOR_DONE) {
             cssWork.variantChanged[team] = FALSE;
-            for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-                for (j = 0; j < 5; j++) {
+            for (i = 0; i < VARIANT_GROUP_COUNT; i++) {
+                for (j = 0; j < VARIANT_GROUP_SIZE; j++) {
                     if (id == variantPairs[i][j]) {
                         cssWork.variantChanged[team] = TRUE;
                         goto found;
@@ -3789,7 +3831,7 @@ s32 css_challengeLineupPositionsValid(void) {
     s32 valid = TRUE;
     s32 i;
 
-    for (i = 1; i < 9; i++) {
+    for (i = 1; i < PLAYERS_PER_TEAM; i++) {
         if (*(s8 *)&g_Challenge.savedLineup[0].fieldingPosition == *(s8 *)&g_Challenge.savedLineup[i].fieldingPosition) {
             valid = FALSE;
         }
@@ -3802,11 +3844,11 @@ s32 css_challengeLineupPositionsValid(void) {
 #pragma dont_inline on
 void css_updateStartMatchConfirm(void) {
     switch (cssStartMatchConfirmStep[0]) {
-    case 0:
+    case CSS_START_CONFIRM_OPEN:
         insertSceneTask(messageBox_init, 0x3000);
         cssStartMatchConfirmStep[0]++;
         break;
-    case 1:
+    case CSS_START_CONFIRM_INPUT:
         switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[lbl_803CBD24[4]].newInput)) {
         case MESSAGE_BOX_NO_INPUT:
             break;
@@ -3818,11 +3860,11 @@ void css_updateStartMatchConfirm(void) {
             lbl_803CBD24[4] = 0;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_LEAVE);
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LEAVE);
-            changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
+            changeScene(SCENE_TRANSITION_LOADING_OUT, MENU_SCENE_DURATION);
             cssStartMatchConfirmStep[0] = 0;
             cssWork.returnToCaptainSelect = FALSE;
             captainLoadFlags.leaving = 1;
-            menuControlVariables->currentState = 8;
+            menuControlVariables->currentState = CSS_STATE_CHANGE_SCREENS;
             break;
         case MESSAGE_BOX_DECLINED:
             messageBox_close();
@@ -3831,7 +3873,7 @@ void css_updateStartMatchConfirm(void) {
             cssStartMatchConfirmStep[0] = 0;
             lbl_803CBD24[4] = 0;
             g_TeamManagement.loadMatchRelInd = 0;
-            menuControlVariables->currentState = 2;
+            menuControlVariables->currentState = CSS_STATE_CONTROL;
             break;
         }
         break;
