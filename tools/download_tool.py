@@ -96,7 +96,8 @@ def mssbtool_url(tag: str) -> str:
     }.get(system, "linux-x86_64")
 
     repo = "https://github.com/ProjectRio/MSSB-Editor"
-    return f"{repo}/releases/download/{tag}/mssbtool-{name}"
+    release = "latest/download" if tag == "latest" else f"download/{tag}"
+    return f"{repo}/releases/{release}/mssbtool-{name}"
 
 
 TOOLS: Dict[str, Callable[[str], str]] = {

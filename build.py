@@ -28,9 +28,8 @@ EXE = ".exe" if os.name == "nt" else ""
 VERSIONS = ["GYQE01", "GYQJ01"]
 # The versions whose assets mssbtool can extract and pack.
 ISO_VERSIONS = ["GYQE01"]
-# The MSSB-Editor release to download mssbtool from. None until a release has
-# it: until then, give build.py a copy with --mssbtool.
-MSSBTOOL_TAG: Optional[str] = None
+# The MSSB-Editor release to download mssbtool from.
+MSSBTOOL_TAG = "latest"
 
 
 def fail(message: str) -> NoReturn:
@@ -61,20 +60,18 @@ def ninja_cmd() -> List[str]:
 
 def find_mssbtool(given: Optional[Path]) -> Path:
     """The tool that reads the disc and packs the assets, the RELs and the ISO."""
-    tool = Path("build/tools") / f"mssbtool-{MSSBTOOL_TAG or 'local'}{EXE}"
+    tool = Path("build/tools") / f"mssbtool{EXE}"
     if given:
         tool.parent.mkdir(parents=True, exist_ok=True)
         if not (tool.is_file() and sha1(tool) == sha1(given)):
             shutil.copy2(given, tool)
     elif not tool.is_file():
-        if MSSBTOOL_TAG is None:
-            fail(
-                "mssbtool is needed to read the disc and write the ISO, and no MSSB-Editor release has it yet.\n"
-                "Build it from https://github.com/ProjectRio/MSSB-Editor with `cargo build --release -p mssbtool`,\n"
-                "then run build.py once with --mssbtool PATH."
-            )
         tool.parent.mkdir(parents=True, exist_ok=True)
-        run(sys.executable, "tools/download_tool.py", "mssbtool", tool, "--tag", MSSBTOOL_TAG)
+        cmd = [sys.executable, "tools/download_tool.py", "mssbtool", str(tool), "--tag", MSSBTOOL_TAG]
+        result = subprocess.run(cmd, stdin=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        if result.returncode:
+            error = (result.stderr.strip().splitlines() or [""])[-1]
+            fail(f"couldn't download mssbtool from MSSB-Editor's {MSSBTOOL_TAG} release: {error}")
     return tool
 
 
