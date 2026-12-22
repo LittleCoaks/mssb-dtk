@@ -783,7 +783,8 @@ void minigameEndOfGameAnimations(void) {
             }
         }
     } else if ((!g_d_GameSettings.minigamesEnabled && g_GameLogic.gameStatusStep == 4 && g_GameLogic.framesInGameStatus_copy == 1) ||
-               (g_d_GameSettings.minigamesEnabled && g_Minigame.endSequencePhase == END_SEQUENCE_PHASE_RESULTS_STEP_1) ||
+               (g_d_GameSettings.minigamesEnabled && g_Minigame.endSequencePhase == END_SEQUENCE_PHASE_RESULTS_START) ||
+
                (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_GameLogic.gameStatusStep == 0)) {
         g_Minigame.endSequencePhase = END_SEQUENCE_PHASE_ANIMATIONS;
         for (k = 0; k < MINIGAME_PLAYER_COUNT; k++) {

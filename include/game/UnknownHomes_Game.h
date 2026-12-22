@@ -1586,11 +1586,13 @@ typedef enum _WALL_BALL_GAME_STATE {
     WALL_BALL_GAME_STATE_PITCH_OR_WAITING_FOR_PITCH = 2
 } WALL_BALL_GAME_STATE;
 
-// g_Minigame.endSequencePhase: the end-of-minigame sequence. Set in minigame_framework.c and animation_dispatch.c.
+// g_Minigame.endSequencePhase: the end-of-minigame sequence. Set in minigame_framework.c, toy_field.c and animation_dispatch.c.
 typedef enum _END_SEQUENCE_PHASE {
     END_SEQUENCE_PHASE_IDLE = 0,
     END_SEQUENCE_PHASE_SWITCHER_START = 1,   // minigameEndSwitcher starts
-    END_SEQUENCE_PHASE_RESULTS_STEP_1 = 2,   // results, step 1
+    END_SEQUENCE_PHASE_RESULTS_START = 2,    // set in MINIGAME_END_STEP_SHOW_RESULTS_START
+
+
     END_SEQUENCE_PHASE_ANIMATIONS = 3,       // the end animations are playing (animation_dispatch.c)
 } END_SEQUENCE_PHASE;
 

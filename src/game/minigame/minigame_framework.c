@@ -763,7 +763,8 @@ void minigames_init(void) {
     g_Minigame.starDashStarHolderSigned = -1;
     g_Minigame.minigameInactiveInd = TRUE;
     g_Minigame.challenge_minigame_haven_tWonYetIndicator = TRUE;
-    g_Minigame.endSequencePhase = 0;
+    g_Minigame.endSequencePhase = END_SEQUENCE_PHASE_IDLE;
+
     g_Minigame.grandPrixFinalHumanCount = 0;
     g_Minigame.charReselectInd = 0;
     g_Minigame.retryInd = FALSE;
@@ -2494,7 +2495,7 @@ void minigameEndSwitcher(void) {
     switch (g_GameLogic.gameStatusStep) {
     case MINIGAME_END_STEP_START:
         g_MatchHudState[0xB8] = 0;
-        g_Minigame.endSequencePhase = 1;
+        g_Minigame.endSequencePhase = END_SEQUENCE_PHASE_SWITCHER_START;
         g_Minigame.newRecordInd = FALSE;
         g_Minigame.difficultyUnlockedInd = 0;
         g_Minigame.grandPrixUnlockedInd = 0;
@@ -2551,7 +2552,7 @@ void minigameEndSwitcher(void) {
         g_GameLogic.gameStatusStep = MINIGAME_END_STEP_SHOW_RESULTS_START;
         break;
     case MINIGAME_END_STEP_SHOW_RESULTS_START:
-        g_Minigame.endSequencePhase = 2;
+        g_Minigame.endSequencePhase = END_SEQUENCE_PHASE_RESULTS_START;
         g_GameLogic.framesInGameStatus_copy = 0;
         if (g_Minigame.winLossResult == MINIGAME_RESULT_NONE) {
             stopCrowdReactionSounds();
@@ -3029,7 +3030,7 @@ void postMinigame(void) {
             }
         }
         g_Minigame.minigameInactiveInd = TRUE;
-        g_Minigame.endSequencePhase = 0;
+        g_Minigame.endSequencePhase = END_SEQUENCE_PHASE_IDLE;
         minigameWinnerSpotlight_stop();
         minigameWinnerStars_stop();
         hugeAnimStruct._307A = 0;

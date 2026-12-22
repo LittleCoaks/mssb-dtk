@@ -509,7 +509,8 @@ void initializeMinigameData(void) {
     g_Minigame.toyField_maxOuts = 3;
     g_Minigame.toyField_allHitsTurns = 0;
     g_Minigame.challenge_minigame_haven_tWonYetIndicator = TRUE;
-    g_Minigame.endSequencePhase = 0;
+    g_Minigame.endSequencePhase = END_SEQUENCE_PHASE_IDLE;
+
     g_Minigame._1911 = 0;
     g_Minigame.toyField_pointMultiplier = 1;
     g_Minigame.toyfield_waitFor_CoinsX2_AnimationToEnd = 0;
