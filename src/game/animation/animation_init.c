@@ -122,7 +122,7 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
     entry = &animSetupEntries[setupIndex];
     slot = entry->slot;
     g_pCutsceneState->setupEntry[slot] = setupIndex;
-    if (slot <= FIELDING_POSITION_RIGHT_FIELD) {
+    if (slot <= PLAYERS_PER_TEAM - 1) {
         obj = ANIM_OBJ(slot);
         if (entry->keepPosition == 0) {
             memcpy(&g_Fielders[slot], entry, 0xC);

@@ -113,15 +113,16 @@ static s16 batterSwingTrailPointCount;
 static u8 lbl_3_bss_9950;
 typedef void (*SceneAnimHook)(int);
 
-// batterSwingTrailState. Value 2 is set after the fade in, and nothing tests it.
 typedef enum _HUD_KEY_TYPE {
     HUD_KEY_TYPE_LINEAR = 0,
     HUD_KEY_TYPE_COSINE = 1, // a half wave around the value, see spriteAnim_interpKeys
 } HUD_KEY_TYPE;
 
+// batterSwingTrailState. HOLD is what the FADE_IN case sets (state + 1) once the trail is fully opaque. The switch has no case for HOLD, so the trail stays drawn until batterSwingTrail_fadeOut sets FADE_OUT.
 typedef enum _BATTER_SWING_TRAIL_STATE {
     BATTER_SWING_TRAIL_STATE_INIT = 0,
     BATTER_SWING_TRAIL_STATE_FADE_IN = 1,
+    BATTER_SWING_TRAIL_STATE_HOLD = 2,
     BATTER_SWING_TRAIL_STATE_FADE_OUT = 3,
 } BATTER_SWING_TRAIL_STATE;
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
@@ -1185,7 +1186,7 @@ void sceneFx_clearPaused(void) {
 // .text:0x000C07B0 size:0x60 mapped:0x8070A844
 void batterSwingTrail_start(void) {
     if (particleGroupTypeExists(0x10) != 0 || allocParticleEffect(batterSwingTrail_draw, 0x80, 0, 0, 0, 0x10) != NULL) {
-        batterSwingTrailState = 0;
+        batterSwingTrailState = BATTER_SWING_TRAIL_STATE_INIT;
     }
 }
 
@@ -1251,7 +1252,7 @@ int batterSwingTrail_draw(void) {
             batterSwingTrailPointCount -= (batterSwingTrailSkipFrame | (g_System.animationsFrozen != 0)) == 0;
             if (batterSwingTrailPointCount < 2) {
                 batterSwingTrailAlpha = 0;
-                batterSwingTrailState = 0;
+                batterSwingTrailState = BATTER_SWING_TRAIL_STATE_INIT;
                 return 1;
             }
         }
@@ -2119,7 +2120,7 @@ void contactBurst_draw(ContactWordBuf* buf) {
     GXSetProjection(getCameraByMode(0)->proj, GX_PERSPECTIVE);
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
     GXSetCullMode(GX_CULL_NONE);
-    GXBegin(GX_TRIANGLES, GX_VTXFMT0, 0x120);
+    GXBegin(GX_TRIANGLES, GX_VTXFMT0, CONTACT_BURST_RING_COUNT * 3);
     for (i = 0; i < CONTACT_BURST_RING_COUNT; i++) {
         x = buf->ring[i][0] * scale;
         y = buf->ring[i][1] * scale;

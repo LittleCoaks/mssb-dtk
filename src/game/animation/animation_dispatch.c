@@ -120,7 +120,7 @@ typedef enum _PITCH_ANIM_STATE {
     PITCH_ANIM_STATE_WINDUP = 2,
     PITCH_ANIM_STATE_AFTER_PITCH = 3,
     PITCH_ANIM_STATE_STRUCK_OUT = 4,
-    PITCH_ANIM_STATE_WALKED = 5,
+    PITCH_ANIM_STATE_WALKED_OR_HIT = 5,
 } PITCH_ANIM_STATE;
 
 typedef struct PitchAnimState {
@@ -132,8 +132,7 @@ typedef struct PitchAnimState {
 extern PitchAnimState g_PitcherAnimState;
 extern s16 pitcherStaminaChangesAndPenalties[];
 // [0]: the characters are being put back in their starting poses. [1]: a game file asks for that.
-// [2..5]: each minigame player's result pose, 0 win, 1 lose, 2 draw.
-extern u8 g_PlayAnimState[6];
+extern u8 g_PlayAnimState[2 + MINIGAME_PLAYER_COUNT];
 
 // g_PlayAnimState[2..5]: the result pose of each minigame player (or the one player's result).
 typedef enum _PLAY_ANIM_RESULT {
@@ -423,7 +422,7 @@ void updateFielderAndBatterAnimState(void) {
 
         if (slot->tagAnimPlaying != 0) {
             fielder->tagAnimPlayingInd = 1;
-            if (fielder->framesInTagAnim < 0x7FFE) {
+            if (fielder->framesInTagAnim < S16_MAX - 1) {
                 fielder->framesInTagAnim++;
             } else {
                 fielder->framesInTagAnim = S16_MAX;
@@ -681,6 +680,7 @@ void minigameEndOfGameAnimations(void) {
 
     if (trigger) {
         if (!g_d_GameSettings.minigamesEnabled) {
+            // mvpKind is set in MVPCalculation (result_stats.c). 2: the MVP's team lost. 3: a tie. Otherwise a win.
             if (StatsScreenScores.mvpKind == 2) {
                 g_PlayAnimState[2] = PLAY_ANIM_RESULT_LOSE;
             } else if (StatsScreenScores.mvpKind == 3) {
@@ -698,6 +698,7 @@ void minigameEndOfGameAnimations(void) {
                     break;
                 }
             }
+            // grandPrixRanks[k][1] is the place, 0 for first. All four at 0 is a tie for first, a draw.
             if (g_Minigame.grandPrixRanks[0][1] == 0 && g_Minigame.grandPrixRanks[1][1] == 0 && g_Minigame.grandPrixRanks[2][1] == 0 &&
                 g_Minigame.grandPrixRanks[3][1] == 0) {
                 g_PlayAnimState[2 + g_Minigame.soloPlayerSlot] = PLAY_ANIM_RESULT_DRAW;
@@ -725,6 +726,7 @@ void minigameEndOfGameAnimations(void) {
         } else {
             for (k = 0; k < MINIGAME_PLAYER_COUNT; k++) {
                 if (g_Minigame.playerSlots.characterIndex[k] >= 0) {
+                    // The tWonYet indicator is set when no player ranks first: a draw.
                     if (g_Minigame.challenge_minigame_haven_tWonYetIndicator != 0) {
                         g_PlayAnimState[2 + k] = PLAY_ANIM_RESULT_DRAW;
                     } else if (g_Minigame.playerSlots.rank[k] == 1) {
@@ -930,7 +932,7 @@ void pitcherAnimation(void) {
         if ((u8)(g_d_GameSettings.GameModeSelected - 6) <= 1) {
             return;
         }
-        g_PitcherAnimState.timer = (g_PitcherAnimState.timer < 0x7FFE) ? (s16)(g_PitcherAnimState.timer + 1) : S16_MAX;
+        g_PitcherAnimState.timer = (g_PitcherAnimState.timer < S16_MAX - 1) ? (s16)(g_PitcherAnimState.timer + 1) : S16_MAX;
         if (g_PitcherAnimState.timer > 0x244 && g_Ball.StaticRandomInt1 % 0x78 == 0) {
             g_PitcherAnimState.timer = 0;
             AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_FIDGET, 0, 2, 1, 0, flag, -1);
@@ -953,7 +955,7 @@ void pitcherAnimation(void) {
         if (obj->charId == CHAR_ID_WALUIGI || obj->charId == CHAR_ID_BRO_HAMMER) {
             stage = 0;
         }
-        if (obj->charId == CHAR_ID_DIDDY || obj->charId == CHAR_ID_BOO || (u8)(obj->charId - 0x25) <= 1 ||
+        if (obj->charId == CHAR_ID_DIDDY || obj->charId == CHAR_ID_BOO || (u8)(obj->charId - CHAR_ID_KINGBOO) <= 1 ||
             characterStaticIndexes[obj->charId].requirementRow == 0x17) {
             QueueCharacterAnimation(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 1, 0, flag, 0xC);
         } else {
@@ -994,7 +996,7 @@ void pitcherAnimation(void) {
         if (g_Pitcher.pitchCalledInd != 0) {
             u8 variant;
 
-            if (obj->charId == CHAR_ID_DIDDY || obj->charId == CHAR_ID_BOO || (u8)(obj->charId - 0x25) <= 1 ||
+            if (obj->charId == CHAR_ID_DIDDY || obj->charId == CHAR_ID_BOO || (u8)(obj->charId - CHAR_ID_KINGBOO) <= 1 ||
                 characterStaticIndexes[obj->charId].requirementRow == 0x17) {
                 AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 2, 1, 0, flag, 0xC);
                 g_PitcherAnimState.state = PITCH_ANIM_STATE_AFTER_PITCH;
@@ -1017,7 +1019,7 @@ void pitcherAnimation(void) {
         u8 outcome = g_Pitcher.strikeOutOrWalk;
 
         if ((outcome == AT_BAT_END_STRIKEOUT && g_PitcherAnimState.state != PITCH_ANIM_STATE_STRUCK_OUT) ||
-            ((outcome == AT_BAT_END_WALK || outcome == AT_BAT_END_HIT_BY_PITCH) && g_PitcherAnimState.state != PITCH_ANIM_STATE_WALKED)) {
+            ((outcome == AT_BAT_END_WALK || outcome == AT_BAT_END_HIT_BY_PITCH) && g_PitcherAnimState.state != PITCH_ANIM_STATE_WALKED_OR_HIT)) {
             if (obj->framesLeft == 0 || obj->animId == CHARACTER_ANIM_PITCH_HOLD || obj->animId == CHARACTER_ANIM_PITCH_HOLD_CURVE) {
                 f32 z, x;
 
@@ -1030,7 +1032,7 @@ void pitcherAnimation(void) {
                     g_PitcherAnimState.state = PITCH_ANIM_STATE_STRUCK_OUT;
                 } else {
                     AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_WALKED_BATTER, 0, 1, 1, 0, flag, -1);
-                    g_PitcherAnimState.state = PITCH_ANIM_STATE_WALKED;
+                    g_PitcherAnimState.state = PITCH_ANIM_STATE_WALKED_OR_HIT;
                 }
                 x = g_FielderAnimSlots[FIELDING_POSITION_PITCHER].target.x;
                 z = g_FielderAnimSlots[FIELDING_POSITION_PITCHER].target.z;
@@ -1167,7 +1169,7 @@ void batterAnimations(void) {
                 g_BatterAnimState.idleFrames = 0;
             }
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE && g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-                g_BatterAnimState.idleFrames = (g_BatterAnimState.idleFrames < 0x7FFE) ? (s16)(g_BatterAnimState.idleFrames + 1) : S16_MAX;
+                g_BatterAnimState.idleFrames = (g_BatterAnimState.idleFrames < S16_MAX - 1) ? (s16)(g_BatterAnimState.idleFrames + 1) : S16_MAX;
                 if (g_BatterAnimState.idleFrames > 0x258 && g_Batter.chargeStatus == CHARGE_SWING_STAGE_NONE &&
                     g_Ball.StaticRandomInt1 % 0x78 == 0) {
                     g_BatterAnimState.idleFrames = 0;
