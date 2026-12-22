@@ -1041,9 +1041,9 @@ void minigameSelectMenuUpdate(void) {
             u8 id = minigameSelectMenuGameIDs[(s8)g_Minigame.selectMenuCursor];
 
             if (id == MINI_GAME_ID_STAR_DASH && g_d_GameSettings._12 < 1) {
-                sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             } else if (id == MINI_GAME_ID_MARIO_GRAND_PRIX && g_d_GameSettings._12 < 2) {
-                sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             } else {
                 g_GameLogic.gameStatusStep = MINIGAME_SELECT_STEP_WAIT_CONFIRM;
                 sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
@@ -1329,7 +1329,7 @@ void minigameCharSelectUpdate(void) {
                     if ((g_Controls[i].newButtonInput & INPUT_BUTTON_A) && g_Minigame.selectSlots[i].charID >= 0 &&
                         g_GameLogic.framesInGameStatus_copy > 30) {
                         if (g_Minigame.selectSlots[i].onBottomControlInd != 0) {
-                            sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                            sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                             goto moveCursor0;
                         }
                         if (CHAR_SELECT_BYTE(0x7F + i) < 0 &&
