@@ -90,6 +90,13 @@ Vec bobOmbFuseSpark_offset = { 0.087f, -0.757f, 0.001f };
 
 s32 bobOmbFuseSpark_params[7] = { 3, 32, 0, 35000, 0, 255, 32 };
 
+// Layer kinds of a chain chomp item sparkle particle (MGParticle.kind). Other effects reuse kind values for other things.
+typedef enum _CHAIN_CHOMP_SPARKLE_KIND {
+    CHAIN_CHOMP_SPARKLE_LAYER1 = 1,
+    CHAIN_CHOMP_SPARKLE_LAYER2 = 2,
+    CHAIN_CHOMP_SPARKLE_FLY = 3
+} CHAIN_CHOMP_SPARKLE_KIND;
+
 static s32 chainChomp_itemSparkleParams[4] = { 16, 0, 255, 28 };
 
 static s32 chainChomp_itemSparkleLayer1Params[4] = { 0, 150000, 0, 16 };
@@ -951,7 +958,7 @@ static const Vec sFwdAxis = { 0.0f, 0.0f, -1.0f };
 // .text:0x1536A8 size:0x7E4
 void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
     switch (kind) {
-    case 1: {
+    case CHAIN_CHOMP_SPARKLE_LAYER1: {
         Mtx rot;
         camera_803c639c_s* camera = getDrawCamera(getCurrentDrawView());
         f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
@@ -979,13 +986,13 @@ void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
         p->origin.y = p->_20 + offset.y;
         p->origin.z = p->alpha + offset.z;
         p->sizeX = p->sizeY = chainChomp_itemSparkleLayer1Params[0];
-        p->kind = 1;
+        p->kind = CHAIN_CHOMP_SPARKLE_LAYER1;
         p->life = chainChomp_itemSparkleLayer1Params[3];
         p->velX = p->velZ = 0.0f;
         p->velY = chainChomp_itemSparkleLayer1Params[2] / 100000.0f;
         break;
     }
-    case 2: {
+    case CHAIN_CHOMP_SPARKLE_LAYER2: {
         Mtx rot;
         camera_803c639c_s* camera = getDrawCamera(getCurrentDrawView());
         f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
@@ -1016,13 +1023,13 @@ void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
         p->origin.y = p->_20 + offset.y;
         p->origin.z = p->alpha + offset.z;
         p->sizeX = p->sizeY = chainChomp_itemSparkleLayer2Params[0];
-        p->kind = 2;
+        p->kind = CHAIN_CHOMP_SPARKLE_LAYER2;
         p->life = chainChomp_itemSparkleLayer2Params[3];
         p->velX = p->velZ = 0.0f;
         p->velY = chainChomp_itemSparkleLayer2Params[2] / 100000.0f;
         break;
     }
-    case 3: {
+    case CHAIN_CHOMP_SPARKLE_FLY: {
         Mtx rot;
         camera_803c639c_s* camera = getDrawCamera(getCurrentDrawView());
         f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
@@ -1053,7 +1060,7 @@ void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
         p->origin.y = p->_20 + offset.y;
         p->origin.z = p->alpha + offset.z;
         p->sizeX = p->sizeY = chainChomp_itemSparkleFlyParams[0];
-        p->kind = 3;
+        p->kind = CHAIN_CHOMP_SPARKLE_FLY;
         p->life = chainChomp_itemSparkleFlyParams[3];
         p->velX = p->velZ = 0.0f;
         p->velY = -(chainChomp_itemSparkleFlyParams[2] / 100000.0f);
@@ -1066,7 +1073,7 @@ void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
 void chainChomp_initItemSparkleLayer1(MGParticle* p) {
     chainChomp_placeItemSparkle(p, FALSE);
     p->sizeX = p->sizeY = (f32)chainChomp_itemSparkleLayer1Params[0];
-    p->kind = 1;
+    p->kind = CHAIN_CHOMP_SPARKLE_LAYER1;
     p->life = chainChomp_itemSparkleLayer1Params[3];
     p->velX = p->velZ = 0.0f;
     p->velY = ((f32)chainChomp_itemSparkleLayer1Params[2] / 100000.0f);
@@ -1076,7 +1083,7 @@ void chainChomp_initItemSparkleLayer1(MGParticle* p) {
 void chainChomp_initItemSparkleLayer2(MGParticle* p) {
     chainChomp_placeItemSparkle(p, TRUE);
     p->sizeX = p->sizeY = (f32)chainChomp_itemSparkleLayer2Params[0];
-    p->kind = 2;
+    p->kind = CHAIN_CHOMP_SPARKLE_LAYER2;
     p->life = chainChomp_itemSparkleLayer2Params[3];
     p->velX = p->velZ = 0.0f;
     p->velY = ((f32)chainChomp_itemSparkleLayer2Params[2] / 100000.0f);
@@ -1125,7 +1132,7 @@ void chainChomp_flyItemSparklesToScore(u8 id, u8 flag) {
                     PSMTX44MultVec(cam->proj, &world, &view);
                     p->sizeX = view.x * (p->texIndex != 0 ? 1.5 : 1.0);
                     p->sizeY = view.y * (p->texIndex != 0 ? 1.5 : 1.0);
-                    p->kind = 3;
+                    p->kind = CHAIN_CHOMP_SPARKLE_FLY;
                     p->life = chainChomp_itemSparkleFlyParams[3];
                     angle = 0.017453292f * (f32)(90.0 * (2.0 * ((f32)rand() / 32767.0f - 0.5)));
                     dir.x = chainChomp_itemSparkleScoreCorners[flag * 2] - p->origin.x;
@@ -1164,7 +1171,7 @@ void chainChomp_flyItemSparklesToScore(u8 id, u8 flag) {
 void chainChomp_initItemSparkleFly(MGParticle* p) {
     chainChomp_placeItemSparkle(p, TRUE);
     p->sizeX = p->sizeY = (f32)chainChomp_itemSparkleFlyParams[0];
-    p->kind = 3;
+    p->kind = CHAIN_CHOMP_SPARKLE_FLY;
     p->life = chainChomp_itemSparkleFlyParams[3];
     p->velX = p->velZ = 0.0f;
     p->velY = -((f32)chainChomp_itemSparkleFlyParams[2] / 100000.0f);
@@ -1223,7 +1230,7 @@ int chainChomp_updateItemSparkles(MGEffect* effect) {
     }
     sortParticleGroupByDepth(effect);
     p = effect->particles;
-    if (p->kind != 3) {
+    if (p->kind != CHAIN_CHOMP_SPARKLE_FLY) {
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     } else {
         GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
@@ -1237,21 +1244,21 @@ int chainChomp_updateItemSparkles(MGEffect* effect) {
                 scale = mm_GetItemScale(0);
             }
             switch (p->kind) {
-            case 1:
+            case CHAIN_CHOMP_SPARKLE_LAYER1:
                 chainChomp_updateItemSparkleLayer1(effect, p);
                 break;
-            case 2:
+            case CHAIN_CHOMP_SPARKLE_LAYER2:
                 chainChomp_updateItemSparkleLayer2(effect, p);
                 break;
-            case 3:
+            case CHAIN_CHOMP_SPARKLE_FLY:
                 chainChomp_updateItemSparkleFly(effect, p);
                 break;
             }
         } else if (p->delay != 0) {
             p->delay--;
         }
-        if (p->life == 0 && (p->kind == 1 || p->kind == 2)) {
-            chainChomp_placeItemSparkleLayer(p, 2);
+        if (p->life == 0 && (p->kind == CHAIN_CHOMP_SPARKLE_LAYER1 || p->kind == CHAIN_CHOMP_SPARKLE_LAYER2)) {
+            chainChomp_placeItemSparkleLayer(p, CHAIN_CHOMP_SPARKLE_LAYER2);
         }
         p = p->next;
     } while (p != NULL);
