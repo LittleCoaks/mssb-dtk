@@ -321,7 +321,7 @@ void minigame_applySelectedHandedness(int mode) {
     int i;
 
     for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
-        if (mode == 3) {
+        if (mode == MINIGAME_APPLY_HANDEDNESS_MODE) {
             obj = ANIM_OBJ(i);
 
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {

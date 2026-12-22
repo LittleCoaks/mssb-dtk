@@ -1831,7 +1831,7 @@ void minigameCharLoadQueueUpdate(void) {
                 g_Minigame.charLoadQueue[0] = -1;
                 g_Minigame.charLoadPending[slot] = FALSE;
                 g_Minigame.charLoadStartedInd = FALSE;
-                minigame_applySelectedHandedness(3);
+                minigame_applySelectedHandedness(MINIGAME_APPLY_HANDEDNESS_MODE);
                 continue;
             }
             if (g_Minigame.selectSlots[slot].pendingCharID < 0) {
