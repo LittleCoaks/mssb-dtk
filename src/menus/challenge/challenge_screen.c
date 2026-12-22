@@ -1,6 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "menus/challenge/challenge_screen.h"
-#include "menus/system/menu_work_buffer.h"
+#include "menus/challenge/challenge_work.h"
 #include "main/challenge/unlocks.h"
 #include "static/menu_control.h"
 #include "static/UnknownHomes_Static.h"
@@ -25,10 +25,10 @@
 #include "main/file/assets.h"
 
 
-extern u8 *largeMenuTable;
+extern LargeMenuTable *largeMenuTable;
 extern u8 *lbl_2_bss_1A823C;
 extern ChallengeState *challengeState;
-extern u8 *menuWork;
+extern ChallengeWork *menuWork;
 
 extern u8 lbl_803C6CF8[];
 
@@ -40,7 +40,7 @@ GXColor lbl_2_data_4BA4 = { 0x11, 0x77, 0x55, 0x00 };
 u8 challengeModeCopyClearColor[0xC] = {
     0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x01, 0x02, 0x01, 0x00, 0x00,
 };
-extern u8 *smallMenuTable;
+extern SmallMenuTable *smallMenuTable;
 extern u8 *lbl_2_bss_1A8238;
 extern u8 *superstarFlagsPtr;
 extern u8 *lbl_2_bss_340140;
@@ -89,22 +89,7 @@ typedef struct ChallengeSelectionTask {
     /* 0x28 */ s8 state;
 } ChallengeSelectionTask;
 
-typedef struct ChallengeSelectionWork {
-    u8 _0[0x197716];
-    /* 0x197716 */ E(s16, CHAR_ID) character;
-    /* 0x197718 */ s16 mission;
-    /* 0x19771A */ s16 characterRow;
-    /* 0x19771C */ s16 characterScroll;
-    /* 0x19771E */ s16 characterCount;
-    /* 0x197720 */ s16 missionRow;
-    /* 0x197722 */ s16 missionScroll;
-    /* 0x197724 */ s16 missionCount;
-    u8 _197726[0x197863 - 0x197726];
-    /* 0x197863 */ s8 activePort;
-} ChallengeSelectionWork;
-
-#define SELECTION ((ChallengeSelectionWork *)menuWork)
-#define SELECTION_PAD (g_PadInput[SELECTION->activePort])
+#define DEBUG_PAD (g_PadInput[menuWork->activePort])
 #define CHALLENGE challengeState
 #define CHALLENGE_BYTES ((u8 *)CHALLENGE)
 #define SCOUT_COUNT(character) (*(s8 *)&(character)->scoutFlagsAchieved)
@@ -131,31 +116,31 @@ void challengeDebug_editScoutFlagsTask(void) {
 
     switch (node->state) {
     case 0:
-        SELECTION->characterRow = 0;
-        SELECTION->characterScroll = 0;
-        SELECTION->characterCount = NUM_CHOOSABLE_CHARACTERS;
+        menuWork->debugCharacterRow = 0;
+        menuWork->debugCharacterScroll = 0;
+        menuWork->debugCharacterCount = NUM_CHOOSABLE_CHARACTERS;
         node->state = 1;
         break;
     case 1:
-        if (SELECTION_PAD.rep == INPUT_BUTTON_UP || SELECTION_PAD.rep == INPUT_BUTTON_DOWN) {
-            menuList_moveCursor(&SELECTION->characterRow, &SELECTION->characterScroll, SELECTION->characterCount, 10, 9);
+        if (DEBUG_PAD.rep == INPUT_BUTTON_UP || DEBUG_PAD.rep == INPUT_BUTTON_DOWN) {
+            menuList_moveCursor(&menuWork->debugCharacterRow, &menuWork->debugCharacterScroll, menuWork->debugCharacterCount, 10, 9);
         }
-        SELECTION->character = SELECTION->characterRow + SELECTION->characterScroll;
-        character = &CHALLENGE->characters[SELECTION->character];
-        if (SELECTION_PAD.rep & INPUT_BUTTON_LEFT) {
+        menuWork->debugCharacter = menuWork->debugCharacterRow + menuWork->debugCharacterScroll;
+        character = &CHALLENGE->characters[menuWork->debugCharacter];
+        if (DEBUG_PAD.rep & INPUT_BUTTON_LEFT) {
             if (SCOUT_COUNT(character) > 0 && SCOUT_COUNT(character) != SCOUT_REQUIRED(character)) {
                 SCOUT_COUNT(character)--;
             }
-        } else if (SELECTION_PAD.rep & INPUT_BUTTON_RIGHT) {
+        } else if (DEBUG_PAD.rep & INPUT_BUTTON_RIGHT) {
             if (SCOUT_COUNT(character) < SCOUT_REQUIRED(character)) {
                 SCOUT_COUNT(character)++;
             }
         }
-        if (SELECTION_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
+        if (DEBUG_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
             node->_14 = 16;
             node->state = 2;
         }
-        if (SELECTION_PAD.trg & INPUT_TRIGGER_L) {
+        if (DEBUG_PAD.trg & INPUT_TRIGGER_L) {
             for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
                 character = &CHALLENGE->characters[i];
                 for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
@@ -166,7 +151,7 @@ void challengeDebug_editScoutFlagsTask(void) {
                 CHALLENGE->recruitedChar[i] = FALSE;
                 character->recruitmentStatus = CHALLENGE_RECRUITMENT_CD_NOT_RECRUITED;
             }
-        } else if (SELECTION_PAD.trg & INPUT_TRIGGER_R) {
+        } else if (DEBUG_PAD.trg & INPUT_TRIGGER_R) {
             for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
                 character = &CHALLENGE->characters[i];
                 for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
@@ -200,25 +185,25 @@ void challengeDebug_editStarMissionsTask(void) {
 
     switch (DRAW_STATE(node)) {
     case 0:
-        SELECTION->characterRow = 0;
-        SELECTION->characterScroll = 0;
-        SELECTION->missionRow = 0;
-        SELECTION->missionScroll = 0;
-        SELECTION->characterCount = NUM_CHOOSABLE_CHARACTERS;
-        SELECTION->missionCount = STAR_MISSIONS_PER_CHARACTER;
+        menuWork->debugCharacterRow = 0;
+        menuWork->debugCharacterScroll = 0;
+        menuWork->debugMissionRow = 0;
+        menuWork->debugMissionScroll = 0;
+        menuWork->debugCharacterCount = NUM_CHOOSABLE_CHARACTERS;
+        menuWork->debugMissionCount = STAR_MISSIONS_PER_CHARACTER;
         DRAW_STATE(node) = 1;
         break;
     case 1:
-        if (SELECTION_PAD.rep == INPUT_BUTTON_UP || SELECTION_PAD.rep == INPUT_BUTTON_DOWN) {
-            menuList_moveCursor(&SELECTION->characterRow, &SELECTION->characterScroll, SELECTION->characterCount, 10, 9);
+        if (DEBUG_PAD.rep == INPUT_BUTTON_UP || DEBUG_PAD.rep == INPUT_BUTTON_DOWN) {
+            menuList_moveCursor(&menuWork->debugCharacterRow, &menuWork->debugCharacterScroll, menuWork->debugCharacterCount, 10, 9);
         }
-        SELECTION->character = SELECTION->characterRow + SELECTION->characterScroll;
-        if (SELECTION_PAD.trg & INPUT_BUTTON_A) {
+        menuWork->debugCharacter = menuWork->debugCharacterRow + menuWork->debugCharacterScroll;
+        if (DEBUG_PAD.trg & INPUT_BUTTON_A) {
             DRAW_STATE(node) = 2;
-        } else if (SELECTION_PAD.trg & INPUT_BUTTON_B) {
+        } else if (DEBUG_PAD.trg & INPUT_BUTTON_B) {
             DRAW_STATE(node) = 3;
         }
-        if (SELECTION_PAD.trg & INPUT_TRIGGER_L) {
+        if (DEBUG_PAD.trg & INPUT_TRIGGER_L) {
             for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
                 character = &CHALLENGE->characters[i];
                 if (characterStaticIndexes[i].hasOwnStarMissions == TRUE) {
@@ -230,7 +215,7 @@ void challengeDebug_editStarMissionsTask(void) {
                     }
                 }
             }
-        } else if (SELECTION_PAD.trg & INPUT_TRIGGER_R) {
+        } else if (DEBUG_PAD.trg & INPUT_TRIGGER_R) {
             for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
                 character = &CHALLENGE->characters[i];
                 if (characterStaticIndexes[i].hasOwnStarMissions == TRUE) {
@@ -245,43 +230,43 @@ void challengeDebug_editStarMissionsTask(void) {
         }
         break;
     case 2:
-        if (SELECTION_PAD.rep == INPUT_BUTTON_UP || SELECTION_PAD.rep == INPUT_BUTTON_DOWN) {
-            menuList_moveCursor(&SELECTION->missionRow, &SELECTION->missionScroll, SELECTION->missionCount, 10, 9);
+        if (DEBUG_PAD.rep == INPUT_BUTTON_UP || DEBUG_PAD.rep == INPUT_BUTTON_DOWN) {
+            menuList_moveCursor(&menuWork->debugMissionRow, &menuWork->debugMissionScroll, menuWork->debugMissionCount, 10, 9);
         }
-        SELECTION->mission = SELECTION->missionRow + SELECTION->missionScroll;
-        completed = countStarMissionsCompleted(SELECTION->character);
-        available = countCharacterStarMissions(SELECTION->character);
-        character = &CHALLENGE->characters[SELECTION->character];
-        if ((SELECTION_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) &&
-            completed != available && characterStaticIndexes[SELECTION->character].hasOwnStarMissions == TRUE) {
-            hasMissions = characterStaticIndexes[SELECTION->character].hasOwnStarMissions;
-            entry = &characterStaticIndexes[SELECTION->character];
-            mission = starMissionRequirementsTable[entry->requirementRow][SELECTION->mission].type;
+        menuWork->debugMission = menuWork->debugMissionRow + menuWork->debugMissionScroll;
+        completed = countStarMissionsCompleted(menuWork->debugCharacter);
+        available = countCharacterStarMissions(menuWork->debugCharacter);
+        character = &CHALLENGE->characters[menuWork->debugCharacter];
+        if ((DEBUG_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) &&
+            completed != available && characterStaticIndexes[menuWork->debugCharacter].hasOwnStarMissions == TRUE) {
+            hasMissions = characterStaticIndexes[menuWork->debugCharacter].hasOwnStarMissions;
+            entry = &characterStaticIndexes[menuWork->debugCharacter];
+            mission = starMissionRequirementsTable[entry->requirementRow][menuWork->debugMission].type;
             if ((s32)hasMissions == TRUE && mission != STAR_MISSION_TYPE_NONE) {
-                if (character->inGameMissionTracker[SELECTION->mission].starMissionStatus < 0) {
-                    character->inGameMissionTracker[SELECTION->mission].starMissionStatus =
+                if (character->inGameMissionTracker[menuWork->debugMission].starMissionStatus < 0) {
+                    character->inGameMissionTracker[menuWork->debugMission].starMissionStatus =
                         STAR_MISSION_TRACKING_NOT_COMPLETED;
                 } else {
-                    character->inGameMissionTracker[SELECTION->mission].starMissionStatus =
+                    character->inGameMissionTracker[menuWork->debugMission].starMissionStatus =
                         STAR_MISSION_TRACKING_COMPLETED_SAVED;
                 }
-                countStarMissionsCompleted(SELECTION->character);
+                countStarMissionsCompleted(menuWork->debugCharacter);
             }
-        } else if (SELECTION_PAD.trg & INPUT_BUTTON_B) {
+        } else if (DEBUG_PAD.trg & INPUT_BUTTON_B) {
             DRAW_STATE(node) = 1;
         }
-        if (SELECTION_PAD.trg & INPUT_TRIGGER_L) {
+        if (DEBUG_PAD.trg & INPUT_TRIGGER_L) {
             for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
-                row = characterStaticIndexes[SELECTION->character].requirementRow;
-                if (characterStaticIndexes[SELECTION->character].hasOwnStarMissions == TRUE &&
+                row = characterStaticIndexes[menuWork->debugCharacter].requirementRow;
+                if (characterStaticIndexes[menuWork->debugCharacter].hasOwnStarMissions == TRUE &&
                     starMissionRequirementsTable[row][j].type != STAR_MISSION_TYPE_NONE) {
                     character->inGameMissionTracker[j].starMissionStatus = STAR_MISSION_TRACKING_NOT_COMPLETED;
                 }
             }
-        } else if (SELECTION_PAD.trg & INPUT_TRIGGER_R) {
+        } else if (DEBUG_PAD.trg & INPUT_TRIGGER_R) {
             for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
-                row = characterStaticIndexes[SELECTION->character].requirementRow;
-                if (characterStaticIndexes[SELECTION->character].hasOwnStarMissions == TRUE &&
+                row = characterStaticIndexes[menuWork->debugCharacter].requirementRow;
+                if (characterStaticIndexes[menuWork->debugCharacter].hasOwnStarMissions == TRUE &&
                     starMissionRequirementsTable[row][j].type != STAR_MISSION_TYPE_NONE) {
                     character->inGameMissionTracker[j].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
                 }
@@ -414,36 +399,36 @@ void challenge_markMinigameAreaBeaten(s32 idx) {
 
 // .text:0x0001C490 size:0x74 mapped:0x8065B524
 void challenge_hideMapHud(void) {
-    largeMenuTable[0x162841] = 1;
-    largeMenuTable[0x162860] = 1;
-    largeMenuTable[0x162861] = 1;
-    largeMenuTable[0x162862] = 1;
-    largeMenuTable[0x162657] = 0;
-    largeMenuTable[0x162676] = 0;
-    largeMenuTable[0x162677] = 0;
-    largeMenuTable[0x162678] = 0;
+    HIDE_GROUP(MAP_GROUP_HUD_PORTRAIT) = 1;
+    HIDE_GROUP(MAP_GROUP_HUD_44) = 1;
+    HIDE_GROUP(MAP_GROUP_HUD_COINS) = 1;
+    HIDE_GROUP(MAP_GROUP_HUD_HELD_ITEM) = 1;
+    SHOW_GROUP(MAP_GROUP_HUD_PORTRAIT) = 0;
+    SHOW_GROUP(MAP_GROUP_HUD_44) = 0;
+    SHOW_GROUP(MAP_GROUP_HUD_COINS) = 0;
+    SHOW_GROUP(MAP_GROUP_HUD_HELD_ITEM) = 0;
 }
 
 // .text:0x0001C41C size:0x74 mapped:0x8065B4B0
 void challenge_showMapHud(void) {
-    largeMenuTable[0x162657] = 1;
-    largeMenuTable[0x162676] = 1;
-    largeMenuTable[0x162677] = 1;
-    largeMenuTable[0x162678] = 1;
-    largeMenuTable[0x162841] = 0;
-    largeMenuTable[0x162860] = 0;
-    largeMenuTable[0x162861] = 0;
-    largeMenuTable[0x162862] = 0;
+    SHOW_GROUP(MAP_GROUP_HUD_PORTRAIT) = 1;
+    SHOW_GROUP(MAP_GROUP_HUD_44) = 1;
+    SHOW_GROUP(MAP_GROUP_HUD_COINS) = 1;
+    SHOW_GROUP(MAP_GROUP_HUD_HELD_ITEM) = 1;
+    HIDE_GROUP(MAP_GROUP_HUD_PORTRAIT) = 0;
+    HIDE_GROUP(MAP_GROUP_HUD_44) = 0;
+    HIDE_GROUP(MAP_GROUP_HUD_COINS) = 0;
+    HIDE_GROUP(MAP_GROUP_HUD_HELD_ITEM) = 0;
 }
 
 // .text:0x0001C3A8 size:0x74 mapped:0x8065B43C
 void fn_2_1C3A8(void) {
-    if ((s32)((MenuWorkBuffer *)menuWork)->_1978FB == 1) {
-        largeMenuTable[0x16268A] = 1;
-        largeMenuTable[0x162874] = 0;
+    if ((s32)menuWork->_1978FB == 1) {
+        SHOW_GROUP(64) = 1;
+        HIDE_GROUP(64) = 0;
     } else {
-        largeMenuTable[0x162874] = 1;
-        largeMenuTable[0x16268A] = 0;
+        HIDE_GROUP(64) = 1;
+        SHOW_GROUP(64) = 0;
     }
 }
 
@@ -462,7 +447,7 @@ void challenge_assertStateValid(void) {
     if (v < 0 || v > 999) {
         while (TRUE) {}
     }
-    if (((MenuControl *)lbl_2_bss_1A823C)->sceneMode != 5) {
+    if (((MenuControl *)lbl_2_bss_1A823C)->sceneMode != CHALLENGE_SCENE_MINIGAME) {
         return;
     }
     if (p->_4420[0] >= 5) {
@@ -507,28 +492,28 @@ void challenge_initWork(void) {
     lbl_2_bss_1A823C[0x34] = 1;
     memset(&menuWorkBuffer, 0, sizeof(menuWorkBuffer));
     for (i = 0; i < 8; i++) {
-        ((s16 *)(menuWork + 0x197756))[i] = -1;
+        menuWork->_197756[i] = -1;
     }
     menuTables_reset();
     CHALLENGE->_44F2 = 0;
-    *(s16 *)&menuWork[0x1976D6] = 0;
-    menuWork[0x197833] = 0;
-    largeMenuTable[0x162992] = 0;
-    menuWork[0x197838] = 0;
-    menuWork[0x197835] = 0;
+    menuWork->_1976D6 = 0;
+    menuWork->_197833 = 0;
+    largeMenuTable->closeRequested = 0;
+    menuWork->_197838 = 0;
+    menuWork->_197835 = 0;
     g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
-    SELECTION->activePort = stats->playerNumberByPort[0];
-    menuWork[0x197848] = 0;
+    menuWork->activePort = stats->playerNumberByPort[0];
+    menuWork->_197848 = 0;
 }
 
 // .text:0x0001BFD0 size:0x104 mapped:0x8065B064
 void challenge_unloadScreenFiles(void) {
     playMenuStream(0xA);
-    menuWork[0x1972BC] = 1;
-    menuWork[0x1972C0] = 1;
-    *(s16 *)&menuWork[0x1976D6] = 0;
+    menuWork->_1972BC = 1;
+    menuWork->_1972C0 = 1;
+    menuWork->_1976D6 = 0;
     CHALLENGE->_44F2 = 0;
-    if (menuWork[0x197864] == 0) {
+    if (menuWork->_197864 == 0) {
         restoreMenuHeapMarks();
     }
     resetGameStadiumStateOnExit();
@@ -552,9 +537,9 @@ void challenge_unloadScreenFiles(void) {
 // .text:0x0001BF50 size:0x80 mapped:0x8065AFE4
 void challenge_unloadEndingFiles(void) {
     playMenuStream(0xD);
-    menuWork[0x1972BC] = 1;
-    menuWork[0x1972C0] = 1;
-    *(s16 *)&menuWork[0x1976D6] = 0;
+    menuWork->_1972BC = 1;
+    menuWork->_1972C0 = 1;
+    menuWork->_1976D6 = 0;
     CHALLENGE->_44F2 = 0;
     freeMenuFont();
     lbl_2_bss_1A823C[0x34] = 0;
@@ -563,9 +548,9 @@ void challenge_unloadEndingFiles(void) {
 static inline BOOL shouldChangeChallengeScene(void) {
     BOOL change = FALSE;
 
-    if (((MenuControl *)lbl_2_bss_1A823C)->sceneMode == 3) {
+    if (((MenuControl *)lbl_2_bss_1A823C)->sceneMode == CHALLENGE_SCENE_MATCH) {
         fn_2_4AB1C();
-        if ((s8)menuWork[0x197843] == 0) {
+        if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
             if (CHALLENGE->captain == CHALLENGE_CAPTAIN_BOWSER) {
                 if (fn_2_46D00() != 0) {
                     change = TRUE;
@@ -588,13 +573,13 @@ void challengeModeScreen(void) {
     node = currentDrawingItem;
     settings = &g_d_GameSettings;
     stats = &Static_Stats_Tables;
-    menuWork = (u8 *)&menuWorkBuffer;
+    menuWork = (ChallengeWork *)&menuWorkBuffer;
     challengeState = &g_Challenge;
     lbl_2_bss_1A8238 = (u8 *)&g_Challenge + 0x1610;
     superstarFlagsPtr = superstarUnlocked;
     lbl_2_bss_1A823C = (u8 *)&g_MenuControl;
-    largeMenuTable = (u8 *)&menuWorkBuffer;
-    smallMenuTable = (u8 *)&menuWorkBuffer.small;
+    largeMenuTable = &menuWorkBuffer.large;
+    smallMenuTable = &menuWorkBuffer.small;
     lbl_2_bss_340140 = HUGE_ANIM_BYTES;
     switch (SCENE_STATE) {
     case 0:
@@ -643,8 +628,8 @@ void challengeModeScreen(void) {
         }
         break;
     case 7:
-        largeMenuTable[0x162992] = 0;
-        smallMenuTable[0x32A86] = 0;
+        largeMenuTable->closeRequested = 0;
+        smallMenuTable->closeRequested = 0;
         menuTables_reset();
         fn_2_2460C();
         SCENE_STATE = 8;
@@ -747,7 +732,7 @@ void challengeModeScreen(void) {
         }
         break;
     case 20:
-        *(s16 *)&menuWork[0x197746] = 7;
+        menuWork->actorCount = 7;
         fresh = insertSceneTask(challenge_loadMapModelsTask, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
@@ -773,7 +758,7 @@ void challengeModeScreen(void) {
         break;
     }
     settings->FrameCountWhileNotAtMainMenu++;
-    ((MenuWorkBuffer *)menuWork)->challengeFrames++;
+    menuWork->challengeFrames++;
 }
 
 // .text:0x0001B6CC size:0xE8 mapped:0x8065A760
@@ -885,7 +870,7 @@ void challenge_loadMapModelsTask(void) {
 
     switch (DRAW_STATE(node)) {
     case 0:
-        *(s16 *)&menuWork[0x197746] = 7;
+        menuWork->actorCount = 7;
         fresh = insertSceneTask(fn_2_8EA80, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
@@ -908,7 +893,7 @@ void challenge_loadMapModelsTask(void) {
         }
         break;
     case 4:
-        for (i = 0; i < *(s16 *)&menuWork[0x197746]; i++) {
+        for (i = 0; i < menuWork->actorCount; i++) {
             fn_2_8CCAC(i, 1);
             fn_2_68FBC(i, 1);
         }
@@ -919,7 +904,7 @@ void challenge_loadMapModelsTask(void) {
         DRAW_STATE(node) = 6;
         break;
     case 6:
-        for (i = 0; i < *(s16 *)&menuWork[0x197746]; i++) {
+        for (i = 0; i < menuWork->actorCount; i++) {
             fn_2_8CCAC(i, 0);
         }
         fn_2_47CFC();

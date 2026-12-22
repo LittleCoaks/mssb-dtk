@@ -4,7 +4,7 @@
 #include "Dolphin/GX/GXFrameBuffer.h"
 #include "game/match_setup/match_loading.h"
 #include "Dolphin/pad.h"
-#include "menus/system/menu_work.h"
+#include "menus/challenge/challenge_work.h"
 #include "menus/system/menu_work_buffer.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/ui/scene_transition.h"
@@ -42,10 +42,10 @@ void fn_800ADBFC(void);
 void fn_800AD830(void *dec);
 void fn_800ADC40(void *buf, u32 size);
 
-extern u8 *menuWork;
+extern ChallengeWork *menuWork;
 extern ChallengeState *challengeState;
-extern u8 *largeMenuTable;
-extern u8 *smallMenuTable;
+extern LargeMenuTable *largeMenuTable;
+extern SmallMenuTable *smallMenuTable;
 extern u8 lbl_8037169C[];
 
 extern u32 lbl_803CB850[4];
@@ -108,18 +108,14 @@ typedef struct MovieWork {
 MovieWork movieWork;
 
 // Work area behind menuWork (the 0x190000 window).
-#define WORK_BASE()   (menuWork + 0x190000)
-#define MENU_WORK     ((MenuWorkBuffer *)menuWork)
-#define UI_1A8234()   (largeMenuTable + 0x160000)
-#define UI_1A8230()   (smallMenuTable + 0x30000)
 #define ITEM_STATE(item) (*(u8 *)((u8 *)(item) + 0x28))
 #define ITEM_S16(item, off) (*(s16 *)((u8 *)(item) + (off)))
 
 #define CURRENT_MOVIE_CUE \
-    (challengeMovieCues[challengeState->captain == CHALLENGE_CAPTAIN_BOWSER][MENU_WORK->movieCueIndex])
+    (challengeMovieCues[challengeState->captain == CHALLENGE_CAPTAIN_BOWSER][menuWork->movieCueIndex])
 
 static inline u16 moviePressedButtons(void) {
-    return g_PadInput[(s8)WORK_BASE()[MENU_WORK_ACTIVE_PORT]].trg;
+    return g_PadInput[menuWork->activePort].trg;
 }
 
 // .text:0x00037D94 size:0x4 mapped:0x80676E28
@@ -187,11 +183,11 @@ void challenge_openingTask(void) {
         GXSetCopyClear(clear, 0x00FFFFFF);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         menuMessage_init(TEXT_BANK_CHALLENGE);
-        *(u8 *)(UI_1A8234() + 0x2992) = 0;
-        *(u8 *)(UI_1A8230() + 0x2A86) = 0;
+        largeMenuTable->closeRequested = 0;
+        smallMenuTable->closeRequested = 0;
         menuTables_reset();
         fn_2_245C8();
-        *(s16 *)(WORK_BASE() + 0x76E4) = 0x168;
+        menuWork->eventTimer = 0x168;
         movieWork.skipped = FALSE;
         ITEM_STATE(item) = 2;
         break;
@@ -211,10 +207,10 @@ void challenge_openingTask(void) {
         if (ITEM_S16(item, 0x10) != 0) {
             if (movieWork.skipped) {
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-                *(u8 *)(UI_1A8234() + 0x2838) = TRUE;
-                *(u8 *)(UI_1A8234() + 0x2839) = TRUE;
-                *(u8 *)(UI_1A8234() + 0x2835) = TRUE;
-                *(u8 *)(UI_1A8234() + 0x2837) = TRUE;
+                HIDE_GROUP(OPENING_GROUP_TEXT_0) = TRUE;
+                HIDE_GROUP(OPENING_GROUP_TEXT_1) = TRUE;
+                HIDE_GROUP(OPENING_GROUP_ANIM) = TRUE;
+                HIDE_GROUP(3) = TRUE;
                 ITEM_STATE(item) = 7;
             } else {
                 playStream(0xB);
@@ -236,18 +232,18 @@ void challenge_openingTask(void) {
         BOOL result = fn_80068514(0x78, 0x7F);
 
         if (ITEM_S16(item, 0x10) == 1) {
-            WORK_BASE()[0x783F] = FALSE;
+            menuWork->skipEvent = FALSE;
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            *(u8 *)(UI_1A8234() + 0x2838) = TRUE;
-            *(u8 *)(UI_1A8234() + 0x2839) = TRUE;
-            *(u8 *)(UI_1A8234() + 0x2835) = TRUE;
-            *(u8 *)(UI_1A8234() + 0x2837) = TRUE;
+            HIDE_GROUP(OPENING_GROUP_TEXT_0) = TRUE;
+            HIDE_GROUP(OPENING_GROUP_TEXT_1) = TRUE;
+            HIDE_GROUP(OPENING_GROUP_ANIM) = TRUE;
+            HIDE_GROUP(3) = TRUE;
             ITEM_STATE(item) = 6;
         }
         {
             if (moviePressedButtons() & PAD_BUTTON_START) {
                 if ((u8)result == 0) {
-                    WORK_BASE()[0x783F] = TRUE;
+                    menuWork->skipEvent = TRUE;
                 }
             }
         }
@@ -264,8 +260,8 @@ void challenge_openingTask(void) {
             jukeboxCmd(3);
             clear = challengeOpeningCopyClearColor;
             GXSetCopyClear(clear, 0x00FFFFFF);
-            *(u8 *)(UI_1A8234() + 0x2992) = TRUE;
-            *(u8 *)(UI_1A8230() + 0x2A86) = 1;
+            largeMenuTable->closeRequested = TRUE;
+            smallMenuTable->closeRequested = 1;
             ITEM_STATE(item) = 8;
         }
         break;
@@ -285,10 +281,10 @@ void challenge_playMovie2Task(void) {
 
     switch ((s8)ITEM_STATE(item)) {
     case 0:
-        MENU_WORK->movieFrame = 0;
-        MENU_WORK->movieTicks = 0;
-        MENU_WORK->movieCueIndex = 0;
-        MENU_WORK->movieCueActive = FALSE;
+        menuWork->movieFrame = 0;
+        menuWork->movieTicks = 0;
+        menuWork->movieCueIndex = 0;
+        menuWork->movieCueActive = FALSE;
         saveMenuHeapMarks();
         work->decoder = _OSAllocFromHeap(0x20, 0x1C0);
         memset(work->decoder, 0, 0x1C0);
@@ -318,20 +314,20 @@ void challenge_playMovie2Task(void) {
             fn_800AD830(work->decoder);
             ITEM_STATE(item)++;
         } else {
-            MENU_WORK->movieTicks += 1;
+            menuWork->movieTicks += 1;
             fn_800AD070();
             if (fn_800AED24() == 1) {
-                MENU_WORK->movieFrame += 1;
-                if (MENU_WORK->movieFrame == CURRENT_MOVIE_CUE.startFrame && MENU_WORK->movieCueActive == FALSE &&
+                menuWork->movieFrame += 1;
+                if (menuWork->movieFrame == CURRENT_MOVIE_CUE.startFrame && menuWork->movieCueActive == FALSE &&
                     CURRENT_MOVIE_CUE.startFrame != -1) {
-                    *(s16 *)(WORK_BASE() + 0x774C) = CURRENT_MOVIE_CUE.value;
-                    MENU_WORK->movieCueActive = TRUE;
-                    *(u8 *)(UI_1A8234() + 0x264E) = TRUE;
-                } else if (MENU_WORK->movieFrame == CURRENT_MOVIE_CUE.endFrame && MENU_WORK->movieCueActive == TRUE &&
+                    menuWork->captionText = CURRENT_MOVIE_CUE.value;
+                    menuWork->movieCueActive = TRUE;
+                    SHOW_GROUP(OPENING_GROUP_TEXT_0) = TRUE;
+                } else if (menuWork->movieFrame == CURRENT_MOVIE_CUE.endFrame && menuWork->movieCueActive == TRUE &&
                            CURRENT_MOVIE_CUE.startFrame != -1) {
-                    *(u8 *)(UI_1A8234() + 0x2838) = TRUE;
-                    MENU_WORK->movieCueIndex += 1;
-                    MENU_WORK->movieCueActive = FALSE;
+                    HIDE_GROUP(OPENING_GROUP_TEXT_0) = TRUE;
+                    menuWork->movieCueIndex += 1;
+                    menuWork->movieCueActive = FALSE;
                 }
             }
             if (fn_800AD780(work->decoder)) {

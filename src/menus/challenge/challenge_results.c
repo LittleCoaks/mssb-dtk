@@ -6,16 +6,16 @@
 #include "main/challenge/challenge_progress.h"
 #include "static/UnknownHomes_Static.h"
 #include "menus/challenge/challenge_tables.h"
+#include "menus/challenge/challenge_work.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_results
 #include "header_rep_data.h"
 
-extern u8 *menuWork;
+extern ChallengeWork *menuWork;
 extern u8 *lbl_2_bss_1A823C;
 extern u8 *superstarFlagsPtr;
 extern ChallengeState *challengeState;
 extern u8 challengeCaptainCharIDs[];
 int rand(void);
-#define WORK_BASE() (menuWork + 0x190000)
 /* Byte at ChallengeState offset `off` + idx * 10 (a table of 10-byte records). */
 #define CHALLENGE_REC2(idx, off) (((u8 (*)[10])challengeState->_40EE)[idx][(off) - 0x40EE])
 /* Per-captain, per-difficulty "challenge cleared" bytes (4 per captain) behind superstarFlagsPtr. */
@@ -73,7 +73,7 @@ static inline void saveMissionProgress(void) {
 void challenge_prepareMinigame(void) {
     s32 pick;
 
-    *(s8 *)(WORK_BASE() + 0x7843) = -1;
+    menuWork->eventResult = CHALLENGE_RESULT_NONE;
 
     pick = fn_2_68690(0);
     challengeState->opponentCaptain = pick;
@@ -85,7 +85,7 @@ void challenge_prepareMinigame(void) {
 
 // .text:0x0004D378 size:0x304 mapped:0x8068C40C
 void challenge_prepareToyField(void) {
-    *(s8 *)(WORK_BASE() + 0x7843) = -1;
+    menuWork->eventResult = CHALLENGE_RESULT_NONE;
 
     challengeState->opponentCaptain = CHALLENGE_REC2(challengeState->_16C2, 0x40F3);
     challengeState->opponentCaptainCharID = challengeCaptainCharIDs[challengeState->opponentCaptain];
@@ -208,7 +208,7 @@ void challenge_setMinigameSettings(void) {
     g_d_GameSettings._36 = challenge->captainCharID;
     g_d_GameSettings.challengeDifficulty = challenge->difficulty;
     g_d_GameSettings.bJMatchRelated = challenge->_4416[2];
-    g_d_GameSettings._3A = *(u8 *)(WORK_BASE() + 0x78F1);
+    g_d_GameSettings._3A = menuWork->_1978F1;
 
     challenge_activateShopItems();
 }
@@ -331,7 +331,7 @@ void challenge_readEventResult(void) {
     u8 winner;
     GameInitVariables *settings = &g_d_GameSettings;
 
-    *(s8 *)(WORK_BASE() + 0x7843) = 1;
+    menuWork->eventResult = CHALLENGE_RESULT_LOSS;
     homeAway = settings->home_AwaySetting;
     winner = StatsScreenScores.winnerSlot;
     challengeState->_4416[2] = settings->bJMatchRelated;
@@ -347,106 +347,106 @@ void challenge_readEventResult(void) {
         result = 2;
     }
     kind = *(s16 *)(lbl_2_bss_1A823C + 0x30);
-    if (kind == 3) {
+    if (kind == CHALLENGE_SCENE_MATCH) {
         if (settings->_13 != 0) {
-            *(s8 *)(WORK_BASE() + 0x7843) = 1;
-            WORK_BASE()[0x785B] = 1;
-            WORK_BASE()[0x78F7] = 2;
+            menuWork->eventResult = CHALLENGE_RESULT_LOSS;
+            menuWork->resultKind = CHALLENGE_RESULT_KIND_MATCH_LOSS;
+            menuWork->growthKind = CHALLENGE_GROWTH_NONE;
             restoreScoutFlags();
             restoreMissionProgress();
         } else {
             if (result == 0) {
-                *(s8 *)(WORK_BASE() + 0x7843) = 0;
-                WORK_BASE()[0x785B] = 0;
-                WORK_BASE()[0x78F7] = 0;
+                menuWork->eventResult = CHALLENGE_RESULT_WIN;
+                menuWork->resultKind = CHALLENGE_RESULT_KIND_MATCH_WIN;
+                menuWork->growthKind = CHALLENGE_GROWTH_JOINED_AND_STARS;
             } else if (result == 1) {
-                *(s8 *)(WORK_BASE() + 0x7843) = 1;
-                WORK_BASE()[0x785B] = 1;
-                WORK_BASE()[0x78F7] = 0;
+                menuWork->eventResult = CHALLENGE_RESULT_LOSS;
+                menuWork->resultKind = CHALLENGE_RESULT_KIND_MATCH_LOSS;
+                menuWork->growthKind = CHALLENGE_GROWTH_JOINED_AND_STARS;
             } else {
-                *(s8 *)(WORK_BASE() + 0x7843) = 2;
-                WORK_BASE()[0x785B] = 2;
-                WORK_BASE()[0x78F7] = 0;
+                menuWork->eventResult = CHALLENGE_RESULT_DRAW;
+                menuWork->resultKind = CHALLENGE_RESULT_KIND_MATCH_DRAW;
+                menuWork->growthKind = CHALLENGE_GROWTH_JOINED_AND_STARS;
             }
             (*(u32 *)((u8 *)challengeState + 0x42EC))++;
         }
-    } else if (kind == 5) {
+    } else if (kind == CHALLENGE_SCENE_MINIGAME) {
         if (settings->_13 != 0) {
-            *(s8 *)(WORK_BASE() + 0x7843) = 1;
-            WORK_BASE()[0x785B] = 4;
+            menuWork->eventResult = CHALLENGE_RESULT_LOSS;
+            menuWork->resultKind = CHALLENGE_RESULT_KIND_MINIGAME_LOSS;
             restoreScoutFlags();
             restoreMissionProgress();
-            WORK_BASE()[0x78F7] = 2;
+            menuWork->growthKind = CHALLENGE_GROWTH_NONE;
         } else if (challengeState->_4420[0] == 0 || challengeState->_4420[0] == 3) {
             if (settings->_38 == 1) {
-                *(s8 *)(WORK_BASE() + 0x7843) = 0;
-                WORK_BASE()[0x785B] = 3;
-                WORK_BASE()[0x78F7] = 1;
+                menuWork->eventResult = CHALLENGE_RESULT_WIN;
+                menuWork->resultKind = CHALLENGE_RESULT_KIND_MINIGAME_WIN;
+                menuWork->growthKind = CHALLENGE_GROWTH_STARS;
             } else {
-                *(s8 *)(WORK_BASE() + 0x7843) = 1;
-                WORK_BASE()[0x785B] = 4;
-                WORK_BASE()[0x78F7] = 1;
+                menuWork->eventResult = CHALLENGE_RESULT_LOSS;
+                menuWork->resultKind = CHALLENGE_RESULT_KIND_MINIGAME_LOSS;
+                menuWork->growthKind = CHALLENGE_GROWTH_STARS;
             }
         } else {
             if (settings->_38 == 1) {
-                *(s8 *)(WORK_BASE() + 0x7843) = 0;
-                WORK_BASE()[0x785B] = 3;
-                WORK_BASE()[0x78F7] = 1;
+                menuWork->eventResult = CHALLENGE_RESULT_WIN;
+                menuWork->resultKind = CHALLENGE_RESULT_KIND_MINIGAME_WIN;
+                menuWork->growthKind = CHALLENGE_GROWTH_STARS;
             } else if (settings->_38 == 0) {
-                *(s8 *)(WORK_BASE() + 0x7843) = 2;
-                WORK_BASE()[0x785B] = 5;
-                WORK_BASE()[0x78F7] = 1;
+                menuWork->eventResult = CHALLENGE_RESULT_DRAW;
+                menuWork->resultKind = CHALLENGE_RESULT_KIND_MINIGAME_DRAW;
+                menuWork->growthKind = CHALLENGE_GROWTH_STARS;
             } else {
-                *(s8 *)(WORK_BASE() + 0x7843) = 1;
-                WORK_BASE()[0x785B] = 4;
-                WORK_BASE()[0x78F7] = 1;
+                menuWork->eventResult = CHALLENGE_RESULT_LOSS;
+                menuWork->resultKind = CHALLENGE_RESULT_KIND_MINIGAME_LOSS;
+                menuWork->growthKind = CHALLENGE_GROWTH_STARS;
             }
         }
-    } else if (kind == 4) {
+    } else if (kind == CHALLENGE_SCENE_BOWSERJR) {
         if (settings->_13 != 0) {
-            *(s8 *)(WORK_BASE() + 0x7843) = 1;
-            WORK_BASE()[0x785B] = 7;
+            menuWork->eventResult = CHALLENGE_RESULT_LOSS;
+            menuWork->resultKind = CHALLENGE_RESULT_KIND_BOWSERJR_LOSS;
             restoreScoutFlags();
             restoreMissionProgress();
-            WORK_BASE()[0x78F7] = 2;
+            menuWork->growthKind = CHALLENGE_GROWTH_NONE;
         } else {
             if (result == 0) {
-                *(s8 *)(WORK_BASE() + 0x7843) = 0;
-                WORK_BASE()[0x785B] = 6;
-                WORK_BASE()[0x78F7] = 0;
+                menuWork->eventResult = CHALLENGE_RESULT_WIN;
+                menuWork->resultKind = CHALLENGE_RESULT_KIND_BOWSERJR_WIN;
+                menuWork->growthKind = CHALLENGE_GROWTH_JOINED_AND_STARS;
             } else if (result == 1) {
-                *(s8 *)(WORK_BASE() + 0x7843) = 1;
-                WORK_BASE()[0x785B] = 7;
-                WORK_BASE()[0x78F7] = 1;
+                menuWork->eventResult = CHALLENGE_RESULT_LOSS;
+                menuWork->resultKind = CHALLENGE_RESULT_KIND_BOWSERJR_LOSS;
+                menuWork->growthKind = CHALLENGE_GROWTH_STARS;
             } else if (result == 2) {
-                *(s8 *)(WORK_BASE() + 0x7843) = 2;
-                WORK_BASE()[0x785B] = 8;
-                WORK_BASE()[0x78F7] = 1;
+                menuWork->eventResult = CHALLENGE_RESULT_DRAW;
+                menuWork->resultKind = CHALLENGE_RESULT_KIND_BOWSERJR_DRAW;
+                menuWork->growthKind = CHALLENGE_GROWTH_STARS;
             }
             (*(u32 *)((u8 *)challengeState + 0x42EC))++;
         }
     } else {
         if (settings->_13 != 0) {
-            *(s8 *)(WORK_BASE() + 0x7843) = 1;
-            WORK_BASE()[0x785B] = 10;
+            menuWork->eventResult = CHALLENGE_RESULT_LOSS;
+            menuWork->resultKind = CHALLENGE_RESULT_KIND_TOY_FIELD_LOSS;
             restoreScoutFlags();
             restoreMissionProgress();
-            WORK_BASE()[0x78F7] = 2;
+            menuWork->growthKind = CHALLENGE_GROWTH_NONE;
         } else if (settings->_38 == 1) {
-            *(s8 *)(WORK_BASE() + 0x7843) = 0;
-            WORK_BASE()[0x78F7] = 1;
-            WORK_BASE()[0x785B] = 9;
+            menuWork->eventResult = CHALLENGE_RESULT_WIN;
+            menuWork->growthKind = CHALLENGE_GROWTH_STARS;
+            menuWork->resultKind = CHALLENGE_RESULT_KIND_TOY_FIELD_WIN;
         } else if (settings->_38 == 0) {
-            *(s8 *)(WORK_BASE() + 0x7843) = 2;
-            WORK_BASE()[0x78F7] = 1;
-            WORK_BASE()[0x785B] = 11;
+            menuWork->eventResult = CHALLENGE_RESULT_DRAW;
+            menuWork->growthKind = CHALLENGE_GROWTH_STARS;
+            menuWork->resultKind = CHALLENGE_RESULT_KIND_TOY_FIELD_DRAW;
         } else {
-            *(s8 *)(WORK_BASE() + 0x7843) = 1;
-            WORK_BASE()[0x78F7] = 1;
-            WORK_BASE()[0x785B] = 10;
+            menuWork->eventResult = CHALLENGE_RESULT_LOSS;
+            menuWork->growthKind = CHALLENGE_GROWTH_STARS;
+            menuWork->resultKind = CHALLENGE_RESULT_KIND_TOY_FIELD_LOSS;
         }
     }
-    if (*(s8 *)(WORK_BASE() + 0x7843) == 1 || *(s8 *)(WORK_BASE() + 0x7843) == 2) {
+    if (menuWork->eventResult == CHALLENGE_RESULT_LOSS || menuWork->eventResult == CHALLENGE_RESULT_DRAW) {
         *((u8 *)challengeState + 0x44F6) = TRUE;
     }
 }
@@ -467,21 +467,21 @@ void challenge_applyBowserJrResult(void) {
     s32 delta;
 
     challenge_readEventResult();
-    if (*(s8 *)(WORK_BASE() + 0x7843) == 0) {
-        *(s16 *)(WORK_BASE() + 0x7778) = 0;
-        *(s16 *)(WORK_BASE() + 0x7798) = 0;
-    } else if (*(s8 *)(WORK_BASE() + 0x7843) == 1) {
+    if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
+        menuWork->coinDeltaBowserJrWin = 0;
+        menuWork->coinDeltaTotal = 0;
+    } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
         if (challengeState->_43BC == 1) {
             delta = -1;
         } else {
             delta = -challengeState->_43BC / 2;
         }
         adjustChallengeCoins(delta);
-        *(s16 *)(WORK_BASE() + 0x777A) = delta;
-        *(s16 *)(WORK_BASE() + 0x7798) = delta;
-    } else if (*(s8 *)(WORK_BASE() + 0x7843) == 2) {
-        *(s16 *)(WORK_BASE() + 0x7796) = 0;
-        *(s16 *)(WORK_BASE() + 0x7798) = 0;
+        menuWork->coinDeltaBowserJrLoss = delta;
+        menuWork->coinDeltaTotal = delta;
+    } else if (menuWork->eventResult == CHALLENGE_RESULT_DRAW) {
+        menuWork->coinDeltaDraw = 0;
+        menuWork->coinDeltaTotal = 0;
     }
 
     challenge_leftoverTeammatesJoinBowserJr();

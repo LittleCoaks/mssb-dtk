@@ -8,9 +8,10 @@
 #include "main/challenge/challenge_progress.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/file/assets.h"
+#include "menus/challenge/challenge_work.h"
 
 extern ChallengeState *challengeState;
-extern u8 *menuWork;
+extern ChallengeWork *menuWork;
 extern u8 *lbl_2_bss_1A823C;
 extern u8 challengeCaptainCharIDs[];
 
@@ -138,16 +139,6 @@ static inline s32 savedLineupCountOf(s32 charID) {
 
 #define STAR_SCRATCH_SENTINEL 0x2710
 
-// Character lists and (key, charID) sort pairs in the menus work area behind menuWork
-// (full byte offsets). The sort pairs start at 0x197450; entry 0 is the insertion sort's scratch slot.
-#define LIST_A(i) (((s16 *)menuWork)[0x1977A2 / 2 + (i)])
-#define LIST_B(i) (((s16 *)menuWork)[0x19780E / 2 + (i)])
-#define LIST_C(i) (((s16 *)menuWork)[0x197818 / 2 + (i)])
-#define PAIR_KEY(i) (((s32 *)menuWork)[0x197450 / 4 + 2 * (i)])
-#define PAIR_VALUE(i) (((s32 *)menuWork)[0x197454 / 4 + 2 * (i)])
-#define SORTED_KEY(i) (((s32 *)menuWork)[0x197458 / 4 + 2 * (i)]) /* PAIR_KEY(i + 1) */
-#define SORTED_VALUE(i) (((s32 *)menuWork)[0x19745C / 4 + 2 * (i)])
-
 int countCharacterStarMissions(int charIdx) {
     CharStaticIndex *cs = &characterStaticIndexes[charIdx];
     if (cs->hasOwnStarMissions == TRUE) {
@@ -180,13 +171,13 @@ void challenge_buildEndingTeamLists(void) {
     s32 appended;
     ChallengeTrackingStruct *character;
 
-    // List A: every candidate character, STAR_SCRATCH_SENTINEL for an empty slot.
+    // endingRecruits: every candidate character, STAR_SCRATCH_SENTINEL for an empty slot.
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        LIST_A(i) = STAR_SCRATCH_SENTINEL;
+        menuWork->endingRecruits[i] = STAR_SCRATCH_SENTINEL;
     }
     for (i = 0; i < 5; i++) {
-        LIST_B(i) = CHAR_ID_NONE;
-        LIST_C(i) = CHAR_ID_NONE;
+        menuWork->endingListB[i] = CHAR_ID_NONE;
+        menuWork->endingListC[i] = CHAR_ID_NONE;
     }
     // Recruited characters other than the captain's character.
     n = challenge_countRecruitedCharacters();
@@ -195,7 +186,7 @@ void challenge_buildEndingTeamLists(void) {
         character = &challengeState->characters[i];
         if ((s32)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED &&
             i != challengeCaptainCharIDs[challengeState->captain]) {
-            LIST_A(k) = i;
+            menuWork->endingRecruits[k] = i;
             k++;
         }
     }
@@ -206,64 +197,64 @@ void challenge_buildEndingTeamLists(void) {
             charID = challengeState->savedLineup[j].charID;
             character = &challengeState->characters[charID];
             if (character->variantClassification == CHARACTER_VARIANT_CLASSIFICATION_SECONDARY_VARIANT) {
-                LIST_A(k) = charID;
+                menuWork->endingRecruits[k] = charID;
                 k++;
                 appended++;
             }
         }
     }
-    // Entries whose scout flag record has _2 == 4 move to list C.
+    // Entries whose scout flag record has _2 == 4 move to endingListC.
     m = 0;
     for (i = 0; i < k; i++) {
-        if (LIST_A(i) != STAR_SCRATCH_SENTINEL && (s32)challengeState->characters[LIST_A(i)].scoutFlagPointer->_2 == 4) {
-            LIST_C(m) = LIST_A(i);
+        if (menuWork->endingRecruits[i] != STAR_SCRATCH_SENTINEL && (s32)challengeState->characters[menuWork->endingRecruits[i]].scoutFlagPointer->_2 == 4) {
+            menuWork->endingListC[m] = menuWork->endingRecruits[i];
             m++;
-            LIST_A(i) = STAR_SCRATCH_SENTINEL;
+            menuWork->endingRecruits[i] = STAR_SCRATCH_SENTINEL;
         }
     }
-    // With at least 10 recruits, entries whose record has _3 == 1 move to list B.
+    // With at least 10 recruits, entries whose record has _3 == 1 move to endingListB.
     if (n >= 10) {
         m = 0;
         for (i = 0; i < k; i++) {
-            if (LIST_A(i) != STAR_SCRATCH_SENTINEL && (s32)challengeState->characters[LIST_A(i)].scoutFlagPointer->_3 == 1) {
-                LIST_B(m) = LIST_A(i);
+            if (menuWork->endingRecruits[i] != STAR_SCRATCH_SENTINEL && (s32)challengeState->characters[menuWork->endingRecruits[i]].scoutFlagPointer->_3 == 1) {
+                menuWork->endingListB[m] = menuWork->endingRecruits[i];
                 m++;
-                LIST_A(i) = STAR_SCRATCH_SENTINEL;
+                menuWork->endingRecruits[i] = STAR_SCRATCH_SENTINEL;
             }
         }
     }
     // Sort pairs (scout _2, charID); slot 0 is the insertion sort's scratch slot.
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS + 1; i++) {
-        PAIR_KEY(i) = STAR_SCRATCH_SENTINEL;
-        PAIR_VALUE(i) = STAR_SCRATCH_SENTINEL;
+        menuWork->sortEntries[i].key = STAR_SCRATCH_SENTINEL;
+        menuWork->sortEntries[i].value = STAR_SCRATCH_SENTINEL;
     }
     for (i = 0; i < k + 1; i++) {
-        if (LIST_A(i) != STAR_SCRATCH_SENTINEL) {
-            SORTED_KEY(i) = (s8)challengeState->characters[LIST_A(i)].scoutFlagPointer->_2;
-            SORTED_VALUE(i) = LIST_A(i);
+        if (menuWork->endingRecruits[i] != STAR_SCRATCH_SENTINEL) {
+            menuWork->sortEntries[i + 1].key = (s8)challengeState->characters[menuWork->endingRecruits[i]].scoutFlagPointer->_2;
+            menuWork->sortEntries[i + 1].value = menuWork->endingRecruits[i];
         } else {
-            SORTED_KEY(i) = STAR_SCRATCH_SENTINEL;
-            SORTED_VALUE(i) = STAR_SCRATCH_SENTINEL;
+            menuWork->sortEntries[i + 1].key = STAR_SCRATCH_SENTINEL;
+            menuWork->sortEntries[i + 1].value = STAR_SCRATCH_SENTINEL;
         }
     }
-    sortEntriesByKey((SortEntry *)(menuWork + 0x197450));
+    sortEntriesByKey(menuWork->sortEntries);
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        LIST_A(i) = CHAR_ID_NONE;
+        menuWork->endingRecruits[i] = CHAR_ID_NONE;
     }
-    // List A = the sorted characters.
+    // endingRecruits = the sorted characters.
     k = 0;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        if (SORTED_VALUE(i) != STAR_SCRATCH_SENTINEL) {
-            LIST_A(k) = SORTED_VALUE(i);
+        if (menuWork->sortEntries[i + 1].value != STAR_SCRATCH_SENTINEL) {
+            menuWork->endingRecruits[k] = menuWork->sortEntries[i + 1].value;
             k++;
         }
     }
-    // Petey always takes slot 2 of list C.
+    // Petey always takes slot 2 of endingListC.
     for (i = 0; i < 5; i++) {
-        if (LIST_C(i) == CHAR_ID_PETEY) {
-            s16 tmp = LIST_C(2);
-            LIST_C(2) = LIST_C(i);
-            LIST_C(i) = tmp;
+        if (menuWork->endingListC[i] == CHAR_ID_PETEY) {
+            s16 tmp = menuWork->endingListC[2];
+            menuWork->endingListC[2] = menuWork->endingListC[i];
+            menuWork->endingListC[i] = tmp;
         }
     }
 }
@@ -282,7 +273,7 @@ void sortEntriesByKey(SortEntry *entries) {
     }
 }
 
-BOOL challenge_lineupHasToad(void) {
+BOOL challenge_lineupHasFiveToads(void) {
     s32 count = 0;
     s32 k;
     for (k = 0; k < (s32)ARRAY_COUNT(challengeState->savedLineup); k++) {
@@ -294,7 +285,7 @@ BOOL challenge_lineupHasToad(void) {
     return (count >= 5) ? TRUE : FALSE;
 }
 
-BOOL challenge_lineupHasMarioOrLuigi(void) {
+BOOL challenge_lineupHasMarioAndLuigi(void) {
     s32 k;
     s32 count = 0;
 
@@ -368,7 +359,7 @@ void challenge_checkShopPurchaseMissions(void) {
                     minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[0];
                     if (type != STAR_MISSION_TYPE_NONE &&
                         character->inGameMissionTracker[mission].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED &&
-                        type == STAR_MISSION_TYPE_UNK_59 && menuWork[0x1978F4] == TRUE &&
+                        type == STAR_MISSION_TYPE_UNK_59 && menuWork->boughtShopItem == TRUE &&
                         challengeState->difficulty >= minLevel) {
                         character->inGameMissionTracker[mission].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
                     }
@@ -376,7 +367,7 @@ void challenge_checkShopPurchaseMissions(void) {
             }
         }
     }
-    menuWork[0x1978F4] = FALSE;
+    menuWork->boughtShopItem = FALSE;
 }
 
 void challenge_checkClearMissions(void) {
@@ -427,7 +418,7 @@ void challenge_checkClearMissions(void) {
                         }
                         break;
                     case 62:
-                        if (challenge_lineupHasToad() == TRUE && challengeState->difficulty >= minLevel) {
+                        if (challenge_lineupHasFiveToads() == TRUE && challengeState->difficulty >= minLevel) {
                             character->inGameMissionTracker[mission].starMissionStatus =
                                 STAR_MISSION_TRACKING_COMPLETED_SAVED;
                         }
@@ -440,7 +431,7 @@ void challenge_checkClearMissions(void) {
                         }
                         break;
                     case 64:
-                        if (challenge_lineupHasMarioOrLuigi() == TRUE && challengeState->difficulty >= minLevel) {
+                        if (challenge_lineupHasMarioAndLuigi() == TRUE && challengeState->difficulty >= minLevel) {
                             character->inGameMissionTracker[mission].starMissionStatus =
                                 STAR_MISSION_TRACKING_COMPLETED_SAVED;
                         }
@@ -491,7 +482,7 @@ void challenge_checkEventResultMissions(void) {
                     if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 3) {
                         switch (type) {
                         case STAR_MISSION_TYPE_UNK_73:
-                            if ((s8)menuWork[0x197843] == 0 && challengeState->opponentCaptain == target &&
+                            if (menuWork->eventResult == CHALLENGE_RESULT_WIN && challengeState->opponentCaptain == target &&
                                 challengeState->difficulty >= minLevel) {
                                 count = 0;
                                 for (k = 0; k < (s32)ARRAY_COUNT(challengeState->savedLineup); k++) {
@@ -520,7 +511,7 @@ void challenge_checkEventResultMissions(void) {
                         }
                     } else if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 5) {
                         player = settings->_36;
-                        if (type == STAR_MISSION_TYPE_UNK_65 && (s8)menuWork[0x197843] == 0 && player == charID &&
+                        if (type == STAR_MISSION_TYPE_UNK_65 && menuWork->eventResult == CHALLENGE_RESULT_WIN && player == charID &&
                             challengeState->difficulty >= minLevel) {
                             if (!(character->_8 & (1 << challengeState->_4420[0]))) {
                                 character->_8 |= 1 << challengeState->_4420[0];
@@ -531,7 +522,7 @@ void challenge_checkEventResultMissions(void) {
                             }
                         }
                     } else if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 4) {
-                        if (type == STAR_MISSION_TYPE_UNK_72 && (s8)menuWork[0x197843] == 0 &&
+                        if (type == STAR_MISSION_TYPE_UNK_72 && menuWork->eventResult == CHALLENGE_RESULT_WIN &&
                             challengeState->difficulty >= minLevel &&
                             challenge_isCharRecruited(CHAR_ID_BOWSERJR) == FALSE) {
                             count = 0;

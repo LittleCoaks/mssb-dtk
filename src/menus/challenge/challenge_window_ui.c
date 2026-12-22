@@ -2,25 +2,16 @@
 #include "main/text/text.h"
 #include "game/challenge/challenge_state.h"
 #include "main/ui/File_0x80034e20.h"
+#include "menus/challenge/challenge_work.h"
 
 s16 fn_2_53BC8(void *arg0);
 void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
 void fn_80036134(void *scene, s32 a, s32 b, s32 c);
 
-extern u8 *menuWork;
+extern ChallengeWork *menuWork;
 extern ChallengeState *challengeState;
 extern s16 lbl_2_data_C8F8[];
 extern s16 lbl_2_data_C904[];
-
-#define WORK_BASE() (menuWork + 0x190000)
-
-static inline s16 workS16(s32 off) {
-    return *(s16 *)(WORK_BASE() + off);
-}
-
-static inline s16 workTableS16(s32 off, s32 index) {
-    return ((s16 *)(WORK_BASE() + off))[index];
-}
 
 static inline TextGraphicsObject *nodeOf(TextScene *scene, TextHandleRec *rec) {
     return graphicsRelatedArray[scene->firstHandle + rec->handle].object;
@@ -228,7 +219,7 @@ void menuMessage_updateNextPageArrow(TextScene *scene, TextHandleRec *rec) {
         rec->state = 0x25;
         break;
     case 0x25:
-        if (workTableS16(0x7298, rec->unkA) != 0) {
+        if (menuWork->nextPageArrowShown[rec->unkA] != 0) {
             nodeShow(nodeOf(scene, rec));
         } else {
             nodeHide(nodeOf(scene, rec));
@@ -293,8 +284,8 @@ void menuMessage_updatePortrait(TextScene *scene, TextHandleRec *rec) {
         break;
     case 2:
         if (rec->unkA == 0) {
-            if (workS16(0x72AA) != 0xA) {
-                load_Icon(scene, rec->handle, 1, 0x54, workS16(0x72AA));
+            if (menuWork->portrait != 0xA) {
+                load_Icon(scene, rec->handle, 1, 0x54, menuWork->portrait);
             }
         } else {
             load_Icon(scene, rec->handle, 1, 0x54, challengeState->captain);
@@ -341,11 +332,11 @@ void menuMessage_updateChoiceCursor(TextScene *scene, TextHandleRec *rec) {
     case 2:
         nodeShow(nodeOf(scene, rec));
         nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        fn_80036134(scene, 0x12, workS16(0x72B0), rec->handle);
+        fn_80036134(scene, 0x12, menuWork->choice, rec->handle);
         rec->state = 0x25;
         break;
     case 0x25:
-        fn_80036134(scene, 0x12, workS16(0x72B0), rec->handle);
+        fn_80036134(scene, 0x12, menuWork->choice, rec->handle);
         break;
     case 5:
         nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
@@ -371,11 +362,11 @@ void menuMessage_updateChoiceText(TextScene *scene, TextHandleRec *rec) {
     case 2:
         nodeShow(nodeOf(scene, rec));
         nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        fn_80036134(scene, 0x293, workS16(0x72B0) + 1, rec->handle);
+        fn_80036134(scene, 0x293, menuWork->choice + 1, rec->handle);
         rec->state = 0x25;
         break;
     case 0x25:
-        fn_80036134(scene, 0x293, workS16(0x72B0) + 1, rec->handle);
+        fn_80036134(scene, 0x293, menuWork->choice + 1, rec->handle);
         break;
     case 5:
         nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
@@ -401,14 +392,14 @@ void menuMessage_updateAccentKind3(TextScene *scene, TextHandleRec *rec) {
     case 1:
         break;
     case 2:
-        if (workTableS16(0x72AC, rec->unkA) == 3) {
+        if (menuWork->accentKind[rec->unkA] == 3) {
             nodeShow(nodeOf(scene, rec));
             nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
         }
         rec->state = 0x25;
         break;
     case 5:
-        if (workTableS16(0x72AC, rec->unkA) == 3) {
+        if (menuWork->accentKind[rec->unkA] == 3) {
             nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
         }
         rec->state = 6;

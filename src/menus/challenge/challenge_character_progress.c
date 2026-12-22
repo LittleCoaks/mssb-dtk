@@ -2,6 +2,7 @@
 #include "game/challenge/star_mission_data.h"
 #include "main/challenge/challenge_progress.h"
 #include "main/effects/dust.h"
+#include "menus/challenge/challenge_work.h"
 
 typedef struct ChallengeMapCaptain {
     u8 _0[3];
@@ -15,16 +16,9 @@ typedef enum MissionVisibilityMode {
     MISSION_VISIBILITY_CAPTAIN = 19,
 } MissionVisibilityMode;
 
-typedef struct NewStarMenu {
-    u8 _000000[0x197866];
-    /*0x197866*/ s8 count;
-    /*0x197867*/ s8 selected;
-    /*0x197868*/ E(s8, CHAR_ID) characters[NUM_CHOOSABLE_CHARACTERS];
-} NewStarMenu;
-
 extern ChallengeState *challengeState;
 extern u8 *superstarFlagsPtr;
-extern NewStarMenu *menuWork;
+extern ChallengeWork *menuWork;
 extern u8 challengeCaptainCharIDs[6];
 extern ParticleBurstParams *challengeParticleBurst;
 void *memcpy(void *dst, const void *src, u32 n);
@@ -329,14 +323,14 @@ void challenge_updateSuperstars(void) {
 // .text:0x00045354 size:0x194 mapped:0x806843E8
 void challenge_listNewSuperstars(void) {
     s32 i;
-    menuWork->count = 0;
+    menuWork->newSuperstarCount = 0;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        menuWork->characters[i] = CHAR_ID_NONE;
+        menuWork->newSuperstars[i] = CHAR_ID_NONE;
     }
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         if ((s8)challengeState->_4483[i] == TRUE) {
-            menuWork->characters[menuWork->count] = i;
-            menuWork->count++;
+            menuWork->newSuperstars[menuWork->newSuperstarCount] = i;
+            menuWork->newSuperstarCount++;
         }
     }
 }
@@ -358,8 +352,8 @@ void challenge_applyNewSuperstars(void) {
     s32 charID;
     s32 i;
     s32 n;
-    for (i = 0; i < menuWork->count; i++) {
-        charID = menuWork->characters[i];
+    for (i = 0; i < menuWork->newSuperstarCount; i++) {
+        charID = menuWork->newSuperstars[i];
         challengeState->charIsSuperstar[charID] = TRUE;
         for (n = 0; n < NUM_CHOOSABLE_CHARACTERS; n++) {
             s32 base = characterStaticIndexes[n].trackerIdx;

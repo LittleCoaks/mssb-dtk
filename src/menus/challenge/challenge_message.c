@@ -8,87 +8,14 @@
 #include "musyx/musyx.h"
 #include "menus/challenge/challenge_windows.h"
 #include "menus/challenge/rep_08E8.h"
-#include "menus/system/menu_work.h"
+#include "menus/challenge/challenge_work.h"
 #include "menus/challenge/challenge_save_select.h"
 #include "menus/challenge/challenge_tables.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_message
 #include "header_rep_data.h"
 
-typedef struct MenuScriptState {
-    /* 0x000000 */ u8 _000000[0x195424];
-    /* 0x195424 */ u32 memoryLow;
-    /* 0x195428 */ u32 memoryHigh;
-    /* 0x19542C */ u8 _19542C[0x1954AC - 0x19542C];
-    /* 0x1954AC */ u16 *_1954AC[2];
-    /* 0x1954B4 */ u8 _1954B4[0x196F1C - 0x1954B4];
-    /* 0x196F1C */ s32 *pc;
-    /* 0x196F20 */ s32 savedOpcode;
-    /* 0x196F24 */ s32 delay;
-    /* 0x196F28 */ s32 waitCounter;
-    /* 0x196F2C */ u8 _196F2C[0x196F30 - 0x196F2C];
-    /* 0x196F30 */ s32 _196F30;
-    /* 0x196F34 */ s32 _196F34;
-    /* 0x196F38 */ s32 variables[0x20];
-    /* 0x196FB8 */ s32 windowValues[2];
-    /* 0x196FC0 */ s16 activeWindow;
-    /* 0x196FC2 */ u8 _196FC2[0x196FCA - 0x196FC2];
-    /* 0x196FCA */ s16 _196FCA[2];
-    /* 0x196FCE */ u8 _196FCE[0x196FD2 - 0x196FCE];
-    /* 0x196FD2 */ s16 _196FD2;
-    /* 0x196FD4 */ s16 _196FD4;
-    /* 0x196FD6 */ s16 scriptID;
-    /* 0x196FD8 */ u8 _196FD8[0x196FE0 - 0x196FD8];
-    /* 0x196FE0 */ s16 _196FE0;
-    /* 0x196FE2 */ u8 _196FE2[0x196FE4 - 0x196FE2];
-    /* 0x196FE4 */ s16 _196FE4;
-    /* 0x196FE6 */ u8 _196FE6[0x196FE8 - 0x196FE6];
-    /* 0x196FE8 */ s16 _196FE8[0xA8];
-    /* 0x197138 */ u8 _197138[0x197294 - 0x197138];
-    /* 0x197294 */ s16 glyphCounts[2];
-    /* 0x197298 */ s16 _197298[2];
-    /* 0x19729C */ s16 enableWindow[2];
-    /* 0x1972A0 */ s16 textHandles[2];
-    /* 0x1972A4 */ s16 _1972A4[2];
-    /* 0x1972A8 */ u8 _1972A8[0x1972AA - 0x1972A8];
-    /* 0x1972AA */ s16 _1972AA;
-    /* 0x1972AC */ s16 _1972AC[2];
-    /* 0x1972B0 */ s16 choice;
-    /* 0x1972B2 */ s16 choosing;
-    /* 0x1972B4 */ s16 _1972B4;
-    /* 0x1972B6 */ u8 _1972B6;
-    /* 0x1972B7 */ u8 _1972B7;
-    /* 0x1972B8 */ u8 textBank;
-    /* 0x1972B9 */ u8 windowVisible[2];
-    /* 0x1972BB */ u8 _1972BB[0x1976DE - 0x1972BB];
-    /* 0x1976DE */ s16 _1976DE;
-    /* 0x1976E0 */ u8 _1976E0[0x1977A0 - 0x1976E0];
-    /* 0x1977A0 */ s16 cancelScriptID;
-    /* 0x1977A2 */ u8 _1977A2[0x19783F - 0x1977A2];
-    /* 0x19783F */ u8 forceExit;
-    /* 0x197840 */ u8 cancelled;
-    /* 0x197841 */ u8 _197841;
-    /* 0x197842 */ u8 canCancel;
-    /* 0x197843 */ s8 _197843;
-    /* 0x197844 */ u8 _197844[0x190000 + MENU_WORK_ACTIVE_PORT - 0x197844];
-    /* 0x197863 */ s8 activePort;
-} MenuScriptState;
-
-extern MenuScriptState *menuWork;
-#define SCRIPT menuWork
-
-extern struct {
-    /* 0x000000 */ u8 _000000[0x162658];
-    /* 0x162658 */ u8 _162658;
-    /* 0x162659 */ u8 _162659[0x162687 - 0x162659];
-    /* 0x162687 */ u8 windowActive[2];
-    /* 0x162689 */ u8 _162689;
-    /* 0x16268A */ u8 _16268A[0x162842 - 0x16268A];
-    /* 0x162842 */ u8 _162842;
-    /* 0x162843 */ u8 _162843[0x162871 - 0x162843];
-    /* 0x162871 */ u8 _162871;
-    /* 0x162872 */ u8 _162872;
-    /* 0x162873 */ u8 _162873;
-} *largeMenuTable;
+extern ChallengeWork *menuWork;
+extern LargeMenuTable *largeMenuTable;
 
 u16 menuMessageComposeBuffers[2][0x100];
 u16 menuMessageNumberBuffers[2][0x100];
@@ -7196,44 +7123,44 @@ static inline void backupMissionRecords(void) {
 }
 
 static inline void reloadMenuScript(void) {
-    memcpy(menuMessageScriptBuffer, menuMessageScriptTable[SCRIPT->scriptID], sizeof(menuMessageScriptBuffer));
-    SCRIPT->pc = menuMessageScriptBuffer;
+    memcpy(menuMessageScriptBuffer, menuMessageScriptTable[menuWork->messageScriptID], sizeof(menuMessageScriptBuffer));
+    menuWork->messagePc = menuMessageScriptBuffer;
 }
 
 static inline void cancelMenuScript(void) {
-    SCRIPT->cancelled = TRUE;
-    SCRIPT->scriptID = SCRIPT->cancelScriptID;
+    menuWork->messageCancelled = TRUE;
+    menuWork->messageScriptID = menuWork->cancelScriptID;
     reloadMenuScript();
 }
 
 static inline void waitMenuScript(s32 waitOpcode) {
-    SCRIPT->savedOpcode = SCRIPT->pc[0];
-    SCRIPT->pc[0] = waitOpcode;
+    menuWork->messageSavedOpcode = menuWork->messagePc[0];
+    menuWork->messagePc[0] = waitOpcode;
 }
 
-static inline void activateScriptScene(void) {
-    largeMenuTable->_162842 = TRUE;
-    largeMenuTable->_162871 = TRUE;
-    largeMenuTable->_162872 = TRUE;
+static inline void hideWindowTexts(void) {
+    HIDE_GROUP(MAP_GROUP_CHOICES) = TRUE;
+    HIDE_GROUP(MAP_GROUP_WINDOW_0_TEXT) = TRUE;
+    HIDE_GROUP(MAP_GROUP_WINDOW_1_TEXT) = TRUE;
 }
 
 static inline void openScriptWindow(s32 window, s32 value, s32 waitOpcode) {
-    SCRIPT->windowValues[window] = value;
+    menuWork->windowTextIDs[window] = value;
     if (window == 0) {
-        largeMenuTable->windowActive[0] = TRUE;
+        SHOW_GROUP(MAP_GROUP_WINDOW_0_TEXT) = TRUE;
     } else {
-        largeMenuTable->windowActive[1] = TRUE;
+        SHOW_GROUP(MAP_GROUP_WINDOW_1_TEXT) = TRUE;
     }
-    SCRIPT->_197298[window] = 0;
-    SCRIPT->activeWindow = window;
+    menuWork->nextPageArrowShown[window] = 0;
+    menuWork->activeWindow = window;
     waitMenuScript(waitOpcode);
 }
 
 void *memset(void *destination, s32 value, u32 size);
 
 void menuMessage_init(u8 arg0) {
-    memset((u8 *)SCRIPT + 0x19542C, 0, 0x1E90);
-    SCRIPT->textBank = arg0;
+    memset(menuWork->_19542C, 0, 0x1E90);
+    menuWork->textBank = arg0;
     fn_2_4906C();
 }
 
@@ -7241,10 +7168,10 @@ u32 menuMessage_getString(s32 idx, u16 mode) {
     TextBank *bank;
 
     if (mode == 0) {
-        bank = screenTextArray.textBanks[SCRIPT->textBank];
+        bank = screenTextArray.textBanks[menuWork->textBank];
         return (u32)bank->strings[idx];
     } else {
-        bank = screenTextArray.textBanks[SCRIPT->textBank];
+        bank = screenTextArray.textBanks[menuWork->textBank];
         return (u32)bank->strings[idx];
     }
 }
@@ -7330,11 +7257,11 @@ void fn_2_5135C(u8 *arg0, s32 idx) {
     }
     lbl_2_bss_55F0[idx] = lbl_2_data_1F3E0[idx];
     lbl_2_bss_55F8[idx] = lbl_2_data_1F3E8[idx];
-    lbl_2_bss_55E8[idx] = SCRIPT->_1954AC[idx];
+    lbl_2_bss_55E8[idx] = menuWork->_1954AC[idx];
 }
 
 void menuMessage_countGlyphs(s32 idx) {
-    u16 *p = SCRIPT->_1954AC[idx];
+    u16 *p = menuWork->_1954AC[idx];
     u16 c;
 
     for (;;) {
@@ -7349,9 +7276,9 @@ void menuMessage_countGlyphs(s32 idx) {
             case 5:
                 break;
             }
-            SCRIPT->glyphCounts[idx]++;
+            menuWork->glyphCounts[idx]++;
         } else {
-            SCRIPT->glyphCounts[idx]++;
+            menuWork->glyphCounts[idx]++;
         }
     }
 }
@@ -7369,16 +7296,16 @@ void fn_2_512B4(void) {
 void fn_2_51190(u32 arg0, u32 arg1) {
     s32 i;
 
-    SCRIPT->_196FE0 = 1;
-    SCRIPT->_196FE4 = 1;
+    menuWork->_196FE0 = 1;
+    menuWork->_196FE4 = 1;
     for (i = 0; i < 0xA8; i++) {
-        SCRIPT->_196FE8[i] = 0;
+        menuWork->_196FE8[i] = 0;
     }
-    SCRIPT->windowValues[0] = arg0;
-    SCRIPT->_196F30 = arg1;
-    SCRIPT->_196FCA[0] = 0;
-    SCRIPT->_197298[0] = 0;
-    SCRIPT->enableWindow[0] = 0;
+    menuWork->windowTextIDs[0] = arg0;
+    menuWork->_196F30 = arg1;
+    menuWork->_196FCA[0] = 0;
+    menuWork->nextPageArrowShown[0] = 0;
+    menuWork->enableWindow[0] = 0;
 }
 
 // .text:0x0005118C size:0x4
@@ -7391,8 +7318,8 @@ void menuMessage_clearComposeBuffers(void) {
 
     menuMessageComposeLengths[1] = 0;
     menuMessageComposeLengths[0] = 0;
-    SCRIPT->_196FCA[1] = 1;
-    SCRIPT->_196FCA[0] = 1;
+    menuWork->_196FCA[1] = 1;
+    menuWork->_196FCA[0] = 1;
     for (i = 0; i < 0x100; i++) {
         menuMessageComposeBuffers[0][i] = 0;
         menuMessageComposeBuffers[1][i] = 0;
@@ -7404,7 +7331,7 @@ void menuMessage_clearComposeBuffer(s32 idx) {
     s32 i;
 
     menuMessageComposeLengths[idx] = 0;
-    SCRIPT->_196FCA[idx] = 1;
+    menuWork->_196FCA[idx] = 1;
     for (i = 0; i < 0x100; i++) {
         menuMessageComposeBuffers[idx][i] = 0;
     }
@@ -7412,7 +7339,7 @@ void menuMessage_clearComposeBuffer(s32 idx) {
 
 // .text:0x00050F20 size:0xA8
 void menuMessage_appendString(s32 idx, s32 sel, u16 *p) {
-    u16 **table = screenTextArray.textBanks[SCRIPT->textBank]->strings;
+    u16 **table = screenTextArray.textBanks[menuWork->textBank]->strings;
     u16 c;
 
     if (menuMessageComposeLengths[idx] != 0) {
@@ -7441,7 +7368,7 @@ void menuMessage_clearNumberBuffer(s32 idx) {
 
 // .text:0x00050DB4 size:0xA8
 void menuMessage_appendToNumberBuffer(s32 idx, s32 sel, u16 *p) {
-    u16 **table = screenTextArray.textBanks[SCRIPT->textBank]->strings;
+    u16 **table = screenTextArray.textBanks[menuWork->textBank]->strings;
     u16 *src;
     u16 c;
 
@@ -7482,38 +7409,38 @@ void menuMessage_appendNumberBuffer(s32 idx) {
 void menuMessage_start(s16 arg0) {
     DrawingSceneStruct *task;
 
-    SCRIPT->scriptID = arg0;
-    SCRIPT->_196FCA[1] = 0;
-    SCRIPT->_196FCA[0] = 0;
-    SCRIPT->enableWindow[1] = 0;
-    SCRIPT->enableWindow[0] = 0;
+    menuWork->messageScriptID = arg0;
+    menuWork->_196FCA[1] = 0;
+    menuWork->_196FCA[0] = 0;
+    menuWork->enableWindow[1] = 0;
+    menuWork->enableWindow[0] = 0;
     task = insertSceneTask(menuMessage_runTask, 4);
-    *(s8 *)&task->unk_28 = 0;
+    ((ChallengeTask *)task)->phase = 0;
 }
 
 // .text:0x00050BF4 size:0xCC
 void menuMessage_reload(s16 arg0) {
-    SCRIPT->_196FD4 = 0;
-    SCRIPT->_196FD2 = 0;
-    SCRIPT->scriptID = arg0;
-    SCRIPT->_196FCA[1] = 0;
-    SCRIPT->_196FCA[0] = 0;
-    SCRIPT->enableWindow[1] = 0;
-    SCRIPT->enableWindow[0] = 0;
+    menuWork->_196FD4 = 0;
+    menuWork->_196FD2 = 0;
+    menuWork->messageScriptID = arg0;
+    menuWork->_196FCA[1] = 0;
+    menuWork->_196FCA[0] = 0;
+    menuWork->enableWindow[1] = 0;
+    menuWork->enableWindow[0] = 0;
     reloadMenuScript();
     menuMessage_step();
 }
 
 // .text:0x00050B0C size:0xE8
 void menuMessage_setScript(s16 arg0, s16 arg1) {
-    SCRIPT->_196FD4 = 0;
-    SCRIPT->_196FD2 = 0;
-    SCRIPT->scriptID = arg0;
-    SCRIPT->_196F30 = SCRIPT->_196F34 = arg1;
-    SCRIPT->_196FCA[1] = 0;
-    SCRIPT->_196FCA[0] = 0;
-    SCRIPT->enableWindow[1] = 0;
-    SCRIPT->enableWindow[0] = 0;
+    menuWork->_196FD4 = 0;
+    menuWork->_196FD2 = 0;
+    menuWork->messageScriptID = arg0;
+    menuWork->_196F30 = menuWork->_196F34 = arg1;
+    menuWork->_196FCA[1] = 0;
+    menuWork->_196FCA[0] = 0;
+    menuWork->enableWindow[1] = 0;
+    menuWork->enableWindow[0] = 0;
     reloadMenuScript();
     menuMessage_step();
 }
@@ -7523,12 +7450,12 @@ void menuMessage_runTask(void) {
     DrawingSceneStruct *task = currentDrawingItem;
     s16 result;
 
-    switch (*(s8 *)&task->unk_28) {
+    switch (((ChallengeTask *)task)->phase) {
     case 0:
-        SCRIPT->_196FD4 = 0;
-        SCRIPT->_196FD2 = 0;
+        menuWork->_196FD4 = 0;
+        menuWork->_196FD2 = 0;
         reloadMenuScript();
-        (*(s8 *)&task->unk_28)++;
+        (((ChallengeTask *)task)->phase)++;
     case 1:
         result = menuMessage_step();
         if (result != 0) {
@@ -7542,16 +7469,16 @@ void menuMessage_runTask(void) {
                 removeCurrentDrawingItem();
                 break;
             }
-            *(s8 *)&task->unk_28 = 0;
+            ((ChallengeTask *)task)->phase = 0;
         }
         break;
     case 2:
         break;
     }
-    if (SCRIPT->forceExit == 1) {
+    if (menuWork->skipEvent == 1) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        *(s8 *)&task->unk_28 = 0;
+        ((ChallengeTask *)task)->phase = 0;
     }
 }
 
@@ -7559,15 +7486,15 @@ void menuMessage_runTask(void) {
 void fn_2_50898(u32 arg0) {
     s32 i;
 
-    SCRIPT->windowValues[0] = arg0;
-    SCRIPT->_196FE0 = 1;
-    SCRIPT->_196FE4 = 1;
+    menuWork->windowTextIDs[0] = arg0;
+    menuWork->_196FE0 = 1;
+    menuWork->_196FE4 = 1;
     for (i = 0; i < 0xA8; i++) {
-        SCRIPT->_196FE8[i] = 0;
+        menuWork->_196FE8[i] = 0;
     }
-    SCRIPT->_196FD2 = 1;
-    SCRIPT->_196F30 = 1;
-    SCRIPT->_197298[0] = 0;
+    menuWork->_196FD2 = 1;
+    menuWork->_196F30 = 1;
+    menuWork->nextPageArrowShown[0] = 0;
 }
 
 // .text:0x0004EB9C size:0x1CFC mapped:0x8068DC30
@@ -7582,284 +7509,284 @@ s16 menuMessage_step(void) {
     s32 flags;
     u16 *text;
 
-    if (SCRIPT->delay != 0) {
-        SCRIPT->delay--;
+    if (menuWork->messageDelay != 0) {
+        menuWork->messageDelay--;
         return 0;
     }
-    textHandles[0] = SCRIPT->textHandles[0];
-    textHandles[1] = SCRIPT->textHandles[1];
+    textHandles[0] = menuWork->textHandles[0];
+    textHandles[1] = menuWork->textHandles[1];
     for (;;) {
-        switch (SCRIPT->pc[0]) {
+        switch (menuWork->messagePc[0]) {
         case MSG_OP_BEGIN:
-            SCRIPT->choice = 0;
-            SCRIPT->_197298[1] = 0;
-            SCRIPT->_197298[0] = 0;
-            SCRIPT->cancelScriptID = 0;
-            SCRIPT->cancelled = FALSE;
-            SCRIPT->pc++;
+            menuWork->choice = 0;
+            menuWork->nextPageArrowShown[1] = 0;
+            menuWork->nextPageArrowShown[0] = 0;
+            menuWork->cancelScriptID = 0;
+            menuWork->messageCancelled = FALSE;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_END:
-            SCRIPT->cancelled = FALSE;
+            menuWork->messageCancelled = FALSE;
             return 1;
         case MSG_OP_TEXT:
-            openScriptWindow(SCRIPT->pc[1], SCRIPT->pc[2], MSG_OP_WAIT_TYPING);
+            openScriptWindow(menuWork->messagePc[1], menuWork->messagePc[2], MSG_OP_WAIT_TYPING);
             break;
         case MSG_OP_TEXT_NO_BUTTON:
-            openScriptWindow(SCRIPT->pc[1], SCRIPT->pc[2], MSG_OP_WAIT_TEXT_NO_BUTTON);
+            openScriptWindow(menuWork->messagePc[1], menuWork->messagePc[2], MSG_OP_WAIT_TEXT_NO_BUTTON);
             break;
         case MSG_OP_SET_TEXT:
-            SCRIPT->windowValues[0] = SCRIPT->pc[1];
-            largeMenuTable->windowActive[0] = 1;
-            SCRIPT->_197298[0] = 0;
-            SCRIPT->pc += 2;
+            menuWork->windowTextIDs[0] = menuWork->messagePc[1];
+            SHOW_GROUP(MAP_GROUP_WINDOW_0_TEXT) = 1;
+            menuWork->nextPageArrowShown[0] = 0;
+            menuWork->messagePc += 2;
             continue;
         case MSG_OP_TEXT_NO_BUTTON_0:
             idx = 0;
-            SCRIPT->windowValues[idx] = SCRIPT->pc[1];
+            menuWork->windowTextIDs[idx] = menuWork->messagePc[1];
             if (idx == 0) {
-                largeMenuTable->windowActive[0] = TRUE;
+                SHOW_GROUP(MAP_GROUP_WINDOW_0_TEXT) = TRUE;
             } else {
-                largeMenuTable->windowActive[1] = TRUE;
+                SHOW_GROUP(MAP_GROUP_WINDOW_1_TEXT) = TRUE;
             }
-            SCRIPT->_197298[idx] = 0;
-            SCRIPT->activeWindow = idx;
+            menuWork->nextPageArrowShown[idx] = 0;
+            menuWork->activeWindow = idx;
             waitMenuScript(MSG_OP_WAIT_TEXT_NO_BUTTON_0);
             break;
         case MSG_OP_WAIT_TYPING:
-            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].unk34 == 1) {
-                SCRIPT->pc[0] = MSG_OP_WAIT_BUTTON;
-            } else if ((g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_START) && SCRIPT->canCancel == 1) {
+            if (screenTextArray.blocks[textHandles[menuWork->activeWindow]].unk34 == 1) {
+                menuWork->messagePc[0] = MSG_OP_WAIT_BUTTON;
+            } else if ((g_PadInput[menuWork->activePort].trg & PAD_BUTTON_START) && menuWork->messageCanCancel == 1) {
                 cancelMenuScript();
             }
             break;
         case MSG_OP_WAIT_TEXT_NO_BUTTON:
-            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].unk34 == 1) {
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
-                SCRIPT->pc += 3;
-            } else if ((g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_START) && SCRIPT->canCancel == 1) {
+            if (screenTextArray.blocks[textHandles[menuWork->activeWindow]].unk34 == 1) {
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
+                menuWork->messagePc += 3;
+            } else if ((g_PadInput[menuWork->activePort].trg & PAD_BUTTON_START) && menuWork->messageCanCancel == 1) {
                 cancelMenuScript();
             }
             break;
         case MSG_OP_WAIT_TEXT_NO_BUTTON_0:
-            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].unk34 == 1) {
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
-                SCRIPT->pc += 2;
-            } else if ((g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_START) && SCRIPT->canCancel == 1) {
+            if (screenTextArray.blocks[textHandles[menuWork->activeWindow]].unk34 == 1) {
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
+                menuWork->messagePc += 2;
+            } else if ((g_PadInput[menuWork->activePort].trg & PAD_BUTTON_START) && menuWork->messageCanCancel == 1) {
                 cancelMenuScript();
             }
             break;
         case MSG_OP_WAIT_BUTTON:
-            idx = SCRIPT->activeWindow;
-            SCRIPT->_197298[idx] = 1;
-            if (g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_A) {
-                SCRIPT->_196FCA[1] = 0;
-                SCRIPT->_196FCA[0] = 0;
-                SCRIPT->_197298[idx] = 0;
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
-                SCRIPT->pc += 3;
-            } else if ((g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_START) && SCRIPT->canCancel == 1) {
+            idx = menuWork->activeWindow;
+            menuWork->nextPageArrowShown[idx] = 1;
+            if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_A) {
+                menuWork->_196FCA[1] = 0;
+                menuWork->_196FCA[0] = 0;
+                menuWork->nextPageArrowShown[idx] = 0;
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
+                menuWork->messagePc += 3;
+            } else if ((g_PadInput[menuWork->activePort].trg & PAD_BUTTON_START) && menuWork->messageCanCancel == 1) {
                 cancelMenuScript();
             }
             break;
         case MSG_OP_CHOOSE_2:
-            SCRIPT->choosing = TRUE;
+            menuWork->choosing = TRUE;
             confirmed = FALSE;
-            if (g_PadInput[SCRIPT->activePort].rep & PAD_BUTTON_UP) {
-                SCRIPT->choice = (SCRIPT->choice + 1) % 2;
+            if (g_PadInput[menuWork->activePort].rep & PAD_BUTTON_UP) {
+                menuWork->choice = (menuWork->choice + 1) % 2;
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-            } else if (g_PadInput[SCRIPT->activePort].rep & PAD_BUTTON_DOWN) {
-                SCRIPT->choice = (SCRIPT->choice + 1) % 2;
+            } else if (g_PadInput[menuWork->activePort].rep & PAD_BUTTON_DOWN) {
+                menuWork->choice = (menuWork->choice + 1) % 2;
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
-            if (g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_A) {
+            if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_A) {
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                 confirmed = TRUE;
-            } else if (g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_B) {
-                if (SCRIPT->choice == 0) {
-                    SCRIPT->choice = 1;
+            } else if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_B) {
+                if (menuWork->choice == 0) {
+                    menuWork->choice = 1;
                 } else {
                     confirmed = TRUE;
                 }
                 sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
             }
             if (confirmed) {
-                SCRIPT->_196FCA[1] = 0;
-                SCRIPT->_196FCA[0] = 0;
-                SCRIPT->choosing = FALSE;
-                SCRIPT->pc++;
+                menuWork->_196FCA[1] = 0;
+                menuWork->_196FCA[0] = 0;
+                menuWork->choosing = FALSE;
+                menuWork->messagePc++;
             }
             break;
         case MSG_OP_CHOOSE_3:
-            SCRIPT->choosing = TRUE;
+            menuWork->choosing = TRUE;
             confirmed = FALSE;
-            if (g_PadInput[SCRIPT->activePort].rep & PAD_BUTTON_UP) {
-                SCRIPT->choice = (SCRIPT->choice + 2) % 3;
+            if (g_PadInput[menuWork->activePort].rep & PAD_BUTTON_UP) {
+                menuWork->choice = (menuWork->choice + 2) % 3;
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-            } else if (g_PadInput[SCRIPT->activePort].rep & PAD_BUTTON_DOWN) {
-                SCRIPT->choice = (SCRIPT->choice + 1) % 3;
+            } else if (g_PadInput[menuWork->activePort].rep & PAD_BUTTON_DOWN) {
+                menuWork->choice = (menuWork->choice + 1) % 3;
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
-            if (g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_A) {
+            if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_A) {
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                 confirmed = TRUE;
-            } else if (g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_B) {
-                if (SCRIPT->choice == 0 || SCRIPT->choice == 1) {
-                    SCRIPT->choice = 2;
+            } else if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_B) {
+                if (menuWork->choice == 0 || menuWork->choice == 1) {
+                    menuWork->choice = 2;
                 } else {
                     confirmed = TRUE;
                 }
                 sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
             }
             if (confirmed) {
-                SCRIPT->_196FCA[1] = 0;
-                SCRIPT->_196FCA[0] = 0;
-                SCRIPT->choosing = FALSE;
-                SCRIPT->pc++;
+                menuWork->_196FCA[1] = 0;
+                menuWork->_196FCA[0] = 0;
+                menuWork->choosing = FALSE;
+                menuWork->messagePc++;
             }
             break;
         case MSG_OP_WAIT:
-            SCRIPT->delay = SCRIPT->pc[1];
-            SCRIPT->pc += 2;
+            menuWork->messageDelay = menuWork->messagePc[1];
+            menuWork->messagePc += 2;
             break;
         case MSG_OP_WAIT_COUNTER:
-            if (SCRIPT->waitCounter-- == 0) {
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
+            if (menuWork->messageWaitCounter-- == 0) {
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
             }
             break;
         case MSG_OP_WAIT_TASK:
             if (task->state == 1) {
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
             }
             break;
         case MSG_OP_CLEAR_BUFFERS:
             menuMessage_clearComposeBuffers();
-            SCRIPT->pc++;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_CLEAR_BUFFER:
-            val = SCRIPT->pc[1];
+            val = menuWork->messagePc[1];
             menuMessage_clearComposeBuffer(val);
-            SCRIPT->pc += 2;
+            menuWork->messagePc += 2;
             continue;
         case MSG_OP_APPEND_STRING:
-            menuMessage_appendString(SCRIPT->pc[1], SCRIPT->pc[2], NULL);
-            SCRIPT->pc += 3;
+            menuMessage_appendString(menuWork->messagePc[1], menuWork->messagePc[2], NULL);
+            menuWork->messagePc += 3;
             continue;
         case MSG_OP_05:
-            SCRIPT->_196F30 = 1;
-            SCRIPT->pc++;
+            menuWork->_196F30 = 1;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_APPEND_STRING_VAR:
-            idx = SCRIPT->pc[1];
-            menuMessage_appendString(idx, SCRIPT->pc[2] + SCRIPT->variables[SCRIPT->pc[3]], NULL);
-            SCRIPT->pc += 4;
+            idx = menuWork->messagePc[1];
+            menuMessage_appendString(idx, menuWork->messagePc[2] + menuWork->messageVariables[menuWork->messagePc[3]], NULL);
+            menuWork->messagePc += 4;
             continue;
         case MSG_OP_APPEND_STRING_SUM:
-            menuMessage_appendString(SCRIPT->pc[1], SCRIPT->pc[2] + SCRIPT->pc[3], NULL);
-            SCRIPT->pc += 4;
+            menuMessage_appendString(menuWork->messagePc[1], menuWork->messagePc[2] + menuWork->messagePc[3], NULL);
+            menuWork->messagePc += 4;
             continue;
         case MSG_OP_NOP:
-            SCRIPT->pc += 4;
+            menuWork->messagePc += 4;
             continue;
         case MSG_OP_OPEN_WINDOWS:
             child = insertSceneTask(menuMessage_openWindowsTask, 2);
-            *(s8 *)&child->unk_28 = 0;
-            SCRIPT->enableWindow[0] = SCRIPT->pc[1];
-            SCRIPT->enableWindow[1] = SCRIPT->pc[2];
-            SCRIPT->_1972AA = SCRIPT->pc[3];
+            ((ChallengeTask *)child)->phase = 0;
+            menuWork->enableWindow[0] = menuWork->messagePc[1];
+            menuWork->enableWindow[1] = menuWork->messagePc[2];
+            menuWork->portrait = menuWork->messagePc[3];
             task->state = 0;
             waitMenuScript(MSG_OP_WAIT_OPEN);
             continue;
         case MSG_OP_WAIT_OPEN:
             if (task->state == 1) {
-                if (SCRIPT->enableWindow[0] == 1) {
-                    SCRIPT->windowVisible[0] = TRUE;
+                if (menuWork->enableWindow[0] == 1) {
+                    menuWork->windowVisible[0] = TRUE;
                 }
-                if (SCRIPT->enableWindow[1] == 1) {
-                    SCRIPT->windowVisible[1] = TRUE;
+                if (menuWork->enableWindow[1] == 1) {
+                    menuWork->windowVisible[1] = TRUE;
                 }
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
-                SCRIPT->pc += 4;
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
+                menuWork->messagePc += 4;
             }
             break;
         case MSG_OP_SHOW_ACCENT:
             child = insertSceneTask(menuMessage_showAccentsTask, 2);
-            *(s8 *)&child->unk_28 = 0;
-            ((s16 *)&child->unk_18)[1] = 0;
-            ((s16 *)&child->unk_18)[0] = 0;
-            if (SCRIPT->pc[1] == 0) {
-                SCRIPT->_1972A4[0] = 1;
-                SCRIPT->_1972AC[0] = SCRIPT->pc[2];
-                ((s16 *)&child->unk_18)[0] = 1;
-            } else if (SCRIPT->pc[1] == 1) {
-                SCRIPT->_1972A4[1] = 1;
-                SCRIPT->_1972AC[1] = SCRIPT->pc[2];
-                ((s16 *)&child->unk_18)[1] = 1;
+            ((ChallengeTask *)child)->phase = 0;
+            ((ChallengeTask *)child)->accentStart[1] = 0;
+            ((ChallengeTask *)child)->accentStart[0] = 0;
+            if (menuWork->messagePc[1] == 0) {
+                menuWork->accentShown[0] = 1;
+                menuWork->accentKind[0] = menuWork->messagePc[2];
+                ((ChallengeTask *)child)->accentStart[0] = 1;
+            } else if (menuWork->messagePc[1] == 1) {
+                menuWork->accentShown[1] = 1;
+                menuWork->accentKind[1] = menuWork->messagePc[2];
+                ((ChallengeTask *)child)->accentStart[1] = 1;
             }
             task->state = 0;
             waitMenuScript(MSG_OP_WAIT_ACCENT);
             continue;
         case MSG_OP_WAIT_ACCENT:
             if (task->state == 1) {
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
-                SCRIPT->pc += 3;
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
+                menuWork->messagePc += 3;
             }
             break;
         case MSG_OP_CLOSE_WINDOWS:
-            if (SCRIPT->enableWindow[0] == 1) {
-                SCRIPT->windowVisible[0] = FALSE;
+            if (menuWork->enableWindow[0] == 1) {
+                menuWork->windowVisible[0] = FALSE;
             }
-            if (SCRIPT->enableWindow[1] == 1) {
-                SCRIPT->windowVisible[1] = FALSE;
+            if (menuWork->enableWindow[1] == 1) {
+                menuWork->windowVisible[1] = FALSE;
             }
-            activateScriptScene();
+            hideWindowTexts();
             child = insertSceneTask(menuMessage_closeWindowsTask, 2);
-            *(s8 *)&child->unk_28 = 0;
+            ((ChallengeTask *)child)->phase = 0;
             task->state = 0;
             waitMenuScript(MSG_OP_WAIT_CLOSE);
             continue;
         case MSG_OP_WAIT_CLOSE:
             if (task->state == 1) {
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
-                SCRIPT->pc++;
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
+                menuWork->messagePc++;
             }
             break;
         case MSG_OP_SHOW_CHOICES:
-            largeMenuTable->_162658 = 1;
-            SCRIPT->pc++;
+            SHOW_GROUP(MAP_GROUP_CHOICES) = 1;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_HIDE_CHOICES:
-            largeMenuTable->_162842 = 1;
-            SCRIPT->pc++;
+            HIDE_GROUP(MAP_GROUP_CHOICES) = 1;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_SHOW_GROUP_63:
-            largeMenuTable->_162689 = 1;
-            SCRIPT->pc++;
+            SHOW_GROUP(MAP_GROUP_CHOICE_TEXT) = 1;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_HIDE_GROUP_63:
-            largeMenuTable->_162873 = 1;
-            SCRIPT->pc++;
+            HIDE_GROUP(MAP_GROUP_CHOICE_TEXT) = 1;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_RESTART:
             reloadMenuScript();
             break;
         case MSG_OP_JUMP:
-            SCRIPT->scriptID = SCRIPT->pc[1];
+            menuWork->messageScriptID = menuWork->messagePc[1];
             reloadMenuScript();
             break;
         case MSG_OP_JUMP_IF_FIRST:
-            if (SCRIPT->choice == 0) {
-                SCRIPT->scriptID = SCRIPT->pc[1];
+            if (menuWork->choice == 0) {
+                menuWork->messageScriptID = menuWork->messagePc[1];
                 reloadMenuScript();
             } else {
-                SCRIPT->pc += 2;
+                menuWork->messagePc += 2;
             }
             break;
         case MSG_OP_APPEND_NUMBER:
-            idx = SCRIPT->pc[1];
-            key = SCRIPT->pc[2];
-            flags = SCRIPT->pc[3];
+            idx = menuWork->messagePc[1];
+            key = menuWork->messagePc[2];
+            flags = menuWork->messagePc[3];
             menuMessage_clearNumberBuffer(idx);
-            val = SCRIPT->variables[key];
+            val = menuWork->messageVariables[key];
             text = _OSAllocFromHeap(0x10, 0xC);
             formatNumberGlyphs(text, val, flags, 4, 1);
             menuMessage_appendToNumberBuffer(idx, -1, text);
@@ -7867,141 +7794,141 @@ s16 menuMessage_step(void) {
             if (text != NULL) {
                 freeMemoryBlock(text);
             }
-            SCRIPT->pc += 4;
+            menuWork->messagePc += 4;
             continue;
         case MSG_OP_START_YES_NO:
-            SCRIPT->_1972B4 = SCRIPT->pc[1];
-            SCRIPT->_1972B6 = lbl_2_data_38CC[SCRIPT->_1972B4];
-            SCRIPT->_1972B7 = 0;
+            menuWork->yesNoStyle = menuWork->messagePc[1];
+            menuWork->yesNoKind = lbl_2_data_38CC[menuWork->yesNoStyle];
+            menuWork->yesNoFirstAnswer = 0;
             child = insertSceneTask(menuMessage_yesNoTask, 2);
-            *(s8 *)&child->unk_28 = 0;
+            ((ChallengeTask *)child)->phase = 0;
             task->state = 0;
-            SCRIPT->pc += 2;
+            menuWork->messagePc += 2;
             continue;
         case MSG_OP_WAIT_YES_NO:
             if (task->state != 0) {
-                SCRIPT->pc++;
+                menuWork->messagePc++;
             }
             break;
         case MSG_OP_BRANCH_YES_NO:
             if (task->state == 1) {
-                SCRIPT->scriptID = SCRIPT->pc[1];
+                menuWork->messageScriptID = menuWork->messagePc[1];
                 reloadMenuScript();
             } else if (task->state == 2 || task->state == 3) {
-                SCRIPT->scriptID = SCRIPT->pc[2];
+                menuWork->messageScriptID = menuWork->messagePc[2];
                 reloadMenuScript();
             }
             break;
         case MSG_OP_BRANCH_2:
-            if (SCRIPT->choice == 0) {
-                SCRIPT->scriptID = SCRIPT->pc[1];
+            if (menuWork->choice == 0) {
+                menuWork->messageScriptID = menuWork->messagePc[1];
                 reloadMenuScript();
             } else {
-                SCRIPT->scriptID = SCRIPT->pc[2];
+                menuWork->messageScriptID = menuWork->messagePc[2];
                 reloadMenuScript();
             }
             break;
         case MSG_OP_BRANCH_3:
-            if (SCRIPT->choice == 0) {
-                SCRIPT->scriptID = SCRIPT->pc[1];
+            if (menuWork->choice == 0) {
+                menuWork->messageScriptID = menuWork->messagePc[1];
                 reloadMenuScript();
-            } else if (SCRIPT->choice == 1) {
-                SCRIPT->scriptID = SCRIPT->pc[2];
+            } else if (menuWork->choice == 1) {
+                menuWork->messageScriptID = menuWork->messagePc[2];
                 reloadMenuScript();
             } else {
-                SCRIPT->scriptID = SCRIPT->pc[3];
+                menuWork->messageScriptID = menuWork->messagePc[3];
                 reloadMenuScript();
             }
             break;
         case MSG_OP_HIDE_ACCENT:
-            val = SCRIPT->pc[1];
+            val = menuWork->messagePc[1];
             child = insertSceneTask(menuMessage_hideAccentsTask, 2);
-            *(s8 *)&child->unk_28 = 0;
-            *(s16 *)((u8 *)child + 0x16) = val;
+            ((ChallengeTask *)child)->phase = 0;
+            ((ChallengeTask *)child)->arg = val;
             task->state = 0;
-            activateScriptScene();
+            hideWindowTexts();
             waitMenuScript(MSG_OP_WAIT_HIDE_ACCENT);
             continue;
         case MSG_OP_WAIT_HIDE_ACCENT:
             if (task->state == 1) {
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
-                SCRIPT->pc += 2;
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
+                menuWork->messagePc += 2;
             }
             break;
         case MSG_OP_HIDE_ACCENTS:
             child = insertSceneTask(menuMessage_hideAccentsTask, 2);
-            *(s8 *)&child->unk_28 = 0;
-            *(s16 *)((u8 *)child + 0x16) = 2;
+            ((ChallengeTask *)child)->phase = 0;
+            ((ChallengeTask *)child)->arg = 2;
             task->state = 0;
-            activateScriptScene();
+            hideWindowTexts();
             waitMenuScript(MSG_OP_WAIT_HIDE_ACCENTS);
             continue;
         case MSG_OP_WAIT_HIDE_ACCENTS:
             if (task->state == 1) {
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
-                SCRIPT->pc++;
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
+                menuWork->messagePc++;
             }
             break;
         case MSG_OP_HIDE_PORTRAIT:
             child = insertSceneTask(menuMessage_hidePortraitTask, 2);
-            *(s8 *)&child->unk_28 = 0;
-            *(s16 *)((u8 *)child + 0x16) = 0;
+            ((ChallengeTask *)child)->phase = 0;
+            ((ChallengeTask *)child)->arg = 0;
             task->state = 0;
-            activateScriptScene();
+            hideWindowTexts();
             waitMenuScript(MSG_OP_WAIT_HIDE_PORTRAIT);
             continue;
         case MSG_OP_WAIT_HIDE_PORTRAIT:
             if (task->state == 1) {
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
-                SCRIPT->pc++;
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
+                menuWork->messagePc++;
             }
             break;
         case MSG_OP_SHOW_PORTRAIT:
-            SCRIPT->_1972AA = SCRIPT->pc[1];
+            menuWork->portrait = menuWork->messagePc[1];
             child = insertSceneTask(menuMessage_showPortraitTask, 2);
-            *(s8 *)&child->unk_28 = 0;
-            *(s16 *)((u8 *)child + 0x16) = 0;
+            ((ChallengeTask *)child)->phase = 0;
+            ((ChallengeTask *)child)->arg = 0;
             task->state = 0;
-            activateScriptScene();
+            hideWindowTexts();
             waitMenuScript(MSG_OP_WAIT_SHOW_PORTRAIT);
             continue;
         case MSG_OP_WAIT_SHOW_PORTRAIT:
             if (task->state == 1) {
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
-                SCRIPT->pc += 2;
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
+                menuWork->messagePc += 2;
             }
             break;
         case MSG_OP_2E:
-            SCRIPT->_1976DE = 1;
-            SCRIPT->pc++;
+            menuWork->yesNoAnswer = 1;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_SET_CANCEL:
-            SCRIPT->canCancel = SCRIPT->pc[1];
-            if (SCRIPT->canCancel == 1) {
-                SCRIPT->cancelScriptID = SCRIPT->pc[2];
+            menuWork->messageCanCancel = menuWork->messagePc[1];
+            if (menuWork->messageCanCancel == 1) {
+                menuWork->cancelScriptID = menuWork->messagePc[2];
             }
-            SCRIPT->pc += 3;
+            menuWork->messagePc += 3;
             continue;
         case MSG_OP_SHOW_ARROW_0:
-            SCRIPT->_197298[0] = 1;
-            SCRIPT->pc++;
+            menuWork->nextPageArrowShown[0] = 1;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_HIDE_ARROW_0:
-            SCRIPT->_197298[0] = 0;
-            SCRIPT->pc++;
+            menuWork->nextPageArrowShown[0] = 0;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_SHOW_ARROW_1:
-            SCRIPT->_197298[1] = 1;
-            SCRIPT->pc++;
+            menuWork->nextPageArrowShown[1] = 1;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_SHOW_ARROW_1_2:
-            SCRIPT->_197298[1] = 1;
-            SCRIPT->pc++;
+            menuWork->nextPageArrowShown[1] = 1;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_HIDE_ARROWS:
-            SCRIPT->_197298[0] = 0;
-            SCRIPT->_197298[1] = 0;
-            SCRIPT->pc++;
+            menuWork->nextPageArrowShown[0] = 0;
+            menuWork->nextPageArrowShown[1] = 0;
+            menuWork->messagePc++;
             continue;
         }
         return 0;
@@ -8116,13 +8043,13 @@ void removeSceneElements(void *node) {
 
 // .text:0x0004E824 size:0x34 mapped:0x8068D8B8
 void saveMenuHeapMarks(void) {
-    SCRIPT->memoryLow = memoryUsedOrStorage[1];
-    SCRIPT->memoryHigh = memoryUsedOrStorage[2];
+    menuWork->memoryLow = memoryUsedOrStorage[1];
+    menuWork->memoryHigh = memoryUsedOrStorage[2];
 }
 
 // .text:0x0004E7EC size:0x38 mapped:0x8068D880
 void restoreMenuHeapMarks(void) {
-    setMemoryStackRange(SCRIPT->memoryLow, SCRIPT->memoryHigh);
+    setMemoryStackRange(menuWork->memoryLow, menuWork->memoryHigh);
 }
 
 // .text:0x0004E7A4 size:0x48 mapped:0x8068D838
@@ -8133,7 +8060,7 @@ void fn_2_4E7A4(void) {
 // .text:0x0004E1C0 size:0x5E4 mapped:0x8068D254
 void challenge_prepareCaptainMatch(void) {
     if (((ChallengeState *)challengeState)->_44EF == 0) {
-        SCRIPT->_197843 = -1;
+        menuWork->eventResult = CHALLENGE_RESULT_NONE;
         ((ChallengeState *)challengeState)->opponentCaptain =
             challengeState[((ChallengeState *)challengeState)->_16C2 * 10 + 0x40F3];
         ((ChallengeState *)challengeState)->opponentCaptainCharID =
@@ -8143,7 +8070,7 @@ void challenge_prepareCaptainMatch(void) {
         backupScoutFlags();
         backupMissionRecords();
     } else {
-        SCRIPT->_197843 = -1;
+        menuWork->eventResult = CHALLENGE_RESULT_NONE;
         ((ChallengeState *)challengeState)->opponentCaptain = CHALLENGE_CAPTAIN_MARIO;
         ((ChallengeState *)challengeState)->opponentCaptainCharID = CHAR_ID_MARIO;
         challenge_buildRecruitMask();
@@ -8155,7 +8082,7 @@ void challenge_prepareCaptainMatch(void) {
 
 // .text:0x0004DEE8 size:0x2D8 mapped:0x8068CF7C
 void challenge_prepareBowserJrMatch(void) {
-    SCRIPT->_197843 = -1;
+    menuWork->eventResult = CHALLENGE_RESULT_NONE;
     ((ChallengeState *)challengeState)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
     ((ChallengeState *)challengeState)->opponentCaptainCharID = CHAR_ID_BOWSERJR;
     challengeState[0x444A] = 0;
@@ -8165,7 +8092,7 @@ void challenge_prepareBowserJrMatch(void) {
 
 // .text:0x0004DC24 size:0x2C4 mapped:0x8068CCB8
 void fn_2_4DC24(void) {
-    SCRIPT->_197843 = -1;
+    menuWork->eventResult = CHALLENGE_RESULT_NONE;
     ((ChallengeState *)challengeState)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
     backupScoutFlags();
     backupMissionRecords();
@@ -8173,7 +8100,7 @@ void fn_2_4DC24(void) {
 
 // .text:0x0004D960 size:0x2C4 mapped:0x8068C9F4
 void fn_2_4D960(void) {
-    SCRIPT->_197843 = -1;
+    menuWork->eventResult = CHALLENGE_RESULT_NONE;
     ((ChallengeState *)challengeState)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
     backupScoutFlags();
     backupMissionRecords();
