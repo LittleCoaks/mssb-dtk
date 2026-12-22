@@ -11,6 +11,9 @@
 #include "Dolphin/stl.h"
 #include "Dolphin/rand.h"
 #include "C3/control.h"
+#include "Dolphin/OS/OSCache.h"
+#include "C3/actor.h"
+#include "C3/skinning.h"
 #include "static/UnknownHomes_Static.h"
 #include "C3/actor/actorAnim.h"
 #include "main/graphics/camera_projection.h"
@@ -26,75 +29,25 @@
 #include "main/model/File_0x800bd478.h"
 #include "HugeAnimStruct.h"
 
-// A display-list colour attribute: `formatBits >> 4` is the GXCompType colour format.
-typedef struct _ToyColorAttr {
-    /*0x00*/ void* data;
-    /*0x04*/ u8 _04[2];
-    /*0x06*/ u8 formatBits;
-} ToyColorAttr;
-
-typedef struct _ToyColorRef {
-    /*0x00*/ u8 _00[4];
-    /*0x04*/ ToyColorAttr* attr;
-} ToyColorRef;
-
+// What TextureData::texturePalette points at in the panel model.
 typedef struct _ToyTevSetting {
     /*0x00*/ u8 _00[0xA0];
     /*0xA0*/ s16 mode;
 } ToyTevSetting;
 
-typedef struct _ToyDisplayState {
-    /*0x00*/ u8 _00[0xC];
-    /*0x0C*/ ToyTevSetting* tev;
-} ToyDisplayState;
+#define TOY_DISPLAY_TEV 3 // DisplayStateList id of a TEV setup entry
 
-typedef struct _ToyDisplayKind {
-    /*0x00*/ u8 _00[0x20];
-    /*0x20*/ u8 type;
-} ToyDisplayKind;
-
-typedef struct _ToyDisplayRef {
-    /*0x00*/ u8 _00[4];
-    /*0x04*/ ToyDisplayKind* kind;
-} ToyDisplayRef;
-
-#define TOY_DISPLAY_TEV 3
-
-typedef struct _ToyDisplayObj {
-    /*0x00*/ u8 _00[4];
-    /*0x04*/ ToyColorAttr* color;
-    /*0x08*/ ToyDisplayState* state;
-    /*0x0C*/ u8 _0C[4];
-    /*0x10*/ ToyDisplayRef* ref;
-    /*0x14*/ u8 _14[4];
-    /*0x18*/ Mtx mtx;
-} ToyDisplayObj;
-
-typedef struct _ToyActorNode {
-    /*0x00*/ u8 _00[0x14];
-    /*0x14*/ ToyDisplayObj* dispObj;
-    /*0x18*/ ToyDisplayObj* altDispObj;
-    /*0x1C*/ Control ctrl;
-    /*0x..*/ u8 _pad[0xEC - 0x1C - sizeof(Control)];
-    /*0xEC*/ MtxPtr worldMtx;
-} ToyActorNode;
-
-typedef struct _ToyActorRoot {
-    /*0x00*/ u8 _00[6];
-    /*0x06*/ u16 nodeCount;
-    /*0x08*/ u8 _08[0x10];
-    /*0x18*/ ToyActorNode** nodes;
-    /*0x1C*/ u8 _1C[0x98 - 0x1C];
-    /*0x98*/ u8 drawFlags;
-} ToyActorRoot;
-
-// An ACT actor as the stadium objects hold it (compare ACTActor).
-typedef struct _ToyModel {
-    /*0x00*/ ToyActorRoot* root;
-    /*0x04*/ u8 _04[0xC];
-    /*0x10*/ u8 ctrl[0x44];
-    /*0x54*/ f32 animSpeed;
-} ToyModel;
+// Kinds of Toy Field object (ToyFieldObj.type).
+typedef enum _TOY_TYPE {
+    TOY_TYPE_GROUND = 0, // 0-7: ground panels, one per result
+    TOY_TYPE_WALL = 8,   // 8-15: wall panels, in the same order
+    TOY_TYPE_PROP = 16,  // 16-22: the pop-up behind each wall panel
+    TOY_TYPE_WALL_LIGHTS = 23,
+    TOY_TYPE_BASE_LIGHTS = 24,
+    TOY_TYPE_ANIM_60_TO_420 = 25,
+    TOY_TYPE_ANIM_20_TO_340 = 26,
+    TOY_TYPE_END = 27,
+} TOY_TYPE;
 
 typedef struct _ToyPlacement {
     /*0x00*/ Vec pos;
@@ -114,14 +67,13 @@ typedef struct _ToyHomeType {
 
 #define TOY_LAYOUT_SLOTS 16
 #define TOY_WALL_SLOTS 8
-#define TOY_OBJ_END 0x1B
 
 // Toy Field view of a stadiumObjectCollision.objects[] entry.
 typedef struct _ToyFieldObj {
     /*0x00*/ u8 _00[0x74];
-    /*0x74*/ ToyModel* model;
+    /*0x74*/ ActorObjectEntry* model;
     /*0x78*/ u8 _78[0x9C - 0x78];
-    /*0x9C*/ ToyModel* extraModel;
+    /*0x9C*/ ActorObjectEntry* extraModel;
     /*0xA0*/ s32 _A0;
     /*0xA4*/ u8 color[4];
     /*0xA8*/ u8* colorTo;
@@ -137,16 +89,14 @@ typedef struct _ToyFieldObj {
     /*0xC4*/ u8 prop;
 } ToyFieldObj;
 
-#define TOY_TYPE_WALL 8
 #define TOY_ANIM_TABLE (hugeAnimStruct.actorTables[3])
-#define TOY_PROP_SLOT 16
-#define TOY_PROP_COUNT 7
+#define TOY_PROP_COUNT 7 // also the number of wall panels
 
 #define TOY_MODELS (TOY_ANIM_TABLE->entries)
 
 /* C3 defines this returning int (act.c); the game REL was built against a
  * prototype returning u8, which sta_c6 toyField_updatePanelMatrices needs to match. */
-u8 fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
+u8 fn_800B3C04(s32 slot, StadiumModelNode* bone, Mtx camera);
 extern void fn_800BDA24(void* arg);
 extern void attachShadowDisplayObjects(void* actor, void* file);
 extern u8 lbl_80366158[0x30];
@@ -376,8 +326,8 @@ void loadToyField(void** files) {
     animateBallRelated(TOY_ANIM_TABLE, 14, 14, files[ids[15]], 0, 0);
     animateBallRelated(TOY_ANIM_TABLE, 15, 15, files[ids[16]], 0, 0);
     for (i = 0; i < TOY_PROP_COUNT; i++) {
-        animateBallRelated(TOY_ANIM_TABLE, TOY_PROP_SLOT + i, TOY_PROP_SLOT + i, files[ids[i + 17]], 0, 0);
-        actorSetAnimBank((ACTActor*)&TOY_MODELS[TOY_PROP_SLOT + i], (u32)files[ids[i + 17] + 2]);
+        animateBallRelated(TOY_ANIM_TABLE, TOY_TYPE_PROP + i, TOY_TYPE_PROP + i, files[ids[i + 17]], 0, 0);
+        actorSetAnimBank((ACTActor*)&TOY_MODELS[TOY_TYPE_PROP + i], (u32)files[ids[i + 17] + 2]);
     }
     animateBallRelated(TOY_ANIM_TABLE, 23, 23, files[ids[24]], 0, 0);
     animateBallRelated(TOY_ANIM_TABLE, 24, 24, files[ids[25]], 0, 0);
@@ -461,20 +411,20 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
     }
 
     for (i = 0; i < TOY_LAYOUT_SLOTS - 1; i++) {
-        if (toyPlacements[i].type == TOY_OBJ_END) {
+        if (toyPlacements[i].type == TOY_TYPE_END) {
             done = TRUE;
         }
         if (done) {
             for (; i < TOY_LAYOUT_SLOTS; i++) {
                 memset(&toyPlacements[i], 0, sizeof(ToyPlacement));
-                toyPlacements[i].type = TOY_OBJ_END;
+                toyPlacements[i].type = TOY_TYPE_END;
                 toyPlacements[i].group = 10;
             }
             break;
         }
         entry->slot = i;
         entry->type = toyPlacements[i].type;
-        entry->extraModel = (ToyModel*)&TOY_MODELS[23];
+        entry->extraModel = &TOY_MODELS[23];
         obj->model = (StadiumModel*)&TOY_MODELS[entry->type];
         obj->triangles = files[ids[entry->type + 31]];
         obj->isVisible = 1;
@@ -500,13 +450,13 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
     done = FALSE;
     firstWallPanelObj = count;
     for (i = 0; i < TOY_PROP_COUNT; i++) {
-        if (wallPanelTypes[i].type == TOY_OBJ_END) {
+        if (wallPanelTypes[i].type == TOY_TYPE_END) {
             done = TRUE;
         }
         if (done) {
             for (; i < TOY_WALL_SLOTS; i++) {
                 memset(&wallPanelTypes[i], 0, sizeof(ToyWallPanelType));
-                wallPanelTypes[i].type = TOY_OBJ_END;
+                wallPanelTypes[i].type = TOY_TYPE_END;
                 wallPanelTypes[i].group = 10;
             }
             break;
@@ -515,7 +465,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
         entry->type = wallPanelTypes[i].type;
         entry->wallIndex = i;
         entry->prop = TOY_PROP_COUNT - 1 - i;
-        entry->extraModel = (ToyModel*)&TOY_MODELS[24];
+        entry->extraModel = &TOY_MODELS[24];
         obj->model = (StadiumModel*)&TOY_MODELS[entry->type];
         obj->triangles = files[ids[entry->type + 31]];
         obj->isVisible = 1;
@@ -543,20 +493,20 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
         u32 slot;
         u32 state;
 
-        for (slot = count, state = TOY_PROP_SLOT, model = 0; state < TOY_PROP_SLOT + TOY_PROP_COUNT;
+        for (slot = count, state = TOY_TYPE_PROP, model = 0; state < TOY_TYPE_PROP + TOY_PROP_COUNT;
              state++, slot++, model++) {
             entry->slot = slot;
             entry->type = state;
-            entry->extraModel = (ToyModel*)&TOY_MODELS[25];
-            obj->model = (StadiumModel*)&TOY_MODELS[TOY_PROP_SLOT + model];
+            entry->extraModel = &TOY_MODELS[25];
+            obj->model = (StadiumModel*)&TOY_MODELS[TOY_TYPE_PROP + model];
             obj->triangles = NULL;
             obj->isVisible = 1;
             obj->hasCollision = 1;
             ((Control*)obj)->type = 0;
-            CTRLSetTranslation((Control*)obj, propPositions[entry->type - TOY_PROP_SLOT].x,
-                               propPositions[entry->type - TOY_PROP_SLOT].y,
-                               propPositions[entry->type - TOY_PROP_SLOT].z);
-            CTRLSetRotation((Control*)obj, 0.0f, propAngles[entry->type - TOY_PROP_SLOT], 0.0f);
+            CTRLSetTranslation((Control*)obj, propPositions[entry->type - TOY_TYPE_PROP].x,
+                               propPositions[entry->type - TOY_TYPE_PROP].y,
+                               propPositions[entry->type - TOY_TYPE_PROP].z);
+            CTRLSetRotation((Control*)obj, 0.0f, propAngles[entry->type - TOY_TYPE_PROP], 0.0f);
             obj->fadeByDepth = 1;
             obj->alpha = 0xFF;
             obj->effect = NULL;
@@ -570,7 +520,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
     }
 
     ((ToyFieldObj*)&obj[0])->slot = count;
-    ((ToyFieldObj*)&obj[0])->type = 0x17;
+    ((ToyFieldObj*)&obj[0])->type = TOY_TYPE_WALL_LIGHTS;
     obj[0].model = (StadiumModel*)&TOY_MODELS[26];
     obj[0].triangles = NULL;
     obj[0].isVisible = 1;
@@ -586,7 +536,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
     toyField_setObjectCallbacks(&obj[0]);
 
     ((ToyFieldObj*)&obj[1])->slot = count + 1;
-    ((ToyFieldObj*)&obj[1])->type = 0x18;
+    ((ToyFieldObj*)&obj[1])->type = TOY_TYPE_BASE_LIGHTS;
     obj[1].model = (StadiumModel*)&TOY_MODELS[27];
     obj[1].triangles = NULL;
     obj[1].isVisible = 1;
@@ -603,7 +553,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
     toyField_setObjectCallbacks((StadiumObject*)entry);
 
     ((ToyFieldObj*)&obj[2])->slot = count + 2;
-    ((ToyFieldObj*)&obj[2])->type = 0x1A;
+    ((ToyFieldObj*)&obj[2])->type = TOY_TYPE_ANIM_20_TO_340;
     obj[2].model = (StadiumModel*)&TOY_MODELS[28];
     obj[2].triangles = NULL;
     obj[2].isVisible = 1;
@@ -620,7 +570,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
     toyField_setObjectCallbacks((StadiumObject*)entry);
 
     ((ToyFieldObj*)&obj[3])->slot = count + 3;
-    ((ToyFieldObj*)&obj[3])->type = 0x19;
+    ((ToyFieldObj*)&obj[3])->type = TOY_TYPE_ANIM_60_TO_420;
     obj[3].model = (StadiumModel*)&TOY_MODELS[29];
     obj[3].triangles = NULL;
     obj[3].isVisible = 1;
@@ -641,7 +591,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
     entry = (ToyFieldObj*)obj;
     if ((u32)stadiumObjectCollision.objectCount > i) {
         for (; i < (u32)stadiumObjectCollision.objectCount; i++) {
-            entry->type = TOY_OBJ_END;
+            entry->type = TOY_TYPE_END;
             obj->model = NULL;
             obj->triangles = NULL;
             obj->callback = NULL;
@@ -663,10 +613,10 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
     if (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE) {
         for (i = 0; i < TOY_PROP_COUNT; i++) {
             wallPanelHit[i] = 0;
-            actor = &TOY_MODELS[i + TOY_PROP_SLOT];
+            actor = &TOY_MODELS[i + TOY_TYPE_PROP];
             toyActSetFrame(actor, 20.0f);
-            setActorAnimFrame(TOY_MODELS[i + TOY_PROP_SLOT].actor, TOY_MODELS[i + TOY_PROP_SLOT].frame);
-            AnimateActorBones(TOY_MODELS[i + TOY_PROP_SLOT].actor);
+            setActorAnimFrame(TOY_MODELS[i + TOY_TYPE_PROP].actor, TOY_MODELS[i + TOY_TYPE_PROP].frame);
+            AnimateActorBones(TOY_MODELS[i + TOY_TYPE_PROP].actor);
         }
     }
     return TRUE;
@@ -709,18 +659,18 @@ void toyField_setObjectCallbacks(StadiumObject* obj) {
         obj->callback = (void (*)(StadiumObject*))toyField_updateProp;
         obj->preDraw = toyField_drawPropOverlay;
         break;
-    case 23:
+    case TOY_TYPE_WALL_LIGHTS:
         obj->preDraw = (void (*)(StadiumObject*))toyField_hideUnhitPanelLightNodes;
         obj->postDraw = (void (*)(StadiumObject*))toyField_restorePanelLightNodes;
         break;
-    case 24:
+    case TOY_TYPE_BASE_LIGHTS:
         obj->preDraw = (void (*)(StadiumObject*))toyField_hideEmptyBaseNodes;
         obj->postDraw = (void (*)(StadiumObject*))toyField_restoreBaseNodes;
         break;
-    case 26:
+    case TOY_TYPE_ANIM_20_TO_340:
         obj->callback = (void (*)(StadiumObject*))toyField_loopAnim20To340;
         break;
-    case 25:
+    case TOY_TYPE_ANIM_60_TO_420:
         obj->callback = (void (*)(StadiumObject*))toyField_loopAnim60To420;
         break;
     }
@@ -751,6 +701,8 @@ void toyField_buildBoundingBoxes(void) {
         off = stadiumObjectCollision.boxObjectStarts[count] =
             stadiumObjectCollision.boxObjectStarts[count - 1] + stadiumObjectCollision.boxObjectCounts[count - 1];
         initBoundingBoxLimits();
+        // Leftover controller checks: holding Y or X on pad 1 skips groups.
+        // BUG: j is not set yet when the X check reads it for the first group.
         if ((g_PadInput[0].hold & PAD_BUTTON_Y) && group != 0) {
             continue;
         }
@@ -785,6 +737,7 @@ void toyField_buildBoundingBoxes(void) {
             stadiumObjectCollision.boxObjectStarts[count - 1] + stadiumObjectCollision.boxObjectCounts[count - 1];
         initBoundingBoxLimits();
         for (j = 0; j < TOY_PROP_COUNT; j++) {
+            // BUG: tests the ground layout, not wallPanelTypes. Both hold group 1 here.
             if (toyPlacements[j].group != group) {
                 continue;
             }
@@ -817,7 +770,7 @@ TriangleGroup* toyField_getHazardTriangles(int idx, Mtx m) {
 
     ctrl.type = 0;
     obj = (ToyFieldObj*)&stadiumObjectCollision.objects[idx];
-    if (obj->type <= 7) {
+    if (obj->type <= TOY_TYPE_WALL - 1) {
         CTRLSetTranslation(&ctrl, toyPlacements[idx].pos.x, -0.04f, toyPlacements[idx].pos.z);
         CTRLSetRotation(&ctrl, 0.0f, toyPlacements[idx].rotY, 0.0f);
     } else {
@@ -936,7 +889,7 @@ void toyField_drawPanel(StadiumObject* object) {
     toyField_setPanelTevMode(obj);
     if (obj->extraModel != NULL) {
         sknRelated(obj->extraModel, getCameraByMode(returnsCurrentMode())->view);
-        obj->extraModel->root->nodes[2]->dispObj = obj->extraModel->root->nodes[2]->altDispObj;
+        obj->extraModel->actor->boneArray[2]->dispObj = obj->extraModel->actor->boneArray[2]->unk18;
     }
 }
 
@@ -959,9 +912,9 @@ void toyField_drawPanel_unused(StadiumObject* object) {
 
 // .text:0x000E698C size:0xBC mapped:0x80725A20
 void toyField_updateProp(ToyFieldObj* obj) {
-    void* actor = obj->model->root;
-    f32 frame = ACTGetAnimTime(obj->model->root);
-    u8 prop = obj->type - TOY_PROP_SLOT;
+    void* actor = obj->model->actor;
+    f32 frame = ACTGetAnimTime(obj->model->actor);
+    u8 prop = obj->type - TOY_TYPE_PROP;
 
     if (!wallPanelHit[prop]) {
         setActorAnimFrame(actor, 0.0f);
@@ -975,18 +928,18 @@ void toyField_updateProp(ToyFieldObj* obj) {
 // .text:0x000E68A8 size:0xE4 mapped:0x8072593C
 void toyField_drawPropOverlay(StadiumObject* object) {
     ToyFieldObj* obj = (ToyFieldObj*)object;
-    ToyActorRoot* extraRoot = obj->extraModel->root;
-    f32 frame = ACTGetAnimTime(obj->model->root) - obj->model->animSpeed;
+    Actor* extraRoot = obj->extraModel->actor;
+    f32 frame = ACTGetAnimTime(obj->model->actor) - obj->model->speed;
 
     if (frame < 0.0f) {
         frame = 0.0f;
     }
     if (obj->extraModel != NULL) {
-        memcpy(obj->extraModel->ctrl, obj, sizeof(obj->extraModel->ctrl));
+        memcpy(&obj->extraModel->control, obj, sizeof(obj->extraModel->control));
         setActorAnimFrame(extraRoot, frame);
         fn_800BDA24(obj->extraModel);
-        obj->extraModel->root->drawFlags =
-            fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->root, returnFloatFromModeIndex(returnsCurrentMode())->view);
+        obj->extraModel->actor->unk98 =
+            fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->actor, returnFloatFromModeIndex(returnsCurrentMode())->view);
         sknRelated(obj->extraModel, getCameraByMode(returnsCurrentMode())->view);
     }
 }
@@ -998,76 +951,76 @@ void toyField_resetHitPanels(void) {
 
     for (i = 0; i < TOY_PROP_COUNT; i++) {
         wallPanelHit[i] = 0;
-        actor = TOY_MODELS[TOY_PROP_SLOT + i].actor;
-        toyActSetFrame(&TOY_MODELS[TOY_PROP_SLOT + i], 20.0f);
-        setActorAnimFrame(actor, TOY_MODELS[TOY_PROP_SLOT + i].frame);
+        actor = TOY_MODELS[TOY_TYPE_PROP + i].actor;
+        toyActSetFrame(&TOY_MODELS[TOY_TYPE_PROP + i], 20.0f);
+        setActorAnimFrame(actor, TOY_MODELS[TOY_TYPE_PROP + i].frame);
         AnimateActorBones(actor);
     }
 }
 
 // .text:0x000E6798 size:0x5C mapped:0x8072582C
 void toyField_hideUnhitPanelLightNodes(ToyFieldObj* obj) {
-    ToyActorRoot* root = obj->model->root;
+    Actor* root = obj->model->actor;
     int i;
 
-    for (i = 0; i < 7; i++) {
+    for (i = 0; i < TOY_PROP_COUNT; i++) {
         if (wallPanelHit[i]) {
-            root->nodes[i]->dispObj = root->nodes[i]->altDispObj;
+            root->boneArray[i]->dispObj = root->boneArray[i]->unk18;
         } else {
-            root->nodes[i]->dispObj = NULL;
+            root->boneArray[i]->dispObj = NULL;
         }
     }
 }
 
 // .text:0x000E671C size:0x7C mapped:0x807257B0
 void toyField_restorePanelLightNodes(ToyFieldObj* obj) {
-    ToyActorRoot* root = obj->model->root;
+    Actor* root = obj->model->actor;
     int i;
 
-    for (i = 0; i < 7; i++) {
-        root->nodes[i]->dispObj = root->nodes[i]->altDispObj;
+    for (i = 0; i < TOY_PROP_COUNT; i++) {
+        root->boneArray[i]->dispObj = root->boneArray[i]->unk18;
     }
 }
 
 // .text:0x000E6684 size:0x98 mapped:0x80725718
 void toyField_hideEmptyBaseNodes(ToyFieldObj* obj) {
-    ToyActorNode* node;
+    sBone* bone;
     int i;
 
     for (i = 0; i < 3; i++) {
-        node = obj->model->root->nodes[i];
+        bone = obj->model->actor->boneArray[i];
         if (baseOccupied[i + 1]) {
-            node->dispObj = node->altDispObj;
+            bone->dispObj = bone->unk18;
         } else {
-            node->dispObj = NULL;
+            bone->dispObj = NULL;
         }
     }
 }
 
 // .text:0x000E6638 size:0x4C mapped:0x807256CC
 void toyField_restoreBaseNodes(ToyFieldObj* obj) {
-    obj->model->root->nodes[0]->dispObj = obj->model->root->nodes[0]->altDispObj;
-    obj->model->root->nodes[1]->dispObj = obj->model->root->nodes[1]->altDispObj;
-    obj->model->root->nodes[2]->dispObj = obj->model->root->nodes[2]->altDispObj;
+    obj->model->actor->boneArray[0]->dispObj = obj->model->actor->boneArray[0]->unk18;
+    obj->model->actor->boneArray[1]->dispObj = obj->model->actor->boneArray[1]->unk18;
+    obj->model->actor->boneArray[2]->dispObj = obj->model->actor->boneArray[2]->unk18;
 }
 
 // .text:0x000E6578 size:0xC0 mapped:0x8072560C
 void toyField_setPanelTevMode(ToyFieldObj* obj) {
-    ToyDisplayObj* disp;
-    ToyDisplayState* state;
+    struct DODisplayObj* disp;
+    TextureData* textures;
 
     if (obj->extraModel != NULL) {
-        disp = obj->extraModel->root->nodes[1]->dispObj;
-        state = disp->state;
-        if (disp->ref->kind->type != TOY_DISPLAY_TEV) {
+        disp = obj->extraModel->actor->boneArray[1]->dispObj;
+        textures = disp->textureData;
+        if (disp->displayData->displayStateList[2].id != TOY_DISPLAY_TEV) {
             OSPanic("sta_c6.c", 0x713, "参照するディスプレイステートがTEV設定部分じゃないです\n");
         }
         if (obj->type == 2) {
-            state->tev->mode = 1;
+            ((ToyTevSetting*)textures->texturePalette)->mode = 1;
         } else if (obj->type == 10) {
-            state->tev->mode = 0;
+            ((ToyTevSetting*)textures->texturePalette)->mode = 0;
         } else {
-            state->tev->mode = 4;
+            ((ToyTevSetting*)textures->texturePalette)->mode = 4;
         }
     }
 }
@@ -1108,12 +1061,12 @@ void toyField_pickOtherColor(ToyFieldObj* obj) {
 
 // .text:0x000E5FEC size:0x424 mapped:0x80725080
 void toyField_writePanelColors(ToyFieldObj* obj) {
-    ToyColorAttr* attr;
+    ColorData* colors;
     void* dst;
 
-    attr = obj->extraModel->root->nodes[1]->dispObj->color;
-    dst = attr->data;
-    switch ((u8)(attr->formatBits >> 4)) {
+    colors = obj->extraModel->actor->boneArray[1]->dispObj->colorData;
+    dst = colors->colorArray;
+    switch ((u8)(colors->quantizeInfo >> 4)) {
     case GX_RGB565:
         *(u16*)dst = ((u16)(obj->color[0] >> 3) & 0x1F) << 11;
         *(u16*)dst |= ((u16)(obj->color[1] >> 2) & 0x3F) << 5;
@@ -1139,6 +1092,7 @@ void toyField_writePanelColors(ToyFieldObj* obj) {
         DCStoreRange(dst, 3);
         break;
     case GX_RGBA6:
+        // BUG: = where |= is needed, so only the last component is kept.
         *(u32*)dst = (obj->color[0] & 0xFC) << 24;
         *(u32*)dst = (obj->color[1] & 0xFC) << 18;
         *(u32*)dst = (obj->color[2] & 0xFC) << 12;
@@ -1148,16 +1102,16 @@ void toyField_writePanelColors(ToyFieldObj* obj) {
     }
     if (panelMarkersEnabled) {
         if (obj->showMarker) {
-            obj->extraModel->root->nodes[2]->dispObj = obj->extraModel->root->nodes[2]->altDispObj;
+            obj->extraModel->actor->boneArray[2]->dispObj = obj->extraModel->actor->boneArray[2]->unk18;
         } else {
-            obj->extraModel->root->nodes[2]->dispObj = NULL;
+            obj->extraModel->actor->boneArray[2]->dispObj = NULL;
         }
     } else {
-        obj->extraModel->root->nodes[2]->dispObj = NULL;
+        obj->extraModel->actor->boneArray[2]->dispObj = NULL;
     }
-    attr = obj->model->root->nodes[0]->dispObj->color;
-    dst = attr->data;
-    switch ((u8)(attr->formatBits >> 4)) {
+    colors = obj->model->actor->boneArray[0]->dispObj->colorData;
+    dst = colors->colorArray;
+    switch ((u8)(colors->quantizeInfo >> 4)) {
     case GX_RGB565:
         *(u16*)dst = ((u16)(obj->bodyColor[0] >> 3) & 0x1F) << 11;
         *(u16*)dst |= ((u16)(obj->bodyColor[1] >> 2) & 0x3F) << 5;
@@ -1183,6 +1137,7 @@ void toyField_writePanelColors(ToyFieldObj* obj) {
         DCStoreRange(dst, 3);
         break;
     case GX_RGBA6:
+        // BUG: = where |= is needed, so only the last component is kept.
         *(u32*)dst = (obj->bodyColor[0] & 0xFC) << 24;
         *(u32*)dst = (obj->bodyColor[1] & 0xFC) << 18;
         *(u32*)dst = (obj->bodyColor[2] & 0xFC) << 12;
@@ -1239,8 +1194,8 @@ void toyField_unpackColor(u8* out, u8 formatBits, void* src) {
 }
 
 // .text:0x000E5E14 size:0x5C mapped:0x80724EA8
-int toyField_getColorSize(ToyColorRef* ref) {
-    switch ((u8)(ref->attr->formatBits >> 4)) {
+int toyField_getColorSize(struct DODisplayObj* dispObj) {
+    switch ((u8)(dispObj->colorData->quantizeInfo >> 4)) {
     case GX_RGB565:
     case GX_RGBA4:
         return 2;
@@ -1274,7 +1229,7 @@ void toyField_blendPanelColor(ToyFieldObj* obj, f32 t) {
 void toyField_updatePanelMatrices(ToyFieldObj* obj) {
     Control ctrl;
     Mtx base;
-    ToyActorNode* node;
+    sBone* bone;
     int i;
 
     PSMTXIdentity(base);
@@ -1289,46 +1244,46 @@ void toyField_updatePanelMatrices(ToyFieldObj* obj) {
         CTRLSetRotation(&ctrl, 0.0f, wallPanelAngles[obj->wallIndex], 0.0f);
     }
     CTRLBuildMatrix(&ctrl, base);
-    for (i = 0; i < obj->model->root->nodeCount; i++) {
-        node = obj->model->root->nodes[i];
-        CTRLBuildMatrix(&node->ctrl, node->worldMtx);
-        PSMTXConcat(base, node->worldMtx, node->worldMtx);
-        PSMTXCopy(node->worldMtx, node->dispObj->mtx);
+    for (i = 0; i < obj->model->actor->totalBones; i++) {
+        bone = obj->model->actor->boneArray[i];
+        CTRLBuildMatrix(&bone->orientationCtrl, bone->forwardMtx);
+        PSMTXConcat(base, bone->forwardMtx, bone->forwardMtx);
+        PSMTXCopy(bone->forwardMtx, bone->dispObj->worldMatrix);
     }
     if (obj->extraModel != NULL) {
-        for (i = 0; i < obj->extraModel->root->nodeCount; i++) {
-            node = obj->extraModel->root->nodes[i];
-            CTRLBuildMatrix(&node->ctrl, node->worldMtx);
-            PSMTXConcat(base, node->worldMtx, node->worldMtx);
-            if (node->dispObj != NULL) {
-                PSMTXCopy(node->worldMtx, node->dispObj->mtx);
+        for (i = 0; i < obj->extraModel->actor->totalBones; i++) {
+            bone = obj->extraModel->actor->boneArray[i];
+            CTRLBuildMatrix(&bone->orientationCtrl, bone->forwardMtx);
+            PSMTXConcat(base, bone->forwardMtx, bone->forwardMtx);
+            if (bone->dispObj != NULL) {
+                PSMTXCopy(bone->forwardMtx, bone->dispObj->worldMatrix);
             }
         }
-        obj->extraModel->root->drawFlags =
-            fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->root, returnFloatFromModeIndex(returnsCurrentMode())->view);
+        obj->extraModel->actor->unk98 =
+            fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->actor, returnFloatFromModeIndex(returnsCurrentMode())->view);
     }
-    obj->model->root->drawFlags =
-        fn_800B3C04(0, (StadiumModelNode*)obj->model->root, returnFloatFromModeIndex(returnsCurrentMode())->view);
+    obj->model->actor->unk98 =
+        fn_800B3C04(0, (StadiumModelNode*)obj->model->actor, returnFloatFromModeIndex(returnsCurrentMode())->view);
 }
 
 // .text:0x000E5A1C size:0x68 mapped:0x80724AB0
 void toyField_loopAnim60To420(StadiumObject* obj) {
-    ACTActor* act = ((ACTActor*)obj->model)->actor;
+    Actor* actor = ((ActorObjectEntry*)obj->model)->actor;
 
-    if (1.0f + ACTGetAnimTime(act) > 420.0f) {
-        setActorAnimFrame(act, 60.0f);
+    if (1.0f + ACTGetAnimTime(actor) > 420.0f) {
+        setActorAnimFrame(actor, 60.0f);
     }
-    AnimateActorBones(act);
+    AnimateActorBones(actor);
 }
 
 // .text:0x000E59B4 size:0x68 mapped:0x80724A48
 void toyField_loopAnim20To340(StadiumObject* obj) {
-    ACTActor* act = ((ACTActor*)obj->model)->actor;
+    Actor* actor = ((ActorObjectEntry*)obj->model)->actor;
 
-    if (1.0f + ACTGetAnimTime(act) > 340.0f) {
-        setActorAnimFrame(act, 20.0f);
+    if (1.0f + ACTGetAnimTime(actor) > 340.0f) {
+        setActorAnimFrame(actor, 20.0f);
     }
-    AnimateActorBones(act);
+    AnimateActorBones(actor);
 }
 
 // .text:0x000E5924 size:0x90 mapped:0x807249B8
