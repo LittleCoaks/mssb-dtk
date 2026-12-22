@@ -653,11 +653,11 @@ void ballSpinSetting(void) {
                 BALL_SPIN.pitch = 0;
                 BALL_SPIN.yaw = 0;
             } else if (g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_YOSHI || g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_BIRDO) {
-                BALL_SPIN.pitch = -(g_Ball.ballTravelAngle - 0x400);
+                BALL_SPIN.pitch = -(g_Ball.ballTravelAngle - ANGLE4K(90));
                 BALL_SPIN.roll = 0;
                 BALL_SPIN.yaw += (s16)(200.0f * g_Ball.ballVelocity);
             } else if (g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_BOWSER || g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_BOWSERJR) {
-                BALL_SPIN.pitch = normalizeAngle(0xC00 - g_Ball.Hit_HorizontalAngle);
+                BALL_SPIN.pitch = normalizeAngle(ANGLE4K(270) - g_Ball.Hit_HorizontalAngle);
                 BALL_SPIN.yaw = 0;
                 BALL_SPIN.roll = 0;
             } else if (g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_DK || g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_DIDDY) {
@@ -674,7 +674,7 @@ void ballSpinSetting(void) {
                 BALL_SPIN.roll = 0;
             } else {
                 BALL_SPIN.roll = 0;
-                BALL_SPIN.pitch = 0x800 - g_Ball.ballTravelAngle;
+                BALL_SPIN.pitch = ANGLE4K(180) - g_Ball.ballTravelAngle;
                 if (g_Ball.AtBat_ContactResult == 0) {
                     BALL_SPIN.yaw += (s16)(400.0f * g_Ball.ballVelocity);
                 } else if (g_Ball.ballState == BALL_STATE_THROWN && !g_Ball.thrownBallHasHitGround) {

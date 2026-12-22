@@ -25,7 +25,7 @@ void categorizeBallTrajectory(void) {
             return;
         }
 
-        if (g_Ball.ballAngleFromHome < 0x400 - stadiumHitAngleCFOffsets[g_d_GameSettings.StadiumID]) {
+        if (g_Ball.ballAngleFromHome < ANGLE4K(90) - stadiumHitAngleCFOffsets[g_d_GameSettings.StadiumID]) {
             if (g_Ball.homeRunClassification == 1) {
                 storedInningInfo.situation = 3;
                 return;
@@ -37,7 +37,7 @@ void categorizeBallTrajectory(void) {
             storedInningInfo.situation = 11;
             return;
         }
-        if (g_Ball.ballAngleFromHome > stadiumHitAngleCFOffsets[g_d_GameSettings.StadiumID] + 0x400) {
+        if (g_Ball.ballAngleFromHome > stadiumHitAngleCFOffsets[g_d_GameSettings.StadiumID] + ANGLE4K(90)) {
             if (g_Ball.homeRunClassification == 1) {
                 storedInningInfo.situation = 1;
                 return;

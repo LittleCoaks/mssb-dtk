@@ -18,7 +18,7 @@ int outfieldWallProximityZone(f32 dist, sAng angle) {
         return 0;
     }
 
-    diff = 0x200 - __abs(angle - 0x400);
+    diff = ANGLE4K(45) - __abs(angle - ANGLE4K(90));
     scaled = 0.06 * diff;
 
     if (63.0f + scaled < dist) {

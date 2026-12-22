@@ -704,7 +704,7 @@ void estimateWhereBallWillHitWall(BOOL useBallPitcherStart) {
             }
         }
 
-        if (g_Ball.Hit_HorizontalAngle >= 0x200 && g_Ball.Hit_HorizontalAngle <= 0x600
+        if (g_Ball.Hit_HorizontalAngle >= ANGLE4K(45) && g_Ball.Hit_HorizontalAngle <= ANGLE4K(135)
             && g_Ball.hitStadiumObjectInd == 0) {
             if (((20.0f + g_Ball.wallAndBallIntersectionDistFromHome
                       < g_Ball.physicsSubstruct.hitLandingSpotDistFromHome
@@ -1115,8 +1115,8 @@ void classifyHit(void) {
 
     g_Ball.hitTrajectory = HIT_TRAJECTORY_LINE_DRIVE;
     if (g_Ball.Hit_HorizontalAngle < 0x1B0 || g_Ball.Hit_HorizontalAngle > 0x650 ||
-        (g_Ball.Hit_VerticalAngle > 0x400 && g_Ball.Hit_VerticalAngle < 0xC00)) {
-        if (g_Ball.Hit_VerticalAngle > 0x800 || g_Ball.Hit_VerticalAngle < 0) {
+        (g_Ball.Hit_VerticalAngle > ANGLE4K(90) && g_Ball.Hit_VerticalAngle < ANGLE4K(270))) {
+        if (g_Ball.Hit_VerticalAngle > ANGLE4K(180) || g_Ball.Hit_VerticalAngle < 0) {
             g_Ball.hitTrajectory = HIT_TRAJECTORY_FOUL_GROUNDER;
         } else if (g_Ball.Hit_VerticalAngle > 0x154) {
             g_Ball.hitTrajectory = HIT_TRAJECTORY_FOUL_FLY;
@@ -1124,7 +1124,7 @@ void classifyHit(void) {
             g_Ball.hitTrajectory = HIT_TRAJECTORY_FOUL_LINE_DRIVE;
         }
     } else {
-        if (g_Ball.Hit_VerticalAngle > 0x800 || g_Ball.Hit_VerticalAngle < 0) {
+        if (g_Ball.Hit_VerticalAngle > ANGLE4K(180) || g_Ball.Hit_VerticalAngle < 0) {
             g_Ball.hitTrajectory = HIT_TRAJECTORY_GROUNDER;
         } else if (g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 18.0f && g_Ball.Hit_VerticalAngle < 0x64) {
             g_Ball.hitTrajectory = HIT_TRAJECTORY_GROUNDER;
@@ -1147,7 +1147,7 @@ void classifyHit(void) {
         } else {
             g_Ball.hitPlayType = HIT_PLAY_TYPE_FOUL;
         }
-    } else if (g_Ball.Hit_VerticalAngle > 0x400 && g_Ball.Hit_VerticalAngle < 0xC00) {
+    } else if (g_Ball.Hit_VerticalAngle > ANGLE4K(90) && g_Ball.Hit_VerticalAngle < ANGLE4K(270)) {
         g_Ball.hitPlayType = HIT_PLAY_TYPE_FOUL;
     } else if (g_Ball.hitTrajectory == HIT_TRAJECTORY_GROUNDER) {
         f32 dx = g_Ball.physicsSubstruct.futureCoordsAndDist[60].pos.x;
@@ -1206,7 +1206,7 @@ void classifyHit(void) {
     }
 
     running = &g_RunningLogic;
-    horizDelta = 0x400 - g_Ball.Hit_HorizontalAngle;
+    horizDelta = ANGLE4K(90) - g_Ball.Hit_HorizontalAngle;
     angleDistance = __abs(horizDelta);
     running->predictedHomeRunInd = 0;
     angleOffset = 0.04f * (f32)angleDistance;
@@ -1291,14 +1291,14 @@ void classifyHit(void) {
 void setHitSpeedClass(void) {
     int foulSide = -1;
 
-    if (g_Ball.Hit_HorizontalAngle > 0xC00) {
+    if (g_Ball.Hit_HorizontalAngle > ANGLE4K(270)) {
         foulSide = 0;
-    } else if (g_Ball.Hit_HorizontalAngle < 0x400 && g_Ball.Hit_VerticalAngle > 0x400 &&
-               g_Ball.Hit_VerticalAngle < 0xC00) {
+    } else if (g_Ball.Hit_HorizontalAngle < ANGLE4K(90) && g_Ball.Hit_VerticalAngle > ANGLE4K(90) &&
+               g_Ball.Hit_VerticalAngle < ANGLE4K(270)) {
         foulSide = 0;
-    } else if (g_Ball.Hit_HorizontalAngle > 0x800) {
+    } else if (g_Ball.Hit_HorizontalAngle > ANGLE4K(180)) {
         foulSide = 1;
-    } else if (g_Ball.Hit_VerticalAngle > 0x400 && g_Ball.Hit_VerticalAngle < 0xC00) {
+    } else if (g_Ball.Hit_VerticalAngle > ANGLE4K(90) && g_Ball.Hit_VerticalAngle < ANGLE4K(270)) {
         foulSide = 1;
     } else if (g_Ball.Hit_HorizontalAngle < 0x1B0) {
         foulSide = 2;
@@ -2166,7 +2166,7 @@ void handleBallBounceAndRoll(f32* verticalVelocity, int bounceFrameCount, u8* ba
         *verticalVelocity = bounceVelocity * cy;
         bounceVelocity = bounceVelocity * cx;
         angleOffset = RandomInt_Game(0x800);
-        getComponentsFromSAng((s16)(g_Ball.ballTravelAngle + angleOffset - 0x400), &cx, &cy);
+        getComponentsFromSAng((s16)(g_Ball.ballTravelAngle + angleOffset - ANGLE4K(90)), &cx, &cy);
         g_Ball.savedVelocity.x = bounceVelocity * cx;
         g_Ball.savedVelocity.z = bounceVelocity * cy;
         g_Ball.knockoutProcessedFlag = 1;

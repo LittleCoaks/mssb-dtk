@@ -1590,26 +1590,26 @@ void calculateHorizontalPower(void) {
         int horizAngle = g_Ball.Hit_HorizontalAngle;
         int ballAngle;
         int zone;
-        if (horizAngle < 0x200) {
+        if (horizAngle < ANGLE4K(45)) {
             ballAngle = 0;
-        } else if (horizAngle > 0x600) {
-            ballAngle = 0x400;
+        } else if (horizAngle > ANGLE4K(135)) {
+            ballAngle = ANGLE4K(90);
         } else {
-            ballAngle = horizAngle - 0x200;
+            ballAngle = horizAngle - ANGLE4K(45);
         }
 
         if (g_Batter.batterHand != BATTING_HAND_RIGHT) {
-            ballAngle = 0x400 - ballAngle;
+            ballAngle = ANGLE4K(90) - ballAngle;
         }
 
         if (ballAngle < 0x100) {
             zone = 0;
-        } else if (ballAngle < 0x200) {
+        } else if (ballAngle < ANGLE4K(45)) {
             zone = 1;
             ballAngle -= 0x100;
         } else if (ballAngle < 0x300) {
             zone = 2;
-            ballAngle -= 0x200;
+            ballAngle -= ANGLE4K(45);
         } else {
             zone = 3;
             ballAngle -= 0x300;
@@ -1780,7 +1780,7 @@ void calculateBallVelocityAcceleration(void) {
         power -= contactQual;
 
         hit_vert = g_Ball.Hit_VerticalAngle;
-        if (hit_vert > 0x180 && hit_vert <= 0x400) {
+        if (hit_vert > 0x180 && hit_vert <= ANGLE4K(90)) {
             int degreesOver = hit_vert - 0x180;
             contactQual = degreesOver;
             if (degreesOver > (f32)0x200) {
