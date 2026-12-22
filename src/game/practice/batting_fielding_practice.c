@@ -38,25 +38,25 @@ extern int setUpPlayerTryingSkill(void);
 extern void practiceStartGuidedMessage(int arg0, int arg1);
 extern void updatePracticeTransitionState(int state);
 extern void fn_80011BE4(int arg0);
-extern void practiceRelatedReset(void);
-extern void practiceRelatedInit(void);
+extern void practice_finishLoading(void);
+extern void practice_resetInstructionState(void);
 extern int loadRunnerActors(void);
 extern BOOL loadPitcherActor(void);
 extern int loadBatterActor(void);
-extern BOOL practice_relatedToSettingCharacters(void);
-extern void practiceLogicRelatedPause(void);
+extern BOOL practice_loadCharacterVoices(void);
+extern void practice_updateCompletionMenu(void);
 extern int loadGuidedPractice(void);
 extern void practice_giveAndDemonstrateInstructions(void);
 extern int practice_checkForPause(void);
 extern void ballPhysics(void);
 extern void fielderMainFunction(void);
-extern void practice_fieldingRelated(void);
+extern void fieldingPracticeCheckPlayEnd(void);
 extern void practiceResetPauseMenuState(void);
 
 void fieldingPracticeControl(void) {
     switch (g_Practice.tutorialState) {
     case TUTORIAL_STATE_0:
-        fieldingPracticeRelated();
+        fieldingPracticeSetup();
         break;
     case TUTORIAL_STATE_1:
         fieldingPracticeInitialization();
@@ -81,11 +81,11 @@ void fieldingPracticeResetTutorialState(void) {
     g_Practice._1DF = 0;
     g_Practice._1E0 = 0;
     g_Practice._1E2 = 0;
-    g_Practice.maybeCommandData[0] = 0;
+    g_Practice.unused_playCounts[0] = 0;
     setTutorialState(TUTORIAL_STATE_0);
 }
 
-void fieldingPracticeRelated(void) {
+void fieldingPracticeSetup(void) {
     int i;
 
     switch (g_Practice.practiceState) {
@@ -127,7 +127,7 @@ void fieldingPracticeRelated(void) {
         }
         break;
     case PRACTICE_STATE_4:
-        if (practice_relatedToSettingCharacters() != 0) {
+        if (practice_loadCharacterVoices() != 0) {
             updatePracticeTransitionState(PRACTICE_STATE_7);
         }
         break;
@@ -135,8 +135,8 @@ void fieldingPracticeRelated(void) {
     case PRACTICE_STATE_6:
         break;
     case PRACTICE_STATE_7:
-        practiceRelatedReset();
-        practiceRelatedInit();
+        practice_finishLoading();
+        practice_resetInstructionState();
         g_Practice.commandList = practice_instructions_fieldingPtrs[g_Practice.practiceLevel];
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
@@ -156,7 +156,7 @@ void fieldingPracticeInitialization(void) {
         g_Ball.totalFramesAtPlay = 0x7FFF;
     }
     if (g_Practice.completionMenuActive != 0) {
-        practiceLogicRelatedPause();
+        practice_updateCompletionMenu();
         return;
     }
     if (loadGuidedPractice() != 0) {
@@ -259,7 +259,7 @@ void fieldingPracticeInitialization(void) {
         ballPhysics();
         fielderMainFunction();
         running_main();
-        practice_fieldingRelated();
+        fieldingPracticeCheckPlayEnd();
         break;
     case GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY:
         resetBallValuesBetweenBatters();
@@ -442,10 +442,10 @@ void fieldingPracticeLiveBall(void) {
     ballPhysics();
     fielderMainFunction();
     running_main();
-    practice_fieldingRelated();
+    fieldingPracticeCheckPlayEnd();
 }
 
-void practice_fieldingRelated(void) {
+void fieldingPracticeCheckPlayEnd(void) {
     s16 threshold;
 
     threshold = 7;
@@ -604,31 +604,31 @@ void fieldingPractice_setHitVariables(void) {
         g_Ball.Hit_HorizontalAngle = hitVarsForFieldingPractice_level3[idx][2];
     }
     g_Practice.hitVariablesSetIndicator = TRUE;
-    if (g_Practice.maybeCommandData[0] < 0x7FFE) {
-        g_Practice.maybeCommandData[0]++;
+    if (g_Practice.unused_playCounts[0] < 0x7FFE) {
+        g_Practice.unused_playCounts[0]++;
     } else {
-        g_Practice.maybeCommandData[0] = 0x7FFF;
+        g_Practice.unused_playCounts[0] = 0x7FFF;
     }
 }
 
 void battingPracticeControl(void) {
     switch (g_Practice.tutorialState) {
     case TUTORIAL_STATE_0:
-        battingPracticeSwitcher();
+        battingPracticeSetup();
         break;
     case TUTORIAL_STATE_1:
-        battingPracticeSomething();
+        battingPracticeRunFrame();
         break;
     case TUTORIAL_STATE_2:
         if (setUpPlayerTryingSkill() == 0) {
-            battingPracticeSomething();
+            battingPracticeRunFrame();
         } else {
             practiceStartGuidedMessage(g_Practice.practiceLevel + 4, 0);
             SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         }
         break;
     case TUTORIAL_STATE_3:
-        battingPracticeSomething();
+        battingPracticeRunFrame();
         break;
     }
     g_GameLogic.TeamStars[1] = 5;
@@ -639,7 +639,7 @@ void battingPracticeResetTutorialState(void) {
     setTutorialState(TUTORIAL_STATE_0);
 }
 
-void battingPracticeSwitcher(void) {
+void battingPracticeSetup(void) {
     switch (g_Practice.practiceState) {
     case PRACTICE_STATE_0:
         hugeAnimStruct._307D = 0;
@@ -682,7 +682,7 @@ void battingPracticeSwitcher(void) {
         }
         break;
     case PRACTICE_STATE_4:
-        if (practice_relatedToSettingCharacters() != 0) {
+        if (practice_loadCharacterVoices() != 0) {
             updatePracticeTransitionState(PRACTICE_STATE_7);
         }
         break;
@@ -690,12 +690,12 @@ void battingPracticeSwitcher(void) {
     case PRACTICE_STATE_6:
         break;
     case PRACTICE_STATE_7:
-        practiceRelatedReset();
+        practice_finishLoading();
         if (g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY) {
             transitionToPlayerControl();
             setTutorialState(TUTORIAL_STATE_3);
         } else {
-            practiceRelatedInit();
+            practice_resetInstructionState();
             g_Practice.commandList = practice_instructions_battingPtrs[g_Practice.practiceLevel];
             setTutorialState(TUTORIAL_STATE_1);
         }
@@ -705,12 +705,12 @@ void battingPracticeSwitcher(void) {
     }
 }
 
-void battingPracticeSomething(void) {
+void battingPracticeRunFrame(void) {
     int skipRemainder;
 
     g_GameLogic.hudElementLoadingInd = 0;
     if (g_Practice.completionMenuActive != 0) {
-        practiceLogicRelatedPause();
+        practice_updateCompletionMenu();
         return;
     }
     if (loadGuidedPractice() != 0) {
@@ -765,7 +765,7 @@ void battingPracticeSomething(void) {
 
     switch (g_GameLogic.gameStatus) {
     case GAME_STATUS_DEFAULT:
-        battingPracticeRelated();
+        battingPracticeBeginPlay();
         break;
     case GAME_STATUS_AT_BAT:
         if (g_Practice.instructionNumber < 0) {
@@ -785,10 +785,10 @@ void battingPracticeSomething(void) {
             g_Fielders[0].pos.x = g_Pitcher.pitcherCoord.x;
             g_Fielders[0].pos.z = g_Pitcher.pitcherCoord.z;
         }
-        practiceRelatedPostPlay();
+        battingPracticeCheckPlayEnd();
         if (g_Practice.instructionNumber < 0) {
             if (g_Practice.attemptCountedInd == 0) {
-                guidedPracticeRelated();
+                battingPracticeCountAttempt();
             }
         }
         break;
@@ -806,7 +806,7 @@ void battingPracticeSomething(void) {
         g_GameLogic.gameStatusStep = 1;
         g_GameLogic.playersResetPending = 1;
         g_GameLogic.playersJustReset = 1;
-        battingPracticeRelated();
+        battingPracticeBeginPlay();
         resetAndRunAnimations(0);
         break;
     default:
@@ -857,11 +857,11 @@ void battingPracticePrepareNextPlay(void) {
     g_GameLogic.gameStatusStep = 1;
     g_GameLogic.playersResetPending = 1;
     g_GameLogic.playersJustReset = 1;
-    battingPracticeRelated();
+    battingPracticeBeginPlay();
     resetAndRunAnimations(0);
 }
 
-void battingPracticeRelated(void) {
+void battingPracticeBeginPlay(void) {
     practiceNewBatter();
     if (g_Practice.practiceLevel == 4) {
         g_Pitcher.windupCountdownUntilBallReleased = practiceFrameConsts[1];
@@ -899,7 +899,7 @@ void battingPracticeRelated(void) {
     }
 }
 
-void someBattingPitchingCallFuns(void) {
+void battingPracticeAtBat(void) {
     if (g_Practice.instructionNumber < 0) {
         if (practice_checkForPause() != 0) {
             return;
@@ -918,15 +918,15 @@ void battingPracticeLiveBall(void) {
         g_Fielders[0].pos.x = g_Pitcher.pitcherCoord.x;
         g_Fielders[0].pos.z = g_Pitcher.pitcherCoord.z;
     }
-    practiceRelatedPostPlay();
+    battingPracticeCheckPlayEnd();
     if (g_Practice.instructionNumber < 0) {
         if (g_Practice.attemptCountedInd == 0) {
-            guidedPracticeRelated();
+            battingPracticeCountAttempt();
         }
     }
 }
 
-void guidedPracticeRelated(void) {
+void battingPracticeCountAttempt(void) {
     if (g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY) {
         return;
     }
@@ -975,7 +975,7 @@ void guidedPracticeRelated(void) {
     g_Practice.attemptCountedInd = TRUE;
 }
 
-void practiceRelatedPostPlay(void) {
+void battingPracticeCheckPlayEnd(void) {
     InputStruct *controls;
     s16 frames;
 

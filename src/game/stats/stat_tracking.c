@@ -12,12 +12,12 @@ extern void runScored(void);
 extern void challenge_postPitchStarMissionTracking(void);
 
 // .text:0x0007BC0C size:0x14 mapped:0x806BACA0
-void fn_3_7BC0C(void) {
+void stats_requestReplay(void) {
     g_Stats.replayPending = 1;
 }
 
 // .text:0x0007BBF8 size:0x14 mapped:0x806BAC8C
-void fn_3_7BBF8(void) {
+void stats_requestReplay2(void) {
     g_Stats.replayPending = 1;
 }
 
@@ -332,7 +332,7 @@ void fn_3_7AEE8(void) {
 }
 
 // .text:0x0007AEA8 size:0x40 mapped:0x806B9F3C
-int fn_3_7AEA8(void) {
+int getBattingTeamAtBatIndex(void) {
     return g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome] +
            (storedInningInfo.timesThroughLineup[g_GameLogic.battingTeamIsHome] - 1) * 9 - 1;
 }

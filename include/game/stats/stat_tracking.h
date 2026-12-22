@@ -13,7 +13,7 @@ void postPitchStatUpdating(int arg);
 void incrementPitchCount(void);
 void postPitchStatRelated(int arg);
 void updatePitcherFieldingPositions(void);
-int fn_3_7AEA8(void);
+int getBattingTeamAtBatIndex(void);
 void fn_3_7AEE8(void);
 void setRunnerOnBaseIndicators2(void);
 void setRunnerOnBaseIndicators(void);
@@ -22,7 +22,7 @@ void resetGameControlVars_duringNewInning(void);
 void initializeStats(void);
 StatisticsBatter* getCurrentBatterStats(void);
 StatisticsPitcher* getCurrentPitcherStats(void);
-void fn_3_7BBF8(void);
-void fn_3_7BC0C(void);
+void stats_requestReplay2(void);
+void stats_requestReplay(void);
 
 #endif // !__GAME_STATS_STAT_TRACKING_H_

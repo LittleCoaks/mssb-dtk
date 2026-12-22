@@ -195,7 +195,7 @@ are true same-offset disagreements rather than layout drift.
 | `0x806df0ac` | function | `shortAngleToRad_Capped` | `someAngleFun` |
 | `0x806e8790` | function | `fielderBodyCheck_setStatus_Pos_Velo` | `fielderBodyCheck_setStatus+Pos+Velo` |
 | `0x806ea644` | function | `initializeThrowAngle_Speed_Length` | `initializeThrowAngle&Speed&Length` |
-| `0x806f4d48` | function | `unused_MaybePractice` | `unused?MaybePractice` |
+| `0x806f4d48` | function | `unused_practiceMenu_updateMusic` | `unused?MaybePractice` |
 | `0x806f6f84` | function | `vecDotProduct` | `DistanceSquared` |
 | `0x806fb370` | function | `animateDustCloudsBehindFielder_Runner` | `animateDustCloudsBehindFielder/Runner` |
 | `0x80712164` | function | `chompState3_longDistanceAttack_Stalk` | `chompState3-longDistanceAttack/Stalk` |

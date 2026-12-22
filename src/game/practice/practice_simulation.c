@@ -42,7 +42,7 @@ extern void possiblyTransitionBlackScreen(void);
 extern void drawStadium(void);
 extern void fn_80011BE4(int character);
 extern void adjustBallSoundEffectBasedOnHeight(void);
-extern void practicePauseRelated(void);
+extern void practice_updatePauseMenu(void);
 extern void baseRunningPracticeControl(void);
 extern void freeFieldingPracticeControl(void);
 extern BOOL loadSomethingFromDiskAtBeginningOfAB1(int index);
@@ -61,7 +61,7 @@ extern void SetGameStatus(int status);
 void practiceSimulation(void) {
     g_Practice.readyToMoveToNextInstruction = FALSE;
     if (g_Practice.pauseMenuActive != 0) {
-        practicePauseRelated();
+        practice_updatePauseMenu();
         adjustBallSoundEffectBasedOnHeight();
         return;
     }
@@ -258,7 +258,7 @@ void practice_loadCharacter(int team, int slot, int character, int handedness) {
     }
 }
 
-void practiceLoadingRelatedMaybe(void) {
+void practice_initMenuState(void) {
     int row;
     int col;
     insertSceneTask(possiblyTransitionBlackScreen, 2);
@@ -287,7 +287,7 @@ void practiceLoadingRelatedMaybe(void) {
     }
 }
 
-BOOL practice_relatedToSettingCharacters(void) {
+BOOL practice_loadCharacterVoices(void) {
     int primary = 0;
     int secondary = -1;
     s16 previous;
@@ -403,7 +403,7 @@ void practiceSetupRunnerStatus(void) {
     }
 }
 
-void practiceRelatedReset(void) {
+void practice_finishLoading(void) {
     g_GameLogic.freeFieldingPracticeInd = FALSE;
     g_Practice.instructionNumber = -1;
     g_Practice.transitioningIndicator = FALSE;

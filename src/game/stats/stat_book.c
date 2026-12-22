@@ -90,17 +90,17 @@ UIRecordDescriptor statBookRecords[59] = {
     {0x0003, 0x0000, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, 0x00000000, 0x00, 0x00, 0x0000, 0x00, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, 0x0000, 0x0000}
 };
 
-u8 lbl_3_data_27C40[2][6] = {
+u8 statBookColumnIconFrames[2][6] = {
     {0x00, 0x01, 0x02, 0x03, 0x04, 0x05},
     {0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B},
 };
 
-u8 lbl_3_data_27C4C[8] = {0x05, 0x07, 0x09, 0x0B, 0x0D, 0x0F, 0x00, 0x00};
+u8 statBookRowCloseFrames[8] = {0x05, 0x07, 0x09, 0x0B, 0x0D, 0x0F, 0x00, 0x00};
 
 struct {
     UIRecordDescriptor rec[2];
     u32 tail;
-} lbl_3_data_27C54 = {
+} mvpBannerRecords = {
     {
         {0x0000, 0x00BF, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, 0xFFFFFFFF, 0x01, 0x08, 0x00FF, 0x02, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, 0x0001, 0x0000},
         {0x0003, 0x0000, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, 0x00000000, 0x00, 0x00, 0x0000, 0x00, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, 0x0000, 0x0000}
@@ -242,7 +242,7 @@ void statBook_init(void) {
         load_Icon(scene, 0x39, 1, 3, g_GameLogic.teamPort[team]);
     }
     for (i = 0; i < 6; i++) {
-        load_Icon(scene, i + 0x2B, 1, 0xF, lbl_3_data_27C40[g_GameLogic.scoreBook_batter_pitcherStatsDisplayed][i]);
+        load_Icon(scene, i + 0x2B, 1, 0xF, statBookColumnIconFrames[g_GameLogic.scoreBook_batter_pitcherStatsDisplayed][i]);
     }
     if (g_GameLogic.scoreBook_batter_pitcherStatsDisplayed == 0) {
         REC(scene, 53)->frame = 5 << 16;
@@ -448,7 +448,7 @@ void statBook_update(void) {
                 REC(scene, i)->playMode = UI_PLAY_FORWARD;
             }
             for (i = 0; i < 6; i++) {
-                load_Icon(scene, i + 0x2B, 1, 0xF, lbl_3_data_27C40[scene->statsDisplayed][i]);
+                load_Icon(scene, i + 0x2B, 1, 0xF, statBookColumnIconFrames[scene->statsDisplayed][i]);
             }
             if (scene->statsDisplayed == 0) {
                 REC(scene, 53)->frame = 5 << 16;
@@ -504,7 +504,7 @@ void statBook_update(void) {
                 REC(scene, 53)->playMode = UI_PLAY_FORWARD;
             }
         }
-        if (frame <= lbl_3_data_27C4C[0] + 5) {
+        if (frame <= statBookRowCloseFrames[0] + 5) {
             if (scene->statsDisplayed == 0) {
                 REC(scene, 49)->playMode = UI_PLAY_FORWARD;
                 REC(scene, 50)->playMode = UI_PLAY_BACKWARD;
@@ -514,17 +514,17 @@ void statBook_update(void) {
             }
         }
         for (i = 0; i < 5; i++) {
-            if (frame <= lbl_3_data_27C4C[i] + 5) {
+            if (frame <= statBookRowCloseFrames[i] + 5) {
                 REC(scene, 2 + i)->playMode = UI_PLAY_BACKWARD;
             }
         }
         for (i = 0; i < 6; i++) {
-            if (frame <= lbl_3_data_27C4C[i] + 5) {
+            if (frame <= statBookRowCloseFrames[i] + 5) {
                 REC_AT(scene, 0x2B, i)->playMode = UI_PLAY_BACKWARD;
             }
         }
         for (i = 0; i < 6; i++) {
-            if (frame <= lbl_3_data_27C4C[i] + 5) {
+            if (frame <= statBookRowCloseFrames[i] + 5) {
                 for (j = 0; j < 6; j++) {
                     REC_AT(scene, 7 + j, i * 6)->playMode = UI_PLAY_BACKWARD;
                 }
@@ -883,7 +883,7 @@ void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
 void mvpBanner_init(void) {
     StatBookScene* scene = (StatBookScene*)currentDrawingItem;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_27C54.rec);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, mvpBannerRecords.rec);
     if (StatsScreenScores.mvpKind == 2) {
         REC(scene, 0)->elementIndex = 0xD3;
     } else if (StatsScreenScores.mvpKind == 3) {

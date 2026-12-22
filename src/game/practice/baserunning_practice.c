@@ -20,13 +20,13 @@ extern u8 baserunningPractice_activeRunners[16];
 extern void *practice_instructions_baserunningPtrs[4];
 extern u8 animRelated[0x124];
 extern u8 highLevelSimulationFlag[4];
-extern void practiceLogicRelatedPause(void);
+extern void practice_updateCompletionMenu(void);
 extern int loadGuidedPractice(void);
 extern void practice_giveAndDemonstrateInstructions(void);
 extern void updatePracticeTransitionState(int state);
 extern int loadRunnerActors(void);
-extern BOOL practice_relatedToSettingCharacters(void);
-extern void practiceRelatedReset(void);
+extern BOOL practice_loadCharacterVoices(void);
+extern void practice_finishLoading(void);
 extern void setTutorialState(int state);
 extern void initializeSomethingDuringTransition2(void);
 
@@ -54,13 +54,13 @@ void baseRunningPracticeControl(void) {
             }
             break;
         case PRACTICE_STATE_4:
-            if (practice_relatedToSettingCharacters() != 0) {
+            if (practice_loadCharacterVoices() != 0) {
                 updatePracticeTransitionState(PRACTICE_STATE_7);
             }
             break;
         case PRACTICE_STATE_7:
-            practiceRelatedReset();
-            practiceRelatedInit();
+            practice_finishLoading();
+            practice_resetInstructionState();
             g_Practice.commandList = practice_instructions_baserunningPtrs[g_Practice.practiceLevel];
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
@@ -69,23 +69,23 @@ void baseRunningPracticeControl(void) {
         }
         break;
     case TUTORIAL_STATE_1:
-        baseRunningPracticeRelated();
+        baserunningPracticeRunFrame();
         break;
     case TUTORIAL_STATE_2:
         if (setUpPlayerTryingSkill() == 0) {
-            baseRunningPracticeRelated();
+            baserunningPracticeRunFrame();
         } else {
             practiceStartGuidedMessage(g_Practice.practiceLevel + 12, 0);
             SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         }
         break;
     case TUTORIAL_STATE_3:
-        baseRunningPracticeRelated();
+        baserunningPracticeRunFrame();
         break;
     }
 }
 
-void fn_3_B7794(void) {
+void baserunningPracticeResetTutorialState(void) {
     ((u8 *)&g_Practice)[0x1E8] = TRUE;
     ((u8 *)&g_Practice)[0x1E9] = TRUE;
     ((u8 *)&g_Practice)[0x1EA] = FALSE;
@@ -96,10 +96,10 @@ void fn_3_B7794(void) {
 
 void fn_3_B777C(int value) {
     ((u8 *)&g_Practice)[0x1E5] = value;
-    g_Practice.maybeCommandData[2] = 0;
+    g_Practice.unused_playCounts[2] = 0;
 }
 
-void practiceRel(void) {
+void baserunningPracticeSetup(void) {
     int i;
 
     switch (g_Practice.practiceState) {
@@ -122,13 +122,13 @@ void practiceRel(void) {
         }
         break;
     case PRACTICE_STATE_4:
-        if (practice_relatedToSettingCharacters() != 0) {
+        if (practice_loadCharacterVoices() != 0) {
             updatePracticeTransitionState(PRACTICE_STATE_7);
         }
         break;
     case PRACTICE_STATE_7:
-        practiceRelatedReset();
-        practiceRelatedInit();
+        practice_finishLoading();
+        practice_resetInstructionState();
         g_Practice.commandList = practice_instructions_baserunningPtrs[g_Practice.practiceLevel];
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
@@ -137,7 +137,7 @@ void practiceRel(void) {
     }
 }
 
-void baseRunningPracticeRelated(void) {
+void baserunningPracticeRunFrame(void) {
     BOOL completed;
 
     g_GameLogic.hudElementLoadingInd = FALSE;
@@ -147,7 +147,7 @@ void baseRunningPracticeRelated(void) {
         g_Ball.totalFramesAtPlay = 0x7FFF;
     }
     if (g_Practice.completionMenuActive != 0) {
-        practiceLogicRelatedPause();
+        practice_updateCompletionMenu();
         return;
     }
     if (loadGuidedPractice() != 0) {
@@ -287,7 +287,7 @@ void baseRunningPracticeRelated(void) {
     g_BallsStrikesOuts.outs = 0;
 }
 
-BOOL practiceRelatedUnused_maybe(void) {
+BOOL baserunningPracticeUpdateCompletion(void) {
     if (g_Practice.pauseMenuLoading != 0) {
         return FALSE;
     }

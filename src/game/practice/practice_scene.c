@@ -59,10 +59,10 @@ extern void fn_80050F78(int arg0);
 extern void fn_80051D00(void);
 extern void initMenuHeaderScene(void);
 extern void matchTransitionFunction2(void);
-extern void practiceRelatedReset(void);
+extern void practice_finishLoading(void);
 extern void practice_loadCharacter(int arg0, int arg1, int arg2, int arg3);
 extern BOOL practice_loadAllGraphics(int team);
-extern BOOL practice_relatedToSettingCharacters(void);
+extern BOOL practice_loadCharacterVoices(void);
 extern void setTutorialState(int state);
 extern void updatePracticeTransitionState(int state);
 
@@ -101,7 +101,7 @@ void animatePracticeScene(void) {
     }
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU) {
         animRelated[0xA7] = 0;
-        animationOrDrawingRelated();
+        practiceMenu_insertScenes();
         return;
     }
     if ((g_Practice.practiceType_2 == PRACTICE_TYPE_PITCHING || g_Practice.practiceType_2 == PRACTICE_TYPE_BATTING || g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING ||
@@ -206,7 +206,7 @@ void practice_drawHud(void) {
     }
 }
 
-void animationOrDrawingRelated(void) {
+void practiceMenu_insertScenes(void) {
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU) {
         if (animRelated[0xD9] == 0 && g_GameLogic.framesOfExitingToMenu == 0) {
             insertSceneTask(minigameHudBannerInit, 2);

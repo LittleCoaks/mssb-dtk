@@ -88,7 +88,7 @@ void practiceMenu(void) {
             practice_subMenu_stateHandling();
             break;
         case 6:
-            practiceRelatedMenu();
+            practiceMenu_characterSelectStateHandling();
             break;
         }
     }
@@ -104,7 +104,7 @@ void practiceMenu_setScreen(int screen) {
 }
 
 // .text:0x000B5CB4 size:0x98
-void unused_MaybePractice(void) {
+void unused_practiceMenu_updateMusic(void) {
     switch (g_Practice.returnToPracticeMenuState) {
     case 1:
         stadiumMusic(-1);
@@ -152,7 +152,7 @@ void practice_mainMenu_stateHandling(void) {
         }
         break;
     case PRACTICE_STATE_4:
-        notReferenced();
+        practice_mainMenu_handleInput();
         g_Practice.framesSincePracticeMenuDefaultTransition = 0;
         break;
     case PRACTICE_STATE_5:
@@ -229,7 +229,7 @@ void practice_mainMenu_stateHandling(void) {
 }
 
 // .text:0x000B5694 size:0x184
-void notReferenced(void) {
+void practice_mainMenu_handleInput(void) {
     InputStruct* input = &g_Controls[g_Practice.homeAway];
 
     if (animRelated.changingType == 0) {
@@ -291,7 +291,7 @@ void practice_subMenu_stateHandling(void) {
         }
         break;
     case PRACTICE_STATE_2:
-        unref();
+        practice_subMenu_handleInput();
         break;
     case PRACTICE_STATE_3:
         g_Practice.framesSincePracticeMenuDefaultTransition = 0;
@@ -366,7 +366,7 @@ void practice_subMenu_stateHandling(void) {
 }
 
 // .text:0x000B5090 size:0x154
-void unref(void) {
+void practice_subMenu_handleInput(void) {
     InputStruct* input = &g_Controls[g_Practice.homeAway];
     int count = practice_subMenu_length[g_Practice.practiceType_2][0];
 
@@ -394,7 +394,7 @@ void unref(void) {
 }
 
 // .text:0x000B4C40 size:0x450
-void practiceRelatedMenu(void) {
+void practiceMenu_characterSelectStateHandling(void) {
     if (g_GameLogic.gameStatusStep <= 2) {
         int slot;
 
@@ -456,7 +456,7 @@ void practiceRelatedMenu(void) {
         sound_crowd_EffectsStruct.characterBankLoadStep = 0;
         break;
     case PRACTICE_STATE_3:
-        if (!practice_relatedToSettingCharacters()) {
+        if (!practice_loadCharacterVoices()) {
             break;
         }
         if (g_GameLogic.framesInGameStatus_copy >= 0x5A) {

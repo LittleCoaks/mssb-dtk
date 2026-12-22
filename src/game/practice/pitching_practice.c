@@ -28,7 +28,7 @@ extern u8 lbl_80354768[];
 extern BOOL practice_loadAllGraphics(int teamFielding);
 
 // .text:0x000B6F6C size:0x110
-void fn_3_B6F6C(void) {
+void baserunningPracticePrepareNextPlay(void) {
     running_resetRunnersAfterFoulBall();
     initializeSomethingDuringTransition2();
     g_BallsStrikesOuts.strikes = 0;
@@ -36,12 +36,12 @@ void fn_3_B6F6C(void) {
     g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
     g_GameLogic.playersResetPending = TRUE;
     g_GameLogic.playersJustReset = TRUE;
-    fn_3_B6E98();
+    baserunningPracticeBeginPlay();
     resetAndRunAnimations(0);
 }
 
 // .text:0x000B6E98 size:0xD4
-void fn_3_B6E98(void) {
+void baserunningPracticeBeginPlay(void) {
     practiceNewBatter();
     g_BallsStrikesOuts.storedOuts = g_BallsStrikesOuts.outs;
     g_BallsStrikesOuts.runnerIndexForEachOutThisPitch[0] = -1;
@@ -115,7 +115,7 @@ void practice_endPlay(void) {
 void pitchingPracticeControl(void) {
     switch (g_Practice.tutorialState) {
     case TUTORIAL_STATE_0:
-        pitchingPracticeRelated();
+        pitchingPracticeSetup();
         break;
     case TUTORIAL_STATE_1:
         pitchingPractice_BaseballControl();
@@ -143,7 +143,7 @@ void pitchingPractice_disableBatter(void) {
 }
 
 // .text:0x000B6994 size:0x1DC
-void pitchingPracticeRelated(void) {
+void pitchingPracticeSetup(void) {
     switch (g_Practice.practiceState) {
     case PRACTICE_STATE_0:
         if (g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY) {
@@ -179,17 +179,17 @@ void pitchingPracticeRelated(void) {
         }
         break;
     case PRACTICE_STATE_4:
-        if (practice_relatedToSettingCharacters() != FALSE) {
+        if (practice_loadCharacterVoices() != FALSE) {
             updatePracticeTransitionState(PRACTICE_STATE_7);
         }
         break;
     case PRACTICE_STATE_7:
-        practiceRelatedReset();
+        practice_finishLoading();
         if (g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY) {
             transitionToPlayerControl();
             setTutorialState(TUTORIAL_STATE_3);
         } else {
-            practiceRelatedInit();
+            practice_resetInstructionState();
             g_Practice.commandList = practice_instructions_pitchingPtrs[g_Practice.practiceLevel];
             setTutorialState(TUTORIAL_STATE_1);
         }
@@ -203,7 +203,7 @@ void pitchingPracticeRelated(void) {
 void pitchingPractice_BaseballControl(void) {
     g_GameLogic.hudElementLoadingInd = FALSE;
     if (g_Practice.completionMenuActive != FALSE) {
-        practiceLogicRelatedPause();
+        practice_updateCompletionMenu();
         return;
     }
     if (loadGuidedPractice() != FALSE) {
@@ -217,7 +217,7 @@ void pitchingPractice_BaseballControl(void) {
         if (g_Practice.tutorialState == TUTORIAL_STATE_2) {
             return;
         }
-    } else if (practiceRelUnuse()) {
+    } else if (pitchingPracticeUpdateCompletion()) {
         return;
     }
     if (g_Ball.totalFramesAtPlay < 0x7ffe) {
@@ -232,13 +232,13 @@ void pitchingPractice_BaseballControl(void) {
     }
     switch (g_GameLogic.gameStatus) {
     case GAME_STATUS_DEFAULT:
-        fn_3_B60F0();
+        pitchingPracticeBeginPlay();
         break;
     case GAME_STATUS_AT_BAT:
         pitchingPractice_runFrame();
         break;
     case GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY:
-        fn_3_B61C0();
+        pitchingPracticePrepareNextPlay();
         break;
     }
     g_BallsStrikesOuts.strikes = 0;
@@ -247,7 +247,7 @@ void pitchingPractice_BaseballControl(void) {
 }
 
 // .text:0x000B6320 size:0x120
-BOOL practiceRelUnuse(void) {
+BOOL pitchingPracticeUpdateCompletion(void) {
     if (g_Practice.pauseMenuLoading != 0) {
         return FALSE;
     }
@@ -276,7 +276,7 @@ BOOL practiceRelUnuse(void) {
 }
 
 // .text:0x000B61C0 size:0x160
-void fn_3_B61C0(void) {
+void pitchingPracticePrepareNextPlay(void) {
     resetBallValuesBetweenBatters();
     resetPitcherValuesBetweenBatters(0);
     setBatterContactConstants();
@@ -298,12 +298,12 @@ void fn_3_B61C0(void) {
     }
     g_GameLogic.playersResetPending = FALSE;
     g_GameLogic.playersJustReset = FALSE;
-    fn_3_B60F0();
+    pitchingPracticeBeginPlay();
     resetAndRunAnimations(0);
 }
 
 // .text:0x000B60F0 size:0xD0
-void fn_3_B60F0(void) {
+void pitchingPracticeBeginPlay(void) {
     practiceNewBatter();
     g_BallsStrikesOuts.storedOuts = g_BallsStrikesOuts.outs;
     g_BallsStrikesOuts.runnerIndexForEachOutThisPitch[0] = -1;
@@ -346,11 +346,11 @@ void pitchingPractice_runFrame(void) {
     if (g_Practice.attemptCountedInd != 0) {
         return;
     }
-    fn_3_B5E7C();
+    pitchingPracticeCountAttempt();
 }
 
 // .text:0x000B5E7C size:0x100
-void fn_3_B5E7C(void) {
+void pitchingPracticeCountAttempt(void) {
     if (g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY) {
         return;
     }

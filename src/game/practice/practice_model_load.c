@@ -36,7 +36,7 @@ extern void convertTextureHeader(void*);
 extern void UpdateTexturePalettePointers(void*, void*);
 extern void* _OSAllocFromHeap(s32, s32);
 extern void mm_LoadModelAsset(s32, s32, s32, s32, s32);
-static const f32 lbl_3_rodata_3E50 = 0.5f;
+static const f32 practiceModelAnimSpeed = 0.5f;
 // ARAM file descriptors; only [1] (the packed model file) is loaded.
 static MatchFileDescriptor practiceModelFiles[2] = {
     { ASSET_TEXT_PRACTICE },
@@ -109,6 +109,6 @@ void practiceModel_setup(void) {
     memset(hugeAnimStruct.actorEntries, 0, hugeAnimStruct.actorCount * 0x28);
     hugeAnimStruct.actorTables[2] = ActorObjectInitTable(hugeAnimStruct.actorCount);
     mm_LoadModelAsset(0, 0, 1, 0, 0);
-    animRelated.speed = lbl_3_rodata_3E50;
+    animRelated.speed = practiceModelAnimSpeed;
     ACTActorRelated(animRelated.animation, (u8*)hugeAnimStruct.actorTables[2] + 0x34);
 }

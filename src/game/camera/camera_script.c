@@ -1195,8 +1195,8 @@ static s16 lbl_3_bss_B67C[14];
 static s16 camDebugPointCount;
 static s16 pad_05_0000B678_bss;
 void screenParticles_startFromScript(void);
-void fn_3_7BC0C(void);
-void fn_3_7BBF8(void);
+void stats_requestReplay(void);
+void stats_requestReplay2(void);
 void setScissorMode(int);
 void fn_80011358(int, int);
 void fn_8001CA40(int);
@@ -3283,11 +3283,11 @@ BOOL fn_3_FDB30(void) {
             ctx->_0000 += 1;
             continue;
         case 42:
-            fn_3_7BC0C();
+            stats_requestReplay();
             ctx->_0000 += 1;
             continue;
         case 43:
-            fn_3_7BBF8();
+            stats_requestReplay2();
             ctx->_0000 += 1;
             continue;
         case 44:

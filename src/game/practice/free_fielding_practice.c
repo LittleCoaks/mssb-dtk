@@ -18,25 +18,25 @@ extern s16 practiceFrameConsts;
 
 extern void fn_80011BE4(int arg0);
 extern void matchTransitionFunction2(void);
-extern void practiceRelatedReset(void);
+extern void practice_finishLoading(void);
 extern void practice_loadCharacter(int arg0, int arg1, int arg2, int arg3);
 extern BOOL practice_loadAllGraphics(int team);
-extern BOOL practice_relatedToSettingCharacters(void);
+extern BOOL practice_loadCharacterVoices(void);
 extern void setTutorialState(int state);
 extern void updatePracticeTransitionState(int state);
 
 void freeFieldingPracticeControl(void) {
     switch (g_Practice.tutorialState) {
     case TUTORIAL_STATE_0:
-        freeFieldingPracticeSwitcher();
+        freeFieldingPracticeSetup();
         break;
     case TUTORIAL_STATE_3:
-        unused_matchSimulationRelated();
+        freeFieldingPracticeRunFrame();
         break;
     }
 }
 
-void freeFieldingPracticeSwitcher(void) {
+void freeFieldingPracticeSetup(void) {
     switch (g_Practice.practiceState) {
     case PRACTICE_STATE_0:
         HUGE_ANIM_FLAG(0x2D77) = 0;
@@ -76,7 +76,7 @@ void freeFieldingPracticeSwitcher(void) {
         break;
     }
     case PRACTICE_STATE_4:
-        if (practice_relatedToSettingCharacters()) {
+        if (practice_loadCharacterVoices()) {
             updatePracticeTransitionState(PRACTICE_STATE_7);
         }
         break;
@@ -84,7 +84,7 @@ void freeFieldingPracticeSwitcher(void) {
     case PRACTICE_STATE_6:
         break;
     case PRACTICE_STATE_7:
-        practiceRelatedReset();
+        practice_finishLoading();
         g_GameLogic.freeFieldingPracticeInd = 1;
         g_GameLogic.TeamStars[0] = 5;
         g_GameLogic.TeamStars[1] = 5;
@@ -191,7 +191,7 @@ void fieldingPractice_resetMem(void) {
     g_GameLogic.currentBatterPerTeam[1] = 1;
 }
 
-void unused_matchSimulationRelated(void) {
+void freeFieldingPracticeRunFrame(void) {
     g_GameLogic.hudElementLoadingInd = 0;
     g_GameLogic.hudHiddenBetweenPlays = 0;
     if (g_Ball.totalFramesAtPlay < 0x7FFE) {
@@ -217,7 +217,7 @@ void unused_matchSimulationRelated(void) {
     case GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY:
         matchTransitionPrepareNextAB();
         if (g_GameLogic.framesInGameStatus == 1) {
-            practiceRelated();
+            freePractice_resetBetweenPlays();
         }
         break;
     case GAME_STATUS_TRANSITION:
@@ -233,7 +233,7 @@ void unused_matchSimulationRelated(void) {
 }
 
 #pragma dont_inline on
-void practiceRelated(void) {
+void freePractice_resetBetweenPlays(void) {
     int slots[4];
     int i;
     int j;

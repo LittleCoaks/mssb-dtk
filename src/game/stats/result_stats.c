@@ -116,7 +116,7 @@ void updateStatsBasedOnABResult(int rosterID, int result, int fielder, int rbis)
         SAT_INC_U8(batter->HomeRuns);
         SAT_INC_U8(batter->Hits);
         count = 1;
-        fn_3_76C78();
+        stats_recordHomeRunHitter();
         break;
     case AT_BAT_RESULT_BUNT:
         SAT_INC_U8(batter->BuntSuccesses);
@@ -262,7 +262,7 @@ void updateStatsBasedOnABResult(int rosterID, int result, int fielder, int rbis)
 }
 
 // .text:0x00076C78 size:0x90 mapped:0x806B5D0C
-void fn_3_76C78(void) {
+void stats_recordHomeRunHitter(void) {
     int i;
 
     for (i = 0; i < 50; i++) {

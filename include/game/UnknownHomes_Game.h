@@ -716,7 +716,7 @@ typedef struct _PracticeStruct {
     /*0x184*/ frame_t practice_hitHorizontalAngle;
     /*0x186*/ frame_t frames_sincePracticeCompleted; // counts once the goal is reached; the completion menu opens at 150
     /*0x188*/ frame_t frames_onGuidedMessage;
-    /*0x18A*/ s16 maybeCommandData[4]; // unsure
+    /*0x18A*/ s16 unused_playCounts[4]; // unsure
     /*0x192*/ u8 homeAwayByte; // byte copy of homeAway (controller port)
     /*0x193*/ E(u8, PRACTICE_TYPE) practiceType_2;
     /*0x194*/ u8 practiceLevel; // 0..3 guided level within practiceType_2; 4 = free bat and running, 5 = free fielding (FREEPLAY); 6/7 also tested by the HUD and play-end code

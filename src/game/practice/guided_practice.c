@@ -583,7 +583,7 @@ void practiceResetPauseMenuState(void) {
     pauseControl.cursor = 0;
 }
 
-void practiceLogicRelatedPause(void) {
+void practice_updateCompletionMenu(void) {
     lbl_80366158[0x28] = 1;
     incrementCapped(&g_Practice.frames_onPauseScreen);
     incrementCapped(&g_Practice.frames_onPauseScreen2);
@@ -786,7 +786,7 @@ void practiceOpenPauseMenu(void) {
     pauseControl.cursor = 0;
 }
 
-void practicePauseRelated(void) {
+void practice_updatePauseMenu(void) {
     lbl_80366158[0x28] = 1;
     incrementCapped(&g_Practice.frames_onPauseScreen);
     incrementCapped(&g_Practice.frames_onPauseScreen2);
@@ -815,7 +815,7 @@ void practicePauseRelated(void) {
         practicePauseMenuControl();
         break;
     case 3:
-        practice_pause_unloadPauseMenu();
+        practicePause_updateInfoPages();
         break;
     case 4:
         pauseControl._1D9 = 1;
@@ -1015,7 +1015,7 @@ void practicePauseMenuControl(void) {
     }
 }
 
-void practice_pause_unloadPauseMenu(void) {
+void practicePause_updateInfoPages(void) {
     InputStruct* input = &g_Controls[g_Practice.homeAway];
 
     switch (pauseControl._1D3) {
@@ -1073,7 +1073,7 @@ void practice_pause_unloadPauseMenu(void) {
     }
 }
 
-void practiceRelatedInit(void) {
+void practice_resetInstructionState(void) {
     g_Practice.framesOnAllInstructions = 0;
     g_Practice._164 = 0;
     g_Practice.framesOnCurrInstruction = 0;
