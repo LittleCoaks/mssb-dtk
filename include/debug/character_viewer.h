@@ -13,6 +13,84 @@
 typedef struct DbgActorExt DbgActorExt;
 typedef struct DbgLight DbgLight;
 
+/* gCharViewPage, index of gCharViewPages. */
+enum CHAR_VIEW_PAGE {
+    CHAR_VIEW_PAGE_TOP,
+    CHAR_VIEW_PAGE_MAIN,
+    CHAR_VIEW_PAGE_LIGHTS,
+    CHAR_VIEW_PAGE_CAMERA,
+    CHAR_VIEW_PAGE_MOTION,
+    CHAR_VIEW_PAGE_BONES,
+    CHAR_VIEW_PAGE_6,
+    CHAR_VIEW_PAGE_SEQUENCE,
+    CHAR_VIEW_PAGE_TRACKED_BODY,
+    CHAR_VIEW_PAGE_LOOK_AT,
+    CHAR_VIEW_PAGE_EFFECT_MENU, // its rows open the pages below, in order
+    CHAR_VIEW_PAGE_ARC_EFFECT,
+    CHAR_VIEW_PAGE_FIREWORK,
+    CHAR_VIEW_PAGE_BURST_EFFECT,
+    CHAR_VIEW_PAGE_MOVING_EFFECT,
+    CHAR_VIEW_PAGE_FLARE_EFFECT,
+    CHAR_VIEW_PAGE_FIRE_EFFECT,
+    CHAR_VIEW_PAGE_17,
+    CHAR_VIEW_PAGE_COUNT,
+};
+
+/* DbgActor.motionBanks and gMotionCategoryNames. */
+enum MOTION_CATEGORY {
+    MOTION_CATEGORY_BATTER,
+    MOTION_CATEGORY_RUNNER,
+    MOTION_CATEGORY_FIELDER,
+    MOTION_CATEGORY_PITCHER,
+    MOTION_CATEGORY_CATCHER,
+    MOTION_CATEGORY_DIR,
+    MOTION_CATEGORY_OTHER,
+    MOTION_CATEGORY_COUNT,
+    MOTION_BANK_HAND_POSE = MOTION_CATEGORY_COUNT, // holds the hand pose state, not a motion bank
+    MOTION_BANK_COUNT,
+};
+
+/* The files of one character in CharacterMotionFiles_debug: two models, then motion banks. The first
+ * seven banks are in the order of MOTION_CATEGORY. */
+#define CHARACTER_FILE_COUNT 19
+#define CHARACTER_FILE_MOTIONS 2
+
+/* Some of the part ids that DbgActor.partIdx is indexed by. */
+enum PART {
+    PART_LEFT_HAND = 0x13, // a right-handed fielder's glove goes here
+    PART_RIGHT_HAND = 0x19,
+    PART_LEFT_FOOT = 0x1E,
+    PART_RIGHT_FOOT = 0x22,
+};
+
+/* Text colours of a menu row, 4 bits each of red, green, blue and alpha. */
+enum ROW_COLOR {
+    ROW_COLOR_EDIT = 0xF00F,
+    ROW_COLOR_SELECTED = 0xFF0F,
+    ROW_COLOR_NORMAL = 0xFFFF,
+};
+
+/* MotionSetStep.endFrame: use the motion's own length. */
+#define MOTION_SET_FULL_LENGTH -2
+
+/* gMotionEffectMode, index of gMotionEffectModeNames. */
+enum MOTION_EFFECT_MODE {
+    MOTION_EFFECT_OFF,
+    MOTION_EFFECT_ON,
+    MOTION_EFFECT_NEXT_LOOP,
+    MOTION_EFFECT_MODE_COUNT,
+};
+
+/* gMotionChangeState */
+enum MOTION_CHANGE {
+    MOTION_CHANGE_NONE,
+    MOTION_CHANGE_REQUESTED,
+    MOTION_CHANGE_STARTED, // charView_applyMotionTask is queued
+};
+
+#define MOTION_SEQUENCE_STEPS 8
+#define HAND_TRACK_COUNT 5
+
 /* A character's model file, after its offsets are made pointers. */
 typedef struct CharacterModelFile {
     /*0x00*/ void *texture;
@@ -27,7 +105,7 @@ typedef struct DbgActor {
     /*0x004*/ Actor *actor;
     /*0x008*/ CharacterModelFile *file;
     /*0x00C*/ u8 _0C[4];
-    /*0x010*/ ANIMBank *motionBanks[8]; // by category (gMotionCategoryNames); [7] is the hand pose state
+    /*0x010*/ ANIMBank *motionBanks[MOTION_BANK_COUNT]; // by MOTION_CATEGORY
     /*0x030*/ DbgActorExt *ext;
     /*0x034*/ Vec pos;
     /*0x040*/ f32 rotX;
@@ -131,12 +209,12 @@ typedef struct MotionSetStep {
     /*0x1*/ u8 keepFrame;
     /*0x2*/ s16 category;
     /*0x4*/ s16 motion;
-    /*0x6*/ s16 endFrame; // -2: the motion's own length
+    /*0x6*/ s16 endFrame; // MOTION_SET_FULL_LENGTH, or a frame
 } MotionSetStep;
 
 typedef struct MotionSet {
     /*0x00*/ char name[0x10];
-    /*0x10*/ MotionSetStep steps[8];
+    /*0x10*/ MotionSetStep steps[MOTION_SEQUENCE_STEPS];
 } MotionSet; // size 0x50
 
 /* One step of the motion sequence being edited or played. */
@@ -332,7 +410,7 @@ void fn_1_151F8(void);
 void charView_bonePage(void);
 void charView_motionPage(void);
 void charView_cameraPage(void);
-s32 charView_getRowColor(s8 a, s8 b);
+s32 charView_getRowColor(s8 row, s8 cursor);
 void fn_1_160F8(s32 dir);
 void fn_1_161D0(void);
 void charView_resetView(void);
