@@ -2,7 +2,7 @@
 #define __MENUS_DICTIONARY_DICTIONARY_H_
 
 #include "mssbTypes.h"
-#include "menus/text_35EC0.h"
+#include "menus/challenge/challenge_window_ui.h"
 #include "main/ui/File_0x80034e20.h"
 
 typedef void (*DictionaryUpdate)(TextScene *scene, TextHandleRec *rec);

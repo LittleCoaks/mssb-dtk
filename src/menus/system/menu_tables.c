@@ -6,7 +6,7 @@
 #include "static/menu_control.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/text/text.h"
-#include "menus/text_35EC0.h"
+#include "menus/challenge/challenge_window_ui.h"
 #include "Dolphin/GX/GXPixel.h"
 #include "main/ui/File_0x80035838.h"
 #include "main/system/scene_task_list.h"

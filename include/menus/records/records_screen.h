@@ -2,7 +2,7 @@
 #define __MENUS_RECORDS_RECORDS_SCREEN_H_
 
 #include "mssbTypes.h"
-#include "menus/text_35EC0.h"
+#include "menus/challenge/challenge_window_ui.h"
 #include "menus/character_select/character_select_overlay.h"
 
 void fn_2_5979C(void);

@@ -2,7 +2,7 @@
 #define __MENUS_STADIUM_SELECT_STADIUM_SELECT_UI_H_
 
 #include "mssbTypes.h"
-#include "menus/text_35EC0.h"
+#include "menus/challenge/challenge_window_ui.h"
 
 void fn_2_82CF0(void);
 void fn_2_82DE8(void);

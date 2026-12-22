@@ -23,7 +23,7 @@
 #include "Dolphin/gx.h"
 #include <string.h>
 #include "HugeAnimStruct.h"
-#include "menus/text_35EC0.h"
+#include "menus/challenge/challenge_window_ui.h"
 #include "main/ui/File_0x80034e20.h"
 #include "main/sound/File_0x80021410.h"
 #include "main/system/memory_stack.h"
