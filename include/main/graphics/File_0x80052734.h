@@ -6,8 +6,8 @@
 
 /* scissorMode: one view on the full screen, or two views side by side. setScissorMode clamps to these. */
 typedef enum SCISSOR_MODE {
-    SCISSOR_MODE_FULL = 1,
-    SCISSOR_MODE_SPLIT = 2,
+    SCISSOR_MODE_FULL = 1,  // one view fills the screen
+    SCISSOR_MODE_SPLIT = 2, // two views, one in each half of the screen
 } SCISSOR_MODE;
 
 camera_803c639c_s* getDrawCamera(int mode);

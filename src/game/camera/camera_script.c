@@ -2402,9 +2402,6 @@ extern u8 LoadModel(void*);
 #define CAM_TIME_FRACTION_MASK 0xFFFF // the part of a motionTime value below one frame
 // scripts[0] and scripts[1] are the two screen halves; scripts[2] and scripts[3] are never used.
 #define CAM_SCRIPTS_IN_USE 2
-// Scissor modes for setScissorMode: one view fills the screen, or both halves of a split screen.
-#define CAM_SCISSOR_FULL SCISSOR_MODE_FULL
-#define CAM_SCISSOR_SPLIT SCISSOR_MODE_SPLIT
 // A scene's CAM_CMD_END jumps the cutscene to this many frames before its end: 0x5C for the
 // championship, 8 for the rest.
 #define CAM_END_SKIP_FRAMES_CHAMPIONSHIP 0x5C
@@ -4057,7 +4054,7 @@ BOOL camScript_runCommands(void) {
                 }
             }
             g_pCamera->scripts[g_pCamera->viewport].splitScreenInd = 0;
-            setScissorMode(CAM_SCISSOR_FULL);
+            setScissorMode(SCISSOR_MODE_FULL);
             anim[0xAD] = 0;
             ctx->finishedInd = 1;
             return TRUE;
@@ -4546,10 +4543,10 @@ BOOL camScript_runCommands(void) {
         case CAM_CMD_SET_SPLIT_SCREEN:
             CTX->splitScreenInd = ctx->cmd[1];
             if (CTX->splitScreenInd == 1) {
-                setScissorMode(CAM_SCISSOR_SPLIT);
+                setScissorMode(SCISSOR_MODE_SPLIT);
                 anim[0xAD] = 1;
             } else {
-                setScissorMode(CAM_SCISSOR_FULL);
+                setScissorMode(SCISSOR_MODE_FULL);
                 anim[0xAD] = 0;
             }
             ctx->cmd += 2;
@@ -4560,10 +4557,10 @@ BOOL camScript_runCommands(void) {
             int secondScene;
             CTX->splitScreenInd = 1;
             if (ctx->cmd[2] >= 0) {
-                setScissorMode(CAM_SCISSOR_SPLIT);
+                setScissorMode(SCISSOR_MODE_SPLIT);
                 anim[0xAD] = 1;
             } else {
-                setScissorMode(CAM_SCISSOR_FULL);
+                setScissorMode(SCISSOR_MODE_FULL);
                 anim[0xAD] = 0;
             }
             if (ctx->cmd[0] == CAM_CMD_START_SPLIT_SCREEN) {
