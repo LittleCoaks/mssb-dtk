@@ -18,21 +18,8 @@
 
 extern ChallengeState *challengeState;
 extern LargeMenuTable *largeMenuTable;
-extern ChallengeWork *menuWork;
+extern MenuWorkBuffer *menuWork;
 
-#define WORK_S16(off) (*(s16 *)((u8 *)menuWork + 0x190000 + (off)))
-#define WORK_S8(off) (*(s8 *)((u8 *)menuWork + 0x190000 + (off)))
-
-// Work buffer offsets that ChallengeWork doesn't name.
-enum {
-    COINS_TARGET = 0x7734,   // the coin counter stops here
-    COINS_SHOWN = 0x7736,    // number on screen
-    COINS_HALFWAY = 0x7738,  // where the counter starts to slow down
-    COINS_STEP = 0x773A,
-    COINS_START = 0x773C,
-    COINS_COUNTING = 0x773E, // cleared when the counter ends
-    BEATEN_CAPTAIN = 0x7854, // CHALLENGE_CAPTAIN
-};
 
 u32 playMenuSound(u32 id);
 
@@ -72,11 +59,11 @@ void mapEvent_raiseCaptainMarker(void) {
         if (challenge_isMapCaptainUnrecruited(challengeState->currentNode) == FALSE) {
             task->timer = 180;
             MAP_NODES[challengeState->currentNode].state = 2;
-            WORK_S8(BEATEN_CAPTAIN) = MAP_NODES[challengeState->currentNode].captain;
-            mapObject_placeOnMap(WORK_S8(BEATEN_CAPTAIN) + MAP_OBJECT_MARKER_FIRST);
-            mapObject_placeOnMap(WORK_S8(BEATEN_CAPTAIN) + 16);
-            mapObject_setState(WORK_S8(BEATEN_CAPTAIN) + MAP_OBJECT_MARKER_FIRST, MAP_OBJECT_STATE_MARKER_APPEAR);
-            largeMenuTable->flags[MENU_FLAG_STATE_17][25] = TRUE;
+            menuWork->beatenCaptain = MAP_NODES[challengeState->currentNode].captain;
+            mapObject_placeOnMap(menuWork->beatenCaptain + MAP_OBJECT_MARKER_FIRST);
+            mapObject_placeOnMap(menuWork->beatenCaptain + 16);
+            mapObject_setState(menuWork->beatenCaptain + MAP_OBJECT_MARKER_FIRST, MAP_OBJECT_STATE_MARKER_APPEAR);
+            largeMenuTable->flags[MENU_REQUEST_REFRESH][25] = TRUE;
             task->phase = 1;
         } else {
             task->phase = 2;
@@ -108,8 +95,8 @@ void mapEvent_markCaptainNode(void) {
         if (challenge_isMapCaptainUnrecruited(challengeState->currentNode) == FALSE) {
             task->timer = 180;
             MAP_NODES[challengeState->currentNode].state = 2;
-            WORK_S8(BEATEN_CAPTAIN) = MAP_NODES[challengeState->currentNode].captain;
-            largeMenuTable->flags[MENU_FLAG_STATE_17][25] = TRUE;
+            menuWork->beatenCaptain = MAP_NODES[challengeState->currentNode].captain;
+            largeMenuTable->flags[MENU_REQUEST_REFRESH][25] = TRUE;
             playMenuSound(3);
             task->phase = 1;
         } else {
@@ -177,7 +164,7 @@ void mapEvent_openNextArea(void) {
             case 3:
                 break;
             }
-            largeMenuTable->flags[MENU_FLAG_STATE_8][15] = TRUE;
+            largeMenuTable->flags[MENU_REQUEST_RELOAD][15] = TRUE;
             playMenuSound(4);
             task->phase = 1;
         } else {
@@ -197,7 +184,7 @@ void mapEvent_openNextArea(void) {
     case 2:
         if (task->timer-- == 0) {
             if (menuWork->nextArea == CHALLENGE_CAPTAIN_BOWSER) {
-                largeMenuTable->flags[MENU_FLAG_STATE_8][17] = TRUE;
+                largeMenuTable->flags[MENU_REQUEST_RELOAD][17] = TRUE;
                 task->timer = 16;
                 task->phase = 3;
             } else {
@@ -226,47 +213,47 @@ void mapEvent_countCoinsUp(void) {
 
     switch (task->phase) {
     case 0:
-        menuWork->counterDone = 0;
-        WORK_S16(COINS_TARGET) = challengeState->coins;
-        WORK_S16(COINS_SHOWN) = WORK_S16(COINS_START) = *(s16 *)challengeState->_43BE;
-        WORK_S16(COINS_STEP) = 0;
-        WORK_S16(COINS_HALFWAY) = WORK_S16(COINS_TARGET) / 2;
+        menuWork->coinCounterDone = 0;
+        menuWork->coinCounterTarget = challengeState->coins;
+        menuWork->coinCounterShown = menuWork->coinCounterStart = *(s16 *)challengeState->_43BE;
+        menuWork->coinCounterStep = 0;
+        menuWork->coinCounterMidpoint = menuWork->coinCounterTarget / 2;
         task->phase = 1;
         break;
     case 1:
-        WORK_S16(COINS_STEP) *= 2;
-        if (WORK_S16(COINS_STEP) == 0) {
-            WORK_S16(COINS_STEP)++;
+        menuWork->coinCounterStep *= 2;
+        if (menuWork->coinCounterStep == 0) {
+            menuWork->coinCounterStep++;
         }
-        WORK_S16(COINS_SHOWN) += WORK_S16(COINS_STEP);
-        WORK_S16(COINS_STEP)++;
-        largeMenuTable->flags[MENU_FLAG_STATE_17][MAP_GROUP_HUD_COINS] = TRUE;
+        menuWork->coinCounterShown += menuWork->coinCounterStep;
+        menuWork->coinCounterStep++;
+        largeMenuTable->flags[MENU_REQUEST_REFRESH][MAP_GROUP_HUD_COINS] = TRUE;
         menuWork->playingSound = playMenuSound(55);
-        if (WORK_S16(COINS_SHOWN) >= WORK_S16(COINS_HALFWAY) || WORK_S16(COINS_SHOWN) >= WORK_S16(COINS_TARGET)) {
-            if (WORK_S16(COINS_SHOWN) >= WORK_S16(COINS_TARGET)) {
-                WORK_S16(COINS_SHOWN) -= WORK_S16(COINS_STEP);
-                if (WORK_S16(COINS_SHOWN) < 1) {
-                    WORK_S16(COINS_SHOWN) = 1;
+        if (menuWork->coinCounterShown >= menuWork->coinCounterMidpoint || menuWork->coinCounterShown >= menuWork->coinCounterTarget) {
+            if (menuWork->coinCounterShown >= menuWork->coinCounterTarget) {
+                menuWork->coinCounterShown -= menuWork->coinCounterStep;
+                if (menuWork->coinCounterShown < 1) {
+                    menuWork->coinCounterShown = 1;
                 }
             }
             task->phase = 2;
         }
         if (g_PadInput[menuWork->activePort].trg & INPUT_BUTTON_A) {
-            WORK_S16(COINS_SHOWN) = WORK_S16(COINS_TARGET);
+            menuWork->coinCounterShown = menuWork->coinCounterTarget;
             task->phase = 4;
         }
         break;
     case 2:
-        if (WORK_S16(COINS_SHOWN) >= WORK_S16(COINS_TARGET)) {
-            WORK_S16(COINS_SHOWN) = WORK_S16(COINS_TARGET);
+        if (menuWork->coinCounterShown >= menuWork->coinCounterTarget) {
+            menuWork->coinCounterShown = menuWork->coinCounterTarget;
             task->phase = 4;
         } else {
-            WORK_S16(COINS_SHOWN) += (WORK_S16(COINS_TARGET) - WORK_S16(COINS_SHOWN)) / 20;
-            WORK_S16(COINS_SHOWN)++;
-            largeMenuTable->flags[MENU_FLAG_STATE_17][MAP_GROUP_HUD_COINS] = TRUE;
+            menuWork->coinCounterShown += (menuWork->coinCounterTarget - menuWork->coinCounterShown) / 20;
+            menuWork->coinCounterShown++;
+            largeMenuTable->flags[MENU_REQUEST_REFRESH][MAP_GROUP_HUD_COINS] = TRUE;
             menuWork->playingSound = playMenuSound(55);
             if (g_PadInput[menuWork->activePort].trg & INPUT_BUTTON_A) {
-                WORK_S16(COINS_SHOWN) = WORK_S16(COINS_TARGET);
+                menuWork->coinCounterShown = menuWork->coinCounterTarget;
                 task->phase = 4;
             }
         }
@@ -279,8 +266,8 @@ void mapEvent_countCoinsUp(void) {
         break;
     case 5:
         if (task->timer-- == 0) {
-            menuWork->counterDone = 1;
-            WORK_S16(COINS_COUNTING) = 0;
+            menuWork->coinCounterDone = 1;
+            menuWork->coinCounterRunning = 0;
             finishTask(task);
         }
         break;
@@ -296,44 +283,44 @@ void mapEvent_countCoinsDown(void) {
 
     switch (task->phase) {
     case 0:
-        menuWork->counterDone = 0;
-        WORK_S16(COINS_TARGET) = challengeState->coins;
-        WORK_S16(COINS_SHOWN) = WORK_S16(COINS_START) = *(s16 *)challengeState->_43BE;
-        WORK_S16(COINS_STEP) = 0;
-        WORK_S16(COINS_HALFWAY) = WORK_S16(COINS_TARGET) + (WORK_S16(COINS_SHOWN) - WORK_S16(COINS_TARGET)) / 2;
+        menuWork->coinCounterDone = 0;
+        menuWork->coinCounterTarget = challengeState->coins;
+        menuWork->coinCounterShown = menuWork->coinCounterStart = *(s16 *)challengeState->_43BE;
+        menuWork->coinCounterStep = 0;
+        menuWork->coinCounterMidpoint = menuWork->coinCounterTarget + (menuWork->coinCounterShown - menuWork->coinCounterTarget) / 2;
         task->phase = 1;
         break;
     case 1:
-        WORK_S16(COINS_STEP) *= 2;
-        if (WORK_S16(COINS_STEP) == 0) {
-            WORK_S16(COINS_STEP)++;
+        menuWork->coinCounterStep *= 2;
+        if (menuWork->coinCounterStep == 0) {
+            menuWork->coinCounterStep++;
         }
-        WORK_S16(COINS_SHOWN) -= WORK_S16(COINS_STEP);
-        WORK_S16(COINS_STEP)++;
-        largeMenuTable->flags[MENU_FLAG_STATE_20][MAP_GROUP_HUD_COINS] = TRUE;
+        menuWork->coinCounterShown -= menuWork->coinCounterStep;
+        menuWork->coinCounterStep++;
+        largeMenuTable->flags[MENU_REQUEST_DECREASE][MAP_GROUP_HUD_COINS] = TRUE;
         menuWork->playingSound = playMenuSound(55);
-        if (WORK_S16(COINS_SHOWN) <= WORK_S16(COINS_TARGET)) {
-            WORK_S16(COINS_SHOWN) = WORK_S16(COINS_TARGET);
+        if (menuWork->coinCounterShown <= menuWork->coinCounterTarget) {
+            menuWork->coinCounterShown = menuWork->coinCounterTarget;
             task->phase = 4;
-        } else if (WORK_S16(COINS_SHOWN) <= WORK_S16(COINS_HALFWAY)) {
-            WORK_S16(COINS_SHOWN) = WORK_S16(COINS_HALFWAY);
+        } else if (menuWork->coinCounterShown <= menuWork->coinCounterMidpoint) {
+            menuWork->coinCounterShown = menuWork->coinCounterMidpoint;
             task->phase = 2;
         }
         if (g_PadInput[menuWork->activePort].trg & INPUT_BUTTON_A) {
-            WORK_S16(COINS_SHOWN) = WORK_S16(COINS_TARGET);
+            menuWork->coinCounterShown = menuWork->coinCounterTarget;
             task->phase = 4;
         }
         break;
     case 2:
-        WORK_S16(COINS_SHOWN) += (WORK_S16(COINS_TARGET) - WORK_S16(COINS_SHOWN)) / 20;
-        WORK_S16(COINS_SHOWN)--;
+        menuWork->coinCounterShown += (menuWork->coinCounterTarget - menuWork->coinCounterShown) / 20;
+        menuWork->coinCounterShown--;
         menuWork->playingSound = playMenuSound(55);
-        largeMenuTable->flags[MENU_FLAG_STATE_20][MAP_GROUP_HUD_COINS] = TRUE;
-        if (WORK_S16(COINS_SHOWN) <= WORK_S16(COINS_TARGET)) {
-            WORK_S16(COINS_SHOWN) = WORK_S16(COINS_TARGET);
+        largeMenuTable->flags[MENU_REQUEST_DECREASE][MAP_GROUP_HUD_COINS] = TRUE;
+        if (menuWork->coinCounterShown <= menuWork->coinCounterTarget) {
+            menuWork->coinCounterShown = menuWork->coinCounterTarget;
             task->phase = 4;
         } else if (g_PadInput[menuWork->activePort].trg & INPUT_BUTTON_A) {
-            WORK_S16(COINS_SHOWN) = WORK_S16(COINS_TARGET);
+            menuWork->coinCounterShown = menuWork->coinCounterTarget;
             task->phase = 4;
         }
         break;
@@ -345,8 +332,8 @@ void mapEvent_countCoinsDown(void) {
         break;
     case 5:
         if (task->timer-- == 0) {
-            menuWork->counterDone = 1;
-            WORK_S16(COINS_COUNTING) = 0;
+            menuWork->coinCounterDone = 1;
+            menuWork->coinCounterRunning = 0;
             finishTask(task);
         }
         break;
@@ -421,7 +408,7 @@ void mapEvent_breakBarrier(void) {
 
     switch (task->phase) {
     case 0:
-        largeMenuTable->flags[MENU_FLAG_STATE_17][17] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_REFRESH][17] = TRUE;
         task->timer = 10;
         task->phase = 1;
         break;
@@ -777,7 +764,7 @@ void mapEvent_openFinalAreaCutscene(void) {
         }
         break;
     case 3:
-        largeMenuTable->flags[MENU_FLAG_SHOW][47] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_SHOW][47] = TRUE;
         task->timer = 200;
         task->phase = 4;
         break;
@@ -885,7 +872,7 @@ void mapEvent_finalAreaCutsceneAsBowser(void) {
         }
         break;
     case 3:
-        largeMenuTable->flags[MENU_FLAG_SHOW][47] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_SHOW][47] = TRUE;
         task->timer = 200;
         task->phase = 4;
         break;

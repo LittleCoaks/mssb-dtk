@@ -29,7 +29,7 @@
 extern LargeMenuTable *largeMenuTable;
 extern u8 *menuControlPtr;
 extern ChallengeState *challengeState;
-extern ChallengeWork *menuWork;
+extern MenuWorkBuffer *menuWork;
 
 extern u8 lbl_803C6CF8[];
 
@@ -407,7 +407,7 @@ void challenge_showMapHud(void) {
 
 // .text:0x0001C3A8 size:0x74 mapped:0x8065B43C
 void fn_2_1C3A8(void) {
-    if ((s32)menuWork->_1978FB == 1) {
+    if ((s32)menuWork->mapHudShown == 1) {
         SHOW_GROUP(64) = 1;
         HIDE_GROUP(64) = 0;
     } else {
@@ -476,7 +476,7 @@ void challenge_initWork(void) {
     menuControlPtr[0x34] = 1;
     memset(&menuWorkBuffer, 0, sizeof(menuWorkBuffer));
     for (i = 0; i < 8; i++) {
-        menuWork->_197756[i] = -1;
+        menuWork->actorAnims[i] = -1;
     }
     menuTables_reset();
     CHALLENGE->screenMode = 0;
@@ -487,14 +487,14 @@ void challenge_initWork(void) {
     menuWork->_197835 = 0;
     g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
     menuWork->activePort = stats->playerNumberByPort[0];
-    menuWork->_197848 = 0;
+    menuWork->cameraUnbounded = 0;
 }
 
 // .text:0x0001BFD0 size:0x104 mapped:0x8065B064
 void challenge_unloadScreenFiles(void) {
     playMenuStream(0xA);
-    menuWork->_1972BC = 1;
-    menuWork->_1972C0 = 1;
+    menuWork->slotTaskExit = 1;
+    menuWork->mapTaskExit = 1;
     menuWork->_1976D6 = 0;
     CHALLENGE->screenMode = 0;
     if (menuWork->_197864 == 0) {
@@ -521,8 +521,8 @@ void challenge_unloadScreenFiles(void) {
 // .text:0x0001BF50 size:0x80 mapped:0x8065AFE4
 void challenge_unloadEndingFiles(void) {
     playMenuStream(0xD);
-    menuWork->_1972BC = 1;
-    menuWork->_1972C0 = 1;
+    menuWork->slotTaskExit = 1;
+    menuWork->mapTaskExit = 1;
     menuWork->_1976D6 = 0;
     CHALLENGE->screenMode = 0;
     freeMenuFont();
@@ -557,7 +557,7 @@ void challengeModeScreen(void) {
     node = currentDrawingItem;
     settings = &g_d_GameSettings;
     stats = &Static_Stats_Tables;
-    menuWork = (ChallengeWork *)&menuWorkBuffer;
+    menuWork = &menuWorkBuffer;
     challengeState = &g_Challenge;
     challengeActorSlotsPtr = (u8 *)&g_Challenge + 0x1610;
     superstarFlagsPtr = superstarUnlocked;

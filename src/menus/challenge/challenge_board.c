@@ -61,7 +61,7 @@ void mapModels_drawObjects(void);
 void updateMenuSceneCamera(void);
 void updateMenuSceneActors(void);
 extern DrawingSceneStruct *currentDrawingItem;
-extern ChallengeWork *menuWork;
+extern MenuWorkBuffer *menuWork;
 extern ChallengeState *challengeState;
 extern u8 *superstarFlagsPtr;
 extern u8 recordsCharacterToCharID[0x20];
@@ -2273,20 +2273,20 @@ void coinResult_updateDigit(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         switch (which) {
         case 0:
-            value = WORK_S16(WORK_RESULT_COINS_0);
-            magnitude = abs16(WORK_S16(WORK_RESULT_COINS_0));
+            value = menuWork->resultCoinLines[0];
+            magnitude = abs16(menuWork->resultCoinLines[0]);
             break;
         case 1:
-            value = WORK_S16(WORK_RESULT_COINS_1);
-            magnitude = abs16(WORK_S16(WORK_RESULT_COINS_1));
+            value = menuWork->resultCoinLines[1];
+            magnitude = abs16(menuWork->resultCoinLines[1]);
             break;
         case 2:
-            value = WORK_S16(WORK_RESULT_COINS_2);
-            magnitude = abs16(WORK_S16(WORK_RESULT_COINS_2));
+            value = menuWork->resultCoinLines[2];
+            magnitude = abs16(menuWork->resultCoinLines[2]);
             break;
         case 3:
-            value = WORK_S16(WORK_RESULT_COINS_TOTAL);
-            magnitude = abs16(WORK_S16(WORK_RESULT_COINS_TOTAL));
+            value = menuWork->resultCoinTotal;
+            magnitude = abs16(menuWork->resultCoinTotal);
             break;
         }
         if (magnitude == 0x2710) {
@@ -3946,7 +3946,7 @@ void challengeHud_updateCoinDigit(TextScene *scene, MenuEntry *entry) {
     if (result != -1) {
         entry->state = result;
     }
-    SET_DIGIT(digit, WORK_S16(WORK_COINS_SHOWN), entry->row);
+    SET_DIGIT(digit, menuWork->coinCounterShown, entry->row);
     switch (entry->state) {
     case MENU_ENTRY_INIT:
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
@@ -3964,9 +3964,9 @@ void challengeHud_updateCoinDigit(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->frame = 0;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
-        WORK_S16(WORK_COINS_TARGET) = challengeState->coins;
-        WORK_S16(WORK_COINS_SHOWN) = WORK_S16(WORK_COINS_LAST_SHOWN) = challengeState->coins;
-        SET_DIGIT(digit, WORK_S16(WORK_COINS_SHOWN), entry->row);
+        menuWork->coinCounterTarget = challengeState->coins;
+        menuWork->coinCounterShown = menuWork->coinCounterStart = challengeState->coins;
+        SET_DIGIT(digit, menuWork->coinCounterShown, entry->row);
         load_Icon(scene, entry->handle, 1, 0xD, digit);
         entry->state = MENU_ENTRY_SHOWING;
         break;
@@ -3977,7 +3977,7 @@ void challengeHud_updateCoinDigit(TextScene *scene, MenuEntry *entry) {
         }
         break;
     case 0x11:
-        if (WORK_S16(WORK_COINS_SHOWN) != WORK_S16(WORK_COINS_LAST_SHOWN)) {
+        if (menuWork->coinCounterShown != menuWork->coinCounterStart) {
             load_Icon(scene, entry->handle, 1, 0xD, digit);
             entry->state = 0x12;
         } else {
@@ -3988,7 +3988,7 @@ void challengeHud_updateCoinDigit(TextScene *scene, MenuEntry *entry) {
         entry->state = MENU_ENTRY_SHOWN;
         break;
     case 0x14:
-        if (WORK_S16(WORK_COINS_SHOWN) != WORK_S16(WORK_COINS_LAST_SHOWN)) {
+        if (menuWork->coinCounterShown != menuWork->coinCounterStart) {
             load_Icon(scene, entry->handle, 1, 0xD, digit);
             entry->state = 0x15;
         } else {
@@ -4567,7 +4567,7 @@ void growthRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
     case 4:
         break;
     case MENU_ENTRY_SHOW:
-        if (menuWork->gridSelected == entry->index) {
+        if (menuWork->gridCharacter == entry->index) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         } else {
@@ -4577,7 +4577,7 @@ void growthRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
         entry->state = MENU_ENTRY_SHOWN;
         break;
     case MENU_ENTRY_SHOWN:
-        if (menuWork->gridSelected == entry->index) {
+        if (menuWork->gridCharacter == entry->index) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         } else {
@@ -4646,7 +4646,7 @@ void growthHeader_updateTitleIcon(TextScene *scene, MenuEntry *entry) {
     case MENU_ENTRY_SHOW:
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->frame = 0x50000;
-        load_Icon(scene, entry->handle, 1, 0x41, menuWork->_197730);
+        load_Icon(scene, entry->handle, 1, 0x41, menuWork->page);
         entry->state = MENU_ENTRY_SHOWN;
         break;
     case 0x1E:
@@ -4656,7 +4656,7 @@ void growthHeader_updateTitleIcon(TextScene *scene, MenuEntry *entry) {
         break;
     case 0x1F:
         if ((ENTRY_RECORD(scene, entry)->frame >> 16) == 0) {
-            load_Icon(scene, entry->handle, 1, 0x41, menuWork->_197730);
+            load_Icon(scene, entry->handle, 1, 0x41, menuWork->page);
             ENTRY_RECORD(scene, entry)->frame = 0xA0000;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;
             entry->state = 0x20;
@@ -4679,7 +4679,7 @@ void growthHeader_updateTitleIcon(TextScene *scene, MenuEntry *entry) {
         break;
     case 0x22:
         if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xA) {
-            load_Icon(scene, entry->handle, 1, 0x41, menuWork->_197730);
+            load_Icon(scene, entry->handle, 1, 0x41, menuWork->page);
             ENTRY_RECORD(scene, entry)->frame = 0;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             entry->state = 0x23;
@@ -4696,7 +4696,7 @@ void growthHeader_updateTitleIcon(TextScene *scene, MenuEntry *entry) {
         break;
     }
     case 8:
-        load_Icon(scene, entry->handle, 1, 0x41, menuWork->_197730);
+        load_Icon(scene, entry->handle, 1, 0x41, menuWork->page);
         ENTRY_RECORD(scene, entry)->frame = 0x50000;
         entry->state = MENU_ENTRY_IDLE;
         break;
@@ -5031,7 +5031,7 @@ void starMissionPage_updateClassIcon(TextScene *scene, MenuEntry *entry) {
     case 4:
         break;
     case MENU_ENTRY_SHOW: {
-        u8 charID = recordsCharacterToCharID[menuWork->gridSelected];
+        u8 charID = recordsCharacterToCharID[menuWork->gridCharacter];
         ENTRY_RECORD(scene, entry)->frame = Static_Stats_Tables.characterStats[charID / 9][charID % 9].stats.CharacterClass << 16;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = MENU_ENTRY_SHOWN;
@@ -5071,7 +5071,7 @@ void starMissionPage_updateSelectedCompleteMark(TextScene *scene, MenuEntry *ent
     case MENU_ENTRY_SHOW:
     case 8: {
         s16 row = entry->row;
-        s16 charRow = menuWork->gridSelected;
+        s16 charRow = menuWork->gridCharacter;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
             s16 b;
             s8 statusA;
@@ -5160,7 +5160,7 @@ void starMissionPage_updateStar(TextScene *scene, MenuEntry *entry) {
         break;
     case MENU_ENTRY_SHOW: {
         s16 row = entry->row;
-        s16 charRow = menuWork->gridSelected;
+        s16 charRow = menuWork->gridCharacter;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
             if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < 0) {
                 load_Icon(scene, entry->handle, 1, 0x5A, 1);
@@ -5212,7 +5212,7 @@ void starMissionPage_updateCompletedCursor(TextScene *scene, MenuEntry *entry) {
         break;
     case MENU_ENTRY_SHOW:
     case 8: {
-        s16 charRow = menuWork->gridSelected;
+        s16 charRow = menuWork->gridCharacter;
         s16 row = entry->row;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
             if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < 0) {
@@ -5264,7 +5264,7 @@ void starMissionPage_updateCompletedMark(TextScene *scene, MenuEntry *entry) {
         break;
     case MENU_ENTRY_SHOW: {
         s16 row = entry->row;
-        s16 charRow = menuWork->gridSelected;
+        s16 charRow = menuWork->gridCharacter;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
             if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < 0) {
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -5312,7 +5312,7 @@ void starMissionPage_updateCursor(TextScene *scene, MenuEntry *entry) {
     case MENU_ENTRY_SHOW:
     case 8: {
         s16 row = entry->row;
-        if (starMissionRequirementsTable[menuWork->gridSelected][row].type != STAR_MISSION_TYPE_NONE) {
+        if (starMissionRequirementsTable[menuWork->gridCharacter][row].type != STAR_MISSION_TYPE_NONE) {
             if (menuWork->starIndex == row) {
                 ENTRY_RECORD(scene, entry)->frame = 0;
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -5433,7 +5433,7 @@ void starMissionPage_updateCharacterPicture(TextScene *scene, MenuEntry *entry) 
     case 4:
         break;
     case MENU_ENTRY_SHOW: {
-        s16 val = menuWork->gridSelected;
+        s16 val = menuWork->gridCharacter;
         ENTRY_RECORD(scene, entry)->frame = (u32)val << 16;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = MENU_ENTRY_SHOWN;
@@ -5470,8 +5470,8 @@ void starMissionPage_updateElement89(TextScene *scene, MenuEntry *entry) {
     case 4:
         break;
     case MENU_ENTRY_SHOW:
-        determineIfMissionDescriptionIsShown(recordsCharacterToCharID[menuWork->gridSelected]);
-        ENTRY_RECORD(scene, entry)->frame = (u32)menuWork->gridSelected << 16;
+        determineIfMissionDescriptionIsShown(recordsCharacterToCharID[menuWork->gridCharacter]);
+        ENTRY_RECORD(scene, entry)->frame = (u32)menuWork->gridCharacter << 16;
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = MENU_ENTRY_SHOWN;
         break;
@@ -5507,7 +5507,7 @@ void starMissionPage_updateNameText(TextScene *scene, MenuEntry *entry) {
     case 4:
         break;
     case MENU_ENTRY_SHOW:
-        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, recordsCharacterToCharID[menuWork->gridSelected] + 8);
+        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, recordsCharacterToCharID[menuWork->gridCharacter] + 8);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = MENU_ENTRY_SHOWING;
         break;
@@ -5566,11 +5566,11 @@ void starMissionPage_updateRankText(TextScene *scene, MenuEntry *entry) {
         entry->state = MENU_ENTRY_IDLE;
         break;
     case MENU_ENTRY_SHOW:
-        charID = recordsCharacterToCharID[menuWork->gridSelected];
+        charID = recordsCharacterToCharID[menuWork->gridCharacter];
         rankRow = challenge_getVariantClass(charID);
         missionCount = countStarMissionsCompleted(charID);
         rankOffset = starRankByMissionCount[rankRow][missionCount];
-        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, rankOffset + starRankTextIDs[menuWork->gridSelected]);
+        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, rankOffset + starRankTextIDs[menuWork->gridCharacter]);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = MENU_ENTRY_SHOWING;
         break;
@@ -5631,11 +5631,11 @@ void starMissionPage_updateDescriptionText(TextScene *scene, MenuEntry *entry) {
         break;
     case MENU_ENTRY_SHOW:
     case 8:
-        textId = starMissionDisplayRules[menuWork->gridSelected][menuWork->starIndex].textID;
-        character = &challengeState->characters[recordsCharacterToCharID[menuWork->gridSelected]];
-        flags = starMissionRequirementsTable[menuWork->gridSelected][menuWork->starIndex].flags;
-        textAlt = starMissionDisplayRules[menuWork->gridSelected][menuWork->starIndex].mode;
-        minLevel = starMissionRequirementsTable[menuWork->gridSelected][menuWork->starIndex]._6[0];
+        textId = starMissionDisplayRules[menuWork->gridCharacter][menuWork->starIndex].textID;
+        character = &challengeState->characters[recordsCharacterToCharID[menuWork->gridCharacter]];
+        flags = starMissionRequirementsTable[menuWork->gridCharacter][menuWork->starIndex].flags;
+        textAlt = starMissionDisplayRules[menuWork->gridCharacter][menuWork->starIndex].mode;
+        minLevel = starMissionRequirementsTable[menuWork->gridCharacter][menuWork->starIndex]._6[0];
         if (textAlt != -1 && (s8)character->inGameMissionTracker[menuWork->starIndex].shownOnPauseMenu == FALSE) {
             if (challengeState->difficulty < minLevel) {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, 0x1C6);
@@ -6082,7 +6082,7 @@ void matchResultRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         } else {
-            if (menuWork->gridSelected == entry->index) {
+            if (menuWork->gridCharacter == entry->index) {
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             } else {
@@ -6093,7 +6093,7 @@ void matchResultRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
         entry->state = MENU_ENTRY_SHOWN;
         break;
     case 8:
-        if (menuWork->gridSelected == entry->index) {
+        if (menuWork->gridCharacter == entry->index) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         } else {
@@ -6107,7 +6107,7 @@ void matchResultRoster_updateCursor(TextScene *scene, MenuEntry *entry) {
             ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;
         } else {
-            if (menuWork->gridSelected == entry->index) {
+            if (menuWork->gridCharacter == entry->index) {
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             } else {
@@ -6194,7 +6194,7 @@ void matchResultRoster_updateOkButton(TextScene *scene, MenuEntry *entry) {
         break;
     case 0x11: {
         UIRecord *obj;
-        if (menuWork->gridSelected == entry->index) {
+        if (menuWork->gridCharacter == entry->index) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             entry->state = MENU_ENTRY_SHOWN;
         } else {
@@ -6209,7 +6209,7 @@ void matchResultRoster_updateOkButton(TextScene *scene, MenuEntry *entry) {
     }
     case 0x12: {
         UIRecord *obj;
-        if (menuWork->gridSelected != entry->index) {
+        if (menuWork->gridCharacter != entry->index) {
             obj = ENTRY_RECORD(scene, entry);
             if ((obj->frame >> 16) == 0) {
                 obj->frame = 0;
@@ -7512,17 +7512,17 @@ void challengeBoard_setup(void) {
         fn_2_72054(1, 6);
         challengeState->bowserJrOnMap = 1;
     }
-    WORK_U8(WORK_PLAYER_ON_MAP) = 1;
-    WORK_U8(WORK_BOWSERJR_ON_MAP) = 1;
+    menuWork->playerOnMap = 1;
+    menuWork->bowserJrOnMap = 1;
     WORK_U8(WORK_7832) = 1;
     for (i = 0; i < 5; i++) {
-        menuWork->_19782D[i] = 1;
+        menuWork->opponentOnMap[i] = 1;
         if (SCENE_MODE == CHALLENGE_SCENE_NEW) {
             mapActor_placeAtNode(i + 2, challengeMapOpponentNodes[i]);
             // currentNode of the map actor, which the structs here do not cover
             *(s16 *)((u8 *)challengeState + i * 0xD8 + 0x1872) = challengeMapOpponentNodes[i];
         }
-        if (menuWork->_19782D[i] == 1) {
+        if (menuWork->opponentOnMap[i] == 1) {
             if (SCENE_MODE == CHALLENGE_SCENE_MINIGAME && challengeState->minigameOpponent == i) {
                 fn_2_72054(i + 2, 8);
                 if (challengeState->currentNode == challengeOpponentSideNodes[i]) {
@@ -7664,7 +7664,7 @@ void challengeBoard_uiTask(void) {
         item->_18 = 0;
         break;
     case 1:
-        if ((s32)menuWork->_1978FB == 1) {
+        if ((s32)menuWork->mapHudShown == 1) {
             SHOW_GROUP(64) = 1;
             HIDE_GROUP(64) = 0;
         } else {
@@ -7933,7 +7933,7 @@ enum {
     } else {                                                                                                     \
         challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT,                            \
                                                        (s8)challengeCaptainPortraits[(portraitCaptain)]);        \
-        WORK_S16(WORK_WAIT_TIMER) = 120;                                                                         \
+        menuWork->waitTimer = 120;                                                                         \
     }
 
 void challenge_boardMain(void) {
@@ -7942,7 +7942,7 @@ void challenge_boardMain(void) {
     u8 *card = cardCheck;
     s32 level;
 
-    menuWork->_1978FB = 0;
+    menuWork->mapHudShown = 0;
     switch (SCENE_STATE) {
     case BOARD_INIT:
         if (challengeState->isEndingScene == 0) {
@@ -8154,7 +8154,7 @@ void challenge_boardMain(void) {
         input = challengeMap_getHeldDirection();
         sel = challengeMap_getLinkedNode(challengeState->currentNode, input);
         if (input == -1) {
-            menuWork->_1978FB = 1;
+            menuWork->mapHudShown = 1;
         }
         if (sel != -1 &&
             (challengeState->mapNodes[sel].eventKind == CHALLENGE_NODE_WARP_7 || challengeState->mapNodes[sel].eventKind == CHALLENGE_NODE_WARP_8) &&
@@ -8176,7 +8176,7 @@ void challenge_boardMain(void) {
             u16 held = PAD.hold;
             if ((held & INPUT_BUTTON_UP) || (held & INPUT_BUTTON_DOWN) || (held & INPUT_BUTTON_LEFT) ||
                 (held & INPUT_BUTTON_RIGHT)) {
-                menuWork->_1978FB = 1;
+                menuWork->mapHudShown = 1;
             }
             challengeState->walkDirection = -1;
         }
@@ -8228,7 +8228,7 @@ void challenge_boardMain(void) {
             u16 pad = PAD.trg;
             if (pad & INPUT_BUTTON_START) {
                 challengeState->screenMode = 3;
-                WORK_S16(WORK_PAUSE_CURSOR) = 0;
+                menuWork->boardMenuCursor = 0;
                 item->childResult = 0;
                 largeMenuTable->timer = 0x10;
                 SHOW_GROUP(MAP_GROUP_PAUSE_MENU) = 1;
@@ -8253,7 +8253,7 @@ void challenge_boardMain(void) {
         if (mapActor_getTouchedActor(0) == 1) {
             mapActor_setResult(0, 0);
             challenge_showMapHud();
-            WORK_S16(WORK_WAIT_TIMER) = 10;
+            menuWork->waitTimer = 10;
             SCENE_STATE = BOARD_BOWSERJR_DELAY;
             break;
         }
@@ -8345,7 +8345,7 @@ void challenge_boardMain(void) {
                 START_CHILD(challenge_unloadScreenTask)
                 SCENE_STATE = BOARD_GO_TO_MATCH;
             }
-        } else if (WORK_S16(WORK_WAIT_TIMER)-- == 0) {
+        } else if (menuWork->waitTimer-- == 0) {
             START_CHILD(challenge_unloadScreenTask)
             SCENE_STATE = BOARD_GO_TO_MATCH;
         }
@@ -8366,7 +8366,7 @@ void challenge_boardMain(void) {
         }
         break;
     case BOARD_BOWSERJR_DELAY:
-        if (WORK_S16(WORK_WAIT_TIMER)-- == 0) {
+        if (menuWork->waitTimer-- == 0) {
             SCENE_STATE = BOARD_BOWSERJR;
         }
         break;
@@ -8396,7 +8396,7 @@ void challenge_boardMain(void) {
                 START_CHILD(challenge_unloadScreenTask)
                 SCENE_STATE = BOARD_GO_TO_BOWSERJR;
             }
-        } else if (WORK_S16(WORK_WAIT_TIMER)-- == 0) {
+        } else if (menuWork->waitTimer-- == 0) {
             START_CHILD(challenge_unloadScreenTask)
             SCENE_STATE = BOARD_GO_TO_BOWSERJR;
         }
@@ -8474,7 +8474,7 @@ void challenge_boardMain(void) {
                 START_CHILD(challenge_unloadScreenTask)
                 SCENE_STATE = BOARD_GO_TO_MINIGAME;
             }
-        } else if (WORK_S16(WORK_WAIT_TIMER)-- == 0) {
+        } else if (menuWork->waitTimer-- == 0) {
             START_CHILD(challenge_unloadScreenTask)
             SCENE_STATE = BOARD_GO_TO_MINIGAME;
         }
@@ -8529,7 +8529,7 @@ void challenge_boardMain(void) {
                 START_CHILD(challenge_unloadScreenTask)
                 SCENE_STATE = BOARD_GO_TO_TOY_FIELD;
             }
-        } else if (WORK_S16(WORK_WAIT_TIMER)-- == 0) {
+        } else if (menuWork->waitTimer-- == 0) {
             START_CHILD(challenge_unloadScreenTask)
             SCENE_STATE = BOARD_GO_TO_TOY_FIELD;
         }
@@ -8793,7 +8793,7 @@ void challenge_boardMain(void) {
     case BOARD_WAIT_ENDING_TEAM:
         if (item->childResult == 1) {
             HIDE_GROUP(ENDING_GROUP_TEAM) = 1;
-            smallMenuTable->flags[MENU_FLAG_HIDE][1] = 1;
+            smallMenuTable->flags[MENU_REQUEST_HIDE][1] = 1;
             item->timer = 0x32;
             SCENE_STATE = BOARD_ENDING_TEAM_DELAY;
         }
@@ -8905,15 +8905,15 @@ void challenge_boardMain(void) {
     case BOARD_PAUSE: {
         E(u16, INPUT_BUTTON) held = PAD.rep;
         if (held & INPUT_BUTTON_UP) {
-            WORK_S16(WORK_PAUSE_CURSOR) = (WORK_S16(WORK_PAUSE_CURSOR) + 3) % 4;
-            if (card[0x47] == 1 && WORK_S16(WORK_PAUSE_CURSOR) == 2) {
-                WORK_S16(WORK_PAUSE_CURSOR) = (WORK_S16(WORK_PAUSE_CURSOR) + 3) % 4;
+            menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 3) % 4;
+            if (card[0x47] == 1 && menuWork->boardMenuCursor == 2) {
+                menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 3) % 4;
             }
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         } else if (held & INPUT_BUTTON_DOWN) {
-            WORK_S16(WORK_PAUSE_CURSOR) = (WORK_S16(WORK_PAUSE_CURSOR) + 1) % 4;
-            if (card[0x47] == 1 && WORK_S16(WORK_PAUSE_CURSOR) == 2) {
-                WORK_S16(WORK_PAUSE_CURSOR) = (WORK_S16(WORK_PAUSE_CURSOR) + 1) % 4;
+            menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 1) % 4;
+            if (card[0x47] == 1 && menuWork->boardMenuCursor == 2) {
+                menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 1) % 4;
             }
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
@@ -8933,7 +8933,7 @@ void challenge_boardMain(void) {
         SCENE_STATE = BOARD_PAUSE_CHOICE;
         break;
     case BOARD_PAUSE_CHOICE:
-        switch (WORK_S16(WORK_PAUSE_CURSOR)) {
+        switch (menuWork->boardMenuCursor) {
         case 0:
             SCENE_STATE = BOARD_PAUSE_CLOSE;
             break;
@@ -9357,7 +9357,7 @@ void challengeBoard_draw(void) {
     ChallengeState *challenge = challengeState;
     if (challenge->screenMode == 2) {
         hugeAnimStruct._307A = 0;
-    } else if (menuWork->_1978F3 != 0) {
+    } else if (menuWork->mapModelsLoaded != 0) {
         hugeAnimStruct._307A = 4;
     }
     if (hugeAnimStruct._307A == 4 && challenge->screenMode != 3) {
@@ -9381,9 +9381,9 @@ void fn_2_20258(void) {
 
 // .text:0x00020218 size:0x40 mapped:0x8065F2AC
 void challengeMap_clearActorShownFlags(void) {
-    WORK_U8(WORK_BOWSERJR_ON_MAP) = 0;
+    menuWork->bowserJrOnMap = 0;
     menuWork->_19782C = 0;
-    WORK_U8(WORK_PLAYER_ON_MAP) = 0;
+    menuWork->playerOnMap = 0;
     WORK_U8(WORK_7832) = 0;
 }
 
@@ -9444,37 +9444,37 @@ int challengeMap_getHeldDirection(void) {
 // .text:0x0001FFC4 size:0xB0 mapped:0x8065F058
 void debugMenu_moveCursor(s32 rowCount) {
     if (PAD.rep & INPUT_BUTTON_UP) {
-        WORK_S32(WORK_DEBUG_CURSOR)--;
-        if (WORK_S32(WORK_DEBUG_CURSOR) < 0) {
-            WORK_S32(WORK_DEBUG_CURSOR) = rowCount - 1;
+        menuWork->debugMenuCursor--;
+        if (menuWork->debugMenuCursor < 0) {
+            menuWork->debugMenuCursor = rowCount - 1;
         }
     }
     if (!(PAD.rep & INPUT_BUTTON_DOWN)) {
         return;
     }
-    WORK_S32(WORK_DEBUG_CURSOR)++;
-    if (WORK_S32(WORK_DEBUG_CURSOR) < rowCount) {
+    menuWork->debugMenuCursor++;
+    if (menuWork->debugMenuCursor < rowCount) {
         return;
     }
-    WORK_S32(WORK_DEBUG_CURSOR) = 0;
+    menuWork->debugMenuCursor = 0;
 }
 
 // .text:0x0001FF14 size:0xB0 mapped:0x8065EFA8
 void debugMenu_moveSubCursor(s32 rowCount) {
     if (PAD.rep & INPUT_BUTTON_UP) {
-        WORK_S32(WORK_DEBUG_SUB_CURSOR)--;
-        if (WORK_S32(WORK_DEBUG_SUB_CURSOR) < 0) {
-            WORK_S32(WORK_DEBUG_SUB_CURSOR) = rowCount - 1;
+        menuWork->debugSubMenuCursor--;
+        if (menuWork->debugSubMenuCursor < 0) {
+            menuWork->debugSubMenuCursor = rowCount - 1;
         }
     }
     if (!(PAD.rep & INPUT_BUTTON_DOWN)) {
         return;
     }
-    WORK_S32(WORK_DEBUG_SUB_CURSOR)++;
-    if (WORK_S32(WORK_DEBUG_SUB_CURSOR) < rowCount) {
+    menuWork->debugSubMenuCursor++;
+    if (menuWork->debugSubMenuCursor < rowCount) {
         return;
     }
-    WORK_S32(WORK_DEBUG_SUB_CURSOR) = 0;
+    menuWork->debugSubMenuCursor = 0;
 }
 
 // .text:0x0001FF10 size:0x4 mapped:0x8065EFA4
@@ -9544,8 +9544,8 @@ void challengeDebugMenu_task(void) {
     int k;
     switch (item->phase) {
     case 0:
-        WORK_S32(WORK_DEBUG_SUB_CURSOR) = 0;
-        WORK_S32(WORK_DEBUG_CURSOR) = 0;
+        menuWork->debugSubMenuCursor = 0;
+        menuWork->debugMenuCursor = 0;
         item->phase = 1;
         break;
     case 1:
@@ -9553,14 +9553,14 @@ void challengeDebugMenu_task(void) {
         for (i = 0; i < 0x13; i++) {
             switch (i) {
             case 0:
-                if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
+                if (menuWork->debugMenuCursor == i) {
                     if ((PAD.trg & INPUT_BUTTON_A) || PAD.substickY > 0x32) {
                         item->phase = 13;
                     }
                 }
                 break;
             case 1:
-                if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
+                if (menuWork->debugMenuCursor == i) {
                     u16 held = PAD.rep;
                     if (held & INPUT_BUTTON_LEFT) {
                         if (challengeState->coins > 0) {
@@ -9570,7 +9570,7 @@ void challengeDebugMenu_task(void) {
                             playMenuSound(0x37);
                             challengeState->coins = 999;
                         }
-                        largeMenuTable->flags[MENU_FLAG_STATE_30][MAP_GROUP_HUD_COINS] = 1;
+                        largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][MAP_GROUP_HUD_COINS] = 1;
                     } else if (held & INPUT_BUTTON_RIGHT) {
                         if (challengeState->coins < 999) {
                             playMenuSound(0x37);
@@ -9579,7 +9579,7 @@ void challengeDebugMenu_task(void) {
                             playMenuSound(0x37);
                             challengeState->coins = 0;
                         }
-                        largeMenuTable->flags[MENU_FLAG_STATE_33][MAP_GROUP_HUD_COINS] = 1;
+                        largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][MAP_GROUP_HUD_COINS] = 1;
                     } else if (held & INPUT_TRIGGER_L) {
                         playMenuSound(0x37);
                         challengeState->coins = 0;
@@ -9590,130 +9590,130 @@ void challengeDebugMenu_task(void) {
                 }
                 break;
             case 2:
-                if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
+                if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                         challengeState->screenMode ^= 1;
                     }
                 }
                 break;
             case 3:
-                if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
+                if (menuWork->debugMenuCursor == i) {
                     u16 held = PAD.rep;
                     if (held & INPUT_BUTTON_LEFT) {
-                        if (WORK_S16(WORK_DEBUG_COINS_TO_ADD) > 0) {
-                            WORK_S16(WORK_DEBUG_COINS_TO_ADD)--;
+                        if (menuWork->debugCoinsToAdd > 0) {
+                            menuWork->debugCoinsToAdd--;
                         } else {
-                            WORK_S16(WORK_DEBUG_COINS_TO_ADD) = 999;
+                            menuWork->debugCoinsToAdd = 999;
                         }
                     } else if (held & INPUT_BUTTON_RIGHT) {
-                        if (WORK_S16(WORK_DEBUG_COINS_TO_ADD) < 999) {
-                            WORK_S16(WORK_DEBUG_COINS_TO_ADD) = WORK_S16(WORK_DEBUG_COINS_TO_ADD) + 1;
+                        if (menuWork->debugCoinsToAdd < 999) {
+                            menuWork->debugCoinsToAdd = menuWork->debugCoinsToAdd + 1;
                         } else {
-                            WORK_S16(WORK_DEBUG_COINS_TO_ADD) = 0;
+                            menuWork->debugCoinsToAdd = 0;
                         }
                     } else if (held & INPUT_TRIGGER_L) {
-                        WORK_S16(WORK_DEBUG_COINS_TO_ADD) = 0;
+                        menuWork->debugCoinsToAdd = 0;
                     } else if (held & INPUT_TRIGGER_R) {
-                        WORK_S16(WORK_DEBUG_COINS_TO_ADD) = 999;
+                        menuWork->debugCoinsToAdd = 999;
                     }
                     if (PAD.rep & INPUT_BUTTON_A) {
-                        if (WORK_S16(WORK_DEBUG_COUNTING) == 0) {
+                        if (menuWork->coinCounterRunning == 0) {
                             ChallengeTask *child;
-                            challenge_addCoins(WORK_S16(WORK_DEBUG_COINS_TO_ADD));
+                            challenge_addCoins(menuWork->debugCoinsToAdd);
                             child = (ChallengeTask *)insertSceneTask(mapEvent_countCoinsUp, 2);
                             child->phase = 0;
                             item->childResult = 0;
-                            WORK_S16(WORK_DEBUG_COUNTING) = 1;
+                            menuWork->coinCounterRunning = 1;
                         }
                     }
                 }
                 break;
             case 4:
-                if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
+                if (menuWork->debugMenuCursor == i) {
                     u16 held = PAD.rep;
                     // BUG: LEFT edits and RIGHT tests the amount to add, not the amount to take.
                     if (held & INPUT_BUTTON_LEFT) {
-                        if (WORK_S16(WORK_DEBUG_COINS_TO_ADD) > 0) {
-                            WORK_S16(WORK_DEBUG_COINS_TO_ADD)--;
+                        if (menuWork->debugCoinsToAdd > 0) {
+                            menuWork->debugCoinsToAdd--;
                         } else {
-                            WORK_S16(WORK_DEBUG_COINS_TO_ADD) = 999;
+                            menuWork->debugCoinsToAdd = 999;
                         }
                     } else if (held & INPUT_BUTTON_RIGHT) {
-                        if (WORK_S16(WORK_DEBUG_COINS_TO_ADD) < 999) {
-                            WORK_S16(WORK_DEBUG_COINS_TO_TAKE) = WORK_S16(WORK_DEBUG_COINS_TO_TAKE) + 1;
+                        if (menuWork->debugCoinsToAdd < 999) {
+                            menuWork->debugCoinsToSubtract = menuWork->debugCoinsToSubtract + 1;
                         } else {
-                            WORK_S16(WORK_DEBUG_COINS_TO_TAKE) = 0;
+                            menuWork->debugCoinsToSubtract = 0;
                         }
                     } else if (held & INPUT_TRIGGER_L) {
-                        WORK_S16(WORK_DEBUG_COINS_TO_TAKE) = 0;
+                        menuWork->debugCoinsToSubtract = 0;
                     } else if (held & INPUT_TRIGGER_R) {
-                        WORK_S16(WORK_DEBUG_COINS_TO_TAKE) = 999;
+                        menuWork->debugCoinsToSubtract = 999;
                     }
                     if (PAD.rep & INPUT_BUTTON_A) {
-                        if (WORK_S16(WORK_DEBUG_COUNTING) == 0) {
-                            challenge_addCoins(-WORK_S16(WORK_DEBUG_COINS_TO_TAKE));
+                        if (menuWork->coinCounterRunning == 0) {
+                            challenge_addCoins(-menuWork->debugCoinsToSubtract);
                             if (challengeState->previousCoins > 0) {
                                 ChallengeTask *child = (ChallengeTask *)insertSceneTask(mapEvent_countCoinsDown, 2);
                                 child->phase = 0;
                                 item->childResult = 0;
                             }
-                            WORK_S16(WORK_DEBUG_COUNTING) = 1;
+                            menuWork->coinCounterRunning = 1;
                         }
                     }
                 }
                 break;
             case 5:
-                if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
+                if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         item->phase = 2;
                     }
                 }
                 break;
             case 6:
-                if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
+                if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         item->phase = 3;
                     }
                 }
                 break;
             case 7:
-                if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
+                if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        WORK_U8(WORK_DEBUG_CAMERA_ON) = 1;
-                        WORK_U8(WORK_DEBUG_CAMERA_MODE) = 1;
-                        WORK_U8(WORK_DEBUG_CAMERA_FOLLOWS) = 0;
+                        menuWork->debugCameraActive = 1;
+                        menuWork->debugCameraKind = 1;
+                        menuWork->debugCameraToggle = 0;
                         item->phase = 4;
                     }
                 }
                 break;
             case 8:
-                if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
+                if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        WORK_U8(WORK_DEBUG_CAMERA_ON) = 1;
-                        WORK_U8(WORK_DEBUG_CAMERA_MODE) = 0;
-                        WORK_U8(WORK_DEBUG_CAMERA_7845) = 1;
+                        menuWork->debugCameraActive = 1;
+                        menuWork->debugCameraKind = 0;
+                        menuWork->cameraMode = 1;
                         item->phase = 5;
                     }
                 }
                 break;
             case 9:
-                if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
+                if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        WORK_U8(WORK_DEBUG_CAMERA_ON) = 1;
-                        WORK_U8(WORK_DEBUG_CAMERA_MODE) = 2;
+                        menuWork->debugCameraActive = 1;
+                        menuWork->debugCameraKind = 2;
                         item->phase = 6;
                     }
                 }
                 break;
             case 10:
-                if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
+                if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         item->phase = 7;
                     }
                 }
                 break;
             case 11:
-                if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
+                if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                         challengeState->barrierBreakPending = 1;
                         challengeState->barrierStands = 0;
@@ -9726,7 +9726,7 @@ void challengeDebugMenu_task(void) {
                 }
                 break;
             case 12:
-                if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
+                if (menuWork->debugMenuCursor == i) {
                     u16 pad = PAD.trg;
                     if (pad & INPUT_BUTTON_LEFT) {
                         challengeState->difficulty = (challengeState->difficulty + 3) % 4;
@@ -9736,7 +9736,7 @@ void challengeDebugMenu_task(void) {
                 }
                 break;
             case 13:
-                if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
+                if (menuWork->debugMenuCursor == i) {
                     u16 pad = PAD.trg;
                     if (pad & (INPUT_BUTTON_A | INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                         mapActor_debugPlaceBowserJrAtPlayer();
@@ -9748,7 +9748,7 @@ void challengeDebugMenu_task(void) {
                 }
                 break;
             case 14:
-                if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
+                if (menuWork->debugMenuCursor == i) {
                     u16 held = PAD.rep;
                     if (held & INPUT_BUTTON_Y) {
                         WORK_U8(WORK_785C) = ((s8)WORK_U8(WORK_785C) + 1) % 2;
@@ -9765,21 +9765,21 @@ void challengeDebugMenu_task(void) {
                 }
                 break;
             case 15:
-                if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
+                if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         item->phase = 9;
                     }
                 }
                 break;
             case 16:
-                if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
+                if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         item->phase = 11;
                     }
                 }
                 break;
             case 17:
-                if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
+                if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         for (j = 0; j < 0x14; j++) {
                             challengeState->itemOwned[j] = 1;
@@ -9788,7 +9788,7 @@ void challengeDebugMenu_task(void) {
                 }
                 break;
             case 18:
-                if (WORK_S32(WORK_DEBUG_CURSOR) == i) {
+                if (menuWork->debugMenuCursor == i) {
                     u16 pad = PAD.trg;
                     if (pad & INPUT_BUTTON_LEFT) {
                         for (j = 0; j < 6; j++) { // the sixth is toyFieldLinesLeft
@@ -9812,50 +9812,50 @@ void challengeDebugMenu_task(void) {
         for (i = 0; i < 7; i++) {
             switch (i) {
             case 0:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
-                        WORK_S32(WORK_DEBUG_SUB_CURSOR) = 0;
+                        menuWork->debugSubMenuCursor = 0;
                         item->phase = 1;
                     }
                 }
                 break;
             case 1:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & INPUT_BUTTON_A) {
                         challenge_markCaptainAreaBeaten(0);
                     }
                 }
                 break;
             case 2:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & INPUT_BUTTON_A) {
                         challenge_markCaptainAreaBeaten(1);
                     }
                 }
                 break;
             case 3:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & INPUT_BUTTON_A) {
                         challenge_markCaptainAreaBeaten(2);
                     }
                 }
                 break;
             case 4:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & INPUT_BUTTON_A) {
                         challenge_markCaptainAreaBeaten(3);
                     }
                 }
                 break;
             case 5:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & INPUT_BUTTON_A) {
                         challenge_markCaptainAreaBeaten(4);
                     }
                 }
                 break;
             case 6:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & INPUT_BUTTON_A) {
                         challenge_markCaptainAreaBeaten(5);
                     }
@@ -9864,7 +9864,7 @@ void challengeDebugMenu_task(void) {
             }
         }
         if (PAD.trg & (INPUT_BUTTON_B | INPUT_BUTTON_LEFT)) {
-            WORK_S32(WORK_DEBUG_SUB_CURSOR) = 0;
+            menuWork->debugSubMenuCursor = 0;
             item->phase = 1;
         } else if (PAD.substickY > 0x32) {
             item->phase = 13;
@@ -9875,43 +9875,43 @@ void challengeDebugMenu_task(void) {
         for (i = 0; i < 6; i++) {
             switch (i) {
             case 0:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
-                        WORK_S32(WORK_DEBUG_SUB_CURSOR) = 0;
+                        menuWork->debugSubMenuCursor = 0;
                         item->phase = 1;
                     }
                 }
                 break;
             case 1:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & INPUT_BUTTON_A) {
                         OPEN_AREA(0, 0x1)
                     }
                 }
                 break;
             case 2:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & INPUT_BUTTON_A) {
                         OPEN_AREA(1, 0x2)
                     }
                 }
                 break;
             case 3:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & INPUT_BUTTON_A) {
                         OPEN_AREA(2, 0x4)
                     }
                 }
                 break;
             case 4:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & INPUT_BUTTON_A) {
                         OPEN_AREA(3, 0x8)
                     }
                 }
                 break;
             case 5:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & INPUT_BUTTON_A) {
                         OPEN_AREA(4, 0x10)
                     }
@@ -9927,7 +9927,7 @@ void challengeDebugMenu_task(void) {
             OPEN_AREA(4, 0x10)
         }
         if (PAD.trg & (INPUT_BUTTON_B | INPUT_BUTTON_LEFT)) {
-            WORK_S32(WORK_DEBUG_SUB_CURSOR) = 0;
+            menuWork->debugSubMenuCursor = 0;
             item->phase = 1;
         } else if (PAD.substickY > 0x32) {
             item->phase = 13;
@@ -9938,15 +9938,15 @@ void challengeDebugMenu_task(void) {
         for (i = 0; i < 1; i++) {
             switch (i) {
             case 0:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & INPUT_TRIGGER_Z) {
-                        WORK_U8(WORK_DEBUG_CAMERA_FOLLOWS) ^= 1;
+                        menuWork->debugCameraToggle ^= 1;
                     }
                     if (PAD.trg & INPUT_BUTTON_B) {
-                        WORK_U8(WORK_DEBUG_CAMERA_ON) = 0;
-                        WORK_U8(WORK_DEBUG_CAMERA_MODE) = 0;
-                        WORK_S32(WORK_DEBUG_SUB_CURSOR) = 0;
-                        WORK_U8(WORK_DEBUG_CAMERA_FOLLOWS) = 0;
+                        menuWork->debugCameraActive = 0;
+                        menuWork->debugCameraKind = 0;
+                        menuWork->debugSubMenuCursor = 0;
+                        menuWork->debugCameraToggle = 0;
                         mapActor_placeAtNode(0, challengeState->currentNode);
                         item->phase = 1;
                     }
@@ -9968,19 +9968,19 @@ void challengeDebugMenu_task(void) {
         for (i = 0; i < 1; i++) {
             switch (i) {
             case 0:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     u16 pad = PAD.trg;
                     if ((pad & INPUT_BUTTON_LEFT) && (PAD.hold & INPUT_BUTTON_A)) {
-                        WORK_U8(WORK_DEBUG_CAMERA_PRESET) = (WORK_U8(WORK_DEBUG_CAMERA_PRESET) + 0x13) % 0x14;
+                        menuWork->cameraPreset = (menuWork->cameraPreset + 0x13) % 0x14;
                     } else if ((pad & INPUT_BUTTON_RIGHT) && (PAD.hold & INPUT_BUTTON_A)) {
-                        WORK_U8(WORK_DEBUG_CAMERA_PRESET) = (WORK_U8(WORK_DEBUG_CAMERA_PRESET) + 1) % 0x14;
+                        menuWork->cameraPreset = (menuWork->cameraPreset + 1) % 0x14;
                     }
                     pad = PAD.trg;
                     if (pad & INPUT_BUTTON_B) {
-                        WORK_U8(WORK_DEBUG_CAMERA_ON) = 0;
-                        WORK_U8(WORK_DEBUG_CAMERA_MODE) = 0;
-                        WORK_S32(WORK_DEBUG_SUB_CURSOR) = 0;
-                        WORK_U8(WORK_DEBUG_CAMERA_7845) = 0;
+                        menuWork->debugCameraActive = 0;
+                        menuWork->debugCameraKind = 0;
+                        menuWork->debugSubMenuCursor = 0;
+                        menuWork->cameraMode = 0;
                         item->phase = 1;
                     } else if (pad & INPUT_BUTTON_START) {
                         menuCamera_snapToPreset();
@@ -9995,23 +9995,23 @@ void challengeDebugMenu_task(void) {
         for (i = 0; i < 1; i++) {
             switch (i) {
             case 0:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     PadInput *pad = &PAD;
                     u16 pressed = pad->trg;
                     if (pressed & INPUT_BUTTON_B) {
-                        WORK_U8(WORK_DEBUG_CAMERA_ON) = 0;
-                        WORK_U8(WORK_DEBUG_CAMERA_MODE) = 0;
-                        WORK_S32(WORK_DEBUG_SUB_CURSOR) = 0;
+                        menuWork->debugCameraActive = 0;
+                        menuWork->debugCameraKind = 0;
+                        menuWork->debugSubMenuCursor = 0;
                         mapActor_placeAtNode(0, challengeState->currentNode);
                         item->phase = 1;
                     } else if ((pressed & INPUT_TRIGGER_L) && (pad->hold & INPUT_BUTTON_A)) {
-                        WORK_S16(WORK_DEBUG_MAP_OBJECT) = (WORK_S16(WORK_DEBUG_MAP_OBJECT) + 0x1C) % 0x1D;
+                        menuWork->debugMapObject = (menuWork->debugMapObject + 0x1C) % 0x1D;
                     } else if ((pressed & INPUT_TRIGGER_R) && (pad->hold & INPUT_BUTTON_A)) {
-                        WORK_S16(WORK_DEBUG_MAP_OBJECT) = (WORK_S16(WORK_DEBUG_MAP_OBJECT) + 1) % 0x1D;
+                        menuWork->debugMapObject = (menuWork->debugMapObject + 1) % 0x1D;
                     } else if (pad->rep & INPUT_BUTTON_Y) {
-                        *(f32 *)((u8 *)challengeState + WORK_S16(WORK_DEBUG_MAP_OBJECT) * 0xBC + 0x2208) -= 0.1f;
+                        *(f32 *)((u8 *)challengeState + menuWork->debugMapObject * 0xBC + 0x2208) -= 0.1f;
                     } else if (pad->rep & INPUT_BUTTON_X) {
-                        *(f32 *)((u8 *)challengeState + WORK_S16(WORK_DEBUG_MAP_OBJECT) * 0xBC + 0x2208) += 0.1f;
+                        *(f32 *)((u8 *)challengeState + menuWork->debugMapObject * 0xBC + 0x2208) += 0.1f;
                     }
                 }
                 break;
@@ -10023,71 +10023,71 @@ void challengeDebugMenu_task(void) {
         for (i = 0; i < 12; i++) {
             switch (i) {
             case 0:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B | INPUT_BUTTON_LEFT)) {
                         item->phase = 1;
                     }
                 }
                 break;
             case 1:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     CYCLE_PAD(challengeState->_443B, 4)
                 }
                 break;
             case 2:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     CYCLE_PAD(challengeState->minigamePlainFade, 2)
                 }
                 break;
             case 3:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     CYCLE_PAD(challengeState->_443D, 4)
                 }
                 break;
             case 4:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     CYCLE_PAD(challengeState->bowserJrPlainFade, 2)
                 }
                 break;
             case 5:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     CYCLE_PAD(challengeState->_443F, 3)
                 }
                 break;
             case 6:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     CYCLE_PAD(challengeState->_4437, 4)
                 }
                 break;
             case 7:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     CYCLE_PAD(challengeState->_4440, 4)
                 }
                 break;
             case 8:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     CYCLE_PAD(challengeState->toyFieldPlainFade, 2)
                 }
                 break;
             case 9:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     CYCLE_PAD(challengeState->_4442, 4)
                 }
                 break;
             case 10:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     CYCLE_PAD(challengeState->matchPlainFade, 2)
                 }
                 break;
             case 11:
-                if (WORK_S32(WORK_DEBUG_SUB_CURSOR) == i) {
+                if (menuWork->debugSubMenuCursor == i) {
                     CYCLE_PAD(challengeState->_443A, 4)
                 }
                 break;
             }
         }
         if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
-            WORK_S32(WORK_DEBUG_SUB_CURSOR) = 0;
+            menuWork->debugSubMenuCursor = 0;
             item->phase = 1;
         } else if (PAD.substickY > 0x32) {
             item->phase = 13;

@@ -42,7 +42,7 @@ void fn_800ADBFC(void);
 void fn_800AD830(void *dec);
 void fn_800ADC40(void *buf, u32 size);
 
-extern ChallengeWork *menuWork;
+extern MenuWorkBuffer *menuWork;
 extern ChallengeState *challengeState;
 extern LargeMenuTable *largeMenuTable;
 extern SmallMenuTable *smallMenuTable;

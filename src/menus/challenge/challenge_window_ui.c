@@ -8,7 +8,7 @@ s16 largeMenuTable_getRequestedState(void *arg0);
 void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
 void fn_80036134(void *scene, s32 a, s32 b, s32 c);
 
-extern ChallengeWork *menuWork;
+extern MenuWorkBuffer *menuWork;
 extern ChallengeState *challengeState;
 extern s16 messageAccentOpenFrames[];
 extern s16 messageAccentCloseFrames[];

@@ -14,7 +14,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_message
 #include "header_rep_data.h"
 
-extern ChallengeWork *menuWork;
+extern MenuWorkBuffer *menuWork;
 extern LargeMenuTable *largeMenuTable;
 
 u16 menuMessageComposeBuffers[2][0x100];

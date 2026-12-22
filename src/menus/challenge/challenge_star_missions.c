@@ -11,7 +11,7 @@
 #include "menus/challenge/challenge_work.h"
 
 extern ChallengeState *challengeState;
-extern ChallengeWork *menuWork;
+extern MenuWorkBuffer *menuWork;
 extern u8 *menuControlPtr;
 extern u8 challengeCaptainCharIDs[];
 

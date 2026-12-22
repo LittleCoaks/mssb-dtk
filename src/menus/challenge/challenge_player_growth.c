@@ -12,7 +12,7 @@
 #include "main/frontend/menu_header.h"
 #include "menus/challenge/challenge_tables.h"
 
-extern ChallengeWork *menuWork;
+extern MenuWorkBuffer *menuWork;
 extern ChallengeState *challengeState;
 extern LargeMenuTable *largeMenuTable;
 void mapObject_placeOnMap(s32 slot);
@@ -101,7 +101,7 @@ static inline void updateRecordGridCursor(void) {
         }
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     }
-    menuWork->gridSelected = recordsGridToRecordsCharacter[menuWork->gridColumn + menuWork->gridRow * 6];
+    menuWork->gridCharacter = recordsGridToRecordsCharacter[menuWork->gridColumn + menuWork->gridRow * 6];
 }
 
 // .text:0x0003BC24 size:0x164 mapped:0x8067ACB8
@@ -193,9 +193,9 @@ void challenge_playerGrowthTask(void) {
         if (lbl_8037169C.covered) item->phase = 2;
         break;
     case 2:
-        menuWork->_197730 = 6;
+        menuWork->page = 6;
         challengeState->screenMode = 2;
-        menuWork->gridSelected = 0;
+        menuWork->gridCharacter = 0;
         menuWork->gridColumn = 1;
         menuWork->gridRow = 0;
         SHOW_GROUP(49) = TRUE;
@@ -223,26 +223,26 @@ void challenge_playerGrowthTask(void) {
         updateRecordGridCursor();
         buttons = pressedButtons();
         if (buttons & INPUT_TRIGGER_L) {
-            menuWork->_197730 = 1;
-            largeMenuTable->flags[MENU_FLAG_STATE_30][MAP_GROUP_GROWTH_PAGE_ARROWS] = TRUE;
+            menuWork->page = 1;
+            largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][MAP_GROUP_GROWTH_PAGE_ARROWS] = TRUE;
             HIDE_GROUP(MAP_GROUP_PLAYER_GROWTH) = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             item->timer = 50;
             item->phase = 7;
         } else if (buttons & INPUT_TRIGGER_R) {
-            menuWork->_197730 = 1;
-            largeMenuTable->flags[MENU_FLAG_STATE_33][MAP_GROUP_GROWTH_PAGE_ARROWS] = TRUE;
+            menuWork->page = 1;
+            largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][MAP_GROUP_GROWTH_PAGE_ARROWS] = TRUE;
             HIDE_GROUP(MAP_GROUP_PLAYER_GROWTH) = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             item->timer = 50;
             item->phase = 7;
         } else if (buttons & INPUT_BUTTON_A) {
-            if (challenge_isCharRecruited(recordsCharacterToCharID[menuWork->gridSelected]) == TRUE) {
+            if (challenge_isCharRecruited(recordsCharacterToCharID[menuWork->gridCharacter]) == TRUE) {
                 menuWork->previousStarIndex = 0;
                 menuWork->starIndex = 0;
                 menuWork->starColumn = 0;
                 menuWork->starRow = 0;
-                menuWork->starMenuSize = starRecordMenuSizes[challenge_getVariantClass(recordsCharacterToCharID[menuWork->gridSelected])];
+                menuWork->starMenuSize = starRecordMenuSizes[challenge_getVariantClass(recordsCharacterToCharID[menuWork->gridCharacter])];
                 sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
                 item->phase = 8;
             } else {
@@ -280,16 +280,16 @@ void challenge_playerGrowthTask(void) {
     case 12:
         buttons = pressedButtons();
         if (buttons & INPUT_TRIGGER_L) {
-            menuWork->_197730 = 6;
-            largeMenuTable->flags[MENU_FLAG_STATE_30][MAP_GROUP_GROWTH_PAGE_ARROWS] = TRUE;
+            menuWork->page = 6;
+            largeMenuTable->flags[MENU_REQUEST_PAGE_LEFT][MAP_GROUP_GROWTH_PAGE_ARROWS] = TRUE;
             HIDE_GROUP(MAP_GROUP_ITEM_HISTORY) = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             item->timer = 30;
             setMenu(MENU_HEADER_CHALLENGE_PLAYER_GROWTH);
             item->phase = 13;
         } else if (buttons & INPUT_TRIGGER_R) {
-            menuWork->_197730 = 6;
-            largeMenuTable->flags[MENU_FLAG_STATE_33][MAP_GROUP_GROWTH_PAGE_ARROWS] = TRUE;
+            menuWork->page = 6;
+            largeMenuTable->flags[MENU_REQUEST_PAGE_RIGHT][MAP_GROUP_GROWTH_PAGE_ARROWS] = TRUE;
             HIDE_GROUP(MAP_GROUP_ITEM_HISTORY) = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             item->timer = 30;
@@ -342,7 +342,7 @@ void challenge_starMissionListTask(void) {
     u16 buttons;
     switch (item->phase) {
     case 0:
-        setStarListFlag(MENU_FLAG_SHOW);
+        setStarListFlag(MENU_REQUEST_SHOW);
         item->timer = 12;
         item->phase = 1;
         break;
@@ -387,23 +387,23 @@ void challenge_starMissionListTask(void) {
         buttons = repeatButtons();
         if ((buttons & INPUT_BUTTON_UP) || (buttons & INPUT_BUTTON_DOWN)) {
             if (starMenuLastCells[menuWork->starMenuSize][1] != 0) {
-                setStarListFlag(MENU_FLAG_STATE_8);
+                setStarListFlag(MENU_REQUEST_RELOAD);
                 item->phase = 3;
                 break;
             }
         } else if ((buttons & INPUT_BUTTON_LEFT) || (buttons & INPUT_BUTTON_RIGHT)) {
-            setStarListFlag(MENU_FLAG_STATE_8);
+            setStarListFlag(MENU_REQUEST_RELOAD);
             item->phase = 3;
             break;
         }
         buttons = pressedButtons();
         if (buttons & INPUT_BUTTON_A) {
-            setStarListFlag(MENU_FLAG_HIDE);
+            setStarListFlag(MENU_REQUEST_HIDE);
             item->timer = 12;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             item->phase = 4;
         } else if (buttons & INPUT_BUTTON_B) {
-            setStarListFlag(MENU_FLAG_HIDE);
+            setStarListFlag(MENU_REQUEST_HIDE);
             item->timer = 12;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
             item->phase = 4;
@@ -458,7 +458,7 @@ void challenge_showPostGameGrowthTask(void) {
     case 2:
         challengeState->screenMode = 2;
         menuWork->growthPage = FALSE;
-        menuWork->gridSelected = 0;
+        menuWork->gridCharacter = 0;
         menuWork->gridColumn = 1;
         menuWork->gridRow = 0;
         if ((s8)challengeState->_44F3[1] == 0) {
@@ -515,10 +515,10 @@ void challenge_showPostGameGrowthTask(void) {
             }
             if ((s8)challengeState->_44F3[1] == 0) {
                 SHOW_GROUP(59) = TRUE;
-                largeMenuTable->flags[MENU_FLAG_STATE_8][56] = TRUE;
+                largeMenuTable->flags[MENU_REQUEST_RELOAD][56] = TRUE;
             } else {
                 SHOW_GROUP(12) = TRUE;
-                largeMenuTable->flags[MENU_FLAG_STATE_8][9] = TRUE;
+                largeMenuTable->flags[MENU_REQUEST_RELOAD][9] = TRUE;
             }
             menuWork->growthPage = TRUE;
         }
@@ -556,12 +556,12 @@ void challenge_showPostGameGrowthTask(void) {
             }
             if ((s8)challengeState->_44F3[1] == 0) {
                 SHOW_GROUP(59) = TRUE;
-                largeMenuTable->flags[MENU_FLAG_STATE_8][56] = TRUE;
-                largeMenuTable->flags[MENU_FLAG_STATE_8][58] = TRUE;
+                largeMenuTable->flags[MENU_REQUEST_RELOAD][56] = TRUE;
+                largeMenuTable->flags[MENU_REQUEST_RELOAD][58] = TRUE;
             } else {
                 SHOW_GROUP(12) = TRUE;
-                largeMenuTable->flags[MENU_FLAG_STATE_8][9] = TRUE;
-                largeMenuTable->flags[MENU_FLAG_STATE_8][11] = TRUE;
+                largeMenuTable->flags[MENU_REQUEST_RELOAD][9] = TRUE;
+                largeMenuTable->flags[MENU_REQUEST_RELOAD][11] = TRUE;
             }
             cur->phase = 8;
         }
@@ -609,25 +609,25 @@ void challenge_showPostGameGrowthTask(void) {
             }
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
-        menuWork->gridSelected = lbl_2_data_29700[menuWork->gridColumn + menuWork->gridRow * 6];
+        menuWork->gridCharacter = lbl_2_data_29700[menuWork->gridColumn + menuWork->gridRow * 6];
         if ((repeatButtons() & INPUT_BUTTON_UP) || (repeatButtons() & INPUT_BUTTON_DOWN) ||
             (repeatButtons() & INPUT_BUTTON_LEFT) || (repeatButtons() & INPUT_BUTTON_RIGHT)) {
             if ((s8)challengeState->_44F3[1] == 0) {
-                largeMenuTable->flags[MENU_FLAG_STATE_17][59] = TRUE;
+                largeMenuTable->flags[MENU_REQUEST_REFRESH][59] = TRUE;
             } else {
-                largeMenuTable->flags[MENU_FLAG_STATE_17][12] = TRUE;
+                largeMenuTable->flags[MENU_REQUEST_REFRESH][12] = TRUE;
             }
             cur->phase = 9;
         } else if (pressedButtons() & INPUT_BUTTON_A) {
             if (menuWork->gridRow == 0 && menuWork->gridColumn == 5) {
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                 cur->phase = 12;
-            } else if (challenge_isCharRecruited(recordsCharacterToCharID[menuWork->gridSelected]) == TRUE) {
+            } else if (challenge_isCharRecruited(recordsCharacterToCharID[menuWork->gridCharacter]) == TRUE) {
                 menuWork->previousStarIndex = 0;
                 menuWork->starIndex = 0;
                 menuWork->starColumn = 0;
                 menuWork->starRow = 0;
-                menuWork->starMenuSize = starRecordMenuSizes[challenge_getVariantClass(recordsCharacterToCharID[menuWork->gridSelected])];
+                menuWork->starMenuSize = starRecordMenuSizes[challenge_getVariantClass(recordsCharacterToCharID[menuWork->gridCharacter])];
                 sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
                 cur->phase = 10;
             } else {
@@ -636,11 +636,11 @@ void challenge_showPostGameGrowthTask(void) {
         } else if ((pressedButtons() & INPUT_BUTTON_B) && (menuWork->gridRow != 0 || menuWork->gridColumn != 5)) {
             menuWork->gridRow = 0;
             menuWork->gridColumn = 5;
-            menuWork->gridSelected = lbl_2_data_29700[menuWork->gridColumn + menuWork->gridRow * 6];
+            menuWork->gridCharacter = lbl_2_data_29700[menuWork->gridColumn + menuWork->gridRow * 6];
             if ((s8)challengeState->_44F3[1] == 0) {
-                largeMenuTable->flags[MENU_FLAG_STATE_17][59] = TRUE;
+                largeMenuTable->flags[MENU_REQUEST_REFRESH][59] = TRUE;
             } else {
-                largeMenuTable->flags[MENU_FLAG_STATE_17][12] = TRUE;
+                largeMenuTable->flags[MENU_REQUEST_REFRESH][12] = TRUE;
             }
             cur->phase = 9;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);

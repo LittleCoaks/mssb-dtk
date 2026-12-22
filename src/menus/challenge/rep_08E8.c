@@ -42,7 +42,7 @@ typedef struct {
 #include "menus/challenge/challenge_tables.h"
 
 extern ChallengeState *challengeState;
-extern ChallengeWork *menuWork;
+extern MenuWorkBuffer *menuWork;
 extern u8 menuCamera[];
 extern u8 drawBufferIndex;
 extern AssetLoadInstructions CharacterCaptainSelectModelFiles_text42BE8[];
@@ -130,19 +130,19 @@ void challenge_applyOpponentMinigameResult(void) {
 
     challenge_readEventResult();
     if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
-        WORK_S16(WORK_COINS_MINIGAME_WIN) =
+        menuWork->coinDeltaMinigameWin =
             challengeMinigameWinCoins[challengeState->minigameOpponent][gs->_3A];
-        WORK_S16(WORK_COINS_MINIGAME_SCORE) =
+        menuWork->coinDeltaMinigameScore =
             (f32)gs->_20[gs->_35][0] *
             challengeMinigameScoreCoins[challengeState->minigameOpponent][gs->_3A];
-        delta = WORK_S16(WORK_COINS_MINIGAME_WIN) + WORK_S16(WORK_COINS_MINIGAME_SCORE);
+        delta = menuWork->coinDeltaMinigameWin + menuWork->coinDeltaMinigameScore;
         addCoins(delta);
-        WORK_S16(WORK_COINS_MINIGAME_TOTAL) = delta;
+        menuWork->coinDeltaMinigameWinSum = delta;
         menuWork->coinDeltaTotal = delta;
     } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
         delta = challengeMinigameLossCoins[challengeState->minigameOpponent][gs->_3A];
         addCoins(delta);
-        WORK_S16(WORK_COINS_MINIGAME_LOSS) = delta;
+        menuWork->coinDeltaMinigameLoss = delta;
         menuWork->coinDeltaTotal = delta;
     } else if (menuWork->eventResult == CHALLENGE_RESULT_DRAW) {
         menuWork->coinDeltaDraw = 0;
@@ -167,11 +167,11 @@ void challenge_applyToyFieldResult(void) {
     challenge_readEventResult();
     if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
         addCoins(gs->challengeMinigame_baseCoinsEarned);
-        WORK_S16(WORK_COINS_TOY_FIELD_WIN) = gs->challengeMinigame_baseCoinsEarned;
+        menuWork->coinDeltaToyFieldWin = gs->challengeMinigame_baseCoinsEarned;
         menuWork->coinDeltaTotal = gs->challengeMinigame_baseCoinsEarned;
     } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
         addCoins(challengeToyFieldLossCoins);
-        WORK_S16(WORK_COINS_TOY_FIELD_LOSS) = (s16)challengeToyFieldLossCoins;
+        menuWork->coinDeltaToyFieldLoss = (s16)challengeToyFieldLossCoins;
         menuWork->coinDeltaTotal = (s16)challengeToyFieldLossCoins;
     } else if (menuWork->eventResult == CHALLENGE_RESULT_DRAW) {
         menuWork->coinDeltaDraw = 0;
@@ -211,17 +211,17 @@ void challenge_applyCaptainMatchResult(void) {
     }
 
     if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
-        WORK_S16(WORK_COINS_MATCH_WIN_A) = 0;
-        WORK_S16(WORK_COINS_MATCH_WIN_B) = 0;
-        WORK_S16(WORK_COINS_MATCH_WIN_C) = 0;
-        menuWork->coinDeltaTotal = WORK_S16(WORK_COINS_MATCH_WIN_A) +
-                                   WORK_S16(WORK_COINS_MATCH_WIN_B) +
-                                   WORK_S16(WORK_COINS_MATCH_WIN_C);
+        menuWork->coinDeltaMatchWin1 = 0;
+        menuWork->coinDeltaMatchWin2 = 0;
+        menuWork->coinDeltaMatchWin3 = 0;
+        menuWork->coinDeltaTotal = menuWork->coinDeltaMatchWin1 +
+                                   menuWork->coinDeltaMatchWin2 +
+                                   menuWork->coinDeltaMatchWin3;
     } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
-        WORK_S16(WORK_COINS_MATCH_LOSS_A) = 0;
-        WORK_S16(WORK_COINS_MATCH_LOSS_B) = 0;
-        menuWork->coinDeltaTotal = WORK_S16(WORK_COINS_MATCH_LOSS_A) +
-                                   WORK_S16(WORK_COINS_MATCH_LOSS_B);
+        menuWork->coinDeltaMatchLoss1 = 0;
+        menuWork->coinDeltaMatchLoss2 = 0;
+        menuWork->coinDeltaTotal = menuWork->coinDeltaMatchLoss1 +
+                                   menuWork->coinDeltaMatchLoss2;
         } else if (menuWork->eventResult == CHALLENGE_RESULT_DRAW) {
         menuWork->coinDeltaDraw = 0;
         menuWork->coinDeltaTotal = 0;
@@ -250,76 +250,76 @@ void challenge_setCoinResultLines(void) {
 
     if (kind == CHALLENGE_SCENE_MATCH) {
         if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
-            WORK_S16(WORK_RESULT_COINS_0) = WORK_S16(WORK_COINS_MATCH_WIN_A);
-            WORK_S16(WORK_RESULT_COINS_1) = WORK_S16(WORK_COINS_MATCH_WIN_B);
-            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
+            menuWork->resultCoinLines[0] = menuWork->coinDeltaMatchWin1;
+            menuWork->resultCoinLines[1] = menuWork->coinDeltaMatchWin2;
+            menuWork->resultCoinLines[2] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinTotal = menuWork->coinDeltaTotal;
         } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
-            WORK_S16(WORK_RESULT_COINS_0) = WORK_S16(WORK_COINS_MATCH_LOSS_A);
-            WORK_S16(WORK_RESULT_COINS_1) = WORK_S16(WORK_COINS_MATCH_LOSS_B);
-            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
+            menuWork->resultCoinLines[0] = menuWork->coinDeltaMatchLoss1;
+            menuWork->resultCoinLines[1] = menuWork->coinDeltaMatchLoss2;
+            menuWork->resultCoinLines[2] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinTotal = menuWork->coinDeltaTotal;
         } else {
-            WORK_S16(WORK_RESULT_COINS_0) = menuWork->coinDeltaDraw;
-            WORK_S16(WORK_RESULT_COINS_1) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
+            menuWork->resultCoinLines[0] = menuWork->coinDeltaDraw;
+            menuWork->resultCoinLines[1] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinLines[2] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinTotal = menuWork->coinDeltaTotal;
         }
     } else if (kind == CHALLENGE_SCENE_MINIGAME) {
         if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
-            WORK_S16(WORK_RESULT_COINS_0) = WORK_S16(WORK_COINS_MINIGAME_WIN);
-            WORK_S16(WORK_RESULT_COINS_1) = WORK_S16(WORK_COINS_MINIGAME_SCORE);
-            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
+            menuWork->resultCoinLines[0] = menuWork->coinDeltaMinigameWin;
+            menuWork->resultCoinLines[1] = menuWork->coinDeltaMinigameScore;
+            menuWork->resultCoinLines[2] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinTotal = menuWork->coinDeltaTotal;
             menuWork->playingSound = playMenuSound(14);
         } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
-            WORK_S16(WORK_RESULT_COINS_0) = WORK_S16(WORK_COINS_MINIGAME_LOSS);
-            WORK_S16(WORK_RESULT_COINS_1) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
+            menuWork->resultCoinLines[0] = menuWork->coinDeltaMinigameLoss;
+            menuWork->resultCoinLines[1] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinLines[2] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinTotal = menuWork->coinDeltaTotal;
             menuWork->playingSound = playMenuSound(15);
         } else {
-            WORK_S16(WORK_RESULT_COINS_0) = menuWork->coinDeltaDraw;
-            WORK_S16(WORK_RESULT_COINS_1) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
+            menuWork->resultCoinLines[0] = menuWork->coinDeltaDraw;
+            menuWork->resultCoinLines[1] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinLines[2] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinTotal = menuWork->coinDeltaTotal;
             menuWork->playingSound = playMenuSound(15);
         }
     } else if (kind == CHALLENGE_SCENE_BOWSERJR) {
         if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
-            WORK_S16(WORK_RESULT_COINS_0) = menuWork->coinDeltaBowserJrWin;
-            WORK_S16(WORK_RESULT_COINS_1) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
+            menuWork->resultCoinLines[0] = menuWork->coinDeltaBowserJrWin;
+            menuWork->resultCoinLines[1] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinLines[2] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinTotal = menuWork->coinDeltaTotal;
         } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
-            WORK_S16(WORK_RESULT_COINS_0) = menuWork->coinDeltaBowserJrLoss;
-            WORK_S16(WORK_RESULT_COINS_1) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
+            menuWork->resultCoinLines[0] = menuWork->coinDeltaBowserJrLoss;
+            menuWork->resultCoinLines[1] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinLines[2] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinTotal = menuWork->coinDeltaTotal;
         } else {
-            WORK_S16(WORK_RESULT_COINS_0) = menuWork->coinDeltaDraw;
-            WORK_S16(WORK_RESULT_COINS_1) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
+            menuWork->resultCoinLines[0] = menuWork->coinDeltaDraw;
+            menuWork->resultCoinLines[1] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinLines[2] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinTotal = menuWork->coinDeltaTotal;
         }
     } else {
         if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
-            WORK_S16(WORK_RESULT_COINS_0) = WORK_S16(WORK_COINS_TOY_FIELD_WIN);
-            WORK_S16(WORK_RESULT_COINS_1) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
+            menuWork->resultCoinLines[0] = menuWork->coinDeltaToyFieldWin;
+            menuWork->resultCoinLines[1] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinLines[2] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinTotal = menuWork->coinDeltaTotal;
             menuWork->playingSound = playMenuSound(14);
         } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
-            WORK_S16(WORK_RESULT_COINS_0) = WORK_S16(WORK_COINS_TOY_FIELD_LOSS);
-            WORK_S16(WORK_RESULT_COINS_1) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
+            menuWork->resultCoinLines[0] = menuWork->coinDeltaToyFieldLoss;
+            menuWork->resultCoinLines[1] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinLines[2] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinTotal = menuWork->coinDeltaTotal;
             menuWork->playingSound = playMenuSound(15);
         } else {
-            WORK_S16(WORK_RESULT_COINS_0) = menuWork->coinDeltaDraw;
-            WORK_S16(WORK_RESULT_COINS_1) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
-            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
+            menuWork->resultCoinLines[0] = menuWork->coinDeltaDraw;
+            menuWork->resultCoinLines[1] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinLines[2] = COIN_LINE_HIDDEN;
+            menuWork->resultCoinTotal = menuWork->coinDeltaTotal;
             menuWork->playingSound = playMenuSound(15);
         }
     }
@@ -1026,15 +1026,15 @@ void updateMenuSceneCamera(void) {
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
     transformMenuModelLights();
-    if (WORK_U8(WORK_DEBUG_CAMERA_ON) != 0) {
-        if (WORK_U8(WORK_DEBUG_CAMERA_MODE) == 1) {
-            if (WORK_U8(WORK_DEBUG_CAMERA_FOLLOWS) == 0) {
+    if (menuWork->debugCameraActive != 0) {
+        if (menuWork->debugCameraKind == 1) {
+            if (menuWork->debugCameraToggle == 0) {
                 mapActor_debugUpdatePlayer();
             } else {
                 mapActor_debugUpdatePlayer();
                 menuCamera_update(menuCamera);
             }
-        } else if (WORK_U8(WORK_DEBUG_CAMERA_MODE) == 2) {
+        } else if (menuWork->debugCameraKind == 2) {
             mapObject_debugUpdate();
         } else {
             menuCamera_update(menuCamera);
@@ -1093,7 +1093,7 @@ void updateMenuSceneActors(void) {
         CTRLSetRotation(rec + 0x10, rotScale * *(f32 *)(sub + 0x40), rotScale * *(f32 *)(sub + 0x44),
                         rotScale * *(f32 *)(sub + 0x48));
 
-        if (menuWork->_197848 == 0) {
+        if (menuWork->cameraUnbounded == 0) {
             memcpy(&tmp, lbl_2_data_12EA8, 12);
             if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER && i == 0) {
                 PSVECScale(&tmp, 0.8f, &tmp);

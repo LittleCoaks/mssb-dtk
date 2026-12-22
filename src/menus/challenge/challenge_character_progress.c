@@ -7,7 +7,7 @@
 
 extern ChallengeState *challengeState;
 extern u8 *superstarFlagsPtr;
-extern ChallengeWork *menuWork;
+extern MenuWorkBuffer *menuWork;
 extern u8 challengeCaptainCharIDs[6];
 extern ParticleBurstParams *challengeParticleBurst;
 void *memcpy(void *dst, const void *src, u32 n);

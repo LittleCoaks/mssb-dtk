@@ -9,7 +9,7 @@ void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
 s32 text_initializeNewChannel(UnkText988Arg *arg0, s32 indexOffset, u16 arg2, s32 arg3, s32 arg4, s32 useFlag8);
 void text_setPtrToWhereCharsAreStored(s32 blockIndex, s32 bankIndex, s32 stringIndex);
 
-extern ChallengeWork *menuWork;
+extern MenuWorkBuffer *menuWork;
 extern ChallengeState *challengeState;
 extern s16 coinResultLineIcons[][12]; // [line][ChallengeResultKind]
 
@@ -62,7 +62,7 @@ void challengePauseMenu_updateOption(TextScene *scene, MenuEntry *entry) {
         }
         break;
     case MENU_ENTRY_SHOWN:
-        selected = WORK_S16(WORK_PAUSE_CURSOR);
+        selected = menuWork->boardMenuCursor;
         if (selected == entry->row) {
             if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 8) {
                 ENTRY_RECORD(scene, entry)->frame = 8 << 16;
@@ -78,7 +78,7 @@ void challengePauseMenu_updateOption(TextScene *scene, MenuEntry *entry) {
         }
         break;
     case MENU_ENTRY_HIDE:
-        selected = WORK_S16(WORK_PAUSE_CURSOR);
+        selected = menuWork->boardMenuCursor;
         if (selected == entry->row) {
             ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         } else {
@@ -87,7 +87,7 @@ void challengePauseMenu_updateOption(TextScene *scene, MenuEntry *entry) {
         entry->state = MENU_ENTRY_HIDING;
         break;
     case MENU_ENTRY_HIDING:
-        selected = WORK_S16(WORK_PAUSE_CURSOR);
+        selected = menuWork->boardMenuCursor;
         if (selected == entry->row) {
             if ((ENTRY_RECORD(scene, entry)->frame >> 16) >= 0xB) {
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_STOP;

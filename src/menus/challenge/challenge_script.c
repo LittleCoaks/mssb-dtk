@@ -32,7 +32,7 @@ void challenge_unloadScreenFiles(void);
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 void *memcpy(void *dest, const void *src, u32 n);
 
-extern ChallengeWork *menuWork;
+extern MenuWorkBuffer *menuWork;
 extern ChallengeState *challengeState;
 extern LargeMenuTable *largeMenuTable;
 extern SmallMenuTable *smallMenuTable;
@@ -874,7 +874,7 @@ s32 challengeScript_step(void) {
             if (*(s16 *)challengeState->_43BE < 999) {
                 startScriptChild(item, mapEvent_countCoinsUp);
             } else {
-                menuWork->counterDone = TRUE;
+                menuWork->coinCounterDone = TRUE;
                 item->childResult = TRUE;
             }
             advanceScript(1);
@@ -886,7 +886,7 @@ s32 challengeScript_step(void) {
             if (*(s16 *)challengeState->_43BE > 0) {
                 startScriptChild(item, mapEvent_countCoinsDown);
             } else {
-                menuWork->counterDone = TRUE;
+                menuWork->coinCounterDone = TRUE;
                 item->childResult = TRUE;
             }
             advanceScript(1);
@@ -925,8 +925,8 @@ s32 challengeScript_step(void) {
             }
             break;
         case CS_OP_WAIT_COUNTER:
-            if (menuWork->counterDone == TRUE) {
-                menuWork->counterDone = FALSE;
+            if (menuWork->coinCounterDone == TRUE) {
+                menuWork->coinCounterDone = FALSE;
                 advanceScript(1);
             }
             break;
@@ -1226,7 +1226,7 @@ void challenge_unloadScreenTask(void) {
 
     switch (item->phase) {
     case 0:
-        menuWork->_1978F3 = 0;
+        menuWork->mapModelsLoaded = 0;
         item->phase = 1;
         break;
     case 1:
@@ -1261,7 +1261,7 @@ void challenge_unloadEndingTask(void) {
 
     switch (item->phase) {
     case 0:
-        menuWork->_1978F3 = 0;
+        menuWork->mapModelsLoaded = 0;
         item->phase = 1;
         break;
     case 1:

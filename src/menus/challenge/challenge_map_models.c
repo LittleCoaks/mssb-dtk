@@ -146,7 +146,7 @@ Vec mapObjectRotation = { 0.0f, 0.0f, 0.0f };
 
 Vec mapObjectPrevPos = { 0.0f, 0.0f, 0.0f };
 
-extern ChallengeWork *menuWork;
+extern MenuWorkBuffer *menuWork;
 extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
 
 void setLITLightPtr(void *light);
@@ -289,7 +289,7 @@ static inline void loadMapModels(BOOL useToadsworth) {
 
     for (i = 0; i < menuWork->actorCount; i++) {
         bindMapModel(i, (s16)i);
-        character = useToadsworth ? toadsworth : recordsCharacterToCharID[menuWork->gridSelected];
+        character = useToadsworth ? toadsworth : recordsCharacterToCharID[menuWork->gridCharacter];
         hugeAnimStructPtr->objectPtrs[i]->character = (u8)character;
         modelSlot = i;
         mapModels_setupActor(modelSlot);
@@ -397,7 +397,7 @@ void mapModels_loadMapTask(void) {
         mapModels_createMapObjects();
         mapModels_clearObjects();
         fn_80052D70();
-        menuWork->_1978F3 = TRUE; // the map models are loaded
+        menuWork->mapModelsLoaded = TRUE; // the map models are loaded
         hugeAnimStructPtr->_307A = 4;
         finishTask(task);
         break;
@@ -543,7 +543,7 @@ void mapModels_setupActors(s32 mode) {
             hugeAnimStructPtr->objectPtrs[i]->character = CHAR_ID_TOADSWORTH;
             break;
         case 2:
-            hugeAnimStructPtr->objectPtrs[i]->character = recordsCharacterToCharID[menuWork->gridSelected];
+            hugeAnimStructPtr->objectPtrs[i]->character = recordsCharacterToCharID[menuWork->gridCharacter];
             break;
         }
         modelSlot = i;

@@ -10,7 +10,7 @@
 #include "menus/challenge/challenge_work.h"
 
 extern ChallengeState *challengeState;
-extern ChallengeWork *menuWork;
+extern MenuWorkBuffer *menuWork;
 
 extern void fn_2_72054(s32 arg0, s32 arg1);
 extern void mapObject_setState(s32 arg0, s32 arg1);

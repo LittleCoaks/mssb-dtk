@@ -10,7 +10,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_results
 #include "header_rep_data.h"
 
-extern ChallengeWork *menuWork;
+extern MenuWorkBuffer *menuWork;
 extern u8 *menuControlPtr;
 extern u8 *superstarFlagsPtr;
 extern ChallengeState *challengeState;

@@ -28,7 +28,7 @@
 #define ACTORS ((MapActor *)(challengeState + 0x1610))
 
 extern u8 *challengeState;
-extern ChallengeWork *menuWork;
+extern MenuWorkBuffer *menuWork;
 
 MapActorFn mapActorWalkSlowSteps[3] = {
     mapActor_walkSlow_start, mapActor_walkSlow_walk, mapActor_walkSlow_stop,
@@ -2031,14 +2031,14 @@ f32 mapActor_distanceFromPath(s32 idx, f32 x, f32 z) {
     return dolsqrtf2(disc);
 }
 
-// menuWork->_197756 holds the animation each actor is playing.
+// menuWork->actorAnims holds the animation each actor is playing.
 // .text:0x00068FBC size:0xB4 mapped:0x806A8050
 void mapActor_setAnim(s32 idx, s32 anim) {
     MapActor *actor = ACTOR(idx);
     ChallengeMapAnim *ent = &challengeMapAnims[anim];
-    if (menuWork->_197756[actor->index] != anim) {
+    if (menuWork->actorAnims[actor->index] != anim) {
         mapModels_startActorAnim(actor->index, ent->anim, ent->arg2, 1, ent->arg4, 0, 0);
-        menuWork->_197756[actor->index] = anim;
+        menuWork->actorAnims[actor->index] = anim;
     }
 }
 
@@ -2047,7 +2047,7 @@ void mapActor_restartAnim(s32 idx, s32 anim) {
     MapActor *actor = ACTOR(idx);
     ChallengeMapAnim *ent = &challengeMapAnims[anim];
     mapModels_startActorAnim(actor->index, ent->anim, ent->arg2, 1, ent->arg4, 0, 0);
-    menuWork->_197756[actor->index] = anim;
+    menuWork->actorAnims[actor->index] = anim;
 }
 
 // .text:0x00068F08 size:0x1C mapped:0x806A7F9C

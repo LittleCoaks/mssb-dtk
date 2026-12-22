@@ -23,7 +23,7 @@ extern ChallengeClearRecords *superstarFlagsPtr;
 extern ChallengeState *challengeState;
 extern SceneChangeState lbl_8037169C;
 BOOL fn_8006862C(u32 frames, u32 target);
-extern ChallengeWork *menuWork;
+extern MenuWorkBuffer *menuWork;
 s32 playMenuSound(int sfx);
 extern u8 lbl_800EFBA4[];
 u32 sndFXStartEx(u16, u8, u8, u8);
@@ -697,7 +697,7 @@ void challenge_useUpShopItemTask(void) {
         settings->challengeShopItemActive[idx] = FALSE;
         challengeState->previousShopItem = -1;
         challengeState->currentShopItem = -1;
-        largeMenuTable->flags[MENU_FLAG_STATE_20][MAP_GROUP_HUD_HELD_ITEM] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_DECREASE][MAP_GROUP_HUD_HELD_ITEM] = TRUE;
         cur->timer = 0x3C;
         cur->phase = 3;
         break;

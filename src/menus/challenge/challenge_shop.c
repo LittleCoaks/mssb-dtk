@@ -14,7 +14,7 @@ typedef enum ShopSlotState {
     SHOP_SLOT_LOCKED,
 } ShopSlotState;
 
-extern ChallengeWork *menuWork;
+extern MenuWorkBuffer *menuWork;
 extern ChallengeState *challengeState;
 extern LargeMenuTable *largeMenuTable;
 extern SmallMenuTable *smallMenuTable;
@@ -256,8 +256,8 @@ void challenge_showEndingTeamTask(void) {
         break;
     case 2:
         if (item->timer-- == 0) {
-            largeMenuTable->flags[MENU_FLAG_STATE_17][ENDING_GROUP_TEAM] = 1;
-            smallMenuTable->flags[MENU_FLAG_SHOW][1] = 1;
+            largeMenuTable->flags[MENU_REQUEST_REFRESH][ENDING_GROUP_TEAM] = 1;
+            smallMenuTable->flags[MENU_REQUEST_SHOW][1] = 1;
             item->timer = challengeEndingOverlayCloseFrames[challengeState->difficulty][challengeState->captain];
             item->phase = 3;
         }
@@ -385,7 +385,7 @@ void challengeShop_task(void) {
         break;
     case 2:
         if (repeatButtons() == INPUT_BUTTON_UP || repeatButtons() == INPUT_BUTTON_DOWN) {
-            largeMenuTable->flags[MENU_FLAG_STATE_17][MAP_GROUP_SHOP] = 1;
+            largeMenuTable->flags[MENU_REQUEST_REFRESH][MAP_GROUP_SHOP] = 1;
             menuList_moveCursor(&menuWork->shopCursorRow, &menuWork->shopScroll, menuWork->shopItemCount, 6, 9);
             menuWork->shopSelected = menuWork->shopCursorRow + menuWork->shopScroll;
             showSlotMessage();
@@ -433,10 +433,10 @@ void challengeShop_task(void) {
         break;
     case 8:
         if (item->childResult == 1 && menuWork->choice == 0) {
-            largeMenuTable->flags[MENU_FLAG_STATE_8][MAP_GROUP_SHOP] = 1;
+            largeMenuTable->flags[MENU_REQUEST_RELOAD][MAP_GROUP_SHOP] = 1;
             menuMessage_setScript(0x26A, 0);
             if (challengeShopItemIsEquippable[menuWork->shopSelected] == 1) {
-                largeMenuTable->flags[MENU_FLAG_STATE_8][MAP_GROUP_HUD_HELD_ITEM] = 1;
+                largeMenuTable->flags[MENU_REQUEST_RELOAD][MAP_GROUP_HUD_HELD_ITEM] = 1;
                 challengeState->_4446[4] = 1;
                 challengeState->currentShopItem = menuWork->shopSelected;
             }

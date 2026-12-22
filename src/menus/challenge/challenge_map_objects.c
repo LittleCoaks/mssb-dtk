@@ -42,7 +42,7 @@ extern HugeAnimStruct *hugeAnimStructPtr;
 extern MapObjectAnims *mapObjectAnimsPtr;
 
 extern DrawingSceneStruct *currentDrawingItem;
-extern ChallengeWork *menuWork;
+extern MenuWorkBuffer *menuWork;
 
 // Three accessors only match through this cast.
 #define MAP ((ChallengeMapView *)(u8 *)challengeState)
@@ -366,7 +366,7 @@ void mapObject_giveCoins_hop(MapObject *obj) {
             child->phase = 0;
             task->childResult = 0;
         } else {
-            menuWork->counterDone = TRUE;
+            menuWork->coinCounterDone = TRUE;
         }
         obj->step = 2;
     }
