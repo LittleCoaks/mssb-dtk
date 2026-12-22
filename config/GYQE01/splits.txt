@@ -19,6 +19,9 @@ main/team_management/character_tables.c:
 	.data       start:0x800E8300 end:0x800E8AA4
 	.sdata      start:0x803CB740 end:0x803CB754
 
+main/system/build_date.c:
+	.BINARY     start:0x800E6380 end:0x800E6396
+
 main/system/main.c:
 	extab       start:0x80005600 end:0x80005630
 	extabindex  start:0x80006C60 end:0x80006CA8

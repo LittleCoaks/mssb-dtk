@@ -3585,13 +3585,11 @@ None in the DOL. The fifth pass below folded the last three.
 
 Generated objects with no provable owner:
 
-- `.BINARY 0x800E6380` (`buildDate`): a version stamp in its own DOL section,
-  no references. See the DOL's fifth pass below for why it stays generated.
-- game, debug and menus: nothing. See the fifth passes above.
+- Nothing. See the fifth passes, and "The build date" below.
 
 ### Fifth pass: main DOL
 
-The 12 DOL placeholders are down to one, the build date. The commits on
+The 12 DOL placeholders are gone. The commits on
 `splits/dol-placeholders` give the evidence per fold. "Demos" are the symbol
 lists in `config/US_DEMO` and `config/JP_DEMO`. They agree with each other in
 every case here.
@@ -3645,12 +3643,14 @@ last 8 bytes have no reader. They can't be an object of their own, because
 MWCC puts objects of 8 bytes or less in `.sbss`, so they are kept as the tail
 of this one.
 
-**The build date.** `buildDate` stays in a generated unit. `mwldeppc` 1.3.2
-has a built-in section called `.BINARY`, so the stamp was probably a raw file
-that the build passed to the linker. The command-line driver ignores raw files
-("not compilable source, target object data, or command file"), and `INCLUDE`
-in a linker script doesn't take one either. An asm or C file holding the
-retail timestamp would be an invented source.
+**The build date.** `system/build_date.c` holds the stamp as a string in
+`.BINARY`. `mwldeppc` 1.3.2 has a built-in section of that name, so the
+original was probably a raw file that the build passed to the linker, not
+source. The command-line driver ignores raw files, and `INCLUDE` in a linker
+script doesn't take one. The string is fixed text, like the SDK's version
+strings, because a real build time would never match. `#pragma section` only
+declares the section, and `force_active` in config.yml keeps the string, which
+nothing reads.
 
 **Leads.**
 
