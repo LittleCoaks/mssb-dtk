@@ -140,7 +140,7 @@ Building
   git clone https://github.com/ProjectRio/mssb-dtk.git
   ```
 - Using [Dolphin Emulator](https://dolphin-emu.org/), extract your game to `orig/GYQE01`.
-![](assets/dolphin-extract.png)
+![](docs/images/dolphin-extract.png)
   - To save space, the only necessary files are the following. Any others can be deleted.
     - `sys/main.dol`
     - `files/aaaa.dat`
@@ -177,7 +177,7 @@ Download the latest release from [encounter/objdiff](https://github.com/encounte
 
 Select an object from the left sidebar to begin diffing. Changes to the project will rebuild automatically: changes to source files, headers, `configure.py`, `splits.txt` or `symbols.txt`.
 
-![](assets/objdiff.png)
+![](docs/images/objdiff.png)
 
 Contributing
 ============
