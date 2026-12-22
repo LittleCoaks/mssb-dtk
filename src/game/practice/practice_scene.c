@@ -510,6 +510,7 @@ void practiceMenu_charSelect_init(void) {
 }
 
 void practiceMenu_charSelect_update(void) {
+    // Kept gotos: a return at each place copies the removal calls.
     PracticeScene* scene = (PracticeScene*)currentDrawingItem;
     int i;
 
@@ -859,6 +860,7 @@ void practiceGuidedMessage_init(void) {
 }
 
 void practiceGuidedMessage_update(void) {
+    // Kept gotos: a return at each place copies the removal calls.
     PracticeScene* scene = (PracticeScene*)currentDrawingItem;
 
     if (animRelated[0x96] != 0) {

@@ -105,6 +105,7 @@ void pitcherRelief_updateLineup(void) {
 
 // .text:0x0001D86C size:0x2F0 mapped:0x8065C900
 BOOL pitcherRelief_pickReliever(void) {
+    // Kept gotos: a break needs a second test of i after the loop.
     RelieverCandidate cand[9];
     int nCand;
     int team = g_GameLogic.teamFielding;

@@ -864,6 +864,7 @@ void running_beginFrame_checkForceOut(void) {
 
 // .text:0x00087E80 size:0x3A8 mapped:0x806C6F14
 void running_updateRunnerAngles(void) {
+    // Kept goto: the walking-angle code is shared by the normal game and Chain Chomp Sprint.
     int i;
 
     for (i = 0; i < 4; i++) {
@@ -2727,6 +2728,7 @@ void running_calcFramesToClosestBases(int runnerIdx, s16* framesToPreviousBase, 
 
 // .text:0x00082670 size:0x910 mapped:0x806C1704
 void running_calcSpeedVariables(int runnerIdx) {
+    // Kept goto: a lead-off step skips the acceleration and the baseline update, which are separate blocks.
     InMemRunnerType* runner = &g_Runners[runnerIdx];
     int turnaroundCode = runner->turnaroundCode;
 
@@ -3913,6 +3915,7 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
 
 // .text:0x0007F2D8 size:0x1BC mapped:0x806BE36C
 BOOL running_overrun1BIndicator(void) {
+    // Kept goto: setting the overrun fields where the test is moves the block in the object.
     InMemRunnerType* runner = &g_Runners[0];
 
     if (runner->actionCode == RUNNER_ACTION_NONE && runner->overrun1BDoneChecking == 0) {

@@ -610,6 +610,7 @@ void postPlayTrackStats(void) {
                 }
             }
             storedInningInfo.rbisWaitingToBeAddedToScore = 0;
+            // The at-bat goes on, so skip recording its result.
             goto updatePositions;
         }
     }

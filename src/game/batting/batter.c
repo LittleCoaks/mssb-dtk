@@ -1349,7 +1349,7 @@ void calculateVerticalAngle(void) {
         } else {
             launchAngle = bB_launchAngles[1][ang];
         }
-        goto haveLaunchAngle;
+        goto haveLaunchAngle; // Fixed angles, so nothing to pick from a range.
     } else {
         u8 zoneWeights[TRAJ_ZONE_COUNT];
         int hudPopup;

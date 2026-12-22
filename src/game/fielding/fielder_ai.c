@@ -621,6 +621,7 @@ void fielderAI_checkRundownToss(int fielderIdx) {
 
 // .text:0x000A9D20 size:0xD1C mapped:0x806E8DB4
 void autoMovement10_HasBall(int fielderIndex) {
+    // Kept gotos: the buffered-throw check is shared by three cases that the original tests in this order.
     InMemFielder* fielder = &g_Fielders[fielderIndex];
     BOOL tagOutRelated = FALSE;
     int i;
@@ -1203,6 +1204,7 @@ void setThrowSpeedType2(f32 dist) {
 
 // .text:0x000A8478 size:0x150 mapped:0x806E750C
 BOOL runnerTagUpOrBatterTo1B(int* outBase, int* outFrames) {
+    // Kept goto: returning from inside the test moves the block in the object.
     int throwLoc = g_FieldingLogic.locationThrownTo;
     int prevBase;
 
@@ -1434,6 +1436,72 @@ void checkForBufferedThrow(void) {
 }
 
 // .text:0x000A76B4 size:0x5D4 mapped:0x806E6748
+static inline void readBallHolderInput(int fielderIndex, InputStruct* controls) {
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
+        if (!(controls->buttonInput & INPUT_BUTTON_A)) {
+            g_FieldingLogic.smashThrow_framesDirectionHeld = 0;
+        }
+        if (g_FieldingLogic.smashThrow_framesDirectionHeld != 0) {
+            if (g_FieldingLogic.smashThrow_framesDirectionHeld < 0xfe) {
+                g_FieldingLogic.smashThrow_framesDirectionHeld++;
+            } else {
+                g_FieldingLogic.smashThrow_framesDirectionHeld = 0xff;
+            }
+        }
+        if ((controls->buttonInput & INPUT_BUTTON_A) &&
+            g_FieldingLogic.smashThrow_framesDirectionHeld <= specialFielderActionConstants.smashThrowHoldFrames) {
+            if (controls->newButtonInput & INPUT_BUTTON_A) {
+                if (controls->buttonInput & INPUT_TRIGGER_L) {
+                    g_FieldingLogic.locationThrownTo = COVER_LOCATION_CUTOFF;
+                } else if (controls->controlStickAngle >= 0xe00 || (controls->buttonInput & INPUT_BUTTON_RIGHT)) {
+                    g_FieldingLogic.locationThrownTo = COVER_LOCATION_FIRST;
+                } else if (controls->controlStickAngle >= 0xa00 || (controls->buttonInput & INPUT_BUTTON_DOWN)) {
+                    g_FieldingLogic.locationThrownTo = COVER_LOCATION_HOME;
+                } else if (controls->controlStickAngle >= 0x600 || (controls->buttonInput & INPUT_BUTTON_LEFT)) {
+                    g_FieldingLogic.locationThrownTo = COVER_LOCATION_THIRD;
+                } else if (controls->controlStickAngle >= 0x200 || (controls->buttonInput & INPUT_BUTTON_UP)) {
+                    g_FieldingLogic.locationThrownTo = COVER_LOCATION_SECOND;
+                } else if (controls->controlStickAngle >= 0 || (controls->buttonInput & INPUT_BUTTON_RIGHT)) {
+                    g_FieldingLogic.locationThrownTo = COVER_LOCATION_FIRST;
+                } else {
+                    g_FieldingLogic.smashThrow_framesDirectionHeld = 1;
+                }
+            } else if (g_FieldingLogic.smashThrow_framesDirectionHeld >= specialFielderActionConstants.smashThrowHoldFrames) {
+                g_FieldingLogic.throwWaitingInd = 1;
+            }
+            if (g_FieldingLogic.throwWaitingInd != 0) {
+                g_FieldingLogic.smash0_normalThrow1 = 1;
+            } else if (g_FieldingLogic.framesControlStickPointedInCertainQuadrant <= lbl_3_data_475C &&
+                       !g_d_GameSettings.minigamesEnabled && g_FieldingLogic.locationThrownTo >= 0 &&
+                       g_FieldingLogic.locationThrownTo <= COVER_LOCATION_THIRD) {
+                g_FieldingLogic.smash0_normalThrow1 = 0;
+                g_FieldingLogic.smashThrowInd = 1;
+            } else {
+                g_FieldingLogic.smash0_normalThrow1 = 1;
+            }
+            return;
+        }
+    }
+    if (g_FieldingLogic.always1_moveBallHolderWithStickInd == 0) {
+        if (controls->newButtonInput & INPUT_BUTTON_B) {
+            if (controls->controlStickAngle >= 0xe00 || (controls->buttonInput & INPUT_BUTTON_RIGHT)) {
+                g_FieldingLogic.ballHolderTargetBase = 1;
+            } else if (controls->controlStickAngle >= 0xa00 || (controls->buttonInput & INPUT_BUTTON_DOWN)) {
+                g_FieldingLogic.ballHolderTargetBase = 0;
+            } else if (controls->controlStickAngle >= 0x600 || (controls->buttonInput & INPUT_BUTTON_LEFT)) {
+                g_FieldingLogic.ballHolderTargetBase = 3;
+            } else if (controls->controlStickAngle >= 0x200 || (controls->buttonInput & INPUT_BUTTON_UP)) {
+                g_FieldingLogic.ballHolderTargetBase = 2;
+            } else if (controls->controlStickAngle >= 0 || (controls->buttonInput & INPUT_BUTTON_RIGHT)) {
+                g_FieldingLogic.ballHolderTargetBase = 1;
+            }
+        }
+    } else {
+        updateHumanFielderMovementAngle(fielderIndex);
+        moveFielder_CheckForAndSetJump(fielderIndex);
+    }
+}
+
 void fielderHasBall(void) {
     InputStruct* controls = &g_Controls[g_GameLogic.teamPort[g_GameLogic.teamFielding]];
     int fielderIndex = g_Ball.fielderWBallIndex;
@@ -1470,71 +1538,8 @@ void fielderHasBall(void) {
             fielderIndex = g_Minigame.minigameRelatedIndex;
             controls = &g_Controls[g_Minigame.playerSlots.characterIndex[g_Minigame.activeFielderSlot]];
         }
-        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-            if (!(controls->buttonInput & INPUT_BUTTON_A)) {
-                g_FieldingLogic.smashThrow_framesDirectionHeld = 0;
-            }
-            if (g_FieldingLogic.smashThrow_framesDirectionHeld != 0) {
-                if (g_FieldingLogic.smashThrow_framesDirectionHeld < 0xfe) {
-                    g_FieldingLogic.smashThrow_framesDirectionHeld++;
-                } else {
-                    g_FieldingLogic.smashThrow_framesDirectionHeld = 0xff;
-                }
-            }
-            if ((controls->buttonInput & INPUT_BUTTON_A) &&
-                g_FieldingLogic.smashThrow_framesDirectionHeld <= specialFielderActionConstants.smashThrowHoldFrames) {
-                if (controls->newButtonInput & INPUT_BUTTON_A) {
-                    if (controls->buttonInput & INPUT_TRIGGER_L) {
-                        g_FieldingLogic.locationThrownTo = COVER_LOCATION_CUTOFF;
-                    } else if (controls->controlStickAngle >= 0xe00 || (controls->buttonInput & INPUT_BUTTON_RIGHT)) {
-                        g_FieldingLogic.locationThrownTo = COVER_LOCATION_FIRST;
-                    } else if (controls->controlStickAngle >= 0xa00 || (controls->buttonInput & INPUT_BUTTON_DOWN)) {
-                        g_FieldingLogic.locationThrownTo = COVER_LOCATION_HOME;
-                    } else if (controls->controlStickAngle >= 0x600 || (controls->buttonInput & INPUT_BUTTON_LEFT)) {
-                        g_FieldingLogic.locationThrownTo = COVER_LOCATION_THIRD;
-                    } else if (controls->controlStickAngle >= 0x200 || (controls->buttonInput & INPUT_BUTTON_UP)) {
-                        g_FieldingLogic.locationThrownTo = COVER_LOCATION_SECOND;
-                    } else if (controls->controlStickAngle >= 0 || (controls->buttonInput & INPUT_BUTTON_RIGHT)) {
-                        g_FieldingLogic.locationThrownTo = COVER_LOCATION_FIRST;
-                    } else {
-                        g_FieldingLogic.smashThrow_framesDirectionHeld = 1;
-                    }
-                } else if (g_FieldingLogic.smashThrow_framesDirectionHeld >= specialFielderActionConstants.smashThrowHoldFrames) {
-                    g_FieldingLogic.throwWaitingInd = 1;
-                }
-                if (g_FieldingLogic.throwWaitingInd != 0) {
-                    g_FieldingLogic.smash0_normalThrow1 = 1;
-                } else if (g_FieldingLogic.framesControlStickPointedInCertainQuadrant <= lbl_3_data_475C &&
-                           !g_d_GameSettings.minigamesEnabled && g_FieldingLogic.locationThrownTo >= 0 &&
-                           g_FieldingLogic.locationThrownTo <= COVER_LOCATION_THIRD) {
-                    g_FieldingLogic.smash0_normalThrow1 = 0;
-                    g_FieldingLogic.smashThrowInd = 1;
-                } else {
-                    g_FieldingLogic.smash0_normalThrow1 = 1;
-                }
-                goto afterInput;
-            }
-        }
-        if (g_FieldingLogic.always1_moveBallHolderWithStickInd == 0) {
-            if (controls->newButtonInput & INPUT_BUTTON_B) {
-                if (controls->controlStickAngle >= 0xe00 || (controls->buttonInput & INPUT_BUTTON_RIGHT)) {
-                    g_FieldingLogic.ballHolderTargetBase = 1;
-                } else if (controls->controlStickAngle >= 0xa00 || (controls->buttonInput & INPUT_BUTTON_DOWN)) {
-                    g_FieldingLogic.ballHolderTargetBase = 0;
-                } else if (controls->controlStickAngle >= 0x600 || (controls->buttonInput & INPUT_BUTTON_LEFT)) {
-                    g_FieldingLogic.ballHolderTargetBase = 3;
-                } else if (controls->controlStickAngle >= 0x200 || (controls->buttonInput & INPUT_BUTTON_UP)) {
-                    g_FieldingLogic.ballHolderTargetBase = 2;
-                } else if (controls->controlStickAngle >= 0 || (controls->buttonInput & INPUT_BUTTON_RIGHT)) {
-                    g_FieldingLogic.ballHolderTargetBase = 1;
-                }
-            }
-        } else {
-            updateHumanFielderMovementAngle(fielderIndex);
-            moveFielder_CheckForAndSetJump(fielderIndex);
-        }
+        readBallHolderInput(fielderIndex, controls);
     }
-afterInput:
     if (g_FieldingLogic.throwWaitingInd != 0) {
         g_FieldingLogic.ballHolderTargetBase = -1;
         g_FieldingLogic.locationThrownTo = COVER_LOCATION_NONE;
@@ -1581,6 +1586,7 @@ afterInput:
 
 // .text:0x000A7040 size:0x674 mapped:0x806E60D4
 void tagOutValues(int fielderIndex) {
+    // Kept gotos: as an inline that returns a BOOL this is too large for the compiler to inline.
     InMemFielder* fielder = &g_Fielders[fielderIndex];
     InMemRunnerType* runner;
     int base = -1;
@@ -3220,6 +3226,7 @@ int fielderAIGetFocusRunner(void) {
 
 // .text:0x000A009C size:0x1C68 mapped:0x806DF130
 void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
+    // Kept goto: it leaves two nested loops, and a flag adds a test.
     InMemFielder* fielder = &g_Fielders[fielderIndex];
     BOOL highSkillLowDesperation = FALSE;
     int focusRunner;

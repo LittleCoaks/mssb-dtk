@@ -794,6 +794,7 @@ void trackForceOutsThisPlay(void) {
 
 // .text:0x0007976C size:0x294 mapped:0x806B8800
 void setInitialTotalBasesOnHit(void) {
+    // Kept goto: skipping the second loop by testing base adds a compare.
     int runnerForced = 0;
     int base = -1;
     s32 i;

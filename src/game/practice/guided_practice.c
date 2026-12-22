@@ -1146,6 +1146,7 @@ void practice_giveAndDemonstrateInstructions(void) {
 }
 
 int setUpPlayerTryingSkill(void) {
+    // Kept goto: a break in case 3 makes every other case set its own return value.
     u16 framesInTransition;
 
     if (g_Practice.transitioningIndicator == 0) {
