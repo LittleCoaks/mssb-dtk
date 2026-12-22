@@ -1660,43 +1660,43 @@ void css_clearCpuRoster(void) {
         }
     }
 
-    lineUpInfoStruct[1][1].fieldingPosition = 1;
-    lbl_80353B98[1][1].fieldingPosition = 1;
+    lineUpInfoStruct[1][1].fieldingPosition = FIELDING_POSITION_CATCHER;
+    lbl_80353B98[1][1].fieldingPosition = FIELDING_POSITION_CATCHER;
     cursorPositions.roster.rosterCharID[1][1] = NUM_CHOOSABLE_CHARACTERS;
     cursorPositions.roster.rosterSpotFilledInd[1][1] = FALSE;
 
-    lineUpInfoStruct[1][2].fieldingPosition = 2;
-    lbl_80353B98[1][2].fieldingPosition = 2;
+    lineUpInfoStruct[1][2].fieldingPosition = FIELDING_POSITION_FIRST_BASE;
+    lbl_80353B98[1][2].fieldingPosition = FIELDING_POSITION_FIRST_BASE;
     cursorPositions.roster.rosterCharID[1][2] = NUM_CHOOSABLE_CHARACTERS;
     cursorPositions.roster.rosterSpotFilledInd[1][2] = FALSE;
 
-    lineUpInfoStruct[1][3].fieldingPosition = 3;
-    lbl_80353B98[1][3].fieldingPosition = 3;
+    lineUpInfoStruct[1][3].fieldingPosition = FIELDING_POSITION_SECOND_BASE;
+    lbl_80353B98[1][3].fieldingPosition = FIELDING_POSITION_SECOND_BASE;
     cursorPositions.roster.rosterCharID[1][3] = NUM_CHOOSABLE_CHARACTERS;
     cursorPositions.roster.rosterSpotFilledInd[1][3] = FALSE;
 
-    lineUpInfoStruct[1][4].fieldingPosition = 4;
-    lbl_80353B98[1][4].fieldingPosition = 4;
+    lineUpInfoStruct[1][4].fieldingPosition = FIELDING_POSITION_THIRD_BASE;
+    lbl_80353B98[1][4].fieldingPosition = FIELDING_POSITION_THIRD_BASE;
     cursorPositions.roster.rosterCharID[1][4] = NUM_CHOOSABLE_CHARACTERS;
     cursorPositions.roster.rosterSpotFilledInd[1][4] = FALSE;
 
-    lineUpInfoStruct[1][5].fieldingPosition = 5;
-    lbl_80353B98[1][5].fieldingPosition = 5;
+    lineUpInfoStruct[1][5].fieldingPosition = FIELDING_POSITION_SHORTSTOP;
+    lbl_80353B98[1][5].fieldingPosition = FIELDING_POSITION_SHORTSTOP;
     cursorPositions.roster.rosterCharID[1][5] = NUM_CHOOSABLE_CHARACTERS;
     cursorPositions.roster.rosterSpotFilledInd[1][5] = FALSE;
 
-    lineUpInfoStruct[1][6].fieldingPosition = 6;
-    lbl_80353B98[1][6].fieldingPosition = 6;
+    lineUpInfoStruct[1][6].fieldingPosition = FIELDING_POSITION_LEFT_FIELD;
+    lbl_80353B98[1][6].fieldingPosition = FIELDING_POSITION_LEFT_FIELD;
     cursorPositions.roster.rosterCharID[1][6] = NUM_CHOOSABLE_CHARACTERS;
     cursorPositions.roster.rosterSpotFilledInd[1][6] = FALSE;
 
-    lineUpInfoStruct[1][7].fieldingPosition = 7;
-    lbl_80353B98[1][7].fieldingPosition = 7;
+    lineUpInfoStruct[1][7].fieldingPosition = FIELDING_POSITION_CENTER_FIELD;
+    lbl_80353B98[1][7].fieldingPosition = FIELDING_POSITION_CENTER_FIELD;
     cursorPositions.roster.rosterCharID[1][7] = NUM_CHOOSABLE_CHARACTERS;
     cursorPositions.roster.rosterSpotFilledInd[1][7] = FALSE;
 
-    lineUpInfoStruct[1][8].fieldingPosition = 8;
-    lbl_80353B98[1][8].fieldingPosition = 8;
+    lineUpInfoStruct[1][8].fieldingPosition = FIELDING_POSITION_RIGHT_FIELD;
+    lbl_80353B98[1][8].fieldingPosition = FIELDING_POSITION_RIGHT_FIELD;
     cursorPositions.roster.rosterCharID[1][8] = NUM_CHOOSABLE_CHARACTERS;
     cursorPositions.roster.rosterSpotFilledInd[1][8] = FALSE;
 }
@@ -1734,10 +1734,10 @@ void css_resetLineupOrder(void) {
         lineUpInfoStruct[0][i].battingOrder = -1;
         lbl_80353B98[1][i].battingOrder = -1;
         lbl_80353B98[0][i].battingOrder = -1;
-        lineUpInfoStruct[1][i].fieldingPosition = -1;
-        lineUpInfoStruct[0][i].fieldingPosition = -1;
-        lbl_80353B98[1][i].fieldingPosition = -1;
-        lbl_80353B98[0][i].fieldingPosition = -1;
+        lineUpInfoStruct[1][i].fieldingPosition = FIELDING_POSITION_NONE;
+        lineUpInfoStruct[0][i].fieldingPosition = FIELDING_POSITION_NONE;
+        lbl_80353B98[1][i].fieldingPosition = FIELDING_POSITION_NONE;
+        lbl_80353B98[0][i].fieldingPosition = FIELDING_POSITION_NONE;
         lineUpInfoStruct[1][i].inLineup = -1;
         lineUpInfoStruct[0][i].inLineup = -1;
         inMemRoster[0][i].stats.CharID = 0;

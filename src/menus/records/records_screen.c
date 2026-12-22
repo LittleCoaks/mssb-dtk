@@ -2763,21 +2763,21 @@ void records_refreshTrophies(void) {
         savedRecords->rankings.toyField[2].score = 45;
         savedRecords->rankings.toyField[3].score = 6;
         savedRecords->rankings.toyField[4].score = 0;
-        savedRecords->rankings.toyField[0].charID = 0;
-        savedRecords->rankings.toyField[1].charID = 1;
-        savedRecords->rankings.toyField[2].charID = 2;
-        savedRecords->rankings.toyField[3].charID = 3;
-        savedRecords->rankings.toyField[4].charID = 4;
+        savedRecords->rankings.toyField[0].charID = CHAR_ID_MARIO;
+        savedRecords->rankings.toyField[1].charID = CHAR_ID_LUIGI;
+        savedRecords->rankings.toyField[2].charID = CHAR_ID_DK;
+        savedRecords->rankings.toyField[3].charID = CHAR_ID_DIDDY;
+        savedRecords->rankings.toyField[4].charID = CHAR_ID_PEACH;
         savedRecords->rankings.minigames[0][0].score = 9876;
         savedRecords->rankings.minigames[0][1].score = 543;
         savedRecords->rankings.minigames[0][2].score = 21;
         savedRecords->rankings.minigames[0][3].score = 1;
         savedRecords->rankings.minigames[0][4].score = 0;
-        savedRecords->rankings.minigames[0][0].charID = 0;
-        savedRecords->rankings.minigames[0][1].charID = 1;
-        savedRecords->rankings.minigames[0][2].charID = 2;
-        savedRecords->rankings.minigames[0][3].charID = 3;
-        savedRecords->rankings.minigames[0][4].charID = 4;
+        savedRecords->rankings.minigames[0][0].charID = CHAR_ID_MARIO;
+        savedRecords->rankings.minigames[0][1].charID = CHAR_ID_LUIGI;
+        savedRecords->rankings.minigames[0][2].charID = CHAR_ID_DK;
+        savedRecords->rankings.minigames[0][3].charID = CHAR_ID_DIDDY;
+        savedRecords->rankings.minigames[0][4].charID = CHAR_ID_PEACH;
     }
 }
 
@@ -4416,7 +4416,7 @@ void records_trophyDebugMenuTask(void) {
                 if (menuWork->debugMenuCursor == row) {
                     if (RECORD_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         menuWork->debugCameraActive = 1;
-                        menuWork->debugCameraKind = 2;
+                        menuWork->debugCameraKind = DEBUG_CAMERA_KIND_MAP_OBJECT;
                         ((MenuTableTask *)item)->phase = TROPHY_DEBUG_MAP_OBJECT;
                     }
                 }
