@@ -318,7 +318,7 @@ void gameStartMovie_update(void) {
             if (g_PadInput[0].trg & INPUT_BUTTON_START) {
                 g_SimulationControl.demoExitInd = 1;
             }
-        } else if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        } else if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             u32 state = g_GameLogic.gameStatusStep;
 
             if (state == GAME_START_MOVIE_STEP_RELOAD_FIELD) {
@@ -1636,7 +1636,7 @@ void demo_checkForExit(void) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (sceneTransition[0x13] != 0 && skippable != 0) {
-            if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+            if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
                 g_MatchHudState[MATCH_HUD_REMOVE_ALL] = 1;
                 g_GameLogic.framesOfExitingToMenu = 1;
             } else if (g_SimulationControl.demoExitLoadCancelled == 0) {

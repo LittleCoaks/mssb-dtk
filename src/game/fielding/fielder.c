@@ -3020,7 +3020,7 @@ int updateFielderPosition_checkFielderCollision(int fielderIndex, VecXYZ* out) {
         inVec.src.y = -5.0f;
         inVec.dst.y = 10.0f;
         type = checkCollision(&inVec, &collision, 0, 0);
-        type &= 0x7F;
+        type &= BALL_COLLISION_KIND_MASK;
         if (type == BALL_COLLISION_TYPE_WALL || type == BALL_COLLISION_TYPE_STRUCTURE ||
             type == BALL_COLLISION_TYPE_PIT_WALL || type == BALL_COLLISION_TYPE_PIT ||
             type == BALL_COLLISION_TYPE_UNCLIMBABLE_WALL) {
@@ -3041,7 +3041,7 @@ int updateFielderPosition_checkFielderCollision(int fielderIndex, VecXYZ* out) {
     inVec.dst.x = fielder->pos.x + dirX;
     inVec.dst.y = -0.5f;
     inVec.dst.z = fielder->pos.z + dirZ;
-    type = checkCollision(&inVec, &collision, 0, 0) & 0x7F;
+    type = checkCollision(&inVec, &collision, 0, 0) & BALL_COLLISION_KIND_MASK;
     if (type != BALL_COLLISION_TYPE_WALL && type != BALL_COLLISION_TYPE_UNCLIMBABLE_WALL) {
         return FIELDER_COLLISION_NONE;
     }
@@ -12256,7 +12256,7 @@ int clamberInitialization(int fielderIndex) {
     inVec.dst.x = fielder->xMovementDir * fielderActionConstants[15] + fielder->pos.x;
     inVec.dst.z = fielder->zMovementDir * fielderActionConstants[15] + fielder->pos.z;
 
-    type = checkCollision(&inVec, &collision, 0, 0) & 0x7F;
+    type = checkCollision(&inVec, &collision, 0, 0) & BALL_COLLISION_KIND_MASK;
     if (type != BALL_COLLISION_TYPE_WALL) {
         return 0;
     }
@@ -12411,7 +12411,7 @@ void setClamberPos(int fielderIndex) {
     inVec.dst.x = fielder->pos.x - 5.0f * fielder->actionDirectionRadians;
     inVec.dst.z = fielder->pos.z - 5.0f * fielder->wallActionFacingAngle;
 
-    type = checkCollision(&inVec, &collision, 0, 0) & 0x7F;
+    type = checkCollision(&inVec, &collision, 0, 0) & BALL_COLLISION_KIND_MASK;
     if (type == BALL_COLLISION_TYPE_WALL) {
         fielder->wallActionCurrentHeight = height;
         collided = TRUE;
@@ -12447,7 +12447,7 @@ horizontal:
     inVec.dst.y = -(fielder->wallActionCurrentHeight + fielder->hitbox[4]);
     inVec.src.y = -(fielder->wallActionCurrentHeight + fielder->hitbox[4]);
 
-    type = checkCollision(&inVec, &collision, 0, 0) & 0x7F;
+    type = checkCollision(&inVec, &collision, 0, 0) & BALL_COLLISION_KIND_MASK;
     if (type == BALL_COLLISION_TYPE_WALL) {
         fielder->pos.x = collision.position.x;
         fielder->pos.z = collision.position.z;
@@ -13379,8 +13379,8 @@ void checkForCatchBallAction(int fielderIndex) {
     if (g_Ball.pauseBallMovementWhenInPlant != 0) {
         return;
     }
-    if ((g_Ball.collisionCode & 0x7F) == BALL_COLLISION_TYPE_PIT_WALL ||
-        (g_Ball.collisionCode & 0x7F) == BALL_COLLISION_TYPE_PIT) {
+    if ((g_Ball.collisionCode & BALL_COLLISION_KIND_MASK) == BALL_COLLISION_TYPE_PIT_WALL ||
+        (g_Ball.collisionCode & BALL_COLLISION_KIND_MASK) == BALL_COLLISION_TYPE_PIT) {
         return;
     }
 
@@ -14534,7 +14534,7 @@ int wallJumpInitialization(int fielderIndex) {
                 inVec.dst.x = dx * fielderActionConstants[4] + fielder->pos.x;
                 inVec.dst.z = dz * fielderActionConstants[4] + fielder->pos.z;
 
-                type = checkCollision(&inVec, &collision, 0, 0) & 0x7F;
+                type = checkCollision(&inVec, &collision, 0, 0) & BALL_COLLISION_KIND_MASK;
                 if (type != BALL_COLLISION_TYPE_WALL) {
                     return 0;
                 }
@@ -14606,7 +14606,7 @@ int wallJumpInitialization(int fielderIndex) {
     inVec.dst.x = fielder->xMovementDir * fielderActionConstants[4] + fielder->pos.x;
     inVec.dst.z = fielder->zMovementDir * fielderActionConstants[4] + fielder->pos.z;
 
-    type = checkCollision(&inVec, &collision, 0, 0) & 0x7F;
+    type = checkCollision(&inVec, &collision, 0, 0) & BALL_COLLISION_KIND_MASK;
     if (type != BALL_COLLISION_TYPE_WALL) {
         return 0;
     }
@@ -14656,7 +14656,7 @@ int wallSplatInitialization(int fielderIndex) {
     inVec.dst.x = fielder->xMovementDir * fielderActionConstants[28] + fielder->pos.x;
     inVec.dst.z = fielder->zMovementDir * fielderActionConstants[28] + fielder->pos.z;
 
-    type = checkCollision(&inVec, &collision, 0, 0) & 0x7F;
+    type = checkCollision(&inVec, &collision, 0, 0) & BALL_COLLISION_KIND_MASK;
     if (type != BALL_COLLISION_TYPE_WALL) {
         return 0;
     }

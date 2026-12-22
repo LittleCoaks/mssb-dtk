@@ -545,7 +545,7 @@ void postReplayBatterCelebration(void) {
 
     switch (g_GameLogic.gameStatusStep) {
     case POST_REPLAY_CELEBRATION_STEP_WAIT_FOR_LOAD:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             g_pCamera->scripts[0].holdPictureActive = 1;
             g_pCamera->scripts[0].holdPictureFrames = 2;
             insertSceneTask(cutscene_holdPictureTask, 6);
@@ -618,7 +618,7 @@ void homeRunEnd(void) {
 
     switch (g_GameLogic.gameStatusStep) {
     case HOME_RUN_END_STEP_WAIT_FOR_LOAD:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             g_GameLogic.gameStatusStep = HOME_RUN_END_STEP_START_CAMERA;
             g_GameLogic.framesInGameStatus_copy = 0;
@@ -680,7 +680,7 @@ void homeRunTrot(void) {
 
     switch (g_GameLogic.gameStatusStep) {
     case HOME_RUN_TROT_STEP_WAIT_FOR_LOAD:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             g_pCamera->scripts[0].holdPictureActive = 1;
             g_pCamera->scripts[0].holdPictureFrames = 2;
             insertSceneTask(cutscene_holdPictureTask, 6);
@@ -760,7 +760,7 @@ void starChanceVsScreen(void) {
 
     switch (g_GameLogic.gameStatusStep) {
     case STAR_CHANCE_VS_STEP_WAIT_FOR_LOAD:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             if (g_GameLogic.playOverInd == 0 && chooseVsScreenSituation() == 0) {
                 g_pCutsceneState->activeInd = FALSE;
                 changeScene(SCENE_TRANSITION_FADE_IN, 6);
@@ -825,7 +825,7 @@ void fn_3_230D4(void) {
 
     switch (g_GameLogic.gameStatusStep) {
     case VS_SCREEN_SETUP_STEP_EXIT_WHEN_LOADED:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             vsScreen_finish();
             camScript_stop();
@@ -873,7 +873,7 @@ void championshipScreen(void) {
 
     switch (g_GameLogic.gameStatusStep) {
     case CHAMPIONSHIP_STEP_WAIT_FOR_LOAD:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             minigameWinnerStars_stop();
             g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
             g_GameLogic.gameStatusStep = CHAMPIONSHIP_STEP_WAIT_FOR_CAPTAIN;
