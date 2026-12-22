@@ -8,27 +8,22 @@
 #include "menus/system/menu_actor.h"
 #include "menus/records/records_flags.h"
 
-typedef MenuActorEntry Rep0DERec28;
-
-typedef struct {
-    /* 0x00 */ void *unk0;
-    /* 0x04 */ u8 _pad0[0xC - 0x4];
-} Rep0DEAnimSlot; // size 0xC
-
-typedef struct {
-    /* 0x00 */ Mtx mtx;
-    /* 0x30 */ u16 unk30;
-    /* 0x32 */ u16 unk32;
-    /* 0x34 */ f32 unk34;
-    /* 0x38 */ f32 unk38;
-    /* 0x3C */ Vec unk3C;
-    /* 0x48 */ Vec unk48;
-    /* 0x54 */ s32 unk54;
-    /* 0x58 */ s32 unk58;
-} Rep0DEMtxBlock; // size 0x5C
+/* The trophy room's layout of menuCamera. It has no field of view, so target and eye sit four
+ * bytes below where menu_camera.c keeps them. Nothing calls this file, so the two never meet. */
+typedef struct TrophyCamera {
+    /* 0x00 */ Mtx view;
+    /* 0x30 */ u16 pitch;
+    /* 0x32 */ u16 yaw;
+    /* 0x34 */ f32 strafeSpeed;
+    /* 0x38 */ f32 distance;    // orbit distance, or forward speed in free look
+    /* 0x3C */ Vec target;
+    /* 0x48 */ Vec eye;
+    /* 0x54 */ s32 _54;         // cleared on reset, never read
+    /* 0x58 */ s32 _58;
+} TrophyCamera; // size 0x5C
 
 extern HugeAnimStruct *lbl_2_bss_340140;
-extern Rep0DEMtxBlock menuCamera;
+extern TrophyCamera menuCamera;
 extern u8 drawBufferIndex;
 extern Vec trophyFirstModelPrevPos;
 extern f32 trophyFirstModelHeading;
@@ -42,10 +37,10 @@ extern u8 trophyCameraMode;
 
 void fn_2_190DC(void *table, void *view);
 
-void recordsTrophy_updateFixedCamera(Rep0DEMtxBlock *self);
-void recordsTrophy_updateDebugOrbit(Rep0DEMtxBlock *self);
-void recordsTrophy_updateDebugFreeLook(Rep0DEMtxBlock *self);
-void recordsTrophy_updateCamera(Rep0DEMtxBlock *self);
+void recordsTrophy_updateFixedCamera(TrophyCamera *self);
+void recordsTrophy_updateDebugOrbit(TrophyCamera *self);
+void recordsTrophy_updateDebugFreeLook(TrophyCamera *self);
+void recordsTrophy_updateCamera(TrophyCamera *self);
 void recordsTrophy_updateModels(void);
 void recordsTrophy_updateFirstModelHeading(void);
 void recordsTrophy_resetPositions(void);

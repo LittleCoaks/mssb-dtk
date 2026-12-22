@@ -5,7 +5,7 @@
 #include "Dolphin/vec.h"
 
 typedef struct {
-    /* 0x00 */ void (*unk0)(s32);
+    /* 0x00 */ void (*beforeDraw)(s32 index);
     /* 0x04 */ Vec pos;
     /* 0x10 */ Vec rotation;
     /* 0x1C */ u8 _pad0[0x26 - 0x1C];

@@ -202,12 +202,12 @@ void fn_2_8ACDC(void) {
 
 // .text:0x0008ACB0 size:0x2C mapped:0x806C9D44
 void fn_2_8ACB0(s32 slot, s32 flag) {
-    Rep0DERec28 *rec;
+    MenuActorEntry *rec;
 
-    if ((*(Rep0DERec28**)&lbl_2_bss_340140->actorEntries) != NULL) {
+    if ((*(MenuActorEntry**)&lbl_2_bss_340140->actorEntries) != NULL) {
         return;
     }
-    rec = &(*(Rep0DERec28**)&lbl_2_bss_340140->actorEntries)[slot];
+    rec = &(*(MenuActorEntry**)&lbl_2_bss_340140->actorEntries)[slot];
     if (rec == NULL) {
         return;
     }
@@ -216,7 +216,7 @@ void fn_2_8ACB0(s32 slot, s32 flag) {
 
 // .text:0x0008AC84 size:0x2C mapped:0x806C9D18
 void fn_2_8AC84(s32 slot, s32 flag) {
-    if ((*(Rep0DERec28**)&lbl_2_bss_340140->actorEntries) == NULL) {
+    if ((*(MenuActorEntry**)&lbl_2_bss_340140->actorEntries) == NULL) {
         return;
     }
     lbl_2_bss_3401BC[slot + 0x50] = flag;

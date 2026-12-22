@@ -61,7 +61,7 @@ extern PadInput g_PadInput[4];
 #define MENU_CAM_IN_BOUNDS_TARGET_Z (MENU_CAM_IN_BOUNDS_TARGET + 8)
 #define CAM_PORT ((s8)CAM[MENU_WORK_ACTIVE_PORT])
 
-/* Fields of the camera block the scene passes in (menuCamera). Note: Rep0DEMtxBlock in
+/* Fields of the camera block the scene passes in (menuCamera). Note: TrophyCamera in
  * menus/rep_0DE0.h describes this block with a different layout. */
 #define CAMBLK_PITCH         0x30 /* u16: x rotation (debug free-look) */
 #define CAMBLK_YAW           0x32 /* u16: y rotation */

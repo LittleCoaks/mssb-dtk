@@ -12,5 +12,5 @@ MenuControl *menuControlPtr;
 u8 *challengeActorSlotsPtr;
 LargeMenuTable *largeMenuTable;
 SmallMenuTable *smallMenuTable;
-Rep0DEMtxBlock menuCamera;
+TrophyCamera menuCamera;
 TeamStarTexture teamStarTexture;

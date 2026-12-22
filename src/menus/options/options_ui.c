@@ -1,5 +1,6 @@
 #include "static/UnknownHomes_Static.h"
 #include "menus/options/options_ui.h"
+#include "menus/options/options_screen.h"
 #include "main/ui/File_0x80034e20.h"
 #include "main/ui/File_0x80034cec.h"
 #include "main/ui/File_0x800363d8.h"
@@ -96,22 +97,7 @@ extern struct {
 } menuHeaderScreens;
 extern void initMenuHeaderScene(void);
 
-typedef struct MenuFlowState {
-    /* 0x00 */ u8 unk0[0x2];
-    /* 0x02 */ s16 selected;
-    /* 0x04 */ s16 pending;
-    /* 0x06 */ s8 active;
-    /* 0x07 */ s8 unk7;
-    /* 0x08 */ s8 unk8;
-    /* 0x09 */ s8 unk9;
-    /* 0x0A */ u8 unkA;
-    /* 0x0B */ u8 unkB;
-    /* 0x0C */ u8 unkC[0x2];
-    /* 0x0E */ E(u8, BOOL) closeMenu;
-    /* 0x0F */ E(u8, BOOL) closeOverlay;
-} MenuFlowState;
-
-extern MenuFlowState optionsWork;
+extern OptionsState optionsWork;
 
 #define SCENE_RECORD(scene, offset) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (offset)].object)
 #define GROUP_RECORD(scene, base, index) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base) + (index)].object)
@@ -160,7 +146,7 @@ void options_initUITask(void) {
     }
     load_Icon(scene, 4, 1, 3, 0);
     load_Icon(scene, 3, 1, 4, 0);
-    if (optionsWork.active == 0) {
+    if (optionsWork.music == 0) {
         /* i is 3 here. The frame belongs to record 19. */
         GROUP_RECORD(scene, 16, i)->frame = 0;
         SCENE_RECORD(scene, 16)->playMode = UI_PLAY_STOP;
@@ -184,7 +170,7 @@ void options_updateUITask(void) {
         options_updateCloseAnim(scene);
         break;
     case 0x5B:
-        if (optionsWork.unkB != 0) {
+        if (optionsWork.editing != 0) {
             options_startValueChangeAnim(scene);
             options_finishValueChangeAnim();
         } else {
@@ -212,12 +198,12 @@ void options_startOpenAnim(MenuScene *scene) {
     if (stepStateIs(SET_UP_STEP_START)) {
         SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
         for (i = 0; i < 3; i++) {
-            if (i == optionsWork.selected) {
+            if (i == optionsWork.cursor) {
                 GROUP_RECORD(scene, 15, i)->frame = 0;
                 GROUP_RECORD(scene, 15, i)->playMode = UI_PLAY_FORWARD;
                 GROUP_RECORD(scene, 18, i)->frame = 0;
                 GROUP_RECORD(scene, 18, i)->playMode = UI_PLAY_FORWARD;
-            } else if (optionsWork.active != 0 || i != 1) {
+            } else if (optionsWork.music != 0 || i != 1) {
                 GROUP_RECORD(scene, 15, i)->frame = 0;
                 GROUP_RECORD(scene, 15, i)->playMode = UI_PLAY_STOP;
                 GROUP_RECORD(scene, 18, i)->frame = 0;
@@ -229,7 +215,7 @@ void options_startOpenAnim(MenuScene *scene) {
             case 0:
                 SCENE_RECORD(scene, 24)->frame = 0;
                 SCENE_RECORD(scene, 25)->frame = 0;
-                if (optionsWork.active != 0) {
+                if (optionsWork.music != 0) {
                     SCENE_RECORD(scene, 24)->elementIndex = 0x18;
                     SCENE_RECORD(scene, 25)->elementIndex = 0x15;
                     SCENE_RECORD(scene, 24)->playMode = UI_PLAY_STOP;
@@ -244,8 +230,8 @@ void options_startOpenAnim(MenuScene *scene) {
             case 1:
                 for (j = 0; j < 3; j++) {
                     GROUP_RECORD(scene, 26, j)->frame = 0;
-                    if (optionsWork.active != 0) {
-                        if (optionsWork.unk7 == j) {
+                    if (optionsWork.music != 0) {
+                        if (optionsWork.soundMode == j) {
                             GROUP_RECORD(scene, 26, j)->elementIndex = 0x18;
                             GROUP_RECORD(scene, 26, j)->playMode = UI_PLAY_STOP;
                         } else {
@@ -254,7 +240,7 @@ void options_startOpenAnim(MenuScene *scene) {
                         }
                     } else {
                         SCENE_RECORD(scene, 7)->playMode = UI_PLAY_FORWARD;
-                        if (optionsWork.unk7 == j) {
+                        if (optionsWork.soundMode == j) {
                             GROUP_RECORD(scene, 26, j)->elementIndex = 0x19;
                         } else {
                             GROUP_RECORD(scene, 26, j)->elementIndex = 0x17;
@@ -266,7 +252,7 @@ void options_startOpenAnim(MenuScene *scene) {
             case 2:
                 SCENE_RECORD(scene, 29)->frame = 0;
                 SCENE_RECORD(scene, 30)->frame = 0;
-                if (optionsWork.unk8 != 0) {
+                if (optionsWork.rumble != 0) {
                     SCENE_RECORD(scene, 29)->elementIndex = 0x18;
                     SCENE_RECORD(scene, 30)->elementIndex = 0x15;
                     SCENE_RECORD(scene, 29)->playMode = UI_PLAY_STOP;
@@ -300,7 +286,7 @@ void options_updateOpenAnim(MenuScene *scene) {
         count++;
         done += maybeCheckAndResetGrapicsElement(scene, 0, 0xF) != 0;
         for (i = 0; i < 3; i++) {
-            if (i != optionsWork.selected) {
+            if (i != optionsWork.cursor) {
                 count++;
                 done += maybeCheckAndResetGrapicsElement(scene, i + 6, 0xF) != 0;
             }
@@ -355,19 +341,19 @@ void options_startCursorMoveAnim(MenuScene *scene) {
 
     if (stepStateIs(SET_UP_STEP_START)) {
         for (i = 0; i < 3; i++) {
-            if (i == optionsWork.selected) {
+            if (i == optionsWork.cursor) {
                 GROUP_RECORD(scene, 15, i)->frame = 0;
                 GROUP_RECORD(scene, 15, i)->playMode = UI_PLAY_FORWARD;
                 GROUP_RECORD(scene, 18, i)->frame = 0;
                 GROUP_RECORD(scene, 18, i)->playMode = UI_PLAY_FORWARD;
                 GROUP_RECORD(scene, 6, i)->playMode = UI_PLAY_BACKWARD;
-            } else if (i == optionsWork.pending) {
+            } else if (i == optionsWork.prevCursor) {
                 GROUP_RECORD(scene, 15, i)->frame = 10 << 16;
                 GROUP_RECORD(scene, 15, i)->playMode = UI_PLAY_BACKWARD;
                 GROUP_RECORD(scene, 18, i)->frame = 10 << 16;
                 GROUP_RECORD(scene, 18, i)->playMode = UI_PLAY_BACKWARD;
                 GROUP_RECORD(scene, 6, i)->playMode = UI_PLAY_FORWARD;
-            } else if (optionsWork.active != 0 || i != 1) {
+            } else if (optionsWork.music != 0 || i != 1) {
                 GROUP_RECORD(scene, 15, i)->frame = 0;
                 GROUP_RECORD(scene, 15, i)->playMode = UI_PLAY_STOP;
                 GROUP_RECORD(scene, 18, i)->frame = 0;
@@ -377,10 +363,10 @@ void options_startCursorMoveAnim(MenuScene *scene) {
             }
         }
         SCENE_RECORD(scene, 3)->frame = 0;
-        load_Icon(scene, 3, 1, 4, optionsWork.selected);
+        load_Icon(scene, 3, 1, 4, optionsWork.cursor);
         SCENE_RECORD(scene, 3)->playMode = UI_PLAY_FORWARD;
         SCENE_RECORD(scene, 4)->frame = 0;
-        load_Icon(scene, 4, 1, 3, optionsWork.selected);
+        load_Icon(scene, 4, 1, 3, optionsWork.cursor);
         SCENE_RECORD(scene, 4)->playMode = UI_PLAY_FORWARD;
         makeCursorUnmovable(0);
         gameSetUpStep.stepFlags[13][0] = SET_UP_STEP_PLAYING;
@@ -400,11 +386,11 @@ void options_startValueChangeAnim(MenuScene *scene) {
     s32 i;
 
     if (stepStateIs(SET_UP_STEP_START)) {
-        switch (optionsWork.selected) {
+        switch (optionsWork.cursor) {
         case 0:
             SCENE_RECORD(scene, 24)->elementIndex = 0x15;
             SCENE_RECORD(scene, 25)->elementIndex = 0x15;
-            if (optionsWork.active != 0) {
+            if (optionsWork.music != 0) {
                 SCENE_RECORD(scene, 24)->frame = 0;
                 SCENE_RECORD(scene, 25)->frame = 15 << 16;
                 SCENE_RECORD(scene, 24)->playMode = UI_PLAY_FORWARD;
@@ -425,13 +411,13 @@ void options_startValueChangeAnim(MenuScene *scene) {
             SCENE_RECORD(scene, 27)->elementIndex = 0x15;
             SCENE_RECORD(scene, 28)->elementIndex = 0x15;
             for (i = 0; i < 3; i++) {
-                if (optionsWork.active != 0) {
-                    if (optionsWork.unk7 == i) {
+                if (optionsWork.music != 0) {
+                    if (optionsWork.soundMode == i) {
                         GROUP_RECORD(scene, 26, i)->frame = 0;
                         GROUP_RECORD(scene, 26, i)->playMode = UI_PLAY_FORWARD;
                         GROUP_RECORD(scene, 33, i)->rgba = (GROUP_RECORD(scene, 33, i)->rgba & ~0xFF) | 0xFF;
                     } else {
-                        if (optionsWork.unk9 == i) {
+                        if (optionsWork.prevSoundMode == i) {
                             GROUP_RECORD(scene, 26, i)->frame = 15 << 16;
                             GROUP_RECORD(scene, 26, i)->playMode = UI_PLAY_BACKWARD;
                         } else {
@@ -446,7 +432,7 @@ void options_startValueChangeAnim(MenuScene *scene) {
         case 2:
             SCENE_RECORD(scene, 29)->elementIndex = 0x15;
             SCENE_RECORD(scene, 30)->elementIndex = 0x15;
-            if (optionsWork.unk8 != 0) {
+            if (optionsWork.rumble != 0) {
                 SCENE_RECORD(scene, 29)->frame = 0;
                 SCENE_RECORD(scene, 30)->frame = 15 << 16;
                 SCENE_RECORD(scene, 29)->playMode = UI_PLAY_FORWARD;
@@ -481,12 +467,12 @@ void options_startEditToggleAnim(MenuScene *scene) {
     s32 i;
 
     if (stepStateIs(SET_UP_STEP_START)) {
-        if (optionsWork.unkB != 0) {
-            switch (optionsWork.selected) {
+        if (optionsWork.editing != 0) {
+            switch (optionsWork.cursor) {
             case 0:
                 SCENE_RECORD(scene, 24)->frame = 0;
                 SCENE_RECORD(scene, 25)->frame = 0;
-                if (optionsWork.active != 0) {
+                if (optionsWork.music != 0) {
                     SCENE_RECORD(scene, 24)->elementIndex = 0x18;
                     SCENE_RECORD(scene, 25)->elementIndex = 0x15;
                     SCENE_RECORD(scene, 24)->playMode = UI_PLAY_FORWARD;
@@ -503,7 +489,7 @@ void options_startEditToggleAnim(MenuScene *scene) {
             case 1:
                 for (i = 0; i < 3; i++) {
                     GROUP_RECORD(scene, 26, i)->frame = 0;
-                    if (optionsWork.unk7 == i) {
+                    if (optionsWork.soundMode == i) {
                         GROUP_RECORD(scene, 26, i)->elementIndex = 0x18;
                         GROUP_RECORD(scene, 26, i)->playMode = UI_PLAY_FORWARD;
                         GROUP_RECORD(scene, 33, i)->rgba = (GROUP_RECORD(scene, 33, i)->rgba & ~0xFF) | 0xFF;
@@ -516,7 +502,7 @@ void options_startEditToggleAnim(MenuScene *scene) {
             case 2:
                 SCENE_RECORD(scene, 29)->frame = 0;
                 SCENE_RECORD(scene, 30)->frame = 0;
-                if (optionsWork.unk8 != 0) {
+                if (optionsWork.rumble != 0) {
                     SCENE_RECORD(scene, 29)->elementIndex = 0x18;
                     SCENE_RECORD(scene, 30)->elementIndex = 0x15;
                     SCENE_RECORD(scene, 29)->playMode = UI_PLAY_FORWARD;
@@ -531,19 +517,19 @@ void options_startEditToggleAnim(MenuScene *scene) {
                 }
                 break;
             }
-            GROUP_RECORD(scene, 18, optionsWork.selected)->frame = 10 << 16;
-            GROUP_RECORD(scene, 18, optionsWork.selected)->playMode = UI_PLAY_BACKWARD;
-            GROUP_RECORD(scene, 15, optionsWork.selected)->frame = 10 << 16;
-            GROUP_RECORD(scene, 15, optionsWork.selected)->playMode = UI_PLAY_BACKWARD;
-            GROUP_RECORD(scene, 12, optionsWork.selected)->rgba = (GROUP_RECORD(scene, 12, optionsWork.selected)->rgba & ~0xFF) | 0xFF;
-            GROUP_RECORD(scene, 21, optionsWork.selected)->frame = 0;
-            GROUP_RECORD(scene, 21, optionsWork.selected)->playMode = UI_PLAY_FORWARD;
+            GROUP_RECORD(scene, 18, optionsWork.cursor)->frame = 10 << 16;
+            GROUP_RECORD(scene, 18, optionsWork.cursor)->playMode = UI_PLAY_BACKWARD;
+            GROUP_RECORD(scene, 15, optionsWork.cursor)->frame = 10 << 16;
+            GROUP_RECORD(scene, 15, optionsWork.cursor)->playMode = UI_PLAY_BACKWARD;
+            GROUP_RECORD(scene, 12, optionsWork.cursor)->rgba = (GROUP_RECORD(scene, 12, optionsWork.cursor)->rgba & ~0xFF) | 0xFF;
+            GROUP_RECORD(scene, 21, optionsWork.cursor)->frame = 0;
+            GROUP_RECORD(scene, 21, optionsWork.cursor)->playMode = UI_PLAY_FORWARD;
         } else {
-            switch (optionsWork.selected) {
+            switch (optionsWork.cursor) {
             case 0:
                 SCENE_RECORD(scene, 24)->frame = 0;
                 SCENE_RECORD(scene, 25)->frame = 0;
-                if (optionsWork.active != 0) {
+                if (optionsWork.music != 0) {
                     SCENE_RECORD(scene, 7)->frame = 15 << 16;
                     SCENE_RECORD(scene, 7)->playMode = UI_PLAY_STOP;
                     SCENE_RECORD(scene, 24)->elementIndex = 0x18;
@@ -554,7 +540,7 @@ void options_startEditToggleAnim(MenuScene *scene) {
                     SCENE_RECORD(scene, 32)->rgba &= ~0xFF;
                     for (i = 0; i < 3; i++) {
                         GROUP_RECORD(scene, 26, i)->frame = 0;
-                        if (optionsWork.unk7 == i) {
+                        if (optionsWork.soundMode == i) {
                             GROUP_RECORD(scene, 26, i)->elementIndex = 0x19;
                         } else {
                             GROUP_RECORD(scene, 26, i)->elementIndex = 0x17;
@@ -574,7 +560,7 @@ void options_startEditToggleAnim(MenuScene *scene) {
                     SCENE_RECORD(scene, 31)->rgba &= ~0xFF;
                     SCENE_RECORD(scene, 32)->rgba &= ~0xFF;
                     for (i = 0; i < 3; i++) {
-                        if (optionsWork.unk7 == i) {
+                        if (optionsWork.soundMode == i) {
                             GROUP_RECORD(scene, 26, i)->elementIndex = 0x19;
                         } else {
                             GROUP_RECORD(scene, 26, i)->elementIndex = 0x17;
@@ -590,7 +576,7 @@ void options_startEditToggleAnim(MenuScene *scene) {
             case 1:
                 for (i = 0; i < 3; i++) {
                     GROUP_RECORD(scene, 26, i)->frame = 0;
-                    if (optionsWork.unk7 == i) {
+                    if (optionsWork.soundMode == i) {
                         GROUP_RECORD(scene, 26, i)->elementIndex = 0x18;
                         GROUP_RECORD(scene, 26, i)->playMode = UI_PLAY_STOP;
                         SCENE_RECORD(scene, 33)->rgba &= ~0xFF;
@@ -605,7 +591,7 @@ void options_startEditToggleAnim(MenuScene *scene) {
             case 2:
                 SCENE_RECORD(scene, 29)->frame = 0;
                 SCENE_RECORD(scene, 30)->frame = 0;
-                if (optionsWork.unk8 != 0) {
+                if (optionsWork.rumble != 0) {
                     SCENE_RECORD(scene, 29)->elementIndex = 0x18;
                     SCENE_RECORD(scene, 30)->elementIndex = 0x15;
                     SCENE_RECORD(scene, 29)->playMode = UI_PLAY_STOP;
@@ -622,13 +608,13 @@ void options_startEditToggleAnim(MenuScene *scene) {
                 }
                 break;
             }
-            GROUP_RECORD(scene, 18, optionsWork.selected)->frame = 0;
-            GROUP_RECORD(scene, 18, optionsWork.selected)->playMode = UI_PLAY_FORWARD;
-            GROUP_RECORD(scene, 15, optionsWork.selected)->frame = 0;
-            GROUP_RECORD(scene, 15, optionsWork.selected)->playMode = UI_PLAY_FORWARD;
-            GROUP_RECORD(scene, 12, optionsWork.selected)->rgba &= ~0xFF;
-            GROUP_RECORD(scene, 21, optionsWork.selected)->frame = 10 << 16;
-            GROUP_RECORD(scene, 21, optionsWork.selected)->playMode = UI_PLAY_BACKWARD;
+            GROUP_RECORD(scene, 18, optionsWork.cursor)->frame = 0;
+            GROUP_RECORD(scene, 18, optionsWork.cursor)->playMode = UI_PLAY_FORWARD;
+            GROUP_RECORD(scene, 15, optionsWork.cursor)->frame = 0;
+            GROUP_RECORD(scene, 15, optionsWork.cursor)->playMode = UI_PLAY_FORWARD;
+            GROUP_RECORD(scene, 12, optionsWork.cursor)->rgba &= ~0xFF;
+            GROUP_RECORD(scene, 21, optionsWork.cursor)->frame = 10 << 16;
+            GROUP_RECORD(scene, 21, optionsWork.cursor)->playMode = UI_PLAY_BACKWARD;
         }
         makeCursorUnmovable(0);
         gameSetUpStep.stepFlags[13][0] = SET_UP_STEP_PLAYING;
@@ -643,12 +629,12 @@ void options_updateEditToggleAnim(MenuScene *scene) {
     if (stepStateIs(SET_UP_STEP_PLAYING)) {
         done = 0;
         count = 0;
-        if (optionsWork.active != 0 && optionsWork.selected == 0 && optionsWork.unkB == 0) {
+        if (optionsWork.music != 0 && optionsWork.cursor == 0 && optionsWork.editing == 0) {
             count++;
             done += maybeCheckAndResetGrapicsElement(scene, 0x13, 0) != 0;
         }
         if (done == count) {
-            if (optionsWork.active != 0 && optionsWork.selected == 0 && optionsWork.unkB == 0) {
+            if (optionsWork.music != 0 && optionsWork.cursor == 0 && optionsWork.editing == 0) {
                 SCENE_RECORD(scene, 19)->frame = 0;
                 SCENE_RECORD(scene, 22)->frame = 0;
                 SCENE_RECORD(scene, 19)->elementIndex = 0x1A;

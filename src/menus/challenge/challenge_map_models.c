@@ -1165,7 +1165,7 @@ void fn_2_8C724(void) {
         lbl_2_bss_340140->actorEntries[i].rotation.y = 0.0f;
         lbl_2_bss_340140->actorEntries[i].rotation.z = 0.0f;
         lbl_2_bss_340140->actorEntries[i].unk26 = 0;
-        lbl_2_bss_340140->actorEntries[i].unk0 = NULL;
+        lbl_2_bss_340140->actorEntries[i].beforeDraw = NULL;
         lbl_2_bss_340140->actorTable->entries[i].applyControl = 0;
     }
 }

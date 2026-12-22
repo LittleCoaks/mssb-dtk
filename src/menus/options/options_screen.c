@@ -136,7 +136,7 @@ void optionsScreen(void) {
     }
     case OPTIONS_SCREEN_EXIT:
         if (gameSetUpStep.preventCursorMovement[0] == 0) {
-            OPTIONS.exitRequested = TRUE;
+            OPTIONS.closeOverlay = TRUE;
             OPTIONS.screen = OPTIONS_SCREEN_ENTER;
             menuNumber[0x26] = 1;
             changeScreenVariables(MENU_SCREEN_MAIN_MENU);

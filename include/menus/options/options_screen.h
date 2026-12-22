@@ -11,13 +11,13 @@ typedef struct {
     /* 0x06 */ s8 music;
     /* 0x07 */ s8 soundMode;
     /* 0x08 */ s8 rumble;
-    /* 0x09 */ u8 prevSoundMode;
+    /* 0x09 */ s8 prevSoundMode;
     /* 0x0A */ s8 _0A;
     /* 0x0B */ E(u8, BOOL) editing;
     /* 0x0C */ u8 _0C;
     /* 0x0D */ E(u8, BOOL) musicWasOn;
-    /* 0x0E */ u8 _0E;
-    /* 0x0F */ E(u8, BOOL) exitRequested;
+    /* 0x0E */ E(u8, BOOL) closeMenu;
+    /* 0x0F */ E(u8, BOOL) closeOverlay;
 } OptionsState; // size: 0x10
 #include "main/model/File_0x800bdd74.h"
 
