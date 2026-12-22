@@ -271,7 +271,7 @@ void sD_LoadGame(void) {
         for (i = 0; i < (int)ARRAY_SIZE(g_Minigame.sD_fireBars); i++) {
             g_Minigame.sD_fireBars[i].start.y = sD_fireBarCenter.y;
             g_Minigame.sD_fireBars[i].end.y = sD_fireBarCenter.y;
-            g_Minigame.sD_fireBarAngles[i] = i * 0x400;
+            g_Minigame.sD_fireBarAngles[i] = i * ANGLE4K(90);
         }
         sdResetFireBarFlames(sD_fireBarCenter.y);
         if (g_Minigame.multiPlayerInd == 0 && g_Minigame.grandPrixInd == 0) {
@@ -764,7 +764,7 @@ void sD_UpdateLooseCoins(void) {
             bestDistSq = 99999.9f;
             for (p = 0, best = -1; p < MINIGAME_PLAYER_COUNT; p++) {
                 if (g_Minigame.playerSlots.fielderIndex[p] >= 0 &&
-                    (g_Minigame.starDashStunType[p] == SD_STUN_NONE || g_Minigame.starDashStunType[p] == SD_STUN_PROTECTED)) {
+                    (g_Minigame.starDashStunType[p] == SD_STUN_NONE || g_Minigame.starDashStunType[p] == SD_STUN_RECOVERING)) {
                     fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[p]];
                     if (fielder->isJump == 0 || fielder->jumpCountUp <= 3) {
                         if (!(fielder->height + fielder->actionYOffset <
@@ -909,7 +909,7 @@ void sD_UpdateCoinBag(void) {
         if (g_Minigame.playerSlots.fielderIndex[i] < 0) {
             continue;
         }
-        if (g_Minigame.starDashStunType[i] != SD_STUN_NONE && g_Minigame.starDashStunType[i] != SD_STUN_PROTECTED) {
+        if (g_Minigame.starDashStunType[i] != SD_STUN_NONE && g_Minigame.starDashStunType[i] != SD_STUN_RECOVERING) {
             continue;
         }
         fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[i]];
@@ -1243,7 +1243,7 @@ u8 sD_ThwompHitPlayers(SDThwomp* item) {
 
     for (p = 0; p < MINIGAME_PLAYER_COUNT; p++) {
         if (g_Minigame.playerSlots.fielderIndex[p] >= 0 &&
-            (g_Minigame.starDashStunType[p] == SD_STUN_NONE || g_Minigame.starDashStunType[p] == SD_STUN_PROTECTED)) {
+            (g_Minigame.starDashStunType[p] == SD_STUN_NONE || g_Minigame.starDashStunType[p] == SD_STUN_RECOVERING)) {
             if (item->state == SD_THWOMP_STATE_FALL || p == g_Minigame.starDashStarHolderSigned) {
                 fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[p]];
                 y = fielder->jumpY + (fielder->actionYOffset + fielder->pos.y);
@@ -1576,7 +1576,7 @@ void sD_UpdateLoosePowerup(MinigamePowerupStruct* powerup) {
     radius = sD_powerupConsts[3];
     for (p = 0, best = -1; p < MINIGAME_PLAYER_COUNT; p++) {
         if (g_Minigame.playerSlots.fielderIndex[p] >= 0 &&
-            (g_Minigame.starDashStunType[p] == SD_STUN_NONE || g_Minigame.starDashStunType[p] == SD_STUN_PROTECTED)) {
+            (g_Minigame.starDashStunType[p] == SD_STUN_NONE || g_Minigame.starDashStunType[p] == SD_STUN_RECOVERING)) {
             fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[p]];
             if (fielder->isJump == 0 || fielder->jumpCountUp <= 3) {
                 if (!(fielder->height + fielder->actionYOffset < powerup->pos.y)) {
@@ -1677,13 +1677,13 @@ void sD_UpdateStuns(void) {
                     g_Minigame.starDashCollisionPushDelta[p].z *= sD_stunPushFactors[1];
                 }
                 if (g_Minigame.sD_stunFrames[p] > sD_frameConsts[1]) {
-                    g_Minigame.starDashStunType[p] = SD_STUN_PROTECTED;
+                    g_Minigame.starDashStunType[p] = SD_STUN_RECOVERING;
                     fielder->velocityX = 0.0f;
                     fielder->velocityZ = 0.0f;
                     g_Minigame.sD_stunFrames[p] = 0;
                     fielder->currentVelocity = 0.0f;
                 }
-            } else if (g_Minigame.starDashStunType[p] == SD_STUN_PROTECTED) {
+            } else if (g_Minigame.starDashStunType[p] == SD_STUN_RECOVERING) {
                 g_Minigame.sD_stunFrames[p]++;
                 if (g_Minigame.sD_stunFrames[p] > sD_frameConsts[2]) {
                     g_Minigame.starDashStunType[p] = SD_STUN_NONE;
@@ -1895,7 +1895,7 @@ void sD_FireBarBurnPlayers(void) {
                 dist = calculateBallInterceptDistance(&g_Minigame.sD_fireBars[k].start, &g_Minigame.sD_fireBars[k].end, &fielder->pos, NULL);
                 if (dist < sD_fireBarRadii[2] + fielderHitRadius_ByWeight[fielder->Weight] && dist >= 0.0f) {
                     sD_DropCoins(p);
-                    g_Minigame.starDashStunType[p] = SD_STUN_PROTECTED;
+                    g_Minigame.starDashStunType[p] = SD_STUN_RECOVERING;
                     g_Minigame.sD_stunFrames[p] = 0;
                     fielder_setOnFire(g_Minigame.playerSlots.fielderIndex[p], 2);
                     rumblePlayer(g_Minigame.playerSlots.characterIndex[p], 2);
@@ -2371,8 +2371,8 @@ static inline f32 sD_Cosf(f32 x) {
 // SDAI.state (the AI for Star Dash players that are not controlled by a human).
 typedef enum _SD_AI_STATE {
     SD_AI_STATE_DRIVE = 0, // steer toward a target, and avoid the fire bars when they are out
-    SD_AI_STATE_AVOID_FIRE_BAR_START = 1, // turn to run along the fire bar
-    SD_AI_STATE_AVOID_FIRE_BAR_JUMP = 2, // count down, then jump
+    SD_AI_STATE_AVOID_FIRE_BAR_START = 1, // sets the countdown, then falls through to JUMP
+    SD_AI_STATE_AVOID_FIRE_BAR_JUMP = 2, // turn to run along the fire bar, count down, then jump
     SD_AI_STATE_AVOID_FIRE_BAR_LANDING = 3, // wait until the jump lands
 } SD_AI_STATE;
 

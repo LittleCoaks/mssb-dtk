@@ -22,7 +22,7 @@ typedef enum _SD_STUN_STATE {
     SD_STUN_NONE = 0,
     SD_STUN_JUST_HIT = 1,
     SD_STUN_STUNNED = 2,
-    SD_STUN_PROTECTED = 3,
+    SD_STUN_RECOVERING = 3, // fire bars and coin pickup do not hit; a thwomp still does
 } SD_STUN_STATE;
 
 // starDashFireBarPhase: where the fire bars are in their wave.

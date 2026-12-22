@@ -244,7 +244,7 @@ void updateMinigameFielderAnimations(void) {
                 obj->displayState = 2;
             }
             if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
-                if (fielder->onFire == 0 && g_Minigame.starDashStunType[i] == SD_STUN_PROTECTED &&
+                if (fielder->onFire == 0 && g_Minigame.starDashStunType[i] == SD_STUN_RECOVERING &&
                     (g_d_GameSettings.FrameCountWhileNotAtMainMenu & 1) != 0) {
                     obj->displayState = 2;
                 }
