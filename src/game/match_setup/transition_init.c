@@ -46,7 +46,7 @@ void graphicsFunction_nonMiniGame(void) {
         } else if (((u8)(status - GAME_STATUS_PAUSED) <= 1 ||
                     g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU ||
                     g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_LOAD_PRACTICE_SCREEN ||
-                    (mode == GAME_TYPE_PRACTICE && g_Practice.tutorialState == 0)) &&
+                    (mode == GAME_TYPE_PRACTICE && g_Practice.tutorialState == TUTORIAL_STATE_LOADING)) &&
                    !(mode == GAME_TYPE_TOY_FIELD && status == GAME_STATUS_PAUSED)) {
             hideBallModels();
             hideAllFielderModels();

@@ -209,9 +209,9 @@ void updateStatsBasedOnABResult(int rosterID, int result, int fielder, int rbis)
         SAT_INC_U16(pitcher->battersHit);
     }
 
-    if (NO_HITTER_TRACKER != 0) {
+    if (NO_HITTER_TRACKER != NO_HITTER_STATE_NONE) {
         if (storedInningInfo.pitchersUsed[g_GameLogic.fieldingTeamIsHome] > 1) {
-            NO_HITTER_TRACKER = 0;
+            NO_HITTER_TRACKER = NO_HITTER_STATE_NONE;
         } else {
             if (NO_HITTER_TRACKER == NO_HITTER_STATE_PERFECT) {
                 if ((u32)(result - AT_BAT_RESULT_WALK) <= AT_BAT_RESULT_HIT_BY_PITCH - AT_BAT_RESULT_WALK ||
@@ -219,11 +219,11 @@ void updateStatsBasedOnABResult(int rosterID, int result, int fielder, int rbis)
                     NO_HITTER_TRACKER = NO_HITTER_STATE_RUNNER_ALLOWED;
                 }
             }
-            if (NO_HITTER_TRACKER != 0) {
+            if (NO_HITTER_TRACKER != NO_HITTER_STATE_NONE) {
                 if ((u32)(result - AT_BAT_RESULT_SINGLE) <= AT_BAT_RESULT_HOME_RUN - AT_BAT_RESULT_SINGLE ||
                     g_Scores.scores[g_GameLogic.battingTeamIsHome].total > 0 ||
                     StatsScreenScores.pitcherLog[g_GameLogic.teamFielding][1].pitcher >= 0) {
-                    NO_HITTER_TRACKER = 0;
+                    NO_HITTER_TRACKER = NO_HITTER_STATE_NONE;
                 }
             }
         }
@@ -288,7 +288,7 @@ void steal_pickoff_incrementSteal_runsStats(void) {
             if (g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_UNUSED_3 && g_Runners[i].steal_forcedBaseToGoToOnWalk == STEAL_FORCED_BASE_NONE) {
                 continue;
             }
-            if (g_Runners[i].forceOutCd <= 0) {
+            if (g_Runners[i].forceOutCd <= FORCE_OUT_TYPE_NOT_FORCED_TO_ADVANCE) {
                 SAT_INC_U8(BatterStats_P1_P2[g_GameLogic.teamBatting][g_Runners[i].rosterID].BasesStolen);
                 if (g_d_GameSettings.exhibitionMatchInd == 0 && scoutState.humanTeam == g_GameLogic.teamBatting) {
                     starMissionsQuantityBased(STAR_MISSION_EVENT_STOLEN_BASE, g_Runners[i].rosterID);

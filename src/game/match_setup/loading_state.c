@@ -33,6 +33,7 @@ typedef enum _STADIUM_LOAD_STATE {
     STADIUM_LOAD_STATE_WAIT_FOR_SCENE_EFFECTS = 5,
     STADIUM_LOAD_STATE_LOAD_CAMERA_MOTION = 7,
     STADIUM_LOAD_STATE_ALLOC_CAMERA_MOTION = 8,
+    STADIUM_LOAD_STATE_LOAD_FAILED_FINISH = 4,   // manageStadiumLoading only: a failed object load ends the task (the default case)
     STADIUM_LOAD_STATE_DONE = 9,                 // manageLoadingState only: the default case removes the task
 } STADIUM_LOAD_STATE;
 
@@ -46,7 +47,7 @@ void manageLoadingState(void) {
     case STADIUM_LOAD_STATE_READ_FILE: {
         void* file;
         if (g_FileLoader.spare != NULL) {
-            if (g_DiskLoader.loadStatus.bytes[1] != TRUE) {
+            if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
                 break;
             }
             file = ARAMTransfer(
@@ -67,7 +68,7 @@ void manageLoadingState(void) {
         break;
     }
     case STADIUM_LOAD_STATE_WAIT_FOR_FILE:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             initStadiumFile(*(void**)&node->unk_14);
             node->state = STADIUM_LOAD_STATE_LOAD_OBJECTS;
             cancelStadiumFileLoad();
@@ -108,7 +109,7 @@ void manageLoadingState(void) {
         }
         break;
     case STADIUM_LOAD_STATE_ALLOC_CAMERA_MOTION:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             camScript_allocMotionBuffers();
             node->state = STADIUM_LOAD_STATE_DONE;
         }
@@ -133,7 +134,7 @@ void manageStadiumLoading(void) {
         node->state++;
         break;
     case STADIUM_LOAD_STATE_WAIT_FOR_FILE:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             initStadiumFile(hugeAnimStruct.stadiumFileHeader);
             node->state++;
         }
@@ -144,7 +145,7 @@ void manageStadiumLoading(void) {
             node->state = STADIUM_LOAD_STATE_WAIT_FOR_OBJECTS;
             break;
         case -1:
-            node->state = 4;
+            node->state = STADIUM_LOAD_STATE_LOAD_FAILED_FINISH;
             break;
         }
         break;

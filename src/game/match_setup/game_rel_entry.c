@@ -173,7 +173,7 @@ void debugLoadRosters(void) {
         g_debugStadiumPicker.state++;
         break;
     case DEBUG_ROSTER_LOAD_STATE_WAIT_FOR_FILE:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             g_debugStadiumPicker.state++;
         }
         break;

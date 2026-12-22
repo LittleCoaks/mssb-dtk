@@ -129,7 +129,7 @@ void useReplayInputs(void) {
         replaceGameStructs_postReplay(1);
         return;
     }
-    if (g_Stats.playFrameCounter + 7 == g_Stats.recordedFrames && g_Stats.replayReason != REPLAY_REASON_HOME_RUN && g_Stats.replayReason != REPLAY_REASON_LONG_HOME_RUN) {
+    if (g_Stats.playFrameCounter + REPLAY_FADE_OUT_LEAD_FRAMES == g_Stats.recordedFrames && g_Stats.replayReason != REPLAY_REASON_HOME_RUN && g_Stats.replayReason != REPLAY_REASON_LONG_HOME_RUN) {
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
     }
     for (i = 0; i < 2; i++) {
@@ -245,7 +245,7 @@ void determineIfReplayShouldPlay(void) {
         if (storedInningInfo.walkOffInning != 0) {
             reason = REPLAY_REASON_WALK_OFF_HOME_RUN;
         }
-        if (g_Ball.homeRunClassification == 1) {
+        if (g_Ball.homeRunClassification == HOME_RUN_CLASSIFICATION_LONG) {
             reason = REPLAY_REASON_LONG_HOME_RUN;
         }
     } else if (g_Scores.runsScoredThisPlay != 0) {

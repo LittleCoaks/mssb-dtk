@@ -3,6 +3,9 @@
 
 #include "mssbTypes.h"
 
+// The lineup position (battingOrderAndPositionMapping[..][1]) of a player who bats without fielding
+#define LINEUP_POSITION_DH 9
+
 void setRunnerSpeedConstants(int runnerIdx);
 void initializeInMemRunner(int rosterID, int runnerIdx);
 void setInMemBatterConstants(int rosterID);

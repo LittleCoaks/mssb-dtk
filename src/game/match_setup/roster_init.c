@@ -46,7 +46,7 @@ void initRosterForMatch(void) {
 
         g_GameLogic.battingOrderAndPositionMapping[t][0][1] = 0;
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-            if (lineUpInfoStruct[team][i][1] == 9) {
+            if (lineUpInfoStruct[team][i][1] == LINEUP_POSITION_DH) {
                 g_GameLogic.battingOrderAndPositionMapping[t][0][0] = lineUpInfoStruct[team][i][0];
             } else {
                 int pos = lineUpInfoStruct[team][i][1];
@@ -344,11 +344,11 @@ void setFielderValues(int rosterID, int fielderIndex) {
     fielder->characterClass = charStats->stats.CharacterClass;
     fielder->wallActionAbility = 0;
     if (getFieldingAbilities(fielder->rosterLocation) & FIELDING_ABILITIES_WALL_SPLAT) {
-        fielder->wallActionAbility = 1;
+        fielder->wallActionAbility = WALL_ACTION_ABILITY_SPLAT;
     } else if ((getFieldingAbilities(fielder->rosterLocation) >> 1) & 1) {
-        fielder->wallActionAbility = 2;
+        fielder->wallActionAbility = WALL_ACTION_ABILITY_JUMP;
     } else if (getFieldingAbilities(fielder->rosterLocation) & FIELDING_ABILITIES_CLAMBER) {
-        fielder->wallActionAbility = 3;
+        fielder->wallActionAbility = WALL_ACTION_ABILITY_CLAMBER;
     }
 
     fielder->hasSuperJump = 0;
@@ -455,7 +455,7 @@ void setInMemBatterConstants(int rosterID) {
     if (g_d_GameSettings.minigamesEnabled) {
         s8 controlSlot;
         if (g_Minigame.battingHandedness[rosterID] & 1) {
-            g_Batter.batterHand = 1;
+            g_Batter.batterHand = BATTING_HAND_LEFT;
         } else {
             g_Batter.batterHand = 0;
         }

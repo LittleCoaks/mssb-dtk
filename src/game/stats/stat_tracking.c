@@ -2,6 +2,7 @@
 #include "game/stats/stat_tracking.h"
 #include "game/stats/result_stats.h"
 #include "game/match_setup/match_flow.h"
+#include "game/match_setup/roster_init.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/baserunning/play_result_tracking.h"
@@ -210,7 +211,7 @@ void initializeStats(void) {
             entry->f = 1;
             entry->a = team;
             entry->lineupSlot = i + 1;
-            if (g_GameLogic.battingOrderAndPositionMapping[team][i + 1][1] == 9) {
+            if (g_GameLogic.battingOrderAndPositionMapping[team][i + 1][1] == LINEUP_POSITION_DH) {
                 found = 1;
             }
         }
@@ -459,7 +460,7 @@ void postPitchStatUpdating(int liveBallInd) {
     }
 
     if (g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_NONE) {
-        if (g_Pitcher.starPitchType != 0 || g_Pitcher.nonCaptainStarPitchTriggeredType != 0) {
+        if (g_Pitcher.starPitchType != CAPTAIN_STAR_TYPE_NONE || g_Pitcher.nonCaptainStarPitchTriggeredType != 0) {
             getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, pitcherStaminaChangesAndPenalties[1]);
             if (PitcherStats_P1_P2[g_GameLogic.teamFielding]
                                   [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][0][0]]
@@ -756,7 +757,7 @@ void midPlay_trackStats(void) {
     update_runnersBeingTargetedWhileBatterCanBeForcedOut();
     monitorForErrors();
 
-    if ((g_Batter.captainStarSwingActivated != 0 || g_Batter.nonCaptainStarSwingActivated != 0 ||
+    if ((g_Batter.captainStarSwingActivated != CAPTAIN_STAR_TYPE_NONE || g_Batter.nonCaptainStarSwingActivated != REGULAR_STAR_SWING_NONE ||
          g_Batter.moonShotInd != 0) &&
         g_Ball.framesSinceHit == 1) {
         if (BatterStats_P1_P2[g_GameLogic.teamBatting][g_Batter.rosterID].StarHitsActivated < 0xFE) {

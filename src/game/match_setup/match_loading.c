@@ -306,7 +306,7 @@ void loadMatchFiles(void) {
         g_SimulationControl.loadStep++;
         break;
     case MATCH_LOAD_STEP_WAIT_FOR_SONG_TABLES:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             sound_relocateSoundTables();
             g_SimulationControl.loadStep++;
         }
@@ -346,7 +346,7 @@ void loadMinigameFiles(void) {
         g_SimulationControl.loadStep++;
         break;
     case MINIGAME_LOAD_STEP_WAIT_FOR_SEQUENCED_SONGS:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             sound_relocateSoundTables();
             g_SimulationControl.loadStep++;
         }
@@ -382,7 +382,7 @@ void loadMinigameFiles(void) {
         g_SimulationControl.loadStep++;
         break;
     case MINIGAME_LOAD_STEP_ALLOC_CAMERA_BUFFERS:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             camScript_allocMotionBuffers();
             g_SimulationControl.loadStep++;
         }
@@ -392,7 +392,7 @@ void loadMinigameFiles(void) {
         g_SimulationControl.loadStep++;
         break;
     case MINIGAME_LOAD_STEP_RELOCATE_TEXT_BANK:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_MATCH]);
             g_SimulationControl.loadStep++;
         }
@@ -483,7 +483,7 @@ void loadPracticeFiles(void) {
         g_SimulationControl.loadStep++;
         break;
     case PRACTICE_LOAD_STEP_WAIT_FOR_SEQUENCED_SONGS:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             sound_relocateSoundTables();
             sound_crowd_EffectsStruct.characterBankLoadStep = 0;
             g_SimulationControl.loadStep++;
@@ -518,7 +518,7 @@ void loadPracticeFiles(void) {
         g_SimulationControl.loadStep++;
         break;
     case PRACTICE_LOAD_STEP_ALLOC_CAMERA_BUFFERS:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             camScript_allocMotionBuffers();
             g_SimulationControl.loadStep++;
         }
@@ -580,7 +580,7 @@ void clearHudPopupQueue(void) {
     }
     g_HudEventQueue.framesInCurrentEvent = 0;
     g_HudEventQueue.currentEvent = 0;
-    g_HudEventQueue.hudPopupCode = 0;
+    g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_NONE;
 }
 
 // .text:0x00059918 size:0x178 mapped:0x806989AC

@@ -218,7 +218,7 @@ chosen:
         cs->scoutMissionPending = 1;
         g_MatchHudState[MATCH_HUD_SCOUT_MISSION] = 1;
         g_GameLogic.starChanceState = STAR_CHANCE_STATE_NONE;
-        g_MatchHudState[MATCH_HUD_STAR_CHANCE] = 0;
+        g_MatchHudState[MATCH_HUD_STAR_CHANCE] = HUD_OPEN_STATE_CLOSED;
         resetScoutChanceTier();
         return TRUE;
     }
@@ -1220,7 +1220,7 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                             case STAR_MISSION_TYPE_CHARGE_HITS:
                                 if (result >= AT_BAT_RESULT_SINGLE && result <= AT_BAT_RESULT_HOME_RUN &&
                                     g_Batter.hitGeneralType == BAT_CONTACT_TYPE_CHARGE && g_Batter.chargeUp >= 1.0f &&
-                                    g_Batter.nonCaptainStarSwingActivated == 0) {
+                                    g_Batter.nonCaptainStarSwingActivated == REGULAR_STAR_SWING_NONE) {
                                     MISSION_STATUS(tracker, i)++;
                                     if (MISSION_STATUS(tracker, i) >= mreq->target) {
                                         done = TRUE;
@@ -1295,7 +1295,7 @@ void challenge_postPitchStarMissionTracking(void) {
                 mreq = &req[i];
                 done = FALSE;
                 if (mreq->type == STAR_MISSION_TYPE_STAR_PITCH_AND_STAR_SWING) {
-                    if (g_Pitcher.starPitchType != 0) {
+                    if (g_Pitcher.starPitchType != CAPTAIN_STAR_TYPE_NONE) {
                         MISSION_STATUS(tracker, i) |= 1;
                         if (MISSION_STATUS(tracker, i) == 0x11) {
                             MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
@@ -1306,7 +1306,7 @@ void challenge_postPitchStarMissionTracking(void) {
                         if (mreq->type == k) {
                             switch (k) {
                             case STAR_MISSION_TYPE_STAR_PITCHES:
-                                if (g_Pitcher.starPitchType != 0) {
+                                if (g_Pitcher.starPitchType != CAPTAIN_STAR_TYPE_NONE) {
                                     MISSION_STATUS(tracker, i)++;
                                     if (MISSION_STATUS(tracker, i) >= mreq->target) {
                                         done = TRUE;
@@ -1626,7 +1626,7 @@ void starMissionsMinigamesSpecialAction(E(int, STAR_MISSION_MINIGAME_EVENT) miss
         ChallengeTrackingStruct* ct = &g_Challenge.characters[trackerIdx];             \
         StarMissionRequirement* req = starMissionRequirementsTable[requirementRow];          \
         for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {                                                           \
-            if (ct->inGameMissionTracker[i].starMissionStatus >= 0) {                        \
+            if (ct->inGameMissionTracker[i].starMissionStatus >= STAR_MISSION_TRACKING_NOT_COMPLETED) {                        \
                 switch (req[i].type) {                                                       \
                 case TYPE:
 #define SPECIAL_LOOP_END                                                                     \

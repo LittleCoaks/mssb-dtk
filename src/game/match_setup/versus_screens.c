@@ -113,6 +113,8 @@ typedef enum _CROSSFADE_STATE {
 
 // Frames of the championship scene's fades, in and out, and of its music fade.
 #define CHAMPIONSHIP_FADE_FRAMES 0x5A
+// Frames of the fade out that ends a cutscene (the scene fades for 6 frames). It starts 7 frames before the end, and a skip jumps to 8 before the end.
+#define CUTSCENE_END_FADE_FRAMES 6
 // A cutscene can be skipped once the game status has run this many frames.
 #define CUTSCENE_SKIP_DELAY_FRAMES 0x3C
 
@@ -530,7 +532,7 @@ void vsScreen_finish(void) {
 // .text:0x00024598 size:0x98 mapped:0x8066362C
 void vsScreen_advanceAndFadeOut(void) {
     vsScreenAdvanceFrame();
-    if (g_pCutsceneState->frame == g_pCutsceneState->endFrame - 7) {
+    if (g_pCutsceneState->frame == g_pCutsceneState->endFrame - (CUTSCENE_END_FADE_FRAMES + 1)) {
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
     }
     if (g_pCutsceneState->frame == g_pCutsceneState->endFrame) {
@@ -545,7 +547,7 @@ void postReplayBatterCelebration(void) {
 
     switch (g_GameLogic.gameStatusStep) {
     case POST_REPLAY_CELEBRATION_STEP_WAIT_FOR_LOAD:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             g_pCamera->scripts[0].holdPictureActive = 1;
             g_pCamera->scripts[0].holdPictureFrames = 2;
             insertSceneTask(cutscene_holdPictureTask, 6);
@@ -572,14 +574,14 @@ void postReplayBatterCelebration(void) {
     case POST_REPLAY_CELEBRATION_STEP_PLAY_CUTSCENE:
         cutscene_moveActorsToTargets();
         vsScreenAdvanceFrame();
-        if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_START | INPUT_BUTTON_A) && g_pCutsceneState->frame < g_pCutsceneState->endFrame - 8 &&
+        if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_START | INPUT_BUTTON_A) && g_pCutsceneState->frame < g_pCutsceneState->endFrame - (CUTSCENE_END_FADE_FRAMES + 2) &&
             settings->GameModeSelected != GAME_TYPE_DEMO) {
             if (g_GameLogic.framesInGameStatus_copy > CUTSCENE_SKIP_DELAY_FRAMES) {
                 g_pCutsceneState->skippedInd = TRUE;
-                g_pCutsceneState->frame = g_pCutsceneState->endFrame - 8;
+                g_pCutsceneState->frame = g_pCutsceneState->endFrame - (CUTSCENE_END_FADE_FRAMES + 2);
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             }
-        } else if (g_pCutsceneState->frame == g_pCutsceneState->endFrame - 7) {
+        } else if (g_pCutsceneState->frame == g_pCutsceneState->endFrame - (CUTSCENE_END_FADE_FRAMES + 1)) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (g_pCutsceneState->frame == g_pCutsceneState->endFrame) {
@@ -618,7 +620,7 @@ void homeRunEnd(void) {
 
     switch (g_GameLogic.gameStatusStep) {
     case HOME_RUN_END_STEP_WAIT_FOR_LOAD:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             g_GameLogic.gameStatusStep = HOME_RUN_END_STEP_START_CAMERA;
             g_GameLogic.framesInGameStatus_copy = 0;
@@ -633,14 +635,14 @@ void homeRunEnd(void) {
     case HOME_RUN_END_STEP_PLAY_CUTSCENE:
         cutscene_moveActorsToTargets();
         vsScreenAdvanceFrame();
-        if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_START | INPUT_BUTTON_A) && g_pCutsceneState->frame < g_pCutsceneState->endFrame - 7 &&
+        if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_START | INPUT_BUTTON_A) && g_pCutsceneState->frame < g_pCutsceneState->endFrame - (CUTSCENE_END_FADE_FRAMES + 1) &&
             settings->GameModeSelected != GAME_TYPE_DEMO) {
             if (g_GameLogic.framesInGameStatus_copy > CUTSCENE_SKIP_DELAY_FRAMES) {
                 g_pCutsceneState->skippedInd = TRUE;
-                g_pCutsceneState->frame = g_pCutsceneState->endFrame - 8;
+                g_pCutsceneState->frame = g_pCutsceneState->endFrame - (CUTSCENE_END_FADE_FRAMES + 2);
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             }
-        } else if (g_pCutsceneState->frame == g_pCutsceneState->endFrame - 7) {
+        } else if (g_pCutsceneState->frame == g_pCutsceneState->endFrame - (CUTSCENE_END_FADE_FRAMES + 1)) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (g_pCutsceneState->frame == g_pCutsceneState->endFrame) {
@@ -680,7 +682,7 @@ void homeRunTrot(void) {
 
     switch (g_GameLogic.gameStatusStep) {
     case HOME_RUN_TROT_STEP_WAIT_FOR_LOAD:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             g_pCamera->scripts[0].holdPictureActive = 1;
             g_pCamera->scripts[0].holdPictureFrames = 2;
             insertSceneTask(cutscene_holdPictureTask, 6);
@@ -760,7 +762,7 @@ void starChanceVsScreen(void) {
 
     switch (g_GameLogic.gameStatusStep) {
     case STAR_CHANCE_VS_STEP_WAIT_FOR_LOAD:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             if (g_GameLogic.playOverInd == 0 && chooseVsScreenSituation() == 0) {
                 g_pCutsceneState->activeInd = FALSE;
                 changeScene(SCENE_TRANSITION_FADE_IN, 6);
@@ -799,9 +801,9 @@ void starChanceVsScreen(void) {
             setCharacterCastsShadow(i, 1);
         }
         if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_START | INPUT_BUTTON_A)) {
-            if (g_pCutsceneState->frame < g_pCutsceneState->endFrame - 7 && settings->GameModeSelected != GAME_TYPE_DEMO &&
+            if (g_pCutsceneState->frame < g_pCutsceneState->endFrame - (CUTSCENE_END_FADE_FRAMES + 1) && settings->GameModeSelected != GAME_TYPE_DEMO &&
                 g_GameLogic.framesInGameStatus_copy > CUTSCENE_SKIP_DELAY_FRAMES) {
-                g_pCutsceneState->frame = g_pCutsceneState->endFrame - 8;
+                g_pCutsceneState->frame = g_pCutsceneState->endFrame - (CUTSCENE_END_FADE_FRAMES + 2);
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             }
         }
@@ -825,7 +827,7 @@ void fn_3_230D4(void) {
 
     switch (g_GameLogic.gameStatusStep) {
     case VS_SCREEN_SETUP_STEP_EXIT_WHEN_LOADED:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             vsScreen_finish();
             camScript_stop();
@@ -849,9 +851,9 @@ void fn_3_230D4(void) {
             setCharacterCastsShadow(i, 1);
         }
         if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_START | INPUT_BUTTON_A)) {
-            if (g_pCutsceneState->frame < g_pCutsceneState->endFrame - 7 && settings->GameModeSelected != GAME_TYPE_DEMO &&
+            if (g_pCutsceneState->frame < g_pCutsceneState->endFrame - (CUTSCENE_END_FADE_FRAMES + 1) && settings->GameModeSelected != GAME_TYPE_DEMO &&
                 g_GameLogic.framesInGameStatus_copy > CUTSCENE_SKIP_DELAY_FRAMES) {
-                g_pCutsceneState->frame = g_pCutsceneState->endFrame - 8;
+                g_pCutsceneState->frame = g_pCutsceneState->endFrame - (CUTSCENE_END_FADE_FRAMES + 2);
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             }
         }
@@ -873,7 +875,7 @@ void championshipScreen(void) {
 
     switch (g_GameLogic.gameStatusStep) {
     case CHAMPIONSHIP_STEP_WAIT_FOR_LOAD:
-        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             minigameWinnerStars_stop();
             g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
             g_GameLogic.gameStatusStep = CHAMPIONSHIP_STEP_WAIT_FOR_CAPTAIN;
@@ -907,15 +909,15 @@ void championshipScreen(void) {
         for (i = 0; i < CUTSCENE_SLOT_COUNT; i++) {
             setCharacterCastsShadow(i, 1);
         }
-        if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_START | INPUT_BUTTON_A) && g_pCutsceneState->frame < g_pCutsceneState->endFrame - 0x5B &&
+        if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_START | INPUT_BUTTON_A) && g_pCutsceneState->frame < g_pCutsceneState->endFrame - (CHAMPIONSHIP_FADE_FRAMES + 1) &&
             settings->GameModeSelected != GAME_TYPE_DEMO) {
             if (g_pCutsceneState->skipAllowedInd == 1 && g_GameLogic.framesInGameStatus_copy > CUTSCENE_SKIP_DELAY_FRAMES) {
-                g_pCutsceneState->frame = g_pCutsceneState->endFrame - 0x5C;
+                g_pCutsceneState->frame = g_pCutsceneState->endFrame - (CHAMPIONSHIP_FADE_FRAMES + 2);
                 changeScene(SCENE_TRANSITION_FADE_OUT, CHAMPIONSHIP_FADE_FRAMES);
                 sound_crowd_EffectsStruct.musicFadeState = 1;
                 sound_crowd_EffectsStruct.musicFadeFrames = CHAMPIONSHIP_FADE_FRAMES;
             }
-        } else if (g_pCutsceneState->frame == g_pCutsceneState->endFrame - 0x5B) {
+        } else if (g_pCutsceneState->frame == g_pCutsceneState->endFrame - (CHAMPIONSHIP_FADE_FRAMES + 1)) {
             changeScene(SCENE_TRANSITION_FADE_OUT, CHAMPIONSHIP_FADE_FRAMES);
             sound_crowd_EffectsStruct.musicFadeState = 1;
             sound_crowd_EffectsStruct.musicFadeFrames = CHAMPIONSHIP_FADE_FRAMES;
@@ -1094,7 +1096,7 @@ BOOL chooseVsScreenSituation(void) {
     if (settings->exhibitionMatchInd == 0) {
         if (scoutMission) {
             if (scoutMissionTable[scout->scoutMissionID].starMission != 0) {
-                g_pCutsceneState->situation = VS_SITUATION_SCOUT_STAR_MISSION;
+                g_pCutsceneState->situation = VS_SITUATION_CAPTAIN_MATCHUP;
                 tracker->scoutMissionPending = 0;
                 return TRUE;
             }
@@ -1216,7 +1218,7 @@ BOOL chooseVsScreenSituation(void) {
     state = g_pCutsceneState;
     idx = state->situation;
     if (idx != -1) {
-        if (!settings->exhibitionMatchInd && vsSituationExhibitionOnly[idx] == 1) {
+        if (!settings->exhibitionMatchInd && vsSituationExhibitionOnly[idx] == 1) { // never true here: the table loop above only runs in exhibition games
             state->situation = -1;
             return FALSE;
         }
