@@ -633,10 +633,10 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/main/mcard/mcard_message_box.c` | `Unknown/File_0x8004a328.c` | med | memory-card message box with its .data table (file comment) |
 | `src/main/sound/menu_sound.c` | `Unknown/File_0x80062764.c` | med | menu sound helpers: group pushes, playMenuSound, playPlayerSelectedSound (file comment) |
 | `src/main/sound/menu_music.c` | `Unknown/File_0x8006295c.c` | med | the fx-484 menu music routine ("sound end"), startMenuMusic (menu_music.md) |
-| `src/main/file/File_0x800a6304.c` | `Unknown/File_0x800a6304.c` | keep | small ring/accumulator on `lbl_803C6780`; purpose unclear, so the placeholder name stays |
+| `src/main/file/File_0x800a6304.c` | `Unknown/File_0x800a6304.c` | keep | small ring/accumulator on `aramStack`; purpose unclear, so the placeholder name stays |
 | `src/main/file/disk_read.c` | `Unknown/File_0x800a64e0.c` | high | SetReadParameters, StartThreadForReadingFromDisk, ReadDataFromDisk, DecompressDiskData, ReadBits |
 | `src/main/file/dvdsys.c` | `Unknown/dvdsys.c`, `Unknown/File_0x800a7544.c`, `Unknown/File_0x800a7568.c`, `Unknown/File_0x800a75ec.c`, `Unknown/File_0x800a7670.c`, `Unknown/File_0x800a76bc.c` | high | own "dvdsys.c" literal; one TU with the former convert_path, dvd_cancel, dvd_cancel_callback1/2 and dvd_init units (shared .bss pool, merged 2026-12-19) |
-| `src/main/sound/jukebox.c` | `Unknown/File_0x800a8518.c` | high | jukeboxCmd, jukeboxStop, LoadFile, DVD streaming (custom_music.md) |
+| `src/main/sound/jukebox.c` | `Unknown/File_0x800a8518.c` | high | jukeboxCmd, jukeboxInit, jukeboxQueueTrack, DVD streaming (custom_music.md) |
 | `src/main/system/controller.c` | `Unknown/File_0x800a9520.c` | high | readControllers, rumble, stick dead zone |
 | `src/main/system/controller_init.c` | `Unknown/File_0x800a983c.c` | inferred | initInputDevices only (merge candidate with controller.c) |
 | `src/main/mcard/mcard.c` | `Unknown/mcard.c` | high | own "mcard.c" literal; move only |

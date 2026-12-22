@@ -58,9 +58,9 @@ extern u8* jukeboxGetCurrent(void);
 extern u32 jukeboxGetState(void);
 extern u32 jukeboxGetMode(void);
 extern void jukeboxSetMode(u32 mode);
-extern void fn_800A8AB8(u32 mode);
-extern BOOL fn_800A8518(u32 mode);
-extern void fn_800A8B78(void);
+extern void jukeboxClearQueue(u32 mode);
+extern BOOL jukeboxTryCmd(u32 mode);
+extern void jukeboxRemoveTrack(void);
 extern u16 jukeboxGetVolume(void);
 extern void jukeboxSetVolume(u8 arg1, u8 arg2);
 
@@ -462,7 +462,7 @@ void sound_stopAllForExit(void) {
 
     jukeboxCmd(3);
     jukeboxGetCurrent();
-    fn_800A8B78();
+    jukeboxRemoveTrack();
     FADE_OUT_MUSIC(0);
 
     slot = (u32*)&sound_crowd_EffectsStruct;
@@ -2104,27 +2104,27 @@ void processSoundReplayQueue(void) {
         if (jukeboxWork[(s8)streamId] == jukeboxGetCurrent()) {
             bytes[cmdIdx] = 2;
         } else {
-            fn_800A8AB8(0);
+            jukeboxClearQueue(0);
             bytes[cmdIdx]++;
         }
         return;
     case 1:
         jukeboxSetMode(2);
-        LoadFile((char**)&streamDescriptors[(s8)streamId], (LoadFileNode*)jukeboxWork[(s8)streamId], 0, 0, 1);
+        jukeboxQueueTrack((char**)&streamDescriptors[(s8)streamId], (JukeboxTrack*)jukeboxWork[(s8)streamId], 0, 0, 1);
         bytes[cmdIdx]++;
         /* fall through */
     case 2:
-        if (fn_800A8518(1)) {
+        if (jukeboxTryCmd(1)) {
             queue->tail = nextTail;
         }
         return;
     case 3:
-        if (jukeboxGetMode() == 0 || fn_800A8518(2)) {
+        if (jukeboxGetMode() == 0 || jukeboxTryCmd(2)) {
             queue->tail = nextTail;
         }
         return;
     case 4:
-        if (fn_800A8518(3)) {
+        if (jukeboxTryCmd(3)) {
             queue->tail = nextTail;
         }
         return;

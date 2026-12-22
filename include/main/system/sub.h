@@ -54,18 +54,18 @@ typedef struct {
 extern TextureBody nullTex;
 
 BOOL vecRingPeekTail(VecRing* ring, Vec* out);
-BOOL fn_80023D98(VecRing* ring, Vec* out);
+BOOL vecRingPrev(VecRing* ring, Vec* out);
 BOOL vecRingPeekHead(VecRing* ring, Vec* out);
-void fn_80023E48(VecRing* ring, Vec* point);
+void vecRingPush(VecRing* ring, Vec* point);
 void vecRingInit(VecRing* ring, Vec* buffer, s32 capacity);
 
 void gOz_GXSetTexture(GXTevMode mode, int texCoordFrac, BOOL useNormals);
-void fn_80024390(Mtx44 mtx, f32* projection, GXProjectionType type);
+void getProjectionVector(Mtx44 mtx, f32* projection, GXProjectionType type);
 void SetDisplayStateTexture(TextureBody* texture, int texMap, int tlutName);
-void fn_800245EC(camera_803c639c_s* camera, Mtx view, Vec* src, f32* dst, int count, int flipY);
-void fn_800246D4(int (*compare)(const void*, const void*), void* src, void* dst, int size, int count);
+void projectPointsToScreen(camera_803c639c_s* camera, Mtx view, Vec* src, f32* dst, int count, int flipY);
+void insertionSort(int (*compare)(const void*, const void*), void* src, void* dst, int size, int count);
 int getTiledTexelOffset(int x, int y, int width, int bytesPerPixel);
-BOOL challengeStarRelatedInd(int charID, int mission);
+BOOL isStarMissionComplete(int charID, int mission);
 u32 multBottomBits_asFloat(u32 value, u32 scale);
 u32 byteWiseMultiply(u32 scale, u32 color);
 int LERPToNewRange_Float(int value, int inMin, int inMax, int outMin, int outMax);

@@ -23,7 +23,7 @@ SndTestEmitterParams gSndTestEmitterParams;
 SndTestListenerParams gSndTestListenerParams;
 ViewerResetState lbl_1_common_bss_47698;
 
-extern u8 fn_800211F0(void);
+extern u8 getFxReverbLevel(void);
 extern s32 popSoundGroupChecked(void);
 extern void pushSoundGroup(s32 id, void *block);
 extern s32 playMenuSound(s32 arg0);
@@ -459,7 +459,7 @@ void sndTestVoiceScreen(void) {
 s32 sndTestStartFx(s16 fxid) {
     SND_VOICEID voice = sndFXStartEx(fxid, 0x7F, 0x3F, 0);
 
-    OSReport("sndFXReverb was %s.\n", sndFXCtrl(voice, 0x5B, fn_800211F0()) ? "succeed" : "failed");
+    OSReport("sndFXReverb was %s.\n", sndFXCtrl(voice, 0x5B, getFxReverbLevel()) ? "succeed" : "failed");
     return voice;
 }
 
@@ -1201,7 +1201,7 @@ void sndTestAudioLoaderTask(void) {
         task->state = 1;
         break;
     case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.cancel.bytes[1] != 1) {
             break;
         }
         relocateAudioGroupHeader(audioFileDescriptors.files[task->fileIndex]);

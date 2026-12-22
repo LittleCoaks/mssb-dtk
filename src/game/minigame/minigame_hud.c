@@ -28,7 +28,7 @@
 #include "main/frontend/menu_header.h"
 
 extern u8 animRelated[0x124];
-extern u8 lbl_800EFBA4[];
+extern u8 menuFxVolumes[];
 extern UIRecordDescriptor minigameHudEventBannerRecords[];
 extern UIRecordDescriptor minigameHudResultBannerRecords[];
 extern UIRecordDescriptor minigameHudPauseHelpBannerRecords[];
@@ -87,7 +87,7 @@ extern s16 lbl_80109410[];
 extern struct {
     u8 _00[0x28];
     u8 _28;
-} lbl_80366158;
+} g_System;
 extern s16 bOD_scoreConsts[];
 extern u16 minigameHudBodHomeRunPointsDelays[];
 extern u8 bOD_bB_pitchRouletteTypes[];
@@ -2949,7 +2949,7 @@ void minigameHudEventBannerUpdate(void) {
             }
             if (scene->state == 2) {
                 if (scene->_18 == 0x46) {
-                    sndFXStartEx(0x1BD, lbl_800EFBA4[6], 0x3F, 0);
+                    sndFXStartEx(0x1BD, menuFxVolumes[6], 0x3F, 0);
                 }
             } else if (scene->state == 1) {
                 if (scene->_18 == 1 && audioFileDescriptors.enableMusic == 1) {
@@ -3315,7 +3315,7 @@ void minigameStateLogic(void) {
             HUD_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
             break;
         }
-        if (lbl_80366158._28 != 0) {
+        if (g_System._28 != 0) {
             HUD_RECORD(scene, 2)->playMode = UI_PLAY_STOP;
         } else {
             HUD_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
@@ -3391,7 +3391,7 @@ void minigameHudTimer(void) {
         j++;
     } while (j < 2);
     if (n < 1000) {
-        if (lbl_80366158._28 != 0) {
+        if (g_System._28 != 0) {
             HUD_RECORD(scene, 1)->playMode = UI_PLAY_STOP;
         } else {
             HUD_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
@@ -4154,7 +4154,7 @@ void minigameHudWallBallScoreboard(void) {
             break;
         }
         if (changed != 0) {
-            sndFXStartEx(0x1C0, lbl_800EFBA4[9], 0x3F, 0);
+            sndFXStartEx(0x1C0, menuFxVolumes[9], 0x3F, 0);
         }
     }
 }
@@ -4758,7 +4758,7 @@ void minigameHudCcsScoreboard(void) {
             break;
         }
         if (changed != 0) {
-            sndFXStartEx(0x1C0, lbl_800EFBA4[9], 0x3F, 0);
+            sndFXStartEx(0x1C0, menuFxVolumes[9], 0x3F, 0);
         }
     }
 }
@@ -4973,7 +4973,7 @@ void fn_3_11E364(void) {
         break;
     }
     if (moved) {
-        sndFXStartEx(0x1C0, lbl_800EFBA4[9], 0x3F, 0);
+        sndFXStartEx(0x1C0, menuFxVolumes[9], 0x3F, 0);
     }
 }
 

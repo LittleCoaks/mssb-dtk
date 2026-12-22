@@ -32,7 +32,7 @@ extern void minigamesGXStuff(void);
 extern void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 extern void convertTextureHeader(void *tex);
 extern void *_OSAllocFromHeap(s32 alignment, s32 size);
-extern u8 lbl_80366158[0x30];
+extern u8 g_System[0x30];
 
 
 void (*gParticleEditInputFuncs[2])(void) = {particleEdit_topMenu, particleEdit_editPresets};
@@ -209,7 +209,7 @@ void particleEdit_init(void) {
     DbgScene *item = DBG_SCENE();
 
     item->state = 0;
-    setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
+    setMemoryStackLo(*(void **)(g_System + 0x8));
     item->mtx = _OSAllocFromHeap(0x20, 0xDC);
     dbgCam_init(item->mtx);
     item->menu = _OSAllocFromHeap(0x20, 0x1C);
@@ -237,7 +237,7 @@ void particleEdit_loadTexture(void) {
         item->tex = ARAMTransfer(particleTexFileDescriptorDebug, 0, 0, 0);
         // fallthrough
     case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             item->tex = (u8 *)item->tex + *(u32 *)item->tex;
             convertTextureHeader(item->tex);
             particleEdit_setTexture(item->tex);
@@ -298,7 +298,7 @@ void particleEdit_update(void) {
 
 // .text:0x00027E50 size:0x48
 void particleEdit_exit(void) {
-    setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
+    setMemoryStackLo(*(void **)(g_System + 0x8));
     currentDrawingItem->currentDrawingItem->state = 1;
     removeCurrentDrawingItem();
 }
@@ -367,7 +367,7 @@ void particleEdit_topMenu(void) {
         item->mode = item->field + 1;
         item->field = 0;
     } else if (PAD_NEW & INPUT_BUTTON_B) {
-        setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
+        setMemoryStackLo(*(void **)(g_System + 0x8));
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
     }

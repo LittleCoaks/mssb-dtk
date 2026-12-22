@@ -93,7 +93,7 @@ void drawStarProgressionMenu(MenuScene* scene) {
     }
 
     for (i = 0; i < g_TeamManagement.numberOfChallengeStarsForPlayer; i++) {
-        if (challengeStarRelatedInd(g_TeamManagement.playerIndexNoVariants, i)) {
+        if (isStarMissionComplete(g_TeamManagement.playerIndexNoVariants, i)) {
             REC_IN(scene, 0x3B, i)->flags |= UI_FLAG_VISIBLE;
             REC_IN(scene, 0x3B, i)->playMode = UI_PLAY_FORWARD;
         } else {

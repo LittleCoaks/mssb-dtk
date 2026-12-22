@@ -26,9 +26,9 @@ void fn_80021AC0(s32 port, s32 state) {
 void fn_80021AC4(void) {
 }
 
-extern void fn_800A6304(void);
-extern u32 fn_800A6354(u32 size);
-extern void* fn_800A6418(u32 size);
+extern void freeAramHigh(void);
+extern u32 allocAramHigh(u32 size);
+extern void* allocAramLow(u32 size);
 
 void fn_8002244C(void* src, void* dest, u32 key);
 void fn_8002254C(void* src, void* dest, u32 key);
@@ -2089,7 +2089,7 @@ static inline BOOL advanceAramQueue(void) {
     if (!lbl_803716B8.active) {
         return TRUE;
     }
-    if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+    if (g_DiskLoader.cancel.bytes[1] != 1) {
         return FALSE;
     }
     if (lbl_803716B8.current.callback != NULL) {
@@ -2224,7 +2224,7 @@ void initAramCharacterFileCache(void) {
     s32 k;
     u8* cursor;
 
-    lbl_803716B8.base = fn_800A6418(0x4D6600);
+    lbl_803716B8.base = allocAramLow(0x4D6600);
     lbl_803716B8.unk1E9 = 1;
     cursor = lbl_8017E320;
     n = 0;
@@ -2248,7 +2248,7 @@ void cancelStadiumFileLoad(void) {
     } else {
         return;
     }
-    fn_800A6304();
+    freeAramHigh();
 }
 
 s32 loadStadiumFileAsync(s32 file, s32 variant) {
@@ -2257,13 +2257,13 @@ s32 loadStadiumFileAsync(s32 file, s32 variant) {
     if (q->active != NULL) {
         handleDVDCancelAndARQRemoval();
     } else {
-        if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.cancel.bytes[1] != 1) {
             return 0;
         }
         if (q->spare != NULL) {
             q->active = q->spare;
         } else {
-            q->active = (void*)fn_800A6354(0xF0000 - 0x2BC0);
+            q->active = (void*)allocAramHigh(0xF0000 - 0x2BC0);
         }
     }
     lbl_803716B8.spare = NULL;
@@ -2275,7 +2275,7 @@ s32 loadStadiumFileAsync(s32 file, s32 variant) {
 void fn_80022B14(void) {
     HandItemQueue* q;
 
-    if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+    if (g_DiskLoader.cancel.bytes[1] == 1) {
         void* active;
 
         q = &lbl_803716B8;

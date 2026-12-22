@@ -33,7 +33,7 @@ void someChallengeStarFunction2(MenuScene* scene) {
     if (g_TeamManagement.challengeCheckStarsMenuLoadingInd == 0) {
         requirementRow = characterStaticIndexes[g_TeamManagement.playerIndexNoVariants].requirementRow;
 
-        if (challengeStarRelatedInd(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex)) {
+        if (isStarMissionComplete(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex)) {
             SCENE_RECORD(scene, 35)->flags |= UI_FLAG_VISIBLE;
             SCENE_RECORD(scene, 35)->frame = 0;
             SCENE_RECORD(scene, 35)->playMode = UI_PLAY_FORWARD;
@@ -52,7 +52,7 @@ void someChallengeStarFunction2(MenuScene* scene) {
         SCENE_RECORD_IN(scene, 0x45, g_TeamManagement.checkStarsMenuStarIndex)->flags |= UI_FLAG_VISIBLE;
         SCENE_RECORD_IN(scene, 0x45, g_TeamManagement.checkStarsMenuStarIndex)->playMode = UI_PLAY_FORWARD;
 
-        if (challengeStarRelatedInd(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuPrevStarIndex)) {
+        if (isStarMissionComplete(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuPrevStarIndex)) {
             SCENE_RECORD_IN(scene, 0x31, g_TeamManagement.checkStarsMenuPrevStarIndex)->flags &= ~UI_FLAG_VISIBLE;
             SCENE_RECORD_IN(scene, 0x27, g_TeamManagement.checkStarsMenuPrevStarIndex)->frame = 0;
         } else {
@@ -64,7 +64,7 @@ void someChallengeStarFunction2(MenuScene* scene) {
 
         if ((s8)g_Challenge.characters[g_TeamManagement.playerIndexNoVariants].inGameMissionTracker[g_TeamManagement.checkStarsMenuStarIndex].shownOnPauseMenu != 0) {
             textID = starMissionDisplayRules[requirementRow][g_TeamManagement.checkStarsMenuStarIndex].textID;
-        } else if (challengeStarRelatedInd(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex)) {
+        } else if (isStarMissionComplete(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex)) {
             textID = starMissionDisplayRules[requirementRow][g_TeamManagement.checkStarsMenuStarIndex].textID;
         } else {
             if (starMissionDisplayRules[requirementRow][g_TeamManagement.checkStarsMenuStarIndex].minScoutRow <= g_Challenge.difficulty) {

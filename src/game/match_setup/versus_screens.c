@@ -45,7 +45,7 @@ extern void replaceGameStructs_postReplay(int arg);
 extern u32 playCharacterSound(int charID, int soundCode);
 extern BOOL decideScoutFlagMission(void);
 
-extern s8 lbl_803C6CF8[0x708];
+extern s8 g_DiskLoader[0x708];
 extern u8 lbl_8037169C[0x1C];
 extern u8 animRelated[0x124];
 extern s16 lbl_3_data_7F7C[][4];
@@ -505,7 +505,7 @@ void postReplayBatterCelebration(void) {
 
     switch (g_GameLogic._125) {
     case 0:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (g_DiskLoader[0x715] == 1) {
             *(s16 *)((u8 *)g_pCamera + 0xAAA) = 1;
             *(s16 *)((u8 *)g_pCamera + 0xAAE) = 2;
             insertSceneTask(fn_3_21DE4, 6);
@@ -578,7 +578,7 @@ void homeRunEnd(void) {
 
     switch (g_GameLogic._125) {
     case 0:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (g_DiskLoader[0x715] == 1) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             g_GameLogic._125 = 1;
             g_GameLogic.framesInGameStatus_copy = 0;
@@ -640,7 +640,7 @@ void homeRunTrot(void) {
 
     switch (g_GameLogic._125) {
     case 0:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (g_DiskLoader[0x715] == 1) {
             *(s16 *)((u8 *)g_pCamera + 0xAAA) = 1;
             *(s16 *)((u8 *)g_pCamera + 0xAAE) = 2;
             insertSceneTask(fn_3_21DE4, 6);
@@ -720,7 +720,7 @@ void starChanceVsScreenProcess(void) {
 
     switch (g_GameLogic._125) {
     case 0:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (g_DiskLoader[0x715] == 1) {
             if (g_GameLogic.playOverInd == 0 && chooseVsScreenSituation() == 0) {
                 lbl_3_common_bss_1323C->_25C = 0;
                 changeScene(SCENE_TRANSITION_FADE_IN, 6);
@@ -785,7 +785,7 @@ void fn_3_230D4(void) {
 
     switch (g_GameLogic._125) {
     case 0:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (g_DiskLoader[0x715] == 1) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             vsScreen_finish();
             camScript_stop();
@@ -833,7 +833,7 @@ void championshipScreen(void) {
 
     switch (g_GameLogic._125) {
     case 0:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (g_DiskLoader[0x715] == 1) {
             minigameWinnerStars_stop();
             animRelated[0x9A] = 0;
             g_GameLogic._125 = 1;

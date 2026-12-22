@@ -10,7 +10,7 @@ struct AssetLoadInstructions;
 
 typedef void (*DriveStatusHandler)(void);
 
-/* Disk-loader state, one 0x728-byte common object (lbl_803C6CF8). movie.c
+/* Disk-loader state, one 0x728-byte common object (g_DiskLoader). movie.c
  * reads the fields at 0x708 and 0x710 directly; dtk used to label them as
  * separate objects. Only the fields in use are named. */
 typedef struct {
@@ -55,7 +55,7 @@ typedef struct {
     /* 0x723 */ u8 streamEnd;
 } LoadState;
 
-extern LoadState lbl_803C6CF8;
+extern LoadState g_DiskLoader;
 
 void handleDVDCancelAndARQRemoval(void);
 

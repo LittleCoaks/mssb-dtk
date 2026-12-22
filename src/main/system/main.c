@@ -44,9 +44,9 @@ extern void setupStadiumLights(void);
 extern void readControllers(void);
 extern s32 restoreMasterVolume(void (*fn)(void));
 extern s32 muteMasterVolume(void (*fn)(void));
-extern u32 fn_800AD490(void *p);
-extern void fn_800AD914(void *p);
-extern void fn_800AD95C(void *p, u8 b);
+extern u32 movie_getStatus(void *p);
+extern void movie_pause(void *p);
+extern void movie_play(void *p, u8 b);
 extern void setDiscErrorScreen(s32 a);
 extern void runSceneTasks(void);
 extern void fn_800B251C(void);
@@ -68,8 +68,8 @@ extern s32 DVDCheckDisk(void);
 
 extern u8 g_PadInput[0x80];
 extern u8 g_Graphic[0x398];
-extern s8 lbl_803C6CF8[0x708];
-u8 lbl_80366158[0x30]; // the state of the REL loader and of the reset
+extern s8 g_DiskLoader[0x708];
+u8 g_System[0x30]; // the state of the REL loader and of the reset
 extern s32 OSGetResetButtonState(void);
 
 /* The two per-frame draw-callback lists (0x40 each), indexed by drawBufferIndex. */
@@ -86,12 +86,12 @@ void (*blackScreenCallback)(void);
 u8 resetComboReleasedFrames;
 s32 resetComboHeldFrames;
 s32 resetEnabled;
-s32 lbl_803CBBA8;
-u8 g_SceneMode;
-s32 lbl_803CBBA0;
+s32 mutedForDiscError;
+u8 discErrorActive;
+s32 discErrorStatus;
 
 /* All-zero clear colour (black) used when shadows are drawn. */
-__declspec(section ".sdata2") const u32 lbl_803CD300;
+__declspec(section ".sdata2") const u32 shadowClearColor;
 
 extern void updateModelAnimations(void);
 
@@ -99,19 +99,19 @@ void setBlackScreenCallback(void (*callback)(void)) {
     blackScreenCallback = callback;
 }
 
-// Latches the selected-scene mode (lbl_803CBBA0/g_SceneMode) from the scene id.
-static inline void updateSceneMode(void) {
-    switch (lbl_803C6CF8[0x722]) {
+// Latches the selected-scene mode (discErrorStatus/discErrorActive) from the scene id.
+static inline void updateDiscErrorStatus(void) {
+    switch (g_DiskLoader[0x722]) {
     case 0:
-        g_SceneMode = 0;
+        discErrorActive = 0;
         break;
     case -1:
     case 4:
     case 5:
     case 6:
     case 11:
-        lbl_803CBBA0 = lbl_803C6CF8[0x722];
-        g_SceneMode = 1;
+        discErrorStatus = g_DiskLoader[0x722];
+        discErrorActive = 1;
         break;
     }
 }
@@ -123,15 +123,15 @@ static inline s32 resetRequested(u8 cur) {
     held = *(u16*)g_PadInput;
     if (resetEnabled != 0) {
         if ((held & RESET_COMBO) != RESET_COMBO) {
-            if (lbl_80366158[0x20] == 0 || lbl_80366158[0x23] == 0) {
+            if (g_System[0x20] == 0 || g_System[0x23] == 0) {
                 if (resetComboReleasedFrames >= 5) {
-                    lbl_80366158[0x23] = 1;
+                    g_System[0x23] = 1;
                 }
             }
             resetComboHeldFrames = 0;
             resetComboReleasedFrames = resetComboReleasedFrames + 1;
         } else {
-            if (lbl_80366158[0x20] != 0 && lbl_80366158[0x23] != 0) {
+            if (g_System[0x20] != 0 && g_System[0x23] != 0) {
                 resetComboReleasedFrames = 0;
                 resetComboHeldFrames = resetComboHeldFrames + 1;
             }
@@ -141,12 +141,12 @@ static inline s32 resetRequested(u8 cur) {
         }
     }
 
-    if (lbl_80366158[0x21] != 0) {
+    if (g_System[0x21] != 0) {
         return 1;
     }
     if (resetButtonPressed != 0 || resetComboTriggered != 0) {
-        if (OSGetResetButtonState() == 0 && !(cur != 0 && lbl_803C6CF8[0x722] == -1)) {
-            if (lbl_80366158[0x20] != 0) {
+        if (OSGetResetButtonState() == 0 && !(cur != 0 && g_DiskLoader[0x722] == -1)) {
+            if (g_System[0x20] != 0) {
                 return 1;
             }
         }
@@ -155,8 +155,8 @@ static inline s32 resetRequested(u8 cur) {
 }
 
 s32 checkResetRequested(void) {
-    updateSceneMode();
-    return resetRequested(g_SceneMode);
+    updateDiscErrorStatus();
+    return resetRequested(discErrorActive);
 }
 
 
@@ -177,9 +177,9 @@ void* setActiveDecoder(void* p) {
     return old;
 }
 
-u8 getSceneMode(void) {
-    updateSceneMode();
-    return g_SceneMode;
+u8 isDiscErrorActive(void) {
+    updateDiscErrorStatus();
+    return discErrorActive;
 }
 
 void uiDrawTask(void) {
@@ -187,8 +187,8 @@ void uiDrawTask(void) {
 }
 
 void modelAnimationTask(void) {
-    updateSceneMode();
-    if (g_SceneMode != 1) {
+    updateDiscErrorStatus();
+    if (discErrorActive != 1) {
         updateModelAnimations();
     }
 }
@@ -224,14 +224,14 @@ void main(void) {
     resetButtonPressed = 0;
     resetComboTriggered = 0;
     VISetPostRetraceCallback(PostRetraceCallback);
-    lbl_80366158[0x20] = 0;
-    lbl_80366158[0x23] = 0;
-    lbl_80366158[0x21] = 0;
-    *(u32 *)(lbl_80366158 + 0xC) = OSGetResetCode();
+    g_System[0x20] = 0;
+    g_System[0x23] = 0;
+    g_System[0x21] = 0;
+    *(u32 *)(g_System + 0xC) = OSGetResetCode();
     minigamesSetSomePointers2();
     fn_8003A2EC();
     resetEffectState();
-    lbl_80366158[0x28] = 0;
+    g_System[0x28] = 0;
     fn_80052188();
     fn_80064534();
 
@@ -252,16 +252,16 @@ void main(void) {
         readControllers();
         initDrawCallbackList((DrawCallbackNode *)(drawCallbackLists + (drawBufferIndex << 6)), 0x10);
 
-        updateSceneMode();
+        updateDiscErrorStatus();
 
-        cur = g_SceneMode;
+        cur = discErrorActive;
         if (mode != cur) {
             if (cur == 0) {
                 ret = restoreMasterVolume((void (*)(void))checkResetRequested);
-                lbl_803CBBA8 = 0;
+                mutedForDiscError = 0;
             } else {
                 ret = muteMasterVolume((void (*)(void))checkResetRequested);
-                lbl_803CBBA8 = 1;
+                mutedForDiscError = 1;
             }
             if (ret != 0) {
                 break;
@@ -270,16 +270,16 @@ void main(void) {
         mode = cur;
 
         if (activeDecoder != NULL) {
-            status = fn_800AD490(activeDecoder);
+            status = movie_getStatus(activeDecoder);
             if ((s32)cur != 0 && (status == 1 || (status & 0x80000000) != 0)) {
-                fn_800AD914(activeDecoder);
-            } else if ((s32)cur == 0 && fn_800AD490(activeDecoder) == 2) {
-                fn_800AD95C(activeDecoder, ((u8 *)activeDecoder)[0x1B9]);
+                movie_pause(activeDecoder);
+            } else if ((s32)cur == 0 && movie_getStatus(activeDecoder) == 2) {
+                movie_play(activeDecoder, ((u8 *)activeDecoder)[0x1B9]);
             }
         }
 
         if (cur != 0) {
-            setDiscErrorScreen(lbl_803CBBA0);
+            setDiscErrorScreen(discErrorStatus);
         } else {
             runSceneTasks();
             fn_800B251C();
@@ -293,7 +293,7 @@ void main(void) {
         GXSetCurrentGXThread();
         GXFlush();
         if (GetDrawShadows() != 0) {
-            GXColor clear = *(GXColor *)&lbl_803CD300;
+            GXColor clear = *(GXColor *)&shadowClearColor;
             GXSetCopyClear(clear, 0x00FFFFFF);
         }
 
@@ -328,7 +328,7 @@ void main(void) {
     VIWaitForRetrace();
     recalibrateControllers();
 
-    if (lbl_80366158[0x21] != 0) {
+    if (g_System[0x21] != 0) {
         PADControlMotor(0, 2);
         PADControlMotor(1, 2);
         PADControlMotor(2, 2);
@@ -336,7 +336,7 @@ void main(void) {
         OSResetSystem(1, 0, 1);
     } else {
         mode = 0;
-        if (DVDCheckDisk() != 0 && lbl_803CBBA8 == 0) {
+        if (DVDCheckDisk() != 0 && mutedForDiscError == 0) {
             mode = 1;
         }
         mode = (mode == 0);

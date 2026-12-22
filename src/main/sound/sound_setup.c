@@ -89,16 +89,16 @@ AudioFileDescriptors audioFileDescriptors = {
     TRUE,
 };
 
-u8 lbl_800EFBA4[0x10] = {0x46, 0x6E, 0x6E, 0x6E, 0x7F, 0x7F, 0x64, 0x64, 0x5A, 0x50, 0x64, 0x6E, 0x50};
+u8 menuFxVolumes[0x10] = {0x46, 0x6E, 0x6E, 0x6E, 0x7F, 0x7F, 0x64, 0x64, 0x5A, 0x50, 0x64, 0x6E, 0x50};
 
-SndConfig lbl_800EFBB4 = {64, 48, 16, 1, 1, 0x800000};
+SndConfig gameSndConfig = {64, 48, 16, 1, 1, 0x800000};
 
 u32 lbl_800EFBC0[10] = {200000, 10000, 50000, 100000, 0, 80000, 127, 0, 120, 0};
 
 SND_HOOKS sndHooks = {sndHookMalloc, sndHookFree};
 
-u8 lbl_8015C740[0x21BE0];
-u8 lbl_80158740[0x4000];
+u8 musyxHeapBuffer[0x21BE0];
+u8 unused_sndMarkerBuffer[0x4000];
 u8 sndHeapBuffer[0x40000];
 void* sndHeapCursor;
 
@@ -131,7 +131,7 @@ static inline void relocateAudioGroup(AudioGroupHeader* h) {
     h->samples = (u8*)h->samples + (u32)h;
 }
 
-u8 fn_800211F0(void) {
+u8 getFxReverbLevel(void) {
     return lbl_800EFBC0[6];
 }
 
@@ -279,7 +279,7 @@ void audioFileLoaderTask(void) {
         it[0x18] = 1;
         break;
     case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.cancel.bytes[1] != 1) {
             break;
         }
         if (gDataDecompressorValues.ShouldWriteDataFlag != 0) {
@@ -313,14 +313,14 @@ void relocateAudioGroupHeader(AudioGroupHeader* header) {
 void f_initSound(void) {
     u8 mode;
 
-    *(u32*)lbl_80158740 = 0xABF16D9C;
-    lbl_80158740[0] = 'S';
-    lbl_80158740[1] = 'N';
-    lbl_80158740[2] = 'D';
-    lbl_80158740[3] = '@';
-    initSound(&lbl_800EFBB4, NULL, lbl_8015C740, sizeof(lbl_8015C740));
-    jukeboxStop();
-    fn_800A648C();
+    *(u32*)unused_sndMarkerBuffer = 0xABF16D9C;
+    unused_sndMarkerBuffer[0] = 'S';
+    unused_sndMarkerBuffer[1] = 'N';
+    unused_sndMarkerBuffer[2] = 'D';
+    unused_sndMarkerBuffer[3] = '@';
+    initSound(&gameSndConfig, NULL, musyxHeapBuffer, sizeof(musyxHeapBuffer));
+    jukeboxInit();
+    initAramStack();
     mode = OSGetSoundMode();
     audioFileDescriptors._397 = mode == OS_SOUND_MODE_MONO ? 1 : mode;
     audioFileDescriptors.soundMode = mode;

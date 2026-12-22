@@ -25,9 +25,9 @@ typedef struct PracticeProgressView {
     /* 0xCF4E */ u8 levelCompleted[4][4];
 } PracticeProgressView;
 extern PracticeProgressView lbl_80354768;
-extern u8 lbl_803C6CF8[];
+extern u8 g_DiskLoader[];
 extern u8 PracticeScreenFiles[];
-extern u8 lbl_80366158[];
+extern u8 g_System[];
 extern u8 animRelated[];
 extern void pitchingPracticeControl(void);
 extern BOOL practice_loadAllGraphics(int arg);
@@ -157,7 +157,7 @@ void loadPracticeScreen(void) {
     switch (g_GameLogic._125) {
     case 0:
         practice_loadCharacterData();
-        team = lbl_80366158[0x27];
+        team = g_System[0x27];
         g_Practice.homeAway = team;
         g_Practice.homeAwayByte = team;
         g_GameLogic.homeTeamInd = 0;
@@ -176,7 +176,7 @@ void loadPracticeScreen(void) {
         g_GameLogic._125++;
         break;
     case 2:
-        if ((s8)lbl_803C6CF8[0x715] == 1) {
+        if ((s8)g_DiskLoader[0x715] == 1) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_PRACTICE]);
             sound_crowd_EffectsStruct._2C = 0;
             g_GameLogic._125++;

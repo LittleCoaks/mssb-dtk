@@ -52,7 +52,7 @@ void challengeCheckStarsMenuLoading(void) {
             SCENE_RECORD(scene, 3)->playMode = UI_PLAY_FORWARD;
             challengeDrawStarsOnMissionMenu();
             drawStarProgressionMenu(scene);
-            if (challengeStarRelatedInd(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex) != 0) {
+            if (isStarMissionComplete(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex) != 0) {
                 SCENE_RECORD(scene, 35)->flags |= UI_FLAG_VISIBLE;
                 SCENE_RECORD(scene, 35)->frame = 0;
                 SCENE_RECORD(scene, 35)->playMode = UI_PLAY_FORWARD;
@@ -99,7 +99,7 @@ void challengeCheckStarsMenuLoading(void) {
             CHAR_LIST_RECORD(scene, g_TeamManagement.checkStarsMenuPrevCharIndex)->frame = 0x000A0000;
             CHAR_LIST_RECORD(scene, g_TeamManagement.checkStarsMenuPrevCharIndex)->playMode = UI_PLAY_BACKWARD;
             drawStarProgressionMenu(scene);
-            if (challengeStarRelatedInd(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex) != 0) {
+            if (isStarMissionComplete(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex) != 0) {
                 SCENE_RECORD(scene, 35)->flags |= UI_FLAG_VISIBLE;
                 SCENE_RECORD(scene, 35)->frame = 0;
                 SCENE_RECORD(scene, 35)->playMode = UI_PLAY_FORWARD;

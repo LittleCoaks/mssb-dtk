@@ -7,7 +7,7 @@
 #include "game/animation/scene_fx.h"
 #include "main/effects/particle_effects.h"
 
-extern struct { u8 _00[0x28]; u8 _28; } lbl_80366158;
+extern struct { u8 _00[0x28]; u8 _28; } g_System;
 
 static BallTrailParams bowserStarSwingEmitters[3] = {
     {0, 4, 6, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFFFF00, {0, 50000}, 20000},
@@ -29,7 +29,7 @@ void bowserStarSwing_spawnTrail(void) {
     PSVECSubtract((Vec*)&g_SceneEffects.starEffectPrevPos, (Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta);
     if (PSVECMag((Vec*)&delta)) {
         bowserStarSwingEmitters[effectIndex].texture = g_SceneEffects.texture;
-        if (lbl_80366158._28 == FALSE) {
+        if (g_System._28 == FALSE) {
             spawnBallTrailParticles((Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta, (u8*)&bowserStarSwingEmitters[effectIndex]);
         }
     }

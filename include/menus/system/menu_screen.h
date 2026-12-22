@@ -26,7 +26,7 @@ typedef enum _MENU_SCREEN {
     /* 17 */ MENU_SCREEN_PROGRESSIVE_SCAN,      // progressiveScanScreen: asks whether to use progressive scan
 } MENU_SCREEN;
 
-// How the menu REL was entered, kept in byte 0x1D of lbl_80366158 (the loader's
+// How the menu REL was entered, kept in byte 0x1D of g_System (the loader's
 // scratch block). The loader sets it before it loads menus.rel, and
 // menuRel_startScreenDispatch opens the matching first screen, then resets it
 // to AFTER_MATCH.

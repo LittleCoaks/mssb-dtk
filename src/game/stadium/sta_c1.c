@@ -259,12 +259,12 @@ typedef struct _CastleLightParticleParams {
 extern CastleLightParticleParams lbl_803C5090;
 
 // Same DOL global stadium_framework.c declares as
-// `extern struct { u8 _00[0x28]; u8 _28; } lbl_80366158;` -- only field
+// `extern struct { u8 _00[0x28]; u8 _28; } g_System;` -- only field
 // `_28` has a known use so far, matching that file's own partial view.
 extern struct {
     u8 _00[0x28];
     u8 _28;
-} lbl_80366158;
+} g_System;
 
 typedef struct _CastleSparkParticle {
     /*0x00*/ struct _CastleSparkParticle* next;
@@ -1049,11 +1049,11 @@ BOOL thwomp_smokeRelated(CastleSmokeEmitter* smoke) {
     p = smoke->particles;
     do {
         if (p->_48 != 0) {
-            p->_48 -= (lbl_80366158._28 == 0);
+            p->_48 -= (g_System._28 == 0);
         } else if (p->_4A != 0) {
             fn_8003403C(p->_38, p->_3C);
             fn_80033CC8(p, smoke->_10);
-            if (lbl_80366158._28 == 0) {
+            if (g_System._28 == 0) {
                 if (p->_38 < p->scale) {
                     p->_38 += p->scale / thwompConstants;
                     p->_3C += p->scale / thwompConstants;
@@ -1069,7 +1069,7 @@ BOOL thwomp_smokeRelated(CastleSmokeEmitter* smoke) {
         p = p->next;
     } while (p != NULL);
 
-    smoke->_24 -= (lbl_80366158._28 == 0);
+    smoke->_24 -= (g_System._28 == 0);
     if (smoke->_24 == 0) {
         return TRUE;
     }
@@ -1492,7 +1492,7 @@ BOOL fn_3_C4F00(CastleFireballEmitter* handle) {
     p = handle->particles;
     do {
         if (p->_48 != 0) {
-            p->_48 -= (lbl_80366158._28 == 0);
+            p->_48 -= (g_System._28 == 0);
             if (p->_48 == 0) {
                 mag = (f32)(15 - rand() % 31) / 10.0f;
                 ang = 3.1415927f * (f32)(rand() % 361) / 180.0f;
@@ -1502,7 +1502,7 @@ BOOL fn_3_C4F00(CastleFireballEmitter* handle) {
                 CTRLBuildMatrix((Control*)handle->target, m);
                 PSMTXMultVec(m, &off, &p->origin);
             }
-        } else if (p->_4A != 0 && lbl_80366158._28 == 0) {
+        } else if (p->_4A != 0 && g_System._28 == 0) {
             if (p->_4F == 0) {
                 p->alphaByte += 0xF;
                 p->_38 += 0.125f;
@@ -1624,14 +1624,14 @@ BOOL fn_3_C4724(CastleSparkEmitter* emitter) {
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
         if (p->_48 != 0) {
-            p->_48 -= (lbl_80366158._28 == 0);
+            p->_48 -= (g_System._28 == 0);
         } else {
             if (p->_4A == 0) {
                 continue;
             }
             fn_8003403C(p->_38, p->_3C);
             fn_80033CC8(p, emitter->_10);
-            if (lbl_80366158._28 == 0) {
+            if (g_System._28 == 0) {
                 p->pos.x += p->vel.x;
                 p->pos.y += p->vel.y;
                 p->pos.z += p->vel.z;
@@ -1646,7 +1646,7 @@ BOOL fn_3_C4724(CastleSparkEmitter* emitter) {
         i++;
     } while ((p = p->next) != NULL && i < (emitter->_14 & 0xFFF));
 
-    emitter->_24 -= (lbl_80366158._28 == 0);
+    emitter->_24 -= (g_System._28 == 0);
     if (emitter->_24 == 0) {
         return TRUE;
     }

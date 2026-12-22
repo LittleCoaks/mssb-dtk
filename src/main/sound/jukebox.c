@@ -5,8 +5,8 @@
 #include "Dolphin/ai.h"
 
 // 0x800A8518-0x800A94C4: the jukebox / DVD-stream TU, one unit by its .sbss
-// (docs/splits.md, 2026-11-21): the former File_0x800a8cbc.c (LoadFile) plus
-// fn_800A8518 ... fn_800A94A8, which have no C yet.
+// (docs/splits.md, 2026-11-21): the former File_0x800a8cbc.c (jukeboxQueueTrack) plus
+// jukeboxTryCmd ... jukeboxErrorStatusCallback, which have no C yet.
 
 /* Commands taken by jukeboxCmd (the public entry). */
 enum {
@@ -17,7 +17,7 @@ enum {
     JUKEBOX_CMD_PREVIOUS = 5,
 };
 
-/* Transport commands of fn_800A88D8. */
+/* Transport commands of jukeboxSetTransport. */
 enum {
     JUKEBOX_TRANSPORT_STOP = 0,
     JUKEBOX_TRANSPORT_PLAY = 1,
@@ -25,7 +25,7 @@ enum {
     JUKEBOX_TRANSPORT_PREPARE_PAUSED = 4,
 };
 
-/* What happens when a track ends (lbl_803CC140). */
+/* What happens when a track ends (jukeboxMode). */
 enum {
     JUKEBOX_MODE_STOP_AT_END,
     JUKEBOX_MODE_LOOP_LIST,
@@ -39,27 +39,27 @@ enum {
     JUKEBOX_STATE_BUSY,
 };
 
-LoadFileNode* jukeboxCurrentNode;
-LoadFileNode* jukeboxQueueHead;
-LoadFileNode* lbl_803CC14C;
-volatile u32 lbl_803CC148;
-volatile u32 lbl_803CC144;
-volatile u32 lbl_803CC140;
-volatile s32 lbl_803CC13C;
-u32 lbl_803CC138;
-u8 lbl_803CC135;
-u8 lbl_803CC134;
+JukeboxTrack* jukeboxCurrentNode;
+JukeboxTrack* jukeboxQueueHead;
+JukeboxTrack* jukeboxQueueTail;
+volatile u32 jukeboxState;
+volatile u32 jukeboxStateBeforeSkip;
+volatile u32 jukeboxMode;
+volatile s32 jukeboxPlayAddr;
+u32 jukeboxTriggerSamples;
+u8 jukeboxVolumeLeft;
+u8 jukeboxVolumeRight;
 u32 lbl_803CC130;
-volatile u32 lbl_803CC12C;
-u32 lbl_803CC128;
-extern DVDCommandBlock lbl_802EF140;
-extern DVDCommandBlock lbl_802EF170;
-extern DVDCommandBlock lbl_802EF1A0;
-extern DVDCommandBlock lbl_802EF1D0;
-extern DVDCommandBlock lbl_802EF200;
-extern DVDCommandBlock lbl_802EF230;
-extern DVDCommandBlock lbl_802EF260;
-extern DVDCommandBlock lbl_802EF290;
+volatile u32 jukeboxTrackEnded;
+u32 jukeboxClearCallback;
+extern DVDCommandBlock jukeboxPrevBlock;
+extern DVDCommandBlock jukeboxNextBlock;
+extern DVDCommandBlock jukeboxStopBlock;
+extern DVDCommandBlock jukeboxClearBlock;
+extern DVDCommandBlock jukeboxPlayAddrBlock;
+extern DVDCommandBlock jukeboxErrorStatusBlock;
+extern DVDCommandBlock jukeboxStopAtEndPausedBlock;
+extern DVDCommandBlock jukeboxStopAtEndBlock;
 
 BOOL openFileByEntryNum(char** path, DVDFileInfo* fileInfo);
 BOOL DVDPrepareStreamAsync(DVDFileInfo* fileInfo, u32 length, u32 offset, void (*callback)(s32, DVDFileInfo*));
@@ -67,44 +67,44 @@ BOOL DVDStopStreamAtEndAsync(DVDCommandBlock* block, DVDCBCallback callback);
 BOOL DVDGetStreamErrorStatusAsync(DVDCommandBlock* block, DVDCBCallback callback);
 BOOL DVDGetStreamPlayAddrAsync(DVDCommandBlock* block, DVDCBCallback callback);
 
-void fn_800A88D8(u32 cmd);
+void jukeboxSetTransport(u32 cmd);
 void jukeboxPrevCallback(s32 result, DVDCommandBlock* block);
 void jukeboxNextCallback(s32 result, DVDCommandBlock* block);
 void jukeboxStopCallback(s32 result, DVDCommandBlock* block);
-void fn_800A90E4(s32 result, DVDCommandBlock* block);
-void fn_800A9168(u32 count);
-void fn_800A91B0(s32 result, DVDCommandBlock* block);
-void fn_800A93AC(s32 result, DVDFileInfo* fileInfo);
-void fn_800A9424(s32 result, DVDFileInfo* fileInfo);
-void fn_800A94A8(s32 result, DVDCommandBlock* block);
+void jukeboxClearQueueCallback(s32 result, DVDCommandBlock* block);
+void jukeboxStreamCallback(u32 count);
+void jukeboxPlayAddrCallback(s32 result, DVDCommandBlock* block);
+void jukeboxPreparedPausedCallback(s32 result, DVDFileInfo* fileInfo);
+void jukeboxPreparedCallback(s32 result, DVDFileInfo* fileInfo);
+void jukeboxErrorStatusCallback(s32 result, DVDCommandBlock* block);
 
 
 static inline BOOL jukeboxStep(s32 cmd) {
-    LoadFileNode* node = jukeboxCurrentNode;
+    JukeboxTrack* node = jukeboxCurrentNode;
     BOOL enabled;
 
     if (node != NULL) {
-        if (lbl_803CC148 == JUKEBOX_STATE_BUSY) {
+        if (jukeboxState == JUKEBOX_STATE_BUSY) {
             return FALSE;
         }
         switch (cmd) {
         case JUKEBOX_CMD_PLAY:
-            fn_800A88D8(JUKEBOX_TRANSPORT_PLAY);
+            jukeboxSetTransport(JUKEBOX_TRANSPORT_PLAY);
             break;
         case JUKEBOX_CMD_PAUSE:
-            fn_800A88D8(JUKEBOX_TRANSPORT_PAUSE);
+            jukeboxSetTransport(JUKEBOX_TRANSPORT_PAUSE);
             break;
         case JUKEBOX_CMD_STOP:
-            fn_800A88D8(JUKEBOX_TRANSPORT_STOP);
+            jukeboxSetTransport(JUKEBOX_TRANSPORT_STOP);
             break;
         case JUKEBOX_CMD_NEXT:
-            if (lbl_803CC148 != JUKEBOX_STATE_BUSY && node != NULL) {
-                lbl_803CC144 = lbl_803CC148;
-                lbl_803CC148 = JUKEBOX_STATE_BUSY;
-                if (lbl_803CC144 == JUKEBOX_STATE_PLAYING) {
+            if (jukeboxState != JUKEBOX_STATE_BUSY && node != NULL) {
+                jukeboxStateBeforeSkip = jukeboxState;
+                jukeboxState = JUKEBOX_STATE_BUSY;
+                if (jukeboxStateBeforeSkip == JUKEBOX_STATE_PLAYING) {
                     AISetStreamVolLeft(0);
                     AISetStreamVolRight(0);
-                    DVDCancelStreamAsync(&lbl_802EF170, jukeboxNextCallback);
+                    DVDCancelStreamAsync(&jukeboxNextBlock, jukeboxNextCallback);
                 } else {
                     enabled = OSDisableInterrupts();
                     node = jukeboxCurrentNode;
@@ -112,18 +112,18 @@ static inline BOOL jukeboxStep(s32 cmd) {
                         jukeboxCurrentNode = node->next;
                     }
                     OSRestoreInterrupts(enabled);
-                    lbl_803CC148 = lbl_803CC144;
+                    jukeboxState = jukeboxStateBeforeSkip;
                 }
             }
             break;
         case JUKEBOX_CMD_PREVIOUS:
-            if (lbl_803CC148 != JUKEBOX_STATE_BUSY && node != NULL) {
-                lbl_803CC144 = lbl_803CC148;
-                lbl_803CC148 = JUKEBOX_STATE_BUSY;
-                if (lbl_803CC144 == JUKEBOX_STATE_PLAYING) {
+            if (jukeboxState != JUKEBOX_STATE_BUSY && node != NULL) {
+                jukeboxStateBeforeSkip = jukeboxState;
+                jukeboxState = JUKEBOX_STATE_BUSY;
+                if (jukeboxStateBeforeSkip == JUKEBOX_STATE_PLAYING) {
                     AISetStreamVolLeft(0);
                     AISetStreamVolRight(0);
-                    DVDCancelStreamAsync(&lbl_802EF140, jukeboxPrevCallback);
+                    DVDCancelStreamAsync(&jukeboxPrevBlock, jukeboxPrevCallback);
                 } else {
                     enabled = OSDisableInterrupts();
                     node = jukeboxCurrentNode;
@@ -131,7 +131,7 @@ static inline BOOL jukeboxStep(s32 cmd) {
                         jukeboxCurrentNode = node->prev;
                     }
                     OSRestoreInterrupts(enabled);
-                    lbl_803CC148 = lbl_803CC144;
+                    jukeboxState = jukeboxStateBeforeSkip;
                 }
             }
             break;
@@ -140,7 +140,7 @@ static inline BOOL jukeboxStep(s32 cmd) {
     return TRUE;
 }
 
-BOOL fn_800A8518(s32 cmd) {
+BOOL jukeboxTryCmd(s32 cmd) {
     return jukeboxStep(cmd);
 }
 
@@ -150,82 +150,82 @@ void jukeboxCmd(u32 cmd) {
 }
 
 u16 jukeboxGetVolume(void) {
-    return (lbl_803CC135 << 8) | lbl_803CC134;
+    return (jukeboxVolumeLeft << 8) | jukeboxVolumeRight;
 }
 
 void jukeboxSetVolume(u8 left, u8 right) {
-    *(volatile u8*)&lbl_803CC135 = left;
-    *(volatile u8*)&lbl_803CC134 = right;
-    if (lbl_803CC148 == JUKEBOX_STATE_PLAYING) {
+    *(volatile u8*)&jukeboxVolumeLeft = left;
+    *(volatile u8*)&jukeboxVolumeRight = right;
+    if (jukeboxState == JUKEBOX_STATE_PLAYING) {
         AISetStreamVolLeft(left);
         AISetStreamVolRight(right);
     }
 }
 
-LoadFileNode* jukeboxGetCurrent(void) {
+JukeboxTrack* jukeboxGetCurrent(void) {
     return jukeboxCurrentNode;
 }
 
 u32 jukeboxGetState(void) {
-    return lbl_803CC148;
+    return jukeboxState;
 }
 
 u32 jukeboxGetMode(void) {
-    return lbl_803CC140;
+    return jukeboxMode;
 }
 
-void fn_800A88D8(u32 cmd) {
-    LoadFileNode* node;
+void jukeboxSetTransport(u32 cmd) {
+    JukeboxTrack* node;
 
-    if (lbl_803CC148 == cmd || lbl_803CC148 == JUKEBOX_STATE_BUSY) {
+    if (jukeboxState == cmd || jukeboxState == JUKEBOX_STATE_BUSY) {
         return;
     }
     switch (cmd) {
     case JUKEBOX_TRANSPORT_STOP:
         if (jukeboxCurrentNode != NULL) {
-            lbl_803CC148 = JUKEBOX_STATE_BUSY;
+            jukeboxState = JUKEBOX_STATE_BUSY;
             AISetStreamVolLeft(0);
             AISetStreamVolRight(0);
-            DVDCancelStreamAsync(&lbl_802EF1A0, jukeboxStopCallback);
+            DVDCancelStreamAsync(&jukeboxStopBlock, jukeboxStopCallback);
         }
         break;
     case JUKEBOX_TRANSPORT_PLAY:
-        if (lbl_803CC148 == JUKEBOX_STATE_PAUSED) {
-            AISetStreamVolLeft(lbl_803CC135);
-            AISetStreamVolRight(lbl_803CC134);
+        if (jukeboxState == JUKEBOX_STATE_PAUSED) {
+            AISetStreamVolLeft(jukeboxVolumeLeft);
+            AISetStreamVolRight(jukeboxVolumeRight);
             AIResetStreamSampleCount();
-            AISetStreamTrigger(lbl_803CC138);
+            AISetStreamTrigger(jukeboxTriggerSamples);
             AISetStreamPlayState(1);
             node = jukeboxCurrentNode;
-            lbl_803CC148 = JUKEBOX_STATE_PLAYING;
+            jukeboxState = JUKEBOX_STATE_PLAYING;
             if (node != NULL && node != NULL && node->callback != NULL && (node->flags & JUKEBOX_EVENT_PLAYING)) {
                 node->callback(node->flags & JUKEBOX_EVENT_PLAYING);
             }
         } else {
             node = jukeboxCurrentNode;
             if (node != NULL) {
-                lbl_803CC148 = JUKEBOX_STATE_BUSY;
-                DVDPrepareStreamAsync(&node->fileInfo, 0, 0, fn_800A9424);
+                jukeboxState = JUKEBOX_STATE_BUSY;
+                DVDPrepareStreamAsync(&node->fileInfo, 0, 0, jukeboxPreparedCallback);
             } else {
-                lbl_803CC148 = JUKEBOX_STATE_PLAYING;
+                jukeboxState = JUKEBOX_STATE_PLAYING;
             }
         }
-        lbl_803CC12C = 0;
+        jukeboxTrackEnded = 0;
         break;
     case JUKEBOX_TRANSPORT_PREPARE_PAUSED:
-        if (lbl_803CC148 == JUKEBOX_STATE_STOPPED) {
+        if (jukeboxState == JUKEBOX_STATE_STOPPED) {
             node = jukeboxCurrentNode;
             if (node != NULL) {
-                lbl_803CC148 = JUKEBOX_STATE_BUSY;
-                DVDPrepareStreamAsync(&node->fileInfo, 0, 0, fn_800A93AC);
+                jukeboxState = JUKEBOX_STATE_BUSY;
+                DVDPrepareStreamAsync(&node->fileInfo, 0, 0, jukeboxPreparedPausedCallback);
             }
-            lbl_803CC12C = 0;
+            jukeboxTrackEnded = 0;
         }
         break;
     case JUKEBOX_TRANSPORT_PAUSE:
         AISetStreamPlayState(0);
-        if (lbl_803CC148 == JUKEBOX_STATE_PLAYING) {
-            lbl_803CC148 = JUKEBOX_STATE_PAUSED;
+        if (jukeboxState == JUKEBOX_STATE_PLAYING) {
+            jukeboxState = JUKEBOX_STATE_PAUSED;
         }
         node = jukeboxCurrentNode;
         if (node != NULL && node->callback != NULL && (node->flags & JUKEBOX_EVENT_PAUSED)) {
@@ -236,41 +236,41 @@ void fn_800A88D8(u32 cmd) {
 }
 
 void jukeboxSetMode(u32 mode) {
-    lbl_803CC140 = mode;
+    jukeboxMode = mode;
 }
 
-void fn_800A8AB8(u32 callback) {
-    LoadFileNode* node;
+void jukeboxClearQueue(u32 callback) {
+    JukeboxTrack* node;
 
-    if (lbl_803CC148 != JUKEBOX_STATE_BUSY) {
-        u32 prev = lbl_803CC148;
+    if (jukeboxState != JUKEBOX_STATE_BUSY) {
+        u32 prev = jukeboxState;
 
-        lbl_803CC128 = callback;
-        lbl_803CC148 = JUKEBOX_STATE_BUSY;
+        jukeboxClearCallback = callback;
+        jukeboxState = JUKEBOX_STATE_BUSY;
         if (prev == JUKEBOX_STATE_PLAYING) {
-            DVDCancelStreamAsync(&lbl_802EF1D0, fn_800A90E4);
+            DVDCancelStreamAsync(&jukeboxClearBlock, jukeboxClearQueueCallback);
         } else {
             AISetStreamPlayState(0);
             for (node = jukeboxQueueHead; node != NULL; node = node->next) {
                 DVDClose(&node->fileInfo);
             }
             jukeboxQueueHead = NULL;
-            lbl_803CC14C = NULL;
+            jukeboxQueueTail = NULL;
             jukeboxCurrentNode = NULL;
-            lbl_803CC148 = JUKEBOX_STATE_STOPPED;
-            if (lbl_803CC128 != 0) {
-                ((void (*)(void))lbl_803CC128)();
-                lbl_803CC128 = 0;
+            jukeboxState = JUKEBOX_STATE_STOPPED;
+            if (jukeboxClearCallback != 0) {
+                ((void (*)(void))jukeboxClearCallback)();
+                jukeboxClearCallback = 0;
             }
-            lbl_803CC148 = JUKEBOX_STATE_STOPPED;
+            jukeboxState = JUKEBOX_STATE_STOPPED;
             lbl_803CC130 = 0;
         }
     }
 }
 
-s32 fn_800A8B78(LoadFileNode* node) {
-    LoadFileNode* next;
-    LoadFileNode* prev;
+s32 jukeboxRemoveTrack(JukeboxTrack* node) {
+    JukeboxTrack* next;
+    JukeboxTrack* prev;
     BOOL enabled;
 
     if (node == jukeboxCurrentNode) {
@@ -278,9 +278,9 @@ s32 fn_800A8B78(LoadFileNode* node) {
     }
     enabled = OSDisableInterrupts();
     DVDClose(&node->fileInfo);
-    if (node == jukeboxQueueHead && node == lbl_803CC14C) {
+    if (node == jukeboxQueueHead && node == jukeboxQueueTail) {
         jukeboxQueueHead = NULL;
-        lbl_803CC14C = NULL;
+        jukeboxQueueTail = NULL;
         OSRestoreInterrupts(enabled);
         return 0;
     }
@@ -288,18 +288,18 @@ s32 fn_800A8B78(LoadFileNode* node) {
         next = node->next;
         jukeboxQueueHead = next;
         next->prev = NULL;
-        if (lbl_803CC140 == JUKEBOX_MODE_LOOP_LIST) {
-            lbl_803CC14C->next = jukeboxQueueHead;
+        if (jukeboxMode == JUKEBOX_MODE_LOOP_LIST) {
+            jukeboxQueueTail->next = jukeboxQueueHead;
         }
         OSRestoreInterrupts(enabled);
         return 0;
     }
-    if (node == lbl_803CC14C) {
+    if (node == jukeboxQueueTail) {
         prev = node->prev;
-        lbl_803CC14C = prev;
+        jukeboxQueueTail = prev;
         prev->next = NULL;
-        if (lbl_803CC140 == JUKEBOX_MODE_LOOP_LIST) {
-            lbl_803CC14C->next = jukeboxQueueHead;
+        if (jukeboxMode == JUKEBOX_MODE_LOOP_LIST) {
+            jukeboxQueueTail->next = jukeboxQueueHead;
         }
         OSRestoreInterrupts(enabled);
         return 0;
@@ -312,11 +312,11 @@ s32 fn_800A8B78(LoadFileNode* node) {
     return 0;
 }
 
-s32 LoadFile(char** path, LoadFileNode* node, u32 flags, LoadFileCallback callback, u32 checkQueued) {
+s32 jukeboxQueueTrack(char** path, JukeboxTrack* node, u32 flags, JukeboxCallback callback, u32 checkQueued) {
     s32 savedEntryNum;
     BOOL startStream;
     BOOL enabled;
-    LoadFileNode* it;
+    JukeboxTrack* it;
 
     if ((checkQueued & 1) && jukeboxQueueHead != NULL) {
         for (it = jukeboxQueueHead; it != NULL; it = it->next) {
@@ -327,12 +327,12 @@ s32 LoadFile(char** path, LoadFileNode* node, u32 flags, LoadFileCallback callba
     }
 
     startStream = FALSE;
-    savedEntryNum = lbl_803C6CF8.entryNum;
-    lbl_803C6CF8.entryNum = ConvertPathToEntryNum(path);
+    savedEntryNum = g_DiskLoader.entryNum;
+    g_DiskLoader.entryNum = ConvertPathToEntryNum(path);
     if (!openFileByEntryNum(path, &node->fileInfo)) {
         return 1;
     }
-    lbl_803C6CF8.entryNum = savedEntryNum;
+    g_DiskLoader.entryNum = savedEntryNum;
 
     enabled = OSDisableInterrupts();
     node->path = path;
@@ -340,15 +340,15 @@ s32 LoadFile(char** path, LoadFileNode* node, u32 flags, LoadFileCallback callba
     node->callback = callback;
     if (jukeboxQueueHead == NULL) {
         jukeboxQueueHead = node;
-        lbl_803CC14C = node;
+        jukeboxQueueTail = node;
         node->prev = NULL;
         node->next = NULL;
-        if (lbl_803CC148 == JUKEBOX_STATE_PLAYING) {
+        if (jukeboxState == JUKEBOX_STATE_PLAYING) {
             startStream = TRUE;
         }
     } else {
-        lbl_803CC14C->next = node;
-        node->prev = lbl_803CC14C;
+        jukeboxQueueTail->next = node;
+        node->prev = jukeboxQueueTail;
         jukeboxCurrentNode = node;
         node->next = NULL;
     }
@@ -362,23 +362,23 @@ s32 LoadFile(char** path, LoadFileNode* node, u32 flags, LoadFileCallback callba
     }
 
     if (startStream) {
-        lbl_803CC148 = JUKEBOX_STATE_BUSY;
-        DVDPrepareStreamAsync(&jukeboxCurrentNode->fileInfo, 0, 0, fn_800A9424);
+        jukeboxState = JUKEBOX_STATE_BUSY;
+        DVDPrepareStreamAsync(&jukeboxCurrentNode->fileInfo, 0, 0, jukeboxPreparedCallback);
     }
     return 0;
 }
 
-s32 fn_800A8E30(char** path, LoadFileNode* node, u32 flags, LoadFileCallback callback) {
+s32 jukeboxQueueTrackUnchecked(char** path, JukeboxTrack* node, u32 flags, JukeboxCallback callback) {
     BOOL startStream = FALSE;
     s32 savedEntryNum;
     BOOL enabled;
 
-    savedEntryNum = lbl_803C6CF8.entryNum;
-    lbl_803C6CF8.entryNum = ConvertPathToEntryNum(path);
+    savedEntryNum = g_DiskLoader.entryNum;
+    g_DiskLoader.entryNum = ConvertPathToEntryNum(path);
     if (!openFileByEntryNum(path, &node->fileInfo)) {
         return 1;
     }
-    lbl_803C6CF8.entryNum = savedEntryNum;
+    g_DiskLoader.entryNum = savedEntryNum;
 
     enabled = OSDisableInterrupts();
     node->path = path;
@@ -386,15 +386,15 @@ s32 fn_800A8E30(char** path, LoadFileNode* node, u32 flags, LoadFileCallback cal
     node->callback = callback;
     if (jukeboxQueueHead == NULL) {
         jukeboxQueueHead = node;
-        lbl_803CC14C = node;
+        jukeboxQueueTail = node;
         node->prev = NULL;
         node->next = NULL;
-        if (lbl_803CC148 == JUKEBOX_STATE_PLAYING) {
+        if (jukeboxState == JUKEBOX_STATE_PLAYING) {
             startStream = TRUE;
         }
     } else {
-        lbl_803CC14C->next = node;
-        node->prev = lbl_803CC14C;
+        jukeboxQueueTail->next = node;
+        node->prev = jukeboxQueueTail;
         jukeboxCurrentNode = node;
         node->next = NULL;
     }
@@ -408,31 +408,31 @@ s32 fn_800A8E30(char** path, LoadFileNode* node, u32 flags, LoadFileCallback cal
     }
 
     if (startStream) {
-        lbl_803CC148 = JUKEBOX_STATE_BUSY;
-        DVDPrepareStreamAsync(&jukeboxCurrentNode->fileInfo, 0, 0, fn_800A9424);
+        jukeboxState = JUKEBOX_STATE_BUSY;
+        DVDPrepareStreamAsync(&jukeboxCurrentNode->fileInfo, 0, 0, jukeboxPreparedCallback);
     }
     return 0;
 }
 
-void jukeboxStop(void) {
-    lbl_803CC148 = JUKEBOX_STATE_STOPPED;
-    lbl_803CC140 = JUKEBOX_MODE_STOP_AT_END;
-    lbl_803CC13C = 0;
-    lbl_803CC138 = 0x2EE0;
-    lbl_803CC135 = 0xFF;
+void jukeboxInit(void) {
+    jukeboxState = JUKEBOX_STATE_STOPPED;
+    jukeboxMode = JUKEBOX_MODE_STOP_AT_END;
+    jukeboxPlayAddr = 0;
+    jukeboxTriggerSamples = 0x2EE0;
+    jukeboxVolumeLeft = 0xFF;
     jukeboxCurrentNode = NULL;
     jukeboxQueueHead = NULL;
-    lbl_803CC14C = NULL;
-    lbl_803CC134 = 0xFF;
+    jukeboxQueueTail = NULL;
+    jukeboxVolumeRight = 0xFF;
     AISetStreamVolLeft(0);
     AISetStreamVolRight(0);
-    AIRegisterStreamCallback(fn_800A9168);
+    AIRegisterStreamCallback(jukeboxStreamCallback);
     AIResetStreamSampleCount();
     AISetStreamPlayState(0);
 }
 
 void jukeboxPrevCallback(s32 result, DVDCommandBlock* block) {
-    LoadFileNode* node;
+    JukeboxTrack* node;
     BOOL enabled;
 
     AISetStreamPlayState(0);
@@ -442,12 +442,12 @@ void jukeboxPrevCallback(s32 result, DVDCommandBlock* block) {
         jukeboxCurrentNode = node->prev;
     }
     OSRestoreInterrupts(enabled);
-    lbl_803CC148 = JUKEBOX_STATE_STOPPED;
-    fn_800A88D8(lbl_803CC144);
+    jukeboxState = JUKEBOX_STATE_STOPPED;
+    jukeboxSetTransport(jukeboxStateBeforeSkip);
 }
 
 void jukeboxNextCallback(s32 result, DVDCommandBlock* block) {
-    LoadFileNode* node;
+    JukeboxTrack* node;
     BOOL enabled;
 
     AISetStreamPlayState(0);
@@ -457,59 +457,59 @@ void jukeboxNextCallback(s32 result, DVDCommandBlock* block) {
         jukeboxCurrentNode = node->next;
     }
     OSRestoreInterrupts(enabled);
-    lbl_803CC148 = JUKEBOX_STATE_STOPPED;
-    fn_800A88D8(lbl_803CC144);
+    jukeboxState = JUKEBOX_STATE_STOPPED;
+    jukeboxSetTransport(jukeboxStateBeforeSkip);
 }
 
 void jukeboxStopCallback(s32 result, DVDCommandBlock* block) {
-    LoadFileNode* node;
+    JukeboxTrack* node;
 
     AISetStreamPlayState(0);
     node = jukeboxCurrentNode;
     if (node != NULL && node->callback != NULL && (node->flags & JUKEBOX_EVENT_STOPPED)) {
         node->callback(node->flags & JUKEBOX_EVENT_STOPPED);
     }
-    lbl_803CC148 = JUKEBOX_STATE_STOPPED;
+    jukeboxState = JUKEBOX_STATE_STOPPED;
 }
 
-void fn_800A90E4(s32 result, DVDCommandBlock* block) {
-    LoadFileNode* node;
+void jukeboxClearQueueCallback(s32 result, DVDCommandBlock* block) {
+    JukeboxTrack* node;
 
     AISetStreamPlayState(0);
     for (node = jukeboxQueueHead; node != NULL; node = node->next) {
         DVDClose(&node->fileInfo);
     }
     jukeboxQueueHead = NULL;
-    lbl_803CC14C = NULL;
+    jukeboxQueueTail = NULL;
     jukeboxCurrentNode = NULL;
-    lbl_803CC148 = JUKEBOX_STATE_STOPPED;
-    if (lbl_803CC128 != 0) {
-        ((void (*)(void))lbl_803CC128)();
-        lbl_803CC128 = 0;
+    jukeboxState = JUKEBOX_STATE_STOPPED;
+    if (jukeboxClearCallback != 0) {
+        ((void (*)(void))jukeboxClearCallback)();
+        jukeboxClearCallback = 0;
     }
-    lbl_803CC148 = JUKEBOX_STATE_STOPPED;
+    jukeboxState = JUKEBOX_STATE_STOPPED;
     lbl_803CC130 = 0;
 }
 
-void fn_800A9168(u32 count) {
-    AISetStreamTrigger(count + lbl_803CC138);
+void jukeboxStreamCallback(u32 count) {
+    AISetStreamTrigger(count + jukeboxTriggerSamples);
     if (jukeboxCurrentNode != NULL) {
-        DVDGetStreamPlayAddrAsync(&lbl_802EF200, fn_800A91B0);
+        DVDGetStreamPlayAddrAsync(&jukeboxPlayAddrBlock, jukeboxPlayAddrCallback);
     }
 }
 
-void fn_800A91B0(s32 result, DVDCommandBlock* block) {
-    LoadFileNode* node;
+void jukeboxPlayAddrCallback(s32 result, DVDCommandBlock* block) {
+    JukeboxTrack* node;
 
-    lbl_803CC13C = result;
-    if (lbl_803CC12C != 0) {
+    jukeboxPlayAddr = result;
+    if (jukeboxTrackEnded != 0) {
         node = jukeboxCurrentNode;
-        lbl_803CC12C = 0;
+        jukeboxTrackEnded = 0;
         if (node != NULL && node->callback != NULL && (node->flags & JUKEBOX_EVENT_READY)) {
             node->callback(node->flags & JUKEBOX_EVENT_READY);
         }
-        lbl_803CC148 = JUKEBOX_STATE_BUSY;
-        switch (lbl_803CC140) {
+        jukeboxState = JUKEBOX_STATE_BUSY;
+        switch (jukeboxMode) {
         case JUKEBOX_MODE_STOP_AT_END:
             node = jukeboxCurrentNode;
             if (node != NULL) {
@@ -518,13 +518,13 @@ void fn_800A91B0(s32 result, DVDCommandBlock* block) {
                     AISetStreamVolLeft(0);
                     AISetStreamVolRight(0);
                     AISetStreamPlayState(0);
-                    DVDPrepareStreamAsync(&jukeboxCurrentNode->fileInfo, 0, 0, fn_800A9424);
+                    DVDPrepareStreamAsync(&jukeboxCurrentNode->fileInfo, 0, 0, jukeboxPreparedCallback);
                 } else {
                     jukeboxCurrentNode = jukeboxQueueHead;
                     AISetStreamVolLeft(0);
                     AISetStreamVolRight(0);
                     AISetStreamPlayState(0);
-                    lbl_803CC148 = JUKEBOX_STATE_STOPPED;
+                    jukeboxState = JUKEBOX_STATE_STOPPED;
                 }
             }
             break;
@@ -536,13 +536,13 @@ void fn_800A91B0(s32 result, DVDCommandBlock* block) {
                     AISetStreamVolLeft(0);
                     AISetStreamVolRight(0);
                     AISetStreamPlayState(0);
-                    DVDPrepareStreamAsync(&jukeboxCurrentNode->fileInfo, 0, 0, fn_800A9424);
+                    DVDPrepareStreamAsync(&jukeboxCurrentNode->fileInfo, 0, 0, jukeboxPreparedCallback);
                 } else {
                     jukeboxCurrentNode = jukeboxQueueHead;
                     AISetStreamVolLeft(0);
                     AISetStreamVolRight(0);
                     AISetStreamPlayState(0);
-                    DVDPrepareStreamAsync(&jukeboxCurrentNode->fileInfo, 0, 0, fn_800A9424);
+                    DVDPrepareStreamAsync(&jukeboxCurrentNode->fileInfo, 0, 0, jukeboxPreparedCallback);
                 }
             }
             break;
@@ -551,58 +551,58 @@ void fn_800A91B0(s32 result, DVDCommandBlock* block) {
                 AISetStreamVolLeft(0);
                 AISetStreamVolRight(0);
                 AISetStreamPlayState(0);
-                DVDPrepareStreamAsync(&jukeboxCurrentNode->fileInfo, 0, 0, fn_800A9424);
+                DVDPrepareStreamAsync(&jukeboxCurrentNode->fileInfo, 0, 0, jukeboxPreparedCallback);
             }
             break;
         }
     } else {
-        DVDGetStreamErrorStatusAsync(&lbl_802EF230, fn_800A94A8);
+        DVDGetStreamErrorStatusAsync(&jukeboxErrorStatusBlock, jukeboxErrorStatusCallback);
     }
 }
 
-void fn_800A93AC(s32 result, DVDFileInfo* fileInfo) {
-    LoadFileNode* node;
+void jukeboxPreparedPausedCallback(s32 result, DVDFileInfo* fileInfo) {
+    JukeboxTrack* node;
 
     AISetStreamVolLeft(0);
     AISetStreamVolRight(0);
     AISetStreamPlayState(0);
-    DVDStopStreamAtEndAsync(&lbl_802EF260, NULL);
+    DVDStopStreamAtEndAsync(&jukeboxStopAtEndPausedBlock, NULL);
     node = jukeboxCurrentNode;
-    lbl_803CC148 = JUKEBOX_STATE_PAUSED;
+    jukeboxState = JUKEBOX_STATE_PAUSED;
     if (node != NULL && node->callback != NULL && (node->flags & JUKEBOX_EVENT_PREPARED)) {
         node->callback(node->flags & JUKEBOX_EVENT_PREPARED);
     }
 }
 
-void fn_800A9424(s32 result, DVDFileInfo* fileInfo) {
-    LoadFileNode* node;
+void jukeboxPreparedCallback(s32 result, DVDFileInfo* fileInfo) {
+    JukeboxTrack* node;
 
-    AISetStreamVolLeft(lbl_803CC135);
-    AISetStreamVolRight(lbl_803CC134);
+    AISetStreamVolLeft(jukeboxVolumeLeft);
+    AISetStreamVolRight(jukeboxVolumeRight);
     AIResetStreamSampleCount();
-    AISetStreamTrigger(lbl_803CC138);
+    AISetStreamTrigger(jukeboxTriggerSamples);
     AISetStreamPlayState(1);
-    DVDStopStreamAtEndAsync(&lbl_802EF290, NULL);
+    DVDStopStreamAtEndAsync(&jukeboxStopAtEndBlock, NULL);
     node = jukeboxCurrentNode;
-    lbl_803CC148 = JUKEBOX_STATE_PLAYING;
+    jukeboxState = JUKEBOX_STATE_PLAYING;
     if (node != NULL && node->callback != NULL && (node->flags & JUKEBOX_EVENT_PLAYING)) {
         node->callback(node->flags & JUKEBOX_EVENT_PLAYING);
     }
 }
 
-void fn_800A94A8(s32 result, DVDCommandBlock* block) {
+void jukeboxErrorStatusCallback(s32 result, DVDCommandBlock* block) {
     if ((u8)result != 0) {
         return;
     }
-    lbl_803CC12C = 1;
-    lbl_803CC13C = 0;
+    jukeboxTrackEnded = 1;
+    jukeboxPlayAddr = 0;
 }
 
-DVDCommandBlock lbl_802EF290;
-DVDCommandBlock lbl_802EF260;
-DVDCommandBlock lbl_802EF230;
-DVDCommandBlock lbl_802EF200;
-DVDCommandBlock lbl_802EF1D0;
-DVDCommandBlock lbl_802EF1A0;
-DVDCommandBlock lbl_802EF170;
-DVDCommandBlock lbl_802EF140;
+DVDCommandBlock jukeboxStopAtEndBlock;
+DVDCommandBlock jukeboxStopAtEndPausedBlock;
+DVDCommandBlock jukeboxErrorStatusBlock;
+DVDCommandBlock jukeboxPlayAddrBlock;
+DVDCommandBlock jukeboxClearBlock;
+DVDCommandBlock jukeboxStopBlock;
+DVDCommandBlock jukeboxNextBlock;
+DVDCommandBlock jukeboxPrevBlock;

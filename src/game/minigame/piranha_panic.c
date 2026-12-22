@@ -30,8 +30,8 @@
 #include "HugeAnimStruct.h"
 #undef g_Minigame
 
-extern u8 lbl_80366158[0x30];
-#define PauseSimulation lbl_80366158[0x28]
+extern u8 g_System[0x30];
+#define PauseSimulation g_System[0x28]
 
 f32 lbl_3_data_26698[3] = { 0.5f, 0.0f, -0.5f };
 s8 lbl_3_data_266A4 = -1;
@@ -54,7 +54,7 @@ extern s16 barrelCollisionHitboxes[];
 extern VecXYZ pP_spawnerPositions[][4];
 extern f32 fielderHitboxesForGarlicKnockout[];
 
-extern u8 lbl_800EFBA4[0x10];
+extern u8 menuFxVolumes[0x10];
 extern u16 lbl_3_data_81FC[0x30];
 extern u8 minigameIntroFrames[2];
 extern u8 minigameAIStrengthTable[8][5];
@@ -335,7 +335,7 @@ void pP_UpdateTimeUp(void) {
         if (PP.framesRemaining == 0) {
             g_Minigame.turnOverStatus = 1;
             minigameQueueHudEvent(3, 0);
-            sndFXStartEx(0x1BE, lbl_800EFBA4[7], 0x3F, 0);
+            sndFXStartEx(0x1BE, menuFxVolumes[7], 0x3F, 0);
         }
     } else {
         if (g_Minigame.turnOverStatus == 1) {

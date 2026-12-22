@@ -25,7 +25,7 @@ extern u8 drawBufferIndex;
 extern struct {
     u8 _00[0x28];
     u8 _28;
-} lbl_80366158;
+} g_System;
 
 extern f32 particleSin(s32 angle);
 extern f32 particleCos(s32 angle);
@@ -44,7 +44,7 @@ void fn_8004C5F8(u8* obj, int unused, u32 colorIndex) {
     u32* aux;
     int side;
 
-    if (lbl_80366158._28 == 1) {
+    if (g_System._28 == 1) {
         return;
     }
 

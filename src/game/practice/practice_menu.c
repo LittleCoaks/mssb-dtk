@@ -18,9 +18,9 @@
 #include "main/text/text.h"
 #include "HugeAnimStruct.h"
 
-extern u8 lbl_800EFBA4[];
+extern u8 menuFxVolumes[];
 extern u8 lbl_8037169C[];
-extern u8 lbl_80366158[];
+extern u8 g_System[];
 extern u8 practice_subMenu_length[][5];
 extern u8 practiceMenu_typeIconOrder[];
 extern struct {
@@ -183,7 +183,7 @@ void practice_mainMenu_stateHandling(void) {
         }
         break;
     case PRACTICE_STATE_7: {
-        int result = exitMenu_main(g_Controls[lbl_80366158[0x27]].newButtonInput);
+        int result = exitMenu_main(g_Controls[g_System[0x27]].newButtonInput);
 
         switch (result) {
         case 1:
@@ -235,11 +235,11 @@ void notReferenced(void) {
     if (animRelated.changingType == 0) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
             updatePracticeTransitionState(PRACTICE_STATE_5);
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
         } else if (input->newButtonInput & INPUT_BUTTON_B) {
             exitMenu_resetFrame();
             updatePracticeTransitionState(PRACTICE_STATE_7);
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
         } else if (input->_08 & INPUT_BUTTON_LEFT) {
             if (g_Practice.practiceType != PRACTICE_TYPE_PITCHING) {
                 g_Practice.practiceType--;
@@ -247,13 +247,13 @@ void notReferenced(void) {
                 g_Practice.practiceType = PRACTICE_TYPE_FREEPLAY;
             }
             animRelated.direction = 1;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         } else if (input->_08 & INPUT_BUTTON_RIGHT) {
             if (++g_Practice.practiceType >= 5) {
                 g_Practice.practiceType = PRACTICE_TYPE_PITCHING;
             }
             animRelated.direction = 2;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     }
     g_Practice.practiceType_2 = practiceMenu_typeIconOrder[g_Practice.practiceType];
@@ -372,24 +372,24 @@ void unref(void) {
 
     if (input->newButtonInput & INPUT_BUTTON_A) {
         g_Practice.practiceLevel = practice_subMenu_length[g_Practice.practiceType_2][g_Practice.subMenuCursor + 1];
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
         updatePracticeTransitionState(PRACTICE_STATE_3);
     } else if (input->newButtonInput & INPUT_BUTTON_B) {
         updatePracticeTransitionState(PRACTICE_STATE_5);
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
     } else if (input->_08 & INPUT_BUTTON_UP) {
         if (g_Practice.subMenuCursor != 0) {
             g_Practice.subMenuCursor--;
         } else {
             g_Practice.subMenuCursor = count - 1;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
     } else if (input->_08 & INPUT_BUTTON_DOWN) {
         g_Practice.subMenuCursor++;
         if (g_Practice.subMenuCursor >= count) {
             g_Practice.subMenuCursor = 0;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
     }
 }
 
@@ -526,7 +526,7 @@ void practiceMenu_updateCharacterSelect(void) {
         } else if (input->newButtonInput & INPUT_BUTTON_B) {
             g_GameLogic.framesInGameStatus_copy = 0;
             g_Practice.practiceState = PRACTICE_STATE_5;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
             break;
         } else {
             int prevChar = g_Minigame.selectSlots[i].charID;
@@ -551,7 +551,7 @@ void practiceMenu_updateCharacterSelect(void) {
             if (g_Minigame.battingHandedness[i] > 3) {
                 g_Minigame.battingHandedness[i] = 0;
             }
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     }
 }

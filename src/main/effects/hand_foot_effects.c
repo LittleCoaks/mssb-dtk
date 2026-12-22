@@ -216,11 +216,11 @@ BOOL marioHandOnFire_endFireAnimation(BOOL clear) {
 extern struct {
     u8 _00[0x28];
     u8 _28;
-} lbl_80366158;
+} g_System;
 
 
 void newPitcherEnteringGame(fn_80024C6C_s* obj, int arg1, int arg2, f32 frame) {
-    if (lbl_80366158._28 == 1) {
+    if (g_System._28 == 1) {
         return;
     }
     if (obj->_252 == 0) {

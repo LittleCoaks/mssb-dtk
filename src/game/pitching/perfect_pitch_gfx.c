@@ -94,7 +94,7 @@ extern u8 drawBufferIndex;
 extern struct {
     u8 _00[0x28];
     u8 _28;
-} lbl_80366158;
+} g_System;
 
 static int lbl_3_data_17D08[2] = { 0x59D8, 8 };
 static PerfectPitchNode* perfectPitchTrailNodes[2] = { NULL, NULL };
@@ -225,7 +225,7 @@ void perfectPitchTrail_update(void) {
         perfectPitchTrailEntries.entries[node->slot][drawBufferIndex].pos.y = node->pos.y;
         perfectPitchTrailEntries.entries[node->slot][drawBufferIndex].pos.z = node->pos.z;
         perfectPitchTrailEntries.entries[node->slot][drawBufferIndex].rot = node->rot;
-        if (lbl_80366158._28 == 0) {
+        if (g_System._28 == 0) {
             node->frame++;
         }
     } else {

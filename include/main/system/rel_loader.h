@@ -11,8 +11,8 @@ typedef struct {
 
 extern FileEntry aaaaDatFileDescriptor;
 extern FileEntry zzzzDatFileDescriptor;
-extern const char lbl_800E6550[];
-extern const char lbl_800E655C[];
+extern const char aaaaDatPath[];
+extern const char zzzzDatPath[];
 
 void handleLoadingProcess(void);
 

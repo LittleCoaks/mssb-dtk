@@ -7,12 +7,12 @@
 
 MenuMusicState menuMusic;
 u8 menuMusicStartVolume = 0x69;
-u8 lbl_803CB889 = 0x7D;
+u8 menuVoice2Volume = 0x7D;
 
 void menuMusicTask(void) {
     if (audioFileDescriptors.enableMusic) {
         if (!menuMusic.playing2) {
-            menuMusic.handle2 = sndFXStartEx(0, lbl_803CB889, 0x3F, SND_STUDIO_DEFAULT);
+            menuMusic.handle2 = sndFXStartEx(0, menuVoice2Volume, 0x3F, SND_STUDIO_DEFAULT);
             menuMusic.playing2 = TRUE;
             menuMusic.stopping2 = FALSE;
         }
@@ -33,7 +33,7 @@ void menuMusicTask(void) {
     }
 }
 
-void initializeUnknown(void) {
+void resetMenuMusic(void) {
     Static_Stats_Tables.unk48B3 = 0;
     menuMusic.handle = 0;
     menuMusic.stopping = 0;

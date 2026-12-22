@@ -42,7 +42,7 @@
 #define BTN_PRESSED (((controllerInputStruct *)&g_PadInput)->newInput)
 #define BTN_REPEAT (((controllerInputStruct *)&g_PadInput)->processedInput)
 
-extern MemoryStack lbl_80366158;
+extern MemoryStack g_System;
 
 extern u32 lbl_80108B90[];
 extern u8 drawBufferIndex;
@@ -2138,7 +2138,7 @@ static DbgRowTbl gMotionSetList;
 
 // .text:0x00017D90 size:0x16C
 void charView_init(void) {
-    setMemoryStackLo(lbl_80366158.hi);
+    setMemoryStackLo(g_System.hi);
     currentDrawingItem->state = 0;
     currentDrawingItem->func = charView_initSlots;
     charView_applyMotionSet(0);
@@ -2314,7 +2314,7 @@ void charView_loadCharacter(void) {
         currentDrawingItem->state++;
         break;
     case 5:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             currentDrawingItem->state = 6;
         }
         break;
@@ -2329,7 +2329,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case 7:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[0]);
             currentDrawingItem->state++;
         }
@@ -2345,7 +2345,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case 9:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[1]);
             currentDrawingItem->state++;
         }
@@ -2361,7 +2361,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case 11:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[2]);
             currentDrawingItem->state++;
         }
@@ -2377,7 +2377,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case 13:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[3]);
             currentDrawingItem->state++;
         }
@@ -2393,7 +2393,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case 15:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[4]);
             currentDrawingItem->state++;
         }
@@ -2409,7 +2409,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case 17:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[5]);
             currentDrawingItem->state++;
         }
@@ -2425,7 +2425,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case 19:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 6] != 0) {
                 ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[6]);
             }
@@ -2450,7 +2450,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case 21:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             currentDrawingItem->state++;
         }
         break;
@@ -2465,7 +2465,7 @@ void charView_loadCharacter(void) {
         break;
     }
     case 23:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             currentDrawingItem->state = 3;
         }
         break;
@@ -2474,7 +2474,7 @@ void charView_loadCharacter(void) {
         currentDrawingItem->state++;
         break;
     case 25:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             currentDrawingItem->state++;
         }
         break;
@@ -2492,7 +2492,7 @@ void charView_loadCharacter(void) {
         currentDrawingItem->state = 0x1C;
         break;
     case 28:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             void *geo;
             void *layout;
             lbl_1_bss_60E0 = ActorObjectInitTable(5);
@@ -3113,7 +3113,7 @@ void fn_1_151F8(void) {
 void charView_topPage(void) {
     u16 b = BTN_REPEAT;
     if (b & INPUT_BUTTON_B) {
-        setMemoryStackLo(lbl_80366158.hi);
+        setMemoryStackLo(g_System.hi);
         currentDrawingItem->state = 0;
         currentDrawingItem->func = charView_selectCharacterTask;
         lbl_1_bss_30B8 = TRUE;
@@ -3255,20 +3255,20 @@ void charView_selectCharacter(void) {
     } else if (BTN_PRESSED & INPUT_BUTTON_B) {
         memset(&hugeAnimStruct, 0, 0x3154);
         lbl_1_bss_3070 = 0;
-        setMemoryStackLo(lbl_80366158.hi);
+        setMemoryStackLo(g_System.hi);
         currentDrawingItem->currentDrawingItem->state = 1;
     }
 }
 
 // .text:0x00014928 size:0x44
 void fn_1_14928(void) {
-    setMemoryStackLo(lbl_80366158.hi);
+    setMemoryStackLo(g_System.hi);
     currentDrawingItem->currentDrawingItem->state = 1;
 }
 
 // .text:0x000148CC size:0x5C
 void fn_1_148CC(void) {
-    setMemoryStackLo(lbl_80366158.hi);
+    setMemoryStackLo(g_System.hi);
     currentDrawingItem->state = 0;
     currentDrawingItem->func = charView_selectCharacterTask;
     lbl_1_bss_30B8 = TRUE;
@@ -3956,7 +3956,7 @@ void fn_1_11714(DbgBlob *blob) {
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetColorUpdate(GX_TRUE);
     C_MTXFrustum(proj2, -0.000175f, 0.000175f, 0.00025f, -0.00025f, 0.001f, 512.0f);
-    fn_800245EC((camera_803c639c_s *)proj2, lbl_1_bss_68FC.mtx10, (Vec *)lbl_1_data_AD30, &scr[0][0], 8, 1);
+    projectPointsToScreen((camera_803c639c_s *)proj2, lbl_1_bss_68FC.mtx10, (Vec *)lbl_1_data_AD30, &scr[0][0], 8, 1);
     SetDisplayStateTexture(returnTexture(), 0, 0);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -4319,7 +4319,7 @@ void charView_loadStarModel(void) {
         currentDrawingItem->state = 1;
         break;
     case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             lbl_1_bss_3098 = lbl_1_bss_3094 + *(u32 *)lbl_1_bss_3094;
             convertTextureHeader((void *)lbl_1_bss_3098);
             lbl_1_bss_60E4 = (u32)ARAMTransfer(lbl_1_data_A940, 0, 1, 0);
@@ -4327,7 +4327,7 @@ void charView_loadStarModel(void) {
         }
         break;
     case 2:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             convertTextureHeader((void *)lbl_1_bss_60E4);
             removeCurrentDrawingItem();
         }

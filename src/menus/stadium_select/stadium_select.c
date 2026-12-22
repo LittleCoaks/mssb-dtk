@@ -29,7 +29,7 @@ extern menuControlStruct* menuControlVariables;
 CssWork cssWork;
 extern CaptainLoadFlags lbl_2_bss_100B4;
 extern u8 lbl_803CBCD8[0x8];
-extern u8 lbl_800EFBA4[0x10];
+extern u8 menuFxVolumes[0x10];
 extern u8 lbl_803CBBC4[8];
 extern u8 cardCheck[0x5C];
 extern u8 menuHeaderScreens[0x5D0];
@@ -318,7 +318,7 @@ void selectStadiumScreen(void) {
 
             if (cb[1] != Static_Stats_Tables._4711[0]) {
                 lbl_803CBBC4[0] = 0x5E;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             }
 
             if (Static_Stats_Tables.controllerInputs[0].newInput & INPUT_BUTTON_A) {
@@ -326,7 +326,7 @@ void selectStadiumScreen(void) {
                     v = Static_Stats_Tables._4711[0];
 
                     if (superstarUnlocked[0xE3 + v] == 0 && v != 0) {
-                        sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
+                        sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
                     } else {
                         lbl_803CBBC4[0] = 0x60;
                         Static_Stats_Tables.sceneAlive = 1;
@@ -541,7 +541,7 @@ void stadiumSelectControls(u8 idx) {
         if (*cursor < 6) {
             if (superstarUnlocked[0xF5] == 0 &&
                 cursorToStadIDMapping[*cursor] == STADIUM_ID_BOWSERS_CASTLE) {
-                sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
+                sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
             } else if (gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
                 g_d_GameSettings.StadiumID = cursorToStadIDMapping[menuCursors.stadium];
                 cssWork.stadiumChosen = TRUE;

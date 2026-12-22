@@ -19,7 +19,7 @@ typedef struct MenuLabel {
 
 extern u8 menuNumber[0x28];
 extern MenuLabel menuHeaderScreens[];
-extern u8 lbl_800EFBA4[];
+extern u8 menuFxVolumes[];
 extern GameSetUpStep gameSetUpStep;
 
 /* Moves the port's cursor (gameSettings + 0x65) up or down the settings list, keeping the old row at + 0x69. */
@@ -113,7 +113,7 @@ void controlOptionsScreen(u8 port) {
             if (inputs.newInput & INPUT_BUTTON_B) {
                 sndFXRelated(0x200);
             } else {
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             }
         }
     }

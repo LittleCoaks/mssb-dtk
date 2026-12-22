@@ -90,7 +90,7 @@ typedef struct CamDrawItem {
 extern CamAux* lbl_3_common_bss_1323C;
 #define ANIM_OBJ(i) ((CamActor*)hugeAnimStruct.objects[i])
 extern u8 animRelated[0x124];
-extern u8 lbl_80366158[0x30];
+extern u8 g_System[0x30];
 extern SceneChangeState lbl_8037169C;
 
 
@@ -1379,7 +1379,7 @@ static inline void camSetView(void) {
 
 // .text:0x00106E50 size:0x60
 BOOL loadSomeDataFile(void) {
-    if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+    if (g_DiskLoader.cancel.bytes[1] == 1) {
         *(void**)((u8*)&g_Camera + 0x1B4) = ARAMTransfer(cameraDataFileDescriptor, 0, 0, 0);
         return TRUE;
     }
@@ -2876,10 +2876,10 @@ void fn_3_1000D8(void) {
 BOOL unkPauseSimulationCheck(void) {
     if (CTX->_09AB == 1) {
         if (CTX->_0014 != 0) {
-            lbl_80366158[0x28] = 1;
+            g_System[0x28] = 1;
             return FALSE;
         }
-        lbl_80366158[0x28] = 0;
+        g_System[0x28] = 0;
         return TRUE;
     }
     return TRUE;

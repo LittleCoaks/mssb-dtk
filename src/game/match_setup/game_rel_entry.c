@@ -151,7 +151,7 @@ void maybeProcessTeamData(void) {
         g_debugStadiumPicker.state++;
         break;
     case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
+        if (g_DiskLoader.cancel.bytes[1] == TRUE) {
             g_debugStadiumPicker.state++;
         }
         break;

@@ -187,8 +187,8 @@ extern VecXYZ bOD_bB_pitchBallPos;
 extern s16 wallBall_pitchPowerAndCoinTable[];
 extern VecXYZ wallBall_wallPosTable[];
 extern f32 ccs_coinPhysicsConsts[];
-extern u8 lbl_80366158[0x30];
-#define PauseSimulation lbl_80366158[0x28]
+extern u8 g_System[0x30];
+#define PauseSimulation g_System[0x28]
 
 extern void barrelBatter_spawnBarrelExplosion(s8 slot);
 extern void barrelBatter_releaseBarrelExplosion(s8 slot);
@@ -296,7 +296,7 @@ int mm_LoadCommonArchiveStep(void) {
         animRelated[0xD8]++;
         break;
     case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             animRelated[0xD8]++;
         }
         break;

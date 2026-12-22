@@ -39,7 +39,7 @@ static inline f64 fabs(f64 x) {
 
 extern u8 drawBufferIndex;
 extern void addDrawCallback(s32 arg0, void *arg1);
-extern u8 lbl_80366158[0x30];
+extern u8 g_System[0x30];
 typedef struct _StadiumLightInput {
     Vec pos;
     GXColor color;
@@ -124,7 +124,7 @@ static u16 gSkinTestBone;
 
 // .text:0x0001D514 size:0x7C
 void skinTest_init(void) {
-    setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
+    setMemoryStackLo(*(void **)(g_System + 0x8));
     currentDrawingItem->state = 0;
     currentDrawingItem->func = skinTest_initSlots;
     gColor0 = 0xFF;
@@ -231,7 +231,7 @@ void skinTest_loadModels(void) {
         currentDrawingItem->state++;
         break;
     case 3:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             scene->state = 1;
         }
         break;
@@ -356,7 +356,7 @@ void skinTest_handleInput(void) {
     u16 proc;
 
     if (PAD_NEW & INPUT_BUTTON_B) {
-        setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
+        setMemoryStackLo(*(void **)(g_System + 0x8));
         SetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, fogOff);
         DBG_SCENE()->parent->state = 1;
         minigamesSetSomePointers();
@@ -1186,7 +1186,7 @@ Particle *sortParticlesByDepth(Particle *head, u32 count) {
         entry++;
         p = p->next;
     }
-    fn_800246D4(compareParticleDepth, arr, arr, sizeof(ParticleSortEntry), count);
+    insertionSort(compareParticleDepth, arr, arr, sizeof(ParticleSortEntry), count);
     head = arr[0].particle;
     entry = arr;
     while (--count) {

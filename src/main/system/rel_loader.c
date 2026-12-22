@@ -36,7 +36,7 @@ typedef struct {
     /* 0x29 */ u8 unk29;
 } LoaderScratch;
 
-extern LoaderScratch lbl_80366158;
+extern LoaderScratch g_System;
 extern s32 s32DataId;
 extern s32 s32ProgId;
 
@@ -61,9 +61,9 @@ void resetFileLoadQueue(void);
 void initAramCharacterFileCache(void);
 void setProgressiveMode(u32 arg0);
 void setProgressiveModeFlag(s32 arg0);
-s32 fn_800A8518(s32 arg0);
+s32 jukeboxTryCmd(s32 arg0);
 void jukeboxGetCurrent(void);
-void fn_800A8B78(void);
+void jukeboxRemoveTrack(void);
 
 static MatchFileDescriptor relFileTable[3] = {
     { 0x0000040B, 0x401027E4, 0x00000800, 0x0005A818 },
@@ -142,8 +142,8 @@ static MatchFileDescriptor loaderFileTable[62] = {
     { ASSET_TEX_LOADING_TIP_AIM_FOR_THE_STAR_PANEL },
 };
 
-FileEntry aaaaDatFileDescriptor = {(char*)lbl_800E6550};
-FileEntry zzzzDatFileDescriptor = {(char*)lbl_800E655C};
+FileEntry aaaaDatFileDescriptor = {(char*)aaaaDatPath};
+FileEntry zzzzDatFileDescriptor = {(char*)zzzzDatPath};
 
 void handleLoadingProcess(void) {
     BOOL result;
@@ -151,41 +151,41 @@ void handleLoadingProcess(void) {
     OSModuleHeader* module;
     MatchFileDescriptor* entry;
 
-    lbl_80366158.unk26 = 0;
+    g_System.unk26 = 0;
     node = (LoaderNode*)currentDrawingItem;
-    lbl_80366158.unk25 = 0;
+    g_System.unk25 = 0;
 
     switch (node->loaderState) {
     case 0:
         g_d_GameSettings._06 = 0;
-        setMemoryStackRange((int)lbl_80366158.unk00, (int)lbl_80366158.unk04);
+        setMemoryStackRange((int)g_System.unk00, (int)g_System.unk04);
         soundOrMusicRelated();
-        lbl_803C6CF8.entryNum = s32DataId;
+        g_DiskLoader.entryNum = s32DataId;
         screenTextArray.unk780 = ARAMTransfer(&textFileTable[0], 0, 0, 0);
         node->loaderState = 1;
         break;
     case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             screenTextArray.unk794 = ARAMTransfer(&textFileTable[2], 0, 1, 0);
             node->loaderState = 2;
         }
         break;
     case 2:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             initFontTextureBanks();
             screenTextArray.textBanks[TEXT_BANK_MENUS] = ARAMTransfer(&textFileTable[1], 0, 1, 0);
             node->loaderState = 3;
         }
         break;
     case 3:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_MENUS]);
             initTextRendering();
             node->loaderState = 4;
         }
         break;
     case 4:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             node->loaderState = 5;
         }
         break;
@@ -208,9 +208,9 @@ void handleLoadingProcess(void) {
         if (node->loaderFinished == 0) {
             break;
         }
-        lbl_80366158.unk00 = (u32)memoryUsedOrStorage.lo;
-        if ((lbl_80366158.flags & 1) != 0 && (lbl_80366158.flags & 0x80000000) != 0) {
-            setProgressiveMode((lbl_80366158.flags >> 1) & 1);
+        g_System.unk00 = (u32)g_MemoryStack.lo;
+        if ((g_System.flags & 1) != 0 && (g_System.flags & 0x80000000) != 0) {
+            setProgressiveMode((g_System.flags >> 1) & 1);
             result = FALSE;
         } else if (VIGetDTVStatus() == 0) {
             setProgressiveModeFlag(0);
@@ -223,36 +223,36 @@ void handleLoadingProcess(void) {
             }
         }
         if (result) {
-            lbl_80366158.unk1D = MENU_ENTRY_PROGRESSIVE_SCAN;
+            g_System.unk1D = MENU_ENTRY_PROGRESSIVE_SCAN;
         } else {
-            lbl_80366158.unk1D = MENU_ENTRY_BOOT;
+            g_System.unk1D = MENU_ENTRY_BOOT;
         }
-        if ((lbl_80366158.flags & 1) != 0 && (lbl_80366158.flags & 0x80000000) != 0) {
-            lbl_80366158.unk29 = 1;
+        if ((g_System.flags & 1) != 0 && (g_System.flags & 0x80000000) != 0) {
+            g_System.unk29 = 1;
         } else {
-            lbl_80366158.unk29 = 0;
+            g_System.unk29 = 0;
         }
-        setMemoryStackHi((void*)lbl_80366158.unk04);
+        setMemoryStackHi((void*)g_System.unk04);
         resetFileLoadQueue();
         initAramCharacterFileCache();
         registerBaseSceneTasks();
         /* fall through */
     case 8:
         g_d_GameSettings._06 = 1;
-        setMemoryStackLo((void*)lbl_80366158.unk00);
-        lbl_803C6CF8.entryNum = s32ProgId;
+        setMemoryStackLo((void*)g_System.unk00);
+        g_DiskLoader.entryNum = s32ProgId;
         node->module = (OSModuleHeader*)ARAMTransfer(&relFileTable[0], 0, 0, 0);
         node->moduleSize = relFileTable[0]._4 & 0x0FFFFFFF;
         OSReport("Load dll. (%d) at %x\n", 0, node->module);
         node->loaderState = 9;
         break;
     case 9:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             module = node->module;
-            lbl_803C6CF8.entryNum = s32DataId;
+            g_DiskLoader.entryNum = s32DataId;
             OSLink(&module->info, _OSAllocFromHeap(0x20, module->bssSize));
             ICInvalidateRange(node->module, node->moduleSize);
-            lbl_80366158.unk08 = (u32)memoryUsedOrStorage.lo;
+            g_System.unk08 = (u32)g_MemoryStack.lo;
             ((void (*)(void))module->prolog)();
             node->loaderFinished = 0;
             OSReport("Call first function of the current dll.\n");
@@ -276,22 +276,22 @@ void handleLoadingProcess(void) {
         break;
     case 11:
         g_d_GameSettings._06 = 2;
-        setMemoryStackLo((void*)lbl_80366158.unk00);
-        lbl_803C6CF8.entryNum = s32ProgId;
+        setMemoryStackLo((void*)g_System.unk00);
+        g_DiskLoader.entryNum = s32ProgId;
         entry = &relFileTable[1];
         node->module = (OSModuleHeader*)ARAMTransfer(entry, 0, 0, 0);
         node->moduleSize = entry->_4 & 0x0FFFFFFF;
         OSReport("Load dll. (%d) at %x\n", 1, node->module);
         node->loaderState = 12;
-        lbl_80366158.unk1C = 0;
+        g_System.unk1C = 0;
         break;
     case 12:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             module = node->module;
-            lbl_803C6CF8.entryNum = s32DataId;
+            g_DiskLoader.entryNum = s32DataId;
             OSLink(&module->info, _OSAllocFromHeap(0x20, module->bssSize));
             ICInvalidateRange(node->module, node->moduleSize);
-            lbl_80366158.unk08 = (u32)memoryUsedOrStorage.lo;
+            g_System.unk08 = (u32)g_MemoryStack.lo;
             ((void (*)(void))module->prolog)();
             node->loaderFinished = 0;
             OSReport("Call first function of the current dll.\n");
@@ -299,16 +299,16 @@ void handleLoadingProcess(void) {
         }
         break;
     case 13:
-        if (lbl_80366158.unk1C != 0) {
+        if (g_System.unk1C != 0) {
             DrawShadows(0);
             sndSilence();
         }
         node->loaderState = 14;
         /* fall through */
     case 14:
-        if (lbl_80366158.unk1C != 0 && fn_800A8518(3)) {
+        if (g_System.unk1C != 0 && jukeboxTryCmd(3)) {
             jukeboxGetCurrent();
-            fn_800A8B78();
+            jukeboxRemoveTrack();
             maybeLoadsGameSoundFiles();
             resetAllDrawingStructs();
             registerBaseSceneTasks();
@@ -318,22 +318,22 @@ void handleLoadingProcess(void) {
             node->loaderState = 8;
             g_d_GameSettings.miniGameStadiumIndicator = 0;
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO) {
-                lbl_80366158.unk1D = MENU_ENTRY_AFTER_DEMO;
-                lbl_80366158.unk29 = 2;
+                g_System.unk1D = MENU_ENTRY_AFTER_DEMO;
+                g_System.unk29 = 2;
             } else if (g_d_GameSettings.exhibitionMatchInd == 0) {
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_d_GameSettings.bJMatchInd == 0) {
-                    lbl_80366158.unk1D = MENU_ENTRY_AFTER_MATCH;
+                    g_System.unk1D = MENU_ENTRY_AFTER_MATCH;
                 } else {
                     g_d_GameSettings.GameModeSelected = GAME_TYPE_CHALLENGE;
                 }
             } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ||
                        g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES ||
                        g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-                lbl_80366158.unk1D = MENU_ENTRY_AFTER_MATCH;
-            } else if (lbl_80366158.unk1C == 1) {
-                lbl_80366158.unk1D = MENU_ENTRY_AFTER_MATCH;
+                g_System.unk1D = MENU_ENTRY_AFTER_MATCH;
+            } else if (g_System.unk1C == 1) {
+                g_System.unk1D = MENU_ENTRY_AFTER_MATCH;
             } else {
-                lbl_80366158.unk1D = MENU_ENTRY_AFTER_MATCH;
+                g_System.unk1D = MENU_ENTRY_AFTER_MATCH;
             }
         }
         break;

@@ -16,7 +16,7 @@ extern u8 stadiumSoundGroupIds[8];
 void popSoundGroupChecked(void);
 void startAudioFileLoaderTask(u8 id, int (*callback)(void));
 void pushSoundGroup(int id, void *block);
-void fn_8006285C(void);
+void pushMenuSoundGroup(void);
 
 // .text:0x000910AC size:0x48
 int soundBank_pushMinigameGroups(void) {
@@ -228,7 +228,7 @@ BOOL fn_3_90928(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
 
     if (sound_crowd_EffectsStruct._2C == 0) {
-        startAudioFileLoaderTask(0x25, (int (*)(void))fn_8006285C);
+        startAudioFileLoaderTask(0x25, (int (*)(void))pushMenuSoundGroup);
         cur->state = 0;
         sound_crowd_EffectsStruct._2C++;
     } else if (cur->state != 0) {

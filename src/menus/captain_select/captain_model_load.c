@@ -632,7 +632,7 @@ void captainSelectLoad_transferModel(CapLoadTask *task) {
         task->loadStep++;
         break;
     case 2:
-        if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
+        if (g_DiskLoader.cancel.bytes[1] == TRUE) {
             u8 cpuCode;
 
             captainSelectLoad_setupModel(task->index);

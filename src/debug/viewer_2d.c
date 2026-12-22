@@ -40,7 +40,7 @@ extern UIPos16 *fn_80035F20(u8 arg0, s32 arg1, u16 arg2, s16 arg3);
 extern void fn_8003664C(u8 arg0, s32 arg1, u16 arg2, s32 arg3);
 extern u16 fn_80036824(u8 arg0, s32 arg1, s32 arg2);
 
-extern u8 lbl_80366158[0x30];
+extern u8 g_System[0x30];
 typedef struct DebugMenuState {
     /*0x00*/ s32 screen;
     /*0x04*/ s32 menuCursor;
@@ -292,7 +292,7 @@ void viewer2D_texViewerControls(void) {
     case INPUT_BUTTON_B:
         removeGraphicsElementFromScene(lbl_1_bss_2FCC);
         fn_80035A00();
-        setMemoryStackLo(*(void **)(lbl_80366158 + 8));
+        setMemoryStackLo(*(void **)(g_System + 8));
         item->parent->state = 1;
         break;
     case INPUT_BUTTON_Y:

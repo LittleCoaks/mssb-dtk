@@ -166,7 +166,7 @@ extern void AdjustGEOPalettePointers(void *arg0);
 extern void convertTextureHeader(void *arg0);
 extern void UpdateTexturePalettePointers(void *arg0, void *arg1);
 extern void haveActLayoutPointToGeoHeader(void *arg0, void *arg1);
-extern u8 lbl_80366158[0x30];
+extern u8 g_System[0x30];
 extern void setMemoryStackLo(void *arg0);
 extern void *_OSAllocFromHeap(s32 arg0, s32 arg1);
 extern void renderingRelated(void);
@@ -188,7 +188,7 @@ extern void LITXForm(void *arg0, void *arg1);
 extern void LITInitColor(void *light, GXColor color);
 extern void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 extern void DCFlushRangeNoSync(void *addr, u32 numBytes);
-extern u8 lbl_803C6CF8[0x708];
+extern u8 g_DiskLoader[0x708];
 extern f32 gCollisionRay[6];
 
 static u8 gEnvMapTexture[0x2A88] ATTRIBUTE_ALIGN(32);
@@ -976,7 +976,7 @@ void stadiumView_selectStadium(void) {
             break;
 
         case 3:
-            if ((s8)lbl_803C6CF8[0x715] != 1) {
+            if ((s8)g_DiskLoader[0x715] != 1) {
                 break;
             }
             stadiumView_relocateStadium(item->model);
@@ -993,7 +993,7 @@ void stadiumView_init(void) {
     s32 stadium;
     s32 variant;
 
-    setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
+    setMemoryStackLo(*(void **)(g_System + 0x8));
     item->state = 0;
 
     state = &gStadiumView;

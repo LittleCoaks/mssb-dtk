@@ -20,7 +20,7 @@ static Vec particlePositions[18];
 static u32 particleColors[18];
 static f32 particleWidths[18];
 
-extern u8 lbl_80366158[];
+extern u8 g_System[];
 f32 particleSin(s32 angle);
 f32 particleCos(s32 angle);
 void* fn_80031F34(void* head, s32 count);
@@ -1130,9 +1130,9 @@ BOOL fn_800328E0(u8* group) {
     PSMTXQuat(rotation, &q);
     do {
         if (p->delay > 0) {
-            p->delay -= (lbl_80366158[0x28] == 0);
+            p->delay -= (g_System[0x28] == 0);
         } else if (p->remaining != 0) {
-            if (lbl_80366158[0x28] == 0) {
+            if (g_System[0x28] == 0) {
                 p->force.z = 0.0f;
                 p->force.x = 0.0f;
                 p->force.y = 0.16344418f * p->mass;
@@ -1549,12 +1549,12 @@ BOOL fn_80031034(u8* group) {
             particleQuad[3].z = 0.0f;
         }
         if (p->fadeOutFrames <= p->remaining) {
-            if (lbl_80366158[0x28] == 0) {
+            if (g_System[0x28] == 0) {
                 p->scale *= p->initialScaleFactor;
             }
             alpha = p->peakAlpha * (p->life - p->remaining) / (p->life - p->fadeOutFrames);
         } else {
-            if (lbl_80366158[0x28] == 0) {
+            if (g_System[0x28] == 0) {
                 p->scale *= p->finalScaleFactor;
             }
             alpha = p->peakAlpha * p->remaining / p->fadeOutFrames;
@@ -1565,7 +1565,7 @@ BOOL fn_80031034(u8* group) {
         fn_80033CC8(p, e->texture);
         if (alpha < 0) {
             p->remaining = 0;
-        } else if (lbl_80366158[0x28] == 0) {
+        } else if (g_System[0x28] == 0) {
             p->pos.x += p->vel.x;
             p->pos.y += p->vel.y;
             p->pos.z += p->vel.z;
@@ -1947,7 +1947,7 @@ BOOL fn_8002F1AC(Vec* src, s32 key) {
     ParticleGroup* effect = findGroupAfter(NULL, 6);
     u8* node;
 
-    if (effect != NULL && lbl_80366158[0x28] == 0) {
+    if (effect != NULL && g_System[0x28] == 0) {
         node = (u8*)effect->nodes;
         while (node != NULL) {
             if (*(s32*)(node + 0x20) == key) {
@@ -2046,7 +2046,7 @@ BOOL fn_8002ECA0(u8* group) {
         GXColor1u32(*(u32*)(node + 0x40));
         GXTexCoord2f32(1.0f, 1.0f);
 
-        *(s16*)(node + 0x4A) -= (lbl_80366158[0x28] == 0);
+        *(s16*)(node + 0x4A) -= (g_System[0x28] == 0);
         if (*(s16*)(node + 0x4A) == 0) {
             *link = *(u8**)node;
             if (removedTail != NULL) {
@@ -2078,7 +2078,7 @@ BOOL fn_8002E828(u8* arg) {
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
-        node->life -= (node->life > 0) & (lbl_80366158[0x28] == 0);
+        node->life -= (node->life > 0) & (g_System[0x28] == 0);
         if (node->life > node->halfLife) {
             node->rgba[3] = node->peakAlpha * (node->initialLife - node->life) / node->halfLife;
         } else {
@@ -2102,8 +2102,8 @@ BOOL fn_8002E3DC(u8* arg) {
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
-        if (lbl_80366158[0x28] == 0) {
-            node->life -= (node->life > 0) & (lbl_80366158[0x28] == 0);
+        if (g_System[0x28] == 0) {
+            node->life -= (node->life > 0) & (g_System[0x28] == 0);
             node->rgba[3] -= node->peakAlpha / node->initialLife;
             node->sizeX = node->sizeY =
                 (node->endSize - node->size) * ((f32)(node->initialLife - node->life) / (f32)node->initialLife) + node->size;
@@ -2248,7 +2248,7 @@ BOOL fn_8002D82C(u8* group) {
     GXSetCullMode(0);
     GXSetZMode(1, 7, 0);
     GXSetBlendMode(1, 4, 1, 0);
-    paused = lbl_80366158;
+    paused = g_System;
     do {
         if (*(s16*)(node + 0x4A) == 0) {
             continue;
@@ -2487,7 +2487,7 @@ BOOL fn_8002C56C(u8* group) {
     GXSetCullMode(0);
     GXSetZMode(1, 7, 0);
     GXSetBlendMode(1, 4, 1, 0);
-    paused = lbl_80366158;
+    paused = g_System;
     if (paused[0x28] == 0 && *(u16*)(group + 0x40) != 0) {
         *(u16*)(group + 0x40) -= 1;
     }
@@ -3312,7 +3312,7 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
     removedHead = NULL;
     do {
         if (*(s16*)(node + 0x38) != 0) {
-            *(s16*)(node + 0x38) -= (lbl_80366158[0x28] == 0);
+            *(s16*)(node + 0x38) -= (g_System[0x28] == 0);
         } else if (*(s16*)(node + 0x3A) > 0) {
             idx = node[0x3C];
             if (idx != prevTex) {
@@ -3351,7 +3351,7 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
                 }
             }
 
-            if (lbl_80366158[0x28] == 0) {
+            if (g_System[0x28] == 0) {
                 PSVECAdd((Vec*)(node + 0x10), (Vec*)(node + 0x1C), (Vec*)(node + 0x10));
                 PSVECAdd((Vec*)(node + 0x4), (Vec*)(node + 0x10), (Vec*)(node + 0x4));
                 if (*(f32*)(node + 0x8) >= -*(f32*)(node + 0x30)) {
@@ -3395,7 +3395,7 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
             GXColor1u32(*(u32*)(node + 0x34));
             GXTexCoord2f32(1.0f, 0.0f);
 
-            *(s16*)(node + 0x3A) -= (lbl_80366158[0x28] == 0);
+            *(s16*)(node + 0x3A) -= (g_System[0x28] == 0);
         }
         if (*(s16*)(node + 0x3A) == 0) {
             *link = *(u8**)node;
@@ -3687,7 +3687,7 @@ BOOL fn_80027968(u8* arg) {
     }
     do {
         if (p->life > 0) {
-            if (lbl_80366158[0x28] == 0) {
+            if (g_System[0x28] == 0) {
                 PSVECScale(&p->vel, p->velocityScale, &pos);
                 PSVECAdd(&p->vel, &pos, &p->vel);
                 p->vel.y += p->accelY;
@@ -3788,7 +3788,7 @@ BOOL fn_80027968(u8* arg) {
             GXPosition3f32(eye.x + halfSize, eye.y - halfSize, eye.z);
             GXColor1u32(p->rgba);
             GXTexCoord2f32(1.0f, 0.0f);
-            if (spawn && e->batch == i % e->batchCount && lbl_80366158[0x28] == 0) {
+            if (spawn && e->batch == i % e->batchCount && g_System[0x28] == 0) {
                 PSVECScale(&p->vel, -1.0f, &eye);
                 color.bytes[3] = 0;
                 color.bytes[0] = e->baseColor + e->colorScale * p->color[0] / 255;
@@ -3801,7 +3801,7 @@ BOOL fn_80027968(u8* arg) {
                     swirlGroup->_18 = 0;
                 }
             }
-            if (lbl_80366158[0x28] == 0) {
+            if (g_System[0x28] == 0) {
                 for (k = 0; k < e->boxCount; k++) {
                     if (pos.x >= e->bounds[k * 6 + 0] && pos.y >= e->bounds[k * 6 + 1] && pos.z >= e->bounds[k * 6 + 2] &&
                         pos.x <= e->bounds[k * 6 + 3] && pos.y <= e->bounds[k * 6 + 4] && pos.z <= e->bounds[k * 6 + 5]) {
@@ -3960,7 +3960,7 @@ BOOL fn_80026E58(u8* group) {
         tgt.x = (*(Vec**)(group + 0x18))->x;
         tgt.y = (*(Vec**)(group + 0x18))->y;
         tgt.z = (*(Vec**)(group + 0x18))->z;
-        paused = lbl_80366158;
+        paused = g_System;
         do {
             if (*(s16*)(node + 0x24) > 0) {
                 *(s16*)(node + 0x24) -= (paused[0x28] == 0);

@@ -265,11 +265,11 @@ u8 lbl_3_data_11168[0x10] = {0};
 
 f32 lbl_3_data_11178[5] = {18.0f, 90.0f, 162.0f, 234.0f, 306.0f};
 
-extern s8 lbl_803C6CF8[0x716];
+extern s8 g_DiskLoader[0x716];
 extern struct {
     u8 _00[0x28];
     u8 _28;
-} lbl_80366158;
+} g_System;
 typedef struct _StadiumPropEntry {
     /*0x00*/ u8 _00[0x34];
     /*0x34*/ void* handle;
@@ -394,7 +394,7 @@ void processStadiumFileObjects(u8* types, int count, u8* base, u32* out) {
 
 // .text:0x000B9BB4 size:0x1B4 mapped:0x806F8C48
 BOOL loadStadiumObjects(int stadiumId) {
-    if (lbl_803C6CF8[0x715] == 1) {
+    if (g_DiskLoader[0x715] == 1) {
         switch (stadiumId) {
         case STADIUM_ID_MARIO_STADIUM:
             hugeAnimStruct.stadiumObjectLoading = ARAMTransfer(StadiumPropFiles[STADIUM_ID_MARIO_STADIUM], 0, 0, 0);
@@ -429,7 +429,7 @@ BOOL loadStadiumObjects(int stadiumId) {
 
 // .text:0x000B99E4 size:0x1D0 mapped:0x806F8A78
 void calledWhileMatchIsLoading(void) {
-    if (lbl_803C6CF8[0x715] == 1) {
+    if (g_DiskLoader[0x715] == 1) {
         stadiumObjectCollision.objectsLoaded = 0;
         loadStadiumLighting(g_d_GameSettings.StadiumID, hugeAnimStruct.stadiumObjectLoading);
         removeCurrentDrawingItem();
@@ -586,7 +586,7 @@ void hazardSimulationRelated(void) {
     if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
         stadiumObjectCollision.rngConfig = rand();
     }
-    if (lbl_80366158._28 != 0) {
+    if (g_System._28 != 0) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             if (stadiumObjectCollision.updateFunc != NULL) {
                 stadiumObjectCollision.updateFunc();
@@ -737,7 +737,7 @@ void fn_3_B8C08(Mtx view) {
                 PSMTXMultVec(local, &origin, &origin);
                 setVectors(origin);
             }
-            if (obj->effect != NULL && lbl_80366158._28 == 0 && obj->nodeDrawFlags != 0) {
+            if (obj->effect != NULL && g_System._28 == 0 && obj->nodeDrawFlags != 0) {
                 fn_80024DB0(obj->effect->state);
                 fn_80024FA4(obj->model, obj->effect->handle, obj->effect->state, -1);
             }

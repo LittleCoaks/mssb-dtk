@@ -21,7 +21,7 @@
 // .text 0x80069B68-0x8006C0D0: one translation unit by its literal pool (docs/splits.md,
 // 2026-11-20). The title / boot-sequence scenes.
 
-extern u8 lbl_80366158[0x30];
+extern u8 g_System[0x30];
 extern u8 lbl_803716B8[];
 
 /* Audio group load request (the layout requestAudioGroupLoad takes). */
@@ -89,18 +89,18 @@ void fn_8006A500(u32 a, u32 b, f32 alpha);
 void fn_8006A824(u32 a, u32 b, f32 alpha);
 void addDrawCallback(s32 arg0, void* arg1);
 void* _OSAllocFromHeap(s32 alignment, s32 size);
-void fn_800ADC40(void* a, void* b);
-BOOL fn_800ADB04(void* src, void* dec, u8 a, u8 b);
+void movie_init(void* a, void* b);
+BOOL movie_open(void* src, void* dec, u8 a, u8 b);
 void setActiveDecoder(void* arg);
-BOOL fn_800ADAFC(void);
-u32 fn_800AD6BC(void* dec);
-void fn_800AD500(void* dec, u8* base);
-void fn_800AD95C(void* dec, u8 flag);
-BOOL fn_800AD780(void* dec);
-void fn_800AD9F4(void* dec);
-void fn_800ADBFC(void);
-void fn_800AD830(void* dec);
-void fn_800AD070(void);
+BOOL movie_isOpen(void);
+u32 movie_getWorkSize(void* dec);
+void movie_setWorkBuffer(void* dec, u8* base);
+void movie_play(void* dec, u8 flag);
+BOOL movie_isStopped(void* dec);
+void movie_close(void* dec);
+void movie_quit(void);
+void movie_stop(void* dec);
+void movie_update(void);
 void freeMemoryBlock(void* block);
 void fn_8006B668(void);
 void initBootSequence(void);
@@ -108,7 +108,7 @@ void popSoundGroupChecked(void);
 void freeAudioFile(s32 arg);
 void freeAlignedMemoryBlock(void* arg);
 extern u8 lbl_8037169C[];
-extern u8 lbl_800EFBA4[];
+extern u8 menuFxVolumes[];
 void* allocateAlignedMemoryBlock(s32 align, s32 size);
 void* ARAMTransfer(void* file, s32 arg1, s32 arg2, s32 arg3);
 void requestAudioGroupLoad(void* arg);
@@ -116,7 +116,7 @@ void fn_80035750(void* buffer, void* textures, s32 id);
 void convertTextureHeader(void* tex);
 void fn_8006B78C(void);
 void fn_8006BB60(void);
-void setVideoWidescreen(BOOL widescreen);
+void setBootVideoMode(BOOL widescreen);
 extern u8 drawBufferIndex;
 
 // One queued draw for fn_8006AC24, which picks the routine by mode.
@@ -162,7 +162,7 @@ BOOL loadTitleScreenTextures(void) {
     if (diskReadRelated(&titleScreenTexturesFileDescriptor, 0x16)) {
         lbl_803CBD30 = insertSceneTask(fn_80069B08, currentDrawingItem->priority);
         addGraphicsElementToScene(lbl_803CBD30, lbl_80109378);
-        lbl_80366158[0x2A] = 0;
+        g_System[0x2A] = 0;
         return TRUE;
     }
     return FALSE;
@@ -440,21 +440,21 @@ void initBootSequence(void) {
         *(void**)(it + 0x1C) = _OSAllocFromHeap(0x20, 0x1C0);
         memset(*(void**)(it + 0x1C), 0, 0x1C0);
         *(void**)(it + 0x20) = _OSAllocFromHeap(0x20, 0x400000);
-        fn_800ADC40(*(void**)(it + 0x20), (void*)0x400000);
+        movie_init(*(void**)(it + 0x20), (void*)0x400000);
         *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
         break;
     case 1:
-        if (fn_800ADB04(BootSequenceFiles, *(void**)(it + 0x1C), 0, 0)) {
+        if (movie_open(BootSequenceFiles, *(void**)(it + 0x1C), 0, 0)) {
             setActiveDecoder(*(void**)(it + 0x1C));
             *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
         }
         break;
     case 2:
-        if (fn_800ADAFC()) {
-            u32 size = fn_800AD6BC(*(void**)(it + 0x1C));
+        if (movie_isOpen()) {
+            u32 size = movie_getWorkSize(*(void**)(it + 0x1C));
             *(void**)(it + 0x24) = _OSAllocFromHeap(0x20, size);
-            fn_800AD500(*(void**)(it + 0x1C), *(u8**)(it + 0x24));
-            fn_800AD95C(*(void**)(it + 0x1C), 1);
+            movie_setWorkBuffer(*(void**)(it + 0x1C), *(u8**)(it + 0x24));
+            movie_play(*(void**)(it + 0x1C), 1);
             *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
         }
         break;
@@ -464,10 +464,10 @@ void initBootSequence(void) {
             break;
         }
     case 4:
-        if (fn_800AD780(*(void**)(it + 0x1C))) {
+        if (movie_isStopped(*(void**)(it + 0x1C))) {
             setActiveDecoder(NULL);
-            fn_800AD9F4(*(void**)(it + 0x1C));
-            fn_800ADBFC();
+            movie_close(*(void**)(it + 0x1C));
+            movie_quit();
             freeMemoryBlock(*(void**)(it + 0x24));
             freeMemoryBlock(*(void**)(it + 0x20));
             freeMemoryBlock(*(void**)(it + 0x1C));
@@ -479,14 +479,14 @@ void initBootSequence(void) {
         break;
     case 5:
         if (++it[0x38] == 0x1E) {
-            fn_800AD830(*(void**)(it + 0x1C));
+            movie_stop(*(void**)(it + 0x1C));
             *(s16*)(it + 0x34) = 4;
         }
         break;
     }
 
     if (*(s16*)(it + 0x34) >= 3) {
-        fn_800AD070();
+        movie_update();
     }
     if (it[0x38] != 0) {
         BOOT_FADE_REC(it)->mode = 4;
@@ -534,12 +534,12 @@ void fn_8006B230(void) {
         if (*(u16*)((u8*)&g_PadInput + 2) & 0x1100) {
             for (i = 0; i < 4; i++) {
                 if (*(u16*)((u8*)&g_PadInput + i * 0x20 + 2) & 0x1100) {
-                    lbl_80366158[0x27] = i;
+                    g_System[0x27] = i;
                     break;
                 }
             }
             *(s16*)(parent + 0x34) = 4;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (sndFXCheck(*(u32*)(parent + 0x30)) == SND_ID_ERROR) {
             if (lbl_803CB8D8 != 0) {
                 *(s16*)(parent + 0x34) = 6;
@@ -646,7 +646,7 @@ void fn_8006B78C(void) {
     switch (state) {
     case 0:
         enableReset();
-        lbl_80366158[0x20] = 1;
+        g_System[0x20] = 1;
     case 3:
     case 6:
         if (++it[0x38] == 0x1E) {
@@ -670,7 +670,7 @@ void fn_8006B78C(void) {
         if (it[0x38] != 0) {
             it[0x38]--;
             flag = TRUE;
-        } else if (state != 8 || lbl_803C6CF8.cancel.bytes[1] == 1) {
+        } else if (state != 8 || g_DiskLoader.cancel.bytes[1] == 1) {
             (*(s16*)(it + 0x34))++;
         }
         break;
@@ -720,7 +720,7 @@ void fn_8006BB60(void) {
     case 1:
         if ((*(u16*)(it + 0x36))-- == 0) {
             enableReset();
-            lbl_80366158[0x20] = 1;
+            g_System[0x20] = 1;
             *(u16*)(it + 0x36) = 0xD98;
             *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
         }
@@ -772,7 +772,7 @@ void fn_8006BE00(void) {
         ARAMTransfer(&titleScreenTexturesFileDescriptor, *(s32*)(it + 0x28), 0, 0);
         *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
     case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             p = *(u8**)(it + 0x28);
             *(u32*)p = *(u32*)p + (u32)p;
             p = *(u8**)(it + 0x28);
@@ -791,11 +791,11 @@ void fn_8006BE00(void) {
         if (it[0x3A] != 0 && lbl_8037169C[0x12] == 0) {
             break;
         }
-        if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.cancel.bytes[1] != 1) {
             break;
         }
-        if (lbl_80366158[0x29] == 0 || lbl_80366158[0x29] == 1) {
-            setBlackScreenCallback((void (*)(void))setVideoWidescreen);
+        if (g_System[0x29] == 0 || g_System[0x29] == 1) {
+            setBlackScreenCallback((void (*)(void))setBootVideoMode);
         }
         lbl_801093B8.status = currentDrawingItem;
         requestAudioGroupLoad(&lbl_801093B8);
@@ -805,7 +805,7 @@ void fn_8006BE00(void) {
         *(s16*)(it + 0x34) = 0;
         it[0x38] = 0;
         it[0x39] = 0;
-        switch (lbl_80366158[0x29]) {
+        switch (g_System[0x29]) {
         case 0:
             currentDrawingItem->func = fn_8006BB60;
             break;
@@ -820,7 +820,7 @@ void fn_8006BE00(void) {
     }
 }
 
-void setVideoWidescreen(BOOL widescreen) {
+void setBootVideoMode(BOOL widescreen) {
     if (widescreen) {
         lbl_803CBD34 = &lbl_8010928C;
     } else {

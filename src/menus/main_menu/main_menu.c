@@ -24,10 +24,10 @@ u8 lbl_2_bss_D988[0x360]; // common, unreferenced
 extern u32 lbl_803CB750[4];
 extern GameSetUpStep gameSetUpStep;
 extern u8 menuNumber[0x28];
-extern u8 lbl_800EFBA4[0x10];
+extern u8 menuFxVolumes[0x10];
 extern int menuCursors[0x16];
 extern u8 *menuControlVariables;
-extern u8 lbl_80366158[0x30];
+extern u8 g_System[0x30];
 extern u8 lineUpInfoStruct[0x48];
 extern E(s16, CHAR_ID) lbl_2_data_E64[2][9];
 extern E(s16, CHAR_ID) lbl_2_data_E88[18];
@@ -38,7 +38,7 @@ extern u8 menuMusic[0x10];
 extern u8 *currentDrawingItem;
 
 void clearModelState(void);
-void initializeUnknown(void);
+void resetMenuMusic(void);
 void requestMenuSoundGroupLoad(void *arg0);
 int updateFileLoadQueue(void);
 void fn_2_12988(void);
@@ -265,7 +265,7 @@ void mainMenuScreen(void) {
             break;
         }
 
-        initializeUnknown();
+        resetMenuMusic();
         fn_2_1D28();
         Static_Stats_Tables._4700[0] = 0;
         Static_Stats_Tables._4700[1] = 0;
@@ -458,16 +458,16 @@ void mainMenuRelated(void) {
 
             *(u16 *)(menuControlVariables + 4) = 5;
             updateCharacterSelectProcessCode(0, 0x58);
-            lbl_80366158[0x27] = 0;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            g_System[0x27] = 0;
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
             break;
         }
 
         if (input.newInput & INPUT_BUTTON_B) {
-            lbl_80366158[0x29] = 2;
+            g_System[0x29] = 2;
             Static_Stats_Tables.sceneAlive = 0;
             *(u16 *)(menuControlVariables + 4) = 6;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             break;
         }
 
@@ -485,7 +485,7 @@ void mainMenuRelated(void) {
             }
 
             updateCharacterSelectProcessCode(0, 0x56);
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         }
         break;
 
@@ -692,16 +692,16 @@ void fn_2_1D28(void) {
 void cursorSndFx(u16 button) {
     switch (button) {
     case INPUT_BUTTON_A:
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         break;
     case INPUT_BUTTON_B:
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         break;
     case INPUT_BUTTON_LEFT:
     case INPUT_BUTTON_RIGHT:
     case INPUT_BUTTON_DOWN:
     case INPUT_BUTTON_UP:
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         break;
     case INPUT_TRIGGER_R:
     case INPUT_TRIGGER_L:
@@ -792,16 +792,16 @@ void fn_2_1800(void) {
 
         *(u16 *)(menuControlVariables + 4) = 5;
         updateCharacterSelectProcessCode(0, 0x58);
-        lbl_80366158[0x27] = 0;
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        g_System[0x27] = 0;
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         return;
     }
 
     if (input.newInput & INPUT_BUTTON_B) {
-        lbl_80366158[0x29] = 2;
+        g_System[0x29] = 2;
         Static_Stats_Tables.sceneAlive = 0;
         *(u16 *)(menuControlVariables + 4) = 6;
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         return;
     }
 
@@ -819,7 +819,7 @@ void fn_2_1800(void) {
         }
 
         updateCharacterSelectProcessCode(0, 0x56);
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     }
 }
 
@@ -873,16 +873,16 @@ void mainMenu_handleInput(void) {
 
         *(u16 *)(menuControlVariables + 4) = 5;
         updateCharacterSelectProcessCode(0, 0x58);
-        lbl_80366158[0x27] = 0;
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        g_System[0x27] = 0;
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         return;
     }
 
     if (input.newInput & INPUT_BUTTON_B) {
-        lbl_80366158[0x29] = 2;
+        g_System[0x29] = 2;
         Static_Stats_Tables.sceneAlive = 0;
         *(u16 *)(menuControlVariables + 4) = 6;
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         return;
     }
 
@@ -900,6 +900,6 @@ void mainMenu_handleInput(void) {
         }
 
         updateCharacterSelectProcessCode(0, 0x56);
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     }
 }

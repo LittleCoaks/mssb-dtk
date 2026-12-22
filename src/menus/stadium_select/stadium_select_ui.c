@@ -24,7 +24,7 @@ extern u8 menuHeaderScreens[0x5D0];
 extern u8 lbl_803CBCD8[8];
 extern UIRecordDescriptor lbl_2_data_2B4DC[];
 extern int menuCursors[0x16];
-extern u8 lbl_800EFBA4[];
+extern u8 menuFxVolumes[];
 extern CssWork cssWork;
 extern u8 lbl_803CBBC4[];
 
@@ -170,7 +170,7 @@ BOOL fn_2_85310(u16 unkR3, u16 buttons, u32 unkR5) {
     BOOL result = FALSE;
 
     if ((unkR5 & 3) != 0) {
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         if (menuCursors[0] == 1) {
             updateCharacterSelectProcessCode(0, 1);
         } else {
@@ -178,11 +178,11 @@ BOOL fn_2_85310(u16 unkR3, u16 buttons, u32 unkR5) {
         }
         menuCursors[0] ^= 1;
     } else if ((buttons & 0x100) != 0) {
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         updateCharacterSelectProcessCode(0, 3);
         result = TRUE;
     } else if ((buttons & 0x200) != 0) {
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         if (menuCursors[0] == 1) {
             updateCharacterSelectProcessCode(0, 3);
             result = TRUE;

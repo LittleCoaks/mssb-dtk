@@ -69,7 +69,7 @@ are true same-offset disagreements rather than layout drift.
 | `0x800219b4` | function | `f_initSound` | `initSound` |
 | `0x80022dac` | function | `f_InitBone` | `InitBone` |
 | `0x800232e0` | function | `f_InitActorWithLayout` | `InitActorWithLayout` |
-| `0x80024840` | function | `challengeStarRelatedInd` | `endOfGame/Campaign_starRelated?` |
+| `0x80024840` | function | `isStarMissionComplete` | `endOfGame/Campaign_starRelated?` |
 | `0x80034220` | function | `minigamesSetSomePointers` | `initMinigamePointers` |
 | `0x8003452c` | function | `minigamesGXStuff` | `configureMinigameGX` |
 | `0x800348c8` | function | `minigamesSetSomePointers2` | `setupMinigamePointerStruct` |

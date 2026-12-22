@@ -41,7 +41,7 @@
 #include "HugeAnimStruct.h"
 
 
-extern u8 lbl_800EFBA4[0x10];
+extern u8 menuFxVolumes[0x10];
 extern u8 lbl_8037169C[0x1C];
 extern u8 highLevelSimulationFlag[3];
 extern u16 stadiumHazardSoundIDs[16];
@@ -1409,22 +1409,22 @@ void toyFieldPause(void) {
 void toyFieldPauseMenuInput(void) {
     if (pauseControl._004[1] & INPUT_BUTTON_START) {
         pauseControl.state = 4;
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
     } else if (pauseControl._004[1] & INPUT_BUTTON_A) {
         if (pauseControl.cursor == 0) {
             pauseControl.state = 4;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (pauseControl.cursor == 1) {
             pauseControl.state = 8;
             pauseControl._1D4 = 0;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (pauseControl.cursor == 2) {
             pauseControl.state = 6;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (pauseControl.cursor == 3) {
             exitMenu_resetFrame();
             pauseControl.state = 9;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         }
     } else if (pauseControl._004[1] & INPUT_BUTTON_B) {
         if (pauseControl.cursor != 0) {
@@ -1432,20 +1432,20 @@ void toyFieldPauseMenuInput(void) {
         } else {
             pauseControl.state = 4;
         }
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
     } else if (((u16*)pauseControl._004)[2] & INPUT_BUTTON_UP) {
         if (pauseControl.cursor > 0) {
             pauseControl.cursor--;
         } else {
             pauseControl.cursor = 3;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     } else if (((u16*)pauseControl._004)[2] & INPUT_BUTTON_DOWN) {
         pauseControl.cursor++;
         if (pauseControl.cursor >= 4) {
             pauseControl.cursor = 0;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     }
 }
 
@@ -1540,20 +1540,20 @@ void toyFieldPostMenuInput(void) {
         } else {
             pauseControl.state = 4;
         }
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
     } else if (checkForButtonPressToSkip(1, INPUT_BUTTON_UP)) {
         if (pauseControl.cursor != 0) {
             pauseControl.cursor--;
         } else {
             pauseControl.cursor = 2;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     } else if (checkForButtonPressToSkip(1, INPUT_BUTTON_DOWN)) {
         pauseControl.cursor++;
         if (pauseControl.cursor >= 3) {
             pauseControl.cursor = 0;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     }
 }
 

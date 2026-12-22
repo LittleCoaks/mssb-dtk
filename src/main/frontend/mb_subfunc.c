@@ -34,11 +34,11 @@ u16 lbl_803CBD1A;
 u8 lbl_803CBD19;
 u8 lbl_803CBD18;
 
-extern void fn_800A8B78(void* stream);
+extern void jukeboxRemoveTrack(void* stream);
 extern u16 jukeboxGetVolume(void);
 extern void jukeboxSetVolume(u32 left, u32 right);
 extern void jukeboxSetMode(u32 mode);
-extern void fn_800A8E30(StreamDescriptor* desc, void* work, u32 arg2, u32 arg3);
+extern void jukeboxQueueTrackUnchecked(StreamDescriptor* desc, void* work, u32 arg2, u32 arg3);
 extern void relocateTextBank(TextBank* bank);
 
 u8 lbl_803CB8D0[3] = { 3, 2, 1 };
@@ -270,7 +270,7 @@ BOOL loadTestTextFile(void) {
         lbl_803CBD24[0]++;
         break;
     case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_TEST]);
             lbl_803CBD24[0] = 0;
             return FALSE;
@@ -494,7 +494,7 @@ void playStream(u8 streamId) {
         } else {
             jukeboxSetMode(2);
         }
-        fn_800A8E30(&streamDescriptors[id], jukeboxWork[id], 0, 0);
+        jukeboxQueueTrackUnchecked(&streamDescriptors[id], jukeboxWork[id], 0, 0);
         jukeboxCmd(4);
         jukeboxCmd(1);
     }
@@ -503,7 +503,7 @@ void playStream(u8 streamId) {
 void playMenuStream(u8 index) {
     if (audioFileDescriptors.enableMusic) {
         jukeboxCmd(3);
-        fn_800A8B78(lbl_802E4CE8[index]);
+        jukeboxRemoveTrack(lbl_802E4CE8[index]);
     }
 }
 

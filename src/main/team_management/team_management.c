@@ -76,7 +76,7 @@ extern struct {
 
 extern GameSetUpStep gameSetUpStep;
 
-extern u8 lbl_800EFBA4[0x10];
+extern u8 menuFxVolumes[0x10];
 /* .sbss is laid out in reverse declaration order. The first two are read only
  * by menus.rel; docs/splits.md, "Fifth pass", says why they are here. */
 u8 lbl_803CBCE0;
@@ -122,9 +122,9 @@ static inline void teamManagement_setRosterView(u8 team, u8 view) {
             g_TeamManagement.rosterView[team] = view;
         }
         updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CHANGE_ROSTER_VIEW);
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     } else {
-        sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
+        sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
     }
 }
 
@@ -176,14 +176,14 @@ void teamManagement_takeInputs(s32 playerIndex) {
     if (input.newInput & PAD_TRIGGER_Z) {
         if (g_TeamManagement.zMenuOpen[team] != 0) {
             g_TeamManagement.zMenuOpen[team] = 0;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             return;
         }
         if (g_TeamManagement.teamManagement_cursorPos[team] != 0) {
             g_TeamManagement.zMenuOpen[team] = 1;
             g_TeamManagement.zMenuActive[team] = 1;
             g_TeamManagement.zMenuPage[team] = Z_MENU_PAGE_MAIN;
-            sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
+            sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, 0);
         }
         return;
     }
@@ -199,7 +199,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
             return;
         }
         swapPosMenu_up_downPress(0, team);
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         return;
     }
 
@@ -214,7 +214,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
             return;
         }
         swapPosMenu_up_downPress(1, team);
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         return;
     }
 
@@ -225,7 +225,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
             }
             g_TeamManagement.zMenuPage[team] = Z_MENU_PAGE_MAIN;
             g_TeamManagement.zMenuPageLoaded[team] = 0;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             return;
         }
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_TeamManagement.unkCF70 != 0) {
@@ -245,7 +245,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
             }
             g_TeamManagement.zMenuPage[team] = Z_MENU_PAGE_STAR_MOVES;
             g_TeamManagement.zMenuPageLoaded[team] = 0;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             return;
         }
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_TeamManagement.unkCF70 != 0) {
@@ -261,7 +261,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
     if (input.newInput & PAD_TRIGGER_R) {
         if (g_TeamManagement.zMenuOpen[team] != 0) {
             g_TeamManagement.zMenuOpen[team] = 0;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             return;
         }
         if (g_TeamManagement.teamMenuType[team] == TEAM_MENU_TYPE_BATTER_SWAP) {
@@ -283,7 +283,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
     if (input.newInput & PAD_TRIGGER_L) {
         if (g_TeamManagement.zMenuOpen[team] != 0) {
             g_TeamManagement.zMenuOpen[team] = 0;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             return;
         }
         if (g_TeamManagement.teamMenuType[team] == TEAM_MENU_TYPE_BATTER_SWAP) {
@@ -305,7 +305,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
     if (input.newInput & PAD_BUTTON_X) {
         if (g_TeamManagement.zMenuOpen[team] != 0) {
             g_TeamManagement.zMenuOpen[team] = 0;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             return;
         }
         if (g_TeamManagement.teamManagement_cursorPos[team] == 0) {
@@ -330,7 +330,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
     if (input.newInput & PAD_BUTTON_Y) {
         if (g_TeamManagement.zMenuOpen[team] != 0) {
             g_TeamManagement.zMenuOpen[team] = 0;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             return;
         }
         slot = g_TeamManagement.teamManagement_cursorPos[team];
@@ -345,12 +345,12 @@ void teamManagement_takeInputs(s32 playerIndex) {
                     g_TeamManagement.starMenuCursorPos = 0;
                     g_TeamManagement.starMenuDrawStep = STAR_MENU_DRAW_STEP_OPEN;
                     g_TeamManagement.teamManagementProcessID = TEAM_MANAGEMENT_PROCESS_STAR_MENU_UNUSED;
-                    sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
+                    sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, 0);
                 }
             } else if (superstarUnlocked[inMemRoster[team][slot - 1].stats.CharID] != 0 &&
                        g_TeamManagement.inProgress_superStarAPlayer[team] == 0) {
                 g_TeamManagement.inProgress_superStarAPlayer[team] = 1;
-                sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
+                sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, 0);
             }
         }
         return;
@@ -359,7 +359,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
     if (input.newInput & PAD_BUTTON_A) {
         if (g_TeamManagement.zMenuOpen[team] != 0) {
             g_TeamManagement.zMenuOpen[team] = 0;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             return;
         }
         if (g_TeamManagement.teamConfirmed[team] != 0) {
@@ -370,7 +370,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
         }
         if (g_d_GameSettings._06 == 2) {
             if (g_TeamManagement.teamManagement_cursorPos[team] != 0 && g_TeamManagement.teamMenuType[team] == TEAM_MENU_TYPE_BATTER_SWAP) {
-                sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
+                sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
                 return;
             }
         }
@@ -379,7 +379,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
             g_TeamManagement.unkCF70 = 0;
             g_TeamManagement.unkCF6B = 1;
             updateCharacterSelectProcessCode(0, 0x46);
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
             return;
         }
 
@@ -388,7 +388,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
                 g_TeamManagement.teamManagementProcessID = TEAM_MANAGEMENT_PROCESS_UNLOAD_MENU_1;
             }
             if (g_TeamManagement.teamManagement_cursorPos[team] != 0) {
-                sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
+                sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
                 return;
             }
             if (g_d_GameSettings._06 == 2) {
@@ -446,21 +446,21 @@ void teamManagement_takeInputs(s32 playerIndex) {
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_MOVE);
             g_TeamManagement.swapCompleted[team] = 1;
         }
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         return;
     }
 
     if (input.newInput & PAD_BUTTON_B) {
         if (g_TeamManagement.zMenuOpen[team] != 0) {
             g_TeamManagement.zMenuOpen[team] = 0;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             return;
         }
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_TeamManagement.unkCF70 != 0) {
             g_TeamManagement.unkCF70 = 0;
             g_TeamManagement.unkCF6B = 1;
             updateCharacterSelectProcessCode(0, 0x46);
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             return;
         }
         if (g_TeamManagement.charSelectedToBeSwapped[team] != 0) {
@@ -525,7 +525,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
                 updateCharacterSelectProcessCode(team, 0x33);
             }
         }
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         return;
     }
 }
@@ -717,7 +717,7 @@ void pauseMenuSelection(void) {
         input.processedInput = g_TeamManagement.playerInputs[Static_Stats_Tables.playerNumberByPort[0]].processedInput;
         if (input.newInput & PAD_BUTTON_B) {
             g_TeamManagement.scoutFlagMenuState = SCOUT_FLAG_MENU_STATE_CLOSE;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
             g_TeamManagement.teamManagementProcessID = TEAM_MANAGEMENT_PROCESS_UNLOAD_MENU_2;
         }
         break;

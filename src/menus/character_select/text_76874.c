@@ -21,7 +21,7 @@ extern CssWork cssWork;
 extern Text00110Ctl *menuControlVariables;
 extern int menuCursors[0x16];
 extern u8 challengeCaptainCharIDArray[];
-extern u8 lbl_800EFBA4[];
+extern u8 menuFxVolumes[];
 
 #define SCENE_RECORD(scene, base) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base)].object)
 #define CHANNEL_RECORD(scene, channel, base) ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (channel)].object)
@@ -305,7 +305,7 @@ void removeAllPlayersFromTeam(MenuScene *scene, s32 controller) {
             if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && port != 0) {
                 gameSetUpStep.currentCharacterSelectProcess[port] = 0;
             }
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         }
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             if (Static_Stats_Tables.captainSelectedID[port] == cursorPositions.roster.rosterCharID[port][i]) {

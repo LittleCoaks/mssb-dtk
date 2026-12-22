@@ -68,7 +68,7 @@ extern ChallengeScriptWork *menuWork;
 extern ChallengeState *challengeState;
 extern u8 *largeMenuTable;
 extern u8 *smallMenuTable;
-extern u8 lbl_803C6CF8[];
+extern u8 g_DiskLoader[];
 extern u8 menuNumber[];
 extern u8 challengeDialogueTextFileDescriptor[];
 
@@ -1344,7 +1344,7 @@ void challenge_loadDialogueTextTask(void) {
         item->state = 1;
         break;
     case 1:
-        if ((s8)lbl_803C6CF8[0x715] == TRUE) {
+        if ((s8)g_DiskLoader[0x715] == TRUE) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_CHALLENGE]);
             item->state = 2;
         }

@@ -29,7 +29,7 @@ extern u8 menuNumber[0x28];
 extern u8 lbl_3_data_84B8[];
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
-extern u8 lbl_800EFBA4[];
+extern u8 menuFxVolumes[];
 extern u8 lbl_8037169C[];
 extern s16 lbl_80109410[];
 extern struct {
@@ -1192,7 +1192,7 @@ void fn_3_EB6E0(void) {
         i++;
     } while (i < g_Minigame.miniGameNumberOfParticipants);
     if (changed && g_Minigame.GameMode_MiniGame == MINI_GAME_ID_NONE) {
-        sndFXStartEx(0x1C0, lbl_800EFBA4[9], 0x3F, 0);
+        sndFXStartEx(0x1C0, menuFxVolumes[9], 0x3F, 0);
     }
 }
 
@@ -1360,7 +1360,7 @@ void toyField_updateScoreHud(void) {
         }
     } while (++i < g_Minigame.miniGameNumberOfParticipants);
     if (changed && g_Minigame.toyField_coinsRemaining == 0) {
-        sndFXStartEx(0x1C0, lbl_800EFBA4[9], 0x3F, 0);
+        sndFXStartEx(0x1C0, menuFxVolumes[9], 0x3F, 0);
     }
 }
 
@@ -1842,7 +1842,7 @@ void minigame_pointsTally(void) {
                         scene->state = 4;
                     }
                 }
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             }
             break;
         case 5:
@@ -1926,6 +1926,6 @@ void minigame_pointsTally(void) {
         } while (i < g_Minigame.miniGameNumberOfParticipants);
     }
     if (tick != FALSE) {
-        sndFXStartEx(0x1C1, lbl_800EFBA4[0xA], 0x3F, 0);
+        sndFXStartEx(0x1C1, menuFxVolumes[0xA], 0x3F, 0);
     }
 }

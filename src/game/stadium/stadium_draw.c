@@ -36,7 +36,7 @@ static struct {
 } lbl_3_bss_18;
 UNK_StadiumCollision g_UNK_StadiumDetails;
 extern u8 drawBufferIndex;
-extern void* getSceneMode(void);
+extern void* isDiscErrorActive(void);
 extern void GEOFreePaletteTextures(void* block);
 static const GXColor fogBlack = {0, 0, 0, 0};
 extern void copyTextureRect(void* source, void* destination, s32 sourceX, s32 sourceY,
@@ -1102,7 +1102,7 @@ void CTRLBuildMatrixRelated(void* object) {
 }
 
 void fn_3_35F0(void) {
-    if (getSceneMode() == 0) {
+    if (isDiscErrorActive() == 0) {
         GXColor clearColor = *(GXColor*)((u8*)&g_UNK_StadiumDetails + 0x76C);
         GXSetCopyClear(clearColor, 0xFFFFFF);
     }

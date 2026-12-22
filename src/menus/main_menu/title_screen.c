@@ -30,7 +30,7 @@ static u8 lbl_2_bss_B2C4[0x37C];
 static TitlePrompt *lbl_2_bss_B2C0;
 extern menuControlStruct *menuControlVariables;
 extern u8 cardCheck[];
-extern u8 lbl_80366158[];
+extern u8 g_System[];
 
 DebugMenuText lbl_2_data_2FFF8 = {
     { "BAT FIRST", "BAT LAST" },
@@ -156,7 +156,7 @@ void title_checkMemoryCard(void) {
     switch (work->cardStep) {
     case 0:
         if (cardCheck[0] == 0) {
-            lbl_80366158[0x1F] = TRUE;
+            g_System[0x1F] = TRUE;
             startMemoryCardCheck();
             work->cardStep++;
             break;

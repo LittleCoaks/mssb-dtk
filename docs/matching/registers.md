@@ -368,7 +368,7 @@ seen: main/C3/actor/act
 seen: main/Musyx/synthmacros
 
 ### Stored value that is used again takes a higher register than the base address, target's a lower one → take it from the store: `x = a[i] = expr;`
-fn_800A6354 had every instruction right, with the base, the array address and the new value in r5/r6/r7 against the target's r6/r7/r5. About 700 declaration orders, helpers, types and index forms did not fix it. `new_val = data.values2[data.count2]._00 = base - size;` did: the value of an assignment is a compiler temporary, numbered after the base address, and new_val becomes a copy of it. The reverse chain, `a[i]._00 = new_val = ...`, computes into the local and changes nothing.
+allocAramHigh had every instruction right, with the base, the array address and the new value in r5/r6/r7 against the target's r6/r7/r5. About 700 declaration orders, helpers, types and index forms did not fix it. `new_val = data.values2[data.count2]._00 = base - size;` did: the value of an assignment is a compiler temporary, numbered after the base address, and new_val becomes a copy of it. The reverse chain, `a[i]._00 = new_val = ...`, computes into the local and changes nothing.
 seen: main/main/file/File_0x800a6304
 
 ### Constant before a branch MWCC folds to `b` is in r4/r5, not r0 → the dead arm tested something that needed a load
@@ -518,7 +518,7 @@ For a call, the code generator sets the argument registers in order, so `f(quad,
 seen: main/main/ui/ui_draw
 
 ### A one-use value should take a named local's low number, ours folds it into the expression → assign the local twice
-Named locals are numbered below the code generator's temporaries and coloured after them. IRO pastes a local that is set once and used once into its use, so its value becomes a temporary. In fn_800AD6BC `texSize = pixels << (format + 1); size += ALIGN32(texSize) * 2;` gave the shift a new temporary (77.1). `texSize = pixels << (format + 1); texSize = ALIGN32(texSize); size += texSize * 2;` kept the shift in `texSize` and matched. The statements must also follow the target's running sum: video, texture, audio, blocks, frames.
+Named locals are numbered below the code generator's temporaries and coloured after them. IRO pastes a local that is set once and used once into its use, so its value becomes a temporary. In movie_getWorkSize `texSize = pixels << (format + 1); size += ALIGN32(texSize) * 2;` gave the shift a new temporary (77.1). `texSize = pixels << (format + 1); texSize = ALIGN32(texSize); size += texSize * 2;` kept the shift in `texSize` and matched. The statements must also follow the target's running sum: video, texture, audio, blocks, frames.
 seen: main/main/movie/movie
 
 ### One `li` zeroes two locals in the target, ours has a `li` for each → make them members of a local struct

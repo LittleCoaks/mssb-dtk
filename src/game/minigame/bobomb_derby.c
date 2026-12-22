@@ -30,7 +30,7 @@
 #include "Dolphin/mtx.h"
 
 extern void SetGameStatus(GAME_STATUS status);
-extern u8 lbl_800EFBA4[0x10];
+extern u8 menuFxVolumes[0x10];
 extern void minigames_shufflePlayOrder(void);
 extern void minigameQueueHudEvent(int a, int b);
 extern u8 animRelated[0x124];
@@ -278,7 +278,7 @@ void bOD_LoadGame(void) {
 
 // .text:0x001125D0 size:0x40 mapped:0x80751664
 void bOD_TransitionToBatting(void) {
-    sndFXStartEx(0x1bd, lbl_800EFBA4[6], 0x3f, 0);
+    sndFXStartEx(0x1bd, menuFxVolumes[6], 0x3f, 0);
     SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
 }
 
@@ -504,7 +504,7 @@ void bOD_AtBatOutcome(void) {
               g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
               g_Scores.Inning >= g_Scores.inningLimit)) &&
             g_Minigame.winLossResult == 0 && g_GameLogic.CountdownUntilFade == 0x43) {
-            sndFXStartEx(0x1BE, lbl_800EFBA4[7], 0x3F, 0);
+            sndFXStartEx(0x1BE, menuFxVolumes[7], 0x3F, 0);
         }
 
         if (g_GameLogic.CountdownUntilFade == 7) {
@@ -650,7 +650,7 @@ void bOD_LiveBallOutcome(void) {
                   g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
                   g_Scores.Inning >= g_Scores.inningLimit)) &&
                 g_Minigame.winLossResult == 0 && g_GameLogic.CountdownUntilFade == 0x43) {
-                sndFXStartEx(0x1BE, lbl_800EFBA4[7], 0x3F, 0);
+                sndFXStartEx(0x1BE, menuFxVolumes[7], 0x3F, 0);
             }
 
             if (g_GameLogic.CountdownUntilFade == 7) {

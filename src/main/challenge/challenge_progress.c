@@ -881,7 +881,7 @@ static inline int countStarMissions(int charID) {
     }
     count = 0;
     for (i = 0; i < 10; i++) {
-        if (challengeStarRelatedInd(charID, i)) {
+        if (isStarMissionComplete(charID, i)) {
             count++;
         }
     }
@@ -908,7 +908,7 @@ void challengeDrawStarsOnMissionMenu(void) {
                 if (mode == 0) {
                     g_Challenge.characters[c].inGameMissionTracker[m].shownOnPauseMenu = TRUE;
                 }
-                if (challengeStarRelatedInd(c, m)) {
+                if (isStarMissionComplete(c, m)) {
                     g_Challenge.characters[c].inGameMissionTracker[m].shownOnPauseMenu = TRUE;
                 }
                 if (mode == 1 && countStarMissions(c) >= minStars && scoutRow >= minScoutRow) {

@@ -30,7 +30,7 @@ extern u8 *lbl_2_bss_1A823C;
 extern ChallengeState *challengeState;
 extern u8 *menuWork;
 
-extern u8 lbl_803C6CF8[];
+extern u8 g_DiskLoader[];
 
 MatchFileDescriptor teamStarModelFileDescriptorMenus[1] = {
     { ASSET_PROP_TEAM_STAR },
@@ -69,7 +69,7 @@ void challenge_playMovie3Task(void);
 void fn_2_37D98(void);
 void fn_2_40A9C(void);
 void fn_2_379D0(void);
-void fn_800627F8(void);
+void pushChallengeSoundGroup(void);
 void challenge_boardMain(void);
 void startAudioFileLoaderTask(s32 id, void (*func)(void));
 void playStream(s32 id);
@@ -691,7 +691,7 @@ void challengeModeScreen(void) {
         }
         break;
     case 14:
-        startAudioFileLoaderTask(0x26, fn_800627F8);
+        startAudioFileLoaderTask(0x26, pushChallengeSoundGroup);
         node->state = 0;
         SCENE_STATE = 15;
         break;
@@ -969,7 +969,7 @@ void challenge_loadTeamStarModelTask(void) {
         DRAW_STATE(node) = 1;
         break;
     case 1:
-        if ((s32)lbl_803C6CF8[0x715] == 1) {
+        if ((s32)g_DiskLoader[0x715] == 1) {
             DRAW_STATE(node) = 2;
         }
         break;

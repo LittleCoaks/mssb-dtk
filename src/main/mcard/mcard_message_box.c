@@ -35,7 +35,7 @@ typedef struct MessageBoxTask {
 } MessageBoxTask;
 
 extern Unk803C5F74 lbl_803C5F74;
-extern u8 lbl_800EFBA4[0x10];
+extern u8 menuFxVolumes[0x10];
 extern Text00110Ctl* menuControlVariables;
 
 void fn_8004CA14(s32 bankIndex, s32 stringIndex);
@@ -361,11 +361,11 @@ void fn_8004A9E0(void) {
         break;
     case 3:
         if (input & INPUT_BUTTON_A) {
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
             task->step++;
             task->result = 1;
         } else if (input & INPUT_BUTTON_B) {
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
             task->step++;
             task->result = 4;
         }

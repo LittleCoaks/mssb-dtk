@@ -23,7 +23,7 @@ typedef struct MenuLabel {
 extern GameSetUpStep gameSetUpStep;
 u32 lbl_803CBCF0;
 extern u8 menuNumber[0x28];
-extern u8 lbl_800EFBA4[];
+extern u8 menuFxVolumes[];
 extern MenuLabel menuHeaderScreens[];
 
 void gameSettingsControllerInputs(u8 port) {
@@ -110,7 +110,7 @@ void gameSettingsControllerInputs(u8 port) {
         }
 
         updateCharacterSelectProcessCode(0, 0x2B);
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     } else if (inputs.newInput & INPUT_BUTTON_A) {
         if ((s8)GS[0x65] != 0) {
             return;

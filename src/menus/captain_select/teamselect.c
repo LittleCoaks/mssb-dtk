@@ -455,13 +455,13 @@ void fn_2_129D0(void) {
 }
 
 void fn_2_129AC(void) {
-    Static_Stats_Tables._46E8[0] = memoryUsedOrStorage.lo;
-    Static_Stats_Tables._46E8[1] = memoryUsedOrStorage.hi;
+    Static_Stats_Tables._46E8[0] = g_MemoryStack.lo;
+    Static_Stats_Tables._46E8[1] = g_MemoryStack.hi;
 }
 
 void fn_2_12988(void) {
-    Static_Stats_Tables._46E8[2] = memoryUsedOrStorage.lo;
-    Static_Stats_Tables._46E8[3] = memoryUsedOrStorage.hi;
+    Static_Stats_Tables._46E8[2] = g_MemoryStack.lo;
+    Static_Stats_Tables._46E8[3] = g_MemoryStack.hi;
 }
 
 void captainSelectDefaultProcess(void) {

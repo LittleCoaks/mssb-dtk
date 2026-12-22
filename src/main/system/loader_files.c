@@ -20,7 +20,7 @@ extern struct {
     /* 0x00 */ Unk8ByteBlock unk00;
     /* 0x08 */ u8 _08[0x1D - 0x08];
     /* 0x1D */ E(u8, MENU_ENTRY) unk1D;
-} lbl_80366158;
+} g_System;
 
 extern u8 g_PadSettings[0x10];
 
@@ -33,15 +33,15 @@ typedef struct {
     /* 0x18 */ u16 loaderState;
 } LoaderNode;
 
-const char lbl_800E6550[] = "aaaa.dat";
-const char lbl_800E655C[] = "ZZZZ.dat";
+const char aaaaDatPath[] = "aaaa.dat";
+const char zzzzDatPath[] = "ZZZZ.dat";
 
 void PrepFilesToBeLoaded(void) {
     LoaderNode* item;
 
     item = (LoaderNode*)currentDrawingItem;
-    lbl_80366158.unk00.unk0 = g_Graphic.unk50.unk0;
-    lbl_80366158.unk00.unk4 = g_Graphic.unk50.unk4;
+    g_System.unk00.unk0 = g_Graphic.unk50.unk0;
+    g_System.unk00.unk4 = g_Graphic.unk50.unk4;
     s32ProgId = ConvertPathToEntryNum(&aaaaDatFileDescriptor.path);
     s32DataId = ConvertPathToEntryNum(&zzzzDatFileDescriptor.path);
     item->loaderState = 0;
@@ -49,5 +49,5 @@ void PrepFilesToBeLoaded(void) {
     OSReport("s32ProgId=%d\n", s32ProgId);
     OSReport("s32DataId=%d\n", s32DataId);
     g_PadSettings[5] = 4;
-    lbl_80366158.unk1D = MENU_ENTRY_AFTER_MATCH;
+    g_System.unk1D = MENU_ENTRY_AFTER_MATCH;
 }

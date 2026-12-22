@@ -25,7 +25,7 @@
 #include "game/minigame/minigame_effects.h"
 #include "main/system/sub.h"
 
-extern u8 lbl_800EFBA4[0x10];
+extern u8 menuFxVolumes[0x10];
 extern s16 minigameTuningConstants[10];
 extern u8 lbl_8037169C[0x1C];
 extern void camScript_stop(void);
@@ -216,7 +216,7 @@ void bB_LoadGame(void) {
 
 // .text:0x0013207C size:0x40 mapped:0x80771110
 void fn_3_13207C(void) {
-    sndFXStartEx(0x1bd, lbl_800EFBA4[6], 0x3f, 0);
+    sndFXStartEx(0x1bd, menuFxVolumes[6], 0x3f, 0);
     SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
 }
 
@@ -456,7 +456,7 @@ void barrelBatterUpdateTurnOver(void) {
               g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
               g_Scores.Inning >= g_Scores.inningLimit)) &&
             g_Minigame.winLossResult == 0 && g_GameLogic.CountdownUntilFade == 1) {
-            sndFXStartEx(0x1be, lbl_800EFBA4[7], 0x3f, 0);
+            sndFXStartEx(0x1be, menuFxVolumes[7], 0x3f, 0);
         }
     }
 }
@@ -521,7 +521,7 @@ void barrelBatterLiveBallSubFun(void) {
           g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
           g_Scores.Inning >= g_Scores.inningLimit)) &&
         g_Minigame.winLossResult == 0 && g_GameLogic.CountdownUntilFade == 1) {
-        sndFXStartEx(0x1be, lbl_800EFBA4[7], 0x3f, 0);
+        sndFXStartEx(0x1be, menuFxVolumes[7], 0x3f, 0);
     }
 }
 
@@ -1108,7 +1108,7 @@ void bB_AI_setSwingVariables(void) {
         } else {
             mg->bB_aiPrefersFewestBarrelsInd = FALSE;
         }
-        fn_800246D4(bB_AI_compareCandidates, candidates, candidates, sizeof(BB_AICandidate), 15);
+        insertionSort(bB_AI_compareCandidates, candidates, candidates, sizeof(BB_AICandidate), 15);
 
         row = candidates[0].barrelIndex / 3;
         col = candidates[0].barrelIndex % 3;

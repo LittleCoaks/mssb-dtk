@@ -65,7 +65,7 @@ int captainSelect_processCursorMovement_getCharID(int captainIdx, u16 currentHel
 void storeCursorLocOrCharIDs(int arg0, int arg1, int arg2, int arg3, int arg4);
 
 extern GameSetUpStep gameSetUpStep;
-extern u8 lbl_800EFBA4[0x10];
+extern u8 menuFxVolumes[0x10];
 extern u8 lbl_803CBBC4[8];
 extern u8 lbl_803CBCD8[0x8];
 /* Tentative: stadium_select.c's copy is the one that links. It comes first in
@@ -279,7 +279,7 @@ void captainSelect_handleInputs(int port) {
             if (cssWork.zMenuPage[slot] == Z_MENU_PAGE_MAIN) {
                 cssWork.zMenuPage[slot] = Z_MENU_PAGE_STAR_MOVES;
                 cssWork.zMenuPageDrawn[slot] = 0;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             }
             input.currentHeldInput = 0;
             input.newInput = 0;
@@ -288,7 +288,7 @@ void captainSelect_handleInputs(int port) {
             if (cssWork.zMenuPage[slot] == Z_MENU_PAGE_STAR_MOVES) {
                 cssWork.zMenuPage[slot] = Z_MENU_PAGE_MAIN;
                 cssWork.zMenuPageDrawn[slot] = 0;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             }
             input.currentHeldInput = 0;
             input.newInput = 0;
@@ -296,7 +296,7 @@ void captainSelect_handleInputs(int port) {
         } else {
             if (newI != 0 && !(newI & INPUT_BUTTON_UP) && !(newI & INPUT_BUTTON_DOWN)) {
                 cssWork.zMenuOpen[slot] = 0;
-                sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             }
             input.currentHeldInput = 0;
             input.newInput = 0;
@@ -483,7 +483,7 @@ void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16
                 cssWork.zMenuOpen[gameSetUpStep.portCaptainSlot[port]] = 1;
                 cssWork.zMenuActive[gameSetUpStep.portCaptainSlot[port]] = 1;
                 cssWork.zMenuPage[gameSetUpStep.portCaptainSlot[port]] = Z_MENU_PAGE_MAIN;
-                sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
+                sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, 0);
             }
         }
     }
@@ -875,10 +875,10 @@ void checkForNewPlayer(void) {
         Static_Stats_Tables.unk4704 = 0;
         if (cssWork.zMenuOpen[1] != 0) {
             cssWork.zMenuOpen[1] = 0;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         }
         Static_Stats_Tables.controllerInputs[1].currentHeldInput = Static_Stats_Tables.controllerInputs[1].newInput = Static_Stats_Tables.controllerInputs[1].processedInput = 0;
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
     }
 }
 

@@ -36,7 +36,7 @@ static inline f64 fabs(f64 x) {
 }
 
 SceneFx g_SceneEffects;
-extern struct { u8 _00[0x28]; u8 _28; } lbl_80366158;
+extern struct { u8 _00[0x28]; u8 _28; } g_System;
 extern u8 drawBufferIndex;
 typedef struct _SceneQuad {
     /*0x000*/ u8 _000[0x4];
@@ -1188,7 +1188,7 @@ extern void convertGeometryAndSknHeader(void* geo, void* skn);
 extern void ANIMGet(void* anim);
 extern void UpdateTexturePalettePointers(void* geo, void* tex);
 extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
-extern void fn_800245EC(camera_803c639c_s* cam, Mtx view, Vec* pos, f32* out, int a, int b);
+extern void projectPointsToScreen(camera_803c639c_s* cam, Mtx view, Vec* pos, f32* out, int a, int b);
 extern void minigameWinnerSpotlight_queue(int a, ...);
 extern void actorFx_queueFrameReset(void);
 extern BOOL marioHandOnFire_endFireAnimation(BOOL clear);
@@ -1196,7 +1196,7 @@ extern void animatePitchersHandOnFire(void);
 extern s32 fn_8004ABE0(void);
 extern void* _OSAllocFromHeap(s32 heap, s32 size);
 extern void freeMemoryBlock(void* p);
-extern void fn_800246D4(void* cmp, void* base, void* scratch, int size, int count);
+extern void insertionSort(void* cmp, void* base, void* scratch, int size, int count);
 extern int sceneParticle_compareDepth(SceneSortEntry* a, SceneSortEntry* b);
 extern void selectSpriteRenderState(int a);
 extern void fn_800B27DC(camera_803c639c_s* cam, int a);
@@ -1273,9 +1273,9 @@ int batterSwingTrail_draw(void) {
         batterSwingTrailState = state + 1;
         break;
     case 1:
-        if (lbl_80366158._28 == 0) {
-            lbl_3_bss_9958 += (lbl_80366158._28 == 0) << 4;
-            lbl_3_bss_9952 += (lbl_3_bss_9CFC | (lbl_80366158._28 != 0)) == 0;
+        if (g_System._28 == 0) {
+            lbl_3_bss_9958 += (g_System._28 == 0) << 4;
+            lbl_3_bss_9952 += (lbl_3_bss_9CFC | (g_System._28 != 0)) == 0;
             if (lbl_3_bss_9958 >= 0xFF) {
                 lbl_3_bss_9958 = 0xFF;
                 batterSwingTrailState = state + 1;
@@ -1283,9 +1283,9 @@ int batterSwingTrail_draw(void) {
         }
         break;
     case 3:
-        if (lbl_80366158._28 == 0) {
-            lbl_3_bss_9958 -= (lbl_80366158._28 == 0) << 4;
-            lbl_3_bss_9952 -= (lbl_3_bss_9CFC | (lbl_80366158._28 != 0)) == 0;
+        if (g_System._28 == 0) {
+            lbl_3_bss_9958 -= (g_System._28 == 0) << 4;
+            lbl_3_bss_9952 -= (lbl_3_bss_9CFC | (g_System._28 != 0)) == 0;
             if (lbl_3_bss_9952 < 2) {
                 lbl_3_bss_9958 = 0;
                 batterSwingTrailState = 0;
@@ -1294,7 +1294,7 @@ int batterSwingTrail_draw(void) {
         }
         break;
     }
-    if (lbl_80366158._28 == 0) {
+    if (g_System._28 == 0) {
         boneIndex = actor->partBones[lbl_3_data_115FC[6]];
         if (boneIndex != 0xFFFF) {
             bone = model->list->bones[boneIndex];
@@ -1304,7 +1304,7 @@ int batterSwingTrail_draw(void) {
             off[1].x = (f32)lbl_3_data_115FC[3] / 100000.0f;
             off[1].y = (f32)lbl_3_data_115FC[4] / 100000.0f;
             off[1].z = (f32)lbl_3_data_115FC[5] / 100000.0f;
-            if (lbl_3_bss_9952 > 1 && lbl_3_bss_9CFC == 0 && lbl_80366158._28 == 0) {
+            if (lbl_3_bss_9952 > 1 && lbl_3_bss_9CFC == 0 && g_System._28 == 0) {
                 batterSwingTrailPoints[0][0].x = lbl_3_bss_9CE4[0].x;
                 batterSwingTrailPoints[0][0].y = lbl_3_bss_9CE4[0].y;
                 batterSwingTrailPoints[0][0].z = lbl_3_bss_9CE4[0].z;
@@ -1322,7 +1322,7 @@ int batterSwingTrail_draw(void) {
             batterSwingTrailPoints[1][0].x = actor->pos.x + tmp.x;
             batterSwingTrailPoints[1][0].y = actor->pos.y + tmp.y;
             batterSwingTrailPoints[1][0].z = actor->pos.z + tmp.z;
-            if (lbl_3_bss_9CFC == 0 && lbl_80366158._28 == 0) {
+            if (lbl_3_bss_9CFC == 0 && g_System._28 == 0) {
                 lbl_3_bss_9CE4[0].x = batterSwingTrailPoints[0][0].x;
                 lbl_3_bss_9CE4[0].y = batterSwingTrailPoints[0][0].y;
                 lbl_3_bss_9CE4[0].z = batterSwingTrailPoints[0][0].z;
@@ -1331,7 +1331,7 @@ int batterSwingTrail_draw(void) {
                 lbl_3_bss_9CE4[1].z = batterSwingTrailPoints[1][0].z;
             }
         }
-        lbl_3_bss_9954 = (lbl_3_bss_9954 + (lbl_80366158._28 == 0)) % 16;
+        lbl_3_bss_9954 = (lbl_3_bss_9954 + (g_System._28 == 0)) % 16;
     }
     if (lbl_3_bss_9952 >= 3) {
         spline3D_resample(spline[0], (Vec*)batterSwingTrailPoints[0], lbl_3_bss_9952, lbl_3_bss_9952 * 3 + 1);
@@ -1355,7 +1355,7 @@ int batterSwingTrail_draw(void) {
         }
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     }
-    lbl_3_bss_9CFC = (lbl_3_bss_9CFC + 2 - (lbl_80366158._28 == 0)) % 2;
+    lbl_3_bss_9CFC = (lbl_3_bss_9CFC + 2 - (g_System._28 == 0)) % 2;
     return 0;
 }
 
@@ -1525,7 +1525,7 @@ void spriteAnim_draw(HudObj* obj, Mtx view, Vec* origin, HudEvalFn eval) {
 
 // .text:0x000BF878 size:0x80 mapped:0x806FE90C
 BOOL maybeLoadHUDObjectFromMemory(void) {
-    if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+    if (g_DiskLoader.cancel.bytes[1] == 1) {
         g_SceneEffects.hudModel = ARAMTransfer(&teamStarModelFileDescriptorGame, 0, 0, 0);
         insertSceneTask(maybeHudRelated, 0);
         g_SceneEffects.hudLoaded = TRUE;
@@ -1541,7 +1541,7 @@ void maybeHudRelated(void) {
     int i;
     SceneActor* actor;
 
-    if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+    if (g_DiskLoader.cancel.bytes[1] == 1) {
         processStadiumFileObjects(lbl_3_data_11378, 6, (u8*)g_SceneEffects.hudModel, out);
         g_SceneEffects.texture = *(u32*)g_SceneEffects.hudModel;
         setEffectTexture((void*)g_SceneEffects.texture);
@@ -1577,7 +1577,7 @@ void contactWord_loadModels(void) {
     ActorObjectEntry* act;
     ActRelatedEffect* effect;
 
-    if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+    if (g_DiskLoader.cancel.bytes[1] == 1) {
         actorCount = 0;
         g_SceneEffects.actorList = ActorObjectInitTable(7);
         for (i = 0; i < 44; i++) {
@@ -2086,7 +2086,7 @@ void contactBurst_update(void) {
     if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else {
-        node->count -= (lbl_80366158._28 != 2);
+        node->count -= (g_System._28 != 2);
         node->buf[drawBufferIndex].invZoom = 1.0f / getCameraByMode(0)->zoom;
         node->buf[drawBufferIndex].pos.x = node->pos.x;
         node->buf[drawBufferIndex].pos.y = node->pos.y;
@@ -2136,7 +2136,7 @@ void contactBurst_draw(ContactWordBuf* buf) {
         }
     }
     scale = 0.00078125f * buf->invZoom;
-    fn_800245EC(getCameraByMode(0), buf->view, (Vec*)&buf->pos, pos, 1, lbl_3_data_12350);
+    projectPointsToScreen(getCameraByMode(0), buf->view, (Vec*)&buf->pos, pos, 1, lbl_3_data_12350);
     cx = (-(640.0f * pos[0] + -320.0f)) * scale;
     cy = (-(448.0f * pos[1] + -224.0f)) * scale;
     GXClearVtxDesc();
@@ -2221,7 +2221,7 @@ BOOL fn_3_BD7D0(void) {
 void fn_3_BD758(void) {
     SceneNode* node = (SceneNode*)currentDrawingItem;
 
-    if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+    if (g_DiskLoader.cancel.bytes[1] == 1) {
         g_SceneEffects._418 = 0;
         lbl_3_data_11390[node->idxA](g_SceneEffects._40C[node->idxB]);
         removeCurrentDrawingItem();
@@ -2261,7 +2261,7 @@ void captainStarEffect_start(BOOL isBatter, f32 x, f32 y, f32 z) {
 void captainStarEffect_update(f32 x, f32 y, f32 z, BOOL isBatter) {
     u8 type;
 
-    if (lbl_80366158._28 == 0) {
+    if (g_System._28 == 0) {
         memcpy(&g_SceneEffects.starEffectPrevPos, &g_SceneEffects.starEffectPos, sizeof(VecXYZ));
         g_SceneEffects.starEffectPos.x = x;
         g_SceneEffects.starEffectPos.y = y;
@@ -2304,7 +2304,7 @@ void captainStarEffect_update(f32 x, f32 y, f32 z, BOOL isBatter) {
                 break;
             }
         }
-        if (lbl_80366158._28 == 0) {
+        if (g_System._28 == 0) {
             g_SceneEffects.starEffectFrames++;
         }
     }
@@ -3001,7 +3001,7 @@ SceneParticle* sceneParticle_sortByDepth(SceneParticle* head, int count) {
         e->depth = p->size;
         e++;
     }
-    fn_800246D4(sceneParticle_compareDepth, sorted, sorted, sizeof(SceneSortEntry), count);
+    insertionSort(sceneParticle_compareDepth, sorted, sorted, sizeof(SceneSortEntry), count);
     head = sorted[0].p;
     e = sorted;
     while (--count != 0) {

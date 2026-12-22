@@ -2230,7 +2230,7 @@ void changeScreenVariables(u16 screen);
 void currentScreenFunctionChooser(void);
 extern void GXSetCopyClear(GXColor clearColor, u32 clearZ);
 extern u8 lbl_8037169C[];
-extern u8 lbl_800EFBA4[];
+extern u8 menuFxVolumes[];
 void menuMessage_init(u8 arg0);
 void menuTables_reset(void);
 void fn_2_2469C(void);
@@ -9336,7 +9336,7 @@ void challenge_boardMain(void) {
             if (SELECTED_FIELD(MAP_NODE_STATE) == 0 && SELECTED_FIELD(MAP_NODE_EVENT_KIND) == 0 &&
                 SELECTED_FIELD(MAP_NODE_CAPTAIN) != challengeState->captain &&
                 challenge_isMapCaptainUnrecruited(challengeState->_16C2) == FALSE) {
-                sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
+                sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
                 break;
             }
             if (SELECTED_FIELD(MAP_NODE_STATE) == 0 && SELECTED_FIELD(MAP_NODE_EVENT_KIND) == 4 &&
@@ -9368,7 +9368,7 @@ void challenge_boardMain(void) {
                 item->state = 0;
                 *(s16 *)&largeMenuTable[0x160000 + 0x2600] = 0x10;
                 largeMenuTable[0x160000 + 0x2660] = 1;
-                sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
+                sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, 0);
                 CHALLENGE_BYTE(0x44F3) = 1;
                 SCENE_STATE = 0x40;
             } else if (pad & INPUT_TRIGGER_R) {
@@ -10045,22 +10045,22 @@ void challenge_boardMain(void) {
             if (card[0x47] == 1 && WORK_S16(0x76D8) == 2) {
                 WORK_S16(0x76D8) = (WORK_S16(0x76D8) + 3) % 4;
             }
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else if (held & INPUT_BUTTON_DOWN) {
             WORK_S16(0x76D8) = (WORK_S16(0x76D8) + 1) % 4;
             if (card[0x47] == 1 && WORK_S16(0x76D8) == 2) {
                 WORK_S16(0x76D8) = (WORK_S16(0x76D8) + 1) % 4;
             }
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         }
         {
             u16 pressed = PAD_NEW2();
             if (pressed & INPUT_BUTTON_A) {
                 SCENE_STATE = 0x42;
-                sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
             } else if (pressed & (INPUT_BUTTON_B | INPUT_BUTTON_START)) {
                 SCENE_STATE = 0x44;
-                sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             }
         }
         break;

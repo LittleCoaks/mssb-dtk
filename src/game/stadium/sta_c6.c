@@ -149,8 +149,8 @@ typedef struct _ToyFieldObj {
 u8 fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
 extern void fn_800BDA24(void* arg);
 extern void attachShadowDisplayObjects(void* actor, void* file);
-extern u8 lbl_80366158[0x30];
-#define PauseSimulation lbl_80366158[0x28]
+extern u8 g_System[0x30];
+#define PauseSimulation g_System[0x28]
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
 extern u8 lbl_3_data_84B8[0x3C];

@@ -84,16 +84,16 @@ typedef struct RepPackedFile {
 #define REP_MENU_COUNT 10
 #define INPUT1_FIELD(type, off) (*(type *)((u8 *)&g_PadInput + (off)))
 
-extern MemoryStack lbl_80366158;
+extern MemoryStack g_System;
 extern MatchFileDescriptor CharacterFiles[];
 
 extern void haveActLayoutPointToGeoHeader(void *layout, void *geo);
 extern u8 drawBufferIndex;
 extern void registerBaseSceneTasks(void);
 extern void addDrawCallback(s32 arg0, void *arg1);
-extern BOOL fn_800A8518(u32 mode);
+extern BOOL jukeboxTryCmd(u32 mode);
 extern u32 jukeboxGetState(void);
-extern void fn_800A8B78(void *stream);
+extern void jukeboxRemoveTrack(void *stream);
 extern void stadiumView_init(void);
 extern void viewer2D_menu(void);
 extern void charView_init(void);
@@ -240,7 +240,7 @@ void debugMenu_update(void) {
 
 // .text:0x00001634 size:0x6C
 void debugLoadPropTexture(void) {
-    if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+    if (g_DiskLoader.cancel.bytes[1] == 1) {
         ((RepFileScene *)currentDrawingItem)->file = ARAMTransfer(&StadiumPropFiles_debug[3], 0, 0, 0);
         currentDrawingItem->func = debugWaitPropTexture;
     }
@@ -250,7 +250,7 @@ void debugLoadPropTexture(void) {
 void debugWaitPropTexture(void) {
     RepFileScene *scene = (RepFileScene *)currentDrawingItem;
 
-    if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+    if (g_DiskLoader.cancel.bytes[1] == 1) {
         scene->u.tex = (u8 *)scene->file + *scene->file;
         convertTextureHeader(scene->u.tex);
         currentDrawingItem->func = debugQueueTextureQuad;
@@ -323,7 +323,7 @@ void debugDrawTextureQuad(RepQuad *quad) {
 void debugMenu_reinit(void) {
     resetAllDrawingStructs();
     registerBaseSceneTasks();
-    setMemoryStackRange((int)lbl_80366158.hi, (int)lbl_80366158.lo);
+    setMemoryStackRange((int)g_System.hi, (int)g_System.lo);
     GXSetCopyClear(gDebugMenuClearColor, 0xFFFFFF);
     currentDrawingItem->func = debugMenu_update;
 }
@@ -336,7 +336,7 @@ void debugMenu_init(void) {
     scene->unk14 = 0;
     resetAllDrawingStructs();
     registerBaseSceneTasks();
-    setMemoryStackRange((int)lbl_80366158.hi, (int)lbl_80366158.lo);
+    setMemoryStackRange((int)g_System.hi, (int)g_System.lo);
     GXSetCopyClear(gDebugMenuClearColor, 0xFFFFFF);
     currentDrawingItem->func = debugMenu_update;
 }
@@ -344,7 +344,7 @@ void debugMenu_init(void) {
 // .text:0x0000110C size:0x3C
 void _prolog(void) {
     setDrawingListHeadFunctions(debugMenu_init);
-    setMemoryStackRange((int)lbl_80366158.hi, (int)lbl_80366158.lo);
+    setMemoryStackRange((int)g_System.hi, (int)g_System.lo);
 }
 
 // .text:0x00001108 size:0x4
@@ -542,10 +542,10 @@ void debugMenu_preloadCharacterFiles(void) {
 
     switch (scene->state) {
     case 0:
-        LoadFile((char **)CharacterPreloadFiles_debug, (LoadFileNode *)gCharacterPreloadNode, 0, NULL, TRUE);
+        jukeboxQueueTrack((char **)CharacterPreloadFiles_debug, (JukeboxTrack *)gCharacterPreloadNode, 0, NULL, TRUE);
         currentDrawingItem->state++;
     case 1:
-        if (fn_800A8518(1)) {
+        if (jukeboxTryCmd(1)) {
             currentDrawingItem->state++;
         }
         break;
@@ -556,7 +556,7 @@ void debugMenu_preloadCharacterFiles(void) {
         }
         break;
     case 3:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.cancel.bytes[1] == 1) {
             switch (scene->u.index % 19) {
             case 0:
                 loadPackedFile((RepPackedFile *)scene->file);
@@ -593,13 +593,13 @@ void debugMenu_preloadCharacterFiles(void) {
         }
         break;
     case 4:
-        if (fn_800A8518(3)) {
+        if (jukeboxTryCmd(3)) {
             currentDrawingItem->state++;
         }
         break;
     case 5:
         if (jukeboxGetState() == 0) {
-            fn_800A8B78(gCharacterPreloadNode);
+            jukeboxRemoveTrack(gCharacterPreloadNode);
             currentDrawingItem->state++;
         }
         break;

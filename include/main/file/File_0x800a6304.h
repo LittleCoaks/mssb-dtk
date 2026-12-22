@@ -18,9 +18,9 @@ typedef struct
     lbl_803C6780_inner_struct values2[0x20]; // 10C
 } lbl_803C6780_struct;
 
-extern lbl_803C6780_struct lbl_803C6780;
+extern lbl_803C6780_struct aramStack;
 
 void fn_800A64AC(void);
-void fn_800A648C(void);
+void initAramStack(void);
 
 #endif

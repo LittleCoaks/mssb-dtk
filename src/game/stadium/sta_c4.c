@@ -450,8 +450,8 @@ void fn_3_FB3D8(void* view) {
 
     camera = getCameraByMode(0);
     mtx = ((GardenView*)view)->mtx;
-    fn_800245EC(camera, mtx, lbl_3_data_1BF6C, ringUV, 21, 1);
-    fn_800245EC(getCameraByMode(0), mtx, pos, uv, 400, 1);
+    projectPointsToScreen(camera, mtx, lbl_3_data_1BF6C, ringUV, 21, 1);
+    projectPointsToScreen(getCameraByMode(0), mtx, pos, uv, 400, 1);
 
     minY = minX = 16777215.0f;
     maxY = maxX = -minX;

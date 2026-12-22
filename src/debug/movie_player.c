@@ -32,19 +32,19 @@ u32 movie1FileDescriptorDebug[][4] = {
 };
 // Zero-filled and never referenced by code; part of this file's .data.
 u32 lbl_1_data_112E8[6] = {0};
-extern MemoryStack lbl_80366158;
+extern MemoryStack g_System;
 
-extern s32 fn_800AD070(void);
-extern void fn_800ADC40(void *buf, u32 size);
-extern s32 fn_800AD6BC(void *ctx);
-extern void fn_800ADB04(void *desc, void *ctx, s32 a, s32 b);
-extern s32 fn_800ADAFC(void);
-extern void fn_800AD500(void *ctx, void *mem);
-extern void fn_800AD95C(void *ctx, s32 a);
-extern void fn_800AD830(void *ctx);
-extern s32 fn_800AD780(void *ctx);
-extern void fn_800AD9F4(void *ctx);
-extern void fn_800ADBFC(void);
+extern s32 movie_update(void);
+extern void movie_init(void *buf, u32 size);
+extern s32 movie_getWorkSize(void *ctx);
+extern void movie_open(void *desc, void *ctx, s32 a, s32 b);
+extern s32 movie_isOpen(void);
+extern void movie_setWorkBuffer(void *ctx, void *mem);
+extern void movie_play(void *ctx, s32 a);
+extern void movie_stop(void *ctx);
+extern s32 movie_isStopped(void *ctx);
+extern void movie_close(void *ctx);
+extern void movie_quit(void);
 
 RepLoadState gMoviePlayer;
 
@@ -53,7 +53,7 @@ RepLoadState gMoviePlayer;
 void moviePlayer_init(void) {
     RepScene *scene = (RepScene *)currentDrawingItem;
 
-    setMemoryStackLo(lbl_80366158.hi);
+    setMemoryStackLo(g_System.hi);
     scene->step = 0;
     scene->index = 0;
     currentDrawingItem->func = moviePlayer_select;
@@ -87,35 +87,35 @@ void moviePlayer_play(void) {
         memset(st->ctx, 0, 0x1C0);
         st->bufSize = 0x400000;
         st->buf = _OSAllocFromHeap(0x20, 0x400000);
-        fn_800ADC40(st->buf, st->bufSize);
+        movie_init(st->buf, st->bufSize);
         scene->step++;
         break;
     case 1:
-        fn_800ADB04(movie1FileDescriptorDebug[scene->index], st->ctx, 1, 0);
+        movie_open(movie1FileDescriptorDebug[scene->index], st->ctx, 1, 0);
         scene->step++;
     case 2:
-        if (fn_800ADAFC() != 0) {
-            size = fn_800AD6BC(st->ctx);
+        if (movie_isOpen() != 0) {
+            size = movie_getWorkSize(st->ctx);
             st->scratch = _OSAllocFromHeap(0x20, size);
-            fn_800AD500(st->ctx, st->scratch);
-            fn_800AD95C(st->ctx, 1);
+            movie_setWorkBuffer(st->ctx, st->scratch);
+            movie_play(st->ctx, 1);
             scene->step++;
         }
         break;
     case 3:
         if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-            fn_800AD830(st->ctx);
+            movie_stop(st->ctx);
             scene->step++;
         }
     case 4:
-        if (fn_800AD780(st->ctx) != 0) {
-            fn_800AD9F4(st->ctx);
-            fn_800ADBFC();
-            setMemoryStackLo(lbl_80366158.hi);
+        if (movie_isStopped(st->ctx) != 0) {
+            movie_close(st->ctx);
+            movie_quit();
+            setMemoryStackLo(g_System.hi);
             scene->step = 0;
             currentDrawingItem->func = moviePlayer_select;
         } else {
-            fn_800AD070();
+            movie_update();
         }
         break;
     }

@@ -276,8 +276,8 @@ void saveMenuHeapMarks(void);
 void fn_80052D70(void);
 void menuCamera_snapToPreset(void);
 extern void *currentDrawingItem;
-extern s8 lbl_803C6CF8[];
-extern u8 lbl_80366158[];
+extern s8 g_DiskLoader[];
+extern u8 g_System[];
 extern u8 highLevelSimulationFlag;
 void *memset(void *dst, s32 value, u32 size);
 void characterAndBallDisplayRelated(ActorObjectEntry *entry, u16 buffer, u16 slot, ActorLayout *layout, void *anim,
@@ -352,7 +352,7 @@ void fn_2_8EA80(void) {
         item[0x28] = 2;
         break;
     case 2:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (g_DiskLoader[0x715] == 1) {
             item[0x28] = 3;
         }
         break;
@@ -362,7 +362,7 @@ void fn_2_8EA80(void) {
         item[0x28] = 4;
         break;
     case 4:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (g_DiskLoader[0x715] == 1) {
             if (*(s16 *)(item + 0x14) == menuWork->modelCount) {
                 item[0x28] = 5;
             } else {
@@ -433,7 +433,7 @@ void fn_2_8E8A4(void) {
         item[0x28] = 2;
         break;
     case 2:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (g_DiskLoader[0x715] == 1) {
             item[0x28] = 5;
         }
         break;
@@ -472,7 +472,7 @@ void fn_2_8E6A4(void) {
         item[0x28] = 2;
         break;
     case 2:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (g_DiskLoader[0x715] == 1) {
             item[0x28] = 5;
         }
         break;
@@ -505,7 +505,7 @@ void fn_2_8E478(void) {
         item[0x28] = 2;
         break;
     case 2:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (g_DiskLoader[0x715] == 1) {
             item[0x28] = 5;
         }
         break;
@@ -547,7 +547,7 @@ void fn_2_8DFB0(void) {
         item[0x28] = 2;
         break;
     case 2:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (g_DiskLoader[0x715] == 1) {
             item[0x28] = 5;
         }
         break;
@@ -934,7 +934,7 @@ void fn_2_8D024(void) {
         if (obj == NULL || obj->_25D == 0) {
             continue;
         }
-        if (obj->_6A < 0x258 && lbl_80366158[0x28] == 0 && highLevelSimulationFlag == 0 && obj->_26F == 0) {
+        if (obj->_6A < 0x258 && g_System[0x28] == 0 && highLevelSimulationFlag == 0 && obj->_26F == 0) {
             obj->_6A++;
         }
         time = 1.0f;

@@ -33,7 +33,7 @@ void manageLoadingState(void) {
     case 0: {
         void* file;
         if (lbl_803716B8._1CC != NULL) {
-            if (lbl_803C6CF8.cancel.bytes[1] != TRUE) {
+            if (g_DiskLoader.cancel.bytes[1] != TRUE) {
                 break;
             }
             file = ARAMTransfer(
@@ -54,7 +54,7 @@ void manageLoadingState(void) {
         break;
     }
     case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
+        if (g_DiskLoader.cancel.bytes[1] == TRUE) {
             updateStadiumFileHeaders(*(void**)&node->unk_14);
             node->state = 2;
             cancelStadiumFileLoad();
@@ -95,7 +95,7 @@ void manageLoadingState(void) {
         }
         break;
     case 8:
-        if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
+        if (g_DiskLoader.cancel.bytes[1] == TRUE) {
             someAllocFunction();
             node->state = 9;
         }
@@ -120,7 +120,7 @@ void manageStadiumLoading(void) {
         node->state++;
         break;
     case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
+        if (g_DiskLoader.cancel.bytes[1] == TRUE) {
             updateStadiumFileHeaders(hugeAnimStruct.stadiumFileHeader);
             node->state++;
         }

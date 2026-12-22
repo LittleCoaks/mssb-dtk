@@ -174,7 +174,7 @@ seen: game/game/stats/stat_lookups, main/main/effects/ball_water, main/main/mode
 seen: game/game/stadium/sta_c4, main/Unknown/File_0x8002399c, menus/menus/captain_select/teamselect, twelve-small pass, and 2 more
 
 ### Global or field reloaded before each compare, or a load kept after a store → declare it volatile, or drop const from the pointer parameter
-Without volatile, lbl_803CC144 was loaded once and fn_800A8518 stayed at 89.8%. Flags set by async callbacks kept their loads only as volatile views. A `const T *` parameter let MWCC hoist loads, and dropping const took allocateGraphicsSlot from 85 to 100.
+Without volatile, jukeboxStateBeforeSkip was loaded once and jukeboxTryCmd stayed at 89.8%. Flags set by async callbacks kept their loads only as volatile views. A `const T *` parameter let MWCC hoist loads, and dropping const took allocateGraphicsSlot from 85 to 100.
 seen: main/main/sound/jukebox, twelve-small pass, practice_loadingRelated, debug REL, and 1 more
 
 ### Flag built from compares with branches, where the target is branchless → accumulate with |= into a u8, or write the if/else in the target's order
@@ -194,7 +194,7 @@ Deleting a cached local and reading the field after the store took calculateHitV
 seen: game/game/batting/batter, menus/menus/challenge/rep_08E8, animation_dispatch, pitcher
 
 ### Table or array read signed by the target → type the table s8, or read it through an s8 row
-A table typed `s8` and read through an `s8 *` row matched fn_80062E6C at 100%, while a plain index gave 99.62%. An s8 array for lbl_803C6CF8 re-extends at the store, and fn_80009028 reached 100%.
+A table typed `s8` and read through an `s8 *` row matched fn_80062E6C at 100%, while a plain index gave 99.62%. An s8 array for g_DiskLoader re-extends at the store, and fn_80009028 reached 100%.
 seen: game/game/minigame/barrel_batter, main/main/system/main, main/main/effects/terrain_effects, menus/menus/text_5E84C
 
 ### Sentinel compare on an unsigned value (-1, 0xFF, 0xFFFF) → compare the target's immediate form, and return BOOL

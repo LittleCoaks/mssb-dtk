@@ -47,7 +47,7 @@ void someChallengeStarFunction(MenuScene* scene) {
         }
 
         SCENE_RECORD(scene, 35)->flags &= ~UI_FLAG_VISIBLE;
-        if (challengeStarRelatedInd(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex)) {
+        if (isStarMissionComplete(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex)) {
             SCENE_RECORD(scene, 35)->flags |= UI_FLAG_VISIBLE;
             SCENE_RECORD(scene, 35)->frame = 0;
             SCENE_RECORD(scene, 35)->playMode = UI_PLAY_FORWARD;
@@ -62,7 +62,7 @@ void someChallengeStarFunction(MenuScene* scene) {
         starIndex = g_TeamManagement.checkStarsMenuStarIndex;
         if ((s8)g_Challenge.characters[g_TeamManagement.playerIndexNoVariants].inGameMissionTracker[starIndex].shownOnPauseMenu != 0) {
             textID = starMissionDisplayRules[requirementRow][starIndex].textID;
-        } else if (challengeStarRelatedInd(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex)) {
+        } else if (isStarMissionComplete(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex)) {
             textID = starMissionDisplayRules[requirementRow][g_TeamManagement.checkStarsMenuStarIndex].textID;
         } else {
             if (starMissionDisplayRules[requirementRow][g_TeamManagement.checkStarsMenuStarIndex].minScoutRow <= g_Challenge.difficulty) {
