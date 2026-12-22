@@ -55,7 +55,7 @@ typedef struct _StadiumBounds {
     f32 unused[6];
 } StadiumBounds;
 
-void (*stadiumLoadFuncs[7])(void**) = {
+void (*stadiumLoadFuncs[NUM_STADIUMS])(void**) = {
     loadMarioStadium,
     loadBowserCastle,
     loadWarioPalace,
@@ -283,7 +283,7 @@ void setupStadium(int stadiumType, void* stadiumData) {
     memset(&stadiumObjectCollision, 0, sizeof(stadiumObjectCollision));
     setCrowdTextureSwapFunc(0);
     if (stadiumData != NULL) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < STADIUM_LIGHT_COUNT; i++) {
             unpackLightParams(&inputParams[g_d_GameSettings._54].lights[i], &input);
             LITAlloc(&light);
             LITInitAttn(light, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
@@ -776,7 +776,7 @@ void drawStadiumObjectModels(Mtx view, int flag, u32 pass) {
     if (hugeAnimStruct._3088) {
         GXSetCullMode(GX_CULL_BACK);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < STADIUM_LIGHT_COUNT; i++) {
             if (stadiumObjectCollision.lights[i] != NULL) {
                 LITInitAttn(stadiumObjectCollision.lights[i], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
                 LITInitPos(stadiumObjectCollision.lights[i], light[i].pos.x, light[i].pos.y, light[i].pos.z);
@@ -806,7 +806,7 @@ void drawStadiumObjectModels(Mtx view, int flag, u32 pass) {
                     ambient.a = obj->alpha;
                 }
                 adjustLightingParams(1, ambient);
-                for (j = 0; j < 4; j++) {
+                for (j = 0; j < STADIUM_LIGHT_COUNT; j++) {
                     LITXForm(stadiumObjectCollision.lights[j], view);
                 }
                 CTRLBuildMatrix((Control*)obj, local);
