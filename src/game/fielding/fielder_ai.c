@@ -37,7 +37,7 @@ static s32 hexBaserunnerTracker;
 static s32 numRunnersOnField;
 static s32 urgencyLevel;
 static s32 enoughTimeToGetLeadRunnerAt2B;
-static s32 originalBaseOfRunnerInThisBaseline[4];
+static s32 originalBaseOfRunnerInThisBaseline[NUM_BASES];
 static u32 runnersInStartingBaselineBits;
 static u32 hexMovementsInEachBaseline1for2back4stop;
 static u8 indBallNearBaselineWhereRunnerIs[4];
@@ -1303,7 +1303,7 @@ void setRunnerChasingAfter(int fielderIndex) {
                 }
             }
         } else {
-            for (i = 3; i >= 0; i--) {
+            for (i = RUNNER_SLOT_COUNT - 1; i >= 0; i--) {
                 if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD && base == g_Runners[i].currentBase &&
                     g_Runners[i].baseStandingOn < 0 && fielder->distanceToBases[toBase] > g_Runners[i].distToCurrentBase) {
                     result = i;
@@ -1587,16 +1587,16 @@ void fielder_tryStartTag(int fielderIndex) {
         if (fielder->baseCurrentlyOn >= 0) {
             base = fielder->baseCurrentlyOn;
         }
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < NUM_BASES; i++) {
             if (fielder->distanceToBases[i] <= 0.8f) {
                 base = i;
                 break;
             }
         }
         if (base >= 0) {
-            for (i = 3; i >= 0; i--) {
+            for (i = RUNNER_SLOT_COUNT - 1; i >= 0; i--) {
                 runner = &g_Runners[i];
-                if ((g_Pitcher.strikeOutOrWalk != 2 || runner->steal_forcedBaseToGoToOnWalk <= runner->currentBase) &&
+                if ((g_Pitcher.strikeOutOrWalk != AT_BAT_END_WALK || runner->steal_forcedBaseToGoToOnWalk <= runner->currentBase) &&
                     runner->runnerStatus == RUNNER_STATUS_ON_FIELD) {
                     if (base == runner->baseStandingOn_Stored && runner->baseStandingOn < 0 &&
                         g_Ball.timeSinceBallPickedUp > 15 && runner->position.x < 20.0f) {
@@ -1649,7 +1649,7 @@ void fielder_tryStartTag(int fielderIndex) {
             }
         }
         if (g_Ball.timeSinceBallPickedUp > 15) {
-            for (i = 3; i >= 0; i--) {
+            for (i = RUNNER_SLOT_COUNT - 1; i >= 0; i--) {
                 runner = &g_Runners[i];
                 if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD &&
                     (fielder->locationResponsibleForCovering < 0 || runner->forceOutCd != FORCE_OUT_TYPE_FORCED_TO_ADVANCE ||
@@ -1815,11 +1815,11 @@ void fielderAITrackBaserunners(void) {
     int i;
 
     hexBaserunnerTracker = 0;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < NUM_BASES; i++) {
         originalBaseOfRunnerInThisBaseline[i] = -1;
     }
-    runner = &g_Runners[3];
-    for (i = 3; i >= 0; i--) {
+    runner = &g_Runners[RUNNER_SLOT_COUNT - 1];
+    for (i = RUNNER_SLOT_COUNT - 1; i >= 0; i--) {
         if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD) {
             hexBaserunnerTracker |= 1 << ((int)runner->fractionalBasesRan * 4);
             if (originalBaseOfRunnerInThisBaseline[runner->currentBase] < 0 ||
