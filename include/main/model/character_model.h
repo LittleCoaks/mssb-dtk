@@ -7,6 +7,22 @@
 
 struct ANIMBank;
 
+/* A bone id that a model does not have. CharacterModel.partBones holds this. */
+#define NO_BONE 0xFFFF
+
+/* The files of one character in CharacterFiles, and its hand models in CharacterHandFiles. */
+#define CHARACTER_FILE_COUNT 19
+#define HAND_FILES_PER_CHARACTER 6
+
+/* Some of the part ids that CharacterModel.partBones is indexed by. The left and
+ * right names come from the debug character viewer (src/debug/character_viewer.c). */
+enum PART {
+    PART_LEFT_HAND = 0x13, // a right-handed fielder's glove goes here
+    PART_RIGHT_HAND = 0x19,
+    PART_LEFT_FOOT = 0x1E,
+    PART_RIGHT_FOOT = 0x22,
+};
+
 /* A file loaded for one hand: a hand item model or a hand pose. */
 typedef struct HandPart {
     /* 0x00 */ void** loaded; // relocated part table: four offsets at [0..3]

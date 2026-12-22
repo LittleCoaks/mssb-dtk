@@ -51,17 +51,8 @@ enum MOTION_CATEGORY {
 };
 
 /* The files of one character in CharacterMotionFiles_debug: two models, then motion banks. The first
- * seven banks are in the order of MOTION_CATEGORY. */
-#define CHARACTER_FILE_COUNT 19
+ * seven banks are in the order of MOTION_CATEGORY. CHARACTER_FILE_COUNT is in character_model.h. */
 #define CHARACTER_FILE_MOTIONS 2
-
-/* Some of the part ids that CharacterModel.partBones is indexed by. */
-enum PART {
-    PART_LEFT_HAND = 0x13, // a right-handed fielder's glove goes here
-    PART_RIGHT_HAND = 0x19,
-    PART_LEFT_FOOT = 0x1E,
-    PART_RIGHT_FOOT = 0x22,
-};
 
 /* Text colours of a menu row, 4 bits each of red, green, blue and alpha. */
 enum ROW_COLOR {

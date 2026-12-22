@@ -298,9 +298,6 @@ typedef u8 handItemPartOrder_view_800127f8[];
 #define handItemPartOrder (*(handItemPartOrder_view_800127f8*)&handItemPartOrder)
 
 
-#define NO_BONE 0xFFFF // partBones value of a bone the model does not have
-#define HAND_FILES_PER_CHARACTER 6
-#define CHARACTER_FILE_COUNT 19
 /* The files each character has in characterFiles, CHARACTER_FILE_COUNT apart. */
 enum {
     CHAR_FILE_MODEL = 0x0,
