@@ -149,6 +149,7 @@ static inline s16 stadiumPreviewIcon(s32 current, s16 special) {
 
 #define PROMPT_TIMEOUT US_JP(600, 1200) /* idle frames until the prompt confirms by itself */
 #define PROMPT_TIMER US_JP(menuCursors.mainMenuPrev, menuCursors.promptTimer)
+#define TWO_CHOICE_PROMPT_CLOSE_DELAY_FRAMES 180 /* frames the prompt stays open after a choice */
 
 // .text:0x00085310 size:0x1A0 mapped:0x806C43A4
 BOOL twoChoicePrompt_handleInput(u16 held, u16 buttons, u32 repeat) {
@@ -199,8 +200,8 @@ void twoChoicePrompt_updateTask(void) {
         updateCharacterSelectProcessCode(0, 0);
         currentDrawingItem->state = currentDrawingItem->state + 1;
     case 1:
-        if (gameSetUpStep.stepFlags[0][0] == 0) {
-            gameSetUpStep.stepFlags[0][0] = 1;
+        if (gameSetUpStep.stepFlags[0][0] == SET_UP_STEP_START) {
+            gameSetUpStep.stepFlags[0][0] = SET_UP_STEP_PLAYING;
             makeCursorUnmovable(0);
             switch (gameSetUpStep.currentCharacterSelectProcess[0]) {
             case 3:
@@ -210,24 +211,24 @@ void twoChoicePrompt_updateTask(void) {
                 break;
             }
         }
-        if (gameSetUpStep.stepFlags[0][0] == 1) {
+        if (gameSetUpStep.stepFlags[0][0] == SET_UP_STEP_PLAYING) {
             switch (gameSetUpStep.currentCharacterSelectProcess[0]) {
             case 0:
             case 1:
             case 2:
-                gameSetUpStep.stepFlags[0][0] = 2;
+                gameSetUpStep.stepFlags[0][0] = SET_UP_STEP_DONE;
                 makeCursorMovable(0);
                 break;
             case 3:
                 if (menuCursors.mainMenu == 0) {
-                    gameSetUpStep.stepFlags[0][0] = 2;
-                    insertSceneTask(twoChoicePrompt_closeAfterDelayTask, currentDrawingItem->priority)->state = 180;
+                    gameSetUpStep.stepFlags[0][0] = SET_UP_STEP_DONE;
+                    insertSceneTask(twoChoicePrompt_closeAfterDelayTask, currentDrawingItem->priority)->state = TWO_CHOICE_PROMPT_CLOSE_DELAY_FRAMES;
                 } else {
                     updateCharacterSelectProcessCode(0, 4);
                 }
                 break;
             case 4:
-                gameSetUpStep.stepFlags[0][0] = 2;
+                gameSetUpStep.stepFlags[0][0] = SET_UP_STEP_DONE;
                 makeCursorMovable(0);
                 removeCurrentDrawingItem();
                 break;
