@@ -125,13 +125,14 @@ typedef enum SCOUT_MUSIC_STATE {
     SCOUT_MUSIC_AT_BAT = 2
 } SCOUT_MUSIC_STATE;
 
-// The stream tags queueSceneMusic picks. Tags 0 to 5 are the stadiums (StadiumID), and 7 is left bare
-// because it covers two states.
+// The stream tags queueSceneMusic picks, named by the path of streamDescriptors[] in
+// src/main/team_management/character_tables.c. Tags 0 to 5 are the stadium streams (StadiumID).
 typedef enum STREAM_ID {
-    STREAM_ID_CHAMPIONSHIP = 8,
-    STREAM_ID_TOY_FIELD = 9,
-    STREAM_ID_REPLAY = 6,
-    STREAM_ID_HOME_RUN_END = 0xE
+    STREAM_ID_REPLAY = 6,            // replay_h.adp
+    STREAM_ID_RESULT = 7,            // result_h.adp, for two game statuses
+    STREAM_ID_CHALLENGE_VICTORY = 8, // cha_victry_h.adp, the championship status
+    STREAM_ID_TOY_FIELD = 9,         // toy_h.adp
+    STREAM_ID_HOME_IN = 0xE          // home_in_h.adp, the home run ending
 } STREAM_ID;
 
 // A DrawingSceneStruct whose scratch region (0x14..0x40) is used by this
@@ -1785,19 +1786,19 @@ void queueSceneMusic(int volume) {
         tag = STREAM_ID_TOY_FIELD;
         value = streamVolumes[idx + 0x12];
     } else if (g_GameLogic.gameStatus == GAME_STATUS_0x24) {
-        tag = 7;
+        tag = STREAM_ID_RESULT;
         value = streamVolumes[idx + 0xE];
     } else if (sound_crowd_EffectsStruct.currentTrack == MUSIC_TRACK_REPLAY) {
         tag = STREAM_ID_REPLAY;
         value = streamVolumes[idx + 0xC];
     } else if (sound_crowd_EffectsStruct.currentTrack == MUSIC_TRACK_HOME_RUN_END) {
-        tag = STREAM_ID_HOME_RUN_END;
+        tag = STREAM_ID_HOME_IN;
         value = streamVolumes[idx + 0x1C];
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {
-        tag = 7;
+        tag = STREAM_ID_RESULT;
         value = streamVolumes[idx + 0xE];
     } else if (g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {
-        tag = STREAM_ID_CHAMPIONSHIP;
+        tag = STREAM_ID_CHALLENGE_VICTORY;
         value = streamVolumes[idx + 0x10];
     } else {
         tag = g_d_GameSettings.StadiumID;

@@ -1593,10 +1593,6 @@ static inline BOOL hudRecordFinished(UIRecord* rec) {
 }
 
 // .text:0x00096CA4 size:0x4A0 mapped:0x806D5D38
-// MATCH_HUD_OUT_BANNERS counts the out banners opened this play. The second makes a double play and the third a triple play.
-#define OUT_BANNER_COUNT_DOUBLE_PLAY 2
-#define OUT_BANNER_COUNT_TRIPLE_PLAY 3
-
 void inGameEventBanner_init(void) {
     int stadiumID;
     HudScene* scene = (HudScene*)currentDrawingItem;
@@ -1611,10 +1607,10 @@ void inGameEventBanner_init(void) {
     scene->eventId = g_HudEventQueue.currentEvent;
     elementIndex = hudEventTimings[scene->eventId].elementIndex;
     if (g_d_GameSettings.minigamesEnabled == 0 && (elementIndex == US_JP(0xBB, 0xB5) || elementIndex == US_JP(0xFD, 0xF7))) {
-        if (++g_MatchHudState[MATCH_HUD_OUT_BANNERS] == OUT_BANNER_COUNT_DOUBLE_PLAY) {
+        if (++g_MatchHudState[MATCH_HUD_OUT_BANNERS] == 2) {
             scene->eventId = HUD_BANNER_DOUBLE_PLAY;
         }
-        if (g_MatchHudState[MATCH_HUD_OUT_BANNERS] == OUT_BANNER_COUNT_TRIPLE_PLAY) {
+        if (g_MatchHudState[MATCH_HUD_OUT_BANNERS] == 3) {
             scene->eventId = HUD_BANNER_TRIPLE_PLAY;
         }
         elementIndex = hudEventTimings[scene->eventId].elementIndex;
