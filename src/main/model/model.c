@@ -386,7 +386,8 @@ enum MODEL_LOAD_STATE {
     MODEL_LOAD_START,
     MODEL_LOAD_WAIT_FOR_FILE,
 };
-/* CharacterModel.banks index. The ANIM_ID_* ranges below pick the bank for an animation id. */
+/* CharacterModel.banks index. The ANIM_ID_* ranges below pick the bank for an animation id.
+ * The order differs from SLOT_BANK_* (hugeAnimStruct._2CEC), which is a different array. */
 enum ANIM_BANK {
     ANIM_BANK_BATTING,
     ANIM_BANK_RUNNER,
@@ -3694,6 +3695,17 @@ static inline void resetActorSlot(s32 slot) {
     hugeAnimStruct.poolObjects[slot].player = -1;
 }
 
+/* ModelInitTask.step in initMinigameModelsTask. The default case (any later step) is the finish. */
+enum MINIGAME_MODEL_INIT_STEP {
+    MINIGAME_MODEL_INIT_SETUP,        // the memory, hand pose slots and hand item sets
+    MINIGAME_MODEL_INIT_START_BALLS,  // inserts loadBallModelsTask and sets _307B
+    MINIGAME_MODEL_INIT_WAIT_BALLS,   // waits for _307B to clear; toy field goes on to the common files
+    MINIGAME_MODEL_INIT_LOAD_COMMON,  // loads MinigameCommonFiles into hugeAnimStruct.archive
+    MINIGAME_MODEL_INIT_WAIT_COMMON,  // waits for the common files
+    MINIGAME_MODEL_INIT_SETUP_BALLS,  // shadows and ball models
+    MINIGAME_MODEL_INIT_RESET_ANIM,   // resetAnimObjects, and the toy field coins
+};
+
 void initMinigameModelsTask(void) {
     ModelInitTask* task = (ModelInitTask*)currentDrawingItem;
     u8* itemState = &task->step;
@@ -3705,7 +3717,7 @@ void initMinigameModelsTask(void) {
     u8* pool;
 
     switch (*itemState) {
-    case 0:
+    case MINIGAME_MODEL_INIT_SETUP:
         setupAnimationModelMemory();
         initActorArray(((g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) + 1) * MINIGAME_PLAYER_COUNT);
         for (effect = 4; effect < STADIUM_POOL_COUNT; effect++) {
@@ -3738,7 +3750,7 @@ void initMinigameModelsTask(void) {
         END_OF_GAME_LINEUP = 0;
         (*itemState)++;
         break;
-    case 1:
+    case MINIGAME_MODEL_INIT_START_BALLS:
         fresh = (ModelInitTask*)insertSceneTask(loadBallModelsTask, 0);
         fresh->step = 0;
         fresh->_16 = 0;
@@ -3746,25 +3758,25 @@ void initMinigameModelsTask(void) {
         hugeAnimStruct._307B = 1;
         (*itemState)++;
         break;
-    case 2:
+    case MINIGAME_MODEL_INIT_WAIT_BALLS:
         if (hugeAnimStruct._307B == 0) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 *itemState = *itemState + 1;
             } else {
-                *itemState = 5;
+                *itemState = MINIGAME_MODEL_INIT_SETUP_BALLS;
             }
         }
         break;
-    case 3:
+    case MINIGAME_MODEL_INIT_LOAD_COMMON:
         hugeAnimStruct.archive = (u32*)ARAMTransfer(MinigameCommonFiles, 0, 0, 0);
         (*itemState)++;
         break;
-    case 4:
+    case MINIGAME_MODEL_INIT_WAIT_COMMON:
         if (MODEL_ANIM_READY) {
             *itemState = *itemState + 1;
         }
         break;
-    case 5:
+    case MINIGAME_MODEL_INIT_SETUP_BALLS:
         enableStadiumShadows();
         hugeAnimStruct._307C = 0;
         hugeAnimStruct._307D = 0;
@@ -3772,7 +3784,7 @@ void initMinigameModelsTask(void) {
         initBallModels();
         (*itemState)++;
         break;
-    case 6:
+    case MINIGAME_MODEL_INIT_RESET_ANIM:
         resetAnimObjects();
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             initToyFieldCoins();
