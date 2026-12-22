@@ -1121,8 +1121,10 @@ void batterAnimations(void) {
             if (g_Runners[0].batterStayInBattersBoxReason == BATTER_STAY_REASON_NONE) {
                 goto done;
             }
+            // WAIT_TO_RUN or later, so this includes a foul ball (BATTER_STAY_REASON_FOUL).
             if (g_Runners[0].batterStayInBattersBoxReason >= BATTER_STAY_REASON_WAIT_TO_RUN) {
                 if (g_BatterAnimState.hitReactionPlayed == 0) {
+
                     if (g_Batter.predictedHitOutcome == PREDICTED_HIT_OUTCOME_FAIR) {
                         g_BatterAnimState.hitReactionPlayed = 1;
                     } else if (g_Batter.predictedHitOutcome == PREDICTED_HIT_OUTCOME_FAIR_BUNT) {

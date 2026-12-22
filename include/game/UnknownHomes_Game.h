@@ -107,7 +107,8 @@ typedef enum _HUD_POPUP_CODE {
     HUD_POPUP_CODE_NONE,                     // 0: no popup pending
     HUD_POPUP_CODE_PERFECT_PITCH,            // 1: perfect pitch
     HUD_POPUP_CODE_HIT_CONTACT,              // 2: hit contact, marker element 1 (from the trajectory table)
-    HUD_POPUP_CODE_HIT_CONTACT_ALT, // 3: hit contact, marker element 2 (trajectory table value 2, or the stick cancelled a forced high fly)
+    HUD_POPUP_CODE_HIT_CONTACT_ALT, // 3: hit contact, marker element 2: set for the hit table's second kind, and when the stick cancels a high fly
+
     HUD_POPUP_CODE_BIG_PLAY,                 // 4: big play, set by fielding and baserunning
 } HUD_POPUP_CODE;
 
