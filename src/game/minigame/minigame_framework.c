@@ -1018,11 +1018,11 @@ void minigameSelectSwitcher(void) {
         break;
     case MINIGAME_SELECT_STEP_EXIT_PROMPT:
         switch (exitMenu_main(g_Controls[g_System.titlePort].newButtonInput)) {
-        case MINIGAME_EXIT_PROMPT_CONFIRM:
+        case EXIT_MENU_RESULT_QUIT:
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic.gameStatusStep++;
             break;
-        case MINIGAME_EXIT_PROMPT_CANCEL:
+        case EXIT_MENU_RESULT_CANCEL:
             g_GameLogic.gameStatusStep = MINIGAME_SELECT_STEP_MENU;
             break;
         }
@@ -1191,11 +1191,11 @@ void toyFieldCharSelectSwitcher(void) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             if (g_GameLogic.framesInGameStatus_copy > 20) {
                 switch (exitMenu_main(g_Controls[g_System.titlePort].newButtonInput)) {
-                case MINIGAME_EXIT_PROMPT_CONFIRM:
+                case EXIT_MENU_RESULT_QUIT:
                     g_GameLogic.gameStatusStep = TOY_FIELD_CHAR_SELECT_STEP_BACK_FADE_OUT;
                     g_GameLogic.framesInGameStatus_copy = 0;
                     break;
-                case MINIGAME_EXIT_PROMPT_CANCEL:
+                case EXIT_MENU_RESULT_CANCEL:
                     g_GameLogic.gameStatusStep = TOY_FIELD_CHAR_SELECT_STEP_PICK;
                     break;
                 }
@@ -2622,13 +2622,13 @@ void minigameEndSwitcher(void) {
                        checkForButtonPressToSkip(0, INPUT_BUTTON_B)) {
                 sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, SND_STUDIO_DEFAULT);
                 g_GameLogic.framesInGameStatus_copy = 0;
-                g_GameLogic.gameStatusStep = MINIGAME_END_STEP_HIDDEN_HOLD;
+                g_GameLogic.gameStatusStep = MINIGAME_END_STEP_HIDDEN_SCREEN;
             } else if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
                 g_GameLogic.gameStatusStep = MINIGAME_END_STEP_SAVE;
             }
         }
         break;
-    case MINIGAME_END_STEP_HIDDEN_HOLD:
+    case MINIGAME_END_STEP_HIDDEN_SCREEN:
         if (g_GameLogic.framesInGameStatus_copy > 30) {
             if (checkForButtonPressToSkip(1, INPUT_BUTTON_B)) {
                 sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
@@ -2868,9 +2868,9 @@ void minigameUpdateHighScores(void) {
 // g_GameLogic.gameStatusStep in minigameResultsSwitcher (the results screen and the post-game menu)
 typedef enum _MINIGAME_RESULTS_STEP {
     MINIGAME_RESULTS_STEP_START = 0,
-    MINIGAME_RESULTS_STEP_WAIT_SCENE = 1, // grand prix only; waits for the results scene to finish drawing
+    MINIGAME_RESULTS_STEP_WAIT_SCENE = 1, // grand prix only; waits until the results scene's _18 is set
     MINIGAME_RESULTS_STEP_SHOW = 2,
-    MINIGAME_RESULTS_STEP_HIDDEN_HOLD = 3, // entered by holding Z, Y and B; B goes back to SHOW
+    MINIGAME_RESULTS_STEP_HIDDEN_SCREEN = 3, // entered with Z, Y and B held; after 30 frames, a new B press goes back to SHOW
     MINIGAME_RESULTS_STEP_CLOSE_SCENE = 4,
     MINIGAME_RESULTS_STEP_WAIT_BEFORE_PROMPT = 5,
     MINIGAME_RESULTS_STEP_PRESS_TO_CONTINUE = 6,
@@ -2910,14 +2910,14 @@ void minigameResultsSwitcher(void) {
                 (input->buttonInput & INPUT_BUTTON_B)) {
                 sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, SND_STUDIO_DEFAULT);
                 g_GameLogic.framesInGameStatus_copy = 0;
-                g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_HIDDEN_HOLD;
+                g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_HIDDEN_SCREEN;
             } else if (input->newButtonInput & (INPUT_BUTTON_A | INPUT_BUTTON_START)) {
                 g_Minigame.resultsScene->_1A = 1;
                 g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_CLOSE_SCENE;
             }
         }
         break;
-    case MINIGAME_RESULTS_STEP_HIDDEN_HOLD:
+    case MINIGAME_RESULTS_STEP_HIDDEN_SCREEN:
         if (g_GameLogic.framesInGameStatus_copy > 30) {
             if (input->newButtonInput & INPUT_BUTTON_B) {
                 sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
@@ -3091,11 +3091,11 @@ void postMinigame(void) {
         break;
     case MINIGAME_PAUSE_STATE_QUIT_PROMPT:
         switch (exitMenu_main(g_Controls[pauseControl.port].newButtonInput)) {
-        case MINIGAME_EXIT_PROMPT_CONFIRM:
+        case EXIT_MENU_RESULT_QUIT:
             g_GameLogic.framesInGameStatus_copy = 0;
             pauseControl.state = MINIGAME_PAUSE_STATE_QUIT;
             break;
-        case MINIGAME_EXIT_PROMPT_CANCEL:
+        case EXIT_MENU_RESULT_CANCEL:
             pauseControl.state = MINIGAME_PAUSE_STATE_MENU;
             break;
         }
@@ -3265,11 +3265,11 @@ void minigamePause(void) {
         break;
     case MINIGAME_PAUSE_STATE_QUIT_PROMPT:
         switch (exitMenu_main(g_Controls[pauseControl.port].newButtonInput)) {
-        case MINIGAME_EXIT_PROMPT_CONFIRM:
+        case EXIT_MENU_RESULT_QUIT:
             g_GameLogic.framesInGameStatus_copy = 0;
             pauseControl.state = MINIGAME_PAUSE_STATE_QUIT;
             break;
-        case MINIGAME_EXIT_PROMPT_CANCEL:
+        case EXIT_MENU_RESULT_CANCEL:
             pauseControl.state = MINIGAME_PAUSE_STATE_MENU;
             break;
         }
@@ -3758,11 +3758,11 @@ void minigameFillGrandPrixScoreInput(MiniGrandPrixScoreInput* input) {
 // g_GameLogic.gameStatusStep in minigames_0x26 (points after a grand prix round)
 typedef enum _MINIGAME_GRAND_PRIX_TALLY_STEP {
     MINIGAME_GRAND_PRIX_TALLY_STEP_ADD_POINTS = 0, // adds the round's points to the totals and ranks the players
-    MINIGAME_GRAND_PRIX_TALLY_STEP_WAIT_FIRST_PAGE = 1,
-    MINIGAME_GRAND_PRIX_TALLY_STEP_FIRST_PAGE = 2,
-    MINIGAME_GRAND_PRIX_TALLY_STEP_WAIT_SECOND_PAGE = 3,
-    MINIGAME_GRAND_PRIX_TALLY_STEP_SECOND_PAGE = 4,
-    MINIGAME_GRAND_PRIX_TALLY_STEP_FADE_OUT = 5,
+    MINIGAME_GRAND_PRIX_TALLY_STEP_WAIT_FIRST_PAGE = 1, // step 1 frame 0 inserts minigame_pointsTally (HUD); waits 120 frames
+    MINIGAME_GRAND_PRIX_TALLY_STEP_FIRST_PAGE = 2, // up to 1800 frames, or a press of A or START
+    MINIGAME_GRAND_PRIX_TALLY_STEP_WAIT_SECOND_PAGE = 3, // waits 120 frames
+    MINIGAME_GRAND_PRIX_TALLY_STEP_SECOND_PAGE = 4, // up to 1800 frames, or a press of A or START
+    MINIGAME_GRAND_PRIX_TALLY_STEP_FADE_OUT = 5, // the fade starts only when grandPrixRound reaches GRAND_PRIX_ROUND_COUNT
     MINIGAME_GRAND_PRIX_TALLY_STEP_WAIT_BEFORE_NEXT = 6,
     MINIGAME_GRAND_PRIX_TALLY_STEP_NEXT_SCREEN = 7, // the final results after the last round, else the post-game menu
 } MINIGAME_GRAND_PRIX_TALLY_STEP;
@@ -3851,8 +3851,8 @@ void minigames_0x26(void) {
 // g_GameLogic.gameStatusStep in minigames_0x27 (the grand prix final results)
 typedef enum _MINIGAME_GRAND_PRIX_FINAL_STEP {
     MINIGAME_GRAND_PRIX_FINAL_STEP_SETUP = 0,
-    MINIGAME_GRAND_PRIX_FINAL_STEP_FADE_IN = 1,
-    MINIGAME_GRAND_PRIX_FINAL_STEP_WAIT_PRESS = 2, // a press of A or START, or 300 frames, moves on
+    MINIGAME_GRAND_PRIX_FINAL_STEP_FADE_IN = 1, // leaves after 300 frames
+    MINIGAME_GRAND_PRIX_FINAL_STEP_WAIT_PRESS = 2, // leaves only on a press of A or START
     MINIGAME_GRAND_PRIX_FINAL_STEP_ADVANCE = 6,
     MINIGAME_GRAND_PRIX_FINAL_STEP_WAIT_BEFORE_END = 7,
     MINIGAME_GRAND_PRIX_FINAL_STEP_END = 8,

@@ -1307,7 +1307,7 @@ void toyField_endOfGame(void) {
     case TOY_FIELD_END_STEP_CHALLENGE_FADE_OUT:
         changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         if (sceneTransition[0x13] != 0) {
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_10;
+            g_GameLogic.gameStatusStep = 10; // nothing handles step 10 in this function, as in the original
         }
         break;
     case TOY_FIELD_END_STEP_EXIT:
@@ -1402,11 +1402,11 @@ void toyFieldPause(void) {
         break;
     case TOY_FIELD_PAUSE_STATE_QUIT_PROMPT:
         switch (exitMenu_main(pauseControl.input[1])) {
-        case MINIGAME_EXIT_PROMPT_CONFIRM:
+        case EXIT_MENU_RESULT_QUIT:
             g_GameLogic.framesInGameStatus_copy = 0;
             pauseControl.state = TOY_FIELD_PAUSE_STATE_QUIT;
             break;
-        case MINIGAME_EXIT_PROMPT_CANCEL:
+        case EXIT_MENU_RESULT_CANCEL:
             pauseControl.state = TOY_FIELD_PAUSE_STATE_MENU;
             break;
         }
@@ -1525,13 +1525,13 @@ void toyFieldPostMenu(void) {
     }
     case POST_TOY_FIELD_STATE_QUIT_PROMPT:
         switch (exitMenu_main(g_Controls[pauseControl.port].newButtonInput)) {
-        case MINIGAME_EXIT_PROMPT_CONFIRM:
+        case EXIT_MENU_RESULT_QUIT:
             minigameWinnerSpotlight_stop();
             minigameWinnerStars_stop();
             g_GameLogic.framesInGameStatus_copy = 0;
             pauseControl.state = TOY_FIELD_PAUSE_STATE_QUIT;
             break;
-        case MINIGAME_EXIT_PROMPT_CANCEL:
+        case EXIT_MENU_RESULT_CANCEL:
             pauseControl.state = TOY_FIELD_PAUSE_STATE_MENU;
             break;
         }

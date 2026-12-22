@@ -101,24 +101,18 @@ typedef enum _MINIGAME_START_STEP {
 
 // g_GameLogic.gameStatusStep in minigameEndSwitcher (after the last inning or a grand prix round)
 typedef enum _MINIGAME_END_STEP {
-    MINIGAME_END_STEP_START = 0, // awards coins, checks for a new record, fades in
+    MINIGAME_END_STEP_START = 0, // fades in; awards coins when not an exhibition, else checks for a new record and unlocks
     MINIGAME_END_STEP_SHOW_RESULTS_START = 1,
     MINIGAME_END_STEP_RESULTS_WAIT = 2,
     MINIGAME_END_STEP_SAVE = 3,
     MINIGAME_END_STEP_AFTER_SAVE = 4,
     MINIGAME_END_STEP_DIFFICULTY_UNLOCKED = 5,
     MINIGAME_END_STEP_GRAND_PRIX_UNLOCKED = 6,
-    MINIGAME_END_STEP_HIDDEN_HOLD = 7, // entered by holding Z, Y and B on the results; B goes back to RESULTS_WAIT
+    MINIGAME_END_STEP_HIDDEN_SCREEN = 7, // entered with Z, Y and B held; after 30 frames, a new B press goes back to RESULTS_WAIT
     MINIGAME_END_STEP_NEXT_SCREEN = 8, // picks the next game status
     MINIGAME_END_STEP_CHALLENGE_PORTRAIT = 9,
     MINIGAME_END_STEP_CHALLENGE_EXIT = 10,
 } MINIGAME_END_STEP;
-
-// Results of exitMenu_main (match_setup/match_end.c), the "quit?" prompt. Its own header is outside the minigame folder.
-typedef enum _MINIGAME_EXIT_PROMPT_RESULT {
-    MINIGAME_EXIT_PROMPT_CONFIRM = 1, // leave
-    MINIGAME_EXIT_PROMPT_CANCEL = 2   // stay
-} MINIGAME_EXIT_PROMPT_RESULT;
 
 typedef struct _MinigameResultsScene {
     u8 _00[0x18];

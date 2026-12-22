@@ -63,13 +63,6 @@ typedef enum _CCS_ITEM_STATE {
     CCS_ITEM_STATE_SPECIAL = 4,
 } CCS_ITEM_STATE;
 
-// ccs_timePhase: how far into the game. The phase changes at 30 and 60 seconds (1800 and 3600 frames).
-typedef enum _CCS_TIME_PHASE {
-    CCS_TIME_PHASE_EARLY = 0,
-    CCS_TIME_PHASE_MIDDLE = 1,
-    CCS_TIME_PHASE_LATE = 2,
-} CCS_TIME_PHASE;
-
 // The type argument of ccs_startCameraShake.
 typedef enum _CCS_CAMERA_SHAKE {
     CCS_CAMERA_SHAKE_CHOMP_LAND = 0, // the chomp lands after a jump
