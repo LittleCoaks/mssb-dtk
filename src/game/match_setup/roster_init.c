@@ -17,8 +17,11 @@ extern f32 fielderJoggingSpeeds[2][22];
 extern const s16 FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS + 1][8];
 extern s16 characterHeightsCm[NUM_CHOOSABLE_CHARACTERS];
 
-// Speed and throwing arm stats are capped at STAT_MAX here and in the same checks for runners.
-#define STAT_MAX 200
+// Speed and throwing arm stats are capped at SPEED_AND_ARM_MAX here and in the same checks for runners.
+#define SPEED_AND_ARM_MAX 200
+// Row NUM_CHOOSABLE_CHARACTERS of FielderHitboxConsts (character_constants.c) is not a character. It holds the
+// smallest value each hitbox size may take, and the floor checks in fielder setup below read it.
+#define FIELDER_HITBOX_FLOOR_ROW NUM_CHOOSABLE_CHARACTERS
 // The speed tables are indexed by speed / SPEED_TABLE_STEP, one entry per 10 points.
 #define SPEED_TABLE_STEP 10
 
@@ -315,8 +318,8 @@ void setFielderValues(int rosterID, int fielderIndex) {
     }
 
     fielder->speed = charStats->stats.Speed;
-    if (fielder->speed > STAT_MAX) {
-        fielder->speed = STAT_MAX;
+    if (fielder->speed > SPEED_AND_ARM_MAX) {
+        fielder->speed = SPEED_AND_ARM_MAX;
     }
 
     lower = fielder->speed / SPEED_TABLE_STEP * SPEED_TABLE_STEP;
@@ -334,8 +337,8 @@ void setFielderValues(int rosterID, int fielderIndex) {
 
     fielder->throwingArm = charStats->stats.ThrowingArm;
     fielder->modifiedThrowingArm = getThrowSpeedBasedOnArmStrengthStat(fielder->throwingArm);
-    if (fielder->modifiedThrowingArm > STAT_MAX) {
-        fielder->modifiedThrowingArm = STAT_MAX;
+    if (fielder->modifiedThrowingArm > SPEED_AND_ARM_MAX) {
+        fielder->modifiedThrowingArm = SPEED_AND_ARM_MAX;
     }
 
     fielder->characterClass = charStats->stats.CharacterClass;
@@ -365,20 +368,20 @@ void setFielderValues(int rosterID, int fielderIndex) {
     fielder->hitbox[4] = width + offset;
     fielder->hitbox[5] = width - offset;
 
-    if (fielder->hitbox[0] < 0.01f * FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS][0]) {
-        fielder->hitbox[0] = 0.01f * FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS][0];
+    if (fielder->hitbox[0] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][0]) {
+        fielder->hitbox[0] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][0];
     }
-    if (fielder->hitbox[3] < 0.01f * FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS][1]) {
-        fielder->hitbox[3] = 0.01f * FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS][1];
+    if (fielder->hitbox[3] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][1]) {
+        fielder->hitbox[3] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][1];
     }
-    if (fielder->hitbox[6] < 0.01f * FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS][3]) {
-        fielder->hitbox[6] = 0.01f * FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS][3];
+    if (fielder->hitbox[6] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][3]) {
+        fielder->hitbox[6] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][3];
     }
-    if (fielder->hitbox[7] < 0.01f * FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS][4]) {
-        fielder->hitbox[7] = 0.01f * FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS][4];
+    if (fielder->hitbox[7] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][4]) {
+        fielder->hitbox[7] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][4];
     }
-    if (fielder->hitbox[8] < 0.01f * FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS][5]) {
-        fielder->hitbox[8] = 0.01f * FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS][5];
+    if (fielder->hitbox[8] < 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][5]) {
+        fielder->hitbox[8] = 0.01f * FielderHitboxConsts[FIELDER_HITBOX_FLOOR_ROW][5];
     }
 
     fielder->height =
@@ -490,8 +493,8 @@ void initializeInMemRunner(int rosterID, int runnerIdx) {
         g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.battingTeamIsHome];
     runner->characterClass = charStats->stats.CharacterClass;
 
-    if (runner->speed > STAT_MAX) {
-        runner->speed = STAT_MAX;
+    if (runner->speed > SPEED_AND_ARM_MAX) {
+        runner->speed = SPEED_AND_ARM_MAX;
     }
 
     if (!g_d_GameSettings.exhibitionMatchInd) {

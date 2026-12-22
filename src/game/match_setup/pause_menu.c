@@ -1078,14 +1078,24 @@ void pauseMenu_applyFieldingPositions(void) {
     setPitcherStatsToInMemPitcher(g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][0][0]);
 }
 
+// pauseControl.controlOptionRow: the row the cursor is on in the controls menu
+typedef enum _CONTROL_OPTION_ROW {
+    CONTROL_OPTION_ROW_NONE = 0,
+    CONTROL_OPTION_ROW_EASY_BATTING = 1,
+    CONTROL_OPTION_ROW_AUTO_FIELDING = 2,
+    CONTROL_OPTION_ROW_AUTO_RUNNING = 3,
+    CONTROL_OPTION_ROW_DROP_SPOT = 4,
+    CONTROL_OPTION_ROW_CPU_TEAM = 0xFF, // the other team is a CPU, so it has no row
+} CONTROL_OPTION_ROW;
+
 void pauseMenuControl(int side) {
     switch (pauseControl.state) {
     case PAUSE_CONTROLS_STATE_OPEN:
-        pauseControl.controlOptionRow[pauseControl.port] = 0;
+        pauseControl.controlOptionRow[pauseControl.port] = CONTROL_OPTION_ROW_NONE;
         if (g_GameLogic.teamIsCPU[pauseControl.port ^ 1] == FALSE) {
-            pauseControl.controlOptionRow[pauseControl.port ^ 1] = 1;
+            pauseControl.controlOptionRow[pauseControl.port ^ 1] = CONTROL_OPTION_ROW_EASY_BATTING;
         } else {
-            pauseControl.controlOptionRow[pauseControl.port ^ 1] = 0xFF;
+            pauseControl.controlOptionRow[pauseControl.port ^ 1] = CONTROL_OPTION_ROW_CPU_TEAM;
         }
         pauseControl.state = PAUSE_CONTROLS_STATE_START_APPEAR;
         break;
@@ -1120,15 +1130,6 @@ void pauseMenuControl(int side) {
     }
 }
 
-// pauseControl.controlOptionRow: the row the cursor is on in the controls menu (0 = no row)
-typedef enum _CONTROL_OPTION_ROW {
-    CONTROL_OPTION_ROW_NONE = 0,
-    CONTROL_OPTION_ROW_EASY_BATTING = 1,
-    CONTROL_OPTION_ROW_AUTO_FIELDING = 2,
-    CONTROL_OPTION_ROW_AUTO_RUNNING = 3,
-    CONTROL_OPTION_ROW_DROP_SPOT = 4,
-} CONTROL_OPTION_ROW;
-
 // Toggles one of the per-team control options from the directional input on a side's menu row.
 void controlOptionsMenu(void) {
     int i;
@@ -1140,36 +1141,36 @@ void controlOptionsMenu(void) {
             continue;
         }
         if (input->newButtonInput & INPUT_BUTTON_A) {
-            if (pauseControl.controlOptionRow[i] == 0) {
+            if (pauseControl.controlOptionRow[i] == CONTROL_OPTION_ROW_NONE) {
                 pauseMenu_playSound(0x1B8, 1);
                 pauseControl.state = PAUSE_CONTROLS_STATE_START_LEAVE;
             }
         } else if (input->repeatButtonInput & INPUT_BUTTON_UP) {
-            if (pauseControl.controlOptionRow[i] == 0) {
-                pauseControl.controlOptionRow[i] = 4;
-            } else if (pauseControl.controlOptionRow[i] == 1) {
+            if (pauseControl.controlOptionRow[i] == CONTROL_OPTION_ROW_NONE) {
+                pauseControl.controlOptionRow[i] = CONTROL_OPTION_ROW_DROP_SPOT;
+            } else if (pauseControl.controlOptionRow[i] == CONTROL_OPTION_ROW_EASY_BATTING) {
                 if (i == pauseControl.port) {
-                    pauseControl.controlOptionRow[i] = 0;
+                    pauseControl.controlOptionRow[i] = CONTROL_OPTION_ROW_NONE;
                 } else {
-                    pauseControl.controlOptionRow[i] = 4;
+                    pauseControl.controlOptionRow[i] = CONTROL_OPTION_ROW_DROP_SPOT;
                 }
             } else {
                 pauseControl.controlOptionRow[i]--;
             }
             pauseMenu_playSound(0x1B7, 0);
         } else if (input->repeatButtonInput & INPUT_BUTTON_DOWN) {
-            if (pauseControl.controlOptionRow[i] == 4) {
+            if (pauseControl.controlOptionRow[i] == CONTROL_OPTION_ROW_DROP_SPOT) {
                 if (i == pauseControl.port) {
-                    pauseControl.controlOptionRow[i] = 0;
+                    pauseControl.controlOptionRow[i] = CONTROL_OPTION_ROW_NONE;
                 } else {
-                    pauseControl.controlOptionRow[i] = 1;
+                    pauseControl.controlOptionRow[i] = CONTROL_OPTION_ROW_EASY_BATTING;
                 }
             } else {
                 pauseControl.controlOptionRow[i]++;
             }
             pauseMenu_playSound(0x1B7, 0);
         } else if (input->repeatButtonInput & INPUT_BUTTON_RIGHT) {
-            if (pauseControl.controlOptionRow[i] == 0) {
+            if (pauseControl.controlOptionRow[i] == CONTROL_OPTION_ROW_NONE) {
                 continue;
             }
             switch (pauseControl.controlOptionRow[i]) {
@@ -1199,7 +1200,7 @@ void controlOptionsMenu(void) {
                 break;
             }
         } else if (input->repeatButtonInput & INPUT_BUTTON_LEFT) {
-            if (pauseControl.controlOptionRow[i] == 0) {
+            if (pauseControl.controlOptionRow[i] == CONTROL_OPTION_ROW_NONE) {
                 continue;
             }
             switch (pauseControl.controlOptionRow[i]) {

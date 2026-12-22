@@ -81,7 +81,7 @@ typedef enum _PAGE_INDICATOR_STATE {
     PAGE_INDICATOR_STATE_START = 0,        // sets the dot frame for the page and starts the fade
     PAGE_INDICATOR_STATE_ANIMATING = 1,    // waits for the fade to reach its frame
     PAGE_INDICATOR_STATE_SHOWN = 2,        // waits for the help page to change or leave
-    PAGE_INDICATOR_STATE_PAGE_CHANGE = 3,  // fade done: back to START for the new page
+    PAGE_INDICATOR_STATE_PAGE_CHANGE = 3,  // never set anywhere, so the check that tests it never matches
     PAGE_INDICATOR_STATE_LEAVING = 4,      // fades out, then removes itself
 } PAGE_INDICATOR_STATE;
 
