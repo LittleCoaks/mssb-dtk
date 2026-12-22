@@ -18,10 +18,10 @@ void scoutFlagHelp_update(void) {
     DrawingSceneStruct* scene = currentDrawingItem;
     s32 i;
 
-    if (g_TeamManagement.unkCF6B) {
-        g_TeamManagement.unkCF6B = FALSE;
+    if (g_TeamManagement.scoutFlagHelpCloseRequested) {
+        g_TeamManagement.scoutFlagHelpCloseRequested = FALSE;
         for (i = 0; i < 4; i++) {
-            text_freeBlock(g_TeamManagement.unkCF6C[i]);
+            text_freeBlock(g_TeamManagement.scoutFlagHelpTextBlocks[i]);
         }
         fn_8000F8F4(scene);
         removeGraphicsElementFromScene(scene);
@@ -37,11 +37,11 @@ void scoutFlagHelp_open(void) {
     MenuScene* scene = (MenuScene*)currentDrawingItem;
     s32 i;
 
-    g_TeamManagement.unkCF6B = FALSE;
+    g_TeamManagement.scoutFlagHelpCloseRequested = FALSE;
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoutFlagHelpUIRecords);
     for (i = 0; i < 4; i++) {
-        g_TeamManagement.unkCF6C[i] = text_initializeNewChannel((UnkText988Arg*)scene, i + 2, 0, TEXT_BANK_MENUS, i + TEXT_MENUS_SCOUT_FLAG_HELP, 0);
-        screenTextArray.blocks[g_TeamManagement.unkCF6C[i]].justify = 1;
+        g_TeamManagement.scoutFlagHelpTextBlocks[i] = text_initializeNewChannel((UnkText988Arg*)scene, i + 2, 0, TEXT_BANK_MENUS, i + TEXT_MENUS_SCOUT_FLAG_HELP, 0);
+        screenTextArray.blocks[g_TeamManagement.scoutFlagHelpTextBlocks[i]].justify = 1;
     }
     currentDrawingItem->func = scoutFlagHelp_update;
 }

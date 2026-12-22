@@ -246,22 +246,22 @@ typedef struct {
     /* 0x0 */ u8 a : 5;
     u8 : 3;
     u8 : 2;
-    /* 0x1 */ u8 b : 4;
+    /* 0x1 */ u8 lineupSlot : 4;
     u8 : 2;
-    /* 0x2 */ u8 c : 4;
-    u8 d : 4;
-    /* 0x3 */ u8 e : 4;
+    /* 0x2 */ u8 firstInning : 4;
+    u8 lastInning : 4;
+    /* 0x3 */ u8 position : 4;
     u8 f : 4;
 } PlayerAppearance; // size: 0x4
 
 // plateAppearanceLog: 100 entries per team.
 typedef struct {
-    /* 0x0 */ u16 a : 5;
-    u16 b : 4;
-    u16 c : 4;
-    u16 d : 3;
-    /* 0x2 */ s8 e;
-    /* 0x3 */ u8 f;
+    /* 0x0 */ u16 inning : 5;
+    u16 battingOrder : 4;
+    u16 fielder : 4;
+    u16 rbis : 3;
+    /* 0x2 */ s8 rosterID;
+    /* 0x3 */ u8 result;
 } PlateAppearanceRecord; // size: 0x4
 
 typedef struct {
@@ -273,7 +273,7 @@ typedef struct {
     /* 0x46F8 */ s8 playerNumberByPort[4];
     /* 0x46FC */ s8 portsActiveInMatch[4];
     /* 0x4700 */ u8 _4700[4];
-    /* 0x4704 */ u8 unk4704;
+    /* 0x4704 */ u8 gameSettingsInitialized;
     /* 0x4705 */ u8 _4705[3];
     /* 0x4708 */ u8 mainMenuOptionSelectedIndex;
     /* 0x4709 */ u8 capLocationInOrder[2];
@@ -293,9 +293,9 @@ typedef struct {
     /* 0x47F9 */ s8 highChemTeammates[2][9][9]; // per roster slot: teammates whose chemistry with it is >= 90 (100 excluded), -1 elsewhere, sorted ascending
     /* 0x489B */ u8 charIsStarred[2][9];
     /* 0x48AD */ u8 _48AD;
-    /* 0x48AE */ u8 unk48AE; // set before findCharacterID; makes it return the alternate index for slot 0x11, then cleared
+    /* 0x48AE */ u8 useAltVoiceIndex; // set before findCharacterID; makes it return the alternate index for slot 0x11, then cleared
     /* 0x48AF */ u8 _48AF[0x48B3 - 0x48AF];
-    /* 0x48B3 */ u8 unk48B3;
+    /* 0x48B3 */ u8 menuMusicStopped;
     /* 0x48B4 */ u8 _48B4[0x48C0 - 0x48B4];
 } Static_MSSB_Data; // size: 0x48C0
 
@@ -410,9 +410,9 @@ typedef struct {
     /* 0x00 */ u8 _00[5];
     /* 0x05 */ u8 player2Ind2;
     /* 0x06 */ u8 _06[0x36 - 0x06];
-    /* 0x36 */ u8 unk36;        // stadiumSelect sets 1
-    /* 0x37 */ u8 unk37;        // stadiumSelect copies unk38 here before overwriting it
-    /* 0x38 */ u8 unk38;        // stadiumSelect sets 3
+    /* 0x36 */ u8 menuBackgroundChanged; // asks the menu background to change; cleared once the change starts
+    /* 0x37 */ u8 prevMenuBackground;    // element 0x123 + n, the background being replaced
+    /* 0x38 */ u8 menuBackground;        // element 0x123 + n
     /* 0x39 */ u8 _39[0x3C - 0x39];
 } MatchInfo_s; // size: 0x3C
 
@@ -507,7 +507,7 @@ typedef enum _SCOUT_FLAG_MENU_STATE {
  * by other menus, e.g. stadium select and the main menu, whose codes are
  * left as literals). 0x0C (only toggles a slot highlight), 0x39
  * (initTeamManagementScreen, 1P game not entered from screen 0xA) and 0x46
- * (unkCF70 dismissed) are also left as literals. */
+ * (scoutFlagHelpOpen dismissed) are also left as literals. */
 typedef enum _CHAR_SELECT_PROCESS {
     /* Captain select */
     /* 0x01 */ CHAR_SELECT_PROCESS_CAP_LOAD = 0x01,                // screen entry, or P2 joins
@@ -587,7 +587,7 @@ typedef struct {
     /* 0xCF3B */ u8 playerWhoPaused;
     /* 0xCF3C */ u8 charSelectedToBeSwapped[2];
     /* 0xCF3E */ u8 charSelectedToBeSwappedCharID[2];
-    /* 0xCF40 */ u8 unkCF40;                        // 1P game: set with onePlayerEditingTeam when P1 moves on to the CPU team
+    /* 0xCF40 */ u8 editingCpuTeam;                        // 1P game: set with onePlayerEditingTeam when P1 moves on to the CPU team
     /* 0xCF41 */ u8 unkCF41;                        // only ever cleared (initTeamManagementScreen)
     /* 0xCF42 */ u8 onMainPauseMenu;
     /* 0xCF43 */ u8 onePlayerEditingTeam;           // 1P game: team index player 1 is editing (0 = own, 1 = CPU)
@@ -596,7 +596,7 @@ typedef struct {
     /* 0xCF46 */ s8 teamManagement_cursorPos[2];
     /* 0xCF48 */ s8 teamManagement_prevCursorPos[2];
     /* 0xCF4A */ u8 onFieldingAlignmentScreen2[2];
-    /* 0xCF4C */ u8 unkCF4C[2];                     // copy of onFieldingAlignmentScreen2 before a left/right press
+    /* 0xCF4C */ u8 prevOnFieldingAlignmentScreen2[2];                     // copy of onFieldingAlignmentScreen2 before a left/right press
     /* 0xCF4E */ E(u8, BOOL) teamConfirmed[2];      // A on "done"; input is then masked to B only
     /* 0xCF50 */ E(u8, BOOL) waitingForOtherTeam[2]; // 2P game: confirmed while the other team was not
     /* 0xCF52 */ E(u8, ROSTER_VIEW) rosterView[2];
@@ -614,9 +614,9 @@ typedef struct {
     /* 0xCF67 */ E(u8, Z_MENU_PAGE) zMenuPage[2];
     /* 0xCF69 */ u8 unkCF69;                        // scoutFlagHelp_update sets this and unkCF6A once
     /* 0xCF6A */ u8 unkCF6A;
-    /* 0xCF6B */ u8 unkCF6B;                        // set when unkCF70 is dismissed with A/B; scoutFlagHelp_update then unloads its scene
-    /* 0xCF6C */ u8 unkCF6C[4];                     // scoutFlagHelp_open's text_initializeNewChannel handles
-    /* 0xCF70 */ u8 unkCF70;                        // challenge: set on resuming saved teams; blocks input until A/B
+    /* 0xCF6B */ u8 scoutFlagHelpCloseRequested;                        // set when scoutFlagHelpOpen is dismissed with A/B; scoutFlagHelp_update then unloads its scene
+    /* 0xCF6C */ u8 scoutFlagHelpTextBlocks[4];                     // scoutFlagHelp_open's text_initializeNewChannel handles
+    /* 0xCF70 */ u8 scoutFlagHelpOpen;                        // challenge: set on resuming saved teams; blocks input until A/B
     /* 0xCF71 */ E(u8, BOOL) starMenuOpen;          // Y in challenge mode
     /* 0xCF72 */ E(u8, BOOL) starMenuActive;        // cleared once the close step finishes
     /* 0xCF73 */ E(u8, BOOL) starMenuStepStarted;   // the current starMenuDrawStep has done its setup

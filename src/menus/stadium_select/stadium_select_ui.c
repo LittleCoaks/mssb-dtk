@@ -783,8 +783,8 @@ void css_startScreenTasks(void) {
 void fn_2_82DE8(void) {
     *(DrawingSceneStruct **)((u8 *)&Static_Stats_Tables + 0x4748) = currentDrawingItem;
     ((u8 *)&Static_Stats_Tables)[0x48AF] = 0;
-    g_MatchInfo.unk37 = 0;
-    g_MatchInfo.unk38 = 0;
+    g_MatchInfo.prevMenuBackground = 0;
+    g_MatchInfo.menuBackground = 0;
     addGraphicsElementToScene(currentDrawingItem, lbl_2_data_2B4DC);
     currentDrawingItem->func = fn_2_82CF0;
 }
@@ -794,14 +794,14 @@ void fn_2_82CF0(void) {
     DrawingSceneStruct *node = *(DrawingSceneStruct **)((u8 *)&Static_Stats_Tables + 0x4748);
     TextScene *scene = (TextScene *)node;
 
-    if (g_MatchInfo.unk36 != 0) {
+    if (g_MatchInfo.menuBackgroundChanged != 0) {
         *(u32 *)((u8 *)graphicsRelatedArray[scene->firstHandle].object + 0x5C) = 0;
         *(u32 *)((u8 *)graphicsRelatedArray[scene->firstHandle + 1].object + 0x5C) = 0x280000;
-        *(u16 *)((u8 *)graphicsRelatedArray[scene->firstHandle + 2].object + 0x64) = g_MatchInfo.unk38 + 0x123;
-        *(u16 *)((u8 *)graphicsRelatedArray[scene->firstHandle + 3].object + 0x64) = g_MatchInfo.unk37 + 0x123;
+        *(u16 *)((u8 *)graphicsRelatedArray[scene->firstHandle + 2].object + 0x64) = g_MatchInfo.menuBackground + 0x123;
+        *(u16 *)((u8 *)graphicsRelatedArray[scene->firstHandle + 3].object + 0x64) = g_MatchInfo.prevMenuBackground + 0x123;
         ((u8 *)graphicsRelatedArray[scene->firstHandle].object)[0x68] = 1;
         ((u8 *)graphicsRelatedArray[scene->firstHandle + 1].object)[0x68] = 4;
-        g_MatchInfo.unk36 = 0;
+        g_MatchInfo.menuBackgroundChanged = 0;
     }
     if (((u8 *)&Static_Stats_Tables)[0x48AF] != 0) {
         ((u8 *)&Static_Stats_Tables)[0x48AF] = 0;

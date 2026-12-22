@@ -1525,7 +1525,7 @@ void spriteAnim_draw(HudObj* obj, Mtx view, Vec* origin, HudEvalFn eval) {
 
 // .text:0x000BF878 size:0x80 mapped:0x806FE90C
 BOOL maybeLoadHUDObjectFromMemory(void) {
-    if (g_DiskLoader.cancel.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
         g_SceneEffects.hudModel = ARAMTransfer(&teamStarModelFileDescriptorGame, 0, 0, 0);
         insertSceneTask(maybeHudRelated, 0);
         g_SceneEffects.hudLoaded = TRUE;
@@ -1541,7 +1541,7 @@ void maybeHudRelated(void) {
     int i;
     SceneActor* actor;
 
-    if (g_DiskLoader.cancel.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
         processStadiumFileObjects(lbl_3_data_11378, 6, (u8*)g_SceneEffects.hudModel, out);
         g_SceneEffects.texture = *(u32*)g_SceneEffects.hudModel;
         setEffectTexture((void*)g_SceneEffects.texture);
@@ -1577,7 +1577,7 @@ void contactWord_loadModels(void) {
     ActorObjectEntry* act;
     ActRelatedEffect* effect;
 
-    if (g_DiskLoader.cancel.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
         actorCount = 0;
         g_SceneEffects.actorList = ActorObjectInitTable(7);
         for (i = 0; i < 44; i++) {
@@ -2221,7 +2221,7 @@ BOOL fn_3_BD7D0(void) {
 void fn_3_BD758(void) {
     SceneNode* node = (SceneNode*)currentDrawingItem;
 
-    if (g_DiskLoader.cancel.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
         g_SceneEffects._418 = 0;
         lbl_3_data_11390[node->idxA](g_SceneEffects._40C[node->idxB]);
         removeCurrentDrawingItem();

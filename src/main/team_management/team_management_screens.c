@@ -38,7 +38,7 @@ extern struct {
     /* 0xCF65 */ E(u8, BOOL) zMenuActive[2];
     /* 0xCF67 */ E(u8, Z_MENU_PAGE) zMenuPage[2];
     /* 0xCF69 */ u8 _CF69[0xCF70 - 0xCF69];
-    /* 0xCF70 */ u8 unkCF70;
+    /* 0xCF70 */ u8 scoutFlagHelpOpen;
     /* 0xCF71 */ E(u8, BOOL) starMenuOpen;
     /* 0xCF72 */ E(u8, BOOL) starMenuActive;
     /* 0xCF73 */ E(u8, BOOL) starMenuStepStarted;
@@ -1549,7 +1549,7 @@ void teamManagement_startLoad(MenuScene* scene, s32 port) {
         TEAM_MANAGEMENT_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
         TEAM_MANAGEMENT_RECORD(scene, 3)->frame = 0;
         TEAM_MANAGEMENT_RECORD(scene, 3)->playMode = UI_PLAY_FORWARD;
-        if (g_TeamManagement.unkCF70 == 0) {
+        if (g_TeamManagement.scoutFlagHelpOpen == 0) {
             TEAM_MANAGEMENT_RECORD(scene, 0x1D2)->flags |= UI_FLAG_VISIBLE;
             TEAM_MANAGEMENT_RECORD(scene, 0x1D2)->frame = 0x000A0000;
             TEAM_MANAGEMENT_RECORD(scene, 0x1D2)->playMode = UI_PLAY_FORWARD;

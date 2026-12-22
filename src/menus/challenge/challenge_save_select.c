@@ -154,7 +154,7 @@ static inline void fn_2_52690_finish(void) {
     B33_U16(0) = 0;
     *(s32 *)(menuCursors + 0x50) = 0;
     lbl_2_bss_9E08 = 0;
-    cardCheck.unk52 = 0;
+    cardCheck.menuContext = 0;
     removeCurrentDrawingItem();
 }
 
@@ -173,12 +173,12 @@ void fn_2_52690(void) {
         break;
     case 1:
         fn_2_52198();
-        g_MatchInfo.unk36 = 1;
-        g_MatchInfo.unk37 = g_MatchInfo.unk38;
-        g_MatchInfo.unk38 = 0;
+        g_MatchInfo.menuBackgroundChanged = 1;
+        g_MatchInfo.prevMenuBackground = g_MatchInfo.menuBackground;
+        g_MatchInfo.menuBackground = 0;
         B33(0x17) = 0x49;
         if (FILE_MODE == 1) {
-            if (cardCheck.unk47 != 0) {
+            if (cardCheck.cardDeclined != 0) {
                 lbl_2_bss_9E08 = 0xF;
                 break;
             }
@@ -192,14 +192,14 @@ void fn_2_52690(void) {
         v = g_MenuControl.sceneMode;
         if (v == 8 || v == 9) {
             if (v == 9) {
-                cardCheck.unk52 = 3;
+                cardCheck.menuContext = 3;
             } else {
-                cardCheck.unk52 = 1;
+                cardCheck.menuContext = 1;
             }
             fn_2_52690_startSave(superstarUnlocked[0xF6], 0);
         } else {
             mcardShowMessage(&cardCheck, 0, 0x34, 0, 0);
-            cardCheck.unk52 = 2;
+            cardCheck.menuContext = 2;
             lbl_2_bss_9E08 = 3;
         }
         break;
@@ -318,12 +318,12 @@ void fn_2_52690(void) {
                 }
                 break;
             default:
-                if (cardCheck.unk52 == 2) {
+                if (cardCheck.menuContext == 2) {
                     lbl_2_bss_9E08 = 2;
-                } else if (cardCheck.unk52 == 4) {
+                } else if (cardCheck.menuContext == 4) {
                     B33(0xE) = 1;
                     lbl_2_bss_9E08 = 5;
-                } else if (cardCheck.unk52 == 1 || cardCheck.unk52 == 3) {
+                } else if (cardCheck.menuContext == 1 || cardCheck.menuContext == 3) {
                     B33(0x17) = 0x4B;
                     B33(0x16) = 100;
                     lbl_2_bss_9E08 = 0xF;
@@ -562,7 +562,7 @@ void fn_2_52260(void) {
             B33_S8(0xF) = -1;
             lbl_2_bss_9E08 = 6;
             B33(0x17) = 0x4E;
-            cardCheck.unk52 = 0;
+            cardCheck.menuContext = 0;
             sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         } else {
             B33(0x17) = 0x4A;
@@ -674,7 +674,7 @@ void fn_2_51C58(void) {
             B33(0xF) = SELECTED_FILE;
             B33(0x15) = 3;
             memcpy(&g_Challenge, lbl_80354768 + B33_S8(0xF) * 0x4508, 0x4508);
-            cardCheck.unk52 = 5;
+            cardCheck.menuContext = 5;
             if (++*(s32 *)(menuCursors + 0x50) == 3) {
                 *(s32 *)(menuCursors + 0x50) = 0;
             }
@@ -742,7 +742,7 @@ void fn_2_51A1C(void) {
             if (++B33(0x14) == 2) {
                 fn_2_460EC(SELECTED_FILE);
                 startMemoryCardTask(0, 0, 0, 0, 1, 5, 3, SELECTED_FILE, 3);
-                cardCheck.unk52 = 4;
+                cardCheck.menuContext = 4;
                 currentDrawingItem->state = 0;
                 B33(0x14) = 0;
                 B33_U16(0x12) = 3;

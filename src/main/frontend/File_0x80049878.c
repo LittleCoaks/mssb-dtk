@@ -21,7 +21,7 @@ void initGameSettingsScreenState(void) {
     lbl_803C5EF8[7] = 0;
     GS[0x2E] = 0;
 
-    if (Static_Stats_Tables.unk4704 == FALSE) {
+    if (Static_Stats_Tables.gameSettingsInitialized == FALSE) {
         GS[0x3B] = 0;
         GS[0x40] = 0;
         GS[0x3C] = 1;
@@ -64,7 +64,7 @@ void initGameSettingsScreenState(void) {
         GS[0x62] = 0;
         GS[0x63] = 0;
         GS[0x64] = 1;
-        Static_Stats_Tables.unk4704 = TRUE;
+        Static_Stats_Tables.gameSettingsInitialized = TRUE;
     } else {
         for (i = 0; i < ARRAY_COUNT(g_d_GameSettings.PlayerPorts); i++) {
             if (g_d_GameSettings.PlayerPorts[i] < ARRAY_COUNT(inningSetting.controlOptions)) {

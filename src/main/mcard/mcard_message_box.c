@@ -15,8 +15,8 @@ typedef struct MessageBoxEntry {
     /* 0x00 */ u16 textId;
     /* 0x02 */ u8 type;
     /* 0x03 */ u8 style;
-    /* 0x04 */ u8 unk4;
-    /* 0x05 */ u8 unk5;
+    /* 0x04 */ u8 initialCursor;
+    /* 0x05 */ u8 altChoiceElement;
 } MessageBoxEntry; // size 0x6
 
 /* The box tasks are drawing-script nodes; the header matches DrawingSceneStruct. */
@@ -126,10 +126,10 @@ MessageBoxEntry mcardMessageBoxEntries[78] = {
 };
 
 BOOL fn_8004A328(MessageBoxOwner* owner) {
-    if (owner->unk3E != 0) {
+    if (owner->boxState != 0) {
         return FALSE;
     }
-    owner->unk3E = 2;
+    owner->boxState = 2;
     return TRUE;
 }
 
@@ -137,40 +137,40 @@ BOOL mcardShowMessage(MessageBoxOwner* owner, u8 arg1, u8 msgId, u8 arg3, u8 arg
     MessageBoxTask* task = NULL;
 
     owner->msgId = msgId;
-    owner->unk40 = arg1;
-    owner->unk41 = arg3;
-    owner->unk3E = 1;
+    owner->cardSlot = arg1;
+    owner->callerCursor = arg3;
+    owner->boxState = 1;
     if (mcardMessageBoxEntries[msgId].style == 10) {
-        if (cardCheck.unk49 != 0) {
-            if (cardCheck.unk48 != 0) {
+        if (cardCheck.waitingMessageShown != 0) {
+            if (cardCheck.closeWaitingMessage != 0) {
                 messageBox_forceClosed();
-                cardCheck.unk48 = 0;
-                cardCheck.unk49 = 0;
-            } else if (cardCheck.unk4A != mcardMessageBoxEntries[msgId].textId) {
-                cardCheck.unk4A = mcardMessageBoxEntries[msgId].textId;
+                cardCheck.closeWaitingMessage = 0;
+                cardCheck.waitingMessageShown = 0;
+            } else if (cardCheck.waitingMessageTextId != mcardMessageBoxEntries[msgId].textId) {
+                cardCheck.waitingMessageTextId = mcardMessageBoxEntries[msgId].textId;
                 messageBox_setText(0, mcardMessageBoxEntries[msgId].textId);
             }
         } else {
-            messageBox_open(mcardMessageBoxEntries[msgId].style, 1, mcardMessageBoxEntries[msgId].unk4, arg4, mcardMessageBoxEntries[msgId].textId);
-            if (mcardMessageBoxEntries[msgId].unk5 != 0) {
-                messageBox.unk1E = 1;
+            messageBox_open(mcardMessageBoxEntries[msgId].style, 1, mcardMessageBoxEntries[msgId].initialCursor, arg4, mcardMessageBoxEntries[msgId].textId);
+            if (mcardMessageBoxEntries[msgId].altChoiceElement != 0) {
+                messageBox.altChoiceElement = 1;
             }
             insertSceneTask(messageBox_init, 0x3000);
-            cardCheck.unk48 = 0;
-            cardCheck.unk49 = 1;
-            cardCheck.unk4A = mcardMessageBoxEntries[msgId].textId;
+            cardCheck.closeWaitingMessage = 0;
+            cardCheck.waitingMessageShown = 1;
+            cardCheck.waitingMessageTextId = mcardMessageBoxEntries[msgId].textId;
         }
     } else {
-        if (cardCheck.unk49 != 0) {
+        if (cardCheck.waitingMessageShown != 0) {
             messageBox_forceClosed();
-            cardCheck.unk49 = 0;
-            cardCheck.unk48 = 0;
+            cardCheck.waitingMessageShown = 0;
+            cardCheck.closeWaitingMessage = 0;
         }
         cardCheck.style = mcardMessageBoxEntries[msgId].style;
         cardCheck.textId = mcardMessageBoxEntries[msgId].textId;
-        cardCheck.unk4E = mcardMessageBoxEntries[msgId].unk4;
-        cardCheck.unk4F = mcardMessageBoxEntries[msgId].unk5;
-        cardCheck.unk4D = arg4;
+        cardCheck.initialCursor = mcardMessageBoxEntries[msgId].initialCursor;
+        cardCheck.altChoiceElement = mcardMessageBoxEntries[msgId].altChoiceElement;
+        cardCheck.textBank = arg4;
         cardCheck.result = 0;
         switch (mcardMessageBoxEntries[msgId].type) {
         case 0:
@@ -207,15 +207,15 @@ void mcardMessageBox_okTask(void) {
     menuControlVariables->flags10 |= 1 << task->owner->port;
     switch (task->step) {
     case 0:
-        cardCheck.unk44 = 0;
+        cardCheck.boxDone = 0;
         cardCheck.result = 0;
-        cardCheck.unk46 = 0;
+        cardCheck.closeRequested = 0;
         task->step++;
         break;
     case 1:
-        messageBox_open(cardCheck.style, 1, cardCheck.unk4E, cardCheck.unk4D, cardCheck.textId);
-        if (cardCheck.unk4F != 0) {
-            messageBox.unk1E = 1;
+        messageBox_open(cardCheck.style, 1, cardCheck.initialCursor, cardCheck.textBank, cardCheck.textId);
+        if (cardCheck.altChoiceElement != 0) {
+            messageBox.altChoiceElement = 1;
         }
         insertSceneTask(messageBox_init, 0x3000);
         task->step = 3;
@@ -225,9 +225,9 @@ void mcardMessageBox_okTask(void) {
         task->result = 0;
         break;
     case 3:
-        if (cardCheck.unk46 != 0) {
+        if (cardCheck.closeRequested != 0) {
             messageBox_forceClosed();
-            cardCheck.unk46 = 0;
+            cardCheck.closeRequested = 0;
             task->result = 0;
             task->step = 5;
             break;
@@ -257,7 +257,7 @@ void mcardMessageBox_okTask(void) {
         task->step++;
         break;
     case 5:
-        cardCheck.unk44 = 1;
+        cardCheck.boxDone = 1;
         cardCheck.result = task->result;
         removeCurrentDrawingItem();
         task->unk1B = 0;
@@ -274,23 +274,23 @@ void mcardMessageBox_yesNoTask(void) {
     menuControlVariables->flags10 |= 1 << task->owner->port;
     switch (task->step) {
     case 0:
-        cardCheck.unk44 = 0;
+        cardCheck.boxDone = 0;
         cardCheck.result = 0;
-        cardCheck.unk46 = 0;
+        cardCheck.closeRequested = 0;
         task->step++;
         break;
     case 1:
-        messageBox_open(cardCheck.style, 1, cardCheck.unk4E, cardCheck.unk4D, cardCheck.textId);
-        if (cardCheck.unk4F != 0) {
-            messageBox.unk1E = 1;
+        messageBox_open(cardCheck.style, 1, cardCheck.initialCursor, cardCheck.textBank, cardCheck.textId);
+        if (cardCheck.altChoiceElement != 0) {
+            messageBox.altChoiceElement = 1;
         }
         insertSceneTask(messageBox_init, 0x3000);
         task->step++;
         break;
     case 2:
-        if (cardCheck.unk46 != 0) {
+        if (cardCheck.closeRequested != 0) {
             messageBox_forceClosed();
-            cardCheck.unk46 = 0;
+            cardCheck.closeRequested = 0;
             task->result = 0;
             task->step = 3;
             break;
@@ -323,7 +323,7 @@ void mcardMessageBox_yesNoTask(void) {
         task->step++;
         break;
     case 5:
-        cardCheck.unk44 = 1;
+        cardCheck.boxDone = 1;
         cardCheck.result = task->result;
         removeCurrentDrawingItem();
         task->unk1B = 0;
@@ -344,9 +344,9 @@ void mcardMessageBox_buttonTask(void) {
         task->step++;
         break;
     case 1:
-        messageBox_open(cardCheck.style, 1, cardCheck.unk4E, cardCheck.unk4D, cardCheck.textId);
-        if (cardCheck.unk4F != 0) {
-            messageBox.unk1E = 1;
+        messageBox_open(cardCheck.style, 1, cardCheck.initialCursor, cardCheck.textBank, cardCheck.textId);
+        if (cardCheck.altChoiceElement != 0) {
+            messageBox.altChoiceElement = 1;
         }
         insertSceneTask(messageBox_init, 0x3000);
         task->step++;

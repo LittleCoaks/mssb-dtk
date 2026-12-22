@@ -165,27 +165,27 @@ void handleLoadingProcess(void) {
         node->loaderState = 1;
         break;
     case 1:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             screenTextArray.unk794 = ARAMTransfer(&textFileTable[2], 0, 1, 0);
             node->loaderState = 2;
         }
         break;
     case 2:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             initFontTextureBanks();
             screenTextArray.textBanks[TEXT_BANK_MENUS] = ARAMTransfer(&textFileTable[1], 0, 1, 0);
             node->loaderState = 3;
         }
         break;
     case 3:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_MENUS]);
             initTextRendering();
             node->loaderState = 4;
         }
         break;
     case 4:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             node->loaderState = 5;
         }
         break;
@@ -247,7 +247,7 @@ void handleLoadingProcess(void) {
         node->loaderState = 9;
         break;
     case 9:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             module = node->module;
             g_DiskLoader.entryNum = s32DataId;
             OSLink(&module->info, _OSAllocFromHeap(0x20, module->bssSize));
@@ -286,7 +286,7 @@ void handleLoadingProcess(void) {
         g_System.unk1C = 0;
         break;
     case 12:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             module = node->module;
             g_DiskLoader.entryNum = s32DataId;
             OSLink(&module->info, _OSAllocFromHeap(0x20, module->bssSize));

@@ -1201,7 +1201,7 @@ void sndTestAudioLoaderTask(void) {
         task->state = 1;
         break;
     case 1:
-        if (g_DiskLoader.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             break;
         }
         relocateAudioGroupHeader(audioFileDescriptors.files[task->fileIndex]);

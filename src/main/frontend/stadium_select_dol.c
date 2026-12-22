@@ -17,9 +17,9 @@ void stadiumSelect(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && lbl_8037169C[0x12] == 0) {
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
     }
-    g_MatchInfo.unk36 = 1;
-    g_MatchInfo.unk37 = g_MatchInfo.unk38;
-    g_MatchInfo.unk38 = 3;
+    g_MatchInfo.menuBackgroundChanged = 1;
+    g_MatchInfo.prevMenuBackground = g_MatchInfo.menuBackground;
+    g_MatchInfo.menuBackground = 3;
     initGameSettingsScreenState();
     memset(&gameSetupScreenState, 0, sizeof(gameSetupScreenState));
     updateMenuNumbers();

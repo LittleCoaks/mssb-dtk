@@ -69,7 +69,7 @@ UIRecordDescriptor demoOverlayUIRecords[2] = {
 
 BootAudioRequest titleSoundGroupRequest = { 0x2F, pushTitleSoundGroup, NULL };
 
-s32 attractPlaysMovieNext = TRUE;
+s32 attractPlaysDemoNext = TRUE;
 GXColor bootClearColor = { 0, 0, 0, 0 };
 
 const struct _GXRenderModeObj* currentVideoMode;
@@ -84,9 +84,9 @@ void fn_800A7F10(void);
 void bootScenes_draw(void* rec);
 void bootScenes_drawHealthWarning(u32 a, u32 b, f32 alphaA, u32 c, f32 alphaB);
 
-void fn_8006A194(u32 a, u32 b, f32 alpha);
-void fn_8006A500(u32 a, u32 b, f32 alpha);
-void fn_8006A824(u32 a, u32 b, f32 alpha);
+void bootScenes_drawLastLogo(u32 a, u32 b, f32 alpha);
+void bootScenes_drawCenteredLogo(u32 a, u32 b, f32 alpha);
+void bootScenes_drawRedLogo(u32 a, u32 b, f32 alpha);
 void addDrawCallback(s32 arg0, void* arg1);
 void* _OSAllocFromHeap(s32 alignment, s32 size);
 void movie_init(void* a, void* b);
@@ -244,7 +244,7 @@ void bootScenes_drawHealthWarning(u32 a, u32 b, f32 alphaA, u32 c, f32 alphaB) {
     GXTexCoord2s8(0, 1);
 }
 
-void fn_8006A194(u32 a, u32 b, f32 alpha) {
+void bootScenes_drawLastLogo(u32 a, u32 b, f32 alpha) {
     const struct _GXRenderModeObj* rm = &videoModeInterlaced;
     f32 c;
 
@@ -287,7 +287,7 @@ void fn_8006A194(u32 a, u32 b, f32 alpha) {
     GXTexCoord2s8(0, 1);
 }
 
-void fn_8006A500(u32 a, u32 b, f32 alpha) {
+void bootScenes_drawCenteredLogo(u32 a, u32 b, f32 alpha) {
     const struct _GXRenderModeObj* rm = &videoModeInterlaced;
     s32 halfW;
     s32 halfH;
@@ -331,7 +331,7 @@ void fn_8006A500(u32 a, u32 b, f32 alpha) {
     GXTexCoord2s8(0, 1);
 }
 
-void fn_8006A824(u32 a, u32 b, f32 alpha) {
+void bootScenes_drawRedLogo(u32 a, u32 b, f32 alpha) {
     const struct _GXRenderModeObj* rm = &videoModeInterlaced;
     f32 c;
 
@@ -396,15 +396,15 @@ void bootScenes_draw(void* recArg) {
         break;
     case 1:
         BOOT_ORTHO(-23.0f, 448.0f, 0.0f, 608.0f, -100.0f, 100.0f);
-        fn_8006A824(*(u32*)(rec + 0xC), *(u32*)(rec + 0x10), *(f32*)(rec + 0x18));
+        bootScenes_drawRedLogo(*(u32*)(rec + 0xC), *(u32*)(rec + 0x10), *(f32*)(rec + 0x18));
         break;
     case 2:
         BOOT_ORTHO(0.0f, 448.0f, 0.0f, 608.0f, -100.0f, 100.0f);
-        fn_8006A500(*(u32*)(rec + 0xC), *(u32*)(rec + 0x10), *(f32*)(rec + 0x18));
+        bootScenes_drawCenteredLogo(*(u32*)(rec + 0xC), *(u32*)(rec + 0x10), *(f32*)(rec + 0x18));
         break;
     case 3:
         BOOT_ORTHO(0.0f, 448.0f, 0.0f, 608.0f, -100.0f, 100.0f);
-        fn_8006A194(*(u32*)(rec + 0xC), *(u32*)(rec + 0x10), *(f32*)(rec + 0x18));
+        bootScenes_drawLastLogo(*(u32*)(rec + 0xC), *(u32*)(rec + 0x10), *(f32*)(rec + 0x18));
         break;
     case 4:
         BOOT_ORTHO(0.0f, 448.0f, 0.0f, 640.0f, 0.0f, 1.0f);
@@ -541,12 +541,12 @@ void titleScreenUITask(void) {
             *(s16*)(parent + 0x34) = 4;
             sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (sndFXCheck(*(u32*)(parent + 0x30)) == SND_ID_ERROR) {
-            if (attractPlaysMovieNext != 0) {
+            if (attractPlaysDemoNext != 0) {
                 *(s16*)(parent + 0x34) = 6;
             } else {
                 *(s16*)(parent + 0x34) = 5;
             }
-            attractPlaysMovieNext = attractPlaysMovieNext ^ 1;
+            attractPlaysDemoNext = attractPlaysDemoNext ^ 1;
         }
         if (*(s16*)(parent + 0x34) != 3) {
             BOOT_REC(1)->playMode = 0;
@@ -670,7 +670,7 @@ void bootScenes_updateLogos(void) {
         if (it[0x38] != 0) {
             it[0x38]--;
             flag = TRUE;
-        } else if (state != 8 || g_DiskLoader.cancel.bytes[1] == 1) {
+        } else if (state != 8 || g_DiskLoader.loadStatus.bytes[1] == 1) {
             (*(s16*)(it + 0x34))++;
         }
         break;
@@ -772,7 +772,7 @@ void bootScenes_load(void) {
         ARAMTransfer(&titleScreenTexturesFileDescriptor, *(s32*)(it + 0x28), 0, 0);
         *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
     case 1:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             p = *(u8**)(it + 0x28);
             *(u32*)p = *(u32*)p + (u32)p;
             p = *(u8**)(it + 0x28);
@@ -791,7 +791,7 @@ void bootScenes_load(void) {
         if (it[0x3A] != 0 && lbl_8037169C[0x12] == 0) {
             break;
         }
-        if (g_DiskLoader.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             break;
         }
         if (g_System[0x29] == 0 || g_System[0x29] == 1) {

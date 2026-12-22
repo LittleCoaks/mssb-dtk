@@ -87,7 +87,7 @@ void exitGameSettings(void) {
                 unregisterObjectByID(0x9);
                 unregisterObjectByID(0x6);
                 maybeLoadsGameSoundFiles();
-                g_TeamManagement.unkCF40 = 0;
+                g_TeamManagement.editingCpuTeam = 0;
                 ((u8 *)&g_MatchInfo)[0xF] = 0;
                 changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
                 ((u8 *)&g_MatchInfo)[0x11] = 0;
@@ -97,9 +97,9 @@ void exitGameSettings(void) {
             }
         } else {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-                g_MatchInfo.unk36 = 1;
-                g_MatchInfo.unk37 = g_MatchInfo.unk38;
-                g_MatchInfo.unk38 = 2;
+                g_MatchInfo.menuBackgroundChanged = 1;
+                g_MatchInfo.prevMenuBackground = g_MatchInfo.menuBackground;
+                g_MatchInfo.menuBackground = 2;
                 menuNumber[0x00] = MENU_HEADER_STADIUM_SELECT;
                 menuNumber[0x09] = menuNumber[0x08];
                 menuNumber[0x08] = menuHeaderScreens[MENU_HEADER_STADIUM_SELECT].label;

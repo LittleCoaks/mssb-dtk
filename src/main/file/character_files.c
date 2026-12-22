@@ -2032,7 +2032,7 @@ void* loadHandPoseEventSetFile(s32 slot, void* dest) {
         MatchFileDescriptor* file = &AramCharacterFiles[slot + 0x1E6];
         dest = _OSAllocFromHeap(0x20, file->_4 & 0x0FFFFFFF);
     }
-    if (g_FileLoader.flags1EA & 8) {
+    if (g_FileLoader.aramCachedTables & 8) {
         ARAMTransfer(&AramCharacterFiles[slot + 0x1E6], (s32)dest, 3, g_FileLoader.tables[3][slot]);
     } else {
         ARAMTransfer(&HandPoseEventSetFiles[slot], (s32)dest, 0, 0);
@@ -2048,7 +2048,7 @@ void* loadCharacterSelectAnimFile(s32 slot, void* dest) {
         MatchFileDescriptor* file = &AramCharacterFiles[slot + 0x1B0];
         dest = _OSAllocFromHeap(0x20, file->_4 & 0x0FFFFFFF);
     }
-    if (g_FileLoader.flags1EA & 2) {
+    if (g_FileLoader.aramCachedTables & 2) {
         ARAMTransfer(&AramCharacterFiles[slot + 0x1B0], (s32)dest, 3, g_FileLoader.tables[2][slot]);
     } else {
         ARAMTransfer(&CharacterFiles[slot * 0x13 + 0xF], (s32)dest, 0, 0);
@@ -2089,7 +2089,7 @@ static inline BOOL advanceAramQueue(void) {
     if (!g_FileLoader.active) {
         return TRUE;
     }
-    if (g_DiskLoader.cancel.bytes[1] != 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] != 1) {
         return FALSE;
     }
     if (g_FileLoader.current.callback != NULL) {
@@ -2133,7 +2133,7 @@ void* loadCharacterHandItem(s32 charSlot, s32 part, void* dest) {
         dest = _OSAllocFromHeap(0x20, alignedSize(fileA->_4) + alignedSize(fileB->_4));
     }
 
-    if (g_FileLoader.flags1EA & 2) {
+    if (g_FileLoader.aramCachedTables & 2) {
         queueHandItemLoad(&AramCharacterFiles[aramA + 0x36], dest, 3, g_FileLoader.tables[1][aramA],
                           queueHandItemSecondPart, (aramA << 16) | aramB);
     } else {
@@ -2141,7 +2141,7 @@ void* loadCharacterHandItem(s32 charSlot, s32 part, void* dest) {
         queueHandItemLoad(&CharacterHandFiles[charSlot], dest, 0, 0, clearFileLoadBusy, 0);
     }
 
-    g_FileLoader.unk1E8 = 1;
+    g_FileLoader.loadPending = 1;
     insertSceneTask(updateCharacterFileLoad, 0);
     advanceAramQueue();
     return dest;
@@ -2161,7 +2161,7 @@ void* loadCharacterModelFile(s32 index, void* dest) {
     }
 
     q = &g_FileLoader;
-    if (q->flags1EA & 1) {
+    if (q->aramCachedTables & 1) {
         a = modelBaseAndVariantFiles[index][0];
         b = modelBaseAndVariantFiles[index][1];
         if (b == -1) {
@@ -2173,7 +2173,7 @@ void* loadCharacterModelFile(s32 index, void* dest) {
         queueHandItemLoad(&CharacterFiles[index * 0x13], dest, 0, 0, clearFileLoadBusy, 0);
     }
 
-    g_FileLoader.unk1E8 = 1;
+    g_FileLoader.loadPending = 1;
     insertSceneTask(updateCharacterFileLoad, 0);
     advanceAramQueue();
     return dest;
@@ -2198,24 +2198,24 @@ void queueModelVariantPart(void* src, void* dest, u32 key) {
 }
 
 void clearFileLoadBusy(void* src, void* dest, u32 key) {
-    g_FileLoader.unk1E8 = 0;
+    g_FileLoader.loadPending = 0;
 }
 
 void updateCharacterFileLoad(void) {
-    if (advanceAramQueue() && g_FileLoader.unk1E8 == 0) {
+    if (advanceAramQueue() && g_FileLoader.loadPending == 0) {
         removeCurrentDrawingItem();
     }
 }
 
 void onAramCharacterFilesCached(void* src, void* dest, u32 key) {
     HandItemQueue* q = &g_FileLoader;
-    u8 flags = q->flags1EA;
+    u8 flags = q->aramCachedTables;
 
-    q->unk1E9 = 0;
-    q->flags1EA = flags | 1;
-    q->flags1EA |= 2;
-    q->flags1EA |= 4;
-    q->flags1EA |= 8;
+    q->aramCachePending = 0;
+    q->aramCachedTables = flags | 1;
+    q->aramCachedTables |= 2;
+    q->aramCachedTables |= 4;
+    q->aramCachedTables |= 8;
 }
 
 void initAramCharacterFileCache(void) {
@@ -2225,7 +2225,7 @@ void initAramCharacterFileCache(void) {
     u8* cursor;
 
     g_FileLoader.base = allocAramLow(0x4D6600);
-    g_FileLoader.unk1E9 = 1;
+    g_FileLoader.aramCachePending = 1;
     cursor = aramCharacterFileAddrs;
     n = 0;
     for (k = 0; k < 4; k++) {
@@ -2257,7 +2257,7 @@ s32 loadStadiumFileAsync(s32 file, s32 variant) {
     if (q->active != NULL) {
         handleDVDCancelAndARQRemoval();
     } else {
-        if (g_DiskLoader.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             return 0;
         }
         if (q->spare != NULL) {
@@ -2275,7 +2275,7 @@ s32 loadStadiumFileAsync(s32 file, s32 variant) {
 void waitForStadiumFile(void) {
     HandItemQueue* q;
 
-    if (g_DiskLoader.cancel.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
         void* active;
 
         q = &g_FileLoader;

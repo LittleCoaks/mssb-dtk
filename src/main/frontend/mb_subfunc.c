@@ -150,7 +150,7 @@ E(u8, CHARACTER_CLASS) captainFavoredClasses[12] = {
     CHARACTER_CLASS_POWER, CHARACTER_CLASS_SPEED, CHARACTER_CLASS_POWER, CHARACTER_CLASS_POWER,
 };
 
-E(u8, CHAR_ID) lbl_80109038[10] = {
+E(u8, CHAR_ID) randomTeammateCharIDs[10] = {
     CHAR_ID_LUIGI, CHAR_ID_DK, CHAR_ID_DIDDY,
     CHAR_ID_PEACH, CHAR_ID_DAISY, CHAR_ID_YOSHI,
     CHAR_ID_WARIO, CHAR_ID_WALUIGI, CHAR_ID_BIRDO, CHAR_ID_MARIO,
@@ -184,10 +184,10 @@ int findCharacterID(int charID) {
 
     for (i = 0; i < 32; i++) {
         if (mainCharArray[i] == charID) {
-            if (i == 17 && Static_Stats_Tables.unk48AE) {
+            if (i == 17 && Static_Stats_Tables.useAltVoiceIndex) {
                 i = 32;
             }
-            Static_Stats_Tables.unk48AE = 0;
+            Static_Stats_Tables.useAltVoiceIndex = 0;
             return i;
         }
     }
@@ -237,7 +237,7 @@ int findCharacterID(int charID) {
                     charID = 23;
                     break;
                 }
-                Static_Stats_Tables.unk48AE = 0;
+                Static_Stats_Tables.useAltVoiceIndex = 0;
                 return charID;
             }
         }
@@ -270,7 +270,7 @@ BOOL loadTestTextFile(void) {
         lbl_803CBD24[0]++;
         break;
     case 1:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_TEST]);
             lbl_803CBD24[0] = 0;
             return FALSE;

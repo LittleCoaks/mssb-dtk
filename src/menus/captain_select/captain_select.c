@@ -872,7 +872,7 @@ void checkForNewPlayer(void) {
         while (!loadNewCaptainModelOnCapSelectScreen(menuCursors[5], prev, 1, 1)) {
             prev = menuCursors[5];
         }
-        Static_Stats_Tables.unk4704 = 0;
+        Static_Stats_Tables.gameSettingsInitialized = 0;
         if (cssWork.zMenuOpen[1] != 0) {
             cssWork.zMenuOpen[1] = 0;
             sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);

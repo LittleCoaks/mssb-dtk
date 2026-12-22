@@ -2314,7 +2314,7 @@ void charView_loadCharacter(void) {
         currentDrawingItem->state++;
         break;
     case 5:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             currentDrawingItem->state = 6;
         }
         break;
@@ -2329,7 +2329,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case 7:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[0]);
             currentDrawingItem->state++;
         }
@@ -2345,7 +2345,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case 9:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[1]);
             currentDrawingItem->state++;
         }
@@ -2361,7 +2361,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case 11:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[2]);
             currentDrawingItem->state++;
         }
@@ -2377,7 +2377,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case 13:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[3]);
             currentDrawingItem->state++;
         }
@@ -2393,7 +2393,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case 15:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[4]);
             currentDrawingItem->state++;
         }
@@ -2409,7 +2409,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case 17:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[5]);
             currentDrawingItem->state++;
         }
@@ -2425,7 +2425,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case 19:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 6] != 0) {
                 ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[6]);
             }
@@ -2450,7 +2450,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case 21:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             currentDrawingItem->state++;
         }
         break;
@@ -2465,7 +2465,7 @@ void charView_loadCharacter(void) {
         break;
     }
     case 23:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             currentDrawingItem->state = 3;
         }
         break;
@@ -2474,7 +2474,7 @@ void charView_loadCharacter(void) {
         currentDrawingItem->state++;
         break;
     case 25:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             currentDrawingItem->state++;
         }
         break;
@@ -2492,7 +2492,7 @@ void charView_loadCharacter(void) {
         currentDrawingItem->state = 0x1C;
         break;
     case 28:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             void *geo;
             void *layout;
             lbl_1_bss_60E0 = ActorObjectInitTable(5);
@@ -4319,7 +4319,7 @@ void charView_loadStarModel(void) {
         currentDrawingItem->state = 1;
         break;
     case 1:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             lbl_1_bss_3098 = lbl_1_bss_3094 + *(u32 *)lbl_1_bss_3094;
             convertTextureHeader((void *)lbl_1_bss_3098);
             lbl_1_bss_60E4 = (u32)ARAMTransfer(lbl_1_data_A940, 0, 1, 0);
@@ -4327,7 +4327,7 @@ void charView_loadStarModel(void) {
         }
         break;
     case 2:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             convertTextureHeader((void *)lbl_1_bss_60E4);
             removeCurrentDrawingItem();
         }

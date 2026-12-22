@@ -382,20 +382,20 @@ void messageBox_setAutoConfirm(s32 frames) {
 }
 
 void messageBox_setText(s32 bankIndex, s32 stringIndex) {
-    text_setPtrToWhereCharsAreStored(messageBox.unk16, bankIndex, stringIndex);
+    text_setPtrToWhereCharsAreStored(messageBox.textChannel, bankIndex, stringIndex);
 }
 
 void messageBox_setSubstrings(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    messageBox.unk1C = 1;
-    messageBox.unk0E[0] = arg0;
-    messageBox.unk0E[1] = arg1;
-    messageBox.unk0E[2] = arg2;
-    messageBox.unk0E[3] = arg3;
+    messageBox.hasSubstrings = 1;
+    messageBox.substrings[0] = arg0;
+    messageBox.substrings[1] = arg1;
+    messageBox.substrings[2] = arg2;
+    messageBox.substrings[3] = arg3;
 }
 
 int messageBox_handleInput(u16 input) {
     if (messageBox.state == 4) {
-        if (messageBox.unk02 == 0) {
+        if (messageBox.cursor == 0) {
             return 3;
         }
         return 4;
@@ -417,24 +417,24 @@ int messageBox_handleInput(u16 input) {
             if (!quiet) {
                 sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
             }
-            if (messageBox.unk02 == 0) {
+            if (messageBox.cursor == 0) {
                 return 1;
             }
             return 2;
         }
         if (input & INPUT_BUTTON_B) {
             sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
-            if (messageBox.unk02 == 0) {
-                messageBox.unk02 = 1;
+            if (messageBox.cursor == 0) {
+                messageBox.cursor = 1;
             } else {
                 return 2;
             }
-        } else if ((input & INPUT_BUTTON_LEFT) && messageBox.unk02 == 1) {
-            messageBox.unk02 = 0;
+        } else if ((input & INPUT_BUTTON_LEFT) && messageBox.cursor == 1) {
+            messageBox.cursor = 0;
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         } else if (input & INPUT_BUTTON_RIGHT) {
-            if (messageBox.unk02 == 0) {
-                messageBox.unk02 = 1;
+            if (messageBox.cursor == 0) {
+                messageBox.cursor = 1;
                 sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
             }
         }
@@ -455,25 +455,25 @@ void messageBox_close(void) {
 void messageBox_open(u8 arg0, u8 arg1, u8 arg2, int arg3, u16 arg4) {
     int i;
 
-    if (messageBox.unk00 != 0) {
+    if (messageBox.isOpen != 0) {
         return;
     }
-    messageBox.unk01 = arg0;
-    messageBox.unk02 = arg2;
+    messageBox.layout = arg0;
+    messageBox.cursor = arg2;
     messageBox.state = 0;
-    messageBox.unk04 = arg1;
-    messageBox.unk1E = 0;
+    messageBox.hasBackground = arg1;
+    messageBox.altChoiceElement = 0;
     for (i = 0; i < 4; i++) {
-        messageBox.unk06[i] = 0;
-        messageBox.unk0E[i] = -1;
+        messageBox.values[i] = 0;
+        messageBox.substrings[i] = -1;
     }
-    messageBox.unk1B = 0;
-    messageBox.unk1C = 0;
+    messageBox.hasValues = 0;
+    messageBox.hasSubstrings = 0;
     if (arg3 >= 0) {
-        messageBox.unk1A = arg3;
-        messageBox.unk18 = arg4;
+        messageBox.textBank = arg3;
+        messageBox.textIndex = arg4;
     } else {
-        messageBox.unk1A = -1;
+        messageBox.textBank = -1;
     }
 }
 
@@ -489,33 +489,33 @@ void messageBox_draw(void) {
 
     if (messageBox.state == 0) {
         messageBox.state = 1;
-        if (messageBox.unk1A >= 0) {
+        if (messageBox.textBank >= 0) {
             u16 block;
 
-            messageBox.unk16 = text_initializeNewChannel((UnkText988Arg *)item, 8, messageBoxLayoutElements[messageBox.unk01][2],
-                                                           messageBox.unk1A, messageBox.unk18, 0);
-            block = messageBox.unk16;
+            messageBox.textChannel = text_initializeNewChannel((UnkText988Arg *)item, 8, messageBoxLayoutElements[messageBox.layout][2],
+                                                           messageBox.textBank, messageBox.textIndex, 0);
+            block = messageBox.textChannel;
             screenTextArray.blocks[block].justify = 1;
             screenTextArray.blocks[block].verticalAlign = 1;
-            if (messageBox.unk1B != 0) {
+            if (messageBox.hasValues != 0) {
                 ((void (*)(s32, s16, s16, s16, s16))text_setInsertedValues)(
-                    block, messageBox.unk06[0], messageBox.unk06[1], messageBox.unk06[2], messageBox.unk06[3]);
+                    block, messageBox.values[0], messageBox.values[1], messageBox.values[2], messageBox.values[3]);
             }
-            if (messageBox.unk1C != 0) {
-                text_setSubstringIndices(messageBox.unk16, messageBox.unk0E[0], messageBox.unk0E[1],
-                                         messageBox.unk0E[2], messageBox.unk0E[3]);
+            if (messageBox.hasSubstrings != 0) {
+                text_setSubstringIndices(messageBox.textChannel, messageBox.substrings[0], messageBox.substrings[1],
+                                         messageBox.substrings[2], messageBox.substrings[3]);
             }
         }
     } else if (messageBox.state == 1) {
         flags = 0;
-        if (messageBox.unk01 == 7 || messageBox.unk01 == 8 || messageBox.unk01 == 10) {
+        if (messageBox.layout == 7 || messageBox.layout == 8 || messageBox.layout == 10) {
             frame = CSS_TEXT_SCENE_RECORD(1)->frame >> 16;
             if (frame >= 3) {
                 flags |= 1;
             }
         } else {
             frame = CSS_TEXT_SCENE_RECORD(3)->frame >> 16;
-            if (messageBox.unk02 == 0) {
+            if (messageBox.cursor == 0) {
                 if (frame >= 5) {
                     flags |= 1;
                     CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_STOP;
@@ -529,9 +529,9 @@ void messageBox_draw(void) {
             messageBox.state = 2;
         }
     } else if (messageBox.state == 2) {
-        if (messageBox.unk01 != 7 && messageBox.unk01 != 8 && messageBox.unk01 != 10) {
+        if (messageBox.layout != 7 && messageBox.layout != 8 && messageBox.layout != 10) {
             frame = CSS_TEXT_SCENE_RECORD(3)->frame >> 16;
-            if (messageBox.unk02 == 0) {
+            if (messageBox.cursor == 0) {
                 if (frame <= 5) {
                     CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_STOP;
                 } else {
@@ -544,12 +544,12 @@ void messageBox_draw(void) {
             }
         }
     } else if (messageBox.state == 3) {
-        if (messageBox.unk04 != 0) {
+        if (messageBox.hasBackground != 0) {
             CSS_TEXT_SCENE_RECORD(0)->playMode = UI_PLAY_BACKWARD;
         }
         CSS_TEXT_SCENE_RECORD(1)->playMode = UI_PLAY_BACKWARD;
-        if (messageBox.unk01 == 7 || messageBox.unk01 == 8 || messageBox.unk01 == 10 ||
-            messageBox.unk01 == 9) {
+        if (messageBox.layout == 7 || messageBox.layout == 8 || messageBox.layout == 10 ||
+            messageBox.layout == 9) {
             flags = 0;
             frame = CSS_TEXT_SCENE_RECORD(1)->frame >> 16;
             if (frame <= 0) {
@@ -558,7 +558,7 @@ void messageBox_draw(void) {
         } else {
             flags = 0;
             frame = CSS_TEXT_SCENE_RECORD(3)->frame >> 16;
-            if (messageBox.unk02 == 0) {
+            if (messageBox.cursor == 0) {
                 CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_BACKWARD;
                 if (frame <= 0) {
                     flags |= 1;
@@ -577,7 +577,7 @@ void messageBox_draw(void) {
         goto remove;
     }
 
-    if (messageBox.unk1D != 0) {
+    if (messageBox.waitingStyle != 0) {
         CSS_TEXT_SCENE_RECORD(6)->flags |= UI_FLAG_VISIBLE;
         CSS_TEXT_SCENE_RECORD(6)->playMode = UI_PLAY_FORWARD;
     } else {
@@ -586,12 +586,12 @@ void messageBox_draw(void) {
     return;
 
 remove:
-    if (messageBox.unk1A >= 0) {
-        text_freeBlock(messageBox.unk16);
+    if (messageBox.textBank >= 0) {
+        text_freeBlock(messageBox.textChannel);
         fn_8000F8F4(item);
     }
     messageBox.state = 4;
-    messageBox.unk00 = 0;
+    messageBox.isOpen = 0;
     removeGraphicsElementFromScene(item);
     removeCurrentDrawingItem();
     g_System[0x20] = 1;
@@ -603,54 +603,54 @@ remove:
 void messageBox_init(void) {
     DrawingSceneStruct *item = currentDrawingItem;
 
-    if (messageBox.unk00 != 0) {
+    if (messageBox.isOpen != 0) {
         removeCurrentDrawingItem();
         return;
     }
 
-    messageBox.unk00 = 1;
+    messageBox.isOpen = 1;
     addGraphicsElementToScene(item, messageBoxUIRecords);
-    if (messageBox.unk04 == 0) {
+    if (messageBox.hasBackground == 0) {
         CSS_TEXT_SCENE_RECORD(0)->flags &= ~UI_FLAG_VISIBLE;
     }
 
-    CSS_TEXT_SCENE_RECORD(1)->elementIndex = CSS_TEXT_LAYOUT_ELEMENTS[messageBox.unk01][0];
-    CSS_TEXT_SCENE_RECORD(2)->elementIndex = CSS_TEXT_LAYOUT_ELEMENTS[messageBox.unk01][1];
-    CSS_TEXT_SCENE_RECORD(8)->frame = CSS_TEXT_LAYOUT_ELEMENTS[messageBox.unk01][2] << 16;
-    CSS_TEXT_SCENE_RECORD(2)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[messageBox.unk01 * 2];
-    CSS_TEXT_SCENE_RECORD(3)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[messageBox.unk01 * 2 + 1];
-    CSS_TEXT_SCENE_RECORD(8)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[messageBox.unk01 * 2];
+    CSS_TEXT_SCENE_RECORD(1)->elementIndex = CSS_TEXT_LAYOUT_ELEMENTS[messageBox.layout][0];
+    CSS_TEXT_SCENE_RECORD(2)->elementIndex = CSS_TEXT_LAYOUT_ELEMENTS[messageBox.layout][1];
+    CSS_TEXT_SCENE_RECORD(8)->frame = CSS_TEXT_LAYOUT_ELEMENTS[messageBox.layout][2] << 16;
+    CSS_TEXT_SCENE_RECORD(2)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[messageBox.layout * 2];
+    CSS_TEXT_SCENE_RECORD(3)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[messageBox.layout * 2 + 1];
+    CSS_TEXT_SCENE_RECORD(8)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[messageBox.layout * 2];
 
-    if (messageBox.unk1E == 1) {
+    if (messageBox.altChoiceElement == 1) {
         CSS_TEXT_SCENE_RECORD(3)->elementIndex = 0xE3;
     }
-    if (messageBox.unk02 == 1) {
+    if (messageBox.cursor == 1) {
         CSS_TEXT_SCENE_RECORD(3)->frame = 15 << 16;
         CSS_TEXT_SCENE_RECORD(3)->playMode = 4;
     }
-    if (messageBox.unk01 == 7 || messageBox.unk01 == 10) {
+    if (messageBox.layout == 7 || messageBox.layout == 10) {
         CSS_TEXT_SCENE_RECORD(3)->flags &= ~UI_FLAG_VISIBLE;
     }
 
-    if (messageBox.unk01 != 9) {
+    if (messageBox.layout != 9) {
         CSS_TEXT_SCENE_RECORD(4)->flags &= ~UI_FLAG_VISIBLE;
         CSS_TEXT_SCENE_RECORD(5)->flags &= ~UI_FLAG_VISIBLE;
     } else {
-        load_Icon(item, 4, 1, 0xCD, messageBox.unk02);
+        load_Icon(item, 4, 1, 0xCD, messageBox.cursor);
         CSS_TEXT_SCENE_RECORD(3)->flags &= ~UI_FLAG_VISIBLE;
     }
 
-    if (messageBox.unk01 != 10) {
+    if (messageBox.layout != 10) {
         CSS_TEXT_SCENE_RECORD(6)->flags &= ~UI_FLAG_VISIBLE;
-        messageBox.unk1D = 0;
+        messageBox.waitingStyle = 0;
     } else {
-        messageBox.unk1D = 1;
+        messageBox.waitingStyle = 1;
     }
 
-    if (messageBox.unk1D != 0) {
+    if (messageBox.waitingStyle != 0) {
         sndFXStartEx(0x1C2, menuFxVolumes[11], 0x3F, SND_STUDIO_DEFAULT);
-    } else if (messageBox.unk01 == 0 || (u8)(messageBox.unk01 - 1) <= 4 ||
-               messageBox.unk01 == 6) {
+    } else if (messageBox.layout == 0 || (u8)(messageBox.layout - 1) <= 4 ||
+               messageBox.layout == 6) {
         sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, SND_STUDIO_DEFAULT);
     }
 

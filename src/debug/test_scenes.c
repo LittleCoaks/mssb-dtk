@@ -2402,14 +2402,14 @@ void chainTest_loadModel(void) {
 
     switch (currentDrawingItem->state) {
     case 0:
-        if (g_DiskLoader.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             break;
         }
         *(void **)((u8 *)item + 0x14) = ARAMTransfer(chainModelFileDescriptorDebug, 0, 0, 0);
         currentDrawingItem->state += 1;
         break;
     case 1:
-        if (g_DiskLoader.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             break;
         }
         item->state = 1;
@@ -2740,7 +2740,7 @@ void fn_1_2004C(void) {
     case 1: {
         u8 *hdr;
 
-        if (g_DiskLoader.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             break;
         }
 
@@ -3646,7 +3646,7 @@ void fn_1_1DCE4(void) {
 void fn_1_1DA54(void) {
     DrawingSceneStruct *item = currentDrawingItem;
 
-    if (g_DiskLoader.cancel.bytes[1] != 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] != 1) {
         return;
     }
 

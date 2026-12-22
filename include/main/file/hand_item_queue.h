@@ -25,9 +25,9 @@ typedef struct HandItemQueue {
     /* 0x1D0 */ void* active;
     /* 0x1D4 */ u8* base;
     /* 0x1D8 */ u32* tables[4];
-    /* 0x1E8 */ u8 unk1E8;
-    /* 0x1E9 */ u8 unk1E9;
-    /* 0x1EA */ u8 flags1EA;
+    /* 0x1E8 */ u8 loadPending;
+    /* 0x1E9 */ u8 aramCachePending;
+    /* 0x1EA */ u8 aramCachedTables;
     /* 0x1EB */ u8 _1EB[0x55C - 0x1EB];
     /* 0x55C */ u32 unk55C;
     /* 0x560 */ u8 _560[0x578 - 0x560];

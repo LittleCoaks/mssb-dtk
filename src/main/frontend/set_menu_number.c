@@ -50,7 +50,7 @@ void SetMenuNumber(void) {
     code = g_TeamManagement.teamMenuType[g_TeamManagement.playerWhoPaused];
     if (code != TEAM_MENU_TYPE_SCOUT_FLAGS && code != TEAM_MENU_TYPE_STAR_MISSIONS) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE &&
-            g_TeamManagement.unkCF70 != 0 &&
+            g_TeamManagement.scoutFlagHelpOpen != 0 &&
             superstarUnlocked[0xE4] == 0) {
             insertSceneTask(scoutFlagHelp_open, 0x3000);
         }

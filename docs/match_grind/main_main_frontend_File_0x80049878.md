@@ -6,4 +6,4 @@ Status: complete
 - gameSettings (GameSettingsScreenState) has no named fields at 0x36, 0x3B..0x64, 0x65..0x6C; reached through the `GS` byte view, 0x3E as s8 (shared layout question with frontend/start_game, frontend/control_options_screen, frontend/game_settings_input).
 - `inningSetting._pad_6[0]` is written 0; the byte needs a real field name.
 - Enum-shaped literals with no enum: `g_Challenge._16C2 == 0x2A`, `g_d_GameSettings._06 == 2`, gameSettings.step values 1 and 3.
-- Static_Stats_Tables.unk4704 holds FALSE/TRUE (set FALSE in captain_select.c, TRUE here); unnamed.
+- Static_Stats_Tables.gameSettingsInitialized holds FALSE/TRUE (set FALSE in captain_select.c, TRUE here); unnamed.

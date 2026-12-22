@@ -49,9 +49,9 @@ enum {
 static inline void cancelPendingRead(void) {
     DVDCBCallback callback;
 
-    g_DiskLoader.cancel.flags[0] = DVD_READ_IDLE;
+    g_DiskLoader.loadStatus.flags[0] = DVD_READ_IDLE;
     g_DiskLoader.driveStatus = 0;
-    if ((s32)g_DiskLoader.cancel.flags[1] != 1) {
+    if ((s32)g_DiskLoader.loadStatus.flags[1] != 1) {
         if (g_DiskLoader.loadType == 0 || g_DiskLoader.loadType == 3) {
             callback = cancelReadCallback1;
         } else {
@@ -70,7 +70,7 @@ void manageFileReadingProcess(void) {
         OSSleepThread(&g_Graphic.retraceQueue);
         g_DiskLoader.driveStatus = DVDGetDriveStatus();
         g_DiskLoader.driveStatusHandlers[(s8)g_DiskLoader.driveStatus + 1]();
-        if (g_DiskLoader.timeoutOn && g_DiskLoader.cancel.flags[0] == DVD_READ_ACTIVE && g_DiskLoader.timeout != 0) {
+        if (g_DiskLoader.timeoutOn && g_DiskLoader.loadStatus.flags[0] == DVD_READ_ACTIVE && g_DiskLoader.timeout != 0) {
             switch (g_DiskLoader.driveStatus) {
             case DVD_STATE_END:
                 g_DiskLoader.timeout--;
@@ -80,7 +80,7 @@ void manageFileReadingProcess(void) {
                 break;
             }
         }
-        switch (g_DiskLoader.cancel.flags[0]) {
+        switch (g_DiskLoader.loadStatus.flags[0]) {
         case DVD_READ_IDLE:
             break;
         case DVD_READ_RETRY:
@@ -112,7 +112,7 @@ void manageFileReadingProcess(void) {
                     DVDReadAsyncPrio(g_DiskLoader.fileInfo, g_DiskLoader.bufStart, g_DiskLoader.chunk, g_DiskLoader.diskOffset,
                                      diskReadCallback, 2);
                 }
-                g_DiskLoader.cancel.flags[0] = DVD_READ_ACTIVE;
+                g_DiskLoader.loadStatus.flags[0] = DVD_READ_ACTIVE;
             }
             break;
         case DVD_READ_ACTIVE:
@@ -123,7 +123,7 @@ void manageFileReadingProcess(void) {
                         freeAlignedMemoryBlock(g_DiskLoader.pendingBlock);
                         g_DiskLoader.pendingBlock = NULL;
                     }
-                    g_DiskLoader.cancel.cancelRequested = 1;
+                    g_DiskLoader.loadStatus.word = 1;
                 } else if (gDataDecompressorValues.error != 0 || (g_DiskLoader.timeoutOn && g_DiskLoader.timeout == 0)) {
                     DVDCancel(&g_DiskLoader.fileInfo->cBlock);
                     OSCancelThread(&gDataDecompressorValues.t);
@@ -132,14 +132,14 @@ void manageFileReadingProcess(void) {
                     OSCreateThread(&g_DiskLoader.thread2, diskChunkThread, NULL, thread2Stack + 0x1000,
                                    0x1000, 8, OS_THREAD_ATTR_DETACH);
                     OSResumeThread(&g_DiskLoader.thread2);
-                    g_DiskLoader.cancel.flags[0] = DVD_READ_RETRY;
+                    g_DiskLoader.loadStatus.flags[0] = DVD_READ_RETRY;
                     OSReport("\nDecode Error Retry : EntryNo%d %x Err:%d\n", g_DiskLoader.entryNum, g_DiskLoader.instr->diskLocation,
                              gDataDecompressorValues.error);
                 }
             }
             break;
         case 3:
-            g_DiskLoader.cancel.cancelRequested = 1;
+            g_DiskLoader.loadStatus.word = 1;
             if (g_DiskLoader.pendingBlock != NULL) {
                 freeAlignedMemoryBlock(g_DiskLoader.pendingBlock);
                 g_DiskLoader.pendingBlock = NULL;
@@ -189,7 +189,7 @@ void consumeDiskStream(s32 consumed) {
     }
     g_DiskLoader.streamDone -= consumed;
     if (g_DiskLoader.streamEnd) {
-        g_DiskLoader.cancel.flags[0] = DVD_READ_STREAM;
+        g_DiskLoader.loadStatus.flags[0] = DVD_READ_STREAM;
         g_DiskLoader.streamEnd = 0;
         readNextChunk();
     }
@@ -209,10 +209,10 @@ void startDiskStream(AssetLoadInstructions* instr, u8* buf, s32 size) {
     g_DiskLoader.streamEnd = 0;
     g_DiskLoader.streamSize = size;
     g_DiskLoader.bufEnd = buf + size;
-    while ((s32)g_DiskLoader.cancel.flags[1] != 1) {
+    while ((s32)g_DiskLoader.loadStatus.flags[1] != 1) {
     }
     DVDFastOpen(g_DiskLoader.entryNum, g_DiskLoader.fileInfo);
-    g_DiskLoader.cancel.cancelRequested = DVD_READ_STREAM << 8;
+    g_DiskLoader.loadStatus.word = DVD_READ_STREAM << 8;
     readNextChunk();
 }
 
@@ -227,14 +227,14 @@ void diskStreamReadCallback(s32 result, DVDFileInfo* fileInfo) {
         }
         if (g_DiskLoader.streamDone == g_DiskLoader.streamSize) {
             g_DiskLoader.streamEnd = 1;
-            g_DiskLoader.cancel.flags[0] = DVD_READ_IDLE;
+            g_DiskLoader.loadStatus.flags[0] = DVD_READ_IDLE;
         } else if (g_DiskLoader.readOffset == g_DiskLoader.readSize) {
-            g_DiskLoader.cancel.cancelRequested = 1;
+            g_DiskLoader.loadStatus.word = 1;
         } else {
             readNextChunk();
         }
     } else if (result == DVD_RESULT_CANCELED) {
-        g_DiskLoader.cancel.flags[0] = DVD_READ_IDLE;
+        g_DiskLoader.loadStatus.flags[0] = DVD_READ_IDLE;
         DVDClose(fileInfo);
     }
 }
@@ -253,7 +253,7 @@ void* ARAMTransfer(void* file, s32 destination, s32 mode, s32 aram) {
     gDataDecompressorValues.compressedFlag = ((AssetLoadInstructions*)file)->compressionFlag;
     g_DiskLoader.instr = file;
     g_DiskLoader.loadType = mode;
-    while ((s32)g_DiskLoader.cancel.flags[1] != 1) {
+    while ((s32)g_DiskLoader.loadStatus.flags[1] != 1) {
     }
     DVDFastOpen(g_DiskLoader.entryNum, g_DiskLoader.fileInfo);
     size = ALIGN_NEXT(((AssetLoadInstructions*)file)->compressedSize, ARQ_DMA_ALIGNMENT);
@@ -305,7 +305,7 @@ void* ARAMTransfer(void* file, s32 destination, s32 mode, s32 aram) {
     }
     g_DiskLoader.bufStart = (void*)destination;
     g_DiskLoader.readPtr = (void*)destination;
-    g_DiskLoader.cancel.cancelRequested = DVD_READ_ACTIVE << 8;
+    g_DiskLoader.loadStatus.word = DVD_READ_ACTIVE << 8;
     if (g_DiskLoader.loadType == 3 || g_DiskLoader.loadType == 4) {
         DCInvalidateRange(g_DiskLoader.readPtr, g_DiskLoader.chunk);
         ARQPostRequest(&g_DiskLoader.aramReq[g_DiskLoader.aramReqIndex], DVD_ARQ_OWNER, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW,
@@ -336,9 +336,9 @@ s32 ConvertPathToEntryNum(char** path) {
 void handleDVDCancelAndARQRemoval(void) {
     DVDCBCallback callback;
 
-    g_DiskLoader.cancel.bytes[0] = 0;
+    g_DiskLoader.loadStatus.bytes[0] = 0;
     g_DiskLoader.driveStatus = 0;
-    if (g_DiskLoader.cancel.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
         return;
     }
     if (g_DiskLoader.loadType == 0 || g_DiskLoader.loadType == 3) {
@@ -353,7 +353,7 @@ void handleDVDCancelAndARQRemoval(void) {
 void cancelReadCallback1(s32 result, DVDCommandBlock* block) {
     OSCancelThread(&gDataDecompressorValues.t);
     StartThreadForReadingFromDisk();
-    g_DiskLoader.cancel.cancelRequested = 1;
+    g_DiskLoader.loadStatus.word = 1;
     if (gDataDecompressorValues.pendingBlock != NULL) {
         freeAlignedMemoryBlock(gDataDecompressorValues.pendingBlock);
         gDataDecompressorValues.pendingBlock = NULL;
@@ -365,7 +365,7 @@ void cancelReadCallback1(s32 result, DVDCommandBlock* block) {
 }
 
 void cancelReadCallback2(s32 result, DVDCommandBlock* block) {
-    g_DiskLoader.cancel.cancelRequested = 1;
+    g_DiskLoader.loadStatus.word = 1;
     if (g_DiskLoader.pendingBlock != NULL) {
         freeAlignedMemoryBlock(g_DiskLoader.pendingBlock);
         g_DiskLoader.pendingBlock = NULL;
@@ -389,7 +389,7 @@ static u8* readThreadStackTop(void) {
 
 void initializeDVDSystem(void) {
     DVDInit();
-    g_DiskLoader.cancel.cancelRequested = 1;
+    g_DiskLoader.loadStatus.word = 1;
     gDataDecompressorValues.pendingBlock = NULL;
     g_DiskLoader.pendingBlock = NULL;
     g_DiskLoader.fileInfo = &loaderFileInfo;
@@ -444,7 +444,7 @@ void* diskChunkThread(void* param) {
 
         if (LS(s32, 0x6F0) == 0) {
             if (g_DiskLoader.loadType == 1 || g_DiskLoader.loadType == 4) {
-                g_DiskLoader.cancel.cancelRequested = 1;
+                g_DiskLoader.loadStatus.word = 1;
             }
             DVDClose(g_DiskLoader.fileInfo);
             continue;

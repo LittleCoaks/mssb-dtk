@@ -271,7 +271,7 @@ void mainMenuScreen(void) {
         Static_Stats_Tables._4700[1] = 0;
         Static_Stats_Tables._4700[2] = 0;
         Static_Stats_Tables._4700[3] = 0;
-        Static_Stats_Tables.unk4704 = 0;
+        Static_Stats_Tables.gameSettingsInitialized = 0;
         Static_Stats_Tables._4705[0] = 0;
         Static_Stats_Tables._4705[1] = 0;
         Static_Stats_Tables._4705[2] = 0;
@@ -685,7 +685,7 @@ void fn_2_1D28(void) {
     Static_Stats_Tables._4744[0x12] = 0;
     Static_Stats_Tables._4744[0x10] = 0;
     Static_Stats_Tables._4744[0x11] = 3;
-    Static_Stats_Tables.unk48B3 = 0;
+    Static_Stats_Tables.menuMusicStopped = 0;
 }
 
 // .text:0x00001C34 size:0xF4 mapped:0x80640CC8

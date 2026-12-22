@@ -148,7 +148,7 @@ BOOL preloadMovieAram(void) {
         refillMovieBuffer(movieRamBuffer.size);
         (void)movieAramRing.totalWritten;
         cancelDiskStream();
-        while (g_DiskLoader.cancel.bytes[1] != 1) {
+        while (g_DiskLoader.loadStatus.bytes[1] != 1) {
         }
         ring->ready = 1;
         return TRUE;

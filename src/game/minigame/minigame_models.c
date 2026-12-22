@@ -296,7 +296,7 @@ int mm_LoadCommonArchiveStep(void) {
         animRelated[0xD8]++;
         break;
     case 1:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             animRelated[0xD8]++;
         }
         break;

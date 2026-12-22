@@ -42,10 +42,10 @@ typedef struct {
     /* 0x70C */ s32 streamSize;
     /* 0x710 */ s32 streamDone;
     /* 0x714 */ union {
-        volatile u16 cancelRequested;
-        volatile u8 flags[2];
-        volatile s8 bytes[2]; // [1] is 1 once a cancel callback has run
-    } cancel;
+        volatile u16 word;
+        volatile u8 flags[2]; // [0] the read state, [1] 1 when no load is running
+        volatile s8 bytes[2];
+    } loadStatus;
     /* 0x716 */ u8 _716;
     /* 0x717 */ u8 loadType;
     /* 0x718 */ s32 entryNum; // DVD entry number used by DVDFastOpen

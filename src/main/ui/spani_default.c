@@ -421,7 +421,7 @@ void fn_800356B8(void) {
         graphicsRelatedArray[i].unk4 = 0;
     }
     resetScreenTextBlocks();
-    messageBox.unk00 = 0;
+    messageBox.isOpen = 0;
 }
 
 static inline s8 findEmptyTextureContainerSlot(void) {
@@ -477,7 +477,7 @@ s32 diskReadRelated(void *arg0, s32 arg1) {
         diskReadState += 1;
         break;
     case 1:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             TextureContainerSlot *cur = textureContainerSlots;
             u8 *buf;
             void **layout;

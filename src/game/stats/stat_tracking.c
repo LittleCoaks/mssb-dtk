@@ -158,23 +158,23 @@ void initializeStats(void) {
 
     for (team = 0; team < TEAMS_PER_GAME; team++) {
         for (i = 0; i < (int)ARRAY_COUNT(plateAppearanceLog[team]); i++) {
-            plateAppearanceLog[team][i].a = 0;
-            plateAppearanceLog[team][i].b = 0;
-            plateAppearanceLog[team][i].e = -1;
-            plateAppearanceLog[team][i].f = 0;
-            plateAppearanceLog[team][i].c = 0;
-            plateAppearanceLog[team][i].d = 0;
+            plateAppearanceLog[team][i].inning = 0;
+            plateAppearanceLog[team][i].battingOrder = 0;
+            plateAppearanceLog[team][i].rosterID = -1;
+            plateAppearanceLog[team][i].result = 0;
+            plateAppearanceLog[team][i].fielder = 0;
+            plateAppearanceLog[team][i].rbis = 0;
         }
     }
 
     for (team = 0; team < TEAMS_PER_GAME; team++) {
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-            playerAppearances[team][i].c = 0;
-            playerAppearances[team][i].d = 0;
-            playerAppearances[team][i].e = 0xA;
+            playerAppearances[team][i].firstInning = 0;
+            playerAppearances[team][i].lastInning = 0;
+            playerAppearances[team][i].position = 0xA;
             playerAppearances[team][i].f = 0;
             playerAppearances[team][i].a = 9;
-            playerAppearances[team][i].b = 0;
+            playerAppearances[team][i].lineupSlot = 0;
         }
     }
 
@@ -201,12 +201,12 @@ void initializeStats(void) {
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             entry = &playerAppearances[team ^ g_GameLogic.homeTeamInd]
                                  [g_GameLogic.battingOrderAndPositionMapping[team][i + 1][0]];
-            entry->c = 1;
-            entry->d = 1;
-            entry->e = g_GameLogic.battingOrderAndPositionMapping[team][i + 1][1];
+            entry->firstInning = 1;
+            entry->lastInning = 1;
+            entry->position = g_GameLogic.battingOrderAndPositionMapping[team][i + 1][1];
             entry->f = 1;
             entry->a = team;
-            entry->b = i + 1;
+            entry->lineupSlot = i + 1;
             if (g_GameLogic.battingOrderAndPositionMapping[team][i + 1][1] == 9) {
                 found = 1;
             }
@@ -214,12 +214,12 @@ void initializeStats(void) {
         if (found) {
             entry = &playerAppearances[team ^ g_GameLogic.homeTeamInd]
                                  [g_GameLogic.battingOrderAndPositionMapping[team][0][0]];
-            entry->c = 1;
-            entry->d = 1;
-            entry->e = 0;
+            entry->firstInning = 1;
+            entry->lastInning = 1;
+            entry->position = 0;
             entry->f = 1;
             entry->a = 9;
-            entry->b = 0xA;
+            entry->lineupSlot = 0xA;
         }
     }
     storedInningInfo.nBattersThisInning2Stored = 0;
@@ -234,7 +234,7 @@ void resetGameControlVars_duringNewInning(void) {
     for (team = 0; team < 2; team++) {
         for (slot = 0; slot < 9; slot++) {
             if (lineUpInfoStruct[team][slot][3] == 1) {
-                playerAppearances[team][slot].d = g_Scores.Inning;
+                playerAppearances[team][slot].lastInning = g_Scores.Inning;
             }
         }
     }
@@ -485,10 +485,10 @@ void postPitchStatUpdating(int arg) {
     for (k = 1; k < 10; k++) {
         if (playerAppearances[g_GameLogic.teamFielding]
                         [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][k][0]]
-                            .e == 0xA) {
+                            .position == 0xA) {
             playerAppearances[g_GameLogic.teamFielding]
                         [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][k][0]]
-                            .e = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][k][1];
+                            .position = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][k][1];
         }
     }
 

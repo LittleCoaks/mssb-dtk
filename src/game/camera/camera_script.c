@@ -1379,7 +1379,7 @@ static inline void camSetView(void) {
 
 // .text:0x00106E50 size:0x60
 BOOL loadSomeDataFile(void) {
-    if (g_DiskLoader.cancel.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
         *(void**)((u8*)&g_Camera + 0x1B4) = ARAMTransfer(cameraDataFileDescriptor, 0, 0, 0);
         return TRUE;
     }

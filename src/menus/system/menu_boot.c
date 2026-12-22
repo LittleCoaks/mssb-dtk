@@ -169,7 +169,7 @@ void menuRel_bootStep(void) {
         NODE_U16(node, 0x14) = 3;
         break;
     case 3:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             node->func = menuRel_mainStep;
             stadiumLoadQueue = insertSceneTask(stadiumLoadQueue_update, 0x8000);
         }

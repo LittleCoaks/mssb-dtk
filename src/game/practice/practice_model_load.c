@@ -51,7 +51,7 @@ int practiceModel_loadStep(void) {
         animRelated.loadStep++;
         break;
     case 1:
-        if (g_DiskLoader.cancel.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             animRelated.loadStep++;
         }
         break;

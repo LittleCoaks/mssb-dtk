@@ -53,7 +53,7 @@ extern struct {
     u8 _0000[0xCF5F];
     /* 0xCF5F */ u8 loadMatchRelInd;
     /* 0xCF60 */ u8 _CF60[0xCF70 - 0xCF60];
-    /* 0xCF70 */ u8 unkCF70;
+    /* 0xCF70 */ u8 scoutFlagHelpOpen;
     /* 0xCF71 */ u8 _CF71[0xCFA1 - 0xCF71];
     /* 0xCFA1 */ E(u8, BOOL) challengeLoadingNormalMatchInd;
 } g_TeamManagement;
@@ -70,7 +70,7 @@ extern CaptainLoadFlags lbl_2_bss_100B4;
 extern CapSelectState capSelectState;
 extern SceneChangeState lbl_8037169C;
 
-extern E(u8, CHAR_ID) lbl_80109038[10];
+extern E(u8, CHAR_ID) randomTeammateCharIDs[10];
 extern u8 unlockableCharacter_noDupeNoGapCharID[0x8];
 extern menuControlStruct *menuControlVariables;
 extern u8 menuNumber[0x28];
@@ -2613,9 +2613,9 @@ void cssUnloadScreen(void) {
         g_Challenge.resumeSavedTeams = FALSE;
         g_TeamManagement.challengeLoadingNormalMatchInd = TRUE;
         if (superstarUnlocked[0xE4] != 0) {
-            g_TeamManagement.unkCF70 = 0;
+            g_TeamManagement.scoutFlagHelpOpen = 0;
         } else {
-            g_TeamManagement.unkCF70 = 1;
+            g_TeamManagement.scoutFlagHelpOpen = 1;
         }
         challengeSetRoster();
         assignFieldingPositions(1);
@@ -2712,7 +2712,7 @@ void fn_2_6784(void) {
                 s32 k;
 
                 found = FALSE;
-                picked = lbl_80109038[(s16)randRangeInclusive(0, 9)];
+                picked = randomTeammateCharIDs[(s16)randRangeInclusive(0, 9)];
                 for (k = 0; k < i; k++) {
                     if (cursorPositions.roster.rosterCharID[1][k] == picked) {
                         found = TRUE;

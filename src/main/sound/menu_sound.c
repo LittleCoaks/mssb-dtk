@@ -79,7 +79,7 @@ static inline SND_VOICEID startMenuVoice(u8* vol, u16 id) {
 }
 
 SND_VOICEID playPlayerSelectedSound(int charID) {
-    Static_Stats_Tables.unk48AE = 1;
+    Static_Stats_Tables.useAltVoiceIndex = 1;
     return startMenuVoice(menuVoiceVolumes, characterSelectedSounds[findCharacterID(charID)]);
 }
 

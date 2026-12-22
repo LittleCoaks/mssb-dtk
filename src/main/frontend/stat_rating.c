@@ -14,7 +14,7 @@ f32 minigameScoreFactors[6] = { 0.29f, 3.3f, 0.3f, 20.0f, 9.1f, 8.3f };
 s16 grandPrixRankThresholds[8] = { 7000, 6500, 6000, 5500, 5000, 4000, 0, 0 };
 s16 minigameScoreCaps[8] = { 999, 9999, 9999, 9999, 99, 999, 999, 0 };
 s16 grandPrixPlacePoints[4] = { 999, 600, 200, 0 };
-s16 grandPrixBonusPoints[4] = { 15, 0, 0, 0 };
+s16 grandPrixTotalFactor[4] = { 15, 0, 0, 0 };
 
 // Converts raw stat `id` through its cap and scale factor, clamped to 999.
 static inline s16 scaledStat(u8* rec, u8 id) {
@@ -79,7 +79,7 @@ static inline void fillStats(s16* dst, u8* rec) {
         level = STAT_CAP;
     }
     dst[6] = level;
-    count = rec[0x13] * grandPrixBonusPoints[0];
+    count = rec[0x13] * grandPrixTotalFactor[0];
     if (count > STAT_CAP) {
         count = STAT_CAP;
     }
@@ -128,7 +128,7 @@ void calcGrandPrixPoints(s16* dst, u8* rec) {
         level = STAT_CAP;
     }
     dst[6] = level;
-    count = rec[0x13] * grandPrixBonusPoints[0];
+    count = rec[0x13] * grandPrixTotalFactor[0];
     if (count > STAT_CAP) {
         count = STAT_CAP;
     }

@@ -279,7 +279,7 @@ void audioFileLoaderTask(void) {
         it[0x18] = 1;
         break;
     case 1:
-        if (g_DiskLoader.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             break;
         }
         if (gDataDecompressorValues.ShouldWriteDataFlag != 0) {

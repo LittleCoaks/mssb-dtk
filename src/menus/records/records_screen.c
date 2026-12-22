@@ -2741,7 +2741,7 @@ void records_loadTextTask(void) {
         ITEM_STATE(item) = 1;
         break;
     case 1:
-        if (g_DiskLoader.cancel.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
             ITEM_STATE(item) = 2;
         }

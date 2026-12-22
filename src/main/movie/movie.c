@@ -789,7 +789,7 @@ void* movie_controlThread(void* argument) {
             }
             if (!movieUseAram) {
                 cancelDiskStream();
-                while (g_DiskLoader.cancel.bytes[1] != 1) {
+                while (g_DiskLoader.loadStatus.bytes[1] != 1) {
                 }
             }
             for (i = 0; i < 6; i++) {

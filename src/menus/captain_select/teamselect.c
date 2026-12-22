@@ -469,9 +469,9 @@ void captainSelectDefaultProcess(void) {
     Static_Stats_Tables.startingChemStars[1] = 0;
     Static_Stats_Tables.startingChemStars[0] = 0;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-        g_MatchInfo.unk36 = 1;
-        g_MatchInfo.unk37 = g_MatchInfo.unk38;
-        g_MatchInfo.unk38 = 5;
+        g_MatchInfo.menuBackgroundChanged = 1;
+        g_MatchInfo.prevMenuBackground = g_MatchInfo.menuBackground;
+        g_MatchInfo.menuBackground = 5;
     }
     if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU ||
         (menuControlVariables->previousScreen == MENU_SCREEN_STADIUM_SELECT && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE)) {

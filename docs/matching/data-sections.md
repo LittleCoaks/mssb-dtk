@@ -80,7 +80,7 @@ In pitcher_fire_effect a local `slots` pointer scored 99.78, direct `lbl[N]` 95.
 seen: pitcher_fire_effect, stadium_select/stadium_select_ui, sta_c5, rep_7920, and 1 more
 
 ### Object is 4 or 8 bytes in the target but the declared size differs → fix the declaration or the symbol size, whichever the boundaries show
-Two opposite fixes both worked. In hardware.c, dspSRCType and dspCoefSel went from [3] to [4] (a trailing zero), so each is 8 bytes like the target's .sdata objects. In frustum.c, the symbols.txt size of lbl_803CCFD0 went from 0x8 to 0x4, and .sdata2 went from 90.91 to 100. grandPrixBonusPoints is 8 bytes in the target with only [0] read, so it is modelled as s16[4]. The next object's address decides which fix applies.
+Two opposite fixes both worked. In hardware.c, dspSRCType and dspCoefSel went from [3] to [4] (a trailing zero), so each is 8 bytes like the target's .sdata objects. In frustum.c, the symbols.txt size of lbl_803CCFD0 went from 0x8 to 0x4, and .sdata2 went from 90.91 to 100. grandPrixTotalFactor is 8 bytes in the target with only [0] read, so it is modelled as s16[4]. The next object's address decides which fix applies.
 seen: main/Musyx/hardware, main/C3/control/frustum, main/main/graphics/gx_perf_overlay, main/main/frontend/stat_rating
 
 ### Zero-initialised object lands in .bss but the target has it in .data → write it as an initialised object

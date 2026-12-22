@@ -246,9 +246,9 @@ void selectStadiumScreen(void) {
                 menuNumber[0] = 5;
                 menuNumber[9] = menuNumber[8];
                 menuNumber[8] = *(u16*)&menuHeaderScreens[0x58];
-                g_MatchInfo.unk36 = 1;
-                g_MatchInfo.unk37 = g_MatchInfo.unk38;
-                g_MatchInfo.unk38 = 2;
+                g_MatchInfo.menuBackgroundChanged = 1;
+                g_MatchInfo.prevMenuBackground = g_MatchInfo.menuBackground;
+                g_MatchInfo.menuBackground = 2;
                 gameSetUpStep.screen = 4;
 
                 if (Static_Stats_Tables._4700[3] == 0) {
@@ -299,9 +299,9 @@ void selectStadiumScreen(void) {
             cb[4] = 0;
             menuCursors.stadium = 0;
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
-            g_MatchInfo.unk36 = 1;
-            g_MatchInfo.unk37 = g_MatchInfo.unk38;
-            g_MatchInfo.unk38 = 4;
+            g_MatchInfo.menuBackgroundChanged = 1;
+            g_MatchInfo.prevMenuBackground = g_MatchInfo.menuBackground;
+            g_MatchInfo.menuBackground = 4;
             cb[0] = 0x5D;
             cb[5] = 0;
             menuControlVariables->currentState = 6;

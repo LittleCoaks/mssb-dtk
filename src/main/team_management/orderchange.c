@@ -33,7 +33,7 @@ extern struct {
     /* 0xCF46 */ s8 teamManagement_cursorPos[2];
     /* 0xCF48 */ s8 teamManagement_prevCursorPos[2];
     /* 0xCF4A */ u8 onFieldingAlignmentScreen2[2];
-    /* 0xCF4C */ u8 unkCF4C[2];
+    /* 0xCF4C */ u8 prevOnFieldingAlignmentScreen2[2];
     /* 0xCF4E */ u8 _CF4E[0xCF52 - 0xCF4E];
     /* 0xCF52 */ E(u8, ROSTER_VIEW) rosterView[2];
     /* 0xCF54 */ u8 _CF54[0xCF74 - 0xCF54];
@@ -455,7 +455,7 @@ void swapPosMenu_left_rightPress(u8 right, u8 team) {
         return;
     }
 
-    g_TeamManagement.unkCF4C[team] = g_TeamManagement.onFieldingAlignmentScreen2[team];
+    g_TeamManagement.prevOnFieldingAlignmentScreen2[team] = g_TeamManagement.onFieldingAlignmentScreen2[team];
     if (!right) {
         if (g_TeamManagement.teamManagement_cursorPos[team] != 0 &&
             g_TeamManagement.rosterView[team] == ROSTER_VIEW_DEFENSIVE_ALIGNMENT) {
