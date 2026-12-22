@@ -892,7 +892,7 @@ void toyField_prepareNextPitch(void) {
     g_Scores.gameEndBannerQueued = 0;
     g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_PLAYING;
     g_Minigame.batterTurnOverInd = FALSE;
-    g_Minigame.toyField_turnResult = 0;
+    g_Minigame.toyField_turnResult = TOY_FIELD_RESULT_NONE;
     g_Minigame.framesSincePanelHit = 0;
     g_Minigame.toyField_runsScored = 0;
     g_Minigame.toyField_runnerOnHome = 1;
@@ -907,7 +907,7 @@ void toyField_prepareNextPitch(void) {
     g_Minigame.TF_ballDespawnedInd = FALSE;
     g_Minigame._190E = 0;
     g_Minigame.toyField_bouncePanelResult = 0;
-    g_Minigame.toyField_ballResult = 0;
+    g_Minigame.toyField_ballResult = TOY_FIELD_RESULT_NONE;
     g_Minigame.toyField_framesSinceTurnEndText = 0;
     g_Minigame.toyField_turnPlayerRunsHomeInd = 0;
     g_Minigame.toyField_runsAwardState = TOY_FIELD_RUNS_AWARD_NONE;
@@ -1044,7 +1044,7 @@ void toyFieldAtBat(void) {
         atBat_Pitcher();
         atBat_batter();
         miniGameFielding();
-        if (g_Minigame.toyField_turnResult == 0 && g_Pitcher.strikeOutOrWalk != AT_BAT_END_NONE) {
+        if (g_Minigame.toyField_turnResult == TOY_FIELD_RESULT_NONE && g_Pitcher.strikeOutOrWalk != AT_BAT_END_NONE) {
             if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {
                 g_Minigame.toyField_turnResult = TOY_FIELD_RESULT_CAUGHT;
             } else if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_WALK) {
@@ -1053,7 +1053,7 @@ void toyFieldAtBat(void) {
                 g_Minigame.toyField_turnResult = TOY_FIELD_RESULT_HIT_BY_PITCH;
             }
         }
-        if (g_Minigame.toyField_turnResult != 0) {
+        if (g_Minigame.toyField_turnResult != TOY_FIELD_RESULT_NONE) {
             toyField_processBallResult();
         }
         if (g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {
@@ -1116,12 +1116,12 @@ void toyFieldLiveBall(void) {
         if (g_Minigame.toyField_allPanelsBonusState == TOY_FIELD_ALL_PANELS_NONE) {
             toyFieldApplyBallResult();
         }
-    } else if (g_Minigame.toyField_ballResult != 0 && g_Minigame.toyField_turnResult == 0) {
+    } else if (g_Minigame.toyField_ballResult != TOY_FIELD_RESULT_NONE && g_Minigame.toyField_turnResult == TOY_FIELD_RESULT_NONE) {
         toyFieldApplyBallResult();
-    } else if (g_Minigame.toyField_turnResult == 0) {
+    } else if (g_Minigame.toyField_turnResult == TOY_FIELD_RESULT_NONE) {
         processToyFieldBallState();
     }
-    if (g_Minigame.toyField_turnResult != 0) {
+    if (g_Minigame.toyField_turnResult != TOY_FIELD_RESULT_NONE) {
         toyField_processBallResult();
     }
     if (g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {

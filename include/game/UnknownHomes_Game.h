@@ -1487,7 +1487,9 @@ caught	2
 groundRuleDouble	4
 homerun	6	*/
 typedef enum _TOY_FIELD_RESULT {
+    TOY_FIELD_RESULT_NONE = 0, // no result yet (turnResult and ballResult start at 0)
     TOY_FIELD_RESULT_FOUL = 1,
+
     TOY_FIELD_RESULT_CAUGHT = 2,
     TOY_FIELD_RESULT_SINGLE = 3, // 3..6 advance runners (result - 2) bases
     TOY_FIELD_RESULT_GROUND_RULE_DOUBLE = 4,

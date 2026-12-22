@@ -3017,7 +3017,7 @@ void replayHud_update(void) {
         if ((REC(scene, 0)->frame >> 16) >= 75) {
             REC(scene, 1)->flags |= UI_FLAG_VISIBLE;
         }
-        if ((g_Stats.replayInd != 0 || g_Stats.replayPending != 0) && g_GameLogic.gameStatus != GAME_STATUS_INNING_TRANSITION &&
+        if ((g_Stats.replayInd != 0 || g_Stats.replayPending != REPLAY_PENDING_NONE) && g_GameLogic.gameStatus != GAME_STATUS_INNING_TRANSITION &&
             g_GameLogic.gameStatus != GAME_STATUS_PAUSED && g_GameLogic.gameStatus != GAME_STATUS_MVP_END_GAME) {
             return;
         }
