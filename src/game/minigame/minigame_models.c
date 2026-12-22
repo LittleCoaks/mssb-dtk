@@ -220,7 +220,11 @@ typedef struct {
 extern void wallBall_spawnWallHitPuff(MaybeWallBallStruct* wall, u8 flag);
 extern void starSparks_spawnAtPos(MaybeWallBallStruct* wall);
 
+#if VERSION >= VERSION_US
 static u8 lbl_3_bss_B6C0[0x40];
+#else
+static u8 lbl_3_bss_B6C0[0x38];
+#endif
 static f32 machineRecoil;
 static u32 lbl_3_bss_B6B8;
 

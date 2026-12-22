@@ -688,6 +688,44 @@ def config(version, conf, us, where, nocommon):
     return "\n".join(out) + "\n"
 
 
+def assets(version, us, jp, where):
+    """The records of ZZZZ.dat's files (docs/file_descriptor_tables.md) in this version, read from the tables that
+    hold them. gen_assets_h.py turns the list into macros. A file that no table names is left out."""
+    base = [l.split() for l in (ROOT / "config" / BASE / "assets.txt").read_text(encoding="utf-8").splitlines() if l and l[0] != "#"]
+    chunk = int(next(l[1] for l in base if l[0] == "aram_chunk"), 16)
+    record, order = {}, []
+    for path, off, disc, flags, look, rept, _, rel, _ in sorted((l for l in base if len(l) == 9), key=lambda l: (int(l[1], 16), l[0])):
+        off = int(off, 16) - (chunk if rel == "1" else 0)
+        record.setdefault(struct.pack(">HBBIII", 0, int(rept), int(look), int(flags, 16), off, int(disc, 16)), (path, rel == "1"))
+        order.append(path)
+    found, there = collections.defaultdict(collections.Counter), None
+    for n in MODS:
+        u, j = us[n], jp[n]
+        for s, (y, *_) in where[n].items():
+            if s.sec not in (".data", ".rodata") or s.type != "object":
+                continue
+            a, b = u.data[s.sec][s.addr - u.start[s.sec]:][:s.size], j.data[s.sec][y - j.start[s.sec]:][:s.size]
+            for i in range(0, min(len(a), len(b)) - 15, 4):
+                w = struct.unpack(">4I", a[i : i + 16])
+                if w[0] == 0 and w[1] == w[3] and w[2] == chunk:
+                    there = struct.unpack(">4I", b[i : i + 16])[2]
+                if a[i : i + 16] in record:
+                    found[record[a[i : i + 16]]][b[i : i + 16]] += 1
+    out = [
+        f"# ZZZZ.dat's files in {version}, written by tools/carry_symbols.py from the tables that name them.",
+        f"# Paths come from config/{BASE}/assets.txt. Then run python tools/gen_assets_h.py.",
+        "# Columns: path offset disc_size flags_size lookback repeat",
+        f"aram_chunk 0x{there:08X}",
+    ]
+    for (path, rel), c in sorted(found.items(), key=lambda x: order.index(x[0][0])):
+        if len(c) > 1:
+            print(f"assets: {path} has {len(c)} different records; took the most common")
+        w0, rept, look, flags, off, disc = struct.unpack(">HBBIII", c.most_common(1)[0][0])
+        out.append(f"{path} 0x{off + (there if rel else 0):08X} 0x{disc:X} 0x{flags:08X} {look} {rept}")
+    print(f"assets    {len(found)} of {len(order)} files")
+    return "\n".join(out) + "\n"
+
+
 def write(version, conf, work, us, jp, funcs, data, fix, extra, args):
     usnames = {s.name for n in MODS for s in us[n].syms}
     tsv = ["module\tsection\tusa_address\ttarget_address\tname\tconfidence\treason"]
@@ -756,6 +794,7 @@ def write(version, conf, work, us, jp, funcs, data, fix, extra, args):
         if dup:
             sys.exit(f"{n}: names used twice: {dup[:10]}")
     (work / "new/config.yml").write_text(config(version, conf, us, where, fix["nocommon"]), encoding="utf-8", newline="\n")
+    (work / "new/assets.txt").write_text(assets(version, us, jp, where), encoding="utf-8", newline="\n")
     (work / "pairs.tsv").write_text("\n".join(tsv) + "\n", encoding="utf-8", newline="\n")
     for a in args.addr:
         n, a = a.split(":")
