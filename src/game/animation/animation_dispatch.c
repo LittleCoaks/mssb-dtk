@@ -862,7 +862,7 @@ void pitcherAnimation(void) {
         g_Practice.completionMenuActive != 0) {
         return;
     }
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceLevel == 4) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BATTING) {
         return;
     }
     if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
