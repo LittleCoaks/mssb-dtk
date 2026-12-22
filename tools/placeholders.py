@@ -6,11 +6,10 @@
     python tools/placeholders.py include/game/foo.h --fields  # _XX fields: which functions read and write each
     python tools/placeholders.py src/game/pitching --count    # totals only
 
-For each symbol: where it is defined, the functions that write, read or call it, and Ghidra's name when
-.ghidra_cache/ has one that isn't automatic. Reads and writes come from the text of the source, so treat them
-as pointers to code to read. A field is matched by name only: two structs with the same `_XX` share a list.
+For each symbol: where it is defined and the functions that write, read or call it. Reads and writes come from
+the text of the source, so treat them as pointers to code to read. A field is matched by name only: two structs with the same `_XX` share a list.
 """
-import argparse, bisect, re, subprocess, sys
+import argparse, bisect, re, sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -19,7 +18,6 @@ SYM = re.compile(r"\b(?:fn|lbl|jumptable)_[0-9A-Za-z_]+\b")
 FIELD = re.compile(r"\b_(?:[0-9A-Fa-f]{2,4}|pad_?[0-9A-Fa-f]{1,4})\b")
 FUNC = re.compile(r"^(?!\s|#|typedef|struct|enum|union|/|\*)[^;={}()]*?\b(\w+)\s*\([^;{}]*\)\s*\{", re.M)
 WRITE = re.compile(r"\s*(?:\[[^\]]*\]|\.\w+|->\w+)*\s*(?:[-+*/|&^%]|<<|>>)?=(?!=)|\s*(?:\[[^\]]*\]|\.\w+|->\w+)*\s*(?:\+\+|--)")
-AUTO = re.compile(r"^(?:FUN|DAT|SUB|LAB|PTR|FLOAT|DOUBLE|INT|BYTE|SHORT|UNK|s|fn|lbl|zz|switchD|caseD|thunk)_|^(?:FUN|DAT|PTR|UNK)", re.I)
 
 
 def sources():
@@ -50,30 +48,12 @@ class File:
         return self.text.count("\n", 0, pos) + 1
 
 
-def ghidra_names(names):
-    """names -> Ghidra's name, for those where it has a real one."""
-    if not (ROOT / ".ghidra_cache").is_dir():
-        return {}
-    out = {}
-    names = sorted(names)
-    for i in range(0, len(names), 150):
-        r = subprocess.run([sys.executable, str(ROOT / "tools/ghidra_query.py"), "name", *names[i:i + 150]],
-                           capture_output=True, text=True, errors="replace", cwd=ROOT)
-        for l in r.stdout.splitlines():
-            hit = next((n for n in SYM.findall(l) if n in names), None)
-            name = l.split("->")[-1].split("(")[0].strip()
-            if hit and name and not AUTO.match(name) and name not in ("unused", "unreferenced"):
-                out[hit] = name
-    return out
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("scope", nargs="+")
     ap.add_argument("--used", action="store_true", help="include placeholders defined outside the scope")
     ap.add_argument("--fields", action="store_true", help="list _XX struct fields declared in the scope instead")
     ap.add_argument("--count", action="store_true")
-    ap.add_argument("--no-ghidra", action="store_true")
     ap.add_argument("--max", type=int, default=8, help="most functions to list per kind (default 8)")
     a = ap.parse_args()
 
@@ -121,11 +101,8 @@ def main():
     print(f"{len(want)} placeholders" + ("" if a.fields else f": {fns} functions, {len(want) - fns} data"))
     if a.count:
         return
-    gh = {} if a.fields or a.no_ghidra else ghidra_names(want)
     for n in want:
         print(f"\n{n}  {', '.join(defs.get(n, ['defined elsewhere'])[:4])}")
-        if n in gh:
-            print("  ghidra:", gh[n])
         for kind, label in (("writes", "written by"), ("reads", "read by"), ("calls", "called by"), ("in table", "in tables of")):
             by = list(dict.fromkeys((fn or f.rel) + ("" if fn is None else f" ({f.path.name})") for f, fn in uses[n][kind]))
             if by:

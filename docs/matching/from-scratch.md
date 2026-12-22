@@ -9,7 +9,7 @@ Problems met when a stub, a function or a whole file is written from nothing, an
 - Caller's return type or callee visibility is wrong → declare the real return type and a visible prototype
 - Two functions look alike → diff the target operands and branch targets before cloning
 - Caller stuck low because a callee is still a stub → write callees first, leaves before callers
-- Ghidra names and types do not fit → check .ghidra_cache and the real headers, then re-map
+- Ghidra names and types do not fit → check the real headers, then re-map
 - Callee reads an argument the caller does not pass → pass the real argument list everywhere
 - Many callers blocked by one hub → rank hubs by unblock yield, not caller count
 - Scripted replace hits a second copy → make each edit single-site and anchored
@@ -42,8 +42,8 @@ seen: menus/menus/challenge/challenge_board, game/game/stadium/sta_c5, game/game
 MWCC inlines an empty stub and removes the `bl`, so the caller shows a bare `blr` against a full frame. `css_initScreen` stayed at 11% until its two callees had bodies. A `return 0;` stub folds the caller's test and frame away, which capped `autoMovement19_standStillOnFoul` at 59.17%. Check this with a `dont_inline` bracket around the stub: that check read 23.25% with the stub inlined and 100% with the call kept, so the caller source was right.
 seen: game/game/fielding/fielder, menus/menus/character_select/character_select, game/game/baserunning/runner
 
-### Ghidra names and types do not fit → check .ghidra_cache and the real headers, then re-map
-The cache gave a 6-entry struct array with a 0x14 stride that matched the asm, and it refuted a guessed field widening. The cache has no function bodies. `tools/ghidra_query.py decomp` runs one batch pass, but its output is a hint. Names with `fn_3_XXXXX` placeholders often return NOT FOUND, so read the .s for those. Rename a global that clashes with an SDK typedef.
+### Ghidra names and types do not fit → check the real headers, then re-map
+Ghidra's type export gave a 6-entry struct array with a 0x14 stride that matched the asm, and it refuted a guessed field widening. Its decompiler output is only a hint, so read the .s for functions it doesn't name. (The export and its scripts were removed in December 2026; git history has them.) Rename a global that clashes with an SDK typedef.
 seen: game/game/fielding/fielder, game/game/baserunning/runner, Unknown/File_0x800b9974
 
 ### Callee reads an argument the caller does not pass → pass the real argument list, and change the header and every caller together

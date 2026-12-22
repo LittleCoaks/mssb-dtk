@@ -22,7 +22,7 @@ request, forks included.
 - **Compile check on every pull request:** `compile.yml` runs on every PR,
   forks included, with no secrets and no game files.
   `tools/compile_check.py` writes a stand-in `config.json` listing every
-  object in `configure.py`, so `configure.py` emits the normal compile rules
+  object in `objects.py`, so `configure.py` emits the normal compile rules
   without splitting the DOL, then compiles every C/C++ source with the public
   compilers. Headers the split extracts from the game (`extract:` in
   `config.yml`) become one-byte placeholders, and assembly sources are

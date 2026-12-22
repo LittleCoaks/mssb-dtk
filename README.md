@@ -48,7 +48,7 @@ What the measures count:
 - **Functions**: functions that match exactly, out of all functions. This runs
   ahead of Code bytes because small functions tend to be matched first.
 - **Files**: source files that match completely and are marked `Matching` in
-  `configure.py`, out of all source files. A file with one function left
+  `objects.py`, out of all source files. A file with one function left
   counts as 0.
 - **Data**: bytes of data that match in the built game, out of all data bytes.
   All data in a linked file counts, because the sha1 check proves it is
@@ -94,7 +94,8 @@ Repository layout
 | `include` | The game's headers, mirroring `src`: `include/main`, `include/game` and so on. |
 | `config/<VERSION>` | `config.yml`, `splits.txt` and `symbols.txt` for each version. |
 | `docs` | Project notes: splits and symbols, matching notes, file maps and per-file match checkpoints (`docs/match_grind`). |
-| `tools` | Build, matching and Ghidra helper scripts. |
+| `objects.py` | The list of source files, with the compiler and flags each is built with. |
+| `tools` | Build and matching helper scripts. |
 
 Dependencies
 ============
@@ -140,7 +141,7 @@ Building
   git clone https://github.com/ProjectRio/mssb-dtk.git
   ```
 - Using [Dolphin Emulator](https://dolphin-emu.org/), extract your game to `orig/GYQE01`.
-![](assets/dolphin-extract.png)
+![](docs/images/dolphin-extract.png)
   - To save space, the only necessary files are the following. Any others can be deleted.
     - `sys/main.dol`
     - `files/aaaa.dat`
@@ -163,6 +164,25 @@ Building
   ninja progress
   ```
 
+Changing the game
+=================
+
+The whole game is compiled from this source, so a fork can change any of it:
+
+```
+python configure.py --non-matching
+ninja
+```
+
+`--non-matching` skips the check against the original game. It also builds any
+new `.c` file you add, linked after the original files of its module. The
+folder decides the module: `src/main` for `main.dol`, or `src/game`,
+`src/menus` or `src/debug` for that REL. Run `configure.py` again after adding
+or removing a file.
+
+The build writes `main.dol` and the three RELs to `build/GYQE01`. It doesn't
+pack them into a disc image yet.
+
 Visual Studio Code
 ==================
 
@@ -175,9 +195,9 @@ Once the initial build succeeds, an `objdiff.json` should exist in the project r
 
 Download the latest release from [encounter/objdiff](https://github.com/encounter/objdiff). Under project settings, set `Project directory`. The configuration should be loaded automatically.
 
-Select an object from the left sidebar to begin diffing. Changes to the project will rebuild automatically: changes to source files, headers, `configure.py`, `splits.txt` or `symbols.txt`.
+Select an object from the left sidebar to begin diffing. Changes to the project will rebuild automatically: changes to source files, headers, `objects.py`, `splits.txt` or `symbols.txt`.
 
-![](assets/objdiff.png)
+![](docs/images/objdiff.png)
 
 Contributing
 ============

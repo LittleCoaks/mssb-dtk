@@ -22,11 +22,11 @@ path/to/file.cpp: [file attributes]
 ```
 
 - `path/to/file.cpp` The name of the source file, usually relative to `src`. The file does **not** need to exist to start.  
-  This corresponds to an entry in `configure.py` for specifying compiler flags and other options.
+  This corresponds to an entry in `objects.py` for specifying compiler flags and other options.
 
 ### File attributes
 
-- `comment:` Overrides the `mw_comment_version` setting in [`config.yml`](/config/GAMEID/config.example.yml) for this file. See [Comment section](comment_section.md).  
+- `comment:` Overrides the `mw_comment_version` setting in [`config.yml`](/config/GYQE01/config.example.yml) for this file. See [Comment section](comment_section.md).  
 
 `comment:0` is used to disable `.comment` section generation for a file that wasn't compiled with `mwcc`.  
 Example: `TRK_MINNOW_DOLPHIN/ppc/Export/targsupp.s: comment:0`  
