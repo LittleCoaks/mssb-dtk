@@ -203,11 +203,14 @@ BOOL pushSoundGroup(s32 groupId, AudioGroupHeader* header) {
     return TRUE;
 }
 
+/* The sound group every game uses (the common group, pushed first). */
+#define COMMON_SOUND_GROUP_ID 0x1E
+
 BOOL pushCommonSoundGroup(void) {
     AudioGroupHeader* header = audioFileDescriptors.files[0];
 
-    if (sndPushGroup(header->projectData, 0x1E, header->samples, header->sampleDir, header->pool)) {
-        audioFileDescriptors.pushedGroupIds[audioFileDescriptors.pushedGroupCount++] = 0x1E;
+    if (sndPushGroup(header->projectData, COMMON_SOUND_GROUP_ID, header->samples, header->sampleDir, header->pool)) {
+        audioFileDescriptors.pushedGroupIds[audioFileDescriptors.pushedGroupCount++] = COMMON_SOUND_GROUP_ID;
     }
     return FALSE;
 }
@@ -276,7 +279,7 @@ void audioFileLoaderTask(void) {
         task->state = AUDIO_LOAD_WAIT;
         break;
     case AUDIO_LOAD_WAIT:
-        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
             break;
         }
         if (gDataDecompressorValues.ShouldWriteDataFlag != 0) {

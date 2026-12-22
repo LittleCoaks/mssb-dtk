@@ -18,6 +18,14 @@ enum {
     JUKEBOX_CMD_PREVIOUS = 5,
 };
 
+/* Results of jukeboxQueueTrack and jukeboxRemoveTrack. OK is 0. */
+enum {
+    JUKEBOX_RESULT_OK = 0,
+    JUKEBOX_RESULT_OPEN_FAILED = 1,
+    JUKEBOX_RESULT_IS_CURRENT = 2,
+    JUKEBOX_RESULT_ALREADY_QUEUED = 0x100,
+};
+
 /* Transport commands of jukeboxSetTransport. */
 enum {
     JUKEBOX_TRANSPORT_STOP = 0,
@@ -274,7 +282,7 @@ s32 jukeboxRemoveTrack(JukeboxTrack* node) {
     BOOL enabled;
 
     if (node == jukeboxCurrentNode) {
-        return 2;
+        return JUKEBOX_RESULT_IS_CURRENT;
     }
     enabled = OSDisableInterrupts();
     DVDClose(&node->fileInfo);
@@ -321,7 +329,7 @@ s32 jukeboxQueueTrack(char** path, JukeboxTrack* node, u32 flags, JukeboxCallbac
     if ((checkQueued & 1) && jukeboxQueueHead != NULL) {
         for (it = jukeboxQueueHead; it != NULL; it = it->next) {
             if (it == node) {
-                return 0x100;
+                return JUKEBOX_RESULT_ALREADY_QUEUED;
             }
         }
     }
@@ -330,7 +338,7 @@ s32 jukeboxQueueTrack(char** path, JukeboxTrack* node, u32 flags, JukeboxCallbac
     savedEntryNum = g_DiskLoader.entryNum;
     g_DiskLoader.entryNum = ConvertPathToEntryNum(path);
     if (!openFileByEntryNum(path, &node->fileInfo)) {
-        return 1;
+        return JUKEBOX_RESULT_OPEN_FAILED;
     }
     g_DiskLoader.entryNum = savedEntryNum;
 
@@ -377,7 +385,7 @@ s32 jukeboxQueueTrackUnchecked(char** path, JukeboxTrack* node, u32 flags, Jukeb
     savedEntryNum = g_DiskLoader.entryNum;
     g_DiskLoader.entryNum = ConvertPathToEntryNum(path);
     if (!openFileByEntryNum(path, &node->fileInfo)) {
-        return 1;
+        return JUKEBOX_RESULT_OPEN_FAILED;
     }
     g_DiskLoader.entryNum = savedEntryNum;
 
