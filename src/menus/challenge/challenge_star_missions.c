@@ -174,8 +174,8 @@ void challenge_buildEndingTeamLists(void) {
         menuWork->endingRecruits[i] = STAR_SCRATCH_SENTINEL;
     }
     for (i = 0; i < 5; i++) {
-        menuWork->endingListB[i] = CHAR_ID_NONE;
-        menuWork->endingListC[i] = CHAR_ID_NONE;
+        menuWork->endingFlyers[i] = CHAR_ID_NONE;
+        menuWork->endingLargeCharacters[i] = CHAR_ID_NONE;
     }
     // Recruited characters other than the captain's character.
     n = challenge_countRecruitedCharacters();
@@ -201,34 +201,34 @@ void challenge_buildEndingTeamLists(void) {
             }
         }
     }
-    // Entries whose scout flag record has _2 == 4 move to endingListC.
+    // The largest characters (sizeClass 4) move to endingLargeCharacters.
     m = 0;
     for (i = 0; i < k; i++) {
-        if (menuWork->endingRecruits[i] != STAR_SCRATCH_SENTINEL && (s32)challengeState->characters[menuWork->endingRecruits[i]].scoutFlagPointer->_2 == 4) {
-            menuWork->endingListC[m] = menuWork->endingRecruits[i];
+        if (menuWork->endingRecruits[i] != STAR_SCRATCH_SENTINEL && (s32)challengeState->characters[menuWork->endingRecruits[i]].scoutFlagPointer->sizeClass == 4) {
+            menuWork->endingLargeCharacters[m] = menuWork->endingRecruits[i];
             m++;
             menuWork->endingRecruits[i] = STAR_SCRATCH_SENTINEL;
         }
     }
-    // With at least 10 recruits, entries whose record has _3 == 1 move to endingListB.
+    // With at least 10 recruits, the flying characters move to endingFlyers.
     if (n >= 10) {
         m = 0;
         for (i = 0; i < k; i++) {
-            if (menuWork->endingRecruits[i] != STAR_SCRATCH_SENTINEL && (s32)challengeState->characters[menuWork->endingRecruits[i]].scoutFlagPointer->_3 == 1) {
-                menuWork->endingListB[m] = menuWork->endingRecruits[i];
+            if (menuWork->endingRecruits[i] != STAR_SCRATCH_SENTINEL && (s32)challengeState->characters[menuWork->endingRecruits[i]].scoutFlagPointer->flies == 1) {
+                menuWork->endingFlyers[m] = menuWork->endingRecruits[i];
                 m++;
                 menuWork->endingRecruits[i] = STAR_SCRATCH_SENTINEL;
             }
         }
     }
-    // Sort pairs (scout _2, charID); slot 0 is the insertion sort's scratch slot.
+    // Sort pairs (sizeClass, charID); slot 0 is the insertion sort's scratch slot.
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS + 1; i++) {
         menuWork->sortEntries[i].key = STAR_SCRATCH_SENTINEL;
         menuWork->sortEntries[i].value = STAR_SCRATCH_SENTINEL;
     }
     for (i = 0; i < k + 1; i++) {
         if (menuWork->endingRecruits[i] != STAR_SCRATCH_SENTINEL) {
-            menuWork->sortEntries[i + 1].key = (s8)challengeState->characters[menuWork->endingRecruits[i]].scoutFlagPointer->_2;
+            menuWork->sortEntries[i + 1].key = (s8)challengeState->characters[menuWork->endingRecruits[i]].scoutFlagPointer->sizeClass;
             menuWork->sortEntries[i + 1].value = menuWork->endingRecruits[i];
         } else {
             menuWork->sortEntries[i + 1].key = STAR_SCRATCH_SENTINEL;
@@ -247,12 +247,12 @@ void challenge_buildEndingTeamLists(void) {
             k++;
         }
     }
-    // Petey always takes slot 2 of endingListC.
+    // Petey always takes slot 2 of endingLargeCharacters.
     for (i = 0; i < 5; i++) {
-        if (menuWork->endingListC[i] == CHAR_ID_PETEY) {
-            s16 tmp = menuWork->endingListC[2];
-            menuWork->endingListC[2] = menuWork->endingListC[i];
-            menuWork->endingListC[i] = tmp;
+        if (menuWork->endingLargeCharacters[i] == CHAR_ID_PETEY) {
+            s16 tmp = menuWork->endingLargeCharacters[2];
+            menuWork->endingLargeCharacters[2] = menuWork->endingLargeCharacters[i];
+            menuWork->endingLargeCharacters[i] = tmp;
         }
     }
 }

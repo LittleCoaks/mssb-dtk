@@ -47,7 +47,7 @@ extern GameSetUpStep gameSetUpStep;
 void challengeCaptainGrid_initValues(s32 port, s32 team, s32 challengeCaptain);
 void challengeCaptainGrid_setCursor(s32 team, s32 selection);
 extern u8 lbl_803CBBC4[8];
-void css_startScreenTasks(void);
+void startTeamPanelTasks(void);
 void captainSelect_initOverlay(void);
 void captainGrid_initValues(s32 port0, s32 port1, s32 port2, s32 port3, s32 active);
 void captainGrid_setSlotTeam(s32 port, s32 characterID, s32 add);
@@ -93,7 +93,7 @@ MatchFileDescriptor MenuCommonTexFiles_teamSelect[16] = {
     { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER_JR },
 };
 
-void captainSelect_exitOverlay(void);
+void captainSelect_startScreenTasks(void);
 void copyTeam0RosterToInMemRoster(void);
 BOOL challengeCaptainGrid_close(s32 direction);
 BOOL captainGrid_close(s32 direction);
@@ -104,7 +104,7 @@ void freeUIContainer(s32 id);
 void messageBox_init(void);
 s32 messageBox_handleInput(u16 input);
 
-static inline void setCaptainControllerFlags(void) {
+static inline void initCaptainGridCursors(void) {
     s8 controllers[4];
     memset(controllers, 2, sizeof(controllers));
     if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
@@ -137,7 +137,7 @@ void captainSelectScreen_manager(void) {
     case 1:
         menuControlVariables->currentState = 2;
         captainSelect_initScreen();
-        captainSelect_exitOverlay();
+        captainSelect_startScreenTasks();
         if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU ||
             (menuControlVariables->previousScreen == MENU_SCREEN_STADIUM_SELECT && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE)) {
             onlySetPort1ToActiveOnInitialCapSSLoad();
@@ -361,7 +361,7 @@ void captainSelect_initScreen(void) {
     }
     gameSetUpStep.screen = 1;
     Static_Stats_Tables._4744[0x11] = 0;
-    captainSelect_saveMemoryStackLo();
+    captainSelect_saveMemoryStackRange();
     captainSelectLoadScreen();
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         captainSelect_loadChallengeCaptainRoster();
@@ -454,7 +454,7 @@ void captainSelect_resetModelLoadState(void) {
     capSelectState.modelSlotCount = 0;
 }
 
-void captainSelect_saveMemoryStackLo(void) {
+void captainSelect_saveMemoryStackRange(void) {
     Static_Stats_Tables._46E8[0] = g_MemoryStack.lo;
     Static_Stats_Tables._46E8[1] = g_MemoryStack.hi;
 }
@@ -499,7 +499,7 @@ void captainSelect_initState(void) {
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_LOAD);
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CAP_LOAD);
         } else {
-            css_startScreenTasks();
+            startTeamPanelTasks();
             insertSceneTask(captainSelect_initOverlay, 0x3000);
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_LOAD);
             lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX] = CHALLENGE_CAPTAIN_SHOW;
@@ -510,7 +510,7 @@ void captainSelect_initState(void) {
         menuCursors.captain[1] = 1;
         captainSelect_setShowModelOnLoad(0, 1);
         captainSelect_setShowModelOnLoad(1, 0);
-        setCaptainControllerFlags();
+        initCaptainGridCursors();
     } else {
         s32 slot;
         s32 cursor;
@@ -536,7 +536,7 @@ void captainSelect_initState(void) {
             }
         }
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-            setCaptainControllerFlags();
+            initCaptainGridCursors();
         }
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME &&
             g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {

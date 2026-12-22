@@ -421,7 +421,7 @@ static inline void updatePlainRecord(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00068308 size:0x24 mapped:0x806A739C
-void challengeMap_resetSecondActorSlot(void) {
+void challengeMap_resetBowserJr(void) {
     MapActor *slot = &challengeState->mapActors[MAP_ACTOR_BOWSER_JR];
 
     slot->state = 0;

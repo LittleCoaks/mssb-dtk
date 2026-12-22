@@ -750,7 +750,7 @@ void challengeDifficulty_updateScene(void) {
 }
 
 // .text:0x00082E58 size:0x68 mapped:0x806C1EEC
-void css_startScreenTasks(void) {
+void startTeamPanelTasks(void) {
     if (menuControlVariables->previousScreen != MENU_SCREEN_TEAM_MANAGEMENT &&
         g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
         insertSceneTask(menuBackground_initTask, 0x3000);

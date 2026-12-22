@@ -443,7 +443,7 @@ other two are still address-window cuts, unconfirmed as real TUs:
 | unit | .text | fns (named) | bytes | what the names say |
 |---|---|---|---|---|
 | `menu_utils.c` | `0x1254`-`0x1578` | 11 (0) | 660 | generic utility grab-bag: saturating-add helpers, a wide-string compare, an insertion sort, an LCG. No data references, no theme, no callers/callees outside the unit. |
-| `main_menu.c` | `0x1578`-`0x323C` | 15 (4) | 7,364 | `cursorSndFx`, `mainMenu_update`, `mainMenuScreen`, `loadDemoMatch` -- a two-level main-menu state machine (`mainMenuScreen` drives states 0-12 and delegates to `mainMenu_update`, states 0-10) |
+| `main_menu.c` | `0x1578`-`0x323C` | 15 (4) | 7,364 | `cursorSndFx`, `mainMenu_update`, `mainMenuScreen`, `randomizeMatchSetup` -- a two-level main-menu state machine (`mainMenuScreen` drives states 0-12 and delegates to `mainMenu_update`, states 0-10) |
 | `character_select/character_select.c` | `0x323C`-`0x112F4` | 67 (21) | 57,528 | the character-select engine: every `css*`/`characterSelect*`/`randChar*` symbol, and (since 2026-10-21) `teamSelectScreenMain`, the screen's top-level state machine |
 | `stadium_select.c` | `0x112F4`-`0x12238` | 6 (2) | 3,908 | the stadium-select screen: `selectStadiumScreen`, `stadiumSelectControls`, plus the roster copy `copyTeam0RosterToInMemRoster` and the match-setup helpers after it. Was `text_110B0.c` without `teamSelectScreenMain` (2026-10-21) |
 
@@ -478,7 +478,7 @@ would leave no trace there.
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
 | `yd_step.c` | `rep_0200` | 7 (3) | 344 | Scene-dispatch state machine for the whole menu REL. `currentScreenFunctionChooser` steps the active screen by indexing the 18-entry `pCurrentScreenControlFunction` table (`.data:0x138`) with the current screen ID; `changeScreenVariables` performs a transition by shifting the current screen/state into the previous screen/state slots and resetting the state. Also holds the small step stubs the table points at, including `removedStep`, the panic stub wired into the two table slots whose screens were cut. | high |
-| `main_menu.c` | `text_01254.c` (`0x1578` half) | 15 (4) | 7,364 | The main-menu screen (screen-table slot 5). `mainMenuScreen` is a 13-state dispatcher over the menu's top-level options (start/records/options/etc.); `mainMenu_update` is an 11-state sub-dispatcher it delegates to. Also holds `loadDemoMatch` (attract-mode demo playback) and `cursorSndFx` (cursor-move sound effect, called from both dispatchers). | med |
+| `main_menu.c` | `text_01254.c` (`0x1578` half) | 15 (4) | 7,364 | The main-menu screen (screen-table slot 5). `mainMenuScreen` is a 13-state dispatcher over the menu's top-level options (start/records/options/etc.); `mainMenu_update` is an 11-state sub-dispatcher it delegates to. Also holds `randomizeMatchSetup` (attract-mode demo playback) and `cursorSndFx` (cursor-move sound effect, called from both dispatchers). | med |
 | `dictionary.c` | `rep_0A58` + `text_5597C` + tail of `text_53408` | 21 (0) | 12,288 | Dictionary screen, slot 7. `fn_2_54BB0` implements 11 kana tabs over 231 entries. It schedules `fn_2_549B4`. Three functions now precede the dispatcher and 17 row callbacks follow it. See the naming note below. | high (external verification) |
 
 `yd_step.c` is the one file in the tree whose name is not an inference at all: the
@@ -851,7 +851,7 @@ What else is known about the menu REL:
   `config/GYQE01/menus/symbols.txt` at matching offsets (`bPressOnStadSelectScreen`
   at Ghidra `0x8063F370` = REL offset `0x2DC`), covering `mainMenuScreen`,
   `characterSelectScreenControlable`, `cssChangeScreens`, `css_loadScreen`,
-  `stadiumRandomizer`, `loadDemoMatch` and the rest of the `css*` family.
+  `stadiumRandomizer`, `randomizeMatchSetup` and the rest of the `css*` family.
 
 A consequence worth knowing when reading `src/game`: because no menu code is
 decompiled, anything in the match REL that sounds menu-ish

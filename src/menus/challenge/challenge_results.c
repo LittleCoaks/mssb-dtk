@@ -303,7 +303,7 @@ void challenge_markCleared(void) {
 }
 
 // .text:0x0004C314 size:0x58 mapped:0x8068B3A8
-void challenge_updateAllCaptainsCleared(void) {
+void challenge_updateBowserUnlocked(void) {
     BOOL allSet = TRUE;
     s32 captain;
     s32 difficulty;

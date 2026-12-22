@@ -1740,7 +1740,7 @@ UIRecordDescriptor challengeEndingUILayout[316] = {
 
 MenuEntryDef challengeEndingMenuEntries[314] = {
     { challengeEnding_hideLayoutRecord, 0, 0, 0, 0, 0, 0 },
-    { teamPicture_updateRoot, 1, 0, 6, 2, 0, 0 },
+    { teamPicture_updateStadiumRoot, 1, 0, 6, 2, 0, 0 },
     { teamPicture_updateStadium, 2, 0, 6, 3, 0, 0 },
     { bowserUnlockPopup_updateRoot, 3, 0, 1, 4, 0, 0 },
     { bowserUnlockPopup_updateWindow, 4, 0, 1, 5, 0, 0 },
@@ -1792,14 +1792,14 @@ MenuEntryDef challengeEndingMenuEntries[314] = {
     { teamPicture_updateTeammate, 50, 22, 6, 40, 0, 0 },
     { teamPicture_updateTeammate, 51, 23, 6, 39, 0, 0 },
     { teamPicture_updateTeammate, 52, 24, 6, 38, 0, 0 },
-    { teamPicture_updateListCMember, 53, 0, 6, 37, 0, 0 },
-    { teamPicture_updateListCMember, 54, 1, 6, 36, 0, 0 },
-    { teamPicture_updateListCMember, 55, 2, 6, 35, 0, 0 },
-    { teamPicture_updateListCMember, 56, 3, 6, 34, 0, 0 },
-    { teamPicture_updateListCMember, 57, 4, 6, 33, 0, 0 },
-    { teamPicture_updateListBMember, 58, 0, 6, 32, 0, 0 },
-    { teamPicture_updateListBMember, 59, 1, 6, 31, 0, 0 },
-    { teamPicture_updateListBMember, 60, 2, 6, 30, 0, 0 },
+    { teamPicture_updateLargeCharacter, 53, 0, 6, 37, 0, 0 },
+    { teamPicture_updateLargeCharacter, 54, 1, 6, 36, 0, 0 },
+    { teamPicture_updateLargeCharacter, 55, 2, 6, 35, 0, 0 },
+    { teamPicture_updateLargeCharacter, 56, 3, 6, 34, 0, 0 },
+    { teamPicture_updateLargeCharacter, 57, 4, 6, 33, 0, 0 },
+    { teamPicture_updateFlyer, 58, 0, 6, 32, 0, 0 },
+    { teamPicture_updateFlyer, 59, 1, 6, 31, 0, 0 },
+    { teamPicture_updateFlyer, 60, 2, 6, 30, 0, 0 },
     { teamPicture_updateCaptain, 61, 0, 6, 63, 0, 0 },
     { starMissionPage_updateRoot, 62, 0, 7, 64, 0, 0 },
     { starMissionPage_updatePanel, 63, 0, 7, 65, 0, 0 },
@@ -2194,7 +2194,7 @@ void menuMessage_closeWindowsTask(void);
 void challenge_hideMapHud(void);
 void sndFXStartEx(int fid, int vol, int pan, int studio);
 void challenge_addCoins(s32 delta);
-void challengeMap_resetSecondActorSlot(void);
+void challengeMap_resetBowserJr(void);
 void challenge_spawnParticleBurst(s32 unused, Vec *pos);
 void challenge_markCaptainAreaBeaten(s32 idx);
 void mapEvent_countCoinsUp(void);
@@ -6341,7 +6341,7 @@ void challengeEnding_hideLayoutRecord(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x000270B8 size:0x204 mapped:0x8066614C
-void teamPicture_updateRoot(TextScene *scene, MenuEntry *entry) {
+void teamPicture_updateStadiumRoot(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -6707,7 +6707,7 @@ void teamPicture_updateTeammate(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00026010 size:0x160 mapped:0x806650A4
-void teamPicture_updateListCMember(TextScene *scene, MenuEntry *entry) {
+void teamPicture_updateLargeCharacter(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -6719,7 +6719,7 @@ void teamPicture_updateListCMember(TextScene *scene, MenuEntry *entry) {
     case 4:
         break;
     case ENTRY_STATE_SHOW: {
-        s16 val = menuWork->endingListC[entry->row];
+        s16 val = menuWork->endingLargeCharacters[entry->row];
         if (val != -1) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->frame = (u32)val << 16;
@@ -6736,7 +6736,7 @@ void teamPicture_updateListCMember(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00025EB0 size:0x160 mapped:0x80664F44
-void teamPicture_updateListBMember(TextScene *scene, MenuEntry *entry) {
+void teamPicture_updateFlyer(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -6748,7 +6748,7 @@ void teamPicture_updateListBMember(TextScene *scene, MenuEntry *entry) {
     case 4:
         break;
     case ENTRY_STATE_SHOW: {
-        s16 val = menuWork->endingListB[entry->row];
+        s16 val = menuWork->endingFlyers[entry->row];
         if (val != -1) {
             ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
             ENTRY_RECORD(scene, entry)->frame = (u32)val << 16;
@@ -8223,7 +8223,7 @@ void challenge_boardMain(void) {
             if (challengeState->finalBowserMatch != 0) {
                 challengeState->finalBowserMatchPlayed = 1;
             }
-            challenge_finishEvent();
+            challenge_commitCharacterProgress();
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8262,7 +8262,7 @@ void challenge_boardMain(void) {
                 }
                 challengeState->bowserJrLastResult = CHALLENGE_RESULT_DRAW;
             }
-            challenge_finishEvent();
+            challenge_commitCharacterProgress();
             if (CURRENT_NODE.walkThrough == 0) {
                 challenge_showMapHud();
                 SCENE_STATE = BOARD_IDLE;
@@ -8289,7 +8289,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_MINIGAME_RESULT:
         if (item->childResult == 1) {
-            challenge_finishEvent();
+            challenge_commitCharacterProgress();
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8309,7 +8309,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_TOY_FIELD_RESULT:
         if (item->childResult == 1) {
-            challenge_finishEvent();
+            challenge_commitCharacterProgress();
             challenge_checkCoinMissions();
             challenge_showMinigameAndCoinMissions();
             challenge_showMissionsByStarCount();
@@ -8887,7 +8887,7 @@ void challenge_initNewGame(void) {
     challengeState->minigameOpponentMet[4] = 0;
     challenge_initCharacterTrackers();
     challenge_resetRecruits();
-    challenge_finishEvent();
+    challenge_commitCharacterProgress();
     challenge_clearSuperstars();
     for (i = 0; i < 9; i++) {
         challengeState->savedLineup[i].charID = inMemRoster[0][i].stats.CharID;
@@ -8972,7 +8972,7 @@ void challenge_initNewGameKeepItems(void) {
     challengeState->minigameOpponentMet[3] = 0;
     challengeState->minigameOpponentMet[4] = 0;
     challenge_initCharacterTrackers();
-    challenge_finishEvent();
+    challenge_commitCharacterProgress();
     for (i = 0; i < 9; i++) {
         challengeState->savedLineup[i].charID = inMemRoster[0][i].stats.CharID;
     }
@@ -9385,7 +9385,7 @@ void challengeDebugMenu_task(void) {
                     if (pad & (INPUT_BUTTON_A | INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                         mapActor_debugPlaceBowserJrAtPlayer();
                     } else if (pad & INPUT_BUTTON_X) {
-                        challengeMap_resetSecondActorSlot();
+                        challengeMap_resetBowserJr();
                     } else if (pad & INPUT_BUTTON_Y) {
                         mapActor_debugPlaceBowserJrAtNode5();
                     }

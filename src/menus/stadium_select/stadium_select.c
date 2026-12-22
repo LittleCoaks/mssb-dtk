@@ -103,7 +103,7 @@ char debugStadiumNames_stadiumSelect[12][0x20] = {
 };
 
 // .text:0x0001216C size:0xCC mapped:0x80651200
-void stadiumSelect_setControllerFlags(void) {
+void stadiumSelect_initCaptainGridCursors(void) {
     s8 buf[4];
 
     memset(buf, 2, 4);
@@ -374,7 +374,7 @@ void selectStadiumScreen(void) {
             break;
 
         case 3:
-            loadDemoMatch(0xC, 1, 1);
+            randomizeMatchSetup(0xC, 1, 1);
             stadiumFlags = lbl_803CBCD8;
             stadiumFlags[STADIUM_SELECT_REMOVE_SCENE] = 1;
             unregisterUIContainer(0xF);

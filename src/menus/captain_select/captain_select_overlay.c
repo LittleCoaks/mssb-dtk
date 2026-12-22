@@ -78,7 +78,7 @@ static inline BOOL selectionFlagIs(int index, u8 value) {
 }
 
 // .text:0x000738C8 size:0xCC
-void captainSelect_exitOverlay(void) {
+void captainSelect_startScreenTasks(void) {
     if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU) {
         insertSceneTask(initMenuHeaderScene, 0);
     }

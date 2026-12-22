@@ -327,8 +327,8 @@ typedef struct MenuWorkBuffer {
     /* 0x19779E */ s16 debugCoinsToSubtract;
     /* 0x1977A0 */ s16 cancelScriptID;
     /* 0x1977A2 */ E(s16, CHAR_ID) endingRecruits[NUM_CHOOSABLE_CHARACTERS]; // characters on the ending screen
-    /* 0x19780E */ E(s16, CHAR_ID) endingListB[5];
-    /* 0x197818 */ E(s16, CHAR_ID) endingListC[5];
+    /* 0x19780E */ E(s16, CHAR_ID) endingFlyers[5];
+    /* 0x197818 */ E(s16, CHAR_ID) endingLargeCharacters[5];
     /* 0x197822 */ s8 dictionaryPage;
     /* 0x197823 */ u8 _197823;
     /* 0x197824 */ u8 _197824;

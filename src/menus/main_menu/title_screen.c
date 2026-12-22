@@ -209,7 +209,7 @@ void title_checkMemoryCard(void) {
 void title_setupDemoMatch(void) {
     g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_CPU_VS_CPU;
     g_d_GameSettings.home_AwaySetting = 0;
-    loadDemoMatch(MENU_SCREEN_CAPTAIN_SELECT, FALSE, TRUE);
+    randomizeMatchSetup(MENU_SCREEN_CAPTAIN_SELECT, FALSE, TRUE);
     resetGameSettingsToDefaults();
     gameSettings.value[GAME_SETTING_INNINGS] = 0;
     resetGameSettingsToDefaults();

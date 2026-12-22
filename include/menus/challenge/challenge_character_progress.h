@@ -13,7 +13,7 @@ void challenge_listNewSuperstars(void);
 void challenge_updateSuperstars(void);
 void challenge_clearSuperstars(void);
 BOOL challenge_isMapCaptainUnrecruited(s32 charIdx);
-void challenge_finishEvent(void);
+void challenge_commitCharacterProgress(void);
 BOOL challenge_findNewlyEarnedStars(void);
 void challenge_restoreStarMissions(void);
 void challenge_restoreScoutFlags(void);

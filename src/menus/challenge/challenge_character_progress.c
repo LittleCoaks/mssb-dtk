@@ -235,7 +235,7 @@ BOOL challenge_findNewlyEarnedStars(void) {
 }
 
 // .text:0x00045978 size:0x10C mapped:0x80684A0C
-void challenge_finishEvent(void) {
+void challenge_commitCharacterProgress(void) {
     s32 i;
     s32 k;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {

@@ -103,7 +103,7 @@ void startMenuMusic(void);
 
 void mainMenu_startButtonScene(void);
 void fn_80021AC8(void);
-void css_startScreenTasks(void);
+void startTeamPanelTasks(void);
 void stopMenuMusic(void);
 void freeUIContainer(int arg0);
 
@@ -165,8 +165,8 @@ char mainMenuModeNames[7][0x20] = {
 };
 
 // .text:0x00003204 size:0x38 mapped:0x80642298
-void reloadDemoMatch(void) {
-    loadDemoMatch(g_TeamManagement.loadMatchRelInd, TRUE, TRUE);
+void randomizeRestOfMatchSetup(void) {
+    randomizeMatchSetup(g_TeamManagement.loadMatchRelInd, TRUE, TRUE);
 }
 
 static inline void markLockedCharactersTaken(void) {
@@ -186,7 +186,7 @@ static inline void markLockedCharactersTaken(void) {
 
 // .text:0x00002FC0 size:0x244 mapped:0x80642054
 // Fills in the teams and stadium at random, from the given MENU_SCREEN on.
-void loadDemoMatch(u8 screen, BOOL finish, BOOL rebuild) {
+void randomizeMatchSetup(u8 screen, BOOL finish, BOOL rebuild) {
     int team;
     u8 *taken;
 
@@ -579,7 +579,7 @@ void mainMenu_update(void) {
         switch (Static_Stats_Tables.mainMenuOptionSelectedIndex) {
         case MAIN_MENU_OPTION_EXHIBITION:
             fn_80021AC8();
-            css_startScreenTasks();
+            startTeamPanelTasks();
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             menuControlVariables->currentState = MAIN_MENU_CHANGE_SCREEN;
             break;

@@ -42,14 +42,14 @@ void captainSelect_setModelVisible(int idx, int flag);
 
 void messageBox_init(void);
 void messageBox_close(void);
-void loadDemoMatch(s32 arg0, s32 arg1, s32 arg2);
+void randomizeMatchSetup(s32 arg0, s32 arg1, s32 arg2);
 void cursorSndFx(s32 id);
 s32 randomRange(s32 min, s32 max);
 void moveCursorVertical(s32 *cursor, u8 port, s32 count);
 void startAudioFileLoaderTask(s32 arg0, void (*func)(void));
 void pushMenuSoundGroup(void);
 
-void css_startScreenTasks(void);
+void startTeamPanelTasks(void);
 void startMenuMusic(void);
 
 extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[];
@@ -1459,7 +1459,7 @@ done: // goto: leaves both loops; an inline search does not match
 }
 
 // .text:0x0000BF90 size:0x394 mapped:0x8064B024
-void challengeSetRoster(void) {
+void css_applyChallengeOpponentPreset(void) {
     s32 i;
     s32 captainIndex;
     s32 opponentIndex = -1;
@@ -2613,7 +2613,7 @@ void css_loadScreen(void) {
         } else {
             g_TeamManagement.scoutFlagHelpOpen = 1;
         }
-        challengeSetRoster();
+        css_applyChallengeOpponentPreset();
         assignFieldingPositions(1);
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_Challenge.resumeSavedTeams == FALSE) {
         if (g_Challenge.captainCharID == CHAR_ID_BOWSER && g_Challenge.finalBowserMatch != 0) {
@@ -2627,7 +2627,7 @@ void css_loadScreen(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         setPortOfEachPlayer();
     }
-    css_startScreenTasks();
+    startTeamPanelTasks();
     menuControlVariables->currentState = 1;
 }
 
@@ -3808,7 +3808,7 @@ void css_updateStartMatchConfirm(void) {
             messageBox_close();
             break;
         case MESSAGE_BOX_CLOSED_YES:
-            loadDemoMatch(0xA, 1, 1);
+            randomizeMatchSetup(0xA, 1, 1);
             lbl_803CBD24[4] = 0;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_LEAVE);
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LEAVE);

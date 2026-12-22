@@ -14,7 +14,7 @@ typedef struct StadiumScene {
 
 void menuBackground_updateTask(void);
 void menuBackground_initTask(void);
-void css_startScreenTasks(void);
+void startTeamPanelTasks(void);
 void challengeDifficulty_updateScene(void);
 void challengeDifficulty_initScene(void);
 void stadiumSelect_startUiTasks(void);

@@ -620,7 +620,7 @@ typedef struct {
     /* 0xCF5A */ u8 _CF5A;
     /* 0xCF5B */ E(u8, BOOL) entryAnimDone[2];      // 1P game: both must finish before the cursors unlock
     /* 0xCF5D */ E(u8, BOOL) capSS_isRandomizingCursor[2]; // per captain slot: R in captain select
-    /* 0xCF5F */ u8 loadMatchRelInd;                 // non-zero: leaving returns to screen 4; main_menu passes it to loadDemoMatch
+    /* 0xCF5F */ u8 loadMatchRelInd;                 // non-zero: leaving returns to screen 4; main_menu passes it to randomizeMatchSetup
     /* 0xCF60 */ u8 _CF60;
     /* 0xCF61 */ E(u8, BOOL) zMenuOpen[2];          // Z toggles the per-character info window
     /* 0xCF63 */ E(u8, BOOL) zMenuPageLoaded[2];

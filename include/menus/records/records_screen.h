@@ -94,6 +94,6 @@ void records_updateMenuPanel(TextScene *scene, MenuEntry *entry);
 void records_updateStaticRecord(TextScene *scene, MenuEntry *entry);
 void records_hideLayoutRecord(TextScene *scene, MenuEntry *entry);
 void challengeMap_playCaptainStepSound(MapActor *slot);
-void challengeMap_resetSecondActorSlot(void);
+void challengeMap_resetBowserJr(void);
 
 #endif // !__MENUS_RECORDS_RECORDS_SCREEN_H_

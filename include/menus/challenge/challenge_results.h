@@ -5,7 +5,7 @@
 
 void challenge_applyBowserJrResult(void);
 void challenge_readEventResult(void);
-void challenge_updateAllCaptainsCleared(void);
+void challenge_updateBowserUnlocked(void);
 void challenge_markCleared(void);
 s16 challenge_getOpponentNode(s32 index);
 s16 challenge_getStartNode(s32 index);
