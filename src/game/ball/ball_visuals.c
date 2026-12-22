@@ -88,14 +88,6 @@ typedef enum _BALL_SLOT {
 } BALL_SLOT;
 
 // Kinds passed to setContactWordSprite (scene_effects.c).
-typedef enum _CONTACT_WORD_KIND {
-    CONTACT_WORD_BUNT,
-    CONTACT_WORD_SOUR_OR_NICE,
-    CONTACT_WORD_PERFECT,
-    CONTACT_WORD_DEAD_CENTER,
-    CONTACT_WORD_STAR,
-} CONTACT_WORD_KIND;
-
 #define BALL_TRAIL_STYLE_COUNT 12
 #define BALL_TRAIL_MAX_POINTS 60
 
