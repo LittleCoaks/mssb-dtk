@@ -887,7 +887,7 @@ void mapEvent_openFinalAreaCutscene(void) {
         break;
     case FINAL_CUTSCENE_HOLD_PLAYER:
         if (task->timer-- == 0) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             task->phase = FINAL_CUTSCENE_FINISH;
         }
         break;
@@ -979,7 +979,7 @@ void mapEvent_finalAreaCutsceneAsBowser(void) {
         break;
     case ASBOWSER_CUTSCENE_HOLD_PLAYER:
         if (task->timer-- == 0) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             task->phase = ASBOWSER_CUTSCENE_FINISH;
         }
         break;

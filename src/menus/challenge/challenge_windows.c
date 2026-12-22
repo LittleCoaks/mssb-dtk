@@ -407,7 +407,7 @@ void menuMessage_openWindowsTask(void) {
 
     switch (cur->phase) {
     case TIMED_PHASE_START:
-        challengeState->screenMode = 3;
+        challengeState->screenMode = CHALLENGE_SCREEN_MODE_MENU_OPEN;
         cur->timer = 0xF;
         if (menuWork->enableWindow[0] != 0) {
             SHOW_GROUP(MAP_GROUP_WINDOW_0) = TRUE;
@@ -554,7 +554,7 @@ void menuMessage_closeWindowsTask(void) {
         }
         break;
     case TIMED_PHASE_FINISH:
-        challengeState->screenMode = 0;
+        challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
         menuWork->bubbleShown[1] = 0;
         menuWork->bubbleShown[0] = 0;
         CUR_NODE()->parent->childResult = 1;

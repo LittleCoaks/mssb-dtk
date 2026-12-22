@@ -528,7 +528,7 @@ void challenge_initWork(void) {
         menuWork->actorAnims[i] = -1;
     }
     menuTables_reset();
-    CHALLENGE->screenMode = 0;
+    CHALLENGE->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
     menuWork->_1976D6 = 0;
     menuWork->_197833 = 0;
     largeMenuTable->closeRequested = 0;
@@ -545,7 +545,7 @@ void challenge_unloadScreenFiles(void) {
     menuWork->slotTaskExit = 1;
     menuWork->mapTaskExit = 1;
     menuWork->_1976D6 = 0;
-    CHALLENGE->screenMode = 0;
+    CHALLENGE->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
     if (menuWork->skipHeapRestore == 0) {
         restoreMenuHeapMarks();
     }
@@ -573,7 +573,7 @@ void challenge_unloadEndingFiles(void) {
     menuWork->slotTaskExit = 1;
     menuWork->mapTaskExit = 1;
     menuWork->_1976D6 = 0;
-    CHALLENGE->screenMode = 0;
+    CHALLENGE->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
     freeMenuFont();
     menuControlPtr->_34 = 0;
 }
@@ -776,11 +776,11 @@ void challengeModeScreen(void) {
         case CHALLENGE_SCENE_MINIGAME:
         case CHALLENGE_SCENE_TOY_FIELD:
         case 7:
-            CHALLENGE->screenMode = 0;
+            CHALLENGE->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = SCREEN_GO_TO_BOARD;
             break;
         case CHALLENGE_SCENE_SAVE:
-            CHALLENGE->screenMode = 0;
+            CHALLENGE->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = SCREEN_GO_TO_BOARD;
             break;
         }

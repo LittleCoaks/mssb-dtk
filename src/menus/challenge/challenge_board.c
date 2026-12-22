@@ -7906,7 +7906,7 @@ void challenge_boardMain(void) {
         {
             u16 pad = PAD.trg;
             if (pad & INPUT_BUTTON_START) {
-                challengeState->screenMode = 3;
+                challengeState->screenMode = CHALLENGE_SCREEN_MODE_MENU_OPEN;
                 menuWork->boardMenuCursor = 0;
                 item->childResult = 0;
                 largeMenuTable->timer = 0x10;
@@ -8381,7 +8381,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_CALL_LAKITU:
         if (item->childResult == 1) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8426,14 +8426,14 @@ void challenge_boardMain(void) {
         if (v == 1 && menuWork->choice == 0) {
             SCENE_STATE = BOARD_SHOP_LIST;
         } else if (v == 1 && menuWork->choice == 1) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
     }
     case 98:
         if (item->childResult == 1) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8444,7 +8444,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_SHOP_LIST:
         if (item->childResult == 1) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8638,7 +8638,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_PAUSE_CLOSING:
         if (UI_TIMER-- == 0) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8665,7 +8665,7 @@ void challenge_boardMain(void) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             SCENE_STATE = BOARD_SAVE_FADE_OUT;
         } else if (v == 2 || v == 3) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8694,7 +8694,7 @@ void challenge_boardMain(void) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             SCENE_STATE = BOARD_QUIT_FADE_OUT;
         } else if (v == 2 || v == 3) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8725,7 +8725,7 @@ void challenge_boardMain(void) {
         } else if (v == 2) {
             SCENE_STATE = BOARD_QUIT_ASK_NO_SAVE;
         } else if (v == 3) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8743,7 +8743,7 @@ void challenge_boardMain(void) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             SCENE_STATE = BOARD_QUIT_FADE_OUT;
         } else if (v == 2 || v == 3) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8765,7 +8765,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_GROWTH:
         if (item->childResult == 1) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -8820,7 +8820,7 @@ void challenge_boardMain(void) {
         break;
     case BOARD_WAIT_DEBUG_MENU:
         if (item->childResult == 1) {
-            challengeState->screenMode = 0;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NORMAL;
             SCENE_STATE = BOARD_IDLE;
         }
         break;
@@ -9034,19 +9034,19 @@ void challenge_initNewGameKeepItems(void) {
 // .text:0x0002025C size:0xCC mapped:0x8065F2F0
 void challengeBoard_draw(void) {
     ChallengeState *challenge = challengeState;
-    if (challenge->screenMode == 2) {
+    if (challenge->screenMode == CHALLENGE_SCREEN_MODE_GROWTH_MENU) {
         hugeAnimStruct._307A = 0;
     } else if (menuWork->mapModelsLoaded != 0) {
         hugeAnimStruct._307A = 4;
     }
-    if (hugeAnimStruct._307A == 4 && challenge->screenMode != 3) {
-        if (challenge->screenMode != 4) {
+    if (hugeAnimStruct._307A == 4 && challenge->screenMode != CHALLENGE_SCREEN_MODE_MENU_OPEN) {
+        if (challenge->screenMode != CHALLENGE_SCREEN_MODE_NO_ACTORS) {
             mapActors_updateModels();
         }
         mapObjects_updateModels();
         mapModels_drawObjects();
         updateMenuSceneCamera();
-        if (challengeState->screenMode != 4) {
+        if (challengeState->screenMode != CHALLENGE_SCREEN_MODE_NO_ACTORS) {
             updateMenuSceneActors();
         }
     }

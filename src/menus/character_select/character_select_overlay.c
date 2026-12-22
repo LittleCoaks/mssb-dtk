@@ -289,9 +289,9 @@ void fn_2_72038(int index, s16 value) {
 void mapActors_updateTask(void) {
     s32 i;
 
-    if (CHALLENGE->screenMode == 1 ||
-        CHALLENGE->screenMode == 2 ||
-        CHALLENGE->screenMode == 3) {
+    if (CHALLENGE->screenMode == CHALLENGE_SCREEN_MODE_FROZEN ||
+        CHALLENGE->screenMode == CHALLENGE_SCREEN_MODE_GROWTH_MENU ||
+        CHALLENGE->screenMode == CHALLENGE_SCREEN_MODE_MENU_OPEN) {
         return;
     }
     for (i = 0; i < 8; i++) {

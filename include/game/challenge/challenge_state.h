@@ -84,6 +84,24 @@ typedef struct _SavedChallengeSlot {
     /*0x5*/ u8 _5;
 } SavedChallengeSlot; // size: 0x6
 
+// ChallengeState.screenMode: what the map screen is showing. The map code stops the map actors and the map
+// objects in every mode except NORMAL and NO_ACTORS, and draws the growth menu or the windows over the map.
+typedef enum ChallengeScreenMode {
+    CHALLENGE_SCREEN_MODE_NORMAL = 0,         // the map
+    CHALLENGE_SCREEN_MODE_FROZEN = 1,         // debug toggle: the map is drawn, actors and objects stop
+    CHALLENGE_SCREEN_MODE_GROWTH_MENU = 2,    // full-screen growth menu, the map is not drawn
+    CHALLENGE_SCREEN_MODE_MENU_OPEN = 3,      // a window or the pause menu is over the map
+    CHALLENGE_SCREEN_MODE_NO_ACTORS = 4,      // the map actors are left out of the frame
+} ChallengeScreenMode;
+
+// ChallengeMapNode.state: where a map node stands.
+typedef enum ChallengeNodeState {
+    CHALLENGE_NODE_STATE_OPEN = 0,
+    CHALLENGE_NODE_STATE_LOCKED = 1,   // its area is not open yet; mapEvent_openNextArea sets OPEN
+    CHALLENGE_NODE_STATE_BEATEN = 2,   // beaten here; set while the marker shows (raiseCaptainMarker) or during the wait (markCaptainNode)
+    CHALLENGE_NODE_STATE_DONE = 3,     // beaten and finished; other captains than Bowser still show their marker after a reload
+} ChallengeNodeState;
+
 // ChallengeMapNode.eventKind: what happens when the player stops there.
 typedef enum _CHALLENGE_NODE_KIND {
     CHALLENGE_NODE_CAPTAIN = 0,
@@ -101,7 +119,7 @@ typedef enum _CHALLENGE_NODE_KIND {
 struct _ChallengeMapNode {
     /* 0x0 */ s16 index;
     /* 0x2 */ E(u8, CHALLENGE_CAPTAIN) area;    // captain whose area the node is in
-    /* 0x3 */ u8 state;
+    /* 0x3 */ E(u8, ChallengeNodeState) state;
     /* 0x4 */ E(u8, CHALLENGE_NODE_KIND) eventKind;
     /* 0x5 */ E(u8, CHALLENGE_CAPTAIN) captain; // 0xFF if none
     /* 0x6 */ E(u8, BOOL) isBlocked;            // set while Bowser's barrier stands
@@ -205,7 +223,7 @@ typedef struct _ChallengeState {
     /*0x44EF*/ s8 finalBowserMatch; // Bowser's last match, in his own castle
     /*0x44F0*/ s8 finalBowserMatchPlayed;
     /*0x44F1*/ u8 scoutMissionPending; // set when a scout mission starts, cleared when it hands over to a star mission
-    /*0x44F2*/ u8 screenMode; // in the map screen 2 draws nothing and 4 leaves the actors out
+    /*0x44F2*/ E(u8, ChallengeScreenMode) screenMode; // see ChallengeScreenMode
     /*0x44F3*/ E(u8, BOOL) eventActive; // the map's actors only touch the player while it is clear
     /*0x44F4*/ E(s8, BOOL) isEndingScene;
     /*0x44F5*/ u8 _44F5;
