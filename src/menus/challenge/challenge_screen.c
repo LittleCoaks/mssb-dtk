@@ -438,7 +438,7 @@ void fn_2_1C41C(void) {
 
 // .text:0x0001C3A8 size:0x74 mapped:0x8065B43C
 void fn_2_1C3A8(void) {
-    if ((s32)((MenuWorkBuffer *)menuWork)->_1978FB == 1) {
+    if ((s32)((MenuWorkBuffer *)menuWork)->mapHudShown == 1) {
         largeMenuTable[0x16268A] = 1;
         largeMenuTable[0x162874] = 0;
     } else {

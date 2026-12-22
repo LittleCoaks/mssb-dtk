@@ -3,6 +3,7 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
+#include "menus/challenge/challenge_star_missions.h"
 
 /*
  * Menu entries. Every UI record of a menu has one entry, and entries are kept in groups. The
@@ -121,7 +122,48 @@ typedef struct MenuWorkBuffer {
     /* 0x195420 */ u8 _195420[4];
     /* 0x195424 */ u32 memoryLow;
     /* 0x195428 */ u32 memoryHigh;
-    /* 0x19542C */ u8 messageScriptState[0x1972BC - 0x19542C]; // MenuScriptState's own fields (challenge_message.c)
+    /* 0x19542C */ u8 _19542C[0x1954AC - 0x19542C];
+    /* 0x1954AC */ u16 *_1954AC[2]; // glyph strings, one per message window
+    /* 0x1954B4 */ u8 _1954B4[0x196F1C - 0x1954B4];
+    /* 0x196F1C */ s32 *messagePc; // message script: next instruction
+    /* 0x196F20 */ s32 messageSavedOpcode; // opcode that a WAIT opcode replaced
+    /* 0x196F24 */ s32 messageDelay;
+    /* 0x196F28 */ s32 messageWaitCounter;
+    /* 0x196F2C */ u8 _196F2C[0x196F30 - 0x196F2C];
+    /* 0x196F30 */ s32 _196F30;
+    /* 0x196F34 */ s32 _196F34;
+    /* 0x196F38 */ s32 messageVariables[0x20];
+    /* 0x196FB8 */ s32 windowTextIDs[2]; // text shown in each message window
+    /* 0x196FC0 */ s16 activeWindow;
+    /* 0x196FC2 */ u8 _196FC2[0x196FCA - 0x196FC2];
+    /* 0x196FCA */ s16 _196FCA[2];
+    /* 0x196FCE */ u8 _196FCE[0x196FD2 - 0x196FCE];
+    /* 0x196FD2 */ s16 _196FD2;
+    /* 0x196FD4 */ s16 _196FD4;
+    /* 0x196FD6 */ s16 messageScriptID; // menuMessageScriptTable index
+    /* 0x196FD8 */ u8 _196FD8[0x196FE0 - 0x196FD8];
+    /* 0x196FE0 */ s16 _196FE0;
+    /* 0x196FE2 */ u8 _196FE2[0x196FE4 - 0x196FE2];
+    /* 0x196FE4 */ s16 _196FE4;
+    /* 0x196FE6 */ u8 _196FE6[0x196FE8 - 0x196FE6];
+    /* 0x196FE8 */ s16 _196FE8[0xA8];
+    /* 0x197138 */ u8 _197138[0x197294 - 0x197138];
+    /* 0x197294 */ s16 glyphCounts[2];
+    /* 0x197298 */ s16 nextPageArrowShown[2]; // per message window
+    /* 0x19729C */ s16 enableWindow[2]; // windows that menuMessage_openWindowsTask opens
+    /* 0x1972A0 */ s16 textHandles[2];
+    /* 0x1972A4 */ s16 accentShown[2]; // per message window
+    /* 0x1972A8 */ u8 _1972A8[0x1972AA - 0x1972A8];
+    /* 0x1972AA */ s16 portrait; // icon beside window 0
+    /* 0x1972AC */ s16 accentKind[2]; // per message window
+    /* 0x1972B0 */ s16 choice; // line picked in a choice list
+    /* 0x1972B2 */ s16 choosing;
+    /* 0x1972B4 */ s16 yesNoStyle;
+    /* 0x1972B6 */ u8 yesNoKind; // lbl_2_data_38CC[yesNoStyle]
+    /* 0x1972B7 */ u8 yesNoFirstAnswer;
+    /* 0x1972B8 */ u8 textBank;
+    /* 0x1972B9 */ u8 windowVisible[2];
+    /* 0x1972BB */ u8 _1972BB;
     /* 0x1972BC */ E(u8, BOOL) slotTaskExit; // set on leaving a menu; the character slot task ends itself
     /* 0x1972BD */ u8 _pad1972BD[0x1972BE - 0x1972BD];
     /* 0x1972BE */ s16 debugMapObject; // map object picked in the debug menus, 0-28
@@ -132,7 +174,7 @@ typedef struct MenuWorkBuffer {
     /* 0x19741A */ GrandPrixRecord originalGrandPrixRecord; // saved order
     /* 0x197430 */ s16 grandPrixScores[8]; // shown order: six minigames, place, points
     /* 0x197440 */ s16 originalGrandPrixScores[8];
-    /* 0x197450 */ u8 _197450[0x197608 - 0x197450];
+    /* 0x197450 */ SortEntry sortEntries[NUM_CHOOSABLE_CHARACTERS + 1]; // entry 0 is the insertion sort scratch slot
     /* 0x197608 */ Vec cameraEye;
     /* 0x197614 */ Vec cameraTarget;
     /* 0x197620 */ Vec cameraEyePrev;
@@ -148,16 +190,16 @@ typedef struct MenuWorkBuffer {
     /* 0x197678 */ f32 cameraTargetSpringDamp;
     /* 0x19767C */ f32 cameraTargetSpringRest;
     /* 0x197680 */ f32 _197680;
-    /* 0x197684 */ s32 *script; // Challenge scene script
-    /* 0x197688 */ s32 scriptSavedOpcode;
-    /* 0x19768C */ s32 scriptDelay;
+    /* 0x197684 */ s32 *eventPc; // Challenge event script: next instruction
+    /* 0x197688 */ s32 eventSavedOpcode;
+    /* 0x19768C */ s32 eventDelay;
     /* 0x197690 */ s32 _197690;
-    /* 0x197694 */ BOOL scriptFinished;
+    /* 0x197694 */ BOOL eventFinished;
     /* 0x197698 */ s32 _197698;
     /* 0x19769C */ s32 _19769C;
     /* 0x1976A0 */ s32 debugMenuCursor;
     /* 0x1976A4 */ s32 debugSubMenuCursor;
-    /* 0x1976A8 */ s32 menuVoice; // voice id returned by playMenuSound
+    /* 0x1976A8 */ s32 playingSound; // voice id from playMenuSound
     /* 0x1976AC */ u8 _1976AC[0x1976B0 - 0x1976AC];
     /* 0x1976B0 */ s32 movieFrame;
     /* 0x1976B4 */ u32 movieTicks;
@@ -176,11 +218,11 @@ typedef struct MenuWorkBuffer {
     /* 0x1976D6 */ s16 _1976D6;
     /* 0x1976D8 */ s16 boardMenuCursor; // 0-3
     /* 0x1976DA */ s16 _1976DA;
-    /* 0x1976DC */ s16 _1976DC;
-    /* 0x1976DE */ s16 _1976DE;
-    /* 0x1976E0 */ s16 _1976E0;
+    /* 0x1976DC */ s16 textPromptAnswer; // fn_2_397AC, uncalled
+    /* 0x1976DE */ s16 yesNoAnswer; // 0 yes, 1 no
+    /* 0x1976E0 */ s16 textPromptAnswer2; // fn_2_391B4, uncalled
     /* 0x1976E2 */ s16 _1976E2;
-    /* 0x1976E4 */ s16 _1976E4;
+    /* 0x1976E4 */ s16 eventTimer;
     /* 0x1976E6 */ s16 _1976E6;
     /* 0x1976E8 */ s16 _1976E8;
     /* 0x1976EA */ s16 _1976EA;
@@ -200,22 +242,22 @@ typedef struct MenuWorkBuffer {
     /* 0x197706 */ s16 gridCharacter; // records character number under the grid cursor
     /* 0x197708 */ s16 gridColumn;
     /* 0x19770A */ s16 gridRow;
-    /* 0x19770C */ s16 missionGridColumn;
-    /* 0x19770E */ s16 missionGridRow;
-    /* 0x197710 */ s16 missionGridSelected;
-    /* 0x197712 */ s16 prevMissionGridSelected;
-    /* 0x197714 */ s16 missionGridLayout;
-    /* 0x197716 */ s16 missionListCharacter;
-    /* 0x197718 */ s16 missionListMission;
-    /* 0x19771A */ s16 missionListCharacterRow;
-    /* 0x19771C */ s16 missionListCharacterScroll;
-    /* 0x19771E */ s16 missionListCharacterCount;
-    /* 0x197720 */ s16 missionListMissionRow;
-    /* 0x197722 */ s16 missionListMissionScroll;
-    /* 0x197724 */ s16 missionListMissionCount;
-    /* 0x197726 */ s16 shopSelected;
+    /* 0x19770C */ s16 starColumn; // star mission list cursor
+    /* 0x19770E */ s16 starRow;
+    /* 0x197710 */ s16 starIndex;
+    /* 0x197712 */ s16 previousStarIndex;
+    /* 0x197714 */ s16 starMenuSize; // starMenuLastCells index
+    /* 0x197716 */ E(s16, CHAR_ID) debugCharacter; // debug editors for scout flags and star missions
+    /* 0x197718 */ s16 debugMission;
+    /* 0x19771A */ s16 debugCharacterRow;
+    /* 0x19771C */ s16 debugCharacterScroll;
+    /* 0x19771E */ s16 debugCharacterCount;
+    /* 0x197720 */ s16 debugMissionRow;
+    /* 0x197722 */ s16 debugMissionScroll;
+    /* 0x197724 */ s16 debugMissionCount;
+    /* 0x197726 */ E(s16, CHALLENGE_SHOP_ITEM) shopSelected;
     /* 0x197728 */ s16 shopCursorRow;
-    /* 0x19772A */ s16 shopScrollOffset;
+    /* 0x19772A */ s16 shopScroll;
     /* 0x19772C */ s16 shopItemCount;
     /* 0x19772E */ s16 listEntryCount;
     /* 0x197730 */ s16 page; // page shown by Records and Player Growth
@@ -229,33 +271,74 @@ typedef struct MenuWorkBuffer {
     /* 0x197740 */ s16 coinCounterDone;
     /* 0x197742 */ s16 _197742;
     /* 0x197744 */ u8 _pad197744[0x197746 - 0x197744];
-    /* 0x197746 */ s16 modelCount;
+    /* 0x197746 */ s16 actorCount;
     /* 0x197748 */ s16 _197748;
     /* 0x19774A */ s16 cameraFollowSlot; // -1 for none
-    /* 0x19774C */ s16 _19774C;
-    /* 0x19774E */ s16 _19774E;
+    /* 0x19774C */ s16 captionText; // text shown by menu groups 4 and 5
+    /* 0x19774E */ s16 groupAnimFrame;
     /* 0x197750 */ s16 _197750;
     /* 0x197752 */ s16 _197752;
     /* 0x197754 */ s16 _197754;
-    /* 0x197756 */ s16 slotAnims[8];
+    /* 0x197756 */ s16 actorAnims[8]; // animation each map actor plays
     /* 0x197766 */ s16 resultCoinLines[3]; // 10000 hides a line
     /* 0x19776C */ s16 resultCoinTotal;
-    /* 0x19776E */ s16 resultCoinAwards[21];
-    /* 0x197798 */ s16 resultCoinsEarned;
+    /* 0x19776E */ s16 coinDeltaMatchWin1; // three parts, all set to 0
+    /* 0x197770 */ s16 coinDeltaMatchLoss1; // two parts, both set to 0
+    /* 0x197772 */ s16 coinDeltaMatchWin2;
+    /* 0x197774 */ s16 coinDeltaMatchLoss2;
+    /* 0x197776 */ s16 coinDeltaMatchWin3;
+    /* 0x197778 */ s16 coinDeltaBowserJrWin;
+    /* 0x19777A */ s16 coinDeltaBowserJrLoss;
+    /* 0x19777C */ s16 coinDeltaMinigameWin;
+    /* 0x19777E */ s16 coinDeltaMinigameScore;
+    /* 0x197780 */ s16 coinDeltaMinigameWinSum; // win + score
+    /* 0x197782 */ s16 coinDeltaMinigameLoss;
+    /* 0x197784 */ s16 _197784[7];
+    /* 0x197792 */ s16 coinDeltaToyFieldWin;
+    /* 0x197794 */ s16 coinDeltaToyFieldLoss;
+    /* 0x197796 */ s16 coinDeltaDraw;
+    /* 0x197798 */ s16 coinDeltaTotal;
     /* 0x19779A */ s16 _19779A;
     /* 0x19779C */ s16 debugCoinsToAdd;
     /* 0x19779E */ s16 debugCoinsToSubtract;
     /* 0x1977A0 */ s16 cancelScriptID;
-    /* 0x1977A2 */ u8 _1977A2[0x197822 - 0x1977A2];
+    /* 0x1977A2 */ E(s16, CHAR_ID) endingRecruits[NUM_CHOOSABLE_CHARACTERS]; // characters on the ending screen
+    /* 0x19780E */ E(s16, CHAR_ID) endingListB[5];
+    /* 0x197818 */ E(s16, CHAR_ID) endingListC[5];
     /* 0x197822 */ s8 dictionaryPage;
-    /* 0x197823 */ u8 _197823[26];
+    /* 0x197823 */ u8 _197823;
+    /* 0x197824 */ u8 _197824;
+    /* 0x197825 */ u8 _197825;
+    /* 0x197826 */ u8 _197826;
+    /* 0x197827 */ u8 _197827;
+    /* 0x197828 */ u8 _197828;
+    /* 0x197829 */ u8 _197829;
+    /* 0x19782A */ u8 _19782A;
+    /* 0x19782B */ u8 _19782B;
+    /* 0x19782C */ u8 _19782C;
+    /* 0x19782D */ u8 _19782D;
+    /* 0x19782E */ u8 _19782E;
+    /* 0x19782F */ u8 _19782F;
+    /* 0x197830 */ u8 _197830;
+    /* 0x197831 */ u8 _197831;
+    /* 0x197832 */ u8 _197832;
+    /* 0x197833 */ u8 _197833;
+    /* 0x197834 */ u8 _197834;
+    /* 0x197835 */ u8 _197835;
+    /* 0x197836 */ u8 _197836;
+    /* 0x197837 */ u8 _197837;
+    /* 0x197838 */ u8 _197838;
+    /* 0x197839 */ u8 _197839;
+    /* 0x19783A */ u8 _19783A;
+    /* 0x19783B */ u8 _19783B;
+    /* 0x19783C */ u8 _19783C;
     /* 0x19783D */ u8 _19783D;
-    /* 0x19783E */ E(u8, BOOL) confirmed;
-    /* 0x19783F */ E(u8, BOOL) skip;
-    /* 0x197840 */ E(u8, BOOL) cancelled;
+    /* 0x19783E */ E(u8, BOOL) aPressed; // set by challenge_waitForATask
+    /* 0x19783F */ E(u8, BOOL) skipEvent; // Start was pressed: every running task ends
+    /* 0x197840 */ E(u8, BOOL) messageCancelled;
     /* 0x197841 */ u8 _197841;
-    /* 0x197842 */ E(u8, BOOL) canCancel;
-    /* 0x197843 */ s8 challengeResult; // 0 won, 1 lost, 2 drawn, -1 none
+    /* 0x197842 */ E(u8, BOOL) messageCanCancel;
+    /* 0x197843 */ E(s8, ChallengeResult) eventResult; // 0 won, 1 lost, 2 drawn, -1 none
     /* 0x197844 */ u8 _197844;
     /* 0x197845 */ u8 cameraMode; // MENU_CAM_MODE_*
     /* 0x197846 */ u8 debugCameraKind;
@@ -264,32 +347,44 @@ typedef struct MenuWorkBuffer {
     /* 0x197849 */ u8 cameraPreset; // index into menuCameraPresets
     /* 0x19784A */ E(u8, BOOL) debugCameraActive;
     /* 0x19784B */ u8 _19784B[6];
-    /* 0x197851 */ u8 newlyOpenedArea;
+    /* 0x197851 */ E(s8, CHALLENGE_CAPTAIN) nextArea; // -1 if none
     /* 0x197852 */ u8 _197852[2];
     /* 0x197854 */ u8 mapCaptain;
     /* 0x197855 */ E(u8, BOOL) cameraSpringEnabled;
     /* 0x197856 */ E(u8, BOOL) cameraEyeFollowsSlot;
-    /* 0x197857 */ s8 _197857;
-    /* 0x197858 */ u8 _197858[3];
-    /* 0x19785B */ u8 resultMessage;
+    /* 0x197857 */ s8 groupAnim; // animation menu group 1 plays
+    /* 0x197858 */ u8 _197858;
+    /* 0x197859 */ E(u8, BOOL) groupAnimDone;
+    /* 0x19785A */ u8 _19785A;
+    /* 0x19785B */ E(u8, ChallengeResultKind) resultKind;
     /* 0x19785C */ u8 _19785C[2];
     /* 0x19785E */ s8 _19785E;
     /* 0x19785F */ u8 _pad19785F[0x197862 - 0x19785F];
     /* 0x197862 */ E(s8, BOOL) showSampleRecords;
     /* 0x197863 */ s8 activePort; // controller port driving the menus
-    /* 0x197864 */ u8 _197864[2];
-    /* 0x197866 */ s8 newStarCount;
-    /* 0x197867 */ s8 newStarSelected;
-    /* 0x197868 */ s8 newStarCharacters[54];
-    /* 0x19789E */ u8 _pad19789E[0x19789F - 0x19789E];
-    /* 0x19789F */ s8 shopSlots[20];
-    /* 0x1978B3 */ u8 _1978B3[0x1978C7 - 0x1978B3];
-    /* 0x1978C7 */ s8 prevEntryFlags[20];
-    /* 0x1978DB */ s8 newEntries[20];
-    /* 0x1978EF */ s8 newEntryCount;
-    /* 0x1978F0 */ s8 newEntryShown;
-    /* 0x1978F1 */ u8 _1978F1[0x1978FB - 0x1978F1];
-    /* 0x1978FB */ u8 _1978FB;
+    /* 0x197864 */ u8 _197864; // 0: leaving Challenge restores the heap marks
+    /* 0x197865 */ u8 _197865;
+    /* 0x197866 */ s8 newSuperstarCount;
+    /* 0x197867 */ s8 newSuperstarSelected;
+    /* 0x197868 */ E(s8, CHAR_ID) newSuperstars[NUM_CHOOSABLE_CHARACTERS];
+    /* 0x19789E */ E(u8, BOOL) secretMapBought;
+    /* 0x19789F */ s8 shopSlots[20]; // ShopSlotState
+    /* 0x1978B3 */ s8 itemList[20];
+    /* 0x1978C7 */ s8 previousItemOwned[20]; // challengeState->_43C2 before the shop visit
+    /* 0x1978DB */ s8 newStarItems[20];
+    /* 0x1978EF */ s8 newStarItemCount;
+    /* 0x1978F0 */ s8 newStarItemIndex;
+    /* 0x1978F1 */ u8 _1978F1;
+    /* 0x1978F2 */ u8 _1978F2;
+    /* 0x1978F3 */ E(u8, BOOL) mapModelsLoaded;
+    /* 0x1978F4 */ E(u8, BOOL) boughtShopItem;
+    /* 0x1978F5 */ s8 lastBoughtItem;
+    /* 0x1978F6 */ u8 growthPage;
+    /* 0x1978F7 */ u8 growthKind; // 0 match, 1 minigame or other, 2 event quit
+    /* 0x1978F8 */ E(u8, BOOL) someoneJoined;
+    /* 0x1978F9 */ E(u8, BOOL) someoneEarnedStar;
+    /* 0x1978FA */ E(s8, BOOL) windowSoundOff; // open the next windows without a sound
+    /* 0x1978FB */ E(u8, BOOL) mapHudShown; // group 64
 } MenuWorkBuffer; // size: 0x1978FC
 
 typedef struct TeamStarTexture {

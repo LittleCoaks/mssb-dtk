@@ -69,7 +69,7 @@ BOOL challenge_applyResultAndCheckCleared(void) {
 
     if (menuControlPtr->sceneMode == 3) {
         fn_2_4AB1C();
-        if (menuWork->challengeResult == 0) {
+        if (menuWork->eventResult == 0) {
             if (challengeState[0x441C] == 5) {
                 if (fn_2_46D00() != 0) {
                     found = TRUE;
@@ -88,7 +88,7 @@ void afterMatch_drawTask(void) {
 
     switch (task->step) {
     case FILE_TASK_STEP_START:
-        menuWork->confirmed = 0;
+        menuWork->aPressed = 0;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         task->step = FILE_TASK_STEP_WAIT_SCENE;
         break;
@@ -114,7 +114,7 @@ void afterMatch_drawTask(void) {
         task->step = FILE_TASK_STEP_START;
         break;
     }
-    if (menuWork->skip == 1) {
+    if (menuWork->skipEvent == 1) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         task->step = FILE_TASK_STEP_START;

@@ -1305,7 +1305,7 @@ void dictionary_loadTask(void) {
     case 5: {
         MenuTableTask *inserted;
 
-        menuWork->modelCount = 1;
+        menuWork->actorCount = 1;
         inserted = (MenuTableTask *)insertSceneTask(fn_2_8E8A4, 2);
         inserted->phase = 0;
         inserted->_16 = 0xC;

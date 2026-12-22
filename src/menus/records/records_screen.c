@@ -4337,7 +4337,7 @@ void records_mvpPageTask(void) {
         menuControlPtr->sceneState = RECORDS_MVPS_LOAD_MODEL;
         break;
     case RECORDS_MVPS_LOAD_MODEL:
-        menuWork->modelCount = 1;
+        menuWork->actorCount = 1;
         task = (MenuTableTask *)insertSceneTask(fn_2_8E6A4, 2);
         task->phase = 0;
         task->_16 = menuWork->gridCharacter;
