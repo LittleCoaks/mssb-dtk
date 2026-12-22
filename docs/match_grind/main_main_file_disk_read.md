@@ -32,14 +32,13 @@ How much asm the original had is not known. These also match (all measured at 0 
 - `#pragma optimization_level 2` and 4 asm instructions (lis/addi, mtctr/bdnz), with four locals that do nothing: at
   level 2 a local that is read before a call and used only by dead code keeps a saved register. Not used, because the
   locals are fake.
+- 8 asm instructions with `addi r27, r3, 1` in place of the C `lookBack` (commit 99b4dd31).
 
 Not evidence, though it looks like it:
 - `lis r31; addi r31, r31`: at least 11 functions matched from plain C have such a pair, where every volatile register
   was taken. This function has no such pressure at entry.
 - r28-r30 saved and unused: naming r27 in asm does it, and so can dead C values. 13 other matched functions save a
   register they don't use.
-
-- 8 asm instructions with `addi r27, r3, 1` in place of the C `lookBack` (commit 99b4dd31).
 
 dead ends:
 - Dropping the `(u8 *)` cast on BytesToRead without a pragma: about 13,000 tries, one register short.
