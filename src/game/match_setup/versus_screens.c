@@ -85,6 +85,18 @@ typedef enum _CHAMPIONSHIP_STEP {
     CHAMPIONSHIP_STEP_EXIT_TO_MENU = 5,
 } CHAMPIONSHIP_STEP;
 
+// Steps for cutscene_holdPictureTask (holdPictureTaskState). Step 2 has no body and stays a number.
+typedef enum _HOLD_PICTURE_STATE {
+    HOLD_PICTURE_STATE_CAPTURE = 0,
+    HOLD_PICTURE_STATE_HOLD = 1,
+} HOLD_PICTURE_STATE;
+
+// Steps for cutscene_crossfadeTask (crossfadeTaskState.state). Step 2 has no body and stays a number.
+typedef enum _CROSSFADE_STATE {
+    CROSSFADE_STATE_CAPTURE = 0,
+    CROSSFADE_STATE_FADE = 1,
+} CROSSFADE_STATE;
+
 // Length of the character-indexed tables in this file. The last entry (NUM_CHOOSABLE_CHARACTERS) has no character,
 // and nothing here reads it: every lookup uses a charID from 0 to NUM_CHOOSABLE_CHARACTERS - 1.
 #define CHARACTER_COUNT (NUM_CHOOSABLE_CHARACTERS + 1)
@@ -1220,7 +1232,7 @@ void cutscene_holdPictureTask(void) {
     VsFadeItem *item = (VsFadeItem *)currentDrawingItem;
 
     switch (holdPictureTaskState) {
-    case 0:
+    case HOLD_PICTURE_STATE_CAPTURE:
         item->frame = 0;
         item->alpha = 0xFF;
         screenBlurState.flags = UI_BLUR_CAPTURE_ONCE | UI_BLUR_TINT;
@@ -1234,7 +1246,7 @@ void cutscene_holdPictureTask(void) {
         screenBlurState.alpha = 0xFF;
         holdPictureTaskState = holdPictureTaskState + 1;
         break;
-    case 1:
+    case HOLD_PICTURE_STATE_HOLD:
         screenBlurState.flags = UI_BLUR_TINT;
         screenBlurState.scale = 1.0f;
         screenBlurState.textureHeight = 0x1C0;
@@ -1248,7 +1260,7 @@ void cutscene_holdPictureTask(void) {
         if (g_pCamera->scripts[0].holdPictureFrames <= item->frame) {
             g_pCamera->scripts[0].holdPictureActive = 0;
             removeCurrentDrawingItem();
-            holdPictureTaskState = 0;
+            holdPictureTaskState = HOLD_PICTURE_STATE_CAPTURE;
         }
         break;
     case 2:
@@ -1262,7 +1274,7 @@ void cutscene_crossfadeTask(void) {
     VsFadeItem *item = (VsFadeItem *)currentDrawingItem;
 
     switch (crossfadeTaskState.state) {
-    case 0:
+    case CROSSFADE_STATE_CAPTURE:
         item->frame = 0;
         item->alpha = 0xFF;
         screenBlurState.flags = UI_BLUR_CAPTURE_ONCE | UI_BLUR_TINT;
@@ -1276,7 +1288,7 @@ void cutscene_crossfadeTask(void) {
         screenBlurState.alpha = item->alpha;
         crossfadeTaskState.state = crossfadeTaskState.state + 1;
         break;
-    case 1:
+    case CROSSFADE_STATE_FADE:
         screenBlurState.flags = UI_BLUR_TINT;
         screenBlurState.scale = 1.0f;
         screenBlurState.textureHeight = 0x1C0;
@@ -1290,7 +1302,7 @@ void cutscene_crossfadeTask(void) {
         if (g_pCamera->scripts[0].crossfadeFrames <= item->frame) {
             g_pCamera->scripts[0].crossfadeActive = 0;
             removeCurrentDrawingItem();
-            crossfadeTaskState.state = 0;
+            crossfadeTaskState.state = CROSSFADE_STATE_CAPTURE;
         } else {
             item->alpha = 0xFF - (item->frame * 0xFF) / g_pCamera->scripts[0].crossfadeFrames;
         }
