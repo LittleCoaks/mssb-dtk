@@ -166,8 +166,8 @@ static s32 gFirePresetIndex;
 static u8 gap_30A7;
 static u8 gap_30A6;
 static u16 gMovingEffectId;
-static s32 lbl_1_bss_30A0;
-static s32 lbl_1_bss_309C;
+static s32 gFireworkColorIndex;
+static s32 gFireworkShapeIndex;
 static u32 gStarTexture;
 static u32 gStarFile;
 static u8 gap_3093;
@@ -1428,7 +1428,7 @@ static const char *gGroundNames[2] = {"MARIO CRAY", "MARIO GRASS"};
 
 static void (*gCharViewPages[18])(void) = {
     charView_topPage, charView_mainPage, charView_editLights, charView_cameraPage, charView_motionPage, charView_bonePage, fn_1_151F8, charView_sequencePage, charView_trackedBodyPage,
-    charView_lookAtPage, charView_effectMenuPage, charView_arcEffectPage, fn_1_FB98, charView_burstEffectPage, charView_movingEffectPage, charView_flareEffectPage, charView_fireEffectPage, fn_1_F040,
+    charView_lookAtPage, charView_effectMenuPage, charView_arcEffectPage, charView_fireworkPage, charView_burstEffectPage, charView_movingEffectPage, charView_flareEffectPage, charView_fireEffectPage, fn_1_F040,
 };
 
 static char gCameraPageTitle[0x40] = "CAMERA";
@@ -2102,7 +2102,7 @@ static f32 lbl_1_data_F08C = 0.0003f;
 static f32 lbl_1_data_F090 = 0.0004f;
 static f32 lbl_1_data_F094 = 0.005f;
 static f32 lbl_1_data_F098 = 0.003f;
-static Vec lbl_1_data_F09C = {0.0f, -20.0f, 10.0f};
+static Vec gFireworkPos = {0.0f, -20.0f, 10.0f};
 
 static u8 gEffectParamMap[20] = {
     0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
@@ -3139,7 +3139,7 @@ void charView_topPage(void) {
 
 // .text:0x00014FB8 size:0x1B8
 void charView_mainPage(void) {
-    DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
+    CharViewTask *s = (CharViewTask *)currentDrawingItem;
     u16 b = BTN_REPEAT;
     if (b & INPUT_BUTTON_UP) {
         if (s->cursor != 0) {
@@ -3208,7 +3208,7 @@ void charView_mainPage(void) {
 
 // .text:0x0001496C size:0x64C
 void charView_selectCharacter(void) {
-    DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
+    CharViewTask *s = (CharViewTask *)currentDrawingItem;
     u16 b;
     // volatile read: the target keeps this dead load (only volatile accesses survive regalloc's dead-def deletion)
     // The exact spelling (u64 index) is a guess; it reproduces the target's evaluation order of base and offset.
@@ -4482,7 +4482,7 @@ void charView_arcEffectPage(void) {
 }
 
 // .text:0x0000FB98 size:0x4AC
-void fn_1_FB98(void) {
+void charView_fireworkPage(void) {
     u16 rep = BTN_REPEAT;
     s32 step;
     if (rep & INPUT_BUTTON_UP) {
@@ -4507,12 +4507,12 @@ void fn_1_FB98(void) {
         }
         switch (gCharViewCursor) {
         case 0:
-            if (--lbl_1_bss_309C < 0) {
-                lbl_1_bss_309C = 13;
+            if (--gFireworkShapeIndex < 0) {
+                gFireworkShapeIndex = 13;
             }
             break;
         case 1:
-            lbl_1_data_F09C.y -= 0.1 * step;
+            gFireworkPos.y -= 0.1 * step;
             break;
         case 2:
             lbl_1_data_F08C -= 0.0001 * step;
@@ -4550,12 +4550,12 @@ void fn_1_FB98(void) {
         }
         switch (gCharViewCursor) {
         case 0:
-            if (++lbl_1_bss_309C >= 14) {
-                lbl_1_bss_309C = 0;
+            if (++gFireworkShapeIndex >= 14) {
+                gFireworkShapeIndex = 0;
             }
             break;
         case 1:
-            lbl_1_data_F09C.y += 0.1 * step;
+            gFireworkPos.y += 0.1 * step;
             break;
         case 2:
             lbl_1_data_F08C += 0.0001 * step;
@@ -4581,7 +4581,7 @@ void fn_1_FB98(void) {
         }
     } else if (BTN_HELD & INPUT_BUTTON_A) {
         if (BTN_PRESSED & INPUT_BUTTON_A) {
-            lbl_1_bss_30A0 = (lbl_1_bss_30A0 + 1) % 16;
+            gFireworkColorIndex = (gFireworkColorIndex + 1) % 16;
         }
     } else if (BTN_REPEAT & INPUT_BUTTON_B) {
         gCharViewCursor = 0;
@@ -4806,7 +4806,7 @@ static MotionSetList gMotionSetList = {0, 0, (MotionSet *)gMotionSetRows};
 
 // .text:0x0000F50C size:0x1D8
 void charView_movingEffectTask(void) {
-    DbgSceneP *s = (DbgSceneP *)currentDrawingItem;
+    MovingEffectTask *s = (MovingEffectTask *)currentDrawingItem;
     DbgActor *a = &hugeAnimStruct.poolObjects[gCharViewSlot];
     Vec p;
     if (a != NULL) {
@@ -4851,12 +4851,12 @@ void charView_movingEffectTask(void) {
 void charView_movingEffectPage(void) {
     charView_editEffectParam(gMovingEffectParams, gEffectParamMap, 18);
     if (BTN_REPEAT & (INPUT_BUTTON_A | INPUT_BUTTON_START)) {
-        DbgSceneP *d;
+        MovingEffectTask *d;
         u32 v = gStarTexture;
         gMovingEffectParams[0] = v;
         gFootEffectParams[0][0] = v;
         gFootEffectParams[0][1] = 5;
-        d = (DbgSceneP *)insertSceneTask(charView_movingEffectTask, (u16)(currentDrawingItem->priority + 1));
+        d = (MovingEffectTask *)insertSceneTask(charView_movingEffectTask, (u16)(currentDrawingItem->priority + 1));
         d->pos.y = 0.0f;
         d->pos.x = 0.0f;
         d->pos.z = 10.0f;
@@ -4892,7 +4892,7 @@ void charView_flareEffectPage(void) {
 
 // .text:0x0000F1D8 size:0x120
 void charView_fireEffectTask(void) {
-    DbgSceneT *s = (DbgSceneT *)currentDrawingItem;
+    FireEffectTask *s = (FireEffectTask *)currentDrawingItem;
     DbgActor *a = hugeAnimStruct.objectPtrs[gCharViewSlot];
     Vec p;
     Control ctl;
@@ -4922,11 +4922,11 @@ void charView_fireEffectPage(void) {
     } else if (BTN_HELD & INPUT_BUTTON_A) {
         if (BTN_PRESSED & INPUT_BUTTON_A) {
             u32 v = gStarTexture;
-            DbgSceneT *d;
+            FireEffectTask *d;
             gFirePresets[2][0] = v;
             gFirePresets[1][0] = v;
             gFirePresets[0][0] = v;
-            d = (DbgSceneT *)insertSceneTask(charView_fireEffectTask, 0);
+            d = (FireEffectTask *)insertSceneTask(charView_fireEffectTask, 0);
             d->framesLeft = 0xF0;
             d->partId = 4;
         }
@@ -5129,7 +5129,7 @@ void charView_sequencePage(void) {
         case 9:
             if (i == gSequenceRow) {
                 if (BTN_PRESSED & INPUT_BUTTON_A) {
-                    DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
+                    CharViewTask *s = (CharViewTask *)currentDrawingItem;
                     s->func = charView_startSequence;
                     s->phase = 0;
                     s->step = 8;
@@ -5139,7 +5139,7 @@ void charView_sequencePage(void) {
         case 10:
             if (i == gSequenceRow) {
                 if (BTN_PRESSED & INPUT_BUTTON_A) {
-                    DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
+                    CharViewTask *s = (CharViewTask *)currentDrawingItem;
                     s32 k;
                     currentDrawingItem->func = charView_startSequence;
                     s->step = 0;
@@ -5268,7 +5268,7 @@ void charView_sequencePage(void) {
 
 // .text:0x0000DF14 size:0x184
 void charView_loadSequenceMotion(void) {
-    DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
+    CharViewTask *s = (CharViewTask *)currentDrawingItem;
     s32 row = s->phase;
     switch (s->state) {
     case 0:
@@ -5300,7 +5300,7 @@ void charView_loadSequenceMotion(void) {
 
 // .text:0x0000DE1C size:0xF8
 void charView_startSequence(void) {
-    DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
+    CharViewTask *s = (CharViewTask *)currentDrawingItem;
     switch (s->phase) {
     case 0:
         if ((s8)s->step == 0) {
@@ -5308,7 +5308,7 @@ void charView_startSequence(void) {
         } else {
             while ((s8)s->step-- != 0) {
                 if (gMotionSequence[(s8)s->step].category >= 0) {
-                    DbgSceneB *d = (DbgSceneB *)insertSceneTask(charView_loadSequenceMotion, (u16)(currentDrawingItem->priority + 1));
+                    CharViewTask *d = (CharViewTask *)insertSceneTask(charView_loadSequenceMotion, (u16)(currentDrawingItem->priority + 1));
                     d->state = 0;
                     d->phase = s->step;
                     s->state = 0;
@@ -5331,7 +5331,7 @@ void charView_startSequence(void) {
 void charView_playSequence(void) {
     s32 k;
     Actor *m = hugeAnimStruct.actorTables[0]->entries[gCharViewSlot].actor;
-    DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
+    CharViewTask *s = (CharViewTask *)currentDrawingItem;
     u16 n = m->totalBones;
     s32 i;
     s32 fr;

@@ -104,7 +104,7 @@ typedef struct DbgScene {
     /*0x1C*/ u32 tick;
 } DbgScene;
 
-typedef struct DbgSceneB {
+typedef struct CharViewTask {
     /*0x00*/ void (*func)(void);
     /*0x04*/ u8 pad4[0xC];
     /*0x10*/ s16 state;
@@ -113,9 +113,9 @@ typedef struct DbgSceneB {
     /*0x15*/ s8 step;
     /*0x16*/ u8 pad16[0xA];
     /*0x20*/ u8 cursor;
-} DbgSceneB;
+} CharViewTask;
 
-typedef struct DbgSceneT {
+typedef struct FireEffectTask {
     /*0x00*/ void (*func)(void);
     /*0x04*/ u8 pad4[0xC];
     /*0x10*/ s16 state;
@@ -123,7 +123,7 @@ typedef struct DbgSceneT {
     /*0x14*/ u8 pad14[0xC];
     /*0x20*/ s32 framesLeft;
     /*0x24*/ s32 partId;
-} DbgSceneT;
+} FireEffectTask;
 
 /* One step of a stored motion set, copied into gMotionSequence. */
 typedef struct MotionSetStep {
@@ -203,7 +203,7 @@ typedef struct CharViewCamera {
     /*0x119*/ u8 _119[3];
 } CharViewCamera; // size 0x11C
 
-typedef struct DbgSceneP {
+typedef struct MovingEffectTask {
     /*0x00*/ void (*func)(void);
     /*0x04*/ u8 pad4[0xC];
     /*0x10*/ s16 state;
@@ -215,7 +215,7 @@ typedef struct DbgSceneP {
     /*0x3C*/ u16 framesLeft;
     /*0x3E*/ E(u8, BOOL) first;
     /*0x3F*/ E(u8, BOOL) atFeet;
-} DbgSceneP;
+} MovingEffectTask;
 
 typedef struct DbgFog {
     /*0x00*/ f32 f0;
@@ -292,7 +292,7 @@ void charView_movingEffectPage(void);
 void charView_movingEffectTask(void);
 void charView_burstEffectPage(void);
 void charView_editEffectParam(s32 *vals, u8 *map, s32 n);
-void fn_1_FB98(void);
+void charView_fireworkPage(void);
 void charView_arcEffectPage(void);
 void charView_effectMenuPage(void);
 void charView_loadStarModel(void);
