@@ -9,10 +9,19 @@
 #include "main/model/File_0x800bdd74.h"
 #include "main/system/scene_task_list.h"
 
+/* SunLayer.kind. drawSun draws kinds 0 to 3. SUN_LAYER_KIND_SUN_POS is not a layer: setSunLocation stops at the first entry of this kind and stores its pos as the sun's position. */
+typedef enum _SUN_LAYER_KIND {
+    SUN_LAYER_KIND_SPIN = 0,          // quad turned by the sun's spin angle
+    SUN_LAYER_KIND_SPIN_MIRRORED = 1, // as SPIN, with the cosine negated
+    SUN_LAYER_KIND_SQUARE = 2,        // axis-aligned square, alpha falls with distance from screen centre
+    SUN_LAYER_KIND_TILTED = 3,        // quad tilted and spun by a quaternion, alpha falls with distance
+    SUN_LAYER_KIND_SUN_POS = 4,
+} SUN_LAYER_KIND;
+
 typedef struct _SunLayer {
     /*0x00*/ VecXYZ pos;
     /*0x0C*/ s16 texture;
-    /*0x0E*/ u8 kind;
+    /*0x0E*/ E(u8, SUN_LAYER_KIND) kind;
     /*0x0F*/ u8 zMode; // setSpriteZPreset mode: 0 = no depth test, 2 = GX_LESS, else GX_LEQUAL
 } SunLayer; // size: 0x10
 
