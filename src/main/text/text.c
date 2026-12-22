@@ -11,7 +11,7 @@
 
 /* A draw request passed to addDrawCallback; draw receives the entry itself. */
 typedef struct TextRenderEntry {
-    /* 0x0 */ s32 unk0;
+    /* 0x0 */ struct TextRenderEntry* next; // used by the draw callback list
     /* 0x4 */ void (*draw)(struct TextRenderEntry* entry);
     /* 0x8 */ s32 screen; // index into the screen layout tables
 } TextRenderEntry;
@@ -1952,7 +1952,7 @@ u32 discErrorClearZ = 0x00FFFFFF;
 /* A texture file: a header, then the textures. */
 typedef struct TexturePalette {
     /* 0x00 */ u16 count;
-    /* 0x02 */ u16 unk2;
+    /* 0x02 */ u16 _02;
     /* 0x04 */ TextureBody textures[1]; // count of them
 } TexturePalette;
 
@@ -2088,7 +2088,7 @@ void updateTextBlockFromRecord(TextGraphicsObject* graphics, BOOL visible) {
     screenTextArray.blocks[channel->blockIndex].state = TEXT_STATE_SHOWN;
     slot = graphics->textureSlot;
     element = graphics->elementIndex;
-    getUIPartRecord(textureContainerSlots[slot].layout, element, 0, channel->unk6, (LayoutFrameInfo*)&frame);
+    getUIPartRecord(textureContainerSlots[slot].layout, element, 0, channel->frame, (LayoutFrameInfo*)&frame);
     x = frame.pos.x;
     y = frame.pos.y;
 
@@ -2127,7 +2127,7 @@ void updateTextBlockFromRecord(TextGraphicsObject* graphics, BOOL visible) {
         setBlockPosition(channel->blockIndex, x, y);
     }
 
-    if (getUIPartRecord(textureContainerSlots[slot].layout, element, 1, channel->unk6, (LayoutFrameInfo*)&frame) != 0) {
+    if (getUIPartRecord(textureContainerSlots[slot].layout, element, 1, channel->frame, (LayoutFrameInfo*)&frame) != 0) {
         screenTextArray.blocks[channel->blockIndex].shadowColor =
             multBottomBits_asFloat(frame.u.sprite.colors[0].rgba, graphics->rgba);
         screenTextArray.blocks[channel->blockIndex].shadowX = frame.pos.x - screenTextArray.blocks[channel->blockIndex].x;
@@ -2155,7 +2155,7 @@ void detachSceneText(void* scene) {
     }
 }
 
-s32 text_initializeNewChannel(MenuScene* scene, s32 handle, u16 arg2, s32 bankIndex, s32 stringIndex, s32 fadeRGBA) {
+s32 text_initializeNewChannel(MenuScene* scene, s32 handle, u16 frame, s32 bankIndex, s32 stringIndex, s32 fadeRGBA) {
     TextGraphicsObject* graphics;
     s32 i;
 
@@ -2168,7 +2168,7 @@ s32 text_initializeNewChannel(MenuScene* scene, s32 handle, u16 arg2, s32 bankIn
     for (i = 0; i < TEXT_BLOCK_COUNT; i++) {
         if (screenTextArray.channels[i].graphics == NULL) {
             screenTextArray.channels[i].graphics = graphics;
-            screenTextArray.channels[i].unk6 = arg2;
+            screenTextArray.channels[i].frame = frame;
             screenTextArray.channels[i].blockIndex =
                 initializeTextParameters(bankIndex, stringIndex, 0, 0, graphics->layer, 0xFFFFFFFF, TEXT_STYLE_LARGE);
             if (graphics->parent != NULL) {
@@ -2355,8 +2355,8 @@ void text_setPtrToWhereCharsAreStored(s32 blockIndex, s32 bankIndex, s32 stringI
         return;
     }
     block->maxLettersToDraw = 0;
-    block->unk34 = FALSE;
-    block->unk35 = FALSE;
+    block->doneTyping = FALSE;
+    block->soundPlayed = FALSE;
 }
 
 void text_freeAllBlocks(void) {
@@ -2405,9 +2405,9 @@ s32 initializeTextParameters(s32 bankIndex, s32 stringIndex, s32 x, s32 y, u8 dr
     block->maxLettersToDraw = TEXT_LETTERS_UNLIMITED;
     block->letterDelay = 0;
     block->letterTimer = 0;
-    block->unk34 = FALSE;
-    block->unk33 = 0;
-    block->unk35 = FALSE;
+    block->doneTyping = FALSE;
+    block->_33 = 0;
+    block->soundPlayed = FALSE;
     block->useAltFont = FALSE;
     return i;
 }
@@ -2574,7 +2574,7 @@ void DrawText(s32 blockIndex) {
          || ((g_PadInput[1].trg & (PAD_BUTTON_START | PAD_BUTTON_A)) && (screenTextArray.skipFlags & (1 << 1)))
          || ((g_PadInput[2].trg & (PAD_BUTTON_START | PAD_BUTTON_A)) && (screenTextArray.skipFlags & (1 << 2)))
          || ((g_PadInput[3].trg & (PAD_BUTTON_START | PAD_BUTTON_A)) && (screenTextArray.skipFlags & (1 << 3)))) {
-            text->unk34 = TRUE;
+            text->doneTyping = TRUE;
             text->maxLettersToDraw = TEXT_LETTERS_DONE;
         }
     }
@@ -2668,7 +2668,7 @@ void DrawText(s32 blockIndex) {
 
     while (1) {
         maxLetters = text->maxLettersToDraw;
-        if (maxLetters >= 0 && !text->unk34) {
+        if (maxLetters >= 0 && !text->doneTyping) {
             if (lettersDrawn > maxLetters) {
                 break;
             }
@@ -2688,16 +2688,16 @@ void DrawText(s32 blockIndex) {
                     inSubText = FALSE;
                     continue;
                 }
-                text->unk34 = TRUE;
+                text->doneTyping = TRUE;
                 drewLetter = FALSE;
                 break;
             }
             if (code >= TEXT_CODE_SOUND && code <= TEXT_CODE_SOUND_LAST) {
-                if (!text->unk35) {
+                if (!text->soundPlayed) {
                     if (settings->GameModeSelected == GAME_TYPE_CHALLENGE) {
                         playMenuSound(code - TEXT_CODE_SOUND + 0x12);
                     }
-                    text->unk35 = TRUE;
+                    text->soundPlayed = TRUE;
                 }
                 drewLetter = FALSE;
                 continue;
@@ -2928,9 +2928,9 @@ void DrawText(s32 blockIndex) {
         if (speedOverride >= 0) {
             delay = speedOverride;
         }
-        if (text->unk34) {
+        if (text->doneTyping) {
             text->maxLettersToDraw = TEXT_LETTERS_DONE;
-            text->unk35 = TRUE;
+            text->soundPlayed = TRUE;
         } else if (text->letterTimer > delay) {
             text->letterTimer = 0;
             if (text->maxLettersToDraw < 0x7FFE) {

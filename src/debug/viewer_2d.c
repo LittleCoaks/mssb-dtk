@@ -522,7 +522,7 @@ void fn_1_8DBC(void) {
 
     item->timer++;
     if (gMode == 1 || gMode == 3) {
-        if (menuGraphicsStructures[0].unk69[0] == 1) {
+        if (menuGraphicsStructures[0].animResult == 1) {
             if (lbl_1_bss_2FAE == FALSE) {
                 removeCurrentDrawingItem();
                 lbl_1_bss_2FAE = TRUE;

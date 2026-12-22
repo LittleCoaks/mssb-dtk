@@ -466,7 +466,7 @@ void draw_initStarGuageHud(void) {
 }
 
 static inline BOOL hudRecordFinished(UIRecord* rec) {
-    return rec->unk69[0] == 2 ? TRUE : FALSE;
+    return rec->animResult == 2 ? TRUE : FALSE;
 }
 
 // .text:0x00099E10 size:0xA94 mapped:0x806D8EA4

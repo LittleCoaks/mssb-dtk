@@ -161,12 +161,12 @@ void handleLoadingProcess(void) {
         setMemoryStackRange((int)lbl_80366158.unk00, (int)lbl_80366158.unk04);
         soundOrMusicRelated();
         lbl_803C6CF8.entryNum = s32DataId;
-        screenTextArray.unk780 = ARAMTransfer(&textFileTable[0], 0, 0, 0);
+        screenTextArray.fontTextureFile = ARAMTransfer(&textFileTable[0], 0, 0, 0);
         node->loaderState = 1;
         break;
     case 1:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            screenTextArray.unk794 = ARAMTransfer(&textFileTable[2], 0, 1, 0);
+            screenTextArray.iconTextureFile = ARAMTransfer(&textFileTable[2], 0, 1, 0);
             node->loaderState = 2;
         }
         break;

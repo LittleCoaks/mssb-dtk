@@ -1582,7 +1582,7 @@ typedef struct HudDigitScene {
 #define REC_AT(scene, i, off) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i) + (off)].object)
 
 static inline BOOL hudRecordFinished(UIRecord* rec) {
-    return rec->unk69[0] == 2 ? TRUE : FALSE;
+    return rec->animResult == 2 ? TRUE : FALSE;
 }
 
 // .text:0x00096CA4 size:0x4A0 mapped:0x806D5D38
@@ -1738,7 +1738,7 @@ void inGameEventBanner_update(void) {
         goto remove;
     }
     if (scene->unk1C == 0xF) {
-        if (REC(scene, 0)->unk69[0] == 2) {
+        if (REC(scene, 0)->animResult == 2) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 insertSceneTask(toyFieldHud_runsScoredBannerInit, 2);
             }
@@ -1749,7 +1749,7 @@ void inGameEventBanner_update(void) {
             goto remove;
         }
     } else if (scene->unk1E == 2) {
-        if (REC(scene, 0)->unk69[0] == 2) {
+        if (REC(scene, 0)->animResult == 2) {
             goto remove;
         }
         if (g_GameLogic.hudElementLoadingInd != 0) {
@@ -2119,7 +2119,7 @@ void HUD_initStarChance(void) {
 void HUD_ongoingStarChance(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (animRelated[0x96] != 0 || REC(scene, 0)->unk69[0] == 2) {
+    if (animRelated[0x96] != 0 || REC(scene, 0)->animResult == 2) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     }
@@ -2218,7 +2218,7 @@ void scoutMissionStart_init(void) {
 void scoutMissionStart_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (animRelated[0x96] != 0 || REC(scene, 0)->unk69[0] == 2) {
+    if (animRelated[0x96] != 0 || REC(scene, 0)->animResult == 2) {
         insertSceneTask(scoutMissionBanner_init, 2);
         animRelated[0xB3] = 0;
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -2367,7 +2367,7 @@ void championshipHud_init(void) {
 void championshipHud_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (animRelated[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_CHAMPIONSHIP || REC(scene, 0)->unk69[0] == 2) {
+    if (animRelated[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_CHAMPIONSHIP || REC(scene, 0)->animResult == 2) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     }

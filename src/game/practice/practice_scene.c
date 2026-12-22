@@ -92,7 +92,7 @@ typedef struct PracticeScene {
 #define PRACTICE_RECORD_AT(scene, base, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (base) + (i)].object)
 
 static inline BOOL hudRecordFinished(UIRecord* rec) {
-    return rec->unk69[0] == 2 ? TRUE : FALSE;
+    return rec->animResult == 2 ? TRUE : FALSE;
 }
 
 void animatePracticeScene(void) {
@@ -652,7 +652,7 @@ void practiceInstruction_update(void) {
             if (g_Practice.diagramPanelShown != 0) {
                 if (frame <= 0xF) {
                     record->playMode = UI_PLAY_FORWARD;
-                } else if (record->unk69[0] == 2) {
+                } else if (record->animResult == 2) {
                     flag = TRUE;
                 }
             } else if (frame > 0xF) {
@@ -690,7 +690,7 @@ void practiceInstruction_update(void) {
             g_Practice.diagramTitleTextIndex = -1;
             text_setPtrToWhereCharsAreStored(g_Practice.diagramTextChannelIndex, TEXT_BANK_PRACTICE, g_Practice.diagramTitleTextIndex_stored);
         }
-        g_Practice.currentMessageDoneTyping = screenTextArray.blocks[g_Practice.laukituTextChannelIndex].unk34;
+        g_Practice.currentMessageDoneTyping = screenTextArray.blocks[g_Practice.laukituTextChannelIndex].doneTyping;
     } else {
         g_Practice.currentMessageDoneTyping = 1;
         if (g_Practice.laukituTextChannelIndex >= 0) {
@@ -911,7 +911,7 @@ void practiceGuidedMessage_update(void) {
     if (g_Practice.frames_onGuidedMessage == 1) {
         text_setPtrToWhereCharsAreStored(scene->_1E, TEXT_BANK_PRACTICE, practiceGuidedMessage_textIds[g_Practice.guidedMessageSet][g_Practice.guidedMessageVariant][g_Practice.guidedMessageIndex]);
     }
-    g_Practice.currentMessageDoneTyping = screenTextArray.blocks[scene->_1E].unk34;
+    g_Practice.currentMessageDoneTyping = screenTextArray.blocks[scene->_1E].doneTyping;
     return;
 
 remove:

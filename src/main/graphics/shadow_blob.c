@@ -80,10 +80,10 @@ void setFlatDrawStateCallback(void (*func)(void)) {
 
 // Queues one shadow blob at `pos` stretched along `dir`, drawn with texture `idx`'s scale.
 void queueShadowBlob(int idx, Vec* pos, Vec* dir, u8 flag) {
-    int head = g_ShadowBlobTable.unkA00;
+    int head = g_ShadowBlobTable.head;
     f32 z;
 
-    if (g_ShadowBlobTable.unkD38 != 0) {
+    if (g_ShadowBlobTable.enabled != 0) {
         g_ShadowBlobTable.slots[head].index = idx;
         g_ShadowBlobTable.slots[head].pos = *pos;
         PSVECNormalize(dir, &g_ShadowBlobTable.slots[head].dir);
@@ -96,8 +96,8 @@ void queueShadowBlob(int idx, Vec* pos, Vec* dir, u8 flag) {
         g_ShadowBlobTable.slots[head].alpha = 0xFF;
         g_ShadowBlobTable.slots[head].flag = flag;
         head = (head + 1) % SHADOW_SLOT_COUNT;
-        g_ShadowBlobTable.unkA00 = head;
-        g_ShadowBlobTable.unkA02 = (g_ShadowBlobTable.unkA02 + ((u16)head == g_ShadowBlobTable.unkA02)) % SHADOW_SLOT_COUNT;
+        g_ShadowBlobTable.head = head;
+        g_ShadowBlobTable.tail = (g_ShadowBlobTable.tail + ((u16)head == g_ShadowBlobTable.tail)) % SHADOW_SLOT_COUNT;
     }
 }
 
@@ -131,10 +131,10 @@ void setShadowBlobColor(u8 r, u8 g, u8 b) {
     shadowBlobColor[2] = b;
 }
 
-void resetShadowBlobs(u8 value) {
-    g_ShadowBlobTable.unkD38 = value;
-    g_ShadowBlobTable.unkA00 = 0;
-    g_ShadowBlobTable.unkA02 = 0;
+void resetShadowBlobs(u8 enabled) {
+    g_ShadowBlobTable.enabled = enabled;
+    g_ShadowBlobTable.head = 0;
+    g_ShadowBlobTable.tail = 0;
     memset(g_ShadowBlobTable.texKind, 0, sizeof(g_ShadowBlobTable.texKind));
 }
 

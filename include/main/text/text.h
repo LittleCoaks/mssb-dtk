@@ -102,18 +102,18 @@ typedef struct TextGraphicsObject {
 } TextGraphicsObject;
 
 // graphicsRelatedArray (0x80371C30): 8 bytes per handle. A scene node's
-// records are entries [node->firstHandle .. +handleCount); unk4 is the
+// records are entries [node->firstHandle .. +handleCount); scene is the
 // owning node on the node's first entry only.
 typedef struct GraphicsArrayEntry {
     /* 0x0 */ TextGraphicsObject* object;
-    /* 0x4 */ u32 unk4;
+    /* 0x4 */ u32 scene;
 } GraphicsArrayEntry; // size 0x8
 
 // A bank of glyph-string pointers (the game's text data); blocks can only
 // point at strings from these banks or at a channel's own graphics text.
 typedef struct TextBank {
     /* 0x0 */ u16 count;           // number of strings; relocateTextBank turns their file offsets into pointers
-    /* 0x2 */ u16 unk2;
+    /* 0x2 */ u16 _2;
     /* 0x4 */ u16* strings[1];
 } TextBank;
 
@@ -138,17 +138,17 @@ typedef struct ScreenText {
     /* 0x30 */ u8 verticalAlign;        // TEXT_ALIGN_x
     /* 0x31 */ u8 letterDelay;          // frames between letters while the text types out
     /* 0x32 */ u8 letterTimer;          // counts up to letterDelay
-    /* 0x33 */ u8 unk33;
-    /* 0x34 */ u8 unk34;                // set once the whole string has been drawn
-    /* 0x35 */ u8 unk35;                // set once the string's TEXT_CODE_SOUND has played
+    /* 0x33 */ u8 _33;
+    /* 0x34 */ u8 doneTyping;           // the whole string has been drawn, or a button skipped to it
+    /* 0x35 */ u8 soundPlayed;          // set once the string's TEXT_CODE_SOUND has played
     /* 0x36 */ u8 useAltFont;           // BOOL, set by TEXT_CODE_ALT_FONT_ON
-    /* 0x37 */ u8 unk37;
+    /* 0x37 */ u8 _37;
 } ScreenText; // size 0x38
 
 typedef struct TextChannel {
     /* 0x0 */ TextGraphicsObject* graphics;
     /* 0x4 */ u16 blockIndex;
-    /* 0x6 */ u16 unk6; // passed to getUIPartRecord with the element
+    /* 0x6 */ u16 frame; // which frame of the element places and colours the block
 } TextChannel; // size 0x8
 
 // The 30 ScreenText blocks and the 30-entry channel table live in one
@@ -157,18 +157,18 @@ typedef struct TextChannel {
 typedef struct ScreenTextPool {
     /* 0x000 */ ScreenText blocks[TEXT_BLOCK_COUNT];
     /* 0x690 */ TextChannel channels[TEXT_BLOCK_COUNT];
-    /* 0x780 */ u8* unk780;         // file whose first four words are offsets to unk784's textures
-    /* 0x784 */ u8* unk784[4];
-    /* 0x794 */ u8* unk794;
+    /* 0x780 */ u8* fontTextureFile; // its first four words are the offsets of fontTextures
+    /* 0x784 */ u8* fontTextures[4];
+    /* 0x794 */ u8* iconTextureFile;
     /* 0x798 */ TextBank* textBanks[21]; // [0..6] string banks; [7] is overwritten at init with bank 0's strings base; [8..20] font-page textures
     /* 0x7EC */ u16* digitGlyphs;   // cached bank 0 string 1: digit glyph codes 0-9, [10] = minus sign
-    /* 0x7F0 */ u16* unk7F0;        // cached bank 0 string 2
+    /* 0x7F0 */ u16* _7F0;          // cached bank 0 string 2
     /* 0x7F4 */ u16* glyphBase;     // cached bank 0 string 5: [0] = first glyph cell covered by the metrics tables
-    /* 0x7F8 */ u16* unk7F8;        // cached bank 0 string 6
+    /* 0x7F8 */ u16* _7F8;          // cached bank 0 string 6
     /* 0x7FC */ u8 texCoordScaleX;  // scales glyph pixel coords into 1/0x400 texcoord units
     /* 0x7FD */ u8 texCoordScaleY;
     /* 0x7FE */ u8 skipFlags;      // per-port bitmask: allow button-press text fast-forward
-    /* 0x7FF */ u8 pad7FF;
+    /* 0x7FF */ u8 _pad7FF;
 } ScreenTextPool; // size 0x800
 
 // The scene node's view of its records (ui/File_0x80034e20.h).
@@ -177,7 +177,7 @@ typedef struct MenuScene UnkText988Arg;
 extern ScreenTextPool screenTextArray;
 extern GraphicsArrayEntry graphicsRelatedArray[];
 
-s32 text_initializeNewChannel(UnkText988Arg* arg0, s32 indexOffset, u16 arg2, s32 arg3, s32 arg4, s32 useFlag8);
+s32 text_initializeNewChannel(UnkText988Arg* arg0, s32 handle, u16 frame, s32 bankIndex, s32 stringIndex, s32 fadeRGBA);
 
 s32 initializeTextParameters(s32 bankIndex, s32 stringIndex, s32 x, s32 y, u8 drawGroup, s32 color, s32 style);
 

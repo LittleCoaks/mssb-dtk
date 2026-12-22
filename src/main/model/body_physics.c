@@ -18,18 +18,8 @@
 #define ROD_SAMPLES 10 // drag acts at the points 0..ROD_SAMPLES along a rod
 #define HAND_TRACK_RELEASE 0x10000000 // getHandTrackFlags: the hand has let go
 
-/* One animation object of hugeAnimStruct (the fields used here). */
-typedef struct AnimObject {
-    /* 0x000 */ u8 _000[0x34];
-    /* 0x034 */ Vec pos;
-    /* 0x040 */ u8 _040[0x162 - 0x40];
-    /* 0x162 */ u16 boneSlots[0x78]; // by bone id; BONE_NONE if the actor has no such bone
-    /* 0x252 */ u8 _252[0x255 - 0x252];
-    /* 0x255 */ s8 actorIndex; // entry in hugeAnimStruct.actorTables[0]
-    /* 0x256 */ u8 _256[0x27C - 0x256];
-} AnimObject; // size: 0x27C
-
-#define HUGE_ANIM_OBJECT_T AnimObject
+#include "main/model/character_model.h"
+#define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
 
 // .text 0x80037054-0x80039AA8: one translation unit by its literal pool (docs/splits.md,
@@ -180,7 +170,7 @@ u8 trackedBodyUseFixedVel;
 s32 rodSumForcesGroundSpring(RigidBody* obj, RigidBodyTuning* tuning);
 void rodSumForcesSampled(RigidBody* obj);
 void rodPlaceOnBone(RigidBody* obj, Vec* bonePos, Quaternion* boneQuat, Vec* prevPos, Quaternion* prevQuat);
-void trackedBodyUpdate(AnimObject* anim, Actor* actor, u8 slot);
+void trackedBodyUpdate(CharacterModel* anim, Actor* actor, u8 slot);
 void releasedBodyStep(TrackCapture* S, f32 ground, f32 restLimit);
 
 /* Advances a body one frame, with the ground as a spring (rodSumForcesGroundSpring). World y points up. */
@@ -376,7 +366,7 @@ void endBodyHoldTask(void) {
 /* Follows the bone until the hand track releases the body, then hands it the bone's motion. */
 void bodyHoldTask(void) {
     RigidBodyTask* task = (RigidBodyTask*)currentDrawingItem;
-    AnimObject* obj;
+    CharacterModel* obj;
     Actor* actor;
     u16 slot;
     Mtx mtx;
@@ -384,9 +374,9 @@ void bodyHoldTask(void) {
     Quaternion quat;
 
     obj = hugeAnimStruct.objectPtrs[task->objectIndex];
-    actor = hugeAnimStruct.actorTables[0]->entries[obj->actorIndex].actor;
+    actor = hugeAnimStruct.actorTables[0]->entries[obj->actorSlot].actor;
     if (obj != NULL) {
-        slot = obj->boneSlots[task->bone];
+        slot = obj->partBones[task->bone];
     } else {
         slot = BONE_NONE;
     }
@@ -883,7 +873,7 @@ void ropeSetDefaults(RopeParams* rope) {
     rope->velScale = 1.0f / (2.0f * rope->timeStep);
 }
 
-void startTrackedBody(AnimObject* anim, ActorObjectEntry* entry, s32 slot) {
+void startTrackedBody(CharacterModel* anim, ActorObjectEntry* entry, s32 slot) {
     if (trackedBody.state < TRACK_STATE_START) {
         trackedBody.state = TRACK_STATE_START;
     }
@@ -892,10 +882,10 @@ void startTrackedBody(AnimObject* anim, ActorObjectEntry* entry, s32 slot) {
 
 #define TRACK_BODY_MASS 3.375f
 
-#define TRACK_BONE(obj, actor, bone) ((actor)->boneArray[(obj)->boneSlots[bone]])
+#define TRACK_BONE(obj, actor, bone) ((actor)->boneArray[(obj)->partBones[bone]])
 
 /* Places the output bone where the simulated body is. */
-static inline void writeTrackedBone(TrackCapture* S, AnimObject* anim, Actor* actor, Vec* pos) {
+static inline void writeTrackedBone(TrackCapture* S, CharacterModel* anim, Actor* actor, Vec* pos) {
     sBone* bone = TRACK_BONE(anim, actor, S->dstBone);
 
     PSMTXCopy(S->mtx, bone->forwardMtx);
@@ -907,7 +897,7 @@ static inline void writeTrackedBone(TrackCapture* S, AnimObject* anim, Actor* ac
 }
 
 /* Runs the tracked body: two frames that copy the bone and measure its motion, then the free simulation. */
-void trackedBodyUpdate(AnimObject* anim, Actor* actor, u8 slot) {
+void trackedBodyUpdate(CharacterModel* anim, Actor* actor, u8 slot) {
     TrackCapture* S = &trackedBody;
     sBone* srcBone;
     Vec pos;

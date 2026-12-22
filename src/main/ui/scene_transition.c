@@ -198,7 +198,7 @@ void changeScene(E(u8, SCENE_TRANSITION) request, u16 duration) {
 void transitionOverlayTask(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
-    if (sceneTransition.state == SCENE_TRANSITION_OVERLAY_PLAY && REC(item, 0)->unk69[0] == 2) {
+    if (sceneTransition.state == SCENE_TRANSITION_OVERLAY_PLAY && REC(item, 0)->animResult == UI_ANIM_ENDED) {
         sceneTransition.done = TRUE;
         sceneTransition.state = SCENE_TRANSITION_NONE;
     } else {

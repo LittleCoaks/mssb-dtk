@@ -1023,15 +1023,15 @@ void initFontTextureBanks(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        screenTextArray.unk784[i] = screenTextArray.unk780 + ((u32*)screenTextArray.unk780)[i];
+        screenTextArray.fontTextures[i] = screenTextArray.fontTextureFile + ((u32*)screenTextArray.fontTextureFile)[i];
     }
     for (i = 0; i < 4; i++) {
-        convertTextureHeader(screenTextArray.unk784[i]);
-        screenTextArray.textBanks[8 + i] = fontTextureBank((FontTextureFile*)screenTextArray.unk784[i], 0);
+        convertTextureHeader(screenTextArray.fontTextures[i]);
+        screenTextArray.textBanks[8 + i] = fontTextureBank((FontTextureFile*)screenTextArray.fontTextures[i], 0);
     }
-    convertTextureHeader(screenTextArray.unk794);
+    convertTextureHeader(screenTextArray.iconTextureFile);
     for (i = 0; i < 9; i++) {
-        screenTextArray.textBanks[12 + i] = fontTextureBank((FontTextureFile*)screenTextArray.unk794, i);
+        screenTextArray.textBanks[12 + i] = fontTextureBank((FontTextureFile*)screenTextArray.iconTextureFile, i);
     }
     screenTextArray.texCoordScaleX = 1;
     screenTextArray.texCoordScaleY = 1;

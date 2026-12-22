@@ -23,11 +23,17 @@
 
 #define UI_OVERRIDE_COUNT 10
 
+/* An RGBA colour, compared as a word and blended by channel. */
+typedef union UIColor {
+    u32 rgba;
+    u8 channels[4];
+} UIColor;
+
 typedef struct UIRecord {
     /* 0x00 */ struct UIRecord* parent;     // 0 = top level
     /* 0x04 */ struct UIRecord* next;       // next sibling in the parent's child list
     /* 0x08 */ struct UIRecord* firstChild;
-    /* 0x0C */ u8 unkC[0x30];               // element specific (text records: u16 glyphs[0x24]); the local matrix
+    /* 0x0C */ Mtx localMtx;                // text records keep u16 glyphs[0x24] here
     /* 0x3C */ Vec trans;                   // translation used to build the local matrix
     /* 0x48 */ Vec pos;                     // offset in the parent's space
     /* 0x54 */ u32 flags;                   // 0 = free; bit 1 = visible; bit 2 = text record
@@ -38,12 +44,16 @@ typedef struct UIRecord {
     /* 0x66 */ u8 textureSlot;              // textureContainerSlots index
     /* 0x67 */ u8 layer;                    // draw layer (from the descriptor)
     /* 0x68 */ u8 playMode;                 // UI_PLAY_*
-    /* 0x69 */ u8 unk69[0x9];
+    /* 0x69 */ u8 animResult;               // UI_ANIM_*, from the last drawUIElement
+    /* 0x6A */ u8 _6A[0x2];
+    /* 0x6C */ f32 worldScale;              // worldSpace only: size of one layout unit
+    /* 0x70 */ u8 worldSpace;               // pos is a point on the field and the record faces the camera
+    /* 0x71 */ u8 zPreset;                  // setSpriteZPreset argument
     /* 0x72 */ s16 anchorSub;               // which of the parent's anchors places this child
-    /* 0x74 */ u8 unk74[0x4];
+    /* 0x74 */ UIColor drawColor;           // rgba, multiplied by the parent's colour
     /* 0x78 */ Mtx anchor;                  // 3x4 matrix the parent's anchor wrote this frame
     /* 0xA8 */ u8 attachedThisFrame;        // set when the parent attached it; cleared after drawing
-    /* 0xA9 */ u8 unkA9[0x3];
+    /* 0xA9 */ u8 _padA9[0x3];
     /* 0xAC */ u16 textureOverride[UI_OVERRIDE_COUNT]; // per-part texture override, 0xFFFF = none
 } UIRecord; // size 0xC0
 
@@ -56,6 +66,12 @@ typedef struct UIRecord {
 #define UI_PLAY_FORWARD   1
 #define UI_PLAY_BACKWARD  4
 
+/* UIRecord.animResult: 0 before the element's first end key, else that key's endAction + 1. */
+#define UI_ANIM_PLAYING   0
+#define UI_ANIM_RESTARTED 1
+#define UI_ANIM_ENDED     2
+#define UI_ANIM_LOOPED    3
+
 /* One record descriptor, as allocateGraphicsSlot reads it. A list ends in a
  * descriptor whose type is 3. parent is a handle in the same list, or 0xFF
  * for a top-level record. mode 0 = visible and stopped, 1 = visible and
@@ -63,14 +79,14 @@ typedef struct UIRecord {
 typedef struct UIRecordDescriptor {
     /* 0x00 */ u16 type;                    // 3 = end of list
     /* 0x02 */ u16 elementIndex;
-    /* 0x04 */ u8 unk4[0x8];
+    /* 0x04 */ u8 pos[0x8];                 // the bytes of a Vec2f
     /* 0x0C */ u32 rgba;                    // 0xFFFFFFFF
     /* 0x10 */ u8 mode;
     /* 0x11 */ u8 layer;
     /* 0x12 */ s16 parent;                  // 0xFF = none
     /* 0x14 */ u8 tag;
-    /* 0x15 */ u8 unk15[0x7];
-    /* 0x1C */ u16 rate;                    // 1
+    /* 0x15 */ u8 worldScale[0x7];          // three bytes of padding, then the bytes of an f32
+    /* 0x1C */ u16 worldSpaceZPreset;       // UIRecord.worldSpace in the high byte, zPreset in the low
     /* 0x1E */ s16 anchorSub;
 } UIRecordDescriptor; // size 0x20
 
@@ -97,12 +113,12 @@ typedef struct TextureRecord {
     /* 0x1B */ u8 gxFormat;                 // GXTexFmt (8 = C4, 9 = C8, ...)
     /* 0x1C */ u16 tlutEntries;
     /* 0x1E */ u8 tlutFormat;
-    /* 0x1F */ u8 unk1F;
+    /* 0x1F */ u8 _1F;
 } TextureRecord; // size 0x20
 
 typedef struct TextureHeader {
     /* 0x00 */ u16 count;
-    /* 0x02 */ u16 unk2;
+    /* 0x02 */ u16 _02;
     /* 0x04 */ TextureRecord records[1];    // count of them (records[i] is at +0x20*i from the header)
 } TextureHeader;
 

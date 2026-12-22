@@ -7626,14 +7626,14 @@ s16 menuMessage_step(void) {
             waitMenuScript(MSG_OP_WAIT_TEXT_NO_BUTTON_0);
             break;
         case MSG_OP_WAIT_TYPING:
-            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].unk34 == 1) {
+            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].doneTyping == 1) {
                 SCRIPT->pc[0] = MSG_OP_WAIT_BUTTON;
             } else if ((g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_START) && SCRIPT->canCancel == 1) {
                 cancelMenuScript();
             }
             break;
         case MSG_OP_WAIT_TEXT_NO_BUTTON:
-            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].unk34 == 1) {
+            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].doneTyping == 1) {
                 SCRIPT->pc[0] = SCRIPT->savedOpcode;
                 SCRIPT->pc += 3;
             } else if ((g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_START) && SCRIPT->canCancel == 1) {
@@ -7641,7 +7641,7 @@ s16 menuMessage_step(void) {
             }
             break;
         case MSG_OP_WAIT_TEXT_NO_BUTTON_0:
-            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].unk34 == 1) {
+            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].doneTyping == 1) {
                 SCRIPT->pc[0] = SCRIPT->savedOpcode;
                 SCRIPT->pc += 2;
             } else if ((g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_START) && SCRIPT->canCancel == 1) {

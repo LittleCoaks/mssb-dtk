@@ -383,7 +383,7 @@ static u16 lbl_3_data_1B7D0[4] = { 0x177, 0x178, 0x179, 0x175 };
 // clang-format on
 
 static inline BOOL toyFieldRecordDone(UIRecord* rec) {
-    return rec->unk69[0] == 2 ? TRUE : FALSE;
+    return rec->animResult == 2 ? TRUE : FALSE;
 }
 
 static inline SND_VOICEID toyFieldPlayHazardSound(int idOffset, int fxOffset) {
@@ -573,7 +573,7 @@ void toyFieldHud_ballResultBannerInit(void) {
 void fn_3_ED6E0(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
 
-    if (animRelated[0x96] != 0 || OFFSCREEN_RECORD(scene, 0)->unk69[0] == 2 ||
+    if (animRelated[0x96] != 0 || OFFSCREEN_RECORD(scene, 0)->animResult == 2 ||
         g_GameLogic.gameStatus == GAME_STATUS_TRANSITION) {
         if (g_Minigame.toyField_runsScored != 0) {
             insertSceneTask(toyFieldHud_runsScoredBannerInit, 2);
@@ -642,7 +642,7 @@ void fn_3_ED2F4(void) {
         } else {
             OFFSCREEN_RECORD(scene, 0)->playMode = UI_PLAY_STOP;
         }
-        if (OFFSCREEN_RECORD(scene, 0)->unk69[0] != 2) {
+        if (OFFSCREEN_RECORD(scene, 0)->animResult != 2) {
             return;
         }
     }
@@ -661,7 +661,7 @@ void fn_3_ED2A8(void) {
 void fn_3_ED244(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
 
-    if (animRelated[0x96] != 0 || OFFSCREEN_RECORD(scene, 0)->unk69[0] == 2) {
+    if (animRelated[0x96] != 0 || OFFSCREEN_RECORD(scene, 0)->animResult == 2) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     }
@@ -686,7 +686,7 @@ void toyFieldHud_runsScoredBannerUpdate(void) {
     scene->_18++;
     if (animRelated[0x96] != 0 ||
         (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL && g_GameLogic.gameStatus != GAME_STATUS_AT_BAT) ||
-        OFFSCREEN_RECORD(scene, 0)->unk69[0] == 2) {
+        OFFSCREEN_RECORD(scene, 0)->animResult == 2) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
         g_Minigame._19CD = 3;
@@ -858,7 +858,7 @@ void fn_3_EC014(void) {
             scene->state = 1;
             break;
         case 1:
-            if (toyFieldRecordDone(OFFSCREEN_RECORD(scene, 0)) && OFFSCREEN_RECORD(scene, 12)->unk69[0] == 2) {
+            if (toyFieldRecordDone(OFFSCREEN_RECORD(scene, 0)) && OFFSCREEN_RECORD(scene, 12)->animResult == 2) {
                 i = 0;
                 do {
                     OFFSCREEN_RECORD_AT(scene, 1, i)->playMode = UI_PLAY_FORWARD;
@@ -949,7 +949,7 @@ void fn_3_EC014(void) {
             }
             break;
         case 4:
-            if (OFFSCREEN_RECORD(scene, 5)->unk69[0] == 2) {
+            if (OFFSCREEN_RECORD(scene, 5)->animResult == 2) {
                 scene->state = 5;
             }
             break;
@@ -1804,13 +1804,13 @@ void minigame_pointsTally(void) {
                         if (g_GameLogic._125 >= TRANSITION_CALCULATION_TYPE_5) {
                             scene->state = 7;
                         }
-                    } else if (OFFSCREEN_RECORD(scene, 2)->unk69[0] == 2) {
+                    } else if (OFFSCREEN_RECORD(scene, 2)->animResult == 2) {
                         scene->state = 5;
                     }
                     break;
                 case 2:
                     if (g_Minigame.toyField_turnNumber == 0) {
-                        if (OFFSCREEN_RECORD(scene, 2)->unk69[0] == 2) {
+                        if (OFFSCREEN_RECORD(scene, 2)->animResult == 2) {
                             scene->_22 = 0;
                             scene->state = 3;
                         }
