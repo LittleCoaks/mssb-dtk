@@ -551,7 +551,7 @@ void teamSelectionSetChemStars(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x00075B58 size:0x8C mapped:0x806B4BEC
-E(u8, BOOL) fn_2_75B58(MenuScene *scene, s32 channel) {
+E(u8, BOOL) css_chemistryStarsDone(MenuScene *scene, s32 channel) {
     s32 i;
     u8 count = Static_Stats_Tables.startingChemStars[channel];
     s32 hits = 0;

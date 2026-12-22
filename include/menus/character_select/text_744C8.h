@@ -20,7 +20,7 @@ void mainMenu_startButtonScene(void);
 s32 css_getVariantColor(E(s32, CHAR_ID) character);
 void css_setStatBar(MenuScene *scene, s32 channel, s32 rating, u8 bar);
 void css_showCharacterStats(MenuScene *scene, s32 port);
-E(u8, BOOL) fn_2_75B58(MenuScene *scene, s32 team);
+E(u8, BOOL) css_chemistryStarsDone(MenuScene *scene, s32 team);
 void teamSelectionSetChemStars(MenuScene *scene, s32 team);
 void fn_2_76098(void);
 void fn_2_7609C(s32 unused, u8 value, u8 state);
