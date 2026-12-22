@@ -835,15 +835,15 @@ void soundFxRelated(void) {
           g_Runners[3].fractionalBasesRan > 3.5f)) {
         playHit = FALSE;
         result = storedInningInfo.abResultTemporary;
-        if (result == 0x15 || result == 0x18 || result == 0x16) {
+        if (result == DETAILED_RESULT_GROUND_OUT || result == DETAILED_RESULT_GROUND_BALL_DOUBLE_PLAY || result == DETAILED_RESULT_GROUND_BALL_TRIPLE_PLAY) {
             playHit = TRUE;
         }
-        if (result == 0x12) {
+        if (result == DETAILED_RESULT_FLY_OUT) {
             if (g_Ball.ballZoneAwayFromHome <= 1 || foul_checkIfFoul(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z)) {
                 playHit = TRUE;
             }
         }
-        if (storedInningInfo.abResultTemporary == 0x13) {
+        if (storedInningInfo.abResultTemporary == DETAILED_RESULT_LINE_OUT) {
             if (g_Ball.ballZoneAwayFromHome <= 1 && g_Ball.Hit_HorizontalPower > 0xB4) {
                 playHit = TRUE;
             }

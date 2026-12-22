@@ -331,7 +331,7 @@ void scoutFlag_checkMissionSuccess(void) {
             } else {
                 scout->scoutResult = SCOUT_RESULT_PENDING;
             }
-        } else if (g_BallsStrikesOuts.howRunnerReachedBase == 1 || inning->batterResultBase >= 1) {
+        } else if (g_BallsStrikesOuts.howRunnerReachedBase == REACHED_BASE_ON_HIT || inning->batterResultBase >= 1) {
             if (storedInningInfo.playResultCode == PLAY_RESULT_CODE_NONE && storedInningInfo.runnersTargetedWhileBatterForceable <= 0) {
                 if (inning->tentativeBatterBase == 1) {
                     if (inning->rbisWaitingToBeAddedToScore == 1) {

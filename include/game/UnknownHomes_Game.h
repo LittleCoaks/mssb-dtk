@@ -2383,7 +2383,8 @@ typedef struct {
 // g_BallsStrikesOuts.howRunnerReachedBase
 typedef enum _REACHED_BASE {
     /* 0x0 */ REACHED_BASE_TBD,
-    /* 0x2 */ REACHED_BASE_ON_ERROR = 2,
+    /* 0x1 */ REACHED_BASE_ON_HIT,
+    /* 0x2 */ REACHED_BASE_ON_ERROR,
     /* 0x3 */ REACHED_BASE_FIELDERS_CHOICE_ERROR,
 } REACHED_BASE;
 
@@ -2406,6 +2407,54 @@ typedef enum _AT_BAT_RESULT {
     /* 0x0F */ AT_BAT_RESULT_DOUBLE_PLAY,
     /* 0x10 */ AT_BAT_RESULT_CAUGHT_FOUL,
 } AT_BAT_RESULT;
+
+// storedInningInfo.abResultFinal and abResultTemporary: the at-bat's result in more detail than
+// AT_BAT_RESULT, which is a separate set of codes.
+typedef enum _DETAILED_RESULT {
+    /* 0x00 */ DETAILED_RESULT_NONE,
+    /* 0x01 */ DETAILED_RESULT_GRAND_SLAM,
+    /* 0x02 */ DETAILED_RESULT_THREE_RUN_HOME_RUN,
+    /* 0x03 */ DETAILED_RESULT_TWO_RUN_HOME_RUN,
+    /* 0x04 */ DETAILED_RESULT_SOLO_HOME_RUN,
+    /* 0x05 */ DETAILED_RESULT_INSIDE_THE_PARK_HOME_RUN, // the ball stayed in the park and the batter scored
+    /* 0x06 */ DETAILED_RESULT_RBI_TRIPLE,
+    /* 0x07 */ DETAILED_RESULT_RBI_DOUBLE,
+    /* 0x08 */ DETAILED_RESULT_RBI_SINGLE,
+    /* 0x09 */ DETAILED_RESULT_RBI_INFIELD_SINGLE,
+    /* 0x0A */ DETAILED_RESULT_RBI_HIT_BASE_PENDING, // a hit; the base the batter earns is not settled yet
+    /* 0x0B */ DETAILED_RESULT_TRIPLE,
+    /* 0x0C */ DETAILED_RESULT_DOUBLE,
+    /* 0x0D */ DETAILED_RESULT_SINGLE,
+    /* 0x0E */ DETAILED_RESULT_INFIELD_SINGLE,
+    /* 0x0F */ DETAILED_RESULT_HIT_BASE_PENDING, // the same with no run in
+    /* 0x10 */ DETAILED_RESULT_FIELDERS_CHOICE_ERROR, // howRunnerReachedBase is REACHED_BASE_FIELDERS_CHOICE_ERROR
+    /* 0x11 */ DETAILED_RESULT_SAC_FLY,
+    /* 0x12 */ DETAILED_RESULT_FLY_OUT, // caught, launch angle above 0xA0 (14 degrees)
+    /* 0x13 */ DETAILED_RESULT_LINE_OUT, // caught, launch angle up to 0xA0
+    /* 0x14 */ DETAILED_RESULT_FORCE_OUT_AT_OTHER_BASE, // a runner was forced out, then the relay to first was too late
+    /* 0x15 */ DETAILED_RESULT_GROUND_OUT,
+    /* 0x16 */ DETAILED_RESULT_GROUND_BALL_TRIPLE_PLAY, // finished by the third or fourth fielder to hold the ball
+    /* 0x17 */ DETAILED_RESULT_TRIPLE_PLAY,
+    /* 0x18 */ DETAILED_RESULT_GROUND_BALL_DOUBLE_PLAY, // one out, then the relay to first for the second
+    /* 0x19 */ DETAILED_RESULT_DOUBLE_PLAY,
+    /* 0x1A */ DETAILED_RESULT_FLY_OUT_DOUBLE_PLAY, // caught, and a runner was put out before getting back to his base
+    /* 0x1B */ DETAILED_RESULT_UNUSED_1B, // never set
+    /* 0x1C */ DETAILED_RESULT_BUNT_SINGLE, // bases empty or two outs
+    /* 0x1D */ DETAILED_RESULT_BUNT_OUT, // bases empty or two outs
+    /* 0x1E */ DETAILED_RESULT_SQUEEZE_BUNT_SCORED,
+    /* 0x1F */ DETAILED_RESULT_SQUEEZE_BUNT_OUT_AT_HOME,
+    /* 0x20 */ DETAILED_RESULT_SQUEEZE_BUNT_CAUGHT,
+    /* 0x21 */ DETAILED_RESULT_BUNT_RUNNER_ADVANCED,
+    /* 0x22 */ DETAILED_RESULT_BUNT_RUNNER_NOT_ADVANCED, // the bunt was caught, or a runner was out
+    /* 0x24 */ DETAILED_RESULT_STRIKEOUT_SWINGING = 0x24,
+    /* 0x25 */ DETAILED_RESULT_STRIKEOUT_LOOKING,
+    /* 0x26 */ DETAILED_RESULT_STRIKEOUT_MISSED_BUNT,
+    /* 0x27 */ DETAILED_RESULT_STRIKEOUT_FOUL_BUNT,
+    /* 0x28 */ DETAILED_RESULT_UNUSED_28, // set for PICKOFF_STEAL_CODE_UNUSED_4, which never happens
+    /* 0x2A */ DETAILED_RESULT_WALK = 0x2A,
+    /* 0x2B */ DETAILED_RESULT_HIT_BY_PITCH,
+    /* 0x2C */ DETAILED_RESULT_FOUL, // also a foul bunt with fewer than two strikes
+} DETAILED_RESULT;
 
 // g_Pitcher.strikeOutOrWalk
 typedef enum _AT_BAT_END {
@@ -2455,10 +2504,10 @@ typedef struct _PlayCatchRecord {
 } PlayCatchRecord; // size: 0x3
 
 typedef struct _StoredInningInfo {
-    /* 0x00 */ s16 abResultFinal;
-    /* 0x02 */ s16 abResultTemporary;
+    /* 0x00 */ E(s16, DETAILED_RESULT) abResultFinal;
+    /* 0x02 */ E(s16, DETAILED_RESULT) abResultTemporary; // may still change while the play goes on
     /* 0x04 */ s16 situation; // sac fly / area of the field the ball went to
-    /* 0x06 */ s16 abResultFinalHistory[5]; // [0] = previous batter
+    /* 0x06 */ E(s16, DETAILED_RESULT) abResultFinalHistory[5]; // [0] = previous batter
     /* 0x10 */ PlayCatchRecord catches[5];
     /* 0x1F */ s8 fielderWithBallIndex;
     /* 0x20 */ s16 runnersTargetedWhileBatterForceable;

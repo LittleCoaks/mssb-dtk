@@ -2097,7 +2097,7 @@ void camera_markBigPlayFielder(void) {
 
 // .text:0x00014F24 size:0x44 mapped:0x80653FB8
 void fn_3_14F24(void) {
-    if (storedInningInfo.abResultTemporary >= 36 && storedInningInfo.abResultTemporary <= 38 && g_pCamera->_A9C == 0) {
+    if (storedInningInfo.abResultTemporary >= DETAILED_RESULT_STRIKEOUT_SWINGING && storedInningInfo.abResultTemporary <= DETAILED_RESULT_STRIKEOUT_MISSED_BUNT && g_pCamera->_A9C == 0) {
         g_pCamera->_A9C = g_Stats.playFrameCounter;
     }
 }
