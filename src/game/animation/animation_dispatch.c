@@ -1322,6 +1322,7 @@ void batterAnimations(void) {
             }
         }
 
+// Reached early after the late bunt start, which skips the two bunt checks above.
 tail:
         runnerForced = FALSE;
         for (i = 1; i < 4; i++) {
@@ -1380,6 +1381,7 @@ tail:
         }
     }
 
+// Without the jumps, everything after each of them would have to be nested in an else.
 done:
     obj->_273 = 1;
 }
@@ -2014,7 +2016,7 @@ void fielderAnimations_setAnimation(int fielderIdx) {
             AnimateCharacter(idx, CHARACTER_ANIM_MOVE_SLOWLY, 1, 1, 0, 0, slot->throwingHandedness, -1);
         }
     } else {
-        int a7;
+        int blendFrames;
 
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL && animId >= CHARACTER_ANIM_PITCHER_STANCE && animId < CHARACTER_ANIM_BATTER_STANCE) {
             return;
@@ -2043,14 +2045,15 @@ void fielderAnimations_setAnimation(int fielderIdx) {
         } else if (animId == CHARACTER_ANIM_CATCHER_STAND_UP) {
             AnimateCharacter(idx, anim, 1, 2, 1, 0, slot->throwingHandedness, -1);
         } else {
-            a7 = -1;
+            blendFrames = -1;
             if (animId == CHARACTER_ANIM_WINDUP || animId == CHARACTER_ANIM_WINDUP_CURVE || animId == CHARACTER_ANIM_PITCH_HOLD || animId == CHARACTER_ANIM_PITCH_HOLD_CURVE) {
-                a7 = 0;
+                blendFrames = 0;
             }
-            AnimateCharacter(idx, anim, 1, 1, 1, 0, slot->throwingHandedness, a7);
+            AnimateCharacter(idx, anim, 1, 1, 1, 0, slot->throwingHandedness, blendFrames);
         }
     }
 
+// The first matching case above chooses the animation and jumps here.
 done:
     if (slot->rootMotionActive != 0) {
         obj->pos.x = slot->pos.x;
@@ -2231,6 +2234,7 @@ BOOL animationsForFielding(int fielderIdx) {
         slot->catchHoldFrames = 0;
         setFielderRootMotion(fielderIdx, 0);
         return FALSE;
+    // Returning TRUE at the jump instead changes the code.
     playing:
         return TRUE;
     }
@@ -2435,6 +2439,7 @@ BOOL fielderBodyCheckAnimation(int fielderIdx) {
         } else {
             AnimateCharacter(idx, CHARACTER_ANIM_TAG, 0, 1, 0, bodyCheckAnimFrames[(s8)obj->charId][0], slot->throwingHandedness, -1);
             slot->tagAnimPlaying = 1;
+        // Repeating these two lines at the jump instead changes the code.
         started:
             setFielderRootMotion(fielderIdx, 0);
             return TRUE;

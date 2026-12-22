@@ -1505,14 +1505,14 @@ void sceneFx_initEffectFile(void) {
 
     if (lbl_803C6CF8.cancel.bytes[1] == 1) {
         processStadiumFileObjects(effectFileObjectTypes, 6, (u8*)g_SceneEffects.hudModel, out);
-        g_SceneEffects.texture = *(u32*)g_SceneEffects.hudModel;
+        g_SceneEffects.texture = ((u32*)g_SceneEffects.hudModel)[0];
         setEffectTexture((void*)g_SceneEffects.texture);
         fn_80035750(((void**)g_SceneEffects.hudModel)[1], ((void**)g_SceneEffects.hudModel)[2], 4);
         hugeAnimStruct.actorTables[4] = ActorObjectInitTable(1);
         animateBallRelated(hugeAnimStruct.actorTables[4], 0, 0, ((void**)g_SceneEffects.hudModel)[out[4]], 0, 0);
         resetShadowBlobs(stadiumFootprintsEnabled[g_d_GameSettings.StadiumID]);
         setShadowBlobColor(stadiumFootprintColors[g_d_GameSettings.StadiumID * 3], stadiumFootprintColors[g_d_GameSettings.StadiumID * 3 + 1], stadiumFootprintColors[g_d_GameSettings.StadiumID * 3 + 2]);
-        hud = *(u8**)((u8*)g_SceneEffects.hudModel + 0x18);
+        hud = ((u8**)g_SceneEffects.hudModel)[6];
         g_SceneEffects._3B1 = 1;
         for (i = 0; i < 13; i++) {
             actor = ANIM_OBJ(i);
@@ -1740,7 +1740,7 @@ void footprints_init(void) {
 
     resetShadowBlobs(stadiumFootprintsEnabled[g_d_GameSettings.StadiumID]);
     setShadowBlobColor(stadiumFootprintColors[g_d_GameSettings.StadiumID * 3], stadiumFootprintColors[g_d_GameSettings.StadiumID * 3 + 1], stadiumFootprintColors[g_d_GameSettings.StadiumID * 3 + 2]);
-    hud = *(u8**)((u8*)g_SceneEffects.hudModel + 0x18);
+    hud = ((u8**)g_SceneEffects.hudModel)[6];
     g_SceneEffects._3B1 = 1;
     for (i = 0; i < 13; i++) {
         actor = ANIM_OBJ(i);
@@ -1999,7 +1999,7 @@ void contactBurst_queueAtBall(void) {
 // .text:0x000BDF74 size:0x1CC mapped:0x806FD008
 void contactBurst_startAtBall(void) {
     ContactWordNode* node = (ContactWordNode*)currentDrawingItem;
-    f32* ball;
+    VecXYZ* ball;
     int i;
 
     if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
@@ -2007,10 +2007,10 @@ void contactBurst_startAtBall(void) {
     } else if (node->state != 0) {
         node->state--;
     } else {
-        ball = (f32*)((u8*)&g_Ball + 0x354);
-        node->pos.x = ball[0];
-        node->pos.y = -ball[1];
-        node->pos.z = ball[2];
+        ball = &g_Ball.physicsSubstruct.futureCoordsAndDist[0].pos;
+        node->pos.x = ball->x;
+        node->pos.y = -ball->y;
+        node->pos.z = ball->z;
         node->count = framesToSwitchCam[1] - 2;
         node->buf = &contactBurstBuffers[2];
         for (i = 0; i < 96; i++) {
@@ -2147,7 +2147,7 @@ void stadiumStar_installDrawHooks(void) {
 }
 
 // .text:0x000BD80C size:0xCC mapped:0x806FC8A0
-void stadiumStar_setTransforms(int arg) {
+void stadiumStar_setTransforms(int tick) {
     SceneStarMarker* star;
     int i;
 
@@ -2162,12 +2162,12 @@ void stadiumStar_setTransforms(int arg) {
                                hugeAnimStruct.lights[1], hugeAnimStruct.lights[2], hugeAnimStruct.lights[3]);
         }
     }
-    fn_800BD8C4(hugeAnimStruct.actorTables[4], arg);
+    fn_800BD8C4(hugeAnimStruct.actorTables[4], tick);
 }
 
 // .text:0x000BD7DC size:0x30 mapped:0x806FC870
-void stadiumStar_draw(int arg) {
-    drawActorObjectTable(hugeAnimStruct.actorTables[4], arg);
+void stadiumStar_draw(int group) {
+    drawActorObjectTable(hugeAnimStruct.actorTables[4], group);
 }
 
 // .text:0x000BD7D8 size:0x4 mapped:0x806FC86C
@@ -2278,11 +2278,11 @@ void captainStarEffect_stop(void) {
 }
 
 // .text:0x000BD434 size:0xBC mapped:0x806FC4C8
-void setSunLocation(int a, int b) {
+void setSunLocation(int stadiumID, int timeOfDay) {
     SunLayer* layer;
     int i;
 
-    g_SceneEffects.sunLayers = sunLayers[a + b * 7].layers;
+    g_SceneEffects.sunLayers = sunLayers[stadiumID + timeOfDay * 7].layers;
     g_SceneEffects.sunPeriod = 0x1518;
     g_SceneEffects.sunTick = 0;
     g_SceneEffects.sunFlareTilt = 0.3125f;
@@ -2589,25 +2589,25 @@ void footprints_update(void) {
 }
 
 // .text:0x000BC850 size:0x38 mapped:0x806FB91C
-void footprints_setSizeForCharacter(int arg, int index) {
-    setShadowBlobTexScale(arg, footprintSizes[index][0], footprintSizes[index][1]);
+void footprints_setSizeForCharacter(int blobIndex, int charId) {
+    setShadowBlobTexScale(blobIndex, footprintSizes[charId][0], footprintSizes[charId][1]);
 }
 
 // .text:0x000BC6D8 size:0x178 mapped:0x806FB76C
-void launchFirework(int a, int b, int index, int c) {
+void launchFirework(int from, int to, int pattern, int flash) {
     SceneFireSlot* slot = &fireworkParams;
     s32 savedWordC = slot->wordC;
     void* arg;
 
     fireworkSwirlParams.word0 = fireworkParams.word0 = ((s32*)&g_UNK_StadiumDetails)[1];
-    slot->wordC = (s32)((f32)savedWordC * ((f32)fireworkPatternSizes[index % 14] / 100000.0f));
-    arg = fireworkPatternColors[index] != NULL ? fireworkPatternColors[index] : &fireworkColors[fireworkColorSeed & 0xF];
-    fn_80028628(a, b, &fireworkParams, fireworkPatterns[index % 14], arg, &fireworkSwirlParams, c);
+    slot->wordC = (s32)((f32)savedWordC * ((f32)fireworkPatternSizes[pattern % 14] / 100000.0f));
+    arg = fireworkPatternColors[pattern] != NULL ? fireworkPatternColors[pattern] : &fireworkColors[fireworkColorSeed & 0xF];
+    fn_80028628(from, to, &fireworkParams, fireworkPatterns[pattern % 14], arg, &fireworkSwirlParams, flash);
     fireworkColorSeed += rand();
     slot->wordC = savedWordC;
-    if (index == 13) {
+    if (pattern == 13) {
         callSfx(0x2D9);
-    } else if (index >= 4 && index <= 7) {
+    } else if (pattern >= 4 && pattern <= 7) {
         callSfx(0x2D7);
     } else {
         callSfx(0x2D8);
@@ -2656,8 +2656,8 @@ void updateFootFlags(void) {
 }
 
 // .text:0x000BC274 size:0x68 mapped:0x806FB308
-BOOL isFootOnGround(AnimObject* actor, VecXYZ* a, VecXYZ* b) {
-    return (a->y - b->y) < (f32)footGroundedHeights[actor->charId] / 100000.0f;
+BOOL isFootOnGround(AnimObject* actor, VecXYZ* actorPos, VecXYZ* footPos) {
+    return (actorPos->y - footPos->y) < (f32)footGroundedHeights[actor->charId] / 100000.0f;
 }
 
 // .text:0x000BC25C size:0x18 mapped:0x806FB2F0

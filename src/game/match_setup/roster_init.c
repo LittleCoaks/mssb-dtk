@@ -445,17 +445,17 @@ void setInMemBatterConstants(int rosterID) {
     }
 
     if (g_d_GameSettings.minigamesEnabled) {
-        s8 bVar1;
+        s8 controlSlot;
         if (g_Minigame.battingHandedness[rosterID] & 1) {
             g_Batter.batterHand = 1;
         } else {
             g_Batter.batterHand = 0;
         }
 
-        bVar1 = g_Minigame.minigameControlStruct[0].characterIndex[rosterID];
+        controlSlot = g_Minigame.minigameControlStruct[0].characterIndex[rosterID];
 
-        if (g_Minigame.minigameControlStruct[0].battingHandedness[bVar1] != 0) {
-            g_Pitcher.aiLevel = aILevel[g_Minigame.minigameControlStruct[0].aIStrength[bVar1]];
+        if (g_Minigame.minigameControlStruct[0].battingHandedness[controlSlot] != 0) {
+            g_Pitcher.aiLevel = aILevel[g_Minigame.minigameControlStruct[0].aIStrength[controlSlot]];
         }
     }
 }

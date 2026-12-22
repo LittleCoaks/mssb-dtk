@@ -6,12 +6,12 @@
 void demo_checkForExit(void);
 int evaluateInningCondition(int inning);
 void scoreAllActiveRunners_Unused(void);
-void transitionToLiveBallWithoutContact(int arg0);
-void processScoreChanges(int arg0);
+void transitionToLiveBallWithoutContact(int isSteal);
+void processScoreChanges(int ignoreOuts);
 void loadRunnersThenStartPlay(void);
 void endOfMatch(void);
 void challenge_onGameEnd(void);
-void endOfGameCheck(int arg0);
+void endOfGameCheck(int afterRunScored);
 void inningImportanceAI(void);
 void switchHalfInning(void);
 void inningChange(void);

@@ -16,10 +16,10 @@ extern MatchFileDescriptor CommonUIFiles_inGame[0x3E];
 
 void QueueTextToDisplay(int arg0);
 void clearHudPopupQueue(void);
-void toyFieldCharacterFile_onLoaded(int arg0, int arg1, int arg2);
+void toyFieldCharacterFile_onLoaded(int file, int dest, int player);
 int updateToyFieldCharacterLoad(void);
 void loadToyFieldCharacterFiles(void);
-int reloadFieldModelsStep(int arg0);
+int reloadFieldModelsStep(int frame);
 void loadPracticeFiles(void);
 void loadMinigameFiles(void);
 void loadMatchFiles(void);

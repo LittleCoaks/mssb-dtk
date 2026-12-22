@@ -5,6 +5,8 @@
 // list. The names come from the game state that asks for each one. 0x00-0x3E face as the model does,
 // 0x3F-0x4A (pitcher) and 0x4B-0x68 (batter) are the ones AnimateCharacter marks as mound and plate
 // animations, 0x69-0x74 are for the menus and the end of a game.
+// Two numbers are tested but never requested, so they have no name: 0x0F, after which a fielder takes the
+// stand pose without blending, and 0x5D, where the batter shouts on the first frame as in a strikeout.
 typedef enum _CHARACTER_ANIM {
     CHARACTER_ANIM_FIELD_STANCE = 0x00, // fielder standing during a play; also after a knockout
     CHARACTER_ANIM_STAND_WITH_BALL = 0x01,

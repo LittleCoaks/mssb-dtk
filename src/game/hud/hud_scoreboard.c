@@ -1758,10 +1758,8 @@ void inGameEventBanner_update(void) {
             goto remove;
         }
     } else if (scene->phase == 2) {
-        if (REC(scene, 0)->unk69[0] == 2) {
-            goto remove;
-        }
-        if (g_GameLogic.hudElementLoadingInd != 0) {
+        if (REC(scene, 0)->unk69[0] == 2 ||
+            g_GameLogic.hudElementLoadingInd != 0) {
             goto remove;
         }
         if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL && g_GameLogic.gameStatus != GAME_STATUS_AT_BAT &&
@@ -1769,11 +1767,9 @@ void inGameEventBanner_update(void) {
             goto remove;
         }
     } else if (scene->phase == 1) {
-        if (g_GameLogic.hudElementLoadingInd != 0) {
-            goto remove;
-        }
-        if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL && g_GameLogic.gameStatus != GAME_STATUS_AT_BAT &&
-            g_GameLogic.gameStatus != GAME_STATUS_DEFAULT) {
+        if (g_GameLogic.hudElementLoadingInd != 0 ||
+            (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL && g_GameLogic.gameStatus != GAME_STATUS_AT_BAT &&
+            g_GameLogic.gameStatus != GAME_STATUS_DEFAULT)) {
             goto remove;
         }
     }
@@ -1804,6 +1800,7 @@ void inGameEventBanner_update(void) {
         }
     }
     return;
+// The exits above share this block. Moving the checks into an inline helper changes the code.
 remove:
     g_UnkSound_32718._07 = 0;
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -1891,10 +1888,8 @@ void drawDiamondMiniMap_ongoing(void) {
         goto remove;
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        if (g_Practice.tutorialState == 0) {
-            goto remove;
-        }
-        if (g_Practice.completionMenuActive != 0) {
+        if (g_Practice.tutorialState == 0 ||
+            g_Practice.completionMenuActive != 0) {
             goto remove;
         }
     }
@@ -2048,6 +2043,7 @@ void drawDiamondMiniMap_ongoing(void) {
         goto remove;
     }
     return;
+// The exits above share this block. Moving the checks into an inline helper changes the code.
 remove:
     g_MatchHudState[MATCH_HUD_MINI_MAP_SHOWN] = 0;
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -2361,6 +2357,7 @@ void scoutMissionProgress_update(void) {
         }
         return;
     }
+// The exits above share this block. Moving the checks into an inline helper changes the code.
 remove:
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();

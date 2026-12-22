@@ -54,6 +54,9 @@ typedef struct _ActorTransformActorList {
     /*0x06*/ u16 count;
     /*0x08*/ u8 _08[0x10];
     /*0x18*/ ActorTransformChild** children;
+    /*0x1C*/ u8 _1C[0x98 - 0x1C];
+    /*0x98*/ u8 drawFlags;
+    /*0x99*/ u8 _99;
 } ActorTransformActorList;
 
 typedef struct _ActorTransformModel {
@@ -237,12 +240,12 @@ void actorFx_drawOneShot(ActorTransformEntry* entry) {
     slot->f04 = entry->frame;
     fn_80024DB0((u8*)slot);
     fn_80024FA4((StadiumModel*)model, handle, (u8*)slot, -1);
-    ((u8*)model->root)[0x99] = 1;
+    model->root->_99 = 1;
     ACTSetAnimation((Actor*)model->root, model->animBank, NULL, model->sequenceNum, 0.0f, model->animTime);
     setActorAnimFrame(model->root, entry->frame);
     ACTSetSpeed((Actor*)model->root, 1.0f);
     fn_800BDA24(model);
-    ((u8*)model->root)[0x98] = 0xFF;
+    model->root->drawFlags = 0xFF;
     sknRelated(model, mtx);
 }
 
@@ -341,7 +344,7 @@ void actorFx_drawLoop(ActorTransformEntry* entry) {
         fn_80024FA4((StadiumModel*)model, handles[i], (u8*)slots[i], -1);
     }
 
-    ((u8*)model->root)[0x99] = 1;
+    model->root->_99 = 1;
     ACTSetAnimation((Actor*)model->root, model->animBank, NULL, model->sequenceNum, 0.0f, model->animTime);
     setActorAnimFrame(model->root, entry->frame + 15);
     ACTSetSpeed((Actor*)model->root, 1.0f);
@@ -364,6 +367,6 @@ void actorFx_drawLoop(ActorTransformEntry* entry) {
         }
     }
 
-    ((u8*)model->root)[0x98] = 0xFF;
+    model->root->drawFlags = 0xFF;
     sknRelated(model, mtx);
 }

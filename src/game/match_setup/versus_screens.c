@@ -4,6 +4,7 @@
 #include "game/challenge/scout_state.h"
 #include "game/challenge/star_mission_data.h"
 #include "game/hud/match_hud_state.h"
+#include "main/file/dvd_cancel.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_versus_screens
 #include "header_rep_data.h"
 
@@ -48,7 +49,6 @@ extern void replaceGameStructs_postReplay(int arg);
 extern u32 playCharacterSound(int charID, int soundCode);
 extern BOOL decideScoutFlagMission(void);
 
-extern s8 lbl_803C6CF8[0x708];
 extern u8 lbl_8037169C[0x1C];
 extern s16 celebrationVoiceFrames[][4];
 
@@ -441,7 +441,7 @@ void postReplayBatterCelebration(void) {
 
     switch (g_GameLogic._125) {
     case 0:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
             *(s16 *)((u8 *)g_pCamera + 0xAAA) = 1;
             *(s16 *)((u8 *)g_pCamera + 0xAAE) = 2;
             insertSceneTask(whiteScreen_hold, 6);
@@ -514,7 +514,7 @@ void homeRunEnd(void) {
 
     switch (g_GameLogic._125) {
     case 0:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             g_GameLogic._125 = 1;
             g_GameLogic.framesInGameStatus_copy = 0;
@@ -576,7 +576,7 @@ void homeRunTrot(void) {
 
     switch (g_GameLogic._125) {
     case 0:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
             *(s16 *)((u8 *)g_pCamera + 0xAAA) = 1;
             *(s16 *)((u8 *)g_pCamera + 0xAAE) = 2;
             insertSceneTask(whiteScreen_hold, 6);
@@ -656,7 +656,7 @@ void starChanceVsScreen(void) {
 
     switch (g_GameLogic._125) {
     case 0:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
             if (g_GameLogic.playOverInd == 0 && chooseVsScreenSituation() == 0) {
                 g_pCutsceneState->active = FALSE;
                 changeScene(SCENE_TRANSITION_FADE_IN, 6);
@@ -721,7 +721,7 @@ void fn_3_230D4(void) {
 
     switch (g_GameLogic._125) {
     case 0:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             vsScreen_finish();
             camScript_stop();
@@ -769,7 +769,7 @@ void championshipScreen(void) {
 
     switch (g_GameLogic._125) {
     case 0:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
             minigameWinnerStars_stop();
             g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
             g_GameLogic._125 = 1;

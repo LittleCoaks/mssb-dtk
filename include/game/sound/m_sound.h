@@ -4,7 +4,35 @@
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
 
-BOOL addToCircularBuffer(u8 arg1, u8 arg2, u8 arg3);
+// What soundControl plays, by the moment that asks for it. Up to 0x12 they index crowdSequenceTable.
+typedef enum MUSIC_TRACK {
+    MUSIC_TRACK_NONE = -1,
+    MUSIC_TRACK_GAME_START = 0, // also the home run in practice
+    MUSIC_TRACK_GAME_END = 1,
+    MUSIC_TRACK_INNING_CHANGE = 2,
+    MUSIC_TRACK_HOME_RUN = 3,
+    MUSIC_TRACK_CUTSCENE = 4,
+    MUSIC_TRACK_MINIGAME_WON = 5,
+    MUSIC_TRACK_MINIGAME_START = 6,
+    MUSIC_TRACK_MINIGAME_LOST = 7,
+    MUSIC_TRACK_STAR_CHANCE_CUTSCENE = 8, // camera script event 0x60 on the versus screen
+    MUSIC_TRACK_SCOUT_MISSION_VS = 9,
+    MUSIC_TRACK_SCOUT_MISSION_WON = 0xA,
+    MUSIC_TRACK_SCOUT_MISSION_FAILED = 0xB,
+    MUSIC_TRACK_CHALLENGE_MINIGAME_WON = 0xC,
+    MUSIC_TRACK_CHALLENGE_MINIGAME_LOST = 0xD,
+    MUSIC_TRACK_NEW_RECORD_FIRST_PLACE = 0xE,
+    MUSIC_TRACK_NEW_RECORD = 0xF,
+    MUSIC_TRACK_STAR_CHANCE_VS = 0x10,
+    MUSIC_TRACK_BATTER_CELEBRATION = 0x11,
+    MUSIC_TRACK_SCOUT_MISSION_AT_BAT = 0x12,
+    MUSIC_TRACK_STAR_DASH_STAR_HELD = 0x13, // sound effect 0x2ED while a player holds the star
+    MUSIC_TRACK_STADIUM = 0x15, // streamed
+    MUSIC_TRACK_REPLAY = 0x16, // streamed
+    MUSIC_TRACK_HOME_RUN_END = 0x17 // streamed
+} MUSIC_TRACK;
+
+BOOL addToCircularBuffer(u8 command, u8 streamId, u8 volume);
 void sound_startReplayQueue(void);
 void setStadiumSoundReverb(int stadiumID);
 void sound_getCameraListenerVectors(Vec* pos, Vec* dir, Vec* lookDir);
@@ -14,13 +42,13 @@ void updateAndRemoveStadiumEmitter(int emitterID);
 void sound_updateListener(struct SND_FVECTOR* pos, struct SND_FVECTOR* dir, struct SND_FVECTOR* heading);
 void sound_addListener(struct SND_FVECTOR* pos);
 void updateOrRemoveEmitter(int emitterID, Vec* pos, Vec* vel);
-int initializeStadiumObjectEmitter(int soundId, Vec* pos, Vec* vel, int arg);
+int initializeStadiumObjectEmitter(int soundId, Vec* pos, Vec* vel, int emitterType);
 void sound_removeEmittersAndListener(void);
 void initializeSoundEmitters(void);
 void transitionToReplay(void);
-void queueSceneMusic(int arg0);
-BOOL fadeInMusicStep(u32 arg1, u8 arg2);
-BOOL fadeOutMusicStep(u32 arg1, u8 arg2);
+void queueSceneMusic(int volume);
+BOOL fadeInMusicStep(u32 framesLeft, u8 volume);
+BOOL fadeOutMusicStep(u32 framesLeft, u8 targetVolume);
 void makeSoundOfBallBouncing(void);
 void handleGameSound(void);
 void sound_updateFrame(void);

@@ -14,7 +14,7 @@ BOOL isSkipButtonPressedForPlayer(int player, int inputKind, int mask) {
         for (i = 0; i < 4; i++) {
             if (g_Minigame.minigameControlStruct[0].battingHandedness[i] == 0 &&
                 g_Minigame.minigameControlStruct[0].characterIndex[i] == player) {
-                goto pressCheck;
+                goto pressCheck; // neither a break and test nor an inline helper gives the same code
             }
         }
         return 0;

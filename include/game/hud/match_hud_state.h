@@ -76,4 +76,7 @@ typedef enum _HUD_BANNER {
 
 extern u8 g_MatchHudState[0x124];
 
+// The entries marked s16 above.
+#define MATCH_HUD_S16(index) (*(s16*)&g_MatchHudState[index])
+
 #endif // !__GAME_HUD_MATCH_HUD_STATE_H_

@@ -133,13 +133,13 @@ void soundBank_unloadMinigamePlayers(void) {
 }
 
 // .text:0x00090C14 size:0x9C
-BOOL soundBank_loadCharacterStep(int arg) {
+BOOL soundBank_loadCharacterStep(int charID) {
     DrawingSceneStruct *cur = currentDrawingItem;
     s32 id;
 
     if (sound_crowd_EffectsStruct._2C == 0) {
-        sound_crowd_EffectsStruct._2D = arg;
-        id = findCharacterID(arg);
+        sound_crowd_EffectsStruct._2D = charID;
+        id = findCharacterID(charID);
         cur->state = 0;
         startAudioFileLoaderTask((u8)(id + 5), soundBank_pushCharacterGroup);
         sound_crowd_EffectsStruct._2C++;

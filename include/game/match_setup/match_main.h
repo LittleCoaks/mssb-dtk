@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 
 void resetCount(void);
-void configureTeamsForGame_Unused(int arg0, int arg1, int arg2, int arg3);
+void configureTeamsForGame_Unused(int battingTeamIsHome, int homeTeamInd, int team0, int team1);
 void SetGameStatus(int status);
 void exitToMenuControl(void);
 void initGameState(void);

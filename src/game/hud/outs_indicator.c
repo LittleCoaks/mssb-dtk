@@ -75,7 +75,7 @@ void outsIndicator_update(void) {
         s32 total;
         s32 i;
 
-        *(u16 *)((u8 *)cur + 0x18) += 1;
+        ((OutIndicatorScene*)cur)->frameCount += 1;
         total = g_BallsStrikesOuts.outs;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             total = g_Minigame.toyField_maxOuts - g_Minigame.toyField_outsRemaining;
@@ -83,14 +83,14 @@ void outsIndicator_update(void) {
         for (i = 0; i < 2; i++) {
             s32 state = 3;
 
-            if (*(u16 *)((u8 *)cur + 0x1C) != total) {
+            if (((OutIndicatorScene*)cur)->shownOuts != total) {
                 if (total >= i + 1) {
                     state = 2;
                 }
                 setIndicatorSlotState(cur, i + 1, i + 1, 0x107, state);
             }
         }
-        *(u16 *)((u8 *)cur + 0x1C) = total;
+        ((OutIndicatorScene*)cur)->shownOuts = total;
     }
 }
 
@@ -105,12 +105,12 @@ void outsIndicator_setLamps(DrawingSceneStruct *node) {
     for (i = 0; i < 2; i++) {
         s32 state = 3;
 
-        if (*(u16 *)((u8 *)node + 0x1C) != total) {
+        if (((OutIndicatorScene*)node)->shownOuts != total) {
             if (total >= i + 1) {
                 state = 2;
             }
             setIndicatorSlotState(node, i + 1, i + 1, 0x107, state);
         }
     }
-    *(u16 *)((u8 *)node + 0x1C) = total;
+    ((OutIndicatorScene*)node)->shownOuts = total;
 }

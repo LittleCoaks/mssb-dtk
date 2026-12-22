@@ -610,6 +610,7 @@ void draw_ongoingStarGuageHud(void) {
     }
     return;
 
+// The exits above share this block. Moving the checks into an inline helper changes the code.
 remove:
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
@@ -673,10 +674,8 @@ void minigameGaugeHud_update(void) {
         goto remove;
     }
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
-        if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_MINIGAME_POSTGAME) {
-            goto remove;
-        }
-        if (g_Minigame.pauseInd != 0 && (pauseControl.state == 7 || pauseControl.state == 0xd)) {
+        if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_MINIGAME_POSTGAME ||
+            (g_Minigame.pauseInd != 0 && (pauseControl.state == MINIGAME_PAUSE_STATE_CHARACTER_SELECT || pauseControl.state == MINIGAME_PAUSE_STATE_RETRY))) {
             goto remove;
         }
     } else if (g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] == 0) {
@@ -741,6 +740,7 @@ void minigameGaugeHud_update(void) {
     }
     return;
 
+// The exits above share this block. Moving the checks into an inline helper changes the code.
 remove:
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();

@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #include "game/match_setup/match_loading.h"
 #include "game/hud/match_hud_state.h"
+#include "main/file/dvd_cancel.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchLoading
 #include "header_rep_data.h"
 #include "game/match_setup/loading_state.h"
@@ -26,7 +27,6 @@ extern struct {
 } g_UnkSimulation_31AC0;
 
 extern u8 lbl_8037169C[0x1C];
-extern s8 lbl_803C6CF8[0x708];
 extern u8 g_SceneEffects[0x480];
 extern u8 audioFileDescriptors[0x39C];
 extern MatchFileDescriptor CharacterFiles[];
@@ -243,7 +243,7 @@ void loadMatchFiles(void) {
         g_UnkSimulation_31AC0.step++;
         break;
     case 18:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
             sound_relocateSoundTables();
             g_UnkSimulation_31AC0.step++;
         }
@@ -283,7 +283,7 @@ void loadMinigameFiles(void) {
         g_UnkSimulation_31AC0.step++;
         break;
     case 4:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
             sound_relocateSoundTables();
             g_UnkSimulation_31AC0.step++;
         }
@@ -319,7 +319,7 @@ void loadMinigameFiles(void) {
         g_UnkSimulation_31AC0.step++;
         break;
     case 11:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
             someAllocFunction();
             g_UnkSimulation_31AC0.step++;
         }
@@ -329,7 +329,7 @@ void loadMinigameFiles(void) {
         g_UnkSimulation_31AC0.step++;
         break;
     case 13:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_MATCH]);
             g_UnkSimulation_31AC0.step++;
         }
@@ -420,7 +420,7 @@ void loadPracticeFiles(void) {
         g_UnkSimulation_31AC0.step++;
         break;
     case 10:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
             sound_relocateSoundTables();
             sound_crowd_EffectsStruct._2C = 0;
             g_UnkSimulation_31AC0.step++;
@@ -455,7 +455,7 @@ void loadPracticeFiles(void) {
         g_UnkSimulation_31AC0.step++;
         break;
     case 16:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
             someAllocFunction();
             g_UnkSimulation_31AC0.step++;
         }
@@ -467,13 +467,13 @@ void loadPracticeFiles(void) {
 }
 
 // .text:0x00059BCC size:0x60 mapped:0x80698C60
-int reloadFieldModelsStep(int arg0) {
+int reloadFieldModelsStep(int frame) {
     DrawingSceneStruct* item = currentDrawingItem;
 
-    if (arg0 < 1) {
+    if (frame < 1) {
         return 0;
     }
-    if (arg0 == 1) {
+    if (frame == 1) {
         fn_8001AAA4();
     }
     if (item->state != 0) {
@@ -504,8 +504,8 @@ int updateToyFieldCharacterLoad(void) {
 }
 
 // .text:0x00059AC0 size:0x24 mapped:0x80698B54
-void toyFieldCharacterFile_onLoaded(int arg0, int arg1, int arg2) {
-    fn_80017D28(arg2);
+void toyFieldCharacterFile_onLoaded(int file, int dest, int player) {
+    fn_80017D28(player);
 }
 
 // .text:0x00059A90 size:0x30 mapped:0x80698B24

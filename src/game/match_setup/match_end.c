@@ -425,7 +425,7 @@ void endGame_resetSaveStage(void) {
 }
 
 // .text:0x0005B220 size:0x148 mapped:0x8069A2B4
-int endGame_memoryCardSaveStep(int arg0) {
+int endGame_memoryCardSaveStep(int caller) {
     if (g_GameLogic.frames_memoryCardWriteOnMVP < 0x7FFE) {
         g_GameLogic.frames_memoryCardWriteOnMVP++;
     } else {
@@ -433,7 +433,7 @@ int endGame_memoryCardSaveStep(int arg0) {
     }
     switch (g_GameLogic.endGameStage) {
     case 0:
-        if (arg0 == 1 && g_Minigame.grandPrixInd == 0 && g_Minigame.difficultyUnlockedInd == 0 && g_Minigame.grandPrixUnlockedInd == 0 &&
+        if (caller == 1 && g_Minigame.grandPrixInd == 0 && g_Minigame.difficultyUnlockedInd == 0 && g_Minigame.grandPrixUnlockedInd == 0 &&
             g_Minigame.newRecordRank == 0) {
             return 1;
         }

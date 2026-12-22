@@ -157,28 +157,28 @@ void pauseSubPanel_update(void) {
     } else if (scene->state == 1) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             if (g_Practice.pauseMenuActive != 0) {
-                if (pauseControl.state == 4) {
+                if (pauseControl.state == PRACTICE_PAUSE_STATE_START_RESUME) {
                     scene->state = 2;
                 }
             } else {
                 goto remove;
             }
         } else if (g_d_GameSettings.minigamesEnabled) {
-            if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED && pauseControl.state == 4) {
+            if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED && pauseControl.state == MINIGAME_PAUSE_STATE_START_RESUME) {
                 scene->state = 2;
             }
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-                if (pauseControl.state == 4) {
+                if (pauseControl.state == MINIGAME_PAUSE_STATE_START_RESUME) {
                     scene->state = 2;
                 }
-                if (pauseControl.state == 7 || pauseControl.state == 0xD) {
+                if (pauseControl.state == MINIGAME_PAUSE_STATE_CHARACTER_SELECT || pauseControl.state == MINIGAME_PAUSE_STATE_RETRY) {
                     goto remove;
                 }
                 return;
             }
         } else {
             if (pauseControl.screen == PAUSE_SCREEN_FIELDING_MENU || pauseControl.screen == PAUSE_SCREEN_BATTING_MENU) {
-                if (pauseControl.state == 4) {
+                if (pauseControl.state == PAUSE_MENU_STATE_RESUME) {
                     goto remove;
                 }
             }
@@ -193,6 +193,7 @@ void pauseSubPanel_update(void) {
         }
     }
     return;
+// The exits above share this block. Moving the checks into an inline helper changes the code.
 remove:
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
@@ -264,27 +265,27 @@ void pauseOptionList_update(void) {
         goto remove;
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-        if (pauseControl.state == 8) {
+        if (pauseControl.state == MINIGAME_PAUSE_STATE_QUIT_PROMPT) {
             dir = 1;
-        } else if (pauseControl.state == 9) {
+        } else if (pauseControl.state == MINIGAME_PAUSE_STATE_QUIT) {
             dir = 2;
         }
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        if (pauseControl.state == 9) {
+        if (pauseControl.state == TOY_FIELD_PAUSE_STATE_QUIT_PROMPT) {
             dir = 1;
-        } else if (pauseControl.state == 0xA) {
+        } else if (pauseControl.state == TOY_FIELD_PAUSE_STATE_QUIT) {
             dir = 2;
         }
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        if (pauseControl.state == 0xC) {
+        if (pauseControl.state == PRACTICE_PAUSE_STATE_QUIT_PROMPT) {
             dir = 1;
-        } else if (pauseControl.state == 0xD) {
+        } else if (pauseControl.state == PRACTICE_PAUSE_STATE_QUIT) {
             dir = 2;
         }
     } else {
-        if (pauseControl.state == 7) {
+        if (pauseControl.state == PAUSE_MENU_STATE_QUIT_PROMPT) {
             dir = 1;
-        } else if (pauseControl.state == 8) {
+        } else if (pauseControl.state == PAUSE_MENU_STATE_QUIT) {
             dir = 2;
         }
     }
@@ -369,6 +370,7 @@ void pauseOptionList_update(void) {
         insertSceneTask(fn_8004D0F0, 2);
     }
     return;
+// The exits above share this block. Moving the checks into an inline helper changes the code.
 remove:
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
@@ -396,7 +398,7 @@ void pausePageIndicator_update(void) {
     int done;
     u8 state;
 
-    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || (state = pauseControl.state) == 6) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || (state = pauseControl.state) == PAUSE_HELP_STATE_DONE) {
         goto remove;
     }
     if (inningSetting.starSkillsSetting == 0 && g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
@@ -431,7 +433,7 @@ void pausePageIndicator_update(void) {
     } else if (scene->state == 2) {
         g_MatchHudState[MATCH_HUD_PAGE_INDICATOR_BUSY] = 0;
         if ((g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && pauseControl.practiceHelpState == 6) ||
-            (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE && state == 5)) {
+            (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE && state == PAUSE_HELP_STATE_LEAVE)) {
             REC(scene, 0)->playMode = UI_PLAY_FORWARD;
             scene->alpha = 0;
             scene->state = 4;
@@ -462,6 +464,7 @@ void pausePageIndicator_update(void) {
         }
     }
     return;
+// The exits above share this block. Moving the checks into an inline helper changes the code.
 remove:
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
@@ -538,8 +541,8 @@ void pauseControlsMenu_update(void) {
 
     u8 state;
 
-    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && (state = pauseControl.state) != 6) {
-        if (pauseControl.state == 4) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && (state = pauseControl.state) != PAUSE_CONTROLS_STATE_DONE) {
+        if (pauseControl.state == PAUSE_CONTROLS_STATE_START_LEAVE) {
             REC(scene, 0)->playMode = UI_PLAY_BACKWARD;
             REC(scene, 2)->playMode = UI_PLAY_BACKWARD;
             menuNumber[0x26] = 1;

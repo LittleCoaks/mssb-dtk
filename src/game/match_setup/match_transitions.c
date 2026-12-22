@@ -5,6 +5,8 @@
 #include "game/hud/match_hud_state.h"
 #include "static/UnknownHomes_Static.h"
 #include "HugeAnimStruct.h"
+#include "game/animation/anim_object.h"
+#include "main/model/File_0x800bdd74.h"
 
 extern u8 constantList[0x1C];
 extern BOOL practice_loadAllGraphics(int team);
@@ -12,7 +14,7 @@ extern void fn_8001196C(void);
 extern void fn_80011A60(void);
 extern void fn_80011BE4(int arg0);
 extern void fn_800BDE8C(int arg0);
-extern void* getAnimObjectActor(void* obj);
+extern ActorObjectEntry* getAnimObjectActor(void* obj);
 extern int fn_80016344(int a, int b, int c, int d);
 extern int fn_8001500C(int team, int idx, int slot);
 
@@ -53,7 +55,7 @@ BOOL loadRunnerActors(void) {
 
     if (g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] == 0) {
         HUGE_ANIM_FLAG(0x2D7A) = 0;
-        HUGE_ANIM_FLAG(0x2D77) = 0;
+        hugeAnimStruct.loadState = 0;
         g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 1;
     }
 
@@ -70,9 +72,9 @@ BOOL loadRunnerActors(void) {
     mode = g_d_GameSettings.GameModeSelected;
 
     if (mode == GAME_TYPE_EXHIBITION_GAME || mode == GAME_TYPE_DEMO || mode == GAME_TYPE_CHALLENGE || (mode == GAME_TYPE_PRACTICE && g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_FIELDING)) {
-        *(s16*)&g_MatchHudState[MATCH_HUD_LOAD_BATTER_CHAR] = g_Runners[0].charID;
+        MATCH_HUD_S16(MATCH_HUD_LOAD_BATTER_CHAR) = g_Runners[0].charID;
     } else if (mode == GAME_TYPE_PRACTICE && g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING) {
-        *(s16*)&g_MatchHudState[MATCH_HUD_LOAD_BATTER_CHAR] = constantList[g_Practice.rosterID];
+        MATCH_HUD_S16(MATCH_HUD_LOAD_BATTER_CHAR) = constantList[g_Practice.rosterID];
     }
 
     if (mode == GAME_TYPE_EXHIBITION_GAME || mode == GAME_TYPE_DEMO || mode == GAME_TYPE_CHALLENGE || (mode == GAME_TYPE_PRACTICE && g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_FIELDING)) {
@@ -81,10 +83,10 @@ BOOL loadRunnerActors(void) {
         if (next > 9) {
             next = 1;
         }
-        *(s16*)&g_MatchHudState[MATCH_HUD_LOAD_NEXT_BATTER_CHAR] = inMemRoster[g_GameLogic.teamBatting][g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][next][0]].stats.CharID;
+        MATCH_HUD_S16(MATCH_HUD_LOAD_NEXT_BATTER_CHAR) = inMemRoster[g_GameLogic.teamBatting][g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][next][0]].stats.CharID;
     } else if (mode == GAME_TYPE_PRACTICE && g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING) {
         cur = g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam];
-        *(s16*)&g_MatchHudState[MATCH_HUD_LOAD_NEXT_BATTER_CHAR] = inMemRoster[g_GameLogic.teamBatting][g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][cur][0]].stats.CharID;
+        MATCH_HUD_S16(MATCH_HUD_LOAD_NEXT_BATTER_CHAR) = inMemRoster[g_GameLogic.teamBatting][g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][cur][0]].stats.CharID;
     }
 
     if (mode == GAME_TYPE_EXHIBITION_GAME || mode == GAME_TYPE_CHALLENGE || mode == GAME_TYPE_DEMO) {
@@ -93,7 +95,7 @@ BOOL loadRunnerActors(void) {
         if (next > 9) {
             next = 1;
         }
-        *(s16*)&g_MatchHudState[MATCH_HUD_LOAD_NEXT_BATTER_CHAR_2] = inMemRoster[g_GameLogic.teamBatting][g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][next][0]].stats.CharID;
+        MATCH_HUD_S16(MATCH_HUD_LOAD_NEXT_BATTER_CHAR_2) = inMemRoster[g_GameLogic.teamBatting][g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][next][0]].stats.CharID;
     }
     return TRUE;
 }
@@ -137,11 +139,11 @@ void releaseRunnerActors(void) {
 
 // .text:0x0006B674 size:0x1FC
 void animateShadows_nonBall(void) {
-    u8* obj;
+    AnimObject* obj;
     int i;
     BOOL shadowOn;
-    u8* state;
-    u8* actor;
+    ActorObjectEntry* entry;
+    Actor* actor;
 
     if (g_d_GameSettings.minigamesEnabled == 0 || g_Minigame.GameMode_MiniGame == MINI_GAME_ID_NONE) {
         if (g_GameLogic.sceneID == SCENE_ID_AT_BAT) {
@@ -165,12 +167,12 @@ void animateShadows_nonBall(void) {
     }
 
     for (i = 0; i < 13; i++) {
-        obj = (u8*)hugeAnimStruct.objects[i];
+        obj = hugeAnimStruct.objects[i];
         if (obj == NULL) {
             continue;
         }
-        state = getAnimObjectActor(obj);
-        if (*(void**)state == NULL) {
+        entry = getAnimObjectActor(obj);
+        if (entry->actor == NULL) {
             continue;
         }
 
@@ -183,7 +185,7 @@ void animateShadows_nonBall(void) {
                 }
             }
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_GameLogic.sceneID == SCENE_ID_AT_BAT &&
-                ((s8)((u8*)&g_Minigame)[0x18F8 + i]) >= 1) {
+                (s8)g_Minigame.minigameFielderIndex[i] >= 1) {
                 shadowOn = FALSE;
             }
         } else {
@@ -192,15 +194,15 @@ void animateShadows_nonBall(void) {
                 shadowOn = FALSE;
             }
         }
-        if (obj[0x25D] == 2) {
+        if (obj->displayState == 2) {
             shadowOn = FALSE;
         }
 
-        actor = *(u8**)getAnimObjectActor(obj);
+        actor = getAnimObjectActor(obj)->actor;
         if (shadowOn) {
-            actor[0x98] |= 4;
+            actor->unk98 |= 4;
         } else {
-            actor[0x98] &= 0xFB;
+            actor->unk98 &= 0xFB;
         }
     }
 }
@@ -209,7 +211,7 @@ void animateShadows_nonBall(void) {
 BOOL loadMVPCharacter(void) {
     switch (g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP]) {
     case 0:
-        HUGE_ANIM_FLAG(0x2D77) = 0;
+        hugeAnimStruct.loadState = 0;
         sound_crowd_EffectsStruct._2C = 0;
         g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP]++;
         break;
@@ -228,15 +230,15 @@ BOOL championshipScreen_loadCaptain(void) {
 
     if (g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] == 0) {
         fn_80011A60();
-        HUGE_ANIM_FLAG(0x2D77) = 0;
+        hugeAnimStruct.loadState = 0;
         g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 1;
     }
 
     if (fn_80016344(Static_Stats_Tables.captainSelectedID[g_d_GameSettings.humanTeamNumber], 12, 1,
                     Static_Stats_Tables.capLocationInOrder[g_d_GameSettings.humanTeamNumber]) != 0) {
         for (i = 0; i < 9; i++) {
-            u8* obj = (u8*)hugeAnimStruct.objects[i];
-            if ((s8)obj[0x252] == Static_Stats_Tables.captainSelectedID[g_d_GameSettings.humanTeamNumber]) {
+            AnimObject* obj = hugeAnimStruct.objects[i];
+            if (obj->charId == Static_Stats_Tables.captainSelectedID[g_d_GameSettings.humanTeamNumber]) {
                 hugeAnimStruct.objects[i] = hugeAnimStruct.pool[12];
                 hugeAnimStruct.objects[12] = NULL;
                 break;

@@ -87,7 +87,7 @@ void gameSimulationFunction(void) {
         } else {
             g_UnkSimulation_31AC0._06--;
             highLevelSimulationFlag[0] = 1;
-            goto graphics;
+            goto graphics; // an inline helper for this countdown changes the code
         }
     }
     if (g_GameLogic.PauseSimulationFrameCount != 0) {
@@ -403,14 +403,14 @@ void SetGameStatus(int status) {
 }
 
 // .text:0x0005A6A0 size:0x34 mapped:0x80699734
-void configureTeamsForGame_Unused(int arg0, int arg1, int arg2, int arg3) {
-    g_GameLogic.homeTeamBattingInd_fieldingTeam = arg0;
-    g_GameLogic.awayTeamBattingInd_battingTeam = arg0 ^ 1;
-    g_GameLogic.homeTeamInd = arg1;
-    g_GameLogic.teamBatting = arg1 ^ arg0;
+void configureTeamsForGame_Unused(int battingTeamIsHome, int homeTeamInd, int team0, int team1) {
+    g_GameLogic.homeTeamBattingInd_fieldingTeam = battingTeamIsHome;
+    g_GameLogic.awayTeamBattingInd_battingTeam = battingTeamIsHome ^ 1;
+    g_GameLogic.homeTeamInd = homeTeamInd;
+    g_GameLogic.teamBatting = homeTeamInd ^ battingTeamIsHome;
     g_GameLogic.teamFielding = g_GameLogic.teamBatting ^ 1;
-    g_GameLogic._1C[0] = arg2;
-    g_GameLogic._1C[1] = arg3;
+    g_GameLogic._1C[0] = team0;
+    g_GameLogic._1C[1] = team1;
 }
 
 // .text:0x0005A684 size:0x1C mapped:0x80699718
