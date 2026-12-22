@@ -16,6 +16,13 @@
 // (docs/splits.md, 2026-11-21): the former effects/hand_foot_effects.c, File_0x8004ac00.c
 // and File_0x8004ad54.c plus takeDryBonesHitByPitch ... resetEffectState.
 
+/* Foot bones, as in slide_effect.c. */
+#define FOOT_BONE_LEFT 0x1E
+#define FOOT_BONE_RIGHT 0x22
+
+/* Entry of animEffectTypes that plays nothing. */
+#define ANIM_EFFECT_NONE 0xB
+
 typedef void (*HandEffectFn)();
 
 void spawnSlideDust();
@@ -29,7 +36,7 @@ void runAnimEventOneShotHook();
 void runAnimEventLoopHook();
 void batterHitByPitchEffect(CharacterModel* obj, int arg1, int arg2, f32 frame);
 
-s16 baseSlideDustStartFrames[54] = {
+s16 baseSlideDustStartFrames[NUM_CHOOSABLE_CHARACTERS] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -37,7 +44,7 @@ s16 baseSlideDustStartFrames[54] = {
     0, 0, 0, 0, 0, 0,
 };
 
-s16 baseSlideDustEndFrames[54] = {
+s16 baseSlideDustEndFrames[NUM_CHOOSABLE_CHARACTERS] = {
     28, 20, 36, 27, 14, 24, 28, 24, 24, 29, 16, 19,
     29, 29, 25, 30, 26, 28, 29, 20, 30, 28, 28, 28,
     30, 30, 30, 20, 34, 29, 29, 29, 29, 30, 30, 30,
@@ -45,7 +52,7 @@ s16 baseSlideDustEndFrames[54] = {
     26, 26, 26, 26, 20, 20,
 };
 
-s16 bodyCheckSlideDustStartFrames[54] = {
+s16 bodyCheckSlideDustStartFrames[NUM_CHOOSABLE_CHARACTERS] = {
     20, 20, 20, 25, 5, 6, 14, 14, 14, 21, 8, 14,
     20, 22, 99, 22, 22, 17, 13, 20, 16, 6, 6, 6,
     9, 9, 9, 4, 31, 22, 22, 22, 22, 14, 14, 14,
@@ -53,7 +60,7 @@ s16 bodyCheckSlideDustStartFrames[54] = {
     20, 20, 20, 20, 4, 4,
 };
 
-s16 bodyCheckSlideDustEndFrames[54] = {
+s16 bodyCheckSlideDustEndFrames[NUM_CHOOSABLE_CHARACTERS] = {
     32, 32, 27, 30, 13, 13, 32, 19, 19, 35, 29, 20,
     40, 33, 99, 40, 39, 27, 28, 33, 23, 22, 22, 22,
     26, 26, 26, 20, 47, 33, 33, 33, 33, 25, 25, 25,
@@ -61,7 +68,7 @@ s16 bodyCheckSlideDustEndFrames[54] = {
     32, 32, 32, 32, 20, 20,
 };
 
-s16 homeOrBackSlideDustStartFrames[54] = {
+s16 homeOrBackSlideDustStartFrames[NUM_CHOOSABLE_CHARACTERS] = {
     18, 12, 30, 20, 7, 7, 20, 3, 3, 21, 4, 12,
     21, 21, 10, 23, 20, 20, 18, 1, 21, 9, 9, 9,
     9, 9, 9, 5, 29, 21, 21, 21, 21, 21, 21, 21,
@@ -69,7 +76,7 @@ s16 homeOrBackSlideDustStartFrames[54] = {
     20, 20, 20, 20, 5, 5,
 };
 
-s16 homeOrBackSlideDustEndFrames[54] = {
+s16 homeOrBackSlideDustEndFrames[NUM_CHOOSABLE_CHARACTERS] = {
     28, 20, 36, 27, 14, 24, 28, 24, 24, 29, 16, 19,
     29, 29, 25, 30, 26, 28, 29, 20, 30, 28, 28, 28,
     30, 30, 30, 20, 34, 29, 29, 29, 29, 30, 30, 30,
@@ -77,7 +84,7 @@ s16 homeOrBackSlideDustEndFrames[54] = {
     26, 26, 26, 26, 20, 20,
 };
 
-s16 slidingCatchThrowDustStartFrames[54] = {
+s16 slidingCatchThrowDustStartFrames[NUM_CHOOSABLE_CHARACTERS] = {
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
@@ -85,7 +92,7 @@ s16 slidingCatchThrowDustStartFrames[54] = {
     99, 99, 99, 99, 99, 99,
 };
 
-s16 slidingCatchThrowDustEndFrames[54] = {
+s16 slidingCatchThrowDustEndFrames[NUM_CHOOSABLE_CHARACTERS] = {
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
@@ -93,7 +100,7 @@ s16 slidingCatchThrowDustEndFrames[54] = {
     99, 99, 99, 99, 99, 99,
 };
 
-s16 slidingCatchDustStartFrames[54] = {
+s16 slidingCatchDustStartFrames[NUM_CHOOSABLE_CHARACTERS] = {
     10, 10, 14, 13, 13, 13, 99, 10, 10, 3, 10, 10,
     11, 9, 99, 9, 10, 10, 10, 10, 11, 10, 10, 10,
     10, 10, 10, 10, 9, 9, 9, 9, 9, 99, 99, 99,
@@ -101,7 +108,7 @@ s16 slidingCatchDustStartFrames[54] = {
     10, 10, 10, 10, 10, 10,
 };
 
-s16 slidingCatchDustEndFrames[54] = {
+s16 slidingCatchDustEndFrames[NUM_CHOOSABLE_CHARACTERS] = {
     30, 30, 28, 30, 30, 28, 25, 27, 27, 30, 28, 28,
     20, 25, 99, 25, 28, 23, 28, 28, 25, 30, 30, 30,
     30, 30, 30, 22, 25, 25, 25, 25, 25, 99, 99, 99,
@@ -109,7 +116,7 @@ s16 slidingCatchDustEndFrames[54] = {
     30, 30, 30, 30, 22, 22,
 };
 
-s16 skidDustStartFrames[54] = {
+s16 skidDustStartFrames[NUM_CHOOSABLE_CHARACTERS] = {
     12, 14, 8, 9, 9, 14, 12, 15, 15, 13, 12, 10,
     17, 99, 21, 22, 21, 14, 13, 13, 15, 9, 9, 9,
     9, 9, 9, 6, 27, 21, 21, 21, 21, 13, 13, 13,
@@ -117,7 +124,7 @@ s16 skidDustStartFrames[54] = {
     12, 12, 12, 12, 6, 6,
 };
 
-s16 skidDustEndFrames[54] = {
+s16 skidDustEndFrames[NUM_CHOOSABLE_CHARACTERS] = {
     15, 22, 13, 12, 13, 22, 15, 22, 22, 16, 19, 13,
     45, 99, 28, 22, 25, 27, 22, 21, 20, 10, 10, 10,
     14, 14, 14, 11, 30, 28, 28, 28, 28, 25, 25, 25,
@@ -125,7 +132,7 @@ s16 skidDustEndFrames[54] = {
     15, 15, 15, 15, 11, 11,
 };
 
-s16 onFireStartFrames[54] = {
+s16 onFireStartFrames[NUM_CHOOSABLE_CHARACTERS] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -133,7 +140,7 @@ s16 onFireStartFrames[54] = {
     0, 0, 0, 0, 0, 0,
 };
 
-s16 onFireEndFrames[54] = {
+s16 onFireEndFrames[NUM_CHOOSABLE_CHARACTERS] = {
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
     99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99,
@@ -141,7 +148,7 @@ s16 onFireEndFrames[54] = {
     99, 99, 99, 99, 99, 99,
 };
 
-s16 hitByPitchFallFrames[54] = {
+s16 hitByPitchFallFrames[NUM_CHOOSABLE_CHARACTERS] = {
     22, 56, 99, 55, 28, 17, 50, 16, 29, 99, 35, 65,
     30, 41, 47, 19, 15, 35, 38, 16, 40, 12, 12, 12,
     13, 13, 13, 16, 18, 41, 41, 41, 41, 36, 36, 36,
@@ -338,11 +345,11 @@ static inline void footEffect(s32 index) {
     spawnParticleBurst(&obj->pos, &v, knockbackDustParams, 5);
     if (obj->charId != CHAR_ID_BOO && obj->charId != CHAR_ID_KINGBOO) {
         if (obj->footFlags & 2) {
-            getAnimRelatedCoordinates(index, 0x1E, (struct _VecXYZ*)&v);
+            getAnimRelatedCoordinates(index, FOOT_BONE_LEFT, (struct _VecXYZ*)&v);
             extendSkidMark(&v, index * 2);
         }
         if (obj->footFlags & 4) {
-            getAnimRelatedCoordinates(index, 0x22, (struct _VecXYZ*)&v);
+            getAnimRelatedCoordinates(index, FOOT_BONE_RIGHT, (struct _VecXYZ*)&v);
             extendSkidMark(&v, index * 2 + 1);
         }
     }
@@ -367,11 +374,11 @@ void updateKnockbackDust(s32 index) {
         return;
     }
     if (obj->footFlags & 2) {
-        getAnimRelatedCoordinates(index, 0x1E, (struct _VecXYZ*)&v);
+        getAnimRelatedCoordinates(index, FOOT_BONE_LEFT, (struct _VecXYZ*)&v);
         extendSkidMark(&v, index * 2);
     }
     if (obj->footFlags & 4) {
-        getAnimRelatedCoordinates(index, 0x22, (struct _VecXYZ*)&v);
+        getAnimRelatedCoordinates(index, FOOT_BONE_RIGHT, (struct _VecXYZ*)&v);
         extendSkidMark(&v, index * 2 + 1);
     }
 }
@@ -387,11 +394,11 @@ void startKnockbackDust(s32 index) {
     }
     footEffect(index);
     if (obj->footFlags & 2) {
-        getAnimRelatedCoordinates(index, 0x1E, (struct _VecXYZ*)&v);
+        getAnimRelatedCoordinates(index, FOOT_BONE_LEFT, (struct _VecXYZ*)&v);
         spawnSkidMark(&v, index * 2, &skidMarkParams);
     }
     if (obj->footFlags & 4) {
-        getAnimRelatedCoordinates(index, 0x22, (struct _VecXYZ*)&v);
+        getAnimRelatedCoordinates(index, FOOT_BONE_RIGHT, (struct _VecXYZ*)&v);
         spawnSkidMark(&v, index * 2 + 1, &skidMarkParams);
     }
 }
@@ -401,7 +408,7 @@ void setEffectTexture(void* texture) {
 }
 
 void runAnimEffectOfType(s32 type, s32 a, s32 b, s32 c) {
-    if (type != 0xB) {
+    if (type != ANIM_EFFECT_NONE) {
         animEffectHandlers[type](a, b, c);
     }
 }
@@ -411,7 +418,7 @@ void runAnimEffect(s32 a, s32 index, s32 c) {
 
     if (animEffectsEnabled != 0 && index >= 0 && index < (s32)ARRAY_COUNT(animEffectTypes)) {
         type = (s8)animEffectTypes[index];
-        if (type != 0xB) {
+        if (type != ANIM_EFFECT_NONE) {
             animEffectHandlers[type](a, index, c);
         }
     }
