@@ -242,7 +242,7 @@ void fieldingPracticeBeginPlay(void) {
     g_Practice.frames_sincePlayStart = 0;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
-    resetPlayAnimFlags();
+    resetPlayHudFlags();
 }
 
 void fieldingPracticeAtBat(void) {
@@ -375,7 +375,7 @@ void fieldingPracticeAISwingDecision(void) {
     if (g_Practice.aiBuntIndicator != 0) {
         return;
     }
-    if (g_Pitcher.framesUntilUnhittable + 1 != swingSoundFrame[0][1]) {
+    if (g_Pitcher.framesUntilUnhittable + 1 != swingTimingFrames[0][1]) {
         return;
     }
     g_AiLogic.batterAISwingInd = 1;
@@ -637,7 +637,7 @@ void battingPracticeBeginPlay(void) {
     g_Practice.homeRunWaitSkipped = FALSE;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
-    resetPlayAnimFlags();
+    resetPlayHudFlags();
     if (sound_crowd_EffectsStruct.musicFadeState != 0) {
         sound_crowd_EffectsStruct.musicFadeState = 2;
         sound_crowd_EffectsStruct.musicFadeFrames = 0x78;

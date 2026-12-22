@@ -23,6 +23,7 @@
 #include "game/fielding/fielder.h"
 #include "game/pitching/pitcher.h"
 #include "game/animation/scene_effects.h"
+#include "game/animation/animation_dispatch.h"
 #include "main/effects/hand_foot_effects.h"
 #include "main/graphics/File_0x8003a538.h"
 #include "main/ui/File_0x800204cc.h"
@@ -37,10 +38,10 @@
 #include "game/minigame/minigame_tables.h"
 
 extern u8 menuFxVolumes[0x10];
-extern u8 g_BatterAnimState[0x10];
+extern PlayTracking g_BatterAnimState;
 extern u8 sceneTransition[0x1C];
 extern u8 highLevelSimulationFlag[3];
-extern u8 us80893314[8];
+extern u8 g_PlayAnimState[8];
 /* MWCC lays .bss out in reverse declaration order: B698 (never referenced) comes
  * first in the section, then the firework toggle at B699, then the block at B69C.
  * Nothing references that block either; docs/splits.md says why it is here. */
@@ -75,7 +76,7 @@ void bobOmbDerbySwitcher(void) {
         bOD_LoadGame();
         break;
     case GAME_STATUS_TRANSITION_MINIGAME_TO_BATTING:
-        bOD_TransitionToBatting();
+        bOD_TransitionToMinigameStart();
         break;
     case GAME_STATUS_TRANSITION_TO_MINIGAME_START:
         bOD_StartRound();
@@ -242,7 +243,7 @@ void bOD_LoadGame(void) {
 }
 
 // .text:0x001125D0 size:0x40 mapped:0x80751664
-void bOD_TransitionToBatting(void) {
+void bOD_TransitionToMinigameStart(void) {
     sndFXStartEx(0x1bd, menuFxVolumes[6], 0x3f, 0);
     SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
 }
@@ -283,7 +284,7 @@ void bOD_PrepareNextBatter(void) {
         break;
     case TRANSITION_CALCULATION_TYPE_1:
         if (loadBatterActor() != 0) {
-            us80893314[1] = 1;
+            g_PlayAnimState[1] = 1;
             g_GameLogic.gameStatusStep++;
         }
         break;
@@ -340,7 +341,7 @@ void bOD_PrepareNextPitch(void) {
     resetParticleSystem();
     updateAndDrawParticles();
     initParticleSystem();
-    newAtBatPlaySound();
+    stopCrowdReactionSounds();
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
 }
@@ -391,7 +392,7 @@ void bOD_Postgame(void) {
     minigameCalculateRankings();
     SetGameStatus(GAME_STATUS_MVP_END_GAME);
     g_Minigame.bOD_fireworksTimer = rand() % 30 + 15;
-    bobOmbDerbyPitching();
+    bobOmbFuseSpark_stopAtPitch();
     resetParticleSystem();
     updateAndDrawParticles();
     initParticleSystem();
@@ -454,7 +455,7 @@ void bOD_AtBatOutcome(void) {
                 g_Minigame.batterTurnOverInd = 1;
             }
             g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0] = 0;
-            bobOmbDerbyPitching();
+            bobOmbFuseSpark_stopAtPitch();
         }
     } else {
         if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_JUST_ENDED) {
@@ -648,7 +649,7 @@ void bOD_SetRunnerAngleFromHit(void) {
     InMemRunnerType *runner = &g_Runners[0];
     s32 angle;
 
-    if (g_BatterAnimState[8] == 4) {
+    if (g_BatterAnimState.reaction == BATTER_REACTION_WATCHING) {
         angle = g_Ball.Hit_HorizontalAngle;
 
         if (angle < 0x200) {
@@ -733,7 +734,7 @@ void bOD_HomeRunFireworks(void) {
             g_Minigame.bODControllerInputAllowedInd = FALSE;
         }
 
-        bobOmbDerbyPitching();
+        bobOmbFuseSpark_stopAtPitch();
 
         for (i = 0; i < BOD_FIREWORK_RUMBLE_COUNT; i++) {
             if (g_Minigame.bOD_celebrationAnimTimers[i] == 0) {
@@ -874,7 +875,7 @@ void bOD_BatterAI(void) {
     }
 
     timing = RandomIndexFromIntWeights(timingWeights, 3);
-    mg->bOD_aiReleaseLeadFrames = swingSoundFrame[1][timing] +
+    mg->bOD_aiReleaseLeadFrames = swingTimingFrames[1][timing] +
         RandomInt_Game_Range(bOD_aiTimingOffsetRanges[aiStrength][timing * 2],
                              bOD_aiTimingOffsetRanges[aiStrength][timing * 2 + 1]);
 

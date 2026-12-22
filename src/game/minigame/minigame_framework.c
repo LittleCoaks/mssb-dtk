@@ -115,13 +115,6 @@ extern void setLightsForStadium(int);
 extern void releaseAnimObject(int);
 extern void allocToyFieldAnimBanks(void);
 
-typedef struct {
-    MinigameResultEntry scores[8][5];
-    MiniGrandPrixScoreInput grandPrixBest[32];
-    s8 grandPrixBestPlace[32];
-    u8 _420[0x34];
-} MinigameRecords;
-extern MinigameRecords g_MinigameRecords;
 extern s16 minigameScoreCaps[];
 extern void clearStatRecord(MiniGrandPrixScoreInput* input);
 extern int calcGrandPrixTotal(MiniGrandPrixScoreInput* input);
@@ -2507,7 +2500,7 @@ void minigameEndSwitcher(void) {
                 }
             }
         }
-        transitionToReplay();
+        stopStreamedMusic();
         endGame_resetSaveStage();
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
@@ -2517,7 +2510,7 @@ void minigameEndSwitcher(void) {
         g_Minigame.endSequencePhase = 2;
         g_GameLogic.framesInGameStatus_copy = 0;
         if (g_Minigame.winLossResult == MINIGAME_RESULT_NONE) {
-            newAtBatPlaySound();
+            stopCrowdReactionSounds();
         }
         g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
         break;
@@ -2614,7 +2607,7 @@ void minigameEndSwitcher(void) {
         } else {
             g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_8;
         }
-        newAtBatPlaySound();
+        stopCrowdReactionSounds();
         break;
     case TRANSITION_CALCULATION_TYPE_8:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {

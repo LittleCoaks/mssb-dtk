@@ -1126,7 +1126,7 @@ void practice_updateCompletionMenu(void) {
             hugeAnimStruct._307E = 0;
             practiceMenu_setScreen(PRACTICE_MENU_SCREEN_TYPE_SELECT);
             practice_returnToMenu();
-            transitionToReplay();
+            stopStreamedMusic();
         }
         break;
     case PRACTICE_COMPLETION_STATE_QUIT_PROMPT: {
@@ -1318,7 +1318,7 @@ void practice_updatePauseMenu(void) {
         }
         practice_returnToMenu();
         stopAllEffects();
-        transitionToReplay();
+        stopStreamedMusic();
         break;
     }
     case PRACTICE_PAUSE_STATE_LESSON_MENU_FADE:

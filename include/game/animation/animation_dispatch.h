@@ -18,7 +18,7 @@ typedef enum BATTER_REACTION {
     BATTER_REACTION_NONE = 0,
     BATTER_REACTION_DONE = 1, // the anger or relief after the pitch has started
     BATTER_REACTION_HIT_BY_PITCH = 3,
-    BATTER_REACTION_4 = 4
+    BATTER_REACTION_WATCHING = 4 // a home run or a pickoff
 } BATTER_REACTION;
 
 // Batter animation bookkeeping for the current play.

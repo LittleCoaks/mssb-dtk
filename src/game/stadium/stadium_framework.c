@@ -393,7 +393,7 @@ BOOL loadStadiumObjects(int stadiumId) {
             return -1;
         }
         insertSceneTask(setupStadiumWhenPropsLoaded, 0);
-        stadiumObjectCollision.objectsLoaded = TRUE;
+        stadiumObjectCollision.objectsLoading = TRUE;
         return TRUE;
     }
     return FALSE;
@@ -402,7 +402,7 @@ BOOL loadStadiumObjects(int stadiumId) {
 // .text:0x000B99E4 size:0x1D0 mapped:0x806F8A78
 void setupStadiumWhenPropsLoaded(void) {
     if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-        stadiumObjectCollision.objectsLoaded = 0;
+        stadiumObjectCollision.objectsLoading = 0;
         setupStadium(g_d_GameSettings.StadiumID, hugeAnimStruct.stadiumObjectLoading);
         removeCurrentDrawingItem();
     }

@@ -26,6 +26,6 @@ void animSetup_resetState(int mode);
 void animSetup_clearSlots(void);
 void fn_3_24F20(void);
 void animSetup_startScript(int scriptIndex);
-void initializeAnimations(void);
+void initVsSituations(void);
 
 #endif // !__GAME_ANIMATION_ANIMATION_INIT_H_

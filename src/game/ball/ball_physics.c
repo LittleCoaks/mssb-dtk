@@ -1838,7 +1838,7 @@ void warioWaluStarHit(void) {
                     }
                 }
 
-                if (minDist < fielderHitboxesForGarlicKnockout[g_Fielders[nearest].Weight]) {
+                if (minDist < fielderHitRadius_ByWeight[g_Fielders[nearest].Weight]) {
                     int knockAngle = calculateAngleFromCoordinates(
                         g_Fielders[nearest].pos.x - g_Ball.warioStarHitCoords[2].x,
                         g_Fielders[nearest].pos.z - g_Ball.warioStarHitCoords[2].z);

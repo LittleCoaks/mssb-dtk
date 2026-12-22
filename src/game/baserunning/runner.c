@@ -3864,7 +3864,7 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
               g_Ball.framesUntilThrowReachesDest < 15))) {
             int fielderIdx = g_FieldingLogic.fielderAssignedLocationIndex[runner->baseRunningTowards];
             u8 weight = runner->weight;
-            u8 probability = bodyCheckProbabiliities[weight][getFielder(fielderIdx)->Weight];
+            u8 probability = bodyCheckProbabilities[weight][getFielder(fielderIdx)->Weight];
 
             g_Fielders[fielderIdx].bodyCheckResult = 1;
             g_Fielders[fielderIdx].bodyCheckBase = runner->baseRunningTowards;

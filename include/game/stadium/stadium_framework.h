@@ -177,7 +177,7 @@ typedef struct _StadiumObjectCollision {
     /*0x64*/ s16 boundingBoxCount;
     /*0x66*/ s16 rngState;
     /*0x68*/ s16 savedRngState;
-    /*0x6A*/ u8 objectsLoaded;
+    /*0x6A*/ E(u8, BOOL) objectsLoading; // from loadStadiumObjects until setupStadiumWhenPropsLoaded has run
     /*0x6B*/ u8 hazardHitActive;
     /*0x6C*/ u8 gameStatusIsLiveBall;
     /*0x6D*/ u8 propCount;
@@ -186,7 +186,7 @@ typedef struct _StadiumObjectCollision {
 
 extern StadiumObjectCollision stadiumObjectCollision;
 extern u8 indirectTevStages[];
-extern u16 stadiumHazardSoundIDs[16];
+extern u16 stadiumHazardSoundIDBases[16];
 extern u8 stadiumHazardSoundMix[0xB4]; // {volume, reverb} per sound, 15 sounds per stadium
 extern u8 toyFieldHazardSoundMix[0x3C];             // the same pairs for Toy Field
 extern u8 drawBufferIndex;

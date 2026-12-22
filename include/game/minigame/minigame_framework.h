@@ -100,6 +100,15 @@ typedef struct {
     u8 charID;
 } MiniGrandPrixScoreInput;
 
+// The saved minigame records. scores[0] is Toy Field, 1 to 6 are the minigames by MINI_GAME_ID, 7 is the Grand Prix; the best comes first.
+typedef struct {
+    MinigameResultEntry scores[8][5];
+    MiniGrandPrixScoreInput grandPrixBest[32];
+    s8 grandPrixBestPlace[32];
+    u8 _420[0x34];
+} MinigameRecords;
+extern MinigameRecords g_MinigameRecords;
+
 void minigameSimulation(void);
 void minigames_init(void);
 void minigames_0x1B(void);

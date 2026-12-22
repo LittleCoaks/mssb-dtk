@@ -23,7 +23,7 @@ typedef struct {
 
 // Wario's trail, then Waluigi's. Each has four stages: from the hit until the live-ball scene starts,
 // from there until the ball splits in two, the burst as it splits, and after that.
-BallTrailParams garlicStarSwingEmitters[8] = {
+BallTrailParams garlicStarSwingTrailParams[8] = {
     { 0, 4, 3, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFF0000, { 0, 50000 }, 20000 },
     { 0, 4, 3, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFF0000, { 0, 50000 }, 20000 },
     { 0, 4, 12, 200000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFF0000, { 0, 50000 }, 20000 },
@@ -104,8 +104,8 @@ void garlicStarSwing_update(void) {
     }
     PSVECSubtract((Vec*)&g_SceneEffects.starEffectPrevPos, (Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta);
     if (PSVECMag((Vec*)&delta)) {
-        garlicStarSwingEmitters[effectIndex].texture = g_SceneEffects.texture;
-        spawnBallTrailParticles((Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta, (u8*)&garlicStarSwingEmitters[effectIndex]);
+        garlicStarSwingTrailParams[effectIndex].texture = g_SceneEffects.texture;
+        spawnBallTrailParticles((Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta, (u8*)&garlicStarSwingTrailParams[effectIndex]);
     }
     decoyPos.x = g_Ball.warioStarHitCoords[2].x;
     decoyPos.y = -g_Ball.warioStarHitCoords[2].y;
@@ -116,7 +116,7 @@ void garlicStarSwing_update(void) {
             if (g_Ball.framesUntilBallHitsGround == g_SceneEffects.garlicLandingBurstFrames[node->waluigiInd != 0]) {
                 effectIndex--;
             }
-            spawnBallTrailParticles((Vec*)&decoyPos, (Vec*)&delta, (u8*)&garlicStarSwingEmitters[effectIndex]);
+            spawnBallTrailParticles((Vec*)&decoyPos, (Vec*)&delta, (u8*)&garlicStarSwingTrailParams[effectIndex]);
         }
     }
     if (node->stage == 2) {

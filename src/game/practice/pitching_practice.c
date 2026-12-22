@@ -62,7 +62,7 @@ void baserunningPracticeBeginPlay(void) {
     g_Practice._1ED = 0;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_LIVE_BALL);
-    resetPlayAnimFlags();
+    resetPlayHudFlags();
 }
 
 // .text:0x000B6D80 size:0x118
@@ -311,7 +311,7 @@ void pitchingPracticeBeginPlay(void) {
     g_Practice.attemptJudgedInd = 0;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
-    resetPlayAnimFlags();
+    resetPlayHudFlags();
 }
 
 // .text:0x000B5F7C size:0x174

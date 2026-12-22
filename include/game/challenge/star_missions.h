@@ -51,7 +51,7 @@ void resetScoutChanceTier_duplicate(void);
 void resetScoutChanceTier(void);
 BOOL shouldScoutMissionBeEnabled(E(int, SCOUT_MISSION) mission);
 BOOL decideScoutFlagMission(void);
-void practice_postGraphicsUpdate(void);
+void practice_updatePropModels(void);
 
 void starMissionsMinigamesTotalPoints(void);
 void starMissionsMinigamesSpecialAction(E(int, STAR_MISSION_MINIGAME_EVENT) missionType, int points, int barrelsHit);

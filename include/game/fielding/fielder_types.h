@@ -263,7 +263,7 @@ typedef struct _InMemFielder {
     /*0x150*/ VecXYZ wallActionVelo;
     /*0x15C*/ f32 jumpY;
     /*0x160*/ VecXYZ jumpVelocity;
-    /*0x16C*/ f32 hitbox_barrelCollisions;
+    /*0x16C*/ f32 height; // characterHeightsCm in metres, times the character's size
     /*0x170*/ f32 unused6;
     /*0x174*/ f32 knockOutVelo;
     /*0x178*/ s16 rosterLocation;

@@ -1098,7 +1098,7 @@ u16 characterClassIconFrames[] = {
     0x0, 0x1, 0x2, 0x3,
 };
 
-u16 starGuageIconIDs[] = {
+u16 starGaugeIconFrames[] = {
     0xC, 0x0, 0x6, 0x2, 0x8, 0x4, 0xA, 0x5,
     0xB, 0x3, 0x9, 0x1, 0x7, 0x0,
 };
@@ -1664,7 +1664,7 @@ void inGameEventBanner_init(void) {
             SND_VOICEID voice;
 
             stadiumID = g_d_GameSettings.StadiumID;
-            voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + 0x19,
+            voice = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + 0x19,
                                  g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                      ? toyFieldHazardSoundMix[0x32]
                                      : stadiumHazardSoundMix[stadiumID * 0x1E + 0x32],

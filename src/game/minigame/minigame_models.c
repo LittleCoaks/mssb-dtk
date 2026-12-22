@@ -633,7 +633,7 @@ void mm_PlacePitchingMachine(PMEffect* fx, int idx) {
                     v.x = bOD_bB_pitchBallPos.x;
                     v.y = 0.4f + bOD_bB_pitchBallPos.y;
                     v.z = bOD_bB_pitchBallPos.z - 0.5f;
-                    barrelBatterRel((Vec*)&v);
+                    barrelBatter_spawnReleaseRing((Vec*)&v);
                 }
             }
         }

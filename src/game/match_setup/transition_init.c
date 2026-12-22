@@ -98,7 +98,7 @@ void clearVsMatchupFlag(void) {
 }
 
 // .text:0x0006C0E0 size:0x28 mapped:0x806AB174
-void resetPlayAnimFlags(void) {
+void resetPlayHudFlags(void) {
     MATCH_HUD_S16(0x90) = -1;
     MATCH_HUD_S16(0x92) = 0;
     g_MatchHudState[MATCH_HUD_OUT_BANNERS] = 0;

@@ -41,7 +41,7 @@ typedef struct _BodyCheckBallAngles {
     /*0x4*/ s16 knockOutAngle; // the way the fielder is thrown
 } BodyCheckBallAngles;
 
-extern ChemistryMults chemBobbleMults;
+extern ChemistryMults chemistryMultipliers;
 
 // Batting. [class of contact] is a HIT_CONTACT_TYPE and [swing] a BAT_CONTACT_TYPE.
 extern f32 batPositionOffsets[3];                  // [2]: how far the bat is from boxPosition.x; the others are never read
@@ -70,14 +70,14 @@ extern HitFloats g_hitFloats;
 extern HitShorts g_hitShorts;
 extern u8 buntPower[5][2];
 extern VecXYZ s_ballCurveData[2];
-extern u8 swingSoundFrame[2][4];
+extern u8 swingTimingFrames[2][4];                 // {slap, charge}: [1] is the contact frame, which also plays the swing sound
 extern s16 CaptainStarSwingBattingVerticalAngleRanges[12][5][2];
 extern s16 NonCaptainStarSwingBattingVerticalAngleRanges[3][5][2];
 extern s16 HitVertTrajRanges[2][5][5][2];
 extern s16 bB_launchAngles[2][3];
 extern s16 hitTrajOverrideVertAngleRanges[2][2];
 extern trajZones bODTrajProbabilities[5];
-extern trajZones ToyFieldBattingVerticalAngleRanges[3][2][2][5];
+extern trajZones ToyFieldBattingVerticalAngleRangeProbabilities[3][2][2][5];
 extern trajZones BattingVerticalAngleRangeProbabilities[3][2][2][5];
 extern trajOptions_s hitTrajOptions[];
 extern s16 toyFieldHitVertTraj[2][5][5][2];
@@ -94,7 +94,7 @@ extern u8 defaultBallAirResistance;
 extern f32 rollStartMaxBounceVelocity;
 extern u8 rollStartMinBounceFrames;
 extern u8 stadiumHitAngleCFOffsets[8];             // [stadium]
-extern f32 fielderHitboxesForGarlicKnockout[5];
+extern f32 fielderHitRadius_ByWeight[5];
 extern f32 lbl_3_data_6124[3];
 
 // Places on the field, in metres from home plate.
@@ -151,7 +151,7 @@ extern f32 roundingStrengthPerFrame;
 extern f32 overrunBaseDistance;
 extern f32 dugoutRunSpeed;
 extern s16 dugoutRunFrames;
-extern u8 bodyCheckProbabiliities[][5];
+extern u8 bodyCheckProbabilities[][5];
 
 // Pitching.
 extern f32 pitcherMoundStartPos[2];

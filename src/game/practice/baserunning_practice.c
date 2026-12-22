@@ -138,7 +138,7 @@ void baserunningPracticeRunFrame(void) {
         g_Practice._1ED = 0;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_LIVE_BALL);
-        resetPlayAnimFlags();
+        resetPlayHudFlags();
         break;
     case GAME_STATUS_LIVE_BALL:
         if (g_Practice.instructionNumber < 0 && practice_checkForPause() != 0) {
@@ -196,7 +196,7 @@ void baserunningPracticeRunFrame(void) {
         g_Practice._1ED = 0;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_LIVE_BALL);
-        resetPlayAnimFlags();
+        resetPlayHudFlags();
         resetAndRunAnimations(0);
         break;
     }

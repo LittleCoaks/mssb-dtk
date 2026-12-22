@@ -250,15 +250,6 @@ void spawnScaledWaterSplash(Vec* pos, u8 withSpray, f32 size, f32 height) {
     spawnPuff(pos, withSpray, size, height);
 }
 
-/* Saved mini-game records (the layout minigame_framework.c declares). */
-typedef struct {
-    MinigameResultEntry scores[8][5];
-    MiniGrandPrixScoreInput grandPrixBest[32];
-    s8 grandPrixBestPlace[32];
-    u8 _420[0x34];
-} MinigameRecords;
-
-extern MinigameRecords g_MinigameRecords;
 extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
 extern void clearStatRecord(MiniGrandPrixScoreInput* input);
 

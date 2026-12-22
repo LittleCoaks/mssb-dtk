@@ -1097,12 +1097,12 @@ static FireworkParams fireworkParams = {
     400, 500, 300, 255, 2, 15, 100, 100, 10, 64, 64, 192, 60, 128,
 };
 
-static FireworkParams fireworkSparkParams = {
+static ParticleBurstParams fireworkSparkParams = {
     0, 12, 1, 480000,
-    30000, 68000, 40, 20, 101000, 101000, 0, 128, 12000000, 0, 0, 0, 0, 0,
+    30000, 68000, 40, 20, 101000, 101000, 0, 128, 12000000, 0, 0, 0, 0, 0, 0, 0,
 };
 
-static f32 lbl_3_data_16FF4[3] = { 0.0f, 0.0f, 0.5f };
+static f32 lbl_3_data_16FFC = 0.5f;
 
 static s32 footGroundedHeights[54] = {
     55000, 50000, 50000, 50000, 50000, 25000,
@@ -1710,7 +1710,7 @@ void pauseAnimations(void) {
 }
 
 // .text:0x000BF158 size:0x54 mapped:0x806FE1EC
-void pauseStateOnStadiums(void) {
+void spawnStadiumAmbientParticles(void) {
     if (g_d_GameSettings.StadiumID == STADIUM_ID_BOWSERS_CASTLE) {
         castleFlame_spawnAll();
     } else if (g_d_GameSettings.StadiumID == STADIUM_ID_WARIO_PALACE) {
@@ -2587,10 +2587,10 @@ void launchFirework(Vec* from, Vec* to, int pattern, int flash) {
     s32 savedRadius = slot->radius;
     u32* colors;
 
-    fireworkSparkParams.texture = fireworkParams.texture = ((u32*)&g_StadiumDetails)[1];
+    fireworkSparkParams.texture = (void*)(fireworkParams.texture = ((u32*)&g_StadiumDetails)[1]);
     slot->radius = (s32)((f32)savedRadius * ((f32)fireworkSpeedScales[pattern % 14] / 100000.0f));
     colors = fireworkShapeColors[pattern] != NULL ? fireworkShapeColors[pattern] : &fireworkColors[fireworkColorSeed & 0xF];
-    spawnFirework(from, to, &fireworkParams, fireworkShapes[pattern % 14], colors, (ParticleBurstParams*)&fireworkSparkParams, flash);
+    spawnFirework(from, to, &fireworkParams, fireworkShapes[pattern % 14], colors, &fireworkSparkParams, flash);
     fireworkColorSeed += rand();
     slot->radius = savedRadius;
     if (pattern == 13) {

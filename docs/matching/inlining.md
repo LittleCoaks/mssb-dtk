@@ -132,7 +132,7 @@ One `li 0` passed by `mr` to the loop index and the stored value means an inline
 seen: game/game/fielding/fielder, game/game/fielding/fielder_ai, main/Unknown/File_0x80025c58 and 1 more
 
 ### Static inline helper stays a call, or args swap registers → use a macro
-`READ_BIT` and `READ_BE32` as `static inline` were not inlined in this unit's build, while the macros matched. A `static inline` `bOD_launchFireworks` left the count and pointer in swapped callee-saved registers, and `BOD_LAUNCH_FIREWORKS(pos, n)` matched. A `do { } while (0)` macro with a local scored lower. `addToCircularBuffer` needed a macro.
+`READ_BIT` and `READ_BE32` as `static inline` were not inlined in this unit's build, while the macros matched. A `static inline` `bOD_launchFireworks` left the count and pointer in swapped callee-saved registers, and `BOD_LAUNCH_FIREWORKS(pos, n)` matched. A `do { } while (0)` macro with a local scored lower. `queueStreamCommand` needed a macro.
 seen: main/HVQM4/hvqm4dec, game/game/minigame/bobomb_derby, game/game/sound/m_sound
 
 ### Loop counter or pointer register swapped after inlining → loop inside a static inline
@@ -235,7 +235,7 @@ Which nested calls inline depends on the helper layering, so a hand-flattened bo
 seen: main/Dolphin/os/OSExec
 
 ### Last pair of temporaries swaps registers after copy propagation → inline getter with an s32 parameter
-An `int` index passed to a `static inline` getter whose parameter is `s32` (`long`) seems to keep a copy of the index that copy propagation does not remove, which changes the register numbering. running_triggerSlideOrBodyCheck read `g_Fielders[fielderIdx].Weight` beside a table address and stayed at 99.85% (99.94% under a pragma) through many statement, type and pragma variants. `bodyCheckProbabiliities[weight][getFielder(fielderIdx)->Weight]` with `getFielder(s32)` matched at 100% with no pragma. The same getter with an `int` parameter scored 99.94%, and using it for the following stores too scored 99.91%. When an accessor gets close, try its parameter width.
+An `int` index passed to a `static inline` getter whose parameter is `s32` (`long`) seems to keep a copy of the index that copy propagation does not remove, which changes the register numbering. running_triggerSlideOrBodyCheck read `g_Fielders[fielderIdx].Weight` beside a table address and stayed at 99.85% (99.94% under a pragma) through many statement, type and pragma variants. `bodyCheckProbabilities[weight][getFielder(fielderIdx)->Weight]` with `getFielder(s32)` matched at 100% with no pragma. The same getter with an `int` parameter scored 99.94%, and using it for the following stores too scored 99.91%. When an accessor gets close, try its parameter width.
 seen: game/game/baserunning/runner
 
 ### Float registers permuted in one expression → identity inline around it

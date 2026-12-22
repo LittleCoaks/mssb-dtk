@@ -16,14 +16,14 @@
 
 // Common .bss owned by this TU (0x31ACC-0x3223C), defined last-to-first since
 // MWCC emits common symbols in reverse order. mwld inflates the first one
-// (g_UnkThrowing_31ACC) to the whole group's size (0x3E0). 0x50 is what links:
+// (g_ThrowAnimState) to the whole group's size (0x3E0). 0x50 is what links:
 // with 0x58 (0x3E0 minus the others) mwld sized the group 8 bytes too big.
-u8 us80893314[8];
-u8 us80893310[4];
+u8 g_PlayAnimState[8];
+u8 g_PitcherAnimState[4];
 u8 g_BatterAnimState[0x10];
 u8 g_RunnerAnimSlots[0x80];
-u8 g_UnkAnimation_31EAC[0x2F4];
-u8 g_UnkThrowing_31ACC[0x50];
+u8 g_FielderAnimSlots[0x2F4];
+u8 g_ThrowAnimState[0x50];
 extern SceneChangeState sceneTransition;
 
 #define BATTER_ANIM_OBJ ((AnimObject*)hugeAnimStruct.objects[9])
@@ -162,11 +162,11 @@ void initializeReplayState(void) {
     memcpy(PLAY_START(runners), g_Runners, sizeof(g_Runners));
     memcpy(PLAY_START(batterStats), BatterStats_P1_P2, sizeof(BatterStats_P1_P2));
     memcpy(PLAY_START(pitcherStats), PitcherStats_P1_P2, sizeof(PitcherStats_P1_P2));
-    memcpy(PLAY_START(us80893314), us80893314, 6);
-    memcpy(PLAY_START(us80893310), us80893310, 4);
+    memcpy(PLAY_START(g_PlayAnimState), g_PlayAnimState, 6);
+    memcpy(PLAY_START(g_PitcherAnimState), g_PitcherAnimState, 4);
     memcpy(PLAY_START(batterAnim), g_BatterAnimState, 0xE);
-    memcpy(PLAY_START(unkThrowing), g_UnkThrowing_31ACC, 0x14);
-    memcpy(PLAY_START(unkAnimation), g_UnkAnimation_31EAC, 0x2F4);
+    memcpy(PLAY_START(throwAnim), g_ThrowAnimState, 0x14);
+    memcpy(PLAY_START(fielderAnimSlots), g_FielderAnimSlots, 0x2F4);
     memcpy(PLAY_START(runnerAnimSlots), g_RunnerAnimSlots, 0x80);
     g_Stats.playFrameCounter = 0;
     g_Stats.atBatPitchThrown = 1;
@@ -189,7 +189,7 @@ void initializeReplayState(void) {
 }
 
 // .text:0x0007CE90 size:0xF8 mapped:0x806BBF24
-void lastPlayStats(void) {
+void recordPlayStatsForReplay(void) {
     if (g_Stats.atBatPitchThrown == 0) {
         return;
     }

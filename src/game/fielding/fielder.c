@@ -36,7 +36,7 @@
 void fielderControl_classifyControlStickDirection(void);
 
 extern VecXZ toyFieldFielderStartCoords[3];
-extern s16 barrelCollisionHitboxes[54];
+extern s16 characterHeightsCm[54];
 
 extern void QueueTextToDisplay(int popupCode, int unused);
 
@@ -2104,7 +2104,7 @@ void fielding_handleCollisionsAndSpecialActions(void) {
                         volume = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
                                   ? toyFieldHazardSoundMix[0xe]
                                   : stadiumHazardSoundMix[0x86];
-                        voiceID = sndFXStartEx(stadiumHazardSoundIDs[4] + 7, volume, 0x3f, 0);
+                        voiceID = sndFXStartEx(stadiumHazardSoundIDBases[4] + 7, volume, 0x3f, 0);
                         reverb = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
                                   ? toyFieldHazardSoundMix[0xf]
                                   : stadiumHazardSoundMix[0x87];
@@ -2113,7 +2113,7 @@ void fielding_handleCollisionsAndSpecialActions(void) {
                         volume = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
                                   ? toyFieldHazardSoundMix[0x18]
                                   : stadiumHazardSoundMix[0xae];
-                        voiceID = sndFXStartEx(stadiumHazardSoundIDs[5] + 0xc, volume, 0x3f, 0);
+                        voiceID = sndFXStartEx(stadiumHazardSoundIDBases[5] + 0xc, volume, 0x3f, 0);
                         reverb = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
                                   ? toyFieldHazardSoundMix[0x19]
                                   : stadiumHazardSoundMix[0xaf];
@@ -3041,7 +3041,7 @@ int updateFielderPosition_checkFielderCollision(int fielderIndex, VecXYZ* out) {
     cosDiff = (f32)cos(diff);
     pushRadius = fielderCollisionRadius_ByWeight[fielder->Weight] / cosDiff;
     if (fielder->catchAnimKind == 2) {
-        pushRadius = (f32)barrelCollisionHitboxes[fielder->CharID];
+        pushRadius = (f32)characterHeightsCm[fielder->CharID];
     }
 
     collisionDist = fielderSqrt(SQ(fielder->pos.x - collision.position.x) + SQ(fielder->pos.z - collision.position.z));
@@ -4199,9 +4199,9 @@ void bobbleDirection(int fielderIndex) {
     f32 elevX; /* also holds the closest chemistry partner's distance */
 
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-        elevX = chemBobbleMults.chemBobbleMults[0];
+        elevX = chemistryMultipliers.chemBobbleMults[0];
         if (g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_MID) {
-            elevX = chemBobbleMults.chemBobbleMults[1];
+            elevX = chemistryMultipliers.chemBobbleMults[1];
         }
 
         for (j = 0; j < 9; j++) {
@@ -15091,7 +15091,7 @@ void updateVariablesPostCatch(int fielderIndex) {
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         int stadiumID = g_d_GameSettings.StadiumID;
-        SND_VOICEID voiceID = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + 0x16,
+        SND_VOICEID voiceID = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + 0x16,
                                            g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                                ? toyFieldHazardSoundMix[0x2c]
                                                : stadiumHazardSoundMix[stadiumID * 0x1e + 0x2c],

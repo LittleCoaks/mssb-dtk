@@ -22,7 +22,7 @@
 #include "game/animation/animation_init.h"
 #include "game/camera/cutscene_state.h"
 
-extern void processSoundReplayQueue(void);
+extern void processStreamCommandQueue(void);
 
 #define SOUND_EMITTER_COUNT 100
 #define SOUND_EMITTER_TYPE_NONE 0xFF
@@ -96,37 +96,37 @@ static s32 sequenceTable;
 static u8 musicFadeOutStepLeft;
 static u8 musicFadeOutStepRight;
 static f32 musicFadeInStep;
-static struct SoundReplayQueue* soundReplayQueue;
+static struct StreamCommandQueue* streamCommandQueue;
 static f32 musicFadeInVolume;
 static u8 musicFadeOutActive;
 static u8 peachSwingFallSoundPlayed;
 
-// What processSoundReplayQueue does with a queued record.
-typedef enum SOUND_REPLAY_COMMAND {
-    SOUND_REPLAY_COMMAND_SET_VOLUME_AND_START = 0,
-    SOUND_REPLAY_COMMAND_LOAD_STREAM = 1, // the queue moves a record from 0 to 1 to 2 by itself
-    SOUND_REPLAY_COMMAND_PLAY = 2,
-    SOUND_REPLAY_COMMAND_PAUSE = 3,
-    SOUND_REPLAY_COMMAND_STOP = 4
-} SOUND_REPLAY_COMMAND;
+// What processStreamCommandQueue does with a queued command.
+typedef enum STREAM_COMMAND {
+    STREAM_COMMAND_SET_VOLUME_AND_START = 0,
+    STREAM_COMMAND_LOAD = 1, // the queue moves a record from 0 to 1 to 2 by itself
+    STREAM_COMMAND_PLAY = 2,
+    STREAM_COMMAND_PAUSE = 3,
+    STREAM_COMMAND_STOP = 4
+} STREAM_COMMAND;
 
 // A DrawingSceneStruct whose scratch region (0x14..0x40) is used by this
-// file's callback as a 14-entry circular queue of 3-byte replay records.
-typedef struct SoundReplayEventRecord {
+// file's callback as a 14-entry circular queue of 3-byte stream commands.
+typedef struct StreamCommandRecord {
     u8 streamId;
-    u8 command; // SOUND_REPLAY_COMMAND
+    u8 command; // STREAM_COMMAND
     s8 volume;
-} SoundReplayEventRecord;
+} StreamCommandRecord;
 
-typedef struct SoundReplayQueue {
+typedef struct StreamCommandQueue {
     u8 nodeHeader[0x14];
     u8 head;
     u8 tail;
-    SoundReplayEventRecord entries[14];
-} SoundReplayQueue; // overlays DrawingSceneStruct, size 0x40
+    StreamCommandRecord entries[14];
+} StreamCommandQueue; // overlays DrawingSceneStruct, size 0x40
 
-#define SOUND_REPLAY_QUEUE_CAPACITY \
-    ((int)(sizeof(((SoundReplayQueue*)0)->entries) / sizeof(SoundReplayEventRecord)))
+#define STREAM_COMMAND_QUEUE_CAPACITY \
+    ((int)(sizeof(((StreamCommandQueue*)0)->entries) / sizeof(StreamCommandRecord)))
 
 // Fades both music sequence slots to silence over `frames` and stops them.
 #define FADE_OUT_MUSIC(frames)                                                          \
@@ -140,17 +140,17 @@ typedef struct SoundReplayQueue {
     } while (0)
 
 // The queue push that every caller expands in place; the out-of-line
-// addToCircularBuffer below has the same body but is never called.
-#define ADD_TO_CIRCULAR_BUFFER(cmd, stream, vol)                                                      \
+// queueStreamCommand below has the same body but is never called.
+#define QUEUE_STREAM_COMMAND(cmd, stream, vol)                                                      \
     do {                                                                                      \
-        if (soundReplayQueue != NULL) {                                                         \
-            u8 head_ = soundReplayQueue->head;                                                  \
+        if (streamCommandQueue != NULL) {                                                         \
+            u8 head_ = streamCommandQueue->head;                                                  \
             u8 next_;                                                                         \
-            if (soundReplayQueue->tail != (next_ = (head_ + 1) % SOUND_REPLAY_QUEUE_CAPACITY)) { \
-                soundReplayQueue->head = next_;                                                 \
-                soundReplayQueue->entries[head_].streamId = (stream);                                \
-                soundReplayQueue->entries[head_].command = (cmd);                                \
-                soundReplayQueue->entries[head_].volume = (vol);                                \
+            if (streamCommandQueue->tail != (next_ = (head_ + 1) % STREAM_COMMAND_QUEUE_CAPACITY)) { \
+                streamCommandQueue->head = next_;                                                 \
+                streamCommandQueue->entries[head_].streamId = (stream);                                \
+                streamCommandQueue->entries[head_].command = (cmd);                                \
+                streamCommandQueue->entries[head_].volume = (vol);                                \
             }                                                                                 \
         }                                                                                     \
     } while (0)
@@ -172,7 +172,7 @@ u8 characterSoundGroupIds[32] = {
     11, 10, 35, 7, 9, 33, 34, 8, 48, 46, 39, 47, 50, 37, 36, 38,
 };
 
-u16 characterSoundArray[54] = {
+u16 characterSoundIDBases[54] = {
     324, 311, 298, 285, 272, 259, 246, 233, 220,
     207, 194, 181, 168, 155, 142, 129, 116, 103,
     513, 64, 90, 487, 487, 487, 500, 500, 500,
@@ -183,7 +183,7 @@ u16 characterSoundArray[54] = {
 
 u8 stadiumSoundGroupIds[8] = {42, 43, 44, 52, 2, 1, 6, 0};
 
-u16 stadiumHazardSoundIDs[16] = {
+u16 stadiumHazardSoundIDBases[16] = {
     584, 586, 594, 783, 16, 1, 34, 0,
     585, 593, 600, 15, 23, 15, 63, 0,
 };
@@ -272,7 +272,7 @@ u8 minigameSoundVolumes[60] = {
 };
 
 // Bytes 0x000..0x17F are per-sound volumes and 0x180..0x2FF per-sound reverb.
-u8 charSoundFxVol[768] = {
+u8 charSoundMix[768] = {
     100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 127, 127, 127, 127,
     127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127,
     127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127,
@@ -334,7 +334,7 @@ u32 lbl_3_data_8894[6] = {1, 1, 1, 1, 97, 97};
 
 f32 soundListenerParams[3] = {50.0f, 50.0f, 1.0f};
 
-s16 baseSoundPitchFactor[18] = {
+s16 ballInAirSoundParams[18] = {
     8192, 15104, 3, 45, 70, 0,
     8192, 16383, 1, 60, 127, 0,
     8192, 16383, 20, 165, 127, 0,
@@ -379,7 +379,7 @@ StadiumEmitterDef stadiumEmitterDefs[17] = {
 
 SND_FVECTOR listenerUpVector = {0.0f, -1.0f, 0.0f};
 
-SND_FVECTOR emitterDefaultDir = {0.0f, 0.0f, 0.0f};
+SND_FVECTOR emitterDefaultVelocity = {0.0f, 0.0f, 0.0f};
 
 unsigned long sndAddEmitter(SND_EMITTER* em, SND_FVECTOR* pos, SND_FVECTOR* dir, f32 maxDis,
                             f32 comp, unsigned long flags, unsigned short fxid, unsigned char maxVol,
@@ -405,7 +405,7 @@ static inline int getPanFromWorldPos(f32 x, f32 y, f32 z) {
 
 static inline void playStadiumHazardSound(int sfx, int slot) {
     int stadiumID = g_d_GameSettings.StadiumID;
-    SND_VOICEID voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + sfx,
+    SND_VOICEID voice = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + sfx,
                                      g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                          ? toyFieldHazardSoundMix[slot]
                                          : stadiumHazardSoundMix[stadiumID * 0x1E + slot],
@@ -417,7 +417,7 @@ static inline void playStadiumHazardSound(int sfx, int slot) {
 }
 
 // The reverb bytes for a character's sound codes live 0x180 bytes after
-// charSoundFxVol in .data, in an otherwise unnamed foreign table.
+// charSoundMix in .data, in an otherwise unnamed foreign table.
 #define CHAR_SOUND_REVERB_OFFSET 0x180
 
 // .text:0x000906FC size:0x58 mapped:0x806CF790
@@ -495,7 +495,7 @@ void sound_fadeOutMusic(void) {
 }
 
 // .text:0x00090328 size:0x90 mapped:0x806CF3BC
-void playOverSounds(long frames) {
+void fadeOutMusicOverFrames(long frames) {
     if (frames < 0) {
         frames = 3000;
     }
@@ -520,9 +520,9 @@ SND_VOICEID playSoundEffect(int soundNumber) {
 // .text:0x00090220 size:0x74 mapped:0x806CF2B4
 SND_VOICEID playCharacterSound(int charID, int soundCode) {
     SND_VOICEID vid;
-    u16 fid = soundCode + characterSoundArray[charID];
-    u32 vol = charSoundFxVol[soundCode];
-    u8 reverb = charSoundFxVol[CHAR_SOUND_REVERB_OFFSET + soundCode];
+    u16 fid = soundCode + characterSoundIDBases[charID];
+    u32 vol = charSoundMix[soundCode];
+    u8 reverb = charSoundMix[CHAR_SOUND_REVERB_OFFSET + soundCode];
 
     vid = sndFXStartEx(fid, vol, 0x3f, 0);
     sndFXCtrl(vid, SND_MIDICTRL_REVERB, reverb);
@@ -537,9 +537,9 @@ static inline int applyCharSoundScale(int level) {
 // .text:0x00090150 size:0xD0 mapped:0x806CF1E4
 SND_VOICEID playCharacterSoundScaled(int charID, int soundCode) {
     SND_VOICEID vid;
-    u16 fid = soundCode + characterSoundArray[charID];
-    int vol = applyCharSoundScale(charSoundFxVol[soundCode]);
-    int reverb = applyCharSoundScale(charSoundFxVol[CHAR_SOUND_REVERB_OFFSET + soundCode]);
+    u16 fid = soundCode + characterSoundIDBases[charID];
+    int vol = applyCharSoundScale(charSoundMix[soundCode]);
+    int reverb = applyCharSoundScale(charSoundMix[CHAR_SOUND_REVERB_OFFSET + soundCode]);
 
     vid = sndFXStartEx(fid, vol, 0x3f, 0);
     sndFXCtrl(vid, SND_MIDICTRL_REVERB, reverb);
@@ -625,16 +625,16 @@ void adjustBallSoundEffectBasedOnHeight(void) {
         if (sound_crowd_EffectsStruct.ballInAirVoice == -1) {
             vid = playSoundEffect(0x17F);
             sound_crowd_EffectsStruct.ballInAirVoice = vid;
-            sndFXCtrl(vid, SND_MIDICTRL_VOLUME, (u8)baseSoundPitchFactor[4]);
+            sndFXCtrl(vid, SND_MIDICTRL_VOLUME, (u8)ballInAirSoundParams[4]);
         }
         height = (int)g_Ball.ballPosition.y;
         clamped = height;
-        if (height > baseSoundPitchFactor[3]) {
-            clamped = baseSoundPitchFactor[3];
+        if (height > ballInAirSoundParams[3]) {
+            clamped = ballInAirSoundParams[3];
         }
-        clamped -= baseSoundPitchFactor[2];
-        ratio = (f32)clamped / (f32)(baseSoundPitchFactor[3] - baseSoundPitchFactor[2]);
-        pitch = baseSoundPitchFactor[0] + (int)(ratio * (f32)(baseSoundPitchFactor[1] - baseSoundPitchFactor[0]));
+        clamped -= ballInAirSoundParams[2];
+        ratio = (f32)clamped / (f32)(ballInAirSoundParams[3] - ballInAirSoundParams[2]);
+        pitch = ballInAirSoundParams[0] + (int)(ratio * (f32)(ballInAirSoundParams[1] - ballInAirSoundParams[0]));
         sndFXCtrl14(sound_crowd_EffectsStruct.ballInAirVoice, SND_MIDICTRL_PITCHBEND, (u16)pitch);
     } else {
         if (sound_crowd_EffectsStruct.ballInAirVoice != -1) {
@@ -645,7 +645,7 @@ void adjustBallSoundEffectBasedOnHeight(void) {
 }
 
 // .text:0x0008FC0C size:0x74 mapped:0x806CECA0
-void newAtBatPlaySound(void) {
+void stopCrowdReactionSounds(void) {
     sound_crowd_EffectsStruct.crowdReactionStage = 0;
 
     if (sound_crowd_EffectsStruct.crowdBuildUpVoice != -1) {
@@ -861,7 +861,7 @@ void sound_initMatchSound(void) {
     sound_crowd_EffectsStruct.prevTrack = MUSIC_TRACK_NONE;
     sound_crowd_EffectsStruct._29 = 0;
     sound_crowd_EffectsStruct.musicFadeState = 0;
-    soundReplayQueue = (SoundReplayQueue*)insertSceneTask(processSoundReplayQueue, 0);
+    streamCommandQueue = (StreamCommandQueue*)insertSceneTask(processStreamCommandQueue, 0);
 }
 
 // .text:0x0008DA80 size:0x1748 mapped:0x806CCB14
@@ -1287,7 +1287,7 @@ common:
         if (sound_crowd_EffectsStruct.musicFadeState == 1 && sound_crowd_EffectsStruct.musicFadeFrames != 0) {
             sound_crowd_EffectsStruct.musicFadeFrames--;
             if (sound_crowd_EffectsStruct.musicFadeFrames == 0) {
-                ADD_TO_CIRCULAR_BUFFER(SOUND_REPLAY_COMMAND_PAUSE, 0, 0);
+                QUEUE_STREAM_COMMAND(STREAM_COMMAND_PAUSE, 0, 0);
             } else {
                 fadeOutMusicStep(sound_crowd_EffectsStruct.musicFadeFrames, 0);
             }
@@ -1379,7 +1379,7 @@ pick:
         if (trackId != MUSIC_TRACK_STADIUM && track != MUSIC_TRACK_REPLAY && track != MUSIC_TRACK_HOME_RUN_END) {
             sound_playCrowdSequence(trackId);
             if ((track == MUSIC_TRACK_CUTSCENE || track == MUSIC_TRACK_GAME_START) ? FALSE : TRUE) {
-                ADD_TO_CIRCULAR_BUFFER(SOUND_REPLAY_COMMAND_STOP, 0, 0);
+                QUEUE_STREAM_COMMAND(STREAM_COMMAND_STOP, 0, 0);
             }
             return;
         }
@@ -1390,26 +1390,26 @@ pick:
             queueSceneMusic(-1);
             return;
         }
-        ADD_TO_CIRCULAR_BUFFER(SOUND_REPLAY_COMMAND_STOP, 0, 0);
+        QUEUE_STREAM_COMMAND(STREAM_COMMAND_STOP, 0, 0);
         sound_playSequence(sound_crowd_EffectsStruct.currentTrack);
         return;
     }
 
     if (hold) {
-        ADD_TO_CIRCULAR_BUFFER(SOUND_REPLAY_COMMAND_PAUSE, 0, 0);
+        QUEUE_STREAM_COMMAND(STREAM_COMMAND_PAUSE, 0, 0);
     } else {
-        ADD_TO_CIRCULAR_BUFFER(SOUND_REPLAY_COMMAND_STOP, 0, 0);
+        QUEUE_STREAM_COMMAND(STREAM_COMMAND_STOP, 0, 0);
     }
     return;
 
 // These two tails were placed after the function's end: written at their jumps, the code differs.
 stopMusic:
-    playOverSounds(-1);
+    fadeOutMusicOverFrames(-1);
     sound_crowd_EffectsStruct.currentTrack = MUSIC_TRACK_NONE;
     return;
 
 fadeOutShort:
-    playOverSounds(0xC);
+    fadeOutMusicOverFrames(0xC);
     sound_crowd_EffectsStruct.currentTrack = MUSIC_TRACK_NONE;
 }
 
@@ -1781,7 +1781,7 @@ void queueSceneMusic(int volume) {
         value = volume;
     }
 
-    ADD_TO_CIRCULAR_BUFFER(SOUND_REPLAY_COMMAND_SET_VOLUME_AND_START, tag, value);
+    QUEUE_STREAM_COMMAND(STREAM_COMMAND_SET_VOLUME_AND_START, tag, value);
 
     if (value == 0) {
         jukeboxSetVolume(value, value);
@@ -1789,8 +1789,8 @@ void queueSceneMusic(int volume) {
 }
 
 // .text:0x0008C07C size:0x88 mapped:0x806CB110
-void transitionToReplay(void) {
-    ADD_TO_CIRCULAR_BUFFER(SOUND_REPLAY_COMMAND_STOP, 0, 0);
+void stopStreamedMusic(void) {
+    QUEUE_STREAM_COMMAND(STREAM_COMMAND_STOP, 0, 0);
 }
 
 // .text:0x0008BE8C size:0x1F0 mapped:0x806CAF20
@@ -1834,7 +1834,7 @@ int initializeStadiumObjectEmitter(int soundId, Vec* pos, Vec* vel, int emitterT
                 pos = (Vec*)&localPos;
             }
             if (vel == NULL) {
-                vel = (Vec*)&emitterDefaultDir;
+                vel = (Vec*)&emitterDefaultVelocity;
             }
             def = &stadiumEmitterDefs[emitterType];
             sndAddEmitter(&sndEmitter.emitters[i], (SND_FVECTOR*)pos, (SND_FVECTOR*)vel,
@@ -1873,7 +1873,7 @@ void updateOrRemoveEmitter(int emitterID, Vec* pos, Vec* vel) {
             pos = (Vec*)&localPos;
         }
         if (vel == NULL) {
-            vel = (Vec*)&emitterDefaultDir;
+            vel = (Vec*)&emitterDefaultVelocity;
         }
         sndUpdateEmitter(em, (SND_FVECTOR*)pos, (SND_FVECTOR*)vel,
                          (u8)stadiumEmitterDefs[type].maxVol, NULL);
@@ -1978,7 +1978,7 @@ void setStadiumSoundReverb(int stadiumID) {
 
     if (stadiumID == -1) {
         for (i = 0; i < 12; i++) {
-            charSoundFxVol[0x180 + i] = toyFieldCharSoundReverb[i];
+            charSoundMix[0x180 + i] = toyFieldCharSoundReverb[i];
         }
         return;
     }
@@ -1987,7 +1987,7 @@ void setStadiumSoundReverb(int stadiumID) {
             toyFieldHazardSoundMix[i * 2 + 1] = toyFieldHazardSoundReverb[i];
         }
         for (i = 0; i < 12; i++) {
-            charSoundFxVol[0x180 + i] = toyFieldCharSoundReverb[i];
+            charSoundMix[0x180 + i] = toyFieldCharSoundReverb[i];
         }
         for (k = 0; k < 102; k++) {
             soundEffectMixes[k].reverb = toyFieldSoundEffectReverb[k];
@@ -1998,7 +1998,7 @@ void setStadiumSoundReverb(int stadiumID) {
         toyFieldHazardSoundMix[i * 2 + 1] = 0;
     }
     for (i = 0; i < 12; i++) {
-        charSoundFxVol[0x180 + i] = 0;
+        charSoundMix[0x180 + i] = 0;
     }
     for (k = 0; k < 102; k++) {
         soundEffectMixes[k].reverb = 0;
@@ -2006,29 +2006,29 @@ void setStadiumSoundReverb(int stadiumID) {
 }
 
 // .text:0x0008B2E4 size:0x34 mapped:0x806CA378
-void sound_startReplayQueue(void) {
-    soundReplayQueue = (SoundReplayQueue*)insertSceneTask(processSoundReplayQueue, 0);
+void sound_startStreamCommandQueue(void) {
+    streamCommandQueue = (StreamCommandQueue*)insertSceneTask(processStreamCommandQueue, 0);
 }
 
 // .text:0x0008B258 size:0x8C mapped:0x806CA2EC
-BOOL addToCircularBuffer(u8 command, u8 streamId, u8 volume) {
+BOOL queueStreamCommand(u8 command, u8 streamId, u8 volume) {
     u8 head;
     u8 next;
 
-    if (soundReplayQueue == NULL || soundReplayQueue->tail == (next = ((head = soundReplayQueue->head) + 1) % SOUND_REPLAY_QUEUE_CAPACITY)) {
+    if (streamCommandQueue == NULL || streamCommandQueue->tail == (next = ((head = streamCommandQueue->head) + 1) % STREAM_COMMAND_QUEUE_CAPACITY)) {
         return FALSE;
     }
 
-    soundReplayQueue->head = next;
-    soundReplayQueue->entries[head].streamId = streamId;
-    soundReplayQueue->entries[head].command = command;
-    soundReplayQueue->entries[head].volume = volume;
+    streamCommandQueue->head = next;
+    streamCommandQueue->entries[head].streamId = streamId;
+    streamCommandQueue->entries[head].command = command;
+    streamCommandQueue->entries[head].volume = volume;
     return TRUE;
 }
 
 // .text:0x0008B094 size:0x1C4
-void processSoundReplayQueue(void) {
-    SoundReplayQueue* queue = (SoundReplayQueue*)currentDrawingItem;
+void processStreamCommandQueue(void) {
+    StreamCommandQueue* queue = (StreamCommandQueue*)currentDrawingItem;
     u8* bytes = (u8*)currentDrawingItem;
     u8 tail;
     u8 streamId;
@@ -2043,35 +2043,35 @@ void processSoundReplayQueue(void) {
         return;
     }
     tail = queue->tail;
-    nextTail = (tail + 1) % SOUND_REPLAY_QUEUE_CAPACITY;
+    nextTail = (tail + 1) % STREAM_COMMAND_QUEUE_CAPACITY;
     vol = queue->entries[tail].volume;
     streamId = queue->entries[tail].streamId;
     switch ((s8)bytes[cmdIdx = tail * 3 + 0x17]) {
-    case SOUND_REPLAY_COMMAND_SET_VOLUME_AND_START:
+    case STREAM_COMMAND_SET_VOLUME_AND_START:
         jukeboxSetVolume(vol, vol);
         if (jukeboxWork[(s8)streamId] == jukeboxGetCurrent()) {
-            bytes[cmdIdx] = SOUND_REPLAY_COMMAND_PLAY;
+            bytes[cmdIdx] = STREAM_COMMAND_PLAY;
         } else {
             jukeboxClearQueue(0);
             bytes[cmdIdx]++;
         }
         return;
-    case SOUND_REPLAY_COMMAND_LOAD_STREAM:
+    case STREAM_COMMAND_LOAD:
         jukeboxSetMode(2);
         jukeboxQueueTrack((char**)&streamDescriptors[(s8)streamId], (JukeboxTrack*)jukeboxWork[(s8)streamId], 0, 0, 1);
         bytes[cmdIdx]++;
         /* fall through */
-    case SOUND_REPLAY_COMMAND_PLAY:
+    case STREAM_COMMAND_PLAY:
         if (jukeboxTryCmd(1)) {
             queue->tail = nextTail;
         }
         return;
-    case SOUND_REPLAY_COMMAND_PAUSE:
+    case STREAM_COMMAND_PAUSE:
         if (jukeboxGetMode() == 0 || jukeboxTryCmd(2)) {
             queue->tail = nextTail;
         }
         return;
-    case SOUND_REPLAY_COMMAND_STOP:
+    case STREAM_COMMAND_STOP:
         if (jukeboxTryCmd(3)) {
             queue->tail = nextTail;
         }

@@ -13,7 +13,7 @@
 #include "game/animation/anim_object.h"
 
 
-extern AnimSlot g_UnkAnimation_31EAC[9];
+extern AnimSlot g_FielderAnimSlots[9];
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 extern u8 fielderHiddenAtBat[];
 extern const f32 lbl_3_rodata_1030;
@@ -51,7 +51,7 @@ void animateDefence(void) {
     for (i = 0; i < 9; i++) {
         model = ANIM_OBJ(i);
         fielder = &g_Fielders[i];
-        anim = &g_UnkAnimation_31EAC[i];
+        anim = &g_FielderAnimSlots[i];
         if (model == 0) {
             continue;
         }
@@ -122,7 +122,7 @@ void animateDefence(void) {
 // .text:0x0006AF9C size:0x1A8 mapped:0x806AA030
 f32 computeAdjustedFielderOrientation(int fielderIndex) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
-    AnimSlot* anim = &g_UnkAnimation_31EAC[fielderIndex];
+    AnimSlot* anim = &g_FielderAnimSlots[fielderIndex];
     f32 angle = radianAngleReduction(-fielder->desiredMovementDirection - lbl_3_rodata_1030);
     s16 targetAngle;
     s16 currentAngle;
