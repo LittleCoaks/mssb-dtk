@@ -46,7 +46,7 @@ extern AssetLoadInstructions CharacterCaptainSelectModelFiles_text42BE8[];
 extern u8 lbl_2_data_13228[];
 extern u16 fontGlyphWidths[];
 
-extern u32 lbl_803CBD0C;
+extern u32 effectTexture;
 extern u32 *lbl_2_data_13374;
 extern u8 *lbl_2_bss_340140;
 extern u8 lbl_800EFBA4[];
@@ -107,7 +107,7 @@ static inline void addStatCounter(s32 delta) {
 void freeMemoryBlock(void *obj);
 s32 fn_2_68690(s32 idx);
 void fn_2_68DAC(void *self, Vec *out);
-void fn_80031CA4(Vec *v, u32 *dst);
+void spawnParticleRing(Vec *v, u32 *dst);
 void fn_2_513E0(void *a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 void drawActorObjectTable(void *model, void *arg);
 void addDrawCallback(s32 phase, void *node);
@@ -1566,6 +1566,6 @@ void fn_2_46C88(void *self) {
     fn_2_68690(0);
     fn_2_68DAC(self, &v);
     PSVECScale(&v, 2.0f, &v);
-    *lbl_2_data_13374 = lbl_803CBD0C;
-    fn_80031CA4(&v, lbl_2_data_13374);
+    *lbl_2_data_13374 = effectTexture;
+    spawnParticleRing(&v, lbl_2_data_13374);
 }

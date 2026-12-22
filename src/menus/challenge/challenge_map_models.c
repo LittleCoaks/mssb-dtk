@@ -291,12 +291,12 @@ void fn_800B2C08(void *a, u16 b);
 void initShortsHandleCompressedDiskReads(void *rec);
 void fn_800126EC(void *dst, void *src, void *tbl);
 void fn_800638B4(void *rec, void *actor);
-void fn_80063010(void *rec, void *actor);
+void setMagikoopaMirrorCallback(void *rec, void *actor);
 void fn_8004B7B4(void *rec, void *actor);
 void fn_800637BC(void *rec, void *actor);
 void fn_800637D4(void *rec, void *actor);
 void startActorFadeTask(void *rec, void *actor);
-void fn_80062ED4(void *rec, void *actor);
+void setShyGuyMirrorBones(void *rec, void *actor);
 void initSpecialHandBones(void *rec, void *actor);
 void fn_80014204(s32 count);
 void *initObjectBuffers(void);
@@ -873,7 +873,7 @@ void fn_2_8D270(u8 idx) {
     case CHAR_ID_MAGIKOOPA_RED:
     case CHAR_ID_MAGIKOOPA_GREEN:
     case CHAR_ID_MAGIKOOPA_YELLOW:
-        fn_80063010(obj, entry);
+        setMagikoopaMirrorCallback(obj, entry);
         break;
     case CHAR_ID_BOWSERJR:
         fn_8004B7B4(obj, entry);
@@ -911,7 +911,7 @@ void fn_2_8D270(u8 idx) {
     case CHAR_ID_SHYGUY_YELLOW:
     case CHAR_ID_SHYGUY_GREEN:
     case CHAR_ID_SHYGUY_BLACK:
-        fn_80062ED4(obj, entry);
+        setShyGuyMirrorBones(obj, entry);
         break;
     }
     fn_2_8CD58(slot, 0, 1, 1, 0, 0, 0);

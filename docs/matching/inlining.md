@@ -175,7 +175,7 @@ An inline helper for the challenge bonus predicate scored 47.19, and a lookup sh
 seen: game/game/stats/stat_lookups
 
 ### Extra `mr` copies an inline helper's pointer result into the caller's variable → assign NULL to the parameter in the null branch
-An inline that ends `return NULL;` on one path gets a result temporary that cannot share a register with its parameter, so the caller pays an `mr`. Writing the helper as `if (g == NULL) { g = NULL; } else { ...body... } return g;` lets the result, the parameter and the caller's variable share one register. In particle_effects this fixed nine spawners (spawnDaisyStarEffect 83.62 to 94.02, fn_800330CC 94.31 to 97.48) and was neutral at the find-then-else spawners. Two sites got worse, so the file keeps both helper forms and picks one per call site.
+An inline that ends `return NULL;` on one path gets a result temporary that cannot share a register with its parameter, so the caller pays an `mr`. Writing the helper as `if (g == NULL) { g = NULL; } else { ...body... } return g;` lets the result, the parameter and the caller's variable share one register. In particle_effects this fixed nine spawners (spawnDaisyStarEffect 83.62 to 94.02, spawnBouncingParticles 94.31 to 97.48) and was neutral at the find-then-else spawners. Two sites got worse, so the file keeps both helper forms and picks one per call site.
 seen: main/main/effects/particle_effects
 
 ### Search result kept in its own register with the sentinel set before the loop → static inline helper that returns i or the sentinel

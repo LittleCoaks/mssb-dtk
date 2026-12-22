@@ -35,8 +35,8 @@ extern BodyCheckBallAngles bodyCheckBallAngles[4];
 extern u8 bodyCheckFrameRelatedConstants[54][4];
 extern f32 lbl_3_data_4878[2];
 extern s16 lbl_3_data_4880;
-void fn_8004AFA8(int index);
-void fn_8004AE18(int index);
+void startKnockbackDust(int index);
+void updateKnockbackDust(int index);
 extern const u8 throwWindUpFrames[];
 extern VecXZ base_MoundCoordinates[5];
 extern f32 thresholdToBeConsideredCoveringBase_ByWeight[5];
@@ -888,9 +888,9 @@ void fielderKnockback(int fielderIndex) {
         fielder->knockbackRelatedVeloZ = 0.7f * knock.z;
         fielder->_0200 = 1;
         if (g_d_GameSettings.minigamesEnabled) {
-            fn_8004AFA8(fielder->minigamePlayerSlot);
+            startKnockbackDust(fielder->minigamePlayerSlot);
         } else {
-            fn_8004AFA8(fielderIndex);
+            startKnockbackDust(fielderIndex);
         }
     } else {
         ratio = (f32)(fielder->hitKnockbackCountdown - 1) / (f32)fielder->hitKnockbackCountdown;
@@ -901,9 +901,9 @@ void fielderKnockback(int fielderIndex) {
         }
         if (fielder->timeSinceThrowWasCaught > 0) {
             if (g_d_GameSettings.minigamesEnabled) {
-                fn_8004AE18(fielder->minigamePlayerSlot);
+                updateKnockbackDust(fielder->minigamePlayerSlot);
             } else {
-                fn_8004AE18(fielderIndex);
+                updateKnockbackDust(fielderIndex);
             }
         }
     }

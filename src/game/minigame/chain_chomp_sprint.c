@@ -206,9 +206,9 @@ void chainChompSprintRelated(void) {
                 }
             }
         }
-        minigamesSetSomePointers();
-        minigamesGXStuff();
-        minigamesSetSomePointers2();
+        resetParticleSystem();
+        updateAndDrawParticles();
+        initParticleSystem();
         g_Minigame.ccs.chompYaw = 0;
         g_Minigame.ccs.chompState = 0;
         g_Minigame.ccs.chompPos.x = ccs_chompStartPos.x;

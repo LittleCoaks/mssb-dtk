@@ -255,7 +255,7 @@ void palaceMinigameObjectLoading(void** files, u32* ids);
 void fn_3_CD958(void);
 E(u8, BOOL) fn_3_CD968(Vec pos, f32 width, f32 height);
 void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
-void fn_8003403C(f32 w, f32 h);
+void setParticleQuadSize(f32 w, f32 h);
 void fn_3_CDB48(PalaceHazeParticle* p, PalaceHazeEmitter* emitter);
 void fn_3_CDD90(PalaceHazeParticle* p);
 BOOL fn_3_CDFA4(PalaceHazeEmitter* emitter);

@@ -59,7 +59,7 @@ extern u8 bOD_multiInningsAndPitches[8];
 static u8 lbl_3_bss_B69C[0x1C];
 static u8 lbl_3_bss_B699;
 static u8 lbl_3_bss_B698;
-extern void fn_8003414C(Mtx m);
+extern void setParticleViewMtx(Mtx m);
 extern BOOL checkForPauses(void);
 extern int RandomIndexFromIntWeights(int *weights, int count);
 extern u8 bOD_aiBaseWeights[8][3];
@@ -189,7 +189,7 @@ void bOD_AmbientFireworks(void) {
         g_Minigame.bOD_fireworksTimer--;
     }
 
-    fn_8003414C(cam->view);
+    setParticleViewMtx(cam->view);
 }
 
 // .text:0x001128E8 size:0x4 mapped:0x8075197C
@@ -372,9 +372,9 @@ void bOD_PrepareNextPitch(void) {
         g_Minigame.barrelBatter_BODPitchSelectionType = soloBODPitchSelectionType[g_Minigame.soloMinigameDifficulty * 2 + 1];
     }
 
-    minigamesSetSomePointers();
-    minigamesGXStuff();
-    minigamesSetSomePointers2();
+    resetParticleSystem();
+    updateAndDrawParticles();
+    initParticleSystem();
     newAtBatPlaySound();
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
@@ -390,7 +390,7 @@ void bOD_ResetPlayState(void) {
     setDefaultInMemFielder();
     memset(&g_Minigame.aiInputs, 0, 0x78);
     pauseAnimations();
-    Set_803cb848(1);
+    setAnimEffectsEnabled(1);
 
     g_FieldingLogic.playOverCounter = 0;
     g_UnkSimulation_31AC0._05 = 0;
@@ -427,9 +427,9 @@ void bOD_Postgame(void) {
     SetGameStatus(GAME_STATUS_MVP_END_GAME);
     g_Minigame.bOD_fireworksTimer = rand() % 30 + 15;
     bobOmbDerbyPitching();
-    minigamesSetSomePointers();
-    minigamesGXStuff();
-    minigamesSetSomePointers2();
+    resetParticleSystem();
+    updateAndDrawParticles();
+    initParticleSystem();
 }
 
 // .text:0x00111F80 size:0xF0 mapped:0x80751014

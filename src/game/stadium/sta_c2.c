@@ -2601,15 +2601,15 @@ BOOL fn_3_CFB44(PalaceEffect* effect) {
     PalaceEffectParticle* p = effect->particles;
     PalaceHazeObj* owner = (PalaceHazeObj*)effect->owner;
 
-    fn_80033620(effect);
+    sortParticleGroupByDepth(effect);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     do {
         if (p->age <= 0 && p->lifetime != 0) {
             int a;
 
-            fn_8003403C(p->sizeA, p->sizeB);
-            fn_80033CC8(p, effect->_10);
+            setParticleQuadSize(p->sizeA, p->sizeB);
+            drawParticleQuad(p, effect->_10);
             p->sizeA += 0.1;
             if (p->sizeA < 0.0f) {
                 p->sizeA = 0.0f;
@@ -2791,7 +2791,7 @@ BOOL fn_3_CEFA8(PalaceEffect* effect) {
     PalaceEffectParticle* p;
 
     p = effect->particles;
-    fn_80033620(effect);
+    sortParticleGroupByDepth(effect);
     do {
         if (p->age <= 0 && p->lifetime != 0) {
             if (p->_4F == 0) {
@@ -2810,8 +2810,8 @@ BOOL fn_3_CEFA8(PalaceEffect* effect) {
 
 // .text:0x000CEE5C size:0x14C mapped:0x8070DEF0
 void fn_3_CEE5C(PalaceEffectParticle* p, u32 arg) {
-    fn_8003403C(p->sizeA, p->sizeB);
-    fn_80033CC8(p, arg);
+    setParticleQuadSize(p->sizeA, p->sizeB);
+    drawParticleQuad(p, arg);
     if (lbl_80366158[0x28] == 0) {
         if (-p->age < 5) {
             p->sizeA += 0.38;
@@ -2828,8 +2828,8 @@ void fn_3_CEE5C(PalaceEffectParticle* p, u32 arg) {
 
 // .text:0x000CED40 size:0x11C mapped:0x8070DDD4
 void fn_3_CED40(PalaceEffectParticle* p, u32 arg) {
-    fn_8003403C(p->sizeA, p->sizeB);
-    fn_80033CC8(p, arg);
+    setParticleQuadSize(p->sizeA, p->sizeB);
+    drawParticleQuad(p, arg);
     if (lbl_80366158[0x28] == 0) {
         if (-p->age < 5) {
             p->sizeA += 0.38;
@@ -2999,7 +2999,7 @@ BOOL fn_3_CDFA4(PalaceHazeEmitter* emitter) {
             return 0;
         }
     }
-    fn_80033620(emitter);
+    sortParticleGroupByDepth(emitter);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     do {
         if (p->_48 <= 0 && p->_4A != 0) {
@@ -3010,8 +3010,8 @@ BOOL fn_3_CDFA4(PalaceHazeEmitter* emitter) {
                 GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
                 lbl_3_bss_A01C = lbl_3_rodata_2498;
             }
-            fn_8003403C(p->_38, p->_3C);
-            fn_80033CC8(p, emitter->_10);
+            setParticleQuadSize(p->_38, p->_3C);
+            drawParticleQuad(p, emitter->_10);
             if ((u32)returnsCurrentMode() == 0) {
                 fn_3_CDD90(p);
             }

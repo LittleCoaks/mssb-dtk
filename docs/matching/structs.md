@@ -70,7 +70,7 @@ seen: game/game/baserunning/runner, main/main/team_management/team_management_sc
 ### A float survives a call on the stack → check the fields of the next output object
 The target saves the angle at `0x14(r1)` across a cross product. The rotation call writes a quaternion at `0x08(r1)`.
 Use its `w` field at offset 12 for the angle. Pass that field by value to the rotation call.
-This removed the last float register difference in fn_800332B8. A separate local used f30.
+This removed the last float register difference in randomDirectionInRange. A separate local used f30.
 seen: main/main/effects/particle_effects
 
 ### Stack slots in the wrong place → declare locals in reverse of the target's slot order
@@ -178,7 +178,7 @@ seen: game/game/fielding/fielder, not recorded (in_game.types.txt cache)
 seen: debug/debug/test_scenes
 
 ### Target does `add` then `lhz 0x20(rX)`, ours `addi 0x20` then `lhzx` → offset the pointer before indexing it
-For a field of a 0x20-byte record at `base + 4 + n*0x20`, every form that indexes from `base` (`((u16*)(base + idx*0x20))[0x10]`, `(idx << 5)`, a struct with a header word and `tex[]`) let MWCC fold the 0x20 into the index. `((TextureBody*)(base + 4))[idx].unk1C` gave the target's form: fn_80033B58 98.59 to 99.95, and +0.16 to +0.75 at seven other sites. Measure each site: at eight sites in the same file the target really uses `lhzx`, and the struct form lost 0.06 to 1.65 there.
+For a field of a 0x20-byte record at `base + 4 + n*0x20`, every form that indexes from `base` (`((u16*)(base + idx*0x20))[0x10]`, `(idx << 5)`, a struct with a header word and `tex[]`) let MWCC fold the 0x20 into the index. `((TextureBody*)(base + 4))[idx].unk1C` gave the target's form: loadParticleTexture 98.59 to 99.95, and +0.16 to +0.75 at seven other sites. Measure each site: at eight sites in the same file the target really uses `lhzx`, and the struct form lost 0.06 to 1.65 there.
 The declared form is simpler where the object is a struct: `obj->boneSlots[i]` (a u16 array member at 0x162) gives `add; lhz 0x162`, where `*(u16*)(obj + 0x162 + i * 2)` and every other cast gave `addi 0x162; lhzx` (model/body_physics, 97.75 to 99.90 for the whole function).
 seen: main/main/effects/particle_effects, model/body_physics
 

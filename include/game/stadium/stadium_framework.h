@@ -266,7 +266,7 @@ void updateGameStatusFlag(void);
 void fn_3_B93C4(void);
 void fn_3_B93C8(void);
 void hazardSimulationRelated(void);
-void fn_800638CC(void);
+void resetAllFielderSplashes(void);
 void fn_3_B950C(void);
 void fn_3_B9510(s32 idx);
 void fn_3_B9524(void);
@@ -283,8 +283,8 @@ void loadStadiumLighting(int stadiumType, void* stadiumData);
 // Shared by every stadium unit; declared here once rather than duplicated in
 // each per-stadium header.
 s16 rng(s16 max);
-void fn_80033620(void* emitter);
-void fn_80033CC8(void* particle, int arg);
+void sortParticleGroupByDepth(void* emitter);
+void drawParticleQuad(void* particle, int arg);
 
 struct _VecXYZ;
 f32 vecDotProduct(struct _VecXYZ* a, struct _VecXYZ* b);

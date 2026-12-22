@@ -243,7 +243,7 @@ extern u8 lbl_3_data_11008[];
 extern GardenCrowdSeat lbl_3_data_110A8[32];
 extern GardenCrowdSeat lbl_3_data_11138[16];
 extern void fn_80035750(void* a, void* b, int c);
-extern void fn_8003403C(f32 w, f32 h);
+extern void setParticleQuadSize(f32 w, f32 h);
 extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
 extern void fn_8003A144(void);
 extern void addDrawCallback(s32 arg0, void* arg1);
@@ -1311,13 +1311,13 @@ BOOL fn_3_F85B0(GardenSprayEmitter* emitter) {
     if (g_GameLogic.gameStatus >= GAME_STATUS_0x1B && g_GameLogic.gameStatus <= GAME_STATUS_MINIGAME_READY) {
         return FALSE;
     }
-    fn_80033620(emitter);
+    sortParticleGroupByDepth(emitter);
     GXSetZMode(GX_ENABLE, GX_LEQUAL, GX_DISABLE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
         if (p->age <= 0 && p->lifetime != 0) {
-            fn_8003403C(p->sizeA, p->sizeB);
-            fn_80033CC8(p, emitter->texture);
+            setParticleQuadSize(p->sizeA, p->sizeB);
+            drawParticleQuad(p, emitter->texture);
             if (-p->age < 64) {
                 p->alpha += -2.390625;
                 p->sizeA += 0.05078125;

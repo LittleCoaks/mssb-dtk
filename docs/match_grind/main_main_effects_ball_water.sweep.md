@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_800639BC (2026-12-02): 96.19% -> 97.42%
+## updateFielderSplash (2026-12-02): 96.19% -> 97.42%
 baseline: 96.19% [SIZE_DIFF]
   [sweep 3510be20] perm: order fielderIndex,obj,splash,i,ret -> 96.19% (same)
   [sweep fc805be1] perm: order fielderIndex,obj,ret,splash,i -> 96.24% (better)
@@ -286,7 +286,7 @@ baseline: 96.19% [SIZE_DIFF]
   [sweep f1aee0e8] deinit: L3: `ret` initialiser -> assignment after the declarations -> 97.42% (same)
   [sweep 78a0437c] deinit: L4: `obj` initialiser -> assignment after the declarations -> 97.42% (same)
 
-## fn_800639BC (2026-12-02): no improvement
+## updateFielderSplash (2026-12-02): no improvement
 baseline: 97.91% [SIZE_DIFF]
   [sweep 83f19322] type: L1: `int fielderIndex = index;` int -> s32 -> 97.16% (worse)
   [sweep 119e2971] type: L1: `int fielderIndex = index;` int -> u32 -> 97.16% (worse)

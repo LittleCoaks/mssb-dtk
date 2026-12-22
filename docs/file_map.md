@@ -665,7 +665,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/main/graphics/screen_capture.c` | `Unknown/File_0x80039aa8.c` | med | GetUITexture, captureBlurFrame, frame-copy overlay (file comment) |
 | `src/main/graphics/shadow_blob.c` | `Unknown/File_0x8003a37c.c` | med | shadow-texture capture and blob queue (file comment) |
 | `src/main/graphics/gx_perf_overlay.c` | `Unknown/File_0x80048c14.c` | med | GXPerf counter overlay (file comment) |
-| `src/main/effects/hand_foot_effects.c` | `Unknown/File_0x8004abd8.c` | inferred | effect-spawn parameters, hand/foot effect state, Set_803cb848, marioHandOnFire_endFireAnimation |
+| `src/main/effects/hand_foot_effects.c` | `Unknown/File_0x8004abd8.c` | inferred | effect-spawn parameters, hand/foot effect state, setAnimEffectsEnabled, marioHandOnFire_endFireAnimation |
 | `src/main/effects/foot_effect.c` | `Unknown/File_0x8004b284.c` | inferred | stadium-coloured foot/impact effect spawner (file comment) |
 | `src/main/model/hand_items.c` | `Unknown/File_0x8004b7f4.c` | inferred | processCharacterStateBasedOnGameMode, updateSpecialBatAttach, initSpecialHandBones |
 | `src/main/effects/dust_window_effect.c` | `Unknown/File_0x8004beb0.c` | inferred | dust/impact effect in a per-character frame window (file comment) |
@@ -676,7 +676,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/main/effects/terrain_effects.c` | `Unknown/File_0x80062be4.c` | inferred | small particle front ends skipped when paused, bone callback (file comment) |
 | `src/main/model/bone_matrix.c` | `Unknown/File_0x80063028.c` | med | two bone matrix builders (file comment) |
 | `src/main/model/bone_callbacks.c` | `Unknown/File_0x80063718.c` | inferred | two bone callbacks and their installers (file comment) |
-| `src/main/effects/ball_water.c` | `Unknown/File_0x800639bc.c` | inferred | handleBallRollInWater, spawnDustPuff, fn_800639BC (fielder splashes) and the resets of the per-fielder splash state |
+| `src/main/effects/ball_water.c` | `Unknown/File_0x800639bc.c` | inferred | handleBallRollInWater, spawnScaledWaterSplash, updateFielderSplash (fielder splashes) and the resets of the per-fielder splash state |
 | `src/main/effects/frame_effect_hooks.c` | `Unknown/File_0x8006c3f0.c` | inferred | two per-frame effect hooks (file comment) |
 | `src/main/graphics/debug_font.c` | `Unknown/File_0x800a7ad8.c` | inferred | debug font texture setup and wakeDrawThread |
 | `src/main/graphics/graphic.c` | `Unknown/graphic.c` | high | own "graphic.c" literal; move only |

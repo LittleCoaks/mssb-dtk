@@ -29,8 +29,8 @@ extern u8* lbl_3_common_bss_1323C;
 extern void resetAnimationRelatedPointers(void);
 extern void AnimBlr(void);
 extern void minigameUpdateResultsScene(void);
-extern BOOL fn_8004ACDC(BOOL flag);
-extern BOOL fn_8004ACC4(BOOL flag);
+extern BOOL takePeteyHitByPitch(BOOL flag);
+extern BOOL takeDryBonesHitByPitch(BOOL flag);
 extern void fn_3_6A254(void);
 extern void dryBonesHitByPitch_start(E(s8, CHAR_ID) charId);
 
@@ -76,13 +76,13 @@ void animateOffence(void) {
         if (i == 0 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_HIT_BY_PITCH) {
             charId = runnerObj->charId;
             if (charId == CHAR_ID_PETEY) {
-                if (fn_8004ACDC(TRUE)) {
+                if (takePeteyHitByPitch(TRUE)) {
                     fn_3_6A254();
                 }
             } else if (charId == CHAR_ID_DRYBONES_GRAY || charId == CHAR_ID_DRYBONES_GREEN ||
                        charId == CHAR_ID_DRYBONES_RED || charId == CHAR_ID_DRYBONES_BLUE) {
                 runnerObj->displayState = 2;
-                if (fn_8004ACC4(TRUE)) {
+                if (takeDryBonesHitByPitch(TRUE)) {
                     dryBonesHitByPitch_start(runnerObj->charId);
                 }
                 continue;

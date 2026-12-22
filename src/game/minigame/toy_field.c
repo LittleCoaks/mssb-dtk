@@ -1064,7 +1064,7 @@ void initializeStgh2(void) {
     setDefaultInMemFielder();
     setDefaultAIValues();
     pauseAnimations();
-    Set_803cb848(TRUE);
+    setAnimEffectsEnabled(TRUE);
     pauseStateOnStadiums();
     g_FieldingLogic.playOverCounter = 0;
     g_GameLogic.homeRunWordAnimationCompletedInd = 0;

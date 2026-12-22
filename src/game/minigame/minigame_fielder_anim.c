@@ -128,11 +128,11 @@ extern f32 ccs_resultsRunnerOffsets[4][2];
 extern void resetAnimationRelatedPointers(void);
 extern void AnimBlr(void);
 // Engine-wide .dol function, not declared anywhere else in the repo yet
-// (same situation as barrel_batter.c's fn_8004C108). Returns the same/a
+// (same situation as barrel_batter.c's spawnColoredDust). Returns the same/a
 // different anim-object pointer depending on the BOOL argument.
 extern MinigameAnimObj *fn_800111FC(MinigameAnimObj *obj, BOOL flag);
 // Engine-wide .dol function, likewise undeclared elsewhere.
-extern BOOL fn_8004ACC4(BOOL flag);
+extern BOOL takeDryBonesHitByPitch(BOOL flag);
 
 // .text:0x000E19E8 size:0x278
 void graphicsFunction_minigames(void) {
@@ -356,7 +356,7 @@ void updateMinigameFielderAnimations(void) {
                 s8 catchAnim = runnerObj->_252;
                 if (catchAnim == 0x30 || (u8)(catchAnim - 0x31) <= 1 || catchAnim == 0x33) {
                     runnerObj->_25D = 2;
-                    if (fn_8004ACC4(TRUE)) {
+                    if (takeDryBonesHitByPitch(TRUE)) {
                         dryBonesHitByPitch_start(runnerObj->_252);
                     }
                 }

@@ -1226,11 +1226,11 @@ BOOL dkBarrelSmokeUpdate(DKJungleSmokeEmitter* emitter) {
     DKJungleSmokeParticle* p = emitter->particles;
     int alive = 0;
 
-    fn_80033620(emitter);
+    sortParticleGroupByDepth(emitter);
     do {
         if (p->_48 <= 0 && p->_4A != 0) {
             setParticleXform(p->_38, p->_3C, p->_20);
-            fn_80033CC8(p, emitter->_10);
+            drawParticleQuad(p, emitter->_10);
             if (-p->_48 < 5) {
                 p->_38 += (p->_28 - 10.0) / 5.0;
                 p->_3C = p->_38;
@@ -1560,7 +1560,7 @@ void dkBarrelSpawnGroundDust(DKJungleBarrel* barrel) {
             barrel->_C4++;
             return;
         }
-        spawnDustPuff(&line.src, 1, 0.0f, barrelDustHeight);
+        spawnScaledWaterSplash(&line.src, 1, 0.0f, barrelDustHeight);
     }
     line.src.x = barrelDustOffset[0][0] * cosf_kludge(angle) + barrelDustOffset[0][1] * -sinf_kludge(angle);
     line.src.z = barrelDustOffset[0][0] * sinf_kludge(angle) + barrelDustOffset[0][1] * cosf_kludge(angle);
@@ -1575,7 +1575,7 @@ void dkBarrelSpawnGroundDust(DKJungleBarrel* barrel) {
             barrel->_C4++;
             return;
         }
-        spawnDustPuff(&line.src, 1, 0.0f, barrelDustHeight);
+        spawnScaledWaterSplash(&line.src, 1, 0.0f, barrelDustHeight);
     }
     line.src.x = barrelDustOffset[1][0] * cosf_kludge(angle) + barrelDustOffset[1][1] * -sinf_kludge(angle);
     line.src.z = barrelDustOffset[1][0] * sinf_kludge(angle) + barrelDustOffset[1][1] * cosf_kludge(angle);
@@ -1590,7 +1590,7 @@ void dkBarrelSpawnGroundDust(DKJungleBarrel* barrel) {
             barrel->_C4++;
             return;
         }
-        spawnDustPuff(&line.src, 1, 0.0f, barrelDustHeight);
+        spawnScaledWaterSplash(&line.src, 1, 0.0f, barrelDustHeight);
     }
     if (hitFront == BALL_COLLISION_TYPE_WATER) {
         if (hitLeft == BALL_COLLISION_TYPE_WATER) {
@@ -1598,14 +1598,14 @@ void dkBarrelSpawnGroundDust(DKJungleBarrel* barrel) {
             mid0.x *= 0.5f;
             mid0.z *= 0.5f;
             PSVECAdd(&mid0, &front, &mid0);
-            spawnDustPuff(&mid0, 1, 0.0f, barrelDustHeight);
+            spawnScaledWaterSplash(&mid0, 1, 0.0f, barrelDustHeight);
         }
         if (hitRight == BALL_COLLISION_TYPE_WATER) {
             PSVECSubtract(&line.src, &front, &mid1);
             mid1.x *= 0.5f;
             mid1.z *= 0.5f;
             PSVECAdd(&mid1, &front, &mid1);
-            spawnDustPuff(&mid1, 1, 0.0f, barrelDustHeight);
+            spawnScaledWaterSplash(&mid1, 1, 0.0f, barrelDustHeight);
         }
     }
     barrel->_C4 += ((hitFront | hitLeft | hitRight) & BALL_COLLISION_TYPE_WATER) != 0;
@@ -2246,17 +2246,17 @@ void fn_3_EF21C(DKJungleKlaptrap* obj) {
         switch (obj->state) {
         case 0:
             if (obj->timer % klaptrapDustInterval0 == 0) {
-                spawnDustPuff(&obj->pos, 0, klaptrapDustSize0, 0.0f);
+                spawnScaledWaterSplash(&obj->pos, 0, klaptrapDustSize0, 0.0f);
             }
             break;
         case 1:
             if (obj->timer % klaptrapDustInterval1 == 0) {
-                spawnDustPuff(&obj->pos, 0, klaptrapDustSize1, 0.0f);
+                spawnScaledWaterSplash(&obj->pos, 0, klaptrapDustSize1, 0.0f);
             }
             break;
         case 2:
             if (obj->timer % klaptrapDustInterval2 == 0) {
-                spawnDustPuff(&obj->pos, 1, klaptrapDustSize2, klaptrapDustHeight);
+                spawnScaledWaterSplash(&obj->pos, 1, klaptrapDustSize2, klaptrapDustHeight);
                 dkPlayHazardSfx(8);
             }
             break;

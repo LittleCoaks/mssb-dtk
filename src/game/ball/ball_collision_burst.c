@@ -22,9 +22,9 @@ typedef struct {
 } Rep3C80Emitter;
 
 extern struct { void* _00; void* texture; } g_SceneEffects;
-extern u8 lbl_800FC0FC[][3];
-extern void fn_8002955C(VecXYZ*, int, void*);
-extern void fn_80030D88(VecXYZ*, VecXYZ*, void*, int);
+extern u8 surfaceDustColors[][3];
+extern void spawnRotatingParticles(VecXYZ*, int, void*);
+extern void spawnParticleBurst(VecXYZ*, VecXYZ*, void*, int);
 
 
 // This unit's .data (0x27D58-0x27EAC, dtk symbol lbl_3_data_27D58). MWCC pools
@@ -57,21 +57,21 @@ void ballCollisionBurst_spawn(int collisionType, int animByte, VecXYZ* position,
         if (speed >= (f32)sSpeedThresholds[1] / 100000.0f) {
             sEmitter0.texture = g_SceneEffects.texture;
             sBurst1.texture = g_SceneEffects.texture;
-            fn_8002955C(position, 0, &sEmitter0);
-            fn_80030D88(position, velocity, &sBurst1, 5);
+            spawnRotatingParticles(position, 0, &sEmitter0);
+            spawnParticleBurst(position, velocity, &sBurst1, 5);
         }
         return;
     }
 
-    burstType = stadiumCollisionRelated(g_d_GameSettings.StadiumID, collisionType);
+    burstType = getStadiumSurface(g_d_GameSettings.StadiumID, collisionType);
     speed = PSVECMag((Vec*)velocity);
     if (speed >= (f32)sSpeedThresholds[0] / 100000.0f) {
         Rep3C80Burst* burst = &sBurst0;
         burst->texture = g_SceneEffects.texture;
-        burst->color = ((u32)lbl_800FC0FC[burstType][0] << 24) |
-                       (((u32)lbl_800FC0FC[burstType][1] & 0xFF) << 16) |
-                       ((u32)lbl_800FC0FC[burstType][2] << 8);
-        fn_80031CA4((Vec*)position, (ParticleBurstParams*)burst);
+        burst->color = ((u32)surfaceDustColors[burstType][0] << 24) |
+                       (((u32)surfaceDustColors[burstType][1] & 0xFF) << 16) |
+                       ((u32)surfaceDustColors[burstType][2] << 8);
+        spawnParticleRing((Vec*)position, (ParticleBurstParams*)burst);
     }
 
     speed = PSVECMag((Vec*)velocity);
@@ -81,7 +81,7 @@ void ballCollisionBurst_spawn(int collisionType, int animByte, VecXYZ* position,
         case 3:
         case 7:
             sEmitter1.texture = g_SceneEffects.texture;
-            fn_8002955C(position, 0, &sEmitter1);
+            spawnRotatingParticles(position, 0, &sEmitter1);
             break;
         }
     }

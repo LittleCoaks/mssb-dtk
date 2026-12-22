@@ -27,11 +27,11 @@ extern void fn_800356B8(void);
 extern void VIFlush(void);
 extern void VIWaitForRetrace(void);
 extern u32 OSGetResetCode(void);
-extern void minigamesSetSomePointers2(void);
+extern void initParticleSystem(void);
 extern void fn_8003A2EC(void);
 extern void resetEffectState(void);
 extern void fn_80052188(void);
-extern void fn_80064534(void);
+extern void loadDefaultMinigameRecords(void);
 extern s32 OSWaitSemaphore(void *sem);
 extern void *GXSetCurrentGXThread(void);
 extern void GXFlush(void);
@@ -228,12 +228,12 @@ void main(void) {
     lbl_80366158[0x23] = 0;
     lbl_80366158[0x21] = 0;
     *(u32 *)(lbl_80366158 + 0xC) = OSGetResetCode();
-    minigamesSetSomePointers2();
+    initParticleSystem();
     fn_8003A2EC();
     resetEffectState();
     lbl_80366158[0x28] = 0;
     fn_80052188();
-    fn_80064534();
+    loadDefaultMinigameRecords();
 
     sem = g_Graphic + 0x388;
     do {

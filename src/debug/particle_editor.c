@@ -14,13 +14,13 @@
 #include "stl/mem.h"
 #include "main/file/assets.h"
 
-extern void fn_80030D88(Vec *start, Vec *dir, void *slot, int arg);
-extern void fn_8002F5F4(Vec *start, Vec *dir, void *header);
-extern void fn_80030470(Vec *start, Vec *dir, Vec *end, void *slot, int arg);
+extern void spawnParticleBurst(Vec *start, Vec *dir, void *slot, int arg);
+extern void spawnFireball(Vec *start, Vec *dir, void *header);
+extern void spawnAlignedParticleBurst(Vec *start, Vec *dir, Vec *end, void *slot, int arg);
 extern void debugMenuDraw(void *arg0, s32 arg1, s32 arg2);
 extern void debugMenuHandleInput(void *arg0, u16 arg1, u16 arg2, u16 arg3, u8 arg4);
 extern void setMemoryStackLo(void *arg0);
-extern void fn_8003414C(Mtx m);
+extern void setParticleViewMtx(Mtx m);
 extern void dbgCam_load(void *arg0, s32 arg1);
 extern void debugDrawGrid(s32 arg0, s32 arg1, f32 arg2);
 extern void debugSetupVtxFormat(s32 arg0, s32 arg1, s32 arg2);
@@ -28,7 +28,7 @@ extern void dbgCam_control(void *arg0, u16 arg1, u16 arg2, u16 arg3, void *arg4)
 extern void dbgCam_updateMatrices(void *arg0);
 extern void dbgCam_init(void *arg0);
 extern void GXDrawSphere1(u8 subdivisions);
-extern void minigamesGXStuff(void);
+extern void updateAndDrawParticles(void);
 extern void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 extern void convertTextureHeader(void *tex);
 extern void *_OSAllocFromHeap(s32 alignment, s32 size);
@@ -269,7 +269,7 @@ void particleEdit_update(void) {
     dbgCam_updateMatrices(item->mtx);
 
     item = DBG_SCENE();
-    fn_8003414C(item->mtx);
+    setParticleViewMtx(item->mtx);
     dbgCam_load(item->mtx, 0);
     debugDrawGrid(0x14, 0x14, 1.0f);
     PSMTXScale(m, item->scale, item->scale, item->scale);
@@ -293,7 +293,7 @@ void particleEdit_update(void) {
     GXPosition3f32(v.x, v.y, v.z);
     GXColor1u32(0xFF0000FF);
     gParticleEditDrawFuncs[item->mode]();
-    minigamesGXStuff();
+    updateAndDrawParticles();
 }
 
 // .text:0x00027E50 size:0x48
@@ -326,7 +326,7 @@ void particleEdit_draw(void) {
     Mtx m;
     Vec v;
 
-    fn_8003414C(item->mtx);
+    setParticleViewMtx(item->mtx);
     dbgCam_load(item->mtx, 0);
     debugDrawGrid(0x14, 0x14, 1.0f);
     PSMTXScale(m, item->scale, item->scale, item->scale);
@@ -350,7 +350,7 @@ void particleEdit_draw(void) {
     GXPosition3f32(v.x, v.y, v.z);
     GXColor1u32(0xFF0000FF);
     gParticleEditDrawFuncs[item->mode]();
-    minigamesGXStuff();
+    updateAndDrawParticles();
 }
 
 // .text:0x00027AD4 size:0xE4
@@ -472,11 +472,11 @@ void particleEdit_emitPreview(void) {
         dir.y = 0.0f;
         dir.z = item->radius;
         for (i = 1; i < 3; i++) {
-            fn_80030D88(&item->pos, &dir, &gParticlePresets[i], 5);
+            spawnParticleBurst(&item->pos, &dir, &gParticlePresets[i], 5);
         }
-        fn_8002F5F4(&item->pos, &dir, gFireballPreset);
+        spawnFireball(&item->pos, &dir, gFireballPreset);
         PSVECNormalize(&dir, &dir);
-        fn_80030470(&item->pos, &dir, &local, gParticlePresets, 5);
+        spawnAlignedParticleBurst(&item->pos, &dir, &local, gParticlePresets, 5);
         DBG_SCENE()->flags ^= 2;
     }
     if (DBG_SCENE()->flags & 8) {

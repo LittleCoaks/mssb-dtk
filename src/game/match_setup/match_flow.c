@@ -422,7 +422,7 @@ void practiceNewBatter(void) {
     running_setDefaultRunners();
     setDefaultInMemFielder();
     setDefaultAIValues();
-    Set_803cb848(1);
+    setAnimEffectsEnabled(1);
     setPitcherStatsToInMemPitcher(g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0]);
     g_FieldingLogic.playOverCounter = 0;
     g_GameLogic.homeRunWordAnimationCompletedInd = 0;
@@ -986,7 +986,7 @@ void playOverTransitionStuff(void) {
         didTransition = 1;
     }
     pauseAnimations();
-    Set_803cb848(0);
+    setAnimEffectsEnabled(0);
     pauseStateOnStadiums();
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_NONE && g_Stats.replayPending == 1 && didTransition != 0) {
         if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN && g_Stats.replayInd == 0) {
@@ -995,7 +995,7 @@ void playOverTransitionStuff(void) {
             g_Stats.replayPending = 2;
             transitionToReplay();
         }
-        Set_803cb848(1);
+        setAnimEffectsEnabled(1);
     }
 }
 

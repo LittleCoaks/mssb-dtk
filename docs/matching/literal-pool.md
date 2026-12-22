@@ -81,11 +81,11 @@ A function pools statics behind one base register only when it uses about three 
 seen: debug/debug/sound_test, debug/debug/debug_menu, debug/debug/bat_sim
 
 ### Caller's call codegen keeps an older signature → define the callee below the caller
-Definition order changed call codegen in particle_effects. Moving fn_8002BC84 below spawnBallTrailParticles left the caller's 3-argument call byte-identical, while the callee's real signature takes a fourth argument. An unprototyped preamble declaration did the same for fn_800297F0. Check the call against the target before choosing an order.
+Definition order changed call codegen in particle_effects. Moving initBallTrailParticles below spawnBallTrailParticles left the caller's 3-argument call byte-identical, while the callee's real signature takes a fourth argument. An unprototyped preamble declaration did the same for initRotatingParticles. Check the call against the target before choosing an order.
 seen: main/main/effects/particle_effects
 
 ### Constant `lfs` and its arithmetic sit late, next to stores, with `extern f32` in source → write the float literal
-MWCC assumes an `extern f32` may alias a store to another global, so each load stays after the preceding store. A literal is a read-only pool constant, and the scheduler hoists its `lfs` and the dependent `fmuls` ahead of the stores, even into the prologue, as the target does. particle_effects fn_8003403C went from 60.3 to 100 with `0.5f` and `0.0f` in place of `lbl_803CC5F0` and `lbl_803CC5F4` (the quad-buffer stores to `lbl_80180010` sat between the loads). The `@N` against `lbl_` reloc name difference goes away once the unit defines its own `.sdata2`. Measure per function: ten other functions in the file gained 0.3 to 4.6, but fn_8003414C lost 2 to 3.5 per line, so it really reads the named constants. Where no store sits between the loads, the two forms give the same code.
+MWCC assumes an `extern f32` may alias a store to another global, so each load stays after the preceding store. A literal is a read-only pool constant, and the scheduler hoists its `lfs` and the dependent `fmuls` ahead of the stores, even into the prologue, as the target does. particle_effects setParticleQuadSize went from 60.3 to 100 with `0.5f` and `0.0f` in place of `lbl_803CC5F0` and `lbl_803CC5F4` (the quad-buffer stores to `lbl_80180010` sat between the loads). The `@N` against `lbl_` reloc name difference goes away once the unit defines its own `.sdata2`. Measure per function: ten other functions in the file gained 0.3 to 4.6, but setParticleViewMtx lost 2 to 3.5 per line, so it really reads the named constants. Where no store sits between the loads, the two forms give the same code.
 seen: main/main/effects/particle_effects
 
 ### Helper literals sit ahead of an earlier function's constants, and the target has no helper symbol → plain `static` helper defined above (auto-inlined)
@@ -98,7 +98,7 @@ With `-inline deferred`, put a plain `static` helper immediately after the calle
 Declare the helper before the caller. MWCC compiles the helper first and retains
 its literal when it inlines the call. Check for an extra function in the object.
 
-In `fn_8002B400`, the second loop uses `0.017453292f`. The first loop uses `-0.1`.
+In `initWaterSplash`, the second loop uses `0.017453292f`. The first loop uses `-0.1`.
 Moving the float initializer before both loops left the double first in the pool.
 The helper puts the float at `0x803CC658` and the double at `0x803CC660`.
 This restores 16 load offsets across seven functions.

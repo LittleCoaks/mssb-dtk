@@ -1043,7 +1043,7 @@ BOOL thwomp_smokeRelated(CastleSmokeEmitter* smoke) {
     s32 fallCounter;
 
     fallCounter = -smoke->_24;
-    fn_80033620(smoke);
+    sortParticleGroupByDepth(smoke);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     p = smoke->particles;
@@ -1051,8 +1051,8 @@ BOOL thwomp_smokeRelated(CastleSmokeEmitter* smoke) {
         if (p->_48 != 0) {
             p->_48 -= (lbl_80366158._28 == 0);
         } else if (p->_4A != 0) {
-            fn_8003403C(p->_38, p->_3C);
-            fn_80033CC8(p, smoke->_10);
+            setParticleQuadSize(p->_38, p->_3C);
+            drawParticleQuad(p, smoke->_10);
             if (lbl_80366158._28 == 0) {
                 if (p->_38 < p->scale) {
                     p->_38 += p->scale / thwompConstants;
@@ -1437,8 +1437,8 @@ void fn_3_C54D0(StadiumObject* obj) {
     GXSetCurrentMtx(GX_PNMTX0);
     while (p != NULL) {
         if (p->_48 <= 0 && p->_4A > 0 && p->_50 == 1) {
-            fn_8003403C(p->_38, p->_3C);
-            fn_80033CC8(p, handle->_10);
+            setParticleQuadSize(p->_38, p->_3C);
+            drawParticleQuad(p, handle->_10);
         }
         p = p->next;
     }
@@ -1485,7 +1485,7 @@ BOOL fn_3_C4F00(CastleFireballEmitter* handle) {
     f32 ang;
     f32 mag;
 
-    fn_80033620(handle);
+    sortParticleGroupByDepth(handle);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 
@@ -1549,8 +1549,8 @@ void fn_3_C4CF4(CastleFlameEmitter* emitter, u8 group) {
     fn_3_C4B80();
     while (p != NULL) {
         if (p->_48 <= 0 && p->_4A > 0 && group == p->_50) {
-            fn_8003403C(p->_38, p->_3C);
-            fn_80033CC8(p, emitter->_10);
+            setParticleQuadSize(p->_38, p->_3C);
+            drawParticleQuad(p, emitter->_10);
         }
         p = p->next;
     }
@@ -1619,7 +1619,7 @@ BOOL fn_3_C4724(CastleSparkEmitter* emitter) {
     CastleSparkParticle* p = emitter->particles;
     u32 i = 0;
 
-    fn_80033620(emitter);
+    sortParticleGroupByDepth(emitter);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
@@ -1629,8 +1629,8 @@ BOOL fn_3_C4724(CastleSparkEmitter* emitter) {
             if (p->_4A == 0) {
                 continue;
             }
-            fn_8003403C(p->_38, p->_3C);
-            fn_80033CC8(p, emitter->_10);
+            setParticleQuadSize(p->_38, p->_3C);
+            drawParticleQuad(p, emitter->_10);
             if (lbl_80366158._28 == 0) {
                 p->pos.x += p->vel.x;
                 p->pos.y += p->vel.y;
@@ -1942,14 +1942,14 @@ BOOL fn_3_C30F0(CastleFlameEmitter* emitter) {
             return FALSE;
         }
     }
-    fn_80033620(emitter);
+    sortParticleGroupByDepth(emitter);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
 
     do {
         if (p->_48 <= 0 && p->_4A != 0) {
-            fn_8003403C(p->_38, p->_3C);
-            fn_80033CC8(p, emitter->_10);
+            setParticleQuadSize(p->_38, p->_3C);
+            drawParticleQuad(p, emitter->_10);
             if (returnsCurrentMode() == 0) {
                 fn_3_C2EDC(p);
             }

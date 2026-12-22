@@ -1102,12 +1102,12 @@ extern void ACTShareBoneDisplayObject(Actor* actor, u16 bone, Actor* src, u16 sr
 extern void fn_800B2C08(Actor* actor, u16 value);
 extern void fn_800B2B54(UnkB2B4C* obj, u16 index, u8 value);
 extern void fn_800638B4(void* obj, void* entry);
-extern void fn_80063010(void* obj, void* entry);
+extern void setMagikoopaMirrorCallback(void* obj, void* entry);
 extern void fn_8004B7B4(void* obj, void* entry);
 extern void fn_800637BC(void* obj, void* entry);
 extern void fn_800637D4(void* obj, void* entry);
 extern void startActorFadeTask(void* obj, void* entry);
-extern void fn_80062ED4(void* obj, void* entry);
+extern void setShyGuyMirrorBones(void* obj, void* entry);
 extern void initSpecialHandBones(void* obj, void* entry);
 extern void (*lbl_803CBBF4)(void);
 extern void captureShadowTexture(void);
@@ -1150,7 +1150,7 @@ static inline u32 maxListedFileSize(void) {
 }
 extern u8 lbl_80366158[];
 extern void applyOrClearCharacterAnimation(s32 index, int a, u8 b, u8 c, s16 d, u8 e, s32 f);
-extern void fn_8004B208(void* obj, s16 anim, int collision, f32 time);
+extern void runAnimEffect(void* obj, s16 anim, int collision, f32 time);
 void applyCharacterAnimation(s32 index, int a, u8 b, u8 c, s16 d, u8 e, s32 f);
 /* For the object in slot 0x2D88: starts the ARAM transfer of its record's
  * animation bank into the first free bank slot, then on later calls polls
@@ -1313,7 +1313,7 @@ void advanceCharacterAnimations(u32* changedMask);
 extern int fn_80024C6C(void* obj, int which);
 extern void ACTGetBoneMtx(Actor* actor, u16 bone, Mtx out);
 extern void GXSetCurrentGXThread(void);
-extern void fn_8003414C(MtxPtr camera);
+extern void setParticleViewMtx(MtxPtr camera);
 static inline void copyBankDesc(ModelSlotBlock* dst, ModelSlotBlock* src) {
     dst->loaded = src->loaded;
     dst->slot = src->slot;
@@ -3560,7 +3560,7 @@ void fn_80017814(u8* rec, s32 slot, s32 mode, void (*callback)(u8*)) {
     case CHAR_ID_MAGIKOOPA_RED:
     case CHAR_ID_MAGIKOOPA_GREEN:
     case CHAR_ID_MAGIKOOPA_YELLOW:
-        fn_80063010(rec, entry);
+        setMagikoopaMirrorCallback(rec, entry);
         break;
     case CHAR_ID_BOWSERJR:
         fn_8004B7B4(rec, entry);
@@ -3601,7 +3601,7 @@ void fn_80017814(u8* rec, s32 slot, s32 mode, void (*callback)(u8*)) {
     case CHAR_ID_SHYGUY_YELLOW:
     case CHAR_ID_SHYGUY_GREEN:
     case CHAR_ID_SHYGUY_BLACK:
-        fn_80062ED4(rec, entry);
+        setShyGuyMirrorBones(rec, entry);
         break;
     }
 }
@@ -3672,7 +3672,7 @@ void fn_80017DBC(ModelOffsetObject* obj, int slot) {
     case CHAR_ID_MAGIKOOPA_RED:
     case CHAR_ID_MAGIKOOPA_GREEN:
     case CHAR_ID_MAGIKOOPA_YELLOW:
-        fn_80063010(obj, entry);
+        setMagikoopaMirrorCallback(obj, entry);
         break;
     case CHAR_ID_BOWSERJR:
         fn_8004B7B4(obj, entry);
@@ -3700,7 +3700,7 @@ void fn_80017DBC(ModelOffsetObject* obj, int slot) {
     case CHAR_ID_SHYGUY_YELLOW:
     case CHAR_ID_SHYGUY_GREEN:
     case CHAR_ID_SHYGUY_BLACK:
-        fn_80062ED4(obj, entry);
+        setShyGuyMirrorBones(obj, entry);
         break;
     }
 }
@@ -5148,7 +5148,7 @@ void advanceCharacterAnimations(u32* changedMask) {
             time = ACTGetAnimTime(*(Actor**)((u8*)hugeAnimStruct.actorTables[0] + (s8)obj[0x255] * 0x90 + 0x34));
         }
         if (highLevelSimulationFlag[0] == 0) {
-            fn_8004B208(obj, OBJ_S16(obj, 0x62), stadiumCollisionRelated(g_d_GameSettings.StadiumID, obj[0x275]), time);
+            runAnimEffect(obj, OBJ_S16(obj, 0x62), getStadiumSurface(g_d_GameSettings.StadiumID, obj[0x275]), time);
         }
     }
 }
@@ -5913,8 +5913,8 @@ void setupStadiumLights(void) {
                     DRAW_OVERLAY_TABLE(overlay);
                 }
                 if (*HA(0x307E) != 0) {
-                    fn_8003414C(CAMERA_VIEW(returnsCurrentMode()));
-                    minigamesGXStuff();
+                    setParticleViewMtx(CAMERA_VIEW(returnsCurrentMode()));
+                    updateAndDrawParticles();
                 }
             } else if (*HA(0x307A) == 5) {
                 fn_8001E488();
@@ -5926,8 +5926,8 @@ void setupStadiumLights(void) {
                 if (*(u16*)HA(0x3078) != 0) {
                     DRAW_OVERLAY_TABLE(overlay);
                 }
-                fn_8003414C(CAMERA_VIEW(returnsCurrentMode()));
-                minigamesGXStuff();
+                setParticleViewMtx(CAMERA_VIEW(returnsCurrentMode()));
+                updateAndDrawParticles();
             } else if (*HA(0x307A) != 0) {
                 RUN_STADIUM_HOOK(mode, 0);
                 if (*HA(0x307C) != 0) {
@@ -5943,8 +5943,8 @@ void setupStadiumLights(void) {
                 }
                 RUN_AND_CLEAR_STADIUM_HOOK(mode);
                 if (*HA(0x307E) != 0) {
-                    fn_8003414C(CAMERA_VIEW(returnsCurrentMode()));
-                    minigamesGXStuff();
+                    setParticleViewMtx(CAMERA_VIEW(returnsCurrentMode()));
+                    updateAndDrawParticles();
                 }
             }
         } while (mode-- != 0);
@@ -5957,8 +5957,8 @@ void setupStadiumLights(void) {
                 STADIUM_HOOK() = NULL;
             }
         }
-        fn_8003414C(CAMERA_VIEW(returnsCurrentMode()));
-        minigamesGXStuff();
+        setParticleViewMtx(CAMERA_VIEW(returnsCurrentMode()));
+        updateAndDrawParticles();
     }
 }
 

@@ -351,9 +351,9 @@ void sD_LoadGame(void) {
         g_Minigame.playerIDWithPowerup[0] = -1;
         sD_InitPulseTexture();
         kinoko_initPulseTextures();
-        minigamesSetSomePointers();
-        minigamesGXStuff();
-        minigamesSetSomePointers2();
+        resetParticleSystem();
+        updateAndDrawParticles();
+        initParticleSystem();
         bowserCastleSomething();
         g_GameLogic._125++;
     } else {

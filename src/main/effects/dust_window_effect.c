@@ -14,31 +14,31 @@ typedef struct EffectOffset {
     s32 z;
 } EffectOffset; // fixed point, divided by 100000
 
-extern s16 lbl_800FBCA8[];
-extern s16 lbl_800FBD14[];
+extern s16 onFireStartFrames[];
+extern s16 onFireEndFrames[];
 extern struct {
     u8 _00[0x28];
     u8 _28;
 } lbl_80366158;
-extern void fn_80030D88(Vec* pos, Vec* vec, void* params, s32 count);
+extern void spawnParticleBurst(Vec* pos, Vec* vec, void* params, s32 count);
 
-ParticleBurstParams lbl_800FC398 = {
+ParticleBurstParams onFireFireParams = {
     NULL, 7, 3, 100000, 30000, { 10000, 12, 8, 110000, 50000, 0, 60, 4500000, 20000000, 0, 2000000 }, 0xFFFFFF00, { 0, 75000, 0 },
 };
-ParticleBurstParams lbl_800FC3E8 = {
+ParticleBurstParams onFireSubFireParams = {
     NULL, 7, 10, 18000, 20000, { 60000, 12, 6, 109000, 101000, 0, 60, 4500000, 9400000, -1000000, 4500000 }, 0xFFFFFF00, { 0, 75000, 0 },
 };
-ParticleBurstParams lbl_800FC438 = {
+ParticleBurstParams onFireSmokeParams = {
     NULL, 4, 1, 60000, 10000, { 50000, 30, 8, 104000, 105999, 0, 90, 12800000, 10000000, 1000000, 6000000 }, 0x3C3C3C00, { 0, 75000, 0 },
 };
-ParticleBurstParams* lbl_800FC488[3] = { &lbl_800FC398, &lbl_800FC3E8, &lbl_800FC438 };
+ParticleBurstParams* onFireParams[3] = { &onFireFireParams, &onFireSubFireParams, &onFireSmokeParams };
 
 __declspec(section ".data") struct {
     EffectOffset offset[54];
     s32 _pad;
-} lbl_800FC494 = { 0 };
+} onFireOffsets = { 0 };
 
-void fn_8004BEB0(u8* obj, f32 frame) {
+void spawnOnFireEffect(u8* obj, f32 frame) {
     Control ctrl;
     Mtx m;
     Vec offset;
@@ -51,11 +51,11 @@ void fn_8004BEB0(u8* obj, f32 frame) {
         return;
     }
     character = ((s8*)obj)[0x252];
-    if (frame < (f32)lbl_800FBCA8[character] || frame > (f32)lbl_800FBD14[character]) {
+    if (frame < (f32)onFireStartFrames[character] || frame > (f32)onFireEndFrames[character]) {
         return;
     }
-    offset.x = (f32)lbl_800FC494.offset[character].x / 100000.0f;
-    entry = &lbl_800FC494.offset[((s8*)obj)[0x252]];
+    offset.x = (f32)onFireOffsets.offset[character].x / 100000.0f;
+    entry = &onFireOffsets.offset[((s8*)obj)[0x252]];
     offset.y = (f32)entry->y / 100000.0f;
     offset.z = (f32)entry->z / 100000.0f;
     getAnimationCollisionOffset(((s8*)obj)[0x254], 4, &offset);
@@ -66,11 +66,11 @@ void fn_8004BEB0(u8* obj, f32 frame) {
     dir.y = 0.0f;
     dir.z = 1.0f;
     PSMTXMultVec(m, &dir, &dir);
-    texture = lbl_803CBD0C;
-    lbl_800FC488[2]->texture = texture;
-    lbl_800FC488[1]->texture = texture;
-    lbl_800FC488[0]->texture = texture;
-    fn_80030D88(&offset, &dir, lbl_800FC488[0], 5);
-    fn_80030D88(&offset, &dir, lbl_800FC488[1], 5);
-    fn_80030D88(&offset, &dir, lbl_800FC488[2], 5);
+    texture = effectTexture;
+    onFireParams[2]->texture = texture;
+    onFireParams[1]->texture = texture;
+    onFireParams[0]->texture = texture;
+    spawnParticleBurst(&offset, &dir, onFireParams[0], 5);
+    spawnParticleBurst(&offset, &dir, onFireParams[1], 5);
+    spawnParticleBurst(&offset, &dir, onFireParams[2], 5);
 }

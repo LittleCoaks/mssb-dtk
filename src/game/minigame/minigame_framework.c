@@ -2390,8 +2390,8 @@ void minigameStartSwitcher(void) {
             }
         }
         if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_BOBOMB_DERBY) {
-            minigamesSetSomePointers();
-            minigamesGXStuff();
+            resetParticleSystem();
+            updateAndDrawParticles();
             g_Minigame.bOD_fireworksTimer = 0;
         }
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {

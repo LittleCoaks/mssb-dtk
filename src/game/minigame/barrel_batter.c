@@ -613,10 +613,10 @@ void bB_dropBarrel(int barrelIndex) {
             pos.y = -pos.y;
             pos.z -= 1.0f;
             if (barrel->currentPos.y <= 0.0f) {
-                fn_8004C108(&pos, TRUE);
+                spawnColoredDust(&pos, TRUE);
                 callSfx(0x2e4);
             } else {
-                fn_8004C108(&pos, FALSE);
+                spawnColoredDust(&pos, FALSE);
                 callSfx(0x2e5);
             }
         }
@@ -800,10 +800,10 @@ void bB_likelyReplaceBlownUpBarrels(int barrelIndex) {
             pos.z -= 1.0f;
             pos.y = -barrel->_28;
             if (0.0f == barrel->_28) {
-                fn_8004C108(&pos, TRUE);
+                spawnColoredDust(&pos, TRUE);
                 callSfx(0x2e4);
             } else {
-                fn_8004C108(&pos, FALSE);
+                spawnColoredDust(&pos, FALSE);
                 callSfx(0x2e5);
             }
         }

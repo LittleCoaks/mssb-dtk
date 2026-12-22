@@ -2171,8 +2171,8 @@ void fielding_handleCollisionsAndSpecialActions(void) {
     extern u16 stadiumHazardSoundIDs[16];
     extern u8 stadiumHazardSoundFxRelated[0xB4];
     extern u8 lbl_3_data_84B8[0x3C];
-    extern u8 fn_800639BC(s8 fielderIndex, Vec* currentPos, Vec* prevFramePos);
-    extern void maybeUpdateFielderTerrainStatus(s8 fielderIndex);
+    extern u8 updateFielderSplash(s8 fielderIndex, Vec* currentPos, Vec* prevFramePos);
+    extern void resetFielderSplashState(s8 fielderIndex);
     extern void processBallFielderCollision(u8 fielderIndex);
 
     for (i = 0; i < 9; i++) {
@@ -2209,7 +2209,7 @@ void fielding_handleCollisionsAndSpecialActions(void) {
                 prevPos.y = fielder->actionYOffset;
                 prevPos.z = fielder->posZLastFrame;
 
-                if (fn_800639BC((s8)i, &currentPos, &prevPos) >= 2) {
+                if (updateFielderSplash((s8)i, &currentPos, &prevPos) >= 2) {
                     if (g_d_GameSettings.StadiumID == STADIUM_ID_PEACH_GARDEN) {
                         vol = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD)
                                   ? lbl_3_data_84B8[0xe]
@@ -2231,7 +2231,7 @@ void fielding_handleCollisionsAndSpecialActions(void) {
                     }
                 }
             } else {
-                maybeUpdateFielderTerrainStatus((s8)i);
+                resetFielderSplashState((s8)i);
             }
 
             if ((collisionType & 0x7f) == BALL_COLLISION_TYPE_ROUGH_TERRAIN) {

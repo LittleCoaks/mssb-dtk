@@ -1149,8 +1149,8 @@ extern void setShadowBlobTexScale(int a, f32 x, f32 y);
 extern void drawActorObjectTable(void* model, int arg);
 extern void storeActorDrawArgs(void* model, int mode, ...);
 extern void fn_800BD8C4(void* model, int arg);
-extern void fn_8006C43C(void* fn);
-extern void fn_8006C3F0(void* fn);
+extern void setAnimEventOneShotHook(void* fn);
+extern void setAnimEventLoopHook(void* fn);
 extern void perfectPitchTrail_stopAll(void);
 extern void fireStarSwing_spawnTrail(int mode);
 extern void bowserStarSwing_spawnTrail(void);
@@ -1160,7 +1160,7 @@ extern void* ARAMTransfer(void* file, s32 a, s32 b, s32 c);
 extern void bowserCastleSomething(void);
 extern void warioPalaceSomething(void);
 extern void peachGardenSomething(void);
-extern void minigamesSetSomePointers(void);
+extern void resetParticleSystem(void);
 extern void chargeEffect_stopAll(void);
 extern void peachDaisyStarEffect_setup(BOOL isDaisy);
 extern void peachDaisyStarPitch_updateEffectTarget(BOOL isDaisy);
@@ -1173,11 +1173,11 @@ extern void queueShadowBlob(int idx, Vec* pos, Vec* vel, int flag);
 extern void fn_8003A6B0(int idx, void* arg, f32 a, f32 b);
 extern void setShadowBlobColor(int a, int b, int c);
 extern void resetShadowBlobs(int a);
-extern void fn_80028628(int a, int b, void* s0, void* pattern, void* p, void* s1, int d);
+extern void spawnFirework(int a, int b, void* s0, void* pattern, void* p, void* s1, int d);
 extern u8 framesToSwitchCam[2];
 extern void addDrawCallback(s32 arg0, void* arg1);
-extern u16 lbl_800F7860[8];
-extern void fn_80033B58(void* tex, int sub, int a, int b);
+extern u16 particleQuadTexCoords[8];
+extern void loadParticleTexture(void* tex, int sub, int a, int b);
 extern void processStadiumFileObjects(u8* types, int count, u8* base, u32* out);
 extern void setEffectTexture(void* tex);
 extern void fn_80035750(void* a, void* b, int c);
@@ -1193,7 +1193,7 @@ extern void minigameWinnerSpotlight_queue(int a, ...);
 extern void actorFx_queueFrameReset(void);
 extern BOOL marioHandOnFire_endFireAnimation(BOOL clear);
 extern void animatePitchersHandOnFire(void);
-extern s32 fn_8004ABE0(void);
+extern s32 getMarioHandFireStarted(void);
 extern void* _OSAllocFromHeap(s32 heap, s32 size);
 extern void freeMemoryBlock(void* p);
 extern void fn_800246D4(void* cmp, void* base, void* scratch, int size, int count);
@@ -1337,7 +1337,7 @@ int batterSwingTrail_draw(void) {
         spline3D_resample(spline[0], (Vec*)batterSwingTrailPoints[0], lbl_3_bss_9952, lbl_3_bss_9952 * 3 + 1);
         spline3D_resample(spline[1], (Vec*)batterSwingTrailPoints[1], lbl_3_bss_9952, lbl_3_bss_9952 * 3 + 1);
         GXLoadPosMtxImm(returnFloatFromModeIndex(returnsCurrentMode())->view, GX_PNMTX0);
-        fn_80033B58((void*)g_SceneEffects.texture, 1, 0, 0);
+        loadParticleTexture((void*)g_SceneEffects.texture, 1, 0, 0);
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
         GXSetCullMode(GX_CULL_NONE);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
@@ -1511,13 +1511,13 @@ void spriteAnim_draw(HudObj* obj, Mtx view, Vec* origin, HudEvalFn eval) {
             quad[3].x = obj->nodes[i].x;
             quad[3].y = obj->nodes[i].y + obj->nodes[i].h;
             PSMTXConcat(inv, concat, concat);
-            fn_80033B58(obj->textures[obj->nodes[i].texture], obj->nodes[i].subTexture, 0, 0);
+            loadParticleTexture(obj->textures[obj->nodes[i].texture], obj->nodes[i].subTexture, 0, 0);
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
             for (j = 0; j < 4; j++) {
                 PSMTXMultVec(concat, (Vec*)&quad[j], &out);
                 GXPosition3f32(origin->x + out.x, origin->y + out.y, origin->z + out.z);
                 GXColor1u32(0xFFFFFF00 | alpha);
-                GXTexCoord2f32((f32)lbl_800F7860[j * 2], (f32)lbl_800F7860[j * 2 + 1]);
+                GXTexCoord2f32((f32)particleQuadTexCoords[j * 2], (f32)particleQuadTexCoords[j * 2 + 1]);
             }
         }
     }
@@ -1741,15 +1741,15 @@ void contactWord_loadModels(void) {
 
 // .text:0x000BF20C size:0x2C mapped:0x806FE2A0
 void sceneFx_clearAnimEventHooks(void) {
-    fn_8006C43C(0);
-    fn_8006C3F0(0);
+    setAnimEventOneShotHook(0);
+    setAnimEventLoopHook(0);
 }
 
 // .text:0x000BF1AC size:0x60 mapped:0x806FE240
 void pauseAnimations(void) {
     int i;
 
-    minigamesSetSomePointers();
+    resetParticleSystem();
     chargeEffect_stopAll();
     perfectPitchTrail_stopAll();
     i = 12;
@@ -2640,7 +2640,7 @@ void maybeFireworks(int a, int b, int index, int c) {
     lbl_3_data_16FAC.word0 = lbl_3_data_16F64.word0 = ((s32*)&g_UNK_StadiumDetails)[1];
     slot->wordC = (s32)((f32)savedWordC * ((f32)lbl_3_data_16E88[index % 14] / 100000.0f));
     arg = lbl_3_data_16ECC[index] != NULL ? lbl_3_data_16ECC[index] : &lbl_3_data_16F04[lbl_3_bss_9968 & 0xF];
-    fn_80028628(a, b, &lbl_3_data_16F64, lbl_3_data_16E50[index % 14], arg, &lbl_3_data_16FAC, c);
+    spawnFirework(a, b, &lbl_3_data_16F64, lbl_3_data_16E50[index % 14], arg, &lbl_3_data_16FAC, c);
     lbl_3_bss_9968 += rand();
     slot->wordC = savedWordC;
     if (index == 13) {
@@ -2760,11 +2760,11 @@ void spriteAnimations(void) {
         minigameWinnerSpotlight_queue(g_SceneEffects.winnerSpotlightSlots[0], g_SceneEffects.winnerSpotlightSlots[1], g_SceneEffects.winnerSpotlightSlots[2], g_SceneEffects.winnerSpotlightSlots[3], g_SceneEffects.winnerSpotlightSlots[4]);
     }
     actorFx_queueFrameReset();
-    fn_8006C43C((void*)actorFx_onAnimEventOneShot);
-    fn_8006C3F0((void*)actorFx_onAnimEventLoop);
+    setAnimEventOneShotHook((void*)actorFx_onAnimEventOneShot);
+    setAnimEventLoopHook((void*)actorFx_onAnimEventLoop);
     if (marioHandOnFire_endFireAnimation(TRUE)) {
         animatePitchersHandOnFire();
-        if (fn_8004ABE0()) {
+        if (getMarioHandFireStarted()) {
             playSoundEffect(0x1B6);
         }
     }

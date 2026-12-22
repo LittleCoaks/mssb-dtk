@@ -32,7 +32,7 @@ f32 lbl_3_data_2A478[4][2] = {
     {0.09765625f, 1.0f},
     {0.0f, 1.0f},
 };
-extern void fn_80033B58(void*, int, int, int);
+extern void loadParticleTexture(void*, int, int, int);
 extern void addDrawCallback(int, void*);
 extern u8 drawBufferIndex;
 void* lbl_3_data_2A498[2][2] = {
@@ -181,7 +181,7 @@ void scoreboardDigits_setupGX(void) {
     GXLoadPosMtxImm(getCameraByMode(returnsCurrentMode())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetProjection(getCameraByMode(returnsCurrentMode())->proj, GX_PERSPECTIVE);
-    fn_80033B58(lbl_3_bss_D6E4, objOrTextureCount, 0, 0);
+    loadParticleTexture(lbl_3_bss_D6E4, objOrTextureCount, 0, 0);
 }
 
 // .text:0x0016D810 size:0x1A0 mapped:0x807AC8A4

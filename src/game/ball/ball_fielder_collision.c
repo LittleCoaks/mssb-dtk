@@ -82,8 +82,8 @@ typedef struct _DustParams {
 DustParams fielderDustParams = {
     41, 120, 240, 40, 10, 80000, 10000, 15000, 10000, 300, 10, 60, 200, 55, 26, 0,
 };
-extern void* lbl_803CBD0C;
-extern DustParticle* fn_80031F34(DustParticle* particles, int count);
+extern void* effectTexture;
+extern DustParticle* sortParticleList(DustParticle* particles, int count);
 
 // .text:0x0016D5E4 size:0x22C mapped:0x807AC678
 void processBallFielderCollision(u8 source) {
@@ -162,7 +162,7 @@ void fielderDust_spawn(Vec* pos, u8 source) {
     }
     existing = findParticleGroup(0, 0x1A);
     if (existing != NULL) {
-        added = (DustEmitter*)fn_800337CC(scratch, count, 1);
+        added = (DustEmitter*)allocParticleNodes(scratch, count, 1);
         if (added == NULL) {
             return;
         }
@@ -215,7 +215,7 @@ void fielderDust_initParticles(Vec* pos, DustEmitter* emitter, int count) {
     f32 speed;
     int shade;
 
-    emitter->texture = lbl_803CBD0C;
+    emitter->texture = effectTexture;
     for (; p != NULL; p = p->next) {
         p->rotDir = 0;
         p->vel.y = fielderDustParams.speedY / 100000.0f + (rand() % 100 - 50) / 1000.0;
@@ -252,7 +252,7 @@ BOOL fielderDust_draw(DustEmitter* emitter) {
 
     alive = 0;
 
-    p = emitter->particles = fn_80031F34(emitter->particles, emitter->count);
+    p = emitter->particles = sortParticleList(emitter->particles, emitter->count);
     link = &emitter->particles;
     deadTail = NULL;
     deadHead = NULL;
@@ -261,7 +261,7 @@ BOOL fielderDust_draw(DustEmitter* emitter) {
     do {
         if (p->lifetime != 0) {
             setParticleXform(p->scaleX, p->scaleY, p->rot);
-            fn_80033CC8(p, (int)emitter->texture);
+            drawParticleQuad(p, (int)emitter->texture);
             if (p->lifetime < fielderDustParams.fadeFrames) {
                 alpha = (int)p->alpha - 255.0f / fielderDustParams.fadeFrames;
                 if (alpha < 0) {

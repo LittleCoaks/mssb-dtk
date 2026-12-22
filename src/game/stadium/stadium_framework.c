@@ -500,9 +500,9 @@ void fn_3_B97C8(void (*func)(void)) {
 void cleanupMinigameResources(void) {
     u8 n;
 
-    minigamesSetSomePointers();
-    minigamesGXStuff();
-    minigamesSetSomePointers2();
+    resetParticleSystem();
+    updateAndDrawParticles();
+    initParticleSystem();
     if (cleanupFunction[0] != NULL) {
         cleanupFunction[0]();
         cleanupFunction[0] = NULL;
@@ -600,7 +600,7 @@ void hazardSimulationRelated(void) {
             stadiumObjectCollision.updateFunc();
         }
         if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
-            fn_800638CC();
+            resetAllFielderSplashes();
         }
         for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
             StadiumObject* obj = &stadiumObjectCollision.objects[i];

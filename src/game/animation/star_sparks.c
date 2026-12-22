@@ -13,7 +13,7 @@
 #include "stl/math.h"
 #include "HugeAnimStruct.h"
 
-// One 0x50-byte spark record, copied from a .data template and handed to fn_80026998.
+// One 0x50-byte spark record, copied from a .data template and handed to spawnSparkParticles.
 typedef struct _StarSparkParams {
     /*0x00*/ void* texture;
     /*0x04*/ u32 _04[3];
@@ -41,8 +41,8 @@ static u8 lbl_3_data_28558[0x18] = {
     0x04, 0x05, 0x06, 0x07, 0x08, 0x10, 0x11, 0x12, 0x13, 0x14, 0x16, 0x17,
     0x18, 0x19, 0x1A, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x21, 0x22, 0x23, 0x00,
 };
-extern void* lbl_803CBD0C;
-extern void fn_80026998(StarSparkParams* params);
+extern void* effectTexture;
+extern void spawnSparkParticles(StarSparkParams* params);
 
 // The animated character a drawing item follows.
 typedef struct _MagiAnimObj {
@@ -109,7 +109,7 @@ static inline void fieldingSpawnSpark(FieldingDrawItem *item) {
     obj = item->obj;
     memset(&offset, 0, sizeof(offset));
     memcpy(&spark, &starSparkTemplate, sizeof(spark));
-    spark.texture = lbl_803CBD0C;
+    spark.texture = effectTexture;
     if (!getAnimationCollisionOffset(obj->charIdx, node, &offset)) {
         memset(&offset, 0, sizeof(offset));
         getAnimationCollisionOffset(obj->charIdx, 4, &offset);
@@ -118,7 +118,7 @@ static inline void fieldingSpawnSpark(FieldingDrawItem *item) {
     spark.color[0] = (u8)(rand() % 256);
     spark.color[1] = (u8)(rand() % 256);
     spark.color[2] = (u8)(rand() % 256);
-    fn_80026998(&spark);
+    spawnSparkParticles(&spark);
     item->started = TRUE;
 }
 
@@ -250,7 +250,7 @@ void fn_3_1678A8(void) {
 
             memcpy(&p, &starSparkTemplate, sizeof(p));
             for (i = 0; i < 1; i++) {
-                p.texture = lbl_803CBD0C;
+                p.texture = effectTexture;
                 p.scaleEnd = p.scaleStart;
                 angle = 0.0f;
                 angle += 45.0 * (2.0 * (rand() / 32767.0f - 0.5));
@@ -276,7 +276,7 @@ void fn_3_1678A8(void) {
                 p.color[0] = rand() % 256;
                 p.color[1] = rand() % 256;
                 p.color[2] = rand() % 256;
-                fn_80026998(&p);
+                spawnSparkParticles(&p);
             }
             item->started = TRUE;
         } else if (item->started != FALSE) {
@@ -312,7 +312,7 @@ void fn_3_1674D0(void) {
                 vel.y = vel.y * ((f32)item->frame / 10.0f);
                 PSVECAdd(&vel, &offset, &vel);
                 memcpy(&p, &starSparkTemplate, sizeof(p));
-                p.texture = lbl_803CBD0C;
+                p.texture = effectTexture;
                 PSMTXInverse(getCameraByMode(0)->view, mtx);
                 for (i = 0; i < 5; i++) {
                     tmp.x = 0.5f * (2.0f * (rand() / 32767.0f - 0.5f));
@@ -324,7 +324,7 @@ void fn_3_1674D0(void) {
                     p.color[0] = rand() % 256;
                     p.color[1] = rand() % 256;
                     p.color[2] = rand() % 256;
-                    fn_80026998(&p);
+                    spawnSparkParticles(&p);
                 }
             } else {
                 removeCurrentDrawingItem();
@@ -357,7 +357,7 @@ void fn_3_167178(void) {
         PSMTXInverse(getCameraByMode(0)->view, mtx);
         memcpy(&p, &starSparkTemplate, sizeof(p));
         memcpy(&p.pos, &offset, sizeof(Vec));
-        p.texture = lbl_803CBD0C;
+        p.texture = effectTexture;
         p.scaleEnd = p.scaleStart;
         for (i = 0; i < 20; i++) {
             angle = 18.0 * i;
@@ -373,7 +373,7 @@ void fn_3_167178(void) {
             p.color[0] = rand() % 256;
             p.color[1] = rand() % 256;
             p.color[2] = rand() % 256;
-            fn_80026998(&p);
+            spawnSparkParticles(&p);
         }
         removeCurrentDrawingItem();
     }
@@ -449,7 +449,7 @@ void starSparks_spawnAtBone(MagiAnimObj* obj, s8 node) {
 
     memset(&offset, 0, sizeof(Vec));
     memcpy(&p, &starSparkTemplate, sizeof(p));
-    p.texture = lbl_803CBD0C;
+    p.texture = effectTexture;
     if (!getAnimationCollisionOffset(obj->charIdx, node, &offset)) {
         memset(&offset, 0, sizeof(Vec));
         getAnimationCollisionOffset(obj->charIdx, 4, &offset);
@@ -458,7 +458,7 @@ void starSparks_spawnAtBone(MagiAnimObj* obj, s8 node) {
     p.color[0] = rand() % 256;
     p.color[1] = rand() % 256;
     p.color[2] = rand() % 256;
-    fn_80026998(&p);
+    spawnSparkParticles(&p);
 }
 
 // .text:0x0016699C size:0x294 mapped:0x807A5A30
@@ -471,7 +471,7 @@ void applyStarRelatedTransformations(void) {
 
     memset(&offset, 0, sizeof(Vec));
     memcpy(&p, &starSparkTemplate, sizeof(p));
-    p.texture = lbl_803CBD0C;
+    p.texture = effectTexture;
     offset.x = 2.0f * (((f32)rand() / 32767.0f) - 0.5f);
     offset.y = 0.5f * (2.0f * (((f32)rand() / 32767.0f) - 0.5f));
     PSMTXInverse(getCameraByMode(0)->view, mtx);
@@ -507,7 +507,7 @@ void applyStarRelatedTransformations(void) {
     p.color[0] = rand() % 256;
     p.color[1] = rand() % 256;
     p.color[2] = rand() % 256;
-    fn_80026998(&p);
+    spawnSparkParticles(&p);
 }
 
 // .text:0x0016696C size:0x30 mapped:0x807A5A00
@@ -545,7 +545,7 @@ void starSparks_spawnAtPos(Vec* pos) {
             v.y *= -1.0f;
         }
         lbl_3_bss_B9E0.count = 0;
-        p.texture = lbl_803CBD0C;
+        p.texture = effectTexture;
         v.x += 5.0f * ((f32)rand() / 32767.0f - 0.5f);
         v.y -= 3.0f * ((f32)rand() / 32767.0f);
         v.z -= 0.45f;
@@ -553,6 +553,6 @@ void starSparks_spawnAtPos(Vec* pos) {
         p.color[0] = rand() % 256;
         p.color[1] = rand() % 256;
         p.color[2] = rand() % 256;
-        fn_80026998(&p);
+        spawnSparkParticles(&p);
     }
 }

@@ -359,7 +359,7 @@ void skinTest_handleInput(void) {
         setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
         SetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, fogOff);
         DBG_SCENE()->parent->state = 1;
-        minigamesSetSomePointers();
+        resetParticleSystem();
         return;
     }
     proc = PAD_PROC;
@@ -445,7 +445,7 @@ void skinTest_handleInput(void) {
             if (gFlag3) {
                 skinTest_spawnParticles();
             } else {
-                minigamesSetSomePointers();
+                resetParticleSystem();
             }
             break;
         }
@@ -511,7 +511,7 @@ void skinTest_handleInput(void) {
             if (gFlag3) {
                 fn_1_1994C();
             } else {
-                minigamesSetSomePointers();
+                resetParticleSystem();
             }
             break;
         }

@@ -5,7 +5,7 @@
 #include "Dolphin/vec.h"
 
 /* 0x70-byte effect description copied from a .data template and passed to
- * fn_8002B7F8. Only the fields scaled at run time are named. */
+ * spawnWaterSplash. Only the fields scaled at run time are named. */
 typedef struct {
     /* 0x00 */ void* texture;
     /* 0x04 */ s32 unk04[4];
@@ -17,14 +17,14 @@ typedef struct {
     /* 0x60 */ u8 _60[0x70 - 0x60];
 } EffectSpawnParams; // size: 0x70
 
-void fn_8002B7F8(Vec* pos, EffectSpawnParams* params, int count);
+void spawnWaterSplash(Vec* pos, EffectSpawnParams* params, int count);
 
 /* Clears every fielder's splash state, then one fielder's. */
-void fn_800638CC(void);
-void maybeUpdateFielderTerrainStatus(s8 fielderIndex);
+void resetAllFielderSplashes(void);
+void resetFielderSplashState(s8 fielderIndex);
 
 /* Water splash effects for fielder `fielderIndex` from the movement since last frame; returns 3 when a splash was spawned by a foot crossing the surface, 1 when standing still. */
-u8 fn_800639BC(s8 fielderIndex, Vec* currentPos, Vec* prevFramePos);
+u8 updateFielderSplash(s8 fielderIndex, Vec* currentPos, Vec* prevFramePos);
 
 void handleBallRollInWater(Vec* pos, Vec* vel);
 

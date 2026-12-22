@@ -70,7 +70,7 @@ extern void minigameTrail_setPoint(int index, f32 x, f32 y, f32 z);
 extern void piranhaPanic_emitFielderHitFire(int arg);
 extern void piranhaPanic_spawnBombExplosion(VecXYZ* pos);
 extern void bobOmbFuseSpark_removeFollow(s16 index);
-extern void fn_80062BE4(Vec* pos);
+extern void spawnImpactFlare(Vec* pos);
 extern VecXYZ pP_goalBallPositions[4][3];
 extern s8 pP_opponentRankWeights[3];
 extern u8 lbl_3_data_21E18[4];
@@ -265,9 +265,9 @@ void pP_LoadGame(void) {
         } else {
             g_Minigame._1B4E = RandomInt_Game_Range(lbl_3_data_21DC8[4][0], lbl_3_data_21DC8[4][1]) * 60;
         }
-        minigamesSetSomePointers();
-        minigamesGXStuff();
-        minigamesSetSomePointers2();
+        resetParticleSystem();
+        updateAndDrawParticles();
+        initParticleSystem();
         for (j = 0; j < PP_OBJECT_COUNT; j++) {
             PP_OBJECT(j)->state = 0;
         }
@@ -565,7 +565,7 @@ void pP_UpdateThrownBall(int p) {
                     piranhaPanic_spawnBombExplosion(&hitPos);
                     bobOmbFuseSpark_removeFollow(p);
                 } else {
-                    fn_80062BE4((Vec*)&hitPos);
+                    spawnImpactFlare((Vec*)&hitPos);
                 }
                 if (PP.ballKind[p] == 5) {
                     callSfx(0x309);

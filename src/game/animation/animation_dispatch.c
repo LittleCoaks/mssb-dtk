@@ -160,7 +160,7 @@ extern void AnimateCharacter(int charId, int animId, int a2, int a3, int a4, s16
 extern void QueueCharacterAnimation(int charId, int animId, int a2, int a3, int a4, u8 a5, int a6);
 extern void fn_8001B4D8(int idx);
 extern void fn_8001B5EC(int idx, int arg);
-extern void fn_8004AE18(int index);
+extern void updateKnockbackDust(int index);
 extern void fn_8001C528(int arg);
 extern void** getAnimObjectActor(AnimObject* obj);
 extern f32 getActorBoneAnimTime(void* actor, u16 bone);
@@ -2194,9 +2194,9 @@ BOOL animationsForFielding(int fielderIdx) {
             if (fielder->_0200 != 0) {
                 obj->_26F = 1;
                 if (g_d_GameSettings.minigamesEnabled) {
-                    fn_8004AE18(fielder->minigamePlayerSlot);
+                    updateKnockbackDust(fielder->minigamePlayerSlot);
                 } else {
-                    fn_8004AE18(fielderIdx);
+                    updateKnockbackDust(fielderIdx);
                 }
             }
             if (slot->_50 != 0) {

@@ -4,8 +4,8 @@
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
 
-/* One 0x50-byte particle-burst record, as fn_80031CA4 consumes it. The
- * defaults live in a .data table (lbl_800FC720) reached through lbl_803CB860. */
+/* One 0x50-byte particle-burst record, as spawnParticleRing consumes it. The
+ * defaults live in a .data table (defaultDustParamsData) reached through defaultDustParams. */
 typedef struct ParticleBurstParams {
     /* 0x00 */ void* texture;
     /* 0x04 */ s32 unk4;
@@ -17,11 +17,11 @@ typedef struct ParticleBurstParams {
     /* 0x44 */ s32 _44[3];
 } ParticleBurstParams; // size 0x50
 
-extern ParticleBurstParams* lbl_803CB860;
-extern void* lbl_803CBD0C;
+extern ParticleBurstParams* defaultDustParams;
+extern void* effectTexture;
 
-void fn_80031CA4(Vec* pos, ParticleBurstParams* params);
+void spawnParticleRing(Vec* pos, ParticleBurstParams* params);
 void spawnDust(Vec* pos);
-void fn_8004C108(Vec* pos, u8 colorIndex);
+void spawnColoredDust(Vec* pos, u8 colorIndex);
 
 #endif // !__EFFECTS_DUST_H_

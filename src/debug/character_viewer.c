@@ -44,15 +44,15 @@
 
 extern MemoryStack lbl_80366158;
 
-extern u32 lbl_80108B90[];
+extern u32 flareBurstParams[];
 extern u8 drawBufferIndex;
-extern void fn_800324EC(u16 id, s32 a, s32 b, void *params);
-extern void fn_8002955C(Vec *pos, s32 arg, void *emitter);
-extern void fn_80031CA4(Vec *pos, void *params);
-extern void fn_80030D88(Vec *start, Vec *dir, void *slot, s32 arg);
+extern void spawnFlareBurstAtBone(u16 id, s32 a, s32 b, void *params);
+extern void spawnRotatingParticles(Vec *pos, s32 arg, void *emitter);
+extern void spawnParticleRing(Vec *pos, void *params);
+extern void spawnParticleBurst(Vec *start, Vec *dir, void *slot, s32 arg);
 extern void startBodyHoldTask(void *buf, s32 a, void (*cb)(BOOL), u16 count, void *data);
 extern void rodInitY(void *buf, f32 a, f32 b, f32 c, f32 d);
-extern void fn_8004B208(s32 a, s32 b, s32 c, f32 v);
+extern void runAnimEffect(s32 a, s32 b, s32 c, f32 v);
 extern void drawActorObjectTable(void *a, void *b);
 extern void aimBoneAtTarget(s32 a, Vec *v);
 extern void fn_80026130(s32 a, void *p, f32 f);
@@ -60,15 +60,15 @@ extern void addDrawCallback(s32 arg0, void *arg1);
 extern void ACTGetBoneMtx(void *model, u16 idx, void *out);
 extern void fn_800B806C(s32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g, f32 h);
 extern void fn_80052D70(void);
-extern void minigamesSetSomePointers(void);
-extern void fn_8002F258(Vec *pos, s32 id, void *params);
-extern void fn_8002F1AC(Vec *pos, s32 id);
+extern void resetParticleSystem(void);
+extern void spawnSkidMark(Vec *pos, s32 id, void *params);
+extern void extendSkidMark(Vec *pos, s32 id);
 extern void trackedBodyStop(void);
 extern void ACTShareBoneDisplayObject(void *model, u16 a, void *model2, u16 i);
 extern u32 getHandTrackFlags(void *p);
 extern DbgFog lbl_803C5090;
 extern void startScreenCaptureTask(void);
-extern void fn_800330CC(s32 a, u32 b, Vec *c, Vec *d, f32 e, u32 f, f32 g, s32 h);
+extern void spawnBouncingParticles(s32 a, u32 b, Vec *c, Vec *d, f32 e, u32 f, f32 g, s32 h);
 extern void applyYScale14Over15(void *a, void *b);
 extern int fn_800B3C04(int a, void *model, Mtx m);
 extern void fn_800BDA24(void *arg);
@@ -76,7 +76,7 @@ extern s32 fn_80024DB0(void *state);
 extern void fn_80024FA4(void *model, void *handle, void *state, s32 arg);
 extern void fn_800BD8C4(void *table, Mtx m);
 extern void fn_80038EC4(void *a, void *b, s32 c);
-extern void fn_8003414C(Mtx m);
+extern void setParticleViewMtx(Mtx m);
 extern void LITAlloc(void **light);
 extern void LITInitAttn(void *light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
 extern void LITInitPos(void *light, f32 x, f32 y, f32 z);
@@ -96,14 +96,14 @@ extern void initActorArray(int count);
 extern void characterAndBallDisplayRelated(void *entry, u16 buffer, u16 slot, void *layout, void *anim, int arg5);
 extern void storeActorDrawArgs(void *actor, int mode, ...);
 extern void fn_800B2C08(void *a, int b);
-extern u32 fn_80063010(void *a, void *b);
+extern u32 setMagikoopaMirrorCallback(void *a, void *b);
 extern u32 fn_800638B4(void *a, void *b);
 extern u32 fn_8004B7B4(void *a, void *b);
 extern u32 fn_800637BC(void *a, void *b);
 extern u32 fn_800637D4(void *a, void *b);
 extern u32 startActorFadeTask(void *a, void *b);
-extern u32 fn_80062ED4(void *a, void *b);
-extern u8 lbl_800F787C[];
+extern u32 setShyGuyMirrorBones(void *a, void *b);
+extern u8 flareParams[];
 
 static u8 gap_69EC[4];
 static u8 lbl_1_bss_6988[1][0x64];
@@ -2108,7 +2108,7 @@ static s32 lbl_1_data_F10C[26] = {
     0xC350, -1000,
 };
 
-static s32 *lbl_1_data_F174[2] = {&lbl_1_data_F10C[18], (s32 *)lbl_800F787C};
+static s32 *lbl_1_data_F174[2] = {&lbl_1_data_F10C[18], (s32 *)flareParams};
 
 static u16 lbl_1_data_F17C[6] = {
     0x0007, 0x0008, 0x0004, 0x0005, 0x0006, 0xFFFF,
@@ -3187,7 +3187,7 @@ void charView_mainPage(void) {
         }
     } else if (BTN_PRESSED & INPUT_BUTTON_B) {
         gCharViewPage = 0;
-        minigamesSetSomePointers();
+        resetParticleSystem();
     }
 }
 
@@ -3521,7 +3521,7 @@ void charView_setupModel(void) {
     case 34:
     case 35:
     case 36:
-        fn_80063010(s0, entry0);
+        setMagikoopaMirrorCallback(s0, entry0);
         break;
     case 2:
         lbl_1_bss_60E8 = fn_800638B4(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
@@ -3555,7 +3555,7 @@ void charView_setupModel(void) {
     case 45:
     case 46:
     case 47:
-        lbl_1_bss_60E8 = fn_80062ED4(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
+        lbl_1_bss_60E8 = setShyGuyMirrorBones(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
         break;
     default:
         lbl_1_bss_60E8 = 0;
@@ -3726,7 +3726,7 @@ static inline void dbgRecordFrame(BOOL on, s32 a, s32 b, f32 v) {
             return;
         }
     }
-    fn_8004B208(a, b, lbl_1_bss_5F62 < 0 ? 0 : lbl_1_bss_5F62, v);
+    runAnimEffect(a, b, lbl_1_bss_5F62 < 0 ? 0 : lbl_1_bss_5F62, v);
 }
 
 // .text:0x000129D0 size:0x548
@@ -3799,7 +3799,7 @@ void charView_updateModels(void) {
     if (hugeAnimStruct._3083 != 0) {
         fn_80038EC4(&hugeAnimStruct.poolObjects[hugeAnimStruct._3084], (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[hugeAnimStruct._3084], 0);
     }
-    fn_8003414C(gCharViewCamera.mtx0);
+    setParticleViewMtx(gCharViewCamera.mtx0);
 }
 
 // .text:0x00012820 size:0x1B0
@@ -4457,7 +4457,7 @@ void fn_1_10044(void) {
             PSMTXRotRad(m2, 'y', 0.01745329238474369 * (360.0 * lbl_1_data_AE12 / 4096.0));
             PSMTXConcat(m2, m1, m1);
             PSMTXMultVec(m1, &lbl_1_data_AE14, &lbl_1_data_AE14);
-            fn_800330CC(lbl_1_data_ADF4, lbl_1_data_ADF0, &lbl_1_data_AE04, &lbl_1_data_AE14,
+            spawnBouncingParticles(lbl_1_data_ADF4, lbl_1_data_ADF0, &lbl_1_data_AE04, &lbl_1_data_AE14,
                         lbl_1_data_ADF8, lbl_1_data_ADFC, lbl_1_data_AE00, 0);
         }
     } else if (rep & INPUT_BUTTON_B) {
@@ -4748,7 +4748,7 @@ void fn_1_F6E4(void) {
     charView_editEffectParam(p, lbl_1_data_F0A8, 12);
     if (BTN_REPEAT & INPUT_BUTTON_A) {
         p[0] = lbl_1_bss_3098;
-        fn_80031CA4(&v, p);
+        spawnParticleRing(&v, p);
     } else if (BTN_REPEAT & INPUT_BUTTON_B) {
         gCharViewCursor = 0;
         gCharViewPage = 10;
@@ -4799,29 +4799,29 @@ void fn_1_F50C(void) {
         a->pos.y = s->pos.y;
         a->pos.z = s->pos.z;
     }
-    fn_80030D88(&s->pos, &s->vel, lbl_1_data_F10C, 5);
+    spawnParticleBurst(&s->pos, &s->vel, lbl_1_data_F10C, 5);
     if (s->b3E != 0) {
         s->b3E = FALSE;
         if (s->b3F != 0) {
             getAnimRelatedCoordinates(0, 0x1E, (VecXYZ *)&p);
             p.y = 0.0f;
-            fn_8002F258(&p, s->w38, lbl_1_data_F174[0]);
+            spawnSkidMark(&p, s->w38, lbl_1_data_F174[0]);
             getAnimRelatedCoordinates(0, 0x22, (VecXYZ *)&p);
             p.y = 0.0f;
-            fn_8002F258(&p, s->w38 + 1, lbl_1_data_F174[0]);
+            spawnSkidMark(&p, s->w38 + 1, lbl_1_data_F174[0]);
         } else {
-            fn_8002F258(&s->pos, s->w38, lbl_1_data_F174[0]);
+            spawnSkidMark(&s->pos, s->w38, lbl_1_data_F174[0]);
         }
     } else {
         if (s->b3F != 0) {
             getAnimRelatedCoordinates(0, 0x1E, (VecXYZ *)&p);
             p.y = 0.0f;
-            fn_8002F1AC(&p, s->w38);
+            extendSkidMark(&p, s->w38);
             getAnimRelatedCoordinates(0, 0x22, (VecXYZ *)&p);
             p.y = 0.0f;
-            fn_8002F1AC(&p, s->w38 + 1);
+            extendSkidMark(&p, s->w38 + 1);
         } else {
-            fn_8002F1AC(&s->pos, s->w38);
+            extendSkidMark(&s->pos, s->w38);
         }
     }
     PSVECAdd(&s->vel, &s->acc, &s->vel);
@@ -4866,10 +4866,10 @@ void fn_1_F37C(void) {
 void fn_1_F2F8(void) {
     u16 b = BTN_REPEAT;
     if (b & INPUT_BUTTON_A) {
-        lbl_80108B90[0] = lbl_1_bss_3098;
-        fn_800324EC(lbl_1_data_F17C[0], 0, -1, lbl_80108B90);
+        flareBurstParams[0] = lbl_1_bss_3098;
+        spawnFlareBurstAtBone(lbl_1_data_F17C[0], 0, -1, flareBurstParams);
     } else if (b & INPUT_BUTTON_B) {
-        lbl_80108B90[0] = 0;
+        flareBurstParams[0] = 0;
         gCharViewCursor = 0;
         gCharViewPage = 10;
     }
@@ -4891,9 +4891,9 @@ void fn_1_F1D8(void) {
     v.y = 0.0f;
     v.z = 1.0f;
     PSMTXMultVec(m, &v, &v);
-    fn_80030D88(&p, &v, lbl_1_data_F278[0], 5);
-    fn_80030D88(&p, &v, lbl_1_data_F278[1], 5);
-    fn_80030D88(&p, &v, lbl_1_data_F278[2], 5);
+    spawnParticleBurst(&p, &v, lbl_1_data_F278[0], 5);
+    spawnParticleBurst(&p, &v, lbl_1_data_F278[1], 5);
+    spawnParticleBurst(&p, &v, lbl_1_data_F278[2], 5);
     if (--s->w20 == 0) {
         removeCurrentDrawingItem();
     }
@@ -4927,7 +4927,7 @@ void fn_1_F040(void) {
     u16 b = BTN_REPEAT;
     if (b & INPUT_BUTTON_A) {
         lbl_1_data_F2A0[0] = lbl_1_bss_3098;
-        fn_8002955C(&v, 0, lbl_1_data_F2A0);
+        spawnRotatingParticles(&v, 0, lbl_1_data_F2A0);
     } else if (b & INPUT_BUTTON_B) {
         gCharViewCursor = 0;
         gCharViewPage = 10;
@@ -5498,7 +5498,7 @@ void fn_1_D590(s32 a, s32 b, f32 v) {
             return;
         }
     }
-    fn_8004B208(a, b, lbl_1_bss_5F62 < 0 ? 0 : lbl_1_bss_5F62, v);
+    runAnimEffect(a, b, lbl_1_bss_5F62 < 0 ? 0 : lbl_1_bss_5F62, v);
 }
 
 // .text:0x0000D4BC size:0xD4

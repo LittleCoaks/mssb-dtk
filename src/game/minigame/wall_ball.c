@@ -47,7 +47,7 @@ extern f32 wallBall_pitcherWaitingOffsets[];
 extern f32 fieldingStartingCoords_regular[];
 extern VecXYZ wallBall_wallPosTable[];
 extern void fn_800246D4(void* cmp, void* base, void* scratch, int size, int count);
-extern void fn_8004C108(VecXYZ* pos, BOOL flag);
+extern void spawnColoredDust(VecXYZ* pos, BOOL flag);
 extern s16 minigameTuningConstants[10];
 extern u8 wallBall_inningLimits[5];
 extern u8 wallBall_inningLimitThreshold;
@@ -280,9 +280,9 @@ void wallBallInitializeValues(void) {
             g_Minigame.coinState[i] = FALSE;
         }
 
-        minigamesSetSomePointers();
-        minigamesGXStuff();
-        minigamesSetSomePointers2();
+        resetParticleSystem();
+        updateAndDrawParticles();
+        initParticleSystem();
         peachGardenSomething();
         g_GameLogic._125++;
     } else {
@@ -364,7 +364,7 @@ void wallBallResetPlayState(void) {
     setDefaultInMemPitcher();
     setDefaultInMemFielder();
     memset(&g_Minigame.aiInputs, 0, 0x78);
-    Set_803cb848(TRUE);
+    setAnimEffectsEnabled(TRUE);
     g_FieldingLogic.playOverCounter = 0;
     g_UnkSimulation_31AC0._05 = 0;
     g_UnkSimulation_31AC0._06 = 4;
@@ -934,7 +934,7 @@ void wallBallDropInNewWalls(void) {
                 if (wall->_4 <= wall->_10) {
                     wall->_4 = wall->_10;
                     wall->_28 = 3;
-                    fn_8004C108((VecXYZ*)&wall->_C, TRUE);
+                    spawnColoredDust((VecXYZ*)&wall->_C, TRUE);
                     callSfx(0x2F4);
                 }
                 active++;

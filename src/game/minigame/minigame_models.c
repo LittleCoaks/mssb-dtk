@@ -151,7 +151,7 @@ extern PMMinigame g_Minigame;
 #define SD g_Minigame.sd
 #define PP g_Minigame.pp
 
-extern void fn_80033B58(void* tex, int sub, int a, int b);
+extern void loadParticleTexture(void* tex, int sub, int a, int b);
 
 static inline void pmSetupQuadState(void) {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
@@ -178,7 +178,7 @@ static inline void pmSetupQuadCamera(int sub) {
     GXLoadPosMtxImm(getCameraByMode(returnsCurrentMode())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetProjection(getCameraByMode(returnsCurrentMode())->proj, GX_PERSPECTIVE);
-    fn_80033B58(*(void**)(animRelated + 0x6C), sub, 0, 0);
+    loadParticleTexture(*(void**)(animRelated + 0x6C), sub, 0, 0);
 }
 
 extern s16 lbl_3_data_21E68[26];
@@ -196,7 +196,7 @@ extern void wallBall_spawnNoteBlockBurst(void* modelObj, VecXYZ* pos);
 extern void bobOmbFuseSpark_spawnFollow(s16 idx, VecXYZ* pos, VecXYZ* rot);
 extern void barrelBatter_spawnMachineSparks(int frames, f32* pos);
 extern void barrelBatterRel(VecXYZ* pos);
-extern void fn_80062C24(VecXYZ* pos);
+extern void spawnPitchingMachineFlash(VecXYZ* pos);
 
 #define PM_COMMON_MODEL_COUNT 27
 #define PM_PIRANHA_MODEL 17
@@ -456,9 +456,9 @@ void mm_CleanupResources(void) {
         hugeAnimStruct.actorCount = 0;
     }
     hugeAnimStruct._307E = 0;
-    minigamesSetSomePointers();
-    minigamesGXStuff();
-    minigamesSetSomePointers2();
+    resetParticleSystem();
+    updateAndDrawParticles();
+    initParticleSystem();
     fn_80035B50(0xD);
     cleanupMinigameResources();
     fn_3_5E60();
@@ -657,7 +657,7 @@ void mm_PlacePitchingMachine(PMEffect* fx, int idx) {
                     v.x = bOD_bB_pitchBallPos.x;
                     v.y = -bOD_bB_pitchBallPos.y;
                     v.z = bOD_bB_pitchBallPos.z - 0.5f;
-                    fn_80062C24(&v);
+                    spawnPitchingMachineFlash(&v);
                     callSfx(0x2D6);
                 }
                 fx->pos.z += machineRecoil;

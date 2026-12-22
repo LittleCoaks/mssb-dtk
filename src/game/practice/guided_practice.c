@@ -23,7 +23,7 @@ extern void QueueTextToDisplay(int code, int arg1);
 extern void stopAllEffects(void);
 extern void fn_80011BE4(int arg0);
 extern void fn_80035B50(int arg0);
-extern void minigamesSetSomePointers(void);
+extern void resetParticleSystem(void);
 extern void transitionToPlayerControl(void);
 extern u8 animRelated[0x124];
 
@@ -1182,7 +1182,7 @@ int setUpPlayerTryingSkill(void) {
         }
     } else {
 transition:
-        minigamesSetSomePointers();
+        resetParticleSystem();
         transitionToPlayerControl();
         return TRUE;
     }

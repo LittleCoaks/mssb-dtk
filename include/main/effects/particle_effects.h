@@ -102,11 +102,11 @@ typedef struct BallTrailParams {
 
 void spawnBallTrailParticles(Vec* pos, Vec* dir, u8* params); // BallTrailParams
 void spawnPeachStarEffect(Vec* start, Vec* end, DriftParams* params);
-BOOL maybeTexOrSpriteRelated(u8* group);
-void fn_80026998(ParticleSpawnParams* src);
+BOOL updateAndDrawSparkParticles(u8* group);
+void spawnSparkParticles(ParticleSpawnParams* src);
 
 void freeParticleList(void* particles);
-ParticleGroup* fn_800337CC(void* buf, int count, int requireAll);
+ParticleGroup* allocParticleNodes(void* buf, int count, int requireAll);
 void freeParticleGroupsOfType(u8 arg0);
 BOOL particleGroupTypeExists(u8 id);
 void freeParticleEffect(void* effect);
@@ -115,8 +115,8 @@ void* allocParticleEffect(void* update, int priority, int kind, int count, int r
 
 void setParticleXform(f32 scaleX, f32 scaleY, f32 rot);
 
-void minigamesSetSomePointers(void);
-void minigamesGXStuff(void);
-void minigamesSetSomePointers2(void);
+void resetParticleSystem(void);
+void updateAndDrawParticles(void);
+void initParticleSystem(void);
 
 #endif // !__EFFECTS_PARTICLE_EFFECTS_H_
