@@ -91,7 +91,7 @@ seen: main/Musyx/hw_volconv, main/Musyx/s_data, menus/menus/character_select/tex
 
 ### Constant argument folds in our build but not the target → define before use, or use a macro
 Defining fn_1_18E04 before its uses and calling it with `0.0f` reproduced the target's inlined copy. Expanding sin(0) and cos(0) by hand scored lower. A `long` parameter kept an inlined `li; cmpwi` unfolded, and `FADE_OUT_MUSIC(frames)` matched both forms (m_sound). `#pragma opt_propagation off` only probed the difference.
-In challenge_map_models, fn_2_8E8A4 loads 0x1C into r25 before the loop. A direct constant store put the load inside the loop. Compare the second caller before changing the loop. In fn_2_8E6A4 the same store reads the selected character. Use one inline for both callers. Select between a local CHAR_ID constant and the record table with a conditional expression. Convert the result to u8 at the store. Both callers match. The saved r25 also accounts for the 0x30 frame.
+In challenge_map_models, mapModels_loadToadsworthTask loads 0x1C into r25 before the loop. A direct constant store put the load inside the loop. Compare the second caller before changing the loop. In mapModels_loadRecordsCharacterTask the same store reads the selected character. Use one inline for both callers. Select between a local CHAR_ID constant and the record table with a conditional expression. Convert the result to u8 at the store. Both callers match. The saved r25 also accounts for the 0x30 frame.
 seen: debug/debug/skin_test, game/game/baserunning/runner, game/game/sound/m_sound, main/Unknown/DisplayObject and 1 more
 
 ### Inlined copy colours registers differently → write the pointer or index as the copy does

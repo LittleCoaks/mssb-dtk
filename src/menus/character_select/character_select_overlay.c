@@ -22,8 +22,8 @@
 
 extern u8 *challengeState;
 extern u8 *menuWork;
-extern void (*lbl_2_data_2A1E8[3])(CssSlot *slot);
-extern void (*lbl_2_data_2A2EC[21])(CssSlot *slot);
+extern void (*mapActorWalkSlowSteps[3])(CssSlot *slot);
+extern void (*mapActorStateFns[21])(CssSlot *slot);
 extern void fn_2_82DE8(void);
 extern void fn_80051D00(void);
 extern u8 menuNumber[0x28];
@@ -316,7 +316,7 @@ void fn_2_71F60(void) {
 
 // .text:0x00071F20 size:0x40
 void fn_2_71F20(CssSlot *slot) {
-    slot->handler = lbl_2_data_2A2EC[slot->state];
+    slot->handler = mapActorStateFns[slot->state];
     slot->handler(slot);
 }
 
@@ -327,5 +327,5 @@ void fn_2_71EFC(CssSlot *slot) {
 
 // .text:0x00071EC4 size:0x38
 void fn_2_71EC4(CssSlot *slot) {
-    lbl_2_data_2A1E8[slot->mode](slot);
+    mapActorWalkSlowSteps[slot->mode](slot);
 }

@@ -43,7 +43,7 @@ u8 lbl_2_data_4BA8[0xC] = {
 extern u8 *smallMenuTable;
 extern u8 *lbl_2_bss_1A8238;
 extern u8 *superstarFlagsPtr;
-extern u8 *lbl_2_bss_340140;
+extern u8 *hugeAnimStructPtr;
 extern u8 challengeCaptainCharIDs[];
 
 void *memset(void *dst, s32 c, u32 n);
@@ -74,7 +74,7 @@ void challenge_boardMain(void);
 void startAudioFileLoaderTask(s32 id, void (*func)(void));
 void playStream(s32 id);
 void changeScene(s32 a, s32 b);
-void fn_2_8AEE0(void);
+void mapModels_drawObjects(void);
 void fn_2_8ACB0(s32 idx, s32 val);
 
 #define DRAW_STATE(node) (*(s8 *)&(node)->unk_28)
@@ -496,7 +496,7 @@ void fn_2_1C244(void) {
 void fn_2_1C21C(void) {
     u8 buf[0x18];
 
-    fn_2_68DAC(0, buf);
+    mapActor_getPos(0, buf);
 }
 
 // .text:0x0001C0D4 size:0x148 mapped:0x8065B168
@@ -595,7 +595,7 @@ void challengeModeScreen(void) {
     lbl_2_bss_1A823C = (u8 *)&g_MenuControl;
     largeMenuTable = (u8 *)&menuWorkBuffer;
     smallMenuTable = (u8 *)&menuWorkBuffer.small;
-    lbl_2_bss_340140 = HUGE_ANIM_BYTES;
+    hugeAnimStructPtr = HUGE_ANIM_BYTES;
     switch (SCENE_STATE) {
     case 0:
         fn_8006C488();
@@ -886,7 +886,7 @@ void fn_2_1B314(void) {
     switch (DRAW_STATE(node)) {
     case 0:
         *(s16 *)&menuWork[0x197746] = 7;
-        fresh = insertSceneTask(fn_2_8EA80, 2);
+        fresh = insertSceneTask(mapModels_loadActorsTask, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
         DRAW_STATE(node) = 1;
@@ -897,7 +897,7 @@ void fn_2_1B314(void) {
         }
         break;
     case 2:
-        fresh = insertSceneTask(fn_2_8E478, 2);
+        fresh = insertSceneTask(mapModels_loadMapTask, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
         DRAW_STATE(node) = 3;
@@ -909,8 +909,8 @@ void fn_2_1B314(void) {
         break;
     case 4:
         for (i = 0; i < *(s16 *)&menuWork[0x197746]; i++) {
-            fn_2_8CCAC(i, 1);
-            fn_2_68FBC(i, 1);
+            mapModels_setActorVisible(i, 1);
+            mapActor_setAnim(i, 1);
         }
         DRAW_STATE(node) = 5;
         break;
@@ -920,7 +920,7 @@ void fn_2_1B314(void) {
         break;
     case 6:
         for (i = 0; i < *(s16 *)&menuWork[0x197746]; i++) {
-            fn_2_8CCAC(i, 0);
+            mapModels_setActorVisible(i, 0);
         }
         updateMenuSceneActors();
         DRAW_STATE(node) = 7;
@@ -933,18 +933,18 @@ void fn_2_1B314(void) {
         DRAW_STATE(node) = 9;
         break;
     case 9:
-        fn_2_8AEE0();
+        mapModels_drawObjects();
         DRAW_STATE(node) = 10;
         break;
     case 10:
         for (i = 0; i < 0x1D; i++) {
             fn_2_8ACB0(i, 0);
         }
-        fn_2_8AEE0();
+        mapModels_drawObjects();
         DRAW_STATE(node) = 11;
         break;
     case 11:
-        fn_2_8AEE0();
+        mapModels_drawObjects();
         DRAW_STATE(node) = 12;
         break;
     case 12:

@@ -13,11 +13,11 @@ extern ChallengeState *challengeState;
 extern ChallengeWork *menuWork;
 
 extern void fn_2_72054(s32 arg0, s32 arg1);
-extern void fn_2_92654(s32 arg0, s32 arg1);
+extern void mapObject_setState(s32 arg0, s32 arg1);
 extern void playMenuSound(s32 arg0);
-extern s32 fn_2_6AF9C(s32 arg0);
-extern void fn_2_6AF80(s32 arg0, s32 arg1);
-extern void fn_2_6AABC(s32 arg0, Vec *arg1);
+extern s32 mapActor_hasLanded(s32 arg0);
+extern void mapActor_setResult(s32 arg0, s32 arg1);
+extern void mapActor_placeAt(s32 arg0, Vec *arg1);
 extern void *memcpy(void *dest, const void *src, size_t n);
 
 // Nodes at the two ends of the secret map's warps
@@ -43,16 +43,16 @@ void challengeMap_warpTask(void) {
         case 2:
             if (item->timer == 0xc) {
                 if (challengeState->currentNode == NODE_WARP_A_END) {
-                    fn_2_92654(0x19, 9);
+                    mapObject_setState(0x19, 9);
                 } else {
-                    fn_2_92654(0x1a, 9);
+                    mapObject_setState(0x1a, 9);
                 }
             }
             if (item->timer-- == 0) {
                 playMenuSound(0xb);
             }
-            if (fn_2_6AF9C(0) == 1) {
-                fn_2_6AF80(0, 0);
+            if (mapActor_hasLanded(0) == 1) {
+                mapActor_setResult(0, 0);
                 item->phase = 3;
             }
             break;
@@ -65,13 +65,13 @@ void challengeMap_warpTask(void) {
             if (challengeState->targetNode == NODE_WARP_A) {
                 memcpy(&vec, &challengeMapObjectPlacements[26].pos, sizeof(Vec));
                 PSVECScale(&vec, 0.5f, &vec);
-                fn_2_6AABC(0, &vec);
-                fn_2_92654(0x1a, 9);
+                mapActor_placeAt(0, &vec);
+                mapObject_setState(0x1a, 9);
             } else {
                 memcpy(&vec, &challengeMapObjectPlacements[25].pos, sizeof(Vec));
                 PSVECScale(&vec, 0.5f, &vec);
-                fn_2_6AABC(0, &vec);
-                fn_2_92654(0x19, 9);
+                mapActor_placeAt(0, &vec);
+                mapObject_setState(0x19, 9);
             }
             item->phase = 5;
             break;
@@ -81,8 +81,8 @@ void challengeMap_warpTask(void) {
             item->phase = 6;
             break;
         case 6:
-            if (fn_2_6AF9C(0) == 1) {
-                fn_2_6AF80(0, 0);
+            if (mapActor_hasLanded(0) == 1) {
+                mapActor_setResult(0, 0);
                 fn_2_72054(0, 4);
                 if (challengeState->targetNode == NODE_WARP_A) {
                     challengeState->currentNode = NODE_TOY_FIELD;

@@ -11,7 +11,7 @@
 extern u8 *menuWork;
 extern f32 lbl_2_bss_1A81D4[];
 extern f32 wrapAngleRad(f32 arg0);
-void fn_2_68DE8(s32 idx, void *dst);
+void mapActor_getWorldPos(s32 idx, void *dst);
 extern void applyYScale14Over15(void *arg0, void *arg1);
 
 typedef struct PadInput {
@@ -157,7 +157,7 @@ void menuCamera_snapToPreset(Mtx arg0) {
     idx = CAM[MENU_CAM_PRESET];
     if (CAM[MENU_CAM_EYE_FOLLOWS_SLOT] == 1) {
         memcpy(&ang, &menuCameraPresets[idx].eye, sizeof(Vec));
-        fn_2_68DE8(*(s16 *)&CAM[MENU_CAM_FOLLOW_SLOT], &offset);
+        mapActor_getWorldPos(*(s16 *)&CAM[MENU_CAM_FOLLOW_SLOT], &offset);
         PSVECAdd(&offset, &ang, &ang);
         memcpy(self + CAMBLK_EYE, &ang, sizeof(Vec));
     } else {
@@ -190,7 +190,7 @@ void menuCamera_snapToPreset(Mtx arg0) {
     CAM_F(MENU_CAM_EYE_SPRING_Z) = 0.00001f + CAM_F(MENU_CAM_EYE_Z);
 
     if (*(s16 *)&CAM[MENU_CAM_FOLLOW_SLOT] != -1) {
-        fn_2_68DE8(*(s16 *)&CAM[MENU_CAM_FOLLOW_SLOT], &lookAt);
+        mapActor_getWorldPos(*(s16 *)&CAM[MENU_CAM_FOLLOW_SLOT], &lookAt);
     } else {
         memcpy(&lookAt, &menuCameraPresets[idx].target, sizeof(Vec));
     }
@@ -294,7 +294,7 @@ void menuCamera_updatePreset(Mtx arg0) {
 
     if (CAM[MENU_CAM_EYE_FOLLOWS_SLOT] == 1) {
         memcpy(&ang, &menuCameraPresets[idx].eye, sizeof(Vec));
-        fn_2_68DE8(*(s16 *)&CAM[MENU_CAM_FOLLOW_SLOT], &offset);
+        mapActor_getWorldPos(*(s16 *)&CAM[MENU_CAM_FOLLOW_SLOT], &offset);
         PSVECAdd(&offset, &ang, &ang);
         memcpy(self + CAMBLK_EYE, &ang, sizeof(Vec));
     } else {
@@ -319,7 +319,7 @@ void menuCamera_updatePreset(Mtx arg0) {
     memcpy(&CAM[MENU_CAM_EYE], self + CAMBLK_EYE, sizeof(Vec));
 
     if (*(s16 *)&CAM[MENU_CAM_FOLLOW_SLOT] != -1) {
-        fn_2_68DE8(*(s16 *)&CAM[MENU_CAM_FOLLOW_SLOT], &lookAt);
+        mapActor_getWorldPos(*(s16 *)&CAM[MENU_CAM_FOLLOW_SLOT], &lookAt);
     } else {
         memcpy(&lookAt, &menuCameraPresets[idx].target, sizeof(Vec));
     }

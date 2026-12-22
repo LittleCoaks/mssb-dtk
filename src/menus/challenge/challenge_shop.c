@@ -67,7 +67,7 @@ void menuMessage_start(s32 arg);
 void menuMessage_setScript(s16 arg0, s16 arg1);
 void challenge_addCoins(s32 delta);
 void menuList_moveCursor(s16 *a, s16 *b, s16 c, s32 d, s32 e);
-void fn_2_3F66C(void);
+void mapEvent_countCoinsDown(void);
 void fn_2_38538(void);
 void sndFXStartEx(s32 fid, u8 vol, u8 pan, u8 studio);
 
@@ -493,7 +493,7 @@ void fn_2_3CD34(void) {
     case 5:
         challenge_addCoins(-challengeShopItemPrices[menuWork->selected][challengeState[0x4415]]);
         if (*(s16 *)(challengeState + 0x43BE) > 0) {
-            TextItem *node = (TextItem *)insertSceneTask(fn_2_3F66C, 2);
+            TextItem *node = (TextItem *)insertSceneTask(mapEvent_countCoinsDown, 2);
 
             node->phase = 0;
             item->state = 0;

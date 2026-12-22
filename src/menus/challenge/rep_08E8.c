@@ -51,7 +51,7 @@ extern u16 fontGlyphWidths[];
 
 extern u32 lbl_803CBD0C;
 extern u32 *lbl_2_data_13374;
-extern u8 *lbl_2_bss_340140;
+extern u8 *hugeAnimStructPtr;
 extern u8 lbl_800EFBA4[];
 extern Vec lbl_2_data_13304;
 extern Vec lbl_2_data_13310;
@@ -70,7 +70,7 @@ void CTRLSetRotation(void *ctrl, f32 x, f32 y, f32 z);
 void CTRLSetScale(void *ctrl, f32 x, f32 y, f32 z);
 void fn_80024DB0(void *state);
 void fn_80024FA4(void *model, void *handle, void *state, s32 arg);
-void fn_2_8D024(void);
+void mapModels_updateActorAnims(void);
 void fn_2_4B2D0(void);
 void challenge_leftoverTeammatesJoinBowserJr(void);
 void sndFXStartEx(s32 fid, u8 vol, u8 pan, u8 studio);
@@ -107,8 +107,8 @@ static inline void addCoins(s32 delta) {
 }
 
 void freeMemoryBlock(void *obj);
-s32 fn_2_68690(s32 idx);
-void fn_2_68DAC(void *self, Vec *out);
+s32 mapActor_getNearbyHost(s32 idx);
+void mapActor_getPos(void *self, Vec *out);
 void fn_80031CA4(Vec *v, u32 *dst);
 void fn_2_513E0(void *a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 void drawActorObjectTable(void *model, void *arg);
@@ -118,9 +118,9 @@ void *_OSAllocFromHeap(s32 alignment, s32 size);
 void *memcpy(void *dest, const void *src, u32 n);
 void PSMTXCopy(const Mtx src, Mtx dest);
 void graphics_relatedToVsScreen(void);
-void fn_2_6A87C(void);
+void mapActor_debugUpdatePlayer(void);
 void menuCamera_update(void *arg);
-void fn_2_9007C(void);
+void mapObject_debugUpdate(void);
 f64 atan2(f64 y, f64 x);
 
 // .text:0x0004AEE4 size:0x2C8 mapped:0x80689F78
@@ -1029,13 +1029,13 @@ void updateMenuSceneCamera(void) {
     if (WORK_U8(WORK_DEBUG_CAMERA_ON) != 0) {
         if (WORK_U8(WORK_DEBUG_CAMERA_MODE) == 1) {
             if (WORK_U8(WORK_DEBUG_CAMERA_FOLLOWS) == 0) {
-                fn_2_6A87C();
+                mapActor_debugUpdatePlayer();
             } else {
-                fn_2_6A87C();
+                mapActor_debugUpdatePlayer();
                 menuCamera_update(lbl_2_bss_1A81D4);
             }
         } else if (WORK_U8(WORK_DEBUG_CAMERA_MODE) == 2) {
-            fn_2_9007C();
+            mapObject_debugUpdate();
         } else {
             menuCamera_update(lbl_2_bss_1A81D4);
         }
@@ -1080,7 +1080,7 @@ void updateMenuSceneActors(void) {
 
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
-    fn_2_8D024();
+    mapModels_updateActorAnims();
 
     rotScale = 57.295776f;
     one = 0.5f;
@@ -1130,7 +1130,7 @@ void updateMenuActorModels(u16 *list) {
     u8 *anim;
     u8 boneFlag;
 
-    if (lbl_2_bss_340140[0x307A] == 3) {
+    if (hugeAnimStructPtr[0x307A] == 3) {
         return;
     }
     for (i = 0; i < list[0]; i++) {
@@ -1560,8 +1560,8 @@ BOOL challenge_isBowserCampaignComplete(void) {
 // .text:0x00046C88 size:0x78 mapped:0x80685D1C
 void challengeMap_spawnActorBurst(void *self) {
     Vec v;
-    fn_2_68690(0);
-    fn_2_68DAC(self, &v);
+    mapActor_getNearbyHost(0);
+    mapActor_getPos(self, &v);
     PSVECScale(&v, 2.0f, &v);
     *lbl_2_data_13374 = lbl_803CBD0C;
     fn_80031CA4(&v, lbl_2_data_13374);

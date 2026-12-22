@@ -182,7 +182,7 @@ typedef struct ChallengeWork {
     /* 0x1972B0 */ s16 choice; // line picked in a choice list
     /* 0x1972B2 */ s16 choosing;
     /* 0x1972B4 */ s16 yesNoStyle;
-    /* 0x1972B6 */ u8 yesNoKind; // lbl_2_data_38CC[yesNoStyle]
+    /* 0x1972B6 */ u8 yesNoKind; // yesNoPromptStyles[yesNoStyle]
     /* 0x1972B7 */ u8 yesNoFirstAnswer;
     /* 0x1972B8 */ u8 textBank;
     /* 0x1972B9 */ u8 windowVisible[2];
