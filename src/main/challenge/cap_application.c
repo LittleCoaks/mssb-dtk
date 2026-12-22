@@ -49,7 +49,7 @@ void capApplicationFunction(void) {
             row->stats.curveControl = scaleStat(scale, row->stats.curveControl);
 
             if (team == 0) {
-                mode = *(u32*)((u8*)&g_Challenge + 0x42EC);
+                mode = g_Challenge.gamesPlayed;
                 // Every chemistry entry, read as a byte array: ChemistryTable
                 // directly follows the packed StatTable in the row.
                 for (k = 0; k < NUM_CHOOSABLE_CHARACTERS; k++) {

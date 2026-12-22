@@ -2922,7 +2922,7 @@ static inline u32 saveSizeErrors(SaveImage* save, u32 flags, s32 block) {
                 if (save->header.size != sizeof(SaveBlockHeader) + sizeof(SaveOptions)) {
                     bad |= 1 << i;
                 }
-            } else if (((SaveBlockHeader*)((u8*)save + 0x5F8 + (i - 1) * sizeof(SaveChallengeSlot)))->size !=
+            } else if (((SaveBlockHeader*)&save->challenge[i - 1])->size !=
                        sizeof(SaveChallengeSlot)) {
                 bad |= 1 << i;
             }

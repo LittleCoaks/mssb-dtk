@@ -69,7 +69,7 @@ void exitGameSettings(void) {
                 unregisterUIContainer(0x12);
                 unregisterUIContainer(0x9);
                 unregisterUIContainer(0x6);
-                ((u8 *)&g_MatchInfo)[0xF] = 0;
+                g_MatchInfo._06[9] = 0;
                 OSReport("Goto Game ..... option end \n");
                 changeMenuScreen(MENU_SCREEN_EXIT);
             } else {
@@ -80,9 +80,9 @@ void exitGameSettings(void) {
                 unregisterUIContainer(0x6);
                 popAllButCommonSoundGroup();
                 g_TeamManagement.editingCpuTeam = 0;
-                ((u8 *)&g_MatchInfo)[0xF] = 0;
+                g_MatchInfo._06[9] = 0;
                 changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
-                ((u8 *)&g_MatchInfo)[0x11] = 0;
+                g_MatchInfo._06[0xB] = 0;
                 Static_Stats_Tables._48AF[0] = 1;
                 menuNumber.removeNow = 1;
                 changeMenuScreen(MENU_SCREEN_EXIT);

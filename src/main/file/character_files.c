@@ -2055,60 +2055,32 @@ void* loadCharacterSelectAnimFile(s32 slot, void* dest) {
     return dest;
 }
 
-#define ARAM_QUEUE_LEN 18
-
-typedef void (*AramTransferCallback)(void* file, s32 dest, s32 userData);
-
-typedef struct AramTransferRequest {
-    /*0x00*/ void* file;
-    /*0x04*/ s32 dest;
-    /*0x08*/ s32 arg2;
-    /*0x0C*/ s32 arg3;
-    /*0x10*/ AramTransferCallback callback;
-    /*0x14*/ s32 userData;
-} AramTransferRequest;
-
-/* File_0x80022634.c viewed g_FileLoader (declared above as HandItemQueue) as
- * its ARAM transfer queue. */
-typedef struct {
-    /*0x000*/ AramTransferRequest current;
-    /*0x018*/ AramTransferRequest queue[ARAM_QUEUE_LEN];
-    /*0x1C8*/ s8 tail;
-    /*0x1C9*/ s8 head;
-    /*0x1CA*/ s8 active;
-    /*0x1CB*/ u8 _1CB[0x1E8 - 0x1CB];
-    /*0x1E8*/ u8 unk1E8;
-    /*0x1E9*/ u8 _1E9[0x578 - 0x1E9];
-} AramQueue_80022634;
-#define g_FileLoader (*(AramQueue_80022634*)&g_FileLoader)
-
+/* Finishes the running load and starts the next one. TRUE when the queue is empty. */
 static inline BOOL advanceAramQueue(void) {
-    AramTransferRequest* req;
+    HandItemLoad* load;
 
-    if (!g_FileLoader.active) {
+    if (!g_FileLoader.busy) {
         return TRUE;
     }
     if (g_DiskLoader.loadStatus.bytes[1] != 1) {
         return FALSE;
     }
     if (g_FileLoader.current.callback != NULL) {
-        g_FileLoader.current.callback(g_FileLoader.current.file, g_FileLoader.current.dest,
-                                      g_FileLoader.current.userData);
+        g_FileLoader.current.callback(g_FileLoader.current.src, g_FileLoader.current.dest,
+                                      g_FileLoader.current.key);
     }
-    if (g_FileLoader.head != g_FileLoader.tail) {
-        req = &g_FileLoader.queue[g_FileLoader.head];
-        req->dest = (s32)ARAMTransfer(req->file, req->dest, req->arg2, req->arg3);
-        g_FileLoader.current = *req;
-        g_FileLoader.head = (g_FileLoader.head + 1) % ARAM_QUEUE_LEN;
+    if (g_FileLoader.tail != g_FileLoader.head) {
+        load = &g_FileLoader.ring[g_FileLoader.tail];
+        load->dest = ARAMTransfer(load->src, (s32)load->dest, load->kind, load->param);
+        g_FileLoader.current = *load;
+        g_FileLoader.tail = (g_FileLoader.tail + 1) % QUEUE_LEN;
     } else {
         g_FileLoader.current.callback = NULL;
-        g_FileLoader.active = FALSE;
+        g_FileLoader.busy = FALSE;
         return TRUE;
     }
     return FALSE;
 }
-
-#undef g_FileLoader
 
 void* loadCharacterHandItem(s32 charSlot, s32 part, void* dest) {
     s8 handIdx;

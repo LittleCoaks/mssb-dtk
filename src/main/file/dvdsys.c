@@ -427,7 +427,7 @@ void* diskChunkThread(void* param) {
         case 2:
             DCFlushRange(dst, (len + 0x1F) & ~0x1F);
             idx = g_DiskLoader.aramReqIndex;
-            ARQPostRequest((ARQRequest*)((u8*)&g_DiskLoader + 0x63C + (idx << 5)), 0x7D0,
+            ARQPostRequest(&g_DiskLoader.aramReq[idx], 0x7D0,
                            ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_LOW, (u32)dst, g_DiskLoader.aramAddr, (g_DiskLoader.chunk + 0x1F) & ~0x1F, aramWriteChunkCallback);
             if (g_DiskLoader.readPtr == g_DiskLoader.aramBufEnd) {
                 g_DiskLoader.readPtr = g_DiskLoader.bufStart;
@@ -465,7 +465,7 @@ void* diskChunkThread(void* param) {
             g_DiskLoader.chunk = chunk;
             DCInvalidateRange(g_DiskLoader.readPtr, chunk);
             idx = g_DiskLoader.aramReqIndex;
-            ARQPostRequest((ARQRequest*)((u8*)&g_DiskLoader + 0x63C + (idx << 5)), 0x7D0,
+            ARQPostRequest(&g_DiskLoader.aramReq[idx], 0x7D0,
                            ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW, g_DiskLoader.aramAddr, (u32)g_DiskLoader.readPtr, (g_DiskLoader.chunk + 0x1F) & ~0x1F, resumeDiskChunkThread);
             g_DiskLoader.aramReqIndex = (g_DiskLoader.aramReqIndex + 1) % 4;
             g_DiskLoader.aramAddr = g_DiskLoader.aramAddr + ((g_DiskLoader.chunk + 0x1F) & ~0x1F);
