@@ -92,6 +92,13 @@ void mcardSave(McardRequest* req, u64 serialNo);
 void mcardBuildHeader(const char* fileName, void* banner, s32 bannerSize, void* icon, s32 iconSize,
                         u32 iconSpeed, u32 animType, const char* title, const char* comment, s32 blocks);
 u16 mcardCrc16(u8* data, s32 length);
+/* The banner formats mcardCalcBlocks sizes. These are this file's own values, not CARD_STAT_BANNER_*. */
+typedef enum _MCARD_BANNER {
+    MCARD_BANNER_NONE, // no banner
+    MCARD_BANNER_RGB,  // CARD_BANNER_WIDTH * CARD_BANNER_HEIGHT pixels at 2 bytes each
+    MCARD_BANNER_CI,   // one byte a pixel, then a 256-entry palette of 2-byte colours
+} MCARD_BANNER;
+
 int mcardCalcBlocks(int bannerFormat, int iconSize, int dataSize);
 
 #endif // !__MCARD_MCARD_H_

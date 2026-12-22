@@ -1767,13 +1767,13 @@ int mcardCalcBlocks(int bannerFormat, int iconSize, int dataSize) {
     int blocks;
 
     switch (bannerFormat) {
-    case 0:
+    case MCARD_BANNER_NONE:
         bannerFormat = 0;
         break;
-    case 1:
+    case MCARD_BANNER_RGB:
         bannerFormat = CARD_BANNER_WIDTH * CARD_BANNER_HEIGHT * 2;
         break;
-    case 2:
+    case MCARD_BANNER_CI:
         bannerFormat = CARD_BANNER_WIDTH * CARD_BANNER_HEIGHT + 256 * 2;
         break;
     }

@@ -168,7 +168,7 @@ BOOL validateChallengeSave(void) {
 void calcSaveFileSize(void) {
     saveIconSize = 0x2380;
     saveBannerSize = 0xE60;
-    saveFileBlocks = mcardCalcBlocks(1, 0x2380, 0x10000);
+    saveFileBlocks = mcardCalcBlocks(MCARD_BANNER_RGB, 0x2380, 0x10000);
 }
 
 // Frame countdown used by the memory card scene: TRUE while it is still running.
