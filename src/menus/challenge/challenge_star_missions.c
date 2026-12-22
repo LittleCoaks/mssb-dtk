@@ -333,7 +333,7 @@ void challenge_checkStarItemMissions(void) {
                     minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[0];
                     if (type != STAR_MISSION_TYPE_NONE &&
                         character->inGameMissionTracker[mission].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED &&
-                        type == STAR_MISSION_TYPE_UNK_58 && challengeState->_43C2[entry] == TRUE &&
+                        type == STAR_MISSION_TYPE_GET_STAR_ITEM && challengeState->_43C2[entry] == TRUE &&
                         challengeState->difficulty >= minLevel) {
                         character->inGameMissionTracker[mission].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
                     }
@@ -359,7 +359,7 @@ void challenge_checkShopPurchaseMissions(void) {
                     minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[0];
                     if (type != STAR_MISSION_TYPE_NONE &&
                         character->inGameMissionTracker[mission].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED &&
-                        type == STAR_MISSION_TYPE_UNK_59 && menuWork->boughtShopItem == TRUE &&
+                        type == STAR_MISSION_TYPE_SHOP_PURCHASE && menuWork->boughtShopItem == TRUE &&
                         challengeState->difficulty >= minLevel) {
                         character->inGameMissionTracker[mission].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
                     }
@@ -481,7 +481,7 @@ void challenge_checkEventResultMissions(void) {
                     }
                     if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 3) {
                         switch (type) {
-                        case STAR_MISSION_TYPE_UNK_73:
+                        case STAR_MISSION_TYPE_BEAT_CAPTAIN:
                             if (menuWork->eventResult == CHALLENGE_RESULT_WIN && challengeState->opponentCaptain == target &&
                                 challengeState->difficulty >= minLevel) {
                                 count = 0;
@@ -511,7 +511,7 @@ void challenge_checkEventResultMissions(void) {
                         }
                     } else if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 5) {
                         player = settings->_36;
-                        if (type == STAR_MISSION_TYPE_UNK_65 && menuWork->eventResult == CHALLENGE_RESULT_WIN && player == charID &&
+                        if (type == STAR_MISSION_TYPE_WIN_ALL_MINIGAMES && menuWork->eventResult == CHALLENGE_RESULT_WIN && player == charID &&
                             challengeState->difficulty >= minLevel) {
                             if (!(character->_8 & (1 << challengeState->_4420[0]))) {
                                 character->_8 |= 1 << challengeState->_4420[0];
@@ -522,7 +522,7 @@ void challenge_checkEventResultMissions(void) {
                             }
                         }
                     } else if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 4) {
-                        if (type == STAR_MISSION_TYPE_UNK_72 && menuWork->eventResult == CHALLENGE_RESULT_WIN &&
+                        if (type == STAR_MISSION_TYPE_BEAT_BOWSERJR && menuWork->eventResult == CHALLENGE_RESULT_WIN &&
                             challengeState->difficulty >= minLevel &&
                             challenge_isCharRecruited(CHAR_ID_BOWSERJR) == FALSE) {
                             count = 0;
@@ -537,7 +537,7 @@ void challenge_checkEventResultMissions(void) {
                             }
                         }
                     }
-                    if (type == STAR_MISSION_TYPE_UNK_71 && challenge_hasRecruitedEnoughNonBowserCharacters() == TRUE &&
+                    if (type == STAR_MISSION_TYPE_RECRUIT_CHARACTERS && challenge_hasRecruitedEnoughNonBowserCharacters() == TRUE &&
                         challengeState->difficulty >= minLevel &&
                         target == challengeState->captain) {
                         character->inGameMissionTracker[mission].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
@@ -568,7 +568,7 @@ void challenge_checkCoinMissions(void) {
                     coins = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[1];
                     if (type != STAR_MISSION_TYPE_NONE &&
                         character->inGameMissionTracker[mission].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED &&
-                        type == STAR_MISSION_TYPE_UNK_70 && challengeState->captain == target &&
+                        type == STAR_MISSION_TYPE_COLLECT_COINS && challengeState->captain == target &&
                         challengeState->_43BC >= coins * 100 && challengeState->difficulty >= minLevel) {
                         character->inGameMissionTracker[mission].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
                     }
