@@ -47,6 +47,9 @@
 #include "game/camera/camera_script.h"
 #include "game/minigame/minigame_tables.h"
 
+// Frames the pause menu waits in OPEN_WAIT before the menu opens (pauseControl.stateFrames).
+#define TOY_FIELD_PAUSE_OPEN_FRAMES 20
+
 extern u8 menuFxVolumes[0x10];
 extern u8 sceneTransition[0x1C];
 extern u8 highLevelSimulationFlag[3];
@@ -127,7 +130,7 @@ u8 toyField_panelResults[12] = {
 s16 toyField_slotConsts[6] = {
     10, 20, 30, 10, 100, 0,
 };
-s16 toyField_reelSymbols[3][7] = {
+s16 toyField_reelSymbols[3][TOY_FIELD_REEL_SYMBOL_COUNT] = {
     { 0, 2, 3, 4, 5, 6, 7 },
     { 5, 0, 3, 2, 7, 4, 6 },
     { 4, 0, 6, 3, 5, 7, 2 },
@@ -1366,7 +1369,7 @@ void toyFieldPause(void) {
         pauseControl.state = TOY_FIELD_PAUSE_STATE_OPEN_WAIT;
         break;
     case TOY_FIELD_PAUSE_STATE_OPEN_WAIT:
-        if (pauseControl.stateFrames >= 20) {
+        if (pauseControl.stateFrames >= TOY_FIELD_PAUSE_OPEN_FRAMES) {
             pauseControl.state = TOY_FIELD_PAUSE_STATE_MENU;
         }
         break;
@@ -1480,7 +1483,7 @@ void toyFieldPostMenu(void) {
         pauseControl.state = TOY_FIELD_PAUSE_STATE_OPEN_WAIT;
         break;
     case TOY_FIELD_PAUSE_STATE_OPEN_WAIT:
-        if (pauseControl.stateFrames >= 20) {
+        if (pauseControl.stateFrames >= TOY_FIELD_PAUSE_OPEN_FRAMES) {
             pauseControl.state = TOY_FIELD_PAUSE_STATE_MENU;
         }
         break;
@@ -1803,11 +1806,11 @@ void toyField_processBallResult(void) {
                                 g_Minigame.toyField_reelState[i] = TOY_FIELD_REEL_STOPPING;
                             }
                         } else if (i == 2) {
-                            if (g_Minigame.toyField_reelHudStage[i - 1] == 3) {
+                            if (g_Minigame.toyField_reelHudStage[i - 1] == TOY_FIELD_REEL_HUD_STAGE_STOPPED) {
                                 g_Minigame.toyField_reelState[i] = TOY_FIELD_REEL_STOPPING;
                             }
                         } else {
-                            if (g_Minigame.toyField_reelHudStage[i - 1] >= 2) {
+                            if (g_Minigame.toyField_reelHudStage[i - 1] >= TOY_FIELD_REEL_HUD_STAGE_STOPPING) {
                                 g_Minigame.toyField_reelState[i] = TOY_FIELD_REEL_STOPPING;
                             }
                         }
@@ -1963,13 +1966,13 @@ void toyFieldUpdateCoins(void) {
 #define TOY_FIELD_NEXT_PANEL_CODE(dst, code)                 \
     do {                                                     \
         int k;                                               \
-        for (k = 0; k < 7; k++) {                            \
+        for (k = 0; k < TOY_FIELD_REEL_SYMBOL_COUNT; k++) {                            \
             if ((code) == toyField_reelSymbols[2][k]) {          \
                 break;                                       \
             }                                                \
         }                                                    \
         k++;                                                 \
-        if (k >= 7) {                                        \
+        if (k >= TOY_FIELD_REEL_SYMBOL_COUNT) {                                        \
             k = 0;                                           \
         }                                                    \
         (dst) = toyField_reelSymbols[2][k];                      \
@@ -2034,19 +2037,19 @@ void toyField_startSlotMachine(void) {
     }
 
     for (i = 0; i < 3; i++) {
-        g_Minigame.toyField_reelPos[i] = RandomInt_Sim(7);
+        g_Minigame.toyField_reelPos[i] = RandomInt_Sim(TOY_FIELD_REEL_SYMBOL_COUNT);
         g_Minigame.toyField_reelState[i] = TOY_FIELD_REEL_SPINNING;
         if (g_Minigame.toyField_slotEvent == TOY_FIELD_SLOT_EVENT_OUT) {
             if (special) {
                 if (i == 0) {
-                    g_Minigame.toyField_reelTarget[0] = toyField_reelSymbols[i][RandomInt_Sim(7)];
+                    g_Minigame.toyField_reelTarget[0] = toyField_reelSymbols[i][RandomInt_Sim(TOY_FIELD_REEL_SYMBOL_COUNT)];
                 } else if (i == 1) {
                     g_Minigame.toyField_reelTarget[1] = g_Minigame.toyField_reelTarget[0];
                 } else {
                     TOY_FIELD_NEXT_PANEL_CODE(g_Minigame.toyField_reelTarget[2], g_Minigame.toyField_reelTarget[0]);
                 }
             } else {
-                g_Minigame.toyField_reelTarget[i] = toyField_reelSymbols[i][RandomInt_Sim(7)];
+                g_Minigame.toyField_reelTarget[i] = toyField_reelSymbols[i][RandomInt_Sim(TOY_FIELD_REEL_SYMBOL_COUNT)];
                 if (i == 2 && g_Minigame.toyField_reelTarget[0] == g_Minigame.toyField_reelTarget[1] && g_Minigame.toyField_reelTarget[0] == g_Minigame.toyField_reelTarget[2]) {
                     TOY_FIELD_NEXT_PANEL_CODE(g_Minigame.toyField_reelTarget[2], g_Minigame.toyField_reelTarget[2]);
                 }
