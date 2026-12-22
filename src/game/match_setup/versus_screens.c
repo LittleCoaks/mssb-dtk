@@ -49,7 +49,9 @@ typedef enum _POST_REPLAY_CELEBRATION_STEP {
     POST_REPLAY_CELEBRATION_STEP_FINISH = 5,
 } POST_REPLAY_CELEBRATION_STEP;
 
-#define CHARACTER_COUNT 55
+// Length of the character-indexed tables in this file. The last entry (NUM_CHOOSABLE_CHARACTERS) has no character,
+// and nothing here reads it: every lookup uses a charID from 0 to NUM_CHOOSABLE_CHARACTERS - 1.
+#define CHARACTER_COUNT (NUM_CHOOSABLE_CHARACTERS + 1)
 
 extern void setCharacterCastsShadow(int index, int enable);
 
@@ -329,7 +331,7 @@ typedef struct VsFadeItem {
     /*0x22*/ s16 shakeState; // homeRunTrot_shakeCameraOnFootsteps
 } VsFadeItem;
 
-s32 tripleCameraMotionIDs[55] = {
+s32 tripleCameraMotionIDs[CHARACTER_COUNT] = {
     0x78, 0x76, 0x76, 0x76, 0x76, 0x76, 0x76, 0x76,
     0x76, 0x76, 0x79, 0x76, 0x76, 0x76, 0x76, 0x76,
     0x76, 0x76, 0x76, 0x76, 0x76, 0x76, 0x76, 0x76,
@@ -347,7 +349,7 @@ s32 championshipCameraMotionIDs[6] = {
     0x11C, 0x11D, 0x11E, 0x11A, 0x11F, 0x11B,
 };
 
-s32 cameraTargetBodyParts[54] = {
+s32 cameraTargetBodyParts[NUM_CHOOSABLE_CHARACTERS] = {
     0x9, 0x9, 0x9, 0x9, 0x9, 0x9, 0x9, 0x9,
     0x9, 0x4E, 0x9, 0x9, 0x9, 0x9, 0x9, 0x9,
     0x9, 0x9, 0x9, 0x9, 0x9, 0x9, 0x9, 0x9,

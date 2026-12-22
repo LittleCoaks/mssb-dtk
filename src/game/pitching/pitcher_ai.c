@@ -3,6 +3,7 @@
 #include "game/pitching/pitcher.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
+#include "game/pitching/ai_pitch_type.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/math/game_math.h"
 #include "game/batting/batter_ai.h"
@@ -85,7 +86,7 @@ void pitcherAISelectPitch(void) {
     int prob;
     BOOL starSituation;
 
-    g_AiLogic.aIPitchType = 0;
+    g_AiLogic.aIPitchType = AI_PITCH_TYPE_NONE;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         return;
     }
@@ -109,7 +110,7 @@ void pitcherAISelectPitch(void) {
                 prob += g_BallsStrikesOuts.strikes * pitcherAIStarPitchProbAdjust[1];
             }
             if (RandomInt_Game(100) < prob) {
-                g_AiLogic.aIPitchType = 2;
+                g_AiLogic.aIPitchType = AI_PITCH_TYPE_STAR;
                 g_Pitcher.starPitchInd = 1;
                 return;
             }
@@ -121,9 +122,9 @@ void pitcherAISelectPitch(void) {
         prob = chargePitchProb[1][g_Pitcher.charClass][g_AiLogic.aIDifficultyInverse0Weak];
     }
     if (RandomInt_Game(100) < prob) {
-        g_AiLogic.aIPitchType = 1;
+        g_AiLogic.aIPitchType = AI_PITCH_TYPE_CHARGE;
         if (RandomInt_Game(100) < changeUpProb[g_Pitcher.charClass][g_AiLogic.aIDifficultyInverse0Weak]) {
-            g_AiLogic.aIPitchType = 3;
+            g_AiLogic.aIPitchType = AI_PITCH_TYPE_CHANGE_UP;
             g_Pitcher.TypeOfPitch = PITCH_TYPE_CHANGE_UP;
         } else {
             prob = perfectPitchProb[g_BallsStrikesOuts.strikes][g_AiLogic.aIDifficultyInverse0Weak];

@@ -8,6 +8,7 @@
 #include "game/challenge/star_mission_data.h"
 #include "game/replay/replay_inputs.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/pitching/ai_pitch_type.h"
 #include "game/baserunning/runner.h"
 #include "game/ball/ball_physics.h"
 #include "game/math/game_math.h"
@@ -485,7 +486,7 @@ void pitchingWindUpFunction(void) {
     if (g_Pitcher.framesAHeldForChargePitches != 0) {
         g_Pitcher.framesAHeldForChargePitches = g_Pitcher.framesAHeldForChargePitches + 1;
         if ((g_Pitcher.AIInd == 0 && !(controls->buttonInput & INPUT_BUTTON_A)) ||
-            (g_Pitcher.AIInd == 1 && g_AiLogic.aIPitchType == 0)) {
+            (g_Pitcher.AIInd == 1 && g_AiLogic.aIPitchType == AI_PITCH_TYPE_NONE)) {
             g_Pitcher.ChargePitchType = CHARGE_PITCH_TYPE_NONE;
         } else {
             g_Pitcher.ChargePitchType = CHARGE_PITCH_TYPE_CHARGING;
@@ -530,8 +531,8 @@ void pitchingWindUpFunction(void) {
         g_Pitcher.pitchChargeUpAnimationProportion = 0.0f;
     }
     if (g_Pitcher.AIInd != 0) {
-        if (g_AiLogic.aIPitchType == 1 || g_AiLogic.aIPitchType == 3) {
-            if (g_AiLogic.aIPitchType != 3) {
+        if (g_AiLogic.aIPitchType == AI_PITCH_TYPE_CHARGE || g_AiLogic.aIPitchType == AI_PITCH_TYPE_CHANGE_UP) {
+            if (g_AiLogic.aIPitchType != AI_PITCH_TYPE_CHANGE_UP) {
                 if (g_AiLogic.aIPerfectCharge != 0) {
                     g_Pitcher.ChargePitchType = CHARGE_PITCH_TYPE_PERFECT;
                 } else {
@@ -551,7 +552,7 @@ void pitchingWindUpFunction(void) {
     } else {
         if (g_Pitcher.ChargePitchType == CHARGE_PITCH_TYPE_CHARGING || g_Pitcher.starPitchInd != 0 || g_Pitcher.ballHaloTrainInd_unused != 0) {
             if ((g_Pitcher.AIInd == 0 && (controls->buttonInput & INPUT_BUTTON_A)) ||
-                (g_Pitcher.AIInd == 1 && g_AiLogic.aIPitchType == 1) || g_Pitcher.starPitchInd != 0 ||
+                (g_Pitcher.AIInd == 1 && g_AiLogic.aIPitchType == AI_PITCH_TYPE_CHARGE) || g_Pitcher.starPitchInd != 0 ||
                 g_Pitcher.ballHaloTrainInd_unused != 0) {
                 g_Pitcher.pitchChargeFrames++;
             } else {
