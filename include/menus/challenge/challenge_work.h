@@ -34,6 +34,7 @@ typedef enum ChallengeResultKind {
     CHALLENGE_RESULT_KIND_TOY_FIELD_LOSS = 10,
     CHALLENGE_RESULT_KIND_TOY_FIELD_DRAW = 11
 } ChallengeResultKind;
+#define CHALLENGE_RESULT_KIND_COUNT 12
 
 // MenuControl.sceneMode in Challenge mode: the event the game went to or returns from.
 typedef enum ChallengeSceneMode {

@@ -10,7 +10,7 @@ void overrideUIPartTexture(void *scene, s32 handle, u32 part, u32 element, s32 f
 s32 text_initializeNewChannel(UnkText988Arg *arg0, s32 indexOffset, u16 arg2, s32 arg3, s32 arg4, s32 useFlag8);
 void text_setPtrToWhereCharsAreStored(s32 blockIndex, s32 bankIndex, s32 stringIndex);
 
-extern s16 coinResultLineLabels[][12]; // [line][ChallengeResultKind]
+extern s16 coinResultLineLabels[][CHALLENGE_RESULT_KIND_COUNT]; // [line][ChallengeResultKind]
 
 // .text:0x00035DB4 size:0x10C mapped:0x80674E48
 void challengePauseMenu_updateWindow(TextScene *scene, MenuEntry *entry) {

@@ -1418,7 +1418,7 @@ s16 messageBubbleCloseFrames[16] = {
 };
 
 // [line][ChallengeResultKind]: frame of the label beside each coin amount; 12 is the empty label.
-s16 coinResultLineLabels[3][12] = {
+s16 coinResultLineLabels[3][CHALLENGE_RESULT_KIND_COUNT] = {
     { 0, 1, 5, 9, 11, 5, 0, 1, 5, 10, 11, 5 },
     { 2, 4, 12, 10, 12, 12, 12, 12, 12, 12, 12, 12 },
     { 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12 },
