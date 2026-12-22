@@ -4,10 +4,15 @@
 #include "main/system/scene_task_list.h"
 #include "main/ui/File_0x80035168.h"
 #include "main/system/system_state.h"
+#include "main/file/dvd_cancel.h"
+#include "main/graphics/graphic_state.h"
+#include "main/movie/movie.h"
+#include "Dolphin/pad.h"
+#include "static/UnknownHomes_Static.h"
 
-/* START | X | B (PAD_BUTTON_*; Dolphin/pad.h clashes with the local OS prototypes here): holding
- * all three for 30 frames requests a reset. */
-#define RESET_COMBO 0x1600
+/* Holding all three for 30 frames requests a reset. */
+#define RESET_COMBO (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)
+#define RESET_COMBO_FRAMES 30
 
 // 0x80008E00-0x800096DC: one translation unit by its .sbss (docs/splits.md,
 // 2026-11-21): main, the former File_0x80008fd0.c (PostRetraceCallback) and
@@ -45,9 +50,6 @@ extern void setupStadiumLights(void);
 extern void readControllers(void);
 extern s32 restoreMasterVolume(void (*fn)(void));
 extern s32 muteMasterVolume(void (*fn)(void));
-extern u32 movie_getStatus(void *p);
-extern void movie_pause(void *p);
-extern void movie_play(void *p, u8 b);
 extern void setDiscErrorScreen(s32 a);
 extern void runSceneTasks(void);
 extern void fn_800B251C(void);
@@ -58,20 +60,12 @@ extern void waitRetraceAndCopyDisp(void);
 extern s32 getProgressiveMode(void);
 extern void DVDDumpWaitingQueue(void);
 extern s32 rand(void);
-extern void AIRegisterStreamCallback(s32 cb);
 extern void AIResetStreamSampleCount(void);
 extern void AISetStreamPlayState(u32 state);
 extern void soundQuit(void);
 extern void recalibrateControllers(void);
-extern void PADControlMotor(s32 chan, u32 command);
-extern void OSResetSystem(s32 reset, u32 code, s32 doForceMenu);
-extern s32 DVDCheckDisk(void);
 
-extern u8 g_PadInput[0x80];
-extern u8 g_Graphic[0x398];
-extern s8 g_DiskLoader[0x708];
 SystemState g_System;
-extern s32 OSGetResetButtonState(void);
 
 /* The two per-frame draw-callback lists (0x40 each), indexed by drawBufferIndex. */
 static u8 drawCallbackLists[0x80];
@@ -100,9 +94,9 @@ void setBlackScreenCallback(void (*callback)(void)) {
     blackScreenCallback = callback;
 }
 
-// Latches the selected-scene mode (discErrorStatus/discErrorActive) from the scene id.
+// Records whether the drive reports an error, and which one.
 static inline void updateDiscErrorStatus(void) {
-    switch (g_DiskLoader[0x722]) {
+    switch (*(s8*)&g_DiskLoader.driveStatus) {
     case 0:
         discErrorActive = 0;
         break;
@@ -111,17 +105,17 @@ static inline void updateDiscErrorStatus(void) {
     case 5:
     case 6:
     case 11:
-        discErrorStatus = g_DiskLoader[0x722];
+        discErrorStatus = *(s8*)&g_DiskLoader.driveStatus;
         discErrorActive = 1;
         break;
     }
 }
 
-// Mode update plus the reset-combo counters; returns nonzero when main should leave its loop.
+// Counts the reset combo; returns nonzero when main should leave its loop.
 static inline s32 resetRequested(u8 cur) {
     u16 held;
 
-    held = *(u16*)g_PadInput;
+    held = g_PadInput[0].hold;
     if (resetEnabled != 0) {
         if ((held & RESET_COMBO) != RESET_COMBO) {
             if (g_System.resetAllowed == 0 || g_System.resetComboReleased == 0) {
@@ -137,7 +131,7 @@ static inline s32 resetRequested(u8 cur) {
                 resetComboHeldFrames = resetComboHeldFrames + 1;
             }
         }
-        if ((u32)resetComboHeldFrames >= 0x1E) {
+        if ((u32)resetComboHeldFrames >= RESET_COMBO_FRAMES) {
             resetComboTriggered = 1;
         }
     }
@@ -146,7 +140,7 @@ static inline s32 resetRequested(u8 cur) {
         return 1;
     }
     if (resetButtonPressed != 0 || resetComboTriggered != 0) {
-        if (OSGetResetButtonState() == 0 && !(cur != 0 && g_DiskLoader[0x722] == -1)) {
+        if (OSGetResetButtonState() == 0 && !(cur != 0 && *(s8*)&g_DiskLoader.driveStatus == -1)) {
             if (g_System.resetAllowed != 0) {
                 return 1;
             }
@@ -236,7 +230,7 @@ void main(void) {
     resetCharGridTransitions();
     fn_80064534();
 
-    sem = g_Graphic + 0x388;
+    sem = &g_Graphic.doneSemaphore;
     do {
         if (mode == 0) {
             fn_8001F16C();
@@ -275,7 +269,7 @@ void main(void) {
             if ((s32)cur != 0 && (status == 1 || (status & 0x80000000) != 0)) {
                 movie_pause(activeDecoder);
             } else if ((s32)cur == 0 && movie_getStatus(activeDecoder) == 2) {
-                movie_play(activeDecoder, ((u8 *)activeDecoder)[0x1B9]);
+                movie_play(activeDecoder, ((MovieDecoder *)activeDecoder)->mode);
             }
         }
 
@@ -289,7 +283,7 @@ void main(void) {
         OSWaitSemaphore(sem);
         GXSetCurrentGXThread();
         captureBlurFrame();
-        while (*(volatile u8 *)(g_Graphic + 0x396) != 0) {
+        while (*(volatile u8 *)&g_Graphic.drawing != 0) {
         }
         GXSetCurrentGXThread();
         GXFlush();
@@ -330,10 +324,10 @@ void main(void) {
     recalibrateControllers();
 
     if (g_System.consoleMenuRequested != 0) {
-        PADControlMotor(0, 2);
-        PADControlMotor(1, 2);
-        PADControlMotor(2, 2);
-        PADControlMotor(3, 2);
+        PADControlMotor(0, PAD_MOTOR_STOP_HARD);
+        PADControlMotor(1, PAD_MOTOR_STOP_HARD);
+        PADControlMotor(2, PAD_MOTOR_STOP_HARD);
+        PADControlMotor(3, PAD_MOTOR_STOP_HARD);
         OSResetSystem(1, 0, 1);
     } else {
         mode = 0;
@@ -341,10 +335,10 @@ void main(void) {
             mode = 1;
         }
         mode = (mode == 0);
-        PADControlMotor(0, 2);
-        PADControlMotor(1, 2);
-        PADControlMotor(2, 2);
-        PADControlMotor(3, 2);
+        PADControlMotor(0, PAD_MOTOR_STOP_HARD);
+        PADControlMotor(1, PAD_MOTOR_STOP_HARD);
+        PADControlMotor(2, PAD_MOTOR_STOP_HARD);
+        PADControlMotor(3, PAD_MOTOR_STOP_HARD);
         OSResetSystem(mode, (getProgressiveMode() ? 2 : 0) | 1, 0);
     }
 }

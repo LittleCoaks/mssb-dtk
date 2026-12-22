@@ -248,53 +248,69 @@ void onAudioGroupLoaded(void* src, void* dest, AudioGroupRequest* request) {
     *(u16*)(request->status + 0x10) = 1;
 }
 
+/* The scene task that loads one audio group file and pushes its sound groups. */
+typedef struct AudioLoaderTask {
+    /* 0x00 */ u8 _00[0x0C];
+    /* 0x0C */ DrawingSceneStruct* parent;
+    /* 0x10 */ u8 _10[4];
+    /* 0x14 */ s32 (*pushGroups)(u8* step); // returns 0 once every group is pushed
+    /* 0x18 */ u8 state;                    // AUDIO_LOAD
+    /* 0x19 */ u8 fileIndex;                // into audioFileTable
+    /* 0x1A */ u8 pushStep;
+} AudioLoaderTask;
+
+typedef enum _AUDIO_LOAD {
+    AUDIO_LOAD_START = 0,
+    AUDIO_LOAD_WAIT = 1,
+    AUDIO_LOAD_PUSH = 2,
+} AUDIO_LOAD;
+
 void audioFileLoaderTask(void);
 
 void startAudioFileLoaderTask(u8 fileIndex, void* callback) {
-    DrawingSceneStruct* item = insertSceneTask(audioFileLoaderTask, 1);
+    AudioLoaderTask* task = (AudioLoaderTask*)insertSceneTask(audioFileLoaderTask, 1);
 
-    ((u8*)item)[0x18] = 0;
-    ((u8*)item)[0x19] = fileIndex;
-    *(void**)((u8*)item + 0x14) = callback;
+    task->state = AUDIO_LOAD_START;
+    task->fileIndex = fileIndex;
+    task->pushGroups = callback;
     currentDrawingItem->state = 0;
 }
 
 void audioFileLoaderTask(void) {
-    DrawingSceneStruct* item = currentDrawingItem;
-    u8* it = (u8*)item;
+    AudioLoaderTask* task = (AudioLoaderTask*)currentDrawingItem;
     AudioGroupHeader* header;
     AudioGroupHeader** slot;
 
-    switch (it[0x18]) {
-    case 0:
-        if (it[0x19] == 1) {
+    switch (task->state) {
+    case AUDIO_LOAD_START:
+        if (task->fileIndex == 1) {
             if (audioFileDescriptors._399[0] != 0) {
-                audioFileDescriptors.files[it[0x19]] = ARAMTransfer(&audioFileTable[it[0x19]], 0, 3, 0xB44000);
+                audioFileDescriptors.files[task->fileIndex] = ARAMTransfer(&audioFileTable[task->fileIndex], 0, 3, 0xB44000);
             } else {
-                audioFileDescriptors.files[it[0x19]] = ARAMTransfer(&audioFileTable[it[0x19]], 0, 1, 0);
+                audioFileDescriptors.files[task->fileIndex] = ARAMTransfer(&audioFileTable[task->fileIndex], 0, 1, 0);
             }
         } else {
-            audioFileDescriptors.files[it[0x19]] = ARAMTransfer(&audioFileTable[it[0x19]], 0, 1, 0);
+            audioFileDescriptors.files[task->fileIndex] = ARAMTransfer(&audioFileTable[task->fileIndex], 0, 1, 0);
         }
-        it[0x18] = 1;
+        task->state = AUDIO_LOAD_WAIT;
         break;
-    case 1:
+    case AUDIO_LOAD_WAIT:
         if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             break;
         }
         if (gDataDecompressorValues.ShouldWriteDataFlag != 0) {
             break;
         }
-        header = audioFileDescriptors.files[it[0x19]];
+        header = audioFileDescriptors.files[task->fileIndex];
         relocateAudioGroup(header);
-        it[0x18] = 2;
-        it[0x1A] = 0;
+        task->state = AUDIO_LOAD_PUSH;
+        task->pushStep = 0;
         /* fall through */
-    case 2:
-        if ((*(s32 (**)(u8*))(it + 0x14))(it + 0x1A) == 0) {
-            slot = (AudioGroupHeader**)&audioFileDescriptors.files[it[0x19]];
+    case AUDIO_LOAD_PUSH:
+        if (task->pushGroups(&task->pushStep) == 0) {
+            slot = (AudioGroupHeader**)&audioFileDescriptors.files[task->fileIndex];
             resizeMemoryBlock(*slot, (u8*)(*slot)->samples - (u8*)*slot);
-            *(u16*)((u8*)item->currentDrawingItem + 0x10) = 1;
+            task->parent->state = 1;
             removeCurrentDrawingItem();
         }
         break;

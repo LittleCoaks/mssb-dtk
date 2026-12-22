@@ -45,11 +45,20 @@ void createTeamManagementScreen_preGame(void) {
     }
 }
 
-/* A debug-menu line. kind selects what value points at and how the line
- * reacts: 2 = s8, 3-5 = u8, 6-8 = action lines (no value) run on held,
- * pressed or repeated buttons, anything else = s32. */
+/* What a debug-menu line's value points at, or for an action line (no value)
+ * which button state runs its func. Any other kind is an s32. */
+typedef enum _DEBUG_ITEM {
+    DEBUG_ITEM_S8 = 2,
+    DEBUG_ITEM_U8_A = 3, // the three u8 kinds step the same way
+    DEBUG_ITEM_U8_B = 4,
+    DEBUG_ITEM_U8_C = 5,
+    DEBUG_ITEM_HELD = 6,
+    DEBUG_ITEM_PRESSED = 7,
+    DEBUG_ITEM_REPEAT = 8,
+} DEBUG_ITEM;
+
 typedef struct DebugMenuItem {
-    /* 0x00 */ s32 kind;
+    /* 0x00 */ s32 kind; // DEBUG_ITEM
     /* 0x04 */ const char* name;
     /* 0x08 */ s32 minValue;
     /* 0x0C */ s32 maxValue;
@@ -134,25 +143,25 @@ s32 debugMenuHandleInput(DebugMenu* menu, u16 hold, u16 trg, u16 rep, u8 speedIn
         value = -item->step[speed];
         if (item->value != NULL) {
             switch (item->kind) {
-            case 2:
+            case DEBUG_ITEM_S8:
                 value += *(s8*)item->value;
                 if (value < item->minValue) {
                     value = item->minValue;
                 }
                 *(s8*)item->value = value;
                 break;
-            case 3:
-            case 4:
-            case 5:
+            case DEBUG_ITEM_U8_A:
+            case DEBUG_ITEM_U8_B:
+            case DEBUG_ITEM_U8_C:
                 value += *(u8*)item->value;
                 if (value < item->minValue) {
                     value = item->minValue;
                 }
                 *(u8*)item->value = value;
                 break;
-            case 6:
-            case 7:
-            case 8:
+            case DEBUG_ITEM_HELD:
+            case DEBUG_ITEM_PRESSED:
+            case DEBUG_ITEM_REPEAT:
                 break;
             default:
                 value += *(s32*)item->value;
@@ -170,25 +179,25 @@ s32 debugMenuHandleInput(DebugMenu* menu, u16 hold, u16 trg, u16 rep, u8 speedIn
         value = item->step[speed];
         if (item->value != NULL) {
             switch (item->kind) {
-            case 2:
+            case DEBUG_ITEM_S8:
                 value += *(s8*)item->value;
                 if (value > item->maxValue) {
                     value = item->maxValue;
                 }
                 *(s8*)item->value = value;
                 break;
-            case 3:
-            case 4:
-            case 5:
+            case DEBUG_ITEM_U8_A:
+            case DEBUG_ITEM_U8_B:
+            case DEBUG_ITEM_U8_C:
                 value += *(u8*)item->value;
                 if (value > item->maxValue) {
                     value = item->maxValue;
                 }
                 *(u8*)item->value = value;
                 break;
-            case 6:
-            case 7:
-            case 8:
+            case DEBUG_ITEM_HELD:
+            case DEBUG_ITEM_PRESSED:
+            case DEBUG_ITEM_REPEAT:
                 break;
             default:
                 value += *(s32*)item->value;
@@ -209,17 +218,17 @@ s32 debugMenuHandleInput(DebugMenu* menu, u16 hold, u16 trg, u16 rep, u8 speedIn
             }
         } else {
             switch (selected->kind) {
-            case 6:
+            case DEBUG_ITEM_HELD:
                 if (hold & selected->buttons) {
                     return selected->func(menu, hold);
                 }
                 break;
-            case 7:
+            case DEBUG_ITEM_PRESSED:
                 if (trg & selected->buttons) {
                     return selected->func(menu, trg);
                 }
                 break;
-            case 8:
+            case DEBUG_ITEM_REPEAT:
                 if (rep & selected->buttons) {
                     return selected->func(menu, rep);
                 }

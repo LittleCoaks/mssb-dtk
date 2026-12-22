@@ -20,7 +20,6 @@ typedef struct
 
 extern lbl_803C6780_struct aramStack;
 
-void fn_800A64AC(void);
 void initAramStack(void);
 
 #endif
