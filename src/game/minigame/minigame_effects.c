@@ -38,6 +38,12 @@
 #define MG_PLAYER_COUNT 4
 /* Spark group index of the star itself; 0..3 are the players. */
 #define SD_STAR_SPARK_INDEX 4
+/* Star dash sparks: 90 particles in 5 groups of 18 (kinds 1 to 5). */
+#define SD_SPARKS_PER_GROUP 18
+/* Points per MGTrailNode (pts[7]). */
+#define MG_TRAIL_POINTS_PER_NODE 7
+/* Barrel batter explosion: the first 3 particles are flashes, the rest are embers. */
+#define BARREL_EXPLOSION_FLASH_COUNT 3
 
 
 extern void spawnFireball(Vec* start, Vec* dir, void* header);
@@ -97,6 +103,12 @@ typedef enum _CHAIN_CHOMP_SPARKLE_KIND {
     CHAIN_CHOMP_SPARKLE_FLY = 3
 } CHAIN_CHOMP_SPARKLE_KIND;
 
+// Kinds of a wall ball note burst particle (MGParticle.kind).
+typedef enum _WALL_BALL_BURST_KIND {
+    WALL_BALL_BURST_NOTE = 1,
+    WALL_BALL_BURST_BOUNCE = 2
+} WALL_BALL_BURST_KIND;
+
 static s32 chainChomp_itemSparkleParams[4] = { 16, 0, 255, 28 };
 
 static s32 chainChomp_itemSparkleLayer1Params[4] = { 0, 150000, 0, 16 };
@@ -155,8 +167,14 @@ enum {
     MG_BOMB_PARAMS_RING = 10  /* kind 2 */
 };
 
+/* Kinds of a piranha panic bomb explosion particle (MGParticle.kind). */
+enum {
+    MG_BOMB_PARTICLE_BURST = 1,
+    MG_BOMB_PARTICLE_RING = 2
+};
+
 static inline s32 mgBombParamsRow(MGParticle* p) {
-    return p->kind == 1 ? MG_BOMB_PARAMS_BURST : MG_BOMB_PARAMS_RING;
+    return p->kind == MG_BOMB_PARTICLE_BURST ? MG_BOMB_PARAMS_BURST : MG_BOMB_PARAMS_RING;
 }
 
 static inline void mgInitFollowParticle(MGFollowParticle* p) {
@@ -278,7 +296,7 @@ BOOL piranhaPanic_updateSpitTrailEffect(MGTrailEffect* effect) {
                     spitTrailBurstParams[0].texture = spitTrailBurstParams[1].texture =
                         spitTrailBurstParams[2].texture = *(void**)&g_MatchHudState[0x6C];
                     spitTrailFireballParams.texture = g_SceneEffects.texture;
-                    if (obj->targetPlayer <= 3 && obj->targetPlayer >= 0) {
+                    if (obj->targetPlayer <= MINIGAME_PLAYER_COUNT - 1 && obj->targetPlayer >= 0) {
                         ids = playerFireTexIndices[obj->targetPlayer];
                         spitTrailBurstParams[0].texIndex = ids[0];
                         spitTrailBurstParams[1].texIndex = ids[1];
@@ -309,9 +327,9 @@ Vec* minigameTrail_getPoint(u32 index) {
 
     if (minigameTrail_effect != NULL) {
         node = minigameTrail_effect->nodes;
-        while (index >= 7) {
+        while (index >= MG_TRAIL_POINTS_PER_NODE) {
             node = node->next;
-            index -= 7;
+            index -= MG_TRAIL_POINTS_PER_NODE;
         }
         return &node->pts[index];
     }
@@ -320,7 +338,7 @@ Vec* minigameTrail_getPoint(u32 index) {
 
 // .text:0x157588 size:0x68
 void minigameTrail_alloc(int count) {
-    minigameTrail_effect = allocParticleEffect(piranhaPanic_updateSpitTrailEffect, 0x80, 0, (count + 6) / 7, TRUE, 0x28);
+    minigameTrail_effect = allocParticleEffect(piranhaPanic_updateSpitTrailEffect, 0x80, 0, (count + MG_TRAIL_POINTS_PER_NODE - 1) / MG_TRAIL_POINTS_PER_NODE, TRUE, 0x28);
     minigameTrail_effect->done = FALSE;
 }
 
@@ -1454,7 +1472,7 @@ void wallBall_initNoteBlockBurst(MGWeatherEffect* effect, MGWeatherCtx* ctx, Vec
         if (snowCount < wallBall_noteBlockBurstParams[1]) {
             p->delay = ++snowCount;
             p->texIndex = wallBall_noteBlockBurstParams[0];
-            p->kind = 1;
+            p->kind = WALL_BALL_BURST_NOTE;
             p->life = wallBall_noteBlockBurstParams[6];
             if (p->delay == 0) {
                 wallBall_placeNoteParticle(effect, p);
@@ -1462,7 +1480,7 @@ void wallBall_initNoteBlockBurst(MGWeatherEffect* effect, MGWeatherCtx* ctx, Vec
         } else {
             p->delay = rainCount++;
             p->texIndex = wallBall_noteBlockBurstParams[8];
-            p->kind = 2;
+            p->kind = WALL_BALL_BURST_BOUNCE;
             wallBall_placeBounceParticle(effect, p);
         }
         p->_4E = 0;
@@ -1534,9 +1552,9 @@ BOOL wallBall_updateNoteBlockBurst(MGEffect* base) {
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
     do {
         if (p->life != 0) {
-            if (p->kind == 1) {
+            if (p->kind == WALL_BALL_BURST_NOTE) {
                 wallBall_updateNoteParticle(effect, p);
-            } else if (p->kind == 2) {
+            } else if (p->kind == WALL_BALL_BURST_BOUNCE) {
                 wallBall_updateBounceParticle(effect, p);
             }
         }
@@ -1678,7 +1696,7 @@ void starDash_initSparksEffect(MGEffect* effect) {
         p->_4F = 0;
         p->texIndex = starDash_sparkParams[0];
         p->_4E = 0;
-        p->kind = i / 18 + 1;
+        p->kind = i / SD_SPARKS_PER_GROUP + 1;
         i++;
         p = p->next;
     } while (p != NULL);
@@ -1694,7 +1712,7 @@ void starDash_setupSparks(MGEffect* effect, s8 index) {
             p->life = starDash_sparkParams[7];
             p->alphaByte = starDash_sparkParams[5];
             p->sizeX = p->sizeY = (f32)starDash_sparkParams[2] / 100000.0f;
-            p->delay = (s16)((f32)p->life / 18.0f * (f32)i);
+            p->delay = (s16)((f32)p->life / (f32)SD_SPARKS_PER_GROUP * (f32)i);
             if (p->delay == 0) {
                 starDash_placeSparkParticle(p);
             }
@@ -2017,9 +2035,15 @@ void starDash_stopDust(void) {
     freeParticleGroupsOfType(0x1F);
 }
 
+/* MGParticle._44 of a barrel explosion particle. */
+typedef enum _BARREL_EXPLOSION_PART {
+    BARREL_EXPLOSION_FLASH = 1,
+    BARREL_EXPLOSION_EMBER = 2
+} BARREL_EXPLOSION_PART;
+
 static inline void barrelBatter_setExplosionParticle(MGParticle* p, u8 barrel, s32 i) {
-    if (i < 3) {
-        p->_44 = 1;
+    if (i < BARREL_EXPLOSION_FLASH_COUNT) {
+        p->_44 = BARREL_EXPLOSION_FLASH;
         p->_45 = barrel;
         p->_46 = 0xFF;
         p->texIndex = barrelBatter_explosionParams[0];
@@ -2029,13 +2053,13 @@ static inline void barrelBatter_setExplosionParticle(MGParticle* p, u8 barrel, s
         p->life = barrelBatter_explosionParams[17];
         p->delay = 0;
     } else {
-        p->_44 = 2;
+        p->_44 = BARREL_EXPLOSION_EMBER;
         p->_45 = barrel;
-        p->_46 = (i - 3) / 5;
+        p->_46 = (i - BARREL_EXPLOSION_FLASH_COUNT) / 5;
         p->texIndex = barrelBatter_explosionParams[1];
         p->sizeX = p->sizeY = (f32)barrelBatter_explosionParams[11];
         p->alphaByte = barrelBatter_explosionParams[14];
-        p->delay = (i - 3) % 5 * 4 + 1;
+        p->delay = (i - BARREL_EXPLOSION_FLASH_COUNT) % 5 * 4 + 1;
         p->life = barrelBatter_explosionParams[18];
     }
     p->colorR = p->colorG = p->colorB = 0xFF;
@@ -2146,7 +2170,7 @@ int barrelBatter_updateBarrelExplosion(MGEffect* effect) {
     do {
         if (p->_44 != 0 && p->life != 0) {
             if (p->delay <= 0) {
-                if (p->_44 == 1) {
+                if (p->_44 == BARREL_EXPLOSION_FLASH) {
                     barrelBatter_updateExplosionFlash(effect, p);
                 } else {
                     if (p->delay == 0) {
@@ -3154,7 +3178,7 @@ void piranhaPanic_initBombExplosion(MGEffect* effect, Vec* pos) {
     p = effect->particles;
     do {
         if (i < burstCount) {
-            p->kind = 1;
+            p->kind = MG_BOMB_PARTICLE_BURST;
             p->velX = (i == 0) ? 3.0f : 1.5f;
             p->life = piranhaPanic_bombExplosionParams[1];
             p->sizeX = p->sizeY = (f32)piranhaPanic_bombExplosionParams[4] / 100000.0f * p->velX;
@@ -3170,7 +3194,7 @@ void piranhaPanic_initBombExplosion(MGEffect* effect, Vec* pos) {
             p->texIndex = piranhaPanic_bombExplosionParams[0];
             p->delay = delay;
         } else {
-            p->kind = 2;
+            p->kind = MG_BOMB_PARTICLE_RING;
             p->life = piranhaPanic_bombExplosionParams[11];
             p->sizeX = p->sizeY = (f32)piranhaPanic_bombExplosionParams[14] / 100000.0f;
             p->alphaByte = piranhaPanic_bombExplosionParams[17];
@@ -3212,17 +3236,17 @@ int piranhaPanic_updateBombExplosion(MGEffect* effect) {
     do {
         if (p->life != 0) {
             if (p->delay <= 0) {
-                if (p->kind == 1) {
+                if (p->kind == MG_BOMB_PARTICLE_BURST) {
                     rampLength = piranhaPanic_bombExplosionParams[3];
                 } else {
                     rampLength = piranhaPanic_bombExplosionParams[13];
                 }
-                if (p->kind == 1) {
+                if (p->kind == MG_BOMB_PARTICLE_BURST) {
                     duration = piranhaPanic_bombExplosionParams[1];
                 } else {
                     duration = piranhaPanic_bombExplosionParams[11];
                 }
-                if (p->kind == 1) {
+                if (p->kind == MG_BOMB_PARTICLE_BURST) {
                     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
                 } else {
                     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
@@ -3230,7 +3254,7 @@ int piranhaPanic_updateBombExplosion(MGEffect* effect) {
                 setParticleQuadSize(p->sizeX, p->sizeY);
                 drawParticleQuad(p, effect->texture);
                 alpha = p->alphaByte;
-                if (p->kind == 1) {
+                if (p->kind == MG_BOMB_PARTICLE_BURST) {
                     scale = p->velX;
                 } else {
                     scale = 1.0f;
@@ -3256,7 +3280,7 @@ int piranhaPanic_updateBombExplosion(MGEffect* effect) {
                 }
                 p->sizeY = p->sizeX += sizeStep;
                 p->alphaByte = alpha;
-                p->origin.y -= (p->kind == 1) ? 0.0f : 0.05f;
+                p->origin.y -= (p->kind == MG_BOMB_PARTICLE_BURST) ? 0.0f : 0.05f;
                 p->life--;
                 if (p->life == 0) {
                     *link = p->next;
