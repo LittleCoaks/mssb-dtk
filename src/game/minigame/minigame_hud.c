@@ -30,6 +30,7 @@
 #include "game/stadium/sta_c2.h"
 #include "game/minigame/toy_field_hud.h"
 #include "game/minigame/minigame_tables.h"
+#include "game/minigame/chain_chomp_sprint.h"
 #include "main/system/system_state.h"
 
 extern u8 menuFxVolumes[];
@@ -3095,7 +3096,7 @@ void minigameHudTargetPoints(void) {
             HUD_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
             break;
         case MINI_GAME_ID_CHAINCHOMP_SPRINT:
-            if (g_Minigame.ccs.chompState != 3) {
+            if (g_Minigame.ccs.chompState != CCS_CHOMP_STATE_CHASE) {
                 HUD_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
             } else {
                 HUD_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
@@ -3313,7 +3314,7 @@ void minigameHudTimer(void) {
         switch (g_Minigame.GameMode_MiniGame) {
         case MINI_GAME_ID_CHAINCHOMP_SPRINT:
             minigameHudSeekRecordFrame(scene, 0, 12);
-            if (g_Minigame.ccs.chompState == 3) {
+            if (g_Minigame.ccs.chompState == CCS_CHOMP_STATE_CHASE) {
                 scene->state = 2;
             }
             break;
@@ -3328,7 +3329,7 @@ void minigameHudTimer(void) {
     case 2:
     case 4:
         HUD_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
-        if (g_Minigame.ccs.chompState != 3) {
+        if (g_Minigame.ccs.chompState != CCS_CHOMP_STATE_CHASE) {
             if (hudRecordFinished(HUD_RECORD(scene, 0)) != FALSE) {
                 HUD_RECORD(scene, 0)->frame = 0;
                 scene->state = 1;
