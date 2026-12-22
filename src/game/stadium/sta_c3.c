@@ -91,7 +91,7 @@ typedef enum _PLANT_STATE {
 typedef struct _YoshiPlantObj {
     /*0x00*/ Control control;
     /*0x44*/ u8 _44[0x74 - 0x44];
-    /*0x74*/ ACTActor* actor;
+    /*0x74*/ ActorObjectEntry* actor;
     /*0x78*/ u8 _78[0x9C - 0x78];
     /*0x9C*/ u8 index;
     /*0x9D*/ E(u8, PARK_OBJ_TYPE) type;
@@ -118,7 +118,7 @@ typedef struct _YoshiPlantObj {
 // The bones of the plant model that the code reads matrices from.
 #define PLANT_BONE_HEAD 16 // carries the collision mesh and the mouth
 #define PLANT_BONE_HELD_BALL 17
-#define PLANT_BONE_MTX(actor, bone) (((Actor*)(actor))->boneArray[bone]->forwardMtx)
+#define PLANT_BONE_MTX(actor, bone) ((actor)->boneArray[bone]->forwardMtx)
 
 #define PARK_PLANT_SLOTS 10
 
@@ -197,12 +197,12 @@ void loadYoshiPark(void** files) {
     idx = 0;
     for (i = 0; i < plantCount; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[1]], 0, (int)files[ids[1] + 2]);
-        allocStadiumBoneAnimPipes((StadiumAnimData*)&hugeAnimStruct.actorTables[3]->entries[i]);
+        allocStadiumBoneAnimPipes(&hugeAnimStruct.actorTables[3]->entries[i]);
     }
     propActorIndex = idx;
     for (i = 0; i < 1; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[2]], 0, 0);
-        actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[2] + 2]);
+        actorSetAnimBank(&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[2] + 2]);
         act = &hugeAnimStruct.actorTables[3]->entries[idx];
         act->frame = 180.0f;
         act->framePending = TRUE;
@@ -246,7 +246,7 @@ void loadYoshiPark(void** files) {
                 break;
             }
             setPlantPlacement(entry, i, cur);
-            o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[actorIndex];
+            o->model = &hugeAnimStruct.actorTables[3]->entries[actorIndex];
             o->triangles = files[ids[3]];
             o->update = (StadiumObjectCallback)parkPlant_update;
             o->onHit = (StadiumBallHitCallback)parkPlant_ballHit;
@@ -271,7 +271,7 @@ void loadYoshiPark(void** files) {
     ((YoshiPlantObj*)entry)->index = 0;
     ((YoshiPlantObj*)entry)->type = PARK_OBJ_PROP;
     ((YoshiPlantObj*)entry)->plantID = 0;
-    o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[propActorIndex];
+    o->model = &hugeAnimStruct.actorTables[3]->entries[propActorIndex];
     o->triangles = NULL;
     o->update = (StadiumObjectCallback)yoshiPark_updatePropAnim;
     o->onHit = NULL;
@@ -778,7 +778,7 @@ E(u8, BOOL) parkPlant_updateSnap(YoshiPlantObj* plant) {
 E(u8, BOOL) parkPlant_snapAtMovingBall(YoshiPlantObj* plant) {
     Vec pos = plant->pos;
     Vec diff;
-    ACTActor* actor;
+    ActorObjectEntry* actor;
     f32 speed;
     f32 dist;
 
@@ -818,7 +818,7 @@ E(u8, BOOL) parkPlant_snapAtStillBall(YoshiPlantObj* plant) {
 
 // .text:0x000E266C size:0x270 mapped:0x80721700
 void parkPlant_updateAnim(YoshiPlantObj* plant) {
-    ACTActor* act = plant->actor;
+    ActorObjectEntry* act = plant->actor;
 
     if (plant->animBank == 0) {
         return;
@@ -922,7 +922,7 @@ void parkPlant_knockOutFielders(YoshiPlantObj* plant) {
 // .text:0x000E22A4 size:0x80 mapped:0x80721338
 void parkPlant_setTexture(YoshiPlantObj* plant) {
     DisplayStateList* texture =
-        ((Actor*)plant->actor->actor)->pal->descriptorArray[0].layout->displayData->displayStateList;
+        plant->actor->actor->pal->descriptorArray[0].layout->displayData->displayStateList;
     u8 index;
 
     texture->setting &= ~DISPLAY_STATE_TEXTURE_INDEX;
@@ -979,7 +979,7 @@ void parkPlant_faceBall(YoshiPlantObj* plant) {
 
 // .text:0x000E1FA8 size:0x8C mapped:0x8072103C
 void yoshiPark_updatePropAnim(StadiumObject* obj) {
-    ACTActor* act = ((YoshiPlantObj*)obj)->actor;
+    ActorObjectEntry* act = ((YoshiPlantObj*)obj)->actor;
     void* actor = act->actor;
 
     if (act->frame + act->speed > 900.0f) {
@@ -1039,8 +1039,8 @@ void parkPlant_drawShadows(void) {
         obj = &stadiumObjectCollision.objects[i];
         setShadowedObject((s32)obj);
         if (obj->model != NULL) {
-            obj->model->root->drawFlags = obj->nodeDrawFlags | 6;
-            fn_800BDF70(obj->model);
+            obj->model->actor->unk98 = obj->nodeDrawFlags | 6;
+            fn_800BDF70((StadiumModel*)obj->model);
         }
     }
     updateFunctionPtr(NULL);

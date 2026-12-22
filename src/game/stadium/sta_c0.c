@@ -146,19 +146,19 @@ void loadMarioStadium(void** files) {
     slot++;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         animateBallRelated(MARIO_ACTORS, slot, slot, files[ids[4]], (int)files[ids[4] + 2], 0);
-        actorSetAnimBank((ACTActor*)&MARIO_ACTORS->entries[slot], (u32)files[ids[4] + 2]);
+        actorSetAnimBank(&MARIO_ACTORS->entries[slot], (u32)files[ids[4] + 2]);
     } else {
         animateBallRelated(MARIO_ACTORS, slot, slot, files[ids[2]], (int)files[ids[2] + 2], 0);
-        actorSetAnimBank((ACTActor*)&MARIO_ACTORS->entries[slot], (u32)files[ids[2] + 2]);
+        actorSetAnimBank(&MARIO_ACTORS->entries[slot], (u32)files[ids[2] + 2]);
     }
     slot++;
     for (i = 0; i < treeCount; slot++, i++) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
             animateBallRelated(MARIO_ACTORS, slot, slot, files[ids[5]], (int)files[ids[5] + 2], 0);
-            actorSetAnimBank((ACTActor*)&MARIO_ACTORS->entries[slot], (u32)files[ids[5] + 2]);
+            actorSetAnimBank(&MARIO_ACTORS->entries[slot], (u32)files[ids[5] + 2]);
         } else {
             animateBallRelated(MARIO_ACTORS, slot, slot, files[ids[3]], (int)files[ids[3] + 2], 0);
-            actorSetAnimBank((ACTActor*)&MARIO_ACTORS->entries[slot], (u32)files[ids[3] + 2]);
+            actorSetAnimBank(&MARIO_ACTORS->entries[slot], (u32)files[ids[3] + 2]);
         }
     }
     animateBallRelated(MARIO_ACTORS, slot, slot, files[ids[6]], 0, 0);
@@ -197,7 +197,7 @@ void loadMarioStadium(void** files) {
     prop = (MarioStadiumObj*)object;
     prop->type = MARIO_OBJ_BOAT;
     prop->variant = MARIO_OBJ_BOAT;
-    object->model = (StadiumModel*)&MARIO_ACTORS->entries[1];
+    object->model = &MARIO_ACTORS->entries[1];
     object->triangles = NULL;
     object->update = (StadiumObjectCallback)marioStadium_updateBoat;
     object->onHit = NULL;
@@ -218,7 +218,7 @@ void loadMarioStadium(void** files) {
     prop = (MarioStadiumObj*)object;
     prop->type = MARIO_OBJ_NONE;
     prop->variant = MARIO_OBJ_NONE;
-    object->model = (StadiumModel*)&MARIO_ACTORS->entries[0];
+    object->model = &MARIO_ACTORS->entries[0];
     object->triangles = NULL;
     object->update = (StadiumObjectCallback)marioStadium_updateSea;
     object->onHit = NULL;
@@ -229,7 +229,7 @@ void loadMarioStadium(void** files) {
     CTRLSetRotation((Control*)object, 0.0f, 0.0f, 0.0f);
     object->fadeByDepth = TRUE;
     object->alpha = 0xFF;
-    object->effect = (StadiumObjectEffect*)&marioSeaMorph;
+    object->effect = (ActRelatedEffect*)&marioSeaMorph;
     object->preDraw = (StadiumObjectCallback)marioStadium_setupSeaTev;
     object->animActive = FALSE;
     object->animIndex = -1;
@@ -251,7 +251,7 @@ void loadMarioStadium(void** files) {
         prop->type = MARIO_OBJ_PALM_TREE;
         prop->variant = MARIO_OBJ_PALM_TREE;
         prop->animOffset = i * 100;
-        object->model = (StadiumModel*)&MARIO_ACTORS->entries[i + 2];
+        object->model = &MARIO_ACTORS->entries[i + 2];
         object->triangles = NULL;
         object->update = (StadiumObjectCallback)marioStadium_updatePalmTree;
         object->onHit = NULL;
@@ -275,7 +275,7 @@ void loadMarioStadium(void** files) {
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         prop->type = MARIO_OBJ_LIGHT;
-        object->model = (StadiumModel*)&MARIO_ACTORS->entries[slot];
+        object->model = &MARIO_ACTORS->entries[slot];
         object->triangles = NULL;
         object->update = NULL;
         object->onHit = NULL;
@@ -475,7 +475,7 @@ void marioStadium_updateBoat(StadiumObject* obj) {
         obj->isVisible = FALSE;
     } else {
         obj->isVisible = TRUE;
-        AnimateActorBones(((ACTActor*)obj->model)->actor);
+        AnimateActorBones(obj->model->actor);
     }
 }
 
@@ -485,7 +485,7 @@ void marioStadium_updatePalmTree(StadiumObject* obj) {
         obj->isVisible = FALSE;
     } else {
         obj->isVisible = TRUE;
-        AnimateActorBones(((ACTActor*)obj->model)->actor);
+        AnimateActorBones(obj->model->actor);
     }
 }
 

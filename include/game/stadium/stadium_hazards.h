@@ -97,7 +97,7 @@ typedef struct _HazardParticleGroup {
 
 // The setting of entry `state` in the display list of bone `bone` of a stadium object's model.
 #define MODEL_DISPLAY_STATE(model, bone, state) \
-    (&((Actor*)(model)->root)->boneArray[bone]->dispObj->displayData->displayStateList[state])
+    (&(model)->actor->boneArray[bone]->dispObj->displayData->displayStateList[state])
 
 // The ball hit markers: 2D records placed on screen over the point where the ball hit a hazard.
 // Records come in pairs, and the second one is used while the ball has not bounced twice.

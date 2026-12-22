@@ -41,7 +41,7 @@
 
 
 // The bone of the tornado model that carries its spin.
-#define PALACE_NADO_SPIN_BONE(model) (((Actor*)(model)->root)->boneArray[3])
+#define PALACE_NADO_SPIN_BONE(model) ((model)->actor->boneArray[3])
 
 // Textures of the stadium's props.
 #define PALACE_TEX_CHOMP_EYE_OPEN 2
@@ -335,7 +335,7 @@ void loadWarioPalace(void** files) {
     firstZzzActor = idx;
     for (j = 0; j < zzzCount; idx++, j++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[3]], 0, 0);
-        actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[3] + 2]);
+        actorSetAnimBank(&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[3] + 2]);
     }
     linkActor = idx;
     animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, 0);
@@ -353,7 +353,7 @@ void loadWarioPalace(void** files) {
     firstTreeActor = idx;
     for (i = 0; i < treeCount; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[8]], 0, 0);
-        actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[8] + 2]);
+        actorSetAnimBank(&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[8] + 2]);
     }
     firstStarActor = idx;
     for (i = 0; i < starCount; idx++, i++) {
@@ -454,7 +454,7 @@ void loadWarioPalace(void** files) {
         } else {
             chomp->homePos = (Vec*)&chompRightHomePos;
         }
-        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstChompActor + i];
+        o->model = &hugeAnimStruct.actorTables[3]->entries[firstChompActor + i];
         o->triangles = files[ids[13]];
         o->update = chomp_update;
         o->onHit = (StadiumBallHitCallback)chomp_ballHit;
@@ -463,7 +463,7 @@ void loadWarioPalace(void** files) {
         chomp->index = i;
         o->alpha = 0xFF;
         o->preDraw = (StadiumObjectCallback)chomp_setEyeTexture;
-        o->effect = (StadiumObjectEffect*)&chompMorphs[i];
+        o->effect = (ActRelatedEffect*)&chompMorphs[i];
         o->animActive = FALSE;
         o->animIndex = -1;
         o->drawPass = 1;
@@ -490,13 +490,13 @@ void loadWarioPalace(void** files) {
         chompObj = &stadiumObjectCollision.objects[i / 3];
         rot = -chompPlacementConfig[i / 3].sleepRotation.y;
         entry->type = PALACE_OBJ_ZZZ;
-        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstZzzActor + i];
+        o->model = &hugeAnimStruct.actorTables[3]->entries[firstZzzActor + i];
         o->triangles = NULL;
         o->update = (StadiumObjectCallback)chompZzz_update;
         o->onHit = NULL;
         o->isVisible = FALSE;
         o->hasCollision = 0;
-        ((PalaceZzzObj*)entry)->speed = ((ACTActor*)o->model)->speed;
+        ((PalaceZzzObj*)entry)->speed = o->model->speed;
         o->fadeByDepth = FALSE;
         ((Control*)o)->type = 0;
         PSMTXRotRad(m, 'Y', 0.017453292f * rot);
@@ -531,7 +531,7 @@ void loadWarioPalace(void** files) {
         chainLink->from = &chain[i % 7];
         chainLink->to = &chain[i % 7 + 1];
         chainLink->type = PALACE_OBJ_CHAIN_LINK;
-        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[linkActor];
+        o->model = &hugeAnimStruct.actorTables[3]->entries[linkActor];
         if (linkActor != idx) {
             idx++;
         }
@@ -574,7 +574,7 @@ void loadWarioPalace(void** files) {
         nado->type = tornadoCfg->type;
         nado->index = i;
         nado->objIndex = objCount;
-        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstNadoActor + i];
+        o->model = &hugeAnimStruct.actorTables[3]->entries[firstNadoActor + i];
         o->triangles = NULL;
         o->update = palaceNado_update;
         o->onHit = NULL;
@@ -603,7 +603,7 @@ void loadWarioPalace(void** files) {
         ((PalaceNadoRingObj*)entry)->nado = (PalaceNadoObj*)&stadiumObjectCollision.objects[palaceFirstNado + i];
         ((PalaceNadoRingObj*)entry)->objIndex = objCount;
         ((PalaceNadoRingObj*)entry)->radius = 1.0f;
-        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[ringActor];
+        o->model = &hugeAnimStruct.actorTables[3]->entries[ringActor];
         o->triangles = NULL;
         o->update = palaceNadoRing_update;
         o->onHit = NULL;
@@ -633,7 +633,7 @@ void loadWarioPalace(void** files) {
         ((PalaceNadoSandObj*)entry)->nado = (PalaceNadoObj*)&stadiumObjectCollision.objects[palaceFirstNado + i];
         ((PalaceNadoSandObj*)entry)->ring = (PalaceNadoRingObj*)&stadiumObjectCollision.objects[palaceFirstNadoRing + i];
         ((PalaceNadoSandObj*)entry)->objIndex = objCount;
-        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[nadoSandActor];
+        o->model = &hugeAnimStruct.actorTables[3]->entries[nadoSandActor];
         o->triangles = NULL;
         o->update = palaceNadoSand_update;
         o->onHit = NULL;
@@ -667,7 +667,7 @@ void loadWarioPalace(void** files) {
         }
         entry->type = treeCfg->type;
         ((PalaceTreeObj*)entry)->phase = i * 30;
-        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstTreeActor + i];
+        o->model = &hugeAnimStruct.actorTables[3]->entries[firstTreeActor + i];
         o->triangles = NULL;
         o->update = palaceTree_update;
         o->onHit = NULL;
@@ -705,7 +705,7 @@ void loadWarioPalace(void** files) {
         entry->index = i;
         ((PalaceStarObj*)entry)->awarded = FALSE;
         ((PalaceStarObj*)entry)->particles = NULL;
-        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstStarActor + i];
+        o->model = &hugeAnimStruct.actorTables[3]->entries[firstStarActor + i];
         o->triangles = files[ids[14]];
         o->update = (StadiumObjectCallback)palaceSandStar_update;
         o->onHit = (StadiumBallHitCallback)palaceSandStar_ballHit;
@@ -738,7 +738,7 @@ void loadWarioPalace(void** files) {
             break;
         }
         entry->type = dustCfg->type;
-        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstDustActor + i];
+        o->model = &hugeAnimStruct.actorTables[3]->entries[firstDustActor + i];
         o->triangles = NULL;
         o->update = (StadiumObjectCallback)palaceDust_update;
         o->onHit = NULL;
@@ -749,7 +749,7 @@ void loadWarioPalace(void** files) {
         o->fadeByDepth = TRUE;
         o->alpha = 0xFF;
         objCount++;
-        o->effect = (StadiumObjectEffect*)&palaceDustMorphs[i];
+        o->effect = (ActRelatedEffect*)&palaceDustMorphs[i];
         o->preDraw = (StadiumObjectCallback)palaceDust_preDraw;
         o->animActive = FALSE;
         o->animIndex = -1;
@@ -2015,7 +2015,7 @@ void chomp_ballHit(int idx) {
 
 // .text:0x000D1848 size:0x124 mapped:0x807108DC
 void chompZzz_update(PalaceZzzObj* obj) {
-    ACTActor* actor = obj->model;
+    ActorObjectEntry* actor = obj->model;
 
     if (*obj->chompState != PALACE_CHOMP_ASLEEP) {
         if (obj->isVisible) {
@@ -2063,8 +2063,8 @@ void chompZzz_faceCamera(StadiumObject* obj) {
     inv[2][3] = 0.0f;
     inv[1][3] = 0.0f;
     inv[0][3] = 0.0f;
-    for (i = 0; i < ((StadiumAnimObjectList*)obj->model->root)->objectCount; i++) {
-        MtxPtr m = ((StadiumModelNode*)((StadiumAnimObjectList*)obj->model->root)->objects[i])->worldMtx;
+    for (i = 0; i < obj->model->actor->totalBones; i++) {
+        MtxPtr m = obj->model->actor->boneArray[i]->forwardMtx;
 
         PSMTXConcat(inv, m, m);
     }
@@ -2604,7 +2604,7 @@ void palaceNadoSand_respawnParticle(HazardParticle* p, HazardParticleGroup* effe
 
 // .text:0x000CFA8C size:0x28 mapped:0x8070EB20
 void palaceTree_update(StadiumObject* obj) {
-    AnimateActorBones(obj->model->root);
+    AnimateActorBones(obj->model->actor);
 }
 
 // .text:0x000CFA88 size:0x4 mapped:0x8070EB1C
@@ -3100,7 +3100,7 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
     idx++;
     for (i = 0; i < 3; i++, idx++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[3]], 0, 0);
-        actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[3] + 2]);
+        actorSetAnimBank(&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[3] + 2]);
     }
     linkActor = idx;
     animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, 0);
@@ -3108,7 +3108,7 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
     firstTreeActor = idx;
     for (i = 0; i < treeCount; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[8]], 0, 0);
-        actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[8] + 2]);
+        actorSetAnimBank(&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[8] + 2]);
     }
     for (i = 0; i < propCount; i++) {
         storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
@@ -3133,7 +3133,7 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
     memset(obj = stadiumObjectCollision.objects, 0, 0x28D4);
     palaceFirstChomp = 0;
     obj->links = ccsChompChainLinks;
-    obj->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[0];
+    obj->model = &hugeAnimStruct.actorTables[3]->entries[0];
     obj->triangles = files[ids[13]];
     obj->update = (StadiumObjectCallback)ccsChompModel_update;
     obj->onHit = NULL;
@@ -3142,7 +3142,7 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
     obj->index = 0;
     obj->alpha = 0xFF;
     obj->preDraw = (StadiumObjectCallback)ccsChompModel_setEyeTexture;
-    obj->effect = (StadiumObjectEffect*)&chompMorphs[0];
+    obj->effect = (ActRelatedEffect*)&chompMorphs[0];
     obj->animActive = 0;
     obj->animIndex = -1;
     obj->drawPass = 1;
@@ -3158,13 +3158,13 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
     for (i = 0; i < 3; i++) {
         objects = stadiumObjectCollision.objects;
         entry->type = PALACE_OBJ_ZZZ;
-        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[i + 1];
+        o->model = &hugeAnimStruct.actorTables[3]->entries[i + 1];
         o->triangles = NULL;
         o->update = (StadiumObjectCallback)chompZzz_update;
         o->onHit = NULL;
         o->isVisible = FALSE;
         o->hasCollision = 0;
-        ((PalaceZzzObj*)entry)->speed = ((ACTActor*)o->model)->speed;
+        ((PalaceZzzObj*)entry)->speed = o->model->speed;
         o->fadeByDepth = FALSE;
         ((Control*)o)->type = 0;
         CTRLSetScale((Control*)o, 0.75f, 0.75f, 0.75f);
@@ -3186,7 +3186,7 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
         ((PalaceChainLinkObj*)entry)->from = &ccsChompChainLinks[i];
         ((PalaceChainLinkObj*)entry)->to = &ccsChompChainLinks[i + 1];
         entry->type = PALACE_OBJ_CHAIN_LINK;
-        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[linkActor];
+        o->model = &hugeAnimStruct.actorTables[3]->entries[linkActor];
         o->triangles = NULL;
         o->update = (StadiumObjectCallback)chainChomp_updateLink;
         o->onHit = NULL;
@@ -3218,7 +3218,7 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
         }
         o->type = palaceTreePlacements[i].type;
         ((PalaceTreeObj*)o)->phase = i * 30;
-        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstTreeActor + i];
+        o->model = &hugeAnimStruct.actorTables[3]->entries[firstTreeActor + i];
         o->triangles = NULL;
         o->update = palaceTree_update;
         o->onHit = NULL;
@@ -3342,7 +3342,7 @@ void ccsChompModel_resetZzz(void) {
     Mtx m;
     Vec v;
     StadiumObject* obj;
-    ACTActor* actor;
+    ActorObjectEntry* actor;
     u32 i;
     u32 first;
     f32 ang;
@@ -3362,7 +3362,7 @@ void ccsChompModel_resetZzz(void) {
     for (i = first; i < first + 3; i++) {
         obj = &stadiumObjectCollision.objects[i];
         CTRLSetTranslation((Control*)obj, g_Minigame.ccs.chompPos.x + v.x, g_Minigame.ccs.chompPos.y - v.y, g_Minigame.ccs.chompPos.z + v.z);
-        actor = (ACTActor*)obj->model;
+        actor = obj->model;
         ((PalaceZzzObj*)obj)->delay = i % 3 * 30;
         ((PalaceZzzObj*)obj)->frame = 0.0f;
         actor->frame = ((PalaceZzzObj*)obj)->frame;

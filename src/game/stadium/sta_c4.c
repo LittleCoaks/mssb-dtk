@@ -117,7 +117,7 @@ typedef struct _GardenBlockPlacement {
 // Block view of a stadiumObjectCollision.objects[] entry.
 typedef struct _GardenBlockObj {
     /*0x00*/ u8 _00[0x74];
-    /*0x74*/ ACTActor* actor;
+    /*0x74*/ ActorObjectEntry* actor;
     /*0x78*/ u8 _78[0x9C - 0x78];
     /*0x9C*/ f32 debrisFrame;
     /*0xA0*/ u8 index;
@@ -292,16 +292,16 @@ static GardenHitFxScene* hitFxScene;
 static E(u8, HIT_FX_STATE) hitFxState[GARDEN_HIT_FX_COUNT];
 static Vec hitFxPos[GARDEN_HIT_FX_COUNT];
 static u8 hitFxTeardown;
-static StadiumObjectEffect fountainEffect;
+static ActRelatedEffect fountainEffect;
 static int emitterID;
 static u8 lbl_3_bss_B570;
 
-static inline void gardenActSetFrame(ACTActor* act, f32 frame) {
+static inline void gardenActSetFrame(ActorObjectEntry* act, f32 frame) {
     act->frame = frame;
     act->framePending = 1;
 }
 
-static inline void gardenActSetSpeed(ACTActor* act, f32 speed) {
+static inline void gardenActSetSpeed(ActorObjectEntry* act, f32 speed) {
     act->speed = speed;
     act->speedPending = 1;
 }
@@ -550,7 +550,7 @@ void loadPeachGarden(void** files) {
                 debrisCount++;
                 // BUG: j is the object number (16 to 24), so this points past the end of the actor table.
                 // Harmless: peachGarden_onHitBrickBlock sets the model before the piece is shown.
-                obj->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[j + GARDEN_ACTOR_FIRST_DEBRIS];
+                obj->model = &hugeAnimStruct.actorTables[3]->entries[j + GARDEN_ACTOR_FIRST_DEBRIS];
                 obj->triangles = NULL;
                 obj->update = NULL;
                 obj->onHit = NULL;
@@ -561,7 +561,7 @@ void loadPeachGarden(void** files) {
             } else if (shadowsDone) {
                 block->type = GARDEN_BLOCK_BRICK;
                 block->variant = GARDEN_BLOCK_BRICK;
-                obj->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[GARDEN_BLOCK_BRICK];
+                obj->model = &hugeAnimStruct.actorTables[3]->entries[GARDEN_BLOCK_BRICK];
                 obj->triangles = files[ids[9]];
                 obj->update = NULL;
                 obj->onHit = NULL;
@@ -575,7 +575,7 @@ void loadPeachGarden(void** files) {
                 for (blockIdx = 0; blockIdx < firstDebrisObj; blockIdx++) {
                     block->type = GARDEN_BLOCK_BRICK;
                     block->variant = GARDEN_BLOCK_BRICK;
-                    obj->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[GARDEN_BLOCK_SHADOW];
+                    obj->model = &hugeAnimStruct.actorTables[3]->entries[GARDEN_BLOCK_SHADOW];
                     obj->triangles = NULL;
                     obj->update = NULL;
                     obj->onHit = NULL;
@@ -610,7 +610,7 @@ void loadPeachGarden(void** files) {
                 } else {
                     block->variant = block->type;
                 }
-                obj->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[block->type];
+                obj->model = &hugeAnimStruct.actorTables[3]->entries[block->type];
                 obj->triangles = files[ids[block->variant + 9]];
                 obj->update = NULL;
                 obj->onHit = (int (*)(int, int, void*))blockHitFuncs[block->type];
@@ -636,7 +636,7 @@ void loadPeachGarden(void** files) {
     ((GardenBlockObj*)fountain)->type = GARDEN_BLOCK_FOUNTAIN;
     ((GardenBlockObj*)fountain)->variant = 10;
     peachGarden_spawnFountainSpray();
-    fountain->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[GARDEN_ACTOR_FOUNTAIN];
+    fountain->model = &hugeAnimStruct.actorTables[3]->entries[GARDEN_ACTOR_FOUNTAIN];
     fountain->triangles = NULL;
     fountain->update = (void (*)(StadiumObject*))peachGarden_updateFountain;
     fountain->onHit = NULL;
@@ -657,7 +657,7 @@ void loadPeachGarden(void** files) {
     fountain++;
     ((GardenBlockObj*)fountain)->index = 0x33;
     ((GardenBlockObj*)fountain)->type = GARDEN_BLOCK_FOUNTAIN_FX;
-    fountain->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[GARDEN_ACTOR_FOUNTAIN_FX];
+    fountain->model = &hugeAnimStruct.actorTables[3]->entries[GARDEN_ACTOR_FOUNTAIN_FX];
     fountain->triangles = NULL;
     fountain->update = NULL;
     fountain->onHit = NULL;
@@ -809,7 +809,7 @@ void peachGarden_onHitBrickBlock(int idx, int collisionType, void* hit) {
     StadiumObject* obj = &stadiumObjectCollision.objects[idx];
     int i;
     StadiumObject* debris;
-    ACTActor* act;
+    ActorObjectEntry* act;
     GardenTimerNode* node;
     Vec pos;
     int collides;
@@ -819,17 +819,17 @@ void peachGarden_onHitBrickBlock(int idx, int collisionType, void* hit) {
         for (i = 0; i < GARDEN_DEBRIS_COUNT; i++) {
             if (debrisSlots[i] == 0xFF) {
                 debris = &stadiumObjectCollision.objects[firstDebrisObj + i];
-                debris->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[i + GARDEN_ACTOR_FIRST_DEBRIS];
+                debris->model = &hugeAnimStruct.actorTables[3]->entries[i + GARDEN_ACTOR_FIRST_DEBRIS];
                 debris->triangles = NULL;
                 debris->update = (void (*)(StadiumObject*))peachGarden_updateDebris;
                 debris->onHit = NULL;
                 debris->hasCollision = 0;
                 debris->isVisible = 1;
-                ((ACTActor*)debris->model)->boneParam = 2;
-                gardenActSetFrame((ACTActor*)debris->model, 0.0f);
-                gardenActSetSpeed((ACTActor*)debris->model, 1.0f);
-                ((ACTActor*)debris->model)->unk68 = 0;
-                act = (ACTActor*)debris->model;
+                debris->model->boneParam = 2;
+                gardenActSetFrame(debris->model, 0.0f);
+                gardenActSetSpeed(debris->model, 1.0f);
+                debris->model->unk68 = 0;
+                act = debris->model;
                 ACTSetAnimation(act->actor, act->anim, NULL, act->seqNum, 0.0f, act->blendTime);
                 setActorAnimFrame(act->actor, act->frame);
                 ACTSetSpeed(act->actor, act->speed);
@@ -858,7 +858,7 @@ void peachGarden_onHitBrickBlock(int idx, int collisionType, void* hit) {
         if (((GardenBlockObj*)obj)->variant == GARDEN_BLOCK_NOTE) {
             peachGarden_startBlockKnock(idx, hit);
         }
-        obj->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[((GardenBlockObj*)obj)->variant];
+        obj->model = &hugeAnimStruct.actorTables[3]->entries[((GardenBlockObj*)obj)->variant];
         obj->onHit = (int (*)(int, int, void*))blockHitFuncs[((GardenBlockObj*)obj)->variant];
         collides = 0;
         if (obj->isVisible && obj->triangles != NULL) {
@@ -875,7 +875,7 @@ void peachGarden_onHitBrickBlock(int idx, int collisionType, void* hit) {
 // .text:0x000F9D94 size:0xE4 mapped:0x80738E28
 void peachGarden_updateDebris(GardenBlockObj* debris) {
     StadiumObject* obj = (StadiumObject*)debris;
-    ACTActor* act = debris->actor;
+    ActorObjectEntry* act = debris->actor;
     int i;
 
     if (debris->debrisFrame >= ((ANIMBank*)act->anim)->animSequences->trackArray[act->seqNum].animTime) {
@@ -910,7 +910,7 @@ void peachGarden_onHitMysteryBlock(int idx, int collisionType, void* hit) {
         if (((GardenBlockObj*)obj)->type == GARDEN_BLOCK_NOTE) {
             peachGarden_startBlockKnock(idx, hit);
         }
-        obj->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[((GardenBlockObj*)obj)->variant];
+        obj->model = &hugeAnimStruct.actorTables[3]->entries[((GardenBlockObj*)obj)->variant];
         obj->onHit = (int (*)(int, int, void*))blockHitFuncs[((GardenBlockObj*)obj)->variant];
         collides = 0;
         if (obj->isVisible && obj->triangles != NULL) {
@@ -1126,7 +1126,7 @@ void peachGarden_updateFountain(GardenBlockObj* obj) {
     u8 frame = obj->frame;
     // The low 13 bits of the setting pick the pool texture.
     DisplayStateList* state =
-        ((Actor*)obj->actor->actor)->boneArray[0]->dispObj->displayData->displayStateList;
+        obj->actor->actor->boneArray[0]->dispObj->displayData->displayStateList;
     u32 x;
     u32 y;
     int offset;

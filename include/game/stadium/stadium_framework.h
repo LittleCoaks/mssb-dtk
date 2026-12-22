@@ -12,6 +12,9 @@
 #include "main/model/File_0x800bdd74.h"
 #include "main/model/actor_util.h"
 
+// StadiumModel is an ActorObjectEntry, and StadiumModelNode is an Actor or one of its sBones. The
+// stadium files use the real types. These two stay for the declarations below and in shadow_map.h,
+// which src/main, src/debug and charge_effects.c share.
 typedef struct _StadiumModelNode {
     /*0x00*/ u8 _00[0x14];
     /*0x14*/ struct DODisplayObj* dispObj;
@@ -54,8 +57,6 @@ typedef struct _StadiumModel {
     /*0x66*/ u16 _66;
 } StadiumModel;
 
-typedef ActorObjectEntry ACTActor;
-typedef ActRelatedEffect StadiumObjectEffect;
 
 // What processStadiumFileObjects does with each entry of a stadium's prop file.
 typedef enum _STADIUM_FILE_TYPE {
@@ -96,13 +97,13 @@ typedef struct _StadiumLink {
 typedef struct _StadiumObject {
     /*0x00*/ u8 _00[0x44];
     /*0x44*/ Mtx worldMtx;
-    /*0x74*/ StadiumModel* model;
+    /*0x74*/ ActorObjectEntry* model;
     /*0x78*/ TriangleGroup* triangles;
     /*0x7C*/ void (*update)(struct _StadiumObject* obj);
     /*0x80*/ int (*onHit)(int objIdx, int collisionType, void* hit);
     /*0x84*/ void (*preDraw)(struct _StadiumObject* obj);
     /*0x88*/ void (*postDraw)(struct _StadiumObject* obj);
-    /*0x8C*/ StadiumObjectEffect* effect;
+    /*0x8C*/ ActRelatedEffect* effect;
     /*0x90*/ u8 isVisible : 1;
     /*0x90*/ u8 hasCollision : 1;
     /*0x90*/ u8 fadeByDepth : 1;
@@ -194,17 +195,6 @@ typedef struct _StadiumObjectCollision {
     /*0x6E*/ u8 _6E[2];
 } StadiumObjectCollision; // size: 0x70
 
-typedef struct _StadiumAnimObjectList {
-    /*0x00*/ u8 _00[6];
-    /*0x06*/ u16 objectCount;
-    /*0x08*/ u8 _08[0x10];
-    /*0x18*/ sBone** objects;
-} StadiumAnimObjectList;
-
-typedef struct _StadiumAnimData {
-    /*0x00*/ Actor* actor;
-} StadiumAnimData;
-
 extern StadiumObjectCollision stadiumObjectCollision;
 extern u8 indirectTevStages[];
 extern u16 stadiumHazardSoundIDs[16];
@@ -269,8 +259,8 @@ void releaseIndirectTexBuffer(void);
 void* acquireIndirectTexBuffer(int width, int height, GXTexObj* texture);
 void cleanupStadium(void);
 void setStadiumCleanupFunc(void (*func)(void));
-void actorSetAnimBank(ACTActor* act, u32 animBankId);
-void allocStadiumBoneAnimPipes(StadiumAnimData* data);
+void actorSetAnimBank(ActorObjectEntry* act, u32 animBankId);
+void allocStadiumBoneAnimPipes(ActorObjectEntry* model);
 void waitForStadiumProps(void);
 BOOL loadStadiumObjects(int stadiumId);
 void processStadiumFileObjects(u8* types, int count, u8* file, u32* entryIndices);

@@ -72,8 +72,8 @@ static u8 firstKlaptrapObj;
 static u8 lowerSurfaceObj;
 static u8 firstBarrelActor;
 static u8 brokenBarrelActor;
-static StadiumObjectEffect lowerSurfaceEffect;
-static StadiumObjectEffect upperSurfaceEffect;
+static ActRelatedEffect lowerSurfaceEffect;
+static ActRelatedEffect upperSurfaceEffect;
 static u8 ambientSoundPaused;
 static u32 klaptrapAnimBanks[2];
 static GXTexObj jungleIndTexObj;
@@ -237,7 +237,7 @@ void loadDKJungle(void** files) {
     klaptrapTotal = 0;
     barrelTotal = 0;
     for (i = 0; i < 5; i++) {
-        if (barrelPlacements[i].usedFlag == DK_PLACEMENT_END) {
+        if (barrelPlacements[i].type == DK_PLACEMENT_END) {
             break;
         }
         barrelTotal++;
@@ -245,7 +245,7 @@ void loadDKJungle(void** files) {
     propCount = barrelTotal;
     propCount += 2;
     for (i = 0; i < 5; i++) {
-        if (jungleKlaptrapData[i].usedFlag == DK_PLACEMENT_END) {
+        if (jungleKlaptrapData[i].type == DK_PLACEMENT_END) {
             break;
         }
         klaptrapTotal++;
@@ -273,7 +273,7 @@ void loadDKJungle(void** files) {
     firstKlaptrapActor = actorIdx;
     for (i = 0; i < klaptrapTotal; actorIdx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], actorIdx, actorIdx, files[ids[4]], 0, (int)files[ids[4] + 2]);
-        allocStadiumBoneAnimPipes((StadiumAnimData*)getJungleActor(actorIdx));
+        allocStadiumBoneAnimPipes(getJungleActor(actorIdx));
     }
     animateBallRelated(hugeAnimStruct.actorTables[3], actorIdx, actorIdx, files[ids[5]], 0, 0);
     lowerSurfaceActor = actorIdx + 1;
@@ -310,15 +310,15 @@ void loadDKJungle(void** files) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         firstBarrelObj = 0;
         for (i = 0; i < 5; objIdx++, i++) {
-            if (barrelLauncherDataStruct[i].usedFlag == DK_PLACEMENT_END) {
+            if (barrelLauncherDataStruct[i].type == DK_PLACEMENT_END) {
                 break;
             }
-            if (barrelPlacements[i].usedFlag != 0) {
+            if (barrelPlacements[i].type != 0) {
                 break;
             }
             barrel = (DKJungleBarrel*)entry;
             barrel->type = DK_OBJ_BARREL;
-            obj->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstActor + i];
+            obj->model = &hugeAnimStruct.actorTables[3]->entries[firstActor + i];
             barrel->actorIndices[0] = firstActor + i;
             barrel->actorIndices[1] = breakingBarrelActor;
             obj->triangles = files[ids[9]];
@@ -345,12 +345,12 @@ void loadDKJungle(void** files) {
 
     firstCannonObj = objIdx;
     for (i = 0; i < 5; objIdx++, i++) {
-        if (barrelLauncherDataStruct[i].usedFlag == DK_PLACEMENT_END) {
+        if (barrelLauncherDataStruct[i].type == DK_PLACEMENT_END) {
             done = TRUE;
         }
         if (done) {
             for (; i < 5; i++) {
-                barrelLauncherDataStruct[i].usedFlag = DK_PLACEMENT_END;
+                barrelLauncherDataStruct[i].type = DK_PLACEMENT_END;
             }
             break;
         }
@@ -365,7 +365,7 @@ void loadDKJungle(void** files) {
             cannon->barrel->cannonYaw = &cannon->yaw;
         }
         cannon->mode = DK_CANNON_IDLE;
-        obj->model = (StadiumModel*)getJungleActor(cannonActor);
+        obj->model = getJungleActor(cannonActor);
         obj->triangles = files[ids[10]];
         obj->update = dkJungleBarrelCannonUpdate;
         obj->onHit = (int (*)(int, int, void*))dkCannonOnHitByBall;
@@ -387,19 +387,19 @@ void loadDKJungle(void** files) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         firstKlaptrapObj = objIdx;
         for (i = 0; i < 5; i++, objIdx++) {
-            if (jungleKlaptrapData[i].usedFlag == DK_PLACEMENT_END) {
+            if (jungleKlaptrapData[i].type == DK_PLACEMENT_END) {
                 done = TRUE;
             }
             if (done) {
                 for (; i < 6; i++) {
-                    jungleKlaptrapData[i].usedFlag = DK_PLACEMENT_END;
+                    jungleKlaptrapData[i].type = DK_PLACEMENT_END;
                     jungleKlaptrapData[i]._12 = 0xFF;
                 }
                 break;
             }
             klaptrap = (DKJungleKlaptrap*)entry;
             klaptrap->type = DK_OBJ_KLAPTRAP;
-            obj->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstKlaptrapActor + i];
+            obj->model = &hugeAnimStruct.actorTables[3]->entries[firstKlaptrapActor + i];
             obj->triangles = files[ids[11]];
             obj->update = dkKlaptrapUpdate;
             obj->onHit = (int (*)(int, int, void*))dkKlaptrapOnHitByBall;
@@ -421,7 +421,7 @@ void loadDKJungle(void** files) {
     }
 
     entry->type = DK_OBJ_UPPER_SURFACE;
-    obj->model = (StadiumModel*)getJungleActor(actorIdx);
+    obj->model = getJungleActor(actorIdx);
     obj->triangles = NULL;
     obj->update = NULL;
     obj->onHit = NULL;
@@ -440,7 +440,7 @@ void loadDKJungle(void** files) {
     lowerSurfaceObj = objIdx + 1;
 
     obj[1].type = DK_OBJ_LOWER_SURFACE;
-    obj[1].model = (StadiumModel*)getJungleActor(lowerSurfaceActor);
+    obj[1].model = getJungleActor(lowerSurfaceActor);
     obj[1].triangles = NULL;
     obj[1].update = NULL;
     obj[1].onHit = NULL;
@@ -460,7 +460,7 @@ void loadDKJungle(void** files) {
     insertSceneTask(dkJungle_distortionTask, 5);
 
     obj[2].type = DK_OBJ_BACKGROUND;
-    obj[2].model = (StadiumModel*)getJungleActor(actorIdx + 3);
+    obj[2].model = getJungleActor(actorIdx + 3);
     obj[2].triangles = NULL;
     obj[2].update = NULL;
     obj[2].onHit = NULL;
@@ -2243,7 +2243,7 @@ void dkKlaptrapStartTurnHome(DKJungleKlaptrap* obj) {
 
 // .text:0x000EF3D4 size:0x34 mapped:0x8072E468
 void dkKlaptrapSetAnimBank(StadiumObject* obj, u8 idx) {
-    actorSetAnimBank((ACTActor*)obj->model, klaptrapAnimBanks[idx]);
+    actorSetAnimBank(obj->model, klaptrapAnimBanks[idx]);
 }
 
 // .text:0x000EF21C size:0x1B8 mapped:0x8072E2B0

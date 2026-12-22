@@ -413,7 +413,7 @@ void loadBowserCastle(void** files) {
     o = stadiumObjectCollision.objects;
 
     ((CastleObj*)o)->type = CASTLE_OBJ_LAVA;
-    o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[0];
+    o->model = &hugeAnimStruct.actorTables[3]->entries[0];
     o->triangles = NULL;
     o->update = (StadiumObjectCallback)bowserCastle_animateLava;
     o->onHit = NULL;
@@ -434,7 +434,7 @@ void loadBowserCastle(void** files) {
 
     done = FALSE;
     ((CastleObj*)o)->type = CASTLE_OBJ_MORPHING_LAVA;
-    o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[1];
+    o->model = &hugeAnimStruct.actorTables[3]->entries[1];
     o->triangles = NULL;
     o->update = (StadiumObjectCallback)bowserCastle_animateMorphingLava;
     o->onHit = NULL;
@@ -445,7 +445,7 @@ void loadBowserCastle(void** files) {
     CTRLSetRotation((Control*)o, 0.0f, 0.0f, 0.0f);
     o->fadeByDepth = 0;
     o->alpha = 0xFF;
-    o->effect = (StadiumObjectEffect*)&castleLavaMorph;
+    o->effect = (ActRelatedEffect*)&castleLavaMorph;
     o->preDraw = NULL;
     o->animActive = 0;
     o->animIndex = -1;
@@ -469,7 +469,7 @@ void loadBowserCastle(void** files) {
             }
             entry->index = j;
             entry->type = thwompPlacements[j].type;
-            o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[2];
+            o->model = &hugeAnimStruct.actorTables[3]->entries[2];
             o->triangles = files[ids[7]];
             o->update = (StadiumObjectCallback)thwomp_slamControl;
             o->onHit = (StadiumBallHitCallback)thwomp_ballHit;
@@ -513,7 +513,7 @@ void loadBowserCastle(void** files) {
             }
             entry->index = j;
             entry->type = castleFireballSpawners[j].type;
-            o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[j + 3];
+            o->model = &hugeAnimStruct.actorTables[3]->entries[j + 3];
             o->triangles = NULL;
             o->update = (StadiumObjectCallback)castleFireball_update;
             o->onHit = NULL;
@@ -535,7 +535,7 @@ void loadBowserCastle(void** files) {
             entry->pos.z = castleFireballSpawners[j].pos.z;
             o->fadeByDepth = 1;
             o->alpha = 0xFF;
-            o->effect = (StadiumObjectEffect*)&castleFireballMorph;
+            o->effect = (ActRelatedEffect*)&castleFireballMorph;
             o->preDraw = castleFireball_preDraw;
             o->postDraw = castleFireball_postDraw;
             o->animActive = 1;
@@ -565,10 +565,10 @@ void loadBowserCastle(void** files) {
             entry->index = j;
             entry->type = castleStarPadPlacements[j].type;
             if (entry->type == CASTLE_OBJ_WALL_STAR_PAD) {
-                o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[actorIndex]; // the wall pad
+                o->model = &hugeAnimStruct.actorTables[3]->entries[actorIndex]; // the wall pad
                 o->triangles = files[ids[8]];
             } else {
-                o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[groundPadActor];
+                o->model = &hugeAnimStruct.actorTables[3]->entries[groundPadActor];
                 o->triangles = files[ids[9]];
             }
             o->update = NULL;
@@ -1556,7 +1556,7 @@ void bowserCastle_animateLava(StadiumObject* obj) {
 
 // .text:0x000C3F70 size:0xF8 mapped:0x80703004
 void bowserCastle_animateMorphingLava(StadiumObject* obj) {
-    Actor* actor = (Actor*)obj->model->root;
+    Actor* actor = obj->model->actor;
     struct DODisplayObj* dispObj;
     u32 i;
     u32 j;
@@ -1972,8 +1972,8 @@ void bowserCastle_drawShadows(void) {
         setShadowedObject((s32)obj);
         if (i >= 1 && i < 11) {
             if (obj->isVisible && obj->model != NULL) {
-                obj->model->root->drawFlags = obj->nodeDrawFlags | 6;
-                fn_800BDF70(obj->model);
+                obj->model->actor->unk98 = obj->nodeDrawFlags | 6;
+                fn_800BDF70((StadiumModel*)obj->model);
             }
         }
     }
@@ -1984,25 +1984,25 @@ void bowserCastle_drawShadows(void) {
 void bowserCastle_drawModelShadow(StadiumModel* model, Mtx m) {
     Mtx world;
     Mtx local;
-    StadiumModelNode* root;
-    StadiumModelNode* child;
+    Actor* actor;
+    sBone* bone;
 
     CTRLBuildMatrix((Control*)castleShadowObject, local);
     PSMTXConcat(m, local, world);
-    root = model->root;
-    child = root->firstChild;
-    if (root->dispObj != NULL) {
-        if (root->skinData != NULL) {
-            fn_8003A8A0(root->dispObj, world, 1);
+    actor = ((ActorObjectEntry*)model)->actor;
+    bone = (sBone*)actor->drawPriorityList.Head;
+    if (actor->skinObject != NULL) {
+        if (actor->skHeader != NULL) {
+            fn_8003A8A0(actor->skinObject, world, 1);
         } else {
-            DOVARenderSkin(root->dispObj, world, root->skinMtxArray, root->skinInvTransposeMtxArray, 0,
+            DOVARenderSkin(actor->skinObject, world, actor->skinMtxArray, actor->skinInvTransposeMtxArray, 0,
                            NULL);
         }
     }
-    for (; child != NULL; child = child->nextSibling) {
-        if (child->dispObj != NULL) {
-            DOSetWorldMatrix(child->dispObj, child->worldMtx);
-            fn_8003A8A0(child->dispObj, world, 0);
+    for (; bone != NULL; bone = (sBone*)bone->drawPriorityLink.Next) {
+        if (bone->dispObj != NULL) {
+            DOSetWorldMatrix(bone->dispObj, bone->forwardMtx);
+            fn_8003A8A0(bone->dispObj, world, 0);
         }
     }
 }

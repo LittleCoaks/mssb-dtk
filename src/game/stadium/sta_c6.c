@@ -439,7 +439,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
         entry->slot = i;
         entry->type = toyPlacements[i].type;
         entry->extraModel = &TOY_MODELS[TOY_ACTOR_GROUND_EXTRA];
-        obj->model = (StadiumModel*)&TOY_MODELS[entry->type];
+        obj->model = &TOY_MODELS[entry->type];
         obj->triangles = files[ids[entry->type + 31]];
         obj->isVisible = 1;
         obj->hasCollision = 1;
@@ -480,7 +480,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
         entry->wallIndex = i;
         entry->prop = TOY_PROP_COUNT - 1 - i;
         entry->extraModel = &TOY_MODELS[TOY_ACTOR_WALL_EXTRA];
-        obj->model = (StadiumModel*)&TOY_MODELS[entry->type];
+        obj->model = &TOY_MODELS[entry->type];
         obj->triangles = files[ids[entry->type + 31]];
         obj->isVisible = 1;
         obj->hasCollision = 1;
@@ -512,7 +512,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
             entry->slot = slot;
             entry->type = type;
             entry->extraModel = &TOY_MODELS[TOY_ACTOR_PROP_OVERLAY];
-            obj->model = (StadiumModel*)&TOY_MODELS[TOY_TYPE_PROP + model];
+            obj->model = &TOY_MODELS[TOY_TYPE_PROP + model];
             obj->triangles = NULL;
             obj->isVisible = 1;
             obj->hasCollision = 1;
@@ -535,7 +535,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
 
     ((ToyFieldObj*)&obj[0])->slot = count;
     ((ToyFieldObj*)&obj[0])->type = TOY_TYPE_WALL_LIGHTS;
-    obj[0].model = (StadiumModel*)&TOY_MODELS[TOY_ACTOR_WALL_LIGHTS];
+    obj[0].model = &TOY_MODELS[TOY_ACTOR_WALL_LIGHTS];
     obj[0].triangles = NULL;
     obj[0].isVisible = 1;
     obj[0].hasCollision = 0;
@@ -551,7 +551,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
 
     ((ToyFieldObj*)&obj[1])->slot = count + 1;
     ((ToyFieldObj*)&obj[1])->type = TOY_TYPE_BASE_LIGHTS;
-    obj[1].model = (StadiumModel*)&TOY_MODELS[TOY_ACTOR_BASE_LIGHTS];
+    obj[1].model = &TOY_MODELS[TOY_ACTOR_BASE_LIGHTS];
     obj[1].triangles = NULL;
     obj[1].isVisible = 1;
     obj[1].hasCollision = 0;
@@ -568,7 +568,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
 
     ((ToyFieldObj*)&obj[2])->slot = count + 2;
     ((ToyFieldObj*)&obj[2])->type = TOY_TYPE_ANIM_20_TO_340;
-    obj[2].model = (StadiumModel*)&TOY_MODELS[TOY_ACTOR_ANIM_20_TO_340];
+    obj[2].model = &TOY_MODELS[TOY_ACTOR_ANIM_20_TO_340];
     obj[2].triangles = NULL;
     obj[2].isVisible = 1;
     obj[2].hasCollision = 0;
@@ -585,7 +585,7 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
 
     ((ToyFieldObj*)&obj[3])->slot = count + 3;
     ((ToyFieldObj*)&obj[3])->type = TOY_TYPE_ANIM_60_TO_420;
-    obj[3].model = (StadiumModel*)&TOY_MODELS[TOY_ACTOR_ANIM_60_TO_420];
+    obj[3].model = &TOY_MODELS[TOY_ACTOR_ANIM_60_TO_420];
     obj[3].triangles = NULL;
     obj[3].isVisible = 1;
     obj[3].hasCollision = 0;
@@ -1288,7 +1288,7 @@ void toyField_updatePanelMatrices(ToyFieldObj* obj) {
 
 // .text:0x000E5A1C size:0x68 mapped:0x80724AB0
 void toyField_loopAnim60To420(StadiumObject* obj) {
-    Actor* actor = ((ActorObjectEntry*)obj->model)->actor;
+    Actor* actor = obj->model->actor;
 
     if (1.0f + ACTGetAnimTime(actor) > 420.0f) {
         setActorAnimFrame(actor, 60.0f);
@@ -1298,7 +1298,7 @@ void toyField_loopAnim60To420(StadiumObject* obj) {
 
 // .text:0x000E59B4 size:0x68 mapped:0x80724A48
 void toyField_loopAnim20To340(StadiumObject* obj) {
-    Actor* actor = ((ActorObjectEntry*)obj->model)->actor;
+    Actor* actor = obj->model->actor;
 
     if (1.0f + ACTGetAnimTime(actor) > 340.0f) {
         setActorAnimFrame(actor, 20.0f);

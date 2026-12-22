@@ -415,11 +415,11 @@ void waitForStadiumProps(void) {
 }
 
 // .text:0x000B98E8 size:0xFC mapped:0x806F897C
-void allocStadiumBoneAnimPipes(StadiumAnimData* data) {
+void allocStadiumBoneAnimPipes(ActorObjectEntry* model) {
     u32 i;
 
-    for (i = 0; i < data->actor->totalBones; i++) {
-        sBone* bone = data->actor->boneArray[i];
+    for (i = 0; i < model->actor->totalBones; i++) {
+        sBone* bone = model->actor->boneArray[i];
         bone->animPipe = _OSAllocFromHeap(0x20, sizeof(struct ANIMPipe));
         bone->animPipe->time = 0.0f;
         bone->animPipe->unk04 = 0.0f;
@@ -434,7 +434,7 @@ void allocStadiumBoneAnimPipes(StadiumAnimData* data) {
 }
 
 // .text:0x000B97DC size:0x10C mapped:0x806F8870
-void actorSetAnimBank(ACTActor* act, u32 animBankId) {
+void actorSetAnimBank(ActorObjectEntry* act, u32 animBankId) {
     if (act == NULL || animBankId == 0) {
         return;
     }
@@ -695,10 +695,10 @@ void prepareStadiumObjectDraw(Mtx view) {
     for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
         obj = &stadiumObjectCollision.objects[i];
         if (obj->isVisible && obj->model != NULL) {
-            StadiumModelNode* root = obj->model->root;
-            fn_800B2BFC(obj->model->root, obj->model->_64, obj->model->_66);
-            fn_800B3F20(root);
-            fn_800B313C(root);
+            Actor* actor = obj->model->actor;
+            fn_800B2BFC((StadiumModelNode*)obj->model->actor, obj->model->unk64, obj->model->unk66);
+            fn_800B3F20((StadiumModelNode*)actor);
+            fn_800B313C((StadiumModelNode*)actor);
             CTRLBuildMatrix((Control*)obj, local);
             PSMTXCopy(local, obj->worldMtx);
             PSMTXConcat(view, obj->worldMtx, world);
@@ -706,10 +706,10 @@ void prepareStadiumObjectDraw(Mtx view) {
                 if (obj->animIndex == -1) {
                     fn_800117CC(obj->worldMtx, view, obj->worldMtx);
                 } else {
-                    fn_800116DC(obj->model, world, obj->animIndex);
+                    fn_800116DC((StadiumModel*)obj->model, world, obj->animIndex);
                 }
             }
-            obj->nodeDrawFlags = (obj->nodeDrawFlags & 0xFC) | fn_800B3C04(0, obj->model->root, world);
+            obj->nodeDrawFlags = (obj->nodeDrawFlags & 0xFC) | fn_800B3C04(0, (StadiumModelNode*)obj->model->actor, world);
             if (obj->shadowEnabled != 0) {
                 Vec origin = {0.0f, 0.0f, 0.0f};
                 PSMTXMultVec(local, &origin, &origin);
@@ -717,7 +717,7 @@ void prepareStadiumObjectDraw(Mtx view) {
             }
             if (obj->effect != NULL && HAZARDS_ANIMATE && obj->nodeDrawFlags != 0) {
                 fn_80024DB0((u8*)&obj->effect->ctl);
-                fn_80024FA4(obj->model, obj->effect->file, (u8*)&obj->effect->ctl, -1);
+                fn_80024FA4((StadiumModel*)obj->model, obj->effect->file, (u8*)&obj->effect->ctl, -1);
             }
         }
     }
@@ -820,7 +820,7 @@ void drawStadiumObjectModels(Mtx view, int flag, u32 pass) {
                 lightCopy = *stadiumObjectCollision.lights[0];
                 PSMTXMultVecSR(local, &lightCopy.dir, &lightCopy.dir);
                 setLITLightPtr(&lightCopy);
-                obj->model->root->drawFlags = obj->nodeDrawFlags;
+                obj->model->actor->unk98 = obj->nodeDrawFlags;
                 if (obj->customZMode) {
                     GXSetZMode(obj->zCompare, obj->zAlways ? GX_ALWAYS : GX_LEQUAL, obj->zUpdate);
                 } else if (flag != 0) {
@@ -1010,7 +1010,7 @@ void drawStadiumObjectShadows(void) {
         if (obj->isVisible && obj->model != NULL && obj->shadowEnabled != 0) {
             shadowedObject = (s32)obj;
             shadow = ShouldDrawShadows();
-            model = (ActorObjectEntry*)obj->model;
+            model = obj->model;
             view = shadow->camera->viewMtx;
             CTRLBuildMatrix((Control*)shadowedObject, local);
             if (local[1][3] > 0.0f && g_d_GameSettings.StadiumID == STADIUM_ID_BOWSERS_CASTLE) {

@@ -59,9 +59,9 @@ typedef enum _PalaceChompState {
 
 typedef struct _PalaceChompObj {
     /*0x00*/ u8 _00[0x74];
-    /*0x74*/ StadiumModel* model;
+    /*0x74*/ ActorObjectEntry* model;
     /*0x78*/ u8 _78[0x8C - 0x78];
-    /*0x8C*/ StadiumObjectEffect* effect;
+    /*0x8C*/ ActRelatedEffect* effect;
     /*0x90*/ u8 isVisible : 1;
     /*0x90*/ u8 _90b : 7;
     /*0x91*/ u8 _91[8];
@@ -111,7 +111,7 @@ typedef enum _PALACE_NADO_STATE {
 
 typedef struct _PalaceNadoObj {
     /*0x00*/ u8 _00[0x74];
-    /*0x74*/ StadiumModel* model;
+    /*0x74*/ ActorObjectEntry* model;
     /*0x78*/ u8 _78[0x9C - 0x78];
     /*0x9C*/ u8 index;
     /*0x9D*/ E(u8, PALACE_OBJ_TYPE) type;
@@ -163,7 +163,7 @@ typedef struct _PalaceNadoSandObj {
 // One of the three Zs over a sleeping chomp.
 typedef struct _PalaceZzzObj {
     /*0x00*/ u8 _00[0x74];
-    /*0x74*/ ACTActor* model;
+    /*0x74*/ ActorObjectEntry* model;
     /*0x78*/ u8 _78[0x90 - 0x78];
     /*0x90*/ u8 isVisible : 1;
     /*0x90*/ u8 _90b : 7;

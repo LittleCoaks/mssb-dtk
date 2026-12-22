@@ -18,7 +18,7 @@ typedef enum _DK_OBJ_TYPE {
 } DK_OBJ_TYPE;
 
 #define DK_OBJECT_COUNT 25
-#define DK_PLACEMENT_END 6 // usedFlag of the entry after the last one in a placement table
+#define DK_PLACEMENT_END 6 // type of the entry after the last one in a placement table
 
 typedef enum _DK_BARREL_STATE {
     DK_BARREL_LOADED = 0,
@@ -56,7 +56,7 @@ typedef struct _DKJungleObjControl {
 typedef struct _DKJungleKlaptrapData {
     /*0x00*/ Vec pos;
     /*0x0C*/ f32 rotY;
-    /*0x10*/ u8 usedFlag;
+    /*0x10*/ E(u8, DK_OBJ_TYPE) type;
     /*0x11*/ u8 _11;
     /*0x12*/ u8 _12;
     /*0x13*/ u8 _13;
@@ -196,7 +196,7 @@ typedef struct _DKJungleZoneCorner {
 typedef struct _DKJungleBarrelLauncher {
     /*0x00*/ Vec pos;
     /*0x0C*/ f32 rotY;
-    /*0x10*/ u8 usedFlag;
+    /*0x10*/ E(u8, DK_OBJ_TYPE) type;
     /*0x11*/ u8 _11[3];
 } DKJungleBarrelLauncher; // size: 0x14
 
