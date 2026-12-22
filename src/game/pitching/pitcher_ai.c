@@ -187,7 +187,7 @@ void pitcherAISetCurve(void) {
             for (;;) {
                 skip = RandomInt_Game(4);
                 base = g_AiLogic.aIMoundLocationIndex;
-                for (i = 0; i < 7; i++) {
+                for (i = 0; i < ARRAY_COUNT(aIPitchCurveEndingXConstants); i++) {
                     if (i != base && i != base + 1 && i != base + 2) {
                         if (skip == 0) {
                             break;
@@ -221,7 +221,7 @@ void pitcherAISelectMoundLocation(void) {
         g_AiLogic.aIMoundLocationX = 0.0f;
         return;
     }
-    idx = RandomIndexFromWeights(aIMoundLocationProbabilities[g_Pitcher.charClass], 6);
+    idx = RandomIndexFromWeights(aIMoundLocationProbabilities[g_Pitcher.charClass], ARRAY_COUNT(aIMoundLocationProbabilities[0]));
     if (idx != 5) {
         g_AiLogic.aIMoundLocationIndex = idx;
         step = pitcherMoundMoveLimitsAndSteps[MOUND_MOVE_MAX_X] - pitcherMoundMoveLimitsAndSteps[MOUND_MOVE_MIN_X];

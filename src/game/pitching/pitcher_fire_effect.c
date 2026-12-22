@@ -227,7 +227,7 @@ void fireStarSwing_spawnTrail(int mode) {
     if (g_GameLogic.framesInLiveBallScene >= 0) {
         state = STAR_EFFECT_STAGE_LIVE_BALL;
     } else {
-        state = g_Ball.framesSinceHit > 0;
+        state = g_Ball.framesSinceHit > 0 ? STAR_EFFECT_STAGE_AFTER_HIT : STAR_EFFECT_STAGE_BEFORE_HIT;
     }
     PSVECSubtract((Vec*)&g_SceneEffects.starEffectPrevPos, (Vec*)&g_SceneEffects.starEffectPos, &dir);
     if (PSVECMag(&dir)) {
