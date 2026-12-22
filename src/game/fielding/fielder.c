@@ -5153,7 +5153,7 @@ void setInitialFielderMovements_restOfFielders(void) {
     sAng angle;
     int i;
 
-    if (hitClass == 5) {
+    if (hitClass == HIT_SPEED_CLASS_FAST) {
         autoCode = g_FieldingLogic.fielderAutoMovementCode[FIELDING_POSITION_FIRST_BASE];
         if (autoCode == FIELDER_MOVEMENT_CODE_GO_TO_BALL || autoCode == FIELDER_MOVEMENT_CODE_SELECTED || autoCode == FIELDER_MOVEMENT_CODE_TRACK_BALL) {
             assignFielderToPresetLocation(FIELDING_POSITION_RIGHT_FIELD, PRESET_LOCATION_GO_TO_BALL);
@@ -5181,7 +5181,7 @@ void setInitialFielderMovements_restOfFielders(void) {
         assignFielderToPresetLocation(FIELDING_POSITION_LEFT_FIELD, PRESET_LOCATION_GO_TO_BALL);
         assignFielderToPresetLocation(FIELDING_POSITION_RIGHT_FIELD, 4);
         return;
-    } else if (hitClass == 6) {
+    } else if (hitClass == HIT_SPEED_CLASS_FAST_OUTFIELD) {
         assignFielderToPresetLocation(FIELDING_POSITION_CENTER_FIELD, PRESET_LOCATION_GO_TO_BALL);
         angle = g_Ball.Hit_HorizontalAngle;
         if (angle >= 0x3e0 && angle < 0x420) {
@@ -5199,7 +5199,7 @@ void setInitialFielderMovements_restOfFielders(void) {
         assignFielderToPresetLocation(FIELDING_POSITION_LEFT_FIELD, PRESET_LOCATION_GO_TO_BALL);
         assignFielderToPresetLocation(FIELDING_POSITION_RIGHT_FIELD, 6);
         return;
-    } else if (hitClass == 7) {
+    } else if (hitClass == HIT_SPEED_CLASS_FOUL_1B_SIDE) {
         autoCode = g_FieldingLogic.fielderAutoMovementCode[FIELDING_POSITION_CATCHER];
         if (autoCode != FIELDER_MOVEMENT_CODE_GO_TO_BALL && autoCode != FIELDER_MOVEMENT_CODE_SELECTED && autoCode != FIELDER_MOVEMENT_CODE_TRACK_BALL) {
             assignFielderToPresetLocation(FIELDING_POSITION_RIGHT_FIELD, PRESET_LOCATION_GO_TO_BALL);
@@ -5212,7 +5212,7 @@ void setInitialFielderMovements_restOfFielders(void) {
         assignFielderToPresetLocation(FIELDING_POSITION_CENTER_FIELD, PRESET_LOCATION_OUTFIELD_NO_CATCH_1);
         assignFielderToPresetLocation(FIELDING_POSITION_RIGHT_FIELD, PRESET_LOCATION_OUTFIELD_NO_CATCH_1);
         return;
-    } else if (hitClass == 8) {
+    } else if (hitClass == HIT_SPEED_CLASS_FOUL_3B_SIDE) {
         autoCode = g_FieldingLogic.fielderAutoMovementCode[FIELDING_POSITION_CATCHER];
         if (autoCode != FIELDER_MOVEMENT_CODE_GO_TO_BALL && autoCode != FIELDER_MOVEMENT_CODE_SELECTED && autoCode != FIELDER_MOVEMENT_CODE_TRACK_BALL) {
             assignFielderToPresetLocation(FIELDING_POSITION_LEFT_FIELD, PRESET_LOCATION_GO_TO_BALL);
