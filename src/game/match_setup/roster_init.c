@@ -10,7 +10,7 @@ extern u8 aILevel[4];
 extern const u8 throwSpeedArray[];
 extern int LERPToNewRange_Float(int value, int inMin, int inMax, int outMin, int outMax);
 extern u8 batterRunDelayFrames;
-extern s16 lbl_3_data_460C[6];
+extern s16 defaultPitcherStats[6];
 extern s8 lineUpInfoStruct[2][9][4];
 extern f32 shopItemStatBoosts[12];
 extern f32 ModifiedSpeedArray[2][22];
@@ -177,12 +177,12 @@ void setPitcherStatsToInMemPitcher(int rosterIdx) {
         g_Pitcher.rosterID = 0;
         g_Pitcher.charID = 0;
         g_Pitcher.handedness = 0;
-        g_Pitcher.curveBallSpeed = lbl_3_data_460C[0];
-        g_Pitcher.fastBallSpeed = lbl_3_data_460C[1];
-        g_Pitcher.cursedBallStat = lbl_3_data_460C[2];
-        g_Pitcher.curveControlStat = lbl_3_data_460C[3];
-        g_Pitcher.curveStat = lbl_3_data_460C[4];
-        g_Pitcher.captainStarPitch = lbl_3_data_460C[5];
+        g_Pitcher.curveBallSpeed = defaultPitcherStats[0];
+        g_Pitcher.fastBallSpeed = defaultPitcherStats[1];
+        g_Pitcher.cursedBallStat = defaultPitcherStats[2];
+        g_Pitcher.curveControlStat = defaultPitcherStats[3];
+        g_Pitcher.curveStat = defaultPitcherStats[4];
+        g_Pitcher.captainStarPitch = defaultPitcherStats[5];
         return;
     }
 

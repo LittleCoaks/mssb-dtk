@@ -180,8 +180,10 @@ u8 rollStartMinBounceFrames[1] = {
     2,
 };
 
-u32 lbl_3_data_460C[3] __attribute__((aligned(4))) = {
-    0x0078008C, 0x001E001E, 0x001EFFFF,
+// The pitcher's stats while no roster slot is set: curve ball speed, fast ball speed, cursed ball,
+// curve control, curve, captain star pitch
+s16 defaultPitcherStats[6] __attribute__((aligned(4))) = {
+    120, 140, 30, 30, 30, -1,
 };
 
 f32 chemBobbleMults[8] = {
