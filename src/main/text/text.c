@@ -1936,8 +1936,8 @@ TextScreenLayout lbl_800EE610[12] = {
 };
 
 /* .sdata */
-__declspec(section ".sdata") u8 lbl_803CB760[0x20] = { 0, 1, 1, 2, 3 };
-u8 lbl_803CB780[4] = { 0xFF, 0xFF, 0xFF, 0xFF };
+u8 lbl_803CB760[5] = { 0, 1, 1, 2, 3 };
+u8 lbl_803CB780[4] ATTRIBUTE_ALIGN(32) = { 0xFF, 0xFF, 0xFF, 0xFF }; // a GX vertex array, like lbl_800EC980
 u32 lbl_803CB784 = 0x000000FF;
 u32 lbl_803CB788 = 0x00FFFFFF;
 

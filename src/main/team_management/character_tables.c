@@ -240,3 +240,12 @@ DefaultResultEntry lbl_800E8A68[5] = {
     { 4000, 0, CHAR_ID_BOWSER },
     { 3500, 0, CHAR_ID_WARIO },
 };
+
+/* .sdata. Like the tables above, these are globals that other files and the
+ * RELs read. */
+f32 lbl_803CB740[2] = { 0.4f, 1.0f }; // ball scale in Toy Field, by scene
+/* requirementRow of each unlockable character: Monty Mole, Toadette, Petey
+ * Piranha, Baby Luigi, Dixie Kong and Hammer Bro, in the order of
+ * GameInitVariables.characterUnlocked. */
+u8 unlockableCharacter_noDupeNoGapCharID[6] = { 18, 15, 27, 8, 28, 23 };
+u32 lbl_803CB750 = 1; // random number state

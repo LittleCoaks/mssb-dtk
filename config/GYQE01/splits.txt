@@ -20,6 +20,7 @@ main/ui/ui_pools.c:
 main/team_management/character_tables.c:
 	.rodata     start:0x800E63A0 end:0x800E6550
 	.data       start:0x800E8300 end:0x800E8AA4
+	.sdata      start:0x803CB740 end:0x803CB754
 
 main/system/main.c:
 	extab       start:0x80005600 end:0x80005630
@@ -69,7 +70,7 @@ main/text/text.c:
 	extabindex  start:0x80006DA4 end:0x80006E10
 	.text       start:0x8000F150 end:0x80010F2C
 	.data       start:0x800E8F60 end:0x800EE800 align:32
-	.sdata      start:0x803CB760 end:0x803CB790
+	.sdata      start:0x803CB760 end:0x803CB790 align:32
 	.sbss       start:0x803CBBE8 end:0x803CBBF0
 	.sdata2     start:0x803CC490 end:0x803CC4B8
 
