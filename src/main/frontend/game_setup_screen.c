@@ -176,8 +176,8 @@ void fn_800542C4(u8 row, u8 activeRow, MenuScene* scene) {
         }
         setupRecord(scene, 0x20)->frame = 0;
         setupRecord(scene, 0x23)->frame = 10 << 16;
-        load_Icon(scene, 0x20, 1, 0xF9, gameSettings.valueA[2] ^ 1);
-        load_Icon(scene, 0x23, 1, 0xF9, gameSettings.valueB[2] ^ 1);
+        overrideUIPartTexture(scene, 0x20, 1, 0xF9, gameSettings.valueA[2] ^ 1);
+        overrideUIPartTexture(scene, 0x23, 1, 0xF9, gameSettings.valueB[2] ^ 1);
         setupRecord(scene, 0x20)->playMode = UI_PLAY_FORWARD;
         setupRecord(scene, 0x23)->playMode = UI_PLAY_BACKWARD;
         break;
@@ -194,8 +194,8 @@ void fn_800542C4(u8 row, u8 activeRow, MenuScene* scene) {
         }
         setupRecord(scene, 0x21)->frame = 0;
         setupRecord(scene, 0x24)->frame = 10 << 16;
-        load_Icon(scene, 0x21, 1, 0xF9, gameSettings.valueA[3] + 2);
-        load_Icon(scene, 0x24, 1, 0xF9, gameSettings.valueB[3] + 2);
+        overrideUIPartTexture(scene, 0x21, 1, 0xF9, gameSettings.valueA[3] + 2);
+        overrideUIPartTexture(scene, 0x24, 1, 0xF9, gameSettings.valueB[3] + 2);
         setupRecord(scene, 0x21)->playMode = UI_PLAY_FORWARD;
         setupRecord(scene, 0x24)->playMode = UI_PLAY_BACKWARD;
         break;
@@ -211,8 +211,8 @@ void fn_800542C4(u8 row, u8 activeRow, MenuScene* scene) {
         }
         setupRecord(scene, 0x22)->frame = 0;
         setupRecord(scene, 0x25)->frame = 10 << 16;
-        load_Icon(scene, 0x22, 1, 0xF9, gameSettings.valueA[4] ^ 1);
-        load_Icon(scene, 0x25, 1, 0xF9, gameSettings.valueB[4] ^ 1);
+        overrideUIPartTexture(scene, 0x22, 1, 0xF9, gameSettings.valueA[4] ^ 1);
+        overrideUIPartTexture(scene, 0x25, 1, 0xF9, gameSettings.valueB[4] ^ 1);
         setupRecord(scene, 0x22)->playMode = UI_PLAY_FORWARD;
         setupRecord(scene, 0x25)->playMode = UI_PLAY_BACKWARD;
         break;
@@ -690,7 +690,7 @@ void newMenuRelated(void) {
     }
     addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_800FF540);
     for (i = 1; i < 5; i++) {
-        load_Icon(scene, i + 1, 1, 0x110, i - 1);
+        overrideUIPartTexture(scene, i + 1, 1, 0x110, i - 1);
         if (i > 1) {
             MENU_REC_AT(scene, 0x1D, i - 2)->frame = (i - 2) << 16;
             MENU_REC_AT(scene, 0x1D, i - 2)->flags &= ~UI_FLAG_VISIBLE;
@@ -698,22 +698,22 @@ void newMenuRelated(void) {
     }
     MENU_REC_AT(scene, 0xC, gameSettings.valueA[1])->elementIndex = 0x107;
     MENU_REC_AT(scene, 0xE, (gameSettings.valueA[2] ^ 1))->elementIndex = 0x107;
-    load_Icon(scene, 0x20, 1, 0xF9, gameSettings.valueA[2] ^ 1);
+    overrideUIPartTexture(scene, 0x20, 1, 0xF9, gameSettings.valueA[2] ^ 1);
     MENU_REC_AT(scene, 0x10, gameSettings.valueA[3])->elementIndex = 0x109;
-    load_Icon(scene, 0x21, 1, 0xF9, gameSettings.valueA[3] + 2);
+    overrideUIPartTexture(scene, 0x21, 1, 0xF9, gameSettings.valueA[3] + 2);
     MENU_REC_AT(scene, 0x15, (gameSettings.valueA[4] ^ 1))->elementIndex = 0x107;
-    load_Icon(scene, 0x22, 1, 0xF9, gameSettings.valueA[4] ^ 1);
+    overrideUIPartTexture(scene, 0x22, 1, 0xF9, gameSettings.valueA[4] ^ 1);
     for (i = 0; i < 2; i++) {
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && i != 0) {
-            load_Icon(scene, i + 0xC, 1, 0x116, 0xD);
+            overrideUIPartTexture(scene, i + 0xC, 1, 0x116, 0xD);
         } else {
-            load_Icon(scene, i + 0xC, 1, 0x116, Static_Stats_Tables.playerNumberByPort[i] + 9);
+            overrideUIPartTexture(scene, i + 0xC, 1, 0x116, Static_Stats_Tables.playerNumberByPort[i] + 9);
         }
-        load_Icon(scene, i + 0xE, 1, 0x116, i + 2U);
-        load_Icon(scene, i + 0x15, 1, 0x116, i + 2);
+        overrideUIPartTexture(scene, i + 0xE, 1, 0x116, i + 2U);
+        overrideUIPartTexture(scene, i + 0x15, 1, 0x116, i + 2);
     }
     for (i = 0; i < 5; i++) {
-        load_Icon(scene, i + 0x10, 1, 0x116, i + 4);
+        overrideUIPartTexture(scene, i + 0x10, 1, 0x116, i + 4);
     }
     for (i = 0; i < 2; i++) {
         MENU_REC_AT(scene, 0x18, i)->frame = Static_Stats_Tables.teamName[i] << 16;
@@ -721,12 +721,12 @@ void newMenuRelated(void) {
     for (i = 0; i < 2; i++) {
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && i != 0) {
             if (Static_Stats_Tables.playerNumberByPort[0] == 0) {
-                load_Icon(scene, i + 0x27, 1, 0x46, 5);
+                overrideUIPartTexture(scene, i + 0x27, 1, 0x46, 5);
             } else {
-                load_Icon(scene, i + 0x27, 1, 0x46, 4);
+                overrideUIPartTexture(scene, i + 0x27, 1, 0x46, 4);
             }
         } else {
-            load_Icon(scene, i + 0x27, 1, 0x46, Static_Stats_Tables.playerNumberByPort[i]);
+            overrideUIPartTexture(scene, i + 0x27, 1, 0x46, Static_Stats_Tables.playerNumberByPort[i]);
         }
         useOpponentCaptain = FALSE;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && i != 0) {
@@ -738,22 +738,22 @@ void newMenuRelated(void) {
             captain = Static_Stats_Tables.captainSelectedID[i];
         }
         MENU_REC_AT(scene, 0x3D, i)->frame = (u32)captain << 16;
-        load_Icon(scene, i * 4 + 0x2B, 1, 0x11A, 0);
-        load_Icon(scene, i * 4 + 0x2C, 1, 0x11A, 1);
-        load_Icon(scene, i * 4 + 0x2D, 1, 0x11A, 2);
-        load_Icon(scene, i * 4 + 0x2E, 1, 0x11A, 3);
+        overrideUIPartTexture(scene, i * 4 + 0x2B, 1, 0x11A, 0);
+        overrideUIPartTexture(scene, i * 4 + 0x2C, 1, 0x11A, 1);
+        overrideUIPartTexture(scene, i * 4 + 0x2D, 1, 0x11A, 2);
+        overrideUIPartTexture(scene, i * 4 + 0x2E, 1, 0x11A, 3);
         for (j = 0; j < 4; j++) {
             if (j == 0) {
-                load_Icon(scene, j + 0x33 + i * 4, 1, 0x116, 1);
-                load_Icon(scene, j + 0x33 + i * 4, 2, 0x116, 0);
+                overrideUIPartTexture(scene, j + 0x33 + i * 4, 1, 0x116, 1);
+                overrideUIPartTexture(scene, j + 0x33 + i * 4, 2, 0x116, 0);
                 MENU_REC_AT(scene, 0x33, j + i * 4)->frame = gameSettings.slotsA[i][j] * (10 << 16);
             } else if (j == 3) {
-                load_Icon(scene, j + 0x33 + i * 4, 1, 0x116, 2);
-                load_Icon(scene, j + 0x33 + i * 4, 2, 0x116, 3);
+                overrideUIPartTexture(scene, j + 0x33 + i * 4, 1, 0x116, 2);
+                overrideUIPartTexture(scene, j + 0x33 + i * 4, 2, 0x116, 3);
                 MENU_REC_AT(scene, 0x33, j + i * 4)->frame = (gameSettings.slotsA[i][j] ^ 1) * (10 << 16);
             } else {
-                load_Icon(scene, j + 0x33 + i * 4, 1, 0x116, 1);
-                load_Icon(scene, j + 0x33 + i * 4, 2, 0x116, 0xE);
+                overrideUIPartTexture(scene, j + 0x33 + i * 4, 1, 0x116, 1);
+                overrideUIPartTexture(scene, j + 0x33 + i * 4, 2, 0x116, 0xE);
                 MENU_REC_AT(scene, 0x33, j + i * 4)->frame = gameSettings.slotsA[i][j] * (10 << 16);
             }
             if (gameSettings.slotsA[i][j] != 0) {
@@ -774,7 +774,7 @@ void newMenuRelated(void) {
         }
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-        load_Icon(scene, 0x57, 1, 0x20, g_d_GameSettings.StadiumID);
+        overrideUIPartTexture(scene, 0x57, 1, 0x20, g_d_GameSettings.StadiumID);
     } else {
         setupRecord(scene, 0x57)->flags &= ~UI_FLAG_VISIBLE;
     }

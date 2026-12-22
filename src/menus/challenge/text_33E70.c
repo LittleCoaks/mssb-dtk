@@ -3,7 +3,7 @@
 #include "main/ui/File_0x80034e20.h"
 
 s16 fn_2_53BC8(void *arg0);
-void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
+void overrideUIPartTexture(void *scene, s32 handle, u32 part, u32 element, s32 frame);
 s32 text_initializeNewChannel(UnkText988Arg *arg0, s32 indexOffset, u16 arg2, s32 arg3, s32 arg4, s32 useFlag8);
 void text_setPtrToWhereCharsAreStored(s32 blockIndex, s32 bankIndex, s32 stringIndex);
 
@@ -108,7 +108,7 @@ void fn_2_35A14(TextScene *scene, TextHandleRec *rec) {
         rec->state = 0x26;
         break;
     case 2:
-        load_Icon(scene, rec->handle, 1, 0xCF, rec->unk10);
+        overrideUIPartTexture(scene, rec->handle, 1, 0xCF, rec->unk10);
         nodeShow(nodeOf(scene, rec));
         nodeSetFrame(nodeOf(scene, rec), 0);
         nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
@@ -457,7 +457,7 @@ void fn_2_349F8(TextScene *scene, TextHandleRec *rec) {
         break;
     case 2:
         nodeSetFrame(nodeOf(scene, rec), 0);
-        load_Icon(scene, rec->handle, 1, 0xCD, bank8248U8(0x4415) - 1);
+        overrideUIPartTexture(scene, rec->handle, 1, 0xCD, bank8248U8(0x4415) - 1);
         nodeShow(nodeOf(scene, rec));
         nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
         rec->state = 0x25;
@@ -697,7 +697,7 @@ void fn_2_33E70(TextScene *scene, TextHandleRec *rec) {
     case 2:
         nodeShow(nodeOf(scene, rec));
         nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        load_Icon(scene, rec->handle, 1, 0x2E,
+        overrideUIPartTexture(scene, rec->handle, 1, 0x2E,
                  *(s16 *)((u8 *)lbl_2_data_C924 + rec->unkA * 0x18 + workU8(0x785B) * 2));
         break;
     case 5:

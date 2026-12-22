@@ -32,7 +32,7 @@ extern struct {
 } g_UnkSimulation_31AC0;
 
 extern u8 animRelated[0x124];
-extern u8 lbl_8037169C[0x1C];
+extern u8 sceneTransition[0x1C];
 extern s8 lbl_803C6CF8[0x708];
 extern u8 g_SceneEffects[0x480];
 extern u8 audioFileDescriptors[0x39C];
@@ -62,8 +62,8 @@ extern void someAllocFunction(void);
 extern int maybeLoadHUDObjectFromMemory(void);
 extern int mm_LoadCommonArchiveStep(void);
 extern void relocateTextBank(TextBank* bank);
-extern int calledWhenStartingMatch(void);
-extern int fn_80020218(void);
+extern int pickLoadingTip(void);
+extern int isLoadingTransitionActive(void);
 extern int loadSceneTransitionTexture(int);
 extern int loadTitleScreenTextures(void);
 
@@ -154,13 +154,13 @@ void fn_3_5A28C(void) {
 
     switch (g_UnkSimulation_31AC0.step) {
     case 0:
-        lbl_8037169C[0x1B] = calledWhenStartingMatch();
+        sceneTransition[0x1B] = pickLoadingTip();
         g_UnkSimulation_31AC0.step++;
         // fallthrough
     case 1:
         animRelated[0xA4] = 0;
-        if (fn_80020218()) {
-            if (loadSceneTransitionTexture(lbl_8037169C[0x1B])) {
+        if (isLoadingTransitionActive()) {
+            if (loadSceneTransitionTexture(sceneTransition[0x1B])) {
                 animRelated[0xA4] = 1;
                 g_UnkSimulation_31AC0.step++;
             }
@@ -218,17 +218,17 @@ void fn_3_5A28C(void) {
         }
         break;
     case 10:
-        if (diskReadRelated(&CommonUIFiles_inGame[0], 2)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[0], 2)) {
             g_UnkSimulation_31AC0.step++;
         }
         break;
     case 11:
-        if (diskReadRelated(&CommonUIFiles_inGame[g_GameLogic.logo[0].ID / 4 + 0x11], 0xF)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[g_GameLogic.logo[0].ID / 4 + 0x11], 0xF)) {
             g_UnkSimulation_31AC0.step++;
         }
         break;
     case 12:
-        if (diskReadRelated(&CommonUIFiles_inGame[g_GameLogic.logo[1].ID / 4 + 0x11], 0x10)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[g_GameLogic.logo[1].ID / 4 + 0x11], 0x10)) {
             g_UnkSimulation_31AC0.step++;
         }
         break;
@@ -342,12 +342,12 @@ void fn_3_59F40(void) {
         }
         break;
     case 14:
-        if (diskReadRelated(&CommonUIFiles_inGame[0], 2)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[0], 2)) {
             g_UnkSimulation_31AC0.step++;
         }
         break;
     case 15:
-        if (diskReadRelated(&CommonUIFiles_inGame[3], 3)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[3], 3)) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 g_UnkSimulation_31AC0.step = 0x10;
             } else {
@@ -356,12 +356,12 @@ void fn_3_59F40(void) {
         }
         break;
     case 16:
-        if (diskReadRelated(&CommonUIFiles_inGame[4], 0xE)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[4], 0xE)) {
             g_UnkSimulation_31AC0.step++;
         }
         break;
     case 17:
-        if (diskReadRelated(&CommonUIFiles_inGame[5], 0x14)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[5], 0x14)) {
             g_UnkSimulation_31AC0.step++;
         }
         break;
@@ -408,17 +408,17 @@ void fn_3_59C2C(void) {
         }
         break;
     case 6:
-        if (diskReadRelated(&CommonUIFiles_inGame[0], 2)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[0], 2)) {
             g_UnkSimulation_31AC0.step++;
         }
         break;
     case 7:
-        if (diskReadRelated(&CommonUIFiles_inGame[14], 0xB)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[14], 0xB)) {
             g_UnkSimulation_31AC0.step++;
         }
         break;
     case 8:
-        if (diskReadRelated(&CommonUIFiles_inGame[29], 9)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[29], 9)) {
             g_UnkSimulation_31AC0.step++;
         }
         break;

@@ -48,7 +48,7 @@ Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and 
 - Element 0 of each row read through a pointer, elements 1 to 3 through `(i + n) << 2` and lwzx → hand-write the row with `i++` after each element
 
 ### Reverse delta loop unrolls or changes write order → count down and use the decremented value as the index
-In `fn_8000CEF0`, `applyLayoutWords` reads a halfword index and a word value. Use `while (n-- != 0)` with `indices[n + 4]` and `values[n]`. The four halfwords before the indices form the header. A repeated index tests the write order. The earlier value must win. In contrast, `applyLayoutSpans` counts down but advances both pointers.
+In `getUIPartRecord`, `applyLayoutWords` reads a halfword index and a word value. Use `while (n-- != 0)` with `indices[n + 4]` and `values[n]`. The four halfwords before the indices form the header. A repeated index tests the write order. The earlier value must win. In contrast, `applyLayoutSpans` counts down but advances both pointers.
 seen: main/main/ui/ui_draw
 
 ### Hand-written copies or unrolled statements score below the target's unrolled loop → write one plain `for` loop over the range
@@ -66,7 +66,7 @@ In sprt flushSpriteLayers, `addDrawCallback(spriteLayerDrawPhases[i], ...)` in p
 seen: game/game/fielding/fielder, game/game/stadium/sta_c2, main/main/graphics/sprt, main/main/frontend/character_select, game/game/stadium/sta_c4, and 6 more
 
 ### Vestigial guard `li r0,0; cmpwi; bge` is missing before an unrolled loop → declare the counter `s32`, and measure `int`
-An `s32` counter keeps the guard, and `int` drops it with no other change (setDefaultInMemBall 83.2 to 85.5; resetInMemFielders 91.46 to 94.02; fn_3_2E41C 82.22 to 91.93). Switching the fixed-trip store loops in versus_screens to `s32` fixed about seven functions in one sweep. The reverse held in spani_default (fn_800362F0 94.83 to 100 with `int`) and in challenge/challenge_map_models's 57-word offset loop (fn_2_8C910 98.20 to 100 with `int`), and int and s32 tied in an inner loop of estimateWhereBallWillHitWall. Named integer trip counts keep the guard; an `ARRAY_COUNT` with a cast removed it. A guard that tests the induction register itself comes from an earlier loop on that same variable.
+An `s32` counter keeps the guard, and `int` drops it with no other change (setDefaultInMemBall 83.2 to 85.5; resetInMemFielders 91.46 to 94.02; fn_3_2E41C 82.22 to 91.93). Switching the fixed-trip store loops in versus_screens to `s32` fixed about seven functions in one sweep. The reverse held in spani_default (clearUITextureOverrides 94.83 to 100 with `int`) and in challenge/challenge_map_models's 57-word offset loop (fn_2_8C910 98.20 to 100 with `int`), and int and s32 tied in an inner loop of estimateWhereBallWillHitWall. Named integer trip counts keep the guard; an `ARRAY_COUNT` with a cast removed it. A guard that tests the induction register itself comes from an earlier loop on that same variable.
 In wallBallInitializeValues the guard on a partially unrolled 100-byte clear (`cmpwi rZero,100`, testing the CSE'd zero) came back with `s32 i`, and only scored up once the loop wrote through the real struct member (`g_Minigame.coinState[i]`) instead of a byte-offset macro (96.08 to 97.94).
 When the guard's `li r0,0` also feeds zero stores just before the loop and ours emits a second `li r0,0`, move the loop into a static inline helper with its own `s32` counter: fn_80053FE8 went 99.13 to 100 (a second counter in the caller gave 99.13; the same counter as the later loop gave 98.58).
 The same helper fixes a second `li r0,0` emitted inside the guarded block, where the target stores the guard's own register: frontend/process_code_update went 96.73 to 100. The helper's counter must be `s32` and its bound a plain literal (`int`, or an `ARRAY_COUNT` bound even cast to s32, drops the guard); with either one wrong the helper scores below the plain loop and looks like a dead end.
@@ -172,7 +172,7 @@ The target loads a byte once, compares it in each unrolled pass, then stores the
 seen: main/main/frontend/game_settings_input, and the same loop in menus/menus/stadium_select/stadium_select (stadiumSelectControls)
 
 ### Our small loop over parallel values is unrolled, target keeps it rolled with many stack stores and reloads → one local array per value
-The target's `mtctr 4` loop stores each colour channel to its own 16-byte stack array and reloads it. The original split the colours into `r[4], g[4], b[4], a[4]` and the same for the tint, which makes the body too large to unroll. Scalars let MWCC unroll it by two (twice as many `/ 255` as the target). triggerDefaultHUDAction went 58.46 to 67.94 with separate arrays and 61.70 with `[4][4]` arrays.
+The target's `mtctr 4` loop stores each colour channel to its own 16-byte stack array and reloads it. The original split the colours into `r[4], g[4], b[4], a[4]` and the same for the tint, which makes the body too large to unroll. Scalars let MWCC unroll it by two (twice as many `/ 255` as the target). drawUIAnimElement went 58.46 to 67.94 with separate arrays and 61.70 with `[4][4]` arrays.
 seen: main/main/ui/ui_draw
 
 ### Saved registers of an outer loop's hoisted addresses and an inner loop's walker are swapped → write the outer loop as do/while
@@ -180,11 +180,11 @@ checkPlaneIntersection's 12-edge `for` loop holds four hoisted stack addresses a
 seen: main/C3/control/frustum
 
 ### Constant-count clear (prime count) unrolls or uses compare-and-branch, target has mtctr/bdnz → `for (i = N; i != 0; i--)` with a walking pointer
-fn_8000E2D4 clears 257 Vecs with `li r0, 0x101; mtctr; bdnz`. A count-up `for` over the index unrolled by 16 (26%). `do { } while (--i != 0)` gave `subic.`/`bne`, and `do { } while (++i < 257)` gave `cmpwi`/`blt`. `dst = pts; for (i = 257; i != 0; i--) { ...; dst++; }` matched the loop exactly.
+drawUIAnimDisc clears 257 Vecs with `li r0, 0x101; mtctr; bdnz`. A count-up `for` over the index unrolled by 16 (26%). `do { } while (--i != 0)` gave `subic.`/`bne`, and `do { } while (++i < 257)` gave `cmpwi`/`blt`. `dst = pts; for (i = 257; i != 0; i--) { ...; dst++; }` matched the loop exactly.
 seen: main/main/ui/ui_draw
 
 ### Inner-loop handle `j + k + C` becomes an extra induction variable the target lacks → write `j + C + k`
-newMenuRelated's slot loop passes `j + i * 4 + 0x33` to load_Icon. Ours turned `j + i * 4` into its own induction variable (an extra `addi rN, rN, 1` per pass, and a spill elsewhere from the extra register); the target computes `add r15, j, i4; addi r15, 0x33` in each branch. Writing it `j + 0x33 + i * 4` matched the loop (94.69 to 99.21). `i * 4 + j + 0x33` and `0x33 + i * 4 + j` scored lower.
+newMenuRelated's slot loop passes `j + i * 4 + 0x33` to overrideUIPartTexture. Ours turned `j + i * 4` into its own induction variable (an extra `addi rN, rN, 1` per pass, and a spill elsewhere from the extra register); the target computes `add r15, j, i4; addi r15, 0x33` in each branch. Writing it `j + 0x33 + i * 4` matched the loop (94.69 to 99.21). `i * 4 + j + 0x33` and `0x33 + i * 4 + j` scored lower.
 seen: main/main/frontend/game_setup_screen
 
 ### Record frame stores at fixed handles fold the handle into the displacement, target adds it → two-step loop
@@ -200,7 +200,7 @@ MWCC turns each `&a[i]` in a loop into its own walking pointer and steps them in
 seen: game/game/stats/result_stats
 
 ### Paired vertex fill unrolls twice or uses a compare loop → loop over the three coordinates inside the pair
-In `fn_8000D8A4` and `fn_8000DC9C`, the target sets CTR to `(columns + 1) >> 1`. It writes two vertices per iteration. Six separate coordinate assignments made MWCC unroll the outer loop twice with wide counters. An `s16` counter kept a compare and branch. Use two `f32[257][3]` arrays. For each axis, write both vertices in a three-iteration inner loop. Write the two colors after that loop. MWCC unrolls the axis loop and keeps the outer `bdnz`. To close the circle, copy all three coordinates of the inner point before the outer point. Both functions match.
+In `drawUIRing` and `drawUIAnimRing`, the target sets CTR to `(columns + 1) >> 1`. It writes two vertices per iteration. Six separate coordinate assignments made MWCC unroll the outer loop twice with wide counters. An `s16` counter kept a compare and branch. Use two `f32[257][3]` arrays. For each axis, write both vertices in a three-iteration inner loop. Write the two colors after that loop. MWCC unrolls the axis loop and keeps the outer `bdnz`. To close the circle, copy all three coordinates of the inner point before the outer point. Both functions match.
 seen: main/main/ui/ui_draw
 
 ### Unused clamps disappear → check for a discarded pass over both scores

@@ -322,7 +322,7 @@ typedef struct _CastleObjControl {
     Control ctrl;
 } CastleObjControl;
 
-extern void fn_80035750(void* a, void* b, int c);
+extern void registerUIContainer(void* a, void* b, int c);
 extern UIRecordDescriptor bowserCastleRecords[];
 
 typedef enum _THWOMP_STATE {
@@ -614,7 +614,7 @@ void loadBowserCastle(void** files) {
     lbl_3_bss_9E54.file = (u32)files[ids[13]];
     actRelated(files[ids[12]], &lbl_3_bss_9E54);
     actorRelated(&lbl_3_bss_9E54, 0, 0);
-    fn_80035750(files[ids[15]], files[ids[14]], 5);
+    registerUIContainer(files[ids[15]], files[ids[14]], 5);
     castleGfxScene = (CastleGfxScene*)insertSceneTask(fn_3_C3C2C, 2);
     addGraphicsElementToScene((DrawingSceneStruct*)castleGfxScene, bowserCastleRecords);
 

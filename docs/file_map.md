@@ -14,7 +14,7 @@ Three kinds of evidence, in descending strength:
    `src/game` functions (37%) carry real names. Where most of a file is named
    and the names agree on a theme, the purpose is not really in doubt.
 2. **Call graph.** For files that are still mostly placeholders, what they call
-   is very diagnostic — 181 calls to `load_Icon` says "icon/HUD management"
+   is very diagnostic — 181 calls to `overrideUIPartTexture` says "icon/HUD management"
    regardless of what the functions are called.
 3. **Section layout.** A unit with `text=0` has no code at all and cannot be a
    gameplay file whatever its neighbours do.
@@ -116,7 +116,7 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 |---|---|---|---|---|---|
 | `hud_gauges.c` | `rep_1770` | 15 (9) | 13,292 | Star gauge, score/inning HUD, ball-strike-out counter, on-base chemistry links, and `matchHudDrawingControl`, which registers those draws. `.data 0xF4A8-0xF4E0` starts at the first table. The linker supplies the four alignment bytes at `0xF4A4`. | high |
 | `hud_scoreboard.c` | `rep_16B8` | 43 (23) | 23,588 | Scoreboard, RBI score updates, star-chance HUD, diamond minimap, end-of-game animation. Owns `.data 0x8D88-0xF4A4`, the HUD, minigame and practice UI descriptor tables formerly in `data_only/data_8D88.c`. | high |
-| `outs_indicator.c` | `rep_1610` + 2 fns from `character_loading.c` (now `sound/sound_bank_loading.c`) | 3 (0) | 840 | Outs indicator: creates the two out lamps and updates them each frame from `g_BallsStrikesOuts.outs` (Toy Field: outs remaining) via `setIndicatorSlotState`. | med |
+| `outs_indicator.c` | `rep_1610` + 2 fns from `character_loading.c` (now `sound/sound_bank_loading.c`) | 3 (0) | 840 | Outs indicator: creates the two out lamps and updates them each frame from `g_BallsStrikesOuts.outs` (Toy Field: outs remaining) via `setUIPartTextureFromElement`. | med |
 | `runner_items.c` | `rep_9B0` | 4 (0) | 708 | Small helpers used by the versus screens and replay (a `VsFadeItem` callback, an `AnimScreenState` setter, fielder roster-slot setup). No HUD drawing; the name is provisional. | inferred |
 | `toyfield_score_update.c` | `rep_1668` + `auto_00_0009143C` | 1 (1) | 228 | `hud_ScoreUpdate_ToyFieldOffScreenPlayers`: queues the off-screen-player and RBI score-update drawing functions. Matching. | high |
 
@@ -647,13 +647,13 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/main/system/scene_task_list.c` | `Unknown/File_0x800b0a14.c` | high | insertSceneTask, removeCurrentDrawingItem, resetAllDrawingStructs |
 | `src/main/system/scene_task_run.c` | `Unknown/File_0x800b0cb8.c` | high | runSceneTasks only (merge candidate with scene_task_list.c) |
 | `src/main/system/merge_sort.c` | `Unknown/File_0x800c07bc.c` | high | the stable merge sort (comment), used by particle zsort and collision sorts |
-| `src/main/ui/bezier.c` | `Unknown/File_0x80009e94.c` | med | interpolatePointsUnknown, BezierInterpolate; used by the UI keyframe code |
+| `src/main/ui/bezier.c` | `Unknown/File_0x80009e94.c` | med | computeBezierControlPoints, BezierInterpolate; used by the UI keyframe code |
 | `src/main/ui/ui_keyframe.c` | `Unknown/File_0x8000a0ac.c` | med | keyframe path and blend helpers, relocateUILayout (comments) |
-| `src/main/ui/ui_draw.c` | `Unknown/File_0x8000ba3c.c` | med | updateMenuOrBackgroundUI, updateHUDRelatedUI, triggerDefaultHUDAction, handleUIAction, SetSpriteRect |
+| `src/main/ui/ui_draw.c` | `Unknown/File_0x8000ba3c.c` | med | runUIElementAttachCallbacks, drawUIKeyframeElement, drawUIAnimElement, drawUIElement, SetSpriteRect |
 | `src/main/model/model.c` | `Unknown/model.c` | high | own "model.c" literal; move only |
-| `src/main/ui/transition_portrait_draw.c` | `Unknown/File_0x8001fe00.c` | inferred | one sprite/text draw (DrawSprite_TexObj, lbl_8037169C transition state); called only by the transition code |
-| `src/main/ui/match_transition.c` | `Unknown/File_0x80020048.c` | inferred | calledWhenStartingMatch + two lbl_8037169C helpers |
-| `src/main/ui/scene_transition.c` | `Unknown/File_0x80020278.c` | med | changeScene, challenge_setTransitionScreenCharacterPortrait, transition texture and overlay tasks |
+| `src/main/ui/transition_portrait_draw.c` | `Unknown/File_0x8001fe00.c` | inferred | one sprite/text draw (DrawSprite_TexObj, sceneTransition transition state); called only by the transition code |
+| `src/main/ui/match_transition.c` | `Unknown/File_0x80020048.c` | inferred | pickLoadingTip + two sceneTransition helpers |
+| `src/main/ui/scene_transition.c` | `Unknown/File_0x80020278.c` | med | changeScene, changeSceneWithPortrait, transition texture and overlay tasks |
 | `src/main/model/objinit.c` | `Unknown/objinit.c` | high | own "objinit.c" literal; move only |
 | `src/main/model/actor_array.c` | `Unknown/File_0x80023b04.c` | inferred | initActorArray only |
 | `src/main/model/character_lighting.c` | `Unknown/File_0x80023b90.c` | inferred | characterLightingRelated only (rotates light dirs) |
@@ -894,7 +894,7 @@ translation unit (see `docs/splits.md`, "The text engine is one unit"); 9 of its
 | `src/main/graphics/shadow_map.c` | 1 | the shadow-map pass (`addShadowBoundsPoint`, `DrawShadows`/`GetDrawShadows`/`getShadowState`, `loadShadowTlut` and eight functions without C; main.dol `.text` `0x800BDE8C-0x800BF074`, `NonMatching`); address-named because the binary gives no file name. |
 | `src/main/sound/sound.c` | 1 | the game's MusyX wrapper (`initSound`, `soundQuit`, `SndAlloc`, `SndFree`; main.dol `.text` `0x800B07FC-0x800B0A14`, `Matching`, `-inline deferred`); named by its own `OSPanic` file string. |
 | `src/main/model/model.c` | 1 | the character model / animation / stadium-load TU (`LoadModel`, the disk-load helpers, `practice_loadAllGraphics`, `QueueCharacterAnimation`/`AnimateCharacter`, `loadAndAnimateCharacter`, stadium lighting and scale setters, `initShortsHandleCompressedDiskReads`; main.dol `.text` `0x80011468-0x8001FE00`, 102 functions, `Matching`); named by its own `"model.c"` literal; replaces 27 `Unknown/File_0x800127f8 ... 1fc4c.c` units (docs/splits.md, 2026-11-20). |
-| `src/main/ui/spani_default.c` | 1 | the UI graphics-slot / icon TU (`removeGraphicsElementFromScene`, `addGraphicsElementToScene`, `allocateGraphicsSlot`, `maybeProcessUIUpdates`, `diskReadRelated`, `unregisterObjectByID`, `load_Icon`, `setIndicatorSlotState`; main.dol `.text` `0x80034BCC-0x80036C88`, `NonMatching`); named by its own `OSPanic` file string; replaces eight `Unknown/File_0x*.c` units, whose headers it gathers. |
+| `src/main/ui/spani_default.c` | 1 | the UI graphics-slot / icon TU (`removeGraphicsElementFromScene`, `addGraphicsElementToScene`, `allocateGraphicsSlot`, `updateAndDrawUIRecords`, `loadUIContainer`, `unregisterUIContainer`, `overrideUIPartTexture`, `setUIPartTextureFromElement`; main.dol `.text` `0x80034BCC-0x80036C88`, `NonMatching`); named by its own `OSPanic` file string; replaces eight `Unknown/File_0x*.c` units, whose headers it gathers. |
 | `src/main/system`, `file`, `graphics`, `model`, `effects`, `ui`, `sound`, `movie`, `mcard`, `frontend`, `team_management` | 105 | the game's own DOL code, sorted by subsystem in the 2026-12-17 naming round (the table of renamed units above lists each file with its old `Unknown/` name): `system` (boot, main loop, REL loader, scene task list, memory stack, controllers), `file` (DVD/ARAM loading and file tables), `graphics` (render setup, sprites, shadows, screen capture, camera projection), `model` (models, actors, bones, lighting), `effects` (particles and effect spawners), `ui` (the 2D UI record pool, keyframes, scene transitions), `sound` (MusyX wrapper, sound setup, jukebox, menu sound and music), `movie` (movie playback), `mcard` (memory card and save data), `frontend` (DOL-side menu and set-up screens shared by the RELs; menus.rel itself is `src/menus`) and `team_management` (pause and team management screens with the Challenge star and scout menus). `challenge/cap_application.c` joined `src/main/challenge`. Two keep their address names because their purpose is unclear: `frontend/File_0x80049878.c` and `file/File_0x800a6304.c`. The SDK GD library and the HVQM4 decoder moved to `libs/Dolphin/src/gd/GDTexture.c` and `libs/HVQM4/src/hvqm4dec.c`. |
 
 The MetroTRK file traps are in `libs/TRK_MINNOW_DOLPHIN/src/targsupp.s`.

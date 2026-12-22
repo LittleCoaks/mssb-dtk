@@ -30,7 +30,7 @@ extern u8 lbl_3_data_84B8[];
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
 extern u8 lbl_800EFBA4[];
-extern u8 lbl_8037169C[];
+extern u8 sceneTransition[];
 extern s16 lbl_80109410[];
 extern struct {
     u8 _0[8];
@@ -589,17 +589,17 @@ void toyFieldDrawRelated_miniMap(void) {
     int turn;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, toyFieldMiniMapRecords);
-    load_Icon(scene, 1, 6, 0x4A, g_Minigame.toyField_selectedTurns % 10);
-    load_Icon(scene, 1, 5, 0x4A, g_Minigame.toyField_selectedTurns / 10);
+    overrideUIPartTexture(scene, 1, 6, 0x4A, g_Minigame.toyField_selectedTurns % 10);
+    overrideUIPartTexture(scene, 1, 5, 0x4A, g_Minigame.toyField_selectedTurns / 10);
     turn = g_Minigame.toyField_turnNumber;
     if (turn > g_Minigame.toyField_selectedTurns) {
         turn = g_Minigame.toyField_selectedTurns;
     }
-    load_Icon(scene, 1, 2, 0x4A, turn % 10);
+    overrideUIPartTexture(scene, 1, 2, 0x4A, turn % 10);
     if (turn >= 10) {
-        load_Icon(scene, 1, 1, 0x4A, turn / 10);
+        overrideUIPartTexture(scene, 1, 1, 0x4A, turn / 10);
     } else {
-        load_Icon(scene, 1, 1, 0x4A, 10);
+        overrideUIPartTexture(scene, 1, 1, 0x4A, 10);
     }
     currentDrawingItem->func = fn_3_ED4FC;
 }
@@ -988,11 +988,11 @@ void fn_3_EC014(void) {
     do {
         int frame = lbl_3_data_189C4[i][g_Minigame.toyField_reelPos[i]];
 
-        load_Icon(scene, 5 + i, 1, 0x21, lbl_3_data_19B88[frame]);
-        load_Icon(scene, 5 + i, 2, 0x22, lbl_3_data_19B88[frame]);
+        overrideUIPartTexture(scene, 5 + i, 1, 0x21, lbl_3_data_19B88[frame]);
+        overrideUIPartTexture(scene, 5 + i, 2, 0x22, lbl_3_data_19B88[frame]);
         frame = lbl_3_data_189C4[i][(g_Minigame.toyField_reelPos[i] + 1) % 7];
-        load_Icon(scene, 8 + i, 1, 0x21, lbl_3_data_19B88[frame]);
-        load_Icon(scene, 8 + i, 2, 0x22, lbl_3_data_19B88[frame]);
+        overrideUIPartTexture(scene, 8 + i, 1, 0x21, lbl_3_data_19B88[frame]);
+        overrideUIPartTexture(scene, 8 + i, 2, 0x22, lbl_3_data_19B88[frame]);
         i++;
     } while (i < 3);
 }
@@ -1140,7 +1140,7 @@ void fn_3_EB6E0(void) {
             }
             break;
         case 1:
-            if (lbl_8037169C[0x10] == SCENE_TRANSITION_NONE) {
+            if (sceneTransition[0x10] == SCENE_TRANSITION_NONE) {
                 OFFSCREEN_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
                 if (toyFieldRecordDone(OFFSCREEN_RECORD(scene, 0))) {
                     OFFSCREEN_RECORD(scene, 0)->playMode = UI_PLAY_STOP;
@@ -1169,7 +1169,7 @@ void fn_3_EB6E0(void) {
         int character = g_Minigame.minigameControlStruct[0].characterIndex[slot];
         u32 points;
 
-        load_Icon(scene, 5 + i, 1, 0x65, character);
+        overrideUIPartTexture(scene, 5 + i, 1, 0x65, character);
         OFFSCREEN_RECORD_AT(scene, 0xD, i)->frame = inMemRoster[0][character].stats.CharID << 16;
         points = g_Minigame.minigamePoints_current_Latest[slot][0];
         if ((OFFSCREEN_RECORD_AT(scene, 1, i)->frame >> 16) == 0) {
@@ -1179,10 +1179,10 @@ void fn_3_EB6E0(void) {
         } else if (points > 999) {
             points = 999;
         }
-        load_Icon(scene, 0x19 + i * 4, 1, 0x66, points % 10000 / 1000);
-        load_Icon(scene, 0x1A + i * 4, 1, 0x66, points % 1000 / 100);
-        load_Icon(scene, 0x1B + i * 4, 1, 0x66, points % 100 / 10);
-        load_Icon(scene, 0x1C + i * 4, 1, 0x66, points % 10);
+        overrideUIPartTexture(scene, 0x19 + i * 4, 1, 0x66, points % 10000 / 1000);
+        overrideUIPartTexture(scene, 0x1A + i * 4, 1, 0x66, points % 1000 / 100);
+        overrideUIPartTexture(scene, 0x1B + i * 4, 1, 0x66, points % 100 / 10);
+        overrideUIPartTexture(scene, 0x1C + i * 4, 1, 0x66, points % 10);
         if (tied == 0 && g_Minigame.minigamePoints_current_Latest[slot][0] ==
                              g_Minigame.minigamePoints_current_Latest[leader][0]) {
             OFFSCREEN_RECORD_AT(scene, 0x29, i)->flags |= UI_FLAG_VISIBLE;
@@ -1241,7 +1241,7 @@ void toyField_updateScoreHud(void) {
             do {
                 character = g_Minigame.minigameControlStruct[0].characterIndex[i];
 
-                load_Icon(scene, 9 + i, 1, 0x65, character);
+                overrideUIPartTexture(scene, 9 + i, 1, 0x65, character);
                 OFFSCREEN_RECORD_AT(scene, 0x11, i)->frame = inMemRoster[0][character].stats.CharID << 16;
             } while (++i < g_Minigame.miniGameNumberOfParticipants);
             i = 0;
@@ -1333,9 +1333,9 @@ void toyField_updateScoreHud(void) {
         if (points > 999) {
             points = 999;
         }
-        load_Icon(scene, 0x1D + i * 3, 1, 0x66, points % 1000 / 100);
-        load_Icon(scene, 0x1E + i * 3, 1, 0x66, points % 100 / 10);
-        load_Icon(scene, 0x1F + i * 3, 1, 0x66, points % 10);
+        overrideUIPartTexture(scene, 0x1D + i * 3, 1, 0x66, points % 1000 / 100);
+        overrideUIPartTexture(scene, 0x1E + i * 3, 1, 0x66, points % 100 / 10);
+        overrideUIPartTexture(scene, 0x1F + i * 3, 1, 0x66, points % 10);
         if (tied == 0 &&
             g_Minigame.minigamePoints_current_Latest[i][0] == g_Minigame.minigamePoints_current_Latest[leader][0]) {
             OFFSCREEN_RECORD_AT(scene, 0x29, i)->flags |= UI_FLAG_VISIBLE;
@@ -1436,10 +1436,10 @@ void fn_3_EA8FC(void) {
                     } else {
                         OFFSCREEN_RECORD_AT(scene, 1, i)->frame = (g_Batter.batterHand != 0 ? 0 : 3) << 16;
                     }
-                    load_Icon(scene, 5 + i * 4, 1, icon, 0xB);
-                    load_Icon(scene, 6 + i * 4, 1, icon, points % 1000 / 100);
-                    load_Icon(scene, 7 + i * 4, 1, icon, points % 100 / 10);
-                    load_Icon(scene, 8 + i * 4, 1, icon, points % 10);
+                    overrideUIPartTexture(scene, 5 + i * 4, 1, icon, 0xB);
+                    overrideUIPartTexture(scene, 6 + i * 4, 1, icon, points % 1000 / 100);
+                    overrideUIPartTexture(scene, 7 + i * 4, 1, icon, points % 100 / 10);
+                    overrideUIPartTexture(scene, 8 + i * 4, 1, icon, points % 10);
                     if (g_Minigame.toyField_pointsCountingInd != 0) {
                         minigameHudSeekRecordFrame(scene, 5 + i * 4, 8);
                         minigameHudSeekRecordFrame(scene, 6 + i * 4, 8);
@@ -1521,10 +1521,10 @@ void fn_3_EA454(void) {
                     if (points > lbl_80109410[g_Minigame.GameMode_MiniGame]) {
                         points = lbl_80109410[g_Minigame.GameMode_MiniGame];
                     }
-                    load_Icon(scene, 0x1B + i * 4, 1, 0x66, points % 10000 / 1000);
-                    load_Icon(scene, 0x1C + i * 4, 1, 0x66, points % 1000 / 100);
-                    load_Icon(scene, 0x1D + i * 4, 1, 0x66, points % 100 / 10);
-                    load_Icon(scene, 0x1E + i * 4, 1, 0x66, points % 10);
+                    overrideUIPartTexture(scene, 0x1B + i * 4, 1, 0x66, points % 10000 / 1000);
+                    overrideUIPartTexture(scene, 0x1C + i * 4, 1, 0x66, points % 1000 / 100);
+                    overrideUIPartTexture(scene, 0x1D + i * 4, 1, 0x66, points % 100 / 10);
+                    overrideUIPartTexture(scene, 0x1E + i * 4, 1, 0x66, points % 10);
                 } while (++i < g_Minigame.miniGameNumberOfParticipants);
                 scene->state = 1;
                 break;
@@ -1780,16 +1780,16 @@ void minigame_pointsTally(void) {
                         count = 99;
                     }
                     if (count >= 10) {
-                        load_Icon(scene, 0x3C + i, 1, 0x174, 0xB);
+                        overrideUIPartTexture(scene, 0x3C + i, 1, 0x174, 0xB);
                     } else {
-                        load_Icon(scene, 0x3C + i, 1, 0x174, 0xA);
+                        overrideUIPartTexture(scene, 0x3C + i, 1, 0x174, 0xA);
                     }
                     if (count >= 10) {
-                        load_Icon(scene, 0x3C + i, 2, 0x174, (count % 100) / 10);
+                        overrideUIPartTexture(scene, 0x3C + i, 2, 0x174, (count % 100) / 10);
                     } else {
-                        load_Icon(scene, 0x3C + i, 2, 0x174, 0xB);
+                        overrideUIPartTexture(scene, 0x3C + i, 2, 0x174, 0xB);
                     }
-                    load_Icon(scene, 0x3C + i, 3, 0x174, count % 10);
+                    overrideUIPartTexture(scene, 0x3C + i, 3, 0x174, count % 10);
                 }
                 OFFSCREEN_RECORD_AT(scene, 0x3C, i)->frame = 0;
                 OFFSCREEN_RECORD_AT(scene, 0x3C, i)->playMode = UI_PLAY_STOP;
@@ -1919,9 +1919,9 @@ void minigame_pointsTally(void) {
             } else if (count > 999) {
                 count = 999;
             }
-            load_Icon(scene, 0x24 + i * 3, 1, 0x66, (count % 1000) / 100);
-            load_Icon(scene, 0x25 + i * 3, 1, 0x66, (count % 100) / 10);
-            load_Icon(scene, 0x26 + i * 3, 1, 0x66, count % 10);
+            overrideUIPartTexture(scene, 0x24 + i * 3, 1, 0x66, (count % 1000) / 100);
+            overrideUIPartTexture(scene, 0x25 + i * 3, 1, 0x66, (count % 100) / 10);
+            overrideUIPartTexture(scene, 0x26 + i * 3, 1, 0x66, count % 10);
             i++;
         } while (i < g_Minigame.miniGameNumberOfParticipants);
     }

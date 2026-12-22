@@ -38,7 +38,7 @@ s32 sndFXStartEx(u16 soundId, u8 volume, u8 pan, u8 studio);
 extern s16 lbl_2_data_296B8[];
 extern s16 lbl_2_data_29700[];
 extern E(u8, CHAR_ID) recordsCharacterToCharID[];
-extern SceneChangeState lbl_8037169C;
+extern SceneChangeState sceneTransition;
 extern u8 menuNumber[];
 extern struct {
     u8 unk0[8];
@@ -210,7 +210,7 @@ void fn_2_3AF08(void) {
         item->phase = 1;
         break;
     case 1:
-        if (lbl_8037169C.covered) item->phase = 2;
+        if (sceneTransition.covered) item->phase = 2;
         break;
     case 2:
         WORK_S16(0x7730) = 6;
@@ -229,7 +229,7 @@ void fn_2_3AF08(void) {
         break;
     case 3:
         item->timer--;
-        if (lbl_8037169C.done) item->phase = 4;
+        if (sceneTransition.done) item->phase = 4;
         break;
     case 4:
         item->timer = 40;
@@ -332,7 +332,7 @@ void fn_2_3AF08(void) {
         }
         break;
     case 15:
-        if (lbl_8037169C.covered) item->phase = 16;
+        if (sceneTransition.covered) item->phase = 16;
         break;
     case 16:
         challengeState->_44F2 = 0;
@@ -345,7 +345,7 @@ void fn_2_3AF08(void) {
         break;
     case 17:
         item->timer--;
-        if (lbl_8037169C.done) item->phase = 18;
+        if (sceneTransition.done) item->phase = 18;
         break;
     case 18:
         item->parent->state = 1;
@@ -471,7 +471,7 @@ void fn_2_399C0(void) {
         }
         break;
     case 1:
-        if (lbl_8037169C.covered) {
+        if (sceneTransition.covered) {
             cur->phase = 2;
         }
         break;
@@ -498,7 +498,7 @@ void fn_2_399C0(void) {
         break;
     case 3:
         cur->timer--;
-        if (lbl_8037169C.done) {
+        if (sceneTransition.done) {
             cur->phase = 4;
         }
         break;
@@ -698,7 +698,7 @@ void fn_2_399C0(void) {
         }
         break;
     case 14:
-        if (lbl_8037169C.covered) {
+        if (sceneTransition.covered) {
             cur->phase = 15;
         }
         break;
@@ -718,7 +718,7 @@ void fn_2_399C0(void) {
         break;
     case 16:
         cur->timer--;
-        if (lbl_8037169C.done) {
+        if (sceneTransition.done) {
             cur->phase = 17;
         }
         break;

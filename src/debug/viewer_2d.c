@@ -30,15 +30,15 @@ typedef struct DebugMenuScene {
     /*0x1A*/ u8 cursor;
 } DebugMenuScene;
 
-extern void fn_80035A00(void);
+extern void unregisterTransientUIContainers(void);
 extern void setMemoryStackLo(void *arg0);
 extern void relocateTextBank(void *arg0);
-extern s32 diskReadRelated(void *arg0, s32 arg1);
+extern s32 loadUIContainer(void *arg0, s32 arg1);
 extern void clearUIRecordFlags(s32 arg0);
 extern void clampUIRecordFrame(s32 arg0, s32 arg1);
-extern UIPos16 *fn_80035F20(u8 arg0, s32 arg1, u16 arg2, s16 arg3);
-extern void fn_8003664C(u8 arg0, s32 arg1, u16 arg2, s32 arg3);
-extern u16 fn_80036824(u8 arg0, s32 arg1, s32 arg2);
+extern UIPos16 *getUIPartFrame(u8 arg0, s32 arg1, u16 arg2, s16 arg3);
+extern void setUIPartTexture(u8 arg0, s32 arg1, u16 arg2, s32 arg3);
+extern u16 getUIElementFrameTexture(u8 arg0, s32 arg1, s32 arg2);
 
 extern u8 lbl_80366158[0x30];
 typedef struct DebugMenuState {
@@ -162,13 +162,13 @@ static u8 lbl_1_bss_2FA8;
 
 static inline void drawThreeDigits(s32 value) {
     SCENE_REC(lbl_1_bss_2FCC, 0)->frame = 0x80000;
-    fn_8003664C(lbl_1_data_BC8[0].tag, 0, value / 1000 + 10, 4);
+    setUIPartTexture(lbl_1_data_BC8[0].tag, 0, value / 1000 + 10, 4);
     value %= 1000;
     SCENE_REC(lbl_1_bss_2FCC, 1)->frame = 0xC0000;
-    fn_8003664C(lbl_1_data_BC8[0].tag, 1, value / 100 + 10, 5);
+    setUIPartTexture(lbl_1_data_BC8[0].tag, 1, value / 100 + 10, 5);
     value %= 100;
     SCENE_REC(lbl_1_bss_2FCC, 2)->frame = 0x100000;
-    fn_8003664C(lbl_1_data_BC8[0].tag, 2, value / 10 + 10, 6);
+    setUIPartTexture(lbl_1_data_BC8[0].tag, 2, value / 10 + 10, 6);
 }
 
 /* Clears buf[n] down to buf[1]; buf[0] is left untouched. */
@@ -203,7 +203,7 @@ void viewer2D_texViewer(void) {
             s32 idx = gLoadIndex;
             if (idx > 11) {
                 item->state = 2;
-            } else if (diskReadRelated((u8 *)DebugTexFiles + idx * 16, idx & 0xFF)) {
+            } else if (loadUIContainer((u8 *)DebugTexFiles + idx * 16, idx & 0xFF)) {
                 gLoadIndex++;
             }
         }
@@ -291,7 +291,7 @@ void viewer2D_texViewerControls(void) {
         break;
     case INPUT_BUTTON_B:
         removeGraphicsElementFromScene(lbl_1_bss_2FCC);
-        fn_80035A00();
+        unregisterTransientUIContainers();
         setMemoryStackLo(*(void **)(lbl_80366158 + 8));
         item->parent->state = 1;
         break;
@@ -413,27 +413,27 @@ void fn_1_9380(void) {
     lbl_1_bss_2FCC = (DrawingSceneStruct *)item;
     if (gMode == 0) {
         addGraphicsElementToScene((DrawingSceneStruct *)item, lbl_1_data_BC8);
-        count = fn_80036824(tag, 1, 4);
-        fn_8003664C(tag, 0, count, 2);
-        fn_8003664C(tag, 1, 0x11, 3);
+        count = getUIElementFrameTexture(tag, 1, 4);
+        setUIPartTexture(tag, 0, count, 2);
+        setUIPartTexture(tag, 1, 0x11, 3);
     } else if (gMode == 1) {
         addGraphicsElementToScene((DrawingSceneStruct *)item, lbl_1_data_BC8);
         value = gCountdownValue;
         SCENE_REC(lbl_1_bss_2FCC, 0)->frame = 0x80000;
-        fn_8003664C(tag, 0, value / 1000 + 10, 4);
+        setUIPartTexture(tag, 0, value / 1000 + 10, 4);
         value %= 1000;
         SCENE_REC(lbl_1_bss_2FCC, 1)->frame = 0xC0000;
-        fn_8003664C(tag, 1, value / 100 + 10, 5);
+        setUIPartTexture(tag, 1, value / 100 + 10, 5);
         value %= 100;
         SCENE_REC(lbl_1_bss_2FCC, 2)->frame = 0x100000;
-        fn_8003664C(tag, 2, value / 10 + 10, 6);
+        setUIPartTexture(tag, 2, value / 10 + 10, 6);
     } else {
         addGraphicsElementToScene((DrawingSceneStruct *)item, lbl_1_data_C68);
-        pos = fn_80035F20(lbl_1_data_C68[0].tag, 1, gLoadFrame, -1);
+        pos = getUIPartFrame(lbl_1_data_C68[0].tag, 1, gLoadFrame, -1);
         SCENE_REC(item, 0)->pos.x = pos->x / 2;
         SCENE_REC(item, 0)->pos.y = pos->y / 2;
         clearUIRecordFlags(1);
-        fn_8003664C(lbl_1_data_C68[0].tag, 0, lbl_1_data_FBE, 1);
+        setUIPartTexture(lbl_1_data_C68[0].tag, 0, lbl_1_data_FBE, 1);
         gLoadFrame++;
         if (gLoadFrame > 7) {
             gLoadFrame = 0;
@@ -497,7 +497,7 @@ void fn_1_8F34(void) {
     lbl_1_bss_2FCC = (DrawingSceneStruct *)item;
     addGraphicsElementToScene((DrawingSceneStruct *)item, lbl_1_data_CC8);
     if (gMode == 1 || gMode == 3) {
-        UIPos16 *pos = fn_80035F20(lbl_1_data_CC8[0].tag, 1, lbl_1_bss_2FAC, lbl_1_bss_2FAC + 2);
+        UIPos16 *pos = getUIPartFrame(lbl_1_data_CC8[0].tag, 1, lbl_1_bss_2FAC, lbl_1_bss_2FAC + 2);
 
         SCENE_REC(item, 0)->pos.x = pos->x;
         SCENE_REC(item, 0)->pos.y = pos->y;
@@ -542,7 +542,7 @@ void fn_1_8DBC(void) {
 
 // .text:0x00008CD4 size:0xE8
 void fn_1_8CD4(void) {
-    UIPos16 *pos = fn_80035F20(lbl_1_data_CC8[0].tag, 1, lbl_1_bss_2FAC, lbl_1_bss_2FAC + 2);
+    UIPos16 *pos = getUIPartFrame(lbl_1_data_CC8[0].tag, 1, lbl_1_bss_2FAC, lbl_1_bss_2FAC + 2);
 
     SCENE_REC(lbl_1_bss_2FCC, 0)->pos.x = pos->x;
     SCENE_REC(lbl_1_bss_2FCC, 0)->pos.y = pos->y;
@@ -588,7 +588,7 @@ void viewer2D_menu(void) {
             }
         } else if (buttons & INPUT_BUTTON_B) {
             gViewer2D.screen = 0;
-            unregisterObjectByID(6);
+            unregisterUIContainer(6);
             item->parent->state = 1;
         }
         break;
@@ -621,7 +621,7 @@ void viewer2D_menuControls(void) {
         }
     } else if (buttons & INPUT_BUTTON_B) {
         gViewer2D.screen = 0;
-        unregisterObjectByID(6);
+        unregisterUIContainer(6);
         item->parent->state = 1;
     }
 }
@@ -632,7 +632,7 @@ void viewer2D_movieViewer(void) {
 
     switch (gViewer2D.phase) {
     case 0:
-        if (diskReadRelated(skyPanoramaFileDescriptorDebug, 6)) {
+        if (loadUIContainer(skyPanoramaFileDescriptorDebug, 6)) {
             gViewer2D.pageDirty = 0;
             gViewer2D.prevPage = 3;
             gViewer2D.phase++;

@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## setIndicatorSlotState (2026-11-30): no improvement
+## setUIPartTextureFromElement (2026-11-30): no improvement
 baseline: 99.04% [REG:g_vs+gv]
   [sweep dc407571] decl: swap declarations `u16 texture;` / `LayoutFrameInfo info;` -> 99.04% (same)
   [sweep d6033c3e] decl: swap declarations `LayoutFrameInfo info;` / `UIRecord* record;` -> 99.04% (same)
@@ -28,9 +28,9 @@ baseline: 99.04% [REG:g_vs+gv]
   [sweep 5d90ee7a] type: L5: `int slotIndex;` int -> s32 -> 99.04% (same)
   [sweep bc7633c9] type: L5: `int slotIndex;` int -> u32 -> 99.04% (same)
   [sweep 1953028d] cast: L19: (u8*)textureContainerSlots[..] -> ((u8**)textureContainerSlots)[..] -> - (build failed)
-  [sweep ae03c2a8] invert: L13: invert if (fn_8000CEF0(textureContaine...) / else -> 99.04% (same)
+  [sweep ae03c2a8] invert: L13: invert if (getUIPartRecord(textureContaine...) / else -> 99.04% (same)
 
-## fn_8003656C (2026-11-30): 98.57% -> 98.84%
+## setUIPartColorFromElement (2026-11-30): 98.57% -> 98.84%
 baseline: 98.57% [REG:g_vs+gs+gv]
   [sweep 7fdda229] decl: swap declarations `u32 color;` / `LayoutFrameInfo info;` -> 98.57% (same)
   [sweep 75b6a813] decl: swap declarations `LayoutFrameInfo info;` / `UIRecord* record;` -> 98.57% (same)
@@ -58,7 +58,7 @@ baseline: 98.57% [REG:g_vs+gs+gv]
   [sweep 1dfed9e2] type: L5: `int slotIndex;` int -> s32 -> 98.57% (same)
   [sweep ba82edd7] type: L5: `int slotIndex;` int -> u32 -> 98.57% (same)
   [sweep 08ad9b2c] cast: L20: (u8*)textureContainerSlots[..] -> ((u8**)textureContainerSlots)[..] -> - (build failed)
-  [sweep b061ce10] invert: L14: invert if (fn_8000CEF0(layout = textur...) / else -> 98.57% (same)
+  [sweep b061ce10] invert: L14: invert if (getUIPartRecord(layout = textur...) / else -> 98.57% (same)
   kept after round 1: decl: reverse all declarations -> 98.84%
   [sweep 62e4cd9f] decl: swap declarations `void* layout;` / `u8* sub;` -> 98.84% (same)
   [sweep c37e5c4e] decl: swap declarations `u8* sub;` / `u8* part;` -> 98.84% (same)
@@ -86,14 +86,14 @@ baseline: 98.57% [REG:g_vs+gs+gv]
   [sweep fb433af9] type: L9: `u32 color;` u32 -> s32 -> 98.84% (same)
   [sweep 774c4c8a] type: L9: `u32 color;` u32 -> int -> 98.84% (same)
   [sweep 9d16ad78] cast: L20: (u8*)textureContainerSlots[..] -> ((u8**)textureContainerSlots)[..] -> - (build failed)
-  [sweep 7ff36965] invert: L14: invert if (fn_8000CEF0(layout = textur...) / else -> 98.84% (same)
+  [sweep 7ff36965] invert: L14: invert if (getUIPartRecord(layout = textur...) / else -> 98.84% (same)
 
-## fn_800362F0 (2026-11-30): 94.83% -> 100.00%
+## clearUITextureOverrides (2026-11-30): 94.83% -> 100.00%
 baseline: 94.83% [SIZE_DIFF]
   [sweep 26bff6cf] type: L1: `int i;` int -> s32 -> 100.00% (better)
   kept after round 1: type: L1: `int i;` int -> s32 -> 100.00%
 
-## fn_80036824 (2026-11-30): no improvement
+## getUIElementFrameTexture (2026-11-30): no improvement
 baseline: 98.55% [SIZE_DIFF]
   [sweep 099d3f3f] type: L1: `int slot = findTextureConta...` int -> s32 -> 98.55% (same)
   [sweep 0260c1e2] type: L1: `int slot = findTextureConta...` int -> u32 -> 92.45% (worse)
@@ -122,14 +122,14 @@ baseline: 98.55% [SIZE_DIFF]
   [sweep fc0fad2d] deinit: L1: `slot` initialiser -> assignment after the declarations -> 98.55% (same)
   [sweep 16802ebb] cast: L13: (u8*)textureContainerSlots[..] -> ((u8**)textureContainerSlots)[..] -> - (build failed)
 
-## fn_80036824 (2026-11-30): 99.45% -> 100.00%
+## getUIElementFrameTexture (2026-11-30): 99.45% -> 100.00%
 baseline: 99.45% [REG:gv]
   [sweep 6d8fdf5b] perm: order elem,rec,slot,cnt,part,partPtr,n -> 98.95% (worse)
   [sweep 5bae800b] perm: order cnt,partPtr,n,elem,slot,part,rec -> 99.23% (worse)
   [sweep ee3b9a19] perm: order slot,n,partPtr,rec,elem,part,cnt -> 100.00% (better)
   kept after round 1: perm: order slot,n,partPtr,rec,elem,part,cnt -> 100.00%
 
-## fn_8003664C (2026-11-30): 87.86% -> 88.92%
+## setUIPartTexture (2026-11-30): 87.86% -> 88.92%
 baseline: 87.86% [SIZE_DIFF]
   [sweep 0fd47fac] type: L1: `int slot = findTextureConta...` int -> s32 -> 87.86% (same)
   [sweep 5bee415f] type: L1: `int slot = findTextureConta...` int -> u32 -> 86.55% (worse)
@@ -494,7 +494,7 @@ baseline: 87.86% [SIZE_DIFF]
   [sweep 6a21d144] perm: order elem,cnt,rec,n,partPtr,slot,part -> 88.29% (worse)
   [sweep b8df8b94] perm: order partPtr,n,rec,cnt,elem,slot,part -> 88.46% (worse)
 
-## fn_8003656C (2026-11-30): no improvement
+## setUIPartColorFromElement (2026-11-30): no improvement
 baseline: 98.84% [REG:g_vs+gv]
   [sweep 900599a5] perm: order sub,info,part,slotIndex,color,element,record,layout -> 98.57% (worse)
   [sweep f1487b3a] perm: order color,part,record,info,sub,layout,element,slotIndex -> 98.84% (same)
@@ -617,7 +617,7 @@ baseline: 98.84% [REG:g_vs+gv]
   [sweep 4d4a67e7] perm: order part,record,sub,layout,info,color,slotIndex,element -> 98.84% (same)
   [sweep 9aef8b2a] perm: order info,slotIndex,color,element,layout,record,part,sub -> 98.57% (worse)
 
-## setIndicatorSlotState (2026-11-30): no improvement
+## setUIPartTextureFromElement (2026-11-30): no improvement
 baseline: 99.04% [REG:g_vs+gv]
   [sweep 1529162c] perm: order info,slotIndex,texture,sub,element,record,part -> 99.04% (same)
   [sweep 9e159b7f] perm: order sub,record,part,info,texture,element,slotIndex -> 99.04% (same)
@@ -740,7 +740,7 @@ baseline: 99.04% [REG:g_vs+gv]
   [sweep 0d17688a] perm: order record,info,part,texture,sub,slotIndex,element -> 99.04% (same)
   [sweep 3ea6cddd] perm: order part,slotIndex,record,info,texture,element,sub -> 99.04% (same)
 
-## fn_8003664C (2026-11-30): 89.39% -> 90.07%
+## setUIPartTexture (2026-11-30): 89.39% -> 90.07%
 baseline: 89.39% [REORDER/OPCODE]
   [sweep bc2d243f] perm: order rec,cnt,elem,slot,n,partPtr,part -> 89.18% (worse)
   [sweep 956bb4d1] perm: order rec,part,elem,n,partPtr,slot,cnt -> 89.35% (worse)
@@ -918,7 +918,7 @@ baseline: 89.39% [REORDER/OPCODE]
   [sweep 4e096028] perm: order partPtr,n,slot,rec,cnt,part,elem -> 89.31% (worse)
   [sweep 4fff88f1] perm: order slot,part,partPtr,n,rec,elem,cnt -> 89.60% (worse)
 
-## maybeProcessUIUpdates (2026-11-30): 97.79% -> 97.88%
+## updateAndDrawUIRecords (2026-11-30): 97.79% -> 97.88%
 baseline: 97.79% [REORDER/OPCODE]
   [sweep 7955a991] perm: order mtxTable,rec,i,j,k,held,mtxB,rgba,result,sub,baseMtx,scale,arg6,mtxA,part -> 97.88% (better)
   [sweep 7b7f4903] perm: order mtxTable,rec,i,j,k,held,baseMtx,sub,part,mtxA,scale,mtxB,result,rgba,arg6 -> 97.76% (worse)
@@ -1162,7 +1162,7 @@ baseline: 97.79% [REORDER/OPCODE]
   [sweep 45742d17] perm: order mtxTable,rec,i,j,k,held,mtxB,rgba,arg6,baseMtx,part,sub,scale,result,mtxA -> 97.88% (same)
   [sweep a782c49a] perm: order mtxTable,rec,i,j,k,held,rgba,sub,baseMtx,arg6,part,result,mtxB,scale,mtxA -> 97.88% (same)
 
-## fn_80035750 (2026-11-30): 87.84% -> 95.34%
+## registerUIContainer (2026-11-30): 87.84% -> 95.34%
 baseline: 87.84% [REORDER/OPCODE]
   [sweep 4d962a6f] perm: order slot,i -> 87.84% (same)
   [sweep 19f2e1cd] type: L1: `u8 i;` u8 -> int -> 77.33% (worse)
@@ -1175,7 +1175,7 @@ baseline: 87.84% [REORDER/OPCODE]
   [sweep 1e54aca3] type: L2: `int slot;` int -> u32 -> 95.00% (worse)
   [sweep 70075b82] decl: swap declarations `u8 i;` / `int slot;` -> 95.34% (same)
 
-## fn_80035A00 (2026-11-30): no improvement
+## unregisterTransientUIContainers (2026-11-30): no improvement
 baseline: 91.24% [REORDER/OPCODE]
   [sweep c46dd26f] perm: order slot,id -> 91.24% (same)
   [sweep 02a60a20] type: L1: `int id;` int -> s32 -> 91.24% (same)
@@ -1309,7 +1309,7 @@ baseline: 94.61% [REORDER/OPCODE]
   [sweep 7d952569] perm: order i,scene,desc,first,count,j -> 93.62% (worse)
   [sweep 16702ef4] perm: order desc,scene,i,first,j,count -> 93.62% (worse)
 
-## fn_80035F20 (2026-11-30): no improvement
+## getUIPartFrame (2026-11-30): no improvement
 baseline: 90.66% [SIZE_DIFF]
   [sweep c7e01384] perm: order elem,rec,slot,cnt,part,partPtr,n -> 90.44% (worse)
   [sweep 44ba1347] perm: order cnt,partPtr,n,elem,slot,part,rec -> 90.44% (worse)
@@ -1432,7 +1432,7 @@ baseline: 90.66% [SIZE_DIFF]
   [sweep f575ccff] perm: order partPtr,elem,n,slot,cnt,rec,part -> 90.44% (worse)
   [sweep f66ff038] perm: order n,rec,partPtr,elem,slot,part,cnt -> 90.66% (same)
 
-## diskReadRelated (2026-11-30): 92.44% -> 95.07%
+## loadUIContainer (2026-11-30): 92.44% -> 95.07%
 baseline: 92.44% [SIZE_DIFF]
   [sweep aeabafb1] perm: order loaded,slot,i -> 92.26% (worse)
   [sweep 1334f741] perm: order i,loaded,slot -> 92.44% (same)
@@ -1447,12 +1447,12 @@ baseline: 92.44% [SIZE_DIFF]
   [sweep a3c644a3] decl: reverse all declarations -> 92.26% (worse)
   [sweep e554c5a4] decl: move `u8 loaded = 0;` last -> 92.44% (same)
   [sweep f9a2dfbf] decl: move `s8 slot;` first -> 92.26% (worse)
-  [sweep d11c5010] compound: L30: diskReadState = diskReadS... + ... -> += -> 94.19% (better)
-  [sweep 008ce964] compound: L40: diskReadState = diskReadS... + ... -> += -> 92.44% (same)
+  [sweep d11c5010] compound: L30: uiContainerLoadStep = diskReadS... + ... -> += -> 94.19% (better)
+  [sweep 008ce964] compound: L40: uiContainerLoadStep = diskReadS... + ... -> += -> 92.44% (same)
   [sweep da0f9a11] deinit: L1: `loaded` initialiser -> assignment after the declarations -> 92.44% (same)
   [sweep 040f7752] loop: L15: for (i = 0; i < TEXTURE_SLO...; ...) -> while -> 92.44% (same)
   [sweep e29703ea] loop: L15: for (i = 0; i < TEXTURE_SLO...; ...) -> do/while -> 93.32% (better)
-  kept after round 1: compound: L30: diskReadState = diskReadS... + ... -> += -> 94.19%
+  kept after round 1: compound: L30: uiContainerLoadStep = diskReadS... + ... -> += -> 94.19%
   [sweep 5ec5e249] perm: order loaded,slot,i -> 94.02% (worse)
   [sweep 5875b89c] perm: order i,loaded,slot -> 94.19% (same)
   [sweep 8303a972] perm: order i,slot,loaded -> 94.19% (same)
@@ -1466,8 +1466,8 @@ baseline: 92.44% [SIZE_DIFF]
   [sweep d84d4780] decl: reverse all declarations -> 94.02% (worse)
   [sweep 8303a972] decl: move `u8 loaded = 0;` last -> 94.19% (same)
   [sweep a0df1592] decl: move `s8 slot;` first -> 94.02% (worse)
-  [sweep 62d2941c] compound: L30: diskReadState += ... -> = diskReadS... + ... -> 92.44% (worse)
-  [sweep eb3a5139] compound: L40: diskReadState = diskReadS... + ... -> += -> 94.19% (same)
+  [sweep 62d2941c] compound: L30: uiContainerLoadStep += ... -> = diskReadS... + ... -> 92.44% (worse)
+  [sweep eb3a5139] compound: L40: uiContainerLoadStep = diskReadS... + ... -> += -> 94.19% (same)
   [sweep 11c81812] deinit: L1: `loaded` initialiser -> assignment after the declarations -> 94.19% (same)
   [sweep 563a8382] loop: L15: for (i = 0; i < TEXTURE_SLO...; ...) -> while -> 94.19% (same)
   [sweep 24eb74c5] loop: L15: for (i = 0; i < TEXTURE_SLO...; ...) -> do/while -> 95.07% (better)
@@ -1485,7 +1485,7 @@ baseline: 92.44% [SIZE_DIFF]
   [sweep cbf732ee] decl: reverse all declarations -> 94.89% (worse)
   [sweep 02138abd] decl: move `u8 loaded = 0;` last -> 95.07% (same)
   [sweep 25364f6a] decl: move `s8 slot;` first -> 94.89% (worse)
-  [sweep 05bf04a7] compound: L42: diskReadState = diskReadS... + ... -> += -> 95.07% (same)
+  [sweep 05bf04a7] compound: L42: uiContainerLoadStep = diskReadS... + ... -> += -> 95.07% (same)
   [sweep 9bdaaa03] deinit: L1: `loaded` initialiser -> assignment after the declarations -> 95.07% (same)
 
 ## allocateGraphicsSlot (2026-11-30): no improvement
@@ -1511,7 +1511,7 @@ baseline: 85.43% [SIZE_DIFF]
   [sweep 6aa3738b] decl: move `UIRecord* rec;` last -> 85.43% (same)
   [sweep acea6d23] decl: move `s32 slot;` first -> 85.28% (worse)
 
-## fn_80035F20 (2026-12-01): no improvement
+## getUIPartFrame (2026-12-01): no improvement
 baseline: 98.31% [REG:gv]
   [sweep e865771f] perm: order elem,rec,slot,cnt,part,partPtr,n -> 98.08% (worse)
   [sweep b2d435d3] perm: order cnt,partPtr,n,elem,slot,part,rec -> 98.08% (worse)
@@ -1634,7 +1634,7 @@ baseline: 98.31% [REG:gv]
   [sweep a4069e0e] perm: order partPtr,elem,n,slot,cnt,rec,part -> 98.08% (worse)
   [sweep a99fb5fd] perm: order n,rec,partPtr,elem,slot,part,cnt -> 98.31% (same)
 
-## maybeProcessUIUpdates (2026-12-01): no improvement
+## updateAndDrawUIRecords (2026-12-01): no improvement
 baseline: 98.56% [SIZE_DIFF]
   [sweep df469cca] perm: order rec,mtxTable,k,baseMtx,j,i -> 97.32% (worse)
   [sweep 0c732928] perm: order k,baseMtx,rec,mtxTable,i,j -> 98.38% (worse)

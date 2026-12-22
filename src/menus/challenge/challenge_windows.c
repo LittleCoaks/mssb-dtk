@@ -38,7 +38,7 @@ typedef struct ChallengeClearRecords {
 extern u8 *largeMenuTable;
 extern ChallengeClearRecords *superstarFlagsPtr;
 extern ChallengeState *challengeState;
-extern SceneChangeState lbl_8037169C;
+extern SceneChangeState sceneTransition;
 BOOL fn_8006862C(u32 frames, u32 target);
 extern u8 *menuWork;
 s32 playMenuSound(int sfx);
@@ -774,7 +774,7 @@ void fn_2_37D98(void) {
         cur->state = 4;
         break;
     case 4:
-        if (lbl_8037169C.covered) {
+        if (sceneTransition.covered) {
             cur->child->_10 = 1;
             removeCurrentDrawingItem();
             cur->state = 0;

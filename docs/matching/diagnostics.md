@@ -292,7 +292,7 @@ A scheduler model can also say which kind of instruction is missing. For ui_draw
 seen: menus/menus/character_select/character_select, main/main/ui/ui_draw
 
 ### Rows of a float-to-int computation in another order than the target's → read the order of the target's conversion stack slots
-MWCC gives each `fctiwz` result and each int-to-float temporary its own stack slot when it generates the conversion, at increasing offsets. The target's slot offsets therefore give the order in which it generated the conversions, before scheduling moved them. In fn_8000E2D4 the first transform's slots ran x, y, z float-to-int, then x, y, z int-to-float, while the second's ran y, z, x: the second call's `x = expr` was forwarded to its store and the first call's was not. `oracle.trace ... 'views.ir="<line>"'` on the call's line shows the same thing for our build. That pointed at the IRO's expression propagation and its use count (registers.md).
+MWCC gives each `fctiwz` result and each int-to-float temporary its own stack slot when it generates the conversion, at increasing offsets. The target's slot offsets therefore give the order in which it generated the conversions, before scheduling moved them. In drawUIAnimDisc the first transform's slots ran x, y, z float-to-int, then x, y, z int-to-float, while the second's ran y, z, x: the second call's `x = expr` was forwarded to its store and the first call's was not. `oracle.trace ... 'views.ir="<line>"'` on the call's line shows the same thing for our build. That pointed at the IRO's expression propagation and its use count (registers.md).
 seen: main/main/ui/ui_draw
 
 ### Every statement order leaves a register swap → search emission orders in a model of the backend, then write the C

@@ -42,7 +42,7 @@
 
 
 extern u8 lbl_800EFBA4[0x10];
-extern u8 lbl_8037169C[0x1C];
+extern u8 sceneTransition[0x1C];
 extern u8 highLevelSimulationFlag[3];
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
@@ -601,7 +601,7 @@ void toyFieldGameStartMovie(void) {
     switch (g_GameLogic._125) {
     case 0:
         fn_3_E8AC8();
-        challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_OVERLAY_PLAY, 0);
+        changeSceneWithPortrait(SCENE_TRANSITION_OVERLAY_PLAY, 0);
         g_Minigame.toyField_selectedTurns = lbl_3_data_189A4[g_Minigame.toyField_inningOptions[0]];
         if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
             g_Minigame.toyField_selectedTurns = lbl_3_data_189A4[5];
@@ -645,7 +645,7 @@ void toyFieldGameStartMovie(void) {
         }
         break;
     case 6:
-        if (lbl_8037169C[0x12] != 0) {
+        if (sceneTransition[0x12] != 0) {
             if (g_GameLogic.framesInGameStatus >= 240 || camScript_isFinished() != 0) {
                 if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_B | INPUT_BUTTON_START) != 0) {
                     g_GameLogic._125 = 7;
@@ -655,7 +655,7 @@ void toyFieldGameStartMovie(void) {
         break;
     case 7:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             camScript_stop();
             fn_3_FBD58();
             g_GameLogic._125 = 8;
@@ -1243,7 +1243,7 @@ void toyFieldInningTransition(void) {
         }
         break;
     case 2:
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             camScript_stop();
             fn_3_FBD58();
             SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
@@ -1286,7 +1286,7 @@ void toyFieldStateTransitionRelated(void) {
         break;
     case 4:
         changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             g_GameLogic._125 = 10;
         }
         break;
@@ -1395,7 +1395,7 @@ void toyFieldPause(void) {
         if (g_GameLogic.framesInGameStatus_copy > 45) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             pauseControl._1D9 = 2;
             g_d_GameSettings._13 = 1;
             fn_8004CC18();
@@ -1475,7 +1475,7 @@ void toyFieldPostMenu(void) {
         if (pauseControl._12 >= 20) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             pauseControl.state = 5;
         }
         break;
@@ -1520,7 +1520,7 @@ void toyFieldPostMenu(void) {
         if (g_GameLogic.framesInGameStatus_copy > 45) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             pauseControl._1D9 = 2;
             fn_8004CC18();
             g_GameLogic.framesOfExitingToMenu = 1;

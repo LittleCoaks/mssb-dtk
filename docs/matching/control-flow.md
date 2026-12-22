@@ -52,7 +52,7 @@ The right order is not fixed. Default first helped one switch, and ascending ord
 seen: menus/menus/main_menu/main_menu, game/game/minigame/barrel_batter, game/game/minigame/bobomb_derby, main/main/effects/foot_effect, and 20 more
 
 ### Compare ladder on a state, mode or probe value → switch on that value
-The target dispatches on the value through a jump table or a binary-search compare tree. An if/else or if/else-if ladder on the same value builds a different tree. Measured: `switch (*state)` on a u8 went from 24.6% to 97.27%, `switch (diskReadState)` from 86.21% to 92.26%, and a 0/1/2 mode dispatch from nested if/else at 68.20% to 100%.
+The target dispatches on the value through a jump table or a binary-search compare tree. An if/else or if/else-if ladder on the same value builds a different tree. Measured: `switch (*state)` on a u8 went from 24.6% to 97.27%, `switch (uiContainerLoadStep)` from 86.21% to 92.26%, and a 0/1/2 mode dispatch from nested if/else at 68.20% to 100%.
 When the target has a range, write the range as stacked case labels, such as `case 1:` to `case 9:`. A switch whose case 1 falls into case 2 scored 84.61%, so use fall-through only where the target shows it.
 A two-value u8 step read as `cmpwi 1; beq case1; bge exit; cmpwi 0; bge case0; b exit` is `switch (step) { case 0: ... case 1: ... }`; an `if (step != 1) { if (step >= 2) return; ... }` ladder lost the extra `bge`/`b` pair and scored 73.55, the switch 97.4.
 Check for a documented status that requires no action. In `MovDecodeThread`, `fn_800AF1A8` can return 1 to retry. An explicit `case 1: break;` makes the first comparison test 2. Omitting the case makes it test 3.

@@ -49,7 +49,7 @@ extern struct {
     u8 _A[6];
 } menuHeaderScreens[];
 extern u8 lbl_800EFBA4[0x10];
-extern u8 lbl_8037169C[0x1C];
+extern u8 sceneTransition[0x1C];
 extern u8 lbl_2_data_20C68[];
 u8 lbl_2_bss_A169;
 u8 lbl_2_bss_A168;
@@ -63,13 +63,13 @@ extern s16 lbl_2_data_296B8[];
 
 s16 fn_2_53BC8(void *arg0);
 SND_VOICEID playMenuSound(int index);
-void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
+void overrideUIPartTexture(void *scene, s32 handle, u32 part, u32 element, s32 frame);
 u8 fn_8006C100(s16 value);
 void resetGameStadiumStateOnExit(void);
-void fn_80035B50(s32 arg0);
+void freeUIContainer(s32 arg0);
 void freeMemoryBlock(void *block);
 void relocateTextBank(void *block);
-s32 diskReadRelated(void *desc, s32 arg1);
+s32 loadUIContainer(void *desc, s32 arg1);
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 s32 fn_8006C268(s16 *stats);
 void initMenuHeaderScene(void);
@@ -223,7 +223,7 @@ static inline void stepRecWorkState(TextScene *scene, TextHandleRec *rec, BOOL i
 static inline void loadIconFromWork(TextScene *scene, TextHandleRec *rec) {
     s16 work = menuWork->_197730;
 
-    load_Icon(scene, rec->handle, 1, 0x41, work);
+    overrideUIPartTexture(scene, rec->handle, 1, 0x41, work);
 }
 
 // Upper halfword of the object's +0x5C word (the level).
@@ -371,7 +371,7 @@ void fn_2_67D48(TextScene *scene, TextHandleRec *rec) {
         break;
     case 1:
         break;
-    }    load_Icon(scene, rec->handle, 2, 0x3A, rec->unkA);
+    }    overrideUIPartTexture(scene, rec->handle, 2, 0x3A, rec->unkA);
 }
 
 // .text:0x00067B94 size:0x1B4 mapped:0x806A6C28
@@ -478,7 +478,7 @@ void fn_2_66FC8(TextScene *scene, TextHandleRec *rec) {
         rec->state = 0x26;
         break;
     case 2:
-        load_Icon(scene, rec->handle, 2, 0x3A, rec->unkA);
+        overrideUIPartTexture(scene, rec->handle, 2, 0x3A, rec->unkA);
         setRecFlag2(scene, rec);
         setRecFrame(scene, rec, 0);
         rec->state = 0x25;
@@ -499,7 +499,7 @@ void fn_2_66FC8(TextScene *scene, TextHandleRec *rec) {
                 setRecPlayMode(scene, rec, UI_PLAY_BACKWARD);
             }
         }
-        load_Icon(scene, rec->handle, 2, 0x3A, rec->unkA);
+        overrideUIPartTexture(scene, rec->handle, 2, 0x3A, rec->unkA);
         break;
     case 1:
     case 5:
@@ -530,7 +530,7 @@ void fn_2_66AEC(TextScene *scene, TextHandleRec *rec) {
         rec->state = 0x26;
         break;
     case 2:
-        load_Icon(scene, rec->handle, 1, 0x43, rec->unk10);
+        overrideUIPartTexture(scene, rec->handle, 1, 0x43, rec->unk10);
         if ((s32)lbl_2_bss_1A8240->characters[rec->unk10]._13 > 0) {
             setRecFrame(scene, rec, 0);
         } else {
@@ -734,7 +734,7 @@ void fn_2_65E50(TextScene *scene, TextHandleRec *rec) {
         rec->state = 0x26;
         break;
     case 2:
-        load_Icon(scene, rec->handle, 1, 0x43, rec->unk10);
+        overrideUIPartTexture(scene, rec->handle, 1, 0x43, rec->unk10);
         if ((s32)status->flags[recordsCharacterToCharID[rec->unk10]] == 1) {
             setRecFrame(scene, rec, 0);
         } else {
@@ -1182,7 +1182,7 @@ void fn_2_64E20(TextScene *scene, TextHandleRec *rec) {
         } else if (rec->unkA == 6 && settings->_12 <= 1) {
             frame = 7;
         }
-        load_Icon(scene, rec->handle, 1, 0x1D, frame);
+        overrideUIPartTexture(scene, rec->handle, 1, 0x1D, frame);
         setRecFlag2(scene, rec);
         if (menuWork->selectedGroup == rec->unkA) {
             setRecPlayMode(scene, rec, UI_PLAY_FORWARD);
@@ -1400,7 +1400,7 @@ void fn_2_63874(TextScene *scene, TextHandleRec *rec) {
         break;
     case 2:
         setRecFrame(scene, rec, 0);
-        load_Icon(scene, rec->handle, 1, 0x12, rec->unkA);
+        overrideUIPartTexture(scene, rec->handle, 1, 0x12, rec->unkA);
         setRecFlag2(scene, rec);
         setRecPlayMode(scene, rec, UI_PLAY_FORWARD);
         rec->state = 0x25;
@@ -1526,7 +1526,7 @@ static inline void drawRankingDigit(TextScene *scene, TextHandleRec *rec) {
             break;
         }
     }
-    load_Icon(scene, rec->handle, 1, 0x16, digit);
+    overrideUIPartTexture(scene, rec->handle, 1, 0x16, digit);
 }
 
 // .text:0x00062D18 size:0x858 mapped:0x806A1DAC
@@ -1598,9 +1598,9 @@ void fn_2_62A38(TextScene *scene, TextHandleRec *rec) {
             nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
             hundreds = (selectedScoreDetail(rec) / 100) % 10;
             value = selectedScoreDetail(rec);
-            load_Icon(scene, rec->handle, 3, 6, value % 10);
-            load_Icon(scene, rec->handle, 4, 6, (value / 10) % 10);
-            load_Icon(scene, rec->handle, 5, 6, hundreds);
+            overrideUIPartTexture(scene, rec->handle, 3, 6, value % 10);
+            overrideUIPartTexture(scene, rec->handle, 4, 6, (value / 10) % 10);
+            overrideUIPartTexture(scene, rec->handle, 5, 6, hundreds);
         } else {
             nodeHide(nodeOf(scene, rec));
         }
@@ -1827,7 +1827,7 @@ void fn_2_61D90(TextScene *scene, TextHandleRec *rec) {
     case 0x25:
         break;
     case 2:
-        load_Icon(scene, rec->handle, 1, 0x5F, rec->unkA);
+        overrideUIPartTexture(scene, rec->handle, 1, 0x5F, rec->unkA);
         nodeShow(nodeOf(scene, rec));
         nodeSetPlayMode(nodeOf(scene, rec), 1);
         rec->state = 0x25;
@@ -2029,7 +2029,7 @@ void fn_2_61468(TextScene *scene, TextHandleRec *rec) {
     case 0x25:
         break;
     case 2:
-        load_Icon(scene, rec->handle, 1, 0x43, rec->unk10);
+        overrideUIPartTexture(scene, rec->handle, 1, 0x43, rec->unk10);
         if ((s32)superstarFlagsPtr->starUnlocked[recordsCharacterToCharID[rec->unk10]] == 1) {
             nodeSetFrame(nodeOf(scene, rec), 0);
         } else {
@@ -2219,9 +2219,9 @@ static inline void drawBlanked3(TextScene *scene, TextHandleRec *rec, s32 value,
     if (value < 10) {
         tens = NUMBER_BLANK_FRAME;
     }
-    load_Icon(scene, rec->handle, 1, element, ones);
-    load_Icon(scene, rec->handle, 2, element, tens);
-    load_Icon(scene, rec->handle, 3, element, hundreds);
+    overrideUIPartTexture(scene, rec->handle, 1, element, ones);
+    overrideUIPartTexture(scene, rec->handle, 2, element, tens);
+    overrideUIPartTexture(scene, rec->handle, 3, element, hundreds);
 }
 
 static inline void drawBlanked4(TextScene *scene, TextHandleRec *rec, s32 value, u32 element) {
@@ -2244,10 +2244,10 @@ static inline void drawBlanked4(TextScene *scene, TextHandleRec *rec, s32 value,
     if (value < 10) {
         tens = NUMBER_BLANK_FRAME;
     }
-    load_Icon(scene, rec->handle, 1, element, ones);
-    load_Icon(scene, rec->handle, 2, element, tens);
-    load_Icon(scene, rec->handle, 3, element, hundreds);
-    load_Icon(scene, rec->handle, 4, element, thousands);
+    overrideUIPartTexture(scene, rec->handle, 1, element, ones);
+    overrideUIPartTexture(scene, rec->handle, 2, element, tens);
+    overrideUIPartTexture(scene, rec->handle, 3, element, hundreds);
+    overrideUIPartTexture(scene, rec->handle, 4, element, thousands);
 }
 
 // .text:0x00060DF4 size:0x188 mapped:0x8069FE88
@@ -2570,10 +2570,10 @@ void fn_2_5F458(TextScene *scene, TextHandleRec *rec) {
                 } else if (value < 10000) {
                     nodeSetElement(nodeOf(scene, rec), 0x76);
                 }
-                load_Icon(scene, rec->handle, 1, 6, value % 10);
-                load_Icon(scene, rec->handle, 2, 6, (value / 10) % 10);
-                load_Icon(scene, rec->handle, 3, 6, (value / 100) % 10);
-                load_Icon(scene, rec->handle, 4, 6, (value / 1000) % 10);
+                overrideUIPartTexture(scene, rec->handle, 1, 6, value % 10);
+                overrideUIPartTexture(scene, rec->handle, 2, 6, (value / 10) % 10);
+                overrideUIPartTexture(scene, rec->handle, 3, 6, (value / 100) % 10);
+                overrideUIPartTexture(scene, rec->handle, 4, 6, (value / 1000) % 10);
                 break;
             case 2:
                 if (value < 10) {
@@ -2581,8 +2581,8 @@ void fn_2_5F458(TextScene *scene, TextHandleRec *rec) {
                 } else if (value < 100) {
                     nodeSetElement(nodeOf(scene, rec), 0x7C);
                 }
-                load_Icon(scene, rec->handle, 1, 6, value % 10);
-                load_Icon(scene, rec->handle, 2, 6, (value / 10) % 10);
+                overrideUIPartTexture(scene, rec->handle, 1, 6, value % 10);
+                overrideUIPartTexture(scene, rec->handle, 2, 6, (value / 10) % 10);
                 break;
             case 3:
                 nodeSetElement(nodeOf(scene, rec), 0x7B);
@@ -2600,9 +2600,9 @@ void fn_2_5F458(TextScene *scene, TextHandleRec *rec) {
                 } else if (value < 1000) {
                     nodeSetElement(nodeOf(scene, rec), 0x7E);
                 }
-                load_Icon(scene, rec->handle, 1, 6, value % 10);
-                load_Icon(scene, rec->handle, 2, 6, (value / 10) % 10);
-                load_Icon(scene, rec->handle, 3, 6, (value / 100) % 10);
+                overrideUIPartTexture(scene, rec->handle, 1, 6, value % 10);
+                overrideUIPartTexture(scene, rec->handle, 2, 6, (value / 10) % 10);
+                overrideUIPartTexture(scene, rec->handle, 3, 6, (value / 100) % 10);
                 break;
             }
         }
@@ -2634,7 +2634,7 @@ void fn_2_5F2A8(TextScene *scene, TextHandleRec *rec) {
         hideRecord(scene, rec);
         break;
     case 2:
-        load_Icon(scene, rec->handle, 1, 0x71, menuWork->character._12);
+        overrideUIPartTexture(scene, rec->handle, 1, 0x71, menuWork->character._12);
         showRecord(scene, rec);
         break;
     case 1:
@@ -2663,8 +2663,8 @@ void fn_2_5F08C(TextScene *scene, TextHandleRec *rec) {
         break;
     case 2: {
         s32 value = menuWork->character._13;
-        load_Icon(scene, rec->handle, 1, 6, value % 10);
-        load_Icon(scene, rec->handle, 2, 6, (value / 10) % 10);
+        overrideUIPartTexture(scene, rec->handle, 1, 6, value % 10);
+        overrideUIPartTexture(scene, rec->handle, 2, 6, (value / 10) % 10);
         showRecord(scene, rec);
         break;
     }
@@ -2722,7 +2722,7 @@ void fn_2_5EE34(void) {
     menuWork->_1972BC = 1;
     menuWork->_1972C0 = 1;
     resetGameStadiumStateOnExit();
-    fn_80035B50(10);
+    freeUIContainer(10);
     if (screenTextArray.textBanks[TEXT_BANK_RECORDS] != NULL) {
         freeMemoryBlock(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
         screenTextArray.textBanks[TEXT_BANK_RECORDS] = NULL;
@@ -2747,7 +2747,7 @@ void records_loadTextTask(void) {
         }
         break;
     case 2:
-        if (diskReadRelated(menuBarsFileDescriptorRecordsScreen, 10) != 0) {
+        if (loadUIContainer(menuBarsFileDescriptorRecordsScreen, 10) != 0) {
             ITEM_STATE(item) = 3;
         }
         break;
@@ -3018,7 +3018,7 @@ void recordsScreen(void) {
         break;
 
     case 6:
-        if (lbl_8037169C[0x12] != 0) {
+        if (sceneTransition[0x12] != 0) {
             menuControlVariables->currentState = 7;
         }
         break;
@@ -3036,7 +3036,7 @@ void recordsScreen(void) {
         menuWork->_1972BC = 1;
         menuWork->_1972C0 = 1;
         resetGameStadiumStateOnExit();
-        fn_80035B50(10);
+        freeUIContainer(10);
         if (screenTextArray.textBanks[TEXT_BANK_RECORDS] != NULL) {
             freeMemoryBlock(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
             screenTextArray.textBanks[TEXT_BANK_RECORDS] = NULL;
@@ -3142,7 +3142,7 @@ void fn_2_5DC5C(void) {
         break;
 
     case 8:
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             WCH(0x32) = 9;
         }
         break;

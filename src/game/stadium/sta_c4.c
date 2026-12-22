@@ -242,7 +242,7 @@ extern u8 lbl_3_data_10F88[];
 extern u8 lbl_3_data_11008[];
 extern GardenCrowdSeat lbl_3_data_110A8[32];
 extern GardenCrowdSeat lbl_3_data_11138[16];
-extern void fn_80035750(void* a, void* b, int c);
+extern void registerUIContainer(void* a, void* b, int c);
 extern void setParticleQuadSize(f32 w, f32 h);
 extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
 extern void captureFullFrame(void);
@@ -555,7 +555,7 @@ void loadPeachGarden(void** files) {
     ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, 17 * sizeof(u32));
     processStadiumFileObjects(gardenFileTypes, sizeof(gardenFileTypes), (u8*)files, ids);
     sprayTexture = (u32)files[0];
-    fn_80035750(files[ids[16]], files[ids[15]], 5);
+    registerUIContainer(files[ids[16]], files[ids[15]], 5);
     hitFxScene = (GardenHitFxScene*)insertSceneTask(fn_3_F8E20, 2);
     addGraphicsElementToScene((DrawingSceneStruct*)hitFxScene, peachGardenRecords);
 

@@ -780,10 +780,10 @@ void pauseMenuSelection(void) {
             g_TeamManagement.teamConfirmed[0] = 0;
             stopMenuMusic();
             maybeLoadsGameSoundFiles();
-            unregisterObjectByID(0xF);
-            unregisterObjectByID(0x12);
-            unregisterObjectByID(0x9);
-            unregisterObjectByID(0x6);
+            unregisterUIContainer(0xF);
+            unregisterUIContainer(0x12);
+            unregisterUIContainer(0x9);
+            unregisterUIContainer(0x6);
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
             g_TeamManagement.loadMatchRelInd = 0;

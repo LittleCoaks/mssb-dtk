@@ -107,12 +107,12 @@ void initBootSequence(void);
 void popSoundGroupChecked(void);
 void freeAudioFile(s32 arg);
 void freeAlignedMemoryBlock(void* arg);
-extern u8 lbl_8037169C[];
+extern u8 sceneTransition[];
 extern u8 lbl_800EFBA4[];
 void* allocateAlignedMemoryBlock(s32 align, s32 size);
 void* ARAMTransfer(void* file, s32 arg1, s32 arg2, s32 arg3);
 void requestAudioGroupLoad(void* arg);
-void fn_80035750(void* buffer, void* textures, s32 id);
+void registerUIContainer(void* buffer, void* textures, s32 id);
 void convertTextureHeader(void* tex);
 void fn_8006B78C(void);
 void fn_8006BB60(void);
@@ -159,7 +159,7 @@ typedef struct BootFadeRecord {
     } while (0)
 
 BOOL loadTitleScreenTextures(void) {
-    if (diskReadRelated(&titleScreenTexturesFileDescriptor, 0x16)) {
+    if (loadUIContainer(&titleScreenTexturesFileDescriptor, 0x16)) {
         lbl_803CBD30 = insertSceneTask(fn_80069B08, currentDrawingItem->priority);
         addGraphicsElementToScene(lbl_803CBD30, lbl_80109378);
         lbl_80366158[0x2A] = 0;
@@ -516,7 +516,7 @@ void fn_8006B230(void) {
             BOOT_REC(2)->flags |= UI_FLAG_VISIBLE;
             BOOT_REC(1)->playMode = 0;
             BOOT_REC(2)->playMode = 0;
-        } else if (lbl_8037169C[0x12] != 0) {
+        } else if (sceneTransition[0x12] != 0) {
             BOOT_REC(1)->playMode = 1;
             BOOT_REC(2)->playMode = 1;
             parent[0x3C] = 8;
@@ -576,7 +576,7 @@ void fn_8006B230(void) {
                 popSoundGroupChecked();
                 freeAudioFile(0x2F);
                 freeAlignedMemoryBlock(*(void**)(parent + 0x14));
-                unregisterObjectByID(0x16);
+                unregisterUIContainer(0x16);
                 freeAlignedMemoryBlock(*(void**)(parent + 0x28));
                 freeAlignedMemoryBlock(*(void**)(parent + 0x18));
                 parent[0x3B] = 2;
@@ -590,7 +590,7 @@ void fn_8006B230(void) {
                 popSoundGroupChecked();
                 freeAudioFile(0x25);
                 freeAlignedMemoryBlock(*(void**)(parent + 0x14));
-                unregisterObjectByID(0x16);
+                unregisterUIContainer(0x16);
                 freeAlignedMemoryBlock(*(void**)(parent + 0x28));
                 freeAlignedMemoryBlock(*(void**)(parent + 0x18));
                 parent[0x3B] = 3;
@@ -762,7 +762,7 @@ void fn_8006BE00(void) {
 
     switch (*(s16*)(it + 0x34)) {
     case 0:
-        if ((it[0x3A] = lbl_8037169C[0x13]) != 0) {
+        if ((it[0x3A] = sceneTransition[0x13]) != 0) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
         }
         GXSetCopyClear(lbl_803CB8DC, 0xFFFFFF);
@@ -777,7 +777,7 @@ void fn_8006BE00(void) {
             *(u32*)p = *(u32*)p + (u32)p;
             p = *(u8**)(it + 0x28);
             *(u32*)(p + 4) = *(u32*)(p + 4) + (u32)p;
-            fn_80035750(*(void**)(*(u8**)(it + 0x28) + 4), *(void**)*(u8**)(it + 0x28), 0x16);
+            registerUIContainer(*(void**)(*(u8**)(it + 0x28) + 4), *(void**)*(u8**)(it + 0x28), 0x16);
             *(void**)(it + 0x14) = allocateAlignedMemoryBlock(0x20, bootScreensFileDescriptor._4 & 0x0FFFFFFF);
             ARAMTransfer(&bootScreensFileDescriptor, *(s32*)(it + 0x14), 0, 0);
             *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
@@ -788,7 +788,7 @@ void fn_8006BE00(void) {
             *(u16*)(it + 0x36) = *(u16*)(it + 0x36) - 1;
             break;
         }
-        if (it[0x3A] != 0 && lbl_8037169C[0x12] == 0) {
+        if (it[0x3A] != 0 && sceneTransition[0x12] == 0) {
             break;
         }
         if (lbl_803C6CF8.cancel.bytes[1] != 1) {

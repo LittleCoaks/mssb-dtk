@@ -50,7 +50,7 @@ void outsIndicator_init(void) {
         if (outs >= i + 1) {
             state = 2;
         }
-        setIndicatorSlotState((DrawingSceneStruct*)scene, i + 1, i + 1, 0x107, state);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, i + 1, i + 1, 0x107, state);
     }
     scene->shownOuts = outs;
 
@@ -87,7 +87,7 @@ void outsIndicator_update(void) {
                 if (total >= i + 1) {
                     state = 2;
                 }
-                setIndicatorSlotState(cur, i + 1, i + 1, 0x107, state);
+                setUIPartTextureFromElement(cur, i + 1, i + 1, 0x107, state);
             }
         }
         *(u16 *)((u8 *)cur + 0x1C) = total;
@@ -109,7 +109,7 @@ void outsIndicator_setLamps(DrawingSceneStruct *node) {
             if (total >= i + 1) {
                 state = 2;
             }
-            setIndicatorSlotState(node, i + 1, i + 1, 0x107, state);
+            setUIPartTextureFromElement(node, i + 1, i + 1, 0x107, state);
         }
     }
     *(u16 *)((u8 *)node + 0x1C) = total;

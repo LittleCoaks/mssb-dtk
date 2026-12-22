@@ -91,7 +91,7 @@ extern CamAux* lbl_3_common_bss_1323C;
 #define ANIM_OBJ(i) ((CamActor*)hugeAnimStruct.objects[i])
 extern u8 animRelated[0x124];
 extern u8 lbl_80366158[0x30];
-extern SceneChangeState lbl_8037169C;
+extern SceneChangeState sceneTransition;
 
 
 // Camera data tables, .data 0x1C0A8-0x21010 (address order). Jump tables for the
@@ -3701,7 +3701,7 @@ BOOL fn_3_FDB30(void) {
             ctx->_0000 += 1;
             continue;
         case 96:
-            if (lbl_8037169C.covered != 0) {
+            if (sceneTransition.covered != 0) {
                 ctx->_0000 += 1;
             }
             break;

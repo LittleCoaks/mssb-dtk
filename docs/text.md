@@ -120,7 +120,7 @@ Opcodes the scripts use. Words counts the opcode.
 
 The header also defines the opcodes the interpreter handles but no script uses (compose buffers, `MSG_APPEND_NUMBER`, portrait show and hide, arrows), and the internal wait opcodes. `0x0A` and `0x31` are not handled: the interpreter would stop on them.
 
-The `portrait` operand of `MSG_OPEN_WINDOWS` and `MSG_SHOW_PORTRAIT` goes to `load_Icon(..., 0x54, id)`. Window 1's portrait is always `challengeState->captain` through the same call, so ids 0-5 are `CHALLENGE_CAPTAIN` values and the scripts write them that way. Ids 6-9 are other characters, not yet identified. `MSG_NO_PORTRAIT` (10) shows none.
+The `portrait` operand of `MSG_OPEN_WINDOWS` and `MSG_SHOW_PORTRAIT` goes to `overrideUIPartTexture(..., 0x54, id)`. Window 1's portrait is always `challengeState->captain` through the same call, so ids 0-5 are `CHALLENGE_CAPTAIN` values and the scripts write them that way. Ids 6-9 are other characters, not yet identified. `MSG_NO_PORTRAIT` (10) shows none.
 
 ## Challenge scripts
 
@@ -159,9 +159,9 @@ The same engine as the Challenge dialogue: a `ScreenText` block pointed at a ban
 
 ### Texture text
 
-Most fixed words in the menus are pictures: textures in the menu containers, drawn by UI records (`menuGraphicsStructures`, `include/main/ui/File_0x80034e20.h`). A record's frame, or a part texture set with `load_Icon`, picks which picture it shows. The decomp can name the layout element and frame, but the words exist only as pixels, so there is nothing to decode into source. Examples:
+Most fixed words in the menus are pictures: textures in the menu containers, drawn by UI records (`menuGraphicsStructures`, `include/main/ui/File_0x80034e20.h`). A record's frame, or a part texture set with `overrideUIPartTexture`, picks which picture it shows. The decomp can name the layout element and frame, but the words exist only as pixels, so there is nothing to decode into source. Examples:
 
-- **The header's title plate.** Record 5 of the menu header is layout element `0xF0`. `load_Icon(node, 5, 1, 0xEF, titleFrame)` gives it the texture at frame `titleFrame` of element `0xEF`, so each screen's title is a picture chosen by `MenuScreenInfo.titleFrame`. ProjectRio-Modding's `docs/menu_scenes.md` found the same element (240) as the Options screen's title text.
+- **The header's title plate.** Record 5 of the menu header is layout element `0xF0`. `overrideUIPartTexture(node, 5, 1, 0xEF, titleFrame)` gives it the texture at frame `titleFrame` of element `0xEF`, so each screen's title is a picture chosen by `MenuScreenInfo.titleFrame`. ProjectRio-Modding's `docs/menu_scenes.md` found the same element (240) as the Options screen's title text.
 - **Main menu buttons.** Each label is a 156x21 texture (ProjectRio-Modding `docs/menu_scenes.md`).
 - **Help and options pages.** `ASSET_TEX_HELP_TEXT_PAGES` and `ASSET_TEX_OPTIONS_SCREEN_TEXT` are texture files, loaded by the character, captain and stadium select units.
 - **Minigame help pages.** HUD record 4's frame comes from `minigameHelpPageIDs` (`minigame_hud.c`).

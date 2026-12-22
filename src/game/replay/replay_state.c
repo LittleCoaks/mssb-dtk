@@ -24,7 +24,7 @@ u8 lbl_3_common_bss_32220[0x10];
 u8 g_RunnerAnimSlots[0x80];
 u8 g_UnkAnimation_31EAC[0x2F4];
 u8 g_UnkThrowing_31ACC[0x50];
-extern u8 lbl_8037169C[];
+extern u8 sceneTransition[];
 
 typedef struct {
     u8 _00[0x68];
@@ -58,7 +58,7 @@ void ReplayRelatedCopying_storeDataBeforePlay(void) {
             return;
         }
         if (stats->replayPending == 4) {
-            if (lbl_8037169C[0x13] != 0) {
+            if (sceneTransition[0x13] != 0) {
                 stats->replayPending = 0;
                 replaceGameStructs_postReplay(1);
             }

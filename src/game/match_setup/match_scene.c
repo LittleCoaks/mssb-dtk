@@ -57,7 +57,7 @@ extern void initMenuHeaderScene(void);
 extern void fn_8004D0F0(void);
 extern void messageBox_open(int, int, int, int, int);
 extern void createTeamManagementScreen_inGame(int, s8, u8);
-extern void unregisterObjectByID(int id);
+extern void unregisterUIContainer(int id);
 
 #define REC(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 #define REC_AT(scene, i, off) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i) + (off)].object)
@@ -228,7 +228,7 @@ void pauseOptionList_init(void) {
         if (g_d_GameSettings.exhibitionMatchInd == 0 && icon == 3) {
             icon = 0x12;
         }
-        load_Icon(scene, i + 3, 1, 0xCF, icon);
+        overrideUIPartTexture(scene, i + 3, 1, 0xCF, icon);
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         if (g_Practice.pauseMenuActive != 0) {
@@ -483,14 +483,14 @@ void pauseMenu_ControlsMenu(void) {
             team = g_GameLogic.teams[i];
         }
         if (i == 0) {
-            load_Icon(scene, 4, 1, 0x46, team);
+            overrideUIPartTexture(scene, 4, 1, 0x46, team);
         } else {
-            load_Icon(scene, 0x1C, 1, 0x46, team);
+            overrideUIPartTexture(scene, 0x1C, 1, 0x46, team);
         }
     }
     for (i = 0; i < 4; i++) {
-        load_Icon(scene, i + 5, 1, 0x11A, i);
-        load_Icon(scene, i + 0x1D, 1, 0x11A, i);
+        overrideUIPartTexture(scene, i + 5, 1, 0x11A, i);
+        overrideUIPartTexture(scene, i + 0x1D, 1, 0x11A, i);
     }
     for (i = 0; i < 2; i++) {
         if (i == 0) {
@@ -498,23 +498,23 @@ void pauseMenu_ControlsMenu(void) {
         } else {
             base = 0x21;
         }
-        load_Icon(scene, base, 1, 0x116, lbl_3_data_E0D0[0]);
-        load_Icon(scene, base, 2, 0x116, lbl_3_data_E0D0[1]);
+        overrideUIPartTexture(scene, base, 1, 0x116, lbl_3_data_E0D0[0]);
+        overrideUIPartTexture(scene, base, 2, 0x116, lbl_3_data_E0D0[1]);
         if (inningSetting.controlOptions[g_GameLogic.teams[i]].easyBatting) {
             REC(scene, base)->frame = 0xA0000;
         }
-        load_Icon(scene, base + 1, 1, 0x116, lbl_3_data_E0D0[2]);
-        load_Icon(scene, base + 1, 2, 0x116, lbl_3_data_E0D0[3]);
+        overrideUIPartTexture(scene, base + 1, 1, 0x116, lbl_3_data_E0D0[2]);
+        overrideUIPartTexture(scene, base + 1, 2, 0x116, lbl_3_data_E0D0[3]);
         if (inningSetting.controlOptions[g_GameLogic.teams[i]].autoFielding) {
             REC(scene, base + 1)->frame = 0xA0000;
         }
-        load_Icon(scene, base + 2, 1, 0x116, lbl_3_data_E0D0[4]);
-        load_Icon(scene, base + 2, 2, 0x116, lbl_3_data_E0D0[5]);
+        overrideUIPartTexture(scene, base + 2, 1, 0x116, lbl_3_data_E0D0[4]);
+        overrideUIPartTexture(scene, base + 2, 2, 0x116, lbl_3_data_E0D0[5]);
         if (inningSetting.controlOptions[g_GameLogic.teams[i]].autoRunning) {
             REC(scene, base + 2)->frame = 0xA0000;
         }
-        load_Icon(scene, base + 3, 1, 0x116, lbl_3_data_E0D0[7]);
-        load_Icon(scene, base + 3, 2, 0x116, lbl_3_data_E0D0[6]);
+        overrideUIPartTexture(scene, base + 3, 1, 0x116, lbl_3_data_E0D0[7]);
+        overrideUIPartTexture(scene, base + 3, 2, 0x116, lbl_3_data_E0D0[6]);
         if (!inningSetting.controlOptions[g_GameLogic.teams[i]].dropSpot) {
             REC(scene, base + 3)->frame = 0xA0000;
         }
@@ -754,38 +754,38 @@ void unregisterMatchHudObjects(void) {
     animRelated[0x96] = 1;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO) {
         endDemo();
-        unregisterObjectByID(0x16);
+        unregisterUIContainer(0x16);
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_EXHIBITION_GAME ||
         g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE ||
         g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO) {
-        unregisterObjectByID(0x10);
-        unregisterObjectByID(0xF);
+        unregisterUIContainer(0x10);
+        unregisterUIContainer(0xF);
     }
-    unregisterObjectByID(2);
-    unregisterObjectByID(5);
-    unregisterObjectByID(4);
+    unregisterUIContainer(2);
+    unregisterUIContainer(5);
+    unregisterUIContainer(4);
     if (g_d_GameSettings.minigamesEnabled) {
-        unregisterObjectByID(0x14);
+        unregisterUIContainer(0x14);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            unregisterObjectByID(0xE);
+            unregisterUIContainer(0xE);
         }
-        unregisterObjectByID(3);
-        unregisterObjectByID(9);
-        unregisterObjectByID(0xD);
-        unregisterObjectByID(0x11);
+        unregisterUIContainer(3);
+        unregisterUIContainer(9);
+        unregisterUIContainer(0xD);
+        unregisterUIContainer(0x11);
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        unregisterObjectByID(0xB);
-        unregisterObjectByID(9);
+        unregisterUIContainer(0xB);
+        unregisterUIContainer(9);
     }
     if (animRelated[0xD1] != 0) {
-        unregisterObjectByID(0xC);
+        unregisterUIContainer(0xC);
     }
 }
 
 // .text:0x000972A0 size:0x28 mapped:0x806D6334
 void setHudRecordSlotState(DrawingSceneStruct* node, int slot, int handle, int state) {
-    setIndicatorSlotState(node, slot, handle, 0x28, state);
+    setUIPartTextureFromElement(node, slot, handle, 0x28, state);
 }
 
 // .text:0x00097144 size:0x15C mapped:0x806D61D8

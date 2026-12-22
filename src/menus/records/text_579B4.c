@@ -15,7 +15,7 @@
 s16 fn_2_53BC8(void *arg0);
 void fn_2_1FF10(s32 arg0);
 void fn_2_1FFC4(s32 arg0);
-void fn_80036134(void *scene, s32 a, s32 b, s32 c);
+void moveUIRecordToPart(void *scene, s32 a, s32 b, s32 c);
 void fn_8006C2B4(void *dst, void *src);
 
 extern s16 lbl_2_data_1FD84[];
@@ -1883,7 +1883,7 @@ void fn_2_57BF8(TextScene *scene, TextHandleRec *rec) {
     case 2:
         nodeShow(nodeOf(scene, rec));
         nodeSetFrame(nodeOf(scene, rec), 0);
-        fn_80036134(scene, 0x1E, rec->unkA, rec->unkA + 5);
+        moveUIRecordToPart(scene, 0x1E, rec->unkA, rec->unkA + 5);
         nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
         rec->state = 3;
         break;

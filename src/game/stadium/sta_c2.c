@@ -248,7 +248,7 @@ static u8 palaceFileTypes[26] = {
 f32 lbl_3_data_188E0 = 0.1f;
 
 extern UIRecordDescriptor warioPalaceRecords[];
-extern void fn_80035750(void* a, void* b, int c);
+extern void registerUIContainer(void* a, void* b, int c);
 
 typedef struct _PalaceSandObj {
     /*0x00*/ u8 _00[0xA0];
@@ -494,7 +494,7 @@ void loadWarioPalace(void** files) {
             actorRelated(effect, 0, 0);
         }
     }
-    fn_80035750(files[ids[25]], files[ids[24]], 5);
+    registerUIContainer(files[ids[25]], files[ids[24]], 5);
     palaceGfxScene = (PalaceGfxScene*)insertSceneTask(fn_3_CE954, 2);
     addGraphicsElementToScene((DrawingSceneStruct*)palaceGfxScene, warioPalaceRecords);
     fn_3_D511C();
@@ -3174,7 +3174,7 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
         actRelated(files[ids[15]], &lbl_3_bss_A764[0]);
         actorRelated(&lbl_3_bss_A764[0], 0, 1);
     }
-    fn_80035750(files[ids[25]], files[ids[24]], 5);
+    registerUIContainer(files[ids[25]], files[ids[24]], 5);
     palaceGfxScene = (PalaceGfxScene*)insertSceneTask(fn_3_CE954, 2);
     addGraphicsElementToScene((DrawingSceneStruct*)palaceGfxScene, warioPalaceRecords);
     fn_3_D511C();

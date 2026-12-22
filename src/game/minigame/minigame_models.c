@@ -224,7 +224,7 @@ static u8 lbl_3_bss_B6C0[0x40];
 static f32 machineRecoil;
 static u32 lbl_3_bss_B6B8;
 
-extern void fn_80035B50(int arg);
+extern void freeUIContainer(int arg);
 extern void fn_3_5E60(void);
 extern void fn_80018B38(void);
 extern void soundBank_unloadStadium(void);
@@ -459,13 +459,13 @@ void mm_CleanupResources(void) {
     resetParticleSystem();
     updateAndDrawParticles();
     initParticleSystem();
-    fn_80035B50(0xD);
+    freeUIContainer(0xD);
     cleanupMinigameResources();
     fn_3_5E60();
     fn_80018B38();
     soundBank_unloadStadium();
     soundBank_unloadMinigame();
-    fn_80035B50(0x11);
+    freeUIContainer(0x11);
 }
 
 // .text:0x0011CD00 size:0x204 mapped:0x8075BD94

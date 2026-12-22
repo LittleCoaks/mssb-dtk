@@ -186,9 +186,9 @@ void css_initOverlay(void) {
 
     addGraphicsElementToScene((DrawingSceneStruct *)scene, cssOverlayLayout);
     for (i = 0; i < 4; i++) {
-        load_Icon(scene, i + 7, 1, 0x32, 3 - i);
+        overrideUIPartTexture(scene, i + 7, 1, 0x32, 3 - i);
     }
-    load_Icon(scene, 2, 1, 0x35, 0);
+    overrideUIPartTexture(scene, 2, 1, 0x35, 0);
     currentDrawingItem->func = css_updateOverlay;
 }
 

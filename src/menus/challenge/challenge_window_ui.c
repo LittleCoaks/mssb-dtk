@@ -4,8 +4,8 @@
 #include "main/ui/File_0x80034e20.h"
 
 s16 fn_2_53BC8(void *arg0);
-void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
-void fn_80036134(void *scene, s32 a, s32 b, s32 c);
+void overrideUIPartTexture(void *scene, s32 handle, u32 part, u32 element, s32 frame);
+void moveUIRecordToPart(void *scene, s32 a, s32 b, s32 c);
 
 extern u8 *menuWork;
 extern ChallengeState *challengeState;
@@ -294,10 +294,10 @@ void fn_2_36750(TextScene *scene, TextHandleRec *rec) {
     case 2:
         if (rec->unkA == 0) {
             if (workS16(0x72AA) != 0xA) {
-                load_Icon(scene, rec->handle, 1, 0x54, workS16(0x72AA));
+                overrideUIPartTexture(scene, rec->handle, 1, 0x54, workS16(0x72AA));
             }
         } else {
-            load_Icon(scene, rec->handle, 1, 0x54, challengeState->captain);
+            overrideUIPartTexture(scene, rec->handle, 1, 0x54, challengeState->captain);
         }
         nodeShow(nodeOf(scene, rec));
         nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
@@ -341,11 +341,11 @@ void fn_2_36590(TextScene *scene, TextHandleRec *rec) {
     case 2:
         nodeShow(nodeOf(scene, rec));
         nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        fn_80036134(scene, 0x12, workS16(0x72B0), rec->handle);
+        moveUIRecordToPart(scene, 0x12, workS16(0x72B0), rec->handle);
         rec->state = 0x25;
         break;
     case 0x25:
-        fn_80036134(scene, 0x12, workS16(0x72B0), rec->handle);
+        moveUIRecordToPart(scene, 0x12, workS16(0x72B0), rec->handle);
         break;
     case 5:
         nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
@@ -371,11 +371,11 @@ void fn_2_363C8(TextScene *scene, TextHandleRec *rec) {
     case 2:
         nodeShow(nodeOf(scene, rec));
         nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        fn_80036134(scene, 0x293, workS16(0x72B0) + 1, rec->handle);
+        moveUIRecordToPart(scene, 0x293, workS16(0x72B0) + 1, rec->handle);
         rec->state = 0x25;
         break;
     case 0x25:
-        fn_80036134(scene, 0x293, workS16(0x72B0) + 1, rec->handle);
+        moveUIRecordToPart(scene, 0x293, workS16(0x72B0) + 1, rec->handle);
         break;
     case 5:
         nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);

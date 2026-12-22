@@ -1180,7 +1180,7 @@ extern u16 particleQuadTexCoords[8];
 extern void loadParticleTexture(void* tex, int sub, int a, int b);
 extern void processStadiumFileObjects(u8* types, int count, u8* base, u32* out);
 extern void setEffectTexture(void* tex);
-extern void fn_80035750(void* a, void* b, int c);
+extern void registerUIContainer(void* a, void* b, int c);
 extern void ballTrail_initTextures(void* textures);
 extern void convertTextureHeader(void* tex);
 extern void LoadActorLayout(void* layout);
@@ -1201,8 +1201,8 @@ extern int sceneParticle_compareDepth(SceneSortEntry* a, SceneSortEntry* b);
 extern void selectSpriteRenderState(int a);
 extern void setCurrentSpriteProjection(camera_803c639c_s* cam, int a);
 extern SceneUiHandle graphicsRelatedArray[];
-extern void load_Icon(void* scene, int handle, u32 part, u32 element, int frame);
-extern void fn_8003656C(void* scene, int handle, u32 part, u32 element, int frame);
+extern void overrideUIPartTexture(void* scene, int handle, u32 part, u32 element, int frame);
+extern void setUIPartColorFromElement(void* scene, int handle, u32 part, u32 element, int frame);
 extern SceneAnimModel* getAnimObjectActor(SceneActor* actor);
 extern void spline3D_resample(Vec* out, Vec* points, int count, int outCount);
 
@@ -1545,7 +1545,7 @@ void maybeHudRelated(void) {
         processStadiumFileObjects(lbl_3_data_11378, 6, (u8*)g_SceneEffects.hudModel, out);
         g_SceneEffects.texture = *(u32*)g_SceneEffects.hudModel;
         setEffectTexture((void*)g_SceneEffects.texture);
-        fn_80035750(((void**)g_SceneEffects.hudModel)[1], ((void**)g_SceneEffects.hudModel)[2], 4);
+        registerUIContainer(((void**)g_SceneEffects.hudModel)[1], ((void**)g_SceneEffects.hudModel)[2], 4);
         hugeAnimStruct.actorTables[4] = ActorObjectInitTable(1);
         animateBallRelated(hugeAnimStruct.actorTables[4], 0, 0, ((void**)g_SceneEffects.hudModel)[out[4]], 0, 0);
         resetShadowBlobs(lbl_3_data_111A8[g_d_GameSettings.StadiumID]);
@@ -1880,10 +1880,10 @@ void contactWord_update(void) {
             pos.x *= 320.0f;
             pos.y *= 224.0f;
             for (i = 4; i < 10; i++) {
-                load_Icon(node, 8, i, 0xD, g_SceneEffects.starEffectCaptain - 1);
+                overrideUIPartTexture(node, 8, i, 0xD, g_SceneEffects.starEffectCaptain - 1);
             }
             for (i = 1; i < 5; i++) {
-                fn_8003656C(node, 6, i, 0x11, g_SceneEffects.starEffectCaptain - 1);
+                setUIPartColorFromElement(node, 6, i, 0x11, g_SceneEffects.starEffectCaptain - 1);
             }
             if (g_SceneEffects.flags & 0x10) {
                 g_SceneEffects.flags &= ~0x30;
@@ -1935,10 +1935,10 @@ void contactWord_update(void) {
             pos.x *= 320.0f;
             pos.y *= 224.0f;
             for (i = 4; i < 10; i++) {
-                load_Icon(node, 5, i, 0xD, g_SceneEffects.starEffectCaptain - 1);
+                overrideUIPartTexture(node, 5, i, 0xD, g_SceneEffects.starEffectCaptain - 1);
             }
             for (i = 1; i < 5; i++) {
-                fn_8003656C(node, 6, i, 0x11, g_SceneEffects.starEffectCaptain - 1);
+                setUIPartColorFromElement(node, 6, i, 0x11, g_SceneEffects.starEffectCaptain - 1);
             }
             UI_REC(5)->x = 320.0f;
             UI_REC(5)->y = 224.0f - pos.y;

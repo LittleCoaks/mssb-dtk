@@ -76,7 +76,7 @@ extern u16 minigameHudResultBannerElements[];
 extern s16 barrelCollisionHitboxes[54];
 extern u8 menuNumber[0x28];
 extern u16 minigameHudEventBannerElements[];
-extern void fn_800362F0(DrawingSceneStruct* node, int arg);
+extern void clearUITextureOverrides(DrawingSceneStruct* node, int arg);
 extern struct {
     u32 pointsToWin;
     u8 _04[2];
@@ -110,7 +110,7 @@ extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
 
 extern void fn_8004D0F0(void);
 extern void minigame_pointsTally(void);
-extern u8 lbl_8037169C[];
+extern u8 sceneTransition[];
 extern void initMenuHeaderScene(void);
 extern void fn_80051D00(void);
 extern void fn_80050F78(int arg0);
@@ -805,7 +805,7 @@ void minigameGraphics(void) {
         } else if (g_GameLogic.gameStatus == GAME_STATUS_0x27) {
             minigameHudGraphics0x27();
         } else if (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE) {
-            if (lbl_8037169C[0x12] != 0 && g_Minigame.startMovieHudInd == 0) {
+            if (sceneTransition[0x12] != 0 && g_Minigame.startMovieHudInd == 0) {
                 insertSceneTask(minigameHudStartMovie, 2);
             }
         }
@@ -1282,14 +1282,14 @@ void minigameHudCharSelectInit(void) {
     addGraphicsElementToScene((DrawingSceneStruct*)scene, minigameHudCharSelectRecords);
     i = 0;
     do {
-        load_Icon(scene, i + 0xD, 1, 0x1A, i);
+        overrideUIPartTexture(scene, i + 0xD, 1, 0x1A, i);
         HUD_RECORD_AT(scene, 0x32, i)->frame = i << 16;
         HUD_RECORD_AT(scene, 0x3E, i)->frame = 0x36 << 16;
         i++;
     } while (i < 4);
     i = 0;
     do {
-        load_Icon(scene, i + 0x44, 1, 0x3C, i);
+        overrideUIPartTexture(scene, i + 0x44, 1, 0x3C, i);
         i++;
     } while (i < 4);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
@@ -1379,9 +1379,9 @@ void minigameHudCharSelectUpdate(void) {
         }
         for (j = 0; j < 4; j++) {
             if (g_Minigame.selectSlotState[j] == 0) {
-                load_Icon(scene, j + 0xD, 1, 0x1A, j);
+                overrideUIPartTexture(scene, j + 0xD, 1, 0x1A, j);
             } else if (g_Minigame.selectSlotState[j] == 1) {
-                load_Icon(scene, j + 0xD, 1, 0x1A, j + 4);
+                overrideUIPartTexture(scene, j + 0xD, 1, 0x1A, j + 4);
             }
         }
         if (g_Minigame.charSelectState == 4) {
@@ -1585,7 +1585,7 @@ void minigameHudExtraOpponentInit(void) {
     HUD_RECORD(scene, 3)->anchorSub = minigameHudExtraOpponentAnchors[scene->_1E][(s8)g_Minigame.extraOpponentCursor + 4];
     i = 0;
     do {
-        load_Icon(scene, i + 4, 1, 0x32, i + 4);
+        overrideUIPartTexture(scene, i + 4, 1, 0x32, i + 4);
         if (i > g_Minigame.maxExtraOpponents || i < g_Minigame.minExtraOpponents) {
             HUD_RECORD_AT(scene, 4, i)->frame = 6 << 16;
         } else {
@@ -1593,7 +1593,7 @@ void minigameHudExtraOpponentInit(void) {
         }
         i++;
     } while (i < 4);
-    setIndicatorSlotState((DrawingSceneStruct*)scene, 2, 1, 0x35, 1);
+    setUIPartTextureFromElement((DrawingSceneStruct*)scene, 2, 1, 0x35, 1);
     scene->_18 = 0;
     scene->_1A = 0;
     scene->state = 0;
@@ -1668,9 +1668,9 @@ void minigameHudDifficultyInit(void) {
     addGraphicsElementToScene((DrawingSceneStruct*)scene, minigameHudDifficultyRecords);
     for (i = 0; i < 4; i++) {
         if (n >= i) {
-            load_Icon(scene, i + 2, 1, 0x6B, i);
+            overrideUIPartTexture(scene, i + 2, 1, 0x6B, i);
         } else {
-            load_Icon(scene, i + 2, 1, 0x6B, 4);
+            overrideUIPartTexture(scene, i + 2, 1, 0x6B, 4);
         }
     }
     scene->state = 0;
@@ -2226,10 +2226,10 @@ void minigameHudResultsScene(void) {
         if (n > 9999) {
             n = 9999;
         }
-        load_Icon(scene, 4, 4, 6, n >= 1000 ? n % 10000 / 1000 : 10);
-        load_Icon(scene, 4, 3, 6, n >= 100 ? n % 1000 / 100 : 10);
-        load_Icon(scene, 4, 2, 6, n >= 10 ? n % 100 / 10 : 10);
-        load_Icon(scene, 4, 1, 6, n % 10);
+        overrideUIPartTexture(scene, 4, 4, 6, n >= 1000 ? n % 10000 / 1000 : 10);
+        overrideUIPartTexture(scene, 4, 3, 6, n >= 100 ? n % 1000 / 100 : 10);
+        overrideUIPartTexture(scene, 4, 2, 6, n >= 10 ? n % 100 / 10 : 10);
+        overrideUIPartTexture(scene, 4, 1, 6, n % 10);
         n = in.vals[1];
         if (n > 9999) {
             n = 9999;
@@ -2243,18 +2243,18 @@ void minigameHudResultsScene(void) {
         } else {
             HUD_RECORD(scene, 5)->elementIndex = 0x79;
         }
-        load_Icon(scene, 5, 4, 6, n % 10000 / 1000);
-        load_Icon(scene, 5, 3, 6, n % 1000 / 100);
-        load_Icon(scene, 5, 2, 6, n % 100 / 10);
-        load_Icon(scene, 5, 1, 6, n % 10);
+        overrideUIPartTexture(scene, 5, 4, 6, n % 10000 / 1000);
+        overrideUIPartTexture(scene, 5, 3, 6, n % 1000 / 100);
+        overrideUIPartTexture(scene, 5, 2, 6, n % 100 / 10);
+        overrideUIPartTexture(scene, 5, 1, 6, n % 10);
         n = in.vals[2];
         if (n > 9999) {
             n = 9999;
         }
-        load_Icon(scene, 6, 4, 6, n >= 1000 ? n % 10000 / 1000 : 10);
-        load_Icon(scene, 6, 3, 6, n >= 100 ? n % 1000 / 100 : 10);
-        load_Icon(scene, 6, 2, 6, n >= 10 ? n % 100 / 10 : 10);
-        load_Icon(scene, 6, 1, 6, n % 10);
+        overrideUIPartTexture(scene, 6, 4, 6, n >= 1000 ? n % 10000 / 1000 : 10);
+        overrideUIPartTexture(scene, 6, 3, 6, n >= 100 ? n % 1000 / 100 : 10);
+        overrideUIPartTexture(scene, 6, 2, 6, n >= 10 ? n % 100 / 10 : 10);
+        overrideUIPartTexture(scene, 6, 1, 6, n % 10);
         n = in.vals[3];
         if (n > 99) {
             n = 99;
@@ -2264,15 +2264,15 @@ void minigameHudResultsScene(void) {
         } else {
             HUD_RECORD(scene, 7)->elementIndex = 0x7D;
         }
-        load_Icon(scene, 7, 2, 6, n % 100 / 10);
-        load_Icon(scene, 7, 1, 6, n % 10);
+        overrideUIPartTexture(scene, 7, 2, 6, n % 100 / 10);
+        overrideUIPartTexture(scene, 7, 1, 6, n % 10);
         n = in.vals[4];
         if (n > 999) {
             n = 999;
         }
-        load_Icon(scene, 8, 3, 6, n >= 100 ? n % 1000 / 100 : 10);
-        load_Icon(scene, 8, 2, 6, n >= 10 ? n % 100 / 10 : 10);
-        load_Icon(scene, 8, 1, 6, n % 10);
+        overrideUIPartTexture(scene, 8, 3, 6, n >= 100 ? n % 1000 / 100 : 10);
+        overrideUIPartTexture(scene, 8, 2, 6, n >= 10 ? n % 100 / 10 : 10);
+        overrideUIPartTexture(scene, 8, 1, 6, n % 10);
         n = in.vals[5];
         if (n > 999) {
             n = 999;
@@ -2284,24 +2284,24 @@ void minigameHudResultsScene(void) {
         } else {
             HUD_RECORD(scene, 9)->elementIndex = 0x80;
         }
-        load_Icon(scene, 9, 3, 6, n % 1000 / 100);
-        load_Icon(scene, 9, 2, 6, n % 100 / 10);
-        load_Icon(scene, 9, 1, 6, n % 10);
-        load_Icon(scene, 10, 1, 0x71, in.placeRank);
+        overrideUIPartTexture(scene, 9, 3, 6, n % 1000 / 100);
+        overrideUIPartTexture(scene, 9, 2, 6, n % 100 / 10);
+        overrideUIPartTexture(scene, 9, 1, 6, n % 10);
+        overrideUIPartTexture(scene, 10, 1, 0x71, in.placeRank);
         n = in.extra;
         if (n > 99) {
             n = 99;
         }
-        load_Icon(scene, 11, 2, 6, n >= 10 ? n % 100 / 10 : 10);
-        load_Icon(scene, 11, 1, 6, n % 10);
+        overrideUIPartTexture(scene, 11, 2, 6, n >= 10 ? n % 100 / 10 : 10);
+        overrideUIPartTexture(scene, 11, 1, 6, n % 10);
         n = fn_8006C268(out);
         if (n > 9999) {
             n = 9999;
         }
-        load_Icon(scene, 0x1D, 4, 0x74, n % 10000 / 1000);
-        load_Icon(scene, 0x1D, 3, 0x74, n % 1000 / 100);
-        load_Icon(scene, 0x1D, 2, 0x74, n % 100 / 10);
-        load_Icon(scene, 0x1D, 1, 0x74, n % 10);
+        overrideUIPartTexture(scene, 0x1D, 4, 0x74, n % 10000 / 1000);
+        overrideUIPartTexture(scene, 0x1D, 3, 0x74, n % 1000 / 100);
+        overrideUIPartTexture(scene, 0x1D, 2, 0x74, n % 100 / 10);
+        overrideUIPartTexture(scene, 0x1D, 1, 0x74, n % 10);
         n = fn_8006C268(out);
         if (n > 9999) {
             n = 9999;
@@ -2373,9 +2373,9 @@ void minigameHudResultsScene(void) {
         } else {
             n = 0;
         }
-        load_Icon(scene, i + 0x14, 3, 0x74, n % 1000 / 100);
-        load_Icon(scene, i + 0x14, 2, 0x74, n % 100 / 10);
-        load_Icon(scene, i + 0x14, 1, 0x74, n % 10);
+        overrideUIPartTexture(scene, i + 0x14, 3, 0x74, n % 1000 / 100);
+        overrideUIPartTexture(scene, i + 0x14, 2, 0x74, n % 100 / 10);
+        overrideUIPartTexture(scene, i + 0x14, 1, 0x74, n % 10);
     } while (++i < 8);
 }
 
@@ -2416,7 +2416,7 @@ void minigameHudHighScoreTable(void) {
                 HUD_RECORD_AT(scene, 5, i)->frame = hudHighScoreFrames[g_Minigame.GameMode_MiniGame] << 16;
             }
             HUD_RECORD_AT(scene, 0x14, i)->frame = (u32)entry[i].charID << 16;
-            load_Icon(scene, i + 0x32, 1, 0x12, i);
+            overrideUIPartTexture(scene, i + 0x32, 1, 0x12, i);
             score = entry[i].score;
             if (g_Minigame.grandPrixInd != 0) {
                 if (score > 9999) {
@@ -2425,10 +2425,10 @@ void minigameHudHighScoreTable(void) {
             } else if (score > lbl_80109410[g_Minigame.GameMode_MiniGame]) {
                 score = lbl_80109410[g_Minigame.GameMode_MiniGame];
             }
-            load_Icon(scene, 0x41 + i * 4, 1, 0x16, score % 10000 / 1000);
-            load_Icon(scene, 0x42 + i * 4, 1, 0x16, score % 1000 / 100);
-            load_Icon(scene, 0x43 + i * 4, 1, 0x16, score % 100 / 10);
-            load_Icon(scene, 0x44 + i * 4, 1, 0x16, score % 10);
+            overrideUIPartTexture(scene, 0x41 + i * 4, 1, 0x16, score % 10000 / 1000);
+            overrideUIPartTexture(scene, 0x42 + i * 4, 1, 0x16, score % 1000 / 100);
+            overrideUIPartTexture(scene, 0x43 + i * 4, 1, 0x16, score % 100 / 10);
+            overrideUIPartTexture(scene, 0x44 + i * 4, 1, 0x16, score % 10);
             if (g_Minigame.grandPrixInd != 0) {
                 HUD_RECORD_AT(scene, 0x5F, i)->frame = (u8)fn_8006C100(entry[i].score) << 16;
                 HUD_RECORD_AT(scene, 0x5A, i)->playMode = UI_PLAY_FORWARD;
@@ -2439,16 +2439,16 @@ void minigameHudHighScoreTable(void) {
                     count = 999;
                 }
                 if (count >= 100) {
-                    load_Icon(scene, i + 0x55, 5, 6, count % 1000 / 100);
+                    overrideUIPartTexture(scene, i + 0x55, 5, 6, count % 1000 / 100);
                 } else {
-                    load_Icon(scene, i + 0x55, 5, 6, 10);
+                    overrideUIPartTexture(scene, i + 0x55, 5, 6, 10);
                 }
                 if (count >= 10) {
-                    load_Icon(scene, i + 0x55, 4, 6, count % 100 / 10);
+                    overrideUIPartTexture(scene, i + 0x55, 4, 6, count % 100 / 10);
                 } else {
-                    load_Icon(scene, i + 0x55, 4, 6, 10);
+                    overrideUIPartTexture(scene, i + 0x55, 4, 6, 10);
                 }
-                load_Icon(scene, i + 0x55, 3, 6, count % 10);
+                overrideUIPartTexture(scene, i + 0x55, 3, 6, count % 10);
                 HUD_RECORD_AT(scene, 0x55, i)->playMode = UI_PLAY_FORWARD;
             }
         }
@@ -2520,97 +2520,97 @@ void minigameHudHelpInit(void) {
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
             HUD_RECORD(scene, 0x26)->elementIndex = 0xD;
             if (g_d_GameSettings.exhibitionMatchInd == 0) {
-                load_Icon(scene, 0x26, 6, 0x12, g_Minigame.soloMinigameDifficulty + 4);
+                overrideUIPartTexture(scene, 0x26, 6, 0x12, g_Minigame.soloMinigameDifficulty + 4);
             } else {
-                load_Icon(scene, 0x26, 6, 0x12, g_Minigame.soloMinigameDifficulty);
+                overrideUIPartTexture(scene, 0x26, 6, 0x12, g_Minigame.soloMinigameDifficulty);
             }
             if (n > 999) {
                 n = 999;
             }
             if (n < 100) {
-                load_Icon(scene, 0x26, 1, 0x13, 10);
+                overrideUIPartTexture(scene, 0x26, 1, 0x13, 10);
             } else {
-                load_Icon(scene, 0x26, 1, 0x13, n / 100 % 10);
+                overrideUIPartTexture(scene, 0x26, 1, 0x13, n / 100 % 10);
             }
             if (n < 10) {
-                load_Icon(scene, 0x26, 2, 0x13, 10);
+                overrideUIPartTexture(scene, 0x26, 2, 0x13, 10);
             } else {
-                load_Icon(scene, 0x26, 2, 0x13, n / 10 % 10);
+                overrideUIPartTexture(scene, 0x26, 2, 0x13, n / 10 % 10);
             }
-            load_Icon(scene, 0x26, 3, 0x13, n % 10);
+            overrideUIPartTexture(scene, 0x26, 3, 0x13, n % 10);
         } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_CHAINCHOMP_SPRINT) {
             HUD_RECORD(scene, 0x26)->elementIndex = 0xC;
             if (g_d_GameSettings.exhibitionMatchInd == 0) {
-                load_Icon(scene, 0x26, 5, 0x12, g_Minigame.soloMinigameDifficulty + 4);
+                overrideUIPartTexture(scene, 0x26, 5, 0x12, g_Minigame.soloMinigameDifficulty + 4);
             } else {
-                load_Icon(scene, 0x26, 5, 0x12, g_Minigame.soloMinigameDifficulty);
+                overrideUIPartTexture(scene, 0x26, 5, 0x12, g_Minigame.soloMinigameDifficulty);
             }
             if (n > 99) {
                 n = 99;
             }
             if (n < 10) {
-                load_Icon(scene, 0x26, 1, 0x13, 10);
+                overrideUIPartTexture(scene, 0x26, 1, 0x13, 10);
             } else {
-                load_Icon(scene, 0x26, 1, 0x13, n / 10);
+                overrideUIPartTexture(scene, 0x26, 1, 0x13, n / 10);
             }
-            load_Icon(scene, 0x26, 2, 0x13, n % 10);
+            overrideUIPartTexture(scene, 0x26, 2, 0x13, n % 10);
         } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_PIRANHA_PANIC) {
             HUD_RECORD(scene, 0x26)->elementIndex = 0xB;
             if (g_d_GameSettings.exhibitionMatchInd == 0) {
-                load_Icon(scene, 0x26, 7, 0x12, g_Minigame.soloMinigameDifficulty + 4);
+                overrideUIPartTexture(scene, 0x26, 7, 0x12, g_Minigame.soloMinigameDifficulty + 4);
             } else {
-                load_Icon(scene, 0x26, 7, 0x12, g_Minigame.soloMinigameDifficulty);
+                overrideUIPartTexture(scene, 0x26, 7, 0x12, g_Minigame.soloMinigameDifficulty);
             }
-            load_Icon(scene, 0x26, 1, 0x13, 10);
+            overrideUIPartTexture(scene, 0x26, 1, 0x13, 10);
             if (n > 999) {
                 n = 999;
             }
             if (n < 100) {
-                load_Icon(scene, 0x26, 2, 0x13, 10);
+                overrideUIPartTexture(scene, 0x26, 2, 0x13, 10);
             } else {
-                load_Icon(scene, 0x26, 2, 0x13, n / 100 % 10);
+                overrideUIPartTexture(scene, 0x26, 2, 0x13, n / 100 % 10);
             }
             if (n < 10) {
-                load_Icon(scene, 0x26, 3, 0x13, 10);
+                overrideUIPartTexture(scene, 0x26, 3, 0x13, 10);
             } else {
-                load_Icon(scene, 0x26, 3, 0x13, n / 10 % 10);
+                overrideUIPartTexture(scene, 0x26, 3, 0x13, n / 10 % 10);
             }
-            load_Icon(scene, 0x26, 4, 0x13, n % 10);
+            overrideUIPartTexture(scene, 0x26, 4, 0x13, n % 10);
         } else {
             HUD_RECORD(scene, 0x26)->elementIndex = 0xB;
             if (g_d_GameSettings.exhibitionMatchInd == 0) {
-                load_Icon(scene, 0x26, 7, 0x12, g_Minigame.soloMinigameDifficulty + 4);
+                overrideUIPartTexture(scene, 0x26, 7, 0x12, g_Minigame.soloMinigameDifficulty + 4);
             } else {
-                load_Icon(scene, 0x26, 7, 0x12, g_Minigame.soloMinigameDifficulty);
+                overrideUIPartTexture(scene, 0x26, 7, 0x12, g_Minigame.soloMinigameDifficulty);
             }
             if (n > 9999) {
                 n = 9999;
             }
             if (n < 1000) {
-                load_Icon(scene, 0x26, 1, 0x13, 10);
+                overrideUIPartTexture(scene, 0x26, 1, 0x13, 10);
             } else {
-                load_Icon(scene, 0x26, 1, 0x13, n / 1000);
+                overrideUIPartTexture(scene, 0x26, 1, 0x13, n / 1000);
             }
             if (n < 100) {
-                load_Icon(scene, 0x26, 2, 0x13, 10);
+                overrideUIPartTexture(scene, 0x26, 2, 0x13, 10);
             } else {
-                load_Icon(scene, 0x26, 2, 0x13, n / 100 % 10);
+                overrideUIPartTexture(scene, 0x26, 2, 0x13, n / 100 % 10);
             }
             if (n < 10) {
-                load_Icon(scene, 0x26, 3, 0x13, 10);
+                overrideUIPartTexture(scene, 0x26, 3, 0x13, 10);
             } else {
-                load_Icon(scene, 0x26, 3, 0x13, n / 10 % 10);
+                overrideUIPartTexture(scene, 0x26, 3, 0x13, n / 10 % 10);
             }
-            load_Icon(scene, 0x26, 4, 0x13, n % 10);
+            overrideUIPartTexture(scene, 0x26, 4, 0x13, n % 10);
         }
     } else {
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY
             || g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
             HUD_RECORD(scene, 0x26)->elementIndex = 0x11;
             if (g_d_GameSettings.exhibitionMatchInd == 0) {
-                load_Icon(scene, 0x26, 7, 0x12, g_Minigame.soloMinigameDifficulty + 4);
+                overrideUIPartTexture(scene, 0x26, 7, 0x12, g_Minigame.soloMinigameDifficulty + 4);
             } else {
-                load_Icon(scene, 0x26, 7, 0x12, g_Minigame.soloMinigameDifficulty);
+                overrideUIPartTexture(scene, 0x26, 7, 0x12, g_Minigame.soloMinigameDifficulty);
             }
             if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
                 n = bOD_challenge_nPitches_Points[g_Minigame.soloMinigameDifficulty][1];
@@ -2618,27 +2618,27 @@ void minigameHudHelpInit(void) {
                 n = bB_challengePointsRequired[g_Minigame.soloMinigameDifficulty];
             }
             if (n < 1000) {
-                load_Icon(scene, 0x26, 1, 0x13, 10);
+                overrideUIPartTexture(scene, 0x26, 1, 0x13, 10);
             } else {
-                load_Icon(scene, 0x26, 1, 0x13, n / 1000);
+                overrideUIPartTexture(scene, 0x26, 1, 0x13, n / 1000);
             }
             if (n < 100) {
-                load_Icon(scene, 0x26, 2, 0x13, 10);
+                overrideUIPartTexture(scene, 0x26, 2, 0x13, 10);
             } else {
-                load_Icon(scene, 0x26, 2, 0x13, n / 100 % 10);
+                overrideUIPartTexture(scene, 0x26, 2, 0x13, n / 100 % 10);
             }
             if (n < 10) {
-                load_Icon(scene, 0x26, 3, 0x13, 10);
+                overrideUIPartTexture(scene, 0x26, 3, 0x13, 10);
             } else {
-                load_Icon(scene, 0x26, 3, 0x13, n / 10 % 10);
+                overrideUIPartTexture(scene, 0x26, 3, 0x13, n / 10 % 10);
             }
-            load_Icon(scene, 0x26, 4, 0x13, n % 10);
+            overrideUIPartTexture(scene, 0x26, 4, 0x13, n % 10);
         } else {
             HUD_RECORD(scene, 0x26)->elementIndex = 0x10;
             if (g_d_GameSettings.exhibitionMatchInd == 0) {
-                load_Icon(scene, 0x26, 3, 0x12, g_Minigame.soloMinigameDifficulty + 4);
+                overrideUIPartTexture(scene, 0x26, 3, 0x12, g_Minigame.soloMinigameDifficulty + 4);
             } else {
-                load_Icon(scene, 0x26, 3, 0x12, g_Minigame.soloMinigameDifficulty);
+                overrideUIPartTexture(scene, 0x26, 3, 0x12, g_Minigame.soloMinigameDifficulty);
             }
         }
         HUD_RECORD(scene, 0x27)->flags &= ~UI_FLAG_VISIBLE;
@@ -2647,19 +2647,19 @@ void minigameHudHelpInit(void) {
         || g_GameLogic.gameStatus == GAME_STATUS_0x28) {
         HUD_RECORD(scene, 5)->flags &= ~UI_FLAG_VISIBLE;
     } else if (g_d_GameSettings.exhibitionMatchInd == 0) {
-        load_Icon(scene, 5, 1, minigameHudHelpGameElements[mode][3], g_Minigame.soloMinigameDifficulty + 4);
+        overrideUIPartTexture(scene, 5, 1, minigameHudHelpGameElements[mode][3], g_Minigame.soloMinigameDifficulty + 4);
     } else {
-        load_Icon(scene, 5, 1, minigameHudHelpGameElements[mode][3], g_Minigame.soloMinigameDifficulty);
+        overrideUIPartTexture(scene, 5, 1, minigameHudHelpGameElements[mode][3], g_Minigame.soloMinigameDifficulty);
     }
     HUD_RECORD(scene, 3)->elementIndex = minigameHudHelpGameElements[mode][0];
     HUD_RECORD(scene, 4)->elementIndex = minigameHudHelpGameElements[mode][1];
     HUD_RECORD(scene, 5)->elementIndex = minigameHudHelpGameElements[mode][2];
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_GameLogic.gameStatus != GAME_STATUS_PAUSED) {
-        load_Icon(scene, 0x20, 1, 0x116, 0xF);
-        load_Icon(scene, 0x21, 1, 0x116, 0x10);
-        load_Icon(scene, 0x22, 1, 0x116, 0x11);
-        load_Icon(scene, 0x23, 1, 0x116, 0x12);
-        load_Icon(scene, 0x24, 1, 0x116, 0x13);
+        overrideUIPartTexture(scene, 0x20, 1, 0x116, 0xF);
+        overrideUIPartTexture(scene, 0x21, 1, 0x116, 0x10);
+        overrideUIPartTexture(scene, 0x22, 1, 0x116, 0x11);
+        overrideUIPartTexture(scene, 0x23, 1, 0x116, 0x12);
+        overrideUIPartTexture(scene, 0x24, 1, 0x116, 0x13);
         HUD_RECORD_AT(scene, 0x20, g_Minigame.toyField_inningOptions[0])->elementIndex = 0xF2;
     } else {
         HUD_RECORD(scene, 6)->flags &= ~UI_FLAG_VISIBLE;
@@ -2928,7 +2928,7 @@ void minigameHudEventBannerUpdate(void) {
                     HUD_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
                     HUD_RECORD(scene, 0)->frame = 0;
                     if (g_Minigame.hudEventType == 4) {
-                        load_Icon(scene, 0, 1, 0x13C, g_Scores.Inning - 1);
+                        overrideUIPartTexture(scene, 0, 1, 0x13C, g_Scores.Inning - 1);
                         callSfx(0x2F8);
                     }
                     scene->state = g_Minigame.hudEventType;
@@ -2940,7 +2940,7 @@ void minigameHudEventBannerUpdate(void) {
         } else {
             if (HUD_RECORD(scene, 0)->unk69[0] == 2) {
                 if (scene->state == 4) {
-                    fn_800362F0((DrawingSceneStruct*)scene, 0);
+                    clearUITextureOverrides((DrawingSceneStruct*)scene, 0);
                 }
                 HUD_RECORD(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
                 g_Minigame.bODRelated = 0;
@@ -3118,10 +3118,10 @@ void minigameHudTargetPoints(void) {
         if (target > maxTarget) {
             target = maxTarget;
         }
-        load_Icon(scene, 5, 1, 0x145, target % 10000 / 1000);
-        load_Icon(scene, 6, 1, 0x145, target % 1000 / 100);
-        load_Icon(scene, 7, 1, 0x145, target % 100 / 10);
-        load_Icon(scene, 8, 1, 0x145, target % 10);
+        overrideUIPartTexture(scene, 5, 1, 0x145, target % 10000 / 1000);
+        overrideUIPartTexture(scene, 6, 1, 0x145, target % 1000 / 100);
+        overrideUIPartTexture(scene, 7, 1, 0x145, target % 100 / 10);
+        overrideUIPartTexture(scene, 8, 1, 0x145, target % 10);
         switch (g_Minigame.GameMode_MiniGame) {
         case MINI_GAME_ID_BOBOMB_DERBY:
             if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
@@ -3168,7 +3168,7 @@ void minigameHudPitchesRemaining(void) {
     case 0:
         addGraphicsElementToScene((DrawingSceneStruct*)scene, minigameHudPitchesRemainingRecords);
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
-            load_Icon(scene, 1, 4, 0x14D, 1);
+            overrideUIPartTexture(scene, 1, 4, 0x14D, 1);
         }
         scene->state = 1;
         break;
@@ -3188,11 +3188,11 @@ void minigameHudPitchesRemaining(void) {
         if (n > 1) {
             HUD_RECORD(scene, 1)->frame = 0;
             if (n >= 10) {
-                load_Icon(scene, 1, 1, 0x14E, n % 100 / 10);
+                overrideUIPartTexture(scene, 1, 1, 0x14E, n % 100 / 10);
             } else {
-                load_Icon(scene, 1, 1, 0x14E, 10);
+                overrideUIPartTexture(scene, 1, 1, 0x14E, 10);
             }
-            load_Icon(scene, 1, 2, 0x14E, n % 10);
+            overrideUIPartTexture(scene, 1, 2, 0x14E, n % 10);
             HUD_RECORD(scene, 2)->playMode = UI_PLAY_STOP;
             HUD_RECORD(scene, 2)->frame = 0;
         } else {
@@ -3298,8 +3298,8 @@ void minigameStateLogic(void) {
         if (inning > limit) {
             inning = limit;
         }
-        load_Icon(scene, 2, 1, 0x140, inning);
-        load_Icon(scene, 2, 4, 0x140, limit);
+        overrideUIPartTexture(scene, 2, 1, 0x140, inning);
+        overrideUIPartTexture(scene, 2, 4, 0x140, limit);
         switch (g_Minigame.GameMode_MiniGame) {
         case MINI_GAME_ID_BOBOMB_DERBY:
             if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
@@ -3384,10 +3384,10 @@ void minigameHudTimer(void) {
     }
     j = 0;
     do {
-        load_Icon(scene, 1, j * 4 + 1, 0x138, n % 10000 / 1000);
-        load_Icon(scene, 1, j * 4 + 2, 0x138, n % 1000 / 100);
-        load_Icon(scene, 1, j * 4 + 3, 0x138, n % 100 / 10);
-        load_Icon(scene, 1, j * 4 + 4, 0x138, n % 10);
+        overrideUIPartTexture(scene, 1, j * 4 + 1, 0x138, n % 10000 / 1000);
+        overrideUIPartTexture(scene, 1, j * 4 + 2, 0x138, n % 1000 / 100);
+        overrideUIPartTexture(scene, 1, j * 4 + 3, 0x138, n % 100 / 10);
+        overrideUIPartTexture(scene, 1, j * 4 + 4, 0x138, n % 10);
         j++;
     } while (j < 2);
     if (n < 1000) {
@@ -3440,9 +3440,9 @@ void minigameHudPlayerMarkers(void) {
             if (g_Minigame.playerSlots.characterIndex[i] < 0) {
                 HUD_RECORD(scene, i)->flags &= ~UI_FLAG_VISIBLE;
             } else if (g_Minigame.playerSlots.aiControlledInd[i] != 0) {
-                load_Icon(scene, i, 1, 6, g_Minigame.playerSlots.characterIndex[i] + 4);
+                overrideUIPartTexture(scene, i, 1, 6, g_Minigame.playerSlots.characterIndex[i] + 4);
             } else {
-                load_Icon(scene, i, 1, 6, g_Minigame.playerSlots.characterIndex[i]);
+                overrideUIPartTexture(scene, i, 1, 6, g_Minigame.playerSlots.characterIndex[i]);
             }
             i++;
         } while (i < 4);
@@ -3522,21 +3522,21 @@ void minigameHudBodStreak(void) {
             if (n < 10) {
                 HUD_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
                 digit = n % 10;
-                load_Icon(scene, 1, 4, 0x104, digit);
-                load_Icon(scene, 1, 5, 0x104, digit);
-                load_Icon(scene, 1, 6, 0x104, digit);
+                overrideUIPartTexture(scene, 1, 4, 0x104, digit);
+                overrideUIPartTexture(scene, 1, 5, 0x104, digit);
+                overrideUIPartTexture(scene, 1, 6, 0x104, digit);
                 HUD_RECORD(scene, 2)->playMode = UI_PLAY_STOP;
                 HUD_RECORD(scene, 2)->frame = 0;
             } else {
                 HUD_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
                 digit = n % 10;
-                load_Icon(scene, 2, 4, 0x104, digit);
-                load_Icon(scene, 2, 5, 0x104, digit);
-                load_Icon(scene, 2, 6, 0x104, digit);
+                overrideUIPartTexture(scene, 2, 4, 0x104, digit);
+                overrideUIPartTexture(scene, 2, 5, 0x104, digit);
+                overrideUIPartTexture(scene, 2, 6, 0x104, digit);
                 digit = n % 100 / 10;
-                load_Icon(scene, 2, 7, 0x104, digit);
-                load_Icon(scene, 2, 8, 0x104, digit);
-                load_Icon(scene, 2, 9, 0x104, digit);
+                overrideUIPartTexture(scene, 2, 7, 0x104, digit);
+                overrideUIPartTexture(scene, 2, 8, 0x104, digit);
+                overrideUIPartTexture(scene, 2, 9, 0x104, digit);
                 HUD_RECORD(scene, 1)->playMode = UI_PLAY_STOP;
                 HUD_RECORD(scene, 1)->frame = 0;
             }
@@ -3581,25 +3581,25 @@ void minigameHudBodKingBombBonus(void) {
                     total = 9999;
                 }
                 if (total >= 1000) {
-                    load_Icon(scene, 1, 4, 0x167, total % 10000 / 1000);
+                    overrideUIPartTexture(scene, 1, 4, 0x167, total % 10000 / 1000);
                 } else if (total >= 100) {
-                    load_Icon(scene, 1, 4, 0x167, 11);
+                    overrideUIPartTexture(scene, 1, 4, 0x167, 11);
                 } else {
-                    load_Icon(scene, 1, 4, 0x167, 10);
+                    overrideUIPartTexture(scene, 1, 4, 0x167, 10);
                 }
                 if (total >= 100) {
-                    load_Icon(scene, 1, 3, 0x167, total % 1000 / 100);
+                    overrideUIPartTexture(scene, 1, 3, 0x167, total % 1000 / 100);
                 } else if (total >= 10) {
-                    load_Icon(scene, 1, 3, 0x167, 11);
+                    overrideUIPartTexture(scene, 1, 3, 0x167, 11);
                 } else {
-                    load_Icon(scene, 1, 3, 0x167, 10);
+                    overrideUIPartTexture(scene, 1, 3, 0x167, 10);
                 }
                 if (total >= 10) {
-                    load_Icon(scene, 1, 2, 0x167, total % 100 / 10);
+                    overrideUIPartTexture(scene, 1, 2, 0x167, total % 100 / 10);
                 } else {
-                    load_Icon(scene, 1, 2, 0x167, 11);
+                    overrideUIPartTexture(scene, 1, 2, 0x167, 11);
                 }
-                load_Icon(scene, 1, 1, 0x167, total % 10);
+                overrideUIPartTexture(scene, 1, 1, 0x167, total % 10);
                 scene->state = 2;
             }
         }
@@ -3650,35 +3650,35 @@ void minigameHudBodStreakBonus(void) {
                 streak = 99;
             }
             if (streak >= 10) {
-                load_Icon(scene, 1, 6, 0x166, streak % 100 / 10);
+                overrideUIPartTexture(scene, 1, 6, 0x166, streak % 100 / 10);
             } else {
-                load_Icon(scene, 1, 6, 0x166, 10);
+                overrideUIPartTexture(scene, 1, 6, 0x166, 10);
             }
-            load_Icon(scene, 1, 5, 0x166, streak % 10);
+            overrideUIPartTexture(scene, 1, 5, 0x166, streak % 10);
             total = bOD_scoreConsts[8] * g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0];
             if (total > 9999) {
                 total = 9999;
             }
             if (total >= 1000) {
-                load_Icon(scene, 1, 4, 0x167, total % 10000 / 1000);
+                overrideUIPartTexture(scene, 1, 4, 0x167, total % 10000 / 1000);
             } else if (total >= 100) {
-                load_Icon(scene, 1, 4, 0x167, 11);
+                overrideUIPartTexture(scene, 1, 4, 0x167, 11);
             } else {
-                load_Icon(scene, 1, 4, 0x167, 10);
+                overrideUIPartTexture(scene, 1, 4, 0x167, 10);
             }
             if (total >= 100) {
-                load_Icon(scene, 1, 3, 0x167, total % 1000 / 100);
+                overrideUIPartTexture(scene, 1, 3, 0x167, total % 1000 / 100);
             } else if (total >= 10) {
-                load_Icon(scene, 1, 3, 0x167, 11);
+                overrideUIPartTexture(scene, 1, 3, 0x167, 11);
             } else {
-                load_Icon(scene, 1, 3, 0x167, 10);
+                overrideUIPartTexture(scene, 1, 3, 0x167, 10);
             }
             if (total >= 10) {
-                load_Icon(scene, 1, 2, 0x167, total % 100 / 10);
+                overrideUIPartTexture(scene, 1, 2, 0x167, total % 100 / 10);
             } else {
-                load_Icon(scene, 1, 2, 0x167, 11);
+                overrideUIPartTexture(scene, 1, 2, 0x167, 11);
             }
-            load_Icon(scene, 1, 1, 0x167, total % 10);
+            overrideUIPartTexture(scene, 1, 1, 0x167, total % 10);
             scene->state = 2;
         }
         break;
@@ -3796,19 +3796,19 @@ void minigameHudBodHomeRunPoints(void) {
     digit = n % 1000 / 100;
     k = 1;
     do {
-        load_Icon(scene, 4, k, 0x11B, digit);
+        overrideUIPartTexture(scene, 4, k, 0x11B, digit);
         k++;
     } while (k <= 3);
     digit = n % 100 / 10;
     k = 1;
     do {
-        load_Icon(scene, 3, k, 0x11B, digit);
+        overrideUIPartTexture(scene, 3, k, 0x11B, digit);
         k++;
     } while (k <= 3);
     digit = n % 10;
     k = 1;
     do {
-        load_Icon(scene, 2, k, 0x11B, digit);
+        overrideUIPartTexture(scene, 2, k, 0x11B, digit);
         k++;
     } while (k <= 3);
 }
@@ -3857,16 +3857,16 @@ void minigameHudBodDistance(void) {
                 n = 999;
             }
             if (n >= 100) {
-                load_Icon(scene, 0, 3, 0x169, n % 1000 / 100);
+                overrideUIPartTexture(scene, 0, 3, 0x169, n % 1000 / 100);
             } else {
-                load_Icon(scene, 0, 3, 0x169, 10);
+                overrideUIPartTexture(scene, 0, 3, 0x169, 10);
             }
             if (n >= 10) {
-                load_Icon(scene, 0, 2, 0x169, n % 100 / 10);
+                overrideUIPartTexture(scene, 0, 2, 0x169, n % 100 / 10);
             } else {
-                load_Icon(scene, 0, 2, 0x169, 10);
+                overrideUIPartTexture(scene, 0, 2, 0x169, 10);
             }
-            load_Icon(scene, 0, 1, 0x169, n % 10);
+            overrideUIPartTexture(scene, 0, 1, 0x169, n % 10);
         } else {
             HUD_RECORD(scene, 0)->playMode = UI_PLAY_STOP;
             HUD_RECORD(scene, 0)->frame = 0;
@@ -4054,11 +4054,11 @@ void minigameHudBodPitchRoulette(void) {
         break;
     }
     n = bOD_bB_pitchRouletteTypes[scene->_1E];
-    load_Icon(scene, 3, 1, 0x15B, n);
-    load_Icon(scene, 3, 2, 0x15C, n);
+    overrideUIPartTexture(scene, 3, 1, 0x15B, n);
+    overrideUIPartTexture(scene, 3, 2, 0x15C, n);
     n = bOD_bB_pitchRouletteTypes[(scene->_1E + 1U) % 7];
-    load_Icon(scene, 4, 1, 0x15B, n);
-    load_Icon(scene, 4, 2, 0x15C, n);
+    overrideUIPartTexture(scene, 4, 1, 0x15B, n);
+    overrideUIPartTexture(scene, 4, 2, 0x15C, n);
 }
 
 // .text:0x00121304 size:0x604 mapped:0x80760398
@@ -4088,7 +4088,7 @@ void minigameHudWallBallScoreboard(void) {
                     HUD_RECORD_AT(scene, 1, i)->flags &= ~UI_FLAG_VISIBLE;
                 } else {
                     character = g_Minigame.playerSlots.characterIndex[slot];
-                    load_Icon(scene, 9 + i, 1, 0x65, character);
+                    overrideUIPartTexture(scene, 9 + i, 1, 0x65, character);
                     HUD_RECORD_AT(scene, 0x11, i)->frame = inMemRoster[0][character].stats.CharID << 16;
                 }
                 i++;
@@ -4134,10 +4134,10 @@ void minigameHudWallBallScoreboard(void) {
                     if (n > 9999) {
                         n = 9999;
                     }
-                    load_Icon(scene, i * 4 + 0x1D, 1, 0x66, n % 10000 / 1000);
-                    load_Icon(scene, i * 4 + 0x1E, 1, 0x66, n % 1000 / 100);
-                    load_Icon(scene, i * 4 + 0x1F, 1, 0x66, n % 100 / 10);
-                    load_Icon(scene, i * 4 + 0x20, 1, 0x66, n % 10);
+                    overrideUIPartTexture(scene, i * 4 + 0x1D, 1, 0x66, n % 10000 / 1000);
+                    overrideUIPartTexture(scene, i * 4 + 0x1E, 1, 0x66, n % 1000 / 100);
+                    overrideUIPartTexture(scene, i * 4 + 0x1F, 1, 0x66, n % 100 / 10);
+                    overrideUIPartTexture(scene, i * 4 + 0x20, 1, 0x66, n % 10);
                     if (i == g_Minigame.turnNumberWithinRound) {
                         minigameHudSeekRecordFrame(scene, i + 1, 10);
                     } else {
@@ -4185,7 +4185,7 @@ void minigameHudWallBallTurnsRemaining(void) {
         if (n > 9) {
             n = 9;
         }
-        load_Icon(scene, 1, 1, 0x14E, n % 10);
+        overrideUIPartTexture(scene, 1, 1, 0x14E, n % 10);
         rec = HUD_RECORD(scene, 0);
         if ((rec->frame >> 16) < 10) {
             rec->playMode = UI_PLAY_FORWARD;
@@ -4278,21 +4278,21 @@ void minigameHudWallBallPointsPopup(void) {
                         n = 999;
                     }
                     if (n >= 100) {
-                        load_Icon(scene, 4, 4, 0x11C, 11);
-                        load_Icon(scene, 4, 3, 0x11C, n % 1000 / 100);
+                        overrideUIPartTexture(scene, 4, 4, 0x11C, 11);
+                        overrideUIPartTexture(scene, 4, 3, 0x11C, n % 1000 / 100);
                     } else if (n >= 10) {
-                        load_Icon(scene, 4, 4, 0x11C, 10);
-                        load_Icon(scene, 4, 3, 0x11C, 11);
+                        overrideUIPartTexture(scene, 4, 4, 0x11C, 10);
+                        overrideUIPartTexture(scene, 4, 3, 0x11C, 11);
                     } else {
-                        load_Icon(scene, 4, 4, 0x11C, 10);
-                        load_Icon(scene, 4, 3, 0x11C, 10);
+                        overrideUIPartTexture(scene, 4, 4, 0x11C, 10);
+                        overrideUIPartTexture(scene, 4, 3, 0x11C, 10);
                     }
                     if (n >= 10) {
-                        load_Icon(scene, 4, 2, 0x11C, n % 100 / 10);
+                        overrideUIPartTexture(scene, 4, 2, 0x11C, n % 100 / 10);
                     } else {
-                        load_Icon(scene, 4, 2, 0x11C, 11);
+                        overrideUIPartTexture(scene, 4, 2, 0x11C, 11);
                     }
-                    load_Icon(scene, 4, 1, 0x11C, n % 10);
+                    overrideUIPartTexture(scene, 4, 1, 0x11C, n % 10);
                     HUD_RECORD(scene, 4)->playMode = UI_PLAY_FORWARD;
                 }
             }
@@ -4302,16 +4302,16 @@ void minigameHudWallBallPointsPopup(void) {
                 n = 999;
             }
             if (n >= 100) {
-                load_Icon(scene, 3, 3, 0x11B, n % 1000 / 100);
+                overrideUIPartTexture(scene, 3, 3, 0x11B, n % 1000 / 100);
             } else {
-                load_Icon(scene, 3, 3, 0x11B, 10);
+                overrideUIPartTexture(scene, 3, 3, 0x11B, 10);
             }
             if (n >= 10) {
-                load_Icon(scene, 3, 2, 0x11B, n % 100 / 10);
+                overrideUIPartTexture(scene, 3, 2, 0x11B, n % 100 / 10);
             } else {
-                load_Icon(scene, 3, 2, 0x11B, 10);
+                overrideUIPartTexture(scene, 3, 2, 0x11B, 10);
             }
-            load_Icon(scene, 3, 1, 0x11B, n % 10);
+            overrideUIPartTexture(scene, 3, 1, 0x11B, n % 10);
             HUD_RECORD(scene, 3)->playMode = UI_PLAY_FORWARD;
             if (g_Minigame.wallBall_hitNoteBlock == 1) {
                 HUD_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
@@ -4425,10 +4425,10 @@ void minigameHudWallBallBowserPenalty(void) {
                     } else {
                         HUD_RECORD_AT(scene, 1, i)->frame = 0;
                     }
-                    load_Icon(scene, i * 4 + 5, 1, type, 11);
-                    load_Icon(scene, i * 4 + 6, 1, type, n % 1000 / 100);
-                    load_Icon(scene, i * 4 + 7, 1, type, n % 100 / 10);
-                    load_Icon(scene, i * 4 + 8, 1, type, n % 10);
+                    overrideUIPartTexture(scene, i * 4 + 5, 1, type, 11);
+                    overrideUIPartTexture(scene, i * 4 + 6, 1, type, n % 1000 / 100);
+                    overrideUIPartTexture(scene, i * 4 + 7, 1, type, n % 100 / 10);
+                    overrideUIPartTexture(scene, i * 4 + 8, 1, type, n % 10);
                     HUD_RECORD_AT(scene, 5, i * 4)->playMode = UI_PLAY_FORWARD;
                     HUD_RECORD_AT(scene, 6, i * 4)->playMode = UI_PLAY_FORWARD;
                     HUD_RECORD_AT(scene, 7, i * 4)->playMode = UI_PLAY_FORWARD;
@@ -4468,7 +4468,7 @@ void minigameHudBarrelBatterChargeMeter(void) {
         do {
             j = 1;
             do {
-                load_Icon(scene, i + 3, j, 0x121, i);
+                overrideUIPartTexture(scene, i + 3, j, 0x121, i);
                 j++;
             } while (j <= 4);
             i++;
@@ -4558,10 +4558,10 @@ void minigameHudBarrelBatterPoints(void) {
                     if (n > 9999) {
                         n = 9999;
                     }
-                    load_Icon(scene, 1, 4, 0x11B, n >= 1000 ? n % 10000 / 1000 : 10);
-                    load_Icon(scene, 1, 3, 0x11B, n >= 100 ? n % 1000 / 100 : 10);
-                    load_Icon(scene, 1, 2, 0x11B, n >= 10 ? n % 100 / 10 : 10);
-                    load_Icon(scene, 1, 1, 0x11B, n % 10);
+                    overrideUIPartTexture(scene, 1, 4, 0x11B, n >= 1000 ? n % 10000 / 1000 : 10);
+                    overrideUIPartTexture(scene, 1, 3, 0x11B, n >= 100 ? n % 1000 / 100 : 10);
+                    overrideUIPartTexture(scene, 1, 2, 0x11B, n >= 10 ? n % 100 / 10 : 10);
+                    overrideUIPartTexture(scene, 1, 1, 0x11B, n % 10);
                     HUD_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
                     scene->state = 2;
                 }
@@ -4608,8 +4608,8 @@ void minigameHudBarrelBatterBarrelsHit(void) {
                 } else {
                     HUD_RECORD(scene, 1)->elementIndex = 0x129;
                 }
-                load_Icon(scene, 1, 5, 0x12C, n % 100 / 10);
-                load_Icon(scene, 1, 4, 0x12C, n % 10);
+                overrideUIPartTexture(scene, 1, 5, 0x12C, n % 100 / 10);
+                overrideUIPartTexture(scene, 1, 4, 0x12C, n % 10);
                 HUD_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
                 scene->state = 2;
             }
@@ -4650,7 +4650,7 @@ void minigameHudBarrelBatterBombBarrel(void) {
                 if (n > 9) {
                     n = 9;
                 }
-                load_Icon(scene, 1, 2, 0x12F, n % 10);
+                overrideUIPartTexture(scene, 1, 2, 0x12F, n % 10);
                 HUD_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
                 scene->state = 2;
             }
@@ -4707,7 +4707,7 @@ void minigameHudCcsScoreboard(void) {
             addGraphicsElementToScene((DrawingSceneStruct*)scene, minigameHudCcsScoreboardRecords);
             i = 0;
             do {
-                load_Icon(scene, 9 + i, 1, 0x65, i);
+                overrideUIPartTexture(scene, 9 + i, 1, 0x65, i);
                 HUD_RECORD_AT(scene, 0x11, i)->frame = inMemRoster[0][i].stats.CharID << 16;
             } while (++i < 4);
             i = 0;
@@ -4747,8 +4747,8 @@ void minigameHudCcsScoreboard(void) {
                 if (n > 99) {
                     n = 99;
                 }
-                load_Icon(scene, i * 2 + 0x1D, 1, 0x66, n % 100 / 10);
-                load_Icon(scene, i * 2 + 0x1E, 1, 0x66, n % 10);
+                overrideUIPartTexture(scene, i * 2 + 0x1D, 1, 0x66, n % 100 / 10);
+                overrideUIPartTexture(scene, i * 2 + 0x1E, 1, 0x66, n % 10);
                 if (flag == 0 && g_Minigame.minigamePoints_current_Latest[i][0] == g_Minigame.minigamePoints_current_Latest[leader][0]) {
                     HUD_RECORD_AT(scene, 0x25, i)->flags |= UI_FLAG_VISIBLE;
                 } else {
@@ -4855,7 +4855,7 @@ void fn_3_11E7C4(void) {
         addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_25464);
         i = 0;
         do {
-            load_Icon(scene, 9 + i, 1, 0x65, i);
+            overrideUIPartTexture(scene, 9 + i, 1, 0x65, i);
             HUD_RECORD_AT(scene, 0x11, i)->frame = inMemRoster[0][i].stats.CharID << 16;
         } while (++i < 4);
         i = 0;
@@ -4892,9 +4892,9 @@ void fn_3_11E7C4(void) {
             if (points > 999) {
                 points = 999;
             }
-            load_Icon(scene, 0x1D + i * 3, 1, 0x66, points % 1000 / 100);
-            load_Icon(scene, 0x1E + i * 3, 1, 0x66, points % 100 / 10);
-            load_Icon(scene, 0x1F + i * 3, 1, 0x66, points % 10);
+            overrideUIPartTexture(scene, 0x1D + i * 3, 1, 0x66, points % 1000 / 100);
+            overrideUIPartTexture(scene, 0x1E + i * 3, 1, 0x66, points % 100 / 10);
+            overrideUIPartTexture(scene, 0x1F + i * 3, 1, 0x66, points % 10);
             if (!tied && g_Minigame.minigamePoints_current_Latest[i][0] == g_Minigame.minigamePoints_current_Latest[leader][0]) {
                 HUD_RECORD_AT(scene, 0x29, i)->flags |= UI_FLAG_VISIBLE;
             } else {
@@ -4924,7 +4924,7 @@ void fn_3_11E364(void) {
         addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_25A24);
         i = 0;
         do {
-            load_Icon(scene, 9 + i, 1, 0x65, i);
+            overrideUIPartTexture(scene, 9 + i, 1, 0x65, i);
             HUD_RECORD_AT(scene, 0x11, i)->frame = inMemRoster[0][i].stats.CharID << 16;
         } while (++i < 4);
         i = 0;
@@ -4961,9 +4961,9 @@ void fn_3_11E364(void) {
             if (points > 999) {
                 points = 999;
             }
-            load_Icon(scene, 0x15 + i * 3, 1, 0x66, points % 1000 / 100);
-            load_Icon(scene, 0x16 + i * 3, 1, 0x66, points % 100 / 10);
-            load_Icon(scene, 0x17 + i * 3, 1, 0x66, points % 10);
+            overrideUIPartTexture(scene, 0x15 + i * 3, 1, 0x66, points % 1000 / 100);
+            overrideUIPartTexture(scene, 0x16 + i * 3, 1, 0x66, points % 100 / 10);
+            overrideUIPartTexture(scene, 0x17 + i * 3, 1, 0x66, points % 10);
             if (!tied && g_Minigame.minigamePoints_current_Latest[i][0] == g_Minigame.minigamePoints_current_Latest[leader][0]) {
                 HUD_RECORD_AT(scene, 0x21, i)->flags |= UI_FLAG_VISIBLE;
             } else {
@@ -5235,8 +5235,8 @@ void mm_DrawResultCode(void) {
     case 1:
         mm_EncodeResultCode(code, raw, scene->_20, scene->_22);
         for (i = 0; i < 16; i++) {
-            load_Icon(scene, 2 + i, 1, 0xBD, code[i]);
-            load_Icon(scene, 2 + i, 2, 0xBD, code[i]);
+            overrideUIPartTexture(scene, 2 + i, 1, 0xBD, code[i]);
+            overrideUIPartTexture(scene, 2 + i, 2, 0xBD, code[i]);
         }
         scene->state = 2;
         break;

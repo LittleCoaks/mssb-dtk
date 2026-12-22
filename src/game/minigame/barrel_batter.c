@@ -27,7 +27,7 @@
 
 extern u8 lbl_800EFBA4[0x10];
 extern s16 minigameTuningConstants[10];
-extern u8 lbl_8037169C[0x1C];
+extern u8 sceneTransition[0x1C];
 extern void camScript_stop(void);
 extern void fn_3_FBD58(void);
 extern BOOL checkForButtonPressToSkip(int a, int b);
@@ -325,7 +325,7 @@ void barrelBatterTransitionToMainFunction(void) {
         g_GameLogic._125++;
         break;
     case TRANSITION_CALCULATION_TYPE_3:
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             if (g_Minigame.multiPlayerInd != 0) {
                 if (g_Minigame.turnNumberWithinRound < g_Minigame.miniGameNumberOfParticipants) {
                     SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
@@ -380,7 +380,7 @@ void fn_3_13119C(void) {
         }
         break;
     case TRANSITION_CALCULATION_TYPE_2:
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             camScript_stop();
             fn_3_FBD58();
             g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_3;

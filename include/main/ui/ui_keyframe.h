@@ -30,7 +30,7 @@ typedef union UIColor {
 /* UIKeyframe.renderMode: the colour channels are multiplied by alpha. */
 #define UI_RENDER_PREMULTIPLIED 2
 
-/* One keyframe of a menu, background or HUD element. fn_8000CEF0 hands out the same record as a
+/* One keyframe of a menu, background or HUD element. getUIPartRecord hands out the same record as a
  * LayoutFrameInfo. */
 typedef struct UIKeyframe {
     /* 0x00 */ u16 type; // low 15 bits: how the record is stored
@@ -46,7 +46,7 @@ typedef struct UIKeyframe {
     u8 cornerColors : 1; // one colour per corner, not one for all four
     u8 flag02 : 1;
     u8 flag01 : 1;
-    /* 0x09 */ u8 clearFirst : 1; // updateHUDRelatedUI calls clearSpriteLayerZ before drawing
+    /* 0x09 */ u8 clearFirst : 1; // drawUIKeyframeElement calls clearSpriteLayerZ before drawing
     u8 : 7;
     /* 0x0A */ u8 _0A[0x2];
     /* 0x0C */ Vec2s scale;
@@ -83,7 +83,7 @@ typedef struct UIKeyframe {
 #define UI_DRAW_QUAD_CORNER_COLORS 2
 #define UI_DRAW_DISC 3
 
-/* One keyframe in the layouts that triggerDefaultHUDAction plays. */
+/* One keyframe in the layouts that drawUIAnimElement plays. */
 typedef struct UIAnimRecord {
     /* 0x00 */ u8 renderMode : 4;
     u8 drawOp : 4; // UI_DRAW_x

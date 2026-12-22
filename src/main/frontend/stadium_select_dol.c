@@ -8,13 +8,13 @@
 
 extern GameSetUpStep gameSetUpStep;
 
-extern u8 lbl_8037169C[0x1C];
+extern u8 sceneTransition[0x1C];
 
 void stadiumSelect(void) {
     if (gameSetUpStep.preventCursorMovement[0] != 0 || gameSetUpStep.preventCursorMovement[1] != 0) {
         return;
     }
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && lbl_8037169C[0x12] == 0) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && sceneTransition[0x12] == 0) {
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
     }
     g_MatchInfo.unk36 = 1;

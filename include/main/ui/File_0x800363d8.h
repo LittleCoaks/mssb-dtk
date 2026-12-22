@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 
-// What fn_8000CEF0 fills in for one frame of a layout element. The callers' stack frames put the
+// What getUIPartRecord fills in for one frame of a layout element. The callers' stack frames put the
 // size between 0x4C and 0x54 bytes; test_scenes spriteView_update's frame pins it at 0x50.
 typedef struct LayoutFrameInfo {
     /* 0x00 */ u8 _00[0x4];
@@ -18,7 +18,7 @@ typedef struct LayoutFrameInfo {
     /* 0x20 */ u8 _20[0x30];
 } LayoutFrameInfo;
 
-u32 fn_8000CEF0(void* layout, u32 element, u32 part, int frame, LayoutFrameInfo* out);
-void load_Icon(void *scene, int handle, u32 part, u32 element, int frame);
+u32 getUIPartRecord(void* layout, u32 element, u32 part, int frame, LayoutFrameInfo* out);
+void overrideUIPartTexture(void *scene, int handle, u32 part, u32 element, int frame);
 
 #endif // !__UI_FILE_0X800363D8_H_

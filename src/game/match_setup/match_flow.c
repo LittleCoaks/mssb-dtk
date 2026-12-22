@@ -59,7 +59,7 @@ extern void QueueTextToDisplay(int code, int arg1);
 extern void initializeSomethingDuringTransition(void);
 extern int fn_3_59BCC(int arg0);
 extern u8 challengeTransitionPortraitIDs[];
-extern u8 lbl_8037169C[];
+extern u8 sceneTransition[];
 extern int camScript_isFinished(void);
 extern void camScript_stop(void);
 extern void fn_3_FBD58(void);
@@ -295,7 +295,7 @@ void exhibitionGameTransitionCalculations(void) {
                 if (g_GameLogic.framesInGameStatus_copy == 1) {
                     g_GameLogic.framesInGameStatus_copy = 0;
                 }
-                if (lbl_8037169C[0x13] != 0) {
+                if (sceneTransition[0x13] != 0) {
                     g_GameLogic.framesOfExitingToMenu = 1;
                 }
                 return;
@@ -376,7 +376,7 @@ void exhibitionGameTransitionCalculations(void) {
         break;
     case 9:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             g_GameLogic._125 = 10;
         }
         break;
@@ -1156,7 +1156,7 @@ void inningChange(void) {
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         g_GameLogic._125 = 8;
     } else if (g_GameLogic._125 == 8) {
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             g_GameLogic._125 = 9;
         }
     } else if (g_GameLogic._125 == 9) {
@@ -1351,7 +1351,7 @@ void endOfMatch(void) {
         break;
     case 2:
         if (!g_d_GameSettings.exhibitionMatchInd && g_d_GameSettings.bJMatchInd == 1) {
-            challenge_setTransitionScreenCharacterPortrait(
+            changeSceneWithPortrait(
                 SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.captain]);
         } else {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
@@ -1360,7 +1360,7 @@ void endOfMatch(void) {
         g_GameLogic._125 = 3;
         break;
     case 3:
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             camScript_stop();
             fn_3_FBD58();
             g_GameLogic._125 = 4;
@@ -1593,7 +1593,7 @@ void fn_3_5C418(void) {
         if (skippable != 0) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
-        if (lbl_8037169C[0x13] != 0 && skippable != 0) {
+        if (sceneTransition[0x13] != 0 && skippable != 0) {
             if ((int)((u8*)&lbl_803C6CF8)[0x715] == 1) {
                 animRelated[0x96] = 1;
                 g_GameLogic.framesOfExitingToMenu = 1;

@@ -1,7 +1,7 @@
 # File descriptor tables
 
 Every asset in `ZZZZ.dat` (and the three RELs in `aaaa.dat`) is described by a 16-byte record that is passed to
-`ARAMTransfer` / `diskReadRelated`:
+`ARAMTransfer` / `loadUIContainer`:
 
 ```c
 typedef struct FileDescriptor {

@@ -82,7 +82,7 @@ static inline void challengeFieldingAlignmentInfo(DrawingSceneStruct* scene) {
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         s8 lineupSlot = lineUpInfoStruct[0][i][2];
 
-        load_Icon(scene, 0x10A + lineupSlot, 1, 0x83, inMemRoster[0][i].stats.CharID);
+        overrideUIPartTexture(scene, 0x10A + lineupSlot, 1, 0x83, inMemRoster[0][i].stats.CharID);
         RECORD_AT(0xE6, i)->flags &= ~UI_FLAG_VISIBLE;
 
         if (isStarred(0, i)) {

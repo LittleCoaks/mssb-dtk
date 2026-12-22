@@ -190,14 +190,14 @@ void handleLoadingProcess(void) {
         }
         break;
     case 5:
-        result = diskReadRelated(&loaderFileTable[37], 0);
+        result = loadUIContainer(&loaderFileTable[37], 0);
         if (result) {
             setDrawingListHeadFunctions(initSceneTransition);
             node->loaderState = 6;
         }
         break;
     case 6:
-        result = diskReadRelated(&loaderFileTable[15], 1);
+        result = loadUIContainer(&loaderFileTable[15], 1);
         if (result) {
             startAudioFileLoaderTask(0, pushCommonSoundGroup);
             node->loaderFinished = 0;

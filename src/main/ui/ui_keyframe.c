@@ -53,14 +53,14 @@ void interpolatePointsBezier_Vec2s(Vec2f* out, UIAnimRecord* p0, UIAnimRecord* p
     pts[9].y = p3->pos.y;
 
     if (mode == 0) {
-        interpolatePointsUnknown(3, pts, TRUE, FALSE);
+        computeBezierControlPoints(3, pts, TRUE, FALSE);
         BezierInterpolate(out, (Vec2f*)&pts[0], (Vec2f*)&pts[1], (Vec2f*)&pts[2], (Vec2f*)&pts[3], t);
     } else if (mode == 1) {
-        interpolatePointsUnknown(3, pts, TRUE, FALSE);
-        interpolatePointsUnknown(6, pts, FALSE, TRUE);
+        computeBezierControlPoints(3, pts, TRUE, FALSE);
+        computeBezierControlPoints(6, pts, FALSE, TRUE);
         BezierInterpolate(out, (Vec2f*)&pts[3], (Vec2f*)&pts[4], (Vec2f*)&pts[5], (Vec2f*)&pts[6], t);
     } else {
-        interpolatePointsUnknown(6, pts, FALSE, TRUE);
+        computeBezierControlPoints(6, pts, FALSE, TRUE);
         BezierInterpolate(out, (Vec2f*)&pts[6], (Vec2f*)&pts[7], (Vec2f*)&pts[8], (Vec2f*)&pts[9], t);
     }
 }

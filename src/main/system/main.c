@@ -22,8 +22,8 @@ extern void f_initSound(void);
 extern void initInputDevices(void);
 extern void resetAllDrawingStructs_tonop(void);
 extern void initMemoryCards(void);
-extern void fn_80036A3C(void);
-extern void fn_800356B8(void);
+extern void initUISystem(void);
+extern void resetUIRecords(void);
 extern void VIFlush(void);
 extern void VIWaitForRetrace(void);
 extern u32 OSGetResetCode(void);
@@ -183,7 +183,7 @@ u8 getSceneMode(void) {
 }
 
 void uiDrawTask(void) {
-    maybeProcessUIUpdates();
+    updateAndDrawUIRecords();
 }
 
 void modelAnimationTask(void) {
@@ -219,8 +219,8 @@ void main(void) {
     initDrawCallbackList((DrawCallbackNode *)(drawCallbackLists + (drawBufferIndex << 6)), 0x10);
     initMemoryCards();
     DrawShadows(0);
-    fn_80036A3C();
-    fn_800356B8();
+    initUISystem();
+    resetUIRecords();
     resetButtonPressed = 0;
     resetComboTriggered = 0;
     VISetPostRetraceCallback(PostRetraceCallback);

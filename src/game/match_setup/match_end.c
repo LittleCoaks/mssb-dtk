@@ -54,7 +54,7 @@ extern u8 animRelated[0x124];
 extern s16 challenge_baseCoinsAwarded[16];
 
 extern u8 challengeTransitionPortraitIDs[];
-extern u8 lbl_8037169C[];
+extern u8 sceneTransition[];
 extern void camScript_stop(void);
 extern void fn_3_FBD58(void);
 extern MatchEndFile CommonUIFiles_matchEnd[];
@@ -98,7 +98,7 @@ void matchEndGameScreenFunction(void) {
         g_GameLogic._125 = 1;
         break;
     case 1:
-        if (diskReadRelated(&CommonUIFiles_matchEnd[1], 0xC) != 0) {
+        if (loadUIContainer(&CommonUIFiles_matchEnd[1], 0xC) != 0) {
             animRelated[0x9A] = 0;
             animRelated[0xD1] = 1;
             g_GameLogic._125 = 2;
@@ -174,14 +174,14 @@ void matchEndGameScreenFunction(void) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         } else if (!g_d_GameSettings.exhibitionMatchInd) {
             if (g_d_GameSettings.bJMatchInd == 1) {
-                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.captain]);
+                changeSceneWithPortrait(SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.captain]);
             } else {
-                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.opponentCaptain]);
+                changeSceneWithPortrait(SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.opponentCaptain]);
             }
         } else {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             camScript_stop();
             fn_3_FBD58();
             g_GameLogic._125 = 10;

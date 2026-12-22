@@ -46,7 +46,7 @@ extern u32 playCharacterSound(int charID, int soundCode);
 extern BOOL decideScoutFlagMission(void);
 
 extern s8 lbl_803C6CF8[0x708];
-extern u8 lbl_8037169C[0x1C];
+extern u8 sceneTransition[0x1C];
 extern u8 animRelated[0x124];
 extern s16 lbl_3_data_7F7C[][4];
 
@@ -885,7 +885,7 @@ void championshipScreen(void) {
         }
         break;
     case 4:
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             vsScreen_finish();
             camScript_stop();
             fn_3_FBD58();

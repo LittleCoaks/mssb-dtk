@@ -378,7 +378,7 @@ void updateStadiumFileHeaders(void* file) {
 
 void fn_3_5E60(void) {
     u8* block = (u8*)hugeAnimStruct.stadiumFileHeader;
-    unregisterObjectByID(5);
+    unregisterUIContainer(5);
     GEOFreePaletteTextures(block + *(u32*)(block + 0x10));
     GEOFreePaletteTextures(block + *(u32*)(block + 0xC));
     freeMemoryBlock(hugeAnimStruct.stadiumFileHeader);

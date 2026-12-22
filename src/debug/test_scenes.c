@@ -40,15 +40,15 @@ extern void setMemoryStackLo(void *arg0);
 extern s32 selectSpriteRenderState(s32 arg0);
 extern void clearSpriteLayerZ(void);
 extern void addDrawCallback(s32 arg0, void *arg1);
-extern s32 diskReadRelated(void *arg0, s32 arg1);
-extern s32 fn_80035DD4(s32 arg0);
+extern s32 loadUIContainer(void *arg0, s32 arg1);
+extern s32 getUIContainerSlot(s32 arg0);
 extern void rodInitY(void *buf, f32 a, f32 b, f32 c, f32 d);
 extern void dbgCam_init(void *arg0);
 
 extern u8 lbl_80366158[0x30];
 extern u8 drawBufferIndex;
 extern void removeGraphicsElementFromScene(void *arg0);
-extern void fn_80035A00(void);
+extern void unregisterTransientUIContainers(void);
 extern void ropeSetDefaults(void *arg0);
 extern void drawGXPerfOverlay(void);
 extern void selectGXPerfCounters(void);
@@ -366,7 +366,7 @@ void spriteView_init(void) {
     while (lbl_1_data_FB98.files[*((u8 *)item + 0x1f)][0] != 0) {
         *((u8 *)item + 0x1f) += 1;
     }
-    fn_80035A00();
+    unregisterTransientUIContainers();
     currentDrawingItem->func = spriteView_selectFile;
 }
 
@@ -425,7 +425,7 @@ void spriteView_loadFile(void) {
         u8 idx = *((u8 *)item + 0x20);
         u8 *entry = (u8 *)lbl_1_data_FB98.files + idx * 0x10;
 
-        if (diskReadRelated(entry, 0) != 0) {
+        if (loadUIContainer(entry, 0) != 0) {
             *((u8 *)item + 0x1e) += 1;
         }
         break;
@@ -436,7 +436,7 @@ void spriteView_loadFile(void) {
         *(void **)((u8 *)item + 0x14) = insertSceneTask(fn_1_267BC, 1);
         (*(DrawingSceneStruct **)((u8 *)item + 0x14))->state = 0;
 
-        idx2 = fn_80035DD4(0);
+        idx2 = getUIContainerSlot(0);
         if (idx2 == -1) {
             OSPanic("spr.c", 0xf5, "It is a number not registered. \n");
         }
@@ -536,7 +536,7 @@ void spriteView_update(void) {
                     *((u8 *)item + 0x24) -= 1;
                 }
             }
-            fn_8000CEF0(textureContainerSlots[GFX_OBJ(item)[0x66]].layout, *((u8 *)item + 0x21), 0,
+            getUIPartRecord(textureContainerSlots[GFX_OBJ(item)[0x66]].layout, *((u8 *)item + 0x21), 0,
                 *((u8 *)item + 0x24), &info);
             break;
         }
@@ -609,7 +609,7 @@ void spriteView_update(void) {
         removeGraphicsElementFromScene(*(void **)((u8 *)item + 0x14));
         *(u16 *)(*(u8 **)((u8 *)item + 0x14) + 0x10) = 1;
         currentDrawingItem->func = spriteView_selectFile;
-        fn_80035A00();
+        unregisterTransientUIContainers();
     }
 
     {

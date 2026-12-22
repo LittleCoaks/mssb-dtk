@@ -73,19 +73,19 @@ void startGameRelated(void) {
         inningSetting._pad_6[0] = 0;
         if (GS[0x34] == 1) {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-                unregisterObjectByID(0xF);
-                unregisterObjectByID(0x12);
-                unregisterObjectByID(0x9);
-                unregisterObjectByID(0x6);
+                unregisterUIContainer(0xF);
+                unregisterUIContainer(0x12);
+                unregisterUIContainer(0x9);
+                unregisterUIContainer(0x6);
                 ((u8 *)&g_MatchInfo)[0xF] = 0;
                 OSReport("Goto Game ..... option end \n");
                 changeMenuScreen(MENU_SCREEN_EXIT);
             } else {
                 transferStatsToInMemRoster(0);
                 capApplicationFunction();
-                unregisterObjectByID(0xF);
-                unregisterObjectByID(0x9);
-                unregisterObjectByID(0x6);
+                unregisterUIContainer(0xF);
+                unregisterUIContainer(0x9);
+                unregisterUIContainer(0x6);
                 maybeLoadsGameSoundFiles();
                 g_TeamManagement.unkCF40 = 0;
                 ((u8 *)&g_MatchInfo)[0xF] = 0;

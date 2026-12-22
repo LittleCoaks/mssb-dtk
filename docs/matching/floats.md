@@ -164,7 +164,7 @@ seen: main/main/model/body_physics, game/game/fielding/fielder
 seen: game/game/fielding/fielder
 
 ### Target runs all three fctiwz of a point before any store → round into `s32` locals, then store them
-fn_8000E2D4 rounds each transformed point to whole units. `pts[0].x = (s32)(...)` per component converted and stored one component at a time. The target computes x, y and z, runs the three `fctiwz`, then converts each back and stores. `x = ...; y = ...; z = ...;` into `s32` locals, then `pts[0].x = x;` and so on, gave that order (47.42 to 70.91).
+drawUIAnimDisc rounds each transformed point to whole units. `pts[0].x = (s32)(...)` per component converted and stored one component at a time. The target computes x, y and z, runs the three `fctiwz`, then converts each back and stores. `x = ...; y = ...; z = ...;` into `s32` locals, then `pts[0].x = x;` and so on, gave that order (47.42 to 70.91).
 seen: main/main/ui/ui_draw
 
 ### Blend `v = k * (b - a) / n; out = v + a;` reads `a` early only at a local's last assignment → reuse the local in another block

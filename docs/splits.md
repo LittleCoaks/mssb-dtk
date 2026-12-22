@@ -839,7 +839,7 @@ that sit at its end; the binary carries no file name for it.
 
 The list head at `0x803CBC84` holds two pointers. The initialization stores
 clear offsets 0 and 4. The list traversal reads the second pointer.
-The last four bytes before `diskReadState` at `0x803CBC90` align the next
+The last four bytes before `uiContainerLoadStep` at `0x803CBC90` align the next
 section. An eight-byte symbol matches the .sbss object and preserves all
 addresses in a test link. The section boundaries stay the same.
 
@@ -1031,7 +1031,7 @@ Evidence:
   unsigned magic double). Each value appears once, so the gap function and the
   sprite function were compiled in the same unit. The pool ends at
   `0x803CC4B8`, where the next pool starts with `0.0f` again (`fn_800116DC`), and
-  begins after a pool (`0x803CC458-0x803CC490`, `updateHUDRelatedUI` and its
+  begins after a pool (`0x803CC458-0x803CC490`, `drawUIKeyframeElement` and its
   neighbours) that already holds `0.0f` (`0x803CC47C`): a boundary on each side.
 - **Jump tables.** `jumptable_800EE6A0` (`fn_8000F3E8`) is directly followed by
   `jumptable_800EE6D4` (`DrawText`). The second starts at a 4-aligned, non-8-aligned
@@ -1096,11 +1096,11 @@ function that had C keeps its score.
   `4096.0f` and the unsigned magic double. The pool (`magic, 1, 0, 1/1024, 4096,
   2pi, umagic, 360, 0.5, pi/2, pi/180`) holds no value twice.
 - **Boundaries.** The pool before it (`0x803CC400-0x803CC420`,
-  `ui/bezier`'s `interpolatePointsUnknown`/`BezierInterpolate`) already
+  `ui/bezier`'s `computeBezierControlPoints`/`BezierInterpolate`) already
   holds `1.0f` (`0x803CC418`), and the next one starts with `1.0f` again
   (`0x803CC458`), so `ui/bezier` is its own TU and the unit ends with the
   pool. `fn_8000B9C8` (a frameless pointer-fixup leaf, no constants, no extab,
-  called from `fn_80035750` and `diskReadRelated`) is left unowned.
+  called from `registerUIContainer` and `loadUIContainer`) is left unowned.
 
 The file is renamed to its new start address (`File_0x8000a1e8.c/.h` ->
 `ui/ui_keyframe.c/.h`). Units 1030 -> 1028 in the report.
@@ -1109,35 +1109,35 @@ The file is renamed to its new start address (`File_0x8000a1e8.c/.h` ->
 
 | section | range | was |
 |---|---|---|
-| `.text` | `0x8000BA3C-0x8000F150` | `ui/ui_draw` (`updateMenuOrBackgroundUI`), `c194` (`updateHUDRelatedUI`), `d164` (`triggerDefaultHUDAction`), `d838` (`handleUIAction`, `Matching`), `e900` (`SetSpriteRect`), `ef1c` (`AddVec2iToQuad`) and nine unowned functions (`fn_8000CC4C`, `fn_8000CEF0`, `fn_8000D8A4`, `fn_8000DC9C`, `fn_8000E030`, `fn_8000E2D4`, `fn_8000E764`, `fn_8000E7BC`, `fn_8000EC0C`) |
+| `.text` | `0x8000BA3C-0x8000F150` | `ui/ui_draw` (`runUIElementAttachCallbacks`), `c194` (`drawUIKeyframeElement`), `d164` (`drawUIAnimElement`), `d838` (`drawUIElement`, `Matching`), `e900` (`SetSpriteRect`), `ef1c` (`AddVec2iToQuad`) and nine unowned functions (`setUIPartField`, `getUIPartRecord`, `drawUIRing`, `drawUIAnimRing`, `drawUIDisc`, `drawUIAnimDisc`, `fn_8000E764`, `buildUIAnimQuad`, `buildUIAnimSprite`) |
 | `extab` / `extabindex` | `0x80005660-0x800056D8` / `0x80006CF0-0x80006DA4` | all 15 functions have an entry |
-| `.rodata` | `0x800E65D0-0x800E6600` | unowned (`lbl_800E65D0`, a 0x30-byte matrix read by `updateHUDRelatedUI`) |
-| `.sbss` | `0x803CBBD8-0x803CBBDC` | unowned (`lbl_803CBBD8`, read by `updateHUDRelatedUI`, `triggerDefaultHUDAction`, `SetSpriteRect`, `fn_8000EC0C` only) |
+| `.rodata` | `0x800E65D0-0x800E6600` | unowned (`zeroMtx`, a 0x30-byte matrix read by `drawUIKeyframeElement`) |
+| `.sbss` | `0x803CBBD8-0x803CBBDC` | unowned (`uiSpriteTexture`, read by `drawUIKeyframeElement`, `drawUIAnimElement`, `SetSpriteRect`, `buildUIAnimSprite` only) |
 | `.sdata2` | `0x803CC458-0x803CC490` | unowned |
 
 - **One pool, read across the whole range.** `0x803CC458-0x803CC490` holds
   `1, magic, umagic, 1280, 1/1280, -1, 0, 256, 128, 2pi/65536` once each.
   `IntToDouble` (`0x803CC460`) is the pool's int-to-float double that someone
   named; it is read only by functions of this range. Sharers:
-  `updateMenuOrBackgroundUI`, `updateHUDRelatedUI`, `triggerDefaultHUDAction`,
-  `fn_8000D8A4`...`fn_8000E7BC`, `SetSpriteRect`, `fn_8000EC0C` and
+  `runUIElementAttachCallbacks`, `drawUIKeyframeElement`, `drawUIAnimElement`,
+  `drawUIRing`...`buildUIAnimQuad`, `SetSpriteRect`, `buildUIAnimSprite` and
   `AddVec2iToQuad` (the last function before `text.c`).
-- **The functions in between** (`fn_8000CC4C`, `fn_8000CEF0`, `handleUIAction`,
+- **The functions in between** (`setUIPartField`, `getUIPartRecord`, `drawUIElement`,
   `fn_8000E764`) read no constants; they sit between pool users, so the
-  contiguous unit includes them. `handleUIAction` was `Matching` and stays 100%.
+  contiguous unit includes them. `drawUIElement` was `Matching` and stays 100%.
 - **Order.** `.rodata 0x800E65D0` sits between `handleLoadingProcess`'s strings
   and the next unit's `yScale15Over14Mtx`; `.sbss 0x803CBBD8` precedes `text.c`'s
   `0x803CBBE8`; the pool runs from the previous unit's pool to `text.c`'s
-  (`0x803CC490`). `.bss lbl_80366188` (the UI sprite buffer) is shared with
+  (`0x803CC490`). `.bss uiSpriteBuffer` (the UI sprite buffer) is shared with
   `ui/bezier` and later code and is not claimed.
 
-Source notes: the six files declared the sprite buffer `lbl_80366188` as
+Source notes: the six files declared the sprite buffer `uiSpriteBuffer` as
 `u8[]`, `HUDSprite` and `SpriteRectBuf`; the merged file declares `u8[]` and
 casts where a struct view is used. `fn_8000A0AC`/`fn_8000A3EC` had two
 prototypes (`Vec*` / `f32*` context); the merged one takes `void*`.
-`triggerDefaultHUDAction` called `DrawSprite_TexObj` with two arguments through
+`drawUIAnimElement` called `DrawSprite_TexObj` with two arguments through
 a private prototype while `sprt.h` declares three; the call now goes through a
-cast function pointer, which emits the same `bl`. `updateHUDRelatedUI` rose
+cast function pointer, which emits the same `bl`. `drawUIKeyframeElement` rose
 39.68% -> 41.52% (the struct accesses through the cast compile closer to the
 target); nothing dropped. The six headers became `ui/ui_draw.h`.
 One `Matching` unit (`File_0x8000d838`) is absorbed. Units 1028 -> 1015.
@@ -1170,30 +1170,30 @@ extab entries and compile to the same code with it. The two headers became
 
 | section | range | was |
 |---|---|---|
-| `.text` | `0x80034BCC-0x80036C88` | `File_0x80034cec` (`removeGraphicsElementFromScene`, `Matching`), `34e20` (`addGraphicsElementToScene`), `34f50` (`allocateGraphicsSlot`), `35168` (`maybeProcessUIUpdates`), `35838` (`diskReadRelated`), `35ca4` (`unregisterObjectByID`, `Matching`), `363d8` (`load_Icon`, `Matching`), `3649c` (`setIndicatorSlotState`) and 18 unowned functions (`fn_80034BCC`, `fn_800356B8`, `fn_80035750`, `fn_80035A00` ... `fn_80036A3C`) |
+| `.text` | `0x80034BCC-0x80036C88` | `File_0x80034cec` (`removeGraphicsElementFromScene`, `Matching`), `34e20` (`addGraphicsElementToScene`), `34f50` (`allocateGraphicsSlot`), `35168` (`updateAndDrawUIRecords`), `35838` (`loadUIContainer`), `35ca4` (`unregisterUIContainer`, `Matching`), `363d8` (`overrideUIPartTexture`, `Matching`), `3649c` (`setUIPartTextureFromElement`) and 18 unowned functions (`fn_80034BCC`, `resetUIRecords`, `registerUIContainer`, `unregisterTransientUIContainers` ... `initUISystem`) |
 | `extab` / `extabindex` | `0x80005D98-0x80005E40` / `0x800077C4-0x800078C0` | every function's entry (the leaves have none) |
 | `.rodata` | `0x800E68A8-0x800E6910` | unowned: `" SabNo = %d not to add"`, then `"spani_default.c"` + `"gasSpani No Empty"` and `"It is a number not registered."` |
-| `.data` | `0x800F78E0-0x800F79A0` | unowned (`lbl_800F78E0`, `maybeProcessUIUpdates`) |
-| `.bss` | `0x801F8640-0x8023DD80` | unowned (`lbl_801F8640`, `lbl_801F8680`, `lbl_801F86C0`, `textureContainerTags`) |
-| `.sdata` | `0x803CB810-0x803CB818` | unowned (`diskReadRelated`, `uiDrawLoopEnd`) |
-| `.sbss` | `0x803CBC90-0x803CBCA0` | unowned (`diskReadState` ... `lbl_803CBC9C`) |
+| `.data` | `0x800F78E0-0x800F79A0` | unowned (`lbl_800F78E0`, `updateAndDrawUIRecords`) |
+| `.bss` | `0x801F8640-0x8023DD80` | unowned (`uiWorldProjection`, `uiProjection`, `spriteBufferMemory`, `textureContainerTags`) |
+| `.sdata` | `0x803CB810-0x803CB818` | unowned (`loadUIContainer`, `uiDrawLoopEnd`) |
+| `.sbss` | `0x803CBC90-0x803CBCA0` | unowned (`uiContainerLoadStep` ... `currentUIRecord`) |
 | `.sdata2` | `0x803CC6E8-0x803CC720` | unowned |
 
 - **The binary names the unit.** `lbl_800E68C4` is `"spani_default.c"`
-  followed by `"gasSpani No Empty \n"`, read by `fn_80035F20`, `fn_8003664C` and
-  `fn_80036824`, all inside the pool span below.
+  followed by `"gasSpani No Empty \n"`, read by `getUIPartFrame`, `setUIPartTexture` and
+  `getUIElementFrameTexture`, all inside the pool span below.
 - **One pool.** `0x803CC6E8-0x803CC720` (`0, 256.5, 511, 2, 1, magic, -0.175,
   0.175, 0.25, -0.25, 512, 1280`) has no repeated value; its readers run from
-  `allocateGraphicsSlot` to `fn_80036A3C`. The next pool repeats `0.0f`
+  `allocateGraphicsSlot` to `initUISystem`. The next pool repeats `0.0f`
   (`0x803CC728`).
-- **`.rodata` and `.bss` in TU order.** `lbl_800E68A8` is read by `fn_80035750`
-  and `diskReadRelated`, the `spani_default.c` strings by the later functions;
+- **`.rodata` and `.bss` in TU order.** `lbl_800E68A8` is read by `registerUIContainer`
+  and `loadUIContainer`, the `spani_default.c` strings by the later functions;
   the run starts where `particle_effects.c`'s ends. `.bss` follows
   `particle_effects.c`'s minigame buffer (`0x801F8040`); `textureContainerTags`
   is read only by functions of this range.
 - **The head, `0x80034BCC-0x80034F50`.** `fn_80034BCC` is called only by
-  `maybeProcessUIUpdates`, and its one data object, `.sbss lbl_803CBC9C`, sits
-  in this unit's `.sbss` run after `diskReadState` and `uiDrawLoopStart`, where
+  `updateAndDrawUIRecords`, and its one data object, `.sbss currentUIRecord`, sits
+  in this unit's `.sbss` run after `uiContainerLoadStep` and `uiDrawLoopStart`, where
   an earlier TU's object cannot be. So it is in the unit and so are the two
   graphics-element functions between it and `allocateGraphicsSlot`. The unit
   starts where `particle_effects.c` ends.
@@ -1343,7 +1343,7 @@ functions between them. The binary names it.
   from `fn_800116DC` to `fn_8001F8A4`; `1.0f`, `0.5f` and the three doubles tie
   `fn_80017814`, `fn_800196D8`, `challengeMapRelated`, `fn_8001B35C` and
   `challengeMapMaybe` together. `text.c`'s pool ends right before it; the next
-  pool (`fn_8001FE00`, `0x803CC530`) repeats `0.0f` and `1.0f`.
+  pool (`drawLoadingTipTexture`, `0x803CC530`) repeats `0.0f` and `1.0f`.
 - **One `.data` run.** It starts at `text.c`'s end with `lbl_800EE800`, which
   `initShortsHandleCompressedDiskReads` (the last unit, `File_0x8001fc4c`)
   addresses as the base of its unit's `.data` (its source already defined the
@@ -1683,23 +1683,23 @@ is that function's TU's, so an object of a *later* function that sits
 *before* an earlier function's object ties the two into one TU.
 
 **`ui/scene_transition.c`** (`0x80020278-0x80021188`, `NonMatching`):
-`File_0x800203e0` (`challenge_setTransitionScreenCharacterPortrait`) and
+`File_0x800203e0` (`changeSceneWithPortrait`) and
 `File_0x800204cc` (`changeScene`), both `Matching`, plus `fn_80020278`,
-`fn_80020388`, `fn_8002059C`, `fn_80020624`, `fn_800206FC`, `fn_80021064`.
+`fn_80020388`, `transitionOverlayTask`, `startTransitionOverlayTask`, `updateSceneTransition`, `fn_80021064`.
 
-- `.sdata` after `model.c`'s: `0x803CB7C8` (`fn_800206FC`) then
+- `.sdata` after `model.c`'s: `0x803CB7C8` (`updateSceneTransition`) then
   `0x803CB7CC` (`fn_80020388`, `4 mod 8`, so the same TU's).
 - `.data` after `model.c`'s: `CommonUIFiles_main` (`0x800EEFD0`,
   `fn_80020278`, `fn_80020388`), `0x800EF3B0` (`fn_80021064`), `0x800EF470`
-  (`fn_80020624`), `0x800EF4B0` and the jump table `0x800EF4C8`
-  (`fn_800206FC`), then `audioFileTable` (next unit). `fn_80021064`'s object
-  comes before `fn_80020624`'s and `fn_800206FC`'s.
+  (`startTransitionOverlayTask`), `0x800EF4B0` and the jump table `0x800EF4C8`
+  (`updateSceneTransition`), then `audioFileTable` (next unit). `fn_80021064`'s object
+  comes before `startTransitionOverlayTask`'s and `updateSceneTransition`'s.
 - Takes `extab 0x800059E8-0x80005A28`, `extabindex 0x8000723C-0x8000729C`,
   `.data 0x800EEFD0-0x800EF508`, `.sdata 0x803CB7C8-0x803CB7D8`.
-- Left out: `fn_8001FE00` (its own pool `0x803CC530-0x803CC548`, called by
-  `fn_800206FC`), `ui/match_transition` (`calledWhenStartingMatch`),
-  `fn_80020218`, `fn_8002024C`: they share only the `.bss` word
-  `lbl_8037169C` with this code. `fn_80021188`/`fn_800211BC`
+- Left out: `drawLoadingTipTexture` (its own pool `0x803CC530-0x803CC548`, called by
+  `updateSceneTransition`), `ui/match_transition` (`pickLoadingTip`),
+  `isLoadingTransitionActive`, `fn_8002024C`: they share only the `.bss` word
+  `sceneTransition` with this code. `fn_80021188`/`fn_800211BC`
   (`sndMasterVolume` wrappers, no data) are left between the two units.
 
 **`sound/sound_setup.c`** (`0x800211F0-0x80021AA0`, `NonMatching`):
@@ -1871,7 +1871,7 @@ Resolved the same day by marking the common region (next section): `synth.c`,
 |---|---|---|
 | `text/text.c` | `.data` now `0x800E8F60-0x800EE800` (was from `0x800EE6A0`) | after `handleLoadingProcess`'s jump table and a 0x1C hole come `lbl_800E8F60` (`fn_8000F150`, `calculateTextBlockWidth`, `DrawText`), `lbl_800E90F4` (`calculateTextBlockWidth`), `lbl_800E9908` (`fn_8000F3E8`), `lbl_800E9920` (`somethingSetTexturePointer`) and thirteen unreferenced font tables, then `text.c`'s own jump tables; no TU between `system/rel_loader` and `text.c` has `.data`, and an earlier TU's objects cannot follow `text.c`'s |
 | `system/rel_loader.c` | `.data 0x800E8F08-0x800E8F60`, `.rodata 0x800E6588-0x800E65D0` | `handleLoadingProcess`'s jump table, and the two `.rodata` objects only it reads, between `system/loader_files`'s and the next unit's |
-| `ui/bezier.c` | `.sdata2 0x803CC400-0x803CC420` | the pool of `interpolatePointsUnknown`/`BezierInterpolate`, noted on 2026-11-20 but not claimed |
+| `ui/bezier.c` | `.sdata2 0x803CC400-0x803CC420` | the pool of `computeBezierControlPoints`/`BezierInterpolate`, noted on 2026-11-20 but not claimed |
 | `file/dvd_init.c` | `.data 0x8010F420-0x8010F460` | read only by `initializeDVDSystem`, right after `SISamplingRate.c`'s |
 | `frontend/start_game.c` | `.rodata 0x800E6950-0x800E6970` | `startGameRelated`'s `"Goto Game ..."` string, between `orderchange.c`'s and `frontend/process_code_update`'s |
 
@@ -1899,7 +1899,7 @@ tables, not their readers' statics.
   (`0x803CBD44`) cannot start a TU.
 - The PAD functions `fn_800A94C4` ... `fn_800A97EC`, `fn_800A84C4`,
   `fn_800A77A0` ... `fn_800A7BAC` (with `.data 0x8010F460-0x80110080` and
-  pool `0x803CCEC8`), `fn_8001FE00` (own pool `0x803CC530`), and
+  pool `0x803CCEC8`), `drawLoadingTipTexture` (own pool `0x803CC530`), and
   `.data 0x801000A8-0x80108AA8` (globals, see above).
 - `fn_8000B9C8`, `fn_80036C88`, `fn_800C07BC`, `fn_80057CAC`,
   `fn_80058644` ... `fn_80058E0C`, `fn_8004A328` ... `fn_8004A9E0`: globals
@@ -1928,7 +1928,7 @@ one large struct, not one TU's objects.
 
 | unit | sections | evidence |
 |---|---|---|
-| `ui/transition_portrait_draw.c` | `.text 0x8001FE00-0x80020048` (`fn_8001FE00`), `extab 0x800059D0-0x800059D8`, `extabindex 0x80007218-0x80007224`, `.sdata2 0x803CC530-0x803CC548` | its own six-literal pool, read by nothing else, sits exactly between `model.c`'s pool (ends `0x803CC530`) and the sound unit's (`0x803CC548`); `ui/match_transition` and `ui/scene_transition` have no pool. It repeats `0.0f`/`1.0f` of `model.c`'s pool (2026-11-20), so `model.c` ends at `0x8001FE00`. Whether `calledWhenStartingMatch` (`ui/match_transition`, after it) is in the same TU is open: the two share only the `.bss` word `lbl_8037169C`. |
+| `ui/transition_portrait_draw.c` | `.text 0x8001FE00-0x80020048` (`drawLoadingTipTexture`), `extab 0x800059D0-0x800059D8`, `extabindex 0x80007218-0x80007224`, `.sdata2 0x803CC530-0x803CC548` | its own six-literal pool, read by nothing else, sits exactly between `model.c`'s pool (ends `0x803CC530`) and the sound unit's (`0x803CC548`); `ui/match_transition` and `ui/scene_transition` have no pool. It repeats `0.0f`/`1.0f` of `model.c`'s pool (2026-11-20), so `model.c` ends at `0x8001FE00`. Whether `pickLoadingTip` (`ui/match_transition`, after it) is in the same TU is open: the two share only the `.bss` word `sceneTransition`. |
 | `mcard/mcard_message_box.c` | `.text 0x8004A328-0x8004ABD8` (`fn_8004A328`, `fn_8004A34C`, `fn_8004A5B8`, `fn_8004A7D0`, `fn_8004A9E0`), `extab 0x800060A0-0x800060C0`, `extabindex 0x80007C50-0x80007C80`, `.data 0x800FB5C0-0x800FB798` | `.data lbl_800FB5C0` (0x1D8, 8-aligned) is read only by `fn_8004A34C` and sits between `skyPanoramaFileDescriptor` (`0x800FB5B0`, read by `gameSettingsRelated` of `frontend/game_settings_related`) and `effects/hand_foot_effects`'s `.data` (`0x800FB798`). `fn_8004A34C` opens the memory-card message box on `cardCheck` (sets the state byte `+0x3E` to 1) and registers `fn_8004A5B8`, `fn_8004A7D0` and `fn_8004A9E0` as its draw callbacks; nothing else references those three. `fn_8004A328` is the box's acknowledge step: called with `cardCheck` by `fn_8003F2B8`, it tests the same `+0x3E` byte and sets it to 2. The struct protocol, not a call, ties it to the unit; it has no data of its own. |
 | `graphics/debug_font.c` | `.text 0x800A7AD8-0x800A7BAC` (`fn_800A7AD8`), `extab 0x80006688-0x80006690`, `extabindex 0x8000852C-0x80008538`, `.data 0x8010F460-0x80110080`, `.sdata2 0x803CCEC8-0x803CCED0` | `fn_800A7AD8` is the only reader of `.data debugFontPixels` (0xC00) and `debugFontPalette`, which follow `file/dvd_init`'s `lbl_8010F420`, and of the pool word `0x803CCEC8` (`0.0f`), between `Dolphin/gd/GDTexture`'s pool and `graphic.c`'s. `graphic.c`'s pool holds `0.0f` again, so it is not `graphic.c` (as noted on 2026-10-14). Its `.bss` (`lbl_802ECFC0`, read only by it, between `initializeDVDSystem`'s `lbl_802EAF80` and `initRenderMode`'s `drawThreadStack`) is in the right per-TU slot but cannot be claimed: dtk reports a link-order cycle through `File_0x800a6304`/`file/disk_read`, which own `.bss` in the late `0x803C6xxx` block. |
 | `system/controller.c` | `.text 0x800A9520-0x800A983C` (`fn_800A9520`, `fn_800A97D0`, `fn_800A97EC`), `extab 0x80006758-0x80006760`, `extabindex 0x80008664-0x80008670`, `.data 0x80110080-0x80110090` | `.data lbl_80110080` (0x10, 8-aligned) sits between `graphics/debug_font`'s `.data` and `mcard.c`'s jump tables. Its readers are these three (`PADRead`/`PADClamp`/rumble code) and `PrepFilesToBeLoaded`, whose own `.data` slot is at `0x800E8EE8`, far earlier; `graphic.c`, the jukebox and `initInputDevices` (the units between the two `.data` neighbours) do not read it. |
@@ -2010,7 +2010,7 @@ no gap function is such a leaf with a later caller next to it. Per range:
   `fn_80062948`, `magikoopaMirrorBoneCallback`/`setMagikoopaMirrorCallback`, `loadDefaultMinigameRecords`,
   `fn_8006C0D0`, `fn_8006C398`, `fn_8006C488`, `fn_8006CEBC`/`fn_8006CF6C`,
   `fn_800BD478`, `fn_800C07BC`, `fn_8000B9C8`, `fn_80036C88`,
-  `fn_80020218`/`fn_8002024C`, `fn_80021188`/`fn_800211BC`,
+  `isLoadingTransitionActive`/`fn_8002024C`, `fn_80021188`/`fn_800211BC`,
   `fn_80021AA0`/`fn_80021AC0`/`fn_80021AC4`: no data of their own; callers
   only. `loadDefaultMinigameRecords` reads four unowned `.data` objects
   (`lbl_800E869C`, `lbl_800E88C4`, `lbl_800E8A2C`, `lbl_800E8A68`), but they
@@ -2184,7 +2184,7 @@ none of them reads an anonymous literal, a `.rodata` object, a jump table or
 a `.data`/`.sdata`/`.sbss` object of its own. What they touch is common
 `.bss` or globals that belong to other TUs. Per range:
 
-- `fn_8000B9C8`; `fn_80011000` ... `fn_80011358`; `fn_80020218`/`fn_8002024C`;
+- `fn_8000B9C8`; `fn_80011000` ... `fn_80011358`; `isLoadingTransitionActive`/`fn_8002024C`;
   `fn_80021188`/`fn_800211BC`; `fn_80021AA0`/`fn_80021AC0`/`fn_80021AC4`;
   `fn_80023D4C` ... `fn_80023F0C`; `fn_80036C88`; `fn_80048820`/`fn_80048BEC`;
   `fn_80049D3C`; `fn_8004A0FC`; `fn_80052188`; `fn_80052634`;
@@ -2241,7 +2241,7 @@ Rules, in order:
 |---|---|---|
 | `fn_8000B9C8` | `ui/ui_keyframe` | 2 |
 | `fn_80011000`, `fn_80011140`, `fn_800111B4`, `getAnimObjectActor`, `fn_800111FC`, `fn_80011358` | `model` (head) | 1 |
-| `fn_80020218`, `fn_8002024C` | `ui/match_transition` | 2 |
+| `isLoadingTransitionActive`, `fn_8002024C` | `ui/match_transition` | 2 |
 | `fn_80021AA0`, `fn_80021AC0`, `fn_80021AC4` | `file/character_files` (head) | 3 |
 | `fn_80023AA4` | `objinit` | 1 |
 | `fn_80023D4C`, `fn_80023D98`, `fn_80023DFC`, `fn_80023E48`, `fn_80023EEC`, `fn_80023F0C` | `sub` (head) | 3 |
@@ -2344,7 +2344,7 @@ Evidence, in the order it carries weight:
   units (`main_menu.c`, `teamselect.c`, `character_select/character_select.c`, always as a plain `bl`), uses no `.data` and shares no
   inlined helper with either neighbour. Merging it into `after_match.c` would leave two code-less tables
   instead of one; there is no evidence either way beyond that count.
-- **`afterMatchScreen`, `fn_2_1A2AC`, `fn_2_1A420`** share `changeScene(3, 6)`, `lbl_8037169C`,
+- **`afterMatchScreen`, `fn_2_1A2AC`, `fn_2_1A420`** share `changeScene(3, 6)`, `sceneTransition`,
   `lbl_2_bss_1A82xx` (the challenge screen's working blocks) and the file-select state; kept together.
 
 ### Settled later the same day: the options screen is its own TU

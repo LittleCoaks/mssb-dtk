@@ -39,7 +39,7 @@ u8 lbl_2_bss_33FBCC[0x24];
 u8 lbl_2_bss_33FB4C[0x5C]; // a MessageBoxOwner
 
 void fn_2_52690(void);
-void fn_80035B50(int arg0);
+void freeUIContainer(int arg0);
 void changeMenuScreen(u16 screen);
 void changeScene(u8 request, u16 duration);
 void menuTables_reset(void);
@@ -463,7 +463,7 @@ void fn_2_535B0(void) {
 void challengeSaveSelectScreen(void) {
     switch (*(u16 *)lbl_2_bss_33FBCC) {
     case 0:
-        if (diskReadRelated(challengeMapTexturesFileDescriptor, 8) != 0) {
+        if (loadUIContainer(challengeMapTexturesFileDescriptor, 8) != 0) {
             lbl_2_bss_33FBCC[0xD] = 0;
             if (*(u16 *)(menuControlVariables + 0x6) == 0x10) {
                 *(u16 *)lbl_2_bss_33FBCC = 1;
@@ -474,7 +474,7 @@ void challengeSaveSelectScreen(void) {
             if (g_MenuControl.sceneMode == 0xA && cardCheck[0x47] != 0) {
                 changeScene(SCENE_TRANSITION_RANDOM_IN, 6);
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-                fn_80035B50(8);
+                freeUIContainer(8);
                 g_MenuControl.sceneMode = 9;
                 g_MenuControl.sceneState = 0;
                 changeMenuScreen(MENU_SCREEN_MAIN_MENU);
@@ -486,7 +486,7 @@ void challengeSaveSelectScreen(void) {
         }
         break;
     case 1:
-        if (diskReadRelated(skyPanoramaFileDescriptorChallengeMap, 6) != 0) {
+        if (loadUIContainer(skyPanoramaFileDescriptorChallengeMap, 6) != 0) {
             *(u16 *)lbl_2_bss_33FBCC = 2;
         }
         break;

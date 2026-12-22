@@ -6,14 +6,14 @@
 #include "main/ui/File_0x800363d8.h"
 #include <math.h>
 
-/* The UI sprite buffer the handlers fill: updateHUDRelatedUI reads it as a
+/* The UI sprite buffer the handlers fill: drawUIKeyframeElement reads it as a
  * HUDSprite, SetSpriteRect as a SpriteRectBuf, the others as raw bytes. */
-u8 lbl_80366188[0x90];
+u8 uiSpriteBuffer[0x90];
 
 u8 lbl_803CBBE4;
-f32 lbl_803CBBE0;
-f32 lbl_803CBBDC;
-u32 lbl_803CBBD8;
+f32 uiPlaneDistance;
+f32 uiDesignDistance;
+u32 uiSpriteTexture;
 
 void drawSpriteQuad(void* sprite);
 
@@ -171,7 +171,7 @@ typedef struct UIRecordFlags {
     u8 chained : 1;
 } UIRecordFlags;
 
-int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5,
+int runUIElementAttachCallbacks(u32* frame, struct UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5,
                              u32* arg6, s16* path) {
     UIPartList* elem;
     HUDKeyEntry* key;
@@ -233,7 +233,7 @@ int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementInd
 
     elementIndex--;
     partPtr = &elem->parts[elementIndex];
-    lbl_80366188[0x7F] = 0;
+    uiSpriteBuffer[0x7F] = 0;
     if (path != NULL) {
         path[1] = 0;
     }
@@ -330,18 +330,18 @@ int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementInd
                     case 6:
                     case 7:
                         if (path != NULL) {
-                            void (*cb)(u8*, Mtx) = *(void (**)(u8*, Mtx))(lbl_80366188 + 0x88);
+                            void (*cb)(u8*, Mtx) = *(void (**)(u8*, Mtx))(uiSpriteBuffer + 0x88);
 
                             if (cb != NULL) {
-                                *(s16**)(lbl_80366188 + 0x6C) = path;
-                                *(Mtx**)(lbl_80366188 + 0x64) = &m1;
-                                *(u32*)(lbl_80366188 + 0x68) = block.colors[0].rgba;
-                                cb(lbl_80366188, m1);
+                                *(s16**)(uiSpriteBuffer + 0x6C) = path;
+                                *(Mtx**)(uiSpriteBuffer + 0x64) = &m1;
+                                *(u32*)(uiSpriteBuffer + 0x68) = block.colors[0].rgba;
+                                cb(uiSpriteBuffer, m1);
                             }
                         }
                         if (frames[0].mode == 3) {
                             childFrame = frameVal - (curTime << 16);
-                            updateMenuOrBackgroundUI(&childFrame, layout, frames[0].textureIndex, m1, arg4,
+                            runUIElementAttachCallbacks(&childFrame, layout, frames[0].textureIndex, m1, arg4,
                                                      block.colors[0].rgba, &childArg6, path + 2);
                         }
                         break;
@@ -399,16 +399,16 @@ typedef struct UIMtx {
     Mtx m;
 } UIMtx;
 
-const Mtx lbl_800E65D0 = {0};
+const Mtx zeroMtx = {0};
 
-#define HUD_SPRITE ((HUDSprite*)lbl_80366188)
+#define HUD_SPRITE ((HUDSprite*)uiSpriteBuffer)
 
-void fn_8000E030(UIKeyframe* key, Mtx mtx, UIDrawBlock* block);
-void fn_8000D8A4(UIKeyframe* key, Mtx mtx, UIDrawBlock* block);
+void drawUIDisc(UIKeyframe* key, Mtx mtx, UIDrawBlock* block);
+void drawUIRing(UIKeyframe* key, Mtx mtx, UIDrawBlock* block);
 void setSpriteAlphaTestDisabled(u8 flag);
 void clearSpriteLayerZ(void);
 
-s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5, u32* arg6,
+s32 drawUIKeyframeElement(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5, u32* arg6,
                        TextureHeader* textures) {
     UIPartList* elem;
     HUDKeyEntry* key;
@@ -469,7 +469,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
 
     elementIndex--;
     partPtr = &elem->parts[elementIndex];
-    lbl_80366188[0x7F] = 0;
+    uiSpriteBuffer[0x7F] = 0;
     corners = (s32*)block.corners;
 
     /* The other parts are drawn from the last one down to the second. */
@@ -563,7 +563,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                         f32 depth = m1[2][3];
                         f32 scale = -depth / 1280.0f;
 
-                        *(UIMtx*)depthMtx = *(const UIMtx*)lbl_800E65D0;
+                        *(UIMtx*)depthMtx = *(const UIMtx*)zeroMtx;
                         depthMtx[0][0] = depthMtx[1][1] = depthMtx[2][2] = scale;
                         depthMtx[2][3] = depth;
                         PSMTXInverse(depthMtx, depthMtx);
@@ -627,7 +627,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                             drawIt = HUD_SPRITE->callback(HUD_SPRITE);
                         }
                         if (drawIt != 0) {
-                            drawSpriteQuad(lbl_80366188);
+                            drawSpriteQuad(uiSpriteBuffer);
                         }
                         break;
                     }
@@ -650,9 +650,9 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                         }
                         if (drawIt != 0) {
                             if (0.0f == block.discRadius) {
-                                fn_8000E030(from, m1, &block);
+                                drawUIDisc(from, m1, &block);
                             } else {
-                                fn_8000D8A4(from, m1, &block);
+                                drawUIRing(from, m1, &block);
                             }
                         }
                         break;
@@ -667,12 +667,12 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                             drawIt = HUD_SPRITE->callback(HUD_SPRITE);
                         }
                         if (drawIt != 0) {
-                            DrawSprite_TexObj(lbl_80366188, (void*)lbl_803CBBD8);
+                            DrawSprite_TexObj(uiSpriteBuffer, (void*)uiSpriteTexture);
                         }
                         break;
                     case 3:
                         drawIt = frameVal - (curTime << 16);
-                        updateHUDRelatedUI(&drawIt, layout, frames[0].textureIndex, m1, arg4, block.colors[0].rgba,
+                        drawUIKeyframeElement(&drawIt, layout, frames[0].textureIndex, m1, arg4, block.colors[0].rgba,
                                            &childArg6, textures);
                         break;
                     }
@@ -687,7 +687,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
 }
 
 
-void fn_8000CC4C(UILayout* layout, u8* part, const void* src, u32 offset, u32 size) {
+void setUIPartField(UILayout* layout, u8* part, const void* src, u32 offset, u32 size) {
     u32 n;
     u8* rec;
     s32 i;
@@ -781,7 +781,7 @@ void fn_8000CC4C(UILayout* layout, u8* part, const void* src, u32 offset, u32 si
     }
 }
 
-u32 fn_8000CEF0(void* layoutArg, u32 elementIndex, u32 partIndex, int frame, LayoutFrameInfo* outArg) {
+u32 getUIPartRecord(void* layoutArg, u32 elementIndex, u32 partIndex, int frame, LayoutFrameInfo* outArg) {
     UILayout* layout = (UILayout*)layoutArg;
     u8* elem = *(u8**)(layout->elementTable + elementIndex * 4 + 8);
     u8* part;
@@ -825,7 +825,7 @@ u32 fn_8000CEF0(void* layoutArg, u32 elementIndex, u32 partIndex, int frame, Lay
     return 1;
 }
 
-/* A part of a layout that triggerDefaultHUDAction plays: its keyframes in time order. */
+/* A part of a layout that drawUIAnimElement plays: its keyframes in time order. */
 typedef struct UIAnimPart {
     /* 0x0 */ u16 count;
     /* 0x2 */ u16 subSize;
@@ -833,12 +833,12 @@ typedef struct UIAnimPart {
 } UIAnimPart;
 
 
-void fn_8000E7BC(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block, u32 flagBits);
-void fn_8000E2D4(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block);
-void fn_8000DC9C(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block);
-void fn_8000EC0C(UIAnimRecord* rec, TextureHeader* textures, void* mtxA, void* block, u32 arg4);
+void buildUIAnimQuad(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block, u32 flagBits);
+void drawUIAnimDisc(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block);
+void drawUIAnimRing(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block);
+void buildUIAnimSprite(UIAnimRecord* rec, TextureHeader* textures, void* mtxA, void* block, u32 arg4);
 
-s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5,
+s32 drawUIAnimElement(u32* frame, struct UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5,
                             u32* arg6, TextureHeader* textures) {
     UIPartList* elem;
     HUDKeyList* keys;
@@ -890,7 +890,7 @@ s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementInde
 
     elementIndex--;
     partPtr = &elem->parts[elementIndex];
-    lbl_80366188[0x7F] = 0;
+    uiSpriteBuffer[0x7F] = 0;
 
     /* The other parts are drawn from the last one down to the second. */
     do {
@@ -967,19 +967,19 @@ s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementInde
                     switch (rec->drawOp) {
                     case 1:
                     case UI_DRAW_QUAD_CORNER_COLORS:
-                        fn_8000E7BC(rec, m1, &block, arg4);
+                        buildUIAnimQuad(rec, m1, &block, arg4);
                         drawIt = 1;
                         if (HUD_SPRITE->callback != NULL && rec->useCallback) {
                             drawIt = HUD_SPRITE->callback(HUD_SPRITE);
                         }
                         if (drawIt != 0) {
-                            drawSpriteQuad(lbl_80366188);
+                            drawSpriteQuad(uiSpriteBuffer);
                         }
                         break;
                     case UI_DRAW_DISC:
                         drawIt = 1;
                         if (HUD_SPRITE->callback != NULL && rec->useCallback) {
-                            *(UIAnimRecord**)(lbl_80366188 + 0x78) = rec;
+                            *(UIAnimRecord**)(uiSpriteBuffer + 0x78) = rec;
                             HUD_SPRITE->w70 = 0;
                             HUD_SPRITE->h7C = 1;
                             HUD_SPRITE->b7E = 1;
@@ -997,25 +997,25 @@ s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementInde
                         }
                         if (drawIt != 0) {
                             if (0.0f == block.discRadius) {
-                                fn_8000E2D4(rec, m1, &block);
+                                drawUIAnimDisc(rec, m1, &block);
                             } else {
-                                fn_8000DC9C(rec, m1, &block);
+                                drawUIAnimRing(rec, m1, &block);
                             }
                         }
                         break;
                     case 4:
-                        fn_8000EC0C(rec, textures, m1, &block, arg4);
+                        buildUIAnimSprite(rec, textures, m1, &block, arg4);
                         drawIt = 1;
                         if (HUD_SPRITE->callback != NULL && rec->useCallback) {
                             drawIt = HUD_SPRITE->callback(HUD_SPRITE);
                         }
                         if (drawIt != 0) {
-                            DrawSprite_TexObj(lbl_80366188, (void*)lbl_803CBBD8);
+                            DrawSprite_TexObj(uiSpriteBuffer, (void*)uiSpriteTexture);
                         }
                         break;
                     case 5:
                         drawIt = frameVal - (curTime << 16);
-                        triggerDefaultHUDAction(&drawIt, layout, rec->index, m1, arg4, block.colors[0].rgba,
+                        drawUIAnimElement(&drawIt, layout, rec->index, m1, arg4, block.colors[0].rgba,
                                                 &childArg6, textures);
                         break;
                     }
@@ -1028,18 +1028,18 @@ s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementInde
     return result;
 }
 
-s32 handleUIAction(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5, u32* arg6,
+s32 drawUIElement(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5, u32* arg6,
                     TextureHeader* textures) {
     s16 path[60];
 
     if (layout->unk6 == 0) {
-        return triggerDefaultHUDAction(frame, layout, elementIndex, mtx, arg4, arg5, arg6, textures);
+        return drawUIAnimElement(frame, layout, elementIndex, mtx, arg4, arg5, arg6, textures);
     } else if ((*(UILayoutElement**)(layout->elementTable + elementIndex * 4 + 8))->flags & 0x80000000) {
         path[0] = -1;
         path[1] = 0;
-        return updateMenuOrBackgroundUI(frame, layout, elementIndex, mtx, arg4, arg5, arg6, &path[2]);
+        return runUIElementAttachCallbacks(frame, layout, elementIndex, mtx, arg4, arg5, arg6, &path[2]);
     } else {
-        return updateHUDRelatedUI(frame, layout, elementIndex, mtx, arg4, arg5, arg6, textures);
+        return drawUIKeyframeElement(frame, layout, elementIndex, mtx, arg4, arg5, arg6, textures);
     }
 }
 
@@ -1079,7 +1079,7 @@ static void SetVertexPos(SpriteVertex* vtx, const f32* corner) {
 void drawSpriteFan(void* vtx, s32 count);
 void DrawNullSprite(void* vtx, s32 count);
 
-void fn_8000D8A4(UIKeyframe* key, Mtx mtx, UIDrawBlock* block) {
+void drawUIRing(UIKeyframe* key, Mtx mtx, UIDrawBlock* block) {
     SpriteVertex verts[516];
     f32 outer[257][3];
     f32 inner[257][3];
@@ -1194,7 +1194,7 @@ void fn_8000D8A4(UIKeyframe* key, Mtx mtx, UIDrawBlock* block) {
     DrawNullSprite(verts, columns);
 }
 
-void fn_8000DC9C(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
+void drawUIAnimRing(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
     SpriteVertex verts[516];
     f32 outer[257][3];
     f32 inner[257][3];
@@ -1308,7 +1308,7 @@ void fn_8000DC9C(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
     DrawNullSprite(verts, columns);
 }
 
-void fn_8000E030(UIKeyframe* key, Mtx mtx, UIDrawBlock* block) {
+void drawUIDisc(UIKeyframe* key, Mtx mtx, UIDrawBlock* block) {
     Vec center;
     Vec p;
     SpriteVertex verts[259];
@@ -1377,14 +1377,14 @@ typedef struct Vec3i {
 } Vec3i;
 
 /* Transforms a point by a matrix and rounds each result toward zero. src->z scales the
- * translation column; fn_8000E2D4 never sets it, as in the original game. */
+ * translation column; drawUIAnimDisc never sets it, as in the original game. */
 static inline void MultVecRound(Mtx m, Vec* src, Vec3i* dst) {
     dst->x = m[0][0] * src->x + m[0][1] * src->y + m[0][3] * src->z;
     dst->y = m[1][0] * src->x + m[1][1] * src->y + m[1][3] * src->z;
     dst->z = m[2][0] * src->x + m[2][1] * src->y + m[2][3] * src->z;
 }
 
-void fn_8000E2D4(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
+void drawUIAnimDisc(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
     Vec verts[257];
     u32 colors[257];
     Vec center;
@@ -1458,7 +1458,7 @@ void getSinCos(f32 angle, f32* out) {
     out[1] = cos(angle);
 }
 
-void fn_8000E7BC(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block, u32 flagBits) {
+void buildUIAnimQuad(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block, u32 flagBits) {
     f32 quad[16];
     SpriteRectBuf* buf;
 
@@ -1472,7 +1472,7 @@ void fn_8000E7BC(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block, u32 flagBits) {
     quad[5] = 256.0f;
     AddVec2iToQuad(quad, mtx, (s32*)block->corners);
 
-    buf = (SpriteRectBuf*)lbl_80366188;
+    buf = (SpriteRectBuf*)uiSpriteBuffer;
     buf->unk7e = 0;
     *(UIAnimRecord**)(buf->unk74 + 4) = rec;
     buf->verts[0].color = block->colors[0].rgba;
@@ -1492,7 +1492,7 @@ void fn_8000E7BC(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block, u32 flagBits) {
     }
 }
 
-#define SPRITE_RECT_BUF ((SpriteRectBuf*)lbl_80366188)
+#define SPRITE_RECT_BUF ((SpriteRectBuf*)uiSpriteBuffer)
 
 /* The index for each image is in the first halfword of the following record. */
 typedef struct {
@@ -1518,7 +1518,7 @@ void SetSpriteRect(u8* sprite, u8* base, Mtx mtx, s32* vec2i, u32 flagBits) {
     f32 y = 0.0f;
 
     rect = spriteImage(file, *(u16*)(sprite + 6));
-    lbl_803CBBD8 = (u32)rect;
+    uiSpriteTexture = (u32)rect;
 
     quad[0] = x;
     quad[1] = y;
@@ -1571,7 +1571,7 @@ void SetSpriteRect(u8* sprite, u8* base, Mtx mtx, s32* vec2i, u32 flagBits) {
     SPRITE_RECT_BUF->flags = flagBits | ((sprite[8] >> 5) & 1);
 }
 
-void fn_8000EC0C(UIAnimRecord* rec, TextureHeader* textures, void* mtxA, void* blockArg, u32 flagBits) {
+void buildUIAnimSprite(UIAnimRecord* rec, TextureHeader* textures, void* mtxA, void* blockArg, u32 flagBits) {
     SpriteTextureFile* file = (SpriteTextureFile*)textures;
     f32 quad[16];
     SpriteTextureImage* rect;
@@ -1579,7 +1579,7 @@ void fn_8000EC0C(UIAnimRecord* rec, TextureHeader* textures, void* mtxA, void* b
     f32 y = 0.0f;
 
     rect = spriteImage(file, rec->index);
-    lbl_803CBBD8 = (u32)rect;
+    uiSpriteTexture = (u32)rect;
 
     quad[0] = x;
     quad[1] = y;

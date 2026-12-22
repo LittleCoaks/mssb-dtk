@@ -247,7 +247,7 @@ void maybe_updateBallStrikeOutUI(DrawingSceneStruct* node) {
                 state = 2;
             }
         }
-        setIndicatorSlotState(node, i + 1, i + 1, 0x107, state);
+        setUIPartTextureFromElement(node, i + 1, i + 1, 0x107, state);
     }
 
     ((BallStrikeOutScene*)node)->shownStrikes = g_BallsStrikesOuts.strikes;
@@ -271,8 +271,8 @@ void draw_ScoreInningHud(void) {
         HUD_RECORD(scene, 3)->elementIndex = 0x116;
     }
 
-    setIndicatorSlotState((DrawingSceneStruct*)scene, 3, 1, 0x110, lbl_3_data_F4D0[g_Scores.Inning - 1]);
-    setIndicatorSlotState((DrawingSceneStruct*)scene, 3, 3, 0x110, lbl_3_data_F4D0[g_Scores.Inning - 1]);
+    setUIPartTextureFromElement((DrawingSceneStruct*)scene, 3, 1, 0x110, lbl_3_data_F4D0[g_Scores.Inning - 1]);
+    setUIPartTextureFromElement((DrawingSceneStruct*)scene, 3, 3, 0x110, lbl_3_data_F4D0[g_Scores.Inning - 1]);
 
     if (g_Scores.Inning >= 10) {
         HUD_RECORD(scene, 7)->flags &= ~UI_FLAG_VISIBLE;
@@ -280,14 +280,14 @@ void draw_ScoreInningHud(void) {
         HUD_RECORD(scene, 9)->flags |= UI_FLAG_VISIBLE;
         HUD_RECORD(scene, 9)->frame = 0;
         HUD_RECORD(scene, 8)->frame = 1 << 16;
-        setIndicatorSlotState((DrawingSceneStruct*)scene, 9, 1, 0x112, g_Scores.Inning / 10);
-        setIndicatorSlotState((DrawingSceneStruct*)scene, 8, 2, 0x112, g_Scores.Inning % 10);
-        setIndicatorSlotState((DrawingSceneStruct*)scene, 9, 4, 0x112, g_Scores.Inning / 10);
-        setIndicatorSlotState((DrawingSceneStruct*)scene, 8, 5, 0x112, g_Scores.Inning % 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 9, 1, 0x112, g_Scores.Inning / 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 8, 2, 0x112, g_Scores.Inning % 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 9, 4, 0x112, g_Scores.Inning / 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 8, 5, 0x112, g_Scores.Inning % 10);
     } else {
         HUD_RECORD(scene, 7)->frame = 2 << 16;
-        setIndicatorSlotState((DrawingSceneStruct*)scene, 7, 3, 0x112, g_Scores.Inning);
-        setIndicatorSlotState((DrawingSceneStruct*)scene, 7, 6, 0x112, g_Scores.Inning);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 7, 3, 0x112, g_Scores.Inning);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 7, 6, 0x112, g_Scores.Inning);
     }
 
     if (g_Scores.scores[0].total >= 10) {
@@ -385,8 +385,8 @@ void draw_initStarGuageHud(void) {
     next = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][next][0];
     HUD_RECORD(scene, 6)->frame = inMemRoster[g_GameLogic.teamBatting][next].stats.CharID << 16;
 
-    load_Icon(scene, 13, 1, 0x2A, lbl_3_data_D22C[inMemRoster[g_GameLogic.teamFielding][g_Pitcher.rosterID].stats.CharacterClass]);
-    load_Icon(scene, 14, 1, 0x2A, lbl_3_data_D22C[inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CharacterClass]);
+    overrideUIPartTexture(scene, 13, 1, 0x2A, lbl_3_data_D22C[inMemRoster[g_GameLogic.teamFielding][g_Pitcher.rosterID].stats.CharacterClass]);
+    overrideUIPartTexture(scene, 14, 1, 0x2A, lbl_3_data_D22C[inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CharacterClass]);
 
     if (g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] != 0) {
         HUD_RECORD(scene, 15)->frame = (g_GameLogic.teams[g_GameLogic.teamFielding] + 4) << 16;
@@ -409,16 +409,16 @@ void draw_initStarGuageHud(void) {
     }
 
     if (inningSetting.starSkillsSetting == 0 && g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
-        load_Icon(scene, 3, 1, 0x22, starGuageIconIDs[0]);
-        load_Icon(scene, 4, 1, 0x22, starGuageIconIDs[0]);
+        overrideUIPartTexture(scene, 3, 1, 0x22, starGuageIconIDs[0]);
+        overrideUIPartTexture(scene, 4, 1, 0x22, starGuageIconIDs[0]);
         HUD_RECORD(scene, 3)->rgba = (HUD_RECORD(scene, 3)->rgba & 0xFF) | 0xBEBEBE00;
         HUD_RECORD(scene, 4)->rgba = (HUD_RECORD(scene, 4)->rgba & 0xFF) | 0xBEBEBE00;
         for (i = 0x18; i <= 0x2B; i++) {
             HUD_RECORD(scene, i)->flags &= ~UI_FLAG_VISIBLE;
         }
     } else {
-        load_Icon(scene, 3, 1, 0x22, starGuageIconIDs[inMemRoster[g_GameLogic.teamFielding][g_Pitcher.rosterID].stats.CaptainStarHitPitch]);
-        load_Icon(scene, 4, 1, 0x22, starGuageIconIDs[inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CaptainStarHitPitch]);
+        overrideUIPartTexture(scene, 3, 1, 0x22, starGuageIconIDs[inMemRoster[g_GameLogic.teamFielding][g_Pitcher.rosterID].stats.CaptainStarHitPitch]);
+        overrideUIPartTexture(scene, 4, 1, 0x22, starGuageIconIDs[inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CaptainStarHitPitch]);
     }
 
     if (g_GameLogic.IsStarChance != 0) {

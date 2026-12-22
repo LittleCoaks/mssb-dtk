@@ -19,7 +19,7 @@
 #include "HugeAnimStruct.h"
 
 extern u8 lbl_800EFBA4[];
-extern u8 lbl_8037169C[];
+extern u8 sceneTransition[];
 extern u8 lbl_80366158[];
 extern u8 practice_subMenu_length[][5];
 extern u8 practiceMenu_typeIconOrder[];
@@ -210,7 +210,7 @@ void practice_mainMenu_stateHandling(void) {
                 changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
                 g_Practice.progressNeedsSave = FALSE;
             }
-        } else if (lbl_8037169C[0x13] != 0) {
+        } else if (sceneTransition[0x13] != 0) {
             stopMenuMusic();
             fn_8004CC18();
             switchSecondaryGameMode(0x11);
@@ -311,7 +311,7 @@ void practice_subMenu_stateHandling(void) {
             }
             break;
         }
-        if (lbl_8037169C[0x13] == 0 && g_Practice.practiceType_2 != PRACTICE_TYPE_FREEPLAY) {
+        if (sceneTransition[0x13] == 0 && g_Practice.practiceType_2 != PRACTICE_TYPE_FREEPLAY) {
             break;
         }
         switch (g_Practice.practiceType_2) {
@@ -462,7 +462,7 @@ void practiceRelatedMenu(void) {
         if (g_GameLogic.framesInGameStatus_copy >= 0x5A) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             g_Practice.practiceState++;
         }
         break;

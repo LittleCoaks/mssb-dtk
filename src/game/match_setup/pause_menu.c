@@ -42,13 +42,13 @@ extern u8 CommonUIFiles_pauseMenu[0x3E0];
 extern u8 lbl_800EFBA4[];
 extern u8 lbl_3_data_F918[];
 extern u8 challengeTransitionPortraitIDs[];
-extern u8 lbl_8037169C[];
+extern u8 sceneTransition[];
 void fn_3_AE900(void);
 void fn_3_ADEDC(void);
 void exitMenu_resetFrame(void);
 void initFielders(void);
 void setPitcherStatsToInMemPitcher(int arg0);
-void fn_80035B50(int arg0);
+void freeUIContainer(int arg0);
 extern CharacterStats inMemRoster[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 extern void QueueTextToDisplay(int code, int arg1);
 extern void camScript_stop(void);
@@ -354,7 +354,7 @@ void loadPauseMenu(void) {
         }
         pauseMenuCameraAngle();
     } else {
-        if (diskReadRelated(CommonUIFiles_pauseMenu + 0x20, 0x13) != 0) {
+        if (loadUIContainer(CommonUIFiles_pauseMenu + 0x20, 0x13) != 0) {
             if (pauseControl._1D8 == FALSE) {
                 pauseControl._1D1 = 2;
                 pauseControl.state = 0;
@@ -422,7 +422,7 @@ void fn_3_AEC50(void) {
             sound_crowd_EffectsStruct._2A = 1;
             sound_crowd_EffectsStruct._24 = 5;
         }
-        if (lbl_8037169C[0x13] != FALSE) {
+        if (sceneTransition[0x13] != FALSE) {
             pauseControl.state = 4;
         }
         break;
@@ -476,19 +476,19 @@ void fn_3_AEC50(void) {
         if (g_GameLogic.framesInGameStatus_copy > 0x2D) {
             if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
                 if (g_d_GameSettings.bJMatchInd == 1) {
-                    challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.captain]);
+                    changeSceneWithPortrait(SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.captain]);
                 } else {
-                    challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.opponentCaptain]);
+                    changeSceneWithPortrait(SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.opponentCaptain]);
                 }
             } else {
                 changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             }
         }
-        if (lbl_8037169C[0x13] != FALSE) {
+        if (sceneTransition[0x13] != FALSE) {
             g_GameLogic.framesOfExitingToMenu = TRUE;
             pauseControl._1D9 = 2;
             g_d_GameSettings._13 = TRUE;
-            fn_80035B50(0x13);
+            freeUIContainer(0x13);
             fn_8004CC18();
         }
         break;
@@ -592,7 +592,7 @@ void pauseMenu_resumeMatch(void) {
 
     if (pauseControl.counter <= 1) {
         highLevelSimulationFlag[2] = FALSE;
-        fn_80035B50(0x13);
+        freeUIContainer(0x13);
     }
     resetPitcherValuesBetweenBatters(TRUE);
     setBatterContactConstants();
@@ -644,7 +644,7 @@ void fn_3_AE334(void) {
             sound_crowd_EffectsStruct._2A = 1;
             sound_crowd_EffectsStruct._24 = 5;
         }
-        if (lbl_8037169C[0x13] != FALSE) {
+        if (sceneTransition[0x13] != FALSE) {
             pauseControl.state = 4;
         }
         break;
@@ -698,19 +698,19 @@ void fn_3_AE334(void) {
         if (g_GameLogic.framesInGameStatus_copy > 0x2D) {
             if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
                 if (g_d_GameSettings.bJMatchInd == 1) {
-                    challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.captain]);
+                    changeSceneWithPortrait(SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.captain]);
                 } else {
-                    challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.opponentCaptain]);
+                    changeSceneWithPortrait(SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.opponentCaptain]);
                 }
             } else {
                 changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             }
         }
-        if (lbl_8037169C[0x13] != FALSE) {
+        if (sceneTransition[0x13] != FALSE) {
             g_GameLogic.framesOfExitingToMenu = TRUE;
             pauseControl._1D9 = 2;
             g_d_GameSettings._13 = TRUE;
-            fn_80035B50(0x13);
+            freeUIContainer(0x13);
             fn_8004CC18();
         }
         break;
@@ -838,7 +838,7 @@ void pauseMenu_resumeAfterLineupChange(void) {
     int i;
 
     if (pauseControl.state == 0) {
-        fn_80035B50(0x13);
+        freeUIContainer(0x13);
         pauseMenu_applyFieldingPositions();
         animRelated[0x9B] = 0;
         pauseControl.state = pauseControl.state + 1;

@@ -11,12 +11,12 @@
  * naming a LAYOUT ELEMENT inside a loaded texture/layout CONTAINER. A screen
  * is built from a DESCRIPTOR LIST by addGraphicsElementToScene onto a
  * drawing-script node, kept reachable by HANDLE through graphicsRelatedArray
- * (node->firstHandle + handle), animated by maybeProcessUIUpdates stepping a
+ * (node->firstHandle + handle), animated by updateAndDrawUIRecords stepping a
  * per-record 16.16 frame counter, and freed by node with
  * removeGraphicsElementFromScene (by handle; it never walks children).
  *
  * Layout traced live on GYQE01 by ProjectRio-ASM (Include/Rio/MenuScene.h,
- * docs/menu_scenes.md), as read by maybeProcessUIUpdates (0x80035168) and
+ * docs/menu_scenes.md), as read by updateAndDrawUIRecords (0x80035168) and
  * allocateGraphicsSlot (0x80034F50). The text engine sees the same records
  * as TextGraphicsObject (text/text_channel.h): a text record keeps its glyph
  * string at +0x0C, so +0x0C..+0x48 is element specific. */
@@ -125,7 +125,7 @@ extern UIRecord menuGraphicsStructures[UI_RECORD_COUNT];        // 0x8039C3E0
 extern s16 textureContainerTags[TEXTURE_TAG_COUNT];             // 0x8023D6C0, -1 = free
 extern TextureContainerSlot textureContainerSlots[TEXTURE_SLOT_COUNT]; // 0x803C4BE0
 
-/* maybeProcessUIUpdates draws pool records [uiDrawLoopStart, uiDrawLoopEnd)
+/* updateAndDrawUIRecords draws pool records [uiDrawLoopStart, uiDrawLoopEnd)
  * each frame, then the text pass. Stock values 0 and UI_RECORD_COUNT. */
 extern u32 uiDrawLoopStart;   // 0x803CBC98
 extern u32 uiDrawLoopEnd;     // 0x803CB814

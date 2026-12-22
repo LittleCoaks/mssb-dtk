@@ -54,7 +54,7 @@ extern u8 wallBall_inningLimitThreshold;
 extern s16 wallBall_lastInningMultiplier;
 extern u8 minigameAIStrengthTable[8][5];
 extern u8 lbl_800EFBA4[0x10];
-extern u8 lbl_8037169C[0x1C];
+extern u8 sceneTransition[0x1C];
 extern u8 us80893314[8];
 extern void camScript_stop(void);
 extern void fn_3_FBD58(void);
@@ -410,7 +410,7 @@ void wallBallRoundIntro(void) {
         }
         break;
     case TRANSITION_CALCULATION_TYPE_2:
-        if (lbl_8037169C[0x13] != 0) {
+        if (sceneTransition[0x13] != 0) {
             camScript_stop();
             fn_3_FBD58();
             g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_3;

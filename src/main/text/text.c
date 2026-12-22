@@ -2088,7 +2088,7 @@ void fn_8000F534(TextGraphicsObject* graphics, BOOL visible) {
     screenTextArray.blocks[channel->blockIndex].state = TEXT_STATE_SHOWN;
     slot = graphics->textureSlot;
     element = graphics->elementIndex;
-    fn_8000CEF0(textureContainerSlots[slot].layout, element, 0, channel->unk6, (LayoutFrameInfo*)&frame);
+    getUIPartRecord(textureContainerSlots[slot].layout, element, 0, channel->unk6, (LayoutFrameInfo*)&frame);
     x = frame.pos.x;
     y = frame.pos.y;
 
@@ -2108,7 +2108,7 @@ void fn_8000F534(TextGraphicsObject* graphics, BOOL visible) {
     } else if (fontSize == FONT_SIZE_LARGE) {
         screenTextArray.blocks[channel->blockIndex].style = TEXT_STYLE_LARGE;
     } else {
-        fn_8000CEF0(textureContainerSlots[slot].layout, frame.textureIndex, 0, 0, (LayoutFrameInfo*)&elementFrame);
+        getUIPartRecord(textureContainerSlots[slot].layout, frame.textureIndex, 0, 0, (LayoutFrameInfo*)&elementFrame);
         fontSize = (elementFrame.scale.x * 0x100) / (s32)UI_SCALE_ONE;
         if (fontSize < 17) {
             screenTextArray.blocks[channel->blockIndex].style = TEXT_STYLE_SMALL_2;
@@ -2127,7 +2127,7 @@ void fn_8000F534(TextGraphicsObject* graphics, BOOL visible) {
         setBlockPosition(channel->blockIndex, x, y);
     }
 
-    if (fn_8000CEF0(textureContainerSlots[slot].layout, element, 1, channel->unk6, (LayoutFrameInfo*)&frame) != 0) {
+    if (getUIPartRecord(textureContainerSlots[slot].layout, element, 1, channel->unk6, (LayoutFrameInfo*)&frame) != 0) {
         screenTextArray.blocks[channel->blockIndex].shadowColor =
             multBottomBits_asFloat(frame.u.sprite.colors[0].rgba, graphics->rgba);
         screenTextArray.blocks[channel->blockIndex].shadowX = frame.pos.x - screenTextArray.blocks[channel->blockIndex].x;
@@ -2412,8 +2412,8 @@ s32 initializeTextParameters(s32 bankIndex, s32 stringIndex, s32 x, s32 y, u8 dr
     return i;
 }
 
-extern f32 lbl_803CBBDC;
-extern f32 lbl_803CBBE0;
+extern f32 uiDesignDistance;
+extern f32 uiPlaneDistance;
 
 void drawTransformedSprite(s32 x, s32 y, u16 s, u16 t, u16 w, u32 color, s32 style, MtxPtr mtx) {
     Quaternion c3;
@@ -2462,7 +2462,7 @@ void drawTransformedSprite(s32 x, s32 y, u16 s, u16 t, u16 w, u32 color, s32 sty
     p3 = (Vec*)&c3;
 
     if (mtx == NULL) {
-        f32 k = lbl_803CBBE0 / lbl_803CBBDC;
+        f32 k = uiPlaneDistance / uiDesignDistance;
         PSMTXScale(m, k, k, 1.0f);
         PSMTXConcat(m, trans, m);
     }
@@ -2486,7 +2486,7 @@ void drawTransformedSprite(s32 x, s32 y, u16 s, u16 t, u16 w, u32 color, s32 sty
         vtx[2].pos.z = c3.z;
         vtx[3].pos.z = c1.z;
     } else {
-        vtx[0].pos.z = vtx[1].pos.z = vtx[2].pos.z = vtx[3].pos.z = -lbl_803CBBE0;
+        vtx[0].pos.z = vtx[1].pos.z = vtx[2].pos.z = vtx[3].pos.z = -uiPlaneDistance;
     }
     vtx[0].color = vtx[1].color = vtx[2].color = vtx[3].color = color;
 
