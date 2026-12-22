@@ -22,6 +22,34 @@
 
 typedef void (*MapObjectDrawFn)(s32 idx);
 
+// drawStep in the draw functions below. Each function has its own steps.
+typedef enum MapObjectFadeInFixedStep {
+    FADE_IN_FIXED_START,
+    FADE_IN_FIXED_FADING,
+    FADE_IN_FIXED_DONE,
+} MapObjectFadeInFixedStep;
+
+typedef enum MapObjectFadeOutDrawStep {
+    FADE_OUT_DRAW_START,
+    FADE_OUT_DRAW_BEGIN_FADE,
+    FADE_OUT_DRAW_FADING,
+    FADE_OUT_DRAW_DONE,
+} MapObjectFadeOutDrawStep;
+
+typedef enum MapObjectFadeInDrawStep {
+    FADE_IN_DRAW_START,
+    FADE_IN_DRAW_FADING,
+    FADE_IN_DRAW_DONE,
+} MapObjectFadeInDrawStep;
+
+typedef enum MapObjectFadeOutWaitDrawStep {
+    FADE_OUT_WAIT_START,
+    FADE_OUT_WAIT_FADING,
+    FADE_OUT_WAIT_FADE_FINISHED,
+    FADE_OUT_WAIT_HIDDEN,
+    FADE_OUT_WAIT_DONE,
+} MapObjectFadeOutWaitDrawStep;
+
 extern MapObjectFn mapObjectPlayAnimAndFadeOutSteps[];
 extern MapObjectFn mapObjectFadeOutSteps[];
 extern MapObjectFn mapObjectFadeInSteps[];
@@ -878,10 +906,10 @@ void mapObject_drawFadeInFixed(s32 idx) {
     GXColor color = inputParams[0].ambient;
     int v;
     switch (obj->drawStep) {
-    case 0:
+    case FADE_IN_FIXED_START:
         obj->opacity = 0.0f;
-        obj->drawStep = 1;
-    case 1:
+        obj->drawStep = FADE_IN_FIXED_FADING;
+    case FADE_IN_FIXED_FADING:
         obj->opacity += 0.02;
         v = (int)(256.0f * obj->opacity);
         if (v < 0xFF) {
@@ -891,10 +919,10 @@ void mapObject_drawFadeInFixed(s32 idx) {
         } else {
             color.a = 0xFF;
             adjustLightingParams(FALSE, color);
-            obj->drawStep = 2;
+            obj->drawStep = FADE_IN_FIXED_DONE;
         }
         break;
-    case 2:
+    case FADE_IN_FIXED_DONE:
         obj->opacity = 0.0f;
         break;
     }
@@ -906,14 +934,14 @@ void mapObject_drawFadeOut(s32 idx) {
     GXColor color = inputParams[0].ambient;
     int v;
     switch (obj->drawStep) {
-    case 0:
+    case FADE_OUT_DRAW_START:
         obj->opacity = 1.0f;
-        obj->drawStep = 1;
+        obj->drawStep = FADE_OUT_DRAW_BEGIN_FADE;
         color.a = 0xFF;
         adjustLightingParams(TRUE, color);
-    case 1:
-        obj->drawStep = 2;
-    case 2:
+    case FADE_OUT_DRAW_BEGIN_FADE:
+        obj->drawStep = FADE_OUT_DRAW_FADING;
+    case FADE_OUT_DRAW_FADING:
         obj->opacity = obj->opacity - obj->fadeStep;
         v = (int)(255.0f * obj->opacity);
         if (v > 1) {
@@ -922,10 +950,10 @@ void mapObject_drawFadeOut(s32 idx) {
         } else {
             color.a = 0;
             adjustLightingParams(TRUE, color);
-            obj->drawStep = 3;
+            obj->drawStep = FADE_OUT_DRAW_DONE;
         }
         break;
-    case 3:
+    case FADE_OUT_DRAW_DONE:
         color.a = 0;
         adjustLightingParams(TRUE, color);
         obj->fadeStatus = MAP_OBJECT_FADE_FINISHED;
@@ -940,15 +968,15 @@ void mapObject_drawFadeIn(s32 idx) {
     GXColor color = inputParams[0].ambient;
     int v;
     switch (obj->drawStep) {
-    case 0:
+    case FADE_IN_DRAW_START:
         mapObject_setVisible(obj->index, 1);
         obj->opacity = 0.0f;
         v = (int)(256.0f * obj->opacity);
         color.a = v;
         adjustLightingParams(TRUE, color);
-        obj->drawStep = 1;
+        obj->drawStep = FADE_IN_DRAW_FADING;
         break;
-    case 1:
+    case FADE_IN_DRAW_FADING:
         obj->opacity = obj->opacity + obj->fadeStep;
         v = (int)(256.0f * obj->opacity);
         if (v < 0xFF) {
@@ -958,10 +986,10 @@ void mapObject_drawFadeIn(s32 idx) {
         } else {
             color.a = 0xFF;
             adjustLightingParams(FALSE, color);
-            obj->drawStep = 2;
+            obj->drawStep = FADE_IN_DRAW_DONE;
         }
         break;
-    case 2:
+    case FADE_IN_DRAW_DONE:
         obj->opacity = 0.0f;
         break;
     }
@@ -973,12 +1001,12 @@ void mapObject_drawFadeOutAndWait(s32 idx) {
     GXColor color = inputParams[0].ambient;
     int v;
     switch (obj->drawStep) {
-    case 0:
+    case FADE_OUT_WAIT_START:
         obj->opacity = 1.0f;
-        obj->drawStep = 1;
+        obj->drawStep = FADE_OUT_WAIT_FADING;
         color.a = 0xFF;
         adjustLightingParams(TRUE, color);
-    case 1:
+    case FADE_OUT_WAIT_FADING:
         obj->opacity = obj->opacity - obj->fadeStep;
         v = (int)(255.0f * obj->opacity);
         if (v > 1) {
@@ -987,21 +1015,21 @@ void mapObject_drawFadeOutAndWait(s32 idx) {
         } else {
             color.a = 0;
             adjustLightingParams(TRUE, color);
-            obj->drawStep = 2;
+            obj->drawStep = FADE_OUT_WAIT_FADE_FINISHED;
         }
         break;
-    case 2:
+    case FADE_OUT_WAIT_FADE_FINISHED:
         color.a = 0;
         adjustLightingParams(TRUE, color);
         obj->fadeStatus = MAP_OBJECT_FADE_FINISHED;
         obj->opacity = 0.0f;
-        obj->drawStep = 3;
+        obj->drawStep = FADE_OUT_WAIT_HIDDEN;
         break;
-    case 3:
+    case FADE_OUT_WAIT_HIDDEN:
         if (obj->fadeStatus == MAP_OBJECT_FADE_HIDDEN) {
             color.a = 0xFF;
             adjustLightingParams(FALSE, color);
-            obj->drawStep = 4;
+            obj->drawStep = FADE_OUT_WAIT_DONE;
         }
         break;
     }
