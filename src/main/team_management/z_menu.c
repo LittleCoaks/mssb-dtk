@@ -9,6 +9,20 @@
 
 #define MENU_RECORD(scene, slot) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (slot)].object)
 
+// Batter.trajectoryPushPull: the horizontal hit bias. Pull hitters get more power toward their pull side.
+typedef enum _TRAJ_PUSH_PULL {
+    TRAJ_PUSH_PULL_NEUTRAL,
+    TRAJ_PUSH_PULL_PULL,
+    TRAJ_PUSH_PULL_PUSH,
+} TRAJ_PUSH_PULL;
+
+// Batter.trajectoryHighLow: the vertical hit bias. High hitters weight the upper trajectory zones, low hitters the lower ones.
+typedef enum _TRAJ_HIGH_LOW {
+    TRAJ_HIGH_LOW_LEVEL,
+    TRAJ_HIGH_LOW_HIGH,
+    TRAJ_HIGH_LOW_LOW,
+} TRAJ_HIGH_LOW;
+
 void zMenuLoadStarMovesPageInGame(MenuScene* scene) {
     u8* loadedFlags;
     u8 pw;
@@ -111,12 +125,12 @@ void zMenuLoadMainPageInGame(MenuScene* scene) {
     MENU_RECORD(scene, 287)->frame = 0;
     MENU_RECORD(scene, 288)->frame = 0;
     switch (pushPull) {
-    case 0:
+    case TRAJ_PUSH_PULL_NEUTRAL:
         MENU_RECORD(scene, 283)->playMode = UI_PLAY_FORWARD;
         MENU_RECORD(scene, 284)->playMode = UI_PLAY_STOP;
         MENU_RECORD(scene, 285)->playMode = UI_PLAY_STOP;
         break;
-    case 1:
+    case TRAJ_PUSH_PULL_PULL:
         if (stance == BATTING_HAND_RIGHT) {
             MENU_RECORD(scene, 283)->playMode = UI_PLAY_STOP;
             MENU_RECORD(scene, 284)->playMode = UI_PLAY_FORWARD;
@@ -127,7 +141,7 @@ void zMenuLoadMainPageInGame(MenuScene* scene) {
             MENU_RECORD(scene, 285)->playMode = UI_PLAY_FORWARD;
         }
         break;
-    case 2:
+    case TRAJ_PUSH_PULL_PUSH:
         if (stance == BATTING_HAND_RIGHT) {
             MENU_RECORD(scene, 283)->playMode = UI_PLAY_STOP;
             MENU_RECORD(scene, 284)->playMode = UI_PLAY_STOP;
@@ -140,17 +154,17 @@ void zMenuLoadMainPageInGame(MenuScene* scene) {
         break;
     }
     switch (highLow) {
-    case 0:
+    case TRAJ_HIGH_LOW_LEVEL:
         MENU_RECORD(scene, 286)->playMode = UI_PLAY_FORWARD;
         MENU_RECORD(scene, 287)->playMode = UI_PLAY_STOP;
         MENU_RECORD(scene, 288)->playMode = UI_PLAY_STOP;
         break;
-    case 1:
+    case TRAJ_HIGH_LOW_HIGH:
         MENU_RECORD(scene, 286)->playMode = UI_PLAY_STOP;
         MENU_RECORD(scene, 287)->playMode = UI_PLAY_FORWARD;
         MENU_RECORD(scene, 288)->playMode = UI_PLAY_STOP;
         break;
-    case 2:
+    case TRAJ_HIGH_LOW_LOW:
         MENU_RECORD(scene, 286)->playMode = UI_PLAY_STOP;
         MENU_RECORD(scene, 287)->playMode = UI_PLAY_STOP;
         MENU_RECORD(scene, 288)->playMode = UI_PLAY_FORWARD;
@@ -261,12 +275,12 @@ void zMenuLoadMainPage(MenuScene* scene, u8 port) {
     portRecord(scene, port, 0x1A8)->frame = 0;
     portRecord(scene, port, 0x1AA)->frame = 0;
     switch (pushPull) {
-    case 0:
+    case TRAJ_PUSH_PULL_NEUTRAL:
         portRecord(scene, port, 0x1A0)->playMode = UI_PLAY_FORWARD;
         portRecord(scene, port, 0x1A2)->playMode = UI_PLAY_STOP;
         portRecord(scene, port, 0x1A4)->playMode = UI_PLAY_STOP;
         break;
-    case 1:
+    case TRAJ_PUSH_PULL_PULL:
         if (stance == BATTING_HAND_RIGHT) {
             portRecord(scene, port, 0x1A0)->playMode = UI_PLAY_STOP;
             portRecord(scene, port, 0x1A2)->playMode = UI_PLAY_FORWARD;
@@ -277,7 +291,7 @@ void zMenuLoadMainPage(MenuScene* scene, u8 port) {
             portRecord(scene, port, 0x1A4)->playMode = UI_PLAY_FORWARD;
         }
         break;
-    case 2:
+    case TRAJ_PUSH_PULL_PUSH:
         if (stance == BATTING_HAND_RIGHT) {
             portRecord(scene, port, 0x1A0)->playMode = UI_PLAY_STOP;
             portRecord(scene, port, 0x1A2)->playMode = UI_PLAY_STOP;
@@ -290,17 +304,17 @@ void zMenuLoadMainPage(MenuScene* scene, u8 port) {
         break;
     }
     switch (highLow) {
-    case 0:
+    case TRAJ_HIGH_LOW_LEVEL:
         portRecord(scene, port, 0x1A6)->playMode = UI_PLAY_FORWARD;
         portRecord(scene, port, 0x1A8)->playMode = UI_PLAY_STOP;
         portRecord(scene, port, 0x1AA)->playMode = UI_PLAY_STOP;
         break;
-    case 1:
+    case TRAJ_HIGH_LOW_HIGH:
         portRecord(scene, port, 0x1A6)->playMode = UI_PLAY_STOP;
         portRecord(scene, port, 0x1A8)->playMode = UI_PLAY_FORWARD;
         portRecord(scene, port, 0x1AA)->playMode = UI_PLAY_STOP;
         break;
-    case 2:
+    case TRAJ_HIGH_LOW_LOW:
         portRecord(scene, port, 0x1A6)->playMode = UI_PLAY_STOP;
         portRecord(scene, port, 0x1A8)->playMode = UI_PLAY_STOP;
         portRecord(scene, port, 0x1AA)->playMode = UI_PLAY_FORWARD;
