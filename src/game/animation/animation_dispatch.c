@@ -91,9 +91,9 @@ typedef struct RunnerAnimSlot {
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 #define ANIM_POOL(i) ((AnimObject*)hugeAnimStruct.pool[i])
 #define ANIM_TRACK_BLOCK ((AnimTrackBlock*)hugeAnimStruct.actorTables[0])
-extern RunnerAnimSlot g_RunnerAnimSlots[4];
+extern RunnerAnimSlot g_RunnerAnimSlots[HUGE_ANIM_RUNNER_COUNT];
 extern s16 runnerAnimFrames[][3];
-extern AnimSlot g_FielderAnimSlots[9];
+extern AnimSlot g_FielderAnimSlots[PLAYERS_PER_TEAM];
 extern AnimThrowState g_ThrowAnimState[4];
 extern u8 bodyCheckAnimFrames[][4];
 extern u8 throwWindupReleaseFrames[][5];
@@ -209,7 +209,7 @@ void resetPlayAnimationStates(void) {
 static inline void resetRunnerAnimSlots(void) {
     int i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < HUGE_ANIM_RUNNER_COUNT; i++) {
         if (!g_d_GameSettings.minigamesEnabled || (i == 0 && g_Minigame.rosterID >= 0) ||
             g_Minigame.playerSlots.runnerPlayerIndex[i] >= 0) {
             g_RunnerAnimSlots[i]._10 = -1;
@@ -239,16 +239,16 @@ void resetAndRunAnimations(int arg) {
     g_ThrowAnimState[2].type = 0;
     g_ThrowAnimState[3].type = 0;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         slot = &g_FielderAnimSlots[i];
         slotIdx = i;
         if (g_d_GameSettings.minigamesEnabled) {
-            for (slotIdx = 0; slotIdx < 4; slotIdx++) {
+            for (slotIdx = 0; slotIdx < MINIGAME_PLAYER_COUNT; slotIdx++) {
                 if ((s8)g_Minigame.minigameFielderIndex[slotIdx] == i) {
                     break;
                 }
             }
-            if (slotIdx >= 4) {
+            if (slotIdx >= MINIGAME_PLAYER_COUNT) {
                 continue;
             }
         }
@@ -303,7 +303,7 @@ static inline int getAnimationBoneIndex(const AnimObject* object) {
 static inline int findMinigameFielderSlot(int fielder) {
     int slot;
 
-    for (slot = 0; slot < 4; slot++) {
+    for (slot = 0; slot < MINIGAME_PLAYER_COUNT; slot++) {
         if ((s8)g_Minigame.minigameFielderIndex[slot] == fielder) {
             break;
         }
@@ -361,7 +361,7 @@ void updateFielderAndBatterAnimState(void) {
         }
     }
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         fielder = &g_Fielders[i];
         slot = &g_FielderAnimSlots[i];
         idx = i;
@@ -370,7 +370,7 @@ void updateFielderAndBatterAnimState(void) {
         fielder->keepAnimOrientationInd = FALSE;
         if (g_d_GameSettings.minigamesEnabled) {
             j = findMinigameFielderSlot(i);
-            if (j >= 4) {
+            if (j >= MINIGAME_PLAYER_COUNT) {
                 continue;
             }
             idx = g_Minigame.playerSlots.characterIndex[j];
@@ -426,7 +426,7 @@ void updateFielderAndBatterAnimState(void) {
             if (fielder->framesInTagAnim < 0x7FFE) {
                 fielder->framesInTagAnim++;
             } else {
-                fielder->framesInTagAnim = 0x7FFF;
+                fielder->framesInTagAnim = S16_MAX;
             }
         } else {
             fielder->tagAnimPlayingInd = 0;
@@ -443,15 +443,15 @@ void updateFielderAndBatterAnimState(void) {
     }
 
     if (g_FieldingLogic.pitcher_inPitchingState != 0) {
-        pitcherObj = ANIM_OBJ(0);
-        idx = 0;
+        pitcherObj = ANIM_OBJ(FIELDING_POSITION_PITCHER);
+        idx = FIELDING_POSITION_PITCHER;
         if (g_d_GameSettings.minigamesEnabled) {
             idx = MINIGAME_SELECTED_SLOT();
             pitcherObj = US_JP(ANIM_OBJ(idx), ANIM_POOL(idx));
         }
-        getAnimRelatedCoordinates(idx, 4, &g_FielderAnimSlots[0].target);
-        g_Pitcher.pitcherCoord.x = g_FielderAnimSlots[0].target.x;
-        g_Pitcher.pitcherCoord.z = g_FielderAnimSlots[0].target.z;
+        getAnimRelatedCoordinates(idx, 4, &g_FielderAnimSlots[FIELDING_POSITION_PITCHER].target);
+        g_Pitcher.pitcherCoord.x = g_FielderAnimSlots[FIELDING_POSITION_PITCHER].target.x;
+        g_Pitcher.pitcherCoord.z = g_FielderAnimSlots[FIELDING_POSITION_PITCHER].target.z;
         if (pitcherObj != NULL) {
             animId = pitcherObj->animId;
             if (animId == CHARACTER_ANIM_WINDUP || animId == CHARACTER_ANIM_WINDUP_CURVE || (animId == CHARACTER_ANIM_AFTER_PITCH && pitcherObj->framesLeft < 0x1E) ||
@@ -521,7 +521,7 @@ void matchAnimations(void) {
     s32 i;
     u8 status;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         g_FielderAnimSlots[i].targetValid = 0;
     }
 
@@ -572,7 +572,7 @@ void minigameAnimations(void) {
     s32 i;
     u8 status;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         g_FielderAnimSlots[i].targetValid = 0;
     }
 
@@ -592,7 +592,7 @@ void minigameAnimations(void) {
          g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_LOAD_PRACTICE_SCREEN ||
          g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING) &&
         !(g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL && status == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY)) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             AnimateCharacter(i, CHARACTER_ANIM_STAND, 1, 1, 0, 0, 0, 0);
         }
         return;
@@ -628,7 +628,7 @@ void minigameIdleAnimations(void) {
     AnimObject* obj;
     int i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         int idx = i;
 
         flag = 0;
@@ -692,7 +692,7 @@ void minigameEndOfGameAnimations(void) {
             player = g_Minigame.soloPlayerSlot;
             flag = FALSE;
 
-            for (k = 0; k < 4; k++) {
+            for (k = 0; k < MINIGAME_PLAYER_COUNT; k++) {
                 if (g_Minigame.grandPrixRanks[k][0] == player && g_Minigame.grandPrixRanks[k][1] == 0) {
                     flag = TRUE;
                     break;
@@ -707,7 +707,7 @@ void minigameEndOfGameAnimations(void) {
                 g_PlayAnimState[2 + g_Minigame.soloPlayerSlot] = PLAY_ANIM_RESULT_LOSE;
             }
         } else if (g_Minigame.miniGameNumberOfParticipants == 1) {
-            for (k = 0; k < 4; k++) {
+            for (k = 0; k < MINIGAME_PLAYER_COUNT; k++) {
                 if (g_Minigame.playerSlots.characterIndex[k] >= 0) {
                     if (g_Minigame.soloMinigameDifficulty == 3) {
                         if (g_Minigame.newRecordInd != 0) {
@@ -723,7 +723,7 @@ void minigameEndOfGameAnimations(void) {
                 }
             }
         } else {
-            for (k = 0; k < 4; k++) {
+            for (k = 0; k < MINIGAME_PLAYER_COUNT; k++) {
                 if (g_Minigame.playerSlots.characterIndex[k] >= 0) {
                     if (g_Minigame.challenge_minigame_haven_tWonYetIndicator != 0) {
                         g_PlayAnimState[2 + k] = PLAY_ANIM_RESULT_DRAW;
@@ -739,9 +739,9 @@ void minigameEndOfGameAnimations(void) {
 
     if ((!g_d_GameSettings.minigamesEnabled && g_GameLogic.gameStatusStep < 4) ||
         (g_d_GameSettings.minigamesEnabled && g_Minigame.endSequencePhase <= 1)) {
-        for (k = 0; k < 4; k++) {
+        for (k = 0; k < MINIGAME_PLAYER_COUNT; k++) {
             if (!g_d_GameSettings.minigamesEnabled) {
-                idx = 9;
+                idx = ACTOR_SLOT_BATTER;
             } else {
                 if (g_Minigame.playerSlots.characterIndex[k] < 0) {
                     continue;
@@ -770,9 +770,9 @@ void minigameEndOfGameAnimations(void) {
                (g_d_GameSettings.minigamesEnabled && g_Minigame.endSequencePhase == 2) ||
                (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_GameLogic.gameStatusStep == 0)) {
         g_Minigame.endSequencePhase = 3;
-        for (k = 0; k < 4; k++) {
+        for (k = 0; k < MINIGAME_PLAYER_COUNT; k++) {
             if (!g_d_GameSettings.minigamesEnabled) {
-                idx = 9;
+                idx = ACTOR_SLOT_BATTER;
             } else {
                 if (g_Minigame.playerSlots.characterIndex[k] < 0) {
                     continue;
@@ -930,7 +930,7 @@ void pitcherAnimation(void) {
         if ((u8)(g_d_GameSettings.GameModeSelected - 6) <= 1) {
             return;
         }
-        g_PitcherAnimState.timer = (g_PitcherAnimState.timer < 0x7FFE) ? (s16)(g_PitcherAnimState.timer + 1) : 0x7FFF;
+        g_PitcherAnimState.timer = (g_PitcherAnimState.timer < 0x7FFE) ? (s16)(g_PitcherAnimState.timer + 1) : S16_MAX;
         if (g_PitcherAnimState.timer > 0x244 && g_Ball.StaticRandomInt1 % 0x78 == 0) {
             g_PitcherAnimState.timer = 0;
             AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_FIDGET, 0, 2, 1, 0, flag, -1);
@@ -950,10 +950,10 @@ void pitcherAnimation(void) {
             AnimateCharacter(idx, CHARACTER_ANIM_WINDUP_CURVE, 0, 1, 1, 0, flag, -1);
             g_Pitcher.windupCountdownUntilBallReleased = g_Pitcher.curvePitchWindupFrames;
         }
-        if (obj->charId == 0xB || obj->charId == 0x1B) {
+        if (obj->charId == CHAR_ID_WALUIGI || obj->charId == CHAR_ID_BRO_HAMMER) {
             stage = 0;
         }
-        if (obj->charId == 3 || obj->charId == 0xE || (u8)(obj->charId - 0x25) <= 1 ||
+        if (obj->charId == CHAR_ID_DIDDY || obj->charId == CHAR_ID_BOO || (u8)(obj->charId - 0x25) <= 1 ||
             characterStaticIndexes[obj->charId].requirementRow == 0x17) {
             QueueCharacterAnimation(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 1, 0, flag, 0xC);
         } else {
@@ -994,7 +994,7 @@ void pitcherAnimation(void) {
         if (g_Pitcher.pitchCalledInd != 0) {
             u8 variant;
 
-            if (obj->charId == 3 || obj->charId == 0xE || (u8)(obj->charId - 0x25) <= 1 ||
+            if (obj->charId == CHAR_ID_DIDDY || obj->charId == CHAR_ID_BOO || (u8)(obj->charId - 0x25) <= 1 ||
                 characterStaticIndexes[obj->charId].requirementRow == 0x17) {
                 AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 2, 1, 0, flag, 0xC);
                 g_PitcherAnimState.state = PITCH_ANIM_STATE_AFTER_PITCH;
@@ -1032,26 +1032,26 @@ void pitcherAnimation(void) {
                     AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_WALKED_BATTER, 0, 1, 1, 0, flag, -1);
                     g_PitcherAnimState.state = PITCH_ANIM_STATE_WALKED;
                 }
-                x = g_FielderAnimSlots[0].target.x;
-                z = g_FielderAnimSlots[0].target.z;
+                x = g_FielderAnimSlots[FIELDING_POSITION_PITCHER].target.x;
+                z = g_FielderAnimSlots[FIELDING_POSITION_PITCHER].target.z;
                 g_Pitcher.pitcher.x = x;
                 g_Pitcher.pitcher.z = z;
                 if (g_d_GameSettings.minigamesEnabled) {
                     g_Fielders[(s8)g_Minigame.minigameFielderIndex[(s8)g_Minigame.minigamePlayerSelectedOrder]].pos.x = x;
                     g_Fielders[(s8)g_Minigame.minigameFielderIndex[(s8)g_Minigame.minigamePlayerSelectedOrder]].pos.z = z;
                 } else {
-                    g_Fielders[0].pos.x = x;
-                    g_Fielders[0].pos.z = z;
+                    g_Fielders[FIELDING_POSITION_PITCHER].pos.x = x;
+                    g_Fielders[FIELDING_POSITION_PITCHER].pos.z = z;
                 }
-                probe.src.x = g_Fielders[0].pos.x;
+                probe.src.x = g_Fielders[FIELDING_POSITION_PITCHER].pos.x;
                 probe.src.y = -1.0f;
-                probe.src.z = g_Fielders[0].pos.z;
-                probe.dst.x = g_Fielders[0].pos.x;
+                probe.src.z = g_Fielders[FIELDING_POSITION_PITCHER].pos.z;
+                probe.dst.x = g_Fielders[FIELDING_POSITION_PITCHER].pos.x;
                 probe.dst.y = 1.0f;
-                probe.dst.z = g_Fielders[0].pos.z;
+                probe.dst.z = g_Fielders[FIELDING_POSITION_PITCHER].pos.z;
                 checkCollision(&probe, &hit, 0, FALSE);
-                g_Fielders[0].actionYOffset = -hit.position.y;
-                g_Fielders[0].storedPosY = g_Fielders[0].actionYOffset;
+                g_Fielders[FIELDING_POSITION_PITCHER].actionYOffset = -hit.position.y;
+                g_Fielders[FIELDING_POSITION_PITCHER].storedPosY = g_Fielders[FIELDING_POSITION_PITCHER].actionYOffset;
             }
         }
     }
@@ -1060,7 +1060,7 @@ void pitcherAnimation(void) {
 // .text:0x00063AF8 size:0x10E4 mapped:0x806A2B8C
 void batterAnimations(void) {
     AnimObject* obj;
-    int idx = 9;
+    int idx = ACTOR_SLOT_BATTER;
     u8 hand = g_Batter.batterHand ^ 1;
     BOOL runnerForced;
     BOOL trigger;
@@ -1094,7 +1094,7 @@ void batterAnimations(void) {
     if (g_BatterAnimState.reaction == BATTER_REACTION_NONE) {
         status = g_FieldingLogic.liveBallReason;
         if (!(status != PICKOFF_STEAL_CODE_PICKOFF && status != PICKOFF_STEAL_CODE_STEAL && status != PICKOFF_STEAL_CODE_UNUSED_3)) {
-            if (g_BallsStrikesOuts.outs < 3) {
+            if (g_BallsStrikesOuts.outs < OUTS_PER_HALF_INNING) {
                 AnimateCharacter(idx, CHARACTER_ANIM_WATCH_PICKOFF, 1, 1, 1, 0, hand, 0xA);
             }
             goto done;
@@ -1167,7 +1167,7 @@ void batterAnimations(void) {
                 g_BatterAnimState.idleFrames = 0;
             }
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE && g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-                g_BatterAnimState.idleFrames = (g_BatterAnimState.idleFrames < 0x7FFE) ? (s16)(g_BatterAnimState.idleFrames + 1) : 0x7FFF;
+                g_BatterAnimState.idleFrames = (g_BatterAnimState.idleFrames < 0x7FFE) ? (s16)(g_BatterAnimState.idleFrames + 1) : S16_MAX;
                 if (g_BatterAnimState.idleFrames > 0x258 && g_Batter.chargeStatus == CHARGE_SWING_STAGE_NONE &&
                     g_Ball.StaticRandomInt1 % 0x78 == 0) {
                     g_BatterAnimState.idleFrames = 0;
@@ -1289,7 +1289,7 @@ void batterAnimations(void) {
 // Reached early after the late bunt start, which skips the two bunt checks above.
 tail:
         runnerForced = FALSE;
-        for (i = 1; i < 4; i++) {
+        for (i = 1; i < HUGE_ANIM_RUNNER_COUNT; i++) {
             if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD && g_Runners[i].steal_forcedBaseToGoToOnWalk != STEAL_FORCED_BASE_NONE) {
                 runnerForced = TRUE;
             }
@@ -1354,7 +1354,7 @@ done:
 void runnerAnimations(void) {
     int i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < HUGE_ANIM_RUNNER_COUNT; i++) {
         InMemRunnerType* runner = &g_Runners[i];
         RunnerAnimSlot* slot = &g_RunnerAnimSlots[i];
 
@@ -1426,7 +1426,7 @@ void runnerAnimation_detailed(int runnerIdx) {
 void runnerAnimation_general(int runnerIdx) {
     InMemRunnerType* runner = &g_Runners[runnerIdx];
     RunnerAnimSlot* slot = &g_RunnerAnimSlots[runnerIdx];
-    int idx = runnerIdx + 9;
+    int idx = runnerIdx + ACTOR_SLOT_BATTER;
     AnimObject* obj = ANIM_OBJ(idx);
     s16 animId;
     BOOL flag;
@@ -1558,14 +1558,14 @@ void fielderAnimations(void) {
         handleRunnerActionsAndTagging();
     }
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         fielder = &g_Fielders[i];
         slot = &g_FielderAnimSlots[i];
         slot->throwingHandedness = fielder->throwingHandedness;
 
         if (g_d_GameSettings.minigamesEnabled) {
             j = findMinigameFielderSlot(i);
-            if (j >= 4) {
+            if (j >= MINIGAME_PLAYER_COUNT) {
                 continue;
             }
         }
@@ -1574,7 +1574,7 @@ void fielderAnimations(void) {
             continue;
         }
 
-        if (i == 0) {
+        if (i == FIELDING_POSITION_PITCHER) {
             if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
                 continue;
             }
@@ -1585,7 +1585,7 @@ void fielderAnimations(void) {
                 continue;
             }
         }
-        if (i == 1) {
+        if (i == FIELDING_POSITION_CATCHER) {
             if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT ||
                 g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {
                 catcherIdleAnimation();
@@ -1604,7 +1604,7 @@ void fielderAnimations(void) {
 
 // .text:0x00062E28 size:0x48 mapped:0x806A1EBC
 void catcherIdleAnimation(void) {
-    AnimateCharacter(1, CHARACTER_ANIM_CATCHER_STANCE, 1, 1, 1, 0, g_Fielders[1].throwingHandedness, 0);
+    AnimateCharacter(FIELDING_POSITION_CATCHER, CHARACTER_ANIM_CATCHER_STANCE, 1, 1, 1, 0, g_Fielders[FIELDING_POSITION_CATCHER].throwingHandedness, 0);
 }
 
 // .text:0x00062E04 size:0x24 mapped:0x806A1E98
@@ -1677,8 +1677,8 @@ void setThrowAnimationType(void) {
     g_FieldingLogic.throwWindupAnimationDoneInd = 0;
     VEC_COPY(&g_ThrowAnimState[0].pos, &g_Ball.throwDestination);
 
-    if (g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_PICKOFF && holder == 0 &&
-        !(target != 1 && target != 2 && target != 3) && g_Pitcher.pickOffLoc != 4 && g_Pitcher.pickOffLoc != -1) {
+    if (g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_PICKOFF && holder == FIELDING_POSITION_PITCHER &&
+        !(target != COVER_LOCATION_FIRST && target != COVER_LOCATION_SECOND && target != COVER_LOCATION_THIRD) && g_Pitcher.pickOffLoc != 4 && g_Pitcher.pickOffLoc != -1) {
         g_ThrowAnimState[0].type = 7;
         return;
     }
@@ -1688,7 +1688,7 @@ void setThrowAnimationType(void) {
     } else if (g_FieldingLogic.throwSpeedType == 9) {
         g_ThrowAnimState[0].type = 4;
     } else if (g_FieldingLogic.throwSpeedType == 10) {
-        if (holder == 3) {
+        if (holder == FIELDING_POSITION_SECOND_BASE) {
             g_ThrowAnimState[0].type = 5;
         } else {
             g_ThrowAnimState[0].type = 6;
@@ -1714,7 +1714,7 @@ void handleRunnerActionsAndTagging(void) {
         return;
     }
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         if (g_Fielders[i].bodyCheckResult != 0) {
             if (g_Fielders[i].bodyCheckResult != 0) {
                 if (g_FielderAnimSlots[i].state != 8 && g_FielderAnimSlots[i].state != 9) {
@@ -1779,7 +1779,7 @@ void fielderAnimations_setAnimation(int fielderIdx) {
     int anim;
 
     if (g_d_GameSettings.minigamesEnabled) {
-        if (idx == 0) {
+        if (idx == FIELDING_POSITION_PITCHER) {
             idx = MINIGAME_SELECTED_SLOT();
         } else {
             idx = g_Minigame.playerSlots.characterIndex[fielder->minigamePlayerSlot];
@@ -1869,7 +1869,7 @@ void fielderAnimations_setAnimation(int fielderIdx) {
             if (fielder->clamberStatus >= 3) {
                 AnimateCharacter(idx, CHARACTER_ANIM_CLAMBER, 0, 1, 0, 0, slot->throwingHandedness, -1);
             } else if (slot->speed > 0.02f) {
-                if (g_BallsStrikesOuts.outs >= 3 && fielder->fielderVeloAdjustmentCode == 0xD) {
+                if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING && fielder->fielderVeloAdjustmentCode == 0xD) {
                     AnimateCharacter(idx, CHARACTER_ANIM_MOVE_SLOWLY, 1, 1, 0, 0, slot->throwingHandedness, -1);
                 } else if (g_Ball.fielderWBallIndex == fielderIdx && fielder->distanceToMound < 30.0f) {
                     if (animId == CHARACTER_ANIM_RUN) {
@@ -2000,7 +2000,7 @@ void fielderAnimations_setAnimation(int fielderIdx) {
             fielder->keepAnimOrientationInd = 1;
         } else if (animId == 0xF) {
             AnimateCharacter(idx, anim, 1, 2, 1, 0, slot->throwingHandedness, -1);
-        } else if (fielderIdx == 1 && g_Ball.framesSinceHit < 0x78) {
+        } else if (fielderIdx == FIELDING_POSITION_CATCHER && g_Ball.framesSinceHit < 0x78) {
             if (g_Ball.framesSinceHit >= 0x1E) {
                 if (g_Ball.framesSinceHit == 0x1E) {
                     AnimateCharacter(idx, CHARACTER_ANIM_CATCHER_STAND_UP, 0, 1, 1, 0, slot->throwingHandedness, -1);
@@ -2046,7 +2046,7 @@ BOOL animationsForFielding(int fielderIdx) {
     int lim;
 
     if (g_d_GameSettings.minigamesEnabled) {
-        if (idx == 0) {
+        if (idx == FIELDING_POSITION_PITCHER) {
             idx = MINIGAME_SELECTED_SLOT();
         } else {
             idx = MINIGAME_SLOT_OF(idx);
@@ -2219,7 +2219,7 @@ BOOL fielderThrowingAnimations(int fielderIdx) {
     AnimObject* obj;
 
     if (g_d_GameSettings.minigamesEnabled) {
-        if (idx == 0) {
+        if (idx == FIELDING_POSITION_PITCHER) {
             idx = MINIGAME_SELECTED_SLOT();
         } else {
             idx = MINIGAME_SLOT_OF(idx);
@@ -2324,7 +2324,7 @@ BOOL fielderThrowWindupDone(int fielderIdx) {
     AnimObject* obj;
 
     if (g_d_GameSettings.minigamesEnabled) {
-        if (idx == 0) {
+        if (idx == FIELDING_POSITION_PITCHER) {
             idx = MINIGAME_SELECTED_SLOT();
         } else {
             idx = MINIGAME_SLOT_OF(idx);
@@ -2356,7 +2356,7 @@ BOOL fielderBodyCheckAnimation(int fielderIdx) {
     s16 animId;
 
     if (g_d_GameSettings.minigamesEnabled) {
-        if (idx == 0) {
+        if (idx == FIELDING_POSITION_PITCHER) {
             idx = MINIGAME_SELECTED_SLOT();
         } else {
             idx = MINIGAME_SLOT_OF(idx);
@@ -2471,7 +2471,7 @@ void stopRootMotionAtWall(int fielderIdx, AnimObject* obj) {
         if (isCoordinateUncatchableTerrain(nx, nz)) {
             setFielderRootMotion(fielderIdx, 0);
             if (g_d_GameSettings.minigamesEnabled) {
-                if (idx == 0) {
+                if (idx == FIELDING_POSITION_PITCHER) {
                     idx = MINIGAME_SELECTED_SLOT();
                 } else {
                     idx = MINIGAME_SLOT_OF(idx);
@@ -2494,7 +2494,7 @@ void setFielderRootMotion(int fielderIdx, int reset) {
     int idx = fielderIdx;
 
     if (g_d_GameSettings.minigamesEnabled) {
-        if (idx == 0) {
+        if (idx == FIELDING_POSITION_PITCHER) {
             idx = MINIGAME_SELECTED_SLOT();
         } else {
             idx = MINIGAME_SLOT_OF(idx);
