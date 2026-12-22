@@ -70,7 +70,7 @@ typedef struct _CameraAngleState {
 } CameraAngleState;
 
 extern AtBatEffectState animRelated;
-extern BatterSwingAnimState lbl_3_common_bss_32220;
+extern BatterSwingAnimState g_BatterAnimState;
 extern CameraAngleState lbl_3_common_bss_3223C;
 
 extern void fn_80011578(void);
@@ -121,13 +121,13 @@ void updateBatterSwingTrailEffect(void) {
     if (g_Batter.charID == CHAR_ID_DK || g_Batter.charID == CHAR_ID_DIDDY || g_Batter.charID == CHAR_ID_YOSHI) {
         return;
     }
-    swingAnim = lbl_3_common_bss_32220.swingAnim;
+    swingAnim = g_BatterAnimState.swingAnim;
     if (swingAnim != BATTER_SWING_ANIM_NONE) {
         if (swingAnim == BATTER_SWING_ANIM_SLAP_FOLLOW_THROUGH || swingAnim == BATTER_SWING_ANIM_CHARGE_FOLLOW_THROUGH) {
             batterSwingTrail_fadeOut();
         } else if (swingAnim == BATTER_SWING_ANIM_DONE) {
             batterSwingTrail_stop();
-        } else if (lbl_3_common_bss_32220.swingAnimFrames == 2 && swingAnim == BATTER_SWING_ANIM_CHARGE) {
+        } else if (g_BatterAnimState.swingAnimFrames == 2 && swingAnim == BATTER_SWING_ANIM_CHARGE) {
             batterSwingTrail_start();
         }
     }

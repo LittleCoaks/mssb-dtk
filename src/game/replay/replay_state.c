@@ -20,7 +20,7 @@ extern BOOL checkForButtonPressToSkip(int a, int b);
 // with 0x58 (0x3E0 minus the others) mwld sized the group 8 bytes too big.
 u8 us80893314[8];
 u8 us80893310[4];
-u8 lbl_3_common_bss_32220[0x10];
+u8 g_BatterAnimState[0x10];
 u8 g_RunnerAnimSlots[0x80];
 u8 g_UnkAnimation_31EAC[0x2F4];
 u8 g_UnkThrowing_31ACC[0x50];
@@ -170,7 +170,7 @@ void initializeReplayState(void) {
     memcpy(PLAY_START(pitcherStats), PitcherStats_P1_P2, sizeof(PitcherStats_P1_P2));
     memcpy(PLAY_START(us80893314), us80893314, 6);
     memcpy(PLAY_START(us80893310), us80893310, 4);
-    memcpy(PLAY_START(batterAnim), lbl_3_common_bss_32220, 0xE);
+    memcpy(PLAY_START(batterAnim), g_BatterAnimState, 0xE);
     memcpy(PLAY_START(unkThrowing), g_UnkThrowing_31ACC, 0x14);
     memcpy(PLAY_START(unkAnimation), g_UnkAnimation_31EAC, 0x2F4);
     memcpy(PLAY_START(runnerAnimSlots), g_RunnerAnimSlots, 0x80);

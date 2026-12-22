@@ -34,7 +34,7 @@ extern u8 lbl_800EFBA4[0x10];
 extern void minigames_shufflePlayOrder(void);
 extern void minigameQueueHudEvent(int a, int b);
 extern u8 animRelated[0x124];
-extern u8 lbl_3_common_bss_32220[0x10];
+extern u8 g_BatterAnimState[0x10];
 extern s16 minigameTuningConstants[10];
 extern u8 lbl_8037169C[0x1C];
 extern void camScript_stop(void);
@@ -683,7 +683,7 @@ void bOD_SetRunnerAngleFromHit(void) {
     InMemRunnerType *runner = &g_Runners[0];
     s32 angle;
 
-    if (lbl_3_common_bss_32220[8] == 4) {
+    if (g_BatterAnimState[8] == 4) {
         angle = g_Ball.Hit_HorizontalAngle;
 
         if (angle < 0x200) {

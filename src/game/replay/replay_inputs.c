@@ -23,7 +23,7 @@ extern void fn_3_21C7C(int a, int b);
 
 extern u8 us80893314[];
 extern u8 us80893310[];
-extern u8 lbl_3_common_bss_32220[];
+extern u8 g_BatterAnimState[];
 extern u8 g_UnkThrowing_31ACC[];
 extern u8 g_UnkAnimation_31EAC[];
 extern u8 g_RunnerAnimSlots[];
@@ -49,7 +49,7 @@ g_Stats_s g_Stats;
 ReplayFrame g_ReplayLogic[REPLAY_MAX_FRAMES];
 PlaySnapshot g_ReplayCopies;
 
-static u32 lbl_3_bss_1748[6];
+static u32 replayVoiceIds[6];
 
 
 // Puts the state from the start of the play back and replays the recorded inputs on it.
@@ -75,7 +75,7 @@ void replay_start(int alreadyReplayingInd) {
     memcpy(PitcherStats_P1_P2, PLAY_START(pitcherStats), sizeof(PitcherStats_P1_P2));
     memcpy(us80893314, PLAY_START(us80893314), 6);
     memcpy(us80893310, PLAY_START(us80893310), 4);
-    memcpy(lbl_3_common_bss_32220, PLAY_START(batterAnim), 0xE);
+    memcpy(g_BatterAnimState, PLAY_START(batterAnim), 0xE);
     memcpy(g_UnkThrowing_31ACC, PLAY_START(unkThrowing), 0x14);
     memcpy(g_UnkAnimation_31EAC, PLAY_START(unkAnimation), 0x2F4);
     memcpy(g_RunnerAnimSlots, PLAY_START(runnerAnimSlots), 0x80);
@@ -110,7 +110,7 @@ void replay_saveLiveState(void) {
     memcpy(g_ReplayCopies.pitcherStats, PitcherStats_P1_P2, sizeof(PitcherStats_P1_P2));
     memcpy(g_ReplayCopies.us80893314, us80893314, 6);
     memcpy(g_ReplayCopies.us80893310, us80893310, 4);
-    memcpy(g_ReplayCopies.batterAnim, lbl_3_common_bss_32220, 0xE);
+    memcpy(g_ReplayCopies.batterAnim, g_BatterAnimState, 0xE);
     memcpy(g_ReplayCopies.unkThrowing, g_UnkThrowing_31ACC, 0x14);
     memcpy(g_ReplayCopies.unkAnimation, g_UnkAnimation_31EAC, 0x2F4);
     memcpy(g_ReplayCopies.runnerAnimSlots, g_RunnerAnimSlots, 0x80);
@@ -170,7 +170,7 @@ void replaceGameStructs_postReplay(int resetCameraInd) {
     memcpy(PitcherStats_P1_P2, g_ReplayCopies.pitcherStats, sizeof(PitcherStats_P1_P2));
     memcpy(us80893314, g_ReplayCopies.us80893314, 6);
     memcpy(us80893310, g_ReplayCopies.us80893310, 4);
-    memcpy(lbl_3_common_bss_32220, g_ReplayCopies.batterAnim, 0xE);
+    memcpy(g_BatterAnimState, g_ReplayCopies.batterAnim, 0xE);
     memcpy(g_UnkThrowing_31ACC, g_ReplayCopies.unkThrowing, 0x14);
     memcpy(g_UnkAnimation_31EAC, g_ReplayCopies.unkAnimation, 0x2F4);
     memcpy(g_RunnerAnimSlots, g_ReplayCopies.runnerAnimSlots, 0x80);
@@ -190,8 +190,8 @@ void replaceGameStructs_postReplay(int resetCameraInd) {
     pauseAnimations();
     pauseStateOnStadiums();
     fn_3_B902C();
-    if (lbl_3_bss_1748[0] != 0) {
-        sndFXKeyOff(lbl_3_bss_1748[0]);
+    if (replayVoiceIds[0] != 0) {
+        sndFXKeyOff(replayVoiceIds[0]);
     }
 }
 
