@@ -29,7 +29,7 @@ void ProcessActorBonesForShadows(ActorLayoutFile* layout) {
     for (i = 0; i < layout->header.totalBones; i++) {
         if ((layout->bones[i].pad16 & 0x18) && layout->bones[i].geoFileID != 0xFFFF) {
             obj = (struct DODisplayObj*)pal->descriptorArray[layout->bones[i].geoFileID].layout;
-            updateMemoryLocation(obj, getShadowState()->unk08);
+            updateMemoryLocation(obj, getShadowState()->texObjs);
         }
     }
 }

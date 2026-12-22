@@ -31,7 +31,7 @@ void attachShadowDisplayObjects(ActorObjectEntry* entry, ActorLayoutFile* layout
                 }
                 dispObj = entry->actor->boneArray[j]->dispObj;
                 if (dispObj != NULL) {
-                    updateMemoryLocation(dispObj, getShadowState()->unk08);
+                    updateMemoryLocation(dispObj, getShadowState()->texObjs);
                 }
                 break;
             }

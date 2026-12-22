@@ -708,7 +708,7 @@ void Custom_SetState(struct DODisplayObj* dispObj, DisplayStateList* state, MtxP
         map++;
     }
 
-    if (dispObj->shaderData != NULL && isShadowMapEnabled() && (state->pad16 & getShadowState()->_4C)) {
+    if (dispObj->shaderData != NULL && isShadowMapEnabled() && (state->pad16 & getShadowState()->drawFlags)) {
         PSMTXConcat(getShadowTexMtx(isShadowMapEnabled() - 1), dispObj->worldMatrix, shadowMtx);
         if (lbl_803CC20C != NULL) {
             lbl_803CC20C(shadowMtx, &stage, &coord, &map, &numStages, &numTexGens);
