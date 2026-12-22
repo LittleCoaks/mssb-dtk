@@ -38,7 +38,7 @@ void graphicsFunction_nonMiniGame(void) {
     settings = &g_d_GameSettings;
     mode = settings->GameModeSelected;
     if (mode == GAME_TYPE_PRACTICE && g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU &&
-        g_Practice.practiceMenuScreen == 6) {
+        g_Practice.practiceMenuScreen == PRACTICE_MENU_SCREEN_CHARACTER_SELECT) {
         practice_showOnlySelectedCharacter();
     } else if (status != GAME_STATUS_GAME_START_MOVIE && hugeAnimStruct._307A != 0) {
         if (g_pCutsceneState->activeInd != 0) {
@@ -118,7 +118,7 @@ void practice_showOnlySelectedCharacter(void) {
         }
     }
     if (g_Practice.practiceState != PRACTICE_STATE_6 && g_Practice.practiceState > PRACTICE_STATE_1) {
-        obj = ANIM_OBJ(9);
+        obj = ANIM_OBJ(ACTOR_SLOT_BATTER);
         if (obj != NULL && g_Minigame.charLoadPending[0] == 0 && (s8)g_Minigame.selectSlots[0].loadedCharID >= 0 && (s8)g_Minigame.selectSlots[0].charReadyInd != 0 &&
             (s8)g_Minigame.selectSlotState[0] >= 0) {
             obj->displayState = 1;
@@ -160,7 +160,7 @@ void syncAnimObjectsToFieldersAndRunners(void) {
                 obj->rotation.y = g_Fielders[i].desiredMovementDirection;
             }
         } else if (i <= 12) {
-            runner = &g_Runners[i - 9];
+            runner = &g_Runners[i - ACTOR_SLOT_BATTER];
             g_pCutsceneState->setupAppliedInd[i] = 0;
             if (runner->rosterID != -1) {
                 obj->pos.x = runner->position.x;
