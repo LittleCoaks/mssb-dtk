@@ -290,6 +290,11 @@ enum {
     BODY_SIM_APPLY_FORCE = 4
 };
 
+/* BodySimScene.mode. Only the force mode has table entries; the code wraps the mode at 8. */
+enum BODY_SIM_MODE {
+    BODY_SIM_MODE_FORCE,
+};
+
 typedef struct BodySimScene {
     SCENE_HEADER;
     /* 0x14 */ f32 length;
@@ -297,7 +302,7 @@ typedef struct BodySimScene {
     /* 0x1C */ f32 radius;
     /* 0x20 */ f32 mass;
     /* 0x24 */ f32 drag;
-    /* 0x28 */ s32 mode; // index of gBodySimEditFuncs
+    /* 0x28 */ s32 mode; // BODY_SIM_MODE, index of gBodySimEditFuncs
     /* 0x2C */ u32 flags; // BODY_SIM_*
 } BodySimScene;
 
@@ -597,6 +602,8 @@ typedef struct {
 
 #define GRID_COLS 112
 #define GRID_ROWS 160
+/* The smallest size the wave test's cols and rows cycle to. */
+#define WAVE_TEST_MIN_GRID_SIZE 2
 
 /* The height field wraps around at its edges. */
 #define WAVE_ROWS 32
@@ -1583,13 +1590,13 @@ void waveTest_update(void) {
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
-                    if (item->cols == 2) {
+                    if (item->cols == WAVE_TEST_MIN_GRID_SIZE) {
                         item->cols = GRID_COLS;
                     }
                     item->cols -= 1;
                 } else if (rep & INPUT_BUTTON_RIGHT) {
                     if (item->cols == GRID_COLS) {
-                        item->cols = 2;
+                        item->cols = WAVE_TEST_MIN_GRID_SIZE;
                     }
                     item->cols += 1;
                 }
@@ -1599,13 +1606,13 @@ void waveTest_update(void) {
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
-                    if (item->rows == 2) {
+                    if (item->rows == WAVE_TEST_MIN_GRID_SIZE) {
                         item->rows = GRID_ROWS;
                     }
                     item->rows -= 1;
                 } else if (rep & INPUT_BUTTON_RIGHT) {
                     if (item->rows == GRID_ROWS) {
-                        item->rows = 2;
+                        item->rows = WAVE_TEST_MIN_GRID_SIZE;
                     }
                     item->rows += 1;
                 }
@@ -2679,7 +2686,7 @@ void chainTest_loadModel(void) {
         if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
             break;
         }
-        item->state = 1;
+        item->state = SCENE_STATE_DONE;
         break;
     }
 }
@@ -2989,6 +2996,12 @@ void texTest_update(void) {
     readGXPerfMetrics();
 }
 
+/* TexTestScene.cursor while texTest_load runs */
+enum TEX_TEST_LOAD_STATE {
+    TEX_TEST_LOAD_START_FILE,
+    TEX_TEST_LOAD_WAIT_FILE,
+};
+
 // .text:0x0002004C size:0x258
 void texTest_load(void) {
     u32 i;
@@ -2996,12 +3009,12 @@ void texTest_load(void) {
     u32 indices[9] = {5, 6, 7, 8, 9, 0xd, 0x60, 0x61, 0x55};
 
     switch (item->cursor) {
-    case 0: {
+    case TEX_TEST_LOAD_START_FILE: {
         item->file = ARAMTransfer(TexTestStadiumFiles_debug, 0, DISK_LOAD_DECOMPRESS, 0);
         item->cursor += 1;
         break;
     }
-    case 1: {
+    case TEX_TEST_LOAD_WAIT_FILE: {
         StadiumFile *file;
 
         if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
@@ -3042,14 +3055,14 @@ void texTest_editTiles(TexTestScene *item) {
                 u16 btn = g_PadInput[0].rep;
 
                 if (btn & INPUT_BUTTON_LEFT) {
-                    if (item->mode == 0) {
+                    if (item->mode == TEX_TEST_TILES) {
                         item->mode = TEX_TEST_MODE_COUNT;
                     }
                     item->mode -= 1;
                 } else if (btn & INPUT_BUTTON_RIGHT) {
                     item->mode += 1;
                     if (item->mode == TEX_TEST_MODE_COUNT) {
-                        item->mode = 0;
+                        item->mode = TEX_TEST_TILES;
                     }
                 }
             }
@@ -3297,14 +3310,14 @@ void texTest_editFullScreen(TexTestScene *item) {
                 u16 btn = g_PadInput[0].rep;
 
                 if (btn & INPUT_BUTTON_LEFT) {
-                    if (item->mode == 0) {
+                    if (item->mode == TEX_TEST_TILES) {
                         item->mode = TEX_TEST_MODE_COUNT;
                     }
                     item->mode -= 1;
                 } else if (btn & INPUT_BUTTON_RIGHT) {
                     item->mode += 1;
                     if (item->mode == TEX_TEST_MODE_COUNT) {
-                        item->mode = 0;
+                        item->mode = TEX_TEST_TILES;
                     }
                 }
             }
@@ -3379,7 +3392,7 @@ void testMenu_initBodySim(void) {
 
     currentDrawingItem->func = testMenu_updateBodySim;
     BODY_SIM_SCENE->flags = 0;
-    BODY_SIM_SCENE->mode = 0;
+    BODY_SIM_SCENE->mode = BODY_SIM_MODE_FORCE;
     BODY_SIM_SCENE->length = 2.0f;
     BODY_SIM_SCENE->center = 0.2f;
     BODY_SIM_SCENE->radius = 0.2f;
@@ -3449,7 +3462,7 @@ void testMenu_updateBodySim(void) {
     item = BODY_SIM_SCENE;
 
     switch (item->mode) {
-    case 0:
+    case BODY_SIM_MODE_FORCE:
         if (item->flags & BODY_SIM_APPLY_FORCE) {
             item->flags ^= BODY_SIM_APPLY_FORCE;
 
@@ -3665,7 +3678,7 @@ void bodySim_drawRod(RigidBody *rod) {
     GX_WRITE_U8(0xff);
     GX_WRITE_U8(0xff);
 
-    if (BODY_SIM_SCENE->mode == 0) {
+    if (BODY_SIM_SCENE->mode == BODY_SIM_MODE_FORCE) {
         PSVECSubtract(&rod->endA, &rod->endB, &v1);
         PSVECScale(&v1, gBodySimForce.point, &v1);
         PSVECAdd(&rod->endB, &v1, &v1);

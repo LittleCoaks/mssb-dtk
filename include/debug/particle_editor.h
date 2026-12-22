@@ -29,6 +29,12 @@ enum PARTICLE_EDIT_FLAG {
 };
 
 /* View of the drawing-script node used by this debug scene. */
+/* ParticleEditScene.mode, index of gParticleEditInputFuncs and gParticleEditDrawFuncs */
+enum PARTICLE_EDIT_MODE {
+    PARTICLE_EDIT_MODE_TOP_MENU,
+    PARTICLE_EDIT_MODE_EMITTER,
+};
+
 typedef struct ParticleEditScene {
     /* 0x00 */ void (*func)(void);
     /* 0x04 */ struct ParticleEditScene *prev;
@@ -43,7 +49,7 @@ typedef struct ParticleEditScene {
     /* 0x2C */ f32 radius;
     /* 0x30 */ f32 scale;
     /* 0x34 */ E(u16, PARTICLE_EDIT_FLAG) flags; // PARTICLE_EDIT_*
-    /* 0x36 */ s8 mode;
+    /* 0x36 */ E(s8, PARTICLE_EDIT_MODE) mode;
     /* 0x37 */ s8 cursor;
 } ParticleEditScene;
 

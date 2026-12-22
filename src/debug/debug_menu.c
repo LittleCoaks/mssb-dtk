@@ -269,7 +269,7 @@ void debugMenu_update(void) {
             break;
         }
     } else if (g_PadInput[0].trg == INPUT_BUTTON_START) {
-        scene->parent->state = 1;
+        scene->parent->state = SCENE_STATE_DONE;
 #if VERSION >= VERSION_US
     } else if ((g_PadInput[0].hold & (INPUT_BUTTON_B | INPUT_BUTTON_Y)) == (INPUT_BUTTON_B | INPUT_BUTTON_Y)) {
         scene->func = debugMenu_startCharacterPreload;
@@ -644,7 +644,7 @@ void debugMenu_preloadCharacterFiles(void) {
         }
         break;
     case PRELOAD_DONE:
-        scene->prev->state = 1;
+        scene->prev->state = SCENE_STATE_DONE;
         removeCurrentDrawingItem();
         break;
     }

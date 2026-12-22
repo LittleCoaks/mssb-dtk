@@ -134,22 +134,28 @@ void particleEdit_init(void) {
     item->pos.z = 0.0f;
     item->radius = 1.0f;
     item->scale = 1.0f;
-    item->mode = 0;
+    item->mode = PARTICLE_EDIT_MODE_TOP_MENU;
     item->cursor = 0;
     item->flags = 0;
     PARTICLE_SCENE->func = particleEdit_loadTexture;
 }
+
+/* ParticleEditScene.state while particleEdit_loadTexture runs */
+enum PARTICLE_EDIT_LOAD_STATE {
+    PARTICLE_EDIT_LOAD_START_TEXTURE,
+    PARTICLE_EDIT_LOAD_WAIT_TEXTURE,
+};
 
 // .text:0x00028118 size:0xE8
 void particleEdit_loadTexture(void) {
     ParticleEditScene *item = PARTICLE_SCENE;
 
     switch (item->state) {
-    case 0:
+    case PARTICLE_EDIT_LOAD_START_TEXTURE:
         item->state++;
         item->tex = ARAMTransfer(particleTexFileDescriptorDebug, 0, DISK_LOAD_DECOMPRESS, 0);
         // fallthrough
-    case 1:
+    case PARTICLE_EDIT_LOAD_WAIT_TEXTURE:
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             item->tex = (u8 *)item->tex + *(u32 *)item->tex;
             convertTextureHeader(item->tex);
@@ -367,7 +373,7 @@ void particleEdit_editPresets(void) {
             }
         }
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        item->mode = 0;
+        item->mode = PARTICLE_EDIT_MODE_TOP_MENU;
         item->cursor = 0;
     }
 }
