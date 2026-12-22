@@ -19,6 +19,12 @@ extern AnimSetupEntry animSetupFielderEntries[];
 extern AnimSetupEntry animSetupScriptEntries[];
 extern u8 *animSetupScripts[];
 
+// Bytes that mark a script in animSetupScripts. A script is a list of setup indexes, ended by END.
+typedef enum _CUTSCENE_SCRIPT_TOKEN {
+    CUTSCENE_SCRIPT_TOKEN_EXTRA_ROLL = 0xFD, // the byte after it gets RandomInt_Sim(2) added
+    CUTSCENE_SCRIPT_TOKEN_END = 0xFE,
+} CUTSCENE_SCRIPT_TOKEN;
+
 // Narrower than File_0x8001b918.h: every call here truncates the frame offset to
 // a halfword and the handedness flag to a byte, as these declarations do.
 extern void AnimateCharacter(int charId, int animId, int a2, int a3, int a4, s16 a5, u8 a6, int a7);
@@ -56,7 +62,7 @@ void animSetup_startScript(int scriptIndex) {
     g_pCutsceneState->skipAllowedInd = 1;
 
     g_pCutsceneState->endFrame = *cursor * 10;
-    if (*++cursor == 0xFD) {
+    if (*++cursor == CUTSCENE_SCRIPT_TOKEN_EXTRA_ROLL) {
         extraRoll = 2;
         cursor++;
     }
@@ -66,7 +72,7 @@ void animSetup_startScript(int scriptIndex) {
     }
     for (;;) {
         u8 index = *cursor;
-        if (index == 0xFE) {
+        if (index == CUTSCENE_SCRIPT_TOKEN_END) {
             break;
         }
         cursor++;

@@ -66,6 +66,16 @@ extern s16 hitVarsForFieldingPractice[][3];
 extern s16 hitVarsForFieldingPractice_level1[][3];
 extern s16 hitVarsForFieldingPractice_level2[][3];
 extern s16 hitVarsForFieldingPractice_level3[][3];
+/* Indexes into fieldingPractice_frameThresholds. Index 7 is not read anywhere. */
+typedef enum _FIELDING_PRACTICE_FRAME_THRESHOLD {
+    FIELDING_PRACTICE_THRESHOLD_SET_HIT_VARIABLES = 0, // frames after the play starts before the hit variables are set
+    FIELDING_PRACTICE_THRESHOLD_THROW_END = 1,         // THROW level: frames after a throw before the play ends
+    FIELDING_PRACTICE_THRESHOLD_GET_OUT_END = 2,       // GET_OUT level: frames before the play ends
+    FIELDING_PRACTICE_THRESHOLD_SPRINT_END = 3,        // SPRINT level: frames after a throw before the play ends
+    FIELDING_PRACTICE_THRESHOLD_SPRINT_TIMEOUT = 4,    // SPRINT level: frames since the hit before the play times out
+    FIELDING_PRACTICE_THRESHOLD_DIVE_END = 5,          // DIVE level: frames after a throw before the play ends
+    FIELDING_PRACTICE_THRESHOLD_DIVE_TIMEOUT = 6,      // DIVE level: frames since the ball hit the ground or was caught
+} FIELDING_PRACTICE_FRAME_THRESHOLD;
 extern s16 fieldingPractice_frameThresholds[];
 extern void* practice_instructions_pitchingPtrs[4];
 extern void* practice_instructions_battingPtrs[4];

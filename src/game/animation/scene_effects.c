@@ -118,6 +118,18 @@ typedef enum _HUD_KEY_TYPE {
     HUD_KEY_TYPE_COSINE = 1, // a half wave around the value, see spriteAnim_interpKeys
 } HUD_KEY_TYPE;
 
+// The index into HudNode.ch, count and index. spriteAnim_evalNode reads each channel into one part of the node's matrix; ALPHA is the value it returns.
+typedef enum _HUD_NODE_CHANNEL {
+    HUD_NODE_CHANNEL_SCALE_X = 0,
+    HUD_NODE_CHANNEL_SCALE_Y = 1,
+    HUD_NODE_CHANNEL_TRANSLATE_X = 2,
+    HUD_NODE_CHANNEL_TRANSLATE_Y = 3,
+    HUD_NODE_CHANNEL_TRANSLATE_Z = 4,
+    HUD_NODE_CHANNEL_ROTATE_Y = 5,
+    HUD_NODE_CHANNEL_ROTATE_Z = 6,
+    HUD_NODE_CHANNEL_ALPHA = 7,
+} HUD_NODE_CHANNEL;
+
 // batterSwingTrailState. HOLD is what the FADE_IN case sets (state + 1) once the trail is fully opaque. The switch has no case for HOLD, so the trail stays drawn until batterSwingTrail_fadeOut sets FADE_OUT.
 typedef enum _BATTER_SWING_TRAIL_STATE {
     BATTER_SWING_TRAIL_STATE_INIT = 0,
@@ -1389,20 +1401,20 @@ f32 spriteAnim_evalNode(HudNode* node, int frame, Mtx out, f32 t) {
 
     PSMTXIdentity(out);
     PSMTXIdentity(tmp);
-    if (node->ch[0] != NULL) {
-        v = spriteAnim_interpKeys(node->ch[0], node->count[0], frame, node->index[0], &node->index[0], t);
+    if (node->ch[HUD_NODE_CHANNEL_SCALE_X] != NULL) {
+        v = spriteAnim_interpKeys(node->ch[HUD_NODE_CHANNEL_SCALE_X], node->count[HUD_NODE_CHANNEL_SCALE_X], frame, node->index[HUD_NODE_CHANNEL_SCALE_X], &node->index[HUD_NODE_CHANNEL_SCALE_X], t);
     } else {
         v = 1.0f;
     }
     out[0][0] = v;
-    if (node->ch[1] != NULL) {
-        v = spriteAnim_interpKeys(node->ch[1], node->count[1], frame, node->index[1], &node->index[1], t);
+    if (node->ch[HUD_NODE_CHANNEL_SCALE_Y] != NULL) {
+        v = spriteAnim_interpKeys(node->ch[HUD_NODE_CHANNEL_SCALE_Y], node->count[HUD_NODE_CHANNEL_SCALE_Y], frame, node->index[HUD_NODE_CHANNEL_SCALE_Y], &node->index[HUD_NODE_CHANNEL_SCALE_Y], t);
     } else {
         v = 1.0f;
     }
     out[1][1] = v;
-    if (node->ch[6] != NULL) {
-        v = spriteAnim_interpKeys(node->ch[6], node->count[6], frame, node->index[6], &node->index[6], t);
+    if (node->ch[HUD_NODE_CHANNEL_ROTATE_Z] != NULL) {
+        v = spriteAnim_interpKeys(node->ch[HUD_NODE_CHANNEL_ROTATE_Z], node->count[HUD_NODE_CHANNEL_ROTATE_Z], frame, node->index[HUD_NODE_CHANNEL_ROTATE_Z], &node->index[HUD_NODE_CHANNEL_ROTATE_Z], t);
     } else {
         v = 0.0f;
     }
@@ -1410,8 +1422,8 @@ f32 spriteAnim_evalNode(HudNode* node, int frame, Mtx out, f32 t) {
         PSMTXRotRad(tmp, 'Z', v);
         PSMTXConcat(tmp, out, out);
     }
-    if (node->ch[5] != NULL) {
-        v = spriteAnim_interpKeys(node->ch[5], node->count[5], frame, node->index[5], &node->index[5], t);
+    if (node->ch[HUD_NODE_CHANNEL_ROTATE_Y] != NULL) {
+        v = spriteAnim_interpKeys(node->ch[HUD_NODE_CHANNEL_ROTATE_Y], node->count[HUD_NODE_CHANNEL_ROTATE_Y], frame, node->index[HUD_NODE_CHANNEL_ROTATE_Y], &node->index[HUD_NODE_CHANNEL_ROTATE_Y], t);
     } else {
         v = 0.0f;
     }
@@ -1420,27 +1432,27 @@ f32 spriteAnim_evalNode(HudNode* node, int frame, Mtx out, f32 t) {
         PSMTXConcat(tmp, out, out);
     }
     PSMTXIdentity(tmp);
-    if (node->ch[2] != NULL) {
-        v = spriteAnim_interpKeys(node->ch[2], node->count[2], frame, node->index[2], &node->index[2], t);
+    if (node->ch[HUD_NODE_CHANNEL_TRANSLATE_X] != NULL) {
+        v = spriteAnim_interpKeys(node->ch[HUD_NODE_CHANNEL_TRANSLATE_X], node->count[HUD_NODE_CHANNEL_TRANSLATE_X], frame, node->index[HUD_NODE_CHANNEL_TRANSLATE_X], &node->index[HUD_NODE_CHANNEL_TRANSLATE_X], t);
     } else {
         v = 0.0f;
     }
     tmp[0][3] = v;
-    if (node->ch[3] != NULL) {
-        v = spriteAnim_interpKeys(node->ch[3], node->count[3], frame, node->index[3], &node->index[3], t);
+    if (node->ch[HUD_NODE_CHANNEL_TRANSLATE_Y] != NULL) {
+        v = spriteAnim_interpKeys(node->ch[HUD_NODE_CHANNEL_TRANSLATE_Y], node->count[HUD_NODE_CHANNEL_TRANSLATE_Y], frame, node->index[HUD_NODE_CHANNEL_TRANSLATE_Y], &node->index[HUD_NODE_CHANNEL_TRANSLATE_Y], t);
     } else {
         v = 0.0f;
     }
     tmp[1][3] = v;
-    if (node->ch[4] != NULL) {
-        v = spriteAnim_interpKeys(node->ch[4], node->count[4], frame, node->index[4], &node->index[4], t);
+    if (node->ch[HUD_NODE_CHANNEL_TRANSLATE_Z] != NULL) {
+        v = spriteAnim_interpKeys(node->ch[HUD_NODE_CHANNEL_TRANSLATE_Z], node->count[HUD_NODE_CHANNEL_TRANSLATE_Z], frame, node->index[HUD_NODE_CHANNEL_TRANSLATE_Z], &node->index[HUD_NODE_CHANNEL_TRANSLATE_Z], t);
     } else {
         v = 0.0f;
     }
     tmp[2][3] = v;
     PSMTXConcat(tmp, out, out);
-    if (node->ch[7] != NULL) {
-        return spriteAnim_interpKeys(node->ch[7], node->count[7], frame, node->index[7], &node->index[7], t);
+    if (node->ch[HUD_NODE_CHANNEL_ALPHA] != NULL) {
+        return spriteAnim_interpKeys(node->ch[HUD_NODE_CHANNEL_ALPHA], node->count[HUD_NODE_CHANNEL_ALPHA], frame, node->index[HUD_NODE_CHANNEL_ALPHA], &node->index[HUD_NODE_CHANNEL_ALPHA], t);
     }
     return 1.0f;
 }
@@ -2290,7 +2302,7 @@ void setSunLocation(int stadiumID, int timeOfDay) {
     g_SceneEffects.sunFlareTilt = 0.3125f;
     g_SceneEffects.sunFlareSpin = 0.0002f;
     g_SceneEffects.sunFlareStretch = 0.5f;
-    for (i = 0, layer = g_SceneEffects.sunLayers; layer->kind < 4; layer++, i++) {
+    for (i = 0, layer = g_SceneEffects.sunLayers; layer->kind < SUN_LAYER_KIND_SUN_POS; layer++, i++) {
     }
     g_SceneEffects.sunActive = TRUE;
     g_SceneEffects.sunPos.x = g_SceneEffects.sunLayers[i].pos.x;
@@ -2422,19 +2434,19 @@ void drawSun(void) {
             PSVECAdd((Vec*)&sunViewPos[0], &toSun, &toSun);
             size = g_SceneEffects.sunFlareSize * layer->pos.z / 100.0f;
             switch (layer->kind) {
-            case 0:
-            case 1:
+            case SUN_LAYER_KIND_SPIN:
+            case SUN_LAYER_KIND_SPIN_MIRRORED:
                 alpha = 255;
                 break;
-            case 2:
-            case 3:
+            case SUN_LAYER_KIND_SQUARE:
+            case SUN_LAYER_KIND_TILTED:
                 alpha = (int)(fade * layer->pos.y + 255.0f);
                 break;
             }
             if (alpha > 0) {
                 alpha |= 0xFFFFFF00;
                 switch (layer->kind) {
-                case 0:
+                case SUN_LAYER_KIND_SPIN:
                     c = size * cos(angle);
                     s = size * sin(angle);
                     quad[0].x = depthScale * (toSun.x - c);
@@ -2450,7 +2462,7 @@ void drawSun(void) {
                     quad[3].y = depthScale * (toSun.y - c);
                     quad[3].z = toSun.z * depthScale;
                     break;
-                case 1:
+                case SUN_LAYER_KIND_SPIN_MIRRORED:
                     c = -size * cos(angle);
                     s = size * sin(angle);
                     quad[0].x = depthScale * (toSun.x - c);
@@ -2466,7 +2478,7 @@ void drawSun(void) {
                     quad[3].y = depthScale * (toSun.y - c);
                     quad[3].z = toSun.z * depthScale;
                     break;
-                case 2:
+                case SUN_LAYER_KIND_SQUARE:
                     quad[0].x = depthScale * (toSun.x - size);
                     quad[0].y = depthScale * (toSun.y - size);
                     quad[0].z = toSun.z * depthScale;
@@ -2480,7 +2492,7 @@ void drawSun(void) {
                     quad[3].y = depthScale * (toSun.y - size);
                     quad[3].z = toSun.z * depthScale;
                     break;
-                case 3:
+                case SUN_LAYER_KIND_TILTED:
                     spin = 3.1415925f * (2.0f * (sunViewPos[0].x + sunViewPos[0].y));
                     spin *= g_SceneEffects.sunFlareSpin;
                     spinSin = SINF(spin);

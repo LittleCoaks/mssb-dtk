@@ -177,7 +177,7 @@ void practice_mainMenu_stateHandling(void) {
         int result = exitMenu_main(g_Controls[g_System.titlePort].newButtonInput);
 
         switch (result) {
-        case 1:
+        case EXIT_MENU_RESULT_QUIT:
             if (g_Practice.progressNeedsSave != 0) {
                 messageBox_forceClosed();
                 endGame_resetSaveStage();
@@ -186,7 +186,7 @@ void practice_mainMenu_stateHandling(void) {
             }
             updatePracticeTransitionState(PRACTICE_STATE_8);
             break;
-        case 2:
+        case EXIT_MENU_RESULT_CANCEL:
             updatePracticeTransitionState(PRACTICE_STATE_4);
             break;
         }
@@ -261,13 +261,13 @@ void practice_subMenu_stateHandling(void) {
         HUGE_ANIM_FLAG(0x2D7C) = FALSE;
         practice_loadCharacterData();
         if (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING) {
-            practice_loadCharacter(0, 0, 0, -1);
+            practice_loadCharacter(0, 0, CHAR_ID_MARIO, -1);
         } else if (g_Practice.selectedPracticeType == PRACTICE_TYPE_BATTING) {
-            practice_loadCharacter(0, 0, 1, -1);
-            practice_loadCharacter(1, 0, 0, -1);
+            practice_loadCharacter(0, 0, CHAR_ID_LUIGI, -1);
+            practice_loadCharacter(1, 0, CHAR_ID_MARIO, -1);
         } else if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING) {
-            practice_loadCharacter(0, 0, 0, -1);
-            practice_loadCharacter(1, 0, 1, -1);
+            practice_loadCharacter(0, 0, CHAR_ID_MARIO, -1);
+            practice_loadCharacter(1, 0, CHAR_ID_LUIGI, -1);
         } else if (g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING) {
             practice_loadCharacter(1, 0, practiceMenu_baserunningPreviewChars[1], -1);
             practice_loadCharacter(1, 1, practiceMenu_baserunningPreviewChars[2], -1);
