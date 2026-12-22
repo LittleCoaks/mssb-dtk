@@ -66,6 +66,7 @@
 #include "game/minigame/toy_field.h"
 #include "game/minigame/minigame_tables.h"
 #include "main/system/system_state.h"
+#include "menus/system/menu_sounds.h"
 
 // minigameParticipantCounts has this many entries per game: 4 solo difficulty rows, then the multiplayer row.
 #define MINIGAME_PARTICIPANT_ROWS 5
@@ -1040,26 +1041,26 @@ void minigameSelectMenuUpdate(void) {
             u8 id = minigameSelectMenuGameIDs[(s8)g_Minigame.selectMenuCursor];
 
             if (id == MINI_GAME_ID_STAR_DASH && g_d_GameSettings._12 < 1) {
-                sndFXStartEx(0x1BA, menuFxVolumes[3], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             } else if (id == MINI_GAME_ID_MARIO_GRAND_PRIX && g_d_GameSettings._12 < 2) {
-                sndFXStartEx(0x1BA, menuFxVolumes[3], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             } else {
                 g_GameLogic.gameStatusStep = MINIGAME_SELECT_STEP_WAIT_CONFIRM;
-                sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             }
         } else if (input->newButtonInput & INPUT_BUTTON_B) {
             exitMenu_resetFrame();
             g_GameLogic.gameStatusStep = MINIGAME_SELECT_STEP_EXIT_PROMPT;
-            sndFXStartEx(0x1B9, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         } else if (input->repeatButtonInput & INPUT_BUTTON_LEFT) {
             if ((s8)g_Minigame.selectMenuCursor != 0) {
                 g_Minigame.selectMenuCursor--;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             }
         } else if (input->repeatButtonInput & INPUT_BUTTON_RIGHT) {
             if ((s8)g_Minigame.selectMenuCursor < 6) {
                 g_Minigame.selectMenuCursor++;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             }
         }
     }
@@ -1274,7 +1275,7 @@ void minigameCharSelectUpdate(void) {
                     CHAR_SELECT_UBYTE(0x92) != 0) {
                     g_Minigame.selectSlotState[i] = MINIGAME_SLOT_STATE_EMPTY;
                     g_Minigame.joinedPlayerCount--;
-                    sndFXStartEx(0x1B9, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 }
             } else if (i == port) {
                 g_Minigame.selectSlotState[i] = MINIGAME_SLOT_STATE_HUMAN;
@@ -1302,7 +1303,7 @@ void minigameCharSelectUpdate(void) {
                         g_Minigame.playerSlots.superstarBoostInd[i] = 0;
                     }
                     if (i != port) {
-                        sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                     }
                 } else if (g_Minigame.selectSlots[i].confirmedInd != 0) {
                     if (g_Controls[i].newButtonInput & INPUT_BUTTON_B) {
@@ -1312,7 +1313,7 @@ void minigameCharSelectUpdate(void) {
                         g_Minigame.selectSlots[i].confirmedInd = FALSE;
                         charGrid_setSlotTeam(i, g_Minigame.selectSlots[i].charID, FALSE);
                         charGrid_moveCursor(i, 0, 0, 0, 0);
-                        sndFXStartEx(0x1B9, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                         for (j = 0; j < MINIGAME_PLAYER_COUNT; j++) {
                             if (i != j && g_Minigame.selectSlotState[j] == MINIGAME_SLOT_STATE_HUMAN) {
                                 pick = charGrid_separateCursors(i, j);
@@ -1328,7 +1329,7 @@ void minigameCharSelectUpdate(void) {
                     if ((g_Controls[i].newButtonInput & INPUT_BUTTON_A) && g_Minigame.selectSlots[i].charID >= 0 &&
                         g_GameLogic.framesInGameStatus_copy > 30) {
                         if (g_Minigame.selectSlots[i].onBottomControlInd != 0) {
-                            sndFXStartEx(0x1BA, menuFxVolumes[3], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                            sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                             goto moveCursor0;
                         }
                         if (CHAR_SELECT_BYTE(0x7F + i) < 0 &&
@@ -1349,7 +1350,7 @@ void minigameCharSelectUpdate(void) {
                         }
                         g_GameLogic.framesInGameStatus_copy = 0;
                         g_GameLogic.gameStatusStep = TOY_FIELD_CHAR_SELECT_STEP_EXIT_PROMPT;
-                        sndFXStartEx(0x1B9, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                         return;
                     }
                 moveCursor0: // A on a bottom control also moves the cursor; copying the block changes the code
@@ -1380,7 +1381,7 @@ void minigameCharSelectUpdate(void) {
                     if (g_Minigame.battingHandedness[i] > 3) {
                         g_Minigame.battingHandedness[i] = 0;
                     }
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 }
                 if (g_Minigame.challengeModeInd != 0) {
                     if (g_Challenge.charIsSuperstar[g_Minigame.selectSlots[i].charID] != 0) {
@@ -1393,7 +1394,7 @@ void minigameCharSelectUpdate(void) {
                     if (g_Minigame.playerSlots.superstarBoostInd[i] != 0) {
                         sndFXStartEx(0x1BF, menuFxVolumes[8], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                     } else {
-                        sndFXStartEx(0x1B9, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                     }
                 }
             }
@@ -1440,21 +1441,21 @@ void minigameCharSelectUpdate(void) {
             } else {
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_DONE;
             }
-            sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         } else if (pad->newButtonInput & INPUT_BUTTON_B) {
             g_Minigame.selectSlots[port].confirmedInd = FALSE;
             charGrid_setSlotTeam(port, g_Minigame.selectSlots[port].charID, FALSE);
             g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_PICK_CHARACTERS;
-            sndFXStartEx(0x1B9, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         } else if (pad->repeatButtonInput & INPUT_BUTTON_UP) {
             if ((s8)g_Minigame.extraOpponentCursor > g_Minigame.minExtraOpponents) {
                 g_Minigame.extraOpponentCursor--;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             }
         } else if (pad->repeatButtonInput & INPUT_BUTTON_DOWN) {
             if ((s8)g_Minigame.extraOpponentCursor < g_Minigame.maxExtraOpponents) {
                 g_Minigame.extraOpponentCursor++;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             }
         }
     } else if (g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS || g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS_RANDOM) {
@@ -1564,14 +1565,14 @@ void minigameCharSelectUpdate(void) {
                     if (g_Minigame.battingHandedness[i] > 3) {
                         g_Minigame.battingHandedness[i] = 0;
                     }
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 }
                 if (superstarUnlocked[g_Minigame.selectSlots[i].charID] != 0 && (pad->newButtonInput & INPUT_BUTTON_Y)) {
                     g_Minigame.playerSlots.superstarBoostInd[i] ^= 1;
                     if (g_Minigame.playerSlots.superstarBoostInd[i] != 0) {
                         sndFXStartEx(0x1BF, menuFxVolumes[8], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                     } else {
-                        sndFXStartEx(0x1B9, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                     }
                 }
                 break;
@@ -1647,7 +1648,7 @@ void minigameCharSelectUpdate(void) {
                                 }
                             }
                         }
-                        sndFXStartEx(0x1B9, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                         return;
                     }
                 }
@@ -1659,23 +1660,23 @@ void minigameCharSelectUpdate(void) {
                 g_Minigame.charSelectOpponentSlot = -1;
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_PICK_OPPONENTS;
                 g_GameLogic.framesInGameStatus_copy = 0;
-                sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             } else if (pad->newButtonInput & INPUT_BUTTON_B) {
                 charGrid_setSlotTeam(g_Minigame.charSelectOpponentSlot,
                                            g_Minigame.selectSlots[g_Minigame.charSelectOpponentSlot].charID, FALSE);
                 g_GameLogic.framesInGameStatus_copy = 0;
                 g_Minigame.selectSlots[g_Minigame.charSelectOpponentSlot].confirmedInd = FALSE;
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_PICK_OPPONENTS;
-                sndFXStartEx(0x1B9, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             } else if (pad->repeatButtonInput & INPUT_BUTTON_UP) {
                 if (g_Minigame.playerSlots.aiStrength[g_Minigame.charSelectOpponentSlot] != 0) {
                     g_Minigame.playerSlots.aiStrength[g_Minigame.charSelectOpponentSlot]--;
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 }
             } else if (pad->repeatButtonInput & INPUT_BUTTON_DOWN) {
                 if (g_Minigame.playerSlots.aiStrength[g_Minigame.charSelectOpponentSlot] < 3) {
                     g_Minigame.playerSlots.aiStrength[g_Minigame.charSelectOpponentSlot]++;
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 }
             }
         }
@@ -1690,22 +1691,22 @@ void minigameCharSelectUpdate(void) {
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS_RANDOM;
                 g_Minigame.soloMinigameDifficulty = g_Minigame.selectedDifficulty;
                 g_GameLogic.framesInGameStatus_copy = 0;
-                sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             } else if (pad->newButtonInput & INPUT_BUTTON_B) {
                 g_Minigame.selectSlots[port].confirmedInd = FALSE;
                 charGrid_setSlotTeam(port, g_Minigame.selectSlots[port].charID, FALSE);
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_PICK_CHARACTERS;
                 g_GameLogic.framesInGameStatus_copy = 0;
-                sndFXStartEx(0x1B9, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             } else if (pad->repeatButtonInput & INPUT_BUTTON_LEFT) {
                 if ((s8)g_Minigame.selectedDifficulty > 0) {
                     g_Minigame.selectedDifficulty--;
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 }
             } else if (pad->repeatButtonInput & INPUT_BUTTON_RIGHT) {
                 if ((s8)g_Minigame.selectedDifficulty < maxLevel) {
                     g_Minigame.selectedDifficulty++;
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 }
             }
             g_Minigame.targetParticipantCount = (minigameParticipantCounts + g_Minigame.GameMode_MiniGame * 5)[(s8)g_Minigame.selectedDifficulty];
@@ -1762,7 +1763,7 @@ void minigameCharSelectUpdate(void) {
                     }
                     charGrid_setCursors(0, sel[0], sel[1], sel[2], sel[3], 0);
                     g_Minigame.joinedPlayerCount++;
-                    sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                     g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_PICK_CHARACTERS;
                 }
             }
@@ -2247,7 +2248,7 @@ void minigameHelpMenuUpdate(void) {
         if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_B)) {
             if (g_Minigame.grandPrixInd == 0 || g_GameLogic.gameStatus == GAME_STATUS_0x28) {
                 g_Minigame.helpMenuResult = MINIGAME_HELP_RESULT_BACK;
-                sndFXStartEx(0x1B9, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             }
             return;
         }
@@ -2258,10 +2259,10 @@ void minigameHelpMenuUpdate(void) {
                         return;
                     }
                     g_Minigame.helpMenuResult = MINIGAME_HELP_RESULT_START;
-                    sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 } else {
                     g_Minigame.helpMenuResult = MINIGAME_HELP_RESULT_START;
-                    sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 }
                 return;
             }
@@ -2270,16 +2271,16 @@ void minigameHelpMenuUpdate(void) {
             g_Minigame.helpPage = 1;
             g_Minigame.helpPageDirLeft = FALSE;
             g_Minigame.helpPageDelay = 30;
-            sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             return;
         }
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_d_GameSettings.exhibitionMatchInd != FALSE) {
             if (checkForButtonPressToSkip(SKIP_INPUT_REPEAT, INPUT_BUTTON_UP) && g_Minigame.toyField_settingsRow == 1) {
                 g_Minigame.toyField_settingsRow = 0;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             } else if (checkForButtonPressToSkip(SKIP_INPUT_REPEAT, INPUT_BUTTON_DOWN) && g_Minigame.toyField_settingsRow == 0) {
                 g_Minigame.toyField_settingsRow = 1;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             } else if (g_Minigame.toyField_settingsRow == 1) {
                 if (checkForButtonPressToSkip(SKIP_INPUT_REPEAT, INPUT_BUTTON_LEFT)) {
                     if (g_Minigame.toyField_inningOptions[0] == 0) {
@@ -2287,14 +2288,14 @@ void minigameHelpMenuUpdate(void) {
                     } else {
                         g_Minigame.toyField_inningOptions[0]--;
                     }
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 } else if (checkForButtonPressToSkip(SKIP_INPUT_REPEAT, INPUT_BUTTON_RIGHT)) {
                     if (g_Minigame.toyField_inningOptions[0] == 4) {
                         g_Minigame.toyField_inningOptions[0] = 0;
                     } else {
                         g_Minigame.toyField_inningOptions[0]++;
                     }
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 }
             }
         }
@@ -2302,7 +2303,7 @@ void minigameHelpMenuUpdate(void) {
         if (g_GameLogic.gameStatusStep >= MINIGAME_READY_STEP_HELP_RESULT || g_GameLogic.gameStatus == GAME_STATUS_0x28) {
             if (checkForButtonPressToSkip(SKIP_INPUT_HELD, INPUT_BUTTON_A)) {
                 g_Minigame.helpMenuResult = MINIGAME_HELP_RESULT_START;
-                sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 return;
             }
         }
@@ -2310,7 +2311,7 @@ void minigameHelpMenuUpdate(void) {
             g_Minigame.helpPage = 0;
             g_Minigame.helpPageDirLeft = FALSE;
             g_Minigame.helpPageDelay = 30;
-            sndFXStartEx(0x1B9, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             return;
         }
         if (g_Minigame.helpPageCount > 1) {
@@ -2322,7 +2323,7 @@ void minigameHelpMenuUpdate(void) {
                 }
                 g_Minigame.helpPageDirLeft = FALSE;
                 g_Minigame.helpPageDelay = 20;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             } else if (checkForButtonPressToSkip(SKIP_INPUT_REPEAT, INPUT_BUTTON_LEFT)) {
                 if (g_Minigame.helpPage == 1) {
                     g_Minigame.helpPage = g_Minigame.helpPageCount;
@@ -2331,7 +2332,7 @@ void minigameHelpMenuUpdate(void) {
                 }
                 g_Minigame.helpPageDirLeft = TRUE;
                 g_Minigame.helpPageDelay = 20;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
             }
         }
     }
@@ -2607,7 +2608,7 @@ void minigameEndSwitcher(void) {
     case MINIGAME_END_STEP_HIDDEN_SCREEN:
         if (g_GameLogic.framesInGameStatus_copy > 30) {
             if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_B)) {
-                sndFXStartEx(0x1B9, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 g_GameLogic.framesInGameStatus = 270;
                 g_GameLogic.gameStatusStep = MINIGAME_END_STEP_RESULTS_WAIT;
             }
@@ -2881,7 +2882,7 @@ void minigameResultsSwitcher(void) {
     case MINIGAME_RESULTS_STEP_HIDDEN_SCREEN:
         if (g_GameLogic.framesInGameStatus_copy > 30) {
             if (input->newButtonInput & INPUT_BUTTON_B) {
-                sndFXStartEx(0x1B9, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 g_GameLogic.framesInGameStatus_copy = 0;
                 g_GameLogic.gameStatusStep = MINIGAME_RESULTS_STEP_SHOW;
             }
@@ -3125,7 +3126,7 @@ void postMinigameMenuUpdate(void) {
             }
         }
         pauseControl.port = pressed - 1;
-        sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         if (pauseControl.state == MINIGAME_PAUSE_STATE_QUIT_PROMPT) {
             exitMenu_resetFrame();
         }
@@ -3135,14 +3136,14 @@ void postMinigameMenuUpdate(void) {
         } else {
             pauseControl.cursor--;
         }
-        sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
     } else if (checkForButtonPressToSkip(SKIP_INPUT_REPEAT, INPUT_BUTTON_DOWN)) {
         if (pauseControl.cursor < count - 1) {
             pauseControl.cursor++;
         } else {
             pauseControl.cursor = 0;
         }
-        sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
     }
 }
 
@@ -3301,10 +3302,10 @@ void minigamePauseMenuUpdate(void) {
         count = 5;
     }
     if (input->newButtonInput & INPUT_BUTTON_START) {
-        sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         pauseControl.state = MINIGAME_PAUSE_STATE_RESUME;
     } else if (input->newButtonInput & INPUT_BUTTON_A) {
-        sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         switch ((minigamePauseMenuActions + type * 6)[pauseControl.cursor]) {
         case MINIGAME_PAUSE_ACTION_RESUME:
             pauseControl.state = MINIGAME_PAUSE_STATE_RESUME;
@@ -3327,7 +3328,7 @@ void minigamePauseMenuUpdate(void) {
             break;
         }
     } else if (input->newButtonInput & INPUT_BUTTON_B) {
-        sndFXStartEx(0x1B9, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         if (pauseControl.cursor != 0) {
             pauseControl.cursor = 0;
         } else {
@@ -3339,13 +3340,13 @@ void minigamePauseMenuUpdate(void) {
         } else {
             pauseControl.cursor--;
         }
-        sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
     } else if (input->repeatButtonInput & INPUT_BUTTON_DOWN) {
         pauseControl.cursor++;
         if (pauseControl.cursor >= count) {
             pauseControl.cursor = 0;
         }
-        sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
     }
 }
 
@@ -3377,7 +3378,7 @@ void minigamePauseHelpUpdate(void) {
     case MINIGAME_PAUSE_HELP_STAGE_OPEN:
         if (g_MatchHudState[0xC4] == 0) {
             if (input->newButtonInput & INPUT_BUTTON_B) {
-                sndFXStartEx(0x1B9, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 pauseControl.stateFrames = 0;
                 pauseControl.minigameHelpState = MINIGAME_PAUSE_HELP_STAGE_CLOSING;
             } else if (pauseControl.state == MINIGAME_PAUSE_STATE_HELP_PAGES ||
@@ -3390,7 +3391,7 @@ void minigamePauseHelpUpdate(void) {
                     }
                     g_Minigame.helpPageDirLeft = FALSE;
                     g_Minigame.helpPageDelay = 20;
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 } else if (input->repeatButtonInput & INPUT_BUTTON_LEFT) {
                     if (g_Minigame.helpPage == 1) {
                         g_Minigame.helpPage = g_Minigame.helpPageCount;
@@ -3399,7 +3400,7 @@ void minigamePauseHelpUpdate(void) {
                     }
                     g_Minigame.helpPageDirLeft = TRUE;
                     g_Minigame.helpPageDelay = 20;
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 }
             }
         }

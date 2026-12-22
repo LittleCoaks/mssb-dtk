@@ -19,6 +19,7 @@
 #include "game/practice/player_control_transition.h"
 #include "game/hud/match_hud_state.h"
 #include "main/system/system_state.h"
+#include "menus/system/menu_sounds.h"
 
 extern SceneChangeState sceneTransition;
 extern u8 menuFxVolumes[0x10];
@@ -1235,7 +1236,7 @@ void practiceMenuLogic(void) {
                 pauseControl.state = PRACTICE_COMPLETION_STATE_QUIT_PROMPT;
                 break;
             }
-            sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
 #if VERSION >= VERSION_US
         }
 #endif
@@ -1244,13 +1245,13 @@ void practiceMenuLogic(void) {
         if (pauseControl.cursor >= practiceCompletionMenu_actions[menu].count) {
             pauseControl.cursor = 0;
         }
-        sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     } else if (input->repeatButtonInput & INPUT_BUTTON_UP) {
         pauseControl.cursor--;
         if (pauseControl.cursor < 0) {
             pauseControl.cursor = practiceCompletionMenu_actions[menu].count - 1;
         }
-        sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     }
 }
 
@@ -1432,10 +1433,10 @@ void practicePauseMenuControl(void) {
         menuLength = PRACTICE_PAUSE_LAST_LEVEL_QUIT + 1;
     }
     if (input->newButtonInput & INPUT_BUTTON_START) {
-        sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
+        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         pauseControl.state = PRACTICE_PAUSE_STATE_START_RESUME;
     } else if (input->newButtonInput & INPUT_BUTTON_A) {
-        sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
+        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         if (pauseControl.optionSet == PRACTICE_OPTION_SET_PAUSE_FREEPLAY) {
             switch (pauseControl.cursor) {
             case PRACTICE_PAUSE_OPTION_RESUME:
@@ -1503,19 +1504,19 @@ void practicePauseMenuControl(void) {
         } else {
             pauseControl.state = PRACTICE_PAUSE_STATE_START_RESUME;
         }
-        sndFXStartEx(0x1B9, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
+        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
     } else if (input->repeatButtonInput & INPUT_BUTTON_DOWN) {
         pauseControl.cursor++;
         if (pauseControl.cursor >= menuLength) {
             pauseControl.cursor = 0;
         }
-        sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     } else if (input->repeatButtonInput & INPUT_BUTTON_UP) {
         pauseControl.cursor--;
         if (pauseControl.cursor < 0) {
             pauseControl.cursor = menuLength - 1;
         }
-        sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     }
 }
 
@@ -1551,14 +1552,14 @@ void practicePause_updateInfoPages(void) {
         if (g_MatchHudState[MATCH_HUD_PAGE_INDICATOR_BUSY] == 0) {
             if (input->newButtonInput & INPUT_BUTTON_B) {
                 pauseControl.practiceHelpState = PRACTICE_HELP_STATE_START_LEAVE;
-                sndFXStartEx(0x1B9, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
             } else if ((input->repeatButtonInput & INPUT_BUTTON_LEFT) && pauseControl.helpPage != 0) {
                 pauseControl.helpPage--;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             } else if (input->repeatButtonInput & INPUT_BUTTON_RIGHT) {
                 if (pauseControl.helpPage < pauseControl.helpPageCount - 1) {
                     pauseControl.helpPage++;
-                    sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
+                    sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
                 }
             }
         }

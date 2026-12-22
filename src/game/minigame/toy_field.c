@@ -47,6 +47,7 @@
 #include "game/camera/camera_script.h"
 #include "game/minigame/minigame_tables.h"
 #include "game/sound/m_sound.h"
+#include "menus/system/menu_sounds.h"
 
 // Frames the pause menu waits in OPEN_WAIT before the menu opens (pauseControl.stateFrames).
 #define TOY_FIELD_PAUSE_OPEN_FRAMES 20
@@ -1430,22 +1431,22 @@ void toyFieldPause(void) {
 void toyFieldPauseMenuInput(void) {
     if (pauseControl.input[1] & INPUT_BUTTON_START) {
         pauseControl.state = TOY_FIELD_PAUSE_STATE_RESUME;
-        sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
+        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
     } else if (pauseControl.input[1] & INPUT_BUTTON_A) {
         if (pauseControl.cursor == 0) {
             pauseControl.state = TOY_FIELD_PAUSE_STATE_RESUME;
-            sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (pauseControl.cursor == 1) {
             pauseControl.state = TOY_FIELD_PAUSE_STATE_HELP_PAGES;
             pauseControl.minigameHelpState = MINIGAME_PAUSE_HELP_STAGE_INIT;
-            sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (pauseControl.cursor == 2) {
             pauseControl.state = TOY_FIELD_PAUSE_STATE_HOW_TO_PLAY;
-            sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         } else if (pauseControl.cursor == 3) {
             exitMenu_resetFrame();
             pauseControl.state = TOY_FIELD_PAUSE_STATE_QUIT_PROMPT;
-            sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
         }
     } else if (pauseControl.input[1] & INPUT_BUTTON_B) {
         if (pauseControl.cursor != 0) {
@@ -1453,20 +1454,20 @@ void toyFieldPauseMenuInput(void) {
         } else {
             pauseControl.state = TOY_FIELD_PAUSE_STATE_RESUME;
         }
-        sndFXStartEx(0x1B9, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
+        sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, 0);
     } else if (((u16*)pauseControl.input)[2] & INPUT_BUTTON_UP) {
         if (pauseControl.cursor > 0) {
             pauseControl.cursor--;
         } else {
             pauseControl.cursor = 3;
         }
-        sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     } else if (((u16*)pauseControl.input)[2] & INPUT_BUTTON_DOWN) {
         pauseControl.cursor++;
         if (pauseControl.cursor >= 4) {
             pauseControl.cursor = 0;
         }
-        sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     }
 }
 
@@ -1561,20 +1562,20 @@ void toyFieldPostMenuInput(void) {
         } else {
             pauseControl.state = TOY_FIELD_PAUSE_STATE_POST_FADE;
         }
-        sndFXStartEx(0x1B8, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
+        sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], SOUND_PAN_CENTER, 0);
     } else if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_UP)) {
         if (pauseControl.cursor != 0) {
             pauseControl.cursor--;
         } else {
             pauseControl.cursor = 2;
         }
-        sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     } else if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_DOWN)) {
         pauseControl.cursor++;
         if (pauseControl.cursor >= 3) {
             pauseControl.cursor = 0;
         }
-        sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
+        sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
     }
 }
 

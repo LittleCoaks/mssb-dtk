@@ -26,6 +26,7 @@
 #include "main/frontend/menu_header.h"
 #include "game/minigame/minigame_framework.h"
 #include "game/minigame/toy_field.h"
+#include "menus/system/menu_sounds.h"
 
 extern u16 minigameSoundIDs[];
 extern MenuNumber menuNumber;
@@ -1906,7 +1907,7 @@ void minigame_pointsTally(void) {
                         scene->state = TOY_FIELD_POINTS_TALLY_STATE_HIGHLIGHT_DONE;
                     }
                 }
-                sndFXStartEx(0x1B7, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, 0);
             }
             break;
         case TOY_FIELD_POINTS_TALLY_STATE_PENDING_WAIT:
