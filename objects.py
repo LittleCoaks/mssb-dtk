@@ -873,7 +873,7 @@ def add_new_sources(config: ProjectConfig) -> Dict[str, List[str]]:
         sys.exit(
             "Not listed in objects.py:\n"
             + "".join(f"  src/{name}\n" for name in new)
-            + "To build a mod with new files, run: python build.py"
+            + "To build a mod with new files, run: python configure.py --non-matching"
         )
 
     sources: Dict[str, List[str]] = {}

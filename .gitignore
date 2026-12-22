@@ -17,6 +17,8 @@ orig/*/*
 *.map
 *.MAP
 TestingFiles/*
+
+# Game files that MSSB Editor extracts
 /assets*/
 
 # Build files

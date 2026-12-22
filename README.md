@@ -22,26 +22,34 @@ You need your own copy of the game. This repository has no game files.
    git clone https://github.com/ProjectRio/mssb-dtk.git
    cd mssb-dtk
    ```
-3. Build the game from your USA disc image:
+3. Extract your USA disc to `orig/GYQE01` with
+   [Dolphin](https://dolphin-emu.org/)
+   ([how](docs/getting_started.md#extract-the-game)), then run:
    ```
-   python build.py --disc "path/to/your/game.iso"
+   python decompress.py
+   ```
+4. Build it:
+   ```
+   python configure.py
+   ninja
    ```
 
-The new ISO is `build/GYQE01/mssb.iso`. After the first time, run
-`python build.py`.
+The build compiles `main.dol` and the three RELs into `build/GYQE01`, and checks
+that they are identical to the original game's.
 
 ## What to do next
 
-- **Make a mod:** change the code in `src/` or the files in `assets/`, then run
-  `python build.py`. [docs/getting_started.md](docs/getting_started.md) explains
-  adding files and the build's options.
+- **Make a mod:** fork this repository and change the code in `src/`.
+  [MSSB Editor](https://github.com/ProjectRio/MSSB-Editor) edits the game's
+  assets and makes a playable ISO. See
+  [docs/getting_started.md](docs/getting_started.md#make-a-mod).
 - **Find your way around:** see
   [where things are](docs/getting_started.md#where-things-are) and
   [what each source file is for](docs/file_map.md).
 - **Help the decompilation:** [docs/roadmap.md](docs/roadmap.md) lists the work
   left, and
   [docs/getting_started.md](docs/getting_started.md#work-on-the-decompilation)
-  shows how to check a change against the original game. AI agents start with
+  shows how to compare a function with the original. AI agents start with
   [AGENTS.md](AGENTS.md).
 - **Build another version:** see [docs/versions.md](docs/versions.md).
 

@@ -1,6 +1,6 @@
 # Versions
 
-One source tree builds every version. `python configure.py --version GYQJ01` picks one; the default is `GYQE01`. Each version has its own folder in `config/` and its own output in `build/`, and its original files go in `orig/<VERSION>` ([getting_started.md](getting_started.md#work-on-the-decompilation)).
+One source tree builds every version. `python configure.py --version GYQJ01` picks one; the default is `GYQE01`. Each version has its own folder in `config/` and its own output in `build/`, and its original files go in `orig/<VERSION>` ([getting_started.md](getting_started.md#extract-the-game)).
 
 | Version | Game | Build date | State |
 |---|---|---|---|
