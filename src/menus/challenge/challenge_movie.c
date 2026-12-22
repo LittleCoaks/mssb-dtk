@@ -14,7 +14,7 @@
 
 void restoreMenuHeapMarks(void);
 void saveMenuHeapMarks(void);
-void fn_2_4E8E0(void);
+void freeChallengeTextures(void);
 s32 loadChallengeTextures(void);
 void menuMessage_init(s32 arg);
 void menuTables_reset(void);
@@ -93,7 +93,7 @@ MovieCallbackTable movieCueCallbacks = {
     },
     {0x000A0019, 0x002D0000, 0x11775500},
 };
-GXColor lbl_2_data_12270 = {0, 0, 0, 0};
+GXColor challengeOpeningCopyClearColor = {0, 0, 0, 0};
 
 
 typedef struct MovieWork {
@@ -173,7 +173,7 @@ void fn_2_37D70(void) {
 }
 
 // .text:0x000379D0 size:0x3A0 mapped:0x80676A64
-void fn_2_379D0(void) {
+void challenge_openingTask(void) {
     DrawingSceneStruct *item = currentDrawingItem;
 
     switch ((s8)ITEM_STATE(item)) {
@@ -183,7 +183,7 @@ void fn_2_379D0(void) {
         }
         break;
     case 1: {
-        GXColor clear = lbl_2_data_12270;
+        GXColor clear = challengeOpeningCopyClearColor;
         GXSetCopyClear(clear, 0x00FFFFFF);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         menuMessage_init(TEXT_BANK_CHALLENGE);
@@ -262,7 +262,7 @@ void fn_2_379D0(void) {
         if (lbl_8037169C[0x13] != 0) {
             GXColor clear;
             jukeboxCmd(3);
-            clear = lbl_2_data_12270;
+            clear = challengeOpeningCopyClearColor;
             GXSetCopyClear(clear, 0x00FFFFFF);
             *(u8 *)(UI_1A8234() + 0x2992) = TRUE;
             *(u8 *)(UI_1A8230() + 0x2A86) = 1;
@@ -270,7 +270,7 @@ void fn_2_379D0(void) {
         }
         break;
     case 8:
-        fn_2_4E8E0();
+        freeChallengeTextures();
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         ITEM_STATE(item) = 0;

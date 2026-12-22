@@ -776,23 +776,23 @@ MenuRowDef lbl_2_data_9FC8[659] = {
     { (MenuRowFunc)fn_2_372AC, 1, 0, 1, 1, 0, 0 },
     { (MenuRowFunc)fn_2_3735C, 2, 0, 0, 2, 0, 0 },
     { (MenuRowFunc)fn_2_370F8, 3, 0, 2, 3, 0, 0 },
-    { (MenuRowFunc)fn_2_36F44, 4, 0, 2, 4, 0, 0 },
-    { (MenuRowFunc)fn_2_36D04, 5, 0, 5, 5, 0, 0 },
-    { (MenuRowFunc)fn_2_36D04, 6, 0, 6, 6, 1, 0 },
-    { (MenuRowFunc)fn_2_36D04, 7, 0, 7, 7, 2, 0 },
-    { (MenuRowFunc)fn_2_36B30, 8, 0, 3, 8, 0, 0 },
-    { (MenuRowFunc)fn_2_36F44, 9, 1, 8, 9, 0, 0 },
-    { (MenuRowFunc)fn_2_36D04, 10, 1, 10, 10, 3, 0 },
-    { (MenuRowFunc)fn_2_36D04, 11, 1, 11, 11, 4, 0 },
-    { (MenuRowFunc)fn_2_36D04, 12, 1, 12, 12, 5, 0 },
-    { (MenuRowFunc)fn_2_36B30, 13, 1, 9, 13, 0, 0 },
-    { (MenuRowFunc)fn_2_3697C, 14, 0, 4, 14, 0, 0 },
-    { (MenuRowFunc)fn_2_36750, 15, 0, 4, 15, 0, 0 },
-    { (MenuRowFunc)fn_2_3697C, 16, 1, 13, 16, 0, 0 },
-    { (MenuRowFunc)fn_2_36750, 17, 1, 13, 17, 0, 0 },
-    { (MenuRowFunc)fn_2_36590, 18, 0, 14, 19, 0, 0 },
-    { (MenuRowFunc)fn_2_36204, 19, 0, 7, 20, 0, 0 },
-    { (MenuRowFunc)fn_2_36204, 20, 1, 12, 21, 0, 0 },
+    { (MenuRowFunc)menuMessage_updateWindow, 4, 0, 2, 4, 0, 0 },
+    { (MenuRowFunc)menuMessage_updateAccent, 5, 0, 5, 5, 0, 0 },
+    { (MenuRowFunc)menuMessage_updateAccent, 6, 0, 6, 6, 1, 0 },
+    { (MenuRowFunc)menuMessage_updateAccent, 7, 0, 7, 7, 2, 0 },
+    { (MenuRowFunc)menuMessage_updateNextPageArrow, 8, 0, 3, 8, 0, 0 },
+    { (MenuRowFunc)menuMessage_updateWindow, 9, 1, 8, 9, 0, 0 },
+    { (MenuRowFunc)menuMessage_updateAccent, 10, 1, 10, 10, 3, 0 },
+    { (MenuRowFunc)menuMessage_updateAccent, 11, 1, 11, 11, 4, 0 },
+    { (MenuRowFunc)menuMessage_updateAccent, 12, 1, 12, 12, 5, 0 },
+    { (MenuRowFunc)menuMessage_updateNextPageArrow, 13, 1, 9, 13, 0, 0 },
+    { (MenuRowFunc)menuMessage_updatePortraitFrame, 14, 0, 4, 14, 0, 0 },
+    { (MenuRowFunc)menuMessage_updatePortrait, 15, 0, 4, 15, 0, 0 },
+    { (MenuRowFunc)menuMessage_updatePortraitFrame, 16, 1, 13, 16, 0, 0 },
+    { (MenuRowFunc)menuMessage_updatePortrait, 17, 1, 13, 17, 0, 0 },
+    { (MenuRowFunc)menuMessage_updateChoiceCursor, 18, 0, 14, 19, 0, 0 },
+    { (MenuRowFunc)menuMessage_updateAccentKind3, 19, 0, 7, 20, 0, 0 },
+    { (MenuRowFunc)menuMessage_updateAccentKind3, 20, 1, 12, 21, 0, 0 },
     { (MenuRowFunc)fn_2_36074, 21, 0, 54, 22, 0, 0 },
     { (MenuRowFunc)fn_2_35EC0, 26, 0, 22, 27, 0, 0 },
     { (MenuRowFunc)fn_2_35DB4, 27, 0, 22, 28, 0, 0 },
@@ -1425,7 +1425,7 @@ MenuRowDef lbl_2_data_9FC8[659] = {
     { fn_2_338D4, 654, 0, 35, 641, 63, 0 },
     { fn_2_27660, 655, 0, 61, 657, 0, 0 },
     { fn_2_2749C, 656, 0, 62, 658, 5, 0 },
-    { (MenuRowFunc)fn_2_363C8, 657, 0, 63, 660, 0, 0 },
+    { (MenuRowFunc)menuMessage_updateChoiceText, 657, 0, 63, 660, 0, 0 },
     { fn_2_272E8, 658, 0, 64, 661, 0, 0 },
     { fn_2_33720, 659, 0, 37, 662, 0, 0 },
     { fn_2_33614, 660, 0, 37, 663, 0, 0 },
@@ -2161,10 +2161,10 @@ extern int rand(void);
 extern void *memcpy(void *dst, const void *src, u32 n);
 extern void fn_2_6AE08(void);
 extern void fn_2_90538(void);
-extern void fn_2_46ADC(void);
-extern void fn_2_467FC(void);
-extern void fn_2_42EB0(void);
-extern void fn_2_432EC(void);
+extern void challenge_initCharacterTrackers(void);
+extern void challenge_resetRecruits(void);
+extern void challenge_showSecretMapMissions(void);
+extern void challenge_showMissionsByStarCount(void);
 
 enum {
     MAP_NODE_STATE = 3,
@@ -2190,40 +2190,40 @@ void fn_2_53DF8(void *arg0);
 void removeSceneElements(void *arg0);
 extern u8 cardCheck[];
 void fn_8003BF54(int a, int b, int c, int d, int e, int f, int g, int h, int i);
-void fn_2_39408(void);
-void fn_2_3AF08(void);
-void fn_2_439D0(void);
-void fn_2_430F4(void);
-void fn_2_42FC8(void);
-void fn_2_3D878(void);
-void fn_2_399C0(void);
-void fn_2_3DDC4(void);
-void fn_2_3DC60(void);
-void fn_2_4C36C(void);
-void fn_2_38F48(void);
-void fn_2_3DAB8(void);
-void fn_2_3D5C4(void);
-void fn_2_460F8(void);
-void fn_2_4D378(void);
-void fn_2_4C81C(void);
-void fn_2_43404(void);
-void fn_2_42708(void);
+void menuMessage_yesNoTask(void);
+void challenge_playerGrowthTask(void);
+void challenge_checkClearMissions(void);
+void challenge_showDifficultyAndLineupMissions(void);
+void challenge_showHiddenMissionsByStarCount(void);
+void challenge_showEndingTeamTask(void);
+void challenge_showPostGameGrowthTask(void);
+void challenge_showFirstClearNoticeTask(void);
+void challenge_showHardestClearNoticeTask(void);
+void challenge_markCleared(void);
+void challenge_showDifficultyUnlockedTask(void);
+void challenge_showCaptainUnlockedTask(void);
+void challenge_showNewSuperstarsTask(void);
+void challenge_saveCarryOver(void);
+void challenge_prepareToyField(void);
+void challenge_setToyFieldSettings(void);
+void challenge_checkCoinMissions(void);
+void challenge_showMinigameAndCoinMissions(void);
 void fn_2_6AF80(int a, int b);
-void fn_2_1C41C(void);
+void challenge_showMapHud(void);
 int fn_2_684D0(int a);
 void fn_2_68654(int a, int b);
 void fn_2_68638(int a, int b);
 int fn_2_6AFD4(int a);
 int fn_2_68690(int a);
-void fn_2_40B90(void);
+void challenge_unloadScreenTask(void);
 void challengeModeScreen(void);
-void fn_2_4D194(void);
-void fn_2_4D67C(void);
-void fn_2_4C9C4(void);
-void fn_2_4CEE0(void);
-void fn_2_4DEE8(void);
-void fn_2_4E1C0(void);
-void fn_2_42EB0(void);
+void challenge_setCaptainMatchSettings(void);
+void challenge_prepareMinigame(void);
+void challenge_setMinigameSettings(void);
+void challenge_setBowserJrMatchSettings(void);
+void challenge_prepareBowserJrMatch(void);
+void challenge_prepareCaptainMatch(void);
+void challenge_showSecretMapMissions(void);
 extern u8 isSoundPlaying(s32 arg0);
 void unknownSettingTeamValues(void);
 void changeScreenVariables(u16 screen);
@@ -2236,33 +2236,33 @@ void menuTables_reset(void);
 void fn_2_2469C(void);
 void fn_2_24650(void);
 void fn_2_246E0(void);
-void fn_2_1B314(void);
+void challenge_loadMapModelsTask(void);
 void challenge_loadTeamStarModelTask(void);
 void playStream(u8 streamId);
 void changeScene(u8 request, u16 duration);
 void challenge_setTransitionScreenCharacterPortrait(u8 request, s8 charID);
-void fn_2_4358C(void);
-void fn_2_42BE8(void);
-void fn_2_432EC(void);
-void fn_2_4B1AC(void);
+void challenge_checkEventResultMissions(void);
+void challenge_showRecruitAndCaptainMissions(void);
+void challenge_showMissionsByStarCount(void);
+void challenge_applyBowserJrResult(void);
 void fn_2_4AEE4(void);
 void fn_2_4ACF8(void);
 void challengeScript_load(int arg0);
 void challengeScript_runTask(void);
-void fn_2_38538(void);
-void fn_2_1C490(void);
+void menuMessage_closeWindowsTask(void);
+void challenge_hideMapHud(void);
 int fn_2_686B0(int arg0);
 void sndFXStartEx(int fid, int vol, int pan, int studio);
 void challenge_addStatCounter(s32 delta);
 void fn_2_683EC(void);
 void fn_2_68308(void);
 void fn_2_6832C(void);
-void fn_2_46C2C(s32 unused, Vec *pos);
-void fn_2_1C714(s32 idx);
+void challenge_spawnParticleBurst(s32 unused, Vec *pos);
+void challenge_markCaptainAreaBeaten(s32 idx);
 void fn_2_3FA14(void);
 void fn_2_3F66C(void);
-void fn_2_1CF94(void);
-void fn_2_1C860(void);
+void challengeDebug_editScoutFlagsTask(void);
+void challengeDebug_editStarMissionsTask(void);
 #define SCENE_MODE (*(s16 *)&lbl_2_bss_1A823C[0x30])
 #define WORK_S8(off) (*(s8 *)&menuWork[0x190000 + (off)])
 #define WORK_U8(off) (menuWork[0x190000 + (off)])
@@ -2281,7 +2281,7 @@ extern u8 *lbl_2_bss_1A823C;
 void fn_2_6ACF4(void);
 void fn_2_71F60(void);
 void fn_2_72054(s32 index, s32 state);
-int fn_2_4C3D8(s32 index);
+int challenge_getStartNode(s32 index);
 void fn_2_6ABFC(s32 idx, s32 which);
 void fn_2_6AABC(s32 idx, Vec *src);
 void fn_2_68DAC(s32 idx, Vec *dst);
@@ -8733,7 +8733,7 @@ void fn_2_24800(void) {
     }
     mode = SCENE_MODE;
     if (mode == 0) {
-        fn_2_6ABFC(0, fn_2_4C3D8(challengeState->captain));
+        fn_2_6ABFC(0, challenge_getStartNode(challengeState->captain));
     } else if (mode != 4) {
         if (challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_PEACH &&
             (sel = challengeState->_16C2) == 0xB && mode == 3) {
@@ -8823,8 +8823,8 @@ void fn_2_24800(void) {
     for (j = 0; j < 6; j++) {
         fn_2_90428(j + 10);
         fn_2_90428(j + 0x10);
-        if ((MAP_FIELD(fn_2_4C3D8(j), MAP_NODE_STATE) == 2 ||
-             MAP_FIELD(fn_2_4C3D8(j), MAP_NODE_STATE) == 3) &&
+        if ((MAP_FIELD(challenge_getStartNode(j), MAP_NODE_STATE) == 2 ||
+             MAP_FIELD(challenge_getStartNode(j), MAP_NODE_STATE) == 3) &&
             challengeState->captain != j) {
             fn_2_92654(j + 10, 2);
         }
@@ -9097,7 +9097,7 @@ void challenge_boardMain(void) {
     case 1: {
         DrawingSceneStruct *child;
         WORK_S16(0x7746) = 7;
-        child = insertSceneTask(fn_2_1B314, 2);
+        child = insertSceneTask(challenge_loadMapModelsTask, 2);
         *(s8 *)((u8 *)child + 0x28) = 0;
         GXSetCopyClear(lbl_2_data_107C8, 0xFFFFFF);
         item->state = 0;
@@ -9201,31 +9201,31 @@ void challenge_boardMain(void) {
                 SCENE_STATE = 0x12;
                 break;
             case 3:
-                fn_2_4358C();
-                fn_2_42BE8();
-                fn_2_432EC();
+                challenge_checkEventResultMissions();
+                challenge_showRecruitAndCaptainMissions();
+                challenge_showMissionsByStarCount();
                 SCENE_STATE = 0x34;
                 break;
             case 4:
-                fn_2_4B1AC();
-                fn_2_4358C();
-                fn_2_42BE8();
-                fn_2_432EC();
+                challenge_applyBowserJrResult();
+                challenge_checkEventResultMissions();
+                challenge_showRecruitAndCaptainMissions();
+                challenge_showMissionsByStarCount();
                 SCENE_STATE = 0x36;
                 break;
             case 5:
                 fn_2_4AEE4();
-                fn_2_4358C();
+                challenge_checkEventResultMissions();
                 SCENE_STATE = 0x38;
-                fn_2_42BE8();
-                fn_2_432EC();
+                challenge_showRecruitAndCaptainMissions();
+                challenge_showMissionsByStarCount();
                 break;
             case 6:
                 fn_2_4ACF8();
-                fn_2_4358C();
+                challenge_checkEventResultMissions();
                 SCENE_STATE = 0x3A;
-                fn_2_42BE8();
-                fn_2_432EC();
+                challenge_showRecruitAndCaptainMissions();
+                challenge_showMissionsByStarCount();
                 break;
             case 7:
                 SCENE_STATE = 0x12;
@@ -9264,7 +9264,7 @@ void challenge_boardMain(void) {
         largeMenuTable[0x160000 + 0x2842] = 1;
         largeMenuTable[0x160000 + 0x2871] = 1;
         largeMenuTable[0x160000 + 0x2872] = 1;
-        NEW_CHILD(fn_2_38538)
+        NEW_CHILD(menuMessage_closeWindowsTask)
         SCENE_STATE = 0x11;
         break;
     case 17:
@@ -9278,7 +9278,7 @@ void challenge_boardMain(void) {
         int sel;
         CHALLENGE_BYTE(0x44F3) = 0;
         if ((s32)WORK_U8(0x789E) == 1) {
-            fn_2_1C490();
+            challenge_hideMapHud();
             WORK_U8(0x789E) = 0;
             SCENE_STATE = 0x1E;
             break;
@@ -9296,7 +9296,7 @@ void challenge_boardMain(void) {
             (MAP_FIELD(sel, MAP_NODE_EVENT_KIND) == 7 || MAP_FIELD(sel, MAP_NODE_EVENT_KIND) == 8) &&
             CHALLENGE_BYTE(0x442A) == 1) {
             challengeState->_16C0 = sel;
-            fn_2_1C490();
+            challenge_hideMapHud();
             SCENE_STATE = 0x1C;
         } else if (sel != -1 && MAP_FIELD(sel, MAP_NODE_STATE) != 1 && MAP_FIELD(sel, MAP_NODE_BYTE_6) == 0 &&
                    MAP_FIELD(sel, MAP_NODE_EVENT_KIND) != 7 && MAP_FIELD(sel, MAP_NODE_EVENT_KIND) != 8) {
@@ -9305,7 +9305,7 @@ void challenge_boardMain(void) {
             CHALLENGE_S16(0x16BE) = challengeState->_16C2;
             WORK_U8(0x783D) = 0;
             fn_2_72054(0, 2);
-            fn_2_1C490();
+            challenge_hideMapHud();
             SCENE_STATE = 0x14;
             break;
         } else {
@@ -9388,7 +9388,7 @@ void challenge_boardMain(void) {
     case 20:
         if (fn_2_686B0(0) == 1) {
             fn_2_6AF80(0, 0);
-            fn_2_1C41C();
+            challenge_showMapHud();
             WORK_S16(0x76F2) = 10;
             SCENE_STATE = 0x20;
             break;
@@ -9399,14 +9399,14 @@ void challenge_boardMain(void) {
             fn_2_68638(0, level);
             CHALLENGE_BYTE(0x44F3) = 1;
             fn_2_6AF80(0, 0);
-            fn_2_1C41C();
+            challenge_showMapHud();
             SCENE_STATE = 0x26;
             goto state38;
         }
         if (fn_2_6AFD4(0) == 1) {
             fn_2_6AF80(0, 0);
             if (SELECTED_FIELD(MAP_NODE_BYTE_8) == 0) {
-                fn_2_1C41C();
+                challenge_showMapHud();
                 SCENE_STATE = 0x12;
                 goto state18;
             }
@@ -9422,7 +9422,7 @@ void challenge_boardMain(void) {
         break;
     case 29:
         if (item->state == 1) {
-            fn_2_1C41C();
+            challenge_showMapHud();
             SCENE_STATE = 0x12;
         }
         break;
@@ -9433,9 +9433,9 @@ void challenge_boardMain(void) {
         break;
     case 31:
         if (item->state == 1) {
-            fn_2_1C41C();
-            fn_2_42EB0();
-            fn_2_432EC();
+            challenge_showMapHud();
+            challenge_showSecretMapMissions();
+            challenge_showMissionsByStarCount();
             SCENE_STATE = 0x12;
         }
         break;
@@ -9454,7 +9454,7 @@ void challenge_boardMain(void) {
         break;
     }
     case 23:
-        fn_2_4E1C0();
+        challenge_prepareCaptainMatch();
         challengeScript_load(2);
         NEW_CHILD(challengeScript_runTask)
         SCENE_STATE = 0x18;
@@ -9478,11 +9478,11 @@ void challenge_boardMain(void) {
     case 26:
         if (CHALLENGE_S8(0x4443) == 1) {
             if (lbl_8037169C[0x13] != 0) {
-                NEW_CHILD(fn_2_40B90)
+                NEW_CHILD(challenge_unloadScreenTask)
                 SCENE_STATE = 0x1B;
             }
         } else if (WORK_S16(0x76F2)-- == 0) {
-            NEW_CHILD(fn_2_40B90)
+            NEW_CHILD(challenge_unloadScreenTask)
             SCENE_STATE = 0x1B;
         }
         break;
@@ -9493,7 +9493,7 @@ void challenge_boardMain(void) {
                 g_MenuControl.sceneMode = 3;
                 g_MenuControl.sceneState = 0;
             } else {
-                fn_2_4D194();
+                challenge_setCaptainMatchSettings();
                 currentDrawingItem->func = currentScreenFunctionChooser;
                 changeScreenVariables(MENU_SCREEN_CHARACTER_SELECT);
                 g_MenuControl.sceneMode = 3;
@@ -9508,7 +9508,7 @@ void challenge_boardMain(void) {
         break;
     case 33:
         CHALLENGE_BYTE(0x4430) = 0;
-        fn_2_4DEE8();
+        challenge_prepareBowserJrMatch();
         unknownSettingTeamValues();
         challengeScript_load(3);
         NEW_CHILD(challengeScript_runTask)
@@ -9529,11 +9529,11 @@ void challenge_boardMain(void) {
     case 36:
         if (CHALLENGE_S8(0x443E) == 1) {
             if (lbl_8037169C[0x13] != 0) {
-                NEW_CHILD(fn_2_40B90)
+                NEW_CHILD(challenge_unloadScreenTask)
                 SCENE_STATE = 0x25;
             }
         } else if (WORK_S16(0x76F2)-- == 0) {
-            NEW_CHILD(fn_2_40B90)
+            NEW_CHILD(challenge_unloadScreenTask)
             SCENE_STATE = 0x25;
         }
         break;
@@ -9544,7 +9544,7 @@ void challenge_boardMain(void) {
                 g_MenuControl.sceneMode = 4;
                 g_MenuControl.sceneState = 0;
             } else {
-                fn_2_4CEE0();
+                challenge_setBowserJrMatchSettings();
                 currentDrawingItem->func = currentScreenFunctionChooser;
                 changeScreenVariables(MENU_SCREEN_EXIT);
                 g_MenuControl.sceneMode = 4;
@@ -9587,7 +9587,7 @@ void challenge_boardMain(void) {
         break;
     }
     case 40:
-        fn_2_4D67C();
+        challenge_prepareMinigame();
         challengeScript_load(4);
         NEW_CHILD(challengeScript_runTask)
         SCENE_STATE = 0x29;
@@ -9607,11 +9607,11 @@ void challenge_boardMain(void) {
     case 42:
         if (CHALLENGE_S8(0x443C) == 1) {
             if (lbl_8037169C[0x13] != 0) {
-                NEW_CHILD(fn_2_40B90)
+                NEW_CHILD(challenge_unloadScreenTask)
                 SCENE_STATE = 0x2C;
             }
         } else if (WORK_S16(0x76F2)-- == 0) {
-            NEW_CHILD(fn_2_40B90)
+            NEW_CHILD(challenge_unloadScreenTask)
             SCENE_STATE = 0x2C;
         }
         break;
@@ -9623,7 +9623,7 @@ void challenge_boardMain(void) {
                 g_MenuControl.sceneMode = 5;
                 g_MenuControl.sceneState = 0;
             } else {
-                fn_2_4C9C4();
+                challenge_setMinigameSettings();
                 currentDrawingItem->func = currentScreenFunctionChooser;
                 changeScreenVariables(MENU_SCREEN_EXIT);
                 g_MenuControl.sceneMode = 5;
@@ -9646,7 +9646,7 @@ void challenge_boardMain(void) {
         break;
     }
     case 47:
-        fn_2_4D378();
+        challenge_prepareToyField();
         SCENE_STATE = 0x30;
         break;
     case 48:
@@ -9662,11 +9662,11 @@ void challenge_boardMain(void) {
     case 50:
         if (CHALLENGE_S8(0x4441) == 1) {
             if (lbl_8037169C[0x13] != 0) {
-                NEW_CHILD(fn_2_40B90)
+                NEW_CHILD(challenge_unloadScreenTask)
                 SCENE_STATE = 0x33;
             }
         } else if (WORK_S16(0x76F2)-- == 0) {
-            NEW_CHILD(fn_2_40B90)
+            NEW_CHILD(challenge_unloadScreenTask)
             SCENE_STATE = 0x33;
         }
         break;
@@ -9677,7 +9677,7 @@ void challenge_boardMain(void) {
                 g_MenuControl.sceneMode = 6;
                 g_MenuControl.sceneState = 0;
             } else {
-                fn_2_4C81C();
+                challenge_setToyFieldSettings();
                 currentDrawingItem->func = currentScreenFunctionChooser;
                 changeScreenVariables(MENU_SCREEN_EXIT);
                 g_MenuControl.sceneMode = 6;
@@ -9715,7 +9715,7 @@ void challenge_boardMain(void) {
             if (challengeState->_44EF != 0) {
                 challengeState->_44F0 = 1;
             }
-            fn_2_45978();
+            challenge_finishEvent();
             SCENE_STATE = 0x12;
         }
         break;
@@ -9754,9 +9754,9 @@ void challenge_boardMain(void) {
                 }
                 CHALLENGE_BYTE(0x4504) = 2;
             }
-            fn_2_45978();
+            challenge_finishEvent();
             if (SELECTED_FIELD(MAP_NODE_BYTE_8) == 0) {
-                fn_2_1C41C();
+                challenge_showMapHud();
                 SCENE_STATE = 0x12;
                 goto state18;
             }
@@ -9781,7 +9781,7 @@ void challenge_boardMain(void) {
         break;
     case 57:
         if (item->state == 1) {
-            fn_2_45978();
+            challenge_finishEvent();
             SCENE_STATE = 0x12;
         }
         break;
@@ -9801,10 +9801,10 @@ void challenge_boardMain(void) {
         break;
     case 59:
         if (item->state == 1) {
-            fn_2_45978();
-            fn_2_43404();
-            fn_2_42708();
-            fn_2_432EC();
+            challenge_finishEvent();
+            challenge_checkCoinMissions();
+            challenge_showMinigameAndCoinMissions();
+            challenge_showMissionsByStarCount();
             SCENE_STATE = 0x12;
         }
         break;
@@ -9819,7 +9819,7 @@ void challenge_boardMain(void) {
         }
         break;
     case 62:
-        NEW_CHILD(fn_2_40B90)
+        NEW_CHILD(challenge_unloadScreenTask)
         SCENE_STATE = 0x3F;
         break;
     case 63:
@@ -9906,9 +9906,9 @@ void challenge_boardMain(void) {
         }
         break;
     case 101:
-        fn_2_439D0();
-        fn_2_430F4();
-        fn_2_42FC8();
+        challenge_checkClearMissions();
+        challenge_showDifficultyAndLineupMissions();
+        challenge_showHiddenMissionsByStarCount();
         GXSetCopyClear(lbl_2_data_107C8, 0xFFFFFF);
         settings->challengeShopItemActive[(s8)CHALLENGE_BYTE(0x444B)] = FALSE;
         CHALLENGE_S8(0x444C) = -1;
@@ -9923,7 +9923,7 @@ void challenge_boardMain(void) {
         }
         break;
     case 103:
-        NEW_CHILD(fn_2_3D878)
+        NEW_CHILD(challenge_showEndingTeamTask)
         SCENE_STATE = 0x68;
         break;
     case 104:
@@ -9941,7 +9941,7 @@ void challenge_boardMain(void) {
         break;
     case 106:
         WORK_U8(0x78F7) = 1;
-        NEW_CHILD(fn_2_399C0)
+        NEW_CHILD(challenge_showPostGameGrowthTask)
         SCENE_STATE = 0x6B;
         break;
     case 107:
@@ -9955,7 +9955,7 @@ void challenge_boardMain(void) {
             if (settings->_12 < 1) {
                 settings->_12 = 1;
             }
-            NEW_CHILD(fn_2_3DDC4)
+            NEW_CHILD(challenge_showFirstClearNoticeTask)
             SCENE_STATE = 0x6D;
         } else {
             item->state = 1;
@@ -9970,7 +9970,7 @@ void challenge_boardMain(void) {
     case 110:
         if (superstarFlagsPtr[0xE7] == 0 && CHALLENGE_BYTE(0x4415) == 3) {
             superstarFlagsPtr[0xF4] = 1;
-            NEW_CHILD(fn_2_3DC60)
+            NEW_CHILD(challenge_showHardestClearNoticeTask)
             SCENE_STATE = 0x6F;
         } else {
             item->state = 1;
@@ -9983,8 +9983,8 @@ void challenge_boardMain(void) {
         }
         break;
     case 112:
-        fn_2_4C36C();
-        NEW_CHILD(fn_2_38F48)
+        challenge_markCleared();
+        NEW_CHILD(challenge_showDifficultyUnlockedTask)
         SCENE_STATE = 0x71;
         break;
     case 113:
@@ -9993,7 +9993,7 @@ void challenge_boardMain(void) {
         }
         break;
     case 114:
-        NEW_CHILD(fn_2_3DAB8)
+        NEW_CHILD(challenge_showCaptainUnlockedTask)
         SCENE_STATE = 0x73;
         break;
     case 115:
@@ -10002,7 +10002,7 @@ void challenge_boardMain(void) {
         }
         break;
     case 116:
-        NEW_CHILD(fn_2_3D5C4)
+        NEW_CHILD(challenge_showNewSuperstarsTask)
         SCENE_STATE = 0x75;
         break;
     case 117:
@@ -10014,10 +10014,10 @@ void challenge_boardMain(void) {
         SCENE_STATE = 0x77;
         break;
     case 119:
-        fn_2_42FC8();
-        fn_2_432EC();
-        fn_2_460F8();
-        fn_2_44F64();
+        challenge_showHiddenMissionsByStarCount();
+        challenge_showMissionsByStarCount();
+        challenge_saveCarryOver();
+        challenge_unlockSuperstars();
         setCurrentTaskState(0);
         fn_8003BF54(0, 0, 0, 0, 1, 4, 1, superstarUnlocked[0xF6], 0);
         SCENE_STATE = 0x78;
@@ -10113,7 +10113,7 @@ void challenge_boardMain(void) {
         WORK_S16(0x72B4) = 5;
         WORK_U8(0x72B6) = 0;
         WORK_U8(0x72B7) = 0;
-        NEW_CHILD(fn_2_39408)
+        NEW_CHILD(menuMessage_yesNoTask)
         SCENE_STATE = 0x49;
         break;
     case 73: {
@@ -10142,7 +10142,7 @@ void challenge_boardMain(void) {
         WORK_S16(0x72B4) = 6;
         WORK_U8(0x72B6) = lbl_2_data_38CC[6];
         WORK_U8(0x72B7) = 0;
-        NEW_CHILD(fn_2_39408)
+        NEW_CHILD(menuMessage_yesNoTask)
         SCENE_STATE = 0x4D;
         break;
     case 77: {
@@ -10171,7 +10171,7 @@ void challenge_boardMain(void) {
         WORK_S16(0x72B4) = 7;
         WORK_U8(0x72B6) = lbl_2_data_38CC[7];
         WORK_U8(0x72B7) = 0;
-        NEW_CHILD(fn_2_39408)
+        NEW_CHILD(menuMessage_yesNoTask)
         SCENE_STATE = 0x51;
         break;
     case 81: {
@@ -10191,7 +10191,7 @@ void challenge_boardMain(void) {
         WORK_S16(0x72B4) = 8;
         WORK_U8(0x72B6) = lbl_2_data_38CC[8];
         WORK_U8(0x72B7) = 1;
-        NEW_CHILD(fn_2_39408)
+        NEW_CHILD(menuMessage_yesNoTask)
         SCENE_STATE = 0x53;
         break;
     case 83: {
@@ -10217,7 +10217,7 @@ void challenge_boardMain(void) {
         }
         break;
     case 88:
-        NEW_CHILD(fn_2_3AF08)
+        NEW_CHILD(challenge_playerGrowthTask)
         SCENE_STATE = 0x59;
         break;
     case 89:
@@ -10228,7 +10228,7 @@ void challenge_boardMain(void) {
         break;
     case 122:
         if (lbl_8037169C[0x13] != 0) {
-            NEW_CHILD(fn_2_40B90)
+            NEW_CHILD(challenge_unloadScreenTask)
             SCENE_STATE = 0x7B;
         }
         break;
@@ -10243,7 +10243,7 @@ void challenge_boardMain(void) {
         break;
     case 124:
         if (lbl_8037169C[0x13] != 0) {
-            NEW_CHILD(fn_2_40B90)
+            NEW_CHILD(challenge_unloadScreenTask)
             SCENE_STATE = 0x7D;
         }
         break;
@@ -10258,7 +10258,7 @@ void challenge_boardMain(void) {
         break;
     case 126:
         if (lbl_8037169C[0x13] != 0) {
-            NEW_CHILD(fn_2_40B90)
+            NEW_CHILD(challenge_unloadScreenTask)
             SCENE_STATE = 0x7F;
         }
         break;
@@ -10377,10 +10377,10 @@ void fn_2_207FC(void) {
     CHALLENGE_BYTE(0x4433) = 0;
     CHALLENGE_BYTE(0x4434) = 0;
     CHALLENGE_BYTE(0x4435) = 0;
-    fn_2_46ADC();
-    fn_2_467FC();
-    fn_2_45978();
-    fn_2_45810();
+    challenge_initCharacterTrackers();
+    challenge_resetRecruits();
+    challenge_finishEvent();
+    challenge_clearSuperstars();
     for (i = 0; i < 9; i++) {
         challengeState->savedLineup[i].charID = *(s16 *)((u8 *)inMemRoster + 0x24 + i * 0xA0);
     }
@@ -10463,15 +10463,15 @@ void fn_2_20328(void) {
     CHALLENGE_BYTE(0x4433) = 0;
     CHALLENGE_BYTE(0x4434) = 0;
     CHALLENGE_BYTE(0x4435) = 0;
-    fn_2_46ADC();
-    fn_2_45978();
+    challenge_initCharacterTrackers();
+    challenge_finishEvent();
     for (i = 0; i < 9; i++) {
         challengeState->savedLineup[i].charID = *(s16 *)((u8 *)inMemRoster + 0x24 + i * 0xA0);
     }
     CHALLENGE_BYTE(0x44F6) = 0;
     CHALLENGE_BYTE(0x44F7) = 0;
-    fn_2_42EB0();
-    fn_2_432EC();
+    challenge_showSecretMapMissions();
+    challenge_showMissionsByStarCount();
     CHALLENGE_BYTE(0x44F8) = 3;
     CHALLENGE_BYTE(0x44F9) = 3;
     CHALLENGE_BYTE(0x44FA) = 3;
@@ -10874,7 +10874,7 @@ void fn_2_1D440(void) {
                         CHALLENGE_S16(0x16C2) = challengeMapStartNodes[5];
                         fn_2_6ABFC(0, CHALLENGE_S16(0x16C2));
                         for (j = 0; j < 5; j++) {
-                            fn_2_1C714(j);
+                            challenge_markCaptainAreaBeaten(j);
                         }
                     }
                 }
@@ -10914,7 +10914,7 @@ void fn_2_1D440(void) {
                         zero.z = 0.0f;
                         zero.y = 0.0f;
                         zero.x = 0.0f;
-                        fn_2_46C2C(0, &zero);
+                        challenge_spawnParticleBurst(0, &zero);
                     }
                 }
                 break;
@@ -10976,42 +10976,42 @@ void fn_2_1D440(void) {
             case 1:
                 if (WORK_S32(0x76A4) == i) {
                     if (PAD_NEW() & INPUT_BUTTON_A) {
-                        fn_2_1C714(0);
+                        challenge_markCaptainAreaBeaten(0);
                     }
                 }
                 break;
             case 2:
                 if (WORK_S32(0x76A4) == i) {
                     if (PAD_NEW() & INPUT_BUTTON_A) {
-                        fn_2_1C714(1);
+                        challenge_markCaptainAreaBeaten(1);
                     }
                 }
                 break;
             case 3:
                 if (WORK_S32(0x76A4) == i) {
                     if (PAD_NEW() & INPUT_BUTTON_A) {
-                        fn_2_1C714(2);
+                        challenge_markCaptainAreaBeaten(2);
                     }
                 }
                 break;
             case 4:
                 if (WORK_S32(0x76A4) == i) {
                     if (PAD_NEW() & INPUT_BUTTON_A) {
-                        fn_2_1C714(3);
+                        challenge_markCaptainAreaBeaten(3);
                     }
                 }
                 break;
             case 5:
                 if (WORK_S32(0x76A4) == i) {
                     if (PAD_NEW() & INPUT_BUTTON_A) {
-                        fn_2_1C714(4);
+                        challenge_markCaptainAreaBeaten(4);
                     }
                 }
                 break;
             case 6:
                 if (WORK_S32(0x76A4) == i) {
                     if (PAD_NEW() & INPUT_BUTTON_A) {
-                        fn_2_1C714(5);
+                        challenge_markCaptainAreaBeaten(5);
                     }
                 }
                 break;
@@ -11250,7 +11250,7 @@ void fn_2_1D440(void) {
     case 8:
         break;
     case 9: {
-        DrawingSceneStruct *child = insertSceneTask(fn_2_1CF94, 2);
+        DrawingSceneStruct *child = insertSceneTask(challengeDebug_editScoutFlagsTask, 2);
         *(s8 *)((u8 *)child + 0x28) = 0;
         item->state = 0;
         ITEM_STATE = 10;
@@ -11262,7 +11262,7 @@ void fn_2_1D440(void) {
         }
         break;
     case 11: {
-        DrawingSceneStruct *child = insertSceneTask(fn_2_1C860, 2);
+        DrawingSceneStruct *child = insertSceneTask(challengeDebug_editStarMissionsTask, 2);
         *(s8 *)((u8 *)child + 0x28) = 0;
         item->state = 0;
         ITEM_STATE = 12;

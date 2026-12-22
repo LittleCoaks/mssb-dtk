@@ -50,7 +50,7 @@ MatchFileDescriptor skyPanoramaFileDescriptorChallengeMap[1] = {
     { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
 };
 
-s16 lbl_2_bss_9E08;
+s16 saveSelectState;
 extern u8 lbl_2_bss_33FBCC[];
 extern u8 lbl_2_bss_33FB4C[];
 extern u8 menuCursors[];
@@ -71,13 +71,13 @@ extern struct {
 } menuHeaderScreens[];
 extern SceneChangeState lbl_8037169C;
 
-extern void fn_2_51890(void);
-extern void fn_2_51C58(void);
-extern void fn_2_51A1C(void);
-extern void fn_2_5163C(void);
-extern void fn_2_89F70(void);
+extern void saveSelect_initFileMenu(void);
+extern void saveSelect_chooseFileOption(void);
+extern void saveSelect_updateDelete(void);
+extern void saveSelect_loadSavedTeam(void);
+extern void saveSelect_initFileMenuScene(void);
 extern void fn_2_82DE8(void);
-extern void fn_2_8ABFC(void);
+extern void saveSelect_initFileScene(void);
 extern void initMenuHeaderScene(void);
 extern void fn_2_460EC(s32 team);
 extern void fn_8003BF54(s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -139,52 +139,52 @@ static inline void copyCharacterStats(CharacterStats* dst, CharacterStats* src) 
     dst->UnusedShorts[20] = src->UnusedShorts[20];
 }
 
-static inline void fn_2_52690_startSave(s32 slot, s32 mode) {
+static inline void saveSelect_startSave(s32 slot, s32 mode) {
     fn_8003BF54(0, 0, 0, 0, 1, 1, 2, slot, mode);
     currentDrawingItem->state = 0;
-    lbl_2_bss_9E08 = 9;
+    saveSelectState = 9;
 }
 
-static inline void fn_2_52690_setScene(s32 mode) {
+static inline void saveSelect_setScene(s32 mode) {
     g_MenuControl.sceneMode = mode;
     g_MenuControl.sceneState = 0;
 }
 
-static inline void fn_2_52690_finish(void) {
+static inline void saveSelect_finish(void) {
     B33_U16(0) = 0;
     *(s32 *)(menuCursors + 0x50) = 0;
-    lbl_2_bss_9E08 = 0;
+    saveSelectState = 0;
     cardCheck.unk52 = 0;
     removeCurrentDrawingItem();
 }
 
-void fn_2_52690(void) {
+void saveSelect_update(void) {
     s32 v;
     s32 c;
 
-    switch (*(u16 *)&lbl_2_bss_9E08) {
+    switch (*(u16 *)&saveSelectState) {
     case 0:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         B33_S8(0xF) = -1;
         B33(0x1A) = 0;
         *(s32 *)(menuCursors + 0x54) = 0;
         *(s32 *)(menuCursors + 0x50) = 0;
-        lbl_2_bss_9E08 = 1;
+        saveSelectState = 1;
         break;
     case 1:
-        fn_2_52198();
+        saveSelect_insertSceneTasks();
         g_MatchInfo.unk36 = 1;
         g_MatchInfo.unk37 = g_MatchInfo.unk38;
         g_MatchInfo.unk38 = 0;
         B33(0x17) = 0x49;
         if (FILE_MODE == 1) {
             if (cardCheck.unk47 != 0) {
-                lbl_2_bss_9E08 = 0xF;
+                saveSelectState = 0xF;
                 break;
             }
-            lbl_2_bss_9E08 = 2;
+            saveSelectState = 2;
         } else {
-            lbl_2_bss_9E08 = 5;
+            saveSelectState = 5;
         }
         *(s32 *)(menuCursors + 0x54) = superstarUnlocked[0xF6];
         break;
@@ -196,11 +196,11 @@ void fn_2_52690(void) {
             } else {
                 cardCheck.unk52 = 1;
             }
-            fn_2_52690_startSave(superstarUnlocked[0xF6], 0);
+            saveSelect_startSave(superstarUnlocked[0xF6], 0);
         } else {
             fn_8004A34C(&cardCheck, 0, 0x34, 0, 0);
             cardCheck.unk52 = 2;
-            lbl_2_bss_9E08 = 3;
+            saveSelectState = 3;
         }
         break;
     case 3:
@@ -212,17 +212,17 @@ void fn_2_52690(void) {
             } else if (v == 10) {
                 g_Challenge._43BC = 0;
             }
-            fn_2_52690_startSave(superstarUnlocked[0xF6], 0);
+            saveSelect_startSave(superstarUnlocked[0xF6], 0);
             break;
         case 3:
         case 4:
             if (g_MenuControl.sceneMode == 10) {
                 fn_8004A34C(&cardCheck, 0, 0x35, 0, 0);
-                lbl_2_bss_9E08 = 4;
+                saveSelectState = 4;
             } else {
                 B33(0x17) = 0x4A;
                 B33_S8(0xF) = -1;
-                lbl_2_bss_9E08 = 0xE;
+                saveSelectState = 0xE;
             }
             break;
         }
@@ -232,24 +232,24 @@ void fn_2_52690(void) {
         case 2:
             B33(0x17) = 0x4A;
             B33_S8(0xF) = -1;
-            lbl_2_bss_9E08 = 0xA;
+            saveSelectState = 0xA;
             break;
         case 3:
         case 4:
-            lbl_2_bss_9E08 = 2;
+            saveSelectState = 2;
             break;
         }
         break;
     case 5:
         if (B33(0x17) != 0x49 && B33(0x21) == 0 && B33(0x19) == 0) {
-            fn_2_52260();
+            saveSelect_chooseFile();
         }
         break;
     case 6:
-        fn_2_520A4();
+        saveSelect_updateFileMenu();
         break;
     case 7:
-        lbl_2_bss_9E08 = 8;
+        saveSelectState = 8;
         break;
     case 8:
         switch (exitMenu(Static_Stats_Tables.controllerInputs[0].newInput)) {
@@ -265,7 +265,7 @@ void fn_2_52690(void) {
                 fn_8003BF54(0, 0, 0, 0, 1, 1, 2, SELECTED_FILE, 0);
             }
             currentDrawingItem->state = 0;
-            lbl_2_bss_9E08 = 9;
+            saveSelectState = 9;
             break;
         case 2:
             set803c5f77();
@@ -274,7 +274,7 @@ void fn_2_52690(void) {
             B33(0x17) = 0x4E;
             B33_S8(0x10) = B33_S8(0xF);
             B33_S8(0xF) = -1;
-            lbl_2_bss_9E08 = 5;
+            saveSelectState = 5;
             break;
         }
         break;
@@ -291,44 +291,44 @@ void fn_2_52690(void) {
                     B33(0x22) = 0x52;
                     B33_S8(0x10) = B33_S8(0xF);
                     B33_S8(0xF) = -1;
-                    lbl_2_bss_9E08 = 5;
+                    saveSelectState = 5;
                 } else {
                     B33(0x17) = 0x4B;
                     B33(0x22) = 0x52;
                     B33(0x16) = 100;
-                    lbl_2_bss_9E08 = 0xF;
+                    saveSelectState = 0xF;
                 }
                 break;
             case 0xB:
                 if (B33_S8(0xF) != -1) {
                     B33(0x22) = 0x52;
-                    lbl_2_bss_9E08 = 5;
+                    saveSelectState = 5;
                 } else {
                     v = g_MenuControl.sceneMode;
                     if (v == 9) {
                         fn_8004A34C(&cardCheck, 0, 0x24, 0, 0);
                     } else if (v == 10) {
                         B33(0x17) = 0x4A;
-                        lbl_2_bss_9E08 = 0xF;
+                        saveSelectState = 0xF;
                         break;
                     } else {
                         fn_8004A34C(&cardCheck, 0, 0x1C, 0, 0);
                     }
-                    lbl_2_bss_9E08 = 0x11;
+                    saveSelectState = 0x11;
                 }
                 break;
             default:
                 if (cardCheck.unk52 == 2) {
-                    lbl_2_bss_9E08 = 2;
+                    saveSelectState = 2;
                 } else if (cardCheck.unk52 == 4) {
                     B33(0xE) = 1;
-                    lbl_2_bss_9E08 = 5;
+                    saveSelectState = 5;
                 } else if (cardCheck.unk52 == 1 || cardCheck.unk52 == 3) {
                     B33(0x17) = 0x4B;
                     B33(0x16) = 100;
-                    lbl_2_bss_9E08 = 0xF;
+                    saveSelectState = 0xF;
                 } else {
-                    lbl_2_bss_9E08 = 5;
+                    saveSelectState = 5;
                 }
                 B33(0x22) = 0x52;
                 break;
@@ -346,18 +346,18 @@ void fn_2_52690(void) {
                     }
                     B33_S8(0x10) = B33_S8(0xF);
                     B33_S8(0xF) = -1;
-                    lbl_2_bss_9E08 = 5;
+                    saveSelectState = 5;
                 } else if (B33(6) == 1) {
                     B33(0x17) = 0x4A;
                     B33(0x22) = 0x52;
                     menuNumber[0x26] = 1;
                     B33(0xE) = 1;
-                    lbl_2_bss_9E08 = 0xA;
+                    saveSelectState = 0xA;
                 } else {
                     B33(0x17) = 0x4A;
                     B33(0x22) = 0x52;
                     B33(0xE) = 1;
-                    lbl_2_bss_9E08 = 0xA;
+                    saveSelectState = 0xA;
                     B33_U16(2) = 0;
                 }
                 break;
@@ -369,7 +369,7 @@ void fn_2_52690(void) {
                     B33_S8(0xF) = -1;
                 }
                 B33(0xE) = 1;
-                lbl_2_bss_9E08 = 5;
+                saveSelectState = 5;
                 break;
             }
         }
@@ -377,7 +377,7 @@ void fn_2_52690(void) {
     }
     case 10:
         if (B33(0x19) != 1 && lbl_8037169C.covered != 0) {
-            lbl_2_bss_9E08 = 0xB;
+            saveSelectState = 0xB;
         }
         break;
     case 11:
@@ -402,7 +402,7 @@ void fn_2_52690(void) {
                 break;
             }
             B33(6) = 0;
-            fn_2_52690_setScene(1);
+            saveSelect_setScene(1);
         } else {
             fn_80035B50(6);
             fn_80035B50(8);
@@ -413,11 +413,11 @@ void fn_2_52690(void) {
             }
             menuNumber[0x26] = 1;
         }
-        fn_2_52690_finish();
+        saveSelect_finish();
         break;
     case 14:
         if (B33(0x19) != 1 && lbl_8037169C.covered != 0) {
-            lbl_2_bss_9E08 = 0xD;
+            saveSelectState = 0xD;
         }
         break;
     case 13:
@@ -426,26 +426,26 @@ void fn_2_52690(void) {
         if (FILE_MODE == 0) {
             fn_80035B50(8);
             changeMenuScreen(MENU_SCREEN_MAIN_MENU);
-            fn_2_52690_setScene(1);
+            saveSelect_setScene(1);
         } else {
             fn_80035B50(6);
             fn_80035B50(8);
             if (g_MenuControl.sceneMode != 10) {
-                fn_2_52690_setScene(8);
+                saveSelect_setScene(8);
                 changeMenuScreen(MENU_SCREEN_CHALLENGE);
             } else {
-                fn_2_52690_setScene(9);
+                saveSelect_setScene(9);
                 changeMenuScreen(MENU_SCREEN_MAIN_MENU);
             }
         }
-        fn_2_52690_finish();
+        saveSelect_finish();
         break;
     case 12:
         if (cardCheck.result != 0) {
             switch (cardCheck.result) {
             case 2:
             case 3:
-                lbl_2_bss_9E08 = 5;
+                saveSelectState = 5;
                 break;
             }
         }
@@ -457,7 +457,7 @@ void fn_2_52690(void) {
             } else {
                 B33(0x16) = 0;
                 B33(0x17) = 0x4A;
-                lbl_2_bss_9E08 = 0xA;
+                saveSelectState = 0xA;
             }
         }
         break;
@@ -469,7 +469,7 @@ void fn_2_52690(void) {
             B33(0x17) = 0x4A;
             B33(0x22) = 0x52;
             B33(0xE) = 1;
-            lbl_2_bss_9E08 = 0xA;
+            saveSelectState = 0xA;
             break;
         }
         break;
@@ -477,11 +477,11 @@ void fn_2_52690(void) {
         switch (cardCheck.result) {
         case 2:
             B33(0x17) = 0x4A;
-            lbl_2_bss_9E08 = 0xF;
+            saveSelectState = 0xF;
             break;
         case 3:
         case 4:
-            fn_2_52690_startSave(superstarUnlocked[0xF6], 0);
+            saveSelect_startSave(superstarUnlocked[0xF6], 0);
             break;
         }
         break;
@@ -492,12 +492,12 @@ void fn_2_5268C(void) {
     return;
 }
 
-void fn_2_52648(u32 priority) {
-    insertSceneTask(fn_2_52690, priority);
+void saveSelect_start(u32 priority) {
+    insertSceneTask(saveSelect_update, priority);
     Static_Stats_Tables._472B = g_d_GameSettings._06;
 }
 
-void fn_2_52260(void) {
+void saveSelect_chooseFile(void) {
     u16 buf[3];
     s32 idx = *(s32 *)(menuCursors + 0x50);
 
@@ -536,31 +536,31 @@ void fn_2_52260(void) {
         if (mode == 0 && B33_S8(0xF) == -1) {
             B33_U16(2) = 0;
             *(s32 *)(menuCursors + 0x54) = 0;
-            lbl_2_bss_9E08 = 6;
+            saveSelectState = 6;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (mode == 1 || B33_S8(0xF) != -1) {
             if (B33_S8(0xF) != -1) {
                 if (lbl_80354768[idx + 0xCF5E] != 0) {
                     fn_8004A34C((MessageBoxOwner*)lbl_2_bss_33FB4C, 0, 0x29, 0, 0);
                     sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
-                    lbl_2_bss_9E08 = 7;
+                    saveSelectState = 7;
                 } else {
                     fn_8003BF54(0, 0, 0, 0, 1, 1, 2, (u8)idx, 2);
                     sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                     currentDrawingItem->state = 0;
-                    lbl_2_bss_9E08 = 9;
+                    saveSelectState = 9;
                 }
             } else {
                 fn_8004A34C((MessageBoxOwner*)lbl_2_bss_33FB4C, 0, 0x1B, 0, 0);
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
-                lbl_2_bss_9E08 = 7;
+                saveSelectState = 7;
             }
         }
     } else if (buf[1] & PAD_BUTTON_B) {
         if (B33_S8(0xF) != -1) {
             B33_S8(0x10) = B33_S8(0xF);
             B33_S8(0xF) = -1;
-            lbl_2_bss_9E08 = 6;
+            saveSelectState = 6;
             B33(0x17) = 0x4E;
             cardCheck.unk52 = 0;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
@@ -568,13 +568,13 @@ void fn_2_52260(void) {
             B33(0x17) = 0x4A;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
             B33_S8(0xF) = -1;
-            lbl_2_bss_9E08 = 0xE;
+            saveSelectState = 0xE;
         }
     }
     *(s32 *)(menuCursors + 0x50) = idx;
 }
 
-void fn_2_52198(void) {
+void saveSelect_insertSceneTasks(void) {
     s32 screen;
 
     if (menuControlVariables->previousScene == MENU_SCREEN_MAIN_MENU || menuControlVariables->previousScene == MENU_SCREEN_CHALLENGE) {
@@ -590,41 +590,41 @@ void fn_2_52198(void) {
     menuNumber[0] = screen;
     menuNumber[9] = menuNumber[8];
     menuNumber[8] = menuHeaderScreens[screen].label;
-    insertSceneTask(fn_2_8ABFC, 0x3000);
+    insertSceneTask(saveSelect_initFileScene, 0x3000);
 }
 
-void fn_2_520A4(void) {
+void saveSelect_updateFileMenu(void) {
     switch (B33_U16(2)) {
     case 0:
-        fn_2_51890();
-        insertSceneTask(fn_2_89F70, 0x3000);
+        saveSelect_initFileMenu();
+        insertSceneTask(saveSelect_initFileMenuScene, 0x3000);
         B33(0x22) = 0x51;
         B33_U16(2) = 1;
         break;
     case 1:
         if (B33(0x22) != 0x51) {
-            fn_2_51C58();
+            saveSelect_chooseFileOption();
         }
         break;
     case 2:
         B33(0x22) = 0x52;
         B33(0xE) = 1;
         B33_U16(2) = 0;
-        lbl_2_bss_9E08 = 0xA;
+        saveSelectState = 0xA;
         break;
     case 3:
         B33(0x22) = 0x52;
-        lbl_2_bss_9E08 = 5;
+        saveSelectState = 5;
         B33(0xE) = 1;
         B33_U16(2) = 0;
         break;
     case 4:
-        fn_2_51A1C();
+        saveSelect_updateDelete();
         break;
     }
 }
 
-void fn_2_51C58(void) {
+void saveSelect_chooseFileOption(void) {
     u16 buf[3];
     s32 state = *(s32 *)(menuCursors + 0x54);
     s32 idx = *(s32 *)(menuCursors + 0x50);
@@ -654,11 +654,11 @@ void fn_2_51C58(void) {
             B33(0x17) = 0x4A;
             B33(0x22) = 0x52;
             menuNumber[0x26] = 1;
-            fn_2_5163C();
+            saveSelect_loadSavedTeam();
             superstarUnlocked[0xF6] = idx;
             B33(6) = 1;
             B33(0xE) = 1;
-            lbl_2_bss_9E08 = 0xA;
+            saveSelectState = 0xA;
             break;
         case 2:
             if (lbl_80354768[SELECTED_FILE * 0x4508 + 0x441B] != 0) {
@@ -668,7 +668,7 @@ void fn_2_51C58(void) {
             }
             superstarUnlocked[0xF6] = idx;
             B33(6) = 0;
-            lbl_2_bss_9E08 = 0x10;
+            saveSelectState = 0x10;
             break;
         case 3: {
             B33(0xF) = SELECTED_FILE;
@@ -718,7 +718,7 @@ void fn_2_51C58(void) {
     *(s32 *)(menuCursors + 0x54) = state;
 }
 
-void fn_2_51A1C(void) {
+void saveSelect_updateDelete(void) {
     switch (B33_U16(0x12)) {
     case 0:
         if (B33(0x14) == 0) {
@@ -759,7 +759,7 @@ void fn_2_51A1C(void) {
             B33_S8(0xF) = -1;
             B33_U16(0x12) = 0;
             B33(0x14) = 0;
-            lbl_2_bss_9E08 = 5;
+            saveSelectState = 5;
             break;
         }
         break;
@@ -771,17 +771,17 @@ void fn_2_51A1C(void) {
             B33_S8(0xF) = -1;
             B33_U16(0x12) = 0;
             B33(0x14) = 0;
-            lbl_2_bss_9E08 = 5;
+            saveSelectState = 5;
         }
         break;
     }
 }
 
-void fn_2_519F0(void) {
-    insertSceneTask(fn_2_89F70, 0x3000);
+void saveSelect_insertFileMenuTask(void) {
+    insertSceneTask(saveSelect_initFileMenuScene, 0x3000);
 }
 
-void fn_2_51890(void) {
+void saveSelect_initFileMenu(void) {
     if ((s8)lbl_80354768[superstarUnlocked[0xF6] * 0x4508 + 0x1606] != 0) {
         if (lbl_80354768[SELECTED_FILE * 0x4508 + 0x441B] != 0) {
             *(s32 *)(menuCursors + 0x54) = 1;
@@ -825,7 +825,7 @@ void fn_2_51890(void) {
     }
 }
 
-void fn_2_5163C(void) {
+void saveSelect_loadSavedTeam(void) {
     CharacterStats *src;
     s32 i;
     CharacterStats *dst;

@@ -32,9 +32,9 @@ typedef enum ChallengeScriptOp {
     CS_OP_20 = 20,                 // wait for fn_2_6AFD4(1)
     CS_OP_21 = 21,                 // fn_2_72054(0, 2)
     CS_OP_22 = 22,                 // wait for fn_2_6AFD4(0)
-    CS_OP_OPEN_WINDOWS = 23,       // open the message windows (task fn_2_38A40)
+    CS_OP_OPEN_WINDOWS = 23,       // open the message windows (task menuMessage_openWindowsTask)
     CS_OP_WAIT_OPEN_WINDOWS = 24,  // internal
-    CS_OP_CLOSE_WINDOWS = 25,      // close the message windows (task fn_2_38538)
+    CS_OP_CLOSE_WINDOWS = 25,      // close the message windows (task menuMessage_closeWindowsTask)
     CS_OP_WAIT_CLOSE_WINDOWS = 26, // internal
     CS_OP_MESSAGE_27 = 27,         // start a message chosen by captain and opponent: 3, 75 or 147 + captain * 6 + opponent, or 556/557
     CS_OP_MESSAGE_28 = 28,         // 292 or 328 + captain * 6 + opponent
@@ -79,44 +79,44 @@ typedef enum ChallengeScriptOp {
     CS_OP_WAIT_ANIM = 67,          // wait for the animation to end
     CS_OP_WAIT_ANIM_FRAME = 68,    // frame: wait for the animation to reach frame
     CS_OP_SHOW_GROUP_3 = 69,       // show menu group 3
-    CS_OP_START_3BA40 = 70,        // start task fn_2_3BA40
-    CS_OP_WAIT_3BA40 = 71,         // wait for the child task
+    CS_OP_START_COIN_RESULTS = 70,        // start task challenge_showCoinResultsTask
+    CS_OP_WAIT_COIN_RESULTS = 71,         // wait for the child task
     CS_OP_MESSAGE_72 = 72,         // 400 + captain * 6 + opponent, or 562
     CS_OP_MESSAGE_73 = 73,         // 532 + captain + 6 * _442E
     CS_OP_74 = 74,                 // fn_2_72054(0, 3)
     CS_OP_75 = 75,                 // fn_2_72054(0, 3)
     CS_OP_76 = 76,                 // fn_2_72054(0, 3) and fn_2_72054(opponent, 7)
     CS_OP_77 = 77,                 // fn_2_72054(0, 3)
-    CS_OP_START_3C3EC = 78,        // start task fn_2_3C3EC
-    CS_OP_WAIT_3C3EC = 79,         // wait for the child task
-    CS_OP_START_3C168 = 80,        // start task fn_2_3C168
-    CS_OP_WAIT_3C168 = 81,         // wait for the child task
-    CS_OP_START_3C03C = 82,        // start task fn_2_3C03C
-    CS_OP_WAIT_3C03C = 83,         // wait for the child task
+    CS_OP_START_MEET_OPPONENT = 78,        // start task challenge_meetMinigameOpponentTask
+    CS_OP_WAIT_MEET_OPPONENT = 79,         // wait for the child task
+    CS_OP_START_PAN_TO_NEXT_AREA = 80,        // start task challenge_panToNextAreaTask
+    CS_OP_WAIT_PAN_TO_NEXT_AREA = 81,         // wait for the child task
+    CS_OP_START_PAN_TO_PLAYER = 82,        // start task challenge_panToPlayerTask
+    CS_OP_WAIT_PAN_TO_PLAYER = 83,         // wait for the child task
     CS_OP_MESSAGE_84 = 84,         // 570 + captain
     CS_OP_HIDE_TEXT_5 = 85,        // hide menu group 5
     CS_OP_START_3E38C = 86,        // start task fn_2_3E38C
     CS_OP_WAIT_3E38C = 87,         // wait for the child task
-    CS_OP_START_3D5C4 = 88,        // start task fn_2_3D5C4
-    CS_OP_WAIT_3D5C4 = 89,         // wait for the child task
-    CS_OP_START_3DF28 = 90,        // start task fn_2_3DF28
-    CS_OP_WAIT_3DF28 = 91,         // wait for the child task
-    CS_OP_START_3CD34 = 94,        // start task fn_2_3CD34
-    CS_OP_WAIT_3CD34 = 95,         // wait for the child task
+    CS_OP_START_NEW_SUPERSTARS = 88,        // start task challenge_showNewSuperstarsTask
+    CS_OP_WAIT_NEW_SUPERSTARS = 89,         // wait for the child task
+    CS_OP_START_BUTTON_PAUSE = 90,        // start task challenge_waitForAOrBTask
+    CS_OP_WAIT_BUTTON_PAUSE = 91,         // wait for the child task
+    CS_OP_START_SHOP = 94,        // start task challengeShop_task
+    CS_OP_WAIT_SHOP = 95,         // wait for the child task
     CS_OP_START_3E058 = 96,        // start task fn_2_3E058
     CS_OP_WAIT_3E058 = 97,         // wait for the child task
     CS_OP_START_3BD88 = 98,        // start task fn_2_3BD88
     CS_OP_WAIT_3BD88 = 99,         // wait for the child task
     CS_OP_START_3BD88_2 = 100,     // start task fn_2_3BD88
     CS_OP_WAIT_3BD88_2 = 101,      // wait for the child task
-    CS_OP_START_3BC24 = 102,       // start task fn_2_3BC24
-    CS_OP_WAIT_3BC24 = 103,        // wait for the child task
-    CS_OP_START_399C0 = 104,       // start task fn_2_399C0
-    CS_OP_WAIT_399C0 = 105,        // wait for the child task
-    CS_OP_106 = 106,               // call fn_2_43404, fn_2_42708 and fn_2_432EC
+    CS_OP_START_SECRET_MAP = 102,       // start task challenge_openSecretMapTask
+    CS_OP_WAIT_SECRET_MAP = 103,        // wait for the child task
+    CS_OP_START_POST_GAME_GROWTH = 104,       // start task challenge_showPostGameGrowthTask
+    CS_OP_WAIT_POST_GAME_GROWTH = 105,        // wait for the child task
+    CS_OP_CHECK_COIN_MISSIONS = 106,               // call challenge_checkCoinMissions, challenge_showMinigameAndCoinMissions and challenge_showMissionsByStarCount
     CS_OP_WAIT_COUNTER = 107,      // wait for counterDone (set by the fn_2_3FA14/fn_2_3F66C steps)
-    CS_OP_START_37F04 = 108,       // start task fn_2_37F04
-    CS_OP_WAIT_37F04 = 109,        // wait for the child task
+    CS_OP_START_USE_UP_ITEM = 108,       // start task challenge_useUpShopItemTask
+    CS_OP_WAIT_USE_UP_ITEM = 109,        // wait for the child task
 } ChallengeScriptOp;
 
 // One macro per instruction, expanding to the opcode and its operands.
@@ -188,56 +188,56 @@ typedef enum ChallengeScriptOp {
 #define CS_WAIT_ANIM CS_OP_WAIT_ANIM
 #define CS_WAIT_ANIM_FRAME(frame) CS_OP_WAIT_ANIM_FRAME, (frame)
 #define CS_SHOW_GROUP_3 CS_OP_SHOW_GROUP_3
-#define CS_START_3BA40 CS_OP_START_3BA40
-#define CS_WAIT_3BA40 CS_OP_WAIT_3BA40
+#define CS_START_COIN_RESULTS CS_OP_START_COIN_RESULTS
+#define CS_WAIT_COIN_RESULTS CS_OP_WAIT_COIN_RESULTS
 #define CS_MESSAGE_72 CS_OP_MESSAGE_72
 #define CS_MESSAGE_73 CS_OP_MESSAGE_73
 #define CS_74 CS_OP_74
 #define CS_75 CS_OP_75
 #define CS_76 CS_OP_76
 #define CS_77 CS_OP_77
-#define CS_START_3C3EC CS_OP_START_3C3EC
-#define CS_WAIT_3C3EC CS_OP_WAIT_3C3EC
-#define CS_START_3C168 CS_OP_START_3C168
-#define CS_WAIT_3C168 CS_OP_WAIT_3C168
-#define CS_START_3C03C CS_OP_START_3C03C
-#define CS_WAIT_3C03C CS_OP_WAIT_3C03C
+#define CS_START_MEET_OPPONENT CS_OP_START_MEET_OPPONENT
+#define CS_WAIT_MEET_OPPONENT CS_OP_WAIT_MEET_OPPONENT
+#define CS_START_PAN_TO_NEXT_AREA CS_OP_START_PAN_TO_NEXT_AREA
+#define CS_WAIT_PAN_TO_NEXT_AREA CS_OP_WAIT_PAN_TO_NEXT_AREA
+#define CS_START_PAN_TO_PLAYER CS_OP_START_PAN_TO_PLAYER
+#define CS_WAIT_PAN_TO_PLAYER CS_OP_WAIT_PAN_TO_PLAYER
 #define CS_MESSAGE_84 CS_OP_MESSAGE_84
 #define CS_HIDE_TEXT_5 CS_OP_HIDE_TEXT_5
 #define CS_START_3E38C CS_OP_START_3E38C
 #define CS_WAIT_3E38C CS_OP_WAIT_3E38C
-#define CS_START_3D5C4 CS_OP_START_3D5C4
-#define CS_WAIT_3D5C4 CS_OP_WAIT_3D5C4
-#define CS_START_3DF28 CS_OP_START_3DF28
-#define CS_WAIT_3DF28 CS_OP_WAIT_3DF28
-#define CS_START_3CD34 CS_OP_START_3CD34
-#define CS_WAIT_3CD34 CS_OP_WAIT_3CD34
+#define CS_START_NEW_SUPERSTARS CS_OP_START_NEW_SUPERSTARS
+#define CS_WAIT_NEW_SUPERSTARS CS_OP_WAIT_NEW_SUPERSTARS
+#define CS_START_BUTTON_PAUSE CS_OP_START_BUTTON_PAUSE
+#define CS_WAIT_BUTTON_PAUSE CS_OP_WAIT_BUTTON_PAUSE
+#define CS_START_SHOP CS_OP_START_SHOP
+#define CS_WAIT_SHOP CS_OP_WAIT_SHOP
 #define CS_START_3E058 CS_OP_START_3E058
 #define CS_WAIT_3E058 CS_OP_WAIT_3E058
 #define CS_START_3BD88 CS_OP_START_3BD88
 #define CS_WAIT_3BD88 CS_OP_WAIT_3BD88
 #define CS_START_3BD88_2 CS_OP_START_3BD88_2
 #define CS_WAIT_3BD88_2 CS_OP_WAIT_3BD88_2
-#define CS_START_3BC24 CS_OP_START_3BC24
-#define CS_WAIT_3BC24 CS_OP_WAIT_3BC24
-#define CS_START_399C0 CS_OP_START_399C0
-#define CS_WAIT_399C0 CS_OP_WAIT_399C0
-#define CS_106 CS_OP_106
+#define CS_START_SECRET_MAP CS_OP_START_SECRET_MAP
+#define CS_WAIT_SECRET_MAP CS_OP_WAIT_SECRET_MAP
+#define CS_START_POST_GAME_GROWTH CS_OP_START_POST_GAME_GROWTH
+#define CS_WAIT_POST_GAME_GROWTH CS_OP_WAIT_POST_GAME_GROWTH
+#define CS_CHECK_COIN_MISSIONS CS_OP_CHECK_COIN_MISSIONS
 #define CS_WAIT_COUNTER CS_OP_WAIT_COUNTER
-#define CS_START_37F04 CS_OP_START_37F04
-#define CS_WAIT_37F04 CS_OP_WAIT_37F04
+#define CS_START_USE_UP_ITEM CS_OP_START_USE_UP_ITEM
+#define CS_WAIT_USE_UP_ITEM CS_OP_WAIT_USE_UP_ITEM
 
-void fn_2_4078C(void);
+void challenge_waitForATask(void);
 void fn_2_408BC(void);
 void challenge_loadDialogueTextTask(void);
-void fn_2_40A9C(void);
-void fn_2_40B90(void);
+void challenge_unloadEndingTask(void);
+void challenge_unloadScreenTask(void);
 s32 challengeScript_step(void);
 void challengeScript_loadAlt(s32 index);
 void challengeScript_load(s32 index);
 void challengeScript_runTask(void);
 void fn_2_42474(void);
-void fn_2_42490(void);
-void fn_2_42638(void);
+void challenge_listNewStarItems(void);
+void challenge_backupOwnedItems(void);
 
 #endif // !__MENUS_CHALLENGE_CHALLENGE_SCRIPT_H_

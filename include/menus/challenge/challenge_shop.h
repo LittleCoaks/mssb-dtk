@@ -3,17 +3,17 @@
 
 #include "mssbTypes.h"
 
-void fn_2_3C03C(void);
-void fn_2_3C168(void);
-void fn_2_3C3EC(void);
-void fn_2_3C53C(void);
-void fn_2_3C7DC(void);
-void fn_2_3CD34(void);
-void fn_2_3D5C4(void);
-void fn_2_3D878(void);
-void fn_2_3DAB8(void);
-void fn_2_3DC60(void);
-void fn_2_3DDC4(void);
-void fn_2_3DF28(void);
+void challenge_panToPlayerTask(void);
+void challenge_panToNextAreaTask(void);
+void challenge_meetMinigameOpponentTask(void);
+void challengeShop_showNewStarItemsTask(void);
+void challengeShop_updateSlots(void);
+void challengeShop_task(void);
+void challenge_showNewSuperstarsTask(void);
+void challenge_showEndingTeamTask(void);
+void challenge_showCaptainUnlockedTask(void);
+void challenge_showHardestClearNoticeTask(void);
+void challenge_showFirstClearNoticeTask(void);
+void challenge_waitForAOrBTask(void);
 
 #endif // !__MENUS_CHALLENGE_CHALLENGE_SHOP_H_

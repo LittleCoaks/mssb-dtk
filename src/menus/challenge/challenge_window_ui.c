@@ -135,7 +135,7 @@ void fn_2_370F8(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x00036F44 size:0x1B4 mapped:0x80675FD8
-void fn_2_36F44(TextScene *scene, TextHandleRec *rec) {
+void menuMessage_updateWindow(TextScene *scene, TextHandleRec *rec) {
     s16 result = fn_2_53BC8(rec);
     if (result != -1) {
         rec->state = result;
@@ -171,7 +171,7 @@ void fn_2_36F44(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x00036D04 size:0x240 mapped:0x80675D98
-void fn_2_36D04(TextScene *scene, TextHandleRec *rec) {
+void menuMessage_updateAccent(TextScene *scene, TextHandleRec *rec) {
     s16 result = fn_2_53BC8(rec);
     if (result != -1) {
         rec->state = result;
@@ -213,7 +213,7 @@ void fn_2_36D04(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x00036B30 size:0x1D4 mapped:0x80675BC4
-void fn_2_36B30(TextScene *scene, TextHandleRec *rec) {
+void menuMessage_updateNextPageArrow(TextScene *scene, TextHandleRec *rec) {
     s16 result = fn_2_53BC8(rec);
     if (result != -1) {
         rec->state = result;
@@ -245,7 +245,7 @@ void fn_2_36B30(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x0003697C size:0x1B4 mapped:0x80675A10
-void fn_2_3697C(TextScene *scene, TextHandleRec *rec) {
+void menuMessage_updatePortraitFrame(TextScene *scene, TextHandleRec *rec) {
     s16 result = fn_2_53BC8(rec);
     if (result != -1) {
         rec->state = result;
@@ -281,7 +281,7 @@ void fn_2_3697C(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x00036750 size:0x22C mapped:0x806757E4
-void fn_2_36750(TextScene *scene, TextHandleRec *rec) {
+void menuMessage_updatePortrait(TextScene *scene, TextHandleRec *rec) {
     s16 result = fn_2_53BC8(rec);
     if (result != -1) {
         rec->state = result;
@@ -328,7 +328,7 @@ void fn_2_36750(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x00036590 size:0x1C0 mapped:0x80675624
-void fn_2_36590(TextScene *scene, TextHandleRec *rec) {
+void menuMessage_updateChoiceCursor(TextScene *scene, TextHandleRec *rec) {
     s16 result = fn_2_53BC8(rec);
     if (result != -1) {
         rec->state = result;
@@ -358,7 +358,7 @@ void fn_2_36590(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x000363C8 size:0x1C8 mapped:0x8067545C
-void fn_2_363C8(TextScene *scene, TextHandleRec *rec) {
+void menuMessage_updateChoiceText(TextScene *scene, TextHandleRec *rec) {
     s16 result = fn_2_53BC8(rec);
     if (result != -1) {
         rec->state = result;
@@ -388,7 +388,7 @@ void fn_2_363C8(TextScene *scene, TextHandleRec *rec) {
 }
 
 // .text:0x00036204 size:0x1C4 mapped:0x80675298
-void fn_2_36204(TextScene *scene, TextHandleRec *rec) {
+void menuMessage_updateAccentKind3(TextScene *scene, TextHandleRec *rec) {
     s16 result = fn_2_53BC8(rec);
     if (result != -1) {
         rec->state = result;

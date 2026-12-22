@@ -70,7 +70,7 @@ static inline void saveMissionProgress(void) {
 }
 
 // .text:0x0004D67C size:0x2E4 mapped:0x8068C710
-void fn_2_4D67C(void) {
+void challenge_prepareMinigame(void) {
     s32 pick;
 
     *(s8 *)(WORK_BASE() + 0x7843) = -1;
@@ -84,20 +84,20 @@ void fn_2_4D67C(void) {
 }
 
 // .text:0x0004D378 size:0x304 mapped:0x8068C40C
-void fn_2_4D378(void) {
+void challenge_prepareToyField(void) {
     *(s8 *)(WORK_BASE() + 0x7843) = -1;
 
     challengeState->opponentCaptain = CHALLENGE_REC2(challengeState->_16C2, 0x40F3);
     challengeState->opponentCaptainCharID = challengeCaptainCharIDs[challengeState->opponentCaptain];
 
-    fn_2_4C3EC();
+    challenge_buildRecruitMask();
 
     saveScoutFlags();
     saveMissionProgress();
 }
 
 // .text:0x0004D194 size:0x1E4 mapped:0x8068C228
-void fn_2_4D194(void) {
+void challenge_setCaptainMatchSettings(void) {
     GameInitVariables *settings = &g_d_GameSettings;
     ChallengeState *challenge = challengeState;
 
@@ -116,11 +116,11 @@ void fn_2_4D194(void) {
 
     settings->bJMatchRelated = challengeState->_4416[2];
 
-    fn_2_4C6A8();
+    challenge_activateShopItems();
 }
 
 // .text:0x0004CEE0 size:0x2B4 mapped:0x8068BF74
-void fn_2_4CEE0(void) {
+void challenge_setBowserJrMatchSettings(void) {
     GameInitVariables *settings = &g_d_GameSettings;
     s32 r;
     s32 sign;
@@ -136,7 +136,7 @@ void fn_2_4CEE0(void) {
     settings->bJMatchRelated = challengeState->_4416[2];
     settings->challengeDifficulty = challengeState->difficulty;
 
-    fn_2_4C6A8();
+    challenge_activateShopItems();
 
     a = CHALLENGE_REC2(challengeState->_16C2, 0x40F0);
     if (a >= 6) {
@@ -181,7 +181,7 @@ void fn_2_4CD30(void) {
     settings->bJMatchInd = TRUE;
     settings->bJMatchRelated = challengeState->_4416[2];
 
-    fn_2_4C6A8();
+    challenge_activateShopItems();
 }
 
 // .text:0x0004CB94 size:0x19C mapped:0x8068BC28
@@ -194,11 +194,11 @@ void fn_2_4CB94(void) {
     settings->bJMatchInd = TRUE;
     settings->bJMatchRelated = challengeState->_4416[2];
 
-    fn_2_4C6A8();
+    challenge_activateShopItems();
 }
 
 // .text:0x0004C9C4 size:0x1D0 mapped:0x8068BA58
-void fn_2_4C9C4(void) {
+void challenge_setMinigameSettings(void) {
     ChallengeState *challenge = challengeState;
 
     g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
@@ -210,11 +210,11 @@ void fn_2_4C9C4(void) {
     g_d_GameSettings.bJMatchRelated = challenge->_4416[2];
     g_d_GameSettings._3A = *(u8 *)(WORK_BASE() + 0x78F1);
 
-    fn_2_4C6A8();
+    challenge_activateShopItems();
 }
 
 // .text:0x0004C81C size:0x1A8 mapped:0x8068B8B0
-void fn_2_4C81C(void) {
+void challenge_setToyFieldSettings(void) {
     GameInitVariables *settings = &g_d_GameSettings;
 
     settings->GameModeSelected = GAME_TYPE_TOY_FIELD;
@@ -225,11 +225,11 @@ void fn_2_4C81C(void) {
     settings->challengeDifficulty = challengeState->difficulty;
     settings->bJMatchRelated = challengeState->_4416[2];
 
-    fn_2_4C6A8();
+    challenge_activateShopItems();
 }
 
 // .text:0x0004C6A8 size:0x174 mapped:0x8068B73C
-void fn_2_4C6A8(void) {
+void challenge_activateShopItems(void) {
     s32 item;
     GameInitVariables *settings = &g_d_GameSettings;
 
@@ -248,7 +248,7 @@ void fn_2_4C6A8(void) {
 
 #pragma dont_inline on
 // .text:0x0004C3EC size:0x2BC mapped:0x8068B480
-void fn_2_4C3EC(void) {
+void challenge_buildRecruitMask(void) {
     BOOL rosterUsed[6];
     u8 *recruits = challengeRecruitMask;
     ChallengeTrackingStruct *record;
@@ -282,17 +282,17 @@ void fn_2_4C3EC(void) {
 #pragma dont_inline reset
 
 // .text:0x0004C3D8 size:0x14 mapped:0x8068B46C
-s16 fn_2_4C3D8(s32 index) {
+s16 challenge_getStartNode(s32 index) {
     return challengeMapStartNodes[index];
 }
 
 // .text:0x0004C3C4 size:0x14 mapped:0x8068B458
-s16 fn_2_4C3C4(s32 index) {
+s16 challenge_getOpponentNode(s32 index) {
     return challengeMapOpponentNodes[index];
 }
 
 // .text:0x0004C36C size:0x58 mapped:0x8068B400
-void fn_2_4C36C(void) {
+void challenge_markCleared(void) {
     s32 captain;
     s32 difficulty;
 
@@ -308,7 +308,7 @@ void fn_2_4C36C(void) {
 }
 
 // .text:0x0004C314 size:0x58 mapped:0x8068B3A8
-void fn_2_4C314(void) {
+void challenge_updateAllCaptainsCleared(void) {
     BOOL allSet = TRUE;
     s32 captain;
     s32 difficulty;
@@ -324,7 +324,7 @@ void fn_2_4C314(void) {
 }
 
 // .text:0x0004B2D0 size:0x1044 mapped:0x8068A364
-void fn_2_4B2D0(void) {
+void challenge_readEventResult(void) {
     u8 result;
     s16 kind;
     u8 homeAway;
@@ -463,10 +463,10 @@ static inline void adjustChallengeCoins(s32 delta) {
 }
 
 // .text:0x0004B1AC size:0x124 mapped:0x8068A240
-void fn_2_4B1AC(void) {
+void challenge_applyBowserJrResult(void) {
     s32 delta;
 
-    fn_2_4B2D0();
+    challenge_readEventResult();
     if (*(s8 *)(WORK_BASE() + 0x7843) == 0) {
         *(s16 *)(WORK_BASE() + 0x7778) = 0;
         *(s16 *)(WORK_BASE() + 0x7798) = 0;

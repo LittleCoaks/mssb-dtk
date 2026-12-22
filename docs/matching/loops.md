@@ -192,7 +192,7 @@ newMenuRelated writes the two team-name frames to records 0x18 and 0x19. `setupR
 seen: main/main/frontend/game_setup_screen
 
 ### Unrolled loop folds a member offset into the index (`addi r0, iv, off; lbzx`), target has `add; lbz off(r)` → element pointer local set in several places
-In fn_2_44504 the target's 3x-unrolled scan of `challengeState->characters[i].recruitmentStatus` forms `add r5, base, iv; lbz r0, 0x31(r5)` and steps the `i * 0x34` register in every copy. Ours folded the copies into `addi r0, iv, 0x31/0x65/0x99; lbzx`. Every spelling of the access (cast pointer, `&a[i]->`, inline getters, a block-scope pointer local) gave the folded form. A function-scope `ChallengeTrackingStruct *character` assigned in this loop and again in a later loop gave the target's form (99.01 to 99.78). Assigned in this loop only, it was copy-propagated away.
+In challenge_buildEndingTeamLists the target's 3x-unrolled scan of `challengeState->characters[i].recruitmentStatus` forms `add r5, base, iv; lbz r0, 0x31(r5)` and steps the `i * 0x34` register in every copy. Ours folded the copies into `addi r0, iv, 0x31/0x65/0x99; lbzx`. Every spelling of the access (cast pointer, `&a[i]->`, inline getters, a block-scope pointer local) gave the folded form. A function-scope `ChallengeTrackingStruct *character` assigned in this loop and again in a later loop gave the target's form (99.01 to 99.78). Assigned in this loop only, it was copy-propagated away.
 seen: menus/menus/challenge/challenge_star_missions
 
 ### Two strength-reduced walkers step in the wrong order at the loop bottom → take `&a[i]` where the body first uses it

@@ -23,14 +23,14 @@ typedef struct TextHandleRec {
 
 void fn_2_35EC0(TextScene *scene, TextHandleRec *rec);
 void fn_2_36074(TextScene *scene, TextHandleRec *rec);
-void fn_2_36204(TextScene *scene, TextHandleRec *rec);
-void fn_2_363C8(TextScene *scene, TextHandleRec *rec);
-void fn_2_36590(TextScene *scene, TextHandleRec *rec);
-void fn_2_36750(TextScene *scene, TextHandleRec *rec);
-void fn_2_3697C(TextScene *scene, TextHandleRec *rec);
-void fn_2_36B30(TextScene *scene, TextHandleRec *rec);
-void fn_2_36D04(TextScene *scene, TextHandleRec *rec);
-void fn_2_36F44(TextScene *scene, TextHandleRec *rec);
+void menuMessage_updateAccentKind3(TextScene *scene, TextHandleRec *rec);
+void menuMessage_updateChoiceText(TextScene *scene, TextHandleRec *rec);
+void menuMessage_updateChoiceCursor(TextScene *scene, TextHandleRec *rec);
+void menuMessage_updatePortrait(TextScene *scene, TextHandleRec *rec);
+void menuMessage_updatePortraitFrame(TextScene *scene, TextHandleRec *rec);
+void menuMessage_updateNextPageArrow(TextScene *scene, TextHandleRec *rec);
+void menuMessage_updateAccent(TextScene *scene, TextHandleRec *rec);
+void menuMessage_updateWindow(TextScene *scene, TextHandleRec *rec);
 void fn_2_370F8(TextScene *scene, TextHandleRec *rec);
 void fn_2_372AC(TextScene *scene, TextHandleRec *rec);
 void fn_2_3735C(TextScene *scene, TextHandleRec *rec);

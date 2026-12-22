@@ -90,11 +90,11 @@ extern struct {
     /* 0x162873 */ u8 _162873;
 } *largeMenuTable;
 
-u16 lbl_2_bss_9A08[2][0x100];
-u16 lbl_2_bss_9608[2][0x100];
-u16 lbl_2_bss_9604[2];
-u16 lbl_2_bss_9600[2];
-s32 lbl_2_bss_5600[0x1000];
+u16 menuMessageComposeBuffers[2][0x100];
+u16 menuMessageNumberBuffers[2][0x100];
+u16 menuMessageComposeLengths[2];
+u16 menuMessageNumberLengths[2];
+s32 menuMessageScriptBuffer[0x1000];
 static u16 *lbl_2_bss_55E8[2];
 static u32 lbl_2_bss_55F0[2];
 static u32 lbl_2_bss_55F8[2];
@@ -7130,7 +7130,7 @@ void *menuMessageScriptTable[641] = {
     menuMessageScript636, menuMessageScript637, menuMessageScript638, menuMessageScript639, menuMessageScript640,
 };
 
-u16 lbl_2_data_1F3A0[8] = {
+u16 menuMessageFontGlyphWidths[8] = {
     0x0012, 9, 0x0012, 0x0012, 0x002E, 0x002E, 0x0168, 0x0168,
 };
 
@@ -7169,7 +7169,7 @@ void fn_80035B50(s32 id);
 s32 diskReadRelated(void *arg0, s32 arg1);
 void removeGraphicsElementFromScene(void *node);
 void addGraphicsElementToScene(void *node, const void *descriptors);
-void fn_2_4C3EC(void);
+void challenge_buildRecruitMask(void);
 
 static inline ChallengeTrackingStruct *getChallengeRecord(s32 index) {
     return &((ChallengeState *)challengeState)->characters[index];
@@ -7196,8 +7196,8 @@ static inline void backupMissionRecords(void) {
 }
 
 static inline void reloadMenuScript(void) {
-    memcpy(lbl_2_bss_5600, menuMessageScriptTable[SCRIPT->scriptID], sizeof(lbl_2_bss_5600));
-    SCRIPT->pc = lbl_2_bss_5600;
+    memcpy(menuMessageScriptBuffer, menuMessageScriptTable[SCRIPT->scriptID], sizeof(menuMessageScriptBuffer));
+    SCRIPT->pc = menuMessageScriptBuffer;
 }
 
 static inline void cancelMenuScript(void) {
@@ -7249,7 +7249,7 @@ u32 menuMessage_getString(s32 idx, u16 mode) {
     }
 }
 
-u16 fn_2_51470(s32 index, u16 font) {
+u16 menuMessage_getStringWidth(s32 index, u16 font) {
     u16 width = 0;
     u16 glyph;
     u16 *text;
@@ -7261,19 +7261,19 @@ u16 fn_2_51470(s32 index, u16 font) {
         if (glyph & 0x4000) {
             switch (glyph & 0x3FFF) {
             case 2:
-                width += lbl_2_data_1F3A0[font] / 2;
+                width += menuMessageFontGlyphWidths[font] / 2;
                 break;
             case 3:
-                width += lbl_2_data_1F3A0[font];
+                width += menuMessageFontGlyphWidths[font];
                 break;
             default:
                 return (u16)width;
             }
         } else {
             if (glyph & 0x8000) {
-                advance = lbl_2_data_1F3A0[font];
+                advance = menuMessageFontGlyphWidths[font];
             } else {
-                advance = lbl_2_data_1F3A0[font] / 2;
+                advance = menuMessageFontGlyphWidths[font] / 2;
             }
             width += advance;
         }
@@ -7290,19 +7290,19 @@ u16 glyphTextWidthForFont(u16 *text, u16 font) {
         if (glyph & 0x4000) {
             switch (glyph & 0x3FFF) {
             case 2:
-                width += lbl_2_data_1F3A0[font] / 2;
+                width += menuMessageFontGlyphWidths[font] / 2;
                 break;
             case 3:
-                width += lbl_2_data_1F3A0[font];
+                width += menuMessageFontGlyphWidths[font];
                 break;
             default:
                 return (u16)width;
             }
         } else {
             if (glyph & 0x8000) {
-                advance = lbl_2_data_1F3A0[font];
+                advance = menuMessageFontGlyphWidths[font];
             } else {
-                advance = lbl_2_data_1F3A0[font] / 2;
+                advance = menuMessageFontGlyphWidths[font] / 2;
             }
             width += advance;
         }
@@ -7333,7 +7333,7 @@ void fn_2_5135C(u8 *arg0, s32 idx) {
     lbl_2_bss_55E8[idx] = SCRIPT->_1954AC[idx];
 }
 
-void fn_2_512C0(s32 idx) {
+void menuMessage_countGlyphs(s32 idx) {
     u16 *p = SCRIPT->_1954AC[idx];
     u16 c;
 
@@ -7386,93 +7386,93 @@ void fn_2_5118C(void) {
 }
 
 // .text:0x000510A8 size:0xE4
-void fn_2_510A8(void) {
+void menuMessage_clearComposeBuffers(void) {
     s32 i;
 
-    lbl_2_bss_9604[1] = 0;
-    lbl_2_bss_9604[0] = 0;
+    menuMessageComposeLengths[1] = 0;
+    menuMessageComposeLengths[0] = 0;
     SCRIPT->_196FCA[1] = 1;
     SCRIPT->_196FCA[0] = 1;
     for (i = 0; i < 0x100; i++) {
-        lbl_2_bss_9A08[0][i] = 0;
-        lbl_2_bss_9A08[1][i] = 0;
+        menuMessageComposeBuffers[0][i] = 0;
+        menuMessageComposeBuffers[1][i] = 0;
     }
 }
 
 // .text:0x00050FC8 size:0xE0
-void fn_2_50FC8(s32 idx) {
+void menuMessage_clearComposeBuffer(s32 idx) {
     s32 i;
 
-    lbl_2_bss_9604[idx] = 0;
+    menuMessageComposeLengths[idx] = 0;
     SCRIPT->_196FCA[idx] = 1;
     for (i = 0; i < 0x100; i++) {
-        lbl_2_bss_9A08[idx][i] = 0;
+        menuMessageComposeBuffers[idx][i] = 0;
     }
 }
 
 // .text:0x00050F20 size:0xA8
-void fn_2_50F20(s32 idx, s32 sel, u16 *p) {
+void menuMessage_appendString(s32 idx, s32 sel, u16 *p) {
     u16 **table = screenTextArray.textBanks[SCRIPT->textBank]->strings;
     u16 c;
 
-    if (lbl_2_bss_9604[idx] != 0) {
-        lbl_2_bss_9604[idx]--;
+    if (menuMessageComposeLengths[idx] != 0) {
+        menuMessageComposeLengths[idx]--;
     }
     p = sel == -1 ? p : table[sel];
     do {
         c = *p++;
-        lbl_2_bss_9A08[idx][lbl_2_bss_9604[idx]] = c;
-        lbl_2_bss_9604[idx]++;
-        if (lbl_2_bss_9604[idx] == 0x100) {
+        menuMessageComposeBuffers[idx][menuMessageComposeLengths[idx]] = c;
+        menuMessageComposeLengths[idx]++;
+        if (menuMessageComposeLengths[idx] == 0x100) {
             return;
         }
     } while (!(c & 0x4000) || (c & 0x3FFF));
 }
 
 // .text:0x00050E5C size:0xC4
-void fn_2_50E5C(s32 idx) {
+void menuMessage_clearNumberBuffer(s32 idx) {
     s32 i;
 
-    lbl_2_bss_9600[idx] = 0;
+    menuMessageNumberLengths[idx] = 0;
     for (i = 0; i < 0x100; i++) {
-        lbl_2_bss_9608[idx][i] = 0;
+        menuMessageNumberBuffers[idx][i] = 0;
     }
 }
 
 // .text:0x00050DB4 size:0xA8
-void fn_2_50DB4(s32 idx, s32 sel, u16 *p) {
+void menuMessage_appendToNumberBuffer(s32 idx, s32 sel, u16 *p) {
     u16 **table = screenTextArray.textBanks[SCRIPT->textBank]->strings;
     u16 *src;
     u16 c;
 
-    if (lbl_2_bss_9600[idx] != 0) {
-        lbl_2_bss_9600[idx]--;
+    if (menuMessageNumberLengths[idx] != 0) {
+        menuMessageNumberLengths[idx]--;
     }
     src = sel == -1 ? p : table[sel];
     do {
         c = *src++;
-        lbl_2_bss_9608[idx][lbl_2_bss_9600[idx]] = c;
-        lbl_2_bss_9600[idx]++;
-        if (lbl_2_bss_9600[idx] == 0x100) {
+        menuMessageNumberBuffers[idx][menuMessageNumberLengths[idx]] = c;
+        menuMessageNumberLengths[idx]++;
+        if (menuMessageNumberLengths[idx] == 0x100) {
             return;
         }
     } while (!(c & 0x4000) || (c & 0x3FFF));
 }
 
 // .text:0x00050D40 size:0x74
-void fn_2_50D40(s32 idx) {
+void menuMessage_appendNumberBuffer(s32 idx) {
     u16 *src;
     u16 c;
 
-    if (lbl_2_bss_9604[idx] != 0) {
-        lbl_2_bss_9604[idx]--;
+    if (menuMessageComposeLengths[idx] != 0) {
+        menuMessageComposeLengths[idx]--;
     }
-    src = lbl_2_bss_9608[idx];
+    src = menuMessageNumberBuffers[idx];
     do {
         c = *src++;
-        lbl_2_bss_9A08[idx][lbl_2_bss_9604[idx]] = c;
-        lbl_2_bss_9604[idx]++;
-        if (lbl_2_bss_9604[idx] == 0x100) {
+        menuMessageComposeBuffers[idx][menuMessageComposeLengths[idx]] = c;
+        menuMessageComposeLengths[idx]++;
+        if (menuMessageComposeLengths[idx] == 0x100) {
             return;
         }
     } while (!(c & 0x4000) || (c & 0x3FFF));
@@ -7732,16 +7732,16 @@ s16 menuMessage_step(void) {
             }
             break;
         case MSG_OP_CLEAR_BUFFERS:
-            fn_2_510A8();
+            menuMessage_clearComposeBuffers();
             SCRIPT->pc++;
             continue;
         case MSG_OP_CLEAR_BUFFER:
             val = SCRIPT->pc[1];
-            fn_2_50FC8(val);
+            menuMessage_clearComposeBuffer(val);
             SCRIPT->pc += 2;
             continue;
         case MSG_OP_APPEND_STRING:
-            fn_2_50F20(SCRIPT->pc[1], SCRIPT->pc[2], NULL);
+            menuMessage_appendString(SCRIPT->pc[1], SCRIPT->pc[2], NULL);
             SCRIPT->pc += 3;
             continue;
         case MSG_OP_05:
@@ -7750,18 +7750,18 @@ s16 menuMessage_step(void) {
             continue;
         case MSG_OP_APPEND_STRING_VAR:
             idx = SCRIPT->pc[1];
-            fn_2_50F20(idx, SCRIPT->pc[2] + SCRIPT->variables[SCRIPT->pc[3]], NULL);
+            menuMessage_appendString(idx, SCRIPT->pc[2] + SCRIPT->variables[SCRIPT->pc[3]], NULL);
             SCRIPT->pc += 4;
             continue;
         case MSG_OP_APPEND_STRING_SUM:
-            fn_2_50F20(SCRIPT->pc[1], SCRIPT->pc[2] + SCRIPT->pc[3], NULL);
+            menuMessage_appendString(SCRIPT->pc[1], SCRIPT->pc[2] + SCRIPT->pc[3], NULL);
             SCRIPT->pc += 4;
             continue;
         case MSG_OP_NOP:
             SCRIPT->pc += 4;
             continue;
         case MSG_OP_OPEN_WINDOWS:
-            child = insertSceneTask(fn_2_38A40, 2);
+            child = insertSceneTask(menuMessage_openWindowsTask, 2);
             *(s8 *)&child->unk_28 = 0;
             SCRIPT->enableWindow[0] = SCRIPT->pc[1];
             SCRIPT->enableWindow[1] = SCRIPT->pc[2];
@@ -7782,7 +7782,7 @@ s16 menuMessage_step(void) {
             }
             break;
         case MSG_OP_SHOW_ACCENT:
-            child = insertSceneTask(fn_2_38824, 2);
+            child = insertSceneTask(menuMessage_showAccentsTask, 2);
             *(s8 *)&child->unk_28 = 0;
             ((s16 *)&child->unk_18)[1] = 0;
             ((s16 *)&child->unk_18)[0] = 0;
@@ -7812,7 +7812,7 @@ s16 menuMessage_step(void) {
                 SCRIPT->windowVisible[1] = FALSE;
             }
             activateScriptScene();
-            child = insertSceneTask(fn_2_38538, 2);
+            child = insertSceneTask(menuMessage_closeWindowsTask, 2);
             *(s8 *)&child->unk_28 = 0;
             task->state = 0;
             waitMenuScript(MSG_OP_WAIT_CLOSE);
@@ -7858,12 +7858,12 @@ s16 menuMessage_step(void) {
             idx = SCRIPT->pc[1];
             key = SCRIPT->pc[2];
             flags = SCRIPT->pc[3];
-            fn_2_50E5C(idx);
+            menuMessage_clearNumberBuffer(idx);
             val = SCRIPT->variables[key];
             text = _OSAllocFromHeap(0x10, 0xC);
             formatNumberGlyphs(text, val, flags, 4, 1);
-            fn_2_50DB4(idx, -1, text);
-            fn_2_50D40(idx);
+            menuMessage_appendToNumberBuffer(idx, -1, text);
+            menuMessage_appendNumberBuffer(idx);
             if (text != NULL) {
                 freeMemoryBlock(text);
             }
@@ -7873,7 +7873,7 @@ s16 menuMessage_step(void) {
             SCRIPT->_1972B4 = SCRIPT->pc[1];
             SCRIPT->_1972B6 = lbl_2_data_38CC[SCRIPT->_1972B4];
             SCRIPT->_1972B7 = 0;
-            child = insertSceneTask(fn_2_39408, 2);
+            child = insertSceneTask(menuMessage_yesNoTask, 2);
             *(s8 *)&child->unk_28 = 0;
             task->state = 0;
             SCRIPT->pc += 2;
@@ -7915,7 +7915,7 @@ s16 menuMessage_step(void) {
             break;
         case MSG_OP_HIDE_ACCENT:
             val = SCRIPT->pc[1];
-            child = insertSceneTask(fn_2_382A0, 2);
+            child = insertSceneTask(menuMessage_hideAccentsTask, 2);
             *(s8 *)&child->unk_28 = 0;
             *(s16 *)((u8 *)child + 0x16) = val;
             task->state = 0;
@@ -7929,7 +7929,7 @@ s16 menuMessage_step(void) {
             }
             break;
         case MSG_OP_HIDE_ACCENTS:
-            child = insertSceneTask(fn_2_382A0, 2);
+            child = insertSceneTask(menuMessage_hideAccentsTask, 2);
             *(s8 *)&child->unk_28 = 0;
             *(s16 *)((u8 *)child + 0x16) = 2;
             task->state = 0;
@@ -7943,7 +7943,7 @@ s16 menuMessage_step(void) {
             }
             break;
         case MSG_OP_HIDE_PORTRAIT:
-            child = insertSceneTask(fn_2_381A8, 2);
+            child = insertSceneTask(menuMessage_hidePortraitTask, 2);
             *(s8 *)&child->unk_28 = 0;
             *(s16 *)((u8 *)child + 0x16) = 0;
             task->state = 0;
@@ -7958,7 +7958,7 @@ s16 menuMessage_step(void) {
             break;
         case MSG_OP_SHOW_PORTRAIT:
             SCRIPT->_1972AA = SCRIPT->pc[1];
-            child = insertSceneTask(fn_2_380B0, 2);
+            child = insertSceneTask(menuMessage_showPortraitTask, 2);
             *(s8 *)&child->unk_28 = 0;
             *(s16 *)((u8 *)child + 0x16) = 0;
             task->state = 0;
@@ -8009,7 +8009,7 @@ s16 menuMessage_step(void) {
 }
 
 // .text:0x0004EB64 size:0x38 mapped:0x8068DBF8
-BOOL fn_2_4EB64(void) {
+BOOL loadChallengeMapTextures(void) {
     return diskReadRelated(challengeMapTexturesFileDescriptorChallengeScript, 0x8) != 0;
 }
 
@@ -8075,32 +8075,32 @@ BOOL loadMenuFont(void) {
 }
 
 // .text:0x0004E94C size:0x24 mapped:0x8068D9E0
-void fn_2_4E94C(void) {
+void freeChallengeMapTextures(void) {
     fn_80035B50(0x8);
 }
 
 // .text:0x0004E928 size:0x24 mapped:0x8068D9BC
-void fn_2_4E928(void) {
+void freeMenuBars(void) {
     fn_80035B50(0x15);
 }
 
 // .text:0x0004E904 size:0x24 mapped:0x8068D998
-void fn_2_4E904(void) {
+void freeStadiumPreviews(void) {
     fn_80035B50(0xC);
 }
 
 // .text:0x0004E8E0 size:0x24 mapped:0x8068D974
-void fn_2_4E8E0(void) {
+void freeChallengeTextures(void) {
     fn_80035B50(0x17);
 }
 
 // .text:0x0004E8BC size:0x24 mapped:0x8068D950
-void fn_2_4E8BC(void) {
+void freeChallengeCaptainFiles(void) {
     fn_80035B50(0x18);
 }
 
 // .text:0x0004E898 size:0x24 mapped:0x8068D92C
-void fn_2_4E898(void) {
+void freeMenuFont(void) {
     fn_80035B50(0x17);
 }
 
@@ -8131,14 +8131,14 @@ void fn_2_4E7A4(void) {
 }
 
 // .text:0x0004E1C0 size:0x5E4 mapped:0x8068D254
-void fn_2_4E1C0(void) {
+void challenge_prepareCaptainMatch(void) {
     if (((ChallengeState *)challengeState)->_44EF == 0) {
         SCRIPT->_197843 = -1;
         ((ChallengeState *)challengeState)->opponentCaptain =
             challengeState[((ChallengeState *)challengeState)->_16C2 * 10 + 0x40F3];
         ((ChallengeState *)challengeState)->opponentCaptainCharID =
             challengeCaptainCharIDs[((ChallengeState *)challengeState)->opponentCaptain];
-        fn_2_4C3EC();
+        challenge_buildRecruitMask();
         challengeState[0x444A] = 0;
         backupScoutFlags();
         backupMissionRecords();
@@ -8146,7 +8146,7 @@ void fn_2_4E1C0(void) {
         SCRIPT->_197843 = -1;
         ((ChallengeState *)challengeState)->opponentCaptain = CHALLENGE_CAPTAIN_MARIO;
         ((ChallengeState *)challengeState)->opponentCaptainCharID = CHAR_ID_MARIO;
-        fn_2_4C3EC();
+        challenge_buildRecruitMask();
         challengeState[0x444A] = 0;
         backupScoutFlags();
         backupMissionRecords();
@@ -8154,7 +8154,7 @@ void fn_2_4E1C0(void) {
 }
 
 // .text:0x0004DEE8 size:0x2D8 mapped:0x8068CF7C
-void fn_2_4DEE8(void) {
+void challenge_prepareBowserJrMatch(void) {
     SCRIPT->_197843 = -1;
     ((ChallengeState *)challengeState)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
     ((ChallengeState *)challengeState)->opponentCaptainCharID = CHAR_ID_BOWSERJR;

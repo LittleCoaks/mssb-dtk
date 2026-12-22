@@ -462,7 +462,7 @@ void fn_2_3F29C(void) {
             fn_2_92654(8, 0);
             fn_2_90428(9);
             fn_2_92654(9, 0xb);
-            fn_2_46C2C(0, &challengeMapObjectPlacements[9].pos);
+            challenge_spawnParticleBurst(0, &challengeMapObjectPlacements[9].pos);
             challengeState->_4416[0x441A - 0x4416] = 0;
             MAP_FIELD(41, MAP_NODE_BYTE_6) = 0;
             playMenuSound(5);
@@ -472,7 +472,7 @@ void fn_2_3F29C(void) {
     } break;
     case 2: {
         if (node->timer == 70) {
-            fn_2_46C2C(0, &challengeMapObjectPlacements[9].pos);
+            challenge_spawnParticleBurst(0, &challengeMapObjectPlacements[9].pos);
         }
         if (node->timer-- == 0) {
             node->phase = 3;
@@ -852,7 +852,7 @@ void fn_2_3E38C(void) {
 
     switch (node->phase) {
     case 0:
-        fn_2_1C490();
+        challenge_hideMapHud();
         node->timer = 30;
         if (challengeState->stage >= 4 && challengeState->_4446[0] == 0 && challengeState->captain != CHALLENGE_CAPTAIN_BOWSER) {
             challengeState->_4446[0] = 1;
@@ -899,7 +899,7 @@ void fn_2_3E38C(void) {
         fn_2_92654(8, 0);
         fn_2_90428(9);
         fn_2_92654(9, 11);
-        fn_2_46C2C(0, &challengeMapObjectPlacements[9].pos);
+        challenge_spawnParticleBurst(0, &challengeMapObjectPlacements[9].pos);
         challengeState->_4416[0x441A - 0x4416] = 0;
         MAP_FIELD(41, MAP_NODE_BYTE_6) = 0;
         playMenuSound(5);
@@ -908,7 +908,7 @@ void fn_2_3E38C(void) {
         break;
     case 8:
         if (node->timer == 70) {
-            fn_2_46C2C(0, &challengeMapObjectPlacements[9].pos);
+            challenge_spawnParticleBurst(0, &challengeMapObjectPlacements[9].pos);
         }
         if (node->timer-- == 0) {
             node->phase = 9;
@@ -941,7 +941,7 @@ void fn_2_3E38C(void) {
         }
         break;
     case 14:
-        fn_2_1C41C();
+        challenge_showMapHud();
         endMapSequence(node);
         break;
     }
@@ -967,7 +967,7 @@ void fn_2_3E058(void) {
 
     switch (node->phase) {
     case 0:
-        fn_2_1C490();
+        challenge_hideMapHud();
         node->timer = 30;
         if (challengeState->stage >= 5 && challengeState->_4446[1] == 0 &&
             challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
@@ -1031,7 +1031,7 @@ void fn_2_3E058(void) {
         }
         break;
     case 14:
-        fn_2_1C41C();
+        challenge_showMapHud();
         endMapSequence(node);
         break;
     }

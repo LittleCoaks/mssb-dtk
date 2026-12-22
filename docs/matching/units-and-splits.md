@@ -32,7 +32,7 @@ One pooled base reaches data in another unit (`lbl_3_data_19018 + offset`, or ba
 seen: debug/debug/versus_screens, debug/debug/hud_scoreboard, game/game/stadium/sta_c6, main/HVQM4/hvqm4dec, and 2 more
 
 ### Jump or switch table outside any split → add a .data range over it
-The table is outside the unit's split, so its relocs do not compare and `.data` stays at 0% while the code matches. Once the table is owned, a normal switch works (fn_2_52690 went 42.38% to 52.59%). A `.data` score that moves with code layout (100%, then 0%) reads as reloc offsets, not a regression.
+The table is outside the unit's split, so its relocs do not compare and `.data` stays at 0% while the code matches. Once the table is owned, a normal switch works (saveSelect_update went 42.38% to 52.59%). A `.data` score that moves with code layout (100%, then 0%) reads as reloc offsets, not a regression.
 seen: debug/debug/test_scenes, main/main/system/sub, main/Unknown/File_0x80024bb4, menus/menus/captain_select/teamselect, and 1 more
 
 ### Split .rodata or .data starts at a 4-aligned address, sha1 fails on flip → merge with the previous split

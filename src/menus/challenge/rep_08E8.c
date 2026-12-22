@@ -47,7 +47,7 @@ extern u8 lbl_2_data_13228[];
 extern u16 fontGlyphWidths[];
 
 extern u32 lbl_803CBD0C;
-extern u32 *lbl_2_data_13374;
+extern u32 *challengeParticleBurst;
 extern u8 *lbl_2_bss_340140;
 extern u8 lbl_800EFBA4[];
 extern Vec lbl_2_data_13304;
@@ -69,7 +69,7 @@ void CTRLSetScale(void *ctrl, f32 x, f32 y, f32 z);
 void fn_80024DB0(void *state);
 void fn_80024FA4(void *model, void *handle, void *state, s32 arg);
 void fn_2_8D024(void);
-void fn_2_4B2D0(void);
+void challenge_readEventResult(void);
 void challenge_leftoverTeammatesJoinBowserJr(void);
 void sndFXStartEx(s32 fid, u8 vol, u8 pan, u8 studio);
 void fn_80014204(s32 arg);
@@ -126,7 +126,7 @@ void fn_2_4AEE4(void) {
     GameInitVariables *gs = &g_d_GameSettings;
     s32 delta;
 
-    fn_2_4B2D0();
+    challenge_readEventResult();
     if (*(s8 *)(menuWork + 0x197843) == 0) {
         *(s16 *)(menuWork + 0x190000 + 0x777C) =
             challengeMinigameWinCoins[challengeState[0x4420]][gs->_3A];
@@ -162,7 +162,7 @@ void fn_2_4AEE4(void) {
 void fn_2_4ACF8(void) {
     GameInitVariables *gs = &g_d_GameSettings;
 
-    fn_2_4B2D0();
+    challenge_readEventResult();
     if (*(s8 *)(menuWork + 0x197843) == 0) {
         addStatCounter(gs->challengeMinigame_baseCoinsEarned);
         *(s16 *)(menuWork + 0x190000 + 0x7792) = gs->challengeMinigame_baseCoinsEarned;
@@ -191,7 +191,7 @@ void fn_2_4AB1C(void) {
     s32 score[2];
     int i;
 
-    fn_2_4B2D0();
+    challenge_readEventResult();
     score[1] = StatsScreenScores.scores[0].total;
     score[0] = StatsScreenScores.scores[1].total;
     if (score[1] < 0) {
@@ -1566,6 +1566,6 @@ void fn_2_46C88(void *self) {
     fn_2_68690(0);
     fn_2_68DAC(self, &v);
     PSVECScale(&v, 2.0f, &v);
-    *lbl_2_data_13374 = lbl_803CBD0C;
-    fn_80031CA4(&v, lbl_2_data_13374);
+    *challengeParticleBurst = lbl_803CBD0C;
+    fn_80031CA4(&v, challengeParticleBurst);
 }

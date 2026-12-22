@@ -117,12 +117,12 @@ Vec lbl_2_data_132F8 = {0.0f, 0.0f, 0.0f};
 Vec lbl_2_data_13304 = {0.0f, 0.0f, 0.0f};
 Vec lbl_2_data_13310 = {0.0f, 0.0f, 0.0f};
 DrawCallbackNode lbl_2_data_1331C = {2, fn_2_481B8};
-ParticleBurstParams lbl_2_data_13324 = {
+ParticleBurstParams challengeParticleBurstParams = {
     NULL, 4, 20, 80000, 30000,
     {78000, 60, 10, 109000, 101000, 0, 60, 0xC35000, 0, 0, 0},
     0xFFFFFF00, {0, 75000, 0}
 };
-ParticleBurstParams *lbl_2_data_13374 = &lbl_2_data_13324;
+ParticleBurstParams *challengeParticleBurst = &challengeParticleBurstParams;
 
 // Number of saved lineup slots whose charID equals the argument.
 static inline s32 savedLineupCountOf(s32 charID) {
@@ -170,7 +170,7 @@ int countCharacterStarMissions(int charIdx) {
     return 0;
 }
 
-void fn_2_44504(void) {
+void challenge_buildEndingTeamLists(void) {
     s16 charID;
     s32 i;
     s32 j;
@@ -324,7 +324,7 @@ void fn_2_44184(void) {
     }
 }
 
-void fn_2_44014(void) {
+void challenge_checkStarItemMissions(void) {
     E(int, CHAR_ID) charID;
     s32 mission;
     E(s16, STAR_MISSION_TYPE) type;
@@ -352,7 +352,7 @@ void fn_2_44014(void) {
     }
 }
 
-void fn_2_43E8C(void) {
+void challenge_checkShopPurchaseMissions(void) {
     E(int, CHAR_ID) charID;
     s32 mission;
     E(s16, STAR_MISSION_TYPE) type;
@@ -379,7 +379,7 @@ void fn_2_43E8C(void) {
     menuWork[0x1978F4] = FALSE;
 }
 
-void fn_2_439D0(void) {
+void challenge_checkClearMissions(void) {
     E(int, CHAR_ID) charID;
     s32 mission;
     E(s32, STAR_MISSION_TYPE) type;
@@ -464,7 +464,7 @@ void fn_2_439D0(void) {
     }
 }
 
-void fn_2_4358C(void) {
+void challenge_checkEventResultMissions(void) {
     GameInitVariables *settings = &g_d_GameSettings;
     ChallengeTrackingStruct *character;
     E(int, CHAR_ID) charID;
@@ -557,7 +557,7 @@ void fn_2_4358C(void) {
     }
 }
 
-void fn_2_43404(void) {
+void challenge_checkCoinMissions(void) {
     E(int, CHAR_ID) charID;
     s32 mission;
     E(s32, STAR_MISSION_TYPE) type;
@@ -587,7 +587,7 @@ void fn_2_43404(void) {
     }
 }
 
-void fn_2_432EC(void) {
+void challenge_showMissionsByStarCount(void) {
     E(int, CHAR_ID) charID;
     s32 mission;
     E(s32, STAR_MISSION_TYPE) type;
@@ -625,7 +625,7 @@ static inline StarMissionDisplayRule *missionDisplayRule(E(int, CHAR_ID) charID,
     return &starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission];
 }
 
-void fn_2_430F4(void) {
+void challenge_showDifficultyAndLineupMissions(void) {
     E(int, CHAR_ID) charID;
     s32 mission;
     E(s16, STAR_MISSION_TYPE) type;
@@ -669,7 +669,7 @@ void fn_2_430F4(void) {
     }
 }
 
-void fn_2_42FC8(void) {
+void challenge_showHiddenMissionsByStarCount(void) {
     E(int, CHAR_ID) charID;
     s32 mission;
     s16 mode;
@@ -700,7 +700,7 @@ void fn_2_42FC8(void) {
     }
 }
 
-void fn_2_42EB0(void) {
+void challenge_showSecretMapMissions(void) {
     E(int, CHAR_ID) charID;
     s32 mission;
     s32 minStars;
@@ -730,7 +730,7 @@ void fn_2_42EB0(void) {
     }
 }
 
-void fn_2_42BE8(void) {
+void challenge_showRecruitAndCaptainMissions(void) {
     E(int, CHAR_ID) charID;
     s32 mission;
     s16 mode;
@@ -793,7 +793,7 @@ void fn_2_42BE8(void) {
 }
 
 // .text:0x00042708 size:0x4E0 mapped:0x8068179C
-void fn_2_42708(void) {
+void challenge_showMinigameAndCoinMissions(void) {
     E(int, CHAR_ID) charID;
     s32 mission;
     BOOL recruited;

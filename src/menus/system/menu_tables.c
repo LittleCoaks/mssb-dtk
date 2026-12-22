@@ -22,7 +22,7 @@
 extern u8 *menuControlVariables;
 extern u8 *challengeState;
 extern u8 *menuWork;
-extern u8 lbl_2_bss_9E08[];
+extern u8 saveSelectState[];
 extern u8 challengeMapTexturesFileDescriptor[];
 extern u8 skyPanoramaFileDescriptorChallengeMap[];
 extern u8 cardCheck[];
@@ -34,11 +34,11 @@ static u8 lbl_2_bss_9E10[0x358];
 // Common .bss owned by this TU (0x33FB4C-0x33FBF0), emitted in reverse
 // definition order. mwld inflates the first to 0x80 = 0x5C + 0x24, so the
 // two are one object's; challenge_save_select.c reads them but cannot be the owner,
-// since -common on would also make its lbl_2_bss_9E08 (read here) common.
+// since -common on would also make its saveSelectState (read here) common.
 u8 lbl_2_bss_33FBCC[0x24];
 u8 lbl_2_bss_33FB4C[0x5C]; // a MessageBoxOwner
 
-void fn_2_52690(void);
+void saveSelect_update(void);
 void fn_80035B50(int arg0);
 void changeMenuScreen(u16 screen);
 void changeScene(u8 request, u16 duration);
@@ -480,7 +480,7 @@ void challengeSaveSelectScreen(void) {
                 changeMenuScreen(MENU_SCREEN_MAIN_MENU);
                 *(u16 *)lbl_2_bss_33FBCC = 0;
                 menuCursors[0x14] = 0;
-                *(s16 *)lbl_2_bss_9E08 = 0;
+                *(s16 *)saveSelectState = 0;
                 cardCheck[0x52] = 0;
             }
         }
@@ -491,7 +491,7 @@ void challengeSaveSelectScreen(void) {
         }
         break;
     case 2:
-        insertSceneTask(fn_2_52690, 0x2000);
+        insertSceneTask(saveSelect_update, 0x2000);
         Static_Stats_Tables._472B = g_d_GameSettings._06;
         *(u16 *)lbl_2_bss_33FBCC = (*(u16 *)lbl_2_bss_33FBCC) + 1;
         break;

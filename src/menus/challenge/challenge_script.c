@@ -21,14 +21,14 @@
 #include "menus/challenge/challenge_tables.h"
 
 // Local prototypes and externs for symbols owned by other units.
-void fn_2_399C0(void);
+void challenge_showPostGameGrowthTask(void);
 void fn_2_3BD88(void);
 void fn_2_72054(s32 index, u8 state);
 void playMenuSound(s32 arg);
 void relocateTextBank(void *bank);
 void fn_2_20218(void);
-void fn_2_1BF50(void);
-void fn_2_1BFD0(void);
+void challenge_unloadEndingFiles(void);
+void challenge_unloadScreenFiles(void);
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 void *memcpy(void *dest, const void *src, u32 n);
 
@@ -163,13 +163,13 @@ s32 challengeScript5[18] = {
     CS_WAIT_3F188,
     CS_START_3E38C,
     CS_WAIT_3E38C,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
-    CS_START_37F04,
-    CS_WAIT_37F04,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
+    CS_START_USE_UP_ITEM,
+    CS_WAIT_USE_UP_ITEM,
     CS_74,
     CS_END,
 };
@@ -184,13 +184,13 @@ s32 challengeScript6[18] = {
     CS_WAIT_3F188,
     CS_START_3E058,
     CS_WAIT_3E058,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
-    CS_START_37F04,
-    CS_WAIT_37F04,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
+    CS_START_USE_UP_ITEM,
+    CS_WAIT_USE_UP_ITEM,
     CS_74,
     CS_END,
 };
@@ -201,13 +201,13 @@ s32 challengeScript7[14] = {
     CS_WAIT_MESSAGE,
     CS_START_3F004,
     CS_WAIT_3F004,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
-    CS_START_37F04,
-    CS_WAIT_37F04,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
+    CS_START_USE_UP_ITEM,
+    CS_WAIT_USE_UP_ITEM,
     CS_74,
     CS_END,
 };
@@ -218,13 +218,13 @@ s32 challengeScript8[14] = {
     CS_WAIT_MESSAGE,
     CS_START_3EEF0,
     CS_WAIT_3EEF0,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
-    CS_START_37F04,
-    CS_WAIT_37F04,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
+    CS_START_USE_UP_ITEM,
+    CS_WAIT_USE_UP_ITEM,
     CS_74,
     CS_END,
 };
@@ -236,13 +236,13 @@ s32 challengeScript9[17] = {
     CS_19,
     CS_20,
     CS_WAIT_COUNTER,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
-    CS_START_37F04,
-    CS_WAIT_37F04,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
+    CS_START_USE_UP_ITEM,
+    CS_WAIT_USE_UP_ITEM,
     CS_21,
     CS_22,
     CS_75,
@@ -255,13 +255,13 @@ s32 challengeScript10[16] = {
     CS_WAIT_MESSAGE,
     CS_19,
     CS_20,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
-    CS_START_37F04,
-    CS_WAIT_37F04,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
+    CS_START_USE_UP_ITEM,
+    CS_WAIT_USE_UP_ITEM,
     CS_21,
     CS_22,
     CS_75,
@@ -274,13 +274,13 @@ s32 challengeScript11[16] = {
     CS_WAIT_MESSAGE,
     CS_19,
     CS_20,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
-    CS_START_37F04,
-    CS_WAIT_37F04,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
+    CS_START_USE_UP_ITEM,
+    CS_WAIT_USE_UP_ITEM,
     CS_21,
     CS_22,
     CS_75,
@@ -291,15 +291,15 @@ s32 challengeScript12[14] = {
     CS_BEGIN,
     CS_START_3EA44,
     CS_WAIT_3EA44,
-    CS_START_3BA40,
-    CS_WAIT_3BA40,
+    CS_START_COIN_RESULTS,
+    CS_WAIT_COIN_RESULTS,
     CS_START_3FA14,
     CS_WAIT_3FA14,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
     CS_76,
     CS_END,
 };
@@ -308,15 +308,15 @@ s32 challengeScript13[14] = {
     CS_BEGIN,
     CS_START_3E7EC,
     CS_WAIT_3E7EC,
-    CS_START_3BA40,
-    CS_WAIT_3BA40,
+    CS_START_COIN_RESULTS,
+    CS_WAIT_COIN_RESULTS,
     CS_START_3F66C,
     CS_WAIT_3F66C,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
     CS_76,
     CS_END,
 };
@@ -325,13 +325,13 @@ s32 challengeScript14[12] = {
     CS_BEGIN,
     CS_START_3E918,
     CS_WAIT_3E918,
-    CS_START_3BA40,
-    CS_WAIT_3BA40,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
+    CS_START_COIN_RESULTS,
+    CS_WAIT_COIN_RESULTS,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
     CS_76,
     CS_END,
 };
@@ -340,15 +340,15 @@ s32 challengeScript15[14] = {
     CS_BEGIN,
     CS_START_3F188,
     CS_WAIT_3F188,
-    CS_START_3BA40,
-    CS_WAIT_3BA40,
+    CS_START_COIN_RESULTS,
+    CS_WAIT_COIN_RESULTS,
     CS_START_3FA14,
     CS_WAIT_3FA14,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
     CS_77,
     CS_END,
 };
@@ -357,15 +357,15 @@ s32 challengeScript16[14] = {
     CS_BEGIN,
     CS_START_3F004,
     CS_WAIT_3F004,
-    CS_START_3BA40,
-    CS_WAIT_3BA40,
+    CS_START_COIN_RESULTS,
+    CS_WAIT_COIN_RESULTS,
     CS_START_3F66C,
     CS_WAIT_3F66C,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
     CS_77,
     CS_END,
 };
@@ -374,15 +374,15 @@ s32 challengeScript17[14] = {
     CS_BEGIN,
     CS_START_3EEF0,
     CS_WAIT_3EEF0,
-    CS_START_3BA40,
-    CS_WAIT_3BA40,
+    CS_START_COIN_RESULTS,
+    CS_WAIT_COIN_RESULTS,
     CS_START_3F66C,
     CS_WAIT_3F66C,
-    CS_106,
-    CS_START_399C0,
-    CS_WAIT_399C0,
-    CS_START_3D5C4,
-    CS_WAIT_3D5C4,
+    CS_CHECK_COIN_MISSIONS,
+    CS_START_POST_GAME_GROWTH,
+    CS_WAIT_POST_GAME_GROWTH,
+    CS_START_NEW_SUPERSTARS,
+    CS_WAIT_NEW_SUPERSTARS,
     CS_77,
     CS_END,
 };
@@ -606,8 +606,8 @@ s32 challengeScript48[5] = {
 
 s32 challengeScript49[4] = {
     CS_BEGIN,
-    CS_START_3CD34,
-    CS_WAIT_3CD34,
+    CS_START_SHOP,
+    CS_WAIT_SHOP,
     CS_END,
 };
 
@@ -639,8 +639,8 @@ s32 challengeScript53[4] = {
 
 s32 challengeScript54[4] = {
     CS_BEGIN,
-    CS_START_3BC24,
-    CS_WAIT_3BC24,
+    CS_START_SECRET_MAP,
+    CS_WAIT_SECRET_MAP,
     CS_END,
 };
 
@@ -664,8 +664,8 @@ s32 *challengeScriptTable[55] = {
 s32 *challengeScriptAltTable[] = {challengeScript1};
 s32 challengeScriptBuffer[0x1000];
 
-void fn_2_38538(void);
-void fn_2_38A40(void);
+void menuMessage_closeWindowsTask(void);
+void menuMessage_openWindowsTask(void);
 void fn_2_6AF80(s32 index, u8 value);
 s32 fn_2_6AFD4(s32 index);
 extern u8 *lbl_2_bss_1A823C;
@@ -713,7 +713,7 @@ static inline void startScriptDialogue(MenuDrawItem *item, s16 line, s32 words) 
 }
 
 // .text:0x00042638 size:0xD0 mapped:0x806816CC
-void fn_2_42638(void) {
+void challenge_backupOwnedItems(void) {
     s32 i;
 
     for (i = 0; i < (int)ARRAY_COUNT(menuWork->previousFlags); i++) {
@@ -722,7 +722,7 @@ void fn_2_42638(void) {
 }
 
 // .text:0x00042490 size:0x1A8 mapped:0x80681524
-void fn_2_42490(void) {
+void challenge_listNewStarItems(void) {
     s32 i;
     s32 count;
 
@@ -990,7 +990,7 @@ s32 challengeScript_step(void) {
             }
             break;
         case CS_OP_OPEN_WINDOWS:
-            startScriptChild(item, fn_2_38A40);
+            startScriptChild(item, menuMessage_openWindowsTask);
             menuWork->savedOpcode = *SCRIPT();
             *SCRIPT() = CS_OP_WAIT_OPEN_WINDOWS;
             continue;
@@ -1004,7 +1004,7 @@ s32 challengeScript_step(void) {
             menuWork->_197844 = 2;
             UI_1A8234()[0x2871] = 1;
             UI_1A8234()[0x2872] = 1;
-            startScriptChild(item, fn_2_38538);
+            startScriptChild(item, menuMessage_closeWindowsTask);
             menuWork->savedOpcode = *SCRIPT();
             *SCRIPT() = CS_OP_WAIT_CLOSE_WINDOWS;
             continue;
@@ -1135,11 +1135,11 @@ s32 challengeScript_step(void) {
             item->childDone = FALSE;
             advanceScript(1);
             continue;
-        case CS_OP_START_3BA40:
-            startScriptChild(item, fn_2_3BA40);
+        case CS_OP_START_COIN_RESULTS:
+            startScriptChild(item, challenge_showCoinResultsTask);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3BA40:
+        case CS_OP_WAIT_COIN_RESULTS:
             waitForScriptChild(item);
             break;
         case CS_OP_74:
@@ -1159,25 +1159,25 @@ s32 challengeScript_step(void) {
             fn_2_72054(0, 3);
             advanceScript(1);
             continue;
-        case CS_OP_START_3C3EC:
-            startScriptChild(item, fn_2_3C3EC);
+        case CS_OP_START_MEET_OPPONENT:
+            startScriptChild(item, challenge_meetMinigameOpponentTask);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3C3EC:
+        case CS_OP_WAIT_MEET_OPPONENT:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3C168:
-            startScriptChild(item, fn_2_3C168);
+        case CS_OP_START_PAN_TO_NEXT_AREA:
+            startScriptChild(item, challenge_panToNextAreaTask);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3C168:
+        case CS_OP_WAIT_PAN_TO_NEXT_AREA:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3C03C:
-            startScriptChild(item, fn_2_3C03C);
+        case CS_OP_START_PAN_TO_PLAYER:
+            startScriptChild(item, challenge_panToPlayerTask);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3C03C:
+        case CS_OP_WAIT_PAN_TO_PLAYER:
             waitForScriptChild(item);
             break;
         case CS_OP_MESSAGE_84:
@@ -1203,25 +1203,25 @@ s32 challengeScript_step(void) {
         case CS_OP_WAIT_3E058:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3D5C4:
-            startScriptChild(item, fn_2_3D5C4);
+        case CS_OP_START_NEW_SUPERSTARS:
+            startScriptChild(item, challenge_showNewSuperstarsTask);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3D5C4:
+        case CS_OP_WAIT_NEW_SUPERSTARS:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3DF28:
-            startScriptChild(item, fn_2_3DF28);
+        case CS_OP_START_BUTTON_PAUSE:
+            startScriptChild(item, challenge_waitForAOrBTask);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3DF28:
+        case CS_OP_WAIT_BUTTON_PAUSE:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3CD34:
-            startScriptChild(item, fn_2_3CD34);
+        case CS_OP_START_SHOP:
+            startScriptChild(item, challengeShop_task);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3CD34:
+        case CS_OP_WAIT_SHOP:
             waitForScriptChild(item);
             break;
         case CS_OP_START_3BD88:
@@ -1238,31 +1238,31 @@ s32 challengeScript_step(void) {
         case CS_OP_WAIT_3BD88_2:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_3BC24:
-            startScriptChild(item, fn_2_3BC24);
+        case CS_OP_START_SECRET_MAP:
+            startScriptChild(item, challenge_openSecretMapTask);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_3BC24:
+        case CS_OP_WAIT_SECRET_MAP:
             waitForScriptChild(item);
             break;
-        case CS_OP_START_399C0:
-            startScriptChild(item, fn_2_399C0);
+        case CS_OP_START_POST_GAME_GROWTH:
+            startScriptChild(item, challenge_showPostGameGrowthTask);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_399C0:
+        case CS_OP_WAIT_POST_GAME_GROWTH:
             waitForScriptChild(item);
             break;
-        case CS_OP_106:
-            fn_2_43404();
-            fn_2_42708();
-            fn_2_432EC();
+        case CS_OP_CHECK_COIN_MISSIONS:
+            challenge_checkCoinMissions();
+            challenge_showMinigameAndCoinMissions();
+            challenge_showMissionsByStarCount();
             advanceScript(1);
             continue;
-        case CS_OP_START_37F04:
-            startScriptChild(item, fn_2_37F04);
+        case CS_OP_START_USE_UP_ITEM:
+            startScriptChild(item, challenge_useUpShopItemTask);
             advanceScript(1);
             continue;
-        case CS_OP_WAIT_37F04:
+        case CS_OP_WAIT_USE_UP_ITEM:
             waitForScriptChild(item);
             break;
         }
@@ -1271,7 +1271,7 @@ s32 challengeScript_step(void) {
 }
 
 // .text:0x00040B90 size:0x128 mapped:0x8067FC24
-void fn_2_40B90(void) {
+void challenge_unloadScreenTask(void) {
     MenuDrawItem *item = (MenuDrawItem *)currentDrawingItem;
 
     switch (item->state) {
@@ -1290,7 +1290,7 @@ void fn_2_40B90(void) {
         item->state = 3;
         break;
     case 3:
-        fn_2_1BFD0();
+        challenge_unloadScreenFiles();
         item->state = 4;
         break;
     case 4:
@@ -1306,7 +1306,7 @@ void fn_2_40B90(void) {
 }
 
 // .text:0x00040A9C size:0xF4 mapped:0x8067FB30
-void fn_2_40A9C(void) {
+void challenge_unloadEndingTask(void) {
     MenuDrawItem *item = (MenuDrawItem *)currentDrawingItem;
 
     switch (item->state) {
@@ -1322,7 +1322,7 @@ void fn_2_40A9C(void) {
         item->state = 2;
         break;
     case 2:
-        fn_2_1BF50();
+        challenge_unloadEndingFiles();
         item->state = 3;
         break;
     case 3:
@@ -1389,7 +1389,7 @@ void fn_2_408BC(void) {
 }
 
 // .text:0x0004078C size:0x130 mapped:0x8067F820
-void fn_2_4078C(void) {
+void challenge_waitForATask(void) {
     MenuDrawItem *item = (MenuDrawItem *)currentDrawingItem;
 
     switch (item->state) {

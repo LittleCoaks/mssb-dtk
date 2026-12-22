@@ -114,7 +114,7 @@ void fn_2_397AC(void) {
 }
 
 // .text:0x00039408 size:0x3A4 mapped:0x8067849C
-void fn_2_39408(void) {
+void menuMessage_yesNoTask(void) {
     FlowNode *cur = CUR_NODE();
     u16 input;
 
@@ -253,7 +253,7 @@ void fn_2_391B4(void) {
 }
 
 // .text:0x00038F48 size:0x26C mapped:0x80677FDC
-void fn_2_38F48(void) {
+void challenge_showDifficultyUnlockedTask(void) {
     FlowNode *cur = CUR_NODE();
     BOOL activate;
 
@@ -264,7 +264,7 @@ void fn_2_38F48(void) {
             challengeState->difficulty < 3) {
             activate = TRUE;
         }
-        fn_2_38EA8();
+        challenge_recordDifficultyCleared();
         if (activate) {
             cur->timer = 18;
             BSS_1A8234_U8(0x264F) = TRUE;
@@ -306,7 +306,7 @@ void fn_2_38F48(void) {
 }
 
 // .text:0x00038EA8 size:0xA0 mapped:0x80677F3C
-void fn_2_38EA8(void) {
+void challenge_recordDifficultyCleared(void) {
     challengeState->_4416[0] = challengeState->difficulty;
     superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] = TRUE;
     if (challengeState->difficulty < 3) {
@@ -319,12 +319,12 @@ void fn_2_38EA8(void) {
 }
 
 // .text:0x00038D44 size:0x164 mapped:0x80677DD8
-void fn_2_38D44(void) {
+void challenge_showNewStarsNoticeTask(void) {
     FlowNode *cur = CUR_NODE();
 
     switch (cur->state) {
     case 0:
-        if (fn_2_45A84() == TRUE) {
+        if (challenge_findNewlyEarnedStars() == TRUE) {
             cur->timer = 1;
             cur->state = 1;
         } else {
@@ -398,7 +398,7 @@ void fn_2_38C14(void) {
 }
 
 // .text:0x00038A40 size:0x1D4 mapped:0x80677AD4
-void fn_2_38A40(void) {
+void menuMessage_openWindowsTask(void) {
     FlowNode *cur = CUR_NODE();
 
     switch (cur->state) {
@@ -440,7 +440,7 @@ void fn_2_38A40(void) {
 }
 
 // .text:0x00038824 size:0x21C mapped:0x806778B8
-void fn_2_38824(void) {
+void menuMessage_showAccentsTask(void) {
     FlowNode *cur = CUR_NODE();
 
     switch (cur->state) {
@@ -498,7 +498,7 @@ void fn_2_38824(void) {
 }
 
 // .text:0x00038538 size:0x2EC mapped:0x806775CC
-void fn_2_38538(void) {
+void menuMessage_closeWindowsTask(void) {
     FlowNode *cur = CUR_NODE();
 
     switch (cur->state) {
@@ -567,7 +567,7 @@ void fn_2_38538(void) {
 }
 
 // .text:0x000382A0 size:0x298 mapped:0x80677334
-void fn_2_382A0(void) {
+void menuMessage_hideAccentsTask(void) {
     FlowNode *cur = CUR_NODE();
 
     switch (cur->state) {
@@ -633,7 +633,7 @@ void fn_2_382A0(void) {
 }
 
 // .text:0x000381A8 size:0xF8 mapped:0x8067723C
-void fn_2_381A8(void) {
+void menuMessage_hidePortraitTask(void) {
     FlowNode *cur = CUR_NODE();
 
     switch (cur->state) {
@@ -662,7 +662,7 @@ void fn_2_381A8(void) {
 }
 
 // .text:0x000380B0 size:0xF8 mapped:0x80677144
-void fn_2_380B0(void) {
+void menuMessage_showPortraitTask(void) {
     FlowNode *cur = CUR_NODE();
 
     switch (cur->state) {
@@ -691,7 +691,7 @@ void fn_2_380B0(void) {
 }
 
 // .text:0x00037F04 size:0x1AC mapped:0x80676F98
-void fn_2_37F04(void) {
+void challenge_useUpShopItemTask(void) {
     FlowNode *cur = CUR_NODE();
     GameInitVariables *settings = &g_d_GameSettings;
 
@@ -743,7 +743,7 @@ void fn_2_37F04(void) {
 }
 
 // .text:0x00037D98 size:0x16C mapped:0x80676E2C
-void fn_2_37D98(void) {
+void challenge_endingTextTask(void) {
     FlowNode *cur = CUR_NODE();
 
     switch (cur->state) {

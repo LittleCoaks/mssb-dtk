@@ -31,7 +31,7 @@ void fn_2_90428(s32 slot);
 void fn_2_92654(s32 slot, u8 value);
 s32 playMenuSound(s32 value);
 void fn_2_4A6E8(void);
-s16 lbl_2_data_122A8[][2] = { { 3, 0 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
+s16 starMenuLastCells[][2] = { { 3, 0 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
 extern u8 lbl_800EFBA4[];
 s32 sndFXStartEx(u16 soundId, u8 volume, u8 pan, u8 studio);
 
@@ -125,7 +125,7 @@ static inline void updateRecordGridCursor(void) {
 }
 
 // .text:0x0003BC24 size:0x164 mapped:0x8067ACB8
-void fn_2_3BC24(void) {
+void challenge_openSecretMapTask(void) {
     MenuFlowItem *item = (MenuFlowItem *)currentDrawingItem;
     switch (item->phase) {
     case 0:
@@ -159,7 +159,7 @@ void fn_2_3BC24(void) {
 }
 
 // .text:0x0003BA40 size:0x1E4 mapped:0x8067AAD4
-void fn_2_3BA40(void) {
+void challenge_showCoinResultsTask(void) {
     MenuFlowItem *item = (MenuFlowItem *)currentDrawingItem;
     s32 i;
     switch (item->phase) {
@@ -193,7 +193,7 @@ void fn_2_3BA40(void) {
 }
 
 // .text:0x0003AF08 size:0xB38 mapped:0x80679F9C
-void fn_2_3AF08(void) {
+void challenge_playerGrowthTask(void) {
     MenuFlowItem *item = (MenuFlowItem *)currentDrawingItem;
     s32 i, count;
     u16 buttons;
@@ -279,7 +279,7 @@ void fn_2_3AF08(void) {
         if (item->timer-- == 0) item->phase = 10;
         break;
     case 8: {
-        MenuFlowItem *child = (MenuFlowItem *)insertSceneTask(fn_2_3A8FC, 2);
+        MenuFlowItem *child = (MenuFlowItem *)insertSceneTask(challenge_starMissionListTask, 2);
         child->phase = 0;
         item->state = 0;
         item->phase = 9;
@@ -357,7 +357,7 @@ void fn_2_3AF08(void) {
 }
 
 // .text:0x0003A8FC size:0x60C mapped:0x80679990
-void fn_2_3A8FC(void) {
+void challenge_starMissionListTask(void) {
     MenuFlowItem *item = (MenuFlowItem *)currentDrawingItem;
     u16 buttons;
     switch (item->phase) {
@@ -375,38 +375,38 @@ void fn_2_3A8FC(void) {
             WORK_S16(0x7712) = WORK_S16(0x7710);
             WORK_S16(0x770C)--;
             if (WORK_S16(0x770C) < 0)
-                WORK_S16(0x770C) = lbl_2_data_122A8[RECORD_MENU_SIZE][0];
+                WORK_S16(0x770C) = starMenuLastCells[RECORD_MENU_SIZE][0];
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         } else if (buttons & INPUT_BUTTON_RIGHT) {
             WORK_S16(0x7712) = WORK_S16(0x7710);
             WORK_S16(0x770C)++;
-            if (WORK_S16(0x770C) > lbl_2_data_122A8[RECORD_MENU_SIZE][0])
+            if (WORK_S16(0x770C) > starMenuLastCells[RECORD_MENU_SIZE][0])
                 WORK_S16(0x770C) = 0;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
         buttons = repeatButtons();
         if (buttons & INPUT_BUTTON_UP) {
-            if (lbl_2_data_122A8[RECORD_MENU_SIZE][1] != 0) {
+            if (starMenuLastCells[RECORD_MENU_SIZE][1] != 0) {
                 WORK_S16(0x7712) = WORK_S16(0x7710);
                 WORK_S16(0x770E)--;
                 if (WORK_S16(0x770E) < 0)
-                    WORK_S16(0x770E) = lbl_2_data_122A8[RECORD_MENU_SIZE][1];
+                    WORK_S16(0x770E) = starMenuLastCells[RECORD_MENU_SIZE][1];
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
         } else if (buttons & INPUT_BUTTON_DOWN) {
-            if (lbl_2_data_122A8[RECORD_MENU_SIZE][1] != 0) {
+            if (starMenuLastCells[RECORD_MENU_SIZE][1] != 0) {
                 WORK_S16(0x7712) = WORK_S16(0x7710);
                 WORK_S16(0x770E)++;
-                if (WORK_S16(0x770E) > lbl_2_data_122A8[RECORD_MENU_SIZE][1])
+                if (WORK_S16(0x770E) > starMenuLastCells[RECORD_MENU_SIZE][1])
                     WORK_S16(0x770E) = 0;
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
         }
         WORK_S16(0x7710) = WORK_S16(0x770C) + WORK_S16(0x770E) *
-            (lbl_2_data_122A8[RECORD_MENU_SIZE][0] + 1);
+            (starMenuLastCells[RECORD_MENU_SIZE][0] + 1);
         buttons = repeatButtons();
         if ((buttons & INPUT_BUTTON_UP) || (buttons & INPUT_BUTTON_DOWN)) {
-            if (lbl_2_data_122A8[RECORD_MENU_SIZE][1] != 0) {
+            if (starMenuLastCells[RECORD_MENU_SIZE][1] != 0) {
                 setRecordAnimation(0x270B, 0x26DD);
                 item->phase = 3;
                 break;
@@ -445,7 +445,7 @@ void fn_2_3A8FC(void) {
 }
 
 // .text:0x000399C0 size:0xF3C mapped:0x80678A54
-void fn_2_399C0(void) {
+void challenge_showPostGameGrowthTask(void) {
     MenuFlowItem *cur = (MenuFlowItem *)currentDrawingItem;
     GameInitVariables *settings = &g_d_GameSettings;
     MenuFlowItem *child;
@@ -453,8 +453,8 @@ void fn_2_399C0(void) {
 
     switch (cur->phase) {
     case 0:
-        fn_2_45204();
-        fn_2_45A84();
+        challenge_findNewSuperstars();
+        challenge_findNewlyEarnedStars();
         for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
             if ((s8)challengeState->recruitedChar[i] == TRUE) {
                 *WORK(0x78F8) = TRUE;
@@ -670,7 +670,7 @@ void fn_2_399C0(void) {
         cur->phase = 8;
         break;
     case 10:
-        child = (MenuFlowItem *)insertSceneTask(fn_2_3A8FC, 2);
+        child = (MenuFlowItem *)insertSceneTask(challenge_starMissionListTask, 2);
         child->phase = 0;
         cur->state = 0;
         cur->phase = 11;

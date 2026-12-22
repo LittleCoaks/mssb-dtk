@@ -49,26 +49,26 @@ void menuCamera_setEyeFollowsSlot(s32 arg);
 void menuCamera_setFollowSlot(s32 arg);
 void menuCamera_setSpringPreset(s32 arg);
 void menuCamera_setPreset(u8 value);
-void fn_2_42490(void);
+void challenge_listNewStarItems(void);
 void fn_2_72054(s32 index, u8 state);
 s32 playMenuSound(s32 arg);
-void fn_2_44504(void);
-void fn_2_45354(void);
-void fn_2_450E4(void);
+void challenge_buildEndingTeamLists(void);
+void challenge_listNewSuperstars(void);
+void challenge_applyNewSuperstars(void);
 int challenge_countRecruitedCharacters(void);
 int challenge_isCharRecruited(int charID);
 void playStream(u8 streamId);
-void fn_2_42638(void);
-void fn_2_45E48(void);
-void fn_2_432EC(void);
-void fn_2_43E8C(void);
-void fn_2_44014(void);
+void challenge_backupOwnedItems(void);
+void challenge_backupStarMissions(void);
+void challenge_showMissionsByStarCount(void);
+void challenge_checkShopPurchaseMissions(void);
+void challenge_checkStarItemMissions(void);
 void menuMessage_start(s32 arg);
 void menuMessage_setScript(s16 arg0, s16 arg1);
 void challenge_addStatCounter(s32 delta);
 void menuList_moveCursor(s16 *a, s16 *b, s16 c, s32 d, s32 e);
 void fn_2_3F66C(void);
-void fn_2_38538(void);
+void menuMessage_closeWindowsTask(void);
 void sndFXStartEx(s32 fid, u8 vol, u8 pan, u8 studio);
 
 #define WORK ((u8 *)menuWork + 0x190000)
@@ -123,7 +123,7 @@ static inline u16 repeatButtonsOfCurrent(void) {
     return g_PadInput[(s8)WORK[MENU_WORK_ACTIVE_PORT]].rep;
 }
 
-void fn_2_3DF28(void) {
+void challenge_waitForAOrBTask(void) {
     TextItem *item = (TextItem *)currentDrawingItem;
     s8 phase = item->phase;
 
@@ -153,7 +153,7 @@ void fn_2_3DF28(void) {
     finishWorkFlagTail(item);
 }
 
-void fn_2_3DDC4(void) {
+void challenge_showFirstClearNoticeTask(void) {
     TextItem *item = (TextItem *)currentDrawingItem;
     s8 phase = item->phase;
 
@@ -186,7 +186,7 @@ void fn_2_3DDC4(void) {
     finishWorkFlagTail(item);
 }
 
-void fn_2_3DC60(void) {
+void challenge_showHardestClearNoticeTask(void) {
     TextItem *item = (TextItem *)currentDrawingItem;
     s8 phase = item->phase;
 
@@ -219,7 +219,7 @@ void fn_2_3DC60(void) {
     finishWorkFlagTail(item);
 }
 
-void fn_2_3DAB8(void) {
+void challenge_showCaptainUnlockedTask(void) {
     TextItem *item = (TextItem *)currentDrawingItem;
     u8 *settings = (u8 *)&g_d_GameSettings;
     s8 phase = item->phase;
@@ -261,13 +261,13 @@ void fn_2_3DAB8(void) {
     finishWorkFlagTail(item);
 }
 
-void fn_2_3D878(void) {
+void challenge_showEndingTeamTask(void) {
     TextItem *item = (TextItem *)currentDrawingItem;
     s8 phase = item->phase;
 
     switch (phase) {
     case 0:
-        fn_2_44504();
+        challenge_buildEndingTeamLists();
         FLAGS[0x2650] = 1;
         item->timer = 0x12C;
         item->phase = 1;
@@ -322,13 +322,13 @@ void fn_2_3D878(void) {
     finishWorkFlagTail(item);
 }
 
-void fn_2_3D5C4(void) {
+void challenge_showNewSuperstarsTask(void) {
     TextItem *item = (TextItem *)currentDrawingItem;
     s8 phase = item->phase;
 
     switch (phase) {
     case 0:
-        fn_2_45354();
+        challenge_listNewSuperstars();
         WORK[0x7867] = 0;
         item->timer = 1;
         if (WORK_S8(0x7866) == 0) {
@@ -378,7 +378,7 @@ void fn_2_3D5C4(void) {
         }
         break;
     case 6:
-        fn_2_450E4();
+        challenge_applyNewSuperstars();
         ((TextItem *)currentDrawingItem)->parent->state = 1;
         removeCurrentDrawingItem();
         item->phase = 0;
@@ -388,14 +388,14 @@ void fn_2_3D5C4(void) {
     finishWorkFlagTail(item);
 }
 
-void fn_2_3CD34(void) {
+void challengeShop_task(void) {
     TextItem *item = (TextItem *)currentDrawingItem;
 
     switch (item->phase) {
     case 0:
-        fn_2_42638();
-        fn_2_45E48();
-        fn_2_3C7DC();
+        challenge_backupOwnedItems();
+        challenge_backupStarMissions();
+        challengeShop_updateSlots();
         menuWork->selected = CHALLENGE_SHOP_ITEM_NICE_BAT;
         menuWork->scrollOffset = 0;
         menuWork->cursorRow = 0;
@@ -468,7 +468,7 @@ void fn_2_3CD34(void) {
                 challengeState[0x444B] = menuWork->selected;
             }
             (challengeState + menuWork->selected)[0x43C2] = 1;
-            fn_2_3C7DC();
+            challengeShop_updateSlots();
             if (menuWork->selected == CHALLENGE_SHOP_ITEM_SECRET_MAP) {
                 WORK[0x789E] = 1;
             }
@@ -511,9 +511,9 @@ void fn_2_3CD34(void) {
         }
         break;
     case 9:
-        fn_2_44014();
-        fn_2_43E8C();
-        fn_2_432EC();
+        challenge_checkStarItemMissions();
+        challenge_checkShopPurchaseMissions();
+        challenge_showMissionsByStarCount();
         menuMessage_start(0x26B);
         item->state = 0;
         item->phase = 0xA;
@@ -530,7 +530,7 @@ void fn_2_3CD34(void) {
             FLAGS[0x2842] = 1;
             FLAGS[0x2871] = 1;
             FLAGS[0x2872] = 1;
-            node = (TextItem *)insertSceneTask(fn_2_38538, 2);
+            node = (TextItem *)insertSceneTask(menuMessage_closeWindowsTask, 2);
             node->phase = 0;
             item->state = 0;
             item->phase = 0xB;
@@ -538,7 +538,7 @@ void fn_2_3CD34(void) {
         break;
     case 11:
         if (item->state == 1) {
-            TextItem *node = (TextItem *)insertSceneTask(fn_2_3C53C, 2);
+            TextItem *node = (TextItem *)insertSceneTask(challengeShop_showNewStarItemsTask, 2);
 
             node->phase = 0;
             item->state = 0;
@@ -557,7 +557,7 @@ void fn_2_3CD34(void) {
     finishWorkFlagTail(item);
 }
 
-void fn_2_3C7DC(void) {
+void challengeShop_updateSlots(void) {
     s32 i;
 
     for (i = 0; i < CHALLENGE_SHOP_ITEM_COUNT; i++) {
@@ -623,14 +623,14 @@ void fn_2_3C7DC(void) {
     }
 }
 
-void fn_2_3C53C(void) {
+void challengeShop_showNewStarItemsTask(void) {
     TextItem *item = (TextItem *)currentDrawingItem;
     s8 phase = item->phase;
 
     switch (phase) {
     case 0:
         WORK[0x78F0] = 0;
-        fn_2_42490();
+        challenge_listNewStarItems();
         if (WORK_S8(0x78EF) > 0) {
             item->timer = 1;
             item->phase = 1;
@@ -692,7 +692,7 @@ void fn_2_3C53C(void) {
     finishWorkFlagTail(item);
 }
 
-void fn_2_3C3EC(void) {
+void challenge_meetMinigameOpponentTask(void) {
     TextItem *item = (TextItem *)currentDrawingItem;
     s8 phase = item->phase;
 
@@ -731,7 +731,7 @@ void fn_2_3C3EC(void) {
     finishWorkFlagTail(item);
 }
 
-void fn_2_3C168(void) {
+void challenge_panToNextAreaTask(void) {
     TextItem *item = (TextItem *)currentDrawingItem;
     s8 phase = item->phase;
 
@@ -779,7 +779,7 @@ void fn_2_3C168(void) {
     finishWorkFlagTail(item);
 }
 
-void fn_2_3C03C(void) {
+void challenge_panToPlayerTask(void) {
     TextItem *item = (TextItem *)currentDrawingItem;
     s8 phase = item->phase;
 

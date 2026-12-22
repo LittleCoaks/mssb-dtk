@@ -56,7 +56,7 @@ u8 lbl_2_data_2ECBC[0x28] = {
     7, 6, 8, 5, 3, 3, 5, 7, 4, 6,
 };
 
-static UIRecordDescriptor lbl_2_data_2ECE4[70] = {
+static UIRecordDescriptor saveSelectFileRecords[70] = {
     { 0, 14, { 0 }, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 8, { 0 }, 1, 0 },
     { 0, 15, { 0 }, 0xFFFFFFFF, 1, 19, 0, 8, { 0 }, 1, 2 },
     { 0, 15, { 0 }, 0xFFFFFFFF, 1, 19, 0, 8, { 0 }, 1, 1 },
@@ -129,7 +129,7 @@ static UIRecordDescriptor lbl_2_data_2ECE4[70] = {
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
 
-static UIRecordDescriptor lbl_2_data_2F5A4[9] = {
+static UIRecordDescriptor saveSelectMenuRecords5[9] = {
     { 0, 209, { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 216, { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 192, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
@@ -141,7 +141,7 @@ static UIRecordDescriptor lbl_2_data_2F5A4[9] = {
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
 
-static UIRecordDescriptor lbl_2_data_2F6C4[8] = {
+static UIRecordDescriptor saveSelectMenuRecords4[8] = {
     { 0, 209, { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 215, { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 192, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
@@ -152,7 +152,7 @@ static UIRecordDescriptor lbl_2_data_2F6C4[8] = {
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
 
-static UIRecordDescriptor lbl_2_data_2F7C4[6] = {
+static UIRecordDescriptor saveSelectMenuRecords2[6] = {
     { 0, 209, { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 214, { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 191, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
@@ -170,7 +170,7 @@ MatchFileDescriptor ChallengeMapSceneFiles[2] = {
     { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
 };
 
-E(u8, CHAR_ID) lbl_2_data_2F964[6] = {
+E(u8, CHAR_ID) saveSelectCaptainCharIDs[6] = {
     CHAR_ID_MARIO, CHAR_ID_PEACH, CHAR_ID_WARIO, CHAR_ID_DK, CHAR_ID_YOSHI, CHAR_ID_BOWSER
 };
 
@@ -224,20 +224,20 @@ void fn_2_8AC84(s32 slot, s32 flag) {
 
 // .text:0x0008ABFC size:0x88 mapped:0x806C9C90
 static inline void setupScene(DrawingSceneStruct *node) {
-    addGraphicsElementToScene(node, lbl_2_data_2ECE4);
-    fn_2_8A008(node);
+    addGraphicsElementToScene(node, saveSelectFileRecords);
+    saveSelect_setFileRecords(node);
 }
 
-void fn_2_8ABFC(void) {
+void saveSelect_initFileScene(void) {
     setupScene(currentDrawingItem);
     if (*(u8 *)((u8 *)&Static_Stats_Tables + 0x4756) == 1) {
         *(s32 *)(menuCursors + 0x50) = superstarUnlocked[0xF6];
     }
-    currentDrawingItem->func = fn_2_8A824;
+    currentDrawingItem->func = saveSelect_updateFileScene;
 }
 
 // .text:0x0008A824 size:0x3D8 mapped:0x806C98B8
-void fn_2_8A824(void) {
+void saveSelect_updateFileScene(void) {
     DrawingSceneStruct *node = currentDrawingItem;
     s32 done;
     s32 total;
@@ -245,29 +245,29 @@ void fn_2_8A824(void) {
 
     switch (lbl_2_bss_33FBCC[0x17]) {
     case 0x49:
-        fn_2_89038(node);
+        saveSelect_animateOpen(node);
         break;
     case 0x4A:
-        fn_2_88D90(node);
+        saveSelect_animateClose(node);
         break;
     case 0x4B:
-        fn_2_887F8(node);
+        saveSelect_animateSaved(node);
         break;
     case 0x4C:
-        fn_2_883C8(node);
+        saveSelect_animateCursor(node);
         break;
     case 0x4D:
-        fn_2_88250(node);
+        saveSelect_animateCopyStart(node);
         break;
     case 0x4E:
-        fn_2_87FB0(node);
+        saveSelect_animateCopyCancel(node);
         break;
     case 0x4F:
-        fn_2_87998(node);
+        saveSelect_animateCopied(node);
         break;
     case 0x50:
         if (isEqual(lbl_2_bss_33FBCC[0x18], 0)) {
-            fn_2_8A008(node);
+            saveSelect_setFileRecords(node);
             lbl_2_bss_33FBCC[0x18] = 1;
             lbl_2_bss_33FBCC[0x19] = 1;
         }
@@ -312,7 +312,7 @@ void fn_2_8A824(void) {
 }
 
 // .text:0x0008A008 size:0x81C mapped:0x806C909C
-void fn_2_8A008(DrawingSceneStruct *node) {
+void saveSelect_setFileRecords(DrawingSceneStruct *node) {
     s32 unused[3];
     s32 i;
     s32 k;
@@ -345,7 +345,7 @@ void fn_2_8A008(DrawingSceneStruct *node) {
                 sceneRecord(node, 15, i * 3)->flags |= UI_FLAG_VISIBLE;
                 sceneRecord(node, 16, i * 3)->flags |= UI_FLAG_VISIBLE;
                 for (k = 0; k < 6; k++) {
-                    if (lbl_2_data_2F964[k] == lbl_80354768.files[i].captainCharID) {
+                    if (saveSelectCaptainCharIDs[k] == lbl_80354768.files[i].captainCharID) {
                         captainPortrait = k;
                     }
                 }
@@ -397,29 +397,29 @@ void fn_2_8A008(DrawingSceneStruct *node) {
 }
 
 // .text:0x00089F70 size:0x98 mapped:0x806C9004
-void fn_2_89F70(void) {
+void saveSelect_initFileMenuScene(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
     UIRecordDescriptor *desc;
 
     switch (lbl_2_bss_33FBCC[5]) {
     case 0:
-        desc = lbl_2_data_2F7C4;
+        desc = saveSelectMenuRecords2;
         break;
     case 1:
     case 2:
-        desc = lbl_2_data_2F6C4;
+        desc = saveSelectMenuRecords4;
         break;
     case 3:
-        desc = lbl_2_data_2F5A4;
+        desc = saveSelectMenuRecords5;
         break;
     }
     addGraphicsElementToScene(cur, desc);
     lbl_2_bss_33FBCC[0xE] = 0;
-    currentDrawingItem->func = fn_2_8975C;
+    currentDrawingItem->func = saveSelect_updateFileMenuScene;
 }
 
 // .text:0x0008975C size:0x814 mapped:0x806C87F0
-void fn_2_8975C(void) {
+void saveSelect_updateFileMenuScene(void) {
     DrawingSceneStruct *node = currentDrawingItem;
     s32 n;
     s32 i;
@@ -520,8 +520,8 @@ void fn_2_8975C(void) {
     case 0x53:
 
         if (lbl_2_bss_33FBCC[0x20] == 0) {
-            ret1 = fn_2_895F8(FALSE);
-            ret2 = fn_2_895F8(TRUE);
+            ret1 = saveSelect_getOptionRow(FALSE);
+            ret2 = saveSelect_getOptionRow(TRUE);
             sceneRecord(node, 3, ret1)->frame = 0x80000;
             sceneRecord(node, 3, ret1)->playMode = UI_PLAY_STOP;
             sceneRecord(node, 3, ret2)->frame = 0x30000;
@@ -530,8 +530,8 @@ void fn_2_8975C(void) {
             lbl_2_bss_33FBCC[0x21] = 1;
         }
         if (lbl_2_bss_33FBCC[0x21] != 0) {
-            fn_2_895F8(FALSE);
-            fn_2_895F8(TRUE);
+            saveSelect_getOptionRow(FALSE);
+            saveSelect_getOptionRow(TRUE);
             lbl_2_bss_33FBCC[0x20] = 0;
             lbl_2_bss_33FBCC[0x21] = 0;
             lbl_2_bss_33FBCC[0x22] = 0;
@@ -547,7 +547,7 @@ void fn_2_8975C(void) {
 }
 
 // .text:0x000895F8 size:0x164 mapped:0x806C868C
-s32 fn_2_895F8(u8 useSaved) {
+s32 saveSelect_getOptionRow(u8 useSaved) {
     s32 result;
     s32 v = *(s32 *)(menuCursors + 0x54);
     s32 saved = *(s32 *)(lbl_2_bss_33FBCC + 0x1C);
@@ -621,7 +621,7 @@ s32 fn_2_895F8(u8 useSaved) {
 }
 
 // .text:0x00089038 size:0x5C0 mapped:0x806C80CC
-void fn_2_89038(DrawingSceneStruct *node) {
+void saveSelect_animateOpen(DrawingSceneStruct *node) {
     s8 digits[3];
     s32 i;
     s32 j;
@@ -711,7 +711,7 @@ void fn_2_89038(DrawingSceneStruct *node) {
 }
 
 // .text:0x00088D90 size:0x2A8 mapped:0x806C7E24
-void fn_2_88D90(DrawingSceneStruct *node) {
+void saveSelect_animateClose(DrawingSceneStruct *node) {
     s32 i;
     BOOL done;
 
@@ -757,7 +757,7 @@ void fn_2_88D90(DrawingSceneStruct *node) {
 }
 
 // .text:0x000887F8 size:0x598 mapped:0x806C788C
-void fn_2_887F8(DrawingSceneStruct *node) {
+void saveSelect_animateSaved(DrawingSceneStruct *node) {
     s32 digits[3];
     s32 i;
     s32 j;
@@ -766,7 +766,7 @@ void fn_2_887F8(DrawingSceneStruct *node) {
     s32 value;
 
     if (isEqual(lbl_2_bss_33FBCC[0x18], 0)) {
-        fn_2_8A008(node);
+        saveSelect_setFileRecords(node);
         for (i = 0; i < 3; i++) {
             if (lbl_80354768.occupied[i] != 0) {
                 if (*(s32 *)(menuCursors + 0x50) == i) {
@@ -841,7 +841,7 @@ void fn_2_887F8(DrawingSceneStruct *node) {
 }
 
 // .text:0x000883C8 size:0x430 mapped:0x806C745C
-void fn_2_883C8(DrawingSceneStruct *node) {
+void saveSelect_animateCursor(DrawingSceneStruct *node) {
     s32 i;
     s32 count;
     s32 total;
@@ -911,7 +911,7 @@ void fn_2_883C8(DrawingSceneStruct *node) {
 
 // .text:0x00088250 size:0x178 mapped:0x806C72E4
 
-void fn_2_88250(DrawingSceneStruct *node) {
+void saveSelect_animateCopyStart(DrawingSceneStruct *node) {
     if (isEqual(lbl_2_bss_33FBCC[0x18], 0)) {
         sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0xF])->elementIndex = 0x14;
         sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0xF])->flags |= UI_FLAG_VISIBLE;
@@ -932,13 +932,13 @@ void fn_2_88250(DrawingSceneStruct *node) {
 }
 
 // .text:0x00087FB0 size:0x2A0 mapped:0x806C7044
-void fn_2_87FB0(DrawingSceneStruct *node) {
+void saveSelect_animateCopyCancel(DrawingSceneStruct *node) {
     s32 i;
     s32 count;
     s32 total;
 
     if (isEqual(lbl_2_bss_33FBCC[0x18], 0)) {
-        fn_2_8A008(node);
+        saveSelect_setFileRecords(node);
         sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0x10])->elementIndex = 0x12;
         sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0x10])->frame = 0;
         sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0x10])->playMode = UI_PLAY_FORWARD;
@@ -978,7 +978,7 @@ void fn_2_87FB0(DrawingSceneStruct *node) {
 }
 
 // .text:0x00087998 size:0x618 mapped:0x806C6A2C
-void fn_2_87998(DrawingSceneStruct *node) {
+void saveSelect_animateCopied(DrawingSceneStruct *node) {
     u8 digits[3];
     s32 done;
     s32 total;
@@ -987,7 +987,7 @@ void fn_2_87998(DrawingSceneStruct *node) {
     s32 value;
 
     if (isEqual(lbl_2_bss_33FBCC[0x18], 0)) {
-        fn_2_8A008(node);
+        saveSelect_setFileRecords(node);
         for (i = 0; i < 3; i++) {
             if (lbl_80354768.occupied[i] != 0) {
                 if (*(s32 *)(menuCursors + 0x50) == i) {
