@@ -25,31 +25,28 @@
 extern s32 s32DataId;
 extern s32 s32ProgId;
 
-// The loader node's view of the DrawingSceneStruct it runs on.
-typedef struct {
-    /* 0x00 */ u8 _00[0x10];
-    /* 0x10 */ s16 loaderFinished;
-    /* 0x12 */ u8 _12[0x14 - 0x12];
-    /* 0x14 */ OSModuleHeader* module;
-    /* 0x18 */ u16 loaderState;
-    /* 0x1A */ u8 _1A[0x1C - 0x1A];
-    /* 0x1C */ u32 moduleSize;
-} LoaderNode;
-
 void registerBaseSceneTasks(void);
 void initFontTextureBanks(void);
-void relocateTextBank(void* arg0);
+void relocateTextBank(void* bank);
 void initSceneTransition(void);
 void pushCommonSoundGroup(void);
-void startAudioFileLoaderTask(s32 arg0, void (*arg1)(void));
+void startAudioFileLoaderTask(u8 fileIndex, void* pushGroups);
 void resetFileLoadQueue(void);
 void initAramCharacterFileCache(void);
-void setProgressiveMode(u32 arg0);
-void setProgressiveModeFlag(s32 arg0);
-s32 jukeboxTryCmd(s32 arg0);
-void jukeboxGetCurrent(void);
-void jukeboxRemoveTrack(void);
+void setProgressiveMode(u32 on);
+void setProgressiveModeFlag(s32 on);
+s32 jukeboxTryCmd(s32 cmd);
+struct JukeboxTrack* jukeboxGetCurrent(void);
+s32 jukeboxRemoveTrack(struct JukeboxTrack* track);
 
+/* OSGetResetCode sets the top bit when the game itself reset the console. */
+#define OS_RESET_CODE_FROM_GAME 0x80000000
+
+#define REL_FILE_MENU 0
+#define REL_FILE_GAME 1
+#define FILE_SIZE_MASK 0x0FFFFFFF // the top bits hold the compression type
+
+/* The RELs, in aaaa.dat. The third, debug.rel, is never loaded here. */
 static MatchFileDescriptor relFileTable[3] = {
     { 0x0000040B, 0x401027E4, 0x00000800, 0x0005A818 },
     { 0x0000040B, 0x402220F8, 0x0005B800, 0x000F4450 },
@@ -132,69 +129,69 @@ FileEntry zzzzDatFileDescriptor = {(char*)zzzzDatPath};
 
 void handleLoadingProcess(void) {
     BOOL result;
-    LoaderNode* node;
+    RelLoaderNode* node;
     OSModuleHeader* module;
     MatchFileDescriptor* entry;
 
     g_System.unk26 = 0;
-    node = (LoaderNode*)currentDrawingItem;
+    node = (RelLoaderNode*)currentDrawingItem;
     g_System.unk25 = 0;
 
     switch (node->loaderState) {
-    case 0:
+    case REL_LOADER_START:
         g_d_GameSettings._06 = 0;
         setMemoryStackRange((int)g_System.heapLo, (int)g_System.heapHi);
         soundOrMusicRelated();
         g_DiskLoader.entryNum = s32DataId;
         screenTextArray.unk780 = ARAMTransfer(&textFileTable[0], 0, 0, 0);
-        node->loaderState = 1;
+        node->loaderState = REL_LOADER_BUTTON_ICONS;
         break;
-    case 1:
+    case REL_LOADER_BUTTON_ICONS:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             screenTextArray.unk794 = ARAMTransfer(&textFileTable[2], 0, 1, 0);
-            node->loaderState = 2;
+            node->loaderState = REL_LOADER_TEXT_BANK;
         }
         break;
-    case 2:
+    case REL_LOADER_TEXT_BANK:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             initFontTextureBanks();
             screenTextArray.textBanks[TEXT_BANK_MENUS] = ARAMTransfer(&textFileTable[1], 0, 1, 0);
-            node->loaderState = 3;
+            node->loaderState = REL_LOADER_INIT_TEXT;
         }
         break;
-    case 3:
+    case REL_LOADER_INIT_TEXT:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_MENUS]);
             initTextRendering();
-            node->loaderState = 4;
+            node->loaderState = REL_LOADER_WAIT_TEXT;
         }
         break;
-    case 4:
+    case REL_LOADER_WAIT_TEXT:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            node->loaderState = 5;
+            node->loaderState = REL_LOADER_PORTRAITS;
         }
         break;
-    case 5:
+    case REL_LOADER_PORTRAITS:
         result = diskReadRelated(&loaderFileTable[37], 0);
         if (result) {
             setDrawingListHeadFunctions(initSceneTransition);
-            node->loaderState = 6;
+            node->loaderState = REL_LOADER_GLYPHS;
         }
         break;
-    case 6:
+    case REL_LOADER_GLYPHS:
         result = diskReadRelated(&loaderFileTable[15], 1);
         if (result) {
             startAudioFileLoaderTask(0, pushCommonSoundGroup);
-            node->loaderFinished = 0;
-            node->loaderState = 7;
+            node->childResult = 0;
+            node->loaderState = REL_LOADER_RESIDENT_DONE;
         }
         break;
-    case 7:
-        if (node->loaderFinished == 0) {
+    case REL_LOADER_RESIDENT_DONE:
+        if (node->childResult == 0) {
             break;
         }
         g_System.heapLo = (u32)g_MemoryStack.lo;
-        if ((g_System.resetCode & 1) != 0 && (g_System.resetCode & 0x80000000) != 0) {
+        if ((g_System.resetCode & 1) != 0 && (g_System.resetCode & OS_RESET_CODE_FROM_GAME) != 0) {
             setProgressiveMode((g_System.resetCode >> 1) & 1);
             result = FALSE;
         } else if (VIGetDTVStatus() == 0) {
@@ -212,7 +209,7 @@ void handleLoadingProcess(void) {
         } else {
             g_System.menuEntry = MENU_ENTRY_BOOT;
         }
-        if ((g_System.resetCode & 1) != 0 && (g_System.resetCode & 0x80000000) != 0) {
+        if ((g_System.resetCode & 1) != 0 && (g_System.resetCode & OS_RESET_CODE_FROM_GAME) != 0) {
             g_System.bootEntry = BOOT_ENTRY_RESET;
         } else {
             g_System.bootEntry = BOOT_ENTRY_COLD;
@@ -222,16 +219,16 @@ void handleLoadingProcess(void) {
         initAramCharacterFileCache();
         registerBaseSceneTasks();
         /* fall through */
-    case 8:
+    case REL_LOADER_LOAD_MENU:
         g_d_GameSettings._06 = 1;
         setMemoryStackLo((void*)g_System.heapLo);
         g_DiskLoader.entryNum = s32ProgId;
-        node->module = (OSModuleHeader*)ARAMTransfer(&relFileTable[0], 0, 0, 0);
-        node->moduleSize = relFileTable[0]._4 & 0x0FFFFFFF;
+        node->module = (OSModuleHeader*)ARAMTransfer(&relFileTable[REL_FILE_MENU], 0, 0, 0);
+        node->moduleSize = relFileTable[REL_FILE_MENU]._4 & FILE_SIZE_MASK;
         OSReport("Load dll. (%d) at %x\n", 0, node->module);
-        node->loaderState = 9;
+        node->loaderState = REL_LOADER_LINK_MENU;
         break;
-    case 9:
+    case REL_LOADER_LINK_MENU:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             module = node->module;
             g_DiskLoader.entryNum = s32DataId;
@@ -239,38 +236,38 @@ void handleLoadingProcess(void) {
             ICInvalidateRange(node->module, node->moduleSize);
             g_System.heapLoAfterRel = (u32)g_MemoryStack.lo;
             ((void (*)(void))module->prolog)();
-            node->loaderFinished = 0;
+            node->childResult = 0;
             OSReport("Call first function of the current dll.\n");
-            node->loaderState = 10;
+            node->loaderState = REL_LOADER_RUN_MENU;
         }
         break;
-    case 10:
-        if (node->loaderFinished != 0) {
+    case REL_LOADER_RUN_MENU:
+        if (node->childResult != 0) {
             maybeLoadsGameSoundFiles();
             resetAllDrawingStructs();
             registerBaseSceneTasks();
             module = node->module;
             ((void (*)(void))module->epilog)();
             OSUnlink(&module->info);
-            switch (node->loaderFinished) {
+            switch (node->childResult) {
             case 1:
-                node->loaderState = 11;
+                node->loaderState = REL_LOADER_LOAD_GAME;
                 break;
             }
         }
         break;
-    case 11:
+    case REL_LOADER_LOAD_GAME:
         g_d_GameSettings._06 = 2;
         setMemoryStackLo((void*)g_System.heapLo);
         g_DiskLoader.entryNum = s32ProgId;
-        entry = &relFileTable[1];
+        entry = &relFileTable[REL_FILE_GAME];
         node->module = (OSModuleHeader*)ARAMTransfer(entry, 0, 0, 0);
-        node->moduleSize = entry->_4 & 0x0FFFFFFF;
+        node->moduleSize = entry->_4 & FILE_SIZE_MASK;
         OSReport("Load dll. (%d) at %x\n", 1, node->module);
-        node->loaderState = 12;
+        node->loaderState = REL_LOADER_LINK_GAME;
         g_System.matchExitCode = 0;
         break;
-    case 12:
+    case REL_LOADER_LINK_GAME:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             module = node->module;
             g_DiskLoader.entryNum = s32DataId;
@@ -278,29 +275,28 @@ void handleLoadingProcess(void) {
             ICInvalidateRange(node->module, node->moduleSize);
             g_System.heapLoAfterRel = (u32)g_MemoryStack.lo;
             ((void (*)(void))module->prolog)();
-            node->loaderFinished = 0;
+            node->childResult = 0;
             OSReport("Call first function of the current dll.\n");
-            node->loaderState = 13;
+            node->loaderState = REL_LOADER_GAME_ENDING;
         }
         break;
-    case 13:
+    case REL_LOADER_GAME_ENDING:
         if (g_System.matchExitCode != 0) {
             DrawShadows(0);
             sndSilence();
         }
-        node->loaderState = 14;
+        node->loaderState = REL_LOADER_RUN_GAME;
         /* fall through */
-    case 14:
+    case REL_LOADER_RUN_GAME:
         if (g_System.matchExitCode != 0 && jukeboxTryCmd(3)) {
-            jukeboxGetCurrent();
-            jukeboxRemoveTrack();
+            jukeboxRemoveTrack(jukeboxGetCurrent());
             maybeLoadsGameSoundFiles();
             resetAllDrawingStructs();
             registerBaseSceneTasks();
             module = node->module;
             ((void (*)(void))module->epilog)();
             OSUnlink(&module->info);
-            node->loaderState = 8;
+            node->loaderState = REL_LOADER_LOAD_MENU;
             g_d_GameSettings.miniGameStadiumIndicator = 0;
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO) {
                 g_System.menuEntry = MENU_ENTRY_AFTER_DEMO;
