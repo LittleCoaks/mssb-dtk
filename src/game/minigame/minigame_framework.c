@@ -1905,6 +1905,9 @@ void minigames_loadCharStats(int slot, int charID) {
     }
 }
 
+// Returned by minigameFindDuplicate when no used[] entry matches.
+#define MINIGAME_DUPLICATE_NONE MINIGAME_PLAYER_COUNT
+
 static inline int minigameFindDuplicate(int* entry, int* used) {
     int k;
     int candidate;
@@ -1927,7 +1930,7 @@ static inline int minigameNextOpponent(int* pool, int* cursor, int* used) {
     cur = pool + j;
     while (j < MINIGAME_OPPONENT_POOL_SIZE) {
         k = minigameFindDuplicate(cur, used);
-        if (k >= MINIGAME_PLAYER_COUNT) {
+        if (k >= MINIGAME_DUPLICATE_NONE) {
             break;
         }
         (*cursor)++;

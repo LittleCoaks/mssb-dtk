@@ -25,6 +25,8 @@ typedef enum _MINIGAME_MENU_TYPE {
     TOY_FIELD_MENU_POST = 18
 } MINIGAME_MENU_TYPE;
 
+// Rounds in a grand prix. grandPrixRound counts the rounds started, so grandPrixRound >= this
+// means the last round is being played.
 #define GRAND_PRIX_ROUND_COUNT 6
 #define MINIGAME_SCORE_ROW_COUNT 5
 #define MINIGAME_CHAR_TAKEN (-3) // selectSlots[].charID: another slot has this character, pick again
