@@ -15,22 +15,22 @@ typedef struct CssSlot {
     /* 0x96 */ u8 _96[0xB4 - 0x96];
     /* 0xB4 */ s16 _B4;
     /* 0xB6 */ u8 _B6[0xC0 - 0xB6];
-    /* 0xC0 */ u8 _C0;
+    /* 0xC0 */ u8 enabled;
     /* 0xC1 */ u8 _C1[0xC3 - 0xC1];
     /* 0xC3 */ u8 state;        // dispatch index into mapActorStateFns
     /* 0xC4 */ u8 _C4[0xD4 - 0xC4];
     /* 0xD4 */ void (*handler)(struct CssSlot *slot);
 } CssSlot; // size 0xD8
 
-void fn_2_71EC4(CssSlot *slot);
-void fn_2_71EFC(CssSlot *slot);
-void fn_2_71F20(CssSlot *slot);
-void fn_2_71F60(void);
+void challengeMapActor_runModeHandler(CssSlot *slot);
+void challengeMapActor_disable(CssSlot *slot);
+void challengeMapActor_update(CssSlot *slot);
+void challengeMapActor_updateAllTask(void);
 void fn_2_72038(int index, s16 value);
-void fn_2_72054(int index, u8 state);
+void challengeMapActor_setState(int index, u8 state);
 void css_updateOverlay(void);
 void css_initOverlay(void);
 void css_startOverlayTask(void);
-void cssCheckSomethingAboutCharacters(void);
+void css_startMenuHeader(void);
 
 #endif // !__MENUS_CHARACTER_SELECT_CHARACTER_SELECT_OVERLAY_H_

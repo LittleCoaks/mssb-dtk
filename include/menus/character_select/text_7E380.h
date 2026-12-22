@@ -4,19 +4,19 @@
 #include "mssbTypes.h"
 #include "main/ui/File_0x80034e20.h"
 
-void cssUnready(MenuScene *scene, s32 channel);
-void fn_2_7E860(MenuScene *scene, s32 channel);
-void cssReady(MenuScene *scene, s32 channel);
-void fn_2_7EE7C(MenuScene *scene, s32 channel);
-void fn_2_7EF68(MenuScene *scene, s32 channel);
-void cssRemoveCharacter2(MenuScene *scene, s32 channel);
-void cssRemoveCharacter1(MenuScene *scene, s32 channel);
-void fn_2_7F714(MenuScene *scene, s32 channel);
-void cssSelectCharacter(MenuScene *scene, s32 channel);
-void fn_2_7FAFC(MenuScene *scene, s32 channel);
-void captainSelectUnloadCSSLoadRelated(MenuScene *scene, s32 channel);
-void fn_2_802EC(MenuScene *scene);
-void fn_2_80500(MenuScene *scene, s32 channel);
-void fn_2_805DC(MenuScene *scene, s32 channel);
+void css_startUnreadyAnim(MenuScene *scene, s32 channel);
+void css_endReadyAnim(MenuScene *scene, s32 channel);
+void css_startReadyAnim(MenuScene *scene, s32 channel);
+void css_toggleGridCursor(MenuScene *scene, s32 channel);
+void css_showLineupCursor(MenuScene *scene, s32 channel);
+void css_endRemoveCharacterAnim(MenuScene *scene, s32 channel);
+void css_startRemoveCharacterAnim(MenuScene *scene, s32 channel);
+void css_endSelectCharacterAnim(MenuScene *scene, s32 channel);
+void css_startSelectCharacterAnim(MenuScene *scene, s32 channel);
+void captainSelect_updateReturnAnim(MenuScene *scene, s32 channel);
+void captainSelect_updateLeaveAnim(MenuScene *scene, s32 channel);
+void captainSelect_updateChooseCpuAnim(MenuScene *scene);
+void captainSelect_updateCancelP1LockedAnim(MenuScene *scene, s32 channel);
+void captainSelect_updateCancelAnim(MenuScene *scene, s32 channel);
 
 #endif // !__MENUS_CHARACTER_SELECT_TEXT_7E380_H_

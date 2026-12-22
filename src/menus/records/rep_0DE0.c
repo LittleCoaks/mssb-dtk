@@ -295,7 +295,7 @@ void recordsTrophy_drawScene(void) {
     PSMTXCopy(menuCamera.view, cam->view);
     addDrawCallback(0, &trophyDrawCallbacks[drawBufferIndex]);
     cam = getCameraByMode(0);
-    fn_2_190DC(hugeAnimStructPtr->actorTables[2], cam->view);
+    captainSelectLoad_applyActorAnims(hugeAnimStructPtr->actorTables[2], cam->view);
 }
 
 // .text:0x00086F40 size:0xAC mapped:0x806C5FD4

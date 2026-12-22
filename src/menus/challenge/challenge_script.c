@@ -23,7 +23,7 @@
 // Local prototypes and externs for symbols owned by other units.
 void challenge_showPostGameGrowthTask(void);
 void challengeMap_warpTask(void);
-void fn_2_72054(s32 index, u8 state);
+void challengeMapActor_setState(s32 index, u8 state);
 void playMenuSound(s32 arg);
 void relocateTextBank(void *bank);
 void challengeMap_clearActorShownFlags(void);
@@ -832,7 +832,7 @@ s32 challengeScript_step(void) {
         case CS_OP_07:
             menuWork->_19783D = 1;
             if (*(s16 *)(menuControlPtr + 0x30) == CHALLENGE_SCENE_BOWSERJR) {
-                fn_2_72054(0, 0xC);
+                challengeMapActor_setState(0, 0xC);
                 challengeState->targetNode = *(s16 *)&challengeState->_1607[0x16BE - 0x1607];
             } else {
                 mapActor_setResult(0, 1);
@@ -916,7 +916,7 @@ s32 challengeScript_step(void) {
             waitForScriptChild(item);
             break;
         case CS_OP_19:
-            fn_2_72054(1, 0xE);
+            challengeMapActor_setState(1, 0xE);
             advanceScript(1);
             continue;
         case CS_OP_20:
@@ -931,7 +931,7 @@ s32 challengeScript_step(void) {
             }
             break;
         case CS_OP_21:
-            fn_2_72054(0, 2);
+            challengeMapActor_setState(0, 2);
             advanceScript(1);
             continue;
         case CS_OP_22:
@@ -1093,20 +1093,20 @@ s32 challengeScript_step(void) {
             waitForScriptChild(item);
             break;
         case CS_OP_74:
-            fn_2_72054(0, 3);
+            challengeMapActor_setState(0, 3);
             advanceScript(1);
             continue;
         case CS_OP_75:
-            fn_2_72054(0, 3);
+            challengeMapActor_setState(0, 3);
             advanceScript(1);
             continue;
         case CS_OP_76:
-            fn_2_72054(0, 3);
-            fn_2_72054(challengeState->opponentCaptain, 7);
+            challengeMapActor_setState(0, 3);
+            challengeMapActor_setState(challengeState->opponentCaptain, 7);
             advanceScript(1);
             continue;
         case CS_OP_77:
-            fn_2_72054(0, 3);
+            challengeMapActor_setState(0, 3);
             advanceScript(1);
             continue;
         case CS_OP_START_MEET_OPPONENT:
@@ -1315,7 +1315,7 @@ void fn_2_408BC(void) {
     case 0:
         item->timer = 0x3C;
         menuWork->_19782C = 1;
-        fn_2_72054(1, 0xD);
+        challengeMapActor_setState(1, 0xD);
         playMenuSound(9);
         item->phase = 1;
         break;

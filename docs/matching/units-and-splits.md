@@ -50,7 +50,7 @@ seen: game/game/ball/ball_fielder_collision, debug/debug/rep_7920, debug/debug/m
 
 ### TU boundary unclear → read the data layout for boundaries
 A TU's `.data` starts with a debug-menu string table and ends with its jump tables, in function order. Jump tables at the end of `.data` mark boundaries that `.rodata` does not. Code on both sides of a unit with no rodata of its own was one TU.
-Each TU reads its own copy of the debug-menu table. A function that reads a field of one copy belongs to that copy's TU (fn_2_73994 reads `text_744C8`'s `0x2B3A4`). Between functions that read no data, the link cannot decide (`0x7265C` and `0x72814` both gave `4 files OK`). Use the screen's shape instead: per-state handlers, then the dispatcher, the init that loads the UI list, and the exit.
+Each TU reads its own copy of the debug-menu table. A function that reads a field of one copy belongs to that copy's TU (captainSelect_setCaptainIcons reads `text_744C8`'s `0x2B3A4`). Between functions that read no data, the link cannot decide (`0x7265C` and `0x72814` both gave `4 files OK`). Use the screen's shape instead: per-state handlers, then the dispatcher, the init that loads the UI list, and the exit.
 seen: menus, debug REL (debug_menu), menus character_select/character_select_overlay/text_72814/text_744C8
 
 ### Functions mid-unit look like their own file → test the string base and the data order before splitting
@@ -99,9 +99,9 @@ MWCC has no interprocedural register allocation. A merge changes same-TU inlinin
 seen: main/main/text/text
 
 ### Address-window split lands mid-TU → check sibling callees before naming or moving a unit
-`fn_2_112F4` in the 0x110B0 window is a sibling of `text_initializeNewChannel`. The window cut in the menus REL spans more than one original TU.
+`setElementIndexOnLastFrame` in the 0x110B0 window is a sibling of `text_initializeNewChannel`. The window cut in the menus REL spans more than one original TU.
 seen: menus/menus/stadium_select/stadium_select
 
 ### Function moved between units drops → match the destination's extern types and data shapes
-A moved function compiles against the destination's declarations. `extern int mainMenuCursorShown` in text_744C8 (`s32` is `long`) changed MWCC's alias assumptions: the moved fn_2_73CBC fell from 100 to 97.12 and fn_2_73EFC to 99.46, and `s32` restored both. Reading a field of a `DebugMenuText` struct (`tbl.unk2A8[i]`) where the source used a standalone array dropped fn_2_72E54 to 79.32. A separate `static u8[12]` matched. Compare every extern and data object that the moved code touches.
+A moved function compiles against the destination's declarations. `extern int mainMenuCursorShown` in text_744C8 (`s32` is `long`) changed MWCC's alias assumptions: the moved fn_2_73CBC fell from 100 to 97.12 and fn_2_73EFC to 99.46, and `s32` restored both. Reading a field of a `DebugMenuText` struct (`tbl.unk2A8[i]`) where the source used a standalone array dropped captainSelect_startOverlayShowAnim to 79.32. A separate `static u8[12]` matched. Compare every extern and data object that the moved code touches.
 seen: menus captain_select/captain_select_overlay, menus text_744C8

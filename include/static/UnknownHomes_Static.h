@@ -358,7 +358,7 @@ extern StatsScreenScoresStruct StatsScreenScores;
 
 /* The original symbol table gave Static_Stats_Tables a size of 0x5240,
  * but its last 0x48 bytes (0x80353B98) are a separate global: the menus
- * REL's fn_2_B508 (src/menus/character_select/character_select.c) writes the identical field
+ * REL's css_clearCpuRoster (src/menus/character_select/character_select.c) writes the identical field
  * offsets (0x2a/0x2e/0x32/.../0x46) into both this object and the
  * unrelated lineUpInfoStruct just past it, which only produces the
  * target's distinct @ha/@l relocation if it is its own symbol. Split out
@@ -500,12 +500,12 @@ typedef enum _SCOUT_FLAG_MENU_STATE {
 } SCOUT_FLAG_MENU_STATE;
 
 /* Per-port process codes passed to updateCharacterSelectProcessCode and
- * dispatched on via gameSetUpStep[0x5D + i]: by cssActions (team_panels.c)
+ * dispatched on via gameSetUpStep[0x5D + i]: by css_updateTeamPanels (team_panels.c)
  * for captain select (gameSetUpStep[0] == 1) and character select
  * (gameSetUpStep[0] == 2), and by teamManagementGraphics_steadyState for
  * team management. The value space is shared by all of these screens (and
- * by other menus, e.g. stadium select and the main menu, whose codes are
- * left as literals). 0x0C (only toggles a slot highlight), 0x39
+ * by other menus, e.g. game settings and the options screen, whose codes
+ * are left as literals). 0x0C (only toggles a slot highlight), 0x39
  * (initTeamManagementScreen, 1P game not entered from screen 0xA) and 0x46
  * (unkCF70 dismissed) are also left as literals. */
 typedef enum _CHAR_SELECT_PROCESS {
@@ -524,14 +524,14 @@ typedef enum _CHAR_SELECT_PROCESS {
     /* 0x0B */ CHAR_SELECT_PROCESS_CSS_EXIT = 0x0B,                // backing out of the screen
     /* 0x0D */ CHAR_SELECT_PROCESS_CSS_TOGGLE_GRID = 0x0D,         // onto or off the character grid
     /* 0x0E */ CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE = 0x0E,
-    /* 0x0F */ CHAR_SELECT_PROCESS_CSS_SELECT_CHARACTER = 0x0F,    // cssSelectCharacter
+    /* 0x0F */ CHAR_SELECT_PROCESS_CSS_SELECT_CHARACTER = 0x0F,    // css_startSelectCharacterAnim
     /* 0x10 */ CHAR_SELECT_PROCESS_CSS_REMOVE_CHARACTER = 0x10,
-    /* 0x11 */ CHAR_SELECT_PROCESS_CSS_READY = 0x11,               // cssReady
-    /* 0x12 */ CHAR_SELECT_PROCESS_CSS_UNREADY = 0x12,             // cssUnready
+    /* 0x11 */ CHAR_SELECT_PROCESS_CSS_READY = 0x11,               // css_startReadyAnim
+    /* 0x12 */ CHAR_SELECT_PROCESS_CSS_UNREADY = 0x12,             // css_startUnreadyAnim
     /* 0x13 */ CHAR_SELECT_PROCESS_CSS_LEAVE = 0x13,               // both ports: leaving forward to the match
     /* 0x14 */ CHAR_SELECT_PROCESS_CSS_ROSTER_COMPLETE = 0x14,     // all 9 filled, cursor jumps to DONE
     /* 0x15 */ CHAR_SELECT_PROCESS_CSS_CURSOR_BACK_FROM_DONE = 0x15, // B on DONE/random: back into the lineup
-    /* 0x16 */ CHAR_SELECT_PROCESS_CSS_RANDOM_FILL = 0x16,         // randomTeamMemberSelection
+    /* 0x16 */ CHAR_SELECT_PROCESS_CSS_RANDOM_FILL = 0x16,         // css_startRandomFillAnim
     /* 0x17 */ CHAR_SELECT_PROCESS_CSS_CURSOR_TO_DONE = 0x17,      // css_setLineupCursorDone
     /* 0x18 */ CHAR_SELECT_PROCESS_CSS_CURSOR_DONE_RANDOM_SWITCH = 0x18, // cursor between DONE (9) and random (10)
     /* 0x19 */ CHAR_SELECT_PROCESS_CSS_CLEAR_ROSTER = 0x19,        // then cssRandomFillRoster
@@ -543,6 +543,13 @@ typedef enum _CHAR_SELECT_PROCESS {
     /* 0x1F */ CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CANCEL = 0x1F,
     /* 0x20 */ CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CURSOR_MOVE = 0x20,
     /* 0x21 */ CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CONFIRM = 0x21,
+    /* Stadium select */
+    /* 0x24 */ CHAR_SELECT_PROCESS_STADIUM_EXIT = 0x24,           // B back to the previous screen
+    /* 0x25 */ CHAR_SELECT_PROCESS_STADIUM_CONFIRM = 0x25,        // stadium chosen, on to the game settings
+    /* 0x26 */ CHAR_SELECT_PROCESS_STADIUM_RETURN = 0x26,         // back from the game settings
+    /* 0x27 */ CHAR_SELECT_PROCESS_STADIUM_ENTER = 0x27,
+    /* 0x28 */ CHAR_SELECT_PROCESS_STADIUM_CURSOR_MOVE = 0x28,
+    /* 0x31 */ CHAR_SELECT_PROCESS_STADIUM_LEAVE = 0x31,          // game settings confirmed
     /* Team management */
     /* 0x38 */ CHAR_SELECT_PROCESS_TM_LOAD = 0x38,             // initTeamManagementScreen
     /* 0x3A */ CHAR_SELECT_PROCESS_TM_RETURN_TO_CSS = 0x3A,    // B on the confirm row
@@ -557,6 +564,12 @@ typedef enum _CHAR_SELECT_PROCESS {
     /* 0x43 */ CHAR_SELECT_PROCESS_TM_EXIT = 0x43,
     /* 0x44 */ CHAR_SELECT_PROCESS_TM_CANCEL_SWAP = 0x44,
     /* 0x45 */ CHAR_SELECT_PROCESS_TM_SHOW_SCOUT_FLAGS = 0x45, // challenge, 1P: after both entry animations
+    /* Main menu (mainMenu_updateButtonScene) */
+    /* 0x54 */ CHAR_SELECT_PROCESS_MAIN_MENU_OPEN = 0x54,
+    /* 0x55 */ CHAR_SELECT_PROCESS_MAIN_MENU_NO_ANIM = 0x55,   // never sent
+    /* 0x56 */ CHAR_SELECT_PROCESS_MAIN_MENU_CURSOR_MOVE = 0x56,
+    /* 0x57 */ CHAR_SELECT_PROCESS_MAIN_MENU_IDLE = 0x57,      // the selected button loops
+    /* 0x58 */ CHAR_SELECT_PROCESS_MAIN_MENU_CONFIRM = 0x58,
 } CHAR_SELECT_PROCESS;
 
 /* One per-port step byte of gameSetUpStep's 14 x 6 step table
@@ -564,7 +577,7 @@ typedef enum _CHAR_SELECT_PROCESS {
  * clears every row). Each process starts its animation and locks the
  * cursor (START), waits for it (PLAYING), then unlocks the cursor (DONE).
  * Row 2 (gameSetUpStep[0xD + port]) is the captain-select and
- * character-select action step (cssActions and its handlers), row 9
+ * character-select action step (css_updateTeamPanels and its handlers), row 9
  * (gameSetUpStep[0x37 + port]) the team-management one (GameSetUpStep,
  * frontend/game_set_up_step.h). */
 typedef enum _SET_UP_STEP {

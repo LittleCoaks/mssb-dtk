@@ -2232,8 +2232,8 @@ void challengeDebug_editStarMissionsTask(void);
 
 extern MenuControl *menuControlPtr;
 void mapActors_reset(void);
-void fn_2_71F60(void);
-void fn_2_72054(s32 index, s32 state);
+void challengeMapActor_updateAllTask(void);
+void challengeMapActor_setState(s32 index, s32 state);
 int challenge_getStartNode(s32 index);
 void mapActor_placeAtNode(s32 idx, s32 which);
 void mapActor_placeAt(s32 idx, Vec *src);
@@ -7461,11 +7461,11 @@ void challengeBoard_setup(void) {
     Vec pos;
 
     mapActors_reset();
-    insertSceneTask(fn_2_71F60, 2);
+    insertSceneTask(challengeMapActor_updateAllTask, 2);
     if (SCENE_MODE == CHALLENGE_SCENE_MINIGAME) {
-        fn_2_72054(0, 8);
+        challengeMapActor_setState(0, 8);
     } else {
-        fn_2_72054(0, 4);
+        challengeMapActor_setState(0, 4);
     }
     mode = SCENE_MODE;
     if (mode == CHALLENGE_SCENE_NEW) {
@@ -7482,7 +7482,7 @@ void challengeBoard_setup(void) {
         }
     }
     if (SCENE_MODE == CHALLENGE_SCENE_BOWSERJR) {
-        fn_2_72054(1, 3);
+        challengeMapActor_setState(1, 3);
     } else if (SCENE_MODE == 8 || SCENE_MODE == 1) {
         if (challengeState->bowserJrOnMap == 1) {
             int v = mapActor_getNearestNode(1);
@@ -7490,11 +7490,11 @@ void challengeBoard_setup(void) {
             challengeState->bowserJrTargetNode = v;
             challengeState->bowserJrPreviousNode = v;
             mapActor_placeAtNode(1, (s16)v);
-            fn_2_72054(1, 6);
+            challengeMapActor_setState(1, 6);
             challengeState->bowserJrOnMap = 1;
         }
     } else if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
-        fn_2_72054(1, 0);
+        challengeMapActor_setState(1, 0);
     } else {
         int pick;
         s16 *table;
@@ -7509,7 +7509,7 @@ void challengeBoard_setup(void) {
             mapActor_placeAtNode(1, table[pick]);
             challengeState->bowserJrCurrentNode = table[pick];
         }
-        fn_2_72054(1, 6);
+        challengeMapActor_setState(1, 6);
         challengeState->bowserJrOnMap = 1;
     }
     menuWork->playerOnMap = 1;
@@ -7524,16 +7524,16 @@ void challengeBoard_setup(void) {
         }
         if (menuWork->opponentOnMap[i] == 1) {
             if (SCENE_MODE == CHALLENGE_SCENE_MINIGAME && challengeState->minigameOpponent == i) {
-                fn_2_72054(i + 2, 8);
+                challengeMapActor_setState(i + 2, 8);
                 if (challengeState->currentNode == challengeOpponentSideNodes[i]) {
                     mapActor_placeAtNode(i + 2, challengeMapOpponentNodes[i]);
                 }
             } else {
-                fn_2_72054(i + 2, 7);
+                challengeMapActor_setState(i + 2, 7);
                 mapActor_setPatrolStep(i + 2, 0);
             }
         } else {
-            fn_2_72054(i + 2, 0);
+            challengeMapActor_setState(i + 2, 0);
         }
     }
     for (i = 0; i < 6; i++) {
@@ -8168,7 +8168,7 @@ void challenge_boardMain(void) {
             challengeState->walkDirection = input;
             challengeState->previousNode = challengeState->currentNode;
             menuWork->_19783D = 0;
-            fn_2_72054(0, 2);
+            challengeMapActor_setState(0, 2);
             challenge_hideMapHud();
             SCENE_STATE = BOARD_WALKING;
             break;
@@ -8246,7 +8246,7 @@ void challenge_boardMain(void) {
     keepWalking:
         challengeState->previousNode = challengeState->currentNode;
         menuWork->_19783D = 0;
-        fn_2_72054(0, 2);
+        challengeMapActor_setState(0, 2);
         SCENE_STATE = BOARD_WALKING;
         break;
     case BOARD_WALKING:

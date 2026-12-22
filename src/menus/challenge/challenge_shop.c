@@ -26,7 +26,7 @@ void menuCamera_setFollowSlot(s32 arg);
 void menuCamera_setSpringPreset(s32 arg);
 void menuCamera_setPreset(u8 value);
 void challenge_listNewStarItems(void);
-void fn_2_72054(s32 index, u8 state);
+void challengeMapActor_setState(s32 index, u8 state);
 s32 playMenuSound(s32 arg);
 void challenge_buildEndingTeamLists(void);
 void challenge_listNewSuperstars(void);
@@ -682,7 +682,7 @@ void challenge_meetMinigameOpponentTask(void) {
             if (challenge->_4423[0x4431 - 0x4423 + opponent] == 0) {
                 challenge->_4423[0x4431 - 0x4423 + opponent] = 1;
                 item->timer = 0x3C;
-                fn_2_72054(challengeState->opponentCaptain, 0xF);
+                challengeMapActor_setState(challengeState->opponentCaptain, 0xF);
                 item->phase = 2;
             } else {
                 item->phase = 3;

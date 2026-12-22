@@ -77,7 +77,7 @@ extern void saveSelect_chooseFileOption(void);
 extern void saveSelect_updateDelete(void);
 extern void saveSelect_loadSavedTeam(void);
 extern void saveSelect_initFileMenuScene(void);
-extern void fn_2_82DE8(void);
+extern void menuBackground_initTask(void);
 extern void saveSelect_initFileScene(void);
 extern void initMenuHeaderScene(void);
 extern void fn_2_460EC(s32 team);
@@ -149,7 +149,7 @@ static inline void saveSelect_setScene(s32 mode) {
 
 static inline void saveSelect_finish(void) {
     saveSelectWork.loadState = 0;
-    menuCursors._50[0] = 0;
+    menuCursors.challengeSaveFile = 0;
     saveSelectState = SAVE_SELECT_INIT;
     cardCheck.unk52 = 0;
     removeCurrentDrawingItem();
@@ -164,8 +164,8 @@ void saveSelect_update(void) {
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         saveSelectWork.copySource = -1;
         saveSelectWork.closeScene = FALSE;
-        menuCursors._50[1] = FILE_OPTION_FIRST;
-        menuCursors._50[0] = 0;
+        menuCursors.challengeFileAction = FILE_OPTION_FIRST;
+        menuCursors.challengeSaveFile = 0;
         saveSelectState = SAVE_SELECT_OPEN;
         break;
     case SAVE_SELECT_OPEN:
@@ -183,7 +183,7 @@ void saveSelect_update(void) {
         } else {
             saveSelectState = SAVE_SELECT_CHOOSE_FILE;
         }
-        menuCursors._50[1] = superstarUnlocked[0xF6];
+        menuCursors.challengeFileAction = superstarUnlocked[0xF6];
         break;
     case SAVE_SELECT_ASK_SAVE:
         v = g_MenuControl.sceneMode;
@@ -496,7 +496,7 @@ void saveSelect_start(u32 priority) {
 
 void saveSelect_chooseFile(void) {
     u16 buf[3];
-    s32 idx = menuCursors._50[0];
+    s32 idx = menuCursors.challengeSaveFile;
 
     memset(buf, 0, 6);
     buf[0] = Static_Stats_Tables.controllerInputs[0].currentHeldInput;
@@ -532,7 +532,7 @@ void saveSelect_chooseFile(void) {
         superstarUnlocked[0xF6] = idx;
         if (mode == 0 && saveSelectWork.copySource == -1) {
             saveSelectWork.fileMenuState = FILE_MENU_INIT;
-            menuCursors._50[1] = FILE_OPTION_FIRST;
+            menuCursors.challengeFileAction = FILE_OPTION_FIRST;
             saveSelectState = SAVE_SELECT_FILE_MENU;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (mode == 1 || saveSelectWork.copySource != -1) {
@@ -568,7 +568,7 @@ void saveSelect_chooseFile(void) {
             saveSelectState = SAVE_SELECT_CLOSE_TO_GO_BACK;
         }
     }
-    menuCursors._50[0] = idx;
+    menuCursors.challengeSaveFile = idx;
 }
 
 void saveSelect_insertSceneTasks(void) {
@@ -576,7 +576,7 @@ void saveSelect_insertSceneTasks(void) {
 
     if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU || menuControlVariables->previousScreen == MENU_SCREEN_CHALLENGE) {
         insertSceneTask(initMenuHeaderScene, 0);
-        insertSceneTask(fn_2_82DE8, 0x3000);
+        insertSceneTask(menuBackground_initTask, 0x3000);
     }
     if (FILE_MODE == 0) {
         screen = 0xB;
@@ -623,8 +623,8 @@ void saveSelect_updateFileMenu(void) {
 
 void saveSelect_chooseFileOption(void) {
     u16 buf[3];
-    s32 state = menuCursors._50[1];
-    s32 idx = menuCursors._50[0];
+    s32 state = menuCursors.challengeFileAction;
+    s32 idx = menuCursors.challengeSaveFile;
 
     memset(buf, 0, 6);
     buf[0] = Static_Stats_Tables.controllerInputs[0].currentHeldInput;
@@ -672,10 +672,10 @@ void saveSelect_chooseFileOption(void) {
             saveSelectWork.selectedOption = FILE_OPTION_COPY;
             memcpy(&g_Challenge, &lbl_80354768.challenge[saveSelectWork.copySource], sizeof(ChallengeState));
             cardCheck.unk52 = 5;
-            if (++menuCursors._50[0] == SAVE_CHALLENGE_SLOTS) {
-                menuCursors._50[0] = 0;
+            if (++menuCursors.challengeSaveFile == SAVE_CHALLENGE_SLOTS) {
+                menuCursors.challengeSaveFile = 0;
             }
-            saveSelectWork.shownFile = menuCursors._50[0];
+            saveSelectWork.shownFile = menuCursors.challengeSaveFile;
             saveSelectWork.anim = SAVE_SELECT_ANIM_COPY_START;
             saveSelectWork.fileMenuState = FILE_MENU_BACK;
             break;
@@ -712,7 +712,7 @@ void saveSelect_chooseFileOption(void) {
         saveSelectWork.menuAnim = FILE_MENU_ANIM_CURSOR;
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     }
-    menuCursors._50[1] = state;
+    menuCursors.challengeFileAction = state;
 }
 
 void saveSelect_updateDelete(void) {
@@ -781,7 +781,7 @@ void saveSelect_insertFileMenuTask(void) {
 void saveSelect_initFileMenu(void) {
     if (lbl_80354768.challenge[superstarUnlocked[0xF6]].fileCleared != 0) {
         if (lbl_80354768.challenge[SELECTED_FILE].inProgress != 0) {
-            menuCursors._50[1] = FILE_OPTION_CONTINUE;
+            menuCursors.challengeFileAction = FILE_OPTION_CONTINUE;
             saveSelectWork.menuKind = FILE_MENU_CLEARED_IN_PROGRESS;
             saveSelectWork.optionEnabled[FILE_OPTION_FIRST] = 0;
             saveSelectWork.optionEnabled[FILE_OPTION_CONTINUE] = 1;
@@ -790,7 +790,7 @@ void saveSelect_initFileMenu(void) {
             saveSelectWork.optionEnabled[FILE_OPTION_DELETE] = 1;
             saveSelectWork.optionEnabled[FILE_OPTION_CANCEL] = 1;
         } else {
-            menuCursors._50[1] = FILE_OPTION_STRONG_FIRST;
+            menuCursors.challengeFileAction = FILE_OPTION_STRONG_FIRST;
             saveSelectWork.menuKind = FILE_MENU_CLEARED;
             saveSelectWork.optionEnabled[FILE_OPTION_FIRST] = 0;
             saveSelectWork.optionEnabled[FILE_OPTION_CONTINUE] = 0;
@@ -801,7 +801,7 @@ void saveSelect_initFileMenu(void) {
         }
     } else {
         if (lbl_80354768.challenge[SELECTED_FILE].inProgress != 0) {
-            menuCursors._50[1] = FILE_OPTION_CONTINUE;
+            menuCursors.challengeFileAction = FILE_OPTION_CONTINUE;
             saveSelectWork.menuKind = FILE_MENU_IN_PROGRESS;
             saveSelectWork.optionEnabled[FILE_OPTION_FIRST] = 0;
             saveSelectWork.optionEnabled[FILE_OPTION_CONTINUE] = 1;
@@ -810,7 +810,7 @@ void saveSelect_initFileMenu(void) {
             saveSelectWork.optionEnabled[FILE_OPTION_DELETE] = 1;
             saveSelectWork.optionEnabled[FILE_OPTION_CANCEL] = 1;
         } else {
-            menuCursors._50[1] = FILE_OPTION_FIRST;
+            menuCursors.challengeFileAction = FILE_OPTION_FIRST;
             saveSelectWork.menuKind = FILE_MENU_EMPTY_FILE;
             saveSelectWork.optionEnabled[FILE_OPTION_FIRST] = 1;
             saveSelectWork.optionEnabled[FILE_OPTION_CONTINUE] = 0;

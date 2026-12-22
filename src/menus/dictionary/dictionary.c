@@ -55,8 +55,8 @@ extern void menuCamera_setFollowSlot(s16 slot);
 extern void menuCamera_setEyeFollowsSlot(u8 follows);
 extern void menuCamera_snapToPreset(void);
 extern void menuMusicTask(void);
-extern void fn_2_71F60(void);
-extern void fn_2_72054(s32 arg0, s32 arg1);
+extern void challengeMapActor_updateAllTask(void);
+extern void challengeMapActor_setState(s32 arg0, s32 arg1);
 extern void initMenuHeaderScene(void);
 extern void menuList_moveCursor(s16 *arg0, s16 *arg1, s16 arg2, int arg3, int arg4);
 extern void stopMenuVoice2(void);
@@ -976,10 +976,10 @@ void dictionaryScreen(void) {
         insertSceneTask(menuMusicTask, 2);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         mapActors_reset();
-        insertSceneTask(fn_2_71F60, 2);
+        insertSceneTask(challengeMapActor_updateAllTask, 2);
         origin.x = origin.y = origin.z = 0.0f;
         mapActor_placeFacingCenter(0, &origin, 0.0f);
-        fn_2_72054(0, 0);
+        challengeMapActor_setState(0, 0);
         largeMenuTable->closeRequested = FALSE;
         menuNumber[0] = MENU_HEADER_DICTIONARY;
         menuNumber[9] = menuNumber[8];
@@ -1069,7 +1069,7 @@ void dictionaryScreen(void) {
         break;
 
     case DICTIONARY_STEP_OPEN_LIST:
-        fn_2_72054(0, 0x11);
+        challengeMapActor_setState(0, 0x11);
         menuWork->listEntryCount = DICTIONARY_ENTRY_COUNT;
         menuWork->listFirstEntry = menuWork->prevListFirstEntry = dictionaryCategoryFirstEntries[menuWork->dictionaryCategory];
         menuWork->prevListCursorRow = 0;
@@ -1138,7 +1138,7 @@ void dictionaryScreen(void) {
         largeMenuTable->flags[MENU_REQUEST_HIDE][3] = 1;
         largeMenuTable->flags[MENU_REQUEST_HIDE][5] = 1;
         largeMenuTable->flags[MENU_REQUEST_HIDE][6] = 1;
-        fn_2_72054(0, 0x12);
+        challengeMapActor_setState(0, 0x12);
         largeMenuTable->timer = 0x10;
         menuControlVariables->currentState = DICTIONARY_STEP_WAIT_LIST_HIDDEN;
         break;

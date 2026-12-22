@@ -15,7 +15,7 @@
 
 MenuCursors menuCursors;
 u8 lbl_2_bss_F40C[4]; // unreferenced
-CharacterStats lbl_2_bss_E8CC[TEAMS_PER_GAME][PLAYERS_PER_TEAM]; // saved inMemRoster (css_restoreRosterStats)
-LineUpInfo lbl_2_bss_DCE8[TEAMS_PER_GAME][PLAYERS_PER_TEAM];     // saved lineUpInfoStruct
+CharacterStats savedInMemRoster[TEAMS_PER_GAME][PLAYERS_PER_TEAM]; // saved inMemRoster (css_restoreRosterStats)
+LineUpInfo savedLineUpInfo[TEAMS_PER_GAME][PLAYERS_PER_TEAM];     // saved lineUpInfoStruct
 
 #endif // !__MENUS_CHARACTER_SELECT_CSS_GLOBALS_H_

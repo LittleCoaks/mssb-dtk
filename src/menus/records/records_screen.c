@@ -2920,7 +2920,7 @@ void recordsScreen(void) {
         largeMenuTable->flags[MENU_REQUEST_INIT][RECORDS_GROUP_ALWAYS] = TRUE;
         largeMenuTable->flags[MENU_REQUEST_INIT][RECORDS_GROUP_MENU] = TRUE;
         mapActors_reset();
-        insertSceneTask(fn_2_71F60, 2);
+        insertSceneTask(challengeMapActor_updateAllTask, 2);
         {
             f32 zero = 0.0f;
             Vec origin;
@@ -2929,7 +2929,7 @@ void recordsScreen(void) {
             origin.x = zero;
             mapActor_placeFacingCenter(0, &origin, 0.0f);
         }
-        fn_2_72054(0, 0);
+        challengeMapActor_setState(0, 0);
         mapObjects_reset();
         insertSceneTask(mapObjects_updateTask, 2);
         for (i = 0; i < hugeAnimStructPtr->actorCount; i++) {
@@ -4152,7 +4152,7 @@ void records_mvpPageTask(void) {
         menuControlPtr->sceneState = RECORDS_MVPS_WAIT_PROFILE;
         break;
     case RECORDS_MVPS_WAIT_PROFILE:
-        if (largeMenuTable->timer == 0x10) fn_2_72054(0, 0x11);
+        if (largeMenuTable->timer == 0x10) challengeMapActor_setState(0, 0x11);
         if (largeMenuTable->timer-- == 0) menuControlPtr->sceneState = RECORDS_MVPS_VIEW_PROFILE;
         break;
     case RECORDS_MVPS_VIEW_PROFILE:
@@ -4160,13 +4160,13 @@ void records_mvpPageTask(void) {
         if (buttons & INPUT_BUTTON_A) {
             largeMenuTable->timer = 0x14;
             largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MVP_PROFILE] = TRUE;
-            fn_2_72054(0, 0x12);
+            challengeMapActor_setState(0, 0x12);
             menuControlPtr->sceneState = RECORDS_MVPS_WAIT_PROFILE_HIDDEN;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (buttons & INPUT_BUTTON_B) {
             largeMenuTable->timer = 0x14;
             largeMenuTable->flags[MENU_REQUEST_HIDE][RECORDS_GROUP_MVP_PROFILE] = TRUE;
-            fn_2_72054(0, 0x12);
+            challengeMapActor_setState(0, 0x12);
             menuControlPtr->sceneState = RECORDS_MVPS_WAIT_PROFILE_HIDDEN;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }

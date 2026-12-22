@@ -113,7 +113,7 @@ MapActorFn mapActorJumpOutOfWarpSteps[3] = {
 };
 
 MapActorFn mapActorStateFns[21] = {
-    (MapActorFn)fn_2_71EFC, (MapActorFn)fn_2_71EC4, mapActor_walkToNode, mapActor_stand,
+    (MapActorFn)challengeMapActor_disable, (MapActorFn)challengeMapActor_runModeHandler, mapActor_walkToNode, mapActor_stand,
     mapActor_standCheckContact, mapActor_waitForPlayer, mapActor_wander, mapActor_patrol,
     mapActor_standFacingFront, mapActor_win, mapActor_lose, mapActor_tie,
     mapActor_walkBack, mapActor_appearByPlayer, mapActor_runAway, mapActor_greetPlayer,

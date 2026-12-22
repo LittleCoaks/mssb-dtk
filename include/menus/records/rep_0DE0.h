@@ -48,7 +48,7 @@ extern f32 trophyModelHeading;
 extern u8 lbl_2_bss_B2A4;
 extern u8 trophyCameraMode;
 
-void fn_2_190DC(void *table, void *view);
+void captainSelectLoad_applyActorAnims(void *table, void *view);
 
 void recordsTrophy_updateFixedCamera(TrophyCamera *camera);
 void recordsTrophy_updateDebugOrbit(TrophyCamera *camera);

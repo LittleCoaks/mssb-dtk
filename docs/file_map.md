@@ -445,7 +445,7 @@ other two are still address-window cuts, unconfirmed as real TUs:
 | `menu_utils.c` | `0x1254`-`0x1578` | 11 (0) | 660 | generic utility grab-bag: saturating-add helpers, a wide-string compare, an insertion sort, an LCG. No data references, no theme, no callers/callees outside the unit. |
 | `main_menu.c` | `0x1578`-`0x323C` | 15 (4) | 7,364 | `cursorSndFx`, `mainMenu_update`, `mainMenuScreen`, `loadDemoMatch` -- a two-level main-menu state machine (`mainMenuScreen` drives states 0-12 and delegates to `mainMenu_update`, states 0-10) |
 | `character_select/character_select.c` | `0x323C`-`0x112F4` | 67 (21) | 57,528 | the character-select engine: every `css*`/`characterSelect*`/`randChar*` symbol, and (since 2026-10-21) `teamSelectScreenMain`, the screen's top-level state machine |
-| `stadium_select.c` | `0x112F4`-`0x12238` | 6 (2) | 3,908 | the stadium-select screen: `selectStadiumScreen`, `stadiumSelectControls`, plus the roster copy `fn_2_11EA8` and the match-setup helpers after it. Was `text_110B0.c` without `teamSelectScreenMain` (2026-10-21) |
+| `stadium_select.c` | `0x112F4`-`0x12238` | 6 (2) | 3,908 | the stadium-select screen: `selectStadiumScreen`, `stadiumSelectControls`, plus the roster copy `copyTeam0RosterToInMemRoster` and the match-setup helpers after it. Was `text_110B0.c` without `teamSelectScreenMain` (2026-10-21) |
 
 `menu_utils.c` / `main_menu.c` split at `0x1578` (2026-09), once four grind
 sessions confirmed the boundary directly: everything below it has zero data
@@ -469,7 +469,7 @@ table holds 40 bytes of indices. A shared reference does not establish
 that the two units came from one source file.
 
 `character_select/character_select.c` is still one unit for 56 KB. Its `.data` shows a single TU from `0x720` to `0x1000`
-(one debug-menu table, then the jump tables of `fn_2_3624`, `fn_2_57F0` and
+(one debug-menu table, then the jump tables of `css_updateLineupEditor`, `css_moveLineupCursor` and
 `teamSelectScreenMain`), but a TU that includes neither the debug-menu header nor a `switch`
 would leave no trace there.
 
@@ -547,9 +547,9 @@ category sibling in this REL.
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
 | `captain_select.c` | `rep_04B0` | 17 (10) | 8,956 | Captain Select screen: per-port cursor movement, A/B press handling, new-player/controller detection, swapping the displayed captain model as the cursor moves, and initial port activation on first load of the screen. | high |
-| `teamselect.c` | `rep_0438` | 10 (3) | 6,508 | Owns `.data 0x15C8-0x19E4` (debug-menu table, a 0x28-byte table and 16 stadium file descriptors that `stadium_select.c` also has, then the jump table). Captain-select support functions: `challengeCaptainRelated`, `captainSelectDefaultProcess`, `captainSelectScreen_manager` (the menu REL's screen-table slot 9 main loop), plus 7 unnamed helpers. | high (filename) |
+| `teamselect.c` | `rep_0438` | 10 (3) | 6,508 | Owns `.data 0x15C8-0x19E4` (debug-menu table, a 0x28-byte table and 16 stadium file descriptors that `stadium_select.c` also has, then the jump table). Captain-select support functions: `captainSelect_loadChallengeCaptainRoster`, `captainSelect_initState`, `captainSelectScreen_manager` (the menu REL's screen-table slot 9 main loop), plus 7 unnamed helpers. | high (filename) |
 | `debug_unlocks.c` | generated `.text 0x13BA4-0x14574` | 6 (0) | 2,512 | `fn_2_14220` dispatches the debug root and four unlock pages. `captain_select.c` calls it. The five handlers use `capSelectState` to select pages and edit character unlocks, Star Player flags, access to Bowser's Castle and difficulty clears. | inferred |
-| `captain_model_load.c` | `rep_0568` + `0x16870-0x16A98` | 25 (5) | 11,340 | `.text 0x16870-0x194BC`, `.data 0x1E28-0x2798`. Loads the captain models for the Captain Select screen: `captainSelectLoadScreen` starts the load-screen drawing task (`fn_2_188EC`), which allocates the model buffers, queues one load task per port (`fn_2_18650`/`fn_2_18398`/`fn_2_18748`: ARAM transfer, `fn_2_16F78` unpacks the model files and sets up the actor, hand models and bone flags), then per-frame helpers apply the pending animation state and draw the 3D previews (`fn_2_190DC`, `fn_2_19224`, `fn_2_1937C`). | med |
+| `captain_model_load.c` | `rep_0568` + `0x16870-0x16A98` | 25 (5) | 11,340 | `.text 0x16870-0x194BC`, `.data 0x1E28-0x2798`. Loads the captain models for the Captain Select screen: `captainSelectLoadScreen` starts the load-screen drawing task (`fn_2_188EC`), which allocates the model buffers, queues one load task per port (`fn_2_18650`/`captainSelectLoad_loadQueuedModelsTask`/`captainSelectLoad_loadInitialModelsTask`: ARAM transfer, `fn_2_16F78` unpacks the model files and sets up the actor, hand models and bone flags), then per-frame helpers apply the pending animation state and draw the 3D previews (`captainSelectLoad_applyActorAnims`, `captainSelectLoad_applyVisibleActorAnims`, `fn_2_1937C`). | med |
 
 `captainSelect*` is a distinct symbol family from the much larger
 `characterSelect*`/`css*` one — `characterSelectBPress` (the CSS B handler) can return *to* captain
@@ -558,7 +558,7 @@ rather than one category.
 
 `teamselect.c` (renamed from `rep_0438`, 2026-09) is the module's second
 `yd_step.c`-style case: its own `OSPanic` calls
-(`challengeCaptainRelated`, `fn_2_12CD8`, `captainSelectScreen_manager`)
+(`captainSelect_loadChallengeCaptainRoster`, `captainSelect_initScreen`, `captainSelectScreen_manager`)
 all pass the literal string `"teamselect.c"` as `__FILE__`, which is
 direct evidence of the original filename rather than an inference -- the
 same standard `yd_step.c` was named under, confirmed by a sweep of every
@@ -570,19 +570,19 @@ original developer filename and the repo's category-folder convention
 are two different, non-conflicting things. `captain_model_load.c` (renamed from `rep_0568`) is a
 `med` name. Its five named functions cover `captainSelectLoadScreen`,
 model loading and visibility. `teamselect.c` calls `captainSelectLoadScreen`.
-The loading tasks call `fn_2_14BB8`, `fn_2_166CC`,
-`captainSelect_setupCameraProjection` and `fn_2_16460` in `captain_select.c`.
+The loading tasks call `captainSelect_setModelAnim`, `captainSelect_loadLights`,
+`captainSelect_setupCameraProjection` and `captainSelect_updateCamera` in `captain_select.c`.
 The two files share `capSelectState`. The loader follows `captain_select.c`
 in `.text` and `.rodata`. Its `.rodata` starts at `0x568`.
-Since 2026-10-21 it also holds the former gap `0x16870-0x16A98`: `fn_2_16870` is
-the standalone copy of a block `fn_2_188EC` inlines, and it inlines `fn_2_18650` and `fn_2_16CE0` itself.
+Since 2026-10-21 it also holds the former gap `0x16870-0x16A98`: `captainSelectLoad_updateModels` is
+the standalone copy of a block `fn_2_188EC` inlines, and it inlines `fn_2_18650` and `captainSelectLoad_checkModelAnimsSettled` itself.
 
 `debug_unlocks.c` is a descriptive name. All six symbols still have `fn_2_*`
 names. The call from `captain_select.c` and the shared state identify the
 screen. No separate `.rodata` table identifies the original file.
 
 One further unit holds a `captainSelect*` symbol and would belong in this folder once its own evidence
-supports a name: whichever unit holds `captainSelectUnloadCSSLoadRelated` at
+supports a name: whichever unit holds `captainSelect_updateLeaveAnim` at
 `.text:0x000800B0`.
 
 ### Units renamed in the 2026-12-17 naming round
@@ -605,7 +605,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `character_select/character_select_overlay.c` | `text_71EC4.c` | med | overlay init/dispatcher started by `teamSelectScreenMain` |
 | `captain_select/captain_select_overlay.c` | `text_72814.c` | med | overlay init/dispatcher/exit used by `teamselect.c` |
 | `stadium_select/stadium_select.c` | `stadium_select.c` | med | `selectStadiumScreen` (screen 12) |
-| `stadium_select/stadium_select_ui.c` | `text_82CF0.c` | med | stadium-select scene tasks; also the shared background task `fn_2_82CF0`/`fn_2_82DE8` |
+| `stadium_select/stadium_select_ui.c` | `text_82CF0.c` | med | stadium-select scene tasks; also the shared background task `menuBackground_updateTask`/`menuBackground_initTask` |
 | `options/options_screen.c` | `options_screen.c` | med | `optionsScreen` |
 | `options/options_ui.c` | `text_94854.c` | med | options labels and UI; its first function `fn_2_94854` is `menu_camera.c`'s `menuCamera_setPreset` (not moved yet) |
 | `system/after_match.c` | `challenge_file_select.c` | med | `afterMatchScreen` |
@@ -850,7 +850,7 @@ What else is known about the menu REL:
 - **The decomp** — those names are already imported into
   `config/GYQE01/menus/symbols.txt` at matching offsets (`bPressOnStadSelectScreen`
   at Ghidra `0x8063F370` = REL offset `0x2DC`), covering `mainMenuScreen`,
-  `characterSelectScreenControlable`, `cssChangeScreens`, `cssUnloadScreen`,
+  `characterSelectScreenControlable`, `cssChangeScreens`, `css_loadScreen`,
   `stadiumRandomizer`, `loadDemoMatch` and the rest of the `css*` family.
 
 A consequence worth knowing when reading `src/game`: because no menu code is

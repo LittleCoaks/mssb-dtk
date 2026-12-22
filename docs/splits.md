@@ -2351,8 +2351,8 @@ Evidence, in the order it carries weight:
 
 The first pass left open whether `0x194BC-0x19F2C` was the tail of `captain_model_load.c`. It is not:
 
-- **dtk had merged three objects into `lbl_2_data_2794` (0x3C8).** Its first 4 bytes (`00 01 02 00`) are
-  the table `fn_2_16A98` indexes. At `0x2798`, which is 8-aligned, a byte-identical copy of the 0x2C4-byte
+- **dtk had merged three objects into `captainAnimHandSeqs` (0x3C8).** Its first 4 bytes (`00 01 02 00`) are
+  the table `captainSelectLoad_playModelAnim` indexes. At `0x2798`, which is 8-aligned, a byte-identical copy of the 0x2C4-byte
   debug-menu table begins (the same bytes as the copy at `0x1E28`). Then come 0x100 bytes of
   options labels, `char[8][0x20]` = "MUSIC", "SOUND", "VIBRATION", "MONAURAL", "STEREO", "SURROUND", "ON",
   "OFF": exactly the options screen's three items and their values. The jump table at `0x2B5C` follows.
@@ -2362,7 +2362,7 @@ The first pass left open whether `0x194BC-0x19F2C` was the tail of `captain_mode
   8-aligned, and MWCC gives every object's `.data` 8-byte alignment (checked on our objects). Where the end of
   the previous TU is not 8-aligned, there is a pad (`0x1E24`, `0x19E4`). Code never reads the table's
   own contents. Its address appears only as the pooled base for the statics after it (`main_menu` at
-  `mainMenuDebugMenuText + 0x2C4..`, `captain_select` at `lbl_2_data_19E8 + 0x418..`). So it is most likely a static from a
+  `mainMenuDebugMenuText + 0x2C4..`, `captain_select` at `debugMenuText_captainSelect + 0x418..`). So it is most likely a static from a
   header that each of these TUs includes, emitted whether or not it is used.
 - So `.data 0x2798-0x2B78` is one TU: table, its own option labels, then its jump table. Its code is the options
   screen, and `captain_model_load.c`'s `.data` ends at `0x2798`. That settles the question with high confidence.
@@ -2370,12 +2370,12 @@ The first pass left open whether `0x194BC-0x19F2C` was the tail of `captain_mode
   the "statics" before it were the options TU's own.
 - The other three kinds of evidence asked for agree, but none of them would decide it alone. *Inlining:* nothing
   is inlined across `0x194BC`. The options code inlines only its own helpers (`options_saveSettings`/`19520`/`19554`/`19778`).
-  captain_model_load's uncalled `fn_2_16CE0`/`fn_2_18650`/`fn_2_16870` are inlined into its own functions, and its uncalled
-  `fn_2_19224`/`fn_2_1937C` read its float pool, while the options code uses no `.rodata` at all. *Pooled bases:* neither side reads the other's `.data` or `.bss` (`lbl_2_bss_1033C` against
+  captain_model_load's uncalled `captainSelectLoad_checkModelAnimsSettled`/`fn_2_18650`/`captainSelectLoad_updateModels` are inlined into its own functions, and its uncalled
+  `captainSelectLoad_applyVisibleActorAnims`/`fn_2_1937C` read its float pool, while the options code uses no `.rodata` at all. *Pooled bases:* neither side reads the other's `.data` or `.bss` (`lbl_2_bss_1033C` against
   `lbl_2_bss_100B8`/`1224`/`1228`/`122C`), and neither uses pooled offsets into the other. *Call graph:* no call
   crosses the boundary in either direction.
 - **Changes:** `options_screen.c` `.data` became `0x2798-0x2B78`, and it defines the table and the labels (`optionsScreenDebugMenuText`,
-  `optionsScreenLabels`). `captain_model_load.c` got `.data 0x1E28-0x2798`, defined in C. `lbl_2_data_20F8` (0x324) was
+  `optionsScreenLabels`). `captain_model_load.c` got `.data 0x1E28-0x2798`, defined in C. `captainModelScreenOffsets` (0x324) was
   also two objects: the two team model positions (`f32[2][3]`), then an unreferenced 0x30C-byte table of u16/u8
   indices and f32 scales (`lbl_2_data_2110`, kept as raw words). Both `.data` sections are 100%.
 
@@ -2397,14 +2397,14 @@ of the three tables would be code-less.
 
 - `teamSelectScreenMain` (`0x110B0-0x112F4`) belongs to the character-select TU (`character_select/character_select.c`). The evidence is
   high. *(a)* Its jump table `0xFDC` is the last of that TU's `.data` run. That run is the debug-menu table at
-  `0x720`, `MenuCommonTexFiles_text0323C`, `lbl_2_data_E14`/`E64`/`E88`, then the jump tables of `fn_2_3624`
-  (`EAC`-`F20`), `fn_2_57F0` (`F44`-`FB8`) and `teamSelectScreenMain` (`FDC`), ending at `0x1000`. A new TU's
+  `0x720`, `MenuCommonTexFiles_text0323C`, `lbl_2_data_E14`/`E64`/`E88`, then the jump tables of `css_updateLineupEditor`
+  (`EAC`-`F20`), `css_moveLineupCursor` (`F44`-`FB8`) and `teamSelectScreenMain` (`FDC`), ending at `0x1000`. A new TU's
   debug-menu table starts at `0x1000`. *(b)* Its case 1 is instruction for instruction the body of `fn_2_86EC`, a css function
   that nothing calls. That function is the standalone copy of an inlined helper, so the two are in one TU. Written as
   a plain `fn_2_86EC()` call, MWCC inlines it and the function is 100%. *(c)* It shares the global `.bss`
   (`lbl_2_bss_F468`, `100B4`) with the css code. In our build, its five single-call callees
-  (`cssTransitionToNewScreen_maybe`, `cssChangeScreens`, `cssSelectCPUDifficulty`,
-  `characterSelectScreenControlable`, `cssUnloadScreen`) get inlined unless they carry `#pragma dont_inline`. The
+  (`css_updateExitMenu`, `cssChangeScreens`, `cssSelectCPUDifficulty`,
+  `characterSelectScreenControlable`, `css_loadScreen`) get inlined unless they carry `#pragma dont_inline`. The
   target keeps them out of line, as it does with other single-call css functions of that size (`fn_2_87A8`, 0x194,
   is `bl`'d from css code), so the pragma is scaffolding rather than evidence against the TU.
 - **`stadium_select.c`** (`0x112F4-0x12238`) takes `.data 0x1000-0x15C8`: debug-menu table, a 0x28-byte table and a
@@ -2416,7 +2416,7 @@ of the three tables would be code-less.
 - **The other tables in this stretch.** `rep_0318` belongs to the css TU (high). Its 0x30 bytes after the table are
   ten short strings, and the only pointers to them are in `lbl_2_data_E14`, inside the css TU's `.data`. That fits:
   the menu REL builds with `-str readonly`, so string literals go to `.rodata`. It is not yet merged into
-  `character_select/character_select.c`, which would need that unit's whole `.data 0x720-0x1000` defined: `lbl_2_data_720` is read
+  `character_select/character_select.c`, which would need that unit's whole `.data 0x720-0x1000` defined: `debugBatOrder_characterSelect` is read
   through a pooled base, so its layout would have to be reproduced exactly. `rep_0398` is unexplained. It is either
   code-less or the table of a second TU inside `0x323C-0x112F4` that has neither a debug-menu table nor a `switch`.
 
@@ -2425,13 +2425,13 @@ table, the same 16 stadium file descriptors, then its jump table `0x19B4`, follo
 It had only the jump table and scored 0%. It is now 95.44%; the rest is that table's targets in the unmatched
 `captainSelectScreen_manager`.
 
-**`.text 0x16870-0x16A98` is the head of `captain_model_load.c`** (high). `fn_2_16870` is uncalled. It is the
+**`.text 0x16870-0x16A98` is the head of `captain_model_load.c`** (high). `captainSelectLoad_updateModels` is uncalled. It is the
 out-of-line copy of the block that `fn_2_188EC` runs `if (STATE[0x19])`, and it contains inlined copies of `fn_2_18650`
-and `fn_2_16CE0`, both captain_model_load functions. Calling it from `fn_2_188EC` reproduces the target's inlining
+and `captainSelectLoad_checkModelAnimsSettled`, both captain_model_load functions. Calling it from `fn_2_188EC` reproduces the target's inlining
 (99.44 -> 99.68). The four leaf accessors after it (`captainSelect_getShowModelOnLoad`, `captainSelect_setShowModelOnLoad`, `captainSelect_isModelVisible`, `captainSelect_setModelVisible`, 5-9
 instructions) are `bl`'d from `captain_select.c`, `teamselect.c` and `character_select/character_select.c`. By the leaf rule
 (`-inline deferred` inlines such leaves within their own TU), that keeps them out of `captain_select`'s TU, so they
-stay with `fn_2_16870`. All five are drafted: four at 100%, `fn_2_16870` at 99.51%.
+stay with `captainSelectLoad_updateModels`. All five are drafted: four at 100%, `captainSelectLoad_updateModels` at 99.51%.
 
 **Captain-select debug menu.** `menus/captain_select/debug_unlocks.c` now owns
 `.text 0x13BA4-0x14574`. The neighbouring `.rodata` ranges each contain one
@@ -2832,42 +2832,42 @@ Evidence:
   `0x2AC60` and `0x2B0F0`. The 4 bytes at `0x2AC5C` and `0x2B0EC` are the
   padding before an 8-aligned TU start. `captain_select/captain_select_overlay`'s data is the table copy,
   the unreferenced `0x28`-byte table `0x2AF24` and the 13-entry UI list
-  `0x2AF4C`. dtk's `lbl_2_data_2AF08` (`0x44`) was the table's `u8[12]` at
+  `0x2AF4C`. dtk's `captainIconIndexes_captainSelectOverlay` (`0x44`) was the table's `u8[12]` at
   `+0x2A8` plus the next two arrays.
-- `0x72814` start: the functions from `fn_2_72814` to `fn_2_738C8` form one
-  screen. `fn_2_7308C` (dispatcher) calls `fn_2_72814` through `fn_2_72E54`,
+- `0x72814` start: the functions from `captainSelect_endOverlayExitAnim` to `fn_2_738C8` form one
+  screen. `fn_2_7308C` (dispatcher) calls `captainSelect_endOverlayExitAnim` through `captainSelect_startOverlayShowAnim`,
   `fn_2_73758` (init) reads `0x2AF4C` and installs `fn_2_7308C`, and
-  `fn_2_738C8` is the exit, and `teamselect` calls it. `fn_2_72A88`, `fn_2_72E54`
+  `fn_2_738C8` is the exit, and `teamselect` calls it. `captainSelect_startOverlayCaptainChangeAnim`, `captainSelect_startOverlayShowAnim`
   and `fn_2_7308C` read `0x2AF08`. `character_select/character_select_overlay` has the same shape: its CSS-slot
   handlers, the dispatcher `fn_2_7207C`, the init `fn_2_72594` (reads `0x2AADC`),
-  `fn_2_72630` (schedules the init) and the exit `cssCheckSomethingAboutCharacters`,
-  then `0x72814`. `fn_2_72630` and `cssCheckSomethingAboutCharacters` are both
+  `fn_2_72630` (schedules the init) and the exit `css_startMenuHeader`,
+  then `0x72814`. `fn_2_72630` and `css_startMenuHeader` are both
   called from `character_select/character_select`. Neither reads data, so the link does not decide this:
   a start at `0x7265C` also gave `4 files OK` with every score unchanged. The
   boundary went to `0x72814` because of the matching shape.
-- `0x73994` start: `fn_2_73994` reads `0x2B3A4`, the `+0x2B4` array of
-  `text_744C8`'s own table copy, as `fn_2_760CC` and `fn_2_7630C` do. Each TU reads
+- `0x73994` start: `captainSelect_setCaptainIcons` reads `0x2B3A4`, the `+0x2B4` array of
+  `text_744C8`'s own table copy, as `captainSelect_animateChallengeCaptainIcons` and `captainSelect_animateCaptainIcons` do. Each TU reads
   its own copy, as `captain_select/captain_select_overlay` reads `0x2AF08`. `fn_2_73CBC` and `fn_2_73EFC`
   are called only from `text_744C8`'s `fn_2_747FC`, and `fn_2_73CBC` and
-  `fn_2_747FC` both write `.bss 0xA844`. `fn_2_73B54`, `fn_2_73B94` and
-  `fn_2_73BF0` are called only by `fn_2_73CBC` and `fn_2_73EFC`. Nothing from
-  `fn_2_73994` on reads `captain_select/captain_select_overlay`'s data.
+  `fn_2_747FC` both write `.bss 0xA844`. `mainMenu_getCursorPlayMode`, `mainMenu_getCursorEndFrame` and
+  `mainMenu_getCursorStartFrame` are called only by `fn_2_73CBC` and `fn_2_73EFC`. Nothing from
+  `captainSelect_setCaptainIcons` on reads `captain_select/captain_select_overlay`'s data.
 
 Source changes, needed to keep every function at 100%:
 
 - `captain_select/captain_select_overlay` defines its table copy as separate `static` arrays, the same as
-  `text_744C8`, and its functions index `lbl_2_data_2AF08` directly. With a
+  `text_744C8`, and its functions index `captainIconIndexes_captainSelectOverlay` directly. With a
   `DebugMenuText` at `0x2AC60`, the `.unk2A8[found]` reads dropped
-  `fn_2_72E54` to 79.32%, `fn_2_72A88` to 90.07% and `fn_2_7308C` to 91.05%.
+  `captainSelect_startOverlayShowAnim` to 79.32%, `captainSelect_startOverlayCaptainChangeAnim` to 90.07% and `fn_2_7308C` to 91.05%.
   `symbols.txt` now has the eleven arrays (`scope:local`) instead of
-  `lbl_2_data_2AF08` (`0x44`).
+  `captainIconIndexes_captainSelectOverlay` (`0x44`).
 - `text_744C8.c` declared `extern int mainMenuCursorShown`. With that
   declaration, the moved `fn_2_73CBC` fell to 97.12% and `fn_2_73EFC` to 99.46%.
   The `s32` (`long`) declaration from `character_select/character_select_overlay.c` restores 100%. The type
   changes what MWCC assumes may alias. `menuCursors` can stay `int`.
 
 Result: `4 files OK`. All three units are `Matching`, at 100% `.text` and
-`.data`. Every function keeps its score (all 100%). `lbl_2_data_2B3A4` is still
+`.data`. Every function keeps its score (all 100%). `captainStarIconFrames` is still
 global, though all its readers are now in `text_744C8`. It could be `static`
 like the rest of that copy, but this was not tested.
 
@@ -2880,7 +2880,7 @@ like the rest of that copy, but this was not tested.
 | `rep_0DE0.c` | `.bss 0xB298-0xB2A8` | Its floats at `0xB29C`/`0xB2A0` and bytes at `0xB2A4`/`0xB2A5`. MWCC emits a REL `.bss` section 8-aligned, so the section starts at `0xB298` and the unreferenced word there is its first object. Starting the split at `0xB29C` linked the floats 4 bytes late. `trophyCameraMode` is a `u8` (size `0x1`). The split ends at `0xB2A8`: dtk refuses an auto split at the 2-aligned `0xB2A6`. |
 | (unowned) | `0xB2A8-0xB2B8` | `lbl_2_bss_B2A8`, unreferenced. It is the tail of `rep_0DE0` or a section of `rep_0F10`/`challenge/challenge_save_select_ui`; nothing decides. |
 | `challenge/challenge_map_models.c` | `.bss 0xB2B8-0xB2C0` | One f32 (sized 4); the next word is alignment. |
-| `title_screen.c` | `.bss 0xB2C0-0xB640` | The `TitlePrompt` pointer, then an unreferenced `0x37C` block (`static`, as `stadium_select/stadium_select_ui`'s `0x6D4` block). `text_744C8` (`mainMenuCursorShown` + `lbl_2_bss_A844`) and `main_menu` (`mainMenuStep`) have the same `0x380` shape. |
+| `title_screen.c` | `.bss 0xB2C0-0xB640` | The `TitlePrompt` pointer, then an unreferenced `0x37C` block (`static`, as `stadium_select/stadium_select_ui`'s `0x6D4` block). `text_744C8` (`mainMenuCursorShown` + `mainMenuHeldCursor`) and `main_menu` (`mainMenuStep`) have the same `0x380` shape. |
 | `challenge/challenge_map_objects.c` | `.bss 0xB640-0xB644` | One f32. |
 
 With these flags MWCC orders `.bss` by reverse declaration order, referenced or
@@ -2895,15 +2895,15 @@ the captain units, `options_screen`, `challenge/challenge_screen`, ..., `challen
 `title_screen`), which is how mwld lays out commons object by object. The
 GC/1.3.2 inflation bug (docs/common_bss.md) fits exactly:
 
-- `lbl_2_bss_DCE8` is `LineUpInfo[2][9]` (team stride `0x24`), `0x48` bytes,
-  but takes `0xBE4` = `0x48` + `lbl_2_bss_E8CC` (`0xB44`) + `menuCursors`
+- `savedLineUpInfo` is `LineUpInfo[2][9]` (team stride `0x24`), `0x48` bytes,
+  but takes `0xBE4` = `0x48` + `savedInMemRoster` (`0xB44`) + `menuCursors`
   (`0x58`). One object, `character_select/character_select`'s.
 - `teamStarTexture` takes `0x197E88` = `0x510` + `menuCamera` (`0x5C`) +
   the eight words `0x1A8230-0x1A824C` + `lbl_2_bss_1A8250`. The code memsets
   `lbl_2_bss_1A8250` with `0x1978FC`, so it ends at `0x33FB4C`, where the next
   reader's object starts. So there is one 1.6 MB buffer, not two.
 - `cssWork` uses `0x00-0x66` and takes `0xC4C` = `0x68` + `0xBE4`, the
-  `lbl_2_bss_DCE8` group again. This fits if its object also has those three
+  `savedLineUpInfo` group again. This fits if its object also has those three
   as tentative definitions from a header, which count toward the inflated size
   but were already placed.
 - `menuRelBootStartTick` is one `u32` (`OSGetTick`) but takes `0x2314`; its group is
@@ -3420,16 +3420,16 @@ docs/common_bss.md:
   between `menu_music` and `character_select`: `yd_step`, `rep_0278` to
   `rep_0398`, `menu_utils` or `main_menu`. `0x360` is 864, the UI handle
   count.
-- `lbl_2_bss_DCE8` takes `0xBE4 = 0x48 + 0xB44 + 0x58`
-  (`lbl_2_bss_E8CC` and `menuCursors`, or `0xB40` + a 4-byte common at
+- `savedLineUpInfo` takes `0xBE4 = 0x48 + 0xB44 + 0x58`
+  (`savedInMemRoster` and `menuCursors`, or `0xB40` + a 4-byte common at
   `0xF40C` + `0x58`). `character_select` is the only reader of `DCE8` and
   `E8CC`. `main_menu` reads `menuCursors` but links earlier, so it only has
   an `extern`.
 - `cssWork` takes `0xC4C = 0x68 + 0xBE4`: it is the first common of a later
   object that also defines the `DCE8` group (already placed). That object
   links after `character_select` and before the owner of
-  `lbl_2_bss_100B4`; `stadium_select` is the first reader in that range.
-- `capSelectState`, `lbl_2_bss_1010C`, `10164`, `101AC` and `optionsWork`
+  `captainLoadFlags`; `stadium_select` is the first reader in that range.
+- `capSelectState`, `captainSelectCamera`, `10164`, `101AC` and `optionsWork`
   keep their own sizes. Each is the only new common of its object, or its
   object's first common was placed by an earlier object (then nothing is
   inflated). Readers and link order point to the captain units and
@@ -3526,8 +3526,8 @@ case here.
 | common `.bss 0xD988-0xDCE8` | `main_menu.c` | unreferenced `0x360`. It cannot be `menu_music.c`'s, whose inflation counts only its three. `main_menu.c` is the only unit in the slot with any uninitialised data. The binary doesn't pick, so this is a tie-break |
 | common `.bss 0xDCE8-0xF468` | `character_select/character_select.c` | `0xBE4 = 0x48 + 0xB40 + 4 + 0x58`; only reader of the first two |
 | common `.bss 0xF468-0x100B4` | `stadium_select/stadium_select.c` | `cssWork` takes `0xC4C = 0x68 + 0xBE4`; first reader linked after `character_select.c` |
-| common `.bss 0x100B4-0x1010C` | `captain_select/teamselect.c` | first and main reader of `lbl_2_bss_100B4` and `capSelectState` in the slot (tie-break) |
-| common `.bss 0x1010C-0x101AC` | `captain_select/captain_select.c` | only reader of `lbl_2_bss_10164`, main reader of `lbl_2_bss_1010C` |
+| common `.bss 0x100B4-0x1010C` | `captain_select/teamselect.c` | first and main reader of `captainLoadFlags` and `capSelectState` in the slot (tie-break) |
+| common `.bss 0x1010C-0x101AC` | `captain_select/captain_select.c` | only reader of `lbl_2_bss_10164`, main reader of `captainSelectCamera` |
 | common `.bss 0x101AC-0x1033C` | `captain_select/captain_model_load.c` | only reader |
 | common `.bss 0x1033C-0x1034C` | `options/options_screen.c` | main reader; `options_ui.c` links much later |
 | `.data 0x2E40-0x4B8C` | `challenge/challenge_tables.c`, a data-only file | see below |
@@ -3541,15 +3541,15 @@ block holds is unknown. No header group was found that adds up to it, and
 the demos have the same `0x2314`.
 
 **The team-select globals.** `character_select/css_globals.h` defines
-`menuCursors`, `lbl_2_bss_F40C`, `lbl_2_bss_E8CC` and `lbl_2_bss_DCE8` without
+`menuCursors`, `lbl_2_bss_F40C`, `savedInMemRoster` and `savedLineUpInfo` without
 `extern`. `character_select.c`'s copy links, and `stadium_select.c`'s copy
 gives `cssWork` its `0xC4C`. The demos confirm it. There the group is `0xBE8`
 (`menuCursors`' slot is `0x5C`) and `cssWork` takes `0xC44 = 0x5C + 0xBE8`.
 `teamselect.c` also includes the header, after its own two commons.
 `captain_select.c` has a tentative `cssWork`. Both need an object's first
-common to be one that an earlier object placed, because `lbl_2_bss_100B4` and
-`lbl_2_bss_1010C` are not inflated. The 4 bytes at `0xF40C` have no reader.
-They could also be the end of `lbl_2_bss_E8CC`.
+common to be one that an earlier object placed, because `captainLoadFlags` and
+`captainSelectCamera` are not inflated. The 4 bytes at `0xF40C` have no reader.
+They could also be the end of `savedInMemRoster`.
 
 **The Challenge tables.** The three ranges `0x2E40-0x38E0`, the camera presets
 and `0x3BF8-0x4B8C` are one object:

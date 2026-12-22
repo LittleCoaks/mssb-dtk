@@ -196,7 +196,7 @@ void fn_8001B5EC(int slot, BOOL alternate);
 void fn_8001B308(int slot, int attach);
 extern u8 menuCamera[];
 u8 *getCameraByMode(s32 idx);
-void fn_2_190DC(void *a, void *b);
+void captainSelectLoad_applyActorAnims(void *a, void *b);
 ActorObjectEntry *getAnimObjectActor(void *obj);
 f32 getActorBoneAnimTime(void *actor, u16 bone);
 #define ACTOR_ENTRIES ((MenuActorEntry *)hugeAnimStructPtr->actorEntries)
@@ -1130,7 +1130,7 @@ void mapModels_setObjectsDrawn(f32 x) {
 void mapModels_drawObjects(void) {
     mapModels_updateObjects();
     PSMTXCopy((MtxPtr)menuCamera, (MtxPtr)(getCameraByMode(0) + 0x40));
-    fn_2_190DC(hugeAnimStructPtr->actorTables[2], getCameraByMode(0) + 0x40);
+    captainSelectLoad_applyActorAnims(hugeAnimStructPtr->actorTables[2], getCameraByMode(0) + 0x40);
 }
 
 // .text:0x0008ACE0 size:0x200 mapped:0x806C9D74

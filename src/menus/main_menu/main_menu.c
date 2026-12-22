@@ -85,8 +85,8 @@ extern int menuCursors[0x16];
 extern menuControlStruct *menuControlVariables;
 extern u8 lbl_80366158[0x30];
 extern u8 lineUpInfoStruct[2][9][4];
-extern E(s16, CHAR_ID) lbl_2_data_E64[2][9];
-extern E(s16, CHAR_ID) lbl_2_data_E88[18];
+extern E(s16, CHAR_ID) demoRostersWarioDK[2][9];
+extern E(s16, CHAR_ID) demoRostersMarioWario[18];
 extern u8 lbl_803CBCE0[0x8];
 extern u8 cardCheck[0x5C];
 
@@ -94,7 +94,7 @@ void clearModelState(void);
 void initializeUnknown(void);
 void requestMenuSoundGroupLoad(void *arg0);
 int updateFileLoadQueue(void);
-void fn_2_12988(void);
+void saveMenuMemoryStackRange(void);
 int loadTestTextFile(void);
 void startMemoryCardCheck(void);
 void startMenuMusic(void);
@@ -241,9 +241,9 @@ void setDemoRosterWarioVsDK(void) {
 
     for (team = 0; team < 2; team++) {
         for (slot = 0; slot < 9; slot++) {
-            cursorPositions.roster.rosterCharID[team][slot] = lbl_2_data_E64[team][slot];
+            cursorPositions.roster.rosterCharID[team][slot] = demoRostersWarioDK[team][slot];
             cursorPositions.roster.chemWCaptain[team][slot] =
-                Static_Stats_Tables.characterStats[lbl_2_data_E64[team][slot] / 9][lbl_2_data_E64[team][slot] % 9]
+                Static_Stats_Tables.characterStats[demoRostersWarioDK[team][slot] / 9][demoRostersWarioDK[team][slot] % 9]
                     .chemistryByCharacter[Static_Stats_Tables.captainSelectedID[team]];
         }
     }
@@ -267,13 +267,13 @@ void setDemoRosterFromCaptain(void) {
     for (team = 0; team < 2; team++) {
         for (slot = 0; slot < 9; slot++) {
             if (Static_Stats_Tables.captainSelectedID[team] == CHAR_ID_MARIO) {
-                id = lbl_2_data_E88[slot];
+                id = demoRostersMarioWario[slot];
                 cursorPositions.roster.rosterCharID[team][slot] = id;
                 cursorPositions.roster.chemWCaptain[team][slot] =
                     ((u8 *)&Static_Stats_Tables.characterStats[id / 9][id % 9].chemistry)
                         [Static_Stats_Tables.captainSelectedID[team]];
             } else {
-                id = lbl_2_data_E88[slot + 9];
+                id = demoRostersMarioWario[slot + 9];
                 cursorPositions.roster.rosterCharID[team][slot] = id;
                 cursorPositions.roster.chemWCaptain[team][slot] =
                     ((u8 *)&Static_Stats_Tables.characterStats[id / 9][id % 9].chemistry)
@@ -345,7 +345,7 @@ void mainMenuScreen(void) {
         break;
 
     case MAIN_MENU_STEP_SAVE_MEMORY_MARKS:
-        fn_2_12988();
+        saveMenuMemoryStackRange();
         mainMenuStep[0]++;
         break;
 

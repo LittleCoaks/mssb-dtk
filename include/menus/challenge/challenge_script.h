@@ -16,7 +16,7 @@ typedef enum ChallengeScriptOp {
     CS_OP_WAIT = 3,                // frames: pause
     CS_OP_MESSAGE = 5,             // script: start menu message script (menuMessageScriptTable index)
     CS_OP_WAIT_MESSAGE = 6,        // wait for the child task (the message) to finish
-    CS_OP_07 = 7,                  // fn_2_72054(0, 12) or mapActor_setResult(0, 1)
+    CS_OP_07 = 7,                  // challengeMapActor_setState(0, 12) or mapActor_setResult(0, 1)
     CS_OP_08 = 8,                  // wait for mapActor_takeResult(0)
     CS_OP_START_405B4 = 9,         // start task mapEvent_raiseCaptainMarker
     CS_OP_WAIT_405B4 = 10,         // wait for the child task
@@ -28,9 +28,9 @@ typedef enum ChallengeScriptOp {
     CS_OP_WAIT_4041C = 16,         // wait for the child task
     CS_OP_START_3FDE0 = 17,        // start task mapEvent_openNextArea
     CS_OP_WAIT_3FDE0 = 18,         // wait for the child task
-    CS_OP_19 = 19,                 // fn_2_72054(1, 14)
+    CS_OP_19 = 19,                 // challengeMapActor_setState(1, 14)
     CS_OP_20 = 20,                 // wait for mapActor_takeResult(1)
-    CS_OP_21 = 21,                 // fn_2_72054(0, 2)
+    CS_OP_21 = 21,                 // challengeMapActor_setState(0, 2)
     CS_OP_22 = 22,                 // wait for mapActor_takeResult(0)
     CS_OP_OPEN_WINDOWS = 23,       // open the message windows (task menuMessage_openWindowsTask)
     CS_OP_WAIT_OPEN_WINDOWS = 24,  // internal
@@ -83,10 +83,10 @@ typedef enum ChallengeScriptOp {
     CS_OP_WAIT_COIN_RESULTS = 71,         // wait for the child task
     CS_OP_MESSAGE_72 = 72,         // 400 + captain * 6 + opponent, or 562
     CS_OP_MESSAGE_73 = 73,         // 532 + captain + 6 * _442E
-    CS_OP_74 = 74,                 // fn_2_72054(0, 3)
-    CS_OP_75 = 75,                 // fn_2_72054(0, 3)
-    CS_OP_76 = 76,                 // fn_2_72054(0, 3) and fn_2_72054(opponent, 7)
-    CS_OP_77 = 77,                 // fn_2_72054(0, 3)
+    CS_OP_74 = 74,                 // challengeMapActor_setState(0, 3)
+    CS_OP_75 = 75,                 // challengeMapActor_setState(0, 3)
+    CS_OP_76 = 76,                 // challengeMapActor_setState(0, 3) and challengeMapActor_setState(opponent, 7)
+    CS_OP_77 = 77,                 // challengeMapActor_setState(0, 3)
     CS_OP_START_MEET_OPPONENT = 78,        // start task challenge_meetMinigameOpponentTask
     CS_OP_WAIT_MEET_OPPONENT = 79,         // wait for the child task
     CS_OP_START_PAN_TO_NEXT_AREA = 80,        // start task challenge_panToNextAreaTask
