@@ -117,6 +117,8 @@ typedef struct _YoshiPlantObj {
 #define PARK_PLANT_SLOTS 10
 // StadiumObject slots the park allocates.
 #define YOSHI_PARK_OBJECT_COUNT 20
+// Entries in the file list processed by the park's file loader (the table below has 20).
+#define YOSHI_PARK_FILE_ENTRY_COUNT 14
 
 // One slot more than the placements it holds; the clearing loops write the end marker to unused rows.
 static YoshiPlantPlacement plantPlacements[PARK_PLANT_SLOTS + 1] = {
@@ -183,8 +185,8 @@ void loadYoshiPark(void** files) {
     stadiumObjectCollision.preUpdateFunc = updateGameStatusFlag;
     stadiumObjectCollision.updateFunc = yoshiPark_updateAmbientSounds;
     ambientActive = FALSE;
-    ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, 0x38);
-    processStadiumFileObjects(yoshiParkFileTypes, 0xE, (u8*)files, ids);
+    ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, YOSHI_PARK_FILE_ENTRY_COUNT * sizeof(u32));
+    processStadiumFileObjects(yoshiParkFileTypes, YOSHI_PARK_FILE_ENTRY_COUNT, (u8*)files, ids);
 
     plantCount = 0;
     for (i = 0; i < PARK_PLANT_SLOTS; i++) {

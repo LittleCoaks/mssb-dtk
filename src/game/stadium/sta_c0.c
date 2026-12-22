@@ -311,12 +311,12 @@ void loadMarioStadium(void** files) {
         stadiumObjectCollision.crowd->ticksPerFrame = MARIO_CROWD_TICKS_PER_FRAME;
         for (i = 0; i < MARIO_CROWD_SIZE; i++) {
             stadiumObjectCollision.crowd->fans[i].type = marioCrowdSeats[i].type;
-            if (marioCrowdSeats[i].frame < 6) {
+            if (marioCrowdSeats[i].frame < MARIO_CROWD_FRAMES_PER_LOOP) {
                 stadiumObjectCollision.crowd->fans[i].frame = marioCrowdSeats[i].frame;
             } else {
-                stadiumObjectCollision.crowd->fans[i].frame = rand() % 6;
+                stadiumObjectCollision.crowd->fans[i].frame = rand() % MARIO_CROWD_FRAMES_PER_LOOP;
             }
-            if (marioCrowdSeats[i].phase < 5) {
+            if (marioCrowdSeats[i].phase < MARIO_CROWD_TICKS_PER_FRAME) {
                 stadiumObjectCollision.crowd->fans[i].phase = marioCrowdSeats[i].phase;
             } else {
                 crowd = stadiumObjectCollision.crowd;
@@ -333,13 +333,13 @@ void loadMarioStadium(void** files) {
         stadiumObjectCollision.crowdAlt->ticksPerFrame = MARIO_CROWD_ALT_TICKS_PER_FRAME;
         for (i = 0; i < MARIO_CROWD_ALT_SIZE; i++) {
             stadiumObjectCollision.crowdAlt->fans[i].type = marioCrowdAltSeats[i].type;
-            if (marioCrowdAltSeats[i].frame < 2) {
+            if (marioCrowdAltSeats[i].frame < MARIO_CROWD_ALT_FRAMES_PER_LOOP) {
                 stadiumObjectCollision.crowdAlt->fans[i].frame = marioCrowdAltSeats[i].frame;
             } else {
                 // BUG: this group has 2 frames per loop, not 6.
-                stadiumObjectCollision.crowdAlt->fans[i].frame = rand() % 6;
+                stadiumObjectCollision.crowdAlt->fans[i].frame = rand() % MARIO_CROWD_FRAMES_PER_LOOP;
             }
-            if (marioCrowdAltSeats[i].phase < 8) {
+            if (marioCrowdAltSeats[i].phase < MARIO_CROWD_ALT_TICKS_PER_FRAME) {
                 stadiumObjectCollision.crowdAlt->fans[i].phase = marioCrowdAltSeats[i].phase;
             } else {
                 crowd = stadiumObjectCollision.crowdAlt;

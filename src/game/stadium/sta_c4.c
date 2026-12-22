@@ -65,6 +65,10 @@ typedef enum _GARDEN_BLOCK_TYPE {
 #define GARDEN_POOL_RIM_COUNT 21
 #define GARDEN_POOL_CENTER 20
 #define GARDEN_POOL_WEDGE_COUNT 20
+// Points on each spoke from the pool centre to a rim point (the rim point is not one of them).
+#define GARDEN_POOL_SPOKE_POINTS 20
+// Spoke length in steps: point j sits j / GARDEN_POOL_SPOKE_STEPS of the way to the rim.
+#define GARDEN_POOL_SPOKE_STEPS 22
 
 // Crowd animation: frames in a loop and game ticks per frame, for the main and the alternate crowd.
 #define GARDEN_CROWD_FRAMES_PER_LOOP 6
@@ -380,8 +384,8 @@ void peachGarden_drawFountainPool(void* view) {
             continue;
         }
         PSVECSubtract(&poolRimPoints[i], &poolRimPoints[GARDEN_POOL_CENTER], &toRim);
-        for (j = 1; j <= 20; j++) {
-            PSVECScale(&toRim, j / 22.0f, &step);
+        for (j = 1; j <= GARDEN_POOL_SPOKE_POINTS; j++) {
+            PSVECScale(&toRim, j / (f32)GARDEN_POOL_SPOKE_STEPS, &step);
             PSVECAdd(&poolRimPoints[GARDEN_POOL_CENTER], &step, &points[count]);
             count++;
         }

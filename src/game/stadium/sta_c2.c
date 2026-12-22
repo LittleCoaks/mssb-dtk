@@ -1287,18 +1287,18 @@ void chainChomp_layOutChain(PalaceChompObj* obj) {
     near.z += obj->pos.z;
     PSVECSubtract(&near, &far, &diff);
     mag = PSVECMag(&diff);
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < PALACE_CHAIN_SEGMENTS + 1; i++) {
         obj->links[i].pos.x = (i / (f32)PALACE_CHAIN_SEGMENTS) * diff.x + far.x;
         obj->links[i].pos.y = (i / (f32)PALACE_CHAIN_SEGMENTS) * diff.y + far.y;
         obj->links[i].pos.z = (i / (f32)PALACE_CHAIN_SEGMENTS) * diff.z + far.z;
     }
-    for (i = 0; i < 8; i++) {
-        obj->links[i].pos.y -= (7.125f - mag / 2) * sinf_kludge(3.1415927f * (i / 7.0f));
+    for (i = 0; i < PALACE_CHAIN_SEGMENTS + 1; i++) {
+        obj->links[i].pos.y -= (7.125f - mag / 2) * sinf_kludge(3.1415927f * (i / (f32)PALACE_CHAIN_SEGMENTS));
         if (obj->links[i].pos.y < obj->links[i].radius) {
             obj->links[i].pos.y = obj->links[i].radius;
         }
     }
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < PALACE_CHAIN_SEGMENTS + 1; i++) {
         memcpy(&obj->links[i].prevPos, &obj->links[i].pos, sizeof(Vec));
         memset(&obj->links[i].vel, 0, sizeof(Vec));
         memset(&obj->links[i].accel, 0, sizeof(Vec));
