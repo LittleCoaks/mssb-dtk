@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/stadium/sta_c5.h"
+#include "main/graphics/File_0x8003a688.h"
 #include "game/stadium/stadium_hazards.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_sta_c5
 #include "header_rep_data.h"
@@ -2508,7 +2509,7 @@ void dkJungle_drawDistortionDispObj(struct DODisplayObj* dispObj, Mtx view) {
         switch (entry->id) {
         case 1:
             break;
-        case DKJUNGLE_ENTRY_SETUP_VTX:
+        case DISPLAY_STATE_KIND_VTX_DESC:
             GXClearVtxDesc();
             descCount = 0;
             if (entry->setting & 3) {
@@ -2533,7 +2534,8 @@ void dkJungle_drawDistortionDispObj(struct DODisplayObj* dispObj, Mtx view) {
             desc[descCount].mAttr = GX_VA_NULL;
             GXSetVtxDescv(desc);
             break;
-        case DKJUNGLE_ENTRY_SETUP_EFFECT:
+        case DISPLAY_STATE_KIND_CALLBACK:
+
             GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
             dkJungle_setupScreenTexGen(dispObj, view);
             break;
