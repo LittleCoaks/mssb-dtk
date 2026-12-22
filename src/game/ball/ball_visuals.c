@@ -74,6 +74,24 @@ void ballTrail_draw(void* arg);
 s32 ballTrail_buildRibbon(VecRing* list, s32 capacity, Vec* positions, u32* colors, u32 color, f32 width,
                Vec* capPositions, u32* capColors, Vec* direction);
 
+// Indexes into BALL_MODELS for the ball, its shadow, markers and guides. The star ball models come
+// from starBallOffsets. Model 0 is the ball itself. Models 4 and 7 to 13 are not named here.
+// Models 17 to 20 are only hidden here.
+typedef enum _BALL_SLOT {
+    BALL_SLOT_SHADOW = 1,
+    BALL_SLOT_LANDING_MARKER = 2,
+    BALL_SLOT_LANDING_MARKER_FIELDER = 3, // a fielder is at the landing spot
+    BALL_SLOT_BATTING_GUIDE = 5,
+    BALL_SLOT_BATTING_GUIDE_TRIMMED = 6,
+    BALL_SLOT_GARLIC = 14, // Wario or Waluigi garlic in the air
+    BALL_SLOT_WARIO_GARLIC_LANDING_BURST = 15, // set only while the ball is about to land
+    BALL_SLOT_WALUIGI_GARLIC_LANDING_BURST = 16,
+} BALL_SLOT;
+
+// The ball trail: the number of styles, and the most points one trail keeps.
+#define BALL_TRAIL_STYLE_COUNT 12
+#define BALL_TRAIL_MAX_POINTS 60
+
 static u8 starBallOffsets[16] = { 0x00, 0x00, 0x00, 0x0C, 0x0D, 0x07, 0x07, 0x0A, 0x0B, 0x08, 0x09 };
 static f32 ballShadowScales[2] = { 2.5f, 5.0f };
 static f32 bombScales[2] = { 0.6f, 0.6f };
@@ -83,7 +101,7 @@ static u16 ballTrailTexCoords[8][2] ATTRIBUTE_ALIGN(32) = {
     { 0x0000, 0x4000 }, { 0x4000, 0x4000 }, { 0x0000, 0x2000 }, { 0x4000, 0x2000 },
     { 0x0000, 0x1000 }, { 0x4000, 0x1000 }, { 0x0000, 0x0800 }, { 0x4000, 0x0800 },
 };
-static TrailDef ballTrailStyles[12] = {
+static TrailDef ballTrailStyles[BALL_TRAIL_STYLE_COUNT] = {
     { (TextureRecord*)0x00, 0.1f, 0.1f, 60 },  { (TextureRecord*)0x0A, 0.2f, 0.2f, 30 },
     { (TextureRecord*)0x0B, 0.4f, 0.4f, 60 },  { (TextureRecord*)0x0A, 0.3f, 0.3f, 50 },
     { (TextureRecord*)0x0B, 0.5f, 0.5f, 100 }, { (TextureRecord*)0x0B, 1.0f, 1.0f, 100 },
@@ -120,7 +138,7 @@ static s32 ballTrailType;
 static s32 lbl_3_bss_169C;
 static TrailMesh ballTrailMeshes[2][2];
 static VecRing ballTrailPositions;
-static Vec ballTrailPositionStorage[60] ATTRIBUTE_ALIGN(32);
+static Vec ballTrailPositionStorage[BALL_TRAIL_MAX_POINTS] ATTRIBUTE_ALIGN(32);
 static u8 ballTrailStrip[0x180] ATTRIBUTE_ALIGN(32);
 static u8 ballTrailStripReversed[0x180] ATTRIBUTE_ALIGN(32);
 static Vec ballTrailRibbonPositions[2][120] ATTRIBUTE_ALIGN(32);
@@ -168,15 +186,15 @@ void spawnContactWordSprite(void) {
 
     if (g_Ball.framesSinceHit == 0 && (g_SceneEffects.flags & SCENE_FX_CONTACT_WORD) == 0) {
         if (g_Batter.captainStarSwingActivated != 0 || g_Batter.didNonCaptainStarSwingConnect != 0) {
-            type = 4;
+            type = CONTACT_WORD_STAR;
         } else if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_BUNT) {
-            type = 0;
+            type = CONTACT_WORD_BUNT;
         } else if (g_Batter.deadCenterContactInd != 0) {
-            type = 3;
+            type = CONTACT_WORD_DEAD_CENTER;
         } else if (g_Batter.contactType == HIT_CONTACT_TYPE_PERFECT) {
-            type = 2;
+            type = CONTACT_WORD_PERFECT;
         } else {
-            type = 1;
+            type = CONTACT_WORD_SOUR_OR_NICE;
         }
         if (g_Batter.batterHand == BATTING_HAND_RIGHT) {
             setContactWordSprite(type, g_Batter.hitContactPos.x, -g_Batter.hitContactPos.y, g_Batter.hitContactPos.z);
@@ -211,9 +229,9 @@ void ballAnimations(void) {
     BALL_MODELS[14].visible = FALSE;
     BALL_MODELS[15].visible = FALSE;
     BALL_MODELS[16].visible = FALSE;
-    BALL_MODELS[1].visible = FALSE;
-    BALL_MODELS[2].visible = FALSE;
-    BALL_MODELS[3].visible = FALSE;
+    BALL_MODELS[BALL_SLOT_SHADOW].visible = FALSE;
+    BALL_MODELS[BALL_SLOT_LANDING_MARKER].visible = FALSE;
+    BALL_MODELS[BALL_SLOT_LANDING_MARKER_FIELDER].visible = FALSE;
     g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] = CAPTAIN_STAR_TYPE_NONE;
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT ||
         g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PIRANHA_PANIC ||
@@ -280,10 +298,10 @@ void ballAnimations(void) {
     model->rot.y = shortAngleToRad_Capped(BALL_SPIN.pitch);
     model->rot.z = shortAngleToRad_Capped(BALL_SPIN.roll);
     if (g_Ball.warioWaluGarlicIsActive) {
-        index = 14;
+        index = BALL_SLOT_GARLIC;
         isWaluigi = g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_WARIO;
         if (g_Ball.framesUntilBallHitsGround <= g_SceneEffects.garlicLandingBurstFrames[isWaluigi != FALSE]) {
-            index = isWaluigi + 15;
+            index = isWaluigi + BALL_SLOT_WARIO_GARLIC_LANDING_BURST;
         }
         garlicIndex = index;
         garlicModel = &BALL_MODELS[index];
@@ -383,13 +401,13 @@ void ballAnimations(void) {
     }
     if (garlicModel != NULL) {
         switch (garlicIndex) {
-        case 14:
+        case BALL_SLOT_GARLIC:
             garlicScaleCode = CAPTAIN_STAR_TYPE_NONE;
             break;
-        case 15:
+        case BALL_SLOT_WARIO_GARLIC_LANDING_BURST:
             garlicScaleCode = CAPTAIN_STAR_TYPE_WARIO;
             break;
-        case 16:
+        case BALL_SLOT_WALUIGI_GARLIC_LANDING_BURST:
             garlicScaleCode = CAPTAIN_STAR_TYPE_WALUIGI;
             break;
         }
@@ -408,27 +426,27 @@ void ballShadow_update(BOOL visible) {
     BallModel* models = BALL_MODELS;
     s32 type;
 
-    models[1].visible = FALSE;
-    models[1].pos.x = g_Ball.ballPosition.x;
-    models[1].pos.y = -g_Ball.physicsSubstruct.twoFrameLookback[1] - 0.04f;
-    models[1].pos.z = g_Ball.ballPosition.z;
+    models[BALL_SLOT_SHADOW].visible = FALSE;
+    models[BALL_SLOT_SHADOW].pos.x = g_Ball.ballPosition.x;
+    models[BALL_SLOT_SHADOW].pos.y = -g_Ball.physicsSubstruct.twoFrameLookback[1] - 0.04f;
+    models[BALL_SLOT_SHADOW].pos.z = g_Ball.ballPosition.z;
     if (g_Ball.warioWaluGarlicIsActive) {
         if (g_Ball.framesSinceHit & 1) {
-            models[1].pos.x = g_Ball.warioStarHitCoords[2].x;
-            models[1].pos.z = g_Ball.warioStarHitCoords[2].z;
+            models[BALL_SLOT_SHADOW].pos.x = g_Ball.warioStarHitCoords[2].x;
+            models[BALL_SLOT_SHADOW].pos.z = g_Ball.warioStarHitCoords[2].z;
         }
     } else if (g_Pitcher.warioWaluStarAnimationStage == 1 && (g_Pitcher.pitchTotalTimeCounter & 1)) {
-        models[1].pos.x = (g_Pitcher.ballCurrentPosition.x + g_Pitcher.pitchX_parabolicAdjustment) -
+        models[BALL_SLOT_SHADOW].pos.x = (g_Pitcher.ballCurrentPosition.x + g_Pitcher.pitchX_parabolicAdjustment) -
                           g_Pitcher.starPitchPositionAdjustment.x;
     }
     if (g_Ball.fielderActionOccuring) {
-        models[1].pos.x = g_Ball.fielderActionCatchCoords.x;
-        models[1].pos.y = -g_Ball.fielderActionCatchCoords.y;
-        models[1].pos.z = g_Ball.fielderActionCatchCoords.z;
+        models[BALL_SLOT_SHADOW].pos.x = g_Ball.fielderActionCatchCoords.x;
+        models[BALL_SLOT_SHADOW].pos.y = -g_Ball.fielderActionCatchCoords.y;
+        models[BALL_SLOT_SHADOW].pos.z = g_Ball.fielderActionCatchCoords.z;
     }
     if (g_Ball.hitNoteBlockInd) {
-        models[1].pos.x = stadiumObjectCollision.hitBallPos.x;
-        models[1].pos.z = stadiumObjectCollision.hitBallPos.z;
+        models[BALL_SLOT_SHADOW].pos.x = stadiumObjectCollision.hitBallPos.x;
+        models[BALL_SLOT_SHADOW].pos.z = stadiumObjectCollision.hitBallPos.z;
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         baseballCTRLSetScale(ballShadowScales[1], 1.0f, ballShadowScales[1], 1);
@@ -436,11 +454,11 @@ void ballShadow_update(BOOL visible) {
         baseballCTRLSetScale(ballShadowScales[0], 1.0f, ballShadowScales[0], 1);
     }
     if (visible) {
-        type = g_Ball.collisionCode & 0x7F;
+        type = g_Ball.collisionCode & BALL_COLLISION_KIND_MASK;
         if (type == BALL_COLLISION_TYPE_GRASS || type == BALL_COLLISION_TYPE_DIRT ||
             type == BALL_COLLISION_TYPE_ROUGH_TERRAIN || type == BALL_COLLISION_TYPE_WATER ||
-            (type >= 0x70 && type < 0x79)) {
-            models[1].visible = TRUE;
+            (type >= TOY_FIELD_PAD_KIND_FIRST && type < TOY_FIELD_PAD_KIND_END)) {
+            models[BALL_SLOT_SHADOW].visible = TRUE;
         }
     }
 }
@@ -455,8 +473,8 @@ void ballVisuals_updateLandingMarker(void) {
     f32 height;
     f32 rot;
 
-    BALL_MODELS[2].visible = FALSE;
-    BALL_MODELS[3].visible = FALSE;
+    BALL_MODELS[BALL_SLOT_LANDING_MARKER].visible = FALSE;
+    BALL_MODELS[BALL_SLOT_LANDING_MARKER_FIELDER].visible = FALSE;
     if (g_Stats.replayInd) {
         return;
     }
@@ -498,12 +516,12 @@ void ballVisuals_updateLandingMarker(void) {
     if (g_FieldingLogic.fielderAtLandingSpotInd) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
             (g_Practice.selectedPracticeType == PRACTICE_TYPE_BATTING || g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BATTING)) {
-            index = 2;
+            index = BALL_SLOT_LANDING_MARKER;
         } else {
-            index = 3;
+            index = BALL_SLOT_LANDING_MARKER_FIELDER;
         }
     } else {
-        index = 2;
+        index = BALL_SLOT_LANDING_MARKER;
     }
     model = &BALL_MODELS[index];
     model->visible = TRUE;
@@ -539,9 +557,9 @@ void battingGuide_update(void) {
     BallModel* model;
 
     if (g_Batter.trimmedBat == 1) {
-        model = &BALL_MODELS[6];
+        model = &BALL_MODELS[BALL_SLOT_BATTING_GUIDE_TRIMMED];
     } else {
-        model = &BALL_MODELS[5];
+        model = &BALL_MODELS[BALL_SLOT_BATTING_GUIDE];
     }
     model->visible = FALSE;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
@@ -584,11 +602,11 @@ void ballVisuals_resetStarTypeAndTrail(void) {
 // .text:0x000690FC size:0x70 mapped:0x806A8190
 void hideBallModels(void) {
     BALL_MODELS[0].visible = FALSE;
-    BALL_MODELS[1].visible = FALSE;
-    BALL_MODELS[2].visible = FALSE;
-    BALL_MODELS[3].visible = FALSE;
-    BALL_MODELS[5].visible = FALSE;
-    BALL_MODELS[6].visible = FALSE;
+    BALL_MODELS[BALL_SLOT_SHADOW].visible = FALSE;
+    BALL_MODELS[BALL_SLOT_LANDING_MARKER].visible = FALSE;
+    BALL_MODELS[BALL_SLOT_LANDING_MARKER_FIELDER].visible = FALSE;
+    BALL_MODELS[BALL_SLOT_BATTING_GUIDE].visible = FALSE;
+    BALL_MODELS[BALL_SLOT_BATTING_GUIDE_TRIMMED].visible = FALSE;
     BALL_MODELS[7].visible = FALSE;
     BALL_MODELS[8].visible = FALSE;
     BALL_MODELS[9].visible = FALSE;
@@ -653,11 +671,11 @@ void ballSpinSetting(void) {
                 BALL_SPIN.pitch = 0;
                 BALL_SPIN.yaw = 0;
             } else if (g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_YOSHI || g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_BIRDO) {
-                BALL_SPIN.pitch = -(g_Ball.ballTravelAngle - 0x400);
+                BALL_SPIN.pitch = -(g_Ball.ballTravelAngle - ANGLE4K(90));
                 BALL_SPIN.roll = 0;
                 BALL_SPIN.yaw += (s16)(200.0f * g_Ball.ballVelocity);
             } else if (g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_BOWSER || g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_BOWSERJR) {
-                BALL_SPIN.pitch = normalizeAngle(0xC00 - g_Ball.Hit_HorizontalAngle);
+                BALL_SPIN.pitch = normalizeAngle(ANGLE4K(270) - g_Ball.Hit_HorizontalAngle);
                 BALL_SPIN.yaw = 0;
                 BALL_SPIN.roll = 0;
             } else if (g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_DK || g_MatchHudState[MATCH_HUD_BALL_STAR_TYPE] == CAPTAIN_STAR_TYPE_DIDDY) {
@@ -674,7 +692,7 @@ void ballSpinSetting(void) {
                 BALL_SPIN.roll = 0;
             } else {
                 BALL_SPIN.roll = 0;
-                BALL_SPIN.pitch = 0x800 - g_Ball.ballTravelAngle;
+                BALL_SPIN.pitch = ANGLE4K(180) - g_Ball.ballTravelAngle;
                 if (g_Ball.AtBat_ContactResult == 0) {
                     BALL_SPIN.yaw += (s16)(400.0f * g_Ball.ballVelocity);
                 } else if (g_Ball.ballState == BALL_STATE_THROWN && !g_Ball.thrownBallHasHitGround) {
@@ -730,7 +748,7 @@ void displayBallTrail(void) {
             }
         } else if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_NONE && g_Pitcher.ballHaloTrainInd_unused) {
             setupBallTrailEffect(10, 45);
-        } else if (g_Pitcher.ChargePitchType == 3) {
+        } else if (g_Pitcher.ChargePitchType == CHARGE_PITCH_TYPE_PERFECT) {
             setupBallTrailEffect(2, 45);
         } else if (g_Pitcher.ChargePitchType != 0) {
             setupBallTrailEffect(1, 45);
@@ -1050,7 +1068,7 @@ void ballTrail_update(void) {
     s32 idx = drawBufferIndex;
     s32 dir;
 
-    dir = (ballTrail_buildRibbon(&ballTrailPositions, 60, ballTrailRibbonPositions[idx], ballTrailRibbonColors[idx],
+    dir = (ballTrail_buildRibbon(&ballTrailPositions, BALL_TRAIL_MAX_POINTS, ballTrailRibbonPositions[idx], ballTrailRibbonColors[idx],
                       (u32)ballTrailAlpha | 0xFFFFFF00, ballTrailStyles[ballTrailType].width,
                       ballTrailCapPositions[idx], ballTrailCapColors[idx], ((TrailDrawNode*)currentDrawingItem)->direction) +
            1) >> 1;
@@ -1101,7 +1119,7 @@ static inline void buildTrailStrip(void) {
         *dl++ = i * 2 + 1;
         *dl++ = i;
         *dl++ = 7 - (i & 1) * 2;
-    } while (++i < 60);
+    } while (++i < BALL_TRAIL_MAX_POINTS);
     DCStoreRangeNoSync(start, dl - start);
 }
 
@@ -1165,7 +1183,7 @@ void ballTrail_startFade(u16 frames) {
 void ballTrail_initTextures(TextureHeader* textures) {
     int i;
 
-    for (i = 1; i < 12; i++) {
+    for (i = 1; i < BALL_TRAIL_STYLE_COUNT; i++) {
         ballTrailStyles[i].texture = &textures->records[(s32)ballTrailStyles[i].texture];
         if (0.0f == ballTrailStyles[i].widthRatio) {
             ballTrailStyles[i].widthRatio = 1.0f;

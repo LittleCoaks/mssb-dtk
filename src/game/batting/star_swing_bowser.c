@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_starSwingBowser
 #include "game/batting/star_swing_bowser.h"
+#include "game/batting/star_effect_stage.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/mtx.h"
@@ -21,7 +22,7 @@ void bowserStarSwing_spawnTrail(void) {
     int effectIndex;
 
     if (g_GameLogic.framesInLiveBallScene >= 0) {
-        effectIndex = 2;
+        effectIndex = STAR_EFFECT_STAGE_LIVE_BALL;
     } else {
         effectIndex = g_Ball.framesSinceHit > 0;
     }

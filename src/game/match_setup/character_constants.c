@@ -60,7 +60,7 @@ UIRecordDescriptor flameSpriteRecords[0x520 / sizeof(UIRecordDescriptor)] = {
 
 u8 runnerHiddenAtBat[8] = { 0, 1, 0, 1, 0, 0, 0, 0 };
 
-BatterReachStruct BatterHitbox[54] = {
+BatterReachStruct BatterHitbox[NUM_CHOOSABLE_CHARACTERS] = {
     { -0.65f, 0.55f, -0.2f, 1.5f, -2.1f, -1.0f, 0.05f, 1.0f, 0.0f },
     { -0.65f, 0.65f, 0.3f, 1.9f, -1.8f, -1.0f, 0.05f, 1.0f, 0.0f },
     { -0.55f, 0.65f, 0.4f, 1.4f, -2.65f, -1.0f, 0.05f, 1.0f, 1.0f },
@@ -248,7 +248,7 @@ RunnerCharConstsTable runnerCharConsts = {
     { 0x00, 0x00 },
 };
 
-s16 runnerAnimFrames[54][3] = {
+s16 runnerAnimFrames[NUM_CHOOSABLE_CHARACTERS][3] = {
     { 25, 75, 42 },
     { 25, 75, 42 },
     { 25, 75, 42 },
@@ -305,7 +305,8 @@ s16 runnerAnimFrames[54][3] = {
     { 25, 75, 42 },
 };
 
-s16 FielderHitboxConsts[55][8] = {
+// Entry NUM_CHOOSABLE_CHARACTERS is not a character: roster_init.c reads it as the minimum hitbox sizes.
+s16 FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS + 1][8] = {
     { 117, 80, 75, 185, 80, 335, 140, 100 },
     { 120, 80, 75, 185, 80, 350, 140, 100 },
     { 250, 80, 100, 250, 95, 580, 300, 250 },
@@ -394,7 +395,7 @@ u8 throwWindupReleaseFrames[0x110] = {
     0x00, 0x00,
 };
 
-u8 bodyCheckAnimFrames[54][4] = {
+u8 bodyCheckAnimFrames[NUM_CHOOSABLE_CHARACTERS][4] = {
     { 0x0D, 0x1E, 0x78, 0x05 },
     { 0x0D, 0x08, 0x78, 0x05 },
     { 0x06, 0x08, 0x78, 0x05 },
@@ -453,7 +454,7 @@ u8 bodyCheckAnimFrames[54][4] = {
 
 u8 wallJumpAnimLeadFrames = 25;
 
-s16 characterHeightsCm[54] __attribute__((aligned(8))) = {
+s16 characterHeightsCm[NUM_CHOOSABLE_CHARACTERS] __attribute__((aligned(8))) = {
     200, 230, 240, 150, 240, 240, 190, 150, 150, 290, 200, 350,
     180, 150, 170, 150, 140, 230, 150, 170, 230, 200, 200, 200,
     150, 150, 150, 180, 120, 150, 150, 150, 150, 170, 170, 170,

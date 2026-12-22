@@ -230,8 +230,8 @@ void resetGameControlVars_duringNewInning(void) {
     s32 slot;
     s32 team;
 
-    for (team = 0; team < 2; team++) {
-        for (slot = 0; slot < 9; slot++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
+        for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
             if (lineUpInfoStruct[team][slot][3] == 1) {
                 playerAppearances[team][slot].lastInning = g_Scores.Inning;
             }

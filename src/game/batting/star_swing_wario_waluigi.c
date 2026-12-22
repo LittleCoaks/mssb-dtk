@@ -21,9 +21,18 @@ typedef struct {
 } GarlicStarSwingNode;
 
 
+// Stages of one garlic trail. Each character has four, and Waluigi's trails follow Wario's.
+typedef enum _GARLIC_TRAIL_STAGE {
+    GARLIC_TRAIL_BEFORE_LIVE_BALL = 0,
+    GARLIC_TRAIL_LIVE_BALL = 1,
+    GARLIC_TRAIL_SPLIT = 2,
+    GARLIC_TRAIL_AFTER_SPLIT = 3,
+    GARLIC_TRAIL_STAGE_COUNT = 4,
+} GARLIC_TRAIL_STAGE;
+
 // Wario's trail, then Waluigi's. Each has four stages: from the hit until the live-ball scene starts,
 // from there until the ball splits in two, the burst as it splits, and after that.
-BallTrailParams garlicStarSwingTrailParams[8] = {
+BallTrailParams garlicStarSwingTrailParams[2 * GARLIC_TRAIL_STAGE_COUNT] = {
     { 0, 4, 3, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFF0000, { 0, 50000 }, 20000 },
     { 0, 4, 3, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFF0000, { 0, 50000 }, 20000 },
     { 0, 4, 12, 200000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFF0000, { 0, 50000 }, 20000 },
@@ -92,15 +101,16 @@ void garlicStarSwing_update(void) {
         return;
     }
     if (node->stage == 0) {
+        // 0 is GARLIC_TRAIL_BEFORE_LIVE_BALL, 1 is GARLIC_TRAIL_LIVE_BALL.
         effectIndex = g_GameLogic.framesInLiveBallScene >= 0;
     } else if (node->stage == 1) {
         node->stage = 2;
-        effectIndex = 2;
+        effectIndex = GARLIC_TRAIL_SPLIT;
     } else {
-        effectIndex = 3;
+        effectIndex = GARLIC_TRAIL_AFTER_SPLIT;
     }
     if (node->waluigiInd != 0) {
-        effectIndex += 4;
+        effectIndex += GARLIC_TRAIL_STAGE_COUNT;
     }
     PSVECSubtract((Vec*)&g_SceneEffects.starEffectPrevPos, (Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta);
     if (PSVECMag((Vec*)&delta)) {
@@ -110,7 +120,8 @@ void garlicStarSwing_update(void) {
     decoyPos.x = g_Ball.warioStarHitCoords[2].x;
     decoyPos.y = -g_Ball.warioStarHitCoords[2].y;
     decoyPos.z = g_Ball.warioStarHitCoords[2].z;
-    if (effectIndex % 4 == 3) {
+    // GARLIC_TRAIL_AFTER_SPLIT - 1 is GARLIC_TRAIL_SPLIT, so a landing burst uses the split trail.
+    if (effectIndex % GARLIC_TRAIL_STAGE_COUNT == GARLIC_TRAIL_AFTER_SPLIT) {
         PSVECSubtract((Vec*)&g_SceneEffects.garlicDecoyPrevPos, (Vec*)&decoyPos, (Vec*)&delta);
         if (PSVECMag((Vec*)&delta)) {
             if (g_Ball.framesUntilBallHitsGround == g_SceneEffects.garlicLandingBurstFrames[node->waluigiInd != 0]) {

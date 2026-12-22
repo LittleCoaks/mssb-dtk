@@ -29,7 +29,7 @@
 PauseControl pauseControl;
 
 extern u8 highLevelSimulationFlag[4];
-extern s8 lineUpInfoStruct[2][9][4];
+extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 extern u8 CommonUIFiles_pauseMenu[0x3E0];
 extern u8 menuFxVolumes[];
 // The options of one pause menu, top to bottom.
@@ -1125,7 +1125,7 @@ void controlOptionsMenu(void) {
     int i;
     InputStruct* input;
 
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < TEAMS_PER_GAME; i++) {
         input = &g_Controls[g_GameLogic.teamPort[i]];
         if (g_GameLogic.teamIsCPU[i] != 0) {
             continue;

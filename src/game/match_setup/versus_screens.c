@@ -17,6 +17,7 @@
 #include "header_rep_data.h"
 
 #include "game/UnknownHomes_Game.h"
+#include "game/match_setup/inning_phase.h"
 #include "game/camera/camera_script.h"
 #include "game/camera/camera.h"
 #include "static/UnknownHomes_Static.h"
@@ -39,7 +40,18 @@
 #include "HugeAnimStruct.h"
 
 
-#define CHARACTER_COUNT 55
+// Steps inside gameStatusStep for GAME_STATUS_BATTER_CELEBRATION (postReplayBatterCelebration).
+typedef enum _POST_REPLAY_CELEBRATION_STEP {
+    POST_REPLAY_CELEBRATION_STEP_WAIT_FOR_LOAD = 0,
+    POST_REPLAY_CELEBRATION_STEP_START_CAMERA = 1,
+    POST_REPLAY_CELEBRATION_STEP_RESET_FRAMES = 2,
+    POST_REPLAY_CELEBRATION_STEP_PLAY_CUTSCENE = 3,
+    POST_REPLAY_CELEBRATION_STEP_FINISH = 5,
+} POST_REPLAY_CELEBRATION_STEP;
+
+// Length of the character-indexed tables in this file. The last entry (NUM_CHOOSABLE_CHARACTERS) has no character,
+// and nothing here reads it: every lookup uses a charID from 0 to NUM_CHOOSABLE_CHARACTERS - 1.
+#define CHARACTER_COUNT (NUM_CHOOSABLE_CHARACTERS + 1)
 
 extern void setCharacterCastsShadow(int index, int enable);
 
@@ -319,7 +331,7 @@ typedef struct VsFadeItem {
     /*0x22*/ s16 shakeState; // homeRunTrot_shakeCameraOnFootsteps
 } VsFadeItem;
 
-s32 tripleCameraMotionIDs[55] = {
+s32 tripleCameraMotionIDs[CHARACTER_COUNT] = {
     0x78, 0x76, 0x76, 0x76, 0x76, 0x76, 0x76, 0x76,
     0x76, 0x76, 0x79, 0x76, 0x76, 0x76, 0x76, 0x76,
     0x76, 0x76, 0x76, 0x76, 0x76, 0x76, 0x76, 0x76,
@@ -337,7 +349,7 @@ s32 championshipCameraMotionIDs[6] = {
     0x11C, 0x11D, 0x11E, 0x11A, 0x11F, 0x11B,
 };
 
-s32 cameraTargetBodyParts[54] = {
+s32 cameraTargetBodyParts[NUM_CHOOSABLE_CHARACTERS] = {
     0x9, 0x9, 0x9, 0x9, 0x9, 0x9, 0x9, 0x9,
     0x9, 0x4E, 0x9, 0x9, 0x9, 0x9, 0x9, 0x9,
     0x9, 0x9, 0x9, 0x9, 0x9, 0x9, 0x9, 0x9,
@@ -469,15 +481,15 @@ void postReplayBatterCelebration(void) {
     s32 i;
 
     switch (g_GameLogic.gameStatusStep) {
-    case 0:
+    case POST_REPLAY_CELEBRATION_STEP_WAIT_FOR_LOAD:
         if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             g_pCamera->scripts[0].holdPictureActive = 1;
             g_pCamera->scripts[0].holdPictureFrames = 2;
             insertSceneTask(cutscene_holdPictureTask, 6);
-            g_GameLogic.gameStatusStep = 1;
+            g_GameLogic.gameStatusStep = POST_REPLAY_CELEBRATION_STEP_START_CAMERA;
         }
         break;
-    case 1:
+    case POST_REPLAY_CELEBRATION_STEP_START_CAMERA:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         vsScreenBegin(CUTSCENE_KIND_BATTER_CELEBRATION);
         if (g_Runners[0].baseStandingOn == 1) {
@@ -489,12 +501,12 @@ void postReplayBatterCelebration(void) {
         } else {
             camera_switchScene(single_cameraSceneIDs[g_Runners[0].charID]);
         }
-        g_GameLogic.gameStatusStep = 2;
+        g_GameLogic.gameStatusStep = POST_REPLAY_CELEBRATION_STEP_RESET_FRAMES;
         break;
-    case 2:
+    case POST_REPLAY_CELEBRATION_STEP_RESET_FRAMES:
         g_GameLogic.framesInGameStatus_copy = 0;
-        g_GameLogic.gameStatusStep = 3;
-    case 3:
+        g_GameLogic.gameStatusStep = POST_REPLAY_CELEBRATION_STEP_PLAY_CUTSCENE;
+    case POST_REPLAY_CELEBRATION_STEP_PLAY_CUTSCENE:
         cutscene_moveActorsToTargets();
         vsScreenAdvanceFrame();
         if (checkForButtonPressToSkip(1, 0x1100) && g_pCutsceneState->frame < g_pCutsceneState->endFrame - 8 &&
@@ -508,7 +520,7 @@ void postReplayBatterCelebration(void) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (g_pCutsceneState->frame == g_pCutsceneState->endFrame) {
-            g_GameLogic.gameStatusStep = 5;
+            g_GameLogic.gameStatusStep = POST_REPLAY_CELEBRATION_STEP_FINISH;
         }
         for (i = 0; i < CUTSCENE_SLOT_COUNT; i++) {
             if (i == 0 || i == 1 || i == 9) {
@@ -518,7 +530,7 @@ void postReplayBatterCelebration(void) {
             }
         }
         break;
-    case 5:
+    case POST_REPLAY_CELEBRATION_STEP_FINISH:
         vsScreen_finish();
         camScript_stop();
         camScript_releaseFov();
@@ -1035,21 +1047,21 @@ BOOL chooseVsScreenSituation(void) {
         ok = TRUE;
 
         if (g_Scores.inningPhase != vsSituations[i].inningPhase) {
-            if (vsSituations[i].inningPhase == 1 && g_Scores.inningPhase != 1 && g_Scores.inningPhase != 0) {
+            if (vsSituations[i].inningPhase == INNING_PHASE_EARLY && g_Scores.inningPhase != INNING_PHASE_EARLY && g_Scores.inningPhase != 0) {
                 ok = FALSE;
-            } else if (vsSituations[i].inningPhase != 1 && (g_Scores.inningPhase == 1 || g_Scores.inningPhase == 0)) {
+            } else if (vsSituations[i].inningPhase != INNING_PHASE_EARLY && (g_Scores.inningPhase == INNING_PHASE_EARLY || g_Scores.inningPhase == 0)) {
                 ok = FALSE;
-            } else if (vsSituations[i].inningPhase == 2 && g_Scores.inningPhase != 2) {
+            } else if (vsSituations[i].inningPhase == INNING_PHASE_MIDDLE && g_Scores.inningPhase != INNING_PHASE_MIDDLE) {
                 ok = FALSE;
-            } else if (vsSituations[i].inningPhase != 2 && g_Scores.inningPhase == 2) {
+            } else if (vsSituations[i].inningPhase != INNING_PHASE_MIDDLE && g_Scores.inningPhase == INNING_PHASE_MIDDLE) {
                 ok = FALSE;
-            } else if (vsSituations[i].inningPhase == 3 && g_Scores.inningPhase != 3) {
+            } else if (vsSituations[i].inningPhase == INNING_PHASE_LATE && g_Scores.inningPhase != INNING_PHASE_LATE) {
                 ok = FALSE;
-            } else if (vsSituations[i].inningPhase != 3 && g_Scores.inningPhase == 3) {
+            } else if (vsSituations[i].inningPhase != INNING_PHASE_LATE && g_Scores.inningPhase == INNING_PHASE_LATE) {
                 ok = FALSE;
-            } else if (vsSituations[i].inningPhase == 4 && g_Scores.inningPhase < 4) {
+            } else if (vsSituations[i].inningPhase == INNING_PHASE_FINAL && g_Scores.inningPhase < INNING_PHASE_FINAL) {
                 ok = FALSE;
-            } else if (vsSituations[i].inningPhase != 4 && g_Scores.inningPhase >= 4) {
+            } else if (vsSituations[i].inningPhase != INNING_PHASE_FINAL && g_Scores.inningPhase >= INNING_PHASE_FINAL) {
                 ok = FALSE;
             }
         }

@@ -3,6 +3,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_aiDefaults
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/match_setup/inning_phase.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/math/game_math.h"
 #include "game/pitching/pitcher_ai.h"
@@ -25,14 +26,14 @@ static inline void setHighUrgencySituationTracker(void) {
         runners++;
     }
 
-    if (g_Scores.inningPhase >= 4 && g_Scores.halfInning != 0 && runners != 0) {
+    if (g_Scores.inningPhase >= INNING_PHASE_FINAL && g_Scores.halfInning != 0 && runners != 0) {
         if (g_Scores.scores[g_GameLogic.battingTeamIsHome].total + runners >
             g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total) {
             g_AiLogic.unused_highUrgencySituationTracker = 4;
             return;
         }
     }
-    if (g_Scores.inningPhase >= 3 && runners != 0) {
+    if (g_Scores.inningPhase >= INNING_PHASE_LATE && runners != 0) {
         scoreA = g_Scores.scores[g_GameLogic.battingTeamIsHome].total;
         scoreB = g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total;
         if (scoreA < scoreB && scoreA + runners >= scoreB) {

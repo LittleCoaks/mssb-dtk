@@ -49,6 +49,10 @@ typedef struct _PerfectPitchNode {
 } PerfectPitchNode;
 
 
+// Windup frames left when the star pitch effect starts, and when the charge glow starts.
+#define STAR_PITCH_EFFECT_START_FRAME 0x23
+#define PITCH_CHARGE_GLOW_START_FRAME 0x1E
+
 static int perfectPitchTrailParams[2] = { 0x59D8, 8 };
 static PerfectPitchNode* perfectPitchTrailNodes[2] = { NULL, NULL };
 static PerfectPitchEntryTable perfectPitchTrailEntries = {
@@ -80,14 +84,14 @@ void pitcherCharge_update(int actorIndex, int frame, f32 charge) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES
         || (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BOBOMB_DERBY
             && g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER)) {
-        if (g_SceneEffects.starEffectCaptain != 0 && frame == 0x23) {
+        if (g_SceneEffects.starEffectCaptain != 0 && frame == STAR_PITCH_EFFECT_START_FRAME) {
             actor = hugeAnimStruct.objects[actorIndex];
             g_SceneEffects.starPitchEffectPos.x = actor->pos.x;
             g_SceneEffects.starPitchEffectPos.y = -actor->pos.y;
             g_SceneEffects.starPitchEffectPos.z = actor->pos.z;
             g_SceneEffects.flags |= SCENE_FX_STAR_PITCH_START;
         }
-        applyChargeAnimationEffect(actorIndex, 100.0f * charge, 100.0f, frame == 0x1E);
+        applyChargeAnimationEffect(actorIndex, 100.0f * charge, 100.0f, frame == PITCH_CHARGE_GLOW_START_FRAME);
     }
 }
 
@@ -107,7 +111,7 @@ void queueStarPitchEffect(int actorIndex, u8 pitch, int frame) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES
         || (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BOBOMB_DERBY
             && g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER)) {
-        if (frame == 0x23) {
+        if (frame == STAR_PITCH_EFFECT_START_FRAME) {
             g_SceneEffects.starEffectCaptain = pitch;
             actor = hugeAnimStruct.objects[actorIndex];
             g_SceneEffects.starPitchEffectPos.x = actor->pos.x;

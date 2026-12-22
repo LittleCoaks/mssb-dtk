@@ -1,4 +1,5 @@
 #include "game/batting/batter.h"
+#include "HugeAnimStruct.h"
 #include "main/system/system_state.h"
 
 /* batter.c never calls dolsqrtf2(), so keep it internal. With the header's
@@ -35,9 +36,6 @@ extern s16 bOD_hitVertAngleRanges[6][2];
 static u8 lbl_3_bss_38[8]; /* never referenced */
 static int lbl_3_bss_34;
 static int lbl_3_bss_30;   /* never referenced */
-
-// The batter's slot in hugeAnimStruct.objects outside the minigames
-#define BATTER_ACTOR_INDEX 9
 
 // framesBuntHeld counts up through the stages of a bunt; showing the bunt and drawing the bat back
 // each start from a fixed count.
@@ -307,7 +305,7 @@ int loadBatterActor(void) {
                        [g_GameLogic.battingTeamIsHome]
                        [g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome]][0];
     int charID;
-    int actorIndex = BATTER_ACTOR_INDEX;
+    int actorIndex = ACTOR_SLOT_BATTER;
 
     if (g_d_GameSettings.minigamesEnabled) {
         actorIndex = g_Minigame.playerSlots.characterIndex[g_Minigame.rosterID];
@@ -796,7 +794,7 @@ void starSwingSpendStars(void) {
                 g_AiLogic.batterAIABStrat = -1;
             }
 
-            actorIndex = BATTER_ACTOR_INDEX;
+            actorIndex = ACTOR_SLOT_BATTER;
             if (g_d_GameSettings.minigamesEnabled) {
                 actorIndex = g_Minigame.playerSlots.characterIndex[g_Minigame.rosterID];
             }
@@ -1487,6 +1485,13 @@ haveLaunchAngle:
     }
 }
 
+// Contact kinds for the cursed ball power multipliers (cursedBallHitPowerMults).
+typedef enum _CONTACT_KIND {
+    CONTACT_KIND_PERFECT,
+    CONTACT_KIND_NICE,
+    CONTACT_KIND_SOUR,
+} CONTACT_KIND;
+
 // .text:0x00010D00 size:0x768 mapped:0x8064fd94
 void calculateHorizontalPower(void) {
     f32 charged = g_Batter.chargeUp;
@@ -1535,11 +1540,11 @@ void calculateHorizontalPower(void) {
 
     if (g_Batter.captainStarSwingActivated == CAPTAIN_STAR_TYPE_NONE &&
         g_Batter.nonCaptainStarSwingActivated == REGULAR_STAR_SWING_NONE) {
-        int contactKind = 2; // 0 perfect, 1 nice, 2 sour
+        int contactKind = CONTACT_KIND_SOUR;
         if (g_Batter.contactType == HIT_CONTACT_TYPE_RIGHT_NICE || g_Batter.contactType == HIT_CONTACT_TYPE_LEFT_NICE) {
-            contactKind = 1;
+            contactKind = CONTACT_KIND_NICE;
         } else if (g_Batter.contactType == HIT_CONTACT_TYPE_PERFECT) {
-            contactKind = 0;
+            contactKind = CONTACT_KIND_PERFECT;
         }
         power *= LinearInterpolateToNewRange(g_Pitcher.calced_cursedBall, 0.0f, 100.0f,
                                              cursedBallHitPowerMults[contactKind][0], cursedBallHitPowerMults[contactKind][1]);
@@ -1590,26 +1595,26 @@ void calculateHorizontalPower(void) {
         int horizAngle = g_Ball.Hit_HorizontalAngle;
         int ballAngle;
         int zone;
-        if (horizAngle < 0x200) {
+        if (horizAngle < ANGLE4K(45)) {
             ballAngle = 0;
-        } else if (horizAngle > 0x600) {
-            ballAngle = 0x400;
+        } else if (horizAngle > ANGLE4K(135)) {
+            ballAngle = ANGLE4K(90);
         } else {
-            ballAngle = horizAngle - 0x200;
+            ballAngle = horizAngle - ANGLE4K(45);
         }
 
         if (g_Batter.batterHand != BATTING_HAND_RIGHT) {
-            ballAngle = 0x400 - ballAngle;
+            ballAngle = ANGLE4K(90) - ballAngle;
         }
 
         if (ballAngle < 0x100) {
             zone = 0;
-        } else if (ballAngle < 0x200) {
+        } else if (ballAngle < ANGLE4K(45)) {
             zone = 1;
             ballAngle -= 0x100;
         } else if (ballAngle < 0x300) {
             zone = 2;
-            ballAngle -= 0x200;
+            ballAngle -= ANGLE4K(45);
         } else {
             zone = 3;
             ballAngle -= 0x300;
@@ -1780,11 +1785,11 @@ void calculateBallVelocityAcceleration(void) {
         power -= contactQual;
 
         hit_vert = g_Ball.Hit_VerticalAngle;
-        if (hit_vert > 0x180 && hit_vert <= 0x400) {
-            int degreesOver = hit_vert - 0x180;
-            contactQual = degreesOver;
-            if (degreesOver > (f32)0x200) {
-                contactQual = (f32)0x200;
+        if (hit_vert > 0x180 && hit_vert <= ANGLE4K(90)) {
+            int overAngle = hit_vert - 0x180;
+            contactQual = overAngle;
+            if (overAngle > (f32)ANGLE4K(45)) {
+                contactQual = (f32)ANGLE4K(45);
             }
 
             contactQual *= (2.f / (f32)SANG_ANG_90); // 45 degrees
@@ -1793,7 +1798,7 @@ void calculateBallVelocityAcceleration(void) {
 
         hit_hor = g_Ball.Hit_HorizontalAngle;
 
-        if (hit_hor > 0xc00 || hit_hor < 0x100) {
+        if (hit_hor > ANGLE4K(270) || hit_hor < 0x100) {
             hit_hor = 0x100;
         } else if (hit_hor > 0x700) {
             hit_hor = 0x700;

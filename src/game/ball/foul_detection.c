@@ -18,7 +18,7 @@ int outfieldWallProximityZone(f32 dist, sAng angle) {
         return 0;
     }
 
-    diff = 0x200 - __abs(angle - 0x400);
+    diff = ANGLE4K(45) - __abs(angle - ANGLE4K(90));
     scaled = 0.06 * diff;
 
     if (63.0f + scaled < dist) {
@@ -75,7 +75,7 @@ BOOL isCoordinateUncatchableTerrain(f32 x, f32 z) {
     vec.dst.y = 100.0f;
     vec.dst.z = z;
 
-    type = checkCollision(&vec, &hit, 0, 0) & 0x7F;
+    type = checkCollision(&vec, &hit, 0, 0) & BALL_COLLISION_KIND_MASK;
     if (!(type != BALL_COLLISION_TYPE_GRASS && type != BALL_COLLISION_TYPE_DIRT &&
           type != BALL_COLLISION_TYPE_ROUGH_TERRAIN && type != BALL_COLLISION_TYPE_WATER &&
           type != 0x32)) {
@@ -97,7 +97,7 @@ BOOL checkFielderCollision(InMemFielder* fielder, VecXYZ* pos) {
     vec.dst.y = -pos->y;
     vec.dst.z = pos->z;
 
-    type = checkCollision(&vec, &hit, 0, 0) & 0x7F;
+    type = checkCollision(&vec, &hit, 0, 0) & BALL_COLLISION_KIND_MASK;
     if (!(type != BALL_COLLISION_TYPE_WALL && type != BALL_COLLISION_TYPE_STRUCTURE &&
           type != BALL_COLLISION_TYPE_FOUL_LINE && type != BALL_COLLISION_TYPE_UNCLIMBABLE_WALL &&
           type != BALL_COLLISION_TYPE_PIT_WALL && type != BALL_COLLISION_TYPE_PIT &&

@@ -6,6 +6,15 @@
 #include "Dolphin/vec.h"
 #include "HugeAnimStruct.h"
 
+// The word shown with a contact.
+typedef enum _CONTACT_WORD_KIND {
+    CONTACT_WORD_BUNT,
+    CONTACT_WORD_SOUR_OR_NICE,
+    CONTACT_WORD_PERFECT,
+    CONTACT_WORD_DEAD_CENTER,
+    CONTACT_WORD_STAR,
+} CONTACT_WORD_KIND;
+
 // One entry of the hugeAnimStruct ball model table at +0x2D90.
 typedef struct BallModel {
     /*0x00*/ u8 _00[4];

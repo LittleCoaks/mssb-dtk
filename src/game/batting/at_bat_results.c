@@ -396,7 +396,7 @@ void setHomeRunAtBatResult(void) {
 
 // .text:0x0009D550 size:0x44 mapped:0x806DC5E4
 void setFoulAtBatResult(void) {
-    if (g_Ball.buntInd != 0 && g_BallsStrikesOuts.strikes >= 3) {
+    if (g_Ball.buntInd != 0 && g_BallsStrikesOuts.strikes >= STRIKES_PER_OUT) {
         storedInningInfo.abResultFinal = DETAILED_RESULT_STRIKEOUT_FOUL_BUNT;
     } else {
         storedInningInfo.abResultFinal = DETAILED_RESULT_FOUL;
@@ -480,7 +480,7 @@ void atBatResultsForOuts(void) {
     }
 
     if (g_BallsStrikesOuts.storedOuts + 3 == g_BallsStrikesOuts.outs && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FIELDED) {
-        if (g_BallsStrikesOuts.outs == 3 || g_RunningLogic.nOffensivePlayersOnField == 0) {
+        if (g_BallsStrikesOuts.outs == OUTS_PER_HALF_INNING || g_RunningLogic.nOffensivePlayersOnField == 0) {
             storedInningInfo.abResultFinal = DETAILED_RESULT_TRIPLE_PLAY;
             if (storedInningInfo.catches[2].outsDuringPossession == 3 ||
                 storedInningInfo.catches[3].outsDuringPossession == 3) {

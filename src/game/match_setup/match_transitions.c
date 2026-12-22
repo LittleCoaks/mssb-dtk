@@ -104,7 +104,7 @@ BOOL loadRunnerActors(void) {
 void releaseRunnerActors(void) {
     int i;
 
-    if (g_BallsStrikesOuts.outs >= 3) {
+    if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
         for (i = 0; i < 4; i++) {
             if (!(g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
                   g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING && i == 0)) {
