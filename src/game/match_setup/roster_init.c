@@ -1,6 +1,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rosterInit
 #define SQRT2_LINKAGE static
 #include "game/match_setup/roster_init.h"
+#include "main/system/sub.h"
 #include "header_rep_data.h"
 
 #include "game/UnknownHomes_Game.h"
@@ -8,7 +9,6 @@
 
 extern u8 aILevel[4];
 extern const u8 throwSpeedArray[];
-extern int LERPToNewRange_Float(int value, int inMin, int inMax, int outMin, int outMax);
 extern u8 batterRunDelayFrames;
 extern s16 defaultPitcherStats[6];
 extern s8 lineUpInfoStruct[2][9][4];

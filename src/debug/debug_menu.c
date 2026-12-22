@@ -34,6 +34,17 @@ inline const f32 *getRepLeadData_rep0010(void) {
 #include "game/match_setup/match_loading.h"
 #include "debug/debug_menu.h"
 #include "main/file/assets.h"
+#include "main/system/system_state.h"
+#include "main/graphics/graphic.h"
+#include "debug/stadium_viewer/stadium_viewer.h"
+#include "debug/viewer_2d.h"
+#include "debug/character_viewer.h"
+#include "debug/particle_editor.h"
+#include "debug/test_scenes.h"
+#include "debug/sound_test.h"
+#include "debug/movie_player.h"
+#include "debug/bat_sim.h"
+#include "debug/skin_test.h"
 
 typedef struct TextureQuadDraw {
     /* 0x00 */ u32 tag;
@@ -116,28 +127,14 @@ enum PRELOAD_STATE {
 };
 
 /* CharacterFiles has 19 files per character: two models, then motion banks. */
-#define CHARACTER_FILE_COUNT 19
 
-extern MemoryStack g_System;
 extern MatchFileDescriptor CharacterFiles[];
 
-extern void haveActLayoutPointToGeoHeader(void *layout, void *geo);
 extern u8 drawBufferIndex;
 extern void registerBaseSceneTasks(void);
-extern void addDrawCallback(s32 arg0, void *arg1);
 extern BOOL jukeboxTryCmd(u32 mode);
 extern u32 jukeboxGetState(void);
 extern void jukeboxRemoveTrack(void *stream);
-extern void stadiumView_init(void);
-extern void viewer2D_menu(void);
-extern void charView_init(void);
-extern void particleEdit_init(void);
-extern void skinTest_init(void);
-extern void spriteView_init(void);
-extern void sndTestStart(void);
-extern void testMenu_init(void);
-extern void moviePlayer_init(void);
-extern void batSim_init(void);
 
 MatchFileDescriptor StadiumPropFiles_debug[NUM_STADIUMS] = {
     {ASSET_STADIUM_PROPS_MARIO_STADIUM},
@@ -295,7 +292,7 @@ void debugWaitPropTexture(void) {
 void debugQueueTextureQuad(void) {
     TextureQuadScene *scene = (TextureQuadScene *)currentDrawingItem;
 
-    addDrawCallback(0, &gTextureQuadDraw[drawBufferIndex]);
+    addDrawCallback(0, (DrawCallbackNode *)&gTextureQuadDraw[drawBufferIndex]);
     gTextureQuadDraw[drawBufferIndex].header = (TextureHeader *)scene->u.tex;
     gTextureQuadDraw[drawBufferIndex].texIndex = gTextureQuadIndex;
     gTextureQuadDraw[drawBufferIndex].mode = gTextureQuadMode;
@@ -357,7 +354,7 @@ void debugDrawTextureQuad(TextureQuadDraw *quad) {
 void debugMenu_reinit(void) {
     resetAllDrawingStructs();
     registerBaseSceneTasks();
-    setMemoryStackRange((int)g_System.hi, (int)g_System.lo);
+    setMemoryStackRange(g_System.heapLoAfterRel, g_System.heapHi);
     GXSetCopyClear(gDebugMenuClearColor, 0xFFFFFF);
     currentDrawingItem->func = debugMenu_update;
 }
@@ -370,7 +367,7 @@ void debugMenu_init(void) {
     scene->_14 = 0;
     resetAllDrawingStructs();
     registerBaseSceneTasks();
-    setMemoryStackRange((int)g_System.hi, (int)g_System.lo);
+    setMemoryStackRange(g_System.heapLoAfterRel, g_System.heapHi);
     GXSetCopyClear(gDebugMenuClearColor, 0xFFFFFF);
     currentDrawingItem->func = debugMenu_update;
 }
@@ -378,7 +375,7 @@ void debugMenu_init(void) {
 // .text:0x0000110C size:0x3C
 void _prolog(void) {
     setDrawingListHeadFunctions(debugMenu_init);
-    setMemoryStackRange((int)g_System.hi, (int)g_System.lo);
+    setMemoryStackRange(g_System.heapLoAfterRel, g_System.heapHi);
 }
 
 // .text:0x00001108 size:0x4

@@ -5,11 +5,11 @@
 #include "game/animation/animation_init.h"
 #include "game/camera/camera.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/camera/cutscene_state.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/system/scene_task_list.h"
 #include "HugeAnimStruct.h"
 
-extern AnimScreenState* g_pCutsceneState;
 
 /* The drawing-script node in currentDrawingItem, with the fields this file uses. */
 typedef struct RunnerDrawingNode {
@@ -26,7 +26,7 @@ typedef struct RunnerDrawingNode {
 
 // .text:0x00021C7C size:0x14
 void cutscene_setActorDisplayState(int slot, int value) {
-    g_pCutsceneState->displayState[slot] = value;
+    g_pCutsceneState->visibleInd[slot] = value;
 }
 
 // .text:0x00021BDC size:0xA0
@@ -74,13 +74,13 @@ void homeRunTrot_shakeCameraOnFootsteps(void) {
         if ((obj->footLanded & 2) || (obj->footLanded & 1)) {
             camera_startShake();
         }
-        if (g_pCutsceneState->footstepShakeActive == 0) {
+        if (g_pCutsceneState->shakeCameraInd == 0) {
             node->state = 3;
         }
         break;
     case 3:
         camera_stopShake();
-        g_pCutsceneState->footstepShakeActive = 0;
+        g_pCutsceneState->shakeCameraInd = 0;
         ((RunnerDrawingNode *)currentDrawingItem)->parent->done = 1;
         removeCurrentDrawingItem();
         node->state = 0;

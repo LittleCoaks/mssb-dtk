@@ -76,7 +76,7 @@ extern u8 highLevelSimulationFlag[4];
 extern s16 pitcherWindupFrames[];
 extern s16 g_BatterAnimState[8];
 extern int runnerStealing_TransitionToLiveViewIndicator(void);
-extern f32 pitchTypeStatMultipliers[13];
+extern f32 pitchTypeFactors[13];
 extern s16 pitcherStaminaChangesAndPenalties[];
 extern VecXZ fieldingStartingCoords_regular[9];
 extern void QueueTextToDisplay(int popupCode, int unused);
@@ -622,7 +622,7 @@ void pitchingWindUpFunction(void) {
     g_Pitcher.windupCountdownUntilBallReleased = g_Pitcher.windupCountdownUntilBallReleased - 1;
     if (g_Pitcher.windupCountdownUntilBallReleased <= 0) {
         if (g_Pitcher.ChargePitchType == 1) {
-            g_Pitcher.pitchChargeUp = RandomF32_Game_Range(pitchTypeStatMultipliers[11], pitchTypeStatMultipliers[12]);
+            g_Pitcher.pitchChargeUp = RandomF32_Game_Range(pitchTypeFactors[11], pitchTypeFactors[12]);
             g_Pitcher.overChargeInd = 1;
         }
         pitchBeingReleased();
@@ -1040,12 +1040,12 @@ void adjustPitchCurveSpeedCursedBall(void) {
         }
     } else {
         if (g_Pitcher.ChargePitchType == 3 || g_Pitcher.nonCaptainStarPitchTriggeredType == 2) {
-            g_Pitcher.pitchSpeed = (f32)g_Pitcher.fastBallSpeed * pitchTypeStatMultipliers[10];
+            g_Pitcher.pitchSpeed = (f32)g_Pitcher.fastBallSpeed * pitchTypeFactors[10];
         } else if (g_Pitcher.ChargePitchType != 0) {
             if (g_Pitcher.ChargePitchType == 1) {
                 g_Pitcher.ChargePitchType = 2;
             }
-            speedLoss = pitchTypeStatMultipliers[9] * ((f32)g_Pitcher.fastBallSpeed - (f32)g_Pitcher.curveBallSpeed);
+            speedLoss = pitchTypeFactors[9] * ((f32)g_Pitcher.fastBallSpeed - (f32)g_Pitcher.curveBallSpeed);
             speedLoss *= maxPitchCharge - g_Pitcher.pitchChargeUp;
             g_Pitcher.pitchSpeed = g_Pitcher.fastBallSpeed - (int)speedLoss;
         } else {
@@ -1057,9 +1057,9 @@ void adjustPitchCurveSpeedCursedBall(void) {
         }
         if (g_Pitcher.ChargePitchType >= 2 || g_Pitcher.TypeOfPitch == 2 || g_Pitcher.nonCaptainStarPitchTriggeredType == 2 ||
             g_Pitcher.nonCaptainStarPitchTriggeredType == 3) {
-            cursedBall = cursedBall * pitchTypeStatMultipliers[8];
-            curveControl = curveControl * pitchTypeStatMultipliers[5];
-            curve = curve * pitchTypeStatMultipliers[2];
+            cursedBall = cursedBall * pitchTypeFactors[8];
+            curveControl = curveControl * pitchTypeFactors[5];
+            curve = curve * pitchTypeFactors[2];
         }
         if (g_Pitcher.nonCaptainStarPitchTriggeredType == 0 &&
             getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, 0) < pitcherStaminaChangesAndPenalties[3]) {

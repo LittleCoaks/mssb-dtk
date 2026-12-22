@@ -134,7 +134,7 @@ void fieldingPracticeRunFrame(void) {
         practice_updateCompletionMenu();
         return;
     }
-    if (loadGuidedPractice() != 0) {
+    if (practice_updateGuidedMessage() != 0) {
         return;
     }
     if (g_Practice.instructionNumber >= 0) {
@@ -523,7 +523,7 @@ void battingPracticeRunFrame(void) {
         practice_updateCompletionMenu();
         return;
     }
-    if (loadGuidedPractice() != 0) {
+    if (practice_updateGuidedMessage() != 0) {
         return;
     }
     if (g_Practice.instructionNumber >= 0) {
@@ -666,12 +666,12 @@ void battingPracticeLiveBall(void) {
     battingPracticeCheckPlayEnd();
     if (g_Practice.instructionNumber < 0) {
         if (g_Practice.attemptCountedInd == 0) {
-            battingPracticeCountAttempt();
+            battingPracticeCountSuccess();
         }
     }
 }
 
-void battingPracticeCountAttempt(void) {
+void battingPracticeCountSuccess(void) {
     if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
         return;
     }

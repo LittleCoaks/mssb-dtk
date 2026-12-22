@@ -4,6 +4,7 @@
 #include "main/challenge/unlocks.h"
 #include "game/challenge/scout_state.h"
 #include "game/challenge/star_mission_data.h"
+#include "game/hud/match_hud_state.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/camera/camera.h"
@@ -64,6 +65,7 @@
 #include "game/sound/sound_bank_loading.h"
 #include "game/minigame/toy_field.h"
 #include "game/minigame/minigame_tables.h"
+#include "main/system/system_state.h"
 
 // battingHandedness: left-handed fielding adds 2, left-handed batting adds 1
 #define CHARACTER_HANDEDNESS(charID)                                         \
@@ -81,7 +83,6 @@ MiniGameStruct g_Minigame;
 
 #define CAMSCRIPT_G(i) (*(CamScript*)((u8*)&g_Camera + 0x120 + (i) * 0x9BC))
 
-extern u8 g_MatchHudState[0x124];
 extern int charGrid_separateCursors(int, int);
 extern int getCursorCharacter(int);
 extern struct {
@@ -100,7 +101,6 @@ extern u8 challenge_minigames_opponentCharIDs[];
 extern void markCharacterUnavailable(int);
 extern void releaseObjectParts(int);
 extern int loadPoolCharacter(int charID, int arg1);
-extern u8 g_System[0x30];
 extern u8 menuFxVolumes[0x10];
 extern u8 challengeTransitionPortraitIDs[];
 extern int loadAllMinigameAnimBanks(void);
@@ -984,7 +984,7 @@ void minigameSelectSwitcher(void) {
         SetGameStatus(GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT);
         break;
     case TRANSITION_CALCULATION_TYPE_5:
-        switch (exitMenu_main(g_Controls[g_System[0x27]].newButtonInput)) {
+        switch (exitMenu_main(g_Controls[g_System.titlePort].newButtonInput)) {
         case 1:
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic.gameStatusStep++;
@@ -1012,7 +1012,7 @@ void minigameSelectSwitcher(void) {
 }
 
 void minigameSelectMenuUpdate(void) {
-    InputStruct* input = &g_Controls[g_System[0x27]];
+    InputStruct* input = &g_Controls[g_System.titlePort];
 
     if (g_MatchHudState[0xBB] == 0) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
@@ -1132,8 +1132,8 @@ void toyFieldCharSelectSwitcher(void) {
             if (g_Minigame.charReselectInd != 0) {
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_DIFFICULTY;
                 g_Minigame.charReselectInd = 0;
-                g_Minigame.selectSlots[g_System[0x27]].confirmedInd = TRUE;
-                charGrid_setSlotTeam(g_System[0x27], g_Minigame.selectSlots[g_System[0x27]].charID, TRUE);
+                g_Minigame.selectSlots[g_System.titlePort].confirmedInd = TRUE;
+                charGrid_setSlotTeam(g_System.titlePort, g_Minigame.selectSlots[g_System.titlePort].charID, TRUE);
             }
             g_GameLogic.gameStatusStep++;
             g_GameLogic.framesInGameStatus_copy = 0;
@@ -1145,7 +1145,7 @@ void toyFieldCharSelectSwitcher(void) {
     case TRANSITION_CALCULATION_TYPE_3:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             if (g_GameLogic.framesInGameStatus_copy > 20) {
-                switch (exitMenu_main(g_Controls[g_System[0x27]].newButtonInput)) {
+                switch (exitMenu_main(g_Controls[g_System.titlePort].newButtonInput)) {
                 case 1:
                     g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_4;
                     g_GameLogic.framesInGameStatus_copy = 0;
@@ -1237,7 +1237,7 @@ void minigameCharSelectUpdate(void) {
     int cursor;
     s16 prevChar;
 
-    port = g_System[0x27];
+    port = g_System.titlePort;
     pad = &g_Controls[port];
     maxLevel = (&g_d_GameSettings._13)[g_Minigame.GameMode_MiniGame];
     if (g_Minigame.challengeModeInd != 0) {
@@ -2790,7 +2790,7 @@ void minigameUpdateHighScores(void) {
 }
 
 void minigameResultsSwitcher(void) {
-    InputStruct* input = &g_Controls[g_System[0x27]];
+    InputStruct* input = &g_Controls[g_System.titlePort];
 
     switch (g_GameLogic.gameStatusStep) {
     case TRANSITION_CALCULATION_TYPE_0:
@@ -3124,7 +3124,7 @@ found:
 }
 
 void minigamePause(void) {
-    g_System[0x28] = 1;
+    g_System.animationsFrozen = 1;
     SATURATING_INCREMENT(pauseControl.menuFrames);
     SATURATING_INCREMENT(pauseControl.counter);
     SATURATING_INCREMENT(pauseControl.stateFrames);

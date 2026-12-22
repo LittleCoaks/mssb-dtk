@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #include "game/animation/star_sparks.h"
 #include "game/animation/character_anims.h"
+#include "main/effects/dust.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_starSparks
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -27,7 +28,6 @@ static u8 starSparkBodyParts[0x18] = {
     0x04, 0x05, 0x06, 0x07, 0x08, 0x10, 0x11, 0x12, 0x13, 0x14, 0x16, 0x17,
     0x18, 0x19, 0x1A, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x21, 0x22, 0x23, 0x00,
 };
-extern void* effectTexture;
 
 typedef struct _MagiDrawItem {
     /*0x00*/ u8 _00[0x14];

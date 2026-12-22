@@ -1830,7 +1830,7 @@ s16 pitcherStaminaChangesAndPenalties[22] = {
 
 // Factors by pitch {normal, unread, charge pitch or change-up}: curve [0..2], curve control [3..5], cursed ball [6..8].
 // [9] share of the speed lost by an incomplete charge, [10] perfect charge speed, [11..12] charge of an over-held pitch
-f32 pitchTypeStatMultipliers[13] = {
+f32 pitchTypeFactors[13] = {
     0.0500000007f, 0.00999999978f, 0.0199999996f, 1.0f, 0.5f, 1.0f, 0.5f, 0.800000012f,
     1.0f, 0.850000024f, 1.04999995f, 0.5f, 0.800000012f,
 };

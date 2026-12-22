@@ -1,5 +1,8 @@
 #define SQRT2_LINKAGE static
 #include "game/replay/replay_inputs.h"
+#include "main/graphics/File_0x80052734.h"
+#include "game/hud/runner_items.h"
+#include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_replayInputs
 #include "header_rep_data.h"
 #include "game/replay/replay_state.h"
@@ -17,9 +20,7 @@
 #include "Dolphin/stl.h"
 #include "musyx/musyx.h"
 
-extern void setScissorMode(int mode);
 extern void restoreAnimationStructures(void);
-extern void cutscene_setActorDisplayState(int a, int b);
 
 extern u8 us80893314[];
 extern u8 us80893310[];
@@ -27,7 +28,6 @@ extern u8 g_BatterAnimState[];
 extern u8 g_UnkThrowing_31ACC[];
 extern u8 g_UnkAnimation_31EAC[];
 extern u8 g_RunnerAnimSlots[];
-extern u8 g_MatchHudState[];
 
 // Common .bss owned by this TU (0x13748-0x31ACC). MWCC emits common symbols in
 // reverse definition order, so they are defined last-to-first here. mwld
@@ -240,7 +240,7 @@ void determineIfReplayShouldPlay(void) {
     if (ball->deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
         reason = REPLAY_REASON_HOME_RUN;
         if (storedInningInfo.goAheadRunOccurrences != 0) {
-            reason = REPLAY_REASON_GO_AHEAD_HOME_RUN;
+            reason = REPLAY_REASON_WALK_OFF_HOME_RUN;
         }
         if (g_Ball.homeRunClassification == 1) {
             reason = REPLAY_REASON_LONG_HOME_RUN;
@@ -273,7 +273,7 @@ void determineIfReplayShouldPlay(void) {
                 reason = REPLAY_REASON_SAC_FLY;
             }
             if (storedInningInfo.goAheadRunOccurrences != 0) {
-                reason = REPLAY_REASON_GO_AHEAD_SAC_FLY;
+                reason = REPLAY_REASON_WALK_OFF_SAC_FLY;
             }
         }
         lead = g_Scores.scores[g_GameLogic.battingTeamIsHome].total -
@@ -351,7 +351,7 @@ void determineIfReplayShouldPlay(void) {
     }
     switch (reason) {
     case REPLAY_REASON_HOME_RUN:
-    case REPLAY_REASON_GO_AHEAD_HOME_RUN:
+    case REPLAY_REASON_WALK_OFF_HOME_RUN:
         g_Stats.replayReason = REPLAY_REASON_HOME_RUN;
         break;
     case REPLAY_REASON_LONG_HOME_RUN:
@@ -377,8 +377,8 @@ void determineIfReplayShouldPlay(void) {
         g_Stats.replayReason = REPLAY_REASON_OTHER;
         g_Stats.replayArg = 0;
         break;
-    case REPLAY_REASON_GO_AHEAD_SAC_FLY:
-        g_Stats.replayReason = REPLAY_REASON_GO_AHEAD_SAC_FLY;
+    case REPLAY_REASON_WALK_OFF_SAC_FLY:
+        g_Stats.replayReason = REPLAY_REASON_WALK_OFF_SAC_FLY;
         break;
     default:
         g_Stats.replayReason = REPLAY_REASON_OTHER;

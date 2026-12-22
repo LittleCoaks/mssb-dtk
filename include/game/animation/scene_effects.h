@@ -31,7 +31,7 @@ void contactWord_removeSceneElement(void);
 void contactWord_queueStarSwingOverlay(void);
 BOOL isFootOnGround(AnimObject* actor, VecXYZ* a, VecXYZ* b);
 void updateFootFlags(void);
-void launchFirework(int a, int b, int index, int c);
+void launchFirework(Vec* from, Vec* to, int pattern, int flash);
 void footprints_setSizeForCharacter(int arg, int index);
 void footprints_update(void);
 void drawSun(void);

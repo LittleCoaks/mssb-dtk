@@ -15,6 +15,7 @@
 #include "HugeAnimStruct.h"
 #include "game/animation/scene_fx.h"
 #include "game/animation/anim_object.h"
+#include "main/system/system_state.h"
 
 // A drawing entry of the sActorFxCharHeightOffsets table, 0x20 bytes.
 typedef struct _ActorTransformEntry {
@@ -104,12 +105,8 @@ static u16 actorFxOneShotBodyPart = 9;
 static u16 actorFxLoopBodyPart = 9;
 
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
-extern u8 drawBufferIndex;
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} g_System;
 
+extern u8 drawBufferIndex;
 extern void addDrawCallback(s32 arg0, void* arg1);
 extern void applyActorControl(void* arg);
 
@@ -181,7 +178,7 @@ void actorFx_updateOneShot(void) {
         entry->modelIndex = node->modelIndex;
         entry->slotA = node->slotA;
         entry->offsetIndex = node->offsetIndex;
-        if (g_System._28 == 0) {
+        if (g_System.animationsFrozen == 0) {
             node->frame++;
         }
         addDrawCallback(0, entry);
@@ -282,7 +279,7 @@ void actorFx_updateLoop(void) {
     if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (sActorFxDrawnThisFrame[node->slot] != 0) {
-        if (g_System._28 != 0) {
+        if (g_System.animationsFrozen != 0) {
             sActorFxLoopFlags[node->slot] &= ~1;
         }
         removeCurrentDrawingItem();
@@ -302,7 +299,7 @@ void actorFx_updateLoop(void) {
         entry->slotA = node->slotA;
         entry->slotB = node->slotB;
         entry->offsetIndex = node->offsetIndex;
-        if (g_System._28 == 0) {
+        if (g_System.animationsFrozen == 0) {
             node->frame++;
         }
         addDrawCallback(0, entry);

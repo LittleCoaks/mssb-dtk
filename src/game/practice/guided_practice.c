@@ -1379,7 +1379,7 @@ void practiceStartGuidedMessage(int messageSet, int variant) {
     g_Practice.frames_onGuidedMessage = 0;
 }
 
-BOOL loadGuidedPractice(void) {
+BOOL practice_updateGuidedMessage(void) {
     InputStruct* input = &g_Controls[g_Practice.playerPortByte];
 
     if (g_Practice.loadingGuidedPractice == 0) {

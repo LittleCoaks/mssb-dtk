@@ -2,6 +2,7 @@
 #include "game/minigame/bobomb_derby.h"
 #include "game/challenge/star_missions.h"
 #include "game/challenge/scout_state.h"
+#include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_bobombDerby
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -36,7 +37,6 @@
 #include "game/minigame/minigame_tables.h"
 
 extern u8 menuFxVolumes[0x10];
-extern u8 g_MatchHudState[0x124];
 extern u8 g_BatterAnimState[0x10];
 extern u8 sceneTransition[0x1C];
 extern u8 highLevelSimulationFlag[3];
@@ -62,7 +62,7 @@ extern SimulationControl g_SimulationControl;
 #define BOD_FIREWORK_RUMBLE_COUNT 10
 
 #define BOD_LAUNCH_FIREWORKS(pos, count) \
-    launchFirework((int)(pos), (int)&getCameraByMode(0)->eye, (count), 1)
+    launchFirework((pos), &getCameraByMode(0)->eye, (count), 1)
 
 static inline BOOL bOD_isCurrentRoster(s8 i) {
     return i == g_Minigame.rosterID;
@@ -146,7 +146,7 @@ void bOD_AmbientFireworks(void) {
             count = rand() % 4 + 4;
         }
 
-        launchFirework((int)&pos, (int)&cam->eye, count, 0);
+        launchFirework(&pos, &cam->eye, count, 0);
         bOD_biggerFireworkNextInd = !bOD_biggerFireworkNextInd;
 
         g_Minigame.bOD_fireworksTimer = rand() % 60 + 60;

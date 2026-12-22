@@ -201,7 +201,7 @@ void pitchingPractice_BaseballControl(void) {
         practice_updateCompletionMenu();
         return;
     }
-    if (loadGuidedPractice() != FALSE) {
+    if (practice_updateGuidedMessage() != FALSE) {
         return;
     }
     if (g_Practice.instructionNumber >= 0) {
@@ -333,11 +333,11 @@ void pitchingPractice_runFrame(void) {
     if (g_Practice.attemptCountedInd != 0) {
         return;
     }
-    pitchingPracticeCountAttempt();
+    pitchingPracticeCountSuccess();
 }
 
 // .text:0x000B5E7C size:0x100
-void pitchingPracticeCountAttempt(void) {
+void pitchingPracticeCountSuccess(void) {
     if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
         return;
     }

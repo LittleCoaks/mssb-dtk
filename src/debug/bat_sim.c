@@ -15,12 +15,11 @@
 #include "Dolphin/mtx.h"
 #include "static/UnknownHomes_Static.h"
 #include "stl/math.h"
+#include "main/system/system_state.h"
+#include "C3/control/frustum.h"
 
-extern void setMemoryStackLo(void *arg0);
 extern void setStickDeadZone(s32 arg0, s32 arg1);
-extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 
-extern MemoryStack g_System;
 
 /* In 1/100000ths, except simNum. The labels of gBatSimItems give the names. */
 typedef struct BatSimParams {
@@ -136,7 +135,7 @@ void batSim_init(void) {
 
 // .text:0x00029A48 size:0x54
 void batSim_exit(void) {
-    setMemoryStackLo(g_System.hi);
+    setMemoryStackLo((void *)g_System.heapLoAfterRel);
     setStickDeadZone(0x10, 0x1e);
     currentDrawingItem->currentDrawingItem->state = 1;
     removeCurrentDrawingItem();
