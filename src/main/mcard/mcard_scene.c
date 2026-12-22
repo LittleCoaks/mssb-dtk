@@ -10,6 +10,7 @@
 #include "Dolphin/os.h"
 #include "string.h"
 #include "main/text/text.h"
+#include "main/system/system_state.h"
 
 /* Scene node used by the memory-card drawing script (currentDrawingItem). */
 typedef struct SceneNode {
@@ -35,7 +36,6 @@ typedef struct SceneNode {
     /* 0x21 */ u8 _21;
 } SceneNode;
 
-extern u8 lbl_80366158[0x30];
 extern u8 lbl_803616CC[0x454];
 
 extern u64 lbl_802D4AE0[4];
@@ -411,7 +411,7 @@ void fn_8003B5B0(void) {
         } else {
             switch (cardCheck.result) {
             case 2:
-                lbl_80366158[0x21] = 1;
+                lbl_80366158.consoleMenuRequested = 1;
                 task->step = 4;
                 return;
             case 1:
@@ -708,7 +708,7 @@ static inline void startCardSave(u8 slot, u8 arg16, u8 chan, u8 mode1A, u8 mode1
 static inline void fillSaveHeader(SaveImage* save) {
     save->options.soundMode = audioFileDescriptors._397;
     save->options.enableMusic = audioFileDescriptors.enableMusic;
-    save->options.rumble = lbl_80366158[0x1F];
+    save->options.rumble = lbl_80366158.rumbleOn;
     memcpy(save->options.superstarUnlocked, superstarUnlocked, sizeof(save->options.superstarUnlocked));
     memcpy(save->options._148, lbl_803616CC, sizeof(save->options._148));
     save->options.settings12 = g_d_GameSettings._12;
@@ -765,7 +765,7 @@ static inline void createSave(SceneNode* task) {
     u8* challengeSlotUsed;
 
     initializeSaveFile();
-    lbl_80366158[0x20] = 0;
+    lbl_80366158.resetAllowed = 0;
     slot = task->idx20;
     mask = task->mode1B;
     challengeSlotUsed = g_SaveImage.options.challengeSlotUsed;
@@ -843,7 +843,7 @@ void sceneDrawingLogic(void) {
             return;
         }
         mcardStartProbe();
-        lbl_80366158[0x20] = 1;
+        lbl_80366158.resetAllowed = 1;
         task->step = 1;
         return;
     case 1:
@@ -896,7 +896,7 @@ void sceneDrawingLogic(void) {
         break;
     case 5:
         msg = 0;
-        lbl_80366158[0x20] = 1;
+        lbl_80366158.resetAllowed = 1;
         if (task->mode1A == 4 && task->_21 != 4) {
             msg = 18;
         } else if (cardCheck.unk52 != 1) {
@@ -1081,7 +1081,7 @@ void sceneDrawingLogic(void) {
         }
         break;
     case 12:
-        lbl_80366158[0x20] = 1;
+        lbl_80366158.resetAllowed = 1;
         fn_8004A34C(&cardCheck, task->slot, 1, 0, 0);
         task->flag1D = 0;
         task->flag1E = 0;
@@ -1204,7 +1204,7 @@ void sceneDrawingLogic(void) {
             } else {
                 storeSaveSlots(task->mode1B, task->idx20);
             }
-            lbl_80366158[0x20] = 0;
+            lbl_80366158.resetAllowed = 0;
             startCardSave(task->slot, task->arg16, task->chan, task->mode1A, task->mode1B);
             fn_8004A34C(&cardCheck, task->slot, 12, 0, 0);
             task->step++;
@@ -1376,7 +1376,7 @@ void sceneDrawingLogic(void) {
         }
         break;
     case 31:
-        lbl_80366158[0x20] = 0;
+        lbl_80366158.resetAllowed = 0;
         if (task->flag1D) {
             if (task->mode1A != 5) {
                 fn_8004A34C(&cardCheck, task->slot, 23, 0, 0);
@@ -1516,7 +1516,7 @@ void sceneDrawingLogic(void) {
         task->flag1E = 0;
         task->step++;
     case 38:
-        lbl_80366158[0x20] = 1;
+        lbl_80366158.resetAllowed = 1;
         if ((u16)tickMemoryCardTimer() == 0) {
             retryOrQuit(task);
         }
@@ -1560,7 +1560,7 @@ void sceneDrawingLogic(void) {
             break;
         }
         setMemoryCardTimer(50);
-        lbl_80366158[0x20] = 1;
+        lbl_80366158.resetAllowed = 1;
         task->step++;
         return;
     case 44:
@@ -1574,7 +1574,7 @@ void sceneDrawingLogic(void) {
         task->step++;
         return;
     case 46:
-        lbl_80366158[0x20] = 1;
+        lbl_80366158.resetAllowed = 1;
         if (cardCheck.unk44) {
             if (cardCheck.unk49) {
                 cardCheck.unk48 = 1;
@@ -1964,7 +1964,7 @@ void fn_8003F2B8(void) {
             node->result1C = 1;
         } else {
             mcardStartProbe();
-            lbl_80366158[0x20] = 1;
+            lbl_80366158.resetAllowed = 1;
             node->step = 1;
         }
         break;
@@ -2099,7 +2099,7 @@ void fn_8003F2B8(void) {
             switch (cardCheck.result) {
             case 1:
             case 2:
-                lbl_80366158[0x21] = 1;
+                lbl_80366158.consoleMenuRequested = 1;
                 node->step = 0xA;
                 break;
             case 3:
@@ -2151,7 +2151,7 @@ void fn_8003F2B8(void) {
 
     case 13:
         if ((tickMemoryCardTimer() & 0xFFFF) == 0) {
-            lbl_80366158[0x20] = 0;
+            lbl_80366158.resetAllowed = 0;
             initializeSaveFile();
             startCardSave(node->slot, node->arg16, node->chan, node->mode1A, node->mode1B);
             node->step++;
@@ -2182,7 +2182,7 @@ void fn_8003F2B8(void) {
                 node->step = 5;
                 break;
             }
-            lbl_80366158[0x20] = 1;
+            lbl_80366158.resetAllowed = 1;
         }
         break;
 

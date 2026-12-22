@@ -17,6 +17,7 @@
 #include "main/file/assets.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_main_menu
 #include "header_rep_data.h"
+#include "main/system/system_state.h"
 
 static u8 lbl_2_bss_20[0x380];
 u8 lbl_2_bss_D988[0x360]; // common, unreferenced
@@ -27,7 +28,6 @@ extern u8 menuNumber[0x28];
 extern u8 lbl_800EFBA4[0x10];
 extern int menuCursors[0x16];
 extern u8 *menuControlVariables;
-extern u8 lbl_80366158[0x30];
 extern u8 lineUpInfoStruct[0x48];
 extern E(s16, CHAR_ID) lbl_2_data_E64[2][9];
 extern E(s16, CHAR_ID) lbl_2_data_E88[18];
@@ -458,13 +458,13 @@ void mainMenuRelated(void) {
 
             *(u16 *)(menuControlVariables + 4) = 5;
             updateCharacterSelectProcessCode(0, 0x58);
-            lbl_80366158[0x27] = 0;
+            lbl_80366158.titlePort = 0;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             break;
         }
 
         if (input.newInput & INPUT_BUTTON_B) {
-            lbl_80366158[0x29] = 2;
+            lbl_80366158.bootEntry = 2;
             Static_Stats_Tables.sceneAlive = 0;
             *(u16 *)(menuControlVariables + 4) = 6;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
@@ -792,13 +792,13 @@ void fn_2_1800(void) {
 
         *(u16 *)(menuControlVariables + 4) = 5;
         updateCharacterSelectProcessCode(0, 0x58);
-        lbl_80366158[0x27] = 0;
+        lbl_80366158.titlePort = 0;
         sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         return;
     }
 
     if (input.newInput & INPUT_BUTTON_B) {
-        lbl_80366158[0x29] = 2;
+        lbl_80366158.bootEntry = 2;
         Static_Stats_Tables.sceneAlive = 0;
         *(u16 *)(menuControlVariables + 4) = 6;
         sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
@@ -873,13 +873,13 @@ void mainMenu_handleInput(void) {
 
         *(u16 *)(menuControlVariables + 4) = 5;
         updateCharacterSelectProcessCode(0, 0x58);
-        lbl_80366158[0x27] = 0;
+        lbl_80366158.titlePort = 0;
         sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         return;
     }
 
     if (input.newInput & INPUT_BUTTON_B) {
-        lbl_80366158[0x29] = 2;
+        lbl_80366158.bootEntry = 2;
         Static_Stats_Tables.sceneAlive = 0;
         *(u16 *)(menuControlVariables + 4) = 6;
         sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);

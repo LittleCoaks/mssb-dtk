@@ -13,6 +13,7 @@
 #include "C3/actor/actorAnim.h"
 #include "main/model/File_0x800bda94.h"
 #include "HugeAnimStruct.h"
+#include "main/system/system_state.h"
 
 // One effect slot of the shared effects block (g_SceneEffects), 0x5C bytes each.
 typedef struct _ActorFxSlot {
@@ -131,10 +132,6 @@ static u16 lbl_3_data_28922 = 9;
 
 #define ANIM_OBJ(i) ((ActorTransformActor*)hugeAnimStruct.objects[i])
 extern u8 drawBufferIndex;
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} lbl_80366158;
 
 extern void addDrawCallback(s32 arg0, void* arg1);
 extern void fn_800BDA24(void* arg);
@@ -207,7 +204,7 @@ void actorFx_updateOneShot(void) {
         entry->modelIndex = node->modelIndex;
         entry->slotA = node->slotA;
         entry->offsetIndex = node->offsetIndex;
-        if (lbl_80366158._28 == 0) {
+        if (lbl_80366158.animationsFrozen == 0) {
             node->frame++;
         }
         addDrawCallback(0, entry);
@@ -308,7 +305,7 @@ void actorFx_updateLoop(void) {
     if (g_d_GameSettings._55 != 0 || g_SceneEffects._479 != 0) {
         removeCurrentDrawingItem();
     } else if (sActorFxDrawnThisFrame[node->slot] != 0) {
-        if (lbl_80366158._28 != 0) {
+        if (lbl_80366158.animationsFrozen != 0) {
             sActorFxLoopFlags[node->slot] &= ~1;
         }
         removeCurrentDrawingItem();
@@ -328,7 +325,7 @@ void actorFx_updateLoop(void) {
         entry->slotA = node->slotA;
         entry->slotB = node->slotB;
         entry->offsetIndex = node->offsetIndex;
-        if (lbl_80366158._28 == 0) {
+        if (lbl_80366158.animationsFrozen == 0) {
             node->frame++;
         }
         addDrawCallback(0, entry);

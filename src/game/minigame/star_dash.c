@@ -36,6 +36,7 @@
 #include "stl/math.h"
 #include "main/system/memory_stack.h"
 #include "musyx/musyx.h"
+#include "main/system/system_state.h"
 #undef g_Minigame
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
@@ -45,8 +46,7 @@ static inline f64 fabs(f64 x) {
     return __fabs(x);
 }
 
-extern u8 lbl_80366158[0x30];
-#define PauseSimulation lbl_80366158[0x28]
+#define PauseSimulation lbl_80366158.animationsFrozen
 
 extern f32 fielderHitboxesForGarlicKnockout[];
 extern VecXYZ lbl_3_data_21A48;

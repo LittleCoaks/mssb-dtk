@@ -25,6 +25,7 @@
 #include "C3/light/light.h"
 #include "main/model/File_0x800bd478.h"
 #include "HugeAnimStruct.h"
+#include "main/system/system_state.h"
 
 // A display-list colour attribute: `formatBits >> 4` is the GXCompType colour format.
 typedef struct _ToyColorAttr {
@@ -149,8 +150,7 @@ typedef struct _ToyFieldObj {
 u8 fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
 extern void fn_800BDA24(void* arg);
 extern void attachShadowDisplayObjects(void* actor, void* file);
-extern u8 lbl_80366158[0x30];
-#define PauseSimulation lbl_80366158[0x28]
+#define PauseSimulation lbl_80366158.animationsFrozen
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
 extern u8 lbl_3_data_84B8[0x3C];

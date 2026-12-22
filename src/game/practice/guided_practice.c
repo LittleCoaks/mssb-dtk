@@ -13,9 +13,9 @@
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
+#include "main/system/system_state.h"
 
 extern u8 lbl_8037169C[0x1C];
-extern u8 lbl_80366158[0x30];
 extern u8 lbl_800EFBA4[0x10];
 extern void practiceMenu_setScreen(int arg0);
 extern void fn_80011A60(void);
@@ -584,7 +584,7 @@ void practiceResetPauseMenuState(void) {
 }
 
 void practiceLogicRelatedPause(void) {
-    lbl_80366158[0x28] = 1;
+    lbl_80366158.animationsFrozen = 1;
     incrementCapped(&g_Practice.frames_onPauseScreen);
     incrementCapped(&g_Practice.frames_onPauseScreen2);
     incrementCapped(&pauseControl._00A);
@@ -755,7 +755,7 @@ BOOL practice_checkForPause(void) {
         return FALSE;
     }
     if (g_Practice.pauseMenuLoading != 0) {
-        lbl_80366158[0x28] = 1;
+        lbl_80366158.animationsFrozen = 1;
         g_Practice.frames_sinceTimeCalled++;
         if (g_Practice.frames_sinceTimeCalled >= 0x3C) {
             g_Practice.pauseMenuLoading = 0;
@@ -770,7 +770,7 @@ BOOL practice_checkForPause(void) {
         return FALSE;
     }
     if (input->newButtonInput & INPUT_BUTTON_START) {
-        lbl_80366158[0x28] = 1;
+        lbl_80366158.animationsFrozen = 1;
         QueueTextToDisplay(0xE, 0);
         g_Practice.pauseMenuLoading = 1;
         g_Practice.frames_sinceTimeCalled = 0;
@@ -787,7 +787,7 @@ void practiceOpenPauseMenu(void) {
 }
 
 void practicePauseRelated(void) {
-    lbl_80366158[0x28] = 1;
+    lbl_80366158.animationsFrozen = 1;
     incrementCapped(&g_Practice.frames_onPauseScreen);
     incrementCapped(&g_Practice.frames_onPauseScreen2);
     incrementCapped(&pauseControl._00A);
@@ -1157,7 +1157,7 @@ int setUpPlayerTryingSkill(void) {
     u16 framesInTransition;
 
     if (g_Practice.transitioningIndicator == 0) {
-        lbl_80366158[0x28] = 1;
+        lbl_80366158.animationsFrozen = 1;
         switch (g_Practice.practiceState) {
         case PRACTICE_STATE_0:
             g_Practice.framesInCurrTransitionState = 0;
@@ -1228,7 +1228,7 @@ void playPracticeCPUInputs(void) {
             g_Practice.instructionNumber++;
         }
         if (g_Practice.instructionComplete_readyToAdvance == 1) {
-            lbl_80366158[0x28] = 1;
+            lbl_80366158.animationsFrozen = 1;
         }
         g_Practice.readyToMoveToNextInstruction = 1;
         return;
@@ -1237,7 +1237,7 @@ void playPracticeCPUInputs(void) {
     if (g_Practice.maybeInputResetCountdown != 0) {
         g_Practice.maybeInputResetCountdown--;
         if (g_Practice.maybeInputResetCountdown != 0) {
-            lbl_80366158[0x28] = 1;
+            lbl_80366158.animationsFrozen = 1;
             g_Practice.readyToMoveToNextInstruction = 1;
             return;
         }
@@ -1368,7 +1368,7 @@ void playPracticeCPUInputs(void) {
             break;
         case 0x7F00:
             g_Practice.allInstructionsComplete = 1;
-            lbl_80366158[0x28] = 1;
+            lbl_80366158.animationsFrozen = 1;
             return;
         default:
             break;

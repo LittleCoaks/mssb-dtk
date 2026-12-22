@@ -24,12 +24,12 @@
 #include "game/stadium/stadium_framework.h"
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
+#include "main/system/system_state.h"
 
 extern void setScissorAndProjection(int);
 extern void addDrawCallback(s32 arg0, void* arg1);
 
 extern u8 drawBufferIndex;
-extern u8 lbl_80366158[0x30];
 extern u8 animRelated[0x124];
 extern f32 lbl_803CB740[];
 extern f32 ballScaleFactors[13][3];
@@ -609,7 +609,7 @@ void clearAnimationRelatedPointers(void) {
 
 // .text:0x00068BB4 size:0x548 mapped:0x806A7C48
 void ballSpinSetting(void) {
-    if (lbl_80366158[0x28] == 0 || animRelated[0xCB] == CAPTAIN_STAR_TYPE_BOWSER ||
+    if (lbl_80366158.animationsFrozen == 0 || animRelated[0xCB] == CAPTAIN_STAR_TYPE_BOWSER ||
         animRelated[0xCB] == CAPTAIN_STAR_TYPE_BOWSERJR) {
         if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
             if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
@@ -1009,7 +1009,7 @@ void ballAnimationSubFun4(void) {
     TrailDrawNode* node;
 
     if (ballTrailAlpha > 0.0f) {
-        if (lbl_80366158[0x28] == 0) {
+        if (lbl_80366158.animationsFrozen == 0) {
             push = TRUE;
             if (g_Ball.fielderActionOccuring) {
                 cur.x = g_Ball.fielderActionCatchCoords.x;
@@ -1041,7 +1041,7 @@ void ballAnimationSubFun4(void) {
                 node->direction = NULL;
             }
             addDrawCallback(0, &lbl_3_data_69A0[drawBufferIndex]);
-            if (lbl_80366158[0x28] == 0) {
+            if (lbl_80366158.animationsFrozen == 0) {
                 if (ballTrailFadeFrames != 0) {
                     ballTrailFadeFrames -= ballTrailFadeFrames > 0;
                 } else if (--lbl_3_bss_208 != 0) {

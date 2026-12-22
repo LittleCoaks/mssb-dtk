@@ -17,11 +17,11 @@
 #include "Dolphin/GX/GXPixel.h"
 #include "main/file/dvd_cancel.h"
 #include "main/file/assets.h"
+#include "main/system/system_state.h"
 
 // .text 0x80069B68-0x8006C0D0: one translation unit by its literal pool (docs/splits.md,
 // 2026-11-20). The title / boot-sequence scenes.
 
-extern u8 lbl_80366158[0x30];
 extern u8 lbl_803716B8[];
 
 /* Audio group load request (the layout requestAudioGroupLoad takes). */
@@ -162,7 +162,7 @@ BOOL loadTitleScreenTextures(void) {
     if (diskReadRelated(&titleScreenTexturesFileDescriptor, 0x16)) {
         lbl_803CBD30 = insertSceneTask(fn_80069B08, currentDrawingItem->priority);
         addGraphicsElementToScene(lbl_803CBD30, lbl_80109378);
-        lbl_80366158[0x2A] = 0;
+        lbl_80366158.demoState = 0;
         return TRUE;
     }
     return FALSE;
@@ -534,7 +534,7 @@ void fn_8006B230(void) {
         if (*(u16*)((u8*)&g_PadInput + 2) & 0x1100) {
             for (i = 0; i < 4; i++) {
                 if (*(u16*)((u8*)&g_PadInput + i * 0x20 + 2) & 0x1100) {
-                    lbl_80366158[0x27] = i;
+                    lbl_80366158.titlePort = i;
                     break;
                 }
             }
@@ -646,7 +646,7 @@ void fn_8006B78C(void) {
     switch (state) {
     case 0:
         enableReset();
-        lbl_80366158[0x20] = 1;
+        lbl_80366158.resetAllowed = 1;
     case 3:
     case 6:
         if (++it[0x38] == 0x1E) {
@@ -720,7 +720,7 @@ void fn_8006BB60(void) {
     case 1:
         if ((*(u16*)(it + 0x36))-- == 0) {
             enableReset();
-            lbl_80366158[0x20] = 1;
+            lbl_80366158.resetAllowed = 1;
             *(u16*)(it + 0x36) = 0xD98;
             *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
         }
@@ -794,7 +794,7 @@ void fn_8006BE00(void) {
         if (lbl_803C6CF8.cancel.bytes[1] != 1) {
             break;
         }
-        if (lbl_80366158[0x29] == 0 || lbl_80366158[0x29] == 1) {
+        if (lbl_80366158.bootEntry == 0 || lbl_80366158.bootEntry == 1) {
             setBlackScreenCallback((void (*)(void))setVideoWidescreen);
         }
         lbl_801093B8.status = currentDrawingItem;
@@ -805,7 +805,7 @@ void fn_8006BE00(void) {
         *(s16*)(it + 0x34) = 0;
         it[0x38] = 0;
         it[0x39] = 0;
-        switch (lbl_80366158[0x29]) {
+        switch (lbl_80366158.bootEntry) {
         case 0:
             currentDrawingItem->func = fn_8006BB60;
             break;

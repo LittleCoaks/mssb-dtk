@@ -26,6 +26,7 @@
 #include "main/ui/File_0x8003649c.h"
 #include "game/match_setup/pause_menu.h"
 #include "main/frontend/menu_header.h"
+#include "main/system/system_state.h"
 
 extern u8 animRelated[0x124];
 extern u8 lbl_800EFBA4[];
@@ -84,10 +85,6 @@ extern struct {
     u8 _08[0x20];
 } lbl_803616CC[];
 extern s16 lbl_80109410[];
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} lbl_80366158;
 extern s16 bOD_scoreConsts[];
 extern u16 minigameHudBodHomeRunPointsDelays[];
 extern u8 bOD_bB_pitchRouletteTypes[];
@@ -3315,7 +3312,7 @@ void minigameStateLogic(void) {
             HUD_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
             break;
         }
-        if (lbl_80366158._28 != 0) {
+        if (lbl_80366158.animationsFrozen != 0) {
             HUD_RECORD(scene, 2)->playMode = UI_PLAY_STOP;
         } else {
             HUD_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
@@ -3391,7 +3388,7 @@ void minigameHudTimer(void) {
         j++;
     } while (j < 2);
     if (n < 1000) {
-        if (lbl_80366158._28 != 0) {
+        if (lbl_80366158.animationsFrozen != 0) {
             HUD_RECORD(scene, 1)->playMode = UI_PLAY_STOP;
         } else {
             HUD_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;

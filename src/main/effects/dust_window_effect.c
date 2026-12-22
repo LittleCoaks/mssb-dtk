@@ -3,6 +3,7 @@
 #include "C3/control.h"
 #include "main/effects/dust.h"
 #include "main/model/File_0x8001b728.h"
+#include "main/system/system_state.h"
 
 // 0x8004BEB0-0x8004C094: one translation unit by its literal pool and .data (docs/splits.md,
 // 2026-11-21): the stadium dust/impact effect fired in a per-character frame window; sibling of
@@ -16,10 +17,6 @@ typedef struct EffectOffset {
 
 extern s16 lbl_800FBCA8[];
 extern s16 lbl_800FBD14[];
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} lbl_80366158;
 extern void fn_80030D88(Vec* pos, Vec* vec, void* params, s32 count);
 
 ParticleBurstParams lbl_800FC398 = {
@@ -47,7 +44,7 @@ void fn_8004BEB0(u8* obj, f32 frame) {
     EffectOffset* entry;
     void* texture;
 
-    if (lbl_80366158._28 == 1) {
+    if (lbl_80366158.animationsFrozen == 1) {
         return;
     }
     character = ((s8*)obj)[0x252];

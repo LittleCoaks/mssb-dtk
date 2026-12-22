@@ -13,6 +13,7 @@
 #include "game/match_setup/match_loading.h"
 #include "main/file/assets.h"
 #include "menus/challenge/challenge_tables.h"
+#include "main/system/system_state.h"
 
 typedef struct Rep0F60AnimPart {
     u32 *archive;
@@ -277,7 +278,6 @@ void fn_80052D70(void);
 void menuCamera_snapToPreset(void);
 extern void *currentDrawingItem;
 extern s8 lbl_803C6CF8[];
-extern u8 lbl_80366158[];
 extern u8 highLevelSimulationFlag;
 void *memset(void *dst, s32 value, u32 size);
 void characterAndBallDisplayRelated(ActorObjectEntry *entry, u16 buffer, u16 slot, ActorLayout *layout, void *anim,
@@ -934,7 +934,7 @@ void fn_2_8D024(void) {
         if (obj == NULL || obj->_25D == 0) {
             continue;
         }
-        if (obj->_6A < 0x258 && lbl_80366158[0x28] == 0 && highLevelSimulationFlag == 0 && obj->_26F == 0) {
+        if (obj->_6A < 0x258 && lbl_80366158.animationsFrozen == 0 && highLevelSimulationFlag == 0 && obj->_26F == 0) {
             obj->_6A++;
         }
         time = 1.0f;

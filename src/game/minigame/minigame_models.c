@@ -50,6 +50,7 @@
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
+#include "main/system/system_state.h"
 #undef g_Minigame
 
 extern f32 lbl_3_data_21A64[9];
@@ -187,8 +188,7 @@ extern VecXYZ bOD_bB_pitchBallPos;
 extern s16 wallBall_pitchPowerAndCoinTable[];
 extern VecXYZ wallBall_wallPosTable[];
 extern f32 ccs_coinPhysicsConsts[];
-extern u8 lbl_80366158[0x30];
-#define PauseSimulation lbl_80366158[0x28]
+#define PauseSimulation lbl_80366158.animationsFrozen
 
 extern void barrelBatter_spawnBarrelExplosion(s8 slot);
 extern void barrelBatter_releaseBarrelExplosion(s8 slot);

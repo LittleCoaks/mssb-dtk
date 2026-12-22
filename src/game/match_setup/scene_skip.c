@@ -2,8 +2,8 @@
 #include "game/match_setup/scene_skip.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
+#include "main/system/system_state.h"
 
-extern u8 lbl_80366158[0x30];
 extern u8 lbl_3_data_60E4[];
 extern void startRumble(int arg0, int arg1, int arg2);
 
@@ -68,7 +68,7 @@ BOOL checkForButtonPressToSkip(int inputKind, int mask) {
 // .text:0x0006C854 size:0xE4 mapped:0x806AB8E8
 void rumblePlayer(int player, int strength) {
     int i;
-    if (lbl_80366158[0x1F] != 0 && g_Stats.replayInd == 0) {
+    if (lbl_80366158.rumbleOn != 0 && g_Stats.replayInd == 0) {
         if (g_d_GameSettings.minigamesEnabled) {
             for (i = 0; i < 4; i++) {
                 if (g_Minigame.minigameControlStruct[0].characterIndex[i] == player) {

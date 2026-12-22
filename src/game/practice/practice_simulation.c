@@ -19,6 +19,7 @@
 #include "main/sound/File_0x80062a94.h"
 #include "main/text/text.h"
 #include "HugeAnimStruct.h"
+#include "main/system/system_state.h"
 
 typedef struct PracticeProgressView {
     /* 0x0000 */ u8 _00[0xCF4E];
@@ -27,7 +28,6 @@ typedef struct PracticeProgressView {
 extern PracticeProgressView lbl_80354768;
 extern u8 lbl_803C6CF8[];
 extern u8 PracticeScreenFiles[];
-extern u8 lbl_80366158[];
 extern u8 animRelated[];
 extern void pitchingPracticeControl(void);
 extern BOOL practice_loadAllGraphics(int arg);
@@ -157,7 +157,7 @@ void loadPracticeScreen(void) {
     switch (g_GameLogic._125) {
     case 0:
         practice_loadCharacterData();
-        team = lbl_80366158[0x27];
+        team = lbl_80366158.titlePort;
         g_Practice.homeAway = team;
         g_Practice.homeAwayByte = team;
         g_GameLogic.homeTeamInd = 0;

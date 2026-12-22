@@ -57,6 +57,7 @@
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
 #include "main/text/text.h"
+#include "main/system/system_state.h"
 
 // Common .bss owned by this TU (0x355D4-0x37400): the only common between
 // scene_effects.c's and star_missions.c's, and its slot is its own size.
@@ -104,7 +105,6 @@ extern void css_initValues(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
 extern void markCharacterUnavailable(int);
 extern void fn_80011B64(int);
 extern int fn_80016710(int charID, int arg1);
-extern u8 lbl_80366158[0x30];
 extern u8 lbl_800EFBA4[0x10];
 extern u8 mapping_minigame_Stadium[8];
 extern u8 minigameChallengeOpponentCounts[8];
@@ -989,7 +989,7 @@ void minigameSelectSwitcher(void) {
         SetGameStatus(GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT);
         break;
     case TRANSITION_CALCULATION_TYPE_5:
-        switch (exitMenu_main(g_Controls[lbl_80366158[0x27]].newButtonInput)) {
+        switch (exitMenu_main(g_Controls[lbl_80366158.titlePort].newButtonInput)) {
         case 1:
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic._125++;
@@ -1017,7 +1017,7 @@ void minigameSelectSwitcher(void) {
 }
 
 void minigameSelectMenuUpdate(void) {
-    InputStruct* input = &g_Controls[lbl_80366158[0x27]];
+    InputStruct* input = &g_Controls[lbl_80366158.titlePort];
 
     if (animRelated[0xBB] == 0) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
@@ -1140,8 +1140,8 @@ void toyFieldCharSelectSwitcher(void) {
             if (g_Minigame.charReselectInd != 0) {
                 g_Minigame.charSelectState = 5;
                 g_Minigame.charReselectInd = 0;
-                g_Minigame.selectSlots[lbl_80366158[0x27]].confirmedInd = TRUE;
-                addOrRemoveCharacterToTeam(lbl_80366158[0x27], g_Minigame.selectSlots[lbl_80366158[0x27]].charID, TRUE);
+                g_Minigame.selectSlots[lbl_80366158.titlePort].confirmedInd = TRUE;
+                addOrRemoveCharacterToTeam(lbl_80366158.titlePort, g_Minigame.selectSlots[lbl_80366158.titlePort].charID, TRUE);
             }
             g_GameLogic._125++;
             g_GameLogic.framesInGameStatus_copy = 0;
@@ -1153,7 +1153,7 @@ void toyFieldCharSelectSwitcher(void) {
     case TRANSITION_CALCULATION_TYPE_3:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             if (g_GameLogic.framesInGameStatus_copy > 20) {
-                switch (exitMenu_main(g_Controls[lbl_80366158[0x27]].newButtonInput)) {
+                switch (exitMenu_main(g_Controls[lbl_80366158.titlePort].newButtonInput)) {
                 case 1:
                     g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_4;
                     g_GameLogic.framesInGameStatus_copy = 0;
@@ -1246,7 +1246,7 @@ void minigameCharSelectUpdate(void) {
     s16 prevChar;
     u16* frames;
 
-    port = lbl_80366158[0x27];
+    port = lbl_80366158.titlePort;
     pad = &g_Controls[port];
     maxLevel = (&g_d_GameSettings._13)[g_Minigame.GameMode_MiniGame];
     if (g_Minigame.challengeModeInd != 0) {
@@ -2812,7 +2812,7 @@ void minigameUpdateHighScores(void) {
 }
 
 void minigameResultsSwitcher(void) {
-    InputStruct* input = &g_Controls[lbl_80366158[0x27]];
+    InputStruct* input = &g_Controls[lbl_80366158.titlePort];
 
     switch (g_GameLogic._125) {
     case TRANSITION_CALCULATION_TYPE_0:
@@ -3147,7 +3147,7 @@ found:
 }
 
 void minigamePause(void) {
-    lbl_80366158[0x28] = 1;
+    lbl_80366158.animationsFrozen = 1;
     SATURATING_INCREMENT(pauseControl._00A);
     SATURATING_INCREMENT(pauseControl.counter);
     SATURATING_INCREMENT(pauseControl._12);

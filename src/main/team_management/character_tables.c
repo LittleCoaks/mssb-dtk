@@ -156,6 +156,11 @@ __declspec(section ".rodata") const char lbl_800E64D4[] = "snd/my_snd_h/cha_demo
 __declspec(section ".rodata") const char lbl_800E64F0[] = "snd/my_snd_h/cha_end_jin_h.adp";
 __declspec(section ".rodata") const char lbl_800E6510[] = "snd/my_snd_h/cha_s_roll_h.adp";
 __declspec(section ".rodata") const char lbl_800E6530[] = "snd/my_snd_h/home_in_h.adp";
+#if VERSION <= VERSION_JP
+// main() in main/system/main.c reports these.
+__declspec(section ".rodata") const char lbl_800E4DCC[] = "########< Goto IPL!! >########\n";
+__declspec(section ".rodata") const char lbl_800E4DEC[] = "########< Restart!! >########\n";
+#endif
 
 StreamDescriptor streamDescriptors[15] = {
     { lbl_800E63A0, 0x1070000, 0, 0x1070000 },

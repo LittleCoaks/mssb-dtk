@@ -5,6 +5,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/mtx.h"
 #include "HugeAnimStruct.h"
+#include "main/system/system_state.h"
 
 // One 0x50-byte particle emitter slot.
 typedef struct _FireEmitterSlot {
@@ -42,10 +43,6 @@ typedef struct _FireAnimActor {
 
 extern FireSharedBlock g_SceneEffects;
 #define ANIM_OBJ(i) ((FireAnimActor*)hugeAnimStruct.objects[i])
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} lbl_80366158;
 
 // Four sets of three emitter slots.
 static FireEmitterSlot fireEmitterSlots[4][3] = {
@@ -256,7 +253,7 @@ void fireStarSwing_spawnTrail(int mode) {
             fireEmitterSlots[state][1].effectId = 7;
         }
         fn_8002F5F4(&g_SceneEffects.trailStart, &dir, &fireEmitterHeaders[state]);
-        if (lbl_80366158._28 == 0) {
+        if (lbl_80366158.animationsFrozen == 0) {
             for (i = 1; i < 3; i++) {
                 fn_80030D88(&g_SceneEffects.trailStart, &dir, &fireEmitterSlots[state][i], 5);
             }
@@ -295,7 +292,7 @@ void animatePitchersHandOnFire(void) {
         }
         getAnimRelatedCoordinates(0, anim, (VecXYZ*)&pos);
         PSVECAdd(&pos, &lbl_3_data_18258, &pos);
-        if (lbl_80366158._28 == 0) {
+        if (lbl_80366158.animationsFrozen == 0) {
             fn_80030D88(&pos, &lbl_3_data_1824C, &fireEmitterSlots[3][1], 5);
             fn_80030D88(&pos, &lbl_3_data_1824C, &fireEmitterSlots[3][2], 5);
             fn_80030470(&pos, &lbl_3_data_1824C, &lbl_3_data_1824C, &fireEmitterSlots[3][0], 5);

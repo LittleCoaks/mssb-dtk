@@ -12,10 +12,10 @@
 #include "main/file/assets.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_menu_boot
 #include "header_rep_data.h"
+#include "main/system/system_state.h"
 
 extern Text00110Ctl *menuControlVariables;
 extern GameSetUpStep gameSetUpStep;
-extern u8 lbl_80366158[];
 extern u32 lbl_803CB750;
 /* Commons. The tick is the object's first common, so mwld gives it the size of
  * both (4 + 0x1188) and puts the unreferenced block after that. */
@@ -49,7 +49,7 @@ void menuRel_startInputTasks(void) {
 
 // .text:0x00000978 size:0x9C mapped:0x8063FA0C
 void menuRel_startScreenDispatch(void) {
-    u8 screen = lbl_80366158[0x1D];
+    u8 screen = lbl_80366158.menuEntry;
 
     insertSceneTask(currentScreenFunctionChooser, 0x2000);
     switch (screen) {
@@ -72,7 +72,7 @@ void menuRel_startScreenDispatch(void) {
     default:
         break;
     }
-    lbl_80366158[0x1D] = MENU_ENTRY_AFTER_MATCH;
+    lbl_80366158.menuEntry = MENU_ENTRY_AFTER_MATCH;
 }
 
 // .text:0x00000940 size:0x38 mapped:0x8063F9D4

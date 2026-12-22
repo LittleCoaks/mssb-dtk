@@ -17,6 +17,7 @@
 #include "C3/actor/actorAnim.h"
 #include "main/model/File_0x800bda94.h"
 #include "HugeAnimStruct.h"
+#include "main/system/system_state.h"
 
 // The perfect-pitch trail model: a stadium model whose root actor is driven
 // by ACTSetAnimation.
@@ -91,10 +92,6 @@ typedef struct _PerfectPitchSharedBlock {
 extern PerfectPitchSharedBlock g_SceneEffects;
 #define ANIM_OBJ(i) ((PerfectPitchActor*)hugeAnimStruct.objects[i])
 extern u8 drawBufferIndex;
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} lbl_80366158;
 
 static int lbl_3_data_17D08[2] = { 0x59D8, 8 };
 static PerfectPitchNode* perfectPitchTrailNodes[2] = { NULL, NULL };
@@ -225,7 +222,7 @@ void perfectPitchTrail_update(void) {
         perfectPitchTrailEntries.entries[node->slot][drawBufferIndex].pos.y = node->pos.y;
         perfectPitchTrailEntries.entries[node->slot][drawBufferIndex].pos.z = node->pos.z;
         perfectPitchTrailEntries.entries[node->slot][drawBufferIndex].rot = node->rot;
-        if (lbl_80366158._28 == 0) {
+        if (lbl_80366158.animationsFrozen == 0) {
             node->frame++;
         }
     } else {

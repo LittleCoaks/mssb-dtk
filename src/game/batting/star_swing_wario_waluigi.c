@@ -9,6 +9,7 @@
 #include "main/effects/particle_effects.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/stl.h"
+#include "main/system/system_state.h"
 
 // Scratch of the scene task that runs garlicStarSwing_update.
 typedef struct {
@@ -19,7 +20,6 @@ typedef struct {
     u8 framesLeft;
 } GarlicStarSwingNode;
 
-extern struct { u8 _00[0x28]; u8 _28; } lbl_80366158;
 
 // Wario's trail, then Waluigi's. Each has four stages: from the hit until the live-ball scene starts,
 // from there until the ball splits in two, the burst as it splits, and after that.
@@ -80,7 +80,7 @@ void garlicStarSwing_update(void) {
         removeCurrentDrawingItem();
         return;
     }
-    if (lbl_80366158._28 != 0) {
+    if (lbl_80366158.animationsFrozen != 0) {
         return;
     }
     if (node->stage == 0 && g_Ball.warioWaluGarlicIsActive != 0) {

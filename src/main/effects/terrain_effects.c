@@ -1,5 +1,6 @@
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
+#include "main/system/system_state.h"
 
 #define BONE_NONE 0xFFFF
 
@@ -51,10 +52,6 @@ s8 lbl_80108BF0[5][0x36] = {
      0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB,
      0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB},
 };
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} lbl_80366158;
 
 // The callee (particle_effects.c) reads only `pos`; this caller passes the burst record too.
 extern void fn_80032064(Vec* pos, ParticleBurstParams* params);
@@ -65,14 +62,14 @@ extern void fn_8006C3F8(AnimObject* obj, s32 a, s32 b, f32 frame);
 extern void CTRLBuildMatrix_Flip(Control* control, Mtx m, u32 r5);
 
 void fn_80062BE4(Vec* pos) {
-    if (lbl_80366158._28 != 1) {
+    if (lbl_80366158.animationsFrozen != 1) {
         lbl_80108B90.texture = lbl_803CBD0C;
         fn_80032064(pos, &lbl_80108B90);
     }
 }
 
 void fn_80062C24(Vec* pos) {
-    if (lbl_80366158._28 != 1 && pos != NULL) {
+    if (lbl_80366158.animationsFrozen != 1 && pos != NULL) {
         fn_80032284(pos);
     }
 }
@@ -101,7 +98,7 @@ static inline void spawnBurstAtBone(AnimObject* obj, int listIndex) {
 
 // Inline copy of fn_80062D94 for fn_80062C60.
 static inline void spawnBoneBurst(AnimObject* obj) {
-    if (lbl_80366158._28 != 1) {
+    if (lbl_80366158.animationsFrozen != 1) {
         int listIndex;
 
         findBurstBone(obj, &listIndex);
@@ -110,7 +107,7 @@ static inline void spawnBoneBurst(AnimObject* obj) {
 }
 
 void fn_80062C60(AnimObject* obj, s32 a, s32 b, f32 frame) {
-    if (lbl_80366158._28 != 1) {
+    if (lbl_80366158.animationsFrozen != 1) {
         if (frame == 0.5f) {
             spawnBoneBurst(obj);
         }
@@ -119,7 +116,7 @@ void fn_80062C60(AnimObject* obj, s32 a, s32 b, f32 frame) {
 }
 
 void fn_80062D94(AnimObject* obj) {
-    if (lbl_80366158._28 != 1) {
+    if (lbl_80366158.animationsFrozen != 1) {
         int listIndex;
 
         findBurstBone(obj, &listIndex);
@@ -130,7 +127,7 @@ void fn_80062D94(AnimObject* obj) {
 void fn_80062E6C(AnimObject* obj, s32 a, s32 b) {
     s32 row = a - 0x28;
 
-    if (lbl_80366158._28 != 1) {
+    if (lbl_80366158.animationsFrozen != 1) {
         s8* base = lbl_80108BF0[row];
 
         fn_8004B1C0(base[obj->_252], obj, a, b);

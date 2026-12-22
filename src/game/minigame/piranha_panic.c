@@ -28,10 +28,10 @@
 #include "main/ui/File_0x800204cc.h"
 #include "main/system/sub.h"
 #include "HugeAnimStruct.h"
+#include "main/system/system_state.h"
 #undef g_Minigame
 
-extern u8 lbl_80366158[0x30];
-#define PauseSimulation lbl_80366158[0x28]
+#define PauseSimulation lbl_80366158.animationsFrozen
 
 f32 lbl_3_data_26698[3] = { 0.5f, 0.0f, -0.5f };
 s8 lbl_3_data_266A4 = -1;

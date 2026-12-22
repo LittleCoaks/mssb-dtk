@@ -17,10 +17,10 @@
 #include "main/sound/File_0x80062a94.h"
 #include "main/text/text.h"
 #include "HugeAnimStruct.h"
+#include "main/system/system_state.h"
 
 extern u8 lbl_800EFBA4[];
 extern u8 lbl_8037169C[];
-extern u8 lbl_80366158[];
 extern u8 practice_subMenu_length[][5];
 extern u8 practiceMenu_typeIconOrder[];
 extern struct {
@@ -183,7 +183,7 @@ void practice_mainMenu_stateHandling(void) {
         }
         break;
     case PRACTICE_STATE_7: {
-        int result = exitMenu_main(g_Controls[lbl_80366158[0x27]].newButtonInput);
+        int result = exitMenu_main(g_Controls[lbl_80366158.titlePort].newButtonInput);
 
         switch (result) {
         case 1:

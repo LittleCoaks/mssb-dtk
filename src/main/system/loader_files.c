@@ -4,6 +4,7 @@
 #include "main/file/convert_path.h"
 #include "main/system/scene_task_list.h"
 #include "Dolphin/OS/OSError.h"
+#include "main/system/system_state.h"
 
 typedef struct {
     /* 0x0 */ u32 unk0;
@@ -16,11 +17,6 @@ extern struct {
     /* 0x50 */ Unk8ByteBlock unk50;
 } g_Graphic;
 
-extern struct {
-    /* 0x00 */ Unk8ByteBlock unk00;
-    /* 0x08 */ u8 _08[0x1D - 0x08];
-    /* 0x1D */ E(u8, MENU_ENTRY) unk1D;
-} lbl_80366158;
 
 extern u8 g_PadSettings[0x10];
 
@@ -40,8 +36,8 @@ void PrepFilesToBeLoaded(void) {
     LoaderNode* item;
 
     item = (LoaderNode*)currentDrawingItem;
-    lbl_80366158.unk00.unk0 = g_Graphic.unk50.unk0;
-    lbl_80366158.unk00.unk4 = g_Graphic.unk50.unk4;
+    lbl_80366158.heapLo = g_Graphic.unk50.unk0;
+    lbl_80366158.heapHi = g_Graphic.unk50.unk4;
     s32ProgId = ConvertPathToEntryNum(&aaaaDatFileDescriptor.path);
     s32DataId = ConvertPathToEntryNum(&zzzzDatFileDescriptor.path);
     item->loaderState = 0;
@@ -49,5 +45,5 @@ void PrepFilesToBeLoaded(void) {
     OSReport("s32ProgId=%d\n", s32ProgId);
     OSReport("s32DataId=%d\n", s32DataId);
     g_PadSettings[5] = 4;
-    lbl_80366158.unk1D = MENU_ENTRY_AFTER_MATCH;
+    lbl_80366158.menuEntry = MENU_ENTRY_AFTER_MATCH;
 }

@@ -38,6 +38,7 @@
 #include "main/ui/File_0x80034e20.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
+#include "main/system/system_state.h"
 
 /* C3 defines this returning int (act.c); the game REL was built against a
  * prototype returning u8, which sta_c6 fn_3_E5A84 needs to match. */
@@ -266,10 +267,6 @@ u8 lbl_3_data_11168[0x10] = {0};
 f32 lbl_3_data_11178[5] = {18.0f, 90.0f, 162.0f, 234.0f, 306.0f};
 
 extern s8 lbl_803C6CF8[0x716];
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} lbl_80366158;
 typedef struct _StadiumPropEntry {
     /*0x00*/ u8 _00[0x34];
     /*0x34*/ void* handle;
@@ -586,7 +583,7 @@ void hazardSimulationRelated(void) {
     if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
         stadiumObjectCollision.rngConfig = rand();
     }
-    if (lbl_80366158._28 != 0) {
+    if (lbl_80366158.animationsFrozen != 0) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             if (stadiumObjectCollision.updateFunc != NULL) {
                 stadiumObjectCollision.updateFunc();
@@ -737,7 +734,7 @@ void fn_3_B8C08(Mtx view) {
                 PSMTXMultVec(local, &origin, &origin);
                 setVectors(origin);
             }
-            if (obj->effect != NULL && lbl_80366158._28 == 0 && obj->nodeDrawFlags != 0) {
+            if (obj->effect != NULL && lbl_80366158.animationsFrozen == 0 && obj->nodeDrawFlags != 0) {
                 fn_80024DB0(obj->effect->state);
                 fn_80024FA4(obj->model, obj->effect->handle, obj->effect->state, -1);
             }

@@ -10,7 +10,8 @@ config/<VERSION>/carry.txt, which has one fix per line ('#' starts a comment):
     pair   MODULE USA_NAME 0xADDR    this symbol is at this address (section taken from USA)
     nopair MODULE USA_NAME           this symbol has no counterpart
     size   MODULE USA_NAME 0xSIZE    the counterpart has another size
-    split  MODULE FILE SECTION[#N] 0xSTART 0xEND    this file's Nth range of the section
+    split  MODULE FILE SECTION[#N] 0xSTART 0xEND    this file's Nth range of the section, or its only one
+                                     if it has none in USA
     nocommon MODULE                  leave the common .bss in one ordinary object, until every file that
                                      has some is linked from source (docs/common_bss.md)
     symbol MODULE NAME = ...         a line for symbols.txt, for a symbol only this version has
@@ -636,6 +637,16 @@ def splits(n, u, j, pairs, fixed, nocommon):
                     align[id(r[5])] = al
             nxt = r
             new[id(r[5])] = (r[2], r[3])
+    # Ranges for a section that the file has only in this version: what USA's files left there gives way.
+    here = {(file.split(":")[0], r[0]) for file, rs in u.units for r in rs}
+    extra = collections.defaultdict(list)
+    for (f, sec), (a, b) in fixed.items():
+        if (f, sec.split("#")[0]) not in here:
+            extra[f].append(f"\t{sec:11} start:0x{a:08X} end:0x{b:08X}")
+            for r in ranges[sec]:
+                x, y = new.get(id(r[5]), (0, 0))
+                if x < b and y > a:
+                    new[id(r[5])] = (x, a) if x < a else (b, y)
     out = ["Sections:"] + j.head
     for file, rs in u.units:
         if not any(id(r) in new and new[id(r)][0] < new[id(r)][1] for r in rs):
@@ -647,6 +658,7 @@ def splits(n, u, j, pairs, fixed, nocommon):
                 more = "".join(f" {k}" if v is None else f" {k}:{v}" for k, v in r[3].items())
                 more += f" align:{align[id(r)]}" if id(r) in align else ""
                 out.append(f"\t{r[0]:11} start:0x{a:08X} end:0x{b:08X}{more}")
+        out += extra[file.split(":")[0]]
     return "\n".join(out) + "\n"
 
 

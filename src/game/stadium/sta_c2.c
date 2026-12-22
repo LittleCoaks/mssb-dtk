@@ -37,6 +37,7 @@
 #include "C3/light/light.h"
 #include "main/model/File_0x800bd478.h"
 #include "HugeAnimStruct.h"
+#include "main/system/system_state.h"
 
 typedef struct _PalaceMaterialFlags {
     /*0x00*/ u8 _00[0x74];
@@ -89,7 +90,6 @@ typedef struct _PalaceAnimObject {
     /*0x34*/ Vec pos;
 } PalaceAnimObject;
 
-extern u8 lbl_80366158[0x30];
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
 extern u8 lbl_3_data_84B8[0x3C];
@@ -2799,12 +2799,12 @@ BOOL fn_3_CEFA8(PalaceEffect* effect) {
             } else {
                 fn_3_CED40(p, effect->_10);
             }
-            p->lifetime -= (lbl_80366158[0x28] == 0);
+            p->lifetime -= (lbl_80366158.animationsFrozen == 0);
         }
-        p->age -= (lbl_80366158[0x28] == 0);
+        p->age -= (lbl_80366158.animationsFrozen == 0);
         p = p->next;
     } while (p != NULL);
-    effect->_18 -= (lbl_80366158[0x28] == 0);
+    effect->_18 -= (lbl_80366158.animationsFrozen == 0);
     return !effect->_18;
 }
 
@@ -2812,7 +2812,7 @@ BOOL fn_3_CEFA8(PalaceEffect* effect) {
 void fn_3_CEE5C(PalaceEffectParticle* p, u32 arg) {
     fn_8003403C(p->sizeA, p->sizeB);
     fn_80033CC8(p, arg);
-    if (lbl_80366158[0x28] == 0) {
+    if (lbl_80366158.animationsFrozen == 0) {
         if (-p->age < 5) {
             p->sizeA += 0.38;
             p->sizeB += 0.38;
@@ -2830,7 +2830,7 @@ void fn_3_CEE5C(PalaceEffectParticle* p, u32 arg) {
 void fn_3_CED40(PalaceEffectParticle* p, u32 arg) {
     fn_8003403C(p->sizeA, p->sizeB);
     fn_80033CC8(p, arg);
-    if (lbl_80366158[0x28] == 0) {
+    if (lbl_80366158.animationsFrozen == 0) {
         if (-p->age < 5) {
             p->sizeA += 0.38;
             p->sizeB += 0.38;

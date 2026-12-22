@@ -62,6 +62,7 @@
 #include "main/model/actor_object.h"
 #include "main/graphics/File_0x80052734.h"
 #include "main/text/text.h"
+#include "main/system/system_state.h"
 
 typedef struct _StadiumLightInput {
     Vec pos;
@@ -1148,7 +1149,6 @@ static inline u32 maxListedFileSize(void) {
     }
     return maxSize;
 }
-extern u8 lbl_80366158[];
 extern void applyOrClearCharacterAnimation(s32 index, int a, u8 b, u8 c, s16 d, u8 e, s32 f);
 extern void fn_8004B208(void* obj, s16 anim, int collision, f32 time);
 void applyCharacterAnimation(s32 index, int a, u8 b, u8 c, s16 d, u8 e, s32 f);
@@ -5086,7 +5086,7 @@ void advanceCharacterAnimations(u32* changedMask) {
         if (obj[0x25D] == 0) {
             continue;
         }
-        if (OBJ_S16(obj, 0x6A) < 600 && lbl_80366158[0x28] == 0 && highLevelSimulationFlag[0] == 0 &&
+        if (OBJ_S16(obj, 0x6A) < 600 && lbl_80366158.animationsFrozen == 0 && highLevelSimulationFlag[0] == 0 &&
             obj[0x26F] == 0) {
             OBJ_S16(obj, 0x6A)++;
         }
@@ -5581,7 +5581,7 @@ void updateModelAnimations(void) {
     u8* item;
 
     if (hugeAnimStruct._307A != 0 && hugeAnimStruct._307C != 0) {
-        if (lbl_80366158[0x28] != 0) {
+        if (lbl_80366158.animationsFrozen != 0) {
             highLevelSimulationFlag[0] = 1;
         }
         advanceCharacterAnimations(&changedMask);

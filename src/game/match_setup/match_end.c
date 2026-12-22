@@ -48,8 +48,8 @@
 #include "game/match_setup/pause_menu.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchEnd
 #include "header_rep_data.h"
+#include "main/system/system_state.h"
 
-extern u8 lbl_80366158[0x30];
 extern u8 animRelated[0x124];
 extern s16 challenge_baseCoinsAwarded[16];
 
@@ -70,7 +70,7 @@ extern void fn_8003BF54(int, int, int, int, int, int, int, int, int);
 // .text:0x0005BD40 size:0x6D8 mapped:0x8069ADD4
 void matchEndGameScreenFunction(void) {
     s8 mvp;
-    InputStruct* input = &g_Controls[(u8)lbl_80366158[0x27]];
+    InputStruct* input = &g_Controls[(u8)lbl_80366158.titlePort];
     u32 stage = g_GameLogic._125;
 
     if (stage >= 3) {
@@ -208,7 +208,7 @@ void matchEndGameScreenFunction(void) {
 
 // .text:0x0005BA2C size:0x314 mapped:0x8069AAC0
 void endOfGame_menuControl(void) {
-    InputStruct* input = &g_Controls[lbl_80366158[0x27]];
+    InputStruct* input = &g_Controls[lbl_80366158.titlePort];
 
     if (pauseControl._1D8 == 0) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
@@ -437,7 +437,7 @@ int endGame_memoryCardSaveStep(int arg0) {
             g_Minigame.newRecordRank == 0) {
             return 1;
         }
-        fn_8003BF54(lbl_80366158[0x27], 0, 0, 1, 0, 4, 5, 0, 0);
+        fn_8003BF54(lbl_80366158.titlePort, 0, 0, 1, 0, 4, 5, 0, 0);
         g_GameLogic.endGameStage++;
         break;
     case 1:

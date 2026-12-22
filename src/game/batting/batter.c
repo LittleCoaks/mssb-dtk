@@ -24,6 +24,7 @@
 #include "game/batting/charge_effects.h"
 #include "game/baserunning/runner.h"
 #include "musyx/musyx.h"
+#include "main/system/system_state.h"
 
 extern struct {
     /*0x0*/ f32 _00;
@@ -37,10 +38,6 @@ extern s16 bOD_hitVertAngleRanges[6][2];
 static u8 lbl_3_bss_38[8]; /* never referenced */
 static int lbl_3_bss_34;
 static int lbl_3_bss_30;   /* never referenced */
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} lbl_80366158;
 
 // The batter's slot in hugeAnimStruct.objects outside the minigames
 #define BATTER_ACTOR_INDEX 9
@@ -723,7 +720,7 @@ void ifSwing(void) {
                 }
 
                 if (g_GameLogic.PauseSimulationFrameCount) {
-                    lbl_80366158._28 = TRUE;
+                    lbl_80366158.animationsFrozen = TRUE;
                 }
 
                 starSwingSpendStars();

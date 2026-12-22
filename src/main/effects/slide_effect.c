@@ -2,6 +2,7 @@
 #include "Dolphin/vec.h"
 #include "main/effects/dust.h"
 #include "main/model/File_0x8001b80c.h"
+#include "main/system/system_state.h"
 
 // 0x8004C5F8-0x8004C9FC: one translation unit by its literal pool and .data (docs/splits.md,
 // 2026-11-21): the stadium-coloured landing/slide effect spawner for one actor.
@@ -22,10 +23,6 @@ SlideAuxParams lbl_800FC9D4 = { NULL, { 29, 15, 10, 20, 20000, 21000, -3000000, 
 
 extern u8 lbl_800FC0FC[][3];
 extern u8 drawBufferIndex;
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} lbl_80366158;
 
 extern f32 particleSin(s32 angle);
 extern f32 particleCos(s32 angle);
@@ -44,7 +41,7 @@ void fn_8004C5F8(u8* obj, int unused, u32 colorIndex) {
     u32* aux;
     int side;
 
-    if (lbl_80366158._28 == 1) {
+    if (lbl_80366158.animationsFrozen == 1) {
         return;
     }
 

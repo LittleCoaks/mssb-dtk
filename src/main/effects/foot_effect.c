@@ -7,6 +7,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "main/model/hand_items.h"
 #include "main/model/File_0x800bdd74.h"
+#include "main/system/system_state.h"
 
 // 0x8004B284-0x8004B6EC: one translation unit by its literal pool and .data (docs/splits.md,
 // 2026-11-21): the stadium-coloured foot/impact effect spawner for one actor.
@@ -80,10 +81,6 @@ extern s16 lbl_800FBAF8[];
 extern s16 lbl_800FBB64[];
 extern s16 lbl_800FBBD0[];
 extern s16 lbl_800FBC3C[];
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} lbl_80366158;
 extern void fn_8002955C(Vec* pos, Vec* dir, u8* cfg);
 extern void fn_80030D88(Vec* pos, Vec* vec, void* params, s32 count);
 
@@ -97,7 +94,7 @@ void fn_8004B284(u8* obj, int kind, int colorIndex, f32 frame) {
     ImpactAuxParams* aux;
     s32 ch;
 
-    if (lbl_80366158._28 == 1) {
+    if (lbl_80366158.animationsFrozen == 1) {
         return;
     }
 

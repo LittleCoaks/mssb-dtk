@@ -27,6 +27,7 @@
 #include "main/model/File_0x8001c920.h"
 #include "main/system/sub.h"
 #include "HugeAnimStruct.h"
+#include "main/system/system_state.h"
 
 /* minigamePlayerSelectedOrder is -1 when no player is selected. This file
  * reads it through a signed-byte lvalue; a plain (s8) cast of the u8 field
@@ -35,10 +36,6 @@
 
 extern s16 lbl_3_data_5F3C[];
 extern s16 lbl_3_data_5FC0[];
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} lbl_80366158;
 extern f32 bOD_bB_pitchBallPos[3];
 extern u8 lbl_3_data_5F44[];
 static u32 lbl_3_bss_172C[7];
@@ -648,7 +645,7 @@ void pitchingWindUpFunction(void) {
             g_GameLogic.PauseSimulationFrameCount = lbl_3_data_5FC0[0];
         }
         if (g_GameLogic.PauseSimulationFrameCount != 0) {
-            lbl_80366158._28 = 1;
+            lbl_80366158.animationsFrozen = 1;
         }
         g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_IN_AIR;
         g_Pitcher.currentStateFrameCounter = 0;

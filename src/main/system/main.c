@@ -3,6 +3,7 @@
 #include "main/graphics/graphic.h"
 #include "main/system/scene_task_list.h"
 #include "main/ui/File_0x80035168.h"
+#include "main/system/system_state.h"
 
 /* START | X | B (PAD_BUTTON_*; Dolphin/pad.h clashes with the local OS prototypes here): holding
  * all three for 30 frames requests a reset. */
@@ -65,11 +66,18 @@ extern void recalibrateControllers(void);
 extern void PADControlMotor(s32 chan, u32 command);
 extern void OSResetSystem(s32 reset, u32 code, s32 doForceMenu);
 extern s32 DVDCheckDisk(void);
+#if VERSION <= VERSION_JP
+extern void OSReport(const char* format, ...);
+// These follow character_tables.c's strings with no 8-byte alignment between, so the two files were
+// probably one. Both are defined there.
+extern const char lbl_800E4DCC[];
+extern const char lbl_800E4DEC[];
+#endif
 
 extern u8 g_PadInput[0x80];
 extern u8 g_Graphic[0x398];
 extern s8 lbl_803C6CF8[0x708];
-u8 lbl_80366158[0x30]; // the state of the REL loader and of the reset
+SystemState lbl_80366158; // the state of the REL loader and of the reset
 extern s32 OSGetResetButtonState(void);
 
 /* The two per-frame draw-callback lists (0x40 each), indexed by drawBufferIndex. */
@@ -84,9 +92,13 @@ u8 drawBufferIndex;
 void* activeDecoder;
 void (*blackScreenCallback)(void);
 u8 resetComboReleasedFrames;
+#if VERSION >= VERSION_US
 s32 resetComboHeldFrames;
 s32 resetEnabled;
 s32 lbl_803CBBA8;
+#else
+u8 resetComboHeldFrames;
+#endif
 u8 g_SceneMode;
 s32 lbl_803CBBA0;
 
@@ -121,32 +133,39 @@ static inline s32 resetRequested(u8 cur) {
     u16 held;
 
     held = *(u16*)g_PadInput;
-    if (resetEnabled != 0) {
+#if VERSION >= VERSION_US
+    if (resetEnabled != 0)
+#endif
+    {
         if ((held & RESET_COMBO) != RESET_COMBO) {
-            if (lbl_80366158[0x20] == 0 || lbl_80366158[0x23] == 0) {
+            if (lbl_80366158.resetAllowed == 0 || lbl_80366158.resetComboReleased == 0) {
                 if (resetComboReleasedFrames >= 5) {
-                    lbl_80366158[0x23] = 1;
+                    lbl_80366158.resetComboReleased = 1;
                 }
             }
             resetComboHeldFrames = 0;
             resetComboReleasedFrames = resetComboReleasedFrames + 1;
         } else {
-            if (lbl_80366158[0x20] != 0 && lbl_80366158[0x23] != 0) {
+            if (lbl_80366158.resetAllowed != 0 && lbl_80366158.resetComboReleased != 0) {
                 resetComboReleasedFrames = 0;
                 resetComboHeldFrames = resetComboHeldFrames + 1;
             }
         }
+#if VERSION >= VERSION_US
         if ((u32)resetComboHeldFrames >= 0x1E) {
+#else
+        if (resetComboHeldFrames >= 0x1E) {
+#endif
             resetComboTriggered = 1;
         }
     }
 
-    if (lbl_80366158[0x21] != 0) {
+    if (lbl_80366158.consoleMenuRequested != 0) {
         return 1;
     }
     if (resetButtonPressed != 0 || resetComboTriggered != 0) {
         if (OSGetResetButtonState() == 0 && !(cur != 0 && lbl_803C6CF8[0x722] == -1)) {
-            if (lbl_80366158[0x20] != 0) {
+            if (lbl_80366158.resetAllowed != 0) {
                 return 1;
             }
         }
@@ -154,21 +173,29 @@ static inline s32 resetRequested(u8 cur) {
     return 0;
 }
 
+#if VERSION >= VERSION_US
 s32 checkResetRequested(void) {
     updateSceneMode();
     return resetRequested(g_SceneMode);
 }
+#endif
 
 
 void PostRetraceCallback(u32 retraceCount) {
+#if VERSION >= VERSION_US
     if (OSGetResetButtonState() && resetEnabled != 0) {
+#else
+    if (OSGetResetButtonState()) {
+#endif
         resetButtonPressed = 1;
     }
 }
 
+#if VERSION >= VERSION_US
 void enableReset(void) {
     resetEnabled = TRUE;
 }
+#endif
 
 void* setActiveDecoder(void* p) {
     void* old = activeDecoder;
@@ -224,14 +251,22 @@ void main(void) {
     resetButtonPressed = 0;
     resetComboTriggered = 0;
     VISetPostRetraceCallback(PostRetraceCallback);
-    lbl_80366158[0x20] = 0;
-    lbl_80366158[0x23] = 0;
-    lbl_80366158[0x21] = 0;
-    *(u32 *)(lbl_80366158 + 0xC) = OSGetResetCode();
+#if VERSION >= VERSION_US
+    lbl_80366158.resetAllowed = 0;
+#else
+    lbl_80366158.resetAllowed = 1;
+#endif
+    lbl_80366158.resetComboReleased = 0;
+    lbl_80366158.consoleMenuRequested = 0;
+#if VERSION >= VERSION_US
+    lbl_80366158.resetCode = OSGetResetCode();
+#else
+    lbl_80366158.restartedByGame = OSGetResetCode() == 1;
+#endif
     minigamesSetSomePointers2();
     fn_8003A2EC();
     resetEffectState();
-    lbl_80366158[0x28] = 0;
+    lbl_80366158.animationsFrozen = 0;
     fn_80052188();
     fn_80064534();
 
@@ -256,6 +291,7 @@ void main(void) {
 
         cur = g_SceneMode;
         if (mode != cur) {
+#if VERSION >= VERSION_US
             if (cur == 0) {
                 ret = restoreMasterVolume((void (*)(void))checkResetRequested);
                 lbl_803CBBA8 = 0;
@@ -266,6 +302,13 @@ void main(void) {
             if (ret != 0) {
                 break;
             }
+#else
+            if (cur == 0) {
+                sndMasterVolume(0x7F, 1, 1, 1);
+            } else {
+                sndMasterVolume(0, 1, 1, 1);
+            }
+#endif
         }
         mode = cur;
 
@@ -312,38 +355,57 @@ void main(void) {
         blackScreenCallback = NULL;
     } while (!resetRequested(cur));
 
+#if VERSION >= VERSION_US
     DVDDumpWaitingQueue();
+#endif
     GXSetCurrentGXThread();
     token = (u16)rand();
     GXSetDrawSync(token);
     GXFlush();
     while (GXReadDrawSync() != token) {
     }
+#if VERSION >= VERSION_US
     AIRegisterStreamCallback(0);
     AIResetStreamSampleCount();
     AISetStreamPlayState(0);
+#endif
     soundQuit();
     VISetBlack(1);
     VIFlush();
     VIWaitForRetrace();
     recalibrateControllers();
 
-    if (lbl_80366158[0x21] != 0) {
+    if (lbl_80366158.consoleMenuRequested != 0) {
+#if VERSION <= VERSION_JP
+        OSReport(lbl_800E4DCC);
+#endif
         PADControlMotor(0, 2);
         PADControlMotor(1, 2);
         PADControlMotor(2, 2);
         PADControlMotor(3, 2);
         OSResetSystem(1, 0, 1);
     } else {
+#if VERSION >= VERSION_US
         mode = 0;
         if (DVDCheckDisk() != 0 && lbl_803CBBA8 == 0) {
             mode = 1;
         }
         mode = (mode == 0);
+#else
+        OSReport(lbl_800E4DEC);
+#endif
         PADControlMotor(0, 2);
         PADControlMotor(1, 2);
         PADControlMotor(2, 2);
         PADControlMotor(3, 2);
+#if VERSION >= VERSION_US
         OSResetSystem(mode, (getProgressiveMode() ? 2 : 0) | 1, 0);
+#else
+        if (resetComboTriggered) {
+            OSResetSystem(0, 1, 0);
+        } else {
+            OSResetSystem(0, 1, 0);
+        }
+#endif
     }
 }

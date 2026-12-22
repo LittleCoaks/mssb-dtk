@@ -13,6 +13,7 @@
 #include "main/sound/File_0x80021410.h"
 #include "main/frontend/process_code_update.h"
 #include "C3/geoPalette/DisplayObject.h"
+#include "main/system/system_state.h"
 
 enum {
     OPTIONS_SCREEN_ENTER = 0,
@@ -51,7 +52,6 @@ char lbl_2_data_2A5C[8][0x20] = {
 };
 
 OptionsState optionsWork;
-extern u8 lbl_80366158[0x30];
 extern u8 lbl_800EFBA4[0x10];
 extern u8 cardCheck[0x5C];
 extern u8 lbl_8037169C[0x1C];
@@ -76,7 +76,7 @@ static inline BOOL optionsDiffer(void) {
     BOOL changed = FALSE;
 
     if (audioFileDescriptors.enableMusic != getSavedOptionValue(0) || audioFileDescriptors._397 != getSavedOptionValue(1) ||
-        lbl_80366158[0x1F] != getSavedOptionValue(2)) {
+        lbl_80366158.rumbleOn != getSavedOptionValue(2)) {
         changed = TRUE;
     }
     return changed;
@@ -287,7 +287,7 @@ void options_handleInput(u8 port) {
 // .text:0x00019778 size:0x34 mapped:0x8065880C
 void fn_2_19778(void) {
     OPTIONS.music = audioFileDescriptors.enableMusic;
-    OPTIONS.rumble = lbl_80366158[0x1F];
+    OPTIONS.rumble = lbl_80366158.rumbleOn;
     OPTIONS.soundMode = audioFileDescriptors.soundMode;
 }
 
@@ -321,10 +321,10 @@ void options_applySetting(void) {
         break;
     case OPTIONS_ITEM_RUMBLE:
         if (OPTIONS.rumble != 0) {
-            lbl_80366158[0x1F] = 1;
+            lbl_80366158.rumbleOn = 1;
             startRumble(0, 0x32, 1);
         } else {
-            lbl_80366158[0x1F] = 0;
+            lbl_80366158.rumbleOn = 0;
         }
         break;
     }
@@ -340,7 +340,7 @@ BOOL fn_2_19554(void) {
     s8 changed = FALSE;
 
     if (audioFileDescriptors.enableMusic != getSavedOptionValue(0) || audioFileDescriptors._397 != getSavedOptionValue(1) ||
-        lbl_80366158[0x1F] != getSavedOptionValue(2)) {
+        lbl_80366158.rumbleOn != getSavedOptionValue(2)) {
         changed = TRUE;
     }
     return changed;
@@ -349,14 +349,14 @@ BOOL fn_2_19554(void) {
 // .text:0x00019520 size:0x34 mapped:0x806585B4
 void fn_2_19520(void) {
     OPTIONS.music = audioFileDescriptors.enableMusic;
-    OPTIONS.rumble = lbl_80366158[0x1F];
+    OPTIONS.rumble = lbl_80366158.rumbleOn;
     OPTIONS.soundMode = audioFileDescriptors.soundMode;
 }
 
 // .text:0x000194E8 size:0x38 mapped:0x8065857C
 void fn_2_194E8(void) {
     saveSoundSettings();
-    inningSetting._pad_23[2] = lbl_80366158[0x1F];
+    inningSetting._pad_23[2] = lbl_80366158.rumbleOn;
 }
 
 // .text:0x000194BC size:0x2C mapped:0x80658550

@@ -11,6 +11,7 @@
 #include "main/file/assets.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_title_screen
 #include "header_rep_data.h"
+#include "main/system/system_state.h"
 
 typedef struct TitleScreenWork {
     u8 unk0[0x10];
@@ -30,7 +31,6 @@ static u8 lbl_2_bss_B2C4[0x37C];
 static TitlePrompt *lbl_2_bss_B2C0;
 extern menuControlStruct *menuControlVariables;
 extern u8 cardCheck[];
-extern u8 lbl_80366158[];
 
 DebugMenuText lbl_2_data_2FFF8 = {
     { "BAT FIRST", "BAT LAST" },
@@ -156,7 +156,7 @@ void title_checkMemoryCard(void) {
     switch (work->cardStep) {
     case 0:
         if (cardCheck[0] == 0) {
-            lbl_80366158[0x1F] = TRUE;
+            lbl_80366158.rumbleOn = TRUE;
             startMemoryCardCheck();
             work->cardStep++;
             break;
