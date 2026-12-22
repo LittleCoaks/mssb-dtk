@@ -602,6 +602,8 @@ typedef struct {
 
 #define GRID_COLS 112
 #define GRID_ROWS 160
+/* The smallest size the wave test's cols and rows cycle to. */
+#define WAVE_TEST_MIN_GRID_SIZE 2
 
 /* The height field wraps around at its edges. */
 #define WAVE_ROWS 32
@@ -1588,13 +1590,13 @@ void waveTest_update(void) {
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
-                    if (item->cols == 2) {
+                    if (item->cols == WAVE_TEST_MIN_GRID_SIZE) {
                         item->cols = GRID_COLS;
                     }
                     item->cols -= 1;
                 } else if (rep & INPUT_BUTTON_RIGHT) {
                     if (item->cols == GRID_COLS) {
-                        item->cols = 2;
+                        item->cols = WAVE_TEST_MIN_GRID_SIZE;
                     }
                     item->cols += 1;
                 }
@@ -1604,13 +1606,13 @@ void waveTest_update(void) {
             if (row == item->cursor) {
                 rep = g_PadInput[0].rep;
                 if (rep & INPUT_BUTTON_LEFT) {
-                    if (item->rows == 2) {
+                    if (item->rows == WAVE_TEST_MIN_GRID_SIZE) {
                         item->rows = GRID_ROWS;
                     }
                     item->rows -= 1;
                 } else if (rep & INPUT_BUTTON_RIGHT) {
                     if (item->rows == GRID_ROWS) {
-                        item->rows = 2;
+                        item->rows = WAVE_TEST_MIN_GRID_SIZE;
                     }
                     item->rows += 1;
                 }
