@@ -25,6 +25,14 @@ typedef enum _SD_STUN_STATE {
     SD_STUN_PROTECTED = 3,
 } SD_STUN_STATE;
 
+// starDashFireBarPhase: where the fire bars are in their wave.
+typedef enum _SD_FIRE_BAR_PHASE {
+    SD_FIRE_BAR_OFF = 0,
+    SD_FIRE_BAR_GROWING = 1,
+    SD_FIRE_BAR_OUT = 2,
+    SD_FIRE_BAR_SHRINKING = 3,
+} SD_FIRE_BAR_PHASE;
+
 void sD_PulseTevCallback(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
 void sD_UpdatePulseTexture(void);
 void sD_InitPulseTexture(void);

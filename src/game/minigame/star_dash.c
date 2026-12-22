@@ -266,7 +266,7 @@ void sD_LoadGame(void) {
         g_Minigame.sD_starActiveInd = FALSE;
         g_Minigame.sD_starSpawnTimer = 600;
         g_Minigame.starDashStarHolderSigned = -1;
-        g_Minigame.starDashFireBarPhase = 0;
+        g_Minigame.starDashFireBarPhase = SD_FIRE_BAR_OFF;
         g_Minigame.sD_fireBarWave = 0;
         for (i = 0; i < (int)ARRAY_SIZE(g_Minigame.sD_fireBars); i++) {
             g_Minigame.sD_fireBars[i].start.y = sD_fireBarCenter.y;
@@ -281,7 +281,7 @@ void sD_LoadGame(void) {
             sD_thwompDifficulty = MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE;
             sD_thwompCount = 4;
         }
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < (s32)ARRAY_SIZE(g_Minigame.sD_thwomps); i++) {
             memset(&g_Minigame.sD_thwomps[i].pos, 0, sizeof(Vec));
             memset(&g_Minigame.sD_thwomps[i].vel, 0, sizeof(Vec));
             memset(&g_Minigame.sD_thwomps[i].rot, 0, sizeof(Vec));
@@ -1770,7 +1770,7 @@ void sD_DropCoins(int player) {
 void sD_RotateFireBars(void) {
     s32 p;
 
-    for (p = 0; p < 4; p++) {
+    for (p = 0; p < (s32)ARRAY_SIZE(g_Minigame.sD_fireBarAngles); p++) {
         g_Minigame.sD_fireBarAngles[p] += sD_fireBarAngleStep;
         g_Minigame.sD_fireBarAngles[p] = normalizeAngle(g_Minigame.sD_fireBarAngles[p]);
     }
@@ -1781,7 +1781,7 @@ void sD_CheckFireBarStart(void) {
     int start = sD_fireBarWaveTimes[g_Minigame.sD_fireBarWave][0] * 60;
 
     if (start == g_Minigame.minigameElapsedFrames) {
-        g_Minigame.starDashFireBarPhase = 1;
+        g_Minigame.starDashFireBarPhase = SD_FIRE_BAR_GROWING;
         g_Minigame.sD_fireBarFrames = 0;
         g_Minigame.sD_fireBarExtent = 0.0f;
         g_Minigame.sD_fireBarWave++;
@@ -1794,7 +1794,7 @@ void sD_FireBarGrow(void) {
     g_Minigame.sD_fireBarExtent = (f32)g_Minigame.sD_fireBarFrames / (f32)sD_fireBarGrowParams[0];
     sD_UpdateFireBars();
     if (g_Minigame.sD_fireBarFrames >= sD_fireBarGrowParams[0]) {
-        g_Minigame.starDashFireBarPhase = 2;
+        g_Minigame.starDashFireBarPhase = SD_FIRE_BAR_OUT;
     }
 }
 
@@ -1804,7 +1804,7 @@ void sD_FireBarShrink(void) {
     g_Minigame.sD_fireBarExtent = 1.0f - (f32)g_Minigame.sD_fireBarFrames / (f32)sD_fireBarGrowParams[0];
     sD_UpdateFireBars();
     if (g_Minigame.sD_fireBarFrames >= sD_fireBarGrowParams[0]) {
-        g_Minigame.starDashFireBarPhase = 0;
+        g_Minigame.starDashFireBarPhase = SD_FIRE_BAR_OFF;
     }
 }
 
@@ -1815,7 +1815,7 @@ void sD_FireBarHold(void) {
     sD_UpdateFireBars();
     end = sD_fireBarWaveTimes[g_Minigame.sD_fireBarWave - 1][1] * 60;
     if (end == g_Minigame.minigameElapsedFrames) {
-        g_Minigame.starDashFireBarPhase = 3;
+        g_Minigame.starDashFireBarPhase = SD_FIRE_BAR_SHRINKING;
         g_Minigame.sD_fireBarFrames = 0;
     }
 }
@@ -1835,7 +1835,7 @@ void sD_UpdateFireBars(void) {
     span = g_Minigame.sD_fireBarExtent * sD_fireBarRadii[1] - sD_fireBarRadii[0];
     stepLen = (sD_fireBarRadii[1] - sD_fireBarRadii[0]) / (f32)sD_fireBarGrowParams[1];
     outerR = span + sD_fireBarRadii[0];
-    for (p = 0, idx = 0; p < 4; p++) {
+    for (p = 0, idx = 0; p < (s32)ARRAY_SIZE(g_Minigame.sD_fireBarAngles); p++) {
         getComponentsFromSAng(g_Minigame.sD_fireBarAngles[p], &vx, &vz);
         g_Minigame.sD_fireBars[p].start.x = vx * sD_fireBarRadii[0] + sD_fireBarCenter.x;
         g_Minigame.sD_fireBars[p].start.z = vz * sD_fireBarRadii[0] + sD_fireBarCenter.z;
@@ -2128,7 +2128,7 @@ SDCoinEntry* sD_AIRankCoins(u32 player, u32 quadrant, u32 count, SDCoinEntry* co
                     coins[i].score += 100.0f;
                 }
             }
-            if (g_Minigame.starDashFireBarPhase != 0 && player != g_Minigame.starDashStarHolderSigned) {
+            if (g_Minigame.starDashFireBarPhase != SD_FIRE_BAR_OFF && player != g_Minigame.starDashStarHolderSigned) {
                 if (coins[i].quadrant == ((quadrant + 1) & 3)) {
                     coins[i].score += 10000.0f;
                 } else if (coins[i].quadrant == ((quadrant + 2) & 3)) {
@@ -2191,7 +2191,7 @@ u32 sD_SegmentHitsCircle(f32 cx, f32 cz, f32 radius, f32 ax, f32 az, f32 bx, f32
 
 // .text:0x00134C80 size:0xCC mapped:0x80773D14
 u32 sD_AIPathBlocked(u32 player, int a, u32 b, f32 x, f32 z) {
-    if (g_Minigame.starDashFireBarPhase != 0 && player != (s8)g_Minigame.starDashStarHolder) {
+    if (g_Minigame.starDashFireBarPhase != SD_FIRE_BAR_OFF && player != (s8)g_Minigame.starDashStarHolder) {
         if (b == ((a + 1) & 3) || b == ((a + 2) & 3)) {
             return TRUE;
         }
@@ -2218,7 +2218,7 @@ int sD_AIRouteAroundCenter(u32 player, f32* targetX, f32* targetZ, u32 depth) {
     dx = *targetX - g_Fielders[g_Minigame.playerSlots.fielderIndex[player]].pos.x;
     dz = *targetZ - g_Fielders[g_Minigame.playerSlots.fielderIndex[player]].pos.z;
     angle = atan2(dz, dx);
-    if (g_Minigame.starDashFireBarPhase != 0 && player != (s8)g_Minigame.starDashStarHolder) {
+    if (g_Minigame.starDashFireBarPhase != SD_FIRE_BAR_OFF && player != (s8)g_Minigame.starDashStarHolder) {
         angle += HALF_PI;
         angle = radianAngleReduction(angle);
         *targetX = 8.0f * COSF(angle) + sD_fireBarCenter.x;
@@ -2301,7 +2301,7 @@ void sD_AIPickTargetPlayer(u32 target, f32* outX, f32* outZ, u32* outQuadrant) {
         entries[count].points = g_Minigame.miniGameCurrentPoints[i];
         entries[count].player = i;
         count++;
-    } while (++i < 4);
+    } while (++i < MINIGAME_PLAYER_COUNT);
     if (count != 0) {
         u32 k;
         insertionSort(sD_CompareTargetDist, entries, entries, 8, count);
@@ -2367,6 +2367,14 @@ static inline f32 sD_Sinf(f32 x) {
 static inline f32 sD_Cosf(f32 x) {
     return cos(x);
 }
+
+// SDAI.state (the AI for Star Dash players that are not controlled by a human).
+typedef enum _SD_AI_STATE {
+    SD_AI_STATE_DRIVE = 0, // steer toward a target, and avoid the fire bars when they are out
+    SD_AI_STATE_AVOID_FIRE_BAR_START = 1, // turn to run along the fire bar
+    SD_AI_STATE_AVOID_FIRE_BAR_JUMP = 2, // count down, then jump
+    SD_AI_STATE_AVOID_FIRE_BAR_LANDING = 3, // wait until the jump lands
+} SD_AI_STATE;
 
 void sD_UpdateAI(void) {
     SDAIState* state = &g_Minigame.sD_aiState;
@@ -2445,10 +2453,10 @@ void sD_UpdateAI(void) {
         sD_ToFireBarSpace(fielder->pos.x, fielder->pos.z, &playerX, &playerZ);
         quadrant = sD_GetQuadrant(playerX, playerZ);
         switch (state->ai[i].state) {
-        case 0:
+        case SD_AI_STATE_DRIVE:
             if (drawBufferIndex != 0 &&
                 g_FieldingLogic.fielderDashByPort[i].sprintSpeedMultiplier <= sD_aiSprintThresholds[strength] &&
-                (g_Minigame.starDashFireBarPhase == 0 || i == g_Minigame.starDashStarHolderSigned || sD_FireBarZone(playerX, playerZ, 5.0f) == 0)) {
+                (g_Minigame.starDashFireBarPhase == SD_FIRE_BAR_OFF || i == g_Minigame.starDashStarHolderSigned || sD_FireBarZone(playerX, playerZ, 5.0f) == 0)) {
                 g_Minigame.aiInputs[character].buttonInput =
                     g_Minigame.aiInputs[character].newButtonInput |= INPUT_BUTTON_B;
             }
@@ -2554,29 +2562,29 @@ void sD_UpdateAI(void) {
                         strength);
                 }
             }
-            if (g_Minigame.starDashFireBarPhase != 0 && i != g_Minigame.starDashStarHolderSigned) {
+            if (g_Minigame.starDashFireBarPhase != SD_FIRE_BAR_OFF && i != g_Minigame.starDashStarHolderSigned) {
                 if (sD_FireBarZone(playerX, playerZ,
                                     0.20943952f * dolsqrtf2(playerX * playerX + playerZ * playerZ) + state->ai[i].avoidMargin) == 1) {
                     state->ai[i].avoidMargin = RandomInt_Game(100) < sD_aiFireBarWideAvoidChance[strength] ? 3.0f : 1.5f;
                     SD_AI_ANGLE(character) = sdTangentAngle(i, 0);
-                    state->ai[i].state = 1;
+                    state->ai[i].state = SD_AI_STATE_AVOID_FIRE_BAR_START;
                 }
             }
             break;
-        case 1:
+        case SD_AI_STATE_AVOID_FIRE_BAR_START:
             state->ai[i].counter = 1;
-            state->ai[i].state = 2;
-        case 2:
+            state->ai[i].state = SD_AI_STATE_AVOID_FIRE_BAR_JUMP;
+        case SD_AI_STATE_AVOID_FIRE_BAR_JUMP:
             SD_AI_ANGLE(character) = sdTangentAngle(i, 0);
             if (state->ai[i].counter-- <= 0) {
                 g_Minigame.aiInputs[character].buttonInput |= INPUT_BUTTON_A;
                 g_Minigame.aiInputs[character].newButtonInput |= INPUT_BUTTON_A;
-                state->ai[i].state = 3;
+                state->ai[i].state = SD_AI_STATE_AVOID_FIRE_BAR_LANDING;
             }
             break;
-        case 3:
+        case SD_AI_STATE_AVOID_FIRE_BAR_LANDING:
             if (fielder->isJump == 0) {
-                state->ai[i].state = 0;
+                state->ai[i].state = SD_AI_STATE_DRIVE;
             }
             break;
         }
@@ -2591,7 +2599,7 @@ void sD_ClearAIInputFlags(void) {
 
     do {
         g_Minigame.aiDrivenInputInd[i] = 0;
-    } while (++i < 4);
+    } while (++i < MINIGAME_PLAYER_COUNT);
 }
 
 // .text:0x00133200 size:0x120 mapped:0x80772294
