@@ -352,7 +352,7 @@ static inline int findMinigameFielderSlot(int fielder) {
 }
 
 // .text:0x000668BC size:0x874 mapped:0x806A5950
-void unsure_updateAnimations(void) {
+void updateGameStateFromAnimations(void) {
     f32 time;
     s32 i;
     AnimObject* obj;

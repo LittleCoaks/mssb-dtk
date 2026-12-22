@@ -205,7 +205,7 @@ void simulate1FrameOfTheGame(void) {
         g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         ReplayRelatedCopying_storeDataBeforePlay();
     }
-    unsure_updateAnimations();
+    updateGameStateFromAnimations();
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         practiceSimulation();
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {

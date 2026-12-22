@@ -677,7 +677,7 @@ void autoMovement10_HasBall(int fielderIndex) {
             g_FieldingLogic.bufferedThrowFrames = 0;
         } else {
             if (g_FieldingLogic.fielderTagType != FIELDER_TAG_NONE) {
-                tagRelated(fielderIndex);
+                fielder_continueTag(fielderIndex);
                 return;
             }
             if (fielder->fielderMadeThrow != 0) {
@@ -819,7 +819,7 @@ void autoMovement10_HasBall(int fielderIndex) {
             }
         }
         if (g_Ball.fielderWBallIndex == fielderIndex && g_FieldingLogic.locationThrownTo < 0 && !tagOutRelated) {
-            tagOutValues(fielderIndex);
+            fielder_tryStartTag(fielderIndex);
         }
     }
     setStandingOnBaseVariables(fielderIndex);
@@ -1585,7 +1585,7 @@ void fielderHasBall(void) {
 }
 
 // .text:0x000A7040 size:0x674 mapped:0x806E60D4
-void tagOutValues(int fielderIndex) {
+void fielder_tryStartTag(int fielderIndex) {
     // Kept gotos: as an inline that returns a BOOL this is too large for the compiler to inline.
     InMemFielder* fielder = &g_Fielders[fielderIndex];
     InMemRunnerType* runner;
@@ -1780,7 +1780,7 @@ tagFound:
 }
 
 // .text:0x000A6E98 size:0x1A8 mapped:0x806E5F2C
-void tagRelated(int fielderIndex) {
+void fielder_continueTag(int fielderIndex) {
     s8 baseOn;
 
     if (g_FieldingLogic.framesRunnerIsOutBy > 0) {
@@ -3082,7 +3082,7 @@ BOOL canThrowOutRunnerWhoNeedsToTagUp(void) {
 }
 
 // .text:0x000A2048 size:0x1E4 mapped:0x806E10DC
-BOOL fielderAIWeirdSituation(void) {
+BOOL fielderAI_throwAheadOfRunners(void) {
     int i;
     int flags = 0;
 
@@ -3133,7 +3133,7 @@ BOOL fielderAIWeirdSituation(void) {
 }
 
 // .text:0x000A1F3C size:0x10C mapped:0x806E0FD0
-BOOL fielderAI_playOnRunnerFromThird(void) {
+BOOL fielderAI_playOnRunnerPastThird(void) {
     int base;
     int i;
 
@@ -3388,10 +3388,10 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
                  fielderAIMakePlay(originalBaseOfRunnerInThisBaseline[0]) != 0)) {
                 break;
             }
-            if ((hexBaserunnerTracker & 0x1000) != 0 && fielderAI_playOnRunnerFromThird()) {
+            if ((hexBaserunnerTracker & 0x1000) != 0 && fielderAI_playOnRunnerPastThird()) {
                 break;
             }
-            if (g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_SHALLOW && fielderAIWeirdSituation() != 0) {
+            if (g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_SHALLOW && fielderAI_throwAheadOfRunners() != 0) {
                 break;
             }
             if (focusRunner >= 0) {

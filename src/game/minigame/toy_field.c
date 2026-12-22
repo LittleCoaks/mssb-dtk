@@ -739,7 +739,7 @@ void toyFieldTransitionPrepareNextPlay(void) {
         resetPitcherValuesBetweenBatters(0);
         setBatterContactConstants();
         initializeMiniGameCharacters();
-        toyfieldRelated();
+        toyField_placeFielders();
         betweenABSetPitcherBatter();
         fn_3_E1370(0);
         us80893314[1] = 1;
@@ -1197,7 +1197,7 @@ void toyFieldFinishTurn(void) {
     g_GameLogic.hudHiddenBetweenPlays = 1;
     trackLastPitchInfo();
     if (g_Minigame.pointsTargetReachedInd == FALSE) {
-        toyfieldRelated();
+        toyField_placeFielders();
         SetGameStatus(GAME_STATUS_DEFAULT);
     } else {
         SetGameStatus(GAME_STATUS_TRANSITION);

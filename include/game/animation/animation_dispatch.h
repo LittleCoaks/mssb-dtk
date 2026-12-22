@@ -30,7 +30,7 @@ void minigameEndOfGameAnimations(void);
 void minigameIdleAnimations(void);
 void minigameAnimations(void);
 void matchAnimations(void);
-void unsure_updateAnimations(void);
+void updateGameStateFromAnimations(void);
 void setDefaultPlayTrackingVariables3(void);
 void resetAndRunAnimations(int arg);
 void fn_3_674E0(void);

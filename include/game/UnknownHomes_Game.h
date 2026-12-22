@@ -181,7 +181,7 @@ typedef struct {
     /*0x1C8*/ VecXZ ballLandingSpotOrHeldSpot;
     /*0x1D0*/ f32 hitLandingSpotDistFromHome;
     /*0x1D4*/ CoordAndDist futureCoordsAndDist[360];
-} pastAndFutureCoordsWallJumpRelated;
+} BallPathState;
 
 typedef struct _matchShorts {
     /*0x00*/ s16 framesAfterReceivingThrow; // unsure
@@ -210,7 +210,7 @@ typedef struct _InMemBallType {
     /*0x0000*/ VecXYZ ballPosition;
     /*0x000C*/ VecXYZ offsetWhilePickedUpHistory[4];
     /*0x003C*/ VecXYZ pastCoordinates[27];
-    /*0x0180*/ pastAndFutureCoordsWallJumpRelated physicsSubstruct;
+    /*0x0180*/ BallPathState physicsSubstruct;
     /*0x19D4*/ f32 maxYOfHit;
     /*0x19D8*/ VecXZ ballWillHitWallPos;
     /*0x19E0*/ f32 wallAndBallIntersectionDistFromHome;

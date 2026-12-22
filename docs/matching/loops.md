@@ -165,7 +165,7 @@ seen: main/main/challenge/cap_application
 seen: main/C3/actor/act
 
 ### A projected distance misses the next frame → check when the velocity changes
-In tagOutValues, subtract the current velocity from the gap before applying acceleration and the speed limit. The first frame uses the original speed. This took the function from 98.93% to 100%.
+In fielder_tryStartTag, subtract the current velocity from the gap before applying acceleration and the speed limit. The first frame uses the original speed. This took the function from 98.93% to 100%.
 seen: game/game/fielding/fielder_ai
 ### Unchanged byte stored back after a short loop (`lbz; extsb ... stb`) → read the global in the loop condition
 The target loads a byte once, compares it in each unrolled pass, then stores the unmodified value back after the loop. The store is not in the source: MWCC keeps the global in a register across the unrolled loop and writes it back itself. `for (i = 0; i < 2; i++) if (g_d_GameSettings.PlayerPorts[i] == Static_Stats_Tables.playerNumberByPort[port]) isMine = TRUE;` gives exactly that (99.87 to 100). Imitating it by hand with `p = *port; ...; *port = p;` swaps the raw and sign-extended registers, and reading through a pointer local in the condition loses the store. Hand-unrolled compares that read the global directly do not produce it either, so test the direct read inside the loop.

@@ -223,7 +223,7 @@ u8 lbl_3_data_4710[4] = {
     4, 25, 0, 0,
 };
 
-u8 BobbleArray[2][4][6] = {
+u8 bobbleChances_ByClass[2][4][6] = {
     {
         { 2, 2, 10, 3, 7, 10 },
         { 3, 6, 10, 4, 11, 10 },
@@ -300,7 +300,7 @@ s16 lbl_3_data_4880[1] = {
     30,
 };
 
-f32 jumpArray[2][4] = {
+f32 fielderJumpConsts[2][4] = {
     { 0.300000012f, 0.0199999996f, 0.75f, 6.0f },
     { 0.400000006f, 0.0199999996f, 0.75f, 12.0f },
 };
@@ -318,7 +318,7 @@ u32 bobbleAngleRanges[12] = {
     0x01000200, 0x08C80938, 0x030003E4, 0xF80007FF,
 };
 
-u8 _0x18aArray[8] = {
+u8 wallReboundStartFrames_ByAILevel[8] = {
     15, 15, 20, 25, 30, 0, 0, 0,
 };
 
@@ -334,7 +334,7 @@ f32 slidingCatchMultipliers[6] = {
     1.0f, 5.0f, 0.150000006f, 1.20000005f, 5.0f, 0.200000003f,
 };
 
-s16 slidingCatchArray[6] = {
+s16 slidingCatchFrames[6] = {
     45, 6, 25, 60, 6, 25,
 };
 
