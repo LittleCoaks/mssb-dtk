@@ -1353,7 +1353,7 @@ typedef struct Vec3i {
 } Vec3i;
 
 /* Transforms a point by a matrix and rounds each result toward zero. src->z scales the
- * translation column; drawUIAnimDisc never sets it, as in the original game. */
+ * translation column. */
 static inline void MultVecRound(Mtx m, Vec* src, Vec3i* dst) {
     dst->x = m[0][0] * src->x + m[0][1] * src->y + m[0][3] * src->z;
     dst->y = m[1][0] * src->x + m[1][1] * src->y + m[1][3] * src->z;
@@ -1391,6 +1391,7 @@ void drawUIAnimDisc(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
     angle = 0;
     center.x = 128 - rec->pivot.x;
     center.y = 128 - rec->pivot.y;
+    // BUG: center.z and pt.z are never set, and MultVecRound scales the translation by them.
     MultVecRound(mtx, &center, &r);
     verts[0].x = r.x;
     verts[0].y = r.y;

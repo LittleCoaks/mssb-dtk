@@ -4655,7 +4655,7 @@ BOOL loadCharacterAnimation(int charID) {
         }
         return TRUE;
     }
-fail:
+fail: // written out at the goto, this does not match
     highLevelSimulationFlag[0] = 0;
     return FALSE;
 }

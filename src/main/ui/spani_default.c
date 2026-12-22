@@ -436,6 +436,7 @@ void registerUIContainer(void* buffer, TextureHeader* textures, s32 id) {
     int slot = findEmptyTextureContainerSlot();
 
     if (slot == -1) {
+        // BUG: prints the slot (always -1), not the id.
         OSReport(" SabNo = %d not to add  \n", slot);
         OSPanic("spani_default.c", 0x49C, "gasSpani No Empty \n");
     }
@@ -459,6 +460,7 @@ s32 loadUIContainer(void *arg0, s32 arg1) {
     switch (uiContainerLoadStep) {
     case 0:
         loadingContainerSlot = findEmptyTextureContainerSlot();
+        // BUG: loadingContainerSlot is a u8, so a full table (255) is never caught.
         if (loadingContainerSlot == -1) {
             OSReport(" SabNo = %d not to add  \n", loadingContainerSlot);
             OSPanic("spani_default.c", 0x45A, "gasSpani No Empty \n");
