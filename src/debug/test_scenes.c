@@ -513,14 +513,14 @@ void ropeTest_setupDraw(void) {
 // .text:0x00026928 size:0x10C
 void spriteView_selectFile(void) {
     SpriteViewScene *item = (SpriteViewScene *)currentDrawingItem;
-    u16 val = g_PadInput[0].rep;
+    u16 rep = g_PadInput[0].rep;
 
-    if (val & INPUT_BUTTON_RIGHT) {
+    if (rep & INPUT_BUTTON_RIGHT) {
         item->fileIndex += 1;
         if (item->fileIndex == item->fileCount) {
             item->fileIndex = 0;
         }
-    } else if (val & INPUT_BUTTON_LEFT) {
+    } else if (rep & INPUT_BUTTON_LEFT) {
         if (item->fileIndex == 0) {
             item->fileIndex = item->fileCount;
         }
@@ -597,8 +597,8 @@ void spriteView_update(void) {
         switch (row) {
         case 0:
             if (row == item->cursor) {
-                u16 f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_RIGHT) {
+                u16 rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_RIGHT) {
                     removeGraphicsElementFromScene(item->sprite);
                     item->spriteIndex += 1;
                     if (item->spriteIndex == item->spriteCount) {
@@ -607,7 +607,7 @@ void spriteView_update(void) {
                     item->keyIndex = 0;
                     gSpriteViewDesc[0].elementIndex = item->spriteIndex;
                     addGraphicsElementToScene(item->sprite, gSpriteViewDesc);
-                } else if (f & INPUT_BUTTON_LEFT) {
+                } else if (rep & INPUT_BUTTON_LEFT) {
                     removeGraphicsElementFromScene(item->sprite);
                     if (item->spriteIndex == 0) {
                         item->spriteIndex = (u8)item->spriteCount;
@@ -638,12 +638,12 @@ void spriteView_update(void) {
                     SPRITE_RECORD(item)->playMode = UI_PLAY_FORWARD;
                 }
                 {
-                    u16 f = g_PadInput[0].rep;
-                    if (f & INPUT_BUTTON_RIGHT) {
+                    u16 rep = g_PadInput[0].rep;
+                    if (rep & INPUT_BUTTON_RIGHT) {
                         if (item->manualFrame) {
                             SPRITE_RECORD(item)->playMode = UI_PLAY_FORWARD;
                         }
-                    } else if (f & INPUT_BUTTON_LEFT) {
+                    } else if (rep & INPUT_BUTTON_LEFT) {
                         if (item->manualFrame) {
                             SPRITE_RECORD(item)->playMode = UI_PLAY_BACKWARD;
                         }
@@ -653,10 +653,10 @@ void spriteView_update(void) {
             break;
         case 2: {
             if (row == item->cursor) {
-                u16 f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_RIGHT) {
+                u16 rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_RIGHT) {
                     item->keyIndex += 1;
-                } else if (f & INPUT_BUTTON_LEFT) {
+                } else if (rep & INPUT_BUTTON_LEFT) {
                     item->keyIndex -= 1;
                 }
             }
@@ -666,32 +666,32 @@ void spriteView_update(void) {
         }
         case 3: {
             if (row == item->cursor) {
-                u16 f = g_PadInput[0].rep;
-                u8 *p;
+                u16 rep = g_PadInput[0].rep;
+                u8 *layout;
 
-                if (f & INPUT_BUTTON_RIGHT) {
+                if (rep & INPUT_BUTTON_RIGHT) {
                     info.textureIndex += 1;
-                } else if (f & INPUT_BUTTON_LEFT) {
+                } else if (rep & INPUT_BUTTON_LEFT) {
                     info.textureIndex -= 1;
                 }
 
-                p = textureContainerSlots[SPRITE_RECORD(item)->textureSlot].layout;
-                p = *(u8 **)(p + 8);
-                p = *(u8 **)(p + item->spriteIndex * 4 + 8);
-                *(u16 *)(*(u8 **)(p + 0xc) + 0xa) = info.textureIndex;
+                layout = textureContainerSlots[SPRITE_RECORD(item)->textureSlot].layout;
+                layout = *(u8 **)(layout + 8);
+                layout = *(u8 **)(layout + item->spriteIndex * 4 + 8);
+                *(u16 *)(*(u8 **)(layout + 0xc) + 0xa) = info.textureIndex;
             }
             break;
         }
         case 4:
             if (row == item->cursor) {
-                u16 f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_Y) {
+                u16 rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_Y) {
                     item->x = 0;
-                } else if (f & INPUT_BUTTON_X) {
+                } else if (rep & INPUT_BUTTON_X) {
                     item->x = 0x140;
-                } else if (f & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     item->x += 8;
-                } else if (f & INPUT_BUTTON_LEFT) {
+                } else if (rep & INPUT_BUTTON_LEFT) {
                     item->x -= 8;
                 }
                 SPRITE_DESC_X = (f32)item->x;
@@ -700,14 +700,14 @@ void spriteView_update(void) {
             break;
         case 5:
             if (row == item->cursor) {
-                u16 f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_Y) {
+                u16 rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_Y) {
                     item->y = 0;
-                } else if (f & INPUT_BUTTON_X) {
+                } else if (rep & INPUT_BUTTON_X) {
                     item->y = 0xe0;
-                } else if (f & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     item->y += 8;
-                } else if (f & INPUT_BUTTON_LEFT) {
+                } else if (rep & INPUT_BUTTON_LEFT) {
                     item->y -= 8;
                 }
                 SPRITE_DESC_Y = (f32)item->y;
@@ -791,14 +791,14 @@ void spriteView_update(void) {
 // .text:0x00025C68 size:0x330
 void ropeTest_init(void) {
     RopeTestScene *item = (RopeTestScene *)currentDrawingItem;
-    u32 colorWord = 0;
-    u8 rawByte;
-    f32 signedVal;
-    f32 invSigned;
-    f32 value24;
+    u32 clearColor = 0;
+    u8 substeps;
+    f32 substepsF;
+    f32 timeStep;
+    f32 mass;
     RopeTestScene *cur;
 
-    GXSetCopyClear(*(GXColor *)&colorWord, 0xffffff);
+    GXSetCopyClear(*(GXColor *)&clearColor, 0xffffff);
 
     C_MTXFrustum(gTestProjMtx, (-224.0f), 224.0f, (-320.0f),
         320.0f, 1.0f, 512.0f);
@@ -829,33 +829,33 @@ void ropeTest_init(void) {
     gRopeParams.friction = (f32)cur->friction / 64.0f;
     gRopeParams.drag = (f32)cur->drag / 10000.0f;
 
-    rawByte = cur->substeps;
-    gRopeParams.substeps = rawByte;
-    signedVal = (f32)(s32)rawByte;
-    invSigned = 1.0f / signedVal;
-    gRopeParams.timeStep = invSigned;
-    gRopeParams.timeStepSq = invSigned * invSigned;
-    gRopeParams.velScale = 1.0f / (2.0f * invSigned);
+    substeps = cur->substeps;
+    gRopeParams.substeps = substeps;
+    substepsF = (f32)(s32)substeps;
+    timeStep = 1.0f / substepsF;
+    gRopeParams.timeStep = timeStep;
+    gRopeParams.timeStepSq = timeStep * timeStep;
+    gRopeParams.velScale = 1.0f / (2.0f * timeStep);
 
     if (g_PadInput[0].hold & INPUT_TRIGGER_L) {
         gRopeParams.substeps = 1;
     }
 
-    value24 = (f32)cur->mass / 64.0f;
+    mass = (f32)cur->mass / 64.0f;
     ropeInit(cur->nodeCount, &gRopeParams, gRopeNodes, 10.0f,
-        value24);
+        mass);
 
     currentDrawingItem->func = ropeTest_update;
     item->cursor = 0;
 }
 
 
-static inline void updateChainParams(void) {
+static inline void applyRopeParams(void) {
     RopeTestScene *item = (RopeTestScene *)currentDrawingItem;
-    u8 rawByte;
-    f32 signedVal;
-    f32 invSigned;
-    f32 value24;
+    u8 substeps;
+    f32 substepsF;
+    f32 timeStep;
+    f32 mass;
 
     ropeSetDefaults(&gRopeParams);
 
@@ -866,23 +866,23 @@ static inline void updateChainParams(void) {
     gRopeParams.friction = (f32)item->friction / 64.0f;
     gRopeParams.drag = (f32)item->drag / 10000.0f;
 
-    rawByte = item->substeps;
-    gRopeParams.substeps = rawByte;
-    signedVal = (f32)(s32)rawByte;
-    invSigned = 1.0f / signedVal;
-    gRopeParams.timeStep = invSigned;
-    gRopeParams.timeStepSq = invSigned * invSigned;
-    gRopeParams.velScale = 1.0f / (2.0f * invSigned);
+    substeps = item->substeps;
+    gRopeParams.substeps = substeps;
+    substepsF = (f32)(s32)substeps;
+    timeStep = 1.0f / substepsF;
+    gRopeParams.timeStep = timeStep;
+    gRopeParams.timeStepSq = timeStep * timeStep;
+    gRopeParams.velScale = 1.0f / (2.0f * timeStep);
 
     if (g_PadInput[0].hold & INPUT_TRIGGER_L) {
         gRopeParams.substeps = 1;
     }
 
-    value24 = (f32)item->mass / 64.0f;
-    ropeInit(item->nodeCount, &gRopeParams, gRopeNodes, 10.0f, value24);
+    mass = (f32)item->mass / 64.0f;
+    ropeInit(item->nodeCount, &gRopeParams, gRopeNodes, 10.0f, mass);
 }
 
-static inline void drawMarkers(s32 count) {
+static inline void drawRopeNodes(s32 count) {
     u8 width;
     GXTexOffset offset;
     s32 i;
@@ -935,39 +935,39 @@ static inline void drawMarkers(s32 count) {
 void ropeTest_update(void) {
     RopeTestScene *item = (RopeTestScene *)currentDrawingItem;
     s32 row;
-    s32 step1;
-    s32 step2;
+    s32 fineStep;
+    s32 coarseStep;
 
     if (g_PadInput[0].hold & INPUT_TRIGGER_R) {
-        step1 = 4;
-        step2 = 1;
+        fineStep = 4;
+        coarseStep = 1;
     } else {
-        step1 = 0x40;
-        step2 = 0xa;
+        fineStep = 0x40;
+        coarseStep = 0xa;
     }
 
     for (row = 0; row < 11; row++) {
-        u16 f;
+        u16 rep;
 
         switch (row) {
         case 0:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     item->nodeCount -= 1;
-                    updateChainParams();
-                } else if (f & INPUT_BUTTON_RIGHT) {
+                    applyRopeParams();
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     item->nodeCount += 1;
-                    updateChainParams();
+                    applyRopeParams();
                 }
             }
             break;
         case 1:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     item->substeps -= 1;
-                } else if (f & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     item->substeps += 1;
                 }
                 if (item->substeps == 0) {
@@ -977,91 +977,91 @@ void ropeTest_update(void) {
             break;
         case 2:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
-                    item->stiffness -= step1;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    item->stiffness += step1;
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->stiffness -= fineStep;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->stiffness += fineStep;
                 }
             }
             break;
         case 3:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
-                    item->damping -= step1;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    item->damping += step1;
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->damping -= fineStep;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->damping += fineStep;
                 }
             }
             break;
         case 4:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
-                    item->restLength -= step2;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    item->restLength += step2;
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->restLength -= coarseStep;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->restLength += coarseStep;
                 }
             }
             break;
         case 5:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
-                    item->mass -= step1;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    item->mass += step1;
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->mass -= fineStep;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->mass += fineStep;
                 }
             }
             break;
         case 6:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     item->windStrength -= 1;
-                } else if (f & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     item->windStrength += 1;
                 }
             }
             break;
         case 7:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
-                    item->drag -= step2;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    item->drag += step2;
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->drag -= coarseStep;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->drag += coarseStep;
                 }
             }
             break;
         case 8:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
-                    item->_26 -= step2;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    item->_26 += step2;
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->_26 -= coarseStep;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->_26 += coarseStep;
                 }
             }
             break;
         case 9:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
-                    item->friction -= step1;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    item->friction += step1;
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->friction -= fineStep;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->friction += fineStep;
                 }
             }
             break;
         case 10:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
-                    item->floorHeight -= step2;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    item->floorHeight += step2;
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->floorHeight -= coarseStep;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->floorHeight += coarseStep;
                 }
             }
             break;
@@ -1069,20 +1069,20 @@ void ropeTest_update(void) {
     }
 
     {
-        u16 f2 = g_PadInput[0].rep;
+        u16 rep = g_PadInput[0].rep;
 
-        if (f2 & INPUT_BUTTON_UP) {
+        if (rep & INPUT_BUTTON_UP) {
             if (item->cursor == 0) {
                 item->cursor = 0xb;
             }
             item->cursor -= 1;
-        } else if (f2 & INPUT_BUTTON_DOWN) {
+        } else if (rep & INPUT_BUTTON_DOWN) {
             item->cursor += 1;
             if (item->cursor == 0xb) {
                 item->cursor = 0;
             }
         } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
-            updateChainParams();
+            applyRopeParams();
         } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
             u32 clearColor = 0x11775500;
 
@@ -1112,110 +1112,110 @@ void ropeTest_update(void) {
 
     debugDrawGrid(0xb, 0xb, 50.0f);
 
-    drawMarkers(item->nodeCount);
+    drawRopeNodes(item->nodeCount);
 }
 
 // .text:0x00024C4C size:0x418
 void ropeTest_calcForces(RopeTestNode *nodes, s32 count, Vec *force, f32 stiffness, f32 damping, f32 restLength, f32 drag) {
     RopeTestScene *item = (RopeTestScene *)currentDrawingItem;
     f32 windDrag = (-1.0f) * drag;
-    f32 once = 1.0f;
+    f32 firstNode = 1.0f;
     f32 zero = 0.0f;
-    RopeTestNode *p;
-    RopeTestNode *pNext;
+    RopeTestNode *node;
+    RopeTestNode *next;
     s32 i;
     s32 j;
-    Vec local20;
-    Vec local14;
-    Vec local8;
+    Vec v;
+    Vec relVel;
+    Vec link;
 
     i = count;
     while (i-- != 0) {
-        p = &nodes[i];
+        node = &nodes[i];
 
-        if (p->pinned != 0) {
-            p->force.z = 0.0f;
-            p->force.y = 0.0f;
-            p->force.x = 0.0f;
+        if (node->pinned != 0) {
+            node->force.z = 0.0f;
+            node->force.y = 0.0f;
+            node->force.x = 0.0f;
         } else {
-            p->force.z = 0.0f;
-            p->force.x = 0.0f;
-            p->force.y = (-9.80665f) * p->mass;
+            node->force.z = 0.0f;
+            node->force.x = 0.0f;
+            node->force.y = (-9.80665f) * node->mass;
         }
 
         {
-            f32 mag = PSVECMag(&p->vel);
+            f32 speed = PSVECMag(&node->vel);
 
-            if (mag != zero) {
-                PSVECScale(&p->vel, windDrag, &local20);
-                PSVECNormalize(&local20, &local20);
-                PSVECScale(&local20, ((f32)item->drag / 10000.0f) * (mag * mag), &local20);
-                PSVECAdd(&p->force, &local20, &p->force);
+            if (speed != zero) {
+                PSVECScale(&node->vel, windDrag, &v);
+                PSVECNormalize(&v, &v);
+                PSVECScale(&v, ((f32)item->drag / 10000.0f) * (speed * speed), &v);
+                PSVECAdd(&node->force, &v, &node->force);
             }
         }
 
-        if (once != zero) {
-            PSVECAdd(&p->force, force, &p->force);
-            once = 0.0f;
+        if (firstNode != zero) {
+            PSVECAdd(&node->force, force, &node->force);
+            firstNode = 0.0f;
         }
     }
 
     j = count;
     while (--j != 0) {
-        f32 mag20;
+        f32 linkLength;
         f32 dampForce;
         f32 springForce;
 
-        p = &nodes[j];
-        pNext = &nodes[j - 1];
+        node = &nodes[j];
+        next = &nodes[j - 1];
 
-        PSVECSubtract(&p->pos, &pNext->pos, &local20);
-        PSVECSubtract(&p->vel, &pNext->vel, &local14);
-        PSVECScale(&local14, drag, &local14);
-        mag20 = PSVECMag(&local20);
-        dampForce = damping * (PSVECDotProduct(&local14, &local20) / mag20);
-        PSVECNormalize(&local20, &local8);
-        springForce = stiffness * (mag20 - restLength);
-        PSVECScale(&local8, -(springForce + dampForce), &local8);
+        PSVECSubtract(&node->pos, &next->pos, &v);
+        PSVECSubtract(&node->vel, &next->vel, &relVel);
+        PSVECScale(&relVel, drag, &relVel);
+        linkLength = PSVECMag(&v);
+        dampForce = damping * (PSVECDotProduct(&relVel, &v) / linkLength);
+        PSVECNormalize(&v, &link);
+        springForce = stiffness * (linkLength - restLength);
+        PSVECScale(&link, -(springForce + dampForce), &link);
 
-        if (p->pinned == 0) {
-            PSVECAdd(&p->force, &local8, &p->force);
+        if (node->pinned == 0) {
+            PSVECAdd(&node->force, &link, &node->force);
         }
 
-        PSVECScale(&local8, (-1.0f), &local8);
+        PSVECScale(&link, (-1.0f), &link);
 
-        if (pNext->pinned == 0) {
-            PSVECAdd(&pNext->force, &local8, &pNext->force);
+        if (next->pinned == 0) {
+            PSVECAdd(&next->force, &link, &next->force);
         }
     }
 
     i = count;
     while (i-- != 0) {
-        p = &nodes[i];
+        node = &nodes[i];
 
-        if (p->pinned == 0 && p->pos.y <= (f32)item->floorHeight / 1000.0f) {
-            f32 mag = PSVECMag(&p->vel);
+        if (node->pinned == 0 && node->pos.y <= (f32)item->floorHeight / 1000.0f) {
+            f32 speed = PSVECMag(&node->vel);
 
-            if (mag != 0.0f) {
-                f32 friction = (f32)item->friction / 64.0f * p->force.y;
-                f32 mag2;
+            if (speed != 0.0f) {
+                f32 friction = (f32)item->friction / 64.0f * node->force.y;
+                f32 horizontal;
 
                 if (friction < 0.0f) {
                     friction = -friction;
                 }
 
-                memcpy(&local20, &p->force, sizeof(Vec));
-                local20.y = 0.0f;
+                memcpy(&v, &node->force, sizeof(Vec));
+                v.y = 0.0f;
 
-                mag2 = PSVECMag(&local20);
-                if (mag2) {
-                    PSVECNormalize(&local20, &local20);
-                    if (friction > mag2) {
-                        PSVECScale(&local20, -mag2, &local20);
+                horizontal = PSVECMag(&v);
+                if (horizontal) {
+                    PSVECNormalize(&v, &v);
+                    if (friction > horizontal) {
+                        PSVECScale(&v, -horizontal, &v);
                     } else {
-                        PSVECScale(&local20, -friction, &local20);
+                        PSVECScale(&v, -friction, &v);
                     }
-                    PSVECAdd(&local20, &p->force, &p->force);
+                    PSVECAdd(&v, &node->force, &node->force);
                 }
             }
         }
@@ -1226,10 +1226,10 @@ void ropeTest_calcForces(RopeTestNode *nodes, s32 count, Vec *force, f32 stiffne
 // .text:0x00024A8C size:0x1C0
 void ropeTest_applyParams(void) {
     RopeTestScene *item = (RopeTestScene *)currentDrawingItem;
-    u8 rawByte;
-    f32 signedVal;
-    f32 invSigned;
-    f32 value24;
+    u8 substeps;
+    f32 substepsF;
+    f32 timeStep;
+    f32 mass;
 
     ropeSetDefaults(&gRopeParams);
 
@@ -1240,21 +1240,21 @@ void ropeTest_applyParams(void) {
     gRopeParams.friction = (f32)item->friction / 64.0f;
     gRopeParams.drag = (f32)item->drag / 10000.0f;
 
-    rawByte = item->substeps;
-    gRopeParams.substeps = rawByte;
-    signedVal = (f32)(s32)rawByte;
-    invSigned = 1.0f / signedVal;
-    gRopeParams.timeStep = invSigned;
-    gRopeParams.timeStepSq = invSigned * invSigned;
-    gRopeParams.velScale = 1.0f / (2.0f * invSigned);
+    substeps = item->substeps;
+    gRopeParams.substeps = substeps;
+    substepsF = (f32)(s32)substeps;
+    timeStep = 1.0f / substepsF;
+    gRopeParams.timeStep = timeStep;
+    gRopeParams.timeStepSq = timeStep * timeStep;
+    gRopeParams.velScale = 1.0f / (2.0f * timeStep);
 
     if (g_PadInput[0].hold & INPUT_TRIGGER_L) {
         gRopeParams.substeps = 1;
     }
 
-    value24 = (f32)item->mass;
-    value24 /= 64.0f;
-    ropeInit(item->nodeCount, &gRopeParams, gRopeNodes, 10.0f, value24);
+    mass = (f32)item->mass;
+    mass /= 64.0f;
+    ropeInit(item->nodeCount, &gRopeParams, gRopeNodes, 10.0f, mass);
 }
 
 
@@ -1332,14 +1332,14 @@ void testMenu_init(void) {
 // .text:0x000246AC size:0xCC
 void testMenu_select(void) {
     TestMenuScene *item = (TestMenuScene *)currentDrawingItem;
-    u16 val = g_PadInput[0].rep;
+    u16 rep = g_PadInput[0].rep;
 
-    if (val & INPUT_BUTTON_UP) {
+    if (rep & INPUT_BUTTON_UP) {
         if (item->cursor == 0) {
             item->cursor = 4;
         }
         item->cursor -= 1;
-    } else if (val & INPUT_BUTTON_DOWN) {
+    } else if (rep & INPUT_BUTTON_DOWN) {
         item->cursor += 1;
         if (item->cursor == 4) {
             item->cursor = 0;
@@ -1422,10 +1422,10 @@ static inline f32 gridFrac(f32 x) {
 }
 
 void waveTest_update(void) {
-    u16 flags;
+    u16 rep;
     s32 row;
-    s32 gr;
-    s32 gc;
+    s32 r;
+    s32 c;
     f32 maxZ;
     f32 minZ;
     WaveTestScene *item = (WaveTestScene *)currentDrawingItem;
@@ -1434,13 +1434,13 @@ void waveTest_update(void) {
         switch (row) {
         case 0:
             if (row == item->cursor) {
-                flags = g_PadInput[0].rep;
-                if (flags & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     if (item->cols == 2) {
                         item->cols = 0x70;
                     }
                     item->cols -= 1;
-                } else if (flags & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     if (item->cols == 0x70) {
                         item->cols = 2;
                     }
@@ -1450,13 +1450,13 @@ void waveTest_update(void) {
             break;
         case 1:
             if (row == item->cursor) {
-                flags = g_PadInput[0].rep;
-                if (flags & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     if (item->rows == 2) {
                         item->rows = 0xa0;
                     }
                     item->rows -= 1;
-                } else if (flags & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     if (item->rows == 0xa0) {
                         item->rows = 2;
                     }
@@ -1466,20 +1466,20 @@ void waveTest_update(void) {
             break;
         case 2:
             if (row == item->cursor) {
-                flags = g_PadInput[0].rep;
-                if (flags & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
+                rep = g_PadInput[0].rep;
+                if (rep & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                     item->paused = !item->paused;
                 }
             }
             break;
         case 3:
             if (row == item->cursor) {
-                flags = g_PadInput[0].rep;
-                if (flags & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     if (item->farZ > 1.0f) {
                         item->farZ -= 1.0f;
                     }
-                } else if (flags & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     if (item->farZ < 512.0f) {
                         item->farZ += 1.0f;
                     }
@@ -1488,12 +1488,12 @@ void waveTest_update(void) {
             break;
         case 4:
             if (row == item->cursor) {
-                flags = g_PadInput[0].rep;
-                if (flags & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     if (item->nearZ > 1.0f) {
                         item->nearZ -= 1.0f;
                     }
-                } else if (flags & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     if (item->nearZ < 512.0f) {
                         item->nearZ += 1.0f;
                     }
@@ -1502,20 +1502,20 @@ void waveTest_update(void) {
             break;
         case 5:
             if (row == item->cursor) {
-                flags = g_PadInput[0].rep;
-                if (flags & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
+                rep = g_PadInput[0].rep;
+                if (rep & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                     item->waveOn = !item->waveOn;
                 }
             }
             break;
         case 6:
             if (row == item->cursor) {
-                flags = g_PadInput[0].rep;
-                if (flags & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     if (item->splashHeight > 0.0f) {
                         item->splashHeight -= 0.001f;
                     }
-                } else if (flags & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     if (item->splashHeight < 1.0f) {
                         item->splashHeight += 0.001f;
                     }
@@ -1524,12 +1524,12 @@ void waveTest_update(void) {
             break;
         case 7:
             if (row == item->cursor) {
-                flags = g_PadInput[0].rep;
-                if (flags & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     if (item->_20 > 0.0f) {
                         item->_20 -= 0.001f;
                     }
-                } else if (flags & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     if (item->_20 < 1.0f) {
                         item->_20 += 0.001f;
                     }
@@ -1539,21 +1539,21 @@ void waveTest_update(void) {
         }
     }
 
-    flags = g_PadInput[0].rep;
+    rep = g_PadInput[0].rep;
 
-    if (flags & INPUT_BUTTON_UP) {
+    if (rep & INPUT_BUTTON_UP) {
         if (item->cursor == 0) {
             item->cursor = 8;
         }
         item->cursor -= 1;
-    } else if (flags & INPUT_BUTTON_DOWN) {
+    } else if (rep & INPUT_BUTTON_DOWN) {
         item->cursor += 1;
         if (item->cursor == 8) {
             item->cursor = 0;
         }
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         currentDrawingItem->func = testMenu_init;
-    } else if (flags & INPUT_BUTTON_A) {
+    } else if (rep & INPUT_BUTTON_A) {
         s32 idx;
         s32 i;
 
@@ -1580,9 +1580,9 @@ void waveTest_update(void) {
             maxZ = (-100.0f);
             minZ = 100.0f;
 
-            for (gr = 0; gr < item->rows; gr++) {
-                for (gc = 0; gc < item->visibleCols; gc++) {
-                    GridPoint *p = &gWaveGrid[gr][gc];
+            for (r = 0; r < item->rows; r++) {
+                for (c = 0; c < item->visibleCols; c++) {
+                    GridPoint *p = &gWaveGrid[r][c];
                     f32 x = p->x;
                     f32 z = p->z;
                     u8 ping = item->pingPong;
@@ -1604,9 +1604,9 @@ void waveTest_update(void) {
             minZ = 0.0f;
             maxZ = minZ;
 
-            for (gr = 0; gr < item->rows; gr++) {
-                for (gc = 0; gc < item->visibleCols; gc++) {
-                    gWaveGrid[gr][gc].y = minZ;
+            for (r = 0; r < item->rows; r++) {
+                for (c = 0; c < item->visibleCols; c++) {
+                    gWaveGrid[r][c].y = minZ;
                 }
             }
         }
@@ -1633,7 +1633,7 @@ void testScenes_initCamera(Mtx44 m, Vec *eye, Vec *target) {
 }
 
 // .text:0x00023804 size:0x2D4
-void waveTest_draw(f32 argF0, f32 argF1, s32 arg0, s32 arg1, s32 cols, s32 rows) {
+void waveTest_draw(f32 maxHeight, f32 minHeight, s32 arg0, s32 arg1, s32 cols, s32 rows) {
     s32 rowCount;
 
     GXSetProjection(gTestProjMtx, GX_PERSPECTIVE);
@@ -1949,8 +1949,8 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
     ChainTestScene *item = (ChainTestScene *)currentDrawingItem;
     s32 step;
     s32 row;
-    u8 old21;
-    u16 f;
+    u8 oldNodeCount;
+    u16 rep;
 
     if (g_PadInput[0].hold & INPUT_TRIGGER_R) {
         step = 100;
@@ -1964,10 +1964,10 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
         switch (row) {
         case 0:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     item->substeps -= 1;
-                } else if (f & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     item->substeps += 1;
                 }
                 if (item->substeps == 0) {
@@ -1976,13 +1976,13 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
             }
             break;
         case 1:
-            old21 = item->nodeCount;
+            oldNodeCount = item->nodeCount;
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
-                    item->nodeCount = old21 - 1;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    item->nodeCount = old21 + 1;
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->nodeCount = oldNodeCount - 1;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->nodeCount = oldNodeCount + 1;
                 }
                 if (item->nodeCount < 2) {
                     item->nodeCount += 1;
@@ -1991,116 +1991,116 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
             break;
         case 2:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     gChainRope.restLength -= 0.001f * (f32)step;
-                } else if (f & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     gChainRope.restLength += 0.001f * (f32)step;
                 }
             }
             break;
         case 3:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     item->mass -= 0.01f * (f32)step;
-                } else if (f & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     item->mass += 0.01f * (f32)step;
                 }
             }
             break;
         case 4:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     gChainRope.stiffness -= 0.01f * (f32)step;
-                } else if (f & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     gChainRope.stiffness += 0.01f * (f32)step;
                 }
             }
             break;
         case 5:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     gChainRope.damping -= 0.01f * (f32)step;
-                } else if (f & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     gChainRope.damping += 0.01f * (f32)step;
                 }
             }
             break;
         case 6:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     gChainRope.friction -= 0.01f * (f32)step;
-                } else if (f & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     gChainRope.friction += 0.01f * (f32)step;
                 }
             }
             break;
         case 7:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     gChainRope.drag -= 0.0001f * (f32)step;
-                } else if (f & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     gChainRope.drag += 0.0001f * (f32)step;
                 }
             }
             break;
         case 8:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     item->windStrength -= (f32)step;
-                } else if (f & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     item->windStrength += (f32)step;
                 }
             }
             break;
         case 9:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
+                rep = g_PadInput[0].rep;
+                if (rep & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                     item->drawShadow = !item->drawShadow;
                 }
             }
             break;
         case 10:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
+                rep = g_PadInput[0].rep;
+                if (rep & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                     item->endFixed = !item->endFixed;
                 }
             }
             break;
         case 11:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     gChainLinkScale[0] -= 0.125;
-                } else if (f & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     gChainLinkScale[0] += 0.125;
                 }
             }
             break;
         case 12:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     gChainLinkScale[1] -= 0.125;
-                } else if (f & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     gChainLinkScale[1] += 0.125;
                 }
             }
             break;
         case 13:
             if (row == item->cursor) {
-                f = g_PadInput[0].rep;
-                if (f & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     gChainLinkScale[2] -= 0.125;
-                } else if (f & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     gChainLinkScale[2] += 0.125;
                 }
             }
@@ -2108,21 +2108,21 @@ BOOL chainTest_editParams(ChainTestScene *unused) {
         }
     }
 
-    f = g_PadInput[0].rep;
+    rep = g_PadInput[0].rep;
 
-    if (f & INPUT_BUTTON_UP) {
+    if (rep & INPUT_BUTTON_UP) {
         if (item->cursor == 0) {
             item->cursor = 14;
         }
         item->cursor -= 1;
-    } else if (f & INPUT_BUTTON_DOWN) {
+    } else if (rep & INPUT_BUTTON_DOWN) {
         item->cursor += 1;
         if (item->cursor == 14) {
             item->cursor = 0;
         }
     }
 
-    return old21 != item->nodeCount;
+    return oldNodeCount != item->nodeCount;
 }
 
 // .text:0x00022644 size:0x230
@@ -2429,31 +2429,31 @@ void chainTest_drawLines(ChainTestScene *scene) {
 
 // .text:0x00021180 size:0x118
 void chainTest_resetRope(ChainTestScene *scene) {
-    f32 c1 = 1.0f;
-    f32 ratio;
-    f32 c3 = 2.0f;
-    f32 speed;
-    f32 t;
-    f32 speed2;
-    f32 result;
-    u8 idx;
+    f32 one = 1.0f;
+    f32 perSubstep;
+    f32 two = 2.0f;
+    f32 timeStep;
+    f32 twoSteps;
+    f32 timeStepSq;
+    f32 velScale;
+    u8 nodeCount;
 
     gChainRope.substeps = scene->substeps;
-    ratio = c1 / (f32)gChainRope.substeps;
-    speed = ratio / 60.0f;
-    t = c3 * speed;
-    gChainRope.timeStep = speed;
-    speed2 = speed * speed;
-    result = c1 / t;
-    gChainRope.timeStepSq = speed2;
-    gChainRope.velScale = result;
+    perSubstep = one / (f32)gChainRope.substeps;
+    timeStep = perSubstep / 60.0f;
+    twoSteps = two * timeStep;
+    gChainRope.timeStep = timeStep;
+    timeStepSq = timeStep * timeStep;
+    velScale = one / twoSteps;
+    gChainRope.timeStepSq = timeStepSq;
+    gChainRope.velScale = velScale;
 
     if (g_PadInput[0].hold & INPUT_BUTTON_X) {
         gChainRope.substeps = 1;
     }
 
-    idx = scene->nodeCount;
-    ropeInit(idx, &gChainRope, gChainNodes, 0.2f, scene->mass);
+    nodeCount = scene->nodeCount;
+    ropeInit(nodeCount, &gChainRope, gChainNodes, 0.2f, scene->mass);
 
     {
         s32 last = scene->nodeCount - 1;
@@ -2530,9 +2530,9 @@ void chainTest_setupModel(ChainTestScene *scene) {
     u16 j;
     GXColor lightColor = {0x80, 0x80, 0xFF, 0xFF};
     GXColor color;
-    u8 *field;
-    u32 field0;
-    u32 field1;
+    u8 *file;
+    u32 layoutOffset;
+    u32 geoOffset;
     u8 *layout;
     u8 *geo;
 
@@ -2545,13 +2545,13 @@ void chainTest_setupModel(ChainTestScene *scene) {
     color = lightColor;
     LITInitColor(gChainLight, &color);
 
-    field = scene->modelFile;
-    field0 = *(u32 *)field;
-    field1 = *(u32 *)(field + 4);
-    layout = field + field0;
-    geo = field + field1;
+    file = scene->modelFile;
+    layoutOffset = *(u32 *)file;
+    geoOffset = *(u32 *)(file + 4);
+    layout = file + layoutOffset;
+    geo = file + geoOffset;
 
-    gChainActors = ((void *(*)(s32, u32, void *))ActorObjectInitTable)(20, field0, field);
+    gChainActors = ((void *(*)(s32, u32, void *))ActorObjectInitTable)(20, layoutOffset, file);
 
     LoadActorLayout(layout);
     convertGeometryAndSknHeader(geo, 0);
@@ -3331,20 +3331,20 @@ void bodySim_draw(void) {
 
 // .text:0x0001E90C size:0x6E8
 #pragma dont_inline on
-s16 bodySim_handleMenu(s16 arg0, u16 arg1, u16 arg2, u16 arg3) {
+s16 bodySim_handleMenu(s16 row, u16 hold, u16 trg, u16 rep) {
     BodySimScene *item = BODY_SIM_SCENE;
     f32 length = item->length;
     f32 center = item->center;
     f32 radius = item->radius;
     f32 mass = item->mass;
     f32 drag = item->drag;
-    s16 ret = gBodySimEditFuncs[item->mode]((s16)(arg0 - 8)) + 8;
+    s16 newRow = gBodySimEditFuncs[item->mode]((s16)(row - 8)) + 8;
 
-    if (arg0 != ret) {
-        s32 m = gBodySimParamCounts[BODY_SIM_SCENE->mode] + 8;
-        arg0 = (ret + m) % m;
-    } else if (arg2 & INPUT_BUTTON_A) {
-        switch (arg0) {
+    if (row != newRow) {
+        s32 rowCount = gBodySimParamCounts[BODY_SIM_SCENE->mode] + 8;
+        row = (newRow + rowCount) % rowCount;
+    } else if (trg & INPUT_BUTTON_A) {
+        switch (row) {
         case 0:
             break;
         case 1: {
@@ -3369,56 +3369,56 @@ s16 bodySim_handleMenu(s16 arg0, u16 arg1, u16 arg2, u16 arg3) {
         case 3:
             break;
         }
-    } else if (arg3 & INPUT_BUTTON_LEFT) {
-        switch (arg0) {
+    } else if (rep & INPUT_BUTTON_LEFT) {
+        switch (row) {
         case 0:
             BODY_SIM_SCENE->mode = (BODY_SIM_SCENE->mode + 7) % 8;
             break;
         case 3:
-            length = stepClampedValue(arg1, TRUE, length, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
+            length = stepClampedValue(hold, TRUE, length, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
             break;
         case 4:
-            center = stepClampedValue(arg1, TRUE, center, 0.0001f, 0.01f, 0.1f, 0.0f, 1.0f);
+            center = stepClampedValue(hold, TRUE, center, 0.0001f, 0.01f, 0.1f, 0.0f, 1.0f);
             break;
         case 5:
-            radius = stepClampedValue(arg1, TRUE, radius, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
+            radius = stepClampedValue(hold, TRUE, radius, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
             break;
         case 7:
-            drag = stepClampedValue(arg1, TRUE, drag, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
+            drag = stepClampedValue(hold, TRUE, drag, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
             break;
         }
-    } else if (arg3 & INPUT_BUTTON_RIGHT) {
-        switch (arg0) {
+    } else if (rep & INPUT_BUTTON_RIGHT) {
+        switch (row) {
         case 0:
             BODY_SIM_SCENE->mode = (BODY_SIM_SCENE->mode + 1) % 8;
             break;
         case 3:
-            length = stepClampedValue(arg1, FALSE, length, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
+            length = stepClampedValue(hold, FALSE, length, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
             break;
         case 4:
-            center = stepClampedValue(arg1, FALSE, center, 0.0001f, 0.01f, 0.1f, 0.0f, 1.0f);
+            center = stepClampedValue(hold, FALSE, center, 0.0001f, 0.01f, 0.1f, 0.0f, 1.0f);
             break;
         case 5:
-            radius = stepClampedValue(arg1, FALSE, radius, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
+            radius = stepClampedValue(hold, FALSE, radius, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
             break;
         case 6:
-            mass = stepClampedValue(arg1, FALSE, mass, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
+            mass = stepClampedValue(hold, FALSE, mass, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
             break;
         case 7:
-            drag = stepClampedValue(arg1, FALSE, drag, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
+            drag = stepClampedValue(hold, FALSE, drag, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
             break;
         }
-    } else if (arg3 & INPUT_BUTTON_UP) {
-        if (arg0 < 8) {
-            s32 n = gBodySimParamCounts[BODY_SIM_SCENE->mode];
+    } else if (rep & INPUT_BUTTON_UP) {
+        if (row < 8) {
+            s32 paramCount = gBodySimParamCounts[BODY_SIM_SCENE->mode];
 
-            arg0 = (n + 7 + arg0) % (n + 8);
+            row = (paramCount + 7 + row) % (paramCount + 8);
         }
-    } else if (arg3 & INPUT_BUTTON_DOWN) {
-        if (arg0 < 8) {
-            s32 m = gBodySimParamCounts[BODY_SIM_SCENE->mode] + 8;
+    } else if (rep & INPUT_BUTTON_DOWN) {
+        if (row < 8) {
+            s32 rowCount = gBodySimParamCounts[BODY_SIM_SCENE->mode] + 8;
 
-            arg0 = (arg0 + 1) % m;
+            row = (row + 1) % rowCount;
         }
     }
 
@@ -3428,7 +3428,7 @@ s16 bodySim_handleMenu(s16 arg0, u16 arg1, u16 arg2, u16 arg3) {
     BODY_SIM_SCENE->mass = mass;
     BODY_SIM_SCENE->drag = drag;
 
-    return arg0;
+    return row;
 }
 #pragma dont_inline reset
 
@@ -3529,71 +3529,71 @@ void bodySim_drawRod(RigidBody *rod) {
     }
 }
 
-static inline void stepValue(f32 *p, u16 flags, BOOL neg, f32 lo, f32 hi) {
+static inline void stepValue(f32 *p, u16 hold, BOOL negative, f32 min, f32 max) {
     f32 offset = 0.01f;
     f32 value = *p;
 
-    if (flags & INPUT_TRIGGER_L) {
+    if (hold & INPUT_TRIGGER_L) {
         offset = 0.0001f;
-    } else if (flags & INPUT_TRIGGER_R) {
+    } else if (hold & INPUT_TRIGGER_R) {
         offset = 0.1f;
     }
 
-    if (neg) {
+    if (negative) {
         offset = -offset;
     }
 
     value += offset;
-    if (value < lo) {
-        value = lo;
+    if (value < min) {
+        value = min;
     }
 
-    if (value > hi) {
-        value = hi;
+    if (value > max) {
+        value = max;
     }
 
     *p = value;
 }
 
 // .text:0x0001E290 size:0x340
-s32 bodySim_editSpin(s32 arg0, u16 arg1, u32 arg2, u16 flags) {
-    if ((s16)arg0 < 0 || (s16)arg0 >= 3) {
-        return arg0;
+s32 bodySim_editSpin(s32 row, u16 hold, u32 trg, u16 rep) {
+    if ((s16)row < 0 || (s16)row >= 3) {
+        return row;
     }
 
-    if (flags & INPUT_BUTTON_LEFT) {
-        switch ((s16)arg0) {
+    if (rep & INPUT_BUTTON_LEFT) {
+        switch ((s16)row) {
         case 0:
-            stepValue(&gBodySimRod.localSpin.x, arg1, TRUE, -10.0f, 10.0f);
+            stepValue(&gBodySimRod.localSpin.x, hold, TRUE, -10.0f, 10.0f);
             break;
         case 1:
-            stepValue(&gBodySimRod.localSpin.y, arg1, TRUE, -10.0f, 10.0f);
+            stepValue(&gBodySimRod.localSpin.y, hold, TRUE, -10.0f, 10.0f);
             break;
         case 2:
-            stepValue(&gBodySimRod.localSpin.z, arg1, TRUE, -10.0f, 10.0f);
+            stepValue(&gBodySimRod.localSpin.z, hold, TRUE, -10.0f, 10.0f);
             break;
         }
-    } else if (flags & INPUT_BUTTON_RIGHT) {
-        switch ((s16)arg0) {
+    } else if (rep & INPUT_BUTTON_RIGHT) {
+        switch ((s16)row) {
         case 0:
-            stepValue(&gBodySimRod.localSpin.x, arg1, FALSE, -10.0f, 10.0f);
+            stepValue(&gBodySimRod.localSpin.x, hold, FALSE, -10.0f, 10.0f);
             break;
         case 1:
-            stepValue(&gBodySimRod.localSpin.y, arg1, FALSE, -10.0f, 10.0f);
+            stepValue(&gBodySimRod.localSpin.y, hold, FALSE, -10.0f, 10.0f);
             break;
         case 2:
-            stepValue(&gBodySimRod.localSpin.z, arg1, FALSE, -10.0f, 10.0f);
+            stepValue(&gBodySimRod.localSpin.z, hold, FALSE, -10.0f, 10.0f);
             break;
         }
     } else {
-        if (flags & INPUT_BUTTON_UP) {
-            arg0 -= 1;
-        } else if (flags & INPUT_BUTTON_DOWN) {
-            arg0 += 1;
+        if (rep & INPUT_BUTTON_UP) {
+            row -= 1;
+        } else if (rep & INPUT_BUTTON_DOWN) {
+            row += 1;
         }
     }
 
-    return arg0;
+    return row;
 }
 
 // .text:0x0001E28C size:0x4
@@ -3602,50 +3602,50 @@ void bodySim_drawSpinParams(void) {
 }
 
 // .text:0x0001DE60 size:0x42C
-s32 bodySim_editForce(s32 arg0, u16 arg1, u32 arg2, u16 flags) {
-    if ((s16)arg0 < 0 || (s16)arg0 >= 4) {
-        return arg0;
+s32 bodySim_editForce(s32 row, u16 hold, u32 trg, u16 rep) {
+    if ((s16)row < 0 || (s16)row >= 4) {
+        return row;
     }
 
-    if (flags & INPUT_BUTTON_LEFT) {
-        switch ((s16)arg0) {
+    if (rep & INPUT_BUTTON_LEFT) {
+        switch ((s16)row) {
         case 0:
-            stepValue(&gBodySimForce.point, arg1, TRUE, 0.0f, 1.0f);
+            stepValue(&gBodySimForce.point, hold, TRUE, 0.0f, 1.0f);
             break;
         case 1:
-            stepValue(&gBodySimForce.force.x, arg1, TRUE, -10.0f, 10.0f);
+            stepValue(&gBodySimForce.force.x, hold, TRUE, -10.0f, 10.0f);
             break;
         case 2:
-            stepValue(&gBodySimForce.force.y, arg1, TRUE, -10.0f, 10.0f);
+            stepValue(&gBodySimForce.force.y, hold, TRUE, -10.0f, 10.0f);
             break;
         case 3:
-            stepValue(&gBodySimForce.force.z, arg1, TRUE, -10.0f, 10.0f);
+            stepValue(&gBodySimForce.force.z, hold, TRUE, -10.0f, 10.0f);
             break;
         }
-    } else if (flags & INPUT_BUTTON_RIGHT) {
-        switch ((s16)arg0) {
+    } else if (rep & INPUT_BUTTON_RIGHT) {
+        switch ((s16)row) {
         case 0:
-            stepValue(&gBodySimForce.point, arg1, FALSE, 0.0f, 1.0f);
+            stepValue(&gBodySimForce.point, hold, FALSE, 0.0f, 1.0f);
             break;
         case 1:
-            stepValue(&gBodySimForce.force.x, arg1, FALSE, -10.0f, 10.0f);
+            stepValue(&gBodySimForce.force.x, hold, FALSE, -10.0f, 10.0f);
             break;
         case 2:
-            stepValue(&gBodySimForce.force.y, arg1, FALSE, -10.0f, 10.0f);
+            stepValue(&gBodySimForce.force.y, hold, FALSE, -10.0f, 10.0f);
             break;
         case 3:
-            stepValue(&gBodySimForce.force.z, arg1, FALSE, -10.0f, 10.0f);
+            stepValue(&gBodySimForce.force.z, hold, FALSE, -10.0f, 10.0f);
             break;
         }
     } else {
-        if (flags & INPUT_BUTTON_UP) {
-            arg0 -= 1;
-        } else if (flags & INPUT_BUTTON_DOWN) {
-            arg0 += 1;
+        if (rep & INPUT_BUTTON_UP) {
+            row -= 1;
+        } else if (rep & INPUT_BUTTON_DOWN) {
+            row += 1;
         }
     }
 
-    return arg0;
+    return row;
 }
 
 // .text:0x0001DE5C size:0x4
@@ -3704,26 +3704,26 @@ void bodySim_applyForce(void) {
 }
 
 // .text:0x0001DD48 size:0x4C
-f32 stepClampedValue(u16 flags, BOOL neg, f32 value, f32 opt1, f32 def, f32 opt2, f32 lo, f32 hi) {
-    f32 offset = def;
+f32 stepClampedValue(u16 hold, BOOL negative, f32 value, f32 fineStep, f32 step, f32 bigStep, f32 min, f32 max) {
+    f32 offset = step;
 
-    if (flags & INPUT_TRIGGER_L) {
-        offset = opt1;
-    } else if (flags & INPUT_TRIGGER_R) {
-        offset = opt2;
+    if (hold & INPUT_TRIGGER_L) {
+        offset = fineStep;
+    } else if (hold & INPUT_TRIGGER_R) {
+        offset = bigStep;
     }
 
-    if (neg) {
+    if (negative) {
         offset = -offset;
     }
 
     value += offset;
-    if (value < lo) {
-        value = lo;
+    if (value < min) {
+        value = min;
     }
 
-    if (value > hi) {
-        value = hi;
+    if (value > max) {
+        value = max;
     }
 
     return value;
