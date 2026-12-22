@@ -8,7 +8,9 @@
 // and the camera script's CAM_CMD_END sets END_FADE_OUT during a replay. 0xFF is set right before a replay loop
 // restarts. It is set to PLAYING soon after, so it has no name here.
 typedef enum _REPLAY_PENDING_STATE {
+    REPLAY_PENDING_NONE = 0, // no replay is pending
     REPLAY_PENDING_REQUESTED = 1,
+
     REPLAY_PENDING_QUEUED = 2,
     REPLAY_PENDING_PLAYING = 3,
     REPLAY_PENDING_SKIP_FADE_OUT = 4,
