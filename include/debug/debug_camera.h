@@ -14,7 +14,7 @@ typedef struct DbgCamInput {
 } DbgCamInput;
 
 struct DbgCam;
-typedef void (*DbgCamCallback)(struct DbgCam *cam, u32 buttons, u32 flags, s32 unused, DbgCamInput *input);
+typedef void (*DbgCamCallback)(struct DbgCam *cam, u16 hold, u16 trg, u16 rep, DbgCamInput *input);
 
 typedef struct DbgCam {
     Mtx view;
@@ -25,8 +25,8 @@ typedef struct DbgCam {
     u8 pad94[0x10];
     f32 yaw;
     f32 pitch;
-    f32 dist;
-    f32 angleScale;
+    f32 moveSpeed; // units per second at full stick
+    f32 turnSpeed; // degrees per second
     f32 zoomRate;
     f32 zoom;
     f32 invZoom;
@@ -48,7 +48,7 @@ typedef struct DbgCamera {
     /*0x54*/ u8 pad54[4];
 } DbgCamera;
 
-void dbgCam_control(DbgCam *cam, u32 buttons, u32 flags, s32 unused, DbgCamInput *input);
+void dbgCam_control(DbgCam *cam, u16 hold, u16 trg, u16 rep, DbgCamInput *input);
 void dbgCam_load(DbgCam *cam, u32 mtxId);
 void dbgCam_updateMatrices(DbgCam *cam);
 void dbgCam_init(DbgCam *cam);

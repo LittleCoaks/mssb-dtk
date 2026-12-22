@@ -2,20 +2,22 @@
 #define __DEBUG_BAT_SIM_H_
 
 #include "mssbTypes.h"
+#include "main/model/body_physics.h"
+#include "debug/debug_camera.h"
+#include "debug/debug_menu.h"
 
-struct MenuDescendState;
-struct DebugCamState;
+struct BatSimScene;
 
-void batSim_controlCamera(struct DebugCamState *arg0, u32 arg1, u32 arg2, s32 arg3, u8 *arg4);
-void batSim_resetCamera(void *arg0);
-s32 batSim_toggleSimMode(struct MenuDescendState *arg0, u16 arg1);
-s32 batSim_menuSelect(struct MenuDescendState *arg0);
-void batSim_openMenu(struct MenuDescendState *arg0, s32 arg1, const char *arg2);
-void batSim_drawBat(void *arg0);
+void batSim_controlCamera(DbgCam *cam, u32 hold, u32 trg, s32 unused, DbgCamInput *input);
+void batSim_resetCamera(DbgCam *cam);
+s32 batSim_toggleSimMode(DebugMenu *menu, u16 buttons);
+s32 batSim_menuSelect(DebugMenu *menu);
+void batSim_openMenu(DebugMenu *menu, s32 level, const char *title);
+void batSim_drawBat(struct BatSimScene *unused);
 void batSim_step(void);
-void batSim_initBat(void *cam);
-void batSim_draw(void *arg0);
-void batSim_handleInput(void *arg0);
+void batSim_initBat(RigidBody *bat);
+void batSim_draw(struct BatSimScene *scene);
+void batSim_handleInput(struct BatSimScene *scene);
 void batSim_update(void);
 void batSim_exit(void);
 void batSim_init(void);

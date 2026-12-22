@@ -11,6 +11,8 @@ void debugLoadAnimBank(struct ANIMBank *bank);
 void relocatePackedModel(struct RepPackedFile *file);
 void fn_1_E8(struct RepPackedFile *file);
 void relocatePointerTable(u32 *table, s32 count);
+struct DebugMenu;
+
 /* The menu debugMenuDraw and debugMenuHandleInput (main) work on. */
 typedef struct DebugMenuItem {
     /* 0x00 */ s32 kind;
@@ -21,7 +23,7 @@ typedef struct DebugMenuItem {
     /* 0x1C */ void *value;
     /* 0x20 */ s32 buttons; // buttons that run func
     /* 0x24 */ s32 leafFlag; // func's own data
-    /* 0x28 */ s32 (*func)();
+    /* 0x28 */ s32 (*func)(struct DebugMenu *menu, u16 buttons);
 } DebugMenuItem; // size 0x2C
 
 typedef struct DebugMenu {
