@@ -12,6 +12,9 @@
 #define REC(scene, k) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (k)].object)
 #define REC_IN(scene, base, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (base) + (i)].object)
 
+/* Characters per captain group, as in z_menu.c. */
+#define CHARS_PER_CAPTAIN_GROUP 9
+
 void drawStarProgressionMenu(MenuScene* scene) {
     E(s16, CHAR_ID) charID;
     s16 requirementRow;
@@ -26,7 +29,7 @@ void drawStarProgressionMenu(MenuScene* scene) {
     requirementRow = characterStaticIndexes[charID].requirementRow;
 
     variantClass = g_Challenge.characters[g_TeamManagement.playerIndexNoVariants].variantClassification;
-    charClass = Static_Stats_Tables.characterStats[charID / 9][charID % 9].stats.CharacterClass;
+    charClass = Static_Stats_Tables.characterStats[charID / CHARS_PER_CAPTAIN_GROUP][charID % CHARS_PER_CAPTAIN_GROUP].stats.CharacterClass;
 
     starClass = variantClass;
     switch (variantClass) {
