@@ -17,7 +17,7 @@
 #include "Dolphin/stl.h"
 #include "musyx/musyx.h"
 #include "menus/menu_screen.h"
-#include "menus/css_roster_backup.h"
+#include "main/mcard/mcard_message_box.h"
 
 extern struct {
     /* 0x0000 */ controllerInputStruct playerInputs[4];
@@ -85,14 +85,22 @@ s8 lbl_803CBCD0[TEAMS_PER_GAME][4];
 u8 lbl_803CBCCC[4];
 u8 lbl_803CBCC9;
 u8 lbl_803CBCC8;
-/* Commons. The unused ones in css_roster_backup.h follow these two and inflate
- * lbl_803C5144's slot from 0x140 to 0xD60 (docs/splits.md, "Fifth pass"). */
+/* Commons. Other files own the last three, but mwld counts them in the first
+ * one's slot: 0x140 + 0x3C + 0x48 + 0xB40 + 0x5C = 0xD60 (docs/splits.md,
+ * "Fifth pass"). */
 CharacterStats lbl_803C5144[TEAMS_PER_GAME];
 MatchInfo_s g_MatchInfo;
+s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
+CharacterStats inMemRoster[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
+MessageBoxOwner cardCheck;
+
+// The linker lays out a file's commons in first-use order, and lbl_803C5144
+// comes first. This unreferenced leaf uses it before any function uses
+// inMemRoster; mwld dead-strips it.
+static CharacterStats* teamManagement_firstCommon(void) { return lbl_803C5144; }
+
 extern u8 lbl_802E4B14[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 extern u8 lbl_802E4B00[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
-extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
-extern CharacterStats inMemRoster[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
 u8 fn_800471F4(u8 charSelected, u8 team);
 
