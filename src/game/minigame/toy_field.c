@@ -644,7 +644,7 @@ void toyFieldGameStartMovie(void) {
     case TOY_FIELD_MOVIE_STEP_INTRO_CAMERA:
         if (sceneTransition[0x12] != 0) {
             if (g_GameLogic.framesInGameStatus >= 240 || camScript_isFinished() != 0) {
-                if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_B | INPUT_BUTTON_START) != 0) {
+                if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_B | INPUT_BUTTON_START) != 0) {
                     g_GameLogic.gameStatusStep = TOY_FIELD_MOVIE_STEP_INTRO_FADE_OUT;
                 }
             }
@@ -1243,7 +1243,7 @@ void toyFieldInningTransition(void) {
         if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2]) {
             done = TRUE;
         } else if (g_GameLogic.framesInGameStatus_copy >= minigameTuningConstants[1]) {
-            if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
+            if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
                 done = TRUE;
             }
         }
@@ -1284,7 +1284,7 @@ void toyField_endOfGame(void) {
             g_GameLogic.gameStatusStep = TOY_FIELD_END_STEP_RESULTS_DONE;
             g_GameLogic.framesInGameStatus_copy = 0;
         } else if (g_GameLogic.framesInGameStatus > 300) {
-            if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
+            if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
                 g_GameLogic.gameStatusStep = TOY_FIELD_END_STEP_RESULTS_DONE;
                 g_GameLogic.framesInGameStatus_copy = 0;
             }
@@ -1551,7 +1551,7 @@ void toyFieldPostMenu(void) {
 
 // .text:0x000DC5A4 size:0x144 mapped:0x8071B638
 void toyFieldPostMenuInput(void) {
-    int pressed = checkForButtonPressToSkip(1, INPUT_BUTTON_A);
+    int pressed = checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A);
     if (pressed) {
         pauseControl.port = pressed - 1;
         if (pauseControl.cursor == 2) {
@@ -1561,14 +1561,14 @@ void toyFieldPostMenuInput(void) {
             pauseControl.state = TOY_FIELD_PAUSE_STATE_POST_FADE;
         }
         sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
-    } else if (checkForButtonPressToSkip(1, INPUT_BUTTON_UP)) {
+    } else if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_UP)) {
         if (pauseControl.cursor != 0) {
             pauseControl.cursor--;
         } else {
             pauseControl.cursor = 2;
         }
         sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
-    } else if (checkForButtonPressToSkip(1, INPUT_BUTTON_DOWN)) {
+    } else if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_DOWN)) {
         pauseControl.cursor++;
         if (pauseControl.cursor >= 3) {
             pauseControl.cursor = 0;
