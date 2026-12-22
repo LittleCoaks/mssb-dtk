@@ -44,7 +44,7 @@ void freeFieldingPracticeSetup(void) {
         hugeAnimStruct._307D = 0;
         freeFieldingPracticeLoadCharacters();
         fieldingPractice_resetMem();
-        releaseAnimObject(9);
+        releaseAnimObject(ACTOR_SLOT_BATTER);
         updatePracticeTransitionState(PRACTICE_STATE_1);
         break;
     case PRACTICE_STATE_1:
@@ -82,8 +82,8 @@ void freeFieldingPracticeSetup(void) {
     case PRACTICE_STATE_7:
         practice_finishLoading();
         g_GameLogic.freeFieldingPracticeInd = 1;
-        g_GameLogic.TeamStars[0] = 5;
-        g_GameLogic.TeamStars[1] = 5;
+        g_GameLogic.TeamStars[0] = MAX_TEAM_STARS;
+        g_GameLogic.TeamStars[1] = MAX_TEAM_STARS;
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         setTutorialState(TUTORIAL_STATE_PLAYER_CONTROL);
         break;
@@ -97,9 +97,9 @@ void freeFieldingPracticeLoadCharacters(void) {
 
     i = 0;
     do {
-        practice_loadCharacter(0, i, practiceLineupCharIDs[i + 9], -1);
+        practice_loadCharacter(0, i, practiceLineupCharIDs[i + PLAYERS_PER_TEAM], -1);
         if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_FIELDING) {
-            practice_loadCharacter(1, i, practiceLineupCharIDs[i + 0x12], -1);
+            practice_loadCharacter(1, i, practiceLineupCharIDs[i + 2 * PLAYERS_PER_TEAM], -1);
         } else {
             practice_loadCharacter(1, i, practiceLineupCharIDs[i], -1);
         }
@@ -120,7 +120,7 @@ void freeFieldingPracticeLoadCharacters(void) {
 
         practice_loadCharacter(0, 0, g_Minigame.selectSlots[g_Practice.playerPort].charID, g_Minigame.battingHandedness[g_Practice.playerPort]);
         found = FALSE;
-        for (j = 1; j < 9; j++) {
+        for (j = 1; j < PLAYERS_PER_TEAM; j++) {
             if (g_Minigame.selectSlots[g_Practice.playerPort].charID == inMemRoster[0][j].stats.CharID) {
                 practice_loadCharacter(0, j, CHAR_ID_SHYGUY_GREEN, -1);
                 found = TRUE;
@@ -128,7 +128,7 @@ void freeFieldingPracticeLoadCharacters(void) {
             }
         }
         if (!found) {
-            for (j = 0; j < 9; j++) {
+            for (j = 0; j < PLAYERS_PER_TEAM; j++) {
                 if (inMemRoster[1][j].stats.CharID == g_Minigame.selectSlots[g_Practice.playerPort].charID) {
                     if (j == 0 || j == 1 || j == 8) {
                         practice_loadCharacter(1, j, CHAR_ID_DIDDY, -1);
@@ -244,12 +244,12 @@ void freePractice_resetBetweenPlays(void) {
         }
     }
     if (g_GameLogic.TeamStars[0] == 0) {
-        g_GameLogic.TeamStars[0] = 5;
+        g_GameLogic.TeamStars[0] = MAX_TEAM_STARS;
     }
     if (g_GameLogic.TeamStars[1] == 0) {
-        g_GameLogic.TeamStars[1] = 5;
+        g_GameLogic.TeamStars[1] = MAX_TEAM_STARS;
     }
-    if (g_BallsStrikesOuts.outs >= 3) {
+    if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
         g_BallsStrikesOuts.outs = 0;
     }
     g_Practice.goalReachedInd = 0;
@@ -260,7 +260,7 @@ void freeFieldingPracticeTransition(void) {
     g_GameLogic.writeOnly_always0 = 0;
     g_GameLogic.writeOnly_always0_2 = 0;
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING) {
-        if (g_BallsStrikesOuts.outs >= 3) {
+        if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
             g_BallsStrikesOuts.outs = 0;
         }
     }

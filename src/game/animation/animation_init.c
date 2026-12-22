@@ -122,7 +122,7 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
     entry = &animSetupEntries[setupIndex];
     slot = entry->slot;
     g_pCutsceneState->setupEntry[slot] = setupIndex;
-    if (slot <= 8) {
+    if (slot <= PLAYERS_PER_TEAM - 1) {
         obj = ANIM_OBJ(slot);
         if (entry->keepPosition == 0) {
             memcpy(&g_Fielders[slot], entry, 0xC);
@@ -150,11 +150,11 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
             if (obj == NULL) {
                 return;
             }
-        } else if (slot == 11) {
+        } else if (slot == ACTOR_SLOT_FIRST_RUNNER + 1) {
             if (obj == NULL) {
                 return;
             }
-        } else if (slot == 12) {
+        } else if (slot == ACTOR_SLOT_FIRST_RUNNER + 2) {
             if (obj == NULL) {
                 return;
             }
@@ -207,7 +207,7 @@ void animSetup_applyFielderEntry(int setupIndex) {
     entry = &animSetupFielderEntries[setupIndex];
     slot = entry->slot;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         if (slot == g_Fielders[i].rosterLocSkippingCap) {
             g_pCutsceneState->setupEntry[i] = setupIndex;
             if (entry->keepPosition == 0) {

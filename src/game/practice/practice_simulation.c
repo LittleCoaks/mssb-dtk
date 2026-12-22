@@ -366,7 +366,7 @@ void practice_exitToMenu(void) {
 
 void practiceSetupRunnerStatus(void) {
     int i;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < HUGE_ANIM_RUNNER_COUNT; i++) {
         InMemRunnerType* runner = &g_Runners[i];
         if (g_Practice.baserunningActiveRunners[i] != 0) {
             if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_BASERUNNING) {

@@ -31,7 +31,7 @@ void baseRunningPracticeControl(void) {
         if (setUpPlayerTryingSkill() == 0) {
             baserunningPracticeRunFrame();
         } else {
-            practiceStartGuidedMessage(g_Practice.practiceLevel + 12, 0);
+            practiceStartGuidedMessage(g_Practice.practiceLevel + PRACTICE_TYPE_BASERUNNING * GUIDED_MESSAGE_SETS_PER_TYPE, 0);
             SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         }
         break;
@@ -64,7 +64,7 @@ void baserunningPracticeSetup(void) {
         g_GameLogic.currentBatterPerTeam[1] = 1;
         hugeAnimStruct._307D = 0;
         for (i = 0; i < ARRAY_COUNT(g_Practice.baserunningActiveRunners); i++) {
-            g_Practice.baserunningActiveRunners[i] = baserunningPractice_activeRunners[g_Practice.practiceLevel * 4 + i];
+            g_Practice.baserunningActiveRunners[i] = baserunningPractice_activeRunners[g_Practice.practiceLevel * BASERUNNING_PRACTICE_RUNNER_COUNT + i];
         }
         practiceSetupRunnerStatus();
         g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
@@ -224,7 +224,7 @@ BOOL baserunningPracticeUpdateCompletion(void) {
         }
         g_Practice.completionMenuActive = TRUE;
         practiceResetPauseMenuState();
-        practiceStartGuidedMessage(g_Practice.practiceLevel + 12, 1);
+        practiceStartGuidedMessage(g_Practice.practiceLevel + PRACTICE_TYPE_BASERUNNING * GUIDED_MESSAGE_SETS_PER_TYPE, 1);
         return TRUE;
     }
     return FALSE;

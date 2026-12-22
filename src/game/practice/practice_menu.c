@@ -233,7 +233,7 @@ void practice_mainMenu_handleInput(void) {
             g_MatchHudState[MATCH_HUD_MENU_CURSOR_DIRECTION] = 1;
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         } else if (input->repeatButtonInput & INPUT_BUTTON_RIGHT) {
-            if (++g_Practice.practiceTypeCursor >= 5) {
+            if (++g_Practice.practiceTypeCursor >= PRACTICE_MENU_TYPE_COUNT) {
                 g_Practice.practiceTypeCursor = PRACTICE_TYPE_PITCHING;
             }
             g_MatchHudState[MATCH_HUD_MENU_CURSOR_DIRECTION] = 2;

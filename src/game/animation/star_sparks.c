@@ -82,34 +82,34 @@ void starSparks_startForFieldingAbility(void *anim, s8 kind) {
         return;
     }
     switch (kind) {
-    case 1:
+    case FIELDING_ABILITY_WALL_JUMP:
         item = insertSceneTask(starSparks_updateWallJump, 0xFFFA);
         break;
-    case 2:
+    case FIELDING_ABILITY_WALL_CLAMBER:
         item = insertSceneTask(starSparks_updateWallClamber, 0xFFFA);
         break;
-    case 4:
+    case FIELDING_ABILITY_LASER:
         item = insertSceneTask(starSparks_updateLaserThrow, 0xFFFA);
         break;
-    case 3:
+    case FIELDING_ABILITY_SLIDING_CATCH:
         item = insertSceneTask(starSparks_updateSlidingCatch, 0xFFFA);
         break;
-    case 10:
+    case FIELDING_ABILITY_SUPER_CATCH:
         item = insertSceneTask(starSparks_updateSuperCatch, 0xFFFA);
         break;
-    case 8:
+    case FIELDING_ABILITY_TONGUE_CATCH:
         item = insertSceneTask(starSparks_updateTongueCatch, 0xFFFA);
         break;
-    case 6:
+    case FIELDING_ABILITY_SUPER_JUMP:
         item = insertSceneTask(starSparks_updateSuperJump, 0xFFFA);
         break;
-    case 12:
+    case FIELDING_ABILITY_BODY_CHECK:
         item = insertSceneTask(starSparks_spawnBodyCheckRing, 0xFFFA);
         break;
-    case 11:
+    case FIELDING_ABILITY_BALL_DASH:
         item = insertSceneTask(starSparks_updateBallDash, 0xFFFA);
         break;
-    case 7:
+    case FIELDING_ABILITY_MAGICAL_CATCH:
         item = insertSceneTask(starSparks_updateMagicalCatch, 0xFFFA);
         break;
     }

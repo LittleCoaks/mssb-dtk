@@ -36,7 +36,7 @@
 #define HUGE_ANIM_ACTOR_TABLE_COUNT 7
 #define HUGE_ANIM_LIGHT_COUNT 4
 #define HUGE_ANIM_BANK_COUNT 16
-#define HUGE_ANIM_RUNNER_COUNT 4
+#define HUGE_ANIM_RUNNER_COUNT 4 // runner index 0 is the batter (slot ACTOR_SLOT_BATTER), 1 to 3 are the runners
 #define HUGE_ANIM_LOAD_SLOT_COUNT 3
 #define HUGE_ANIM_MODEL_SOURCE_COUNT 60
 

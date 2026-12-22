@@ -13,7 +13,7 @@
 #include "game/animation/anim_object.h"
 
 
-extern AnimSlot g_FielderAnimSlots[9];
+extern AnimSlot g_FielderAnimSlots[PLAYERS_PER_TEAM];
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 extern u8 fielderHiddenAtBat[];
 extern const f32 lbl_3_rodata_1030;
@@ -39,7 +39,7 @@ void animateDefence(void) {
         (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD || status != GAME_STATUS_PAUSED)) {
         int j;
 
-        for (j = 0; j < 9; j++) {
+        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
             model = ANIM_OBJ(j);
             if (model != 0) {
                 model->displayState = 0;
@@ -48,7 +48,7 @@ void animateDefence(void) {
         return;
     }
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         model = ANIM_OBJ(i);
         fielder = &g_Fielders[i];
         anim = &g_FielderAnimSlots[i];
@@ -62,7 +62,7 @@ void animateDefence(void) {
         }
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             E(u8, SECONDARY_GAME_MODE) mode = g_GameLogic.secondaryGameMode;
-            if (mode == SECONDARY_GAME_MODE_PRACTICE_BASERUNNING || g_Practice.practiceLevel == 4) {
+            if (mode == SECONDARY_GAME_MODE_PRACTICE_BASERUNNING || g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BATTING) {
                 continue;
             }
             if ((mode == SECONDARY_GAME_MODE_PRACTICE_PITCHING ||
@@ -179,7 +179,7 @@ f32 computeAdjustedFielderOrientation(int fielderIndex) {
 void hideAllFielderModels(void) {
     int i;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         AnimObject* model = ANIM_OBJ(i);
         if (model != 0) {
             model->displayState = 0;
