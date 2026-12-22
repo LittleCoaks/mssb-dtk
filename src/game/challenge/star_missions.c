@@ -191,6 +191,7 @@ BOOL decideScoutFlagMission(void) {
         }
     }
 
+// One if/else chain in place of the jumps repeats the outer checks and changes the code.
 chosen:
     switch (scout->scoutMissionID) {
     case SCOUT_MISSION_SAC_FLY:
@@ -222,6 +223,7 @@ chosen:
     return FALSE;
 }
 
+// Needed to match: without it decideScoutFlagMission inlines this function at every call.
 #pragma dont_inline on
 // .text:0x001659A0 size:0x384 mapped:0x807A4A34
 BOOL shouldScoutMissionBeEnabled(E(int, SCOUT_MISSION) mission) {
@@ -1688,6 +1690,7 @@ void starMissionsMinigamesSpecialAction(E(int, STAR_MISSION_MINIGAME_EVENT) miss
         break;
     }
 
+// Writing the result and returning at each jump changes the code.
 missionFound:
     if (found) {
         g_Challenge.characters[trackerIdx].inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
