@@ -1,20 +1,21 @@
 # main/main/file/disk_read  (.text 100.00%, 8/8 functions matched)
 
-Status: complete. DecompressDiskData matches with 8 inline `asm` instructions, approved by the project owner on 2026-12-21.
+Status: complete. DecompressDiskData matches with 7 inline `asm` instructions, approved by the project owner on 2026-12-21.
 
 The unit builds with `-common on` because the split owns gDataDecompressorValues as common `.bss` (docs/common_bss.md);
 `lbl_802E9F80`, the thread stack, is `static`.
 
 ## DecompressDiskData
 
-The committed form has 8 asm instructions and no pragma or fake code. Put back in C, each costs:
+The committed form has 7 asm instructions and no pragma or fake code. Keep the order of its locals: most other orders
+don't match. What each asm line is for:
 
 | asm | in C |
 |---|---|
-| `lis v` / `addi v` | `lis r3; addi r31, r3` (6 diff lines) |
-| `addi r27`, `subf start, r27`, `subf src, r27` | r30 holds the distance and only r30/r31 are saved (42). MWCC never gives a C value a register that asm writes by name, so the three go together. |
-| `mtctr` / `bdnz` | `addic.` / `bne` (4) |
-| `subf bytesLeft` | register numbers only (8); with `#pragma opt_lifetimes off` and `opt_propagation off` it can be C |
+| `lis v` / `addi v` | `lis r3; addi r31, r3` |
+| `mr r27, lookBack`, `subf src, r27` | r30 holds the distance and only r30/r31 are saved. The `mr` emits nothing: MWCC merges `lookBack` into r27, and naming r27 saves r27-r31. Without the `subf` reading r27 the `mr` is dropped. |
+| `mtctr` / `bdnz` | `addic.` / `bne` |
+| `subf bytesLeft` | register numbers only (8 diff lines); C with `#pragma global_optimizer off` |
 
 Evidence that the original had some asm:
 - The copy loop is an unguarded `bdnz` loop with a variable count. In mwcc-tools' gc2/src, rewriteunknownloopwithBDNZ
@@ -38,7 +39,10 @@ Not evidence, though it looks like it:
 - r28-r30 saved and unused: naming r27 in asm does it, and so can dead C values. 13 other matched functions save a
   register they don't use.
 
+- 8 asm instructions with `addi r27, r3, 1` in place of the C `lookBack` (commit 99b4dd31).
+
 dead ends:
+- Dropping the `(u8 *)` cast on BytesToRead without a pragma: about 13,000 tries, one register short.
 - Any asm-free form. The best is 10 diff lines (level 2 and the fake locals): the address pair and the loop.
 - `opt_unroll_factor_limit` and `register_coloring` are not pragmas GC 2.6 knows, so tests with them showed nothing.
 - Removing `volatile` from DataWriteBottom and DataWriteTop in the header lowers the score.

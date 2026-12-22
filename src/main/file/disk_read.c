@@ -87,11 +87,12 @@ void DecompressDiskData(void)
 {
     register DataVars *v;
     register s32 bytesLeft;
-    register u8 *dst;   // also the start of the output buffer in the bounds check
-    register u8 *start; // where the copy starts
-    register u8 *src;   // also the literal's address and the old BytesToRead
+    register u8 *dst; // also the start of the output buffer in the bounds check
+    register u8 *src; // also the literal's address and the old BytesToRead
     register u32 repetition;
+    register u32 lookBack; // how far back a copy starts, at least 1
     u32 byte;
+    u8 *start;  // where the copy starts
 
     asm {
         lis v, gDataDecompressorValues@ha
@@ -111,27 +112,27 @@ void DecompressDiskData(void)
         }
         else
         {
-            // a copy of earlier output: r27 = how far back it starts, at least 1
-            ReadBits(v->LookBackSize);
-            asm { addi r27, r3, 1 }
+            // a copy of earlier output
+            lookBack = ReadBits(v->LookBackSize) + 1;
             repetition = ReadBits(v->RepetitionSize) + LZSS_MINIMUM_REPETITION_SIZE;
             src = (u8 *)v->BytesToRead;
             asm { subf bytesLeft, repetition, src } // bytesLeft = src - repetition
             v->BytesToRead = bytesLeft;
-            start = v->DataWriteTop;
+            start = v->DataWriteTop - lookBack;
             dst = v->DataWriteBottom;
-            asm { subf start, r27, start } // start -= r27
             if (bytesLeft < 0 | start < dst)
             {
                 goto bad;
             }
             // byte by byte, so a copy can repeat its own output
-            asm { mtctr repetition }
+            asm {
+                mr r27, lookBack
+                mtctr repetition
+            }
             dst = v->DataWriteTop;
         loop:
-            asm { subf src, r27, dst } // src = dst - r27
-            *dst = *src;
-            dst++;
+            asm { subf src, r27, dst } // src = dst - lookBack
+            *dst++ = *src;
             asm { bdnz loop } // repeat `repetition` times
             v->DataWriteTop = dst;
         }
