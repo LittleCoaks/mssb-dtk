@@ -1348,7 +1348,7 @@ void challenge_onGameEnd(void) {
     int b = tracker->opponentCaptain;
 
     if (!g_d_GameSettings.exhibitionMatchInd) {
-        if (g_Scores.winnerCd <= 1) {
+        if (g_Scores.winnerCd <= WINNER_CD_SIDE_1) {
             if (g_Scores.winnerCd ^ (g_GameLogic.homeTeamInd == scoutState.humanTeam)) {
                 if ((tracker->stage >= 4 && b == CHALLENGE_CAPTAIN_BOWSER) ||
                     (tracker->stage >= 5 && (int)tracker->finalBowserMatch == 1 && a == CHALLENGE_CAPTAIN_BOWSER)) {
@@ -1426,15 +1426,21 @@ void endOfMatch(void) {
     }
 }
 
+// gameStatusStep values of GAME_STATUS_0xA
+typedef enum _LOAD_RUNNERS_THEN_PLAY_STEP {
+    LOAD_RUNNERS_THEN_PLAY_STEP_START = 0,             // clears the runners and releases their actors
+    LOAD_RUNNERS_THEN_PLAY_STEP_WAIT_FOR_ACTORS = 1,   // loads the runner actors, then starts the play
+} LOAD_RUNNERS_THEN_PLAY_STEP;
+
 // .text:0x0005CD24 size:0x90 mapped:0x8069BDB8
 void loadRunnersThenStartPlay(void) {
-    if (g_GameLogic.gameStatusStep == 0) {
+    if (g_GameLogic.gameStatusStep == LOAD_RUNNERS_THEN_PLAY_STEP_START) {
         g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
         running_initRunner();
         clearVsMatchupFlag();
         releaseRunnerActors();
         g_GameLogic.gameStatusStep++;
-    } else if (g_GameLogic.gameStatusStep == 1) {
+    } else if (g_GameLogic.gameStatusStep == LOAD_RUNNERS_THEN_PLAY_STEP_WAIT_FOR_ACTORS) {
         if (loadRunnerActors() != 0) {
             highLevelSimulationFlag[2] = 0;
             SetGameStatus(GAME_STATUS_DEFAULT);
@@ -1577,7 +1583,7 @@ void transitionToLiveBallWithoutContact(int isSteal) {
 void scoreAllActiveRunners(void) {
     int i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < NUM_BASES; i++) {
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD ||
             g_Runners[i].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY ||
             g_Runners[i].runnerStatus == RUNNER_STATUS_SCORED_DEAD_BALL) {
