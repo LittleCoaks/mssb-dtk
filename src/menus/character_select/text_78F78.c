@@ -594,7 +594,7 @@ void css_updateClearRosterAnim(MenuScene *scene, s32 channel) {
     s32 i;
 
     if (isStepClear(gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel])) {
-        if (gameSetUpStep.screen == 2) {
+        if (gameSetUpStep.screen == SET_UP_SCREEN_CHARACTER_SELECT) {
             for (i = 1; i < PLAYERS_PER_TEAM; i++) {
                 E(s8, FIELDING_POSITION) slot = *(s8 *)&cursorPositions.roster.positionSwapMapping[channel][i];
                 E(s8, CHAR_ID) character = cursorPositions.roster.rosterCharID[channel][slot];
@@ -621,7 +621,7 @@ void css_updateClearRosterAnim(MenuScene *scene, s32 channel) {
                 ready += isAnimationDone(scene, 0x34 + i + channel * PLAYERS_PER_TEAM, 0);
             }
         }
-        if ((gameSetUpStep.screen != 2 || chemistryStarsDone(scene, channel)) && ready == expected) {
+        if ((gameSetUpStep.screen != SET_UP_SCREEN_CHARACTER_SELECT || chemistryStarsDone(scene, channel)) && ready == expected) {
             makeCursorMovable(channel);
             gameSetUpStep.stepFlags[TEAM_PANEL_STEP_ROW][channel] = SET_UP_STEP_DONE;
             if (cssWork.randomFillAfterClear[channel]) {

@@ -275,7 +275,7 @@ void css_updateRosterClearAndZMenu(MenuScene *scene, s32 port) {
     s32 ready;
     s32 i;
 
-    if (gameSetUpStep.screen == 2 && cssWork.zMenuOpen[channel] == 0) {
+    if (gameSetUpStep.screen == SET_UP_SCREEN_CHARACTER_SELECT && cssWork.zMenuOpen[channel] == 0) {
         if (cssWork.onCharacterGrid[channel] == 0) {
             if (cssWork.lineupCursorPrev[channel] != cssWork.lineupCursor[channel]) {
                 css_showCharacterStats(scene, channel);
@@ -331,7 +331,7 @@ void css_updateRosterClearAndZMenu(MenuScene *scene, s32 port) {
         }
         cssWork.rosterClearAnimating[channel] = 1;
     }
-    if (gameSetUpStep.screen == 2 && cssWork.zMenuOpen[channel] == 0 && cssWork.variantChanged[channel] != 0) {
+    if (gameSetUpStep.screen == SET_UP_SCREEN_CHARACTER_SELECT && cssWork.zMenuOpen[channel] == 0 && cssWork.variantChanged[channel] != 0) {
         s32 position = cssWork.lineupCursor[channel];
 
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
