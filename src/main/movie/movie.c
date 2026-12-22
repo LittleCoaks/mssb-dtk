@@ -187,7 +187,8 @@ MovieColorTable lbl_801102C0 = {
 #undef CLAMP_16
 #undef CLAMP_FOUR
 
-u8 lbl_801112C0[32] = {
+/* A GX display list must be 32-byte aligned, which aligns the whole .data section. */
+u8 lbl_801112C0[32] ATTRIBUTE_ALIGN(32) = {
     GX_QUADS, 0, 4,
     0, 0, 0,
     1, 1, 0,
