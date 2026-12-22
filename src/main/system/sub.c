@@ -437,43 +437,45 @@ BOOL isCharacterUnlocked(int charID) {
     return TRUE;
 }
 
-int fn_80024C6C(fn_80024C6C_s* obj, int arg1) {
+// Which morph target of the hand model `arm` a fielder shows, or -1 to keep the animation's own.
+// `obj` is a character's model object: _252 charId, _254 its index (fielders are below 9), _25A fieldingArm.
+int fn_80024C6C(fn_80024C6C_s* obj, int arm) {
     if (!obj->_274) {
         return -1;
     }
     if (obj->_254 >= 9) {
         return -1;
     }
-    if (obj->_25A != arg1) {
+    if (obj->_25A != arm) {
         switch (obj->_252) {
-        case 38:
-        case 40:
-        case 41:
+        case CHAR_ID_PETEY:
+        case CHAR_ID_GOOMBA:
+        case CHAR_ID_PARAGOOMBA:
             return -1;
-        case 14:
-        case 16:
-        case 37:
-        case 44:
-        case 45:
-        case 46:
-        case 47:
+        case CHAR_ID_BOO:
+        case CHAR_ID_SHYGUY_RED:
+        case CHAR_ID_KINGBOO:
+        case CHAR_ID_SHYGUY_BLUE:
+        case CHAR_ID_SHYGUY_YELLOW:
+        case CHAR_ID_SHYGUY_GREEN:
+        case CHAR_ID_SHYGUY_BLACK:
             return 2;
         }
         return 2;
     }
     switch (obj->_252) {
-    case 18:
-    case 38:
-    case 40:
-    case 41:
+    case CHAR_ID_MONTY:
+    case CHAR_ID_PETEY:
+    case CHAR_ID_GOOMBA:
+    case CHAR_ID_PARAGOOMBA:
         return -1;
-    case 14:
-    case 16:
-    case 37:
-    case 44:
-    case 45:
-    case 46:
-    case 47:
+    case CHAR_ID_BOO:
+    case CHAR_ID_SHYGUY_RED:
+    case CHAR_ID_KINGBOO:
+    case CHAR_ID_SHYGUY_BLUE:
+    case CHAR_ID_SHYGUY_YELLOW:
+    case CHAR_ID_SHYGUY_GREEN:
+    case CHAR_ID_SHYGUY_BLACK:
         return 0;
     }
     return 1;
