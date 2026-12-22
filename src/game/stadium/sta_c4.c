@@ -785,7 +785,7 @@ void loadPeachGarden(void** files) {
                 stadiumObjectCollision.crowdAlt->fans[i * 3 + 2] = rand() % stadiumObjectCollision.crowdAlt->phaseRange;
             }
         }
-        fn_3_35E4((int)fanAnimationRelated);
+        fn_3_35E4((int)marioStadium_updateCrowdForCamera);
         wave = stadiumObjectCollision.crowdWave;
         wave->frames = g_UNK_StadiumDetails._00;
         wave->rowCount = 2;

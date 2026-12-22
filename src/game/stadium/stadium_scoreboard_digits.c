@@ -11,22 +11,22 @@
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
 
-void animateScoreBoardCheck(void* texture, int subTexture);
-void fn_3_16E328(void);
-void fn_3_16E2FC(void* texture, int subTexture);
+void scoreboardDigits_start(void* texture, int subTexture);
+void scoreboardDigits_stop(void);
+void scoreboardDigits_setTexture(void* texture, int subTexture);
 void scoreboardDigits_draw(void);
 void scoreboardDigits_updateValues(void);
-void animateScoreBoard(void);
-void fn_3_16DB6C(u8 digit);
+void scoreboardDigits_update(void);
+void scoreboardDigits_drawNumber(u8 digit);
 void scoreboardDigits_setupGX(void);
 
-f32 lbl_3_data_2A448[4][3] = {
+f32 scoreboardDigitCorners[4][3] = {
     {0.0f, 0.0f, 101.785f},
     {1.8f, 0.0f, 101.785f},
     {1.8f, 2.28f, 101.785f},
     {0.0f, 2.28f, 101.785f},
 };
-f32 lbl_3_data_2A478[4][2] = {
+f32 scoreboardDigitTexCoords[4][2] = {
     {0.0f, 0.0f},
     {0.09765625f, 0.0f},
     {0.09765625f, 1.0f},
@@ -35,58 +35,58 @@ f32 lbl_3_data_2A478[4][2] = {
 extern void fn_80033B58(void*, int, int, int);
 extern void addDrawCallback(int, void*);
 extern u8 drawBufferIndex;
-void* lbl_3_data_2A498[2][2] = {
+void* scoreboardDigitDraws[2][2] = {
     {0, (void*)scoreboardDigits_draw},
     {0, (void*)scoreboardDigits_draw},
 };
 
 static s32 scoreboardDigitValues[9];
-static u8 lbl_3_bss_D6EC;
-static s32 objOrTextureCount;
-static void* lbl_3_bss_D6E4;
+static u8 scoreboardDigitsStopped;
+static s32 scoreboardTextureIndex;
+static void* scoreboardTexture;
 static u8 lbl_3_bss_D6E0;
 
 // .text:0x0016E338 size:0x6C mapped:0x807AD3CC
-void animateScoreBoardCheck(void* texture, int subTexture) {
+void scoreboardDigits_start(void* texture, int subTexture) {
     if (texture != NULL && (int)*(u16*)texture - 1 >= subTexture) {
-        lbl_3_bss_D6E4 = texture;
-        objOrTextureCount = subTexture;
-        lbl_3_bss_D6EC = FALSE;
+        scoreboardTexture = texture;
+        scoreboardTextureIndex = subTexture;
+        scoreboardDigitsStopped = FALSE;
         memset(scoreboardDigitValues, 0, 0x18);
-        insertSceneTask(animateScoreBoard, 5);
+        insertSceneTask(scoreboardDigits_update, 5);
     }
 }
 
 // .text:0x0016E328 size:0x10 mapped:0x807AD3BC
-void fn_3_16E328(void) {
-    lbl_3_bss_D6EC = TRUE;
+void scoreboardDigits_stop(void) {
+    scoreboardDigitsStopped = TRUE;
 }
 
 // .text:0x0016E2FC size:0x2C mapped:0x807AD390
-void fn_3_16E2FC(void* texture, int subTexture) {
+void scoreboardDigits_setTexture(void* texture, int subTexture) {
     if (texture == NULL) {
         return;
     }
     if ((int)*(u16*)texture - 1 < subTexture) {
         return;
     }
-    lbl_3_bss_D6E4 = texture;
-    objOrTextureCount = subTexture;
+    scoreboardTexture = texture;
+    scoreboardTextureIndex = subTexture;
 }
 
 // .text:0x0016E1EC size:0x110 mapped:0x807AD280
-void animateScoreBoard(void) {
-    if (lbl_3_bss_D6EC | (hugeAnimStruct._3088 == FALSE) | (*(u32*)&lbl_3_bss_D6E4 == 0)) {
-        lbl_3_bss_D6E4 = NULL;
-        objOrTextureCount = -1;
-        lbl_3_bss_D6EC = FALSE;
+void scoreboardDigits_update(void) {
+    if (scoreboardDigitsStopped | (hugeAnimStruct._3088 == FALSE) | (*(u32*)&scoreboardTexture == 0)) {
+        scoreboardTexture = NULL;
+        scoreboardTextureIndex = -1;
+        scoreboardDigitsStopped = FALSE;
         removeCurrentDrawingItem();
     }
     if ((g_GameLogic.gameStatus != GAME_STATUS_HOMERUN_END) &
         (g_GameLogic.gameStatus != GAME_STATUS_HOMERUN_LAP)) {
         scoreboardDigits_updateValues();
     }
-    addDrawCallback(1, lbl_3_data_2A498[drawBufferIndex]);
+    addDrawCallback(1, scoreboardDigitDraws[drawBufferIndex]);
 }
 
 // .text:0x0016E1A0 size:0x4C mapped:0x807AD234
@@ -104,12 +104,12 @@ void scoreboardDigits_draw(void) {
     u32 i;
     scoreboardDigits_setupGX();
     for (i = 0; i < 6; i++) {
-        fn_3_16DB6C(i);
+        scoreboardDigits_drawNumber(i);
     }
 }
 
 // .text:0x0016DB6C size:0x458 mapped:0x807ACC00
-void fn_3_16DB6C(u8 digit) {
+void scoreboardDigits_drawNumber(u8 digit) {
     f32 x;
     f32 y;
     int value;
@@ -181,7 +181,7 @@ void scoreboardDigits_setupGX(void) {
     GXLoadPosMtxImm(getCameraByMode(returnsCurrentMode())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetProjection(getCameraByMode(returnsCurrentMode())->proj, GX_PERSPECTIVE);
-    fn_80033B58(lbl_3_bss_D6E4, objOrTextureCount, 0, 0);
+    fn_80033B58(scoreboardTexture, scoreboardTextureIndex, 0, 0);
 }
 
 // .text:0x0016D810 size:0x1A0 mapped:0x807AC8A4
@@ -192,9 +192,9 @@ void scoreboardDigits_drawDigit(int digit, f32 x, f32 y) {
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (i = 0; i < 4; i++) {
-        GXPosition3f32(x + lbl_3_data_2A448[i][0], y + lbl_3_data_2A448[i][1], lbl_3_data_2A448[i][2]);
+        GXPosition3f32(x + scoreboardDigitCorners[i][0], y + scoreboardDigitCorners[i][1], scoreboardDigitCorners[i][2]);
         GXColor1u32(*(u32*)&color);
-        GXTexCoord2f32(u + lbl_3_data_2A478[i][0], lbl_3_data_2A478[i][1]);
+        GXTexCoord2f32(u + scoreboardDigitTexCoords[i][0], scoreboardDigitTexCoords[i][1]);
     }
     GXEnd();
 }

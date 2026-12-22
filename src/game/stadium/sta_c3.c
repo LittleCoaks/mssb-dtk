@@ -49,7 +49,7 @@ typedef struct _YoshiObjControl {
     Control ctrl;
 } YoshiObjControl;
 
-// Names from the annotated Ghidra project, except PLANT_POP_UP: fn_3_E3914 sets it
+// Names from the annotated Ghidra project, except PLANT_POP_UP: parkPlant_checkForBall sets it
 // together with the pop-up animation and ParkPlantsPopUp moves it on to TRACKING.
 typedef enum _PLANT_STATE {
     PLANT_IDLE = 0,
@@ -144,7 +144,7 @@ static YoshiPlantPlacement parkPlantData[11] = {
     { { 0.0f, 0.0f, 0.0f }, 0.0f, 0, 0, 0, 0, 0.0f, 0.0f },
     { { 0.0f, 0.0f, 0.0f }, 0.0f, 0, 0, 0, 0, 0.0f, 0.0f },
 };
-static u8 enumObjTypeInFile_ARRAY_807ca604[0x14] = { 1, 3, 4, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0 };
+static u8 yoshiParkFileTypes[0x14] = { 1, 3, 4, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0 };
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
 extern u8 lbl_3_data_84B8[0x3C];
@@ -152,15 +152,15 @@ extern u8 lbl_3_data_84B8[0x3C];
 // MWCC lays these out in reverse declaration order, so they are declared from the
 // highest address (plantAnimationPointers, 0xAE18) down to lbl_3_bss_AE00.
 static u32 plantAnimationPointers[14];
-static u8 lbl_3_bss_AE14;
-static u8 lbl_3_bss_AE13;
-static u8 lbl_3_bss_AE12;
-static u8 lbl_3_bss_AE11;
+static u8 parkPlantCount;
+static u8 firstParkPlant;
+static u8 yoshiParkPropCount;
+static u8 firstYoshiParkProp;
 static u8 ambientActive;
 static s32 ambientTimerA;
 static s32 ambientTimerB;
 static s32 ambientEmitter;
-static u8 lbl_3_bss_AE01;
+static u8 meshBoundsInLocalSpace;
 static u8 lbl_3_bss_AE00;
 
 static inline void playPlantSound(s32 sound) {
@@ -209,10 +209,10 @@ void loadYoshiPark(void** files) {
     count = 0;
     done = FALSE;
     stadiumObjectCollision.preUpdateFunc = updateGameStatusFlag;
-    stadiumObjectCollision.updateFunc = fn_3_E1DB8;
+    stadiumObjectCollision.updateFunc = yoshiPark_updateAmbientSounds;
     ambientActive = FALSE;
     ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, 0x38);
-    processStadiumFileObjects(enumObjTypeInFile_ARRAY_807ca604, 0xE, (u8*)files, ids);
+    processStadiumFileObjects(yoshiParkFileTypes, 0xE, (u8*)files, ids);
 
     plantCount = 0;
     for (i = 0; i < 10; i++) {
@@ -261,7 +261,7 @@ void loadYoshiPark(void** files) {
     if (settings->GameModeSelected == GAME_TYPE_MINIGAMES) {
         stadiumObjectCollision.preUpdateFunc = NULL;
     } else {
-        lbl_3_bss_AE13 = 0;
+        firstParkPlant = 0;
         for (i = 0; i < 10; i++, count++) {
             const YoshiPlantPlacement* cur = &parkPlantData[i];
             int actorIndex = i;
@@ -280,7 +280,7 @@ void loadYoshiPark(void** files) {
             o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[actorIndex];
             o->triangles = files[ids[3]];
             o->callback = (void (*)(StadiumObject*))controlYoshiParkPlants;
-            o->func = (int (*)(int, int, void*))fn_3_E2118;
+            o->func = (int (*)(int, int, void*))parkPlant_ballHit;
             o->hasShadow = 1;
             o->_90b1 = o->hasShadow && o->triangles != NULL;
             o->shadowEnabled = 1;
@@ -288,23 +288,23 @@ void loadYoshiPark(void** files) {
             parkPlant_setIdleAnim(active);
             o->fadeByDepth = 0;
             o->alpha = 0xFF;
-            o->preDraw = (void (*)(StadiumObject*))fn_3_E22A4;
+            o->preDraw = (void (*)(StadiumObject*))parkPlant_setTexture;
             o->effect = NULL;
             o->animActive = 0;
             o->animIndex = -1;
             o->drawPass = 1;
             plantSlot = ++o;
-            lbl_3_bss_AE14++;
+            parkPlantCount++;
         }
     }
 
-    lbl_3_bss_AE11 = count;
+    firstYoshiParkProp = count;
     ((YoshiPlantObj*)plantSlot)->index = 0;
     ((YoshiPlantObj*)plantSlot)->_9D = 1;
     ((YoshiPlantObj*)plantSlot)->plantID = 0;
     o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[idleActorIndex];
     o->triangles = NULL;
-    o->callback = (void (*)(StadiumObject*))fn_3_E1FA8;
+    o->callback = (void (*)(StadiumObject*))yoshiPark_updatePropAnim;
     o->func = NULL;
     o->hasShadow = 1;
     o->_90b1 = 0;
@@ -318,7 +318,7 @@ void loadYoshiPark(void** files) {
     o->animIndex = -1;
     o->drawPass = 1;
     plantSlot = ++o;
-    lbl_3_bss_AE12++;
+    yoshiParkPropCount++;
     count++;
     stadiumObjectCollision.objectCount = count;
     if (stadiumObjectCollision.objectCount > count) {
@@ -431,7 +431,7 @@ TriangleGroup* yoshiPark_getHazardTriangles(int offset, Mtx m) {
 }
 
 // .text:0x000E4A38 size:0x1B0 mapped:0x80723ACC
-void fn_3_E4A38(Mtx m, StadiumMeshData* mesh) {
+void yoshiPark_calcMeshBounds(Mtx m, StadiumMeshData* mesh) {
     int count;
     StadiumVertexGroup* p = mesh->groups;
     Vec out;
@@ -456,7 +456,7 @@ void fn_3_E4A38(Mtx m, StadiumMeshData* mesh) {
         }
         p = (StadiumVertexGroup*)p->vertices;
         do {
-            if (lbl_3_bss_AE01 == 0) {
+            if (meshBoundsInLocalSpace == 0) {
                 PSMTXMultVec(m, (Vec*)p, &out);
             } else {
                 PSVECScale((Vec*)p, 1.0f, &out);
@@ -501,7 +501,7 @@ void parkPlant_reset(YoshiPlantObj* plant) {
 }
 
 // .text:0x000E4760 size:0x170 mapped:0x807237F4
-void fn_3_E4760(YoshiPlantObj* plant) {
+void parkPlant_resetWithStar(YoshiPlantObj* plant) {
     parkPlant_reset(plant);
     plant->_C9 = 0;
 }
@@ -578,7 +578,7 @@ void controlYoshiParkPlants(YoshiPlantObj* plant) {
         }
         switch (plant->state) {
         case PLANT_IDLE:
-            fn_3_E3914(plant);
+            parkPlant_checkForBall(plant);
             break;
         case PLANT_POP_UP:
             ParkPlantsPopUp(plant);
@@ -587,13 +587,13 @@ void controlYoshiParkPlants(YoshiPlantObj* plant) {
             updatePlantAimingOrCatch(plant);
             break;
         case PLANT_SPIT:
-            nadoRelated(plant);
+            parkPlant_updateSpit(plant);
             break;
         case PLANT_STAR:
-            yoshiParkPlantRelated(plant);
+            parkPlant_updateStarSpit(plant);
             break;
         case PLANT_SHRINK:
-            updateStadiumObjStateAndTransform(plant);
+            parkPlant_updateShrink(plant);
             break;
         }
     }
@@ -604,7 +604,7 @@ void controlYoshiParkPlants(YoshiPlantObj* plant) {
 }
 
 // .text:0x000E3914 size:0x274 mapped:0x807229A8
-void fn_3_E3914(YoshiPlantObj* plant) {
+void parkPlant_checkForBall(YoshiPlantObj* plant) {
     Vec head;
     Vec delta;
     u8 swing;
@@ -652,7 +652,7 @@ void ParkPlantsPopUp(YoshiPlantObj* plant) {
             return;
         }
     } else {
-        fn_3_E2034(plant);
+        parkPlant_faceBall(plant);
     }
     if (plant->stateFrame >= plant->stateDuration) {
         plant->state = PLANT_TRACKING;
@@ -664,7 +664,7 @@ void updatePlantAimingOrCatch(YoshiPlantObj* plant) {
     if (updatePlantCatchState(plant)) {
         tryPlantCatchAndBeginSpitAim(plant);
     } else {
-        fn_3_E2034(plant);
+        parkPlant_faceBall(plant);
     }
 }
 
@@ -722,7 +722,7 @@ E(u8, BOOL) tryPlantCatchAndBeginSpitAim(YoshiPlantObj* plant) {
 }
 
 // .text:0x000E3044 size:0x240 mapped:0x807220D8
-void nadoRelated(YoshiPlantObj* plant) {
+void parkPlant_updateSpit(YoshiPlantObj* plant) {
     f32 speed = plant->actor->animSpeed;
     f32 ang;
     f32 x;
@@ -749,7 +749,7 @@ void nadoRelated(YoshiPlantObj* plant) {
 }
 
 // .text:0x000E2F4C size:0xF8 mapped:0x80721FE0
-void yoshiParkPlantRelated(YoshiPlantObj* plant) {
+void parkPlant_updateStarSpit(YoshiPlantObj* plant) {
     f32 speed = plant->actor->animSpeed;
     f32 ang;
     f32 x;
@@ -763,7 +763,7 @@ void yoshiParkPlantRelated(YoshiPlantObj* plant) {
 }
 
 // .text:0x000E2E78 size:0xD4 mapped:0x80721F0C
-void updateStadiumObjStateAndTransform(YoshiPlantObj* plant) {
+void parkPlant_updateShrink(YoshiPlantObj* plant) {
     if (plant->stateFrame == 0) {
         plant->plantType = 0;
         plant->state = PLANT_IDLE;
@@ -794,13 +794,13 @@ E(u8, BOOL) updatePlantCatchState(YoshiPlantObj* plant) {
     }
     PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, (Vec*)&g_Ball.pastCoordinates[0], &delta);
     if (0.0f != PSVECMag(&delta)) {
-        return fn_3_E29B4(plant);
+        return parkPlant_snapAtMovingBall(plant);
     }
-    return fn_3_E28DC(plant);
+    return parkPlant_snapAtStillBall(plant);
 }
 
 // .text:0x000E29B4 size:0x1BC mapped:0x80721A48
-E(u8, BOOL) fn_3_E29B4(YoshiPlantObj* plant) {
+E(u8, BOOL) parkPlant_snapAtMovingBall(YoshiPlantObj* plant) {
     Vec pos = plant->pos;
     Vec diff;
     ACTActor* actor;
@@ -828,7 +828,7 @@ E(u8, BOOL) fn_3_E29B4(YoshiPlantObj* plant) {
 }
 
 // .text:0x000E28DC size:0xD8 mapped:0x80721970
-E(u8, BOOL) fn_3_E28DC(YoshiPlantObj* plant) {
+E(u8, BOOL) parkPlant_snapAtStillBall(YoshiPlantObj* plant) {
     Vec pos = plant->pos;
     Vec diff;
 
@@ -944,7 +944,7 @@ void checkPlantFielderKnockout(YoshiPlantObj* plant) {
 }
 
 // .text:0x000E22A4 size:0x80 mapped:0x80721338
-void fn_3_E22A4(YoshiPlantObj* plant) {
+void parkPlant_setTexture(YoshiPlantObj* plant) {
     YoshiMaterialFlags* mat =
         ((YoshiModelRoot*)((StadiumModel*)plant->actor)->root)->next->next->next->next->next;
     u8 frame;
@@ -963,7 +963,7 @@ void fn_3_E22A4(YoshiPlantObj* plant) {
 }
 
 // .text:0x000E2118 size:0x18C mapped:0x807211AC
-void fn_3_E2118(int idx) {
+void parkPlant_ballHit(int idx) {
     YoshiPlantObj* plant = (YoshiPlantObj*)&stadiumObjectCollision.objects[idx];
 
     if (plant->state == PLANT_IDLE || plant->state == PLANT_SHRINK) {
@@ -984,7 +984,7 @@ void fn_3_E2118(int idx) {
 }
 
 // .text:0x000E2034 size:0xE4 mapped:0x807210C8
-void fn_3_E2034(YoshiPlantObj* plant) {
+void parkPlant_faceBall(YoshiPlantObj* plant) {
     Vec toBall;
     Vec fwd = { 0.0f, 0.0f, -1.0f };
     f32 ang;
@@ -1002,7 +1002,7 @@ void fn_3_E2034(YoshiPlantObj* plant) {
 }
 
 // .text:0x000E1FA8 size:0x8C mapped:0x8072103C
-void fn_3_E1FA8(StadiumObject* obj) {
+void yoshiPark_updatePropAnim(StadiumObject* obj) {
     ACTActor* act = ((YoshiPlantObj*)obj)->actor;
     void* actor = act->actor;
 
@@ -1016,7 +1016,7 @@ void fn_3_E1FA8(StadiumObject* obj) {
 }
 
 // .text:0x000E1DB8 size:0x1F0 mapped:0x80720E4C
-void fn_3_E1DB8(void) {
+void yoshiPark_updateAmbientSounds(void) {
     if (g_GameLogic.gameStatus == GAME_STATUS_MINIGAME_READY) {
         return;
     }
@@ -1049,12 +1049,12 @@ void fn_3_E1DB8(void) {
 }
 
 // .text:0x000E1D00 size:0xB8
-void drawParkPlants(void) {
+void drawParkPlantShadows(void) {
     StadiumObject *obj;
     int i;
 
     setShadowModelCallback(fn_3_B8184);
-    updateFunctionPtr(parkPlantsTevSetup);
+    updateFunctionPtr(parkPlantShadowTevSetup);
     for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
         if (parkPlantData[i].usedFlag == 2) {
             break;
@@ -1070,7 +1070,7 @@ void drawParkPlants(void) {
 }
 
 // .text:0x000E1C60 size:0xA0
-void parkPlantsTevSetup(void) {
+void parkPlantShadowTevSetup(void) {
     GXSetNumTevStages(1);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_A2, GX_CC_RASC);

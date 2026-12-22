@@ -113,7 +113,7 @@ scene_effects declared `extern SceneFx g_SceneEffects;`, but its split owns the 
 seen: game/game/animation/scene_effects, game/game/stadium/stadium_draw
 
 ### `objdiff marks loads and stores whose text matches → the target lacks a symbol at that address; report.json and sha1 are unaffected`
-dtk tags each base-register access (`0x10(r30)`) to a known symbol with an R_PPC_NONE relocation naming it. A byte with no symbols.txt entry gets no tag in the target, while our object names its static, so objdiff's function view marks the row although the instruction is the same. loadWarioPalace had four such rows for lbl_3_bss_A028 and A029; report.json scored it 100, and the flip linked with all four hashes passing. Adding the symbols with `scope:local` clears the rows.
+dtk tags each base-register access (`0x10(r30)`) to a known symbol with an R_PPC_NONE relocation naming it. A byte with no symbols.txt entry gets no tag in the target, while our object names its static, so objdiff's function view marks the row although the instruction is the same. loadWarioPalace had four such rows for palaceFirstNadoRing and A029; report.json scored it 100, and the flip linked with all four hashes passing. Adding the symbols with `scope:local` clears the rows.
 seen: game/game/stadium/sta_c2
 
 ### `a function is inlined into one that comes before it in .text → the file was probably built with -inline deferred`

@@ -51,7 +51,7 @@ void stadiumStarAwarded(f32 x, f32 y, f32 z) {
 }
 
 // .text:0x000CB7D4 size:0x14 mapped:0x8070A868
-void fn_3_CB7D4(void) {
+void stadiumStar_stop(void) {
     g_SceneEffects.starFrames = 0;
 }
 

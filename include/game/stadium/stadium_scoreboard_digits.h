@@ -5,6 +5,6 @@
 
 void scoreboardDigits_drawDigit(int digit, f32 x, f32 y);
 void scoreboardDigits_setupGX(void);
-void fn_3_16DB6C(u8 digit);
+void scoreboardDigits_drawNumber(u8 digit);
 
 #endif // !__GAME_STADIUM_STADIUM_SCOREBOARD_DIGITS_H_
