@@ -71,6 +71,12 @@ static u16 numberGlyphs[16];
 static u16 numberSeparator;
 static u16 numberMinus;
 static u16 numberSpace;
+// Steps of menuPreview_loadCharacterTask.
+typedef enum MenuPreviewLoadStep {
+    PREVIEW_LOAD_SETUP = 0,
+    PREVIEW_LOAD_CHARACTER = 1,
+} MenuPreviewLoadStep;
+
 static u8 previewLoadState;
 static f32 stickMoveFacing;
 static f32 previewFacing;
@@ -962,7 +968,7 @@ void menuPreview_loadCharacterTask(void) {
     E(u8, CHAR_ID) character = challengeState->captainCharID;
 
     switch (previewLoadState) {
-    case 0:
+    case PREVIEW_LOAD_SETUP:
         menuWork->memoryLow = g_MemoryStack[1];
         menuWork->memoryHigh = g_MemoryStack[2];
 
@@ -970,13 +976,13 @@ void menuPreview_loadCharacterTask(void) {
         menuCamera_snapToPreset();
         initMenuPreviewSlots();
         hugeAnimStruct.loadState = 0;
-        previewLoadState = 1;
+        previewLoadState = PREVIEW_LOAD_CHARACTER;
         break;
-    case 1:
+    case PREVIEW_LOAD_CHARACTER:
         if (loadPoolCharacter(character, task->arg) != 0) {
             menuWork->previewSlot = task->arg;
             menuPreview_resetTransform();
-            previewLoadState = 0;
+            previewLoadState = PREVIEW_LOAD_SETUP;
             hugeAnimStruct.loadState = 0;
             currentDrawingItem->currentDrawingItem->state = 1;
             removeCurrentDrawingItem();
