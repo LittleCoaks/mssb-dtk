@@ -21,6 +21,14 @@ These rules describe what the repo already does. Where existing names break them
 - **File descriptor tables** follow [file_descriptor_tables.md](file_descriptor_tables.md): `PascalCaseFiles` for a table, `...FileDescriptor` for one descriptor.
 - **Split a mixed symbol before naming it.** If one `lbl_` covers a table plus pointers, or two structs, split it in `symbols.txt` first (as `challenge_map_models.c`'s `recordsCharacterToCharID_menus` was). A whole-symbol name over mixed data misleads.
 
+## Struct fields, enums and locals
+
+- **Fields: `lowerCamelCase`**, named for the value they hold: `framesUntilThrow`, `isBunting`. Use the style the struct already has. Give the unit where it isn't obvious (`...Frames`, `...Angle`), and start a flag with `is`, `has`, `can` or a past participle (`swingStarted`).
+- **An unknown field keeps its offset:** `_96`. Padding that nothing reads is `_pad96`. A field that is set but never read, or read but never set, can say so in its name when that is certain (`unused_checkSwingInd`), with a comment.
+- **A field belongs to the struct's owner.** Name it in the shared header once, not through a private copy of the struct or a macro.
+- **Enums: `UPPER_SNAKE_CASE` constants with a shared prefix** (`HIT_TYPE_STAR_PITCH`). Replace raw numbers with a constant only where the meaning of every value used is known. Leave an unknown value as `HIT_TYPE_07`. Check that the enum's size doesn't change the code.
+- **Locals and parameters** get plain names when a function is cleaned up. Leave decompiler names (`temp_r3`, `var_f1`) only where the meaning is unknown.
+
 ## Source files
 
 - **`snake_case.c`**, named for what the file does: `stadium_select.c`, `team_management_screens.c`, `captain_model_load.c`.
@@ -31,7 +39,7 @@ These rules describe what the repo already does. Where existing names break them
 
 ## Weak names
 
-Some existing names hedge: `stadiumScreenAnimations_maybe`, `stadiumRandomRelated`, `cssCheckSomethingAboutCharacters`. A name containing `maybe`, `Related`, `Something`, `unk` or `probably` counts as weak. Replace a weak name when you have high-confidence evidence for a better one, and list the change separately in your report so a reviewer sees it. Correct a name that isn't weak only on evidence that contradicts it.
+Some existing names hedge: `stadiumScreenAnimations_maybe`, `stadiumRandomRelated`, `cssCheckSomethingAboutCharacters`. A name containing `maybe`, `Related`, `Something`, `unk` or `probably` counts as weak. Replace a weak name when you have high-confidence evidence for a better one, and list the change separately in your report so a reviewer sees it. Correct a name that isn't weak only on evidence that contradicts it. A name that is right but so vague that it doesn't say what the code does (`batterAIRNGValueSetting`) counts as weak too.
 
 Don't add new weak names. If you can't name it plainly, leave the placeholder or use a generic descriptive name.
 

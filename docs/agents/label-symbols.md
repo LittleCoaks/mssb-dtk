@@ -19,6 +19,8 @@ Placeholders are `fn_80008E00`, `fn_3_1CE90`, `lbl_800E6600`, `lbl_3_data_1594`,
 - **Symbols don't need 100%.** A name describes what the function or data does, which doesn't change as its source gets closer to a match, and every rename is checked to change no score. The evidence bar below is what decides.
 - **Files don't need 100%.** A file can be renamed or moved before it matches when the evidence for its purpose is clear (at least `med` confidence, below), because the name describes the whole file, not code that may still change. Its match checkpoint moves with it.
 
+Start from the list. `python tools/placeholders.py <folder or file>` prints each placeholder with the functions that write, read and call it, and Ghidra's name. `--fields` does the same for `_XX` struct fields.
+
 ## Evidence
 
 Collect from more than one source. Strongest first:
@@ -39,6 +41,8 @@ For a **file**, the evidence is the same, taken over the whole file: the names o
 - **Medium**: one source, or only consistent with the file's theme. Propose it with what's uncertain. Apply only in a batch run whose plan a person approved.
 - **Low**: leave the placeholder and say what evidence is missing.
 
+Fields, enum constants and data need the same confidence as functions. The function that reads a value usually settles what it means better than the one that writes it.
+
 For files, use the `file_map.md` tags: `high` and `med` files get a real name; an `inferred` file gets a generic descriptive name or keeps its placeholder (see naming.md).
 
 ## Batch runs
@@ -53,7 +57,7 @@ For a subsystem or module, don't rename as you go.
 ## Applying
 
 1. **Before any change**, build and save a report: `ninja all_source progress build/GYQE01/report.json`, then copy `build/GYQE01/report.json` to `build/.match_grind/naming/before.json`.
-2. **Symbols:** make the name a legal C identifier (`ghidra_rename.sanitize`). Check it isn't already used in any `config/*/symbols.txt`, `src/` or `include/` (`ghidra_rename.build_plan` does this); pick another name rather than collide. Change `config/*/symbols.txt` and every use in `src/` and `include/` together. Renaming only one side creates a mismatch.
+2. **Symbols:** make the name a legal C identifier (`ghidra_rename.sanitize`). Check it isn't already used in any `config/*/symbols.txt`, `src/` or `include/` (`ghidra_rename.build_plan` does this); pick another name rather than collide. Change `config/*/symbols.txt` and every use in `src/` and `include/` together. Renaming only one side creates a mismatch. `python tools/rename_symbols.py names.txt` does both from a list of `old new` lines and stops if a name is taken.
 3. **Files:** a file rename or move also changes the objdiff unit name. Update all of these together:
    - the `Object(...)` path in `configure.py`;
    - the file's entry in `config/GYQE01/**/splits.txt`;
