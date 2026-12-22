@@ -538,91 +538,89 @@ void pauseControlsMenu_update(void) {
 
     u8 state;
 
-    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || (state = pauseControl.state) == 6) {
-        goto remove;
-    }
-    if (pauseControl.state == 4) {
-        REC(scene, 0)->playMode = UI_PLAY_BACKWARD;
-        REC(scene, 2)->playMode = UI_PLAY_BACKWARD;
-        menuNumber[0x26] = 1;
-        scene->counter = 9;
-    }
-    if (scene->counter == 9) {
-        return;
-    }
-    if (pauseControl.controlOptionRow[pauseControl.port] == 0) {
-        REC(scene, 1)->playMode = UI_PLAY_FORWARD;
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && (state = pauseControl.state) != 6) {
+        if (pauseControl.state == 4) {
+            REC(scene, 0)->playMode = UI_PLAY_BACKWARD;
+            REC(scene, 2)->playMode = UI_PLAY_BACKWARD;
+            menuNumber[0x26] = 1;
+            scene->counter = 9;
+        }
+        if (scene->counter == 9) {
+            return;
+        }
+        if (pauseControl.controlOptionRow[pauseControl.port] == 0) {
+            REC(scene, 1)->playMode = UI_PLAY_FORWARD;
+        } else {
+            if ((REC(scene, 1)->frame >> 16) > 10) {
+                REC(scene, 1)->frame = 0xA0000;
+            }
+            REC(scene, 1)->playMode = UI_PLAY_BACKWARD;
+        }
+        for (i = 0; i < 2; i++) {
+            for (j = 0; j < 4; j++) {
+                row = j + 0x1D;
+                if (i == 0) {
+                    row = j + 5;
+                }
+                if (pauseControl.controlOptionRow[i] == j + 1) {
+                    REC(scene, row)->playMode = UI_PLAY_FORWARD;
+                } else {
+                    if ((REC(scene, row)->frame >> 16) > 10) {
+                        REC(scene, row)->frame = 0xA0000;
+                    }
+                    REC(scene, row)->playMode = UI_PLAY_BACKWARD;
+                }
+                c = j + 0x21;
+                if (i == 0) {
+                    c = j + 9;
+                }
+                if (j == 0) {
+                    on = inningSetting.controlOptions[g_GameLogic.teams[i]].easyBatting;
+                } else if (j == 1) {
+                    on = inningSetting.controlOptions[g_GameLogic.teams[i]].autoFielding;
+                } else if (j == 2) {
+                    on = inningSetting.controlOptions[g_GameLogic.teams[i]].autoRunning;
+                } else {
+                    on = inningSetting.controlOptions[g_GameLogic.teams[i]].dropSpot ^ 1;
+                }
+                if (on) {
+                    REC(scene, c)->playMode = UI_PLAY_FORWARD;
+                } else {
+                    REC(scene, c)->playMode = UI_PLAY_BACKWARD;
+                }
+                if (i == 0) {
+                    if (on) {
+                        a = j + 0x11;
+                        c = j + 0x15;
+                    } else {
+                        a = j + 0x15;
+                        c = j + 0x11;
+                    }
+                    b = j + 0xD;
+                } else {
+                    if (on) {
+                        a = j + 0x29;
+                        c = j + 0x2D;
+                    } else {
+                        a = j + 0x2D;
+                        c = j + 0x29;
+                    }
+                    b = j + 0x25;
+                }
+                if (pauseControl.controlOptionRow[i] == j + 1) {
+                    REC(scene, a)->flags |= UI_FLAG_VISIBLE;
+                    REC(scene, b)->playMode = UI_PLAY_FORWARD;
+                } else {
+                    REC(scene, a)->flags &= ~UI_FLAG_VISIBLE;
+                    REC(scene, b)->playMode = UI_PLAY_BACKWARD;
+                }
+                REC(scene, c)->flags &= ~UI_FLAG_VISIBLE;
+            }
+        }
     } else {
-        if ((REC(scene, 1)->frame >> 16) > 10) {
-            REC(scene, 1)->frame = 0xA0000;
-        }
-        REC(scene, 1)->playMode = UI_PLAY_BACKWARD;
+        removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
+        removeCurrentDrawingItem();
     }
-    for (i = 0; i < 2; i++) {
-        for (j = 0; j < 4; j++) {
-            row = j + 0x1D;
-            if (i == 0) {
-                row = j + 5;
-            }
-            if (pauseControl.controlOptionRow[i] == j + 1) {
-                REC(scene, row)->playMode = UI_PLAY_FORWARD;
-            } else {
-                if ((REC(scene, row)->frame >> 16) > 10) {
-                    REC(scene, row)->frame = 0xA0000;
-                }
-                REC(scene, row)->playMode = UI_PLAY_BACKWARD;
-            }
-            c = j + 0x21;
-            if (i == 0) {
-                c = j + 9;
-            }
-            if (j == 0) {
-                on = inningSetting.controlOptions[g_GameLogic.teams[i]].easyBatting;
-            } else if (j == 1) {
-                on = inningSetting.controlOptions[g_GameLogic.teams[i]].autoFielding;
-            } else if (j == 2) {
-                on = inningSetting.controlOptions[g_GameLogic.teams[i]].autoRunning;
-            } else {
-                on = inningSetting.controlOptions[g_GameLogic.teams[i]].dropSpot ^ 1;
-            }
-            if (on) {
-                REC(scene, c)->playMode = UI_PLAY_FORWARD;
-            } else {
-                REC(scene, c)->playMode = UI_PLAY_BACKWARD;
-            }
-            if (i == 0) {
-                if (on) {
-                    a = j + 0x11;
-                    c = j + 0x15;
-                } else {
-                    a = j + 0x15;
-                    c = j + 0x11;
-                }
-                b = j + 0xD;
-            } else {
-                if (on) {
-                    a = j + 0x29;
-                    c = j + 0x2D;
-                } else {
-                    a = j + 0x2D;
-                    c = j + 0x29;
-                }
-                b = j + 0x25;
-            }
-            if (pauseControl.controlOptionRow[i] == j + 1) {
-                REC(scene, a)->flags |= UI_FLAG_VISIBLE;
-                REC(scene, b)->playMode = UI_PLAY_FORWARD;
-            } else {
-                REC(scene, a)->flags &= ~UI_FLAG_VISIBLE;
-                REC(scene, b)->playMode = UI_PLAY_BACKWARD;
-            }
-            REC(scene, c)->flags &= ~UI_FLAG_VISIBLE;
-        }
-    }
-    return;
-remove:
-    removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
-    removeCurrentDrawingItem();
 }
 
 // .text:0x00097800 size:0xDC mapped:0x806D6894

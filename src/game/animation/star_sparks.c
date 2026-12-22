@@ -192,8 +192,8 @@ void starSparks_updateSuperCatch(void) {
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
     } else {
-        s16 state = item->obj->animId;
-        if ((state >= 8 && state <= 0xE) || (state >= 0x11 && state <= 0x1B)) {
+        s16 animId = item->obj->animId;
+        if ((animId >= CHARACTER_ANIM_TRACK_FLY_BALL_FORWARD && animId <= CHARACTER_ANIM_RUNNING_CATCH_SIDE_B) || (animId >= CHARACTER_ANIM_CATCH_CENTRE_HIGH && animId <= CHARACTER_ANIM_SLIDING_CATCH)) {
             ParticleSpawnParams p;
             Vec offset = { 0.0f, 0.0f, 0.0f };
             Vec v;
@@ -247,8 +247,8 @@ void starSparks_updateTongueCatch(void) {
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
     } else {
-        s16 state = item->obj->animId;
-        if (state == 0x1B || state == 0x1A) {
+        s16 animId = item->obj->animId;
+        if (animId == CHARACTER_ANIM_SLIDING_CATCH || animId == CHARACTER_ANIM_SLIDING_CATCH_THROW) {
             if (g_Ball.ballState == BALL_STATE_HIT) {
                 ParticleSpawnParams p;
                 Mtx mtx;
@@ -334,7 +334,7 @@ void starSparks_spawnBodyCheckRing(void) {
 // .text:0x00166FCC size:0x1AC mapped:0x807A6060
 void starSparks_updateSuperJump(void) {
     MagiDrawItem* item = (MagiDrawItem*)currentDrawingItem;
-    s16 state;
+    s16 animId;
     s8 node;
 
     if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
@@ -342,8 +342,8 @@ void starSparks_updateSuperJump(void) {
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
     } else {
-        state = item->obj->animId;
-        if (state == 0x26 || state == 0x27) {
+        animId = item->obj->animId;
+        if (animId == CHARACTER_ANIM_JUMP || animId == CHARACTER_ANIM_CLAMBER) {
             node = starSparkBodyParts[(u32)rand() % 23];
             starSparks_spawnAtBone(item->obj, node);
         } else {
@@ -355,7 +355,7 @@ void starSparks_updateSuperJump(void) {
 // .text:0x00166E04 size:0x1C8 mapped:0x807A5E98
 void starSparks_updateBallDash(void) {
     MagiDrawItem* item = (MagiDrawItem*)currentDrawingItem;
-    s16 state;
+    s16 animId;
     s8 node;
 
     if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
@@ -363,8 +363,8 @@ void starSparks_updateBallDash(void) {
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
     } else {
-        state = item->obj->animId;
-        if (state == 0x22 || (g_Ball.ballState == BALL_STATE_HELD && (state == 5 || state == 7))) {
+        animId = item->obj->animId;
+        if (animId == CHARACTER_ANIM_RUN_WITH_BALL || (g_Ball.ballState == BALL_STATE_HELD && (animId == CHARACTER_ANIM_RUN || animId == CHARACTER_ANIM_MOVE_SLOWLY))) {
             node = starSparkBodyParts[(u32)rand() % 23];
             starSparks_spawnAtBone(item->obj, node);
         } else {
@@ -376,7 +376,7 @@ void starSparks_updateBallDash(void) {
 // .text:0x00166D40 size:0xC4 mapped:0x807A5DD4
 void starSparks_updateMagicalCatch(void) {
     MagiDrawItem* item = (MagiDrawItem*)currentDrawingItem;
-    s16 state;
+    s16 animId;
     s8 node;
 
     if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
@@ -384,8 +384,8 @@ void starSparks_updateMagicalCatch(void) {
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
     } else {
-        state = item->obj->animId;
-        if ((state == 0x1B || state == 0x1A) && g_Ball.ballState == BALL_STATE_HIT) {
+        animId = item->obj->animId;
+        if ((animId == CHARACTER_ANIM_SLIDING_CATCH || animId == CHARACTER_ANIM_SLIDING_CATCH_THROW) && g_Ball.ballState == BALL_STATE_HIT) {
             starSparks_spawnAtBall();
             item->started = TRUE;
         } else if (item->started != FALSE) {
