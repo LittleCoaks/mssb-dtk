@@ -261,7 +261,7 @@ void captainSelect_handleInputs(int port) {
         goto commonTail;
     }
 
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && lbl_803CBBC4[3] == 1) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] == 1) {
         input.processedInput = 0;
         input.newInput = 0;
         input.currentHeldInput = 0;
@@ -390,7 +390,7 @@ commonTail:
         if (input.processedInput & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
             captainSelect_loadChallengeCaptainRoster();
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_CURSOR_MOVE);
-            lbl_803CBBC4[0] = CHALLENGE_CAPTAIN_CHANGE;
+            lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX] = CHALLENGE_CAPTAIN_CHANGE;
         }
         return;
     }
@@ -448,7 +448,7 @@ void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16
                 }
                 menuCursors[MENU_CURSOR_CAPTAIN] = val;
                 captainSelect_loadChallengeCaptainRoster();
-                lbl_803CBBC4[0] = CHALLENGE_CAPTAIN_CHANGE;
+                lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX] = CHALLENGE_CAPTAIN_CHANGE;
             }
             g_TeamManagement.capSS_isRandomizingCursor[gameSetUpStep.portCaptainSlot[port]] = FALSE;
         }
@@ -668,7 +668,7 @@ void captainSelect_BPress(u8 port) {
             captainSelect_setModelVisible(i, 0);
         }
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-            lbl_803CBBC4[0] = CHALLENGE_CAPTAIN_HIDE;
+            lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX] = CHALLENGE_CAPTAIN_HIDE;
         } else {
             if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
                 updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_EXIT);

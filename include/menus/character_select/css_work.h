@@ -205,4 +205,22 @@ typedef enum CHALLENGE_SELECT_STATE {
     CHALLENGE_DIFFICULTY_SLIDE_OUT = 0x61,
 } CHALLENGE_SELECT_STATE;
 
+/* Byte indexes of lbl_803CBBC4, which runs those two screens' animations. */
+enum {
+    CHALLENGE_SELECT_STATE_INDEX = 0, // CHALLENGE_SELECT_STATE
+    CHALLENGE_SELECT_PREV_CURSOR = 1,
+    CHALLENGE_SELECT_ANIM_STARTED = 2,
+    CHALLENGE_SELECT_ANIM_PLAYING = 3,
+    CHALLENGE_SELECT_REMOVE = 4,   // request: remove the scene
+    CHALLENGE_SELECT_REMOVED = 5,  // the scene has been removed
+};
+
+/* Byte indexes of lbl_803CBCD8. */
+enum {
+    STADIUM_SELECT_ROULETTE = 0,       // the random stadium pick is running
+    STADIUM_SELECT_ROULETTE_MOVES = 1, // cursor moves left in it
+    STADIUM_SELECT_REMOVE_SCENE = 4,   // request
+    STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY = 5, // request, captain_select_overlay.c
+};
+
 #endif // !__MENUS_CHARACTER_SELECT_CSS_WORK_H_

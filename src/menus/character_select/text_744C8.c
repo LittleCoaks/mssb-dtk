@@ -26,7 +26,7 @@
 
 extern GameSetUpStep gameSetUpStep;
 extern MenuCursors menuCursors;
-extern u8 lbl_8037169C[];
+extern SceneChangeState lbl_8037169C;
 extern CssWork cssWork;
 extern Text00110Ctl *menuControlVariables;
 extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
@@ -816,7 +816,7 @@ void mainMenu_startOpenAnim(MenuScene *scene) {
                 CHANNEL_RECORD(scene, i, 3)->flags &= ~UI_FLAG_VISIBLE;
             }
         }
-        if (lbl_8037169C[0x10] != SCENE_TRANSITION_NONE) {
+        if (lbl_8037169C.state != SCENE_TRANSITION_NONE) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
         }
         SCENE_RECORD(scene, 0x20)->frame = 0;

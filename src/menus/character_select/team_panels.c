@@ -631,6 +631,7 @@ static inline void updateChallengeCaptainIcons(MenuScene *scene, const int *curs
     animateChallengeCaptainStars(scene, currentStar, previousStar);
 }
 
+/* Kept out of line: its caller would otherwise inline it. */
 #pragma dont_inline on
 void captainSelect_startCursorMoveAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {

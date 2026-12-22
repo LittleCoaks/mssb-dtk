@@ -3803,6 +3803,7 @@ s32 css_challengeLineupPositionsValid(void) {
 }
 
 // .text:0x0000323C size:0x180 mapped:0x806422D0
+/* Kept out of line: its caller would otherwise inline it. */
 #pragma dont_inline on
 void css_updateExitMenu(void) {
     switch (cssExitMenuStep[0]) {

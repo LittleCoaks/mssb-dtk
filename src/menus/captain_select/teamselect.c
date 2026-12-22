@@ -163,7 +163,7 @@ void captainSelectScreen_manager(void) {
                 break;
             }
             captainLoadFlags.leaving = TRUE;
-            lbl_803CBCD8[5] = 1;
+            lbl_803CBCD8[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY] = 1;
             Static_Stats_Tables._48AF[2] = 1;
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
@@ -289,7 +289,7 @@ void captainSelectScreen_manager(void) {
             if (cardCheck[0x47] != 0) {
                 menuNumber.removeNow = 1;
             }
-            lbl_803CBCD8[5] = 1;
+            lbl_803CBCD8[STADIUM_SELECT_REMOVE_CAPTAIN_OVERLAY] = 1;
             Static_Stats_Tables._48AF[2] = 1;
             setMemoryStackLo(Static_Stats_Tables._46E8[0]);
             changeScreenVariables(MENU_SCREEN_STADIUM_SELECT);
@@ -503,7 +503,7 @@ void captainSelect_initState(void) {
             css_startScreenTasks();
             insertSceneTask(captainSelect_initOverlay, 0x3000);
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_LOAD);
-            lbl_803CBBC4[0] = CHALLENGE_CAPTAIN_SHOW;
+            lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX] = CHALLENGE_CAPTAIN_SHOW;
         }
         gameSetUpStep.portCaptainSlot[0] = 0;
         gameSetUpStep.portCaptainSlot[1] = 1;
