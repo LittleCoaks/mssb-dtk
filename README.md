@@ -54,9 +54,11 @@ The chart and badges update on every push to `main`. The history behind the
 chart is `history.json` on the [`badges`](https://github.com/ProjectRio/mssb-dtk/tree/badges)
 branch.
 
-A work-in-progress decompilation of Mario Superstar Baseball (GameCube), built
-with [decomp-toolkit](https://github.com/encounter/decomp-toolkit). This
+A matching decompilation of Mario Superstar Baseball (GameCube), built with
+[decomp-toolkit](https://github.com/encounter/decomp-toolkit). This
 repository is a fork of [roeming/mssb-dtk](https://github.com/roeming/mssb-dtk).
+The USA release is fully matched. [docs/roadmap.md](docs/roadmap.md) says what
+comes next: other versions, names, organization and cleanup.
 
 This repository does **not** contain any game assets or assembly. You need your
 own copy of the game.
