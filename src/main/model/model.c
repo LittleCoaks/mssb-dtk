@@ -166,6 +166,7 @@ typedef struct ModelLoadTask {
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
+#include "game/animation/character_anims.h"
 #undef HUGE_ANIM_OBJECT_T
 #undef HUGE_ANIM_RECORD_T
 
@@ -1181,7 +1182,7 @@ void updateSpecialCharacterParts(void) {
             break;
         case CHAR_ID_PARATROOPA_RED:
         case CHAR_ID_PARATROOPA_GREEN:
-            if (obj->animId == 0x40) {
+            if (obj->animId == CHARACTER_ANIM_WINDUP) {
                 entry->actor->unk99 = 0;
             } else {
                 entry->actor->unk99 = 1;
@@ -4194,7 +4195,8 @@ void QueueCharacterAnimation(int objIndex, int animId, int loop, int keepRootMot
     } else {
         obj->queuedBlendFrames = blendFrames;
     }
-    if ((animId >= 0x3F && animId < 0x4B) || (animId >= 0x4B && animId < 0x69)) {
+    if ((animId >= CHARACTER_ANIM_PITCHER_STANCE && animId < CHARACTER_ANIM_BATTER_STANCE) ||
+        (animId >= CHARACTER_ANIM_BATTER_STANCE && animId < CHARACTER_ANIM_MENU_IDLE)) {
         hugeAnimStruct.objectPtrs[objIndex]->queuedIsBatOrPitch = 1;
     }
 }
@@ -4224,7 +4226,8 @@ void AnimateCharacter(int objIndex, int animId, int loop, int start, int keepRoo
         obj->nextBlendFrames = blendFrames;
     }
     obj->queuedAnimId = -1;
-    if ((animId >= 0x3F && animId < 0x4B) || (animId >= 0x4B && animId < 0x69)) {
+    if ((animId >= CHARACTER_ANIM_PITCHER_STANCE && animId < CHARACTER_ANIM_BATTER_STANCE) ||
+        (animId >= CHARACTER_ANIM_BATTER_STANCE && animId < CHARACTER_ANIM_MENU_IDLE)) {
         hugeAnimStruct.objectPtrs[objIndex]->nextIsBatOrPitch = 1;
     }
 }
@@ -4802,7 +4805,7 @@ static inline void applyModelEffects(CharacterModel* obj, ActorObjectEntry* entr
         owner->ready != 0) {
         s16 anim = obj->animId;
 
-        if (anim >= 0x3A && anim <= 0x3C && obj->battingStance == 0) {
+        if (anim >= CHARACTER_ANIM_HOME_RUN_LAP && anim <= CHARACTER_ANIM_HOME_RUN_END && obj->battingStance == 0) {
             modelEntry = (StadiumModel*)&hugeAnimStruct.modelEntries[owner->blocks[0].slot].actor;
             applyMorphTrack(modelEntry, owner->blocks[0].effect.file, (u8*)&owner->blocks[1].effect.ctl,
                         getHandMorphTarget(obj, 0));
