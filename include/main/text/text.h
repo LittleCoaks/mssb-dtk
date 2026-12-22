@@ -30,7 +30,7 @@
 #define TEXT_MENUS_MINIGAME_LEVEL_UNLOCKED_BASE 0x8C // + level (1-3): message box, a minigame level unlocked
 #define TEXT_MENUS_GRAND_PRIX_UNLOCKED 0x91       // message box: Grand Prix unlocked
 #define TEXT_MENUS_LOADING_CAPTION_BASE 0x92      // + loading picture (sceneTransition.textureFile): its caption
-#define TEXT_MENUS_SCOUT_FLAG_HELP 0x1C1          // 4 lines, one per text record, of fn_8006CF6C's one-time panel
+#define TEXT_MENUS_SCOUT_FLAG_HELP 0x1C1          // 4 lines, one per text record, of scoutFlagHelp_open's one-time panel
 #define TEXT_MENUS_STAR_MISSION_HIDDEN 0x1C5      // a star mission not yet shown, open at this difficulty
 #define TEXT_MENUS_STAR_MISSION_NEEDS_DIFFICULTY 0x1C6 // a star mission whose minScoutRow is above the difficulty
 #define TEXT_RECORDS_CHARACTER_PROFILE_BASE 0x217 // + character: the Records screen's character profile

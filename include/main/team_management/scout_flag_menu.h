@@ -4,8 +4,8 @@
 #include "mssbTypes.h"
 #include "main/ui/File_0x80034e20.h"
 
-extern UIRecordDescriptor lbl_80107688[];
-void fn_80057CAC(void);
+extern UIRecordDescriptor scoutFlagMenuUIRecords[];
+void scoutFlagMenu_update(void);
 
 void scoutFlagMenu(void);
 

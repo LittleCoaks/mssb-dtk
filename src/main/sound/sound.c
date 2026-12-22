@@ -4,10 +4,10 @@
 #include "Dolphin/ar.h"
 #include "musyx/musyx.h"
 
-SndHeap lbl_802FE8A0[2];
-SndHeap* lbl_803CBB10 = lbl_802FE8A0;
+SndHeap musyxHeaps[2];
+SndHeap* currentMusyxHeap = musyxHeaps;
 
-SndConfig lbl_801112F0 = {0x40, 0x30, 0x10, 1, 0, 0x800000};
+SndConfig defaultSndConfig = {0x40, 0x30, 0x10, 1, 0, 0x800000};
 
 void* SndAlloc(u32 len) {
     u32 cur;
@@ -17,8 +17,8 @@ void* SndAlloc(u32 len) {
     s32 remaining;
 
     len = (len + 3) & ~3;
-    cur = lbl_803CBB10->cur;
-    end = lbl_803CBB10->end;
+    cur = currentMusyxHeap->cur;
+    end = currentMusyxHeap->end;
     block = (cur + 0x27) & ~0x1F;
     size = block - cur;
     size += len;
@@ -30,13 +30,13 @@ void* SndAlloc(u32 len) {
     }
     ((u32*)block)[-2] = cur;
     ((u32*)block)[-1] = size;
-    lbl_803CBB10->remaining = remaining;
-    lbl_803CBB10->cur = len;
+    currentMusyxHeap->remaining = remaining;
+    currentMusyxHeap->cur = len;
     return (void*)block;
 }
 
 void SndFree(void* addr) {
-    SndHeap* heap = lbl_803CBB10;
+    SndHeap* heap = currentMusyxHeap;
     u32 start = ((u32*)addr)[-2];
     u32 end = start + ((u32*)addr)[-1];
 
@@ -45,10 +45,10 @@ void SndFree(void* addr) {
         while (TRUE) {}
     }
     heap->cur = start;
-    lbl_803CBB10->remaining = lbl_803CBB10->end - lbl_803CBB10->cur;
+    currentMusyxHeap->remaining = currentMusyxHeap->end - currentMusyxHeap->cur;
 }
 
-void fn_800B0934(void* addr) {
+void SndFreeNop(void* addr) {
 }
 
 void initSound(SndConfig* config, u8* aiStack, void* aramBuffer, u32 aramSize) {
@@ -59,12 +59,12 @@ void initSound(SndConfig* config, u8* aiStack, void* aramBuffer, u32 aramSize) {
     ARInit(NULL, 0);
     ARQInit();
     if (config == NULL) {
-        config = &lbl_801112F0;
+        config = &defaultSndConfig;
     }
     end = (u32)aramBuffer + aramSize;
-    lbl_803CBB10->cur = (u32)aramBuffer;
-    lbl_803CBB10->end = end;
-    lbl_803CBB10->remaining = end - (u32)aramBuffer;
+    currentMusyxHeap->cur = (u32)aramBuffer;
+    currentMusyxHeap->end = end;
+    currentMusyxHeap->remaining = end - (u32)aramBuffer;
     sndSetHooks(&hooks);
     if (sndInit(config->voices, config->music, config->sfx, config->studios, config->flags, config->aramSize)) {
         OSPanic("sound.c", 278, "gYd_MusyXInit()::Failed to sndInit().");
@@ -77,7 +77,7 @@ void initSound(SndConfig* config, u8* aiStack, void* aramBuffer, u32 aramSize) {
 }
 
 void soundQuit(void) {
-    SND_HOOKS hooks = {SndAlloc, fn_800B0934};
+    SND_HOOKS hooks = {SndAlloc, SndFreeNop};
     sndSetHooks(&hooks);
     sndQuit();
 }

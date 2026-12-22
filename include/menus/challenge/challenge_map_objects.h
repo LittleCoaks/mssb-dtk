@@ -3,207 +3,223 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
+#include "Dolphin/vec.h"
 
-typedef struct {
-    /* 0x00 */ f32 unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ f32 unk24;
-    /* 0x28 */ f32 unk28;
-    /* 0x2C */ f32 unk2C;
-    /* 0x30 */ f32 unk30;
-    /* 0x34 */ f32 unk34;
-    /* 0x38 */ f32 unk38;
-    /* 0x3C */ f32 unk3C;
-    /* 0x40 */ f32 unk40;
-    /* 0x44 */ f32 unk44;
-    /* 0x48 */ u8 _pad0[0x78 - 0x48];
-    /* 0x78 */ s32 index;
-    /* 0x7C */ int unk7C;
-    /* 0x80 */ f32 unk80;
-    /* 0x84 */ f32 unk84;
-    /* 0x88 */ f32 unk88;
-    /* 0x8C */ f32 unk8C;
-    /* 0x90 */ s16 state;
-    /* 0x92 */ s16 unk92;
-    /* 0x94 */ s16 unk94;
-    /* 0x96 */ u8 _pad1[0x9C - 0x96];
-    /* 0x9C */ s16 unk9C;
-    /* 0x9E */ u8 _pad2[2];
-    /* 0xA0 */ s16 unkA0;
-    /* 0xA2 */ u8 _pad3[4];
-    /* 0xA6 */ s16 unkA6;
-    /* 0xA8 */ u8 unkA8;
-    /* 0xA9 */ u8 unkA9;
-    /* 0xAA */ u8 unkAA;
-    /* 0xAB */ u8 unkAB;
-    /* 0xAC */ u8 unkAC;
-    /* 0xAD */ u8 unkAD;
-    /* 0xAE */ s8 unkAE;
-    /* 0xAF */ u8 _pad4[0xB2 - 0xAF];
-    /* 0xB2 */ u8 unkB2;
-    /* 0xB3 */ u8 unkB3;
-    /* 0xB4 */ u8 unkB4;
-    /* 0xB5 */ u8 unkB5;
-    /* 0xB6 */ u8 _pad5[0xBC - 0xB6];
-} UnkObjBC; // size 0xBC
+#define CHALLENGE_MAP_OBJECT_COUNT 29
 
-typedef struct {
-    /* 0x0000 */ u8 _pad0[0x1610];
-    /* 0x1610 */ Vec unk1610;
-    /* 0x161C */ u8 _pad1[0x16E8 - 0x161C];
-    /* 0x16E8 */ Vec unk16E8;
-    /* 0x16F4 */ u8 _pad2[0x21E0 - 0x16F4];
-    /* 0x21E0 */ UnkObjBC objs[29];
-    /* 0x372C */ u8 _pad3[0x43BE - 0x372C];
-    /* 0x43BE */ s16 unk43BE;
-} Unk1A8248;   // only the objs[]/unk1610/unk16E8/unk43BE regions are known; element count unverified
+// Models placed on the Challenge map; indexes ChallengeState.mapObjects.
+typedef enum {
+    MAP_OBJECT_GROUND = 0,
+    MAP_OBJECT_AREA_FIRST = 1, // one per CHALLENGE_CAPTAIN, then a second one for Wario's area
+    MAP_OBJECT_AREA_LAST = 7,
+    MAP_OBJECT_BARRIER = 8,    // closes Bowser's area
+    MAP_OBJECT_BROKEN_BARRIER = 9,
+    MAP_OBJECT_MARKER_FIRST = 10, // one per CHALLENGE_CAPTAIN, shown once that captain is beaten
+    MAP_OBJECT_MARKER_LAST = 15,
+    MAP_OBJECT_22 = 22,
+    MAP_OBJECT_24 = 24, // removed once Bowser's area opens
+    MAP_OBJECT_WARP_A = 25,
+    MAP_OBJECT_WARP_B = 26,
+    MAP_OBJECT_27 = 27, // next to the secret node
+    MAP_OBJECT_COINS = 28, // dropped by Bowser Jr.
+} MAP_OBJECT_ID;
 
-typedef struct {
-    /* 0x00 */ void *unk0;
-    /* 0x04 */ int unk4;
-    /* 0x08 */ u8 _pad0[0x0E - 0x08];
-    /* 0x0E */ s16 unkE;
-    /* 0x10 */ u8 _pad1[0x54 - 0x10];
-    /* 0x54 */ f32 unk54;
-    /* 0x58 */ u8 unk58;
-    /* 0x59 */ u8 unk59;
-    /* 0x5A */ u8 unk5A;
-    /* 0x5B */ u8 unk5B;
-    /* 0x5C */ f32 unk5C;
-    /* 0x60 */ f32 unk60;
-    /* 0x64 */ u8 _pad2[0x90 - 0x64];
-} UnkElem90; // size 0x90
+// MapObject.state; indexes mapObjectStateFns.
+typedef enum {
+    MAP_OBJECT_STATE_HIDE = 0,
+    MAP_OBJECT_STATE_SHOW = 1,
+    MAP_OBJECT_STATE_LOOP_ANIM = 2,
+    MAP_OBJECT_STATE_SHOW_B = 3, // same as SHOW
+    MAP_OBJECT_STATE_NOTHING = 4,
+    MAP_OBJECT_STATE_GROUND_ANIM = 5,
+    MAP_OBJECT_STATE_FADE_IN_FIXED = 6,
+    MAP_OBJECT_STATE_AREA_OPEN = 7,
+    MAP_OBJECT_STATE_WARP_APPEAR = 8,
+    MAP_OBJECT_STATE_WARP_USE = 9,
+    MAP_OBJECT_STATE_GIVE_COINS = 10,
+    MAP_OBJECT_STATE_BARRIER_BREAK = 11,
+    MAP_OBJECT_STATE_MARKER_APPEAR = 12,
+    MAP_OBJECT_STATE_FADE_IN = 13,
+    MAP_OBJECT_STATE_FADE_OUT = 14,
+    MAP_OBJECT_STATE_ANIM_AND_FADE_OUT = 15,
+} MAP_OBJECT_STATE;
 
-typedef struct {
-    /* 0x00 */ u8 _pad0[0x34];
-    /* 0x34 */ UnkElem90 elems[16];
-} Unk340140Inner;
+// Indexes mapObjectDrawFns.
+typedef enum {
+    MAP_OBJECT_DRAW_OPAQUE = 0,
+    MAP_OBJECT_DRAW_BLENDED = 1,
+    MAP_OBJECT_DRAW_FADE_IN_FIXED = 2, // 0.02 per frame
+    MAP_OBJECT_DRAW_FADE_OUT = 3,
+    MAP_OBJECT_DRAW_FADE_IN = 4,
+    MAP_OBJECT_DRAW_FADE_OUT_AND_WAIT = 5, // stays invisible until the state function has hidden the model
+} MAP_OBJECT_DRAW;
 
-typedef struct {
-    /* 0x00 */ void *unk0;
-    /* 0x04 */ u8 unk4[0x0C];
-    /* 0x10 */ u8 _pad0[4];
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ u8 _pad1[0x26 - 0x18];
-    /* 0x26 */ u8 unk26;
-    /* 0x27 */ u8 _pad2;
-} UnkRec28; // size 0x28
+// MapObject.fadeStatus: how a fade-out draw function and the state function hand over.
+typedef enum {
+    MAP_OBJECT_FADE_RUNNING = 0,
+    MAP_OBJECT_FADE_FINISHED = 1,
+    MAP_OBJECT_FADE_HIDDEN = 2,
+} MAP_OBJECT_FADE;
 
-typedef struct {
-    /* 0x0000 */ u8 _pad0[0x68];
-    /* 0x0068 */ Unk340140Inner *unk68;
-    /* 0x006C */ u8 _pad1[0x2D94 - 0x6C];
-    /* 0x2D94 */ UnkRec28 *unk2D94;
-    /* 0x2D98 */ u8 _pad2[0x3078 - 0x2D98];
-    /* 0x3078 */ u16 unk3078;
-} Unk340140;
+// MapObject.stopAnim, used by the looping state.
+typedef enum {
+    MAP_OBJECT_ANIM_KEEP = 0,
+    MAP_OBJECT_ANIM_STOP_NOW = 1,
+    MAP_OBJECT_ANIM_STOP_AT_START = 2, // when the loop comes back to frame 0
+} MAP_OBJECT_ANIM_STOP;
 
-typedef struct {
-    /* 0x00 */ u8 _pad0[0x0C];
-    /* 0x0C */ int unkC[10];
-    /* 0x34 */ int unk34;
-    /* 0x38 */ int unk38;
-    /* 0x3C */ int unk3C;
-    /* 0x40 */ int unk40;
-    /* 0x44 */ int unk44;
-    /* 0x48 */ int unk48;
-    /* 0x4C */ int unk4C;
-} Unk3401BC;
+typedef struct MapObject MapObject;
+typedef void (*MapObjectFn)(MapObject *obj);
 
-void fn_2_8F0F4(int idx);
-void fn_2_8F27C(int idx);
-void fn_2_8F3D4(int idx);
-void fn_2_8F528(int idx);
-void fn_2_8F640(void);
-void fn_2_8F688(void);
-void fn_2_8F6D0(s32 idx, s32 entryIdx);
+struct MapObject {
+    /* 0x00 */ Vec pos;
+    /* 0x0C */ Vec target;
+    /* 0x18 */ f32 velocityX;
+    /* 0x1C */ f32 velocityZ;
+    /* 0x20 */ f32 _20;
+    /* 0x24 */ f32 _24;
+    /* 0x28 */ f32 rotationY;
+    /* 0x2C */ f32 moveHeading; // radians
+    /* 0x30 */ f32 speed;
+    /* 0x34 */ f32 _34;
+    /* 0x38 */ f32 _38;
+    /* 0x3C */ f32 _3C;
+    /* 0x40 */ f32 _40;
+    /* 0x44 */ f32 debugHeading; // radians
+    /* 0x48 */ u8 _48[0x78 - 0x48];
+    /* 0x78 */ s32 index; // MAP_OBJECT_ID
+    /* 0x7C */ int _7C;   // starts equal to index
+    /* 0x80 */ f32 _80;
+    /* 0x84 */ f32 opacity; // 0 to 1
+    /* 0x88 */ f32 hopPhase; // radians
+    /* 0x8C */ f32 fadeStep; // opacity change per frame
+    /* 0x90 */ s16 step;     // index into the state's own step table
+    /* 0x92 */ s16 _92;
+    /* 0x94 */ s16 _94;
+    /* 0x96 */ u8 _96[0x9C - 0x96];
+    /* 0x9C */ s16 timerFrames;
+    /* 0x9E */ u8 _9E[2];
+    /* 0xA0 */ E(s16, MAP_OBJECT_FADE) fadeStatus;
+    /* 0xA2 */ u8 _A2[4];
+    /* 0xA6 */ s16 drawStep; // step of the current draw function
+    /* 0xA8 */ E(u8, MAP_OBJECT_ANIM_STOP) stopAnim;
+    /* 0xA9 */ u8 _A9;
+    /* 0xAA */ u8 _AA; // copied to MenuActorEntry.unk26
+    /* 0xAB */ E(u8, MAP_OBJECT_STATE) state;
+    /* 0xAC */ u8 _AC;
+    /* 0xAD */ u8 _AD;
+    /* 0xAE */ s8 _AE;
+    /* 0xAF */ u8 _AF[0xB2 - 0xAF];
+    /* 0xB2 */ u8 _B2;
+    /* 0xB3 */ u8 _B3;
+    /* 0xB4 */ u8 _B4;
+    /* 0xB5 */ E(u8, BOOL) isHopping;
+    /* 0xB6 */ u8 _B6[2];
+    /* 0xB8 */ MapObjectFn handler;
+}; // size: 0xBC
+
+// Animation banks of the map objects, and which objects are shown.
+typedef struct MapObjectAnims {
+    /* 0x00 */ u8 _00[0x0C];
+    /* 0x0C */ struct ANIMBank *byObject[10]; // [0] ground, [1]-[7] areas, [8] and [9] barrier
+    /* 0x34 */ struct ANIMBank *marker;
+    /* 0x38 */ struct ANIMBank *object22;
+    /* 0x3C */ struct ANIMBank *object24;
+    /* 0x40 */ struct ANIMBank *object27;
+    /* 0x44 */ struct ANIMBank *warpA;
+    /* 0x48 */ struct ANIMBank *warpB;
+    /* 0x4C */ struct ANIMBank *coins;
+    /* 0x50 */ u8 visible[CHALLENGE_MAP_OBJECT_COUNT];
+    /* 0x6D */ u8 _6D[7];
+} MapObjectAnims; // size: 0x74
+
+void mapObject_drawFadeOutAndWait(s32 idx);
+void mapObject_drawFadeIn(s32 idx);
+void mapObject_drawFadeOut(s32 idx);
+void mapObject_drawFadeInFixed(s32 idx);
+void mapObject_drawBlended(s32 idx);
+void mapObject_drawOpaque(s32 idx);
+void mapObject_setDrawFn(s32 idx, s32 drawFn);
 int fn_2_8F720(int idx);
 void fn_2_8F73C(int idx, u8 val);
-void fn_2_8F758(int idx, u8 val);
-void fn_2_8F774(int idx);
-void fn_2_8F7B0(int idx, s16 arg1);
-void fn_2_8F838(int idx, s16 arg1);
-void fn_2_8F8C0(int idx, s16 arg1);
-void fn_2_8F948(int idx, s16 arg1);
-void fn_2_8F9D0(int idx, s16 arg1);
-void fn_2_8FA58(int idx, s16 arg1);
-void fn_2_8FAE0(int idx, s16 arg1);
-void fn_2_8FB68(int idx, s16 arg1);
-void fn_2_8FBF8(int idx, s16 arg1);
-void fn_2_8FC88(int idx);
-void fn_2_8FD14(void);
-void fn_2_8FDB0(int idx);
-void fn_2_8FE9C(int idx);
-void fn_2_9007C(void);
-void fn_2_9033C(int idx, void *src, f32 f);
-void fn_2_903A8(int idx);
-void fn_2_90428(int idx);
-void fn_2_904A8(void);
-void fn_2_90538(void);
-void fn_2_9061C(UnkObjBC *obj);
-void fn_2_90628(UnkObjBC *obj);
-void fn_2_90698(UnkObjBC *obj);
-void fn_2_90718(UnkObjBC *obj);
-void fn_2_907F4(UnkObjBC *obj);
-void fn_2_9082C(UnkObjBC *obj);
-void fn_2_90838(UnkObjBC *obj);
-void fn_2_90888(UnkObjBC *obj);
-void fn_2_908FC(UnkObjBC *obj);
-void fn_2_90934(UnkObjBC *obj);
-void fn_2_90940(UnkObjBC *obj);
-void fn_2_9094C(UnkObjBC *obj);
-void fn_2_909F4(UnkObjBC *obj);
-void fn_2_90A2C(UnkObjBC *obj);
-void fn_2_90AB0(UnkObjBC *obj);
-void fn_2_90ABC(UnkObjBC *obj);
-void fn_2_90BD0(UnkObjBC *obj);
-void fn_2_90C08(UnkObjBC *obj);
-void fn_2_90C14(UnkObjBC *obj);
-void fn_2_90C4C(UnkObjBC *obj);
-void fn_2_90CD0(UnkObjBC *obj);
-void fn_2_90DAC(UnkObjBC *obj);
-void fn_2_90DE4(UnkObjBC *obj, f32 limit);
-void fn_2_90E98(UnkObjBC *obj);
-void fn_2_90EC4(UnkObjBC *obj);
-void fn_2_91058(UnkObjBC *obj);
-void fn_2_911E0(UnkObjBC *obj);
-void fn_2_91218(UnkObjBC *obj);
-void fn_2_9129C(UnkObjBC *obj);
-void fn_2_912A8(UnkObjBC *obj);
-void fn_2_91450(UnkObjBC *obj);
-void fn_2_91488(UnkObjBC *obj);
-void fn_2_9150C(UnkObjBC *obj);
-void fn_2_91518(UnkObjBC *obj);
-void fn_2_916C0(UnkObjBC *obj);
-void fn_2_916F8(UnkObjBC *obj);
-void fn_2_9177C(UnkObjBC *obj);
-void fn_2_91788(UnkObjBC *obj);
-void fn_2_918A4(UnkObjBC *obj);
-void fn_2_918DC(UnkObjBC *obj);
-void fn_2_918E8(UnkObjBC *obj);
-void fn_2_918F4(UnkObjBC *obj);
-void fn_2_9197C(UnkObjBC *obj);
-void fn_2_919B4(UnkObjBC *obj);
-void fn_2_919C0(UnkObjBC *obj);
-void fn_2_919CC(UnkObjBC *obj);
-void fn_2_91AE4(UnkObjBC *obj);
-void fn_2_91B1C(UnkObjBC *obj);
-void fn_2_91B28(void);
-void fn_2_91B2C(UnkObjBC *obj);
-void fn_2_91B38(UnkObjBC *obj);
-void fn_2_91B70(UnkObjBC *obj);
-void fn_2_91B7C(void);
-void fn_2_91B80(UnkObjBC *obj);
-void fn_2_91C08(UnkObjBC *obj);
-void fn_2_91C40(UnkObjBC *obj);
-void fn_2_91C4C(UnkObjBC *obj);
-void fn_2_91D74(UnkObjBC *obj);
+void mapObject_setAnimStop(int idx, u8 stop);
+void mapObject_getAnimTime(int idx);
+void mapObject_setCoinsAnim(int idx, s16 sequence);
+void mapObject_setWarpBAnim(int idx, s16 sequence);
+void mapObject_setWarpAAnim(int idx, s16 sequence);
+void mapObject_setObject27Anim(int idx, s16 sequence);
+void mapObject_setObject24Anim(int idx, s16 sequence);
+void mapObject_setObject22Anim(int idx, s16 sequence);
+void mapObject_setMarkerAnim(int idx, s16 sequence);
+void mapObject_setAreaAnim(int idx, s16 sequence);
+void mapObject_setBarrierAnim(int idx, s16 sequence);
+void mapObject_setGroundAnim(int idx);
+void mapObjects_updateModels(void);
+void mapObject_applySpeed(int idx);
+void mapObject_debugMoveWithStick(int idx);
+void mapObject_debugUpdate(void);
+void mapObject_placeAt(int idx, void *pos, f32 rotationY);
+void mapObject_placeCup(int idx);
+void mapObject_placeOnMap(int idx);
+void mapObjects_reset(void);
+void mapObjects_init(void);
+void mapObject_playAnimAndFadeOut_done(MapObject *obj);
+void mapObject_playAnimAndFadeOut_end(MapObject *obj);
+void mapObject_playAnimAndFadeOut_fade(MapObject *obj);
+void mapObject_playAnimAndFadeOut_start(MapObject *obj);
+void mapObject_playAnimAndFadeOut(MapObject *obj);
+void mapObject_fadeOut_done(MapObject *obj);
+void mapObject_fadeOut_hide(MapObject *obj);
+void mapObject_fadeOut_start(MapObject *obj);
+void mapObject_fadeOut(MapObject *obj);
+void mapObject_fadeIn_idle2(MapObject *obj);
+void mapObject_fadeIn_idle(MapObject *obj);
+void mapObject_fadeIn_start(MapObject *obj);
+void mapObject_fadeIn(MapObject *obj);
+void mapObject_markerAppear_waitAnim(MapObject *obj);
+void mapObject_markerAppear_wait(MapObject *obj);
+void mapObject_markerAppear_start(MapObject *obj);
+void mapObject_markerAppear(MapObject *obj);
+void mapObject_barrierBreak_done(MapObject *obj);
+void mapObject_barrierBreak_end(MapObject *obj);
+void mapObject_barrierBreak_fade(MapObject *obj);
+void mapObject_barrierBreak_start(MapObject *obj);
+void mapObject_barrierBreak(MapObject *obj);
+void mapObject_updateHop(MapObject *obj, f32 groundY);
+void mapObject_giveCoins_end(MapObject *obj);
+void mapObject_giveCoins_hop(MapObject *obj);
+void mapObject_giveCoins_start(MapObject *obj);
+void mapObject_giveCoins(MapObject *obj);
+void mapObject_warpUse_waitAnim(MapObject *obj);
+void mapObject_warpUse_wait(MapObject *obj);
+void mapObject_warpUse_start(MapObject *obj);
+void mapObject_warpUse(MapObject *obj);
+void mapObject_warpAppear_waitAnim(MapObject *obj);
+void mapObject_warpAppear_wait(MapObject *obj);
+void mapObject_warpAppear_start(MapObject *obj);
+void mapObject_warpAppear(MapObject *obj);
+void mapObject_areaOpen_waitAnim(MapObject *obj);
+void mapObject_areaOpen_wait(MapObject *obj);
+void mapObject_areaOpen_start(MapObject *obj);
+void mapObject_areaOpen(MapObject *obj);
+void mapObject_fadeInFixed_idle2(MapObject *obj);
+void mapObject_fadeInFixed_idle(MapObject *obj);
+void mapObject_fadeInFixed_start(MapObject *obj);
+void mapObject_fadeInFixed(MapObject *obj);
+void mapObject_playGroundAnim_idle2(MapObject *obj);
+void mapObject_playGroundAnim_idle(MapObject *obj);
+void mapObject_playGroundAnim_start(MapObject *obj);
+void mapObject_playGroundAnim(MapObject *obj);
+void mapObject_doNothing_idle2(MapObject *obj);
+void mapObject_doNothing_idle(MapObject *obj);
+void mapObject_doNothing_start(MapObject *obj);
+void mapObject_doNothing(MapObject *obj);
+void mapObject_showB_idle2(MapObject *obj);
+void mapObject_showB_idle(MapObject *obj);
+void mapObject_showB_start(MapObject *obj);
+void mapObject_showB(MapObject *obj);
+void mapObject_loopAnim_stopped(MapObject *obj);
+void mapObject_loopAnim_checkStop(MapObject *obj);
+void mapObject_loopAnim_start(MapObject *obj);
 
 #endif // !__MENUS_CHALLENGE_CHALLENGE_MAP_OBJECTS_H_

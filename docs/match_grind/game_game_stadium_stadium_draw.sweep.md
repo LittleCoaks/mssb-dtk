@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## inningScoreDisplayRelated (2026-12-17): no improvement
+## drawInningScores (2026-12-17): no improvement
 baseline: 99.65% [REORDER/OPCODE]
   [sweep 6b34bfcd] decl: swap declarations `GXTexObj texture;` / `GXColor colors[7][2] = ...` -> 99.65% (same)
   [sweep f7e7520d] decl: swap declarations `GXColor colors[7][2] = ...` / `s16 deadA[7] = {72, 148...` -> 99.42% (worse)

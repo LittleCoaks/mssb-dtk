@@ -46,7 +46,7 @@ s8 characterAnimEffectTypes[5][0x36] = {
 extern struct {
     u8 _00[0x28];
     u8 _28;
-} lbl_80366158;
+} g_System;
 
 // The callee (particle_effects.c) reads only `pos`; this caller passes the burst record too.
 extern void spawnFlareBurst(Vec* pos, RadialParticleParams* params);
@@ -57,14 +57,14 @@ extern void runAnimEventLoopHook(CharacterModel* obj, s32 a, s32 b, f32 frame);
 extern void CTRLBuildMatrix_Flip(Control* control, Mtx m, u32 r5);
 
 void spawnImpactFlare(Vec* pos) {
-    if (lbl_80366158._28 != 1) {
+    if (g_System._28 != 1) {
         flareBurstParams.texture = effectTexture;
         spawnFlareBurst(pos, &flareBurstParams);
     }
 }
 
 void spawnPitchingMachineFlash(Vec* pos) {
-    if (lbl_80366158._28 != 1 && pos != NULL) {
+    if (g_System._28 != 1 && pos != NULL) {
         spawnFadingFlare(pos);
     }
 }
@@ -93,7 +93,7 @@ static inline void spawnBurstAtBone(CharacterModel* obj, int listIndex) {
 
 // Inline copy of spawnActorFlareBurst for knockoutEffect.
 static inline void spawnBoneBurst(CharacterModel* obj) {
-    if (lbl_80366158._28 != 1) {
+    if (g_System._28 != 1) {
         int listIndex;
 
         findBurstBone(obj, &listIndex);
@@ -102,7 +102,7 @@ static inline void spawnBoneBurst(CharacterModel* obj) {
 }
 
 void knockoutEffect(CharacterModel* obj, s32 a, s32 b, f32 frame) {
-    if (lbl_80366158._28 != 1) {
+    if (g_System._28 != 1) {
         if (frame == 0.5f) {
             spawnBoneBurst(obj);
         }
@@ -111,7 +111,7 @@ void knockoutEffect(CharacterModel* obj, s32 a, s32 b, f32 frame) {
 }
 
 void spawnActorFlareBurst(CharacterModel* obj) {
-    if (lbl_80366158._28 != 1) {
+    if (g_System._28 != 1) {
         int listIndex;
 
         findBurstBone(obj, &listIndex);
@@ -122,7 +122,7 @@ void spawnActorFlareBurst(CharacterModel* obj) {
 void runCharacterAnimEffect(CharacterModel* obj, s32 a, s32 b) {
     s32 row = a - 0x28;
 
-    if (lbl_80366158._28 != 1) {
+    if (g_System._28 != 1) {
         s8* base = characterAnimEffectTypes[row];
 
         runAnimEffectOfType(base[obj->charId], obj, a, b);

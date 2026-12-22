@@ -120,7 +120,7 @@ BOOL loadSceneTransitionTexture(s32 file) {
         sceneTransition.textureAlpha = 0;
         sceneTransition.textureStage++;
     } else if (sceneTransition.textureStage == 1) {
-        if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             return FALSE;
         }
         convertTextureHeader(sceneTransition.texture);

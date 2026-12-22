@@ -14,17 +14,17 @@ typedef struct DrawItemRequest {
     /* 0x08 */ void* item;
 } DrawItemRequest;
 
-void fn_8006282C(void);
+void onMenuSoundGroupLoaded(void);
 
 // Per-character menu voice volumes (0x7F = full).
-u8 lbl_80108B18[0x24] = {
+u8 menuVoiceVolumes[0x24] = {
     0x6E, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F,
     0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F,
     0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x00, 0x00,
 };
 
 // Per-sound-effect volumes for playMenuSound.
-u8 lbl_80108B3C[0x48] = {
+u8 menuSoundVolumes[0x48] = {
     0x4B, 0x7F, 0x46, 0x7F, 0x6B, 0x7F, 0x64, 0x6B, 0x75, 0x75, 0x7F, 0x5C,
     0x7F, 0x7F, 0x7F, 0x6B, 0x7F, 0x64, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F,
     0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x73, 0x7F, 0x7F, 0x7F, 0x7F,
@@ -33,16 +33,16 @@ u8 lbl_80108B3C[0x48] = {
     0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x00, 0x00, 0x00,
 };
 
-DrawItemRequest lbl_80108B84 = { 0x25, fn_8006282C, NULL };
+DrawItemRequest menuSoundGroupRequest = { 0x25, onMenuSoundGroupLoaded, NULL };
 
-extern u16 lbl_80108DF4[0x22];
-extern u16 lbl_80108E38[];
+extern u16 characterSelectedSounds[0x22];
+extern u16 menuSoundIDs[];
 extern void requestAudioGroupLoad(void* request);
 extern void pushSoundGroup(s32 id, void* block);
 
 void requestMenuSoundGroupLoad(void* item) {
-    lbl_80108B84.item = item;
-    requestAudioGroupLoad(&lbl_80108B84);
+    menuSoundGroupRequest.item = item;
+    requestAudioGroupLoad(&menuSoundGroupRequest);
 }
 
 BOOL isSoundPlaying(SND_VOICEID voice) {
@@ -54,22 +54,22 @@ int pushDictionaryAudioGroup(void) {
     return 0;
 }
 
-int fn_800627F8(void) {
+int pushChallengeSoundGroup(void) {
     pushSoundGroup(0x31, audioFileDescriptors.files[0x26]);
     return 0;
 }
 
-void fn_8006282C(void) {
+void onMenuSoundGroupLoaded(void) {
     pushSoundGroup(0x20, audioFileDescriptors.files[0x25]);
 }
 
-int fn_8006285C(void) {
+int pushMenuSoundGroup(void) {
     pushSoundGroup(0x20, audioFileDescriptors.files[0x25]);
     return 0;
 }
 
 SND_VOICEID playMenuSound(int index) {
-    return sndFXStartEx(lbl_80108E38[index], lbl_80108B3C[index], 0x3F, SND_STUDIO_DEFAULT);
+    return sndFXStartEx(menuSoundIDs[index], menuSoundVolumes[index], 0x3F, SND_STUDIO_DEFAULT);
 }
 
 static inline SND_VOICEID startMenuVoice(u8* vol, u16 id) {
@@ -79,8 +79,8 @@ static inline SND_VOICEID startMenuVoice(u8* vol, u16 id) {
 }
 
 SND_VOICEID playPlayerSelectedSound(int charID) {
-    Static_Stats_Tables.unk48AE = 1;
-    return startMenuVoice(lbl_80108B18, lbl_80108DF4[findCharacterID(charID)]);
+    Static_Stats_Tables.useAltVoiceIndex = 1;
+    return startMenuVoice(menuVoiceVolumes, characterSelectedSounds[findCharacterID(charID)]);
 }
 
 // Asks menuMusicTask to stop the second menu voice.

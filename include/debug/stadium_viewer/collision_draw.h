@@ -4,57 +4,25 @@
 #include "mssbTypes.h"
 #include "Dolphin/gd.h"
 #include "Dolphin/mtx.h"
-
-typedef struct DlVertex {
-    Vec pos;
-    u16 key;
-    u16 pad;
-} DlVertex;
-
-typedef struct DlPrim {
-    u8 pad0;
-    u8 type;
-    u16 count;
-    DlVertex verts[1];
-} DlPrim;
-
-typedef struct DbgPickList {
-    f32 (*boxes)[6];
-    DlPrim *prims[1];
-} DbgPickList;
-
-typedef struct DbgGfxState {
-    /*0x000*/ Mtx mtx;
-    /*0x030*/ u8 pad030[0x20C - 0x30];
-    /*0x20C*/ GDCurrentDL gdl;
-    /*0x21C*/ u8 *dlBuf;
-    /*0x220*/ s32 dlSize;
-    /*0x224*/ DbgPickList *list;
-    /*0x228*/ s16 count;
-    /*0x22A*/ u8 pad22A[4];
-    /*0x22E*/ s16 selected;
-    /*0x230*/ u8 pad230[9];
-    /*0x239*/ s8 showBoxes;
-    /*0x23A*/ u8 pad23A[0x3C0 - 0x23A];
-} DbgGfxState;
+#include "debug/stadium_viewer/stadium_viewer.h"
 
 typedef struct PickState {
     /*0x00*/ Mtx mtx;
     /*0x30*/ u8 pad30[0x30];
     /*0x60*/ Vec normal;
-    /*0x6C*/ f32 unk6C;
+    /*0x6C*/ f32 length; // of the ray
     /*0x70*/ f32 dist;
     /*0x74*/ u16 hit;
 } PickState;
 
 void collisionView_queueDraw(void);
 void collisionView_draw(void);
-void collisionView_drawBox(f32 *boxes, s32 idx);
+void collisionView_drawBox(StadiumPartBox *boxes, s32 idx);
 void collisionView_drawBoxFace(s32 a, s32 b, s32 c, s32 d, s32 e);
 void collisionView_drawPrims(DlPrim *p);
 void collisionView_writeKeyedVertex(Vec *p, u32 key);
 void collisionView_writeVertex(Vec *p);
-void collisionView_drawSegment(f32 *box);
+void collisionView_drawSegment(Vec *ends);
 u32 collisionView_raycast(Vec *ray, Vec *out);
 void collisionView_raycastPrims(PickState *st, DlPrim *p);
 

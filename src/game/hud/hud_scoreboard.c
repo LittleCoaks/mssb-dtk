@@ -7,6 +7,7 @@
 #include "main/text/text.h"
 #include "musyx/musyx.h"
 #include "game/camera/camera.h"
+#include "game/hud/match_hud_state.h"
 #include "main/ui/File_0x80034cec.h"
 #include "main/ui/File_0x80034e20.h"
 #include "main/ui/File_0x8003649c.h"
@@ -16,7 +17,6 @@
 #include "header_rep_data.h"
 #include "game/match_setup/pause_menu.h"
 
-extern u8 animRelated[0x124];
 extern u8 menuNumber[0x28];
 
 // The scene node's view of its record span in graphicsRelatedArray plus the
@@ -25,11 +25,20 @@ typedef struct HudScene {
     /*0x00*/ u8 _00[0x14];
     /*0x14*/ u16 firstHandle;
     /*0x16*/ u16 handleCount;
-    /*0x18*/ u16 unk18;
-    /*0x1A*/ u16 unk1A;
-    /*0x1C*/ u16 unk1C;
-    /*0x1E*/ u16 unk1E;
-    /*0x20*/ u16 unk20;
+    /*0x18*/ u16 frameCount;
+    /*0x1A*/ union {
+        u16 holdFrames; // frames the element has been held on screen
+        u16 rowCount;   // scout mission progress: characters listed
+    };
+    /*0x1C*/ union {
+        struct {
+            u16 eventId; // row of hudEventTimings
+            u16 phase;   // 0 playing in, 1 held, 2 playing out
+        };
+        u16 missionId;      // scout mission banner: the SCOUT_MISSION it was opened for
+        u16 openReason;     // scout mission progress: 0 match, 1 star chance VS screen, 2 mission success
+        u16 markerShown[3]; // ball landing marker: which of its three records are playing
+    };
 } HudScene;
 
 typedef struct HudEventTiming {
@@ -40,9 +49,9 @@ typedef struct HudEventTiming {
 } HudEventTiming; // size 0x8
 
 extern void toyFieldHud_runsScoredBannerInit(void);
-extern void toyFieldDrawRelated_miniMap(void);
+extern void toyFieldHud_turnCounterInit(void);
 
-UIRecordDescriptor lbl_3_data_8D88[] = {
+UIRecordDescriptor toyFieldBasesMiniMapRecords[] = {
     { 0x0, 0xA1, { 0 }, 0xFFFFFFFF, 0x1, 0x8, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0xA4, { 0 }, 0xFFFFFFFF, 0x3, 0x7, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0xA3, { 0 }, 0xFFFFFFFF, 0x2, 0x7, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
@@ -83,7 +92,7 @@ u16 toyFieldRunsScoredBannerElements[] = {
     0x23, 0x24, 0x25, 0x26,
 };
 
-UIRecordDescriptor lbl_3_data_8FCC[] = {
+UIRecordDescriptor toyFieldTurnEndBannerRecords[] = {
     { 0x0, 0x3C, { 0 }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0xE, { 0 }, 0x1, 0 },
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
@@ -104,7 +113,7 @@ UIRecordDescriptor toyFieldOffScreenCharacterRecords[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-u16 lbl_3_data_91AC[8] = {
+u16 offScreenArrowFrames[8] = {
     0x3, 0x2, 0x0, 0x4, 0x6, 0x1, 0x5, 0x7,
 };
 
@@ -271,7 +280,7 @@ u16 minigameHudCharSelectFrame[] = {
     0xE,
 };
 
-u8 lbl_3_data_9D50[] = {
+u8 characterVariantIconFrames[] = {
     0x0, 0x0, 0x0, 0x0, 0x0, 0x4, 0x1, 0x0,
     0x0, 0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x1,
     0x2, 0x3, 0x4, 0x6, 0x1, 0x4, 0x0, 0x0,
@@ -900,11 +909,11 @@ HudEventTiming hudEventTimings[25] = {
     { 224, 39, 21, 0 },
 };
 
-u16 lbl_3_data_BF18[10] = {
+u16 homeRunBannerElements[10] = {
     156, 114, 115, 124, 151, 153, 129, 131, 152, 0,
 };
 
-UIRecordDescriptor lbl_3_data_BF2C[2] = {
+UIRecordDescriptor hudEventBannerRecords[2] = {
     { 0x0, 0xFB, { 0 }, 0xFFFFFFFF, 0x1, 0x4, UI_NO_PARENT, 0x2, { 0 }, 0x0, 0 },
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
@@ -934,7 +943,7 @@ UIRecordDescriptor diamondMiniMapRecords[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-f32 lbl_3_data_C1CC[] = {
+f32 diamondMiniMapTransform[] = {
     556.0f, 102.0f, 2.29999995f, 2.29999995f, 1.27101526e-37f, 1.60161778e-37f, 1.27100517e-37f, 9.36725424e-38f,
 };
 
@@ -1084,7 +1093,7 @@ UIRecordDescriptor starGaugeHudRecords[2][51] = {
     },
 };
 
-u16 lbl_3_data_D22C[] = {
+u16 characterClassIconFrames[] = {
     0x0, 0x1, 0x2, 0x3,
 };
 
@@ -1093,7 +1102,7 @@ u16 starGuageIconIDs[] = {
     0xB, 0x3, 0x9, 0x1, 0x7, 0x0,
 };
 
-u8 lbl_3_data_D250[] = {
+u8 moonShotStarDrainFrames[] = {
     0x11, 0x15, 0x1B, 0x23, 0x2D, 0x0, 0x0, 0x0,
 };
 
@@ -1140,7 +1149,7 @@ UIRecordDescriptor outsIndicatorRecords[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-s16 lbl_3_data_D638[8] = {
+s16 offScreenCharacterBounds[8] = {
     0, 56, 640, 584, 16, 64, 432, 384,
 };
 
@@ -1209,7 +1218,7 @@ UIRecordDescriptor pausePageIndicatorRecords[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-u16 lbl_3_data_DA44[][3] = {
+u16 pausePageIndicatorFrames[][3] = {
     {
         0x1, 0x0, 0x2,
     },
@@ -1273,7 +1282,7 @@ UIRecordDescriptor pauseControlsMenuRecords[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-u16 lbl_3_data_E0D0[8] = {
+u16 controlOptionLabelFrames[8] = {
     0x1, 0x0, 0x1, 0xE, 0x1, 0xE, 0x3, 0x2,
 };
 
@@ -1463,13 +1472,13 @@ UIRecordDescriptor scoreboardRecords[29] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-u16 lbl_3_data_F1FC[2] = {0xC2, 0xC3};
+u16 scoreboardOneDigitElements[2] = {0xC2, 0xC3};
 
-u8 lbl_3_data_F200[12] = {
+u8 scoreboardColumnCloseFrames[12] = {
     0x5, 0x7, 0xB, 0x9, 0xD, 0x11, 0xF, 0x13, 0x15, 0x17, 0x19, 0x0,
 };
 
-u8 lbl_3_data_F20C[24] = {
+u8 wideScoreboardAnchorSubs[24] = {
     0x17, 0x15, 0x14, 0x13, 0x12, 0x11, 0x10, 0xF,
     0xE, 0xD, 0xC, 0xB, 0x16, 0xA, 0x9, 0x8,
     0x7, 0x6, 0x5, 0x4, 0x3, 0x2, 0x1, 0x0,
@@ -1487,16 +1496,16 @@ UIRecordDescriptor upcomingBattersHudRecords[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-u16 lbl_3_data_F344[] = {
+u16 upcomingBattersStadiumElements[] = {
     0x41, 0x42, 0x41, 0x42, 0x41, 0x42,
 };
 
-UIRecordDescriptor lbl_3_data_F350[] = {
+UIRecordDescriptor replayPendingHudRecords[] = {
     { 0x0, 0xB1, { 0 }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, { 0 }, 0x0, 0 },
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_F390[] = {
+UIRecordDescriptor replayHudRecords[] = {
     { 0x0, 0xB0, { 0 }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, { 0 }, 0x0, 0 },
     { 0x0, 0xB2, { 0 }, 0xFFFFFFFF, 0x3, 0x4, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
@@ -1507,7 +1516,7 @@ UIRecordDescriptor championshipHudRecords[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-u8 lbl_3_data_F430[][2] = {
+u8 teamLogoElements[][2] = {
     {
         0x0, 0x1,
     },
@@ -1546,9 +1555,9 @@ u8 lbl_3_data_F430[][2] = {
     },
 };
 
-extern u8 lbl_3_data_84B8[0x3C];
+extern u8 toyFieldHazardSoundMix[0x3C];
 extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundFxRelated[0xB4];
+extern u8 stadiumHazardSoundMix[0xB4];
 extern u8 audioFileDescriptors[0x39C];
 
 // The diamond minimap node: four per-base slots (base index + 10 * phase) on
@@ -1586,7 +1595,7 @@ static inline BOOL hudRecordFinished(UIRecord* rec) {
 }
 
 // .text:0x00096CA4 size:0x4A0 mapped:0x806D5D38
-void handleInGameEventsAndSoundEffects(void) {
+void inGameEventBanner_init(void) {
     int stadiumID;
     HudScene* scene = (HudScene*)currentDrawingItem;
     int elementIndex;
@@ -1594,96 +1603,96 @@ void handleInGameEventsAndSoundEffects(void) {
     s16 theirScore;
     int nearLead;
 
-    if (g_UnkSound_32718._07 == 13 && animRelated[0x98] != 0) {
+    if (g_HudEventQueue.currentEvent == HUD_BANNER_GAME_END && g_MatchHudState[MATCH_HUD_SCORE_POPUP] != 0) {
         return;
     }
-    scene->unk1C = g_UnkSound_32718._07;
-    elementIndex = hudEventTimings[scene->unk1C].elementIndex;
+    scene->eventId = g_HudEventQueue.currentEvent;
+    elementIndex = hudEventTimings[scene->eventId].elementIndex;
     if (g_d_GameSettings.minigamesEnabled == 0 && (elementIndex == 0xBB || elementIndex == 0xFD)) {
-        if (++animRelated[0xA9] == 2) {
-            scene->unk1C = 0x17;
+        if (++g_MatchHudState[MATCH_HUD_OUT_BANNERS] == 2) {
+            scene->eventId = HUD_BANNER_DOUBLE_PLAY;
         }
-        if (animRelated[0xA9] == 3) {
-            scene->unk1C = 0x18;
+        if (g_MatchHudState[MATCH_HUD_OUT_BANNERS] == 3) {
+            scene->eventId = HUD_BANNER_TRIPLE_PLAY;
         }
-        elementIndex = hudEventTimings[scene->unk1C].elementIndex;
+        elementIndex = hudEventTimings[scene->eventId].elementIndex;
     }
-    switch (g_UnkSound_32718._07) {
-    case 1:
+    switch (g_HudEventQueue.currentEvent) {
+    case HUD_BANNER_OUT:
         playSoundEffect(0x15C);
         break;
-    case 2:
+    case HUD_BANNER_SAFE:
         playSoundEffect(0x15D);
         break;
-    case 5:
+    case HUD_BANNER_SIDE_OVER:
         playSoundEffect(0x165);
         break;
-    case 8:
+    case HUD_BANNER_STRIKE:
         playSoundEffect(0x15A);
         break;
-    case 9:
+    case HUD_BANNER_BALL:
         playSoundEffect(0x15B);
         break;
-    case 10:
+    case HUD_BANNER_WALK:
         playSoundEffect(0x162);
         break;
-    case 11:
+    case HUD_BANNER_HIT_BY_PITCH:
         playSoundEffect(0x163);
         break;
-    case 12:
+    case HUD_BANNER_GAME_START:
         playSoundEffect(0x15E);
         break;
     case 18:
         playSoundEffect(0x15C);
         break;
-    case 14:
+    case HUD_BANNER_PAUSED:
         playSoundEffect(0x15F);
         break;
-    case 13:
-    case 17:
+    case HUD_BANNER_GAME_END:
+    case HUD_BANNER_MERCY_END:
         playSoundEffect(0x160);
         break;
-    case 3:
+    case HUD_BANNER_FOUL:
         playSoundEffect(0x164);
         break;
-    case 4:
+    case HUD_BANNER_FAIR:
         playSoundEffect(0x166);
         break;
-    case 6:
+    case HUD_BANNER_INFIELD_FLY:
         playSoundEffect(0x167);
         break;
-    case 21:
+    case HUD_BANNER_TOY_FIELD_NEXT_TURN:
         if (audioFileDescriptors[0x398] == 1) {
             SND_VOICEID voice;
 
             stadiumID = g_d_GameSettings.StadiumID;
             voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + 0x19,
                                  g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                                     ? lbl_3_data_84B8[0x32]
-                                     : stadiumHazardSoundFxRelated[stadiumID * 0x1E + 0x32],
+                                     ? toyFieldHazardSoundMix[0x32]
+                                     : stadiumHazardSoundMix[stadiumID * 0x1E + 0x32],
                                  0x3F, 0);
             sndFXCtrl(voice, 0x5B,
                       g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                          ? lbl_3_data_84B8[0x33]
-                          : stadiumHazardSoundFxRelated[stadiumID * 0x1E + 0x33]);
+                          ? toyFieldHazardSoundMix[0x33]
+                          : stadiumHazardSoundMix[stadiumID * 0x1E + 0x33]);
         }
         break;
-    case 16:
+    case HUD_BANNER_STRIKEOUT:
         playSoundEffect(0x15A);
         break;
-    case 22:
+    case HUD_BANNER_BUNT_STRIKEOUT:
         playSoundEffect(0x164);
         break;
     }
-    lbl_3_data_BF2C[0].elementIndex = elementIndex;
-    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD && scene->unk1C == 0xF) {
+    hudEventBannerRecords[0].elementIndex = elementIndex;
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD && scene->eventId == HUD_BANNER_HOME_RUN) {
         nearLead = 0;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-            lbl_3_data_BF2C[0].elementIndex =
-                lbl_3_data_BF18[g_RunningLogic.nOffensivePlayersAtStartOfPlay - 1];
+            hudEventBannerRecords[0].elementIndex =
+                homeRunBannerElements[g_RunningLogic.nOffensivePlayersAtStartOfPlay - 1];
         } else {
-            ourScore = g_Scores._A0;
-            theirScore = g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total;
+            ourScore = g_Scores.battingTeamScoreAtStartOfPlay;
+            theirScore = g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total;
             if (ourScore < theirScore && ourScore + g_RunningLogic.nOffensivePlayersAtStartOfPlay > theirScore) {
                 nearLead = 1;
             }
@@ -1691,37 +1700,37 @@ void handleInGameEventsAndSoundEffects(void) {
                 ourScore + g_RunningLogic.nOffensivePlayersAtStartOfPlay > theirScore) {
                 if (nearLead) {
                     if (g_RunningLogic.nOffensivePlayersAtStartOfPlay == 4) {
-                        lbl_3_data_BF2C[0].elementIndex = lbl_3_data_BF18[8];
+                        hudEventBannerRecords[0].elementIndex = homeRunBannerElements[8];
                     } else {
-                        lbl_3_data_BF2C[0].elementIndex = lbl_3_data_BF18[7];
+                        hudEventBannerRecords[0].elementIndex = homeRunBannerElements[7];
                     }
                 } else {
-                    lbl_3_data_BF2C[0].elementIndex = lbl_3_data_BF18[6];
+                    hudEventBannerRecords[0].elementIndex = homeRunBannerElements[6];
                 }
             } else if (nearLead) {
                 if (g_RunningLogic.nOffensivePlayersAtStartOfPlay == 4) {
-                    lbl_3_data_BF2C[0].elementIndex = lbl_3_data_BF18[5];
+                    hudEventBannerRecords[0].elementIndex = homeRunBannerElements[5];
                 } else {
-                    lbl_3_data_BF2C[0].elementIndex = lbl_3_data_BF18[4];
+                    hudEventBannerRecords[0].elementIndex = homeRunBannerElements[4];
                 }
             } else {
-                lbl_3_data_BF2C[0].elementIndex =
-                    lbl_3_data_BF18[g_RunningLogic.nOffensivePlayersAtStartOfPlay - 1];
+                hudEventBannerRecords[0].elementIndex =
+                    homeRunBannerElements[g_RunningLogic.nOffensivePlayersAtStartOfPlay - 1];
             }
         }
     }
-    if (scene->unk1C == 0x15) {
-        lbl_3_data_BF2C[0].tag = 0xE;
+    if (scene->eventId == HUD_BANNER_TOY_FIELD_NEXT_TURN) {
+        hudEventBannerRecords[0].tag = 0xE;
     } else {
-        lbl_3_data_BF2C[0].tag = 2;
+        hudEventBannerRecords[0].tag = 2;
     }
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_BF2C);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, hudEventBannerRecords);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        REC(scene, 0)->pos.y = hudEventTimings[scene->unk1C].yOffset;
+        REC(scene, 0)->pos.y = hudEventTimings[scene->eventId].yOffset;
     }
-    scene->unk18 = 0;
-    scene->unk1A = 0;
-    scene->unk1E = 0;
+    scene->frameCount = 0;
+    scene->holdFrames = 0;
+    scene->phase = 0;
     currentDrawingItem->func = inGameEventBanner_update;
 }
 
@@ -1729,15 +1738,15 @@ void handleInGameEventsAndSoundEffects(void) {
 void inGameEventBanner_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (scene->unk18 < 0xFFFE) {
-        scene->unk18++;
+    if (scene->frameCount < 0xFFFE) {
+        scene->frameCount++;
     } else {
-        scene->unk18 = 0xFFFF;
+        scene->frameCount = 0xFFFF;
     }
-    if (animRelated[0x96] != 0 || g_Stats.replayInd != 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_Stats.replayInd != 0) {
         goto remove;
     }
-    if (scene->unk1C == 0xF) {
+    if (scene->eventId == HUD_BANNER_HOME_RUN) {
         if (REC(scene, 0)->animResult == 2) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 insertSceneTask(toyFieldHud_runsScoredBannerInit, 2);
@@ -1748,65 +1757,62 @@ void inGameEventBanner_update(void) {
             g_GameLogic.gameStatus != GAME_STATUS_DEFAULT && g_GameLogic.gameStatus != GAME_STATUS_HOMERUN_LAP) {
             goto remove;
         }
-    } else if (scene->unk1E == 2) {
-        if (REC(scene, 0)->animResult == 2) {
-            goto remove;
-        }
-        if (g_GameLogic.hudElementLoadingInd != 0) {
-            goto remove;
-        }
-        if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL && g_GameLogic.gameStatus != GAME_STATUS_AT_BAT &&
-            g_GameLogic.gameStatus != GAME_STATUS_DEFAULT) {
-            goto remove;
-        }
-    } else if (scene->unk1E == 1) {
-        if (g_GameLogic.hudElementLoadingInd != 0) {
+    } else if (scene->phase == 2) {
+        if (REC(scene, 0)->animResult == 2 ||
+            g_GameLogic.hudElementLoadingInd != 0) {
             goto remove;
         }
         if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL && g_GameLogic.gameStatus != GAME_STATUS_AT_BAT &&
             g_GameLogic.gameStatus != GAME_STATUS_DEFAULT) {
+            goto remove;
+        }
+    } else if (scene->phase == 1) {
+        if (g_GameLogic.hudElementLoadingInd != 0 ||
+            (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL && g_GameLogic.gameStatus != GAME_STATUS_AT_BAT &&
+            g_GameLogic.gameStatus != GAME_STATUS_DEFAULT)) {
             goto remove;
         }
     }
-    if (scene->unk1E == 0) {
-        if ((REC(scene, 0)->frame >> 16) >= (u32)hudEventTimings[scene->unk1C].frameThreshold) {
-            scene->unk1E = 1;
+    if (scene->phase == 0) {
+        if ((REC(scene, 0)->frame >> 16) >= (u32)hudEventTimings[scene->eventId].frameThreshold) {
+            scene->phase = 1;
             REC(scene, 0)->playMode = UI_PLAY_STOP;
         }
-    } else if (scene->unk1E == 1) {
-        if (g_UnkSound_32718.queue[0] != 0 || (g_d_GameSettings.exhibitionMatchInd == 0 && animRelated[0xB4] != 0)) {
+    } else if (scene->phase == 1) {
+        if (g_HudEventQueue.queue[0] != 0 || (g_d_GameSettings.exhibitionMatchInd == 0 && g_MatchHudState[MATCH_HUD_SCOUT_RESULT] != 0)) {
             REC(scene, 0)->playMode = UI_PLAY_FORWARD;
-            scene->unk1E = 2;
+            scene->phase = 2;
         } else {
-            if (scene->unk1A < 0xFFFE) {
-                scene->unk1A++;
+            if (scene->holdFrames < 0xFFFE) {
+                scene->holdFrames++;
             } else {
-                scene->unk1A = 0xFFFF;
+                scene->holdFrames = 0xFFFF;
             }
-            if (scene->unk1A >= hudEventTimings[scene->unk1C].holdFrames) {
+            if (scene->holdFrames >= hudEventTimings[scene->eventId].holdFrames) {
                 REC(scene, 0)->playMode = UI_PLAY_FORWARD;
-                scene->unk1E = 2;
+                scene->phase = 2;
             }
         }
     }
-    if (scene->unk1C == 0x10 || scene->unk1C == 0x16) {
-        if (scene->unk18 == 0x23) {
+    if (scene->eventId == HUD_BANNER_STRIKEOUT || scene->eventId == HUD_BANNER_BUNT_STRIKEOUT) {
+        if (scene->frameCount == 0x23) {
             playSoundEffect(0x15C);
         }
     }
     return;
+// The exits above share this block. Moving the checks into an inline helper changes the code.
 remove:
-    g_UnkSound_32718._07 = 0;
+    g_HudEventQueue.currentEvent = 0;
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
 }
 
 // .text:0x00096914 size:0x78 mapped:0x806D59A8
 void toyfield_hud_turns_diamondMap(void) {
-    if (animRelated[0xC7] == 0 && g_GameLogic.hudElementLoadingInd != 0) {
+    if (g_MatchHudState[MATCH_HUD_MINI_MAP_SHOWN] == 0 && g_GameLogic.hudElementLoadingInd != 0) {
         insertSceneTask(drawDiamondMiniMap_init, 2);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            insertSceneTask(toyFieldDrawRelated_miniMap, 2);
+            insertSceneTask(toyFieldHud_turnCounterInit, 2);
         }
     }
 }
@@ -1817,7 +1823,7 @@ void drawDiamondMiniMap_init(void) {
     int i;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_8D88);
+        addGraphicsElementToScene((DrawingSceneStruct*)scene, toyFieldBasesMiniMapRecords);
         for (i = 1; i < 4; i++) {
             if ((&g_Minigame.toyField_runnerOnHome)[i] != 0) {
                 REC_AT(scene, 1, i)->flags |= UI_FLAG_VISIBLE;
@@ -1828,7 +1834,7 @@ void drawDiamondMiniMap_init(void) {
             }
             REC_AT(scene, 1, i)->frame = (i - 1) << 16;
         }
-        if (g_Minigame._19A2 != 0) {
+        if (g_Minigame.toyField_basesLoadedTurns != 0) {
             REC(scene, 5)->flags |= UI_FLAG_VISIBLE;
         }
     } else {
@@ -1842,7 +1848,7 @@ void drawDiamondMiniMap_init(void) {
             }
         }
     }
-    animRelated[0xC7] = 1;
+    g_MatchHudState[MATCH_HUD_MINI_MAP_SHOWN] = 1;
     scene->frameCount = 0;
     scene->phase = 0;
     scene->slots[0] = 0;
@@ -1878,14 +1884,12 @@ void drawDiamondMiniMap_ongoing(void) {
     } else {
         scene->frameCount = 0xFFFF;
     }
-    if (animRelated[0x96] != 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0) {
         goto remove;
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        if (g_Practice.tutorialState == 0) {
-            goto remove;
-        }
-        if (g_Practice.completionMenuActive != 0) {
+        if (g_Practice.tutorialState == 0 ||
+            g_Practice.completionMenuActive != 0) {
             goto remove;
         }
     }
@@ -1980,11 +1984,11 @@ void drawDiamondMiniMap_ongoing(void) {
                 }
                 REC(scene, idx)->flags |= UI_FLAG_VISIBLE;
                 {
-                    f32 mapX = lbl_3_data_C1CC[2] * runner->position.x;
-                    f32 mapY = lbl_3_data_C1CC[3] * -runner->position.z;
+                    f32 mapX = diamondMiniMapTransform[2] * runner->position.x;
+                    f32 mapY = diamondMiniMapTransform[3] * -runner->position.z;
 
-                    mapX += lbl_3_data_C1CC[0];
-                    mapY += lbl_3_data_C1CC[1];
+                    mapX += diamondMiniMapTransform[0];
+                    mapY += diamondMiniMapTransform[1];
                     REC(scene, idx)->pos.x = mapX;
                     REC(scene, idx)->pos.y = mapY;
                 }
@@ -2016,7 +2020,7 @@ void drawDiamondMiniMap_ongoing(void) {
         REC(scene, 13)->flags &= ~UI_FLAG_VISIBLE;
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE &&
             g_GameLogic.teamIsCPU[g_GameLogic.teamBatting] == 0 &&
-            g_GameLogic.autoRunningInd[g_GameLogic.homeTeamBattingInd_fieldingTeam] != 0) {
+            g_GameLogic.autoRunningInd[g_GameLogic.battingTeamIsHome] != 0) {
             REC(scene, 13)->flags |= UI_FLAG_VISIBLE;
         }
     }
@@ -2034,13 +2038,14 @@ void drawDiamondMiniMap_ongoing(void) {
         }
         setMiniMapAlpha(scene, alpha);
     }
-    if (g_GameLogic.hudLoadingRelated != 0 || g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION ||
+    if (g_GameLogic.hudHiddenBetweenPlays != 0 || g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION ||
         g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME || g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU) {
         goto remove;
     }
     return;
+// The exits above share this block. Moving the checks into an inline helper changes the code.
 remove:
-    animRelated[0xC7] = 0;
+    g_MatchHudState[MATCH_HUD_MINI_MAP_SHOWN] = 0;
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
 }
@@ -2061,7 +2066,7 @@ void offscreenFielderIndicator_update(void) {
     f32 screenX;
     f32 screenY;
 
-    if (animRelated[0x96] != 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
         return;
@@ -2088,8 +2093,8 @@ void offscreenFielderIndicator_update(void) {
         REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
     } else if (g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] != 0) {
         REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
-    } else if (g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] != 0 &&
-               g_GameLogic.autoFielding[g_GameLogic.awayTeamBattingInd_battingTeam] != 0) {
+    } else if (g_GameLogic.teamAIInd[g_GameLogic.fieldingTeamIsHome] != 0 &&
+               g_GameLogic.autoFielding[g_GameLogic.fieldingTeamIsHome] != 0) {
         REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
     } else if (g_FieldingLogic.secondaryFielderActiveInd != 0) {
         REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
@@ -2119,7 +2124,7 @@ void HUD_initStarChance(void) {
 void HUD_ongoingStarChance(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (animRelated[0x96] != 0 || REC(scene, 0)->animResult == 2) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || REC(scene, 0)->animResult == 2) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     }
@@ -2135,7 +2140,7 @@ void starChanceVsHud_init(void) {
 void starChanceVsHud_update(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
-    if (animRelated[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_STAR_CHANCE_VS) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_STAR_CHANCE_VS) {
         removeGraphicsElementFromScene(node);
         removeCurrentDrawingItem();
     }
@@ -2148,8 +2153,8 @@ void scoutMissionIntro_init(void) {
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoutMissionIntroDescriptors);
     REC(scene, 2)->frame = scoutMissionBannerFrames[scoutState.scoutMissionID] << 16;
     REC(scene, 3)->frame = scoutMissionBannerFrames[scoutState.scoutMissionID] << 16;
-    animRelated[0xB4] = 0;
-    animRelated[0xB3] = 0;
+    g_MatchHudState[MATCH_HUD_SCOUT_RESULT] = 0;
+    g_MatchHudState[MATCH_HUD_SCOUT_MISSION] = 0;
     currentDrawingItem->func = scoutMissionIntro_update;
 }
 
@@ -2157,7 +2162,7 @@ void scoutMissionIntro_init(void) {
 void scoutMissionIntro_update(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
-    if (animRelated[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_STAR_CHANCE_VS) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_STAR_CHANCE_VS) {
         insertSceneTask(scoutMissionBanner_init, 2);
         removeGraphicsElementFromScene(node);
         removeCurrentDrawingItem();
@@ -2168,14 +2173,14 @@ void scoutMissionIntro_update(void) {
 void scoutMissionCountdown_init(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (animRelated[0xB5] != 0) {
+    if (g_MatchHudState[MATCH_HUD_SCOUT_COUNTDOWN_SHOWN] != 0) {
         removeCurrentDrawingItem();
     } else {
         addGraphicsElementToScene((DrawingSceneStruct*)scene, scoutMissionCountdownDescriptors.records);
         if (scoutState.scoutResult == SCOUT_RESULT_FAILED) {
             REC(scene, 0)->elementIndex = 0x5A;
         }
-        animRelated[0xB5] = 1;
+        g_MatchHudState[MATCH_HUD_SCOUT_COUNTDOWN_SHOWN] = 1;
         currentDrawingItem->func = scoutMissionCountdown_update;
     }
 }
@@ -2192,15 +2197,15 @@ void scoutMissionCountdown_update(void) {
             return;
         }
     } else {
-        if (g_UnkSound_32718._07 == 0 || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
+        if (g_HudEventQueue.currentEvent == HUD_BANNER_NONE || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
             REC(scene, 0)->playMode = UI_PLAY_FORWARD;
         }
-        if (animRelated[0x96] == 0 && scoutState.scoutCountdown != 0 &&
+        if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && scoutState.scoutCountdown != 0 &&
             (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL)) {
             return;
         }
     }
-    animRelated[0xB4] = 0;
+    g_MatchHudState[MATCH_HUD_SCOUT_RESULT] = 0;
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
 }
@@ -2218,9 +2223,9 @@ void scoutMissionStart_init(void) {
 void scoutMissionStart_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (animRelated[0x96] != 0 || REC(scene, 0)->animResult == 2) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || REC(scene, 0)->animResult == 2) {
         insertSceneTask(scoutMissionBanner_init, 2);
-        animRelated[0xB3] = 0;
+        g_MatchHudState[MATCH_HUD_SCOUT_MISSION] = 0;
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     }
@@ -2232,7 +2237,7 @@ void scoutMissionBanner_init(void) {
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoutMissionBannerDescriptors);
     REC(scene, 2)->frame = scoutMissionBannerFrames[scoutState.scoutMissionID] << 16;
-    scene->unk1C = scoutState.scoutMissionID;
+    scene->missionId = scoutState.scoutMissionID;
     currentDrawingItem->func = scoutMissionBanner_update;
 }
 
@@ -2240,8 +2245,8 @@ void scoutMissionBanner_init(void) {
 void scoutMissionBanner_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (!(animRelated[0x96] != 0 ||
-          (scene->unk1C != scoutState.scoutMissionID && scoutState.scoutResult != SCOUT_RESULT_SUCCEEDED) ||
+    if (!(g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 ||
+          (scene->missionId != scoutState.scoutMissionID && scoutState.scoutResult != SCOUT_RESULT_SUCCEEDED) ||
           g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION ||
           (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION && scoutState.scoutResult != SCOUT_RESULT_PENDING) ||
           (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT && scoutState.scoutResult == SCOUT_RESULT_SUCCEEDED))) {
@@ -2269,12 +2274,12 @@ void scoutMissionProgress_init(void) {
     int shown;
     int achieved;
 
-    if (animRelated[0xB4] != 0) {
-        scene->unk1C = 2;
+    if (g_MatchHudState[MATCH_HUD_SCOUT_RESULT] != 0) {
+        scene->openReason = 2;
     } else if (g_GameLogic.gameStatus == GAME_STATUS_STAR_CHANCE_VS) {
-        scene->unk1C = 1;
+        scene->openReason = 1;
     } else {
-        scene->unk1C = 0;
+        scene->openReason = 0;
     }
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoutMissionProgressDescriptors);
     for (i = 0, shown = 0; i < PLAYERS_PER_TEAM; i++) {
@@ -2295,7 +2300,7 @@ void scoutMissionProgress_init(void) {
                     if (k < achieved) {
                         REC(scene, slot)->frame = 1 << 16;
                     } else if (k < scoutState.entries[i].amount + achieved) {
-                        if (scene->unk1C == 2) {
+                        if (scene->openReason == 2) {
                             REC(scene, slot)->frame = 40 << 16;
                         } else {
                             REC(scene, slot)->frame = 60 << 16;
@@ -2311,7 +2316,7 @@ void scoutMissionProgress_init(void) {
         removeCurrentDrawingItem();
     } else {
         REC(scene, 1)->frame = (shown - 1) << 16;
-        scene->unk1A = shown;
+        scene->rowCount = shown;
         currentDrawingItem->func = scoutMissionProgress_update;
     }
 }
@@ -2322,27 +2327,27 @@ void scoutMissionProgress_update(void) {
     int i;
     int k;
 
-    if (animRelated[0x96] == 0) {
-        if (g_UnkSound_32718._07 == 0 || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0) {
+        if (g_HudEventQueue.currentEvent == HUD_BANNER_NONE || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
             REC(scene, 0)->playMode = UI_PLAY_FORWARD;
             REC(scene, 2)->playMode = UI_PLAY_FORWARD;
             REC(scene, 3)->playMode = UI_PLAY_FORWARD;
             REC(scene, 4)->playMode = UI_PLAY_FORWARD;
             REC(scene, 5)->playMode = UI_PLAY_FORWARD;
         }
-        if (scene->unk1C == 2) {
-            if (animRelated[0xB4] == 0) {
+        if (scene->openReason == 2) {
+            if (g_MatchHudState[MATCH_HUD_SCOUT_RESULT] == 0) {
                 goto remove;
             }
-        } else if (scene->unk1C != 0) {
+        } else if (scene->openReason != 0) {
             if (g_GameLogic.gameStatus != GAME_STATUS_STAR_CHANCE_VS) {
                 goto remove;
             }
-        } else if (animRelated[0xB3] == 0) {
+        } else if (g_MatchHudState[MATCH_HUD_SCOUT_MISSION] == 0) {
             goto remove;
         }
-        if (scene->unk1C != 2) {
-            for (i = 0; i < scene->unk1A; i++) {
+        if (scene->openReason != 2) {
+            for (i = 0; i < scene->rowCount; i++) {
                 for (k = 1; k <= 5; k++) {
                     if ((graphicsRelatedArray[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object->frame >> 16) > 40) {
                         graphicsRelatedArray[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object->frame = 60 << 16;
@@ -2352,6 +2357,7 @@ void scoutMissionProgress_update(void) {
         }
         return;
     }
+// The exits above share this block. Moving the checks into an inline helper changes the code.
 remove:
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
@@ -2367,14 +2373,14 @@ void championshipHud_init(void) {
 void championshipHud_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (animRelated[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_CHAMPIONSHIP || REC(scene, 0)->animResult == 2) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_CHAMPIONSHIP || REC(scene, 0)->animResult == 2) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     }
 }
 
 static inline int teamIconFrame(int team) {
-    return g_GameLogic.teams[team] + g_GameLogic.teamIsCPU[team] * 4;
+    return g_GameLogic.teamPort[team] + g_GameLogic.teamIsCPU[team] * 4;
 }
 
 // .text:0x00094760 size:0x158 mapped:0x806D37F4
@@ -2382,8 +2388,8 @@ void teamLogosHud_init(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, teamLogosHudRecords);
-    REC(scene, 3)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[0].captain][0];
-    REC(scene, 4)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[1].captain][0];
+    REC(scene, 3)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][0];
+    REC(scene, 4)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][0];
     REC(scene, 3)->frame = g_GameLogic.logo[0].variationID << 16;
     REC(scene, 4)->frame = g_GameLogic.logo[1].variationID << 16;
     overrideUIPartTexture(scene, 5, 1, 0x25, teamIconFrame(g_GameLogic.homeTeamInd));
@@ -2395,14 +2401,14 @@ void teamLogosHud_init(void) {
 void teamLogosHud_update(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
-    if (animRelated[0x96] != 0 || g_GameLogic._125 > 9) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatusStep > 9) {
         removeGraphicsElementFromScene(node);
         removeCurrentDrawingItem();
     }
 }
 
 // .text:0x00094194 size:0x574 mapped:0x806D3228
-void relatedToAnimatingEndOfGame(void) {
+void endOfGameHud_init(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
     int i;
     int score;
@@ -2415,8 +2421,8 @@ void relatedToAnimatingEndOfGame(void) {
         REC(scene, 17)->flags &= ~UI_FLAG_VISIBLE;
     }
     for (i = 0; i < 3; i++) {
-        REC_AT(scene, 3, i)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[0].captain][1];
-        REC_AT(scene, 6, i)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[1].captain][1];
+        REC_AT(scene, 3, i)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
+        REC_AT(scene, 6, i)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
         REC_AT(scene, 3, i)->frame = g_GameLogic.logo[0].variationID << 16;
         REC_AT(scene, 6, i)->frame = g_GameLogic.logo[1].variationID << 16;
     }
@@ -2472,14 +2478,14 @@ void relatedToAnimatingEndOfGame(void) {
         REC(scene, 15)->flags &= ~UI_FLAG_VISIBLE;
         REC(scene, 16)->flags &= ~UI_FLAG_VISIBLE;
     }
-    currentDrawingItem->func = fn_3_9413C;
+    currentDrawingItem->func = endOfGameHud_update;
 }
 
 // .text:0x0009413C size:0x58 mapped:0x806D31D0
-void fn_3_9413C(void) {
+void endOfGameHud_update(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
-    if (animRelated[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_END_OF_GAME) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_END_OF_GAME) {
         removeGraphicsElementFromScene(node);
         removeCurrentDrawingItem();
     }
@@ -2490,8 +2496,8 @@ void graphics_ShowScoreUpdateOnRBI_initial(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, rbiScoreUpdateRecords);
-    REC(scene, 2)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[0].captain][1];
-    REC(scene, 3)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[1].captain][1];
+    REC(scene, 2)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
+    REC(scene, 3)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
     REC(scene, 2)->frame = g_GameLogic.logo[0].variationID << 16;
     REC(scene, 3)->frame = g_GameLogic.logo[1].variationID << 16;
     REC(scene, 4)->frame = 0 << 16;
@@ -2502,8 +2508,8 @@ void graphics_ShowScoreUpdateOnRBI_initial(void) {
     REC(scene, 9)->frame = 5 << 16;
 
     updateRBIScoreDigits(scene);
-    animRelated[0x98] = 1;
-    scene->unk18 = 0;
+    g_MatchHudState[MATCH_HUD_SCORE_POPUP] = 1;
+    scene->frameCount = 0;
     currentDrawingItem->func = graphics_ShowScoreUpdateOnRBI_ongoing;
 }
 
@@ -2511,24 +2517,24 @@ void graphics_ShowScoreUpdateOnRBI_initial(void) {
 void graphics_ShowScoreUpdateOnRBI_ongoing(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (animRelated[0x98] == 2) {
-        animRelated[0x98] = 1;
-        scene->unk18 = 0;
+    if (g_MatchHudState[MATCH_HUD_SCORE_POPUP] == 2) {
+        g_MatchHudState[MATCH_HUD_SCORE_POPUP] = 1;
+        scene->frameCount = 0;
     }
-    if (scene->unk18 < 0xFFFE) {
-        scene->unk18++;
+    if (scene->frameCount < 0xFFFE) {
+        scene->frameCount++;
     } else {
-        scene->unk18 = 0xFFFF;
+        scene->frameCount = 0xFFFF;
     }
-    if (!(animRelated[0x96] != 0 || (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION && g_GameLogic._125 == 9) ||
-        (g_GameLogic.gameStatus == GAME_STATUS_END_OF_GAME && g_GameLogic._125 == 4) ||
-        (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE && (g_GameLogic._125 == 0xA || g_GameLogic._125 == 0xB)) ||
-        ((g_UnkSound_32718._07 == 7 || g_UnkSound_32718._07 == 0x14) && scene->unk18 > 30) ||
+    if (!(g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION && g_GameLogic.gameStatusStep == 9) ||
+        (g_GameLogic.gameStatus == GAME_STATUS_END_OF_GAME && g_GameLogic.gameStatusStep == 4) ||
+        (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE && (g_GameLogic.gameStatusStep == 0xA || g_GameLogic.gameStatusStep == 0xB)) ||
+        ((g_HudEventQueue.currentEvent == HUD_BANNER_GROUND_RULE_DOUBLE || g_HudEventQueue.currentEvent == HUD_BANNER_BALL_DEAD) && scene->frameCount > 30) ||
         g_GameLogic.gameStatus == GAME_STATUS_TRANSITION || g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_TO_MINIGAME_START ||
-        (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && scene->unk18 > 90))) {
+        (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && scene->frameCount > 90))) {
         updateRBIScoreDigits(scene);
     } else {
-        animRelated[0x98] = 0;
+        g_MatchHudState[MATCH_HUD_SCORE_POPUP] = 0;
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
     }
@@ -2578,16 +2584,16 @@ void homeRunScoreTicker_init(void) {
     HudDigitScene* scene = (HudDigitScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, homeRunScoreTickerRecords);
-    REC(scene, 1)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[0].captain][1];
-    REC(scene, 2)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[1].captain][1];
+    REC(scene, 1)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][1];
+    REC(scene, 2)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][1];
     REC(scene, 1)->frame = g_GameLogic.logo[0].variationID << 16;
     REC(scene, 2)->frame = g_GameLogic.logo[1].variationID << 16;
-    if (g_GameLogic.homeTeamBattingInd_fieldingTeam == 0) {
-        SHOWN(scene, 0) = g_Scores._A0;
+    if (g_GameLogic.battingTeamIsHome == 0) {
+        SHOWN(scene, 0) = g_Scores.battingTeamScoreAtStartOfPlay;
         SHOWN(scene, 1) = g_Scores.scores[1].total;
     } else {
         SHOWN(scene, 0) = g_Scores.scores[0].total;
-        SHOWN(scene, 1) = g_Scores._A0;
+        SHOWN(scene, 1) = g_Scores.battingTeamScoreAtStartOfPlay;
     }
     TARGET(scene, 0) = SHOWN(scene, 0);
     TARGET(scene, 1) = SHOWN(scene, 1);
@@ -2606,7 +2612,7 @@ void homeRunScoreTicker_update(void) {
     } else {
         scene->frameCount = 0xFFFF;
     }
-    if (animRelated[0x96] == 0 && g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_END) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_END) {
         scoreTicker_update(scene);
         if (scene->settled == 0 && (REC(scene, 0)->frame >> 16) >= 21) {
             REC(scene, 0)->playMode = UI_PLAY_STOP;
@@ -2615,7 +2621,7 @@ void homeRunScoreTicker_update(void) {
             scene->settled = 1;
         }
         if (scene->frameCount >= 30 && (scene->frameCount - 30) % 27 == 0) {
-            int team = g_GameLogic.homeTeamBattingInd_fieldingTeam;
+            int team = g_GameLogic.battingTeamIsHome;
 
             if (TARGET(scene, team) < g_Scores.scores[team].total) {
                 TARGET(scene, team)++;
@@ -2624,7 +2630,7 @@ void homeRunScoreTicker_update(void) {
     } else {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
-        animRelated[0xC5] = 0;
+        g_MatchHudState[MATCH_HUD_HOME_RUN_TICKER_SHOWN] = 0;
     }
 }
 
@@ -2732,13 +2738,13 @@ void scoreTicker_update(HudDigitScene* scene) {
             (runs) = 99;                                                                                    \
         }                                                                                                   \
         if ((runs) < 10) {                                                                                  \
-            REC_PREV_AT((scene), 6, (col))->elementIndex = lbl_3_data_F1FC[0];                              \
+            REC_PREV_AT((scene), 6, (col))->elementIndex = scoreboardOneDigitElements[0];                              \
             overrideUIPartTexture((scene), (col) + 5, 1, 0xC4, (runs));                                                 \
         } else {                                                                                            \
             overrideUIPartTexture((scene), (col) + 5, 2, 0xC4, (runs) % 10);                                            \
             overrideUIPartTexture((scene), (col) + 5, 1, 0xC4, (runs) / 10);                                            \
         }                                                                                                   \
-        if ((inning) < animRelated[0xCF] || ((inning) == animRelated[0xCF] && animRelated[0xD0] != 0)) {    \
+        if ((inning) < g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] || ((inning) == g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] && g_MatchHudState[MATCH_HUD_SCOREBOARD_HALF_INNING] != 0)) {    \
             REC_PREV_AT((scene), 0x11, (col))->flags |= UI_FLAG_VISIBLE;                                    \
             (runs) = g_Scores.scores[1].byInning[(inning) - 1];                                             \
             if ((runs) >= 99) {                                                                             \
@@ -2750,7 +2756,7 @@ void scoreTicker_update(HudDigitScene* scene) {
                     overrideUIPartTexture((scene), (col) + 0x10, 2, 0xC4, 0xB);                                         \
                     overrideUIPartTexture((scene), (col) + 0x10, 1, 0xC4, (runs));                                      \
                 } else {                                                                                    \
-                    REC_PREV_AT((scene), 0x11, (col))->elementIndex = lbl_3_data_F1FC[0];                   \
+                    REC_PREV_AT((scene), 0x11, (col))->elementIndex = scoreboardOneDigitElements[0];                   \
                     overrideUIPartTexture((scene), (col) + 0x10, 1, 0xC4, (runs));                                      \
                 }                                                                                           \
             } else {                                                                                        \
@@ -2759,7 +2765,7 @@ void scoreTicker_update(HudDigitScene* scene) {
             }                                                                                               \
         } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {                                    \
             REC_PREV_AT((scene), 0x11, (col))->flags |= UI_FLAG_VISIBLE;                                    \
-            REC_PREV_AT((scene), 0x11, (col))->elementIndex = lbl_3_data_F1FC[0];                           \
+            REC_PREV_AT((scene), 0x11, (col))->elementIndex = scoreboardOneDigitElements[0];                           \
             overrideUIPartTexture((scene), (col) + 0x10, 1, 0xC4, 10);                                                  \
         }                                                                                                   \
     } while (0)
@@ -2772,19 +2778,19 @@ void manageScoreboardGraphic(void) {
     int inning;
     int runs;
 
-    if (animRelated[0xCF] == 12) {
+    if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] == 12) {
         scoreboardRecords[0].elementIndex = 0xC9;
         wideBoard = TRUE;
         scoreboardRecords[1].elementIndex = 0xC1;
-    } else if (animRelated[0xCF] == 11) {
+    } else if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] == 11) {
         scoreboardRecords[0].elementIndex = 0xC8;
         wideBoard = TRUE;
         scoreboardRecords[1].elementIndex = 0xC1;
-    } else if (animRelated[0xCF] == 10) {
+    } else if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] == 10) {
         scoreboardRecords[0].elementIndex = 0xC7;
         wideBoard = TRUE;
         scoreboardRecords[1].elementIndex = 0xC1;
-    } else if (animRelated[0xCF] > 5 || g_Scores.inningLimit > 5) {
+    } else if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] > 5 || g_Scores.inningLimit > 5) {
         scoreboardRecords[0].elementIndex = 0xC6;
         wideBoard = TRUE;
         scoreboardRecords[1].elementIndex = 0xC1;
@@ -2794,18 +2800,18 @@ void manageScoreboardGraphic(void) {
     }
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoreboardRecords);
     if (wideBoard) {
-        REC(scene, 2)->anchorSub = lbl_3_data_F20C[0];
-        REC(scene, 3)->anchorSub = lbl_3_data_F20C[12];
+        REC(scene, 2)->anchorSub = wideScoreboardAnchorSubs[0];
+        REC(scene, 3)->anchorSub = wideScoreboardAnchorSubs[12];
         for (value = 0; value < 11; value++) {
-            REC_AT(scene, 6, value)->anchorSub = lbl_3_data_F20C[value + 1];
-            REC_AT(scene, 0x11, value)->anchorSub = lbl_3_data_F20C[value + 13];
+            REC_AT(scene, 6, value)->anchorSub = wideScoreboardAnchorSubs[value + 1];
+            REC_AT(scene, 0x11, value)->anchorSub = wideScoreboardAnchorSubs[value + 13];
         }
     }
-    REC(scene, 4)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[0].captain][0];
-    REC(scene, 5)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[1].captain][0];
+    REC(scene, 4)->elementIndex = teamLogoElements[g_GameLogic.logo[0].captain][0];
+    REC(scene, 5)->elementIndex = teamLogoElements[g_GameLogic.logo[1].captain][0];
     REC(scene, 4)->frame = g_GameLogic.logo[0].variationID << 16;
     REC(scene, 5)->frame = g_GameLogic.logo[1].variationID << 16;
-    if (animRelated[0xCF] >= 1) {
+    if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] >= 1) {
         REC(scene, 15)->flags |= UI_FLAG_VISIBLE;
         REC(scene, 16)->flags |= UI_FLAG_VISIBLE;
         value = g_Scores.scores[0].total;
@@ -2813,7 +2819,7 @@ void manageScoreboardGraphic(void) {
             value = 99;
         }
         if (value < 10) {
-            REC(scene, 15)->elementIndex = lbl_3_data_F1FC[0];
+            REC(scene, 15)->elementIndex = scoreboardOneDigitElements[0];
             overrideUIPartTexture(scene, 0xF, 1, 0xC4, value);
         } else {
             overrideUIPartTexture(scene, 0xF, 2, 0xC4, value % 10);
@@ -2824,14 +2830,14 @@ void manageScoreboardGraphic(void) {
             value = 99;
         }
         if (value < 10) {
-            REC(scene, 16)->elementIndex = lbl_3_data_F1FC[0];
+            REC(scene, 16)->elementIndex = scoreboardOneDigitElements[0];
             overrideUIPartTexture(scene, 0x10, 1, 0xC4, value);
         } else {
             overrideUIPartTexture(scene, 0x10, 2, 0xC4, value % 10);
             overrideUIPartTexture(scene, 0x10, 1, 0xC4, value / 10);
         }
     }
-    if (animRelated[0xCF] >= 2 || animRelated[0xD0] != 0) {
+    if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] >= 2 || g_MatchHudState[MATCH_HUD_SCOREBOARD_HALF_INNING] != 0) {
         REC(scene, 26)->flags |= UI_FLAG_VISIBLE;
         REC(scene, 27)->flags |= UI_FLAG_VISIBLE;
         value = g_Scores.scores[1].total;
@@ -2839,7 +2845,7 @@ void manageScoreboardGraphic(void) {
             value = 99;
         }
         if (value < 10) {
-            REC(scene, 26)->elementIndex = lbl_3_data_F1FC[0];
+            REC(scene, 26)->elementIndex = scoreboardOneDigitElements[0];
             overrideUIPartTexture(scene, 0x1A, 1, 0xC4, value);
         } else {
             overrideUIPartTexture(scene, 0x1A, 2, 0xC4, value % 10);
@@ -2850,21 +2856,21 @@ void manageScoreboardGraphic(void) {
             value = 99;
         }
         if (value < 10) {
-            REC(scene, 27)->elementIndex = lbl_3_data_F1FC[0];
+            REC(scene, 27)->elementIndex = scoreboardOneDigitElements[0];
             overrideUIPartTexture(scene, 0x1B, 1, 0xC4, value);
         } else {
             overrideUIPartTexture(scene, 0x1B, 2, 0xC4, value % 10);
             overrideUIPartTexture(scene, 0x1B, 1, 0xC4, value / 10);
         }
     }
-    if (animRelated[0xCF] >= 10) {
+    if (g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] >= 10) {
         col = 1;
         value = 10;
         for (; col <= 9; col++, value++) {
-            if (value <= animRelated[0xCF]) {
+            if (value <= g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING]) {
                 inning = value;
             } else {
-                if (value == animRelated[0xCF] + 1) {
+                if (value == g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] + 1) {
                     continue;
                 }
                 inning = col;
@@ -2872,34 +2878,34 @@ void manageScoreboardGraphic(void) {
             SHOW_INNING_COLUMN(scene, col, inning, runs);
         }
     } else {
-        for (col = 1; col <= animRelated[0xCF]; col++) {
+        for (col = 1; col <= g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING]; col++) {
             SHOW_INNING_COLUMN(scene, col, col, runs);
         }
     }
-    animRelated[0xCD] = 0;
-    animRelated[0xCE] = 0;
-    scene->unk1A = 0;
-    currentDrawingItem->func = fn_3_91E4C;
+    g_MatchHudState[MATCH_HUD_SCOREBOARD_REMOVE] = 0;
+    g_MatchHudState[MATCH_HUD_SCOREBOARD_CLOSE] = 0;
+    scene->holdFrames = 0;
+    currentDrawingItem->func = scoreboardHud_update;
 }
 
 #undef SHOW_INNING_COLUMN
 
 // .text:0x00091E4C size:0x178 mapped:0x806D0EE0
-void fn_3_91E4C(void) {
+void scoreboardHud_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
     int i;
     int frame;
 
     do {
-        if (animRelated[0xCD] != 0) {
+        if (g_MatchHudState[MATCH_HUD_SCOREBOARD_REMOVE] != 0) {
             break;
         }
-        if (animRelated[0xCE] != 0) {
+        if (g_MatchHudState[MATCH_HUD_SCOREBOARD_CLOSE] != 0) {
             REC(scene, 0)->playMode = UI_PLAY_BACKWARD;
             REC(scene, 1)->playMode = UI_PLAY_BACKWARD;
             frame = REC(scene, 1)->frame >> 16;
             for (i = 0; i < 11; i++) {
-                if (frame <= lbl_3_data_F200[i]) {
+                if (frame <= scoreboardColumnCloseFrames[i]) {
                     if (i == 0) {
                         REC(scene, 2)->playMode = UI_PLAY_BACKWARD;
                         REC(scene, 3)->playMode = UI_PLAY_BACKWARD;
@@ -2908,8 +2914,8 @@ void fn_3_91E4C(void) {
                     REC_AT(scene, 0x11, i)->playMode = UI_PLAY_BACKWARD;
                 }
             }
-            scene->unk1A++;
-            if (scene->unk1A >= 45) {
+            scene->holdFrames++;
+            if (scene->holdFrames >= 45) {
                 break;
             }
         }
@@ -2928,16 +2934,16 @@ void upcomingBattersHud_init(void) {
     int i;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, upcomingBattersHudRecords);
-    REC(scene, 3)->elementIndex = lbl_3_data_F344[g_d_GameSettings.StadiumID];
+    REC(scene, 3)->elementIndex = upcomingBattersStadiumElements[g_d_GameSettings.StadiumID];
     for (i = 0; i < 3; i++) {
-        int slot = g_GameLogic.currentBatterPerTeam[g_GameLogic.awayTeamBattingInd_battingTeam] + i;
+        int slot = g_GameLogic.currentBatterPerTeam[g_GameLogic.fieldingTeamIsHome] + i;
 
         if (slot > 9) {
             slot -= 9;
         }
         REC_AT(scene, 5, i)->frame =
             inMemRoster[g_GameLogic.teamFielding]
-                       [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][slot][0]]
+                       [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][slot][0]]
                            .stats.CharID
             << 16;
     }
@@ -2949,24 +2955,24 @@ void upcomingBattersHud_init(void) {
 void upcomingBattersHud_update(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
-    if (animRelated[0x96] != 0 || animRelated[0xCD] != 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_MatchHudState[MATCH_HUD_SCOREBOARD_REMOVE] != 0) {
         removeGraphicsElementFromScene(node);
         removeCurrentDrawingItem();
     }
 }
 
 // .text:0x00091C70 size:0x5C mapped:0x806D0D04
-void fn_3_91C70(void) {
-    addGraphicsElementToScene(currentDrawingItem, lbl_3_data_F390);
-    animRelated[0xB0] = 1;
-    currentDrawingItem->func = animateScreenRelated;
+void replayHud_init(void) {
+    addGraphicsElementToScene(currentDrawingItem, replayHudRecords);
+    g_MatchHudState[MATCH_HUD_REPLAY_SHOWN] = 1;
+    currentDrawingItem->func = replayHud_update;
 }
 
 // .text:0x00091B9C size:0xD4 mapped:0x806D0C30
-void animateScreenRelated(void) {
+void replayHud_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    if (animRelated[0x96] == 0) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0) {
         if ((REC(scene, 0)->frame >> 16) >= 75) {
             REC(scene, 1)->flags |= UI_FLAG_VISIBLE;
         }
@@ -2977,27 +2983,27 @@ void animateScreenRelated(void) {
     }
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
-    animRelated[0xB0] = 0;
-    animRelated[0xB1] = 0;
+    g_MatchHudState[MATCH_HUD_REPLAY_SHOWN] = 0;
+    g_MatchHudState[MATCH_HUD_REPLAY_REQUESTED] = 0;
 }
 
 // .text:0x00091B50 size:0x4C mapped:0x806D0BE4
-void fn_3_91B50(void) {
-    addGraphicsElementToScene(currentDrawingItem, lbl_3_data_F350);
-    currentDrawingItem->func = fn_3_91AC8;
+void replayPendingHud_init(void) {
+    addGraphicsElementToScene(currentDrawingItem, replayPendingHudRecords);
+    currentDrawingItem->func = replayPendingHud_update;
 }
 
 // .text:0x00091AC8 size:0x88 mapped:0x806D0B5C
-void fn_3_91AC8(void) {
+void replayPendingHud_update(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
-    if (animRelated[0x96] == 0 && g_Stats.replayInd == 0 &&
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && g_Stats.replayInd == 0 &&
         (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT)) {
         return;
     }
     removeGraphicsElementFromScene(node);
     removeCurrentDrawingItem();
-    animRelated[0xB2] = 0;
+    g_MatchHudState[MATCH_HUD_REPLAY_PENDING_SHOWN] = 0;
 }
 
 // .text:0x00091A60 size:0x68 mapped:0x806D0AF4
@@ -3005,10 +3011,10 @@ void ballLandingMarker_init(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, ballLandingMarkerRecords);
-    scene->unk18 = 0;
-    scene->unk1C = 0;
-    scene->unk1E = 0;
-    scene->unk20 = 0;
+    scene->frameCount = 0;
+    scene->markerShown[0] = 0;
+    scene->markerShown[1] = 0;
+    scene->markerShown[2] = 0;
     currentDrawingItem->func = ballLandingMarker_update;
 }
 
@@ -3018,92 +3024,92 @@ void ballLandingMarker_update(void) {
     int x;
     int y;
 
-    if (animRelated[0x96] == 0) {
-        if (scene->unk18 < 0xFFFE) {
-            scene->unk18++;
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0) {
+        if (scene->frameCount < 0xFFFE) {
+            scene->frameCount++;
         } else {
-            scene->unk18 = 0xFFFF;
+            scene->frameCount = 0xFFFF;
         }
-        if (g_UnkSound_32718.hudPopupCode != 0) {
+        if (g_HudEventQueue.hudPopupCode != 0) {
             if (g_Stats.replayInd != 0) {
-                g_UnkSound_32718.hudPopupCode = 0;
+                g_HudEventQueue.hudPopupCode = 0;
                 return;
             }
             if (g_GameLogic.framesOfExitingToMenu != 0) {
-                g_UnkSound_32718.hudPopupCode = 0;
+                g_HudEventQueue.hudPopupCode = 0;
                 return;
             }
-            projectWorldToScreen(&x, &y, FALSE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y,
-                       g_Ball.AtBat_Contact_BallPos.z);
-            switch (g_UnkSound_32718.hudPopupCode) {
+            projectWorldToScreen(&x, &y, FALSE, g_Ball.ballPosition.x, -g_Ball.ballPosition.y,
+                       g_Ball.ballPosition.z);
+            switch (g_HudEventQueue.hudPopupCode) {
             case 1:
-                if (scene->unk1C == 0) {
+                if (scene->markerShown[0] == 0) {
                     REC(scene, 0)->frame = 0;
                     REC(scene, 0)->flags |= UI_FLAG_VISIBLE;
                     REC(scene, 0)->playMode = UI_PLAY_FORWARD;
                     REC(scene, 0)->pos.x = x;
                     REC(scene, 0)->pos.y = y;
-                    scene->unk1C = 1;
+                    scene->markerShown[0] = 1;
                 }
                 break;
             case 2:
-                if (scene->unk1E == 0) {
+                if (scene->markerShown[1] == 0) {
                     REC(scene, 1)->frame = 0;
                     REC(scene, 1)->flags |= UI_FLAG_VISIBLE;
                     REC(scene, 1)->playMode = UI_PLAY_FORWARD;
                     REC(scene, 1)->elementIndex = 1;
                     REC(scene, 1)->pos.x = x;
                     REC(scene, 1)->pos.y = y;
-                    scene->unk1E = 1;
+                    scene->markerShown[1] = 1;
                 }
                 break;
             case 3:
-                if (scene->unk1E == 0) {
+                if (scene->markerShown[1] == 0) {
                     REC(scene, 1)->frame = 0;
                     REC(scene, 1)->flags |= UI_FLAG_VISIBLE;
                     REC(scene, 1)->playMode = UI_PLAY_FORWARD;
                     REC(scene, 1)->elementIndex = 2;
                     REC(scene, 1)->pos.x = x;
                     REC(scene, 1)->pos.y = y;
-                    scene->unk1E = 1;
+                    scene->markerShown[1] = 1;
                 }
                 break;
             case 4:
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-                    g_UnkSound_32718.hudPopupCode = 0;
+                    g_HudEventQueue.hudPopupCode = 0;
                     return;
                 }
-                if (scene->unk20 == 0) {
+                if (scene->markerShown[2] == 0) {
                     REC(scene, 2)->frame = 0;
                     REC(scene, 2)->flags |= UI_FLAG_VISIBLE;
                     REC(scene, 2)->playMode = UI_PLAY_STOP;
                     REC(scene, 2)->pos.x = 0.0f;
                     REC(scene, 2)->pos.y = 0.0f;
-                    scene->unk20 = 1;
+                    scene->markerShown[2] = 1;
                 }
                 break;
             }
-            scene->unk18 = 0;
-            g_UnkSound_32718.hudPopupCode = 0;
+            scene->frameCount = 0;
+            g_HudEventQueue.hudPopupCode = 0;
         } else {
-            if (scene->unk1C != 0 && hudRecordFinished(REC(scene, 0))) {
+            if (scene->markerShown[0] != 0 && hudRecordFinished(REC(scene, 0))) {
                 REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
-                scene->unk1C = 0;
+                scene->markerShown[0] = 0;
             }
-            if (scene->unk1E != 0) {
+            if (scene->markerShown[1] != 0) {
                 if (hudRecordFinished(REC(scene, 1))) {
                     REC(scene, 1)->flags &= ~UI_FLAG_VISIBLE;
-                    scene->unk1E = 0;
+                    scene->markerShown[1] = 0;
                 }
             }
-            if (scene->unk20 != 0) {
-                if (scene->unk18 == 30) {
+            if (scene->markerShown[2] != 0) {
+                if (scene->frameCount == 30) {
                     playSoundEffect(0x1AC);
                     REC(scene, 2)->playMode = UI_PLAY_FORWARD;
                 }
                 if (hudRecordFinished(REC(scene, 2))) {
                     REC(scene, 2)->flags &= ~UI_FLAG_VISIBLE;
-                    scene->unk20 = 0;
+                    scene->markerShown[2] = 0;
                 }
             }
         }

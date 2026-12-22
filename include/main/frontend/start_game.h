@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void startGameRelated(void);
+void exitGameSettings(void);
 
 #endif // !__FRONTEND_START_GAME_H_

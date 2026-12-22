@@ -43,10 +43,71 @@ typedef struct MovieBuffer {
     /* 0x20 */ u32 consumed;
 } MovieBuffer;
 
+typedef enum _MOVIE_FLAG {
+    MOVIE_PLAYING = 1 << 0,
+    MOVIE_PAUSED = 1 << 1,
+    MOVIE_STOPPED = 1 << 2,
+    MOVIE_BUFFERING = 1 << 3,       // set at the start until every slot holds a frame
+    MOVIE_PAUSED_BY_DRIVE = 1 << 4, // the disc cover was opened; resumes by itself
+} MOVIE_FLAG;
+
+typedef enum _MOVIE_MODE {
+    MOVIE_MODE_AUDIO = 1 << 0, // play the sound, which then drives the clock
+    MOVIE_MODE_LOOP = 1 << 1,
+} MOVIE_MODE;
+
+/* movie_getStatus returns MOVIE_FLAG bits or one of these. */
+#define MOVIE_STATUS_DRIVE_ERROR 0x80000000 // with the drive status in the low bits
+#define MOVIE_STATUS_FATAL_ERROR 0xA0000000
+#define MOVIE_STATUS_NO_MOVIE    0xC0000000
+
+/* Messages to movie_controlThread. */
+typedef enum _MOVIE_MSG {
+    MOVIE_MSG_OPEN = 0,
+    MOVIE_MSG_PLAY = 1,
+    MOVIE_MSG_STOP = 2,
+    MOVIE_MSG_CLOSE = 3,
+    MOVIE_MSG_QUIT = 4,
+} MOVIE_MSG;
+
+typedef enum _MOVIE_PACKET {
+    MOVIE_PACKET_AUDIO = 0,
+    MOVIE_PACKET_VIDEO = 1,
+} MOVIE_PACKET;
+
+typedef enum _MOVIE_FRAME_TYPE {
+    MOVIE_FRAME_I = 0x10,
+    MOVIE_FRAME_P = 0x20, // from the previous reference frame
+    MOVIE_FRAME_B = 0x30, // from both reference frames
+} MOVIE_FRAME_TYPE;
+
+/* Results of movie_decodeFrame. */
+typedef enum _MOVIE_FRAME_RESULT {
+    MOVIE_FRAME_DONE = 0,
+    MOVIE_FRAME_BAD_TYPE = 1,
+    MOVIE_FRAME_NO_SLOT = 2, // every slot still waits to be shown; try again
+    MOVIE_FRAME_SKIPPED = 3, // too late, or a reference frame is missing
+} MOVIE_FRAME_RESULT;
+
+/* Results of movie_decodePacket. */
+typedef enum _MOVIE_DECODE {
+    MOVIE_DECODE_OK = 0,
+    MOVIE_DECODE_WAIT = 1, // not enough data read yet
+    MOVIE_DECODE_FAILED = 2,
+    MOVIE_DECODE_DONE = 3, // past the last block
+} MOVIE_DECODE;
+
+typedef enum _MOVIE_SLOT {
+    MOVIE_SLOT_EMPTY = 0,
+    MOVIE_SLOT_READY = 1,
+    MOVIE_SLOT_SHOWN = 2,
+} MOVIE_SLOT;
+
+/* A decoded frame. */
 typedef struct MovieSlot {
     u8* data;
     u32 frame;
-    u8 active;
+    u8 state; // MOVIE_SLOT
     u8 unk09[3];
 } MovieSlot;
 
@@ -68,14 +129,14 @@ typedef struct MovieDecoder {
     struct {
         u32 unk00;
         u32 unk04;
-        u32 frames;
-        u32 samples;
+        u32 videoPackets;
+        u32 audioPackets;
         u32 unk10;
-    } frameHeader;
+    } blockHeader;
     u8 pad074[0xC];
     struct {
-        u16 type;
-        u16 mode;
+        u16 type;   // MOVIE_PACKET
+        u16 format; // MOVIE_FRAME_TYPE for video, the ADPCM format for audio
         u32 size;
     } packet;
     u8 pad088[0x18];
@@ -101,31 +162,31 @@ typedef struct MovieDecoder {
     u32 videoPackets;
     u32 audioPackets;
     u8 pad194[0x4];
-    /* 0x198 */ OSTime elapsed; // start of the movie, or the last audio mix if the audio drives the clock
-    OSTime startTime;
+    /* 0x198 */ OSTime clockStart; // start of the movie, or the last audio mix if the audio drives the clock
+    OSTime pauseTime; // when the movie was paused
     /* 0x1A8 */ u64 audioPosition; // audio bytes mixed so far (2 x s16 per sample)
     /* 0x1B0 */ u16 width;
     u16 height;
     s16 top;
     s16 left;
     /* 0x1B8 */ u8 format;
-    u8 mode;
-    u8 flags;
-    u8 audioMode;
+    u8 mode;      // MOVIE_MODE
+    u8 flags;     // MOVIE_FLAG
+    u8 audioMode; // the AI sample rate, 0xFF without audio
     u8 decoding;
 } MovieDecoder;
 
-extern MovieRing lbl_803C79D4;
-extern MovieBuffer lbl_803C7A00;
+extern MovieRing movieAramRing;
+extern MovieBuffer movieRamBuffer;
 
-extern u8 lbl_803CC17C;
-extern u8 lbl_803CC17D;
-extern u8 lbl_803CC17E;
-extern u8 lbl_803CC17F;
-extern u8 lbl_803CC181;
-extern u8 lbl_803CC1A8;
-extern u8 lbl_803CC194;
-extern DrawCallbackNode lbl_801112E0[2];
+extern u8 movieQuitRequested;
+extern u8 movieOpened;
+extern u8 movieDecodeThreadRunning;
+extern u8 movieInitialized;
+extern u8 movieUseAram;
+extern u8 movieAramWriteCount;
+extern u8 movieQuadIndex;
+extern DrawCallbackNode movieDrawCallbacks[2];
 
 typedef struct MovieColorTable {
     s16 y[256];
@@ -136,98 +197,88 @@ typedef struct MovieColorTable {
     u8 clamp[0x600];
 } MovieColorTable;
 
-extern MovieColorTable lbl_801102C0;
+extern MovieColorTable yuvToRgbTable;
 typedef void (*MovieConverter)(u8* y, u32* dst, s32 width, s32 height);
 extern MovieConverter yuv2rgbConverters[2];
-extern u32 lbl_803CC198;
-extern s32 lbl_803CC188;
-extern u8 lbl_803CBAE0;
-extern u8 lbl_802F93E0[2][0xF00];
-extern u16 lbl_801101C0[0x80];
-extern u32 lbl_803CC1A0;
-extern u8 lbl_803CC182;
-extern u8** lbl_803CBAE8[2];
-extern u8** lbl_803CBAF0[2];
-extern u32* lbl_803CBAF8[2];
-extern const char lbl_803CCF00[8];
-extern const char lbl_800E7B98[0x118];
-extern const char lbl_800E7B50[];
-extern const char lbl_800E7B74[];
-extern GXTexObj lbl_803C78A4;
-extern s16* lbl_803CBB00[2];
-extern GXTexFmt lbl_803CBAD8[2];
-extern const GXColor lbl_803CCEE8;
-extern f32 lbl_803CC184;
-extern u8 lbl_801112C0[];
-extern Mtx44 lbl_802FB1E0;
-extern u32 lbl_803CC1A4;
-extern u32 lbl_803CC1AC;
-extern s32 lbl_803CC19C;
-extern MovieDecoder* lbl_803CC170;
-extern u16 lbl_803CBAE2;
-extern u16 lbl_803CBAE4;
-extern u8 lbl_803CC180;
-extern void (*lbl_803CC190)(u32 frame);
-extern u8* lbl_803CC174;
-extern u32 lbl_803CC178;
-extern AIDCallback lbl_803CC18C;
-extern s16 lbl_802F93A0[12];
-extern ARQRequest lbl_803C78C4[2];
-extern ARQRequest lbl_803C7994[2];
-extern const f32 lbl_803CCEEC;
-extern const f32 lbl_803CCEF0;
-extern const f32 lbl_803CCEF4;
-extern const f32 lbl_803CCEF8;
-extern const f32 lbl_803CCEFC;
+extern u32 movieDrawCallbackIndex;
+extern s32 movieAudioDmaIndex;
+extern u8 movieAudioVolume;
+extern u8 movieAudioDmaBuffers[2][0xF00];
+extern u16 movieVolumeCurve[0x80];
+extern u32 movieReadPos;
+extern u8 movieHasFrame;
+extern u8** movieReadPtrs[2];
+extern u8** movieWritePtrs[2];
+extern u32* movieAvailablePtrs[2];
+extern GXTexObj movieTexObj;
+extern s16* movieQuadVerts[2];
+extern GXTexFmt movieTexFormats[2];
+extern f32 movieQuadZ;
+extern u8 movieQuadDisplayList[];
+extern Mtx44 movieProjectionMtx;
+extern u32 movieFileSize;
+extern u32 movieStreamFileSize;
+extern s32 movieDecodeResult;
+extern MovieDecoder* currentMovie;
+extern u16 movieAudioDmaSamples;
+extern u16 movieAudioDmaBytes;
+extern u8 movieDecodeStep;
+extern void (*movieFrameCallback)(u32 frame);
+extern u8* movieStreamBuf;
+extern u32 movieStreamBufSize;
+extern AIDCallback moviePrevDmaCallback;
+extern s16 movieQuadVerts1[12];
+extern ARQRequest movieAramReadRequests[2];
+extern ARQRequest movieAramWriteRequests[2];
 extern OSMessageQueue movieMessageQueue;
-extern OSThread lbl_802FB220;
+extern OSThread movieDecodeThreadObj;
 
-void fn_800A63C8(void);
-void fn_800A6D10(s32 consumed);
-void fn_800A6E24(AssetLoadInstructions* instr, u8* buf, s32 size);
+void freeAramLow(void);
+void consumeDiskStream(s32 consumed);
+void startDiskStream(AssetLoadInstructions* instr, u8* buf, s32 size);
 void freeMemoryBlock(void* block);
-u32 fn_800A6418(u32 size);
+u32 allocAramLow(u32 size);
 void* _OSAllocFromHeap(s32 alignment, s32 size);
 void ARQSetChunkSize(u32 size);
 void ARQFlushQueue(void);
-void fn_800A6C80(void);
+void cancelDiskStream(void);
 
-void fn_800AD070(void);
-u32 fn_800AD490(MovieDecoder* player);
-void fn_800AD500(MovieDecoder* player, u8* data);
-u32 fn_800AD6BC(MovieDecoder* player);
-BOOL fn_800AD780(MovieDecoder* player);
-void fn_800AD830(MovieDecoder* player);
-void fn_800AD914(MovieDecoder* self);
-void fn_800AD95C(MovieDecoder* self, u8 flag);
-void fn_800AD9F4(MovieDecoder* player);
-BOOL fn_800ADAFC(void);
-BOOL fn_800ADB04(AssetLoadInstructions* source, MovieDecoder* player, u8 format, u8 stream);
-void fn_800ADBFC(void);
-void fn_800ADC40(u8* buffer, u32 size);
-void fn_800ADD70(void);
+void movie_update(void);
+u32 movie_getStatus(MovieDecoder* movie);
+void movie_setWorkBuffer(MovieDecoder* movie, u8* work);
+u32 movie_getWorkSize(MovieDecoder* movie);
+BOOL movie_isStopped(MovieDecoder* movie);
+void movie_stop(MovieDecoder* movie);
+void movie_pause(MovieDecoder* movie);
+void movie_play(MovieDecoder* movie, u8 mode);
+void movie_close(MovieDecoder* movie);
+BOOL movie_isOpen(void);
+BOOL movie_open(AssetLoadInstructions* source, MovieDecoder* movie, u8 format, u8 useAram);
+void movie_quit(void);
+void movie_init(u8* buffer, u32 size);
+void movie_draw(void);
 void YUV2RGB(u8* y, u32* dst, s32 width, s32 height);
 void YUV2RGB_(u8* y, u32* dst, s32 width, s32 height);
-void fn_800AE5B8(void);
-void* fn_800AE8B8(void* argument);
+void movie_audioDMACallback(void);
+void* movie_controlThread(void* argument);
 BOOL MovStreamThread(MovieDecoder* movie);
-BOOL fn_800AED24(void);
+BOOL movie_lastDecodeOk(void);
 void* MovDecodeThread(void* arg);
-s32 fn_800AF1A8(MovieDecoder* movie);
-s32 fn_800AF5FC(MovieDecoder* movie, s32 frameType, u32 frameOffset);
-BOOL fn_800AF9B4(void* destination, u32 bytes);
+s32 movie_decodePacket(MovieDecoder* movie);
+s32 movie_decodeFrame(MovieDecoder* movie, s32 frameType, u32 frameOffset);
+BOOL movie_read(void* destination, u32 bytes);
 
-void fn_800AFBF0(void);
+void freeMovieStreamAram(void);
 void primeMovieBuffer(void);
-BOOL fn_800AFD4C(void);
+BOOL preloadMovieAram(void);
 BOOL isMovieStreamReady(void);
 void consumeMovieBuffer(u32 n);
-BOOL fn_800B0008(u32 size);
-BOOL fn_800B0134(u32 size);
+BOOL refillMovieRamBuffer(u32 size);
+BOOL copyMovieStreamToAram(u32 size);
 void aramReadMovieData(u8* dest, u32 size);
-void fn_800B0390(u32 request);
+void aramReadMovieDone(u32 request);
 void aramWriteMovieData(u8* src, u32 size);
-void fn_800B0580(u32 request);
+void aramWriteMovieDone(u32 request);
 void initMovieStream(s32 aramSize, u32 size);
 
 #endif // !__MOVIE_MOVIE_H_

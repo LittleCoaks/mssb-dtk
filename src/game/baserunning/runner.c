@@ -15,17 +15,19 @@
 #include "game/match_setup/pause_menu.h"
 #include "game/minigame/chain_chomp_sprint.h"
 #include "HugeAnimStruct.h"
+#include "game/animation/star_sparks.h"
+#include "game/fielding/fielder_ai.h"
+#include "game/batting/batter_ai.h"
+#include "game/match_setup/roster_init.h"
+#include "game/match_setup/match_flow.h"
+#include "game/math/saturating_increment.h"
 
 extern f32 overrunBaseDistance;
 extern u8 bodyCheckProbabiliities[][5];
-extern void fieldingRelatedAnimations(void* anim, int state);
 extern s16 runnerAIDropGradeAdjust[];
 extern s16 chemThresholds[4];
-extern int calculateChemistry(int teamBatting, int charIdA, int charIdB);
-extern int estimatedThrowFramesFromBallHolder(f32 x, f32 z);
 extern s16 runnerAIThrowFramesAdjust[];
 extern VecXZ base_MoundCoordinates[5];
-extern int estimatedThrowFramesBetweenTwoPoints(f32 x1, f32 z1, f32 x2, f32 z2);
 extern VecXZ overrun1BPathPoints[];
 extern f32 roundingStrengthPerFrame;
 extern f32 dugoutRunSpeed;
@@ -35,12 +37,8 @@ extern struct {
 } dugoutCoordinates[7];
 extern VecXZ baseCoordsForRunning[];
 extern VecXZ baseRoundingPathPoints[][13];
-extern s16 perfectStealWindowFrames[4];
-extern void initializeInMemRunner(int rosterID, int runnerIdx);
 extern u32 minigame_getCcsAIControlledInd(int port);
-extern void QueueTextToDisplay(int code, int arg1);
-extern void endOfGameCheck(int arg);
-extern void processScoreChanges(int arg);
+extern void QueueTextToDisplay(int popupCode, int unused);
 
 // Common .bss owned by this TU (0x3223C-0x32B20). It is the only unit linked
 // between replay_state.c and m_sound.c, and mwld inflates the first common to
@@ -49,9 +47,9 @@ StoredInningInfo storedInningInfo;
 PitchingInfo pitchingInfo_A_H[2][9];
 u8 abResultList[0x1B0];
 InputStruct g_Controls[4];
-u8 animRelated[0x124];
-lbl_3_common_bss_32718_struct g_UnkSound_32718;
-u8 lbl_3_common_bss_3223C[0xD4];
+u8 g_MatchHudState[0x124];
+HudEventQueue g_HudEventQueue;
+u8 g_CameraYawWhenUpdated[0xD4];
 
 
 static inline void runner_beginRunToDugout(InMemRunnerType* runner) {
@@ -59,9 +57,9 @@ static inline void runner_beginRunToDugout(InMemRunnerType* runner) {
     f32 dist;
 
     runner->nextBaseCoordinates.x =
-        dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.homeTeamBattingInd_fieldingTeam].x;
+        dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.battingTeamIsHome].x;
     runner->nextBaseCoordinates.z =
-        dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.homeTeamBattingInd_fieldingTeam].z;
+        dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.battingTeamIsHome].z;
     dir.x = runner->nextBaseCoordinates.x - runner->position.x;
     dir.z = runner->nextBaseCoordinates.z - runner->position.z;
     dist = dolsqrtf2(SQ(dir.x) + SQ(dir.z));
@@ -78,9 +76,9 @@ static inline void runner_beginDugoutDrift(InMemRunnerType* runner) {
     f32 speed;
 
     runner->nextBaseCoordinates.x =
-        dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.homeTeamBattingInd_fieldingTeam].x;
+        dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.battingTeamIsHome].x;
     runner->nextBaseCoordinates.z =
-        dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.homeTeamBattingInd_fieldingTeam].z;
+        dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.battingTeamIsHome].z;
     dir.x = runner->nextBaseCoordinates.x - runner->position.x;
     dir.z = runner->nextBaseCoordinates.z - runner->position.z;
     // The drift stage measures the dugout distance but normalizes the current velocity.
@@ -135,8 +133,8 @@ void running_main(void) {
         }
         running_updateRunner(i);
         {
-            f32 dx = g_Ball.AtBat_Contact_BallPos.x - runner->position.x;
-            f32 dz = g_Ball.AtBat_Contact_BallPos.z - runner->position.z;
+            f32 dx = g_Ball.ballPosition.x - runner->position.x;
+            f32 dz = g_Ball.ballPosition.z - runner->position.z;
             f32 sqx = dx * dx;
             f32 sqz = dz * dz;
 
@@ -149,7 +147,7 @@ void running_main(void) {
 
 // .text:0x0008A7B4 size:0x1A4 mapped:0x806C9848
 void running_atBatSteals(void) {
-    if (g_GameLogic.autoRunningInd[g_GameLogic.homeTeamBattingInd_fieldingTeam] != FALSE) {
+    if (g_GameLogic.autoRunningInd[g_GameLogic.battingTeamIsHome] != FALSE) {
         runnerAI_startSteals();
     } else {
         running_atBatSteals_humanInput();
@@ -162,7 +160,7 @@ void running_liveBall(void) {
     if ((g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL || g_GameLogic.framesInGameStatus >= g_RunningLogic.liveBallInputDelayFrames ||
          g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_BASERUNNING || g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) &&
         g_FieldingLogic.playOverInd == 0) {
-        if (g_GameLogic.autoRunningInd[g_GameLogic.homeTeamBattingInd_fieldingTeam] == FALSE) {
+        if (g_GameLogic.autoRunningInd[g_GameLogic.battingTeamIsHome] == FALSE) {
             running_liveBall_human();
         } else {
             running_liveBall_AI();
@@ -182,7 +180,7 @@ void running_resetLeadoffDefaults(void) {
         runner->unused_const_10 = 10;
         runner->delayBeforeStartingToRun = 30;
         runner->leadoffDistancePercent = 0.1f;
-        runner->someCollisionCheck = 0;
+        runner->runnerTerrainUnderfoot = 0;
     }
 }
 
@@ -244,8 +242,8 @@ void running_initRunner(void) {
             }
         }
     }
-    initializeInMemRunner(g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam]
-                                                                   [g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam]][0],
+    initializeInMemRunner(g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.battingTeamIsHome]
+                                                                   [g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome]][0],
                           0);
 }
 
@@ -446,7 +444,7 @@ void running_setDefaultRunners(void) {
         if (i >= 1) {
             runner->runningAngle = baseFacingAngles[i].toNextBase;
         }
-        runner->distanceFromBall = VEC_DISTANCE_XZ(&g_Ball.AtBat_Contact_BallPos, &runner->position);
+        runner->distanceFromBall = VEC_DISTANCE_XZ(&g_Ball.ballPosition, &runner->position);
         runner->groundVelocity[0] = 0.0f;
         runner->groundVelocity[1] = 0.0f;
         runner->groundVelocity[2] = 0.0f;
@@ -501,7 +499,7 @@ void running_setDefaultRunners(void) {
         }
     }
     g_AiLogic.aiMashPressesRemaining =
-        aiMashConsts[g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.homeTeamBattingInd_fieldingTeam]].presses;
+        aiMashConsts[g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.battingTeamIsHome]].presses;
     g_AiLogic.aiMashCooldownFrames = 0;
     g_RunningLogic.nOffensivePlayersAtStartOfPlay = g_RunningLogic.nOffensivePlayersOnField;
     g_RunningLogic.runnersInScoringPosition = 0;
@@ -521,11 +519,11 @@ void running_setDefaultRunners(void) {
         }
     }
     g_Runners[0].forcedToAdvanceInd = TRUE;
-    g_Runners[0].unused_AIRelated = 1;
+    g_Runners[0].unused_batterRunnerInd = 1;
     g_Runners[0].battingHand = g_Batter.batterHand;
     g_Runners[0].runnerDidntReachOnError = 1;
     g_Runners[0].pitcherWhoLetRunnerOnBase =
-        g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0];
+        g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][0][0];
     g_Runners[0].batterStayInBattersBoxReason = 1;
     g_Runners[0].position.x = g_Batter.batterPos.x;
     g_Runners[0].position.y = 0.0f;
@@ -568,12 +566,9 @@ void running_initLiveBallWithoutContact(void) {
     InMemRunnerType* runner = &g_Runners[1];
     int i;
 
-    g_Runners[0].leadOffStatus = LEADOFF_STATUS_NONE;
-    g_Runners[1].leadOffStatus = LEADOFF_STATUS_NONE;
-    g_Runners[2].leadOffStatus = LEADOFF_STATUS_NONE;
-    g_Runners[3].leadOffStatus = LEADOFF_STATUS_NONE;
+    running_cancelLeadoffs();
     for (i = 1; i < 4; i++, runner++) {
-        runner->unused_AIRelated = 0;
+        runner->unused_batterRunnerInd = 0;
         runner->tagUpStatus = TAG_UP_TYPE_NONE;
         if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD) {
             runnerAI_setRunningDirection(i, RUNNER_DIRECTION_REQUEST_ADVANCE);
@@ -598,9 +593,9 @@ void running_initRunnersOnContact(void) {
             runnerAI_setRunningDirection(i, RUNNER_DIRECTION_REQUEST_ADVANCE);
         }
         if (i == 0) {
-            g_Runners[i].unused_AIRelated = 1;
+            g_Runners[i].unused_batterRunnerInd = 1;
         } else {
-            g_Runners[i].unused_AIRelated = 0;
+            g_Runners[i].unused_batterRunnerInd = 0;
             if (g_BallsStrikesOuts.storedOuts < 2) {
                 g_Runners[i].tagUpStatus = TAG_UP_TYPE_PENDING;
             } else {
@@ -619,8 +614,8 @@ void running_recordOut(int runnerIdx) {
         runner->runnerStatus == RUNNER_STATUS_ON_FIELD) {
         if (g_GameLogic.freeFieldingPracticeInd == FALSE) {
             g_BallsStrikesOuts.outs++;
-        } else if ((g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING && g_Practice.practiceLevel == 1) ||
-                   g_Practice.practiceLevel == 7 || g_Practice.practiceLevel == 6) {
+        } else if ((g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING && g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_GET_OUT) ||
+                   g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_FIELDING || g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BAT_AND_RUNNING) {
             g_BallsStrikesOuts.outs++;
         }
 
@@ -750,8 +745,8 @@ void running_checkForOuts(void) {
             if (contact == BALL_RESULT_TYPE_CAUGHT || g_FieldingLogic.infieldFlyIndicator == 2) {
                 running_recordOut(0);
                 g_Runners[0].outType = OUT_TYPE_CAUGHT;
-                if (g_Ball.fielderWhoGotLastOut < 0) {
-                    g_Ball.fielderWhoGotLastOut = g_Ball.fielderWBallIndex;
+                if (g_Ball.fielderWhoGotFirstOut < 0) {
+                    g_Ball.fielderWhoGotFirstOut = g_Ball.fielderWBallIndex;
                 }
             }
 
@@ -763,12 +758,12 @@ void running_checkForOuts(void) {
                     runner->outType = OUT_TYPE_TAG;
                     g_FieldingLogic.runnerBeingTargettedForOut = -1;
                     g_FieldingLogic.fielderTagType = FIELDER_TAG_NONE;
-                    if (g_Ball.fielderWhoGotLastOut < 0) {
+                    if (g_Ball.fielderWhoGotFirstOut < 0) {
                         fielder = g_Ball.fielderWithBallIndexStored2;
-                        g_Ball.fielderWhoGotLastOut = fielder;
+                        g_Ball.fielderWhoGotFirstOut = fielder;
                         if (fielder >= FIELDING_POSITION_LEFT_FIELD && runner->baseOfFailedBodyCheck == 0 && g_Ball.numberOfThrowsDuringPlay == 2 &&
                             g_Ball.timeSinceBallPickedUp < specialFielderActionConstants.bigPlayMaxHoldFrames) {
-                            g_UnkSound_32718.hudPopupCode = 4;
+                            g_HudEventQueue.hudPopupCode = 4;
                             g_FieldingLogic.bigPlayFielderIndex = fielder;
                             if (!g_d_GameSettings.exhibitionMatchInd && scoutState.humanTeam == g_GameLogic.teamFielding) {
                                 starMissionsQuantityBased(STAR_MISSION_EVENT_BIG_PLAY, g_Fielders[fielder].rosterLocation);
@@ -800,8 +795,8 @@ void running_checkForOuts(void) {
                     }
                     runner->outType = OUT_TYPE_TAG;
                     g_FieldingLogic.runnerBeingTargettedForOut = -1;
-                    if (g_Ball.fielderWhoGotLastOut < 0) {
-                        g_Ball.fielderWhoGotLastOut = g_Ball.fielderWithBallIndexStored2;
+                    if (g_Ball.fielderWhoGotFirstOut < 0) {
+                        g_Ball.fielderWhoGotFirstOut = g_Ball.fielderWithBallIndexStored2;
                     }
                     if (!g_d_GameSettings.exhibitionMatchInd && scoutState.humanTeam == g_GameLogic.teamFielding) {
                         if (g_Ball.throwingFielder >= 0 && g_FieldingLogic.lastThrowWasLaser != 0) {
@@ -811,7 +806,7 @@ void running_checkForOuts(void) {
                 }
                 g_FieldingLogic.fielderTagType = FIELDER_TAG_NONE;
                 g_FieldingLogic.tagResult_1out_2safe = 0;
-                g_FieldingLogic.somethingForTryingTagOutTargetBase = -1;
+                g_FieldingLogic.ballHolderTargetBase = -1;
             }
 
             if (g_Ball.baseBallAndFielderAreOn >= 1 && g_Runners[g_Ball.baseBallAndFielderAreOn].tagUpStatus == TAG_UP_TYPE_MUST_RETURN) {
@@ -828,11 +823,7 @@ void running_checkForOuts(void) {
 
     for (i = 0; i < 4; i++) {
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_OUT_DURING_PLAY) {
-            if (g_Runners[i].framesSinceOut < 0x7FFE) {
-                g_Runners[i].framesSinceOut++;
-            } else {
-                g_Runners[i].framesSinceOut = 0x7FFF;
-            }
+            SATURATING_INCREMENT(g_Runners[i].framesSinceOut);
         }
     }
 }
@@ -841,25 +832,25 @@ void running_checkForOuts(void) {
 void running_beginFrame_checkForceOut(void) {
     if (g_Ball.baseBallAndFielderAreOn >= 0 && g_Ball.AtBat_ContactResult >= BALL_RESULT_TYPE_IN_AIR &&
         g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_CAUGHT &&
-        g_Fielders[g_Ball.fielderWBallIndex].always0_forcePlayRelated == 0) {
+        g_Fielders[g_Ball.fielderWBallIndex].always0_blocksForceOut == 0) {
         int index = (g_Ball.baseBallAndFielderAreOn + 3) & 3;
 
         if (g_Runners[index].forceOutCd == FORCE_OUT_TYPE_FORCED_TO_ADVANCE) {
             running_recordOut(index);
             g_Runners[index].forceOutCd = FORCE_OUT_TYPE_OUT_ON_FORCE;
             g_Runners[index].outType = OUT_TYPE_FORCE;
-            if (g_Ball.fielderWhoGotLastOut < 0) {
+            if (g_Ball.fielderWhoGotFirstOut < 0) {
                 if (g_Ball.throwingFielder < 0) {
-                    g_Ball.fielderWhoGotLastOut = g_Ball.fielderWBallIndex;
+                    g_Ball.fielderWhoGotFirstOut = g_Ball.fielderWBallIndex;
                 } else {
-                    g_Ball.fielderWhoGotLastOut = g_Ball.throwingFielder;
+                    g_Ball.fielderWhoGotFirstOut = g_Ball.throwingFielder;
                     if (g_FieldingLogic.lastThrowWasLaser != 0 && !g_d_GameSettings.exhibitionMatchInd) {
                         if (scoutState.humanTeam == g_GameLogic.teamFielding) {
                             starMissionsQuantityBased(STAR_MISSION_EVENT_LASER_THROW_OUT, g_Fielders[g_Ball.throwingFielder].rosterLocation);
                         }
                     }
                     if ((s8)g_FieldingLogic.fielderActionBeingProcessed_prev > 0 && g_FieldingLogic.bigPlayPotential != 0) {
-                        g_UnkSound_32718.hudPopupCode = 4;
+                        g_HudEventQueue.hudPopupCode = 4;
                         g_FieldingLogic.bigPlayFielderIndex = g_Ball.fielderWithBallIndexStored2;
                         if (!g_d_GameSettings.exhibitionMatchInd && scoutState.humanTeam == g_GameLogic.teamFielding) {
                             starMissionsQuantityBased(STAR_MISSION_EVENT_BIG_PLAY, g_Fielders[g_Ball.fielderWithBallIndexStored2].rosterLocation);
@@ -873,6 +864,7 @@ void running_beginFrame_checkForceOut(void) {
 
 // .text:0x00087E80 size:0x3A8 mapped:0x806C6F14
 void running_updateRunnerAngles(void) {
+    // Kept goto: the walking-angle code is shared by the normal game and Chain Chomp Sprint.
     int i;
 
     for (i = 0; i < 4; i++) {
@@ -936,8 +928,8 @@ void running_updateRunnerAngles(void) {
             }
             runner->runningAngle = angle;
             if (g_Ball.ballZoneAwayFromHome != BALL_ZONE_IF_GRASS) {
-                angle = atan2(-(g_Ball.AtBat_Contact_BallPos.x - runner->position.x),
-                              -(g_Ball.AtBat_Contact_BallPos.z - runner->position.z));
+                angle = atan2(-(g_Ball.ballPosition.x - runner->position.x),
+                              -(g_Ball.ballPosition.z - runner->position.z));
             }
             runner->angleToBall = angle;
         }
@@ -1042,11 +1034,7 @@ void running_updateBasesEarned(void) {
             runner->runnerStatus = RUNNER_STATUS_SCORED_DEAD_BALL;
         }
         if (runner->baseStandingOn >= 0) {
-            if (runner->timeStandingOnBase < 0x7FFE) {
-                runner->timeStandingOnBase++;
-            } else {
-                runner->timeStandingOnBase = 0x7FFF;
-            }
+            SATURATING_INCREMENT(runner->timeStandingOnBase);
         } else {
             runner->timeStandingOnBase = 0;
         }
@@ -1061,7 +1049,7 @@ void running_updateBasesEarned(void) {
             inVec.dst.x = runner->position.x;
             inVec.dst.y = 1.0f;
             inVec.dst.z = runner->position.z;
-            runner->someCollisionCheck = checkCollision(&inVec, &outCollision, 0, 0);
+            runner->runnerTerrainUnderfoot = checkCollision(&inVec, &outCollision, 0, 0);
         }
     }
     if (g_Runners[0].baseNumberEarned_NotIncludingFieldersChoice == -1) {
@@ -1248,11 +1236,7 @@ void running_atBatSteals_checkForPerfect(void) {
                     }
                 }
                 if (runner->steal_forcedBaseToGoToOnWalk != STEAL_FORCED_BASE_NONE) {
-                    if (runner->framesSinceStealStarted < 0x7FFE) {
-                        runner->framesSinceStealStarted++;
-                    } else {
-                        runner->framesSinceStealStarted = 0x7FFF;
-                    }
+                    SATURATING_INCREMENT(runner->framesSinceStealStarted);
                 }
             }
         }
@@ -1435,10 +1419,10 @@ int runnerAI_gradeHitDropChance(void) {
         return 7;
     }
 
-    if ((g_Ball.physicsSubstruct.velocity.y < 0.0f && g_Ball.AtBat_Contact_BallPos.y < 2.0f) ||
+    if ((g_Ball.physicsSubstruct.velocity.y < 0.0f && g_Ball.ballPosition.y < 2.0f) ||
         g_Ball.maxYOfHit < 2.0f) {
-        f32 dx = g_Ball.AtBat_Contact_BallPos.x - g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
-        f32 dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
+        f32 dx = g_Ball.ballPosition.x - g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
+        f32 dz = g_Ball.ballPosition.z - g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
         f32 sqx;
         f32 sqz;
 
@@ -1487,9 +1471,9 @@ int runnerAI_gradeHitDropChance(void) {
         int nearFielder = -1;
 
         for (; i < 6; i++) {
-            u8 code = g_FieldingLogic.fielderAutoMovementCode[i];
+            u8 movementCode = g_FieldingLogic.fielderAutoMovementCode[i];
 
-            if (code == 1 || code == 10 || code == 11) {
+            if (movementCode == FIELDER_MOVEMENT_CODE_GO_TO_BALL || movementCode == FIELDER_MOVEMENT_CODE_SELECTED || movementCode == FIELDER_MOVEMENT_CODE_TRACK_BALL) {
                 if (g_Fielders[i].groundDistanceFromBall < 3.0f &&
                     g_Ball.physicsSubstruct.hitLandingSpotDistFromHome + 3.0f > g_Fielders[i].distanceFromHomePlate) {
                     if (g_Fielders[i].groundDistanceFromBall < 1.5f * g_Fielders[i].hitbox[0]) {
@@ -1514,9 +1498,9 @@ int runnerAI_gradeHitDropChance(void) {
     }
 
     for (; i < 9; i++) {
-        u8 code = g_FieldingLogic.fielderAutoMovementCode[i];
+        u8 movementCode = g_FieldingLogic.fielderAutoMovementCode[i];
 
-        if (code == 1 || code == 10 || code == 11) {
+        if (movementCode == FIELDER_MOVEMENT_CODE_GO_TO_BALL || movementCode == FIELDER_MOVEMENT_CODE_SELECTED || movementCode == FIELDER_MOVEMENT_CODE_TRACK_BALL) {
             if (g_Fielders[i].groundDistanceFromBall < 3.0f &&
                 g_Ball.physicsSubstruct.hitLandingSpotDistFromHome > g_Fielders[i].distanceFromHomePlate) {
                 int time = fRunningTimeToDestination(i, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
@@ -1553,14 +1537,14 @@ int runnerAI_gradeHitDropChance(void) {
     }
 
     diff = bestTime - bestFrame;
-    if (g_GameLogic.autoRunningInd[g_GameLogic.homeTeamBattingInd_fieldingTeam] != FALSE) {
-        diff += runnerAIDropGradeAdjust[g_GameLogic.runnerAIInd[g_GameLogic.homeTeamBattingInd_fieldingTeam]];
+    if (g_GameLogic.autoRunningInd[g_GameLogic.battingTeamIsHome] != FALSE) {
+        diff += runnerAIDropGradeAdjust[g_GameLogic.runnerAIInd[g_GameLogic.battingTeamIsHome]];
     }
 
     if (bestTime <= 0) {
         return 0;
     }
-    if (g_Ball.someCollisionVariable != 0 && diff < 5) {
+    if (g_Ball.wallClearanceLevel != 0 && diff < 5) {
         return 3;
     }
     if (diff < -60) {
@@ -1581,7 +1565,7 @@ int runnerAI_gradeHitDropChance(void) {
             return 3;
         }
     }
-    if (bestFielder >= 0 && g_Ball.AtBat_Contact_BallPos.y < g_Fielders[bestFielder].hitbox[6]) {
+    if (bestFielder >= 0 && g_Ball.ballPosition.y < g_Fielders[bestFielder].hitbox[6]) {
         return 3;
     }
     if (diff < 20) {
@@ -1599,9 +1583,9 @@ int runnerAI_getFastestFielderToBall(int* outFielder) {
     int best = 9999;
 
     for (i = 0; i < 9; i++) {
-        u8 code = g_FieldingLogic.fielderAutoMovementCode[i];
+        u8 movementCode = g_FieldingLogic.fielderAutoMovementCode[i];
 
-        if (code == 1 || code == 10 || code == 11) {
+        if (movementCode == FIELDER_MOVEMENT_CODE_GO_TO_BALL || movementCode == FIELDER_MOVEMENT_CODE_SELECTED || movementCode == FIELDER_MOVEMENT_CODE_TRACK_BALL) {
             int frame = 1;
             int time;
 
@@ -1752,7 +1736,7 @@ int runnerAI_getRundownDirection(int runnerIdx) {
     s16 framesToPreviousBase;
     int result;
 
-    if (g_FieldingLogic.somethingForTryingTagOutTargetBase == 9 && g_FieldingLogic.runnerChasingAfter != runnerIdx) {
+    if (g_FieldingLogic.ballHolderTargetBase == 9 && g_FieldingLogic.runnerChasingAfter != runnerIdx) {
         return -2;
     }
     if (runner->baseStandingOn >= 0) {
@@ -1762,13 +1746,13 @@ int runnerAI_getRundownDirection(int runnerIdx) {
     nextBase = runner->nextBase;
     currentBase = runner->currentBase;
     if (nextBase == g_FieldingLogic.tagChaseFromBase &&
-        (g_FieldingLogic.somethingForTryingTagOutTargetBase == currentBase ||
-         g_FieldingLogic.somethingForTryingTagOutTargetBase == 9)) {
+        (g_FieldingLogic.ballHolderTargetBase == currentBase ||
+         g_FieldingLogic.ballHolderTargetBase == 9)) {
         return -1;
     }
     if (currentBase == g_FieldingLogic.tagChaseFromBase &&
-        (g_FieldingLogic.somethingForTryingTagOutTargetBase == nextBase ||
-         g_FieldingLogic.somethingForTryingTagOutTargetBase == 9)) {
+        (g_FieldingLogic.ballHolderTargetBase == nextBase ||
+         g_FieldingLogic.ballHolderTargetBase == 9)) {
         return 1;
     }
 
@@ -1777,7 +1761,7 @@ int runnerAI_getRundownDirection(int runnerIdx) {
     framesToCurrent = fRunningTimeToDestination(g_Ball.fielderWBallIndex, base_MoundCoordinates[currentBase].x,
                                                      base_MoundCoordinates[currentBase].z);
 
-    target = g_FieldingLogic.somethingForTryingTagOutTargetBase;
+    target = g_FieldingLogic.ballHolderTargetBase;
     framesToNextBase = runner->framesToNextBase;
     framesToPreviousBase = runner->framesToPreviousBase;
     if (target == 9) {
@@ -1857,7 +1841,7 @@ int runnerAI_checkRunnerAheadBlocking(int runnerIdx, int dropChanceGrade, int* d
         }
         if (other->currentBase == runner->nextBase) {
             if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR) {
-                if (g_Ball.hitClassification2 <= HIT_PLAY_TYPE_INFIELD_POPUP && other->percentTowardsNextBase < 0.5f) {
+                if (g_Ball.hitPlayType <= HIT_PLAY_TYPE_INFIELD_POPUP && other->percentTowardsNextBase < 0.5f) {
                     if (runner->forceOutCd == FORCE_OUT_TYPE_FORCED_TO_ADVANCE && dropChanceGrade > 3) {
                         return 0;
                     }
@@ -1921,7 +1905,7 @@ int runnerAI_flyBallDecision(int runnerIdx, int dropChanceGrade) {
     int frames;
     int result;
 
-    if (g_Ball.pauseBallMovementWhenInPlant == 0 && g_Ball.hitClassification1 == HIT_TRAJECTORY_GROUNDER) {
+    if (g_Ball.pauseBallMovementWhenInPlant == 0 && g_Ball.hitTrajectory == HIT_TRAJECTORY_GROUNDER) {
         result = RUNNER_DIRECTION_REQUEST_BACK;
         if (runner->forceOutCd == FORCE_OUT_TYPE_FORCED_TO_ADVANCE) {
             result = RUNNER_DIRECTION_REQUEST_ADVANCE;
@@ -1957,7 +1941,7 @@ int runnerAI_flyBallDecision(int runnerIdx, int dropChanceGrade) {
     if (dropChanceGrade >= 6) {
         return RUNNER_DIRECTION_REQUEST_ADVANCE;
     }
-    if (dropChanceGrade >= 5 && g_Ball.someCollisionVariable >= 2 && g_Ball.landingSpotZoneAwayFromHome < BALL_ZONE_OF_MID) {
+    if (dropChanceGrade >= 5 && g_Ball.wallClearanceLevel >= 2 && g_Ball.landingSpotZoneAwayFromHome < BALL_ZONE_OF_MID) {
         return RUNNER_DIRECTION_REQUEST_ADVANCE;
     }
 
@@ -2005,21 +1989,21 @@ int runnerAI_flyBallDecision(int runnerIdx, int dropChanceGrade) {
                     return RUNNER_DIRECTION_REQUEST_ADVANCE;
                 }
                 if (g_Ball.maxYOfHit < 2.5f && g_Ball.ballVelocity > 0.5f) {
-                    if (g_Fielders[3].groundDistanceFromBall < g_Fielders[5].groundDistanceFromBall) {
-                        if (g_Ball.ballDistanceFromHome - 2.0f > g_Fielders[3].distanceFromHomePlate &&
-                            g_Fielders[3].groundDistanceFromBall > 3.0f) {
+                    if (g_Fielders[FIELDING_POSITION_SECOND_BASE].groundDistanceFromBall < g_Fielders[FIELDING_POSITION_SHORTSTOP].groundDistanceFromBall) {
+                        if (g_Ball.ballDistanceFromHome - 2.0f > g_Fielders[FIELDING_POSITION_SECOND_BASE].distanceFromHomePlate &&
+                            g_Fielders[FIELDING_POSITION_SECOND_BASE].groundDistanceFromBall > 3.0f) {
                             return RUNNER_DIRECTION_REQUEST_ADVANCE;
                         }
-                        if (g_Fielders[3].groundDistanceFromBall > 4.0f &&
-                            g_Ball.ballDistanceFromHome + g_Fielders[3].groundDistanceFromBall > g_Fielders[3].distanceFromHomePlate) {
+                        if (g_Fielders[FIELDING_POSITION_SECOND_BASE].groundDistanceFromBall > 4.0f &&
+                            g_Ball.ballDistanceFromHome + g_Fielders[FIELDING_POSITION_SECOND_BASE].groundDistanceFromBall > g_Fielders[FIELDING_POSITION_SECOND_BASE].distanceFromHomePlate) {
                             return RUNNER_DIRECTION_REQUEST_ADVANCE;
                         }
                     } else {
-                        if (g_Ball.ballDistanceFromHome - 2.0f > g_Fielders[5].distanceFromHomePlate) {
+                        if (g_Ball.ballDistanceFromHome - 2.0f > g_Fielders[FIELDING_POSITION_SHORTSTOP].distanceFromHomePlate) {
                             return RUNNER_DIRECTION_REQUEST_ADVANCE;
                         }
-                        if (g_Fielders[5].groundDistanceFromBall > 4.0f &&
-                            g_Ball.ballDistanceFromHome + g_Fielders[5].groundDistanceFromBall > g_Fielders[5].distanceFromHomePlate) {
+                        if (g_Fielders[FIELDING_POSITION_SHORTSTOP].groundDistanceFromBall > 4.0f &&
+                            g_Ball.ballDistanceFromHome + g_Fielders[FIELDING_POSITION_SHORTSTOP].groundDistanceFromBall > g_Fielders[FIELDING_POSITION_SHORTSTOP].distanceFromHomePlate) {
                             return RUNNER_DIRECTION_REQUEST_ADVANCE;
                         }
                     }
@@ -2052,9 +2036,9 @@ int runnerAI_flyBallDecision(int runnerIdx, int dropChanceGrade) {
             return RUNNER_DIRECTION_REQUEST_STOP;
         }
         if (0.8f + (f32)runner->startingBase_baseAchieved <= runner->fractionalBasesRan) {
-            if (dropChanceGrade >= 5 && g_Ball.ballDistanceFromHome > 3.0f + g_Fielders[6].distanceFromHomePlate &&
-                g_Ball.ballDistanceFromHome > 3.0f + g_Fielders[7].distanceFromHomePlate &&
-                g_Ball.ballDistanceFromHome > 3.0f + g_Fielders[8].distanceFromHomePlate) {
+            if (dropChanceGrade >= 5 && g_Ball.ballDistanceFromHome > 3.0f + g_Fielders[FIELDING_POSITION_LEFT_FIELD].distanceFromHomePlate &&
+                g_Ball.ballDistanceFromHome > 3.0f + g_Fielders[FIELDING_POSITION_CENTER_FIELD].distanceFromHomePlate &&
+                g_Ball.ballDistanceFromHome > 3.0f + g_Fielders[FIELDING_POSITION_RIGHT_FIELD].distanceFromHomePlate) {
                 return RUNNER_DIRECTION_REQUEST_ADVANCE;
             }
             return RUNNER_DIRECTION_REQUEST_STOP;
@@ -2106,10 +2090,10 @@ int runnerAI_groundBallDecision(int runnerIdx, int fastestFielderFrames) {
                                                   base_MoundCoordinates[runner->nextBase].x,
                                                   base_MoundCoordinates[runner->nextBase].z);
     frames += fastestFielderFrames + 20;
-    if ((int)g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.awayTeamBattingInd_battingTeam] >= 3) {
+    if ((int)g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.fieldingTeamIsHome] >= 3) {
         frames -= 30;
     } else {
-        frames += runnerAIThrowFramesAdjust[g_GameLogic.runnerAIInd[g_GameLogic.homeTeamBattingInd_fieldingTeam]];
+        frames += runnerAIThrowFramesAdjust[g_GameLogic.runnerAIInd[g_GameLogic.battingTeamIsHome]];
     }
 
     if (runnerIdx == 2 && g_Ball.framesSinceHit < 100 && g_Runners[3].runnerStatus == RUNNER_STATUS_NONE) {
@@ -2147,7 +2131,7 @@ int runnerAI_groundBallDecision(int runnerIdx, int fastestFielderFrames) {
 
     bestDist = 999.9f;
     bestFielder = -1;
-    if (g_Ball.someCollisionInd != FALSE) {
+    if (g_Ball.hitStadiumObjectInd != FALSE) {
         for (i = 2; i < 6; i++) {
             if (!(g_Ball.ballDistanceFromHome > 3.0f + g_Fielders[i].distanceFromHomePlate) &&
                 g_Fielders[i].groundDistanceFromBall < bestDist) {
@@ -2185,7 +2169,7 @@ int runnerAI_groundBallDecision(int runnerIdx, int fastestFielderFrames) {
         if (runner->currentBase == runner->startingBase_baseAchieved && frames > runner->framesToNextBase - 30) {
             return 1;
         }
-        if (g_Ball.someCollisionInd != FALSE) {
+        if (g_Ball.hitStadiumObjectInd != FALSE) {
             if (frames > runner->framesToNextBase + 30) {
                 return 1;
             }
@@ -2239,7 +2223,7 @@ int runnerAI_ballHeldDecision(int runnerIdx) {
     if (g_FieldingLogic.fielderAssignedLocationIndex[currBase] == g_Ball.fielderWBallIndex) {
         return RUNNER_DIRECTION_REQUEST_ADVANCE;
     }
-    if (g_FieldingLogic.somethingForTryingTagOutTargetBase != -1 && g_Ball.ballZoneAwayFromHome <= BALL_ZONE_OF_SHALLOW) {
+    if (g_FieldingLogic.ballHolderTargetBase != -1 && g_Ball.ballZoneAwayFromHome <= BALL_ZONE_OF_SHALLOW) {
         result = runnerAI_getRundownDirection(runnerIdx);
         if (result != -2) {
             return result;
@@ -2247,10 +2231,10 @@ int runnerAI_ballHeldDecision(int runnerIdx) {
     }
     nextFrames = estimatedThrowFramesFromBallHolder(base_MoundCoordinates[nextBase].x, base_MoundCoordinates[nextBase].z);
     prevFrames = estimatedThrowFramesFromBallHolder(base_MoundCoordinates[currBase].x, base_MoundCoordinates[currBase].z);
-    if ((int)g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.awayTeamBattingInd_battingTeam] >= 3) {
+    if ((int)g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.fieldingTeamIsHome] >= 3) {
         nextFrames -= 30;
     } else {
-        nextFrames += runnerAIThrowFramesAdjust[g_GameLogic.runnerAIInd[g_GameLogic.homeTeamBattingInd_fieldingTeam]];
+        nextFrames += runnerAIThrowFramesAdjust[g_GameLogic.runnerAIInd[g_GameLogic.battingTeamIsHome]];
     }
     if (g_FieldingLogic.locationThrownTo >= 0) {
         throwWindup = 30 - g_FieldingLogic.throwWindupFrames;
@@ -2321,10 +2305,10 @@ int runnerAI_ballThrownDecision(int runnerIdx) {
     nextBase = runner->nextBase;
     currBase = runner->currentBase;
     throwFrames = g_Ball.framesUntilThrowReachesDest;
-    if ((int)g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.awayTeamBattingInd_battingTeam] >= 3) {
+    if ((int)g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.fieldingTeamIsHome] >= 3) {
         throwFrames -= 30;
     } else {
-        throwFrames += runnerAIThrowFramesAdjust[g_GameLogic.runnerAIInd[g_GameLogic.homeTeamBattingInd_fieldingTeam]];
+        throwFrames += runnerAIThrowFramesAdjust[g_GameLogic.runnerAIInd[g_GameLogic.battingTeamIsHome]];
     }
     direction = runner->runningDirectionCode;
     if (direction == RUNNER_MOVEMENT_FORWARDS && runner->percentTowardsNextBase > 0.8f) {
@@ -2418,10 +2402,10 @@ int runnerAI_ballStoppedDecision(int runnerIdx, int fastestFielderFrames) {
                                                   base_MoundCoordinates[runner->nextBase].x,
                                                   base_MoundCoordinates[runner->nextBase].z);
     frames += fastestFielderFrames + 0x2D;
-    if ((int)g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.awayTeamBattingInd_battingTeam] >= 3) {
+    if ((int)g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.fieldingTeamIsHome] >= 3) {
         frames -= 0x1E;
     } else {
-        frames += runnerAIThrowFramesAdjust[g_GameLogic.runnerAIInd[g_GameLogic.homeTeamBattingInd_fieldingTeam]];
+        frames += runnerAIThrowFramesAdjust[g_GameLogic.runnerAIInd[g_GameLogic.battingTeamIsHome]];
     }
     if (g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT) {
         if (frames - 0x14 > runner->framesToNextBase) {
@@ -2465,7 +2449,7 @@ void running_liveBall_AI(void) {
         contact = -2;
     }
     if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR &&
-        g_Ball.hitClassification1 == HIT_TRAJECTORY_GROUNDER) {
+        g_Ball.hitTrajectory == HIT_TRAJECTORY_GROUNDER) {
         contact = BALL_RESULT_TYPE_LANDED;
     }
 
@@ -2592,15 +2576,15 @@ void running_liveBall_AI(void) {
             runnerAI_requestRunningDirection(i, decisions[i]);
         }
     }
-    if (g_GameLogic.autoRunningInd[g_GameLogic.homeTeamBattingInd_fieldingTeam] != FALSE) {
+    if (g_GameLogic.autoRunningInd[g_GameLogic.battingTeamIsHome] != FALSE) {
         running_liveBall_AIMashInput();
     }
 }
 
 // .text:0x000835B0 size:0x164 mapped:0x806C2644
 void running_liveBall_AIMashInput(void) {
-    if (g_GameLogic.teamIsCPU[g_GameLogic.homeTeamBattingInd_fieldingTeam] == FALSE) {
-        InputStruct* input = &g_Controls[g_GameLogic.teams[g_GameLogic.teamBatting]];
+    if (g_GameLogic.teamIsCPU[g_GameLogic.battingTeamIsHome] == FALSE) {
+        InputStruct* input = &g_Controls[g_GameLogic.teamPort[g_GameLogic.teamBatting]];
         if (input->newButtonInput & (INPUT_BUTTON_A | INPUT_BUTTON_B | INPUT_BUTTON_X | INPUT_BUTTON_Y)) {
             g_Runners[0].mashPressedThisFrame = TRUE;
             g_Runners[1].mashPressedThisFrame = TRUE;
@@ -2608,19 +2592,19 @@ void running_liveBall_AIMashInput(void) {
             g_Runners[3].mashPressedThisFrame = TRUE;
         }
     } else if (g_AiLogic.aiMashPressesRemaining > 0) {
-        u32 difficulty = g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.homeTeamBattingInd_fieldingTeam];
+        u32 difficulty = g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.battingTeamIsHome];
         if (g_Ball.framesSinceHit >= aiMashConsts[difficulty].startFrame) {
             if (g_AiLogic.aiMashCooldownFrames != 0) {
                 g_AiLogic.aiMashCooldownFrames--;
             } else {
-                if (RandomInt_Game(100) < aiMashConsts[g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.homeTeamBattingInd_fieldingTeam]].chancePercent) {
+                if (RandomInt_Game(100) < aiMashConsts[g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.battingTeamIsHome]].chancePercent) {
                     g_Runners[0].mashPressedThisFrame = TRUE;
                     g_Runners[1].mashPressedThisFrame = TRUE;
                     g_Runners[2].mashPressedThisFrame = TRUE;
                     g_Runners[3].mashPressedThisFrame = TRUE;
                     g_AiLogic.aiMashPressesRemaining--;
                 }
-                g_AiLogic.aiMashCooldownFrames = aiMashConsts[g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.homeTeamBattingInd_fieldingTeam]].cooldownFrames;
+                g_AiLogic.aiMashCooldownFrames = aiMashConsts[g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.battingTeamIsHome]].cooldownFrames;
             }
         }
     }
@@ -2744,6 +2728,7 @@ void running_calcFramesToClosestBases(int runnerIdx, s16* framesToPreviousBase, 
 
 // .text:0x00082670 size:0x910 mapped:0x806C1704
 void running_calcSpeedVariables(int runnerIdx) {
+    // Kept goto: a lead-off step skips the acceleration and the baseline update, which are separate blocks.
     InMemRunnerType* runner = &g_Runners[runnerIdx];
     int turnaroundCode = runner->turnaroundCode;
 
@@ -2786,11 +2771,7 @@ void running_calcSpeedVariables(int runnerIdx) {
         }
         runner->acceleration = 0.0f;
         runner->turnaroundCode = 0;
-        if (runner->framesSinceLastDirectionChange < 0x7FFE) {
-            runner->framesSinceLastDirectionChange++;
-        } else {
-            runner->framesSinceLastDirectionChange = 0x7FFF;
-        }
+        SATURATING_INCREMENT(runner->framesSinceLastDirectionChange);
 
         if (runner->nextDirectionBeingProcessed == RUNNER_MOVEMENT_FORWARDS) {
             if (runner->runningDirectionCode == RUNNER_MOVEMENT_BACKWARDS) {
@@ -3162,11 +3143,7 @@ int running_overrunBaseControl(int runnerIdx) {
 void running_updateLeadoff(int runnerIdx) {
     InMemRunnerType* runner = &g_Runners[runnerIdx];
 
-    if (runner->leadoffDurationFrames < 0x7FFE) {
-        runner->leadoffDurationFrames++;
-    } else {
-        runner->leadoffDurationFrames = 0x7FFF;
-    }
+    SATURATING_INCREMENT(runner->leadoffDurationFrames);
 
     if (runner->leadOffTotalFrameCountDown <= 0) {
         runner->leadOffStatus = LEADOFF_STATUS_AT_FULL_LEAD;
@@ -3334,7 +3311,7 @@ void running_updateBaseArrival(int runnerIdx) {
                      g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FIELDED ||
                      (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT && runner->tagUpStatus == TAG_UP_TYPE_NONE) ||
                      (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR && g_BallsStrikesOuts.storedOuts == 2) ||
-                     g_Practice.practiceType_2 == PRACTICE_TYPE_BASERUNNING)) {
+                     g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING)) {
                     runner->runningDirectionCode = RUNNER_MOVEMENT_NONE;
                     runner->runnerStatus = RUNNER_STATUS_SCORED_DURING_PLAY;
                     if (g_GameLogic.EventTriggers_EndOfGame != 0) {
@@ -3912,7 +3889,7 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
                     rumblePlayer(g_GameLogic.teamBatting, 2);
                 }
             }
-            fieldingRelatedAnimations(hugeAnimStruct.objects[runnerIdx + 9], 12);
+            starSparks_startForFieldingAbility(hugeAnimStruct.objects[runnerIdx + 9], 12);
             playCharacterSound(runner->charID, 10);
             playSoundEffect(0x19C);
             camera_zoomInDuringFielderAction_slide_clamber_wallJump(4, 0, base_MoundCoordinates[runner->baseRunningTowards].x,
@@ -3938,6 +3915,7 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
 
 // .text:0x0007F2D8 size:0x1BC mapped:0x806BE36C
 BOOL running_overrun1BIndicator(void) {
+    // Kept goto: setting the overrun fields where the test is moves the block in the object.
     InMemRunnerType* runner = &g_Runners[0];
 
     if (runner->actionCode == RUNNER_ACTION_NONE && runner->overrun1BDoneChecking == 0) {
@@ -3990,7 +3968,7 @@ int running_roundBaseDecision(int runnerIdx) {
     }
     runner->offsetFromNormalRunningPathInd = FALSE;
 
-    if (g_Ball.framesSinceHit <= 0 && g_Practice.practiceType_2 != PRACTICE_TYPE_BASERUNNING) {
+    if (g_Ball.framesSinceHit <= 0 && g_Practice.selectedPracticeType != PRACTICE_TYPE_BASERUNNING) {
         return 0;
     }
     if (runner->actionCode != RUNNER_ACTION_NONE) {
@@ -4015,8 +3993,8 @@ int running_roundBaseDecision(int runnerIdx) {
             sqz = dz * dz;
             distTargetToBase = dolsqrtf2(sqx + sqz);
 
-            dx = g_Ball.AtBat_Contact_BallPos.x - g_Ball.throwTarget.x;
-            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.throwTarget.z;
+            dx = g_Ball.ballPosition.x - g_Ball.throwTarget.x;
+            dz = g_Ball.ballPosition.z - g_Ball.throwTarget.z;
             sqx = dx * dx;
             sqz = dz * dz;
             distContactToTarget = dolsqrtf2(sqx + sqz);
@@ -4038,20 +4016,20 @@ int running_roundBaseDecision(int runnerIdx) {
             dontRound = 1;
         }
 
-        if (g_Practice.practiceType_2 == PRACTICE_TYPE_BASERUNNING) {
+        if (g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING) {
             dontRound = 0;
         }
 
         if (dontRound && g_Ball.ballState == BALL_STATE_HIT && g_Ball.ballZoneAwayFromHome >= BALL_ZONE_IF_DIRT &&
             g_Ball.ballVelocity > 0.35f && runner->percentTowardsNextBase >= 0.65f &&
             runner->percentTowardsNextBase <= 0.8f &&
-            g_Ball.ballDistanceFromHome > 2.0f + g_Fielders[2].distanceFromHomePlate &&
-            g_Ball.ballDistanceFromHome > 2.0f + g_Fielders[4].distanceFromHomePlate) {
-            if (g_Ball.ballDistanceFromHome > 2.0f + g_Fielders[3].distanceFromHomePlate &&
-                g_Ball.ballDistanceFromHome > 2.0f + g_Fielders[5].distanceFromHomePlate) {
+            g_Ball.ballDistanceFromHome > 2.0f + g_Fielders[FIELDING_POSITION_FIRST_BASE].distanceFromHomePlate &&
+            g_Ball.ballDistanceFromHome > 2.0f + g_Fielders[FIELDING_POSITION_THIRD_BASE].distanceFromHomePlate) {
+            if (g_Ball.ballDistanceFromHome > 2.0f + g_Fielders[FIELDING_POSITION_SECOND_BASE].distanceFromHomePlate &&
+                g_Ball.ballDistanceFromHome > 2.0f + g_Fielders[FIELDING_POSITION_SHORTSTOP].distanceFromHomePlate) {
                 dontRound = 0;
-            } else if (g_Fielders[3].groundDistanceFromBall > g_Fielders[3].distanceFromHomePlate - g_Ball.ballDistanceFromHome &&
-                       g_Fielders[5].groundDistanceFromBall > g_Fielders[5].distanceFromHomePlate - g_Ball.ballDistanceFromHome) {
+            } else if (g_Fielders[FIELDING_POSITION_SECOND_BASE].groundDistanceFromBall > g_Fielders[FIELDING_POSITION_SECOND_BASE].distanceFromHomePlate - g_Ball.ballDistanceFromHome &&
+                       g_Fielders[FIELDING_POSITION_SHORTSTOP].groundDistanceFromBall > g_Fielders[FIELDING_POSITION_SHORTSTOP].distanceFromHomePlate - g_Ball.ballDistanceFromHome) {
                 dontRound = 0;
             }
         }
@@ -4134,7 +4112,7 @@ void running_sendOutRunnerToDugout(int runnerIdx) {
 
 // .text:0x0007EA68 size:0x16C mapped:0x806BDAFC
 void running_atBatSteals_humanInput(void) {
-    InputStruct* inputs = &g_Controls[g_GameLogic.teams[g_GameLogic.teamBatting]];
+    InputStruct* inputs = &g_Controls[g_GameLogic.teamPort[g_GameLogic.teamBatting]];
 
     if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_PRE_PITCH ||
         g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_WINDUP ||
@@ -4233,7 +4211,7 @@ void running_liveBall_human(void) {
     int scanIndex;
     BOOL stopInput;
     u16 input;
-    InputStruct* inputs = &g_Controls[g_GameLogic.teams[g_GameLogic.teamBatting]];
+    InputStruct* inputs = &g_Controls[g_GameLogic.teamPort[g_GameLogic.teamBatting]];
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.loadingGuidedPractice != 0) {
         return;
@@ -4536,11 +4514,7 @@ void ccs_runnerChompHit_updateKnockback(int runnerIdx) {
     } else {
         g_Minigame.ccs.runnerChompHitState[g_Minigame.playerSlots.runnerPlayerIndex[runnerIdx]] = 2;
     }
-    if (runner->runningToDugoutFrameCounter < 0x7FFE) {
-        runner->runningToDugoutFrameCounter++;
-    } else {
-        runner->runningToDugoutFrameCounter = 0x7FFF;
-    }
+    SATURATING_INCREMENT(runner->runningToDugoutFrameCounter);
 }
 
 // .text:0x0007D79C size:0x184 mapped:0x806BC830
@@ -4552,11 +4526,7 @@ void ccs_runnerChompHit_recover(int runnerIdx) {
         runner->velocity.x = 0.0f;
         runner->velocity.z = 0.0f;
     }
-    if (runner->runningToDugoutFrameCounter < 0x7FFE) {
-        runner->runningToDugoutFrameCounter++;
-    } else {
-        runner->runningToDugoutFrameCounter = 0x7FFF;
-    }
+    SATURATING_INCREMENT(runner->runningToDugoutFrameCounter);
     if (runner->runningToDugoutFrameCounter >= ccs_timingConsts.hitRecoverFrames) {
         g_Minigame.ccs.runnerChompHitState[g_Minigame.playerSlots.runnerPlayerIndex[runnerIdx]] = 0;
     }

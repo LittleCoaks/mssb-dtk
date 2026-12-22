@@ -726,7 +726,7 @@ baseline: 99.97% [NONREG:]
   [sweep 395ad0d0] perm: order _f6,_f28,_f29,_f30,_f31,f30 -> 99.84% (worse)
   [sweep b168602c] perm: order _f6,_f28,_f29,_f30,f30,_f31 -> 99.84% (worse)
 
-## fn_3_195BC (2026-12-13): no improvement
+## camera_replay_trackBall (2026-12-13): no improvement
 baseline: 95.23% [REORDER/OPCODE]
   [sweep f36539a5] decl: swap declarations `int j;` / `int i;` -> 94.27% (worse)
   [sweep 19c074ef] decl: swap declarations `int i;` / `const int count = 10;` -> 95.23% (same)
@@ -749,9 +749,9 @@ baseline: 95.23% [REORDER/OPCODE]
   [sweep 72b666a4] type: L3: `const int count = 10;` int -> s32 -> 95.23% (same)
   [sweep ad3a6966] type: L3: `const int count = 10;` int -> u32 -> 95.23% (same)
   [sweep 6bcabf9d] loop: L10: for (i = 0, p = ...; i < 3; ...) -> while -> 95.23% (same)
-  [sweep fb0df307] loop: L10: for (i = 0, p = ...; i < 3; ...) -> do/while -> 91.64% (regresses fn_3_197E8)
+  [sweep fb0df307] loop: L10: for (i = 0, p = ...; i < 3; ...) -> do/while -> 91.64% (regresses camera_updateLiveBallReplay)
   [sweep af272426] loop: L11: for (j = 0; j < count; ...) -> while -> 95.23% (same)
-  [sweep 153e6e6c] loop: L11: for (j = 0; j < count; ...) -> do/while -> 72.79% (regresses fn_3_197E8)
+  [sweep 153e6e6c] loop: L11: for (j = 0; j < count; ...) -> do/while -> 72.79% (regresses camera_updateLiveBallReplay)
   [sweep 258890ae] deinit: L4: `cam` initialiser -> assignment after the declarations -> 95.23% (same)
   [sweep 46d95604] invert: L12: invert if (i == 1 && (&g_Ball.pastCoor...) / else -> 89.72% (worse)
   [sweep d3f51255] invert: L25: invert if (g_pCamera->_11A == 1) / else -> 82.57% (worse)

@@ -5,13 +5,13 @@
 
 struct _StadiumObject;
 
-void manageMarioStadiumSoundEmmitters(void);
-void fanAnimationRelated(void);
-void fn_3_C99F8(struct _StadiumObject* obj);
-void fn_3_C9A60(struct _StadiumObject* obj);
-void fn_3_C9AC8(void);
-void fn_3_C9B5C(struct _StadiumObject* obj);
-void sta_c0(void);
+void marioStadium_updateSoundEmitters(void);
+void marioStadium_updateCrowdForCamera(void);
+void marioStadium_updatePalmTree(struct _StadiumObject* obj);
+void marioStadium_updateBoat(struct _StadiumObject* obj);
+void marioStadium_setupSeaTev(void);
+void marioStadium_updateSea(struct _StadiumObject* obj);
+void marioStadium_initSeaNoise(void);
 void loadMarioStadium(void** files);
 
 #endif // !__GAME_STADIUM_STA_C0_H_

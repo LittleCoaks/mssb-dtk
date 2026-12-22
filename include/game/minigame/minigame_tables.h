@@ -1,0 +1,209 @@
+#ifndef __GAME_MINIGAME_MINIGAME_TABLES_H_
+#define __GAME_MINIGAME_MINIGAME_TABLES_H_
+
+#include "mssbTypes.h"
+#include "game/UnknownHomes_Game.h"
+
+typedef struct {
+    f32 _00;
+    f32 _04;
+    f32 perfectHitPowerMult;
+    f32 fireworkDistance; // home run distance from home plate at which the fireworks go off
+} BODBallConsts;
+
+typedef struct {
+    VecXYZ points[7][4]; // per spawner: base, throw target, spit origin of a small and of a big plant
+    f32 _150[2];
+} PPSpawnerTable;
+
+typedef struct {
+    u8 count;
+    u8 points;
+} CCSGemType;
+
+// Indexes of bOD_frameConsts
+typedef enum _BOD_FRAMES {
+    BOD_FRAMES_MISS_COUNTDOWN = 0,
+    BOD_FRAMES_GROUND_BALL_COUNTDOWN = 1,
+    BOD_FRAMES_DEAD_BALL_COUNTDOWN = 2,
+    BOD_FRAMES_PITCH_WAIT = 3,
+    BOD_FRAMES_WINDUP = 4,
+    BOD_FRAMES_FIREWORK_YAW_SPREAD = 5, // an angle, not frames
+    BOD_FRAMES_FIREWORK_PITCH_SPREAD = 6, // an angle, not frames
+    BOD_FRAMES_MAX_FIREWORK_BURSTS = 7, // a count, not frames
+    BOD_FRAMES_FIREWORK_RUMBLE_DELAY = 8,
+    BOD_FRAMES_GOAL_BANNER_DELAY = 9
+} BOD_FRAMES;
+
+// Indexes of bOD_scoreConsts
+typedef enum _BOD_SCORE {
+    BOD_SCORE_KING_BOMB_BONUS = 7,
+    BOD_SCORE_STREAK_BONUS = 8 // times the length of the streak
+} BOD_SCORE;
+
+// Indexes of bOD_bB_frameConsts
+typedef enum _BB_FRAMES {
+    BB_FRAMES_MISS_COUNTDOWN = 0,
+    BB_FRAMES_HIT_COUNTDOWN = 1,
+    BB_FRAMES_TURN_END_WAIT = 2,
+    BB_FRAMES_WIN_WAIT = 3,
+    BB_FRAMES_LIVE_BALL = 4,
+    BB_FRAMES_POINTS_PER_BARREL = 5, // points, not frames
+    BB_FRAMES_PITCH_WAIT = 6,
+    BB_FRAMES_WINDUP = 7,
+    BB_FRAMES_FIRST_PITCH_DELAY = 8,
+    BB_FRAMES_PITCH_SPEED = 9, // a speed, not frames
+    BB_FRAMES_GOAL_BANNER_DELAY = 10
+} BB_FRAMES;
+
+// Indexes of bB_turnConsts; 0 to 3 are the pitches per turn at each solo difficulty
+typedef enum _BB_TURN_CONST {
+    BB_TURN_CONST_MULTIPLAYER_PITCHES = 4,
+    BB_TURN_CONST_MULTIPLAYER_ROUNDS = 5,
+    BB_TURN_CONST_BOMB_BONUS_PITCHES = 6 // [6] solo, [7] multiplayer
+} BB_TURN_CONST;
+
+// Indexes of bB_barrelConsts
+typedef enum _BB_BARREL_CONST {
+    BB_BARREL_CONST_DROP_HEIGHT = 0,
+    BB_BARREL_CONST_FALL_VELOCITY = 1,
+    BB_BARREL_CONST_HALF_WIDTH = 2,
+    BB_BARREL_CONST_HEIGHT = 3,
+    BB_BARREL_CONST_BOUNCE_VELOCITY = 4,
+    BB_BARREL_CONST_GRAVITY = 5
+} BB_BARREL_CONST;
+
+#define BB_BARREL_COUNT 15
+#define BB_ROWS 3    // a barrel's index is column * BB_ROWS + row, with row 0 on the ground
+#define BB_COLUMNS 5
+
+// Tuning tables of all the minigames, defined in minigame_framework.c
+extern E(u8, MINI_GAME_ID) minigameSelectMenuGameIDs[8];
+extern u8 lbl_3_data_21270[8];
+extern u8 minigameIntroFrames[2];
+extern u8 minigameAIStrengthTable[8][5];
+extern f32 resultsFielderMinigameOffsets[7][4];
+extern s16 minigameResultsFrames[2];
+extern VecXYZ bOD_bB_pitchBallPos;
+extern u8 minigamePitchSpeeds_base[8];
+extern u8 bOD_pitchSpeedWeights[48];
+extern u8 soloBODPitchSelectionType[8];
+extern u8 bOD_multiPitchSelectionTypes[4];
+extern u8 bOD_fireworkTimerRanges[4];
+extern u8 bOD_multiInningsAndPitches[8];
+extern s16 bOD_scoreConsts[10];
+extern s16 bOD_challenge_nPitches_Points[4][2];
+extern BODBallConsts bOD_ballConsts;
+extern s16 bOD_frameConsts[10];
+extern u16 minigameHudBodHomeRunPointsDelays[2];
+extern u8 bOD_bB_pitchRouletteTypes[8];
+extern u8 bOD_bB_pitchRouletteWeights[24];
+extern u8 bOD_bB_pitchRouletteWeightsDefault[8];
+extern u8 bOD_aiBaseWeights[8][3];
+extern s8 bOD_aiTimingOffsetRanges[4][6];
+extern s8 bOD_aiChargeWeightsPerStreak[4][3];
+extern s8 bOD_aiTimingWeightsPerStreak[4][3];
+extern s8 bOD_aiChargeWeightsKingBomb[4][3];
+extern s8 bOD_aiTimingWeightsKingBomb[4][3];
+extern s8 bOD_aiChargeWeightsRandomPitch[4][3];
+extern s8 bOD_aiTimingWeightsRandomPitch[4][3];
+extern f32 wallBall_pitcherWaitingOffsets[8];
+extern VecXYZ wallBall_wallPosTable[14];
+extern f32 wallBall_wallStateOffsets[6];
+extern VecXYZ wallBall_coinSpawnPositions[7];
+extern f32 wallBall_coinPhysicsConsts[5];
+extern u32 wallBall_nCoinsToGenerate[3];
+extern s16 wallBall_pitchPowerAndCoinTable[12];
+extern u8 wallBall_inningLimits[5];
+extern u8 wallBall_inningLimitThreshold;
+extern s16 wallBall_lastInningMultiplier;
+extern f32 wallBall_wallBounceConsts[2];
+extern s16 wallBall_frameConsts[6];
+extern f32 wallBall_wallMotionConsts[3];
+extern s8 wallBall_aiOffsetChance[4][7];
+extern s8 wallBall_aiOffsetRange[4][2];
+extern s8 wallBall_aiPerfectMissChance[4];
+extern VecXYZ barrelBaseCoordinates[15];
+extern f32 bB_barrelConsts[6];
+extern s16 bB_dropConsts[4];
+extern s16 bB_challengePointsRequired[4];
+extern u8 bB_turnConsts[12];
+extern s16 bOD_bB_frameConsts[12];
+extern s8 bBAI_swingFrameOffsetByColumn[8];
+extern u8 bBAI_canPreferFewestBarrels[4];
+extern s8 bBAI_chanceToPreferFewestBarrels[4];
+extern s8 bBAI_chanceToMissTimeSwing[4];
+extern s8 bBAI_framesMistimedBy[4];
+extern s8 bBAI_chanceToOverrideVertAngleToMiddleRow[4];
+extern f32 ccs_resultsRunnerOffsets[4][2];
+extern VecXYZ ccs_chompStartPos;
+extern s16 ccs_chompJumpRollWeights[5][9];
+extern u8 ccs_runnerStartBases[5][4];
+extern u8 ccs_timeLimitSeconds[8];
+extern u8 ccs_itemWeightsByPhase[4][2];
+extern CCSGemType ccs_itemGemCounts[4];
+extern f32 ccs_coinPhysicsConsts[7];
+extern s16 ccs_coinLifetimeFrames;
+extern u8 ccs_chompTargetThresholds[5][3];
+extern s16 ccs_powerupTimers[4];
+extern s8 ccsAI_bPressDelayRanges[4][2];
+extern f32 ccsAI_targetDistThresholds[4];
+extern s8 ccsAI_decisionDelayRanges[4][2];
+extern s16 ccsAI_evadeLeadRanges[4][2];
+extern s16 ccsAI_evadeLeadRangesBehind[4][2];
+extern s8 ccsAI_dodgeDelayRanges[4][2];
+extern s8 ccsAI_dodgeDelayRangesSpecial[4][2];
+extern s8 ccsAI_stopChances[4];
+extern s8 ccsAI_earliestStopCycles[4];
+extern u8 sD_timeLimitSeconds[8];
+extern VecXZ sD_fielderStartPositions[4];
+extern VecXYZ sD_starSpawnPos;
+extern f32 sD_coinPhysicsConsts[19];
+extern s16 sD_coinConsts[8];
+extern f32 sD_starConsts[7];
+extern s16 sD_starTimings[6];
+extern s16 sD_fireBarWaveTimes[2][2];
+extern s16 sD_fireBarAngleStep;
+extern VecXYZ sD_fireBarCenter;
+extern f32 sD_fireBarRadii[3];
+extern s16 sD_fireBarGrowParams[2];
+extern f32 sD_thwompConsts[9];
+extern s16 sD_thwompSectorDivisors[4];
+extern s16 sD_thwompTimingRanges[4][4][2];
+extern s16 sD_thwompHoverSeconds[4][4];
+extern s16 sD_cameraShakeDuration;
+extern f32 sD_cameraShakeAmplitude;
+extern f32 sD_powerupConsts[6];
+extern s16 sD_powerupTimers[3];
+extern u8 sD_powerupRollThreshold;
+extern f32 sD_stunPushFactors[2];
+extern s16 sD_frameConsts[4];
+extern f32 sD_aiSprintThresholds[4];
+extern f32 sD_aiHolderChaseRadii[4];
+extern f32 sD_aiThwompAvoidRadii[4];
+extern f32 sD_aiPowerup2Radii[4];
+extern f32 sD_aiPowerup1Radii[4];
+extern f32 sD_aiCoinBagRadii[4];
+extern s8 sD_aiFireBarWideAvoidChance[4];
+extern s16 sD_aiTurnDivisors[4];
+extern VecXYZ pP_fielderStartPositions[4];
+extern PPSpawnerTable pP_spawnerPositions;
+extern f32 pP_spawnerYRanges[4];
+extern f32 pP_standYOffsets[2];
+extern VecXYZ pP_goalBallPositions[4][3];
+extern s16 pP_spawnDelayRange[2];
+extern s16 pP_bigPiranhaTimes[5][6];
+extern s16 lbl_3_data_21E04[2];
+extern u8 pP_timeLimitSeconds[8];
+extern u8 pP_hitsRequiredByKind[8];
+extern u8 pP_piranhaPoints[4];
+extern u8 pP_throwFramesRange[2];
+extern s8 pP_opponentRankWeights[3];
+extern f32 pP_ballPhysicsConsts[17];
+extern s16 pP_frameConsts[26];
+extern u8 pP_aiActionWeights[4][4];
+extern s16 pP_aiActionDelayRanges[4][2];
+extern s8 pP_aiAnyThrowChance[4];
+extern s8 pP_aiBombPlayerChance[4];
+
+#endif // !__GAME_MINIGAME_MINIGAME_TABLES_H_

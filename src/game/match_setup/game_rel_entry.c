@@ -32,7 +32,7 @@ char lbl_3_data_10[12][22] = {
     "Sapporo Dome        ",
 };
 
-u32 lbl_3_data_118[0x2E] = {
+u32 uiPassSizes[0x2E] = {
     0x00001040, 0x00000000, 0x00000000, 0x00001880,
     0x00001C40, 0x000065A0, 0x00006B20, 0x00002E40,
     0x00000000, 0x00000FA0, 0x00000000, 0x00000000,
@@ -54,14 +54,14 @@ static struct {
     u8 mode;
     u8 _04[4];
 } g_debugStadiumPicker;
-static void* lbl_3_bss_4[3];
+static void* rosterFile[3];
 static u32 lbl_3_bss_0;
 
 void _prolog(void) {
-    insertSceneTask(transferSomeValuesOnMatchLoad, 1);
+    insertSceneTask(initMatchSettingsAndStartLoad, 1);
     sceneFx_queueClearPaused();
-    rebalanceUIPassSizes(lbl_3_data_118, &lbl_3_data_118[ARRAY_COUNT(lbl_3_data_118) / 2]);
-    setSpriteLayerSizes(&lbl_3_data_118[ARRAY_COUNT(lbl_3_data_118) / 2]);
+    rebalanceUIPassSizes(uiPassSizes, &uiPassSizes[ARRAY_COUNT(uiPassSizes) / 2]);
+    setSpriteLayerSizes(&uiPassSizes[ARRAY_COUNT(uiPassSizes) / 2]);
     resetEffectState();
 }
 
@@ -105,7 +105,7 @@ void debugStadiumPicker(void) {
     }
     if (g_debugStadiumPicker.mode == 1 && g_debugStadiumPicker.step == 1) {
         g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
-        currentDrawingItem->func = maybeProcessTeamData;
+        currentDrawingItem->func = debugLoadRosters;
         return;
     }
     if (g_debugStadiumPicker.mode == 2) {
@@ -131,11 +131,11 @@ void debugStadiumPicker(void) {
     if (g_debugStadiumPicker.mode == 4) {
         g_d_GameSettings.GameModeSelected = GAME_TYPE_EXHIBITION_GAME;
         g_d_GameSettings.p2_CPU_match_code = g_debugStadiumPicker.cursor;
-        currentDrawingItem->func = maybeProcessTeamData;
+        currentDrawingItem->func = debugLoadRosters;
     }
 }
 
-void maybeProcessTeamData(void) {
+void debugLoadRosters(void) {
     u8* lineup;
     int i;
     int slot;
@@ -147,22 +147,22 @@ void maybeProcessTeamData(void) {
 
     switch (g_debugStadiumPicker.state) {
     case 0:
-        lbl_3_bss_4[0] = ARAMTransfer(&rosterFileDescriptorGame, 0, 1, 0);
+        rosterFile[0] = ARAMTransfer(&rosterFileDescriptorGame, 0, 1, 0);
         g_debugStadiumPicker.state++;
         break;
     case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
+        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             g_debugStadiumPicker.state++;
         }
         break;
     case 2:
-        memcpy(&inMemRoster[0], (u8*)lbl_3_bss_4[0] + teams[0] * sizeof(inMemRoster[0]), sizeof(inMemRoster[0]));
-        memcpy(&inMemRoster[1], (u8*)lbl_3_bss_4[0] + teams[1] * sizeof(inMemRoster[0]), sizeof(inMemRoster[0]));
+        memcpy(&inMemRoster[0], (u8*)rosterFile[0] + teams[0] * sizeof(inMemRoster[0]), sizeof(inMemRoster[0]));
+        memcpy(&inMemRoster[1], (u8*)rosterFile[0] + teams[1] * sizeof(inMemRoster[0]), sizeof(inMemRoster[0]));
         g_debugStadiumPicker.state++;
         break;
     case 3:
         for (team = 0; team < TEAMS_PER_GAME; team++) {
-            lineup = (u8*)lbl_3_bss_4[0] + teams[team] * 0x48 + 0x4380;
+            lineup = (u8*)rosterFile[0] + teams[team] * 0x48 + 0x4380;
             for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                 lineUpInfoStruct[team][i][0] = i;
                 lineUpInfoStruct[team][i][1] = 0xA;

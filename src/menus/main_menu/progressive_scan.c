@@ -7,65 +7,79 @@
 #include "menus/system/yd_step.h"
 
 extern Text00110Ctl *menuControlVariables;
-void fn_8004CA08(s32 frames);
-void fn_8004C9FC(void);
+void messageBox_setAutoConfirm(s32 frames);
+void messageBox_resetAutoConfirm(void);
 void setProgressiveMode(s32 flag);
 
-char lbl_2_data_2E328[2][0x20] = { "BAT FIRST", "BAT LAST" };
+char progressiveScanDebugBatOrderNames[2][0x20] = { "BAT FIRST", "BAT LAST" };
 char lbl_2_data_2E368[2][0x20] = { "FL", "PC" };
-char lbl_2_data_2E3A8[4][4] = { "RR", "RL", "LR", "LL" };
-char lbl_2_data_2E3B8[2][0x20] = { "OFF", "ON" };
-char lbl_2_data_2E3F8[5][0x20] = {
+char progressiveScanDebugHandNames[4][4] = { "RR", "RL", "LR", "LL" };
+char progressiveScanDebugOnOffNames[2][0x20] = { "OFF", "ON" };
+char progressiveScanDebugMenuNames[5][0x20] = {
     "SELECT DEBUG MENU", "HIDE CHARA SET", "STAR PLAYER SET", "KOOPA STA FLAG SET", "CHALLE LEVEL FREE SET",
 };
-char lbl_2_data_2E498[8][0x20] = {
+char progressiveScanDebugPortLabels[8][0x20] = {
     "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>",
 };
-u32 lbl_2_data_2E598[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
+u32 progressiveScanDebugColors[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
 s16 lbl_2_data_2E5B8[12] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
 u8 lbl_2_data_2E5D0[2][13] = {
     { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 },
     { 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7 },
 };
 
+// The message box's answers.
+enum {
+    PROGRESSIVE_ANSWER_YES = 2,
+    PROGRESSIVE_ANSWER_NO = 4
+};
+
+enum {
+    PROGRESSIVE_STATE_ASK = 0,
+    PROGRESSIVE_STATE_WAIT_ANSWER = 2,
+    PROGRESSIVE_STATE_SAY_ON = 3,
+    PROGRESSIVE_STATE_SAY_OFF = 4,
+    PROGRESSIVE_STATE_WAIT_CLOSE = 6
+};
+
 // .text:0x000854B0 size:0x18C mapped:0x806C4544
 void progressiveScanScreen(void) {
     switch (menuControlVariables->currentState) {
-    case 0:
-        fn_8004CA08(0x258);
-        fn_8004A34C(&cardCheck, 0, 0x4A, 0, 0);
-        menuControlVariables->currentState = 2;
+    case PROGRESSIVE_STATE_ASK:
+        messageBox_setAutoConfirm(0x258);
+        mcardShowMessage(&cardCheck, 0, 0x4A, 0, 0);
+        menuControlVariables->currentState = PROGRESSIVE_STATE_WAIT_ANSWER;
         break;
-    case 2:
+    case PROGRESSIVE_STATE_WAIT_ANSWER:
         switch (cardCheck.result) {
-        case 2:
-        case 4: {
+        case PROGRESSIVE_ANSWER_YES:
+        case PROGRESSIVE_ANSWER_NO: {
             s32 next;
 
-            fn_8004C9FC();
-            setProgressiveMode(cardCheck.result == 2);
-            next = 4;
-            if (cardCheck.result == 2) {
-                next = 3;
+            messageBox_resetAutoConfirm();
+            setProgressiveMode(cardCheck.result == PROGRESSIVE_ANSWER_YES);
+            next = PROGRESSIVE_STATE_SAY_OFF;
+            if (cardCheck.result == PROGRESSIVE_ANSWER_YES) {
+                next = PROGRESSIVE_STATE_SAY_ON;
             }
             menuControlVariables->currentState = next;
             break;
         }
         }
         break;
-    case 3:
-        fn_8004A34C(&cardCheck, 0, 0x4B, 0, 0);
-        menuControlVariables->currentState = 6;
+    case PROGRESSIVE_STATE_SAY_ON:
+        mcardShowMessage(&cardCheck, 0, 0x4B, 0, 0);
+        menuControlVariables->currentState = PROGRESSIVE_STATE_WAIT_CLOSE;
         break;
-    case 4:
-        fn_8004A34C(&cardCheck, 0, 0x4C, 0, 0);
-        menuControlVariables->currentState = 6;
+    case PROGRESSIVE_STATE_SAY_OFF:
+        mcardShowMessage(&cardCheck, 0, 0x4C, 0, 0);
+        menuControlVariables->currentState = PROGRESSIVE_STATE_WAIT_CLOSE;
         break;
-    case 6:
+    case PROGRESSIVE_STATE_WAIT_CLOSE:
         switch (cardCheck.result) {
         case 2:
             changeScreenVariables(MENU_SCREEN_TITLE);
-            fn_8004CA08(-1);
+            messageBox_setAutoConfirm(-1);
             break;
         }
         break;

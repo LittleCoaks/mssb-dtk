@@ -3,10 +3,16 @@
 #include "main/graphics/graphic.h"
 #include "main/system/scene_task_list.h"
 #include "main/ui/File_0x80035168.h"
+#include "main/system/system_state.h"
+#include "main/file/dvd_cancel.h"
+#include "main/graphics/graphic_state.h"
+#include "main/movie/movie.h"
+#include "Dolphin/pad.h"
+#include "static/UnknownHomes_Static.h"
 
-/* START | X | B (PAD_BUTTON_*; Dolphin/pad.h clashes with the local OS prototypes here): holding
- * all three for 30 frames requests a reset. */
-#define RESET_COMBO 0x1600
+/* Holding all three for 30 frames requests a reset. */
+#define RESET_COMBO (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)
+#define RESET_COMBO_FRAMES 30
 
 // 0x80008E00-0x800096DC: one translation unit by its .sbss (docs/splits.md,
 // 2026-11-21): main, the former File_0x80008fd0.c (PostRetraceCallback) and
@@ -30,7 +36,7 @@ extern u32 OSGetResetCode(void);
 extern void initParticleSystem(void);
 extern void initScreenBlur(void);
 extern void resetEffectState(void);
-extern void fn_80052188(void);
+extern void resetCharGridTransitions(void);
 extern void loadDefaultMinigameRecords(void);
 extern s32 OSWaitSemaphore(void *sem);
 extern void *GXSetCurrentGXThread(void);
@@ -44,9 +50,6 @@ extern void drawScene3D(void);
 extern void readControllers(void);
 extern s32 restoreMasterVolume(void (*fn)(void));
 extern s32 muteMasterVolume(void (*fn)(void));
-extern u32 fn_800AD490(void *p);
-extern void fn_800AD914(void *p);
-extern void fn_800AD95C(void *p, u8 b);
 extern void setDiscErrorScreen(s32 a);
 extern void runSceneTasks(void);
 extern void flushSpriteLayers(void);
@@ -57,20 +60,12 @@ extern void waitRetraceAndCopyDisp(void);
 extern s32 getProgressiveMode(void);
 extern void DVDDumpWaitingQueue(void);
 extern s32 rand(void);
-extern void AIRegisterStreamCallback(s32 cb);
 extern void AIResetStreamSampleCount(void);
 extern void AISetStreamPlayState(u32 state);
 extern void soundQuit(void);
 extern void recalibrateControllers(void);
-extern void PADControlMotor(s32 chan, u32 command);
-extern void OSResetSystem(s32 reset, u32 code, s32 doForceMenu);
-extern s32 DVDCheckDisk(void);
 
-extern u8 g_PadInput[0x80];
-extern u8 g_Graphic[0x398];
-extern s8 lbl_803C6CF8[0x708];
-u8 lbl_80366158[0x30]; // the state of the REL loader and of the reset
-extern s32 OSGetResetButtonState(void);
+SystemState g_System;
 
 /* The two per-frame draw-callback lists (0x40 each), indexed by drawBufferIndex. */
 static u8 drawCallbackLists[0x80];
@@ -86,12 +81,12 @@ void (*blackScreenCallback)(void);
 u8 resetComboReleasedFrames;
 s32 resetComboHeldFrames;
 s32 resetEnabled;
-s32 lbl_803CBBA8;
-u8 g_SceneMode;
-s32 lbl_803CBBA0;
+s32 mutedForDiscError;
+u8 discErrorActive;
+s32 discErrorStatus;
 
 /* All-zero clear colour (black) used when shadows are drawn. */
-__declspec(section ".sdata2") const u32 lbl_803CD300;
+__declspec(section ".sdata2") const u32 shadowClearColor;
 
 extern void updateModelAnimations(void);
 
@@ -99,54 +94,54 @@ void setBlackScreenCallback(void (*callback)(void)) {
     blackScreenCallback = callback;
 }
 
-// Latches the selected-scene mode (lbl_803CBBA0/g_SceneMode) from the scene id.
-static inline void updateSceneMode(void) {
-    switch (lbl_803C6CF8[0x722]) {
+// Records whether the drive reports an error, and which one.
+static inline void updateDiscErrorStatus(void) {
+    switch (*(s8*)&g_DiskLoader.driveStatus) {
     case 0:
-        g_SceneMode = 0;
+        discErrorActive = 0;
         break;
     case -1:
     case 4:
     case 5:
     case 6:
     case 11:
-        lbl_803CBBA0 = lbl_803C6CF8[0x722];
-        g_SceneMode = 1;
+        discErrorStatus = *(s8*)&g_DiskLoader.driveStatus;
+        discErrorActive = 1;
         break;
     }
 }
 
-// Mode update plus the reset-combo counters; returns nonzero when main should leave its loop.
+// Counts the reset combo; returns nonzero when main should leave its loop.
 static inline s32 resetRequested(u8 cur) {
     u16 held;
 
-    held = *(u16*)g_PadInput;
+    held = g_PadInput[0].hold;
     if (resetEnabled != 0) {
         if ((held & RESET_COMBO) != RESET_COMBO) {
-            if (lbl_80366158[0x20] == 0 || lbl_80366158[0x23] == 0) {
+            if (g_System.resetAllowed == 0 || g_System.resetComboReleased == 0) {
                 if (resetComboReleasedFrames >= 5) {
-                    lbl_80366158[0x23] = 1;
+                    g_System.resetComboReleased = 1;
                 }
             }
             resetComboHeldFrames = 0;
             resetComboReleasedFrames = resetComboReleasedFrames + 1;
         } else {
-            if (lbl_80366158[0x20] != 0 && lbl_80366158[0x23] != 0) {
+            if (g_System.resetAllowed != 0 && g_System.resetComboReleased != 0) {
                 resetComboReleasedFrames = 0;
                 resetComboHeldFrames = resetComboHeldFrames + 1;
             }
         }
-        if ((u32)resetComboHeldFrames >= 0x1E) {
+        if ((u32)resetComboHeldFrames >= RESET_COMBO_FRAMES) {
             resetComboTriggered = 1;
         }
     }
 
-    if (lbl_80366158[0x21] != 0) {
+    if (g_System.consoleMenuRequested != 0) {
         return 1;
     }
     if (resetButtonPressed != 0 || resetComboTriggered != 0) {
-        if (OSGetResetButtonState() == 0 && !(cur != 0 && lbl_803C6CF8[0x722] == -1)) {
-            if (lbl_80366158[0x20] != 0) {
+        if (OSGetResetButtonState() == 0 && !(cur != 0 && *(s8*)&g_DiskLoader.driveStatus == -1)) {
+            if (g_System.resetAllowed != 0) {
                 return 1;
             }
         }
@@ -155,8 +150,8 @@ static inline s32 resetRequested(u8 cur) {
 }
 
 s32 checkResetRequested(void) {
-    updateSceneMode();
-    return resetRequested(g_SceneMode);
+    updateDiscErrorStatus();
+    return resetRequested(discErrorActive);
 }
 
 
@@ -177,9 +172,9 @@ void* setActiveDecoder(void* p) {
     return old;
 }
 
-u8 getSceneMode(void) {
-    updateSceneMode();
-    return g_SceneMode;
+u8 isDiscErrorActive(void) {
+    updateDiscErrorStatus();
+    return discErrorActive;
 }
 
 void uiDrawTask(void) {
@@ -187,8 +182,8 @@ void uiDrawTask(void) {
 }
 
 void modelAnimationTask(void) {
-    updateSceneMode();
-    if (g_SceneMode != 1) {
+    updateDiscErrorStatus();
+    if (discErrorActive != 1) {
         updateModelAnimations();
     }
 }
@@ -224,18 +219,18 @@ void main(void) {
     resetButtonPressed = 0;
     resetComboTriggered = 0;
     VISetPostRetraceCallback(PostRetraceCallback);
-    lbl_80366158[0x20] = 0;
-    lbl_80366158[0x23] = 0;
-    lbl_80366158[0x21] = 0;
-    *(u32 *)(lbl_80366158 + 0xC) = OSGetResetCode();
+    g_System.resetAllowed = 0;
+    g_System.resetComboReleased = 0;
+    g_System.consoleMenuRequested = 0;
+    g_System.resetCode = OSGetResetCode();
     initParticleSystem();
     initScreenBlur();
     resetEffectState();
-    lbl_80366158[0x28] = 0;
-    fn_80052188();
+    g_System.animationsFrozen = 0;
+    resetCharGridTransitions();
     loadDefaultMinigameRecords();
 
-    sem = g_Graphic + 0x388;
+    sem = &g_Graphic.doneSemaphore;
     do {
         if (mode == 0) {
             applyCharacterActorControls();
@@ -252,16 +247,16 @@ void main(void) {
         readControllers();
         initDrawCallbackList((DrawCallbackNode *)(drawCallbackLists + (drawBufferIndex << 6)), 0x10);
 
-        updateSceneMode();
+        updateDiscErrorStatus();
 
-        cur = g_SceneMode;
+        cur = discErrorActive;
         if (mode != cur) {
             if (cur == 0) {
                 ret = restoreMasterVolume((void (*)(void))checkResetRequested);
-                lbl_803CBBA8 = 0;
+                mutedForDiscError = 0;
             } else {
                 ret = muteMasterVolume((void (*)(void))checkResetRequested);
-                lbl_803CBBA8 = 1;
+                mutedForDiscError = 1;
             }
             if (ret != 0) {
                 break;
@@ -270,16 +265,16 @@ void main(void) {
         mode = cur;
 
         if (activeDecoder != NULL) {
-            status = fn_800AD490(activeDecoder);
+            status = movie_getStatus(activeDecoder);
             if ((s32)cur != 0 && (status == 1 || (status & 0x80000000) != 0)) {
-                fn_800AD914(activeDecoder);
-            } else if ((s32)cur == 0 && fn_800AD490(activeDecoder) == 2) {
-                fn_800AD95C(activeDecoder, ((u8 *)activeDecoder)[0x1B9]);
+                movie_pause(activeDecoder);
+            } else if ((s32)cur == 0 && movie_getStatus(activeDecoder) == 2) {
+                movie_play(activeDecoder, ((MovieDecoder *)activeDecoder)->mode);
             }
         }
 
         if (cur != 0) {
-            setDiscErrorScreen(lbl_803CBBA0);
+            setDiscErrorScreen(discErrorStatus);
         } else {
             runSceneTasks();
             flushSpriteLayers();
@@ -288,12 +283,12 @@ void main(void) {
         OSWaitSemaphore(sem);
         GXSetCurrentGXThread();
         captureBlurFrame();
-        while (*(volatile u8 *)(g_Graphic + 0x396) != 0) {
+        while (*(volatile u8 *)&g_Graphic.drawing != 0) {
         }
         GXSetCurrentGXThread();
         GXFlush();
         if (GetDrawShadows() != 0) {
-            GXColor clear = *(GXColor *)&lbl_803CD300;
+            GXColor clear = *(GXColor *)&shadowClearColor;
             GXSetCopyClear(clear, 0x00FFFFFF);
         }
 
@@ -328,22 +323,22 @@ void main(void) {
     VIWaitForRetrace();
     recalibrateControllers();
 
-    if (lbl_80366158[0x21] != 0) {
-        PADControlMotor(0, 2);
-        PADControlMotor(1, 2);
-        PADControlMotor(2, 2);
-        PADControlMotor(3, 2);
+    if (g_System.consoleMenuRequested != 0) {
+        PADControlMotor(0, PAD_MOTOR_STOP_HARD);
+        PADControlMotor(1, PAD_MOTOR_STOP_HARD);
+        PADControlMotor(2, PAD_MOTOR_STOP_HARD);
+        PADControlMotor(3, PAD_MOTOR_STOP_HARD);
         OSResetSystem(1, 0, 1);
     } else {
         mode = 0;
-        if (DVDCheckDisk() != 0 && lbl_803CBBA8 == 0) {
+        if (DVDCheckDisk() != 0 && mutedForDiscError == 0) {
             mode = 1;
         }
         mode = (mode == 0);
-        PADControlMotor(0, 2);
-        PADControlMotor(1, 2);
-        PADControlMotor(2, 2);
-        PADControlMotor(3, 2);
+        PADControlMotor(0, PAD_MOTOR_STOP_HARD);
+        PADControlMotor(1, PAD_MOTOR_STOP_HARD);
+        PADControlMotor(2, PAD_MOTOR_STOP_HARD);
+        PADControlMotor(3, PAD_MOTOR_STOP_HARD);
         OSResetSystem(mode, (getProgressiveMode() ? 2 : 0) | 1, 0);
     }
 }

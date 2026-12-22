@@ -3,8 +3,8 @@
 
 #include "mssbTypes.h"
 
-BOOL staminaRelated(void);
-void fn_3_1DB5C(void);
+BOOL pitcherRelief_pickReliever(void);
+void pitcherRelief_updateLineup(void);
 void cpuCheckPitcherRelief(void);
 void trackLastPitchInfo(void);
 void updateHighUrgencySituationTracker(void);

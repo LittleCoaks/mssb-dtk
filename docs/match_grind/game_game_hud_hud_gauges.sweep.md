@@ -71,7 +71,7 @@ baseline: 99.09% [REG:g_vs+gs+gv]
   [sweep c6330cb7] deinit: L2: `gainTeam` initialiser -> assignment after the declarations -> 99.05% (worse)
   [sweep 12a3323a] deinit: L3: `loseTeam` initialiser -> assignment after the declarations -> 99.08% (worse)
   [sweep cfc3f4aa] deinit: L4: `newStars` initialiser -> assignment after the declarations -> 99.09% (same)
-  [sweep aa938956] invert: L25: invert if (animRelated[0xA7] < 0xFF) / else -> 98.92% (worse)
+  [sweep aa938956] invert: L25: invert if (g_MatchHudState[0xA7] < 0xFF) / else -> 98.92% (worse)
   [sweep 7a8876e2] invert: L97: invert if (gainTeam == g_GameLogic.tea...) / else -> 98.78% (worse)
   [sweep 8922824a] invert: L121: invert if (loseTeam == g_GameLogic.tea...) / else -> 99.08% (worse)
   kept after round 1: type: L2: `int gainTeam = -1;` int -> s32 -> 99.28%
@@ -139,7 +139,7 @@ baseline: 99.09% [REG:g_vs+gs+gv]
   [sweep 1652b252] deinit: L2: `gainTeam` initialiser -> assignment after the declarations -> 99.25% (worse)
   [sweep daddd9f8] deinit: L3: `loseTeam` initialiser -> assignment after the declarations -> 99.27% (worse)
   [sweep eab0fc65] deinit: L4: `newStars` initialiser -> assignment after the declarations -> 99.28% (same)
-  [sweep b62a6b64] invert: L25: invert if (animRelated[0xA7] < 0xFF) / else -> 99.12% (worse)
+  [sweep b62a6b64] invert: L25: invert if (g_MatchHudState[0xA7] < 0xFF) / else -> 99.12% (worse)
   [sweep ecbabce4] invert: L97: invert if (gainTeam == g_GameLogic.tea...) / else -> 98.97% (worse)
   [sweep fa613313] invert: L121: invert if (loseTeam == g_GameLogic.tea...) / else -> 99.27% (worse)
   kept after round 2: decl: move `int j;` first -> 99.53%
@@ -206,7 +206,7 @@ baseline: 99.09% [REG:g_vs+gs+gv]
   [sweep e49c54c4] deinit: L3: `gainTeam` initialiser -> assignment after the declarations -> 99.49% (worse)
   [sweep 98c8fa7e] deinit: L4: `loseTeam` initialiser -> assignment after the declarations -> 99.51% (worse)
   [sweep 2296ad96] deinit: L5: `newStars` initialiser -> assignment after the declarations -> 99.53% (same)
-  [sweep 0684ba93] invert: L25: invert if (animRelated[0xA7] < 0xFF) / else -> 99.36% (worse)
+  [sweep 0684ba93] invert: L25: invert if (g_MatchHudState[0xA7] < 0xFF) / else -> 99.36% (worse)
   [sweep 1b7bae35] invert: L97: invert if (gainTeam == g_GameLogic.tea...) / else -> 99.22% (worse)
   [sweep fb90781c] invert: L121: invert if (loseTeam == g_GameLogic.tea...) / else -> 99.52% (worse)
 

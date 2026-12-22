@@ -9,7 +9,7 @@ typedef void (*EffectHook)(u8* obj, s32 a, s32 b, f32 frame);
 extern struct {
     u8 _00[0x28];
     u8 _28;
-} lbl_80366158;
+} g_System;
 
 EffectHook animEventOneShotHook;
 EffectHook animEventLoopHook;
@@ -19,7 +19,7 @@ void setAnimEventLoopHook(EffectHook hook) {
 }
 
 void runAnimEventLoopHook(u8* obj, s32 a, s32 b, f32 frame) {
-    if (lbl_80366158._28 != 1 && animEventLoopHook != NULL) {
+    if (g_System._28 != 1 && animEventLoopHook != NULL) {
         animEventLoopHook(obj, a, b, frame);
     }
 }
@@ -29,7 +29,7 @@ void setAnimEventOneShotHook(EffectHook hook) {
 }
 
 void runAnimEventOneShotHook(u8* obj, s32 a, s32 b, f32 frame) {
-    if (lbl_80366158._28 != 1 && animEventOneShotHook != NULL) {
+    if (g_System._28 != 1 && animEventOneShotHook != NULL) {
         animEventOneShotHook(obj, a, b, frame);
     }
 }

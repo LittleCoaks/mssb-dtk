@@ -3,11 +3,11 @@
 
 #include "mssbTypes.h"
 
-BOOL practiceRelatedUnused_maybe(void);
-void baseRunningPracticeRelated(void);
-void practiceRel(void);
+BOOL baserunningPracticeUpdateCompletion(void);
+void baserunningPracticeRunFrame(void);
+void baserunningPracticeSetup(void);
 void fn_3_B777C(int value);
-void fn_3_B7794(void);
+void baserunningPracticeResetTutorialState(void);
 void baseRunningPracticeControl(void);
 
 #endif

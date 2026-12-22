@@ -20,7 +20,7 @@ extern s16 onFireEndFrames[];
 extern struct {
     u8 _00[0x28];
     u8 _28;
-} lbl_80366158;
+} g_System;
 extern void spawnParticleBurst(Vec* pos, Vec* dir, ParticleBurstParams* params, s32 groupType);
 
 ParticleBurstParams onFireFireParams = {
@@ -48,7 +48,7 @@ void spawnOnFireEffect(CharacterModel* obj, f32 frame) {
     EffectOffset* entry;
     void* texture;
 
-    if (lbl_80366158._28 == 1) {
+    if (g_System._28 == 1) {
         return;
     }
     character = obj->charId;

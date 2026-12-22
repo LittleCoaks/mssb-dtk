@@ -15,7 +15,7 @@ typedef struct _PerfectPitchTrail {
 void perfectPitchTrail_stopAll(void);
 void perfectPitchTrail_draw(PerfectPitchTrail* trail);
 void perfectPitchTrail_update(void);
-void perfectPitchGraphicsRelated(void);
+void perfectPitchTrail_start(void);
 void pitcherCharge_start(int actorIndex, int starType);
 void queueStarPitchEffect(int actorIndex, u8 pitch, int frame);
 void pitcherCharge_end(int actorIndex, BOOL immediate);

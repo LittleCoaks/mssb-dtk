@@ -81,7 +81,7 @@ extern s16 turnaroundDustEndFrames[];
 extern struct {
     u8 _00[0x28];
     u8 _28;
-} lbl_80366158;
+} g_System;
 extern void spawnRotatingParticles(Vec* pos, Vec* dir, RotatingParticleParams* params);
 extern void spawnParticleBurst(Vec* pos, Vec* dir, ParticleBurstParams* params, s32 groupType);
 
@@ -95,7 +95,7 @@ void spawnSlideDust(CharacterModel* obj, int kind, int surface, f32 frame) {
     RotatingParticleParams* grass;
     s32 ch;
 
-    if (lbl_80366158._28 == 1) {
+    if (g_System._28 == 1) {
         return;
     }
 

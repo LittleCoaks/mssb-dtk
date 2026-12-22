@@ -25,7 +25,7 @@ typedef struct {
     u32 _C;
 } MatchEndFile;
 
-int endGame_memoryCardSaveStep(int arg0);
+int endGame_memoryCardSaveStep(int caller);
 void endGame_resetSaveStage(void);
 int exitMenu_main(u16 buttons);
 void exitMenu_resetFrame(void);

@@ -18,6 +18,7 @@
 #include "stl/math.h"
 #include "stl/string.h"
 #include "HugeAnimStruct.h"
+#include "main/effects/dust.h"
 
 
 typedef struct _FielderAnimObject {
@@ -28,8 +29,8 @@ typedef struct _FielderAnimObject {
 #define FIELDER_ANIM_OBJECTS ((FielderAnimObject**)&hugeAnimStruct.objects[0])
 
 extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundFxRelated[0xB4];
-extern u8 lbl_3_data_84B8[0x3C];
+extern u8 stadiumHazardSoundMix[0xB4];
+extern u8 toyFieldHazardSoundMix[0x3C];
 
 typedef struct _DustParticle {
     /*0x00*/ struct _DustParticle* next;
@@ -82,7 +83,6 @@ typedef struct _DustParams {
 DustParams fielderDustParams = {
     41, 120, 240, 40, 10, 80000, 10000, 15000, 10000, 300, 10, 60, 200, 55, 26, 0,
 };
-extern void* effectTexture;
 extern DustParticle* sortParticleList(DustParticle* particles, int count);
 
 // .text:0x0016D5E4 size:0x22C mapped:0x807AC678
@@ -106,10 +106,10 @@ void processBallFielderCollision(u8 source) {
         pos.y = threshold;
     } else {
         speed = PSVECMag((Vec*)&g_Ball.physicsSubstruct.velocity);
-        if (g_Ball.AtBat_Contact_BallPos.y <= threshold &&
-            ((g_Ball.maybeCollisionRelated & 0x7F) != BALL_COLLISION_TYPE_ROUGH_TERRAIN ||
+        if (g_Ball.ballPosition.y <= threshold &&
+            ((g_Ball.prevCollisionCode & 0x7F) != BALL_COLLISION_TYPE_ROUGH_TERRAIN ||
              g_Ball.pastCoordinates[0].y > threshold) && speed >= 0.05) {
-            memcpy(&pos, &g_Ball.AtBat_Contact_BallPos, sizeof(Vec));
+            memcpy(&pos, &g_Ball.ballPosition, sizeof(Vec));
         } else {
             return;
         }
@@ -197,13 +197,13 @@ void fielderDust_spawn(Vec* pos, u8 source) {
     if (stadiumID == STADIUM_ID_PEACH_GARDEN) {
         voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + sfx,
                              g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                                 ? lbl_3_data_84B8[sfx * 2]
-                                 : stadiumHazardSoundFxRelated[stadiumID * 0x1E + sfx * 2],
+                                 ? toyFieldHazardSoundMix[sfx * 2]
+                                 : stadiumHazardSoundMix[stadiumID * 0x1E + sfx * 2],
                              0x3F, 0);
         sndFXCtrl(voice, 0x5B,
                   g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                      ? lbl_3_data_84B8[sfx * 2 + 1]
-                      : stadiumHazardSoundFxRelated[stadiumID * 0x1E + sfx * 2 + 1]);
+                      ? toyFieldHazardSoundMix[sfx * 2 + 1]
+                      : stadiumHazardSoundMix[stadiumID * 0x1E + sfx * 2 + 1]);
     }
 }
 

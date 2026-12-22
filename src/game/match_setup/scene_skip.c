@@ -3,8 +3,8 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 
-extern u8 lbl_80366158[0x30];
-extern u8 lbl_3_data_60E4[];
+extern u8 g_System[0x30];
+extern u8 rumbleFramesByStrength[];
 extern void startRumble(int arg0, int arg1, int arg2);
 
 // .text:0x0006CC30 size:0x158 mapped:0x806ABCC4
@@ -12,9 +12,9 @@ BOOL isSkipButtonPressedForPlayer(int player, int inputKind, int mask) {
     if (g_d_GameSettings.minigamesEnabled) {
         int i;
         for (i = 0; i < 4; i++) {
-            if (g_Minigame.minigameControlStruct[0].battingHandedness[i] == 0 &&
+            if (g_Minigame.minigameControlStruct[0].aiControlledInd[i] == 0 &&
                 g_Minigame.minigameControlStruct[0].characterIndex[i] == player) {
-                goto pressCheck;
+                goto pressCheck; // neither a break and test nor an inline helper gives the same code
             }
         }
         return 0;
@@ -36,7 +36,7 @@ pressCheck:
             return 1;
         }
     } else {
-        if (g_Controls[player]._08 & mask) {
+        if (g_Controls[player].repeatButtonInput & mask) {
             return 1;
         }
     }
@@ -57,7 +57,7 @@ BOOL checkForButtonPressToSkip(int inputKind, int mask) {
         }
     } else {
         for (i = 0; i < 2; i++) {
-            if (isSkipButtonPressedForPlayer(g_GameLogic.teams[i], inputKind, mask)) {
+            if (isSkipButtonPressedForPlayer(g_GameLogic.teamPort[i], inputKind, mask)) {
                 return i + 1;
             }
         }
@@ -68,19 +68,19 @@ BOOL checkForButtonPressToSkip(int inputKind, int mask) {
 // .text:0x0006C854 size:0xE4 mapped:0x806AB8E8
 void rumblePlayer(int player, int strength) {
     int i;
-    if (lbl_80366158[0x1F] != 0 && g_Stats.replayInd == 0) {
+    if (g_System[0x1F] != 0 && g_Stats.replayInd == 0) {
         if (g_d_GameSettings.minigamesEnabled) {
             for (i = 0; i < 4; i++) {
                 if (g_Minigame.minigameControlStruct[0].characterIndex[i] == player) {
-                    if (g_Minigame.minigameControlStruct[0].battingHandedness[g_Minigame.minigameControlStruct[0].characterIndex[i]] != 0) {
+                    if (g_Minigame.minigameControlStruct[0].aiControlledInd[g_Minigame.minigameControlStruct[0].characterIndex[i]] != 0) {
                         return;
                     }
                     break;
                 }
             }
         } else {
-            player = g_GameLogic.teams[player];
+            player = g_GameLogic.teamPort[player];
         }
-        startRumble(player, lbl_3_data_60E4[strength * 2], lbl_3_data_60E4[strength * 2 + 1]);
+        startRumble(player, rumbleFramesByStrength[strength * 2], rumbleFramesByStrength[strength * 2 + 1]);
     }
 }

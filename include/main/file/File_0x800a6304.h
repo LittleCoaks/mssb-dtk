@@ -5,22 +5,22 @@
 
 typedef struct
 {
-    u32 _00; // 00
-    u32 _04; // 04
-} lbl_803C6780_inner_struct;
+    u32 addr; // 00
+    u32 size; // 04
+} AramBlock;
 
+// size 0x20C
 typedef struct
 {
-    u32 tempValue;  // 000
-    u32 count1;     // 004
-    u32 count2;     // 008
-    lbl_803C6780_inner_struct values1[0x20]; // 00C
-    lbl_803C6780_inner_struct values2[0x20]; // 10C
-} lbl_803C6780_struct;
+    u32 freeBytes;  // 000
+    u32 lowCount;     // 004
+    u32 highCount;     // 008
+    AramBlock low[0x20]; // 00C
+    AramBlock high[0x20]; // 10C
+} AramStack;
 
-extern lbl_803C6780_struct lbl_803C6780;
+extern AramStack aramStack;
 
-void fn_800A64AC(void);
-void fn_800A648C(void);
+void initAramStack(void);
 
 #endif

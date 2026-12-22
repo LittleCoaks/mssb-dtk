@@ -19,21 +19,21 @@
 #include "C3/control.h"
 #include "stl/math.h"
 #include "main/system/sub.h"
+#include "main/system/memory_stack.h"
 #include "Dolphin/GX/GXPixel.h"
 #include "stl/mem.h"
 #include "Dolphin/rand.h"
 #include "main/text/text.h"
 #include "main/ui/File_0x800363d8.h"
 #include "main/ui/File_0x80034e20.h"
+#include "main/ui/ui_draw.h"
 #include "main/file/assets.h"
+#include "main/graphics/texture_header.h"
+#include "debug/debug_menu.h"
+#include "debug/stadium_viewer/stadium_viewer.h"
 
-#define GFX_OBJ(item) \
-    ((u8 *)graphicsRelatedArray[*(u16 *)(*(u8 **)((u8 *)(item) + 0x14) + 0x14)].object)
 
 extern void *ARAMTransfer(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void rodApplyForce(void *arg0, void *arg1, f32 arg2);
-extern void dbgCam_load(void *arg0, s32 arg1);
-extern void debugDrawGrid(s32 arg0, s32 arg1, f32 arg2);
 extern void setGXPerfOverlayEnabled(s32 arg0);
 extern void setGXPerfCounter(s32 arg0, s32 arg1);
 extern void setMemoryStackLo(void *arg0);
@@ -42,14 +42,11 @@ extern void clearSpriteLayerZ(void);
 extern void addDrawCallback(s32 arg0, void *arg1);
 extern s32 loadUIContainer(void *arg0, s32 arg1);
 extern s32 getUIContainerSlot(s32 arg0);
-extern void rodInitY(void *buf, f32 a, f32 b, f32 c, f32 d);
-extern void dbgCam_init(void *arg0);
 
-extern u8 lbl_80366158[0x30];
+extern MemoryStack g_System;
 extern u8 drawBufferIndex;
 extern void removeGraphicsElementFromScene(void *arg0);
 extern void unregisterTransientUIContainers(void);
-extern void ropeSetDefaults(void *arg0);
 extern void drawGXPerfOverlay(void);
 extern void selectGXPerfCounters(void);
 extern void readGXPerfMetrics(void);
@@ -59,7 +56,6 @@ extern void LITInitAttn(void *light, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32
 extern void LITInitPos(void *light, f32 arg1, f32 arg2, f32 arg3);
 extern void LITInitDir(void *light, f32 arg1, f32 arg2, f32 arg3);
 extern void LITInitColor(void *light, GXColor *color);
-extern void *ActorObjectInitTable(s32 arg0, u32 arg1, void *arg2);
 extern void LoadActorLayout(void *arg0);
 extern void convertGeometryAndSknHeader(void *arg0, s32 arg1);
 extern void initActorObjectEntry(void *arg0, u16 arg1, u16 arg2, void *arg3, s32 arg4, s32 arg5);
@@ -67,26 +63,296 @@ extern void fn_800B2C08(void *arg0, s32 arg1);
 extern void storeActorDrawArgs(void *arg0, s32 arg1, ...);
 extern void haveActLayoutPointToGeoHeader(void *arg0, void *arg1);
 
-extern void dbgCam_control(void *arg0, u16 arg1, u16 arg2, u16 arg3, void *arg4);
-extern void dbgCam_updateMatrices(void *arg0);
-extern void rodStepBounce(void *arg0);
 extern s32 getGXPerfCounter(s32 arg0);
-extern void ropeStep(void *arg0, void *arg1, s32 arg2, void *arg3);
-extern void ropeInit(u8 arg0, void *arg1, void *arg2, f32 arg3, f32 arg4);
-extern void convertTextureHeader(void *arg0);
 extern void applyActorControl(void *arg0);
-extern void drawActorObjectTable(void *arg0, void *arg1);
-extern void charView_freeCamera(void *arg0);
+extern void drawActorObjectTable(ActorObjectTable *table, Mtx view);
+// BUG: it works on a CharViewCamera, which is 0x11C bytes with the pitch at +0xF0. gTestCamera is 0x58
+// bytes, so the calls below read and write gRopeViewMtx and gRopeNodes past its end.
+extern void charView_freeCamera(DbgCamera *cam);
 extern void *_OSAllocFromHeap(s32 arg0, s32 arg1);
-extern void copyTextureRect(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
-extern void debugSetupVtxFormat(GXTevMode mode, s32 texFrac, BOOL hasNormals);
+extern void copyTextureRect(TextureBody *src, TextureBody *dst, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
+
+#define SCENE_HEADER                                  \
+    /* 0x00 */ void (*func)(void);                    \
+    /* 0x04 */ DrawingSceneStruct *prev;              \
+    /* 0x08 */ DrawingSceneStruct *next;              \
+    /* 0x0C */ DrawingSceneStruct *parent;            \
+    /* 0x10 */ s16 state; /* 1: tell the scene to end */ \
+    /* 0x12 */ u16 priority
+
+/* These replace DrawingSceneStruct, one per test scene: a task keeps its own data from +0x14. */
+typedef struct TestMenuScene {
+    SCENE_HEADER;
+    /* 0x14 */ u8 cursor; // index of gTestMenuEntries
+} TestMenuScene;
+
+/* SpriteViewScene.cursor */
+enum SPRITE_VIEW_ROW {
+    SPRITE_ROW_SPRITE,
+    SPRITE_ROW_PLAY,
+    SPRITE_ROW_KEY,
+    SPRITE_ROW_TEXTURE,
+    SPRITE_ROW_X,
+    SPRITE_ROW_Y,
+    SPRITE_ROW_COUNT,
+};
+
+typedef struct SpriteViewScene {
+    SCENE_HEADER;
+    /* 0x14 */ DrawingSceneStruct *sprite; // child task that owns the shown record
+    /* 0x18 */ u16 spriteCount;
+    /* 0x1A */ s16 x;
+    /* 0x1C */ s16 y;
+    /* 0x1E */ u8 loadState;
+    /* 0x1F */ u8 fileCount;
+    /* 0x20 */ u8 fileIndex; // entry of gSpriteViewFiles
+    /* 0x21 */ u8 spriteIndex;
+    /* 0x22 */ u8 cursor;
+    /* 0x23 */ E(u8, BOOL) manualFrame;
+    /* 0x24 */ u8 keyIndex;
+} SpriteViewScene;
+
+/* RopeTestScene.cursor */
+enum ROPE_TEST_ROW {
+    ROPE_ROW_NODE_COUNT,
+    ROPE_ROW_SUBSTEPS,
+    ROPE_ROW_STIFFNESS,
+    ROPE_ROW_DAMPING,
+    ROPE_ROW_REST_LENGTH,
+    ROPE_ROW_MASS,
+    ROPE_ROW_WIND_STRENGTH,
+    ROPE_ROW_DRAG,
+    ROPE_ROW__26, // RopeTestScene._26, which nothing else reads
+    ROPE_ROW_FRICTION,
+    ROPE_ROW_FLOOR_HEIGHT,
+    ROPE_ROW_COUNT,
+};
+
+/* Fixed point: the comment gives the unit. */
+typedef struct RopeTestScene {
+    SCENE_HEADER;
+    /* 0x14 */ f32 floorPush;
+    /* 0x18 */ u16 stiffness;    // 1/64
+    /* 0x1A */ u16 restLength;
+    /* 0x1C */ u16 damping;      // 1/64
+    /* 0x1E */ u16 friction;     // 1/64
+    /* 0x20 */ u16 drag;         // 1/10000
+    /* 0x22 */ u16 windStrength;
+    /* 0x24 */ u16 mass;         // 1/64
+    /* 0x26 */ u16 _26;          // only edited
+    /* 0x28 */ u16 floorHeight;  // 1/1000, read by ropeTest_calcForces only
+    /* 0x2A */ u8 substeps;
+    /* 0x2B */ u8 nodeCount;
+    /* 0x2C */ u8 cursor;
+} RopeTestScene;
+
+/* WaveTestScene.cursor */
+enum WAVE_TEST_ROW {
+    WAVE_ROW_COLS,
+    WAVE_ROW_ROWS,
+    WAVE_ROW_PAUSED,
+    WAVE_ROW_FAR_Z,
+    WAVE_ROW_NEAR_Z,
+    WAVE_ROW_WAVE_ON,
+    WAVE_ROW_SPLASH_HEIGHT,
+    WAVE_ROW__20, // WaveTestScene._20, which nothing else reads
+    WAVE_ROW_COUNT,
+};
+
+typedef struct WaveTestScene {
+    SCENE_HEADER;
+    /* 0x14 */ f32 farZ;
+    /* 0x18 */ f32 nearZ;
+    /* 0x1C */ f32 splashHeight;
+    /* 0x20 */ f32 _20; // only edited
+    /* 0x24 */ u16 frame;
+    /* 0x26 */ u8 cursor;
+    /* 0x27 */ u8 cols;
+    /* 0x28 */ u8 rows;
+    /* 0x29 */ u8 visibleCols;
+    /* 0x2A */ E(u8, BOOL) paused;
+    /* 0x2B */ E(u8, BOOL) waveOn;
+    /* 0x2C */ u8 pingPong; // its low bit picks the current half of gWaveHeights
+} WaveTestScene;
+
+/* ChainTestScene.cursor */
+enum CHAIN_TEST_ROW {
+    CHAIN_ROW_SUBSTEPS,
+    CHAIN_ROW_NODE_COUNT,
+    CHAIN_ROW_REST_LENGTH,
+    CHAIN_ROW_MASS,
+    CHAIN_ROW_STIFFNESS,
+    CHAIN_ROW_DAMPING,
+    CHAIN_ROW_FRICTION,
+    CHAIN_ROW_DRAG,
+    CHAIN_ROW_WIND_STRENGTH,
+    CHAIN_ROW_DRAW_SHADOW,
+    CHAIN_ROW_END_FIXED,
+    CHAIN_ROW_SCALE_X,
+    CHAIN_ROW_SCALE_Y,
+    CHAIN_ROW_SCALE_Z,
+    CHAIN_ROW_COUNT,
+};
+
+/* The chain model file: offsets from its start. */
+typedef struct ChainModelFile {
+    /* 0x0 */ u32 layoutOffset;
+    /* 0x4 */ u32 geometryOffset;
+} ChainModelFile;
+
+typedef struct ChainTestScene {
+    SCENE_HEADER;
+    /* 0x14 */ ChainModelFile *modelFile;
+    /* 0x18 */ f32 mass;
+    /* 0x1C */ f32 windStrength;
+    /* 0x20 */ u8 substeps;
+    /* 0x21 */ u8 nodeCount;
+    /* 0x22 */ E(u8, BOOL) drawShadow;
+    /* 0x23 */ E(u8, BOOL) endFixed;
+    /* 0x24 */ E(u8, BOOL) drawLines;
+    /* 0x25 */ u8 cursor; // the load tasks count their steps here
+} ChainTestScene;
+
+/* TexTestScene.cursor in tile mode */
+enum TEX_TEST_TILES_ROW {
+    TEX_TILES_ROW_MODE,
+    TEX_TILES_ROW_PERF_COUNTER_0,
+    TEX_TILES_ROW_PERF_COUNTER_1,
+    TEX_TILES_ROW_QUAD_COUNT,
+    TEX_TILES_ROW_TILE_SIZE,
+    TEX_TILES_ROW_LAYER_COUNT,
+    TEX_TILES_ROW_COUNT,
+};
+
+/* TexTestScene.cursor in full screen mode */
+enum TEX_TEST_FULL_ROW {
+    TEX_FULL_ROW_MODE,
+    TEX_FULL_ROW_PERF_COUNTER_0,
+    TEX_FULL_ROW_PERF_COUNTER_1,
+    TEX_FULL_ROW_QUAD_COUNT,
+    TEX_FULL_ROW_COUNT,
+};
+
+enum TEX_TEST_MODE {
+    TEX_TEST_TILES,
+    TEX_TEST_FULL_SCREEN,
+    TEX_TEST_MODE_COUNT,
+};
+
+#define TEX_TEST_MAX_LAYERS 4
+/* Set in gTexTestTextures entries whose texture has a palette. The rest is the texture object index. */
+#define TEX_TEST_HAS_TLUT 0x80000000
+
+typedef struct TexTestScene {
+    SCENE_HEADER;
+    /* 0x14 */ TextureHeader *textures;
+    /* 0x18 */ StadiumFile *file;
+    /* 0x1C */ u32 quadCount;
+    /* 0x20 */ u8 mode; // TEX_TEST_MODE, index of gTexTestDrawFuncs
+    /* 0x21 */ u8 cursor; // texTest_load counts its steps here
+    /* 0x22 */ u8 layerCount; // TEV stages
+    /* 0x23 */ u8 tileSize;
+    /* 0x24 */ u8 _24; // only cleared
+} TexTestScene;
+
+/* The body simulation's menu row. The rows of the current mode follow these. */
+enum BODY_SIM_ROW {
+    BODY_SIM_ROW_MODE,
+    BODY_SIM_ROW_RESET,
+    BODY_SIM_ROW_APPLY,
+    BODY_SIM_ROW_LENGTH,
+    BODY_SIM_ROW_CENTER,
+    BODY_SIM_ROW_RADIUS,
+    BODY_SIM_ROW_MASS,
+    BODY_SIM_ROW_DRAG,
+    BODY_SIM_ROW_COUNT,
+};
+
+enum BODY_SIM_FORCE_ROW {
+    BODY_SIM_FORCE_ROW_POINT,
+    BODY_SIM_FORCE_ROW_X,
+    BODY_SIM_FORCE_ROW_Y,
+    BODY_SIM_FORCE_ROW_Z,
+    BODY_SIM_FORCE_ROW_COUNT,
+};
+
+enum {
+    BODY_SIM_MENU = 1,
+    BODY_SIM_DRAW_ROD = 2,
+    BODY_SIM_APPLY_FORCE = 4
+};
+
+typedef struct BodySimScene {
+    SCENE_HEADER;
+    /* 0x14 */ f32 length;
+    /* 0x18 */ f32 center;
+    /* 0x1C */ f32 radius;
+    /* 0x20 */ f32 mass;
+    /* 0x24 */ f32 drag;
+    /* 0x28 */ s32 mode; // index of gBodySimEditFuncs
+    /* 0x2C */ u32 flags; // BODY_SIM_*
+} BodySimScene;
+
+#define BODY_SIM_SCENE ((BodySimScene *)currentDrawingItem)
+
+typedef struct TileAnimScene {
+    SCENE_HEADER;
+    /* 0x14 */ StadiumFile *file;
+    /* 0x18 */ TextureHeader *textures;
+    /* 0x1C */ u16 frameCount;
+    /* 0x1E */ u16 frame;
+    /* 0x20 */ u16 timer;
+    /* 0x22 */ u16 frameDelay;
+    /* 0x24 */ u16 _24;
+    /* 0x26 */ u16 _26;
+    /* 0x28 */ u16 firstTexture;
+    /* 0x2C */ TextureBody *texture; // a copy, the target of tileAnim_copyTiles
+} TileAnimScene;
+
+#define SPRITE_RECORD(item) \
+    ((UIRecord *)graphicsRelatedArray[((MenuScene *)(item)->sprite)->firstHandle].object)
+
+/* A layout's element table, as in spani_default.c: element i points to its parts. */
+typedef struct LayoutTable {
+    /* 0x0 */ u32 count;
+    /* 0x4 */ u32 _04;
+    /* 0x8 */ void *entries[1];
+} LayoutTable;
+
+typedef struct LayoutPart {
+    /* 0x0 */ u16 frameCount;
+    /* 0x2 */ u16 frameSize;
+    /* 0x4 */ LayoutFrameInfo frames[1];
+} LayoutPart;
+
+#define LAYOUT_ELEMENTS(slot) ((LayoutTable *)((UILayout *)textureContainerSlots[slot].layout)->elementTable)
+
+/* The position UIRecordDescriptor keeps in its unk4. */
+#define SPRITE_DESC_X (*(f32 *)&gSpriteViewDesc[0].pos[0])
+#define SPRITE_DESC_Y (*(f32 *)&gSpriteViewDesc[0].pos[4])
+
+/* What ropeTest_calcForces works on: RopeNode without its invMass. Nothing calls that function. */
+typedef struct RopeTestNode {
+    /* 0x00 */ f32 mass;
+    /* 0x04 */ u8 _04[4];
+    /* 0x08 */ Vec pos;
+    /* 0x14 */ u8 _14[0xC];
+    /* 0x20 */ Vec vel;
+    /* 0x2C */ Vec force;
+    /* 0x38 */ u32 pinned;
+} RopeTestNode; // size: 0x3C
+
+typedef struct BodySimForce {
+    /* 0x0 */ f32 point; // where on the rod, 0: endB, 1: endA
+    /* 0x4 */ Vec force;
+} BodySimForce;
 
 typedef struct {
     u32 files[0x40][4];
     char names[0x3AC];
 } DebugFileTable;
 
-static DebugFileTable lbl_1_data_FB98 = {
+static DebugFileTable gSpriteViewFiles = {
     {
         {ASSET_TEX_MENU_FONT_NINTENDO_LOGO_AND_FRAMES},
         {ASSET_TEX_IN_GAME_HUD_TEXT_COUNTS_TEAM_NAMES_RESULTS},
@@ -202,14 +468,12 @@ static DebugFileTable lbl_1_data_FB98 = {
     "fade06\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
 };
 
-static u8 lbl_1_data_10344[0x40] = {
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0xFF, 0xFF,
-    0x01, 0x04, 0x00, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+static UIRecordDescriptor gSpriteViewDesc[2] = {
+    {0, 0, {0}, 0xFFFFFFFF, 1, 4, 0xFF},
+    {UI_DESC_END},
 };
 
-static u32 lbl_1_data_10384[8][7] = {
+static u32 gRopeNodeColors[8][7] = {
     {0xFF0000FF, 0x00FF00FF, 0xFFFF00FF, 0x0000FFFF, 0xFF00FFFF, 0x00FFFFFF, 0xFFFFFFFF},
     {0xFF0000FF, 0x00FF00FF, 0xFFFF00FF, 0x0000FFFF, 0xFF00FFFF, 0x00FFFFFF, 0xFFFFFFFF},
     {0xFF0000FF, 0x00FF00FF, 0xFFFF00FF, 0x0000FFFF, 0xFF00FFFF, 0x00FFFFFF, 0xFFFFFFFF},
@@ -221,30 +485,30 @@ static u32 lbl_1_data_10384[8][7] = {
 };
 
 static u32 lbl_1_data_10464 = 100;
-static f32 lbl_1_data_10468 = 200.0f;
-static f32 lbl_1_data_1046C = 100.0f;
-static f32 lbl_1_data_10470 = 20.0f;
-static u32 lbl_1_data_10474 = 10;
-static f32 lbl_1_data_10478 = 1.0f;
-static f32 lbl_1_data_1047C = 1.0f;
-static Vec lbl_1_data_10480 = {0.0f, -1.0f, 0.0f};
-static Vec lbl_1_data_1048C = {0.0f, 0.0f, -5.0f};
-static Vec lbl_1_data_10498 = {0.0f, 0.0f, 0.0f};
-static f32 lbl_1_data_104A4 = 50.0f;
-static void (*gTestMenuEntries[4])(void) = {testMenu_initBodySim, fn_1_24410, chainTest_init, fn_1_2040C};
+static f32 gRopeDefaultStiffness = 200.0f;
+static f32 gRopeDefaultDamping = 100.0f;
+static f32 gRopeDefaultRestLength = 20.0f;
+static u32 gRopeDefaultSubsteps = 10;
+static f32 gRopeDefaultMass = 1.0f;
+static f32 gRopeDefaultDrag = 1.0f;
+static Vec gRopeCamUp = {0.0f, -1.0f, 0.0f};
+static Vec gRopeCamEye = {0.0f, 0.0f, -5.0f};
+static Vec gRopeCamTarget = {0.0f, 0.0f, 0.0f};
+static f32 gRopeVectorScale = 50.0f;
+static void (*gTestMenuEntries[4])(void) = {testMenu_initBodySim, waveTest_init, chainTest_init, texTest_init};
 static f32 lbl_1_data_104B8 = 0.3f;
-static f32 lbl_1_data_104BC = 0.031496063f;
-static f32 lbl_1_data_104C0 = 1.0f;
-static f32 lbl_1_data_104C4 = 0.98f;
+static f32 gWaveCellSize = 0.031496063f;
+static f32 gWaveSpeed = 1.0f;
+static f32 gWaveDamping = 0.98f;
 static f32 lbl_1_data_104C8 = 0.05f;
 static u32 lbl_1_data_104CC = 0x400;
-static f32 lbl_1_data_104D0[3] = {0.125f, 0.125f, 0.125f};
-static u32 lbl_1_data_104DC[6] = {0xFF8080FF, 0x80FF80FF, 0x8080FFFF, 0xFFFF80FF, 0xFF80FFFF, 0x80FFFFFF};
+static f32 gChainLinkScale[3] = {0.125f, 0.125f, 0.125f};
+static u32 gChainLineColors[6] = {0xFF8080FF, 0x80FF80FF, 0x8080FFFF, 0xFFFF80FF, 0xFF80FFFF, 0x80FFFFFF};
 static u32 chainModelFileDescriptorDebug[4] = {ASSET_PROP_CHAIN};
 static char lbl_1_data_10504[2] = ">";
-static void (*lbl_1_data_10508[2])(DrawingSceneStruct *) = {(void (*)(DrawingSceneStruct *))fn_1_1FD78, (void (*)(DrawingSceneStruct *))fn_1_1F418};
-static void (*lbl_1_data_10510[2])(DrawingSceneStruct *) = {(void (*)(DrawingSceneStruct *))fn_1_1F900, (void (*)(DrawingSceneStruct *))fn_1_1F618};
-static u32 StadiumFiles_debug_10518[NUM_STADIUMS * 3][4] = {
+static void (*gTexTestInputFuncs[2])(TexTestScene *) = {texTest_editTiles, texTest_editFullScreen};
+static void (*gTexTestDrawFuncs[2])(TexTestScene *) = {texTest_drawTiles, texTest_drawFullScreen};
+static u32 TexTestStadiumFiles_debug[NUM_STADIUMS * 3][4] = {
     {ASSET_STADIUM_MARIO_STADIUM},
     {ASSET_STADIUM_MARIO_STADIUM_MINIGAME},
     {ASSET_STADIUM_MARIO_STADIUM_PRACTICE},
@@ -267,10 +531,10 @@ static u32 StadiumFiles_debug_10518[NUM_STADIUMS * 3][4] = {
     {ASSET_STADIUM_TOY_FIELD},
     {ASSET_STADIUM_TOY_FIELD}
 };
-static s16 (*lbl_1_data_10668[1])(s16) = {(s16 (*)(s16))fn_1_1DE60};
-static void (*lbl_1_data_1066C[1])(s16) = {(void (*)(s16))fn_1_1DE5C};
-static s32 lbl_1_data_10670[1] = {4};
-static u32 StadiumFiles_debug_10674[NUM_STADIUMS * 3][4] = {
+static s16 (*gBodySimEditFuncs[1])(s16) = {(s16 (*)(s16))bodySim_editForce};
+static void (*gBodySimDrawFuncs[1])(s16) = {(void (*)(s16))bodySim_drawForceParams};
+static s32 gBodySimParamCounts[1] = {BODY_SIM_FORCE_ROW_COUNT};
+static u32 TileAnimStadiumFiles_debug[NUM_STADIUMS * 3][4] = {
     {ASSET_STADIUM_MARIO_STADIUM},
     {ASSET_STADIUM_MARIO_STADIUM_MINIGAME},
     {ASSET_STADIUM_MARIO_STADIUM_PRACTICE},
@@ -293,39 +557,32 @@ static u32 StadiumFiles_debug_10674[NUM_STADIUMS * 3][4] = {
     {ASSET_STADIUM_TOY_FIELD},
     {ASSET_STADIUM_TOY_FIELD}
 };
-static u8 lbl_1_data_107C4[0x20] = {
+static u8 gTileAnimMap[0x20] = {
     0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
     0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A
 };
 typedef struct {
-    u32 _00;
-    void (*func)(void *);
-    u32 _08;
-    void *_0C;
-    void *_10;
-    u16 _14;
-    u16 _16;
-    u8 _18;
-} DrawListNode; // size: 0x1C
+    /* 0x00 */ u32 _00;
+    /* 0x04 */ void (*func)(void *);
+    /* 0x08 */ TextureBody *dst;
+    /* 0x0C */ TextureBody *src;
+    /* 0x10 */ u8 *map;
+    /* 0x14 */ u16 _14;
+    /* 0x16 */ u16 _16;
+    /* 0x18 */ E(u8, BOOL) copyTiles;
+} TileAnimDrawNode; // size: 0x1C
 
-static DrawListNode lbl_1_data_107E4[2] = {
-    {0, fn_1_1D694},
-    {0, fn_1_1D694}
+static TileAnimDrawNode gTileAnimDraw[2] = {
+    {0, tileAnim_draw},
+    {0, tileAnim_draw}
 };
 
-typedef struct ChainNode {
-    /* 0x00 */ f32 _00;
-    /* 0x04 */ u8 _04[0x8];
-    /* 0x0C */ Vec pos;
-    /* 0x18 */ Vec prevPos;
-    /* 0x24 */ u8 _24[0x18];
-    /* 0x3C */ u32 _3C;
-} ChainNode; // size: 0x40
-static Mtx44 lbl_1_bss_47010;
-static u8 lbl_1_bss_45868[0x17A8];
-static ChainNode lbl_1_bss_43F68[100];
-static Mtx lbl_1_bss_43F38;
-static u8 lbl_1_bss_43EE0[0x58];
+static Mtx44 gTestProjMtx;
+static u8 lbl_1_bss_45890[0x1780]; // unread
+static RopeParams gRopeParams;
+static RopeNode gRopeNodes[100];
+static Mtx gRopeViewMtx;
+static DbgCamera gTestCamera;
 typedef struct {
     f32 x;
     f32 z;
@@ -335,44 +592,48 @@ typedef struct {
 #define GRID_COLS 112
 #define GRID_ROWS 160
 
-static GridPoint lbl_1_bss_F6E0[GRID_ROWS][GRID_COLS];
-static f32 lbl_1_bss_76E0[0x2000];
-static f32 lbl_1_bss_74E0[0x80];
+/* The height field wraps around at its edges. */
+#define WAVE_ROWS 32
+#define WAVE_COLS 128
 
-static ChainNode lbl_1_bss_6FE0[20];
-static u8 lbl_1_bss_6FB8[0x28];
+static GridPoint gWaveGrid[GRID_ROWS][GRID_COLS];
+static f32 gWaveHeights[2 * WAVE_ROWS * WAVE_COLS]; // two buffers, this step's and the last one's
+static f32 gWaveCosTable[0x80];
+
+static RopeNode gChainNodes[20];
+static RopeParams gChainRope;
 static f32 lbl_1_bss_6FB4;
-static Vec lbl_1_bss_6FA8;
-static void *lbl_1_bss_6FA4;
-static GXTexObj lbl_1_bss_6EA4[8];
-static GXTlutObj lbl_1_bss_6E44[8];
-static u32 lbl_1_bss_6E24[8];
-static u8 lbl_1_bss_6D48[0xDC];
-static u8 lbl_1_bss_6BF4[0x154];
-static f32 lbl_1_bss_6BE4[4];
-static void *lbl_1_bss_6BE0;
-static s32 lbl_1_bss_6BDC;
-static s32 lbl_1_bss_6BD8;
+static Vec gChainEndPos;
+static void *gChainLight;
+static GXTexObj gTexTestTexObjs[8];
+static GXTlutObj gTexTestTlutObjs[8];
+static u32 gTexTestTextures[8];
+static DbgCam gBodySimCamera;
+static RigidBody gBodySimRod;
+static BodySimForce gBodySimForce;
+static ActorObjectTable *gChainActors;
+static s32 gSpriteViewTextureIndex;
+static s32 gSpriteViewShowTexture;
 
 // .text:0x00026AF8 size:0x84
 void spriteView_init(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
+    SpriteViewScene *item = (SpriteViewScene *)currentDrawingItem;
 
-    *((u8 *)item + 0x1e) = 0;
-    *((u8 *)item + 0x20) = 0;
-    *((u8 *)item + 0x21) = 0;
-    *((u8 *)item + 0x1f) = 0;
-    *((u8 *)item + 0x22) = 0;
-    while (lbl_1_data_FB98.files[*((u8 *)item + 0x1f)][0] != 0) {
-        *((u8 *)item + 0x1f) += 1;
+    item->loadState = 0;
+    item->fileIndex = 0;
+    item->spriteIndex = 0;
+    item->fileCount = 0;
+    item->cursor = 0;
+    while (gSpriteViewFiles.files[item->fileCount][0] != 0) {
+        item->fileCount += 1;
     }
     unregisterTransientUIContainers();
     currentDrawingItem->func = spriteView_selectFile;
 }
 
 // .text:0x00026A34 size:0xC4
-void fn_1_26A34(void) {
-    GXSetProjection(lbl_1_bss_47010, GX_PERSPECTIVE);
+void ropeTest_setupDraw(void) {
+    GXSetProjection(gTestProjMtx, GX_PERSPECTIVE);
     GXClearVtxDesc();
     GXSetCullMode(GX_CULL_NONE);
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -388,28 +649,28 @@ void fn_1_26A34(void) {
 
 // .text:0x00026928 size:0x10C
 void spriteView_selectFile(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
-    u16 val = *(u16 *)((u8 *)&g_PadInput + 4);
+    SpriteViewScene *item = (SpriteViewScene *)currentDrawingItem;
+    u16 rep = g_PadInput[0].rep;
 
-    if (val & 0x2) {
-        *((u8 *)item + 0x20) += 1;
-        if (*((u8 *)item + 0x20) == *((u8 *)item + 0x1f)) {
-            *((u8 *)item + 0x20) = 0;
+    if (rep & INPUT_BUTTON_RIGHT) {
+        item->fileIndex += 1;
+        if (item->fileIndex == item->fileCount) {
+            item->fileIndex = 0;
         }
-    } else if (val & 0x1) {
-        if (*((u8 *)item + 0x20) == 0) {
-            *((u8 *)item + 0x20) = *((u8 *)item + 0x1f);
+    } else if (rep & INPUT_BUTTON_LEFT) {
+        if (item->fileIndex == 0) {
+            item->fileIndex = item->fileCount;
         }
-        *((u8 *)item + 0x20) -= 1;
+        item->fileIndex -= 1;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
-        *((u8 *)item + 0x1e) = 0;
+        item->loadState = 0;
         currentDrawingItem->func = spriteView_loadFile;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
+        setMemoryStackLo(g_System.hi);
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
     } else if (g_PadInput[0].trg & INPUT_BUTTON_START) {
-        item->func = fn_1_25C68;
+        item->func = ropeTest_init;
     }
 
     selectSpriteRenderState(4);
@@ -418,38 +679,37 @@ void spriteView_selectFile(void) {
 
 // .text:0x000267F4 size:0x134
 void spriteView_loadFile(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
+    SpriteViewScene *item = (SpriteViewScene *)currentDrawingItem;
 
-    switch (*((u8 *)item + 0x1e)) {
+    switch (item->loadState) {
     case 0: {
-        u8 idx = *((u8 *)item + 0x20);
-        u8 *entry = (u8 *)lbl_1_data_FB98.files + idx * 0x10;
+        u8 idx = item->fileIndex;
+        u32 *entry = gSpriteViewFiles.files[idx];
 
         if (loadUIContainer(entry, 0) != 0) {
-            *((u8 *)item + 0x1e) += 1;
+            item->loadState += 1;
         }
         break;
     }
     case 1: {
-        s32 idx2;
+        s32 slot;
 
-        *(void **)((u8 *)item + 0x14) = insertSceneTask(fn_1_267BC, 1);
-        (*(DrawingSceneStruct **)((u8 *)item + 0x14))->state = 0;
+        item->sprite = insertSceneTask(spriteView_spriteTask, 1);
+        (item->sprite)->state = 0;
 
-        idx2 = getUIContainerSlot(0);
-        if (idx2 == -1) {
+        slot = getUIContainerSlot(0);
+        if (slot == -1) {
             OSPanic("spr.c", 0xf5, "It is a number not registered. \n");
         }
 
-        *(u16 *)((u8 *)item + 0x18) =
-            *(u32 *)(*(u8 **)((u8 *)textureContainerSlots[idx2].layout + 0x8));
-        addGraphicsElementToScene(*(DrawingSceneStruct **)((u8 *)item + 0x14), (UIRecordDescriptor *)lbl_1_data_10344);
+        item->spriteCount = LAYOUT_ELEMENTS(slot)->count;
+        addGraphicsElementToScene(item->sprite, gSpriteViewDesc);
 
-        *((u8 *)item + 0x21) = 0;
-        *((u8 *)item + 0x22) = 0;
-        *((u8 *)item + 0x24) = 0;
-        *(u16 *)((u8 *)item + 0x1a) = 0;
-        *(u16 *)((u8 *)item + 0x1c) = 0;
+        item->spriteIndex = 0;
+        item->cursor = 0;
+        item->keyIndex = 0;
+        item->x = 0;
+        item->y = 0;
         currentDrawingItem->func = spriteView_update;
         break;
     }
@@ -457,7 +717,7 @@ void spriteView_loadFile(void) {
 }
 
 // .text:0x000267BC size:0x38
-void fn_1_267BC(void) {
+void spriteView_spriteTask(void) {
     if (currentDrawingItem->state != 0) {
         removeCurrentDrawingItem();
     }
@@ -465,149 +725,148 @@ void fn_1_267BC(void) {
 
 // .text:0x00025F98 size:0x824
 void spriteView_update(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
+    SpriteViewScene *item = (SpriteViewScene *)currentDrawingItem;
     s32 row;
     LayoutFrameInfo info;
 
-    for (row = 0; row < 6; row++) {
+    for (row = 0; row < SPRITE_ROW_COUNT; row++) {
         switch (row) {
-        case 0:
-            if (row == *((u8 *)item + 0x22)) {
-                u16 f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_RIGHT) {
-                    removeGraphicsElementFromScene(*(void **)((u8 *)item + 0x14));
-                    *((u8 *)item + 0x21) += 1;
-                    if (*((u8 *)item + 0x21) == *(u16 *)((u8 *)item + 0x18)) {
-                        *((u8 *)item + 0x21) = 0;
+        case SPRITE_ROW_SPRITE:
+            if (row == item->cursor) {
+                u16 rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_RIGHT) {
+                    removeGraphicsElementFromScene(item->sprite);
+                    item->spriteIndex += 1;
+                    if (item->spriteIndex == item->spriteCount) {
+                        item->spriteIndex = 0;
                     }
-                    *((u8 *)item + 0x24) = 0;
-                    *(u16 *)((u8 *)lbl_1_data_10344 + 2) = *((u8 *)item + 0x21);
-                    addGraphicsElementToScene(*(DrawingSceneStruct **)((u8 *)item + 0x14), (UIRecordDescriptor *)lbl_1_data_10344);
-                } else if (f & INPUT_BUTTON_LEFT) {
-                    removeGraphicsElementFromScene(*(void **)((u8 *)item + 0x14));
-                    if (*((u8 *)item + 0x21) == 0) {
-                        *((u8 *)item + 0x21) = (u8)*(u16 *)((u8 *)item + 0x18);
+                    item->keyIndex = 0;
+                    gSpriteViewDesc[0].elementIndex = item->spriteIndex;
+                    addGraphicsElementToScene(item->sprite, gSpriteViewDesc);
+                } else if (rep & INPUT_BUTTON_LEFT) {
+                    removeGraphicsElementFromScene(item->sprite);
+                    if (item->spriteIndex == 0) {
+                        item->spriteIndex = (u8)item->spriteCount;
                     }
-                    *((u8 *)item + 0x21) -= 1;
-                    *((u8 *)item + 0x24) = 0;
-                    *(u16 *)((u8 *)lbl_1_data_10344 + 2) = *((u8 *)item + 0x21);
-                    addGraphicsElementToScene(*(DrawingSceneStruct **)((u8 *)item + 0x14), (UIRecordDescriptor *)lbl_1_data_10344);
+                    item->spriteIndex -= 1;
+                    item->keyIndex = 0;
+                    gSpriteViewDesc[0].elementIndex = item->spriteIndex;
+                    addGraphicsElementToScene(item->sprite, gSpriteViewDesc);
                 } else {
                     if (g_PadInput[0].trg & INPUT_BUTTON_A) {
-                        GFX_OBJ(item)[0x68] = 1;
+                        SPRITE_RECORD(item)->playMode = UI_PLAY_FORWARD;
                     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-                        GFX_OBJ(item)[0x68] = 0;
+                        SPRITE_RECORD(item)->playMode = UI_PLAY_STOP;
                     } else if (g_PadInput[0].trg & INPUT_BUTTON_X) {
-                        *(u32 *)(GFX_OBJ(item) + 0x5c) = 0;
+                        SPRITE_RECORD(item)->frame = 0;
                     }
                 }
             }
             break;
-        case 1:
-            if (row == *((u8 *)item + 0x22)) {
+        case SPRITE_ROW_PLAY:
+            if (row == item->cursor) {
                 if (g_PadInput[0].trg & INPUT_BUTTON_A) {
-                    *((u8 *)item + 0x23) = !*((u8 *)item + 0x23);
+                    item->manualFrame = !item->manualFrame;
                 }
-                if (*((u8 *)item + 0x23)) {
-                    GFX_OBJ(item)[0x68] = 0;
+                if (item->manualFrame) {
+                    SPRITE_RECORD(item)->playMode = UI_PLAY_STOP;
                 } else {
-                    GFX_OBJ(item)[0x68] = 1;
+                    SPRITE_RECORD(item)->playMode = UI_PLAY_FORWARD;
                 }
                 {
-                    u16 f = *(u16 *)((u8 *)&g_PadInput + 4);
-                    if (f & INPUT_BUTTON_RIGHT) {
-                        if (*((u8 *)item + 0x23)) {
-                            GFX_OBJ(item)[0x68] = 1;
+                    u16 rep = g_PadInput[0].rep;
+                    if (rep & INPUT_BUTTON_RIGHT) {
+                        if (item->manualFrame) {
+                            SPRITE_RECORD(item)->playMode = UI_PLAY_FORWARD;
                         }
-                    } else if (f & INPUT_BUTTON_LEFT) {
-                        if (*((u8 *)item + 0x23)) {
-                            GFX_OBJ(item)[0x68] = 4;
+                    } else if (rep & INPUT_BUTTON_LEFT) {
+                        if (item->manualFrame) {
+                            SPRITE_RECORD(item)->playMode = UI_PLAY_BACKWARD;
                         }
                     }
                 }
             }
             break;
-        case 2: {
-            if (row == *((u8 *)item + 0x22)) {
-                u16 f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_RIGHT) {
-                    *((u8 *)item + 0x24) += 1;
-                } else if (f & INPUT_BUTTON_LEFT) {
-                    *((u8 *)item + 0x24) -= 1;
+        case SPRITE_ROW_KEY: {
+            if (row == item->cursor) {
+                u16 rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_RIGHT) {
+                    item->keyIndex += 1;
+                } else if (rep & INPUT_BUTTON_LEFT) {
+                    item->keyIndex -= 1;
                 }
             }
-            getUIPartRecord(textureContainerSlots[GFX_OBJ(item)[0x66]].layout, *((u8 *)item + 0x21), 0,
-                *((u8 *)item + 0x24), &info);
+            getUIPartRecord(textureContainerSlots[SPRITE_RECORD(item)->textureSlot].layout, item->spriteIndex, 0,
+                item->keyIndex, &info);
             break;
         }
-        case 3: {
-            if (row == *((u8 *)item + 0x22)) {
-                u16 f = *(u16 *)((u8 *)&g_PadInput + 4);
-                u8 *p;
+        case SPRITE_ROW_TEXTURE: {
+            if (row == item->cursor) {
+                u16 rep = g_PadInput[0].rep;
+                LayoutTable *element;
 
-                if (f & INPUT_BUTTON_RIGHT) {
+                if (rep & INPUT_BUTTON_RIGHT) {
                     info.textureIndex += 1;
-                } else if (f & INPUT_BUTTON_LEFT) {
+                } else if (rep & INPUT_BUTTON_LEFT) {
                     info.textureIndex -= 1;
                 }
 
-                p = textureContainerSlots[GFX_OBJ(item)[0x66]].layout;
-                p = *(u8 **)(p + 8);
-                p = *(u8 **)(p + *((u8 *)item + 0x21) * 4 + 8);
-                *(u16 *)(*(u8 **)(p + 0xc) + 0xa) = info.textureIndex;
+                element = LAYOUT_ELEMENTS(SPRITE_RECORD(item)->textureSlot);
+                element = element->entries[item->spriteIndex];
+                ((LayoutPart *)element->entries[1])->frames[0].textureIndex = info.textureIndex;
             }
             break;
         }
-        case 4:
-            if (row == *((u8 *)item + 0x22)) {
-                u16 f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_Y) {
-                    *(s16 *)((u8 *)item + 0x1a) = 0;
-                } else if (f & INPUT_BUTTON_X) {
-                    *(s16 *)((u8 *)item + 0x1a) = 0x140;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *(s16 *)((u8 *)item + 0x1a) += 8;
-                } else if (f & INPUT_BUTTON_LEFT) {
-                    *(s16 *)((u8 *)item + 0x1a) -= 8;
+        case SPRITE_ROW_X:
+            if (row == item->cursor) {
+                u16 rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_Y) {
+                    item->x = 0;
+                } else if (rep & INPUT_BUTTON_X) {
+                    item->x = 0x140;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->x += 8;
+                } else if (rep & INPUT_BUTTON_LEFT) {
+                    item->x -= 8;
                 }
-                *(f32 *)((u8 *)lbl_1_data_10344 + 4) = (f32)*(s16 *)((u8 *)item + 0x1a);
-                *(f32 *)(GFX_OBJ(item) + 0x48) = (f32)*(s16 *)((u8 *)item + 0x1a);
+                SPRITE_DESC_X = (f32)item->x;
+                SPRITE_RECORD(item)->pos.x = (f32)item->x;
             }
             break;
-        case 5:
-            if (row == *((u8 *)item + 0x22)) {
-                u16 f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_Y) {
-                    *(s16 *)((u8 *)item + 0x1c) = 0;
-                } else if (f & INPUT_BUTTON_X) {
-                    *(s16 *)((u8 *)item + 0x1c) = 0xe0;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *(s16 *)((u8 *)item + 0x1c) += 8;
-                } else if (f & INPUT_BUTTON_LEFT) {
-                    *(s16 *)((u8 *)item + 0x1c) -= 8;
+        case SPRITE_ROW_Y:
+            if (row == item->cursor) {
+                u16 rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_Y) {
+                    item->y = 0;
+                } else if (rep & INPUT_BUTTON_X) {
+                    item->y = 0xe0;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->y += 8;
+                } else if (rep & INPUT_BUTTON_LEFT) {
+                    item->y -= 8;
                 }
-                *(f32 *)((u8 *)lbl_1_data_10344 + 8) = (f32)*(s16 *)((u8 *)item + 0x1c);
-                *(f32 *)(GFX_OBJ(item) + 0x4c) = (f32)*(s16 *)((u8 *)item + 0x1c);
+                SPRITE_DESC_Y = (f32)item->y;
+                SPRITE_RECORD(item)->pos.y = (f32)item->y;
             }
             break;
         }
     }
 
     if (g_PadInput[0].trg & INPUT_BUTTON_DOWN) {
-        *((u8 *)item + 0x22) += 1;
-        if (*((u8 *)item + 0x22) == 6) {
-            *((u8 *)item + 0x22) = 0;
+        item->cursor += 1;
+        if (item->cursor == SPRITE_ROW_COUNT) {
+            item->cursor = 0;
         }
     } else if (g_PadInput[0].trg & INPUT_BUTTON_UP) {
-        if (*((u8 *)item + 0x22) == 0) {
-            *((u8 *)item + 0x22) = 6;
+        if (item->cursor == 0) {
+            item->cursor = SPRITE_ROW_COUNT;
         }
-        *((u8 *)item + 0x22) -= 1;
+        item->cursor -= 1;
     }
 
     if (g_PadInput[0].trg & INPUT_BUTTON_START) {
-        removeGraphicsElementFromScene(*(void **)((u8 *)item + 0x14));
-        *(u16 *)(*(u8 **)((u8 *)item + 0x14) + 0x10) = 1;
+        removeGraphicsElementFromScene(item->sprite);
+        item->sprite->state = 1;
         currentDrawingItem->func = spriteView_selectFile;
         unregisterTransientUIContainers();
     }
@@ -619,7 +878,7 @@ void spriteView_update(void) {
             {0.0f, 0.0f, 1.0f, 0.0f},
         };
 
-        if (lbl_1_bss_6BD8 != 0) {
+        if (gSpriteViewShowTexture != 0) {
         GXClearVtxDesc();
         GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
         GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
@@ -633,7 +892,7 @@ void spriteView_update(void) {
         GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
         GXLoadPosMtxImm(localMtx, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
-        SetDisplayStateTexture((TextureBody *)&textureContainerSlots[GFX_OBJ(item)[0x66]].textures->records[lbl_1_bss_6BDC], 0, 0);
+        SetDisplayStateTexture((TextureBody *)&textureContainerSlots[SPRITE_RECORD(item)->textureSlot].textures->records[gSpriteViewTextureIndex], 0, 0);
 
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
 
@@ -665,100 +924,100 @@ void spriteView_update(void) {
 }
 
 // .text:0x00025C68 size:0x330
-void fn_1_25C68(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
-    u32 colorWord = 0;
-    u8 rawByte;
-    f32 signedVal;
-    f32 invSigned;
-    f32 value24;
-    DrawingSceneStruct *cur;
+void ropeTest_init(void) {
+    RopeTestScene *item = (RopeTestScene *)currentDrawingItem;
+    u32 clearColor = 0;
+    u8 substeps;
+    f32 substepsF;
+    f32 timeStep;
+    f32 mass;
+    RopeTestScene *cur;
 
-    GXSetCopyClear(*(GXColor *)&colorWord, 0xffffff);
+    GXSetCopyClear(*(GXColor *)&clearColor, 0xffffff);
 
-    C_MTXFrustum(lbl_1_bss_47010, (-224.0f), 224.0f, (-320.0f),
+    C_MTXFrustum(gTestProjMtx, (-224.0f), 224.0f, (-320.0f),
         320.0f, 1.0f, 512.0f);
 
-    C_MTXLookAt(lbl_1_bss_43F38, &lbl_1_data_1048C, &lbl_1_data_10480,
-        &lbl_1_data_10498);
+    C_MTXLookAt(gRopeViewMtx, &gRopeCamEye, &gRopeCamUp,
+        &gRopeCamTarget);
 
-    *(s16 *)((u8 *)item + 0x18) = (s16)(s32)(lbl_1_data_10468 * 64.0f);
-    *(s16 *)((u8 *)item + 0x1c) = (s16)(s32)(lbl_1_data_1046C * 64.0f);
-    *(s16 *)((u8 *)item + 0x1a) = (s16)(s32)lbl_1_data_10470;
-    *(s16 *)((u8 *)item + 0x1e) = 0x20;
-    *((u8 *)item + 0x2a) = (u8)(s32)lbl_1_data_10474;
-    *(s16 *)((u8 *)item + 0x22) = 0xa;
-    *((u8 *)item + 0x2b) = 0x14;
-    *(s16 *)((u8 *)item + 0x20) = (s16)(s32)(lbl_1_data_1047C * 64.0f);
-    *(s16 *)((u8 *)item + 0x24) = (s16)(s32)(lbl_1_data_10478 * 64.0f);
-    item->unk_14 = 0.5f;
-    *(s16 *)((u8 *)item + 0x26) = 0x64;
-    *(s16 *)((u8 *)item + 0x28) = 0xa;
+    item->stiffness = (s16)(s32)(gRopeDefaultStiffness * 64.0f);
+    item->damping = (s16)(s32)(gRopeDefaultDamping * 64.0f);
+    item->restLength = (s16)(s32)gRopeDefaultRestLength;
+    item->friction = 0x20;
+    item->substeps = (u8)(s32)gRopeDefaultSubsteps;
+    item->windStrength = 0xa;
+    item->nodeCount = 0x14;
+    item->drag = (s16)(s32)(gRopeDefaultDrag * 64.0f);
+    item->mass = (s16)(s32)(gRopeDefaultMass * 64.0f);
+    item->floorPush = 0.5f;
+    item->_26 = 0x64;
+    item->floorHeight = 0xa;
 
-    cur = currentDrawingItem;
-    ropeSetDefaults(lbl_1_bss_45868);
+    cur = (RopeTestScene *)currentDrawingItem;
+    ropeSetDefaults(&gRopeParams);
 
-    *(f32 *)(lbl_1_bss_45868 + 0x0) = (f32)*(u16 *)((u8 *)cur + 0x1a);
-    *(f32 *)(lbl_1_bss_45868 + 0x4) = *(f32 *)((u8 *)cur + 0x14);
-    *(f32 *)(lbl_1_bss_45868 + 0x8) = (f32)*(u16 *)((u8 *)cur + 0x18) / 64.0f;
-    *(f32 *)(lbl_1_bss_45868 + 0xc) = (f32)*(u16 *)((u8 *)cur + 0x1c) / 64.0f;
-    *(f32 *)(lbl_1_bss_45868 + 0x10) = (f32)*(u16 *)((u8 *)cur + 0x1e) / 64.0f;
-    *(f32 *)(lbl_1_bss_45868 + 0x14) = (f32)*(u16 *)((u8 *)cur + 0x20) / 10000.0f;
+    gRopeParams.restLength = (f32)cur->restLength;
+    gRopeParams.floorPush = cur->floorPush;
+    gRopeParams.stiffness = (f32)cur->stiffness / 64.0f;
+    gRopeParams.damping = (f32)cur->damping / 64.0f;
+    gRopeParams.friction = (f32)cur->friction / 64.0f;
+    gRopeParams.drag = (f32)cur->drag / 10000.0f;
 
-    rawByte = *((u8 *)cur + 0x2a);
-    *(u32 *)(lbl_1_bss_45868 + 0x20) = rawByte;
-    signedVal = (f32)(s32)rawByte;
-    invSigned = 1.0f / signedVal;
-    *(f32 *)(lbl_1_bss_45868 + 0x18) = invSigned;
-    *(f32 *)(lbl_1_bss_45868 + 0x1c) = invSigned * invSigned;
-    *(f32 *)(lbl_1_bss_45868 + 0x24) = 1.0f / (2.0f * invSigned);
+    substeps = cur->substeps;
+    gRopeParams.substeps = substeps;
+    substepsF = (f32)(s32)substeps;
+    timeStep = 1.0f / substepsF;
+    gRopeParams.timeStep = timeStep;
+    gRopeParams.timeStepSq = timeStep * timeStep;
+    gRopeParams.velScale = 1.0f / (2.0f * timeStep);
 
     if (g_PadInput[0].hold & INPUT_TRIGGER_L) {
-        *(u32 *)(lbl_1_bss_45868 + 0x20) = 1;
+        gRopeParams.substeps = 1;
     }
 
-    value24 = (f32)*(u16 *)((u8 *)cur + 0x24) / 64.0f;
-    ropeInit(*((u8 *)cur + 0x2b), lbl_1_bss_45868, lbl_1_bss_43F68, 10.0f,
-        value24);
+    mass = (f32)cur->mass / 64.0f;
+    ropeInit(cur->nodeCount, &gRopeParams, gRopeNodes, 10.0f,
+        mass);
 
-    currentDrawingItem->func = fn_1_25064;
-    *((u8 *)item + 0x2c) = 0;
+    currentDrawingItem->func = ropeTest_update;
+    item->cursor = 0;
 }
 
 
-static inline void updateChainParams(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
-    u8 rawByte;
-    f32 signedVal;
-    f32 invSigned;
-    f32 value24;
+static inline void applyRopeParams(void) {
+    RopeTestScene *item = (RopeTestScene *)currentDrawingItem;
+    u8 substeps;
+    f32 substepsF;
+    f32 timeStep;
+    f32 mass;
 
-    ropeSetDefaults(lbl_1_bss_45868);
+    ropeSetDefaults(&gRopeParams);
 
-    *(f32 *)(lbl_1_bss_45868 + 0x0) = (f32)*(u16 *)((u8 *)item + 0x1a);
-    *(f32 *)(lbl_1_bss_45868 + 0x4) = *(f32 *)((u8 *)item + 0x14);
-    *(f32 *)(lbl_1_bss_45868 + 0x8) = (f32)*(u16 *)((u8 *)item + 0x18) / 64.0f;
-    *(f32 *)(lbl_1_bss_45868 + 0xc) = (f32)*(u16 *)((u8 *)item + 0x1c) / 64.0f;
-    *(f32 *)(lbl_1_bss_45868 + 0x10) = (f32)*(u16 *)((u8 *)item + 0x1e) / 64.0f;
-    *(f32 *)(lbl_1_bss_45868 + 0x14) = (f32)*(u16 *)((u8 *)item + 0x20) / 10000.0f;
+    gRopeParams.restLength = (f32)item->restLength;
+    gRopeParams.floorPush = item->floorPush;
+    gRopeParams.stiffness = (f32)item->stiffness / 64.0f;
+    gRopeParams.damping = (f32)item->damping / 64.0f;
+    gRopeParams.friction = (f32)item->friction / 64.0f;
+    gRopeParams.drag = (f32)item->drag / 10000.0f;
 
-    rawByte = *((u8 *)item + 0x2a);
-    *(u32 *)(lbl_1_bss_45868 + 0x20) = rawByte;
-    signedVal = (f32)(s32)rawByte;
-    invSigned = 1.0f / signedVal;
-    *(f32 *)(lbl_1_bss_45868 + 0x18) = invSigned;
-    *(f32 *)(lbl_1_bss_45868 + 0x1c) = invSigned * invSigned;
-    *(f32 *)(lbl_1_bss_45868 + 0x24) = 1.0f / (2.0f * invSigned);
+    substeps = item->substeps;
+    gRopeParams.substeps = substeps;
+    substepsF = (f32)(s32)substeps;
+    timeStep = 1.0f / substepsF;
+    gRopeParams.timeStep = timeStep;
+    gRopeParams.timeStepSq = timeStep * timeStep;
+    gRopeParams.velScale = 1.0f / (2.0f * timeStep);
 
     if (g_PadInput[0].hold & INPUT_TRIGGER_L) {
-        *(u32 *)(lbl_1_bss_45868 + 0x20) = 1;
+        gRopeParams.substeps = 1;
     }
 
-    value24 = (f32)*(u16 *)((u8 *)item + 0x24) / 64.0f;
-    ropeInit(*((u8 *)item + 0x2b), lbl_1_bss_45868, lbl_1_bss_43F68, 10.0f, value24);
+    mass = (f32)item->mass / 64.0f;
+    ropeInit(item->nodeCount, &gRopeParams, gRopeNodes, 10.0f, mass);
 }
 
-static inline void drawMarkers(s32 count) {
+static inline void drawRopeNodes(s32 count) {
     u8 width;
     GXTexOffset offset;
     s32 i;
@@ -769,12 +1028,12 @@ static inline void drawMarkers(s32 count) {
 
     i = count;
     while (i-- != 0) {
-        u8 *p = (u8 *)lbl_1_bss_43F68 + i * 0x40;
+        RopeNode *p = &gRopeNodes[i];
 
-        GX_WRITE_F32(*(f32 *)(p + 0xc));
-        GX_WRITE_F32(*(f32 *)(p + 0x10));
-        GX_WRITE_F32(*(f32 *)(p + 0x14));
-        GX_WRITE_U32(((u32 *)lbl_1_data_10384)[i]);
+        GX_WRITE_F32(p->pos.x);
+        GX_WRITE_F32(p->pos.y);
+        GX_WRITE_F32(p->pos.z);
+        GX_WRITE_U32(((u32 *)gRopeNodeColors)[i]);
     }
 
     GXSetLineWidth(width, offset);
@@ -782,162 +1041,162 @@ static inline void drawMarkers(s32 count) {
 
     i = count;
     while (i-- != 0) {
-        u8 *p = (u8 *)lbl_1_bss_43F68 + i * 0x40;
-        u32 *color = &((u32 *)lbl_1_data_10384)[i];
+        RopeNode *p = &gRopeNodes[i];
+        u32 *color = &((u32 *)gRopeNodeColors)[i];
 
-        GX_WRITE_F32(*(f32 *)(p + 0xc));
-        GX_WRITE_F32(*(f32 *)(p + 0x10));
-        GX_WRITE_F32(*(f32 *)(p + 0x14));
+        GX_WRITE_F32(p->pos.x);
+        GX_WRITE_F32(p->pos.y);
+        GX_WRITE_F32(p->pos.z);
         GX_WRITE_U32(*color);
 
-        GX_WRITE_F32(lbl_1_data_104A4 * *(f32 *)(p + 0x30) + *(f32 *)(p + 0xc));
-        GX_WRITE_F32(lbl_1_data_104A4 * *(f32 *)(p + 0x34) + *(f32 *)(p + 0x10));
-        GX_WRITE_F32(lbl_1_data_104A4 * *(f32 *)(p + 0x38) + *(f32 *)(p + 0x14));
+        GX_WRITE_F32(gRopeVectorScale * p->force.x + p->pos.x);
+        GX_WRITE_F32(gRopeVectorScale * p->force.y + p->pos.y);
+        GX_WRITE_F32(gRopeVectorScale * p->force.z + p->pos.z);
         GX_WRITE_U32(*color);
 
-        GX_WRITE_F32(*(f32 *)(p + 0xc));
-        GX_WRITE_F32(*(f32 *)(p + 0x10));
-        GX_WRITE_F32(*(f32 *)(p + 0x14));
+        GX_WRITE_F32(p->pos.x);
+        GX_WRITE_F32(p->pos.y);
+        GX_WRITE_F32(p->pos.z);
         GX_WRITE_U32(*color ^ 0xffffff00);
 
-        GX_WRITE_F32(lbl_1_data_104A4 * *(f32 *)(p + 0x24) + *(f32 *)(p + 0xc));
-        GX_WRITE_F32(lbl_1_data_104A4 * *(f32 *)(p + 0x28) + *(f32 *)(p + 0x10));
-        GX_WRITE_F32(lbl_1_data_104A4 * *(f32 *)(p + 0x2c) + *(f32 *)(p + 0x14));
+        GX_WRITE_F32(gRopeVectorScale * p->vel.x + p->pos.x);
+        GX_WRITE_F32(gRopeVectorScale * p->vel.y + p->pos.y);
+        GX_WRITE_F32(gRopeVectorScale * p->vel.z + p->pos.z);
         GX_WRITE_U32(*color ^ 0xffffff00);
     }
 }
 
 // .text:0x00025064 size:0xC04
-void fn_1_25064(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
+void ropeTest_update(void) {
+    RopeTestScene *item = (RopeTestScene *)currentDrawingItem;
     s32 row;
-    s32 step1;
-    s32 step2;
+    s32 fineStep;
+    s32 coarseStep;
 
     if (g_PadInput[0].hold & INPUT_TRIGGER_R) {
-        step1 = 4;
-        step2 = 1;
+        fineStep = 4;
+        coarseStep = 1;
     } else {
-        step1 = 0x40;
-        step2 = 0xa;
+        fineStep = 0x40;
+        coarseStep = 0xa;
     }
 
-    for (row = 0; row < 11; row++) {
-        u16 f;
+    for (row = 0; row < ROPE_ROW_COUNT; row++) {
+        u16 rep;
 
         switch (row) {
-        case 0:
-            if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    *((u8 *)item + 0x2b) -= 1;
-                    updateChainParams();
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *((u8 *)item + 0x2b) += 1;
-                    updateChainParams();
+        case ROPE_ROW_NODE_COUNT:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->nodeCount -= 1;
+                    applyRopeParams();
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->nodeCount += 1;
+                    applyRopeParams();
                 }
             }
             break;
-        case 1:
-            if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    *((u8 *)item + 0x2a) -= 1;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *((u8 *)item + 0x2a) += 1;
+        case ROPE_ROW_SUBSTEPS:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->substeps -= 1;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->substeps += 1;
                 }
-                if (*((u8 *)item + 0x2a) == 0) {
-                    *((u8 *)item + 0x2a) = 1;
-                }
-            }
-            break;
-        case 2:
-            if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    *(u16 *)((u8 *)item + 0x18) -= step1;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *(u16 *)((u8 *)item + 0x18) += step1;
+                if (item->substeps == 0) {
+                    item->substeps = 1;
                 }
             }
             break;
-        case 3:
-            if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    *(u16 *)((u8 *)item + 0x1c) -= step1;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *(u16 *)((u8 *)item + 0x1c) += step1;
+        case ROPE_ROW_STIFFNESS:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->stiffness -= fineStep;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->stiffness += fineStep;
                 }
             }
             break;
-        case 4:
-            if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    *(u16 *)((u8 *)item + 0x1a) -= step2;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *(u16 *)((u8 *)item + 0x1a) += step2;
+        case ROPE_ROW_DAMPING:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->damping -= fineStep;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->damping += fineStep;
                 }
             }
             break;
-        case 5:
-            if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    *(u16 *)((u8 *)item + 0x24) -= step1;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *(u16 *)((u8 *)item + 0x24) += step1;
+        case ROPE_ROW_REST_LENGTH:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->restLength -= coarseStep;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->restLength += coarseStep;
                 }
             }
             break;
-        case 6:
-            if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    *(u16 *)((u8 *)item + 0x22) -= 1;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *(u16 *)((u8 *)item + 0x22) += 1;
+        case ROPE_ROW_MASS:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->mass -= fineStep;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->mass += fineStep;
                 }
             }
             break;
-        case 7:
-            if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    *(u16 *)((u8 *)item + 0x20) -= step2;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *(u16 *)((u8 *)item + 0x20) += step2;
+        case ROPE_ROW_WIND_STRENGTH:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->windStrength -= 1;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->windStrength += 1;
                 }
             }
             break;
-        case 8:
-            if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    *(u16 *)((u8 *)item + 0x26) -= step2;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *(u16 *)((u8 *)item + 0x26) += step2;
+        case ROPE_ROW_DRAG:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->drag -= coarseStep;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->drag += coarseStep;
                 }
             }
             break;
-        case 9:
-            if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    *(u16 *)((u8 *)item + 0x1e) -= step1;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *(u16 *)((u8 *)item + 0x1e) += step1;
+        case ROPE_ROW__26:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->_26 -= coarseStep;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->_26 += coarseStep;
                 }
             }
             break;
-        case 10:
-            if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    *(u16 *)((u8 *)item + 0x28) -= step2;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *(u16 *)((u8 *)item + 0x28) += step2;
+        case ROPE_ROW_FRICTION:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->friction -= fineStep;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->friction += fineStep;
+                }
+            }
+            break;
+        case ROPE_ROW_FLOOR_HEIGHT:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->floorHeight -= coarseStep;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->floorHeight += coarseStep;
                 }
             }
             break;
@@ -945,20 +1204,20 @@ void fn_1_25064(void) {
     }
 
     {
-        u16 f2 = *(u16 *)((u8 *)&g_PadInput + 4);
+        u16 rep = g_PadInput[0].rep;
 
-        if (f2 & 8) {
-            if (*((u8 *)item + 0x2c) == 0) {
-                *((u8 *)item + 0x2c) = 0xb;
+        if (rep & INPUT_BUTTON_UP) {
+            if (item->cursor == 0) {
+                item->cursor = ROPE_ROW_COUNT;
             }
-            *((u8 *)item + 0x2c) -= 1;
-        } else if (f2 & 4) {
-            *((u8 *)item + 0x2c) += 1;
-            if (*((u8 *)item + 0x2c) == 0xb) {
-                *((u8 *)item + 0x2c) = 0;
+            item->cursor -= 1;
+        } else if (rep & INPUT_BUTTON_DOWN) {
+            item->cursor += 1;
+            if (item->cursor == ROPE_ROW_COUNT) {
+                item->cursor = 0;
             }
         } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
-            updateChainParams();
+            applyRopeParams();
         } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
             u32 clearColor = 0x11775500;
 
@@ -969,9 +1228,9 @@ void fn_1_25064(void) {
         }
     }
 
-    fn_1_247A0();
+    ropeTest_step();
 
-    GXSetProjection(lbl_1_bss_47010, GX_PERSPECTIVE);
+    GXSetProjection(gTestProjMtx, GX_PERSPECTIVE);
     GXClearVtxDesc();
     GXSetCullMode(GX_CULL_NONE);
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -983,115 +1242,115 @@ void fn_1_25064(void) {
     GXSetNumTexGens(1);
     GXSetNumTevStages(1);
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
-    GXLoadPosMtxImm(lbl_1_bss_43F38, GX_PNMTX0);
+    GXLoadPosMtxImm(gRopeViewMtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
 
     debugDrawGrid(0xb, 0xb, 50.0f);
 
-    drawMarkers(*((u8 *)item + 0x2b));
+    drawRopeNodes(item->nodeCount);
 }
 
 // .text:0x00024C4C size:0x418
-void fn_1_24C4C(u8 *arg0, s32 count, Vec *force, f32 stiffness, f32 damping, f32 restLength, f32 drag) {
-    DrawingSceneStruct *item = currentDrawingItem;
+void ropeTest_calcForces(RopeTestNode *nodes, s32 count, Vec *force, f32 stiffness, f32 damping, f32 restLength, f32 drag) {
+    RopeTestScene *item = (RopeTestScene *)currentDrawingItem;
     f32 windDrag = (-1.0f) * drag;
-    f32 once = 1.0f;
+    f32 firstNode = 1.0f;
     f32 zero = 0.0f;
-    u8 *p;
-    u8 *pNext;
+    RopeTestNode *node;
+    RopeTestNode *next;
     s32 i;
     s32 j;
-    Vec local20;
-    Vec local14;
-    Vec local8;
+    Vec v;
+    Vec relVel;
+    Vec link;
 
     i = count;
     while (i-- != 0) {
-        p = arg0 + i * 0x3c;
+        node = &nodes[i];
 
-        if (*(u32 *)(p + 0x38) != 0) {
-            *(f32 *)(p + 0x34) = 0.0f;
-            *(f32 *)(p + 0x30) = 0.0f;
-            *(f32 *)(p + 0x2c) = 0.0f;
+        if (node->pinned != 0) {
+            node->force.z = 0.0f;
+            node->force.y = 0.0f;
+            node->force.x = 0.0f;
         } else {
-            *(f32 *)(p + 0x34) = 0.0f;
-            *(f32 *)(p + 0x2c) = 0.0f;
-            *(f32 *)(p + 0x30) = (-9.80665f) * *(f32 *)(p + 0x0);
+            node->force.z = 0.0f;
+            node->force.x = 0.0f;
+            node->force.y = (-9.80665f) * node->mass;
         }
 
         {
-            f32 mag = PSVECMag((Vec *)(p + 0x20));
+            f32 speed = PSVECMag(&node->vel);
 
-            if (mag != zero) {
-                PSVECScale((Vec *)(p + 0x20), windDrag, &local20);
-                PSVECNormalize(&local20, &local20);
-                PSVECScale(&local20, ((f32)*(u16 *)((u8 *)item + 0x20) / 10000.0f) * (mag * mag), &local20);
-                PSVECAdd((Vec *)(p + 0x2c), &local20, (Vec *)(p + 0x2c));
+            if (speed != zero) {
+                PSVECScale(&node->vel, windDrag, &v);
+                PSVECNormalize(&v, &v);
+                PSVECScale(&v, ((f32)item->drag / 10000.0f) * (speed * speed), &v);
+                PSVECAdd(&node->force, &v, &node->force);
             }
         }
 
-        if (once != zero) {
-            PSVECAdd((Vec *)(p + 0x2c), force, (Vec *)(p + 0x2c));
-            once = 0.0f;
+        if (firstNode != zero) {
+            PSVECAdd(&node->force, force, &node->force);
+            firstNode = 0.0f;
         }
     }
 
     j = count;
     while (--j != 0) {
-        f32 mag20;
+        f32 linkLength;
         f32 dampForce;
         f32 springForce;
 
-        p = arg0 + j * 0x3c;
-        pNext = arg0 + (j - 1) * 0x3c;
+        node = &nodes[j];
+        next = &nodes[j - 1];
 
-        PSVECSubtract((Vec *)(p + 0x8), (Vec *)(pNext + 0x8), &local20);
-        PSVECSubtract((Vec *)(p + 0x20), (Vec *)(pNext + 0x20), &local14);
-        PSVECScale(&local14, drag, &local14);
-        mag20 = PSVECMag(&local20);
-        dampForce = damping * (PSVECDotProduct(&local14, &local20) / mag20);
-        PSVECNormalize(&local20, &local8);
-        springForce = stiffness * (mag20 - restLength);
-        PSVECScale(&local8, -(springForce + dampForce), &local8);
+        PSVECSubtract(&node->pos, &next->pos, &v);
+        PSVECSubtract(&node->vel, &next->vel, &relVel);
+        PSVECScale(&relVel, drag, &relVel);
+        linkLength = PSVECMag(&v);
+        dampForce = damping * (PSVECDotProduct(&relVel, &v) / linkLength);
+        PSVECNormalize(&v, &link);
+        springForce = stiffness * (linkLength - restLength);
+        PSVECScale(&link, -(springForce + dampForce), &link);
 
-        if (*(u32 *)(p + 0x38) == 0) {
-            PSVECAdd((Vec *)(p + 0x2c), &local8, (Vec *)(p + 0x2c));
+        if (node->pinned == 0) {
+            PSVECAdd(&node->force, &link, &node->force);
         }
 
-        PSVECScale(&local8, (-1.0f), &local8);
+        PSVECScale(&link, (-1.0f), &link);
 
-        if (*(u32 *)(pNext + 0x38) == 0) {
-            PSVECAdd((Vec *)(pNext + 0x2c), &local8, (Vec *)(pNext + 0x2c));
+        if (next->pinned == 0) {
+            PSVECAdd(&next->force, &link, &next->force);
         }
     }
 
     i = count;
     while (i-- != 0) {
-        p = arg0 + i * 0x3c;
+        node = &nodes[i];
 
-        if (*(u32 *)(p + 0x38) == 0 && *(f32 *)(p + 0xc) <= (f32)*(u16 *)((u8 *)item + 0x28) / 1000.0f) {
-            f32 mag = PSVECMag((Vec *)(p + 0x20));
+        if (node->pinned == 0 && node->pos.y <= (f32)item->floorHeight / 1000.0f) {
+            f32 speed = PSVECMag(&node->vel);
 
-            if (mag != 0.0f) {
-                f32 friction = (f32)*(u16 *)((u8 *)item + 0x1e) / 64.0f * *(f32 *)(p + 0x30);
-                f32 mag2;
+            if (speed != 0.0f) {
+                f32 friction = (f32)item->friction / 64.0f * node->force.y;
+                f32 horizontal;
 
                 if (friction < 0.0f) {
                     friction = -friction;
                 }
 
-                memcpy(&local20, p + 0x2c, sizeof(Vec));
-                local20.y = 0.0f;
+                memcpy(&v, &node->force, sizeof(Vec));
+                v.y = 0.0f;
 
-                mag2 = PSVECMag(&local20);
-                if (mag2) {
-                    PSVECNormalize(&local20, &local20);
-                    if (friction > mag2) {
-                        PSVECScale(&local20, -mag2, &local20);
+                horizontal = PSVECMag(&v);
+                if (horizontal) {
+                    PSVECNormalize(&v, &v);
+                    if (friction > horizontal) {
+                        PSVECScale(&v, -horizontal, &v);
                     } else {
-                        PSVECScale(&local20, -friction, &local20);
+                        PSVECScale(&v, -friction, &v);
                     }
-                    PSVECAdd(&local20, (Vec *)(p + 0x2c), (Vec *)(p + 0x2c));
+                    PSVECAdd(&v, &node->force, &node->force);
                 }
             }
         }
@@ -1100,42 +1359,42 @@ void fn_1_24C4C(u8 *arg0, s32 count, Vec *force, f32 stiffness, f32 damping, f32
 
 
 // .text:0x00024A8C size:0x1C0
-void fn_1_24A8C(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
-    u8 rawByte;
-    f32 signedVal;
-    f32 invSigned;
-    f32 value24;
+void ropeTest_applyParams(void) {
+    RopeTestScene *item = (RopeTestScene *)currentDrawingItem;
+    u8 substeps;
+    f32 substepsF;
+    f32 timeStep;
+    f32 mass;
 
-    ropeSetDefaults(lbl_1_bss_45868);
+    ropeSetDefaults(&gRopeParams);
 
-    *(f32 *)(lbl_1_bss_45868 + 0x0) = (f32)*(u16 *)((u8 *)item + 0x1a);
-    *(f32 *)(lbl_1_bss_45868 + 0x4) = *(f32 *)((u8 *)item + 0x14);
-    *(f32 *)(lbl_1_bss_45868 + 0x8) = (f32)*(u16 *)((u8 *)item + 0x18) / 64.0f;
-    *(f32 *)(lbl_1_bss_45868 + 0xc) = (f32)*(u16 *)((u8 *)item + 0x1c) / 64.0f;
-    *(f32 *)(lbl_1_bss_45868 + 0x10) = (f32)*(u16 *)((u8 *)item + 0x1e) / 64.0f;
-    *(f32 *)(lbl_1_bss_45868 + 0x14) = (f32)*(u16 *)((u8 *)item + 0x20) / 10000.0f;
+    gRopeParams.restLength = (f32)item->restLength;
+    gRopeParams.floorPush = item->floorPush;
+    gRopeParams.stiffness = (f32)item->stiffness / 64.0f;
+    gRopeParams.damping = (f32)item->damping / 64.0f;
+    gRopeParams.friction = (f32)item->friction / 64.0f;
+    gRopeParams.drag = (f32)item->drag / 10000.0f;
 
-    rawByte = *((u8 *)item + 0x2a);
-    *(u32 *)(lbl_1_bss_45868 + 0x20) = rawByte;
-    signedVal = (f32)(s32)rawByte;
-    invSigned = 1.0f / signedVal;
-    *(f32 *)(lbl_1_bss_45868 + 0x18) = invSigned;
-    *(f32 *)(lbl_1_bss_45868 + 0x1c) = invSigned * invSigned;
-    *(f32 *)(lbl_1_bss_45868 + 0x24) = 1.0f / (2.0f * invSigned);
+    substeps = item->substeps;
+    gRopeParams.substeps = substeps;
+    substepsF = (f32)(s32)substeps;
+    timeStep = 1.0f / substepsF;
+    gRopeParams.timeStep = timeStep;
+    gRopeParams.timeStepSq = timeStep * timeStep;
+    gRopeParams.velScale = 1.0f / (2.0f * timeStep);
 
     if (g_PadInput[0].hold & INPUT_TRIGGER_L) {
-        *(u32 *)(lbl_1_bss_45868 + 0x20) = 1;
+        gRopeParams.substeps = 1;
     }
 
-    value24 = (f32)*(u16 *)((u8 *)item + 0x24);
-    value24 /= 64.0f;
-    ropeInit(*((u8 *)item + 0x2b), lbl_1_bss_45868, lbl_1_bss_43F68, 10.0f, value24);
+    mass = (f32)item->mass;
+    mass /= 64.0f;
+    ropeInit(item->nodeCount, &gRopeParams, gRopeNodes, 10.0f, mass);
 }
 
 
 // .text:0x000248BC size:0x1D0
-void fn_1_248BC(s32 count) {
+void ropeTest_draw(s32 count) {
     u8 width;
     GXTexOffset offset;
     s32 i;
@@ -1146,12 +1405,12 @@ void fn_1_248BC(s32 count) {
 
     i = count;
     while (i-- != 0) {
-        u8 *p = (u8 *)lbl_1_bss_43F68 + i * 0x40;
+        RopeNode *p = &gRopeNodes[i];
 
-        GX_WRITE_F32(*(f32 *)(p + 0xc));
-        GX_WRITE_F32(*(f32 *)(p + 0x10));
-        GX_WRITE_F32(*(f32 *)(p + 0x14));
-        GX_WRITE_U32(((u32 *)lbl_1_data_10384)[i]);
+        GX_WRITE_F32(p->pos.x);
+        GX_WRITE_F32(p->pos.y);
+        GX_WRITE_F32(p->pos.z);
+        GX_WRITE_U32(((u32 *)gRopeNodeColors)[i]);
     }
 
     GXSetLineWidth(width, offset);
@@ -1159,96 +1418,96 @@ void fn_1_248BC(s32 count) {
 
     i = count;
     while (i-- != 0) {
-        u8 *p = (u8 *)lbl_1_bss_43F68 + i * 0x40;
-        u32 *color = &((u32 *)lbl_1_data_10384)[i];
+        RopeNode *p = &gRopeNodes[i];
+        u32 *color = &((u32 *)gRopeNodeColors)[i];
 
-        GX_WRITE_F32(*(f32 *)(p + 0xc));
-        GX_WRITE_F32(*(f32 *)(p + 0x10));
-        GX_WRITE_F32(*(f32 *)(p + 0x14));
+        GX_WRITE_F32(p->pos.x);
+        GX_WRITE_F32(p->pos.y);
+        GX_WRITE_F32(p->pos.z);
         GX_WRITE_U32(*color);
 
-        GX_WRITE_F32(lbl_1_data_104A4 * *(f32 *)(p + 0x30) + *(f32 *)(p + 0xc));
-        GX_WRITE_F32(lbl_1_data_104A4 * *(f32 *)(p + 0x34) + *(f32 *)(p + 0x10));
-        GX_WRITE_F32(lbl_1_data_104A4 * *(f32 *)(p + 0x38) + *(f32 *)(p + 0x14));
+        GX_WRITE_F32(gRopeVectorScale * p->force.x + p->pos.x);
+        GX_WRITE_F32(gRopeVectorScale * p->force.y + p->pos.y);
+        GX_WRITE_F32(gRopeVectorScale * p->force.z + p->pos.z);
         GX_WRITE_U32(*color);
 
-        GX_WRITE_F32(*(f32 *)(p + 0xc));
-        GX_WRITE_F32(*(f32 *)(p + 0x10));
-        GX_WRITE_F32(*(f32 *)(p + 0x14));
+        GX_WRITE_F32(p->pos.x);
+        GX_WRITE_F32(p->pos.y);
+        GX_WRITE_F32(p->pos.z);
         GX_WRITE_U32(*color ^ 0xffffff00);
 
-        GX_WRITE_F32(lbl_1_data_104A4 * *(f32 *)(p + 0x24) + *(f32 *)(p + 0xc));
-        GX_WRITE_F32(lbl_1_data_104A4 * *(f32 *)(p + 0x28) + *(f32 *)(p + 0x10));
-        GX_WRITE_F32(lbl_1_data_104A4 * *(f32 *)(p + 0x2c) + *(f32 *)(p + 0x14));
+        GX_WRITE_F32(gRopeVectorScale * p->vel.x + p->pos.x);
+        GX_WRITE_F32(gRopeVectorScale * p->vel.y + p->pos.y);
+        GX_WRITE_F32(gRopeVectorScale * p->vel.z + p->pos.z);
         GX_WRITE_U32(*color ^ 0xffffff00);
     }
 }
 
 // .text:0x000247A0 size:0x11C
-void fn_1_247A0(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
-    f32 buf[3];
+void ropeTest_step(void) {
+    RopeTestScene *item = (RopeTestScene *)currentDrawingItem;
+    Vec wind;
 
-    buf[0] = (f32)*(u16 *)((u8 *)item + 0x22) *
-             ((f32)*((s8 *)&g_PadInput + 0x10) * lbl_1_bss_43F68[*((u8 *)item + 0x2b) - 1]._00);
-    buf[1] = (f32)*(u16 *)((u8 *)item + 0x22) *
-             ((f32)*((s8 *)&g_PadInput + 0x13) * lbl_1_bss_43F68[*((u8 *)item + 0x2b) - 1]._00);
-    buf[2] = (f32)*(u16 *)((u8 *)item + 0x22) *
-             ((f32)*((s8 *)&g_PadInput + 0x11) * lbl_1_bss_43F68[*((u8 *)item + 0x2b) - 1]._00);
+    wind.x = (f32)item->windStrength *
+             ((f32)g_PadInput[0].stickX * gRopeNodes[item->nodeCount - 1].mass);
+    wind.y = (f32)item->windStrength *
+             ((f32)g_PadInput[0].substickY * gRopeNodes[item->nodeCount - 1].mass);
+    wind.z = (f32)item->windStrength *
+             ((f32)g_PadInput[0].stickY * gRopeNodes[item->nodeCount - 1].mass);
 
-    ropeStep(lbl_1_bss_45868, lbl_1_bss_43F68, *((u8 *)item + 0x2b), buf);
+    ropeStep(&gRopeParams, gRopeNodes, item->nodeCount, &wind);
 }
 
 // .text:0x00024778 size:0x28
 void testMenu_init(void) {
-    *((u8 *)currentDrawingItem + 0x14) = 0;
+    ((TestMenuScene *)currentDrawingItem)->cursor = 0;
     currentDrawingItem->func = testMenu_select;
 }
 
 // .text:0x000246AC size:0xCC
 void testMenu_select(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
-    u16 val = *(u16 *)((u8 *)&g_PadInput + 4);
+    TestMenuScene *item = (TestMenuScene *)currentDrawingItem;
+    u16 rep = g_PadInput[0].rep;
 
-    if (val & 0x8) {
-        if (*((u8 *)item + 0x14) == 0) {
-            *((u8 *)item + 0x14) = 4;
+    if (rep & INPUT_BUTTON_UP) {
+        if (item->cursor == 0) {
+            item->cursor = 4;
         }
-        *((u8 *)item + 0x14) -= 1;
-    } else if (val & 0x4) {
-        *((u8 *)item + 0x14) += 1;
-        if (*((u8 *)item + 0x14) == 4) {
-            *((u8 *)item + 0x14) = 0;
+        item->cursor -= 1;
+    } else if (rep & INPUT_BUTTON_DOWN) {
+        item->cursor += 1;
+        if (item->cursor == 4) {
+            item->cursor = 0;
         }
     } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
-        item->func = gTestMenuEntries[*((u8 *)item + 0x14)];
+        item->func = gTestMenuEntries[item->cursor];
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        item->currentDrawingItem->state = 1;
+        item->parent->state = 1;
         removeCurrentDrawingItem();
     }
 }
 
 // .text:0x00024410 size:0x29C
-void fn_1_24410(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
+void waveTest_init(void) {
+    WaveTestScene *item = (WaveTestScene *)currentDrawingItem;
     s32 j;
 
-    fn_1_23AD8(lbl_1_bss_47010, (f32 *)(lbl_1_bss_43EE0 + 0x48), (f32 *)(lbl_1_bss_43EE0 + 0x3c));
+    testScenes_initCamera(gTestProjMtx, &gTestCamera.eye, &gTestCamera.target);
 
-    *(u16 *)(lbl_1_bss_43EE0 + 0x30) = 0;
-    *(f32 *)(lbl_1_bss_43EE0 + 0x38) = 0.0f;
-    *(u16 *)(lbl_1_bss_43EE0 + 0x32) = 0;
+    gTestCamera.pitch = 0;
+    gTestCamera.forward = 0.0f;
+    gTestCamera.yaw = 0;
 
-    *((u8 *)item + 0x27) = 0x40;
-    *((u8 *)item + 0x29) = 0x40;
-    *((u8 *)item + 0x28) = 0x40;
-    *((u8 *)item + 0x2a) = 0;
-    item->unk_14 = 500.0f;
-    *(f32 *)((u8 *)item + 0x18) = 32.0f;
-    *(u16 *)((u8 *)item + 0x24) = 0;
-    *(f32 *)((u8 *)item + 0x1c) = 0.15f;
-    *(f32 *)((u8 *)item + 0x20) = 0.08f;
-    *((u8 *)item + 0x2b) = 1;
+    item->cols = 0x40;
+    item->visibleCols = 0x40;
+    item->rows = 0x40;
+    item->paused = 0;
+    item->farZ = 500.0f;
+    item->nearZ = 32.0f;
+    item->frame = 0;
+    item->splashHeight = 0.15f;
+    item->_20 = 0.08f;
+    item->waveOn = 1;
 
     {
         f32 c1 = 3.1415925f;
@@ -1258,44 +1517,28 @@ void fn_1_24410(void) {
         for (j = 0; j < 0x80; j++) {
             f32 angle = c1 * (c2 * ((f32)j * c3));
 
-            lbl_1_bss_74E0[j] = (f32)cos((f64)angle);
+            gWaveCosTable[j] = (f32)cos((f64)angle);
         }
     }
 
-    *((u8 *)item + 0x2c) = 0;
-    memset(lbl_1_bss_76E0, 0, 0x8000);
+    item->pingPong = 0;
+    memset(gWaveHeights, 0, sizeof(gWaveHeights));
 
     {
         s32 i;
         s32 idx;
 
         for (i = 0; i < 0x20; i++) {
-            idx = (rand() % 0x20) * 0x80;
-            idx += rand() % 0x80;
-            lbl_1_bss_76E0[idx] = 1.0f;
+            idx = (rand() % WAVE_ROWS) * WAVE_COLS;
+            idx += rand() % WAVE_COLS;
+            gWaveHeights[idx] = 1.0f;
         }
     }
 
-    currentDrawingItem->func = fn_1_23B54;
+    currentDrawingItem->func = waveTest_update;
 }
 
 // .text:0x00023B54 size:0x8BC
-typedef struct DbgWaveScene {
-    /* 0x00 */ u8 _00[0x14];
-    /* 0x14 */ f32 farZ;
-    /* 0x18 */ f32 nearZ;
-    /* 0x1C */ f32 splashHeight;
-    /* 0x20 */ f32 _20;
-    /* 0x24 */ u16 frame;
-    /* 0x26 */ u8 cursor;
-    /* 0x27 */ u8 cols;
-    /* 0x28 */ u8 rows;
-    /* 0x29 */ u8 visibleCols;
-    /* 0x2A */ E(u8, BOOL) paused;
-    /* 0x2B */ E(u8, BOOL) waveOn;
-    /* 0x2C */ u8 pingPong;
-} DbgWaveScene;
-
 static inline f32 gridFrac(f32 x) {
     s32 n;
 
@@ -1313,26 +1556,26 @@ static inline f32 gridFrac(f32 x) {
     return x;
 }
 
-void fn_1_23B54(void) {
-    u16 flags;
+void waveTest_update(void) {
+    u16 rep;
     s32 row;
-    s32 gr;
-    s32 gc;
+    s32 r;
+    s32 c;
     f32 maxZ;
     f32 minZ;
-    DbgWaveScene *item = (DbgWaveScene *)currentDrawingItem;
+    WaveTestScene *item = (WaveTestScene *)currentDrawingItem;
 
-    for (row = 0; row < 8; row++) {
+    for (row = 0; row < WAVE_ROW_COUNT; row++) {
         switch (row) {
-        case 0:
+        case WAVE_ROW_COLS:
             if (row == item->cursor) {
-                flags = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (flags & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     if (item->cols == 2) {
                         item->cols = 0x70;
                     }
                     item->cols -= 1;
-                } else if (flags & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     if (item->cols == 0x70) {
                         item->cols = 2;
                     }
@@ -1340,15 +1583,15 @@ void fn_1_23B54(void) {
                 }
             }
             break;
-        case 1:
+        case WAVE_ROW_ROWS:
             if (row == item->cursor) {
-                flags = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (flags & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     if (item->rows == 2) {
                         item->rows = 0xa0;
                     }
                     item->rows -= 1;
-                } else if (flags & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     if (item->rows == 0xa0) {
                         item->rows = 2;
                     }
@@ -1356,72 +1599,72 @@ void fn_1_23B54(void) {
                 }
             }
             break;
-        case 2:
+        case WAVE_ROW_PAUSED:
             if (row == item->cursor) {
-                flags = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (flags & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
+                rep = g_PadInput[0].rep;
+                if (rep & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                     item->paused = !item->paused;
                 }
             }
             break;
-        case 3:
+        case WAVE_ROW_FAR_Z:
             if (row == item->cursor) {
-                flags = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (flags & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     if (item->farZ > 1.0f) {
                         item->farZ -= 1.0f;
                     }
-                } else if (flags & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     if (item->farZ < 512.0f) {
                         item->farZ += 1.0f;
                     }
                 }
             }
             break;
-        case 4:
+        case WAVE_ROW_NEAR_Z:
             if (row == item->cursor) {
-                flags = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (flags & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     if (item->nearZ > 1.0f) {
                         item->nearZ -= 1.0f;
                     }
-                } else if (flags & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     if (item->nearZ < 512.0f) {
                         item->nearZ += 1.0f;
                     }
                 }
             }
             break;
-        case 5:
+        case WAVE_ROW_WAVE_ON:
             if (row == item->cursor) {
-                flags = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (flags & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
+                rep = g_PadInput[0].rep;
+                if (rep & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                     item->waveOn = !item->waveOn;
                 }
             }
             break;
-        case 6:
+        case WAVE_ROW_SPLASH_HEIGHT:
             if (row == item->cursor) {
-                flags = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (flags & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     if (item->splashHeight > 0.0f) {
                         item->splashHeight -= 0.001f;
                     }
-                } else if (flags & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     if (item->splashHeight < 1.0f) {
                         item->splashHeight += 0.001f;
                     }
                 }
             }
             break;
-        case 7:
+        case WAVE_ROW__20:
             if (row == item->cursor) {
-                flags = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (flags & INPUT_BUTTON_LEFT) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
                     if (item->_20 > 0.0f) {
                         item->_20 -= 0.001f;
                     }
-                } else if (flags & INPUT_BUTTON_RIGHT) {
+                } else if (rep & INPUT_BUTTON_RIGHT) {
                     if (item->_20 < 1.0f) {
                         item->_20 += 0.001f;
                     }
@@ -1431,50 +1674,50 @@ void fn_1_23B54(void) {
         }
     }
 
-    flags = *(u16 *)((u8 *)&g_PadInput + 4);
+    rep = g_PadInput[0].rep;
 
-    if (flags & INPUT_BUTTON_UP) {
+    if (rep & INPUT_BUTTON_UP) {
         if (item->cursor == 0) {
-            item->cursor = 8;
+            item->cursor = WAVE_ROW_COUNT;
         }
         item->cursor -= 1;
-    } else if (flags & INPUT_BUTTON_DOWN) {
+    } else if (rep & INPUT_BUTTON_DOWN) {
         item->cursor += 1;
-        if (item->cursor == 8) {
+        if (item->cursor == WAVE_ROW_COUNT) {
             item->cursor = 0;
         }
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         currentDrawingItem->func = testMenu_init;
-    } else if (flags & INPUT_BUTTON_A) {
+    } else if (rep & INPUT_BUTTON_A) {
         s32 idx;
         s32 i;
 
         for (i = 0; i < 0x10; i++) {
-            idx = (rand() % 0x20) * 0x80;
-            idx += rand() % 0x80;
-            lbl_1_bss_76E0[idx] += item->splashHeight;
+            idx = (rand() % WAVE_ROWS) * WAVE_COLS;
+            idx += rand() % WAVE_COLS;
+            gWaveHeights[idx] += item->splashHeight;
         }
     }
 
-    charView_freeCamera(lbl_1_bss_43EE0);
+    charView_freeCamera(&gTestCamera);
 
     if (item->paused == FALSE) {
-        item->visibleCols = fn_1_23098(lbl_1_bss_47010, *(Mtx *)lbl_1_bss_43EE0,
+        item->visibleCols = waveTest_buildVisibleGrid(gTestProjMtx, gTestCamera.view,
             item->cols, item->rows, item->nearZ, item->farZ);
 
         if (item->waveOn != FALSE) {
             u8 pingFlag = item->pingPong;
 
             item->pingPong += 1;
-            fn_1_22F4C(0x20, 0x80, lbl_1_bss_76E0 + (1 - (pingFlag & 1)) * 0x1000,
-                       lbl_1_bss_76E0 + (pingFlag & 1) * 0x1000, lbl_1_bss_76E0 + (1 - (pingFlag & 1)) * 0x1000);
+            waveTest_stepHeights(WAVE_ROWS, WAVE_COLS, gWaveHeights + (1 - (pingFlag & 1)) * (WAVE_ROWS * WAVE_COLS),
+                       gWaveHeights + (pingFlag & 1) * (WAVE_ROWS * WAVE_COLS), gWaveHeights + (1 - (pingFlag & 1)) * (WAVE_ROWS * WAVE_COLS));
 
             maxZ = (-100.0f);
             minZ = 100.0f;
 
-            for (gr = 0; gr < item->rows; gr++) {
-                for (gc = 0; gc < item->visibleCols; gc++) {
-                    GridPoint *p = &lbl_1_bss_F6E0[gr][gc];
+            for (r = 0; r < item->rows; r++) {
+                for (c = 0; c < item->visibleCols; c++) {
+                    GridPoint *p = &gWaveGrid[r][c];
                     f32 x = p->x;
                     f32 z = p->z;
                     u8 ping = item->pingPong;
@@ -1482,8 +1725,8 @@ void fn_1_23B54(void) {
                     f32 v = gridFrac(z);
                     s32 idx = (s32)u;
 
-                    idx += (s32)(16.0f * v) * 0x80;
-                    p->y = ((f32 (*)[0x1000])lbl_1_bss_76E0)[ping & 1][idx];
+                    idx += (s32)(16.0f * v) * WAVE_COLS;
+                    p->y = ((f32 (*)[WAVE_ROWS * WAVE_COLS])gWaveHeights)[ping & 1][idx];
 
                     if (p->y < minZ) {
                         minZ = p->y;
@@ -1496,39 +1739,39 @@ void fn_1_23B54(void) {
             minZ = 0.0f;
             maxZ = minZ;
 
-            for (gr = 0; gr < item->rows; gr++) {
-                for (gc = 0; gc < item->visibleCols; gc++) {
-                    lbl_1_bss_F6E0[gr][gc].y = minZ;
+            for (r = 0; r < item->rows; r++) {
+                for (c = 0; c < item->visibleCols; c++) {
+                    gWaveGrid[r][c].y = minZ;
                 }
             }
         }
     }
 
-    fn_1_23804(maxZ, minZ, 10, 10, item->visibleCols, item->rows);
+    waveTest_draw(maxZ, minZ, 10, 10, item->visibleCols, item->rows);
     item->frame += 1;
 }
 
 // .text:0x00023AD8 size:0x7C
-void fn_1_23AD8(Mtx44 m, f32 *arg1, f32 *arg2) {
-    f32 up = 0.0f;
+void testScenes_initCamera(Mtx44 m, Vec *eye, Vec *target) {
+    f32 zero = 0.0f;
     f32 z = (-10.0f);
 
-    arg1[0] = up;
-    arg1[1] = up;
-    arg1[2] = z;
-    arg2[0] = up;
-    arg2[1] = up;
-    arg2[2] = up;
+    eye->x = zero;
+    eye->y = zero;
+    eye->z = z;
+    target->x = zero;
+    target->y = zero;
+    target->z = zero;
 
     C_MTXFrustum(m, (-0.175f), 0.175f, 0.25f, (-0.25f),
         1.0f, 512.0f);
 }
 
 // .text:0x00023804 size:0x2D4
-void fn_1_23804(f32 argF0, f32 argF1, s32 arg0, s32 arg1, s32 cols, s32 rows) {
+void waveTest_draw(f32 maxHeight, f32 minHeight, s32 arg0, s32 arg1, s32 cols, s32 rows) {
     s32 rowCount;
 
-    GXSetProjection(lbl_1_bss_47010, GX_PERSPECTIVE);
+    GXSetProjection(gTestProjMtx, GX_PERSPECTIVE);
     GXClearVtxDesc();
     GXSetCullMode(GX_CULL_NONE);
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -1540,7 +1783,7 @@ void fn_1_23804(f32 argF0, f32 argF1, s32 arg0, s32 arg1, s32 cols, s32 rows) {
     GXSetNumTexGens(1);
     GXSetNumTevStages(1);
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
-    GXLoadPosMtxImm((f32 (*)[4])lbl_1_bss_43EE0, GX_PNMTX0);
+    GXLoadPosMtxImm(gTestCamera.view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
 
     rowCount = rows;
@@ -1549,7 +1792,7 @@ void fn_1_23804(f32 argF0, f32 argF1, s32 arg0, s32 arg1, s32 cols, s32 rows) {
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, rowCount * 2);
 
         while (rows-- != 0) {
-            GridPoint *p = &lbl_1_bss_F6E0[0][cols] + rows * GRID_COLS;
+            GridPoint *p = &gWaveGrid[0][cols] + rows * GRID_COLS;
 
             GX_WRITE_F32(p[0].x);
             GX_WRITE_F32(p[0].y);
@@ -1615,7 +1858,7 @@ void fn_1_23804(f32 argF0, f32 argF1, s32 arg0, s32 arg1, s32 cols, s32 rows) {
 }
 
 // .text:0x00023098 size:0x76C
-s32 fn_1_23098(Mtx44 proj, Mtx view, s32 cols, s32 rows, f32 nearZ, f32 farZ) {
+s32 waveTest_buildVisibleGrid(Mtx44 proj, Mtx view, s32 cols, s32 rows, f32 nearZ, f32 farZ) {
     Mtx44 m;
     Mtx inv;
     Vec ray[4];
@@ -1712,24 +1955,24 @@ s32 fn_1_23098(Mtx44 proj, Mtx view, s32 cols, s32 rows, f32 nearZ, f32 farZ) {
 
     PSMTXMultVec(inv, &ray[1], &ray[2]);
     last = rows - 1;
-    lbl_1_bss_F6E0[last][0].x = ray[2].x;
-    lbl_1_bss_F6E0[last][0].z = ray[2].z;
+    gWaveGrid[last][0].x = ray[2].x;
+    gWaveGrid[last][0].z = ray[2].z;
     ray[2].x = -ray[1].x;
     ray[2].y = ray[1].y;
     ray[2].z = ray[1].z;
     PSMTXMultVec(inv, &ray[2], &ray[2]);
-    lbl_1_bss_F6E0[0][0].x = ray[2].x;
-    lbl_1_bss_F6E0[0][0].z = ray[2].z;
+    gWaveGrid[0][0].x = ray[2].x;
+    gWaveGrid[0][0].z = ray[2].z;
 
     PSMTXMultVec(inv, &ray[0], &ray[2]);
-    lbl_1_bss_F6E0[last][1].x = ray[2].x;
-    lbl_1_bss_F6E0[last][1].z = ray[2].z;
+    gWaveGrid[last][1].x = ray[2].x;
+    gWaveGrid[last][1].z = ray[2].z;
     ray[2].x = -ray[0].x;
     ray[2].y = ray[0].y;
     ray[2].z = ray[0].z;
     PSMTXMultVec(inv, &ray[2], &ray[2]);
-    lbl_1_bss_F6E0[0][1].x = ray[2].x;
-    lbl_1_bss_F6E0[0][1].z = ray[2].z;
+    gWaveGrid[0][1].x = ray[2].x;
+    gWaveGrid[0][1].z = ray[2].z;
 
     PSMTX44Identity(m);
     memcpy(m, view, sizeof(Mtx));
@@ -1749,10 +1992,10 @@ s32 fn_1_23098(Mtx44 proj, Mtx view, s32 cols, s32 rows, f32 nearZ, f32 farZ) {
     }
 
     k = cols - 1;
-    lbl_1_bss_F6E0[0][k].x = lbl_1_bss_F6E0[0][1].x;
-    lbl_1_bss_F6E0[0][k].z = lbl_1_bss_F6E0[0][1].z;
-    lbl_1_bss_F6E0[last][k].x = lbl_1_bss_F6E0[last][1].x;
-    lbl_1_bss_F6E0[last][k].z = lbl_1_bss_F6E0[last][1].z;
+    gWaveGrid[0][k].x = gWaveGrid[0][1].x;
+    gWaveGrid[0][k].z = gWaveGrid[0][1].z;
+    gWaveGrid[last][k].x = gWaveGrid[last][1].x;
+    gWaveGrid[last][k].z = gWaveGrid[last][1].z;
 
     PSVECSubtract(&ray[0], &ray[1], &ray[2]);
 
@@ -1760,28 +2003,28 @@ s32 fn_1_23098(Mtx44 proj, Mtx view, s32 cols, s32 rows, f32 nearZ, f32 farZ) {
         PSVECScale(&ray[2], (f32)k / (f32)(cols - 1), &ray[3]);
         PSVECAdd(&ray[1], &ray[3], &ray[3]);
         PSMTX44MultVec(m, &ray[3], &origin);
-        lbl_1_bss_F6E0[last][k].x = origin.x;
-        lbl_1_bss_F6E0[last][k].z = origin.z;
+        gWaveGrid[last][k].x = origin.x;
+        gWaveGrid[last][k].z = origin.z;
         ray[3].x = -ray[3].x;
         PSMTX44MultVec(m, &ray[3], &origin);
-        lbl_1_bss_F6E0[0][k].x = origin.x;
-        lbl_1_bss_F6E0[0][k].z = origin.z;
+        gWaveGrid[0][k].x = origin.x;
+        gWaveGrid[0][k].z = origin.z;
     }
 
     ray[0].y = 0.0f;
     ray[1].y = 0.0f;
 
     for (i = 0; i < cols; i++) {
-        ray[0].x = lbl_1_bss_F6E0[0][i].x;
-        ray[0].z = lbl_1_bss_F6E0[0][i].z;
+        ray[0].x = gWaveGrid[0][i].x;
+        ray[0].z = gWaveGrid[0][i].z;
         k = rows - 1;
-        ray[1].x = lbl_1_bss_F6E0[k][i].x - lbl_1_bss_F6E0[0][i].x;
-        ray[1].z = lbl_1_bss_F6E0[k][i].z - lbl_1_bss_F6E0[0][i].z;
+        ray[1].x = gWaveGrid[k][i].x - gWaveGrid[0][i].x;
+        ray[1].z = gWaveGrid[k][i].z - gWaveGrid[0][i].z;
         while (--k != 0) {
             PSVECScale(&ray[1], (f32)k / (f32)(rows - 1), &ray[2]);
             PSVECAdd(&ray[0], &ray[2], &ray[2]);
-            lbl_1_bss_F6E0[k][i].x = ray[2].x;
-            lbl_1_bss_F6E0[k][i].z = ray[2].z;
+            gWaveGrid[k][i].x = ray[2].x;
+            gWaveGrid[k][i].z = ray[2].z;
         }
     }
 
@@ -1789,14 +2032,14 @@ s32 fn_1_23098(Mtx44 proj, Mtx view, s32 cols, s32 rows, f32 nearZ, f32 farZ) {
 }
 
 // .text:0x00022F4C size:0x14C
-void fn_1_22F4C(s32 n, s32 m, f32 *dst, f32 *src, f32 *other) {
+void waveTest_stepHeights(s32 n, s32 m, f32 *dst, f32 *src, f32 *other) {
     f64 wSq;
     f32 coeffNeighbor;
     f32 coeffCenter;
     s32 i;
     s32 j;
 
-    wSq = (0.016666666666666666 * lbl_1_data_104C0) / lbl_1_data_104BC;
+    wSq = (0.016666666666666666 * gWaveSpeed) / gWaveCellSize;
     wSq = wSq * wSq;
     coeffNeighbor = (f32)wSq;
     coeffCenter = (f32)(2.0 - 4.0 * wSq);
@@ -1815,265 +2058,265 @@ void fn_1_22F4C(s32 n, s32 m, f32 *dst, f32 *src, f32 *other) {
                     + (src[j + m * ((i + n - 1) % n)] + src[j + m * ((i + 1) % n)])))
                 - prev;
             j++;
-            dst[t] *= lbl_1_data_104C4;
+            dst[t] *= gWaveDamping;
         }
     }
 }
 
 // .text:0x00022DF4 size:0x158
-void fn_1_22DF4(DrawingSceneStruct *arg0) {
-    *(f32 *)((u8 *)arg0 + 0x18) = 0.01f;
-    *(f32 *)((u8 *)arg0 + 0x1c) = 20.0f;
-    *((u8 *)arg0 + 0x25) = 0;
-    *((u8 *)arg0 + 0x20) = 10;
-    *((u8 *)arg0 + 0x21) = 10;
-    *((u8 *)arg0 + 0x22) = 1;
-    *((u8 *)arg0 + 0x23) = 0;
-    *((u8 *)arg0 + 0x24) = 0;
+void chainTest_setDefaults(ChainTestScene *scene) {
+    scene->mass = 0.01f;
+    scene->windStrength = 20.0f;
+    scene->cursor = 0;
+    scene->substeps = 10;
+    scene->nodeCount = 10;
+    scene->drawShadow = 1;
+    scene->endFixed = 0;
+    scene->drawLines = 0;
 
-    ropeSetDefaults((lbl_1_bss_6FB8));
+    ropeSetDefaults(&gChainRope);
 
-    fn_1_21180(arg0);
+    chainTest_resetRope(scene);
 }
 
 // .text:0x00022874 size:0x580
-BOOL fn_1_22874(DrawingSceneStruct *arg0) {
-    DrawingSceneStruct *item = currentDrawingItem;
+BOOL chainTest_editParams(ChainTestScene *unused) {
+    ChainTestScene *item = (ChainTestScene *)currentDrawingItem;
     s32 step;
     s32 row;
-    u8 old21;
-    u16 f;
+    u8 oldNodeCount;
+    u16 rep;
 
     if (g_PadInput[0].hold & INPUT_TRIGGER_R) {
         step = 100;
-    } else if (*((u8 *)&g_PadInput + 0x15) >= 0x50) {
+    } else if (g_PadInput[0].triggerR >= 0x50) {
         step = 1;
     } else {
         step = 10;
     }
 
-    for (row = 0; row < 14; row++) {
+    for (row = 0; row < CHAIN_ROW_COUNT; row++) {
         switch (row) {
-        case 0:
-            if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    *((u8 *)item + 0x20) -= 1;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *((u8 *)item + 0x20) += 1;
+        case CHAIN_ROW_SUBSTEPS:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->substeps -= 1;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->substeps += 1;
                 }
-                if (*((u8 *)item + 0x20) == 0) {
-                    *((u8 *)item + 0x20) += 1;
-                }
-            }
-            break;
-        case 1:
-            old21 = *((u8 *)item + 0x21);
-            if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    *((u8 *)item + 0x21) = old21 - 1;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *((u8 *)item + 0x21) = old21 + 1;
-                }
-                if (*((u8 *)item + 0x21) < 2) {
-                    *((u8 *)item + 0x21) += 1;
+                if (item->substeps == 0) {
+                    item->substeps += 1;
                 }
             }
             break;
-        case 2:
-            if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    *(f32 *)(lbl_1_bss_6FB8 + 0x0) -= 0.001f * (f32)step;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *(f32 *)(lbl_1_bss_6FB8 + 0x0) += 0.001f * (f32)step;
+        case CHAIN_ROW_NODE_COUNT:
+            oldNodeCount = item->nodeCount;
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->nodeCount = oldNodeCount - 1;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->nodeCount = oldNodeCount + 1;
+                }
+                if (item->nodeCount < 2) {
+                    item->nodeCount += 1;
                 }
             }
             break;
-        case 3:
-            if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    *(f32 *)((u8 *)item + 0x18) -= 0.01f * (f32)step;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *(f32 *)((u8 *)item + 0x18) += 0.01f * (f32)step;
+        case CHAIN_ROW_REST_LENGTH:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    gChainRope.restLength -= 0.001f * (f32)step;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    gChainRope.restLength += 0.001f * (f32)step;
                 }
             }
             break;
-        case 4:
-            if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    *(f32 *)(lbl_1_bss_6FB8 + 0x8) -= 0.01f * (f32)step;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *(f32 *)(lbl_1_bss_6FB8 + 0x8) += 0.01f * (f32)step;
+        case CHAIN_ROW_MASS:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->mass -= 0.01f * (f32)step;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->mass += 0.01f * (f32)step;
                 }
             }
             break;
-        case 5:
-            if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    *(f32 *)(lbl_1_bss_6FB8 + 0xc) -= 0.01f * (f32)step;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *(f32 *)(lbl_1_bss_6FB8 + 0xc) += 0.01f * (f32)step;
+        case CHAIN_ROW_STIFFNESS:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    gChainRope.stiffness -= 0.01f * (f32)step;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    gChainRope.stiffness += 0.01f * (f32)step;
                 }
             }
             break;
-        case 6:
-            if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    *(f32 *)(lbl_1_bss_6FB8 + 0x10) -= 0.01f * (f32)step;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *(f32 *)(lbl_1_bss_6FB8 + 0x10) += 0.01f * (f32)step;
+        case CHAIN_ROW_DAMPING:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    gChainRope.damping -= 0.01f * (f32)step;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    gChainRope.damping += 0.01f * (f32)step;
                 }
             }
             break;
-        case 7:
-            if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    *(f32 *)(lbl_1_bss_6FB8 + 0x14) -= 0.0001f * (f32)step;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *(f32 *)(lbl_1_bss_6FB8 + 0x14) += 0.0001f * (f32)step;
+        case CHAIN_ROW_FRICTION:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    gChainRope.friction -= 0.01f * (f32)step;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    gChainRope.friction += 0.01f * (f32)step;
                 }
             }
             break;
-        case 8:
-            if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    *(f32 *)((u8 *)item + 0x1c) -= (f32)step;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    *(f32 *)((u8 *)item + 0x1c) += (f32)step;
+        case CHAIN_ROW_DRAG:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    gChainRope.drag -= 0.0001f * (f32)step;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    gChainRope.drag += 0.0001f * (f32)step;
                 }
             }
             break;
-        case 9:
-            if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
-                    *((u8 *)item + 0x22) = !*((u8 *)item + 0x22);
+        case CHAIN_ROW_WIND_STRENGTH:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    item->windStrength -= (f32)step;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    item->windStrength += (f32)step;
                 }
             }
             break;
-        case 10:
-            if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
-                    *((u8 *)item + 0x23) = !*((u8 *)item + 0x23);
+        case CHAIN_ROW_DRAW_SHADOW:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
+                    item->drawShadow = !item->drawShadow;
                 }
             }
             break;
-        case 11:
-            if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    lbl_1_data_104D0[0] -= 0.125;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    lbl_1_data_104D0[0] += 0.125;
+        case CHAIN_ROW_END_FIXED:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
+                    item->endFixed = !item->endFixed;
                 }
             }
             break;
-        case 12:
-            if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    lbl_1_data_104D0[1] -= 0.125;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    lbl_1_data_104D0[1] += 0.125;
+        case CHAIN_ROW_SCALE_X:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    gChainLinkScale[0] -= 0.125;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    gChainLinkScale[0] += 0.125;
                 }
             }
             break;
-        case 13:
-            if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&g_PadInput + 4);
-                if (f & INPUT_BUTTON_LEFT) {
-                    lbl_1_data_104D0[2] -= 0.125;
-                } else if (f & INPUT_BUTTON_RIGHT) {
-                    lbl_1_data_104D0[2] += 0.125;
+        case CHAIN_ROW_SCALE_Y:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    gChainLinkScale[1] -= 0.125;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    gChainLinkScale[1] += 0.125;
+                }
+            }
+            break;
+        case CHAIN_ROW_SCALE_Z:
+            if (row == item->cursor) {
+                rep = g_PadInput[0].rep;
+                if (rep & INPUT_BUTTON_LEFT) {
+                    gChainLinkScale[2] -= 0.125;
+                } else if (rep & INPUT_BUTTON_RIGHT) {
+                    gChainLinkScale[2] += 0.125;
                 }
             }
             break;
         }
     }
 
-    f = *(u16 *)((u8 *)&g_PadInput + 4);
+    rep = g_PadInput[0].rep;
 
-    if (f & INPUT_BUTTON_UP) {
-        if (*((u8 *)item + 0x25) == 0) {
-            *((u8 *)item + 0x25) = 14;
+    if (rep & INPUT_BUTTON_UP) {
+        if (item->cursor == 0) {
+            item->cursor = CHAIN_ROW_COUNT;
         }
-        *((u8 *)item + 0x25) -= 1;
-    } else if (f & INPUT_BUTTON_DOWN) {
-        *((u8 *)item + 0x25) += 1;
-        if (*((u8 *)item + 0x25) == 14) {
-            *((u8 *)item + 0x25) = 0;
+        item->cursor -= 1;
+    } else if (rep & INPUT_BUTTON_DOWN) {
+        item->cursor += 1;
+        if (item->cursor == CHAIN_ROW_COUNT) {
+            item->cursor = 0;
         }
     }
 
-    return old21 != *((u8 *)item + 0x21);
+    return oldNodeCount != item->nodeCount;
 }
 
 // .text:0x00022644 size:0x230
 void chainTest_init(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
+    ChainTestScene *item = (ChainTestScene *)currentDrawingItem;
 
-    setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
-    *((u8 *)item + 0x25) = 0;
+    setMemoryStackLo(g_System.hi);
+    item->cursor = 0;
 
-    fn_1_22DF4(currentDrawingItem);
+    chainTest_setDefaults((ChainTestScene *)currentDrawingItem);
 
-    fn_1_23AD8(lbl_1_bss_47010, (f32 *)(lbl_1_bss_43EE0 + 0x48), (f32 *)(lbl_1_bss_43EE0 + 0x3c));
+    testScenes_initCamera(gTestProjMtx, &gTestCamera.eye, &gTestCamera.target);
 
-    currentDrawingItem->func = fn_1_225B8;
+    currentDrawingItem->func = chainTest_waitLoad;
 }
 
 // .text:0x000225B8 size:0x8C
-void fn_1_225B8(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
-    DrawingSceneStruct *newItem;
+void chainTest_waitLoad(void) {
+    ChainTestScene *item = (ChainTestScene *)currentDrawingItem;
+    ChainTestScene *newItem;
 
-    switch (*((u8 *)item + 0x25)) {
+    switch (item->cursor) {
     case 0:
-        newItem = insertSceneTask(fn_1_20BD8, 1);
-        *((u8 *)newItem + 0x25) = 0;
+        newItem = (ChainTestScene *)insertSceneTask(chainTest_loadTask, 1);
+        newItem->cursor = 0;
         newItem->state = 0;
-        *((u8 *)item + 0x25) += 1;
+        item->cursor += 1;
         break;
     case 1:
         if (item->state != 0) {
-            item->func = fn_1_21408;
+            item->func = chainTest_update;
         }
         break;
     }
 }
 
-static inline void updateChainLinks(void *arg0, s32 arg1, Mtx arg2) {
-    u8 *rec;
+static inline void updateChainLinks(RopeNode *nodes, s32 linkCount, Mtx view) {
+    ActorObjectEntry *link;
     s32 j;
 
     j = 20;
     while (j-- != 0) {
-        u8 *table1;
+        RopeNode *node;
         Mtx m;
         Vec diff;
         Vec v;
         Quaternion q1;
         Quaternion q2;
 
-        rec = (u8 *)lbl_1_bss_6BE0 + j * 0x90 + 0x34;
-        table1 = (u8 *)arg0 + j * 0x40;
+        link = &gChainActors->entries[j];
+        node = &nodes[j];
 
-        *(u8 *)(rec + 0x6c) = arg1 > j;
+        link->applyControl = linkCount > j;
 
-        if (j < arg1) {
-            PSVECSubtract((Vec *)((u8 *)arg0 + (j + 1) * 0x40 + 0xc), (Vec *)(table1 + 0xc), &diff);
+        if (j < linkCount) {
+            PSVECSubtract(&nodes[j + 1].pos, &node->pos, &diff);
             PSVECScale(&diff, 0.5f, &v);
-            PSVECAdd((Vec *)(table1 + 0xc), &v, &v);
-            CTRLSetTranslation((Control *)(rec + 0x10), v.x, -v.y, v.z);
+            PSVECAdd(&node->pos, &v, &v);
+            CTRLSetTranslation(&link->control, v.x, -v.y, v.z);
 
             if (PSVECMag(&diff)) {
                 f32 angle1;
@@ -2103,74 +2346,74 @@ static inline void updateChainLinks(void *arg0, s32 arg1, Mtx arg2) {
                     }
                 }
 
-                CTRLSetQuat((Control *)(rec + 0x10), q1.x, q1.y, q1.z, q1.w);
+                CTRLSetQuat(&link->control, q1.x, q1.y, q1.z, q1.w);
             }
 
-            CTRLSetScale((Control *)(rec + 0x10), lbl_1_data_104D0[0], lbl_1_data_104D0[1], lbl_1_data_104D0[2]);
-            applyActorControl(rec);
+            CTRLSetScale(&link->control, gChainLinkScale[0], gChainLinkScale[1], gChainLinkScale[2]);
+            applyActorControl(link);
         }
 
         PSMTXTrans(m, 0.0f, 0.0f, 0.0f);
-        PSMTXConcat(arg2, m, m);
+        PSMTXConcat(view, m, m);
 
-        *((u8 *)(*(void **)rec) + 0x98) |= 3;
+        link->actor->unk98 |= 3;
     }
 
-    drawActorObjectTable(lbl_1_bss_6BE0, arg2);
+    drawActorObjectTable(gChainActors, view);
 }
 
 // .text:0x00021CE8 size:0x8D0
-void fn_1_21CE8(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
-    f32 windVec[3];
-    ChainNode *chain;
+void chainTest_editUpdate(void) {
+    ChainTestScene *item = (ChainTestScene *)currentDrawingItem;
+    Vec wind;
+    RopeNode *chain;
     s32 i;
 
-    if (fn_1_22874(item) != 0 || (g_PadInput[0].trg & INPUT_BUTTON_A)) {
-        fn_1_21180(item);
+    if (chainTest_editParams(item) != 0 || (g_PadInput[0].trg & INPUT_BUTTON_A)) {
+        chainTest_resetRope(item);
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        currentDrawingItem->func = fn_1_21408;
+        currentDrawingItem->func = chainTest_update;
     }
 
-    if (*((u8 *)item + 0x23) != 0) {
+    if (item->endFixed != 0) {
         f32 windMul;
         s8 stickX;
         s8 substickY;
         s8 stickY;
 
         if (g_PadInput[3].triggerR >= 0x50) {
-            windMul = 0.0001f * *(f32 *)((u8 *)item + 0x1c);
+            windMul = 0.0001f * item->windStrength;
         } else {
-            windMul = 0.00001f * *(f32 *)((u8 *)item + 0x1c);
+            windMul = 0.00001f * item->windStrength;
         }
 
-        chain = lbl_1_bss_6FE0;
+        chain = gChainNodes;
         stickX = g_PadInput[3].stickX;
         substickY = g_PadInput[3].substickY;
         stickY = g_PadInput[3].stickY;
-        chain[*((u8 *)item + 0x21) - 1].pos.x += (f32)stickX * windMul;
-        chain[*((u8 *)item + 0x21) - 1].pos.y += (f32)substickY * windMul;
-        chain[*((u8 *)item + 0x21) - 1].pos.z += (f32)stickY * windMul;
+        chain[item->nodeCount - 1].pos.x += (f32)stickX * windMul;
+        chain[item->nodeCount - 1].pos.y += (f32)substickY * windMul;
+        chain[item->nodeCount - 1].pos.z += (f32)stickY * windMul;
 
-        memcpy(&chain[*((u8 *)item + 0x21) - 1].prevPos, &chain[*((u8 *)item + 0x21) - 1].pos, sizeof(Vec));
+        memcpy(&chain[item->nodeCount - 1].prevPos, &chain[item->nodeCount - 1].pos, sizeof(Vec));
 
-        windVec[0] = 0.0f;
-        windVec[1] = 0.0f;
-        windVec[2] = 0.0f;
+        wind.x = 0.0f;
+        wind.y = 0.0f;
+        wind.z = 0.0f;
     } else {
         u8 stickX = g_PadInput[3].stickX;
         u8 substickY = g_PadInput[3].substickY;
         u8 stickY = g_PadInput[3].stickY;
-        f32 windDrag = *(f32 *)((u8 *)item + 0x1c);
+        f32 windDrag = item->windStrength;
 
-        windVec[0] = windDrag * ((f32)(s8)stickX * lbl_1_bss_6FE0[*((u8 *)item + 0x21) - 1]._00);
-        windVec[1] = windDrag * ((f32)(s8)substickY * lbl_1_bss_6FE0[*((u8 *)item + 0x21) - 1]._00);
-        windVec[2] = windDrag * ((f32)(s8)stickY * lbl_1_bss_6FE0[*((u8 *)item + 0x21) - 1]._00);
+        wind.x = windDrag * ((f32)(s8)stickX * gChainNodes[item->nodeCount - 1].mass);
+        wind.y = windDrag * ((f32)(s8)substickY * gChainNodes[item->nodeCount - 1].mass);
+        wind.z = windDrag * ((f32)(s8)stickY * gChainNodes[item->nodeCount - 1].mass);
     }
 
-    ropeStep((lbl_1_bss_6FB8), (lbl_1_bss_6FE0), *((u8 *)item + 0x21), windVec);
+    ropeStep(&gChainRope, gChainNodes, item->nodeCount, &wind);
 
-    GXSetProjection(lbl_1_bss_47010, GX_PERSPECTIVE);
+    GXSetProjection(gTestProjMtx, GX_PERSPECTIVE);
     GXClearVtxDesc();
     GXSetCullMode(GX_CULL_NONE);
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -2182,73 +2425,73 @@ void fn_1_21CE8(void) {
     GXSetNumTexGens(1);
     GXSetNumTevStages(1);
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
-    GXLoadPosMtxImm((f32 (*)[4])lbl_1_bss_43EE0, GX_PNMTX0);
+    GXLoadPosMtxImm(gTestCamera.view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
 
-    fn_1_21040();
+    chainTest_drawGrid();
 
-    fn_1_21298(item);
+    chainTest_drawLines(item);
 
-    updateChainLinks(lbl_1_bss_6FE0, *((u8 *)item + 0x21) - 1, (f32 (*)[4])lbl_1_bss_43EE0);
+    updateChainLinks(gChainNodes, item->nodeCount - 1, gTestCamera.view);
 }
 
 // .text:0x00021408 size:0x8E0
-void fn_1_21408(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
-    f32 windVec[3];
-    ChainNode *chain;
+void chainTest_update(void) {
+    ChainTestScene *item = (ChainTestScene *)currentDrawingItem;
+    Vec wind;
+    RopeNode *chain;
     s32 i;
 
     if (g_PadInput[0].trg & INPUT_BUTTON_START) {
-        item->func = fn_1_21CE8;
+        item->func = chainTest_editUpdate;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
-        fn_1_21180(item);
+        chainTest_resetRope(item);
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        lbl_1_bss_6BE0 = NULL;
+        gChainActors = NULL;
         item->func = testMenu_init;
     }
 
-    charView_freeCamera(lbl_1_bss_43EE0);
+    charView_freeCamera(&gTestCamera);
 
-    if (*((u8 *)item + 0x23) != 0) {
+    if (item->endFixed != 0) {
         f32 windMul;
         s8 stickX;
         s8 substickY;
         s8 stickY;
 
         if (g_PadInput[3].triggerR >= 0x50) {
-            windMul = 0.0001f * *(f32 *)((u8 *)item + 0x1c);
+            windMul = 0.0001f * item->windStrength;
         } else {
-            windMul = 0.00001f * *(f32 *)((u8 *)item + 0x1c);
+            windMul = 0.00001f * item->windStrength;
         }
 
-        chain = lbl_1_bss_6FE0;
+        chain = gChainNodes;
         stickX = g_PadInput[3].stickX;
         substickY = g_PadInput[3].substickY;
         stickY = g_PadInput[3].stickY;
-        chain[*((u8 *)item + 0x21) - 1].pos.x += (f32)stickX * windMul;
-        chain[*((u8 *)item + 0x21) - 1].pos.y += (f32)substickY * windMul;
-        chain[*((u8 *)item + 0x21) - 1].pos.z += (f32)stickY * windMul;
+        chain[item->nodeCount - 1].pos.x += (f32)stickX * windMul;
+        chain[item->nodeCount - 1].pos.y += (f32)substickY * windMul;
+        chain[item->nodeCount - 1].pos.z += (f32)stickY * windMul;
 
-        memcpy(&chain[*((u8 *)item + 0x21) - 1].prevPos, &chain[*((u8 *)item + 0x21) - 1].pos, sizeof(Vec));
+        memcpy(&chain[item->nodeCount - 1].prevPos, &chain[item->nodeCount - 1].pos, sizeof(Vec));
 
-        windVec[0] = 0.0f;
-        windVec[1] = 0.0f;
-        windVec[2] = 0.0f;
+        wind.x = 0.0f;
+        wind.y = 0.0f;
+        wind.z = 0.0f;
     } else {
         u8 stickX = g_PadInput[3].stickX;
         u8 substickY = g_PadInput[3].substickY;
         u8 stickY = g_PadInput[3].stickY;
-        f32 windDrag = *(f32 *)((u8 *)item + 0x1c);
+        f32 windDrag = item->windStrength;
 
-        windVec[0] = windDrag * ((f32)(s8)stickX * lbl_1_bss_6FE0[*((u8 *)item + 0x21) - 1]._00);
-        windVec[1] = windDrag * ((f32)(s8)substickY * lbl_1_bss_6FE0[*((u8 *)item + 0x21) - 1]._00);
-        windVec[2] = windDrag * ((f32)(s8)stickY * lbl_1_bss_6FE0[*((u8 *)item + 0x21) - 1]._00);
+        wind.x = windDrag * ((f32)(s8)stickX * gChainNodes[item->nodeCount - 1].mass);
+        wind.y = windDrag * ((f32)(s8)substickY * gChainNodes[item->nodeCount - 1].mass);
+        wind.z = windDrag * ((f32)(s8)stickY * gChainNodes[item->nodeCount - 1].mass);
     }
 
-    ropeStep((lbl_1_bss_6FB8), (lbl_1_bss_6FE0), *((u8 *)item + 0x21), windVec);
+    ropeStep(&gChainRope, gChainNodes, item->nodeCount, &wind);
 
-    GXSetProjection(lbl_1_bss_47010, GX_PERSPECTIVE);
+    GXSetProjection(gTestProjMtx, GX_PERSPECTIVE);
     GXClearVtxDesc();
     GXSetCullMode(GX_CULL_NONE);
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -2260,105 +2503,105 @@ void fn_1_21408(void) {
     GXSetNumTexGens(1);
     GXSetNumTevStages(1);
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
-    GXLoadPosMtxImm((f32 (*)[4])lbl_1_bss_43EE0, GX_PNMTX0);
+    GXLoadPosMtxImm(gTestCamera.view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
 
-    fn_1_21040();
+    chainTest_drawGrid();
 
-    fn_1_21298(item);
+    chainTest_drawLines(item);
 
-    if (lbl_1_bss_6BE0 != NULL) {
-        updateChainLinks(lbl_1_bss_6FE0, *((u8 *)item + 0x21) - 1, (f32 (*)[4])lbl_1_bss_43EE0);
+    if (gChainActors != NULL) {
+        updateChainLinks(gChainNodes, item->nodeCount - 1, gTestCamera.view);
     }
 }
 
 // .text:0x00021298 size:0x170
-void fn_1_21298(DrawingSceneStruct *arg0) {
+void chainTest_drawLines(ChainTestScene *scene) {
     s32 i;
-    u8 *entry;
+    RopeNode *entry;
 
-    if (*((u8 *)arg0 + 0x22) != 0) {
-        GXBegin(GX_LINESTRIP, GX_VTXFMT0, (*((u8 *)arg0 + 0x21) - 1) * 2);
+    if (scene->drawShadow != 0) {
+        GXBegin(GX_LINESTRIP, GX_VTXFMT0, (scene->nodeCount - 1) * 2);
 
-        i = *((u8 *)arg0 + 0x21);
+        i = scene->nodeCount;
         while (--i != 0) {
-            entry = (u8 *)lbl_1_bss_6FE0 + i * 0x40;
+            entry = &gChainNodes[i];
 
-            GX_WRITE_F32(*(f32 *)(entry + 0xc));
+            GX_WRITE_F32(entry->pos.x);
             GX_WRITE_F32(0.0f);
-            GX_WRITE_F32(*(f32 *)(entry + 0x14));
+            GX_WRITE_F32(entry->pos.z);
             GX_WRITE_U32(0x80);
 
-            GX_WRITE_F32(*(f32 *)(entry - 0x34));
+            GX_WRITE_F32(entry[-1].pos.x);
             GX_WRITE_F32(0.0f);
-            GX_WRITE_F32(*(f32 *)(entry - 0x2c));
+            GX_WRITE_F32(entry[-1].pos.z);
             GX_WRITE_U32(0x80);
         }
     }
 
-    if (*((u8 *)arg0 + 0x24) != 0) {
-        GXBegin(GX_LINESTRIP, GX_VTXFMT0, (*((u8 *)arg0 + 0x21) - 1) * 2);
+    if (scene->drawLines != 0) {
+        GXBegin(GX_LINESTRIP, GX_VTXFMT0, (scene->nodeCount - 1) * 2);
 
-        i = *((u8 *)arg0 + 0x21);
+        i = scene->nodeCount;
         while (--i != 0) {
             u32 color;
 
-            entry = (u8 *)lbl_1_bss_6FE0 + i * 0x40;
+            entry = &gChainNodes[i];
 
-            GX_WRITE_F32(*(f32 *)(entry + 0xc));
-            GX_WRITE_F32(-*(f32 *)(entry + 0x10));
-            GX_WRITE_F32(*(f32 *)(entry + 0x14));
-            color = lbl_1_data_104DC[i % 6];
+            GX_WRITE_F32(entry->pos.x);
+            GX_WRITE_F32(-entry->pos.y);
+            GX_WRITE_F32(entry->pos.z);
+            color = gChainLineColors[i % 6];
             GX_WRITE_U32(color);
 
-            GX_WRITE_F32(*(f32 *)(entry - 0x34));
-            GX_WRITE_F32(-*(f32 *)(entry - 0x30));
-            GX_WRITE_F32(*(f32 *)(entry - 0x2c));
+            GX_WRITE_F32(entry[-1].pos.x);
+            GX_WRITE_F32(-entry[-1].pos.y);
+            GX_WRITE_F32(entry[-1].pos.z);
             GX_WRITE_U32(color);
         }
     }
 }
 
 // .text:0x00021180 size:0x118
-void fn_1_21180(DrawingSceneStruct *arg0) {
-    f32 c1 = 1.0f;
-    f32 ratio;
-    f32 c3 = 2.0f;
-    f32 speed;
-    f32 t;
-    f32 speed2;
-    f32 result;
-    u8 idx;
+void chainTest_resetRope(ChainTestScene *scene) {
+    f32 one = 1.0f;
+    f32 perSubstep;
+    f32 two = 2.0f;
+    f32 timeStep;
+    f32 twoSteps;
+    f32 timeStepSq;
+    f32 velScale;
+    u8 nodeCount;
 
-    *(u32 *)(lbl_1_bss_6FB8 + 0x20) = *((u8 *)arg0 + 0x20);
-    ratio = c1 / (f32)*(s32 *)(lbl_1_bss_6FB8 + 0x20);
-    speed = ratio / 60.0f;
-    t = c3 * speed;
-    *(f32 *)(lbl_1_bss_6FB8 + 0x18) = speed;
-    speed2 = speed * speed;
-    result = c1 / t;
-    *(f32 *)(lbl_1_bss_6FB8 + 0x1c) = speed2;
-    *(f32 *)(lbl_1_bss_6FB8 + 0x24) = result;
+    gChainRope.substeps = scene->substeps;
+    perSubstep = one / (f32)gChainRope.substeps;
+    timeStep = perSubstep / 60.0f;
+    twoSteps = two * timeStep;
+    gChainRope.timeStep = timeStep;
+    timeStepSq = timeStep * timeStep;
+    velScale = one / twoSteps;
+    gChainRope.timeStepSq = timeStepSq;
+    gChainRope.velScale = velScale;
 
     if (g_PadInput[0].hold & INPUT_BUTTON_X) {
-        *(u32 *)(lbl_1_bss_6FB8 + 0x20) = 1;
+        gChainRope.substeps = 1;
     }
 
-    idx = *((u8 *)arg0 + 0x21);
-    ropeInit(idx, lbl_1_bss_6FB8, (lbl_1_bss_6FE0), 0.2f, *(f32 *)((u8 *)arg0 + 0x18));
+    nodeCount = scene->nodeCount;
+    ropeInit(nodeCount, &gChainRope, gChainNodes, 0.2f, scene->mass);
 
     {
-        s32 last = *((u8 *)arg0 + 0x21) - 1;
+        s32 last = scene->nodeCount - 1;
 
-        lbl_1_bss_6FA8.x = lbl_1_bss_6FE0[last].pos.x;
-        lbl_1_bss_6FA8.y = lbl_1_bss_6FE0[last].pos.y;
-        lbl_1_bss_6FA8.z = lbl_1_bss_6FE0[last].pos.z;
-        lbl_1_bss_6FE0[last]._3C = *((u8 *)arg0 + 0x23);
+        gChainEndPos.x = gChainNodes[last].pos.x;
+        gChainEndPos.y = gChainNodes[last].pos.y;
+        gChainEndPos.z = gChainNodes[last].pos.z;
+        gChainNodes[last].pinned = scene->endFixed;
     }
 }
 
 // .text:0x00021040 size:0x140
-void fn_1_21040(void) {
+void chainTest_drawGrid(void) {
     s32 i;
 
     GXBegin(GX_LINES, GX_VTXFMT0, 0x2c);
@@ -2398,18 +2641,18 @@ void fn_1_21040(void) {
 
 // .text:0x00020F8C size:0xB4
 void chainTest_loadModel(void) {
-    DrawingSceneStruct *item = currentDrawingItem->currentDrawingItem;
+    ChainTestScene *item = (ChainTestScene *)currentDrawingItem->currentDrawingItem;
 
     switch (currentDrawingItem->state) {
     case 0:
-        if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             break;
         }
-        *(void **)((u8 *)item + 0x14) = ARAMTransfer(chainModelFileDescriptorDebug, 0, 0, 0);
+        item->modelFile = ARAMTransfer(chainModelFileDescriptorDebug, 0, 0, 0);
         currentDrawingItem->state += 1;
         break;
     case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             break;
         }
         item->state = 1;
@@ -2418,70 +2661,70 @@ void chainTest_loadModel(void) {
 }
 
 // .text:0x00020E00 size:0x18C
-void fn_1_20E00(void *arg0) {
+void chainTest_setupModel(ChainTestScene *scene) {
     u16 j;
     GXColor lightColor = {0x80, 0x80, 0xFF, 0xFF};
     GXColor color;
-    u8 *field;
-    u32 field0;
-    u32 field1;
+    ChainModelFile *file;
+    u32 layoutOffset;
+    u32 geoOffset;
     u8 *layout;
     u8 *geo;
 
-    LITAlloc(&lbl_1_bss_6FA4);
-    LITInitAttn(lbl_1_bss_6FA4, 1.0f, 0.0f, 0.0f,
+    LITAlloc(&gChainLight);
+    LITInitAttn(gChainLight, 1.0f, 0.0f, 0.0f,
                 1.0f, 0.0f, 0.0f);
-    LITInitPos(lbl_1_bss_6FA4, 5.0f, 5.0f, 5.0f);
-    LITInitDir(lbl_1_bss_6FA4, 0.0f, 0.0f, 0.0f);
+    LITInitPos(gChainLight, 5.0f, 5.0f, 5.0f);
+    LITInitDir(gChainLight, 0.0f, 0.0f, 0.0f);
 
     color = lightColor;
-    LITInitColor(lbl_1_bss_6FA4, &color);
+    LITInitColor(gChainLight, &color);
 
-    field = *(u8 **)((u8 *)arg0 + 0x14);
-    field0 = *(u32 *)field;
-    field1 = *(u32 *)(field + 4);
-    layout = field + field0;
-    geo = field + field1;
+    file = scene->modelFile;
+    layoutOffset = file->layoutOffset;
+    geoOffset = file->geometryOffset;
+    layout = (u8 *)file + layoutOffset;
+    geo = (u8 *)file + geoOffset;
 
-    lbl_1_bss_6BE0 = ActorObjectInitTable(0x14, field0, field);
+    gChainActors = ((void *(*)(s32, u32, void *))ActorObjectInitTable)(20, layoutOffset, file);
 
     LoadActorLayout(layout);
     convertGeometryAndSknHeader(geo, 0);
     haveActLayoutPointToGeoHeader(layout, geo);
 
     for (j = 0; j < 20; j++) {
-        initActorObjectEntry(lbl_1_bss_6BE0, j, j, layout, 0, 0);
-        fn_800B2C08(*(void **)((u8 *)lbl_1_bss_6BE0 + j * 0x90 + 0x34), 0);
-        storeActorDrawArgs((u8 *)lbl_1_bss_6BE0 + j * 0x90 + 0x34, 1, lbl_1_bss_6FA4);
+        initActorObjectEntry(gChainActors, j, j, layout, 0, 0);
+        fn_800B2C08(gChainActors->entries[j].actor, 0);
+        storeActorDrawArgs(&gChainActors->entries[j], 1, gChainLight);
     }
 }
 
 // .text:0x00020DC8 size:0x38
-void fn_1_20DC8(void) {
-    DrawingSceneStruct *item = insertSceneTask(fn_1_20BD8, 1);
+void chainTest_startLoad(void) {
+    ChainTestScene *item = (ChainTestScene *)insertSceneTask(chainTest_loadTask, 1);
 
-    *((u8 *)item + 0x25) = 0;
+    item->cursor = 0;
     item->state = 0;
 }
 
 // .text:0x00020BD8 size:0x1F0
-void fn_1_20BD8(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
-    u8 state = *((u8 *)item + 0x25);
+void chainTest_loadTask(void) {
+    ChainTestScene *item = (ChainTestScene *)currentDrawingItem;
+    u8 state = item->cursor;
 
     switch (state) {
     case 0: {
-        DrawingSceneStruct *newItem = insertSceneTask(chainTest_loadModel, 1);
+        ChainTestScene *newItem = (ChainTestScene *)insertSceneTask(chainTest_loadModel, 1);
 
         newItem->state = 0;
-        *((u8 *)item + 0x25) += 1;
+        item->cursor += 1;
         break;
     }
     case 1: {
         if (item->state != 0) {
-            fn_1_20E00(item);
+            chainTest_setupModel(item);
 
-            item->currentDrawingItem->state = 1;
+            item->parent->state = 1;
             removeCurrentDrawingItem();
         }
         break;
@@ -2490,29 +2733,29 @@ void fn_1_20BD8(void) {
 }
 
 // .text:0x00020950 size:0x288
-void fn_1_20950(void *arg0, s32 arg1, Mtx arg2) {
-    u8 *rec;
+void chainTest_drawLinks(RopeNode *nodes, s32 linkCount, Mtx view) {
+    ActorObjectEntry *link;
     s32 j;
 
     j = 20;
     while (j-- != 0) {
-        u8 *table1;
+        RopeNode *node;
         Mtx m;
         Vec diff;
         Vec v;
         Quaternion q1;
         Quaternion q2;
 
-        rec = (u8 *)lbl_1_bss_6BE0 + j * 0x90 + 0x34;
-        table1 = (u8 *)arg0 + j * 0x40;
+        link = &gChainActors->entries[j];
+        node = &nodes[j];
 
-        *(u8 *)(rec + 0x6c) = arg1 > j;
+        link->applyControl = linkCount > j;
 
-        if (j < arg1) {
-            PSVECSubtract((Vec *)((u8 *)arg0 + (j + 1) * 0x40 + 0xc), (Vec *)(table1 + 0xc), &diff);
+        if (j < linkCount) {
+            PSVECSubtract(&nodes[j + 1].pos, &node->pos, &diff);
             PSVECScale(&diff, 0.5f, &v);
-            PSVECAdd((Vec *)(table1 + 0xc), &v, &v);
-            CTRLSetTranslation((Control *)(rec + 0x10), v.x, -v.y, v.z);
+            PSVECAdd(&node->pos, &v, &v);
+            CTRLSetTranslation(&link->control, v.x, -v.y, v.z);
 
             if (PSVECMag(&diff)) {
                 f32 angle1;
@@ -2542,29 +2785,29 @@ void fn_1_20950(void *arg0, s32 arg1, Mtx arg2) {
                     }
                 }
 
-                CTRLSetQuat((Control *)(rec + 0x10), q1.x, q1.y, q1.z, q1.w);
+                CTRLSetQuat(&link->control, q1.x, q1.y, q1.z, q1.w);
             }
 
-            CTRLSetScale((Control *)(rec + 0x10), lbl_1_data_104D0[0], lbl_1_data_104D0[1], lbl_1_data_104D0[2]);
-            applyActorControl(rec);
+            CTRLSetScale(&link->control, gChainLinkScale[0], gChainLinkScale[1], gChainLinkScale[2]);
+            applyActorControl(link);
         }
 
         PSMTXTrans(m, 0.0f, 0.0f, 0.0f);
-        PSMTXConcat(arg2, m, m);
+        PSMTXConcat(view, m, m);
 
-        *((u8 *)(*(void **)rec) + 0x98) |= 3;
+        link->actor->unk98 |= 3;
     }
 
-    drawActorObjectTable(lbl_1_bss_6BE0, arg2);
+    drawActorObjectTable(gChainActors, view);
 }
 
 // .text:0x00020890 size:0xC0
-void fn_1_20890(void) {
+void texTest_setupProjection(void) {
     f32 c = 0.0f;
 
-    C_MTXOrtho(lbl_1_bss_47010, c, 448.0f, c,
+    C_MTXOrtho(gTestProjMtx, c, 448.0f, c,
         640.0f, 0.5f, (-1.0f));
-    GXSetProjection(lbl_1_bss_47010, GX_ORTHOGRAPHIC);
+    GXSetProjection(gTestProjMtx, GX_ORTHOGRAPHIC);
 
     {
         Mtx m;
@@ -2581,7 +2824,7 @@ void fn_1_20890(void) {
 }
 
 // .text:0x000207D4 size:0xBC
-void fn_1_207D4(void) {
+void texTest_setupVtxFormat(void) {
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
@@ -2595,13 +2838,13 @@ void fn_1_207D4(void) {
 }
 
 // .text:0x00020640 size:0x194
-void fn_1_20640(void *arg0, u32 *entries) {
+void texTest_setupTevStages(TexTestScene *scene, u32 *entries) {
     s32 i;
 
-    GXSetNumTevStages(*((u8 *)arg0 + 0x22));
-    GXSetNumTexGens(*((u8 *)arg0 + 0x22));
+    GXSetNumTevStages(scene->layerCount);
+    GXSetNumTexGens(scene->layerCount);
 
-    for (i = 0; i < *((u8 *)arg0 + 0x22); i++) {
+    for (i = 0; i < scene->layerCount; i++) {
         u32 entry;
 
         GXSetTexCoordGen2(i, GX_TG_MTX2X4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
@@ -2620,54 +2863,53 @@ void fn_1_20640(void *arg0, u32 *entries) {
 
         entry = entries[i];
         {
-            u32 tlutIdx = entry & 0x7fffffff;
+            u32 tlutIdx = entry & ~TEX_TEST_HAS_TLUT;
 
-            GXLoadTexObj(&lbl_1_bss_6EA4[entry], i);
+            GXLoadTexObj(&gTexTestTexObjs[entry], i);
 
-            if (entry & 0x80000000) {
-                GXLoadTlut(&lbl_1_bss_6E44[tlutIdx], i);
+            if (entry & TEX_TEST_HAS_TLUT) {
+                GXLoadTlut(&gTexTestTlutObjs[tlutIdx], i);
             }
         }
     }
 }
 
 // .text:0x0002051C size:0x124
-s32 fn_1_2051C(void *arg0, GXTexObj *arg1, GXTlutObj *arg2, u32 arg3) {
-    u8 *info = (u8 *)arg0;
-    u8 f15 = info[0x15];
-    u8 f16 = info[0x16];
-    s32 useMip = (f15 != f16);
+s32 texTest_initTexObj(TextureBody *tex, GXTexObj *texObj, GXTlutObj *tlutObj, u32 tlutName) {
+    u8 minLOD = tex->minLOD;
+    u8 maxLOD = tex->maxLOD;
+    s32 useMip = (minLOD != maxLOD);
 
-    if (*(u32 *)(info + 0x4) != 0) {
-        GXInitTexObjCI(arg1, *(void **)(info + 0x0), *(u16 *)(info + 0xa), *(u16 *)(info + 0x8),
-            info[0x17], info[0xc], info[0xd], useMip, arg3);
-        GXInitTlutObj(arg2, *(void **)(info + 0x4), info[0x1a], *(u16 *)(info + 0x18));
+    if (tex->tlut != 0) {
+        GXInitTexObjCI(texObj, tex->pixels, tex->width, tex->height,
+            tex->gxFormat, tex->wrapS, tex->wrapT, useMip, tlutName);
+        GXInitTlutObj(tlutObj, tex->tlut, tex->tlutFormat, tex->tlutEntries);
     } else {
-        GXInitTexObj(arg1, *(void **)(info + 0x0), *(u16 *)(info + 0xa), *(u16 *)(info + 0x8),
-            info[0x17], info[0xc], info[0xd], useMip);
+        GXInitTexObj(texObj, tex->pixels, tex->width, tex->height,
+            tex->gxFormat, tex->wrapS, tex->wrapT, useMip);
     }
 
-    GXInitTexObjLOD(arg1, info[0xe], info[0xf], (f32)info[0x15], (f32)info[0x16],
-        *(f32 *)(info + 0x10), 0, 0, 0);
+    GXInitTexObjLOD(texObj, tex->minFilter, tex->magFilter, (f32)tex->minLOD, (f32)tex->maxLOD,
+        tex->lodBias, 0, 0, 0);
 
-    return !!*(u32 *)(info + 0x4);
+    return !!tex->tlut;
 }
 
 // .text:0x0002040C size:0x110
-void fn_1_2040C(void) {
+void texTest_init(void) {
     f32 c = 0.0f;
-    DrawingSceneStruct *item = currentDrawingItem;
+    TexTestScene *item = (TexTestScene *)currentDrawingItem;
 
-    *(u32 *)((u8 *)item + 0x1c) = 0;
-    *((u8 *)item + 0x23) = 0;
-    *((u8 *)item + 0x24) = 0;
-    *((u8 *)item + 0x20) = 0;
-    *((u8 *)item + 0x21) = 0;
-    *((u8 *)item + 0x22) = 1;
+    item->quadCount = 0;
+    item->tileSize = 0;
+    item->_24 = 0;
+    item->mode = TEX_TEST_TILES;
+    item->cursor = 0;
+    item->layerCount = 1;
 
-    C_MTXOrtho(lbl_1_bss_47010, c, 448.0f, c,
+    C_MTXOrtho(gTestProjMtx, c, 448.0f, c,
         640.0f, 0.5f, (-1.0f));
-    GXSetProjection(lbl_1_bss_47010, GX_ORTHOGRAPHIC);
+    GXSetProjection(gTestProjMtx, GX_ORTHOGRAPHIC);
 
     {
         Mtx m;
@@ -2681,16 +2923,16 @@ void fn_1_2040C(void) {
     setGXPerfOverlayEnabled(3);
     setGXPerfCounter(0, 0x20);
     setGXPerfCounter(1, 0);
-    setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
-    currentDrawingItem->func = fn_1_2004C;
+    setMemoryStackLo(g_System.hi);
+    currentDrawingItem->func = texTest_load;
 }
 
 // .text:0x000202A4 size:0x168
-void fn_1_202A4(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
+void texTest_update(void) {
+    TexTestScene *item = (TexTestScene *)currentDrawingItem;
 
     drawGXPerfOverlay();
-    lbl_1_data_10508[*((u8 *)item + 0x20)](item);
+    gTexTestInputFuncs[item->mode](item);
 
     if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         u32 colorWord = 0x11775500;
@@ -2712,90 +2954,81 @@ void fn_1_202A4(void) {
     GXSetNumChans(1);
     GXSetNumTexGens(1);
 
-    lbl_1_data_10510[*((u8 *)item + 0x20)](item);
+    gTexTestDrawFuncs[item->mode](item);
 
     readGXPerfMetrics();
 }
 
 // .text:0x0002004C size:0x258
-typedef struct DbgTexLoadScene {
-    /* 0x00 */ u8 _00[0x14];
-    /* 0x14 */ u8 *texData;
-    /* 0x18 */ u8 *file;
-    /* 0x1C */ u8 _1C[5];
-    /* 0x21 */ u8 state;
-} DbgTexLoadScene;
-
-void fn_1_2004C(void) {
+void texTest_load(void) {
     u32 i;
-    DbgTexLoadScene *item = (DbgTexLoadScene *)currentDrawingItem;
+    TexTestScene *item = (TexTestScene *)currentDrawingItem;
     u32 indices[9] = {5, 6, 7, 8, 9, 0xd, 0x60, 0x61, 0x55};
 
-    switch (item->state) {
+    switch (item->cursor) {
     case 0: {
-        item->file = ARAMTransfer(StadiumFiles_debug_10518, 0, 0, 0);
-        item->state += 1;
+        item->file = ARAMTransfer(TexTestStadiumFiles_debug, 0, 0, 0);
+        item->cursor += 1;
         break;
     }
     case 1: {
-        u8 *hdr;
+        StadiumFile *file;
 
-        if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             break;
         }
 
-        hdr = item->file;
-        item->texData = hdr + *(u32 *)(hdr + 0x14);
-        convertTextureHeader(item->texData);
+        file = item->file;
+        item->textures = (TextureHeader *)((u8 *)file + (u32)file->textures);
+        convertTextureHeader(item->textures);
 
         for (i = 0; i < 8; i++) {
-            lbl_1_bss_6E24[i] = i;
+            gTexTestTextures[i] = i;
 
-            if (fn_1_2051C(item->texData + indices[i] * 0x20 + 4, (GXTexObj *)lbl_1_bss_6EA4 + i,
-                           (GXTlutObj *)lbl_1_bss_6E44 + i, i)) {
-                lbl_1_bss_6E24[i] |= 0x80000000;
+            if (texTest_initTexObj((TextureBody *)&item->textures->records[indices[i]], &gTexTestTexObjs[i],
+                           &gTexTestTlutObjs[i], i)) {
+                gTexTestTextures[i] |= TEX_TEST_HAS_TLUT;
             }
         }
 
-        item->state = 0;
-        currentDrawingItem->func = fn_1_202A4;
+        item->cursor = 0;
+        currentDrawingItem->func = texTest_update;
         break;
     }
     }
 }
 
 // .text:0x0001FD78 size:0x2D4
-void fn_1_1FD78(void *arg0) {
-    u8 *item = arg0;
+void texTest_editTiles(TexTestScene *item) {
     u32 step = (g_PadInput[0].hold & INPUT_TRIGGER_R) ? 0x64 : 1;
     s32 i;
 
-    for (i = 0; i < 6; i++) {
-        u8 sel = *(item + 0x21);
+    for (i = 0; i < TEX_TILES_ROW_COUNT; i++) {
+        u8 sel = item->cursor;
 
         switch (i) {
-        case 0:
+        case TEX_TILES_ROW_MODE:
             if (i == sel) {
-                u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
+                u16 btn = g_PadInput[0].rep;
 
                 if (btn & INPUT_BUTTON_LEFT) {
-                    if (*(item + 0x20) == 0) {
-                        *(item + 0x20) = 2;
+                    if (item->mode == 0) {
+                        item->mode = TEX_TEST_MODE_COUNT;
                     }
-                    *(item + 0x20) -= 1;
+                    item->mode -= 1;
                 } else if (btn & INPUT_BUTTON_RIGHT) {
-                    *(item + 0x20) += 1;
-                    if (*(item + 0x20) == 2) {
-                        *(item + 0x20) = 0;
+                    item->mode += 1;
+                    if (item->mode == TEX_TEST_MODE_COUNT) {
+                        item->mode = 0;
                     }
                 }
             }
             break;
-        case 1: {
+        case TEX_TILES_ROW_PERF_COUNTER_0: {
             s32 delta = getGXPerfCounter(0);
 
-            if (i == *(item + 0x21)) {
-                u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
+            if (i == item->cursor) {
+                u16 btn = g_PadInput[0].rep;
 
                 if (btn & INPUT_BUTTON_LEFT) {
                     delta -= 1;
@@ -2806,11 +3039,11 @@ void fn_1_1FD78(void *arg0) {
             }
             break;
         }
-        case 2: {
+        case TEX_TILES_ROW_PERF_COUNTER_1: {
             s32 delta = getGXPerfCounter(1);
 
-            if (i == *(item + 0x21)) {
-                u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
+            if (i == item->cursor) {
+                u16 btn = g_PadInput[0].rep;
 
                 if (btn & INPUT_BUTTON_LEFT) {
                     delta -= 1;
@@ -2821,46 +3054,46 @@ void fn_1_1FD78(void *arg0) {
             }
             break;
         }
-        case 3:
+        case TEX_TILES_ROW_QUAD_COUNT:
             if (i == sel) {
-                u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
+                u16 btn = g_PadInput[0].rep;
 
                 if (btn & INPUT_BUTTON_LEFT) {
-                    if (*(u32 *)(item + 0x1c) <= step) {
-                        *(u32 *)(item + 0x1c) = 0;
+                    if (item->quadCount <= step) {
+                        item->quadCount = 0;
                     } else {
-                        *(u32 *)(item + 0x1c) -= step;
+                        item->quadCount -= step;
                     }
                 } else if (btn & INPUT_BUTTON_RIGHT) {
-                    *(u32 *)(item + 0x1c) += step;
-                    if (*(u32 *)(item + 0x1c) > 0x1000) {
-                        *(u32 *)(item + 0x1c) = 0x1000;
+                    item->quadCount += step;
+                    if (item->quadCount > 0x1000) {
+                        item->quadCount = 0x1000;
                     }
                 }
             }
             break;
-        case 4:
+        case TEX_TILES_ROW_TILE_SIZE:
             if (i == sel) {
-                u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
+                u16 btn = g_PadInput[0].rep;
 
                 if (btn & INPUT_BUTTON_LEFT) {
-                    *(item + 0x23) -= 1;
+                    item->tileSize -= 1;
                 } else if (btn & INPUT_BUTTON_RIGHT) {
-                    *(item + 0x23) += 1;
+                    item->tileSize += 1;
                 }
             }
             break;
-        case 5:
+        case TEX_TILES_ROW_LAYER_COUNT:
             if (i == sel) {
-                u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
+                u16 btn = g_PadInput[0].rep;
 
                 if (btn & INPUT_BUTTON_LEFT) {
-                    if (*(item + 0x22) > 1) {
-                        *(item + 0x22) -= 1;
+                    if (item->layerCount > 1) {
+                        item->layerCount -= 1;
                     }
                 } else if (btn & INPUT_BUTTON_RIGHT) {
-                    if (*(item + 0x22) < 4) {
-                        *(item + 0x22) += 1;
+                    if (item->layerCount < TEX_TEST_MAX_LAYERS) {
+                        item->layerCount += 1;
                     }
                 }
             }
@@ -2869,42 +3102,41 @@ void fn_1_1FD78(void *arg0) {
     }
 
     {
-        u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
+        u16 btn = g_PadInput[0].rep;
 
         if (btn & INPUT_BUTTON_UP) {
-            if (*(item + 0x21) == 0) {
-                *(item + 0x21) = 6;
+            if (item->cursor == 0) {
+                item->cursor = TEX_TILES_ROW_COUNT;
             }
-            *(item + 0x21) -= 1;
+            item->cursor -= 1;
         } else if (btn & INPUT_BUTTON_DOWN) {
-            *(item + 0x21) += 1;
-            if (*(item + 0x21) == 6) {
-                *(item + 0x21) = 0;
+            item->cursor += 1;
+            if (item->cursor == TEX_TILES_ROW_COUNT) {
+                item->cursor = 0;
             }
         }
     }
 }
 
 // .text:0x0001F900 size:0x478
-void fn_1_1F900(void *arg0) {
-    u8 *item = arg0;
+void texTest_drawTiles(TexTestScene *item) {
     s32 n;
 
-    for (n = 0; n < *(u32 *)(item + 0x1c); n++) {
+    for (n = 0; n < item->quadCount; n++) {
         s32 cell = (n % 480) % 48;
         s32 xIdx = cell % 8;
         s32 yIdx = cell / 8;
-        u32 entries[4];
+        u32 entries[TEX_TEST_MAX_LAYERS];
         s32 i;
 
-        for (i = 0; i < *(item + 0x22); i++) {
-            entries[i] = lbl_1_bss_6E24[(xIdx + yIdx) % 8];
+        for (i = 0; i < item->layerCount; i++) {
+            entries[i] = gTexTestTextures[(xIdx + yIdx) % 8];
         }
 
-        GXSetNumTevStages(*(item + 0x22));
-        GXSetNumTexGens(*(item + 0x22));
+        GXSetNumTevStages(item->layerCount);
+        GXSetNumTexGens(item->layerCount);
 
-        for (i = 0; i < *(item + 0x22); i++) {
+        for (i = 0; i < item->layerCount; i++) {
             u32 idx;
 
             GXSetTexCoordGen2(i, GX_TG_MTX2X4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
@@ -2921,31 +3153,31 @@ void fn_1_1F900(void *arg0) {
                 GXSetTevAlphaOp(i, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             }
 
-            idx = entries[i] & 0x7fffffff;
-            GXLoadTexObj((GXTexObj *)((lbl_1_bss_6EA4)) + idx, i);
-            if ((entries[i] & 0x80000000) != 0) {
-                GXLoadTlut((GXTlutObj *)((lbl_1_bss_6E44)) + idx, i);
+            idx = entries[i] & ~TEX_TEST_HAS_TLUT;
+            GXLoadTexObj(&gTexTestTexObjs[idx], i);
+            if ((entries[i] & TEX_TEST_HAS_TLUT) != 0) {
+                GXLoadTlut(&gTexTestTlutObjs[idx], i);
             }
         }
 
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
         {
-            GXPosition3f32((f32)(xIdx * *(item + 0x23)), (f32)(yIdx * *(item + 0x23)), 0.0f);
+            GXPosition3f32((f32)(xIdx * item->tileSize), (f32)(yIdx * item->tileSize), 0.0f);
             GX_WRITE_U32(-128);
             GX_WRITE_U16(0);
             GX_WRITE_U16(0);
 
-            GXPosition3f32((f32)(xIdx * *(item + 0x23)), (f32)(yIdx * *(item + 0x23) + *(item + 0x23)), 0.0f);
+            GXPosition3f32((f32)(xIdx * item->tileSize), (f32)(yIdx * item->tileSize + item->tileSize), 0.0f);
             GX_WRITE_U32(-128);
             GX_WRITE_U16(0);
             GX_WRITE_U16(0x100);
 
-            GXPosition3f32((f32)(xIdx * *(item + 0x23) + *(item + 0x23)), (f32)(yIdx * *(item + 0x23) + *(item + 0x23)), 0.0f);
+            GXPosition3f32((f32)(xIdx * item->tileSize + item->tileSize), (f32)(yIdx * item->tileSize + item->tileSize), 0.0f);
             GX_WRITE_U32(-128);
             GX_WRITE_U16(0x100);
             GX_WRITE_U16(0x100);
 
-            GXPosition3f32((f32)(xIdx * *(item + 0x23) + *(item + 0x23)), (f32)(yIdx * *(item + 0x23)), 0.0f);
+            GXPosition3f32((f32)(xIdx * item->tileSize + item->tileSize), (f32)(yIdx * item->tileSize), 0.0f);
             GX_WRITE_U32(-128);
             GX_WRITE_U16(0x100);
             GX_WRITE_U16(0);
@@ -2953,15 +3185,15 @@ void fn_1_1F900(void *arg0) {
     }
 }
 
-// fn_1_20640's body, except entries[i] is re-read for the 0x80000000 test: the copy
-// inlined into fn_1_1F618 differs from the standalone function in that one load.
-static inline void setupTevStages(void *arg0, u32 *entries) {
+// texTest_setupTevStages's body, except entries[i] is re-read for the palette test: the copy
+// inlined into texTest_drawFullScreen differs from the standalone function in that one load.
+static inline void setupTevStages(TexTestScene *scene, u32 *entries) {
     s32 i;
 
-    GXSetNumTevStages(*((u8 *)arg0 + 0x22));
-    GXSetNumTexGens(*((u8 *)arg0 + 0x22));
+    GXSetNumTevStages(scene->layerCount);
+    GXSetNumTexGens(scene->layerCount);
 
-    for (i = 0; i < *((u8 *)arg0 + 0x22); i++) {
+    for (i = 0; i < scene->layerCount; i++) {
         u32 entry;
 
         GXSetTexCoordGen2(i, GX_TG_MTX2X4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
@@ -2980,21 +3212,20 @@ static inline void setupTevStages(void *arg0, u32 *entries) {
 
         entry = entries[i];
         {
-            u32 tlutIdx = entry & 0x7fffffff;
+            u32 tlutIdx = entry & ~TEX_TEST_HAS_TLUT;
 
-            GXLoadTexObj(&lbl_1_bss_6EA4[entry], i);
+            GXLoadTexObj(&gTexTestTexObjs[entry], i);
 
-            if (entries[i] & 0x80000000) {
-                GXLoadTlut(&lbl_1_bss_6E44[tlutIdx], i);
+            if (entries[i] & TEX_TEST_HAS_TLUT) {
+                GXLoadTlut(&gTexTestTlutObjs[tlutIdx], i);
             }
         }
     }
 }
 
 // .text:0x0001F618 size:0x2E8
-void fn_1_1F618(void *arg0) {
-    u8 *item = arg0;
-    s32 outerCount = *(s32 *)(item + 0x1c);
+void texTest_drawFullScreen(TexTestScene *item) {
+    s32 outerCount = item->quadCount;
 
     while (outerCount-- != 0) {
         u32 entries[1];
@@ -3024,36 +3255,35 @@ void fn_1_1F618(void *arg0) {
 }
 
 // .text:0x0001F418 size:0x200
-void fn_1_1F418(void *arg0) {
-    u8 *item = arg0;
+void texTest_editFullScreen(TexTestScene *item) {
     s32 i;
 
-    for (i = 0; i < 4; i++) {
-        u8 sel = *(item + 0x21);
+    for (i = 0; i < TEX_FULL_ROW_COUNT; i++) {
+        u8 sel = item->cursor;
 
         switch (i) {
-        case 0:
+        case TEX_FULL_ROW_MODE:
             if (i == sel) {
-                u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
+                u16 btn = g_PadInput[0].rep;
 
                 if (btn & INPUT_BUTTON_LEFT) {
-                    if (*(item + 0x20) == 0) {
-                        *(item + 0x20) = 2;
+                    if (item->mode == 0) {
+                        item->mode = TEX_TEST_MODE_COUNT;
                     }
-                    *(item + 0x20) -= 1;
+                    item->mode -= 1;
                 } else if (btn & INPUT_BUTTON_RIGHT) {
-                    *(item + 0x20) += 1;
-                    if (*(item + 0x20) == 2) {
-                        *(item + 0x20) = 0;
+                    item->mode += 1;
+                    if (item->mode == TEX_TEST_MODE_COUNT) {
+                        item->mode = 0;
                     }
                 }
             }
             break;
-        case 1: {
+        case TEX_FULL_ROW_PERF_COUNTER_0: {
             s32 delta = getGXPerfCounter(0);
 
-            if (i == *(item + 0x21)) {
-                u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
+            if (i == item->cursor) {
+                u16 btn = g_PadInput[0].rep;
 
                 if (btn & INPUT_BUTTON_LEFT) {
                     delta -= 1;
@@ -3064,11 +3294,11 @@ void fn_1_1F418(void *arg0) {
             }
             break;
         }
-        case 2: {
+        case TEX_FULL_ROW_PERF_COUNTER_1: {
             s32 delta = getGXPerfCounter(1);
 
-            if (i == *(item + 0x21)) {
-                u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
+            if (i == item->cursor) {
+                u16 btn = g_PadInput[0].rep;
 
                 if (btn & INPUT_BUTTON_LEFT) {
                     delta -= 1;
@@ -3079,16 +3309,16 @@ void fn_1_1F418(void *arg0) {
             }
             break;
         }
-        case 3:
+        case TEX_FULL_ROW_QUAD_COUNT:
             if (i == sel) {
-                u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
+                u16 btn = g_PadInput[0].rep;
 
                 if (btn & INPUT_BUTTON_LEFT) {
-                    if (*(u32 *)(item + 0x1c) != 0) {
-                        *(u32 *)(item + 0x1c) -= 1;
+                    if (item->quadCount != 0) {
+                        item->quadCount -= 1;
                     }
                 } else if (btn & INPUT_BUTTON_RIGHT) {
-                    *(u32 *)(item + 0x1c) += 1;
+                    item->quadCount += 1;
                 }
             }
             break;
@@ -3096,17 +3326,17 @@ void fn_1_1F418(void *arg0) {
     }
 
     {
-        u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
+        u16 btn = g_PadInput[0].rep;
 
         if (btn & INPUT_BUTTON_UP) {
-            if (*(item + 0x21) == 0) {
-                *(item + 0x21) = 4;
+            if (item->cursor == 0) {
+                item->cursor = TEX_FULL_ROW_COUNT;
             }
-            *(item + 0x21) -= 1;
+            item->cursor -= 1;
         } else if (btn & INPUT_BUTTON_DOWN) {
-            *(item + 0x21) += 1;
-            if (*(item + 0x21) == 4) {
-                *(item + 0x21) = 0;
+            item->cursor += 1;
+            if (item->cursor == TEX_FULL_ROW_COUNT) {
+                item->cursor = 0;
             }
         }
     }
@@ -3115,235 +3345,234 @@ void fn_1_1F418(void *arg0) {
 // .text:0x0001F2D8 size:0x140
 void testMenu_initBodySim(void) {
 
-    dbgCam_init((lbl_1_bss_6D48));
+    dbgCam_init(&gBodySimCamera);
 
     currentDrawingItem->func = testMenu_updateBodySim;
-    *(u32 *)((u8 *)currentDrawingItem + 0x2c) = 0;
-    *(u32 *)((u8 *)currentDrawingItem + 0x28) = 0;
-    currentDrawingItem->unk_14 = 2.0f;
-    *(f32 *)((u8 *)currentDrawingItem + 0x18) = 0.2f;
-    *(f32 *)((u8 *)currentDrawingItem + 0x1c) = 0.2f;
-    *(f32 *)((u8 *)currentDrawingItem + 0x20) = 1.0f;
-    *(f32 *)((u8 *)currentDrawingItem + 0x24) = 1.0f;
+    BODY_SIM_SCENE->flags = 0;
+    BODY_SIM_SCENE->mode = 0;
+    BODY_SIM_SCENE->length = 2.0f;
+    BODY_SIM_SCENE->center = 0.2f;
+    BODY_SIM_SCENE->radius = 0.2f;
+    BODY_SIM_SCENE->mass = 1.0f;
+    BODY_SIM_SCENE->drag = 1.0f;
 
     {
-        DrawingSceneStruct *cur;
+        BodySimScene *cur;
 
-        rodInitY(lbl_1_bss_6BF4, currentDrawingItem->unk_14, *(f32 *)((u8 *)currentDrawingItem + 0x18),
-            *(f32 *)((u8 *)currentDrawingItem + 0x1c), *(f32 *)((u8 *)currentDrawingItem + 0x20));
-        cur = currentDrawingItem;
-        *(f32 *)(lbl_1_bss_6BF4 + 0x50) = -*(f32 *)((u8 *)cur + 0x24);
-        *(f32 *)(lbl_1_bss_6BF4 + 0xec) += 2.0f;
-        *(u32 *)((u8 *)cur + 0x2c) &= ~0x2;
-        *(u32 *)((u8 *)currentDrawingItem + 0x2c) |= 0x2;
+        rodInitY(&gBodySimRod, BODY_SIM_SCENE->length, BODY_SIM_SCENE->center,
+            BODY_SIM_SCENE->radius, BODY_SIM_SCENE->mass);
+        cur = BODY_SIM_SCENE;
+        gBodySimRod.drag = -cur->drag;
+        gBodySimRod.pos.y += 2.0f;
+        cur->flags &= ~BODY_SIM_DRAW_ROD;
+        BODY_SIM_SCENE->flags |= BODY_SIM_DRAW_ROD;
     }
     currentDrawingItem->state = 0;
 
-    lbl_1_bss_6BE4[0] = 0.0f;
-    lbl_1_bss_6BE4[1] = 0.0f;
-    lbl_1_bss_6BE4[2] = 0.0f;
-    lbl_1_bss_6BE4[3] = 0.0f;
+    gBodySimForce.point = 0.0f;
+    gBodySimForce.force.x = 0.0f;
+    gBodySimForce.force.y = 0.0f;
+    gBodySimForce.force.z = 0.0f;
 }
 
 // .text:0x0001F23C size:0x9C
-void fn_1_1F23C(u8 *arg0) {
-    DrawingSceneStruct *item = currentDrawingItem;
+void bodySim_reset(RigidBody *rod) {
+    BodySimScene *item = BODY_SIM_SCENE;
 
-    rodInitY(lbl_1_bss_6BF4, item->unk_14, *(f32 *)((u8 *)item + 0x18), *(f32 *)((u8 *)item + 0x1c),
-        *(f32 *)((u8 *)item + 0x20));
+    rodInitY(&gBodySimRod, item->length, item->center, item->radius,
+        item->mass);
 
-    *(f32 *)(arg0 + 0x50) = -*(f32 *)((u8 *)currentDrawingItem + 0x24);
-    *(f32 *)(arg0 + 0xec) += 2.0f;
-    *(u32 *)((u8 *)currentDrawingItem + 0x2c) &= ~0x2;
-    *(u32 *)((u8 *)currentDrawingItem + 0x2c) |= 0x2;
+    rod->drag = -BODY_SIM_SCENE->drag;
+    rod->pos.y += 2.0f;
+    BODY_SIM_SCENE->flags &= ~BODY_SIM_DRAW_ROD;
+    BODY_SIM_SCENE->flags |= BODY_SIM_DRAW_ROD;
 }
 
 // .text:0x0001F05C size:0x1E0
 void testMenu_updateBodySim(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
+    BodySimScene *item = BODY_SIM_SCENE;
 
-    if (*(u32 *)((u8 *)item + 0x2c) & 1) {
-        s16 newState = fn_1_1E90C(item->state, g_PadInput[0].hold, g_PadInput[0].trg,
-                                   *(u16 *)((u8 *)&g_PadInput + 4));
+    if (item->flags & BODY_SIM_MENU) {
+        s16 newState = bodySim_handleMenu(item->state, g_PadInput[0].hold, g_PadInput[0].trg,
+                                   g_PadInput[0].rep);
 
         currentDrawingItem->state = newState;
     } else {
-        dbgCam_control((lbl_1_bss_6D48), g_PadInput[0].hold, g_PadInput[0].trg,
-                    *(u16 *)((u8 *)&g_PadInput + 4), (u8 *)&g_PadInput + 0x10);
+        dbgCam_control(&gBodySimCamera, g_PadInput[0].hold, g_PadInput[0].trg,
+                    g_PadInput[0].rep, (DbgCamInput *)&g_PadInput[0].stickX);
     }
 
     if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        item = currentDrawingItem;
+        item = BODY_SIM_SCENE;
 
-        if (*(u32 *)((u8 *)item + 0x2c) & 1) {
+        if (item->flags & BODY_SIM_MENU) {
             item->func = testMenu_init;
         } else {
-            *(u32 *)((u8 *)item + 0x2c) ^= 1;
+            item->flags ^= BODY_SIM_MENU;
         }
     } else if (g_PadInput[0].trg & INPUT_BUTTON_START) {
-        item = currentDrawingItem;
-        *(u32 *)((u8 *)item + 0x2c) ^= 1;
+        item = BODY_SIM_SCENE;
+        item->flags ^= BODY_SIM_MENU;
     }
 
-    dbgCam_updateMatrices((lbl_1_bss_6D48));
-    item = currentDrawingItem;
+    dbgCam_updateMatrices(&gBodySimCamera);
+    item = BODY_SIM_SCENE;
 
-    switch (*(s32 *)((u8 *)item + 0x28)) {
+    switch (item->mode) {
     case 0:
-        if (*(u32 *)((u8 *)item + 0x2c) & 4) {
-            *(u32 *)((u8 *)item + 0x2c) ^= 4;
+        if (item->flags & BODY_SIM_APPLY_FORCE) {
+            item->flags ^= BODY_SIM_APPLY_FORCE;
 
             {
-                f32 vec[3];
+                Vec force;
 
-                vec[0] = lbl_1_bss_6BE4[1];
-                vec[1] = lbl_1_bss_6BE4[2];
-                vec[2] = lbl_1_bss_6BE4[3];
-                rodApplyForce(lbl_1_bss_6BF4, vec, lbl_1_bss_6BE4[0]);
+                force.x = gBodySimForce.force.x;
+                force.y = gBodySimForce.force.y;
+                force.z = gBodySimForce.force.z;
+                rodApplyForce(&gBodySimRod, &force, gBodySimForce.point);
             }
         }
 
-        rodStepBounce(lbl_1_bss_6BF4);
+        rodStepBounce(&gBodySimRod);
         break;
     }
 
-    item = currentDrawingItem;
+    item = BODY_SIM_SCENE;
 
-    if (*(u32 *)((u8 *)item + 0x2c) & 1) {
-        void (*fn)(s16) = lbl_1_data_1066C[*(u32 *)((u8 *)item + 0x28)];
+    if (item->flags & BODY_SIM_MENU) {
+        void (*fn)(s16) = gBodySimDrawFuncs[item->mode];
 
-        fn((s16)(item->state - 8));
+        fn((s16)(item->state - BODY_SIM_ROW_COUNT));
     }
 
-    dbgCam_load((lbl_1_bss_6D48), 0);
+    dbgCam_load(&gBodySimCamera, 0);
     debugDrawGrid(0x14, 0x14, 1.0f);
-    item = currentDrawingItem;
+    item = BODY_SIM_SCENE;
 
-    if (*(u32 *)((u8 *)item + 0x2c) & 2) {
-        fn_1_1E5D0((lbl_1_bss_6BF4));
+    if (item->flags & BODY_SIM_DRAW_ROD) {
+        bodySim_drawRod(&gBodySimRod);
     }
 }
 
 // .text:0x0001EFF4 size:0x68
-void fn_1_1EFF4(void) {
-    dbgCam_load(lbl_1_bss_6D48, 0);
+void bodySim_draw(void) {
+    dbgCam_load(&gBodySimCamera, 0);
     debugDrawGrid(0x14, 0x14, 1.0f);
 
-    if (*(u32 *)((u8 *)currentDrawingItem + 0x2c) & 0x2) {
-        fn_1_1E5D0(lbl_1_bss_6BF4);
+    if (BODY_SIM_SCENE->flags & BODY_SIM_DRAW_ROD) {
+        bodySim_drawRod(&gBodySimRod);
     }
 }
 
 // .text:0x0001E90C size:0x6E8
-#pragma dont_inline on
-s16 fn_1_1E90C(s16 arg0, u16 arg1, u16 arg2, u16 arg3) {
-    DrawingSceneStruct *item = currentDrawingItem;
-    f32 v14 = item->unk_14;
-    f32 v18 = *(f32 *)((u8 *)item + 0x18);
-    f32 v1c = *(f32 *)((u8 *)item + 0x1c);
-    f32 v20 = *(f32 *)((u8 *)item + 0x20);
-    f32 v24 = *(f32 *)((u8 *)item + 0x24);
-    s16 ret = lbl_1_data_10668[*(s32 *)((u8 *)item + 0x28)]((s16)(arg0 - 8)) + 8;
+s16 bodySim_handleMenu(s16 row, u16 hold, u16 trg, u16 rep) {
+    BodySimScene *item = BODY_SIM_SCENE;
+    f32 length = item->length;
+    f32 center = item->center;
+    f32 radius = item->radius;
+    f32 mass = item->mass;
+    f32 drag = item->drag;
+    s16 newRow = gBodySimEditFuncs[item->mode]((s16)(row - BODY_SIM_ROW_COUNT)) + BODY_SIM_ROW_COUNT;
 
-    if (arg0 != ret) {
-        s32 m = lbl_1_data_10670[*(s32 *)((u8 *)currentDrawingItem + 0x28)] + 8;
-        arg0 = (ret + m) % m;
-    } else if (arg2 & INPUT_BUTTON_A) {
-        switch (arg0) {
-        case 0:
+    if (row != newRow) {
+        s32 rowCount = gBodySimParamCounts[BODY_SIM_SCENE->mode] + BODY_SIM_ROW_COUNT;
+        row = (newRow + rowCount) % rowCount;
+    } else if (trg & INPUT_BUTTON_A) {
+        switch (row) {
+        case BODY_SIM_ROW_MODE:
             break;
-        case 1: {
-            DrawingSceneStruct *cur;
+        case BODY_SIM_ROW_RESET: {
+            BodySimScene *cur;
 
-            rodInitY(lbl_1_bss_6BF4, currentDrawingItem->unk_14, *(f32 *)((u8 *)currentDrawingItem + 0x18),
-                *(f32 *)((u8 *)currentDrawingItem + 0x1c), *(f32 *)((u8 *)currentDrawingItem + 0x20));
-            cur = currentDrawingItem;
+            rodInitY(&gBodySimRod, BODY_SIM_SCENE->length, BODY_SIM_SCENE->center,
+                BODY_SIM_SCENE->radius, BODY_SIM_SCENE->mass);
+            cur = BODY_SIM_SCENE;
             {
-                f32 z = -*(f32 *)((u8 *)cur + 0x24);
+                f32 z = -cur->drag;
 
-                *(f32 *)(lbl_1_bss_6BF4 + 0xec) += 2.0f;
-                *(f32 *)(lbl_1_bss_6BF4 + 0x50) = z;
+                gBodySimRod.pos.y += 2.0f;
+                gBodySimRod.drag = z;
             }
-            *(u32 *)((u8 *)cur + 0x2c) &= ~0x2;
-            *(u32 *)((u8 *)currentDrawingItem + 0x2c) |= 0x2;
+            cur->flags &= ~BODY_SIM_DRAW_ROD;
+            BODY_SIM_SCENE->flags |= BODY_SIM_DRAW_ROD;
             break;
         }
-        case 2:
-            *(u32 *)((u8 *)currentDrawingItem + 0x2c) ^= 4;
+        case BODY_SIM_ROW_APPLY:
+            BODY_SIM_SCENE->flags ^= BODY_SIM_APPLY_FORCE;
             break;
-        case 3:
-            break;
-        }
-    } else if (arg3 & INPUT_BUTTON_LEFT) {
-        switch (arg0) {
-        case 0:
-            *(s32 *)((u8 *)currentDrawingItem + 0x28) = (*(s32 *)((u8 *)currentDrawingItem + 0x28) + 7) % 8;
-            break;
-        case 3:
-            v14 = fn_1_1DD48(arg1, TRUE, v14, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
-            break;
-        case 4:
-            v18 = fn_1_1DD48(arg1, TRUE, v18, 0.0001f, 0.01f, 0.1f, 0.0f, 1.0f);
-            break;
-        case 5:
-            v1c = fn_1_1DD48(arg1, TRUE, v1c, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
-            break;
-        case 7:
-            v24 = fn_1_1DD48(arg1, TRUE, v24, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
+        case BODY_SIM_ROW_LENGTH:
             break;
         }
-    } else if (arg3 & INPUT_BUTTON_RIGHT) {
-        switch (arg0) {
-        case 0:
-            *(s32 *)((u8 *)currentDrawingItem + 0x28) = (*(s32 *)((u8 *)currentDrawingItem + 0x28) + 1) % 8;
+    } else if (rep & INPUT_BUTTON_LEFT) {
+        switch (row) {
+        case BODY_SIM_ROW_MODE:
+            // BUG: gBodySimEditFuncs, gBodySimDrawFuncs and gBodySimParamCounts have one entry, not 8
+            BODY_SIM_SCENE->mode = (BODY_SIM_SCENE->mode + 7) % 8;
             break;
-        case 3:
-            v14 = fn_1_1DD48(arg1, FALSE, v14, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
+        case BODY_SIM_ROW_LENGTH:
+            length = stepClampedValue(hold, TRUE, length, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
             break;
-        case 4:
-            v18 = fn_1_1DD48(arg1, FALSE, v18, 0.0001f, 0.01f, 0.1f, 0.0f, 1.0f);
+        case BODY_SIM_ROW_CENTER:
+            center = stepClampedValue(hold, TRUE, center, 0.0001f, 0.01f, 0.1f, 0.0f, 1.0f);
             break;
-        case 5:
-            v1c = fn_1_1DD48(arg1, FALSE, v1c, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
+        case BODY_SIM_ROW_RADIUS:
+            radius = stepClampedValue(hold, TRUE, radius, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
             break;
-        case 6:
-            v20 = fn_1_1DD48(arg1, FALSE, v20, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
-            break;
-        case 7:
-            v24 = fn_1_1DD48(arg1, FALSE, v24, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
+        case BODY_SIM_ROW_DRAG:
+            drag = stepClampedValue(hold, TRUE, drag, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
             break;
         }
-    } else if (arg3 & INPUT_BUTTON_UP) {
-        if (arg0 < 8) {
-            s32 n = lbl_1_data_10670[*(s32 *)((u8 *)currentDrawingItem + 0x28)];
+    } else if (rep & INPUT_BUTTON_RIGHT) {
+        switch (row) {
+        case BODY_SIM_ROW_MODE:
+            BODY_SIM_SCENE->mode = (BODY_SIM_SCENE->mode + 1) % 8;
+            break;
+        case BODY_SIM_ROW_LENGTH:
+            length = stepClampedValue(hold, FALSE, length, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
+            break;
+        case BODY_SIM_ROW_CENTER:
+            center = stepClampedValue(hold, FALSE, center, 0.0001f, 0.01f, 0.1f, 0.0f, 1.0f);
+            break;
+        case BODY_SIM_ROW_RADIUS:
+            radius = stepClampedValue(hold, FALSE, radius, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
+            break;
+        case BODY_SIM_ROW_MASS:
+            mass = stepClampedValue(hold, FALSE, mass, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
+            break;
+        case BODY_SIM_ROW_DRAG:
+            drag = stepClampedValue(hold, FALSE, drag, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
+            break;
+        }
+    } else if (rep & INPUT_BUTTON_UP) {
+        if (row < BODY_SIM_ROW_COUNT) {
+            s32 paramCount = gBodySimParamCounts[BODY_SIM_SCENE->mode];
 
-            arg0 = (n + 7 + arg0) % (n + 8);
+            row = (paramCount + BODY_SIM_ROW_COUNT - 1 + row) % (paramCount + BODY_SIM_ROW_COUNT);
         }
-    } else if (arg3 & INPUT_BUTTON_DOWN) {
-        if (arg0 < 8) {
-            s32 m = lbl_1_data_10670[*(s32 *)((u8 *)currentDrawingItem + 0x28)] + 8;
+    } else if (rep & INPUT_BUTTON_DOWN) {
+        if (row < BODY_SIM_ROW_COUNT) {
+            s32 rowCount = gBodySimParamCounts[BODY_SIM_SCENE->mode] + BODY_SIM_ROW_COUNT;
 
-            arg0 = (arg0 + 1) % m;
+            row = (row + 1) % rowCount;
         }
     }
 
-    currentDrawingItem->unk_14 = v14;
-    *(f32 *)((u8 *)currentDrawingItem + 0x18) = v18;
-    *(f32 *)((u8 *)currentDrawingItem + 0x1c) = v1c;
-    *(f32 *)((u8 *)currentDrawingItem + 0x20) = v20;
-    *(f32 *)((u8 *)currentDrawingItem + 0x24) = v24;
+    BODY_SIM_SCENE->length = length;
+    BODY_SIM_SCENE->center = center;
+    BODY_SIM_SCENE->radius = radius;
+    BODY_SIM_SCENE->mass = mass;
+    BODY_SIM_SCENE->drag = drag;
 
-    return arg0;
+    return row;
 }
-#pragma dont_inline reset
 
 // .text:0x0001E8C0 size:0x4C
-void fn_1_1E8C0(s32 arg0) {
-    lbl_1_data_1066C[*(s32 *)((u8 *)currentDrawingItem + 0x28)]((s16)(arg0 - 8));
+void bodySim_drawModeParams(s32 row) {
+    gBodySimDrawFuncs[BODY_SIM_SCENE->mode]((s16)(row - BODY_SIM_ROW_COUNT));
 }
 
 // .text:0x0001E5D0 size:0x2F0
-void fn_1_1E5D0(u8 *base) {
+void bodySim_drawRod(RigidBody *rod) {
     Vec v2;
     Vec v1;
     Vec *pv2;
@@ -3351,8 +3580,8 @@ void fn_1_1E5D0(u8 *base) {
     debugSetupVtxFormat(GX_PASSCLR, 0, FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
 
-    PSMTXMultVec((f32(*)[4])(base + 0x58), (Vec *)(base + 0xc), &v1);
-    PSMTXMultVec((f32(*)[4])(base + 0x58), (Vec *)base, pv2 = &v2);
+    PSMTXMultVec(rod->mtx, &rod->endB, &v1);
+    PSMTXMultVec(rod->mtx, &rod->endA, pv2 = &v2);
 
     GXBegin(GX_LINES, GX_VTXFMT0, 2);
     GX_WRITE_F32(v1.x);
@@ -3371,8 +3600,8 @@ void fn_1_1E5D0(u8 *base) {
     GX_WRITE_U8(0xff);
 
     GXBegin(GX_LINES, GX_VTXFMT0, 4);
-    PSVECScale((Vec *)(base + 0xe8), 1.0f, &v1);
-    PSVECAdd(&v1, (Vec *)(base + 0xf4), pv2);
+    PSVECScale(&rod->pos, 1.0f, &v1);
+    PSVECAdd(&v1, (Vec *)&rod->quat, pv2);
     GX_WRITE_F32(v1.x);
     GX_WRITE_F32(v1.y);
     GX_WRITE_F32(v1.z);
@@ -3388,7 +3617,7 @@ void fn_1_1E5D0(u8 *base) {
     GX_WRITE_U8(0);
     GX_WRITE_U8(0xff);
 
-    PSVECScale((Vec *)(base + 0x140), 1.0f, pv2);
+    PSVECScale(&rod->localSpin, 1.0f, pv2);
     PSVECAdd(&v1, pv2, pv2);
 
     GX_WRITE_F32(v1.x);
@@ -3406,14 +3635,14 @@ void fn_1_1E5D0(u8 *base) {
     GX_WRITE_U8(0xff);
     GX_WRITE_U8(0xff);
 
-    if (*(s32 *)((u8 *)currentDrawingItem + 0x28) == 0) {
-        PSVECSubtract((Vec *)base, (Vec *)(base + 0xc), &v1);
-        PSVECScale(&v1, lbl_1_bss_6BE4[0], &v1);
-        PSVECAdd((Vec *)(base + 0xc), &v1, &v1);
-        PSMTXMultVec((f32(*)[4])(base + 0x58), &v1, &v1);
-        v2.x = lbl_1_bss_6BE4[1];
-        v2.y = lbl_1_bss_6BE4[2];
-        v2.z = lbl_1_bss_6BE4[3];
+    if (BODY_SIM_SCENE->mode == 0) {
+        PSVECSubtract(&rod->endA, &rod->endB, &v1);
+        PSVECScale(&v1, gBodySimForce.point, &v1);
+        PSVECAdd(&rod->endB, &v1, &v1);
+        PSMTXMultVec(rod->mtx, &v1, &v1);
+        v2.x = gBodySimForce.force.x;
+        v2.y = gBodySimForce.force.y;
+        v2.z = gBodySimForce.force.z;
         PSVECAdd(&v1, pv2, pv2);
 
         GXBegin(GX_LINES, GX_VTXFMT0, 2);
@@ -3434,71 +3663,71 @@ void fn_1_1E5D0(u8 *base) {
     }
 }
 
-static inline void stepValue(f32 *p, u16 flags, BOOL neg, f32 lo, f32 hi) {
+static inline void stepValue(f32 *p, u16 hold, BOOL negative, f32 min, f32 max) {
     f32 offset = 0.01f;
     f32 value = *p;
 
-    if (flags & INPUT_TRIGGER_L) {
+    if (hold & INPUT_TRIGGER_L) {
         offset = 0.0001f;
-    } else if (flags & INPUT_TRIGGER_R) {
+    } else if (hold & INPUT_TRIGGER_R) {
         offset = 0.1f;
     }
 
-    if (neg) {
+    if (negative) {
         offset = -offset;
     }
 
     value += offset;
-    if (value < lo) {
-        value = lo;
+    if (value < min) {
+        value = min;
     }
 
-    if (value > hi) {
-        value = hi;
+    if (value > max) {
+        value = max;
     }
 
     *p = value;
 }
 
 // .text:0x0001E290 size:0x340
-s32 fn_1_1E290(s32 arg0, u16 arg1, u32 arg2, u16 flags) {
-    if ((s16)arg0 < 0 || (s16)arg0 >= 3) {
-        return arg0;
+s32 bodySim_editSpin(s32 row, u16 hold, u32 trg, u16 rep) {
+    if ((s16)row < 0 || (s16)row >= 3) {
+        return row;
     }
 
-    if (flags & INPUT_BUTTON_LEFT) {
-        switch ((s16)arg0) {
+    if (rep & INPUT_BUTTON_LEFT) {
+        switch ((s16)row) {
         case 0:
-            stepValue((f32 *)(lbl_1_bss_6BF4 + 0x140), arg1, TRUE, -10.0f, 10.0f);
+            stepValue(&gBodySimRod.localSpin.x, hold, TRUE, -10.0f, 10.0f);
             break;
         case 1:
-            stepValue((f32 *)(lbl_1_bss_6BF4 + 0x144), arg1, TRUE, -10.0f, 10.0f);
+            stepValue(&gBodySimRod.localSpin.y, hold, TRUE, -10.0f, 10.0f);
             break;
         case 2:
-            stepValue((f32 *)(lbl_1_bss_6BF4 + 0x148), arg1, TRUE, -10.0f, 10.0f);
+            stepValue(&gBodySimRod.localSpin.z, hold, TRUE, -10.0f, 10.0f);
             break;
         }
-    } else if (flags & INPUT_BUTTON_RIGHT) {
-        switch ((s16)arg0) {
+    } else if (rep & INPUT_BUTTON_RIGHT) {
+        switch ((s16)row) {
         case 0:
-            stepValue((f32 *)(lbl_1_bss_6BF4 + 0x140), arg1, FALSE, -10.0f, 10.0f);
+            stepValue(&gBodySimRod.localSpin.x, hold, FALSE, -10.0f, 10.0f);
             break;
         case 1:
-            stepValue((f32 *)(lbl_1_bss_6BF4 + 0x144), arg1, FALSE, -10.0f, 10.0f);
+            stepValue(&gBodySimRod.localSpin.y, hold, FALSE, -10.0f, 10.0f);
             break;
         case 2:
-            stepValue((f32 *)(lbl_1_bss_6BF4 + 0x148), arg1, FALSE, -10.0f, 10.0f);
+            stepValue(&gBodySimRod.localSpin.z, hold, FALSE, -10.0f, 10.0f);
             break;
         }
     } else {
-        if (flags & INPUT_BUTTON_UP) {
-            arg0 -= 1;
-        } else if (flags & INPUT_BUTTON_DOWN) {
-            arg0 += 1;
+        if (rep & INPUT_BUTTON_UP) {
+            row -= 1;
+        } else if (rep & INPUT_BUTTON_DOWN) {
+            row += 1;
         }
     }
 
-    return arg0;
+    return row;
 }
 
 // .text:0x0001E28C size:0x4
@@ -3507,251 +3736,249 @@ void fn_1_1E28C(void) {
 }
 
 // .text:0x0001DE60 size:0x42C
-s32 fn_1_1DE60(s32 arg0, u16 arg1, u32 arg2, u16 flags) {
-    if ((s16)arg0 < 0 || (s16)arg0 >= 4) {
-        return arg0;
+s32 bodySim_editForce(s32 row, u16 hold, u32 trg, u16 rep) {
+    if ((s16)row < 0 || (s16)row >= BODY_SIM_FORCE_ROW_COUNT) {
+        return row;
     }
 
-    if (flags & INPUT_BUTTON_LEFT) {
-        switch ((s16)arg0) {
-        case 0:
-            stepValue(&lbl_1_bss_6BE4[0], arg1, TRUE, 0.0f, 1.0f);
+    if (rep & INPUT_BUTTON_LEFT) {
+        switch ((s16)row) {
+        case BODY_SIM_FORCE_ROW_POINT:
+            stepValue(&gBodySimForce.point, hold, TRUE, 0.0f, 1.0f);
             break;
-        case 1:
-            stepValue(&lbl_1_bss_6BE4[1], arg1, TRUE, -10.0f, 10.0f);
+        case BODY_SIM_FORCE_ROW_X:
+            stepValue(&gBodySimForce.force.x, hold, TRUE, -10.0f, 10.0f);
             break;
-        case 2:
-            stepValue(&lbl_1_bss_6BE4[2], arg1, TRUE, -10.0f, 10.0f);
+        case BODY_SIM_FORCE_ROW_Y:
+            stepValue(&gBodySimForce.force.y, hold, TRUE, -10.0f, 10.0f);
             break;
-        case 3:
-            stepValue(&lbl_1_bss_6BE4[3], arg1, TRUE, -10.0f, 10.0f);
+        case BODY_SIM_FORCE_ROW_Z:
+            stepValue(&gBodySimForce.force.z, hold, TRUE, -10.0f, 10.0f);
             break;
         }
-    } else if (flags & INPUT_BUTTON_RIGHT) {
-        switch ((s16)arg0) {
-        case 0:
-            stepValue(&lbl_1_bss_6BE4[0], arg1, FALSE, 0.0f, 1.0f);
+    } else if (rep & INPUT_BUTTON_RIGHT) {
+        switch ((s16)row) {
+        case BODY_SIM_FORCE_ROW_POINT:
+            stepValue(&gBodySimForce.point, hold, FALSE, 0.0f, 1.0f);
             break;
-        case 1:
-            stepValue(&lbl_1_bss_6BE4[1], arg1, FALSE, -10.0f, 10.0f);
+        case BODY_SIM_FORCE_ROW_X:
+            stepValue(&gBodySimForce.force.x, hold, FALSE, -10.0f, 10.0f);
             break;
-        case 2:
-            stepValue(&lbl_1_bss_6BE4[2], arg1, FALSE, -10.0f, 10.0f);
+        case BODY_SIM_FORCE_ROW_Y:
+            stepValue(&gBodySimForce.force.y, hold, FALSE, -10.0f, 10.0f);
             break;
-        case 3:
-            stepValue(&lbl_1_bss_6BE4[3], arg1, FALSE, -10.0f, 10.0f);
+        case BODY_SIM_FORCE_ROW_Z:
+            stepValue(&gBodySimForce.force.z, hold, FALSE, -10.0f, 10.0f);
             break;
         }
     } else {
-        if (flags & INPUT_BUTTON_UP) {
-            arg0 -= 1;
-        } else if (flags & INPUT_BUTTON_DOWN) {
-            arg0 += 1;
+        if (rep & INPUT_BUTTON_UP) {
+            row -= 1;
+        } else if (rep & INPUT_BUTTON_DOWN) {
+            row += 1;
         }
     }
 
-    return arg0;
+    return row;
 }
 
 // .text:0x0001DE5C size:0x4
-void fn_1_1DE5C(void) {
+void bodySim_drawForceParams(void) {
     return;
 }
 
 // .text:0x0001DE50 size:0xC
-f32 fn_1_1DE50(void) {
-    return lbl_1_bss_6BE4[0];
+f32 bodySim_getForcePoint(void) {
+    return gBodySimForce.point;
 }
 
 // .text:0x0001DE40 size:0x10
-f32 fn_1_1DE40(void) {
-    return lbl_1_bss_6BE4[1];
+f32 bodySim_getForceX(void) {
+    return gBodySimForce.force.x;
 }
 
 // .text:0x0001DE30 size:0x10
-f32 fn_1_1DE30(void) {
-    return lbl_1_bss_6BE4[2];
+f32 bodySim_getForceY(void) {
+    return gBodySimForce.force.y;
 }
 
 // .text:0x0001DE20 size:0x10
-f32 fn_1_1DE20(void) {
-    return lbl_1_bss_6BE4[3];
+f32 bodySim_getForceZ(void) {
+    return gBodySimForce.force.z;
 }
 
 // .text:0x0001DE14 size:0xC
-void fn_1_1DE14(f32 arg0) {
-    lbl_1_bss_6BE4[0] = arg0;
+void bodySim_setForcePoint(f32 arg0) {
+    gBodySimForce.point = arg0;
 }
 
 // .text:0x0001DE04 size:0x10
-void fn_1_1DE04(f32 arg0) {
-    lbl_1_bss_6BE4[1] = arg0;
+void bodySim_setForceX(f32 arg0) {
+    gBodySimForce.force.x = arg0;
 }
 
 // .text:0x0001DDF4 size:0x10
-void fn_1_1DDF4(f32 arg0) {
-    lbl_1_bss_6BE4[2] = arg0;
+void bodySim_setForceY(f32 arg0) {
+    gBodySimForce.force.y = arg0;
 }
 
 // .text:0x0001DDE4 size:0x10
-void fn_1_1DDE4(f32 arg0) {
-    lbl_1_bss_6BE4[3] = arg0;
+void bodySim_setForceZ(f32 arg0) {
+    gBodySimForce.force.z = arg0;
 }
 
 // .text:0x0001DD94 size:0x50
-void fn_1_1DD94(void) {
-    f32 v[3];
+void bodySim_applyForce(void) {
+    Vec force;
 
-    v[0] = lbl_1_bss_6BE4[1];
-    v[1] = lbl_1_bss_6BE4[2];
-    v[2] = lbl_1_bss_6BE4[3];
-    rodApplyForce(lbl_1_bss_6BF4, v, lbl_1_bss_6BE4[0]);
+    force.x = gBodySimForce.force.x;
+    force.y = gBodySimForce.force.y;
+    force.z = gBodySimForce.force.z;
+    rodApplyForce(&gBodySimRod, &force, gBodySimForce.point);
 }
 
 // .text:0x0001DD48 size:0x4C
-f32 fn_1_1DD48(u16 flags, BOOL neg, f32 value, f32 opt1, f32 def, f32 opt2, f32 lo, f32 hi) {
-    f32 offset = def;
+f32 stepClampedValue(u16 hold, BOOL negative, f32 value, f32 fineStep, f32 step, f32 bigStep, f32 min, f32 max) {
+    f32 offset = step;
 
-    if (flags & INPUT_TRIGGER_L) {
-        offset = opt1;
-    } else if (flags & INPUT_TRIGGER_R) {
-        offset = opt2;
+    if (hold & INPUT_TRIGGER_L) {
+        offset = fineStep;
+    } else if (hold & INPUT_TRIGGER_R) {
+        offset = bigStep;
     }
 
-    if (neg) {
+    if (negative) {
         offset = -offset;
     }
 
     value += offset;
-    if (value < lo) {
-        value = lo;
+    if (value < min) {
+        value = min;
     }
 
-    if (value > hi) {
-        value = hi;
+    if (value > max) {
+        value = max;
     }
 
     return value;
 }
 
 // .text:0x0001DCE4 size:0x64
-void fn_1_1DCE4(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
+void tileAnim_load(void) {
+    TileAnimScene *item = (TileAnimScene *)currentDrawingItem;
 
-    *(void **)((u8 *)item + 0x14) = ARAMTransfer(StadiumFiles_debug_10674, 0, 0, 0);
-    currentDrawingItem->func = fn_1_1DA54;
+    item->file = ARAMTransfer(TileAnimStadiumFiles_debug, 0, 0, 0);
+    currentDrawingItem->func = tileAnim_setup;
 }
 
 // .text:0x0001DA54 size:0x290
-void fn_1_1DA54(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
+void tileAnim_setup(void) {
+    TileAnimScene *item = (TileAnimScene *)currentDrawingItem;
 
-    if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] != 1) {
         return;
     }
 
     {
-        u8 *hdr = *(u8 **)((u8 *)item + 0x14);
+        StadiumFile *file = item->file;
         u32 size;
 
-        *(void **)((u8 *)item + 0x18) = hdr + *(u32 *)(hdr + 0x14);
-        convertTextureHeader(*(void **)((u8 *)item + 0x18));
+        item->textures = (TextureHeader *)((u8 *)file + (u32)file->textures);
+        convertTextureHeader(item->textures);
 
-        *(u16 *)((u8 *)item + 0x28) = 2;
-        *(u16 *)((u8 *)item + 0x1c) = 3;
-        *(u16 *)((u8 *)item + 0x1e) = 0;
-        *(u16 *)((u8 *)item + 0x22) = 3;
-        *(u16 *)((u8 *)item + 0x20) = 3;
-        *(u16 *)((u8 *)item + 0x24) = 0;
-        *(u16 *)((u8 *)item + 0x26) = 0;
+        item->firstTexture = 2;
+        item->frameCount = 3;
+        item->frame = 0;
+        item->frameDelay = 3;
+        item->timer = 3;
+        item->_24 = 0;
+        item->_26 = 0;
 
-        *(void **)((u8 *)item + 0x2c) = _OSAllocFromHeap(0x20, 0x20);
-        memcpy(*(void **)((u8 *)item + 0x2c), *(u8 **)((u8 *)item + 0x18) + 0x44, 0x20);
+        item->texture = _OSAllocFromHeap(0x20, 0x20);
+        memcpy(item->texture, &item->textures->records[2], sizeof(TextureBody));
 
-#define INFO (*(u8 **)((u8 *)item + 0x2c))
-        if (*(u32 *)(INFO + 0x4) != 0) {
-            switch (INFO[0x1a]) {
-            case 0:
-            case 1:
-            case 2:
-                size = *(u16 *)(INFO + 0x18) * 2;
-                *(void **)(INFO + 0x4) = _OSAllocFromHeap(0x20, size);
-                memcpy(*(void **)(INFO + 0x4), *(void **)(*(u8 **)((u8 *)item + 0x18) + 0x48), size);
+        if (item->texture->tlut != 0) {
+            switch (item->texture->tlutFormat) {
+            case GX_TL_IA8:
+            case GX_TL_RGB565:
+            case GX_TL_RGB5A3:
+                size = item->texture->tlutEntries * 2;
+                item->texture->tlut = _OSAllocFromHeap(0x20, size);
+                memcpy(item->texture->tlut, ((TextureBody *)&item->textures->records[2])->tlut, size);
                 break;
             }
 
-            DCStoreRangeNoSync(*(void **)(INFO + 0x4), size);
+            DCStoreRangeNoSync(item->texture->tlut, size);
 
-            switch (INFO[0x17]) {
-            case 8:
-                size = (((*(u16 *)(INFO + 0xa) + 7) / 8) * 8) * (((*(u16 *)(INFO + 0x8) + 7) / 8) * 8);
+            switch (item->texture->gxFormat) {
+            case GX_TF_C4:
+                size = (((item->texture->width + 7) / 8) * 8) * (((item->texture->height + 7) / 8) * 8);
                 break;
-            case 9:
-                size = (((*(u16 *)(INFO + 0xa) + 7) / 8) * 8) * (((*(u16 *)(INFO + 0x8) + 3) / 4) * 4);
+            case GX_TF_C8:
+                size = (((item->texture->width + 7) / 8) * 8) * (((item->texture->height + 3) / 4) * 4);
                 break;
             default:
-                setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
+                setMemoryStackLo(g_System.hi);
                 currentDrawingItem->currentDrawingItem->state = 1;
                 removeCurrentDrawingItem();
                 return;
             }
         } else {
-            switch (INFO[0x17]) {
-            case 0xe:
-                size = (((*(u16 *)(INFO + 0xa) + 7) / 8) * 8) * (((*(u16 *)(INFO + 0x8) + 7) / 8) * 8);
+            switch (item->texture->gxFormat) {
+            case GX_TF_CMPR:
+                size = (((item->texture->width + 7) / 8) * 8) * (((item->texture->height + 7) / 8) * 8);
                 break;
             default:
-                setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
+                setMemoryStackLo(g_System.hi);
                 currentDrawingItem->currentDrawingItem->state = 1;
                 removeCurrentDrawingItem();
                 return;
             }
         }
 
-        *(void **)(INFO + 0x0) = _OSAllocFromHeap(0x20, size);
-        memcpy(*(void **)(INFO + 0x0), *(void **)(*(u8 **)((u8 *)item + 0x18) + 0x44), size);
-        DCStoreRangeNoSync(*(void **)(INFO + 0x0), size);
-#undef INFO
+        item->texture->pixels = _OSAllocFromHeap(0x20, size);
+        memcpy(item->texture->pixels, ((TextureBody *)&item->textures->records[2])->pixels, size);
+        DCStoreRangeNoSync(item->texture->pixels, size);
         PPCSync();
 
-        currentDrawingItem->func = fn_1_1D944;
+        currentDrawingItem->func = tileAnim_update;
     }
 }
 
 // .text:0x0001D944 size:0x110
-void fn_1_1D944(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
+void tileAnim_update(void) {
+    TileAnimScene *item = (TileAnimScene *)currentDrawingItem;
     u16 mod;
 
     if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
+        setMemoryStackLo(g_System.hi);
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         return;
     }
 
-    if (--(*(u16 *)((u8 *)item + 0x20)) == 0) {
-        *(u16 *)((u8 *)item + 0x20) = *(u16 *)((u8 *)item + 0x22);
-        mod = (*(u16 *)((u8 *)item + 0x1e) + 1) % *(u16 *)((u8 *)item + 0x1c);
-        *(u16 *)((u8 *)item + 0x1e) = mod;
+    if (--(item->timer) == 0) {
+        item->timer = item->frameDelay;
+        mod = (item->frame + 1) % item->frameCount;
+        item->frame = mod;
     }
 
-    lbl_1_data_107E4[drawBufferIndex]._0C = (u8 *)(*(void **)((u8 *)item + 0x18)) +
-        ((*(u16 *)((u8 *)item + 0x28) + *(u16 *)((u8 *)item + 0x1e)) << 5) + 4;
-    lbl_1_data_107E4[drawBufferIndex]._14 = *(u16 *)((u8 *)item + 0x24);
-    lbl_1_data_107E4[drawBufferIndex]._16 = *(u16 *)((u8 *)item + 0x26);
-    lbl_1_data_107E4[drawBufferIndex]._18 = 1;
-    lbl_1_data_107E4[drawBufferIndex]._10 = lbl_1_data_107C4;
-    lbl_1_data_107E4[drawBufferIndex]._08 = *(u32 *)((u8 *)item + 0x2c);
-    addDrawCallback(0, &lbl_1_data_107E4[drawBufferIndex]);
+    gTileAnimDraw[drawBufferIndex].src =
+        (TextureBody *)&item->textures->records[item->firstTexture + item->frame];
+    gTileAnimDraw[drawBufferIndex]._14 = item->_24;
+    gTileAnimDraw[drawBufferIndex]._16 = item->_26;
+    gTileAnimDraw[drawBufferIndex].copyTiles = TRUE;
+    gTileAnimDraw[drawBufferIndex].map = gTileAnimMap;
+    gTileAnimDraw[drawBufferIndex].dst = item->texture;
+    addDrawCallback(0, &gTileAnimDraw[drawBufferIndex]);
 }
 
 // .text:0x0001D694 size:0x2B0
-void fn_1_1D694(void *arg0) {
-    u8 *base = arg0;
+void tileAnim_draw(void *arg0) {
+    TileAnimDrawNode *node = arg0;
 
-    if (*(base + 0x18) != 0) {
-        fn_1_1D590(*(void **)(base + 0xc), *(u8 **)(base + 0x8), *(u8 **)(base + 0x10), 32, 64);
+    if (node->copyTiles != 0) {
+        tileAnim_copyTiles(node->src, node->dst, node->map, 32, 64);
     }
 
     {
@@ -3766,7 +3993,7 @@ void fn_1_1D694(void *arg0) {
         GXLoadPosMtxImm(mtx2, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
         gOz_GXSetTexture(GX_MODULATE, 0, FALSE);
-        SetDisplayStateTexture(*(void **)(base + 0x8), 0, 0);
+        SetDisplayStateTexture(node->dst, 0, 0);
 
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
 
@@ -3774,15 +4001,15 @@ void fn_1_1D694(void *arg0) {
         GXColor1u32(0xFFFFFFFF);
         GXTexCoord2u16(0, 0);
 
-        GXPosition3f32(0.0f, (f32)(*(u16 *)(*(u8 **)(base + 0x8) + 0x8)), -0.5f);
+        GXPosition3f32(0.0f, (f32)node->dst->height, -0.5f);
         GXColor1u32(0xFFFFFFFF);
         GXTexCoord2u16(0, 1);
 
-        GXPosition3f32((f32)(*(u16 *)(*(u8 **)(base + 0x8) + 0xa)), (f32)(*(u16 *)(*(u8 **)(base + 0x8) + 0x8)), -0.5f);
+        GXPosition3f32((f32)node->dst->width, (f32)node->dst->height, -0.5f);
         GXColor1u32(0xFFFFFFFF);
         GXTexCoord2u16(1, 1);
 
-        GXPosition3f32((f32)(*(u16 *)(*(u8 **)(base + 0x8) + 0xa)), 0.0f, -0.5f);
+        GXPosition3f32((f32)node->dst->width, 0.0f, -0.5f);
         GXColor1u32(0xFFFFFFFF);
         GXTexCoord2u16(1, 0);
     }
@@ -3790,24 +4017,24 @@ void fn_1_1D694(void *arg0) {
 
 
 // .text:0x0001D590 size:0x104
-void fn_1_1D590(void *src, u8 *tex, u8 *map, s32 w, s32 h) {
+void tileAnim_copyTiles(TextureBody *src, TextureBody *dst, u8 *map, s32 w, s32 h) {
     s32 i;
     s32 j;
-    s32 cols;
     s32 rows;
+    s32 cols;
 
-    memset(*(void **)tex, 0, *(u16 *)(tex + 0xa) * *(u16 *)(tex + 0x8));
+    memset(dst->pixels, 0, dst->width * dst->height);
 
-    cols = *(u16 *)(tex + 0x8) / h;
-    rows = *(u16 *)(tex + 0xa) / w;
+    rows = dst->height / h;
+    cols = dst->width / w;
 
-    for (i = 0; i < cols; i++) {
-        for (j = 0; j < rows; j++) {
+    for (i = 0; i < rows; i++) {
+        for (j = 0; j < cols; j++) {
             if (j & drawBufferIndex) {
-                copyTextureRect(src, tex, w * (map[i * rows + j] % rows), h * (map[i * rows + j] / rows), w, h, j * w, i * h);
+                copyTextureRect(src, dst, w * (map[i * cols + j] % cols), h * (map[i * cols + j] / cols), w, h, j * w, i * h);
             }
         }
     }
 
-    DCStoreRange(*(void **)tex, *(u16 *)(tex + 0xa) * *(u16 *)(tex + 0x8));
+    DCStoreRange(dst->pixels, dst->width * dst->height);
 }

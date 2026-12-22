@@ -32,7 +32,7 @@ void MVPCalculation(void);
 void winningPitcher(void);
 void endOfGameStats_MVP(void);
 void steal_pickoff_incrementSteal_runsStats(void);
-void fn_3_76C78(void);
+void stats_recordHomeRunHitter(void);
 void updateStatsBasedOnABResult(int rosterID, int result, int fielder, int rbis);
 
 #endif // !__GAME_STATS_RESULT_STATS_H_

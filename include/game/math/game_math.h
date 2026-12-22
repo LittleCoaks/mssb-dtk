@@ -29,7 +29,7 @@ s16 calculateAngleFromCoordinates(f32 x, f32 y);
 s16 calculateDiffInAngles(f32 a, f32 b);
 s16 angleDifferenceNormalized(s16 a, s16 b);
 s16 getDifferenceInAngle(s16 a, s16 b);
-s16 normalizeAnglebetween_2048And2047(s16 ang);
+s16 normalizeAngleSigned(s16 ang);
 s16 normalizeAndClampAngle90(s16 ang);
 f32 shortAngleF32ToRad(f32);
 s16 normalizeAngle(s16);

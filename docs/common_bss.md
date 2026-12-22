@@ -74,12 +74,12 @@ The inflation also works the other way: it can prove that several symbols
 are one TU's commons. If a symbol's slot equals its real size plus the sizes
 of the symbols after it, those symbols are one object, and the first one
 carries its real size in `symbols.txt`. A pointer is the best case, since
-its real size is 4. In menus.rel `lbl_2_bss_340140` is a pointer whose slot
+its real size is 4. In menus.rel `hugeAnimStructPtr` is a pointer whose slot
 is `0x7C = 4 + 4 + 0x74`, so it and the next two symbols are one TU
 (`challenge_map_models.c`). The same check groups `stadiumRampTexObj` +
 `stadiumRampTlutObj` (a `GXTexObj`, `0x2C = 0x20 + 0xC`),
 `framesUntilCursorMovable` + `gameSetUpStep` (`s32[4]`, `0x74 = 0x10 + 0x64`)
-and game.rel's `lbl_3_common_bss_1323C` + `134C4` (a pointer,
+and game.rel's `g_pCutsceneState` + `134C4` (a pointer,
 `0x288 = 4 + 0x284`). A symbol whose slot is exactly its own size shows
 nothing either way.
 
@@ -105,8 +105,8 @@ builds of the real units).
   when that common is defined for real in another object. The inflation is
   then lost, and the next common keeps its own size. In `team_management.c`
   tentative definitions of `inMemRoster` and `lineUpInfoStruct` (both
-  defined in `roster_data.c`, and both used before `lbl_803C5144`) left
-  `lbl_803C5144` at `0x140` with no inflation. A tentative definition that
+  defined in `roster_data.c`, and both used before `swapCharacterStats`) left
+  `swapCharacterStats` at `0x140` with no inflation. A tentative definition that
   counts toward a common's inflation must come after it in the symbol table.
   The same happens when the first common was already placed by an earlier
   object: the object's other commons keep their own sizes.
@@ -115,13 +115,13 @@ builds of the real units).
   earlier object already placed and commons that any object, earlier or
   later, defines for real. A real definition anywhere drops the common, and
   a duplicate common goes to the first object in link order. This explains
-  menus `cssWork`'s slot: `0x68` plus the `0xBE4` of the `lbl_2_bss_DCE8`
+  menus `cssWork`'s slot: `0x68` plus the `0xBE4` of the `savedLineUpInfo`
   group, which `character_select` placed earlier.
 - Unreferenced commons count twice in the gap after an object's first
   common: once in the inflated slot, and once as the objects themselves. If
   the first common really takes `R` bytes and nothing after it is
   referenced, the gap to the next object is `R + 2 * P`. menus
-  `lbl_2_bss_B644` is `4 + 2 * 0x1188 = 0x2314`.
+  `menuRelBootStartTick` is `4 + 2 * 0x1188 = 0x2314`.
 - The demo builds' symbol lists (`config/US_DEMO`, `config/JP_DEMO`) test an
   inflation formula without a disc: where a type changed size between
   builds, the right formula holds in all of them.
@@ -133,7 +133,7 @@ builds of the real units).
   therefore add to its first common's slot and leave no other trace.
 - `config/US_DEMO` and `config/JP_DEMO` hold the symbol lists of two other
   builds. An inflation formula has to hold there too, with that build's sizes.
-  That ruled out a wrong set of objects for `lbl_803C5144` that fitted retail
+  That ruled out a wrong set of objects for `swapCharacterStats` that fitted retail
   exactly, and gave the right one (docs/splits.md, "Fifth pass: main DOL").
 - objdiff counts no common symbols. Moving a matched ordinary `.bss` range
   into common takes its bytes out of both the data total and the matched

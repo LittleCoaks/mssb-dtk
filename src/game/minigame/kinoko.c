@@ -15,6 +15,7 @@
 #include "main/graphics/camera_projection.h"
 #include "main/graphics/File_0x80052734.h"
 #include "main/system/scene_task_list.h"
+#include "game/stadium/sta_c5.h"
 
 // Powerup visual effects shared by Star Dash and Chain Chomp Sprint ("kinoko" =
 // mushroom): a pulsing glow texture applied to the powerup holder's model, and the
@@ -91,15 +92,13 @@ typedef enum _RIBBON_BONE {
     RIBBON_BONE_HAND_R_ALT = 0x22,
 } RIBBON_BONE;
 
-extern u8 lbl_80366158[0x30];
-extern u8 drawBufferIndex;
+extern u8 g_System[0x30];
 extern void setActorTevCallback(s8 index, u32 value);
-extern void addDrawCallback(s32 arg0, void* arg1);
 extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundFxRelated[0xB4];
-extern u8 lbl_3_data_84B8[0x3C];
+extern u8 stadiumHazardSoundMix[0xB4];
+extern u8 toyFieldHazardSoundMix[0x3C];
 
-#define PauseSimulation lbl_80366158[0x28]
+#define PauseSimulation g_System[0x28]
 #define RIBBON_STATE ribbonState
 
 typedef struct _RibbonDrawEntry {
@@ -152,15 +151,15 @@ void gardenSFXRelated(u8 alt) {
     stadiumID = g_d_GameSettings.StadiumID;
     if (stadiumID == STADIUM_ID_PEACH_GARDEN) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            vol = lbl_3_data_84B8[mode * 2];
+            vol = toyFieldHazardSoundMix[mode * 2];
         } else {
-            vol = stadiumHazardSoundFxRelated[stadiumID * 0x1E + mode * 2];
+            vol = stadiumHazardSoundMix[stadiumID * 0x1E + mode * 2];
         }
         voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + mode, vol, 0x3F, 0);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            ctrlValue = lbl_3_data_84B8[mode * 2 + 1];
+            ctrlValue = toyFieldHazardSoundMix[mode * 2 + 1];
         } else {
-            ctrlValue = stadiumHazardSoundFxRelated[stadiumID * 0x1E + mode * 2 + 1];
+            ctrlValue = stadiumHazardSoundMix[stadiumID * 0x1E + mode * 2 + 1];
         }
         sndFXCtrl(voice, SND_MIDICTRL_REVERB, ctrlValue);
     }

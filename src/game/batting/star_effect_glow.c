@@ -36,8 +36,8 @@ typedef struct {
 } StarGlowSize;
 
 void starEffectGlow_draw(StarGlowEntry* entry);
-extern u8 drawBufferIndex;
 
+extern u8 drawBufferIndex;
 extern void getParticleRotationMtx(Mtx);
 extern void addDrawCallback(s32, void*);
 
@@ -67,13 +67,13 @@ void starEffectGlow_queue(void) {
 
     entry = &sEntries[count][slot];
     entry->counter = activeCount;
-    fn_80024390(getDrawCamera(0)->proj, (f32*)entry->projection, GX_PERSPECTIVE);
+    getProjectionVector(getDrawCamera(0)->proj, (f32*)entry->projection, GX_PERSPECTIVE);
     PSMTXTrans(entry->transform, g_SceneEffects.starEffectPos.x,
                g_SceneEffects.starEffectPos.y,
                g_SceneEffects.starEffectPos.z);
     PSMTXConcat(getDrawCamera(0)->view, entry->transform, entry->transform);
 
-    if (g_GameLogic.bOD_framesInLiveBallScene >= 0) {
+    if (g_GameLogic.framesInLiveBallScene >= 0) {
         effectIndex = 2;
     } else {
         effectIndex = g_Ball.framesSinceHit > 0;
@@ -116,7 +116,7 @@ void starEffectGlow_draw(StarGlowEntry* entry) {
     GXSetCurrentMtx(0);
     GXSetCullMode(GX_CULL_NONE);
 
-    if (g_GameLogic.bOD_framesInLiveBallScene >= 0) {
+    if (g_GameLogic.framesInLiveBallScene >= 0) {
         effectIndex = 2;
     } else {
         effectIndex = g_Ball.framesSinceHit > 0;

@@ -20,8 +20,7 @@ extern struct {
     u8 lineupChanged[TEAMS_PER_GAME];
 } pauseControl;
 
-extern s16 lbl_3_data_5EDC[];
-extern int getAdjustedPitcherStamina(int team, int rosterID, int flag);
+extern s16 pitcherStaminaChangesAndPenalties[];
 
 typedef struct {
     int rosterID;
@@ -29,7 +28,7 @@ typedef struct {
 } RelieverCandidate;
 
 #define LINEUP_DST(i) pauseControl.lineup[g_GameLogic.teamFielding][i]
-#define LINEUP_SRC(i) g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][i]
+#define LINEUP_SRC(i) g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][i]
 
 #define COPY_BATTING_LINEUP()                                \
     for (i = 0; i < LINEUP_SLOTS; i++) {                     \
@@ -42,9 +41,9 @@ typedef struct {
 // .text:0x0001DD68 size:0x150 mapped:0x8065CDFC
 void updateHighUrgencySituationTracker(void) {
     u8 inning;
-    int a;
+    int battingScore;
     int runners;
-    int b;
+    int fieldingScore;
     g_AiLogic.unused_highUrgencySituationTracker = 1;
     runners = 0;
     if (g_RunningLogic.runnersAtStartOfPlayMask & 0x1000) {
@@ -53,27 +52,27 @@ void updateHighUrgencySituationTracker(void) {
     if (g_RunningLogic.runnersAtStartOfPlayMask & 0x100) {
         runners++;
     }
-    inning = g_Scores._pad_AC;
+    inning = g_Scores.inningPhase;
     if (inning >= 4 && g_Scores.halfInning != 0 && runners != 0) {
-        if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total + runners >
-            g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total) {
+        if (g_Scores.scores[g_GameLogic.battingTeamIsHome].total + runners >
+            g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total) {
             g_AiLogic.unused_highUrgencySituationTracker = 4;
             return;
         }
     }
     if (inning >= 3 && runners != 0) {
-        a = g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total;
-        b = g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total;
-        if (a < b && a + runners >= b) {
+        battingScore = g_Scores.scores[g_GameLogic.battingTeamIsHome].total;
+        fieldingScore = g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total;
+        if (battingScore < fieldingScore && battingScore + runners >= fieldingScore) {
             g_AiLogic.unused_highUrgencySituationTracker = 3;
             return;
-        } else if (a == b) {
+        } else if (battingScore == fieldingScore) {
             g_AiLogic.unused_highUrgencySituationTracker = 2;
             return;
         }
     }
-    if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total + 5 <
-        g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total) {
+    if (g_Scores.scores[g_GameLogic.battingTeamIsHome].total + 5 <
+        g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total) {
         g_AiLogic.unused_highUrgencySituationTracker = 0;
     }
 }
@@ -90,7 +89,7 @@ void cpuCheckPitcherRelief(void) {
     if (g_GameLogic.teamIsCPU[g_GameLogic.teamFielding] != 0) {
         changed = 0;
         COPY_BATTING_LINEUP();
-        changed |= staminaRelated();
+        changed |= pitcherRelief_pickReliever();
         if (changed) {
             pauseControl.lineupChanged[g_GameLogic.teamFielding] = 1;
         }
@@ -98,14 +97,15 @@ void cpuCheckPitcherRelief(void) {
 }
 
 // .text:0x0001DB5C size:0xD4 mapped:0x8065CBF0
-void fn_3_1DB5C(void) {
+void pitcherRelief_updateLineup(void) {
     int i;
     COPY_BATTING_LINEUP();
-    staminaRelated();
+    pitcherRelief_pickReliever();
 }
 
 // .text:0x0001D86C size:0x2F0 mapped:0x8065C900
-BOOL staminaRelated(void) {
+BOOL pitcherRelief_pickReliever(void) {
+    // Kept gotos: a break needs a second test of i after the loop.
     RelieverCandidate cand[9];
     int nCand;
     int team = g_GameLogic.teamFielding;
@@ -117,11 +117,11 @@ BOOL staminaRelated(void) {
     int nDiff;
     int pos;
 
-    if (getAdjustedPitcherStamina(team, pitcher, 0) >= lbl_3_data_5EDC[3]) {
+    if (getAdjustedPitcherStamina(team, pitcher, 0) >= pitcherStaminaChangesAndPenalties[3]) {
         return 0;
     }
     for (i = 0, nCand = 0; i < 9; i++) {
-        if (getAdjustedPitcherStamina(g_GameLogic.teamFielding, i, 0) >= lbl_3_data_5EDC[3]) {
+        if (getAdjustedPitcherStamina(g_GameLogic.teamFielding, i, 0) >= pitcherStaminaChangesAndPenalties[3]) {
             cand[nCand].rosterID = i;
             nCand++;
         }

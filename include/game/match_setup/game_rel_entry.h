@@ -6,7 +6,7 @@
 void _prolog(void);
 void _epilog(void);
 void debugStadiumPicker(void);
-void maybeProcessTeamData(void);
+void debugLoadRosters(void);
 
 void sceneFx_queueClearPaused(void);
 void rebalanceUIPassSizes(void* arg0, void* arg1);

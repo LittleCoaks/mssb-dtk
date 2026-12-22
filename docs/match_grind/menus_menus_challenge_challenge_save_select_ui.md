@@ -2,4 +2,4 @@
 Status: complete
 
 ## Open questions
-- fn_2_8A008 clears three bytes with memset. The stack slot fits s32 unused[3], but no later read proves the element type or length.
+- saveSelect_setFileRecords clears three bytes with memset. The stack slot fits s32 unused[3], but no later read proves the element type or length.

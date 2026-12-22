@@ -9,10 +9,11 @@
 #include "main/frontend/cursor_lock.h"
 #include "main/team_management/orderchange.h"
 #include "main/frontend/menu_header.h"
+#include "main/frontend/game_settings_screen.h"
 
 extern GameSetUpStep gameSetUpStep;
-u8 lbl_802E4BB0[0x10];
-UIRecordDescriptor lbl_800FF540[90] = {
+u8 unused_gameSettingsCopy[0x10];
+UIRecordDescriptor gameSetupUIRecords[90] = {
     { 0, 0x10E, { 0 }, 0xFFFFFFFF, 1, 19, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 0x10D, { 0 }, 0xFFFFFFFF, 1, 7, 0, 1, { 0 }, 1, 0 },
     { 0, 0x10F, { 0 }, 0xFFFFFFFF, 0, 7, 0, 1, { 0 }, 1, 4 },
@@ -107,27 +108,6 @@ UIRecordDescriptor lbl_800FF540[90] = {
 
 #define STEP_IS(flag, step) (((flag) != (step)) ? FALSE : TRUE)
 
-/* The setup menu uses signed indices in the tail of GameSettingsScreenState. */
-typedef struct SetUpSelection {
-    /* 0x00 */ u8 _00[0x2C];
-    /* 0x2C */ u16 unk2C;
-    /* 0x2E */ u8 _2E[2];
-    /* 0x30 */ u16 step;
-    /* 0x32 */ u8 unk32;
-    /* 0x33 */ u8 _33[3];
-    /* 0x36 */ u8 mode;           // 0 = single list, 1 = per-port lists
-    /* 0x37 */ u8 portFlag[4];
-    /* 0x3B */ s8 valueA[5];      // indexed by list (1..4)
-    /* 0x40 */ s8 valueB[5];
-    /* 0x45 */ s8 slotsA[4][4];   // [port][list]
-    /* 0x55 */ s8 slotsB[4][4];
-    /* 0x65 */ s8 selected[4];    // per port
-    /* 0x69 */ s8 target[4];      // per port
-    /* 0x6D */ u8 _6D[3];
-} SetUpSelection;
-
-extern SetUpSelection gameSettings;
-
 #define MENU_REC_AT(scene, base, ...) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (base) + __VA_ARGS__].object)
 
 static inline UIRecord* setupRecord(MenuScene* scene, s32 index) {
@@ -138,10 +118,10 @@ static inline UIRecord* rowRecord(MenuScene* scene, s32 offset, s32 base) {
     return (UIRecord*)graphicsRelatedArray[scene->firstHandle + base + offset].object;
 }
 
-void fn_800542C4(u8 row, u8 activeRow, MenuScene* scene) {
+void gameSetup_animateRowValue(u8 row, u8 activeRow, MenuScene* scene) {
     s32 i;
-    s8 selection = gameSettings.valueA[row];
-    s8 previousSelection = gameSettings.valueB[row];
+    s8 selection = gameSettings.value[row];
+    s8 previousSelection = gameSettings.prevValue[row];
 
     switch (row) {
     case 1:
@@ -176,8 +156,8 @@ void fn_800542C4(u8 row, u8 activeRow, MenuScene* scene) {
         }
         setupRecord(scene, 0x20)->frame = 0;
         setupRecord(scene, 0x23)->frame = 10 << 16;
-        overrideUIPartTexture(scene, 0x20, 1, 0xF9, gameSettings.valueA[2] ^ 1);
-        overrideUIPartTexture(scene, 0x23, 1, 0xF9, gameSettings.valueB[2] ^ 1);
+        overrideUIPartTexture(scene, 0x20, 1, 0xF9, gameSettings.value[GAME_SETTING_STAR_SKILLS] ^ 1);
+        overrideUIPartTexture(scene, 0x23, 1, 0xF9, gameSettings.prevValue[GAME_SETTING_STAR_SKILLS] ^ 1);
         setupRecord(scene, 0x20)->playMode = UI_PLAY_FORWARD;
         setupRecord(scene, 0x23)->playMode = UI_PLAY_BACKWARD;
         break;
@@ -194,8 +174,8 @@ void fn_800542C4(u8 row, u8 activeRow, MenuScene* scene) {
         }
         setupRecord(scene, 0x21)->frame = 0;
         setupRecord(scene, 0x24)->frame = 10 << 16;
-        overrideUIPartTexture(scene, 0x21, 1, 0xF9, gameSettings.valueA[3] + 2);
-        overrideUIPartTexture(scene, 0x24, 1, 0xF9, gameSettings.valueB[3] + 2);
+        overrideUIPartTexture(scene, 0x21, 1, 0xF9, gameSettings.value[GAME_SETTING_INNINGS] + 2);
+        overrideUIPartTexture(scene, 0x24, 1, 0xF9, gameSettings.prevValue[GAME_SETTING_INNINGS] + 2);
         setupRecord(scene, 0x21)->playMode = UI_PLAY_FORWARD;
         setupRecord(scene, 0x24)->playMode = UI_PLAY_BACKWARD;
         break;
@@ -211,15 +191,15 @@ void fn_800542C4(u8 row, u8 activeRow, MenuScene* scene) {
         }
         setupRecord(scene, 0x22)->frame = 0;
         setupRecord(scene, 0x25)->frame = 10 << 16;
-        overrideUIPartTexture(scene, 0x22, 1, 0xF9, gameSettings.valueA[4] ^ 1);
-        overrideUIPartTexture(scene, 0x25, 1, 0xF9, gameSettings.valueB[4] ^ 1);
+        overrideUIPartTexture(scene, 0x22, 1, 0xF9, gameSettings.value[GAME_SETTING_MERCY] ^ 1);
+        overrideUIPartTexture(scene, 0x25, 1, 0xF9, gameSettings.prevValue[GAME_SETTING_MERCY] ^ 1);
         setupRecord(scene, 0x22)->playMode = UI_PLAY_FORWARD;
         setupRecord(scene, 0x25)->playMode = UI_PLAY_BACKWARD;
         break;
     }
 }
 
-void fn_80054910(MenuScene* scene, int port) {
+void gameSetup_finishChange(MenuScene* scene, int port) {
     s8 row;
     s8 previousRow;
     s8 selection;
@@ -228,39 +208,39 @@ void fn_80054910(MenuScene* scene, int port) {
     s32 waited;
 
     if (STEP_IS(gameSetUpStep.stepFlags[8][port], SET_UP_STEP_PLAYING)) {
-        row = gameSettings.selected[port];
-        previousRow = gameSettings.target[port];
+        row = gameSettings.cursor[port];
+        previousRow = gameSettings.prevCursor[port];
         if (row != 0) {
-            if (gameSettings.mode == 0) {
-                selection = gameSettings.valueA[row];
-                previousSelection = gameSettings.valueB[previousRow];
+            if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
+                selection = gameSettings.value[row];
+                previousSelection = gameSettings.prevValue[previousRow];
             } else {
-                selection = gameSettings.slotsA[port][row];
-                previousSelection = gameSettings.slotsB[port][previousRow];
+                selection = gameSettings.control[port][row];
+                previousSelection = gameSettings.prevControl[port][previousRow];
             }
         }
         done = 0;
         waited = 0;
         if (previousRow == row && selection != previousSelection) {
-            if (gameSettings.mode == 0 && row != 0) {
+            if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS && row != 0) {
                 switch (row) {
                 case 1:
                     if (selection != 0) {
                         waited++;
-                        done += maybeCheckAndResetGrapicsElement(scene, 0x1A, 5) != FALSE;
+                        done += stopUIRecordAtFrame(scene, 0x1A, 5) != FALSE;
                     } else {
                         waited++;
-                        done += maybeCheckAndResetGrapicsElement(scene, 0x1A, 0x19) != FALSE;
+                        done += stopUIRecordAtFrame(scene, 0x1A, 0x19) != FALSE;
                     }
                     break;
                 }
-            } else if (gameSettings.mode == 1) {
-                if (gameSettings.portFlag[port] == 0) {
+            } else if (gameSettings.page == GAME_SETTINGS_PAGE_CONTROLS) {
+                if (gameSettings.direction[port] == 0) {
                     waited++;
-                    done += maybeCheckAndResetGrapicsElement(scene, 0x33 + row + port * 4, 0) != FALSE;
+                    done += stopUIRecordAtFrame(scene, 0x33 + row + port * 4, 0) != FALSE;
                 } else {
                     waited++;
-                    done += maybeCheckAndResetGrapicsElement(scene, 0x33 + row + port * 4, 10) != FALSE;
+                    done += stopUIRecordAtFrame(scene, 0x33 + row + port * 4, 10) != FALSE;
                 }
             }
         }
@@ -271,12 +251,8 @@ void fn_80054910(MenuScene* scene, int port) {
     }
 }
 
-extern u8 menuNumber[0x28];
-extern struct {
-    u8 _0[8];
-    u16 label;
-    u8 _A[6];
-} menuHeaderScreens[];
+extern MenuNumber menuNumber;
+extern MenuScreenInfo menuHeaderScreens[];
 
 static inline void animateRowSelection(MenuScene* scene, u8 row, s8 selection) {
     switch (row) {
@@ -303,7 +279,7 @@ static inline void animateRowSelection(MenuScene* scene, u8 row, s8 selection) {
     }
 }
 
-void fn_80054B00(MenuScene* scene, int port) {
+void gameSetup_startChange(MenuScene* scene, int port) {
     s8 row;
     s8 previousRow;
     /* Process 0x30 cannot start on an unchanged row zero in the single list. */
@@ -311,28 +287,28 @@ void fn_80054B00(MenuScene* scene, int port) {
     s8 previousSelection;
 
     if (STEP_IS(gameSetUpStep.stepFlags[8][port], SET_UP_STEP_START)) {
-        row = gameSettings.selected[port];
-        previousRow = gameSettings.target[port];
+        row = gameSettings.cursor[port];
+        previousRow = gameSettings.prevCursor[port];
         if (row != 0) {
-            if (gameSettings.mode == 0) {
-                selection = gameSettings.valueA[row];
-                previousSelection = gameSettings.valueB[previousRow];
+            if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
+                selection = gameSettings.value[row];
+                previousSelection = gameSettings.prevValue[previousRow];
             } else {
-                selection = gameSettings.slotsA[port][row];
-                previousSelection = gameSettings.slotsB[port][previousRow];
+                selection = gameSettings.control[port][row];
+                previousSelection = gameSettings.prevControl[port][previousRow];
             }
-        } else if (gameSettings.mode == 1) {
-            selection = gameSettings.slotsA[port][row];
-            previousSelection = gameSettings.slotsB[port][previousRow];
+        } else if (gameSettings.page == GAME_SETTINGS_PAGE_CONTROLS) {
+            selection = gameSettings.control[port][row];
+            previousSelection = gameSettings.prevControl[port][previousRow];
         }
         if (row != previousRow) {
-            if (gameSettings.mode == 0) {
+            if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
                 if (row == 0) {
                     rowRecord(scene, previousRow, 1)->frame = 0;
                     rowRecord(scene, previousRow, 1)->playMode = UI_PLAY_STOP;
                     setupRecord(scene, 0xB)->frame = 0;
                     setupRecord(scene, 0xB)->playMode = UI_PLAY_FORWARD;
-                    animateRowSelection(scene, previousRow, gameSettings.valueA[(u8)previousRow]);
+                    animateRowSelection(scene, previousRow, gameSettings.value[(u8)previousRow]);
                 } else if (previousRow == 0) {
                     rowRecord(scene, row, 1)->playMode = UI_PLAY_FORWARD;
                     setupRecord(scene, 0xB)->frame = 10 << 16;
@@ -341,7 +317,7 @@ void fn_80054B00(MenuScene* scene, int port) {
                     rowRecord(scene, row, 1)->playMode = UI_PLAY_FORWARD;
                     rowRecord(scene, previousRow, 1)->frame = 0;
                     rowRecord(scene, previousRow, 1)->playMode = UI_PLAY_STOP;
-                    animateRowSelection(scene, previousRow, gameSettings.valueA[(u8)previousRow]);
+                    animateRowSelection(scene, previousRow, gameSettings.value[(u8)previousRow]);
                 }
             } else {
                 if (port == 0) {
@@ -354,14 +330,14 @@ void fn_80054B00(MenuScene* scene, int port) {
                 MENU_REC_AT(scene, 0x2B, previousRow + port * 4)->playMode = UI_PLAY_STOP;
                 MENU_REC_AT(scene, 0x3F, previousRow * 2 + port)->playMode = UI_PLAY_BACKWARD;
             }
-            if (gameSettings.mode == 0) {
-                fn_800542C4(row, previousRow, scene);
+            if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
+                gameSetup_animateRowValue(row, previousRow, scene);
             }
         } else if (previousRow == row && selection != previousSelection) {
-            if (gameSettings.mode == 0 && row != 0) {
-                fn_800542C4(row, previousRow, scene);
-            } else if (gameSettings.mode == 1) {
-                if (gameSettings.portFlag[port] == 0) {
+            if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS && row != 0) {
+                gameSetup_animateRowValue(row, previousRow, scene);
+            } else if (gameSettings.page == GAME_SETTINGS_PAGE_CONTROLS) {
+                if (gameSettings.direction[port] == 0) {
                     MENU_REC_AT(scene, 0x33, row + port * 4)->playMode = UI_PLAY_BACKWARD;
                     MENU_REC_AT(scene, 0x47, row * 4 + port)->flags &= ~UI_FLAG_VISIBLE;
                     MENU_REC_AT(scene, 0x49, row * 4 + port)->flags |= UI_FLAG_VISIBLE;
@@ -382,12 +358,12 @@ void fn_80054B00(MenuScene* scene, int port) {
 }
 
 static inline void setMenuScreen(s16 id) {
-    menuNumber[0] = id;
-    menuNumber[9] = menuNumber[8];
-    menuNumber[8] = menuHeaderScreens[id].label;
+    menuNumber.screen = id;
+    menuNumber.prevLabel = menuNumber.label;
+    menuNumber.label = menuHeaderScreens[id].label;
 }
 
-void fn_80055374(MenuScene* scene, int port) {
+void gameSetup_startControlsOpen(MenuScene* scene, int port) {
     s8 screen;
     s8 previousRow;
     s32 i;
@@ -401,17 +377,17 @@ void fn_80055374(MenuScene* scene, int port) {
         setupRecord(scene, 0x26)->playMode = UI_PLAY_FORWARD;
         setupRecord(scene, 0x29)->playMode = UI_PLAY_FORWARD;
         setupRecord(scene, 0x2A)->playMode = UI_PLAY_FORWARD;
-        previousRow = gameSettings.target[port];
-        gameSettings.target[port] = 0;
+        previousRow = gameSettings.prevCursor[port];
+        gameSettings.prevCursor[port] = 0;
         rowRecord(scene, previousRow, 1)->frame = 0;
         rowRecord(scene, previousRow, 1)->playMode = UI_PLAY_STOP;
-        animateRowSelection(scene, previousRow, gameSettings.valueA[(u8)previousRow]);
+        animateRowSelection(scene, previousRow, gameSettings.value[(u8)previousRow]);
         setupRecord(scene, 0)->frame = 10 << 16;
         setupRecord(scene, 0)->playMode = UI_PLAY_BACKWARD;
         for (i = 0; i < 2; i++) {
             if (g_d_GameSettings.p2_CPU_match_code != P2_CPU_CODE_1_PLAYER_GAME || i == 0) {
-                MENU_REC_AT(scene, 0x2B, gameSettings.selected[i] + i * 4)->playMode = UI_PLAY_FORWARD;
-                MENU_REC_AT(scene, 0x3F, gameSettings.selected[i] * 2 + i)->playMode = UI_PLAY_FORWARD;
+                MENU_REC_AT(scene, 0x2B, gameSettings.cursor[i] + i * 4)->playMode = UI_PLAY_FORWARD;
+                MENU_REC_AT(scene, 0x3F, gameSettings.cursor[i] * 2 + i)->playMode = UI_PLAY_FORWARD;
             }
         }
         setupRecord(scene, 0xB)->flags &= ~UI_FLAG_VISIBLE;
@@ -421,12 +397,12 @@ void fn_80055374(MenuScene* scene, int port) {
     }
 }
 
-void fn_80055798(MenuScene *scene, int port) {
+void gameSetup_startOpen(MenuScene *scene, int port) {
     s32 i;
 
     if (STEP_IS(gameSetUpStep.stepFlags[8][port], SET_UP_STEP_START)) {
-        if (gameSettings.mode == 0) {
-            if (gameSettings.valueA[1] == 1) {
+        if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
+            if (gameSettings.value[GAME_SETTING_BATTING_ORDER] == 1) {
                 setupRecord(scene, 26)->playMode = UI_PLAY_FORWARD;
             } else {
                 setupRecord(scene, 26)->frame = 30 << 16;
@@ -464,21 +440,21 @@ static inline void finishSettingsOpen(MenuScene *scene, s32 port) {
     if (gameSetUpStep.stepFlags[8][port] == SET_UP_STEP_PLAYING) {
         done = 0;
         want = 0;
-        if (gameSettings.mode == 0) {
-            if (gameSettings.valueA[1] == 1) {
+        if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
+            if (gameSettings.value[GAME_SETTING_BATTING_ORDER] == 1) {
                 want++;
-                done = maybeCheckAndResetGrapicsElement(scene, 0x1A, 5) != FALSE;
+                done = stopUIRecordAtFrame(scene, 0x1A, 5) != FALSE;
             } else {
                 want++;
-                done = maybeCheckAndResetGrapicsElement(scene, 0x1A, 0x19) != FALSE;
+                done = stopUIRecordAtFrame(scene, 0x1A, 0x19) != FALSE;
             }
             if (g_d_GameSettings._06 != 2 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                 want++;
-                done += maybeCheckAndResetGrapicsElement(scene, 0x57, 0x14) != FALSE;
+                done += stopUIRecordAtFrame(scene, 0x57, 0x14) != FALSE;
             }
         }
-        done += maybeCheckAndResetGrapicsElement(scene, 0x1B, 0x21) != FALSE;
-        done += maybeCheckAndResetGrapicsElement(scene, 0x58, 0xA) != FALSE;
+        done += stopUIRecordAtFrame(scene, 0x1B, 0x21) != FALSE;
+        done += stopUIRecordAtFrame(scene, 0x58, 0xA) != FALSE;
         if (done == want + 2) {
             makeCursorMovable(port);
             gameSetUpStep.stepFlags[8][port] = SET_UP_STEP_DONE;
@@ -488,9 +464,9 @@ static inline void finishSettingsOpen(MenuScene *scene, s32 port) {
 
 static inline void startSettingsExit(MenuScene *scene, s32 port) {
     if (gameSetUpStep.stepFlags[8][port] == SET_UP_STEP_START) {
-        if (gameSettings.mode == 0) {
+        if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
             setupRecord(scene, 0)->playMode = UI_PLAY_BACKWARD;
-            if (gameSettings.valueA[1] == 1) {
+            if (gameSettings.value[GAME_SETTING_BATTING_ORDER] == 1) {
                 setupRecord(scene, 0x1A)->playMode = UI_PLAY_BACKWARD;
             } else {
                 setupRecord(scene, 0x1A)->playMode = UI_PLAY_FORWARD;
@@ -518,23 +494,23 @@ static inline void finishSettingsExit(MenuScene *scene, s32 port) {
     if (gameSetUpStep.stepFlags[8][port] == SET_UP_STEP_PLAYING) {
         done = 0;
         want = 0;
-        if (gameSettings.mode == 0) {
-            if (gameSettings.valueA[1] == 1) {
+        if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
+            if (gameSettings.value[GAME_SETTING_BATTING_ORDER] == 1) {
                 want++;
-                done = maybeCheckAndResetGrapicsElement(scene, 0x1A, 0) != FALSE;
+                done = stopUIRecordAtFrame(scene, 0x1A, 0) != FALSE;
             } else {
                 want++;
-                done = maybeCheckAndResetGrapicsElement(scene, 0x1A, 0x1E) != FALSE;
+                done = stopUIRecordAtFrame(scene, 0x1A, 0x1E) != FALSE;
             }
         }
         want++;
-        done += maybeCheckAndResetGrapicsElement(scene, 0x1B, 0) != FALSE;
+        done += stopUIRecordAtFrame(scene, 0x1B, 0) != FALSE;
         if (g_d_GameSettings._06 != 2 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             want++;
-            done += maybeCheckAndResetGrapicsElement(scene, 0x57, 0x1E) != FALSE;
+            done += stopUIRecordAtFrame(scene, 0x57, 0x1E) != FALSE;
         }
         if (done == want) {
-            lbl_803C5EE0.removeRequested = TRUE;
+            gameSetupScreenState.removeRequested = TRUE;
             makeCursorMovable(port);
             gameSetUpStep.stepFlags[8][port] = SET_UP_STEP_DONE;
         }
@@ -549,7 +525,7 @@ static inline void finishControlsOpen(MenuScene *scene, s32 port) {
         want = 0;
         done = 0;
         want++;
-        done += maybeCheckAndResetGrapicsElement(scene, 0x58, 0x14) != FALSE;
+        done += stopUIRecordAtFrame(scene, 0x58, 0x14) != FALSE;
         if (done == want) {
             makeCursorMovable(port);
             gameSetUpStep.stepFlags[8][port] = SET_UP_STEP_DONE;
@@ -559,12 +535,12 @@ static inline void finishControlsOpen(MenuScene *scene, s32 port) {
 
 static inline void startControlsBack(MenuScene *scene) {
     if (gameSetUpStep.stepFlags[8][0] == SET_UP_STEP_START) {
-        u8 sel = gameSettings.selected[0];
-        u8 sel2 = gameSettings.selected[1];
-        gameSettings.target[1] = 0;
-        gameSettings.selected[1] = 0;
-        gameSettings.target[0] = 0;
-        gameSettings.selected[0] = 0;
+        u8 sel = gameSettings.cursor[0];
+        u8 sel2 = gameSettings.cursor[1];
+        gameSettings.prevCursor[1] = 0;
+        gameSettings.cursor[1] = 0;
+        gameSettings.prevCursor[0] = 0;
+        gameSettings.cursor[0] = 0;
         setupRecord(scene, 0x26)->playMode = UI_PLAY_BACKWARD;
         setupRecord(scene, 0x29)->playMode = UI_PLAY_BACKWARD;
         setupRecord(scene, 0x2A)->playMode = UI_PLAY_BACKWARD;
@@ -593,7 +569,7 @@ static inline void finishControlsBack(MenuScene *scene) {
         want = 0;
         done = 0;
         want++;
-        done += maybeCheckAndResetGrapicsElement(scene, 0x58, 0xA) != FALSE;
+        done += stopUIRecordAtFrame(scene, 0x58, 0xA) != FALSE;
         if (done == want) {
             makeCursorMovable(0);
             gameSetUpStep.stepFlags[8][0] = SET_UP_STEP_DONE;
@@ -601,14 +577,14 @@ static inline void finishControlsBack(MenuScene *scene) {
     }
 }
 
-static inline void startProcess31(MenuScene *scene, s32 port) {
+static inline void startMatchStart(MenuScene *scene, s32 port) {
     if (gameSetUpStep.stepFlags[8][port] == SET_UP_STEP_START) {
         setupRecord(scene, 0)->playMode = UI_PLAY_BACKWARD;
         setupRecord(scene, 6)->playMode = UI_PLAY_BACKWARD;
         setupRecord(scene, 11)->frame = 10 << 16;
         setupRecord(scene, 11)->playMode = UI_PLAY_BACKWARD;
         setupRecord(scene, 0x1B)->playMode = UI_PLAY_FORWARD;
-        if (gameSettings.mode == 0) {
+        if (gameSettings.page == GAME_SETTINGS_PAGE_SETTINGS) {
             setupRecord(scene, 88)->playMode = UI_PLAY_BACKWARD;
         } else {
             setupRecord(scene, 88)->playMode = UI_PLAY_FORWARD;
@@ -618,7 +594,7 @@ static inline void startProcess31(MenuScene *scene, s32 port) {
     }
 }
 
-static inline void finishProcess31(MenuScene *scene, s32 port) {
+static inline void finishMatchStart(MenuScene *scene, s32 port) {
     if (gameSetUpStep.stepFlags[8][port] == SET_UP_STEP_PLAYING) {
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_EXHIBITION_GAME) {
             makeCursorMovable(port);
@@ -627,7 +603,7 @@ static inline void finishProcess31(MenuScene *scene, s32 port) {
     }
 }
 
-void fn_800559EC(void) {
+void gameSetup_update(void) {
     DrawingSceneStruct *item = currentDrawingItem;
     s32 port;
 
@@ -635,40 +611,40 @@ void fn_800559EC(void) {
         MenuScene *scene = (MenuScene *)item;
 
         switch (gameSetUpStep.currentCharacterSelectProcess[port]) {
-        case 0x29:
-            fn_80055798(scene, port);
+        case GAME_SETTINGS_PROCESS_OPEN:
+            gameSetup_startOpen(scene, port);
             finishSettingsOpen(scene, port);
             break;
-        case 0x2A:
+        case GAME_SETTINGS_PROCESS_EXIT:
             startSettingsExit(scene, port);
             finishSettingsExit(scene, port);
             break;
-        case 0x2B:
-            fn_80055374(scene, port);
+        case GAME_SETTINGS_PROCESS_TO_CONTROLS:
+            gameSetup_startControlsOpen(scene, port);
             finishControlsOpen(scene, port);
             break;
-        case 0x2C:
+        case GAME_SETTINGS_PROCESS_TO_SETTINGS:
             startControlsBack(scene);
             finishControlsBack(scene);
             break;
-        case 0x30:
-            fn_80054B00(scene, port);
-            fn_80054910(scene, port);
+        case GAME_SETTINGS_PROCESS_CHANGE:
+            gameSetup_startChange(scene, port);
+            gameSetup_finishChange(scene, port);
             break;
-        case 0x31:
-            startProcess31(scene, port);
-            finishProcess31(scene, port);
+        case GAME_SETTINGS_PROCESS_START_MATCH:
+            startMatchStart(scene, port);
+            finishMatchStart(scene, port);
             break;
         }
     }
-    if (lbl_803C5EE0.removeRequested != 0) {
-        lbl_803C5EE0.removeRequested = FALSE;
+    if (gameSetupScreenState.removeRequested != 0) {
+        gameSetupScreenState.removeRequested = FALSE;
         removeGraphicsElementFromScene(item);
         removeCurrentDrawingItem();
     }
 }
 
-void newMenuRelated(void) {
+void gameSetup_init(void) {
     MenuScene* scene;
     s32 i;
     s32 j;
@@ -676,19 +652,19 @@ void newMenuRelated(void) {
     s32 captain;
 
     for (i = 0; i < 4; i++) {
-        lbl_802E4BB0[i * 4] = gameSettings.slotsA[i][0];
-        lbl_802E4BB0[i * 4 + 1] = gameSettings.slotsA[i][1];
-        lbl_802E4BB0[i * 4 + 2] = gameSettings.slotsA[i][2];
-        lbl_802E4BB0[i * 4 + 3] = gameSettings.slotsA[i][3];
+        unused_gameSettingsCopy[i * 4] = gameSettings.control[i][0];
+        unused_gameSettingsCopy[i * 4 + 1] = gameSettings.control[i][1];
+        unused_gameSettingsCopy[i * 4 + 2] = gameSettings.control[i][2];
+        unused_gameSettingsCopy[i * 4 + 3] = gameSettings.control[i][3];
     }
     scene = (MenuScene*)currentDrawingItem;
-    lbl_802E4BB0[2] = gameSettings.valueA[2];
-    lbl_802E4BB0[3] = gameSettings.valueA[3];
-    lbl_802E4BB0[4] = gameSettings.valueA[4];
+    unused_gameSettingsCopy[2] = gameSettings.value[GAME_SETTING_STAR_SKILLS];
+    unused_gameSettingsCopy[3] = gameSettings.value[GAME_SETTING_INNINGS];
+    unused_gameSettingsCopy[4] = gameSettings.value[GAME_SETTING_MERCY];
     for (i = 0; i < 4; i++) {
-        lbl_803C5EE0.selected[i] = gameSettings.selected[i];
+        gameSetupScreenState.selected[i] = gameSettings.cursor[i];
     }
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_800FF540);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, gameSetupUIRecords);
     for (i = 1; i < 5; i++) {
         overrideUIPartTexture(scene, i + 1, 1, 0x110, i - 1);
         if (i > 1) {
@@ -696,13 +672,13 @@ void newMenuRelated(void) {
             MENU_REC_AT(scene, 0x1D, i - 2)->flags &= ~UI_FLAG_VISIBLE;
         }
     }
-    MENU_REC_AT(scene, 0xC, gameSettings.valueA[1])->elementIndex = 0x107;
-    MENU_REC_AT(scene, 0xE, (gameSettings.valueA[2] ^ 1))->elementIndex = 0x107;
-    overrideUIPartTexture(scene, 0x20, 1, 0xF9, gameSettings.valueA[2] ^ 1);
-    MENU_REC_AT(scene, 0x10, gameSettings.valueA[3])->elementIndex = 0x109;
-    overrideUIPartTexture(scene, 0x21, 1, 0xF9, gameSettings.valueA[3] + 2);
-    MENU_REC_AT(scene, 0x15, (gameSettings.valueA[4] ^ 1))->elementIndex = 0x107;
-    overrideUIPartTexture(scene, 0x22, 1, 0xF9, gameSettings.valueA[4] ^ 1);
+    MENU_REC_AT(scene, 0xC, gameSettings.value[GAME_SETTING_BATTING_ORDER])->elementIndex = 0x107;
+    MENU_REC_AT(scene, 0xE, (gameSettings.value[GAME_SETTING_STAR_SKILLS] ^ 1))->elementIndex = 0x107;
+    overrideUIPartTexture(scene, 0x20, 1, 0xF9, gameSettings.value[GAME_SETTING_STAR_SKILLS] ^ 1);
+    MENU_REC_AT(scene, 0x10, gameSettings.value[GAME_SETTING_INNINGS])->elementIndex = 0x109;
+    overrideUIPartTexture(scene, 0x21, 1, 0xF9, gameSettings.value[GAME_SETTING_INNINGS] + 2);
+    MENU_REC_AT(scene, 0x15, (gameSettings.value[GAME_SETTING_MERCY] ^ 1))->elementIndex = 0x107;
+    overrideUIPartTexture(scene, 0x22, 1, 0xF9, gameSettings.value[GAME_SETTING_MERCY] ^ 1);
     for (i = 0; i < 2; i++) {
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && i != 0) {
             overrideUIPartTexture(scene, i + 0xC, 1, 0x116, 0xD);
@@ -746,17 +722,17 @@ void newMenuRelated(void) {
             if (j == 0) {
                 overrideUIPartTexture(scene, j + 0x33 + i * 4, 1, 0x116, 1);
                 overrideUIPartTexture(scene, j + 0x33 + i * 4, 2, 0x116, 0);
-                MENU_REC_AT(scene, 0x33, j + i * 4)->frame = gameSettings.slotsA[i][j] * (10 << 16);
+                MENU_REC_AT(scene, 0x33, j + i * 4)->frame = gameSettings.control[i][j] * (10 << 16);
             } else if (j == 3) {
                 overrideUIPartTexture(scene, j + 0x33 + i * 4, 1, 0x116, 2);
                 overrideUIPartTexture(scene, j + 0x33 + i * 4, 2, 0x116, 3);
-                MENU_REC_AT(scene, 0x33, j + i * 4)->frame = (gameSettings.slotsA[i][j] ^ 1) * (10 << 16);
+                MENU_REC_AT(scene, 0x33, j + i * 4)->frame = (gameSettings.control[i][j] ^ 1) * (10 << 16);
             } else {
                 overrideUIPartTexture(scene, j + 0x33 + i * 4, 1, 0x116, 1);
                 overrideUIPartTexture(scene, j + 0x33 + i * 4, 2, 0x116, 0xE);
-                MENU_REC_AT(scene, 0x33, j + i * 4)->frame = gameSettings.slotsA[i][j] * (10 << 16);
+                MENU_REC_AT(scene, 0x33, j + i * 4)->frame = gameSettings.control[i][j] * (10 << 16);
             }
-            if (gameSettings.slotsA[i][j] != 0) {
+            if (gameSettings.control[i][j] != 0) {
                 if (j != 3) {
                     MENU_REC_AT(scene, 0x47, j * 4 + i)->flags |= UI_FLAG_VISIBLE;
                     MENU_REC_AT(scene, 0x49, j * 4 + i)->flags &= ~UI_FLAG_VISIBLE;
@@ -778,6 +754,6 @@ void newMenuRelated(void) {
     } else {
         setupRecord(scene, 0x57)->flags &= ~UI_FLAG_VISIBLE;
     }
-    lbl_803C5EE0.removeRequested = FALSE;
-    currentDrawingItem->func = fn_800559EC;
+    gameSetupScreenState.removeRequested = FALSE;
+    currentDrawingItem->func = gameSetup_update;
 }

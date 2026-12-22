@@ -39,44 +39,27 @@
 #include "main/graphics/File_0x80052f98.h"
 #include "main/system/scene_task_list.h"
 #include "HugeAnimStruct.h"
+#include "game/minigame/minigame_winner_spotlight.h"
+#include "game/minigame/minigame_framework.h"
+#include "game/sound/sound_bank_loading.h"
+#include "game/camera/camera_script.h"
+#include "game/minigame/minigame_tables.h"
 
-
-extern u8 lbl_800EFBA4[0x10];
+extern u8 menuFxVolumes[0x10];
 extern u8 sceneTransition[0x1C];
 extern u8 highLevelSimulationFlag[3];
 extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundFxRelated[0xB4];
-extern u8 lbl_3_data_84B8[0x3C];
-extern u8 lbl_3_data_88DC;
-extern struct {
-    u8 _00[5];
-    u8 _05;
-    u8 _06;
-} g_UnkSimulation_31AC0;
+extern u8 stadiumHazardSoundMix[0xB4];
+extern u8 toyFieldHazardSoundMix[0x3C];
+extern u8 coinSoundCooldownFrames;
+extern SimulationControl g_SimulationControl;
 
 extern void QueueTextToDisplay(int code, int arg1);
-extern void ballPhysics(void);
-extern void minigameWinnerSpotlight_stop(void);
-extern void minigameCharLoadQueueUpdate(void);
-extern void toyFieldStadiumLoad(void);
-extern void toyFieldCharSelectSwitcher(void);
-extern void minigameReadySwitcher(void);
-extern void minigameEndSwitcher(void);
-extern void minigameResultsSwitcher(void);
-extern void howToPlayScreen(void);
-extern int fn_3_59AE4(void);
+extern int updateToyFieldCharacterLoad(void);
 extern void loadToyFieldCharacterFiles(void);
 extern int loadAllMinigameAnimBanks(void);
-extern int soundBank_loadMinigamePlayersStep(void);
-extern int camScript_isFinished(void);
-extern u8 lbl_3_data_21270;
 extern u8 us80893314[8];
-extern u8 animRelated[0x124];
-extern void minigamePauseHelpUpdate(void);
-extern void minigame_rankPlayers(u8 (*order)[2], int mode);
-extern void pauseMenu_setScreen(int arg0);
-extern void fn_3_FBD58(void);
-extern void camScript_stop(void);
+extern u8 g_MatchHudState[0x124];
 
 u8 minigamePauseMenuActions[20] = {
     0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x00, 0x02,
@@ -117,7 +100,7 @@ u8 minigameChallengeOpponentPools[44] = {
 u8 minigameChallengeAIStrength[8] = {
     0x00, 0x01, 0x02, 0x03, 0x03, 0x00, 0x00, 0x00,
 };
-u8 lbl_3_data_18980[4] = {
+u8 toyField_challengeAIStrength[4] = {
     2, 0, 0, 0,
 };
 f32 toyFieldFielderStartCoords[6] = {
@@ -125,14 +108,14 @@ f32 toyFieldFielderStartCoords[6] = {
     12.0f, 40.0f,
     -12.0f, 40.0f,
 };
-s16 lbl_3_data_1899C[4] = {
+s16 toyField_turnEndFadeFrames[4] = {
     120, 90, 20, 0,
 };
-u8 lbl_3_data_189A4[8] = {
+u8 toyField_turnsByInningOption[8] = {
     0x0A, 0x14, 0x1E, 0x28, 0x32, 0x0A, 0x00, 0x00,
 };
 // panel collision code 0x70..0x78 -> TOY_FIELD_RESULT
-u8 lbl_3_data_189AC[12] = {
+u8 toyField_panelResults[12] = {
     0,
     TOY_FIELD_RESULT_CAUGHT,
     TOY_FIELD_RESULT_SINGLE,
@@ -143,15 +126,15 @@ u8 lbl_3_data_189AC[12] = {
     10,
     11,
 };
-s16 lbl_3_data_189B8[6] = {
+s16 toyField_slotConsts[6] = {
     10, 20, 30, 10, 100, 0,
 };
-s16 lbl_3_data_189C4[3][7] = {
+s16 toyField_reelSymbols[3][7] = {
     { 0, 2, 3, 4, 5, 6, 7 },
     { 5, 0, 3, 2, 7, 4, 6 },
     { 4, 0, 6, 3, 5, 7, 2 },
 };
-u8 lbl_3_data_189F0[3][3][3][8] = {
+u8 toyField_slotEventWeights[3][3][3][8] = {
     {
         {
             { 20, 0, 13, 20, 0, 2, 5, 40 },
@@ -204,7 +187,7 @@ u8 lbl_3_data_189F0[3][3][3][8] = {
         },
     },
 };
-f32 lbl_3_data_18AC8[10][4] = {
+f32 toyField_coinSpawnAreas[10][4] = {
     { 17.7f, 37.1f, 9.0f, 14.0f },
     { 0.0f, 52.0f, 9.0f, 14.0f },
     { -17.7f, 37.1f, 9.0f, 14.0f },
@@ -222,13 +205,13 @@ u8 lbl_3_data_18B68[32] = {
     0x01, 0x00, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00,
     0x02, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
-f32 lbl_3_data_18B88[5] = {
+f32 toyField_coinPickupRadii[5] = {
     0.84f, 0.88f, 0.92f, 0.96f, 1.0f,
 };
-f32 lbl_3_data_18B9C[5] = {
+f32 toyField_coinPhysicsConsts[5] = {
     0.004f, 0.985f, 0.65f, 0.5f, 1.5f,
 };
-s16 lbl_3_data_18BB0[4] = {
+s16 toyField_coinLifetimeFrames[4] = {
     240, 180, 180, 150,
 };
 typedef struct {
@@ -269,12 +252,6 @@ s16 minigameTuningConstants[10] = {
 
 #define TOY_FIELD_COIN_COUNT 100
 
-#define SATURATING_INCREMENT(counter) \
-    if ((counter) < 0x7FFE) {         \
-        (counter)++;                  \
-    } else {                          \
-        (counter) = 0x7FFF;           \
-    }
 
 #define SATURATING_BYTE_INCREMENT(counter) \
     if ((counter) < 0xFE) {                 \
@@ -283,13 +260,13 @@ s16 minigameTuningConstants[10] = {
         (counter) = 0xFF;                   \
     }
 
-#define TOY_FIELD_COIN_GRAVITY (lbl_3_data_18B9C[0])
-#define TOY_FIELD_COIN_DAMPING (lbl_3_data_18B9C[1])
-#define TOY_FIELD_COIN_BOUNCE (lbl_3_data_18B9C[2])
-#define TOY_FIELD_COIN_FLOOR (lbl_3_data_18B9C[3])
-#define TOY_FIELD_COIN_VISIBLE(i) ((&g_Minigame.wallBall_coinsVisibleInd)[i])
-#define TOY_FIELD_COIN_POSITION(i) ((&g_Minigame.wallBall_coinCoordinates)[i])
-#define TOY_FIELD_COIN_VELOCITY(i) ((&g_Minigame.wallBall_coinVelocity)[i])
+#define TOY_FIELD_COIN_GRAVITY (toyField_coinPhysicsConsts[0])
+#define TOY_FIELD_COIN_DAMPING (toyField_coinPhysicsConsts[1])
+#define TOY_FIELD_COIN_BOUNCE (toyField_coinPhysicsConsts[2])
+#define TOY_FIELD_COIN_FLOOR (toyField_coinPhysicsConsts[3])
+#define TOY_FIELD_COIN_VISIBLE(i) (g_Minigame.coinState[i])
+#define TOY_FIELD_COIN_POSITION(i) (g_Minigame.coinPos[i])
+#define TOY_FIELD_COIN_VELOCITY(i) (g_Minigame.coinVelocity[i])
 #define TOY_FIELD_PITCHER_SLOT (*(s8*)&g_Minigame.minigamePlayerSelectedOrder)
 #define TOY_FIELD_TURN_PLAYER (*(s8*)&g_Minigame.toyField_turnPlayer)
 #define TOY_FIELD_FIELDER_SLOT(i) (g_Minigame.playerSlots.participantSlot[(i)])
@@ -299,13 +276,13 @@ static inline void toyFieldPlayHazardSound(int idOffset, int fxOffset) {
     int stadium = g_d_GameSettings.StadiumID;
     SND_VOICEID voice = sndFXStartEx(
         stadiumHazardSoundIDs[stadium] + idOffset,
-        g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? lbl_3_data_84B8[fxOffset]
-                                                                 : stadiumHazardSoundFxRelated[stadium * 0x1E + fxOffset],
+        g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? toyFieldHazardSoundMix[fxOffset]
+                                                                 : stadiumHazardSoundMix[stadium * 0x1E + fxOffset],
         0x3F, 0);
     sndFXCtrl(voice, 0x5B,
               g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                  ? lbl_3_data_84B8[fxOffset + 1]
-                  : stadiumHazardSoundFxRelated[stadium * 0x1E + fxOffset + 1]);
+                  ? toyFieldHazardSoundMix[fxOffset + 1]
+                  : stadiumHazardSoundMix[stadium * 0x1E + fxOffset + 1]);
 }
 
 static inline void toyFieldRecordPoints(void) {
@@ -355,7 +332,8 @@ void toyfieldSimulation(void) {
     s16* latest;
 
     g_GameLogic.hudElementLoadingInd = 0;
-    g_GameLogic.hudLoadingRelated = 0;
+    g_GameLogic.hudHiddenBetweenPlays = 0;
+    // miniGameLatestPoints. Naming the array changes the code, so the offset stays.
     latest = (s16*)((u8*)&g_Minigame + 0x1898);
     g_Minigame._19A1 = 0;
     g_Minigame._1925 = 0;
@@ -384,7 +362,7 @@ void toyfieldSimulation(void) {
         toyFieldApplyGameSettings();
         break;
     case GAME_STATUS_DEFAULT:
-        initializeToyFieldSomething();
+        toyField_prepareNextPitch();
         break;
     case GAME_STATUS_AT_BAT:
         toyFieldAtBat();
@@ -408,7 +386,7 @@ void toyfieldSimulation(void) {
         toyFieldEndTurn();
         break;
     case GAME_STATUS_END_OF_GAME:
-        toyFieldStateTransitionRelated();
+        toyField_endOfGame();
         break;
     case GAME_STATUS_MVP_END_GAME:
         minigameEndSwitcher();
@@ -421,14 +399,14 @@ void toyfieldSimulation(void) {
         break;
     case GAME_STATUS_HOW_TO_PLAY_SCREEN:
         highLevelSimulationFlag[0] = TRUE;
-        SATURATING_INCREMENT(pauseControl._12);
-        pauseControl._004[0] = g_Controls[pauseControl.port].buttonInput;
-        pauseControl._004[1] = g_Controls[pauseControl.port].newButtonInput;
-        pauseControl._004[2] = g_Controls[pauseControl.port]._08;
+        SATURATING_INCREMENT(pauseControl.stateFrames);
+        pauseControl.input[0] = g_Controls[pauseControl.port].buttonInput;
+        pauseControl.input[1] = g_Controls[pauseControl.port].newButtonInput;
+        pauseControl.input[2] = g_Controls[pauseControl.port].repeatButtonInput;
         howToPlayScreen();
         break;
     }
-    if (g_Minigame._19CD == 1) {
+    if (g_Minigame.toyField_runsAwardState == 1) {
         int type = g_Minigame.toyField_runsScored + 4;
         if (type == 20 || type == 21) {
             latest[g_Minigame.rosterID] += g_Minigame.toyField_pointMultiplier * toyFieldScoreTable[type].batter;
@@ -447,7 +425,7 @@ void toyfieldSimulation(void) {
             latest[TOY_FIELD_FIELDER_SLOT(2)] += g_Minigame.toyField_pointMultiplier * fielderPoints;
         }
         toyFieldRecordPoints();
-        g_Minigame._19CD = 2;
+        g_Minigame.toyField_runsAwardState = 2;
     }
     for (i = 0; i < 4; i++) {
         g_Minigame.miniGameCurrentPoints[i] += g_Minigame.miniGameLatestPoints[i];
@@ -458,8 +436,8 @@ void toyfieldSimulation(void) {
             g_Minigame.miniGameCurrentPoints[i] = 0;
         }
     }
-    if (sound_crowd_EffectsStruct._30 != 0) {
-        sound_crowd_EffectsStruct._30--;
+    if (sound_crowd_EffectsStruct.coinSoundCooldown != 0) {
+        sound_crowd_EffectsStruct.coinSoundCooldown--;
     }
     minigameCalculateRankings();
 }
@@ -478,7 +456,7 @@ void toyFieldInit(void) {
     g_Minigame.targetParticipantCount = 2;
     g_Minigame.joinedPlayerCount = 1;
     g_Minigame.grandPrixInd = 0;
-    g_Minigame._19A7 = lbl_3_data_21270;
+    g_Minigame._19A7 = lbl_3_data_21270[0];
     g_Minigame.retryInd = 0;
     g_Minigame.nextDifficultyInd = 0;
     g_Minigame.menuMusicStartedInd = 0;
@@ -496,7 +474,7 @@ void toyFieldInit(void) {
         g_Minigame.playerSlots.aiControlledInd[i] = FALSE;
     }
     g_Minigame.miniGameNumberOfParticipants = 0;
-    sound_crowd_EffectsStruct._30 = 0;
+    sound_crowd_EffectsStruct.coinSoundCooldown = 0;
     initializeMinigameData();
     if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
         g_Minigame.challengeModeInd = 1;
@@ -516,7 +494,7 @@ void initializeMinigameData(void) {
         g_Minigame.playerSlots.fielderIndex[i] = -1;
         g_Minigame.playerSlots.runnerPlayerIndex[i] = -1;
         g_Minigame.playerSlots.playOrder[i] = -1;
-        g_Minigame.playerSlots._18[i] = i;
+        g_Minigame.playerSlots.shufflePool[i] = i;
         TOY_FIELD_ROLE_HISTORY(i) = 0xFF;
     }
     g_Minigame.toyField_runnerOnHome = 0;
@@ -526,19 +504,19 @@ void initializeMinigameData(void) {
     g_Minigame.turnNumberWithinRound = 0;
     g_Minigame.toyField_coinsRemaining = 0;
     g_Minigame.toyField_maxOuts = 3;
-    g_Minigame._19A6 = 0;
+    g_Minigame.toyField_allHitsTurns = 0;
     g_Minigame.challenge_minigame_haven_tWonYetIndicator = TRUE;
     g_Minigame.endSequencePhase = 0;
     g_Minigame._1911 = 0;
     g_Minigame.toyField_pointMultiplier = 1;
     g_Minigame.toyfield_waitFor_CoinsX2_AnimationToEnd = 0;
-    g_Minigame._19CD = 0;
-    g_Minigame.toyField_turnEndState = 0;
-    g_Minigame._19CF = 0;
-    g_Minigame.toyField_selectedTurns = lbl_3_data_189A4[g_Minigame.toyField_inningOptions[0]];
+    g_Minigame.toyField_runsAwardState = 0;
+    g_Minigame.toyField_allPanelsBonusState = 0;
+    g_Minigame.toyField_allPanelsHitFrames = 0;
+    g_Minigame.toyField_selectedTurns = toyField_turnsByInningOption[g_Minigame.toyField_inningOptions[0]];
     g_Minigame.toyField_turnNumber = 0;
     if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
-        g_Minigame.toyField_selectedTurns = lbl_3_data_189A4[5];
+        g_Minigame.toyField_selectedTurns = toyField_turnsByInningOption[5];
     }
     setPitchingConstants();
     initializeInMemBatter();
@@ -563,10 +541,10 @@ void toyFieldWaitForCharacterLoad(void) {
 
 // .text:0x000DF6D4 size:0x14C mapped:0x8071E768
 void toyFieldApplyGameSettings(void) {
-    switch (g_GameLogic._125) {
+    switch (g_GameLogic.gameStatusStep) {
     case 0:
         toyFieldSetupOpponents();
-        g_GameLogic._125++;
+        g_GameLogic.gameStatusStep++;
         break;
     }
     g_Minigame.challengeModeInd = 1;
@@ -586,7 +564,7 @@ void toyFieldSetupOpponents(void) {
     opponent = 0;
     for (i = 0; i < 4; i++) {
         if (g_d_GameSettings._35 != i) {
-            g_Minigame.playerSlots.aiStrength[i] = lbl_3_data_18980[opponent];
+            g_Minigame.playerSlots.aiStrength[i] = toyField_challengeAIStrength[opponent];
             opponent++;
         }
     }
@@ -598,57 +576,57 @@ void toyFieldSetupOpponents(void) {
 
 // .text:0x000DF3D8 size:0x230 mapped:0x8071E46C
 void toyFieldGameStartMovie(void) {
-    switch (g_GameLogic._125) {
+    switch (g_GameLogic.gameStatusStep) {
     case 0:
-        fn_3_E8AC8();
+        toyField_reloadLayout();
         changeSceneWithPortrait(SCENE_TRANSITION_OVERLAY_PLAY, 0);
-        g_Minigame.toyField_selectedTurns = lbl_3_data_189A4[g_Minigame.toyField_inningOptions[0]];
+        g_Minigame.toyField_selectedTurns = toyField_turnsByInningOption[g_Minigame.toyField_inningOptions[0]];
         if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
-            g_Minigame.toyField_selectedTurns = lbl_3_data_189A4[5];
+            g_Minigame.toyField_selectedTurns = toyField_turnsByInningOption[5];
         }
         hugeAnimStruct._307E = 1;
         HUGE_ANIM_FLAG(0x2D8E) = 0;
         hugeAnimStruct._307A = 3;
         if (g_Minigame.challengeModeInd != 0) {
-            g_GameLogic._125 = 1;
+            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
         } else {
             loadToyFieldCharacterFiles();
-            g_GameLogic._125 = 2;
+            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
         }
         break;
     case 1:
         minigameCharLoadQueueUpdate();
         if ((s8)g_Minigame.charLoadQueue[0] < 0) {
             loadToyFieldCharacterFiles();
-            g_GameLogic._125 = 2;
+            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
         }
         break;
     case 2:
-        if (fn_3_59AE4() == 0) {
+        if (updateToyFieldCharacterLoad() == 0) {
             break;
         }
-        g_GameLogic._125 = 3;
+        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
     case 3:
         if (loadAllMinigameAnimBanks() == 0) {
             break;
         }
         if (g_Minigame.retryInd != 0) {
-            g_GameLogic._125 = 6;
+            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_6;
         } else {
-            g_GameLogic._125 = 4;
+            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_4;
         }
-        sound_crowd_EffectsStruct._2C = 0;
+        sound_crowd_EffectsStruct.characterBankLoadStep = 0;
         break;
     case 4:
         if (soundBank_loadMinigamePlayersStep() != 0) {
-            g_GameLogic._125 = 6;
+            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_6;
         }
         break;
     case 6:
         if (sceneTransition[0x12] != 0) {
             if (g_GameLogic.framesInGameStatus >= 240 || camScript_isFinished() != 0) {
                 if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_B | INPUT_BUTTON_START) != 0) {
-                    g_GameLogic._125 = 7;
+                    g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_7;
                 }
             }
         }
@@ -657,14 +635,14 @@ void toyFieldGameStartMovie(void) {
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         if (sceneTransition[0x13] != 0) {
             camScript_stop();
-            fn_3_FBD58();
-            g_GameLogic._125 = 8;
+            camScript_releaseFov();
+            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_8;
         }
         break;
     case 8:
         toyFieldInitCoinModels();
         g_Minigame.retryInd = 0;
-        g_Minigame._19A2 = 0;
+        g_Minigame.toyField_basesLoadedTurns = 0;
         hugeAnimStruct._307A = 1;
         SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
         break;
@@ -678,15 +656,15 @@ void toyFieldTransitionToMinigameStart(void) {
     int remaining;
     int pickedCount;
     g_Scores.Inning++;
-    g_Scores._pad_AC = evaluateInningCondition(g_Scores.Inning);
+    g_Scores.inningPhase = evaluateInningCondition(g_Scores.Inning);
     g_BallsStrikesOuts.outs = 0;
     g_BallsStrikesOuts.storedOuts = 0;
-    animRelated[0xD5] = 1;
+    g_MatchHudState[0xD5] = 1;
     g_Minigame.turnNumberWithinRound = 0;
     g_Minigame.toyField_maxOuts = 3;
     g_Minigame.panelHitInd = FALSE;
-    g_Minigame._19A5 = 1;
-    g_Minigame._190F = 0;
+    g_Minigame.toyField_walkupAnimPendingInd = 1;
+    g_Minigame.toyField_turnsThisRound = 0;
     g_Minigame.toyField_outsRemaining = 3;
     g_Minigame._1911 = 0;
     g_Minigame.toyField_runnerOnHome = 0;
@@ -694,17 +672,17 @@ void toyFieldTransitionToMinigameStart(void) {
     g_Minigame.toyField_runnerOnSecond = 0;
     g_Minigame.toyField_runnerOnThird = 0;
     for (i = 0; i < g_Minigame.miniGameNumberOfParticipants; i++) {
-        g_Minigame.playerSlots._18[i] = i;
+        g_Minigame.playerSlots.shufflePool[i] = i;
     }
     remaining = g_Minigame.miniGameNumberOfParticipants;
     pickedCount = 0;
     for (i = 0; i < g_Minigame.miniGameNumberOfParticipants; i++) {
         int skip = RandomInt_Sim(remaining);
         for (j = 0; j < g_Minigame.miniGameNumberOfParticipants; j++) {
-            if (g_Minigame.playerSlots._18[j] >= 0) {
+            if (g_Minigame.playerSlots.shufflePool[j] >= 0) {
                 if (skip == 0) {
                     g_Minigame.playerSlots.playOrder[pickedCount] = j;
-                    g_Minigame.playerSlots._18[j] = -1;
+                    g_Minigame.playerSlots.shufflePool[j] = -1;
                     remaining--;
                     pickedCount++;
                     break;
@@ -719,16 +697,16 @@ void toyFieldTransitionToMinigameStart(void) {
 
 // .text:0x000DF00C size:0x250 mapped:0x8071E0A0
 void toyFieldTransitionPrepareNextPlay(void) {
-    switch (g_GameLogic._125) {
+    switch (g_GameLogic.gameStatusStep) {
     case 0:
-        if (g_Minigame._19A6 == 1) {
-            if (!(u8)fn_3_E8AC8()) {
+        if (g_Minigame.toyField_allHitsTurns == 1) {
+            if (!(u8)toyField_reloadLayout()) {
                 break;
             }
-            g_Minigame._19A6 = 0;
+            g_Minigame.toyField_allHitsTurns = 0;
         }
-        if (g_Minigame._19A2 != 0) {
-            g_Minigame._19A2--;
+        if (g_Minigame.toyField_basesLoadedTurns != 0) {
+            g_Minigame.toyField_basesLoadedTurns--;
         }
         g_Minigame.playerSlots.fielderIndex[0] = -1;
         g_Minigame.playerSlots.fielderIndex[1] = -1;
@@ -739,31 +717,31 @@ void toyFieldTransitionPrepareNextPlay(void) {
         resetPitcherValuesBetweenBatters(0);
         setBatterContactConstants();
         initializeMiniGameCharacters();
-        toyfieldRelated();
+        toyField_placeFielders();
         betweenABSetPitcherBatter();
-        fn_3_E1370(0);
+        minigame_applySelectedHandedness(0);
         us80893314[1] = 1;
-        g_GameLogic.pre_PostMiniGameInd = TRUE;
-        g_GameLogic.minigameLastTurnSuccessInd = TRUE;
+        g_GameLogic.playersResetPending = TRUE;
+        g_GameLogic.playersJustReset = TRUE;
         g_BallsStrikesOuts.strikes = 0;
         g_BallsStrikesOuts.balls = 0;
         highLevelSimulationFlag[2] = 0;
-        g_GameLogic._125++;
+        g_GameLogic.gameStatusStep++;
         break;
     case 1:
-        if (g_Minigame._19C7 != 0) {
+        if (g_Minigame.toyField_newBatterInd != 0) {
             if (loadBatterActor() != 0) {
                 us80893314[1] = 1;
-                g_GameLogic._125++;
+                g_GameLogic.gameStatusStep++;
             }
         } else {
-            g_GameLogic._125++;
+            g_GameLogic.gameStatusStep++;
         }
         break;
     default:
-        initializeToyFieldSomething();
-        g_Minigame._190F++;
-        if (g_Minigame._190F == 1) {
+        toyField_prepareNextPitch();
+        g_Minigame.toyField_turnsThisRound++;
+        if (g_Minigame.toyField_turnsThisRound == 1) {
             g_Minigame._1911 = 1;
         }
         SATURATING_INCREMENT(g_Minigame.toyField_turnNumber);
@@ -783,10 +761,10 @@ void toyFieldTransitionPrepareNextPlay(void) {
 void toyFieldAssignTurnRoles(void) {
     int i;
     int nextSlot;
-    g_Minigame._19C7 = FALSE;
+    g_Minigame.toyField_newBatterInd = FALSE;
     if (g_Minigame.toyField_turnNumber == 0) {
         int skip;
-        g_Minigame._19C7 = TRUE;
+        g_Minigame.toyField_newBatterInd = TRUE;
         skip = RandomInt_Sim(3);
         for (i = 0; i < 4; i++) {
             if (g_Minigame.rosterID != i) {
@@ -821,7 +799,7 @@ void toyFieldAssignTurnRoles(void) {
                 g_Minigame.minigamePlayerSelectedOrder = g_Minigame.playerSlots.participantSlot[pick];
             }
             g_Minigame.rosterID = g_Minigame.toyField_turnPlayer;
-            g_Minigame._19C7 = TRUE;
+            g_Minigame.toyField_newBatterInd = TRUE;
         }
         {
             s8 j;
@@ -864,12 +842,12 @@ void toyFieldAssignTurnRoles(void) {
 }
 
 // .text:0x000DE744 size:0x44C mapped:0x8071D7D8
-void initializeToyFieldSomething(void) {
+void toyField_prepareNextPitch(void) {
     s32 i;
-    initializeStgh2();
-    setDefaultPlayTrackingVariables2();
+    toyField_resetPlayStructs();
+    resetPlayAnimFlags();
     VEC_COPY(&g_Runners[0].positionStored, &g_Runners[0].position);
-    g_Runners[0].unused_AIRelated = 1;
+    g_Runners[0].unused_batterRunnerInd = 1;
     g_Runners[0].battingHand = g_Batter.batterHand;
     g_Runners[0].batterStayInBattersBoxReason = 1;
     g_Runners[0].position.x = g_Batter.batterPos.x;
@@ -882,14 +860,14 @@ void initializeToyFieldSomething(void) {
     g_BallsStrikesOuts.storedOuts = 0;
     g_Ball.totalFramesAtPlay = 0;
     pauseControl.isPaused = 0;
-    g_Scores._C5 = 0;
-    g_Minigame.turnOverStatus = 0;
-    g_Minigame.pointsTargetReachedInd = FALSE;
-    g_Minigame.toyFieldBallStateResult2 = 0;
+    g_Scores.gameEndBannerQueued = 0;
+    g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_PLAYING;
+    g_Minigame.batterTurnOverInd = FALSE;
+    g_Minigame.toyField_turnResult = 0;
     g_Minigame.framesSincePanelHit = 0;
     g_Minigame.toyField_runsScored = 0;
     g_Minigame.toyField_runnerOnHome = 1;
-    g_Minigame.toyFieldStateInd_collisionRelated = 0;
+    g_Minigame.toyField_firstPanelHitCode = 0;
     g_Minigame.toyField_coinsRemaining = 0;
     g_Minigame.panelHitInd = FALSE;
     g_Minigame.toyField_pointsCountingInd = 0;
@@ -899,23 +877,23 @@ void initializeToyFieldSomething(void) {
     g_Minigame.TF_framesSinceHittingPanel = 0;
     g_Minigame.TF_ballDespawnedInd = FALSE;
     g_Minigame._190E = 0;
-    g_Minigame.maybeTFCollisionResultState = 0;
-    g_Minigame.toyFieldBallStateResult = 0;
-    g_Minigame._19BC = 0;
-    g_Minigame._19D0 = 0;
-    g_Minigame._19CD = 0;
-    g_Minigame._19CF = 0;
-    if (g_Minigame.toyField_turnEndState == 3) {
-        fn_3_E67F4();
+    g_Minigame.toyField_bouncePanelResult = 0;
+    g_Minigame.toyField_ballResult = 0;
+    g_Minigame.toyField_framesSinceTurnEndText = 0;
+    g_Minigame.toyField_turnPlayerRunsHomeInd = 0;
+    g_Minigame.toyField_runsAwardState = 0;
+    g_Minigame.toyField_allPanelsHitFrames = 0;
+    if (g_Minigame.toyField_allPanelsBonusState == 3) {
+        toyField_resetHitPanels();
     }
-    g_Minigame.toyField_turnEndState = 0;
+    g_Minigame.toyField_allPanelsBonusState = 0;
     for (i = 0; i < 4; i++) {
         g_Minigame.minigamePoints_current_Latest[i][0] = g_Minigame.miniGameCurrentPoints[i];
         g_Minigame.minigamePoints_current_Latest[i][1] = 0;
         g_Minigame.toyField_eventPlayers[i] = -1;
     }
     for (i = 0; i < TOY_FIELD_COIN_COUNT; i++) {
-        (&g_Minigame.wallBall_coinsVisibleInd)[i] = FALSE;
+        g_Minigame.coinState[i] = FALSE;
     }
     for (i = 0; i < 4; i++) {
         if ((&g_Minigame.toyField_runnerOnHome)[i] != 0) {
@@ -932,14 +910,14 @@ void initializeToyFieldSomething(void) {
     g_FieldingLogic.canEndPlayOnLooseBallInd = FALSE;
     g_FieldingLogic.always0__ = 0;
     g_FieldingLogic.framesSince3rdOutWasMade = 0;
-    g_RunningLogic._13 = 0;
-    if (g_GameLogic.pre_PostMiniGameInd) {
-        g_GameLogic.minigameLastTurnSuccessInd = TRUE;
+    g_RunningLogic.predictedHomeRunInd = 0;
+    if (g_GameLogic.playersResetPending) {
+        g_GameLogic.playersJustReset = TRUE;
         g_GameLogic.hudElementLoadingInd = TRUE;
     } else {
-        g_GameLogic.minigameLastTurnSuccessInd = FALSE;
+        g_GameLogic.playersJustReset = FALSE;
     }
-    g_GameLogic.pre_PostMiniGameInd = FALSE;
+    g_GameLogic.playersResetPending = FALSE;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
 }
@@ -947,18 +925,18 @@ void initializeToyFieldSomething(void) {
 // .text:0x000DE610 size:0x134 mapped:0x8071D6A4
 void toyFieldEndTurn(void) {
     g_Minigame.panelHitInd = FALSE;
-    if (g_Minigame._19A6 != 0) {
-        g_Minigame._19A6--;
+    if (g_Minigame.toyField_allHitsTurns != 0) {
+        g_Minigame.toyField_allHitsTurns--;
         if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_WALK || g_Pitcher.strikeOutOrWalk == AT_BAT_END_HIT_BY_PITCH) {
-            g_Minigame._19A6 = 3;
+            g_Minigame.toyField_allHitsTurns = 3;
         }
     }
     g_BallsStrikesOuts.outs = 0;
     g_BallsStrikesOuts.storedOuts = 0;
-    g_Minigame._19A5 = 1;
+    g_Minigame.toyField_walkupAnimPendingInd = 1;
     if (g_Minigame.rosterID != (s8)g_Minigame.toyField_turnPlayer || g_Minigame.playerSlots.rank[g_Minigame.rosterID] == 1) {
         if (g_Minigame.toyField_turnNumber >= g_Minigame.toyField_selectedTurns) {
-            pauseControl.state = 0;
+            pauseControl.state = TOY_FIELD_PAUSE_STATE_INIT;
             SetGameStatus(GAME_STATUS_MVP_END_GAME);
             return;
         }
@@ -1037,26 +1015,26 @@ void toyFieldAtBat(void) {
         atBat_Pitcher();
         atBat_batter();
         miniGameFielding();
-        if (g_Minigame.toyFieldBallStateResult2 == 0 && g_Pitcher.strikeOutOrWalk != AT_BAT_END_NONE) {
+        if (g_Minigame.toyField_turnResult == 0 && g_Pitcher.strikeOutOrWalk != AT_BAT_END_NONE) {
             if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {
-                g_Minigame.toyFieldBallStateResult2 = TOY_FIELD_RESULT_CAUGHT;
+                g_Minigame.toyField_turnResult = TOY_FIELD_RESULT_CAUGHT;
             } else if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_WALK) {
-                g_Minigame.toyFieldBallStateResult2 = TOY_FIELD_RESULT_WALK;
+                g_Minigame.toyField_turnResult = TOY_FIELD_RESULT_WALK;
             } else {
-                g_Minigame.toyFieldBallStateResult2 = TOY_FIELD_RESULT_HIT_BY_PITCH;
+                g_Minigame.toyField_turnResult = TOY_FIELD_RESULT_HIT_BY_PITCH;
             }
         }
-        if (g_Minigame.toyFieldBallStateResult2 != 0) {
-            toyFieldPoints();
+        if (g_Minigame.toyField_turnResult != 0) {
+            toyField_processBallResult();
         }
-        if (g_Minigame.turnOverStatus != 0) {
+        if (g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {
             toyFieldAtBatOutcome();
         }
     }
 }
 
 // .text:0x000DDF1C size:0x84 mapped:0x8071CFB0
-void initializeStgh2(void) {
+void toyField_resetPlayStructs(void) {
     setPitcherStatsToInMemPitcher(TOY_FIELD_PITCHER_SLOT);
     setDefaultInMemBall();
     setDefaultInMemPitcher();
@@ -1068,21 +1046,21 @@ void initializeStgh2(void) {
     pauseStateOnStadiums();
     g_FieldingLogic.playOverCounter = 0;
     g_GameLogic.homeRunWordAnimationCompletedInd = 0;
-    g_UnkSimulation_31AC0._05 = 0;
-    g_UnkSimulation_31AC0._06 = 4;
+    g_SimulationControl.holdInd = 0;
+    g_SimulationControl.holdFrames = 4;
 }
 
 // .text:0x000DDD60 size:0x1BC mapped:0x8071CDF4
 void toyFieldAtBatOutcome(void) {
-    if (g_Minigame.turnOverStatus == 1) {
-        g_Minigame.turnOverStatus = 2;
-        g_GameLogic.CountdownUntilFade = lbl_3_data_1899C[0];
+    if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_JUST_ENDED) {
+        g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_COUNTDOWN;
+        g_GameLogic.CountdownUntilFade = toyField_turnEndFadeFrames[0];
     }
     g_GameLogic.CountdownUntilFade--;
-    if (g_Minigame.toyField_pointsCountingInd != 0 && g_GameLogic.CountdownUntilFade < lbl_3_data_1899C[1]) {
-        g_GameLogic.CountdownUntilFade = lbl_3_data_1899C[1];
+    if (g_Minigame.toyField_pointsCountingInd != 0 && g_GameLogic.CountdownUntilFade < toyField_turnEndFadeFrames[1]) {
+        g_GameLogic.CountdownUntilFade = toyField_turnEndFadeFrames[1];
     }
-    if (g_GameLogic.CountdownUntilFade == lbl_3_data_1899C[1] - 10) {
+    if (g_GameLogic.CountdownUntilFade == toyField_turnEndFadeFrames[1] - 10) {
         toyFieldQueueTurnEndText();
     }
     if (g_GameLogic.CountdownUntilFade == 7) {
@@ -1105,49 +1083,49 @@ void toyFieldLiveBall(void) {
     }
     ballPhysics();
     miniGameDash();
-    if (g_Minigame._19CF != 0) {
-        if (g_Minigame.toyField_turnEndState == 0) {
+    if (g_Minigame.toyField_allPanelsHitFrames != 0) {
+        if (g_Minigame.toyField_allPanelsBonusState == 0) {
             toyFieldApplyBallResult();
         }
-    } else if (g_Minigame.toyFieldBallStateResult != 0 && g_Minigame.toyFieldBallStateResult2 == 0) {
+    } else if (g_Minigame.toyField_ballResult != 0 && g_Minigame.toyField_turnResult == 0) {
         toyFieldApplyBallResult();
-    } else if (g_Minigame.toyFieldBallStateResult2 == 0) {
+    } else if (g_Minigame.toyField_turnResult == 0) {
         processToyFieldBallState();
     }
-    if (g_Minigame.toyFieldBallStateResult2 != 0) {
-        toyFieldPoints();
+    if (g_Minigame.toyField_turnResult != 0) {
+        toyField_processBallResult();
     }
-    if (g_Minigame.turnOverStatus != 0) {
+    if (g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {
         toyFieldLiveBallOutcome();
     }
 }
 
 // .text:0x000DD3FC size:0x5A8 mapped:0x8071C490
 void toyFieldLiveBallOutcome(void) {
-    if (g_Minigame.turnOverStatus == 1) {
-        g_Minigame.turnOverStatus = 2;
-        g_GameLogic.CountdownUntilFade = lbl_3_data_1899C[0];
-        if (g_Minigame.toyFieldBallStateResult2 == TOY_FIELD_RESULT_FOUL && g_Ball.foulBuntStrikeoutInd == 0) {
-            g_GameLogic.CountdownUntilFade = lbl_3_data_1899C[2];
+    if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_JUST_ENDED) {
+        g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_COUNTDOWN;
+        g_GameLogic.CountdownUntilFade = toyField_turnEndFadeFrames[0];
+        if (g_Minigame.toyField_turnResult == TOY_FIELD_RESULT_FOUL && g_Ball.foulBuntStrikeoutInd == 0) {
+            g_GameLogic.CountdownUntilFade = toyField_turnEndFadeFrames[2];
         }
     }
     g_GameLogic.CountdownUntilFade--;
-    if (g_Minigame.toyField_pointsCountingInd != 0 && g_Minigame.toyField_turnEndState == 0 && g_GameLogic.CountdownUntilFade < lbl_3_data_1899C[1]) {
-        g_GameLogic.CountdownUntilFade = lbl_3_data_1899C[1];
+    if (g_Minigame.toyField_pointsCountingInd != 0 && g_Minigame.toyField_allPanelsBonusState == 0 && g_GameLogic.CountdownUntilFade < toyField_turnEndFadeFrames[1]) {
+        g_GameLogic.CountdownUntilFade = toyField_turnEndFadeFrames[1];
     }
-    if (g_Minigame.toyField_coinsRemaining != 0 && g_GameLogic.CountdownUntilFade < lbl_3_data_1899C[1]) {
-        g_GameLogic.CountdownUntilFade = lbl_3_data_1899C[1];
+    if (g_Minigame.toyField_coinsRemaining != 0 && g_GameLogic.CountdownUntilFade < toyField_turnEndFadeFrames[1]) {
+        g_GameLogic.CountdownUntilFade = toyField_turnEndFadeFrames[1];
     }
 
-    if (g_Minigame.toyField_turnEndState != 0 && g_Minigame.toyField_turnEndState < 3) {
+    if (g_Minigame.toyField_allPanelsBonusState != 0 && g_Minigame.toyField_allPanelsBonusState < 3) {
         int i;
-        if (g_GameLogic.CountdownUntilFade <= lbl_3_data_1899C[1] - 10) {
+        if (g_GameLogic.CountdownUntilFade <= toyField_turnEndFadeFrames[1] - 10) {
             g_GameLogic.CountdownUntilFade++;
         }
-        if (g_Minigame.toyField_turnEndState == 1) {
+        if (g_Minigame.toyField_allPanelsBonusState == 1) {
             toyFieldAwardPoints(12);
-            g_Minigame.toyField_turnEndFrames = 0;
-            g_Minigame.toyField_turnEndState = 2;
+            g_Minigame.toyField_allPanelsBonusFrames = 0;
+            g_Minigame.toyField_allPanelsBonusState = 2;
             for (i = 0; i < 4; i++) {
                 if (g_Minigame.toyField_prevRunnerOn[i] != 0) {
                     (&g_Minigame.toyField_runnerOnHome)[i] = 0;
@@ -1157,26 +1135,26 @@ void toyFieldLiveBallOutcome(void) {
                 toyFieldPlayHazardSound(0x1A, 0x34);
             }
         }
-        SATURATING_INCREMENT(g_Minigame.toyField_turnEndFrames);
-        if (g_Minigame.toyField_turnEndFrames > minigameTuningConstants[3]) {
-            g_Minigame.toyField_turnEndState = 3;
+        SATURATING_INCREMENT(g_Minigame.toyField_allPanelsBonusFrames);
+        if (g_Minigame.toyField_allPanelsBonusFrames > minigameTuningConstants[3]) {
+            g_Minigame.toyField_allPanelsBonusState = 3;
         }
     }
 
     if (g_Minigame.TF_ballDespawnedInd == FALSE && g_Ball.fielderWBallIndex < 0 && g_Ball.deadBallReason == DEAD_BALL_REASON_NONE &&
         g_Ball.AtBat_ContactResult >= 0) {
         if (g_GameLogic.CountdownUntilFade <=
-            lbl_3_data_1899C[1] - 10 + specialFielderActionConstants.standardCatchSearchFrames) {
+            toyField_turnEndFadeFrames[1] - 10 + specialFielderActionConstants.standardCatchSearchFrames) {
             g_GameLogic.CountdownUntilFade++;
         }
     }
-    if (g_GameLogic.CountdownUntilFade == lbl_3_data_1899C[1] - 10) {
-        if (g_Minigame._19CD == 1 || g_Minigame._19CD == 2 || (g_Minigame._19CD != 3 && g_Minigame.toyField_runsScored != 0)) {
+    if (g_GameLogic.CountdownUntilFade == toyField_turnEndFadeFrames[1] - 10) {
+        if (g_Minigame.toyField_runsAwardState == 1 || g_Minigame.toyField_runsAwardState == 2 || (g_Minigame.toyField_runsAwardState != 3 && g_Minigame.toyField_runsScored != 0)) {
             g_GameLogic.CountdownUntilFade++;
         } else {
             toyFieldQueueTurnEndText();
         }
-        SATURATING_INCREMENT(g_Minigame._19BC);
+        SATURATING_INCREMENT(g_Minigame.toyField_framesSinceTurnEndText);
     }
     if (g_GameLogic.CountdownUntilFade == 7) {
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
@@ -1188,16 +1166,16 @@ void toyFieldLiveBallOutcome(void) {
 
 // .text:0x000DD37C size:0x80 mapped:0x8071C410
 void toyFieldFinishTurn(void) {
-    if (g_Minigame.toyField_turnEndState != 0) {
+    if (g_Minigame.toyField_allPanelsBonusState != 0) {
         camScript_stop();
-        fn_3_FBD58();
+        camScript_releaseFov();
     }
-    g_GameLogic.pre_PostMiniGameInd = 1;
-    g_GameLogic.minigameLastTurnSuccessInd = 1;
-    g_GameLogic.hudLoadingRelated = 1;
+    g_GameLogic.playersResetPending = 1;
+    g_GameLogic.playersJustReset = 1;
+    g_GameLogic.hudHiddenBetweenPlays = 1;
     trackLastPitchInfo();
-    if (g_Minigame.pointsTargetReachedInd == FALSE) {
-        toyfieldRelated();
+    if (g_Minigame.batterTurnOverInd == FALSE) {
+        toyField_placeFielders();
         SetGameStatus(GAME_STATUS_DEFAULT);
     } else {
         SetGameStatus(GAME_STATUS_TRANSITION);
@@ -1207,7 +1185,7 @@ void toyFieldFinishTurn(void) {
 // .text:0x000DD1A8 size:0x1D4 mapped:0x8071C23C
 void toyFieldInningTransition(void) {
     BOOL done;
-    switch (g_GameLogic._125) {
+    switch (g_GameLogic.gameStatusStep) {
     case 0:
         if (g_Minigame.toyField_turnNumber == 0) {
             if (RandomInt_Sim(100) < minigameTuningConstants[7] || g_Minigame.humanPlayerCount == 4) {
@@ -1215,18 +1193,18 @@ void toyFieldInningTransition(void) {
                 do {
                     g_Minigame.rosterID = RandomInt_Sim(4);
                     attempts++;
-                } while (attempts < 100 && g_Minigame.minigameControlStruct[0].battingHandedness[(s8)g_Minigame.rosterID] != 0);
+                } while (attempts < 100 && g_Minigame.playerSlots.aiControlledInd[(s8)g_Minigame.rosterID] != 0);
             } else {
                 int attempts = 0;
                 do {
                     g_Minigame.rosterID = RandomInt_Sim(4);
                     attempts++;
-                } while (attempts < 100 && g_Minigame.minigameControlStruct[0].battingHandedness[(s8)g_Minigame.rosterID] == 0);
+                } while (attempts < 100 && g_Minigame.playerSlots.aiControlledInd[(s8)g_Minigame.rosterID] == 0);
             }
         }
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
-        g_GameLogic._125 = 1;
+        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
         break;
     case 1:
         done = FALSE;
@@ -1238,14 +1216,14 @@ void toyFieldInningTransition(void) {
             }
         }
         if (done) {
-            g_GameLogic._125 = 2;
+            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         break;
     case 2:
         if (sceneTransition[0x13] != 0) {
             camScript_stop();
-            fn_3_FBD58();
+            camScript_releaseFov();
             SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         }
         break;
@@ -1253,19 +1231,19 @@ void toyFieldInningTransition(void) {
 }
 
 // .text:0x000DD000 size:0x1A8 mapped:0x8071C094
-void toyFieldStateTransitionRelated(void) {
-    switch (g_GameLogic._125) {
+void toyField_endOfGame(void) {
+    switch (g_GameLogic.gameStatusStep) {
     case 0:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        g_GameLogic._125 = 1;
+        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
         break;
     case 1:
         if (g_GameLogic.framesInGameStatus > 1800) {
-            g_GameLogic._125 = 2;
+            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
             g_GameLogic.framesInGameStatus_copy = 0;
         } else if (g_GameLogic.framesInGameStatus > 300) {
             if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
-                g_GameLogic._125 = 2;
+                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
                 g_GameLogic.framesInGameStatus_copy = 0;
             }
         }
@@ -1273,21 +1251,21 @@ void toyFieldStateTransitionRelated(void) {
     case 2:
         if (g_GameLogic.framesInGameStatus_copy > 30) {
             if (g_Minigame.challengeModeInd != 0) {
-                g_GameLogic._125 = 4;
+                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_4;
             } else {
-                g_GameLogic._125 = 3;
+                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
             }
         }
         break;
     case 3:
-        pauseControl._1D1 = 0;
-        pauseControl.state = 0;
+        pauseControl.screen = 0;
+        pauseControl.state = TOY_FIELD_PAUSE_STATE_INIT;
         SetGameStatus(GAME_STATUS_MINIGAME_POST_MENU);
         break;
     case 4:
         changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         if (sceneTransition[0x13] != 0) {
-            g_GameLogic._125 = 10;
+            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_10;
         }
         break;
     case 5:
@@ -1305,11 +1283,11 @@ void toyFieldStateTransitionRelated(void) {
 void toyFieldCheckForPause(void) {
     int i;
     for (i = 0; i < g_Minigame.miniGameNumberOfParticipants; i++) {
-        s8 port = g_Minigame.minigameControlStruct[0].characterIndex[i];
-        if (port >= 0 && g_Minigame.minigameControlStruct[0].battingHandedness[i] == 0 &&
+        s8 port = g_Minigame.playerSlots.characterIndex[i];
+        if (port >= 0 && g_Minigame.playerSlots.aiControlledInd[i] == 0 &&
             (g_Controls[port].newButtonInput & INPUT_BUTTON_START)) {
             pauseControl.isPaused = 1;
-            pauseControl.port = g_Minigame.minigameControlStruct[0].characterIndex[i];
+            pauseControl.port = g_Minigame.playerSlots.characterIndex[i];
             pauseMenu_setScreen(0);
             QueueTextToDisplay(14, 0);
             break;
@@ -1332,73 +1310,73 @@ void toyFieldWaitForPause(void) {
 // .text:0x000DCC80 size:0x250 mapped:0x8071BD14
 void toyFieldPause(void) {
     SATURATING_INCREMENT(pauseControl.counter);
-    SATURATING_INCREMENT(pauseControl._12);
+    SATURATING_INCREMENT(pauseControl.stateFrames);
     highLevelSimulationFlag[0] = TRUE;
-    pauseControl._004[0] = g_Controls[pauseControl.port].buttonInput;
-    pauseControl._004[1] = g_Controls[pauseControl.port].newButtonInput;
-    pauseControl._004[2] = g_Controls[pauseControl.port]._08;
+    pauseControl.input[0] = g_Controls[pauseControl.port].buttonInput;
+    pauseControl.input[1] = g_Controls[pauseControl.port].newButtonInput;
+    pauseControl.input[2] = g_Controls[pauseControl.port].repeatButtonInput;
     switch (pauseControl.state) {
-    case 0:
+    case TOY_FIELD_PAUSE_STATE_INIT:
         pauseControl.cursor = 0;
         pauseControl.isPaused = 0;
-        pauseControl._1D0 = 0x11;
-        pauseControl.state = 1;
+        pauseControl.optionSet = TOY_FIELD_MENU_PAUSE;
+        pauseControl.state = TOY_FIELD_PAUSE_STATE_OPENING;
         break;
-    case 1:
-        pauseControl._12 = 0;
-        pauseControl.state = 2;
+    case TOY_FIELD_PAUSE_STATE_OPENING:
+        pauseControl.stateFrames = 0;
+        pauseControl.state = TOY_FIELD_PAUSE_STATE_OPEN_WAIT;
         break;
-    case 2:
-        if (pauseControl._12 >= 20) {
-            pauseControl.state = 3;
+    case TOY_FIELD_PAUSE_STATE_OPEN_WAIT:
+        if (pauseControl.stateFrames >= 20) {
+            pauseControl.state = TOY_FIELD_PAUSE_STATE_MENU;
         }
         break;
-    case 3:
+    case TOY_FIELD_PAUSE_STATE_MENU:
         toyFieldPauseMenuInput();
-        pauseControl._12 = 0;
+        pauseControl.stateFrames = 0;
         break;
-    case 4:
-        pauseControl._1D9 = 1;
-        pauseControl.state = 5;
+    case TOY_FIELD_PAUSE_STATE_RESUME:
+        pauseControl.optionListExit = 1;
+        pauseControl.state = TOY_FIELD_PAUSE_STATE_RESUME_WAIT;
         break;
-    case 5:
-        if (pauseControl._1D9 == 3) {
+    case TOY_FIELD_PAUSE_STATE_RESUME_WAIT:
+        if (pauseControl.optionListExit == 3) {
             SetGameStatus(GAME_STATUS_AT_BAT);
         }
         break;
-    case 6:
-        pauseControl._1D9 = 1;
-        pauseControl.state = 7;
+    case TOY_FIELD_PAUSE_STATE_HOW_TO_PLAY:
+        pauseControl.optionListExit = 1;
+        pauseControl.state = TOY_FIELD_PAUSE_STATE_HOW_TO_PLAY_WAIT;
         break;
-    case 7:
-        if (pauseControl._1D9 == 3) {
-            pauseControl._220 = 2;
-            pauseControl.state = 0;
+    case TOY_FIELD_PAUSE_STATE_HOW_TO_PLAY_WAIT:
+        if (pauseControl.optionListExit == 3) {
+            pauseControl.helpTopic = 2;
+            pauseControl.state = TOY_FIELD_PAUSE_STATE_INIT;
             SetGameStatus(GAME_STATUS_HOW_TO_PLAY_SCREEN);
         }
         break;
-    case 8:
+    case TOY_FIELD_PAUSE_STATE_HELP_PAGES:
         minigamePauseHelpUpdate();
         break;
-    case 9:
-        switch (exitMenu_main(pauseControl._004[1])) {
+    case TOY_FIELD_PAUSE_STATE_QUIT_PROMPT:
+        switch (exitMenu_main(pauseControl.input[1])) {
         case 1:
             g_GameLogic.framesInGameStatus_copy = 0;
-            pauseControl.state = 10;
+            pauseControl.state = TOY_FIELD_PAUSE_STATE_QUIT;
             break;
         case 2:
-            pauseControl.state = 3;
+            pauseControl.state = TOY_FIELD_PAUSE_STATE_MENU;
             break;
         }
         break;
-    case 10:
+    case TOY_FIELD_PAUSE_STATE_QUIT:
         if (g_GameLogic.framesInGameStatus_copy > 45) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
         if (sceneTransition[0x13] != 0) {
-            pauseControl._1D9 = 2;
+            pauseControl.optionListExit = 2;
             g_d_GameSettings._13 = 1;
-            fn_8004CC18();
+            messageBox_forceClosed();
             g_GameLogic.framesOfExitingToMenu = 1;
         }
         break;
@@ -1407,82 +1385,82 @@ void toyFieldPause(void) {
 
 // .text:0x000DCA68 size:0x218 mapped:0x8071BAFC
 void toyFieldPauseMenuInput(void) {
-    if (pauseControl._004[1] & INPUT_BUTTON_START) {
-        pauseControl.state = 4;
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
-    } else if (pauseControl._004[1] & INPUT_BUTTON_A) {
+    if (pauseControl.input[1] & INPUT_BUTTON_START) {
+        pauseControl.state = TOY_FIELD_PAUSE_STATE_RESUME;
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+    } else if (pauseControl.input[1] & INPUT_BUTTON_A) {
         if (pauseControl.cursor == 0) {
-            pauseControl.state = 4;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            pauseControl.state = TOY_FIELD_PAUSE_STATE_RESUME;
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (pauseControl.cursor == 1) {
-            pauseControl.state = 8;
-            pauseControl._1D4 = 0;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            pauseControl.state = TOY_FIELD_PAUSE_STATE_HELP_PAGES;
+            pauseControl.minigameHelpState = MINIGAME_PAUSE_HELP_STAGE_INIT;
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (pauseControl.cursor == 2) {
-            pauseControl.state = 6;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            pauseControl.state = TOY_FIELD_PAUSE_STATE_HOW_TO_PLAY;
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         } else if (pauseControl.cursor == 3) {
             exitMenu_resetFrame();
-            pauseControl.state = 9;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            pauseControl.state = TOY_FIELD_PAUSE_STATE_QUIT_PROMPT;
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         }
-    } else if (pauseControl._004[1] & INPUT_BUTTON_B) {
+    } else if (pauseControl.input[1] & INPUT_BUTTON_B) {
         if (pauseControl.cursor != 0) {
             pauseControl.cursor = 0;
         } else {
-            pauseControl.state = 4;
+            pauseControl.state = TOY_FIELD_PAUSE_STATE_RESUME;
         }
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
-    } else if (((u16*)pauseControl._004)[2] & INPUT_BUTTON_UP) {
+        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
+    } else if (((u16*)pauseControl.input)[2] & INPUT_BUTTON_UP) {
         if (pauseControl.cursor > 0) {
             pauseControl.cursor--;
         } else {
             pauseControl.cursor = 3;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-    } else if (((u16*)pauseControl._004)[2] & INPUT_BUTTON_DOWN) {
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+    } else if (((u16*)pauseControl.input)[2] & INPUT_BUTTON_DOWN) {
         pauseControl.cursor++;
         if (pauseControl.cursor >= 4) {
             pauseControl.cursor = 0;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     }
 }
 
 // .text:0x000DC6E8 size:0x380 mapped:0x8071B77C
 void toyFieldPostMenu(void) {
-    SATURATING_INCREMENT(pauseControl._12);
+    SATURATING_INCREMENT(pauseControl.stateFrames);
     switch (pauseControl.state) {
-    case 0:
+    case TOY_FIELD_PAUSE_STATE_INIT:
         pauseControl.cursor = 0;
-        pauseControl._1D0 = 0x12;
-        pauseControl.state = 1;
+        pauseControl.optionSet = TOY_FIELD_MENU_POST;
+        pauseControl.state = TOY_FIELD_PAUSE_STATE_OPENING;
         break;
-    case 1:
-        pauseControl._12 = 0;
-        pauseControl.state = 2;
+    case TOY_FIELD_PAUSE_STATE_OPENING:
+        pauseControl.stateFrames = 0;
+        pauseControl.state = TOY_FIELD_PAUSE_STATE_OPEN_WAIT;
         break;
-    case 2:
-        if (pauseControl._12 >= 20) {
-            pauseControl.state = 3;
+    case TOY_FIELD_PAUSE_STATE_OPEN_WAIT:
+        if (pauseControl.stateFrames >= 20) {
+            pauseControl.state = TOY_FIELD_PAUSE_STATE_MENU;
         }
         break;
-    case 3:
+    case TOY_FIELD_PAUSE_STATE_MENU:
         toyFieldPostMenuInput();
-        pauseControl._12 = 0;
+        pauseControl.stateFrames = 0;
         break;
-    case 4:
-        if (pauseControl._12 >= 20) {
+    case TOY_FIELD_PAUSE_STATE_POST_FADE:
+        if (pauseControl.stateFrames >= 20) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (sceneTransition[0x13] != 0) {
-            pauseControl.state = 5;
+            pauseControl.state = TOY_FIELD_PAUSE_STATE_POST_EXIT;
         }
         break;
-    case 5: {
+    case TOY_FIELD_PAUSE_STATE_POST_EXIT: {
         BOOL start;
         hugeAnimStruct._307A = 0;
-        pauseControl._1D9 = 2;
+        pauseControl.optionListExit = 2;
         start = FALSE;
         if (pauseControl.cursor == 0) {
             SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
@@ -1509,10 +1487,10 @@ void toyFieldPostMenu(void) {
             minigameWinnerSpotlight_stop();
             minigameWinnerStars_stop();
             g_GameLogic.framesInGameStatus_copy = 0;
-            pauseControl.state = 10;
+            pauseControl.state = TOY_FIELD_PAUSE_STATE_QUIT;
             break;
         case 2:
-            pauseControl.state = 3;
+            pauseControl.state = TOY_FIELD_PAUSE_STATE_MENU;
             break;
         }
         break;
@@ -1521,8 +1499,8 @@ void toyFieldPostMenu(void) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
         if (sceneTransition[0x13] != 0) {
-            pauseControl._1D9 = 2;
-            fn_8004CC18();
+            pauseControl.optionListExit = 2;
+            messageBox_forceClosed();
             g_GameLogic.framesOfExitingToMenu = 1;
         }
         break;
@@ -1536,56 +1514,56 @@ void toyFieldPostMenuInput(void) {
         pauseControl.port = pressed - 1;
         if (pauseControl.cursor == 2) {
             exitMenu_resetFrame();
-            pauseControl.state = 9;
+            pauseControl.state = TOY_FIELD_PAUSE_STATE_QUIT_PROMPT;
         } else {
-            pauseControl.state = 4;
+            pauseControl.state = TOY_FIELD_PAUSE_STATE_POST_FADE;
         }
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
     } else if (checkForButtonPressToSkip(1, INPUT_BUTTON_UP)) {
         if (pauseControl.cursor != 0) {
             pauseControl.cursor--;
         } else {
             pauseControl.cursor = 2;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     } else if (checkForButtonPressToSkip(1, INPUT_BUTTON_DOWN)) {
         pauseControl.cursor++;
         if (pauseControl.cursor >= 3) {
             pauseControl.cursor = 0;
         }
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
     }
 }
 
 // .text:0x000DC380 size:0x224 mapped:0x8071B414
 void processToyFieldBallState(void) {
-    if (g_Ball.framesSinceLastBounce == 0 && g_Ball.ballBounceState != 3) {
+    if (g_Ball.framesSinceLastBounce == 0 && g_Ball.wallBounceFrames != 3) {
         s32 code = g_Ball.collisionCode;
         if (code >= 0x80) {
             code -= 0x80;
         }
         if (code >= 0x70 && code < 0x79) {
-            g_Minigame.maybeTFCollisionResultState = (lbl_3_data_189AC - 0x70)[code];
+            g_Minigame.toyField_bouncePanelResult = (toyField_panelResults - 0x70)[code];
         }
     }
 
     if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL) {
-        g_Minigame.toyFieldBallStateResult = TOY_FIELD_RESULT_FOUL;
-    } else if (g_Minigame.toyFieldStateInd_collisionRelated != 0) {
-        g_Minigame.toyFieldBallStateResult = (lbl_3_data_189AC - 0x70)[g_Minigame.toyFieldStateInd_collisionRelated];
+        g_Minigame.toyField_ballResult = TOY_FIELD_RESULT_FOUL;
+    } else if (g_Minigame.toyField_firstPanelHitCode != 0) {
+        g_Minigame.toyField_ballResult = (toyField_panelResults - 0x70)[g_Minigame.toyField_firstPanelHitCode];
     } else if (g_Ball.deadBallReason != DEAD_BALL_REASON_NONE) {
         if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
-            g_Minigame.toyFieldBallStateResult = TOY_FIELD_RESULT_HOMERUN;
+            g_Minigame.toyField_ballResult = TOY_FIELD_RESULT_HOMERUN;
         } else if (g_Ball.deadBallReason == DEAD_BALL_REASON_GROUND_RULE_DOUBLE) {
-            g_Minigame.toyFieldBallStateResult = TOY_FIELD_RESULT_GROUND_RULE_DOUBLE;
+            g_Minigame.toyField_ballResult = TOY_FIELD_RESULT_GROUND_RULE_DOUBLE;
         } else {
-            g_Minigame.toyFieldBallStateResult = TOY_FIELD_RESULT_FOUL;
+            g_Minigame.toyField_ballResult = TOY_FIELD_RESULT_FOUL;
         }
-        g_Minigame.turnOverStatus = 1;
+        g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
     } else if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_IN_AIR) {
         if (g_Ball.ballState == BALL_STATE_HELD) {
             InMemFielder* fielder = &g_Fielders[g_Ball.fielderWBallIndex];
-            if (fielder->hitKnockbackCountdown != 0 || fielder->animationRelatedInd != 0) {
+            if (fielder->hitKnockbackCountdown != 0 || fielder->catchAnimLockInd != 0) {
                 return;
             }
         } else if (!(g_Ball.ballVelocity < 0.003f || g_Ball.groundRuleDoubleInd != 0 ||
@@ -1593,19 +1571,19 @@ void processToyFieldBallState(void) {
             return;
         }
         if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
-            g_Minigame.toyFieldBallStateResult = TOY_FIELD_RESULT_CAUGHT;
+            g_Minigame.toyField_ballResult = TOY_FIELD_RESULT_CAUGHT;
         } else {
-            if (g_Minigame.maybeTFCollisionResultState == 0) {
-                if (foul_checkIfFoul(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z)) {
-                    g_Minigame.toyFieldBallStateResult = TOY_FIELD_RESULT_FOUL;
+            if (g_Minigame.toyField_bouncePanelResult == 0) {
+                if (foul_checkIfFoul(g_Ball.ballPosition.x, g_Ball.ballPosition.z)) {
+                    g_Minigame.toyField_ballResult = TOY_FIELD_RESULT_FOUL;
                 } else {
-                    g_Minigame.toyFieldBallStateResult = TOY_FIELD_RESULT_CAUGHT;
+                    g_Minigame.toyField_ballResult = TOY_FIELD_RESULT_CAUGHT;
                 }
             } else {
-                g_Minigame.toyFieldBallStateResult = g_Minigame.maybeTFCollisionResultState;
+                g_Minigame.toyField_ballResult = g_Minigame.toyField_bouncePanelResult;
             }
-            g_Minigame.lastKnownBallPosX = g_Ball.AtBat_Contact_BallPos.x;
-            g_Minigame.lastKnownBallPosZ = g_Ball.AtBat_Contact_BallPos.z;
+            g_Minigame.lastKnownBallPosX = g_Ball.ballPosition.x;
+            g_Minigame.lastKnownBallPosZ = g_Ball.ballPosition.z;
             g_Minigame.TF_framesSinceHittingPanel = 1;
         }
     }
@@ -1613,19 +1591,19 @@ void processToyFieldBallState(void) {
 
 // .text:0x000DC240 size:0x140 mapped:0x8071B2D4
 void toyFieldApplyBallResult(void) {
-    g_Minigame.toyFieldBallStateResult2 = g_Minigame.toyFieldBallStateResult;
-    if (fn_3_E5924()) {
-        if (g_Minigame._19CF == 0) {
-            g_Minigame.toyFieldBallStateResult2 = 12;
+    g_Minigame.toyField_turnResult = g_Minigame.toyField_ballResult;
+    if (toyField_areAllPanelsHit()) {
+        if (g_Minigame.toyField_allPanelsHitFrames == 0) {
+            g_Minigame.toyField_turnResult = TOY_FIELD_RESULT_ALL_PANELS_HIT;
         }
-        if (g_Minigame._19CF > 60) {
-            g_Minigame.toyField_turnEndState = 1;
-        } else if (g_Minigame._19CF < 0xFE) {
-            g_Minigame._19CF++;
+        if (g_Minigame.toyField_allPanelsHitFrames > 60) {
+            g_Minigame.toyField_allPanelsBonusState = 1;
+        } else if (g_Minigame.toyField_allPanelsHitFrames < 0xFE) {
+            g_Minigame.toyField_allPanelsHitFrames++;
         } else {
-            g_Minigame._19CF = 0xFF;
+            g_Minigame.toyField_allPanelsHitFrames = 0xFF;
         }
-    } else if (g_Minigame.toyFieldBallStateResult2 == TOY_FIELD_RESULT_CAUGHT || g_Ball.foulBuntStrikeoutInd != 0) {
+    } else if (g_Minigame.toyField_turnResult == TOY_FIELD_RESULT_CAUGHT || g_Ball.foulBuntStrikeoutInd != 0) {
         if (g_Ball.foulBuntStrikeoutInd == 0) {
             QueueTextToDisplay(1, 0);
         }
@@ -1633,35 +1611,35 @@ void toyFieldApplyBallResult(void) {
         if (g_Ball.fielderWBallIndex >= 0) {
             g_Minigame.toyField_turnPlayer = g_Fielders[g_Ball.fielderWBallIndex].minigamePlayerSlot;
         }
-    } else if (g_Minigame.toyFieldBallStateResult2 == TOY_FIELD_RESULT_FOUL) {
+    } else if (g_Minigame.toyField_turnResult == TOY_FIELD_RESULT_FOUL) {
         foulBall();
-    } else if (g_Minigame.toyFieldBallStateResult2 == TOY_FIELD_RESULT_HOMERUN) {
+    } else if (g_Minigame.toyField_turnResult == TOY_FIELD_RESULT_HOMERUN) {
         QueueTextToDisplay(15, 0);
     }
 }
 
 // .text:0x000DA834 size:0x1A0C mapped:0x807198C8
-void toyFieldPoints(void) {
+void toyField_processBallResult(void) {
     int i;
     int j;
     SATURATING_INCREMENT(g_Minigame.framesSincePanelHit);
     if (g_Minigame.framesSincePanelHit <= 1) {
-        if (g_Minigame.toyFieldBallStateResult2 == TOY_FIELD_RESULT_FOUL && g_Ball.foulBuntStrikeoutInd == 0) {
-            g_Minigame.turnOverStatus = 1;
+        if (g_Minigame.toyField_turnResult == TOY_FIELD_RESULT_FOUL && g_Ball.foulBuntStrikeoutInd == 0) {
+            g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
             toyFieldAwardPoints(11);
             return;
         }
         g_Minigame.panelHitInd = TRUE;
-        if (g_Minigame.toyFieldBallStateResult2 >= TOY_FIELD_RESULT_FOUL && g_Minigame.toyFieldBallStateResult2 <= TOY_FIELD_RESULT_HIT_BY_PITCH) {
-            g_Minigame.turnOverStatus = 1;
-            switch (g_Minigame.toyFieldBallStateResult2) {
+        if (g_Minigame.toyField_turnResult >= TOY_FIELD_RESULT_FOUL && g_Minigame.toyField_turnResult <= TOY_FIELD_RESULT_HIT_BY_PITCH) {
+            g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
+            switch (g_Minigame.toyField_turnResult) {
             case TOY_FIELD_RESULT_FOUL:
                 toyFieldAwardPoints(22);
                 break;
             case TOY_FIELD_RESULT_CAUGHT:
                 if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT || g_Ball.foulBuntStrikeoutInd != 0) {
                     toyFieldAwardPoints(22);
-                } else if (g_Minigame.toyFieldStateInd_collisionRelated == 0x71) {
+                } else if (g_Minigame.toyField_firstPanelHitCode == 0x71) {
                     toyFieldAwardPoints(9);
                 } else {
                     toyFieldAwardPoints(10);
@@ -1690,33 +1668,33 @@ void toyFieldPoints(void) {
                 toyFieldAwardPoints(23);
                 break;
             }
-            if (g_Minigame.toyFieldBallStateResult2 >= TOY_FIELD_RESULT_SINGLE && g_Minigame.toyFieldBallStateResult2 <= TOY_FIELD_RESULT_HOMERUN) {
+            if (g_Minigame.toyField_turnResult >= TOY_FIELD_RESULT_SINGLE && g_Minigame.toyField_turnResult <= TOY_FIELD_RESULT_HOMERUN) {
                 toyFieldPlayHazardSound(0, 0);
             }
-            if (g_Minigame.toyFieldBallStateResult2 == TOY_FIELD_RESULT_CAUGHT || g_Ball.foulBuntStrikeoutInd != 0) {
+            if (g_Minigame.toyField_turnResult == TOY_FIELD_RESULT_CAUGHT || g_Ball.foulBuntStrikeoutInd != 0) {
                 if (g_Ball.fielderWBallIndex >= 0) {
                     g_Minigame.toyField_turnPlayer = g_Fielders[g_Ball.fielderWBallIndex].minigamePlayerSlot;
                 } else {
                     g_Minigame.toyField_turnPlayer = g_Minigame.minigamePlayerSelectedOrder;
                 }
             }
-        } else if (g_Minigame.toyFieldBallStateResult2 == 0xB) {
-            toyFieldRelated();
+        } else if (g_Minigame.toyField_turnResult == TOY_FIELD_RESULT_SLOT_MACHINE) {
+            toyField_startSlotMachine();
             toyFieldPickEventTargets();
             g_Minigame.TF_framesSinceHittingPanel = 1;
-        } else if (g_Minigame.toyFieldBallStateResult2 == 9 || g_Minigame.toyFieldBallStateResult2 == 10) {
+        } else if (g_Minigame.toyField_turnResult == TOY_FIELD_RESULT_COIN_PANEL_1 || g_Minigame.toyField_turnResult == TOY_FIELD_RESULT_COIN_PANEL_2) {
             if (g_Minigame.lastKnownBallPosX < 0.0f) {
                 toyFieldSpawnCoins(30, 6);
             } else {
                 toyFieldSpawnCoins(30, 4);
             }
             g_Minigame.TF_framesSinceHittingPanel = 1;
-            g_Minigame._199E = 0;
+            g_Minigame.toyField_coinLifetimeRow = 0;
         } else {
-            g_Minigame.turnOverStatus = 1;
+            g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
         }
-        if (g_Minigame.toyFieldBallStateResult2 >= TOY_FIELD_RESULT_SINGLE && g_Minigame.toyFieldBallStateResult2 <= TOY_FIELD_RESULT_HOMERUN) {
-            int shift = g_Minigame.toyFieldBallStateResult2 - (TOY_FIELD_RESULT_SINGLE - 1);
+        if (g_Minigame.toyField_turnResult >= TOY_FIELD_RESULT_SINGLE && g_Minigame.toyField_turnResult <= TOY_FIELD_RESULT_HOMERUN) {
+            int shift = g_Minigame.toyField_turnResult - (TOY_FIELD_RESULT_SINGLE - 1);
             for (i = 0; i < shift; i++) {
                 if (g_Minigame.toyField_runnerOnThird != 0) {
                     g_Minigame.toyField_runsScored++;
@@ -1735,7 +1713,7 @@ void toyFieldPoints(void) {
                 }
             }
         }
-        if (g_Minigame.toyFieldBallStateResult2 == TOY_FIELD_RESULT_WALK || g_Minigame.toyFieldBallStateResult2 == TOY_FIELD_RESULT_HIT_BY_PITCH) {
+        if (g_Minigame.toyField_turnResult == TOY_FIELD_RESULT_WALK || g_Minigame.toyField_turnResult == TOY_FIELD_RESULT_HIT_BY_PITCH) {
             int count;
             if (g_Minigame.toyField_runnerOnThird != 0) {
                 g_Minigame.toyField_runsScored++;
@@ -1769,20 +1747,20 @@ void toyFieldPoints(void) {
                 break;
             }
         }
-        g_Minigame.pointsTargetReachedInd = TRUE;
+        g_Minigame.batterTurnOverInd = TRUE;
     } else {
-        if (g_Minigame.toyFieldBallStateResult2 == 0xB) {
+        if (g_Minigame.toyField_turnResult == TOY_FIELD_RESULT_SLOT_MACHINE) {
             if (g_Minigame.toyField_slotStage == 0) {
                 SATURATING_INCREMENT(g_Minigame.toyField_slotSpinFrames);
                 for (i = 0; i < 3; i++) {
                     u8 state = g_Minigame.toyField_reelState[i];
                     if (state == 0) {
-                        if (g_Minigame.toyField_slotSpinFrames > lbl_3_data_189B8[i]) {
+                        if (g_Minigame.toyField_slotSpinFrames > toyField_slotConsts[i]) {
                             g_Minigame.toyField_reelState[i] = 1;
                         }
                     } else if (state == 1) {
                         if (i == 0) {
-                            if (g_Minigame.toyField_slotSpinFrames > lbl_3_data_189B8[3]) {
+                            if (g_Minigame.toyField_slotSpinFrames > toyField_slotConsts[3]) {
                                 g_Minigame.toyField_reelState[i] = 2;
                             }
                         } else if (i == 2) {
@@ -1798,20 +1776,20 @@ void toyFieldPoints(void) {
                 }
             } else if (g_Minigame.toyField_slotStage != 1) {
                 if (g_Minigame.toyField_slotStage == 2) {
-                    toyFieldApplyPanelEvent();
+                    toyField_applySlotEvent();
                     g_Minigame.toyField_slotStage = 3;
                 } else {
-                    if (g_Minigame.toyField_slotEvent == 6) {
-                        g_Minigame._19A6 = 3;
+                    if (g_Minigame.toyField_slotEvent == TOY_FIELD_SLOT_EVENT_ALL_HITS) {
+                        g_Minigame.toyField_allHitsTurns = 3;
                         if (g_Minigame.toyField_slotResultFrames == 1) {
-                            fn_3_E8AC8();
+                            toyField_reloadLayout();
                         }
                     }
                     SATURATING_INCREMENT(g_Minigame.toyField_slotResultFrames);
                 }
             }
         }
-        if (g_Minigame.toyFieldBallStateResult2 == 9 || g_Minigame.toyFieldBallStateResult2 == 10) {
+        if (g_Minigame.toyField_turnResult == TOY_FIELD_RESULT_COIN_PANEL_1 || g_Minigame.toyField_turnResult == TOY_FIELD_RESULT_COIN_PANEL_2) {
             toyFieldUpdateCoins();
         }
     }
@@ -1824,10 +1802,10 @@ void toyFieldSpawnCoins(int count, int type) {
 
     g_Minigame.toyField_coinsRemaining = count;
     g_Minigame.panelHitInd = TRUE;
-    spread = lbl_3_data_18AC8[type][2];
-    g_Minigame.wallBall_coinsVisibleFrameCounter = 0;
+    spread = toyField_coinSpawnAreas[type][2];
+    g_Minigame.coinFrameCounter[0] = 0;
     if (count >= 20) {
-        spread = lbl_3_data_18AC8[type][3];
+        spread = toyField_coinSpawnAreas[type][3];
     }
     for (i = 0; i < count; i++) {
         int angle;
@@ -1843,8 +1821,8 @@ void toyFieldSpawnCoins(int count, int type) {
         angle = rand() % SANG_MAX_ANGLE;
         angle = normalizeAngle(angle);
         getComponentsFromSAng(angle, &cosine, &sine);
-        TOY_FIELD_COIN_POSITION(i).x = cosine * radius + lbl_3_data_18AC8[type][0];
-        TOY_FIELD_COIN_POSITION(i).z = sine * radius + lbl_3_data_18AC8[type][1];
+        TOY_FIELD_COIN_POSITION(i).x = cosine * radius + toyField_coinSpawnAreas[type][0];
+        TOY_FIELD_COIN_POSITION(i).z = sine * radius + toyField_coinSpawnAreas[type][1];
         speed = RandomF32_Game_Range(0.0f, 0.03f);
         TOY_FIELD_COIN_VELOCITY(i).x = cosine * speed;
         TOY_FIELD_COIN_VELOCITY(i).z = sine * speed;
@@ -1857,10 +1835,10 @@ void toyFieldUpdateCoins(void) {
     int i;
 
     if (g_Minigame.toyField_coinsRemaining != 0) {
-        SATURATING_INCREMENT(g_Minigame.wallBall_coinsVisibleFrameCounter);
+        SATURATING_INCREMENT(g_Minigame.coinFrameCounter[0]);
         for (i = 0; i < TOY_FIELD_COIN_COUNT; i++) {
             if (TOY_FIELD_COIN_VISIBLE(i) != 0) {
-                if (g_Minigame.wallBall_coinsVisibleFrameCounter > lbl_3_data_18BB0[g_Minigame._199E * 2]) {
+                if (g_Minigame.coinFrameCounter[0] > toyField_coinLifetimeFrames[g_Minigame.toyField_coinLifetimeRow * 2]) {
                     TOY_FIELD_COIN_VISIBLE(i) = FALSE;
                 } else {
                     TOY_FIELD_COIN_VELOCITY(i).y -= TOY_FIELD_COIN_GRAVITY;
@@ -1911,24 +1889,24 @@ void toyFieldUpdateCoins(void) {
                     slot = TOY_FIELD_FIELDER_SLOT(2);
                     distance = nearest2;
                 }
-                if (distance < lbl_3_data_18B88[TOY_FIELD_FIELDER(slot).Weight]) {
+                if (distance < toyField_coinPickupRadii[TOY_FIELD_FIELDER(slot).Weight]) {
                     TOY_FIELD_COIN_VISIBLE(i) = FALSE;
                     g_Minigame.miniGameCurrentPoints[slot] +=
                         minigameTuningConstants[8] * g_Minigame.toyField_pointMultiplier;
-                    if (--g_Minigame.toyField_coinsRemaining == 0 && g_Minigame.turnOverStatus == 0) {
-                        g_Minigame.turnOverStatus = 1;
+                    if (--g_Minigame.toyField_coinsRemaining == 0 && g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
+                        g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
                     }
-                    if (sound_crowd_EffectsStruct._30 == 0) {
+                    if (sound_crowd_EffectsStruct.coinSoundCooldown == 0) {
                         toyFieldPlayHazardSound(0xC, 0x18);
-                        sound_crowd_EffectsStruct._30 = lbl_3_data_88DC;
+                        sound_crowd_EffectsStruct.coinSoundCooldown = coinSoundCooldownFrames;
                     }
                 }
             }
         }
 
-        if (g_Minigame.wallBall_coinsVisibleFrameCounter > lbl_3_data_18BB0[g_Minigame._199E * 2]) {
-            if (g_Minigame.turnOverStatus == 0) {
-                g_Minigame.turnOverStatus = 1;
+        if (g_Minigame.coinFrameCounter[0] > toyField_coinLifetimeFrames[g_Minigame.toyField_coinLifetimeRow * 2]) {
+            if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
+                g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
             }
             if (g_Minigame.toyField_coinsRemaining != 0) {
                 g_Minigame.miniGameLatestPoints[g_Minigame.rosterID] =
@@ -1947,7 +1925,7 @@ void toyFieldUpdateCoins(void) {
     do {                                                     \
         int k;                                               \
         for (k = 0; k < 7; k++) {                            \
-            if ((code) == lbl_3_data_189C4[2][k]) {          \
+            if ((code) == toyField_reelSymbols[2][k]) {          \
                 break;                                       \
             }                                                \
         }                                                    \
@@ -1955,11 +1933,11 @@ void toyFieldUpdateCoins(void) {
         if (k >= 7) {                                        \
             k = 0;                                           \
         }                                                    \
-        (dst) = lbl_3_data_189C4[2][k];                      \
+        (dst) = toyField_reelSymbols[2][k];                      \
     } while (0)
 
 // .text:0x000D9A30 size:0x470 mapped:0x80718AC4
-void toyFieldRelated(void) {
+void toyField_startSlotMachine(void) {
     int stage = 0;
     int rank = 1;
     BOOL special = FALSE;
@@ -1970,6 +1948,7 @@ void toyFieldRelated(void) {
     u8 mode;
 
     third = g_Minigame.toyField_selectedTurns / 3;
+    // BUG: the larger limit is tested first, so stage 1 can never be chosen.
     if (third * 2 > g_Minigame.toyField_turnNumber) {
         stage = 2;
     } else if (third > g_Minigame.toyField_turnNumber) {
@@ -1995,21 +1974,21 @@ void toyFieldRelated(void) {
         rank = 2;
     }
 
-    mode = RandomIndexFromWeights(lbl_3_data_189F0[g_Minigame.miniGameNumberOfParticipants - 2][stage][rank], 8);
+    mode = RandomIndexFromWeights(toyField_slotEventWeights[g_Minigame.miniGameNumberOfParticipants - 2][stage][rank], 8);
     g_Minigame.toyField_slotEvent = mode;
     if (g_d_GameSettings.exhibitionMatchInd == FALSE && g_Minigame.rosterID == scoutState.humanTeam) {
         starMissionsMinigamesSpecialAction(STAR_MISSION_MINIGAME_EVENT_TOY_FIELD, mode, 0);
     }
 
-    if (g_Minigame.toyField_slotEvent == 7) {
+    if (g_Minigame.toyField_slotEvent == TOY_FIELD_SLOT_EVENT_LOSE_POINTS) {
         if (g_Minigame.toyField_runnerOnFirst == 0 && g_Minigame.toyField_runnerOnSecond == 0 &&
             g_Minigame.toyField_runnerOnThird == 0) {
-            g_Minigame.toyField_slotEvent = 8;
-        } else if (rand() % 100 < lbl_3_data_189B8[5]) {
-            g_Minigame.toyField_slotEvent = 8;
+            g_Minigame.toyField_slotEvent = TOY_FIELD_SLOT_EVENT_OUT;
+        } else if (rand() % 100 < toyField_slotConsts[5]) {
+            g_Minigame.toyField_slotEvent = TOY_FIELD_SLOT_EVENT_OUT;
         }
-        if (g_Minigame.toyField_slotEvent == 8) {
-            if (rand() % 99 < lbl_3_data_189B8[4]) {
+        if (g_Minigame.toyField_slotEvent == TOY_FIELD_SLOT_EVENT_OUT) {
+            if (rand() % 99 < toyField_slotConsts[4]) {
                 special = TRUE;
             }
         }
@@ -2018,17 +1997,17 @@ void toyFieldRelated(void) {
     for (i = 0; i < 3; i++) {
         g_Minigame.toyField_reelPos[i] = RandomInt_Sim(7);
         g_Minigame.toyField_reelState[i] = 0;
-        if (g_Minigame.toyField_slotEvent == 8) {
+        if (g_Minigame.toyField_slotEvent == TOY_FIELD_SLOT_EVENT_OUT) {
             if (special) {
                 if (i == 0) {
-                    g_Minigame.toyField_reelTarget[0] = lbl_3_data_189C4[i][RandomInt_Sim(7)];
+                    g_Minigame.toyField_reelTarget[0] = toyField_reelSymbols[i][RandomInt_Sim(7)];
                 } else if (i == 1) {
                     g_Minigame.toyField_reelTarget[1] = g_Minigame.toyField_reelTarget[0];
                 } else {
                     TOY_FIELD_NEXT_PANEL_CODE(g_Minigame.toyField_reelTarget[2], g_Minigame.toyField_reelTarget[0]);
                 }
             } else {
-                g_Minigame.toyField_reelTarget[i] = lbl_3_data_189C4[i][RandomInt_Sim(7)];
+                g_Minigame.toyField_reelTarget[i] = toyField_reelSymbols[i][RandomInt_Sim(7)];
                 if (i == 2 && g_Minigame.toyField_reelTarget[0] == g_Minigame.toyField_reelTarget[1] && g_Minigame.toyField_reelTarget[0] == g_Minigame.toyField_reelTarget[2]) {
                     TOY_FIELD_NEXT_PANEL_CODE(g_Minigame.toyField_reelTarget[2], g_Minigame.toyField_reelTarget[2]);
                 }
@@ -2047,7 +2026,7 @@ void toyFieldPickEventTargets(void) {
     u32 i;
     int slot;
 
-    minigame_rankPlayers(order, 0);
+    minigame_rankPlayers(order, MINIGAME_RANK_BY_POINTS);
     count = 0;
     i = 0;
     do {
@@ -2056,7 +2035,7 @@ void toyFieldPickEventTargets(void) {
         }
     } while (++i < g_Minigame.miniGameNumberOfParticipants);
     switch (g_Minigame.toyField_slotEvent) {
-    case 0:
+    case TOY_FIELD_SLOT_EVENT_STEAL_FROM_ALL:
         g_Minigame.toyField_eventActor = g_Minigame.rosterID;
         i = 0;
         slot = 1;
@@ -2066,14 +2045,14 @@ void toyFieldPickEventTargets(void) {
             }
         } while (++i < g_Minigame.miniGameNumberOfParticipants);
         break;
-    case 3:
+    case TOY_FIELD_SLOT_EVENT_STEAL_FROM_ONE:
         g_Minigame.toyField_eventActor = g_Minigame.rosterID;
         do {
             g_Minigame.toyField_eventVictim = RandomInt_Sim(g_Minigame.miniGameNumberOfParticipants);
         } while (g_Minigame.toyField_eventVictim == g_Minigame.toyField_eventActor);
         break;
-    case 4:
-    case 5:
+    case TOY_FIELD_SLOT_EVENT_STEAL_FROM_LEADER:
+    case TOY_FIELD_SLOT_EVENT_SWAP_POINTS:
         g_Minigame.toyField_eventActor = g_Minigame.rosterID;
         if (count == 1 && order[0][0] == g_Minigame.rosterID) {
             count = 0;
@@ -2094,12 +2073,12 @@ void toyFieldPickEventTargets(void) {
 }
 
 // .text:0x000D8CD0 size:0xB98 mapped:0x80717D64
-void toyFieldApplyPanelEvent(void) {
+void toyField_applySlotEvent(void) {
     s32 i;
     g_Minigame.toyField_slotResultFrames = 0;
-    if (g_Minigame.toyField_slotEvent == 0 || g_Minigame.toyField_slotEvent == 3 || g_Minigame.toyField_slotEvent == 4 || g_Minigame.toyField_slotEvent == 5) {
+    if (g_Minigame.toyField_slotEvent == TOY_FIELD_SLOT_EVENT_STEAL_FROM_ALL || g_Minigame.toyField_slotEvent == TOY_FIELD_SLOT_EVENT_STEAL_FROM_ONE || g_Minigame.toyField_slotEvent == TOY_FIELD_SLOT_EVENT_STEAL_FROM_LEADER || g_Minigame.toyField_slotEvent == TOY_FIELD_SLOT_EVENT_SWAP_POINTS) {
         switch (g_Minigame.toyField_slotEvent) {
-        case 0: {
+        case TOY_FIELD_SLOT_EVENT_STEAL_FROM_ALL: {
             g_Minigame.miniGameLatestPoints[g_Minigame.toyField_eventActor] = 0;
             i = 1;
             do {
@@ -2142,48 +2121,48 @@ void toyFieldApplyPanelEvent(void) {
             break;
         }
         }
-        if (g_Minigame.toyField_slotEvent != 5) {
+        if (g_Minigame.toyField_slotEvent != TOY_FIELD_SLOT_EVENT_SWAP_POINTS) {
             toyFieldRecordPoints();
         }
-    } else if (g_Minigame.toyField_slotEvent == 7) {
-        g_Minigame.toyFieldBallStateResult2 = TOY_FIELD_RESULT_CAUGHT;
+    } else if (g_Minigame.toyField_slotEvent == TOY_FIELD_SLOT_EVENT_LOSE_POINTS) {
+        g_Minigame.toyField_turnResult = TOY_FIELD_RESULT_CAUGHT;
         toyFieldPlayHazardSound(9, 0x12);
         toyFieldAwardPoints(18);
-    } else if (g_Minigame.toyField_slotEvent == 2) {
-        g_Minigame._19A2 = 2;
+    } else if (g_Minigame.toyField_slotEvent == TOY_FIELD_SLOT_EVENT_BASES_LOADED) {
+        g_Minigame.toyField_basesLoadedTurns = 2;
         g_Minigame.toyField_turnPlayer = g_Minigame.rosterID;
         toyFieldPlayHazardSound(5, 0xA);
         toyFieldAwardPoints(16);
         g_Minigame.toyField_runnerOnFirst = 1;
         g_Minigame.toyField_runnerOnSecond = 1;
         g_Minigame.toyField_runnerOnThird = 1;
-    } else if (g_Minigame.toyField_slotEvent == 6) {
+    } else if (g_Minigame.toyField_slotEvent == TOY_FIELD_SLOT_EVENT_ALL_HITS) {
         g_Minigame.toyField_turnPlayer = g_Minigame.rosterID;
         toyFieldPlayHazardSound(0xB, 0x16);
         toyFieldAwardPoints(17);
     }
-    g_Minigame.turnOverStatus = 1;
-    if (g_Minigame.toyField_slotEvent == 7 || g_Minigame.toyField_slotEvent == 8) {
+    g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
+    if (g_Minigame.toyField_slotEvent == TOY_FIELD_SLOT_EVENT_LOSE_POINTS || g_Minigame.toyField_slotEvent == TOY_FIELD_SLOT_EVENT_OUT) {
         g_BallsStrikesOuts.outs++;
         QueueTextToDisplay(1, 0);
         if (g_Minigame.rosterID == (s8)g_Minigame.toyField_turnPlayer) {
             g_Minigame.toyField_turnPlayer = g_Minigame.minigamePlayerSelectedOrder;
         }
     }
-    if (g_Minigame.toyField_slotEvent == 2) {
+    if (g_Minigame.toyField_slotEvent == TOY_FIELD_SLOT_EVENT_BASES_LOADED) {
         g_Minigame.toyField_outsRemaining = g_Minigame.toyField_maxOuts;
     } else {
-        g_Minigame.pointsTargetReachedInd = TRUE;
+        g_Minigame.batterTurnOverInd = TRUE;
     }
 }
 
 // .text:0x000D8A10 size:0x2C0 mapped:0x80717AA4
-void fn_3_D8A10(void) {
-    if (g_Minigame.toyField_turnEndState == 1) {
+void toyField_updateAllPanelsBonus(void) {
+    if (g_Minigame.toyField_allPanelsBonusState == 1) {
         int i;
         toyFieldAwardPoints(12);
-        g_Minigame.toyField_turnEndFrames = 0;
-        g_Minigame.toyField_turnEndState = 2;
+        g_Minigame.toyField_allPanelsBonusFrames = 0;
+        g_Minigame.toyField_allPanelsBonusState = 2;
         for (i = 0; i < 4; i++) {
             if (g_Minigame.toyField_prevRunnerOn[i] != 0) {
                 (&g_Minigame.toyField_runnerOnHome)[i] = 0;
@@ -2193,8 +2172,8 @@ void fn_3_D8A10(void) {
             toyFieldPlayHazardSound(0x1A, 0x34);
         }
     }
-    SATURATING_INCREMENT(g_Minigame.toyField_turnEndFrames);
-    if (g_Minigame.toyField_turnEndFrames > minigameTuningConstants[3]) {
-        g_Minigame.toyField_turnEndState = 3;
+    SATURATING_INCREMENT(g_Minigame.toyField_allPanelsBonusFrames);
+    if (g_Minigame.toyField_allPanelsBonusFrames > minigameTuningConstants[3]) {
+        g_Minigame.toyField_allPanelsBonusState = 3;
     }
 }

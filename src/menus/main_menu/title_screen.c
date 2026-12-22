@@ -12,27 +12,48 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_title_screen
 #include "header_rep_data.h"
 
+enum {
+    TITLE_STATE_LOAD = 0,
+    TITLE_STATE_WAIT = 1,
+    TITLE_STATE_CHECK_CARD = 2, // on to the main menu
+    TITLE_STATE_START_DEMO = 3
+};
+
+// What the title scene reports.
+enum {
+    TITLE_RESULT_NONE = 0,
+    TITLE_RESULT_START = 2,
+    TITLE_RESULT_DEMO = 3
+};
+
+// TitleScreenWork.cardStep
+enum {
+    TITLE_CARD_START = 0,
+    TITLE_CARD_WAIT = 1,
+    TITLE_CARD_DONE = 2
+};
+
 typedef struct TitleScreenWork {
-    u8 unk0[0x10];
-    u16 state;
-    u8 unk12[6];
-    u16 cardStep;
-    u8 unk1A[0xBA8 - 0x1A];
+    /* 0x00 */ u8 _pad00[0x10];
+    /* 0x10 */ u16 state;
+    /* 0x12 */ u8 _pad12[6];
+    /* 0x18 */ u16 cardStep;
+    /* 0x1A */ u8 _pad1A[0xBA8 - 0x1A];
 } TitleScreenWork; // size 0xBA8
 
 typedef struct TitlePrompt {
-    u8 unk0[0x3B];
-    u8 result;
+    /* 0x00 */ u8 _pad00[0x3B];
+    /* 0x3B */ u8 result;
 } TitlePrompt;
 
 TitleScreenWork titleScreenWork;
 static u8 lbl_2_bss_B2C4[0x37C];
-static TitlePrompt *lbl_2_bss_B2C0;
+static TitlePrompt *titlePrompt;
 extern menuControlStruct *menuControlVariables;
 extern u8 cardCheck[];
-extern u8 lbl_80366158[];
+extern u8 g_System[];
 
-DebugMenuText lbl_2_data_2FFF8 = {
+DebugMenuText titleScreenDebugMenuText = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -71,45 +92,45 @@ static MatchFileDescriptor TeamLogoFiles_titleScreen[13] = {
     { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER_JR },
 };
 
-char lbl_2_data_303BC[8][0x20] = {
+char titleScreenPracticeModeNames[8][0x20] = {
     "BATTING", "DEFENCE", "RUN", "FALL", "BATTING_2", "DEFENCE_2", "RUN_2", "FALL_2",
 };
 
-char lbl_2_data_304BC[5][0x20] = {
+char titleScreenInningCountNames[5][0x20] = {
     "ONE   INNING", "THREE INNING", "FIVE  INNING", "SEVEN INNING", "NINE  INNING",
 };
 
-char lbl_2_data_3055C[2][0x20] = {
+char titleScreenOnOffNames[2][0x20] = {
     "OFF", "ON",
 };
 
-char lbl_2_data_3059C[2][0x20] = {
+char titleScreenManualAutoNames[2][0x20] = {
     "MANUAL", "AUTO",
 };
 
-char lbl_2_data_305DC[2][0x20] = {
+char titleScreenNoYesNames[2][0x20] = {
     "NO", "YES",
 };
 
-char lbl_2_data_3061C[2][0x20] = {
+char titleScreenNormalEasyNames[2][0x20] = {
     "NORMAL", "EASY",
 };
 
-char lbl_2_data_3065C[2][0x8] = {
+char titleScreenFirstLastNames[2][0x8] = {
     "FIRST", "LAST",
 };
 
-char lbl_2_data_3066C[4][0x20] = {
+char titleScreenDifficultyNames[4][0x20] = {
     "EASY      MODE", "NORMAL    MODE", "HARD      MODE", "VERY HARD MODE",
 };
 
-char lbl_2_data_306EC[8][0x20] = {
+char titleScreenOptionNames[8][0x20] = {
     "MUSIC", "SOUND", "VIBRATION", "MONAURAL", "STEREO", "SURROUND", "ON", "OFF",
 };
 
-void fn_8004A0FC(void);
+void resetGameSettingsToDefaults(void);
 void requestMenuSoundGroupLoad(void *item);
-TitlePrompt *fn_8006C0D0(void);
+TitlePrompt *startBootScenes(void);
 void startMemoryCardCheck(void);
 void setSoundOutputMode(s32 mode);
 void changeScene(u8 request, u16 duration);
@@ -118,32 +139,32 @@ void changeScene(u8 request, u16 duration);
 void titleScreen(void) {
     TitleScreenWork *work = &titleScreenWork;
     switch (work->state) {
-    case 0:
+    case TITLE_STATE_LOAD:
         if (menuControlVariables->previousScreen != MENU_SCREEN_MAIN_MENU) {
             requestMenuSoundGroupLoad(currentDrawingItem);
         }
-        lbl_2_bss_B2C0 = fn_8006C0D0();
-        work->state = 1;
+        titlePrompt = startBootScenes();
+        work->state = TITLE_STATE_WAIT;
         break;
-    case 1:
-        switch (lbl_2_bss_B2C0->result) {
-        case 0:
+    case TITLE_STATE_WAIT:
+        switch (titlePrompt->result) {
+        case TITLE_RESULT_NONE:
         case 1:
             break;
-        case 2:
-            lbl_2_bss_B2C0->result = 0;
-            work->state = 2;
+        case TITLE_RESULT_START:
+            titlePrompt->result = TITLE_RESULT_NONE;
+            work->state = TITLE_STATE_CHECK_CARD;
             break;
-        case 3:
-            lbl_2_bss_B2C0->result = 0;
-            work->state = 3;
+        case TITLE_RESULT_DEMO:
+            titlePrompt->result = TITLE_RESULT_NONE;
+            work->state = TITLE_STATE_START_DEMO;
             break;
         }
         break;
-    case 2:
+    case TITLE_STATE_CHECK_CARD:
         title_checkMemoryCard();
         break;
-    case 3:
+    case TITLE_STATE_START_DEMO:
         title_setupDemoMatch();
         changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         changeScreenVariables(MENU_SCREEN_EXIT);
@@ -154,19 +175,19 @@ void titleScreen(void) {
 void title_checkMemoryCard(void) {
     TitleScreenWork *work = &titleScreenWork;
     switch (work->cardStep) {
-    case 0:
+    case TITLE_CARD_START:
         if (cardCheck[0] == 0) {
-            lbl_80366158[0x1F] = TRUE;
+            g_System[0x1F] = TRUE;
             startMemoryCardCheck();
             work->cardStep++;
             break;
         }
         // Fall through.
-    case 1:
+    case TITLE_CARD_WAIT:
         if (cardCheck[0] == 0) {
-            s16 state = currentDrawingItem->state;
-            if (state == 1 || state == 0xB) {
-                if (state != 1) {
+            s16 cardResult = currentDrawingItem->state;
+            if (cardResult == 1 || cardResult == 0xB) {
+                if (cardResult != 1) {
                     setSoundOutputMode((u8)OSGetSoundMode());
                 }
                 cardCheck[0] = TRUE;
@@ -175,9 +196,9 @@ void title_checkMemoryCard(void) {
             break;
         }
         // Fall through.
-    case 2:
-        work->cardStep = 0;
-        titleScreenWork.state = 0;
+    case TITLE_CARD_DONE:
+        work->cardStep = TITLE_CARD_START;
+        titleScreenWork.state = TITLE_STATE_LOAD;
         changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         break;
     }
@@ -187,10 +208,10 @@ void title_checkMemoryCard(void) {
 void title_setupDemoMatch(void) {
     g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_CPU_VS_CPU;
     g_d_GameSettings.home_AwaySetting = 0;
-    loadDemoMatch(9, FALSE, TRUE);
-    fn_8004A0FC();
-    gameSettings.unk33[0x3E - 0x33] = 0;
-    fn_8004A0FC();
+    loadDemoMatch(MENU_SCREEN_CAPTAIN_SELECT, FALSE, TRUE);
+    resetGameSettingsToDefaults();
+    gameSettings.value[GAME_SETTING_INNINGS] = 0;
+    resetGameSettingsToDefaults();
     inningSetting.inningCount = 3;
     g_d_GameSettings.GameModeSelected = GAME_TYPE_DEMO;
 }

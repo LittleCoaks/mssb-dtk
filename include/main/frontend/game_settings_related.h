@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void gameSettingsRelated(void);
+void updateGameSettingsScreen(void);
 
 #endif // !__FRONTEND_GAME_SETTINGS_RELATED_H_

@@ -67,8 +67,8 @@
 extern void ACTGetBoneMtx(Actor* actor, u16 bone, Mtx out);
 extern void GXSetCurrentGXThread(void);
 extern void captureShadowTexture(void);
-extern void fn_80021BBC(int charId, int dest);
-extern int fn_80024C6C(void* obj, int which);
+extern void loadCharacterSelectAnimFile(int charId, int dest);
+extern int getHandMorphTarget(void* obj, int which);
 extern void fn_800B2C08(Actor* actor, u16 value);
 extern void fn_800B2D5C(void* ptr);
 extern int fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
@@ -184,7 +184,7 @@ static void model_commonOrder(void) {
     destAnimStructs[0] = 0;
 }
 
-extern u8 lbl_803716B8[0x578];
+extern u8 g_FileLoader[0x578];
 
 /* initMirrorBoneMap addresses its tables as offsets from the
  * start of this unit's .data, which begins at lbl_800EE800, so the objects ahead
@@ -359,7 +359,7 @@ typedef struct BallModelArchive {
 /* Size of one of the files of character `i`. */
 #define CHAR_FILE_SIZE(i, kind) (((MatchFileDescriptor*)characterFiles)[(i) * CHARACTER_FILE_COUNT + (kind)]._4 & 0x0FFFFFFF)
 #define ROUND_UP_32(v) (((v) + 0x1F) & ~0x1F)
-#define MODEL_ANIM_READY ((s8)lbl_803C6CF8.cancel.bytes[1] == 1)
+#define MODEL_ANIM_READY ((s8)g_DiskLoader.loadStatus.bytes[1] == 1)
 #define FILE_ENTRY_SIZE(files, kind) (*(u32*)((u8*)(files) + (kind) * 16 + 4) & 0x0FFFFFFF)
 #define TRACK_MAX(maxVar, files, kind)      \
     do {                                    \
@@ -398,7 +398,7 @@ typedef struct BallModelArchive {
 
 #undef handItemPartOrder
 
-void* fn_8002204C(int index, s32 dest);
+void* loadCharacterModelFile(int index, s32 dest);
 
 extern LineUpInfo lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
@@ -716,7 +716,7 @@ static inline u32 maxListedFileSize(void) {
     }
     return maxSize;
 }
-extern u8 lbl_80366158[];
+extern u8 g_System[];
 /* For the object in slot 0x2D88: starts the ARAM transfer of its record's
  * animation bank into the first free bank slot, then on later calls polls
  * for the transfer and returns TRUE once the bank is in place. */
@@ -779,13 +779,13 @@ static inline int loadSlotAnimBank(int slot) {
         BANK_CHAR_ID(slot) = rec->charId;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             rec->eventBank = hugeAnimStruct.animBanks[0];
-            fn_80021BBC(rec->charId, (s32)rec->eventBank);
+            loadCharacterSelectAnimFile(rec->charId, (s32)rec->eventBank);
         } else if (slot >= 9) {
             rec->eventBank = hugeAnimStruct.animBanks[0];
             ARAMTransfer(&((MatchFileDescriptor*)characterFiles)[rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_EVENT], (s32)rec->eventBank, 0, 0);
         } else {
             rec->eventBank = (ANIMBank*)hugeAnimStruct._2CEC[slot * 5 + 4];
-            fn_80021BBC(rec->charId, (s32)rec->eventBank);
+            loadCharacterSelectAnimFile(rec->charId, (s32)rec->eventBank);
         }
     } else if (MODEL_ANIM_READY) {
         ANIMGet(rec->eventBank);
@@ -866,7 +866,7 @@ static inline u8 finishHandItemLoad(u32 tex) {
     Actor** partSlot;
     u8 ret;
 
-    if (lbl_803716B8[0x1E8] == 0) {
+    if (g_FileLoader[0x1E8] == 0) {
         block = (HandPart*)handItemLoadBlock;
         handItemReadStarted = 0;
         for (i = 0; i < 4; i++) {
@@ -1578,7 +1578,7 @@ BOOL LoadModel(void* objPtr) {
         loadModelStarted = 1;
     }
 
-    if (lbl_803716B8[0x1E8] == 0) {
+    if (g_FileLoader[0x1E8] == 0) {
         block = loadModelBlock;
         texPalette = obj->handItems->texPalette;
         for (i = 0; i < 4; i++) {
@@ -2052,11 +2052,11 @@ BOOL preloadBatterModel(int index) {
             hugeAnimStruct.loadSlots[2].state = 1;
             return FALSE;
         }
-        if (fn_8002204C(index, (s32)hugeAnimStruct.loadSlots[2].dest) == NULL) {
+        if (loadCharacterModelFile(index, (s32)hugeAnimStruct.loadSlots[2].dest) == NULL) {
             ARAMTransfer(&((MatchFileDescriptor*)characterFiles)[file], (s32)hugeAnimStruct.loadSlots[2].dest, 0, 0);
         }
         hugeAnimStruct.loadSlots[2].state = 2;
-    } else if (lbl_803716B8[0x1E8] == 0 && MODEL_ANIM_READY) {
+    } else if (g_FileLoader[0x1E8] == 0 && MODEL_ANIM_READY) {
         hugeAnimStruct.loadSlots[2].index = index;
         hugeAnimStruct.loadSlots[2].state = 0;
         return TRUE;
@@ -2801,14 +2801,14 @@ BOOL stepCharacterModelLoad(u8* state, s32 slot, E(u8, CHAR_ID) charId, u8 team,
                 memcpy(obj->modelData, hugeAnimStruct.loadSlots[0].dest, hugeAnimStruct.loadSlots[0]._4);
                 goto finish;
             }
-            if (variant == 0 || fn_8002204C(obj->charId, (s32)obj->modelData) == NULL) {
+            if (variant == 0 || loadCharacterModelFile(obj->charId, (s32)obj->modelData) == NULL) {
                 ARAMTransfer(&((MatchFileDescriptor*)characterFiles)[fileIndex], (s32)obj->modelData, 0, 0);
             }
             *state = 1;
         }
         break;
     case 1:
-        if (lbl_803716B8[0x1E8] == 0 && MODEL_ANIM_READY) {
+        if (g_FileLoader[0x1E8] == 0 && MODEL_ANIM_READY) {
         finish: // a second copy of the call, a break or a helper does not match
             setupCharacterModel(obj, obj->actorSlot, objIndex, characterDrawCallback);
             return TRUE;
@@ -4456,7 +4456,7 @@ void advanceCharacterAnimations(u32* changedMask) {
         if (obj->drawMode == 0) {
             continue;
         }
-        if (obj->framesInAnim < 600 && lbl_80366158[0x28] == 0 && highLevelSimulationFlag[0] == 0 &&
+        if (obj->framesInAnim < 600 && g_System[0x28] == 0 && highLevelSimulationFlag[0] == 0 &&
             obj->freezeFrame == 0) {
             obj->framesInAnim++;
         }
@@ -4805,21 +4805,21 @@ static inline void applyModelEffects(CharacterModel* obj, ActorObjectEntry* entr
         if (anim >= 0x3A && anim <= 0x3C && obj->battingStance == 0) {
             modelEntry = (StadiumModel*)&hugeAnimStruct.modelEntries[owner->blocks[0].slot].actor;
             applyMorphTrack(modelEntry, owner->blocks[0].effect.file, (u8*)&owner->blocks[1].effect.ctl,
-                        fn_80024C6C(obj, 0));
+                        getHandMorphTarget(obj, 0));
 
             /* The second file still comes from the original owner. */
             current = obj->handItems;
             modelEntry = (StadiumModel*)&hugeAnimStruct.modelEntries[current->blocks[1].slot].actor;
             applyMorphTrack(modelEntry, owner->blocks[1].effect.file, (u8*)&current->blocks[0].effect.ctl,
-                        fn_80024C6C(obj, 1));
+                        getHandMorphTarget(obj, 1));
         } else {
             modelEntry = (StadiumModel*)&hugeAnimStruct.modelEntries[owner->blocks[0].slot].actor;
             applyMorphTrack(modelEntry, owner->blocks[0].effect.file, (u8*)&owner->blocks[0].effect.ctl,
-                        fn_80024C6C(obj, 1));
+                        getHandMorphTarget(obj, 1));
             owner = obj->handItems;
             modelEntry = (StadiumModel*)&hugeAnimStruct.modelEntries[owner->blocks[1].slot].actor;
             applyMorphTrack(modelEntry, owner->blocks[1].effect.file, (u8*)&owner->blocks[1].effect.ctl,
-                        fn_80024C6C(obj, 0));
+                        getHandMorphTarget(obj, 0));
         }
     }
 }
@@ -4911,7 +4911,7 @@ void updateModelAnimations(void) {
     PMEffect* item;
 
     if (hugeAnimStruct._307A != 0 && hugeAnimStruct._307C != 0) {
-        if (lbl_80366158[0x28] != 0) {
+        if (g_System[0x28] != 0) {
             highLevelSimulationFlag[0] = 1;
         }
         advanceCharacterAnimations(&changedMask);

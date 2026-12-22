@@ -46,86 +46,86 @@
 #include "main/model/File_0x80014e50.h"
 #include "main/model/File_0x80014f40.h"
 #include "game/match_setup/pause_menu.h"
+#include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchEnd
 #include "header_rep_data.h"
 
-extern u8 lbl_80366158[0x30];
-extern u8 animRelated[0x124];
+extern u8 g_System[0x30];
 extern s16 challenge_baseCoinsAwarded[16];
 
 extern u8 challengeTransitionPortraitIDs[];
 extern u8 sceneTransition[];
 extern void camScript_stop(void);
-extern void fn_3_FBD58(void);
+extern void camScript_releaseFov(void);
 extern MatchEndFile CommonUIFiles_matchEnd[];
-extern int exitMenu(u16 buttons);
-extern void set803c5f77(void);
+extern int messageBox_handleInput(u16 buttons);
+extern void messageBox_close(void);
 extern void messageBox_open(int, int, int, int, int);
-extern void fn_8004CA48(int, int, int, int);
-extern int loadMVPMaybe(void);
-extern u8 lbl_803C5F74[];
-extern u8 lbl_800EFBA4[];
-extern void fn_8003BF54(int, int, int, int, int, int, int, int, int);
+extern void messageBox_setSubstrings(int, int, int, int);
+extern int loadMVPCharacter(void);
+extern u8 messageBox[];
+extern u8 menuFxVolumes[];
+extern void startMemoryCardTask(int, int, int, int, int, int, int, int, int);
 
 // .text:0x0005BD40 size:0x6D8 mapped:0x8069ADD4
 void matchEndGameScreenFunction(void) {
     s8 mvp;
-    InputStruct* input = &g_Controls[(u8)lbl_80366158[0x27]];
-    u32 stage = g_GameLogic._125;
+    InputStruct* input = &g_Controls[(u8)g_System[0x27]];
+    u32 stage = g_GameLogic.gameStatusStep;
 
     if (stage >= 3) {
-        if (pauseControl._12 < 0x7FFE) {
-            (pauseControl._12)++;
+        if (pauseControl.stateFrames < 0x7FFE) {
+            (pauseControl.stateFrames)++;
         } else {
-            pauseControl._12 = 0x7FFF;
+            pauseControl.stateFrames = 0x7FFF;
         }
     }
     switch (stage) {
     case 0:
         pauseControl.cursor = 0;
         pauseControl._1DB = 0;
-        pauseControl._1D8 = 0;
-        pauseControl._12 = 0;
+        pauseControl.side = 0;
+        pauseControl.stateFrames = 0;
         g_GameLogic.scoreBook_teamDisplayed = 0;
         g_GameLogic.scoreBook_batter_pitcherStatsDisplayed = 0;
         g_GameLogic.scoreBook_scrollIndex = 0;
         g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 0;
         g_GameLogic._118 = 0;
-        g_GameLogic._11A = -1;
+        g_GameLogic.endGameScreenShown = -1;
         if (!g_d_GameSettings.exhibitionMatchInd) {
             awardChallengeCoins();
         }
-        g_GameLogic._125 = 1;
+        g_GameLogic.gameStatusStep = 1;
         break;
     case 1:
         if (loadUIContainer(&CommonUIFiles_matchEnd[1], 0xC) != 0) {
-            animRelated[0x9A] = 0;
-            animRelated[0xD1] = 1;
-            g_GameLogic._125 = 2;
+            g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
+            g_MatchHudState[MATCH_HUD_END_FILES_LOADED] = 1;
+            g_GameLogic.gameStatusStep = 2;
         }
         break;
     case 2:
-        if (loadMVPMaybe() != 0) {
-            fn_3_8C104(-1);
-            g_GameLogic._125 = 3;
+        if (loadMVPCharacter() != 0) {
+            queueSceneMusic(-1);
+            g_GameLogic.gameStatusStep = 3;
         }
         break;
     case 3:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
-        g_GameLogic._125 = 4;
+        g_GameLogic.gameStatusStep = 4;
         break;
     case 4:
         if (g_GameLogic.framesInGameStatus_copy > 0xB4) {
             g_GameLogic.framesInGameStatus_copy = 0;
-            if (g_GameLogic._13D != 0) {
+            if (g_GameLogic.humanMvpInd != 0) {
                 if (!g_d_GameSettings.exhibitionMatchInd) {
-                    g_GameLogic._125 = 7;
+                    g_GameLogic.gameStatusStep = 7;
                 } else {
-                    g_GameLogic._125 = 6;
+                    g_GameLogic.gameStatusStep = 6;
                 }
             } else {
-                g_GameLogic._125 = 7;
+                g_GameLogic.gameStatusStep = 7;
             }
         }
         break;
@@ -134,26 +134,26 @@ void matchEndGameScreenFunction(void) {
             messageBox_open(7, 0, 0, TEXT_BANK_MENUS, TEXT_MENUS_MVP_RECORDED);
             mvp = StatsScreenScores.mvpRosterLoc[0];
             if (mvp >= 0) {
-                fn_8004CA48(inMemRoster[0][mvp].stats.CharID, 0, 0, 0);
+                messageBox_setSubstrings(inMemRoster[0][mvp].stats.CharID, 0, 0, 0);
             } else {
                 mvp = StatsScreenScores.mvpRosterLoc[1];
                 if (mvp >= 0) {
-                    fn_8004CA48(inMemRoster[0][mvp].stats.CharID, 0, 0, 0);
+                    messageBox_setSubstrings(inMemRoster[0][mvp].stats.CharID, 0, 0, 0);
                 }
             }
         }
         if (g_GameLogic.framesInGameStatus_copy >= 0x14 && (input->newButtonInput & INPUT_BUTTON_A)) {
-            set803c5f77();
+            messageBox_close();
         }
-        if (lbl_803C5F74[3] == 4) {
+        if (messageBox[3] == 4) {
             g_GameLogic.framesInGameStatus_copy = 0;
-            g_GameLogic._125 = 6;
+            g_GameLogic.gameStatusStep = 6;
         }
         break;
     case 6:
         if (endGame_memoryCardSaveStep(0) != 0) {
             g_GameLogic.framesInGameStatus_copy = 0;
-            g_GameLogic._125 = 7;
+            g_GameLogic.gameStatusStep = 7;
         }
         break;
     case 7:
@@ -163,10 +163,10 @@ void matchEndGameScreenFunction(void) {
         break;
     case 8:
         if (g_GameLogic.framesInGameStatus_copy > 0x2D) {
-            pauseControl._1D8 ^= 1;
-            pauseControl._12 = 0;
+            pauseControl.side ^= 1;
+            pauseControl.stateFrames = 0;
             g_GameLogic.framesInGameStatus_copy = 0;
-            g_GameLogic._125 = 7;
+            g_GameLogic.gameStatusStep = 7;
         }
         break;
     case 9:
@@ -183,16 +183,16 @@ void matchEndGameScreenFunction(void) {
         }
         if (sceneTransition[0x13] != 0) {
             camScript_stop();
-            fn_3_FBD58();
-            g_GameLogic._125 = 10;
+            camScript_releaseFov();
+            g_GameLogic.gameStatusStep = 10;
             g_GameLogic.framesInGameStatus_copy = 0;
         }
         break;
     case 10:
         if (g_GameLogic.framesInGameStatus_copy > 0xA) {
             transitionToReplay();
-            g_GameLogic._125 = 11;
-            animRelated[0xCD] = 1;
+            g_GameLogic.gameStatusStep = 11;
+            g_MatchHudState[MATCH_HUD_SCOREBOARD_REMOVE] = 1;
         }
         break;
     case 11:
@@ -208,35 +208,35 @@ void matchEndGameScreenFunction(void) {
 
 // .text:0x0005BA2C size:0x314 mapped:0x8069AAC0
 void endOfGame_menuControl(void) {
-    InputStruct* input = &g_Controls[lbl_80366158[0x27]];
+    InputStruct* input = &g_Controls[g_System[0x27]];
 
-    if (pauseControl._1D8 == 0) {
+    if (pauseControl.side == 0) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
             if (pauseControl.cursor == 0) {
-                g_GameLogic._125 = 9;
-                sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+                g_GameLogic.gameStatusStep = 9;
+                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
             } else {
-                animRelated[0xCE] = 1;
+                g_MatchHudState[MATCH_HUD_SCOREBOARD_CLOSE] = 1;
                 g_GameLogic.framesInGameStatus_copy = 0;
-                g_GameLogic._125 = 8;
-                sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+                g_GameLogic.gameStatusStep = 8;
+                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
             }
         } else if (input->newButtonInput & INPUT_BUTTON_RIGHT) {
             if (pauseControl.cursor == 0) {
                 pauseControl.cursor = 1;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             }
         } else if (input->newButtonInput & INPUT_BUTTON_LEFT) {
             if (pauseControl.cursor == 1) {
                 pauseControl.cursor = 0;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             }
         }
-    } else if (animRelated[0xD2] == 0) {
+    } else if (g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] == 0) {
         if (input->newButtonInput & INPUT_BUTTON_B) {
             g_GameLogic.framesInGameStatus_copy = 0;
-            g_GameLogic._125 = 8;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            g_GameLogic.gameStatusStep = 8;
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
         } else if ((input->newButtonInput & INPUT_TRIGGER_R) || (input->newButtonInput & INPUT_TRIGGER_L)) {
             if (input->newButtonInput & INPUT_TRIGGER_L) {
                 g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 0;
@@ -244,26 +244,26 @@ void endOfGame_menuControl(void) {
                 g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 1;
             }
             g_GameLogic.scoreBook_teamDisplayed ^= 1;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
         } else if (input->newButtonInput & INPUT_BUTTON_RIGHT) {
             if (g_GameLogic.scoreBook_batter_pitcherStatsDisplayed == 0) {
                 g_GameLogic.scoreBook_batter_pitcherStatsDisplayed = 1;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             }
         } else if (input->newButtonInput & INPUT_BUTTON_LEFT) {
             if (g_GameLogic.scoreBook_batter_pitcherStatsDisplayed == 1) {
                 g_GameLogic.scoreBook_batter_pitcherStatsDisplayed = 0;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             }
         } else if (input->buttonInput & INPUT_BUTTON_UP) {
             if (g_GameLogic.scoreBook_scrollIndex != 0) {
                 g_GameLogic.scoreBook_scrollIndex--;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             }
         } else if (input->buttonInput & INPUT_BUTTON_DOWN) {
             if (g_GameLogic.scoreBook_scrollIndex < 4) {
                 g_GameLogic.scoreBook_scrollIndex++;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             }
         }
     }
@@ -291,26 +291,26 @@ void startChallengeModeMatch(void) {
             g_Scores.inningLimit = 9;
             g_Scores.maxNumberOfExtraInnings = 9;
             g_Scores.halfInning = 1;
-            g_GameLogic.homeTeamBattingInd_fieldingTeam ^= 1;
-            g_GameLogic.awayTeamBattingInd_battingTeam ^= 1;
+            g_GameLogic.battingTeamIsHome ^= 1;
+            g_GameLogic.fieldingTeamIsHome ^= 1;
             g_GameLogic.teamBatting ^= 1;
             g_GameLogic.teamFielding ^= 1;
 
             idx = rand() % 2;
-            g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam] =
+            g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome] =
                 challengeMatchSituations[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][idx].currentBatter;
             g_BallsStrikesOuts.outs = g_BallsStrikesOuts.storedOuts =
                 challengeMatchSituations[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][idx].outs;
-            g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total =
+            g_Scores.scores[g_GameLogic.battingTeamIsHome].total =
                 challengeMatchSituations[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][idx].score;
-            if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total < 0) {
-                g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total =
-                    -g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total;
-                g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total = 0;
+            if (g_Scores.scores[g_GameLogic.battingTeamIsHome].total < 0) {
+                g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total =
+                    -g_Scores.scores[g_GameLogic.battingTeamIsHome].total;
+                g_Scores.scores[g_GameLogic.battingTeamIsHome].total = 0;
             }
 
             flags = challengeMatchSituations[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][idx].runnerFlags;
-            batter = g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam];
+            batter = g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome];
             g_Runners[1].rosterID = -1;
             g_Runners[2].rosterID = -1;
             g_Runners[3].rosterID = -1;
@@ -323,7 +323,7 @@ void startChallengeModeMatch(void) {
                 }
                 runner = &g_Runners[1];
                 runner->rosterID =
-                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][batter][0];
+                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.battingTeamIsHome][batter][0];
             }
             if (flags & CHALLENGE_RUNNER_ON_SECOND) {
                 InMemRunnerType* runner;
@@ -333,7 +333,7 @@ void startChallengeModeMatch(void) {
                 }
                 runner = &g_Runners[2];
                 runner->rosterID =
-                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][batter][0];
+                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.battingTeamIsHome][batter][0];
             }
             if (flags & CHALLENGE_RUNNER_ON_THIRD) {
                 InMemRunnerType* runner;
@@ -343,13 +343,13 @@ void startChallengeModeMatch(void) {
                 }
                 runner = &g_Runners[3];
                 runner->rosterID =
-                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][batter][0];
+                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.battingTeamIsHome][batter][0];
             }
             setBatterContactConstants();
             running_initRunner();
             g_d_GameSettings.home_AwaySetting ^= 1;
         } else {
-            if (Static_Stats_Tables.captainSelectedID[1] == CHAR_ID_BOWSER || g_Challenge._16C2 == 0x2A) {
+            if (Static_Stats_Tables.captainSelectedID[1] == CHAR_ID_BOWSER || g_Challenge.currentNode == 0x2A) {
                 g_Scores.inningLimit = challengeInnings[g_d_GameSettings.challengeDifficulty].finalBossInningLimit;
             } else {
                 g_Scores.inningLimit = challengeInnings[g_d_GameSettings.challengeDifficulty].inningLimit;
@@ -406,11 +406,11 @@ int exitMenu_main(u16 buttons) {
         g_GameLogic.frame_exitMenuShowing = 0x7FFF;
     }
     if (g_GameLogic.frame_exitMenuShowing > 0x14) {
-        int result = exitMenu(buttons);
+        int result = messageBox_handleInput(buttons);
         if (result == 1) {
             return 1;
         } else if (result == 2) {
-            set803c5f77();
+            messageBox_close();
         } else if (result == 4) {
             return 2;
         }
@@ -425,7 +425,7 @@ void endGame_resetSaveStage(void) {
 }
 
 // .text:0x0005B220 size:0x148 mapped:0x8069A2B4
-int endGame_memoryCardSaveStep(int arg0) {
+int endGame_memoryCardSaveStep(int caller) {
     if (g_GameLogic.frames_memoryCardWriteOnMVP < 0x7FFE) {
         g_GameLogic.frames_memoryCardWriteOnMVP++;
     } else {
@@ -433,11 +433,11 @@ int endGame_memoryCardSaveStep(int arg0) {
     }
     switch (g_GameLogic.endGameStage) {
     case 0:
-        if (arg0 == 1 && g_Minigame.grandPrixInd == 0 && g_Minigame.difficultyUnlockedInd == 0 && g_Minigame.grandPrixUnlockedInd == 0 &&
+        if (caller == 1 && g_Minigame.grandPrixInd == 0 && g_Minigame.difficultyUnlockedInd == 0 && g_Minigame.grandPrixUnlockedInd == 0 &&
             g_Minigame.newRecordRank == 0) {
             return 1;
         }
-        fn_8003BF54(lbl_80366158[0x27], 0, 0, 1, 0, 4, 5, 0, 0);
+        startMemoryCardTask(g_System[0x27], 0, 0, 1, 0, 4, 5, 0, 0);
         g_GameLogic.endGameStage++;
         break;
     case 1:

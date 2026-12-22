@@ -35,7 +35,7 @@ baseline: 97.61% [REG:gv]
   [sweep d7db2aee] deinit: L5: `e` initialiser -> assignment after the declarations -> 80.87% (regresses fn_3_FD670)
   [sweep a14e27c2] deinit: L6: `n` initialiser -> assignment after the declarations -> 97.61% (same)
 
-## fn_3_1045A8 (2026-11-15): no improvement
+## camera_aimFromRadianAngles (2026-11-15): no improvement
 baseline: 99.71% [REG:fs]
   [sweep 91ef6b4f] decl: swap declarations `f32 pitch;` / `f32 yaw;` -> 99.71% (same)
   [sweep 6106cd06] decl: swap declarations `f32 yaw;` / `f32 cy;` -> 99.51% (worse)
@@ -61,7 +61,7 @@ baseline: 99.71% [REG:fs]
   [sweep 71813662] decl: move `f32 ry;` first -> 99.71% (same)
   [sweep 5d139a6d] decl: move `f32 rz;` first -> 99.71% (same)
 
-## fn_3_1045A8 (2026-11-15): 99.71% -> 100.00% (not applied)
+## camera_aimFromRadianAngles (2026-11-15): 99.71% -> 100.00% (not applied)
 baseline: 99.71% [REG:fs]
   [sweep c18a9517] perm: order pitch,yaw,sp,reach,cy -> 99.51% (worse)
   [sweep 7889ddc3] perm: order pitch,yaw,reach,cy,sp -> 99.36% (worse)
@@ -145,7 +145,7 @@ baseline: 99.71% [REG:fs]
   [sweep 60f0d820] perm: order sp,cy,yaw,pitch,reach -> 100.00% (better)
   kept after round 1: perm: order sp,cy,yaw,pitch,reach -> 100.00%
 
-## fn_3_FCF24 (2026-12-14): no improvement
+## camSpline_sampleCurve (2026-12-14): no improvement
 baseline: 94.62% [SIZE_DIFF]
   [sweep cc84fbfa] decl: swap declarations `CamScript* ctx = camCtx();` / `int j;` -> 94.62% (same)
   [sweep f36753dd] decl: swap declarations `int j;` / `int i;` -> 94.32% (worse)
@@ -159,7 +159,7 @@ baseline: 94.62% [SIZE_DIFF]
   [sweep 4418c75c] decl: move `int k;` first -> 94.62% (same)
   [sweep b2efe0f8] decl: move `int total = 0;` first -> 94.25% (worse)
   [sweep 75e8aa93] type: L2: `int j;` int -> s32 -> 94.62% (same)
-  [sweep 15d65472] type: L2: `int j;` int -> u32 -> 86.53% (regresses fn_3_FDB30 +10)
+  [sweep 15d65472] type: L2: `int j;` int -> u32 -> 86.53% (regresses camScript_runCommands +10)
   [sweep 5c13ff74] type: L3: `int i;` int -> s32 -> 94.62% (same)
   [sweep e63a98a4] type: L3: `int i;` int -> u32 -> 93.96% (worse)
   [sweep 59632aed] type: L4: `int k;` int -> s32 -> 89.65% (worse)
@@ -172,6 +172,6 @@ baseline: 94.62% [SIZE_DIFF]
   [sweep c79dbb0f] loop: L8: for (k = 0; k < 4; ...) -> do/while -> 92.45% (worse)
   [sweep b45a67e4] loop: L24: for (j = 0; j < ctx->_0038; ...) -> while -> 94.62% (same)
   [sweep 47d75ccf] loop: L24: for (j = 0; j < ctx->_0038; ...) -> do/while -> 91.54% (worse)
-  [sweep acd4eb93] invert: L29: invert if (ctx->_0044 == 0) / else -> 81.92% (regresses fn_3_FDB30 +4)
+  [sweep acd4eb93] invert: L29: invert if (ctx->_0044 == 0) / else -> 81.92% (regresses camScript_runCommands +4)
   [sweep 5ddbaa9a] deinit: L1: `ctx` initialiser -> assignment after the declarations -> 94.62% (same)
   [sweep f55ca186] deinit: L5: `total` initialiser -> assignment after the declarations -> 94.62% (same)

@@ -68,14 +68,14 @@ A `u8` field assigned -1 compiles to `li 0xff`. Retyping a shared header field b
 seen: game/game/baserunning/play_result_tracking, game/game/baserunning/runner, game/game/fielding/fielder, game/game/minigame/bobomb_derby, and 12 more
 
 ### Bool materialised before a branch (cntlzw, srwi., neg, or) → return (cond) ? TRUE : FALSE from a static inline helper, or write an if form
-The target builds `x == k` with `cntlzw; srwi.`. A helper returning `(x == k) ? TRUE : FALSE` matched: fn_2_74518 went from 91.32% to 100%. An explicit if form gave `return x == 0` a branch (fn_3_C4724 94.02% to 98.16%). A plain `==` or a pointer alias folds back to `cmplwi`.
+The target builds `x == k` with `cntlzw; srwi.`. A helper returning `(x == k) ? TRUE : FALSE` matched: mainMenu_startStepWithoutAnim went from 91.32% to 100%. An explicit if form gave `return x == 0` a branch (castleFireball_updateExplosion 94.02% to 98.16%). A plain `==` or a pointer alias folds back to `cmplwi`.
 `neg; or; srwi 31; cmpwi 1` after a call (a done-test compared with 1) came from a count of finished animations: `int n = 0; n += f() != FALSE; if (n == 1)`, the one-call form of `n += a != FALSE; n += b != FALSE; if (n == 2)`. `if ((f() != FALSE) == TRUE)` folded back to `cmpwi r3,0`; a separate local `a` gave the same compare but coloured `a` in the wrong register in the two-call case (95.56 to 100 with the case reorder and a loop helper).
-`lbz; neg; or; srwi.; beq` straight on a u8 flag (no compare) came from `if (flagSet(x))` with `static inline BOOL flagSet(u8 f) { return f != 0 ? TRUE : FALSE; }`; `(x != 0) != FALSE` and a BOOL cast folded to `cmplwi` (fn_80053810 99.47 to 100).
+`lbz; neg; or; srwi.; beq` straight on a u8 flag (no compare) came from `if (flagSet(x))` with `static inline BOOL flagSet(u8 f) { return f != 0 ? TRUE : FALSE; }`; `(x != 0) != FALSE` and a BOOL cast folded to `cmplwi` (menuHeader_update 99.47 to 100).
 seen: main/main/frontend/menu_header, game/game/match_setup/versus_screens, game/game/stadium/sta_c1, main/main/frontend/game_setup_screen, main/main/team_management/team_management_screens, main/main/team_management/check_stars_menu, and 11 more
 
 ### Byte compared with cmpwi, or read through extsb, in the target → make the byte s8, or cast the read to (s8)
-`lbz` then `cmpwi` means a signed byte. A `(s8)` cast on a `== 1` test gave `cmpwi` (97.3% to 100%), and fn_800415A8 went from 77.15% to 80.33%. Non-negative constants hide the sign, so check a `-1` compare on the same field.
-`lbz; extsb.` on a truth test is an s8 read: `(s8)u8field` folds to `cmplwi`, a read through an `s8` view (`((s8 *)&gameSettings)[0x3F]`) keeps the `extsb.` (startGameRelated).
+`lbz` then `cmpwi` means a signed byte. A `(s8)` cast on a `== 1` test gave `cmpwi` (97.3% to 100%), and fillChallengeOpponentRoster went from 77.15% to 80.33%. Non-negative constants hide the sign, so check a `-1` compare on the same field.
+`lbz; extsb.` on a truth test is an s8 read: `(s8)u8field` folds to `cmplwi`, a read through an `s8` view (`((s8 *)&gameSettings)[0x3F]`) keeps the `extsb.` (exitGameSettings).
 seen: debug/debug/stadium_viewer/stadium_viewer, debug/debug/character_viewer, debug/debug/test_scenes, game/game/baserunning/runner, main/main/frontend/start_game, and 10 more
 
 ### Byte or halfword local typed u8, s8, int or s32 → match the type the target loads and extends
@@ -84,7 +84,7 @@ In fn_800E2AB0 the plane width is u16. Test the type of the local that passes th
 seen: main/HVQM4/hvqm4dec, game/pitching/pitcher, game/game/stadium/sta_c4, game/game/stats/stat_lookups, main/Unknown/File_0x80012b90, and 10 more
 
 ### clrlwi at parameter entry, present or missing → set the parameter width from the target's entry code; measure u8, u16, s32 and int
-A u16 parameter dropped a clrlwi the target has (70.81% to 75.97% as s32). A parameter masked at every use is narrow. A raw parameter is wide (fn_2_EC54 97.06% to 100% as s32). Two texture dimensions as int gave 99.67%.
+A u16 parameter dropped a clrlwi the target has (70.81% to 75.97% as s32). A parameter masked at every use is narrow. A raw parameter is wide (css_returnToCaptainSelect 97.06% to 100% as s32). Two texture dimensions as int gave 99.67%.
 seen: debug/debug/sound_test, debug/debug/test_scenes, debug/debug/bat_sim, game/game/stadium/stadium_framework, and 8 more
 
 ### Callee return width shows as extsh, extsb or clrlwi in callers → prototype the callee to match the target
@@ -109,7 +109,7 @@ seen: game/game/fielding/fielder, game/game/stadium/sta_c2, game/game/stadium/st
 seen: game/game/fielding/fielder, main/main/file/character_files, main/main/team_management/star_progression_menu, main/main/team_management/challenge_star_menu1, and 5 more
 
 ### clrlwi on an argument at each call site → declare the callee parameter u8, not casts at the call sites
-Call-site `(u8)` casts made fn_3_C597C worse (98.76% to 98.32%). A u8 parameter raised thwomp_slamControl from 96.78% to 97.28%. A cast on a call result matched in sta_c2, so check which side the target truncates.
+Call-site `(u8)` casts made castleFireball_explode worse (98.76% to 98.32%). A u8 parameter raised thwomp_slamControl from 96.78% to 97.28%. A cast on a call result matched in sta_c2, so check which side the target truncates.
 seen: game/game/stadium/sta_c2, game/game/stadium/sta_c1, main/main/mcard/mcard_scene, main/main/team_management/team_management, and 4 more
 
 ### slwi or clrlslwi on an index or slot → int for slwi, u8 for clrlslwi; check each site
@@ -121,7 +121,7 @@ With `int i`, MWCC drops the guard. `s32 j` restored it and moved an unrolled lo
 seen: game/game/baserunning/runner_base_rounding, game/game/match_setup/versus_screens, main/Unknown/File_0x80034e20, main/main/frontend/process_code_update, and 5 more
 
 ### Signed or unsigned divide or shift by a constant gives srawi or srwi → write / on the signed value, or the unsigned shift, that the target shows
-Signed `/` by a power of two gave srawi and addze, and `>>` gave another form (fn_1_1DA54 79.5% to 87.2%). `(s32)(field / 2U)` avoids srwi on a u8 field. A bare `srwi` straight after `lbz` came from `u8field / 2` stored into an s8 byte (`((s8 *)&gameSettings)[0x3E]`); into a u8 byte, `>> 1` gave srawi and `/ 2U` gave `extrwi` (possiblyTransferDataBetweenDifferentRels 79.24 to 79.48, then 79.94 with all four sites). The magic 0x2AAAAAAB means divide by 12, not 3. A divisor of 20 came from the multiply-high sequence where the source had 40.
+Signed `/` by a power of two gave srawi and addze, and `>>` gave another form (tileAnim_setup 79.5% to 87.2%). `(s32)(field / 2U)` avoids srwi on a u8 field. A bare `srwi` straight after `lbz` came from `u8field / 2` stored into an s8 byte (`((s8 *)&gameSettings)[0x3E]`); into a u8 byte, `>> 1` gave srawi and `/ 2U` gave `extrwi` (initGameSettingsScreenState 79.24 to 79.48, then 79.94 with all four sites). The magic 0x2AAAAAAB means divide by 12, not 3. A divisor of 20 came from the multiply-high sequence where the source had 40.
 seen: debug/debug/test_scenes, game/game/fielding/fielder, game/game/stadium/sta_c1, main/HVQM4/hvqm4dec, main/main/frontend/File_0x80049878, and 4 more
 
 ### Pointer compared with cmplwi, pointer difference folded to a constant, or pointer declared with a cast → void *, u32 casts, or a typed pointer declaration
@@ -133,7 +133,7 @@ A `u32` counter matched `cmplwi 0x64` in chain_chomp_sprint. A signed `%` kept a
 seen: game/game/minigame/chain_chomp_sprint, game/game/practice/practice_scene, main/main/ui/spani_default, main/main/graphics/sprt, and 3 more
 
 ### Flag bits tested one at a time (extrwi, rlwinm, rlwimi) → declare the byte as bitfields, or add byte and nibble views
-`u8 hasShadow : 1;` as the first member moved fn_3_B8298 from 99.26% to 99.89%. A single high bit as a 1-bit field raised updateModelAnimations from 92.34% to 94.58%. A low nibble read as unsigned needs its own view.
+`u8 isVisible : 1;` as the first member moved drawStadiumObjectShadows from 99.26% to 99.89%. A single high bit as a 1-bit field raised updateModelAnimations from 92.34% to 94.58%. A low nibble read as unsigned needs its own view.
 seen: debug/debug/rep_7920, main/main/ui/ui_keyframe, main/main/ui/ui_draw, main/Unknown/File_0x80025ddc, and 3 more
 
 ### Same value, different instructions (n -= n / 1000 * 1000, 1 - x * 2, x ^ 1) → write the form the target shows
@@ -149,12 +149,12 @@ seen: game/batting/batter_ai, game/game/fielding/fielder_ai, game/game/stadium/s
 seen: main/main/graphics/screen_capture, main/main/effects/hand_foot_effects, main/main/system/memory_stack, menus/menus/main_menu/main_menu, and 3 more
 
 ### Mask written as ~N, or as shift then mask → write the literal or the mask form the target shows (andi. or rlwinm)
-`&= ~0x20` gave rlwinm, and the literal 0xFFDF gave the target's andi. `obj->_99 &= 0xFB` took fn_3_D196C from 93.72% to 99.71%. A halfword shifted by 16 after a load folds to zero, so mask first. `& 0xFF` matched clrlwi where a `(u8)` cast did not.
+`&= ~0x20` gave rlwinm, and the literal 0xFFDF gave the target's andi. `obj->_99 &= 0xFB` took chomp_ballHit from 93.72% to 99.71%. A halfword shifted by 16 after a load folds to zero, so mask first. `& 0xFF` matched clrlwi where a `(u8)` cast did not.
 The order can matter when the final instructions are the same. `(c >> 16) & 0xFF` and `(c & 0xFF0000) >> 16` both end as one extrwi, but the second leaves a dead mask instruction in the block until register allocation, which moves the schedule and the registers. In ui_draw's modulateColors, masking the r, g and b channels first finished the loop in all three callers (97.00, 98.37 and 94.02 to 99.89, 100 and 99.71), after 384 orders of the statements with the shift first had failed. A `(u8)` cast leaves a dead instruction in another place and scored lower. When a colour-unpacking loop has the right instructions in the wrong order, try mask first, shift first and the cast before reordering statements.
 seen: main/main/ui/ui_draw, debug/debug/viewer_2d, game/game/stadium/sta_c2, game/game/stadium/sta_c6, main/C3/actor/act, and 2 more
 
 ### Unsigned value converted to float or double → add (s32) or (int) for the signed xoris sequence, and drop a cast that adds an unsigned one
-The signed conversion uses xoris with 0x43300000. Without `(s32)` on a u32 field, calculateHorizontalPower stayed at 99.96%. `(f32)(int)u8_field` matched a signed target (96.9% to 97.90%). Dropping a triple cast before `rand() % N` took fn_3_C366C from 95.58% to 98.49%.
+The signed conversion uses xoris with 0x43300000. Without `(s32)` on a u32 field, calculateHorizontalPower stayed at 99.96%. `(f32)(int)u8_field` matched a signed target (96.9% to 97.90%). Dropping a triple cast before `rand() % N` took castleFlame_init from 95.58% to 98.49%.
 seen: game/game/batting/batter, game/game/stadium/sta_c2, game/game/stadium/sta_c1, game/game/match_setup/replay_inputs, and 2 more
 
 ### Two extsb on one byte, or a folded extsb where the target has two → cast at each use, or assign one local
@@ -170,11 +170,11 @@ A `charIdA` parameter as u8, s8, u16 or s16 scored 62.26, and int or u32 scored 
 seen: game/game/stats/stat_lookups, main/main/effects/ball_water, main/main/model/model, stadium_draw, and 2 more
 
 ### Second use of an index, or a narrowing cast, changes CSE or the lookup → cast the second use, or drop the narrowing cast
-`[(u16)buffer]` on the second use kept the table address from being reused across memset (83% to 99.85%). Removing a narrowing cast on a loop-bounded parameter lifted fn_2_12B60 from 44.11% to 97.08%.
+`[(u16)buffer]` on the second use kept the table address from being reused across memset (83% to 99.85%). Removing a narrowing cast on a loop-bounded parameter lifted captainSelect_updateCursors from 44.11% to 97.08%.
 seen: game/game/stadium/sta_c4, main/Unknown/File_0x8002399c, menus/menus/captain_select/teamselect, twelve-small pass, and 2 more
 
 ### Global or field reloaded before each compare, or a load kept after a store → declare it volatile, or drop const from the pointer parameter
-Without volatile, lbl_803CC144 was loaded once and fn_800A8518 stayed at 89.8%. Flags set by async callbacks kept their loads only as volatile views. A `const T *` parameter let MWCC hoist loads, and dropping const took allocateGraphicsSlot from 85 to 100.
+Without volatile, jukeboxStateBeforeSkip was loaded once and jukeboxTryCmd stayed at 89.8%. Flags set by async callbacks kept their loads only as volatile views. A `const T *` parameter let MWCC hoist loads, and dropping const took allocateGraphicsSlot from 85 to 100.
 seen: main/main/sound/jukebox, twelve-small pass, practice_loadingRelated, debug REL, and 1 more
 
 ### Flag built from compares with branches, where the target is branchless → accumulate with |= into a u8, or write the if/else in the target's order
@@ -190,11 +190,11 @@ seen: debug/debug/test_scenes, game/game/fielding/fielder, main/main/mcard/mcard
 seen: main/main/model/actor_util, main/main/model/body_physics, captainSelectScreenInputs, debug REL
 
 ### Field read again after a store, or a global read in each test → re-read the struct field at each use
-Deleting a cached local and reading the field after the store took calculateHitVariables from 98.36% to 100%. A global read in each test gave the repeated extsb (fn_2_4AEE4 to 99.94%). A cached local gets one extension, and each re-read gets its own.
+Deleting a cached local and reading the field after the store took calculateHitVariables from 98.36% to 100%. A global read in each test gave the repeated extsb (challenge_applyOpponentMinigameResult to 99.94%). A cached local gets one extension, and each re-read gets its own.
 seen: game/game/batting/batter, menus/menus/challenge/rep_08E8, animation_dispatch, pitcher
 
 ### Table or array read signed by the target → type the table s8, or read it through an s8 row
-A table typed `s8` and read through an `s8 *` row matched runCharacterAnimEffect at 100%, while a plain index gave 99.62%. An s8 array for lbl_803C6CF8 re-extends at the store, and fn_80009028 reached 100%.
+A table typed `s8` and read through an `s8 *` row matched runCharacterAnimEffect at 100%, while a plain index gave 99.62%. An s8 array for g_DiskLoader re-extends at the store, and fn_80009028 reached 100%.
 seen: game/game/minigame/barrel_batter, main/main/system/main, main/main/effects/terrain_effects, menus/menus/text_5E84C
 
 ### Sentinel compare on an unsigned value (-1, 0xFF, 0xFFFF) → compare the target's immediate form, and return BOOL
@@ -223,7 +223,7 @@ seen: main/main/effects/ball_water
 
 ### Prototype width differs between a REL and the DOL → test a u16 prototype with a project-wide report diff
 insertGraphicDrawingFunction's priority is u32 in the definition and for the DOL callers. With u16, the definition dropped from 100 to 96.5. An SND_FXID id in a u16 local matched (92 to 100). Change the header and definition together.
-The REL and the DOL can also disagree for real. fn_800B3C04 is defined in C3 act.c returning int (u8 drops it to 99.70), but sta_c6 fn_3_E5A84 only matches with a u8 prototype (99.79 to 100: the target restores r31..r28 before r0). The shared header declaration was removed; game files declare it u8, DOL files int, each with a comment.
+The REL and the DOL can also disagree for real. fn_800B3C04 is defined in C3 act.c returning int (u8 drops it to 99.70), but sta_c6 toyField_updatePanelMatrices only matches with a u8 prototype (99.79 to 100: the target restores r31..r28 before r0). The shared header declaration was removed; game files declare it u8, DOL files int, each with a comment.
 seen: debug REL, game, game/game/stadium/sta_c6
 
 ### Named enumerator's value differs from the .s immediate → check the enumerator's numeric value
@@ -252,15 +252,15 @@ A u8 to s8 copy emits the same lbz/stb as u8 to u8, but the implicit conversion 
 seen: menus/menus/challenge/challenge_results
 
 ### cmpw operands reversed against a halfword field, and swapping them in the source changes nothing → read the field into an s16 local before the compare
-fn_2_C7DC compares `inMemRoster[k][j].stats.CharID` (an s16 field, `lha`) with an s32 pick. `field == pick`, `pick == field`, `(s32)field == pick` and an s32 local all gave `cmpw r3, r0` (pick first); the target has `cmpw r0, r3`. `s16 id = field; if (id == pick)` gave the target's order (93.73 to 93.85) with no extra instruction. MWCC canonicalises the operand order, so only a change of type on the loaded side moves it.
+css_fillSlotRandomly compares `inMemRoster[k][j].stats.CharID` (an s16 field, `lha`) with an s32 pick. `field == pick`, `pick == field`, `(s32)field == pick` and an s32 local all gave `cmpw r3, r0` (pick first); the target has `cmpw r0, r3`. `s16 id = field; if (id == pick)` gave the target's order (93.73 to 93.85) with no extra instruction. MWCC canonicalises the operand order, so only a change of type on the loaded side moves it.
 seen: menus/menus/character_select/character_select
 
 ### Inlined helper re-forms an address its caller already holds (`buf + 0`) → give the helper's loop counter the caller's counter type
-fn_3_19B3C is inlined twice into fn_3_19FA4. Strength reduction starts its `arg2[i]` loop at `buf + 0`, and IRO's CSE (`CheckCommonSub` in mwcc-tools `gc2/src/optimizer/IroCSE.c`) reuses an expression only when the types are equal, constants included. With an `int` counter the constant was `int 0` against the caller's `s32` loops' `long 0`, so the second inlined copy formed the address again instead of reusing r26. `s32 i` in the helper fixed it (97.35 to 97.47), and the helper stayed at 100%.
+camera_getViewPathAngles is inlined twice into camera_updateViewPath. Strength reduction starts its `arg2[i]` loop at `buf + 0`, and IRO's CSE (`CheckCommonSub` in mwcc-tools `gc2/src/optimizer/IroCSE.c`) reuses an expression only when the types are equal, constants included. With an `int` counter the constant was `int 0` against the caller's `s32` loops' `long 0`, so the second inlined copy formed the address again instead of reusing r26. `s32 i` in the helper fixed it (97.35 to 97.47), and the helper stayed at 100%.
 seen: game/game/camera/camera
 
 ### Stores of one byte to two tables schedule or colour differently in every statement order → make one table's field u8 and chain the stores
-fn_2_C7DC stores a u8 slot into two lineup tables. No statement order matched while both tables were s8. A chain such as `a.s8 = b.u8 = c.s8 = slot` converts the value at each step (s8, u8, s8). The forward peephole removes only one conversion level per pass, so a store can still read a converted copy when the first scheduler runs. That changes the pick order, and the final code shows plain `stb slot`. Making `lbl_80353B98[].rosterSlot` u8 and chaining the stores took it from 94.46 to 100. To find such a case, try nested casts on the stored value in a probe build (`(u8)(s8)x`); if one fixes the order, look for the field types and chain that give the same conversions.
+css_fillSlotRandomly stores a u8 slot into two lineup tables. No statement order matched while both tables were s8. A chain such as `a.s8 = b.u8 = c.s8 = slot` converts the value at each step (s8, u8, s8). The forward peephole removes only one conversion level per pass, so a store can still read a converted copy when the first scheduler runs. That changes the pick order, and the final code shows plain `stb slot`. Making `lbl_80353B98[].rosterSlot` u8 and chaining the stores took it from 94.46 to 100. To find such a case, try nested casts on the stored value in a probe build (`(u8)(s8)x`); if one fixes the order, look for the field types and chain that give the same conversions.
 seen: menus/menus/character_select/character_select
 
 ### Packed pixels or fields differ only in registers and order → cast each packed value to its width in the packing macro

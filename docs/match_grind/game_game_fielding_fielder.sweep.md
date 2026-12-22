@@ -179,7 +179,7 @@ baseline: 99.21% [REORDER/OPCODE]
   [sweep eaf6ccff] declarator: L10: `ballY, ballZ` -> `ballZ, ballY` -> 99.21% (same)
   [sweep dc9610ae] declarator: L11: `normOffX, normOffZ` -> `normOffZ, normOffX` -> 99.13% (worse)
 
-## updateSomeAutoMovementAssignments (2026-12-14): 99.75% -> 99.97% (not applied)
+## fielding_reassignBaseCoverage (2026-12-14): 99.75% -> 99.97% (not applied)
 baseline: 99.75% [SIZE_DIFF]
   [sweep 14476b83] decl: swap declarations `s32 problemOutfieldBase...` / `InMemFielder* fielder;` -> 99.75% (same)
   [sweep b9df3a1d] decl: swap declarations `InMemFielder* fielder;` / `int numAssigned;` -> 99.75% (same)
