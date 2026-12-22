@@ -17,12 +17,14 @@
 // One hole per ball colour (the kinds 0 to 3 in PP_PIRANHA_KIND).
 #define PP_BALL_COLOUR_COUNT 4
 
-// The stick direction or B button that picks a throw. 0 to 2 are also the plant the ball goes to.
+// The stick direction or B button that picks a throw, and -1 for no throw.
+// RIGHT, UP and LEFT (0 to 2) are also the index of the plant the ball goes to.
+// PLAYER (3) is the B button: a bomb goes at an opponent. Any other ball goes to index 3, the big plant.
 typedef enum _PP_THROW_DIRECTION {
     PP_THROW_DIRECTION_RIGHT,
     PP_THROW_DIRECTION_UP,
     PP_THROW_DIRECTION_LEFT,
-    PP_THROW_DIRECTION_PLAYER // B button: throw at an opponent
+    PP_THROW_DIRECTION_PLAYER
 } PP_THROW_DIRECTION;
 
 // The CPU player's state, PPAI.state.

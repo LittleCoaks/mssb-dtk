@@ -1306,7 +1306,7 @@ void pP_InitAI(void) {
         u8 aiStrength;
         ai = &players[i];
         aiStrength = g_Minigame.playerSlots.aiStrength[i];
-        ai->selection = PP_THROW_DIRECTION_UP;
+        ai->selection = 1; // spawner index (the plant up, index 1), not a throw direction
         ai->timer = RandomInt_Game_Range(pP_aiActionDelayRanges[aiStrength][0], pP_aiActionDelayRanges[aiStrength][1]);
     } while (++i < PP_PLAYER_COUNT);
 }
