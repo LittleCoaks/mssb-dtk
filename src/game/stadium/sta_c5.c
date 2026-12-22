@@ -2328,7 +2328,7 @@ void dkJungle_drawDistortion(void) {
     Vec pos;
     MtxPtr m;
 
-    lbl_803C5090[0x1D] = 1;
+    lbl_803C5090.flags = 1;
     fn_8003A144();
     SetDisplayStateTexture(returnTexture(), 0, 0);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
