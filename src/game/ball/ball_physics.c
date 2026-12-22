@@ -1928,15 +1928,7 @@ void calcHowFoulTheBallWillBe(void) {
     } else {
         offset = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z + x;
     }
-    if (offset < -20.0f) {
-        g_Ball.howFoulTheBallWillBe = 3;
-    } else if (offset < -10.0f) {
-        g_Ball.howFoulTheBallWillBe = 2;
-    } else if (offset < -5.0f) {
-        g_Ball.howFoulTheBallWillBe = 1;
-    } else {
-        g_Ball.howFoulTheBallWillBe = 0;
-    }
+    setHowFoulFromOffset(offset);
 
     if (g_Ball.physicsSubstruct.hitLandingSpotDistFromHome > 110.0f) {
         x = g_Ball.ballWillHitWallPos.x;
