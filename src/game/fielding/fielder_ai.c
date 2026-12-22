@@ -1999,7 +1999,7 @@ void fieldingAIThrowOrChase(int runnerIndex) {
                     framesRunnerIsOutOfReach[runnerIndex] = -15;
                 }
             } else {
-                frames = howManyFramesTheRunnerIsOutOfReach(runnerIndex, 1, &throwStrat, &runStrat) - 10;
+                frames = howManyFramesTheRunnerIsOutOfReach(runnerIndex, TRUE, &throwStrat, &runStrat) - 10;
                 if (g_Ball.numberOfThrowsDuringPlay <= 3 && g_FieldingLogic.ballHolderTargetBase == -1 &&
                     !(frames < -45)) {
                     framesRunnerIsOutOfReach[runnerIndex] = frames;
@@ -2032,7 +2032,7 @@ void fieldingAIThrowOrChase(int runnerIndex) {
                     framesRunnerIsOutOfReach[runnerIndex] = -15;
                 }
             } else {
-                frames = howManyFramesTheRunnerIsOutOfReach(runnerIndex, 0, &throwStrat, &runStrat) - 10;
+                frames = howManyFramesTheRunnerIsOutOfReach(runnerIndex, FALSE, &throwStrat, &runStrat) - 10;
                 if (runner->percentTowardsNextBase < 0.2f || !(frames < -8)) {
                     framesRunnerIsOutOfReach[runnerIndex] = frames;
                     throwStratToMakePlay[runnerIndex] = throwStrat;
@@ -2063,7 +2063,7 @@ void fieldingAIThrowOrChase(int runnerIndex) {
             }
             if (ballDistCurr < 10.0f) {
                 if ((f32)distFromBall > 5.0f) {
-                    frames = howManyFramesTheRunnerIsOutOfReach(runnerIndex, 0, &throwStrat, &runStrat);
+                    frames = howManyFramesTheRunnerIsOutOfReach(runnerIndex, FALSE, &throwStrat, &runStrat);
                     framesRunnerIsOutOfReach[runnerIndex] = frames;
                     throwStratToMakePlay[runnerIndex] = throwStrat;
                     runningStratToMakePlay[runnerIndex] = runStrat;
@@ -2071,7 +2071,7 @@ void fieldingAIThrowOrChase(int runnerIndex) {
                 return;
             }
         }
-        frames = howManyFramesTheRunnerIsOutOfReach(runnerIndex, 1, &throwStrat, &runStrat);
+        frames = howManyFramesTheRunnerIsOutOfReach(runnerIndex, TRUE, &throwStrat, &runStrat);
         frames += fielderAIThrowFramesMargin;
         if (frames < -45) {
             if ((f32)distFromBall < 15.0f) {
@@ -2097,7 +2097,7 @@ void fieldingAIThrowOrChase(int runnerIndex) {
             runningStratToMakePlay[runnerIndex] = runStrat;
         }
     } else if (runner->runningDirectionCode == RUNNER_MOVEMENT_BACKWARDS) {
-        frames = howManyFramesTheRunnerIsOutOfReach(runnerIndex, 0, &throwStrat, &runStrat);
+        frames = howManyFramesTheRunnerIsOutOfReach(runnerIndex, FALSE, &throwStrat, &runStrat);
         frames += fielderAIThrowFramesMargin;
         if (frames < -30) {
             if (ballDistCurr > 10.0f) {
@@ -2128,7 +2128,7 @@ void fieldingAIThrowOrChase(int runnerIndex) {
             throwStratToMakePlay[runnerIndex] = -1;
             framesRunnerIsOutOfReach[runnerIndex] = -15;
         } else {
-            frames = howManyFramesTheRunnerIsOutOfReach(runnerIndex, 1, &throwStrat, &runStrat);
+            frames = howManyFramesTheRunnerIsOutOfReach(runnerIndex, TRUE, &throwStrat, &runStrat);
             frames += fielderAIThrowFramesMargin;
             throwStratToMakePlay[runnerIndex] = throwStrat;
             framesRunnerIsOutOfReach[runnerIndex] = frames;
@@ -2181,14 +2181,14 @@ void fielderAI_planThrowHomeOnTagUp(int runnerIdx) {
 
     runner = &g_Runners[runnerIdx];
     fielder = &g_Fielders[g_Ball.fielderWBallIndex];
-    if (runnerIdx == 3 && runner->baseStandingOn == 3 && g_RunningLogic.runnersOnFieldMask == 0x1000 &&
+    if (runnerIdx == 3 && runner->baseStandingOn == BASE_THIRD && g_RunningLogic.runnersOnFieldMask == 0x1000 &&
         g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_DEEP && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
         frames = estimatedThrowFramesFromBallHolder(base_MoundCoordinates[COVER_LOCATION_HOME].x,
                                                     base_MoundCoordinates[COVER_LOCATION_HOME].z);
         frames = fielder->throwWindupEstimate + frames;
         frames = frames + fielderAIThrowFramesMargin;
         framesToBase = runner->framesToNextBase;
-        setThrowStrategy(runnerIdx, 0, frames, framesToBase);
+        setThrowStrategy(runnerIdx, BASE_HOME, frames, framesToBase);
     }
 }
 
@@ -2241,7 +2241,7 @@ void fieldingAIPlayStrategy(void) {
     u8 steal;
     int frames;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
         framesRunnerIsOutOfReach[i] = 0;
         runningStratToMakePlay[i] = -1;
         throwStratToMakePlay[i] = -1;
@@ -2262,7 +2262,7 @@ void fieldingAIPlayStrategy(void) {
         }
     }
     steal = g_FieldingLogic.liveBallReason;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
         fielderDesperationLevel[i] = 9;
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD &&
             (g_Runners[i].baseStandingOn == -1 || g_Runners[i].tagUpStatus == TAG_UP_TYPE_MUST_RETURN ||
@@ -2312,7 +2312,7 @@ int fielderAIMakePlay(int targetRunner) {
         g_FieldingLogic.locationThrownTo = COVER_LOCATION_NONE;
         return 0;
     }
-    if (targetRunner == 0 && runner->currentBase == 0 && fielder->animatingActionInd == 0) {
+    if (targetRunner == RUNNER_SLOT_BATTER && runner->currentBase == BASE_HOME && fielder->animatingActionInd == 0) {
         if (isBallAheadOfBatterOnFirstBaseLine()) {
             g_FieldingLogic.ballHolderTargetBase = BALL_HOLDER_TARGET_CHASE_RUNNER;
             g_FieldingLogic.runnerChasingAfter = targetRunner;
@@ -2473,7 +2473,7 @@ void fielderAIChaseRunner(void) {
             }
         }
         g_FieldingLogic.unused_targetBaseOutType = 1;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
             InMemRunnerType* runner = &g_Runners[i];
 
             if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD) {
