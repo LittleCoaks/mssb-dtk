@@ -1549,6 +1549,8 @@ int charGrid_separateCursors(int portA, int portB) {
         candidates[count++] = cur + 13;
     }
 
+    // BUG: count is 0 when every neighbor is taken, which divides by zero. The
+    // checks above also let the cursor wrap to the next or previous row.
     cur = candidates[rand() % count];
     charSelectStruct.cursorPos[portB] = cur;
     return characterIconsOnCSS[cur];

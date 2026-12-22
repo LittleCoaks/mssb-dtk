@@ -503,6 +503,7 @@ void playStream(u8 streamId) {
 void stopMenuStream(u8 index) {
     if (audioFileDescriptors.enableMusic) {
         jukeboxCmd(3);
+        // Likely a bug: nothing in this unit queues a track from this array.
         jukeboxRemoveTrack(lbl_802E4CE8[index]);
     }
 }
@@ -567,6 +568,7 @@ BOOL fadeInStream(u32 frames, u32 target) {
 void pickRandomDemoCaptains(void) {
     int* ids = Static_Stats_Tables.captainSelectedID;
 
+    // BUG: the range is inclusive, so 12 reads one entry past the 12 captains.
     ids[0] = captainIDOrderedOnCapSS[randRangeInclusive(0, 12)];
     do {
         ids[1] = captainIDOrderedOnCapSS[randRangeInclusive(0, 12)];
@@ -1241,6 +1243,8 @@ void assignFieldingPositions(u8 team) {
                 if (captains[j] == CHAR_ID_NONE) {
                     break;
                 }
+                // BUG: ranks roster slot j where the swap below moves captains[j]; the
+                // same sort of the other characters reads its own list.
                 captainKey = cursorPositions.roster.rosterCharID[team][j];
                 for (r = 0; r < NUM_CHOOSABLE_CHARACTERS; r++) {
                     if (Static_Stats_Tables.captainChemistryOrder[team][r] == captainKey) {
