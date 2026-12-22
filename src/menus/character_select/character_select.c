@@ -32,6 +32,7 @@
 #include "main/system/memory_stack.h"
 #include "menus/menu_screen.h"
 #include "main/file/assets.h"
+#include "menus/challenge/challenge_tables.h"
 
 void addOrRemoveCharacterToTeam(s32 team, s32 charID, BOOL add);
 void captainSelect_setModelVisible(int idx, int flag);
@@ -67,7 +68,6 @@ extern E(s16, CHAR_ID) variantPairs[][5];
 extern CssWork cssWork;
 extern CaptainLoadFlags lbl_2_bss_100B4;
 extern CapSelectState capSelectState;
-extern u8 lbl_2_data_3CE0[0x8];
 extern SceneChangeState lbl_8037169C;
 
 extern E(u8, CHAR_ID) lbl_80109038[10];

@@ -12,6 +12,7 @@
 #include "menus/menu_work.h"
 #include "menus/rep_08E8.h"
 #include "menus/text_92394.h"
+#include "menus/challenge/challenge_tables.h"
 
 typedef void (*UnkObjBCFn)(UnkObjBC *obj);
 
@@ -38,7 +39,6 @@ extern Unk340140 *lbl_2_bss_340140;
 extern Unk3401BC *lbl_2_bss_3401BC;
 
 extern DrawingSceneStruct *currentDrawingItem;
-extern s32 lbl_2_data_38BC[];
 extern u8 *menuWork;
 
 f32 lbl_2_bss_B640;
@@ -46,8 +46,6 @@ f32 lbl_2_bss_B640;
 extern void playMenuSound(s32 arg0);
 void fn_2_3FA14(void);
 
-extern UnkRec14 lbl_2_data_369C[];
-extern UnkRec14 challengeMapObjectPlacements[];
 
 
 void fn_2_8AC84(int idx, int val);
@@ -523,7 +521,7 @@ void fn_2_90EC4(UnkObjBC *obj) {
     obj->unk0 -= v.x;
     obj->unk8 -= v.z;
     if (obj->unk4 >= 0.0f) {
-        challenge_addStatCounter(lbl_2_data_38BC[0]);
+        challenge_addStatCounter(lbl_2_data_38BC);
         if (challengeState->unk43BE < 999) {
             DrawingSceneStruct *d = insertSceneTask(fn_2_3FA14, 2);
             *((u8 *) d + 0x28) = 0;

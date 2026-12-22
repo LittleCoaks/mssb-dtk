@@ -5,16 +5,12 @@
 #include "game/challenge/challenge_state.h"
 #include "main/challenge/challenge_progress.h"
 #include "static/UnknownHomes_Static.h"
+#include "menus/challenge/challenge_tables.h"
 
 extern u8 *menuWork;
 extern u8 *lbl_2_bss_1A823C;
 extern u8 *superstarFlagsPtr;
 extern ChallengeState *challengeState;
-extern s16 challengeMapOpponentNodes[];
-extern s16 challengeMapStartNodes[];
-extern s16 lbl_2_data_373C[];
-extern u8 challengeMinigameIds[];
-extern u8 challengeCaptainStadiums[];
 extern u8 challengeCaptainCharIDs[];
 int rand(void);
 #define WORK_BASE() (menuWork + 0x190000)

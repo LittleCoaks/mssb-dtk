@@ -25,6 +25,7 @@
 #include "menus/menu_screen.h"
 #include "main/ui/scene_transition.h"
 #include "main/frontend/menu_header.h"
+#include "menus/challenge/challenge_tables.h"
 
 typedef struct TextFadeRecord {
     TextHandleRec base;
@@ -34,7 +35,6 @@ typedef struct TextFadeRecord {
 
 extern u8 *challengeState;
 extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
-extern s16 lbl_2_data_2E80[][3];
 extern s16 lbl_2_data_20C38[];
 extern s16 lbl_2_data_20C58[];
 extern u8 *lbl_2_bss_1A823C;
@@ -59,7 +59,6 @@ extern u8 *lbl_2_bss_3401BC;
 extern u8 lbl_2_bss_3401C0[];
 extern menuControlStruct *menuControlVariables;
 extern u8 *smallMenuTable;
-extern s32 recordsCharacterCameraPresets[];
 extern s16 lbl_2_data_296B8[];
 
 s16 fn_2_53BC8(void *arg0);

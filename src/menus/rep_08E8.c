@@ -36,6 +36,7 @@ typedef struct {
 
 #define HUGE_ANIM_OBJECT_T MenuPreviewSlot
 #include "HugeAnimStruct.h"
+#include "menus/challenge/challenge_tables.h"
 
 extern u8 *challengeState;
 extern u8 *menuWork;
@@ -47,12 +48,8 @@ extern u16 fontGlyphWidths[];
 
 extern u32 lbl_803CBD0C;
 extern u32 *lbl_2_data_13374;
-extern s32 lbl_2_data_38B8;
 extern u8 *lbl_2_bss_340140;
 extern u8 lbl_800EFBA4[];
-extern u8 challengeMinigameScoreCoins[];
-extern u8 challengeMinigameWinCoins[];
-extern u8 challengeMinigameLossCoins[];
 extern Vec lbl_2_data_13304;
 extern Vec lbl_2_data_13310;
 extern Vec lbl_2_data_132EC;
@@ -132,16 +129,16 @@ void fn_2_4AEE4(void) {
     fn_2_4B2D0();
     if (*(s8 *)(menuWork + 0x197843) == 0) {
         *(s16 *)(menuWork + 0x190000 + 0x777C) =
-            *(s32 *)(challengeMinigameWinCoins + challengeState[0x4420] * 12 + gs->_3A * 4);
+            challengeMinigameWinCoins[challengeState[0x4420]][gs->_3A];
         *(s16 *)(menuWork + 0x190000 + 0x777E) =
             (f32)gs->_20[gs->_35][0] *
-            *(f32 *)(challengeMinigameScoreCoins + challengeState[0x4420] * 12 + gs->_3A * 4);
+            challengeMinigameScoreCoins[challengeState[0x4420]][gs->_3A];
         delta = *(s16 *)(menuWork + 0x190000 + 0x777C) + *(s16 *)(menuWork + 0x190000 + 0x777E);
         addStatCounter(delta);
         *(s16 *)(menuWork + 0x190000 + 0x7780) = delta;
         *(s16 *)(menuWork + 0x190000 + 0x7798) = delta;
     } else if (*(s8 *)(menuWork + 0x197843) == 1) {
-        delta = *(s32 *)(challengeMinigameLossCoins + challengeState[0x4420] * 12 + gs->_3A * 4);
+        delta = challengeMinigameLossCoins[challengeState[0x4420]][gs->_3A];
         addStatCounter(delta);
         *(s16 *)(menuWork + 0x190000 + 0x7782) = delta;
         *(s16 *)(menuWork + 0x190000 + 0x7798) = delta;

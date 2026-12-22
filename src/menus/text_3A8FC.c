@@ -10,6 +10,7 @@
 #include "menus/character_select/character_select_overlay.h"
 #include "menus/menu_work.h"
 #include "main/frontend/menu_header.h"
+#include "menus/challenge/challenge_tables.h"
 
 typedef struct MenuFlowItem {
     void (*func)(void);
@@ -34,7 +35,6 @@ s16 lbl_2_data_122A8[][2] = { { 3, 0 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
 extern u8 lbl_800EFBA4[];
 s32 sndFXStartEx(u16 soundId, u8 volume, u8 pan, u8 studio);
 
-extern s16 lbl_2_data_373C[];
 extern s16 lbl_2_data_296B8[];
 extern s16 lbl_2_data_29700[];
 extern E(u8, CHAR_ID) recordsCharacterToCharID[];

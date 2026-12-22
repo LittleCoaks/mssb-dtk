@@ -13,12 +13,11 @@
 #include "menus/character_select/character_select_overlay.h"
 #include "menus/challenge/challenge_map_models.h"
 #include "static/UnknownHomes_Static.h"
+#include "menus/challenge/challenge_tables.h"
 
 extern ChallengeState *challengeState;
 extern u8 *largeMenuTable;
 extern u8 *menuWork;
-extern u8 challengeMapObjectPlacements[];
-extern s16 challengeAreaOrder[6][6];
 
 #define WORK_U8(off) (*(u8 *)(menuWork + 0x190000 + (off)))
 #define WORK_S16(off) (*(s16 *)(menuWork + 0x190000 + (off)))
@@ -463,7 +462,7 @@ void fn_2_3F29C(void) {
             fn_2_92654(8, 0);
             fn_2_90428(9);
             fn_2_92654(9, 0xb);
-            fn_2_46C2C(0, (Vec *)(challengeMapObjectPlacements + 0xB4));
+            fn_2_46C2C(0, &challengeMapObjectPlacements[9].pos);
             challengeState->_4416[0x441A - 0x4416] = 0;
             MAP_FIELD(41, MAP_NODE_BYTE_6) = 0;
             playMenuSound(5);
@@ -473,7 +472,7 @@ void fn_2_3F29C(void) {
     } break;
     case 2: {
         if (node->timer == 70) {
-            fn_2_46C2C(0, (Vec *)(challengeMapObjectPlacements + 0xB4));
+            fn_2_46C2C(0, &challengeMapObjectPlacements[9].pos);
         }
         if (node->timer-- == 0) {
             node->phase = 3;
@@ -900,7 +899,7 @@ void fn_2_3E38C(void) {
         fn_2_92654(8, 0);
         fn_2_90428(9);
         fn_2_92654(9, 11);
-        fn_2_46C2C(0, (Vec *)(challengeMapObjectPlacements + 0xB4));
+        fn_2_46C2C(0, &challengeMapObjectPlacements[9].pos);
         challengeState->_4416[0x441A - 0x4416] = 0;
         MAP_FIELD(41, MAP_NODE_BYTE_6) = 0;
         playMenuSound(5);
@@ -909,7 +908,7 @@ void fn_2_3E38C(void) {
         break;
     case 8:
         if (node->timer == 70) {
-            fn_2_46C2C(0, (Vec *)(challengeMapObjectPlacements + 0xB4));
+            fn_2_46C2C(0, &challengeMapObjectPlacements[9].pos);
         }
         if (node->timer-- == 0) {
             node->phase = 9;

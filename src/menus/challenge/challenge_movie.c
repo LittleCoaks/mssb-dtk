@@ -10,6 +10,7 @@
 #include "main/ui/scene_transition.h"
 #include "main/file/assets.h"
 #include "main/text/text.h"
+#include "menus/challenge/challenge_tables.h"
 
 void restoreMenuHeapMarks(void);
 void saveMenuHeapMarks(void);
@@ -94,13 +95,6 @@ MovieCallbackTable movieCueCallbacks = {
 };
 GXColor lbl_2_data_12270 = {0, 0, 0, 0};
 
-typedef struct MovieCue {
-    s32 startFrame;
-    s32 endFrame;
-    s32 value;
-} MovieCue;
-
-extern MovieCue challengeMovieCues[2][8];
 
 typedef struct MovieWork {
     /* 0x00 */ E(u8, BOOL) skipped;

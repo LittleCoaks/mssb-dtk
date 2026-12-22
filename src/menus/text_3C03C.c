@@ -4,6 +4,7 @@
 #include "static/UnknownHomes_Static.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
+#include "menus/challenge/challenge_tables.h"
 
 /* Per-frame node whose phase byte lives at +0x28 and whose timer is an s16 at +0x14. */
 typedef struct TextItem {
@@ -39,12 +40,7 @@ extern ChallengeShopWork *menuWork;
 extern u8 *challengeState;
 extern u8 *largeMenuTable;
 extern u8 *smallMenuTable;
-extern s16 challengeAreaOrder[][6];
-extern s16 lbl_2_data_373C[];
-extern s16 challengeShopItemPrices[CHALLENGE_SHOP_ITEM_COUNT][4];
 extern s16 lbl_2_data_1056C[][6];
-extern u32 lbl_2_data_3C40[];
-extern u8 lbl_2_data_3CC8[];
 extern u8 lbl_800EFBA4[];
 
 void menuCamera_setEyeFollowsSlot(s32 arg);

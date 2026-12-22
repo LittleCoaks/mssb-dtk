@@ -12,6 +12,7 @@
 #include "C3/skinning.h"
 #include "game/match_setup/match_loading.h"
 #include "main/file/assets.h"
+#include "menus/challenge/challenge_tables.h"
 
 typedef struct Rep0F60AnimPart {
     u32 *archive;
@@ -259,7 +260,6 @@ typedef struct {
 } MapModelState;
 
 extern MapModelState *menuWork;
-extern u8 lbl_2_data_3CD0[];
 extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
 
 void setLITLightPtr(void *light);

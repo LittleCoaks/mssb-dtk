@@ -18,6 +18,7 @@
 #include "menus/menu_work.h"
 #include "HugeAnimStruct.h"
 #include "static/UnknownHomes_Static.h"
+#include "menus/challenge/challenge_tables.h"
 
 // Local prototypes and externs for symbols owned by other units.
 void fn_2_399C0(void);
@@ -70,7 +71,6 @@ extern u8 *smallMenuTable;
 extern u8 lbl_803C6CF8[];
 extern u8 menuNumber[];
 extern u8 challengeDialogueTextFileDescriptor[];
-extern s16 lbl_2_data_36EC[];
 
 s32 challengeScript0[44] = {
     CS_BEGIN,
