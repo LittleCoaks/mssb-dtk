@@ -52,12 +52,6 @@ enum {
     STADIUM_SELECT_STATE_LEAVE,            // leaves for the screen that comes next
 };
 
-// The stadium cursor slots. cursorToStadIDMapping has one entry per slot.
-#define STADIUM_SELECT_CURSOR_COUNT 6
-// Challenge difficulties, and the cursor moves of one roulette spin.
-#define CHALLENGE_DIFFICULTY_COUNT 4
-#define STADIUM_ROULETTE_CURSOR_MOVES 6
-
 void stadiumSelect_startUiTasks(void);
 void stadiumSelect_startScene(void);
 s32 messageBox_handleInput(u16 arg0);
