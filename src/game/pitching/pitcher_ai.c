@@ -6,20 +6,9 @@
 #include "static/UnknownHomes_Static.h"
 #include "game/math/game_math.h"
 #include "game/batting/batter_ai.h"
+#include "game/match_setup/ai_tables.h"
 #include "header_rep_data.h"
 
-extern u8 aIMoundLocationProbabilities[4][6];
-extern u8 aiPitchWeakCurveProbabilities[4];
-extern u8 pitchAIDelayPitchStartProbabilities[4][4];
-extern f32 aIPitchCurveEndingXConstants[7];
-extern u8 chargePitchProb[2][4][4];
-extern u8 changeUpProb[4][4];
-extern u8 perfectPitchProb[3][4];
-extern u8 pitcherAIStarPitchProb[5][4];
-extern s8 pitcherAIStarPitchProbAdjust[2];
-extern u8 pickOffProb[4][4];
-extern s16 pitcherAIPitchStartFrames[4];
-extern u8 invertAILevels[8];
 
 
 // .text:0x000219A0 size:0x2C mapped:0x80660A34

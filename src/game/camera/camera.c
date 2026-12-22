@@ -1462,7 +1462,7 @@ void gameplay_Camera(void) {
         g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY) {
         g_GameLogic.sceneID = SCENE_ID_AT_BAT;
         if (g_Stats.replayInd != 0 && (g_Stats.replayReason == REPLAY_REASON_12 || g_Stats.replayReason == REPLAY_REASON_OTHER) &&
-            g_Stats._003E != 0) {
+            g_Stats.replayScenesEnabled != 0) {
             g_GameLogic.sceneID = SCENE_ID_REPLAY_AT_BAT;
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
@@ -1478,7 +1478,7 @@ void gameplay_Camera(void) {
             if (frames < switchFrame) {
                 g_GameLogic.sceneID = SCENE_ID_AT_BAT;
                 if (g_Stats.replayInd != 0 && (g_Stats.replayReason == REPLAY_REASON_12 || g_Stats.replayReason == REPLAY_REASON_OTHER) &&
-                    g_Stats._003E != 0) {
+                    g_Stats.replayScenesEnabled != 0) {
                     g_GameLogic.sceneID = SCENE_ID_REPLAY_AT_BAT;
                 }
                 if (frames == switchFrame - 4) {
@@ -1487,7 +1487,7 @@ void gameplay_Camera(void) {
             } else {
                 g_GameLogic.sceneID = SCENE_ID_LIVE_BALL;
                 if (g_Stats.replayInd != 0 && (g_Stats.replayReason == REPLAY_REASON_12 || g_Stats.replayReason == REPLAY_REASON_OTHER) &&
-                    g_Stats._003E != 0) {
+                    g_Stats.replayScenesEnabled != 0) {
                     g_GameLogic.sceneID = SCENE_ID_REPLAY_LIVE_BALL;
                 }
             }

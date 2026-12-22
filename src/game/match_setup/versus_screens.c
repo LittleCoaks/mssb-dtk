@@ -815,7 +815,7 @@ void championshipScreen(void) {
         {
             ChallengeState *tracker = &g_Challenge;
 
-            if (inning->goAheadRunOccurrences != 0) {
+            if (inning->walkOffInning != 0) {
                 camera_switchScene(championshipWalkOff_cameraSceneIDs[tracker->captain]);
             } else {
                 camera_switchScene(championship_cameraSceneIDs[tracker->captain]);

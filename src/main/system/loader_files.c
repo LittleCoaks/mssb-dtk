@@ -19,8 +19,8 @@ void PrepFilesToBeLoaded(void) {
     RelLoaderNode* node;
 
     node = (RelLoaderNode*)currentDrawingItem;
-    g_System.heapLo = (u32)g_Graphic.fifoEnd;
-    g_System.heapHi = (u32)g_Graphic.arenaHi;
+    g_System.heapLo = (u32)g_Graphic.stackStart;
+    g_System.heapHi = (u32)g_Graphic.stackEnd;
     s32ProgId = ConvertPathToEntryNum(&aaaaDatFileDescriptor.path);
     s32DataId = ConvertPathToEntryNum(&zzzzDatFileDescriptor.path);
     node->loaderState = REL_LOADER_START;

@@ -241,7 +241,7 @@ void initGameState(void) {
     g_GameLogic.EventTriggers_EndOfGame = 0;
     g_GameLogic.exitingToMenu = 0;
     g_GameLogic.sceneID = SCENE_ID_0;
-    g_GameLogic.EventTriggers_GameHasStarted = 0;
+    g_GameLogic.gameStartBannerShownInd = 0;
     g_GameLogic._124 = 0;
     g_GameLogic.playersResetPending = 1;
     g_GameLogic.playersJustReset = 1;

@@ -6,8 +6,8 @@
 #include "main/ui/File_0x800363d8.h"
 #include <math.h>
 
-/* The sprite being drawn, a UISprite. */
-u8 uiSprite[0x90];
+/* The sprite being drawn. */
+UISprite uiSprite;
 
 u8 uiDrawingWorldSpace;
 f32 uiPlaneDistance;
@@ -170,47 +170,6 @@ typedef struct UIRecordFlags {
     u8 chained : 1;
 } UIRecordFlags;
 
-typedef struct SpriteVertex {
-    f32 pos[3];
-    u32 color;
-    s16 u;
-    s16 v;
-} SpriteVertex;
-
-/* The sprite handed to the draw callback, which returns whether to draw it as well. */
-typedef struct UISprite {
-    /* 0x00 */ union {
-        SpriteVertex verts[4];
-        struct {
-            /* 0x00 */ Mtx mtx;
-            /* 0x30 */ u8 _30[0x10];
-            /* 0x40 */ f32 edgeRadius;
-            /* 0x44 */ f32 radius;
-            /* 0x48 */ u32 colors[2];
-            /* 0x50 */ s16 pivotX;
-            /* 0x52 */ s16 pivotY;
-            /* 0x54 */ u8 segments;
-            /* 0x55 */ u8 arcSegments;
-        } disc;
-    } u;
-    /* 0x58 */ u8 _58[0xC];
-    /* 0x64 */ Mtx* attachMtx; // with attachColor and attachPath, for attachCallback
-    /* 0x68 */ u32 attachColor;
-    /* 0x6C */ s16* attachPath; // {element index, part index}
-    /* 0x70 */ TextureHeader* textures; // NULL for a disc
-    /* 0x74 */ u8 _74[0x4];
-    /* 0x78 */ UIAnimRecord* animRecord; // set by the UIAnimRecord layouts only
-    /* 0x7C */ u16 flags;
-    /* 0x7E */ u8 isDisc;
-    /* 0x7F */ u8 _7F;
-    /* 0x80 */ u8 _80[0x4];
-    /* 0x84 */ u32 (*drawCallback)(struct UISprite* sprite); // nothing sets it
-    /* 0x88 */ void (*attachCallback)(u8* sprite, Mtx mtx);
-    /* 0x8C */ u8 _8C[0x4];
-} UISprite; // size 0x90
-
-#define UI_SPRITE ((UISprite*)uiSprite)
-
 int runUIElementAttachCallbacks(u32* frame, struct UILayout* layout, int elementIndex, Mtx mtx, u32 flagBits, u32 tint,
                              u32* keyPayload, s16* path) {
     UIPartList* elem;
@@ -273,7 +232,7 @@ int runUIElementAttachCallbacks(u32* frame, struct UILayout* layout, int element
 
     elementIndex--;
     partPtr = &elem->parts[elementIndex];
-    UI_SPRITE->_7F = 0;
+    uiSprite._7F = 0;
     if (path != NULL) {
         path[1] = 0;
     }
@@ -370,13 +329,13 @@ int runUIElementAttachCallbacks(u32* frame, struct UILayout* layout, int element
                     case 6:
                     case 7:
                         if (path != NULL) {
-                            void (*cb)(u8*, Mtx) = UI_SPRITE->attachCallback;
+                            UIAttachCallback cb = uiSprite.attachCallback;
 
                             if (cb != NULL) {
-                                UI_SPRITE->attachPath = path;
-                                UI_SPRITE->attachMtx = &m1;
-                                UI_SPRITE->attachColor = block.colors[0].rgba;
-                                cb(uiSprite, m1);
+                                uiSprite.attachPath = path;
+                                uiSprite.attachMtx = &m1;
+                                uiSprite.attachColor.rgba = block.colors[0].rgba;
+                                cb(&uiSprite, m1);
                             }
                         }
                         if (frames[0].mode == UI_KEYFRAME_ELEMENT) {
@@ -472,7 +431,7 @@ s32 drawUIKeyframeElement(u32* frame, UILayout* layout, int elementIndex, Mtx mt
 
     elementIndex--;
     partPtr = &elem->parts[elementIndex];
-    UI_SPRITE->_7F = 0;
+    uiSprite._7F = 0;
     corners = (s32*)block.corners;
 
     /* The other parts are drawn from the last one down to the second. */
@@ -581,16 +540,16 @@ s32 drawUIKeyframeElement(u32* frame, UILayout* layout, int elementIndex, Mtx mt
                     if (frames[0].mode != UI_KEYFRAME_ELEMENT) {
                         switch (frames[0].renderMode) {
                         case 0:
-                            setTextRenderingMode(1);
+                            setTextRenderingMode(SPRITE_BLEND_ALPHA);
                             if (frames[0].mode != UI_KEYFRAME_ELEMENT && frames[0].clearFirst) {
                                 clearSpriteLayerZ();
                             }
                             break;
                         case 1:
-                            setTextRenderingMode(2);
+                            setTextRenderingMode(SPRITE_BLEND_DST_ALPHA);
                             break;
                         case 2:
-                            setTextRenderingMode(3);
+                            setTextRenderingMode(SPRITE_BLEND_SUBTRACT);
                             break;
                         }
                     }
@@ -607,49 +566,49 @@ s32 drawUIKeyframeElement(u32* frame, UILayout* layout, int elementIndex, Mtx mt
                         quad[5] = 256.0f;
                         AddVec2iToQuad(quad, m1, corners);
 
-                        UI_SPRITE->isDisc = 0;
-                        UI_SPRITE->u.verts[0].pos[0] = quad[0];
-                        UI_SPRITE->u.verts[0].pos[1] = quad[1];
-                        UI_SPRITE->u.verts[0].pos[2] = quad[2];
-                        UI_SPRITE->u.verts[1].pos[0] = quad[4];
-                        UI_SPRITE->u.verts[1].pos[1] = quad[5];
-                        UI_SPRITE->u.verts[1].pos[2] = quad[6];
-                        UI_SPRITE->u.verts[2].pos[0] = quad[12];
-                        UI_SPRITE->u.verts[2].pos[1] = quad[13];
-                        UI_SPRITE->u.verts[2].pos[2] = quad[14];
-                        UI_SPRITE->u.verts[3].pos[0] = quad[8];
-                        UI_SPRITE->u.verts[3].pos[1] = quad[9];
-                        UI_SPRITE->u.verts[3].pos[2] = quad[10];
-                        UI_SPRITE->flags = flagBits | frames[0].flag20;
-                        UI_SPRITE->u.verts[0].color = block.colors[0].rgba;
-                        UI_SPRITE->u.verts[1].color = block.colors[3].rgba;
-                        UI_SPRITE->u.verts[2].color = block.colors[2].rgba;
-                        UI_SPRITE->u.verts[3].color = block.colors[1].rgba;
+                        uiSprite.isDisc = 0;
+                        uiSprite.u.verts[0].pos.x = quad[0];
+                        uiSprite.u.verts[0].pos.y = quad[1];
+                        uiSprite.u.verts[0].pos.z = quad[2];
+                        uiSprite.u.verts[1].pos.x = quad[4];
+                        uiSprite.u.verts[1].pos.y = quad[5];
+                        uiSprite.u.verts[1].pos.z = quad[6];
+                        uiSprite.u.verts[2].pos.x = quad[12];
+                        uiSprite.u.verts[2].pos.y = quad[13];
+                        uiSprite.u.verts[2].pos.z = quad[14];
+                        uiSprite.u.verts[3].pos.x = quad[8];
+                        uiSprite.u.verts[3].pos.y = quad[9];
+                        uiSprite.u.verts[3].pos.z = quad[10];
+                        uiSprite.flags = flagBits | frames[0].flag20;
+                        uiSprite.u.verts[0].color = block.colors[0].rgba;
+                        uiSprite.u.verts[1].color = block.colors[3].rgba;
+                        uiSprite.u.verts[2].color = block.colors[2].rgba;
+                        uiSprite.u.verts[3].color = block.colors[1].rgba;
                         drawIt = 1;
-                        if (frames[0].useCallback && UI_SPRITE->drawCallback != NULL) {
-                            drawIt = UI_SPRITE->drawCallback(UI_SPRITE);
+                        if (frames[0].useCallback && uiSprite.drawCallback != NULL) {
+                            drawIt = uiSprite.drawCallback(&uiSprite);
                         }
                         if (drawIt != 0) {
-                            drawSpriteQuad(uiSprite);
+                            drawSpriteQuad(&uiSprite);
                         }
                         break;
                     }
                     case UI_KEYFRAME_DISC: {
                         drawIt = 1;
-                        if (frames[0].useCallback && UI_SPRITE->drawCallback != NULL) {
-                            UI_SPRITE->textures = NULL;
-                            UI_SPRITE->flags = 1;
-                            UI_SPRITE->isDisc = 1;
-                            memcpy(UI_SPRITE, m1, sizeof(Mtx));
-                            UI_SPRITE->u.disc.colors[0] = block.colors[0].rgba;
-                            UI_SPRITE->u.disc.colors[1] = block.colors[1].rgba;
-                            UI_SPRITE->u.disc.pivotX = frames[0].pivot.x;
-                            UI_SPRITE->u.disc.pivotY = frames[0].pivot.y;
-                            UI_SPRITE->u.disc.edgeRadius = 128.0f;
-                            UI_SPRITE->u.disc.radius = block.discRadius;
-                            UI_SPRITE->u.disc.segments = block.discSegments;
-                            UI_SPRITE->u.disc.arcSegments = block.discArcSegments;
-                            drawIt = UI_SPRITE->drawCallback(UI_SPRITE);
+                        if (frames[0].useCallback && uiSprite.drawCallback != NULL) {
+                            uiSprite.textures = NULL;
+                            uiSprite.flags = 1;
+                            uiSprite.isDisc = 1;
+                            memcpy(&uiSprite, m1, sizeof(Mtx));
+                            uiSprite.u.disc.colors[0] = block.colors[0].rgba;
+                            uiSprite.u.disc.colors[1] = block.colors[1].rgba;
+                            uiSprite.u.disc.pivotX = frames[0].pivot.x;
+                            uiSprite.u.disc.pivotY = frames[0].pivot.y;
+                            uiSprite.u.disc.edgeRadius = 128.0f;
+                            uiSprite.u.disc.radius = block.discRadius;
+                            uiSprite.u.disc.segments = block.discSegments;
+                            uiSprite.u.disc.arcSegments = block.discArcSegments;
+                            drawIt = uiSprite.drawCallback(&uiSprite);
                         }
                         if (drawIt != 0) {
                             if (0.0f == block.discRadius) {
@@ -666,11 +625,11 @@ s32 drawUIKeyframeElement(u32* frame, UILayout* layout, int elementIndex, Mtx mt
                     case 7:
                         SetSpriteRect(from, textures, m1, corners, flagBits);
                         drawIt = 1;
-                        if (frames[0].useCallback && UI_SPRITE->drawCallback != NULL) {
-                            drawIt = UI_SPRITE->drawCallback(UI_SPRITE);
+                        if (frames[0].useCallback && uiSprite.drawCallback != NULL) {
+                            drawIt = uiSprite.drawCallback(&uiSprite);
                         }
                         if (drawIt != 0) {
-                            DrawSprite_TexObj(uiSprite, (void*)uiSpriteTexture);
+                            DrawSprite_TexObj(&uiSprite, (void*)uiSpriteTexture);
                         }
                         break;
                     case 3:
@@ -796,7 +755,7 @@ u32 getUIPartRecord(void* layoutArg, u32 elementIndex, u32 partIndex, int frame,
     if (partIndex >= (*(u32*)elem & 0x7FFFFFFF) - 1) {
         return 0;
     }
-    part = *(u8**)(elem + (partIndex + 1) * 4 + 8);
+    part = *(u8**)(elem + (partIndex + 1) * 4 + 8); // ->entries[partIndex + 1] does not match
     remaining = ((UIPartHeader*)part)->count - frame;
     if (remaining <= 0) {
         return 0;
@@ -893,7 +852,7 @@ s32 drawUIAnimElement(u32* frame, struct UILayout* layout, int elementIndex, Mtx
 
     elementIndex--;
     partPtr = &elem->parts[elementIndex];
-    UI_SPRITE->_7F = 0;
+    uiSprite._7F = 0;
 
     /* The other parts are drawn from the last one down to the second. */
     do {
@@ -957,13 +916,13 @@ s32 drawUIAnimElement(u32* frame, struct UILayout* layout, int elementIndex, Mtx
 
                     switch (rec->renderMode) {
                     case 0:
-                        setTextRenderingMode(1);
+                        setTextRenderingMode(SPRITE_BLEND_ALPHA);
                         break;
                     case 1:
-                        setTextRenderingMode(2);
+                        setTextRenderingMode(SPRITE_BLEND_DST_ALPHA);
                         break;
                     case 2:
-                        setTextRenderingMode(3);
+                        setTextRenderingMode(SPRITE_BLEND_SUBTRACT);
                         break;
                     }
 
@@ -972,31 +931,31 @@ s32 drawUIAnimElement(u32* frame, struct UILayout* layout, int elementIndex, Mtx
                     case UI_DRAW_QUAD_CORNER_COLORS:
                         buildUIAnimQuad(rec, m1, &block, flagBits);
                         drawIt = 1;
-                        if (UI_SPRITE->drawCallback != NULL && rec->useCallback) {
-                            drawIt = UI_SPRITE->drawCallback(UI_SPRITE);
+                        if (uiSprite.drawCallback != NULL && rec->useCallback) {
+                            drawIt = uiSprite.drawCallback(&uiSprite);
                         }
                         if (drawIt != 0) {
-                            drawSpriteQuad(uiSprite);
+                            drawSpriteQuad(&uiSprite);
                         }
                         break;
                     case UI_DRAW_DISC:
                         drawIt = 1;
-                        if (UI_SPRITE->drawCallback != NULL && rec->useCallback) {
-                            UI_SPRITE->animRecord = rec;
-                            UI_SPRITE->textures = NULL;
-                            UI_SPRITE->flags = 1;
-                            UI_SPRITE->isDisc = 1;
-                            memcpy(UI_SPRITE, m1, sizeof(Mtx));
-                            UI_SPRITE->u.disc.colors[0] = block.colors[0].rgba;
-                            UI_SPRITE->u.disc.colors[1] = block.colors[1].rgba;
-                            UI_SPRITE->u.disc.pivotX = rec->pivot.x;
-                            UI_SPRITE->u.disc.pivotY = rec->pivot.y;
-                            UI_SPRITE->u.disc.edgeRadius = 128.0f;
-                            UI_SPRITE->u.disc.radius = block.discRadius;
+                        if (uiSprite.drawCallback != NULL && rec->useCallback) {
+                            uiSprite.animRecord = rec;
+                            uiSprite.textures = NULL;
+                            uiSprite.flags = 1;
+                            uiSprite.isDisc = 1;
+                            memcpy(&uiSprite, m1, sizeof(Mtx));
+                            uiSprite.u.disc.colors[0] = block.colors[0].rgba;
+                            uiSprite.u.disc.colors[1] = block.colors[1].rgba;
+                            uiSprite.u.disc.pivotX = rec->pivot.x;
+                            uiSprite.u.disc.pivotY = rec->pivot.y;
+                            uiSprite.u.disc.edgeRadius = 128.0f;
+                            uiSprite.u.disc.radius = block.discRadius;
 
-                            UI_SPRITE->u.disc.segments = block.discSegments;
-                            UI_SPRITE->u.disc.arcSegments = block.discArcSegments;
-                            drawIt = UI_SPRITE->drawCallback(UI_SPRITE);
+                            uiSprite.u.disc.segments = block.discSegments;
+                            uiSprite.u.disc.arcSegments = block.discArcSegments;
+                            drawIt = uiSprite.drawCallback(&uiSprite);
                         }
                         if (drawIt != 0) {
                             if (0.0f == block.discRadius) {
@@ -1009,11 +968,11 @@ s32 drawUIAnimElement(u32* frame, struct UILayout* layout, int elementIndex, Mtx
                     case UI_DRAW_SPRITE:
                         buildUIAnimSprite(rec, textures, m1, &block, flagBits);
                         drawIt = 1;
-                        if (UI_SPRITE->drawCallback != NULL && rec->useCallback) {
-                            drawIt = UI_SPRITE->drawCallback(UI_SPRITE);
+                        if (uiSprite.drawCallback != NULL && rec->useCallback) {
+                            drawIt = uiSprite.drawCallback(&uiSprite);
                         }
                         if (drawIt != 0) {
-                            DrawSprite_TexObj(uiSprite, (void*)uiSpriteTexture);
+                            DrawSprite_TexObj(&uiSprite, (void*)uiSpriteTexture);
                         }
                         break;
                     case UI_DRAW_ELEMENT:
@@ -1047,9 +1006,9 @@ s32 drawUIElement(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, u32 f
 }
 
 static void SetVertexPos(SpriteVertex* vtx, const f32* corner) {
-    vtx->pos[0] = corner[0];
-    vtx->pos[1] = corner[1];
-    vtx->pos[2] = corner[2];
+    vtx->pos.x = corner[0];
+    vtx->pos.y = corner[1];
+    vtx->pos.z = corner[2];
 }
 
 void drawSpriteFan(void* vtx, s32 count);
@@ -1161,8 +1120,8 @@ void drawUIRing(UIKeyframe* key, Mtx mtx, UIDrawBlock* block) {
     memset(verts, 0, sizeof(verts));
     for (vertex = 0, point = 0; vertex < columns; vertex += 2, point++) {
         for (axis = 0; axis < 3; axis++) {
-            verts[vertex].pos[axis] = outer[point][axis];
-            verts[vertex + 1].pos[axis] = inner[point][axis];
+            (&verts[vertex].pos.x)[axis] = outer[point][axis];
+            (&verts[vertex + 1].pos.x)[axis] = inner[point][axis];
         }
         verts[vertex].color = colors[0];
         verts[vertex + 1].color = colors[1];
@@ -1275,8 +1234,8 @@ void drawUIAnimRing(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
     }
     for (vertex = 0, point = 0; vertex < columns; vertex += 2, point++) {
         for (axis = 0; axis < 3; axis++) {
-            verts[vertex].pos[axis] = outer[point][axis];
-            verts[vertex + 1].pos[axis] = inner[point][axis];
+            (&verts[vertex].pos.x)[axis] = outer[point][axis];
+            (&verts[vertex + 1].pos.x)[axis] = inner[point][axis];
         }
         verts[vertex].color = colors[0];
         verts[vertex + 1].color = colors[1];
@@ -1306,12 +1265,12 @@ void drawUIDisc(UIKeyframe* key, Mtx mtx, UIDrawBlock* block) {
     center.x = 128.0f;
     center.y = 128.0f;
     center.z = key->discZ;
-    PSMTXMultVec(mtx, &center, (Vec*)&verts[0]);
+    PSMTXMultVec(mtx, &center, &verts[0].pos);
     verts[0].color = block->colors[0].rgba;
     p.x = 128.0f + center.x;
     p.y = center.y;
     p.z = key->z + key->discZ;
-    PSMTXMultVec(mtx, &p, (Vec*)&verts[1]);
+    PSMTXMultVec(mtx, &p, &verts[1].pos);
     verts[1].color = block->colors[1].rgba;
 
     if (block->discArcSegments != 0) {
@@ -1332,15 +1291,15 @@ void drawUIDisc(UIKeyframe* key, Mtx mtx, UIDrawBlock* block) {
         p.x = 128.0f * cs + center.x;
         p.y = 128.0f * sn + center.y;
         p.z = key->discZ;
-        PSMTXMultVec(mtx, &p, (Vec*)&verts[j]);
+        PSMTXMultVec(mtx, &p, &verts[j].pos);
         verts[j].color = block->colors[1].rgba;
         j++;
     } while (--segments != 0);
 
     if (block->discArcSegments == 0) {
-        verts[block->discSegments + 1].pos[0] = verts[1].pos[0];
-        verts[block->discSegments + 1].pos[1] = verts[1].pos[1];
-        verts[block->discSegments + 1].pos[2] = verts[1].pos[2];
+        verts[block->discSegments + 1].pos.x = verts[1].pos.x;
+        verts[block->discSegments + 1].pos.y = verts[1].pos.y;
+        verts[block->discSegments + 1].pos.z = verts[1].pos.z;
         verts[block->discSegments + 1].color = block->colors[1].rgba;
     }
     drawSpriteFan(verts, count);
@@ -1449,7 +1408,7 @@ void buildUIAnimQuad(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block, u32 flagBit
     quad[5] = 256.0f;
     AddVec2iToQuad(quad, mtx, (s32*)block->corners);
 
-    buf = UI_SPRITE;
+    buf = &uiSprite;
     buf->isDisc = 0;
     buf->animRecord = rec;
     buf->u.verts[0].color = block->colors[0].rgba;
@@ -1506,44 +1465,44 @@ void SetSpriteRect(UIKeyframe* key, TextureHeader* textures, Mtx mtx, s32* corne
 
     AddVec2iToQuad(quad, mtx, corners);
 
-    UI_SPRITE->isDisc = 0;
-    UI_SPRITE->u.verts[0].color = corners[8];
-    UI_SPRITE->u.verts[1].color = corners[9];
-    UI_SPRITE->u.verts[2].color = corners[10];
-    UI_SPRITE->u.verts[3].color = corners[11];
+    uiSprite.isDisc = 0;
+    uiSprite.u.verts[0].color = corners[8];
+    uiSprite.u.verts[1].color = corners[9];
+    uiSprite.u.verts[2].color = corners[10];
+    uiSprite.u.verts[3].color = corners[11];
     if (key->flipX && key->flipY) {
-        SetVertexPos(&UI_SPRITE->u.verts[0], &quad[12]);
-        SetVertexPos(&UI_SPRITE->u.verts[1], &quad[4]);
-        SetVertexPos(&UI_SPRITE->u.verts[2], &quad[0]);
-        SetVertexPos(&UI_SPRITE->u.verts[3], &quad[8]);
+        SetVertexPos(&uiSprite.u.verts[0], &quad[12]);
+        SetVertexPos(&uiSprite.u.verts[1], &quad[4]);
+        SetVertexPos(&uiSprite.u.verts[2], &quad[0]);
+        SetVertexPos(&uiSprite.u.verts[3], &quad[8]);
     } else if (key->flipX) {
-        SetVertexPos(&UI_SPRITE->u.verts[0], &quad[4]);
-        SetVertexPos(&UI_SPRITE->u.verts[1], &quad[12]);
-        SetVertexPos(&UI_SPRITE->u.verts[2], &quad[8]);
-        SetVertexPos(&UI_SPRITE->u.verts[3], &quad[0]);
+        SetVertexPos(&uiSprite.u.verts[0], &quad[4]);
+        SetVertexPos(&uiSprite.u.verts[1], &quad[12]);
+        SetVertexPos(&uiSprite.u.verts[2], &quad[8]);
+        SetVertexPos(&uiSprite.u.verts[3], &quad[0]);
     } else if (key->flipY) {
-        SetVertexPos(&UI_SPRITE->u.verts[0], &quad[8]);
-        SetVertexPos(&UI_SPRITE->u.verts[1], &quad[0]);
-        SetVertexPos(&UI_SPRITE->u.verts[2], &quad[4]);
-        SetVertexPos(&UI_SPRITE->u.verts[3], &quad[12]);
+        SetVertexPos(&uiSprite.u.verts[0], &quad[8]);
+        SetVertexPos(&uiSprite.u.verts[1], &quad[0]);
+        SetVertexPos(&uiSprite.u.verts[2], &quad[4]);
+        SetVertexPos(&uiSprite.u.verts[3], &quad[12]);
     } else {
-        SetVertexPos(&UI_SPRITE->u.verts[0], &quad[0]);
-        SetVertexPos(&UI_SPRITE->u.verts[1], &quad[8]);
-        SetVertexPos(&UI_SPRITE->u.verts[2], &quad[12]);
-        SetVertexPos(&UI_SPRITE->u.verts[3], &quad[4]);
+        SetVertexPos(&uiSprite.u.verts[0], &quad[0]);
+        SetVertexPos(&uiSprite.u.verts[1], &quad[8]);
+        SetVertexPos(&uiSprite.u.verts[2], &quad[12]);
+        SetVertexPos(&uiSprite.u.verts[3], &quad[4]);
     }
 
-    UI_SPRITE->u.verts[0].u = 0;
-    UI_SPRITE->u.verts[0].v = 0;
-    UI_SPRITE->u.verts[1].u = 0;
-    UI_SPRITE->u.verts[1].v = 0x400;
-    UI_SPRITE->u.verts[2].u = 0x400;
-    UI_SPRITE->u.verts[2].v = 0x400;
-    UI_SPRITE->u.verts[3].u = 0x400;
-    UI_SPRITE->u.verts[3].v = 0;
+    uiSprite.u.verts[0].s = 0;
+    uiSprite.u.verts[0].t = 0;
+    uiSprite.u.verts[1].s = 0;
+    uiSprite.u.verts[1].t = 0x400;
+    uiSprite.u.verts[2].s = 0x400;
+    uiSprite.u.verts[2].t = 0x400;
+    uiSprite.u.verts[3].s = 0x400;
+    uiSprite.u.verts[3].t = 0;
 
-    UI_SPRITE->textures = textures;
-    UI_SPRITE->flags = flagBits | key->flag20;
+    uiSprite.textures = textures;
+    uiSprite.flags = flagBits | key->flag20;
 }
 
 void buildUIAnimSprite(UIAnimRecord* rec, TextureHeader* textures, void* mtxA, void* blockArg, u32 flagBits) {
@@ -1567,45 +1526,45 @@ void buildUIAnimSprite(UIAnimRecord* rec, TextureHeader* textures, void* mtxA, v
 
     AddVec2iToQuad(quad, (f32(*)[4])mtxA, (s32*)blockArg);
 
-    UI_SPRITE->isDisc = 0;
-    UI_SPRITE->animRecord = rec;
-    UI_SPRITE->u.verts[0].color = ((s32*)blockArg)[8];
-    UI_SPRITE->u.verts[1].color = ((s32*)blockArg)[9];
-    UI_SPRITE->u.verts[2].color = ((s32*)blockArg)[10];
-    UI_SPRITE->u.verts[3].color = ((s32*)blockArg)[11];
+    uiSprite.isDisc = 0;
+    uiSprite.animRecord = rec;
+    uiSprite.u.verts[0].color = ((s32*)blockArg)[8];
+    uiSprite.u.verts[1].color = ((s32*)blockArg)[9];
+    uiSprite.u.verts[2].color = ((s32*)blockArg)[10];
+    uiSprite.u.verts[3].color = ((s32*)blockArg)[11];
     if (rec->flipX && rec->flipY) {
-        SetVertexPos(&UI_SPRITE->u.verts[0], &quad[12]);
-        SetVertexPos(&UI_SPRITE->u.verts[1], &quad[4]);
-        SetVertexPos(&UI_SPRITE->u.verts[2], &quad[0]);
-        SetVertexPos(&UI_SPRITE->u.verts[3], &quad[8]);
+        SetVertexPos(&uiSprite.u.verts[0], &quad[12]);
+        SetVertexPos(&uiSprite.u.verts[1], &quad[4]);
+        SetVertexPos(&uiSprite.u.verts[2], &quad[0]);
+        SetVertexPos(&uiSprite.u.verts[3], &quad[8]);
     } else if (rec->flipX) {
-        SetVertexPos(&UI_SPRITE->u.verts[0], &quad[4]);
-        SetVertexPos(&UI_SPRITE->u.verts[1], &quad[12]);
-        SetVertexPos(&UI_SPRITE->u.verts[2], &quad[8]);
-        SetVertexPos(&UI_SPRITE->u.verts[3], &quad[0]);
+        SetVertexPos(&uiSprite.u.verts[0], &quad[4]);
+        SetVertexPos(&uiSprite.u.verts[1], &quad[12]);
+        SetVertexPos(&uiSprite.u.verts[2], &quad[8]);
+        SetVertexPos(&uiSprite.u.verts[3], &quad[0]);
     } else if (rec->flipY) {
-        SetVertexPos(&UI_SPRITE->u.verts[0], &quad[8]);
-        SetVertexPos(&UI_SPRITE->u.verts[1], &quad[0]);
-        SetVertexPos(&UI_SPRITE->u.verts[2], &quad[4]);
-        SetVertexPos(&UI_SPRITE->u.verts[3], &quad[12]);
+        SetVertexPos(&uiSprite.u.verts[0], &quad[8]);
+        SetVertexPos(&uiSprite.u.verts[1], &quad[0]);
+        SetVertexPos(&uiSprite.u.verts[2], &quad[4]);
+        SetVertexPos(&uiSprite.u.verts[3], &quad[12]);
     } else {
-        SetVertexPos(&UI_SPRITE->u.verts[0], &quad[0]);
-        SetVertexPos(&UI_SPRITE->u.verts[1], &quad[8]);
-        SetVertexPos(&UI_SPRITE->u.verts[2], &quad[12]);
-        SetVertexPos(&UI_SPRITE->u.verts[3], &quad[4]);
+        SetVertexPos(&uiSprite.u.verts[0], &quad[0]);
+        SetVertexPos(&uiSprite.u.verts[1], &quad[8]);
+        SetVertexPos(&uiSprite.u.verts[2], &quad[12]);
+        SetVertexPos(&uiSprite.u.verts[3], &quad[4]);
     }
 
-    UI_SPRITE->u.verts[0].u = 0;
-    UI_SPRITE->u.verts[0].v = 0;
-    UI_SPRITE->u.verts[1].u = 0;
-    UI_SPRITE->u.verts[1].v = 1;
-    UI_SPRITE->u.verts[2].u = 1;
-    UI_SPRITE->u.verts[2].v = 1;
-    UI_SPRITE->u.verts[3].u = 1;
-    UI_SPRITE->u.verts[3].v = 0;
+    uiSprite.u.verts[0].s = 0;
+    uiSprite.u.verts[0].t = 0;
+    uiSprite.u.verts[1].s = 0;
+    uiSprite.u.verts[1].t = 1;
+    uiSprite.u.verts[2].s = 1;
+    uiSprite.u.verts[2].t = 1;
+    uiSprite.u.verts[3].s = 1;
+    uiSprite.u.verts[3].t = 0;
 
-    UI_SPRITE->textures = textures;
-    UI_SPRITE->flags = flagBits | rec->flag10;
+    uiSprite.textures = textures;
+    uiSprite.flags = flagBits | rec->flag10;
 }
 
 void AddVec2iToQuad(f32* quad, Mtx mtx, s32* vec2i) {

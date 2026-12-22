@@ -19,18 +19,9 @@
 #include "stl/string.h"
 #include "HugeAnimStruct.h"
 #include "main/effects/dust.h"
+#include "main/model/character_model.h"
 
 
-typedef struct _FielderAnimObject {
-    /*0x000*/ u8 _000[0x276];
-    /*0x276*/ u8 _276;
-} FielderAnimObject;
-
-#define FIELDER_ANIM_OBJECTS ((FielderAnimObject**)&hugeAnimStruct.objects[0])
-
-extern u16 stadiumHazardSoundIDBases[16];
-extern u8 stadiumHazardSoundMix[0xB4];
-extern u8 toyFieldHazardSoundMix[0x3C];
 
 typedef struct _DustParticle {
     /*0x00*/ struct _DustParticle* next;
@@ -124,7 +115,7 @@ u8 checkFielderCollisionPotential(f32 height, u8 fielderIndex) {
     Vec offset = { 0.0f, 0.0f, 0.0f };
     f32 lowY;
 
-    if (FIELDER_ANIM_OBJECTS[fielderIndex]->_276 & 6) {
+    if (((CharacterModel**)hugeAnimStruct.objects)[fielderIndex]->footFlags & 6) {
         return TRUE;
     }
     getAnimationCollisionOffset(fielderIndex, 0x23, &offset);

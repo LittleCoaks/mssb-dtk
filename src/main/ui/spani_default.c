@@ -15,14 +15,6 @@
 #include "main/file/dvd_cancel.h"
 #include "main/graphics/texture_header.h"
 
-/* The part of uiSprite that runUIElementAttachCallbacks fills in. */
-typedef struct UIAnchorQuery {
-    /* 0x00 */ u8 _00[0x64];
-    /* 0x64 */ Mtx* matrix;
-    /* 0x68 */ u8 rgba[4];
-    /* 0x6C */ s16* key; // {parent element index, anchorSub}
-} UIAnchorQuery;
-
 /* One part of an element and its frames, as getUIPartRecord fills them in. */
 typedef struct UIPart {
     /* 0x0 */ u16 count;
@@ -74,16 +66,16 @@ void* loadingContainerFile;
 u8 loadingContainerSlot;
 u8 uiContainerLoadStep;
 
-int attachUIChildren(UIAnchorQuery* query) {
+int attachUIChildren(UISprite* sprite, Mtx mtx) {
     UIRecord* child;
 
     for (child = currentUIRecord->firstChild; child != NULL; child = child->next) {
-        if (child->parent->elementIndex == query->key[0] && child->anchorSub == query->key[1]) {
-            PSMTXCopy(*query->matrix, child->anchor);
-            child->drawColor.channels[0] = query->rgba[0] * ((u8*)&child->rgba)[0] / 255;
-            child->drawColor.channels[1] = query->rgba[1] * ((u8*)&child->rgba)[1] / 255;
-            child->drawColor.channels[2] = query->rgba[2] * ((u8*)&child->rgba)[2] / 255;
-            child->drawColor.channels[3] = query->rgba[3] * ((u8*)&child->rgba)[3] / 255;
+        if (child->parent->elementIndex == sprite->attachPath[0] && child->anchorSub == sprite->attachPath[1]) {
+            PSMTXCopy(*sprite->attachMtx, child->anchor);
+            child->drawColor.channels[0] = sprite->attachColor.channels[0] * ((u8*)&child->rgba)[0] / 255;
+            child->drawColor.channels[1] = sprite->attachColor.channels[1] * ((u8*)&child->rgba)[1] / 255;
+            child->drawColor.channels[2] = sprite->attachColor.channels[2] * ((u8*)&child->rgba)[2] / 255;
+            child->drawColor.channels[3] = sprite->attachColor.channels[3] * ((u8*)&child->rgba)[3] / 255;
             child->attachedThisFrame = TRUE;
         }
     }
@@ -260,7 +252,7 @@ void updateAndDrawUIRecords(void) {
         }
     }
 
-    setUIAttachCallback((u32)attachUIChildren);
+    setUIAttachCallback(attachUIChildren);
 
     rec = &menuGraphicsStructures[uiDrawLoopStart];
     i = (s32)uiDrawLoopStart;
@@ -611,7 +603,7 @@ LayoutFrameInfo* getUIPartFrame(int id, int handle, u16 index, s16 partSel) {
             frame--;
         } while (--count != 0);
     } while (--n != 0);
-found:
+found: // breaking out of both loops does not match
     if (count != 0) {
         do {
             frame--;
@@ -788,8 +780,6 @@ u16 getUIElementFrameTexture(int id, int handle, u16 index) {
     return 0;
 }
 
-extern u8 uiSprite[];
-
 /* .bss of this unit; defined here so MWCC emits them in address order. */
 Mtx44 uiWorldProjection;
 Mtx44 uiProjection;
@@ -848,8 +838,8 @@ void initUISystem(void) {
     uiPlaneDistance = 2.0f;
     uiDesignDistance = 1280.0f;
     memset(menuGraphicsStructures, 0, sizeof(menuGraphicsStructures));
-    *(u32*)(uiSprite + 0x84) = 0;
-    *(u32*)(uiSprite + 0x88) = 0;
+    uiSprite.drawCallback = NULL;
+    uiSprite.attachCallback = NULL;
 }
 
 /* Copies the 0x17 per-pass sizes from src to dst and rebalances dst so the passes

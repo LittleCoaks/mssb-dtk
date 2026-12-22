@@ -421,7 +421,7 @@ void draw_initStarGaugeHud(void) {
         overrideUIPartTexture(scene, 4, 1, 0x22, starGaugeIconFrames[inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CaptainStarHitPitch]);
     }
 
-    if (g_GameLogic.IsStarChance != 0) {
+    if (g_GameLogic.starChanceState != 0) {
         HUD_RECORD(scene, 21)->flags &= ~UI_FLAG_VISIBLE;
         HUD_RECORD(scene, 17)->flags &= ~UI_FLAG_VISIBLE;
     } else {
@@ -489,7 +489,7 @@ void draw_ongoingStarGaugeHud(void) {
         goto remove;
     }
 
-    if (g_GameLogic.IsStarChance == 0 || pauseControl.isPaused != 0) {
+    if (g_GameLogic.starChanceState == 0 || pauseControl.isPaused != 0) {
         if (g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] == 0) {
             goto remove;
         }
