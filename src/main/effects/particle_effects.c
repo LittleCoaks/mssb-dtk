@@ -13,14 +13,28 @@
 #include "main/model/character_lighting.h"
 #include "game/animation/firework_point.h"
 
-static ParticleGroup particleGroups[16];
-static ParticleNode particleNodes[0x1400];
+/* Pools. The free lists link each entry to the next one, so the init loops stop one short. */
+#define PARTICLE_GROUP_POOL_SIZE 16
+#define PARTICLE_NODE_POOL_SIZE 0x1400
+/* Cosine samples for a half turn: index 0..1024, divided by 1025 in initCosTable. */
+#define PARTICLE_COS_COUNT 0x401
+/* Angles: 2048 units in a full turn (randomDirectionInRange scales by 2048.0f / 360.0f). */
+#define PARTICLE_ANGLE_TURN 0x800
+#define PARTICLE_ANGLE_HALF_TURN 0x400
+/* Points in a ribbon's direct ring, and in each link of its tail. */
+#define PARTICLE_RIBBON_HEAD_POINTS 4
+#define PARTICLE_RIBBON_LINK_POINTS 7
+/* Bounce particles past this distance from the origin (on x or z) are removed. */
+#define PARTICLE_BOUNCE_MAX_DISTANCE 300.0
+
+static ParticleGroup particleGroups[PARTICLE_GROUP_POOL_SIZE];
+static ParticleNode particleNodes[PARTICLE_NODE_POOL_SIZE];
 static Vec particleQuad[4];
 static Mtx particleView __attribute__((aligned(32)));
 static Mtx particleInverse;
 static Mtx particleRotation;
 static u8 lbl_8017FD6C[0x20C]; /* Unidentified range after the 1025 cosine samples. */
-static f32 particleCosine[0x401];
+static f32 particleCosine[PARTICLE_COS_COUNT];
 static Vec particlePositions[18];
 static u32 particleColors[18];
 static f32 particleWidths[18];
@@ -457,13 +471,13 @@ typedef struct RibbonEmitter {
 typedef struct RibbonLink {
     /* 0x00 */ struct RibbonLink* next;
     /* 0x04 */ struct RibbonLink* prev;
-    /* 0x08 */ Vec pts[7];
+    /* 0x08 */ Vec pts[PARTICLE_RIBBON_LINK_POINTS];
 } RibbonLink;
 
 typedef struct RibbonParticle {
     /* 0x00 */ RibbonLink* next;
     /* 0x04 */ RibbonLink* tail;
-    /* 0x08 */ Vec pts[4];
+    /* 0x08 */ Vec pts[PARTICLE_RIBBON_HEAD_POINTS];
     /* 0x38 */ f32 velocityScale;
     union {
         /* 0x3C */ u32 rgba;
@@ -631,7 +645,7 @@ static inline void initNodePool(void) {
     s32 i;
 
     memset(particleNodes, 0, sizeof(particleNodes));
-    for (i = 0; i < 0x13FF; i++) {
+    for (i = 0; i < PARTICLE_NODE_POOL_SIZE - 1; i++) {
         (particleNodes + i)->next = particleNodes + (i + 1);
     }
 }
@@ -640,7 +654,7 @@ static inline void initGroupPool(void) {
     s32 i;
 
     memset(particleGroups, 0, sizeof(particleGroups));
-    for (i = 0; i < 0xF; i++) {
+    for (i = 0; i < PARTICLE_GROUP_POOL_SIZE - 1; i++) {
         (particleGroups + i)->next = particleGroups + (i + 1);
     }
     particleGroupFreeList = particleGroups;
@@ -649,7 +663,7 @@ static inline void initGroupPool(void) {
 static inline void initCosTable(void) {
     s32 i;
 
-    for (i = 0; i < 0x401; i++) {
+    for (i = 0; i < PARTICLE_COS_COUNT; i++) {
         particleCosine[i] = (f32)cos(3.141592654 * (double)i / 1025.0);
     }
 }
@@ -729,7 +743,7 @@ void initParticleSystem(void) {
     s32 i;
 
     memset(particleNodes, 0, sizeof(particleNodes));
-    for (i = 0; i < 0x13FF; i++) {
+    for (i = 0; i < PARTICLE_NODE_POOL_SIZE - 1; i++) {
         (particleNodes + i)->next = particleNodes + (i + 1);
     }
     particleNodeFreeList = particleNodes;
@@ -789,14 +803,14 @@ void updateAndDrawParticles(void) {
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2X4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetCullMode(GX_CULL_NONE);
     GXInitTexObj(&texObj, particleWhiteTexture, 4, 4, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
-    GXInitTexObjLOD(&texObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, 0);
+    GXInitTexObjLOD(&texObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXLoadTexObj(&texObj, GX_TEXMAP0);
     GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_RASC, GX_CC_TEXC, GX_CC_ZERO);
     GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
-    GXSetProjection((void*)getDrawCamera(getCurrentDrawView()), 0);
+    GXSetProjection((void*)getDrawCamera(getCurrentDrawView()), GX_PERSPECTIVE);
     GXLoadPosMtxImm(particleView, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     SetFogNone();
@@ -1117,9 +1131,9 @@ f32 particleSin(s32 angle) {
     if (idx < 0) {
         idx = -idx;
     }
-    idx &= 0x7FF;
-    if (idx >= 0x401) {
-        idx = 0x800 - idx;
+    idx &= (PARTICLE_ANGLE_TURN - 1);
+    if (idx >= PARTICLE_ANGLE_HALF_TURN + 1) {
+        idx = PARTICLE_ANGLE_TURN - idx;
     }
     return particleCosine[idx];
 }
@@ -1130,9 +1144,9 @@ f32 particleCos(s32 angle) {
     if (angle < 0) {
         angle = -angle;
     }
-    idx = angle & 0x7FF;
-    if (idx >= 0x401) {
-        idx = 0x800 - idx;
+    idx = angle & (PARTICLE_ANGLE_TURN - 1);
+    if (idx >= PARTICLE_ANGLE_HALF_TURN + 1) {
+        idx = PARTICLE_ANGLE_TURN - idx;
     }
     return particleCosine[idx];
 }
@@ -1168,9 +1182,9 @@ void randomDirectionInRange(Vec* in, Vec* out, f32 minElevation, f32 maxElevatio
     if ((s32)azimuth < 0) {
         azimuth = -azimuth;
     }
-    azimuth &= 0x7FF;
-    if (azimuth >= 0x401) {
-        azimuth = 0x800 - azimuth;
+    azimuth &= (PARTICLE_ANGLE_TURN - 1);
+    if (azimuth >= PARTICLE_ANGLE_HALF_TURN + 1) {
+        azimuth = PARTICLE_ANGLE_TURN - azimuth;
     }
     out->x *= particleCosine[azimuth];
 
@@ -1191,7 +1205,7 @@ void randomDirectionInRange(Vec* in, Vec* out, f32 minElevation, f32 maxElevatio
 void spawnBouncingParticles(s32 count, u32 color, Vec* start, Vec* direction, f32 speed, u32 spawnFrames, f32 size, s32 texture) {
     ArcEmitter* emitter;
 
-    emitter = (ArcEmitter*)allocParticleEffect(updateAndDrawBouncingParticles, 0x80, 0, count, TRUE, 1);
+    emitter = (ArcEmitter*)allocParticleEffect(updateAndDrawBouncingParticles, 0x80, 0, count, TRUE, PARTICLE_GROUP_TYPE_BOUNCE);
     if (emitter != NULL) {
         emitter->texture = texture;
         memcpy(&emitter->start, start, sizeof(Vec));
@@ -1278,7 +1292,7 @@ BOOL updateAndDrawBouncingParticles(u8* group) {
                     p->vel.y *= emitter->bounce;
                     p->remaining--;
                 }
-                if (fabs(p->pos.x) > 300.0 || fabs(p->pos.z) > 300.0) {
+                if (fabs(p->pos.x) > PARTICLE_BOUNCE_MAX_DISTANCE || fabs(p->pos.z) > PARTICLE_BOUNCE_MAX_DISTANCE) {
                     p->remaining = 0;
                 }
             }
@@ -1290,18 +1304,18 @@ BOOL updateAndDrawBouncingParticles(u8* group) {
             if (index < 0) {
                 index = -index;
             }
-            index &= 0x7FF;
-            if (index >= 0x401) {
-                index = 0x800 - index;
+            index &= (PARTICLE_ANGLE_TURN - 1);
+            if (index >= PARTICLE_ANGLE_HALF_TURN + 1) {
+                index = PARTICLE_ANGLE_TURN - index;
             }
             cosPitch = particleCosine[index];
             sineIndex = pitch + 0x600;
             if (sineIndex < 0) {
                 sineIndex = -sineIndex;
             }
-            sineIndex &= 0x7FF;
-            if (sineIndex >= 0x401) {
-                sineIndex = 0x800 - sineIndex;
+            sineIndex &= (PARTICLE_ANGLE_TURN - 1);
+            if (sineIndex >= PARTICLE_ANGLE_HALF_TURN + 1) {
+                sineIndex = PARTICLE_ANGLE_TURN - sineIndex;
             }
             sinPitch = particleCosine[sineIndex];
             yaw = rand();
@@ -1315,9 +1329,9 @@ BOOL updateAndDrawBouncingParticles(u8* group) {
             if (index < 0) {
                 index = -index;
             }
-            index &= 0x7FF;
-            if (index >= 0x401) {
-                index = 0x800 - index;
+            index &= (PARTICLE_ANGLE_TURN - 1);
+            if (index >= PARTICLE_ANGLE_HALF_TURN + 1) {
+                index = PARTICLE_ANGLE_TURN - index;
             }
             velocity.x = speed * cosPitch * particleCosine[index];
             velocity.y = -speed * sinPitch;
@@ -1369,7 +1383,7 @@ void spawnFlareBurstAtBone(u16 id, s32 player, s32 other, RadialParticleParams* 
     v.y = particleView[1][3];
     v.z = particleView[2][3];
     colors[0] = (flareParams.red << 24) | (flareParams.green << 16) | (flareParams.blue << 8) | 0xFF;
-    for (i = 1; i < 32; i++) {
+    for (i = 1; i < ARRAY_COUNT(colors); i++) {
         colors[i] = colors[0];
     }
     flare = &flareParams;
@@ -1407,7 +1421,7 @@ void spawnFadingFlare(Vec* pos) {
     cfg.endSize = 700000;
     cfg.life = 0x20;
 
-    g = allocParticleEffect(updateAndDrawFadingFlares, 0x80, 0, 1, TRUE, 7);
+    g = allocParticleEffect(updateAndDrawFadingFlares, 0x80, 0, 1, TRUE, PARTICLE_GROUP_TYPE_FADING_FLARE);
     if (g != NULL) {
         g->texture = cfg.texture;
         node = (FlareNode*)g->nodes;
@@ -1482,7 +1496,7 @@ void spawnParticleRing(Vec* pos, ParticleBurstParams* params) {
     ParticleGroup* g;
     ParticleNode* tail;
 
-    found = findGroupAfter(NULL, 5);
+    found = findGroupAfter(NULL, PARTICLE_GROUP_TYPE_BURST);
     if (found != NULL) {
         g = allocParticleNodes(&tmp, params->count, TRUE);
         if (g != NULL) {
@@ -1495,7 +1509,7 @@ void spawnParticleRing(Vec* pos, ParticleBurstParams* params) {
             found->count += g->count;
         }
     } else {
-        g = allocParticleEffect(updateAndDrawBurstParticles, 0x11, 0, params->count, TRUE, 5);
+        g = allocParticleEffect(updateAndDrawBurstParticles, 0x11, 0, params->count, TRUE, PARTICLE_GROUP_TYPE_BURST);
         if (g != NULL) {
             g->zWrite = GX_FALSE;
             initParticleRing(g, pos, params);
@@ -1516,10 +1530,10 @@ void initParticleRing(ParticleGroup* g, Vec* pos, ParticleBurstParams* params) {
 
     g->texture = (u32)params->texture;
     for (i = 0; i < g->count; i++) {
-        angle = (i * 0x5000 / g->count + 5) / 10;
-        index = __abs(angle + 0x600) & 0x7FF;
-        if (index >= 0x401) {
-            index = 0x800 - index;
+        angle = (i * PARTICLE_ANGLE_TURN * 10 / g->count + 5) / 10;
+        index = __abs(angle + 0x600) & (PARTICLE_ANGLE_TURN - 1);
+        if (index >= PARTICLE_ANGLE_HALF_TURN + 1) {
+            index = PARTICLE_ANGLE_TURN - index;
         }
         sine = particleCosine[index];
         cosine = particleCos(angle);
@@ -2005,7 +2019,7 @@ void spawnFireball(Vec* start, Vec* dir, void* header) {
     first = (f32)params->length / 100000.0f;
     step = (f32)-params->center * first / (f32)(params->count - 1);
     sum = step + first;
-    g = allocParticleEffect(drawFireball, 0x80, 0, params->count * 2, TRUE, 8);
+    g = allocParticleEffect(drawFireball, 0x80, 0, params->count * 2, TRUE, PARTICLE_GROUP_TYPE_FIREBALL);
     if (g != NULL) {
         span = sum - step;
         g->texture = params->texture;
@@ -2252,7 +2266,7 @@ void spawnPeachStarEffect(Vec* start, Vec* end, DriftParams* params) {
     angleRange = (params->angle[1] - params->angle[0]) / 100000.0f;
     PSVECSubtract(end, start, &d);
     speed = params->speed / 100000.0f;
-    e = allocParticleEffect(updateAndDrawPeachStarEffect, 0x80, 0, params->count, TRUE, 9);
+    e = allocParticleEffect(updateAndDrawPeachStarEffect, 0x80, 0, params->count, TRUE, PARTICLE_GROUP_TYPE_PEACH_STAR);
     if (e != NULL) {
         e->texture = params->texture;
         e->fadeAge = params->fadeAge;
@@ -2282,9 +2296,9 @@ void spawnPeachStarEffect(Vec* start, Vec* end, DriftParams* params) {
                 if (i < 0) {
                     i = -i;
                 }
-                i &= 0x7FF;
-                if (i >= 0x401) {
-                    i = 0x800 - i;
+                i &= (PARTICLE_ANGLE_TURN - 1);
+                if (i >= PARTICLE_ANGLE_HALF_TURN + 1) {
+                    i = PARTICLE_ANGLE_TURN - i;
                 }
                 w = size * particleCosine[i];
                 h = size * particleSin(a);
@@ -2304,7 +2318,7 @@ void spawnPeachStarEffect(Vec* start, Vec* end, DriftParams* params) {
 }
 
 void setPeachStarEffectTarget(Vec* target) {
-    DriftEmitter* effect = (DriftEmitter*)findGroupAfter(NULL, 9);
+    DriftEmitter* effect = (DriftEmitter*)findGroupAfter(NULL, PARTICLE_GROUP_TYPE_PEACH_STAR);
 
     if (effect != NULL) {
         memcpy(&effect->previousTarget, &effect->target, sizeof(Vec));
@@ -2413,7 +2427,7 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, DaisyStarParams* params) {
     f32 sn;
     s32 sign = 1;
 
-    g = allocParticleEffect(updateAndDrawDaisyStarEffect, 0x80, 0, params->count, TRUE, 0xA);
+    g = allocParticleEffect(updateAndDrawDaisyStarEffect, 0x80, 0, params->count, TRUE, PARTICLE_GROUP_TYPE_DAISY_STAR);
     if (g != NULL) {
         gb = (DaisyStarEmitter*)g;
         lo = (s32)((f32)params->frames * ((f32)params->travelTime[0] / 100000.0f));
@@ -2489,7 +2503,7 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, DaisyStarParams* params) {
 }
 
 void setDaisyStarEffectTarget(Vec* target) {
-    DaisyStarEmitter* effect = (DaisyStarEmitter*)findGroupAfter(NULL, 0xA);
+    DaisyStarEmitter* effect = (DaisyStarEmitter*)findGroupAfter(NULL, PARTICLE_GROUP_TYPE_DAISY_STAR);
 
     if (effect != NULL && effect->framesLeft != 0) {
         effect->target.x = target->x;
@@ -2608,7 +2622,7 @@ void spawnBallTrailParticles(Vec* pos, Vec* dir, u8* cfg) {
     ParticleGroup* g;
     ParticleNode* tail;
 
-    found = findGroupAfter(NULL, 5);
+    found = findGroupAfter(NULL, PARTICLE_GROUP_TYPE_BURST);
     if (found != NULL) {
         g = allocParticleNodes(&tmp, ((BallTrailParams*)cfg)->count, TRUE);
         if (g != NULL) {
@@ -2621,7 +2635,7 @@ void spawnBallTrailParticles(Vec* pos, Vec* dir, u8* cfg) {
             found->count += g->count;
         }
     } else {
-        g = allocParticleEffect(updateAndDrawBurstParticles, 0x11, 0, ((BallTrailParams*)cfg)->count, TRUE, 5);
+        g = allocParticleEffect(updateAndDrawBurstParticles, 0x11, 0, ((BallTrailParams*)cfg)->count, TRUE, PARTICLE_GROUP_TYPE_BURST);
         if (g != NULL) {
             g->zWrite = GX_FALSE;
             initBallTrailParticles(g, pos, dir, (BallTrailParams*)cfg);
@@ -2703,7 +2717,7 @@ void spawnWaterSplash(Vec* pos, WaterSplashParams* params, u8 withSpray) {
     if (g_d_GameSettings._55 != 0) {
         return;
     }
-    found = findGroupAfter(NULL, 0xE);
+    found = findGroupAfter(NULL, PARTICLE_GROUP_TYPE_WATER_SPLASH);
     if (found != NULL) {
         g = allocParticleNodes(&listA, params->rippleCount, TRUE);
         if (g != NULL) {
@@ -2740,7 +2754,7 @@ void spawnWaterSplash(Vec* pos, WaterSplashParams* params, u8 withSpray) {
             ((WaterSplashEmitter*)found)->sprayCount += splash->sprayCount;
         }
     } else {
-        g = allocParticleEffect(updateAndDrawWaterSplash, 0x80, 0, params->rippleCount, TRUE, 0xE);
+        g = allocParticleEffect(updateAndDrawWaterSplash, 0x80, 0, params->rippleCount, TRUE, PARTICLE_GROUP_TYPE_WATER_SPLASH);
         if (g != NULL) {
             splash = (WaterSplashEmitter*)g;
             g->texture = (u32)params->texture;
@@ -3036,7 +3050,7 @@ void spawnRadialParticles(Vec* pos, RadialParticleParams* params) {
     f32 dRange;
     f32 azimuth;
 
-    g = allocParticleEffect(updateAndDrawRadialParticles, 0x80, 0, params->count, TRUE, 0xB);
+    g = allocParticleEffect(updateAndDrawRadialParticles, 0x80, 0, params->count, TRUE, PARTICLE_GROUP_TYPE_RADIAL);
     if (g != NULL) {
         g->texture = (u32)params->texture;
         memcpy(&((RadialEmitter*)g)->center, pos, sizeof(Vec));
@@ -3250,7 +3264,7 @@ void spawnRotatingParticles(Vec* pos, Vec* dirIn, RotatingParticleParams* params
     ParticleGroup* g;
     ParticleNode* tail;
 
-    found = findGroupAfter(NULL, 0xC);
+    found = findGroupAfter(NULL, PARTICLE_GROUP_TYPE_ROTATING);
     if (found != NULL) {
         g = allocParticleNodes(&tmp, params->count, TRUE);
         if (g != NULL) {
@@ -3263,7 +3277,7 @@ void spawnRotatingParticles(Vec* pos, Vec* dirIn, RotatingParticleParams* params
             found->count += g->count;
         }
     } else {
-        g = allocParticleEffect(updateAndDrawRotatingParticles, 0x80, 0, params->count, TRUE, 0xC);
+        g = allocParticleEffect(updateAndDrawRotatingParticles, 0x80, 0, params->count, TRUE, PARTICLE_GROUP_TYPE_ROTATING);
         if (g != NULL) {
             initRotatingParticles(g, pos, dirIn, params);
         }
@@ -3403,10 +3417,10 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
 static inline void pushRibbon(RibbonParticle* p, Vec* pos) {
     RibbonLink* link;
 
-    p->head = (p->head + 1) % 4;
+    p->head = (p->head + 1) % PARTICLE_RIBBON_HEAD_POINTS;
     if (p->links != 0) {
         link = p->tail;
-        p->linkHead = (p->linkHead + 1) % 7;
+        p->linkHead = (p->linkHead + 1) % PARTICLE_RIBBON_LINK_POINTS;
         while (link->prev != (RibbonLink*)p) {
             memcpy(&link->pts[p->linkHead], &link->prev->pts[p->linkHead], sizeof(Vec));
             link = link->prev;
@@ -3442,11 +3456,11 @@ void spawnFirework(Vec* from, Vec* to, FireworkParams* params, FireworkPoint* pa
     s32 i;
     s32 trailLength;
 
-    nodesPerParticle = (params->trailLength + 2) / 7 + 1;
+    nodesPerParticle = (params->trailLength + 2) / PARTICLE_RIBBON_LINK_POINTS + 1;
     if (nodesPerParticle < 1) {
         nodesPerParticle = 1;
     }
-    g = allocParticleEffect(updateAndDrawFirework, 0x12, 0, ((FireworkHeader*)pattern)->count * nodesPerParticle, TRUE, 4);
+    g = allocParticleEffect(updateAndDrawFirework, 0x12, 0, ((FireworkHeader*)pattern)->count * nodesPerParticle, TRUE, PARTICLE_GROUP_TYPE_FIREWORK);
     if (g != NULL) {
         emitter = (RibbonEmitter*)g;
         PSVECSubtract(to, from, &dir);
@@ -3557,7 +3571,7 @@ void spawnFirework(Vec* from, Vec* to, FireworkParams* params, FireworkPoint* pa
             node->head = 0;
             node->filled = 0;
             cur = (RibbonLink*)node;
-            node->links = (trailLength + 2) / 7;
+            node->links = (trailLength + 2) / PARTICLE_RIBBON_LINK_POINTS;
             node->linkHead = 0;
             i = node->links;
             while (i-- != 0) {
@@ -3692,16 +3706,16 @@ BOOL updateAndDrawFirework(u8* arg) {
             n = p->filled;
             while (n-- != 0) {
                 if (n < p->filled && n >= 0) {
-                    if (n < 4) {
-                        memcpy(&pos, &p->pts[(p->head - n + 4) % 4], sizeof(Vec));
+                    if (n < PARTICLE_RIBBON_HEAD_POINTS) {
+                        memcpy(&pos, &p->pts[(p->head - n + PARTICLE_RIBBON_HEAD_POINTS) % PARTICLE_RIBBON_HEAD_POINTS], sizeof(Vec));
                     } else {
-                        k = n - 4;
+                        k = n - PARTICLE_RIBBON_HEAD_POINTS;
                         link = p->next;
-                        while (k >= 7) {
+                        while (k >= PARTICLE_RIBBON_LINK_POINTS) {
                             link = link->next;
-                            k -= 7;
+                            k -= PARTICLE_RIBBON_LINK_POINTS;
                         }
-                        memcpy(&pos, &link->pts[(p->linkHead - k + 7) % 7], sizeof(Vec));
+                        memcpy(&pos, &link->pts[(p->linkHead - k + PARTICLE_RIBBON_LINK_POINTS) % PARTICLE_RIBBON_LINK_POINTS], sizeof(Vec));
                     }
                 }
                 PSMTXMultVec(particleView, &pos, pt);
@@ -3776,8 +3790,8 @@ BOOL updateAndDrawFirework(u8* arg) {
                 color.bytes[1] = e->baseColor + e->colorScale * p->color[1] / 255;
                 color.bytes[2] = e->baseColor + e->colorScale * p->color[2] / 255;
                 e->sparkParams->color = color.rgba;
-                spawnParticleBurst(&pos, &eye, e->sparkParams, 5);
-                burstGroup = findGroupAfter(NULL, 5);
+                spawnParticleBurst(&pos, &eye, e->sparkParams, PARTICLE_GROUP_TYPE_BURST);
+                burstGroup = findGroupAfter(NULL, PARTICLE_GROUP_TYPE_BURST);
                 if (burstGroup != NULL) {
                     burstGroup->zWrite = GX_FALSE;
                 }
@@ -3973,7 +3987,7 @@ void spawnSparkParticles(ParticleSpawnParams* src) {
     ParticleNode* tail;
 
     if (src != NULL) {
-        found = findGroupAfter(NULL, 0xF);
+        found = findGroupAfter(NULL, PARTICLE_GROUP_TYPE_SPARK);
         if (found != NULL) {
             g = allocParticleNodes(&tmp, src->count, TRUE);
             if (g != NULL) {
@@ -3990,7 +4004,7 @@ void spawnSparkParticles(ParticleSpawnParams* src) {
                 found->count += g->count;
             }
         } else {
-            g = allocParticleEffect(updateAndDrawSparkParticles, 0x80, 0, src->count, TRUE, 0xF);
+            g = allocParticleEffect(updateAndDrawSparkParticles, 0x80, 0, src->count, TRUE, PARTICLE_GROUP_TYPE_SPARK);
             if (g != NULL) {
                 initSparkNodes(g, src);
             }

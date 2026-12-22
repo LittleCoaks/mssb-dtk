@@ -5,6 +5,9 @@
 #include "main/system/sub.h"
 #include "game/animation/character_anims.h"
 
+/* The fixed-point time tables below are in units of 1/100000 frame. */
+#define FIXED_POINT_SCALE 100000.0f
+
 // 0x8004C094-0x8004C5F8: one translation unit by its .sdata and literal pool
 // (docs/splits.md, 2026-11-21).
 
@@ -71,12 +74,12 @@ void spawnMontyMoleDust(CharacterModel* obj, int arg1, int arg2, f32 frame) {
 
     if (obj->charId == CHAR_ID_MONTY) {
         if (arg1 == CHARACTER_ANIM_PITCHER_TAKES_MOUND) {
-            if (frame < (f32)montyHiddenFrames[2] / 100000.0f) {
-                obj->drawMode = 2;
+            if (frame < (f32)montyHiddenFrames[2] / FIXED_POINT_SCALE) {
+                obj->drawMode = DRAW_MODE_NOT_DRAWN;
             }
-            endF = (f32)montyDustEnd[2] / 100000.0f;
-            phaseF = (f32)montyDustStart[2] / 100000.0f;
-            periodF = (f32)montyDustPeriod[2] / 100000.0f;
+            endF = (f32)montyDustEnd[2] / FIXED_POINT_SCALE;
+            phaseF = (f32)montyDustStart[2] / FIXED_POINT_SCALE;
+            periodF = (f32)montyDustPeriod[2] / FIXED_POINT_SCALE;
             if (frame < endF) {
                 f = frame - phaseF;
                 if (f >= 0.0f) {
@@ -96,13 +99,13 @@ void spawnMontyMoleDust(CharacterModel* obj, int arg1, int arg2, f32 frame) {
                 }
             }
         } else {
-            if (frame >= (f32)montyHiddenFrames[0] / 100000.0f && frame < (f32)montyHiddenFrames[1] / 100000.0f) {
-                obj->drawMode = 2;
+            if (frame >= (f32)montyHiddenFrames[0] / FIXED_POINT_SCALE && frame < (f32)montyHiddenFrames[1] / FIXED_POINT_SCALE) {
+                obj->drawMode = DRAW_MODE_NOT_DRAWN;
             }
             for (i = 0; i < 2; i++) {
-                phaseF = (f32)montyDustStart[i] / 100000.0f;
-                periodF = (f32)montyDustPeriod[i] / 100000.0f;
-                endF = (f32)montyDustEnd[i] / 100000.0f;
+                phaseF = (f32)montyDustStart[i] / FIXED_POINT_SCALE;
+                periodF = (f32)montyDustPeriod[i] / FIXED_POINT_SCALE;
+                endF = (f32)montyDustEnd[i] / FIXED_POINT_SCALE;
                 if (frame >= endF) {
                     continue;
                 }

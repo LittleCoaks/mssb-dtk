@@ -36,11 +36,13 @@ extern void selectSpriteRenderState(int a);
 extern void addDrawCallback(s32 phase, DrawCallbackNode* node);
 extern u8 drawBufferIndex;
 
-static u8 UITexture[0x96000] __attribute__((aligned(32)));
+/* The UI capture: a 640 x 480 copy of the frame buffer, 2 bytes a texel (RGB565). */
+#define UI_CAPTURE_TEXTURE_SIZE 0x96000
+static u8 UITexture[UI_CAPTURE_TEXTURE_SIZE] __attribute__((aligned(32)));
 UIBlurState screenBlurState;
 void captureFrameCallback(DrawCallbackNode* node);
 
-UITextureObj uiTextureObj = {UITexture, 0, GAME_SCREEN_HEIGHT, GAME_SCREEN_WIDTH, 0x101, 0, 4, 0, 0};
+UITextureObj uiTextureObj = {UITexture, 0, GAME_SCREEN_HEIGHT, GAME_SCREEN_WIDTH, 0x101, 0, GX_TF_RGB565, 0, 0};
 
 struct {
     CaptureNode nodes[2];
@@ -249,14 +251,14 @@ void startScreenCaptureTask(void) {
 }
 
 void initScreenBlur(void) {
-    screenBlurState.flags = 1;
+    screenBlurState.flags = UI_BLUR_CAPTURE_ONCE;
     screenBlurState.alpha = 0x60;
     screenBlurState.scale = 30.0f;
     screenBlurState.jitterX = 1.0f;
     screenBlurState.jitterY = screenBlurState.jitterX;
     screenBlurState.width = (GAME_SCREEN_WIDTH / 2);
     screenBlurState.height = (GAME_SCREEN_HEIGHT / 2);
-    memset(UITexture, 0, 0x96000);
+    memset(UITexture, 0, UI_CAPTURE_TEXTURE_SIZE);
     screenBlurState.textureHeight = GAME_SCREEN_HEIGHT;
     screenBlurState.red = 0xFF;
     screenBlurState.green = 0xFF;

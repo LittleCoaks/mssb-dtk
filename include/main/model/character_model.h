@@ -31,13 +31,25 @@ typedef struct HandItemSet {
 
 #define ANIM_BANK_KIND_COUNT 6
 
+/* The two feet: bone ids for getAnimRelatedCoordinates (PART_LEFT_FOOT and PART_RIGHT_FOOT in character_viewer.h). */
+#define FOOT_BONE_LEFT 0x1E
+#define FOOT_BONE_RIGHT 0x22
+
 /* CharacterModel.nextStart: when the animation in the next... fields starts. */
-enum {
+typedef enum ANIM_START {
     ANIM_START_NONE = 0,
     ANIM_START_NOW = 1,
     ANIM_START_AFTER_CURRENT = 2, // when the playing animation wraps to frame 0
     ANIM_START_RESTART = 3,       // AnimateCharacter argument: NOW, even if it is already playing
-};
+} ANIM_START;
+
+/* CharacterModel.drawMode: how the object is drawn. */
+typedef enum DRAW_MODE {
+    DRAW_MODE_HIDDEN = 0,
+    DRAW_MODE_NORMAL = 1,
+    DRAW_MODE_NOT_DRAWN = 2,  // set by dust effects
+    DRAW_MODE_SHADOW_FADE = 3, // the shadow fades with the height
+} DRAW_MODE;
 
 /* One character on the field: its model, animation banks and animation state.
  * hugeAnimStruct.pool holds 13 of these and hugeAnimStruct.objects points at
@@ -91,8 +103,8 @@ typedef struct CharacterModel {
     /* 0x25A */ u8 fieldingArm;
     /* 0x25B */ u8 battingStance;
     /* 0x25C */ u8 active;
-    /* 0x25D */ u8 drawMode; // 0 hidden, 1 normal, 2 not drawn, 3 shadow fades with height
-    /* 0x25E */ u8 nextStart; // ANIM_START_*
+    /* 0x25D */ E(u8, DRAW_MODE) drawMode;
+    /* 0x25E */ E(u8, ANIM_START) nextStart;
     /* 0x25F */ u8 loop;
     /* 0x260 */ u8 nextLoop;
     /* 0x261 */ u8 queuedLoop;

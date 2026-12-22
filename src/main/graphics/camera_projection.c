@@ -36,7 +36,7 @@ DrawingSceneStruct* startActorFadeTask(CharacterModel* obj, struct ActorObjectEn
     return (DrawingSceneStruct*)task;
 }
 
-int scissorMode = 1;
+int scissorMode = SCISSOR_MODE_FULL;
 
 /* .sbss is laid out in reverse declaration order. */
 int currentDrawView;
@@ -54,9 +54,9 @@ void setScissorAndProjection(int mode) {
     }
     currentDrawView = mode;
     GXSetProjection((&cameras[2])[mode].proj, GX_PERSPECTIVE);
-    if (scissorMode == 1) {
+    if (scissorMode == SCISSOR_MODE_FULL) {
         GXSetScissor(0, 0, GAME_SCREEN_WIDTH, GAME_SCREEN_HEIGHT);
-    } else if (scissorMode == 2) {
+    } else if (scissorMode == SCISSOR_MODE_SPLIT) {
         GXSetScissor(mode * (GAME_SCREEN_WIDTH / 2), 0, GAME_SCREEN_WIDTH / 2, GAME_SCREEN_HEIGHT);
     }
 }
@@ -80,10 +80,10 @@ camera_803c639c_s* getCameraByMode(int mode) {
 }
 
 void setScissorMode(int mode) {
-    if (mode < 1) {
-        mode = 1;
-    } else if (mode > 2) {
-        mode = 2;
+    if (mode < SCISSOR_MODE_FULL) {
+        mode = SCISSOR_MODE_FULL;
+    } else if (mode > SCISSOR_MODE_SPLIT) {
+        mode = SCISSOR_MODE_SPLIT;
     }
     scissorMode = mode;
 }
@@ -158,10 +158,10 @@ static inline void beginRosterView(camera_803c639c_s* camera) {
 }
 
 void updateCameraMatrices(void) {
-    if (scissorMode == 1) {
+    if (scissorMode == SCISSOR_MODE_FULL) {
         beginRosterView(&cameras[0]);
         projectRosterView(&cameras[0], 0, 0.25f, -0.25f, -320.0f, 320.0f);
-    } else if (scissorMode == 2) {
+    } else if (scissorMode == SCISSOR_MODE_SPLIT) {
         beginRosterView(&cameras[1]);
         projectRosterView(&cameras[1], 1, 0.375f, -0.125f, -160.0f, 160.0f);
         beginRosterView(&cameras[0]);
@@ -175,7 +175,7 @@ static inline void resetCameras(void) {
     int i;
     camera_803c639c_s* cam;
 
-    scissorMode = 1;
+    scissorMode = SCISSOR_MODE_FULL;
     cam = cameras;
     for (i = 0; i < 2; i++, cam++) {
         f32 inv;

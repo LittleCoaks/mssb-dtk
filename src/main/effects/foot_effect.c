@@ -32,7 +32,7 @@ u8 surfaceDustColors[SURFACE_COUNT][3] = {
 };
 
 /* Animation node of the effect, by character and kind of slide (the case order of spawnSlideDust; 3 is unused). */
-u16 slideDustBones[32][7] = {
+u16 slideDustBones[NUM_BASE_CHARACTERS][7] = {
     { 34, 4, 34, 4, 4, 4, 34 },
     { 34, 4, 34, 4, 4, 4, 34 },
     { 34, 4, 34, 4, 4, 4, 34 },
@@ -190,7 +190,7 @@ void spawnSlideDust(CharacterModel* obj, int kind, int surface, f32 frame) {
     case SURFACE_WARIO_GROUND:
     case SURFACE_WARIO_GRASS:
     case SURFACE_TOY_FIELD:
-        spawnParticleBurst(&pos, &dir, burst, 5);
+        spawnParticleBurst(&pos, &dir, burst, PARTICLE_GROUP_TYPE_BURST);
         break;
     }
 }

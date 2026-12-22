@@ -21,6 +21,13 @@ typedef struct ShadowSlot {
     /* 0x27 */ u8 _27;
 } ShadowSlot; // size 0x28
 
+/* TexSlotTable.texKind: how a slot's texture is stored. */
+typedef enum TEX_KIND {
+    TEX_KIND_NONE = 0,
+    TEX_KIND_DIRECT = 1,
+    TEX_KIND_COLOR_INDEXED = 2, // the texture uses a TLUT
+} TEX_KIND;
+
 /* Per-slot texture objects; slots are indexed like hugeAnimStruct.actors. */
 typedef struct TexSlotTable {
     /* 0x000 */ ShadowSlot slots[SHADOW_SLOT_COUNT];
@@ -29,7 +36,7 @@ typedef struct TexSlotTable {
     /* 0xA04 */ u8 _A04[0x80];
     /* 0xA84 */ GXTexObj texObj[TEX_SLOT_COUNT];
     /* 0xC24 */ GXTlutObj tlutObj[TEX_SLOT_COUNT];
-    /* 0xCC0 */ u8 texKind[TEX_SLOT_COUNT]; // 0 = none, 1 = direct, 2 = color-indexed
+    /* 0xCC0 */ E(u8, TEX_KIND) texKind[TEX_SLOT_COUNT];
     /* 0xCD0 */ f32 texScale[TEX_SLOT_COUNT][2];
     /* 0xD38 */ u8 enabled;
 } TexSlotTable; // size 0xD3C (0xD40 with the .bss alignment pad)

@@ -4,6 +4,21 @@
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
 
+/* ParticleGroup.type: which effect a group belongs to. spawn* functions find a group of their type and add to it. */
+typedef enum PARTICLE_GROUP_TYPE {
+    PARTICLE_GROUP_TYPE_BOUNCE = 1,
+    PARTICLE_GROUP_TYPE_FIREWORK = 4,
+    PARTICLE_GROUP_TYPE_BURST = 5,
+    PARTICLE_GROUP_TYPE_FADING_FLARE = 7,
+    PARTICLE_GROUP_TYPE_FIREBALL = 8,
+    PARTICLE_GROUP_TYPE_PEACH_STAR = 9,
+    PARTICLE_GROUP_TYPE_DAISY_STAR = 0xA,
+    PARTICLE_GROUP_TYPE_RADIAL = 0xB,
+    PARTICLE_GROUP_TYPE_ROTATING = 0xC,
+    PARTICLE_GROUP_TYPE_WATER_SPLASH = 0xE,
+    PARTICLE_GROUP_TYPE_SPARK = 0xF,
+} PARTICLE_GROUP_TYPE;
+
 typedef struct ParticleNode {
     /*0x00*/ struct ParticleNode* next;
     /*0x04*/ Vec pos;

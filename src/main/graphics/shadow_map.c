@@ -18,10 +18,10 @@ void copyShadowTexture(void) {
         if (drawShadows.copyCallback) {
             ((void (*)(Mtx, int))drawShadows.copyCallback)(drawShadows.camera->viewMtx, 0);
         }
-        GXSetTexCopySrc(0, 0, 640, 448);
-        GXSetTexCopyDst(640, 480, 0x20, 0);
+        GXSetTexCopySrc(0, 0, GAME_SCREEN_WIDTH, GAME_SCREEN_HEIGHT);
+        GXSetTexCopyDst(640, 480, GX_CTF_R4, GX_FALSE);
         dst = drawShadows.texBuffers;
-        GXCopyTex(*dst, TRUE);
+        GXCopyTex(*dst, GX_TRUE);
         GXPixModeSync();
         drawShadows.pointCount = 0;
         drawShadows.bounds[0][0] = drawShadows.bounds[1][0] = drawShadows.bounds[2][0] = 100000000.0f;
@@ -343,7 +343,7 @@ void initShadowMaps(u8 count) {
 
     drawShadows.texBuffers = (void**)(((u32)lo + 0x1F) & ~0x1F);
     aligned = ((u32)drawShadows.texBuffers + count * sizeof(void*) + 0x1F) & ~0x1F;
-    texSize = GXGetTexBufferSize(640, 480, GX_TF_I4, FALSE, FALSE);
+    texSize = GXGetTexBufferSize(640, 480, GX_TF_I4, GX_FALSE, 0);
     drawShadows.texBuffers[0] = (void*)((aligned + 0x1F) & ~0x1F);
     drawShadows.texObjs = (GXTexObj*)((((texSize + (u32)drawShadows.texBuffers[0] + 0x1F) & ~0x1F) + 0x1F) & ~0x1F);
 
@@ -372,9 +372,9 @@ void initShadowMaps(u8 count) {
     OSSetArenaLo(hi);
 
     for (i = 0; i < count; i++) {
-        GXInitTexObjCI(&drawShadows.texObjs[i], drawShadows.texBuffers[i], 640, 480, GX_TF_C4, 0, 0, 0, GX_TLUT15);
-        GXInitTlutObj(drawShadows.tlut, drawShadows.tlutData, 0, 16);
-        GXInitTexObjLOD(&drawShadows.texObjs[i], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, FALSE, FALSE, 0);
+        GXInitTexObjCI(&drawShadows.texObjs[i], drawShadows.texBuffers[i], 640, 480, GX_TF_C4, GX_CLAMP, GX_CLAMP, GX_FALSE, GX_TLUT15);
+        GXInitTlutObj(drawShadows.tlut, drawShadows.tlutData, GX_TL_IA8, 16);
+        GXInitTexObjLOD(&drawShadows.texObjs[i], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
         drawShadows.camera[i]._28 = 0.175f;
         drawShadows.camera[i]._24 = 0.25f;
         drawShadows.camera[i].nearPlane = 1.0f;
