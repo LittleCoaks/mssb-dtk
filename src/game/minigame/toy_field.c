@@ -874,7 +874,7 @@ void toyField_prepareNextPitch(void) {
     VEC_COPY(&g_Runners[0].positionStored, &g_Runners[0].position);
     g_Runners[0].unused_batterRunnerInd = 1;
     g_Runners[0].battingHand = g_Batter.batterHand;
-    g_Runners[0].batterStayInBattersBoxReason = 1;
+    g_Runners[0].batterStayInBattersBoxReason = BATTER_STAY_REASON_NOT_IN_PLAY;
     g_Runners[0].position.x = g_Batter.batterPos.x;
     g_Runners[0].position.y = 0.0f;
     g_Runners[0].position.z = g_Batter.batterPos.z;
@@ -1609,7 +1609,7 @@ void processToyFieldBallState(void) {
                 return;
             }
         } else if (!(g_Ball.ballVelocity < 0.003f || g_Ball.groundRuleDoubleInd != 0 ||
-                     g_Ball.ballStoppingCode1ReallySlow2Stopped == 2)) {
+                     g_Ball.ballStoppingCode1ReallySlow2Stopped == BALL_STOPPING_CODE_STOPPED)) {
             return;
         }
         if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
