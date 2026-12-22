@@ -1,10 +1,10 @@
 #include "menus/memory_card_check.h"
 #include "main/mcard/mcard_message_box.h"
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0CF0
 #include "header_rep_data.h"
-#include "menus/menu_boot.h"
-#include "menus/yd_step.h"
+#include "menus/system/menu_boot.h"
+#include "menus/system/yd_step.h"
 
 extern Text00110Ctl *menuControlVariables;
 void fn_8004CA08(s32 frames);

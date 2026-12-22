@@ -2,7 +2,7 @@
 #include "main/system/scene_task_list.h"
 #include "main/frontend/File_0x8004ca6c.h"
 #include "main/frontend/File_0x8004cc18.h"
-#include "menus/menu_boot.h"
+#include "menus/system/menu_boot.h"
 #include "musyx/musyx.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"

@@ -5,7 +5,7 @@
 #include "Dolphin/mtx.h"
 #include "main/model/File_0x800bdd74.h"
 #include "HugeAnimStruct.h"
-#include "menus/menu_actor.h"
+#include "menus/system/menu_actor.h"
 #include "menus/records_flags.h"
 
 typedef MenuActorEntry Rep0DERec28;

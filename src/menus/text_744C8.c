@@ -11,7 +11,7 @@
 #include "main/team_management/orderchange.h"
 #include "main/ui/File_0x800204cc.h"
 #include "main/text/text.h"
-#include "menus/menu_boot.h"
+#include "menus/system/menu_boot.h"
 #include "game/character_stats.h"
 #include "game/match_setup/match_loading.h"
 #include "main/frontend/mb_subfunc.h"
@@ -21,7 +21,7 @@
 #include "menus/challenge_captain_icons.h"
 #include "menus/character_select/character_select_overlay.h"
 #include "main/frontend/game_set_up_step.h"
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
 
 extern GameSetUpStep gameSetUpStep;

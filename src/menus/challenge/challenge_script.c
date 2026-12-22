@@ -15,7 +15,7 @@
 #include "menus/text_42BE8.h"
 #include "menus/text_44F14.h"
 #include "menus/text_50898.h"
-#include "menus/menu_work.h"
+#include "menus/system/menu_work.h"
 #include "HugeAnimStruct.h"
 #include "static/UnknownHomes_Static.h"
 #include "menus/challenge/challenge_tables.h"

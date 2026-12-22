@@ -1,7 +1,7 @@
 #include "main/team_management/create_team_management_pregame.h"
 #include "main/team_management/File_0x80047fe4.h"
 #include "main/system/scene_task_list.h"
-#include "menus/yd_step.h"
+#include "menus/system/yd_step.h"
 #define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "static/UnknownHomes_Static.h"
 

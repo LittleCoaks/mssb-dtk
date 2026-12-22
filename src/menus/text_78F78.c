@@ -2,7 +2,7 @@
 #include "menus/text_78F78.h"
 #include "menus/text_744C8.h"
 #include "menus/character_select/character_select.h"
-#include "menus/menu_boot.h"
+#include "menus/system/menu_boot.h"
 #include "game/UnknownHomes_Game.h"
 #include "main/frontend/process_code_update.h"
 #include "static/UnknownHomes_Static.h"
@@ -11,7 +11,7 @@
 #include "main/frontend/cursor_lock.h"
 #include "main/team_management/orderchange.h"
 #include "menus/css_work.h"
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 
 extern GameSetUpStep gameSetUpStep;
 extern CssWork cssWork;

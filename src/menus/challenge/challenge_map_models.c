@@ -1,6 +1,6 @@
 #include "menus/challenge/challenge_map_models.h"
 #include "menus/rep_08E8.h"
-#include "menus/menu_actor.h"
+#include "menus/system/menu_actor.h"
 #include "stl/math.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_challengeMapModels
 #include "header_rep_data.h"

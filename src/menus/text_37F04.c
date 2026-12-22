@@ -6,7 +6,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "menus/text_44F14.h"
 #include "game/challenge/challenge_state.h"
-#include "menus/menu_work.h"
+#include "menus/system/menu_work.h"
 #include "main/text/text.h"
 #include "main/file/disk_read.h"
 #include "main/file/assets.h"

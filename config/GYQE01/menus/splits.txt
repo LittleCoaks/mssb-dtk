@@ -6,7 +6,7 @@ Sections:
 	.data       type:data align:8
 	.bss        type:bss align:8
 
-menus/menu_rel.c:
+menus/system/menu_rel.c:
 	.text       start:0x00000000 end:0x00000110
 	.rodata     start:0x00000000 end:0x00000060
 	.data       start:0x00000000 end:0x000000C8
@@ -20,26 +20,26 @@ menus/rep_00B0.c:
 menus/rep_0100.c:
 	.rodata     start:0x00000100 end:0x00000150
 
-menus/menu_boot.c:
+menus/system/menu_boot.c:
 	.text       start:0x00000110 end:0x00000A70
 	.rodata     start:0x00000150 end:0x000001A0
 	.data       start:0x000000C8 end:0x00000128
 	.bss        start:0x00000000 end:0x00000018
 	.bss        start:0x0000B644 end:0x0000D958 align:4 common
 
-menus/menu_music.c:
+menus/system/menu_music.c:
 	.text       start:0x00000A70 end:0x000010FC
 	.rodata     start:0x000001A0 end:0x00000200
 	.data       start:0x00000128 end:0x00000138
 	.bss        start:0x00000018 end:0x00000020
 	.bss        start:0x0000D958 end:0x0000D988 align:4 common
 
-menus/yd_step.c:
+menus/system/yd_step.c:
 	.text       start:0x000010FC end:0x00001254
 	.rodata     start:0x00000200 end:0x00000278
 	.data       start:0x00000138 end:0x00000180
 
-menus/menu_utils.c:
+menus/system/menu_utils.c:
 	.text       start:0x00001254 end:0x00001578
 	.rodata     start:0x00000278 end:0x000002C8
 
@@ -98,14 +98,14 @@ menus/options/options_screen.c:
 	.data       start:0x00002798 end:0x00002B78
 	.bss        start:0x0001033C end:0x0001034C align:4 common
 
-menus/menu_work_buffer.c:
+menus/system/menu_work_buffer.c:
 	.bss        start:0x0001034C end:0x0033FB4C align:4 common
 
-menus/settings_reset.c:
+menus/system/model_state_reset.c:
 	.text       start:0x00019F2C end:0x0001A1B4
 	.rodata     start:0x00000640 end:0x00000690
 
-menus/challenge/challenge_file_select.c:
+menus/system/after_match.c:
 	.text       start:0x0001A1B4 end:0x0001A4C8
 	.rodata     start:0x00000690 end:0x000006E0
 	.data       start:0x00002B78 end:0x00002E40
@@ -115,7 +115,7 @@ menus/challenge/challenge_tables.c:
 	.rodata     start:0x000006E0 end:0x00000730
 	.data       start:0x00002E40 end:0x00004B8C
 
-menus/menu_tables_init.c:
+menus/system/menu_tables_init.c:
 	.text       start:0x0001A4C8 end:0x0001B1BC
 	.rodata     start:0x00000730 end:0x00000788
 
@@ -196,7 +196,7 @@ menus/text_50898.c:
 	.data       start:0x0001F4D8 end:0x0001F8F0
 	.bss        start:0x00009E08 end:0x00009E10
 
-menus/text_53408.c:
+menus/system/menu_tables.c:
 	.text       start:0x00053408 end:0x000549B4
 	.bss        start:0x00009E10 end:0x0000A168
 	.bss        start:0x0033FB4C end:0x0033FBF0 align:4 common
@@ -307,7 +307,7 @@ menus/challenge/challenge_map_objects.c:
 menus/text_92394.c:
 	.text       start:0x00092394 end:0x000927C8
 
-menus/menu_camera.c:
+menus/system/menu_camera.c:
 	.text       start:0x000927C8 end:0x00094854
 	.rodata     start:0x000010C0 end:0x000011C0
 

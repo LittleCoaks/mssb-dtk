@@ -16,7 +16,7 @@
 #include "Dolphin/GX/GXPixel.h"
 #include "menus/text_33E70.h"
 #include "menus/text_35EC0.h"
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 #include "main/ui/scene_transition.h"
 #include "menus/challenge/challenge_tables.h"
 

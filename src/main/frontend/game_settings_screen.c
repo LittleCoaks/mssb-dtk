@@ -1,7 +1,7 @@
 #include "main/frontend/game_settings_screen.h"
 #include "main/frontend/game_settings_related.h"
 #include "main/system/scene_task_list.h"
-#include "menus/yd_step.h"
+#include "menus/system/yd_step.h"
 
 extern menuControlStruct* menuControlVariables;
 

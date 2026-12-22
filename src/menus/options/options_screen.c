@@ -1,9 +1,9 @@
 #include "menus/options/options_screen.h"
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_options_screen
 #include "header_rep_data.h"
-#include "menus/debug_menu_text.h"
+#include "menus/system/debug_menu_text.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
 #include "musyx/musyx.h"

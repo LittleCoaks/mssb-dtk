@@ -1,12 +1,12 @@
 #include "menus/captain_select/captain_model_load.h"
 #include "main/challenge/unlocks.h"
 #include "menus/captain_select/captain_select.h"
-#include "menus/yd_step.h"
+#include "menus/system/yd_step.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_captainModelLoad
 #include "header_rep_data.h"
-#include "menus/debug_menu_text.h"
+#include "menus/system/debug_menu_text.h"
 #include "static/UnknownHomes_Static.h"
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "main/system/scene_task_list.h"

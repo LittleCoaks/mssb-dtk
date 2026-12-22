@@ -6,7 +6,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "menus/challenge/challenge_screen.h"
 #include "menus/options/options_ui.h"
-#include "menus/menu_camera.h"
+#include "menus/system/menu_camera.h"
 #include "menus/challenge/challenge_map_objects.h"
 #include "menus/text_92394.h"
 #include "menus/text_44F14.h"

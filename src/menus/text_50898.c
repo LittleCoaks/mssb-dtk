@@ -15,9 +15,9 @@
 #include "main/sound/File_0x80062a50.h"
 #include "main/system/memory_stack.h"
 #include "main/team_management/orderchange.h"
-#include "menus/debug_menu_text.h"
+#include "menus/system/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
 
 DebugMenuText lbl_2_data_1F4D8 = {

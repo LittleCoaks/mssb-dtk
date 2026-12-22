@@ -9,7 +9,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/pad.h"
-#include "menus/yd_step.h"
+#include "menus/system/yd_step.h"
 #include "game/challenge/challenge_state.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "musyx/musyx.h"
@@ -30,7 +30,7 @@
 #include "main/sound/File_0x800628d4.h"
 #include "main/frontend/File_0x80050138.h"
 #include "main/system/memory_stack.h"
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
 #include "menus/challenge/challenge_tables.h"
 

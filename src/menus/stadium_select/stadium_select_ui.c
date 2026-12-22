@@ -1,8 +1,8 @@
 #include "menus/stadium_select/stadium_select_ui.h"
 #include "main/challenge/unlocks.h"
 
-#include "menus/menu_boot.h"
-#include "menus/yd_step.h"
+#include "menus/system/menu_boot.h"
+#include "menus/system/yd_step.h"
 #include "main/text/text.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/system/scene_task_list.h"
@@ -12,7 +12,7 @@
 #include "main/frontend/cursor_lock.h"
 #include "main/ui/File_0x800363d8.h"
 #include "menus/css_work.h"
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 #include "main/file/assets.h"
 #include "main/frontend/menu_header.h"
 

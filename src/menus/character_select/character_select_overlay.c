@@ -13,7 +13,7 @@
 #include "main/frontend/process_code_update.h"
 #include "main/frontend/cursor_lock.h"
 #include "main/ui/File_0x80034cec.h"
-#include "menus/debug_menu_text.h"
+#include "menus/system/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
 #include "main/file/assets.h"
 #include "main/frontend/menu_header.h"

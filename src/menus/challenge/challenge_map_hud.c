@@ -1,6 +1,6 @@
 #include "menus/challenge/challenge_map_hud.h"
 #include "main/challenge/unlocks.h"
-#include "menus/debug_menu_text.h"
+#include "menus/system/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
 #include "menus/rep_0DE0.h"
 #include "main/system/scene_task_list.h"

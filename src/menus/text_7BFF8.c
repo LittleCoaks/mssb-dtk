@@ -5,12 +5,12 @@
 #include "main/team_management/orderchange.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/text/text.h"
-#include "menus/yd_step.h"
+#include "menus/system/yd_step.h"
 #include "game/challenge/challenge_state.h"
 #include "main/ui/File_0x800363d8.h"
 #include "menus/css_work.h"
 #include "menus/text_744C8.h"
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 
 extern GameSetUpStep gameSetUpStep;
 extern CssWork cssWork;

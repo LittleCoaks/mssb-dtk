@@ -1,7 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0AB0
 #include "menus/records_screen.h"
-#include "menus/menu_work_buffer.h"
+#include "menus/system/menu_work_buffer.h"
 #include "main/text/text.h"
 #include "menus/records_work.h"
 #include "menus/records_flags.h"
@@ -16,13 +16,13 @@
 #include "menus/character_select/character_select_overlay.h"
 #include "menus/text_579B4.h"
 #include "header_rep_data.h"
-#include "menus/yd_step.h"
+#include "menus/system/yd_step.h"
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/vec.h"
 #include "Dolphin/mtx.h"
 #include <string.h>
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 #include "main/ui/scene_transition.h"
 #include "main/frontend/menu_header.h"
 #include "menus/challenge/challenge_tables.h"

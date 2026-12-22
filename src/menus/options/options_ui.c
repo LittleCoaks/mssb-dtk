@@ -8,7 +8,7 @@
 #include "main/team_management/orderchange.h"
 #include "main/text/text.h"
 #include "main/frontend/game_set_up_step.h"
-#include "menus/debug_menu_text.h"
+#include "menus/system/debug_menu_text.h"
 #include "main/frontend/menu_header.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_options_ui
 #include "header_rep_data.h"

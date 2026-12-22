@@ -8,7 +8,7 @@
 #include "main/challenge/challenge_progress.h"
 #include "menus/text_44F14.h"
 #include "menus/character_select/character_select_overlay.h"
-#include "menus/menu_work.h"
+#include "menus/system/menu_work.h"
 #include "main/frontend/menu_header.h"
 #include "menus/challenge/challenge_tables.h"
 

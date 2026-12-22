@@ -1,6 +1,6 @@
 #include "game/match_setup/match_loading.h"
 #include "main/system/rel_loader.h"
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 
 #include "Dolphin/OS/OSCache.h"
 #include "Dolphin/OS/OSModule.h"

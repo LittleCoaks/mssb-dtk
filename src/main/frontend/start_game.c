@@ -10,7 +10,7 @@
 #include "main/team_management/orderchange.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/os.h"
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 #include "main/frontend/menu_header.h"
 
 typedef struct MenuLabel {

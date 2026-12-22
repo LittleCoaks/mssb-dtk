@@ -8,7 +8,7 @@
 #include "musyx/musyx.h"
 #include "menus/text_37F04.h"
 #include "menus/rep_08E8.h"
-#include "menus/menu_work.h"
+#include "menus/system/menu_work.h"
 #include "menus/text_50898.h"
 #include "menus/challenge/challenge_tables.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_message

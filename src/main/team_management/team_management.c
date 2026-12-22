@@ -5,7 +5,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "game/challenge/challenge_state.h"
 #include "game/UnknownHomes_Game.h"
-#include "menus/yd_step.h"
+#include "menus/system/yd_step.h"
 #include "main/frontend/mb_subfunc.h"
 #include "main/frontend/set_menu_number.h"
 #include "main/frontend/process_code_update.h"
@@ -16,7 +16,7 @@
 #include "Dolphin/pad.h"
 #include "Dolphin/stl.h"
 #include "musyx/musyx.h"
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 #include "main/mcard/mcard_message_box.h"
 
 extern struct {

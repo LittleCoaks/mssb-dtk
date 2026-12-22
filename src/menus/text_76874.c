@@ -11,10 +11,10 @@
 #include "game/UnknownHomes_Game.h"
 #include "game/challenge/challenge_state.h"
 #include "main/frontend/mb_subfunc.h"
-#include "menus/menu_boot.h"
+#include "menus/system/menu_boot.h"
 #include "musyx/musyx.h"
 #include "menus/css_work.h"
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 
 extern GameSetUpStep gameSetUpStep;
 extern CssWork cssWork;

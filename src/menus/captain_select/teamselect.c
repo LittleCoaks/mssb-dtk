@@ -1,7 +1,7 @@
 #define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "menus/captain_select/teamselect.h"
 #include "main/challenge/unlocks.h"
-#include "menus/yd_step.h"
+#include "menus/system/yd_step.h"
 #include "game/challenge/challenge_state.h"
 #include "main/frontend/mb_subfunc.h"
 #include "Dolphin/os.h"
@@ -13,10 +13,10 @@
 #include "main/sound/File_0x80062a50.h"
 #include "main/frontend/process_code.h"
 #include "main/frontend/File_0x8004cc18.h"
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_teamselect
 #include "header_rep_data.h"
-#include "menus/debug_menu_text.h"
+#include "menus/system/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/system/memory_stack.h"

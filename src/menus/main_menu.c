@@ -1,10 +1,10 @@
 #include "menus/main_menu.h"
 #include "main/challenge/unlocks.h"
-#include "menus/debug_menu_text.h"
+#include "menus/system/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
 #include "game/challenge/star_mission_data.h"
 #include "static/UnknownHomes_Static.h"
-#include "menus/menu_screen.h"
+#include "menus/system/menu_screen.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "musyx/musyx.h"
