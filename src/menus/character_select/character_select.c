@@ -114,6 +114,12 @@ enum {
     CSS_RANDOM_FILL_BY_CLASS,
 };
 
+// cssWork.challengeMusicStep in css_loadScreen
+enum {
+    CSS_CHALLENGE_MUSIC_STEP_LOAD,
+    CSS_CHALLENGE_MUSIC_STEP_WAIT_LOAD,
+};
+
 // cssStartMatchConfirmStep[0]
 enum {
     CSS_START_CONFIRM_OPEN,
@@ -2620,19 +2626,19 @@ void cssResetRosterStruct(void) {
 void css_loadScreen(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_MatchInfo._06[0xB] == 0) {
         if (cssWork.challengeMusicRestarted == FALSE) {
-            if (cssWork.challengeMusicStep == 0) {
+            if (cssWork.challengeMusicStep == CSS_CHALLENGE_MUSIC_STEP_LOAD) {
                 startAudioFileLoaderTask(0x25, pushMenuSoundGroup);
-                cssWork.challengeMusicStep = 1;
+                cssWork.challengeMusicStep = CSS_CHALLENGE_MUSIC_STEP_WAIT_LOAD;
                 return;
             }
-            if (cssWork.challengeMusicStep == 1) {
+            if (cssWork.challengeMusicStep == CSS_CHALLENGE_MUSIC_STEP_WAIT_LOAD) {
                 if (currentDrawingItem->state == 0) {
                     return;
                 }
                 currentDrawingItem->state = 0;
                 resetMenuMusic();
                 insertSceneTask(startMenuMusic, 0x1000);
-                cssWork.challengeMusicStep = 0;
+                cssWork.challengeMusicStep = CSS_CHALLENGE_MUSIC_STEP_LOAD;
             }
         }
         cssWork.challengeMusicRestarted = TRUE;

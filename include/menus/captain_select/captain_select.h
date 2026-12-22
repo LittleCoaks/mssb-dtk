@@ -6,6 +6,12 @@
 
 void captainSelect_debugMoveCamera(controllerInputStruct *input);
 void checkForNewPlayer(void);
+// state argument of captainSelect_setModelAnim
+enum {
+    CAP_MODEL_ANIM_SELECT,   // captain chosen (A): plays the select animation, then the selected pose
+    CAP_MODEL_ANIM_DESELECT, // captain not chosen, or cancelled (B): plays the idle pose
+};
+
 void captainSelect_setModelAnim(u8 port, int state);
 void captainSelect_handleCursor(u8 port, controllerInputStruct *input);
 void captainSelect_randomizeCaptainForSlot(int slot);

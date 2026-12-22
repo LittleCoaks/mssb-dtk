@@ -509,7 +509,7 @@ void captainSelect_APress(u8 port) {
         capSelectState.captainLocked[0] = TRUE;
         capSelectState.playCaptainVoice[0] = TRUE;
         challengeCaptainGrid_setSlotTeam(Static_Stats_Tables.playerNumberByPort[0], Static_Stats_Tables.captainSelectedID[0], TRUE);
-        captainSelect_setModelAnim(0, 0);
+        captainSelect_setModelAnim(0, CAP_MODEL_ANIM_SELECT);
         menuControlVariables->currentState = CAPTAIN_SELECT_STATE_CAPTAINS_LOCKED;
         return;
     }
@@ -522,7 +522,7 @@ void captainSelect_APress(u8 port) {
         return;
     }
 
-    captainSelect_setModelAnim(port, 0);
+    captainSelect_setModelAnim(port, CAP_MODEL_ANIM_SELECT);
     if (capSelectState.captainLocked[port] != 0) {
         return;
     }
@@ -617,7 +617,7 @@ void captainSelect_BPress(u8 port) {
             Static_Stats_Tables.captainSelectedID[0] = CHAR_ID_NONE;
             Static_Stats_Tables.captainSelectedID[1] = CHAR_ID_NONE;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_CANCEL);
-            captainSelect_setModelAnim(port ^ 1, 1);
+            captainSelect_setModelAnim(port ^ 1, CAP_MODEL_ANIM_DESELECT);
         } else {
             Static_Stats_Tables.portsActiveInMatch[Static_Stats_Tables.playerNumberByPort[1]] = 1;
             if (capSelectState.captainLocked[0] != 0) {
@@ -672,7 +672,7 @@ void captainSelect_BPress(u8 port) {
         menuControlVariables->currentState = CAPTAIN_SELECT_STATE_CANCEL_WAIT;
     }
     if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME) {
-        captainSelect_setModelAnim(port, 1);
+        captainSelect_setModelAnim(port, CAP_MODEL_ANIM_DESELECT);
     }
     cursorSndFx(INPUT_BUTTON_B);
 }
@@ -788,12 +788,12 @@ void captainSelect_handleCursor(u8 port, controllerInputStruct *input) {
 // .text:0x00014BB8 size:0xE8 mapped:0x80653C4C
 void captainSelect_setModelAnim(u8 port, int state) {
     switch (state) {
-    case 0:
+    case CAP_MODEL_ANIM_SELECT:
         AnimateCharacter(port, 0x6A, 0, 1, 1, 0, 0, -1);
         QueueCharacterAnimation(port, 0x6B, 1, 1, 0, 0, -1);
         capSelectState.modelAnimSettled[port] = FALSE;
         break;
-    case 1:
+    case CAP_MODEL_ANIM_DESELECT:
         AnimateCharacter(port, 0x69, 1, 1, 1, 0, 0, -1);
         capSelectState.modelAnimSettled[port] = TRUE;
         break;
