@@ -92,7 +92,7 @@ typedef struct {
     /*0x0113*/ u8 processErrorCode;
     /*0x0114*/ E(u8, FIELDER_ACTION) fielderActionBeingProcessed;
     /*0x0115*/ E(s8, FIELDER_ACTION) fielderActionBeingProcessed_prev;
-    /*0x0116*/ u8 bodyCheckResult;
+    /*0x0116*/ E(u8, BODY_CHECK_RESULT) bodyCheckResult;
     /*0x0117*/ u8 pitcher_inPitchingState;
     /*0x0118*/ u8 catcherNotFocusedOnRunnerScoring;
     /*0x0119*/ u8 setThrowSpeedTypeTo9Ind;
@@ -133,7 +133,7 @@ typedef struct {
     /*0x013c*/ u8 throwInterceptionTriggered;
     /*0x013d*/ u8 smashThrowInd;
     /*0x013e*/ u8 IsChemistryThrow;
-    /*0x013f*/ u8 bodyCheckResultThisPlay;
+    /*0x013f*/ E(u8, BODY_CHECK_RESULT) bodyCheckResultThisPlay;
     /*0x0140*/ u8 laserThrowInFlight;
     /*0x0141*/ u8 lastThrowWasLaser;
     /*0x0142*/ u8 _0142;
@@ -433,7 +433,7 @@ typedef struct _InMemFielder {
     /*0x1E2*/ u8 lockedOutInd;
     /*0x1E3*/ u8 standingStillInd;
     /*0x1E4*/ u8 always0_notStandingStillInd;
-    /*0x1E5*/ u8 stanceCode;
+    /*0x1E5*/ E(u8, STANCE_CODE) stanceCode;
     /*0x1E6*/ u8 terrainUnderfoot;
     /*0x1E7*/ u8 always0_blocksForceOut;
     /*0x1E8*/ u8 unknown_Unused;
@@ -447,13 +447,13 @@ typedef struct _InMemFielder {
     /*0x1F0*/ u8 unused_movedThisFrame;
     /*0x1F1*/ u8 unused_initSomeDugoutBehaviour;
     /*0x1F2*/ u8 unused_noRunnersToFaceInd;
-    /*0x1F3*/ u8 runningVsLookingAngleCode;
+    /*0x1F3*/ E(u8, RUNNING_VS_LOOKING_ANGLE) runningVsLookingAngleCode;
     /*0x1F4*/ u8 _01F4;
     /*0x1F5*/ s8 baseCurrentlyOn;
     /*0x1F6*/ u8 baseOnLastFrame;
     /*0x1F7*/ s8 lastBaseTouched;
     /*0x1F8*/ E(u8, FIELDER_ZONE) outFieldZoneCode;
-    /*0x1F9*/ u8 throwAnimState;
+    /*0x1F9*/ E(u8, THROW_ANIM_STATE) throwAnimState;
     /*0x1FA*/ u8 atDugoutAtEndOfInning;
     /*0x1FB*/ u8 movedByAnimInd;
     /*0x1FC*/ u8 wallActionFacingAngleInd;
@@ -477,7 +477,7 @@ typedef struct _InMemFielder {
     /*0x20E*/ u8 wallReboundApproachStarted;
     /*0x20F*/ u8 onFire;
     /*0x210*/ u8 knockoutStatus;
-    /*0x211*/ u8 bodyCheckResult;
+    /*0x211*/ E(u8, BODY_CHECK_RESULT) bodyCheckResult;
     /*0x212*/ E(u8, BODY_CHECK_STATUS) bodyCheckStatus;
     /*0x213*/ u8 bodyCheckRunnerNumber;
     /*0x214*/ u8 bodyCheckBase;
@@ -733,6 +733,39 @@ typedef enum _BODY_CHECK_STATUS {
     /* 2 */ BODY_CHECK_STATUS_FIELDER_WON,       // the fielder held; the runner is out or stopped
     /* 3 */ BODY_CHECK_STATUS_FIELDER_KNOCKED_BACK, // the runner won; the fielder is knocked back and the ball may come loose
 } BODY_CHECK_STATUS;
+
+// g_FieldingLogic.bodyCheckResult and InMemFielder.bodyCheckResult: outcome of the body check.
+// Set in fielder.c handleBodyCheck2 from the runner's action code. Not the same as BODY_CHECK_STATUS.
+typedef enum _BODY_CHECK_RESULT {
+    /* 0 */ BODY_CHECK_RESULT_NONE,
+    /* 1 */ BODY_CHECK_RESULT_FIELDER_WON, // the runner's check failed (RUNNER_ACTION_BODY_CHECK_FAILED)
+    /* 2 */ BODY_CHECK_RESULT_RUNNER_WON,  // the runner's check landed (RUNNER_ACTION_BODY_CHECK_WON)
+} BODY_CHECK_RESULT;
+
+// InMemFielder.throwAnimState: set from the animation slot's throwState (animation_dispatch.c).
+typedef enum _THROW_ANIM_STATE {
+    /* 0 */ THROW_ANIM_STATE_NONE,
+    /* 1 */ THROW_ANIM_STATE_THROWING,  // a throw animation is playing
+    /* 2 */ THROW_ANIM_STATE_WILD_THROW, // the throw animation for a wild throw (throw type 7)
+} THROW_ANIM_STATE;
+
+// InMemFielder.stanceCode: set each frame by the stance code in fielder.c. Only the values the code names are
+// listed here. 0 and 1 are used in several cases and are left as numbers. 5 to 9 are only tested, never set.
+typedef enum _STANCE_CODE {
+    /* 2 */ STANCE_CODE_READY = 2,         // going to a ball, the ball is in the air, or a live or at-bat state
+    /* 3 */ STANCE_CODE_HOLDING_BALL = 3,  // this fielder has the ball (g_Ball.fielderWBallIndex)
+    /* 4 */ STANCE_CODE_INNING_OVER = 4,   // outs reached OUTS_PER_HALF_INNING
+} STANCE_CODE;
+
+// InMemFielder.runningVsLookingAngleCode: set in setFielderJogVelocity from the angle between the
+// movement direction and the facing direction on the first frame of movement. The sides 2 and 3
+// (about 45 to 135 and 225 to 315 degrees) are left as numbers because their left and right names are not confirmed.
+typedef enum _RUNNING_VS_LOOKING_ANGLE {
+    /* 0 */ RUNNING_VS_LOOKING_FORWARD = 0,               // moving the way the fielder faces (within 45 degrees)
+    /* 1 */ RUNNING_VS_LOOKING_BACKWARD = 1,              // moving the other way (135 to 225 degrees)
+    /* 4 */ RUNNING_VS_LOOKING_START_NOT_BACKWARD = 4,    // started moving from still, not backward (half acceleration)
+    /* 5 */ RUNNING_VS_LOOKING_START_BACKWARD = 5,        // started moving from still, backward (half acceleration)
+} RUNNING_VS_LOOKING_ANGLE;
 
 /* Defined as s16[44] in data_only/gameplay_tables.c; the trailing comments give those values.
  * _0A and _38 are never read. */
