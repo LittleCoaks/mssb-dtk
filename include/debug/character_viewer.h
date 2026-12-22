@@ -237,6 +237,15 @@ typedef struct DbgTreeNode {
     /*0x10*/ struct DbgTreeNode *child;
 } DbgTreeNode;
 
+/* As in main/effects/particle_effects.c. The first record of a shape is its header: color holds
+ * 0x8000 (the points have a z) | the point count, x, y and z hold the range of the coordinates. */
+typedef struct FireworkPoint {
+    /*0x0*/ u16 color; // index into the colours
+    /*0x2*/ u16 x;
+    /*0x4*/ u16 y;
+    /*0x6*/ u16 z;
+} FireworkPoint;
+
 typedef struct DbgFileEnt {
     /*0x0*/ const char *name;
     /*0x4*/ u32 w4;
