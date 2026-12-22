@@ -826,15 +826,15 @@ s32 challengeScript_step(void) {
         case CS_OP_START_PLAYER_WALK_BACK:
             menuWork->isWalkingBack = 1;
             if (menuControlPtr->sceneMode == CHALLENGE_SCENE_BOWSERJR) {
-                mapActor_setState(0, 0xC);
+                mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_WALK_BACK);
                 challengeState->targetNode = challengeState->previousNode;
             } else {
-                mapActor_setResult(0, 1);
+                mapActor_setResult(MAP_ACTOR_PLAYER, 1);
             }
             advanceScript(1);
             continue;
         case CS_OP_WAIT_PLAYER_WALK_BACK:
-            if (mapActor_takeResult(0) == TRUE) {
+            if (mapActor_takeResult(MAP_ACTOR_PLAYER) == TRUE) {
                 advanceScript(1);
             }
             break;
@@ -910,11 +910,11 @@ s32 challengeScript_step(void) {
             waitForScriptChild(item);
             break;
         case CS_OP_START_BOWSERJR_RUN_AWAY:
-            mapActor_setState(1, 0xE);
+            mapActor_setState(MAP_ACTOR_BOWSER_JR, MAP_ACTOR_STATE_RUN_AWAY);
             advanceScript(1);
             continue;
         case CS_OP_WAIT_BOWSERJR_RUN_AWAY:
-            if (mapActor_takeResult(1) == 1) {
+            if (mapActor_takeResult(MAP_ACTOR_BOWSER_JR) == 1) {
                 advanceScript(1);
             }
             break;
@@ -925,11 +925,11 @@ s32 challengeScript_step(void) {
             }
             break;
         case CS_OP_START_PLAYER_WALK:
-            mapActor_setState(0, 2);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_WALK_TO_NODE);
             advanceScript(1);
             continue;
         case CS_OP_WAIT_PLAYER_WALK:
-            if (mapActor_takeResult(0) == TRUE) {
+            if (mapActor_takeResult(MAP_ACTOR_PLAYER) == TRUE) {
                 advanceScript(1);
             }
             break;
@@ -1087,20 +1087,20 @@ s32 challengeScript_step(void) {
             waitForScriptChild(item);
             break;
         case CS_OP_74:
-            mapActor_setState(0, 3);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_STAND);
             advanceScript(1);
             continue;
         case CS_OP_75:
-            mapActor_setState(0, 3);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_STAND);
             advanceScript(1);
             continue;
         case CS_OP_76:
-            mapActor_setState(0, 3);
-            mapActor_setState(challengeState->opponentCaptain, 7);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_STAND);
+            mapActor_setState(challengeState->opponentCaptain, MAP_ACTOR_STATE_PATROL);
             advanceScript(1);
             continue;
         case CS_OP_77:
-            mapActor_setState(0, 3);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_STAND);
             advanceScript(1);
             continue;
         case CS_OP_START_MEET_OPPONENT:
@@ -1310,7 +1310,7 @@ void mapEvent_bowserJrAppear(void) {
     case 0:
         item->timer = 0x3C;
         menuWork->_19782C = 1;
-        mapActor_setState(1, 0xD);
+        mapActor_setState(MAP_ACTOR_BOWSER_JR, MAP_ACTOR_STATE_APPEAR_BY_PLAYER);
         playMenuSound(9);
         item->phase = 1;
         break;

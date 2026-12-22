@@ -18,6 +18,7 @@
 #include "main/frontend/process_code_update.h"
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/css_globals.h"
+#include "menus/system/menu_work_buffer.h"
 #include "main/frontend/game_set_up_step.h"
 #include "main/team_management/roster_copy.h"
 #include "main/frontend/mb_subfunc.h"
@@ -3801,12 +3802,12 @@ void css_updateStartMatchConfirm(void) {
         break;
     case 1:
         switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[lbl_803CBD24[4]].newInput)) {
-        case 0:
+        case MESSAGE_BOX_NO_INPUT:
             break;
-        case 1:
+        case MESSAGE_BOX_CONFIRMED:
             messageBox_close();
             break;
-        case 3:
+        case MESSAGE_BOX_CLOSED_YES:
             loadDemoMatch(0xA, 1, 1);
             lbl_803CBD24[4] = 0;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_LEAVE);
@@ -3817,10 +3818,10 @@ void css_updateStartMatchConfirm(void) {
             captainLoadFlags.leaving = 1;
             menuControlVariables->currentState = 8;
             break;
-        case 2:
+        case MESSAGE_BOX_DECLINED:
             messageBox_close();
             break;
-        case 4:
+        case MESSAGE_BOX_CLOSED_NO:
             cssStartMatchConfirmStep[0] = 0;
             lbl_803CBD24[4] = 0;
             g_TeamManagement.loadMatchRelInd = 0;

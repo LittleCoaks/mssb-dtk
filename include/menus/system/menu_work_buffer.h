@@ -407,6 +407,15 @@ typedef struct MenuWorkBuffer {
     /* 0x1978FB */ E(u8, BOOL) mapHudShown; // group 64
 } MenuWorkBuffer; // size: 0x1978FC
 
+// What messageBox_handleInput returns.
+typedef enum MessageBoxInput {
+    MESSAGE_BOX_NO_INPUT = 0,
+    MESSAGE_BOX_CONFIRMED = 1,   // A on the first choice; the box still has to close
+    MESSAGE_BOX_DECLINED = 2,    // B, or A on the second choice
+    MESSAGE_BOX_CLOSED_YES = 3,
+    MESSAGE_BOX_CLOSED_NO = 4
+} MessageBoxInput;
+
 typedef struct TeamStarTexture {
     u8 _0[4];
     void *texture;

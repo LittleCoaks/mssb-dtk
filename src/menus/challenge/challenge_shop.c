@@ -679,7 +679,7 @@ void challenge_meetMinigameOpponentTask(void) {
             if (challenge->minigameOpponentMet[opponent] == 0) {
                 challenge->minigameOpponentMet[opponent] = 1;
                 item->timer = 0x3C;
-                mapActor_setState(challengeState->opponentCaptain, 0xF);
+                mapActor_setState(challengeState->opponentCaptain, MAP_ACTOR_STATE_GREET_PLAYER);
                 item->phase = 2;
             } else {
                 item->phase = 3;

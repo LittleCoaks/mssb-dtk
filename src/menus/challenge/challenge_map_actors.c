@@ -320,7 +320,7 @@ void mapActor_walkToNode_start(MapActor *actor) {
         if (nearby && IS_HOST(i)) {
             actor->moveMode = MAP_ACTOR_MOVE_STOP;
             actor->result = MAP_ACTOR_RESULT_ARRIVED;
-            actor->currentNode = mapActor_getNearestNode(0);
+            actor->currentNode = mapActor_getNearestNode(MAP_ACTOR_PLAYER);
             setState(idx, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
             return;
         }
@@ -331,7 +331,7 @@ void mapActor_walkToNode_start(MapActor *actor) {
         updateTalkFacing(actor, idx);
         actor->moveMode = MAP_ACTOR_MOVE_STOP;
         actor->result = MAP_ACTOR_RESULT_ARRIVED;
-        actor->currentNode = mapActor_getNearestNode(0);
+        actor->currentNode = mapActor_getNearestNode(MAP_ACTOR_PLAYER);
         setState(idx, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
     }
     if (!(actor->targetDistance <= 0.0f)) {
@@ -346,7 +346,7 @@ void mapActor_walkToNode_start(MapActor *actor) {
     }
     mapActor_setAnim(idx, MAP_ACTOR_ANIM_STAND);
     actor->result = MAP_ACTOR_RESULT_ARRIVED;
-    actor->currentNode = mapActor_getNearestNode(0);
+    actor->currentNode = mapActor_getNearestNode(MAP_ACTOR_PLAYER);
     setState(idx, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
 }
 

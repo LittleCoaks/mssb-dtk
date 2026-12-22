@@ -32,23 +32,23 @@ void challengeMap_warpTask(void) {
             if (item->timer-- != 0) {
                 break;
             }
-            mapActor_setState(0, 0x13);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_JUMP_INTO_WARP);
             item->timer = 50;
             item->phase = 2;
             break;
         case 2:
             if (item->timer == 0xc) {
                 if (challengeState->currentNode == NODE_WARP_A_END) {
-                    mapObject_setState(0x19, 9);
+                    mapObject_setState(MAP_OBJECT_WARP_A, MAP_OBJECT_STATE_WARP_USE);
                 } else {
-                    mapObject_setState(0x1a, 9);
+                    mapObject_setState(MAP_OBJECT_WARP_B, MAP_OBJECT_STATE_WARP_USE);
                 }
             }
             if (item->timer-- == 0) {
                 playMenuSound(0xb);
             }
             if (mapActor_hasLanded(0) == 1) {
-                mapActor_setResult(0, 0);
+                mapActor_setResult(MAP_ACTOR_PLAYER, 0);
                 item->phase = 3;
             }
             break;
@@ -61,25 +61,25 @@ void challengeMap_warpTask(void) {
             if (challengeState->targetNode == NODE_WARP_A) {
                 memcpy(&vec, &challengeMapObjectPlacements[26].pos, sizeof(Vec));
                 PSVECScale(&vec, 0.5f, &vec);
-                mapActor_placeAt(0, &vec);
-                mapObject_setState(0x1a, 9);
+                mapActor_placeAt(MAP_ACTOR_PLAYER, &vec);
+                mapObject_setState(MAP_OBJECT_WARP_B, MAP_OBJECT_STATE_WARP_USE);
             } else {
                 memcpy(&vec, &challengeMapObjectPlacements[25].pos, sizeof(Vec));
                 PSVECScale(&vec, 0.5f, &vec);
-                mapActor_placeAt(0, &vec);
-                mapObject_setState(0x19, 9);
+                mapActor_placeAt(MAP_ACTOR_PLAYER, &vec);
+                mapObject_setState(MAP_OBJECT_WARP_A, MAP_OBJECT_STATE_WARP_USE);
             }
             item->phase = 5;
             break;
         }
         case 5:
-            mapActor_setState(0, 0x14);
+            mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_JUMP_OUT_OF_WARP);
             item->phase = 6;
             break;
         case 6:
             if (mapActor_hasLanded(0) == 1) {
-                mapActor_setResult(0, 0);
-                mapActor_setState(0, 4);
+                mapActor_setResult(MAP_ACTOR_PLAYER, 0);
+                mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
                 if (challengeState->targetNode == NODE_WARP_A) {
                     challengeState->currentNode = NODE_TOY_FIELD;
                     challengeState->targetNode = NODE_TOY_FIELD;

@@ -12,6 +12,7 @@
 #include "menus/challenge/challenge_save_select.h"
 #include "menus/challenge/challenge_tables.h"
 #include "main/mcard/mcard_scene.h"
+#include "game/match_setup/match_loading.h"
 #include "menus/system/menu_work_buffer.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_message
 #include "header_rep_data.h"
@@ -7081,12 +7082,12 @@ void *_OSAllocFromHeap(s32 alignment, s32 size);
 void freeMemoryBlock(void *block);
 
 extern u8 menuActorScale[];
-extern u8 challengeMapTexturesFileDescriptorChallengeScript[];
+extern MatchFileDescriptor challengeMapTexturesFileDescriptorChallengeScript;
 extern u8 challengeCaptainCharIDs[];
-extern u8 menuFontFileDescriptor[];
-extern u8 ChallengeTexFiles[];
-extern u8 stadiumPreviewsFileDescriptor[];
-extern u8 menuBarsFileDescriptor[];
+extern MatchFileDescriptor menuFontFileDescriptor;
+extern MatchFileDescriptor ChallengeTexFiles[7];
+extern MatchFileDescriptor stadiumPreviewsFileDescriptor;
+extern MatchFileDescriptor menuBarsFileDescriptor;
 extern u32 g_MemoryStack[];
 
 void startMemoryCardTask(s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -7936,17 +7937,17 @@ s16 menuMessage_step(void) {
 
 // .text:0x0004EB64 size:0x38 mapped:0x8068DBF8
 BOOL loadChallengeMapTextures(void) {
-    return loadUIContainer(challengeMapTexturesFileDescriptorChallengeScript, 0x8) != 0;
+    return loadUIContainer(&challengeMapTexturesFileDescriptorChallengeScript, 0x8) != 0;
 }
 
 // .text:0x0004EB2C size:0x38 mapped:0x8068DBC0
 BOOL loadMenuBars(void) {
-    return loadUIContainer(menuBarsFileDescriptor, 0x15) != 0;
+    return loadUIContainer(&menuBarsFileDescriptor, 0x15) != 0;
 }
 
 // .text:0x0004EAF4 size:0x38 mapped:0x8068DB88
 BOOL loadStadiumPreviews(void) {
-    return loadUIContainer(stadiumPreviewsFileDescriptor, 0xC) != 0;
+    return loadUIContainer(&stadiumPreviewsFileDescriptor, 0xC) != 0;
 }
 
 // .text:0x0004EABC size:0x38 mapped:0x8068DB50
@@ -7955,37 +7956,40 @@ BOOL loadChallengeTextures(void) {
 }
 
 // .text:0x0004E9A8 size:0x114 mapped:0x8068DA3C
+// ChallengeTexFiles[1 + captain], the captain's artwork. The code reaches the table from menuActorScale, 0x3C4 bytes
+// before it in the same data section; using the table's own name gives other code.
+#define ARTWORK_FILE(captain) (scale + (0x3C4 + sizeof(MatchFileDescriptor) * (1 + (captain))))
 BOOL loadChallengeCaptainFiles(void) {
-    u8 *base = menuActorScale;
+    u8 *scale = menuActorScale;
 
     switch (challengeState->captain) {
         case CHALLENGE_CAPTAIN_MARIO:
-            if (loadUIContainer(base + 0x3D4, 0x18) == 0) {
+            if (loadUIContainer(ARTWORK_FILE(CHALLENGE_CAPTAIN_MARIO), 0x18) == 0) {
                 return FALSE;
             }
             break;
         case CHALLENGE_CAPTAIN_PEACH:
-            if (loadUIContainer(base + 0x3E4, 0x18) == 0) {
+            if (loadUIContainer(ARTWORK_FILE(CHALLENGE_CAPTAIN_PEACH), 0x18) == 0) {
                 return FALSE;
             }
             break;
         case CHALLENGE_CAPTAIN_WARIO:
-            if (loadUIContainer(base + 0x3F4, 0x18) == 0) {
+            if (loadUIContainer(ARTWORK_FILE(CHALLENGE_CAPTAIN_WARIO), 0x18) == 0) {
                 return FALSE;
             }
             break;
         case CHALLENGE_CAPTAIN_DK:
-            if (loadUIContainer(base + 0x404, 0x18) == 0) {
+            if (loadUIContainer(ARTWORK_FILE(CHALLENGE_CAPTAIN_DK), 0x18) == 0) {
                 return FALSE;
             }
             break;
         case CHALLENGE_CAPTAIN_YOSHI:
-            if (loadUIContainer(base + 0x414, 0x18) == 0) {
+            if (loadUIContainer(ARTWORK_FILE(CHALLENGE_CAPTAIN_YOSHI), 0x18) == 0) {
                 return FALSE;
             }
             break;
         case CHALLENGE_CAPTAIN_BOWSER:
-            if (loadUIContainer(base + 0x424, 0x18) == 0) {
+            if (loadUIContainer(ARTWORK_FILE(CHALLENGE_CAPTAIN_BOWSER), 0x18) == 0) {
                 return FALSE;
             }
             break;
@@ -7997,7 +8001,7 @@ BOOL loadChallengeCaptainFiles(void) {
 
 // .text:0x0004E970 size:0x38 mapped:0x8068DA04
 BOOL loadMenuFont(void) {
-    return loadUIContainer(menuFontFileDescriptor, 0x17) != 0;
+    return loadUIContainer(&menuFontFileDescriptor, 0x17) != 0;
 }
 
 // .text:0x0004E94C size:0x24 mapped:0x8068D9E0

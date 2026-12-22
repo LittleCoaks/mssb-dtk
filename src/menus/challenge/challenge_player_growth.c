@@ -106,12 +106,12 @@ void challenge_openSecretMapTask(void) {
         break;
     case 1:
         if (item->timer-- == 0) {
-            mapObject_placeOnMap(0x19);
-            mapObject_setState(0x19, 8);
-            mapObject_placeOnMap(0x1A);
-            mapObject_setState(0x1A, 1);
-            mapObject_placeOnMap(0x1B);
-            mapObject_setState(0x1B, 2);
+            mapObject_placeOnMap(MAP_OBJECT_WARP_A);
+            mapObject_setState(MAP_OBJECT_WARP_A, MAP_OBJECT_STATE_WARP_APPEAR);
+            mapObject_placeOnMap(MAP_OBJECT_WARP_B);
+            mapObject_setState(MAP_OBJECT_WARP_B, MAP_OBJECT_STATE_SHOW);
+            mapObject_placeOnMap(MAP_OBJECT_27);
+            mapObject_setState(MAP_OBJECT_27, MAP_OBJECT_STATE_LOOP_ANIM);
             playMenuSound(0x42);
             item->timer = 180;
             item->phase = 2;
@@ -684,7 +684,7 @@ void challenge_showPostGameGrowthTask(void) {
             cur->timer = 1;
         }
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        mapActor_setState(0, 4);
+        mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_STAND_CHECK_CONTACT);
         cur->phase = 16;
         break;
     case 16:
