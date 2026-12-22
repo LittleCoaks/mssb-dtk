@@ -78,8 +78,8 @@ static f32 previewFacing;
 static inline void addCoins(s32 delta) {
     challengeState->previousCoins = challengeState->coins;
     challengeState->coins += delta;
-    if (challengeState->coins > 999) {
-        challengeState->coins = 999;
+    if (challengeState->coins > CHALLENGE_MAX_COINS) {
+        challengeState->coins = CHALLENGE_MAX_COINS;
     }
     if (challengeState->coins < 0) {
         challengeState->coins = 0;
@@ -311,7 +311,7 @@ void challenge_fillTestMatchStats(void) {
     team = g_d_GameSettings.home_AwaySetting;
     other = team ^ 1;
     g_d_GameSettings.maybeHomeAway[1] = challengeState->mapNodes[challengeState->currentNode].captain;
-    StatsScreenScores.inning = 9;
+    StatsScreenScores.inning = INNINGS_PER_GAME;
 
     StatsScreenScores.scores[0].total = 0;
     StatsScreenScores.scores[0].byInning[0] = 4;
