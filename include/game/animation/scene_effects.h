@@ -56,7 +56,7 @@ void setContactWordSprite(int kind, f32 x, f32 y, f32 z);
 void contactWord_update(void);
 void contactWord_init(void);
 void footprints_init(void);
-void pauseStateOnStadiums(void);
+void spawnStadiumAmbientParticles(void);
 void pauseAnimations(void);
 void sceneFx_clearAnimEventHooks(void);
 void contactWord_loadModels(void);

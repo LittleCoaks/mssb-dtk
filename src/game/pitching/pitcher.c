@@ -643,7 +643,7 @@ void pitchingWindUpFunction(void) {
         g_Pitcher.currentStateFrameCounter = 0;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY &&
             g_Minigame.bOD_KingBombInd == 0) {
-            bODPitchAnimation();
+            bobOmbFuseSpark_startAtPitch();
         }
     }
     g_Ball.ballPosition.x = g_Pitcher.ballCurrentPosition.x;
@@ -705,7 +705,7 @@ void pitch_updateAfterPassingBatter(void) {
          g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER)) {
         g_Pitcher.pitchCalledInd = 1;
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
-            bobOmbDerbyPitching();
+            bobOmbFuseSpark_stopAtPitch();
         }
     } else if (g_Pitcher.pitchCalledInd == 0) {
         pitchCall();
@@ -718,7 +718,7 @@ void pitch_updateAfterPassingBatter(void) {
                 SetGameStatus(0);
             }
         }
-        lastPlayStats();
+        recordPlayStatsForReplay();
     }
 }
 
@@ -805,7 +805,7 @@ void endAtBatNonHit(void) {
             advanceForcedRunners();
         }
         if (g_Stats.replayPending != 0) {
-            transitionToReplay();
+            stopStreamedMusic();
         }
     }
 }
@@ -1619,7 +1619,7 @@ BOOL isPitchXInStrikeZone(f32 x) {
 
 // .text:0x000703EC size:0x294 mapped:0x806AF480
 void pitchCall(void) {
-    if (g_Batter.framesSinceStartOfSwing > 0 && g_Batter.framesSinceStartOfSwing < swingSoundFrame[0][1] && g_Batter.unused_checkSwingInd == 0) {
+    if (g_Batter.framesSinceStartOfSwing > 0 && g_Batter.framesSinceStartOfSwing < swingTimingFrames[0][1] && g_Batter.unused_checkSwingInd == 0) {
         return;
     }
     g_Pitcher.pitchCalledInd = 1;

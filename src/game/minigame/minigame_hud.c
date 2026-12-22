@@ -55,7 +55,7 @@ extern u8 getGrandPrixRank(s16 score);
 
 static inline void toyPlaySound(int sfx) {
     int stadiumID = g_d_GameSettings.StadiumID;
-    SND_VOICEID voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + sfx,
+    SND_VOICEID voice = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + sfx,
                                      g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                          ? toyFieldHazardSoundMix[sfx * 2]
                                          : stadiumHazardSoundMix[stadiumID * 0x1E + sfx * 2],
@@ -67,7 +67,7 @@ static inline void toyPlaySound(int sfx) {
 }
 
 extern u16 minigameHudResultBannerElements[];
-extern s16 barrelCollisionHitboxes[54];
+extern s16 characterHeightsCm[54];
 extern MenuNumber menuNumber;
 extern u16 minigameHudEventBannerElements[];
 extern void clearUITextureOverrides(DrawingSceneStruct* node, int arg);
@@ -2037,7 +2037,7 @@ void minigameHudResultBannerUpdate(void) {
                 if (g_Minigame.playerSlots.rank[i] == 1) {
                     getAnimRelatedCoordinates(g_Minigame.playerSlots.characterIndex[i], 9, &pos);
                     id = g_Minigame.playerSlots.charID[i];
-                    pos.y = (f32)((0.01f * -(f32)barrelCollisionHitboxes[id]) * charSizeMultipliers[id][0]) - 0.5f;
+                    pos.y = (f32)((0.01f * -(f32)characterHeightsCm[id]) * charSizeMultipliers[id][0]) - 0.5f;
                     projectWorldToScreen(&x, &y, 0, pos.x, pos.y, pos.z);
                     x = hudPlayerPositions[g_Minigame.miniGameNumberOfParticipants - 1][i];
                     HUD_RECORD(scene, count)->flags |= UI_FLAG_VISIBLE;

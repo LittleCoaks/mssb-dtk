@@ -23,7 +23,7 @@
 #include "game/math/saturating_increment.h"
 
 extern f32 overrunBaseDistance;
-extern u8 bodyCheckProbabiliities[][5];
+extern u8 bodyCheckProbabilities[][5];
 extern s16 runnerAIDropGradeAdjust[];
 extern s16 chemThresholds[4];
 extern s16 runnerAIThrowFramesAdjust[];
@@ -3874,7 +3874,7 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
               g_Ball.framesUntilThrowReachesDest < 15))) {
             int fielderIdx = g_FieldingLogic.fielderAssignedLocationIndex[runner->baseRunningTowards];
             u8 weight = runner->weight;
-            u8 probability = bodyCheckProbabiliities[weight][getFielder(fielderIdx)->Weight];
+            u8 probability = bodyCheckProbabilities[weight][getFielder(fielderIdx)->Weight];
 
             g_Fielders[fielderIdx].bodyCheckResult = 1;
             g_Fielders[fielderIdx].bodyCheckBase = runner->baseRunningTowards;

@@ -37,7 +37,7 @@ static inline void fillRosterCharIDs(s16* ids) {
 }
 
 // .text:0x001663AC size:0x9C mapped:0x807A5440
-void practice_postGraphicsUpdate(void) {
+void practice_updatePropModels(void) {
     if (g_GameLogic.secondaryGameMode == 0xA || g_GameLogic.secondaryGameMode == 0x12) {
         if (hugeAnimStruct.actorCount != 0) {
             BallModel* entry;

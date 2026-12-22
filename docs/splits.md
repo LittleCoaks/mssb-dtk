@@ -212,7 +212,7 @@ between link-order neighbours can move; each moved function was already
 | `determineIfReplayShouldPlay`, `fn_3_7C190`, `checkReplaySkipButton` (`0x7BC20`) + `.data 0x8110` jump table | `stat_tracking` -> `replay_inputs` | replay trigger; the jump table is its switch |
 | `fn_3_910F4`, `fn_3_911A8` (`0x910F4`) | `sound_bank_loading` (then `character_loading`) -> `outs_indicator` | outs-lamp update, installed as the per-frame func by `fn_3_912B4` |
 | `matchHudDrawingControl` (`0x9C578`) | `run_scoring` -> `hud_gauges` | only registers `hud_gauges`' own draw functions |
-| `parkPlant_setupShadowTev`, `parkPlant_drawShadows` (`0xE1C60`) | `minigame_fielder_anim` -> `sta_c3` | only data is `sta_c3`'s `parkPlantData` |
+| `parkPlant_setupShadowTev`, `parkPlant_drawShadows` (`0xE1C60`) | `minigame_fielder_anim` -> `sta_c3` | only data is `sta_c3`'s `plantPlacements` |
 | `camScript_loadMotionFile`, `camScript_allocMotionBuffers` (`0x106DFC`) | `minigame_framework` -> `camera_script` | camera-script heap and its data file (`cameraDataFileDescriptor`) |
 
 Considered and **rejected** because the data says otherwise: the charge-glow

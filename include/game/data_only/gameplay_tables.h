@@ -18,7 +18,7 @@ typedef struct _ChemistryMults {
     /*0x14*/ f32 chemBattingMult[3]; // charge hit power, the same way
 } ChemistryMults;
 
-extern ChemistryMults chemBobbleMults;
+extern ChemistryMults chemistryMultipliers;
 
 // Batting. [class of contact] is a HIT_CONTACT_TYPE and [swing] a BAT_CONTACT_TYPE.
 extern f32 batPositionOffsets[3];                  // [2]: how far the bat is from boxPosition.x; the others are never read
@@ -47,14 +47,14 @@ extern HitFloats g_hitFloats;
 extern HitShorts g_hitShorts;
 extern u8 buntPower[5][2];
 extern VecXYZ s_ballCurveData[2];
-extern u8 swingSoundFrame[2][4];
+extern u8 swingTimingFrames[2][4];
 extern s16 CaptainStarSwingBattingVerticalAngleRanges[12][5][2];
 extern s16 NonCaptainStarSwingBattingVerticalAngleRanges[3][5][2];
 extern s16 HitVertTrajRanges[2][5][5][2];
 extern s16 bB_launchAngles[2][3];
 extern s16 hitTrajOverrideVertAngleRanges[2][2];
 extern trajZones bODTrajProbabilities[5];
-extern trajZones ToyFieldBattingVerticalAngleRanges[3][2][2][5];
+extern trajZones ToyFieldBattingVerticalAngleRangeProbabilities[3][2][2][5];
 extern trajZones BattingVerticalAngleRangeProbabilities[3][2][2][5];
 extern trajOptions_s hitTrajOptions[];
 extern s16 toyFieldHitVertTraj[2][5][5][2];

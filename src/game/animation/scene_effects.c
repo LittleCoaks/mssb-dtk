@@ -1710,7 +1710,7 @@ void pauseAnimations(void) {
 }
 
 // .text:0x000BF158 size:0x54 mapped:0x806FE1EC
-void pauseStateOnStadiums(void) {
+void spawnStadiumAmbientParticles(void) {
     if (g_d_GameSettings.StadiumID == STADIUM_ID_BOWSERS_CASTLE) {
         castleFlame_spawnAll();
     } else if (g_d_GameSettings.StadiumID == STADIUM_ID_WARIO_PALACE) {

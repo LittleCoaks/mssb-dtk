@@ -233,7 +233,7 @@ void initializeGame(void) {
     initializeInningTrackers();
     initializeReplayVariables();
     initializeSounds();
-    initializeAnimations();
+    initVsSituations();
     initializeSoundEmitters();
     resetMenuMusic();
 }
@@ -564,9 +564,9 @@ void newPitch(void) {
     }
     setRunnerOnBaseIndicators();
     setDefaultPlayTrackingVariables1();
-    resetPlayAnimFlags();
+    resetPlayHudFlags();
     resetBatterReaction();
-    newAtBatPlaySound();
+    stopCrowdReactionSounds();
     if (sound_crowd_EffectsStruct.musicFadeState != 0) {
         sound_crowd_EffectsStruct.musicFadeState = 2;
         sound_crowd_EffectsStruct.musicFadeFrames = 0x78;
@@ -620,7 +620,7 @@ void endBatterTransition(void) {
     if (g_Stats.replayInd != 0) {
         return;
     }
-    lastPlayStats();
+    recordPlayStatsForReplay();
     postPlayTrackStats();
     g_GameLogic.playOverInd = 0;
     if (g_GameLogic.freeFieldingPracticeInd != 0) {
@@ -651,7 +651,7 @@ void endBatterTransition(void) {
         g_Stats.replayPending = 2;
     }
     pauseAnimations();
-    pauseStateOnStadiums();
+    spawnStadiumAmbientParticles();
 }
 
 // .text:0x0005EDD8 size:0x80 mapped:0x8069DE6C
@@ -795,19 +795,19 @@ void checkIfPlayOver(void) {
     }
     if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN && g_Ball.matchFramesAndBallAngle.ballOverWallFrames == 0xB4 &&
         g_Stats.replayInd == 0) {
-        lastPlayStats();
+        recordPlayStatsForReplay();
     }
     if (!g_d_GameSettings.exhibitionMatchInd && scoutState.scoutMissionID != SCOUT_MISSION_NONE && g_Stats.replayInd == 0 &&
         g_GameLogic.playOver != 0 && g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN) {
         scoutState.scoutCountdown--;
         if (g_FieldingLogic.playOverCounter >= endFrame || scoutState.scoutCountdown <= 5) {
-            lastPlayStats();
+            recordPlayStatsForReplay();
         }
         if (scoutState.scoutCountdown == 5 && g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN) {
             g_GameLogic.walkOffWinInd = 1;
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             if (scoutState.scoutResult != SCOUT_RESULT_PENDING) {
-                playOverSounds(6);
+                fadeOutMusicOverFrames(6);
             }
         }
         if (scoutState.scoutCountdown <= 0) {
@@ -819,7 +819,7 @@ void checkIfPlayOver(void) {
         }
     } else if (g_FieldingLogic.playOverCounter >= endFrame) {
         if (g_Stats.replayInd == 0) {
-            lastPlayStats();
+            recordPlayStatsForReplay();
         }
         endPlayAndPickNextStatus();
     } else if (g_FieldingLogic.playOverCounter == endFrame - 6) {
@@ -968,13 +968,13 @@ void endPlayAndPickNextStatus(void) {
     }
     pauseAnimations();
     setAnimEffectsEnabled(0);
-    pauseStateOnStadiums();
+    spawnStadiumAmbientParticles();
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_NONE && g_Stats.replayPending == 1 && didTransition != 0) {
         if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN && g_Stats.replayInd == 0) {
             SetGameStatus(GAME_STATUS_HOMERUN_LAP);
         } else {
             g_Stats.replayPending = 2;
-            transitionToReplay();
+            stopStreamedMusic();
         }
         setAnimEffectsEnabled(1);
     }
@@ -1142,7 +1142,7 @@ void inningChange(void) {
         }
     } else if (g_GameLogic.gameStatusStep == 9) {
         pauseAnimations();
-        pauseStateOnStadiums();
+        spawnStadiumAmbientParticles();
         hugeAnimStruct._3087 = 1;
         camScript_stop();
         camScript_releaseFov();
@@ -1337,7 +1337,7 @@ void endOfMatch(void) {
         } else {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
-        playOverSounds(-1);
+        fadeOutMusicOverFrames(-1);
         g_GameLogic.gameStatusStep = 3;
         break;
     case 3:
@@ -1350,16 +1350,16 @@ void endOfMatch(void) {
     case 4:
         if (g_GameLogic.playOverFadeOutStarted >= 0) {
             SetGameStatus(GAME_STATUS_MVP_END_GAME);
-            transitionToReplay();
+            stopStreamedMusic();
         } else if (!g_d_GameSettings.exhibitionMatchInd && g_d_GameSettings.bJMatchInd == 1) {
             g_GameLogic.gameStatusStep = 5;
         } else {
             SetGameStatus(GAME_STATUS_MVP_END_GAME);
-            transitionToReplay();
+            stopStreamedMusic();
         }
         break;
     case 5:
-        transitionToReplay();
+        stopStreamedMusic();
         g_GameLogic.gameStatusStep = 6;
         break;
     case 6:

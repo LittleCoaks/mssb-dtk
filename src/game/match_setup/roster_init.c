@@ -13,9 +13,9 @@ extern u8 batterRunDelayFrames;
 extern s16 defaultPitcherStats[6];
 extern s8 lineUpInfoStruct[2][9][4];
 extern f32 shopItemStatBoosts[12];
-extern f32 ModifiedSpeedArray[2][22];
+extern f32 fielderJoggingSpeeds[2][22];
 extern const s16 FielderHitboxConsts[55][8];
-extern s16 barrelCollisionHitboxes[54];
+extern s16 characterHeightsCm[54];
 
 static inline u32 getFieldingAbilities(int rosterLoc) {
     int team = g_GameLogic.teamFielding;
@@ -318,12 +318,12 @@ void setFielderValues(int rosterID, int fielderIndex) {
     upper = lower + 10;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         fielder->joggingSpeed = LinearInterpolateToNewRange(fielder->speed, lower, upper,
-                                                            ModifiedSpeedArray[1][lower / 10],
-                                                            ModifiedSpeedArray[1][upper / 10]);
+                                                            fielderJoggingSpeeds[1][lower / 10],
+                                                            fielderJoggingSpeeds[1][upper / 10]);
     } else {
         fielder->joggingSpeed = LinearInterpolateToNewRange(fielder->speed, lower, upper,
-                                                            ModifiedSpeedArray[0][lower / 10],
-                                                            ModifiedSpeedArray[0][upper / 10]);
+                                                            fielderJoggingSpeeds[0][lower / 10],
+                                                            fielderJoggingSpeeds[0][upper / 10]);
     }
     fielder->runningAccelerationFactor = fielder->joggingSpeed / fielder->maxAccLength_ConstF;
 
@@ -376,8 +376,8 @@ void setFielderValues(int rosterID, int fielderIndex) {
         fielder->hitbox[8] = 0.01f * FielderHitboxConsts[54][5];
     }
 
-    fielder->hitbox_barrelCollisions =
-        0.01f * barrelCollisionHitboxes[charID] * charSizeMultipliers[charID][0];
+    fielder->height =
+        0.01f * characterHeightsCm[charID] * charSizeMultipliers[charID][0];
 }
 
 // .text:0x0006E1D4 size:0x78 mapped:0x806AD268

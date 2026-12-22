@@ -162,7 +162,7 @@ static inline SND_VOICEID playStadiumHazardSound(s32 sound) {
     } else {
         level = stadiumHazardSoundMix[stadium * 0x1E + sound * 2];
     }
-    voice = sndFXStartEx(stadiumHazardSoundIDs[stadium] + sound, level, 63, 0);
+    voice = sndFXStartEx(stadiumHazardSoundIDBases[stadium] + sound, level, 63, 0);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         level = toyFieldHazardSoundMix[sound * 2 + 1];
     } else {

@@ -25,7 +25,7 @@ extern void AnimateCharacter(int charId, int animId, int a2, int a3, int a4, s16
 extern void QueueCharacterAnimation(int charId, int animId, int a2, int a3, int a4, u8 a5, int a6);
 
 // .text:0x000250FC size:0xE8
-void initializeAnimations(void) {
+void initVsSituations(void) {
     s32 i;
 
     for (g_pCutsceneState->activeInd = (i = 0); i < VS_SITUATION_COUNT; i++) {

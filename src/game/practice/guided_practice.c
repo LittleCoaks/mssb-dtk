@@ -654,7 +654,7 @@ void practice_updateCompletionMenu(void) {
             g_Practice.framesInCurrTransitionState = 0;
             g_Practice.practiceState = PRACTICE_STATE_0;
             releaseRunnerObjects();
-            transitionToReplay();
+            stopStreamedMusic();
         }
         break;
     case 12: {
@@ -851,7 +851,7 @@ void practice_updatePauseMenu(void) {
         g_Practice.practiceState = PRACTICE_STATE_0;
         releaseRunnerObjects();
         stopAllEffects();
-        transitionToReplay();
+        stopStreamedMusic();
         break;
     }
     case 8:

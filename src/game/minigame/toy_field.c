@@ -57,7 +57,7 @@ extern void QueueTextToDisplay(int code, int arg1);
 extern int updateToyFieldCharacterLoad(void);
 extern void loadToyFieldCharacterFiles(void);
 extern int loadAllMinigameAnimBanks(void);
-extern u8 us80893314[8];
+extern u8 g_PlayAnimState[8];
 
 u8 minigamePauseMenuActions[20] = {
     0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x00, 0x02,
@@ -273,7 +273,7 @@ s16 minigameTuningConstants[10] = {
 static inline void toyFieldPlayHazardSound(int idOffset, int fxOffset) {
     int stadium = g_d_GameSettings.StadiumID;
     SND_VOICEID voice = sndFXStartEx(
-        stadiumHazardSoundIDs[stadium] + idOffset,
+        stadiumHazardSoundIDBases[stadium] + idOffset,
         g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? toyFieldHazardSoundMix[fxOffset]
                                                                  : stadiumHazardSoundMix[stadium * 0x1E + fxOffset],
         0x3F, 0);
@@ -718,7 +718,7 @@ void toyFieldTransitionPrepareNextPlay(void) {
         toyField_placeFielders();
         betweenABSetPitcherBatter();
         minigame_applySelectedHandedness(0);
-        us80893314[1] = 1;
+        g_PlayAnimState[1] = 1;
         g_GameLogic.playersResetPending = TRUE;
         g_GameLogic.playersJustReset = TRUE;
         g_BallsStrikesOuts.strikes = 0;
@@ -729,7 +729,7 @@ void toyFieldTransitionPrepareNextPlay(void) {
     case 1:
         if (g_Minigame.toyField_newBatterInd != 0) {
             if (loadBatterActor() != 0) {
-                us80893314[1] = 1;
+                g_PlayAnimState[1] = 1;
                 g_GameLogic.gameStatusStep++;
             }
         } else {
@@ -843,7 +843,7 @@ void toyFieldAssignTurnRoles(void) {
 void toyField_prepareNextPitch(void) {
     s32 i;
     toyField_resetPlayStructs();
-    resetPlayAnimFlags();
+    resetPlayHudFlags();
     VEC_COPY(&g_Runners[0].positionStored, &g_Runners[0].position);
     g_Runners[0].unused_batterRunnerInd = 1;
     g_Runners[0].battingHand = g_Batter.batterHand;
@@ -1041,7 +1041,7 @@ void toyField_resetPlayStructs(void) {
     setDefaultAIValues();
     pauseAnimations();
     setAnimEffectsEnabled(TRUE);
-    pauseStateOnStadiums();
+    spawnStadiumAmbientParticles();
     g_FieldingLogic.playOverCounter = 0;
     g_GameLogic.homeRunWordAnimationCompletedInd = 0;
     g_SimulationControl.holdInd = 0;

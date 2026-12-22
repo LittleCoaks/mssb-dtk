@@ -379,7 +379,7 @@ static inline BOOL toyFieldRecordDone(UIRecord* rec) {
 
 static inline SND_VOICEID toyFieldPlayHazardSound(int idOffset, int fxOffset) {
     int stadium = g_d_GameSettings.StadiumID;
-    SND_VOICEID voice = sndFXStartEx(stadiumHazardSoundIDs[stadium] + idOffset,
+    SND_VOICEID voice = sndFXStartEx(stadiumHazardSoundIDBases[stadium] + idOffset,
                                      g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
                                          ? toyFieldHazardSoundMix[fxOffset]
                                          : stadiumHazardSoundMix[stadium * 0x1E + fxOffset],

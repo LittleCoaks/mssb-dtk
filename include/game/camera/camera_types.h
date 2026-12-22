@@ -204,7 +204,7 @@ typedef struct CamScript {
 // g_Camera. The match camera is in the first part, the script interpreters for the two screen halves follow, and the
 // view they all produce is at the end (eye, target, zoom).
 typedef struct {
-    /* 0x0000 */ s16 viewIdx; // row of cameraData_homePlateViews
+    /* 0x0000 */ s16 viewIdx; // row of cameraFixedViews
     // Move through up to three fixed views (camera_updateViewPath).
     /* 0x0002 */ u16 viewPathIdx;
     /* 0x0004 */ s16 pathViews[3];

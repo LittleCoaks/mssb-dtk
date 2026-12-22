@@ -736,7 +736,7 @@ void thwomp_slamControl(CastleObj* thwomp) {
             thwomp->thwomp.framesOnGround = 0;
             startScreenShake = TRUE;
             setCameraShakeCallback(thwomp_screenShake);
-            initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 5, &soundPos,
+            initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 5, &soundPos,
                                            NULL, 9);
         }
         if (4.0f * thwomp->thwomp.fallSpeed + thwomp->pos.y >= -5.0) {
@@ -2091,7 +2091,7 @@ void castleLightning_strike(void) {
         castleLightning = (CastleLightning*)insertSceneTask(castleLightning_queueDraw, 5);
     }
     if (currentDrawingItem->state != 310) {
-        playStadiumSoundAtRandomAngle(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 6, 8);
+        playStadiumSoundAtRandomAngle(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 6, 8);
     }
     castleLightning->alpha = 0xFF;
     castleLightning->firstBolt = 2;

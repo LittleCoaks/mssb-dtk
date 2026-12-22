@@ -666,7 +666,7 @@ void homeRunTrot(void) {
         for (i = 0; i < CUTSCENE_SLOT_COUNT; i++) {
             setCharacterCastsShadow(i, 1);
         }
-        transitionToReplay();
+        stopStreamedMusic();
         if (g_pCutsceneState->skippedInd != 0) {
             SetGameStatus(g_GameLogic.gameStatus_prev);
             g_Stats.replayPending = 2;

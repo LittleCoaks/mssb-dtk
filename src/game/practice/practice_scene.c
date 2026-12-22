@@ -146,7 +146,7 @@ void practice_drawHud(void) {
             insertSceneTask(pitchChargeGaugeHud_init, 2);
         } else if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
             insertSceneTask(init_BallStrikeOutHud, 2);
-            insertSceneTask(draw_initStarGuageHud, 2);
+            insertSceneTask(draw_initStarGaugeHud, 2);
         } else if (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING) {
             if (level == 1) {
                 insertSceneTask(pitchChargeGaugeHud_init, 2);

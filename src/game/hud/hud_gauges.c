@@ -39,7 +39,7 @@ u8 inningOrdinalSuffixFrames[0x10] = {
 
 extern s16 chargePitchFrames[];
 extern u16 characterClassIconFrames[];
-extern u16 starGuageIconIDs[];
+extern u16 starGaugeIconFrames[];
 extern u8 moonShotStarDrainFrames[];
 
 
@@ -102,7 +102,7 @@ void matchHudDrawingControl(void) {
         insertSceneTask(init_BallStrikeOutHud, 2);
         insertSceneTask(draw_ScoreInningHud, 2);
         if (g_MatchHudState[MATCH_HUD_STAR_GAUGE_SHOWN] == 0) {
-            insertSceneTask(draw_initStarGuageHud, 2);
+            insertSceneTask(draw_initStarGaugeHud, 2);
         }
         if (g_Batter.chemLinksOnBase != 0) {
             insertSceneTask(draw_OnBaseChemLinks, 2);
@@ -369,7 +369,7 @@ void scoreInningHud_setScoreDigits(DrawingSceneStruct* node) {
 }
 
 // .text:0x0009A8A4 size:0x864 mapped:0x806D9938
-void draw_initStarGuageHud(void) {
+void draw_initStarGaugeHud(void) {
     StarGaugeScene* scene = (StarGaugeScene*)currentDrawingItem;
     int next;
     s32 i;
@@ -409,16 +409,16 @@ void draw_initStarGuageHud(void) {
     }
 
     if (inningSetting.starSkillsSetting == 0 && g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
-        overrideUIPartTexture(scene, 3, 1, 0x22, starGuageIconIDs[0]);
-        overrideUIPartTexture(scene, 4, 1, 0x22, starGuageIconIDs[0]);
+        overrideUIPartTexture(scene, 3, 1, 0x22, starGaugeIconFrames[0]);
+        overrideUIPartTexture(scene, 4, 1, 0x22, starGaugeIconFrames[0]);
         HUD_RECORD(scene, 3)->rgba = (HUD_RECORD(scene, 3)->rgba & 0xFF) | 0xBEBEBE00;
         HUD_RECORD(scene, 4)->rgba = (HUD_RECORD(scene, 4)->rgba & 0xFF) | 0xBEBEBE00;
         for (i = 0x18; i <= 0x2B; i++) {
             HUD_RECORD(scene, i)->flags &= ~UI_FLAG_VISIBLE;
         }
     } else {
-        overrideUIPartTexture(scene, 3, 1, 0x22, starGuageIconIDs[inMemRoster[g_GameLogic.teamFielding][g_Pitcher.rosterID].stats.CaptainStarHitPitch]);
-        overrideUIPartTexture(scene, 4, 1, 0x22, starGuageIconIDs[inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CaptainStarHitPitch]);
+        overrideUIPartTexture(scene, 3, 1, 0x22, starGaugeIconFrames[inMemRoster[g_GameLogic.teamFielding][g_Pitcher.rosterID].stats.CaptainStarHitPitch]);
+        overrideUIPartTexture(scene, 4, 1, 0x22, starGaugeIconFrames[inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CaptainStarHitPitch]);
     }
 
     if (g_GameLogic.IsStarChance != 0) {
@@ -462,7 +462,7 @@ void draw_initStarGuageHud(void) {
     scene->shownTeamStars[1] = g_GameLogic.TeamStars[1];
     scene->unused_20 = 0;
     g_MatchHudState[MATCH_HUD_STAR_GAUGE_SHOWN] = 1;
-    currentDrawingItem->func = draw_ongoingStarGuageHud;
+    currentDrawingItem->func = draw_ongoingStarGaugeHud;
 }
 
 static inline BOOL hudRecordFinished(UIRecord* rec) {
@@ -470,7 +470,7 @@ static inline BOOL hudRecordFinished(UIRecord* rec) {
 }
 
 // .text:0x00099E10 size:0xA94 mapped:0x806D8EA4
-void draw_ongoingStarGuageHud(void) {
+void draw_ongoingStarGaugeHud(void) {
     StarGaugeScene* scene = (StarGaugeScene*)currentDrawingItem;
     s32 gainTeam = -1;
     s32 loseTeam = -1;

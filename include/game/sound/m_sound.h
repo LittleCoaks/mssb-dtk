@@ -32,8 +32,8 @@ typedef enum MUSIC_TRACK {
     MUSIC_TRACK_HOME_RUN_END = 0x17 // streamed
 } MUSIC_TRACK;
 
-BOOL addToCircularBuffer(u8 command, u8 streamId, u8 volume);
-void sound_startReplayQueue(void);
+BOOL queueStreamCommand(u8 command, u8 streamId, u8 volume);
+void sound_startStreamCommandQueue(void);
 void setStadiumSoundReverb(int stadiumID);
 void sound_getCameraListenerVectors(Vec* pos, Vec* dir, Vec* lookDir);
 void sound_removeListener(void);
@@ -45,7 +45,7 @@ void updateOrRemoveEmitter(int emitterID, Vec* pos, Vec* vel);
 int initializeStadiumObjectEmitter(int soundId, Vec* pos, Vec* vel, int emitterType);
 void sound_removeEmittersAndListener(void);
 void initializeSoundEmitters(void);
-void transitionToReplay(void);
+void stopStreamedMusic(void);
 void queueSceneMusic(int volume);
 BOOL fadeInMusicStep(u32 framesLeft, u8 volume);
 BOOL fadeOutMusicStep(u32 framesLeft, u8 targetVolume);
@@ -55,7 +55,7 @@ void sound_updateFrame(void);
 void soundControl(void);
 void sound_initMatchSound(void);
 void updateCrowdSounds(void);
-void newAtBatPlaySound(void);
+void stopCrowdReactionSounds(void);
 void adjustBallSoundEffectBasedOnHeight(void);
 void initializeSounds(void);
 u32 playSoundEffectAtPosition(int soundNumber, f32 x, f32 y, f32 z);
@@ -68,7 +68,7 @@ u32 playSoundEffect(int soundNumber);
 // tongue, suction, magical and super catches).
 #define SFX_FIELDING_ABILITY 0x1A8
 void sound_resetVolume(void);
-void playOverSounds(long frames);
+void fadeOutMusicOverFrames(long frames);
 void sound_fadeOutMusic(void);
 void sound_stopAllForExit(void);
 BOOL sound_playCrowdSequence(int index);

@@ -120,7 +120,7 @@ typedef struct _DKJungleBarrel {
     /*0xC0*/ u8 _C0;
     /*0xC1*/ u8 state;
     /*0xC2*/ u8 actorIndices[2];
-    /*0xC4*/ u8 dustTimer;
+    /*0xC4*/ u8 splashTimer;
     /*0xC5*/ u8 objectIndex;
 } DKJungleBarrel;
 
@@ -222,7 +222,7 @@ void dkJungle_disableZWrite(void);
 void fn_3_EEFD0(void);
 void dkKlaptrapOnHitByBall(int idx);
 void fn_3_EF218(void);
-void dkKlaptrapSpawnDust(DKJungleKlaptrap* obj);
+void dkKlaptrapSpawnSplash(DKJungleKlaptrap* obj);
 void dkKlaptrapSetAnimBank(StadiumObject* obj, u8 idx);
 void dkKlaptrapStartTurnHome(DKJungleKlaptrap* obj);
 u8 isPosOutsideKlaptrapZone(Vec pos, u8 zone);
@@ -242,7 +242,7 @@ void dkBarrelOnHitByBall(void);
 void dkBarrelBreakUpdate(DKJungleBarrel* obj);
 void dkBarrelStartBreak(DKJungleBarrel* obj);
 void dkBarrelUpdate(DKJungleBarrel* barrel);
-void dkBarrelSpawnGroundDust(DKJungleBarrel* barrel);
+void dkBarrelSpawnSplashes(DKJungleBarrel* barrel);
 void dkBarrelKnockFielder(DKJungleBarrel* barrel, s8 fielderIdx);
 s32 dkBarrel_collisionWithFielder(DKJungleBarrel* barrel);
 void dkBarrelCheckKlaptrapHit_unused(DKJungleBarrel* barrel, DKJungleKlaptrap* klaptrap);
@@ -280,7 +280,7 @@ void dkJungle_buildKlaptrapBoundingBoxes(s32* box);
 void dkJungle_buildCannonBoundingBoxes(s32* box);
 void dkJungle_buildBarrelBoundingBox(s32* box);
 void dkJungle_buildBoundingBoxes(void);
-void dkJungle_cleanup(void);
+void dkJungle_requestCleanup(void);
 void loadDKJungle(void** files);
 
 #endif // !__GAME_STADIUM_STA_C5_H_

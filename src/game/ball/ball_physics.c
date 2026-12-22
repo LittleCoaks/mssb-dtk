@@ -45,7 +45,7 @@ extern u8 defaultBallAirResistance;
 extern VecXZ fieldingStartingCoords_regular[9];
 extern VecXZ base_MoundCoordinates[5];
 extern f32 ballEnergyKnockbackBobbleFactors[11];
-extern f32 fielderHitboxesForGarlicKnockout[5];
+extern f32 fielderHitRadius_ByWeight[5];
 typedef struct {
     f32 y1stBounceSpeedKept;
     f32 yOtherBouncesSpeedKept;
@@ -1832,7 +1832,7 @@ void warioWaluStarHit(void) {
                     }
                 }
 
-                if (minDist < fielderHitboxesForGarlicKnockout[g_Fielders[nearest].Weight]) {
+                if (minDist < fielderHitRadius_ByWeight[g_Fielders[nearest].Weight]) {
                     int knockAngle = calculateAngleFromCoordinates(
                         g_Fielders[nearest].pos.x - g_Ball.warioStarHitCoords[2].x,
                         g_Fielders[nearest].pos.z - g_Ball.warioStarHitCoords[2].z);
