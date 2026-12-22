@@ -116,8 +116,8 @@ static inline void clearTableEntry(MenuEntry *entry) {
     entry->row = 0;
     entry->group = 0;
     entry->handle = 0;
-    entry->_12 = 0;
-    entry->_14 = 0;
+    entry->alpha = 0;
+    entry->textChannel = 0;
 }
 
 // .text:0x00054474 size:0x3D0 mapped:0x80693508

@@ -24,8 +24,8 @@ void fn_2_1A4C8(void) {
             rec->row = 0;
             rec->group = 0;
             rec->handle = 0;
-            rec->_12 = 0;
-            rec->_14 = 0;
+            rec->alpha = 0;
+            rec->textChannel = 0;
             rec->update = NULL;
         }
     }
@@ -39,8 +39,8 @@ void fn_2_1A4C8(void) {
             rec->row = 0;
             rec->group = 0;
             rec->handle = 0;
-            rec->_12 = 0;
-            rec->_14 = 0;
+            rec->alpha = 0;
+            rec->textChannel = 0;
             rec->update = NULL;
         }
     }
