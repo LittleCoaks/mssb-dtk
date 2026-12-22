@@ -81,6 +81,9 @@ void sound_playSequence(int index);
 void sound_relocateSoundTables(void);
 
 // sound_crowd_EffectsStruct.crowdReactionStage. The stage only goes up, except that stopCrowdReactionSounds resets it.
+// Nothing sets 3 to 8. The tests are "less than" (m_sound.c), so 9 only has to be above CHEER (2) for a home run or a
+// foul to replace any earlier stage. Why 9 and not 3 is not shown by the code.
+
 typedef enum _CROWD_REACTION_STAGE {
     CROWD_REACTION_QUIET = 0,
     CROWD_REACTION_BUILD_UP = 1,
