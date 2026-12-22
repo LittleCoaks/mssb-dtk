@@ -72,6 +72,11 @@
     (((CharacterStats*)&Static_Stats_Tables)[charID].stats.FieldingArm * 2 + \
      ((CharacterStats*)&Static_Stats_Tables)[charID].stats.BattingStance)
 
+// A challenge or exhibition opponent pool holds this many CHAR_IDs per row.
+#define MINIGAME_OPPONENT_POOL_SIZE 6
+// Highest hit power count shown in a bob-omb record.
+#define BOD_HIT_POWER_CAP 999
+
 // Common .bss owned by this TU (0x355D4-0x37400): the only common between
 // scene_effects.c's and star_missions.c's, and its slot is its own size.
 // This file is its main reader.
@@ -811,7 +816,7 @@ void minigames_0x25(void) {
 }
 
 void minigames_setupChallengeRoster(void) {
-    int pool[6];
+    int pool[MINIGAME_OPPONENT_POOL_SIZE];
     int i;
     int opponentCount;
     int slot;
@@ -839,7 +844,7 @@ void minigames_setupChallengeRoster(void) {
     g_Minigame.humanPlayerCount = 1;
     g_Minigame.multiPlayerInd = TRUE;
     g_Minigame.soloMinigameDifficulty = MINIGAME_DIFFICULTY_MULTIPLAYER_CHALLENGE_EASY;
-    for (k = 0; k < 6; k++) {
+    for (k = 0; k < MINIGAME_OPPONENT_POOL_SIZE; k++) {
         pool[k] = (minigameChallengeOpponentPools + g_Minigame.GameMode_MiniGame * 7)[k + 1];
     }
     for (i = 0, slot = 0; i < minigameChallengeOpponentCounts[g_Minigame.GameMode_MiniGame]; i++) {
@@ -850,7 +855,7 @@ void minigames_setupChallengeRoster(void) {
             slot++;
         }
         pick = RandomInt_Sim(minigameChallengeOpponentPools[g_Minigame.GameMode_MiniGame * 7] - i);
-        for (k = 0; k < 6; k++) {
+        for (k = 0; k < MINIGAME_OPPONENT_POOL_SIZE; k++) {
             if (pool[k] == (u8)CHAR_ID_NONE) {
                 continue;
             }
@@ -1065,7 +1070,7 @@ void toyFieldCharSelectSwitcher(void) {
         }
         if (g_Minigame.challengeModeInd != 0) {
             charGrid_initValues(1, 1, 1, 1, 1, 0);
-            for (i = 0; i < 54; i++) {
+            for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
                 if ((s8)g_Challenge.characters[i].recruitmentStatus != CHALLENGE_RECRUITMENT_CD_RECRUITED) {
                     markCharacterUnavailable(i);
                 }
@@ -1079,7 +1084,7 @@ void toyFieldCharSelectSwitcher(void) {
                 }
             }
         }
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT - 1; i++) {
             if (g_Minigame.selectSlots[i].charID >= 0) {
                 for (j = i + 1; j < MINIGAME_PLAYER_COUNT; j++) {
                     if (g_Minigame.selectSlots[i].charID == g_Minigame.selectSlots[j].charID) {
@@ -1180,7 +1185,7 @@ void toyFieldCharSelectSwitcher(void) {
                     break;
                 }
             }
-            if (i >= 4) {
+            if (i >= MINIGAME_PLAYER_COUNT) {
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
                 if (g_Minigame.grandPrixInd == 0) {
                     menuMusic.fade = 6;
@@ -1215,8 +1220,8 @@ void toyFieldCharSelectSwitcher(void) {
 }
 
 void minigameCharSelectUpdate(void) {
-    s8 sel[4];
-    u8 used[12];
+    s8 sel[MINIGAME_PLAYER_COUNT];
+    u8 used[NUM_CAPTAINS];
     int port;
     int maxLevel;
     InputStruct* pad;
@@ -1234,7 +1239,7 @@ void minigameCharSelectUpdate(void) {
     pad = &g_Controls[port];
     maxLevel = (&g_d_GameSettings._13)[g_Minigame.GameMode_MiniGame];
     if (g_Minigame.challengeModeInd != 0) {
-        maxLevel = 2;
+        maxLevel = MINIGAME_DIFFICULTY_MULTIPLAYER_CHALLENGE_HARD;
     }
     if (g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_PICK_CHARACTERS) {
         changed = FALSE;
@@ -1375,15 +1380,15 @@ void minigameCharSelectUpdate(void) {
             g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS;
             g_Minigame.targetParticipantCount = g_Minigame.joinedPlayerCount;
             if (g_Minigame.grandPrixInd != 0) {
-                if (g_Minigame.joinedPlayerCount == 4) {
+                if (g_Minigame.joinedPlayerCount == MINIGAME_PLAYER_COUNT) {
                     g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_DONE;
                 } else {
                     g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS_RANDOM;
                 }
-                g_Minigame.targetParticipantCount = 4;
+                g_Minigame.targetParticipantCount = MINIGAME_PLAYER_COUNT;
             } else if (g_Minigame.joinedPlayerCount == 1 && g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_DIFFICULTY;
-            } else if (g_Minigame.joinedPlayerCount == 4) {
+            } else if (g_Minigame.joinedPlayerCount == MINIGAME_PLAYER_COUNT) {
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_DONE;
             } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_d_GameSettings.exhibitionMatchInd != FALSE) {
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS;
@@ -1397,7 +1402,7 @@ void minigameCharSelectUpdate(void) {
                 } else {
                     g_Minigame.minExtraOpponents = minigameParticipantCounts[g_Minigame.GameMode_MiniGame * 5 + 4] - joined;
                 }
-                g_Minigame.maxExtraOpponents = 4 - g_Minigame.joinedPlayerCount;
+                g_Minigame.maxExtraOpponents = MINIGAME_PLAYER_COUNT - g_Minigame.joinedPlayerCount;
                 g_Minigame.extraOpponentCursor = g_Minigame.minExtraOpponents;
             } else {
                 g_Minigame.targetParticipantCount = minigameParticipantCounts[g_Minigame.GameMode_MiniGame * 5 + 4];
@@ -1456,14 +1461,14 @@ void minigameCharSelectUpdate(void) {
             if (g_Minigame.charSelectOpponentSlot >= 0) {
                 g_Minigame.charSelectOpponentSlot = -1;
             } else {
-                for (j = 0; j < 12; j++) {
+                for (j = 0; j < NUM_CAPTAINS; j++) {
                     used[j] = 0;
                 }
-                remaining = 12;
+                remaining = NUM_CAPTAINS;
                 for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                     sel[i] = -1;
                     if (g_Minigame.selectSlots[i].confirmedInd != 0) {
-                        for (k = 0; k < 12; k++) {
+                        for (k = 0; k < NUM_CAPTAINS; k++) {
                             if (g_Minigame.selectSlots[i].charID == captainCharIDs[k]) {
                                 used[k] = 1;
                                 remaining--;
@@ -1474,7 +1479,7 @@ void minigameCharSelectUpdate(void) {
                 for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                     if (g_Minigame.selectSlotState[i] == MINIGAME_SLOT_STATE_CPU && g_Minigame.selectSlots[i].confirmedInd == 0) {
                         pick = RandomInt_Sim(remaining);
-                        for (k = 0; k < 12; k++) {
+                        for (k = 0; k < NUM_CAPTAINS; k++) {
                             if (used[k] == 0) {
                                 if (pick == 0) {
                                     sel[i] = captainCharIDs[k];
@@ -1548,7 +1553,7 @@ void minigameCharSelectUpdate(void) {
                 }
                 break;
             }
-            if (i >= 4) {
+            if (i >= MINIGAME_PLAYER_COUNT) {
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_DONE;
                 g_GameLogic.framesInGameStatus_copy = 0;
             } else {
@@ -1556,7 +1561,7 @@ void minigameCharSelectUpdate(void) {
                     if (g_Minigame.selectSlotState[j] == MINIGAME_SLOT_STATE_HUMAN && (g_Controls[j].newButtonInput & INPUT_BUTTON_B)) {
                         CHAR_SELECT_BYTE(0x7F + i) = -1;
                         if (j == port) {
-                            for (k = 3; k >= 0; k--) {
+                            for (k = MINIGAME_PLAYER_COUNT - 1; k >= 0; k--) {
                                 if (g_Minigame.selectSlotState[k] == MINIGAME_SLOT_STATE_CPU) {
                                     if (g_Minigame.selectSlots[k].confirmedInd == 0) {
                                         if (g_Minigame.selectSlots[k].loadedCharID != CHAR_ID_NONE || g_Minigame.selectSlots[k].pendingCharID != CHAR_ID_NONE) {
@@ -1573,7 +1578,7 @@ void minigameCharSelectUpdate(void) {
                                 }
                             }
                             if (k < 0) {
-                                for (k = 3; k >= 0; k--) {
+                                for (k = MINIGAME_PLAYER_COUNT - 1; k >= 0; k--) {
                                     if (g_Minigame.selectSlotState[k] == MINIGAME_SLOT_STATE_CPU) {
                                         if (g_Minigame.selectSlots[k].charID >= 0) {
                                             if (g_Minigame.selectSlots[k].loadedCharID == CHAR_ID_NONE) {
@@ -1715,7 +1720,7 @@ void minigameCharSelectUpdate(void) {
                         break;
                     }
                 }
-                if (i < 4) {
+                if (i < MINIGAME_PLAYER_COUNT) {
                     for (k = 0; k < MINIGAME_PLAYER_COUNT; k++) {
                         if (g_Minigame.selectSlotState[k] == MINIGAME_SLOT_STATE_CPU) {
                             if (g_Minigame.selectSlots[k].charID >= 0) {
@@ -1746,7 +1751,7 @@ void minigameCharLoadQueueUpdate(void) {
     struct {
         int idx;
         int val;
-    } order[4];
+    } order[MINIGAME_PLAYER_COUNT];
     int slot;
     int sel;
     int j;
@@ -1757,7 +1762,7 @@ void minigameCharLoadQueueUpdate(void) {
     int count;
     int offset;
 
-    n = 4;
+    n = MINIGAME_PLAYER_COUNT;
     for (;;) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             n = 1;
@@ -1904,7 +1909,7 @@ static inline int minigameFindDuplicate(int* entry, int* used) {
     int k;
     int candidate;
 
-    for (k = 0; k < 4; k++) {
+    for (k = 0; k < MINIGAME_PLAYER_COUNT; k++) {
         candidate = *entry;
         if (candidate == used[k] && candidate >= 0) {
             break;
@@ -1920,9 +1925,9 @@ static inline int minigameNextOpponent(int* pool, int* cursor, int* used) {
 
     j = *cursor;
     cur = pool + j;
-    while (j < 6) {
+    while (j < MINIGAME_OPPONENT_POOL_SIZE) {
         k = minigameFindDuplicate(cur, used);
-        if (k >= 4) {
+        if (k >= MINIGAME_PLAYER_COUNT) {
             break;
         }
         (*cursor)++;
@@ -1933,8 +1938,8 @@ static inline int minigameNextOpponent(int* pool, int* cursor, int* used) {
 }
 
 void minigames_pickOpponentsAndLoadStats(void) {
-    int pool[12];
-    int used[4];
+    int pool[NUM_CAPTAINS];
+    int used[MINIGAME_PLAYER_COUNT];
     s32 i;
     int count;
     int idx;
@@ -1952,17 +1957,17 @@ void minigames_pickOpponentsAndLoadStats(void) {
             pool[i] = minigameChallengeOpponentPools[i + 1];
         }
     } else if (g_Minigame.grandPrixInd != 0) {
-        for (i = 0; i < 12; i++) {
+        for (i = 0; i < NUM_CAPTAINS; i++) {
             pool[i] = captainCharIDs[i];
         }
-        shuffleIntArray(pool, 12, FALSE);
+        shuffleIntArray(pool, NUM_CAPTAINS, FALSE);
     } else {
         u8 mode = g_Minigame.GameMode_MiniGame;
 
         if ((mode == MINI_GAME_ID_BOBOMB_DERBY || mode == MINI_GAME_ID_BARREL_BATTER) && g_Minigame.soloPlayerSlot >= 0) {
             return;
         }
-        count = 6;
+        count = MINIGAME_OPPONENT_POOL_SIZE;
         if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
             if (mode == MINI_GAME_ID_WALLBALL) {
                 idx = g_Minigame.soloMinigameDifficulty;
@@ -1976,8 +1981,8 @@ void minigames_pickOpponentsAndLoadStats(void) {
                 idx = 0;
             }
             count = 0;
-            for (i = 0; i < 6; i++) {
-                pool[i] = challenge_minigames_opponentCharIDs[idx * 6 + i];
+            for (i = 0; i < MINIGAME_OPPONENT_POOL_SIZE; i++) {
+                pool[i] = challenge_minigames_opponentCharIDs[idx * MINIGAME_OPPONENT_POOL_SIZE + i];
                 if (pool[i] != 0xFF) {
                     count++;
                 }
@@ -1999,13 +2004,13 @@ void minigames_pickOpponentsAndLoadStats(void) {
                 idx = 0;
             }
             if (idx < 0) {
-                for (i = 0; i < 6; i++) {
+                for (i = 0; i < MINIGAME_OPPONENT_POOL_SIZE; i++) {
                     pool[i] = -1;
                 }
             } else {
-                u8* row = minigame_exhibitionOpponentCharIDs + idx * 6;
+                u8* row = minigame_exhibitionOpponentCharIDs + idx * MINIGAME_OPPONENT_POOL_SIZE;
 
-                for (i = 0; i < 6; i++) {
+                for (i = 0; i < MINIGAME_OPPONENT_POOL_SIZE; i++) {
                     pool[i] = row[i];
                 }
             }
@@ -2398,7 +2403,7 @@ void minigames_0x23(void) {
 }
 
 void minigames_shufflePlayOrder(void) {
-    int order[4];
+    int order[MINIGAME_PLAYER_COUNT];
     int i;
 
     order[0] = -1;
@@ -2703,8 +2708,8 @@ void minigameBuildResultEntry(MinigameResultEntry* out) {
             switch (g_Minigame.GameMode_MiniGame) {
             case MINI_GAME_ID_BOBOMB_DERBY:
                 out->count = g_Minigame.bOD_HitPowerOfEachChar[g_Minigame.soloPlayerSlot];
-                if (out->count > 999) {
-                    out->count = 999;
+                if (out->count > BOD_HIT_POWER_CAP) {
+                    out->count = BOD_HIT_POWER_CAP;
                 }
                 break;
             default:
@@ -2770,7 +2775,7 @@ void minigameUpdateHighScores(void) {
     g_Minigame.newRecordRow = rank;
     if (rank < MINIGAME_SCORE_ROW_COUNT) {
         table = minigameGetScoreTable();
-        for (i = 4; i > rank; i--) {
+        for (i = MINIGAME_SCORE_ROW_COUNT - 1; i > rank; i--) {
             memcpy(&table[i], &table[i - 1], sizeof(MinigameResultEntry));
         }
         memcpy(&table[rank], &entry, sizeof(MinigameResultEntry));
@@ -3360,28 +3365,28 @@ void minigamePauseHelpUpdate(void) {
 }
 
 u32 minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased(s8 player) {
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && player >= 0 && player < 4) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && player >= 0 && player < MINIGAME_PLAYER_COUNT) {
         return g_Minigame.isAIControlled[player];
     }
     return 0;
 }
 
 u32 minigame_getCcsAIControlledInd(s8 player) {
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && player >= 0 && player < 4) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && player >= 0 && player < MINIGAME_PLAYER_COUNT) {
         return g_Minigame.ccs_aiControlledInd[player];
     }
     return 0;
 }
 
 u32 AI_getPort(s8 player) {
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && player >= 0 && player < 4) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && player >= 0 && player < MINIGAME_PLAYER_COUNT) {
         return g_Minigame.portOfAIBeingProcessed[player];
     }
     return 0;
 }
 
 u32 minigame_getAIDrivenInputInd(s8 player) {
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && player >= 0 && player < 4) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && player >= 0 && player < MINIGAME_PLAYER_COUNT) {
         return g_Minigame.aiDrivenInputInd[player];
     }
     return 0;
@@ -3398,7 +3403,7 @@ int minigame_compareDisplayedPoints(const void* a, const void* b) {
 }
 
 int minigame_getLeadingPlayer(void) {
-    u8 order[4];
+    u8 order[MINIGAME_PLAYER_COUNT];
     u32 i;
 
     i = 0;
@@ -3463,8 +3468,8 @@ int minigame_compareGrandPrixPrevTotals(const void* a, const void* b) {
 }
 
 void minigame_rankPlayers(u8 (*order)[2], int mode) {
-    u8 sorted[4];
-    s16 points[4];
+    u8 sorted[MINIGAME_PLAYER_COUNT];
+    s16 points[MINIGAME_PLAYER_COUNT];
     u32 i;
     u32 j;
 
@@ -3474,7 +3479,7 @@ void minigame_rankPlayers(u8 (*order)[2], int mode) {
         i++;
     } while (i < g_Minigame.miniGameNumberOfParticipants);
     switch (mode) {
-    case 0:
+    case MINIGAME_RANK_BY_POINTS:
     default:
         insertionSort(minigame_comparePoints, sorted, sorted, 1, g_Minigame.miniGameNumberOfParticipants);
         i = 0;
@@ -3483,7 +3488,7 @@ void minigame_rankPlayers(u8 (*order)[2], int mode) {
             i++;
         } while (i < g_Minigame.miniGameNumberOfParticipants);
         break;
-    case 1:
+    case MINIGAME_RANK_BY_GRAND_PRIX_TOTAL:
         insertionSort(minigame_compareGrandPrixTotals, sorted, sorted, 1, g_Minigame.miniGameNumberOfParticipants);
         i = 0;
         do {
@@ -3491,7 +3496,7 @@ void minigame_rankPlayers(u8 (*order)[2], int mode) {
             i++;
         } while (i < g_Minigame.miniGameNumberOfParticipants);
         break;
-    case 2:
+    case MINIGAME_RANK_BY_GRAND_PRIX_PREV_TOTAL:
         insertionSort(minigame_compareGrandPrixPrevTotals, sorted, sorted, 1, g_Minigame.miniGameNumberOfParticipants);
         i = 0;
         do {
@@ -3536,8 +3541,8 @@ void minigameStartGrandPrix(void) {
     do {
         g_Minigame.grandPrixOrder[k] = k + 1;
         k++;
-    } while (k < 6);
-    shuffleU8Array(g_Minigame.grandPrixOrder, 6, FALSE);
+    } while (k < GRAND_PRIX_ROUND_COUNT);
+    shuffleU8Array(g_Minigame.grandPrixOrder, GRAND_PRIX_ROUND_COUNT, FALSE);
     SetGameStatus(GAME_STATUS_0x28);
 }
 
@@ -3615,20 +3620,20 @@ void minigameGrandPrixNextRound(void) {
 
 void minigameFillGrandPrixScoreInput(MiniGrandPrixScoreInput* input) {
     initGrandPrixScoreInput(input);
-    if (g_Minigame.grandPrixInd != 0 && g_Minigame.soloPlayerSlot >= 0 && g_Minigame.soloPlayerSlot < 4) {
+    if (g_Minigame.grandPrixInd != 0 && g_Minigame.soloPlayerSlot >= 0 && g_Minigame.soloPlayerSlot < MINIGAME_PLAYER_COUNT) {
         u32 i;
-        u8 order[4][2];
+        u8 order[MINIGAME_PLAYER_COUNT][2];
 
         i = 0;
         do {
             input->vals[i] = g_Minigame.grandPrixPoints[i];
             i++;
-        } while (i < 6);
+        } while (i < GRAND_PRIX_ROUND_COUNT);
         i = 0;
         do {
             input->bytes[i] = g_Minigame.grandPrixOrder[i];
             i++;
-        } while (i < 6);
+        } while (i < GRAND_PRIX_ROUND_COUNT);
         minigame_rankPlayers(order, MINIGAME_RANK_BY_GRAND_PRIX_TOTAL);
         i = 0;
         do {
@@ -3643,7 +3648,7 @@ void minigameFillGrandPrixScoreInput(MiniGrandPrixScoreInput* input) {
 }
 
 void minigames_0x26(void) {
-    u8 order[4][2];
+    u8 order[MINIGAME_PLAYER_COUNT][2];
     u32 i;
     u32 j;
     u32 p;
@@ -3658,7 +3663,7 @@ void minigames_0x26(void) {
         minigame_rankPlayers(order, MINIGAME_RANK_BY_POINTS);
         i = 0;
         do {
-            g_Minigame.grandPrixTotals[order[i][0]] += minigameGrandPrixRankPoints[order[i][1]] * (g_Minigame.grandPrixRound >= 6 ? 2 : 1);
+            g_Minigame.grandPrixTotals[order[i][0]] += minigameGrandPrixRankPoints[order[i][1]] * (g_Minigame.grandPrixRound >= GRAND_PRIX_ROUND_COUNT ? 2 : 1);
             i++;
         } while (i < g_Minigame.miniGameNumberOfParticipants);
         minigame_rankPlayers(g_Minigame.grandPrixRanks, MINIGAME_RANK_BY_GRAND_PRIX_TOTAL);
