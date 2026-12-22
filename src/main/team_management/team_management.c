@@ -627,6 +627,15 @@ void initTeamManagementScreen(void) {
 extern u8 lbl_803CBD24[8];
 extern void teamManagement_takeInputs(s32 player);
 
+// teamManagementProcessID 6 (not in UnknownHomes_Static.h): the confirm box before the match starts.
+#define TEAM_MANAGEMENT_PROCESS_CONFIRM_START_MATCH 6
+
+// startMatchConfirmStep
+enum {
+    START_MATCH_CONFIRM_OPEN_BOX = 0,
+    START_MATCH_CONFIRM_WAIT_INPUT = 1,
+};
+
 void updateTeamManagementProcess(void) {
     s32 i;
 
@@ -677,14 +686,14 @@ void updateTeamManagementProcess(void) {
         challengeStarMenu();
         break;
 
-    case 6:
+    case TEAM_MANAGEMENT_PROCESS_CONFIRM_START_MATCH:
         switch (startMatchConfirmStep) {
-        case 0:
+        case START_MATCH_CONFIRM_OPEN_BOX:
             insertSceneTask(messageBox_init, 0x3000);
             startMatchConfirmStep++;
             break;
 
-        case 1:
+        case START_MATCH_CONFIRM_WAIT_INPUT:
             switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[Static_Stats_Tables.playerNumberByPort[lbl_803CBD24[4]]].newInput)) {
             case MESSAGE_BOX_INPUT_NONE:
                 break;
@@ -700,7 +709,7 @@ void updateTeamManagementProcess(void) {
                 menuNumber.removeNow = 1;
                 changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
                 lbl_803CBD24[4] = 0;
-                startMatchConfirmStep = 0;
+                startMatchConfirmStep = START_MATCH_CONFIRM_OPEN_BOX;
                 g_TeamManagement.teamManagementProcessID = TEAM_MANAGEMENT_PROCESS_UNLOAD_MENU_2;
                 break;
 
@@ -710,7 +719,7 @@ void updateTeamManagementProcess(void) {
 
             case MESSAGE_BOX_INPUT_CLOSED_SECOND:
                 lbl_803CBD24[4] = 0;
-                startMatchConfirmStep = 0;
+                startMatchConfirmStep = START_MATCH_CONFIRM_OPEN_BOX;
                 g_TeamManagement.loadMatchRelInd = 0;
                 g_TeamManagement.teamManagementProcessID = TEAM_MANAGEMENT_PROCESS_ON_SCREEN;
                 break;
