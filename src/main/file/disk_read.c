@@ -52,7 +52,7 @@ void SetReadParameters(AssetLoadInstructions *instructions, void *pCompressedDat
 
 /*================================================================================*/
 
-u8 lbl_802E9F80[0x1000];
+static u8 lbl_802E9F80[0x1000];
 
 void StartThreadForReadingFromDisk()
 {
@@ -81,75 +81,90 @@ void *ReadDataFromDisk(void *)
 
 /*================================================================================*/
 
+// Decompresses the game's LZSS stream until BytesToRead reaches 0. A copy that starts before the output buffer,
+// or runs past the original size, sets `error` instead.
+//
+// The asm is what matches the DOL; see the checkpoint for the evidence. In C it reads:
+//     if (ReadBits(LZSS_FLAG_SIZE)) {
+//         *v->DataWriteTop++ = ReadBits(LZSS_BYTE_SIZE);
+//         v->BytesToRead--;
+//     } else {
+//         lookBack = ReadBits(v->LookBackSize) + 1;
+//         repetition = ReadBits(v->RepetitionSize) + LZSS_MINIMUM_REPETITION_SIZE;
+//         v->BytesToRead -= repetition;
+//         if (v->BytesToRead < 0 | v->DataWriteTop - lookBack < v->DataWriteBottom) { v->error = 1; return; }
+//         do { *v->DataWriteTop = v->DataWriteTop[-lookBack]; v->DataWriteTop++; } while (--repetition);
+//     }
 void DecompressDiskData(void)
 {
-    u32 dataFlag;
-    u32 register repetition;
-    u32 lookBack;
-    u8 *tP;
     register DataVars *v;
 
     asm {
         lis v, gDataDecompressorValues@ha
         addi v, v, gDataDecompressorValues@l
-    };
-
-    while (TRUE)
-    {
-        // returns 0 or 1
-        dataFlag = ReadBits(LZSS_FLAG_SIZE);
-        // if 1, it's original data
-        if (dataFlag)
-        {
-            // read new byte
-            *v->DataWriteTop++ = ReadBits(LZSS_BYTE_SIZE);
-            v->BytesToRead--;
-        }
-        // else it's repeated data
-        else
-        {
-
-            // how far back the repeated data starts
-            // `+ 1` because a lookback of 0 means we want to read the data at the top of the DataWrite, which is DataWriteTop[-1]
-            lookBack = ReadBits(v->LookBackSize) + 1;
-            // how long the string of repeated data is
-            repetition = ReadBits(v->RepetitionSize);
-            repetition += LZSS_MINIMUM_REPETITION_SIZE;
-
-            v->BytesToRead -= repetition;
-
-            // someone forgot a |?
-            // If the repetition algorithm requests data that is before the beginning of the array or requests more bytes than the original size, flag it
-            if (v->BytesToRead < 0 | &v->DataWriteTop[-lookBack] < v->DataWriteBottom)
-                break;
-
-            // assume repetition is always > 0
-            // while repetition != 0, copy the byte that was `lookback` bytes ago
-            asm {
-                mtctr repetition
-            };
-            tP = v->DataWriteTop;
-            asm {
-                loop:
-            };
-            *tP++ = tP[-lookBack];
-            asm {
-                bdnz loop
-                li r30, 0
-                li r29, 0
-                li r28, 0
-            };
-
-            // update array pointer
-            v->DataWriteTop = tP;
-        }
-
-        // if we read all the bytes we wanted, return
-        if (!v->BytesToRead)
-            return;
     }
-
-    v->error = 1;
+next:
+    // returns 0 or 1
+    if (ReadBits(LZSS_FLAG_SIZE))
+    {
+        // a literal byte
+        ReadBits(LZSS_BYTE_SIZE);
+        asm {
+            lwz r5, DataVars.DataWriteTop(v)
+            addi r0, r5, 1
+            stw r0, DataVars.DataWriteTop(v)
+            stb r3, 0(r5)
+            lwz r3, DataVars.BytesToRead(v)
+            addi r0, r3, -1
+            stw r0, DataVars.BytesToRead(v)
+        }
+    }
+    else
+    {
+        // a copy of earlier output: r27 is how far back it starts, r6 how many bytes it has
+        ReadBits(v->LookBackSize);
+        asm { addi r27, r3, 1 }
+        ReadBits(v->RepetitionSize);
+        asm {
+            addi r6, r3, LZSS_MINIMUM_REPETITION_SIZE
+            lwz r5, DataVars.BytesToRead(v)
+            subf r3, r6, r5
+            stw r3, DataVars.BytesToRead(v)
+            // r3 = BytesToRead < 0
+            srwi r3, r3, 31
+            // r0 = DataWriteTop - r27 < DataWriteBottom (unsigned)
+            lwz r0, DataVars.DataWriteTop(v)
+            lwz r4, DataVars.DataWriteBottom(v)
+            subf r0, r27, r0
+            xor r0, r4, r0
+            cntlzw r0, r0
+            slw r0, r4, r0
+            srwi r0, r0, 31
+            or. r0, r3, r0
+            bne bad
+            // copy byte by byte, so a copy can repeat its own output
+            mtctr r6
+            lwz r4, DataVars.DataWriteTop(v)
+        loop:
+            subf r5, r27, r4
+            lbz r0, 0(r5)
+            stb r0, 0(r4)
+            addi r4, r4, 1
+            bdnz loop
+            stw r4, DataVars.DataWriteTop(v)
+        }
+    }
+    asm {
+        lwz r0, DataVars.BytesToRead(v)
+        cmpwi r0, 0
+        bne next
+    }
+    return;
+bad:
+    asm {
+        li r0, 1
+        stb r0, DataVars.error(v)
+    }
 }
 
 /*================================================================================*/

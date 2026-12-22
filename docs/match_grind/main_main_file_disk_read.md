@@ -1,14 +1,16 @@
-# main/main/file/disk_read  (.text 99.32%, 7/8 functions matched)
+# main/main/file/disk_read  (.text 100.00%, 8/8 functions matched)
 
-| function | status | pct | what is left (one line) |
-|---|---|---|---|
-| DecompressDiskData | pending (user decision) | 96.90 | Every instruction is right and only register numbers differ, but the draft still has three fake `li r28-r30, 0` lines. The only fake-free form that matches puts nearly all of the body in asm statements with named registers (below). It needs approval: C forms exist for many of its instructions. |
+Status: complete. DecompressDiskData matches with `asm` statements, approved by the project owner on 2026-12-21. A C form
+that matches would replace them.
+
+The unit builds with `-common on` because the split owns gDataDecompressorValues as common `.bss` (docs/common_bss.md);
+`lbl_802E9F80`, the thread stack, is `static`.
 
 ## DecompressDiskData
 worked:
 - `register DataVars *v; asm { lis v, gDataDecompressorValues@ha; addi v, v, gDataDecompressorValues@l }`: 95.09 to 96.90, and no difference is left with register numbers masked. Evidence for the statement: no C form in GC/1.3.2 to 2.7 puts both halves of an address in the same saved register (see the dead ends).
 - Upstream's `#pragma opt_unroll_factor_limit` did nothing and is removed (same score).
-- The rest of the draft is upstream's. `mtctr`, the label and `bdnz` are asm because no C loop gives a counted loop without a zero-trip guard. `li r28-r30, 0` is fake: the instructions vanish and only force r27-r31 to be saved. Without them the score is 90.36 (84.34 with the C address), so they stay until the user decides.
+- The rest of the draft is upstream's. `mtctr`, the label and `bdnz` are asm because no C loop gives a counted loop without a zero-trip guard. `li r28-r30, 0` is fake: the instructions vanish and only force r27-r31 to be saved. Without them the score is 90.36 (84.34 with the C address).
 - Best plain C, not applied: `do { *tP = tP[-lookBack]; tP++; } while (--repetition);` (same semantics as the target's mtctr loop, including a wrapped count of 0), with `repetition` not `register`, no `i`, and no pragma (the pragma is a no-op): 80.90.
 dead ends:
 - `for (i = 0; i < repetition; i++)`, `while (repetition--)`, `while (repetition-- != 0)`, `for (; repetition > 0; repetition--)`, `for (i = repetition; i != 0; i--)`, indexed `tP[i] = tP[i - lookBack]`, separate `src` pointer: all unroll 8x with a zero-trip guard, 1.2 to 33.9.
@@ -36,79 +38,11 @@ dead ends:
   - Every other variable-count ctr loop in the binary has a zero-trip guard.
   - r27-r31 are saved and r28-r30 are never used. When an asm statement writes a saved register by name, MWCC saves everything from it up to r31 (`asm_used_register` in RegisterInfo.c, `update_asm_nonvolatile_registers`). Naming only r27 gives exactly this, with no fake instruction.
   - MWCC never gives a C value a register that an asm statement writes by name. If r27 was named, `subf r0, r27, r0` was asm too, so r0 was named, and then every instruction that uses r0 as scratch was asm. A test agrees: with the literal path in C and the rest in asm, the literal path moves to r7/r8.
-  - The scheduler also orders asm statements in a C function. The bounds check below is written in plain order, and MWCC emits it in the target's order.
+  - The scheduler also orders asm statements in a C function. The bounds check is written in plain order, and MWCC emits it in the target's order.
   - Not proven: the unsigned compare (`xor`/`cntlzw`/`slw`/`srwi`) is a compiler idiom, so this reading means someone pasted compiler output into the asm.
-- Form that matches (100%, not applied). C keeps the calls, their arguments and the branches:
-
-```c
-void DecompressDiskData(void)
-{
-    register DataVars* v;
-    asm {
-        lis v, gDataDecompressorValues@ha
-        addi v, v, gDataDecompressorValues@l
-    }
-next:
-    if (ReadBits(LZSS_FLAG_SIZE))
-    {
-        ReadBits(LZSS_BYTE_SIZE);
-        asm {
-            lwz r5, DataVars.DataWriteTop(v)
-            addi r0, r5, 1
-            stw r0, DataVars.DataWriteTop(v)
-            stb r3, 0(r5)
-            lwz r3, DataVars.BytesToRead(v)
-            addi r0, r3, -1
-            stw r0, DataVars.BytesToRead(v)
-        }
-    }
-    else
-    {
-        ReadBits(v->LookBackSize);
-        asm { addi r27, r3, 1 }
-        ReadBits(v->RepetitionSize);
-        asm {
-            addi r6, r3, 2
-            lwz r5, DataVars.BytesToRead(v)
-            subf r3, r6, r5
-            stw r3, DataVars.BytesToRead(v)
-            srwi r3, r3, 31
-            lwz r0, DataVars.DataWriteTop(v)
-            lwz r4, DataVars.DataWriteBottom(v)
-            subf r0, r27, r0
-            xor r0, r4, r0
-            cntlzw r0, r0
-            slw r0, r4, r0
-            srwi r0, r0, 31
-            or. r0, r3, r0
-            bne bad
-            mtctr r6
-            lwz r4, DataVars.DataWriteTop(v)
-        loop:
-            subf r5, r27, r4
-            lbz r0, 0(r5)
-            stb r0, 0(r4)
-            addi r4, r4, 1
-            bdnz loop
-            stw r4, DataVars.DataWriteTop(v)
-        }
-    }
-    asm {
-        lwz r0, DataVars.BytesToRead(v)
-        cmpwi r0, 0
-        bne next
-    }
-    return;
-bad:
-    asm {
-        li r0, 1
-        stb r0, DataVars.error(v)
-    }
-}
-```
-
+- The committed form (100%) keeps the ReadBits calls, their arguments and the if/else in C.
 - Format reference: no other GameCube decomp has this decompressor; nlopez99/mssb-decomp holds the same asm draft (the source of ours). The format is the game's own bit-stream LZSS, not Yaz0 or LZ10: 1-bit flag (1 = literal), 8-bit literal, N-bit distance + 1, M-bit length + 2, and a field that spans two words keeps the leftover bits as its high part. MSSB-Editor's `crates/mssb-core/src/lzss.rs` implements it.
-next: user decision on the matching form above. To flip the unit with it, the unit also needs `-common on` (the split owns gDataDecompressorValues as common `.bss`) and `lbl_802E9F80` made `static`. A trial link with those two changes gave the retail main.dol. splits.txt and symbols.txt need no change. Without approval, look for a C reason for r27-r31 being saved; the volatile registers have the shared-local answer above.
+next: a C reason for r27-r31 being saved while r28-r30 are unused. The volatile registers have the shared-local answer above, and the asm draft without any named register scores 96.90 only with three fake `li` lines.
 
 ## Open questions
 - `compressedFlag - 1` in case 0 of ReadDataFromDisk looks like a compression-type enum. No enum exists in the repo, so it stays literal.
