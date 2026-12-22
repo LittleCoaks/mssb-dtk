@@ -1709,7 +1709,7 @@ void pauseAnimations(void) {
     perfectPitchTrail_stopAll();
     i = 12;
     do {
-        ANIM_POOL(i)->_5C = 0;
+        ANIM_POOL(i)->tevCallback = NULL;
     } while (i-- != 0);
     g_SceneEffects.paused = TRUE;
 }

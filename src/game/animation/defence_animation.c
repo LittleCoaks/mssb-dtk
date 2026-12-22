@@ -10,17 +10,10 @@
 #include "HugeAnimStruct.h"
 #include "game/animation/animation_init.h"
 #include "game/camera/cutscene_state.h"
+#include "game/animation/anim_object.h"
 
 
-typedef struct {
-    u8 _00[0x28];
-    f32 orientation;
-    u8 _2C[0x16];
-    u8 _42;
-    u8 _43[0x11];
-} FielderAnimSlot;
-
-extern FielderAnimSlot g_UnkAnimation_31EAC[9];
+extern AnimSlot g_UnkAnimation_31EAC[9];
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 extern u8 fielderHiddenAtBat[];
 extern const f32 lbl_3_rodata_1030;
@@ -33,7 +26,7 @@ void animateDefence(void) {
     int i;
     AnimObject* model;
     InMemFielder* fielder;
-    FielderAnimSlot* anim;
+    AnimSlot* anim;
     f32 orientation;
 
     if (status != GAME_STATUS_DEFAULT &&
@@ -78,7 +71,7 @@ void animateDefence(void) {
             }
         }
         model->displayState = 1;
-        if (anim->_42 == FALSE) {
+        if (anim->rootMotionActive == FALSE) {
             model->pos.x = fielder->pos.x;
             model->pos.y = -fielder->pos.y - fielder->actionYOffset;
             model->pos.z = fielder->pos.z;
@@ -129,7 +122,7 @@ void animateDefence(void) {
 // .text:0x0006AF9C size:0x1A8 mapped:0x806AA030
 f32 computeAdjustedFielderOrientation(int fielderIndex) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
-    FielderAnimSlot* anim = &g_UnkAnimation_31EAC[fielderIndex];
+    AnimSlot* anim = &g_UnkAnimation_31EAC[fielderIndex];
     f32 angle = radianAngleReduction(-fielder->desiredMovementDirection - lbl_3_rodata_1030);
     s16 targetAngle;
     s16 currentAngle;

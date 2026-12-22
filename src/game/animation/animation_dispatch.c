@@ -43,61 +43,6 @@ typedef struct AnimTrackBlock {
     /*0x38*/ AnimTrack tracks[4];
 } AnimTrackBlock;
 
-typedef enum BATTER_REACTION {
-    BATTER_REACTION_NONE = 0,
-    BATTER_REACTION_DONE = 1, // the anger or relief after the pitch has started
-    BATTER_REACTION_HIT_BY_PITCH = 3,
-    BATTER_REACTION_4 = 4
-} BATTER_REACTION;
-
-// Batter animation bookkeeping for the current play.
-typedef struct PlayTracking {
-    /*0x00*/ s16 idleFrames;
-    /*0x02*/ s16 swingAnimFrames;
-    /*0x04*/ s16 readyFrames;
-    /*0x06*/ s16 reactionFramesLeft;
-    /*0x08*/ E(u8, BATTER_REACTION) reaction;
-    /*0x09*/ u8 hitReactionPlayed;
-    /*0x0A*/ u8 swingAnim;
-    /*0x0B*/ u8 readyStanceActive;
-    /*0x0C*/ s8 swingAnimDelay;
-    /*0x0D*/ u8 swingAnimStarted;
-    /*0x0E*/ u8 _0E;
-    /*0x0F*/ u8 _0F;
-} PlayTracking;
-
-// Per-fielder animation bookkeeping (g_UnkAnimation_31EAC).
-typedef struct AnimSlot {
-    /*0x00*/ f32 speed;
-    /*0x04*/ u8 _04[0x10 - 0x04];
-    /*0x10*/ VecXYZ pos;
-    /*0x1C*/ VecXYZ prevPos;
-    /*0x28*/ f32 orientation;
-    /*0x2C*/ VecXYZ target;
-    /*0x38*/ s16 _38;
-    /*0x3A*/ s16 _3A;
-    /*0x3C*/ s16 _3C;
-    /*0x3E*/ s16 _3E;
-    /*0x40*/ u8 throwingHandedness;
-    /*0x41*/ u8 _41;
-    /*0x42*/ u8 rootMotionActive;
-    /*0x43*/ u8 throwState;
-    /*0x44*/ u8 tagAnimPlaying;
-    /*0x45*/ u8 underFlyBall;
-    /*0x46*/ u8 catchAnimId;
-    /*0x47*/ u8 _47;
-    /*0x48*/ u8 targetValid;
-    /*0x49*/ u8 _49;
-    /*0x4A*/ s16 countdown;
-    /*0x4C*/ u8 pendingCatchAnimation;
-    /*0x4D*/ u8 lastCatchAnimation;
-    /*0x4E*/ u8 catchVerticalZone;
-    /*0x4F*/ u8 catchAnimPlaying;
-    /*0x50*/ u8 catchHoldFrames;
-    /*0x51*/ u8 state;
-    /*0x52*/ u8 _52[2];
-} AnimSlot; // size 0x54
-
 // The pending throw's animation request.
 typedef struct AnimThrowState {
     /*0x00*/ VecXYZ pos;
@@ -238,7 +183,7 @@ void resetPlayAnimationStates(void) {
     us80893314[0] = 0;
     us80893310.state = 0;
     us80893314[1] = 0;
-    g_BatterAnimState.swingAnim = 0;
+    g_BatterAnimState.swingAnim = BATTER_SWING_ANIM_NONE;
 }
 
 // .text:0x0006714C size:0x394 mapped:0x806A61E0
@@ -268,7 +213,7 @@ void resetAndRunAnimations(int arg) {
     g_BatterAnimState.reactionFramesLeft = 0;
     g_BatterAnimState.hitReactionPlayed = 0;
     g_BatterAnimState.idleFrames = 0;
-    g_BatterAnimState.swingAnim = 0;
+    g_BatterAnimState.swingAnim = BATTER_SWING_ANIM_NONE;
     g_BatterAnimState.swingAnimStarted = 0;
     g_UnkThrowing_31ACC[0].type = 0;
     g_UnkThrowing_31ACC[1].type = 0;
@@ -524,22 +469,22 @@ void updateFielderAndBatterAnimState(void) {
 
             if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
                 if (batterObj->animId == CHARACTER_ANIM_SLAP_SWING) {
-                    g_BatterAnimState.swingAnim = 1;
+                    g_BatterAnimState.swingAnim = BATTER_SWING_ANIM_SLAP;
                     g_BatterAnimState.swingAnimFrames++;
                 } else if (batterObj->animId == CHARACTER_ANIM_CHARGE_SWING) {
-                    g_BatterAnimState.swingAnim = 2;
+                    g_BatterAnimState.swingAnim = BATTER_SWING_ANIM_CHARGE;
                     g_BatterAnimState.swingAnimFrames++;
                 } else if (batterObj->animId == CHARACTER_ANIM_SLAP_FOLLOW_THROUGH) {
-                    g_BatterAnimState.swingAnim = 3;
+                    g_BatterAnimState.swingAnim = BATTER_SWING_ANIM_SLAP_FOLLOW_THROUGH;
                     g_BatterAnimState.swingAnimFrames++;
                 } else if (batterObj->animId == CHARACTER_ANIM_CHARGE_FOLLOW_THROUGH) {
-                    g_BatterAnimState.swingAnim = 4;
+                    g_BatterAnimState.swingAnim = BATTER_SWING_ANIM_CHARGE_FOLLOW_THROUGH;
                     g_BatterAnimState.swingAnimFrames++;
-                } else if (g_BatterAnimState.swingAnim != 0) {
-                    if (g_BatterAnimState.swingAnim == 9) {
-                        g_BatterAnimState.swingAnim = 0;
+                } else if (g_BatterAnimState.swingAnim != BATTER_SWING_ANIM_NONE) {
+                    if (g_BatterAnimState.swingAnim == BATTER_SWING_ANIM_DONE) {
+                        g_BatterAnimState.swingAnim = BATTER_SWING_ANIM_NONE;
                     } else {
-                        g_BatterAnimState.swingAnim = 9;
+                        g_BatterAnimState.swingAnim = BATTER_SWING_ANIM_DONE;
                         g_BatterAnimState.swingAnimFrames = 0;
                     }
                 }

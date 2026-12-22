@@ -12,20 +12,13 @@
 #include "game/math/game_math.h"
 #include "game/pitching/perfect_pitch_gfx.h"
 #include "HugeAnimStruct.h"
+#include "game/animation/animation_dispatch.h"
 
 // The four Dry Bones have a second model that replaces the character when a pitch hits them. It is
 // entry charId - CHAR_ID_DRYBONES_GRAY + FIRST_DRY_BONES_MODEL of both model tables.
 #define FIRST_DRY_BONES_MODEL 17
 
-typedef struct _AtBatActor {
-    /*0x000*/ u8 _000[0x34];
-    /*0x034*/ VecXYZ pos;
-    /*0x040*/ VecXYZ rot;
-    /*0x04C*/ u8 _04C[0x252 - 0x4C];
-    /*0x252*/ E(s8, CHAR_ID) charId;
-} AtBatActor;
-
-#define ANIM_OBJ(i) ((AtBatActor*)hugeAnimStruct.objects[i])
+#define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 
 // Which captain star swing or star pitch effect is playing.
 typedef enum _CAPTAIN_STAR_EFFECT {
@@ -47,30 +40,13 @@ typedef struct _AtBatEffectState {
     /*0xD5*/ u8 _D5[0x124 - 0xD5];
 } AtBatEffectState;
 
-// Which part of the swing animation the batter is in; set by animation_dispatch.c.
-typedef enum _BATTER_SWING_ANIM {
-    /* 0 */ BATTER_SWING_ANIM_NONE,
-    /* 1 */ BATTER_SWING_ANIM_SLAP,
-    /* 2 */ BATTER_SWING_ANIM_CHARGE,
-    /* 3 */ BATTER_SWING_ANIM_SLAP_FOLLOW_THROUGH,
-    /* 4 */ BATTER_SWING_ANIM_CHARGE_FOLLOW_THROUGH,
-    /* 9 */ BATTER_SWING_ANIM_DONE = 9,
-} BATTER_SWING_ANIM;
-
-typedef struct _BatterSwingAnimState {
-    /*0x00*/ u8 _00[2];
-    /*0x02*/ s16 swingAnimFrames;
-    /*0x04*/ u8 _04[6];
-    /*0x0A*/ E(u8, BATTER_SWING_ANIM) swingAnim;
-} BatterSwingAnimState;
-
 typedef struct _CameraAngleState {
     /*0x0*/ u8 _0[4];
     /*0x4*/ f32 cameraYaw;
 } CameraAngleState;
 
 extern AtBatEffectState g_MatchHudState;
-extern BatterSwingAnimState g_BatterAnimState;
+extern PlayTracking g_BatterAnimState;
 extern CameraAngleState g_CameraYawWhenUpdated;
 
 extern void fn_80011578(void);
@@ -300,7 +276,7 @@ void dryBonesHitByPitch_stop(void) {
 
 // .text:0x0006A300 size:0x100 mapped:0x806A9394
 void dryBonesHitByPitch_update(void) {
-    AtBatActor* actor;
+    AnimObject* actor;
     BallModel* model;
 
     if (g_MatchHudState.dryBonesHitByPitchActive == FALSE) {
@@ -323,9 +299,9 @@ void dryBonesHitByPitch_update(void) {
     model->pos.x = actor->pos.x;
     model->pos.y = -actor->pos.y;
     model->pos.z = actor->pos.z;
-    model->rot.x = actor->rot.x;
-    model->rot.y = -actor->rot.y;
-    model->rot.z = actor->rot.z;
+    model->rot.x = actor->rotation.x;
+    model->rot.y = -actor->rotation.y;
+    model->rot.z = actor->rotation.z;
 }
 
 // .text:0x0006A2A4 size:0x5C mapped:0x806A9338

@@ -23,20 +23,9 @@
 #include "C3/actor/actorAnim.h"
 #include "main/model/File_0x800bda94.h"
 #include "HugeAnimStruct.h"
+#include "game/animation/anim_object.h"
 
 typedef void (*ChargeTevCallback)(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
-
-// An entry of the hugeAnimStruct actor table at +0x2C50.
-typedef struct _ChargeAnimActor {
-    /*0x000*/ u8 _000[0x34];
-    /*0x034*/ VecXYZ pos;
-    /*0x040*/ u8 _040[0x5C - 0x40];
-    /*0x05C*/ ChargeTevCallback tevCallback;
-    /*0x060*/ u8 _060[0x252 - 0x60];
-    /*0x252*/ E(s8, CHAR_ID) charId;
-    /*0x253*/ u8 _253;
-    /*0x254*/ s8 animIndex;
-} ChargeAnimActor;
 
 typedef struct _ChargeSlot {
     /*0x00*/ s16 actorIndex; // -1 = free
@@ -86,11 +75,11 @@ typedef struct _ChargeFadeNode {
     /*0x16*/ u8 timer;
 } ChargeFadeNode;
 
-#define ANIM_OBJ(i) ((ChargeAnimActor*)hugeAnimStruct.objects[i])
+#define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 
 extern u8 drawBufferIndex;
 extern void addDrawCallback(s32 arg0, void* arg1);
-extern ChargeAnimActor* fn_80011570(void* model);
+extern AnimObject* fn_80011570(void* model);
 extern void spawnChargeParticles(VecXYZ* origin, VecXYZ* pos, ChargeBurstParams* params, f32 scale, u8 effectId);
 extern void setParticleGroupAlpha(u8 effectId, f32 value);
 
@@ -174,7 +163,7 @@ int chargeEffect_getSlot(int actorIndex) {
 
 // .text:0x000C1770 size:0x1C0 mapped:0x80700804
 void chargeEffect_start(int actorIndex) {
-    ChargeAnimActor* actor = ANIM_OBJ(actorIndex);
+    AnimObject* actor = ANIM_OBJ(actorIndex);
     int slot;
 
     if (actor == NULL) {
@@ -199,7 +188,7 @@ void chargeEffect_start(int actorIndex) {
 
 // .text:0x000C1344 size:0x42C mapped:0x807003D8
 void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fullyCharged) {
-    ChargeAnimActor* actor;
+    AnimObject* actor;
     int slot;
     int row;
     u8 alpha;
@@ -222,7 +211,7 @@ void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fu
             chargeSlots[slot].burstTimer = chargeBurstParams.startDelay[1];
             spawnChargeParticles(&chargeSlots[slot].origin, &chargeSlots[slot].pos, &chargeBurstParams,
                         chargeBurstSettings[0] / 100000.0f, getChargeEffectId(slot));
-            actor->tevCallback = chargeTex_addTevStage;
+            actor->tevCallback = (void*)chargeTex_addTevStage;
         }
     }
     sin(charge * chargeWaveFreq[slot] / 100.0f);
@@ -246,7 +235,7 @@ void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fu
 // .text:0x000C11CC size:0x178 mapped:0x80700260
 void chargeEffect_end(int actorIndex, BOOL immediate) {
     int slot = findChargeSlot(actorIndex);
-    ChargeAnimActor* actor;
+    AnimObject* actor;
     ChargeFadeNode* node;
 
     if (slot < 0) {
@@ -271,7 +260,7 @@ void chargeEffect_end(int actorIndex, BOOL immediate) {
 void chargeEffect_updateFade(void) {
     int row;
     ChargeFadeNode* node = (ChargeFadeNode*)currentDrawingItem;
-    ChargeAnimActor* actor = ANIM_OBJ(node->actorIndex);
+    AnimObject* actor = ANIM_OBJ(node->actorIndex);
     int slot = findChargeSlot(node->actorIndex);
 
     if (slot < 0) {
@@ -299,7 +288,7 @@ void chargeTex_init(void) {
 // .text:0x000C0DD8 size:0x1B4 mapped:0x806FFE6C
 void chargeTex_addTevStage(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords) {
     Mtx texMtx;
-    int slot = findChargeSlot(fn_80011570(model)->animIndex);
+    int slot = findChargeSlot(fn_80011570(model)->objIndex);
 
     if (slot >= 0) {
         GXLoadTexObj(&chargeTexObj, *map);
@@ -356,7 +345,7 @@ void chargeGlow_start(int slot) {
 // .text:0x000C0AD8 size:0x174 mapped:0x806FFB6C
 void chargeGlow_update(void) {
     ChargeGlowNode* node = (ChargeGlowNode*)currentDrawingItem;
-    ChargeAnimActor* actor = ANIM_OBJ(node->actorIndex);
+    AnimObject* actor = ANIM_OBJ(node->actorIndex);
 
     if (node->stop == FALSE && actor != NULL) {
         addDrawCallback(0, &chargeGlowEntries[node->slot][drawBufferIndex]);
