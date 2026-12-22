@@ -175,14 +175,14 @@ typedef struct MenuWorkBuffer {
     /* 0x197298 */ s16 nextPageArrowShown[2]; // per message window
     /* 0x19729C */ s16 enableWindow[2]; // windows that menuMessage_openWindowsTask opens
     /* 0x1972A0 */ s16 textHandles[2];
-    /* 0x1972A4 */ s16 accentShown[2]; // per message window
+    /* 0x1972A4 */ s16 bubbleShown[2]; // per message window
     /* 0x1972A8 */ u8 _1972A8[0x1972AA - 0x1972A8];
     /* 0x1972AA */ s16 portrait; // icon beside window 0
-    /* 0x1972AC */ s16 accentKind[2]; // per message window
+    /* 0x1972AC */ s16 bubbleKind[2]; // per message window: 0 round, 1 cloud, 2 spiky, 3 spiky with burst marks
     /* 0x1972B0 */ s16 choice; // line picked in a choice list
     /* 0x1972B2 */ s16 choosing;
     /* 0x1972B4 */ s16 yesNoStyle;
-    /* 0x1972B6 */ u8 yesNoKind; // yesNoPromptStyles[yesNoStyle]
+    /* 0x1972B6 */ u8 yesNoKind; // which of the three yes/no windows: yesNoPromptKinds[yesNoStyle]
     /* 0x1972B7 */ u8 yesNoFirstAnswer;
     /* 0x1972B8 */ u8 textBank;
     /* 0x1972B9 */ u8 windowVisible[2];

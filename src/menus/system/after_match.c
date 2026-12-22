@@ -49,7 +49,7 @@ void changeScreenVariables(u16 screen);
 void challenge_applyCaptainMatchResult(void);
 int challenge_isBowserCampaignComplete(void);
 
-DebugMenuText afterMatchDebugMenuText = {
+DebugMenuText debugMenuText_afterMatch = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",

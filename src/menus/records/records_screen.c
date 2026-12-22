@@ -533,7 +533,7 @@ void records_updateMenuOption(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00067B94 size:0x1B4 mapped:0x806A6C28
-void records_updateTitleBar(TextScene *scene, MenuEntry *entry) {
+void records_updateTitleRoot(TextScene *scene, MenuEntry *entry) {
     updatePlayedRecord(scene, entry);
 }
 
@@ -658,7 +658,7 @@ void records_updatePageSelectOption(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00066E14 size:0x1B4 mapped:0x806A5EA8
-void records_updateMedalGridPanel(TextScene *scene, MenuEntry *entry) {
+void records_updateMedalGridRoot(TextScene *scene, MenuEntry *entry) {
     updatePlayedRecord(scene, entry);
 }
 
@@ -769,7 +769,7 @@ void records_updateMedalGridStar(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x000665C0 size:0x19C mapped:0x806A5654
-void records_updateMedalGridUnearnedMark(TextScene *scene, MenuEntry *entry) {
+void records_updateMedalGridNotFirstPlate(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -841,7 +841,7 @@ void records_updateMedalGridCursor(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00066188 size:0x1B4 mapped:0x806A521C
-void records_updateMvpGridPanel(TextScene *scene, MenuEntry *entry) {
+void records_updateMvpGridRoot(TextScene *scene, MenuEntry *entry) {
     updatePlayedRecord(scene, entry);
 }
 
@@ -901,7 +901,7 @@ static inline void setRankingPortrait(TextScene *scene, MenuEntry *entry) {
     setRecordFrame(scene, entry, (u32)index << 16);
 }
 
-static inline void showRankingRowPanel(TextScene *scene, MenuEntry *entry, GameInitVariables *settings) {
+static inline void showRankingRowRoot(TextScene *scene, MenuEntry *entry, GameInitVariables *settings) {
     if (entry->group == RECORDS_GROUP_TOY_FIELD) {
         setRecordFrame(scene, entry, 6 << 16);
     } else {
@@ -1020,7 +1020,7 @@ static inline void showIfUnderGridCursor(TextScene *scene, MenuEntry *entry) {
     }
 }
 
-// Shared by fn_2_636A4, fn_2_63BEC, fn_2_63F58, fn_2_64128 and records_updateRankingPanel.
+// Shared by records_updateRankingCoinRoot, records_updateRankingUnit, records_updateRankingEmeraldRoot, records_updateRankingTimesSign and records_updateRankingRoot.
 static inline void updateRankingPiece(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
@@ -1117,7 +1117,7 @@ void records_updateMvpGridCursor(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00065850 size:0x1B0 mapped:0x806A48E4
-void records_updateMvpGridUnearnedMark(TextScene *scene, MenuEntry *entry) {
+void records_updateMvpGridNotMvpPlate(TextScene *scene, MenuEntry *entry) {
     RecordCharacterFlags *status = &lbl_80354768;
     takeRequestedState(entry);
     switch (entry->state) {
@@ -1233,12 +1233,12 @@ void records_updateMvpProfileText(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00065258 size:0x17C mapped:0x806A42EC
-void fn_2_65258(TextScene *scene, MenuEntry *entry) {
+void records_updateMinigameTabArrows(TextScene *scene, MenuEntry *entry) {
     updateUnreversedRecord(scene, entry);
 }
 
 // .text:0x000650A4 size:0x1B4 mapped:0x806A4138
-void records_updateMinigameTabPanel(TextScene *scene, MenuEntry *entry) {
+void records_updateMinigameTabRoot(TextScene *scene, MenuEntry *entry) {
     updatePlayedPieceRecord(scene, entry);
 }
 
@@ -1293,12 +1293,12 @@ void records_updateMinigameTab(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00064C50 size:0x1D0 mapped:0x806A3CE4
-void records_updateRankingPanel(TextScene *scene, MenuEntry *entry) {
+void records_updateRankingRoot(TextScene *scene, MenuEntry *entry) {
     updateRankingPiece(scene, entry);
 }
 
 // .text:0x000648CC size:0x384 mapped:0x806A3960
-void records_updateRankingRowPanel(TextScene *scene, MenuEntry *entry) {
+void records_updateRankingRowRoot(TextScene *scene, MenuEntry *entry) {
     GameInitVariables *settings = &g_d_GameSettings;
     takeRequestedState(entry);
     switch (entry->state) {
@@ -1307,10 +1307,10 @@ void records_updateRankingRowPanel(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        showRankingRowPanel(scene, entry, settings);
+        showRankingRowRoot(scene, entry, settings);
         break;
     case ENTRY_STATE_REFRESH:
-        showRankingRowPanel(scene, entry, settings);
+        showRankingRowRoot(scene, entry, settings);
         break;
     case ENTRY_STATE_HIDE:
         entry->timer = 0x1A;
@@ -1326,12 +1326,12 @@ void records_updateRankingRowPanel(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x000646FC size:0x1D0 mapped:0x806A3790
-void fn_2_646FC(TextScene *scene, MenuEntry *entry) {
+void records_updateRankingPortraitPlate(TextScene *scene, MenuEntry *entry) {
     updateRestartedRecord(scene, entry);
 }
 
 // .text:0x0006452C size:0x1D0 mapped:0x806A35C0
-void records_updateRankingPortraitFrame(TextScene *scene, MenuEntry *entry) {
+void records_updateRankingPortraitRoot(TextScene *scene, MenuEntry *entry) {
     updateRestartedRecord(scene, entry);
 }
 
@@ -1366,17 +1366,17 @@ void records_updateRankingPortrait(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00064128 size:0x1D0 mapped:0x806A31BC
-void fn_2_64128(TextScene *scene, MenuEntry *entry) {
+void records_updateRankingTimesSign(TextScene *scene, MenuEntry *entry) {
     updateRankingPiece(scene, entry);
 }
 
 // .text:0x00063F58 size:0x1D0 mapped:0x806A2FEC
-void fn_2_63F58(TextScene *scene, MenuEntry *entry) {
+void records_updateRankingEmeraldRoot(TextScene *scene, MenuEntry *entry) {
     updateRankingPiece(scene, entry);
 }
 
 // .text:0x00063DBC size:0x19C mapped:0x806A2E50
-void fn_2_63DBC(TextScene *scene, MenuEntry *entry) {
+void records_updateRankingEmerald(TextScene *scene, MenuEntry *entry) {
     s16 *timer;
     s16 prev;
 
@@ -1417,12 +1417,12 @@ void fn_2_63DBC(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00063BEC size:0x1D0 mapped:0x806A2C80
-void fn_2_63BEC(TextScene *scene, MenuEntry *entry) {
+void records_updateRankingUnit(TextScene *scene, MenuEntry *entry) {
     updateRankingPiece(scene, entry);
 }
 
 // .text:0x00063A64 size:0x188 mapped:0x806A2AF8
-void fn_2_63A64(TextScene *scene, MenuEntry *entry) {
+void records_updateRankingStar(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -1481,12 +1481,12 @@ void records_updateRankingPlace(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x000636A4 size:0x1D0 mapped:0x806A2738
-void fn_2_636A4(TextScene *scene, MenuEntry *entry) {
+void records_updateRankingCoinRoot(TextScene *scene, MenuEntry *entry) {
     updateRankingPiece(scene, entry);
 }
 
 // .text:0x00063570 size:0x134 mapped:0x806A2604
-void fn_2_63570(TextScene *scene, MenuEntry *entry) {
+void records_updateRankingCoin(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -1601,7 +1601,7 @@ static inline s32 selectedRankingCount(MenuEntry *entry) {
 }
 
 // .text:0x00062A38 size:0x2E0 mapped:0x806A1ACC
-void records_updateRankingHitPower(TextScene *scene, MenuEntry *entry) {
+void records_updateRankingMaxPoints(TextScene *scene, MenuEntry *entry) {
     s32 value;
     s32 hundreds;
     takeRequestedState(entry);
@@ -1690,12 +1690,12 @@ static inline void updateGrandPrixTabRecord(TextScene *scene, MenuEntry *entry) 
 }
 
 // .text:0x000627F4 size:0x244 mapped:0x806A1888
-void fn_2_627F4(TextScene *scene, MenuEntry *entry) {
+void records_updateRankingGradeLabel(TextScene *scene, MenuEntry *entry) {
     updateGrandPrixTabRecord(scene, entry);
 }
 
 // .text:0x000625B0 size:0x244 mapped:0x806A1644
-void records_updateRankingGradeLabel(TextScene *scene, MenuEntry *entry) {
+void records_updateRankingGradeRoot(TextScene *scene, MenuEntry *entry) {
     updateGrandPrixTabRecord(scene, entry);
 }
 
@@ -1783,7 +1783,7 @@ void records_updateMinigameLockedNotice(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00061F5C size:0x1B4 mapped:0x806A0FF0
-void records_updateTrophyPanel(TextScene *scene, MenuEntry *entry) {
+void records_updateTrophyRoot(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -1938,7 +1938,7 @@ void records_updateTrophyNotWon(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00061794 size:0x1B4 mapped:0x806A0828
-void records_updateSuperstarGridPanel(TextScene *scene, MenuEntry *entry) {
+void records_updateSuperstarGridRoot(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -2079,7 +2079,7 @@ void records_updateSuperstarGridStar(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00061104 size:0x1A4 mapped:0x806A0198
-void records_updateSuperstarGridUnearnedMark(TextScene *scene, MenuEntry *entry) {
+void records_updateSuperstarGridNotSuperstarPlate(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -2115,7 +2115,7 @@ void records_updateSuperstarGridUnearnedMark(TextScene *scene, MenuEntry *entry)
 }
 
 // .text:0x00060F7C size:0x188 mapped:0x806A0010
-void fn_2_60F7C(TextScene *scene, MenuEntry *entry) {
+void records_updateGrandPrixPanel(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -2225,7 +2225,7 @@ static inline void drawBlanked4(TextScene *scene, MenuEntry *entry, s32 value, u
 }
 
 // .text:0x00060DF4 size:0x188 mapped:0x8069FE88
-void records_updateGrandPrixPortraitFrame(TextScene *scene, MenuEntry *entry) {
+void records_updateGrandPrixPortraitRoot(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -2275,7 +2275,7 @@ void records_updateGrandPrixPortrait(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00060AF0 size:0x188 mapped:0x8069FB84
-void fn_2_60AF0(TextScene *scene, MenuEntry *entry) {
+void records_updateGrandPrixGradeLabel(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -2377,7 +2377,7 @@ void records_updateGrandPrixTotalScore(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00060394 size:0x188 mapped:0x8069F428
-void fn_2_60394(TextScene *scene, MenuEntry *entry) {
+void records_updateGrandPrixTotalLabel(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -2401,7 +2401,7 @@ void fn_2_60394(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x0006020C size:0x188 mapped:0x8069F2A0
-void records_updateGrandPrixPanel(TextScene *scene, MenuEntry *entry) {
+void records_updateGrandPrixContentRoot(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -2618,7 +2618,7 @@ void records_updateGrandPrixPoints(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x0005EEBC size:0x1D0 mapped:0x8069DF50
-void records_updateGrandPrixWindow(TextScene *scene, MenuEntry *entry) {
+void records_updateGrandPrixRoot(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:

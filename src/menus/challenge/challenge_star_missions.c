@@ -660,7 +660,8 @@ void challenge_showDifficultyAndLineupMissions(void) {
     }
 }
 
-void challenge_showHiddenMissionsByStarCount(void) {
+// Same rule as challenge_showMissionsByStarCount; only missions not shown yet are tested.
+void challenge_showMissionsByStarCountSkipShown(void) {
     E(int, CHAR_ID) charID;
     s32 mission;
     s16 mode;

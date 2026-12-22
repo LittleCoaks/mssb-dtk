@@ -198,7 +198,7 @@ static u8 lbl_2_bss_408[0x350];
 static E(s16, CHAR_ID) cssRosterCharIDs[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 static s8 cssPresetUsable[4];
 static u8 cssHandedness[0x38];
-static u8 cssExitMenuStep[0x8];
+static u8 cssStartMatchConfirmStep[0x8];
 
 // .text:0x000110B0 size:0x244 mapped:0x80650144
 void teamSelectScreenMain(void) {
@@ -236,7 +236,7 @@ void teamSelectScreenMain(void) {
         css_loadScreen();
         break;
     case 6:
-        css_updateExitMenu();
+        css_updateStartMatchConfirm();
         break;
     case 7:
         if (*(s8 *)&cssWork.exitDelayTimer < 0) {
@@ -3795,11 +3795,11 @@ s32 css_challengeLineupPositionsValid(void) {
 // .text:0x0000323C size:0x180 mapped:0x806422D0
 /* Kept out of line: its caller would otherwise inline it. */
 #pragma dont_inline on
-void css_updateExitMenu(void) {
-    switch (cssExitMenuStep[0]) {
+void css_updateStartMatchConfirm(void) {
+    switch (cssStartMatchConfirmStep[0]) {
     case 0:
         insertSceneTask(messageBox_init, 0x3000);
-        cssExitMenuStep[0]++;
+        cssStartMatchConfirmStep[0]++;
         break;
     case 1:
         switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[lbl_803CBD24[4]].newInput)) {
@@ -3814,7 +3814,7 @@ void css_updateExitMenu(void) {
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_LEAVE);
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LEAVE);
             changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
-            cssExitMenuStep[0] = 0;
+            cssStartMatchConfirmStep[0] = 0;
             cssWork.returnToCaptainSelect = FALSE;
             captainLoadFlags.leaving = 1;
             menuControlVariables->currentState = 8;
@@ -3823,7 +3823,7 @@ void css_updateExitMenu(void) {
             messageBox_close();
             break;
         case 4:
-            cssExitMenuStep[0] = 0;
+            cssStartMatchConfirmStep[0] = 0;
             lbl_803CBD24[4] = 0;
             g_TeamManagement.loadMatchRelInd = 0;
             menuControlVariables->currentState = 2;

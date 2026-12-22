@@ -118,7 +118,7 @@ void assignBattingOrder(u8 team);
 void setCaptainLocInRoster(void);
 void selectRandomStadium(void);
 
-DebugMenuText mainMenuDebugMenuText = {
+DebugMenuText debugMenuText_mainMenu = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",

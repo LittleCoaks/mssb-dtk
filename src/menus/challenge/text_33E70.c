@@ -10,10 +10,10 @@ void text_setPtrToWhereCharsAreStored(s32 blockIndex, s32 bankIndex, s32 stringI
 
 extern MenuWorkBuffer *menuWork;
 extern ChallengeState *challengeState;
-extern s16 coinResultLineIcons[][12]; // [line][ChallengeResultKind]
+extern s16 coinResultLineLabels[][12]; // [line][ChallengeResultKind]
 
 // .text:0x00035DB4 size:0x10C mapped:0x80674E48
-void challengePauseMenu_updateElement190(TextScene *scene, MenuEntry *entry) {
+void challengePauseMenu_updateWindow(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -132,7 +132,7 @@ void challengeSavePrompt_updateRoot(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00035754 size:0x10C mapped:0x806747E8
-void challengeSavePrompt_updateBacking(TextScene *scene, MenuEntry *entry) {
+void challengeSavePrompt_updateWindow(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -151,7 +151,7 @@ void challengeSavePrompt_updateBacking(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x000353FC size:0x358 mapped:0x80674490
-void challengeSavePrompt_updateCursor(TextScene *scene, MenuEntry *entry) {
+void challengeSavePrompt_updateAnswers(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -271,7 +271,7 @@ void difficultyUnlockPopup_updateRoot(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00034F6C size:0x11C mapped:0x80674000
-void difficultyUnlockPopup_updateElement196(TextScene *scene, MenuEntry *entry) {
+void difficultyUnlockPopup_updateWindow(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -325,7 +325,7 @@ void difficultyUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00034BCC size:0x1A4 mapped:0x80673C60
-void difficultyUnlockPopup_updateElement204(TextScene *scene, MenuEntry *entry) {
+void difficultyUnlockPopup_updateNewMark(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -421,7 +421,7 @@ void coinResult_updateRoot(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x000346D8 size:0x16C mapped:0x8067376C
-void coinResult_updateElement32(TextScene *scene, MenuEntry *entry) {
+void coinResult_updateWindow(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -451,7 +451,7 @@ void coinResult_updateElement32(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00034524 size:0x1B4 mapped:0x806735B8
-void coinResult_updateElement40(TextScene *scene, MenuEntry *entry) {
+void coinResult_updateTotalLine(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -482,7 +482,7 @@ void coinResult_updateElement40(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x0003439C size:0x188 mapped:0x80673430
-void coinResult_updateElement36(TextScene *scene, MenuEntry *entry) {
+void coinResult_updateCoin(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -513,7 +513,7 @@ void coinResult_updateElement36(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00034214 size:0x188 mapped:0x806732A8
-void coinResult_updateElement37(TextScene *scene, MenuEntry *entry) {
+void coinResult_updateTitle(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -544,7 +544,7 @@ void coinResult_updateElement37(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00034060 size:0x1B4 mapped:0x806730F4
-void coinResult_updateElement38(TextScene *scene, MenuEntry *entry) {
+void coinResult_updateTotalLabel(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -575,7 +575,7 @@ void coinResult_updateElement38(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00033E70 size:0x1F0 mapped:0x80672F04
-void coinResult_updateLineIcon(TextScene *scene, MenuEntry *entry) {
+void coinResult_updateLineLabel(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -586,7 +586,7 @@ void coinResult_updateLineIcon(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         overrideUIPartTexture(scene, entry->handle, 1, 0x2E,
-                 coinResultLineIcons[entry->row][menuWork->resultKind]);
+                 coinResultLineLabels[entry->row][menuWork->resultKind]);
         break;
     case ENTRY_STATE_HIDE:
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_BACKWARD;

@@ -11,19 +11,19 @@ void messageBox_setAutoConfirm(s32 frames);
 void messageBox_resetAutoConfirm(void);
 void setProgressiveMode(s32 flag);
 
-char progressiveScanDebugBatOrderNames[2][0x20] = { "BAT FIRST", "BAT LAST" };
-char lbl_2_data_2E368[2][0x20] = { "FL", "PC" };
-char progressiveScanDebugHandNames[4][4] = { "RR", "RL", "LR", "LL" };
-char progressiveScanDebugOnOffNames[2][0x20] = { "OFF", "ON" };
-char progressiveScanDebugMenuNames[5][0x20] = {
+char debugBatOrder_progressiveScan[2][0x20] = { "BAT FIRST", "BAT LAST" };
+char debugFlPc_progressiveScan[2][0x20] = { "FL", "PC" };
+char debugHands_progressiveScan[4][4] = { "RR", "RL", "LR", "LL" };
+char debugOffOn_progressiveScan[2][0x20] = { "OFF", "ON" };
+char debugMenuItems_progressiveScan[5][0x20] = {
     "SELECT DEBUG MENU", "HIDE CHARA SET", "STAR PLAYER SET", "KOOPA STA FLAG SET", "CHALLE LEVEL FREE SET",
 };
-char progressiveScanDebugPortLabels[8][0x20] = {
+char debugPortLabels_progressiveScan[8][0x20] = {
     "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>",
 };
-u32 progressiveScanDebugColors[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
-s16 lbl_2_data_2E5B8[12] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
-u8 lbl_2_data_2E5D0[2][13] = {
+u32 debugColors_progressiveScan[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
+s16 captainCharIDs_progressiveScan[12] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
+u8 captainIconMaps_progressiveScan[2][13] = {
     { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 },
     { 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7 },
 };

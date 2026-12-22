@@ -148,7 +148,8 @@ u32 mapModelHandPoseAnims[10] = {
 
 Vec mapObjectRotation = { 0.0f, 0.0f, 0.0f };
 
-Vec mapObjectPrevPos = { 0.0f, 0.0f, 0.0f };
+// Position of the last object mapModels_updateObjects handled: one value for all of them.
+Vec lastMapObjectPos = { 0.0f, 0.0f, 0.0f };
 
 extern MenuWorkBuffer *menuWork;
 extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
@@ -203,7 +204,7 @@ f32 getActorBoneAnimTime(void *actor, u16 bone);
 MapObjectAnims mapObjectAnims;
 MapObjectAnims *mapObjectAnimsPtr;
 HugeAnimStruct *hugeAnimStructPtr;
-static f32 mapObjectMoveHeading;
+static f32 lastMapObjectMoveHeading;
 void *memcpy(void *dst, const void *src, u32 size);
 void storeActorDrawArgs(void *actor, int mode, ...);
 
@@ -1142,13 +1143,13 @@ void mapModels_updateObjects(void) {
     for (i = 0; i < hugeAnimStructPtr->actorCount; i++) {
         rec = &ACTOR_ENTRIES[i];
         memcpy(&position, &rec->pos, sizeof(Vec));
-        PSVECSubtract(&position, &mapObjectPrevPos, &delta);
+        PSVECSubtract(&position, &lastMapObjectPos, &delta);
         delta.x *= -1.0f;
         delta.z *= -1.0f;
         if (delta.x != 0.0f || delta.z != 0.0f) {
-            mapObjectMoveHeading = atan2Safe(delta.z, delta.x);
+            lastMapObjectMoveHeading = atan2Safe(delta.z, delta.x);
         }
-        memcpy(&mapObjectPrevPos, &rec->pos, sizeof(Vec));
+        memcpy(&lastMapObjectPos, &rec->pos, sizeof(Vec));
         if (position.x != 0.0f) {
             rec->pos.x = position.x / 2;
         }

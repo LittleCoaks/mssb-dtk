@@ -33,7 +33,7 @@ u8 lbl_2_bss_34009C[0xA4];
 u8 lbl_2_bss_33FBF8[0x400];
 extern u8 menuNumber[];
 
-DebugMenuText lbl_2_data_2E9F8 = {
+DebugMenuText debugMenuText_saveSelectUI = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -159,7 +159,7 @@ static UIRecordDescriptor saveSelectMenuRecords2[6] = {
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
 
-char lbl_2_data_2F884[6][0x20] = {
+char fileOptionNames_saveSelectUI[6][0x20] = {
     "FIRST", "CONTINUE", "STRONG FIRST", "COPY", "DELETE", "CANCEL"
 };
 

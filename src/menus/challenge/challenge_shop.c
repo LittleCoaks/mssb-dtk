@@ -498,7 +498,7 @@ void challengeShop_task(void) {
             HIDE_GROUP(MAP_GROUP_WINDOW_0) = 1;
             HIDE_GROUP(MAP_GROUP_WINDOW_0_ARROW) = 1;
             HIDE_GROUP(MAP_GROUP_WINDOW_0_PORTRAIT) = 1;
-            menuWork->accentKind[0] = 0;
+            menuWork->bubbleKind[0] = 0;
             menuWork->windowVisible[0] = 0;
             HIDE_GROUP(MAP_GROUP_CHOICES) = 1;
             HIDE_GROUP(MAP_GROUP_WINDOW_0_TEXT) = 1;

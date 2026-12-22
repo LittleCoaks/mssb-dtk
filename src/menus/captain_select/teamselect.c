@@ -411,7 +411,7 @@ void captainSelect_updateCursors(void) {
         captainSelect_handleInputs(1);
     }
     for (slot = 0; slot < 2; slot++) {
-        while (captainSelect_changeModel(menuCursors.captain[slot], previous[slot], slot, 1) == 0 &&
+        while (captainSelect_requestModelLoadWhenCursorRests(menuCursors.captain[slot], previous[slot], slot, 1) == 0 &&
                capSelectState.captainLocked[slot] != 0) {
             previous[slot] = menuCursors.captain[slot];
         }
@@ -530,7 +530,7 @@ void captainSelect_initState(void) {
             }
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 s32 previous = CHAR_ID_NONE;
-                while (captainSelect_changeModel(menuCursors.captain[slot], previous, slot, 1) == 0) {
+                while (captainSelect_requestModelLoadWhenCursorRests(menuCursors.captain[slot], previous, slot, 1) == 0) {
                     previous = menuCursors.captain[slot];
                 }
             }

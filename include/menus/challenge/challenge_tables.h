@@ -54,7 +54,7 @@ extern s32 challengeMinigameLossCoins[5][3];  // coins after a loss
 extern s32 challengeToyFieldLossCoins;
 extern s32 challengeMapObjectCoins;
 extern E(s16, CHAR_ID) challengeUnlockedCharacters[6];
-extern s16 yesNoPromptStyles[10];       // window style of each prompt kind (work byte 0x72B6)
+extern s16 yesNoPromptKinds[10];       // which yes/no window each prompt style uses (MenuWorkBuffer.yesNoKind)
 extern s16 challengeOpponentPatrolLengths[5];        // length of each challengeOpponentPatrolNodes row
 extern s16 *challengeOpponentPatrolNodes[5];       // map nodes an opponent walks between
 extern s32 challengeCaptainWinVoices[7];        // menu sound IDs, by captain; [6] is Bowser Jr.

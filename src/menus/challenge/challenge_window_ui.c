@@ -10,8 +10,8 @@ void moveUIRecordToPart(void *scene, s32 a, s32 b, s32 c);
 
 extern MenuWorkBuffer *menuWork;
 extern ChallengeState *challengeState;
-extern s16 messageAccentOpenFrames[];
-extern s16 messageAccentCloseFrames[];
+extern s16 messageBubbleOpenFrames[];
+extern s16 messageBubbleCloseFrames[];
 
 static inline TextGraphicsObject *nodeOf(TextScene *scene, MenuEntry *entry) {
     return graphicsRelatedArray[scene->firstHandle + entry->handle].object;
@@ -43,12 +43,12 @@ void fn_2_3745C(void) {
 }
 
 // .text:0x00037430 size:0x2C mapped:0x806764C4
-void fn_2_37430(TextScene *scene, MenuEntry *entry) {
+void challengeBoard_hideLayoutRecord(TextScene *scene, MenuEntry *entry) {
     nodeHide(nodeOf(scene, entry));
 }
 
 // .text:0x0003735C size:0xD4 mapped:0x806763F0
-void fn_2_3735C(TextScene *scene, MenuEntry *entry) {
+void challengeBoard_updateStaticRecord(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -68,7 +68,7 @@ void fn_2_3735C(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x000372AC size:0xB0 mapped:0x80676340
-void fn_2_372AC(TextScene *scene, MenuEntry *entry) {
+void challengeBoard_updateHiddenRecord(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -84,7 +84,7 @@ void fn_2_372AC(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x000370F8 size:0x1B4 mapped:0x8067618C
-void fn_2_370F8(TextScene *scene, MenuEntry *entry) {
+void menuMessage_updateScreenDim(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -150,7 +150,7 @@ void menuMessage_updateWindow(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00036D04 size:0x240 mapped:0x80675D98
-void menuMessage_updateAccent(TextScene *scene, MenuEntry *entry) {
+void menuMessage_updateBubble(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -164,18 +164,18 @@ void menuMessage_updateAccent(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_SHOWING;
         break;
     case ENTRY_STATE_SHOWING:
-        if ((nodeFrame(nodeOf(scene, entry)) >> 16) >= messageAccentOpenFrames[entry->index]) {
+        if ((nodeFrame(nodeOf(scene, entry)) >> 16) >= messageBubbleOpenFrames[entry->index]) {
             nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
             entry->state = ENTRY_STATE_SHOWN;
         }
         break;
     case ENTRY_STATE_HIDE:
-        nodeSetFrame(nodeOf(scene, entry), (u32)messageAccentOpenFrames[entry->index] << 16);
+        nodeSetFrame(nodeOf(scene, entry), (u32)messageBubbleOpenFrames[entry->index] << 16);
         nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
         entry->state = ENTRY_STATE_HIDING;
         break;
     case ENTRY_STATE_HIDING:
-        if ((nodeFrame(nodeOf(scene, entry)) >> 16) >= messageAccentCloseFrames[entry->index]) {
+        if ((nodeFrame(nodeOf(scene, entry)) >> 16) >= messageBubbleCloseFrames[entry->index]) {
             nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
             entry->state = ENTRY_STATE_HIDDEN;
         }
@@ -322,7 +322,7 @@ void menuMessage_updateChoiceCursor(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x000363C8 size:0x1C8 mapped:0x8067545C
-void menuMessage_updateChoiceText(TextScene *scene, MenuEntry *entry) {
+void menuMessage_updateTextChoiceCursor(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -349,7 +349,7 @@ void menuMessage_updateChoiceText(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00036204 size:0x1C4 mapped:0x80675298
-void menuMessage_updateAccentKind3(TextScene *scene, MenuEntry *entry) {
+void menuMessage_updateBubbleBurstMarks(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -359,14 +359,14 @@ void menuMessage_updateAccentKind3(TextScene *scene, MenuEntry *entry) {
     case 1:
         break;
     case ENTRY_STATE_SHOW:
-        if (menuWork->accentKind[entry->row] == 3) {
+        if (menuWork->bubbleKind[entry->row] == 3) {
             nodeShow(nodeOf(scene, entry));
             nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
         }
         entry->state = ENTRY_STATE_SHOWN;
         break;
     case ENTRY_STATE_HIDE:
-        if (menuWork->accentKind[entry->row] == 3) {
+        if (menuWork->bubbleKind[entry->row] == 3) {
             nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
         }
         entry->state = ENTRY_STATE_HIDING;
@@ -408,7 +408,7 @@ void challenge_updateNewStarsNotice(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00035EC0 size:0x1B4 mapped:0x80674F54
-void challenge_updatePausePanel(TextScene *scene, MenuEntry *entry) {
+void challengePauseMenu_updateRoot(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:

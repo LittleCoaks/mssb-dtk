@@ -589,7 +589,7 @@ void captainSelect_APress(u8 port) {
 
     val = menuCursors[MENU_CURSOR_CAPTAIN + 1];
     cursorPositions.cursor[1] = val;
-    captainSelect_changeModel(val, -1, 1, TRUE);
+    captainSelect_requestModelLoadWhenCursorRests(val, -1, 1, TRUE);
 }
 
 // .text:0x000151BC size:0x450 mapped:0x80654250
@@ -676,18 +676,20 @@ void captainSelect_BPress(u8 port) {
     cursorSndFx(INPUT_BUTTON_B);
 }
 
+// Waits until the cursor has stayed on one captain for 15 frames, then asks for that captain's model.
+// Returns TRUE when it is not waiting.
 // .text:0x00015104 size:0xB8 mapped:0x80654198
-BOOL captainSelect_changeModel(int currentCharId, int newCharId, u8 port, int showModel) {
-    if (newCharId != currentCharId) {
-        capSelectState.modelLoadDelay[port] = 1;
-    } else if (capSelectState.modelLoadDelay[port] != 0) {
-        if (++capSelectState.modelLoadDelay[port] >= 0xF) {
-            capSelectState.modelLoadRequested[port] = TRUE;
-            capSelectState.modelLoadDelay[port] = 0;
-            captainSelect_setShowModelOnLoad(port, showModel);
+BOOL captainSelect_requestModelLoadWhenCursorRests(int cursor, int previousCursor, u8 slot, int showModel) {
+    if (previousCursor != cursor) {
+        capSelectState.modelLoadDelay[slot] = 1;
+    } else if (capSelectState.modelLoadDelay[slot] != 0) {
+        if (++capSelectState.modelLoadDelay[slot] >= 0xF) {
+            capSelectState.modelLoadRequested[slot] = TRUE;
+            capSelectState.modelLoadDelay[slot] = 0;
+            captainSelect_setShowModelOnLoad(slot, showModel);
         }
     }
-    return capSelectState.modelLoadDelay[port] == 0;
+    return capSelectState.modelLoadDelay[slot] == 0;
 }
 
 // .text:0x000150D0 size:0x34 mapped:0x80654164
@@ -858,7 +860,7 @@ void checkForNewPlayer(void) {
             break;
         }
         prev = -1;
-        while (!captainSelect_changeModel(menuCursors[MENU_CURSOR_CAPTAIN + 1], prev, 1, 1)) {
+        while (!captainSelect_requestModelLoadWhenCursorRests(menuCursors[MENU_CURSOR_CAPTAIN + 1], prev, 1, 1)) {
             prev = menuCursors[MENU_CURSOR_CAPTAIN + 1];
         }
         Static_Stats_Tables.gameSettingsInitialized = 0;

@@ -74,7 +74,7 @@ void moveUIRecordToPart(void *scene, s32 a, s32 b, s32 c);
 void overrideUIPartTexture(void *scene, s32 handle, u32 part, u32 element, s32 frame);
 s32 getUIPartColor(void *scene, s32 a, s32 b, s32 c);
 
-DebugMenuText dictionaryDebugMenuText = {
+DebugMenuText debugMenuText_dictionary = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -199,18 +199,18 @@ UIRecordDescriptor dictionaryUIRecords[49] = {
 MenuEntryDef dictionaryRowLayout[43] = {
     { dictionary_hideLayoutRecord, 0, 0, 0, 27, 0, 0 },
     { dictionary_updateStaticRecord, 1, 0, 0, 1, 0, 0 },
-    { fn_2_58328, 2, 0, 0, 2, 0, 0 },
-    { fn_2_581E0, 3, 0, 0, 3, 0, 0 },
-    { fn_2_58098, 4, 0, 3, 4, 0, 0 },
+    { dictionary_updateWindow, 2, 0, 0, 2, 0, 0 },
+    { dictionary_updateBottomPanel, 3, 0, 0, 3, 0, 0 },
+    { dictionary_updateTitleBar, 4, 0, 3, 4, 0, 0 },
     { dictionary_updateListRowPanel, 5, 0, 3, 5, 0, 0 },
     { dictionary_updateListRowPanel, 6, 1, 3, 6, 0, 0 },
     { dictionary_updateListRowPanel, 7, 2, 3, 7, 0, 0 },
     { dictionary_updateListRowPanel, 8, 3, 3, 8, 0, 0 },
     { dictionary_updateListRowPanel, 9, 4, 3, 9, 0, 0 },
-    { fn_2_57F50, 10, 0, 2, 10, 0, 0 },
-    { dictionary_updateMultiPageMark, 11, 0, 3, 11, 0, 0 },
-    { fn_2_5786C, 12, 0, 3, 12, 0, 0 },
-    { fn_2_57724, 13, 1, 3, 13, 0, 0 },
+    { dictionary_updateBook, 10, 0, 2, 10, 0, 0 },
+    { dictionary_updateNextPageButton, 11, 0, 3, 11, 0, 0 },
+    { dictionary_updateScrollArrows, 12, 0, 3, 12, 0, 0 },
+    { dictionary_updateScrollArrows2, 13, 1, 3, 13, 0, 0 },
     { dictionary_updateListCursor, 14, 0, 5, 14, 0, 0 },
     { dictionary_updateCategoryTab, 15, 0, 0, 15, 0, 0 },
     { dictionary_updateCategoryTab, 16, 1, 0, 16, 0, 0 },
@@ -224,10 +224,10 @@ MenuEntryDef dictionaryRowLayout[43] = {
     { dictionary_updateCategoryTab, 24, 9, 0, 24, 0, 0 },
     { dictionary_updateCategoryTab, 25, 10, 0, 25, 0, 0 },
     { dictionary_updateCategoryCursor, 26, 0, 4, 26, 0, 0 },
-    { fn_2_56E8C, 27, 0, 2, 32, 6, 0 },
-    { fn_2_56E8C, 28, 1, 2, 33, 7, 0 },
-    { fn_2_56C34, 29, 0, 2, 34, 0, 0 },
-    { fn_2_56C34, 30, 1, 2, 35, 1, 0 },
+    { dictionary_updateIntroText, 27, 0, 2, 32, 6, 0 },
+    { dictionary_updateIntroText, 28, 1, 2, 33, 7, 0 },
+    { dictionary_updateIntroTitle, 29, 0, 2, 34, 0, 0 },
+    { dictionary_updateIntroTitle, 30, 1, 2, 35, 1, 0 },
     { dictionary_updateEntryTitle, 31, 0, 3, 36, 2, 0 },
     { dictionary_updateListRow, 32, 0, 3, 37, 0, 0 },
     { dictionary_updateListRow, 33, 1, 3, 38, 1, 0 },
@@ -235,9 +235,9 @@ MenuEntryDef dictionaryRowLayout[43] = {
     { dictionary_updateListRow, 35, 3, 3, 40, 3, 0 },
     { dictionary_updateListRow, 36, 4, 3, 41, 4, 0 },
     { dictionary_updateDescription, 37, 0, 3, 42, 8, 0 },
-    { dictionary_updatePagePrompt, 38, 0, 6, 43, 0, 0 },
-    { dictionary_updatePagePromptIcon, 39, 0, 6, 44, 0, 0 },
-    { dictionary_updatePageCounter, 40, 0, 6, 45, 0, 0 },
+    { dictionary_updatePageCounterRoot, 38, 0, 6, 43, 0, 0 },
+    { dictionary_updatePageCounterWindow, 39, 0, 6, 44, 0, 0 },
+    { dictionary_updatePageDigitsRoot, 40, 0, 6, 45, 0, 0 },
     { dictionary_updatePageTotal, 41, 0, 6, 46, 0, 0 },
     { dictionary_updatePageNumber, 42, 0, 6, 47, 0, 0 },
 };
@@ -277,7 +277,7 @@ static inline s16 dictionaryPageCount(void) {
 }
 
 // .text:0x0005786C size:0x148 mapped:0x80696900
-void fn_2_5786C(TextScene *scene, MenuEntry *entry) {
+void dictionary_updateScrollArrows(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -301,7 +301,7 @@ void fn_2_5786C(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00057724 size:0x148 mapped:0x806967B8
-void fn_2_57724(TextScene *scene, MenuEntry *entry) {
+void dictionary_updateScrollArrows2(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -428,7 +428,7 @@ void dictionary_updateCategoryCursor(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00056E8C size:0x258 mapped:0x80695F20
-void fn_2_56E8C(TextScene *scene, MenuEntry *entry) {
+void dictionary_updateIntroText(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -474,7 +474,7 @@ void fn_2_56E8C(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00056C34 size:0x258 mapped:0x80695CC8
-void fn_2_56C34(TextScene *scene, MenuEntry *entry) {
+void dictionary_updateIntroTitle(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -682,7 +682,7 @@ void dictionary_updateDescription(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00056160 size:0x260 mapped:0x806951F4
-void dictionary_updatePagePrompt(TextScene *scene, MenuEntry *entry) {
+void dictionary_updatePageCounterRoot(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -723,7 +723,7 @@ void dictionary_updatePagePrompt(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00055FD8 size:0x188 mapped:0x8069506C
-void dictionary_updatePagePromptIcon(TextScene *scene, MenuEntry *entry) {
+void dictionary_updatePageCounterWindow(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:
@@ -758,7 +758,7 @@ void dictionary_updatePagePromptIcon(TextScene *scene, MenuEntry *entry) {
 }
 
 // .text:0x00055DD8 size:0x200 mapped:0x80694E6C
-void dictionary_updatePageCounter(TextScene *scene, MenuEntry *entry) {
+void dictionary_updatePageDigitsRoot(TextScene *scene, MenuEntry *entry) {
     takeRequestedState(entry);
     switch (entry->state) {
     case ENTRY_STATE_INIT:

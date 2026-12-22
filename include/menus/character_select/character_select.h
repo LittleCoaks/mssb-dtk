@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 
-void css_updateExitMenu(void);
+void css_updateStartMatchConfirm(void);
 s32 css_challengeLineupPositionsValid(void);
 void css_markLockedCharacters(void);
 E(u8, BOOL) closeZMenu(u8 port);

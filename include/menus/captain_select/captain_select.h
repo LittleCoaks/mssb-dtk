@@ -10,7 +10,7 @@ void captainSelect_setModelAnim(u8 port, int state);
 void captainSelect_handleCursor(u8 port, controllerInputStruct *input);
 void captainSelect_randomizeCaptainForSlot(int slot);
 void captainSelect_requestModelLoad(u8 idx);
-BOOL captainSelect_changeModel(int currentCharId, int newCharId, u8 port, int showModel);
+BOOL captainSelect_requestModelLoadWhenCursorRests(int cursor, int previousCursor, u8 slot, int showModel);
 void captainSelect_BPress(u8 port);
 void captainSelect_APress(u8 port);
 void stepCursorLeftRight(s32 *value, u8 port, int max);

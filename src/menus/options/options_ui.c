@@ -16,7 +16,7 @@
 #include "header_rep_data.h"
 
 extern MenuWorkBuffer *menuWork;
-DebugMenuText optionsUIDebugMenuText = {
+DebugMenuText debugMenuText_optionsUI = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",

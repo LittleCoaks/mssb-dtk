@@ -12,7 +12,7 @@ typedef struct _SortEntry {
 void challenge_showMinigameAndCoinMissions(void);
 void challenge_showRecruitAndCaptainMissions(void);
 void challenge_showSecretMapMissions(void);
-void challenge_showHiddenMissionsByStarCount(void);
+void challenge_showMissionsByStarCountSkipShown(void);
 void challenge_showDifficultyAndLineupMissions(void);
 void challenge_showMissionsByStarCount(void);
 void challenge_checkCoinMissions(void);

@@ -157,7 +157,7 @@ E(s16, CHAR_ID) challengeUnlockedCharacters[6] = {
     CHAR_ID_MONTY, CHAR_ID_TOADETTE, CHAR_ID_PETEY,
     CHAR_ID_DIXIE, CHAR_ID_BABYLUIGI, CHAR_ID_BRO_HAMMER,
 };
-s16 yesNoPromptStyles[10] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+s16 yesNoPromptKinds[10] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 CamPreset menuCameraPresets[20] = {
     { { -0.730432f, -0.705668f, -9.87143f }, { -0.47468f, -0.79242f, -8.908588f }, 906.0f, 2708.0f, 1.0f },

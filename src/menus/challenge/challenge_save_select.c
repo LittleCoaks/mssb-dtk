@@ -24,7 +24,7 @@
 #include "main/mcard/mcard_scene.h"
 #include "menus/challenge/challenge_work.h"
 
-DebugMenuText lbl_2_data_1F4D8 = {
+DebugMenuText debugMenuText_saveSelect = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -43,7 +43,7 @@ u8 lbl_2_data_1F79C[0x28] = {
     4, 3, 1, 2, 5, 1, 2, 4, 6, 8, 7, 6, 8, 5, 3, 3, 5, 7, 4, 6,
 };
 
-char lbl_2_data_1F7C4[6][0x20] = {
+char fileOptionNames_saveSelect[6][0x20] = {
     "FIRST", "CONTINUE", "STRONG FIRST", "COPY", "DELETE", "CANCEL",
 };
 

@@ -27,7 +27,7 @@ enum {
     OPTIONS_SCREEN_SAVE_WAIT = 6,
 };
 
-DebugMenuText optionsScreenDebugMenuText = {
+DebugMenuText debugMenuText_optionsScreen = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",

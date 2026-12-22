@@ -62,14 +62,14 @@ typedef enum ChallengeMapGroup {
     MAP_GROUP_WINDOW_0 = 2,
     MAP_GROUP_WINDOW_0_ARROW = 3,
     MAP_GROUP_WINDOW_0_PORTRAIT = 4,
-    MAP_GROUP_WINDOW_0_ACCENT_0 = 5,
-    MAP_GROUP_WINDOW_0_ACCENT_1 = 6,
-    MAP_GROUP_WINDOW_0_ACCENT_2 = 7,
+    MAP_GROUP_WINDOW_0_BUBBLE_0 = 5,
+    MAP_GROUP_WINDOW_0_BUBBLE_1 = 6,
+    MAP_GROUP_WINDOW_0_BUBBLE_2 = 7,
     MAP_GROUP_WINDOW_1 = 8,
     MAP_GROUP_WINDOW_1_ARROW = 9,
-    MAP_GROUP_WINDOW_1_ACCENT_0 = 10,
-    MAP_GROUP_WINDOW_1_ACCENT_1 = 11,
-    MAP_GROUP_WINDOW_1_ACCENT_2 = 12,
+    MAP_GROUP_WINDOW_1_BUBBLE_0 = 10,
+    MAP_GROUP_WINDOW_1_BUBBLE_1 = 11,
+    MAP_GROUP_WINDOW_1_BUBBLE_2 = 12,
     MAP_GROUP_HUD_PORTRAIT = 13,
     MAP_GROUP_CHOICES = 14,
     MAP_GROUP_PAUSE_MENU = 22,
@@ -89,7 +89,7 @@ typedef enum ChallengeMapGroup {
     MAP_GROUP_NEW_STAR_ITEM = 60,
     MAP_GROUP_WINDOW_0_TEXT = 61,
     MAP_GROUP_WINDOW_1_TEXT = 62,
-    MAP_GROUP_CHOICE_TEXT = 63
+    MAP_GROUP_TEXT_CHOICE_CURSOR = 63
 } ChallengeMapGroup;
 
 // Menu groups of the ending screen (ChallengeState.isEndingScene is set). The message window groups are
@@ -121,7 +121,7 @@ typedef struct ChallengeTask {
     /* 0x12 */ u16 priority;
     /* 0x14 */ s16 timer;
     /* 0x16 */ s16 arg;
-    /* 0x18 */ s16 accentStart[2]; // menuMessage_showAccentsTask: windows whose accent starts
+    /* 0x18 */ s16 bubbleStart[2]; // menuMessage_showBubblesTask: windows whose bubble starts
     /* 0x1C */ u8 _1C[0x28 - 0x1C];
     /* 0x28 */ s8 phase;
 } ChallengeTask;

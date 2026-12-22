@@ -3,7 +3,7 @@ Status: complete
 
 ## Open questions
 - `lbl_80353B98` (a second lineup table, fully written here) has no name yet. Only css_fillSlotRandomly shows that its roster slot is unsigned; the menus never read the table.
-- `#pragma dont_inline` still guards css_updateExitMenu. Without it that function inlines into teamSelectScreenMain (39.69%). Check the translation unit boundary first.
+- `#pragma dont_inline` still guards css_updateStartMatchConfirm. Without it that function inlines into teamSelectScreenMain (39.69%). Check the translation unit boundary first.
 
 ## Challenge presets and saved lineup
 

@@ -54,7 +54,7 @@ static u8 lbl_2_bss_B2C4[0x37C];
 static TitlePrompt *titlePrompt;
 extern menuControlStruct *menuControlVariables;
 
-DebugMenuText titleScreenDebugMenuText = {
+DebugMenuText debugMenuText_titleScreen = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
