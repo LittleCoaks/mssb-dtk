@@ -3316,11 +3316,18 @@ void allocMatchModelMemory(int mode) {
     }
 }
 
+/* ModelInitTask.step in loadBallModelsTask. */
+enum BALL_MODEL_LOAD_STEP {
+    BALL_MODEL_LOAD_START,  // starts the ARAM transfer of the ball model file
+    BALL_MODEL_LOAD_WAIT,   // waits for the disk
+    BALL_MODEL_LOAD_FINISH, // clears _307B and removes the task
+};
+
 void loadBallModelsTask(void) {
     ModelInitTask* task = (ModelInitTask*)currentDrawingItem;
 
     switch (task->step) {
-    case 0:
+    case BALL_MODEL_LOAD_START:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             hugeAnimStruct.actLayout = ARAMTransfer(&BallModelFiles[1], 0, 0, 0);
         } else {
@@ -3328,12 +3335,12 @@ void loadBallModelsTask(void) {
         }
         task->step++;
         break;
-    case 1:
+    case BALL_MODEL_LOAD_WAIT:
         if (MODEL_ANIM_READY) {
             task->step++;
         }
         break;
-    case 2:
+    case BALL_MODEL_LOAD_FINISH:
         hugeAnimStruct._307B = 0;
         removeCurrentDrawingItem();
         break;
@@ -3600,13 +3607,20 @@ void allocMatchAnimBanks(int mode) {
     hugeAnimStruct._2D68 = -1;
 }
 
+/* ModelInitTask.step in initMatchModelsTask. Any later step is the finish. */
+enum MATCH_MODEL_INIT_STEP {
+    MATCH_MODEL_INIT_START_BALLS, // inserts loadBallModelsTask and sets _307B
+    MATCH_MODEL_INIT_WAIT_BALLS,  // waits for _307B to clear
+    MATCH_MODEL_INIT_SETUP,       // shadows and ball models
+};
+
 void initMatchModelsTask(void) {
     ModelInitTask* task = (ModelInitTask*)currentDrawingItem;
     u8* itemState = &task->step;
     ModelInitTask* fresh;
 
     switch (*itemState) {
-    case 0:
+    case MATCH_MODEL_INIT_START_BALLS:
         fresh = (ModelInitTask*)insertSceneTask(loadBallModelsTask, 0);
         fresh->step = 0;
         fresh->_16 = 0;
@@ -3614,12 +3628,12 @@ void initMatchModelsTask(void) {
         hugeAnimStruct._307B = 1;
         (*itemState)++;
         break;
-    case 1:
+    case MATCH_MODEL_INIT_WAIT_BALLS:
         if (hugeAnimStruct._307B == 0) {
             *itemState = *itemState + 1;
         }
         break;
-    case 2:
+    case MATCH_MODEL_INIT_SETUP:
         enableStadiumShadows();
         hugeAnimStruct._307C = 0;
         hugeAnimStruct._307D = 0;
