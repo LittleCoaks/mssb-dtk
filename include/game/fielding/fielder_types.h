@@ -20,12 +20,12 @@ typedef struct {
     /*0x14*/ s16 dashingFielderIndex;
     /*0x16*/ s16 numberOfDashInputs;
     /*0x18*/ s16 postSprintSlowdownTimer;
-    /*0x1a*/ u8 sprintingState;
+    /*0x1a*/ E(u8, DASH_STATE) sprintingState;
 } FielderDash; // size: 0x1c
 
 typedef struct {
     /*0x00*/ s16 stickAngleWhenPressingA;
-    /*0x02*/ u8 aPressed_decidingWhatActionToTake;
+    /*0x02*/ E(u8, FIELDER_ACTION) aPressed_decidingWhatActionToTake;
     /*0x03*/ u8 aiOutfieldFielderAction;
     /*0x04*/ u8 aiFieldingDashIndicator;
     /*0x05*/ u8 _05;
@@ -76,7 +76,7 @@ typedef struct {
     /*0x00f8*/ E(u8, FIELDER_MOVEMENT_CODE) fielderAutoMovementCode[9];
     /*0x0101*/ u8 baseCoveredInd[4]; // by COVER_LOCATION_HOME..THIRD
     /*0x0105*/ u8 playerAtMoundCutoffLocation;
-    /*0x0106*/ u8 throwSpeedType;
+    /*0x0106*/ E(u8, THROW_SPEED_TYPE) throwSpeedType;
     /*0x0107*/ E(u8, PICKOFF_STEAL_CODE) liveBallReason;
     /*0x0108*/ u8 infieldFlyIndicator;
     /*0x0109*/ u8 birdoFarThrowInd_forAnimation;
@@ -116,7 +116,7 @@ typedef struct {
     /*0x012b*/ u8 always0_012b;
     /*0x012c*/ u8 ballWontBeControlledByFielderAnytimeSoonInd;
     /*0x012d*/ u8 smash0_normalThrow1;
-    /*0x012e*/ u8 stickAngleClassification;
+    /*0x012e*/ E(u8, STICK_DIRECTION) stickAngleClassification;
     /*0x012f*/ u8 framesControlStickPointedInCertainQuadrant;
     /*0x0130*/ u8 throwWaitingInd;
     /*0x0131*/ u8 _0131;
@@ -197,6 +197,58 @@ typedef enum _FIELDING_ERROR_TYPE {
     /* 0x2 */ FIELDING_ERROR_TYPE_GROUNDBALL,
     /* 0x3 */ FIELDING_ERROR_TYPE_FAILED_RUNDOWN,
 } FIELDING_ERROR_TYPE;
+
+// g_FieldingLogic.throwSpeedType: how hard the ball holder throws. The first
+// seven scale the throw speed (fielder_ai.c throw code); 7 to 9 set it to a
+// fixed value; 10 leaves the speed alone.
+typedef enum _THROW_SPEED_TYPE {
+    /* 0 */ THROW_SPEED_TYPE_BOOST_3,        // speed * 1.3
+    /* 1 */ THROW_SPEED_TYPE_BOOST_2,        // speed * 1.2
+    /* 2 */ THROW_SPEED_TYPE_BOOST_1,        // speed * 1.1
+    /* 3 */ THROW_SPEED_TYPE_NORMAL,         // speed unchanged (no case in the switch)
+    /* 4 */ THROW_SPEED_TYPE_SLOW_1,         // speed * 0.9
+    /* 5 */ THROW_SPEED_TYPE_SLOW_2,         // speed * 0.8
+    /* 6 */ THROW_SPEED_TYPE_SLOW_3,         // speed * 0.7
+    /* 7 */ THROW_SPEED_TYPE_FIXED_LOW,      // 0.35, or 0.3 / 0.325 for close targets
+    /* 8 */ THROW_SPEED_TYPE_LOB,            // 0.25 at an angle of 0.6
+    /* 9 */ THROW_SPEED_TYPE_FIXED_MID,      // 0.55; set by setThrowSpeedTypeTo9Ind
+    /* 10 */ THROW_SPEED_TYPE_NO_CHANGE,     // no case in the switch; set for the first-base throw on a runner 1.8 to 2 bases out
+} THROW_SPEED_TYPE;
+
+// InMemFielder.clamberStatus: the wall clamber, set by clamberInitialization and clamber_setPosAndVelo.
+typedef enum _CLAMBER_STATUS {
+    /* 0 */ CLAMBER_STATUS_NONE,
+    /* 1 */ CLAMBER_STATUS_CLIMBING,           // moving to the wall; faces its travel direction
+    /* 2 */ CLAMBER_STATUS_ON_WALL,            // at the wall; the stick moves it along (setClamberPos)
+    /* 3 */ CLAMBER_STATUS_LET_GO,             // leaves the wall now (ball held, A pressed, or out of height)
+    /* 4 */ CLAMBER_STATUS_LET_GO_FALLING,     // in the air after LET_GO; faces its travel direction
+    /* 5 */ CLAMBER_STATUS_JUMP_OFF_DELAYED,   // AI jump off: waits clamberJumpOffDelay frames on the wall
+    /* 6 */ CLAMBER_STATUS_JUMP_OFF_FALLING,   // in the air after JUMP_OFF_DELAYED; faces the wall
+} CLAMBER_STATUS;
+
+// InMemFielder.clamberMoveDirection: the stick direction a clamber moved in (setClamberPos).
+typedef enum _CLAMBER_MOVE_DIRECTION {
+    /* 0 */ CLAMBER_MOVE_DIRECTION_NONE,
+    /* 1 */ CLAMBER_MOVE_DIRECTION_UP,
+    /* 2 */ CLAMBER_MOVE_DIRECTION_DOWN,
+    /* 3 */ CLAMBER_MOVE_DIRECTION_RIGHT,
+    /* 4 */ CLAMBER_MOVE_DIRECTION_LEFT,
+} CLAMBER_MOVE_DIRECTION;
+
+// InMemFielder.fielderVeloAdjustmentCode: how the fielder's speed changes each frame (fielder.c speed switch).
+// 1 to 4 lose speed and never drop below 0.03; 5 to 8 lose the same speed with no floor.
+typedef enum _FIELDER_VELO_ADJUST {
+    /* 0 */ FIELDER_VELO_ADJUST_JOG,                     // setFielderJogVelocity
+    /* 1 */ FIELDER_VELO_ADJUST_DECEL_1,                 // -0.0005 a frame, with the 0.03 floor
+    /* 2 */ FIELDER_VELO_ADJUST_DECEL_2,                 // -0.001
+    /* 3 */ FIELDER_VELO_ADJUST_DECEL_3,                 // -0.002
+    /* 4 */ FIELDER_VELO_ADJUST_DECEL_4,                 // -0.003
+    /* 5 */ FIELDER_VELO_ADJUST_DECEL_NO_FLOOR_1,        // -0.0005 a frame, no floor
+    /* 6 */ FIELDER_VELO_ADJUST_DECEL_NO_FLOOR_2,        // -0.001, no floor
+    /* 7 */ FIELDER_VELO_ADJUST_DECEL_NO_FLOOR_3,        // -0.002, no floor
+    /* 8 */ FIELDER_VELO_ADJUST_DECEL_NO_FLOOR_4,        // -0.003, no floor
+    /* 9 */ FIELDER_VELO_ADJUST_STOP,                    // velocity 0
+} FIELDER_VELO_ADJUST;
 
 // symbols.txt: g_Fielders size 0x15A8 == 9 * 0x268 -- matches this exactly.
 typedef struct _InMemFielder {
@@ -322,7 +374,7 @@ typedef struct _InMemFielder {
     /*0x1D3*/ E(u8, AUTO_MOVEMENT_FUNCTION_INDEX) autoMovementFunctionIndex;
     /*0x1D4*/ u8 presetLocationToStandAt;
     /*0x1D5*/ u8 writeOnly_stopReason; // never read: 0 on (re)start of movement, 2/3/4 when sent to AUTO_MOVEMENT_STOP_BETWEEN_INSTRUCTIONS (2 outfielder / 3 infielder losing the ball, 4 displaced)
-    /*0x1D6*/ u8 fielderVeloAdjustmentCode;
+    /*0x1D6*/ E(u8, FIELDER_VELO_ADJUST) fielderVeloAdjustmentCode;
     /*0x1D7*/ E(u8, COVER_ROLE) coverRole;
     /*0x1D8*/ u8 pitcherHeadingToCover1stOr3rd;
     /*0x1D9*/ u8 goingToAutoLocationInd;
@@ -369,9 +421,9 @@ typedef struct _InMemFielder {
     /*0x202*/ u8 cutoffWaitingToInterceptThrownBall;
     /*0x203*/ u8 isJump;
     /*0x204*/ u8 jumpCountUp;
-    /*0x205*/ u8 clamberStatus;
-    /*0x206*/ u8 clamberMoveDirection;
-    /*0x207*/ u8 wallSplatStatus;
+    /*0x205*/ E(u8, CLAMBER_STATUS) clamberStatus;
+    /*0x206*/ E(u8, CLAMBER_MOVE_DIRECTION) clamberMoveDirection;
+    /*0x207*/ E(u8, WALL_SPLAT_STATUS) wallSplatStatus;
     /*0x208*/ E(u8, MINIGAME_CHASE_TARGET) minigameChaseTarget;
     /*0x209*/ u8 _0209;
     /*0x20A*/ u8 keepAnimOrientationInd;
@@ -382,7 +434,7 @@ typedef struct _InMemFielder {
     /*0x20F*/ u8 onFire;
     /*0x210*/ u8 knockoutStatus;
     /*0x211*/ u8 bodyCheckResult;
-    /*0x212*/ u8 bodyCheckStatus;
+    /*0x212*/ E(u8, BODY_CHECK_STATUS) bodyCheckStatus;
     /*0x213*/ u8 bodyCheckRunnerNumber;
     /*0x214*/ u8 bodyCheckBase;
     /*0x215*/ u8 throwWindUpFrames;
@@ -417,7 +469,7 @@ typedef struct _InMemFielder {
     /*0x25B*/ u8 autoCatch0_noCatchAnimationOnly1;
     /*0x25C*/ u8 wallJumpFramesTillTopOfWallContact;
     /*0x25D*/ u8 wallActionFrameCounter;
-    /*0x25E*/ u8 wallJumpStatus;
+    /*0x25E*/ E(u8, WALL_JUMP_STATUS) wallJumpStatus;
     /*0x25F*/ u8 wallActionCountDown;
     /*0x260*/ u8 runningCatchInd;
     /*0x261*/ u8 actionAngleType;
@@ -435,7 +487,11 @@ extern InMemFielder g_Fielders[9];
    Values from ProjectRio-ASM docs/enum_map.md, which pairs enum to enum by
    member-name and value agreement before matching constants. */
 typedef enum _DASH_STATE {
-    /* 2 */ DASH_STATE_SPRINTING = 2,
+    /* 0 */ DASH_STATE_NONE,
+    /* 1 */ DASH_STATE_CHARGING,              // dash input counted; charge level building
+    /* 2 */ DASH_STATE_SPRINTING,             // fully charged
+    /* 3 */ DASH_STATE_SLOWDOWN_MOVING,       // sprint over; still moving (movementAngle set)
+    /* 4 */ DASH_STATE_SLOWDOWN_STILL,        // sprint over; fielder not moving (movementAngle == -1)
 } DASH_STATE;
 
 /* InMemFielder.locationResponsibleForCovering, g_FieldingLogic.locationThrownTo and the index into
@@ -460,6 +516,7 @@ typedef enum _COVER_LOCATION {
     /* 13 */ COVER_LOCATION_NEAR_THIRD,          // extendedLocationCoordinates[5] (-20, 27)
     /* 14 */ COVER_LOCATION_CLEAR_BASEPATH,      // head for the mound until out of the base path (inBasePath == 0)
     /* 15 */ COVER_LOCATION_PITCHER_BACKUP,      // pitcher's spot off the mound picked from the hit angle
+    /*  8 */ COVER_LOCATION_HOLD_BALL = 8,        // not a spot: the holder keeps the ball (throwWaitingInd). Shares 8 with NEAR_HOME_1B_SIDE, which is never set.
 } COVER_LOCATION;
 
 /* InMemFielder.coverRole: what kind of location locationResponsibleForCovering holds. */
@@ -590,6 +647,48 @@ typedef enum _AUTO_MOVEMENT_FUNCTION_INDEX {
     /* 28 */ AUTO_MOVEMENT_MOVE_TO_INTENDED_LOCATION, // autoMovement28_moveToIntendedLocation (keeps moving to intended location)
     AUTO_MOVEMENT_COUNT
 } AUTO_MOVEMENT_FUNCTION_INDEX;
+
+// g_FieldingLogic.ballHolderTargetBase and runningStratToMakePlay hold a base number, -1 for none, or this value
+// to chase the runner (the ball holder runs at the runner instead of a base).
+typedef enum _BALL_HOLDER_TARGET {
+    BALL_HOLDER_TARGET_CHASE_RUNNER = 9,
+} BALL_HOLDER_TARGET;
+
+// InMemFielder.wallJumpStatus: the wall jump, set by wallJumpInitialization and the catch code.
+typedef enum _WALL_JUMP_STATUS {
+    /* 0 */ WALL_JUMP_STATUS_NONE,
+    /* 1 */ WALL_JUMP_STATUS_CLIMBING,    // running up the wall until the top is reached (wallJumpFramesTillTopOfWallContact)
+    /* 2 */ WALL_JUMP_STATUS_AT_WALL_TOP,  // at the top; becomes JUMPING_OFF on the next frame
+    /* 3 */ WALL_JUMP_STATUS_JUMPING_OFF,  // in the air, pushed off the wall
+    /* 4 */ WALL_JUMP_STATUS_LANDED,       // on the ground; holds still for wallJumpLandCountdown frames
+} WALL_JUMP_STATUS;
+
+// InMemFielder.wallSplatStatus: the wall splat, set by wallSplatInitialization. Each stage runs for a
+// specialFielderActionConstants.wallSplatStageNFrames count.
+typedef enum _WALL_SPLAT_STATUS {
+    /* 0 */ WALL_SPLAT_STATUS_NONE,
+    /* 1 */ WALL_SPLAT_STATUS_HITTING_WALL, // flying into the wall (wallSplatStage1Frames)
+    /* 2 */ WALL_SPLAT_STATUS_AT_WALL,      // stuck to the wall (wallSplatStage2Frames)
+    /* 3 */ WALL_SPLAT_STATUS_SLIDING_DOWN, // height falls to 0 (wallSplatStage3Frames)
+    /* 4 */ WALL_SPLAT_STATUS_ON_GROUND,    // lying down (wallSplatStage4Frames)
+} WALL_SPLAT_STATUS;
+
+// g_FieldingLogic.stickAngleClassification: the quadrant the control stick points in (fielder_ai.c stick code).
+typedef enum _STICK_DIRECTION {
+    /* 0 */ STICK_DIRECTION_NONE,  // stick centred (controlStickAngle below 0)
+    /* 1 */ STICK_DIRECTION_UP,    // 45 to 135 degrees
+    /* 2 */ STICK_DIRECTION_RIGHT, // 315 to 360 and 0 to 45 degrees
+    /* 3 */ STICK_DIRECTION_DOWN,  // 225 to 315 degrees
+    /* 4 */ STICK_DIRECTION_LEFT,  // 135 to 225 degrees
+} STICK_DIRECTION;
+
+// InMemFielder.bodyCheckStatus: progress of a body check the fielder is in (fielder_ai.c body check code).
+typedef enum _BODY_CHECK_STATUS {
+    /* 0 */ BODY_CHECK_STATUS_NONE,
+    /* 1 */ BODY_CHECK_STATUS_PENDING,           // waiting for the check to land (bodyCheckResult decides the next state)
+    /* 2 */ BODY_CHECK_STATUS_FIELDER_WON,       // the fielder held; the runner is out or stopped
+    /* 3 */ BODY_CHECK_STATUS_FIELDER_KNOCKED_BACK, // the runner won; the fielder is knocked back and the ball may come loose
+} BODY_CHECK_STATUS;
 
 /* Defined as s16[44] in data_only/gameplay_tables.c; the trailing comments give those values.
  * _0A and _38 are never read. */
