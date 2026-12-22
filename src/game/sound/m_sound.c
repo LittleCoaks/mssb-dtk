@@ -1197,7 +1197,7 @@ notMinigame:
     if (status == GAME_STATUS_TRANSITION) {
         track = MUSIC_TRACK_NONE;
         hold = TRUE;
-        if (g_BallsStrikesOuts.outs != 3 && g_Stats.replayPending == 0) {
+        if (g_BallsStrikesOuts.outs != OUTS_PER_HALF_INNING && g_Stats.replayPending == 0) {
             if (g_Pitcher.walkedInRunInd != 0) {
                 playSoundEffect(0x198);
             } else if (g_GameLogic.EventTriggers_EndOfGame == 0) {
@@ -1745,13 +1745,13 @@ BOOL fadeInMusicStep(u32 framesLeft, u8 volume) {
     f32 hi;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        volume = streamVolumes[volume + 0x12];
+        volume = streamVolumes[volume + STREAM_ID_TOY_FIELD * 2];
     } else if (sound_crowd_EffectsStruct.currentTrack == MUSIC_TRACK_REPLAY) {
-        volume = streamVolumes[volume + 0xC];
+        volume = streamVolumes[volume + STREAM_ID_REPLAY * 2];
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {
-        volume = streamVolumes[volume + 0xE];
+        volume = streamVolumes[volume + STREAM_ID_RESULT * 2];
     } else if (g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {
-        volume = streamVolumes[volume + 0x10];
+        volume = streamVolumes[volume + STREAM_ID_CHALLENGE_VICTORY * 2];
     } else {
         volume = streamVolumes[(g_d_GameSettings.StadiumID << 1) + volume];
     }
@@ -1793,22 +1793,22 @@ void queueSceneMusic(int volume) {
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         tag = STREAM_ID_TOY_FIELD;
-        value = streamVolumes[idx + 0x12];
+        value = streamVolumes[idx + STREAM_ID_TOY_FIELD * 2];
     } else if (g_GameLogic.gameStatus == GAME_STATUS_0x24) {
         tag = STREAM_ID_RESULT;
-        value = streamVolumes[idx + 0xE];
+        value = streamVolumes[idx + STREAM_ID_RESULT * 2];
     } else if (sound_crowd_EffectsStruct.currentTrack == MUSIC_TRACK_REPLAY) {
         tag = STREAM_ID_REPLAY;
-        value = streamVolumes[idx + 0xC];
+        value = streamVolumes[idx + STREAM_ID_REPLAY * 2];
     } else if (sound_crowd_EffectsStruct.currentTrack == MUSIC_TRACK_HOME_RUN_END) {
         tag = STREAM_ID_HOME_IN;
-        value = streamVolumes[idx + 0x1C];
+        value = streamVolumes[idx + STREAM_ID_HOME_IN * 2];
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {
         tag = STREAM_ID_RESULT;
-        value = streamVolumes[idx + 0xE];
+        value = streamVolumes[idx + STREAM_ID_RESULT * 2];
     } else if (g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {
         tag = STREAM_ID_CHALLENGE_VICTORY;
-        value = streamVolumes[idx + 0x10];
+        value = streamVolumes[idx + STREAM_ID_CHALLENGE_VICTORY * 2];
     } else {
         tag = g_d_GameSettings.StadiumID;
         value = streamVolumes[(tag << 1) + idx];
