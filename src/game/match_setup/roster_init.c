@@ -187,8 +187,8 @@ void setPitcherStatsToInMemPitcher(int rosterIdx) {
     }
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        if (g_Practice.practiceType_2 == 0 || g_Practice.practiceType_2 == 1 || g_Practice.practiceType_2 == 2 ||
-            g_Practice.practiceType_2 == 3) {
+        if (g_Practice.selectedPracticeType == 0 || g_Practice.selectedPracticeType == 1 || g_Practice.selectedPracticeType == 2 ||
+            g_Practice.selectedPracticeType == 3) {
             char_stats = &inMemRoster[g_GameLogic.teamFielding][(s8)g_Minigame.minigamePlayerSelectedOrder];
             idx = 0;
         }
@@ -256,8 +256,8 @@ void setFielderValues(int rosterID, int fielderIndex) {
     f32 offset;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        if (g_Practice.practiceType_2 == 0 || g_Practice.practiceType_2 == 1 || g_Practice.practiceType_2 == 2 ||
-            g_Practice.practiceType_2 == 3) {
+        if (g_Practice.selectedPracticeType == 0 || g_Practice.selectedPracticeType == 1 || g_Practice.selectedPracticeType == 2 ||
+            g_Practice.selectedPracticeType == 3) {
             charStats = &inMemRoster[g_GameLogic.teamFielding][fielderIndex];
         }
     } else if (g_d_GameSettings.minigamesEnabled) {
@@ -398,8 +398,8 @@ void setInMemBatterConstants(int rosterID) {
     g_Batter.easyBatting = 0;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        if (g_Practice.practiceType_2 == 0 || g_Practice.practiceType_2 == 1 || g_Practice.practiceType_2 == 2 ||
-            g_Practice.practiceType_2 == 3) {
+        if (g_Practice.selectedPracticeType == 0 || g_Practice.selectedPracticeType == 1 || g_Practice.selectedPracticeType == 2 ||
+            g_Practice.selectedPracticeType == 3) {
             char_stats = inMemRoster[g_GameLogic.teamBatting];
         }
     } else if (g_d_GameSettings.minigamesEnabled) {
@@ -468,8 +468,8 @@ void initializeInMemRunner(int rosterID, int runnerIdx) {
     int index;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        if (g_Practice.practiceType_2 == 0 || g_Practice.practiceType_2 == 1 ||
-            g_Practice.practiceType_2 == 2 || g_Practice.practiceType_2 == 3) {
+        if (g_Practice.selectedPracticeType == 0 || g_Practice.selectedPracticeType == 1 ||
+            g_Practice.selectedPracticeType == 2 || g_Practice.selectedPracticeType == 3) {
             charStats = &inMemRoster[g_GameLogic.teamBatting][rosterID];
         }
     } else if (g_d_GameSettings.minigamesEnabled) {

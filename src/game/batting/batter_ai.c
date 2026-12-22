@@ -82,7 +82,7 @@ void batterAIPlanNextPitch(void) {
     int runner;
     f32 chance;
     if (g_Batter.aiControlledInd != 0) {
-        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceType_2 != PRACTICE_TYPE_FREEPLAY) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.selectedPracticeType != PRACTICE_TYPE_FREEPLAY) {
             g_AiLogic.batterAIPotentialSwingTypeForCurrentPitch = BATTER_AI_SWING_SLAP;
             g_AiLogic.batterAIStartingBoxSpot = 1;
             g_AiLogic.batterAIBoxMoveState = BATTER_AI_BOX_MOVE_STAY;

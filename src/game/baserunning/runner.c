@@ -616,7 +616,7 @@ void running_recordOut(int runnerIdx) {
         runner->runnerStatus == RUNNER_STATUS_ON_FIELD) {
         if (g_GameLogic.freeFieldingPracticeInd == FALSE) {
             g_BallsStrikesOuts.outs++;
-        } else if ((g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING && g_Practice.practiceLevel == 1) ||
+        } else if ((g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING && g_Practice.practiceLevel == 1) ||
                    g_Practice.practiceLevel == 7 || g_Practice.practiceLevel == 6) {
             g_BallsStrikesOuts.outs++;
         }
@@ -3331,7 +3331,7 @@ void running_updateBaseArrival(int runnerIdx) {
                      g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FIELDED ||
                      (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT && runner->tagUpStatus == TAG_UP_TYPE_NONE) ||
                      (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR && g_BallsStrikesOuts.storedOuts == 2) ||
-                     g_Practice.practiceType_2 == PRACTICE_TYPE_BASERUNNING)) {
+                     g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING)) {
                     runner->runningDirectionCode = RUNNER_MOVEMENT_NONE;
                     runner->runnerStatus = RUNNER_STATUS_SCORED_DURING_PLAY;
                     if (g_GameLogic.EventTriggers_EndOfGame != 0) {
@@ -3987,7 +3987,7 @@ int running_roundBaseDecision(int runnerIdx) {
     }
     runner->offsetFromNormalRunningPathInd = FALSE;
 
-    if (g_Ball.framesSinceHit <= 0 && g_Practice.practiceType_2 != PRACTICE_TYPE_BASERUNNING) {
+    if (g_Ball.framesSinceHit <= 0 && g_Practice.selectedPracticeType != PRACTICE_TYPE_BASERUNNING) {
         return 0;
     }
     if (runner->actionCode != RUNNER_ACTION_NONE) {
@@ -4035,7 +4035,7 @@ int running_roundBaseDecision(int runnerIdx) {
             dontRound = 1;
         }
 
-        if (g_Practice.practiceType_2 == PRACTICE_TYPE_BASERUNNING) {
+        if (g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING) {
             dontRound = 0;
         }
 

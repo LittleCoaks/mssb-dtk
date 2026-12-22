@@ -66,7 +66,7 @@ void graphicsFunction_nonMiniGame(void) {
     settings = &g_d_GameSettings;
     mode = settings->GameModeSelected;
     if (mode == GAME_TYPE_PRACTICE && g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU &&
-        g_Practice.practiceType_1 == 6) {
+        g_Practice.practiceMenuScreen == 6) {
         fn_3_6C000();
     } else if (status != GAME_STATUS_GAME_START_MOVIE && hugeAnimStruct._307A != 0) {
         if (lbl_3_common_bss_1323C->_25C != 0) {

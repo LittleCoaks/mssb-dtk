@@ -592,12 +592,12 @@ void practice_updateCompletionMenu(void) {
 
     switch (pauseControl.state) {
     case 0: {
-        if (g_Practice.practiceLevel == practice_subMenu_length[g_Practice.practiceType_2 * 5] - 1) {
+        if (g_Practice.practiceLevel == practice_subMenu_length[g_Practice.selectedPracticeType * 5] - 1) {
             pauseControl._1D0 = 8;
         } else {
             pauseControl._1D0 = 7;
         }
-        pauseControl.port = g_Practice.homeAway;
+        pauseControl.port = g_Practice.playerPort;
         g_Practice.frames_onPauseScreen2 = 0;
         pauseControl.state = 1;
         break;
@@ -626,12 +626,12 @@ void practice_updateCompletionMenu(void) {
             if (pauseControl.state == 0xB) {
                 g_Practice.practiceState = PRACTICE_STATE_0;
                 g_Practice.practiceLevel++;
-                g_Practice.tutorialState = TUTORIAL_STATE_0;
+                g_Practice.tutorialState = TUTORIAL_STATE_LOADING;
                 g_Practice.framesSincePracticeMenuDefaultTransition = 0;
             } else {
                 g_Practice.practiceState = PRACTICE_STATE_0;
                 g_Practice.transitioningIndicator = 1;
-                g_Practice.tutorialState = TUTORIAL_STATE_2;
+                g_Practice.tutorialState = TUTORIAL_STATE_HANDING_OVER;
                 g_Practice.framesSincePracticeMenuDefaultTransition = 0;
             }
         }
@@ -694,7 +694,7 @@ void practice_updateCompletionMenu(void) {
 
 #pragma dont_inline on
 void practiceMenuLogic(void) {
-    InputStruct* input = &g_Controls[g_Practice.homeAway];
+    InputStruct* input = &g_Controls[g_Practice.playerPort];
     s32 menu = 0;
 
     if (g_Practice.practiceLevel == 3) {
@@ -738,7 +738,7 @@ void practiceMenuLogic(void) {
 #pragma dont_inline reset
 
 BOOL practice_checkForPause(void) {
-    InputStruct* input = &g_Controls[g_Practice.homeAway];
+    InputStruct* input = &g_Controls[g_Practice.playerPort];
 
     if (hugeAnimStruct.loadSlots[0].state != 0) {
         return FALSE;
@@ -764,7 +764,7 @@ BOOL practice_checkForPause(void) {
         }
         return TRUE;
     }
-    if (g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY && g_Pitcher.pitchTotalTimeCounter > 0) {
+    if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY && g_Pitcher.pitchTotalTimeCounter > 0) {
         return FALSE;
     }
     if (input->newButtonInput & INPUT_BUTTON_START) {
@@ -794,9 +794,9 @@ void practice_updatePauseMenu(void) {
 
     switch (pauseControl.state) {
     case 0:
-        if (g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY) {
+        if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
             pauseControl._1D0 = 6;
-        } else if (g_Practice.practiceLevel == practice_subMenu_length[g_Practice.practiceType_2 * 5] - 1) {
+        } else if (g_Practice.practiceLevel == practice_subMenu_length[g_Practice.selectedPracticeType * 5] - 1) {
             pauseControl._1D0 = 5;
         } else {
             pauseControl._1D0 = 4;
@@ -878,7 +878,7 @@ void practice_updatePauseMenu(void) {
         hugeAnimStruct._307D = 0;
         g_Practice.practiceLevel++;
         g_Practice.practiceState = PRACTICE_STATE_0;
-        g_Practice.tutorialState = TUTORIAL_STATE_0;
+        g_Practice.tutorialState = TUTORIAL_STATE_LOADING;
         g_Practice.framesSincePracticeMenuDefaultTransition = 0;
         break;
     case 12: {
@@ -917,7 +917,7 @@ void practice_updatePauseMenu(void) {
 }
 
 void practicePauseMenuControl(void) {
-    InputStruct* input = &g_Controls[g_Practice.homeAway];
+    InputStruct* input = &g_Controls[g_Practice.playerPort];
     int menuLength = 5;
 
     if (pauseControl._1D0 == 6) {
@@ -1014,7 +1014,7 @@ void practicePauseMenuControl(void) {
 }
 
 void practicePause_updateInfoPages(void) {
-    InputStruct* input = &g_Controls[g_Practice.homeAway];
+    InputStruct* input = &g_Controls[g_Practice.playerPort];
 
     switch (pauseControl._1D3) {
     case 0:
@@ -1126,23 +1126,23 @@ void practiceResetInputs(void) {
 }
 
 void practice_giveAndDemonstrateInstructions(void) {
-    InputStruct* input = &g_Controls[g_Practice.homeAway];
+    InputStruct* input = &g_Controls[g_Practice.playerPort];
 
     incrementCapped(&g_Practice.framesOnAllInstructions);
     if (g_Practice.instructionComplete_readyToAdvance == 0 && g_Practice.allInstructionsComplete == 0) {
         incrementCapped(&g_Practice.framesOnCurrInstruction);
     }
-    if (g_Practice.tutorialState == TUTORIAL_STATE_1 && (input->newButtonInput & INPUT_BUTTON_START)) {
-        if (g_Practice.tutorialState != TUTORIAL_STATE_2) {
+    if (g_Practice.tutorialState == TUTORIAL_STATE_DEMONSTRATION && (input->newButtonInput & INPUT_BUTTON_START)) {
+        if (g_Practice.tutorialState != TUTORIAL_STATE_HANDING_OVER) {
             g_Practice.practiceState = PRACTICE_STATE_0;
-            g_Practice.tutorialState = TUTORIAL_STATE_2;
+            g_Practice.tutorialState = TUTORIAL_STATE_HANDING_OVER;
             g_Practice.framesSincePracticeMenuDefaultTransition = 0;
         }
     } else if (g_Practice.allInstructionsComplete != 0) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
-            if (g_Practice.tutorialState != TUTORIAL_STATE_2) {
+            if (g_Practice.tutorialState != TUTORIAL_STATE_HANDING_OVER) {
                 g_Practice.practiceState = PRACTICE_STATE_0;
-                g_Practice.tutorialState = TUTORIAL_STATE_2;
+                g_Practice.tutorialState = TUTORIAL_STATE_HANDING_OVER;
                 g_Practice.framesSincePracticeMenuDefaultTransition = 0;
             }
         }
@@ -1211,7 +1211,7 @@ static inline void setCpuStickFromButtons(InputStruct* input) {
 }
 
 void playPracticeCPUInputs(void) {
-    InputStruct* input = &g_Controls[g_Practice.homeAway];
+    InputStruct* input = &g_Controls[g_Practice.playerPort];
     s16 i;
     s16* commandList;
 
@@ -1385,7 +1385,7 @@ void practiceStartGuidedMessage(int arg0, int arg1) {
 }
 
 BOOL loadGuidedPractice(void) {
-    InputStruct* input = &g_Controls[g_Practice.homeAwayByte];
+    InputStruct* input = &g_Controls[g_Practice.playerPortByte];
 
     if (g_Practice.loadingGuidedPractice == 0) {
         return FALSE;

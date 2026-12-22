@@ -95,9 +95,9 @@ void animatePracticeScene(void) {
         practiceMenu_insertScenes();
         return;
     }
-    if ((g_Practice.practiceType_2 == PRACTICE_TYPE_PITCHING || g_Practice.practiceType_2 == PRACTICE_TYPE_BATTING || g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING ||
-         g_Practice.practiceType_2 == PRACTICE_TYPE_BASERUNNING) &&
-        g_Practice.tutorialState == TUTORIAL_STATE_0 && g_Practice.practiceState == PRACTICE_STATE_7) {
+    if ((g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING || g_Practice.selectedPracticeType == PRACTICE_TYPE_BATTING || g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING ||
+         g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING) &&
+        g_Practice.tutorialState == TUTORIAL_STATE_LOADING && g_Practice.practiceState == PRACTICE_STATE_7) {
         insertSceneTask(practiceInstruction_init, 2);
     }
     if (g_Practice.completionMenuActive != 0) {
@@ -120,7 +120,7 @@ void animatePracticeScene(void) {
         g_Practice.guidedMessageSceneStarted = 1;
     }
     manageEventStates();
-    if (g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY || g_Practice.practiceType_2 == PRACTICE_TYPE_BASERUNNING) {
+    if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY || g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING) {
         if (g_Practice.practiceLevel != 4 && g_Practice.practiceLevel != 5) {
             toyfield_hud_turns_diamondMap();
         }
@@ -143,14 +143,14 @@ void practice_drawHud(void) {
             insertSceneTask(chargeGaugeHud_init, 2);
         } else if (level == 5) {
             insertSceneTask(minigameGaugeHud_init, 2);
-        } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY) {
+        } else if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
             insertSceneTask(init_BallStrikeOutHud, 2);
             insertSceneTask(draw_initStarGuageHud, 2);
-        } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_PITCHING) {
+        } else if (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING) {
             if (level == 1) {
                 insertSceneTask(minigameGaugeHud_init, 2);
             }
-        } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_BATTING) {
+        } else if (g_Practice.selectedPracticeType == PRACTICE_TYPE_BATTING) {
             if (level == 1) {
                 insertSceneTask(chargeGaugeHud_init, 2);
             }
@@ -206,7 +206,7 @@ void practiceMenu_insertScenes(void) {
             menuNumber[9] = menuNumber[8];
             menuNumber[8] = *(u16*)&menuHeaderScreens[0x3C8];
         }
-        if (g_Practice.practiceType_1 == 0) {
+        if (g_Practice.practiceMenuScreen == 0) {
             if (g_Practice.practiceState == PRACTICE_STATE_2) {
                 if (animRelated[0xC0] == 0) {
                     insertSceneTask(practiceMenu_typeIcons_init, 2);
@@ -223,8 +223,8 @@ void practiceMenu_insertScenes(void) {
                 insertSceneTask(fn_8004D0F0, 2);
             }
         }
-        if ((g_Practice.practiceType_1 == 1 || g_Practice.practiceType_1 == 2 || g_Practice.practiceType_1 == 3 ||
-             g_Practice.practiceType_1 == 4 || g_Practice.practiceType_1 == 5) &&
+        if ((g_Practice.practiceMenuScreen == 1 || g_Practice.practiceMenuScreen == 2 || g_Practice.practiceMenuScreen == 3 ||
+             g_Practice.practiceMenuScreen == 4 || g_Practice.practiceMenuScreen == 5) &&
             g_Practice.practiceState == PRACTICE_STATE_0) {
             if (animRelated[0xC0] == 0) {
                 insertSceneTask(practiceMenu_typeIcons_init, 2);
@@ -240,7 +240,7 @@ void practiceMenu_insertScenes(void) {
             menuNumber[8] = *(u16*)&menuHeaderScreens[0x3D8];
         }
     }
-    if (g_Practice.practiceType_1 == 6) {
+    if (g_Practice.practiceMenuScreen == 6) {
         if (g_Practice.practiceState == PRACTICE_STATE_1 && g_GameLogic.framesInGameStatus_copy == 1) {
             if (animRelated[0xC1] == 0) {
                 animRelated[0xC2] = 1;
@@ -270,13 +270,13 @@ void practiceMenu_typeIcons_init(void) {
         PRACTICE_RECORD_PLUS(scene, i, 6)->frame = practiceMenu_typeIconFrames[practiceMenu_typeIconOrder[i]] << 16;
     }
     scene->_1C = 1;
-    if (g_Practice.practiceType_1 == 1 || g_Practice.practiceType_1 == 2 || g_Practice.practiceType_1 == 3 ||
-        g_Practice.practiceType_1 == 4 || g_Practice.practiceType_1 == 5) {
-        PRACTICE_RECORD(scene, 0)->elementIndex = practiceMenu_typeTitleElements[g_Practice.practiceType];
+    if (g_Practice.practiceMenuScreen == 1 || g_Practice.practiceMenuScreen == 2 || g_Practice.practiceMenuScreen == 3 ||
+        g_Practice.practiceMenuScreen == 4 || g_Practice.practiceMenuScreen == 5) {
+        PRACTICE_RECORD(scene, 0)->elementIndex = practiceMenu_typeTitleElements[g_Practice.practiceTypeCursor];
         PRACTICE_RECORD(scene, 0)->frame = 0x32 << 16;
         PRACTICE_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
-        PRACTICE_RECORD_AT(scene, 1, g_Practice.practiceType)->frame = 0x69 << 16;
-        PRACTICE_RECORD_AT(scene, 0xB, g_Practice.practiceType)->frame = 0x69 << 16;
+        PRACTICE_RECORD_AT(scene, 1, g_Practice.practiceTypeCursor)->frame = 0x69 << 16;
+        PRACTICE_RECORD_AT(scene, 0xB, g_Practice.practiceTypeCursor)->frame = 0x69 << 16;
         scene->_1C = 5;
     }
     animRelated[0xC0] = 1;
@@ -287,7 +287,7 @@ void practiceMenu_typeIcons_update(void) {
     PracticeScene* scene = (PracticeScene*)currentDrawingItem;
     int i;
 
-    if (animRelated[0x96] == 0 && g_Practice.practiceType_1 != 6 &&
+    if (animRelated[0x96] == 0 && g_Practice.practiceMenuScreen != 6 &&
         g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU) {
         if (scene->_1C == 1) {
             UIRecord* record = PRACTICE_RECORD(scene, 0);
@@ -298,7 +298,7 @@ void practiceMenu_typeIcons_update(void) {
             }
         } else if (scene->_1C == 2) {
             for (i = 0; i < 5; i++) {
-                if (g_Practice.practiceType == i) {
+                if (g_Practice.practiceTypeCursor == i) {
                     UIRecord* record = PRACTICE_RECORD_PLUS(scene, i, 1);
 
                     if ((record->frame >> 16) < 0x5A) {
@@ -328,11 +328,11 @@ void practiceMenu_typeIcons_update(void) {
             }
             if (g_Practice.practiceState == PRACTICE_STATE_5) {
                 PRACTICE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
-                PRACTICE_RECORD(scene, 0)->elementIndex = practiceMenu_typeTitleElements[g_Practice.practiceType];
-                PRACTICE_RECORD_AT(scene, 1, g_Practice.practiceType)->playMode = UI_PLAY_FORWARD;
-                PRACTICE_RECORD_AT(scene, 1, g_Practice.practiceType)->frame = 0x5A << 16;
-                PRACTICE_RECORD_AT(scene, 0xB, g_Practice.practiceType)->playMode = UI_PLAY_FORWARD;
-                PRACTICE_RECORD_AT(scene, 0xB, g_Practice.practiceType)->frame = 0x5A << 16;
+                PRACTICE_RECORD(scene, 0)->elementIndex = practiceMenu_typeTitleElements[g_Practice.practiceTypeCursor];
+                PRACTICE_RECORD_AT(scene, 1, g_Practice.practiceTypeCursor)->playMode = UI_PLAY_FORWARD;
+                PRACTICE_RECORD_AT(scene, 1, g_Practice.practiceTypeCursor)->frame = 0x5A << 16;
+                PRACTICE_RECORD_AT(scene, 0xB, g_Practice.practiceTypeCursor)->playMode = UI_PLAY_FORWARD;
+                PRACTICE_RECORD_AT(scene, 0xB, g_Practice.practiceTypeCursor)->frame = 0x5A << 16;
                 scene->_1C = 3;
             }
         } else if (scene->_1C == 3) {
@@ -341,17 +341,17 @@ void practiceMenu_typeIcons_update(void) {
             if ((record->frame >> 16) >= 0x28) {
                 record->playMode = UI_PLAY_STOP;
             }
-            if (g_Practice.practiceType_1 == 1 || g_Practice.practiceType_1 == 2 || g_Practice.practiceType_1 == 3 ||
-                g_Practice.practiceType_1 == 4 || g_Practice.practiceType_1 == 5) {
+            if (g_Practice.practiceMenuScreen == 1 || g_Practice.practiceMenuScreen == 2 || g_Practice.practiceMenuScreen == 3 ||
+                g_Practice.practiceMenuScreen == 4 || g_Practice.practiceMenuScreen == 5) {
                 if (g_Practice.practiceState == PRACTICE_STATE_3) {
-                    if (g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY) {
+                    if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
                         PRACTICE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
                         scene->_1C = 9;
                     }
                 } else if (g_Practice.practiceState == PRACTICE_STATE_6) {
                     PRACTICE_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
-                    PRACTICE_RECORD_AT(scene, 1, g_Practice.practiceType)->playMode = UI_PLAY_BACKWARD;
-                    PRACTICE_RECORD_AT(scene, 0xB, g_Practice.practiceType)->playMode = UI_PLAY_BACKWARD;
+                    PRACTICE_RECORD_AT(scene, 1, g_Practice.practiceTypeCursor)->playMode = UI_PLAY_BACKWARD;
+                    PRACTICE_RECORD_AT(scene, 0xB, g_Practice.practiceTypeCursor)->playMode = UI_PLAY_BACKWARD;
                     scene->_1C = 4;
                 }
             }
@@ -363,11 +363,11 @@ void practiceMenu_typeIcons_update(void) {
                 record->playMode = UI_PLAY_STOP;
                 count = 1;
             }
-            record = PRACTICE_RECORD_AT(scene, 1, g_Practice.practiceType);
+            record = PRACTICE_RECORD_AT(scene, 1, g_Practice.practiceTypeCursor);
             if ((record->frame >> 16) <= 0x5A) {
                 record->playMode = UI_PLAY_STOP;
                 count++;
-                PRACTICE_RECORD_AT(scene, 0xB, g_Practice.practiceType)->playMode = UI_PLAY_STOP;
+                PRACTICE_RECORD_AT(scene, 0xB, g_Practice.practiceTypeCursor)->playMode = UI_PLAY_STOP;
             }
             if (count >= 2) {
                 scene->_1C = 2;
@@ -400,12 +400,12 @@ void practiceMenu_subMenu_init(void) {
     do {
         load_Icon(scene, i + 2, 1, 0x77, i);
         load_Icon(scene, i + 2, 2, 0x77, i + 4);
-        if (g_Practice.practiceType_1 == 5 || g_Practice.practiceType_1 == 6) {
+        if (g_Practice.practiceMenuScreen == 5 || g_Practice.practiceMenuScreen == 6) {
             PRACTICE_RECORD_AT(scene, 0xA, i)->flags &= ~UI_FLAG_VISIBLE;
-        } else if (g_Practice.levelCompleted[g_Practice.practiceType_2][i] == 0) {
+        } else if (g_Practice.levelCompleted[g_Practice.selectedPracticeType][i] == 0) {
             PRACTICE_RECORD_AT(scene, 0xA, i)->flags &= ~UI_FLAG_VISIBLE;
         }
-        scene->channels[i] = text_initializeNewChannel((UnkText988Arg*)scene, 0xE + i, (u16)i, TEXT_BANK_PRACTICE, practiceMenu_subMenuTextIds[g_Practice.practiceType_2][i], 0);
+        scene->channels[i] = text_initializeNewChannel((UnkText988Arg*)scene, 0xE + i, (u16)i, TEXT_BANK_PRACTICE, practiceMenu_subMenuTextIds[g_Practice.selectedPracticeType][i], 0);
         i++;
     } while (i < 4);
     for (; i < 4; i++) {
@@ -430,8 +430,8 @@ void practiceMenu_subMenu_update(void) {
     int i;
 
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU &&
-        (g_Practice.practiceType_1 == 1 || g_Practice.practiceType_1 == 2 || g_Practice.practiceType_1 == 3 ||
-         g_Practice.practiceType_1 == 4 || g_Practice.practiceType_1 == 5 || g_Practice.practiceType_1 == 6)) {
+        (g_Practice.practiceMenuScreen == 1 || g_Practice.practiceMenuScreen == 2 || g_Practice.practiceMenuScreen == 3 ||
+         g_Practice.practiceMenuScreen == 4 || g_Practice.practiceMenuScreen == 5 || g_Practice.practiceMenuScreen == 6)) {
         if (scene->_18 == 0) {
             scene->_18 = 1;
         } else if (scene->_18 == 1) {
@@ -468,7 +468,7 @@ void practiceMenu_subMenu_update(void) {
                     PRACTICE_RECORD_AT(scene, 6, i)->playMode = UI_PLAY_STOP;
                 }
             }
-            if (g_Practice.practiceType_1 != 6 && g_Practice.practiceState == PRACTICE_STATE_6) {
+            if (g_Practice.practiceMenuScreen != 6 && g_Practice.practiceState == PRACTICE_STATE_6) {
                 scene->_18 = 3;
             }
         } else if (scene->_18 == 3) {
@@ -517,7 +517,7 @@ void practiceMenu_charSelect_update(void) {
     } else {
         scene->_1A = 0xFFFF;
     }
-    if (animRelated[0x96] != 0 || g_Practice.practiceType_1 != 6) {
+    if (animRelated[0x96] != 0 || g_Practice.practiceMenuScreen != 6) {
         goto remove;
     }
     if (scene->_1E == 0) {
@@ -536,11 +536,11 @@ void practiceMenu_charSelect_update(void) {
             scene->_1E = 2;
         }
     } else if (scene->_1E == 2) {
-        int charID = g_Minigame.selectSlots[g_Practice.homeAway].charID;
+        int charID = g_Minigame.selectSlots[g_Practice.playerPort].charID;
 
-        PRACTICE_RECORD(scene, 5)->frame = charSelect_handednessIconFrames[g_Minigame.battingHandedness[g_Practice.homeAway]] << 16;
+        PRACTICE_RECORD(scene, 5)->frame = charSelect_handednessIconFrames[g_Minigame.battingHandedness[g_Practice.playerPort]] << 16;
         if (characterStaticIndexes[charID].variantGroup != 0 &&
-            g_Minigame.selectSlots[g_Practice.homeAway].confirmedInd == 0 && g_Minigame.selectSlots[g_Practice.homeAway].onBottomControlInd == 0) {
+            g_Minigame.selectSlots[g_Practice.playerPort].confirmedInd == 0 && g_Minigame.selectSlots[g_Practice.playerPort].onBottomControlInd == 0) {
             PRACTICE_RECORD(scene, 7)->flags |= UI_FLAG_VISIBLE;
         } else {
             PRACTICE_RECORD(scene, 7)->flags &= ~UI_FLAG_VISIBLE;
@@ -594,7 +594,7 @@ remove:
 }
 
 void practice_insertInstructionScene(void) {
-    if (g_Practice.tutorialState == TUTORIAL_STATE_0 && g_Practice.practiceState == PRACTICE_STATE_7) {
+    if (g_Practice.tutorialState == TUTORIAL_STATE_LOADING && g_Practice.practiceState == PRACTICE_STATE_7) {
         insertSceneTask(practiceInstruction_init, 2);
     }
 }
@@ -620,7 +620,7 @@ void practiceInstruction_update(void) {
     PracticeScene* scene = (PracticeScene*)currentDrawingItem;
     BOOL flag = FALSE;
 
-    if (animRelated[0x96] == 0 && !(g_Practice.tutorialState == TUTORIAL_STATE_2 && g_Practice.practiceState == PRACTICE_STATE_3)) {
+    if (animRelated[0x96] == 0 && !(g_Practice.tutorialState == TUTORIAL_STATE_HANDING_OVER && g_Practice.practiceState == PRACTICE_STATE_3)) {
         if (scene->_1C == 0) {
             scene->_1C++;
             g_Practice.laukituTextChannelIndex = text_initializeNewChannel((UnkText988Arg*)scene, 9, 0, TEXT_BANK_PRACTICE, 0, 0);
@@ -700,16 +700,16 @@ void practiceInstruction_update(void) {
 }
 
 void practice_insertGoalHudScenes(void) {
-    if (g_Practice.practiceType_2 == PRACTICE_TYPE_PITCHING || g_Practice.practiceType_2 == PRACTICE_TYPE_BATTING || g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING) {
-        if (g_Practice.tutorialState == TUTORIAL_STATE_3 && g_Practice.completionMenuActive == 0) {
+    if (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING || g_Practice.selectedPracticeType == PRACTICE_TYPE_BATTING || g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING) {
+        if (g_Practice.tutorialState == TUTORIAL_STATE_PLAYER_CONTROL && g_Practice.completionMenuActive == 0) {
             if (animRelated[0xC6] == 0) {
                 insertSceneTask(practiceGoalHud_init, 2);
                 animRelated[0xC6] = 1;
             }
-            if (g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING && g_Ball.totalFramesAtPlay == 1) {
+            if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING && g_Ball.totalFramesAtPlay == 1) {
                 insertSceneTask(drawDiamondMiniMap_init, 2);
             }
-            if (g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING) {
+            if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING) {
                 if (g_Practice.frames_sincePracticeCompleted == 0x3C) {
                     insertSceneTask(practiceCompleteBanner_init, 2);
                 }
@@ -717,8 +717,8 @@ void practice_insertGoalHudScenes(void) {
                 insertSceneTask(practiceCompleteBanner_init, 2);
             }
         }
-    } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_BASERUNNING) {
-        if (g_Practice.tutorialState == TUTORIAL_STATE_3 && g_Practice.completionMenuActive == 0) {
+    } else if (g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING) {
+        if (g_Practice.tutorialState == TUTORIAL_STATE_PLAYER_CONTROL && g_Practice.completionMenuActive == 0) {
             if (animRelated[0xC7] == 0) {
                 insertSceneTask(practiceGoalHud_init, 2);
                 insertSceneTask(drawDiamondMiniMap_init, 2);
@@ -735,17 +735,17 @@ void practiceGoalHud_init(void) {
     int i;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, practiceGoalHud_uiRecords);
-    if (g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING || g_Practice.practiceType_2 == PRACTICE_TYPE_BASERUNNING) {
+    if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING || g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING) {
         PRACTICE_RECORD(scene, 0)->elementIndex = 0x3B;
     }
     scene->_1A = g_Practice.goalProgress;
-    if (g_Practice.practiceType_2 == PRACTICE_TYPE_BASERUNNING) {
+    if (g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING) {
         PRACTICE_RECORD(scene, 1)->flags &= ~UI_FLAG_VISIBLE;
     } else {
         practiceGoalHud_updateCounter(scene);
     }
     for (i = 0; i < 4; i++) {
-        s16 value = practiceGoalHud_entries[g_Practice.practiceType_2][g_Practice.practiceLevel][i][0];
+        s16 value = practiceGoalHud_entries[g_Practice.selectedPracticeType][g_Practice.practiceLevel][i][0];
 
         if (value == 0) {
             PRACTICE_RECORD_AT(scene, 2, i)->flags &= ~UI_FLAG_VISIBLE;
@@ -766,7 +766,7 @@ void practiceGoalHud_update(void) {
         (g_Practice.pauseMenuActive == 0 || (pauseControl.state != 7 && pauseControl.state != 0xB))) {
         if (scene->_18 == 0) {
             for (i = 0; i < 4; i++) {
-                s16* entry = practiceGoalHud_entries[g_Practice.practiceType_2][g_Practice.practiceLevel][i];
+                s16* entry = practiceGoalHud_entries[g_Practice.selectedPracticeType][g_Practice.practiceLevel][i];
 
                 if (entry[0] != 0) {
                     scene->channels[i] = text_initializeNewChannel((UnkText988Arg*)scene, 0x12 + i, 0, TEXT_BANK_PRACTICE, entry[1], 0);
@@ -780,7 +780,7 @@ void practiceGoalHud_update(void) {
     } else {
         freed = FALSE;
         for (i = 0; i < 4; i++) {
-            if (practiceGoalHud_entries[g_Practice.practiceType_2][g_Practice.practiceLevel][i][0] > 0) {
+            if (practiceGoalHud_entries[g_Practice.selectedPracticeType][g_Practice.practiceLevel][i][0] > 0) {
                 text_freeBlock(scene->channels[i]);
                 freed = TRUE;
             }
@@ -795,7 +795,7 @@ void practiceGoalHud_update(void) {
 }
 
 void practiceGoalHud_updateCounter(PracticeScene* scene) {
-    int count = guidedPracticeThresholds[g_Practice.practiceType_2][g_Practice.practiceLevel];
+    int count = guidedPracticeThresholds[g_Practice.selectedPracticeType][g_Practice.practiceLevel];
 
     load_Icon(scene, 1, 3, 0x32, count);
     load_Icon(scene, 1, 4, 0x32, count);
@@ -832,7 +832,7 @@ void practiceCompleteBanner_update(void) {
 
     if (animRelated[0x96] == 0) {
         limit = 0x96;
-        if (g_Practice.practiceType_2 == PRACTICE_TYPE_PITCHING) {
+        if (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING) {
             limit = 0x5A;
         }
         if (g_Practice.frames_sincePracticeCompleted < limit - 0x14) {

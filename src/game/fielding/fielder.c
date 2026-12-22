@@ -3284,7 +3284,7 @@ void updateSprintPointers(void) {
                 g_FieldingLogic.dashPtr->sprintingState = DASH_STATE_SPRINTING;
 
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE ||
-                    g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING ||
+                    g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING ||
                     g_Practice.practiceLevel == 2) {
                     g_Practice.fieldingSprintMaxed = TRUE;
                 }
@@ -13778,7 +13778,7 @@ void checkForCatchBallAction(int fielderIndex) {
 
     if (g_GameLogic.secondaryGameMode <= SECONDARY_GAME_MODE_TOY_FIELD ||
         (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
-         g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING) ||
+         g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING) ||
         g_GameLogic.freeFieldingPracticeInd != 0) {
         if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
             return;
@@ -13786,10 +13786,10 @@ void checkForCatchBallAction(int fielderIndex) {
     }
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && fielderIndex >= 1) {
-        if (g_Practice.practiceType_2 == PRACTICE_TYPE_PITCHING) {
+        if (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING) {
             return;
         }
-        if (g_Practice.practiceType_2 == PRACTICE_TYPE_BATTING) {
+        if (g_Practice.selectedPracticeType == PRACTICE_TYPE_BATTING) {
             return;
         }
         if (g_Practice.practiceLevel == 4 || g_Practice.practiceLevel == 5) {

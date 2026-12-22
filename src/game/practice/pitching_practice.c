@@ -112,13 +112,13 @@ void practice_endPlay(void) {
 // .text:0x000B6BA4 size:0xAC
 void pitchingPracticeControl(void) {
     switch (g_Practice.tutorialState) {
-    case TUTORIAL_STATE_0:
+    case TUTORIAL_STATE_LOADING:
         pitchingPracticeSetup();
         break;
-    case TUTORIAL_STATE_1:
+    case TUTORIAL_STATE_DEMONSTRATION:
         pitchingPractice_BaseballControl();
         break;
-    case TUTORIAL_STATE_2:
+    case TUTORIAL_STATE_HANDING_OVER:
         if (setUpPlayerTryingSkill() == 0) {
             pitchingPractice_BaseballControl();
         } else {
@@ -126,7 +126,7 @@ void pitchingPracticeControl(void) {
             SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         }
         break;
-    case TUTORIAL_STATE_3:
+    case TUTORIAL_STATE_PLAYER_CONTROL:
         pitchingPractice_BaseballControl();
         break;
     }
@@ -137,16 +137,16 @@ void pitchingPracticeControl(void) {
 // .text:0x000B6B70 size:0x34
 void pitchingPractice_disableBatter(void) {
     g_Practice.pitchingPracticeBatterEnabled = FALSE;
-    setTutorialState(TUTORIAL_STATE_0);
+    setTutorialState(TUTORIAL_STATE_LOADING);
 }
 
 // .text:0x000B6994 size:0x1DC
 void pitchingPracticeSetup(void) {
     switch (g_Practice.practiceState) {
     case PRACTICE_STATE_0:
-        if (g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY) {
-            practice_loadCharacter(0, 0, g_Minigame.selectSlots[g_Practice.homeAway].charID,
-                                   g_Minigame.battingHandedness[g_Practice.homeAway]);
+        if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
+            practice_loadCharacter(0, 0, g_Minigame.selectSlots[g_Practice.playerPort].charID,
+                                   g_Minigame.battingHandedness[g_Practice.playerPort]);
             setPitcherStatsToInMemPitcher(0);
             setFielderValues(0, 0);
         } else {
@@ -160,7 +160,7 @@ void pitchingPracticeSetup(void) {
         HUGE_ANIM_FLAG(0x2D77) = 0;
         HUGE_ANIM_FLAG(0x2D7B) = 0;
         g_Practice.characterLoadStarted = FALSE;
-        if (g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY) {
+        if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
             updatePracticeTransitionState(PRACTICE_STATE_1);
         } else {
             updatePracticeTransitionState(PRACTICE_STATE_2);
@@ -183,13 +183,13 @@ void pitchingPracticeSetup(void) {
         break;
     case PRACTICE_STATE_7:
         practice_finishLoading();
-        if (g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY) {
+        if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
             transitionToPlayerControl();
-            setTutorialState(TUTORIAL_STATE_3);
+            setTutorialState(TUTORIAL_STATE_PLAYER_CONTROL);
         } else {
             practice_resetInstructionState();
             g_Practice.commandList = practice_instructions_pitchingPtrs[g_Practice.practiceLevel];
-            setTutorialState(TUTORIAL_STATE_1);
+            setTutorialState(TUTORIAL_STATE_DEMONSTRATION);
         }
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
@@ -212,7 +212,7 @@ void pitchingPractice_BaseballControl(void) {
         if (g_Practice.readyToMoveToNextInstruction != 0) {
             return;
         }
-        if (g_Practice.tutorialState == TUTORIAL_STATE_2) {
+        if (g_Practice.tutorialState == TUTORIAL_STATE_HANDING_OVER) {
             return;
         }
     } else if (pitchingPracticeUpdateCompletion()) {
@@ -260,10 +260,10 @@ BOOL pitchingPracticeUpdateCompletion(void) {
     }
     g_Practice.frames_sincePracticeCompleted++;
     if (g_Practice.frames_sincePracticeCompleted > 0x5a) {
-        if (g_Practice.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] == 0) {
+        if (g_Practice.levelCompleted[g_Practice.selectedPracticeType][g_Practice.practiceLevel] == 0) {
             g_Practice.progressNeedsSave = TRUE;
-            g_Practice.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] = TRUE;
-            lbl_80354768.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] = TRUE;
+            g_Practice.levelCompleted[g_Practice.selectedPracticeType][g_Practice.practiceLevel] = TRUE;
+            lbl_80354768.levelCompleted[g_Practice.selectedPracticeType][g_Practice.practiceLevel] = TRUE;
         }
         g_Practice.completionMenuActive = TRUE;
         practiceResetPauseMenuState();
@@ -349,7 +349,7 @@ void pitchingPractice_runFrame(void) {
 
 // .text:0x000B5E7C size:0x100
 void pitchingPracticeCountAttempt(void) {
-    if (g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY) {
+    if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
         return;
     }
     if (g_Pitcher.pitcherActionState != PITCHER_ACTION_STATE_NO_CONTACT) {
@@ -376,7 +376,7 @@ void pitchingPracticeCountAttempt(void) {
         break;
     }
     if (g_Practice.goalProgress >=
-        guidedPracticeThresholds[g_Practice.practiceType_2][g_Practice.practiceLevel]) {
+        guidedPracticeThresholds[g_Practice.selectedPracticeType][g_Practice.practiceLevel]) {
         g_Practice.goalReachedInd = TRUE;
     }
     g_Practice.attemptCountedInd = TRUE;

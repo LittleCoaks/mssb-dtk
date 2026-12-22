@@ -336,7 +336,7 @@ BOOL loadPitcherActor(void) {
     int charID = inMemRoster[g_GameLogic.teamFielding]
                             [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][0][0]]
                                 .stats.CharID;
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceType_2 != PRACTICE_TYPE_FREEPLAY) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.selectedPracticeType != PRACTICE_TYPE_FREEPLAY) {
         charID = g_Pitcher.charID;
     }
     if (animRelated[0x9C] == 0) {
@@ -597,14 +597,14 @@ void pitchingWindUpFunction(void) {
                         playSoundEffect(0x1B5);
                     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
                                (g_Practice.practiceLevel == 5 ||
-                                (g_Practice.practiceType_2 == PRACTICE_TYPE_PITCHING && g_Practice.practiceLevel == 1))) {
+                                (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING && g_Practice.practiceLevel == 1))) {
                         playSoundEffect(0x1B5);
                     }
                 } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
                     playSoundEffect(0x1B4);
                 } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
                            (g_Practice.practiceLevel == 5 ||
-                            (g_Practice.practiceType_2 == PRACTICE_TYPE_PITCHING && g_Practice.practiceLevel == 1))) {
+                            (g_Practice.selectedPracticeType == PRACTICE_TYPE_PITCHING && g_Practice.practiceLevel == 1))) {
                     playSoundEffect(0x1B4);
                 }
             }

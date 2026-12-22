@@ -116,7 +116,7 @@ static inline void practiceResetForMenu(void) {
     insertSceneTask(possiblyTransitionBlackScreen, 2);
     insertSceneTask(drawStadium, 4);
     hugeAnimStruct._307E = FALSE;
-    g_Practice.practiceType = PRACTICE_TYPE_PITCHING;
+    g_Practice.practiceTypeCursor = PRACTICE_TYPE_PITCHING;
     g_Practice.baserunningActiveRunners[0] = FALSE;
     g_Practice.baserunningActiveRunners[1] = FALSE;
     g_Practice.baserunningActiveRunners[2] = FALSE;
@@ -147,8 +147,8 @@ void loadPracticeScreen(void) {
     case 0:
         practice_loadCharacterData();
         team = lbl_80366158[0x27];
-        g_Practice.homeAway = team;
-        g_Practice.homeAwayByte = team;
+        g_Practice.playerPort = team;
+        g_Practice.playerPortByte = team;
         g_GameLogic.homeTeamInd = 0;
         g_GameLogic.teamBatting = 1;
         g_GameLogic.teamFielding = 0;
@@ -169,7 +169,7 @@ void loadPracticeScreen(void) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_PRACTICE]);
             sound_crowd_EffectsStruct.characterBankLoadStep = 0;
             g_GameLogic.gameStatusStep++;
-            setTextSkipPorts(g_Practice.homeAwayByte, -1, -1, -1);
+            setTextSkipPorts(g_Practice.playerPortByte, -1, -1, -1);
         }
         break;
     case 3:
@@ -253,7 +253,7 @@ void practice_initMenuState(void) {
     insertSceneTask(possiblyTransitionBlackScreen, 2);
     insertSceneTask(drawStadium, 4);
     hugeAnimStruct._307E = FALSE;
-    g_Practice.practiceType = PRACTICE_TYPE_PITCHING;
+    g_Practice.practiceTypeCursor = PRACTICE_TYPE_PITCHING;
     g_Practice.baserunningActiveRunners[0] = FALSE;
     g_Practice.baserunningActiveRunners[1] = FALSE;
     g_Practice.baserunningActiveRunners[2] = FALSE;
@@ -285,7 +285,7 @@ BOOL practice_loadCharacterVoices(void) {
         g_Practice.characterLoadStarted = TRUE;
         g_Practice.voiceCharIDToLoad1 = -1;
         g_Practice.voiceCharIDToLoad2 = -1;
-        switch (g_Practice.practiceType_2) {
+        switch (g_Practice.selectedPracticeType) {
         case PRACTICE_TYPE_BATTING:
             secondary = 1;
             break;
@@ -295,7 +295,7 @@ BOOL practice_loadCharacterVoices(void) {
         case PRACTICE_TYPE_BASERUNNING:
             return TRUE;
         case PRACTICE_TYPE_FREEPLAY:
-            primary = g_Minigame.selectSlots[g_Practice.homeAway].charID;
+            primary = g_Minigame.selectSlots[g_Practice.playerPort].charID;
             break;
         case PRACTICE_TYPE_PITCHING:
             break;

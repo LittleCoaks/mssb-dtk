@@ -767,7 +767,7 @@ void starSwingSpendStars(void) {
         pStars = &g_GameLogic.TeamStars[g_GameLogic.teamBatting];
         if (*pStars) {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE ||
-                g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY) {
+                g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
                 if (g_Batter.moonShotInd) {
                     *pStars -= starPowerCosts.moonShotCost;
                 } else if (g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamBatting] == g_Batter.rosterID &&
@@ -1301,7 +1301,7 @@ void calculateBallHorizontalAngleHit(void) {
     if (ACTIVE_TUTORIAL()) {
         g_Ball.Hit_HorizontalAngle = g_Practice.practice_hitHorizontalAngle;
     } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE ||
-               g_Practice.practiceType_2 != PRACTICE_TYPE_FIELDING) {
+               g_Practice.selectedPracticeType != PRACTICE_TYPE_FIELDING) {
         g_Ball.Hit_HorizontalAngle = normalizeAngle(horizAngle);
     }
 }
@@ -1479,7 +1479,7 @@ haveLaunchAngle:
     if (ACTIVE_TUTORIAL()) {
         g_Ball.Hit_VerticalAngle = g_Practice.practice_hitVerticalAngle;
     } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE ||
-               g_Practice.practiceType_2 != PRACTICE_TYPE_FIELDING) {
+               g_Practice.selectedPracticeType != PRACTICE_TYPE_FIELDING) {
         g_Ball.Hit_VerticalAngle = launchAngle;
     }
     if (g_Ball.Hit_VerticalAngle > SANG_ANG_90) {
@@ -1630,7 +1630,7 @@ void calculateHorizontalPower(void) {
     if (ACTIVE_TUTORIAL()) {
         g_Ball.Hit_HorizontalPower = g_Practice.practice_hitHorizontalPower;
     } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE ||
-               g_Practice.practiceType_2 != PRACTICE_TYPE_FIELDING) {
+               g_Practice.selectedPracticeType != PRACTICE_TYPE_FIELDING) {
         g_Ball.Hit_HorizontalPower = power;
     }
 }

@@ -749,7 +749,7 @@ void checkIfPlayOver(void) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceLevel != 6 &&
             g_Practice.practiceLevel != 7) {
             if (g_Practice.homeRunWaitSkipped == 0) {
-                if (g_Controls[g_Practice.homeAway].newButtonInput & (INPUT_BUTTON_A | INPUT_BUTTON_START)) {
+                if (g_Controls[g_Practice.playerPort].newButtonInput & (INPUT_BUTTON_A | INPUT_BUTTON_START)) {
                     g_Practice.homeRunWaitSkipped = 1;
                 }
                 endFrame = 0x12C;

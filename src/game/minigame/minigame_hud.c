@@ -1091,7 +1091,7 @@ void minigameHudBannerInit(void) {
         } else {
             element = minigameHudBannerElements[1];
         }
-    } else if (g_Practice.practiceType_1 == 6) {
+    } else if (g_Practice.practiceMenuScreen == 6) {
         element = minigameHudBannerElements[4];
     } else {
         element = minigameHudBannerElements[3];
@@ -1130,7 +1130,7 @@ void minigameHudBannerUpdate(void) {
         if (g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_PRACTICE_MENU) {
             goto remove;
         }
-        if (g_Practice.practiceType_1 == 6) {
+        if (g_Practice.practiceMenuScreen == 6) {
             element = minigameHudBannerElements[4];
         } else {
             element = minigameHudBannerElements[3];
@@ -1177,7 +1177,7 @@ void minigameHudSelectInfoInit(void) {
     }
     animRelated[0xBC] = 1;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        scene->_20 = g_Practice.practiceType_2;
+        scene->_20 = g_Practice.selectedPracticeType;
         HUD_RECORD(scene, 3)->elementIndex = 0x5F;
         HUD_RECORD(scene, 4)->elementIndex = 0x5C;
     } else {
@@ -1201,7 +1201,7 @@ void minigameHudSelectInfoUpdate(void) {
     }
     mode = g_d_GameSettings.GameModeSelected;
     if (mode == GAME_TYPE_PRACTICE) {
-        if (g_Practice.practiceType_1 == 6) {
+        if (g_Practice.practiceMenuScreen == 6) {
             goto remove;
         }
         if (g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_PRACTICE_MENU) {
@@ -1211,9 +1211,9 @@ void minigameHudSelectInfoUpdate(void) {
         goto remove;
     }
     if (mode == GAME_TYPE_PRACTICE) {
-        HUD_RECORD(scene, 3)->frame = minigameHudSelectInfoPracticeFrames[g_Practice.practiceType_2][0] << 16;
-        HUD_RECORD(scene, 4)->frame = minigameHudSelectInfoPracticeFrames[g_Practice.practiceType_2][1] << 16;
-        if (scene->_20 != g_Practice.practiceType_2) {
+        HUD_RECORD(scene, 3)->frame = minigameHudSelectInfoPracticeFrames[g_Practice.selectedPracticeType][0] << 16;
+        HUD_RECORD(scene, 4)->frame = minigameHudSelectInfoPracticeFrames[g_Practice.selectedPracticeType][1] << 16;
+        if (scene->_20 != g_Practice.selectedPracticeType) {
             scene->_22 = 1;
         }
     } else {
@@ -1241,7 +1241,7 @@ void minigameHudSelectInfoUpdate(void) {
         }
     } else if (scene->state == 2) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-            if (g_Practice.practiceType_1 == 5 && g_Practice.practiceState == PRACTICE_STATE_3) {
+            if (g_Practice.practiceMenuScreen == 5 && g_Practice.practiceState == PRACTICE_STATE_3) {
                 scene->state = 3;
             }
         } else if (g_GameLogic.gameStatus == GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {

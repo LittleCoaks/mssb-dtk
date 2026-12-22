@@ -20,46 +20,13 @@ extern u8 highLevelSimulationFlag[4];
 
 void baseRunningPracticeControl(void) {
     switch (g_Practice.tutorialState) {
-    case TUTORIAL_STATE_0:
-        switch (g_Practice.practiceState) {
-        case PRACTICE_STATE_0:
-            g_GameLogic.currentBatterPerTeam[0] = 1;
-            g_GameLogic.currentBatterPerTeam[1] = 1;
-            hugeAnimStruct._307D = 0;
-            g_Practice.baserunningActiveRunners[0] = baserunningPractice_activeRunners[g_Practice.practiceLevel * 4];
-            g_Practice.baserunningActiveRunners[1] = baserunningPractice_activeRunners[g_Practice.practiceLevel * 4 + 1];
-            g_Practice.baserunningActiveRunners[2] = baserunningPractice_activeRunners[g_Practice.practiceLevel * 4 + 2];
-            g_Practice.baserunningActiveRunners[3] = baserunningPractice_activeRunners[g_Practice.practiceLevel * 4 + 3];
-            practiceSetupRunnerStatus();
-            animRelated[0x9A] = 0;
-            highLevelSimulationFlag[2] = 0;
-            g_Practice.characterLoadStarted = FALSE;
-            updatePracticeTransitionState(PRACTICE_STATE_1);
-            break;
-        case PRACTICE_STATE_1:
-            if (loadRunnerActors() != 0) {
-                updatePracticeTransitionState(PRACTICE_STATE_4);
-            }
-            break;
-        case PRACTICE_STATE_4:
-            if (practice_loadCharacterVoices() != 0) {
-                updatePracticeTransitionState(PRACTICE_STATE_7);
-            }
-            break;
-        case PRACTICE_STATE_7:
-            practice_finishLoading();
-            practice_resetInstructionState();
-            g_Practice.commandList = practice_instructions_baserunningPtrs[g_Practice.practiceLevel];
-            changeScene(SCENE_TRANSITION_FADE_IN, 6);
-            SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
-            setTutorialState(TUTORIAL_STATE_1);
-            break;
-        }
+    case TUTORIAL_STATE_LOADING:
+        baserunningPracticeSetup();
         break;
-    case TUTORIAL_STATE_1:
+    case TUTORIAL_STATE_DEMONSTRATION:
         baserunningPracticeRunFrame();
         break;
-    case TUTORIAL_STATE_2:
+    case TUTORIAL_STATE_HANDING_OVER:
         if (setUpPlayerTryingSkill() == 0) {
             baserunningPracticeRunFrame();
         } else {
@@ -67,7 +34,7 @@ void baseRunningPracticeControl(void) {
             SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         }
         break;
-    case TUTORIAL_STATE_3:
+    case TUTORIAL_STATE_PLAYER_CONTROL:
         baserunningPracticeRunFrame();
         break;
     }
@@ -79,7 +46,7 @@ void baserunningPracticeResetTutorialState(void) {
     g_Practice._1EA = FALSE;
     g_Practice._1EB = FALSE;
     g_Practice._1E7 = FALSE;
-    setTutorialState(TUTORIAL_STATE_0);
+    setTutorialState(TUTORIAL_STATE_LOADING);
 }
 
 void fn_3_B777C(int value) {
@@ -120,14 +87,12 @@ void baserunningPracticeSetup(void) {
         g_Practice.commandList = practice_instructions_baserunningPtrs[g_Practice.practiceLevel];
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
-        setTutorialState(TUTORIAL_STATE_1);
+        setTutorialState(TUTORIAL_STATE_DEMONSTRATION);
         break;
     }
 }
 
 void baserunningPracticeRunFrame(void) {
-    BOOL completed;
-
     g_GameLogic.hudElementLoadingInd = FALSE;
     if (g_Ball.totalFramesAtPlay < 0x7FFE) {
         g_Ball.totalFramesAtPlay++;
@@ -144,35 +109,11 @@ void baserunningPracticeRunFrame(void) {
     }
     if (g_Practice.instructionNumber >= 0) {
         practice_giveAndDemonstrateInstructions();
-        if (g_Practice.readyToMoveToNextInstruction != 0 || g_Practice.tutorialState == TUTORIAL_STATE_2) {
+        if (g_Practice.readyToMoveToNextInstruction != 0 || g_Practice.tutorialState == TUTORIAL_STATE_HANDING_OVER) {
             return;
         }
-    } else {
-        if (g_Practice.pauseMenuLoading != 0) {
-            completed = FALSE;
-        } else if (g_Practice.goalReachedInd == 0) {
-            completed = FALSE;
-        } else if (g_HudEventQueue.currentEvent != 0) {
-            completed = FALSE;
-        } else {
-            g_Practice.frames_sincePracticeCompleted++;
-            if (g_Practice.frames_sincePracticeCompleted > 150) {
-                if (g_Practice.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] == 0) {
-                    g_Practice.progressNeedsSave = TRUE;
-                    g_Practice.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] = TRUE;
-                    lbl_80354768.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] = TRUE;
-                }
-                g_Practice.completionMenuActive = TRUE;
-                practiceResetPauseMenuState();
-                practiceStartGuidedMessage(g_Practice.practiceLevel + 12, 1);
-                completed = TRUE;
-            } else {
-                completed = FALSE;
-            }
-        }
-        if (completed) {
-            return;
-        }
+    } else if (baserunningPracticeUpdateCompletion()) {
+        return;
     }
 
     if (g_Practice.frames_sinceMovedToFromMenu < 0xFFFE) {
@@ -287,10 +228,10 @@ BOOL baserunningPracticeUpdateCompletion(void) {
     }
     g_Practice.frames_sincePracticeCompleted++;
     if (g_Practice.frames_sincePracticeCompleted > 150) {
-        if (g_Practice.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] == 0) {
+        if (g_Practice.levelCompleted[g_Practice.selectedPracticeType][g_Practice.practiceLevel] == 0) {
             g_Practice.progressNeedsSave = TRUE;
-            g_Practice.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] = TRUE;
-            lbl_80354768.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] = TRUE;
+            g_Practice.levelCompleted[g_Practice.selectedPracticeType][g_Practice.practiceLevel] = TRUE;
+            lbl_80354768.levelCompleted[g_Practice.selectedPracticeType][g_Practice.practiceLevel] = TRUE;
         }
         g_Practice.completionMenuActive = TRUE;
         practiceResetPauseMenuState();

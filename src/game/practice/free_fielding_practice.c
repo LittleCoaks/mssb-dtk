@@ -22,10 +22,10 @@ extern void fn_80011BE4(int arg0);
 
 void freeFieldingPracticeControl(void) {
     switch (g_Practice.tutorialState) {
-    case TUTORIAL_STATE_0:
+    case TUTORIAL_STATE_LOADING:
         freeFieldingPracticeSetup();
         break;
-    case TUTORIAL_STATE_3:
+    case TUTORIAL_STATE_PLAYER_CONTROL:
         freeFieldingPracticeRunFrame();
         break;
     }
@@ -84,7 +84,7 @@ void freeFieldingPracticeSetup(void) {
         g_GameLogic.TeamStars[0] = 5;
         g_GameLogic.TeamStars[1] = 5;
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
-        setTutorialState(TUTORIAL_STATE_3);
+        setTutorialState(TUTORIAL_STATE_PLAYER_CONTROL);
         break;
     }
 }
@@ -108,19 +108,19 @@ void freeFieldingPracticeLoadCharacters(void) {
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING) {
         slots = g_Minigame.selectSlots;
 
-        if (slots[g_Practice.homeAway].charID == CHAR_ID_LUIGI) {
+        if (slots[g_Practice.playerPort].charID == CHAR_ID_LUIGI) {
             practice_loadCharacter(0, 0, CHAR_ID_MARIO, -1);
         } else {
             practice_loadCharacter(0, 0, CHAR_ID_LUIGI, -1);
         }
-        practice_loadCharacter(1, 0, slots[g_Practice.homeAway].charID, g_Minigame.battingHandedness[g_Practice.homeAway]);
+        practice_loadCharacter(1, 0, slots[g_Practice.playerPort].charID, g_Minigame.battingHandedness[g_Practice.playerPort]);
     } else {
         BOOL found;
 
-        practice_loadCharacter(0, 0, g_Minigame.selectSlots[g_Practice.homeAway].charID, g_Minigame.battingHandedness[g_Practice.homeAway]);
+        practice_loadCharacter(0, 0, g_Minigame.selectSlots[g_Practice.playerPort].charID, g_Minigame.battingHandedness[g_Practice.playerPort]);
         found = FALSE;
         for (j = 1; j < 9; j++) {
-            if (g_Minigame.selectSlots[g_Practice.homeAway].charID == inMemRoster[0][j].stats.CharID) {
+            if (g_Minigame.selectSlots[g_Practice.playerPort].charID == inMemRoster[0][j].stats.CharID) {
                 practice_loadCharacter(0, j, CHAR_ID_SHYGUY_GREEN, -1);
                 found = TRUE;
                 break;
@@ -128,7 +128,7 @@ void freeFieldingPracticeLoadCharacters(void) {
         }
         if (!found) {
             for (j = 0; j < 9; j++) {
-                if (inMemRoster[1][j].stats.CharID == g_Minigame.selectSlots[g_Practice.homeAway].charID) {
+                if (inMemRoster[1][j].stats.CharID == g_Minigame.selectSlots[g_Practice.playerPort].charID) {
                     if (j == 0 || j == 1 || j == 8) {
                         practice_loadCharacter(1, j, CHAR_ID_DIDDY, -1);
                     } else if (j == 2 || j == 3 || j == 4) {

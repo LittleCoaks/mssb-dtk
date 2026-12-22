@@ -507,7 +507,7 @@ void ballVisuals_updateLandingMarker(void) {
 
     if (g_FieldingLogic.fielderAtLandingSpotInd) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
-            (g_Practice.practiceType_2 == 1 || g_Practice.practiceLevel == 4)) {
+            (g_Practice.selectedPracticeType == 1 || g_Practice.practiceLevel == 4)) {
             index = 2;
         } else {
             index = 3;
@@ -558,7 +558,7 @@ void battingGuide_update(void) {
         if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU) {
             return;
         }
-        if (g_Practice.practiceLevel != 4 && g_Practice.practiceType_2 != 1) {
+        if (g_Practice.practiceLevel != 4 && g_Practice.selectedPracticeType != 1) {
             return;
         }
     } else if (!g_Batter.easyBatting) {
@@ -716,7 +716,7 @@ void displayBallTrail(void) {
             stopBallTrail();
             return;
         }
-        if (g_Practice.tutorialState == TUTORIAL_STATE_2) {
+        if (g_Practice.tutorialState == TUTORIAL_STATE_HANDING_OVER) {
             stopBallTrail();
             return;
         }

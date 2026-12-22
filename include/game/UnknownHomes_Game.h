@@ -664,22 +664,16 @@ typedef enum _PRACTICE_STATE {
 } PRACTICE_STATE;
 
 typedef enum _TUTORIAL_STATE {
-    TUTORIAL_STATE_0,
-    TUTORIAL_STATE_1,
-    TUTORIAL_STATE_2,
-    TUTORIAL_STATE_3,
-    /*
-        menu/na=0,
-        givingInstruction=1,
-        transitionToPlayerControl=2,
-        playerHasControl=3
-    */
+    TUTORIAL_STATE_LOADING,
+    TUTORIAL_STATE_DEMONSTRATION,
+    TUTORIAL_STATE_HANDING_OVER,
+    TUTORIAL_STATE_PLAYER_CONTROL,
 } TUTORIAL_STATE;
 
 typedef struct _PracticeStruct {
     /*0x000*/ InputStruct inputs[2];
     /*0x020*/ void* commandList; // unsure
-    /*0x024*/ int homeAway;
+    /*0x024*/ int playerPort;
     artificial_padding(0x24, 0x140, int);
     /*0x140*/ u16 totalFrames;
     /*0x142*/ u16 framesInCurrTransitionState;
@@ -717,14 +711,14 @@ typedef struct _PracticeStruct {
     /*0x186*/ frame_t frames_sincePracticeCompleted; // counts once the goal is reached; the completion menu opens at 150
     /*0x188*/ frame_t frames_onGuidedMessage;
     /*0x18A*/ s16 unused_playCounts[4]; // unsure
-    /*0x192*/ u8 homeAwayByte; // byte copy of homeAway (controller port)
-    /*0x193*/ E(u8, PRACTICE_TYPE) practiceType_2;
-    /*0x194*/ u8 practiceLevel; // 0..3 guided level within practiceType_2; 4 = free bat and running, 5 = free fielding (FREEPLAY); 6/7 also tested by the HUD and play-end code
+    /*0x192*/ u8 playerPortByte; // byte copy of playerPort (controller port)
+    /*0x193*/ E(u8, PRACTICE_TYPE) selectedPracticeType;
+    /*0x194*/ u8 practiceLevel; // 0..3 guided level within selectedPracticeType; 4 = free bat and running, 5 = free fielding (FREEPLAY); 6/7 also tested by the HUD and play-end code
     /*0x195*/ E(u8, PRACTICE_STATE) practiceState;
     /*0x196*/ E(u8, TUTORIAL_STATE) tutorialState;
     /*0x197*/ u8 _197;
-    /*0x198*/ E(u8, PRACTICE_TYPE) practiceType_1; // actually the practice menu screen (0..6, not PRACTICE_TYPE): 0 type select (menuNumber 0x3C), 1..5 sub-menu select for type-1 (0x3D), 6 character select (0x3E)
-    /*0x199*/ E(u8, PRACTICE_TYPE) practiceType; // highlighted entry on the type-select screen
+    /*0x198*/ E(u8, PRACTICE_TYPE) practiceMenuScreen; // 0..6, not a PRACTICE_TYPE: 0 type select (menuNumber 0x3C), 1..5 sub-menu select for type-1 (0x3D), 6 character select (0x3E)
+    /*0x199*/ E(u8, PRACTICE_TYPE) practiceTypeCursor; // highlighted entry on the type-select screen
     /*0x19A*/ u8 subMenuCursor;
     /*0x19B*/ u8 _19B;
     /*0x19C*/ u8 menuGraphicsLoaded; // practice_loadAllGraphics finished for the current practice menu screen
@@ -746,7 +740,7 @@ typedef struct _PracticeStruct {
     /*0x1AF*/ u8 returnToPracticeMenuState;
     /*0x1B0*/ u8 homeRunWaitSkipped; // A/Start pressed during the home run wait
     /*0x1B1*/ u8 progressNeedsSave; // a level was newly completed; memory card write pending
-    /*0x1B2*/ u8 levelCompleted[4][4]; // [practiceType_2][practiceLevel]
+    /*0x1B2*/ u8 levelCompleted[4][4]; // [selectedPracticeType][practiceLevel]
     /*0x1C2*/ s8 instructionNumber;
     /*0x1C3*/ u8 readyToMoveToNextInstruction; // unsure
     /*0x1C4*/ u8 practice_runner_countInputForMashing;

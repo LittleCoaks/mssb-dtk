@@ -609,7 +609,7 @@ void adjustBallSoundEffectBasedOnHeight(void) {
         if (g_Practice.pauseMenuActive != 0) {
             goto stop;
         }
-        if (g_Practice.tutorialState == TUTORIAL_STATE_0) {
+        if (g_Practice.tutorialState == TUTORIAL_STATE_LOADING) {
             goto stop;
         }
     }
@@ -902,7 +902,7 @@ void soundControl(void) {
 
     switch (g_d_GameSettings.GameModeSelected) {
     case GAME_TYPE_PRACTICE:
-        if (g_Practice.tutorialState == TUTORIAL_STATE_0 && g_Practice.practiceState == 0) {
+        if (g_Practice.tutorialState == TUTORIAL_STATE_LOADING && g_Practice.practiceState == 0) {
             stadiumMusic(g_d_GameSettings.StadiumID);
         }
         break;
@@ -950,7 +950,7 @@ void soundControl(void) {
             track = -1;
             goto pick;
         }
-        if (g_Practice.tutorialState == TUTORIAL_STATE_0) {
+        if (g_Practice.tutorialState == TUTORIAL_STATE_LOADING) {
             track = -1;
             goto pick;
         }
@@ -968,7 +968,7 @@ void soundControl(void) {
                 goto pick;
             }
         }
-        if (g_Practice.practiceType_2 == 4) {
+        if (g_Practice.selectedPracticeType == 4) {
             if (g_GameLogic.gameStatus != GAME_STATUS_GAME_START_MOVIE) {
                 goto common;
             }

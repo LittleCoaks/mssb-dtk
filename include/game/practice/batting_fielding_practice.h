@@ -6,7 +6,7 @@
 void fieldingPracticeResetTutorialState(void);
 void fieldingPracticeControl(void);
 void fieldingPracticeSetup(void);
-void fieldingPracticeInitialization(void);
+void fieldingPracticeRunFrame(void);
 BOOL fieldingPracticeUpdateCompletion(void);
 void fieldingPracticePrepareNextPlay(void);
 void fieldingPracticeBeginPlay(void);

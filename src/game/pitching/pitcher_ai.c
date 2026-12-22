@@ -36,11 +36,11 @@ void pitcherAINewBatter(void) {
 
     g_AiLogic.pitcherAIPitchDownTheMiddleInd = 0;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        if (g_Practice.practiceType_2 == PRACTICE_TYPE_BATTING) {
+        if (g_Practice.selectedPracticeType == PRACTICE_TYPE_BATTING) {
             g_AiLogic.pitcherAIPitchDownTheMiddleInd = 1;
-        } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING) {
+        } else if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING) {
             g_AiLogic.pitcherAIPitchDownTheMiddleInd = 1;
-        } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_BASERUNNING) {
+        } else if (g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING) {
             g_AiLogic.pitcherAIPitchDownTheMiddleInd = 1;
         } else if (g_Practice.practiceLevel == 4) {
             g_AiLogic.pitcherAIPitchDownTheMiddleInd = 1;
