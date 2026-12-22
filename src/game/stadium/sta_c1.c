@@ -865,21 +865,8 @@ BOOL thwomp_updateSmoke(HazardParticleGroup* smoke) {
 
 // .text:0x000C749C size:0x11C mapped:0x80706530
 void thwomp_ballHit(void) {
-    int stadiumID;
-    u8 vol;
-    u8 val;
-    SND_VOICEID voice;
-
     castleHitMarker_queue((g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) + 2);
-
-    stadiumID = g_d_GameSettings.StadiumID;
-    vol = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? lbl_3_data_84B8[8]
-                                                                    : stadiumHazardSoundFxRelated[stadiumID * 0x1E + 8];
-    voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + 4, vol, 0x3f, 0);
-    val = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-              ? lbl_3_data_84B8[9]
-              : stadiumHazardSoundFxRelated[stadiumID * 0x1E + 9];
-    sndFXCtrl(voice, 0x5b, val);
+    playStadiumHazardSound(4);
 }
 
 // .text:0x000C7444 size:0x58 mapped:0x807064D8

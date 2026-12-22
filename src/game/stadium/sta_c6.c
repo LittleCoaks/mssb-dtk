@@ -313,19 +313,6 @@ static inline void toyActSetFrame(ActorObjectEntry* act, f32 frame) {
     act->framePending = 1;
 }
 
-static inline void toyPlaySound(int sfx, int slot) {
-    int stadiumID = g_d_GameSettings.StadiumID;
-    SND_VOICEID voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + sfx,
-                                     g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                                         ? lbl_3_data_84B8[slot]
-                                         : stadiumHazardSoundFxRelated[stadiumID * 0x1E + slot],
-                                     0x3F, 0);
-    sndFXCtrl(voice, 0x5B,
-              g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                  ? lbl_3_data_84B8[slot + 1]
-                  : stadiumHazardSoundFxRelated[stadiumID * 0x1E + slot + 1]);
-}
-
 // .text:0x000E8B24 size:0x5F8 mapped:0x80727BB8
 void loadToyField(void** files) {
     u32* ids;
@@ -890,14 +877,14 @@ void toyField_drawPanel(StadiumObject* object) {
                 memcpy(obj->color, obj->hitColor, 4);
                 obj->bodyColor = toyFieldColors[8][2];
                 if (!obj->showMarker) {
-                    toyPlaySound(0x14, 0x28);
+                    playStadiumHazardSound(0x14);
                 }
                 obj->showMarker = TRUE;
                 if (g_Minigame.toyFieldBallStateResult != 0 &&
                     g_Minigame.toyFieldBallStateResult == panelResults[obj->type] &&
                     obj->type >= TOY_TYPE_WALL) {
                     if (!wallPanelHit[obj->prop]) {
-                        toyPlaySound(0x17, 0x2E);
+                        playStadiumHazardSound(0x17);
                     }
                     wallPanelHit[obj->prop] = 1;
                 }

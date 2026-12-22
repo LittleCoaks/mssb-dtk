@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/stadium/sta_c4.h"
+#include "game/stadium/stadium_hazards.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_sta_c4
 #include "header_rep_data.h"
 #include "game/stadium/stadium_framework.h"
@@ -1014,10 +1015,8 @@ void peachGarden_restoreDepthFade(void) {
 
 // .text:0x000F9164 size:0x198 mapped:0x807381F8
 void peachGarden_playBlockHitEffects(GardenBlockObj* obj) {
-    int stadiumID;
     u32 slot;
     int sfx;
-    SND_VOICEID voice;
 
     switch (obj->variant) {
     case GARDEN_BLOCK_BRICK:
@@ -1033,16 +1032,7 @@ void peachGarden_playBlockHitEffects(GardenBlockObj* obj) {
         slot = g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy + 4;
         break;
     }
-    stadiumID = g_d_GameSettings.StadiumID;
-    voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + sfx,
-                         g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                             ? lbl_3_data_84B8[sfx * 2]
-                             : stadiumHazardSoundFxRelated[stadiumID * 0x1E + sfx * 2],
-                         0x3F, 0);
-    sndFXCtrl(voice, 0x5B,
-              g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                  ? lbl_3_data_84B8[sfx * 2 + 1]
-                  : stadiumHazardSoundFxRelated[stadiumID * 0x1E + sfx * 2 + 1]);
+    playStadiumHazardSound(sfx);
     hitFxState[slot] = HIT_FX_START;
     hitFxPos[slot].x = g_Ball.AtBat_Contact_BallPos.x;
     hitFxPos[slot].y = -g_Ball.AtBat_Contact_BallPos.y;
