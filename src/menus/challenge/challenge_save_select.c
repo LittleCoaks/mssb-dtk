@@ -27,6 +27,9 @@
 
 extern MenuCursors menuCursors;
 
+// Frames the save screen stays open after a save succeeds.
+#define SAVE_SELECT_SAVED_CLOSE_FRAMES 100
+
 DebugMenuText debugMenuText_saveSelect = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
@@ -290,7 +293,7 @@ void saveSelect_update(void) {
                 } else {
                     saveSelectWork.anim = SAVE_SELECT_ANIM_SAVED;
                     saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
-                    saveSelectWork.closeDelay = 100;
+                    saveSelectWork.closeDelay = SAVE_SELECT_SAVED_CLOSE_FRAMES;
                     saveSelectState = SAVE_SELECT_CLOSE_DELAY;
                 }
                 break;
@@ -324,7 +327,7 @@ void saveSelect_update(void) {
                 } else if (cardCheck.menuContext == 1) {
 #endif
                     saveSelectWork.anim = SAVE_SELECT_ANIM_SAVED;
-                    saveSelectWork.closeDelay = 100;
+                    saveSelectWork.closeDelay = SAVE_SELECT_SAVED_CLOSE_FRAMES;
                     saveSelectState = SAVE_SELECT_CLOSE_DELAY;
                 } else {
                     saveSelectState = SAVE_SELECT_CHOOSE_FILE;
@@ -720,18 +723,18 @@ void saveSelect_chooseFileOption(void) {
 
 void saveSelect_updateDelete(void) {
     switch (saveSelectWork.deleteState) {
-    case 0:
+    case SAVE_DELETE_SHOW_MESSAGE:
         if (saveSelectWork.deleteConfirmCount == 0) {
             mcardShowMessage(&saveSelectMessageBox, 0, 0x2E, 0, 0);
         } else {
             mcardShowMessage(&saveSelectMessageBox, 0, 0x2F, 0, 0);
         }
-        saveSelectWork.deleteState = 1;
+        saveSelectWork.deleteState = SAVE_DELETE_WAIT_MESSAGE;
         break;
-    case 1:
-        saveSelectWork.deleteState = 2;
+    case SAVE_DELETE_WAIT_MESSAGE:
+        saveSelectWork.deleteState = SAVE_DELETE_HANDLE_INPUT;
         break;
-    case 2:
+    case SAVE_DELETE_HANDLE_INPUT:
         switch (messageBox_handleInput(Static_Stats_Tables.controllerInputs[0].newInput)) {
         case MESSAGE_BOX_NO_INPUT:
             break;
@@ -747,7 +750,7 @@ void saveSelect_updateDelete(void) {
                 saveSelectWork.deleteConfirmCount = 0;
                 saveSelectWork.deleteState = 3;
             } else {
-                saveSelectWork.deleteState = 0;
+                saveSelectWork.deleteState = SAVE_DELETE_SHOW_MESSAGE;
             }
             break;
         case MESSAGE_BOX_DECLINED:
@@ -757,7 +760,7 @@ void saveSelect_updateDelete(void) {
             saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
             saveSelectWork.closeFileMenu = TRUE;
             saveSelectWork.copySource = -1;
-            saveSelectWork.deleteState = 0;
+            saveSelectWork.deleteState = SAVE_DELETE_SHOW_MESSAGE;
             saveSelectWork.deleteConfirmCount = 0;
             saveSelectState = SAVE_SELECT_CHOOSE_FILE;
             break;
@@ -769,7 +772,7 @@ void saveSelect_updateDelete(void) {
             saveSelectWork.menuAnim = FILE_MENU_ANIM_CLOSE;
             saveSelectWork.closeFileMenu = TRUE;
             saveSelectWork.copySource = -1;
-            saveSelectWork.deleteState = 0;
+            saveSelectWork.deleteState = SAVE_DELETE_SHOW_MESSAGE;
             saveSelectWork.deleteConfirmCount = 0;
             saveSelectState = SAVE_SELECT_CHOOSE_FILE;
         }
