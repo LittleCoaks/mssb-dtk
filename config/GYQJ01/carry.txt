@@ -1,0 +1,6 @@
+# Fixes that tools/carry_symbols.py applies on top of its pairs. The format is in its docstring.
+
+nocommon main
+nocommon game
+nocommon menus
+nocommon debug
