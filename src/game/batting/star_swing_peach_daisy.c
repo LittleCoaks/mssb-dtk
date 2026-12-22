@@ -15,6 +15,16 @@ extern void setDaisyStarEffectTarget(VecXYZ* pos);
 extern void setPeachStarEffectTarget(VecXYZ* pos);
 extern void spawnDaisyStarEffect(VecXYZ* pos, VecXYZ* vel, DaisyStarEffectParams* entry);
 
+// Stages of the star effect setup. 2 is a star swing once the live-ball scene has started.
+typedef enum _STAR_EFFECT_STAGE {
+    STAR_EFFECT_STAGE_PITCH = 0,
+    STAR_EFFECT_STAGE_SWING = 1,
+    STAR_EFFECT_STAGE_SWING_LIVE_BALL = 2,
+} STAR_EFFECT_STAGE;
+
+// Star effect values are fixed point, scaled by 100000.
+#define STAR_FIXED_POINT_SCALE 100000.0f
+
 // Star pitch effect. Values are multiplied by 100000, and target[0] is the z the pitch is followed to.
 static DriftParams starPitchTargets[2] = {
     // Peach
@@ -116,19 +126,19 @@ void peachDaisyStarEffect_setup(BOOL isDaisy) {
     int i;
 
     if (g_GameLogic.framesInLiveBallScene >= 0) {
-        stage = 2;
+        stage = STAR_EFFECT_STAGE_SWING_LIVE_BALL;
     } else {
         stage = g_Ball.framesSinceHit > 0;
     }
 
     switch (stage) {
-    case 0:
+    case STAR_EFFECT_STAGE_PITCH:
         if (g_SceneEffects.starEffectFrames != 0) {
             break;
         }
 
         {
-            f32 endZ = (f32)starPitchTargets[isDaisy].target[0] / 100000.0f;
+            f32 endZ = (f32)starPitchTargets[isDaisy].target[0] / STAR_FIXED_POINT_SCALE;
 
             memcpy(&vA, &g_Pitcher.ballCurrentPosition, sizeof(VecXYZ));
             memcpy(&vB, &g_Pitcher.ballVelocity, sizeof(VecXYZ));
@@ -156,8 +166,8 @@ void peachDaisyStarEffect_setup(BOOL isDaisy) {
         }
         break;
 
-    case 1:
-    case 2:
+    case STAR_EFFECT_STAGE_SWING:
+    case STAR_EFFECT_STAGE_SWING_LIVE_BALL:
         if (isDaisy) {
             daisySwingEffect.texture = g_SceneEffects.texture;
             memcpy(&vA, &g_Ball.ballPosition, sizeof(VecXYZ));
@@ -169,7 +179,7 @@ void peachDaisyStarEffect_setup(BOOL isDaisy) {
             }
 
             {
-                f32 thresh = (f32)daisySwingTargetHeight / 100000.0f;
+                f32 thresh = (f32)daisySwingTargetHeight / STAR_FIXED_POINT_SCALE;
                 while (g_Ball.physicsSubstruct.futureCoordsAndDist[i + 1].pos.y >= thresh) {
                     i++;
                 }
@@ -185,8 +195,8 @@ void peachDaisyStarEffect_setup(BOOL isDaisy) {
             f32 lo, range;
 
             starSwingTargets[isDaisy].texture = g_SceneEffects.texture;
-            lo = (f32)starSwingTargets[isDaisy].target[0] / 100000.0f / 100.0f;
-            range = (f32)starSwingTargets[isDaisy].target[1] / 100000.0f / 100.0f - lo;
+            lo = (f32)starSwingTargets[isDaisy].target[0] / STAR_FIXED_POINT_SCALE / 100.0f;
+            range = (f32)starSwingTargets[isDaisy].target[1] / STAR_FIXED_POINT_SCALE / 100.0f - lo;
 
             i = 0;
             while (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y <
@@ -212,7 +222,7 @@ void peachDaisyStarEffect_setup(BOOL isDaisy) {
 // .text:0x0015B79C size:0x304 mapped:0x8079A830
 void peachDaisyStarPitch_updateEffectTarget(BOOL isDaisy) {
     VecXYZ pos, vel, accel;
-    f32 endZ = (f32)starPitchTargets[isDaisy].target[0] / 100000.0f;
+    f32 endZ = (f32)starPitchTargets[isDaisy].target[0] / STAR_FIXED_POINT_SCALE;
 
     memcpy(&pos, &g_Pitcher.ballCurrentPosition, sizeof(VecXYZ));
     memcpy(&vel, &g_Pitcher.ballVelocity, sizeof(VecXYZ));

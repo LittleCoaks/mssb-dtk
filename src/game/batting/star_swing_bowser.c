@@ -9,6 +9,10 @@
 #include "main/system/system_state.h"
 
 
+// Effect stage for a star swing that started during the live-ball scene. Stages 0 and 1 come
+// from framesSinceHit and are not named here.
+#define STAR_EFFECT_STAGE_LIVE_BALL 2
+
 static BallTrailParams bowserStarSwingTrailParams[3] = {
     {0, 4, 6, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFFFF00, {0, 50000}, 20000},
     {0, 4, 6, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFFFF00, {0, 50000}, 20000},
@@ -21,7 +25,7 @@ void bowserStarSwing_spawnTrail(void) {
     int effectIndex;
 
     if (g_GameLogic.framesInLiveBallScene >= 0) {
-        effectIndex = 2;
+        effectIndex = STAR_EFFECT_STAGE_LIVE_BALL;
     } else {
         effectIndex = g_Ball.framesSinceHit > 0;
     }

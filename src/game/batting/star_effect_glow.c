@@ -35,6 +35,12 @@ typedef struct {
     u32 alpha;
 } StarGlowSize;
 
+// Effect stage for a star swing that started during the live-ball scene. Stages 0 and 1 come
+// from framesSinceHit and are not named here.
+#define STAR_EFFECT_STAGE_LIVE_BALL 2
+// Star effect values are fixed point, scaled by 100000.
+#define STAR_FIXED_POINT_SCALE 100000.0f
+
 void starEffectGlow_draw(StarGlowEntry* entry);
 
 extern u8 drawBufferIndex;
@@ -74,14 +80,14 @@ void starEffectGlow_queue(void) {
     PSMTXConcat(getDrawCamera(0)->view, entry->transform, entry->transform);
 
     if (g_GameLogic.framesInLiveBallScene >= 0) {
-        effectIndex = 2;
+        effectIndex = STAR_EFFECT_STAGE_LIVE_BALL;
     } else {
         effectIndex = g_Ball.framesSinceHit > 0;
     }
-    if (effectIndex == 2) {
-        scale = (f32)sSizeAfterHit.size / 100000.0f / 2.0f;
+    if (effectIndex == STAR_EFFECT_STAGE_LIVE_BALL) {
+        scale = (f32)sSizeAfterHit.size / STAR_FIXED_POINT_SCALE / 2.0f;
     } else {
-        scale = (f32)sSizeBeforeHit.size / 100000.0f / 2.0f;
+        scale = (f32)sSizeBeforeHit.size / STAR_FIXED_POINT_SCALE / 2.0f;
     }
     getParticleRotationMtx(matrix);
     entry->corners[3].x = -scale;
@@ -117,11 +123,11 @@ void starEffectGlow_draw(StarGlowEntry* entry) {
     GXSetCullMode(GX_CULL_NONE);
 
     if (g_GameLogic.framesInLiveBallScene >= 0) {
-        effectIndex = 2;
+        effectIndex = STAR_EFFECT_STAGE_LIVE_BALL;
     } else {
         effectIndex = g_Ball.framesSinceHit > 0;
     }
-    if (effectIndex == 2) {
+    if (effectIndex == STAR_EFFECT_STAGE_LIVE_BALL) {
         color = sSizeAfterHit.alpha | 0xFFFFFF00;
     } else {
         color = sSizeBeforeHit.alpha | 0xFFFFFF00;
