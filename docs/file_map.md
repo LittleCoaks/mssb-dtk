@@ -313,11 +313,48 @@ not a shared gameplay purpose.
 
 ## src/menus — the menu REL
 
-The menu REL's 42 units were all stubs (see [Modules](#modules)), so nearly all of
-them still carry their `rep_XXXX` split-tool names. A unit takes a real name only
-once its evidence clears the same bar used for `src/game` above, and moves into a
-category folder only once that category has more than one member -- `yd_step.c`
-below is named but unfoldered because the module has exactly one scene dispatcher.
+### Folders (2026-12-21)
+
+| Folder | Holds |
+|---|---|
+| `system/` | what every screen shares: REL entry, boot, screen switching, music, camera, menu tables, work area |
+| `main_menu/` | the progressive scan question, the title screen and the main menu |
+| `options/`, `dictionary/`, `records/` | one screen each |
+| `captain_select/`, `character_select/`, `stadium_select/` | the three selection screens; `character_select/` also has the team panels it shares with captain select |
+| `challenge/` | Challenge mode: save files, map, shop, messages, movies, star missions, results |
+| `data_only/` | six files with only the table of `header_rep_data.h`. Each marks an original file whose code the linker probably dropped: no file in its gap lacks the table |
+
+Files that got a new name in this round:
+
+| file | folder | was |
+|---|---|---|
+| `menu_tables.c` | `system/` | `text_53408.c` |
+| `model_state_reset.c` | `system/` | `settings_reset.c` |
+| `after_match.c` | `system/` | `challenge/challenge_file_select.c` |
+| `progressive_scan.c` | `main_menu/` | `memory_card_check.c` |
+| `team_panels.c` | `character_select/` | `text_8082C.c` |
+| `position_labels.c` | `character_select/` | `rep_0318.c` |
+| `challenge_windows.c` | `challenge/` | `text_37F04.c` |
+| `challenge_window_ui.c` | `challenge/` | `text_35EC0.c` |
+| `challenge_player_growth.c` | `challenge/` | `text_3A8FC.c` |
+| `challenge_shop.c` | `challenge/` | `text_3C03C.c` |
+| `challenge_map_events.c` | `challenge/` | `text_3E38C.c` |
+| `challenge_star_missions.c` | `challenge/` | `text_42BE8.c` |
+| `challenge_character_progress.c` | `challenge/` | `text_44F14.c` |
+| `challenge_save_select.c` | `challenge/` | `text_50898.c` |
+| `challenge_save_select_ui.c` | `challenge/` | `challenge/challenge_map_hud.c` |
+
+Thirteen more table-only files were folded into files that lacked the table: `rep_0010` into
+`menu_rel.c`, `rep_0150` into `menu_boot.c`, `rep_0278` into `menu_utils.c`, `rep_02C8` into
+`main_menu.c`, `rep_06E0` into `challenge_tables.c`, `rep_0898` into `challenge_shop.c`, `rep_09B8`
+into `challenge_results.c`, `rep_0A08` into `challenge_message.c`, `rep_0C50` into
+`character_select_overlay.c`, `rep_0CA0` into `captain_select_overlay.c`, `rep_0F10` into
+`challenge_save_select_ui.c`, `rep_0FD8` into `title_screen.c`, `rep_11C0` into `options_ui.c`. For
+`rep_0010`, `rep_0F10`, `rep_0FD8`, `rep_11C0` the owner is the only file in the gap without a
+table. The others went to the first files in link order, which the binary does not decide.
+
+The rest of this section is the older record, with file names brought up to date. A file keeps its
+`rep_XXXX` or `text_XXXXX` name until its evidence clears the same bar used for `src/game` above.
 
 On 2026-10-19 every remaining unclaimed `.text` gap except `0x0-0x110`
 (`_prolog`/`_epilog`) and `0x13BA4-0x14574` (now
@@ -332,7 +369,7 @@ only `.rodata`. The latter are `rep_0010`, `rep_0060`, `rep_00B0`,
 `rep_0100`, `rep_0150`, `rep_0278`, `rep_02C8`, `rep_0318`, `rep_0398`,
 `rep_06E0`, `rep_0898`, `rep_09B8`, `rep_0A08`, `rep_0C50`, `rep_0CA0`,
 `rep_0D40`, `rep_0D90`, `rep_0F10`, `rep_0FD8` and `rep_11C0`.
-The former `.rodata` units `rep_07F0.c` (now `challenge/challenge_movie.c`) and `rep_0CF0.c` (now `memory_card_check.c`) now contain
+The former `.rodata` units `rep_07F0.c` (now `challenge/challenge_movie.c`) and `rep_0CF0.c` (now `progressive_scan.c`) now contain
 movie playback and a memory card check, respectively.
 
 The table below records the original priority list from the 2026-08
@@ -357,8 +394,8 @@ functions matched. This menu sound unit now links as `Matching`.
 ### Menu code and data boundaries
 
 Use `config/GYQE01/menus/splits.txt` for the current offsets. The filenames
-`text_37F04.c`, `text_3A8FC.c`, `text_3E38C.c`, `text_42BE8.c` and
-`text_50898.c` retain their earlier offsets so that headers, build entries
+`challenge_windows.c`, `challenge_player_growth.c`, `challenge_map_events.c`, `challenge_star_missions.c` and
+`challenge_save_select.c` retain their earlier offsets so that headers, build entries
 and checkpoints use the same paths. For `NonMatching` units, the final
 link uses the extracted object. The boundaries remain provisional.
 See [the split history](splits.md) for the link evidence.
@@ -367,18 +404,18 @@ See [the split history](splits.md) for the link evidence.
 |---|---|---|
 | `main_menu.c` | `.data 0x180-0x71C` | The debug table, file descriptors and menu names precede the jump tables at `0x624`. |
 | `character_select/character_select.c` | `.data 0x720-0x1000`, `.bss 0x3A0-0x758` | Character selection tables, handedness and saved roster IDs. |
-| `text_35EC0.c` | `.text 0x35EC0-0x37460`, `.data 0x12040-0x12170` | Challenge screen controls and their two jump tables, up to the first movie descriptor. |
+| `challenge_window_ui.c` | `.text 0x35EC0-0x37460`, `.data 0x12040-0x12170` | Challenge screen controls and their two jump tables, up to the first movie descriptor. |
 | `challenge/challenge_movie.c` | `.text 0x37460-0x37D98`, `.rodata 0x7F0-0x840`, `.data 0x12170-0x12298`, `.bss 0x15A0-0x15B8` | Movie playback, constants, file descriptors, callback table and decoder work area. |
-| `text_37F04.c` | `.text 0x37D98-0x399C0` | Challenge screen tasks, starting with the timer after the movie. The record grid table at `0x122B8-0x12304` now belongs to `text_3A8FC.c`. |
-| `text_3A8FC.c` | `.text 0x399C0-0x3BD88`, `.data 0x122B8-0x12350` | Both record grids and the adjacent jump tables at `0x122B8` and `0x12304`. |
-| `text_3C03C.c` | `.text 0x3C03C-0x3E058`, `.data 0x12370-0x12430` | Ends before the pair of map task jump tables. |
-| `text_3E38C.c` | `.text 0x3E058-0x4078C`, `.data 0x12430-0x124A8` | Map tasks with adjacent phase switches at `0x3E058` and `0x3E38C`. |
+| `challenge_windows.c` | `.text 0x37D98-0x399C0` | Challenge screen tasks, starting with the timer after the movie. The record grid table at `0x122B8-0x12304` now belongs to `challenge_player_growth.c`. |
+| `challenge_player_growth.c` | `.text 0x399C0-0x3BD88`, `.data 0x122B8-0x12350` | Both record grids and the adjacent jump tables at `0x122B8` and `0x12304`. |
+| `challenge_shop.c` | `.text 0x3C03C-0x3E058`, `.data 0x12370-0x12430` | Ends before the pair of map task jump tables. |
+| `challenge_map_events.c` | `.text 0x3E058-0x4078C`, `.data 0x12430-0x124A8` | Map tasks with adjacent phase switches at `0x3E058` and `0x3E38C`. |
 | `challenge/challenge_script.c` | `.text 0x4078C-0x42708`, `.data 0x12CE8-0x12EA8`, `.bss 0x15B8-0x55B8` | Challenge script runner, source pointer, jump table and script buffer. |
-| `text_42BE8.c` | `.text 0x42708-0x44F14`, `.data 0x12EA8-0x13460` | Starts with Star Mission checks. Includes the two vectors and descriptor block. `NonMatching`. |
+| `challenge_star_missions.c` | `.text 0x42708-0x44F14`, `.data 0x12EA8-0x13460` | Starts with Star Mission checks. Includes the two vectors and descriptor block. `NonMatching`. |
 | `rep_08E8.c` | `.bss 0x55B8-0x55E8` | Rotation angles and number formatting state. `NonMatching`. |
 | `challenge/challenge_message.c` | `.text 0x4D960-0x512C0`, `.bss 0x55E8-0x9E08` | Script interpreter, glyph helpers, script storage and text buffers. |
-| `text_50898.c` | `.text 0x512C0-0x53408`, `.data 0x1F8A4-0x1F8F0` | Code after the glyph helpers. Its jump table precedes the dictionary data. `NonMatching`. |
-| `text_53408.c` | `.text 0x53408-0x549B4` | Challenge map. The first dictionary callback and its table moved to `dictionary.c`. |
+| `challenge_save_select.c` | `.text 0x512C0-0x53408`, `.data 0x1F8A4-0x1F8F0` | Code after the glyph helpers. Its jump table precedes the dictionary data. `NonMatching`. |
+| `menu_tables.c` | `.text 0x53408-0x549B4` | The shared menu tables and the entry of the Challenge save file screen. The first dictionary callback and its table moved to `dictionary.c`. |
 | `dictionary.c` | `.text 0x549B4-0x579B4`, `.data 0x1F8F0-0x20BEC` | Dictionary task, main screen and row callbacks. |
 | `menu_work_buffer.c` | common `.bss 0x1034C-0x33FB4C` | Team-star state, camera, eight pointers and the Challenge, Records and Dictionary workspace. High confidence in the linked layout. The team-star fields past +8 remain unknown. |
 | `records_flags.c` | common `.bss 0x33FBF0-0x33FBF8` | Four actor control flags and a signed selector. High confidence from the writers in Records and the reads in `rep_0DE0.c`. |
@@ -387,7 +424,7 @@ See [the split history](splits.md) for the link evidence.
 | `captain_select/captain_select_overlay.c` | `.text 0x72814-0x73994`, `.data 0x2AC60-0x2B0EC` | Team-select overlay states (dispatcher `fn_2_7308C`, init `fn_2_73758` scheduled by `teamselect`, exit `fn_2_738C8`), with its debug-menu table copy and UI list. |
 | `text_744C8.c` | `.text 0x73994-0x76874`, `.data 0x2B0F0-0x2D920` | Selection labels, stat bars, chemistry stars and icon descriptors. Starts with the captain-star icons and cursor animation helpers. |
 | `stadium_select/stadium_select_ui.c` | `.text 0x82CF0-0x854B0`, `.data 0x2D998-0x2E328`, `.bss 0xABC0-0xB298` | Stadium selection, animation and cursor state. |
-| `memory_card_check.c` | `.text 0x854B0-0x8563C`, `.rodata 0xCF0-0xD40`, `.data 0x2E328-0x2E608` | Memory card check and its jump table after the debug labels. |
+| `progressive_scan.c` | `.text 0x854B0-0x8563C`, `.rodata 0xCF0-0xD40`, `.data 0x2E328-0x2E608` | The progressive scan question and its jump table after the debug labels. |
 
 ### Early menu screens
 
@@ -474,7 +511,7 @@ neither `dictionary.c` nor its 17 row-widget callbacks reference any of
 the shared scratch-memory neighbourhood is real but unexplained (REL `.bss` is
 commonly time-shared between screens that are never simultaneously active).
 See `challenge/challenge_map_objects.c`'s own checkpoint for the full test. `menuControlVariables->currentState` value 9 in
-`src/menus/main_menu.c` (`mainMenuRelated`) is the only place anywhere in the
+`src/menus/main_menu/main_menu.c` (`mainMenuRelated`) is the only place anywhere in the
 menu REL that transitions into this screen, and no code path anywhere in the
 decompiled USA build reaches that state -- so the screen is compiled in,
 correctly wired to the dispatch table, and unreachable in retail, consistent
@@ -502,8 +539,8 @@ category sibling in this REL.
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
 | `options_screen.c` | `rep_05F0` + `0x194BC-0x19F2C` | 9 (1) | 2,672 | The options (sound) screen: `optionsScreen` is the screen's state machine (`.data 0x2798-0x2B78`: debug-menu table, the unreferenced labels "MUSIC" ... "OFF", then the jump table at `0x2B5C`), `fn_2_197AC` reads the controller and edits music on/off, sound mode (mono/stereo/surround) and rumble in the `lbl_2_bss_1033C` working copy, `fn_2_195DC` applies the edited item, and `fn_2_194E8`/`19520`/`19554`/`19778`/`194BC`/`195D8` are the out-of-line copies of helpers `197AC`/`optionsScreen` inline. | med |
-| `settings_reset.c` | `rep_0640` + `0x19F2C-0x1A1B4` | 1 (1) | 648 | `clearModelState`: zeroes the `hugeAnimStruct` actor tables (called by `main_menu`, `teamselect` and `character_select/character_select` when a screen is torn down). The name is the existing symbol; it is the only function of the unit. | low |
-| `challenge_file_select.c` | `rep_0690` + `0x1A1B4-0x1A4C8` | 3 (1) | 788 | `afterMatchScreen` (screen steps, `changeScene(3, 6)` then `changeScreenVariables`), `fn_2_1A2AC` (the file-select drawing task: waits for the scene change, then A) and `fn_2_1A420` (challenge-state predicate). Owns `.data 0x2B78-0x2E40` (the shared debug-menu text table and a zero `GXColor`). | med |
+| `model_state_reset.c` | `rep_0640` + `0x19F2C-0x1A1B4` | 1 (1) | 648 | `clearModelState`: zeroes the `hugeAnimStruct` actor tables (called by `main_menu`, `teamselect` and `character_select/character_select` when a screen is torn down). The name is the existing symbol; it is the only function of the unit. | low |
+| `after_match.c` | `rep_0690` + `0x1A1B4-0x1A4C8` | 3 (1) | 788 | `afterMatchScreen` (screen steps, `changeScene(3, 6)` then `changeScreenVariables`), `fn_2_1A2AC` (the file-select drawing task: waits for the scene change, then A) and `fn_2_1A420` (challenge-state predicate). Owns `.data 0x2B78-0x2E40` (the shared debug-menu text table and a zero `GXColor`). | med |
 
 ### captain_select/ — 4 files, 58 fns (18 named)
 
@@ -551,8 +588,8 @@ supports a name: whichever unit holds `captainSelectUnloadCSSLoadRelated` at
 ### Units renamed in the 2026-12-17 naming round
 
 Renames and moves only: no unit boundary changed. The evidence is in each unit's own symbols. Paths are under `src/menus` unless they start with `game/`, `src/` or `libs/` (the DOL units that were in `src/Unknown`, and the debug.rel units under `src/debug`). Merges the
-`.data` layout suggests (for example `text_33E70`/`text_35EC0` into `challenge/challenge_board.c`, or the
-`text_744C8`..`text_8082C` run) are still to be link-tested in their own change.
+`.data` layout suggests (for example `text_33E70`/`challenge_window_ui` into `challenge/challenge_board.c`, or the
+`text_744C8`..`team_panels` run) are still to be link-tested in their own change.
 
 | file | was | conf | purpose |
 |---|---|---|---|
@@ -563,7 +600,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `menu_tables_init.c` | `rep_0730.c` | inferred | one function that clears the menu-table records |
 | `records_screen.c` | `rep_0AB0.c` | high | `recordsScreen` (screen 8) and its element callbacks |
 | `title_screen.c` | `text_8ED4C.c` | high | `titleScreen` (screen 1), demo-match setup, memory-card check start |
-| `memory_card_check.c` | `rep_0CF0.c` | high | `progressiveScanScreen` (screen 17) |
+| `progressive_scan.c` | `rep_0CF0.c` | high | `progressiveScanScreen` (screen 17) |
 | `character_select/character_select.c` | `text_0323C.c` | high | the character-select engine and `teamSelectScreenMain` (screen 10) |
 | `character_select/character_select_overlay.c` | `text_71EC4.c` | med | overlay init/dispatcher started by `teamSelectScreenMain` |
 | `captain_select/captain_select_overlay.c` | `text_72814.c` | med | overlay init/dispatcher/exit used by `teamselect.c` |
@@ -571,7 +608,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `stadium_select/stadium_select_ui.c` | `text_82CF0.c` | med | stadium-select scene tasks; also the shared background task `fn_2_82CF0`/`fn_2_82DE8` |
 | `options/options_screen.c` | `options_screen.c` | med | `optionsScreen` |
 | `options/options_ui.c` | `text_94854.c` | med | options labels and UI; its first function `fn_2_94854` is `menu_camera.c`'s `menuCamera_setPreset` (not moved yet) |
-| `challenge/challenge_file_select.c` | `challenge_file_select.c` | med | `afterMatchScreen` |
+| `system/after_match.c` | `challenge_file_select.c` | med | `afterMatchScreen` |
 | `challenge/challenge_screen.c` | `text_1B1BC.c` | med | `challengeModeScreen` (screen 16) and its loading tasks |
 | `challenge/challenge_board.c` | `rep_0788.c` | med | the board main loop `challenge_boardMain` and its layout tables |
 | `challenge/challenge_movie.c` | `rep_07F0.c` | med | movie2/movie3 decoder tasks and `movieWork` |
@@ -579,7 +616,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `challenge/challenge_results.c` | `text_4B1AC.c` | med | `StatsScreenScores`, `challenge_leftoverTeammatesJoinBowserJr` |
 | `challenge/challenge_message.c` | `text_4D960.c` | med | message-script interpreter `menuMessage_*` and text/file loaders |
 | `challenge/challenge_map_actors.c` | `rep_0B08.c` | inferred | map actor behaviour state machines (`Rep0B08Slot`) |
-| `challenge/challenge_map_hud.c` | `text_8782C.c` | inferred | `ChallengeMapSceneFiles` and the map-screen task `fn_2_89F70` |
+| `challenge/challenge_save_select_ui.c` | `text_8782C.c` | inferred | `ChallengeMapSceneFiles` and the map-screen task `fn_2_89F70` |
 | `challenge/challenge_map_models.c` | `rep_0F60.c` | med | `ChallengeMapCharacterFiles`, `challengeMapModelsFileDescriptor`, `cupModels` |
 | `challenge/challenge_map_objects.c` | `rep_1028.c` | inferred | the 29 map objects at `g_Challenge+0x21E0` and their state tables |
 | `game/sound/sound_bank_loading.c` | `game/match_setup/character_loading.c` | med | match-load steps that load and free sound banks; no model or animation loading |
@@ -954,4 +991,4 @@ See the corresponding entry in `docs/splits.md` for the limits of each layout.
 | `main/frontend/menu_state.c` | med | Jukebox nodes and current screen. |
 | `libs/Musyx/src/synth_dbtab.c` | high | Attenuation, scale index and volume tables. |
 | `menus/challenge/challenge_tables.c` | high | The Challenge mode's tables: map nodes, shop prices, minigame coins, movie cues and camera presets (was `menus/camera_presets.c`). |
-| `menus/main_menu.c`, `menus/text_744C8.c` | med | Menu state and cursor storage. |
+| `menus/main_menu/main_menu.c`, `menus/character_select/text_744C8.c` | med | Menu state and cursor storage. |

@@ -41,7 +41,7 @@ seen: main/Unknown/File_0x800b0938, DOGet, stadiumCollisionRelated, File_0x8006c
 
 ### Gap .text between split functions → give the gap to the unit whose data it uses
 Check which data each gap function uses before assigning it. A gap that touches the unit's data is split in and called as the real function. A static used by a gap function blocks the unit's flip until the gap joins that unit.
-The same goes for a unit's first functions. fn_2_5135C was stuck at 55% in text_50898 because it stores to three file statics at the start of challenge/challenge_message's `.bss`, reached through that unit's section base. Moving the boundary up to the first function that does not read challenge/challenge_message's data, and declaring the statics in challenge/challenge_message, matched it.
+The same goes for a unit's first functions. fn_2_5135C was stuck at 55% in challenge_save_select because it stores to three file statics at the start of challenge/challenge_message's `.bss`, reached through that unit's section base. Moving the boundary up to the first function that does not read challenge/challenge_message's data, and declaring the statics in challenge/challenge_message, matched it.
 seen: debug/debug/rep_3CE0, debug REL, menus, menus challenge/challenge_message
 
 ### Data object is extern in the unit → add its split range, then define it

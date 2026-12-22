@@ -49,7 +49,7 @@ seen: main/main/model/actor_util, game/game/minigame/minigame_framework
 ### Switch case bodies out of order → write case bodies in the target's jump-table order
 MWCC emits switch case bodies in source-text order, not case-value order. The jump table still dispatches by value, so the labels can be reordered. Read the physical order from the table: each `.4byte fn+0xNN` reloc in the unit's data gives one case body's offset. Reordering moved one switch from 58.38% to 94.50% and another from 47% to 91%, with no logic change.
 The right order is not fixed. Default first helped one switch, and ascending order helped another. On a sparse two-value switch, case 0 first gave 94.7% and case 1 first gave 74.6%. Dense switches did not change with label order, so measure both orders on a sparse switch.
-seen: menus/menus/main_menu, game/game/minigame/barrel_batter, game/game/minigame/bobomb_derby, main/main/effects/foot_effect, and 20 more
+seen: menus/menus/main_menu/main_menu, game/game/minigame/barrel_batter, game/game/minigame/bobomb_derby, main/main/effects/foot_effect, and 20 more
 
 ### Compare ladder on a state, mode or probe value → switch on that value
 The target dispatches on the value through a jump table or a binary-search compare tree. An if/else or if/else-if ladder on the same value builds a different tree. Measured: `switch (*state)` on a u8 went from 24.6% to 97.27%, `switch (diskReadState)` from 86.21% to 92.26%, and a 0/1/2 mode dispatch from nested if/else at 68.20% to 100%.
@@ -77,7 +77,7 @@ seen: game/game/fielding/fielder, game/game/fielding/fielder_ai, game/game/baser
 ### Several exits to one shared epilogue → one exit: goto end, do/while break, or one return variable
 Each textual return costs an 8-byte exit block, and the target branches to one epilogue. An if/else-if chain that ends in one `return 1;` moved fn_3_46688 from 93.09% to 96.58%. `ret = N; break;` with one `return ret;` matched the target's single r3 preload, while separate `return N` cases scored lower. Three source forms of the tail `if (bit & 2) return 3; return -1;` all gave the same `beqlr` shape, and the early-return form was the worst.
 When several conditions share one exit, `goto end; ... end: return result;` gave the target's branch layout for two functions. A `return width;` in the middle of a `while (1)` left an extra `blr`, and `case 0: goto done;` with `done: return width;` after the loop fixed a 112 B object against 108 B.
-seen: game/game/fielding/fielder, menus/menus/challenge/challenge_map_hud, main/main/model/model, menus/menus/main_menu, and 4 more
+seen: game/game/fielding/fielder, menus/menus/challenge/challenge_save_select_ui, main/main/model/model, menus/menus/main_menu/main_menu, and 4 more
 
 ### Shared exit reached from many sites → measure the goto against flag and structured forms
 Structured forms duplicate or misorder the shared exit block. Across 19 audited sites, 7 structured forms tied or won and 11 lost. skipPush went from 96.95% to 76.56% and ballLoose from 94.95% to 74.57% when structured. A goto out of nested loops scored 92.78%, a flag 89.73%, and an inline helper tail 17.74%, and the flag form also changed the stack frame size (1504 B vs 1492 B).
@@ -90,14 +90,14 @@ An empty `case N: break;` changes the compare tree. Empty labels for skipped val
 An extra leaf hurts: the target had 6 as the only label between 5 and 0x25, so an extra `case 7:` cost two functions. Removing it took both from 98.89% to 100%. An empty `case 0x25: break;` at the end of a switch is dropped, so group it with the other no-op labels. Root of a unit switch was wrong without empty `case 4`. A stray empty `case 3:` beside `case 1:` added one compare to the tree; dropping it took fn_2_34F6C from 95.62% to 100%.
 In `fn_2_978`, keep separate breaks for 2 and 8. Let 3 through 6 take the default. All six reach the same store. Grouping 2 through 6 generates a comparison tree. Check both ten-entry tables after the roster descriptor at `.data+0xC8`. The inlined copy in `fn_2_794` uses `0xD8` and `fn_2_978` uses `0x100`.
 In `decideScoutFlagMission`, the compare against 6 marks the end of a range. Group cases 1 through 5 under one `break`. Let 6 and 7 take the default. This emits `cmpwi r0,6`, `bge`, then `b`. Both branches reach the same return. Grouping 6 and 7 instead removes the compare. Case 6 alone emits `beq`.
-seen: menus/menus/menu_boot, menus/menus/challenge/challenge_board, menus/menus/records_screen (former text_5E84C and text_636A4), menus/text_35EC0, menus/text_33E70, and 4 more
+seen: menus/menus/system/menu_boot, menus/menus/challenge/challenge_board, menus/menus/records/records_screen (former text_5E84C and text_636A4), menus/challenge/challenge_window_ui, menus/challenge/text_33E70, and 4 more
 
 ### Target repeats a block in each arm → copy the block into each arm
 MWCC does not tail-merge duplicate blocks. A shared bool for two arms stayed at 67.78%. Copying the release block into each arm gave 73.04%, and nesting each guard around its copy gave 79.23%. Four record-block copies in the target, one per branch, moved from 39.06 to 69.14 with a macro per branch.
 The same holds for a call: a shared `configureDisplayCopy()` after an if/else scored 48.73, and writing the call in each branch scored 77.34. Hand-unrolling a 6-iteration loop regressed one function from 36.1% to 24.7%, so apply this to branch arms only. Collapsing identical arms lost points in one function and gained in another, so measure.
 A loop that copies the same fields to `table[a]` in one arm and `table[i]` in the other (target: a ctr loop, the `[i]` arm via a strength-reduced pointer, the `[a]` arm rematerialising the base) needs both copies written out; selecting a destination pointer with a ternary or a `port` local first scored 73.55 and 85.16 against 100.
 Switch labels work the same way: `case 2: case 0x11: helper(); break;` gives one body, while the target's jump table sends the two labels to two copies. Writing `helper(); break;` under each label took fn_2_648CC from 63.09 to 93.34.
-seen: game/game/fielding/fielder, menus/menus/main_menu, main/main/graphics/graphic, main/main/team_management/scout_flag_menu, main/main/frontend/start_game, and 6 more
+seen: game/game/fielding/fielder, menus/menus/main_menu/main_menu, main/main/graphics/graphic, main/main/team_management/scout_flag_menu, main/main/frontend/start_game, and 6 more
 
 ### Identical return blocks merge into one → switch with a case and a default
 `if (x == 1) return 20; return 20;` compiles to one shared block, but the target keeps two. `switch (x) { case 1: return 20; default: return 20; }` kept them apart and lifted a function from 83% to 99%.
@@ -106,7 +106,7 @@ seen: game/game/minigame/bobomb_derby
 ### MWCC folds equality or range tests the target keeps apart → negated conjunction, or read the field in each compare
 On consecutive values MWCC merges an equality chain or a range into one compare. `== 5 || == 6` on an s16 local was folded into a range the target does not use; reading the field directly in each compare matched (97.06 to 100). `if (x != a && x != b && x != c) { else-arm } else { shared-arm }` reproduced the target's beq chain.
 The `||` form folded values 2..5 and 9..10 into `subi; cmplwi; ble`. Wrapping the same conjunction in `!( )` with the arms swapped gave the unfolded compares and the target's block order (100%). An always-true `else if (!(a == b))` was folded away by every logical form; only `(a == b) ^ 1` kept the target's instructions.
-seen: game/game/baserunning/runner, game/game/ball/foul_detection, game/game/pitching/pitcher, game/game/fielding/fielder, menus/menus/text_92394, and 2 more
+seen: game/game/baserunning/runner, game/game/ball/foul_detection, game/game/pitching/pitcher, game/game/fielding/fielder, menus/menus/challenge/text_92394, and 2 more
 
 ### Two-sided range test emitted as two compares → one unsigned subtract
 When the target has `subi rX, lo; cmplwi r0, n`, the source `x >= lo && x <= hi` gives two compares and two branches. Write `(u32)(x - lo) <= n`, or `(u8)(x - lo) <= n` when the target has `clrlwi` after the `subi`. A stadium floor clamp scored 98.25% as a switch and 99.43% as an if/`||` chain with the subtract form.
@@ -207,7 +207,7 @@ seen: game/game/minigame/wall_ball, game/batting/batter_ai
 
 ### Counter test reads the register loaded before the subi (`lha rA; subi rB,rA,1; extsh. r0,rA`) → post-decrement `x-- != 0`
 The record-form extend tests the old value, so the source is `if (t-- != 0)` (or `== 0`), not `--t`. A `--t` draft scored 99.25 with only the registers off, and it also ran one frame early; the post-decrement gave 100. Check the tested register before calling it a register swap.
-seen: menus/menus/rep_0840
+seen: menus/menus/challenge/rep_0840
 
 ### Else path re-tests reused flags and the outer condition → `else if (x != K && outer != K)`
 Inside `if (a != K) { ... }`, the target's `x == K` test branches with `bne L`, and L starts with `beq end` on the same cr0, then re-tests `a` before the else body. The source is `if (x == K) A; else if (x != K && a != K) B;`, a redundant but harmless re-test. A plain else scored 98.33, the re-test 99.48. A `cmpwi` on the `lbz` byte needed `(int)` on both compares of x (99.71); casting only one broke the flag reuse (99.09 to 99.32).
@@ -224,7 +224,7 @@ the branch at 0x4A060 jumps back to 0x49FCC. The compiler still emits a final
 `blr` at 0x4A064. Check direct branches and REL relocations before removing a
 stub. Compare the compiled bytes to the two adjacent retail ranges.
 For `fn_2_49F7C`, all 0xEC bytes match. The next function starts at 0x4A068.
-seen: menus challenge/challenge_message, menus/menus/rep_08E8
+seen: menus challenge/challenge_message, menus/menus/challenge/rep_08E8
 
 ### Compares whose results nothing reads → a static inline that gives the same value on both paths
 DrawSprite's target compares the first vertex colour (`cmplwi`) and the quad's corners against 0.0f (reloaded for each corner), then never branches on or stores the results. A plain test, an empty `if`, a dead flag store, an empty inline call and `do { } while (0)` with breaks are all deleted. An inline whose two paths return or assign the same live variable keeps the compares and drops the branches: `count = check(count, v)`, returning `count` either way. A `for` loop over the vertices kept the compares but loaded 0.0f once.

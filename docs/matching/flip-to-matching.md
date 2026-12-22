@@ -44,7 +44,7 @@ seen: game/game/batting/batter, game/game/minigame/toy_field_hud, game/game/ball
 
 ### `REL unit with out-of-order functions or .rodata → write the definitions in reverse address order`
 With `-inline deferred`, MWCC emits functions in reverse source order, and the literal pool follows. objdiff can still score 100% while the linked REL is laid out backwards. Write the definitions highest .text offset first, and keep static inline helpers above their callers. In captain_select, reversing 17 definitions moved .rodata from 58.70% to 97.78% and .text from 91.64% to 92.10%. No function regressed. objdiff.json sets reverse_fn_order for challenge/challenge_board.
-seen: menus/captain_select/captain_select, menus/challenge/challenge_board, menus/yd_step, debug/particle_editor, and 1 more
+seen: menus/captain_select/captain_select, menus/challenge/challenge_board, menus/system/yd_step, debug/particle_editor, and 1 more
 
 ### `sha1 fails with .data 0x10 bytes short → end the .data split at the last real byte`
 MWCC does not emit trailing alignment padding, and our linker does not insert it. A split that covers the padding comes out 0x10 bytes short. End the split at the last real byte (0x273DC, not 0x273E0) and shrink dtk's gap symbol to match. After the flip, objdiff can stay near 99% because our relocations use `...data.0+off` and the target uses `lbl_3_data_*+off`. Trust the sha1 check.
@@ -69,7 +69,7 @@ seen: game/pitching/pitcher_stamina, at_bat_setup
 
 ### `mwld warns FORCEACTIVE symbol doesn't exist for dtk string labels → set scope:local in symbols.txt`
 dtk names string literals `lbl_N_rodata_NNN` and FORCEACTIVEs every global. Our object keeps those strings local as `@nnn`, so mwld warns and ignores them. The link output is byte-identical. Add `scope:local` to those data:string entries in the module's symbols.txt. A float pool label (`lbl_2_rodata_890`, data:float) gave the same warning and the same fix.
-seen: menus/yd_step (applies to all REL units), menus/menus/rep_0840
+seen: menus/system/yd_step (applies to all REL units), menus/menus/challenge/rep_0840
 
 ### `DOL link fails with undefined symbol from another unit's object → merge the symbols first`
 After the unit was set to Matching, the link failed with `undefined: 'lbl_802706FE'`, referenced from mcard/mcard_scene.o. The flip succeeded after the symbols were merged.
@@ -93,7 +93,7 @@ seen: main/Dolphin/gd/GDTexture
 
 ### `unit at 100% with the linked build consuming the C object and all four hashes passing → flip to Object(Matching)`
 After three title-screen stubs matched, title_screen went from 1.28% to 100%. The linked build consumed the C object, and all four hashes passed. The unit was flipped only after `dtk shasum -c` passed on all four files.
-seen: menus/title_screen
+seen: menus/main_menu/title_screen
 
 ### `link fails with multiply-defined globals from auto_NN_..._bss.o → the unit's .bss is missing from its split`
 synth.c defines 13 `.bss` globals (synthInfo, inpAuxA and others, 0x8030E388-0x8030F970), but its splits.txt entry has only .text, .sbss and .sdata2. dtk puts those globals in an auto bss object, so the flipped unit defines them a second time. objdiff still showed 100% because it does not score the missing section. The split needs a `.bss` range before the flip. Adding or trimming the flipping unit's own ranges is part of the flip and needs no approval, as long as no other unit's range moves and the sha1 check passes. Changing another unit's range still needs approval. Before 2026-12-10, a `.bss` range at or above `0x802E9F80` made dtk's link order cyclic. `common_start` in config.yml has fixed that, and synth, hw_aramdma and hw_dolphin now own their `.bss` (docs/splits.md, "the common `.bss` region"). A claim that ends exactly at `0x803297E0` still turns the big auto chunk common and breaks its layout.

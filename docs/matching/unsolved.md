@@ -47,17 +47,17 @@ seen: game/game/match_setup/match_flow, main/main/team_management/team_managemen
 
 ### Constant offset folded into a load, or kept as a separate add → no lever yet
 Usually ours folds the offset into `lhzu` or a relocation, and the target keeps base and offset apart for `lhzx` and `sthx`. Forms with a `count` pointer, a do/while or a `u16 *` cast scored 49 to 53 or lower. In `barrel_batter` ours folds `0x890` into a hoisted base, which costs one `addi`. In `m_sound` the target uses `lwz rD, sym@l(rB)` for a member at offset 0. In `main_menu` the reverse holds: the target folds `+0x10` into the relocation.
-One case is solved: text_50898's fn_2_5135C kept base and offset apart because its three arrays were file statics of the neighbouring unit, reached from that unit's section base (see units-and-splits.md, "Gap .text between split functions").
-seen: menus/menus/text_50898, menus/menus/main_menu, game/game/minigame/barrel_batter, m_sound and 2 more
+One case is solved: challenge_save_select's fn_2_5135C kept base and offset apart because its three arrays were file statics of the neighbouring unit, reached from that unit's section base (see units-and-splits.md, "Gap .text between split functions").
+seen: menus/menus/challenge/challenge_save_select, menus/menus/main_menu/main_menu, game/game/minigame/barrel_batter, m_sound and 2 more
 
 ### Dead load, compare or clamp kept by target, removed by ours → only volatile locals keep it, at a cost
 The target keeps a `lwz` from field `+0x34` that nothing reads, and keeps two dead score clamps (0..99). At `-O4` an unused local is deleted. Plain locals, static inline clamps and dead `if (debug)` calls are removed too. Volatile locals keep the clamps but add stack stores. A zero-trip `for` kept the compares with loop residue.
 particle_effects fn_800324EC keeps a dead camera-translation Vec copy and a 32-word colour fill (31 unrolled stores plus a one-iteration remainder that reloads `colors[0]`). A volatile array keeps the stores (85.62) but not the loop shape; `colors[0] = c; for (i = 1; ...) colors[i] = colors[0];` came closest in shape (85.07).
-seen: debug/debug/bat_sim, debug/debug/test_scenes, menus/menus/rep_08E8, menus/menus/character_select/character_select, main/main/effects/particle_effects and 1 more
+seen: debug/debug/bat_sim, debug/debug/test_scenes, menus/menus/challenge/rep_08E8, menus/menus/character_select/character_select, main/main/effects/particle_effects and 1 more
 
 ### Loop test or pointer walk form differs → no lever yet
 The target for `fn_2_7302C` is not a ctr loop. It branches to the test with `b`, then uses `cmpw` and `blt`. The `for`, `while`, `break` and inlined-bound forms all gave a ctr loop. In the 0xA8-element clear loop, a plain `i++` loop keeps the guard but pairs the store addresses wrong, and a hand-unrolled `i += 8` body drops the guard. In `frontend/start_game` the target walks the array with a ctr-driven pointer, and a `for` over `u8` pointers is untried. In DecompressDiskData the target runs a variable-count byte copy as a guardless, un-unrolled `mtctr`/`bdnz`, with r28-r30 saved but unused; every `for`/`while` unrolled 8x with a guard, every do/while kept `subic.`/`bne`, and compilers GC/1.3.2 to 3.0a3 agree. The same function forms its base with the binary's only `lis r31, X@ha; addi r31, r31, X@l`, so the whole function was probably hand-written asm (diagnostics.md).
-seen: menus/menus/character_select/character_select_overlay, menus/menus/text_50898, main/main/frontend/start_game, main/main/ui/match_transition and 2 more
+seen: menus/menus/character_select/character_select_overlay, menus/menus/challenge/challenge_save_select, main/main/frontend/start_game, main/main/ui/match_transition and 2 more
 
 ### Float pool value or placement differs → no lever yet
 The 0x4330 bias is pooled as its own anonymous constant. Declaring it `extern const f32` forces an `fsub` and `frsp` path that scores lower. The f64 bias `lbl_2_rodata_10A0` is anonymous in ours and named in the target. In `fn_3_C1C18` the target pools 512 before 100, and folding `scale` in fixed that order but dropped the function from 93.72 to 93.14. A literal `1.4` pools one ulp low, and no tried form gives the target's value.

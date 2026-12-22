@@ -98,7 +98,7 @@ seen: debug/debug/test_scenes, debug/debug/movie_player, game/game/minigame/bobo
 
 ### clrlwi at the assignment, or at each use → the local's declared width
 A clrlwi at the assignment marks a u8 local. A mr there, with clrlwi at each use, marks an int local with `(u8)` casts at the uses. `u8 base` added a clrlwi after `currentBase - 1`, and int moved it from 99.12% to 100%. Where the target compares `clrlwi` of an earlier load and ours reloads the field with `lbz`, the source compared a saved u8 local (`u8 old = f; prev = old; ... old != f`), 99.82 to 100 (options_screen).
-seen: game/game/baserunning/play_result_tracking, game/game/sound/m_sound, menus/menus/main_menu, menus/captain_select/captain_select, and 6 more
+seen: game/game/baserunning/play_result_tracking, game/game/sound/m_sound, menus/menus/main_menu/main_menu, menus/captain_select/captain_select, and 6 more
 
 ### Narrow local extended before every read, or once at the assignment → measure int and s16 for the local
 An int local takes one extension at the assignment. An s16 local takes one per use. Five s16 locals changed to int moved SelectBetterFielder from 79.61% to 98.71%, but two other functions regressed. An s16 angle local gave 100% where the target extends after each assignment. The width also moves the schedule with no extension in sight: a switch-assigned class value used once as `x << 16` emitted its `slwi` too early as s32 and in the target's slot as s16 (97.51 to 100); s8 and u8 scored 98.76 and 98.64.
@@ -126,7 +126,7 @@ seen: debug/debug/test_scenes, game/game/fielding/fielder, game/game/stadium/sta
 
 ### Pointer compared with cmplwi, pointer difference folded to a constant, or pointer declared with a cast → void *, u32 casts, or a typed pointer declaration
 A bss word compared with cmplwi needed `void *` (94.55% to 95.45%). A char pointer difference folds to `li 6`, so cast both sides to u32. A struct pointer declared `T *` gives slwi, add and lwz with displacement, where a cast gives slwi and addi.
-seen: debug/debug/character_viewer, main/main/ui/spani_default, menus/menus/captain_select/captain_select, menus/menus/menu_boot, and 4 more
+seen: debug/debug/character_viewer, main/main/ui/spani_default, menus/menus/captain_select/captain_select, menus/menus/system/menu_boot, and 4 more
 
 ### Loop counter or index signedness changes the loop compare → u32 for cmplwi bounds, s32 for index forms; measure each
 A `u32` counter matched `cmplwi 0x64` in chain_chomp_sprint. A signed `%` kept a toggle loop exact (58.19% to 98.25%). An `(s32)` cast on a counter fixed a register but moved a later `li`. An `int` index gave `add` and `lhau` where `s32` gave the shared base with `lhax`.
@@ -146,7 +146,7 @@ seen: game/batting/batter_ai, game/game/fielding/fielder_ai, game/game/stadium/s
 
 ### Operand or statement order differs (add, subf, store) → write the operands and statements in the target's order
 `lo + heap + 7` kept the target's add order, while `lo + (heap + 7)` dropped _OSAllocFromHeap to 73.7. `winnerCd == humanTeamNumber` and the reverse gave different subf operands. `*p = old + 1` left a dead zero-extend, unlike `*p += 1`.
-seen: main/main/graphics/screen_capture, main/main/effects/hand_foot_effects, main/main/system/memory_stack, menus/menus/main_menu, and 3 more
+seen: main/main/graphics/screen_capture, main/main/effects/hand_foot_effects, main/main/system/memory_stack, menus/menus/main_menu/main_menu, and 3 more
 
 ### Mask written as ~N, or as shift then mask → write the literal or the mask form the target shows (andi. or rlwinm)
 `&= ~0x20` gave rlwinm, and the literal 0xFFDF gave the target's andi. `obj->_99 &= 0xFB` took fn_3_D196C from 93.72% to 99.71%. A halfword shifted by 16 after a load folds to zero, so mask first. `& 0xFF` matched clrlwi where a `(u8)` cast did not.
@@ -191,7 +191,7 @@ seen: main/main/model/actor_util, main/main/model/body_physics, captainSelectScr
 
 ### Field read again after a store, or a global read in each test → re-read the struct field at each use
 Deleting a cached local and reading the field after the store took calculateHitVariables from 98.36% to 100%. A global read in each test gave the repeated extsb (fn_2_4AEE4 to 99.94%). A cached local gets one extension, and each re-read gets its own.
-seen: game/game/batting/batter, menus/menus/rep_08E8, animation_dispatch, pitcher
+seen: game/game/batting/batter, menus/menus/challenge/rep_08E8, animation_dispatch, pitcher
 
 ### Table or array read signed by the target → type the table s8, or read it through an s8 row
 A table typed `s8` and read through an `s8 *` row matched fn_80062E6C at 100%, while a plain index gave 99.62%. An s8 array for lbl_803C6CF8 re-extends at the store, and fn_80009028 reached 100%.
@@ -203,7 +203,7 @@ seen: main/main/effects/terrain_effects, main/main/frontend/boot_scenes, menus/m
 
 ### Signed value compared with an unsigned frame, global or threshold → keep the threshold signed, or sign-extend the stored value
 The frame comparison promotes a signed threshold to unsigned, as the target does. Recruitment compares a sign-extended stored captain with an unsigned global. A u16 cast truncated negative limits, so the signed table load stayed.
-seen: main/main/team_management/scout_flag_menu, menus/text_44F14, menus/text_35EC0, challenge/challenge_board
+seen: main/main/team_management/scout_flag_menu, menus/challenge/challenge_character_progress, menus/challenge/challenge_window_ui, challenge/challenge_board
 
 ### Inlined helper leaves a clrlwi, or changes parameter registers → return BOOL, E(u8, BOOL), or u32 from a u8 local
 A `u8` return from an inlined callee left a clrlwi after the call. E(u8, BOOL) removed it (98.04% to 99.25%). An int return from an inlined helper matched a 16-bit compare before truncation (85.04% to 99.93%).
@@ -233,7 +233,7 @@ seen: game/game/ball/ball_physics
 ### Same code, scheduling of address loads differs after an inlined `!= -1` test on a u32 → compare against 0xFFFFFFFF (the SDK sentinel)
 fn_2_E84 inlines stopMenuMusicSlot, which tests a u32 sequence ID. With `!= -1` every instruction matched but the lis/addi address chains were scheduled around the stmw differently (88.75%). Writing the musyx `SND_SEQ_ERROR_ID` (0xFFFFFFFF) gave 100%; the standalone helper scored the same both ways, and stores of -1 made no difference. The two literals have the same value but a different type (int vs unsigned), which moves the expression tree. Try the header's unsigned sentinel before reordering statements.
 The same kind of swap in inpSetMidiCtrl came from a masked byte compare: `table[i] != (value & 0x7f)` loaded the table address one or two instructions early (98.78), and `table[i] != (u8)(value & 0x7f)` gave 100.
-seen: menus/menus/menu_music, main/Musyx/snd_midictrl
+seen: menus/menus/system/menu_music, main/Musyx/snd_midictrl
 
 ### Target divides by 125000, or multiplies a 64-bit value by 1000000 → SDK time macros on an OSTime
 `lwz 0xF8(0x80000000); srwi 2; mulhwu 0x431BDE83; srwi 15; bl __div2i` is `ticks * 8 / (OS_TIMER_CLOCK / 125000)`, which is `OSTicksToMicroseconds(ticks)`. Write the macro on an OSTime local or expression. Two u32 fields that are added with a manual carry are one u64. Fixing both in movie.c took MovDecodeThread 30.87 to 53.73 and showed a term the draft had left out. `tools/match_divisors.py` finds these.
