@@ -35,7 +35,7 @@ extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
 s32 mainMenuHeldCursor[0x37C / sizeof(s32)];
 s32 mainMenuCursorShown;
 
-s32 getUIPartColor(MenuScene *scene, s32 arg1, s32 arg2, s32 size);
+s32 getUIPartColor(MenuScene *scene, s32 handle, s32 part, s32 frame);
 s32 css_getTeamLineupIndex(s32 team, s32 index);
 
 static char debugBatOrder_text744C8[2][0x20] = { "BAT FIRST", "BAT LAST" };
@@ -1050,6 +1050,7 @@ s32 mainMenu_getCursorPlayMode(s32 cursor) {
 
 // .text:0x00073994 size:0x1C0
 void captainSelect_setCaptainIcons(MenuScene *scene, s32 channel) {
+    // The body of setCaptainIcons (team_panel_anim.h); calling it here does not match.
     E(s32, CHAR_ID) current;
     E(s32, CHAR_ID) previous;
     u8 currentStar;

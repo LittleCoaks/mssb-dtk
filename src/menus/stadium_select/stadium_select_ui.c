@@ -385,8 +385,8 @@ void stadiumSelect_updateEnterAnim(MenuScene *scene) {
     if (gameSetUpStep.stepFlags[7][0] != SET_UP_STEP_PLAYING) {
         return;
     }
-    count = maybeCheckAndResetGrapicsElement(scene, 0, 0xA) != 0;
-    if (count + (maybeCheckAndResetGrapicsElement(scene, 4, 0x14) != 0) == 2) {
+    count = isAnimationDone(scene, 0, 10);
+    if (count + isAnimationDone(scene, 4, 20) == 2) {
         stadiumCursorShown = menuCursors.stadium;
         makeCursorMovable(0);
         gameSetUpStep.stepFlags[7][0] = SET_UP_STEP_DONE;
@@ -413,11 +413,11 @@ void stadiumSelect_updateExitAnim(MenuScene *scene) {
     if (gameSetUpStep.stepFlags[7][0] != SET_UP_STEP_PLAYING) {
         return;
     }
-    count = maybeCheckAndResetGrapicsElement(scene, 0, 0) != 0;
-    count += maybeCheckAndResetGrapicsElement(scene, 1, 0) != 0;
-    count += maybeCheckAndResetGrapicsElement(scene, 2, 0) != 0;
-    count += maybeCheckAndResetGrapicsElement(scene, 3, 0) != 0;
-    count += maybeCheckAndResetGrapicsElement(scene, 5, 0) != 0;
+    count = isAnimationDone(scene, 0, 0);
+    count += isAnimationDone(scene, 1, 0);
+    count += isAnimationDone(scene, 2, 0);
+    count += isAnimationDone(scene, 3, 0);
+    count += isAnimationDone(scene, 5, 0);
     if (count == 5) {
         stadiumCursorShown = menuCursors.stadium;
         makeCursorMovable(0);
@@ -493,10 +493,10 @@ void stadiumSelect_updateCursorMoveAnim(MenuScene *scene, s32 current) {
         ready = 0;
         expected = 0;
         if (*(s8 *)&lbl_803CBCD8[STADIUM_SELECT_ROULETTE_MOVES] == 0) {
-            ready = maybeCheckAndResetGrapicsElement(scene, 0, 10) != 0;
-            ready += maybeCheckAndResetGrapicsElement(scene, 1, 0) != 0;
+            ready = isAnimationDone(scene, 0, 10);
+            ready += isAnimationDone(scene, 1, 0);
             expected += 3;
-            ready += maybeCheckAndResetGrapicsElement(scene, current + 6, 4) != 0;
+            ready += isAnimationDone(scene, current + 6, 4);
         }
         if (ready == expected) {
             stadiumCursorPrevious = stadiumCursorShown;
@@ -532,10 +532,10 @@ void stadiumSelect_updateConfirmAnim(MenuScene *scene) {
     if (gameSetUpStep.stepFlags[7][0] != SET_UP_STEP_PLAYING) {
         return;
     }
-    count = maybeCheckAndResetGrapicsElement(scene, 0, 0x14) != 0;
-    count += maybeCheckAndResetGrapicsElement(scene, 2, 0) != 0;
-    count += maybeCheckAndResetGrapicsElement(scene, 5, 0) != 0;
-    count += maybeCheckAndResetGrapicsElement(scene, 3, 0) != 0;
+    count = isAnimationDone(scene, 0, 20);
+    count += isAnimationDone(scene, 2, 0);
+    count += isAnimationDone(scene, 5, 0);
+    count += isAnimationDone(scene, 3, 0);
     if (count == 4) {
         stadiumCursorShown = menuCursors.stadium;
         makeCursorMovable(0);
@@ -563,8 +563,8 @@ void stadiumSelect_updateReturnAnim(MenuScene *scene) {
     if (gameSetUpStep.stepFlags[7][0] != SET_UP_STEP_PLAYING) {
         return;
     }
-    count = maybeCheckAndResetGrapicsElement(scene, 0, 0xA) != 0;
-    if (count + (maybeCheckAndResetGrapicsElement(scene, 4, 0x14) != 0) == 2) {
+    count = isAnimationDone(scene, 0, 10);
+    if (count + isAnimationDone(scene, 4, 20) == 2) {
         s32 cursor = menuCursors.stadium;
 
         if (superstarUnlocked[UNLOCK_BOWSERS_CASTLE] == 0 && cursor != 0) {
@@ -718,7 +718,7 @@ void challengeDifficulty_updateScene(void) {
             lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 1;
             lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
         }
-        if (isStepActive(lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING]) && (count = maybeCheckAndResetGrapicsElement(scene, cursor + 3, 0x46) != 0) == 1) {
+        if (isStepActive(lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING]) && (count = isAnimationDone(scene, cursor + 3, 0x46)) == 1) {
             lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX] = 0;
             lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 0;
             lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 0;
@@ -735,7 +735,7 @@ void challengeDifficulty_updateScene(void) {
             lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 1;
             lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 1;
         }
-        if (isStepActive(lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING]) && (count = maybeCheckAndResetGrapicsElement(scene, 2, 0) != 0) == 1) {
+        if (isStepActive(lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING]) && (count = isAnimationDone(scene, 2, 0)) == 1) {
             lbl_803CBBC4[CHALLENGE_SELECT_STATE_INDEX] = 0;
             lbl_803CBBC4[CHALLENGE_SELECT_ANIM_PLAYING] = 0;
             lbl_803CBBC4[CHALLENGE_SELECT_ANIM_STARTED] = 0;

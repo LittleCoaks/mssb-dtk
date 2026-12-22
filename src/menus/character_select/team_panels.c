@@ -481,6 +481,7 @@ void captainSelect_endLoadAnim(MenuScene *scene, s32 channel) {
     }
 }
 
+/* CHANNEL_RECORD in place of this makes css_updateTeamPanels inline a caller, which does not match. */
 static inline UIRecord *channelRecord(MenuScene *scene, s32 channel, s32 offset) {
     s32 handle = scene->firstHandle;
     handle += channel;

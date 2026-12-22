@@ -10,8 +10,7 @@
 
 /* Helpers shared by the captain, character and stadium select scene animations. */
 
-/* The UIRecord at an index of the scene's layout. The macros differ in the order of the
- * additions, which the matching code depends on. */
+/* The UIRecord at an index of the scene's layout. */
 #define SCENE_RECORD(scene, base) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base)].object)
 /* One record per channel (team panel). */
 #define CHANNEL_RECORD(scene, channel, base) ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (channel)].object)

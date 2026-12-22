@@ -9,7 +9,7 @@
 #include "game/challenge/challenge_state.h"
 #include "main/ui/File_0x800363d8.h"
 #include "menus/character_select/css_work.h"
-#include "menus/character_select/scene_anim.h"
+#include "menus/character_select/team_panel_anim.h"
 #include "menus/character_select/text_744C8.h"
 #include "menus/system/menu_screen.h"
 
@@ -185,10 +185,6 @@ void css_endCursorMoveAnim(MenuScene *scene, s32 channel) {
 
 // .text:0x0007BFF8 size:0x1864 mapped:0x806BB08C
 void css_updateLoadAnim(MenuScene *scene, s32 channel) {
-    E(s32, CHAR_ID) captain;
-    E(s32, CHAR_ID) previousCaptain;
-    u8 currentStar;
-    u8 previousStar;
     s32 i;
     s32 cpuPort;
     E(u8, FIELDING_POSITION) captainPosition;
@@ -203,20 +199,7 @@ void css_updateLoadAnim(MenuScene *scene, s32 channel) {
     s32 randomCursorPlay;
 
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
-        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-            captain = mapCaptainCursorPositionToCharID[menuCursors.captain[channel]];
-            previousCaptain = mapCaptainCursorPositionToCharID[cursorPositions.cursor[channel]];
-        } else if (channel != 0) {
-            captain = previousCaptain = *(s8 *)&g_Challenge.opponentCaptainCharID;
-        } else {
-            captain = previousCaptain = g_Challenge.captainCharID;
-        }
-        currentStar = Static_Stats_Tables.characterStats[captain / PLAYERS_PER_TEAM][captain % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
-        previousStar = Static_Stats_Tables.characterStats[previousCaptain / PLAYERS_PER_TEAM][previousCaptain % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
-        CHANNEL_RECORD(scene, channel, 0x82)->frame = captainStarIconFrames[currentStar] << 16;
-        CHANNEL_RECORD(scene, channel, 0x7E)->frame = captainStarIconFrames[currentStar] << 16;
-        load_Icon(scene, channel + 0x89, 1, 3, captainStarIconFrames[currentStar]);
-        load_Icon(scene, channel + 0x8B, 1, 3, captainStarIconFrames[previousStar]);
+        setCaptainIcons(scene, channel);
         SCENE_RECORD(scene, 6)->playMode = UI_PLAY_FORWARD;
         SCENE_RECORD(scene, 8)->playMode = UI_PLAY_FORWARD;
         CHANNEL_RECORD(scene, channel, 0x1A)->flags |= UI_FLAG_VISIBLE;

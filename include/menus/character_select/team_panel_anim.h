@@ -1,6 +1,8 @@
 #ifndef __MENUS_CHARACTER_SELECT_TEAM_PANEL_ANIM_H_
 #define __MENUS_CHARACTER_SELECT_TEAM_PANEL_ANIM_H_
 
+#include "game/challenge/challenge_state.h"
+#include "main/ui/File_0x800363d8.h"
 #include "menus/character_select/css_work.h"
 #include "menus/character_select/scene_anim.h"
 #include "menus/character_select/text_744C8.h"
@@ -10,9 +12,33 @@
 
 extern GameSetUpStep gameSetUpStep;
 extern CssWork cssWork;
+extern MenuCursors menuCursors;
+extern u8 captainStarIconFrames[];
 
 void css_moveToNextEmptySlot(u8 channel);
 void updateCharacterSelectProcessCode(int port, u8 process);
+
+static inline void setCaptainIcons(MenuScene *scene, s32 channel) {
+    E(s32, CHAR_ID) current;
+    E(s32, CHAR_ID) previous;
+    u8 currentStar;
+    u8 previousStar;
+
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
+        current = mapCaptainCursorPositionToCharID[menuCursors.captain[channel]];
+        previous = mapCaptainCursorPositionToCharID[cursorPositions.cursor[channel]];
+    } else if (channel != 0) {
+        current = previous = *(s8 *)&g_Challenge.opponentCaptainCharID;
+    } else {
+        current = previous = g_Challenge.captainCharID;
+    }
+    currentStar = Static_Stats_Tables.characterStats[current / PLAYERS_PER_TEAM][current % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
+    previousStar = Static_Stats_Tables.characterStats[previous / PLAYERS_PER_TEAM][previous % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
+    CHANNEL_RECORD(scene, channel, 0x82)->frame = captainStarIconFrames[currentStar] << 16;
+    CHANNEL_RECORD(scene, channel, 0x7E)->frame = captainStarIconFrames[currentStar] << 16;
+    load_Icon(scene, channel + 0x89, 1, 3, captainStarIconFrames[currentStar]);
+    load_Icon(scene, channel + 0x8B, 1, 3, captainStarIconFrames[previousStar]);
+}
 
 static inline void updateCancelP1LockedAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
