@@ -1487,6 +1487,13 @@ haveLaunchAngle:
     }
 }
 
+// Contact kinds for the cursed ball power multipliers (cursedBallHitPowerMults).
+typedef enum _CONTACT_KIND {
+    CONTACT_KIND_PERFECT,
+    CONTACT_KIND_NICE,
+    CONTACT_KIND_SOUR,
+} CONTACT_KIND;
+
 // .text:0x00010D00 size:0x768 mapped:0x8064fd94
 void calculateHorizontalPower(void) {
     f32 charged = g_Batter.chargeUp;
@@ -1535,11 +1542,11 @@ void calculateHorizontalPower(void) {
 
     if (g_Batter.captainStarSwingActivated == CAPTAIN_STAR_TYPE_NONE &&
         g_Batter.nonCaptainStarSwingActivated == REGULAR_STAR_SWING_NONE) {
-        int contactKind = 2; // 0 perfect, 1 nice, 2 sour
+        int contactKind = CONTACT_KIND_SOUR;
         if (g_Batter.contactType == HIT_CONTACT_TYPE_RIGHT_NICE || g_Batter.contactType == HIT_CONTACT_TYPE_LEFT_NICE) {
-            contactKind = 1;
+            contactKind = CONTACT_KIND_NICE;
         } else if (g_Batter.contactType == HIT_CONTACT_TYPE_PERFECT) {
-            contactKind = 0;
+            contactKind = CONTACT_KIND_PERFECT;
         }
         power *= LinearInterpolateToNewRange(g_Pitcher.calced_cursedBall, 0.0f, 100.0f,
                                              cursedBallHitPowerMults[contactKind][0], cursedBallHitPowerMults[contactKind][1]);
@@ -1783,8 +1790,8 @@ void calculateBallVelocityAcceleration(void) {
         if (hit_vert > 0x180 && hit_vert <= ANGLE4K(90)) {
             int degreesOver = hit_vert - 0x180;
             contactQual = degreesOver;
-            if (degreesOver > (f32)0x200) {
-                contactQual = (f32)0x200;
+            if (degreesOver > (f32)ANGLE4K(45)) {
+                contactQual = (f32)ANGLE4K(45);
             }
 
             contactQual *= (2.f / (f32)SANG_ANG_90); // 45 degrees
@@ -1793,7 +1800,7 @@ void calculateBallVelocityAcceleration(void) {
 
         hit_hor = g_Ball.Hit_HorizontalAngle;
 
-        if (hit_hor > 0xc00 || hit_hor < 0x100) {
+        if (hit_hor > ANGLE4K(270) || hit_hor < 0x100) {
             hit_hor = 0x100;
         } else if (hit_hor > 0x700) {
             hit_hor = 0x700;
