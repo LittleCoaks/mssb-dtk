@@ -12,7 +12,7 @@
 #include "main/ui/File_0x80034e20.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
-#include "menus/rep_0DE0.h"
+#include "menus/records/rep_0DE0.h"
 #include "Dolphin/GX/GXPixel.h"
 #include "menus/text_33E70.h"
 #include "menus/text_35EC0.h"

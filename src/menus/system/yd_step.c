@@ -6,7 +6,7 @@
 #include "menus/main_menu/main_menu.h"
 #include "menus/options/options_screen.h"
 #include "menus/dictionary/dictionary.h"
-#include "menus/records_screen.h"
+#include "menus/records/records_screen.h"
 #include "menus/captain_select/teamselect.h"
 #include "menus/character_select/character_select.h"
 #include "main/team_management/create_team_management_pregame.h"

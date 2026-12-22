@@ -3,7 +3,7 @@
 #include "menus/system/menu_work_buffer.h"
 #include "menus/system/debug_menu_text.h"
 #include "menus/system/menu_work.h"
-#include "menus/text_579B4.h"
+#include "menus/records/text_579B4.h"
 #include "menus/system/menu_tables.h"
 #include "menus/challenge/challenge_map_models.h"
 #include "main/file/dvdsys.h"

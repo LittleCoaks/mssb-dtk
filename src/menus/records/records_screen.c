@@ -1,10 +1,10 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0AB0
-#include "menus/records_screen.h"
+#include "menus/records/records_screen.h"
 #include "menus/system/menu_work_buffer.h"
 #include "main/text/text.h"
-#include "menus/records_work.h"
-#include "menus/records_flags.h"
+#include "menus/records/records_work.h"
+#include "menus/records/records_flags.h"
 #include "musyx/musyx.h"
 #include "HugeAnimStruct.h"
 #include "main/ui/File_0x80034e20.h"
@@ -14,7 +14,7 @@
 #include "main/challenge/unlocks.h"
 #include "menus/challenge/challenge_map_actors.h"
 #include "menus/character_select/character_select_overlay.h"
-#include "menus/text_579B4.h"
+#include "menus/records/text_579B4.h"
 #include "header_rep_data.h"
 #include "menus/system/yd_step.h"
 #include "game/UnknownHomes_Game.h"

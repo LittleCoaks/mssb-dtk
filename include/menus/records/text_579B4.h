@@ -1,5 +1,5 @@
-#ifndef __MENUS_TEXT_579B4_H_
-#define __MENUS_TEXT_579B4_H_
+#ifndef __MENUS_RECORDS_TEXT_579B4_H_
+#define __MENUS_RECORDS_TEXT_579B4_H_
 
 #include "mssbTypes.h"
 #include "menus/text_35EC0.h"
@@ -15,4 +15,4 @@ void fn_2_58510(TextScene *scene, TextHandleRec *rec);
 void fn_2_5853C(void);
 void fn_2_587F8(void);
 
-#endif // !__MENUS_TEXT_579B4_H_
+#endif // !__MENUS_RECORDS_TEXT_579B4_H_

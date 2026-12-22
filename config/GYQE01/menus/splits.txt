@@ -201,7 +201,7 @@ menus/system/menu_tables.c:
 	.bss        start:0x00009E10 end:0x0000A168
 	.bss        start:0x0033FB4C end:0x0033FBF0 align:4 common
 
-menus/records_flags.c:
+menus/records/records_flags.c:
 	.bss        start:0x0033FBF0 end:0x0033FBF8 align:4 common
 
 menus/dictionary/dictionary.c:
@@ -209,11 +209,11 @@ menus/dictionary/dictionary.c:
 	.rodata     start:0x00000A58 end:0x00000AB0
 	.data       start:0x0001F8F0 end:0x00020BEC
 
-menus/text_579B4.c:
+menus/records/text_579B4.c:
 	.text       start:0x000579B4 end:0x0005979C
 	.data       start:0x00020BF0 end:0x00029768
 
-menus/records_screen.c:
+menus/records/records_screen.c:
 	.text       start:0x0005979C end:0x0006832C
 	.rodata     start:0x00000AB0 end:0x00000B08
 	.data       start:0x00029768 end:0x0002A1E4
@@ -272,7 +272,7 @@ menus/rep_0D40.c:
 menus/rep_0D90.c:
 	.rodata     start:0x00000D90 end:0x00000DE0
 
-menus/rep_0DE0.c:
+menus/records/rep_0DE0.c:
 	.text       start:0x0008563C end:0x0008782C
 	.rodata     start:0x00000DE0 end:0x00000F10
 	.data       start:0x0002E608 end:0x0002E9F8

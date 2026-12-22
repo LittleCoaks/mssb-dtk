@@ -1,5 +1,5 @@
 #define SQRT2_LINKAGE static
-#include "menus/rep_0DE0.h"
+#include "menus/records/rep_0DE0.h"
 #include "menus/rep_08E8.h"
 #include "main/graphics/graphic.h"
 #include "game/match_setup/match_loading.h"

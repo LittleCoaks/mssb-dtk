@@ -2,7 +2,7 @@
 #include "main/challenge/unlocks.h"
 #include "menus/system/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
-#include "menus/rep_0DE0.h"
+#include "menus/records/rep_0DE0.h"
 #include "main/system/scene_task_list.h"
 #include "main/ui/File_0x800363d8.h"
 #include "main/ui/File_0x80034e20.h"

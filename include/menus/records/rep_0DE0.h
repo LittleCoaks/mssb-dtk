@@ -1,12 +1,12 @@
-#ifndef __MENUS_REP_0DE0_H_
-#define __MENUS_REP_0DE0_H_
+#ifndef __MENUS_RECORDS_REP_0DE0_H_
+#define __MENUS_RECORDS_REP_0DE0_H_
 
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 #include "main/model/File_0x800bdd74.h"
 #include "HugeAnimStruct.h"
 #include "menus/system/menu_actor.h"
-#include "menus/records_flags.h"
+#include "menus/records/records_flags.h"
 
 typedef MenuActorEntry Rep0DERec28;
 
@@ -60,4 +60,4 @@ void fn_2_87118(void);
 void fn_2_87350(void);
 void fn_2_87654(void *unused, s32 start, s32 count, int animation, int skin);
 
-#endif // !__MENUS_REP_0DE0_H_
+#endif // !__MENUS_RECORDS_REP_0DE0_H_

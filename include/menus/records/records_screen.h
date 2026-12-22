@@ -1,5 +1,5 @@
-#ifndef __MENUS_RECORDS_SCREEN_H_
-#define __MENUS_RECORDS_SCREEN_H_
+#ifndef __MENUS_RECORDS_RECORDS_SCREEN_H_
+#define __MENUS_RECORDS_RECORDS_SCREEN_H_
 
 #include "mssbTypes.h"
 #include "menus/text_35EC0.h"
@@ -95,4 +95,4 @@ void fn_2_68234(TextScene *scene, TextHandleRec *rec);
 void fn_2_68260(CssSlot *slot);
 void fn_2_68308(void);
 
-#endif // !__MENUS_RECORDS_SCREEN_H_
+#endif // !__MENUS_RECORDS_RECORDS_SCREEN_H_

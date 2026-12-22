@@ -1,5 +1,5 @@
-#ifndef __MENUS_RECORDS_WORK_H_
-#define __MENUS_RECORDS_WORK_H_
+#ifndef __MENUS_RECORDS_RECORDS_WORK_H_
+#define __MENUS_RECORDS_RECORDS_WORK_H_
 
 #include "mssbTypes.h"
 
@@ -116,4 +116,4 @@ static inline void copyOverallRecords(void) {
     }
 }
 
-#endif // !__MENUS_RECORDS_WORK_H_
+#endif // !__MENUS_RECORDS_RECORDS_WORK_H_
