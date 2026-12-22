@@ -3,7 +3,7 @@
 
 The normal build only writes compile rules after `dtk split` has read the
 DOL and written build/<version>/config.json. This script writes a stand-in
-config.json that lists every object from configure.py, so configure.py emits
+config.json that lists every object from objects.py, so configure.py emits
 the same compile rules (same flags, same compilers). The result is moved to
 build/<version>/compile_check.ninja and the stand-in is deleted, because
 build.ninja would otherwise try to rebuild config.json by splitting the DOL.

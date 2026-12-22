@@ -46,7 +46,7 @@ What exists:
 - All five versions split and rebuild, and pass their sha1 checks.
 - `GYQE01` and `GYQJ01` are linked from our source. [versions.md](versions.md) lists the differences and what is left.
 - `tools/carry_symbols.py` carries the splits, symbol names and asset records from `GYQE01` to another version. It pairs functions by order and code.
-- `MatchingFor(...)` in `configure.py` lists the versions a file matches in.
+- `MatchingFor(...)` in `objects.py` lists the versions a file matches in.
 - `decompress.py` finds the RELs of any version from the table in its DOL.
 - CI has a job for the other versions. It skips each one until its files are in the private build container ([github_actions.md](github_actions.md)).
 

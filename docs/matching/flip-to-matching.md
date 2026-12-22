@@ -1,6 +1,6 @@
 # Flip to Matching
 
-Problems that show up when a unit reaches 100% and is flipped to Object(Matching) in configure.py: sha1 failures, missing extab, and link errors.
+Problems that show up when a unit reaches 100% and is flipped to Object(Matching) in objects.py: sha1 failures, missing extab, and link errors.
 
 ## Index
 - `extab or extabindex at 0% with .text at 100% → add -cpp_exceptions on to the unit's Object`
@@ -31,7 +31,7 @@ Problems that show up when a unit reaches 100% and is flipped to Object(Matching
 2. DOL units only: if splits.txt gives the unit an extab range, add `extra_cflags=["-cpp_exceptions on"]` to its Object.
 3. REL units: the definitions must be in reverse address order (see the entry below).
 4. Fix any repHeaderData, .data or .bss issue listed below. Set `scope:local` in symbols.txt for FORCEACTIVE string labels that would otherwise clash.
-5. Change the unit's `Object(NonMatching, ...)` to `Object(Matching, ...)` in configure.py and rebuild. The sha1 check must print "4 files OK".
+5. Change the unit's `Object(NonMatching, ...)` to `Object(Matching, ...)` in objects.py and rebuild. The sha1 check must print "4 files OK".
 6. If it fails, run `dtk shasum -c` on the four files and binary-diff the failing module against `orig/GYQE01/files/<module>.rel` (or main.dol).
 
 ### `extab or extabindex at 0% with .text at 100% → add -cpp_exceptions on to the unit's Object`

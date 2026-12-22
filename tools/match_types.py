@@ -182,7 +182,7 @@ class Project:
 
     @staticmethod
     def units():
-        text = (ROOT / "configure.py").read_text()
+        text = (ROOT / "objects.py").read_text()
         state = {"Matching": set(), "NonMatching": set()}
         for kind, name in re.findall(r'^\s*Object\(\s*(\w+)\s*,\s*"([^"]+)"', text, re.M):
             state["Matching" if kind == "Matching" else "NonMatching"].add("src/" + name)

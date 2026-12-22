@@ -22,7 +22,7 @@ path/to/file.cpp: [file attributes]
 ```
 
 - `path/to/file.cpp` The name of the source file, usually relative to `src`. The file does **not** need to exist to start.  
-  This corresponds to an entry in `configure.py` for specifying compiler flags and other options.
+  This corresponds to an entry in `objects.py` for specifying compiler flags and other options.
 
 ### File attributes
 

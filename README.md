@@ -48,7 +48,7 @@ What the measures count:
 - **Functions**: functions that match exactly, out of all functions. This runs
   ahead of Code bytes because small functions tend to be matched first.
 - **Files**: source files that match completely and are marked `Matching` in
-  `configure.py`, out of all source files. A file with one function left
+  `objects.py`, out of all source files. A file with one function left
   counts as 0.
 - **Data**: bytes of data that match in the built game, out of all data bytes.
   All data in a linked file counts, because the sha1 check proves it is
@@ -94,6 +94,8 @@ Repository layout
 | `include` | The game's headers, mirroring `src`: `include/main`, `include/game` and so on. |
 | `config/<VERSION>` | `config.yml`, `splits.txt` and `symbols.txt` for each version. |
 | `docs` | Project notes: splits and symbols, matching notes, file maps and per-file match checkpoints (`docs/match_grind`). |
+| `objects.py` | The list of source files, with the compiler and flags each is built with. |
+| `mod_sources.py` | An empty list where a mod adds its own source files. |
 | `tools` | Build and matching helper scripts. |
 
 Dependencies
@@ -163,6 +165,25 @@ Building
   ninja progress
   ```
 
+Changing the game
+=================
+
+The whole game is compiled from this source, so a fork can change any of it.
+To add a source file, put it in `src/` and list it in `mod_sources.py` under
+the module it belongs to:
+
+```python
+"game": ["mymod/hud.c"],  # game.rel, loaded during a match
+```
+
+Then run `python configure.py` and `ninja`. The new file is linked after the
+module's own files. If you only change existing files, use
+`python configure.py --non-matching`, which skips the check against the
+original game.
+
+The build writes `main.dol` and the three RELs to `build/GYQE01`. It doesn't
+pack them into a disc image yet.
+
 Visual Studio Code
 ==================
 
@@ -175,7 +196,7 @@ Once the initial build succeeds, an `objdiff.json` should exist in the project r
 
 Download the latest release from [encounter/objdiff](https://github.com/encounter/objdiff). Under project settings, set `Project directory`. The configuration should be loaded automatically.
 
-Select an object from the left sidebar to begin diffing. Changes to the project will rebuild automatically: changes to source files, headers, `configure.py`, `splits.txt` or `symbols.txt`.
+Select an object from the left sidebar to begin diffing. Changes to the project will rebuild automatically: changes to source files, headers, `objects.py`, `splits.txt` or `symbols.txt`.
 
 ![](docs/images/objdiff.png)
 

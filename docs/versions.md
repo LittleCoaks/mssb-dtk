@@ -10,7 +10,7 @@ One source tree builds every version. `python configure.py --version GYQJ01` pic
 - For a single value, use `US_JP(us, jp)`, for example `msg = US_JP(0x42, 4);`.
 - Before adding an `#if`, look for one form of the code that matches both versions. It is usually closer to the original.
 - Placeholder names (`fn_`, `lbl_`) hold the USA address in every version ([symbols.md](symbols.md)).
-- In `configure.py`, `Matching` means the file matches in both versions. `MatchingFor("GYQE01")` marks a file that doesn't match in `GYQJ01` yet.
+- In `objects.py`, `Matching` means the file matches in both versions. `MatchingFor("GYQE01")` marks a file that doesn't match in `GYQJ01` yet.
 
 A change to a shared file or header can break either version, so check both:
 

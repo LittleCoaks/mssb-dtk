@@ -58,7 +58,7 @@ For a subsystem or module, don't rename as you go.
 1. **Before any change**, build and save a report: `ninja all_source progress build/GYQE01/report.json`, then copy `build/GYQE01/report.json` to `build/.match_grind/naming/before.json`.
 2. **Symbols:** make the name a legal C identifier. Check it isn't already used in any `config/*/symbols.txt`, `src/` or `include/`; pick another name rather than collide. Change `config/GYQE01/**/symbols.txt` and every use in `src/` and `include/` together. Renaming only one side creates a mismatch. `python tools/rename_symbols.py names.txt` does both from a list of `old new` lines and stops if a name is taken. Never apply a list of placeholders to another version's `symbols.txt`: `pitch_updateInFlight` is a different function there.
 3. **Files:** a file rename or move also changes the objdiff unit name. Update all of these together:
-   - the `Object(...)` path in `configure.py`;
+   - the `Object(...)` path in `objects.py`;
    - the file's entry in `config/GYQE01/**/splits.txt`;
    - its header in `include/` if it has one, and every `#include` of it;
    - its row in `docs/file_map.md`, keeping the old name in the "was" column;
