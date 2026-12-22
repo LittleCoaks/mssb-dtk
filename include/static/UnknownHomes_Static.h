@@ -533,6 +533,7 @@ typedef enum _CHAR_SELECT_PROCESS {
     /* 0x09 */ CHAR_SELECT_PROCESS_CSS_LOAD = 0x09,
     /* 0x0A */ CHAR_SELECT_PROCESS_CSS_LOAD_FROM_CAPTAIN_SELECT = 0x0A, // or challenge mode not from screen 0xB
     /* 0x0B */ CHAR_SELECT_PROCESS_CSS_EXIT = 0x0B,                // backing out of the screen
+    /* 0x0C */ CHAR_SELECT_PROCESS_CSS_SHOW_LINEUP_CURSOR = 0x0C,  // showLineupCursor
     /* 0x0D */ CHAR_SELECT_PROCESS_CSS_TOGGLE_GRID = 0x0D,         // onto or off the character grid
     /* 0x0E */ CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE = 0x0E,
     /* 0x0F */ CHAR_SELECT_PROCESS_CSS_SELECT_CHARACTER = 0x0F,    // css_startSelectCharacterAnim
@@ -575,6 +576,7 @@ typedef enum _CHAR_SELECT_PROCESS {
     /* 0x43 */ CHAR_SELECT_PROCESS_TM_EXIT = 0x43,
     /* 0x44 */ CHAR_SELECT_PROCESS_TM_CANCEL_SWAP = 0x44,
     /* 0x45 */ CHAR_SELECT_PROCESS_TM_SHOW_SCOUT_FLAGS = 0x45, // challenge, 1P: after both entry animations
+    /* 0x46 */ CHAR_SELECT_PROCESS_TM_CLOSE_SCOUT_FLAG_HELP = 0x46, // the scout flag help closes
     /* Main menu (mainMenu_updateButtonScene) */
     /* 0x54 */ CHAR_SELECT_PROCESS_MAIN_MENU_OPEN = 0x54,
     /* 0x55 */ CHAR_SELECT_PROCESS_MAIN_MENU_NO_ANIM = 0x55,   // never sent

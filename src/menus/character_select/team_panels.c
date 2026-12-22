@@ -339,7 +339,7 @@ void css_updateTeamPanels(void) {
                 css_startRemoveCharacterAnim(scene, channel);
                 css_endRemoveCharacterAnim(scene, channel);
                 break;
-            case 0xC:
+            case CHAR_SELECT_PROCESS_CSS_SHOW_LINEUP_CURSOR:
                 showLineupCursor(scene, channel);
                 break;
             case CHAR_SELECT_PROCESS_CSS_TOGGLE_GRID:

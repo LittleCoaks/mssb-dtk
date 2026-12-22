@@ -333,7 +333,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
             superstarUnlocked[UNLOCK_CHALLENGE_DIFFICULTY_CLEARED] == 0) {
             g_TeamManagement.scoutFlagHelpOpen = 0;
             g_TeamManagement.scoutFlagHelpCloseRequested = 1;
-            updateCharacterSelectProcessCode(0, 0x46);
+            updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_TM_CLOSE_SCOUT_FLAG_HELP);
             sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
             return;
         }
@@ -414,7 +414,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_TeamManagement.scoutFlagHelpOpen != 0) {
             g_TeamManagement.scoutFlagHelpOpen = 0;
             g_TeamManagement.scoutFlagHelpCloseRequested = 1;
-            updateCharacterSelectProcessCode(0, 0x46);
+            updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_TM_CLOSE_SCOUT_FLAG_HELP);
             sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
             return;
         }
