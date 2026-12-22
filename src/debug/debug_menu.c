@@ -34,27 +34,27 @@ inline const f32 *getRepLeadData_rep0010(void) {
 #include "debug/debug_menu.h"
 #include "main/file/assets.h"
 
-typedef struct RepQuad {
+typedef struct TextureQuadDraw {
     /* 0x00 */ u32 tag;
-    /* 0x04 */ void (*func)(struct RepQuad *);
+    /* 0x04 */ void (*func)(struct TextureQuadDraw *);
     /* 0x08 */ u8 *texBase;
     /* 0x0C */ u32 texIndex;
     /* 0x10 */ u32 mode;
     /* 0x14 */ GXColor color;
-} RepQuad;
+} TextureQuadDraw;
 
-typedef struct RepScene {
+typedef struct DebugMenuScene {
     /* 0x00 */ void (*func)(void);
     /* 0x04 */ struct DrawingSceneStruct *prev;
     /* 0x08 */ struct DrawingSceneStruct *next;
     /* 0x0C */ struct DrawingSceneStruct *parent;
     /* 0x10 */ s16 state;
     /* 0x12 */ u16 priority;
-    /* 0x14 */ u16 unk14;
+    /* 0x14 */ u16 _14; // only cleared
     /* 0x16 */ s16 selection;
-} RepScene;
+} DebugMenuScene;
 
-typedef struct RepFileScene {
+typedef struct TextureQuadScene {
     /* 0x00 */ void (*func)(void);
     /* 0x04 */ struct DrawingSceneStruct *prev;
     /* 0x08 */ struct DrawingSceneStruct *next;
@@ -66,9 +66,9 @@ typedef struct RepFileScene {
         u8 index;
         u8 *tex;
     } u;
-} RepFileScene;
+} TextureQuadScene;
 
-typedef struct RepPackedFile {
+typedef struct PackedModelFile {
     union {
         u32 ptrs[5];
         struct {
@@ -79,9 +79,9 @@ typedef struct RepPackedFile {
             /* 0x10 */ u32 extra;
         };
     };
-} RepPackedFile;
+} PackedModelFile;
 
-#define REP_MENU_COUNT 10
+#define DEBUG_MENU_COUNT 10
 
 extern MemoryStack lbl_80366158;
 extern MatchFileDescriptor CharacterFiles[];
@@ -114,7 +114,7 @@ MatchFileDescriptor StadiumPropFiles_debug[NUM_STADIUMS] = {
     {ASSET_STADIUM_PROPS_TOY_FIELD},
 };
 
-static RepQuad gTextureQuadDraw[2] = {
+static TextureQuadDraw gTextureQuadDraw[2] = {
     {0, debugDrawTextureQuad, NULL, 0, 0, {0}},
     {0, debugDrawTextureQuad, NULL, 0, 0, {0}},
 };
@@ -145,7 +145,7 @@ MatchFileDescriptor CharacterPreloadFiles_debug[15] = {
 static u8 gCharacterPreloadNode[0x5C];
 static u32 gTextureQuadIndex;
 
-static inline void loadPackedFile(RepPackedFile *file) {
+static inline void loadPackedFile(PackedModelFile *file) {
     s32 i;
 
     for (i = 0; i < 5; i++) {
@@ -171,15 +171,15 @@ void debugMenu_waitForTool(void) {
 
 // .text:0x000016A0 size:0x2A8
 void debugMenu_update(void) {
-    RepScene *scene = (RepScene *)currentDrawingItem;
+    DebugMenuScene *scene = (DebugMenuScene *)currentDrawingItem;
     u16 input = g_PadInput[0].rep;
 
     if (input == INPUT_BUTTON_UP) {
         if (--scene->selection < 0) {
-            scene->selection = REP_MENU_COUNT - 1;
+            scene->selection = DEBUG_MENU_COUNT - 1;
         }
     } else if (input == INPUT_BUTTON_DOWN) {
-        if (++scene->selection >= REP_MENU_COUNT) {
+        if (++scene->selection >= DEBUG_MENU_COUNT) {
             scene->selection = 0;
         }
     } else if (g_PadInput[0].trg == INPUT_BUTTON_A) {
@@ -240,14 +240,14 @@ void debugMenu_update(void) {
 // .text:0x00001634 size:0x6C
 void debugLoadPropTexture(void) {
     if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-        ((RepFileScene *)currentDrawingItem)->file = ARAMTransfer(&StadiumPropFiles_debug[3], 0, 0, 0);
+        ((TextureQuadScene *)currentDrawingItem)->file = ARAMTransfer(&StadiumPropFiles_debug[3], 0, 0, 0);
         currentDrawingItem->func = debugWaitPropTexture;
     }
 }
 
 // .text:0x000015CC size:0x68
 void debugWaitPropTexture(void) {
-    RepFileScene *scene = (RepFileScene *)currentDrawingItem;
+    TextureQuadScene *scene = (TextureQuadScene *)currentDrawingItem;
 
     if (lbl_803C6CF8.cancel.bytes[1] == 1) {
         scene->u.tex = (u8 *)scene->file + *scene->file;
@@ -258,7 +258,7 @@ void debugWaitPropTexture(void) {
 
 // .text:0x00001538 size:0x94
 void debugQueueTextureQuad(void) {
-    RepFileScene *scene = (RepFileScene *)currentDrawingItem;
+    TextureQuadScene *scene = (TextureQuadScene *)currentDrawingItem;
 
     addDrawCallback(0, &gTextureQuadDraw[drawBufferIndex]);
     gTextureQuadDraw[drawBufferIndex].texBase = scene->u.tex;
@@ -268,7 +268,7 @@ void debugQueueTextureQuad(void) {
 }
 
 // .text:0x00001240 size:0x2F8
-void debugDrawTextureQuad(RepQuad *quad) {
+void debugDrawTextureQuad(TextureQuadDraw *quad) {
     Mtx44 proj;
     Mtx mtx;
     GXColor color;
@@ -329,10 +329,10 @@ void debugMenu_reinit(void) {
 
 // .text:0x00001148 size:0x88
 void debugMenu_init(void) {
-    RepScene *scene = (RepScene *)currentDrawingItem;
+    DebugMenuScene *scene = (DebugMenuScene *)currentDrawingItem;
 
     scene->selection = 0;
-    scene->unk14 = 0;
+    scene->_14 = 0;
     resetAllDrawingStructs();
     registerBaseSceneTasks();
     setMemoryStackRange((int)lbl_80366158.hi, (int)lbl_80366158.lo);
@@ -537,7 +537,7 @@ void debugMenu_waitCharacterPreload(void) {
 
 // .text:0x000001E0 size:0x388
 void debugMenu_preloadCharacterFiles(void) {
-    RepFileScene *scene = (RepFileScene *)currentDrawingItem;
+    TextureQuadScene *scene = (TextureQuadScene *)currentDrawingItem;
 
     switch (scene->state) {
     case 0:
@@ -558,10 +558,10 @@ void debugMenu_preloadCharacterFiles(void) {
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
             switch (scene->u.index % 19) {
             case 0:
-                loadPackedFile((RepPackedFile *)scene->file);
+                loadPackedFile((PackedModelFile *)scene->file);
                 break;
             case 1:
-                loadPackedFile((RepPackedFile *)scene->file);
+                loadPackedFile((PackedModelFile *)scene->file);
                 break;
             case 2:
             case 3:
@@ -621,12 +621,12 @@ void relocatePointerTable(u32 *table, s32 count) {
 }
 
 // .text:0x000000E8 size:0xC8
-void fn_1_E8(RepPackedFile *file) {
+void fn_1_E8(PackedModelFile *file) {
     loadPackedFile(file);
 }
 
 // .text:0x00000020 size:0xC8
-void relocatePackedModel(RepPackedFile *file) {
+void relocatePackedModel(PackedModelFile *file) {
     loadPackedFile(file);
 }
 

@@ -41,7 +41,7 @@ typedef struct ParticleSortEntry {
     f32 depth;
 } ParticleSortEntry;
 
-typedef struct DbgScene {
+typedef struct SkinTestScene {
     /*0x00*/ void (*func)(void);
     /*0x04*/ u8 pad04[8];
     /*0x0C*/ DrawingSceneStruct *parent;
@@ -49,12 +49,12 @@ typedef struct DbgScene {
     /*0x12*/ u8 pad12[2];
     /*0x14*/ u8 slot;
     /*0x15*/ u8 cursor;
-    /*0x16*/ u8 mode16;
-    /*0x17*/ u8 mode17;
-    /*0x18*/ u8 mode18;
-} DbgScene;
+    /*0x16*/ u8 boneMode; // 0 = bones and control, 1 = bones only, 2 = control only
+    /*0x17*/ u8 moveModel; // the pad moves the model, not the camera
+    /*0x18*/ u8 showTextures;
+} SkinTestScene;
 
-typedef struct DbgSlot {
+typedef struct SkinTestObject {
     /*0x000*/ u8 pad000[4];
     /*0x004*/ void *actor;
     /*0x008*/ u32 *file;
@@ -67,9 +67,9 @@ typedef struct DbgSlot {
     /*0x050*/ u8 pad050[0x20D];
     /*0x25D*/ u8 isFirst;
     /*0x25E*/ u8 pad25E[0x1E];
-} DbgSlot;
+} SkinTestObject;
 
-#define HUGE_ANIM_OBJECT_T DbgSlot
+#define HUGE_ANIM_OBJECT_T SkinTestObject
 #include "HugeAnimStruct.h"
 
 typedef struct DbgView {
@@ -78,18 +78,6 @@ typedef struct DbgView {
     /*0x40*/ u8 visible[24];
     /*0x58*/ u8 pad58[0x40];
 } DbgView;
-
-typedef struct DbgTexEntry {
-    /*0x00*/ void *data;
-    /*0x04*/ void *clut;
-    /*0x08*/ u16 height;
-    /*0x0A*/ u16 width;
-    /*0x0C*/ u8 pad0C[0xB];
-    /*0x17*/ u8 format;
-    /*0x18*/ u16 clutCount;
-    /*0x1A*/ u8 clutFormat;
-    /*0x1B*/ u8 pad1B[5];
-} DbgTexEntry;
 
 typedef struct DbgTexHeader {
     /*0x00*/ u16 count;

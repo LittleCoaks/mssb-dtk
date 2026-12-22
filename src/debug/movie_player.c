@@ -9,14 +9,14 @@
 #include "stl/mem.h"
 #include "main/file/assets.h"
 
-typedef struct RepLoadState {
+typedef struct MoviePlayer {
     /* 0x00 */ u32 bufSize;
     /* 0x04 */ void *buf;
     /* 0x08 */ void *scratch;
     /* 0x0C */ void *ctx;
-} RepLoadState;
+} MoviePlayer;
 
-typedef struct RepScene {
+typedef struct MoviePlayerScene {
     /* 0x00 */ void (*func)(void);
     /* 0x04 */ struct DrawingSceneStruct *prev;
     /* 0x08 */ struct DrawingSceneStruct *next;
@@ -25,7 +25,7 @@ typedef struct RepScene {
     /* 0x12 */ u16 priority;
     /* 0x14 */ u8 step;
     /* 0x15 */ u8 index;
-} RepScene;
+} MoviePlayerScene;
 
 u32 movie1FileDescriptorDebug[][4] = {
     {ASSET_MOVIE_MOVIE1},
@@ -46,12 +46,12 @@ extern s32 fn_800AD780(void *ctx);
 extern void fn_800AD9F4(void *ctx);
 extern void fn_800ADBFC(void);
 
-RepLoadState gMoviePlayer;
+MoviePlayer gMoviePlayer;
 
 
 // .text:0x0002852C size:0x60
 void moviePlayer_init(void) {
-    RepScene *scene = (RepScene *)currentDrawingItem;
+    MoviePlayerScene *scene = (MoviePlayerScene *)currentDrawingItem;
 
     setMemoryStackLo(lbl_80366158.hi);
     scene->step = 0;
@@ -62,7 +62,7 @@ void moviePlayer_init(void) {
 // .text:0x000284A8 size:0x84
 void moviePlayer_select(void) {
     E(u16, INPUT_BUTTON) input = g_PadInput[0].rep;
-    RepScene *scene = (RepScene *)currentDrawingItem;
+    MoviePlayerScene *scene = (MoviePlayerScene *)currentDrawingItem;
 
     if (input & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
         scene->index ^= 1;
@@ -77,8 +77,8 @@ void moviePlayer_select(void) {
 
 // .text:0x000282F4 size:0x1B4
 void moviePlayer_play(void) {
-    RepLoadState *st = &gMoviePlayer;
-    RepScene *scene = (RepScene *)currentDrawingItem;
+    MoviePlayer *st = &gMoviePlayer;
+    MoviePlayerScene *scene = (MoviePlayerScene *)currentDrawingItem;
     s32 size;
 
     switch (scene->step) {

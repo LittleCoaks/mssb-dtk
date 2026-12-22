@@ -19,7 +19,7 @@ typedef struct UIPos16 {
     /*0x16*/ s16 y;
 } UIPos16;
 
-typedef struct DebugMenuScene {
+typedef struct Viewer2DScene {
     /*0x00*/ void (*func)(void);
     /*0x04*/ u8 pad04[0x08];
     /*0x0C*/ DrawingSceneStruct *parent;
@@ -29,7 +29,7 @@ typedef struct DebugMenuScene {
     /*0x16*/ u16 handleCount;
     /*0x18*/ u16 timer;
     /*0x1A*/ u8 cursor;
-} DebugMenuScene;
+} Viewer2DScene;
 
 extern void fn_80035A00(void);
 extern void setMemoryStackLo(void *arg0);
@@ -42,7 +42,7 @@ extern void fn_8003664C(u8 arg0, s32 arg1, u16 arg2, s32 arg3);
 extern u16 fn_80036824(u8 arg0, s32 arg1, s32 arg2);
 
 extern MemoryStack lbl_80366158;
-typedef struct DebugMenuState {
+typedef struct Viewer2DState {
     /*0x00*/ s32 screen;
     /*0x04*/ s32 menuCursor;
     /*0x08*/ s32 pageCursor;
@@ -52,10 +52,10 @@ typedef struct DebugMenuState {
     /*0x0F*/ u8 page;
     /*0x10*/ u8 prevPage;
     /*0x11*/ u8 pad11[0x13];
-} DebugMenuState;
+} Viewer2DState;
 
 // Common .bss owned by this TU (0x47674-0x47698); the only reader.
-DebugMenuState gViewer2D;
+Viewer2DState gViewer2D;
 
 #define SCENE_REC(scene, k) \
     ((UIRecord *)graphicsRelatedArray[((MenuScene *)(scene))->firstHandle + (k)].object)
@@ -182,7 +182,7 @@ static inline void clearBytes(u8 *buf, s32 n) {
 // .text:0x00009AB0 size:0x3F0
 void viewer2D_texViewer(void) {
     s32 value;
-    DebugMenuScene *item = (DebugMenuScene *)currentDrawingItem;
+    Viewer2DScene *item = (Viewer2DScene *)currentDrawingItem;
 
     switch (currentDrawingItem->state) {
     case 0:
@@ -202,9 +202,10 @@ void viewer2D_texViewer(void) {
     case 1:
         {
             s32 idx = gLoadIndex;
+            // BUG: DebugTexFiles has 11 entries, so index 11 is past the end.
             if (idx > 11) {
                 item->state = 2;
-            } else if (diskReadRelated((u8 *)DebugTexFiles + idx * 16, idx & 0xFF)) {
+            } else if (diskReadRelated(&DebugTexFiles[idx * 4], idx & 0xFF)) {
                 gLoadIndex++;
             }
         }
@@ -274,7 +275,7 @@ void viewer2D_texViewer(void) {
 
 // .text:0x000097E4 size:0x2CC
 void viewer2D_texViewerControls(void) {
-    DebugMenuScene *item = (DebugMenuScene *)currentDrawingItem;
+    Viewer2DScene *item = (Viewer2DScene *)currentDrawingItem;
 
     switch (g_PadInput[0].rep) {
     case INPUT_BUTTON_A:
@@ -371,7 +372,7 @@ void viewer2D_startTexturePage(void) {
 
 // .text:0x0000973C size:0x7C
 void viewer2D_initTexturePage(void) {
-    DebugMenuScene *item = (DebugMenuScene *)currentDrawingItem;
+    Viewer2DScene *item = (Viewer2DScene *)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct *)item, gTexturePageDesc);
     SCENE_REC(item, 0)->textureSlot = gTexturePage;
@@ -381,7 +382,7 @@ void viewer2D_initTexturePage(void) {
 
 // .text:0x000096D4 size:0x68
 void viewer2D_updateTexturePage(void) {
-    DebugMenuScene *item = (DebugMenuScene *)currentDrawingItem;
+    Viewer2DScene *item = (Viewer2DScene *)currentDrawingItem;
     u16 buttons;
 
     item->timer++;
@@ -406,7 +407,7 @@ void viewer2D_startPage0(void) {
 // .text:0x00009380 size:0x324
 void viewer2D_initPage0(void) {
     u8 tag = gCountdownDesc[0].tag;
-    DebugMenuScene *item = (DebugMenuScene *)currentDrawingItem;
+    Viewer2DScene *item = (Viewer2DScene *)currentDrawingItem;
     UIPos16 *pos;
     u16 count;
     s32 value;
@@ -450,7 +451,7 @@ void viewer2D_initPage0(void) {
 
 // .text:0x00009290 size:0xF0
 void viewer2D_updatePage0(void) {
-    DebugMenuScene *item = (DebugMenuScene *)currentDrawingItem;
+    Viewer2DScene *item = (Viewer2DScene *)currentDrawingItem;
 
     item->timer++;
     if (gMode == 0) {
@@ -488,7 +489,7 @@ void viewer2D_startPage10(void) {
 
 // .text:0x00008F34 size:0x184
 void viewer2D_initPage10(void) {
-    DebugMenuScene *item = (DebugMenuScene *)currentDrawingItem;
+    Viewer2DScene *item = (Viewer2DScene *)currentDrawingItem;
 
     if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         removeGraphicsElementFromScene(gPageScene);
@@ -518,7 +519,7 @@ void viewer2D_initPage10(void) {
 
 // .text:0x00008DBC size:0x178
 void viewer2D_updatePage10(void) {
-    DebugMenuScene *item = (DebugMenuScene *)currentDrawingItem;
+    Viewer2DScene *item = (Viewer2DScene *)currentDrawingItem;
     u16 buttons;
 
     item->timer++;
@@ -563,7 +564,7 @@ void viewer2D_clearTextBuffer(void) {
 
 // .text:0x00008B90 size:0x10C
 void viewer2D_menu(void) {
-    DebugMenuScene *item;
+    Viewer2DScene *item;
     u16 buttons;
 
     switch (gViewer2D.screen) {
@@ -571,7 +572,7 @@ void viewer2D_menu(void) {
         gViewer2D.screen++;
         break;
     case 1:
-        item = (DebugMenuScene *)currentDrawingItem;
+        item = (Viewer2DScene *)currentDrawingItem;
         buttons = g_PadInput[0].trg;
         if (buttons & INPUT_BUTTON_UP) {
             if (--gViewer2D.menuCursor < 0) {
@@ -603,7 +604,7 @@ void fn_1_8B8C(void) {
 
 // .text:0x00008A90 size:0xFC
 void viewer2D_menuControls(void) {
-    DebugMenuScene *item = (DebugMenuScene *)currentDrawingItem;
+    Viewer2DScene *item = (Viewer2DScene *)currentDrawingItem;
     u16 buttons = g_PadInput[0].trg;
 
     if (buttons & INPUT_BUTTON_UP) {
@@ -723,13 +724,13 @@ void viewer2D_selectMovie(void) {
 
 // .text:0x000086BC size:0x28
 void viewer2D_initMovie0(void) {
-    ((DebugMenuScene *)currentDrawingItem)->timer = 0;
+    ((Viewer2DScene *)currentDrawingItem)->timer = 0;
     currentDrawingItem->func = viewer2D_updateMovie0;
 }
 
 // .text:0x00008624 size:0x98
 void viewer2D_updateMovie0(void) {
-    DebugMenuScene *item = (DebugMenuScene *)currentDrawingItem;
+    Viewer2DScene *item = (Viewer2DScene *)currentDrawingItem;
 
     if (g_PadInput[0].trg & INPUT_BUTTON_A) {
         SCENE_REC(item, 0)->frame = 0;

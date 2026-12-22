@@ -5,11 +5,11 @@
 #include "Dolphin/GX/GXEnum.h"
 
 struct ANIMBank;
-struct RepPackedFile;
+struct PackedModelFile;
 
 void debugLoadAnimBank(struct ANIMBank *bank);
-void relocatePackedModel(struct RepPackedFile *file);
-void fn_1_E8(struct RepPackedFile *file);
+void relocatePackedModel(struct PackedModelFile *file);
+void fn_1_E8(struct PackedModelFile *file);
 void relocatePointerTable(u32 *table, s32 count);
 struct DebugMenu;
 
@@ -51,12 +51,12 @@ void _unresolved(void);
 void _prolog(void);
 void debugMenu_init(void);
 void debugMenu_reinit(void);
-struct RepQuad;
+struct TextureQuadDraw;
 void debugQueueTextureQuad(void);
 void debugWaitPropTexture(void);
 void debugLoadPropTexture(void);
 void debugMenu_update(void);
 void debugMenu_waitForTool(void);
-void debugDrawTextureQuad(struct RepQuad *quad);
+void debugDrawTextureQuad(struct TextureQuadDraw *quad);
 
 #endif // !__DEBUG_DEBUG_MENU_H_

@@ -61,7 +61,7 @@ extern void LITInitColor(void *light, GXColor color);
 extern void LITInitDir(void *light, f32 x, f32 y, f32 z);
 extern void LITXForm(void *light, Mtx m);
 
-#define DBG_SCENE() ((DbgScene *)currentDrawingItem)
+#define DBG_SCENE() ((SkinTestScene *)currentDrawingItem)
 
 #define PARTICLE_SLOT_COUNT 24
 
@@ -132,7 +132,7 @@ void skinTest_init(void) {
 
 // .text:0x0001D470 size:0xA4
 void skinTest_initSlots(void) {
-    DbgScene *scene = DBG_SCENE();
+    SkinTestScene *scene = DBG_SCENE();
     s32 i;
 
     for (i = 0; i < PARTICLE_SLOT_COUNT; i++) {
@@ -149,9 +149,9 @@ void skinTest_loadModelsTask(void) {
 
 // .text:0x0001D110 size:0x340
 void skinTest_drawModels(void) {
-    DbgScene *scene = DBG_SCENE();
+    SkinTestScene *scene = DBG_SCENE();
     ActorObjectEntry *entry;
-    DbgSlot *slot;
+    SkinTestObject *slot;
     int i;
     f32 radToDeg;
 
@@ -160,7 +160,7 @@ void skinTest_drawModels(void) {
     for (i = 0; i < PARTICLE_SLOT_COUNT; i++) {
         slot = &hugeAnimStruct.poolObjects[i];
         entry = &hugeAnimStruct.actorTables[0]->entries[i];
-        entry->applyControl = (scene->mode16 != 1) & (i == scene->slot);
+        entry->applyControl = (scene->boneMode != 1) & (i == scene->slot);
         CTRLSetTranslation(&entry->control, slot->pos.x, slot->pos.y, slot->pos.z);
         CTRLSetRotation(&entry->control, radToDeg * slot->rot.x, radToDeg * slot->rot.y, radToDeg * slot->rot.z);
         entry->speed = slot->speed;
@@ -189,7 +189,7 @@ void skinTest_setActorLights(ActorObjectEntry *entry) {
 
 // .text:0x0001CBE4 size:0x504
 void skinTest_loadModels(void) {
-    DbgScene *scene = DBG_SCENE();
+    SkinTestScene *scene = DBG_SCENE();
     int i;
     u32 *file;
 
@@ -199,9 +199,9 @@ void skinTest_loadModels(void) {
             gSkinTestIsModel[i] = FALSE;
         }
         scene->slot = 0;
-        scene->mode16 = 0;
-        scene->mode17 = 0;
-        scene->mode18 = 1;
+        scene->boneMode = 0;
+        scene->moveModel = 0;
+        scene->showTextures = 1;
         skinTest_resetCamera();
         skinTest_initLights();
         currentDrawingItem->state = 2;
@@ -248,7 +248,7 @@ void skinTest_setupModels(void) {
     u32 i;
     u32 k;
     int anim;
-    DbgSlot *slot;
+    SkinTestObject *slot;
     ActorObjectEntry *entry;
 
     hugeAnimStruct.actorTables[0] = ActorObjectInitTable(PARTICLE_SLOT_COUNT);
@@ -321,13 +321,13 @@ void skinTest_setupModels(void) {
 
 // .text:0x0001C3CC size:0x4F4
 void skinTest_update(void) {
-    DbgScene *scene = DBG_SCENE();
+    SkinTestScene *scene = DBG_SCENE();
     Mtx44 proj;
 
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
     skinTest_handleInput();
-    if (scene->mode17 != 0) {
+    if (scene->moveModel != 0) {
         skinTest_moveModel();
     } else {
         skinTest_updateCamera();
@@ -335,18 +335,18 @@ void skinTest_update(void) {
     PSMTXCopy(gSkinTestCamera.view, gSkinTestView.mtx);
     gSkinTestSlot = scene->slot;
     addDrawCallback(0, &gSkinTestGridDraw[drawBufferIndex]);
-    if (scene->mode16 != 2) {
+    if (scene->boneMode != 2) {
         addDrawCallback(0, &gSkinTestBoneDraw[drawBufferIndex]);
     }
     skinTest_drawModels();
-    if (scene->mode18 != 0) {
+    if (scene->showTextures != 0) {
         skinTest_drawTextures();
     }
 }
 
 // .text:0x0001B7DC size:0xBF0
 void skinTest_handleInput(void) {
-    DbgScene *scene = DBG_SCENE();
+    SkinTestScene *scene = DBG_SCENE();
     GXColor fogOff = {0, 0, 0, 0};
     u16 proc;
 
@@ -384,24 +384,24 @@ void skinTest_handleInput(void) {
             }
             break;
         case 1:
-            if (scene->mode16 != 0) {
-                scene->mode16--;
+            if (scene->boneMode != 0) {
+                scene->boneMode--;
             } else {
-                scene->mode16 = 2;
+                scene->boneMode = 2;
             }
             break;
         case 2:
-            if (scene->mode17 != 0) {
-                scene->mode17--;
+            if (scene->moveModel != 0) {
+                scene->moveModel--;
             } else {
-                scene->mode17 = 1;
+                scene->moveModel = 1;
             }
             break;
         case 3:
-            if (scene->mode18 != 0) {
-                scene->mode18--;
+            if (scene->showTextures != 0) {
+                scene->showTextures--;
             } else {
-                scene->mode18 = 1;
+                scene->showTextures = 1;
             }
             break;
         case 4:
@@ -453,21 +453,21 @@ void skinTest_handleInput(void) {
             }
             break;
         case 1:
-            scene->mode16++;
-            if (scene->mode16 == 3) {
-                scene->mode16 = 0;
+            scene->boneMode++;
+            if (scene->boneMode == 3) {
+                scene->boneMode = 0;
             }
             break;
         case 2:
-            scene->mode17++;
-            if (scene->mode17 == 2) {
-                scene->mode17 = 0;
+            scene->moveModel++;
+            if (scene->moveModel == 2) {
+                scene->moveModel = 0;
             }
             break;
         case 3:
-            scene->mode18++;
-            if (scene->mode18 == 2) {
-                scene->mode18 = 0;
+            scene->showTextures++;
+            if (scene->showTextures == 2) {
+                scene->showTextures = 0;
             }
             break;
         case 4:
@@ -566,7 +566,7 @@ void skinTest_updateCamera(void) {
 
 // .text:0x0001B2C8 size:0x15C
 void skinTest_moveModel(void) {
-    DbgSlot *slot = &hugeAnimStruct.poolObjects[DBG_SCENE()->slot];
+    SkinTestObject *slot = &hugeAnimStruct.poolObjects[DBG_SCENE()->slot];
     Vec pos;
 
     pos.x = slot->pos.x;
@@ -765,25 +765,25 @@ void skinTest_drawBones(void) {
 void skinTest_drawTextures(void) {
     GXColor color = {0xFF, 0xFF, 0xFF, 0xFF};
     DbgTexHeader *header = gSkinTestTextures[DBG_SCENE()->slot];
-    DbgTexEntry *entries = (DbgTexEntry *)((u8 *)header + header->index * 0x20 + 4);
-    DbgTexEntry *entry = entries;
+    TextureBody *entries = (TextureBody *)((u8 *)header + header->index * 0x20 + 4);
+    TextureBody *entry = entries;
     u32 count = header->count;
     GXTlutObj tlut;
     GXTexObj texObj;
     u32 i;
 
-    if (entries->clut != NULL) {
+    if (entries->tlut != NULL) {
         for (i = 0; i < count; i++) {
-            GXInitTlutObj(&tlut, entry->clut, entry->clutFormat, entry->clutCount);
+            GXInitTlutObj(&tlut, entry->tlut, entry->tlutFormat, entry->tlutEntries);
             GXLoadTlut(&tlut, 0);
-            GXInitTexObjCI(&texObj, entry->data, entry->width, entry->height, entry->format, GX_CLAMP, GX_CLAMP, GX_FALSE, 0);
+            GXInitTexObjCI(&texObj, entry->pixels, entry->width, entry->height, entry->gxFormat, GX_CLAMP, GX_CLAMP, GX_FALSE, 0);
             GXInitTexObjLOD(&texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
             GXLoadTexObj(&texObj, GX_TEXMAP0);
             entry++;
         }
     } else {
         for (i = 0; i < count; i++) {
-            GXInitTexObj(&texObj, entry->data, entry->width, entry->height, entry->format, GX_CLAMP, GX_CLAMP, GX_FALSE);
+            GXInitTexObj(&texObj, entry->pixels, entry->width, entry->height, entry->gxFormat, GX_CLAMP, GX_CLAMP, GX_FALSE);
             GXInitTexObjLOD(&texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
             GXLoadTexObj(&texObj, GX_TEXMAP0);
             entry++;
