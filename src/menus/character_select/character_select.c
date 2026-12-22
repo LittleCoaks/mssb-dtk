@@ -96,9 +96,9 @@ extern LineUpInfo lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 typedef struct {
     u8 _00[8];
     u8 _08[2];
-    u8 _0A[2];
-    s8 _0C[2];
-    u8 _0E;
+    u8 characterPicked[2]; // per port: a character was just picked
+    s8 pickedSlot[2];
+    u8 choosingCpuTeam;    // 1P game: player 1 now fills the CPU team
     u8 _0F[2];
     u8 _11;
     E(s16, CHAR_ID) rosterCharID[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
@@ -1054,8 +1054,8 @@ done:
     playPlayerSelectedSound(cursorPositions.roster.rosterCharID[port][slot]);
     teamLogoDetermination(port);
     css_takeSlotCharacter(slot, port);
-    ((MenuMatchInfo *)&g_MatchInfo)->_0C[port] = slot;
-    ((MenuMatchInfo *)&g_MatchInfo)->_0A[port] = 1;
+    ((MenuMatchInfo *)&g_MatchInfo)->pickedSlot[port] = slot;
+    ((MenuMatchInfo *)&g_MatchInfo)->characterPicked[port] = 1;
     cursorPositions.roster.chemWCaptain[port][slot] = Static_Stats_Tables.characterStats[id / 9][id % 9].chemistryByCharacter[cap];
     updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_SELECT_CHARACTER);
     if (cssWork.rosterComplete[port] != 0) {
@@ -1130,16 +1130,16 @@ void characterSelectBPress(s32 port) {
                 }
                 updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_CURSOR_BACK_FROM_DONE);
             } else if (cssWork.lineupCursor[port] == CSS_LINEUP_CURSOR_RANDOM) {
-                if (used == 0 && ((MenuMatchInfo *)&g_MatchInfo)->_0E != 0) {
+                if (used == 0 && ((MenuMatchInfo *)&g_MatchInfo)->choosingCpuTeam != 0) {
                     capSelectState.teamConfirmed[1] = FALSE;
                     capSelectState.teamConfirmed[0] = FALSE;
-                    ((MenuMatchInfo *)&g_MatchInfo)->_0E = 0;
+                    ((MenuMatchInfo *)&g_MatchInfo)->choosingCpuTeam = 0;
                     gameSetUpStep.portCaptainSlot[1] = 0;
                     gameSetUpStep.portCaptainSlot[0] = 0;
                     cssWork.lineupCursor[1] = CSS_LINEUP_CURSOR_DONE;
                     cssWork.lineupCursor[0] = CSS_LINEUP_CURSOR_DONE;
                     updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_UNREADY);
-                } else if (used == 0 && ((MenuMatchInfo *)&g_MatchInfo)->_0E == 0) {
+                } else if (used == 0 && ((MenuMatchInfo *)&g_MatchInfo)->choosingCpuTeam == 0) {
                     for (t = 0; t < 2; t++) {
                         if (gameSetUpStep.preventCursorMovement[t] != 0) {
                             return;
@@ -1162,7 +1162,7 @@ void characterSelectBPress(s32 port) {
             } else if (cssWork.rosterComplete[0] != 0 && used == 0) {
                 capSelectState.teamConfirmed[1] = FALSE;
                 capSelectState.teamConfirmed[0] = FALSE;
-                ((MenuMatchInfo *)&g_MatchInfo)->_0E = 0;
+                ((MenuMatchInfo *)&g_MatchInfo)->choosingCpuTeam = 0;
                 gameSetUpStep.portCaptainSlot[1] = 0;
                 gameSetUpStep.portCaptainSlot[0] = 0;
                 cssWork.lineupCursor[1] = CSS_LINEUP_CURSOR_DONE;
@@ -3224,7 +3224,7 @@ void css_startCpuTeamSelect(void) {
     capSelectState.teamConfirmed[0] = TRUE;
     gameSetUpStep.portCaptainSlot[0] = 1;
     cssWork.lineupCursor[gameSetUpStep.portCaptainSlot[0]] = 10;
-    ((MenuMatchInfo *)&g_MatchInfo)->_0E = 1;
+    ((MenuMatchInfo *)&g_MatchInfo)->choosingCpuTeam = 1;
     if (Static_Stats_Tables.charOnCharacterGridSelected[menuCursors.grid[1]] != 0) {
         for (i = 0; i < 32; i++) {
             if (Static_Stats_Tables.charOnCharacterGridSelected[characterIconsOnCSS[i]] == 0) {

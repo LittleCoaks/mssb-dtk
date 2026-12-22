@@ -699,7 +699,7 @@ void captainSelectLoad_allocHandPoseBuffers(void) {
     captainHandPoseFileBuffer = _OSAllocFromHeap(32, size * capSelectState.modelSlotCount);
     for (i = 0; i < capSelectState.modelSlotCount; i++) {
         captainHandPoseBuffers[i].buffer = captainHandPoseFileBuffer + size * i;
-        captainHandPoseBuffers[i]._61 = -1;
+        captainHandPoseBuffers[i].objIndex = -1;
         captainHandPoseBuffers[i].index = -1;
     }
 }

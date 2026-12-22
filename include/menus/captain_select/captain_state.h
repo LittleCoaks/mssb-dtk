@@ -26,7 +26,7 @@ typedef struct {
     /* 0x00 */ void *buffer;
     /* 0x04 */ ActRelatedEffect effect;
     /* 0x60 */ s8 index;
-    /* 0x61 */ s8 _61;
+    /* 0x61 */ s8 objIndex; // -1 while unused
     /* 0x62 */ u8 _62[2];
 } CapBuffer; // size: 0x64
 

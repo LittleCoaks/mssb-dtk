@@ -4,14 +4,17 @@
 #include "mssbTypes.h"
 
 typedef struct MenuCursors {
-    /* 0x00 */ s32 _00[4];
+    /* 0x00 */ s32 mainMenu;       // also the two-choice prompt's cursor (0 or 1)
+    /* 0x04 */ s32 mainMenuPrev;   // also the prompt's frames until it closes by itself
+    /* 0x08 */ s32 options[2];     // options screen; only cleared
     /* 0x10 */ s32 captain[4];     // per captain slot: index into mapCaptainCursorPositionToCharID
     /* 0x20 */ s32 grid[2];        // per team: character grid cursor (CHAR_ID)
     /* 0x28 */ s32 _28[7];
-    /* 0x44 */ s32 stadium;        // stadium select
+    /* 0x44 */ s32 stadium;        // stadium select; the difficulty on the challenge difficulty screen
     /* 0x48 */ s32 _48;
     /* 0x4C */ s32 cpuDifficulty;  // character select, 0-3
-    /* 0x50 */ s32 _50[2];
+    /* 0x50 */ s32 challengeSaveFile; // challenge save select: file 0-2
+    /* 0x54 */ s32 _54;
 } MenuCursors; // size: 0x58
 
 /* The two team-select work areas in the menus REL bss:

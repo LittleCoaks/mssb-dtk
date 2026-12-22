@@ -15,7 +15,7 @@ typedef struct CssSlot {
     /* 0x96 */ u8 _96[0xB4 - 0x96];
     /* 0xB4 */ s16 _B4;
     /* 0xB6 */ u8 _B6[0xC0 - 0xB6];
-    /* 0xC0 */ u8 _C0;
+    /* 0xC0 */ u8 enabled;
     /* 0xC1 */ u8 _C1[0xC3 - 0xC1];
     /* 0xC3 */ u8 state;        // dispatch index into lbl_2_data_2A2EC
     /* 0xC4 */ u8 _C4[0xD4 - 0xC4];
