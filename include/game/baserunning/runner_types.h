@@ -94,8 +94,9 @@ typedef enum _RUNNING_TO_DUGOUT_STAGE {
 // g_Runners[] has one slot per runner. Slots are filled at the start of an
 // at-bat with the runner on that base (running_setDefaultRunners), so slot 1 is
 // the runner who started on first, and so on. Slot 0 is the batter-runner.
-// running_transferRunnerToNextIndex moves runners between slots on walks, hit
-// batters and some pickoffs, so a slot is not always the base the runner is on.
+// running_transferRunnerToNextIndex moves runner identities into new slots when
+// an at-bat ends (match_flow.c) and on walks and pickoffs, so a slot is not
+// always the base the runner is on now.
 #define RUNNER_SLOT_COUNT 4
 #define RUNNER_SLOT_BATTER 0
 #define RUNNER_SLOT_FROM_FIRST 1
