@@ -1029,8 +1029,6 @@ typedef struct _UnkSimulationRelatedStruct {
     // padding 2 bytes
 } SimulationControl; // size: 0xC
 
-extern SimulationControl unkSimulationRelatedStruct;
-
 typedef struct _SomeStarDashStruct {
     /*0x000*/ s16 _0[2];
     /*0x004*/ u8 _4[6];

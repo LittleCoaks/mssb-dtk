@@ -61,10 +61,10 @@ typedef struct _PerfectPitchActor {
 } PerfectPitchActor;
 
 typedef struct _PerfectPitchState {
-    /*0x00*/ f32 unk0;
+    /*0x00*/ f32 _00;
     /*0x04*/ f32 frame;
     /*0x08*/ u8 _08[4];
-    /*0x0C*/ s16 unkC;
+    /*0x0C*/ s16 _0C;
     /*0x0E*/ u8 _0E[0x18 - 0xE];
     /*0x18*/ u16 trailFrames;
     /*0x1A*/ u8 _1A[0x20 - 0x1A];
@@ -265,8 +265,8 @@ void perfectPitchTrail_draw(PerfectPitchTrail* trail) {
     handle = &handles[2];
     i = 2;
     do {
-        (*state)->unk0 = 0.0f;
-        (*state)->unkC = 0;
+        (*state)->_00 = 0.0f;
+        (*state)->_0C = 0;
         (*state)->frame = trail->frame;
         fn_80024DB0((u8*)*state);
         fn_80024FA4((StadiumModel*)model, *handle, (u8*)*state, -1);

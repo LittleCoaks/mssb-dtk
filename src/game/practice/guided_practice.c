@@ -1369,11 +1369,11 @@ void playPracticeCPUInputs(void) {
     }
 }
 
-void practiceStartGuidedMessage(int arg0, int arg1) {
+void practiceStartGuidedMessage(int messageSet, int variant) {
     g_Practice.loadingGuidedPractice = 1;
     g_Practice.guidedMessageSceneStarted = 0;
-    g_Practice.guidedMessageSet = arg0;
-    g_Practice.guidedMessageVariant = arg1;
+    g_Practice.guidedMessageSet = messageSet;
+    g_Practice.guidedMessageVariant = variant;
     g_Practice.guidedMessageIndex = 0;
     g_Practice.frames_onGuidedMessage = 0;
 }

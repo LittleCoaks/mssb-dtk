@@ -285,7 +285,9 @@ extern VecXZ fielderStartingCoords_outfield[4];
 
 /* fielder.c is one translation unit. Its functions are in reverse address order (the game
  * REL is built with -inline deferred, which emits them reversed), so the sections below run
- * from the highest .text address to the lowest and must not be reordered. */
+ * from the highest .text address to the lowest and must not be reordered.
+ *
+ * The gotos were tried as returns where the label only returns, and the object changes each time. */
 
 /* ============================================================================
  * Main entry and setup
