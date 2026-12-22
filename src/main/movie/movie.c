@@ -206,6 +206,16 @@ DrawCallbackNode movieDrawCallbacks[2] = {
 #define MOVIE_HEADER_SIZE 0x44
 #define MOVIE_SLOTS 6
 #define AUDIO_MODE_NONE 0xFF
+#define AUDIO_MODE_32KHZ 0 // the AI DSP sample rate value for 32 kHz audio
+#define AUDIO_MODE_48KHZ 1 // the AI DSP sample rate value for 48 kHz audio
+#define MOVIE_SAMPLE_RATE_32KHZ 32028 // the HVQM4 header's sampleRate
+#define MOVIE_SAMPLE_RATE_48KHZ 48042
+/* movieDecodeStep: the step movie_decodePacket runs next. */
+enum {
+    MOVIE_DECODE_STEP_NEXT_BLOCK = 0,
+    MOVIE_DECODE_STEP_PACKET_HEADER = 1,
+    MOVIE_DECODE_STEP_PACKET_DATA = 2,
+};
 
 static inline void pauseMovie(MovieDecoder* movie) {
     if (movie->flags & MOVIE_PLAYING) {
@@ -302,7 +312,7 @@ static inline BOOL startMovieBlock(MovieDecoder* movie, BOOL rewind) {
     enabled = OSDisableInterrupts();
     resetMoviePosition(movie);
     movie->flags = MOVIE_PLAYING | MOVIE_BUFFERING;
-    movieDecodeStep = 0;
+    movieDecodeStep = MOVIE_DECODE_STEP_NEXT_BLOCK;
     OSRestoreInterrupts(enabled);
     return TRUE;
 }
@@ -491,7 +501,7 @@ s32 movie_decodePacket(MovieDecoder* movie) {
     u8* next;
 
     switch (movieDecodeStep) {
-    case 0: // next block
+    case MOVIE_DECODE_STEP_NEXT_BLOCK:
         if (movie->videoPackets == movie->blockHeader.videoPackets && movie->audioPackets == movie->blockHeader.audioPackets) {
             movie->framePosition += movie->blockHeader.videoPackets;
             movie->blockIndex++;
@@ -518,7 +528,7 @@ s32 movie_decodePacket(MovieDecoder* movie) {
         }
         movieDecodeStep++;
         /* fall through */
-    case 1: // packet header
+    case MOVIE_DECODE_STEP_PACKET_HEADER:
         if (*movieAvailablePtrs[movieUseAram] < sizeof(movie->packet)) {
             return MOVIE_DECODE_WAIT;
         }
@@ -530,7 +540,7 @@ s32 movie_decodePacket(MovieDecoder* movie) {
         }
         movieDecodeStep++;
         /* fall through */
-    case 2: // packet data
+    case MOVIE_DECODE_STEP_PACKET_DATA:
         size = movie->packet.size;
         type = movie->packet.type;
         format = movie->packet.format;
@@ -618,7 +628,7 @@ s32 movie_decodePacket(MovieDecoder* movie) {
         }
         break;
     }
-    movieDecodeStep = 0;
+    movieDecodeStep = MOVIE_DECODE_STEP_NEXT_BLOCK;
     return MOVIE_DECODE_OK;
 }
 
@@ -713,18 +723,18 @@ BOOL MovStreamThread(MovieDecoder* movie) {
     }
     movie->audioMode = AUDIO_MODE_NONE;
     if (movie->sampleRate != 0) {
-        if (movie->sampleRate == 48042) {
-            if (AIGetDSPSampleRate() != 1) {
+        if (movie->sampleRate == MOVIE_SAMPLE_RATE_48KHZ) {
+            if (AIGetDSPSampleRate() != AUDIO_MODE_48KHZ) {
                 OSPanic("movie.c", 0x30B, "sNp_MovStreamThread()::ERR!! Invalid audio samples per second \n");
                 return FALSE;
             }
-            movie->audioMode = 1;
-        } else if (movie->sampleRate == 32028) {
-            if (AIGetDSPSampleRate() != 0) {
+            movie->audioMode = AUDIO_MODE_48KHZ;
+        } else if (movie->sampleRate == MOVIE_SAMPLE_RATE_32KHZ) {
+            if (AIGetDSPSampleRate() != AUDIO_MODE_32KHZ) {
                 OSPanic("movie.c", 0x313, "sNp_MovStreamThread()::ERR!! Invalid audio samples per second \n");
                 return FALSE;
             }
-            movie->audioMode = 0;
+            movie->audioMode = AUDIO_MODE_32KHZ;
         } else {
             OSPanic("movie.c", 0x31A, "sNp_MovStreamThread()::ERR!! Invalid audio samples per second \n");
             return FALSE;
@@ -1047,7 +1057,7 @@ void movie_init(u8* buffer, u32 size) {
     }
     movieStreamBuf = buffer;
     movieStreamBufSize = size;
-    if (AIGetDSPSampleRate() == 1) {
+    if (AIGetDSPSampleRate() == AUDIO_MODE_48KHZ) {
         movieAudioDmaSamples = 0xF0;
         movieAudioDmaBytes = 0x3C0;
     } else {
@@ -1058,7 +1068,7 @@ void movie_init(u8* buffer, u32 size) {
     currentMovie = NULL;
     movieQuitRequested = 0;
     movieFrameCallback = NULL;
-    movieDecodeStep = 0;
+    movieDecodeStep = MOVIE_DECODE_STEP_NEXT_BLOCK;
     moviePrevDmaCallback = AIRegisterDMACallback(movie_audioDMACallback);
     C_MTXOrtho(movieProjectionMtx, 0.0f, 480.0f, 0.0f, 640.0f,
                -0.0f, -16777216.0f);
