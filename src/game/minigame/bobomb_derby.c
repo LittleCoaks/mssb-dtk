@@ -61,6 +61,12 @@ inline const Vec *getLbl_3_rodata_3240(void) {
 extern SimulationControl g_SimulationControl;
 
 #define BOD_FIREWORK_RUMBLE_COUNT 10
+#define BOD_HISTORY_COUNT 10 // length of bODHistory[player]
+// Solo pitch selection changes every block of this many pitches: the speed step rises once per block
+// in non-challenge mode, and challenge mode uses its first pitch-selection row for the first block.
+#define BOD_PITCHES_PER_BLOCK 5
+// Solo non-challenge: a home run can keep the batter in only before this pitch count.
+#define BOD_HR_EXTENSION_PITCH_LIMIT 20
 
 #define BOD_LAUNCH_FIREWORKS(pos, count) \
     launchFirework((pos), &getCameraByMode(0)->eye, (count), 1)
@@ -327,12 +333,12 @@ void bOD_PrepareNextPitch(void) {
     if (g_Minigame.miniGameNumberOfParticipants > 1) {
         g_Minigame.barrelBatter_BODPitchSelectionType = bOD_multiPitchSelectionTypes[g_Scores.Inning - 1];
     } else if (g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE) {
-        int speedType = g_Minigame.miniGameTurnCounter / 5;
+        int speedType = g_Minigame.miniGameTurnCounter / BOD_PITCHES_PER_BLOCK;
         if (speedType > 4) {
             speedType = 4;
         }
         g_Minigame.barrelBatter_BODPitchSelectionType = speedType;
-    } else if (g_Minigame.miniGameTurnCounter < 5) {
+    } else if (g_Minigame.miniGameTurnCounter < BOD_PITCHES_PER_BLOCK) {
         g_Minigame.barrelBatter_BODPitchSelectionType = soloBODPitchSelectionType[g_Minigame.soloMinigameDifficulty * 2];
     } else {
         g_Minigame.barrelBatter_BODPitchSelectionType = soloBODPitchSelectionType[g_Minigame.soloMinigameDifficulty * 2 + 1];
@@ -597,7 +603,7 @@ void bOD_LiveBallOutcome(void) {
                 if (g_Minigame.multiPlayerInd == 0 &&
                     g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE &&
                     g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN &&
-                    g_Minigame.miniGameTurnCounter < 20) {
+                    g_Minigame.miniGameTurnCounter < BOD_HR_EXTENSION_PITCH_LIMIT) {
                     if (g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0] < g_Minigame.miniGameTurnCounter) {
                         g_Minigame.batterTurnOverInd = 1;
                     }
@@ -652,11 +658,11 @@ void bOD_SetRunnerAngleFromHit(void) {
     if (g_BatterAnimState.reaction == BATTER_REACTION_WATCHING) {
         angle = g_Ball.Hit_HorizontalAngle;
 
-        if (angle < 0x200) {
-            angle = 0x200;
+        if (angle < ANGLE4K(45)) {
+            angle = ANGLE4K(45);
         }
-        if (angle > 0x600) {
-            angle = 0x600;
+        if (angle > ANGLE4K(135)) {
+            angle = ANGLE4K(135);
         }
 
         runner->runningAngle = -shortAngleToRad(angle) - 1.5707964f;
@@ -701,7 +707,7 @@ void bOD_HomeRunFireworks(void) {
     if (g_Minigame.bOD_hrFireworksLaunchedInd == 0) {
         int i;
 
-        for (i = 9; i > 0; i--) {
+        for (i = BOD_HISTORY_COUNT - 1; i > 0; i--) {
             g_Minigame.bODHistory[g_Minigame.rosterID][i] = g_Minigame.bODHistory[g_Minigame.rosterID][i - 1];
         }
         g_Minigame.bODHistory[g_Minigame.rosterID][0] = g_Minigame.bODAngleIndexBasedOnHitPower;
