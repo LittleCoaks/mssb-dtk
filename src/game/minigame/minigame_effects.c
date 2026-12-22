@@ -181,7 +181,7 @@ static inline void mgInitHitParticle(MGParticle* p) {
     rot.x = 57.29578f * shortAngleToRad(g_Ball.matchFramesAndBallAngle.ballSpinAngle.yaw);
     rot.y = 57.29578f * shortAngleToRad(g_Ball.matchFramesAndBallAngle.ballSpinAngle.pitch);
     rot.z = 57.29578f * shortAngleToRad(g_Ball.matchFramesAndBallAngle.ballSpinAngle.roll);
-    bobOmbFuseSpark_placeParticle(p, (Vec*)&g_Ball.AtBat_Contact_BallPos, &rot);
+    bobOmbFuseSpark_placeParticle(p, (Vec*)&g_Ball.ballPosition, &rot);
 }
 
 /* Entry `slot` of the texture-id table at the pointer stored in animRelated[table]: each id selects a

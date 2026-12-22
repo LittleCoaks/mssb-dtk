@@ -343,7 +343,7 @@ typedef struct {
     /* 0xF9 */ s8 walkOffRunner;        // runner who scored the walk-off winning run
     /* 0xFA */ s8 walkOffBatter;        // batter at the plate for the walk-off
     /* 0xFB */ s8 walkOffHomeRunBatter; // batter, only if the walk-off was a home run
-    /* 0xFC */ s8 lateGoAheadHitTeam;   // unsure: gated on g_Scores._pad_AC >= 3
+    /* 0xFC */ s8 lateGoAheadHitTeam;   // unsure: gated on g_Scores.inningPhase >= 3
     /* 0xFD */ s8 lateGoAheadHitBatter; // unsure: same gate
     /* 0xFE */ s8 goAheadRbiTeam;       // batting team on the latest go-ahead play
     /* 0xFF */ s8 goAheadRbiBatter;     // batter on the latest go-ahead play

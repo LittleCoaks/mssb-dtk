@@ -16,7 +16,7 @@ void resetInputTrackers(void) {
         g_Controls[i].controlStickMagnitude = 0;
         g_Controls[i].buttonInput = 0;
         g_Controls[i].newButtonInput = 0;
-        g_Controls[i]._08 = 0;
+        g_Controls[i].repeatButtonInput = 0;
         g_Controls[i].right_left = 0;
         g_Controls[i].up_down = 0;
         g_Controls[i].rightTriggerDistance = 0;
@@ -36,7 +36,7 @@ void UpdateControllerInputs(void) {
         prev = c->buttonInput;
         c->buttonInput = src->_00;
         c->newButtonInput = src->_02;
-        c->_08 = ((u16*)src)[2];
+        c->repeatButtonInput = ((u16*)src)[2];
         c->right_left = ((s8*)src)[0x10];
         c->up_down = ((s8*)src)[0x11];
         c->leftTriggerDistance = ((s8*)src)[0x14];

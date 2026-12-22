@@ -73,7 +73,7 @@ Done so far with this method:
 | `rep_1B20` | `0xB1CB0-0xB3A4C` | `practice/guided_practice.c` |
 | `rep_31A0` | `0x106DFC-0x110634` | `minigame/minigame_framework.c` |
 | `rep_1C68` | `0xB707C-0xB79AC` | `practice/baserunning_practice.c` (grouping supported by names/call graph and section order; original TU boundary inferred) |
-| `rep_1BC8` | `0xB3B70-0xB5E7C` | two TUs: `practice/practice_simulation.c` (`0xB3B70-0xB49D4`, `.rodata`, `.data 0x10A08-0x10A30`) and `practice/practice_menu.c` (`0xB49D4-0xB5E7C`, `.data 0x10A30-0x10A90`). The `.data` shows it: tables are 0x24 | 4-byte pad | 0x1C, 0x20, 0x24, and the pad is exactly the linker's 8-byte alignment of a one-table unit (cf. `ball_physics`, `loading_state`). Compiling the two halves separately gives `.data` 0x24 and 0x60 and 100% `.data` in both. The boundary between the two jump-table functions is `practiceSimulation` (last of the first) / `practiceRelatedMenu` (first table of the second); `fn_3_B49D4`, the char-select cursor helper called only by `practiceRelatedMenu`, was put with the menu. |
+| `rep_1BC8` | `0xB3B70-0xB5E7C` | two TUs: `practice/practice_simulation.c` (`0xB3B70-0xB49D4`, `.rodata`, `.data 0x10A08-0x10A30`) and `practice/practice_menu.c` (`0xB49D4-0xB5E7C`, `.data 0x10A30-0x10A90`). The `.data` shows it: tables are 0x24 | 4-byte pad | 0x1C, 0x20, 0x24, and the pad is exactly the linker's 8-byte alignment of a one-table unit (cf. `ball_physics`, `loading_state`). Compiling the two halves separately gives `.data` 0x24 and 0x60 and 100% `.data` in both. The boundary between the two jump-table functions is `practiceSimulation` (last of the first) / `practiceMenu_characterSelectStateHandling` (first table of the second); `fn_3_B49D4`, the char-select cursor helper called only by `practiceMenu_characterSelectStateHandling`, was put with the menu. |
 | `rep_1C18` | `0xB5E7C-0xB707C` | `practice/pitching_practice.c` (owns the jump table at `.data 0x10A90`; boundary after `practiceMenu`, where the pitching-practice state references begin) |
 | `rep_3A98` | `0x15AD94-0x15B79C` | `practice/free_fielding_practice.c`, split off the tail of `practice_scene.c` (owns the three jump tables at `.data 0x26F00-0x26F78`) |
 | `rep_CC8`, `rep_D18`, `rep_D68`, `rep_DB8` | `0x59918-0x60768` | `match_setup/match_loading.c`, `match_main.c`, `match_end.c`, `match_flow.c`: the old `match_flow.c` was three TUs (see [the 2026-10-18 section](#the-match-units-between-fielderc-and-animation_dispatchc-2026-10-18)) |
@@ -3322,7 +3322,7 @@ give the evidence per fold.
 
 | Range | Owner | Evidence |
 |---|---|---|
-| game `0x3223C-0x32B20` (seven commons) | `baserunning/runner.c` | only unit between `replay_state.c` and `m_sound.c`, so it owns them whoever reads them (`star_hit_sprites.c`, the only reader of the first, is linked later); `lbl_3_common_bss_3223C` takes `0x4DC = 0xD4 + 0x408` (the other six) |
+| game `0x3223C-0x32B20` (seven commons) | `baserunning/runner.c` | only unit between `replay_state.c` and `m_sound.c`, so it owns them whoever reads them (`star_hit_sprites.c`, the only reader of the first, is linked later); `g_CameraYawWhenUpdated` takes `0x4DC = 0xD4 + 0x408` (the other six) |
 | game `pauseControl` | `match_setup/pause_menu.c` | slot = `PauseControl` size; main reader |
 | game `g_Practice` | `practice/batting_fielding_practice.c` | slot = `PracticeStruct` size; first and main reader after `pause_menu.c` |
 | game `g_Minigame` | `minigame/minigame_framework.c` | only common between `scene_effects.c` and `star_missions.c`; main reader |

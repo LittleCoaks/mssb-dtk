@@ -133,7 +133,7 @@ void chainChompSprintRelated(void) {
     int runnerIdx;
     s32 i;
 
-    if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
+    if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
         initializeSomethingDuringTransition();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT;
         g_Minigame.minigameElapsedFrames = 0;
@@ -220,9 +220,9 @@ void chainChompSprintRelated(void) {
         g_Minigame.ccs.chompStateTimer = 0;
         g_Minigame.ccs.chompYaw = 0xE00;
         ccs_resetPalaceObjects();
-        g_Ball.AtBat_Contact_BallPos.z = 0.0f;
-        g_Ball.AtBat_Contact_BallPos.y = 0.0f;
-        g_Ball.AtBat_Contact_BallPos.x = 0.0f;
+        g_Ball.ballPosition.z = 0.0f;
+        g_Ball.ballPosition.y = 0.0f;
+        g_Ball.ballPosition.x = 0.0f;
         lbl_3_bss_B791 = 0;
         lbl_3_data_265F0 = -1;
         for (i = 0; i < (int)ARRAY_SIZE(g_Minigame.coinState); i++) {
@@ -247,7 +247,7 @@ void chainChompSprintRelated(void) {
         g_Minigame.powerup.activeInd = FALSE;
         g_Minigame.playerIDWithPowerup[0] = -1;
         kinoko_initPulseTextures();
-        g_GameLogic._125++;
+        g_GameLogic.gameStatusStep++;
     } else {
         SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
     }
@@ -256,16 +256,16 @@ void chainChompSprintRelated(void) {
 // .text:0x001413E4 size:0xC8 mapped:0x80780478
 void ccs_introTransition(void) {
     ccs_running_main();
-    switch (g_GameLogic._125) {
+    switch (g_GameLogic.gameStatusStep) {
     case 0:
         minigameQueueHudEvent(2, minigameIntroFrames[0]);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
-        g_GameLogic._125 = 1;
+        g_GameLogic.gameStatusStep = 1;
         break;
     case 1:
         if (g_GameLogic.framesInGameStatus_copy > minigameIntroFrames[0] + minigameIntroFrames[1]) {
-            g_GameLogic._125 = 2;
+            g_GameLogic.gameStatusStep = 2;
         }
         break;
     case 2:

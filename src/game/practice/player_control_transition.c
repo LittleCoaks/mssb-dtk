@@ -10,12 +10,12 @@ void transitionToPlayerControl(void) {
     g_GameLogic.hudElementLoadingInd = 1;
     g_Practice.instructionNumber = -1;
     g_Practice.completionMenuActive = 0;
-    g_Practice.guidedPracticeCompletionRelated = 0;
-    g_Practice.guidedPracticeCounter = 0;
+    g_Practice.goalReachedInd = 0;
+    g_Practice.goalProgress = 0;
     g_Practice.frames_sincePracticeCompleted = 0;
     g_Practice.frames_sinceMovedToFromMenu = 0;
     g_Practice.practiceState = PRACTICE_STATE_0;
-    g_Practice.tutorialState = TUTORIAL_STATE_3;
+    g_Practice.tutorialState = TUTORIAL_STATE_PLAYER_CONTROL;
     g_Practice.framesSincePracticeMenuDefaultTransition = 0;
     g_GameLogic.teamIsCPU[0] = 0;
     g_GameLogic.pitcherAIInd[0] = 0;
@@ -29,7 +29,7 @@ void transitionToPlayerControl(void) {
     g_GameLogic.teamAIInd[1] = 0;
     g_GameLogic.autoFielding[1] = 0;
     g_GameLogic.autoRunningInd[1] = 0;
-    switch (g_Practice.practiceType_2) {
+    switch (g_Practice.selectedPracticeType) {
     case PRACTICE_TYPE_BATTING:
         g_Practice.aIEnabled = 1;
         g_GameLogic.pitcherAIInd[1] = 1;

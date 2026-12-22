@@ -40,11 +40,11 @@ extern void minigameQueueHudEvent(int a, int b);
 
 typedef struct {
     u8 _00[5];
-    u8 _05;
-    u8 _06;
+    u8 holdInd;
+    u8 holdFrames;
     u8 _07[5];
 } UnkSimulationStruct_31AC0;
-extern UnkSimulationStruct_31AC0 g_UnkSimulation_31AC0;
+extern UnkSimulationStruct_31AC0 g_SimulationControl;
 
 extern float bB_barrelConsts[6];
 
@@ -159,7 +159,7 @@ void bB_dropFallingBarrels(void) {
 void bB_LoadGame(void) {
     int i;
 
-    if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
+    if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
         initializeSomethingDuringTransition();
 
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_BARREL_BATTER;
@@ -208,7 +208,7 @@ void bB_LoadGame(void) {
         g_Minigame.turnNumberWithinRound = 0;
         g_Minigame.barrelBatter_scoreCalculatedInd = 0;
         g_Minigame.barrelBatterChargeMeter = 0;
-        g_GameLogic._125++;
+        g_GameLogic.gameStatusStep++;
     } else {
         SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
     }
@@ -239,10 +239,10 @@ void bB_nextRound(void) {
 
 // .text:0x00131EC4 size:0x138 mapped:0x80770F58
 void bB_startTurn(void) {
-    switch (g_GameLogic._125) {
+    switch (g_GameLogic.gameStatusStep) {
     case TRANSITION_CALCULATION_TYPE_0:
         g_Minigame.rosterID = ((s8 *)g_Minigame.minigameControlStruct[0].aIStrength)[g_Minigame.turnNumberWithinRound + 4];
-        g_GameLogic.pre_PostMiniGameInd = TRUE;
+        g_GameLogic.playersResetPending = TRUE;
         g_Minigame.miniGameTurnCounter = 0;
         g_Minigame.pointsTargetReachedInd = 0;
         if (g_Minigame.multiPlayerInd == 0) {
@@ -256,12 +256,12 @@ void bB_startTurn(void) {
         setBatterContactConstants();
         setInMemBatterConstants(g_Minigame.rosterID);
         highLevelSimulationFlag[2] = 0;
-        g_GameLogic._125++;
+        g_GameLogic.gameStatusStep++;
         break;
     case TRANSITION_CALCULATION_TYPE_1:
         if (loadBatterActor() != 0) {
             us80893314[1] = 1;
-            g_GameLogic._125++;
+            g_GameLogic.gameStatusStep++;
         }
         break;
     default:
@@ -288,13 +288,13 @@ void bB_prepareNextPitch(void) {
     g_Batter.framesSinceStartOfSwing = 0;
     g_Pitcher.windupCountdownUntilBallReleased = bOD_bB_frameConsts[7];
 
-    if (g_GameLogic.pre_PostMiniGameInd) {
-        g_GameLogic.minigameLastTurnSuccessInd = TRUE;
+    if (g_GameLogic.playersResetPending) {
+        g_GameLogic.playersJustReset = TRUE;
         g_GameLogic.hudElementLoadingInd = TRUE;
     } else {
-        g_GameLogic.minigameLastTurnSuccessInd = FALSE;
+        g_GameLogic.playersJustReset = FALSE;
     }
-    g_GameLogic.pre_PostMiniGameInd = FALSE;
+    g_GameLogic.playersResetPending = FALSE;
 
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
@@ -302,27 +302,27 @@ void bB_prepareNextPitch(void) {
 
 // .text:0x00131540 size:0x748 mapped:0x807705D4
 void barrelBatterTransitionToMainFunction(void) {
-    switch (g_GameLogic._125) {
+    switch (g_GameLogic.gameStatusStep) {
     case TRANSITION_CALCULATION_TYPE_0:
         bB_startDropAll();
         g_Minigame.turnNumberWithinRound++;
         g_GameLogic.framesInGameStatus_copy = 0;
-        g_GameLogic._125++;
+        g_GameLogic.gameStatusStep++;
         break;
     case TRANSITION_CALCULATION_TYPE_1:
         if (g_Minigame.winLossResult == 1) {
             if (g_GameLogic.framesInGameStatus_copy >= bOD_bB_frameConsts[3]) {
-                g_GameLogic._125++;
+                g_GameLogic.gameStatusStep++;
             }
         } else {
             if (g_GameLogic.framesInGameStatus_copy >= bOD_bB_frameConsts[2]) {
-                g_GameLogic._125++;
+                g_GameLogic.gameStatusStep++;
             }
         }
         break;
     case TRANSITION_CALCULATION_TYPE_2:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        g_GameLogic._125++;
+        g_GameLogic.gameStatusStep++;
         break;
     case TRANSITION_CALCULATION_TYPE_3:
         if (lbl_8037169C[0x13] != 0) {
@@ -366,24 +366,24 @@ void bB_nextRoundOrPostgame(void) {
 
 // .text:0x0013119C size:0xF0 mapped:0x80770230
 void fn_3_13119C(void) {
-    switch (g_GameLogic._125) {
+    switch (g_GameLogic.gameStatusStep) {
     case TRANSITION_CALCULATION_TYPE_0:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_1;
+        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
         break;
     case TRANSITION_CALCULATION_TYPE_1:
         if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2] ||
             (g_GameLogic.framesInGameStatus >= minigameTuningConstants[1] &&
              checkForButtonPressToSkip(1, INPUT_BUTTON_START | INPUT_BUTTON_A))) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_2;
+            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
         }
         break;
     case TRANSITION_CALCULATION_TYPE_2:
         if (lbl_8037169C[0x13] != 0) {
             camScript_stop();
             camScript_releaseFov();
-            g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_3;
+            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
         }
         break;
     case TRANSITION_CALCULATION_TYPE_3:
@@ -404,8 +404,8 @@ void bB_resetPlayStructs(void) {
     pauseAnimations();
     pauseStateOnStadiums();
     g_FieldingLogic.playOverCounter = 0;
-    g_UnkSimulation_31AC0._05 = 0;
-    g_UnkSimulation_31AC0._06 = 4;
+    g_SimulationControl.holdInd = 0;
+    g_SimulationControl.holdFrames = 4;
 }
 
 // .text:0x00130C6C size:0x4A8 mapped:0x8076FD00
@@ -464,9 +464,9 @@ void barrelBatterUpdateTurnOver(void) {
 // .text:0x00130A80 size:0x4C mapped:0x8076FB14
 void bB_endTurnTransition(void) {
     g_Minigame.bB_bombBarrelID_bOD_hrPitch = -1;
-    g_GameLogic.pre_PostMiniGameInd = TRUE;
-    g_GameLogic.minigameLastTurnSuccessInd = TRUE;
-    g_GameLogic.hudLoadingRelated = TRUE;
+    g_GameLogic.playersResetPending = TRUE;
+    g_GameLogic.playersJustReset = TRUE;
+    g_GameLogic.hudHiddenBetweenPlays = TRUE;
     SetGameStatus(GAME_STATUS_TRANSITION);
 }
 
@@ -637,20 +637,20 @@ void bB_checkIfBarrelHitAndCalculateScore(void) {
 
     counter = g_Ball.framesSinceHit;
     if (counter <= 0 || g_Minigame.barrelBatter_scoreCalculatedInd ||
-        g_Ball.AtBat_Contact_BallPos.z < barrelBaseCoordinates[0].z - bB_barrelConsts[2] ||
+        g_Ball.ballPosition.z < barrelBaseCoordinates[0].z - bB_barrelConsts[2] ||
         g_Batter.contactType < HIT_CONTACT_TYPE_RIGHT_NICE || g_Batter.contactType > HIT_CONTACT_TYPE_LEFT_NICE) {
         return;
     }
 
     for (barrelRow = 0; barrelRow < 3; barrelRow++) {
-        if (g_Ball.AtBat_Contact_BallPos.y < barrelBaseCoordinates[barrelRow].y + bB_barrelConsts[3]) {
+        if (g_Ball.ballPosition.y < barrelBaseCoordinates[barrelRow].y + bB_barrelConsts[3]) {
             break;
         }
     }
 
-    if (barrelRow < 3 && !(g_Ball.AtBat_Contact_BallPos.x < barrelBaseCoordinates[0].x - bB_barrelConsts[2])) {
+    if (barrelRow < 3 && !(g_Ball.ballPosition.x < barrelBaseCoordinates[0].x - bB_barrelConsts[2])) {
         for (barrelColumn = 0; barrelColumn < 15; barrelColumn += 3) {
-            if (g_Ball.AtBat_Contact_BallPos.x < barrelBaseCoordinates[barrelColumn].x + bB_barrelConsts[2]) {
+            if (g_Ball.ballPosition.x < barrelBaseCoordinates[barrelColumn].x + bB_barrelConsts[2]) {
                 break;
             }
         }

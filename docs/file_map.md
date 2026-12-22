@@ -74,7 +74,7 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 | `pitcher.c` | `rep_1200` | 42 (23) | 25,812 | Windup, release, curve, physics constants, pickoffs, count/at-bat reset. | high |
 | `pitcher_ai.c` | `rep_940` | 10 (10) | 3,740 | Pitch selection, curve direction, mound movement, and the AI pickoff roll and execution (`pitcherAIDecidePickoff`, `aIPickoff`). | high |
 | `pitcher_fire_effect.c` | `rep_2390` | 4 (1) | 908 | Hand-on-fire effect (`animatePitchersHandOnFire`) and the Mario/Luigi star-swing fire trail (`fn_3_CB538`). `.bss 0x9FD8-0xA018` begins one word before the texture array at `0x9FDC`. | med |
-| `pitcher_stamina.c` | `auto_00_0001D86C` | 5 (4) | 1,612 | Reliever swap on low stamina (`staminaRelated`), lineup copy, `trackLastPitchInfo`, AI urgency tracker. | med |
+| `pitcher_stamina.c` | `auto_00_0001D86C` | 5 (4) | 1,612 | Reliever swap on low stamina (`pitcherRelief_pickReliever`), lineup copy, `trackLastPitchInfo`, AI urgency tracker. | med |
 
 ## baserunning/ — 2 files, 86 fns (55 named)
 
@@ -945,7 +945,7 @@ Of the 64 addresses Ghidra has that the decomp lacks, 40 are labels *inside*
 functions the decomp already has (`__DBVECTOR`, `__OSEVSetNumber` and `__OSEVEnd`
 inside `OSExceptionVector`, and so on) and the other 24 are all `FUN_*`
 placeholders. Exactly **two** real name upgrades exist — `fn_800111FC` →
-`animationRelated` and `fn_8001DB74` → `animRelated`. On the data side Ghidra has
+`stanceCode` and `fn_8001DB74` → `animRelated`. On the data side Ghidra has
 786 hand-named DOL variables to the decomp's 605, and 377 of the 563-symbol
 difference are field-level labels inside objects the decomp already has, which
 belong in struct definitions rather than in `symbols.txt`.

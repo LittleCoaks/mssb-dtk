@@ -204,7 +204,7 @@ typedef struct _InMemRunnerType {
     /*0x149*/ u8 mashPressedThisFrame; // new A/B/X/Y press this frame; cleared every frame
     /*0x14A*/ u8 mashHoldFramesLeft;   // counts down from mashHoldFrames after a press
     /*0x14B*/ u8 mashHoldFrames;       // runnerTimingConsts.mashHoldFrames (6)
-    /*0x14C*/ u8 someCollisionCheck;             // maybe
+    /*0x14C*/ u8 runnerTerrainUnderfoot;             // maybe
     /*0x14D*/ E(u8, STEAL_FORCED_BASE) steal_forcedBaseToGoToOnWalk;
     /*0x14E*/ E(u8, STEALING_STATUS) stealingStatus;
     /*0x14F*/ u8 framesSinceStealInput;
@@ -225,7 +225,7 @@ typedef struct {
     /*0x10*/ u8 nOffensivePlayersOnField;
     /*0x11*/ u8 _11;
     /*0x12*/ u8 nOffensivePlayersAtStartOfPlay;
-    /*0x13*/ u8 _13;
+    /*0x13*/ u8 predictedHomeRunInd;
     /*0x14*/ u8 liveBallInputDelayFrames; // runner input is ignored for this many live-ball frames: 20, or 10 for high outfield flies
     /*0x15*/ u8 runnersInScoringPosition;
     artificial_padding(0x15, 0x1F, u8);

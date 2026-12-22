@@ -11,7 +11,7 @@
 Vec upVec = {0.f, 1.f, 0.f};
 Vec Zneg = {0.f, 0.f, 0.f};
 Vec UpVec = {0.f, 1.f, 0.f};
-Vec lbl_3_data_21C = {0.f, 0.f, 0.f};
+Vec hitPointInRaySpace = {0.f, 0.f, 0.f};
 
 #define SAME_SIDE(a, b, c, d) \
     ((((*(u32*)&(a)) & (*(u32*)&(b))) | ((*(u32*)&(c)) & (*(u32*)&(d)))) & 0x80000000)
@@ -234,8 +234,8 @@ BALL_COLLISION_TYPE checkStatiumHazardCollisions(VecSrcDst* inVec, CollisionStru
     if (collisionData.collisionType != BALL_COLLISION_TYPE_NONE) {
         PSMTXCopy(lookAt, collisionData.mtx1);
         PSMTXInverse(collisionData.mtx1, inverse);
-        lbl_3_data_21C.z = -collisionData.collisionDistance;
-        MTXMultVec(inverse, &lbl_3_data_21C, &outCollision->position);
+        hitPointInRaySpace.z = -collisionData.collisionDistance;
+        MTXMultVec(inverse, &hitPointInRaySpace, &outCollision->position);
         PSMTXTranspose(collisionData.mtx1, inverse);
         MTXMultVec(inverse, &collisionData.normal, &outCollision->normal);
         VECNormalize(&outCollision->normal, &outCollision->normal);
@@ -255,7 +255,7 @@ BALL_COLLISION_TYPE checkCollision(VecSrcDst* inVec, CollisionStruct* outCollisi
             if (useBallCoords && (g_d_GameSettings.StadiumID == STADIUM_ID_WARIO_PALACE ||
                                   g_d_GameSettings.StadiumID == STADIUM_ID_YOHSI_PARK ||
                                   g_d_GameSettings.StadiumID == STADIUM_ID_DK_JUNGLE)) {
-                memcpy(&p.dst, &g_Ball.AtBat_Contact_BallPos, sizeof(p.dst));
+                memcpy(&p.dst, &g_Ball.ballPosition, sizeof(p.dst));
                 memcpy(&p.src, &g_Ball.pastCoordinates[4], sizeof(p.src));
                 p.src.y *= -1.f;
                 p.dst.y *= -1.f;

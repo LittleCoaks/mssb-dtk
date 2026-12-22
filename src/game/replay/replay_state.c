@@ -39,7 +39,7 @@ typedef struct ReplayAnimObject {
 void initializeReplayVariables(void) {
     g_Stats.replayInd = 0;
     g_Stats.atBatPitchThrown = 0;
-    g_Stats._0038[0] = 0;
+    g_Stats.snapshotState = 0;
 }
 
 // .text:0x0007D458 size:0x328 mapped:0x806BC4EC
@@ -51,7 +51,7 @@ void replay_update(void) {
         if (stats->playFrameCounter == 9) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
         }
-        if (stats->playFrameCounter + 1 >= stats->_0028 && stats->_003A != 0) {
+        if (stats->playFrameCounter + 1 >= stats->recordedFrames && stats->_003A != 0) {
             stats->_003A = 2;
             stats->replayPending = 0xFF;
             replay_start(0);
@@ -65,14 +65,14 @@ void replay_update(void) {
                 replaceGameStructs_postReplay(1);
             }
         } else if (stats->replayPending == 5) {
-            stats->playFrameCounter = stats->_0028 - 7;
+            stats->playFrameCounter = stats->recordedFrames - 7;
             stats->replayPending = 0;
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         } else {
             BOOL skip;
             if (g_Stats.playFrameCounter < 0x5A) {
                 skip = FALSE;
-            } else if (g_Stats.playFrameCounter > g_Stats._0028 - 0x3C) {
+            } else if (g_Stats.playFrameCounter > g_Stats.recordedFrames - 0x3C) {
                 skip = FALSE;
             } else if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START) != 0) {
                 skip = TRUE;
@@ -100,9 +100,9 @@ void replay_update(void) {
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         stats->replayPending = 3;
         camera_requestReplay();
-    } else if (stats->_0038[0] == 1) {
+    } else if (stats->snapshotState == 1) {
         initializeReplayState();
-        stats->_0038[0] = 2;
+        stats->snapshotState = 2;
     }
     if (g_pCamera->scripts[0].replayQueuedInd != 0) {
         camera_setReplayQueued(0);
@@ -119,7 +119,7 @@ void recordReplayInputs(void) {
     int i;
 
     if (g_Stats.playFrameCounter >= REPLAY_MAX_FRAMES) {
-        g_Stats._0028 = REPLAY_MAX_FRAMES - 1;
+        g_Stats.recordedFrames = REPLAY_MAX_FRAMES - 1;
         return;
     }
     frame = &g_ReplayLogic[g_Stats.playFrameCounter];
@@ -139,7 +139,7 @@ void recordReplayInputs_init(void) {
     int i;
 
     if (g_Stats.playFrameCounter >= REPLAY_MAX_FRAMES) {
-        g_Stats._0028 = REPLAY_MAX_FRAMES - 1;
+        g_Stats.recordedFrames = REPLAY_MAX_FRAMES - 1;
         return;
     }
     frame = &g_ReplayLogic[g_Stats.playFrameCounter];
@@ -183,8 +183,8 @@ void initializeReplayState(void) {
     g_Stats._003E = 1;
     g_Stats._003A = 0;
     g_Stats.prevAtBatResult = 0;
-    g_Stats.replayPort[0] = g_GameLogic.teams[0];
-    g_Stats.replayPort[1] = g_GameLogic.teams[1];
+    g_Stats.replayPort[0] = g_GameLogic.teamPort[0];
+    g_Stats.replayPort[1] = g_GameLogic.teamPort[1];
     recordReplayInputs_init();
     copyAnimationStructures();
     if (BATTER_ANIM_OBJ != NULL) {
@@ -200,14 +200,14 @@ void lastPlayStats(void) {
         return;
     }
     g_Stats.atBatPitchThrown = 0;
-    g_Stats._0028 = g_Stats.playFrameCounter;
-    g_Stats.homeTeamScore = g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total;
-    g_Stats._002C = g_Scores._A0;
-    g_Stats._002E = g_Scores._C2;
-    g_Stats.awayTeamScore = g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total;
+    g_Stats.recordedFrames = g_Stats.playFrameCounter;
+    g_Stats.battingTeamScore = g_Scores.scores[g_GameLogic.battingTeamIsHome].total;
+    g_Stats.battingTeamScoreAtStartOfPlay = g_Scores.battingTeamScoreAtStartOfPlay;
+    g_Stats.runsScoredThisPlay = g_Scores.runsScoredThisPlay;
+    g_Stats.fieldingTeamScore = g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total;
     if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
-        g_Stats._002E = g_RunningLogic.nOffensivePlayersAtStartOfPlay;
-        g_Stats.homeTeamScore = g_Scores._A0 + g_RunningLogic.nOffensivePlayersAtStartOfPlay;
+        g_Stats.runsScoredThisPlay = g_RunningLogic.nOffensivePlayersAtStartOfPlay;
+        g_Stats.battingTeamScore = g_Scores.battingTeamScoreAtStartOfPlay + g_RunningLogic.nOffensivePlayersAtStartOfPlay;
     }
     g_Stats.hitVerticalAngle = g_Ball.Hit_VerticalAngle;
     g_Stats.hitHorizontalAngle = g_Ball.Hit_HorizontalAngle;

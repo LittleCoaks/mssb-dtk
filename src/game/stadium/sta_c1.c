@@ -307,9 +307,9 @@ static const Vec castleFlamePositions[6] = {
 // Queues the hit marker in `slot` at the ball's contact position.
 static inline void castleHitMarker_queue(int slot) {
     castleHitMarkerStates[slot] = HIT_MARKER_QUEUED;
-    castleHitMarkerPositions[slot].x = g_Ball.AtBat_Contact_BallPos.x;
-    castleHitMarkerPositions[slot].y = -g_Ball.AtBat_Contact_BallPos.y;
-    castleHitMarkerPositions[slot].z = g_Ball.AtBat_Contact_BallPos.z;
+    castleHitMarkerPositions[slot].x = g_Ball.ballPosition.x;
+    castleHitMarkerPositions[slot].y = -g_Ball.ballPosition.y;
+    castleHitMarkerPositions[slot].z = g_Ball.ballPosition.z;
 }
 
 static inline BOOL castleHitMarker_isFinished(MenuScene* scene, s32 i) {
@@ -706,15 +706,15 @@ void thwomp_slamControl(CastleObj* thwomp) {
             thwomp->thwomp.checkForSlam = FALSE;
         } else {
             f32 crossX = g_Ball.physicsSubstruct.velocity.x / g_Ball.physicsSubstruct.velocity.z *
-                             (thwomp->pos.z - g_Ball.AtBat_Contact_BallPos.z) +
-                         g_Ball.AtBat_Contact_BallPos.x;
+                             (thwomp->pos.z - g_Ball.ballPosition.z) +
+                         g_Ball.ballPosition.x;
 
             if (crossX < thwomp->pos.x - 25.0f || crossX > 25.0f + thwomp->pos.x) {
                 thwomp->thwomp.checkForSlam = FALSE;
-            } else if ((f32)sqrt(pow(thwomp->pos.z - g_Ball.AtBat_Contact_BallPos.z, 2.0) +
-                                 (pow(thwomp->pos.x - g_Ball.AtBat_Contact_BallPos.x, 2.0) +
-                                  pow(thwomp->pos.y + g_Ball.AtBat_Contact_BallPos.y, 2.0))) < 23.0f &&
-                       g_Ball.AtBat_Contact_BallPos.y < 3.0f - thwomp->pos.y) {
+            } else if ((f32)sqrt(pow(thwomp->pos.z - g_Ball.ballPosition.z, 2.0) +
+                                 (pow(thwomp->pos.x - g_Ball.ballPosition.x, 2.0) +
+                                  pow(thwomp->pos.y + g_Ball.ballPosition.y, 2.0))) < 23.0f &&
+                       g_Ball.ballPosition.y < 3.0f - thwomp->pos.y) {
                 thwomp->thwomp.state = THWOMP_WINDUP;
             }
         }
@@ -1041,7 +1041,7 @@ E(u8, BOOL) castleFireball_checkBallHit(StadiumObject* obj) {
         return FALSE;
     }
     target.y *= -1.0f;
-    PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, &target, &diff);
+    PSVECSubtract((Vec*)&g_Ball.ballPosition, &target, &diff);
     if (PSVECMag(&diff) <= CASTLE_FIREBALL_HIT_RADIUS) {
         playStadiumHazardSound(2);
         return TRUE;
@@ -1093,7 +1093,7 @@ E(u8, BOOL) castleFireball_checkFielderHit(CastleObj* fire) {
         getAnimationCollisionOffset(i, 4, &off);
         PSVECSubtract(&off, &fire->pos, &diff);
         if (PSVECMag(&diff) <= CASTLE_FIREBALL_HIT_RADIUS) {
-            maybeCastleFireballBurn(i, 1);
+            fielder_setOnFire(i, 1);
             return TRUE;
         }
     }

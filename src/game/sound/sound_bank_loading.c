@@ -39,12 +39,12 @@ int soundBank_pushCharacterGroup(void) {
     s32 slot;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        charId = sound_crowd_EffectsStruct._2D;
+        charId = sound_crowd_EffectsStruct.characterBankCharID;
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES ||
                g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        charId = g_Minigame.playerSlots.charID[(u32)sound_crowd_EffectsStruct._2C >> 1];
+        charId = g_Minigame.playerSlots.charID[(u32)sound_crowd_EffectsStruct.characterBankLoadStep >> 1];
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {
-        charId = sound_crowd_EffectsStruct._2D;
+        charId = sound_crowd_EffectsStruct.characterBankCharID;
     } else {
         slot = audioFileDescriptors._399[1];
         charId = inMemRoster[slot / 9][slot % 9].stats.CharID;
@@ -59,22 +59,22 @@ int soundBank_pushCharacterGroup(void) {
 // .text:0x00090DD8 size:0x170
 BOOL soundBank_loadMinigamePlayersStep(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
-    s32 player = sound_crowd_EffectsStruct._2C >> 1;
+    s32 player = sound_crowd_EffectsStruct.characterBankLoadStep >> 1;
     s32 target;
     s32 i;
 
-    if (sound_crowd_EffectsStruct._2C == 0 || sound_crowd_EffectsStruct._2C == 2 ||
-        sound_crowd_EffectsStruct._2C == 4 || sound_crowd_EffectsStruct._2C == 6) {
+    if (sound_crowd_EffectsStruct.characterBankLoadStep == 0 || sound_crowd_EffectsStruct.characterBankLoadStep == 2 ||
+        sound_crowd_EffectsStruct.characterBankLoadStep == 4 || sound_crowd_EffectsStruct.characterBankLoadStep == 6) {
         if (g_Minigame.playerSlots.characterIndex[player] < 0) {
-            sound_crowd_EffectsStruct._2C += 2;
+            sound_crowd_EffectsStruct.characterBankLoadStep += 2;
             return FALSE;
         }
         target = characterStaticIndexes[g_Minigame.playerSlots.charID[player]].trackerIdx;
         if (player != 0) {
             for (i = 0; i < player; i++) {
                 if (target == characterStaticIndexes[g_Minigame.playerSlots.charID[i]].trackerIdx) {
-                    sound_crowd_EffectsStruct._2C += 2;
-                    if (sound_crowd_EffectsStruct._2C >= 8) {
+                    sound_crowd_EffectsStruct.characterBankLoadStep += 2;
+                    if (sound_crowd_EffectsStruct.characterBankLoadStep >= 8) {
                         g_Minigame._19AB = TRUE;
                         return TRUE;
                     }
@@ -84,9 +84,9 @@ BOOL soundBank_loadMinigamePlayersStep(void) {
         }
         target = findCharacterID(target);
         startAudioFileLoaderTask((u8)(target + 5), soundBank_pushCharacterGroup);
-        sound_crowd_EffectsStruct._2C++;
+        sound_crowd_EffectsStruct.characterBankLoadStep++;
     } else if (cur->state != 0) {
-        if (++sound_crowd_EffectsStruct._2C >= 8) {
+        if (++sound_crowd_EffectsStruct.characterBankLoadStep >= 8) {
             g_Minigame._19AB = TRUE;
             return TRUE;
         }
@@ -137,14 +137,14 @@ BOOL soundBank_loadCharacterStep(int arg) {
     DrawingSceneStruct *cur = currentDrawingItem;
     s32 id;
 
-    if (sound_crowd_EffectsStruct._2C == 0) {
-        sound_crowd_EffectsStruct._2D = arg;
+    if (sound_crowd_EffectsStruct.characterBankLoadStep == 0) {
+        sound_crowd_EffectsStruct.characterBankCharID = arg;
         id = findCharacterID(arg);
         cur->state = 0;
         startAudioFileLoaderTask((u8)(id + 5), soundBank_pushCharacterGroup);
-        sound_crowd_EffectsStruct._2C++;
+        sound_crowd_EffectsStruct.characterBankLoadStep++;
     } else if (cur->state != 0) {
-        sound_crowd_EffectsStruct._2C++;
+        sound_crowd_EffectsStruct.characterBankLoadStep++;
         return TRUE;
     }
     return FALSE;
@@ -155,24 +155,24 @@ BOOL soundBank_loadTwoCharactersStep(int first, int second) {
     DrawingSceneStruct *cur = currentDrawingItem;
     s32 id;
 
-    if (sound_crowd_EffectsStruct._2C == 0) {
-        sound_crowd_EffectsStruct._2C = 1;
+    if (sound_crowd_EffectsStruct.characterBankLoadStep == 0) {
+        sound_crowd_EffectsStruct.characterBankLoadStep = 1;
     }
-    if (sound_crowd_EffectsStruct._2C == 1 || sound_crowd_EffectsStruct._2C == 3) {
-        if (sound_crowd_EffectsStruct._2C == 1) {
-            sound_crowd_EffectsStruct._2D = first;
+    if (sound_crowd_EffectsStruct.characterBankLoadStep == 1 || sound_crowd_EffectsStruct.characterBankLoadStep == 3) {
+        if (sound_crowd_EffectsStruct.characterBankLoadStep == 1) {
+            sound_crowd_EffectsStruct.characterBankCharID = first;
         } else {
             if (second < 0) {
                 return TRUE;
             }
-            sound_crowd_EffectsStruct._2D = second;
+            sound_crowd_EffectsStruct.characterBankCharID = second;
         }
-        id = findCharacterID(sound_crowd_EffectsStruct._2D);
+        id = findCharacterID(sound_crowd_EffectsStruct.characterBankCharID);
         cur->state = 0;
         startAudioFileLoaderTask((u8)(id + 5), soundBank_pushCharacterGroup);
-        sound_crowd_EffectsStruct._2C++;
+        sound_crowd_EffectsStruct.characterBankLoadStep++;
     } else if (cur->state != 0) {
-        if (++sound_crowd_EffectsStruct._2C == 5) {
+        if (++sound_crowd_EffectsStruct.characterBankLoadStep == 5) {
             return TRUE;
         }
     }
@@ -198,10 +198,10 @@ void soundBank_unloadCharacter(int charID) {
 BOOL soundBank_loadStadiumStep(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
 
-    if (sound_crowd_EffectsStruct._2C == 0) {
+    if (sound_crowd_EffectsStruct.characterBankLoadStep == 0) {
         startAudioFileLoaderTask((u8)(g_d_GameSettings.StadiumID + 0x27), soundBank_pushStadiumGroup);
         cur->state = 0;
-        sound_crowd_EffectsStruct._2C++;
+        sound_crowd_EffectsStruct.characterBankLoadStep++;
     } else if (cur->state != 0) {
         return TRUE;
     }
@@ -227,10 +227,10 @@ void soundBank_unloadStadium(void) {
 BOOL fn_3_90928(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
 
-    if (sound_crowd_EffectsStruct._2C == 0) {
+    if (sound_crowd_EffectsStruct.characterBankLoadStep == 0) {
         startAudioFileLoaderTask(0x25, (int (*)(void))fn_8006285C);
         cur->state = 0;
-        sound_crowd_EffectsStruct._2C++;
+        sound_crowd_EffectsStruct.characterBankLoadStep++;
     } else if (cur->state != 0) {
         return TRUE;
     }
@@ -248,10 +248,10 @@ void fn_3_908E8(void) {
 BOOL soundBank_loadMinigameStep(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
 
-    if (sound_crowd_EffectsStruct._2C == 0) {
+    if (sound_crowd_EffectsStruct.characterBankLoadStep == 0) {
         startAudioFileLoaderTask(1, soundBank_pushMinigameGroups);
         cur->state = 0;
-        sound_crowd_EffectsStruct._2C++;
+        sound_crowd_EffectsStruct.characterBankLoadStep++;
     } else if (cur->state != 0) {
         return TRUE;
     }

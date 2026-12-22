@@ -936,9 +936,9 @@ void dkCannonUpdateFiring(DKJungleCannon* cannon) {
     int launchers;
 
     if (!g_Ball.deadBallReason) {
-        target.x = g_Ball.AtBat_Contact_BallPos.x - cannon->pos.x;
+        target.x = g_Ball.ballPosition.x - cannon->pos.x;
         target.y = 0.0f;
-        target.z = g_Ball.AtBat_Contact_BallPos.z - cannon->pos.z;
+        target.z = g_Ball.ballPosition.z - cannon->pos.z;
         PSVECNormalize(&target, &target);
         dot = PSVECDotProduct(&target, &forward);
         if (dot > 1.0f) {
@@ -995,9 +995,9 @@ void dkCannonUpdateFiring(DKJungleCannon* cannon) {
         }
         break;
     case DK_CANNON_FIRE_ON_PASS:
-        target.x = g_Ball.AtBat_Contact_BallPos.x;
+        target.x = g_Ball.ballPosition.x;
         target.y = 0.0f;
-        target.z = g_Ball.AtBat_Contact_BallPos.z;
+        target.z = g_Ball.ballPosition.z;
         if (g_Ball.AtBat_ContactResult >= BALL_RESULT_TYPE_FIELDED) {
             cannon->mode = DK_CANNON_IDLE;
             break;

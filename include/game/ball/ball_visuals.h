@@ -22,19 +22,19 @@ void ballTrail_initTextures(TextureHeader* textures);
 void ballTrail_startFade(u16 frames);
 void setupBallTrailEffect(int type, u16 duration);
 void ballTrail_update(void);
-void ballAnimationSubFun4(void);
+void ballTrail_recordAndQueueDraw(void);
 void displayBallTrail(void);
 void ballSpinSetting(void);
-void clearAnimationRelatedPointers(void);
-void fn_3_6916C(void);
-void ballAnimationSubFun3(void);
-void ballAnimationSubFun2(void);
-void ballAnimationSubFun1(BOOL visible);
+void hideBallModels(void);
+void ballVisuals_resetStarTypeAndTrail(void);
+void battingGuide_update(void);
+void ballVisuals_updateLandingMarker(void);
+void ballShadow_update(BOOL visible);
 void ballAnimations(void);
 void spawnContactWordSprite(void);
 void AnimBlr(void);
 void fn_3_6A254(void);
 void fn_3_6A258(void);
-void resetAnimationRelatedPointers(void);
+void hideBallModels17To20(void);
 
 #endif // !__GAME_BALL_BALL_VISUALS_H_

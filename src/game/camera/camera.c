@@ -91,7 +91,7 @@ static struct {
     u8 unk_4[0x50];
 } cameraShake;
 static u32 lbl_3_bss_40; // never used
-extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
+extern SimulationControl g_SimulationControl;
 
 // Common .bss owned by this TU (0xDE94-0x1323C), defined last-to-first since
 // MWCC emits common symbols in reverse order. mwld inflates the first one
@@ -636,18 +636,18 @@ void matchCamera_setPastAndCurrentTarget(void) {
     int i;
     if (g_Ball.deadBallReason != DEAD_BALL_REASON_NONE && g_pCamera->ballPosFrozenInd == 0) {
         g_pCamera->ballPosFrozenInd = 1;
-        VEC_COPY(&g_pCamera->frozenBallPos, &g_Ball.AtBat_Contact_BallPos);
+        VEC_COPY(&g_pCamera->frozenBallPos, &g_Ball.ballPosition);
     }
     
     if (g_BallsStrikesOuts.outs >= 3) {
-        if (g_GameLogic.bOD_framesInLiveBallScene <= 10) {
-            VEC_COPY(&g_pCamera->frozenBallPos, &g_Ball.AtBat_Contact_BallPos);
+        if (g_GameLogic.framesInLiveBallScene <= 10) {
+            VEC_COPY(&g_pCamera->frozenBallPos, &g_Ball.ballPosition);
         } else {
             VEC_COPY(&g_pCamera->frozenBallPos, &g_pCamera->ballPosHistory[0]);
         }
     }
 
-    if ((g_pCamera->ballPosFrozenInd != 0 || g_BallsStrikesOuts.outs >= 3) && g_GameLogic.bOD_framesInLiveBallScene >= 10) {
+    if ((g_pCamera->ballPosFrozenInd != 0 || g_BallsStrikesOuts.outs >= 3) && g_GameLogic.framesInLiveBallScene >= 10) {
         for (i = 9; i > 0; i--) {
             VEC_COPY(&g_pCamera->ballPosHistory[i], &g_pCamera->ballPosHistory[i - 1]);
         }
@@ -675,7 +675,7 @@ void matchCamera_setPastAndCurrentTarget(void) {
         for (i = 9; i > 0; i--) {
             VEC_COPY(&g_pCamera->ballPosHistory[i], &g_Ball.pastCoordinates[i - 1]);
         }
-        VEC_COPY(&g_pCamera->ballPosHistory[0], &g_Ball.AtBat_Contact_BallPos);
+        VEC_COPY(&g_pCamera->ballPosHistory[0], &g_Ball.ballPosition);
     }
 }
 
@@ -695,7 +695,7 @@ void camera_match_setMovement(void) {
     VEC_SCALE(&average, &average, (1.f / 10));
     VEC_SUB(&ballMove, &g_pCamera->ballPosHistory[0], &g_pCamera->ballPosHistory[1]);
     speed = VEC_LENGTH_XZ(&ballMove);
-    if ((g_Ball.ballState == BALL_STATE_HIT && speed > 0.f) || (g_GameLogic.bOD_framesInLiveBallScene <= 0 && speed > 0.f)) {
+    if ((g_Ball.ballState == BALL_STATE_HIT && speed > 0.f) || (g_GameLogic.framesInLiveBallScene <= 0 && speed > 0.f)) {
         ballMove.x /= speed;
         ballMove.z /= speed;
         speed *= 10.f;
@@ -799,7 +799,7 @@ void camera_match_updateDistScale(void) {
             scale > liveCamDistParams.maxThrownScale) {
             scale = liveCamDistParams.maxThrownScale;
         }
-        height = g_Ball.AtBat_Contact_BallPos.y - liveCamDistParams.minHeight;
+        height = g_Ball.ballPosition.y - liveCamDistParams.minHeight;
         if (height < 0.0f) {
             height = 0.0f;
         }
@@ -1291,13 +1291,13 @@ void camera_replay_pickShot(void) {
         }
     } else {
         if (cam->replayShotFrames >= 30 && (g_PadInput[0].trg & PAD_BUTTON_A || g_PadInput[1].trg & PAD_BUTTON_A)) {
-            x = g_Ball.AtBat_Contact_BallPos.x;
-            z = g_Ball.AtBat_Contact_BallPos.z;
+            x = g_Ball.ballPosition.x;
+            z = g_Ball.ballPosition.z;
             dist = g_Ball.ballDistanceFromHome;
             goto pick;
         } else if (cam->replayShotFrames >= 300) {
-            z = g_Ball.AtBat_Contact_BallPos.z;
-            x = g_Ball.AtBat_Contact_BallPos.x;
+            z = g_Ball.ballPosition.z;
+            x = g_Ball.ballPosition.x;
             dist = g_Ball.ballDistanceFromHome;
             if (z < -5.0f) {
                 if (x < 0.f) {
@@ -1365,14 +1365,14 @@ void camera_replay_pickShot(void) {
 #define CAM_RESULTS_VIEW(aim) \
     do { \
         if (g_d_GameSettings.minigamesEnabled == FALSE) { \
-            if (g_GameLogic._125 == 3) { \
+            if (g_GameLogic.gameStatusStep == 3) { \
                 camera_switchScene(CAM_SCENE_GAME_RESULTS); \
             } \
             camScript_update(); \
         } else { \
             CamFixedView* view = &minigameResultsViews[g_Minigame.GameMode_MiniGame]; \
             if (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_Minigame.soloPlayerSlot >= 0) { \
-                if (g_GameLogic._125 == 1 && g_GameLogic.framesInGameStatus_copy == 0) { \
+                if (g_GameLogic.gameStatusStep == 1 && g_GameLogic.framesInGameStatus_copy == 0) { \
                     camera_switchScene(CAM_SCENE_SOLO_MINIGAME_RESULTS); \
                 } \
                 camScript_update(); \
@@ -1404,8 +1404,8 @@ static inline void camSelectMinigameHomePlateView(void) {
 
 static inline void resetCameraScene(void) {
     g_GameLogic.sceneID = SCENE_ID_0;
-    g_GameLogic.someCounter = -1;
-    g_GameLogic.bOD_framesInLiveBallScene = -1;
+    g_GameLogic.framesInAtBatScene = -1;
+    g_GameLogic.framesInLiveBallScene = -1;
     g_pCamera->atBatCamFrames = 0;
 }
 
@@ -1482,7 +1482,7 @@ void gameplay_Camera(void) {
                     g_GameLogic.sceneID = SCENE_ID_REPLAY_AT_BAT;
                 }
                 if (frames == switchFrame - 4) {
-                    g_UnkSimulation_31AC0._05 = 1;
+                    g_SimulationControl.holdInd = 1;
                 }
             } else {
                 g_GameLogic.sceneID = SCENE_ID_LIVE_BALL;
@@ -1502,12 +1502,12 @@ void gameplay_Camera(void) {
     } else if (g_GameLogic.sceneID == SCENE_ID_AT_BAT || g_GameLogic.sceneID == SCENE_ID_REPLAY_AT_BAT) {
         camSelectAtBatView();
         CAM_AIM_FROM_VIEW_ANGLES();
-        if (g_GameLogic.someCounter < S16_MAX - 1) {
-            g_GameLogic.someCounter++;
+        if (g_GameLogic.framesInAtBatScene < S16_MAX - 1) {
+            g_GameLogic.framesInAtBatScene++;
         } else {
-            g_GameLogic.someCounter = S16_MAX;
+            g_GameLogic.framesInAtBatScene = S16_MAX;
         }
-        g_GameLogic.bOD_framesInLiveBallScene = -1;
+        g_GameLogic.framesInLiveBallScene = -1;
         g_pCamera->actionZoomActive = 0;
         if (g_pCamera->atBatCamFrames < S16_MAX - 1) {
             g_pCamera->atBatCamFrames++;
@@ -1521,12 +1521,12 @@ void gameplay_Camera(void) {
         } else {
             camera_matchLiveBall_regular_replay();
         }
-        if (g_GameLogic.bOD_framesInLiveBallScene < S16_MAX - 1) {
-            g_GameLogic.bOD_framesInLiveBallScene++;
+        if (g_GameLogic.framesInLiveBallScene < S16_MAX - 1) {
+            g_GameLogic.framesInLiveBallScene++;
         } else {
-            g_GameLogic.bOD_framesInLiveBallScene = S16_MAX;
+            g_GameLogic.framesInLiveBallScene = S16_MAX;
         }
-        g_GameLogic.someCounter = -1;
+        g_GameLogic.framesInAtBatScene = -1;
         g_pCamera->atBatCamFrames = 0;
     } else {
         g_pCamera->atBatCamFrames = 0;
@@ -1657,13 +1657,13 @@ void camera_loadBaserunningPracticeView(void) {
 
 // .text:0x00016F04 size:0x20C mapped:0x80655F98
 void camera_bobombDerbyLiveBall(void) {
-    if (g_GameLogic.bOD_framesInLiveBallScene < 0) {
-        g_GameLogic.bOD_framesInLiveBallScene = 0;
+    if (g_GameLogic.framesInLiveBallScene < 0) {
+        g_GameLogic.framesInLiveBallScene = 0;
     }
-    if (g_GameLogic.bOD_framesInLiveBallScene < S16_MAX - 1) {
-        g_GameLogic.bOD_framesInLiveBallScene++;
+    if (g_GameLogic.framesInLiveBallScene < S16_MAX - 1) {
+        g_GameLogic.framesInLiveBallScene++;
     } else {
-        g_GameLogic.bOD_framesInLiveBallScene = S16_MAX;
+        g_GameLogic.framesInLiveBallScene = S16_MAX;
     }
     bOD_Cam_liveBall();
     bOD_Cam_moveBehindHit();
@@ -1679,7 +1679,7 @@ void bOD_Cam_liveBall(void) {
         Vec weighted;
         Vec ballPos;
         VEC_COPY(&g_pCamera->targetVelocity, &g_pCamera->target);
-        VEC_COPY(&ballPos, &g_Ball.AtBat_Contact_BallPos);
+        VEC_COPY(&ballPos, &g_Ball.ballPosition);
 
         ballPos.y *= 0.75f;
         
@@ -2055,7 +2055,7 @@ void camera_markBallHeld(int recordInd) {
 
 // .text:0x00015220 size:0x5C mapped:0x806542B4
 void camera_markBodyCheck(int recordInd) {
-    if (g_FieldingLogic.bodyCheckResult2 != 0) {
+    if (g_FieldingLogic.bodyCheckResultThisPlay != 0) {
         if (recordInd == 0) {
             g_pCamera->scripts[0].bodyCheckInd = 1;
         } else if (g_pCamera->scripts[0].bodyCheckFrame == 0) {

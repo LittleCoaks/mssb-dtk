@@ -71,7 +71,7 @@ extern void fn_8003BF54(int, int, int, int, int, int, int, int, int);
 void matchEndGameScreenFunction(void) {
     s8 mvp;
     InputStruct* input = &g_Controls[(u8)lbl_80366158[0x27]];
-    u32 stage = g_GameLogic._125;
+    u32 stage = g_GameLogic.gameStatusStep;
 
     if (stage >= 3) {
         if (pauseControl._12 < 0x7FFE) {
@@ -91,41 +91,41 @@ void matchEndGameScreenFunction(void) {
         g_GameLogic.scoreBook_scrollIndex = 0;
         g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 0;
         g_GameLogic._118 = 0;
-        g_GameLogic._11A = -1;
+        g_GameLogic.endGameScreenShown = -1;
         if (!g_d_GameSettings.exhibitionMatchInd) {
             awardChallengeCoins();
         }
-        g_GameLogic._125 = 1;
+        g_GameLogic.gameStatusStep = 1;
         break;
     case 1:
         if (diskReadRelated(&CommonUIFiles_matchEnd[1], 0xC) != 0) {
             animRelated[0x9A] = 0;
             animRelated[0xD1] = 1;
-            g_GameLogic._125 = 2;
+            g_GameLogic.gameStatusStep = 2;
         }
         break;
     case 2:
         if (loadMVPMaybe() != 0) {
             fn_3_8C104(-1);
-            g_GameLogic._125 = 3;
+            g_GameLogic.gameStatusStep = 3;
         }
         break;
     case 3:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
-        g_GameLogic._125 = 4;
+        g_GameLogic.gameStatusStep = 4;
         break;
     case 4:
         if (g_GameLogic.framesInGameStatus_copy > 0xB4) {
             g_GameLogic.framesInGameStatus_copy = 0;
-            if (g_GameLogic._13D != 0) {
+            if (g_GameLogic.humanMvpInd != 0) {
                 if (!g_d_GameSettings.exhibitionMatchInd) {
-                    g_GameLogic._125 = 7;
+                    g_GameLogic.gameStatusStep = 7;
                 } else {
-                    g_GameLogic._125 = 6;
+                    g_GameLogic.gameStatusStep = 6;
                 }
             } else {
-                g_GameLogic._125 = 7;
+                g_GameLogic.gameStatusStep = 7;
             }
         }
         break;
@@ -147,13 +147,13 @@ void matchEndGameScreenFunction(void) {
         }
         if (lbl_803C5F74[3] == 4) {
             g_GameLogic.framesInGameStatus_copy = 0;
-            g_GameLogic._125 = 6;
+            g_GameLogic.gameStatusStep = 6;
         }
         break;
     case 6:
         if (endGame_memoryCardSaveStep(0) != 0) {
             g_GameLogic.framesInGameStatus_copy = 0;
-            g_GameLogic._125 = 7;
+            g_GameLogic.gameStatusStep = 7;
         }
         break;
     case 7:
@@ -166,7 +166,7 @@ void matchEndGameScreenFunction(void) {
             pauseControl._1D8 ^= 1;
             pauseControl._12 = 0;
             g_GameLogic.framesInGameStatus_copy = 0;
-            g_GameLogic._125 = 7;
+            g_GameLogic.gameStatusStep = 7;
         }
         break;
     case 9:
@@ -184,14 +184,14 @@ void matchEndGameScreenFunction(void) {
         if (lbl_8037169C[0x13] != 0) {
             camScript_stop();
             camScript_releaseFov();
-            g_GameLogic._125 = 10;
+            g_GameLogic.gameStatusStep = 10;
             g_GameLogic.framesInGameStatus_copy = 0;
         }
         break;
     case 10:
         if (g_GameLogic.framesInGameStatus_copy > 0xA) {
             transitionToReplay();
-            g_GameLogic._125 = 11;
+            g_GameLogic.gameStatusStep = 11;
             animRelated[0xCD] = 1;
         }
         break;
@@ -213,12 +213,12 @@ void endOfGame_menuControl(void) {
     if (pauseControl._1D8 == 0) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
             if (pauseControl.cursor == 0) {
-                g_GameLogic._125 = 9;
+                g_GameLogic.gameStatusStep = 9;
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             } else {
                 animRelated[0xCE] = 1;
                 g_GameLogic.framesInGameStatus_copy = 0;
-                g_GameLogic._125 = 8;
+                g_GameLogic.gameStatusStep = 8;
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             }
         } else if (input->newButtonInput & INPUT_BUTTON_RIGHT) {
@@ -235,7 +235,7 @@ void endOfGame_menuControl(void) {
     } else if (animRelated[0xD2] == 0) {
         if (input->newButtonInput & INPUT_BUTTON_B) {
             g_GameLogic.framesInGameStatus_copy = 0;
-            g_GameLogic._125 = 8;
+            g_GameLogic.gameStatusStep = 8;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         } else if ((input->newButtonInput & INPUT_TRIGGER_R) || (input->newButtonInput & INPUT_TRIGGER_L)) {
             if (input->newButtonInput & INPUT_TRIGGER_L) {
@@ -291,26 +291,26 @@ void startChallengeModeMatch(void) {
             g_Scores.inningLimit = 9;
             g_Scores.maxNumberOfExtraInnings = 9;
             g_Scores.halfInning = 1;
-            g_GameLogic.homeTeamBattingInd_fieldingTeam ^= 1;
-            g_GameLogic.awayTeamBattingInd_battingTeam ^= 1;
+            g_GameLogic.battingTeamIsHome ^= 1;
+            g_GameLogic.fieldingTeamIsHome ^= 1;
             g_GameLogic.teamBatting ^= 1;
             g_GameLogic.teamFielding ^= 1;
 
             idx = rand() % 2;
-            g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam] =
+            g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome] =
                 challengeMatchSituations[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][idx].currentBatter;
             g_BallsStrikesOuts.outs = g_BallsStrikesOuts.storedOuts =
                 challengeMatchSituations[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][idx].outs;
-            g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total =
+            g_Scores.scores[g_GameLogic.battingTeamIsHome].total =
                 challengeMatchSituations[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][idx].score;
-            if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total < 0) {
-                g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total =
-                    -g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total;
-                g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total = 0;
+            if (g_Scores.scores[g_GameLogic.battingTeamIsHome].total < 0) {
+                g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total =
+                    -g_Scores.scores[g_GameLogic.battingTeamIsHome].total;
+                g_Scores.scores[g_GameLogic.battingTeamIsHome].total = 0;
             }
 
             flags = challengeMatchSituations[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][idx].runnerFlags;
-            batter = g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam];
+            batter = g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome];
             g_Runners[1].rosterID = -1;
             g_Runners[2].rosterID = -1;
             g_Runners[3].rosterID = -1;
@@ -323,7 +323,7 @@ void startChallengeModeMatch(void) {
                 }
                 runner = &g_Runners[1];
                 runner->rosterID =
-                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][batter][0];
+                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.battingTeamIsHome][batter][0];
             }
             if (flags & CHALLENGE_RUNNER_ON_SECOND) {
                 InMemRunnerType* runner;
@@ -333,7 +333,7 @@ void startChallengeModeMatch(void) {
                 }
                 runner = &g_Runners[2];
                 runner->rosterID =
-                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][batter][0];
+                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.battingTeamIsHome][batter][0];
             }
             if (flags & CHALLENGE_RUNNER_ON_THIRD) {
                 InMemRunnerType* runner;
@@ -343,7 +343,7 @@ void startChallengeModeMatch(void) {
                 }
                 runner = &g_Runners[3];
                 runner->rosterID =
-                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][batter][0];
+                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.battingTeamIsHome][batter][0];
             }
             setBatterContactConstants();
             running_initRunner();

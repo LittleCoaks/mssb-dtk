@@ -13,18 +13,18 @@
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
+#include "game/practice/practice_menu.h"
+#include "game/batting/star_hit_sprites.h"
+#include "main/effects/particle_effects.h"
+#include "game/practice/player_control_transition.h"
 
 extern u8 lbl_8037169C[0x1C];
 extern u8 lbl_80366158[0x30];
 extern u8 lbl_800EFBA4[0x10];
-extern void practiceMenu_setScreen(int arg0);
 extern void fn_80011A60(void);
 extern void QueueTextToDisplay(int code, int arg1);
-extern void stopAllEffects(void);
 extern void fn_80011BE4(int arg0);
 extern void fn_80035B50(int arg0);
-extern void minigamesSetSomePointers(void);
-extern void transitionToPlayerControl(void);
 extern u8 animRelated[0x124];
 
 extern u8 practice_instructions_baserunning_level0[];
@@ -44,7 +44,7 @@ extern u8 practice_instructions_batting_level1[];
 extern u8 practice_instructions_batting_level2[];
 extern u8 practice_instructions_batting_level3[];
 
-u8 constantList[28] = {
+u8 practiceLineupCharIDs[28] = {
     0x00, 0x0D, 0x1D, 0x1E, 0x1F, 0x20, 0x18, 0x19, 0x1A, 0x01, 0x15, 0x16, 0x14, 0x17, 0x2B, 0x2C,
     0x10, 0x2D, 0x06, 0x04, 0x00, 0x09, 0x02, 0x05, 0x0A, 0x0B, 0x01, 0x00,
 };
@@ -143,9 +143,7 @@ u8 practiceMenu_baserunningPreviewChars[4] = {
     0x01, 0x00, 0x06, 0x0A,
 };
 
-s16 practiceFrameConsts = 90;
-
-s16 battingMachineWindupTimer = 90;
+s16 practicePitchDelayFrames[2] = { 90, 90 };
 
 void* practice_instructions_pitchingPtrs[4] = { practice_instructions_pitching_level0, practice_instructions_pitching_level1, practice_instructions_pitching_level2, practice_instructions_pitching_level3 };
 
@@ -583,7 +581,7 @@ void practiceResetPauseMenuState(void) {
     pauseControl.cursor = 0;
 }
 
-void practiceLogicRelatedPause(void) {
+void practice_updateCompletionMenu(void) {
     lbl_80366158[0x28] = 1;
     incrementCapped(&g_Practice.frames_onPauseScreen);
     incrementCapped(&g_Practice.frames_onPauseScreen2);
@@ -594,12 +592,12 @@ void practiceLogicRelatedPause(void) {
 
     switch (pauseControl.state) {
     case 0: {
-        if (g_Practice.practiceLevel == practice_subMenu_length[g_Practice.practiceType_2 * 5] - 1) {
+        if (g_Practice.practiceLevel == practice_subMenu_length[g_Practice.selectedPracticeType * 5] - 1) {
             pauseControl._1D0 = 8;
         } else {
             pauseControl._1D0 = 7;
         }
-        pauseControl.port = g_Practice.homeAway;
+        pauseControl.port = g_Practice.playerPort;
         g_Practice.frames_onPauseScreen2 = 0;
         pauseControl.state = 1;
         break;
@@ -628,12 +626,12 @@ void practiceLogicRelatedPause(void) {
             if (pauseControl.state == 0xB) {
                 g_Practice.practiceState = PRACTICE_STATE_0;
                 g_Practice.practiceLevel++;
-                g_Practice.tutorialState = TUTORIAL_STATE_0;
+                g_Practice.tutorialState = TUTORIAL_STATE_LOADING;
                 g_Practice.framesSincePracticeMenuDefaultTransition = 0;
             } else {
                 g_Practice.practiceState = PRACTICE_STATE_0;
                 g_Practice.transitioningIndicator = 1;
-                g_Practice.tutorialState = TUTORIAL_STATE_2;
+                g_Practice.tutorialState = TUTORIAL_STATE_HANDING_OVER;
                 g_Practice.framesSincePracticeMenuDefaultTransition = 0;
             }
         }
@@ -696,7 +694,7 @@ void practiceLogicRelatedPause(void) {
 
 #pragma dont_inline on
 void practiceMenuLogic(void) {
-    InputStruct* input = &g_Controls[g_Practice.homeAway];
+    InputStruct* input = &g_Controls[g_Practice.playerPort];
     s32 menu = 0;
 
     if (g_Practice.practiceLevel == 3) {
@@ -722,13 +720,13 @@ void practiceMenuLogic(void) {
             }
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         }
-    } else if (input->_08 & INPUT_BUTTON_DOWN) {
+    } else if (input->repeatButtonInput & INPUT_BUTTON_DOWN) {
         pauseControl.cursor++;
         if (pauseControl.cursor >= practiceCompletionMenu_actions[menu].count) {
             pauseControl.cursor = 0;
         }
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-    } else if (input->_08 & INPUT_BUTTON_UP) {
+    } else if (input->repeatButtonInput & INPUT_BUTTON_UP) {
         pauseControl.cursor--;
         if (pauseControl.cursor < 0) {
             pauseControl.cursor = practiceCompletionMenu_actions[menu].count - 1;
@@ -740,7 +738,7 @@ void practiceMenuLogic(void) {
 #pragma dont_inline reset
 
 BOOL practice_checkForPause(void) {
-    InputStruct* input = &g_Controls[g_Practice.homeAway];
+    InputStruct* input = &g_Controls[g_Practice.playerPort];
 
     if (hugeAnimStruct.loadSlots[0].state != 0) {
         return FALSE;
@@ -748,7 +746,7 @@ BOOL practice_checkForPause(void) {
     if (hugeAnimStruct.loadSlots[1].state != 0) {
         return FALSE;
     }
-    if (g_Practice.frames_sincePracticeCompleted != 0 || g_Practice.guidedPracticeCompletionRelated != 0) {
+    if (g_Practice.frames_sincePracticeCompleted != 0 || g_Practice.goalReachedInd != 0) {
         return FALSE;
     }
     if (g_GameLogic.framesInGameStatus < 0x1E || lbl_8037169C[0x10] != SCENE_TRANSITION_NONE) {
@@ -758,15 +756,11 @@ BOOL practice_checkForPause(void) {
         lbl_80366158[0x28] = 1;
         g_Practice.frames_sinceTimeCalled++;
         if (g_Practice.frames_sinceTimeCalled >= 0x3C) {
-            g_Practice.pauseMenuLoading = 0;
-            g_Practice.pauseMenuActive = 1;
-            g_Practice.frames_onPauseScreen = 0;
-            pauseControl.state = 0;
-            pauseControl.cursor = 0;
+            practiceOpenPauseMenu();
         }
         return TRUE;
     }
-    if (g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY && g_Pitcher.pitchTotalTimeCounter > 0) {
+    if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY && g_Pitcher.pitchTotalTimeCounter > 0) {
         return FALSE;
     }
     if (input->newButtonInput & INPUT_BUTTON_START) {
@@ -781,12 +775,10 @@ BOOL practice_checkForPause(void) {
 void practiceOpenPauseMenu(void) {
     g_Practice.pauseMenuLoading = 0;
     g_Practice.pauseMenuActive = 1;
-    g_Practice.frames_onPauseScreen = 0;
-    pauseControl.state = 0;
-    pauseControl.cursor = 0;
+    practiceResetPauseMenuState();
 }
 
-void practicePauseRelated(void) {
+void practice_updatePauseMenu(void) {
     lbl_80366158[0x28] = 1;
     incrementCapped(&g_Practice.frames_onPauseScreen);
     incrementCapped(&g_Practice.frames_onPauseScreen2);
@@ -796,9 +788,9 @@ void practicePauseRelated(void) {
 
     switch (pauseControl.state) {
     case 0:
-        if (g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY) {
+        if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
             pauseControl._1D0 = 6;
-        } else if (g_Practice.practiceLevel == practice_subMenu_length[g_Practice.practiceType_2 * 5] - 1) {
+        } else if (g_Practice.practiceLevel == practice_subMenu_length[g_Practice.selectedPracticeType * 5] - 1) {
             pauseControl._1D0 = 5;
         } else {
             pauseControl._1D0 = 4;
@@ -815,7 +807,7 @@ void practicePauseRelated(void) {
         practicePauseMenuControl();
         break;
     case 3:
-        practice_pause_unloadPauseMenu();
+        practicePause_updateInfoPages();
         break;
     case 4:
         pauseControl._1D9 = 1;
@@ -880,7 +872,7 @@ void practicePauseRelated(void) {
         hugeAnimStruct._307D = 0;
         g_Practice.practiceLevel++;
         g_Practice.practiceState = PRACTICE_STATE_0;
-        g_Practice.tutorialState = TUTORIAL_STATE_0;
+        g_Practice.tutorialState = TUTORIAL_STATE_LOADING;
         g_Practice.framesSincePracticeMenuDefaultTransition = 0;
         break;
     case 12: {
@@ -919,7 +911,7 @@ void practicePauseRelated(void) {
 }
 
 void practicePauseMenuControl(void) {
-    InputStruct* input = &g_Controls[g_Practice.homeAway];
+    InputStruct* input = &g_Controls[g_Practice.playerPort];
     int menuLength = 5;
 
     if (pauseControl._1D0 == 6) {
@@ -1000,13 +992,13 @@ void practicePauseMenuControl(void) {
             pauseControl.state = 4;
         }
         sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
-    } else if (input->_08 & INPUT_BUTTON_DOWN) {
+    } else if (input->repeatButtonInput & INPUT_BUTTON_DOWN) {
         pauseControl.cursor++;
         if (pauseControl.cursor >= menuLength) {
             pauseControl.cursor = 0;
         }
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-    } else if (input->_08 & INPUT_BUTTON_UP) {
+    } else if (input->repeatButtonInput & INPUT_BUTTON_UP) {
         pauseControl.cursor--;
         if (pauseControl.cursor < 0) {
             pauseControl.cursor = menuLength - 1;
@@ -1015,8 +1007,8 @@ void practicePauseMenuControl(void) {
     }
 }
 
-void practice_pause_unloadPauseMenu(void) {
-    InputStruct* input = &g_Controls[g_Practice.homeAway];
+void practicePause_updateInfoPages(void) {
+    InputStruct* input = &g_Controls[g_Practice.playerPort];
 
     switch (pauseControl._1D3) {
     case 0:
@@ -1048,10 +1040,10 @@ void practice_pause_unloadPauseMenu(void) {
             if (input->newButtonInput & INPUT_BUTTON_B) {
                 pauseControl._1D3 = 6;
                 sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
-            } else if ((input->_08 & INPUT_BUTTON_LEFT) && pauseControl._221 != 0) {
+            } else if ((input->repeatButtonInput & INPUT_BUTTON_LEFT) && pauseControl._221 != 0) {
                 pauseControl._221--;
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-            } else if (input->_08 & INPUT_BUTTON_RIGHT) {
+            } else if (input->repeatButtonInput & INPUT_BUTTON_RIGHT) {
                 if (pauseControl._221 < pauseControl._222 - 1) {
                     pauseControl._221++;
                     sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
@@ -1073,7 +1065,7 @@ void practice_pause_unloadPauseMenu(void) {
     }
 }
 
-void practiceRelatedInit(void) {
+void practice_resetInstructionState(void) {
     g_Practice.framesOnAllInstructions = 0;
     g_Practice._164 = 0;
     g_Practice.framesOnCurrInstruction = 0;
@@ -1089,8 +1081,8 @@ void practiceRelatedInit(void) {
     g_Practice.instructionComplete_readyToAdvance = FALSE;
     g_Practice.allowPlayToEndIndicator = FALSE;
     g_Practice.completionMenuActive = FALSE;
-    g_Practice.guidedPracticeCompletionRelated = 0;
-    g_Practice.guidedPracticeCounter = 0;
+    g_Practice.goalReachedInd = 0;
+    g_Practice.goalProgress = 0;
     g_Practice.diagramElement = 0;
     g_Practice.diagramFrame = 0;
     g_Practice.practice_runner_countInputForMashing = 0;
@@ -1119,7 +1111,7 @@ void practiceResetInputs(void) {
         g_Practice.inputs[i].controlStickMagnitude = 0;
         g_Practice.inputs[i].buttonInput = 0;
         g_Practice.inputs[i].newButtonInput = 0;
-        g_Practice.inputs[i]._08 = 0;
+        g_Practice.inputs[i].repeatButtonInput = 0;
         g_Practice.inputs[i].right_left = 0;
         g_Practice.inputs[i].up_down = 0;
         g_Practice.inputs[i].rightTriggerDistance = 0;
@@ -1128,23 +1120,23 @@ void practiceResetInputs(void) {
 }
 
 void practice_giveAndDemonstrateInstructions(void) {
-    InputStruct* input = &g_Controls[g_Practice.homeAway];
+    InputStruct* input = &g_Controls[g_Practice.playerPort];
 
     incrementCapped(&g_Practice.framesOnAllInstructions);
     if (g_Practice.instructionComplete_readyToAdvance == 0 && g_Practice.allInstructionsComplete == 0) {
         incrementCapped(&g_Practice.framesOnCurrInstruction);
     }
-    if (g_Practice.tutorialState == TUTORIAL_STATE_1 && (input->newButtonInput & INPUT_BUTTON_START)) {
-        if (g_Practice.tutorialState != TUTORIAL_STATE_2) {
+    if (g_Practice.tutorialState == TUTORIAL_STATE_DEMONSTRATION && (input->newButtonInput & INPUT_BUTTON_START)) {
+        if (g_Practice.tutorialState != TUTORIAL_STATE_HANDING_OVER) {
             g_Practice.practiceState = PRACTICE_STATE_0;
-            g_Practice.tutorialState = TUTORIAL_STATE_2;
+            g_Practice.tutorialState = TUTORIAL_STATE_HANDING_OVER;
             g_Practice.framesSincePracticeMenuDefaultTransition = 0;
         }
     } else if (g_Practice.allInstructionsComplete != 0) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
-            if (g_Practice.tutorialState != TUTORIAL_STATE_2) {
+            if (g_Practice.tutorialState != TUTORIAL_STATE_HANDING_OVER) {
                 g_Practice.practiceState = PRACTICE_STATE_0;
-                g_Practice.tutorialState = TUTORIAL_STATE_2;
+                g_Practice.tutorialState = TUTORIAL_STATE_HANDING_OVER;
                 g_Practice.framesSincePracticeMenuDefaultTransition = 0;
             }
         }
@@ -1213,7 +1205,7 @@ static inline void setCpuStickFromButtons(InputStruct* input) {
 }
 
 void playPracticeCPUInputs(void) {
-    InputStruct* input = &g_Controls[g_Practice.homeAway];
+    InputStruct* input = &g_Controls[g_Practice.playerPort];
     s16 i;
     s16* commandList;
 
@@ -1234,9 +1226,9 @@ void playPracticeCPUInputs(void) {
         return;
     }
 
-    if (g_Practice.maybeInputResetCountdown != 0) {
-        g_Practice.maybeInputResetCountdown--;
-        if (g_Practice.maybeInputResetCountdown != 0) {
+    if (g_Practice.scriptPauseFrames != 0) {
+        g_Practice.scriptPauseFrames--;
+        if (g_Practice.scriptPauseFrames != 0) {
             lbl_80366158[0x28] = 1;
             g_Practice.readyToMoveToNextInstruction = 1;
             return;
@@ -1277,7 +1269,7 @@ void playPracticeCPUInputs(void) {
             return;
         case 0x200:
             g_Practice.commandIndex++;
-            g_Practice.maybeInputResetCountdown = commandList[g_Practice.commandIndex] & 0xFFF;
+            g_Practice.scriptPauseFrames = commandList[g_Practice.commandIndex] & 0xFFF;
             g_Practice.commandIndex++;
             return;
         case 0x300:
@@ -1377,17 +1369,17 @@ void playPracticeCPUInputs(void) {
     }
 }
 
-void practiceStartGuidedMessage(int arg0, int arg1) {
+void practiceStartGuidedMessage(int messageSet, int variant) {
     g_Practice.loadingGuidedPractice = 1;
     g_Practice.guidedMessageSceneStarted = 0;
-    g_Practice.guidedMessageSet = arg0;
-    g_Practice.guidedMessageVariant = arg1;
+    g_Practice.guidedMessageSet = messageSet;
+    g_Practice.guidedMessageVariant = variant;
     g_Practice.guidedMessageIndex = 0;
     g_Practice.frames_onGuidedMessage = 0;
 }
 
 BOOL loadGuidedPractice(void) {
-    InputStruct* input = &g_Controls[g_Practice.homeAwayByte];
+    InputStruct* input = &g_Controls[g_Practice.playerPortByte];
 
     if (g_Practice.loadingGuidedPractice == 0) {
         return FALSE;

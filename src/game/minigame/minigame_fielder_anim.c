@@ -125,7 +125,7 @@ f32 resultsFielderRowOffsets[3] = { -1.5f, 0.0f, 1.5f };
 // .data:0x217D8, size 0x20 -- per-fielder {x, z} table.
 extern f32 ccs_resultsRunnerOffsets[4][2];
 
-extern void resetAnimationRelatedPointers(void);
+extern void hideBallModels17To20(void);
 extern void AnimBlr(void);
 // Engine-wide .dol function, not declared anywhere else in the repo yet
 // (same situation as barrel_batter.c's fn_8004C108). Returns the same/a
@@ -139,7 +139,7 @@ void graphicsFunction_minigames(void) {
     int i;
 
     hugeAnimStruct._3087 = TRUE;
-    if (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE && g_GameLogic._125 == 5) {
+    if (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE && g_GameLogic.gameStatusStep == 5) {
         mm_LoadModels();
     }
 
@@ -153,7 +153,7 @@ void graphicsFunction_minigames(void) {
                 ANIM_OBJ(i)->_25D = 0;
             }
         }
-        resetAnimationRelatedPointers();
+        hideBallModels17To20();
         AnimBlr();
     } else if ((u8)(g_GameLogic.gameStatus - GAME_STATUS_MINIGAME_SELECT) <= 2 || g_GameLogic.gameStatus == GAME_STATUS_0x1F) {
         if (g_GameLogic.gameStatus == GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {
@@ -207,7 +207,7 @@ void updateMinigameFielderAnimations(void) {
                 ANIM_OBJ(i)->_25D = 0;
             }
         }
-        resetAnimationRelatedPointers();
+        hideBallModels17To20();
         AnimBlr();
         return;
     }
@@ -290,7 +290,7 @@ void updateMinigameFielderAnimations(void) {
                 obj->_48 = 0.0f;
                 animSlot->_28 = orientation;
             }
-            obj->_275 = fielder->terrainOrCollisionRelated;
+            obj->_275 = fielder->terrainUnderfoot;
 
             if (g_Fielders[i]._0263 != 0) {
                 obj->_25D = 2;
@@ -362,7 +362,7 @@ void updateMinigameFielderAnimations(void) {
                 }
             }
 
-            runnerObj->_275 = runner->someCollisionCheck;
+            runnerObj->_275 = runner->runnerTerrainUnderfoot;
         }
     }
 }
@@ -399,7 +399,7 @@ void hideMinigameFielders(void) {
             ANIM_OBJ(i)->_25D = 0;
         }
     }
-    resetAnimationRelatedPointers();
+    hideBallModels17To20();
     AnimBlr();
 }
 
@@ -475,11 +475,11 @@ void minigameUpdateResultsScene(void) {
     int participants;
 
     if (g_d_GameSettings.minigamesEnabled != 0) {
-        if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic._125 == 0) {
+        if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.gameStatusStep == 0) {
             showWinners = TRUE;
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {
-        if (g_GameLogic._125 < 4 || (g_GameLogic._125 == 4 && g_GameLogic.framesInGameStatus_copy == 0)) {
+        if (g_GameLogic.gameStatusStep < 4 || (g_GameLogic.gameStatusStep == 4 && g_GameLogic.framesInGameStatus_copy == 0)) {
             showWinners = TRUE;
         }
     }
@@ -517,7 +517,7 @@ void minigameUpdateResultsScene(void) {
             (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_GameLogic.framesInGameStatus == 1)) {
             showWinners = TRUE;
         }
-    } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic._125 == 4 &&
+    } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.gameStatusStep == 4 &&
                g_GameLogic.framesInGameStatus_copy == 1) {
         showWinners = TRUE;
     }

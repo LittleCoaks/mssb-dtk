@@ -207,15 +207,15 @@ typedef enum{
 } BallStateE;
 
 typedef struct _InMemBallType {
-    /*0x0000*/ VecXYZ AtBat_Contact_BallPos;
+    /*0x0000*/ VecXYZ ballPosition;
     /*0x000C*/ VecXYZ offsetWhilePickedUpHistory[4];
     /*0x003C*/ VecXYZ pastCoordinates[27];
     /*0x0180*/ pastAndFutureCoordsWallJumpRelated physicsSubstruct;
     /*0x19D4*/ f32 maxYOfHit;
-    /*0x19D8*/ VecXZ ballWillHitBallPos;
+    /*0x19D8*/ VecXZ ballWillHitWallPos;
     /*0x19E0*/ f32 wallAndBallIntersectionDistFromHome;
-    /*0x19E4*/ f32 _19E4;
-    /*0x19E8*/ f32 _19E8;
+    /*0x19E4*/ f32 hitWallNormalX;
+    /*0x19E8*/ f32 hitWallNormalZ;
     /*0x19EC*/ VecXYZ throwDestination;
     /*0x19F8*/ VecXZ throwTarget;
     /*0x1A00*/ f32 ballDistanceFromHome;
@@ -228,7 +228,7 @@ typedef struct _InMemBallType {
     /*0x1A2C*/ VecXZ landingSpotLocation;
     /*0x1A34*/ VecXZ throwStartingLocation;
     /*0x1A3C*/ VecXYZ deadballLastLoc;
-    /*0x1A48*/ f32 someYCoord;
+    /*0x1A48*/ f32 hitHeightAt33m; // height of the estimated path when it is first more than 33 m from home
     /*0x1A4C*/ f32 throwDistance;
     /*0x1A50*/ VecXZ ballPickedUpCaught;
     /*0x1A58*/ f32 ballEnergy;
@@ -240,7 +240,7 @@ typedef struct _InMemBallType {
     /*0x1B2C*/ VecXYZ diveCatchLocationOffset;
     /*0x1B38*/ VecXYZ fielderActionCatchCoords;
     /*0x1B44*/ s32 collisionCode;
-    /*0x1B48*/ E(s32, BALL_COLLISION_TYPE) maybeCollisionRelated;
+    /*0x1B48*/ E(s32, BALL_COLLISION_TYPE) prevCollisionCode;
     /*0x1B4C*/ s32 StaticRandomInt1;    // 0x80892684: match RNG state (ProjectRio-ASM's rollback test snapshots 0x20 bytes from here)
     /*0x1B50*/ s32 StaticRandomInt2;
     /*0x1B54*/ u32 StaticRandomInt1_prePitch;
@@ -275,7 +275,7 @@ typedef struct _InMemBallType {
     /*0x1B90*/ s16 fielderWithBallIndexStored2;
     /*0x1B92*/ s16 fielderWhoGotLastOut; // unsure
     /*0x1B94*/ s16 throwingFielder;      // unsure, Maybe Cut off Related
-    /*0x1B96*/ s16 collisionRelated;
+    /*0x1B96*/ s16 wallHitCount; // times the ball hit a wall; 2 or more is a ground rule double
     /*0x1B98*/ s16 unused_frameHitGetsAboveY_1_3; // unused_frameHitGetsAboveY=1.3
     /*0x1B9A*/ s16 Hit_VerticalAngle;
     /*0x1B9C*/ sAng Hit_HorizontalAngle;
@@ -283,15 +283,15 @@ typedef struct _InMemBallType {
     /*0x1BA0*/ matchShorts matchFramesAndBallAngle;
     /*0x1BBE*/ E(u8, BALL_ZONE) ballZoneAwayFromHome;
     /*0x1BBF*/ E(u8, BALL_ZONE) landingSpotZoneAwayFromHome;
-    /*0x1BC0*/ u8 seeminglyAlways1_ballCollideWWallRelated; // seeminglyAlways1_ballCollideWallRelated;
-    /*0x1BC1*/ u8 someCollisionVariable;
+    /*0x1BC0*/ u8 always1_ballWillHitWallInd; // seeminglyAlways1_ballCollideWallRelated;
+    /*0x1BC1*/ u8 wallClearanceLevel; // how far past the wall the hit would land: 0 short of it, 1, 2, 3 well over
     /*0x1BC2*/ u8 thrownBallHasHitGround;
-    /*0x1BC3*/ E(u8, HIT_TRAJECTORY) hitClassification1;
-    /*0x1BC4*/ E(u8, HIT_PLAY_TYPE) hitClassification2;
-    /*0x1BC5*/ E(u8, HIT_SPEED_CLASS) hitClassification3;
+    /*0x1BC3*/ E(u8, HIT_TRAJECTORY) hitTrajectory;
+    /*0x1BC4*/ E(u8, HIT_PLAY_TYPE) hitPlayType;
+    /*0x1BC5*/ E(u8, HIT_SPEED_CLASS) hitSpeedClass;
     /*0x1BC6*/ u8 ballInitialHitDoneInd;
     /*0x1BC7*/ u8 howFoulTheBallWillBe;
-    /*0x1BC8*/ u8 always0_fairFoulRelated;
+    /*0x1BC8*/ u8 unused_fairFoulOverride; // would force the call: 1 foul, 2 fair
     /*0x1BC9*/ E(u8, BallStateE) ballState;
     /*0x1BCA*/ u8 ballIsLooseInd_unused;
     /*0x1BCB*/ u8 IsAntichemistryThrow;
@@ -314,7 +314,7 @@ typedef struct _InMemBallType {
     /*0x1BDC*/ u8 homeRunInd;
     /*0x1BDD*/ s8 ballZoneWhenCaught;
     /*0x1BDE*/ u8 ballStoppingCode1ReallySlow2Stopped;
-    /*0x1BDF*/ u8 unknown_always0;
+    /*0x1BDF*/ u8 unused_fieldersHoldStillCode; // 1-4 would keep every fielder still
     /*0x1BE0*/ u8 throwTimeEstimatesCompleteInd;
     /*0x1BE1*/ u8 looseBall_codeForHowLongUntilSomeoneWillGetIt; // unsure
     /*0x1BE2*/ u8 ballZoneFromHomeAtStartOfThrow;
@@ -332,7 +332,7 @@ typedef struct _InMemBallType {
     /*0x1BEE*/ u8 bODQualifyingHitInd;
     /*0x1BEF*/ u8 fielderActionOccuring;
     /*0x1BF0*/ u8 catchAnimationTotalFrames;
-    /*0x1BF1*/ u8 someCollisionInd;
+    /*0x1BF1*/ u8 hitStadiumObjectInd; // the ball hit a stadium hazard this play
     /*0x1BF2*/ u8 hitNoteBlockInd;
     /*0x1BF3*/ u8 pauseBallMovementWhenInPlant;
     /*0x1BF4*/ u8 ballCughtByPlantInd;
@@ -378,13 +378,13 @@ typedef struct _InMemPitcherType {
     /*0x00C*/ VecXYZ ballLastPosition;
     /*0x018*/ VecXYZ ballVelocity;
     /*0x024*/ VecXYZ pitchTarget; // where the ball is aimed: strike zone, or the next egg bounce
-    /*0x030*/ VecXYZ _30;
+    /*0x030*/ VecXYZ hitEstimateStartPos; // start of the hit estimate made at contact; nothing sets it, so (0, 0, 0)
     /*0x03C*/ f32 _3C[6];
     /*0x054*/ VecXZ estimatedEndingPos;
-    /*0x05C*/ f32 pitchCurveVeloV1;
-    /*0x060*/ f32 _60;
-    /*0x064*/ f32 pitchCurveVeloV2;
-    /*0x068*/ f32 _68;
+    /*0x05C*/ f32 pitchCurveAccelX;
+    /*0x060*/ f32 pitchCurveAccelY; // always 0
+    /*0x064*/ f32 pitchCurveAccelRampX; // added to pitchCurveAccelX every frame
+    /*0x068*/ f32 pitchCurveAccelRampY; // always 0
     /*0x06C*/ VecXZ pitcherCoord;
     /*0x074*/ VecXZ centerOfStrikeZone;
     /*0x07C*/ f32 strikeZoneLeft;
@@ -418,20 +418,20 @@ typedef struct _InMemPitcherType {
     /*0x10C*/ f32 _10C[3];
     /*0x118*/ s16 rosterID;
     /*0x11A*/ E(s16, CHAR_ID) charID;
-    /*0x11C*/ s16 scoutFlagRelated;
+    /*0x11C*/ s16 charIDForScoutFlagMission;
     /*0x11E*/ s16 pitchTotalTimeCounter;
     /*0x120*/ s16 currentStateFrameCounter;
     /*0x122*/ s16 frameWhenUnhittable;
     /*0x124*/ s16 _122;
     /*0x126*/ s16 windupCountdownUntilBallReleased;
-    /*0x128*/ s16 pitchWindUpCountDown;
+    /*0x128*/ s16 chargePitchWindupFrames;
     /*0x12A*/ s16 curvePitchWindupFrames;
     /*0x12C*/ s16 _12C;
     /*0x12E*/ s16 pickOffLoc; // 4noThrow/5Steal;
     /*0x130*/ s16 framesSinceAtBatEnded;
     /*0x132*/ s16 framesUntilBallReachesBatterZ;
     /*0x134*/ s16 framesUntilPitchGetsToBatter;
-    /*0x136*/ s16 unknownFrameCounter;
+    /*0x136*/ s16 pitchChargeFrames;
     /*0x138*/ s16 framesSinceFirstEggBounce;
     /*0x13A*/ s16 ballBouncePeakZ;
     /*0x13C*/ s16 warioWaluStarHasPlayedSound;
@@ -461,7 +461,7 @@ typedef struct _InMemPitcherType {
     /*0x155*/ u8 framesUntilUnhittable;
     /*0x156*/ u8 calledStrikeInd;
     /*0x157*/ u8 strikeInd;
-    /*0x158*/ u8 miniGameRelated;
+    /*0x158*/ u8 pitchCalledInd; // the pitch has had its call (ball, strike, hit batter); minigames set it without one
     /*0x159*/ u8 nPitchesThisAB;
     /*0x15A*/ u8 nPickoffAttempts;
     /*0x15B*/ u8 _15B;
@@ -623,7 +623,7 @@ typedef struct _InputStruct {
     /*0x02*/ s16 controlStickMagnitude;
     /*0x04*/ E(u16, INPUT_BUTTON) buttonInput;
     /*0x06*/ E(u16, INPUT_BUTTON) newButtonInput; // pressed this frame
-    /*0x08*/ u16 _08;
+    /*0x08*/ u16 repeatButtonInput;
     /*0x0A*/ s8 right_left;
     /*0x0B*/ s8 up_down;
     /*0x0C*/ u8 rightTriggerDistance;
@@ -664,22 +664,16 @@ typedef enum _PRACTICE_STATE {
 } PRACTICE_STATE;
 
 typedef enum _TUTORIAL_STATE {
-    TUTORIAL_STATE_0,
-    TUTORIAL_STATE_1,
-    TUTORIAL_STATE_2,
-    TUTORIAL_STATE_3,
-    /*
-        menu/na=0,
-        givingInstruction=1,
-        transitionToPlayerControl=2,
-        playerHasControl=3
-    */
+    TUTORIAL_STATE_LOADING,
+    TUTORIAL_STATE_DEMONSTRATION,
+    TUTORIAL_STATE_HANDING_OVER,
+    TUTORIAL_STATE_PLAYER_CONTROL,
 } TUTORIAL_STATE;
 
 typedef struct _PracticeStruct {
     /*0x000*/ InputStruct inputs[2];
     /*0x020*/ void* commandList; // unsure
-    /*0x024*/ int homeAway;
+    /*0x024*/ int playerPort;
     artificial_padding(0x24, 0x140, int);
     /*0x140*/ u16 totalFrames;
     /*0x142*/ u16 framesInCurrTransitionState;
@@ -694,10 +688,10 @@ typedef struct _PracticeStruct {
     /*0x154*/ frame_t _154;
     /*0x156*/ frame_t _156;
     /*0x158*/ frame_t _158;
-    /*0x15A*/ frame_t someCharID1;
-    /*0x15C*/ frame_t someCharID2;
-    /*0x15E*/ frame_t someCharID3;
-    /*0x160*/ frame_t someCharID4;
+    /*0x15A*/ frame_t loadedVoiceCharID1;
+    /*0x15C*/ frame_t loadedVoiceCharID2;
+    /*0x15E*/ frame_t voiceCharIDToLoad1;
+    /*0x160*/ frame_t voiceCharIDToLoad2;
     /*0x162*/ frame_t framesOnAllInstructions; // unsure
     /*0x164*/ frame_t _164;
     /*0x166*/ frame_t framesOnCurrInstruction;
@@ -708,7 +702,7 @@ typedef struct _PracticeStruct {
     /*0x170*/ frame_t diagramTitleTextIndex;
     /*0x172*/ frame_t diagramTitleTextIndex_stored;
     /*0x174*/ frame_t cpuCommandDuration;
-    /*0x176*/ frame_t maybeInputResetCountdown;
+    /*0x176*/ frame_t scriptPauseFrames; // script opcode 2: frames left with the game frozen
     /*0x178*/ u16 cpu_heldButtons[2]; // per team: buttons the script is holding
     /*0x17C*/ frame_t cpu_inputDuration[2]; // per team: frames left to hold
     /*0x180*/ frame_t practice_hitHorizontalPower;
@@ -716,15 +710,15 @@ typedef struct _PracticeStruct {
     /*0x184*/ frame_t practice_hitHorizontalAngle;
     /*0x186*/ frame_t frames_sincePracticeCompleted; // counts once the goal is reached; the completion menu opens at 150
     /*0x188*/ frame_t frames_onGuidedMessage;
-    /*0x18A*/ s16 maybeCommandData[4]; // unsure
-    /*0x192*/ u8 homeAwayByte; // byte copy of homeAway (controller port)
-    /*0x193*/ E(u8, PRACTICE_TYPE) practiceType_2;
-    /*0x194*/ u8 practiceLevel; // 0..3 guided level within practiceType_2; 4 = free bat and running, 5 = free fielding (FREEPLAY); 6/7 also tested by the HUD and play-end code
+    /*0x18A*/ s16 unused_playCounts[4]; // unsure
+    /*0x192*/ u8 playerPortByte; // byte copy of playerPort (controller port)
+    /*0x193*/ E(u8, PRACTICE_TYPE) selectedPracticeType;
+    /*0x194*/ u8 practiceLevel; // 0..3 guided level within selectedPracticeType; 4 = free bat and running, 5 = free fielding (FREEPLAY); 6/7 also tested by the HUD and play-end code
     /*0x195*/ E(u8, PRACTICE_STATE) practiceState;
     /*0x196*/ E(u8, TUTORIAL_STATE) tutorialState;
     /*0x197*/ u8 _197;
-    /*0x198*/ E(u8, PRACTICE_TYPE) practiceType_1; // actually the practice menu screen (0..6, not PRACTICE_TYPE): 0 type select (menuNumber 0x3C), 1..5 sub-menu select for type-1 (0x3D), 6 character select (0x3E)
-    /*0x199*/ E(u8, PRACTICE_TYPE) practiceType; // highlighted entry on the type-select screen
+    /*0x198*/ E(u8, PRACTICE_TYPE) practiceMenuScreen; // 0..6, not a PRACTICE_TYPE: 0 type select (menuNumber 0x3C), 1..5 sub-menu select for type-1 (0x3D), 6 character select (0x3E)
+    /*0x199*/ E(u8, PRACTICE_TYPE) practiceTypeCursor; // highlighted entry on the type-select screen
     /*0x19A*/ u8 subMenuCursor;
     /*0x19B*/ u8 _19B;
     /*0x19C*/ u8 menuGraphicsLoaded; // practice_loadAllGraphics finished for the current practice menu screen
@@ -746,16 +740,16 @@ typedef struct _PracticeStruct {
     /*0x1AF*/ u8 returnToPracticeMenuState;
     /*0x1B0*/ u8 homeRunWaitSkipped; // A/Start pressed during the home run wait
     /*0x1B1*/ u8 progressNeedsSave; // a level was newly completed; memory card write pending
-    /*0x1B2*/ u8 levelCompleted[4][4]; // [practiceType_2][practiceLevel]
+    /*0x1B2*/ u8 levelCompleted[4][4]; // [selectedPracticeType][practiceLevel]
     /*0x1C2*/ s8 instructionNumber;
     /*0x1C3*/ u8 readyToMoveToNextInstruction; // unsure
     /*0x1C4*/ u8 practice_runner_countInputForMashing;
     /*0x1C5*/ u8 practice_fielding_enableSprinting;
     /*0x1C6*/ u8 scriptedSwingMode; // set by script opcode 0x33: 0 off, 1..3 forced swing variants (batter.c)
     /*0x1C7*/ u8 completionMenuActive;
-    /*0x1C8*/ u8 guidedPracticeCompletionRelated;
-    /*0x1C9*/ u8 guidedPracticeCompletionRelated2;
-    /*0x1CA*/ u8 guidedPracticeCounter;
+    /*0x1C8*/ u8 goalReachedInd; // goalProgress reached guidedPracticeThresholds
+    /*0x1C9*/ u8 attemptCountedInd; // this play already counted toward goalProgress
+    /*0x1CA*/ u8 goalProgress; // successful attempts
     /*0x1CB*/ u8 fieldingSprintMaxed;
     /*0x1CC*/ u8 currentMessageDoneTyping;
     /*0x1CD*/ u8 commandIndex;
@@ -782,10 +776,16 @@ typedef struct _PracticeStruct {
     /*0x1E2*/ u8 _1E2;
     /*0x1E3*/ u8 aiBuntIndicator; // unsure
     /*0x1E4*/ u8 fieldingPlayStatus; // 0 pending, 1 counted, 2 timed out
-    artificial_padding(0x1e4, 0x1ec, u8);
-    /*0x1EC*/ u8 _1EC;
+    /*0x1E5*/ u8 _1E5; // only written, by fn_3_B777C
+    /*0x1E6*/ u8 _1E6;
+    /*0x1E7*/ u8 _1E7; // 0x1E7-0x1EB: only written, by baserunningPracticeResetTutorialState
+    /*0x1E8*/ u8 _1E8;
+    /*0x1E9*/ u8 _1E9;
+    /*0x1EA*/ u8 _1EA;
+    /*0x1EB*/ u8 _1EB;
+    /*0x1EC*/ u8 _1EC; // the pitcher never starts his windup in baserunning practice while this is 0; only ever cleared
     /*0x1ED*/ u8 _1ED;
-    /*0x1EE*/ u8 _1EE;
+    /*0x1EE*/ u8 baserunningPracticeBuntInd;
     /*0x1EF*/ u8 rosterID; // unsure
 } PracticeStruct;          // size: 0x1f0
 
@@ -937,24 +937,24 @@ typedef struct _GameControlsStruct {
     /*0x000*/ int homeTeamInd;
     /*0x004*/ int teamBatting;
     /*0x008*/ int teamFielding;
-    /*0x00C*/ int homeTeamBattingInd_fieldingTeam;
-    /*0x010*/ int awayTeamBattingInd_battingTeam;
+    /*0x00C*/ int battingTeamIsHome;  // side at bat: 0 away (top), 1 home; indexes scores[], battingOrder[]
+    /*0x010*/ int fieldingTeamIsHome; // the other side
     /*0x014*/ u32 AIDifficulty0Special3Weak[2];
     /*0x01C*/ u32 _1C[2];
     /*0x024*/ LogoInfoStruct logo[2];
     /*0x03C*/ int battingOrderAndPositionMapping[2][10][2]; // first Pair Is Pitcher
     /*0x0DC*/ int currentBatterPerTeam[2];
     /*0x0E4*/ u32 runnerAIInd[2];
-    /*0x0EC*/ u32 teams[2]; // vague name, unsure
+    /*0x0EC*/ u32 teamPort[2]; // controller port
     /*0x0F4*/ s32 Team_CaptainRosterLoc[2];
     /*0x0FC*/ u16 framesInGameStatus;      // frames since the last SetGameStatus
     /*0x0FE*/ u16 framesInGameStatus_copy; // reset and counted alongside framesInGameStatus
     /*0x100*/ s16 CountdownUntilFade;
     /*0x102*/ s16 _102;
     /*0x104*/ s16 framePlayEnd;
-    /*0x106*/ s16 someCounter;
+    /*0x106*/ s16 framesInAtBatScene;
     /*0x108*/ s16 _108;
-    /*0x10A*/ s16 bOD_framesInLiveBallScene;
+    /*0x10A*/ s16 framesInLiveBallScene;
     /*0x10C*/ s16 frameCountdownAtBeginningOfAtBatLockout;
     /*0x10E*/ u16 scoreBook_teamDisplayed;
     /*0x110*/ u16 scoreBook_batter_pitcherStatsDisplayed;
@@ -962,7 +962,7 @@ typedef struct _GameControlsStruct {
     /*0x114*/ s16 _114;
     /*0x116*/ s16 scoreBook_logoFadeDirectionLeft_Right;
     /*0x118*/ s16 _118;
-    /*0x11A*/ s16 _11A;
+    /*0x11A*/ s16 endGameScreenShown; // -1 none, 0 scoreboard, 1 stat book
     /*0x11C*/ s16 _11C;
     /*0x11E*/ E(u8, GAME_STATUS) gameStatus;
     /*0x11F*/ E(u8, GAME_STATUS) gameStatus_prev;
@@ -971,19 +971,20 @@ typedef struct _GameControlsStruct {
     /*0x122*/ u8 framesOfExitingToMenu;
     /*0x123*/ u8 unused_always0;
     /*0x124*/ u8 _124;
-    /*0x125*/ E(u8, TRANSITION_CALCULATION_TYPE) _125;
+    /*0x125*/ E(u8, TRANSITION_CALCULATION_TYPE) gameStatusStep; // step inside gameStatus, reset by SetGameStatus
     /*0x126*/ u8 homeRunWordAnimationCompletedInd;
     /*0x127*/ u8 EventTriggers_EndOfGame;
     /*0x128*/ u8 exitingToMenu;
     /*0x129*/ u8 EventTriggers_GameHasStarted; // unsure
     /*0x12A*/ u8 playBatterWalkupAnimation;
-    /*0x12B*/ u8 pre_PostMiniGameInd;        // unsure
-    /*0x12C*/ u8 minigameLastTurnSuccessInd; // unsure
+    /*0x12B*/ u8 playersResetPending; // the next pitch puts everyone back on their starting spots (the screen faded out)
+    /*0x12C*/ u8 playersJustReset;    // playersResetPending was set when this pitch was prepared
     /*0x12D*/ u8 hudElementLoadingInd;
-    /*0x12E*/ u8 hudLoadingRelated; // unsure
+    /*0x12E*/ u8 hudHiddenBetweenPlays;
     /*0x12F*/ u8 _12F;
     /*0x130*/ E(u8, WIN_TYPE) winType;
-    /*0x131*/ u8 _131[4];
+    /*0x131*/ u8 pausesThisHalfInning[2];
+    /*0x133*/ u8 pausesThisAtBat[2];
     /*0x135*/ u8 writeOnly_always0;
     /*0x136*/ u8 writeOnly_always0_2;
     /*0x137*/ s8 playOverFadeOutStarted;
@@ -992,7 +993,7 @@ typedef struct _GameControlsStruct {
     /*0x13A*/ u8 walkOffWinInd; // unsure
     /*0x13B*/ u8 gameOverInd;
     /*0x13C*/ u8 scoutFlag_VsScreenInd;
-    /*0x13D*/ u8 _13D;
+    /*0x13D*/ u8 humanMvpInd; // a human player won the MVP in a single-player game of 5 innings or more
     /*0x13E*/ u8 teamIsCPU[2];
     /*0x140*/ u8 pitcherAIInd[2];
     /*0x142*/ u8 teamAIInd[2];
@@ -1018,17 +1019,15 @@ typedef struct _GameControlsStruct {
 extern CharacterStats inMemRoster[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
 typedef struct _UnkSimulationRelatedStruct {
-    /*0x00*/ u32 _00; // frameCountRelated
-    /*0x04*/ u8 _04;  // loadingStateRelated?
-    /*0x05*/ u8 _05;  // highLevelSimulationIndicator
-    /*0x06*/ u8 _06;  // highLevelSimulationSomething
+    /*0x00*/ u32 randomCounter; // RandomInt_Sim state
+    /*0x04*/ u8 loadStep;
+    /*0x05*/ u8 holdInd;    // skip the simulation for holdFrames frames
+    /*0x06*/ u8 holdFrames;
     /*0x07*/ u8 _07;
-    /*0x08*/ u8 _08; // endDemo?
-    /*0x09*/ u8 _09;
+    /*0x08*/ u8 demoExitInd; // START was pressed in the demo
+    /*0x09*/ u8 demoExitLoadCancelled;
     // padding 2 bytes
-} UnkSimulationRelatedStruct; // size: 0xC
-
-extern UnkSimulationRelatedStruct unkSimulationRelatedStruct;
+} SimulationControl; // size: 0xC
 
 typedef struct _SomeStarDashStruct {
     /*0x000*/ s16 _0[2];
@@ -2075,44 +2074,44 @@ typedef struct _BatterReachStruct {
 } BatterReachStruct; // size: 0x24
 
 extern struct SoundCrowdEffects {
-    /* 0x00 */ u32 _00;
-    /* 0x04 */ u32 _04;
-    /* 0x08 */ u32 _08;
+    /* 0x00 */ u32 seqDataBase;
+    /* 0x04 */ u32 musicSeq;
+    /* 0x08 */ u32 crowdSeq;
     /* 0x08 */ u32 _0C;
-    /* 0x10 */ u32 _10;
-    /* 0x14 */ u32 _14;
-    /* 0x18 */ u32 _18;
+    /* 0x10 */ u32 crowdBuildUpVoice;
+    /* 0x14 */ u32 crowdCheerVoice;
+    /* 0x18 */ u32 ballInAirVoice;
     /* 0x1C */ u32 batterChargeVoice; // voice of the batter's charge-up shout
-    /* 0x20 */ s16 _20;
-    /* 0x22 */ s16 _22;
-    /* 0x24 */ s16 _24;
-    /* 0x26 */ u8 _26;
-    /* 0x27 */ u8 _27;
-    /* 0x28 */ u8 _28;
+    /* 0x20 */ s16 currentTrack;
+    /* 0x22 */ s16 prevTrack;
+    /* 0x24 */ s16 musicFadeFrames;
+    /* 0x26 */ u8 crowdReactionStage;
+    /* 0x27 */ u8 musicStopDelay;
+    /* 0x28 */ u8 musicStoppingInd;
     /* 0x29 */ u8 _29;
-    /* 0x2a */ u8 _2A;
+    /* 0x2a */ u8 musicFadeState;
     /* 0x2b */ u8 hitSoundPending; // play the sound of the hit two frames after contact
-    /* 0x2c */ u8 _2C;
-    /* 0x2d */ u8 _2D;
-    /* 0x2e */ u8 _2E;
-    /* 0x2f */ E(u8, BOOL) _2F;
-    /* 0x30 */ u8 _30;
+    /* 0x2c */ u8 characterBankLoadStep;
+    /* 0x2d */ u8 characterBankCharID;
+    /* 0x2e */ u8 keepVsScreenTrack;
+    /* 0x2f */ E(u8, BOOL) fadeInStarted;
+    /* 0x30 */ u8 coinSoundCooldown;
     /* 0x31 */ u8 _31;
-    /* 0x32 */ u8 _32;
-    /* 0x33 */ u8 _33;
-    /* 0x34 */ u8 _34;
+    /* 0x32 */ u8 scoutMissionMusicState;
+    /* 0x33 */ u8 resumeStadiumMusic;
+    /* 0x34 */ u8 pitchSoundPlayed;
 } sound_crowd_EffectsStruct; // size: 0x38
 
 extern InputStruct g_Controls[];
 
 typedef struct {
-    /* 0x0 */ s16 _00;
+    /* 0x0 */ s16 framesInCurrentEvent;
     /* 0x2 */ u8 queue[5];
-    /* 0x7 */ u8 _07;
+    /* 0x7 */ u8 currentEvent;
     /* 0x8 */ u8 hudPopupCode; // read and cleared by the scoreboard HUD: 1 perfect pitch, 2/3 hit contact, 4 big play
-} lbl_3_common_bss_32718_struct;
+} HudEventQueue;
 
-extern lbl_3_common_bss_32718_struct g_UnkSound_32718;
+extern HudEventQueue g_HudEventQueue;
 
 #include "game/match_setup/star_power_costs.h"
 
@@ -2171,8 +2170,7 @@ typedef struct {
     /* 0x40 */ s16 AIFrameToBeginPitch;
     /* 0x42 */ u16 _42;
     /* 0x44 */ s16 aiMashPressesRemaining; // aiMashConsts[difficulty].presses per play
-    /* 0x46 */ u8 _46;
-    /* 0x47 */ u8 _47;
+    /* 0x46 */ u8 aiLevelScaled[2]; // AIDifficulty0Special3Weak on a 0-255 scale
     /* 0x48 */ u8 unused_highUrgencySituationTracker;
     /* 0x49 */ u8 aIDifficultyInverse0Weak;
     /* 0x4A */ u8 aIPitchType;
@@ -2260,7 +2258,7 @@ typedef struct {
     /* 0x10 */ int forcedOutToEndInningInd; // unsure
     /* 0x14 */ int howRunnerReachedBase;
     /* 0x18 */ s16 runnerIndexForEachOutThisPitch[3];
-    /* 0x1E */ s16 _1E;
+    /* 0x1E */ s16 pitcherChargedWithWalk; // -1 = the current pitcher (never set to another)
     /* 0x20 */ u8 GameControls_StrikeBallBitVector;
     /* 0x21 */ u8 stateRelated;
 } inMemBallsStrikesOuts; // size: 0x24
@@ -2274,16 +2272,16 @@ typedef struct {
     /* 0x0020 */ s16 hitHorizontalPower;
     u8 _pad_0022[2];
     /* 0x0024 */ s32 playFrameCounter;
-    /* 0x0028 */ s16 _0028;
-    /* 0x002A */ s16 homeTeamScore;
-    /* 0x002C */ s16 _002C;
-    /* 0x002E */ s16 _002E;
-    /* 0x0030 */ s16 awayTeamScore;
+    /* 0x0028 */ s16 recordedFrames;
+    /* 0x002A */ s16 battingTeamScore;
+    /* 0x002C */ s16 battingTeamScoreAtStartOfPlay;
+    /* 0x002E */ s16 runsScoredThisPlay;
+    /* 0x0030 */ s16 fieldingTeamScore;
     /* 0x0032 */ s16 prevAtBatResult; // AT_BAT_RESULT
     /* 0x0034 */ s16 _0034;
     /* 0x0036 */ u8 replayInd;
     /* 0x0037 */ u8 atBatPitchThrown;
-    /* 0x0038 */ u8 _0038[1];
+    /* 0x0038 */ u8 snapshotState; // 0 none, 1 requested, 2 taken
     /* 0x0039 */ u8 replayPending;
     /* 0x003A */ u8 _003A;
     /* 0x003B */ u8 _003B;
@@ -2449,9 +2447,9 @@ typedef struct _StoredInningInfo {
     /* 0x41 */ u8 consecutiveHBP;
     /* 0x42 */ u8 consecutiveWalksOrHBP;
     /* 0x43 */ u8 _43;
-    /* 0x44 */ s16 _44[2];
+    /* 0x44 */ s16 timesThroughLineup[2];
     /* 0x48 */ s16 _48[2];
-    /* 0x4C */ s16 _4C[2];
+    /* 0x4C */ s16 pitchersUsed[2];
     /* 0x50 */ struct {
         s16 lastPitcher;
         s16 nABs;
@@ -2466,7 +2464,7 @@ typedef struct _StoredInningInfo {
     /* 0x63 */ u8 noHitterTracker[2];
     /* 0x65 */ u8 consecutiveStrikeouts[2];
     /* 0x67 */ u8 consecutiveABsWithOuts[2];
-    /* 0x69 */ u8 _69[2][10];
+    /* 0x69 */ u8 lastAtBatHadRunnerInScoringPosition[2][10];
     /* 0x7D */ u8 inningOfFirstRun;
     /* 0x7E */ u8 firstRunHalfInningBottomInd;
     /* 0x7F */ u8 inningOfLastTie;
@@ -2505,31 +2503,32 @@ typedef struct _GameScoresControlsStruct {
     /*0x004*/ ScoreStruct scores[2];
     /*0x050*/ ScoreStruct hits[2];
     /*0x09C*/ s16 rbisWaitingToBeAddedToScore;
-    /*0x09E*/ s16 _9E;
-    /*0x0A0*/ s16 _A0;
-    /*0x0A2*/ s16 _A2;
+    /*0x09E*/ s16 inningRunsAtStartOfPlay;
+    /*0x0A0*/ s16 battingTeamScoreAtStartOfPlay;
+    /*0x0A2*/ s16 battingTeamScoreAtStartOfPrevPlay;
     /*0x0A4*/ s16 winnerCd; // 0/1 = winning team, 2 = tie
-    /*0x0A6*/ s16 _A6;
+    /*0x0A6*/ s16 scoreDifference;
     /*0x0A8*/ u8 stealSuccesses[2];
     /*0x0AA*/ u8 inningLimit;
     /*0x0AB*/ u8 maxNumberOfExtraInnings;
-    u8 _pad_AC;
+    u8 inningPhase; // evaluateInningCondition: 0-5, later in the game is higher
     /*0x0AD*/ u8 halfInning;
-    /*0x0AE*/ u8 _AE;
-    /*0x0AF*/ s8 _AF[2];
-    /*0x0B1*/ s8 _B1[2];
-    /*0x0B3*/ s8 _B3[2];
-    /*0x0B5*/ s8 _B5[2];
-    /*0x0B7*/ s8 _B7[2];
-    /*0x0B9*/ u8 _B9[2];
-    /*0x0BB*/ u8 _BB[2];
-    /*0x0BD*/ u8 _BD[2];
-    u8 _pad_BF[3];
-    /*0x0C2*/ u8 _C2;
-    u8 _C3;
-    /*0x0C4*/ u8 _C4;
-    /*0x0C5*/ u8 _C5;
-    u8 _C6;
+    /*0x0AE*/ u8 lastLeadChangeInning;
+    /*0x0AF*/ s8 startingPitcher[2];
+    /*0x0B1*/ s8 lastPitcher[2];
+    /*0x0B3*/ s8 winPitcherCandidate[2];
+    /*0x0B5*/ s8 lossPitcherCandidate[2];
+    /*0x0B7*/ s8 savePitcherCandidate[2];
+    /*0x0B9*/ u8 starterLeadState[2]; // 0 none, 1 lead taken with the starter in, 2 with a reliever in
+    /*0x0BB*/ u8 pitchersUsed[2];
+    /*0x0BD*/ u8 pitchersUsedWhenLeadTaken[2];
+    u8 _BF[2];
+    /*0x0C1*/ u8 runsScoredLastPlay;
+    /*0x0C2*/ u8 runsScoredThisPlay;
+    u8 sideRetiredBannerQueued;
+    /*0x0C4*/ u8 fairBallCallQueued; // HUD event 4, once per play
+    /*0x0C5*/ u8 gameEndBannerQueued;
+    u8 atBatTransitionsThisInning;
     /*0x0C7*/ u8 mercyThreshold;
 } GameScoresControlsStruct; // size: 0xC8
 

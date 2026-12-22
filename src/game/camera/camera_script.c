@@ -3512,14 +3512,14 @@ static inline void camRotateEyeAround(Mtx rot, Vec* offset, const VecXYZ* center
 static inline void camGetBallCamTarget(VecXYZ* target) {
     switch (CTX->ballCamMode) {
     case CAM_BALL_MODE_LOOK_AHEAD:
-        target->x = g_Ball.AtBat_Contact_BallPos.x + (g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x);
-        target->y = g_Ball.AtBat_Contact_BallPos.y + (g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y);
-        target->z = g_Ball.AtBat_Contact_BallPos.z + (g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z);
+        target->x = g_Ball.ballPosition.x + (g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x);
+        target->y = g_Ball.ballPosition.y + (g_Ball.ballPosition.y - g_Ball.pastCoordinates[0].y);
+        target->z = g_Ball.ballPosition.z + (g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z);
         break;
     case CAM_BALL_MODE_LOOK_AHEAD_LEVEL:
-        target->x = g_Ball.AtBat_Contact_BallPos.x + (g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x);
-        target->y = g_Ball.AtBat_Contact_BallPos.y;
-        target->z = g_Ball.AtBat_Contact_BallPos.z + (g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z);
+        target->x = g_Ball.ballPosition.x + (g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x);
+        target->y = g_Ball.ballPosition.y;
+        target->z = g_Ball.ballPosition.z + (g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z);
         break;
     case CAM_BALL_MODE_LOOK_BACK:
         VEC_COPY(target, &g_Ball.pastCoordinates[2]);
@@ -3605,10 +3605,10 @@ void camScript_snapView(void) {
                     PSMTXRotRad(rot, 'Y', radianAngleReduction(g_Runners[id - CAM_TARGET_BATTER_RUNNER].runningAngle));
                     camRotateEyeAround(rot, &offset, &g_Runners[id - CAM_TARGET_BATTER_RUNNER].position);
                 } else if (id == CAM_TARGET_BALL) {
-                    dz = g_Ball.pastCoordinates[0].z - g_Ball.AtBat_Contact_BallPos.z;
-                    dx = g_Ball.pastCoordinates[0].x - g_Ball.AtBat_Contact_BallPos.x;
+                    dz = g_Ball.pastCoordinates[0].z - g_Ball.ballPosition.z;
+                    dx = g_Ball.pastCoordinates[0].x - g_Ball.ballPosition.x;
                     PSMTXRotRad(rot, 'Y', atan2(-dx, -dz));
-                    camRotateEyeAround(rot, &offset, &g_Ball.AtBat_Contact_BallPos);
+                    camRotateEyeAround(rot, &offset, &g_Ball.ballPosition);
                 }
                 memcpy(&target, &CTX->motionTarget, sizeof(Vec));
                 camScript_getTargetPosition(&target);
@@ -3626,7 +3626,7 @@ void camScript_snapView(void) {
         case CAM_BALL_MODE_LOOK_AHEAD:
         case CAM_BALL_MODE_LOOK_AHEAD_LEVEL:
             CTX->fov = CAM_BALL_FOV;
-            VEC_COPY(&g_pCamera->eye, &g_Ball.AtBat_Contact_BallPos);
+            VEC_COPY(&g_pCamera->eye, &g_Ball.ballPosition);
             break;
         case CAM_BALL_MODE_LOOK_BACK:
         case CAM_BALL_MODE_LOOK_BACK_LEVEL:
@@ -3634,22 +3634,22 @@ void camScript_snapView(void) {
             VEC_COPY(&g_pCamera->eye, &g_Ball.pastCoordinates[1]);
             break;
         case CAM_BALL_MODE_BEHIND: {
-            f32 ballZ = g_Ball.AtBat_Contact_BallPos.z;
+            f32 ballZ = g_Ball.ballPosition.z;
 
             delta.z = ballZ - g_pCamera->viewEye.z;
             if (delta.z < 0.0f) {
                 delta.z = -ballZ - g_pCamera->viewEye.z;
             }
-            stepZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            delta.y = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
+            stepZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            delta.x = g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x;
+            delta.y = g_Ball.ballPosition.y - g_Ball.pastCoordinates[0].y;
             if (stepZ == 0.0f) {
                 stepZ = 0.0001f;
             }
             factor = delta.z / stepZ;
-            g_pCamera->eye.x = (g_Ball.AtBat_Contact_BallPos.x + delta.x) - delta.x * factor;
-            g_pCamera->eye.y = (g_Ball.AtBat_Contact_BallPos.y + delta.y) - delta.y * factor;
-            g_pCamera->eye.z = (g_Ball.AtBat_Contact_BallPos.z + stepZ) - stepZ * factor;
+            g_pCamera->eye.x = (g_Ball.ballPosition.x + delta.x) - delta.x * factor;
+            g_pCamera->eye.y = (g_Ball.ballPosition.y + delta.y) - delta.y * factor;
+            g_pCamera->eye.z = (g_Ball.ballPosition.z + stepZ) - stepZ * factor;
             break;
         }
         case CAM_BALL_MODE_AHEAD: {
@@ -3657,17 +3657,17 @@ void camScript_snapView(void) {
             f32 motionY;
             f32 motionZ;
 
-            dist = camProjectionDepth(g_pCamera->viewEye.z, g_Ball.AtBat_Contact_BallPos.z);
-            motionZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            motionX = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            motionY = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
+            dist = camProjectionDepth(g_pCamera->viewEye.z, g_Ball.ballPosition.z);
+            motionZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            motionX = g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x;
+            motionY = g_Ball.ballPosition.y - g_Ball.pastCoordinates[0].y;
             if (motionZ == 0.0f) {
                 motionZ = 0.0001f;
             }
             scale = dist / motionZ;
-            g_pCamera->eye.x = motionX * scale + (g_Ball.AtBat_Contact_BallPos.x - motionX);
-            g_pCamera->eye.y = motionY * scale + (g_Ball.AtBat_Contact_BallPos.y - motionY);
-            g_pCamera->eye.z = motionZ * scale + (g_Ball.AtBat_Contact_BallPos.z - motionZ);
+            g_pCamera->eye.x = motionX * scale + (g_Ball.ballPosition.x - motionX);
+            g_pCamera->eye.y = motionY * scale + (g_Ball.ballPosition.y - motionY);
+            g_pCamera->eye.z = motionZ * scale + (g_Ball.ballPosition.z - motionZ);
             break;
         }
         case CAM_BALL_MODE_BEHIND_LEVEL: {
@@ -3677,19 +3677,19 @@ void camScript_snapView(void) {
             f32 hitX;
             f32 deltaZ;
 
-            depth = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->viewEye.z;
+            depth = g_Ball.ballPosition.z - g_pCamera->viewEye.z;
             if (depth < 0.0f) {
-                depth = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->viewEye.z;
+                depth = -g_Ball.ballPosition.z - g_pCamera->viewEye.z;
             }
-            deltaZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            stepX = (hitX = g_Ball.AtBat_Contact_BallPos.x) - g_Ball.pastCoordinates[0].x;
+            deltaZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            stepX = (hitX = g_Ball.ballPosition.x) - g_Ball.pastCoordinates[0].x;
             if (deltaZ == 0.0f) {
                 deltaZ = 0.0001f;
             }
             ratio = depth / deltaZ;
             g_pCamera->eye.x = (hitX + stepX) - stepX * ratio;
-            g_pCamera->eye.y = g_Ball.AtBat_Contact_BallPos.y;
-            g_pCamera->eye.z = (g_Ball.AtBat_Contact_BallPos.z + deltaZ) - deltaZ * ratio;
+            g_pCamera->eye.y = g_Ball.ballPosition.y;
+            g_pCamera->eye.z = (g_Ball.ballPosition.z + deltaZ) - deltaZ * ratio;
             break;
         }
         case CAM_BALL_MODE_AHEAD_LEVEL: {
@@ -3699,27 +3699,27 @@ void camScript_snapView(void) {
             f32 hitX;
             f32 deltaZ;
 
-            depth = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->viewEye.z;
+            depth = g_Ball.ballPosition.z - g_pCamera->viewEye.z;
             if (depth < 0.0f) {
-                depth = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->viewEye.z;
+                depth = -g_Ball.ballPosition.z - g_pCamera->viewEye.z;
             }
-            deltaZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            stepX = (hitX = g_Ball.AtBat_Contact_BallPos.x) - g_Ball.pastCoordinates[0].x;
+            deltaZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            stepX = (hitX = g_Ball.ballPosition.x) - g_Ball.pastCoordinates[0].x;
             if (deltaZ == 0.0f) {
                 deltaZ = 0.0001f;
             }
             ratio = depth / deltaZ;
             g_pCamera->eye.x = stepX * ratio + (hitX - stepX);
-            g_pCamera->eye.y = g_Ball.AtBat_Contact_BallPos.y;
-            g_pCamera->eye.z = deltaZ * ratio + (g_Ball.AtBat_Contact_BallPos.z - deltaZ);
+            g_pCamera->eye.y = g_Ball.ballPosition.y;
+            g_pCamera->eye.z = deltaZ * ratio + (g_Ball.ballPosition.z - deltaZ);
             break;
         }
         case CAM_BALL_MODE_TURN_WITH_PATH:
             VEC_COPY(&g_pCamera->eye, &g_pCamera->viewEye);
-            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            dx = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
+            dz = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            dx = g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x;
             PSMTXRotRad(rot, 'Y', -radianAngleReduction(CAM_HALF_PI + game_atan2(dx, dz)));
-            camRotateEyeAround(rot, &offset, &g_Ball.AtBat_Contact_BallPos);
+            camRotateEyeAround(rot, &offset, &g_Ball.ballPosition);
             break;
         }
         if (g_pCamera->eye.y < 1.0f) {
@@ -3793,10 +3793,10 @@ void camScript_updateView(void) {
                     PSMTXRotRad(rot, 'Y', radianAngleReduction(g_Runners[id - CAM_TARGET_BATTER_RUNNER].runningAngle));
                     camRotateEyeAround(rot, &offset, &g_Runners[id - CAM_TARGET_BATTER_RUNNER].position);
                 } else if (id == CAM_TARGET_BALL) {
-                    dz = g_Ball.pastCoordinates[0].z - g_Ball.AtBat_Contact_BallPos.z;
-                    dx = g_Ball.pastCoordinates[0].x - g_Ball.AtBat_Contact_BallPos.x;
+                    dz = g_Ball.pastCoordinates[0].z - g_Ball.ballPosition.z;
+                    dx = g_Ball.pastCoordinates[0].x - g_Ball.ballPosition.x;
                     PSMTXRotRad(rot, 'Y', atan2(-dx, -dz));
-                    camRotateEyeAround(rot, &offset, &g_Ball.AtBat_Contact_BallPos);
+                    camRotateEyeAround(rot, &offset, &g_Ball.ballPosition);
                 }
                 memcpy(&target, &CTX->motionTarget, sizeof(Vec));
                 camScript_getTargetPosition(&target);
@@ -3813,7 +3813,7 @@ void camScript_updateView(void) {
         case CAM_BALL_MODE_LOOK_AHEAD:
         case CAM_BALL_MODE_LOOK_AHEAD_LEVEL:
             CTX->fov = CAM_BALL_FOV;
-            VEC_COPY(&g_pCamera->eye, &g_Ball.AtBat_Contact_BallPos);
+            VEC_COPY(&g_pCamera->eye, &g_Ball.ballPosition);
             break;
         case CAM_BALL_MODE_LOOK_BACK:
         case CAM_BALL_MODE_LOOK_BACK_LEVEL:
@@ -3821,22 +3821,22 @@ void camScript_updateView(void) {
             VEC_COPY(&g_pCamera->eye, &g_Ball.pastCoordinates[1]);
             break;
         case CAM_BALL_MODE_BEHIND: {
-            f32 ballZ = g_Ball.AtBat_Contact_BallPos.z;
+            f32 ballZ = g_Ball.ballPosition.z;
 
             delta.z = ballZ - g_pCamera->viewEye.z;
             if (delta.z < 0.0f) {
                 delta.z = -ballZ - g_pCamera->viewEye.z;
             }
-            stepZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            delta.y = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
+            stepZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            delta.x = g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x;
+            delta.y = g_Ball.ballPosition.y - g_Ball.pastCoordinates[0].y;
             if (stepZ == 0.0f) {
                 stepZ = 0.0001f;
             }
             factor = delta.z / stepZ;
-            g_pCamera->eye.x = (g_Ball.AtBat_Contact_BallPos.x + delta.x) - delta.x * factor;
-            g_pCamera->eye.y = (g_Ball.AtBat_Contact_BallPos.y + delta.y) - delta.y * factor;
-            g_pCamera->eye.z = (g_Ball.AtBat_Contact_BallPos.z + stepZ) - stepZ * factor;
+            g_pCamera->eye.x = (g_Ball.ballPosition.x + delta.x) - delta.x * factor;
+            g_pCamera->eye.y = (g_Ball.ballPosition.y + delta.y) - delta.y * factor;
+            g_pCamera->eye.z = (g_Ball.ballPosition.z + stepZ) - stepZ * factor;
             break;
         }
         case CAM_BALL_MODE_AHEAD: {
@@ -3844,17 +3844,17 @@ void camScript_updateView(void) {
             f32 motionY;
             f32 motionZ;
 
-            dist = camProjectionDepth(g_pCamera->viewEye.z, g_Ball.AtBat_Contact_BallPos.z);
-            motionZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            motionX = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            motionY = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
+            dist = camProjectionDepth(g_pCamera->viewEye.z, g_Ball.ballPosition.z);
+            motionZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            motionX = g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x;
+            motionY = g_Ball.ballPosition.y - g_Ball.pastCoordinates[0].y;
             if (motionZ == 0.0f) {
                 motionZ = 0.0001f;
             }
             scale = dist / motionZ;
-            g_pCamera->eye.x = motionX * scale + (g_Ball.AtBat_Contact_BallPos.x - motionX);
-            g_pCamera->eye.y = motionY * scale + (g_Ball.AtBat_Contact_BallPos.y - motionY);
-            g_pCamera->eye.z = motionZ * scale + (g_Ball.AtBat_Contact_BallPos.z - motionZ);
+            g_pCamera->eye.x = motionX * scale + (g_Ball.ballPosition.x - motionX);
+            g_pCamera->eye.y = motionY * scale + (g_Ball.ballPosition.y - motionY);
+            g_pCamera->eye.z = motionZ * scale + (g_Ball.ballPosition.z - motionZ);
             break;
         }
         case CAM_BALL_MODE_BEHIND_LEVEL: {
@@ -3864,19 +3864,19 @@ void camScript_updateView(void) {
             f32 hitX;
             f32 deltaZ;
 
-            depth = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->viewEye.z;
+            depth = g_Ball.ballPosition.z - g_pCamera->viewEye.z;
             if (depth < 0.0f) {
-                depth = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->viewEye.z;
+                depth = -g_Ball.ballPosition.z - g_pCamera->viewEye.z;
             }
-            deltaZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            stepX = (hitX = g_Ball.AtBat_Contact_BallPos.x) - g_Ball.pastCoordinates[0].x;
+            deltaZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            stepX = (hitX = g_Ball.ballPosition.x) - g_Ball.pastCoordinates[0].x;
             if (deltaZ == 0.0f) {
                 deltaZ = 0.0001f;
             }
             ratio = depth / deltaZ;
             g_pCamera->eye.x = (hitX + stepX) - stepX * ratio;
-            g_pCamera->eye.y = g_Ball.AtBat_Contact_BallPos.y;
-            g_pCamera->eye.z = (g_Ball.AtBat_Contact_BallPos.z + deltaZ) - deltaZ * ratio;
+            g_pCamera->eye.y = g_Ball.ballPosition.y;
+            g_pCamera->eye.z = (g_Ball.ballPosition.z + deltaZ) - deltaZ * ratio;
             break;
         }
         case CAM_BALL_MODE_AHEAD_LEVEL: {
@@ -3886,27 +3886,27 @@ void camScript_updateView(void) {
             f32 hitX;
             f32 deltaZ;
 
-            depth = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->viewEye.z;
+            depth = g_Ball.ballPosition.z - g_pCamera->viewEye.z;
             if (depth < 0.0f) {
-                depth = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->viewEye.z;
+                depth = -g_Ball.ballPosition.z - g_pCamera->viewEye.z;
             }
-            deltaZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            stepX = (hitX = g_Ball.AtBat_Contact_BallPos.x) - g_Ball.pastCoordinates[0].x;
+            deltaZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            stepX = (hitX = g_Ball.ballPosition.x) - g_Ball.pastCoordinates[0].x;
             if (deltaZ == 0.0f) {
                 deltaZ = 0.0001f;
             }
             ratio = depth / deltaZ;
             g_pCamera->eye.x = stepX * ratio + (hitX - stepX);
-            g_pCamera->eye.y = g_Ball.AtBat_Contact_BallPos.y;
-            g_pCamera->eye.z = deltaZ * ratio + (g_Ball.AtBat_Contact_BallPos.z - deltaZ);
+            g_pCamera->eye.y = g_Ball.ballPosition.y;
+            g_pCamera->eye.z = deltaZ * ratio + (g_Ball.ballPosition.z - deltaZ);
             break;
         }
         case CAM_BALL_MODE_TURN_WITH_PATH:
             VEC_COPY(&g_pCamera->eye, &g_pCamera->viewEye);
-            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            dx = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
+            dz = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            dx = g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x;
             PSMTXRotRad(rot, 'Y', -radianAngleReduction(CAM_HALF_PI + game_atan2(dx, dz)));
-            camRotateEyeAround(rot, &offset, &g_Ball.AtBat_Contact_BallPos);
+            camRotateEyeAround(rot, &offset, &g_Ball.ballPosition);
             break;
         }
         if (g_pCamera->eye.y < 1.0f) {
@@ -4333,11 +4333,11 @@ BOOL camScript_runCommands(void) {
             ctx->cmd += 1;
             continue;
         case CAM_CMD_REQUEST_REPLAY:
-            fn_3_7BC0C();
+            stats_requestReplay();
             ctx->cmd += 1;
             continue;
         case CAM_CMD_REQUEST_REPLAY_2:
-            fn_3_7BBF8();
+            stats_requestReplay2();
             ctx->cmd += 1;
             continue;
         case CAM_CMD_SKIP_44:

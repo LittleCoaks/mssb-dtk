@@ -313,7 +313,7 @@ static inline BOOL gardenGfxFinished(UIRecord* obj) {
 // .text:0x000FBCD0 size:0x88 mapped:0x8073AD64
 void peachGarden_preUpdate(void) {
     updateGameStatusFlag();
-    if (g_GameLogic.bOD_framesInLiveBallScene >= 0) {
+    if (g_GameLogic.framesInLiveBallScene >= 0) {
         PSMTXCopy(getCameraByMode(0)->view, poolDrawTasks[drawBufferIndex].mtx);
         addDrawCallback(1, &poolDrawTasks[drawBufferIndex]);
     }
@@ -1034,9 +1034,9 @@ void peachGarden_playBlockHitEffects(GardenBlockObj* obj) {
     }
     playStadiumHazardSound(sfx);
     hitFxState[slot] = HIT_FX_START;
-    hitFxPos[slot].x = g_Ball.AtBat_Contact_BallPos.x;
-    hitFxPos[slot].y = -g_Ball.AtBat_Contact_BallPos.y;
-    hitFxPos[slot].z = g_Ball.AtBat_Contact_BallPos.z;
+    hitFxPos[slot].x = g_Ball.ballPosition.x;
+    hitFxPos[slot].y = -g_Ball.ballPosition.y;
+    hitFxPos[slot].z = g_Ball.ballPosition.z;
 }
 
 // .text:0x000F9088 size:0xDC mapped:0x8073811C

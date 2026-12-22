@@ -35,7 +35,7 @@ extern TransitionScreenState* lbl_3_common_bss_1323C;
 extern u8 animRelated[0x124];
 extern f32 charSelectFielderPositions[3];
 
-extern void clearAnimationRelatedPointers(void);
+extern void hideBallModels(void);
 extern void resetAnimationFlags(void);
 extern void resetAnimationFlags2(void);
 extern void resetAnimRelatedPointer(void);
@@ -48,7 +48,7 @@ extern void animateShadows_nonBall(void);
 extern void updateAtBatEffects(void);
 extern void animatePracticeScene(void);
 extern void animateMatchScene(void);
-extern void fn_3_6916C(void);
+extern void ballVisuals_resetStarTypeAndTrail(void);
 extern void fn_3_674E0(void);
 extern void initAnimStruct(void);
 extern void fn_3_B93C8(int arg);
@@ -66,7 +66,7 @@ void graphicsFunction_nonMiniGame(void) {
     settings = &g_d_GameSettings;
     mode = settings->GameModeSelected;
     if (mode == GAME_TYPE_PRACTICE && g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU &&
-        g_Practice.practiceType_1 == 6) {
+        g_Practice.practiceMenuScreen == 6) {
         fn_3_6C000();
     } else if (status != GAME_STATUS_GAME_START_MOVIE && hugeAnimStruct._307A != 0) {
         if (lbl_3_common_bss_1323C->_25C != 0) {
@@ -76,11 +76,11 @@ void graphicsFunction_nonMiniGame(void) {
                     g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_LOAD_PRACTICE_SCREEN ||
                     (mode == GAME_TYPE_PRACTICE && g_Practice.tutorialState == 0)) &&
                    !(mode == GAME_TYPE_TOY_FIELD && status == GAME_STATUS_PAUSED)) {
-            clearAnimationRelatedPointers();
+            hideBallModels();
             resetAnimationFlags();
             resetAnimationFlags2();
             resetAnimRelatedPointer();
-            g_UnkSound_32718._07 = 0;
+            g_HudEventQueue.currentEvent = 0;
         } else {
             ballAnimations();
             displayBallTrail();
@@ -103,7 +103,7 @@ void fn_3_6C150(void) {
     *(s16*)&animRelated[0x9E] = -1;
     *(s16*)&animRelated[0xA0] = -1;
     *(s16*)&animRelated[0xA2] = -1;
-    fn_3_6916C();
+    ballVisuals_resetStarTypeAndTrail();
     fn_3_674E0();
     initAnimStruct();
     if (g_d_GameSettings.minigamesEnabled) {
@@ -116,7 +116,7 @@ void fn_3_6C150(void) {
 
 // .text:0x0006C13C size:0x14 mapped:0x806AB1D0
 void setInningEndingKIndTo0(void) {
-    g_Scores._C3 = 0;
+    g_Scores.sideRetiredBannerQueued = 0;
 }
 
 // .text:0x0006C108 size:0x34 mapped:0x806AB19C
@@ -166,10 +166,10 @@ void syncAnimObjectsToFieldersAndRunners(void) {
     TransitionObject* obj;
     InMemRunnerType* runner;
 
-    clearAnimationRelatedPointers();
+    hideBallModels();
     resetAnimationFlags();
     resetAnimationFlags2();
-    g_UnkSound_32718._07 = 0;
+    g_HudEventQueue.currentEvent = 0;
     for (i = 0; i < TRANSITION_OBJECT_COUNT; i++) {
         if (lbl_3_common_bss_1323C->_240[i] < 0) {
             continue;

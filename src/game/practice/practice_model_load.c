@@ -11,6 +11,8 @@
 #include "game/match_setup/match_loading.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
+#include "main/graphics/texture_header.h"
+#include "main/movie/movie.h"
 
 // Practice-mode model load. The practice loading flow in match_loading.c
 // (fn_3_59C2C, installed by match_main only for GAME_TYPE_PRACTICE) polls
@@ -32,11 +34,9 @@ typedef struct {
 
 extern PracticeModelEffect animRelated;
 extern void convertGeometryAndSknHeader(void*, void*);
-extern void convertTextureHeader(void*);
 extern void UpdateTexturePalettePointers(void*, void*);
-extern void* _OSAllocFromHeap(s32, s32);
 extern void mm_LoadModelAsset(s32, s32, s32, s32, s32);
-static const f32 lbl_3_rodata_3E50 = 0.5f;
+static const f32 practiceModelAnimSpeed = 0.5f;
 // ARAM file descriptors; only [1] (the packed model file) is loaded.
 static MatchFileDescriptor practiceModelFiles[2] = {
     { ASSET_TEXT_PRACTICE },
@@ -109,6 +109,6 @@ void practiceModel_setup(void) {
     memset(hugeAnimStruct.actorEntries, 0, hugeAnimStruct.actorCount * 0x28);
     hugeAnimStruct.actorTables[2] = ActorObjectInitTable(hugeAnimStruct.actorCount);
     mm_LoadModelAsset(0, 0, 1, 0, 0);
-    animRelated.speed = lbl_3_rodata_3E50;
+    animRelated.speed = practiceModelAnimSpeed;
     ACTActorRelated(animRelated.animation, (u8*)hugeAnimStruct.actorTables[2] + 0x34);
 }

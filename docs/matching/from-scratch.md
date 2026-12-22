@@ -51,7 +51,7 @@ A one-argument cast call to a four-argument callee left r4 to r6 holding stale c
 seen: main/Musyx/hw_aramdma, main/main/model/model
 
 ### Many callers blocked by one hub → rank hubs by unblock yield, not caller count
-Once a callee is too large to inline, its callers' code depends on its call site, so a hub can stay far below 100% and still unblock its callers. Yield is the number of blocked functions whose only stub blocker is that hub. Hubs with 11 callers and yield 0 gained nothing. `autoMovementDetermineWhatToDo`, with 5 callers and yield 5, went from 7.69% to 100% together with two callers once its 484-byte leaf had a body.
+Once a callee is too large to inline, its callers' code depends on its call site, so a hub can stay far below 100% and still unblock its callers. Yield is the number of blocked functions whose only stub blocker is that hub. Hubs with 11 callers and yield 0 gained nothing. `assignFielderToPresetLocation`, with 5 callers and yield 5, went from 7.69% to 100% together with two callers once its 484-byte leaf had a body.
 seen: game/game/fielding/fielder
 
 ### Scripted replace hits a second copy → make each edit single-site and anchored

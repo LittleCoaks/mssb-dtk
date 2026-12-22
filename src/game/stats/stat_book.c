@@ -10,6 +10,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_statBook
 #include "header_rep_data.h"
 #include "game/match_setup/pause_menu.h"
+#include "game/math/saturating_increment.h"
 
 extern u8 animRelated[0x124];
 extern u8 lineUpInfoStruct[2][9][4];
@@ -90,17 +91,17 @@ UIRecordDescriptor statBookRecords[59] = {
     {0x0003, 0x0000, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, 0x00000000, 0x00, 0x00, 0x0000, 0x00, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, 0x0000, 0x0000}
 };
 
-u8 lbl_3_data_27C40[2][6] = {
+u8 statBookColumnIconFrames[2][6] = {
     {0x00, 0x01, 0x02, 0x03, 0x04, 0x05},
     {0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B},
 };
 
-u8 lbl_3_data_27C4C[8] = {0x05, 0x07, 0x09, 0x0B, 0x0D, 0x0F, 0x00, 0x00};
+u8 statBookRowCloseFrames[8] = {0x05, 0x07, 0x09, 0x0B, 0x0D, 0x0F, 0x00, 0x00};
 
 struct {
     UIRecordDescriptor rec[2];
     u32 tail;
-} lbl_3_data_27C54 = {
+} mvpBannerRecords = {
     {
         {0x0000, 0x00BF, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, 0xFFFFFFFF, 0x01, 0x08, 0x00FF, 0x02, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, 0x0001, 0x0000},
         {0x0003, 0x0000, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, 0x00000000, 0x00, 0x00, 0x0000, 0x00, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, 0x0000, 0x0000}
@@ -118,27 +119,27 @@ void manageScoreboardGraphic(void);
 
 // .text:0x0015F410 size:0x164 mapped:0x8079E4A4
 void animateMVP_GameEnd(void) {
-    if (g_GameLogic._125 >= 3) {
-        if (g_GameLogic._125 == 3) {
+    if (g_GameLogic.gameStatusStep >= 3) {
+        if (g_GameLogic.gameStatusStep == 3) {
             animRelated[0xCF] = g_Scores.Inning;
             animRelated[0xD0] = g_Scores.halfInning;
             insertSceneTask(gameEndScene_init, 2);
         }
-        if (g_GameLogic._125 == 4 && g_GameLogic.framesInGameStatus_copy == 1) {
+        if (g_GameLogic.gameStatusStep == 4 && g_GameLogic.framesInGameStatus_copy == 1) {
             insertSceneTask(mvpBanner_init, 2);
         }
-        if (g_GameLogic._125 == 7) {
+        if (g_GameLogic.gameStatusStep == 7) {
             if (g_GameLogic.framesInGameStatus_copy == 1) {
-                if (pauseControl._1D8 == 0 && g_GameLogic._11A != 0) {
+                if (pauseControl._1D8 == 0 && g_GameLogic.endGameScreenShown != 0) {
                     insertSceneTask(manageScoreboardGraphic, 2);
                     insertSceneTask(mvpScoreboard_init, 2);
-                    g_GameLogic._11A = 0;
-                } else if (g_GameLogic._11A != 1) {
+                    g_GameLogic.endGameScreenShown = 0;
+                } else if (g_GameLogic.endGameScreenShown != 1) {
                     insertSceneTask(statBook_init, 2);
-                    g_GameLogic._11A = 1;
+                    g_GameLogic.endGameScreenShown = 1;
                 }
             }
-        } else if (g_GameLogic._125 == 5) {
+        } else if (g_GameLogic.gameStatusStep == 5) {
             if (g_GameLogic.framesInGameStatus_copy == 1) {
                 insertSceneTask(fn_8004D0F0, 2);
             }
@@ -156,7 +157,7 @@ void gameEndScene_init(void) {
 void gameEndScene_update(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
-    if (g_GameLogic._125 == 10) {
+    if (g_GameLogic.gameStatusStep == 10) {
         removeGraphicsElementFromScene(node);
         removeCurrentDrawingItem();
     }
@@ -188,7 +189,7 @@ void mvpScoreboard_init(void) {
 void mvpScoreboard_update(void) {
     StatBookScene* scene = (StatBookScene*)currentDrawingItem;
 
-    if (g_GameLogic._125 == 10) {
+    if (g_GameLogic.gameStatusStep == 10) {
         goto remove;
     }
     if (pauseControl.cursor == 0) {
@@ -237,12 +238,12 @@ void statBook_init(void) {
     }
     team = g_GameLogic.homeTeamInd ^ g_GameLogic.scoreBook_teamDisplayed;
     if (g_GameLogic.teamIsCPU[team] != 0) {
-        load_Icon(scene, 0x39, 1, 3, g_GameLogic.teams[team] + 4);
+        load_Icon(scene, 0x39, 1, 3, g_GameLogic.teamPort[team] + 4);
     } else {
-        load_Icon(scene, 0x39, 1, 3, g_GameLogic.teams[team]);
+        load_Icon(scene, 0x39, 1, 3, g_GameLogic.teamPort[team]);
     }
     for (i = 0; i < 6; i++) {
-        load_Icon(scene, i + 0x2B, 1, 0xF, lbl_3_data_27C40[g_GameLogic.scoreBook_batter_pitcherStatsDisplayed][i]);
+        load_Icon(scene, i + 0x2B, 1, 0xF, statBookColumnIconFrames[g_GameLogic.scoreBook_batter_pitcherStatsDisplayed][i]);
     }
     if (g_GameLogic.scoreBook_batter_pitcherStatsDisplayed == 0) {
         REC(scene, 53)->frame = 5 << 16;
@@ -267,14 +268,10 @@ void statBook_update(void) {
     int j;
     UIRecord* sprite;
 
-    if (scene->timer < 0xFFFE) {
-        scene->timer++;
-    } else {
-        scene->timer = 0xFFFF;
-    }
+    SATURATING_INCREMENT_U16(scene->timer);
     transitionDone = FALSE;
     animRelated[0xD2] = 0;
-    if (g_GameLogic._125 == 10) {
+    if (g_GameLogic.gameStatusStep == 10) {
         goto remove;
     }
 
@@ -323,7 +320,7 @@ void statBook_update(void) {
             animRelated[0xD2] = 1;
             scene->timer = 0;
             scene->state = 5;
-        } else if (g_GameLogic._125 == 8) {
+        } else if (g_GameLogic.gameStatusStep == 8) {
             animRelated[0xD2] = 1;
             scene->timer = 0;
             scene->state = 9;
@@ -372,9 +369,9 @@ void statBook_update(void) {
             }
             team = g_GameLogic.homeTeamInd ^ scene->teamDisplayed;
             if (g_GameLogic.teamIsCPU[team] != 0) {
-                load_Icon(scene, 0x39, 1, 3, g_GameLogic.teams[team] + 4);
+                load_Icon(scene, 0x39, 1, 3, g_GameLogic.teamPort[team] + 4);
             } else {
-                load_Icon(scene, 0x39, 1, 3, g_GameLogic.teams[team]);
+                load_Icon(scene, 0x39, 1, 3, g_GameLogic.teamPort[team]);
             }
             compileStatsForBook(scene);
         }
@@ -448,7 +445,7 @@ void statBook_update(void) {
                 REC(scene, i)->playMode = UI_PLAY_FORWARD;
             }
             for (i = 0; i < 6; i++) {
-                load_Icon(scene, i + 0x2B, 1, 0xF, lbl_3_data_27C40[scene->statsDisplayed][i]);
+                load_Icon(scene, i + 0x2B, 1, 0xF, statBookColumnIconFrames[scene->statsDisplayed][i]);
             }
             if (scene->statsDisplayed == 0) {
                 REC(scene, 53)->frame = 5 << 16;
@@ -504,7 +501,7 @@ void statBook_update(void) {
                 REC(scene, 53)->playMode = UI_PLAY_FORWARD;
             }
         }
-        if (frame <= lbl_3_data_27C4C[0] + 5) {
+        if (frame <= statBookRowCloseFrames[0] + 5) {
             if (scene->statsDisplayed == 0) {
                 REC(scene, 49)->playMode = UI_PLAY_FORWARD;
                 REC(scene, 50)->playMode = UI_PLAY_BACKWARD;
@@ -514,17 +511,17 @@ void statBook_update(void) {
             }
         }
         for (i = 0; i < 5; i++) {
-            if (frame <= lbl_3_data_27C4C[i] + 5) {
+            if (frame <= statBookRowCloseFrames[i] + 5) {
                 REC(scene, 2 + i)->playMode = UI_PLAY_BACKWARD;
             }
         }
         for (i = 0; i < 6; i++) {
-            if (frame <= lbl_3_data_27C4C[i] + 5) {
+            if (frame <= statBookRowCloseFrames[i] + 5) {
                 REC_AT(scene, 0x2B, i)->playMode = UI_PLAY_BACKWARD;
             }
         }
         for (i = 0; i < 6; i++) {
-            if (frame <= lbl_3_data_27C4C[i] + 5) {
+            if (frame <= statBookRowCloseFrames[i] + 5) {
                 for (j = 0; j < 6; j++) {
                     REC_AT(scene, 7 + j, i * 6)->playMode = UI_PLAY_BACKWARD;
                 }
@@ -883,7 +880,7 @@ void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
 void mvpBanner_init(void) {
     StatBookScene* scene = (StatBookScene*)currentDrawingItem;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_27C54.rec);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, mvpBannerRecords.rec);
     if (StatsScreenScores.mvpKind == 2) {
         REC(scene, 0)->elementIndex = 0xD3;
     } else if (StatsScreenScores.mvpKind == 3) {
@@ -896,7 +893,7 @@ void mvpBanner_init(void) {
 void mvpBanner_update(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
-    if (g_GameLogic._125 == 7) {
+    if (g_GameLogic.gameStatusStep == 7) {
         removeGraphicsElementFromScene(node);
         removeCurrentDrawingItem();
     }

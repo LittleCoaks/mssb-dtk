@@ -11,8 +11,8 @@ extern s8 lineUpInfoStruct[2][9][4];
 
 // .text:0x0001E328 size:0xC4 mapped:0x8065D3BC
 void initializeAIConstants(void) {
-    g_AiLogic._46 = (int)g_GameLogic.AIDifficulty0Special3Weak[0] * 0xFF / 4;
-    g_AiLogic._47 = (int)g_GameLogic.AIDifficulty0Special3Weak[1] * 0xFF / 4;
+    g_AiLogic.aiLevelScaled[0] = (int)g_GameLogic.AIDifficulty0Special3Weak[0] * 0xFF / 4;
+    g_AiLogic.aiLevelScaled[1] = (int)g_GameLogic.AIDifficulty0Special3Weak[1] * 0xFF / 4;
     resetBatterAIBoxPosition();
     pauseControl._202[0] = 0;
     pauseControl._202[1] = 0;
@@ -34,10 +34,10 @@ void someRosterMemoryManagement(void) {
 
     resetLastPitchData();
     for (i = 0; i < 10; i++) {
-        pauseControl.battingOrderCopy[g_GameLogic.homeTeamBattingInd_fieldingTeam][i * 2] =
-            g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][i][0];
-        pauseControl.battingOrderCopy[g_GameLogic.homeTeamBattingInd_fieldingTeam][i * 2 + 1] =
-            g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][i][1];
+        pauseControl.battingOrderCopy[g_GameLogic.battingTeamIsHome][i * 2] =
+            g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.battingTeamIsHome][i][0];
+        pauseControl.battingOrderCopy[g_GameLogic.battingTeamIsHome][i * 2 + 1] =
+            g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.battingTeamIsHome][i][1];
     }
     for (team = 0; team < 2; team++) {
         for (i = 0; i < 9; i++) {

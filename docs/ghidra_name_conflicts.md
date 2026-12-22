@@ -27,8 +27,8 @@ are true same-offset disagreements rather than layout drift.
 | `GameControlsStruct` | 0x0000 | `homeTeamInd[2]` | `firstBattingTeam(P1/P2)` |
 | `GameControlsStruct` | 0x0004 | `teamBatting` | `battingTeam(P1/P2)` |
 | `GameControlsStruct` | 0x0008 | `teamFielding` | `fieldingTeam(P1/P2)` |
-| `GameControlsStruct` | 0x000C | `homeTeamBattingInd_fieldingTeam` | `battingTeam(A/H)` |
-| `GameControlsStruct` | 0x0010 | `awayTeamBattingInd_battingTeam` | `fieldingTeam(A/H)` |
+| `GameControlsStruct` | 0x000C | `battingTeamIsHome` | `battingTeam(A/H)` |
+| `GameControlsStruct` | 0x0010 | `fieldingTeamIsHome` | `fieldingTeam(A/H)` |
 | `GameControlsStruct` | 0x0024 | `logo[2]` | `logo(A/H)` |
 | `GameControlsStruct` | 0x003C | `battingOrderAndPositionMapping[2][10][2]` | `battingOrderAndPositionMapping(firstPairIsPitcher)(A/H)` |
 | `GameControlsStruct` | 0x00DC | `currentBatterPerTeam[2]` | `currentBatterPerTeam(1-indexed)` |
@@ -37,13 +37,13 @@ are true same-offset disagreements rather than layout drift.
 | `GameControlsStruct` | 0x0104 | `framePlayEnd` | `playEndFrame` |
 | `GameControlsStruct` | 0x0110 | `scoreBook_batter_pitcherStatsDisplayed` | `scoreBook_batter/pitcherStatsDisplayed` |
 | `GameControlsStruct` | 0x0116 | `scoreBook_logoFadeDirectionLeft_Right` | `scoreBook_logoFadeDirectionLeft/Right` |
-| `GameControlsStruct` | 0x012B | `pre_PostMiniGameInd` | `pre/PostMiniGameInd?` |
+| `GameControlsStruct` | 0x012B | `playersResetPending` | `pre/PostMiniGameInd?` |
 | `GameControlsStruct` | 0x0136 | `writeOnly_always0_2` | `writeOnly_always0_` |
 | `GameControlsStruct` | 0x0137 | `playOverFadeOutStarted` | `challengeCampaignOverRelated` |
 | `GameControlsStruct` | 0x013C | `scoutFlag_VsScreenInd` | `scoutFlag/VsScreenInd` |
 | `GameControlsStruct` | 0x014A | `TeamStars[2]` | `TeamStars(P1/P2)` |
 | `GameControlsStruct` | 0x014C | `IsStarChance` | `starChanceCd` |
-| `InMemBallType` | 0x19D8 | `ballWillHitBallPos` | `ballWillHitWallXPos` |
+| `InMemBallType` | 0x19D8 | `ballWillHitWallPos` | `ballWillHitWallXPos` |
 | `InMemBallType` | 0x19F8 | `throwTarget` | `throwTargetX` |
 | `InMemBallType` | 0x1A18 | `ballVelocityPercent` | `ballXVelocity%` |
 | `InMemBallType` | 0x1A28 | `groundYForBounces` | `const_0.15(/0.35ToyField)GroundYForBounces` |
@@ -163,7 +163,7 @@ are true same-offset disagreements rather than layout drift.
 | `0x80677824` | function | `setNewSelectedFielder_determinePriorSelectedFielder_sAutoMovement` | `setNewSelectedFielder_determinePriorSelectedFielder'sAutoMovement` |
 | `0x80678e58` | function | `resetFielderSelection` | `unused?FUN_80678e58` |
 | `0x8067bd44` | function | `autoMovement9_OffBase_coverHome` | `autoMovement9_OffBase/coverHome?` |
-| `0x8067d724` | function | `knockoutRelated_Grounder_Liner` | `knockoutRelated-Grounder/Liner` |
+| `0x8067d724` | function | `fielding_reassignAfterKnockout_grounder` | `fielding_reassignAfterKnockout-Grounder/Liner` |
 | `0x80681110` | function | `decideWhenToLeaveFunction2_16_18` | `decideWhenToLeaveFunction2/16/18` |
 | `0x80684428` | function | `autoMovement2_18_goTowardsBall_phase2` | `autoMovement2/18_goTowardsBall_phase2` |
 | `0x8068a5a8` | function | `autoMovement7_8_outfiederNoCatch_Phase1` | `autoMovement7/8_outfiederNoCatch_Phase1` |
@@ -174,7 +174,7 @@ are true same-offset disagreements rather than layout drift.
 | `0x806a94a8` | function | `animateStarHits_Pitches` | `animateStarHits/Pitches?` |
 | `0x806b55ec` | function | `endOfGameStats_MVP` | `endOfGameStats+MVP` |
 | `0x806b5b30` | function | `steal_pickoff_incrementSteal_runsStats` | `steal/pickoff_incrementSteal+runsStats` |
-| `0x806b7608` | function | `pickoff_infieldThrow_related` | `pickoff/infieldThrow_related` |
+| `0x806b7608` | function | `checkForLateThrowError` | `pickoff/infieldThrow_related` |
 | `0x806c375c` | function | `runnerAI_ballHeldDecision` | `runnerAI?2` |
 | `0x806c5f8c` | function | `running_atBatSteals_checkForPerfect` | `running_beginSteal,CheckForPerfect` |
 | `0x806c64b8` | function | `running_beginFrame` | `running_CheckForForceOuts,UpdateStamina,UpdateTagOutVars` |
@@ -195,7 +195,7 @@ are true same-offset disagreements rather than layout drift.
 | `0x806df0ac` | function | `shortAngleToRad_Capped` | `someAngleFun` |
 | `0x806e8790` | function | `fielderBodyCheck_setStatus_Pos_Velo` | `fielderBodyCheck_setStatus+Pos+Velo` |
 | `0x806ea644` | function | `initializeThrowAngle_Speed_Length` | `initializeThrowAngle&Speed&Length` |
-| `0x806f4d48` | function | `unused_MaybePractice` | `unused?MaybePractice` |
+| `0x806f4d48` | function | `unused_practiceMenu_updateMusic` | `unused?MaybePractice` |
 | `0x806f6f84` | function | `vecDotProduct` | `DistanceSquared` |
 | `0x806fb370` | function | `animateDustCloudsBehindFielder_Runner` | `animateDustCloudsBehindFielder/Runner` |
 | `0x80712164` | function | `chomp_updateStalking` | `chompState3-longDistanceAttack/Stalk` |
@@ -239,9 +239,9 @@ are true same-offset disagreements rather than layout drift.
 | `0x80892968` | data | `g_BallsStrikesOuts` | `BallsStrikesOutsStruct` |
 | `0x8089298c` | data | `g_GameLogic` | `gameControls` |
 | `0x80892ae4` | data | `g_AiLogic` | `AIStruct` |
-| `0x80892ba0` | data | `g_UnkSimulation_31AC0` | `unkSimulationRelatedStruct` |
+| `0x80892ba0` | data | `g_SimulationControl` | `unkSimulationRelatedStruct` |
 | `0x80892f8c` | data | `g_UnkAnimation_31EAC` | `unkAnimRelatedStruct` |
-| `0x808937f8` | data | `g_UnkSound_32718` | `textRelated` |
+| `0x808937f8` | data | `g_HudEventQueue` | `textRelated` |
 | `0x80893928` | data | `g_Controls` | `inMemControls` |
 | `0x80893b18` | data | `pitchingInfo_A_H` | `pitchingInfo(A/H)` |
 | `0x80895fd4` | data | `g_Practice` | `practiceStruct` |

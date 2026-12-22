@@ -20,7 +20,7 @@ void bowserStarSwing_spawnTrail(void) {
     VecXYZ delta;
     int effectIndex;
 
-    if (g_GameLogic.bOD_framesInLiveBallScene >= 0) {
+    if (g_GameLogic.framesInLiveBallScene >= 0) {
         effectIndex = 2;
     } else {
         effectIndex = g_Ball.framesSinceHit > 0;

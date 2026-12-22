@@ -5,6 +5,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/mtx.h"
 #include "HugeAnimStruct.h"
+#include "main/graphics/texture_header.h"
 
 // One 0x50-byte particle emitter slot.
 typedef struct _FireEmitterSlot {
@@ -182,10 +183,10 @@ static FireEmitterHeader fireEmitterHeaders[3] = {
     },
 };
 // Hand tracking vectors.
-static Vec lbl_3_data_1824C = { 0.0f, 0.0f, 1.0f };
-static Vec lbl_3_data_18258 = { 0.0f, 0.0f, -0.2f };
+static Vec handFireDirection = { 0.0f, 0.0f, 1.0f };
+static Vec handFireOffset = { 0.0f, 0.0f, -0.2f };
 static u32 lbl_3_data_18264[1] = { 0 };
-static FireEmitterConfig lbl_3_data_18268 = {
+static FireEmitterConfig fireBurstEmitterConfig = {
     0x0,
     {
         0x00, 0x00, 0x00, 0x19, 0x00, 0x00, 0x00, 0x64,
@@ -209,17 +210,16 @@ extern void fn_8002F5F4(Vec* start, Vec* dir, FireEmitterHeader* header);
 extern void fn_80030D88(Vec* start, Vec* dir, FireEmitterSlot* slot, int arg);
 extern void fn_80030470(Vec* start, Vec* dir, Vec* end, FireEmitterSlot* slot, int arg);
 extern void fn_8002955C(Vec* pos, int arg, void* emitter);
-extern void convertTextureHeader(void* tex);
 
 // .text:0x000CB6EC size:0x4C
-void fn_3_CB6EC(f32 x, f32 y, f32 z) {
+void pitcherFire_spawnBurst(f32 x, f32 y, f32 z) {
     Vec pos;
 
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    lbl_3_data_18268.texture = g_SceneEffects.burstTexture;
-    fn_8002955C(&pos, 0, &lbl_3_data_18268);
+    fireBurstEmitterConfig.texture = g_SceneEffects.burstTexture;
+    fn_8002955C(&pos, 0, &fireBurstEmitterConfig);
 }
 
 // .text:0x000CB6B4 size:0x38
@@ -239,7 +239,7 @@ void fireStarSwing_spawnTrail(int mode) {
     s32 state;
     s32 i;
 
-    if (g_GameLogic.bOD_framesInLiveBallScene >= 0) {
+    if (g_GameLogic.framesInLiveBallScene >= 0) {
         state = 2;
     } else {
         state = g_Ball.framesSinceHit > 0;
@@ -274,7 +274,7 @@ void animatePitchersHandOnFire(void) {
     s32 i;
     u16 anim;
 
-    if (PSVECMag(&lbl_3_data_1824C) && actor != NULL) {
+    if (PSVECMag(&handFireDirection) && actor != NULL) {
         fireEmitterSlots[3][0].texture = fireEmitterSlots[3][1].texture = fireEmitterSlots[3][2].texture =
             g_SceneEffects.burstTexture;
         fireEmitterSlots[3][0].effectId = 0x15;
@@ -294,11 +294,11 @@ void animatePitchersHandOnFire(void) {
             } while (lbl_3_data_6660[++i * 2] != 0xFFFF);
         }
         getAnimRelatedCoordinates(0, anim, (VecXYZ*)&pos);
-        PSVECAdd(&pos, &lbl_3_data_18258, &pos);
+        PSVECAdd(&pos, &handFireOffset, &pos);
         if (lbl_80366158._28 == 0) {
-            fn_80030D88(&pos, &lbl_3_data_1824C, &fireEmitterSlots[3][1], 5);
-            fn_80030D88(&pos, &lbl_3_data_1824C, &fireEmitterSlots[3][2], 5);
-            fn_80030470(&pos, &lbl_3_data_1824C, &lbl_3_data_1824C, &fireEmitterSlots[3][0], 5);
+            fn_80030D88(&pos, &handFireDirection, &fireEmitterSlots[3][1], 5);
+            fn_80030D88(&pos, &handFireDirection, &fireEmitterSlots[3][2], 5);
+            fn_80030470(&pos, &handFireDirection, &handFireDirection, &fireEmitterSlots[3][0], 5);
         }
     }
 }

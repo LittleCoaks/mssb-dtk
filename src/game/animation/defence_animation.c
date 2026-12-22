@@ -73,7 +73,7 @@ void animateDefence(void) {
             continue;
         }
         model->displayState = 0;
-        model->terrain = fielder->terrainOrCollisionRelated;
+        model->terrain = fielder->terrainUnderfoot;
         if (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION) {
             continue;
         }
@@ -94,7 +94,7 @@ void animateDefence(void) {
             model->position.z = fielder->pos.z;
         }
         orientation = computeAdjustedFielderOrientation(i);
-        if (fielder->_020A != FALSE) {
+        if (fielder->keepAnimOrientationInd != FALSE) {
             orientation = anim->orientation;
         }
         model->orientation = orientation;

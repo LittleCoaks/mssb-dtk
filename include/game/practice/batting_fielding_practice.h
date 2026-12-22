@@ -5,14 +5,14 @@
 
 void fieldingPracticeResetTutorialState(void);
 void fieldingPracticeControl(void);
-void fieldingPracticeRelated(void);
-void fieldingPracticeInitialization(void);
+void fieldingPracticeSetup(void);
+void fieldingPracticeRunFrame(void);
 BOOL fieldingPracticeUpdateCompletion(void);
 void fieldingPracticePrepareNextPlay(void);
 void fieldingPracticeBeginPlay(void);
 void fieldingPracticeAtBat(void);
 void fieldingPracticeLiveBall(void);
-void practice_fieldingRelated(void);
+void fieldingPracticeCheckPlayEnd(void);
 void fieldingPracticeEndPlay(void);
 void fieldingPracticeSetPitcherConstants(void);
 void fn_3_B0D78(void);
@@ -21,15 +21,15 @@ int batterAI_buntForPractice(void);
 void fieldingPractice_setHitVariables(void);
 void battingPracticeControl(void);
 void battingPracticeResetTutorialState(void);
-void battingPracticeSwitcher(void);
-void battingPracticeSomething(void);
+void battingPracticeSetup(void);
+void battingPracticeRunFrame(void);
 BOOL battingPracticeUpdateCompletion(void);
 void battingPracticePrepareNextPlay(void);
-void battingPracticeRelated(void);
-void someBattingPitchingCallFuns(void);
+void battingPracticeBeginPlay(void);
+void battingPracticeAtBat(void);
 void battingPracticeLiveBall(void);
-void guidedPracticeRelated(void);
-void practiceRelatedPostPlay(void);
+void battingPracticeCountAttempt(void);
+void battingPracticeCheckPlayEnd(void);
 void battingPracticeEndPlay(void);
 
 #endif // !__GAME_PRACTICE_BATTING_FIELDING_PRACTICE_H_

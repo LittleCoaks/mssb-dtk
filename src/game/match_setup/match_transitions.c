@@ -6,7 +6,7 @@
 #include "HugeAnimStruct.h"
 
 extern u8 animRelated[0x124];
-extern u8 constantList[0x1C];
+extern u8 practiceLineupCharIDs[0x1C];
 extern BOOL practice_loadAllGraphics(int team);
 extern void fn_8001196C(void);
 extern void fn_80011A60(void);
@@ -72,28 +72,28 @@ BOOL loadRunnerActors(void) {
     if (mode == GAME_TYPE_EXHIBITION_GAME || mode == GAME_TYPE_DEMO || mode == GAME_TYPE_CHALLENGE || (mode == GAME_TYPE_PRACTICE && g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_FIELDING)) {
         *(s16*)&animRelated[0x9E] = g_Runners[0].charID;
     } else if (mode == GAME_TYPE_PRACTICE && g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING) {
-        *(s16*)&animRelated[0x9E] = constantList[g_Practice.rosterID];
+        *(s16*)&animRelated[0x9E] = practiceLineupCharIDs[g_Practice.rosterID];
     }
 
     if (mode == GAME_TYPE_EXHIBITION_GAME || mode == GAME_TYPE_DEMO || mode == GAME_TYPE_CHALLENGE || (mode == GAME_TYPE_PRACTICE && g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_FIELDING)) {
-        cur = g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam];
+        cur = g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome];
         next = cur + 1;
         if (next > 9) {
             next = 1;
         }
-        *(s16*)&animRelated[0xA0] = inMemRoster[g_GameLogic.teamBatting][g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][next][0]].stats.CharID;
+        *(s16*)&animRelated[0xA0] = inMemRoster[g_GameLogic.teamBatting][g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.battingTeamIsHome][next][0]].stats.CharID;
     } else if (mode == GAME_TYPE_PRACTICE && g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING) {
-        cur = g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam];
-        *(s16*)&animRelated[0xA0] = inMemRoster[g_GameLogic.teamBatting][g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][cur][0]].stats.CharID;
+        cur = g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome];
+        *(s16*)&animRelated[0xA0] = inMemRoster[g_GameLogic.teamBatting][g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.battingTeamIsHome][cur][0]].stats.CharID;
     }
 
     if (mode == GAME_TYPE_EXHIBITION_GAME || mode == GAME_TYPE_CHALLENGE || mode == GAME_TYPE_DEMO) {
-        cur = g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam];
+        cur = g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome];
         next = cur + 1;
         if (next > 9) {
             next = 1;
         }
-        *(s16*)&animRelated[0xA2] = inMemRoster[g_GameLogic.teamBatting][g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][next][0]].stats.CharID;
+        *(s16*)&animRelated[0xA2] = inMemRoster[g_GameLogic.teamBatting][g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.battingTeamIsHome][next][0]].stats.CharID;
     }
     return TRUE;
 }
@@ -210,7 +210,7 @@ BOOL loadMVPMaybe(void) {
     switch (animRelated[0x9A]) {
     case 0:
         HUGE_ANIM_FLAG(0x2D77) = 0;
-        sound_crowd_EffectsStruct._2C = 0;
+        sound_crowd_EffectsStruct.characterBankLoadStep = 0;
         animRelated[0x9A]++;
         break;
     case 1:

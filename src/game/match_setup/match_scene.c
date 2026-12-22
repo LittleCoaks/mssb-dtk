@@ -123,7 +123,7 @@ void pauseMenu_openTeamManagement(void) {
             SET_MENU(MENU_HEADER_STAR_MISSIONS);
             break;
         }
-        createTeamManagementScreen_inGame(0, g_GameLogic.teams[pauseControl.port], pauseControl.port);
+        createTeamManagementScreen_inGame(0, g_GameLogic.teamPort[pauseControl.port], pauseControl.port);
     }
     if (pc->state == 5) {
         menuNumber[0x26] = 1;
@@ -478,9 +478,9 @@ void pauseMenu_ControlsMenu(void) {
     addGraphicsElementToScene((DrawingSceneStruct*)scene, pauseControlsMenuRecords);
     for (i = 0; i < 2; i++) {
         if (g_GameLogic.teamIsCPU[i]) {
-            team = g_GameLogic.teams[i] + 4;
+            team = g_GameLogic.teamPort[i] + 4;
         } else {
-            team = g_GameLogic.teams[i];
+            team = g_GameLogic.teamPort[i];
         }
         if (i == 0) {
             load_Icon(scene, 4, 1, 0x46, team);
@@ -500,22 +500,22 @@ void pauseMenu_ControlsMenu(void) {
         }
         load_Icon(scene, base, 1, 0x116, lbl_3_data_E0D0[0]);
         load_Icon(scene, base, 2, 0x116, lbl_3_data_E0D0[1]);
-        if (inningSetting.controlOptions[g_GameLogic.teams[i]].easyBatting) {
+        if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].easyBatting) {
             REC(scene, base)->frame = 0xA0000;
         }
         load_Icon(scene, base + 1, 1, 0x116, lbl_3_data_E0D0[2]);
         load_Icon(scene, base + 1, 2, 0x116, lbl_3_data_E0D0[3]);
-        if (inningSetting.controlOptions[g_GameLogic.teams[i]].autoFielding) {
+        if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoFielding) {
             REC(scene, base + 1)->frame = 0xA0000;
         }
         load_Icon(scene, base + 2, 1, 0x116, lbl_3_data_E0D0[4]);
         load_Icon(scene, base + 2, 2, 0x116, lbl_3_data_E0D0[5]);
-        if (inningSetting.controlOptions[g_GameLogic.teams[i]].autoRunning) {
+        if (inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoRunning) {
             REC(scene, base + 2)->frame = 0xA0000;
         }
         load_Icon(scene, base + 3, 1, 0x116, lbl_3_data_E0D0[7]);
         load_Icon(scene, base + 3, 2, 0x116, lbl_3_data_E0D0[6]);
-        if (!inningSetting.controlOptions[g_GameLogic.teams[i]].dropSpot) {
+        if (!inningSetting.controlOptions[g_GameLogic.teamPort[i]].dropSpot) {
             REC(scene, base + 3)->frame = 0xA0000;
         }
     }
@@ -577,13 +577,13 @@ void pauseControlsMenu_update(void) {
                 c = j + 9;
             }
             if (j == 0) {
-                on = inningSetting.controlOptions[g_GameLogic.teams[i]].easyBatting;
+                on = inningSetting.controlOptions[g_GameLogic.teamPort[i]].easyBatting;
             } else if (j == 1) {
-                on = inningSetting.controlOptions[g_GameLogic.teams[i]].autoFielding;
+                on = inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoFielding;
             } else if (j == 2) {
-                on = inningSetting.controlOptions[g_GameLogic.teams[i]].autoRunning;
+                on = inningSetting.controlOptions[g_GameLogic.teamPort[i]].autoRunning;
             } else {
-                on = inningSetting.controlOptions[g_GameLogic.teams[i]].dropSpot ^ 1;
+                on = inningSetting.controlOptions[g_GameLogic.teamPort[i]].dropSpot ^ 1;
             }
             if (on) {
                 REC(scene, c)->playMode = UI_PLAY_FORWARD;
@@ -688,27 +688,27 @@ void animateMatchScene(void) {
                 }
             }
             if (g_d_GameSettings.exhibitionMatchInd == 0 && g_GameLogic.gameStatus == GAME_STATUS_AT_BAT &&
-                animRelated[0xB3] == 1 && g_UnkSound_32718._07 == 0) {
+                animRelated[0xB3] == 1 && g_HudEventQueue.currentEvent == 0) {
                 insertSceneTask(scoutMissionStart_init, 2);
                 insertSceneTask(scoutMissionProgress_init, 2);
                 animRelated[0xB3] = 2;
             }
             if (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE) {
-                if (g_GameLogic._125 == 0) {
+                if (g_GameLogic.gameStatusStep == 0) {
                     insertSceneTask(teamLogosHud_init, 2);
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION) {
-                if (g_GameLogic._125 == 0) {
+                if (g_GameLogic.gameStatusStep == 0) {
                     insertSceneTask(manageScoreboardGraphic, 2);
                     insertSceneTask(upcomingBattersHud_init, 2);
                     animRelated[0xCF] = g_Scores.Inning;
                     animRelated[0xD0] = g_Scores.halfInning;
                 }
-                if (g_GameLogic._125 == 9) {
+                if (g_GameLogic.gameStatusStep == 9) {
                     animRelated[0xCD] = 1;
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_END_OF_GAME) {
-                if (g_GameLogic._125 == 0) {
+                if (g_GameLogic.gameStatusStep == 0) {
                     insertSceneTask(relatedToAnimatingEndOfGame, 2);
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {
@@ -727,11 +727,11 @@ void animateMatchScene(void) {
                     animRelated[0xAD] = 0;
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {
-                if (g_GameLogic._125 == 2) {
+                if (g_GameLogic.gameStatusStep == 2) {
                     insertSceneTask(championshipHud_init, 2);
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_END) {
-                if (g_GameLogic._125 == 1 && animRelated[0xC5] == 0) {
+                if (g_GameLogic.gameStatusStep == 1 && animRelated[0xC5] == 0) {
                     insertSceneTask(homeRunScoreTicker_init, 2);
                     animRelated[0xC5] = 1;
                 }
@@ -796,35 +796,35 @@ void manageEventStates(void) {
     if (status == GAME_STATUS_INNING_TRANSITION ||
         (u8)(status - GAME_STATUS_HOMERUN_END) <= GAME_STATUS_CHAMPIONSHIP - GAME_STATUS_HOMERUN_END ||
         status == GAME_STATUS_0x18) {
-        g_UnkSound_32718.queue[0] = 0;
-        g_UnkSound_32718.queue[1] = 0;
-        g_UnkSound_32718.queue[2] = 0;
-        g_UnkSound_32718.queue[3] = 0;
-        g_UnkSound_32718.queue[4] = 0;
+        g_HudEventQueue.queue[0] = 0;
+        g_HudEventQueue.queue[1] = 0;
+        g_HudEventQueue.queue[2] = 0;
+        g_HudEventQueue.queue[3] = 0;
+        g_HudEventQueue.queue[4] = 0;
     } else {
-        if (g_UnkSound_32718._07 == 0) {
-            u8 next = g_UnkSound_32718.queue[0];
+        if (g_HudEventQueue.currentEvent == 0) {
+            u8 next = g_HudEventQueue.queue[0];
 
             if (next != 0) {
                 if (g_Stats.replayInd == 0) {
                     started = TRUE;
-                    g_UnkSound_32718._07 = next;
-                    g_UnkSound_32718.queue[0] = g_UnkSound_32718.queue[1];
-                    g_UnkSound_32718.queue[1] = g_UnkSound_32718.queue[2];
-                    g_UnkSound_32718.queue[2] = g_UnkSound_32718.queue[3];
-                    g_UnkSound_32718.queue[3] = g_UnkSound_32718.queue[4];
-                    g_UnkSound_32718.queue[4] = 0;
-                    g_UnkSound_32718._00 = 0;
+                    g_HudEventQueue.currentEvent = next;
+                    g_HudEventQueue.queue[0] = g_HudEventQueue.queue[1];
+                    g_HudEventQueue.queue[1] = g_HudEventQueue.queue[2];
+                    g_HudEventQueue.queue[2] = g_HudEventQueue.queue[3];
+                    g_HudEventQueue.queue[3] = g_HudEventQueue.queue[4];
+                    g_HudEventQueue.queue[4] = 0;
+                    g_HudEventQueue.framesInCurrentEvent = 0;
                 }
                 sndFXKeyOff(sound_crowd_EffectsStruct.batterChargeVoice);
             }
         } else {
-            g_UnkSound_32718._00++;
-            if (g_UnkSound_32718.queue[0] != 0 && g_UnkSound_32718._00 < 60) {
-                g_UnkSound_32718._00 = 60;
+            g_HudEventQueue.framesInCurrentEvent++;
+            if (g_HudEventQueue.queue[0] != 0 && g_HudEventQueue.framesInCurrentEvent < 60) {
+                g_HudEventQueue.framesInCurrentEvent = 60;
             }
         }
-        if (hudEventTimings[g_UnkSound_32718._07][0] >= 0 && started) {
+        if (hudEventTimings[g_HudEventQueue.currentEvent][0] >= 0 && started) {
             insertSceneTask(handleInGameEventsAndSoundEffects, 2);
         }
     }

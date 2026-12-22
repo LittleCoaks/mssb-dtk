@@ -18,6 +18,7 @@
 #include "stl/math.h"
 #include "stl/string.h"
 #include "HugeAnimStruct.h"
+#include "main/effects/dust.h"
 
 
 typedef struct _FielderAnimObject {
@@ -82,7 +83,6 @@ typedef struct _DustParams {
 DustParams fielderDustParams = {
     41, 120, 240, 40, 10, 80000, 10000, 15000, 10000, 300, 10, 60, 200, 55, 26, 0,
 };
-extern void* lbl_803CBD0C;
 extern DustParticle* fn_80031F34(DustParticle* particles, int count);
 
 // .text:0x0016D5E4 size:0x22C mapped:0x807AC678
@@ -106,10 +106,10 @@ void processBallFielderCollision(u8 source) {
         pos.y = threshold;
     } else {
         speed = PSVECMag((Vec*)&g_Ball.physicsSubstruct.velocity);
-        if (g_Ball.AtBat_Contact_BallPos.y <= threshold &&
-            ((g_Ball.maybeCollisionRelated & 0x7F) != BALL_COLLISION_TYPE_ROUGH_TERRAIN ||
+        if (g_Ball.ballPosition.y <= threshold &&
+            ((g_Ball.prevCollisionCode & 0x7F) != BALL_COLLISION_TYPE_ROUGH_TERRAIN ||
              g_Ball.pastCoordinates[0].y > threshold) && speed >= 0.05) {
-            memcpy(&pos, &g_Ball.AtBat_Contact_BallPos, sizeof(Vec));
+            memcpy(&pos, &g_Ball.ballPosition, sizeof(Vec));
         } else {
             return;
         }
