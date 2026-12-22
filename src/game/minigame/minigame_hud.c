@@ -900,7 +900,7 @@ void minigameHudSpawnScenes(void) {
             ((MinigameHudScene*)insertSceneTask(minigame_pointsTally, 2))->_18 = 1;
         }
     } else if (status == GAME_STATUS_0x29) {
-        if (g_MatchHudState[0xD9] == 0 && g_GameLogic.framesOfExitingToMenu == 0) {
+        if (g_MatchHudState[MATCH_HUD_MENU_BANNER_SHOWN] == 0 && g_GameLogic.framesOfExitingToMenu == 0) {
             insertSceneTask(minigameHudBannerInit, 2);
         }
         if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
@@ -975,7 +975,7 @@ void minigameHudSpawnScenes(void) {
 // .text:0x0012CA90 size:0x764
 void minigameHudMenuGraphics(void) {
     if (g_GameLogic.gameStatus >= GAME_STATUS_MINIGAME_SELECT && g_GameLogic.gameStatus <= GAME_STATUS_0x20
-        && g_MatchHudState[0xD9] == 0 && g_GameLogic.framesOfExitingToMenu == 0) {
+        && g_MatchHudState[MATCH_HUD_MENU_BANNER_SHOWN] == 0 && g_GameLogic.framesOfExitingToMenu == 0) {
         insertSceneTask(minigameHudBannerInit, 2);
         insertSceneTask(initMenuHeaderScene, 2);
         if (g_Minigame.challengeModeInd != 0) {
@@ -987,7 +987,7 @@ void minigameHudMenuGraphics(void) {
     if (g_GameLogic.gameStatus == GAME_STATUS_MINIGAME_SELECT) {
         if (g_GameLogic.gameStatusStep == MINIGAME_SELECT_STEP_WAIT_FADE_IN && g_GameLogic.framesInGameStatus_copy == 0) {
             insertSceneTask(minigameHudSelectMenuInit, 2);
-            if (g_MatchHudState[0xBC] == 0) {
+            if (g_MatchHudState[MATCH_HUD_MENU_INFO_SHOWN] == 0) {
                 insertSceneTask(minigameHudSelectInfoInit, 2);
             }
         }
@@ -1080,7 +1080,7 @@ void minigameHudMenuGraphics(void) {
                     SET_MENU(MENU_HEADER_MINIGAME_RULES);
                 }
             }
-            if (g_MatchHudState[0xD9] == 0) {
+            if (g_MatchHudState[MATCH_HUD_MENU_BANNER_SHOWN] == 0) {
                 insertSceneTask(minigameHudBannerInit, 2);
             }
         }
@@ -1209,7 +1209,7 @@ void minigameHudBannerInit(void) {
     u16 element;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, minigameHudBannerRecords);
-    g_MatchHudState[0xD9] = 1;
+    g_MatchHudState[MATCH_HUD_MENU_BANNER_SHOWN] = 1;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         if (g_GameLogic.gameStatus == GAME_STATUS_MINIGAME_SELECT || g_GameLogic.gameStatus == GAME_STATUS_0x1B
             || g_GameLogic.gameStatus == GAME_STATUS_TOY_STADIUM_LOAD) {
@@ -1283,7 +1283,7 @@ void minigameHudBannerUpdate(void) {
 remove: // shared exit; writing it out at each goto changes the code
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
-    g_MatchHudState[0xD9] = 0;
+    g_MatchHudState[MATCH_HUD_MENU_BANNER_SHOWN] = 0;
     menuNumber.removeNow = 1;
 }
 
@@ -1301,7 +1301,7 @@ void minigameHudSelectInfoInit(void) {
             HUD_RECORD(scene, 6)->flags &= ~UI_FLAG_VISIBLE;
         }
     }
-    g_MatchHudState[0xBC] = 1;
+    g_MatchHudState[MATCH_HUD_MENU_INFO_SHOWN] = 1;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         scene->_20 = g_Practice.selectedPracticeType;
         HUD_RECORD(scene, 3)->elementIndex = 0x5F;
@@ -1396,7 +1396,7 @@ remove: // shared exit; writing it out at each goto changes the code
     detachSceneText(scene);
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
-    g_MatchHudState[0xBC] = 0;
+    g_MatchHudState[MATCH_HUD_MENU_INFO_SHOWN] = 0;
 }
 
 // .text:0x0012B7A0 size:0x3C4
