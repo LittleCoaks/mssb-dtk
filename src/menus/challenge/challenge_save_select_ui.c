@@ -24,7 +24,7 @@
 #include "header_rep_data.h"
 
 extern SaveSelectWork saveSelectWork;
-extern u8 *mapObjectAnimsPtr;
+extern MapObjectAnims *mapObjectAnimsPtr;
 extern MenuCursors menuCursors;
 u8 lbl_2_bss_34009C[0xA4];
 // Nothing in the shipped game reads this 0x400-byte buffer. It is this unit's
@@ -215,7 +215,7 @@ void mapObject_setVisible(s32 slot, s32 flag) {
     if ((*(MenuActorEntry**)&hugeAnimStructPtr->actorEntries) == NULL) {
         return;
     }
-    mapObjectAnimsPtr[slot + 0x50] = flag;
+    mapObjectAnimsPtr->visible[slot] = flag;
 }
 
 static inline void setupScene(DrawingSceneStruct *node) {
@@ -1059,9 +1059,9 @@ void fn_2_8782C(void) {
     void *tex;
 
     hugeAnimStructPtr->actorCount = 0;
-    tbl = *(u32 **)((u8 *)hugeAnimStructPtr + 0x2D9C);
+    tbl = hugeAnimStructPtr->archive;
     for (i = 0; i < 15; i++) {
-        *(u32 *)((u8 *)hugeAnimStructPtr + 0x2DA0 + i * 4) = (u32)tbl + tbl[i];
+        hugeAnimStructPtr->sourceWords[i] = (u32)tbl + tbl[i];
     }
     i++;
     *(u32 *)(lbl_2_bss_34009C + 0x64) = (u32)tbl + tbl[i];

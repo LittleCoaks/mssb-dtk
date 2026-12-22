@@ -4,7 +4,6 @@
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
 #include "Dolphin/mtx.h"
-#include "menus/system/menu_work.h" // for challenge_map_events.c
 
 typedef struct CamPreset {
     /* 0x00 */ Vec eye;
@@ -38,18 +37,19 @@ typedef struct MenuCamera {
     /* 0x58 */ s32 _58; // cleared on snap, never read
 } MenuCamera;
 
+extern MenuCamera menuCamera;
 extern CamPreset menuCameraPresets[20];
 extern CamSpringParams menuCameraSpringParams[3];
 
+// Not declared here, because the callers declare them with other parameters:
+// menuCamera_snapToPreset(Mtx view) (called without the argument), menuCamera_setFollowSlot(s16 slot)
+// and menuCamera_setEyeFollowsSlot(u8 follow).
 void menuCamera_springTarget(void *view, Vec *position);
 void menuCamera_springTarget2D(void *view, Vec *position);
 void menuCamera_springEye(void *view, Vec *position);
 void menuCamera_updateDebugFreeLook(Mtx view);
 void menuCamera_updatePreset(Mtx view);
 void menuCamera_update(Mtx view);
-void menuCamera_snapToPreset(Mtx view);
-void menuCamera_setEyeFollowsSlot(u8 follow);
-void menuCamera_setFollowSlot(s16 slot);
 void menuCamera_setSpringPreset(s32 preset);
 void menuCamera_resetSpring(s32 preset);
 

@@ -47,7 +47,7 @@ void menuWork_reset(void) {
 
     menuWork->memoryLow = 0;
     menuWork->memoryHigh = 0;
-    memset(menuWork->_19542C, 0, 0x1E90); // up to slotTaskExit
+    memset(menuWork->numberFonts, 0, 0x1E90); // up to slotTaskExit
     memset(&menuWork->slotTaskExit, 0, sizeof(menuWork->slotTaskExit));
     memset(&menuWork->debugMapObject, 0, 4); // also clears mapTaskExit
     menuWork->cameraEye.x = 0.0f;

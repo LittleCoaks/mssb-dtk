@@ -1,6 +1,7 @@
 #include "menus/challenge/challenge_map_models.h"
 #include "menus/challenge/rep_08E8.h"
 #include "menus/system/menu_actor.h"
+#include "menus/system/menu_camera.h"
 #include "stl/math.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_challengeMapModels
 #include "header_rep_data.h"
@@ -191,10 +192,8 @@ void menuCamera_setPreset(s32 a);
 void menuCamera_setFollowSlot(s32 a);
 void menuCamera_setEyeFollowsSlot(s32 a);
 void menuCamera_setSpringPreset(s32 a);
-void actorRelated(void *a, u32 b, u32 c);
 void fn_8001B5EC(int slot, BOOL alternate);
 void fn_8001B308(int slot, int attach);
-extern u8 menuCamera[];
 u8 *getCameraByMode(s32 idx);
 void captainSelectLoad_applyActorAnims(void *a, void *b);
 ActorObjectEntry *getAnimObjectActor(void *obj);
@@ -524,7 +523,7 @@ void mapModels_allocAnimBanks(void) {
     hugeAnimStructPtr->_2C90 = stride;
     hugeAnimStructPtr->animBank = _OSAllocFromHeap(32, stride * menuWork->actorCount);
     for (i = 0; i < menuWork->actorCount; i++) {
-        hugeAnimStructPtr->poolObjects[i].bank = NULL;
+        hugeAnimStructPtr->poolObjects[i].banks[0] = NULL;
     }
 }
 
@@ -610,9 +609,9 @@ void mapModels_setupActor(u8 idx) {
     } else {
         return;
     }
-    obj->bank = (ANIMBank *)obj->archive[4];
-    ANIMGet(obj->bank);
-    characterAndBallDisplayRelated(entry, obj->slotIndex, idx, layout, obj->bank, (int)skin);
+    obj->banks[0] = (ANIMBank *)obj->archive[4];
+    ANIMGet(obj->banks[0]);
+    characterAndBallDisplayRelated(entry, obj->slotIndex, idx, layout, obj->banks[0], (int)skin);
     model = &hugeAnimStructPtr->actorTables[0]->entries[idx];
     if (obj == NULL && hugeAnimStructPtr->actorTables[0] == NULL && model == NULL) {
         return;
@@ -693,8 +692,8 @@ void mapModels_setupActor(u8 idx) {
         }
     }
     obj->animState->active = TRUE;
-    obj->animState->parts[1].speed = 0.5f;
-    obj->animState->parts[0].speed = 0.5f;
+    obj->animState->parts[1].effect.ctl.f04 = 0.5f;
+    obj->animState->parts[0].effect.ctl.f04 = 0.5f;
     fn_800B2C08(entry->actor, obj->boneMap[4]);
     initShortsHandleCompressedDiskReads(obj);
     entry->callback = mapModels_setActorLight;
@@ -891,10 +890,10 @@ void mapModels_startActorAnim(int slot, int sequence, u8 boneParam, u8 alternate
         actorRelated((u8 *)obj->_2C + 4, tableA, tableB);
     }
     if (obj->animState != NULL && obj->animState->active) {
-        actorRelated((u8 *)obj->animState + 0x68, tableA, tableB);
-        actorRelated((u8 *)obj->animState + 4, tableA, tableB);
+        actorRelated(&obj->animState->parts[1].effect, tableA, tableB);
+        actorRelated(&obj->animState->parts[0].effect, tableA, tableB);
     }
-    anim = obj->bank;
+    anim = obj->banks[0];
     if (anim != NULL) {
         if (sequence >= anim->numSequences) {
             return;
@@ -1129,7 +1128,7 @@ void mapModels_setObjectsDrawn(f32 x) {
 // .text:0x0008AEE0 size:0x238 mapped:0x806C9F74
 void mapModels_drawObjects(void) {
     mapModels_updateObjects();
-    PSMTXCopy((MtxPtr)menuCamera, (MtxPtr)(getCameraByMode(0) + 0x40));
+    PSMTXCopy(menuCamera.view, (MtxPtr)(getCameraByMode(0) + 0x40));
     captainSelectLoad_applyActorAnims(hugeAnimStructPtr->actorTables[2], getCameraByMode(0) + 0x40);
 }
 

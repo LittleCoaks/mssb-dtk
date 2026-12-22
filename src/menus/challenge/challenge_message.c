@@ -7159,7 +7159,7 @@ static inline void openScriptWindow(s32 window, s32 value, s32 waitOpcode) {
 void *memset(void *destination, s32 value, u32 size);
 
 void menuMessage_init(u8 arg0) {
-    memset(menuWork->_19542C, 0, 0x1E90);
+    memset(menuWork->numberFonts, 0, 0x1E90);
     menuWork->textBank = arg0;
     initNumberFonts();
 }

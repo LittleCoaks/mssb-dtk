@@ -7,6 +7,8 @@
 #include "static/UnknownHomes_Static.h"
 #include "main/text/text.h"
 #include "menus/challenge/challenge_window_ui.h"
+#include "menus/challenge/challenge_save_select.h"
+#include "menus/character_select/css_work.h"
 #include "Dolphin/GX/GXPixel.h"
 #include "main/ui/File_0x80035838.h"
 #include "main/system/scene_task_list.h"
@@ -25,7 +27,7 @@ extern u8 saveSelectState[];
 extern u8 challengeMapTexturesFileDescriptor[];
 extern u8 skyPanoramaFileDescriptorChallengeMap[];
 extern u8 cardCheck[];
-extern int menuCursors[];
+extern MenuCursors menuCursors;
 extern u8 menuNumber[];
 extern MenuScreenInfo menuHeaderScreens[];
 static u8 dictionaryDebugDrawEnabled[0x358];
@@ -34,7 +36,7 @@ static u8 dictionaryDebugDrawEnabled[0x358];
 // definition order. mwld inflates the first to 0x80 = 0x5C + 0x24, so the
 // two are one object's; challenge_save_select.c reads them but cannot be the owner,
 // since -common on would also make its saveSelectState (read here) common.
-u8 saveSelectWork[0x24];
+SaveSelectWork saveSelectWork;
 u8 saveSelectMessageBox[0x5C]; // a MessageBoxOwner
 
 void saveSelect_update(void);
@@ -447,8 +449,6 @@ void dictionary_debugMenuTask(void) {
     }
 }
 
-// saveSelectWork's first field, the step of this screen.
-#define SAVE_SELECT_LOAD_STATE (*(u16 *)saveSelectWork)
 
 enum {
     SAVE_SELECT_LOAD_MAP = 0,
@@ -459,15 +459,15 @@ enum {
 
 // .text:0x00053408 size:0x1A8 mapped:0x8069249C
 void challengeSaveSelectScreen(void) {
-    switch (SAVE_SELECT_LOAD_STATE) {
+    switch (saveSelectWork.loadState) {
     case SAVE_SELECT_LOAD_MAP:
         if (diskReadRelated(challengeMapTexturesFileDescriptor, 8) != 0) {
-            saveSelectWork[0xD] = 0;
+            saveSelectWork.shownFile = 0;
             if (menuControlVariables->previousScreen == MENU_SCREEN_CHALLENGE) {
-                SAVE_SELECT_LOAD_STATE = SAVE_SELECT_LOAD_SKY;
+                saveSelectWork.loadState = SAVE_SELECT_LOAD_SKY;
                 Static_Stats_Tables._4744[0x4756 - 0x4744] = 1;
             } else {
-                SAVE_SELECT_LOAD_STATE = SAVE_SELECT_START;
+                saveSelectWork.loadState = SAVE_SELECT_START;
             }
             if (g_MenuControl.sceneMode == 0xA && cardCheck[0x47] != 0) {
                 changeScene(SCENE_TRANSITION_RANDOM_IN, 6);
@@ -476,8 +476,8 @@ void challengeSaveSelectScreen(void) {
                 g_MenuControl.sceneMode = 9;
                 g_MenuControl.sceneState = 0;
                 changeMenuScreen(MENU_SCREEN_MAIN_MENU);
-                SAVE_SELECT_LOAD_STATE = SAVE_SELECT_LOAD_MAP;
-                menuCursors[0x14] = 0;
+                saveSelectWork.loadState = SAVE_SELECT_LOAD_MAP;
+                menuCursors.challengeSaveFile = 0;
                 *(s16 *)saveSelectState = 0;
                 cardCheck[0x52] = 0;
             }
@@ -485,13 +485,13 @@ void challengeSaveSelectScreen(void) {
         break;
     case SAVE_SELECT_LOAD_SKY:
         if (diskReadRelated(skyPanoramaFileDescriptorChallengeMap, 6) != 0) {
-            SAVE_SELECT_LOAD_STATE = SAVE_SELECT_START;
+            saveSelectWork.loadState = SAVE_SELECT_START;
         }
         break;
     case SAVE_SELECT_START:
         insertSceneTask(saveSelect_update, 0x2000);
         Static_Stats_Tables._472B = g_d_GameSettings._06;
-        SAVE_SELECT_LOAD_STATE++;
+        saveSelectWork.loadState++;
         break;
     case SAVE_SELECT_RUN:
         break;

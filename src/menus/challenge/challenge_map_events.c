@@ -20,6 +20,9 @@ extern ChallengeState *challengeState;
 extern LargeMenuTable *largeMenuTable;
 extern MenuWorkBuffer *menuWork;
 
+void menuCamera_setFollowSlot(s16 slot);
+void menuCamera_setEyeFollowsSlot(u8 follow);
+
 
 u32 playMenuSound(u32 id);
 

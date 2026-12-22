@@ -48,8 +48,8 @@ u8 recordsTrophyDebugDrawEnabled;
 u8 recordsMvpDebugDrawEnabled;
 extern u8 lbl_803616CC[];
 extern HugeAnimStruct *hugeAnimStructPtr; // &hugeAnimStruct
-extern u8 *mapObjectAnimsPtr;
-extern u8 mapObjectAnims[];
+extern MapObjectAnims *mapObjectAnimsPtr;
+extern MapObjectAnims mapObjectAnims;
 extern menuControlStruct *menuControlVariables;
 extern SmallMenuTable *smallMenuTable;
 extern s16 recordsGridToRecordsCharacter[];
@@ -2878,7 +2878,7 @@ void recordsScreen(void) {
     largeMenuTable = &menuWorkBuffer.large;
     smallMenuTable = &menuWorkBuffer.small;
     hugeAnimStructPtr = &hugeAnimStruct;
-    mapObjectAnimsPtr = mapObjectAnims;
+    mapObjectAnimsPtr = &mapObjectAnims;
 
     switch (menuControlVariables->currentState) {
     case RECORDS_SCREEN_RESET:

@@ -20,72 +20,53 @@
 #include "main/file/disk_read.h"
 #include "game/challenge/challenge_state.h"
 #include "menus/challenge/challenge_board.h"
+#include "menus/challenge/challenge_map_models.h"
+#include "main/model/actor_object.h"
+#include "C3/actor/act.h"
+#include "C3/actor/actorAnim.h"
 #include "static/menu_control.h"
+#include "menus/system/menu_camera.h"
+#include "main/graphics/graphic.h"
 
-typedef struct {
-    u8 _000[8];
-    void *model;
-    u8 _00C[4];
-    u32 _010[5];
-    u8 _024[0x34 - 0x24];
-    Vec position;
-    Vec rotation;
-    u8 _04C[0x255 - 0x4C];
-    s8 index;
-    u8 _256;
-    s8 _257;
-    u8 _258[0x27C - 0x258];
-} MenuPreviewSlot;
-
-#define HUGE_ANIM_OBJECT_T MenuPreviewSlot
+#define HUGE_ANIM_OBJECT_T MapModel
 #include "HugeAnimStruct.h"
 #include "menus/challenge/challenge_tables.h"
 
 extern ChallengeState *challengeState;
 extern MenuWorkBuffer *menuWork;
-extern u8 menuCamera[];
 extern u8 drawBufferIndex;
 extern AssetLoadInstructions CharacterCaptainSelectModelFiles_text42BE8[];
-extern u8 menuDebugGridCallbacks[];
+extern DrawCallbackNode menuDebugGridCallbacks[2];
 extern u16 fontGlyphWidths[];
 
 extern u32 lbl_803CBD0C;
 extern u32 *challengeParticleBurst;
-extern u8 *hugeAnimStructPtr;
+extern HugeAnimStruct *hugeAnimStructPtr;
 extern u8 lbl_800EFBA4[];
 extern Vec menuPreviewStickRotation;
 extern Vec menuPreviewStickPrevPos;
 extern Vec menuPreviewRotation;
 extern Vec menuPreviewPrevPos;
-extern u8 menuActorScale[];
-extern u8 menuActorScaleUnbounded[];
+extern Vec menuActorScale;
+extern Vec menuActorScaleUnbounded;
 extern MenuControl *menuControlPtr;
 s32 playMenuSound(s32 arg);
 extern u32 memoryUsedOrStorage[];
 s32 fn_80016710(s32 character, s32 item);
 void menuCamera_snapToPreset(void);
 void removeCurrentDrawingItem(void);
-void CTRLSetTranslation(void *ctrl, f32 x, f32 y, f32 z);
-void CTRLSetRotation(void *ctrl, f32 x, f32 y, f32 z);
-void CTRLSetScale(void *ctrl, f32 x, f32 y, f32 z);
 void fn_80024DB0(void *state);
 void fn_80024FA4(void *model, void *handle, void *state, s32 arg);
-void mapModels_updateActorAnims(void);
 void challenge_readEventResult(void);
 void challenge_leftoverTeammatesJoinBowserJr(void);
 void sndFXStartEx(s32 fid, u8 vol, u8 pan, u8 studio);
 void fn_80014204(s32 arg);
 void *initObjectBuffers(void);
-void *getAnimObjectActor(void *anim);
-void ACTSetAnimation(void *actor, void *animBank, char *sequenceName, u16 seqNum, f32 startFrame, f32 time);
-void setActorAnimFrame(void *actor, f32 frame);
-void ACTSetSpeed(void *actor, f32 speed);
-void updateBoneParam(void *actor, s32 flag);
-void Set_FUN_800b2b6c(void *actor, s32 value);
-void fn_800BDA24(void *obj);
-void *returnFloatFromModeIndex(s32 mode);
+ActorObjectEntry *getAnimObjectActor(void *obj);
+// File_0x80052734.h declares these with int, which changes updateMenuActorModels.
+camera_803c639c_s *returnFloatFromModeIndex(s32 mode);
 s32 returnScissorMode(void);
-s32 fn_800B3C04(s32 arg, void *root, Mtx m);
+s32 fn_800B3C04(s32 view, void *root, Mtx m);
 
 static u16 numberGlyphs[16];
 static u16 numberSeparator;
@@ -109,14 +90,13 @@ static inline void addCoins(s32 delta) {
 void freeMemoryBlock(void *obj);
 void fn_80031CA4(Vec *v, u32 *dst);
 void fn_2_513E0(void *a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
-void drawActorObjectTable(void *model, void *arg);
-void addDrawCallback(s32 phase, void *node);
+void drawActorObjectTable(ActorObjectTable *table, Mtx view);
+void addDrawCallback(s32 phase, DrawCallbackNode *node);
 void LITXForm(void *arg0, void *arg1);
 void *_OSAllocFromHeap(s32 alignment, s32 size);
 void *memcpy(void *dest, const void *src, u32 n);
 void PSMTXCopy(const Mtx src, Mtx dest);
 void graphics_relatedToVsScreen(void);
-void menuCamera_update(void *arg);
 f64 atan2(f64 y, f64 x);
 
 // .text:0x0004AEE4 size:0x2C8 mapped:0x80689F78
@@ -607,19 +587,7 @@ void fn_2_49DB8(s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8, 
 
 u32 strlen(const char *str);
 
-enum { NUMBER_FONT_COUNT = 15 };
-
-typedef struct {
-    u8 _000000[0x195424];
-    u32 memoryLow;
-    u32 memoryHigh;
-    u16 *fonts[NUMBER_FONT_COUNT];
-    u8 _195468[0x1972B8 - 0x195468];
-    u8 textBank;
-} MenuFontState;
-
-#define MENU_FONT_STATE ((MenuFontState *)menuWork)
-#define NUMBER_FONT(index) (MENU_FONT_STATE->fonts[index])
+enum { NUMBER_FONTS = 15 };
 
 enum {
     NUMBER_FULL_WIDTH = 1,
@@ -733,11 +701,11 @@ u16 *formatNumberGlyphs(void *output, s32 value, s32 flags, s32 width, s32 unuse
     }
 
     if ((flags & NUMBER_ZERO_PAD) && (flags & NUMBER_FULL_WIDTH)) {
-        numberSeparator = *NUMBER_FONT(8);
+        numberSeparator = *menuWork->numberFonts[8];
     } else if ((flags & NUMBER_ZERO_PAD) && (flags & NUMBER_ALT_FONT)) {
-        numberSeparator = *NUMBER_FONT(14);
+        numberSeparator = *menuWork->numberFonts[14];
     } else if (flags & NUMBER_ZERO_PAD) {
-        numberSeparator = *NUMBER_FONT(13);
+        numberSeparator = *menuWork->numberFonts[13];
     } else if (flags & NUMBER_FULL_WIDTH) {
         numberSeparator = 0x4003;
     } else {
@@ -750,27 +718,27 @@ u16 *formatNumberGlyphs(void *output, s32 value, s32 flags, s32 width, s32 unuse
             numberGlyphs[count] = numberSeparator;
         } else if (*start == '-') {
             if (flags & NUMBER_ALT_FONT) {
-                numberGlyphs[count] = *NUMBER_FONT(12);
+                numberGlyphs[count] = *menuWork->numberFonts[12];
             } else if (flags & NUMBER_FULL_WIDTH) {
-                numberGlyphs[count] = *NUMBER_FONT(11);
+                numberGlyphs[count] = *menuWork->numberFonts[11];
             } else {
-                numberGlyphs[count] = *NUMBER_FONT(12);
+                numberGlyphs[count] = *menuWork->numberFonts[12];
             }
         } else if (*start >= '0' && *start <= '9') {
             if (flags & NUMBER_ALT_FONT) {
-                numberGlyphs[count] = NUMBER_FONT(14)[*start - '0'];
+                numberGlyphs[count] = menuWork->numberFonts[14][*start - '0'];
             } else if (flags & NUMBER_FULL_WIDTH) {
-                numberGlyphs[count] = NUMBER_FONT(8)[*start - '0'];
+                numberGlyphs[count] = menuWork->numberFonts[8][*start - '0'];
             } else {
-                numberGlyphs[count] = NUMBER_FONT(13)[*start - '0'];
+                numberGlyphs[count] = menuWork->numberFonts[13][*start - '0'];
             }
         } else {
             if (flags & NUMBER_ALT_FONT) {
-                numberGlyphs[count] = NUMBER_FONT(14)[*start - 'a' + 12];
+                numberGlyphs[count] = menuWork->numberFonts[14][*start - 'a' + 12];
             } else if (flags & NUMBER_FULL_WIDTH) {
-                numberGlyphs[count] = NUMBER_FONT(6)[*start - 'a'];
+                numberGlyphs[count] = menuWork->numberFonts[6][*start - 'a'];
             } else {
-                numberGlyphs[count] = NUMBER_FONT(9)[*start - 'a'];
+                numberGlyphs[count] = menuWork->numberFonts[9][*start - 'a'];
             }
         }
         count++;
@@ -779,18 +747,18 @@ u16 *formatNumberGlyphs(void *output, s32 value, s32 flags, s32 width, s32 unuse
     numberGlyphs[count] = 0x4000;
 
     if (flags & NUMBER_ALT_FONT) {
-        numberSeparator = NUMBER_FONT(14)[10];
+        numberSeparator = menuWork->numberFonts[14][10];
     } else if (flags & NUMBER_FULL_WIDTH) {
-        numberSeparator = NUMBER_FONT(13)[10];
+        numberSeparator = menuWork->numberFonts[13][10];
     } else {
-        numberSeparator = NUMBER_FONT(13)[10];
+        numberSeparator = menuWork->numberFonts[13][10];
     }
     if (flags & NUMBER_ALT_FONT) {
-        numberMinus = *NUMBER_FONT(12);
+        numberMinus = *menuWork->numberFonts[12];
     } else if (flags & NUMBER_FULL_WIDTH) {
-        numberMinus = *NUMBER_FONT(11);
+        numberMinus = *menuWork->numberFonts[11];
     } else {
-        numberMinus = *NUMBER_FONT(12);
+        numberMinus = *menuWork->numberFonts[12];
     }
 
     if (flags & NUMBER_TWO_DECIMALS) {
@@ -819,11 +787,11 @@ u16 *formatNumberGlyphs(void *output, s32 value, s32 flags, s32 width, s32 unuse
 void initNumberFonts(void) {
     s32 i;
 
-    for (i = 0; i < NUMBER_FONT_COUNT; i++) {
-        TextBank *bank = screenTextArray.textBanks[MENU_FONT_STATE->textBank];
+    for (i = 0; i < NUMBER_FONTS; i++) {
+        TextBank *bank = screenTextArray.textBanks[menuWork->textBank];
         s32 offset = i * (s32)sizeof(*bank->strings);
 
-        NUMBER_FONT(i) = *(u16 **)((u8 *)bank->strings + offset);
+        menuWork->numberFonts[i] = *(u16 **)((u8 *)bank->strings + offset);
     }
 }
 
@@ -875,11 +843,11 @@ void transformMenuModelLights(void) {
 
 // .text:0x00048D08 size:0x4C mapped:0x80687D9C
 void menuPreview_resetTransform(void) {
-    MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[menuWork->previewSlot];
+    MapModel *player = &hugeAnimStruct.poolObjects[menuWork->previewSlot];
 
-    player->position.x = 0.0f;
-    player->position.y = 0.0f;
-    player->position.z = 0.0f;
+    player->pos.x = 0.0f;
+    player->pos.y = 0.0f;
+    player->pos.z = 0.0f;
     player->rotation.x = 0.0f;
     player->rotation.y = 0.0f;
     player->rotation.z = 0.0f;
@@ -889,19 +857,19 @@ void menuPreview_resetTransform(void) {
 void menuPreview_updateFacing(void) {
     Vec pos;
     Vec delta;
-    MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[menuWork->previewSlot];
+    MapModel *player = &hugeAnimStruct.poolObjects[menuWork->previewSlot];
 
-    memcpy(&pos, &player->position, sizeof(Vec));
+    memcpy(&pos, &player->pos, sizeof(Vec));
     PSVECSubtract(&pos, &menuPreviewPrevPos, &delta);
     delta.x *= -1.0f;
     delta.z *= -1.0f;
     if (0.0f != delta.x || 0.0f != delta.z) {
         previewFacing = atan2Safe(delta.z, delta.x);
     }
-    memcpy(&menuPreviewPrevPos, &player->position, sizeof(Vec));
-    player->position.x = pos.x;
-    player->position.y = pos.y;
-    player->position.z = pos.z;
+    memcpy(&menuPreviewPrevPos, &player->pos, sizeof(Vec));
+    player->pos.x = pos.x;
+    player->pos.y = pos.y;
+    player->pos.z = pos.z;
     player->rotation.x = menuPreviewRotation.x;
     player->rotation.y = previewFacing;
     player->rotation.z = menuPreviewRotation.z;
@@ -911,9 +879,9 @@ void menuPreview_updateFacing(void) {
 void menuPreview_moveWithStick(void) {
     Vec pos;
     Vec delta;
-    MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[menuWork->previewSlot];
+    MapModel *player = &hugeAnimStruct.poolObjects[menuWork->previewSlot];
 
-    memcpy(&pos, &player->position, sizeof(Vec));
+    memcpy(&pos, &player->pos, sizeof(Vec));
     PSVECSubtract(&pos, &menuPreviewStickPrevPos, &delta);
     delta.x *= -1.0f;
     delta.z *= -1.0f;
@@ -922,10 +890,10 @@ void menuPreview_moveWithStick(void) {
     if (0.0f != delta.x || 0.0f != delta.z) {
         stickMoveFacing = atan2Safe(delta.z, delta.x);
     }
-    memcpy(&menuPreviewStickPrevPos, &player->position, sizeof(Vec));
-    player->position.x = pos.x;
-    player->position.y = pos.y;
-    player->position.z = pos.z;
+    memcpy(&menuPreviewStickPrevPos, &player->pos, sizeof(Vec));
+    player->pos.x = pos.x;
+    player->pos.y = pos.y;
+    player->pos.z = pos.z;
     player->rotation.x = menuPreviewStickRotation.x;
     player->rotation.y = stickMoveFacing;
     player->rotation.z = menuPreviewStickRotation.z;
@@ -933,7 +901,7 @@ void menuPreview_moveWithStick(void) {
 
 // .text:0x000489DC size:0x40 mapped:0x80687A70
 void addMenuDebugGridDrawCallback(void) {
-    addDrawCallback(12, menuDebugGridCallbacks + drawBufferIndex * 8);
+    addDrawCallback(12, &menuDebugGridCallbacks[drawBufferIndex]);
 }
 
 // .text:0x000487A0 size:0x23C mapped:0x80687834
@@ -989,8 +957,8 @@ void menuPreview_loadCharacterTask(void) {
 
     switch (previewLoadState) {
     case 0:
-        MENU_FONT_STATE->memoryLow = memoryUsedOrStorage[1];
-        MENU_FONT_STATE->memoryHigh = memoryUsedOrStorage[2];
+        menuWork->memoryLow = memoryUsedOrStorage[1];
+        menuWork->memoryHigh = memoryUsedOrStorage[2];
 
         initMenuModelLights();
         menuCamera_snapToPreset();
@@ -1028,140 +996,134 @@ void updateMenuSceneCamera(void) {
                 mapActor_debugUpdatePlayer();
             } else {
                 mapActor_debugUpdatePlayer();
-                menuCamera_update(menuCamera);
+                menuCamera_update(menuCamera.view);
             }
         } else if (menuWork->debugCameraKind == 2) {
             mapObject_debugUpdate();
         } else {
-            menuCamera_update(menuCamera);
+            menuCamera_update(menuCamera.view);
         }
     } else {
-        menuCamera_update(menuCamera);
+        menuCamera_update(menuCamera.view);
     }
-    memcpy((u8 *)getCameraByMode(0) + 0x70, menuCamera + 0x4C, 12);
-    memcpy((u8 *)getCameraByMode(0) + 0x7C, menuCamera + 0x40, 12);
-    *(f32 *)((u8 *)getCameraByMode(0) + 0xA4) = *(f32 *)(menuCamera + 0x3C);
-    PSMTXCopy((f32 (*)[4])menuCamera, (f32 (*)[4])(getCameraByMode(0)->view));
+    memcpy(&getCameraByMode(0)->eye, &menuCamera.eye, sizeof(Vec));
+    memcpy(&getCameraByMode(0)->target, &menuCamera.target, sizeof(Vec));
+    getCameraByMode(0)->zoom = menuCamera.fov;
+    PSMTXCopy(menuCamera.view, getCameraByMode(0)->view);
     graphics_relatedToVsScreen();
 }
 
 // .text:0x00047CFC size:0x2FC mapped:0x80686D90
-typedef struct {
-    u8 apply : 1;
-    u8 : 7;
-} AnimStateFlags;
+static inline void updateHandAnim(ActRelatedEffect *hand, ActorObjectEntry *model) {
+    ActRelatedCtl *control = &hand->ctl;
 
-static inline void applyAnimPose(u8 *sub, u8 *pose) {
-    u8 *state = sub + 0xC;
-
-    if (state != NULL) {
-        *(f32 *)(state + 4) = 0.5f;
+    if (control != NULL) {
+        control->f04 = 0.5f;
     }
-    if (state != NULL) {
-        ((AnimStateFlags *)(state + 0x11))->apply = 1;
+    if (control != NULL) {
+        control->active = TRUE;
     }
-    fn_80024DB0(state);
-    fn_80024FA4(pose, *(void **)(sub + 0x2C), sub + 0xC, -1);
+    fn_80024DB0(control);
+    fn_80024FA4(model, hand->file, &hand->ctl, -1);
 }
 
 void updateMenuSceneActors(void) {
     Mtx44 proj;
-    Vec tmp;
-    u8 *sub;
+    Vec scale;
+    MapModel *model;
     s32 i;
-    u8 *entry;
-    u8 *rec;
-    f32 one;
-    f32 rotScale;
+    ActorObjectEntry *entry;
+    f32 speed;
+    f32 toDegrees;
 
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
     mapModels_updateActorAnims();
 
-    rotScale = 57.295776f;
-    one = 0.5f;
+    toDegrees = 57.295776f;
+    speed = 0.5f;
     for (i = 0; i < menuWork->actorCount; i++) {
-        entry = HUGE_ANIM_BYTES + i * 0x27C;
-        sub = entry + 0xC04;
-        rec = *(u8 **)(HUGE_ANIM_BYTES + 0x60) + 0x34 + i * 0x90;
-        rec[0x6C] = sub[0x25D] & 1;
-        CTRLSetTranslation(rec + 0x10, *(f32 *)(entry + 0xC38), *(f32 *)(entry + 0xC3C), *(f32 *)(entry + 0xC40));
-        CTRLSetRotation(rec + 0x10, rotScale * *(f32 *)(sub + 0x40), rotScale * *(f32 *)(sub + 0x44),
-                        rotScale * *(f32 *)(sub + 0x48));
+        model = &hugeAnimStruct.poolObjects[i];
+        entry = &hugeAnimStruct.actorTables[0]->entries[i];
+        entry->applyControl = model->isVisible & 1;
+        CTRLSetTranslation(&entry->control, model->pos.x, model->pos.y, model->pos.z);
+        CTRLSetRotation(&entry->control, toDegrees * model->rotation.x, toDegrees * model->rotation.y,
+                        toDegrees * model->rotation.z);
 
         if (menuWork->cameraUnbounded == 0) {
-            memcpy(&tmp, menuActorScale, 12);
+            memcpy(&scale, &menuActorScale, sizeof(Vec));
             if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER && i == 0) {
-                PSVECScale(&tmp, 0.8f, &tmp);
-                CTRLSetScale(rec + 0x10, tmp.x, tmp.y, tmp.z);
+                PSVECScale(&scale, 0.8f, &scale);
+                CTRLSetScale(&entry->control, scale.x, scale.y, scale.z);
             } else {
-                CTRLSetScale(rec + 0x10, tmp.x, tmp.y, tmp.z);
+                CTRLSetScale(&entry->control, scale.x, scale.y, scale.z);
             }
         } else {
-            memcpy(&tmp, menuActorScaleUnbounded, 12);
-            CTRLSetScale(rec + 0x10, tmp.x, tmp.y, tmp.z);
+            memcpy(&scale, &menuActorScaleUnbounded, sizeof(Vec));
+            CTRLSetScale(&entry->control, scale.x, scale.y, scale.z);
         }
-        *(f32 *)(rec + 0x54) = one;
-        rec[0x5A] = 1;
+        entry->speed = speed;
+        entry->speedPending = TRUE;
 
-        if (*(u8 **)(sub + 0x30) != NULL && *(u32 *)(*(u8 **)(sub + 0x30) + 4) != 0 &&
-            *(u32 *)(*(u8 **)(sub + 0x30) + 0x68) != 0 && (*(u8 **)(sub + 0x30))[0xCC] != 0) {
-            applyAnimPose(*(u8 **)(sub + 0x30) + 4,
-                          *(u8 **)(HUGE_ANIM_BYTES + 0x13C) + (*(u8 **)(sub + 0x30))[0x60] * 0x90 + 0x34);
-            applyAnimPose(*(u8 **)(sub + 0x30) + 0x68,
-                          *(u8 **)(HUGE_ANIM_BYTES + 0x13C) + (*(u8 **)(sub + 0x30))[0xC4] * 0x90 + 0x34);
+        if (model->animState != NULL && model->animState->parts[0].effect.header != NULL &&
+            model->animState->parts[1].effect.header != NULL && model->animState->active) {
+            updateHandAnim(&model->animState->parts[0].effect,
+                           &((ActorObjectTable *)hugeAnimStruct._013C)->entries[model->animState->parts[0].slot]);
+            updateHandAnim(&model->animState->parts[1].effect,
+                           &((ActorObjectTable *)hugeAnimStruct._013C)->entries[model->animState->parts[1].slot]);
         }
     }
-    updateMenuActorModels(*(u16 **)(HUGE_ANIM_BYTES + 0x60));
+    updateMenuActorModels(hugeAnimStruct.actorTables[0]);
 }
 
 // .text:0x00047B24 size:0x1D8 mapped:0x80686BB8
-void updateMenuActorModels(u16 *list) {
-    u8 *cam;
-    u8 *root;
+void updateMenuActorModels(ActorObjectTable *table) {
+    MtxPtr view;
+    Actor *actor;
     u16 i;
     u16 k;
     Mtx mtx;
-    u8 *obj;
-    u8 *anim;
+    ActorObjectEntry *entry;
+    MapModel *model;
     u8 boneFlag;
 
-    if (hugeAnimStructPtr[0x307A] == 3) {
+    if (hugeAnimStructPtr->_307A == 3) {
         return;
     }
-    for (i = 0; i < list[0]; i++) {
-        anim = *(u8 **)(HUGE_ANIM_BYTES + 0x2C50 + i * 4);
-        if (anim != NULL && anim[0x25D] != 0) {
-            obj = getAnimObjectActor(anim);
-            if (*(void **)obj != NULL) {
-                if (obj[0x58] != 0) {
-                    ACTSetAnimation(*(void **)obj, *(void **)(obj + 0x4), NULL, *(u16 *)(obj + 0xE), 0.0f, *(f32 *)(obj + 0x60));
+    for (i = 0; i < table->count; i++) {
+        model = hugeAnimStruct.objectPtrs[i];
+        if (model != NULL && model->isVisible) {
+            entry = getAnimObjectActor(model);
+            if (entry->actor != NULL) {
+                if (entry->animPending) {
+                    ACTSetAnimation(entry->actor, entry->anim, NULL, entry->seqNum, 0.0f, entry->blendTime);
                 }
-                if (obj[0x59] != 0) {
-                    setActorAnimFrame(*(void **)obj, *(f32 *)(obj + 0x5C));
+                if (entry->framePending) {
+                    setActorAnimFrame(entry->actor, entry->frame);
                 }
-                if (obj[0x5A] != 0) {
-                    ACTSetSpeed(*(void **)obj, *(f32 *)(obj + 0x54));
+                if (entry->speedPending) {
+                    ACTSetSpeed(entry->actor, entry->speed);
                 }
-                if (obj[0x5B] & 2) {
-                    boneFlag = obj[0x5B] & 1;
-                    updateBoneParam(*(void **)obj, boneFlag);
+                if (entry->boneParam & 2) {
+                    boneFlag = entry->boneParam & 1;
+                    updateBoneParam(entry->actor, boneFlag);
                 }
-                Set_FUN_800b2b6c(*(void **)obj, *(s32 *)(obj + 0x68));
-                if (obj[0x6C] != 0) {
-                    fn_800BDA24(obj);
+                Set_FUN_800b2b6c((UnkB2B4C *)entry->actor, entry->unk68);
+                if (entry->applyControl) {
+                    fn_800BDA24(entry);
                 }
                 for (k = 0; k < returnScissorMode(); k++) {
-                    cam = (u8 *)returnFloatFromModeIndex(k) + 0x40;
-                    PSMTXTrans(mtx, *(f32 *)(anim + 0x34), *(f32 *)(anim + 0x38), *(f32 *)(anim + 0x3C));
-                    PSMTXConcat((f32 (*)[4])cam, mtx, mtx);
-                    root = *(u8 **)obj;
-                    root[0x98] = (root[0x98] & (u8)~(3 << (k * 3))) | ((u8)fn_800B3C04(k, root, mtx) << (k * 3));
+                    view = returnFloatFromModeIndex(k)->view;
+                    PSMTXTrans(mtx, model->pos.x, model->pos.y, model->pos.z);
+                    PSMTXConcat(view, mtx, mtx);
+                    actor = entry->actor;
+                    // Two draw bits for each view.
+                    actor->unk98 = (actor->unk98 & (u8)~(3 << (k * 3))) | ((u8)fn_800B3C04(k, actor, mtx) << (k * 3));
                 }
-                obj[0x58] = 0;
-                obj[0x59] = 0;
-                obj[0x5A] = 0;
-                obj[0x5B] &= 1;
+                entry->animPending = FALSE;
+                entry->framePending = FALSE;
+                entry->speedPending = FALSE;
+                entry->boneParam &= 1;
             }
         }
     }
@@ -1184,13 +1146,13 @@ void initMenuPreviewSlots(void) {
     fn_80014204(4);
     hugeAnimStruct._013C = initObjectBuffers();
     for (i = 0; i < 4; i++) {
-        hugeAnimStruct.poolObjects[i].index = i;
+        hugeAnimStruct.poolObjects[i].slotIndex = i;
         hugeAnimStruct.objectPtrs[i] = NULL;
         hugeAnimStruct.slotOwner[i] = -1;
         hugeAnimStruct.poolObjects[i]._257 = -1;
     }
     for (i = 0; i < 9; i++) {
-        *(s8 *)(HUGE_ANIM_BYTES + 0x2D7F + i) = -1;
+        ((s8 *)&hugeAnimStruct._2D7A[5])[i] = -1;
     }
     resetSelectionSlots();
 }
@@ -1217,7 +1179,7 @@ void allocMenuModelData(void) {
     hugeAnimStruct.modelData = pool;
     next = pool;
     for (i = 0; i < 4; i++) {
-        hugeAnimStruct.poolObjects[i].model = next;
+        hugeAnimStruct.poolObjects[i].archive = (u32 *)next;
         next += maxSize;
     }
 }
@@ -1280,11 +1242,11 @@ void allocMenuAnimBank(void) {
         buf += max3;
         hugeAnimStruct._2CEC[i * 5 + 3] = (s32)buf;
         buf += max0;
-        hugeAnimStruct.poolObjects[i]._010[0] = 0;
-        hugeAnimStruct.poolObjects[i]._010[3] = 0;
-        hugeAnimStruct.poolObjects[i]._010[4] = 0;
-        hugeAnimStruct.poolObjects[i]._010[1] = 0;
-        hugeAnimStruct.poolObjects[i]._010[2] = 0;
+        hugeAnimStruct.poolObjects[i].banks[0] = 0;
+        hugeAnimStruct.poolObjects[i].banks[3] = 0;
+        hugeAnimStruct.poolObjects[i].banks[4] = 0;
+        hugeAnimStruct.poolObjects[i].banks[1] = 0;
+        hugeAnimStruct.poolObjects[i].banks[2] = 0;
     }
 }
 

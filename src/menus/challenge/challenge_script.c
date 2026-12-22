@@ -634,7 +634,7 @@ s32 challengeScriptBuffer[0x1000];
 
 void menuMessage_closeWindowsTask(void);
 void menuMessage_openWindowsTask(void);
-extern u8 *menuControlPtr;
+extern MenuControl *menuControlPtr;
 
 #define SCRIPT() (menuWork->eventPc)
 
@@ -829,7 +829,7 @@ s32 challengeScript_step(void) {
             break;
         case CS_OP_START_PLAYER_WALK_BACK:
             menuWork->isWalkingBack = 1;
-            if (*(s16 *)(menuControlPtr + 0x30) == CHALLENGE_SCENE_BOWSERJR) {
+            if (menuControlPtr->sceneMode == CHALLENGE_SCENE_BOWSERJR) {
                 mapActor_setState(0, 0xC);
                 challengeState->targetNode = challengeState->previousNode;
             } else {

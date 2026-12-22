@@ -144,7 +144,8 @@ typedef struct MenuWorkBuffer {
     /* 0x195420 */ u8 _195420[4];
     /* 0x195424 */ u32 memoryLow;
     /* 0x195428 */ u32 memoryHigh;
-    /* 0x19542C */ u8 _19542C[0x1954AC - 0x19542C];
+    /* 0x19542C */ u16 *numberFonts[15]; // the glyph strings each number font draws with (initNumberFonts)
+    /* 0x195468 */ u8 _195468[0x1954AC - 0x195468];
     /* 0x1954AC */ u16 *_1954AC[2]; // glyph strings, one per message window
     /* 0x1954B4 */ u8 _1954B4[0x196F1C - 0x1954B4];
     /* 0x196F1C */ s32 *messagePc; // message script: next instruction

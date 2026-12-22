@@ -6,12 +6,13 @@
 #include "main/model/stadium_lights.h"
 #include "menus/challenge/challenge_save_select_ui.h"
 #include "menus/system/menu_actor.h"
+#include "menus/system/menu_work_buffer.h"
 
 typedef void (*MapObjectDrawFn)(s32 idx);
 
 extern HugeAnimStruct *hugeAnimStructPtr;
 extern ChallengeState *challengeState;
-extern u8 *menuWork;
+extern MenuWorkBuffer *menuWork;
 extern MapObjectFn mapObjectLoopAnimSteps[];
 extern MapObjectFn mapObjectHideSteps[];
 extern MapObjectFn mapObjectShowSteps[];
@@ -67,7 +68,6 @@ void mapObject_setState(s32 idx, u8 state) {
 void mapObjects_updateTask(void) {
     s32 i;
     MapObject *obj;
-    u8 *flagBase;
 
     if (challengeState->screenMode == 1 || challengeState->screenMode == 2 || challengeState->screenMode == 3) {
         return;
@@ -77,9 +77,8 @@ void mapObjects_updateTask(void) {
         obj->handler = mapObjectStateFns[obj->state];
         obj->handler(obj);
     }
-    flagBase = menuWork + 0x190000;
-    if (flagBase[0x72C0] != 0) {
-        flagBase[0x72C0] = 0;
+    if (menuWork->mapTaskExit != 0) {
+        menuWork->mapTaskExit = 0;
         removeCurrentDrawingItem();
     }
 }

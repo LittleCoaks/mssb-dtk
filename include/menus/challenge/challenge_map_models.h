@@ -5,13 +5,14 @@
 #include "C3/actor.h"
 #include "C3/anim.h"
 #include "Dolphin/vec.h"
+#include "main/model/actor_util.h"
 
 // One hand of a character model.
 typedef struct MapModelHand {
-    u32 *archive;
-    u8 _04[0x14 - 4];
-    f32 speed;
-    u8 _18[0x64 - 0x18];
+    /* 0x00 */ u32 *archive;
+    /* 0x04 */ ActRelatedEffect effect;
+    /* 0x60 */ u8 slot; // hugeAnimStruct.modelEntries index of the hand's model
+    /* 0x61 */ u8 _61[3];
 } MapModelHand; // size: 0x64
 
 typedef struct MapModelHands {
@@ -27,8 +28,8 @@ typedef struct MapModel {
     u8 _04[4];
     u32 *archive;
     u8 _0C[0x10 - 0xC];
-    ANIMBank *bank;
-    u8 _14[0x2C - 0x14];
+    ANIMBank *banks[5]; // [0] is the one the map uses
+    u8 _24[0x2C - 0x24];
     void *_2C;
     MapModelHands *animState;
     Vec pos;

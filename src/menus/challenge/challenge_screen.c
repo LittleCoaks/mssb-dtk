@@ -27,7 +27,7 @@
 
 
 extern LargeMenuTable *largeMenuTable;
-extern u8 *menuControlPtr;
+extern MenuControl *menuControlPtr;
 extern ChallengeState *challengeState;
 extern MenuWorkBuffer *menuWork;
 
@@ -44,7 +44,7 @@ u8 challengeModeCopyClearColor[0xC] = {
 extern SmallMenuTable *smallMenuTable;
 extern MapActor *mapActorsPtr;
 extern u8 *superstarFlagsPtr;
-extern u8 *hugeAnimStructPtr;
+extern HugeAnimStruct *hugeAnimStructPtr;
 extern u8 challengeCaptainCharIDs[];
 
 void *memset(void *dst, s32 c, u32 n);
@@ -79,7 +79,7 @@ void mapModels_drawObjects(void);
 void fn_2_8ACB0(s32 idx, s32 val);
 
 #define DRAW_STATE(node) (*(s8 *)&(node)->unk_28)
-#define SCENE_STATE (((MenuControl *)menuControlPtr)->sceneState)
+#define SCENE_STATE (menuControlPtr->sceneState)
 
 #define DEBUG_PAD (g_PadInput[menuWork->activePort])
 #define CHALLENGE challengeState
@@ -432,7 +432,7 @@ void challenge_assertStateValid(void) {
     if (v < 0 || v > 999) {
         while (TRUE) {}
     }
-    if (((MenuControl *)menuControlPtr)->sceneMode != CHALLENGE_SCENE_MINIGAME) {
+    if (menuControlPtr->sceneMode != CHALLENGE_SCENE_MINIGAME) {
         return;
     }
     if (p->minigameOpponent >= 5) {
@@ -474,7 +474,7 @@ void challenge_initWork(void) {
     Static_MSSB_Data *stats = &Static_Stats_Tables;
     s32 i;
 
-    menuControlPtr[0x34] = 1;
+    menuControlPtr->_34 = 1;
     memset(&menuWorkBuffer, 0, sizeof(menuWorkBuffer));
     for (i = 0; i < 8; i++) {
         menuWork->actorAnims[i] = -1;
@@ -516,7 +516,7 @@ void challenge_unloadScreenFiles(void) {
         freeMemoryBlock(screenTextArray.textBanks[TEXT_BANK_CHALLENGE]);
         screenTextArray.textBanks[TEXT_BANK_CHALLENGE] = NULL;
     }
-    menuControlPtr[0x34] = 0;
+    menuControlPtr->_34 = 0;
 }
 
 // .text:0x0001BF50 size:0x80 mapped:0x8065AFE4
@@ -527,13 +527,13 @@ void challenge_unloadEndingFiles(void) {
     menuWork->_1976D6 = 0;
     CHALLENGE->screenMode = 0;
     freeMenuFont();
-    menuControlPtr[0x34] = 0;
+    menuControlPtr->_34 = 0;
 }
 
 static inline BOOL shouldChangeChallengeScene(void) {
     BOOL change = FALSE;
 
-    if (((MenuControl *)menuControlPtr)->sceneMode == CHALLENGE_SCENE_MATCH) {
+    if (menuControlPtr->sceneMode == CHALLENGE_SCENE_MATCH) {
         challenge_applyCaptainMatchResult();
         if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
             if (CHALLENGE->captain == CHALLENGE_CAPTAIN_BOWSER) {
@@ -562,10 +562,10 @@ void challengeModeScreen(void) {
     challengeState = &g_Challenge;
     mapActorsPtr = g_Challenge.mapActors;
     superstarFlagsPtr = superstarUnlocked;
-    menuControlPtr = (u8 *)&g_MenuControl;
+    menuControlPtr = &g_MenuControl;
     largeMenuTable = &menuWorkBuffer.large;
     smallMenuTable = &menuWorkBuffer.small;
-    hugeAnimStructPtr = HUGE_ANIM_BYTES;
+    hugeAnimStructPtr = &hugeAnimStruct;
     switch (SCENE_STATE) {
     case 0:
         fn_8006C488();
@@ -671,7 +671,7 @@ void challengeModeScreen(void) {
         }
         break;
     case 18:
-        switch (((MenuControl *)menuControlPtr)->sceneMode) {
+        switch (menuControlPtr->sceneMode) {
         case 0:
             CHALLENGE->captain = challenge_captainFromCharID(stats->captainSelectedID[0]);
             CHALLENGE->captainCharID = challengeCaptainCharIDs[CHALLENGE->captain];

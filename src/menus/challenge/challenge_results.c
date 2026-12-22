@@ -11,7 +11,7 @@
 #include "header_rep_data.h"
 
 extern MenuWorkBuffer *menuWork;
-extern u8 *menuControlPtr;
+extern MenuControl *menuControlPtr;
 extern u8 *superstarFlagsPtr;
 extern ChallengeState *challengeState;
 extern u8 challengeCaptainCharIDs[];
@@ -346,7 +346,7 @@ void challenge_readEventResult(void) {
     } else {
         result = 2;
     }
-    kind = *(s16 *)(menuControlPtr + 0x30);
+    kind = menuControlPtr->sceneMode;
     if (kind == CHALLENGE_SCENE_MATCH) {
         if (settings->_13 != 0) {
             menuWork->eventResult = CHALLENGE_RESULT_LOSS;
