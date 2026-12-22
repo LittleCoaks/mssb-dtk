@@ -2756,12 +2756,9 @@ either side of the range. The 24 zero bytes after it (`lbl_1_data_112E8`) are
 part of the same object: with only the descriptor, `bat_sim`'s `.data` linked
 at `0x112E8` and debug.rel failed, so they are not alignment padding.
 
-Still unowned: `.data 0x1F0-0x200` (16 zero bytes, no references) and the common
-`.bss` from `0x472B0`. The 16 bytes are not `debug_menu.c`'s tail (a zero array
-defined at the end of the file is emitted before its jump tables, while the
-target has it after them) and not `collision_draw.c`'s head (`fn_1_19AC` addresses its
-data from `0x200`; with the zeros first it addresses from `0x1F0`). Giving
-`collision_draw` `align:32` instead fails the link. It may be a data-only unit.
+The 16 zero bytes at `.data 0x1F0-0x200` are alignment padding before
+`collision_draw.c` (2026-12-20, fifth pass). The attempt here to give that split
+`align:32` failed because the colour table in the source was not aligned.
 
 ## 2026-12-13: menus.rel `.data` owners
 
@@ -3437,6 +3434,31 @@ So the conversion waits for `character_select.c` and `stadium_select.c`
 (being matched by others in round 6) and for an explanation of
 `lbl_2_bss_B644`'s `0x2310`.
 
+### Fifth pass: game and debug
+
+The last three placeholders in game.rel and debug.rel are gone, and both
+modules have no generated objects left.
+
+| Range | Now | Evidence |
+|---|---|---|
+| debug `.data 0x1F0-0x200` | padding before `stadium_viewer/collision_draw.c` | its GX colour table `gCollisionColors` (`0x240`, passed to `GXSetArray`) is `ATTRIBUTE_ALIGN(32)`; see below |
+
+**debug `0x1F0`.** `collision_draw.c` had an unreferenced 16-byte zero array at
+`0x230`, just before the colour table. Aligning the table to 32 bytes replaces
+both blocks of zeros: the compiler pads `0x230-0x240`, and the linker pads
+`0x1F0-0x200` because the section is now 32-aligned. The demo builds confirm
+it. Their `debug_menu.c` data end at `0xE4` (a `0x38`-byte jump table at
+`0xAC`) and `collision_draw.c`'s start at `0x100`, a gap of `0x1C`, which
+8-byte alignment cannot give. One object of fixed size cannot fill both gaps
+either (9 to 16 bytes in retail, 21 to 28 in the demos). A function-local
+`static` array is ruled out: MWCC emits it with the file's other data, before
+the jump tables.
+
+Lesson: `config/US_DEMO/*/symbols.txt` and `config/JP_DEMO/*/symbols.txt` list
+the referenced addresses of two other builds, and no disc is needed to read
+them. Where the units before a gap changed size, the gap's size in the demos
+shows whether it is alignment or an object.
+
 ### What is left, and why
 
 Commons still generated:
@@ -3472,10 +3494,6 @@ Generated objects with no provable owner:
   it shows that.
 - `.bss 0x80366158`, `0x80367318`: inside the old common block that still
   links as ordinary `.bss`.
-- debug `.data 0x1F0` (see 2026-12-13). Untested idea: a function-local
-  `static` array is emitted when its function is compiled, after the
-  file-level data, so it could follow `debug_menu.c`'s jump tables; but
-  nothing reads these bytes.
 - game `.bss 0xB6A0` (24 unreferenced bytes between `bobomb_derby` and
   `minigame_models`). `minigame_models.c` already has two unreferenced
   statics there (`lbl_3_bss_B6B8`, `lbl_3_bss_B6C0`), so this could be a
