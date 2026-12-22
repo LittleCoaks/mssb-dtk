@@ -72,6 +72,10 @@
 #define MINIGAME_PARTICIPANT_ROWS 5
 // minigameChallengeOpponentPools has this many entries per game: the opponent count, then the pool.
 #define MINIGAME_OPPONENT_POOL_STRIDE 7
+// Frames a screen ignores input after it opens. Used by character select, the results screen and the end-of-game screen.
+#define MINIGAME_INPUT_DELAY_FRAMES 30
+// Frames the results wait takes before the unlock screens or the exit check.
+#define MINIGAME_RESULTS_WAIT_FRAMES 300
 
 // battingHandedness: left-handed fielding adds 2, left-handed batting adds 1
 #define CHARACTER_HANDEDNESS(charID)                                         \
@@ -1329,7 +1333,7 @@ void minigameCharSelectUpdate(void) {
                     }
                 } else {
                     if ((g_Controls[i].newButtonInput & INPUT_BUTTON_A) && g_Minigame.selectSlots[i].charID >= 0 &&
-                        g_GameLogic.framesInGameStatus_copy > 30) {
+                        g_GameLogic.framesInGameStatus_copy > MINIGAME_INPUT_DELAY_FRAMES) {
                         if (g_Minigame.selectSlots[i].onBottomControlInd != 0) {
                             sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                             goto moveCursor0;
@@ -1688,7 +1692,7 @@ void minigameCharSelectUpdate(void) {
                 SATURATING_INCREMENT_U16(g_Minigame.charChangeFrames[i]);
             }
         }
-        if (g_GameLogic.framesInGameStatus_copy > 30) {
+        if (g_GameLogic.framesInGameStatus_copy > MINIGAME_INPUT_DELAY_FRAMES) {
             if (pad->newButtonInput & INPUT_BUTTON_A) {
                 g_Minigame.charSelectState = MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS_RANDOM;
                 g_Minigame.soloMinigameDifficulty = g_Minigame.selectedDifficulty;
@@ -2565,16 +2569,17 @@ void minigameEndSwitcher(void) {
             g_MatchHudState[0xB8] = 1;
         }
         if (g_Minigame.difficultyUnlockedInd == 1) {
-            if (g_GameLogic.framesInGameStatus > 300) {
+            if (g_GameLogic.framesInGameStatus > MINIGAME_RESULTS_WAIT_FRAMES) {
                 g_GameLogic.gameStatusStep = MINIGAME_END_STEP_DIFFICULTY_UNLOCKED;
                 g_GameLogic.framesInGameStatus_copy = 0;
             }
         } else if (g_Minigame.grandPrixUnlockedInd != 0) {
-            if (g_GameLogic.framesInGameStatus > 300) {
+            if (g_GameLogic.framesInGameStatus > MINIGAME_RESULTS_WAIT_FRAMES) {
                 g_GameLogic.gameStatusStep = MINIGAME_END_STEP_GRAND_PRIX_UNLOCKED;
                 g_GameLogic.framesInGameStatus_copy = 0;
             }
-        } else if (g_GameLogic.framesInGameStatus > 300) {
+        } else if (g_GameLogic.framesInGameStatus > MINIGAME_RESULTS_WAIT_FRAMES) {
+
             if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
                 if (g_GameLogic.framesInGameStatus > 420) {
                     g_GameLogic.gameStatusStep = MINIGAME_END_STEP_SAVE;
@@ -2592,7 +2597,7 @@ void minigameEndSwitcher(void) {
         }
         break;
     case MINIGAME_END_STEP_HIDDEN_SCREEN:
-        if (g_GameLogic.framesInGameStatus_copy > 30) {
+        if (g_GameLogic.framesInGameStatus_copy > MINIGAME_INPUT_DELAY_FRAMES) {
             if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_B)) {
                 sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 g_GameLogic.framesInGameStatus = 270;
@@ -2853,7 +2858,7 @@ void minigameResultsSwitcher(void) {
         }
         break;
     case MINIGAME_RESULTS_STEP_SHOW:
-        if (g_GameLogic.framesInGameStatus_copy >= 30) {
+        if (g_GameLogic.framesInGameStatus_copy >= MINIGAME_INPUT_DELAY_FRAMES) {
             if ((input->buttonInput & INPUT_TRIGGER_Z) && (input->buttonInput & INPUT_BUTTON_Y) &&
                 (input->buttonInput & INPUT_BUTTON_B)) {
                 sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
@@ -2866,7 +2871,7 @@ void minigameResultsSwitcher(void) {
         }
         break;
     case MINIGAME_RESULTS_STEP_HIDDEN_SCREEN:
-        if (g_GameLogic.framesInGameStatus_copy > 30) {
+        if (g_GameLogic.framesInGameStatus_copy > MINIGAME_INPUT_DELAY_FRAMES) {
             if (input->newButtonInput & INPUT_BUTTON_B) {
                 sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
                 g_GameLogic.framesInGameStatus_copy = 0;
