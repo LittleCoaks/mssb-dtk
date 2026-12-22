@@ -245,7 +245,7 @@ void determineIfReplayShouldPlay(void) {
         if (storedInningInfo.walkOffInning != 0) {
             reason = REPLAY_REASON_WALK_OFF_HOME_RUN;
         }
-        if (g_Ball.homeRunClassification == 1) {
+        if (g_Ball.homeRunClassification == HOME_RUN_CLASSIFICATION_LONG) {
             reason = REPLAY_REASON_LONG_HOME_RUN;
         }
     } else if (g_Scores.runsScoredThisPlay != 0) {

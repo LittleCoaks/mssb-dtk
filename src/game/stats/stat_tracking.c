@@ -460,7 +460,7 @@ void postPitchStatUpdating(int liveBallInd) {
     }
 
     if (g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_NONE) {
-        if (g_Pitcher.starPitchType != 0 || g_Pitcher.nonCaptainStarPitchTriggeredType != 0) {
+        if (g_Pitcher.starPitchType != CAPTAIN_STAR_TYPE_NONE || g_Pitcher.nonCaptainStarPitchTriggeredType != 0) {
             getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, pitcherStaminaChangesAndPenalties[1]);
             if (PitcherStats_P1_P2[g_GameLogic.teamFielding]
                                   [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][0][0]]
@@ -757,7 +757,7 @@ void midPlay_trackStats(void) {
     update_runnersBeingTargetedWhileBatterCanBeForcedOut();
     monitorForErrors();
 
-    if ((g_Batter.captainStarSwingActivated != 0 || g_Batter.nonCaptainStarSwingActivated != 0 ||
+    if ((g_Batter.captainStarSwingActivated != CAPTAIN_STAR_TYPE_NONE || g_Batter.nonCaptainStarSwingActivated != REGULAR_STAR_SWING_NONE ||
          g_Batter.moonShotInd != 0) &&
         g_Ball.framesSinceHit == 1) {
         if (BatterStats_P1_P2[g_GameLogic.teamBatting][g_Batter.rosterID].StarHitsActivated < 0xFE) {

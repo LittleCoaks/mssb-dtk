@@ -960,7 +960,7 @@ void positionSwapScreenInputs(void) {
             case CPU_SWAP_STEP_MOVE_TO_POSITION:
                 found = g_GameLogic.teamFielding;
                 for (i = 1; i <= PLAYERS_PER_TEAM; i++) {
-                    if (pauseControl.cpuLineup[found][i].currentPosition == 0) {
+                    if (pauseControl.cpuLineup[found][i].currentPosition == FIELDING_POSITION_PITCHER) {
                         action = pauseControl.cpuLineup[found][i].position;
                         break;
                     }

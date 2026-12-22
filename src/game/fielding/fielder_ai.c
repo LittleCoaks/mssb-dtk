@@ -223,7 +223,7 @@ void makeThrowVariables(int fielderIndex) {
     fielder->const_60 = 60;
     fielder->standingStillInd = 1;
     fielder->always0_notStandingStillInd = 0;
-    g_Pitcher.pickOffLoc = -1;
+    g_Pitcher.pickOffLoc = PICKOFF_TARGET_NONE;
     g_FieldingLogic.locThrownTo2 = g_FieldingLogic.locationThrownTo;
     g_FieldingLogic.tagAnimationCountdown = 0;
     g_FieldingLogic.baseFielderIsOn = -1;
@@ -241,7 +241,7 @@ void makeThrowVariables(int fielderIndex) {
             g_Runners[i].baseReachedAtTimeOfThrow = -1;
         }
     }
-    liveBallHitPhysics(1);
+    liveBallHitPhysics(LIVE_BALL_PHYSICS_NO_FRAME);
     if (g_FieldingLogic.throwSpeedType <= THROW_SPEED_TYPE_BOOST_1 && g_FieldingLogic.smash0_normalThrow1 == 0) {
         playSoundEffectAtPosition(0x16e, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                           g_Ball.ballPosition.z);
@@ -669,7 +669,7 @@ void autoMovement10_HasBall(int fielderIndex) {
             if (fielder->wallJumpStatus >= WALL_JUMP_STATUS_JUMPING_OFF) {
                 walljump_calculateJumpedOffWallPositionAndVelocity(fielderIndex);
             }
-        } else if (fielder->clamberStatus != 0) {
+        } else if (fielder->clamberStatus != CLAMBER_STATUS_NONE) {
             if (fielder->clamberStatus < CLAMBER_STATUS_JUMP_OFF_DELAYED) {
                 fielder->clamberStatus = CLAMBER_STATUS_JUMP_OFF_DELAYED;
             }

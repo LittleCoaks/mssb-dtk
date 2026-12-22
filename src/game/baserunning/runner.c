@@ -839,7 +839,7 @@ void running_beginFrame_checkForceOut(void) {
                             starMissionsQuantityBased(STAR_MISSION_EVENT_LASER_THROW_OUT, g_Fielders[g_Ball.throwingFielder].rosterLocation);
                         }
                     }
-                    if ((s8)g_FieldingLogic.fielderActionBeingProcessed_prev > 0 && g_FieldingLogic.bigPlayPotential != 0) {
+                    if ((s8)g_FieldingLogic.fielderActionBeingProcessed_prev > FIELDER_ACTION_NONE && g_FieldingLogic.bigPlayPotential != 0) {
                         g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_BIG_PLAY;
                         g_FieldingLogic.bigPlayFielderIndex = g_Ball.fielderWithBallIndexStored2;
                         if (!g_d_GameSettings.exhibitionMatchInd && scoutState.humanTeam == g_GameLogic.teamFielding) {
@@ -1534,7 +1534,7 @@ int runnerAI_gradeHitDropChance(void) {
     if (bestTime <= 0) {
         return 0;
     }
-    if (g_Ball.wallClearanceLevel != 0 && diff < 5) {
+    if (g_Ball.wallClearanceLevel != WALL_CLEARANCE_NONE && diff < 5) {
         return 3;
     }
     if (diff < -60) {
@@ -1931,7 +1931,7 @@ int runnerAI_flyBallDecision(int runnerIdx, int dropChanceGrade) {
     if (dropChanceGrade >= 6) {
         return RUNNER_DIRECTION_REQUEST_ADVANCE;
     }
-    if (dropChanceGrade >= 5 && g_Ball.wallClearanceLevel >= 2 && g_Ball.landingSpotZoneAwayFromHome < BALL_ZONE_OF_MID) {
+    if (dropChanceGrade >= 5 && g_Ball.wallClearanceLevel >= WALL_CLEARANCE_CLEARS && g_Ball.landingSpotZoneAwayFromHome < BALL_ZONE_OF_MID) {
         return RUNNER_DIRECTION_REQUEST_ADVANCE;
     }
 
@@ -2469,8 +2469,8 @@ void running_liveBall_AI(void) {
                     g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_LANDED) &&
                    g_FieldingLogic.infieldFlyIndicator != 0) {
             decisions[i] = RUNNER_DIRECTION_REQUEST_BACK;
-        } else if (g_Ball.howFoulTheBallWillBe >= 2 &&
-                   (g_Ball.numFieldersWhoHandledBallDuringPlay == 0 || g_Ball.bobbleLocation_1fair_2foul != 1)) {
+        } else if (g_Ball.howFoulTheBallWillBe >= HOW_FOUL_BALL_CLEARLY &&
+                   (g_Ball.numFieldersWhoHandledBallDuringPlay == 0 || g_Ball.bobbleLocation_1fair_2foul != BOBBLE_LOCATION_FAIR)) {
             decisions[i] = RUNNER_DIRECTION_REQUEST_BACK;
         } else if (g_BallsStrikesOuts.storedOuts == OUTS_PER_HALF_INNING - 1 && g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_NONE &&
                    runner->currentBase == runner->startingBase_baseAchieved) {
@@ -2547,7 +2547,7 @@ void running_liveBall_AI(void) {
                     } else {
                         decisions[i] = runnerAI_flyBallDecision(i, dropChanceGrade);
                     }
-                } else if (g_Ball.ballStoppingCode1ReallySlow2Stopped != 0 &&
+                } else if (g_Ball.ballStoppingCode1ReallySlow2Stopped != BALL_STOPPING_CODE_MOVING &&
                            (g_Ball.ballState == BALL_STATE_LOOSE ||
                             (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_LANDED && g_Ball.framesSinceHit > 400))) {
                     decisions[i] = runnerAI_ballStoppedDecision(i, fastestFielderFrames);
@@ -3681,7 +3681,7 @@ int running_getDirectionOverride(int runnerIdx) {
     s16 prevent;
 
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT) {
-        if (g_Minigame.turnOverStatus != 0) {
+        if (g_Minigame.turnOverStatus != MINIGAME_TURN_STATUS_PLAYING) {
             return RUNNER_MOVEMENT_STOPPED;
         }
         if (g_Minigame.ccs.chompState == CCS_CHOMP_STATE_PICK_TARGETS || g_Minigame.ccs.chompState == CCS_CHOMP_STATE_CHASE) {
@@ -4417,7 +4417,7 @@ void ccs_running_main(void) {
 
 // .text:0x0007DD24 size:0x48 mapped:0x806BCDB8
 void ccs_humanDirectionInputIfLive(int runnerIdx) {
-    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.turnOverStatus == 0) {
+    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         ccs_humanDirectionInput(runnerIdx);
     }
 }

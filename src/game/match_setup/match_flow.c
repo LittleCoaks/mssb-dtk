@@ -1492,7 +1492,7 @@ void processScoreChanges(int ignoreOuts) {
             }
         }
         for (i = 0; i < (int)ARRAY_COUNT(g_Runners); i++) {
-            if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD && g_Runners[i].forceOutCd == 1) {
+            if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD && g_Runners[i].forceOutCd == FORCE_OUT_TYPE_FORCED_TO_ADVANCE) {
                 runnersOut++;
             }
         }
@@ -1568,7 +1568,7 @@ void transitionToLiveBallWithoutContact(int isSteal) {
     g_Ball.framesSinceHit = 100;
     g_Ball.framesSincePickOff = 0;
     g_FieldingLogic.liveBallReason = isSteal + 1;
-    g_FieldingLogic.throwSpeedType = 3;
+    g_FieldingLogic.throwSpeedType = THROW_SPEED_TYPE_NORMAL;
     SetGameStatus(GAME_STATUS_LIVE_BALL);
     g_FieldingLogic.playOverCounter = 0;
     g_Pitcher.peachDaisyStarAnimationOn = 0;

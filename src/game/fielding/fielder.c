@@ -1097,7 +1097,7 @@ void updateOutfielderPositionBasedOnBallState(void) {
 
     if (!(g_AiLogic.AIControlFlag != 0 || g_Ball.ballState == BALL_STATE_LOOSE ||
         (g_Ball.ballState == BALL_STATE_HIT &&
-         (g_Ball.hitWallInd != 0 || g_Ball.ballStoppingCode1ReallySlow2Stopped != 0 ||
+         (g_Ball.hitWallInd != 0 || g_Ball.ballStoppingCode1ReallySlow2Stopped != BALL_STOPPING_CODE_MOVING ||
           ((fielderIndex >= FIELDING_POSITION_LEFT_FIELD || g_d_GameSettings.minigamesEnabled) &&
            (dist = fielderSqrt(SQ(fielder->ballTrackingTargetX) + SQ(fielder->ballTrackingTargetZ))) > 10.0f &&
            g_Ball.ballDistanceFromHome > dist))))) {
@@ -1618,7 +1618,7 @@ void handleBodyCheck2(int fielderIndex) {
         if (runner->runnerStatus != RUNNER_STATUS_ON_FIELD) {
             continue;
         }
-        if (runner->forceOutCd > 0) {
+        if (runner->forceOutCd > FORCE_OUT_TYPE_NOT_FORCED_TO_ADVANCE) {
             continue;
         }
         if (runner->baseRunningTowards != base) {
@@ -3640,7 +3640,7 @@ void setFielderCatchStrategy_calcFramesToGetToDropSpot(int fielderIndex) {
         }
     }
 
-    if (g_Ball.howFoulTheBallWillBe != 0 && g_Ball.maxYOfHit >= 15.0f &&
+    if (g_Ball.howFoulTheBallWillBe != HOW_FOUL_BALL_NOT_FOUL && g_Ball.maxYOfHit >= 15.0f &&
         fielder->nonCatchFlyBallStratInd) {
         fielder->framesToGetToBallLandingSpot = g_Ball.framesUntilBallHitsGround - 3;
         fielder->catchStrategy = CATCH_STRATEGY_AFTER_LANDING;
@@ -4345,12 +4345,12 @@ void bobbleDirection(int fielderIndex) {
 
     if (g_Ball.numFieldersWhoHandledBallDuringPlay == 1) {
         if (foul_checkIfFoul(g_Ball.ballPosition.x, g_Ball.ballPosition.z)) {
-            g_Ball.bobbleLocation_1fair_2foul = 2;
+            g_Ball.bobbleLocation_1fair_2foul = BOBBLE_LOCATION_FOUL;
             if (g_Ball.ballInitialHitDoneInd == 0 && g_Ball.framesOnGroundUntilPickedUp != 0) {
                 foulBall();
             }
         } else {
-            g_Ball.bobbleLocation_1fair_2foul = 1;
+            g_Ball.bobbleLocation_1fair_2foul = BOBBLE_LOCATION_FAIR;
             if (g_Ball.ballInitialHitDoneInd == 0) {
                 g_Ball.ballInitialHitDoneInd = 1;
             }
@@ -4398,7 +4398,7 @@ int isFielderAheadOfBallPath(int fielderIndex) {
 void autoMovement1_coverBase(int fielderIndex) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
 
-    if (g_Ball.homeRunClassification != 0 && fielderIndex <= FIELDING_POSITION_CATCHER) {
+    if (g_Ball.homeRunClassification != HOME_RUN_CLASSIFICATION_NONE && fielderIndex <= FIELDING_POSITION_CATCHER) {
         return;
     }
 
@@ -6462,7 +6462,7 @@ void fielderTrackingBall_initialVariableSetting(int fielderIndex) {
             f32 distBallWillHit = fielderSqrt(g_Ball.ballWillHitWallPos.x * g_Ball.ballWillHitWallPos.x +
                                                g_Ball.ballWillHitWallPos.z * g_Ball.ballWillHitWallPos.z);
 
-            if (g_Ball.wallClearanceLevel >= 2) {
+            if (g_Ball.wallClearanceLevel >= WALL_CLEARANCE_CLEARS) {
                 f32 distFromWallSpot;
                 outX = fielder->pos.x - g_Ball.ballWillHitWallPos.x;
                 outZ = fielder->pos.z - g_Ball.ballWillHitWallPos.z;
@@ -7913,7 +7913,7 @@ void autoMovement14_infieldSupport(int fielderIndex) {
         return;
     }
 
-    if (g_Ball.homeRunClassification != 0) {
+    if (g_Ball.homeRunClassification != HOME_RUN_CLASSIFICATION_NONE) {
         if (fielderIndex <= FIELDING_POSITION_CATCHER) {
             return;
         }
@@ -11786,7 +11786,7 @@ void stealSetFielders(void) {
         g_Ball.numberOfThrowsDuringPlay = 1;
     }
 
-    if (g_Pitcher.pickOffLoc == 5) {
+    if (g_Pitcher.pickOffLoc == PICKOFF_TARGET_STEAL) {
         g_Ball.ballPosition.x = g_Fielders[FIELDING_POSITION_CATCHER].pos.x;
         g_Ball.ballPosition.y = g_Fielders[FIELDING_POSITION_CATCHER].pos.y;
         g_Ball.ballPosition.z = g_Fielders[FIELDING_POSITION_CATCHER].pos.z;
@@ -11809,7 +11809,7 @@ void stealSetFielders(void) {
 void fielderActionsOnSteal(void) {
     int i;
 
-    if (g_Pitcher.pickOffLoc == 5) {
+    if (g_Pitcher.pickOffLoc == PICKOFF_TARGET_STEAL) {
         g_Fielders[FIELDING_POSITION_PITCHER].locationResponsibleForCovering = COVER_LOCATION_MOUND_CUTOFF;
         g_FieldingLogic.fielderAssignedLocationIndex[COVER_LOCATION_MOUND] = FIELDING_POSITION_PITCHER;
         setFielderAutoMovement(FIELDING_POSITION_PITCHER, AUTO_MOVEMENT_INFIELD_SUPPORT);
@@ -14076,7 +14076,7 @@ int checkForAndSetFielderWallActionsOrDives(int fielderIndex) {
     }
 
 #if VERSION >= VERSION_US
-    if (g_Ball.AtBat_ContactResult == -1) {
+    if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL) {
         return 0;
     }
 
