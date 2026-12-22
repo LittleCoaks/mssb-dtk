@@ -2356,7 +2356,7 @@ void ballCollisionLogic(void) {
     g_Ball.physicsSubstruct.velocity.y *= -1.0f;
 
     if (collKind == BALL_COLLISION_TYPE_GRASS || collKind == BALL_COLLISION_TYPE_DIRT ||
-        collKind == BALL_COLLISION_TYPE_ROUGH_TERRAIN || collKind == BALL_COLLISION_TYPE_WATER || collKind == 0x22 ||
+        collKind == BALL_COLLISION_TYPE_ROUGH_TERRAIN || collKind == BALL_COLLISION_TYPE_WATER || collKind == BALL_COLLISION_TYPE_GRASS_LIKE_OBJECT ||
         collKind == 0x32) {
         if (g_Ball.ballIsRollingIndicator == 0) {
             ballCollisionBurst_spawn(collKind, g_MatchHudState[MATCH_HUD_BALL_BURST_STYLE], &g_Ball.ballPosition, &g_Ball.physicsSubstruct.velocity);
@@ -2504,7 +2504,7 @@ void ballCollisionLogic(void) {
             handleBallHitDeadBallOutcome();
             g_Ball.currentStarSwing = 0;
         } else if (collKind == BALL_COLLISION_TYPE_WALL || collKind == BALL_COLLISION_TYPE_UNCLIMBABLE_WALL ||
-                   collKind == 0x20) {
+                   collKind == BALL_COLLISION_TYPE_WALL_OBJECT) {
             fairOrFoulBall(collType);
             processFielderAutoCatch();
             g_Ball.currentStarSwing = 0;
@@ -2516,7 +2516,7 @@ void ballCollisionLogic(void) {
             processFielderAutoCatch();
             g_Ball.currentStarSwing = 0;
         } else if ((collKind == BALL_COLLISION_TYPE_STRUCTURE || collKind == BALL_COLLISION_TYPE_PIT_WALL ||
-                    collKind == BALL_COLLISION_TYPE_PIT || collKind == 0x23) &&
+                    collKind == BALL_COLLISION_TYPE_PIT || collKind == BALL_COLLISION_TYPE_STRUCTURE_LIKE_OBJECT) &&
                    g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR) {
             if (g_Ball.bobbleLocation_1fair_2foul == BOBBLE_LOCATION_FAIR) {
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD &&

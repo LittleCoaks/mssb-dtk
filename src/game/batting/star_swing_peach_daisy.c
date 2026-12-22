@@ -119,7 +119,7 @@ void peachDaisyStarEffect_setup(BOOL isDaisy) {
     if (g_GameLogic.framesInLiveBallScene >= 0) {
         stage = STAR_EFFECT_STAGE_LIVE_BALL;
     } else {
-        stage = g_Ball.framesSinceHit > 0;
+        stage = g_Ball.framesSinceHit > 0 ? STAR_EFFECT_STAGE_AFTER_HIT : STAR_EFFECT_STAGE_BEFORE_HIT;
     }
 
     switch (stage) {

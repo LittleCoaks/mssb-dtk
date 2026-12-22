@@ -643,30 +643,30 @@ void batterAIFrameToSwingAndStickInput(void) {
         int fielder2 = g_Minigame.playerSlots.fielderIndex[g_Minigame.playerSlots.participantSlot[2]];
         if (g_Fielders[fielder1].pos.x < 0.0f && g_Fielders[fielder2].pos.x < 0.0f) {
             if (g_Batter.batterHand != BATTING_HAND_RIGHT) {
-                g_AiLogic.batterAILeftRightInput = 0;
+                g_AiLogic.batterAILeftRightInput = AI_SIDEWAYS_INPUT_TOWARDS;
             } else {
-                g_AiLogic.batterAILeftRightInput = 2;
+                g_AiLogic.batterAILeftRightInput = AI_SIDEWAYS_INPUT_AWAY;
             }
         } else if (g_Fielders[fielder1].pos.x > 0.0f && g_Fielders[fielder2].pos.x > 0.0f) {
             if (g_Batter.batterHand != BATTING_HAND_RIGHT) {
-                g_AiLogic.batterAILeftRightInput = 2;
+                g_AiLogic.batterAILeftRightInput = AI_SIDEWAYS_INPUT_AWAY;
             } else {
-                g_AiLogic.batterAILeftRightInput = 0;
+                g_AiLogic.batterAILeftRightInput = AI_SIDEWAYS_INPUT_TOWARDS;
             }
         } else {
             // With exactly one panel hit so far, hit to its side again: 0-2 are in left field, 4-6 in right.
             int hitPanel = toyField_getOnlyHitPanel();
             if (hitPanel >= 4) {
                 if (g_Batter.batterHand != BATTING_HAND_RIGHT) {
-                    g_AiLogic.batterAILeftRightInput = 0;
+                    g_AiLogic.batterAILeftRightInput = AI_SIDEWAYS_INPUT_TOWARDS;
                 } else {
-                    g_AiLogic.batterAILeftRightInput = 2;
+                    g_AiLogic.batterAILeftRightInput = AI_SIDEWAYS_INPUT_AWAY;
                 }
             } else if (hitPanel != 3 && hitPanel >= 0) {
                 if (g_Batter.batterHand != BATTING_HAND_RIGHT) {
-                    g_AiLogic.batterAILeftRightInput = 2;
+                    g_AiLogic.batterAILeftRightInput = AI_SIDEWAYS_INPUT_AWAY;
                 } else {
-                    g_AiLogic.batterAILeftRightInput = 0;
+                    g_AiLogic.batterAILeftRightInput = AI_SIDEWAYS_INPUT_TOWARDS;
                 }
             }
         }

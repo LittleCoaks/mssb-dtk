@@ -340,6 +340,13 @@ void updateBallHittableZoneStatus(void) {
     }
 }
 
+// g_Practice.scriptedSwingMode, set by the practice script: the swing the script forces.
+typedef enum _SCRIPTED_SWING_MODE {
+    SCRIPTED_SWING_MODE_TAP = 1,     // a plain swing on the swing frame
+    SCRIPTED_SWING_MODE_CHARGED = 2, // hold the button until the swing frame, then release
+    SCRIPTED_SWING_MODE_STAR = 3,    // a star swing on the swing frame
+} SCRIPTED_SWING_MODE;
+
 // .text:0x00013D94 size:0x528 mapped:0x80652e28
 void batterHumanControlled(void) {
     InputStruct* inputs;
@@ -370,7 +377,7 @@ void batterHumanControlled(void) {
             // A tutorial script that charges a swing goes through the same steps as the A button:
             // held until the swing frame, then let go.
             if (ACTIVE_TUTORIAL() && g_Practice.scriptedSwingMode != 0) {
-                if (g_Practice.scriptedSwingMode == 2) {
+                if (g_Practice.scriptedSwingMode == SCRIPTED_SWING_MODE_CHARGED) {
                     if (scriptedSwingNow) {
                         g_Practice.scriptedSwingMode = 0;
                         goto buttonReleased;
@@ -404,7 +411,7 @@ void batterHumanControlled(void) {
             if (g_Batter.buntStatus == BUNT_STATUS_NONE) {
                 if (ACTIVE_TUTORIAL() && g_Practice.scriptedSwingMode != 0 && scriptedSwingNow) {
                     startSwing = TRUE;
-                    if (g_Practice.scriptedSwingMode == 3) {
+                    if (g_Practice.scriptedSwingMode == SCRIPTED_SWING_MODE_STAR) {
                         scriptedStarSwing = TRUE;
                     }
                     g_Practice.scriptedSwingMode = 0;
@@ -610,8 +617,8 @@ void batterUpdateChargeAndSwing(void) {
             }
         }
     }
-    if (g_Batter.missedBuntStatus == 1) {
-        g_Batter.missedBuntStatus = 2;
+    if (g_Batter.missedBuntStatus == MISSED_BUNT_STATUS_JUST_MISSED) {
+        g_Batter.missedBuntStatus = MISSED_BUNT_STATUS_MISSED;
     }
 
     g_Batter.batPosition.x = g_Batter.boxPosition.x - p[2];
@@ -852,7 +859,7 @@ void ifBunt(void) {
                 g_Batter.hitGeneralType = g_Batter.buntStatus = BUNT_STATUS_STRIKE;
                 calculateHitVariables();
             } else if (g_Batter.batPosition.z > g_Ball.ballPosition.z && g_Ball.pitchHangtimeCounter > 1) {
-                g_Batter.missedBuntStatus = true;
+                g_Batter.missedBuntStatus = MISSED_BUNT_STATUS_JUST_MISSED;
                 g_Batter.buntStatus = BUNT_STATUS_STRIKE;
                 g_Pitcher.strikeInd = true;
                 g_Batter.missSwingOrBunt = DID_SWING_TYPE_BUNT;
@@ -1253,9 +1260,9 @@ void calculateBallHorizontalAngleHit(void) {
                 g_Batter.inputDirection = STICK_SIDEWAYS_INPUT_AWAY;
             }
         }
-    } else if (g_AiLogic.batterAILeftRightInput == 0) {
+    } else if (g_AiLogic.batterAILeftRightInput == AI_SIDEWAYS_INPUT_TOWARDS) {
         g_Batter.inputDirection = STICK_SIDEWAYS_INPUT_TOWARDS;
-    } else if (g_AiLogic.batterAILeftRightInput == 2) {
+    } else if (g_AiLogic.batterAILeftRightInput == AI_SIDEWAYS_INPUT_AWAY) {
         g_Batter.inputDirection = STICK_SIDEWAYS_INPUT_AWAY;
     }
 
@@ -1355,9 +1362,9 @@ void calculateVerticalAngle(void) {
                 stick = STICK_UP_DOWN_INPUT_DOWN;
             }
         } else {
-            if (g_AiLogic.batterAIUpDownInput == 0) {
+            if (g_AiLogic.batterAIUpDownInput == AI_UP_DOWN_INPUT_DOWN) {
                 stick = STICK_UP_DOWN_INPUT_DOWN;
-            } else if (g_AiLogic.batterAIUpDownInput == 2) {
+            } else if (g_AiLogic.batterAIUpDownInput == AI_UP_DOWN_INPUT_UP) {
                 stick = STICK_UP_DOWN_INPUT_UP;
             }
         }
@@ -1419,9 +1426,9 @@ void calculateVerticalAngle(void) {
             }
 
             if (hudPopup == 1) {
-                g_HudEventQueue.hudPopupCode = 2;
+                g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_HIT_CONTACT;
             } else if (hudPopup == 2) {
-                g_HudEventQueue.hudPopupCode = 3;
+                g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_HIT_STICK_CANCELLED_HIGH_FLY;
             }
 
             if (trajOverrideCode == TRAJ_OVERRIDE_NONE) {
@@ -1578,7 +1585,7 @@ void calculateHorizontalPower(void) {
             g_Ball.Hit_VerticalAngle =
                 RandomInt_Game_Range(bOD_hitVertAngleRanges[g_Minigame.bODAngleIndexBasedOnHitPower + 1][0],
                                      bOD_hitVertAngleRanges[g_Minigame.bODAngleIndexBasedOnHitPower + 1][1]);
-            g_HudEventQueue.hudPopupCode = 2;
+            g_HudEventQueue.hudPopupCode = HUD_POPUP_CODE_HIT_CONTACT;
         } else {
             g_Ball.Hit_VerticalAngle = RandomInt_Game_Range(bOD_hitVertAngleRanges[0][0], bOD_hitVertAngleRanges[0][1]);
 #if VERSION >= VERSION_US
