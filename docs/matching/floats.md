@@ -63,7 +63,7 @@ MWCC makes the right summand the standalone fmuls. Swapping `L + R` moved one fu
 seen: game/game/fielding/fielder, and 2 more
 
 ### Literal or constant folds at compile time → hold the value in an f32 local
-`t = 1.0f` folded `t*x+y` into fadds. An f32 local kept the fmadds (sta_c2). `-0.3 * 84.09 + 15.56` folded to one double. Separate f32 locals kept the runtime fmadd (stadiumObjRelated_Castle 83.06% to 93.91%). `0.0f + w` folds to `w`. `int n = 8; 1.0f / n` folded; a struct field kept the conversion (72.9% to 97.78%). A constant used twice is loaded once by the target, so declare it as a local.
+`t = 1.0f` folded `t*x+y` into fadds. An f32 local kept the fmadds (sta_c2). `-0.3 * 84.09 + 15.56` folded to one double. Separate f32 locals kept the runtime fmadd (bowserCastle_buildFireballBoundingBoxes 83.06% to 93.91%). `0.0f + w` folds to `w`. `int n = 8; 1.0f / n` folded; a struct field kept the conversion (72.9% to 97.78%). A constant used twice is loaded once by the target, so declare it as a local.
 seen: game/game/stadium/sta_c2, game/game/stadium/sta_c1, and 1 more
 
 ### Constant on the wrong side of a compare or fmul → write the constant first where the target shows it

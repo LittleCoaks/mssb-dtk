@@ -219,7 +219,7 @@ void chainChompSprintRelated(void) {
         g_Minigame.ccs.chompVelocity.z = 0.0f;
         g_Minigame.ccs.chompStateTimer = 0;
         g_Minigame.ccs.chompYaw = 0xE00;
-        maybeChainChompSprintCTRLRelated();
+        ccs_resetPalaceObjects();
         g_Ball.AtBat_Contact_BallPos.z = 0.0f;
         g_Ball.AtBat_Contact_BallPos.y = 0.0f;
         g_Ball.AtBat_Contact_BallPos.x = 0.0f;

@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_3_F1750 (2026-11-15): no improvement
+## dkBarrelBreakUpdate (2026-11-15): no improvement
 baseline: 97.52% [REORDER/OPCODE]
   [sweep 3f2d3c04] decl: swap declarations `DKJungleActor* actor = ...` / `f32 angle;` -> 97.52% (same)
   [sweep c0aa310e] decl: swap declarations `f32 angle;` / `f32 scan;` -> 97.52% (same)
@@ -13,9 +13,9 @@ baseline: 97.52% [REORDER/OPCODE]
   [sweep fd13bc4e] decl: move `f32 scan;` first -> 97.52% (same)
   [sweep bf72ab3d] deinit: L1: `actor` initialiser -> assignment after the declarations -> 97.52% (same)
   [sweep 7bc485b7] cast: L20: (u8*)hugeAnimStruct.acto...[..] -> ((u8**)hugeAnimStruct.acto...)[..] -> 97.52% (same)
-  [sweep 0636ebdc] invert: L7: invert if (!scan) / else -> 90.34% (regresses handleDKJungleBarrel)
+  [sweep 0636ebdc] invert: L7: invert if (!scan) / else -> 90.34% (regresses dkBarrelUpdate)
 
-## jungleStadiumObjectRelated (2026-11-15): 97.41% -> 100.00% (not applied)
+## dkKlaptrapStartTurnHome (2026-11-15): 97.41% -> 100.00% (not applied)
 baseline: 97.41% [REORDER/OPCODE]
   [sweep 9957b129] decl: swap declarations `DKJungleKlaptrapData* d...` / `Vec toTarget;` -> 97.41% (same)
   [sweep 39a0bb7a] decl: swap declarations `Vec toTarget;` / `Vec heading;` -> 97.27% (worse)
@@ -34,7 +34,7 @@ baseline: 97.41% [REORDER/OPCODE]
   [sweep e1e67b71] inline: L1: fold single-use local `data` into its use -> 100.00% (better)
   kept after round 1: inline: L1: fold single-use local `data` into its use -> 100.00%
 
-## fn_3_F2FFC (2026-11-15): no improvement
+## dkBarrelSetPath (2026-11-15): no improvement
 baseline: 99.79% [REG:fv]
   [sweep 15807223] decl: swap declarations `Vec dir;` / `s8 sign;` -> 99.79% (same)
   [sweep 3bdf59ed] decl: swap declarations `s8 sign;` / `f32 diff;` -> 99.79% (same)
@@ -43,12 +43,12 @@ baseline: 99.79% [REG:fv]
   [sweep e5393982] decl: move `f32 diff;` first -> 99.79% (same)
   [sweep d67eede4] type: L2: `s8 sign;` s8 -> int -> 69.19% (regresses dkBarrelLaunch)
 
-## jungleStadiumObjectRelated (2026-11-15): 97.41% -> 100.00%
+## dkKlaptrapStartTurnHome (2026-11-15): 97.41% -> 100.00%
 baseline: 97.41% [REORDER/OPCODE]
   [sweep e1e67b71] inline: L1: fold single-use local `data` into its use -> 100.00% (better)
   kept after round 1: inline: L1: fold single-use local `data` into its use -> 100.00%
 
-## fn_3_F2724 (2026-11-15): no improvement
+## dkBarrelCheckKlaptrapHit_unused (2026-11-15): no improvement
 baseline: 99.85% [REG:fv]
   [sweep e06054a8] decl: swap declarations `Vec v;` / `f32 cosA;` -> 99.85% (same)
   [sweep b6eaf886] decl: swap declarations `f32 cosA;` / `f32 sinA;` -> 99.70% (regresses dkBarrelAdvanceMotion)
@@ -96,8 +96,8 @@ baseline: 99.55% [REG+imm+stack]
   [sweep df946263] decl: move `Vec cross;` last -> 99.55% (same)
   [sweep b12c27e5] decl: move `u32 i;` first -> 99.55% (same)
   [sweep 5b497e62] decl: move `s8 sign;` first -> 99.48% (worse)
-  [sweep cadb2f44] type: L1: `u8 orderAlt[4] = {1, 3, 0, 2};` u8 -> int -> 92.88% (regresses fn_3_EE100 +47)
-  [sweep adaeca57] type: L2: `u8 order[4] = {0, 1, 2, 3};` u8 -> int -> 93.31% (regresses fn_3_EE100 +47)
+  [sweep cadb2f44] type: L1: `u8 orderAlt[4] = {1, 3, 0, 2};` u8 -> int -> 92.88% (regresses dkJungle_setupScreenTexGen +47)
+  [sweep adaeca57] type: L2: `u8 order[4] = {0, 1, 2, 3};` u8 -> int -> 93.31% (regresses dkJungle_setupScreenTexGen +47)
   [sweep b40c0c85] type: L7: `u32 i;` u32 -> s32 -> 98.75% (worse)
   [sweep 40e30217] type: L7: `u32 i;` u32 -> int -> 98.75% (worse)
   [sweep ea613787] type: L8: `s8 sign;` s8 -> int -> 95.51% (worse)
@@ -106,13 +106,13 @@ baseline: 99.55% [REG+imm+stack]
   [sweep e65be15c] loop: L29: for (sign = -1, ...; i < 2; ...) -> while -> 99.55% (same)
   [sweep f388c3e6] loop: L29: for (sign = -1, ...; i < 2; ...) -> do/while -> 96.61% (worse)
 
-## fn_3_EDFAC (2026-11-15): no improvement
+## dkJungle_updateAmbientSound (2026-11-15): no improvement
 baseline: 97.49% [SIZE_DIFF]
   [sweep e906175d] decl: swap declarations `u8* base = (u8*)&lbl_3_...` / `int* emitters = (int*)(...` -> - (build failed)
   [sweep 0fd5cbe3] deinit: L1: `base` initialiser -> assignment after the declarations -> 86.65% (worse)
   [sweep a59b27c2] deinit: L2: `emitters` initialiser -> assignment after the declarations -> 97.49% (same)
 
-## handleBarrelFiring (2026-12-18): no improvement
+## dkCannonUpdateFiring (2026-12-18): no improvement
 baseline: 99.60% [REG:gs]
   [sweep 37cf676b] decl: swap declarations `Vec v;` / `Vec v2;` -> 99.54% (worse)
   [sweep c0a44597] decl: swap declarations `Vec v2;` / `Vec forward = {0.0f, 0....` -> 99.58% (worse)
@@ -129,7 +129,7 @@ baseline: 99.60% [REG:gs]
   [sweep 2f18c348] decl: move `f32 angle;` first -> 99.60% (same)
   [sweep bb46f7b7] decl: move `f32 dist;` first -> 99.60% (same)
 
-## handleBarrelFiring (2026-12-18): no improvement
+## dkCannonUpdateFiring (2026-12-18): no improvement
 baseline: 99.60% [REG:gs]
   [sweep d35dcb5c] perm: order v2,v,angle,dist,dot,forward -> 99.54% (worse)
   [sweep 20135c4d] perm: order angle,dist,v2,v,forward,dot -> 99.54% (worse)

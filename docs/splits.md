@@ -212,7 +212,7 @@ between link-order neighbours can move; each moved function was already
 | `determineIfReplayShouldPlay`, `fn_3_7C190`, `checkReplaySkipButton` (`0x7BC20`) + `.data 0x8110` jump table | `stat_tracking` -> `replay_inputs` | replay trigger; the jump table is its switch |
 | `fn_3_910F4`, `fn_3_911A8` (`0x910F4`) | `sound_bank_loading` (then `character_loading`) -> `outs_indicator` | outs-lamp update, installed as the per-frame func by `fn_3_912B4` |
 | `matchHudDrawingControl` (`0x9C578`) | `run_scoring` -> `hud_gauges` | only registers `hud_gauges`' own draw functions |
-| `parkPlantsTevSetup`, `drawParkPlants` (`0xE1C60`) | `minigame_fielder_anim` -> `sta_c3` | only data is `sta_c3`'s `parkPlantData` |
+| `parkPlant_setupShadowTev`, `parkPlant_drawShadows` (`0xE1C60`) | `minigame_fielder_anim` -> `sta_c3` | only data is `sta_c3`'s `parkPlantData` |
 | `camScript_loadMotionFile`, `camScript_allocMotionBuffers` (`0x106DFC`) | `minigame_framework` -> `camera_script` | camera-script heap and its data file (`cameraDataFileDescriptor`) |
 
 Considered and **rejected** because the data says otherwise: the charge-glow
@@ -3251,7 +3251,7 @@ for each. In short:
 | `.data 0x80111300`, `.sbss 0x803CC1B0` | `system/scene_task_list.c` (C) | only the draw list reads them; it inits the counters and roots every list at `relLoaderNode` |
 | `.data 0x800F7830`, `.data 0x801133C8` | padding before `particle_effects.c` and `Musyx/hw_dspctrl.c` | both start with an object that needs 32-byte alignment (a GX texture, a DSP DMA table); the splits say `align:32` |
 | menus `.bss 0x9E08-0xA170` | `challenge_save_select.c`, `menu_tables.c`, `records_screen.c` (C) | each run is read only by its unit, starts 8-aligned and is in link order |
-| game `.bss 0xD714` (`g_UNK_StadiumDetails`) | `stadium/stadium_draw.c`, common | it comes before `camera.c`'s commons, so its TU links earlier; `stadium_draw` is its main reader there |
+| game `.bss 0xD714` (`g_StadiumDetails`) | `stadium/stadium_draw.c`, common | it comes before `camera.c`'s commons, so its TU links earlier; `stadium_draw` is its main reader there |
 | menus commons `0x340140`, `0x3401BC`, `0x3401C0` | `challenge/challenge_map_models.c`, common | inflation: the pointer at `0x340140` takes `0x7C = 4 + 4 + 0x74` |
 | game commons `g_SceneEffects`, `scoutState` | `scene_effects.c`, `star_missions.c`, common | first and main reader after `m_sound.c`'s commons; `scoutState` is the last common |
 

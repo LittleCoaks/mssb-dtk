@@ -1157,9 +1157,9 @@ extern void bowserStarSwing_spawnTrail(void);
 extern void garlicStarSwing_start(int captain);
 extern void removeGraphicsElementFromScene(void* item);
 extern void* ARAMTransfer(void* file, s32 a, s32 b, s32 c);
-extern void bowserCastleSomething(void);
-extern void warioPalaceSomething(void);
-extern void peachGardenSomething(void);
+extern void castleFlame_spawnAll(void);
+extern void palaceFlame_spawnAll(void);
+extern void peachGarden_spawnFountainSpray(void);
 extern void minigamesSetSomePointers(void);
 extern void chargeEffect_stopAll(void);
 extern void peachDaisyStarEffect_setup(BOOL isDaisy);
@@ -1762,11 +1762,11 @@ void pauseAnimations(void) {
 // .text:0x000BF158 size:0x54 mapped:0x806FE1EC
 void pauseStateOnStadiums(void) {
     if (g_d_GameSettings.StadiumID == STADIUM_ID_BOWSERS_CASTLE) {
-        bowserCastleSomething();
+        castleFlame_spawnAll();
     } else if (g_d_GameSettings.StadiumID == STADIUM_ID_WARIO_PALACE) {
-        warioPalaceSomething();
+        palaceFlame_spawnAll();
     } else if (g_d_GameSettings.StadiumID == STADIUM_ID_PEACH_GARDEN) {
-        peachGardenSomething();
+        peachGarden_spawnFountainSpray();
     }
 }
 
@@ -2373,7 +2373,7 @@ void sunRelated(Mtx view) {
             lbl_3_bss_996C.x = 2.0f * -lbl_3_bss_9978[0].x;
             lbl_3_bss_996C.y = 2.0f * -lbl_3_bss_9978[0].y;
             lbl_3_bss_996C.z = 0.0f;
-            if (g_UNK_StadiumDetails.numCollisionBoxes_77C != 0) {
+            if (g_StadiumDetails.numCollisionBoxes_77C != 0) {
                 memcpy(&seg.src, &getCameraByMode(0)->eye, sizeof(Vec));
                 memcpy(&seg.dst, &g_SceneEffects.sunPos, sizeof(Vec));
                 g_SceneEffects.sunVisible = checkStadiumBoundingBoxCollision(&seg, &hit);
@@ -2637,7 +2637,7 @@ void maybeFireworks(int a, int b, int index, int c) {
     s32 savedWordC = slot->wordC;
     void* arg;
 
-    lbl_3_data_16FAC.word0 = lbl_3_data_16F64.word0 = ((s32*)&g_UNK_StadiumDetails)[1];
+    lbl_3_data_16FAC.word0 = lbl_3_data_16F64.word0 = ((s32*)&g_StadiumDetails)[1];
     slot->wordC = (s32)((f32)savedWordC * ((f32)lbl_3_data_16E88[index % 14] / 100000.0f));
     arg = lbl_3_data_16ECC[index] != NULL ? lbl_3_data_16ECC[index] : &lbl_3_data_16F04[lbl_3_bss_9968 & 0xF];
     fn_80028628(a, b, &lbl_3_data_16F64, lbl_3_data_16E50[index % 14], arg, &lbl_3_data_16FAC, c);

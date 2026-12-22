@@ -190,7 +190,7 @@ void initializeReplayState(void) {
     if (BATTER_ANIM_OBJ != NULL) {
         g_Stats._0034 = BATTER_ANIM_OBJ->animFramesLeft;
     }
-    updateStadiumObjCollision();
+    saveStadiumObjectsForReplay();
     camera_resetPlayMarks();
 }
 

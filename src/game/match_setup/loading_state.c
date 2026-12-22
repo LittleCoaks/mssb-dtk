@@ -55,7 +55,7 @@ void manageLoadingState(void) {
     }
     case 1:
         if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
-            updateStadiumFileHeaders(*(void**)&node->unk_14);
+            initStadiumFile(*(void**)&node->unk_14);
             node->state = 2;
             cancelStadiumFileLoad();
         }
@@ -121,7 +121,7 @@ void manageStadiumLoading(void) {
         break;
     case 1:
         if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
-            updateStadiumFileHeaders(hugeAnimStruct.stadiumFileHeader);
+            initStadiumFile(hugeAnimStruct.stadiumFileHeader);
             node->state++;
         }
         break;

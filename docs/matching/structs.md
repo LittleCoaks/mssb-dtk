@@ -110,7 +110,7 @@ These conflict. A 0x70-byte template copy by assignment gave an inline word loop
 seen: main/main/effects/ball_water, thirteen-small pass (handleBallRollInWater), debug/debug/stadium_viewer/stadium_viewer
 
 ### Frame larger or smaller than the target → measure block scope against function-scope hoisting
-Two loops with their own locals reserve two sets of slots. Block scope gave the target's larger frame in fn_3_C82B4 (0xc0 to 0xf0, 95.30%). Hoisting to function scope gave the smaller frame in fn_3_C4F00 (0xc0 to 0x90, 86.10 to 94.12). Locals live across calls need more saved GPRs. Scoping them away from the calls matched the target's -0x20 frame in manageFileReadingProcess.
+Two loops with their own locals reserve two sets of slots. Block scope gave the target's larger frame in fn_3_C82B4 (0xc0 to 0xf0, 95.30%). Hoisting to function scope gave the smaller frame in castleFireball_updateTrail (0xc0 to 0x90, 86.10 to 94.12). Locals live across calls need more saved GPRs. Scoping them away from the calls matched the target's -0x20 frame in manageFileReadingProcess.
 seen: game/game/stadium/sta_c1, main/main/model/body_physics, main/main/file/dvdsys
 
 ### Cached local scores worse than re-reading the field → re-read the field at each use
@@ -118,7 +118,7 @@ A `hdr` local in actRelated scored worse. Re-reading `act->header` at each use m
 seen: main/main/model/actor_util, main/main/team_management/team_management_screens, main/main/team_management/challenge_star_menu1, main/main/frontend/start_game
 
 ### Struct passed or assigned by value gives a different copy or register → pass or assign by value
-A by-value Vec parameter is a private copy, so the compiler knows the source cannot alias the destination. `fn_3_C48D0(handle, Vec pos)` went from 98.80 to 100. A GXColor argument must be by value, as in `GXSetTevColor`. A local prototype with the wrong argument type gives the wrong ABI, since a struct argument passes its address.
+A by-value Vec parameter is a private copy, so the compiler knows the source cannot alias the destination. `castleFireball_initUpwardExplosion(handle, Vec pos)` went from 98.80 to 100. A GXColor argument must be by value, as in `GXSetTevColor`. A local prototype with the wrong argument type gives the wrong ABI, since a struct argument passes its address.
 seen: game/game/stadium/sta_c1, stadium_draw, menus/challenge/challenge_screen, game/game/stadium/sta_c4
 
 ### Huge global object load moves past stores, or a just-stored field is forwarded where the target reloads it → file-local view under 0xFFFF bytes

@@ -26,7 +26,7 @@ Target asm differs from ours in ways that no tried source form has fixed.
 - Indexed load with the offset first and an unfolded base (`addi r0, rT, 0x34; lwzx rD, rOff, r0`) → no natural form
 
 ### Global or table base kept live in one place, rebuilt in another → no lever yet
-The direction changes by function. The target rebuilds a global address in later blocks in `processScoreChanges` and `setFielderValues`. In `roster_init` it keeps the base live instead. `&g_Minigame` stays in one callee-saved register across inlined helpers in the target and is rebuilt in ours. `castleFireballMaybe` recomputes `addi r4,r30,0x9c` each iteration, where MWCC hoists `&obj->anchorPos`.
+The direction changes by function. The target rebuilds a global address in later blocks in `processScoreChanges` and `setFielderValues`. In `roster_init` it keeps the base live instead. `&g_Minigame` stays in one callee-saved register across inlined helpers in the target and is rebuilt in ours. `castleFireball_checkFielderHit` recomputes `addi r4,r30,0x9c` each iteration, where MWCC hoists `&obj->anchorPos`.
 seen: game/game/match_setup/match_end, game/game/match_setup/roster_init, game/game/minigame/bobomb_derby, hud/rep_3448 and 5 more
 
 ### Compare built with cntlzw, subfic or mfcr, where the target uses cmplwi or fcmpu → no form found
@@ -60,7 +60,7 @@ The target for `fn_2_7302C` is not a ctr loop. It branches to the test with `b`,
 seen: menus/menus/character_select/character_select_overlay, menus/menus/challenge/challenge_save_select, main/main/frontend/start_game, main/main/ui/match_transition and 2 more
 
 ### Float pool value or placement differs → no lever yet
-The 0x4330 bias is pooled as its own anonymous constant. Declaring it `extern const f32` forces an `fsub` and `frsp` path that scores lower. The f64 bias `lbl_2_rodata_10A0` is anonymous in ours and named in the target. In `fn_3_C1C18` the target pools 512 before 100, and folding `scale` in fixed that order but dropped the function from 93.72 to 93.14. A literal `1.4` pools one ulp low, and no tried form gives the target's value.
+The 0x4330 bias is pooled as its own anonymous constant. Declaring it `extern const f32` forces an `fsub` and `frsp` path that scores lower. The f64 bias `lbl_2_rodata_10A0` is anonymous in ours and named in the target. In `castleLightning_draw` the target pools 512 before 100, and folding `scale` in fixed that order but dropped the function from 93.72 to 93.14. A literal `1.4` pools one ulp low, and no tried form gives the target's value.
 seen: game/game/fielding/fielder_ai, menus/menus/challenge/challenge_map_objects, game/game/stadium/sta_c1, game/game/stadium/sta_c3
 
 ### Extra or missing extsb, or a clrlwi mask, on a narrow type → no lever yet
@@ -80,7 +80,7 @@ The target's extab entry says Large Frame and lists saved GPRs r30 to r31. Ours 
 seen: main/main/frontend/set_menu_number, main/main/frontend/start_game, main/main/team_management/challenge_star_menu1
 
 ### Callee-saved register count or set differs by one → no lever yet
-Ours saves one more register than the target in `fn_1_25F98`, `fn_1_23B54` and `fn_1_1E90C`, and reordering locals did not move it. In `palaceMinigameObjectLoading` the target keeps `idx = 1` in a register, where ours folds it to an immediate, leaving `stmw r15` against `r16`. In `team_management/z_menu` the target keeps 7 GPRs across the record stores, and ours keeps 5.
+Ours saves one more register than the target in `fn_1_25F98`, `fn_1_23B54` and `fn_1_1E90C`, and reordering locals did not move it. In `ccs_loadPalaceObjects` the target keeps `idx = 1` in a register, where ours folds it to an immediate, leaving `stmw r15` against `r16`. In `team_management/z_menu` the target keeps 7 GPRs across the record stores, and ours keeps 5.
 seen: debug/debug/test_scenes, game/game/stadium/sta_c2, main/main/team_management/z_menu
 
 ### Branchless select in ours, branch in target before a call → no lever yet; measure both
@@ -92,7 +92,7 @@ The target unrolls a 13-trip attribute loop 6 times with `mtctr 2` and a peeled 
 seen: debug/debug/skin_test, main/main/model/model, main/main/frontend/game_setup_screen
 
 ### Store or instruction placement in the schedule differs → no source lever; reordering did not move it
-In `setDefaultInMemFielder` one store (`0xc0`) sits after `lis`, `addi` and `cmpwi` in ours, and before them in the target. Three placements scored 99.47%. In `fn_3_CD968` (`stadium_wario_palace.c`) the target stores one value in reverse order. `mulli` is scheduled late in the target and early in ours, and locals and helpers did not move it.
+In `setDefaultInMemFielder` one store (`0xc0`) sits after `lis`, `addi` and `cmpwi` in ours, and before them in the target. Three placements scored 99.47%. In `palaceFlame_isOnScreen` (`stadium_wario_palace.c`) the target stores one value in reverse order. `mulli` is scheduled late in the target and early in ours, and locals and helpers did not move it.
 Independent call-argument moves come out as `mr`, `addi`, `li` whatever their order in the source, because the scheduler that runs before register colouring breaks ties by opcode rank (mr 0, addi and other integer ops 2, li 4). So `addi r3; mr r5; li r4` before a call (fn_2_16A98) means the block held one more instruction when it was scheduled, which a later pass removed, such as a copy that colouring coalesced. A u8 parameter's `clrlwi` in the block gives that order but stays in the output. No tried C form left an instruction that disappears later.
 seen: game/game/fielding/fielder, game/game/stadium/sta_c1, game/game/practice/free_fielding_practice, menus/menus/captain_select/captain_model_load
 

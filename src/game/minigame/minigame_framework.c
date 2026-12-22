@@ -892,8 +892,8 @@ static inline void minigameStadiumSetup(void) {
 void minigames_startStadiumLoad(void) {
     if (g_Minigame.loadedStadiumID >= 0) {
         hugeAnimStruct._307E = 0;
-        cleanupMinigameResources();
-        fn_3_5E60();
+        cleanupStadium();
+        freeStadiumFile();
     }
     minigameStadiumSetup();
 }
@@ -2315,8 +2315,8 @@ void minigameBackToCharSelect(void) {
         hugeAnimStruct.actorCount = 0;
     }
     fn_80035B50(0xD);
-    cleanupMinigameResources();
-    fn_3_5E60();
+    cleanupStadium();
+    freeStadiumFile();
     fn_80018B38();
     soundBank_unloadStadium();
     soundBank_unloadMinigame();

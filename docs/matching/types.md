@@ -68,7 +68,7 @@ A `u8` field assigned -1 compiles to `li 0xff`. Retyping a shared header field b
 seen: game/game/baserunning/play_result_tracking, game/game/baserunning/runner, game/game/fielding/fielder, game/game/minigame/bobomb_derby, and 12 more
 
 ### Bool materialised before a branch (cntlzw, srwi., neg, or) → return (cond) ? TRUE : FALSE from a static inline helper, or write an if form
-The target builds `x == k` with `cntlzw; srwi.`. A helper returning `(x == k) ? TRUE : FALSE` matched: fn_2_74518 went from 91.32% to 100%. An explicit if form gave `return x == 0` a branch (fn_3_C4724 94.02% to 98.16%). A plain `==` or a pointer alias folds back to `cmplwi`.
+The target builds `x == k` with `cntlzw; srwi.`. A helper returning `(x == k) ? TRUE : FALSE` matched: fn_2_74518 went from 91.32% to 100%. An explicit if form gave `return x == 0` a branch (castleFireball_updateExplosion 94.02% to 98.16%). A plain `==` or a pointer alias folds back to `cmplwi`.
 `neg; or; srwi 31; cmpwi 1` after a call (a done-test compared with 1) came from a count of finished animations: `int n = 0; n += f() != FALSE; if (n == 1)`, the one-call form of `n += a != FALSE; n += b != FALSE; if (n == 2)`. `if ((f() != FALSE) == TRUE)` folded back to `cmpwi r3,0`; a separate local `a` gave the same compare but coloured `a` in the wrong register in the two-call case (95.56 to 100 with the case reorder and a loop helper).
 `lbz; neg; or; srwi.; beq` straight on a u8 flag (no compare) came from `if (flagSet(x))` with `static inline BOOL flagSet(u8 f) { return f != 0 ? TRUE : FALSE; }`; `(x != 0) != FALSE` and a BOOL cast folded to `cmplwi` (fn_80053810 99.47 to 100).
 seen: main/main/frontend/menu_header, game/game/match_setup/versus_screens, game/game/stadium/sta_c1, main/main/frontend/game_setup_screen, main/main/team_management/team_management_screens, main/main/team_management/check_stars_menu, and 11 more
@@ -109,7 +109,7 @@ seen: game/game/fielding/fielder, game/game/stadium/sta_c2, game/game/stadium/st
 seen: game/game/fielding/fielder, main/main/file/character_files, main/main/team_management/star_progression_menu, main/main/team_management/challenge_star_menu1, and 5 more
 
 ### clrlwi on an argument at each call site → declare the callee parameter u8, not casts at the call sites
-Call-site `(u8)` casts made fn_3_C597C worse (98.76% to 98.32%). A u8 parameter raised thwomp_slamControl from 96.78% to 97.28%. A cast on a call result matched in sta_c2, so check which side the target truncates.
+Call-site `(u8)` casts made castleFireball_explode worse (98.76% to 98.32%). A u8 parameter raised thwomp_slamControl from 96.78% to 97.28%. A cast on a call result matched in sta_c2, so check which side the target truncates.
 seen: game/game/stadium/sta_c2, game/game/stadium/sta_c1, main/main/mcard/mcard_scene, main/main/team_management/team_management, and 4 more
 
 ### slwi or clrlslwi on an index or slot → int for slwi, u8 for clrlslwi; check each site
@@ -133,7 +133,7 @@ A `u32` counter matched `cmplwi 0x64` in chain_chomp_sprint. A signed `%` kept a
 seen: game/game/minigame/chain_chomp_sprint, game/game/practice/practice_scene, main/main/ui/spani_default, main/main/graphics/sprt, and 3 more
 
 ### Flag bits tested one at a time (extrwi, rlwinm, rlwimi) → declare the byte as bitfields, or add byte and nibble views
-`u8 hasShadow : 1;` as the first member moved fn_3_B8298 from 99.26% to 99.89%. A single high bit as a 1-bit field raised updateModelAnimations from 92.34% to 94.58%. A low nibble read as unsigned needs its own view.
+`u8 isVisible : 1;` as the first member moved drawStadiumObjectShadows from 99.26% to 99.89%. A single high bit as a 1-bit field raised updateModelAnimations from 92.34% to 94.58%. A low nibble read as unsigned needs its own view.
 seen: debug/debug/rep_7920, main/main/ui/ui_keyframe, main/main/ui/ui_draw, main/Unknown/File_0x80025ddc, and 3 more
 
 ### Same value, different instructions (n -= n / 1000 * 1000, 1 - x * 2, x ^ 1) → write the form the target shows
@@ -149,12 +149,12 @@ seen: game/batting/batter_ai, game/game/fielding/fielder_ai, game/game/stadium/s
 seen: main/main/graphics/screen_capture, main/main/effects/hand_foot_effects, main/main/system/memory_stack, menus/menus/main_menu/main_menu, and 3 more
 
 ### Mask written as ~N, or as shift then mask → write the literal or the mask form the target shows (andi. or rlwinm)
-`&= ~0x20` gave rlwinm, and the literal 0xFFDF gave the target's andi. `obj->_99 &= 0xFB` took fn_3_D196C from 93.72% to 99.71%. A halfword shifted by 16 after a load folds to zero, so mask first. `& 0xFF` matched clrlwi where a `(u8)` cast did not.
+`&= ~0x20` gave rlwinm, and the literal 0xFFDF gave the target's andi. `obj->_99 &= 0xFB` took chomp_ballHit from 93.72% to 99.71%. A halfword shifted by 16 after a load folds to zero, so mask first. `& 0xFF` matched clrlwi where a `(u8)` cast did not.
 The order can matter when the final instructions are the same. `(c >> 16) & 0xFF` and `(c & 0xFF0000) >> 16` both end as one extrwi, but the second leaves a dead mask instruction in the block until register allocation, which moves the schedule and the registers. In ui_draw's modulateColors, masking the r, g and b channels first finished the loop in all three callers (97.00, 98.37 and 94.02 to 99.89, 100 and 99.71), after 384 orders of the statements with the shift first had failed. A `(u8)` cast leaves a dead instruction in another place and scored lower. When a colour-unpacking loop has the right instructions in the wrong order, try mask first, shift first and the cast before reordering statements.
 seen: main/main/ui/ui_draw, debug/debug/viewer_2d, game/game/stadium/sta_c2, game/game/stadium/sta_c6, main/C3/actor/act, and 2 more
 
 ### Unsigned value converted to float or double → add (s32) or (int) for the signed xoris sequence, and drop a cast that adds an unsigned one
-The signed conversion uses xoris with 0x43300000. Without `(s32)` on a u32 field, calculateHorizontalPower stayed at 99.96%. `(f32)(int)u8_field` matched a signed target (96.9% to 97.90%). Dropping a triple cast before `rand() % N` took fn_3_C366C from 95.58% to 98.49%.
+The signed conversion uses xoris with 0x43300000. Without `(s32)` on a u32 field, calculateHorizontalPower stayed at 99.96%. `(f32)(int)u8_field` matched a signed target (96.9% to 97.90%). Dropping a triple cast before `rand() % N` took castleFlame_init from 95.58% to 98.49%.
 seen: game/game/batting/batter, game/game/stadium/sta_c2, game/game/stadium/sta_c1, game/game/match_setup/replay_inputs, and 2 more
 
 ### Two extsb on one byte, or a folded extsb where the target has two → cast at each use, or assign one local
@@ -223,7 +223,7 @@ seen: main/main/effects/ball_water
 
 ### Prototype width differs between a REL and the DOL → test a u16 prototype with a project-wide report diff
 insertGraphicDrawingFunction's priority is u32 in the definition and for the DOL callers. With u16, the definition dropped from 100 to 96.5. An SND_FXID id in a u16 local matched (92 to 100). Change the header and definition together.
-The REL and the DOL can also disagree for real. fn_800B3C04 is defined in C3 act.c returning int (u8 drops it to 99.70), but sta_c6 fn_3_E5A84 only matches with a u8 prototype (99.79 to 100: the target restores r31..r28 before r0). The shared header declaration was removed; game files declare it u8, DOL files int, each with a comment.
+The REL and the DOL can also disagree for real. fn_800B3C04 is defined in C3 act.c returning int (u8 drops it to 99.70), but sta_c6 toyField_updatePanelMatrices only matches with a u8 prototype (99.79 to 100: the target restores r31..r28 before r0). The shared header declaration was removed; game files declare it u8, DOL files int, each with a comment.
 seen: debug REL, game, game/game/stadium/sta_c6
 
 ### Named enumerator's value differs from the .s immediate → check the enumerator's numeric value

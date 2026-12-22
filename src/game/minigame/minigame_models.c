@@ -225,7 +225,7 @@ static f32 machineRecoil;
 static u32 lbl_3_bss_B6B8;
 
 extern void fn_80035B50(int arg);
-extern void fn_3_5E60(void);
+extern void freeStadiumFile(void);
 extern void fn_80018B38(void);
 extern void soundBank_unloadStadium(void);
 extern void soundBank_unloadMinigame(void);
@@ -460,8 +460,8 @@ void mm_CleanupResources(void) {
     minigamesGXStuff();
     minigamesSetSomePointers2();
     fn_80035B50(0xD);
-    cleanupMinigameResources();
-    fn_3_5E60();
+    cleanupStadium();
+    freeStadiumFile();
     fn_80018B38();
     soundBank_unloadStadium();
     soundBank_unloadMinigame();

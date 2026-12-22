@@ -86,7 +86,7 @@ void replay_start(int alreadyReplayingInd) {
     newAtBatPlaySound();
     animRelated[0xC8] = 0;
     fn_8001B224();
-    initStadiumObjectData();
+    loadStadiumObjectsForReplay();
     for (i = 0; i < 13; i++) {
         fn_3_21C7C(i, 1);
     }
@@ -189,7 +189,7 @@ void replaceGameStructs_postReplay(int resetCameraInd) {
     ballTrail_startFade(0);
     pauseAnimations();
     pauseStateOnStadiums();
-    fn_3_B902C();
+    restoreStadiumObjectsAfterReplay();
     if (replayVoiceIds[0] != 0) {
         sndFXKeyOff(replayVoiceIds[0]);
     }

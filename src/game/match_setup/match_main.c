@@ -222,7 +222,7 @@ void simulate1FrameOfTheGame(void) {
     }
     spriteAnimations();
     if (hugeAnimStruct._3088 != 0) {
-        hazardSimulationRelated();
+        updateStadiumObjects();
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO && lbl_80366158[0x2A] == 0) {
         lbl_80366158[0x2A] = 1;
@@ -357,10 +357,10 @@ void exitToMenuControl(void) {
         if (g_d_GameSettings.minigamesEnabled) {
             soundBank_unloadMinigamePlayers();
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-                cleanupMinigameResources();
+                cleanupStadium();
             }
         } else {
-            cleanupMinigameResources();
+            cleanupStadium();
         }
         setNullPtrForStadiumObjs();
         contactWord_removeSceneElement();

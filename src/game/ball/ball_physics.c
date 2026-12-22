@@ -2747,7 +2747,7 @@ void ballCollisionLogic(void) {
             g_Ball.framesOnGroundUntilPickedUp = 0xFF;
         }
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            fn_3_E7350();
+            toyField_confirmTouchedPanel();
         }
     } else {
         g_Ball.AtBat_Contact_BallPos.y = g_Ball.AtBat_Contact_BallPos.y + g_Ball.groundYForBounces;
@@ -2765,7 +2765,7 @@ void ballCollisionLogic(void) {
             processFielderAutoCatch();
             g_Ball.currentStarSwing = 0;
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-                fn_3_E7350();
+                toyField_confirmTouchedPanel();
             }
         } else if (collKind == BALL_COLLISION_TYPE_CHOMP_HAZARD) {
             fairOrFoulBall(collType);
