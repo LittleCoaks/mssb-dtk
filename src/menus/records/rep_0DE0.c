@@ -41,7 +41,7 @@ f32 lastTrophyModelHeading;
 f32 trophyFirstModelHeading;
 u8 lbl_2_bss_B298[4];
 
-static TrophyModelCell trophyModelCells[4][30] = {
+static TrophyModelCell trophyModelCells[RECORDS_TROPHY_COUNT][30] = {
     {
         { 0, 0, TRUE },
         { 0, 0, TRUE },
@@ -178,9 +178,9 @@ static s16 trophyTextureFrames[5][8] = {
     { 0, 1, 2, 3, 4, 5, 6, 7 },
     { 13, 14, 15, 16, 4, 17, 6, 7 },
 };
-static s8 trophyModelCounts[4] = { 20, 24, 25, 30 };
+static s8 trophyModelCounts[RECORDS_TROPHY_COUNT] = { 20, 24, 25, 30 };
 
-TrophyCameraPose trophyCameraPoses[4] = {
+TrophyCameraPose trophyCameraPoses[RECORDS_TROPHY_COUNT] = {
     { { 1.1f, -10.47f, -0.56f }, { 1.1f, -9.47f, -0.52f } },
     { { 1.34f, -11.88f, -0.65f }, { 1.34f, -10.88f, -0.61f } },
     { { 1.25f, -11.83f, -0.7f }, { 1.25f, -10.83f, -0.66f } },
