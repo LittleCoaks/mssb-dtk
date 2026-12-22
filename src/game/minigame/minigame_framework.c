@@ -74,8 +74,8 @@
 
 // A challenge or exhibition opponent pool holds this many CHAR_IDs per row.
 #define MINIGAME_OPPONENT_POOL_SIZE 6
-// Highest hit power count shown in a bob-omb record.
-#define BOD_HIT_POWER_CAP 999
+// Highest hit power a bob-omb result entry keeps in its count field.
+#define BOD_RECORD_HIT_POWER_CAP 999
 
 // Common .bss owned by this TU (0x355D4-0x37400): the only common between
 // scene_effects.c's and star_missions.c's, and its slot is its own size.
@@ -2708,8 +2708,8 @@ void minigameBuildResultEntry(MinigameResultEntry* out) {
             switch (g_Minigame.GameMode_MiniGame) {
             case MINI_GAME_ID_BOBOMB_DERBY:
                 out->count = g_Minigame.bOD_HitPowerOfEachChar[g_Minigame.soloPlayerSlot];
-                if (out->count > BOD_HIT_POWER_CAP) {
-                    out->count = BOD_HIT_POWER_CAP;
+                if (out->count > BOD_RECORD_HIT_POWER_CAP) {
+                    out->count = BOD_RECORD_HIT_POWER_CAP;
                 }
                 break;
             default:
