@@ -77,11 +77,13 @@ extern void freeSceneTransitionTexture(void);
 // Steps inside gameStatusStep, one set per gameStatus. Each value is the step number the code uses.
 // Lockout frames at the start of an at-bat, counted down in atBatScreen (set when a new at-bat or inning starts)
 #define AT_BAT_LOCKOUT_FRAMES 0x5A
+// A score in one inning or the total is capped here.
+#define MAX_SCORE 99
 
 typedef enum _LOAD_GAME_STEP {
     LOAD_GAME_STEP_CAMERA = 0,  // GAME_STATUS_LOAD_GAME: set up the camera task
     LOAD_GAME_STEP_STADIUM = 1, // draw the stadium
-    LOAD_GAME_STEP_DONE = 2,    // any later step: SetGameStatus starts the start movie
+    LOAD_GAME_STEP_START_MOVIE = 2, // any later step: SetGameStatus starts the start movie
 } LOAD_GAME_STEP;
 
 typedef enum _GAME_START_MOVIE_STEP {
@@ -100,7 +102,7 @@ typedef enum _PREPARE_NEXT_AB_STEP {
     PREPARE_NEXT_AB_STEP_RESET = 0,
     PREPARE_NEXT_AB_STEP_LOAD_RUNNERS = 1,
     PREPARE_NEXT_AB_STEP_LOAD_BATTER = 2,
-    PREPARE_NEXT_AB_STEP_LOAD_VOICE = 3,
+    PREPARE_NEXT_AB_STEP_LOAD_VOICE = 3,  // only loads in practice level 7 (g_Practice.practiceLevel); other modes pass through
 } PREPARE_NEXT_AB_STEP;
 
 typedef enum _INNING_CHANGE_STEP {
@@ -298,7 +300,7 @@ void matchStartFadeIn(void) {
         break;
     case LOAD_GAME_STEP_STADIUM:
         insertSceneTask(drawStadium, 4);
-        g_GameLogic.gameStatusStep = LOAD_GAME_STEP_DONE;
+        g_GameLogic.gameStatusStep = LOAD_GAME_STEP_START_MOVIE;
         break;
     default:
         SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
@@ -1162,8 +1164,8 @@ void inningChange(void) {
             g_GameLogic.gameStatusStep = INNING_CHANGE_STEP_LOAD_FIELDERS;
         }
     } else if (g_GameLogic.gameStatusStep == INNING_CHANGE_STEP_LOAD_FIELDERS) {
-        for (i = 1; i < 10; i++) {
-            if (g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][i][1] == 1) {
+        for (i = 1; i < PLAYERS_PER_TEAM + 1; i++) {
+            if (g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][i][1] == FIELDING_POSITION_CATCHER) {
                 charID = inMemRoster[g_GameLogic.teamFielding]
                                     [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][i][0]]
                                         .stats.CharID;
@@ -1527,14 +1529,14 @@ void processScoreChanges(int ignoreOuts) {
         g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1] += g_Scores.rbisWaitingToBeAddedToScore;
         g_Scores.runsScoredThisPlay += g_Scores.rbisWaitingToBeAddedToScore;
     }
-    if (g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1] > 99) {
-        g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1] = 99;
+    if (g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1] > MAX_SCORE) {
+        g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1] = MAX_SCORE;
     }
     for (i = 1; i < 1 + (int)ARRAY_COUNT(g_Scores.scores[0].byInning); i++) {
         total += g_Scores.scores[g_Scores.halfInning].byInning[i - 1];
     }
-    if (total > 99) {
-        total = 99;
+    if (total > MAX_SCORE) {
+        total = MAX_SCORE;
     }
     g_Scores.scores[g_Scores.halfInning].total = total;
     diff = g_Scores.scores[0].total - g_Scores.scores[1].total;
@@ -1602,7 +1604,7 @@ int evaluateInningCondition(int inning) {
         if (g_Scores.inningLimit == inning && g_Scores.halfInning != 0) {
             return INNING_PHASE_FINAL;
         }
-        return 0;
+        return INNING_PHASE_NONE;
     }
     if (inning == g_Scores.inningLimit) {
         return INNING_PHASE_FINAL;
