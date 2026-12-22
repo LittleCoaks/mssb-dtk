@@ -210,7 +210,7 @@ void skinTest_loadModels(void) {
         }
         scene->slot = 0;
         scene->boneMode = SKIN_BONES_MIX;
-        scene->moveModel = 0;
+        scene->moveModel = SKIN_CONTROL_CAMERA;
         scene->showTextures = 1;
         skinTest_resetCamera();
         skinTest_initLights();
@@ -337,7 +337,7 @@ void skinTest_update(void) {
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
     skinTest_handleInput();
-    if (scene->moveModel != 0) {
+    if (scene->moveModel != SKIN_CONTROL_CAMERA) {
         skinTest_moveModel();
     } else {
         skinTest_updateCamera();
@@ -401,10 +401,10 @@ void skinTest_handleInput(void) {
             }
             break;
         case SKIN_ROW_CONTROL:
-            if (scene->moveModel != 0) {
+            if (scene->moveModel != SKIN_CONTROL_CAMERA) {
                 scene->moveModel--;
             } else {
-                scene->moveModel = 1;
+                scene->moveModel = SKIN_CONTROL_MODEL;
             }
             break;
         case SKIN_ROW_TEXTURES:
@@ -470,8 +470,8 @@ void skinTest_handleInput(void) {
             break;
         case SKIN_ROW_CONTROL:
             scene->moveModel++;
-            if (scene->moveModel == 2) {
-                scene->moveModel = 0;
+            if (scene->moveModel == SKIN_CONTROL_COUNT) {
+                scene->moveModel = SKIN_CONTROL_CAMERA;
             }
             break;
         case SKIN_ROW_TEXTURES:
