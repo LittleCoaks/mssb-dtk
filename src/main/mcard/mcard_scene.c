@@ -13,6 +13,7 @@
 #include "main/text/text.h"
 #include "main/system/system_state.h"
 #include "main/file/File_0x800a6304.h"
+#include "menus/options/options_screen.h"
 
 /* Frames a result message stays up before the task goes on (setMemoryCardTimer). */
 #define MCARD_WAIT_MESSAGE 50
@@ -308,13 +309,13 @@ u8 getSavedOptionValue(s32 which) {
     u8 value = 0;
 
     switch (which) {
-    case 0:
+    case OPTIONS_ITEM_MUSIC:
         value = g_SaveImage.options.enableMusic;
         break;
-    case 1:
+    case OPTIONS_ITEM_SOUND_MODE:
         value = g_SaveImage.options.soundMode;
         break;
-    case 2:
+    case OPTIONS_ITEM_RUMBLE:
         value = g_SaveImage.options.rumble;
         break;
     }
