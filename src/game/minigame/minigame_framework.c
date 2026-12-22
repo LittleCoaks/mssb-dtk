@@ -2385,7 +2385,8 @@ void minigameStartSwitcher(void) {
             return;
         }
         if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2] ||
-            (g_GameLogic.framesInGameStatus >= minigameTuningConstants[1] && checkForButtonPressToSkip(SKIP_INPUT_REPEAT, 0x1100))) {
+            (g_GameLogic.framesInGameStatus >= minigameTuningConstants[1] && checkForButtonPressToSkip(SKIP_INPUT_REPEAT, INPUT_BUTTON_A | INPUT_BUTTON_START))) {
+
             g_GameLogic.gameStatusStep = MINIGAME_START_STEP_INTRO_FADE_OUT;
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             setShadowMapSuppressed(0);
