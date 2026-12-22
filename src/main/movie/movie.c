@@ -202,24 +202,28 @@ DrawCallbackNode movieDrawCallbacks[2] = {
 };
 
 #define ALIGN32(x) (((x) + 31) & ~31)
+#define AUDIO_RING_FACTOR 28 // the mixed audio ring holds this many times the packet buffer
+#define MOVIE_HEADER_SIZE 0x44
+#define MOVIE_SLOTS 6
+#define AUDIO_MODE_NONE 0xFF
 
-static inline void pauseMovie(MovieDecoder* self) {
-    if (self->flags & 1) {
-        self->flags = 2;
-        self->pauseTime = OSGetTime();
+static inline void pauseMovie(MovieDecoder* movie) {
+    if (movie->flags & MOVIE_PLAYING) {
+        movie->flags = MOVIE_PAUSED;
+        movie->pauseTime = OSGetTime();
     }
 }
 
-static inline void resumeMovie(MovieDecoder* self, u8 flag) {
-    if (self == NULL) {
+static inline void resumeMovie(MovieDecoder* movie, u8 mode) {
+    if (movie == NULL) {
         return;
     }
-    if (self->flags == 0 || self->flags == 4) {
-        self->mode = flag;
-        OSSendMessage(&movieMessageQueue, (OSMessage)1, OS_MESSAGE_NOBLOCK);
-    } else if (self->flags & 2) {
-        self->flags = 1;
-        self->clockStart += OSGetTime() - self->pauseTime;
+    if (movie->flags == 0 || movie->flags == MOVIE_STOPPED) {
+        movie->mode = mode;
+        OSSendMessage(&movieMessageQueue, (OSMessage)MOVIE_MSG_PLAY, OS_MESSAGE_NOBLOCK);
+    } else if (movie->flags & MOVIE_PAUSED) {
+        movie->flags = MOVIE_PLAYING;
+        movie->clockStart += OSGetTime() - movie->pauseTime;
     }
 }
 
@@ -235,34 +239,10 @@ static u8 movieAudioDmaBuffers[2][0xF00] ATTRIBUTE_ALIGN(32);
 static s16 movieQuadVerts0[12] ATTRIBUTE_ALIGN(32);
 static s16 movieQuadVerts1[12] ATTRIBUTE_ALIGN(32);
 
-static s16* movieQuadBuffer(u32 index) {
-    return index ? movieQuadVerts1 : movieQuadVerts0;
-}
-
-static u8 (*movieAudioBuffers(void))[0xF00] {
-    return movieAudioDmaBuffers;
-}
-
-static f32 (*movieProjection(void))[4] {
-    return movieProjectionMtx;
-}
-
-static OSThread* movieDecodeThread(void) {
-    return &movieDecodeThreadObj;
-}
-
-static OSThread* movieControlThread(void) {
-    return &movieControlThreadObj;
-}
-
-static OSMessage* movieMessages(void) {
-    return movieMessageBuffer;
-}
-
 static inline void mixAudio(s16* out) {
     u8 volume = movieAudioVolume;
     u8 flags;
-    MovieDecoder* player = currentMovie;
+    MovieDecoder* movie = currentMovie;
     u32 size = movieAudioDmaBytes;
     s16 sample;
     u32 i;
@@ -270,25 +250,25 @@ static inline void mixAudio(s16* out) {
     s16* dst;
     u32 offset;
 
-    if (player != NULL && ((flags = player->flags) & 1) && !(flags & 8) && (player->mode & 1)) {
-        src = player->audioRead;
-        if (src >= player->audioWrite || (src + size <= player->audioWrite && !(flags & 2))) {
+    if (movie != NULL && ((flags = movie->flags) & 1) && !(flags & MOVIE_BUFFERING) && (movie->mode & MOVIE_MODE_AUDIO)) {
+        src = movie->audioRead;
+        if (src >= movie->audioWrite || (src + size <= movie->audioWrite && !(flags & MOVIE_PAUSED))) {
             dst = out;
             offset = 0;
             for (i = 0; i < size / 2; i++) {
-                if (src + offset > player->audioEnd) {
-                    src = player->audioStart - offset;
+                if (src + offset > movie->audioEnd) {
+                    src = movie->audioStart - offset;
                 }
                 sample = *(s16*)(src + offset);
                 offset += 2;
                 *dst += (s16)((sample & 0x8000) + (((sample * movieVolumeCurve[volume & 0x7F]) >> 15) & 0x7FFF));
                 dst++;
             }
-            player->audioRead += size;
-            player->audioPosition += size;
-            player->clockStart = OSGetTime();
-            if (player->audioRead >= player->audioEnd) {
-                player->audioRead = player->audioStart + (player->audioRead - player->audioEnd);
+            movie->audioRead += size;
+            movie->audioPosition += size;
+            movie->clockStart = OSGetTime();
+            if (movie->audioRead >= movie->audioEnd) {
+                movie->audioRead = movie->audioStart + (movie->audioRead - movie->audioEnd);
             }
         }
     }
@@ -309,26 +289,26 @@ static inline void resetMoviePosition(MovieDecoder* movie) {
 static inline BOOL startMovieBlock(MovieDecoder* movie, BOOL rewind) {
     BOOL enabled;
 
-    if (rewind && !movie_read(movie, 0x44)) {
+    if (rewind && !movie_read(movie, MOVIE_HEADER_SIZE)) {
         return FALSE;
     }
     if (!movie_read(&movie->blockHeader, sizeof(movie->blockHeader))) {
-        OSPanic(lbl_803CCF00, 0x355, lbl_800E7B98);
+        OSPanic("movie.c", 0x355, "sNp_MovDecodeThread()::ERR!! broken file.\n");
         return FALSE;
     }
-    if ((movie->mode & 1) && movie->audioMode == 0xFF) {
-        movie->mode &= ~1;
+    if ((movie->mode & MOVIE_MODE_AUDIO) && movie->audioMode == AUDIO_MODE_NONE) {
+        movie->mode &= ~MOVIE_MODE_AUDIO;
     }
     enabled = OSDisableInterrupts();
     resetMoviePosition(movie);
-    movie->flags = 9;
+    movie->flags = MOVIE_PLAYING | MOVIE_BUFFERING;
     movieDecodeStep = 0;
     OSRestoreInterrupts(enabled);
     return TRUE;
 }
 
 static inline void updateMovieClock(MovieDecoder* movie) {
-    if (movie->mode & 1) {
+    if (movie->mode & MOVIE_MODE_AUDIO) {
         movie->currentFrame = (movie->audioPosition * 1000000 / (movie->sampleRate * 4) +
                                OSTicksToMicroseconds(OSGetTime() - movie->clockStart)) / movie->frameInterval;
     } else {
@@ -339,7 +319,7 @@ static inline void updateMovieClock(MovieDecoder* movie) {
 static inline u32 moviePlaybackFrame(MovieDecoder* movie) {
     u32 frame;
 
-    if (movie->mode & 1) {
+    if (movie->mode & MOVIE_MODE_AUDIO) {
         frame = movie->audioPosition ?
             movie->audioPosition * 1000000 / (movie->sampleRate * 4) / movie->frameInterval : 0;
     } else {
@@ -371,7 +351,7 @@ BOOL movie_read(void* destination, u32 bytes) {
         if (movieQuitRequested) {
             return FALSE;
         }
-        if (currentMovie != NULL && currentMovie->flags == 4) {
+        if (currentMovie != NULL && currentMovie->flags == MOVIE_STOPPED) {
             return FALSE;
         }
     }
@@ -422,7 +402,7 @@ BOOL movie_read(void* destination, u32 bytes) {
 }
 
 s32 movie_decodeFrame(MovieDecoder* movie, s32 frameType, u32 frameOffset) {
-    u32 average;
+    u32 decodeFrames;
     u32 current;
     u32 margin;
     u8 i;
@@ -430,18 +410,18 @@ s32 movie_decodeFrame(MovieDecoder* movie, s32 frameType, u32 frameOffset) {
     MovieSlot* spare;
 
     if (movie->timedFrames != 0) {
-        average = movie->decodeMicros / movie->timedFrames / movie->frameInterval;
+        decodeFrames = movie->decodeMicros / movie->timedFrames / movie->frameInterval;
     } else {
-        average = 0;
+        decodeFrames = 0;
     }
     current = moviePlaybackFrame(movie);
-    margin = current != 0 ? average + 1 : 0;
+    margin = current != 0 ? decodeFrames + 1 : 0;
     switch (frameType) {
-    case 0x10:
-    case 0x20:
+    case MOVIE_FRAME_I:
+    case MOVIE_FRAME_P:
         found = 0;
-        for (i = 2; i < 6; i++) {
-            if (movie->planePtrs[i]->state != 1 || current > movie->planePtrs[i]->frame) {
+        for (i = 2; i < MOVIE_SLOTS; i++) {
+            if (movie->planePtrs[i]->state != MOVIE_SLOT_READY || current > movie->planePtrs[i]->frame) {
                 spare = movie->planePtrs[i];
                 movie->planePtrs[i] = movie->planePtrs[0];
                 movie->planePtrs[0] = movie->planePtrs[1];
@@ -451,230 +431,230 @@ s32 movie_decodeFrame(MovieDecoder* movie, s32 frameType, u32 frameOffset) {
             }
         }
         if (!found) {
-            return 2;
+            return MOVIE_FRAME_NO_SLOT;
         }
-        movie->planePtrs[1]->state = 0;
+        movie->planePtrs[1]->state = MOVIE_SLOT_EMPTY;
         if (current + margin > frameOffset + movie->framePosition) {
-            return 3;
+            return MOVIE_FRAME_SKIPPED;
         }
-        if ((u32)frameType == 0x10) {
+        if ((u32)frameType == MOVIE_FRAME_I) {
             HVQM4DecodeIpic(&movie->video, movie->videoData, movie->planePtrs[1]->data);
         } else {
             if (!movie->planePtrs[0]->state) {
-                return 3;
+                return MOVIE_FRAME_SKIPPED;
             }
             HVQM4DecodePpic(&movie->video, movie->videoData, movie->planePtrs[1]->data, movie->planePtrs[0]->data);
         }
         movie->planePtrs[1]->frame = frameOffset + movie->framePosition;
-        if (movie->flags == 4) {
-            return 0;
+        if (movie->flags == MOVIE_STOPPED) {
+            return MOVIE_FRAME_DONE;
         }
-        movie->planePtrs[1]->state = 1;
+        movie->planePtrs[1]->state = MOVIE_SLOT_READY;
         break;
-    case 0x30:
+    case MOVIE_FRAME_B:
         if (!movie->planePtrs[0]->state) {
-            return 3;
+            return MOVIE_FRAME_SKIPPED;
         }
         if (!movie->planePtrs[1]->state) {
-            return 3;
+            return MOVIE_FRAME_SKIPPED;
         }
         if (current + margin > frameOffset + movie->framePosition) {
-            return 3;
+            return MOVIE_FRAME_SKIPPED;
         }
-        for (i = 2; i < 6; i++) {
-            if (movie->planePtrs[i]->state != 1 || current > movie->planePtrs[i]->frame) {
-                movie->planePtrs[i]->state = 0;
+        for (i = 2; i < MOVIE_SLOTS; i++) {
+            if (movie->planePtrs[i]->state != MOVIE_SLOT_READY || current > movie->planePtrs[i]->frame) {
+                movie->planePtrs[i]->state = MOVIE_SLOT_EMPTY;
                 HVQM4DecodeBpic(&movie->video, movie->videoData, movie->planePtrs[i]->data,
                     movie->planePtrs[0]->data, movie->planePtrs[1]->data);
                 movie->planePtrs[i]->frame = frameOffset + movie->framePosition;
-                if (movie->flags == 4) {
-                    return 0;
+                if (movie->flags == MOVIE_STOPPED) {
+                    return MOVIE_FRAME_DONE;
                 }
-                movie->planePtrs[i]->state = 1;
-                return 0;
+                movie->planePtrs[i]->state = MOVIE_SLOT_READY;
+                return MOVIE_FRAME_DONE;
             }
         }
-        return 2;
+        return MOVIE_FRAME_NO_SLOT;
     default:
-        return 1;
+        return MOVIE_FRAME_BAD_TYPE;
     }
-    return 0;
+    return MOVIE_FRAME_DONE;
 }
 
 s32 movie_decodePacket(MovieDecoder* movie) {
     u32 size;
     u32 frameOffset;
-    u32 count;
+    u32 sampleCount;
     s32 type;
-    s32 mode;
+    s32 format;
     OSTime start;
     u8* next;
 
     switch (movieDecodeStep) {
-    case 0:
+    case 0: // next block
         if (movie->videoPackets == movie->blockHeader.videoPackets && movie->audioPackets == movie->blockHeader.audioPackets) {
             movie->framePosition += movie->blockHeader.videoPackets;
             movie->blockIndex++;
             if (movie->blockIndex < movie->blockCount) {
-                if (movie->flags == 4) {
-                    return 0;
+                if (movie->flags == MOVIE_STOPPED) {
+                    return MOVIE_DECODE_OK;
                 }
                 if (*movieAvailablePtrs[movieUseAram] < sizeof(movie->blockHeader)) {
                     movie->framePosition -= movie->blockHeader.videoPackets;
                     movie->blockIndex--;
-                    return 2;
+                    return MOVIE_DECODE_FAILED;
                 }
                 if (!movie_read(&movie->blockHeader, sizeof(movie->blockHeader))) {
-                    return 2;
+                    return MOVIE_DECODE_FAILED;
                 }
-                if (movie->flags == 4) {
-                    return 0;
+                if (movie->flags == MOVIE_STOPPED) {
+                    return MOVIE_DECODE_OK;
                 }
                 movie->audioPackets = 0;
                 movie->videoPackets = 0;
             } else {
-                return 3;
+                return MOVIE_DECODE_DONE;
             }
         }
         movieDecodeStep++;
         /* fall through */
-    case 1:
+    case 1: // packet header
         if (*movieAvailablePtrs[movieUseAram] < sizeof(movie->packet)) {
-            return 1;
+            return MOVIE_DECODE_WAIT;
         }
         if (!movie_read(&movie->packet, sizeof(movie->packet))) {
-            return 2;
+            return MOVIE_DECODE_FAILED;
         }
-        if (movie->flags == 4) {
-            return 0;
+        if (movie->flags == MOVIE_STOPPED) {
+            return MOVIE_DECODE_OK;
         }
         movieDecodeStep++;
         /* fall through */
-    case 2:
+    case 2: // packet data
         size = movie->packet.size;
         type = movie->packet.type;
-        mode = movie->packet.format;
+        format = movie->packet.format;
         if (*movieAvailablePtrs[movieUseAram] < size) {
-            return 1;
+            return MOVIE_DECODE_WAIT;
         }
         switch (type) {
-        case 1:
-            if (movie->flags == 4) {
-                return 0;
+        case MOVIE_PACKET_VIDEO:
+            if (movie->flags == MOVIE_STOPPED) {
+                return MOVIE_DECODE_OK;
             }
             if (!movie_read(movie->videoData, 4)) {
-                return 2;
+                return MOVIE_DECODE_FAILED;
             }
             frameOffset = *(u32*)movie->videoData;
-            if (movie->flags == 4) {
-                return 0;
+            if (movie->flags == MOVIE_STOPPED) {
+                return MOVIE_DECODE_OK;
             }
             if (!movie_read(movie->videoData, size - 4)) {
-                return 2;
+                return MOVIE_DECODE_FAILED;
             }
-            if (movie->flags == 4) {
-                return 0;
+            if (movie->flags == MOVIE_STOPPED) {
+                return MOVIE_DECODE_OK;
             }
             for (;;) {
                 start = OSGetTime();
-                if (movie->flags == 4) {
-                    return 0;
+                if (movie->flags == MOVIE_STOPPED) {
+                    return MOVIE_DECODE_OK;
                 }
-                switch (movie_decodeFrame(movie, mode, frameOffset)) {
-                case 0:
-                    if (movie->flags == 4) {
-                        return 0;
+                switch (movie_decodeFrame(movie, format, frameOffset)) {
+                case MOVIE_FRAME_DONE:
+                    if (movie->flags == MOVIE_STOPPED) {
+                        return MOVIE_DECODE_OK;
                     }
                     movie->decodeMicros += OSTicksToMicroseconds(OSGetTime() - start);
                     movie->timedFrames++;
                     break;
-                case 1:
-                    return 1;
-                case 2:
+                case MOVIE_FRAME_BAD_TYPE:
+                    return MOVIE_DECODE_WAIT;
+                case MOVIE_FRAME_NO_SLOT:
                     continue;
-                case 3:
+                case MOVIE_FRAME_SKIPPED:
                     break;
                 }
                 break;
             }
             movie->videoPackets++;
             break;
-        case 0:
-            if (movie->flags == 4) {
-                return 0;
+        case MOVIE_PACKET_AUDIO:
+            if (movie->flags == MOVIE_STOPPED) {
+                return MOVIE_DECODE_OK;
             }
             if (!movie_read(movie->audioData, 4)) {
-                return 2;
+                return MOVIE_DECODE_FAILED;
             }
-            count = *(u32*)movie->audioData;
-            if (movie->flags == 4) {
-                return 0;
+            sampleCount = *(u32*)movie->audioData;
+            if (movie->flags == MOVIE_STOPPED) {
+                return MOVIE_DECODE_OK;
             }
             if (!movie_read(movie->audioData, size - 4)) {
-                return 2;
+                return MOVIE_DECODE_FAILED;
             }
-            if (movie->flags == 4) {
-                return 0;
+            if (movie->flags == MOVIE_STOPPED) {
+                return MOVIE_DECODE_OK;
             }
-            next = movie->audioWrite + count * 4;
+            next = movie->audioWrite + sampleCount * 4;
             do {
                 if (next >= movie->audioEnd) {
                     next -= movie->audioEnd - movie->audioRead;
                 }
             } while (movie->audioWrite < movie->audioRead && next >= movie->audioRead);
-            if (movie->flags == 4) {
-                return 0;
+            if (movie->flags == MOVIE_STOPPED) {
+                return MOVIE_DECODE_OK;
             }
-            fn_800DFDD4(movie->audioData, (s16*)movie->audioWrite, movie->channels, mode, count, movie->audio);
+            fn_800DFDD4(movie->audioData, (s16*)movie->audioWrite, movie->channels, format, sampleCount, movie->audio);
             next = (u8*)movie->audio[movie->channels - 1].dst;
-            if (movie->flags == 4) {
-                return 0;
+            if (movie->flags == MOVIE_STOPPED) {
+                return MOVIE_DECODE_OK;
             }
             movie->audioWrite = next;
             movie->audioPackets++;
             break;
         default:
-            return 2;
+            return MOVIE_DECODE_FAILED;
         }
         break;
     }
     movieDecodeStep = 0;
-    return 0;
+    return MOVIE_DECODE_OK;
 }
 
 void* MovDecodeThread(void* arg) {
     MovieDecoder* movie;
     s32 i;
 
-    OSSuspendThread(movieDecodeThread());
+    OSSuspendThread(&movieDecodeThreadObj);
     movieDecodeThreadRunning = 1;
     for (;;) {
         if (movieQuitRequested) {
             break;
         }
-        if ((movie = currentMovie) == NULL || !(movie->flags & 1)) {
+        if ((movie = currentMovie) == NULL || !(movie->flags & MOVIE_PLAYING)) {
             continue;
         }
         movie->decoding = 1;
         movieDecodeResult = movie_decodePacket(movie);
         switch (movieDecodeResult) {
-        case 1:
+        case MOVIE_DECODE_WAIT:
             break;
-        case 2:
-            OSPanic(lbl_803CCF00, 0x27D, lbl_800E7B98);
-            movie->flags = 4;
+        case MOVIE_DECODE_FAILED:
+            OSPanic("movie.c", 0x27D, "sNp_MovDecodeThread()::ERR!! broken file.\n");
+            movie->flags = MOVIE_STOPPED;
             movie->decoding = 0;
             break;
-        case 3:
-            if (movie->mode & 2) {
+        case MOVIE_DECODE_DONE:
+            if (movie->mode & MOVIE_MODE_LOOP) {
                 do {
                     updateMovieClock(movie);
                     if (movieQuitRequested) {
                         goto exitThread;
                     }
                 } while (movie->currentFrame < movie->frameCount);
-                for (i = 0; i < 6; i++) {
-                    movie->planes[i].state = 0;
+                for (i = 0; i < MOVIE_SLOTS; i++) {
+                    movie->planes[i].state = MOVIE_SLOT_EMPTY;
                 }
                 movieReadPos = 0;
                 if (!movieUseAram) {
@@ -684,7 +664,7 @@ void* MovDecodeThread(void* arg) {
                     movieStreamBuf = movieRamBuffer.block;
                 }
                 if (!startMovieBlock(movie, TRUE)) {
-                    movie->flags = 4;
+                    movie->flags = MOVIE_STOPPED;
                     currentMovie = NULL;
                 }
             } else {
@@ -695,7 +675,7 @@ void* MovDecodeThread(void* arg) {
                     }
                 } while (movie->currentFrame < movie->frameCount);
                 currentMovie = NULL;
-                movie->flags = 4;
+                movie->flags = MOVIE_STOPPED;
             }
             break;
         }
@@ -708,11 +688,10 @@ exitThread:
 }
 
 BOOL movie_lastDecodeOk(void) {
-    return movieDecodeResult == 0;
+    return movieDecodeResult == MOVIE_DECODE_OK;
 }
 
 BOOL MovStreamThread(MovieDecoder* movie) {
-    const char* messages = lbl_800E7B50;
     u32 i;
 
     movieReadPos = 0;
@@ -722,38 +701,38 @@ BOOL MovStreamThread(MovieDecoder* movie) {
         movieStreamBuf = movieRamBuffer.block;
         movieStreamBufSize = movieRamBuffer.size;
     }
-    if (!movie_read(movie, 0x44)) {
-        OSPanic(lbl_803CCF00, 0x2ED, messages + 0x74);
+    if (!movie_read(movie, MOVIE_HEADER_SIZE)) {
+        OSPanic("movie.c", 0x2ED, "sNp_MovStreamThread()::ERR!! broken file.\n");
         return FALSE;
     }
-    if (strncmp(messages + 0xA0, movie->signature, strlen(messages + 0xA0)) != 0) {
-        for (i = 0; i != 0x44; ++i) {
+    if (strncmp("HVQM4 1.3", movie->signature, strlen("HVQM4 1.3")) != 0) {
+        for (i = 0; i != MOVIE_HEADER_SIZE; ++i) {
         }
-        OSPanic(lbl_803CCF00, 0x300, messages + 0xAC);
+        OSPanic("movie.c", 0x300, "sNp_MovStreamThread()::ERR!! Invalid version.\n");
         return FALSE;
     }
-    movie->audioMode = 0xFF;
+    movie->audioMode = AUDIO_MODE_NONE;
     if (movie->sampleRate != 0) {
         if (movie->sampleRate == 48042) {
             if (AIGetDSPSampleRate() != 1) {
-                OSPanic(lbl_803CCF00, 0x30B, messages + 0xDC);
+                OSPanic("movie.c", 0x30B, "sNp_MovStreamThread()::ERR!! Invalid audio samples per second \n");
                 return FALSE;
             }
             movie->audioMode = 1;
         } else if (movie->sampleRate == 32028) {
             if (AIGetDSPSampleRate() != 0) {
-                OSPanic(lbl_803CCF00, 0x313, messages + 0xDC);
+                OSPanic("movie.c", 0x313, "sNp_MovStreamThread()::ERR!! Invalid audio samples per second \n");
                 return FALSE;
             }
             movie->audioMode = 0;
         } else {
-            OSPanic(lbl_803CCF00, 0x31A, messages + 0xDC);
+            OSPanic("movie.c", 0x31A, "sNp_MovStreamThread()::ERR!! Invalid audio samples per second \n");
             return FALSE;
         }
     }
     HVQM4InitSeqObj(&movie->video, movie->videoHeader);
     if (HVQM4BuffSize(&movie->video) == 0) {
-        OSPanic(lbl_803CCF00, 0x324, messages + 0x11C);
+        OSPanic("movie.c", 0x324, "sNp_MovStreamThread()::ERR!! failed to allocate the working buffer\n");
         return FALSE;
     }
     movie->width = movie->video.width;
@@ -772,18 +751,18 @@ void* movie_controlThread(void* argument) {
         OSReceiveMessage(&movieMessageQueue, &message, OS_MESSAGE_BLOCK);
         movie = currentMovie;
         switch ((s32)message) {
-        case 0:
+        case MOVIE_MSG_OPEN:
             if (!MovStreamThread(movie)) {
                 OSSendMessage(&movieMessageQueue, NULL, OS_MESSAGE_BLOCK);
             } else {
                 movieOpened = 1;
             }
             break;
-        case 1:
+        case MOVIE_MSG_PLAY:
             startMovieBlock(movie, FALSE);
             break;
-        case 2:
-            movie->flags = 4;
+        case MOVIE_MSG_STOP:
+            movie->flags = MOVIE_STOPPED;
             while (movie->decoding) {
                 OSSleepThread(&g_Graphic.retraceQueue);
             }
@@ -792,8 +771,8 @@ void* movie_controlThread(void* argument) {
                 while (g_DiskLoader.loadStatus.bytes[1] != 1) {
                 }
             }
-            for (i = 0; i < 6; i++) {
-                movie->planes[i].state = 0;
+            for (i = 0; i < MOVIE_SLOTS; i++) {
+                movie->planes[i].state = MOVIE_SLOT_EMPTY;
             }
             resetMoviePosition(movie);
             currentMovie = NULL;
@@ -801,11 +780,11 @@ void* movie_controlThread(void* argument) {
                 freeMovieStreamAram();
             }
             break;
-        case 3:
+        case MOVIE_MSG_CLOSE:
             movieHasFrame = 0;
             movieOpened = 0;
             break;
-        case 4:
+        case MOVIE_MSG_QUIT:
             movieHasFrame = 0;
             AIRegisterDMACallback(moviePrevDmaCallback);
             moviePrevDmaCallback = NULL;
@@ -825,7 +804,7 @@ void movie_audioDMACallback(void) {
 
     moviePrevDmaCallback();
     movieAudioDmaIndex ^= 1;
-    buf = (s16*)movieAudioBuffers()[movieAudioDmaIndex];
+    buf = (s16*)movieAudioDmaBuffers[movieAudioDmaIndex];
     dma = OSPhysicalToCached(AIGetDMAStartAddr());
     if (dma != NULL) {
         enabled = OSEnableInterrupts();
@@ -865,12 +844,12 @@ void YUV2RGB_(u8* y, u32* dst, s32 width, s32 height) {
     s32 chromaSize;
 
     if (y == NULL) {
-        OSReport(lbl_800E7B50);
+        OSReport("YUV->RGB Conv SrcAddr is NULL!!\n");
         for (;;) {
         }
     }
     if (dst == NULL) {
-        OSReport(lbl_800E7B74);
+        OSReport("YUV->RGB Conv DstAddr is NULL!!\n");
         for (;;) {
         }
     }
@@ -949,12 +928,12 @@ void YUV2RGB(u8* y, u32* dst, s32 width, s32 height) {
     u8 cv;
 
     if (y == NULL) {
-        OSReport(lbl_800E7B50);
+        OSReport("YUV->RGB Conv SrcAddr is NULL!!\n");
         for (;;) {
         }
     }
     if (dst == NULL) {
-        OSReport(lbl_800E7B74);
+        OSReport("YUV->RGB Conv DstAddr is NULL!!\n");
         for (;;) {
         }
     }
@@ -1020,15 +999,16 @@ void YUV2RGB(u8* y, u32* dst, s32 width, s32 height) {
 }
 
 void movie_draw(void) {
+    static const GXColor white = { 255, 255, 255, 255 };
     f32 proj[7];
     Mtx mtx;
-    MovieDecoder* player;
+    MovieDecoder* movie;
     s16* verts;
 
-    player = currentMovie;
-    if (player != NULL) {
+    movie = currentMovie;
+    if (movie != NULL) {
         GXGetProjectionv(proj);
-        GXSetProjection(movieProjection(), GX_ORTHOGRAPHIC);
+        GXSetProjection(movieProjectionMtx, GX_ORTHOGRAPHIC);
         GXInvalidateTexAll();
         GXLoadTexObj(&movieTexObj, GX_TEXMAP0);
         GXInvalidateVtxCache();
@@ -1039,24 +1019,24 @@ void movie_draw(void) {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U8, 0);
         movieQuadIndex ^= 1;
         verts = movieQuadVerts[movieQuadIndex];
-        verts[0] = verts[9] = player->left;
-        verts[1] = verts[4] = player->top;
-        verts[3] = verts[6] = player->left + player->width - 1;
-        verts[7] = verts[10] = player->top + player->height - 1;
+        verts[0] = verts[9] = movie->left;
+        verts[1] = verts[4] = movie->top;
+        verts[3] = verts[6] = movie->left + movie->width - 1;
+        verts[7] = verts[10] = movie->top + movie->height - 1;
         verts[2] = verts[5] = verts[8] = verts[11] = movieQuadZ;
-        DCFlushRange(verts, 0x18);
-        GXSetArray(GX_VA_POS, verts, 6);
+        DCFlushRange(verts, sizeof(movieQuadVerts0));
+        GXSetArray(GX_VA_POS, verts, 3 * sizeof(s16));
         GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
         GXSetNumChans(1);
         GXSetNumTexGens(1);
         GXSetNumTevStages(1);
-        GXSetChanMatColor(GX_COLOR0A0, lbl_803CCEE8);
+        GXSetChanMatColor(GX_COLOR0A0, white);
         GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
         PSMTXIdentity(mtx);
         GXLoadPosMtxImm(mtx, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
-        GXCallDisplayList(movieQuadDisplayList, 0x20);
+        GXCallDisplayList(movieQuadDisplayList, sizeof(movieQuadDisplayList));
         GXSetProjectionv(proj);
     }
 }
@@ -1080,34 +1060,34 @@ void movie_init(u8* buffer, u32 size) {
     movieFrameCallback = NULL;
     movieDecodeStep = 0;
     moviePrevDmaCallback = AIRegisterDMACallback(movie_audioDMACallback);
-    C_MTXOrtho(movieProjection(), lbl_803CCEEC, lbl_803CCEF0, lbl_803CCEEC, lbl_803CCEF4,
-               lbl_803CCEF8, lbl_803CCEFC);
-    OSInitMessageQueue(&movieMessageQueue, movieMessages(), 8);
-    OSCreateThread(movieControlThread(), movie_controlThread, NULL, movieControlStack + sizeof(movieControlStack),
+    C_MTXOrtho(movieProjectionMtx, 0.0f, 480.0f, 0.0f, 640.0f,
+               -0.0f, -16777216.0f);
+    OSInitMessageQueue(&movieMessageQueue, movieMessageBuffer, 8);
+    OSCreateThread(&movieControlThreadObj, movie_controlThread, NULL, movieControlStack + sizeof(movieControlStack),
                    sizeof(movieControlStack), 0x14, OS_THREAD_ATTR_DETACH);
-    OSCreateThread(movieDecodeThread(), MovDecodeThread, NULL, movieDecodeStack + sizeof(movieDecodeStack),
+    OSCreateThread(&movieDecodeThreadObj, MovDecodeThread, NULL, movieDecodeStack + sizeof(movieDecodeStack),
                    sizeof(movieDecodeStack), 0x1F, OS_THREAD_ATTR_DETACH);
-    OSResumeThread(movieControlThread());
-    OSResumeThread(movieDecodeThread());
+    OSResumeThread(&movieControlThreadObj);
+    OSResumeThread(&movieDecodeThreadObj);
     movieInitialized = 1;
 }
 
 void movie_quit(void) {
     if (movieInitialized != 0) {
         movieQuitRequested = TRUE;
-        OSSendMessage(&movieMessageQueue, (OSMessage)4, OS_MESSAGE_NOBLOCK);
+        OSSendMessage(&movieMessageQueue, (OSMessage)MOVIE_MSG_QUIT, OS_MESSAGE_NOBLOCK);
     }
 }
 
-BOOL movie_open(AssetLoadInstructions* source, MovieDecoder* player, u8 format, u8 stream) {
+BOOL movie_open(AssetLoadInstructions* source, MovieDecoder* movie, u8 format, u8 useAram) {
     s32 i;
 
     if (movie_isOpen()) {
         return FALSE;
     }
-    movieUseAram = stream;
-    currentMovie = player;
-    player->source = source;
+    movieUseAram = useAram;
+    currentMovie = movie;
+    movie->source = source;
     movieFileSize = source->compressedSize;
     if (movieUseAram != 0) {
         movieStreamFileSize = movieFileSize;
@@ -1115,14 +1095,14 @@ BOOL movie_open(AssetLoadInstructions* source, MovieDecoder* player, u8 format, 
             freeMemoryBlock(movieRamBuffer.block);
         }
     }
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < MOVIE_SLOTS; i++) {
         currentMovie->planePtrs[i] = &currentMovie->planes[i];
     }
     currentMovie->format = format;
     if (movieDecodeThreadRunning == 0) {
         OSResumeThread(&movieDecodeThreadObj);
     }
-    OSSendMessage(&movieMessageQueue, (OSMessage)0, OS_MESSAGE_NOBLOCK);
+    OSSendMessage(&movieMessageQueue, (OSMessage)MOVIE_MSG_OPEN, OS_MESSAGE_NOBLOCK);
     return TRUE;
 }
 
@@ -1130,138 +1110,138 @@ BOOL movie_isOpen(void) {
     return movieOpened;
 }
 
-void movie_close(MovieDecoder* player) {
-    if (player != NULL) {
-        if (player->flags & 3) {
-            if (!movie_isStopped(player)) {
-                OSSendMessage(&movieMessageQueue, (OSMessage)2, OS_MESSAGE_NOBLOCK);
+void movie_close(MovieDecoder* movie) {
+    if (movie != NULL) {
+        if (movie->flags & (MOVIE_PLAYING | MOVIE_PAUSED)) {
+            if (!movie_isStopped(movie)) {
+                OSSendMessage(&movieMessageQueue, (OSMessage)MOVIE_MSG_STOP, OS_MESSAGE_NOBLOCK);
             }
         }
-        OSSendMessage(&movieMessageQueue, (OSMessage)3, OS_MESSAGE_NOBLOCK);
+        OSSendMessage(&movieMessageQueue, (OSMessage)MOVIE_MSG_CLOSE, OS_MESSAGE_NOBLOCK);
     }
 }
 
-void movie_play(MovieDecoder* self, u8 flag) {
-    resumeMovie(self, flag);
+void movie_play(MovieDecoder* movie, u8 mode) {
+    resumeMovie(movie, mode);
 }
 
-void movie_pause(MovieDecoder* self) {
-    pauseMovie(self);
+void movie_pause(MovieDecoder* movie) {
+    pauseMovie(movie);
 }
 
-void movie_stop(MovieDecoder* player) {
-    if (!movie_isStopped(player)) {
-        OSSendMessage(&movieMessageQueue, (OSMessage)2, OS_MESSAGE_NOBLOCK);
+void movie_stop(MovieDecoder* movie) {
+    if (!movie_isStopped(movie)) {
+        OSSendMessage(&movieMessageQueue, (OSMessage)MOVIE_MSG_STOP, OS_MESSAGE_NOBLOCK);
     }
 }
 
-BOOL movie_isStopped(MovieDecoder* player) {
-    u32 status = movie_getStatus(player);
+BOOL movie_isStopped(MovieDecoder* movie) {
+    u32 status = movie_getStatus(movie);
 
     if (status == 0) {
         return TRUE;
     }
-    if (status == 4 && currentMovie == NULL) {
+    if (status == MOVIE_STOPPED && currentMovie == NULL) {
         return TRUE;
     }
     return FALSE;
 }
 
-u32 movie_getWorkSize(MovieDecoder* player) {
+u32 movie_getWorkSize(MovieDecoder* movie) {
     u32 audio;
-    u32 blocks;
+    u32 ringUnit;
     u32 pixels;
     u32 texSize;
     u32 size;
-    u32 sample;
+    u32 lumaPerChroma;
 
-    size = ALIGN32(player->videoCapacity);
+    size = ALIGN32(movie->videoCapacity);
 
-    pixels = player->video.width * player->video.height;
-    texSize = pixels << (player->format + 1);
+    pixels = movie->video.width * movie->video.height;
+    texSize = pixels << (movie->format + 1);
     texSize = ALIGN32(texSize);
     size += texSize * 2;
 
-    audio = ALIGN32(player->audioCapacity);
+    audio = ALIGN32(movie->audioCapacity);
     size += audio;
-    blocks = movieAudioDmaBytes * ((audio + movieAudioDmaBytes - 1) / movieAudioDmaBytes);
-    size += blocks * 0x1C;
+    ringUnit = movieAudioDmaBytes * ((audio + movieAudioDmaBytes - 1) / movieAudioDmaBytes);
+    size += ringUnit * AUDIO_RING_FACTOR;
 
-    sample = player->video.hSampling * player->video.vSampling;
-    size += ALIGN32(pixels * (sample + 2) / sample) * 6;
-    size += ALIGN32(HVQM4BuffSize(&player->video));
+    lumaPerChroma = movie->video.hSampling * movie->video.vSampling;
+    size += ALIGN32(pixels * (lumaPerChroma + 2) / lumaPerChroma) * MOVIE_SLOTS;
+    size += ALIGN32(HVQM4BuffSize(&movie->video));
     return size;
 }
 
-void movie_setWorkBuffer(MovieDecoder* player, u8* data) {
-    u32 blocks;
+void movie_setWorkBuffer(MovieDecoder* movie, u8* work) {
+    u32 ringUnit;
     u32 pixels;
     u32 texSize;
     u16 width;
     u16 height;
-    u8 a;
-    u8 b;
-    u32 blockSize;
-    u32 sample;
+    u8 hSampling;
+    u8 vSampling;
+    u32 ringSize;
+    u32 lumaPerChroma;
     u32 frameSize;
     s32 i;
 
-    width = player->video.width;
-    height = player->video.height;
-    a = player->video.hSampling;
-    b = player->video.vSampling;
-    blocks = movieAudioDmaBytes * ((ALIGN32(player->audioCapacity) + movieAudioDmaBytes - 1) / movieAudioDmaBytes);
+    width = movie->video.width;
+    height = movie->video.height;
+    hSampling = movie->video.hSampling;
+    vSampling = movie->video.vSampling;
+    ringUnit = movieAudioDmaBytes * ((ALIGN32(movie->audioCapacity) + movieAudioDmaBytes - 1) / movieAudioDmaBytes);
     pixels = width * height;
-    blockSize = blocks * 0x1C;
-    texSize = pixels << (player->format + 1);
+    ringSize = ringUnit * AUDIO_RING_FACTOR;
+    texSize = pixels << (movie->format + 1);
 
-    HVQM4SetBuffer(&player->video, (HVQM4Work*)data);
-    player->textures[0] = data + ALIGN32(HVQM4BuffSize(&player->video));
-    player->textures[1] = player->textures[0] + ALIGN32(texSize);
-    memset(player->textures[0], 0, ALIGN32(texSize) * 2);
-    GXInitTexObj(&movieTexObj, player->textures[0], width, height, movieTexFormats[player->format], GX_CLAMP, GX_CLAMP,
+    HVQM4SetBuffer(&movie->video, (HVQM4Work*)work);
+    movie->textures[0] = work + ALIGN32(HVQM4BuffSize(&movie->video));
+    movie->textures[1] = movie->textures[0] + ALIGN32(texSize);
+    memset(movie->textures[0], 0, ALIGN32(texSize) * 2);
+    GXInitTexObj(&movieTexObj, movie->textures[0], width, height, movieTexFormats[movie->format], GX_CLAMP, GX_CLAMP,
                  GX_FALSE);
-    player->textureIndex = 0;
-    player->videoData = player->textures[1] + ALIGN32(texSize);
-    player->audioData = player->videoData + ALIGN32(player->videoCapacity);
-    memset(player->audioData, 0, blockSize);
-    sample = a * b;
-    player->audio[0].ringStart = player->audio[1].ringStart =
-        (s16*)(player->audioStart = player->audioData + ALIGN32(player->audioCapacity));
-    player->audioRead = player->audioWrite = player->audioStart;
-    player->audio[0].ringEnd = player->audio[1].ringEnd =
-        (s16*)(player->audioEnd = player->planes[0].data = player->audioStart + blockSize);
-    frameSize = ALIGN32(pixels * (sample + 2) / sample);
-    for (i = 1; i < 6; i++) {
-        player->planes[i].data = player->planes[i - 1].data + frameSize;
+    movie->textureIndex = 0;
+    movie->videoData = movie->textures[1] + ALIGN32(texSize);
+    movie->audioData = movie->videoData + ALIGN32(movie->videoCapacity);
+    memset(movie->audioData, 0, ringSize);
+    lumaPerChroma = hSampling * vSampling;
+    movie->audio[0].ringStart = movie->audio[1].ringStart =
+        (s16*)(movie->audioStart = movie->audioData + ALIGN32(movie->audioCapacity));
+    movie->audioRead = movie->audioWrite = movie->audioStart;
+    movie->audio[0].ringEnd = movie->audio[1].ringEnd =
+        (s16*)(movie->audioEnd = movie->planes[0].data = movie->audioStart + ringSize);
+    frameSize = ALIGN32(pixels * (lumaPerChroma + 2) / lumaPerChroma);
+    for (i = 1; i < MOVIE_SLOTS; i++) {
+        movie->planes[i].data = movie->planes[i - 1].data + frameSize;
     }
 }
 
-u32 movie_getStatus(MovieDecoder* player) {
+u32 movie_getStatus(MovieDecoder* movie) {
     u8 flags;
     s8 error;
 
-    if (player == NULL) {
-        return 0xC0000000;
+    if (movie == NULL) {
+        return MOVIE_STATUS_NO_MOVIE;
     }
-    flags = player->flags;
-    if (flags & 4) {
-        return 4;
+    flags = movie->flags;
+    if (flags & MOVIE_STOPPED) {
+        return MOVIE_STOPPED;
     }
     error = (s8)g_DiskLoader.driveStatus;
     switch (error) {
     case 0:
         break;
     case -1:
-        return 0xA0000000;
+        return MOVIE_STATUS_FATAL_ERROR;
     default:
-        return error | 0x80000000;
+        return error | MOVIE_STATUS_DRIVE_ERROR;
     }
-    if (flags & 2) {
-        return flags & 0x12;
+    if (flags & MOVIE_PAUSED) {
+        return flags & (MOVIE_PAUSED | MOVIE_PAUSED_BY_DRIVE);
     }
-    if (flags & 1) {
-        return 1;
+    if (flags & MOVIE_PLAYING) {
+        return MOVIE_PLAYING;
     }
     return 0;
 }
@@ -1280,42 +1260,42 @@ void movie_update(void) {
     if (movie == NULL) {
         return;
     }
-    if (!(movie->mode & 1) && !(movie->flags & 0x10) && (s8)g_DiskLoader.driveStatus == 5) {
+    if (!(movie->mode & MOVIE_MODE_AUDIO) && !(movie->flags & MOVIE_PAUSED_BY_DRIVE) && (s8)g_DiskLoader.driveStatus == DVD_STATE_COVER_OPEN) {
         pauseMovie(movie);
-        movie->flags |= 0x10;
+        movie->flags |= MOVIE_PAUSED_BY_DRIVE;
     }
     status = movie_getStatus(movie);
-    if (status == 0x12 || status == 0x80000003) {
+    if (status == (MOVIE_PAUSED | MOVIE_PAUSED_BY_DRIVE) || status == (MOVIE_STATUS_DRIVE_ERROR | DVD_STATE_COVER_CLOSED)) {
         resumeMovie(movie, movie->mode);
     }
-    if (movie->flags & 1) {
-        if (movie->flags & 8) {
-            for (i = 0; i < 6; i++) {
-                if (movie->planes[i].state != 1) {
+    if (movie->flags & MOVIE_PLAYING) {
+        if (movie->flags & MOVIE_BUFFERING) {
+            for (i = 0; i < MOVIE_SLOTS; i++) {
+                if (movie->planes[i].state != MOVIE_SLOT_READY) {
                     goto draw;
                 }
             }
-            if (movie->mode & 1) {
+            if (movie->mode & MOVIE_MODE_AUDIO) {
                 movie->audioPosition = 0;
             } else {
                 movie->clockStart = OSGetTime();
             }
-            movie->flags = 1;
+            movie->flags = MOVIE_PLAYING;
         }
         ticks = OSGetTime() - movie->clockStart;
-        if (movie->mode & 1) {
+        if (movie->mode & MOVIE_MODE_AUDIO) {
             movie->currentFrame = (movie->audioPosition * 1000000 / (movie->sampleRate * 4) +
                                    OSTicksToMicroseconds(ticks)) / movie->frameInterval;
         } else {
             movie->currentFrame = OSTicksToMicroseconds(ticks) / movie->frameInterval;
         }
-        for (i = 0, slot = movie->planes; i < 6; i++, slot++) {
-            if (slot->state == 1 && movie->currentFrame == slot->frame) {
+        for (i = 0, slot = movie->planes; i < MOVIE_SLOTS; i++, slot++) {
+            if (slot->state == MOVIE_SLOT_READY && movie->currentFrame == slot->frame) {
                 u16 width;
                 u16 height;
                 u8* image;
 
-                slot->state = 2;
+                slot->state = MOVIE_SLOT_SHOWN;
                 width = movie->video.width;
                 height = movie->video.height;
                 movie->textureIndex ^= 1;
@@ -1338,16 +1318,6 @@ draw:
         }
     }
 }
-
-__declspec(section ".rodata") const char lbl_800E7B50[] = "YUV->RGB Conv SrcAddr is NULL!!\n";
-__declspec(section ".rodata") const char lbl_800E7B74[] = "YUV->RGB Conv DstAddr is NULL!!\n";
-__declspec(section ".rodata") const char lbl_800E7B98[0x118] =
-    "sNp_MovDecodeThread()::ERR!! broken file.\n\0\0"
-    "sNp_MovStreamThread()::ERR!! broken file.\n\0\0"
-    "HVQM4 1.3\0\0\0"
-    "sNp_MovStreamThread()::ERR!! Invalid version.\n\0\0"
-    "sNp_MovStreamThread()::ERR!! Invalid audio samples per second \n\0"
-    "sNp_MovStreamThread()::ERR!! failed to allocate the working buffer\n";
 
 GXTexFmt movieTexFormats[2] = { GX_TF_RGB565, GX_TF_RGBA8 };
 u8 movieAudioVolume = 100;
@@ -1378,11 +1348,3 @@ u8 movieQuitRequested;
 u32 movieStreamBufSize;
 u8* movieStreamBuf;
 MovieDecoder* currentMovie;
-
-__declspec(section ".sdata2") const GXColor lbl_803CCEE8 = { 255, 255, 255, 255 };
-__declspec(section ".sdata2") const f32 lbl_803CCEEC = 0.0f;
-__declspec(section ".sdata2") const f32 lbl_803CCEF0 = 480.0f;
-__declspec(section ".sdata2") const f32 lbl_803CCEF4 = 640.0f;
-__declspec(section ".sdata2") const f32 lbl_803CCEF8 = -0.0f;
-__declspec(section ".sdata2") const f32 lbl_803CCEFC = -16777216.0f;
-__declspec(section ".sdata2") const char lbl_803CCF00[8] = "movie.c";
