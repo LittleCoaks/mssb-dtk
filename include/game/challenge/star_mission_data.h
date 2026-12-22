@@ -80,7 +80,16 @@ typedef enum _STAR_MISSION_TYPE {
     STAR_MISSION_TYPE_UNK_57 = 57,
     STAR_MISSION_TYPE_GET_STAR_ITEM = 58,
     STAR_MISSION_TYPE_SHOP_PURCHASE = 59,
+    STAR_MISSION_TYPE_CLEAR_CHALLENGE = 60,
+    STAR_MISSION_TYPE_CLEAR_WITH_CAPTAIN = 61,
+    STAR_MISSION_TYPE_CLEAR_WITH_FIVE_TOADS = 62,
+    STAR_MISSION_TYPE_CLEAR_WITHOUT_LOSS = 63, // no loss or draw, with a given captain
+    STAR_MISSION_TYPE_CLEAR_WITH_MARIO_AND_LUIGI = 64,
     STAR_MISSION_TYPE_WIN_ALL_MINIGAMES = 65,
+    STAR_MISSION_TYPE_ALWAYS_USE_KOOPA_GREEN = 66,
+    STAR_MISSION_TYPE_CLEAR_IN_LINEUP = 67,
+    STAR_MISSION_TYPE_CLEAR_IN_LINEUP_2 = 68, // checked the same way as 67
+    STAR_MISSION_TYPE_CLEAR_CHALLENGE_2 = 69, // checked the same way as 60
     STAR_MISSION_TYPE_COLLECT_COINS = 70,
     STAR_MISSION_TYPE_RECRUIT_CHARACTERS = 71,
     STAR_MISSION_TYPE_BEAT_BOWSERJR = 72,
@@ -95,10 +104,42 @@ typedef struct _StarMissionRequirement {
     /*0x6*/ s16 _6[2];
 } StarMissionRequirement; // size: 0xA
 
+// StarMissionDisplayRule.mode: what makes the mission appear on the mission list. Most modes also
+// need a minimum difficulty.
+typedef enum StarMissionShowMode {
+    STAR_MISSION_SHOW_UNUSED = -1,
+    STAR_MISSION_SHOW_ALWAYS = 0,
+    STAR_MISSION_SHOW_STAR_COUNT = 1,
+    STAR_MISSION_SHOW_DIFFICULTY = 2,
+    STAR_MISSION_SHOW_MINIGAME_0 = 3, // minigame opponent n beaten
+    STAR_MISSION_SHOW_MINIGAME_1 = 4,
+    STAR_MISSION_SHOW_MINIGAME_2 = 5,
+    STAR_MISSION_SHOW_MINIGAME_3 = 6,
+    STAR_MISSION_SHOW_MINIGAME_4 = 7,
+    STAR_MISSION_SHOW_MINIGAME_0_WITH_CAPTAIN = 8, // the same, with a given captain
+    STAR_MISSION_SHOW_MINIGAME_1_WITH_CAPTAIN = 9,
+    STAR_MISSION_SHOW_MINIGAME_2_WITH_CAPTAIN = 10,
+    STAR_MISSION_SHOW_MINIGAME_3_WITH_CAPTAIN = 11,
+    STAR_MISSION_SHOW_MINIGAME_4_WITH_CAPTAIN = 12,
+    STAR_MISSION_SHOW_MINIGAME_0_RECRUITED = 13, // the same, with the character recruited
+    STAR_MISSION_SHOW_MINIGAME_1_RECRUITED = 14,
+    STAR_MISSION_SHOW_MINIGAME_2_RECRUITED = 15,
+    STAR_MISSION_SHOW_MINIGAME_3_RECRUITED = 16,
+    STAR_MISSION_SHOW_MINIGAME_4_RECRUITED = 17,
+    STAR_MISSION_SHOW_SECRET_MAP = 18,
+    STAR_MISSION_SHOW_CAPTAIN = 19,
+    STAR_MISSION_SHOW_COINS_WITH_CAPTAIN = 20, // enough coins, with a given captain
+    STAR_MISSION_SHOW_IN_LINEUP = 21, // a given character in the lineup
+    STAR_MISSION_SHOW_RECRUITED = 22, // a given character recruited
+    STAR_MISSION_SHOW_ANY_CAPTAIN_BEATEN = 24, // any captain beaten, with a given captain
+    STAR_MISSION_SHOW_CAPTAIN_BEATEN = 25, // a given captain beaten, with a given captain
+    STAR_MISSION_SHOW_IN_LINEUP_VS_CAPTAIN = 26, // a given character in the lineup against a given captain
+} StarMissionShowMode;
+
 // How a star mission is listed on the pause / mission menu.
 typedef struct _StarMissionDisplayRule {
     /*0x0*/ s16 textID;   // description text; 455 for an unused slot
-    /*0x2*/ s16 mode;     // 0 = always shown, 1 = shown once enough stars are earned, -1 = unused slot
+    /*0x2*/ E(s16, StarMissionShowMode) mode;
     /*0x4*/ s16 minStars;
     /*0x6*/ s16 minScoutRow;
     /*0x8*/ s16 _8;

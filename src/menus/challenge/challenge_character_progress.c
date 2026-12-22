@@ -3,18 +3,7 @@
 #include "main/challenge/challenge_progress.h"
 #include "main/effects/dust.h"
 #include "menus/challenge/challenge_work.h"
-
-typedef struct ChallengeMapCaptain {
-    u8 _0[3];
-    /*0x03*/ E(u8, CHALLENGE_CAPTAIN) captain;
-    u8 _4[6];
-} ChallengeMapCaptain;
-
-typedef enum MissionVisibilityMode {
-    MISSION_VISIBILITY_ALWAYS = 0,
-    MISSION_VISIBILITY_STARS = 1,
-    MISSION_VISIBILITY_CAPTAIN = 19,
-} MissionVisibilityMode;
+#include "menus/challenge/challenge_tables.h"
 
 extern ChallengeState *challengeState;
 extern u8 *superstarFlagsPtr;
@@ -108,17 +97,17 @@ void challenge_initShownMissions(void) {
             s32 minScoutRow = rule->minScoutRow;
             starMissionTrackingPair *pair = &c->inGameMissionTracker[k];
 
-            if (mode == MISSION_VISIBILITY_ALWAYS) {
+            if (mode == STAR_MISSION_SHOW_ALWAYS) {
                 pair->shownOnPauseMenu = TRUE;
             }
-            if (mode == MISSION_VISIBILITY_STARS) {
+            if (mode == STAR_MISSION_SHOW_STAR_COUNT) {
                 if (countStarMissionsCompleted(i) >= minStars && challengeState->difficulty >= minScoutRow) {
                     pair->shownOnPauseMenu = TRUE;
                 } else {
                     pair->shownOnPauseMenu = FALSE;
                 }
             }
-            if (mode == MISSION_VISIBILITY_CAPTAIN) {
+            if (mode == STAR_MISSION_SHOW_CAPTAIN) {
                 if (challengeState->captain == minStars && challengeState->difficulty >= minScoutRow) {
                     pair->shownOnPauseMenu = TRUE;
                 }
@@ -266,10 +255,10 @@ void challenge_finishEvent(void) {
 }
 
 // .text:0x00045938 size:0x40 mapped:0x806849CC
-BOOL challenge_isMapCaptainUnrecruited(s32 charIdx) {
+BOOL challenge_isMapCaptainUnrecruited(s32 node) {
     ChallengeState *state = challengeState;
-    ChallengeMapCaptain *map = (ChallengeMapCaptain *)&state->_40EE[2];
-    u8 captain = map[charIdx].captain;
+    ChallengeMapNode *map = (ChallengeMapNode *)state->_40EE;
+    u8 captain = map[node].captain;
     ChallengeTrackingStruct *c = &state->characters[challengeCaptainCharIDs[captain]];
     return (s8)c->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_NOT_RECRUITED;
 }

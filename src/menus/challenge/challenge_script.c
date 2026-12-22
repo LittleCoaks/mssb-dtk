@@ -832,7 +832,7 @@ s32 challengeScript_step(void) {
             break;
         case CS_OP_07:
             menuWork->_19783D = 1;
-            if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 4) {
+            if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == CHALLENGE_SCENE_BOWSERJR) {
                 fn_2_72054(0, 0xC);
                 challengeState->_16C0 = *(s16 *)&challengeState->_1607[0x16BE - 0x1607];
             } else {

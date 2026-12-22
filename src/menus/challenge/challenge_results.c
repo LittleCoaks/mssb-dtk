@@ -246,6 +246,7 @@ void challenge_activateShopItems(void) {
     }
 }
 
+// Without this the compiler inlines it into challenge_prepareToyField.
 #pragma dont_inline on
 // .text:0x0004C3EC size:0x2BC mapped:0x8068B480
 void challenge_buildRecruitMask(void) {
@@ -298,13 +299,13 @@ void challenge_markCleared(void) {
 
     ((u8 *)challengeState)[0x4424] = TRUE;
     ((u8 *)challengeState)[0x4425] = TRUE;
-    ((u8 *)challengeState)[0x441B] = FALSE;
+    challengeState->_441B = FALSE;
 
-    captain = ((u8 *)challengeState)[0x441C];
-    difficulty = ((u8 *)challengeState)[0x4415];
+    captain = challengeState->captain;
+    difficulty = challengeState->difficulty;
     CAPTAIN_CLEARED(captain, difficulty) = TRUE;
 
-    ((u8 *)challengeState)[0x1606] = TRUE;
+    challengeState->_1606 = TRUE;
 }
 
 // .text:0x0004C314 size:0x58 mapped:0x8068B3A8

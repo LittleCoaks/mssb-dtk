@@ -107,10 +107,6 @@ typedef struct MovieWork {
 
 MovieWork movieWork;
 
-// Work area behind menuWork (the 0x190000 window).
-#define ITEM_STATE(item) (*(u8 *)((u8 *)(item) + 0x28))
-#define ITEM_S16(item, off) (*(s16 *)((u8 *)(item) + (off)))
-
 #define CURRENT_MOVIE_CUE \
     (challengeMovieCues[challengeState->captain == CHALLENGE_CAPTAIN_BOWSER][menuWork->movieCueIndex])
 
@@ -170,12 +166,12 @@ void fn_2_37D70(void) {
 
 // .text:0x000379D0 size:0x3A0 mapped:0x80676A64
 void challenge_openingTask(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
+    ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
-    switch ((s8)ITEM_STATE(item)) {
+    switch (item->phase) {
     case 0:
         if (loadChallengeTextures() == TRUE) {
-            ITEM_STATE(item) = 1;
+            item->phase = 1;
         }
         break;
     case 1: {
@@ -189,29 +185,29 @@ void challenge_openingTask(void) {
         fn_2_245C8();
         menuWork->eventTimer = 0x168;
         movieWork.skipped = FALSE;
-        ITEM_STATE(item) = 2;
+        item->phase = 2;
         break;
     }
     case 2:
-        ITEM_STATE(item) = 3;
+        item->phase = 3;
         break;
     case 3:
         if (lbl_8037169C[0x12] != 0) {
-            DrawingSceneStruct *node = insertSceneTask(challenge_playMovie2Task, 2);
-            ITEM_STATE(node) = 0;
-            ITEM_S16(item, 0x10) = 0;
-            ITEM_STATE(item) = 4;
+            ChallengeTask *node = (ChallengeTask *)insertSceneTask(challenge_playMovie2Task, 2);
+            node->phase = 0;
+            item->childResult = 0;
+            item->phase = 4;
         }
         break;
     case 4:
-        if (ITEM_S16(item, 0x10) != 0) {
+        if (item->childResult != 0) {
             if (movieWork.skipped) {
                 changeScene(SCENE_TRANSITION_FADE_OUT, 6);
                 HIDE_GROUP(OPENING_GROUP_TEXT_0) = TRUE;
                 HIDE_GROUP(OPENING_GROUP_TEXT_1) = TRUE;
                 HIDE_GROUP(OPENING_GROUP_ANIM) = TRUE;
                 HIDE_GROUP(3) = TRUE;
-                ITEM_STATE(item) = 7;
+                item->phase = 7;
             } else {
                 playStream(0xB);
                 if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
@@ -220,25 +216,25 @@ void challenge_openingTask(void) {
                     challengeScript_load(FALSE);
                 }
                 {
-                    DrawingSceneStruct *node = insertSceneTask(challengeScript_runTask, 2);
-                    ITEM_STATE(node) = 0;
+                    ChallengeTask *node = (ChallengeTask *)insertSceneTask(challengeScript_runTask, 2);
+                    node->phase = 0;
                 }
-                ITEM_S16(item, 0x10) = 0;
-                ITEM_STATE(item) = 5;
+                item->childResult = 0;
+                item->phase = 5;
             }
         }
         break;
     case 5: {
         BOOL result = fn_80068514(0x78, 0x7F);
 
-        if (ITEM_S16(item, 0x10) == 1) {
+        if (item->childResult == 1) {
             menuWork->skipEvent = FALSE;
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             HIDE_GROUP(OPENING_GROUP_TEXT_0) = TRUE;
             HIDE_GROUP(OPENING_GROUP_TEXT_1) = TRUE;
             HIDE_GROUP(OPENING_GROUP_ANIM) = TRUE;
             HIDE_GROUP(3) = TRUE;
-            ITEM_STATE(item) = 6;
+            item->phase = 6;
         }
         {
             if (moviePressedButtons() & PAD_BUTTON_START) {
@@ -251,7 +247,7 @@ void challenge_openingTask(void) {
     }
     case 6:
         if ((u8)fn_8006862C(0x78, 0) == 0) {
-            ITEM_STATE(item) = 7;
+            item->phase = 7;
         }
         break;
     case 7:
@@ -262,14 +258,14 @@ void challenge_openingTask(void) {
             GXSetCopyClear(clear, 0x00FFFFFF);
             largeMenuTable->closeRequested = TRUE;
             smallMenuTable->closeRequested = 1;
-            ITEM_STATE(item) = 8;
+            item->phase = 8;
         }
         break;
     case 8:
         freeChallengeTextures();
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        ITEM_STATE(item) = 0;
+        item->phase = 0;
         break;
     }
 }
@@ -277,9 +273,9 @@ void challenge_openingTask(void) {
 // .text:0x00037630 size:0x3A0 mapped:0x806766C4
 void challenge_playMovie2Task(void) {
     MovieWork *work = &movieWork;
-    DrawingSceneStruct *item = currentDrawingItem;
+    ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
-    switch ((s8)ITEM_STATE(item)) {
+    switch (item->phase) {
     case 0:
         menuWork->movieFrame = 0;
         menuWork->movieTicks = 0;
@@ -291,12 +287,12 @@ void challenge_playMovie2Task(void) {
         work->bufSize = 0x400000;
         work->buf = _OSAllocFromHeap(0x20, 0x400000);
         fn_800ADC40(work->buf, work->bufSize);
-        ITEM_STATE(item)++;
+        item->phase++;
         break;
     case 1:
         if (fn_800ADB04(&movie2FileDescriptor, work->decoder, 1, 0)) {
             setActiveDecoder(work->decoder);
-            ITEM_STATE(item)++;
+            item->phase++;
         }
         break;
     case 2:
@@ -305,14 +301,14 @@ void challenge_playMovie2Task(void) {
             work->unkC = _OSAllocFromHeap(0x20, size);
             fn_800AD500(work->decoder, work->unkC);
             fn_800AD95C(work->decoder, 1);
-            ITEM_STATE(item)++;
+            item->phase++;
         }
         break;
     case 3: {
         if (moviePressedButtons() & PAD_BUTTON_START) {
             work->skipped = TRUE;
             fn_800AD830(work->decoder);
-            ITEM_STATE(item)++;
+            item->phase++;
         } else {
             menuWork->movieTicks += 1;
             fn_800AD070();
@@ -331,7 +327,7 @@ void challenge_playMovie2Task(void) {
                 }
             }
             if (fn_800AD780(work->decoder)) {
-                ITEM_STATE(item)++;
+                item->phase++;
             }
         }
         break;
@@ -341,14 +337,14 @@ void challenge_playMovie2Task(void) {
             setActiveDecoder(0);
             fn_800AD9F4(work->decoder);
             fn_800ADBFC();
-            ITEM_STATE(item)++;
+            item->phase++;
         }
         break;
     case 5:
         restoreMenuHeapMarks();
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        ITEM_STATE(item) = 0;
+        item->phase = 0;
         break;
     }
 }
@@ -356,9 +352,9 @@ void challenge_playMovie2Task(void) {
 // .text:0x00037460 size:0x1D0 mapped:0x806764F4
 void challenge_playMovie3Task(void) {
     MovieWork *work = &movieWork;
-    DrawingSceneStruct *item = currentDrawingItem;
+    ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
-    switch ((s8)ITEM_STATE(item)) {
+    switch (item->phase) {
     case 0:
         saveMenuHeapMarks();
         work->decoder = _OSAllocFromHeap(0x20, 0x1C0);
@@ -366,12 +362,12 @@ void challenge_playMovie3Task(void) {
         work->bufSize = 0x400000;
         work->buf = _OSAllocFromHeap(0x20, 0x400000);
         fn_800ADC40(work->buf, work->bufSize);
-        ITEM_STATE(item)++;
+        item->phase++;
         break;
     case 1:
         if (fn_800ADB04(&movie3FileDescriptor, work->decoder, 1, 0)) {
             setActiveDecoder(work->decoder);
-            ITEM_STATE(item)++;
+            item->phase++;
         }
         break;
     case 2:
@@ -380,13 +376,13 @@ void challenge_playMovie3Task(void) {
             work->unkC = _OSAllocFromHeap(0x20, size);
             fn_800AD500(work->decoder, work->unkC);
             fn_800AD95C(work->decoder, 1);
-            ITEM_STATE(item)++;
+            item->phase++;
         }
         break;
     case 3:
         fn_800AD070();
         if (fn_800AD780(work->decoder)) {
-            ITEM_STATE(item)++;
+            item->phase++;
         }
         break;
     case 4:
@@ -394,14 +390,14 @@ void challenge_playMovie3Task(void) {
             setActiveDecoder(0);
             fn_800AD9F4(work->decoder);
             fn_800ADBFC();
-            ITEM_STATE(item)++;
+            item->phase++;
         }
         break;
     case 5:
         restoreMenuHeapMarks();
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        ITEM_STATE(item) = 0;
+        item->phase = 0;
         break;
     }
 }
