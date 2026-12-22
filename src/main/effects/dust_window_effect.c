@@ -2,6 +2,7 @@
 #include "Dolphin/mtx.h"
 #include "C3/control.h"
 #include "main/effects/dust.h"
+#include "main/model/character_model.h"
 #include "main/model/File_0x8001b728.h"
 
 // 0x8004BEB0-0x8004C094: one translation unit by its literal pool and .data (docs/splits.md,
@@ -38,7 +39,7 @@ __declspec(section ".data") struct {
     s32 _pad;
 } onFireOffsets = { 0 };
 
-void spawnOnFireEffect(u8* obj, f32 frame) {
+void spawnOnFireEffect(CharacterModel* obj, f32 frame) {
     Control ctrl;
     Mtx m;
     Vec offset;
@@ -50,17 +51,17 @@ void spawnOnFireEffect(u8* obj, f32 frame) {
     if (lbl_80366158._28 == 1) {
         return;
     }
-    character = ((s8*)obj)[0x252];
+    character = obj->charId;
     if (frame < (f32)onFireStartFrames[character] || frame > (f32)onFireEndFrames[character]) {
         return;
     }
     offset.x = (f32)onFireOffsets.offset[character].x / 100000.0f;
-    entry = &onFireOffsets.offset[((s8*)obj)[0x252]];
+    entry = &onFireOffsets.offset[obj->charId];
     offset.y = (f32)entry->y / 100000.0f;
     offset.z = (f32)entry->z / 100000.0f;
-    getAnimationCollisionOffset(((s8*)obj)[0x254], 4, &offset);
+    getAnimationCollisionOffset(obj->objIndex, 4, &offset);
     ctrl.type = 0;
-    CTRLSetRotation(&ctrl, *(f32*)(obj + 0x40), *(f32*)(obj + 0x44), *(f32*)(obj + 0x48));
+    CTRLSetRotation(&ctrl, obj->rotation.x, obj->rotation.y, obj->rotation.z);
     CTRLBuildMatrix(&ctrl, m);
     dir.x = 0.0f;
     dir.y = 0.0f;

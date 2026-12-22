@@ -1,6 +1,7 @@
 #include "mssbTypes.h"
 #include "main/system/scene_task_list.h"
 #include "C3/actor/actorAnim.h"
+#include "main/model/character_model.h"
 
 // .text 0x800521B0-0x80052634: one translation unit by its literal pool (docs/splits.md,
 // 2026-11-20): the actor fade-alpha updater (updateBooFade) and the drawing-item task that
@@ -25,7 +26,7 @@ typedef struct FadeEntry {
 } FadeEntry;
 
 /* Sets the actor's alpha (byte +0x277) from the animation entry's current frame. */
-static inline void updateActorFade(u8* obj, FadeEntry* entry) {
+static inline void updateActorFade(CharacterModel* obj, FadeEntry* entry) {
     f32 frame;
     s32 idx;
     s16* t;
@@ -38,9 +39,9 @@ static inline void updateActorFade(u8* obj, FadeEntry* entry) {
         frame = ACTGetAnimTime(entry->handle);
     }
 
-    switch (*(s16*)(obj + 0x62)) {
+    switch (obj->animId) {
     case 0x67:
-        if ((s32)obj[0x252] == 0xE) {
+        if ((s32)(u8)obj->charId == CHAR_ID_BOO) {
             idx = 0;
         } else {
             idx = 1;
@@ -56,7 +57,7 @@ static inline void updateActorFade(u8* obj, FadeEntry* entry) {
         idx = 4;
         break;
     default:
-        obj[0x277] = 0xFF;
+        obj->shadowAlpha = 0xFF;
         return;
     }
 
@@ -84,15 +85,15 @@ static inline void updateActorFade(u8* obj, FadeEntry* entry) {
     }
     alpha = 0xFF;
 done:
-    obj[0x277] = alpha;
+    obj->shadowAlpha = alpha;
 }
 
 void actorFadeTask(void) {
     DrawingSceneStruct* item = currentDrawingItem;
-    u8* obj = *(u8**)((u8*)item + 0x18);
+    CharacterModel* obj = *(CharacterModel**)((u8*)item + 0x18);
     FadeEntry* entry = *(FadeEntry**)((u8*)item + 0x14);
 
-    if (obj[0x25C] == 0 || (s8)obj[0x252] != (s8)((u8*)item)[0x1C]) {
+    if (obj->active == 0 || obj->charId != (s8)((u8*)item)[0x1C]) {
         removeCurrentDrawingItem();
         return;
     }
@@ -101,7 +102,7 @@ void actorFadeTask(void) {
 
 /* updateActorFade with a u16 row index: the game carries two copies of this
  * body, and updateBooFade's masks the index where the task's does not. */
-static inline void updateActorFadeU16(u8* obj, FadeEntry* entry) {
+static inline void updateActorFadeU16(CharacterModel* obj, FadeEntry* entry) {
     f32 frame;
     u16 idx;
     s16* t;
@@ -114,9 +115,9 @@ static inline void updateActorFadeU16(u8* obj, FadeEntry* entry) {
         frame = ACTGetAnimTime(entry->handle);
     }
 
-    switch (*(s16*)(obj + 0x62)) {
+    switch (obj->animId) {
     case 0x67:
-        if ((s32)obj[0x252] == 0xE) {
+        if ((s32)(u8)obj->charId == CHAR_ID_BOO) {
             idx = 0;
         } else {
             idx = 1;
@@ -132,7 +133,7 @@ static inline void updateActorFadeU16(u8* obj, FadeEntry* entry) {
         idx = 4;
         break;
     default:
-        obj[0x277] = 0xFF;
+        obj->shadowAlpha = 0xFF;
         return;
     }
 
@@ -160,9 +161,9 @@ static inline void updateActorFadeU16(u8* obj, FadeEntry* entry) {
     }
     alpha = 0xFF;
 done:
-    obj[0x277] = alpha;
+    obj->shadowAlpha = alpha;
 }
 
-void updateBooFade(u8* obj, FadeEntry* entry) {
+void updateBooFade(CharacterModel* obj, FadeEntry* entry) {
     updateActorFadeU16(obj, entry);
 }

@@ -108,13 +108,6 @@ struct HandPart;
 extern Mtx yScale15Over14Mtx;
 extern Mtx yScale14Over15Mtx;
 
-typedef struct HandPart {
-    /* 0x00 */ void** loaded; // relocated part table: four offsets at [0..3]
-    /* 0x04 */ MorphEffect effect;
-    /* 0x60 */ u8 slot;
-    /* 0x61 */ s8 objIndex;
-    /* 0x62 */ u8 _62[2];
-} HandPart;
 
 #define HAND_POSE_COUNT 13
 /* The hand pose file loaded for each object; objIndex is -1 for a free entry
@@ -154,17 +147,6 @@ s32 practiceLoadIndex;
 
 #include "main/model/character_model.h"
 
-typedef struct HandItemSet {
-    /* 0x00 */ HandPart blocks[2];
-    /* 0xC8 */ void* texPalette;
-    /* 0xCC */ u8 ready;
-    /* 0xCD */ u8 fieldingArm;
-    /* 0xCE */ u8 battingStance;
-    /* 0xCF */ E(s8, CHAR_ID) charId;
-    /* 0xD0 */ s8 objIndex;     // object using this set, -1 when free
-    /* 0xD1 */ s8 lastObjIndex; // the user before that
-    /* 0xD2 */ u8 _D2[2];
-} HandItemSet;
 
 typedef struct ModelLoadTask {
     /* 0x00 */ u8 _00[0x14];
@@ -1165,7 +1147,7 @@ void updateSpecialCharacterParts(void) {
             break;
         case CHAR_ID_GOOMBA:
         case CHAR_ID_PARAGOOMBA:
-            updateGoombaBatAttach((CharacterStateActor*)obj);
+            updateGoombaBatAttach(obj);
             break;
         case CHAR_ID_PETEY:
             entry->actor->unk99 = 1;

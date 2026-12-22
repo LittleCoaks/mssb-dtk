@@ -3,17 +3,8 @@
 
 #define BONE_NONE 0xFFFF
 
-// One animation object of hugeAnimStruct (this file's view of it).
-typedef struct AnimObject {
-    /* 0x000 */ u8 _000[0x162];
-    /* 0x162 */ u16 boneSlots[0x78]; // by bone id; BONE_NONE if the actor has no such bone
-    /* 0x252 */ s8 _252;
-    /* 0x253 */ u8 _253;
-    /* 0x254 */ s8 objectIndex; // own index in hugeAnimStruct.objects
-    /* 0x255 */ u8 _255[0x27C - 0x255];
-} AnimObject; // size: 0x27C
-
-#define HUGE_ANIM_OBJECT_T AnimObject
+#include "main/model/character_model.h"
+#define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
 #include "main/effects/dust.h"
 #include "main/effects/particle_effects.h"
@@ -62,7 +53,7 @@ extern void spawnFlareBurst(Vec* pos, RadialParticleParams* params);
 extern void spawnFadingFlare(Vec* pos);
 extern void spawnFlareBurstAtBone(u16 boneID, s32 objectIndex, s32 objectIndex2, RadialParticleParams* params);
 extern void runAnimEffectOfType(s32 type, void* obj, s32 a, s32 b);
-extern void runAnimEventLoopHook(AnimObject* obj, s32 a, s32 b, f32 frame);
+extern void runAnimEventLoopHook(CharacterModel* obj, s32 a, s32 b, f32 frame);
 extern void CTRLBuildMatrix_Flip(Control* control, Mtx m, u32 r5);
 
 void spawnImpactFlare(Vec* pos) {
@@ -78,30 +69,30 @@ void spawnPitchingMachineFlash(Vec* pos) {
     }
 }
 
-static inline int boneSlot(AnimObject* obj, int listIndex) {
-    if (hugeAnimStruct.objectPtrs[obj->objectIndex] != NULL) {
-        return hugeAnimStruct.objectPtrs[obj->objectIndex]->boneSlots[flareBurstBones[listIndex]];
+static inline int boneSlot(CharacterModel* obj, int listIndex) {
+    if (hugeAnimStruct.objectPtrs[obj->objIndex] != NULL) {
+        return hugeAnimStruct.objectPtrs[obj->objIndex]->partBones[flareBurstBones[listIndex]];
     }
     return BONE_NONE;
 }
 
 // Finds the first bone of flareBurstBones that the actor has; stops on the terminator if there is none.
-static inline void findBurstBone(AnimObject* obj, int* listIndex) {
+static inline void findBurstBone(CharacterModel* obj, int* listIndex) {
     *listIndex = 0;
     while (flareBurstBones[*listIndex] != BONE_NONE && boneSlot(obj, *listIndex) == BONE_NONE) {
         (*listIndex)++;
     }
 }
 
-static inline void spawnBurstAtBone(AnimObject* obj, int listIndex) {
+static inline void spawnBurstAtBone(CharacterModel* obj, int listIndex) {
     if (flareBurstBones[listIndex] != BONE_NONE) {
         flareBurstParams.texture = effectTexture;
-        spawnFlareBurstAtBone(flareBurstBones[listIndex], obj->objectIndex, -1, &flareBurstParams);
+        spawnFlareBurstAtBone(flareBurstBones[listIndex], obj->objIndex, -1, &flareBurstParams);
     }
 }
 
 // Inline copy of spawnActorFlareBurst for knockoutEffect.
-static inline void spawnBoneBurst(AnimObject* obj) {
+static inline void spawnBoneBurst(CharacterModel* obj) {
     if (lbl_80366158._28 != 1) {
         int listIndex;
 
@@ -110,7 +101,7 @@ static inline void spawnBoneBurst(AnimObject* obj) {
     }
 }
 
-void knockoutEffect(AnimObject* obj, s32 a, s32 b, f32 frame) {
+void knockoutEffect(CharacterModel* obj, s32 a, s32 b, f32 frame) {
     if (lbl_80366158._28 != 1) {
         if (frame == 0.5f) {
             spawnBoneBurst(obj);
@@ -119,7 +110,7 @@ void knockoutEffect(AnimObject* obj, s32 a, s32 b, f32 frame) {
     }
 }
 
-void spawnActorFlareBurst(AnimObject* obj) {
+void spawnActorFlareBurst(CharacterModel* obj) {
     if (lbl_80366158._28 != 1) {
         int listIndex;
 
@@ -128,13 +119,13 @@ void spawnActorFlareBurst(AnimObject* obj) {
     }
 }
 
-void runCharacterAnimEffect(AnimObject* obj, s32 a, s32 b) {
+void runCharacterAnimEffect(CharacterModel* obj, s32 a, s32 b) {
     s32 row = a - 0x28;
 
     if (lbl_80366158._28 != 1) {
         s8* base = characterAnimEffectTypes[row];
 
-        runAnimEffectOfType(base[obj->_252], obj, a, b);
+        runAnimEffectOfType(base[obj->charId], obj, a, b);
     }
 }
 

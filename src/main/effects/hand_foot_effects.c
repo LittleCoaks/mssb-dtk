@@ -5,6 +5,8 @@
 #include "main/effects/File_0x8004ad54.h"
 #include "game/ball/collision_primitives.h"
 #include "Dolphin/mtx.h"
+#include "main/model/character_model.h"
+#define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
 #include "main/model/File_0x8001b80c.h"
 #include "static/UnknownHomes_Static.h"
@@ -21,10 +23,10 @@ void hitByPitchEffect();
 void spawnFootstepDust();
 void knockoutEffect();
 void runCharacterAnimEffect();
-void spawnMontyMoleDust(fn_80024C6C_s* obj, int arg1, int arg2, f32 frame);
+void spawnMontyMoleDust(CharacterModel* obj, int arg1, int arg2, f32 frame);
 void runAnimEventOneShotHook();
 void runAnimEventLoopHook();
-void batterHitByPitchEffect(fn_80024C6C_s* obj, int arg1, int arg2, f32 frame);
+void batterHitByPitchEffect(CharacterModel* obj, int arg1, int arg2, f32 frame);
 
 s16 baseSlideDustStartFrames[54] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -210,11 +212,11 @@ extern struct {
 } lbl_80366158;
 
 
-void pitcherIntroEffect(fn_80024C6C_s* obj, int arg1, int arg2, f32 frame) {
+void pitcherIntroEffect(CharacterModel* obj, int arg1, int arg2, f32 frame) {
     if (lbl_80366158._28 == 1) {
         return;
     }
-    if (obj->_252 == 0) {
+    if (obj->charId == CHAR_ID_MARIO) {
         if (frame >= (f32)marioHandFireStartFrame && frame <= (f32)lbl_803CB850[0]) {
             setHandOnFireAsPitcher = TRUE;
             if (frame == 0.5) {
@@ -223,7 +225,7 @@ void pitcherIntroEffect(fn_80024C6C_s* obj, int arg1, int arg2, f32 frame) {
                 marioHandFireStarted = FALSE;
             }
         }
-    } else if (obj->_252 == 18) {
+    } else if (obj->charId == CHAR_ID_MONTY) {
         spawnMontyMoleDust(obj, arg1, arg2, frame);
     }
 }
@@ -251,14 +253,14 @@ s32 takePeteyHitByPitch(BOOL clear) {
     return old;
 }
 
-void batterHitByPitchEffect(fn_80024C6C_s* obj, int arg1, int arg2, f32 frame) {
-    s8 state = obj->_252;
+void batterHitByPitchEffect(CharacterModel* obj, int arg1, int arg2, f32 frame) {
+    s8 charId = obj->charId;
 
-    switch (state) {
-    case 0x30:
-    case 0x31:
-    case 0x32:
-    case 0x33:
+    switch (charId) {
+    case CHAR_ID_DRYBONES_GRAY:
+    case CHAR_ID_DRYBONES_GREEN:
+    case CHAR_ID_DRYBONES_RED:
+    case CHAR_ID_DRYBONES_BLUE:
         if (frame < 0.5f) {
             dryBonesHitByPitchPending = 1;
         }
@@ -274,75 +276,75 @@ int getStadiumSurface(STADIUM_ID stadiumID, int collisionType) {
     switch (stadiumID) {
     case STADIUM_ID_MARIO_STADIUM:
         if (baseType == BALL_COLLISION_TYPE_GRASS) {
-            ret = 1;
+            ret = SURFACE_MARIO_GRASS;
         } else {
-            ret = 0;
+            ret = SURFACE_MARIO_GROUND;
         }
         break;
     case STADIUM_ID_BOWSERS_CASTLE:
-        ret = 5;
+        ret = SURFACE_CASTLE;
         break;
     case STADIUM_ID_WARIO_PALACE:
         if (baseType == BALL_COLLISION_TYPE_GRASS) {
-            ret = 11;
+            ret = SURFACE_WARIO_GRASS;
         } else {
-            ret = 10;
+            ret = SURFACE_WARIO_GROUND;
         }
         break;
     case STADIUM_ID_YOHSI_PARK:
         if (baseType == BALL_COLLISION_TYPE_GRASS) {
-            ret = 7;
+            ret = SURFACE_YOSHI_GRASS;
         } else {
-            ret = 6;
+            ret = SURFACE_YOSHI_GROUND;
         }
         break;
     case STADIUM_ID_PEACH_GARDEN:
         if (baseType == BALL_COLLISION_TYPE_WATER) {
-            ret = 4;
+            ret = SURFACE_PEACH_WATER;
         } else if (baseType == BALL_COLLISION_TYPE_GRASS) {
-            ret = 3;
+            ret = SURFACE_PEACH_GRASS;
         } else {
-            ret = 2;
+            ret = SURFACE_PEACH_GROUND;
         }
         break;
     case STADIUM_ID_DK_JUNGLE:
         if (baseType == BALL_COLLISION_TYPE_WATER) {
-            ret = 9;
+            ret = SURFACE_DK_WATER;
         } else {
-            ret = 8;
+            ret = SURFACE_DK_GROUND;
         }
         break;
     case STADIUM_ID_TOY_FIELD:
-        ret = 12;
+        ret = SURFACE_TOY_FIELD;
         break;
     default:
-        ret = 0;
+        ret = SURFACE_MARIO_GROUND;
         break;
     }
     return ret;
 }
 
 static inline void footEffect(s32 index) {
-    u8* obj = (u8*)hugeAnimStruct.objects[index];
+    CharacterModel* obj = hugeAnimStruct.objectPtrs[index];
     Vec v;
     Mtx rot;
 
     knockbackDustParamsData.color =
-        ((u8)surfaceDustColors[getStadiumSurface(g_d_GameSettings.StadiumID, obj[0x275])][0] << 24) |
-        ((u8)surfaceDustColors[getStadiumSurface(g_d_GameSettings.StadiumID, obj[0x275])][1] << 16) |
-        ((u8)surfaceDustColors[getStadiumSurface(g_d_GameSettings.StadiumID, obj[0x275])][2] << 8);
+        ((u8)surfaceDustColors[getStadiumSurface(g_d_GameSettings.StadiumID, obj->surfaceType)][0] << 24) |
+        ((u8)surfaceDustColors[getStadiumSurface(g_d_GameSettings.StadiumID, obj->surfaceType)][1] << 16) |
+        ((u8)surfaceDustColors[getStadiumSurface(g_d_GameSettings.StadiumID, obj->surfaceType)][2] << 8);
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 1.0f;
-    PSMTXRotRad(rot, 'Y', *(f32*)(obj + 0x44));
+    PSMTXRotRad(rot, 'Y', obj->rotation.y);
     PSMTXMultVec(rot, &v, &v);
-    spawnParticleBurst((Vec*)(obj + 0x34), &v, knockbackDustParams, 5);
-    if ((s8)obj[0x252] != 0xE && (s8)obj[0x252] != 0x25) {
-        if (obj[0x276] & 2) {
+    spawnParticleBurst(&obj->pos, &v, knockbackDustParams, 5);
+    if (obj->charId != CHAR_ID_BOO && obj->charId != CHAR_ID_KINGBOO) {
+        if (obj->footFlags & 2) {
             getAnimRelatedCoordinates(index, 0x1E, (struct _VecXYZ*)&v);
             extendSkidMark(&v, index * 2);
         }
-        if (obj[0x276] & 4) {
+        if (obj->footFlags & 4) {
             getAnimRelatedCoordinates(index, 0x22, (struct _VecXYZ*)&v);
             extendSkidMark(&v, index * 2 + 1);
         }
@@ -350,48 +352,48 @@ static inline void footEffect(s32 index) {
 }
 
 void updateKnockbackDust(s32 index) {
-    u8* obj = (u8*)hugeAnimStruct.objects[index];
+    CharacterModel* obj = hugeAnimStruct.objectPtrs[index];
     Vec v;
     Mtx rot;
 
     knockbackDustParamsData.color =
-        ((u8)surfaceDustColors[getStadiumSurface(g_d_GameSettings.StadiumID, obj[0x275])][0] << 24) |
-        ((u8)surfaceDustColors[getStadiumSurface(g_d_GameSettings.StadiumID, obj[0x275])][1] << 16) |
-        ((u8)surfaceDustColors[getStadiumSurface(g_d_GameSettings.StadiumID, obj[0x275])][2] << 8);
+        ((u8)surfaceDustColors[getStadiumSurface(g_d_GameSettings.StadiumID, obj->surfaceType)][0] << 24) |
+        ((u8)surfaceDustColors[getStadiumSurface(g_d_GameSettings.StadiumID, obj->surfaceType)][1] << 16) |
+        ((u8)surfaceDustColors[getStadiumSurface(g_d_GameSettings.StadiumID, obj->surfaceType)][2] << 8);
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 1.0f;
-    PSMTXRotRad(rot, 'Y', *(f32*)(obj + 0x44));
+    PSMTXRotRad(rot, 'Y', obj->rotation.y);
     PSMTXMultVec(rot, &v, &v);
-    spawnParticleBurst((Vec*)(obj + 0x34), &v, knockbackDustParams, 5);
-    if ((s8)obj[0x252] == 0xE || (s8)obj[0x252] == 0x25) {
+    spawnParticleBurst(&obj->pos, &v, knockbackDustParams, 5);
+    if (obj->charId == CHAR_ID_BOO || obj->charId == CHAR_ID_KINGBOO) {
         return;
     }
-    if (obj[0x276] & 2) {
+    if (obj->footFlags & 2) {
         getAnimRelatedCoordinates(index, 0x1E, (struct _VecXYZ*)&v);
         extendSkidMark(&v, index * 2);
     }
-    if (obj[0x276] & 4) {
+    if (obj->footFlags & 4) {
         getAnimRelatedCoordinates(index, 0x22, (struct _VecXYZ*)&v);
         extendSkidMark(&v, index * 2 + 1);
     }
 }
 
 void startKnockbackDust(s32 index) {
-    u8* obj = (u8*)hugeAnimStruct.objects[index];
+    CharacterModel* obj = hugeAnimStruct.objectPtrs[index];
     Vec v;
 
     knockbackDustParams->texture = effectTexture;
     skidMarkParams.texture = effectTexture;
-    if ((s8)obj[0x252] == 0xE || (s8)obj[0x252] == 0x25) {
+    if (obj->charId == CHAR_ID_BOO || obj->charId == CHAR_ID_KINGBOO) {
         return;
     }
     footEffect(index);
-    if (obj[0x276] & 2) {
+    if (obj->footFlags & 2) {
         getAnimRelatedCoordinates(index, 0x1E, (struct _VecXYZ*)&v);
         spawnSkidMark(&v, index * 2, &skidMarkParams);
     }
-    if (obj[0x276] & 4) {
+    if (obj->footFlags & 4) {
         getAnimRelatedCoordinates(index, 0x22, (struct _VecXYZ*)&v);
         spawnSkidMark(&v, index * 2 + 1, &skidMarkParams);
     }
@@ -410,7 +412,7 @@ void runAnimEffectOfType(s32 type, s32 a, s32 b, s32 c) {
 void runAnimEffect(s32 a, s32 index, s32 c) {
     s32 type;
 
-    if (animEffectsEnabled != 0 && index >= 0 && index < 0x75) {
+    if (animEffectsEnabled != 0 && index >= 0 && index < (s32)ARRAY_COUNT(animEffectTypes)) {
         type = (s8)animEffectTypes[index];
         if (type != 0xB) {
             animEffectHandlers[type](a, index, c);

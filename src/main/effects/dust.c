@@ -1,4 +1,5 @@
 #include "main/effects/dust.h"
+#include "main/model/character_model.h"
 #include "Dolphin/stl.h"
 #include "main/model/File_0x8001b728.h"
 #include "main/system/sub.h"
@@ -42,7 +43,7 @@ __declspec(section ".sdata") u8 dustColors[4][3] = { { 0xFF, 0xFF, 0xFF }, { 0xF
 
 extern u8 surfaceDustColors[][3];
 extern s16 hitByPitchFallFrames[];
-extern void spawnActorFlareBurst(u8* obj);
+extern void spawnActorFlareBurst(CharacterModel* obj);
 
 #define COLOR_FROM_TABLE(idx) \
     (((u8)surfaceDustColors[idx][0] << 24) | ((u8)surfaceDustColors[idx][1] << 16) | ((u8)surfaceDustColors[idx][2] << 8))
@@ -59,8 +60,7 @@ void spawnColoredDust(Vec* pos, u8 colorIndex) {
     }
 }
 
-void spawnMontyMoleDust(fn_80024C6C_s* obj, int arg1, int arg2, f32 frame) {
-    u8* o = (u8*)obj;
+void spawnMontyMoleDust(CharacterModel* obj, int arg1, int arg2, f32 frame) {
     Vec v;
     f32 periodF;
     f32 f;
@@ -68,10 +68,10 @@ void spawnMontyMoleDust(fn_80024C6C_s* obj, int arg1, int arg2, f32 frame) {
     f32 phaseF;
     s32 i;
 
-    if (obj->_252 == 0x12) {
+    if (obj->charId == CHAR_ID_MONTY) {
         if (arg1 == 0x48) {
             if (frame < (f32)montyDustLimit[2] / 100000.0f) {
-                o[0x25D] = 2;
+                obj->drawMode = 2;
             }
             endF = (f32)montyDustEnd[2] / 100000.0f;
             phaseF = (f32)montyDustStart[2] / 100000.0f;
@@ -86,7 +86,7 @@ void spawnMontyMoleDust(fn_80024C6C_s* obj, int arg1, int arg2, f32 frame) {
                         v.x = 0.0f;
                         v.y = 0.0f;
                         v.z = 0.0f;
-                        getAnimationCollisionOffset(obj->_254, 4, &v);
+                        getAnimationCollisionOffset(obj->objIndex, 4, &v);
                         v.y = 0.0f;
                         montyDustParams[2].texture = effectTexture;
                         montyDustParams[2].color = COLOR_FROM_TABLE(arg2);
@@ -96,7 +96,7 @@ void spawnMontyMoleDust(fn_80024C6C_s* obj, int arg1, int arg2, f32 frame) {
             }
         } else {
             if (frame >= (f32)montyDustLimit[0] / 100000.0f && frame < (f32)montyDustLimit[1] / 100000.0f) {
-                o[0x25D] = 2;
+                obj->drawMode = 2;
             }
             for (i = 0; i < 2; i++) {
                 phaseF = (f32)montyDustStart[i] / 100000.0f;
@@ -114,7 +114,7 @@ void spawnMontyMoleDust(fn_80024C6C_s* obj, int arg1, int arg2, f32 frame) {
                         v.x = 0.0f;
                         v.y = 0.0f;
                         v.z = 0.0f;
-                        getAnimationCollisionOffset(obj->_254, 4, &v);
+                        getAnimationCollisionOffset(obj->objIndex, 4, &v);
                         v.y = 0.0f;
                         montyDustParams[i].texture = effectTexture;
                         montyDustParams[i].color = COLOR_FROM_TABLE(arg2);
@@ -126,17 +126,16 @@ void spawnMontyMoleDust(fn_80024C6C_s* obj, int arg1, int arg2, f32 frame) {
     }
 }
 
-void hitByPitchEffect(fn_80024C6C_s* obj, int arg1, int colorIndex, f32 frame) {
-    u8* o = (u8*)obj;
+void hitByPitchEffect(CharacterModel* obj, int arg1, int colorIndex, f32 frame) {
     Vec v;
 
     if (0.0f == frame) {
-        spawnActorFlareBurst((u8*)obj);
-    } else if (frame == (f32)hitByPitchFallFrames[(s8)o[0x252]]) {
+        spawnActorFlareBurst(obj);
+    } else if (frame == (f32)hitByPitchFallFrames[obj->charId]) {
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = 0.0f;
-        getAnimationCollisionOffset(obj->_254, 4, &v);
+        getAnimationCollisionOffset(obj->objIndex, 4, &v);
         v.y = 0.0f;
         defaultDustParams->texture = effectTexture;
         defaultDustParams->color = COLOR_FROM_TABLE(colorIndex);

@@ -3,10 +3,31 @@
 
 #include "mssbTypes.h"
 #include "C3/actor.h"
+#include "main/model/actor_util.h"
 
 struct ANIMBank;
-struct HandPart;
-struct HandItemSet;
+
+/* A file loaded for one hand: a hand item model or a hand pose. */
+typedef struct HandPart {
+    /* 0x00 */ void** loaded; // relocated part table: four offsets at [0..3]
+    /* 0x04 */ MorphEffect effect;
+    /* 0x60 */ u8 slot;
+    /* 0x61 */ s8 objIndex;
+    /* 0x62 */ u8 _62[2];
+} HandPart;
+
+/* The items a character holds; a character has a separate set for each arm and stance. */
+typedef struct HandItemSet {
+    /* 0x00 */ HandPart blocks[2];
+    /* 0xC8 */ void* texPalette;
+    /* 0xCC */ u8 ready;
+    /* 0xCD */ u8 fieldingArm;
+    /* 0xCE */ u8 battingStance;
+    /* 0xCF */ E(s8, CHAR_ID) charId;
+    /* 0xD0 */ s8 objIndex;     // object using this set, -1 when free
+    /* 0xD1 */ s8 lastObjIndex; // the user before that
+    /* 0xD2 */ u8 _D2[2];
+} HandItemSet;
 
 #define ANIM_BANK_KIND_COUNT 6
 
@@ -41,8 +62,8 @@ typedef struct CharacterModel {
         };
     };
     /* 0x028 */ u8 _028[4];
-    /* 0x02C */ struct HandPart* handPose; // hand pose morphs
-    /* 0x030 */ struct HandItemSet* handItems; // both hands
+    /* 0x02C */ HandPart* handPose; // hand pose morphs
+    /* 0x030 */ HandItemSet* handItems; // both hands
     /* 0x034 */ Vec pos;
     /* 0x040 */ Vec rotation; // radians
     /* 0x04C */ f32 speed;    // animation time per frame

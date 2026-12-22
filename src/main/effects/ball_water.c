@@ -8,18 +8,8 @@
 #include "main/graphics/File_0x800527c4.h"
 #include "game/minigame/minigame_framework.h"
 
-/* Fields of the animation object used here. */
-typedef struct {
-    /*0x000*/ u8 _000[0x34];
-    /*0x034*/ Vec pos;
-    /*0x040*/ u8 _040[0x252 - 0x40];
-    /*0x252*/ E(s8, CHAR_ID) charId;
-    /*0x253*/ u8 _253[0x276 - 0x253];
-    /*0x276*/ u8 footFlags; // FOOT_x_DOWN
-    /*0x277*/ u8 _277[0x27C - 0x277];
-} FielderAnimObject; // size: 0x27C
-
-#define HUGE_ANIM_OBJECT_T FielderAnimObject
+#include "main/model/character_model.h"
+#define HUGE_ANIM_OBJECT_T CharacterModel
 #include "HugeAnimStruct.h"
 
 // 0x800638CC-0x80064754: one translation unit. resetAllFielderSplashes and
@@ -146,7 +136,7 @@ u8 updateFielderSplash(s8 index, Vec* currentPos, Vec* prevFramePos) {
     int fielderIndex = index;
     FielderSplash* splash = &fielderSplashes.fielders[fielderIndex];
     u8 ret = SPLASH_NONE;
-    FielderAnimObject* obj = hugeAnimStruct.objectPtrs[fielderIndex];
+    CharacterModel* obj = hugeAnimStruct.objectPtrs[fielderIndex];
     f32 sizeScale;
     f32 heightScale;
     f32 threshold;

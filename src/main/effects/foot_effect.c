@@ -2,6 +2,8 @@
 #include "Dolphin/vec.h"
 #include "stl/math.h"
 #include "main/effects/dust.h"
+#include "main/effects/File_0x8004ad54.h"
+#include "main/model/character_model.h"
 #include "main/effects/particle_effects.h"
 #include "main/frontend/mb_subfunc.h"
 #include "main/model/File_0x8001b80c.h"
@@ -22,7 +24,7 @@ RotatingParticleParams diveGrassParams = { NULL, 29, 15, { 20, 30 }, { 13000, 15
 RotatingParticleParams turnaroundGrassParams = { NULL, 29, 15, { 20, 30 }, { 13000, 15000 }, { -3000000, 3000000 }, { 50000, 60000 }, 0, 0xFFFFFFFF, 5, 10, 0, { 0, 3000000 }, { 0, 4500000 }, 1 };
 
 /* Effect colours (RGB) by stadium surface (getStadiumSurface). */
-u8 surfaceDustColors[13][3] = {
+u8 surfaceDustColors[SURFACE_COUNT][3] = {
     { 255, 182, 100 }, { 255, 204, 147 }, { 220, 170, 136 }, { 255, 204, 147 }, { 220, 170, 136 },
     { 128, 128, 128 }, { 255, 204, 147 }, { 255, 204, 147 }, { 152, 134, 109 }, { 152, 134, 109 },
     { 255, 226, 172 }, { 255, 232, 151 }, { 200, 210, 220 },
@@ -83,7 +85,7 @@ extern struct {
 extern void spawnRotatingParticles(Vec* pos, Vec* dir, RotatingParticleParams* params);
 extern void spawnParticleBurst(Vec* pos, Vec* dir, ParticleBurstParams* params, s32 groupType);
 
-void spawnSlideDust(u8* obj, int kind, int colorIndex, f32 frame) {
+void spawnSlideDust(CharacterModel* obj, int kind, int surface, f32 frame) {
     Vec pos;
     Vec dir;
     f32 lo;
@@ -101,45 +103,45 @@ void spawnSlideDust(u8* obj, int kind, int colorIndex, f32 frame) {
     switch (kind) {
     case 0x32:
         idx = 0;
-        hi = (f32)baseSlideDustEndFrames[(s8)obj[0x252]] - frame;
-        lo = frame - (f32)baseSlideDustStartFrames[(s8)obj[0x252]];
+        hi = (f32)baseSlideDustEndFrames[obj->charId] - frame;
+        lo = frame - (f32)baseSlideDustStartFrames[obj->charId];
         break;
     case 0x33:
         idx = 1;
-        hi = (f32)bodyCheckSlideDustEndFrames[(s8)obj[0x252]] - frame;
-        lo = frame - (f32)bodyCheckSlideDustStartFrames[(s8)obj[0x252]];
+        hi = (f32)bodyCheckSlideDustEndFrames[obj->charId] - frame;
+        lo = frame - (f32)bodyCheckSlideDustStartFrames[obj->charId];
         break;
     case 0x34:
         idx = 2;
-        hi = (f32)homeSlideDustEndFrames[(s8)obj[0x252]] - frame;
-        lo = frame - (f32)homeSlideDustStartFrames[(s8)obj[0x252]];
+        hi = (f32)homeSlideDustEndFrames[obj->charId] - frame;
+        lo = frame - (f32)homeSlideDustStartFrames[obj->charId];
         break;
     case 0x1A:
         idx = 4;
-        hi = (f32)diveThrowDustEndFrames[(s8)obj[0x252]] - frame;
-        lo = frame - (f32)diveThrowDustStartFrames[(s8)obj[0x252]];
+        hi = (f32)diveThrowDustEndFrames[obj->charId] - frame;
+        lo = frame - (f32)diveThrowDustStartFrames[obj->charId];
         break;
     case 0x1B:
         idx = 5;
-        hi = (f32)divingCatchDustEndFrames[(s8)obj[0x252]] - frame;
-        lo = frame - (f32)divingCatchDustStartFrames[(s8)obj[0x252]];
+        hi = (f32)divingCatchDustEndFrames[obj->charId] - frame;
+        lo = frame - (f32)divingCatchDustStartFrames[obj->charId];
         break;
     case 0x30:
         idx = 6;
-        hi = (f32)turnaroundDustEndFrames[(s8)obj[0x252]] - frame;
-        lo = frame - (f32)turnaroundDustStartFrames[(s8)obj[0x252]];
+        hi = (f32)turnaroundDustEndFrames[obj->charId] - frame;
+        lo = frame - (f32)turnaroundDustStartFrames[obj->charId];
         break;
     }
 
     if (lo < 0.0f || hi < 0.0f) {
         return;
     }
-    dir.x = (f32)-sin(*(f32*)(obj + 0x44));
-    dir.z = (f32)-cos(*(f32*)(obj + 0x44));
+    dir.x = (f32)-sin(obj->rotation.y);
+    dir.z = (f32)-cos(obj->rotation.y);
     dir.y = 0.0f;
-    ch = findCharacterID(((s8*)obj)[0x252]);
-    if (!getAnimRelatedCoordinates(((s8*)obj)[0x254], slideDustBones[ch][idx], (struct _VecXYZ*)&pos)) {
-        memcpy(&pos, obj + 0x34, sizeof(Vec));
+    ch = findCharacterID(obj->charId);
+    if (!getAnimRelatedCoordinates(obj->objIndex, slideDustBones[ch][idx], (struct _VecXYZ*)&pos)) {
+        memcpy(&pos, &obj->pos, sizeof(Vec));
     }
 
     burst = NULL;
@@ -174,23 +176,23 @@ void spawnSlideDust(u8* obj, int kind, int colorIndex, f32 frame) {
     }
 
     burst->texture = effectTexture;
-    burst->color = ((u8)surfaceDustColors[colorIndex][0] << 24) | ((u8)surfaceDustColors[colorIndex][1] << 16) |
-                   ((u8)surfaceDustColors[colorIndex][2] << 8);
+    burst->color = ((u8)surfaceDustColors[surface][0] << 24) | ((u8)surfaceDustColors[surface][1] << 16) |
+                   ((u8)surfaceDustColors[surface][2] << 8);
     grass->texture = effectTexture;
-    switch (colorIndex) {
-    case 1:
-    case 3:
-    case 7:
+    switch (surface) {
+    case SURFACE_MARIO_GRASS:
+    case SURFACE_PEACH_GRASS:
+    case SURFACE_YOSHI_GRASS:
         spawnRotatingParticles(&pos, &dir, grass);
         /* fall through */
-    case 0:
-    case 2:
-    case 5:
-    case 6:
-    case 8:
-    case 10:
-    case 11:
-    case 12:
+    case SURFACE_MARIO_GROUND:
+    case SURFACE_PEACH_GROUND:
+    case SURFACE_CASTLE:
+    case SURFACE_YOSHI_GROUND:
+    case SURFACE_DK_GROUND:
+    case SURFACE_WARIO_GROUND:
+    case SURFACE_WARIO_GRASS:
+    case SURFACE_TOY_FIELD:
         spawnParticleBurst(&pos, &dir, burst, 5);
         break;
     }

@@ -1,6 +1,8 @@
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
 #include "main/effects/dust.h"
+#include "main/effects/File_0x8004ad54.h"
+#include "main/model/character_model.h"
 #include "main/effects/particle_effects.h"
 #include "main/model/File_0x8001b80c.h"
 
@@ -30,14 +32,14 @@ extern void spawnParticleBurst(Vec* pos, Vec* dir, ParticleBurstParams* params, 
 #define SLIDE_COLOR(idx) \
     (((u8)surfaceDustColors[idx][0] << 24) | ((u8)surfaceDustColors[idx][1] << 16) | ((u8)surfaceDustColors[idx][2] << 8))
 
-#define SLIDE_ANGLE(obj) ((s32)(0.5f + (1024.0f * *(f32*)((obj) + 0x44)) / 3.1415927f))
+#define SLIDE_ANGLE(obj) ((s32)(0.5f + (1024.0f * (obj)->rotation.y) / 3.1415927f))
 
-void spawnFootstepDust(u8* obj, int unused, u32 colorIndex) {
+void spawnFootstepDust(CharacterModel* obj, int unused, u32 surface) {
     Vec dir;
     Vec pos;
     ParticleBurstParams* burst;
     RotatingParticleParams* grass;
-    int side;
+    int isRunning;
 
     if (lbl_80366158._28 == 1) {
         return;
@@ -46,89 +48,89 @@ void spawnFootstepDust(u8* obj, int unused, u32 colorIndex) {
     dir.x = particleCos(SLIDE_ANGLE(obj));
     dir.z = particleSin(SLIDE_ANGLE(obj));
     dir.y = 0.0f;
-    side = obj[0x276] & 1;
+    isRunning = obj->footFlags & 1;
 
-    switch (colorIndex) {
-    case 1:
-    case 3:
-    case 7:
-        if (side) {
+    switch (surface) {
+    case SURFACE_MARIO_GRASS:
+    case SURFACE_PEACH_GRASS:
+    case SURFACE_YOSHI_GRASS:
+        if (isRunning) {
             grass = &runGrassParams;
-            burst = obj[0x27A] != 0 ? &runStartDustParams : &runDustParams;
+            burst = obj->runStarted != 0 ? &runStartDustParams : &runDustParams;
             burst->texture = effectTexture;
-            burst->color = SLIDE_COLOR(colorIndex);
+            burst->color = SLIDE_COLOR(surface);
         } else {
             grass = &walkGrassParams;
         }
         grass->texture = effectTexture;
-        if (side && obj[0x27A] != 0) {
-            obj[0x27A] = 0;
+        if (isRunning && obj->runStarted != 0) {
+            obj->runStarted = 0;
             if (drawBufferIndex != 0) {
-                getAnimRelatedCoordinates(((s8*)obj)[0x254], 0x1E, (struct _VecXYZ*)&pos);
+                getAnimRelatedCoordinates(obj->objIndex, 0x1E, (struct _VecXYZ*)&pos);
                 pos.y = 0.0f;
                 spawnParticleBurst(&pos, &dir, burst, 5);
             } else {
-                getAnimRelatedCoordinates(((s8*)obj)[0x254], 0x22, (struct _VecXYZ*)&pos);
+                getAnimRelatedCoordinates(obj->objIndex, 0x22, (struct _VecXYZ*)&pos);
                 pos.y = 0.0f;
                 spawnParticleBurst(&pos, &dir, burst, 5);
             }
         }
-        if ((obj[0x276] & 0xA) == 2) {
-            getAnimRelatedCoordinates(((s8*)obj)[0x254], 0x1E, (struct _VecXYZ*)&pos);
+        if ((obj->footFlags & 0xA) == 2) {
+            getAnimRelatedCoordinates(obj->objIndex, 0x1E, (struct _VecXYZ*)&pos);
             pos.y = 0.0f;
-            if (side && obj[0x27A] == 0) {
+            if (isRunning && obj->runStarted == 0) {
                 spawnParticleBurst(&pos, &dir, burst, 5);
             }
             spawnRotatingParticles(&pos, &dir, grass);
         }
-        if ((obj[0x276] & 0x14) == 4) {
-            getAnimRelatedCoordinates(((s8*)obj)[0x254], 0x22, (struct _VecXYZ*)&pos);
+        if ((obj->footFlags & 0x14) == 4) {
+            getAnimRelatedCoordinates(obj->objIndex, 0x22, (struct _VecXYZ*)&pos);
             pos.y = 0.0f;
-            if (side && obj[0x27A] == 0) {
+            if (isRunning && obj->runStarted == 0) {
                 spawnParticleBurst(&pos, &dir, burst, 5);
             }
             spawnRotatingParticles(&pos, &dir, grass);
         }
         break;
-    case 4:
-    case 9:
+    case SURFACE_PEACH_WATER:
+    case SURFACE_DK_WATER:
         break;
-    case 0:
-    case 2:
-    case 5:
-    case 6:
-    case 8:
-    case 10:
-    case 11:
-    case 12:
-        if (!side) {
+    case SURFACE_MARIO_GROUND:
+    case SURFACE_PEACH_GROUND:
+    case SURFACE_CASTLE:
+    case SURFACE_YOSHI_GROUND:
+    case SURFACE_DK_GROUND:
+    case SURFACE_WARIO_GROUND:
+    case SURFACE_WARIO_GRASS:
+    case SURFACE_TOY_FIELD:
+        if (!isRunning) {
             burst = &walkDustParams;
-        } else if (obj[0x27A] != 0) {
+        } else if (obj->runStarted != 0) {
             burst = &runStartDustParams;
         } else {
             burst = &runDustParams;
         }
         burst->texture = effectTexture;
-        burst->color = SLIDE_COLOR(colorIndex);
-        if (side && obj[0x27A] != 0) {
-            obj[0x27A] = 0;
+        burst->color = SLIDE_COLOR(surface);
+        if (isRunning && obj->runStarted != 0) {
+            obj->runStarted = 0;
             if (drawBufferIndex != 0) {
-                getAnimRelatedCoordinates(((s8*)obj)[0x254], 0x1E, (struct _VecXYZ*)&pos);
+                getAnimRelatedCoordinates(obj->objIndex, 0x1E, (struct _VecXYZ*)&pos);
                 pos.y = 0.0f;
                 spawnParticleBurst(&pos, &dir, burst, 5);
             } else {
-                getAnimRelatedCoordinates(((s8*)obj)[0x254], 0x22, (struct _VecXYZ*)&pos);
+                getAnimRelatedCoordinates(obj->objIndex, 0x22, (struct _VecXYZ*)&pos);
                 pos.y = 0.0f;
                 spawnParticleBurst(&pos, &dir, burst, 5);
             }
         } else {
-            if ((obj[0x276] & 0xA) == 2) {
-                getAnimRelatedCoordinates(((s8*)obj)[0x254], 0x1E, (struct _VecXYZ*)&pos);
+            if ((obj->footFlags & 0xA) == 2) {
+                getAnimRelatedCoordinates(obj->objIndex, 0x1E, (struct _VecXYZ*)&pos);
                 pos.y = 0.0f;
                 spawnParticleBurst(&pos, &dir, burst, 5);
             }
-            if ((obj[0x276] & 0x14) == 4) {
-                getAnimRelatedCoordinates(((s8*)obj)[0x254], 0x22, (struct _VecXYZ*)&pos);
+            if ((obj->footFlags & 0x14) == 4) {
+                getAnimRelatedCoordinates(obj->objIndex, 0x22, (struct _VecXYZ*)&pos);
                 pos.y = 0.0f;
                 spawnParticleBurst(&pos, &dir, burst, 5);
             }
