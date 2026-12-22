@@ -99,7 +99,7 @@ MWCC has no interprocedural register allocation. A merge changes same-TU inlinin
 seen: main/main/text/text
 
 ### Address-window split lands mid-TU → check sibling callees before naming or moving a unit
-`fn_2_112F4` in the 0x110B0 window is a sibling of `text_initializeNewChannel`. The window cut in the menus REL spans more than one original TU.
+`setElementIndexOnLastFrame` in the 0x110B0 window is a sibling of `text_initializeNewChannel`. The window cut in the menus REL spans more than one original TU.
 seen: menus/menus/stadium_select/stadium_select
 
 ### Function moved between units drops → match the destination's extern types and data shapes

@@ -94,7 +94,7 @@ MatchFileDescriptor MenuCommonTexFiles_teamSelect[16] = {
 };
 
 void captainSelect_exitOverlay(void);
-void fn_2_11EA8(void);
+void copyTeam0RosterToInMemRoster(void);
 BOOL challengeTransitionRelated(s32 direction);
 BOOL relatedToTransitions(s32 direction);
 void clearModelState(void);
@@ -244,7 +244,7 @@ void captainSelectScreen_manager(void) {
                 if ((s8)hugeAnimStruct.pool[0][0x252] != Static_Stats_Tables.captainSelectedID[0]) {
                     capSelectState.modelLoadRequested[0] = 1;
                 }
-                fn_2_11EA8();
+                copyTeam0RosterToInMemRoster();
                 changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
                 menuNumber[0x26] = 1;
                 Static_Stats_Tables._48AF[3] = 1;

@@ -4,24 +4,24 @@
 #include "mssbTypes.h"
 #include "menus/challenge/challenge_window_ui.h"
 
-void fn_2_82CF0(void);
-void fn_2_82DE8(void);
+void menuBackground_updateTask(void);
+void menuBackground_initTask(void);
 void css_startScreenTasks(void);
-void fn_2_82EC0(void);
-void fn_2_834F0(void);
+void challengeDifficulty_updateScene(void);
+void challengeDifficulty_initScene(void);
 void stadiumSelect_startUiTasks(void);
-void fn_2_83744(TextScene *scene);
-void fn_2_837D8(TextScene *scene);
-void fn_2_83974(TextScene *scene);
-void stadiumRandomRelated(TextScene *scene, s32 arg);
-void fn_2_84194(TextScene *scene);
-void fn_2_84388(TextScene *scene);
-void fn_2_845A8(void);
+void stadiumSelect_updateLeaveAnim(TextScene *scene);
+void stadiumSelect_updateReturnAnim(TextScene *scene);
+void stadiumSelect_updateConfirmAnim(TextScene *scene);
+void stadiumSelect_updateCursorMoveAnim(TextScene *scene, s32 arg);
+void stadiumSelect_updateExitAnim(TextScene *scene);
+void stadiumSelect_updateEnterAnim(TextScene *scene);
+void stadiumSelect_updateScene(void);
 void stadiumSelect_initSceneTask(void);
 void stadiumSelect_startScene(void);
 void fn_2_8515C(void);
-void fn_2_85160(void);
-void fn_2_851A8(void);
-BOOL fn_2_85310(u16 unkR3, u16 buttons, u32 unkR5);
+void twoChoicePrompt_closeAfterDelayTask(void);
+void twoChoicePrompt_updateTask(void);
+BOOL twoChoicePrompt_handleInput(u16 unkR3, u16 buttons, u32 unkR5);
 
 #endif // !__MENUS_STADIUM_SELECT_STADIUM_SELECT_UI_H_

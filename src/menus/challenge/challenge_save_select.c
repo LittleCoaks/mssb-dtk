@@ -76,7 +76,7 @@ extern void fn_2_51C58(void);
 extern void fn_2_51A1C(void);
 extern void fn_2_5163C(void);
 extern void fn_2_89F70(void);
-extern void fn_2_82DE8(void);
+extern void menuBackground_initTask(void);
 extern void fn_2_8ABFC(void);
 extern void initMenuHeaderScene(void);
 extern void fn_2_460EC(s32 team);
@@ -579,7 +579,7 @@ void fn_2_52198(void) {
 
     if (menuControlVariables->previousScene == MENU_SCREEN_MAIN_MENU || menuControlVariables->previousScene == MENU_SCREEN_CHALLENGE) {
         insertSceneTask(initMenuHeaderScene, 0);
-        insertSceneTask(fn_2_82DE8, 0x3000);
+        insertSceneTask(menuBackground_initTask, 0x3000);
     }
     if (FILE_MODE == 0) {
         screen = 0xB;

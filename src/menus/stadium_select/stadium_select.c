@@ -33,7 +33,7 @@ extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_803CBBC4[8];
 extern u8 cardCheck[0x5C];
 extern u8 menuHeaderScreens[0x5D0];
-static u8 lbl_2_bss_758[0x388];
+static u8 stadiumSelectLoadingMatch[0x388];
 
 void stadiumSelect_startUiTasks(void);
 void stadiumSelect_startScene(void);
@@ -50,7 +50,7 @@ void stadiumLoadQueue_pushLoad(void);
 void stadiumLoadQueue_pushUnload(void);
 
 
-DebugMenuText lbl_2_data_1000 = {
+DebugMenuText debugMenuText_stadiumSelect = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -97,13 +97,13 @@ MatchFileDescriptor MenuCommonTexFiles_stadiumSelect[16] = {
 };
 
 /* Unreferenced debug names of the six stadiums and six other scenes. */
-char lbl_2_data_1414[12][0x20] = {
+char debugStadiumNames_stadiumSelect[12][0x20] = {
     "MARIO   STA", "KOOPA   STA", "WARIO   STA", "YOSHI   STA", "PEACH   STA", "DONKEY  STA",
     "YAKYUBAN", "KINOKO", "FLOWER", "STAR  ", "SPECIAL", "MIRACLE",
 };
 
 // .text:0x0001216C size:0xCC mapped:0x80651200
-void fn_2_1216C(void) {
+void stadiumSelect_setControllerFlags(void) {
     s8 buf[4];
 
     memset(buf, 2, 4);
@@ -124,7 +124,7 @@ void fn_2_1216C(void) {
 }
 
 // .text:0x000120D0 size:0x9C mapped:0x80651164
-void fn_2_120D0(void) {
+void stadiumSelect_resetForMainMenu(void) {
     Static_Stats_Tables._48AD = 1;
     Static_Stats_Tables._4744[0x4755 - 0x4744] = 3;
     gameSetUpStep.screen = 0;
@@ -140,7 +140,7 @@ void fn_2_120D0(void) {
 }
 
 // .text:0x00011EA8 size:0x228 mapped:0x80650F3C
-void fn_2_11EA8(void) {
+void copyTeam0RosterToInMemRoster(void) {
     CharacterStats* dst;
     CharacterStats* src;
     int i;
@@ -386,7 +386,7 @@ void selectStadiumScreen(void) {
             menuNumber[0x26] = 1;
             changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
             menuControlVariables->currentState = 0xC;
-            lbl_2_bss_758[0] = 1;
+            stadiumSelectLoadingMatch[0] = 1;
             break;
 
         case 2:
@@ -429,10 +429,10 @@ void selectStadiumScreen(void) {
         break;
 
     case 12:
-        if (lbl_2_bss_758[0] != 0) {
+        if (stadiumSelectLoadingMatch[0] != 0) {
             if (menuNumber[0x24] == 0) {
                 stopMenuMusic();
-                lbl_2_bss_758[0] = 0;
+                stadiumSelectLoadingMatch[0] = 0;
                 changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
                 changeScreenVariables(MENU_SCREEN_EXIT);
             }
@@ -563,7 +563,7 @@ void stadiumSelectControls(u8 idx) {
 }
 
 // .text:0x000112F4 size:0x4C mapped:0x80650388
-s32 fn_2_112F4(UnkText988Arg* arg0, s32 indexOffset, s32 arg2, u16* arg3, u16 arg4) {
+s32 setElementIndexOnLastFrame(UnkText988Arg* arg0, s32 indexOffset, s32 arg2, u16* arg3, u16 arg4) {
     TextGraphicsObject* obj = graphicsRelatedArray[arg0->firstHandle + indexOffset].object;
 
     if ((s32)(obj->frame >> 16) == arg3[arg2 + 1] - 1) {

@@ -24,7 +24,7 @@ extern u8 *challengeState;
 extern u8 *menuWork;
 extern void (*lbl_2_data_2A1E8[3])(CssSlot *slot);
 extern void (*lbl_2_data_2A2EC[21])(CssSlot *slot);
-extern void fn_2_82DE8(void);
+extern void menuBackground_initTask(void);
 extern void fn_80051D00(void);
 extern u8 menuNumber[0x28];
 
@@ -151,7 +151,7 @@ void css_startMenuHeader(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_MatchInfo._06[0xB] == 0) {
         g_MatchInfo._06[0xB] = 1;
         insertSceneTask(initMenuHeaderScene, 0x3000);
-        insertSceneTask(fn_2_82DE8, 0x3000);
+        insertSceneTask(menuBackground_initTask, 0x3000);
     }
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         if (superstarUnlocked[i]) {
