@@ -6,6 +6,7 @@
 #include "game/hud/hud_scoreboard.h"
 #include "main/system/scene_task_list.h"
 #include "game/match_setup/pause_menu.h"
+#include "game/match_setup/inning_phase.h"
 
 // .text:0x0009C794 size:0x35C mapped:0x806DB828
 void runScored(void) {
@@ -79,7 +80,7 @@ void runScored(void) {
     if (runScoredThisPlay == 0) {
         return;
     }
-    if (g_Scores.inningPhase >= 3) {
+    if (g_Scores.inningPhase >= INNING_PHASE_LATE) {
         if (storedInningInfo.batterResultBase > 0) {
             StatsScreenScores.lateGoAheadHitTeam = g_GameLogic.teamBatting;
             StatsScreenScores.lateGoAheadHitBatter = g_Batter.rosterID;
