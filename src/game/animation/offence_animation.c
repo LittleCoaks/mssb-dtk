@@ -6,6 +6,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "HugeAnimStruct.h"
 #include "game/animation/animation_init.h"
+#include "game/ball/ball_visuals.h"
 
 extern AnimScreenState* g_pCutsceneState;
 
@@ -119,7 +120,7 @@ void hideAllRunnerModels(void) {
 
 // .text:0x0006C42C size:0x28
 void fn_3_6C42C(void) {
-    ((u8*)hugeAnimStruct.starAnimRelated)[0xC6] = FALSE;
+    BALL_MODELS[4].visible = FALSE;
     *(s16*)&animRelated[0x90] = -1;
 }
 
@@ -128,6 +129,6 @@ void emptyFunction(void) {
 }
 
 // .text:0x0006C410 size:0x18
-void clearStarPowerAnimFlag(void) {
-    ((u8*)hugeAnimStruct.starAnimRelated)[0xC6] = FALSE;
+void hideBallModel4(void) {
+    BALL_MODELS[4].visible = FALSE;
 }

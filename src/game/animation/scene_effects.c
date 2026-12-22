@@ -2785,7 +2785,7 @@ void screenParticles_respawn(SceneParticle* p) {
     p->rotSpeedX = speed * ((f32)rand() / 32767.0f);
     p->rotSpeedY = speed * ((f32)rand() / 32767.0f);
     p->rotSpeedZ = speed * ((f32)rand() / 32767.0f);
-    // The front colour's red is never set here, unlike the back colour's.
+    // BUG: the front colour's red is never set here, unlike the back colour's.
     p->colorBackRGBA[3] = 0xFF;
     p->colorFrontRGBA[3] = 0xFF;
     p->colorFrontRGBA[1] = base + rand() % range;

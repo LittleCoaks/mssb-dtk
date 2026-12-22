@@ -410,6 +410,7 @@ void updateFielderAndBatterAnimState(void) {
                 continue;
             }
             idx = g_Minigame.playerSlots.characterIndex[j];
+            // BUG: j is the participant slot, but actors are indexed by character slot (idx).
             obj = ANIM_OBJ(j);
         }
 
@@ -1944,6 +1945,7 @@ void fielderAnimations_setAnimation(int fielderIdx) {
         if (g_FieldingLogic.bodyCheckStageCountdown > 1) {
             goto done;
         }
+        // BUG: takes a fielder index, but gets the mapped actor slot. They differ in minigames. The calls below repeat it.
         setFielderRootMotion(idx, 0);
         slot->tagAnimPlaying = 0;
         slot->state = 0;
@@ -2491,7 +2493,7 @@ void stopRootMotionAtWall(int fielderIdx, AnimObject* obj) {
     AnimSlot* slot = &g_UnkAnimation_31EAC[fielderIdx];
     InMemFielder* fielder = &g_Fielders[fielderIdx];
     int idx = fielderIdx;
-    s16 animId = obj->animId;
+    s16 animId = obj->animId; // BUG: read before the NULL check below
     f32 nx, nz, dist, dx, dz, scale;
 
     if (obj != NULL) {

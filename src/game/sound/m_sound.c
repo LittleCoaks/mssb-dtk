@@ -1387,6 +1387,7 @@ common:
         track = 0x15;
     }
 
+// Every branch above that chooses a track jumps here.
 pick:
     if (sound_crowd_EffectsStruct._22 == track) {
         return;

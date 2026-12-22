@@ -18,7 +18,7 @@ extern f32 charSelectFielderPositions[3];
 extern void clearAnimationRelatedPointers(void);
 extern void hideAllFielderModels(void);
 extern void hideAllRunnerModels(void);
-extern void clearStarPowerAnimFlag(void);
+extern void hideBallModel4(void);
 extern void ballAnimations(void);
 extern void displayBallTrail(void);
 extern void animateDefence(void);
@@ -59,7 +59,7 @@ void graphicsFunction_nonMiniGame(void) {
             clearAnimationRelatedPointers();
             hideAllFielderModels();
             hideAllRunnerModels();
-            clearStarPowerAnimFlag();
+            hideBallModel4();
             g_UnkSound_32718._07 = HUD_BANNER_NONE;
         } else {
             ballAnimations();

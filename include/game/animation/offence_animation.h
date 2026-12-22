@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 
 void animateOffence(void);
-void clearStarPowerAnimFlag(void);
+void hideBallModel4(void);
 void emptyFunction(void);
 void fn_3_6C42C(void);
 void hideAllRunnerModels(void);
