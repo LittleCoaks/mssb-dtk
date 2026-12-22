@@ -794,7 +794,7 @@ void viewer2D_updateMovie0(void) {
         SCENE_REC(item, 0)->frame = 0;
         item->timer = 0;
     }
-    if (gViewer2D.page != 0 || gViewer2D.phase == 0) {
+    if (gViewer2D.page != 0 || gViewer2D.phase == MOVIE_VIEWER_LOAD) {
         removeGraphicsElementFromScene((DrawingSceneStruct *)item);
         removeCurrentDrawingItem();
     }
