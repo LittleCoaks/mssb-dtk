@@ -38,7 +38,7 @@ void adjustTotalBasesOnHit(void) {
         return;
     }
     if (g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT && g_Ball.ballState != BALL_STATE_HIT) {
-        if (g_Runners[0].currentBase == 0) {
+        if (g_Runners[0].currentBase == BASE_HOME) {
             base = 1;
         } else if (g_Runners[0].percentTowardsNextBase < 0.3f) {
             if (g_Runners[0].runnerStatus == RUNNER_STATUS_OUT_DURING_PLAY &&
@@ -69,7 +69,7 @@ void adjustTotalBasesOnHit(void) {
         return;
     }
 #endif
-    if (g_Runners[0].currentBase != 0) {
+    if (g_Runners[0].currentBase != BASE_HOME) {
         storedInningInfo.batterResultBase = g_Runners[0].currentBase;
     }
 }
@@ -117,7 +117,7 @@ void runnerResultCd_bunt(void) {
         if (runner->currentBase > runner->startingBase_baseAchieved ||
             runner->runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY) {
 #if VERSION >= VERSION_US
-            if (runner->currentBase == 4 && runner->startingBase_baseAchieved == 3 &&
+            if (runner->currentBase == BASE_HOME_SCORING && runner->startingBase_baseAchieved == BASE_THIRD &&
                 runner->runnerStatus == RUNNER_STATUS_OUT_DURING_PLAY) {
                 storedInningInfo.playResultCode = PLAY_RESULT_CODE_FIELDERS_CHOICE;
                 break;
@@ -143,7 +143,7 @@ void checkSacFlyPlayResult(void) {
     if (g_BallsStrikesOuts.storedOuts == 2) {
         return;
     }
-    if (g_BallsStrikesOuts.outs >= 3) {
+    if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
         return;
     }
     if (storedInningInfo.playResultCode == PLAY_RESULT_CODE_NONE) {
@@ -174,7 +174,7 @@ void initialize_runnersBeingTargetedWhileBatterCanBeForcedOut(void) {
     }
     if (g_Ball.fielderWBallIndex > FIELDING_POSITION_SHORTSTOP) {
         storedInningInfo.runnersTargetedWhileBatterForceable = RUNNERS_TARGETED_NONE;
-    } else if (g_Runners[0].runnerStatus != RUNNER_STATUS_ON_FIELD || g_Runners[0].currentBase != 0) {
+    } else if (g_Runners[0].runnerStatus != RUNNER_STATUS_ON_FIELD || g_Runners[0].currentBase != BASE_HOME) {
         storedInningInfo.runnersTargetedWhileBatterForceable = RUNNERS_TARGETED_NONE;
     } else if (g_FieldingLogic.locationThrownTo == COVER_LOCATION_FIRST) {
         storedInningInfo.runnersTargetedWhileBatterForceable = RUNNERS_TARGETED_NONE;
@@ -197,12 +197,12 @@ void initialize_runnersBeingTargetedWhileBatterCanBeForcedOut(void) {
                 g_Runners[3].timeStandingOnBase < 60) {
                 storedInningInfo.runnersTargetedWhileBatterForceable = 3;
             }
-            if (g_Runners[2].runnerStatus == RUNNER_STATUS_ON_FIELD && g_Runners[2].currentBase == 3 &&
+            if (g_Runners[2].runnerStatus == RUNNER_STATUS_ON_FIELD && g_Runners[2].currentBase == BASE_THIRD &&
                 storedInningInfo.runnersTargetedWhileBatterForceable == 3) {
                 storedInningInfo.runnersTargetedWhileBatterForceable = 23;
             }
         } else if (base == 3) {
-            if (g_Runners[1].runnerStatus == RUNNER_STATUS_ON_FIELD && g_Runners[1].currentBase == 2) {
+            if (g_Runners[1].runnerStatus == RUNNER_STATUS_ON_FIELD && g_Runners[1].currentBase == BASE_SECOND) {
                 if (g_Runners[3].runnerStatus == RUNNER_STATUS_ON_FIELD &&
                     g_Runners[2].runnerStatus == RUNNER_STATUS_ON_FIELD) {
                     storedInningInfo.runnersTargetedWhileBatterForceable = 123;
@@ -300,7 +300,7 @@ void update_runnersBeingTargetedWhileBatterCanBeForcedOut(void) {
         }
         return;
     }
-    if (g_Runners[0].runnerStatus == RUNNER_STATUS_OUT_DURING_PLAY && g_Runners[0].currentBase == 0) {
+    if (g_Runners[0].runnerStatus == RUNNER_STATUS_OUT_DURING_PLAY && g_Runners[0].currentBase == BASE_HOME) {
         storedInningInfo.runnersTargetedWhileBatterForceable = RUNNERS_TARGETED_NONE;
     } else if ((u32)(targeted + 1) <= 1 || targeted == 4) {
         if (targeted == RUNNERS_TARGETED_UNINITIALIZED && g_Runners[0].currentBase >= 1 &&
@@ -683,7 +683,7 @@ void postPlayTrackStats(void) {
                         if (g_Ball.ballAngleFromHome < 0x300) {
                             g_Ball.fielderWithBallIndexStored = FIELDING_POSITION_FIRST_BASE;
                             g_Ball.fielderWithBallIndexStored2 = FIELDING_POSITION_FIRST_BASE;
-                        } else if (g_Ball.ballAngleFromHome < 0x400) {
+                        } else if (g_Ball.ballAngleFromHome < ANGLE4K(90)) {
                             g_Ball.fielderWithBallIndexStored = FIELDING_POSITION_SECOND_BASE;
                             g_Ball.fielderWithBallIndexStored2 = FIELDING_POSITION_SECOND_BASE;
                         } else if (g_Ball.ballAngleFromHome < 0x500) {
