@@ -26,11 +26,23 @@ typedef enum _TOY_FIELD_SLOT_STAGE {
     TOY_FIELD_SLOT_EVENT_APPLIED = 3,
 } TOY_FIELD_SLOT_STAGE;
 
-// toyField_reelState[i] for each slot machine reel. 3 (stopped) is not set in toy_field.c, so it has no name here.
+// Reel stages in g_Minigame.toyField_reelHudStage, toyFieldHud_slotMachine.
+typedef enum _TOY_FIELD_REEL_HUD_STAGE {
+    TOY_FIELD_REEL_HUD_STAGE_SPINNING,
+    TOY_FIELD_REEL_HUD_STAGE_SLOWING,
+    TOY_FIELD_REEL_HUD_STAGE_STOPPING,
+    TOY_FIELD_REEL_HUD_STAGE_STOPPED,
+} TOY_FIELD_REEL_HUD_STAGE;
+
+// Symbols on each slot machine reel. A reel's position wraps after the last one.
+#define TOY_FIELD_REEL_SYMBOL_COUNT 7
+
+// toyField_reelState[i] for each slot machine reel. STOPPED is set in toy_field_hud.c when the reel lands.
 typedef enum _TOY_FIELD_REEL_STATE {
     TOY_FIELD_REEL_SPINNING = 0,
     TOY_FIELD_REEL_SLOWING = 1,
     TOY_FIELD_REEL_STOPPING = 2,
+    TOY_FIELD_REEL_STOPPED = 3,
 } TOY_FIELD_REEL_STATE;
 
 void toyField_updateAllPanelsBonus(void);
@@ -79,7 +91,7 @@ extern u8 minigameParticipantCounts[36];
 extern u8 minigameChallengeOpponentCounts[8];
 extern u8 minigameChallengeOpponentPools[44];
 extern u8 minigameChallengeAIStrength[8];
-extern s16 toyField_reelSymbols[3][7];
+extern s16 toyField_reelSymbols[3][TOY_FIELD_REEL_SYMBOL_COUNT];
 extern s16 toyField_coinLifetimeFrames[4];
 extern s16 minigameTuningConstants[10];
 

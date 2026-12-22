@@ -70,7 +70,7 @@ typedef enum _MINIGAME_PAUSE_HELP_BANNER_STATE {
 
 // Help panel states (scene->_1E), minigameHudHelpUpdate and minigameHudHelpInit.
 typedef enum _MINIGAME_HELP_PANEL_STATE {
-    MINIGAME_HELP_PANEL_STATE_IDLE,
+    MINIGAME_HELP_PANEL_STATE_CLOSED,
     MINIGAME_HELP_PANEL_STATE_OPENING,
     MINIGAME_HELP_PANEL_STATE_OPEN,
     MINIGAME_HELP_PANEL_STATE_CLOSING,
@@ -86,6 +86,7 @@ typedef enum _MINIGAME_SELECT_INFO_STATE {
 
 // Character select HUD states (scene->state), minigameHudCharSelectUpdate.
 // SOLO_DONE and MULTI_DONE are set but not tested in this file.
+// RESUME_WAIT is tested in minigameHudCharSelectUpdate, but nothing sets it.
 typedef enum _MINIGAME_CHAR_SELECT_HUD_STATE {
     MINIGAME_CHAR_SELECT_HUD_STATE_SETUP,
     MINIGAME_CHAR_SELECT_HUD_STATE_INTRO,
@@ -191,8 +192,8 @@ typedef enum _MINIGAME_BOD_HOME_RUN_STATE {
     MINIGAME_BOD_HOME_RUN_STATE_IDLE,
     MINIGAME_BOD_HOME_RUN_STATE_START,
     MINIGAME_BOD_HOME_RUN_STATE_TALLY,
-    MINIGAME_BOD_HOME_RUN_STATE_ROWS_DONE,
-    MINIGAME_BOD_HOME_RUN_STATE_BANNER_DONE,
+    MINIGAME_BOD_HOME_RUN_STATE_ROWS_WAIT,
+    MINIGAME_BOD_HOME_RUN_STATE_BANNER_WAIT,
 } MINIGAME_BOD_HOME_RUN_STATE;
 
 // Bob-omb derby distance states (scene->state), minigameHudBodDistance.
@@ -237,7 +238,7 @@ typedef enum _MINIGAME_WALL_BALL_POPUP_STATE {
 typedef enum _MINIGAME_WALL_BALL_BOWSER_PENALTY_STATE {
     MINIGAME_WALL_BALL_BOWSER_PENALTY_STATE_SETUP,
     MINIGAME_WALL_BALL_BOWSER_PENALTY_STATE_ARM,
-    MINIGAME_WALL_BALL_BOWSER_PENALTY_STATE_SHOW_WAIT,
+    MINIGAME_WALL_BALL_BOWSER_PENALTY_STATE_WAIT_NEXT_PLAY,
     MINIGAME_WALL_BALL_BOWSER_PENALTY_STATE_SHOWING,
 } MINIGAME_WALL_BALL_BOWSER_PENALTY_STATE;
 
@@ -992,8 +993,11 @@ static inline u32 hudRecordFrame(MinigameHudScene* scene, u32 i) {
     return HUD_RECORD(scene, i)->frame >> 16;
 }
 
-// The pitch roulette's last slot, which picks one of the others at random
+// Pitch roulette slot 5, the sixth of seven slots. Slot 6 is last (the king).
+// Landing here picks a random pitch type.
 #define BOD_ROULETTE_RANDOM_SLOT 5
+// Number of slots on the pitch roulette. The slot index wraps after the last one.
+#define BOD_ROULETTE_SLOT_COUNT 7
 
 static inline u32 hudRecordFinished(UIRecord* rec) {
     return rec->animResult == 2;
@@ -2901,7 +2905,7 @@ void minigameHudHelpInit(void) {
         }
     }
     scene->state = g_Minigame.helpPage;
-    scene->_1E = MINIGAME_HELP_PANEL_STATE_IDLE;
+    scene->_1E = MINIGAME_HELP_PANEL_STATE_CLOSED;
     scene->_20 = 0;
     currentDrawingItem->func = minigameHudHelpUpdate;
 }
@@ -2929,7 +2933,7 @@ void minigameHudHelpUpdate(void) {
     } else if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_11) {
         goto remove;
     }
-    if (scene->_1E == MINIGAME_HELP_PANEL_STATE_IDLE) {
+    if (scene->_1E == MINIGAME_HELP_PANEL_STATE_CLOSED) {
         scene->state = g_Minigame.helpPage;
         HUD_RECORD(scene, 28)->flags &= ~UI_FLAG_VISIBLE;
         if (scene->state == 0) {
@@ -3060,25 +3064,25 @@ void minigameHudHelpUpdate(void) {
                 HUD_RECORD(scene, 9)->playMode = UI_PLAY_STOP;
                 HUD_RECORD(scene, 8)->playMode = UI_PLAY_STOP;
                 HUD_RECORD(scene, 26)->playMode = UI_PLAY_STOP;
-                scene->_1E = MINIGAME_HELP_PANEL_STATE_IDLE;
+                scene->_1E = MINIGAME_HELP_PANEL_STATE_CLOSED;
             }
         } else {
             if (scene->_20 == 0) {
                 if ((HUD_RECORD(scene, 3)->frame >> 16) >= 0x14) {
                     HUD_RECORD(scene, 3)->playMode = UI_PLAY_STOP;
-                    scene->_1E = MINIGAME_HELP_PANEL_STATE_IDLE;
+                    scene->_1E = MINIGAME_HELP_PANEL_STATE_CLOSED;
                 }
             } else {
                 if ((HUD_RECORD(scene, 3)->frame >> 16) == 0) {
                     HUD_RECORD(scene, 3)->playMode = UI_PLAY_STOP;
-                    scene->_1E = MINIGAME_HELP_PANEL_STATE_IDLE;
+                    scene->_1E = MINIGAME_HELP_PANEL_STATE_CLOSED;
                 }
             }
             HUD_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
         }
         if (g_Minigame.pauseInd != 0
             || (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_GameLogic.gameStatus == GAME_STATUS_PAUSED)) {
-            if (pauseControl.minigameHelpState == MINIGAME_PAUSE_HELP_STAGE_CLOSING && scene->_1E == MINIGAME_HELP_PANEL_STATE_IDLE) {
+            if (pauseControl.minigameHelpState == MINIGAME_PAUSE_HELP_STAGE_CLOSING && scene->_1E == MINIGAME_HELP_PANEL_STATE_CLOSED) {
                 goto remove;
             }
         }
@@ -3976,18 +3980,18 @@ void minigameHudBodHomeRunPoints(void) {
                 scene->_1A++;
             }
             if (scene->_1A == 2) {
-                scene->state = MINIGAME_BOD_HOME_RUN_STATE_ROWS_DONE;
+                scene->state = MINIGAME_BOD_HOME_RUN_STATE_ROWS_WAIT;
             }
         }
         break;
-    case MINIGAME_BOD_HOME_RUN_STATE_ROWS_DONE:
+    case MINIGAME_BOD_HOME_RUN_STATE_ROWS_WAIT:
         if (hudRecordFinished(HUD_RECORD(scene, 4)) != FALSE && hudRecordFinished(HUD_RECORD(scene, 3))
             && hudRecordFinished(HUD_RECORD(scene, 2)) && hudRecordFinished(HUD_RECORD(scene, 1))) {
             HUD_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
-            scene->state = MINIGAME_BOD_HOME_RUN_STATE_BANNER_DONE;
+            scene->state = MINIGAME_BOD_HOME_RUN_STATE_BANNER_WAIT;
         }
         break;
-    case MINIGAME_BOD_HOME_RUN_STATE_BANNER_DONE:
+    case MINIGAME_BOD_HOME_RUN_STATE_BANNER_WAIT:
         if (hudRecordFinished(HUD_RECORD(scene, 0))) {
             scene->state = MINIGAME_BOD_HOME_RUN_STATE_IDLE;
         }
@@ -4162,7 +4166,7 @@ void minigameHudBodPitchRoulette(void) {
                 tier = g_Minigame.soloMinigameDifficulty;
             }
             if (g_Minigame.miniGameTurnCounter % 10 == g_Minigame.bOD_kingBombTurn) {
-                scene->_20 = 3;
+                scene->_20 = BARREL_BATTER_PITCH_NUM_KING;
             } else {
                 scene->_20 = RandomIndexFromWeights(&bOD_bB_pitchRouletteWeights[tier * 6], 6);
             }
@@ -4170,7 +4174,7 @@ void minigameHudBodPitchRoulette(void) {
         } else if (g_Minigame.grandPrixInd != 0 && g_Minigame.humanPlayerCount == 1
                    && g_Minigame.playerSlots.aiControlledInd[g_Minigame.rosterID] == 0) {
             if (g_Minigame.miniGameTurnCounter % 10 == g_Minigame.bOD_kingBombTurn && g_Scores.Inning == g_Minigame.bOD_kingBombInning) {
-                scene->_20 = 3;
+                scene->_20 = BARREL_BATTER_PITCH_NUM_KING;
             } else {
                 scene->_20 = RandomIndexFromWeights(bOD_bB_pitchRouletteWeightsDefault, 6);
             }
@@ -4198,7 +4202,7 @@ void minigameHudBodPitchRoulette(void) {
         SATURATING_INCREMENT_U16(*timer);
         if (g_Minigame.humanPlayerCount - (g_Minigame.playerSlots.aiControlledInd[g_Minigame.rosterID] == 0)) {
             if (*timer >= 0x6E) {
-                if (bOD_bB_pitchRouletteTypes[(scene->_1E + 1U) % 7] == scene->_20) {
+                if (bOD_bB_pitchRouletteTypes[(scene->_1E + 1U) % BOD_ROULETTE_SLOT_COUNT] == scene->_20) {
                     scene->_1A = 1;
                 }
             }
@@ -4220,7 +4224,7 @@ void minigameHudBodPitchRoulette(void) {
             }
         } else {
             if (*timer >= 0x32) {
-                if (bOD_bB_pitchRouletteTypes[(scene->_1E + 1U) % 7] == scene->_20) {
+                if (bOD_bB_pitchRouletteTypes[(scene->_1E + 1U) % BOD_ROULETTE_SLOT_COUNT] == scene->_20) {
                     scene->_1A = 1;
                 }
             }
@@ -4228,7 +4232,7 @@ void minigameHudBodPitchRoulette(void) {
         HUD_RECORD(scene, 2)->playMode = g_Minigame.pauseInd == 0;
         if (hudRecordFinished(HUD_RECORD(scene, 2)) != FALSE) {
             HUD_RECORD(scene, 2)->frame = 0;
-            scene->_1E = (scene->_1E + 1U) % 7;
+            scene->_1E = (scene->_1E + 1U) % BOD_ROULETTE_SLOT_COUNT;
             if (scene->_1A != 0) {
                 HUD_RECORD(scene, 2)->playMode = UI_PLAY_STOP;
                 sndFXKeyOff(scene->sndHandle);
@@ -4277,7 +4281,7 @@ void minigameHudBodPitchRoulette(void) {
     n = bOD_bB_pitchRouletteTypes[scene->_1E];
     overrideUIPartTexture(scene, 3, 1, US_JP(0x15B, 0x15D), n);
     overrideUIPartTexture(scene, 3, 2, US_JP(0x15C, 0x15E), n);
-    n = bOD_bB_pitchRouletteTypes[(scene->_1E + 1U) % 7];
+    n = bOD_bB_pitchRouletteTypes[(scene->_1E + 1U) % BOD_ROULETTE_SLOT_COUNT];
     overrideUIPartTexture(scene, 4, 1, US_JP(0x15B, 0x15D), n);
     overrideUIPartTexture(scene, 4, 2, US_JP(0x15C, 0x15E), n);
 }
@@ -4615,9 +4619,9 @@ void minigameHudWallBallBowserPenalty(void) {
             i++;
         } while (i < MINIGAME_PLAYER_COUNT);
         scene->_1E = 0;
-        scene->state = MINIGAME_WALL_BALL_BOWSER_PENALTY_STATE_SHOW_WAIT;
+        scene->state = MINIGAME_WALL_BALL_BOWSER_PENALTY_STATE_WAIT_NEXT_PLAY;
         break;
-    case MINIGAME_WALL_BALL_BOWSER_PENALTY_STATE_SHOW_WAIT:
+    case MINIGAME_WALL_BALL_BOWSER_PENALTY_STATE_WAIT_NEXT_PLAY:
         if (scene->_1E == 0) {
             break;
         }
