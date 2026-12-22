@@ -65,6 +65,17 @@ static u32 pad_05_00001728_bss;
 static const f32 maxPitchCharge = 1.0f;
 
 
+// Stage of a bullet (Bowser) star pitch: before the loop, looping, then loop finished.
+typedef enum _BULLET_PITCH_STAGE {
+    BULLET_PITCH_STAGE_BEFORE_LOOP = 0,
+    BULLET_PITCH_STAGE_LOOPING = 1,
+    BULLET_PITCH_STAGE_LOOP_DONE = 2,
+} BULLET_PITCH_STAGE;
+
+// pickOffLoc is a base (BASE_FIRST to BASE_THIRD) or one of these.
+#define PICKOFF_LOC_NO_THROW 4
+#define PICKOFF_LOC_STEAL 5
+
 // Frames from the last out to the scene change, by how the at-bat ended.
 #define AT_BAT_END_TRANSITION_FRAMES 0x78
 #define GAME_OVER_TRANSITION_FRAMES 0xC3
@@ -284,7 +295,7 @@ void setDefaultInMemPitcher(void) {
     g_Pitcher.peachDaisyAnimationHappened = 0;
     g_Pitcher.anyCurveInput = 0;
     g_Pitcher.bulletPitchFrameCounter = 0;
-    g_Pitcher.bulletPitchStageCode = 0;
+    g_Pitcher.bulletPitchStageCode = BULLET_PITCH_STAGE_BEFORE_LOOP;
     g_Pitcher.eggBallBounceNumber = 0;
     g_Pitcher.framesSinceFirstEggBounce = 0;
     g_Pitcher.pitcherOffCenter = 0;
@@ -362,7 +373,7 @@ void waitingForPitch(void) {
         g_Pitcher.currentStateFrameCounter = 0;
         return;
     }
-    if (g_HudEventQueue.currentEvent == 0xC) {
+    if (g_HudEventQueue.currentEvent == HUD_BANNER_GAME_START) {
         g_Pitcher.currentStateFrameCounter = 0;
         return;
     }
@@ -504,7 +515,7 @@ void pitchingWindUpFunction(void) {
         } else {
             g_Pitcher.ChargePitchType = CHARGE_PITCH_TYPE_CHARGING;
         }
-        if (g_Pitcher.framesAHeldForChargePitches >= chargePitchFrames[0]) {
+        if (g_Pitcher.framesAHeldForChargePitches >= chargePitchFrames[CHARGE_PITCH_FRAMES_HOLD_TO_START]) {
             g_Pitcher.framesAHeldForChargePitches = 0;
         } else {
             return;
@@ -570,7 +581,7 @@ void pitchingWindUpFunction(void) {
                 g_Pitcher.pitchChargeFrames++;
             } else {
                 g_Pitcher.ChargePitchType = CHARGE_PITCH_TYPE_SLIDER;
-                if (g_Pitcher.windupCountdownUntilBallReleased < chargePitchFrames[2]) {
+                if (g_Pitcher.windupCountdownUntilBallReleased < chargePitchFrames[CHARGE_PITCH_FRAMES_PERFECT_WINDOW]) {
                     g_Pitcher.ChargePitchType = CHARGE_PITCH_TYPE_PERFECT;
                     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
                         playSoundEffect(0x1B5);
@@ -1197,10 +1208,10 @@ void pitchInAirFunction(void) {
         do {
             if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BOWSER || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BOWSERJR) {
                 if (g_Ball.pitchHangtimeCounter >= g_Pitcher.bulletPitchLoopStartingFrame &&
-                    g_Pitcher.bulletPitchStageCode == 0) {
-                    g_Pitcher.bulletPitchStageCode = 1;
+                    g_Pitcher.bulletPitchStageCode == BULLET_PITCH_STAGE_BEFORE_LOOP) {
+                    g_Pitcher.bulletPitchStageCode = BULLET_PITCH_STAGE_LOOPING;
                 }
-                if (g_Pitcher.bulletPitchStageCode == 1) {
+                if (g_Pitcher.bulletPitchStageCode == BULLET_PITCH_STAGE_LOOPING) {
                     bulletPitch_updateLoop();
                     break;
                 }
@@ -1227,7 +1238,7 @@ void pitchInAirFunction(void) {
         g_Ball.ballPosition.x = g_Pitcher.ballCurrentPosition.x + g_Pitcher.pitchX_parabolicAdjustment;
         g_Ball.ballPosition.y = g_Pitcher.ballCurrentPosition.y + g_Pitcher.pitchY_parabolicAdjustment;
         g_Ball.ballPosition.z = g_Pitcher.ballCurrentPosition.z;
-        if ((g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BOWSER || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BOWSERJR) && g_Pitcher.bulletPitchStageCode == 1) {
+        if ((g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BOWSER || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BOWSERJR) && g_Pitcher.bulletPitchStageCode == BULLET_PITCH_STAGE_LOOPING) {
             g_Ball.ballPosition.x += g_Pitcher.starPitchPositionAdjustment.x;
             g_Ball.ballPosition.y += g_Pitcher.starPitchPositionAdjustment.y;
             g_Ball.ballPosition.z += g_Pitcher.starPitchPositionAdjustment.z;
@@ -1479,7 +1490,7 @@ void bulletPitch_updateLoop(void) {
     f32 loopRadius;
     g_Pitcher.bulletPitchFrameCounter++;
     if (g_Pitcher.bulletPitchFrameCounter >= g_Pitcher.bulletPitchLoopFrames) {
-        g_Pitcher.bulletPitchStageCode = 2;
+        g_Pitcher.bulletPitchStageCode = BULLET_PITCH_STAGE_LOOP_DONE;
     } else {
         angle = (f32)g_Pitcher.bulletPitchFrameCounter / (f32)g_Pitcher.bulletPitchLoopFrames;
         angle *= 6.2831855f;
@@ -1813,18 +1824,18 @@ BOOL waitingForPitch_checkForPickoffs(void) {
             if (!(controls->newButtonInput & INPUT_BUTTON_B)) {
                 break;
             }
-            g_Pitcher.pickOffLoc = 4;
+            g_Pitcher.pickOffLoc = PICKOFF_LOC_NO_THROW;
             if (controls->buttonInput & INPUT_BUTTON_LEFT) {
                 if (g_Runners[3].runnerStatus != RUNNER_STATUS_NONE) {
-                    g_Pitcher.pickOffLoc = 3;
+                    g_Pitcher.pickOffLoc = BASE_THIRD;
                 }
             } else if (controls->buttonInput & INPUT_BUTTON_UP) {
                 if (g_Runners[2].runnerStatus != RUNNER_STATUS_NONE) {
-                    g_Pitcher.pickOffLoc = 2;
+                    g_Pitcher.pickOffLoc = BASE_SECOND;
                 }
             } else if (controls->buttonInput & INPUT_BUTTON_RIGHT) {
                 if (g_Runners[1].runnerStatus != RUNNER_STATUS_NONE) {
-                    g_Pitcher.pickOffLoc = 1;
+                    g_Pitcher.pickOffLoc = BASE_FIRST;
                 }
             }
         }
@@ -1845,7 +1856,7 @@ BOOL startLiveBallIfRunnerLeavesEarly(void) {
     for (i = 1; i < 4; i++) {
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD &&
             g_Runners[i].percentTowardsNextBase > 0.5f) {
-            g_Pitcher.pickOffLoc = 4;
+            g_Pitcher.pickOffLoc = PICKOFF_LOC_NO_THROW;
             transitionToLiveBallWithoutContact(0);
             return 1;
         }
@@ -1882,7 +1893,7 @@ BOOL runnerStealing_TransitionToLiveViewIndicator(void) {
     }
     for (i = 1; i < 4; i++) {
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD && g_Runners[i].steal_forcedBaseToGoToOnWalk != STEAL_FORCED_BASE_NONE) {
-            g_Pitcher.pickOffLoc = 5;
+            g_Pitcher.pickOffLoc = PICKOFF_LOC_STEAL;
             transitionToLiveBallWithoutContact(1);
             if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT) {
                 recordBatterOut();

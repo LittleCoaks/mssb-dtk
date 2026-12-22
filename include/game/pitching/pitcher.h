@@ -3,6 +3,10 @@
 
 #include "mssbTypes.h"
 
+// Indexes into chargePitchFrames (declared in gameplay_tables.h).
+#define CHARGE_PITCH_FRAMES_HOLD_TO_START 0
+#define CHARGE_PITCH_FRAMES_PERFECT_WINDOW 2
+
 BOOL startLiveBallIfRunnerLeavesEarly(void);
 BOOL runnerStealing_TransitionToLiveViewIndicator(void);
 BOOL waitingForPitch_checkForPickoffs(void);
