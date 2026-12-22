@@ -70,7 +70,7 @@ static inline void teamManagement_setRosterView(u8 team, u8 view) {
         updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CHANGE_ROSTER_VIEW);
         sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
     } else {
-        sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
+        sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
     }
 }
 
@@ -325,7 +325,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
         }
         if (g_d_GameSettings.activeRel == ACTIVE_REL_GAME) {
             if (g_TeamManagement.teamManagement_cursorPos[team] != 0 && g_TeamManagement.teamMenuType[team] == TEAM_MENU_TYPE_BATTER_SWAP) {
-                sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
                 return;
             }
         }
@@ -343,7 +343,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
                 g_TeamManagement.teamManagementProcessID = TEAM_MANAGEMENT_PROCESS_UNLOAD_MENU_1;
             }
             if (g_TeamManagement.teamManagement_cursorPos[team] != 0) {
-                sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
                 return;
             }
             if (g_d_GameSettings.activeRel == ACTIVE_REL_GAME) {

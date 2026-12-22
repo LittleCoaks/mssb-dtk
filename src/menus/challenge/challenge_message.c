@@ -1,4 +1,5 @@
 #include "menus/challenge/challenge_message.h"
+#include "menus/system/menu_sounds.h"
 #include "menus/challenge/menu_message_script.h"
 #include "game/challenge/challenge_state.h"
 #include "main/system/scene_task_list.h"
@@ -7615,13 +7616,13 @@ s16 menuMessage_step(void) {
             confirmed = FALSE;
             if (g_PadInput[menuWork->activePort].rep & PAD_BUTTON_UP) {
                 menuWork->choice = (menuWork->choice + 1) % 2;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
             } else if (g_PadInput[menuWork->activePort].rep & PAD_BUTTON_DOWN) {
                 menuWork->choice = (menuWork->choice + 1) % 2;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
             }
             if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_A) {
-                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
                 confirmed = TRUE;
             } else if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_B) {
                 if (menuWork->choice == 0) {
@@ -7629,7 +7630,7 @@ s16 menuMessage_step(void) {
                 } else {
                     confirmed = TRUE;
                 }
-                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
             }
             if (confirmed) {
                 menuWork->_196FCA[1] = 0;
@@ -7643,13 +7644,13 @@ s16 menuMessage_step(void) {
             confirmed = FALSE;
             if (g_PadInput[menuWork->activePort].rep & PAD_BUTTON_UP) {
                 menuWork->choice = (menuWork->choice + 2) % 3;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
             } else if (g_PadInput[menuWork->activePort].rep & PAD_BUTTON_DOWN) {
                 menuWork->choice = (menuWork->choice + 1) % 3;
-                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
             }
             if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_A) {
-                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
                 confirmed = TRUE;
             } else if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_B) {
                 if (menuWork->choice == 0 || menuWork->choice == 1) {
@@ -7657,7 +7658,7 @@ s16 menuMessage_step(void) {
                 } else {
                     confirmed = TRUE;
                 }
-                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
             }
             if (confirmed) {
                 menuWork->_196FCA[1] = 0;

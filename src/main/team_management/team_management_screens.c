@@ -328,7 +328,7 @@ void battingOrderProcessInputs(MenuScene* scene, s32 port) {
                 transferStatsToInMemRoster((u8)port);
                 playMenuInputSound(INPUT_TRIGGER_L);
             } else {
-                sndFXStartEx(MENU_SFX_LOCKED, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
             }
             if (g_TeamManagement.teamManagement_cursorPos[port] != 0 &&
                 g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {

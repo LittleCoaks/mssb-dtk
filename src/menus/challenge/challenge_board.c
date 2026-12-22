@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0788
 #include "menus/challenge/challenge_board.h"
+#include "menus/system/menu_sounds.h"
 #include "main/challenge/unlocks.h"
 #include "menus/challenge/challenge_character_progress.h"
 #include "header_rep_data.h"
@@ -7879,7 +7880,7 @@ void challenge_boardMain(void) {
             if (CURRENT_NODE.state == CHALLENGE_NODE_STATE_OPEN && CURRENT_NODE.eventKind == CHALLENGE_NODE_CAPTAIN &&
                 CURRENT_NODE.captain != challengeState->captain &&
                 challenge_isMapCaptainUnrecruited(challengeState->currentNode) == FALSE) {
-                sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_DENIED, menuFxVolumes[3], 0x3F, 0);
                 break;
             }
             if (CURRENT_NODE.state == CHALLENGE_NODE_STATE_OPEN && CURRENT_NODE.eventKind == CHALLENGE_NODE_TOY_FIELD &&
@@ -7911,7 +7912,7 @@ void challenge_boardMain(void) {
                 item->childResult = 0;
                 largeMenuTable->timer = 0x10;
                 SHOW_GROUP(MAP_GROUP_PAUSE_MENU) = 1;
-                sndFXStartEx(0x1BF, menuFxVolumes[8], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_OPEN, menuFxVolumes[8], 0x3F, 0);
                 challengeState->eventActive = 1;
                 SCENE_STATE = BOARD_PAUSE_OPENING;
             } else if (pad & INPUT_TRIGGER_R) {
@@ -8588,22 +8589,22 @@ void challenge_boardMain(void) {
             if (card->cardDeclined == 1 && menuWork->boardMenuCursor == BOARD_MENU_SAVE) {
                 menuWork->boardMenuCursor = (menuWork->boardMenuCursor + BOARD_MENU_COUNT - 1) % BOARD_MENU_COUNT;
             }
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
         } else if (held & INPUT_BUTTON_DOWN) {
             menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 1) % BOARD_MENU_COUNT;
             if (card->cardDeclined == 1 && menuWork->boardMenuCursor == BOARD_MENU_SAVE) {
                 menuWork->boardMenuCursor = (menuWork->boardMenuCursor + 1) % BOARD_MENU_COUNT;
             }
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
         }
         {
             u16 pressed = PAD.trg;
             if (pressed & INPUT_BUTTON_A) {
                 SCENE_STATE = BOARD_PAUSE_PICKED;
-                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
             } else if (pressed & (INPUT_BUTTON_B | INPUT_BUTTON_START)) {
                 SCENE_STATE = BOARD_PAUSE_CLOSE;
-                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
+                sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
             }
         }
         break;

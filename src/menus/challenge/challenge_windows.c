@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "menus/challenge/challenge_windows.h"
+#include "menus/system/menu_sounds.h"
 #include "main/system/scene_task_list.h"
 #include "main/ui/File_0x800204cc.h"
 #include "game/UnknownHomes_Game.h"
@@ -140,14 +141,14 @@ void menuMessage_yesNoTask(void) {
         input = repeatButtons();
         if ((input & INPUT_BUTTON_LEFT) && menuWork->yesNoAnswer == 1) {
             menuWork->yesNoAnswer = 0;
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
         } else if ((input & INPUT_BUTTON_RIGHT) && menuWork->yesNoAnswer == 0) {
             menuWork->yesNoAnswer = 1;
-            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
         }
         input = pressedButtons();
         if (input & INPUT_BUTTON_A) {
-            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[1], 0x3F, 0);
             cur->phase = PROMPT_PHASE_CLOSE;
         } else if (input & INPUT_BUTTON_B) {
             if (menuWork->yesNoAnswer == 0) {
@@ -156,7 +157,7 @@ void menuMessage_yesNoTask(void) {
                 cur->arg = 1;
                 cur->phase = PROMPT_PHASE_CLOSE;
             }
-            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
+            sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[2], 0x3F, 0);
         }
         break;
     case PROMPT_PHASE_CLOSE:

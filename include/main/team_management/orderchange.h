@@ -7,8 +7,8 @@
 
 /* Sound effects of the team management menus. The menu sounds are MENU_SFX_*. */
 typedef enum _TM_SOUND {
-    TM_SOUND_SCOUT_FLAG = 0x1B1,       // a scout flag lit, in game (activeRel == ACTIVE_REL_GAME)
-    TM_SOUND_SCOUT_FLAG_MENU = 0x1E6,  // a scout flag lit, outside game (activeRel != ACTIVE_REL_GAME)
+    TM_SOUND_SCOUT_FLAG = 0x1B1,       // a scout flag lit (activeRel == ACTIVE_REL_GAME)
+    TM_SOUND_SCOUT_FLAG_MENU = 0x1E6,  // a scout flag lit (activeRel != ACTIVE_REL_GAME)
 } TM_SOUND;
 
 // The top of a stat bar in the team management stat views and the Challenge stat caps.
