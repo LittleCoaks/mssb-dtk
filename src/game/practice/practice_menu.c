@@ -29,14 +29,14 @@
 #include "main/frontend/File_0x8004cc18.h"
 #include "game/hud/match_hud_state.h"
 #include "main/system/system_state.h"
+#include "main/frontend/File_0x8004e5b4.h"
+#include "main/frontend/File_0x800506e8.h"
 
 extern u8 menuFxVolumes[];
 extern SceneChangeState sceneTransition;
 extern u8 practice_subMenu_length[][5];
 extern u8 practiceMenu_typeIconOrder[];
 extern u8 practiceMenu_baserunningPreviewChars[];
-extern u8 charSelectStruct[];
-extern void charGrid_setSlotTeam(int team, int charID, BOOL add);
 extern int getCursorCharacter(int team);
 
 #define CHAR_STATS(charID) (((CharacterStats*)&Static_Stats_Tables)[(charID)])
@@ -85,7 +85,7 @@ void practiceMenu(void) {
 void practiceMenu_setScreen(int screen) {
     g_Practice.practiceMenuScreen = screen;
     g_Practice.practiceState = PRACTICE_STATE_0;
-    pauseControl.state = 0;
+    pauseControl.state = PRACTICE_PAUSE_STATE_OPEN;
     g_Practice.practiceMenu_framesOnCurrMenuScreen = 0;
     g_Practice.framesInCurrTransitionState = 0;
 }
@@ -497,7 +497,7 @@ void practiceMenu_updateCharacterSelect(void) {
 
         if ((input->newButtonInput & INPUT_BUTTON_A) && g_Minigame.selectSlots[i].charID >= 0 &&
             g_Minigame.selectSlots[i].onBottomControlInd == 0) {
-            if ((s8)charSelectStruct[0x7F + i] < 0 && g_Minigame.selectSlots[i].charID == g_Minigame.selectSlots[i].loadedCharID &&
+            if (charSelectStruct.randomTimer[i] < 0 && g_Minigame.selectSlots[i].charID == g_Minigame.selectSlots[i].loadedCharID &&
                 g_Minigame.selectSlots[i].loadedHandedness == g_Minigame.selectSlots[i].wantedHandedness &&
                 g_Minigame.selectSlots[i].charReadyInd != 0 && g_Minigame.selectSlots[i].charReadyPrevInd != 0) {
                 g_Minigame.selectSlots[i].confirmedInd = TRUE;

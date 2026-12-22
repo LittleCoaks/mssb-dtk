@@ -29,6 +29,7 @@
 #include "game/match_setup/ai_tables.h"
 #include "game/minigame/minigame_tables.h"
 #include "game/stadium/stadium_framework.h"
+#include "game/hud/match_hud_state.h"
 
 void fielderControl_classifyControlStickDirection(void);
 
@@ -14883,7 +14884,7 @@ void updateVariablesPostCatch(int fielderIndex) {
             g_Ball.hangtimeOfHit + 15 > g_Ball.framesSinceHit &&
             g_FieldingLogic.infieldFlyIndicator == 0 &&
             g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-            QueueTextToDisplay(4, 0);
+            QueueTextToDisplay(HUD_BANNER_FAIR, 0);
         }
     }
 
@@ -14908,12 +14909,12 @@ void updateVariablesPostCatch(int fielderIndex) {
                         runner->timeStandingOnBase < 0x78) {
                         if (runner->tagUpStatus != TAG_UP_TYPE_MUST_RETURN ||
                             runner->startingBase_baseAchieved == runner->baseStandingOn) {
-                            QueueTextToDisplay(2, 0);
+                            QueueTextToDisplay(HUD_BANNER_SAFE, 0);
                         }
                     }
                 } else if (runner->runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY) {
                     if (fielder->locationResponsibleForCovering == COVER_LOCATION_HOME && runner->timeStandingOnBase < 0x3c) {
-                        QueueTextToDisplay(2, 0);
+                        QueueTextToDisplay(HUD_BANNER_SAFE, 0);
                     }
                 }
             }

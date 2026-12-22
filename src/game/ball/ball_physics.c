@@ -22,11 +22,11 @@
 #include "game/batting/star_swing_peach_daisy.h"
 #include "game/math/saturating_increment.h"
 #include "game/hud/match_hud_state.h"
+#include "game/ball/ball_contact_burst.h"
+#include "main/effects/File_0x80064344.h"
 
 extern void QueueTextToDisplay(int popupCode, int unused);
 extern void CrossProduct(VecXYZ* out, VecXYZ* a, VecXYZ* b);
-extern void ballCollisionBurst_spawn(int kind, u8 animByte, VecXYZ* pos, VecXYZ* vel);
-extern void handleBallRollInWater(VecXYZ* pos, VecXYZ* vel);
 static const f32 zeroCoord = 0.0f;
 static const f32 mediumHitMaxDistance = 10.0f;
 static const f32 deadBallSpeedKept = 0.3f;
@@ -536,7 +536,7 @@ void calculateImplicationsOfTheHitTrajectory(void) {
     }
 
     if (g_FieldingLogic.infieldFlyIndicator != 0 && g_Ball.framesSinceHit == 0x3C) {
-        QueueTextToDisplay(6, 0);
+        QueueTextToDisplay(HUD_BANNER_INFIELD_FLY, 0);
     }
 
     estimateWhereBallWillHitWall(0);
@@ -1320,7 +1320,7 @@ void checkFoulBallNearHome(void) {
             }
         }
         if (runnerWasOut == 0) {
-            QueueTextToDisplay(3, 0);
+            QueueTextToDisplay(HUD_BANNER_FOUL, 0);
         }
     }
 }
@@ -1853,7 +1853,7 @@ void foulBall(void) {
             }
         }
         if (runnerWasOut == 0) {
-            QueueTextToDisplay(3, 0);
+            QueueTextToDisplay(HUD_BANNER_FOUL, 0);
         }
     }
 }
@@ -1883,7 +1883,7 @@ void setDeadBall_foulBall(void) {
                 }
             }
             if (runnerWasOut == 0) {
-                QueueTextToDisplay(3, 0);
+                QueueTextToDisplay(HUD_BANNER_FOUL, 0);
             }
         }
     }
@@ -1900,7 +1900,7 @@ void setDeadBall_homeRun(void) {
         g_Ball.AtBat_ContactResult = 1;
         g_Ball.ballInitialHitDoneInd = 1;
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-            QueueTextToDisplay(0xF, 0);
+            QueueTextToDisplay(HUD_BANNER_HOME_RUN, 0);
         }
     }
 }
@@ -1917,7 +1917,7 @@ void setDeadBall_groundRuleDoubleOrBallDead(void) {
             g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
             g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
             g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
-            QueueTextToDisplay(7, 0);
+            QueueTextToDisplay(HUD_BANNER_GROUND_RULE_DOUBLE, 0);
         }
     }
 }
@@ -1930,7 +1930,7 @@ void setDeadBall_ballDead(void) {
         g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
         g_Ball.deadBallReason = DEAD_BALL_REASON_BALL_DEAD;
         if (g_RunningLogic.runnersOnFieldMask != 0) {
-            QueueTextToDisplay(0x14, 0);
+            QueueTextToDisplay(HUD_BANNER_BALL_DEAD, 0);
         }
     }
 }
@@ -2016,7 +2016,7 @@ void processBallInAir_Landed(void) {
         g_Ball.ballInitialHitDoneInd = 1;
         g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_LANDED;
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-            QueueTextToDisplay(4, 1);
+            QueueTextToDisplay(HUD_BANNER_FAIR, 1);
         }
     } else if (foul_checkIfFoul(g_Ball.ballPosition.x, g_Ball.ballPosition.z)) {
         if (foul_ifBallConsideredPastTheBases(g_Ball.ballPosition.x, g_Ball.ballPosition.z) ||
@@ -2030,7 +2030,7 @@ void processBallInAir_Landed(void) {
         g_Ball.ballInitialHitDoneInd = 1;
         if (foul_isBallWithin3mFair(g_Ball.ballPosition.x, g_Ball.ballPosition.z) &&
             g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-            QueueTextToDisplay(4, 1);
+            QueueTextToDisplay(HUD_BANNER_FAIR, 1);
         }
     }
 
@@ -2079,7 +2079,7 @@ void processLandedBallBouncing(void) {
         }
     } else if (g_Ball.numFieldersWhoHandledBallDuringPlay != 0 && g_Ball.framesOnGroundUntilPickedUp == 0 &&
                g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_LANDED) {
-        QueueTextToDisplay(4, 1);
+        QueueTextToDisplay(HUD_BANNER_FAIR, 1);
     }
 
     if (g_Ball.framesOnGroundUntilPickedUp < 3) {
@@ -2103,13 +2103,13 @@ void fairOrFoulBall(BALL_COLLISION_TYPE collType) {
             g_Ball.ballInitialHitDoneInd = 1;
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
                 if (foul_isBallWithin3mFair(g_Ball.ballPosition.x, g_Ball.ballPosition.z)) {
-                    QueueTextToDisplay(4, 1);
+                    QueueTextToDisplay(HUD_BANNER_FAIR, 1);
                 } else if (g_Ball.ballPosition.y < fairCallMaxBallHeight) {
                     int i;
 
                     for (i = 0; i < 9; i++) {
                         if (g_Fielders[i].distanceFromBall < 2.0f) {
-                            QueueTextToDisplay(4, 1);
+                            QueueTextToDisplay(HUD_BANNER_FAIR, 1);
                             break;
                         }
                     }
@@ -2170,7 +2170,7 @@ void handleBallHitDeadBallOutcome(void) {
                 g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_LANDED;
                 g_Ball.ballInitialHitDoneInd = 1;
                 if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-                    QueueTextToDisplay(0xF, 0);
+                    QueueTextToDisplay(HUD_BANNER_HOME_RUN, 0);
                 }
             }
             g_Ball.homeRunInd = 1;
@@ -2184,7 +2184,7 @@ void handleBallHitDeadBallOutcome(void) {
                 g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
                 g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
                 g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
-                QueueTextToDisplay(7, 0);
+                QueueTextToDisplay(HUD_BANNER_GROUND_RULE_DOUBLE, 0);
             }
         }
     }
@@ -2246,7 +2246,7 @@ static inline void deadBallGroundRuleDouble(void) {
             g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
             g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
             g_Ball.deadBallReason = DEAD_BALL_REASON_GROUND_RULE_DOUBLE;
-            QueueTextToDisplay(7, 0);
+            QueueTextToDisplay(HUD_BANNER_GROUND_RULE_DOUBLE, 0);
         }
     }
 }
@@ -2394,7 +2394,7 @@ void ballCollisionLogic(void) {
         if (g_Ball.ballIsRollingIndicator == 0) {
             ballCollisionBurst_spawn(collKind, g_MatchHudState[MATCH_HUD_BALL_BURST_STYLE], &g_Ball.ballPosition, &g_Ball.physicsSubstruct.velocity);
         } else if (collKind == BALL_COLLISION_TYPE_WATER) {
-            handleBallRollInWater(&g_Ball.ballPosition, &g_Ball.physicsSubstruct.velocity);
+            handleBallRollInWater((Vec*)&g_Ball.ballPosition, (Vec*)&g_Ball.physicsSubstruct.velocity);
         }
         if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR) {
             handleBallBounceAndRoll(&g_Ball.physicsSubstruct.velocity.y, 0, &g_Ball.ballIsRollingIndicator, FALSE);
@@ -2778,7 +2778,7 @@ void checkForBallDead(void) {
                             }
                         }
                         if (runnerWasOut == 0) {
-                            QueueTextToDisplay(3, 0);
+                            QueueTextToDisplay(HUD_BANNER_FOUL, 0);
                         }
                     }
                 }
@@ -2809,7 +2809,7 @@ void checkForBallDead(void) {
                                     }
                                 }
                                 if (runnerWasOut == 0) {
-                                    QueueTextToDisplay(3, 0);
+                                    QueueTextToDisplay(HUD_BANNER_FOUL, 0);
                                 }
                             }
                         }
@@ -2823,7 +2823,7 @@ void checkForBallDead(void) {
                             g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_LANDED;
                             g_Ball.ballInitialHitDoneInd = 1;
                             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-                                QueueTextToDisplay(0xF, 0);
+                                QueueTextToDisplay(HUD_BANNER_HOME_RUN, 0);
                             }
                         }
                     }
@@ -2854,7 +2854,7 @@ void checkForBallDead(void) {
                                 }
                             }
                             if (runnerWasOut == 0) {
-                                QueueTextToDisplay(3, 0);
+                                QueueTextToDisplay(HUD_BANNER_FOUL, 0);
                             }
                         }
                     }
@@ -2870,7 +2870,7 @@ void checkForBallDead(void) {
                             g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
                             g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
                             g_Ball.deadBallReason = DEAD_BALL_REASON_GROUND_RULE_DOUBLE;
-                            QueueTextToDisplay(7, 0);
+                            QueueTextToDisplay(HUD_BANNER_GROUND_RULE_DOUBLE, 0);
                         }
                     }
                 }
@@ -2904,14 +2904,14 @@ void checkForBallDead(void) {
                     }
                 }
                 if (runnerWasOut == 0) {
-                    QueueTextToDisplay(3, 0);
+                    QueueTextToDisplay(HUD_BANNER_FOUL, 0);
                 }
             }
         } else {
             g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_LANDED;
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
                 if (foul_isBallWithin3mFair(g_Ball.ballPosition.x, g_Ball.ballPosition.z)) {
-                    QueueTextToDisplay(4, 1);
+                    QueueTextToDisplay(HUD_BANNER_FAIR, 1);
                 }
             }
         }

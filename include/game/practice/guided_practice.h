@@ -3,6 +3,27 @@
 
 #include "mssbTypes.h"
 
+/* PauseControl.practiceHelpState */
+typedef enum _PRACTICE_HELP_STATE {
+    PRACTICE_HELP_STATE_OPEN = 0,
+    PRACTICE_HELP_STATE_LOAD = 1,
+    PRACTICE_HELP_STATE_WAIT_FOR_LIST = 2, // until the options have folded away
+    PRACTICE_HELP_STATE_START_APPEAR = 3,
+    PRACTICE_HELP_STATE_APPEAR = 4,
+    PRACTICE_HELP_STATE_INPUT = 5,
+    PRACTICE_HELP_STATE_START_LEAVE = 6,
+    PRACTICE_HELP_STATE_LEAVE = 7
+} PRACTICE_HELP_STATE;
+
+/* The rows of pauseOptionSets that practice uses. */
+typedef enum _PRACTICE_OPTION_SET {
+    PRACTICE_OPTION_SET_PAUSE = 4,
+    PRACTICE_OPTION_SET_PAUSE_LAST_LEVEL = 5, // without "next level"
+    PRACTICE_OPTION_SET_PAUSE_FREEPLAY = 6,
+    PRACTICE_OPTION_SET_COMPLETION = 7,
+    PRACTICE_OPTION_SET_COMPLETION_LAST_LEVEL = 8
+} PRACTICE_OPTION_SET;
+
 // The part of the save mirror that records which practice levels are done.
 typedef struct PracticeProgressView {
     /* 0x0000 */ u8 _00[0xCF4E];

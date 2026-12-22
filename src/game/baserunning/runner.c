@@ -22,6 +22,7 @@
 #include "game/match_setup/match_flow.h"
 #include "game/math/saturating_increment.h"
 #include "game/match_setup/ai_tables.h"
+#include "game/hud/match_hud_state.h"
 
 extern struct {
     VecXZ team[2];
@@ -609,11 +610,11 @@ void running_recordOut(int runnerIdx) {
         }
 
         if (g_Ball.buntInd != FALSE && g_BallsStrikesOuts.strikes >= 3) {
-            QueueTextToDisplay(0x16, 0);
+            QueueTextToDisplay(HUD_BANNER_BUNT_STRIKEOUT, 0);
         } else if (runner->fractionalBasesRan >= 3.8f && g_Ball.baseBallAndFielderAreOn == 0) {
-            QueueTextToDisplay(1, 1);
+            QueueTextToDisplay(HUD_BANNER_OUT, 1);
         } else {
-            QueueTextToDisplay(1, 0);
+            QueueTextToDisplay(HUD_BANNER_OUT, 0);
         }
 
         for (i = 0; i < 3; i++) {
@@ -631,9 +632,9 @@ void running_recordOut(int runnerIdx) {
             }
             endOfGameCheck(0);
             if (g_GameLogic.EventTriggers_EndOfGame != 0) {
-                QueueTextToDisplay(0xd, 0);
+                QueueTextToDisplay(HUD_BANNER_GAME_END, 0);
             } else {
-                QueueTextToDisplay(5, 0);
+                QueueTextToDisplay(HUD_BANNER_SIDE_OVER, 0);
             }
         }
         runner->runnerStatus = RUNNER_STATUS_OUT_DURING_PLAY;
@@ -3260,18 +3261,18 @@ void running_updateBaseArrival(int runnerIdx) {
                         }
                     } else if (g_BallsStrikesOuts.outs < 3 && (runner->tagUpStatus != TAG_UP_TYPE_MUST_RETURN ||
                                                       g_Ball.baseBallAndFielderAreOn == runner->startingBase_baseAchieved)) {
-                        QueueTextToDisplay(2, 0);
+                        QueueTextToDisplay(HUD_BANNER_SAFE, 0);
                     }
                 } else if (baseOnStored == -1 && g_Ball.framesSinceHit > 100 && g_Ball.fielderWBallIndex >= 0 &&
                            g_Ball.ballDistanceFromBase[runner->baseStandingOn] < 2.5f) {
                     if (runner->forceOutCd == FORCE_OUT_TYPE_FORCED_TO_ADVANCE) {
-                        QueueTextToDisplay(2, 0);
+                        QueueTextToDisplay(HUD_BANNER_SAFE, 0);
                     } else if (runner->tagUpStatus == TAG_UP_TYPE_MUST_RETURN) {
-                        QueueTextToDisplay(2, 0);
+                        QueueTextToDisplay(HUD_BANNER_SAFE, 0);
                     } else if (runner->baseOfFailedBodyCheck < 0 && runner->taggedState != RUNNER_TAGGED_IN_ACTION &&
                                runner->runnerStatus != RUNNER_STATUS_OUT_DURING_PLAY &&
                                (g_FieldingLogic.fielderTagType == FIELDER_TAG_RUNNING || g_FieldingLogic.fielderTagType == FIELDER_TAG_UNUSED_4)) {
-                        QueueTextToDisplay(2, 0);
+                        QueueTextToDisplay(HUD_BANNER_SAFE, 0);
                     }
                 }
                 running_updateDistAndFramesToClosestBases(runnerIdx);

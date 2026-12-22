@@ -106,13 +106,13 @@ void animatePracticeScene(void) {
             insertSceneTask(pauseOptionList_init, 2);
         }
     } else if (g_Practice.pauseMenuActive != 0) {
-        if (pauseControl.state == 1 && g_Practice.frames_onPauseScreen2 == 1) {
+        if (pauseControl.state == PRACTICE_PAUSE_STATE_APPEAR && g_Practice.frames_onPauseScreen2 == 1) {
             if (g_MatchHudState[MATCH_HUD_PAUSE_SUB_PANEL_OPEN] == 0) {
                 insertSceneTask(pauseSubPanel_init, 2);
             }
             insertSceneTask(pauseOptionList_init, 2);
         }
-        if (pauseControl.state == 3 && pauseControl.practiceHelpState == 3) {
+        if (pauseControl.state == PRACTICE_PAUSE_STATE_HELP && pauseControl.practiceHelpState == PRACTICE_HELP_STATE_START_APPEAR) {
             insertSceneTask(pausePageIndicator_init, 2);
         }
     }
@@ -180,13 +180,15 @@ void practice_drawHud(void) {
             g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] = 0xF0;
         }
         if (g_Practice.pauseMenuActive != 0) {
-            if (pauseControl.state == 7 || pauseControl.state == 9 || pauseControl.state == 0xB) {
+            if (pauseControl.state == PRACTICE_PAUSE_STATE_PRACTICE_MENU || pauseControl.state == PRACTICE_PAUSE_STATE_LESSON_MENU ||
+                pauseControl.state == PRACTICE_PAUSE_STATE_NEXT_LEVEL) {
                 g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] = 0;
                 g_MatchHudState[MATCH_HUD_AT_BAT_SHOWN] = 0;
             }
         }
         if (g_Practice.completionMenuActive != 0) {
-            if (pauseControl.state == 5 || pauseControl.state == 0xB || pauseControl.state == 7) {
+            if (pauseControl.state == PRACTICE_COMPLETION_STATE_RETRY || pauseControl.state == PRACTICE_COMPLETION_STATE_NEXT_LEVEL ||
+                pauseControl.state == PRACTICE_COMPLETION_STATE_PRACTICE_MENU) {
                 g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] = 0;
                 g_MatchHudState[MATCH_HUD_AT_BAT_SHOWN] = 0;
             }
@@ -760,8 +762,8 @@ void practiceGoalHud_update(void) {
     int i;
     BOOL freed;
 
-    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && (g_Practice.completionMenuActive == 0 || pauseControl.state != 0) &&
-        (g_Practice.pauseMenuActive == 0 || (pauseControl.state != 7 && pauseControl.state != 0xB))) {
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && (g_Practice.completionMenuActive == 0 || pauseControl.state != PRACTICE_COMPLETION_STATE_OPEN) &&
+        (g_Practice.pauseMenuActive == 0 || (pauseControl.state != PRACTICE_PAUSE_STATE_PRACTICE_MENU && pauseControl.state != PRACTICE_PAUSE_STATE_NEXT_LEVEL))) {
         if (scene->_18 == 0) {
             for (i = 0; i < 4; i++) {
                 s16* entry = practiceGoalHud_entries[g_Practice.selectedPracticeType][g_Practice.practiceLevel][i];
@@ -842,7 +844,7 @@ void practiceCompleteBanner_update(void) {
         } else {
             PRACTICE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
         }
-        if (g_Practice.completionMenuActive == 0 || pauseControl.state != 0) {
+        if (g_Practice.completionMenuActive == 0 || pauseControl.state != PRACTICE_COMPLETION_STATE_OPEN) {
             return;
         }
     }

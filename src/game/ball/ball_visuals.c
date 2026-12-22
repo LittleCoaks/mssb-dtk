@@ -711,7 +711,8 @@ void displayBallTrail(void) {
             return;
         }
         if (g_Practice.pauseMenuActive != 0 &&
-            (pauseControl.state == 7 || pauseControl.state == 9 || pauseControl.state == 11)) {
+            (pauseControl.state == PRACTICE_PAUSE_STATE_PRACTICE_MENU || pauseControl.state == PRACTICE_PAUSE_STATE_LESSON_MENU ||
+             pauseControl.state == PRACTICE_PAUSE_STATE_NEXT_LEVEL)) {
             stopBallTrail();
             return;
         }

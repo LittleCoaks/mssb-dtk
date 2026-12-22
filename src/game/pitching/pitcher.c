@@ -37,13 +37,13 @@
 #include "game/math/saturating_increment.h"
 #include "game/hud/match_hud_state.h"
 #include "main/system/system_state.h"
+#include "game/minigame/minigame_tables.h"
 
 /* minigamePlayerSelectedOrder is -1 when no player is selected. This file
  * reads it through a signed-byte lvalue; a plain (s8) cast of the u8 field
  * compiles to different code. */
 #define MINIGAME_SELECTED_ORDER (*(s8*)&g_Minigame.minigamePlayerSelectedOrder)
 
-extern f32 bOD_bB_pitchBallPos[3];
 static u32 lbl_3_bss_172C[7];
 
 extern u8 hitByPitchHitboxes[];
@@ -722,13 +722,13 @@ void endAtBatNonHit(void) {
         if ((g_Pitcher.strikeOutOrWalk == 2 || g_Pitcher.strikeOutOrWalk == 3) && g_RunningLogic.nOffensivePlayersOnField == 4) {
             if (g_Scores.halfInning != 0) {
                 if (g_Scores.Inning >= g_Scores.inningLimit && g_Scores.scores[0].total == g_Scores.scores[1].total) {
-                    QueueTextToDisplay(0xD, 0);
+                    QueueTextToDisplay(HUD_BANNER_GAME_END, 0);
                     g_GameLogic.gameOverInd = 1;
                 } else if (g_Scores.mercyThreshold != 0) {
                     int lead = g_Scores.scores[g_GameLogic.battingTeamIsHome].total -
                                g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total + 1;
                     if (lead >= g_Scores.mercyThreshold) {
-                        QueueTextToDisplay(0x11, 0);
+                        QueueTextToDisplay(HUD_BANNER_MERCY_END, 0);
                         g_GameLogic.gameOverInd = 1;
                     }
                 }
@@ -925,9 +925,9 @@ void pitchBeingReleased(void) {
     character = 0;
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY || g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER ||
         (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BATTING)) {
-        ballCoords.x = bOD_bB_pitchBallPos[0];
-        ballCoords.y = bOD_bB_pitchBallPos[1];
-        ballCoords.z = bOD_bB_pitchBallPos[2];
+        ballCoords.x = bOD_bB_pitchBallPos.x;
+        ballCoords.y = bOD_bB_pitchBallPos.y;
+        ballCoords.z = bOD_bB_pitchBallPos.z;
         ballCoords.y = -ballCoords.y;
     } else {
         if (g_d_GameSettings.minigamesEnabled) {
@@ -1603,7 +1603,7 @@ void pitchCall(void) {
             g_Pitcher.framesSinceAtBatEnded = 0;
             g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_HIT;
             g_Pitcher.currentStateFrameCounter = 0;
-            QueueTextToDisplay(0x10, 0);
+            QueueTextToDisplay(HUD_BANNER_STRIKEOUT, 0);
             if (g_GameLogic.IsStarChance == 1) {
                 if ((g_Scores.Inning < g_Scores.inningLimit || g_Scores.halfInning == 0 || g_BallsStrikesOuts.outs < 2 ||
                      g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total <=
@@ -1621,7 +1621,7 @@ void pitchCall(void) {
                 g_Minigame.toyField_turnPlayer = MINIGAME_SELECTED_ORDER;
             }
         } else {
-            QueueTextToDisplay(8, 0);
+            QueueTextToDisplay(HUD_BANNER_STRIKE, 0);
         }
     } else {
         g_BallsStrikesOuts.balls++;
@@ -1630,7 +1630,7 @@ void pitchCall(void) {
             g_Pitcher.framesSinceAtBatEnded = 0;
             g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_HIT;
             g_Pitcher.currentStateFrameCounter = 0;
-            QueueTextToDisplay(0xA, 0);
+            QueueTextToDisplay(HUD_BANNER_WALK, 0);
             if (g_GameLogic.IsStarChance == 1) {
                 if (g_GameLogic.TeamStars[g_GameLogic.teamBatting] < 5) {
                     g_GameLogic.TeamStars[g_GameLogic.teamBatting]++;
@@ -1641,7 +1641,7 @@ void pitchCall(void) {
                 g_GameLogic.IsStarChance = 3;
             }
         } else {
-            QueueTextToDisplay(9, 0);
+            QueueTextToDisplay(HUD_BANNER_BALL, 0);
         }
     }
     postPitchStatUpdating(0);
@@ -1721,7 +1721,7 @@ void setHitByPitchDeflection(void) {
 void pitch_updateAfterHitByPitch(void) {
     pitch_moveDeflectedBall();
     if (g_Pitcher.currentStateFrameCounter == 10) {
-        QueueTextToDisplay(0xB, 0);
+        QueueTextToDisplay(HUD_BANNER_HIT_BY_PITCH, 0);
         g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_HIT;
         g_Pitcher.currentStateFrameCounter = 0;
         if (g_GameLogic.IsStarChance == 1) {
