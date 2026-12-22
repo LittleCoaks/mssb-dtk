@@ -5,8 +5,8 @@
 #include "C3/actor.h"
 
 struct ANIMBank;
-struct ModelSlotBlock;
-struct ModelOwner;
+struct HandPart;
+struct HandItemSet;
 
 #define ANIM_BANK_KIND_COUNT 6
 
@@ -40,8 +40,8 @@ typedef struct CharacterModel {
         };
     };
     /* 0x028 */ u8 _028[4];
-    /* 0x02C */ struct ModelSlotBlock* effect; // hand pose morphs
-    /* 0x030 */ struct ModelOwner* owner;      // hand item models
+    /* 0x02C */ struct HandPart* handPose; // hand pose morphs
+    /* 0x030 */ struct HandItemSet* handItems; // both hands
     /* 0x034 */ Vec pos;
     /* 0x040 */ Vec rotation; // radians
     /* 0x04C */ f32 speed;    // animation time per frame
