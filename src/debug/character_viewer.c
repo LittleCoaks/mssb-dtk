@@ -106,94 +106,94 @@ extern u32 fn_80062ED4(void *a, void *b);
 extern u8 lbl_800F787C[];
 
 static u8 gap_69EC[4];
-static u8 lbl_1_bss_6988[1][0x64];
-static DbgSel lbl_1_bss_6940[1];
-static DbgBuf68FC lbl_1_bss_68FC;
+static u8 gHandPoseState[1][0x64];
+static DbgSel gMotionSelection[1];
+static DbgBuf68FC gCharViewScene;
 static DbgBuf67E0 gCharViewCamera;
-static void *lbl_1_bss_67CC[5];
-static void *lbl_1_bss_67B8[5];
-static u8 lbl_1_bss_60EC[0x6CC];
-static u32 lbl_1_bss_60E8;
-static u32 lbl_1_bss_60E4;
-static DbgActorTbl *lbl_1_bss_60E0;
-static void *lbl_1_bss_60DC;
+static void *gHandAnims[5];
+static void *gHandTracks[5];
+static u8 gHandActs[0x6CC];
+static u32 gCharacterTask;
+static u32 gGroundTexture;
+static DbgActorTbl *gAttachModels;
+static void *gAttachModelData;
 static u8 gap_60DB;
 static u8 gap_60DA;
-static u8 lbl_1_bss_60A4[NUM_CHOOSABLE_CHARACTERS];
-static u32 lbl_1_bss_60A0[1];
+static u8 gHasHandFiles[NUM_CHOOSABLE_CHARACTERS];
+static u32 gHandFiles[1];
 static u8 lbl_1_bss_5F88[0x118];
 static u8 gap_5F84[4];
 static void *lbl_1_bss_5F80;
-static DbgActorTbl *lbl_1_bss_5F7C;
+static DbgActorTbl *gHandModels;
 static u8 gap_5F7B;
 static u8 gap_5F7A;
 static u8 gap_5F79;
 static u8 lbl_1_bss_5F78;
 static f32 lbl_1_bss_5F74;
-static u8 lbl_1_bss_5F73;
-static u8 lbl_1_bss_5F72;
+static u8 gCharViewSlot;
+static u8 gCharViewCameraMode;
 static u8 gCharViewPage;
 static s8 gCharViewLightIndex;
-static u32 lbl_1_bss_5F6C;
+static u32 gSelectedBone;
 static u8 gap_5F6B;
 static u8 gap_5F6A;
-static u8 lbl_1_bss_5F69;
-static u8 lbl_1_bss_5F68;
-static f32 lbl_1_bss_5F64;
+static u8 gLeftHanded;
+static u8 gMotionPaused;
+static f32 gMotionStep;
 static u8 gap_5F63;
-static s8 lbl_1_bss_5F62;
-static u16 lbl_1_bss_5F60;
-static s32 lbl_1_bss_5F5C;
-static s32 lbl_1_bss_5F58;
-static u8 lbl_1_bss_3758[8][0x500];
-static DbgPtc lbl_1_bss_3258[8][5];
-static DbgSlotEnt lbl_1_bss_3218[8];
+static s8 gGroundTextureIndex;
+static u16 gGroundTextureRepeat;
+static s32 gMotionChangeState;
+static s32 gMotionLength;
+static u8 gSequenceHandKeys[8][0x500];
+static DbgPtc gSequenceHandTracks[8][5];
+static DbgSlotEnt gMotionSequence[8];
 static u8 gap_3217;
-static u8 lbl_1_bss_3216;
-static u8 lbl_1_bss_3215;
-static u8 lbl_1_bss_3214;
-static DbgBuf30C0 lbl_1_bss_30C0;
-static BOOL lbl_1_bss_30BC;
+static u8 gMotionEffectMode;
+static u8 gMotionAdvancing;
+static u8 gMotionEffectLoop;
+static DbgBuf30C0 gRodBody;
+static BOOL gRodTestActive;
 static u8 gap_30BB;
 static u8 gap_30BA;
 static u8 gap_30B9;
-static u8 lbl_1_bss_30B8;
-static u8 lbl_1_bss_30B7;
-static u8 lbl_1_bss_30B6;
-static s16 lbl_1_bss_30B4;
-static u32 lbl_1_bss_30B0;
+static u8 gStopCharacterTask;
+static u8 gSequenceColumn;
+static u8 gSequenceRow;
+static s16 gTrackedBodyStartFrame;
+static u32 gTrackedBodyPageState;
 static u8 gap_30AC[4];
-static s32 lbl_1_bss_30A8;
+static s32 gFirePresetIndex;
 static u8 gap_30A7;
 static u8 gap_30A6;
-static u16 lbl_1_bss_30A4;
+static u16 gMovingEffectId;
 static s32 lbl_1_bss_30A0;
 static s32 lbl_1_bss_309C;
-static u32 lbl_1_bss_3098;
-static u32 lbl_1_bss_3094;
+static u32 gStarTexture;
+static u32 gStarFile;
 static u8 gap_3093;
 static u8 gap_3092;
 static u8 gap_3091;
-static u8 lbl_1_bss_3090;
-static BOOL lbl_1_bss_308C;
-static s32 lbl_1_bss_3088;
-static BOOL lbl_1_bss_3084;
+static u8 gBoneBlinkTimer;
+static BOOL gDumpBones;
+static s32 gBoneListTop;
+static BOOL gModelSetupDone;
 static u8 gap_3083;
 static u8 gap_3082;
-static u8 lbl_1_bss_3081;
-static u8 lbl_1_bss_3080;
+static u8 gLookAtCamera;
+static u8 gHideModel;
 static s32 gCharViewCursor;
 static u8 gap_307B;
 static u8 gap_307A;
 static u8 gap_3079;
-static u8 lbl_1_bss_3078;
-static u32 lbl_1_bss_3074;
+static u8 gShowSpotlight;
+static u32 gMotionFileSetOffset;
 static u8 gap_3073;
 static u8 gap_3072;
 static u8 gap_3071;
-static u8 lbl_1_bss_3070;
+static u8 gLoadHandPoses;
 
-static u16 lbl_1_data_1DC0[44] = {
+static u16 gMirrorPartPairs[44] = {
     0x0016, 0x0010, 0x0017, 0x0011, 0x0018, 0x0012, 0x0019, 0x0013,
     0x001A, 0x0014, 0x001B, 0x0015, 0x0020, 0x001C, 0x0021, 0x001D,
     0x0022, 0x001E, 0x0023, 0x001F, 0x0026, 0x0025, 0x0028, 0x0027,
@@ -223,7 +223,7 @@ static u16 lbl_1_data_1E18[129] = {
 };
 
 static u16 lbl_1_data_1F1A = 0x100;
-static const char *lbl_1_data_1F1C[54] = {
+static const char *gCharacterNames[54] = {
     "MARIO     ", "LUIJI     ", "DONKI     ", "DIDI      ",
     "PEACH     ", "DAISY     ", "YOSSI     ", "B_MARIO   ",
     "B_LUIJI   ", "KUPPA     ", "WARIO     ", "WALUIJI   ",
@@ -250,7 +250,7 @@ static const char *gMotionCategoryNames[7] = {
     "Catcher", "Dir", "Other",
 };
 
-static u8 lbl_1_data_2390[8] = {
+static u8 gMotionCategoryEnabled[8] = {
     0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x00,
 };
 
@@ -1378,11 +1378,11 @@ static u32 DebugCharacterHandFiles[NUM_CHOOSABLE_CHARACTERS * 4] = {
     ASSET_HAND_DEBUG_VIEWER_BOOMERANG_BRO,
 };
 
-static u8 lbl_1_data_A938[8] = {
+static u8 gMotionCategoryBaseIds[8] = {
     0x4B, 0x2D, 0x00, 0x3F, 0x3D, 0x69, 0x00, 0x00,
 };
 
-static void * lbl_1_data_A940[4] = {
+static void * gGroundTextureFile[4] = {
     (void *)0x0, (void *)0x200, (void *)0x18AAF800, (void *)0x15450,
 };
 
@@ -1401,42 +1401,42 @@ static s16 gCharViewCharacterIds[NUM_CHOOSABLE_CHARACTERS] = {
     48, 49, 50, 51, 52, 53,
 };
 
-static DbgDrawRow lbl_1_data_A9E4[2] = {
-    {0, (void *)fn_1_11714},
-    {0, (void *)fn_1_11714},
+static DbgDrawRow gCaptureCubeDraw[2] = {
+    {0, (void *)charView_drawCaptureCube},
+    {0, (void *)charView_drawCaptureCube},
 };
 
-static DbgDrawRow lbl_1_data_AA54[2] = {
-    {2, (void *)fn_1_1125C},
-    {2, (void *)fn_1_1125C},
+static DbgDrawRow gGroundDraw[2] = {
+    {2, (void *)charView_drawGround},
+    {2, (void *)charView_drawGround},
 };
 
-static DbgDrawRow lbl_1_data_AAC4[2] = {
-    {2, (void *)fn_1_10CEC},
-    {2, (void *)fn_1_10CEC},
+static DbgDrawRow gBoneDraw[2] = {
+    {2, (void *)charView_drawBones},
+    {2, (void *)charView_drawBones},
 };
 
-static DbgDrawRow lbl_1_data_AB34[2] = {
-    {2, (void *)fn_1_C5AC},
-    {2, (void *)fn_1_C5AC},
+static DbgDrawRow gSpotlightDraw[2] = {
+    {2, (void *)charView_drawSpotlight},
+    {2, (void *)charView_drawSpotlight},
 };
 
-static f32 lbl_1_data_ABA4 = 0.5f;
+static f32 gMotionSpeed = 0.5f;
 
 static void * lbl_1_data_ABA8[3] = {
     (void *)0x1000000, "MARIO CRAY", "MARIO GRASS",
 };
 
 static void (*gCharViewPages[18])(void) = {
-    charView_topPage, charView_mainPage, charView_editLights, fn_1_15CE0, fn_1_15760, fn_1_1540C, fn_1_151F8, fn_1_E098, fn_1_EA20,
-    fn_1_106C4, fn_1_10458, fn_1_10044, fn_1_FB98, fn_1_F6E4, fn_1_F37C, fn_1_F2F8, fn_1_F0D0, fn_1_F040,
+    charView_topPage, charView_mainPage, charView_editLights, charView_cameraPage, charView_motionPage, charView_bonePage, fn_1_151F8, charView_sequencePage, charView_trackedBodyPage,
+    charView_lookAtPage, charView_effectMenuPage, charView_arcEffectPage, fn_1_FB98, charView_burstEffectPage, charView_movingEffectPage, charView_flareEffectPage, charView_fireEffectPage, fn_1_F040,
 };
 
-static char lbl_1_data_ABFC[0x40] = "CAMERA";
+static char gCameraPageTitle[0x40] = "CAMERA";
 
-static char lbl_1_data_AC3C[0x40] = "MODEL";
+static char gModelPageTitle[0x40] = "MODEL";
 
-static DbgCallRow lbl_1_data_AC7C[2] = {
+static DbgCallRow gNearProjectionDraw[2] = {
     {2, charView_setNearProjection},
     {2, charView_setNearProjection},
 };
@@ -1447,12 +1447,12 @@ static void * lbl_1_data_AC90[3] = {
     (void *)0xFF0A0000, "raw", "reduct",
 };
 
-static DbgDrawRow lbl_1_data_AC9C[2] = {
+static DbgDrawRow gModelDraw[2] = {
     {2, (void *)charView_drawModel},
     {2, (void *)charView_drawModel},
 };
 
-static f32 lbl_1_data_AD0C[3] = {
+static f32 gModelRotation[3] = {
     0.0f, 0.0f, 0.0f,
 };
 
@@ -1464,13 +1464,13 @@ static f32 lbl_1_data_AD24[3] = {
     0.0f, 1.0f, 0.0f,
 };
 
-static f32 lbl_1_data_AD30[24] = {
+static f32 gCubeVertices[24] = {
     -2.5f, -1.0f, 9.5f, -2.5f, -1.0f, 10.5f, -1.5f, -1.0f,
     10.5f, -1.5f, -1.0f, 9.5f, -2.5f, 0.0f, 9.5f, -2.5f,
     0.0f, 10.5f, -1.5f, 0.0f, 10.5f, -1.5f, 0.0f, 9.5f,
 };
 
-static u8 lbl_1_data_AD90[6][4] = {
+static u8 gCubeFaces[6][4] = {
     0x00, 0x03, 0x02, 0x01,
     0x04, 0x05, 0x06, 0x07,
     0x00, 0x04, 0x07, 0x03,
@@ -1479,7 +1479,7 @@ static u8 lbl_1_data_AD90[6][4] = {
     0x01, 0x05, 0x04, 0x00,
 };
 
-static u32 lbl_1_data_ADA8[6] = {
+static u32 gCubeFaceColors[6] = {
     0xFF0000FF, 0xFF00FF, 0xFFFF, 0xFFFF00FF, 0xFF00FFFF, 0xFFFFFF,
 };
 
@@ -1493,15 +1493,15 @@ static u32 teamStarModelFileDescriptorDebug[4] = {
     ASSET_PROP_TEAM_STAR,
 };
 
-static u32 lbl_1_data_ADF0 = 0xFF000080;
-static s32 lbl_1_data_ADF4 = 0x400;
-static f32 lbl_1_data_ADF8 = 1.0f;
-static u32 lbl_1_data_ADFC = 0x3C;
-static f32 lbl_1_data_AE00 = 0.08f;
-static Vec lbl_1_data_AE04 = {0.0f, 0.0f, 10.0f};
-static s16 lbl_1_data_AE10 = 0x200;
-static s16 lbl_1_data_AE12 = 0xBF8;
-static Vec lbl_1_data_AE14 = {0.0f, -1.0f, 0.0f};
+static u32 gArcEffectColor = 0xFF000080;
+static s32 gArcEffectCount = 0x400;
+static f32 gArcEffectSpeed = 1.0f;
+static u32 gArcEffectSpawnFrames = 0x3C;
+static f32 gArcEffectSize = 0.08f;
+static Vec gArcEffectPos = {0.0f, 0.0f, 10.0f};
+static s16 gArcEffectPitch = 0x200;
+static s16 gArcEffectYaw = 0xBF8;
+static Vec gArcEffectDir = {0.0f, -1.0f, 0.0f};
 
 static u32 lbl_1_data_AE20[294] = {
     0x80928000, 0x80008000, 0x4000, 0x40000D62, 0x6D45, 0x4000295D, 0x4DFD, 0x14F1295D,
@@ -2089,50 +2089,50 @@ static f32 lbl_1_data_F094 = 0.005f;
 static f32 lbl_1_data_F098 = 0.003f;
 static Vec lbl_1_data_F09C = {0.0f, -20.0f, 10.0f};
 
-static u8 lbl_1_data_F0A8[20] = {
+static u8 gEffectParamMap[20] = {
     0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
     0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x14, 0x15, 0x16,
     0x17, 0x18, 0x00, 0x00,
 };
 
-static s32 lbl_1_data_F0BC[20] = {
+static s32 gBurstEffectParams[20] = {
     0x0, 0x4, 0x14, 0x13880, 0x7530, 0x130B0, 0x3C, 0xA,
     0x1A9C8, 0x18A88, 0x0, 0x28, 0xC35000, 0x0, 0x0, 0x0,
     -256, 0x0, 0x124F8, 0x0,
 };
 
-static s32 lbl_1_data_F10C[26] = {
+static s32 gMovingEffectParams[26] = {
     0x0, 0x4, 0x2, 0x13880, 0x7530, 0x130B0, 0x32, 0x5,
     0x1A9C8, 0x18A88, 0x0, 0x28, 0xC35000, 0x7A1200, 0x0, 0x0,
     -256, 0x0, 0x0, 0x0, 0x0, 0x9C40, 0x80, 0x40,
     0xC350, -1000,
 };
 
-static s32 *lbl_1_data_F174[2] = {&lbl_1_data_F10C[18], (s32 *)lbl_800F787C};
+static s32 *gFootEffectParams[2] = {&gMovingEffectParams[18], (s32 *)lbl_800F787C};
 
-static u16 lbl_1_data_F17C[6] = {
+static u16 gFlareEffectPartIds[6] = {
     0x0007, 0x0008, 0x0004, 0x0005, 0x0006, 0xFFFF,
 };
 
-static s32 lbl_1_data_F188[20] = {
+static s32 gFirePreset[20] = {
     0x0, 0x7, 0x3, 0x186A0, 0x7530, 0x2710, 0xC, 0x8,
     0x1ADB0, 0xC350, 0x0, 0x3C, 0x44AA20, 0x1312D00, 0x0, 0x1E8480,
     -256, 0x0, 0x124F8, 0x0,
 };
 
-static s32 lbl_1_data_F1D8[20] = {
+static s32 gSubFirePreset[20] = {
     0x0, 0x7, 0xA, 0x4650, 0x4E20, 0xEA60, 0xC, 0x6,
     0x1A9C8, 0x18A88, 0x0, 0x3C, 0x44AA20, 0x8F6EC0, -1000000, 0x44AA20,
     -256, 0x0, 0x124F8, 0x0,
 };
 
-static s32 lbl_1_data_F228[20] = {
+static s32 gSmokePreset[20] = {
     0x0, 0x4, 0x1, 0xEA60, 0x2710, 0xC350, 0x1E, 0x8,
     0x19640, 0x19E0F, 0x0, 0x5A, 0xC35000, 0x989680, 0xF4240, 0x5B8D80,
     0x3C3C3C00, 0x0, 0x124F8, 0x0,
 };
 
-static s32 *lbl_1_data_F278[3] = {lbl_1_data_F188, lbl_1_data_F1D8, lbl_1_data_F228};
+static s32 *gFirePresets[3] = {gFirePreset, gSubFirePreset, gSmokePreset};
 
 static DbgRowTbl gMotionSetList;
 
@@ -2151,23 +2151,23 @@ void charView_init(void) {
 void charView_initSlots(void) {
     s32 i;
     s32 first;
-    lbl_1_bss_5F62 = -1;
-    lbl_1_bss_5F60 = 4;
+    gGroundTextureIndex = -1;
+    gGroundTextureRepeat = 4;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        lbl_1_bss_60A4[i] = gCharViewCharacterIds[i] != -1;
+        gHasHandFiles[i] = gCharViewCharacterIds[i] != -1;
     }
     for (i = 0; i < 1; i++) {
         for (first = 0; first < 7; first++) {
-            if (lbl_1_data_2390[i * 7 + first] != 0) {
+            if (gMotionCategoryEnabled[i * 7 + first] != 0) {
                 break;
             }
         }
-        lbl_1_bss_68FC.f40[i] = CHAR_ID_MARIO;
-        lbl_1_bss_6940[i].f44 = first;
-        lbl_1_bss_6940[i].f45 = 0;
-        lbl_1_bss_6940[i].f46 = 0;
+        gCharViewScene.f40[i] = CHAR_ID_MARIO;
+        gMotionSelection[i].f44 = first;
+        gMotionSelection[i].f45 = 0;
+        gMotionSelection[i].f46 = 0;
     }
-    lbl_1_bss_5F5C = 0;
+    gMotionChangeState = 0;
     currentDrawingItem->func = charView_selectCharacterTask;
     fn_80052D70();
 }
@@ -2194,7 +2194,7 @@ static inline void dbgSetAnim(DbgActorEnt *obj, void *anim, u16 frame) {
 
 static inline void dbgMoveActor(void) {
     u8 *in = (u8 *)&g_PadInput;
-    DbgActor *a = &hugeAnimStruct.poolObjects[lbl_1_bss_5F73];
+    DbgActor *a = &hugeAnimStruct.poolObjects[gCharViewSlot];
     f32 z, y, x;
     x = a->pos.x;
     y = a->pos.y;
@@ -2203,19 +2203,19 @@ static inline void dbgMoveActor(void) {
     z += (s8)in[0x11] / 768.0f;
     y += in[0x15] / 768.0f;
     y -= in[0x14] / 768.0f;
-    lbl_1_data_AD0C[1] -= (s8)in[0x12] / 512.0f;
-    lbl_1_data_AD0C[0] -= (s8)in[0x13] / 512.0f;
+    gModelRotation[1] -= (s8)in[0x12] / 512.0f;
+    gModelRotation[0] -= (s8)in[0x13] / 512.0f;
     a->pos.x = x;
     a->pos.y = y;
     a->pos.z = z;
-    a->rotX = lbl_1_data_AD0C[0];
-    a->rotY = lbl_1_data_AD0C[1];
-    a->rotZ = lbl_1_data_AD0C[2];
+    a->rotX = gModelRotation[0];
+    a->rotY = gModelRotation[1];
+    a->rotZ = gModelRotation[2];
 }
 
 // .text:0x000179CC size:0x190
 void charView_updateCamera(void) {
-    switch (lbl_1_bss_5F72) {
+    switch (gCharViewCameraMode) {
     case 0:
         charView_freeCamera(&gCharViewCamera);
         break;
@@ -2238,28 +2238,28 @@ void charView_update(void) {
     gCharViewPages[gCharViewPage]();
     f = FALSE;
     if (gCharViewPage != 0) {
-        if (lbl_1_bss_5F68 == 0 || lbl_1_bss_5F64 != 0.0f) {
+        if (gMotionPaused == 0 || gMotionStep != 0.0f) {
             f = TRUE;
         }
     }
-    lbl_1_bss_3215 = f;
-    if (lbl_1_bss_5F5C == 1) {
-        insertSceneTask(fn_1_107B8, 0xFF);
-        lbl_1_bss_5F5C = 2;
+    gMotionAdvancing = f;
+    if (gMotionChangeState == 1) {
+        insertSceneTask(charView_applyMotionTask, 0xFF);
+        gMotionChangeState = 2;
     }
     charView_updateCamera();
-    PSMTXCopy(gCharViewCamera.mtx0, lbl_1_bss_68FC.mtx10);
+    PSMTXCopy(gCharViewCamera.mtx0, gCharViewScene.mtx10);
     charView_updateModels();
-    PSMTXCopy(lbl_1_bss_68FC.mtx10, lbl_1_data_AAC4[drawBufferIndex].mtx);
-    addDrawCallback(7, &lbl_1_data_AAC4[drawBufferIndex]);
-    if (lbl_1_bss_3078 != 0) {
-        addDrawCallback(7, &lbl_1_data_AB34[drawBufferIndex]);
+    PSMTXCopy(gCharViewScene.mtx10, gBoneDraw[drawBufferIndex].mtx);
+    addDrawCallback(7, &gBoneDraw[drawBufferIndex]);
+    if (gShowSpotlight != 0) {
+        addDrawCallback(7, &gSpotlightDraw[drawBufferIndex]);
     }
-    PSMTXCopy(lbl_1_bss_68FC.mtx10, lbl_1_data_AA54[drawBufferIndex].mtx);
-    addDrawCallback(7, &lbl_1_data_AA54[drawBufferIndex]);
+    PSMTXCopy(gCharViewScene.mtx10, gGroundDraw[drawBufferIndex].mtx);
+    addDrawCallback(7, &gGroundDraw[drawBufferIndex]);
     if (*(u8 *)&lbl_1_data_1F1A != 0) {
-        PSMTXCopy(lbl_1_bss_68FC.mtx10, lbl_1_data_A9E4[drawBufferIndex].mtx);
-        addDrawCallback(9, &lbl_1_data_A9E4[drawBufferIndex]);
+        PSMTXCopy(gCharViewScene.mtx10, gCaptureCubeDraw[drawBufferIndex].mtx);
+        addDrawCallback(9, &gCaptureCubeDraw[drawBufferIndex]);
     }
     lbl_803C5090.f1D = 1;
     lbl_803C5090.f0 = 1.0f;
@@ -2269,7 +2269,7 @@ void charView_update(void) {
     lbl_803C5090.fC = 0.0f;
     lbl_803C5090.h14 = 0x1C0;
     startScreenCaptureTask();
-    addDrawCallback(0, &lbl_1_data_AC7C[drawBufferIndex]);
+    addDrawCallback(0, &gNearProjectionDraw[drawBufferIndex]);
 }
 
 // .text:0x000176EC size:0x20
@@ -2283,34 +2283,34 @@ void charView_loadCharacter(void) {
     switch (currentDrawingItem->state) {
     case 0: {
         DbgScene *d;
-        lbl_1_bss_3098 = 0;
+        gStarTexture = 0;
         d = (DbgScene *)insertSceneTask(charView_loadStarModel, 11);
         d->state = 0;
         currentDrawingItem->state++;
         break;
     }
     case 1:
-        if (lbl_1_bss_3098 != 0) {
-            setEffectTexture((void *)lbl_1_bss_3098);
+        if (gStarTexture != 0) {
+            setEffectTexture((void *)gStarTexture);
             currentDrawingItem->state++;
         }
         break;
     case 2:
-        lbl_1_bss_5F73 = 0;
+        gCharViewSlot = 0;
         currentDrawingItem->state = 4;
         break;
     case 3:
-        lbl_1_bss_5F73++;
-        if (lbl_1_bss_5F73 == 1) {
+        gCharViewSlot++;
+        if (gCharViewSlot == 1) {
             currentDrawingItem->state = 0x1B;
         } else {
             currentDrawingItem->state = 4;
         }
         break;
     case 4:
-        i = lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13;
-        hugeAnimStruct.poolObjects[lbl_1_bss_5F73].p8 =
-            ARAMTransfer(&CharacterMotionFiles_debug[lbl_1_bss_3074 + i + lbl_1_bss_6940[lbl_1_bss_5F73].f46], 0, 0, 0);
+        i = gCharViewScene.f40[gCharViewSlot] * 0x13;
+        hugeAnimStruct.poolObjects[gCharViewSlot].p8 =
+            ARAMTransfer(&CharacterMotionFiles_debug[gMotionFileSetOffset + i + gMotionSelection[gCharViewSlot].f46], 0, 0, 0);
         currentDrawingItem->state++;
         break;
     case 5:
@@ -2319,131 +2319,131 @@ void charView_loadCharacter(void) {
         }
         break;
     case 6:
-        if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 0] != 0) {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[0] = ARAMTransfer(
-                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 2], 0, 0, 0);
+        if (gMotionCategoryEnabled[gCharViewSlot * 7 + 0] != 0) {
+            hugeAnimStruct.poolObjects[gCharViewSlot].tbl[0] = ARAMTransfer(
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.f40[gCharViewSlot] * 0x13 + 2], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[0] = NULL;
+            hugeAnimStruct.poolObjects[gCharViewSlot].tbl[0] = NULL;
             currentDrawingItem->state = 8;
         }
         break;
     case 7:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[0]);
+            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].tbl[0]);
             currentDrawingItem->state++;
         }
         break;
     case 8:
-        if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 1] != 0) {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[1] = ARAMTransfer(
-                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 3], 0, 0, 0);
+        if (gMotionCategoryEnabled[gCharViewSlot * 7 + 1] != 0) {
+            hugeAnimStruct.poolObjects[gCharViewSlot].tbl[1] = ARAMTransfer(
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.f40[gCharViewSlot] * 0x13 + 3], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[1] = NULL;
+            hugeAnimStruct.poolObjects[gCharViewSlot].tbl[1] = NULL;
             currentDrawingItem->state = 10;
         }
         break;
     case 9:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[1]);
+            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].tbl[1]);
             currentDrawingItem->state++;
         }
         break;
     case 10:
-        if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 2] != 0) {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[2] = ARAMTransfer(
-                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 4], 0, 0, 0);
+        if (gMotionCategoryEnabled[gCharViewSlot * 7 + 2] != 0) {
+            hugeAnimStruct.poolObjects[gCharViewSlot].tbl[2] = ARAMTransfer(
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.f40[gCharViewSlot] * 0x13 + 4], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[2] = NULL;
+            hugeAnimStruct.poolObjects[gCharViewSlot].tbl[2] = NULL;
             currentDrawingItem->state = 12;
         }
         break;
     case 11:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[2]);
+            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].tbl[2]);
             currentDrawingItem->state++;
         }
         break;
     case 12:
-        if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 3] != 0) {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[3] = ARAMTransfer(
-                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 5], 0, 0, 0);
+        if (gMotionCategoryEnabled[gCharViewSlot * 7 + 3] != 0) {
+            hugeAnimStruct.poolObjects[gCharViewSlot].tbl[3] = ARAMTransfer(
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.f40[gCharViewSlot] * 0x13 + 5], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[3] = NULL;
+            hugeAnimStruct.poolObjects[gCharViewSlot].tbl[3] = NULL;
             currentDrawingItem->state = 14;
         }
         break;
     case 13:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[3]);
+            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].tbl[3]);
             currentDrawingItem->state++;
         }
         break;
     case 14:
-        if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 4] != 0) {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[4] = ARAMTransfer(
-                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 6], 0, 0, 0);
+        if (gMotionCategoryEnabled[gCharViewSlot * 7 + 4] != 0) {
+            hugeAnimStruct.poolObjects[gCharViewSlot].tbl[4] = ARAMTransfer(
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.f40[gCharViewSlot] * 0x13 + 6], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[4] = NULL;
+            hugeAnimStruct.poolObjects[gCharViewSlot].tbl[4] = NULL;
             currentDrawingItem->state = 18;
         }
         break;
     case 15:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[4]);
+            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].tbl[4]);
             currentDrawingItem->state++;
         }
         break;
     case 16:
-        if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 5] != 0) {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[5] = ARAMTransfer(
-                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 7], 0, 0, 0);
+        if (gMotionCategoryEnabled[gCharViewSlot * 7 + 5] != 0) {
+            hugeAnimStruct.poolObjects[gCharViewSlot].tbl[5] = ARAMTransfer(
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.f40[gCharViewSlot] * 0x13 + 7], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[5] = NULL;
+            hugeAnimStruct.poolObjects[gCharViewSlot].tbl[5] = NULL;
             currentDrawingItem->state = 18;
         }
         break;
     case 17:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[5]);
+            ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].tbl[5]);
             currentDrawingItem->state++;
         }
         break;
     case 18:
-        if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 6] != 0) {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[6] = ARAMTransfer(
-                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 8], 0, 0, 0);
+        if (gMotionCategoryEnabled[gCharViewSlot * 7 + 6] != 0) {
+            hugeAnimStruct.poolObjects[gCharViewSlot].tbl[6] = ARAMTransfer(
+                &CharacterMotionFiles_debug[gMotionFileSetOffset + gCharViewScene.f40[gCharViewSlot] * 0x13 + 8], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[6] = NULL;
+            hugeAnimStruct.poolObjects[gCharViewSlot].tbl[6] = NULL;
             currentDrawingItem->state = currentDrawingItem->state + 1;
         }
         break;
     case 19:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 6] != 0) {
-                ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[6]);
+            if (gMotionCategoryEnabled[gCharViewSlot * 7 + 6] != 0) {
+                ANIMGet((ANIMBank *)hugeAnimStruct.poolObjects[gCharViewSlot].tbl[6]);
             }
             currentDrawingItem->state++;
         }
         break;
     case 20:
-        if (lbl_1_bss_3070 == 0 || hugeAnimStruct.poolObjects[lbl_1_bss_5F73].p8->f10 == 0) {
+        if (gLoadHandPoses == 0 || hugeAnimStruct.poolObjects[gCharViewSlot].p8->f10 == 0) {
             currentDrawingItem->state = 0x16;
         } else {
-            hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[7] = (void *)&lbl_1_bss_6988[lbl_1_bss_5F73];
-            switch (lbl_1_bss_68FC.f40[lbl_1_bss_5F73]) {
+            hugeAnimStruct.poolObjects[gCharViewSlot].tbl[7] = (void *)&gHandPoseState[gCharViewSlot];
+            switch (gCharViewScene.f40[gCharViewSlot]) {
             case CHAR_ID_MARIO:
-                *(void **)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[7] = ARAMTransfer(HandPoseEventSetFiles_debug, 0, 0, 0);
+                *(void **)hugeAnimStruct.poolObjects[gCharViewSlot].tbl[7] = ARAMTransfer(HandPoseEventSetFiles_debug, 0, 0, 0);
                 currentDrawingItem->state++;
                 break;
             default:
-                lbl_1_bss_3070 = 0;
+                gLoadHandPoses = 0;
                 currentDrawingItem->state = 0x16;
                 break;
             }
@@ -2455,9 +2455,9 @@ void charView_loadCharacter(void) {
         }
         break;
     case 22: {
-        s16 v = gCharViewCharacterIds[lbl_1_bss_68FC.f40[lbl_1_bss_5F73]];
+        s16 v = gCharViewCharacterIds[gCharViewScene.f40[gCharViewSlot]];
         if (v >= 0) {
-            lbl_1_bss_60A0[lbl_1_bss_5F73] = (u32)ARAMTransfer(&DebugCharacterHandFiles[v * 4], 0, 0, 0);
+            gHandFiles[gCharViewSlot] = (u32)ARAMTransfer(&DebugCharacterHandFiles[v * 4], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
             currentDrawingItem->state = 3;
@@ -2488,25 +2488,25 @@ void charView_loadCharacter(void) {
         break;
     }
     case 27:
-        lbl_1_bss_60DC = ARAMTransfer(lbl_1_data_A950, 0, 0, 0);
+        gAttachModelData = ARAMTransfer(lbl_1_data_A950, 0, 0, 0);
         currentDrawingItem->state = 0x1C;
         break;
     case 28:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
             void *geo;
             void *layout;
-            lbl_1_bss_60E0 = ActorObjectInitTable(5);
+            gAttachModels = ActorObjectInitTable(5);
             for (i = 0; i < 15; i++) {
-                if (((u32 *)lbl_1_bss_60DC)[i] != 0) {
+                if (((u32 *)gAttachModelData)[i] != 0) {
                     void *tex;
-                    ((u32 *)lbl_1_bss_60DC)[i] += (u32)lbl_1_bss_60DC;
+                    ((u32 *)gAttachModelData)[i] += (u32)gAttachModelData;
                     switch (i) {
                     case 0:
                     case 3:
                     case 6:
                     case 9:
                     case 12:
-                        layout = (void *)((u32 *)lbl_1_bss_60DC)[i];
+                        layout = (void *)((u32 *)gAttachModelData)[i];
                         LoadActorLayout(layout);
                         break;
                     case 1:
@@ -2514,7 +2514,7 @@ void charView_loadCharacter(void) {
                     case 7:
                     case 10:
                     case 13:
-                        geo = (void *)((u32 *)lbl_1_bss_60DC)[i];
+                        geo = (void *)((u32 *)gAttachModelData)[i];
                         convertGeometryAndSknHeader(geo, NULL);
                         haveActLayoutPointToGeoHeader(layout, geo);
                         break;
@@ -2523,10 +2523,10 @@ void charView_loadCharacter(void) {
                     case 8:
                     case 11:
                     case 14:
-                        tex = (void *)((u32 *)lbl_1_bss_60DC)[i];
+                        tex = (void *)((u32 *)gAttachModelData)[i];
                         convertTextureHeader(tex);
                         UpdateTexturePalettePointers(geo, tex);
-                        animateBallRelated(lbl_1_bss_60E0, i / 3, i / 3, layout, 0, 0);
+                        animateBallRelated(gAttachModels, i / 3, i / 3, layout, 0, 0);
                         break;
                     }
                 }
@@ -2535,7 +2535,7 @@ void charView_loadCharacter(void) {
         }
         break;
     case 29:
-        lbl_1_bss_5F73 = 0;
+        gCharViewSlot = 0;
         currentDrawingItem->state = 0;
         currentDrawingItem->func = charView_finishLoad;
         break;
@@ -2545,13 +2545,13 @@ void charView_loadCharacter(void) {
 // .text:0x000168C8 size:0xB0
 void charView_finishLoad(void) {
     DbgScene *s = (DbgScene *)currentDrawingItem;
-    if (!lbl_1_bss_3084) {
-        lbl_1_bss_3084 = TRUE;
+    if (!gModelSetupDone) {
+        gModelSetupDone = TRUE;
         s->tick = OSGetTick();
         charView_setupModel();
         s->tick = OSGetTick() - s->tick;
     } else {
-        lbl_1_bss_3084 = FALSE;
+        gModelSetupDone = FALSE;
         s->state = 0;
         if (hugeAnimStruct.poolObjects[0].p8->f10 != 0) {
             currentDrawingItem->func = charView_update;
@@ -2635,35 +2635,35 @@ void charView_editLights(void) {
 }
 
 static inline DbgAnimTrack *dbgGetTrack(s32 anim, s32 track) {
-    return &hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[anim]->p4[track];
+    return &hugeAnimStruct.poolObjects[gCharViewSlot].tbl[anim]->p4[track];
 }
 
 // .text:0x00016590 size:0x50
-u32 fn_1_16590(void) {
-    return fn_1_16558(lbl_1_bss_6940[lbl_1_bss_5F73].f44, lbl_1_bss_6940[lbl_1_bss_5F73].f45);
+u32 charView_getSelectedMotionDuration(void) {
+    return charView_getMotionDuration(gMotionSelection[gCharViewSlot].f44, gMotionSelection[gCharViewSlot].f45);
 }
 
 // .text:0x00016558 size:0x38
-u32 fn_1_16558(s32 a, s32 b) {
+u32 charView_getMotionDuration(s32 a, s32 b) {
     return dbgGetTrack(a, b)->f0;
 }
 
 // .text:0x00001644C
-void fn_1_1644C(void) {
-    DbgActor *act = hugeAnimStruct.objectPtrs[lbl_1_bss_5F73];
+void charView_toggleHandedness(void) {
+    DbgActor *act = hugeAnimStruct.objectPtrs[gCharViewSlot];
     s32 i;
-    lbl_1_bss_5F69 ^= 1;
+    gLeftHanded ^= 1;
     if (act != NULL) {
-        DbgActorEnt *e = &(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73];
-        if (lbl_1_bss_5F69 == 0) {
+        DbgActorEnt *e = &(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[gCharViewSlot];
+        if (gLeftHanded == 0) {
             e->unk68 = 0;
         } else {
             e->unk68 = (u32)((u8 *)act + 0x72);
         }
-        fn_1_ECF8(lbl_1_bss_5F73, lbl_1_bss_6940[lbl_1_bss_5F73].f44, lbl_1_bss_5F69);
+        charView_attachHands(gCharViewSlot, gMotionSelection[gCharViewSlot].f44, gLeftHanded);
         for (i = 0; i < 4; i++) {
-            if (lbl_1_bss_67B8[i] != NULL) {
-                ((DbgGaugeLink *)lbl_1_bss_67B8[i])->mode = 3;
+            if (gHandTracks[i] != NULL) {
+                ((DbgGaugeLink *)gHandTracks[i])->mode = 3;
             }
         }
     }
@@ -2671,9 +2671,9 @@ void fn_1_1644C(void) {
 
 
 // .text:0x00016400 size:0x4C
-void fn_1_16400(s8 delta) {
-    u32 n = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].p4->count;
-    lbl_1_bss_5F6C = (lbl_1_bss_5F6C + n + delta) % n;
+void charView_stepSelectedBone(s8 delta) {
+    u32 n = hugeAnimStruct.poolObjects[gCharViewSlot].p4->count;
+    gSelectedBone = (gSelectedBone + n + delta) % n;
 }
 
 // .text:0x000163FC size:0x4
@@ -2681,7 +2681,7 @@ void fn_1_163FC(void) {
 }
 
 // .text:0x0001620C size:0x1F0
-void fn_1_1620C(void) {
+void charView_resetView(void) {
     s32 i = 0;
     do {
         hugeAnimStruct.poolObjects[i].pos.x = 0.0f;
@@ -2694,7 +2694,7 @@ void fn_1_1620C(void) {
         CTRLSetRotation(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[i].control, 0.0f, 0.0f, 0.0f);
         i++;
     } while (i < 1);
-    fn_1_1347C();
+    charView_resetCamera();
 }
 
 // .text:0x000161D0 size:0x3C
@@ -2721,7 +2721,7 @@ void fn_1_160F8(s32 dir) {
 }
 
 // .text:0x000160D8 size:0x20
-s32 fn_1_160D8(s8 a, s8 b) {
+s32 charView_getRowColor(s8 a, s8 b) {
     if (a == b) {
         return 0xFF0F;
     }
@@ -2729,7 +2729,7 @@ s32 fn_1_160D8(s8 a, s8 b) {
 }
 
 // .text:0x00015CE0 size:0x3F8
-void fn_1_15CE0(void) {
+void charView_cameraPage(void) {
     u16 b = BTN_REPEAT;
     if (b & INPUT_BUTTON_UP) {
         if (--gCharViewCursor < 0) {
@@ -2742,9 +2742,9 @@ void fn_1_15CE0(void) {
     } else if (b & INPUT_BUTTON_LEFT) {
         switch (gCharViewCursor) {
         case 0:
-            lbl_1_bss_5F72--;
-            if (lbl_1_bss_5F72 >= 2) {
-                lbl_1_bss_5F72 = 1;
+            gCharViewCameraMode--;
+            if (gCharViewCameraMode >= 2) {
+                gCharViewCameraMode = 1;
             }
             break;
         case 2:
@@ -2754,22 +2754,22 @@ void fn_1_15CE0(void) {
             *(u8 *)&lbl_1_data_1F1A ^= 1;
             break;
         case 4:
-            if (lbl_1_bss_5F62 >= 0) {
-                lbl_1_bss_5F62--;
+            if (gGroundTextureIndex >= 0) {
+                gGroundTextureIndex--;
             }
             break;
         case 5:
-            if (lbl_1_bss_5F60 > 1) {
-                lbl_1_bss_5F60--;
+            if (gGroundTextureRepeat > 1) {
+                gGroundTextureRepeat--;
             }
             break;
         }
     } else if (b & INPUT_BUTTON_RIGHT) {
         switch (gCharViewCursor) {
         case 0:
-            lbl_1_bss_5F72++;
-            if (lbl_1_bss_5F72 >= 2) {
-                lbl_1_bss_5F72 = 0;
+            gCharViewCameraMode++;
+            if (gCharViewCameraMode >= 2) {
+                gCharViewCameraMode = 0;
             }
             break;
         case 2:
@@ -2779,20 +2779,20 @@ void fn_1_15CE0(void) {
             *(u8 *)&lbl_1_data_1F1A ^= 1;
             break;
         case 4:
-            if (lbl_1_bss_5F62 < 1) {
-                lbl_1_bss_5F62++;
+            if (gGroundTextureIndex < 1) {
+                gGroundTextureIndex++;
             }
             break;
         case 5:
-            if (lbl_1_bss_5F60 < 16) {
-                lbl_1_bss_5F60++;
+            if (gGroundTextureRepeat < 16) {
+                gGroundTextureRepeat++;
             }
             break;
         }
     } else if (b & INPUT_BUTTON_A) {
         switch (gCharViewCursor) {
         case 1:
-            fn_1_1620C();
+            charView_resetView();
             break;
         }
     } else if (b & INPUT_BUTTON_B) {
@@ -2802,10 +2802,10 @@ void fn_1_15CE0(void) {
 }
 
 // .text:0x00015760 size:0x580
-void fn_1_15760(void) {
+void charView_motionPage(void) {
     s32 i;
-    i = lbl_1_bss_5F73 = 0;
-    if (lbl_1_bss_5F5C == 0) {
+    i = gCharViewSlot = 0;
+    if (gMotionChangeState == 0) {
         u16 b = BTN_REPEAT;
         if (b & INPUT_BUTTON_UP) {
             if (--gCharViewCursor < 0) {
@@ -2818,58 +2818,58 @@ void fn_1_15760(void) {
         } else if (b & INPUT_BUTTON_LEFT) {
             switch (gCharViewCursor) {
             case 0: {
-                s32 old = lbl_1_bss_6940[0].f44;
-                u8 k = lbl_1_bss_6940[0].f44;
+                s32 old = gMotionSelection[0].f44;
+                u8 k = gMotionSelection[0].f44;
                 do {
                     if (k == 0) {
                         k = 6;
                     } else {
                         k--;
                     }
-                } while (lbl_1_data_2390[k] == 0);
-                lbl_1_bss_6940[0].f44 = k;
+                } while (gMotionCategoryEnabled[k] == 0);
+                gMotionSelection[0].f44 = k;
                 if (old != k) {
-                    lbl_1_bss_6940[0].f45 = 0;
-                    lbl_1_bss_5F5C = 1;
+                    gMotionSelection[0].f45 = 0;
+                    gMotionChangeState = 1;
                 }
                 break;
             }
             case 1: {
-                u16 n = hugeAnimStruct.poolObjects[0].tbl[lbl_1_bss_6940[0].f44]->count;
-                s32 old = lbl_1_bss_6940[0].f45;
-                if (lbl_1_bss_6940[0].f45 != 0) {
-                    lbl_1_bss_6940[0].f45 = old - 1;
+                u16 n = hugeAnimStruct.poolObjects[0].tbl[gMotionSelection[0].f44]->count;
+                s32 old = gMotionSelection[0].f45;
+                if (gMotionSelection[0].f45 != 0) {
+                    gMotionSelection[0].f45 = old - 1;
                 } else {
-                    lbl_1_bss_6940[0].f45 = n - 1;
+                    gMotionSelection[0].f45 = n - 1;
                 }
-                if (old != lbl_1_bss_6940[0].f45) {
-                    lbl_1_bss_5F5C = 1;
+                if (old != gMotionSelection[0].f45) {
+                    gMotionChangeState = 1;
                 }
                 break;
             }
             case 2:
-                lbl_1_data_ABA4 = lbl_1_data_ABA4 - 0.01f;
-                if (lbl_1_data_ABA4 < 0.0f) {
-                    lbl_1_data_ABA4 = 0.0f;
+                gMotionSpeed = gMotionSpeed - 0.01f;
+                if (gMotionSpeed < 0.0f) {
+                    gMotionSpeed = 0.0f;
                 }
                 break;
             case 3:
-                fn_1_1644C();
+                charView_toggleHandedness();
                 break;
             case 4:
-                lbl_1_bss_3081 ^= 1;
+                gLookAtCamera ^= 1;
                 break;
             case 6:
-                lbl_1_bss_5F68 ^= 1;
-                if (lbl_1_bss_5F68 != 0) {
+                gMotionPaused ^= 1;
+                if (gMotionPaused != 0) {
                     dbgSetFrame((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e, 0.0f);
                 }
                 break;
             case 5:
-                if (lbl_1_bss_3216 == 0) {
-                    lbl_1_bss_3216 = 3;
+                if (gMotionEffectMode == 0) {
+                    gMotionEffectMode = 3;
                 }
-                lbl_1_bss_3216--;
+                gMotionEffectMode--;
                 break;
             }
         } else if (b & INPUT_BUTTON_RIGHT) {
@@ -2877,7 +2877,7 @@ void fn_1_15760(void) {
             case 0: {
                 u8 k;
                 s32 old;
-                DbgSel *sel = &lbl_1_bss_6940[0];
+                DbgSel *sel = &gMotionSelection[0];
                 old = sel->f44;
                 k = old;
                 do {
@@ -2885,81 +2885,81 @@ void fn_1_15760(void) {
                     if (k == 7) {
                         k = i; // i is 0 here; stands in for an unknown use that splits i's live range
                     }
-                } while (lbl_1_data_2390[k] == 0);
+                } while (gMotionCategoryEnabled[k] == 0);
                 sel->f44 = k;
                 if (old != k) {
-                    lbl_1_bss_6940[0].f45 = 0;
-                    lbl_1_bss_5F5C = 1;
+                    gMotionSelection[0].f45 = 0;
+                    gMotionChangeState = 1;
                 }
                 break;
             }
             case 1: {
-                s32 old = lbl_1_bss_6940[0].f45;
-                u16 n = hugeAnimStruct.poolObjects[0].tbl[lbl_1_bss_6940[0].f44]->count;
-                lbl_1_bss_6940[0].f45 = old + 1;
-                if (n == lbl_1_bss_6940[0].f45) {
-                    lbl_1_bss_6940[0].f45 = 0;
+                s32 old = gMotionSelection[0].f45;
+                u16 n = hugeAnimStruct.poolObjects[0].tbl[gMotionSelection[0].f44]->count;
+                gMotionSelection[0].f45 = old + 1;
+                if (n == gMotionSelection[0].f45) {
+                    gMotionSelection[0].f45 = 0;
                 }
-                if (old != lbl_1_bss_6940[0].f45) {
-                    lbl_1_bss_5F5C = 1;
+                if (old != gMotionSelection[0].f45) {
+                    gMotionChangeState = 1;
                 }
                 break;
             }
             case 2:
-                lbl_1_data_ABA4 += 0.01f;
+                gMotionSpeed += 0.01f;
                 break;
             case 3:
-                fn_1_1644C();
+                charView_toggleHandedness();
                 break;
             case 4:
-                lbl_1_bss_3081 ^= 1;
+                gLookAtCamera ^= 1;
                 break;
             case 6:
-                lbl_1_bss_5F68 ^= 1;
-                if (lbl_1_bss_5F68 != 0) {
+                gMotionPaused ^= 1;
+                if (gMotionPaused != 0) {
                     dbgSetFrame((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e, 0.0f);
                     for (i = 0; i < 5; i++) {
-                        if (lbl_1_bss_67B8[i] != NULL) {
-                            handTrack_reset(lbl_1_bss_67B8[i]);
+                        if (gHandTracks[i] != NULL) {
+                            handTrack_reset(gHandTracks[i]);
                         }
                     }
                 }
                 break;
             case 5:
-                lbl_1_bss_3216++;
-                if (lbl_1_bss_3216 == 3) {
-                    lbl_1_bss_3216 = 0;
+                gMotionEffectMode++;
+                if (gMotionEffectMode == 3) {
+                    gMotionEffectMode = 0;
                 }
                 break;
             }
         } else if (b & INPUT_BUTTON_START) {
-            fn_1_CC24();
+            charView_startRodTest();
         } else if (b & INPUT_BUTTON_X) {
             switch (gCharViewCursor) {
             case 6:
-                if ((b & INPUT_BUTTON_X) && lbl_1_bss_5F68 != 0) {
-                    lbl_1_bss_5F64 = lbl_1_data_ABA4;
+                if ((b & INPUT_BUTTON_X) && gMotionPaused != 0) {
+                    gMotionStep = gMotionSpeed;
                 }
                 break;
             }
         } else if (b & INPUT_BUTTON_Y) {
             switch (gCharViewCursor) {
             case 6:
-                if ((b & INPUT_BUTTON_Y) && lbl_1_bss_5F68 != 0) {
-                    lbl_1_bss_5F64 = -lbl_1_data_ABA4;
+                if ((b & INPUT_BUTTON_Y) && gMotionPaused != 0) {
+                    gMotionStep = -gMotionSpeed;
                 }
                 break;
             }
         } else if (b & INPUT_BUTTON_A) {
             switch (gCharViewCursor) {
             case 6:
-                if ((b & INPUT_BUTTON_A) && lbl_1_bss_5F68 != 0) {
-                    lbl_1_bss_5F64 = 1.0f;
+                if ((b & INPUT_BUTTON_A) && gMotionPaused != 0) {
+                    gMotionStep = 1.0f;
                 }
                 break;
             case 5:
                 if (b & INPUT_BUTTON_A) {
-                    lbl_1_bss_3214 = 1;
+                    gMotionEffectLoop = 1;
                 }
                 break;
             }
@@ -2968,9 +2968,9 @@ void fn_1_15760(void) {
             gCharViewPage = 1;
         }
     }
-    // fn_1_D71C(lbl_1_bss_5F73) written out with this function's i (result unused); the call form colours differently
+    // charView_getMotionFrame(gCharViewSlot) written out with this function's i (result unused); the call form colours differently
     {
-        DbgModel *m = (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73].model;
+        DbgModel *m = (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[gCharViewSlot].model;
         u16 n = m->count;
         for (i = 0; i < n; i++) {
             DbgPartData *d = m->parts[i]->data;
@@ -2982,19 +2982,19 @@ void fn_1_15760(void) {
 }
 
 // .text:0x0001540C size:0x354
-void fn_1_1540C(void) {
+void charView_bonePage(void) {
     s32 top;
     s32 span = 0x14;
-    s32 base = lbl_1_bss_5F6C;
+    s32 base = gSelectedBone;
     char buf[32];
     u16 b;
-    if (lbl_1_bss_3088 > base) {
-        lbl_1_bss_3088 = base;
-    } else if (lbl_1_bss_3088 < base - 0x13) {
-        lbl_1_bss_3088 = base - 0x13;
+    if (gBoneListTop > base) {
+        gBoneListTop = base;
+    } else if (gBoneListTop < base - 0x13) {
+        gBoneListTop = base - 0x13;
     }
-    top = lbl_1_bss_3088;
-    charView_formatBoneTree((DbgTreeNode *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73].model->parts[0], buf, 0, 0x13, 4, &base, &top, &span);
+    top = gBoneListTop;
+    charView_formatBoneTree((DbgTreeNode *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[gCharViewSlot].model->parts[0], buf, 0, 0x13, 4, &base, &top, &span);
     b = BTN_REPEAT;
     if (b & INPUT_BUTTON_UP) {
         if (--gCharViewCursor < 0) {
@@ -3007,14 +3007,14 @@ void fn_1_1540C(void) {
     } else if (b & INPUT_BUTTON_LEFT) {
         switch (gCharViewCursor) {
         case 0:
-            lbl_1_bss_3080 ^= 1;
+            gHideModel ^= 1;
             break;
         case 1:
             *(u8 *)lbl_1_data_ABA8 ^= 1;
             break;
         case 2: {
-            u32 n = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].p4->count;
-            lbl_1_bss_5F6C = (lbl_1_bss_5F6C + n - 1) % n;
+            u32 n = hugeAnimStruct.poolObjects[gCharViewSlot].p4->count;
+            gSelectedBone = (gSelectedBone + n - 1) % n;
             break;
         }
         case 3:
@@ -3025,20 +3025,20 @@ void fn_1_1540C(void) {
             }
             break;
         case 5:
-            fn_1_1644C();
+            charView_toggleHandedness();
             break;
         }
     } else if (b & INPUT_BUTTON_RIGHT) {
         switch (gCharViewCursor) {
         case 0:
-            lbl_1_bss_3080 ^= 1;
+            gHideModel ^= 1;
             break;
         case 1:
             *(u8 *)lbl_1_data_ABA8 ^= 1;
             break;
         case 2: {
-            u32 n = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].p4->count;
-            lbl_1_bss_5F6C = (lbl_1_bss_5F6C + n + 1) % n;
+            u32 n = hugeAnimStruct.poolObjects[gCharViewSlot].p4->count;
+            gSelectedBone = (gSelectedBone + n + 1) % n;
             break;
         }
         case 3:
@@ -3049,7 +3049,7 @@ void fn_1_1540C(void) {
             }
             break;
         case 5:
-            fn_1_1644C();
+            charView_toggleHandedness();
             break;
         }
     } else if (b & INPUT_BUTTON_B) {
@@ -3060,7 +3060,7 @@ void fn_1_1540C(void) {
         u16 id = hugeAnimStruct.poolObjects[0].partIdx[36];
         if (id != 0xFFFF) {
             if (*(s8 *)lbl_1_data_AC90 >= 0) {
-                DbgModel *m = lbl_1_bss_60E0->e[*(s8 *)lbl_1_data_AC90].model;
+                DbgModel *m = gAttachModels->e[*(s8 *)lbl_1_data_AC90].model;
                 s32 j;
                 for (j = 0; j < m->count; j++) {
                     if (m->parts[j]->f14 != 0) {
@@ -3116,7 +3116,7 @@ void charView_topPage(void) {
         setMemoryStackLo(lbl_80366158.hi);
         currentDrawingItem->state = 0;
         currentDrawingItem->func = charView_selectCharacterTask;
-        lbl_1_bss_30B8 = TRUE;
+        gStopCharacterTask = TRUE;
     } else if (b & INPUT_BUTTON_A) {
         gCharViewPage = 1;
     }
@@ -3197,42 +3197,42 @@ void charView_selectCharacter(void) {
     u16 b;
     // volatile read: the target keeps this dead load (only volatile accesses survive regalloc's dead-def deletion)
     // The exact spelling (u64 index) is a guess; it reproduces the target's evaluation order of base and offset.
-    ((volatile u8 *)lbl_1_bss_6940)[(u64)(lbl_1_bss_5F73 * sizeof(DbgSel) + 0x46)];
+    ((volatile u8 *)gMotionSelection)[(u64)(gCharViewSlot * sizeof(DbgSel) + 0x46)];
     b = BTN_REPEAT;
-    lbl_1_bss_5F73 = 0;
+    gCharViewSlot = 0;
     if (b & INPUT_BUTTON_LEFT) {
-        if (lbl_1_bss_68FC.f40[lbl_1_bss_5F73] != 0) {
+        if (gCharViewScene.f40[gCharViewSlot] != 0) {
             do {
-                lbl_1_bss_68FC.f40[lbl_1_bss_5F73]--;
-                lbl_1_bss_5F73++;
-            } while (lbl_1_bss_5F73 < 1);
+                gCharViewScene.f40[gCharViewSlot]--;
+                gCharViewSlot++;
+            } while (gCharViewSlot < 1);
         } else {
             do {
-                lbl_1_bss_68FC.f40[lbl_1_bss_5F73] = CHAR_ID_MAX;
-                lbl_1_bss_5F73++;
-            } while (lbl_1_bss_5F73 < 1);
+                gCharViewScene.f40[gCharViewSlot] = CHAR_ID_MAX;
+                gCharViewSlot++;
+            } while (gCharViewSlot < 1);
         }
     } else if (b & INPUT_BUTTON_RIGHT) {
         do {
-            lbl_1_bss_68FC.f40[lbl_1_bss_5F73]++;
-            if (lbl_1_bss_68FC.f40[lbl_1_bss_5F73] == NUM_CHOOSABLE_CHARACTERS) {
-                lbl_1_bss_68FC.f40[lbl_1_bss_5F73] = CHAR_ID_MIN;
+            gCharViewScene.f40[gCharViewSlot]++;
+            if (gCharViewScene.f40[gCharViewSlot] == NUM_CHOOSABLE_CHARACTERS) {
+                gCharViewScene.f40[gCharViewSlot] = CHAR_ID_MIN;
             }
-            lbl_1_bss_5F73++;
-        } while (lbl_1_bss_5F73 < 1);
+            gCharViewSlot++;
+        } while (gCharViewSlot < 1);
     } else {
         u16 p = BTN_PRESSED;
         if (p & INPUT_BUTTON_X) {
             do {
-                lbl_1_bss_6940[lbl_1_bss_5F73].f46 ^= 1;
-                lbl_1_bss_5F73++;
-            } while (lbl_1_bss_5F73 < 1);
+                gMotionSelection[gCharViewSlot].f46 ^= 1;
+                gCharViewSlot++;
+            } while (gCharViewSlot < 1);
         } else if (p & INPUT_BUTTON_Y) {
-            lbl_1_bss_3074 = 0x402 - lbl_1_bss_3074;
+            gMotionFileSetOffset = 0x402 - gMotionFileSetOffset;
         } else if (p & INPUT_TRIGGER_L) {
-            lbl_1_bss_3070 = 1;
+            gLoadHandPoses = 1;
         } else if (p & INPUT_TRIGGER_R) {
-            lbl_1_bss_3070 = 0;
+            gLoadHandPoses = 0;
         }
     }
     if (BTN_PRESSED & INPUT_BUTTON_A) {
@@ -3244,38 +3244,38 @@ void charView_selectCharacter(void) {
         }
         hugeAnimStruct.objectPtrs[0]->f255 = 0;
         hugeAnimStruct.objectPtrs[0]->f254 = 0;
-        fn_1_1347C();
+        charView_resetCamera();
         charView_initLights();
         s->b20 = 0;
         currentDrawingItem->state = 0;
         currentDrawingItem->func = charView_loadCharacter;
         currentDrawingItem->state = 0;
-        lbl_1_bss_5F68 = 0;
-        lbl_1_bss_5F64 = 0.0f;
+        gMotionPaused = 0;
+        gMotionStep = 0.0f;
     } else if (BTN_PRESSED & INPUT_BUTTON_B) {
         memset(&hugeAnimStruct, 0, 0x3154);
-        lbl_1_bss_3070 = 0;
+        gLoadHandPoses = 0;
         setMemoryStackLo(lbl_80366158.hi);
         currentDrawingItem->currentDrawingItem->state = 1;
     }
 }
 
 // .text:0x00014928 size:0x44
-void fn_1_14928(void) {
+void charView_exit(void) {
     setMemoryStackLo(lbl_80366158.hi);
     currentDrawingItem->currentDrawingItem->state = 1;
 }
 
 // .text:0x000148CC size:0x5C
-void fn_1_148CC(void) {
+void charView_returnToSelect(void) {
     setMemoryStackLo(lbl_80366158.hi);
     currentDrawingItem->state = 0;
     currentDrawingItem->func = charView_selectCharacterTask;
-    lbl_1_bss_30B8 = TRUE;
+    gStopCharacterTask = TRUE;
 }
 
 // .text:0x00014888 size:0x44
-void fn_1_14888(DbgLightHolder *h) {
+void charView_setActorLight(DbgLightHolder *h) {
     if (gCharViewCamera.f118 != 0) {
         setLITLightPtr(gCharViewCamera.light30);
     } else {
@@ -3314,7 +3314,7 @@ static inline void dbgSwapPairsNonEmpty(DbgPairObj *o, u16 (*pairs)[2]) {
     } while (pairs[++i][0] != SHORT_TABLE_END);
 }
 
-void fn_1_14710(DbgPairObj *o) {
+void charView_buildMirrorPartTable(DbgPairObj *o) {
     s32 i;
     u16(*pairs)[2];
 
@@ -3322,9 +3322,9 @@ void fn_1_14710(DbgPairObj *o) {
         o->a[i] = i;
     }
 
-    dbgSwapPairsNonEmpty(o, (u16 (*)[2])lbl_1_data_1DC0);
+    dbgSwapPairsNonEmpty(o, (u16 (*)[2])gMirrorPartPairs);
 
-    switch (lbl_1_bss_68FC.f40[lbl_1_bss_5F73]) {
+    switch (gCharViewScene.f40[gCharViewSlot]) {
     case CHAR_ID_SHYGUY_RED:
     case CHAR_ID_SHYGUY_BLUE:
     case CHAR_ID_SHYGUY_YELLOW:
@@ -3359,12 +3359,12 @@ void charView_setupModel(void) {
     initActorArray(13);
     (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]) = ActorObjectInitTable(1);
     lbl_1_bss_5F80 = ActorObjectInitTable(1);
-    lbl_1_bss_5F7C = ActorObjectInitTable(5);
+    gHandModels = ActorObjectInitTable(5);
     j = 0;
     memset(lbl_1_bss_5F88, 0, 0x118);
     h = &hugeAnimStruct;
     s0 = &h->poolObjects[0];
-    s0->f252 = lbl_1_bss_68FC.f40[0];
+    s0->f252 = gCharViewScene.f40[0];
     if (j < 1) {
         {
             u32 *p = (u32 *)hugeAnimStruct.poolObjects[j].p8;
@@ -3374,9 +3374,9 @@ void charView_setupModel(void) {
                 }
             }
         }
-        if (gCharViewCharacterIds[lbl_1_bss_68FC.f40[0]] >= 0) {
+        if (gCharViewCharacterIds[gCharViewScene.f40[0]] >= 0) {
             for (i = 0; i < 16; i++) {
-                ((u32 *)lbl_1_bss_60A0[j])[i] += lbl_1_bss_60A0[j];
+                ((u32 *)gHandFiles[j])[i] += gHandFiles[j];
             }
         }
         {
@@ -3391,68 +3391,68 @@ void charView_setupModel(void) {
             haveActLayoutPointToGeoHeader(layout, geo);
             UpdateTexturePalettePointers(geo, tex);
         }
-        if (gCharViewCharacterIds[lbl_1_bss_68FC.f40[0]] >= 0) {
+        if (gCharViewCharacterIds[gCharViewScene.f40[0]] >= 0) {
             for (i = 0; i <= 7; i += 2) {
-                void *l2 = ((void **)lbl_1_bss_60A0[j])[i];
-                void *g2 = ((void **)lbl_1_bss_60A0[j])[i + 1];
+                void *l2 = ((void **)gHandFiles[j])[i];
+                void *g2 = ((void **)gHandFiles[j])[i + 1];
                 LoadActorLayout(l2);
                 convertGeometryAndSknHeader(g2, NULL);
                 haveActLayoutPointToGeoHeader(l2, g2);
                 UpdateTexturePalettePointers(g2, tex);
-                animateBallRelated(lbl_1_bss_5F7C, (u16)i / 2, (u16)i / 2, l2, 0, 0);
+                animateBallRelated(gHandModels, (u16)i / 2, (u16)i / 2, l2, 0, 0);
             }
-            for (i = 0; i < lbl_1_bss_5F7C->count; i++) {
-                lbl_1_bss_5F7C->e[i].applyControl = TRUE;
-                CTRLSetTranslation(&lbl_1_bss_5F7C->e[i].control, (f32)i, 0.0f, 0.0f);
-                CTRLSetRotation(&lbl_1_bss_5F7C->e[i].control, 0.0f, 0.0f, 0.0f);
+            for (i = 0; i < gHandModels->count; i++) {
+                gHandModels->e[i].applyControl = TRUE;
+                CTRLSetTranslation(&gHandModels->e[i].control, (f32)i, 0.0f, 0.0f);
+                CTRLSetRotation(&gHandModels->e[i].control, 0.0f, 0.0f, 0.0f);
             }
         }
     }
     if (j < 1) {
-        if (hugeAnimStruct.poolObjects[j].tbl[lbl_1_bss_6940[lbl_1_bss_5F73].f44] == NULL) {
-            lbl_1_bss_6940[lbl_1_bss_5F73].f44 = 0;
-            while (lbl_1_bss_6940[lbl_1_bss_5F73].f44 < 7) {
-                if (hugeAnimStruct.poolObjects[j].tbl[lbl_1_bss_6940[lbl_1_bss_5F73].f44] != NULL) {
+        if (hugeAnimStruct.poolObjects[j].tbl[gMotionSelection[gCharViewSlot].f44] == NULL) {
+            gMotionSelection[gCharViewSlot].f44 = 0;
+            while (gMotionSelection[gCharViewSlot].f44 < 7) {
+                if (hugeAnimStruct.poolObjects[j].tbl[gMotionSelection[gCharViewSlot].f44] != NULL) {
                     break;
                 }
-                lbl_1_bss_6940[lbl_1_bss_5F73].f44++;
+                gMotionSelection[gCharViewSlot].f44++;
             }
         }
-        anim = hugeAnimStruct.poolObjects[j].tbl[lbl_1_bss_6940[lbl_1_bss_5F73].f44];
-        if (lbl_1_bss_6940[lbl_1_bss_5F73].f45 >= ((DbgAnimEntry *)anim)->count) {
-            lbl_1_bss_6940[lbl_1_bss_5F73].f45 = 0;
+        anim = hugeAnimStruct.poolObjects[j].tbl[gMotionSelection[gCharViewSlot].f44];
+        if (gMotionSelection[gCharViewSlot].f45 >= ((DbgAnimEntry *)anim)->count) {
+            gMotionSelection[gCharViewSlot].f45 = 0;
         }
     }
     characterAndBallDisplayRelated((u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0], 0, 0, layout, anim, (int)geoExtra);
-    dbgSetAnim(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73], hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[lbl_1_bss_6940[lbl_1_bss_5F73].f44], lbl_1_bss_6940[lbl_1_bss_5F73].f45);
-    lbl_1_bss_67CC[0] = (void *)hugeAnimStruct.poolObjects[0].p8->f10;
-    if (lbl_1_bss_67CC[0] != NULL && lbl_1_bss_6940[lbl_1_bss_5F73].f46 == 0) {
-        adjustInternalPointers(lbl_1_bss_67CC[0]);
-        ACTActorRelated(lbl_1_bss_67CC[0], (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0]);
-        if (gCharViewCharacterIds[lbl_1_bss_68FC.f40[0]] >= 0) {
+    dbgSetAnim(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[gCharViewSlot], hugeAnimStruct.poolObjects[gCharViewSlot].tbl[gMotionSelection[gCharViewSlot].f44], gMotionSelection[gCharViewSlot].f45);
+    gHandAnims[0] = (void *)hugeAnimStruct.poolObjects[0].p8->f10;
+    if (gHandAnims[0] != NULL && gMotionSelection[gCharViewSlot].f46 == 0) {
+        adjustInternalPointers(gHandAnims[0]);
+        ACTActorRelated(gHandAnims[0], (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0]);
+        if (gCharViewCharacterIds[gCharViewScene.f40[0]] >= 0) {
             for (i = 0; i < 4; i++) {
-                lbl_1_bss_67CC[i + 1] = ((void **)lbl_1_bss_60A0[0])[8 + i];
-                adjustInternalPointers(lbl_1_bss_67CC[i + 1]);
-                ACTActorRelated(lbl_1_bss_67CC[i + 1], (u8 *)&lbl_1_bss_5F7C->e[i]);
+                gHandAnims[i + 1] = ((void **)gHandFiles[0])[8 + i];
+                adjustInternalPointers(gHandAnims[i + 1]);
+                ACTActorRelated(gHandAnims[i + 1], (u8 *)&gHandModels->e[i]);
                 if (i + 1 == 4) {
-                    *(u32 *)(&lbl_1_bss_60EC[i * 0x5C] + 0x5C) = ((u32 *)lbl_1_bss_60A0[0])[15];
+                    *(u32 *)(&gHandActs[i * 0x5C] + 0x5C) = ((u32 *)gHandFiles[0])[15];
                 } else {
-                    *(u32 *)(&lbl_1_bss_60EC[i * 0x5C] + 0x5C) = ((u32 *)lbl_1_bss_60A0[0])[i + 13];
-                    actRelated(lbl_1_bss_67CC[i + 1], &lbl_1_bss_60EC[(i + 1) * 0x5C]);
-                    actorRelated(&lbl_1_bss_60EC[(i + 1) * 0x5C], 0, 0);
+                    *(u32 *)(&gHandActs[i * 0x5C] + 0x5C) = ((u32 *)gHandFiles[0])[i + 13];
+                    actRelated(gHandAnims[i + 1], &gHandActs[(i + 1) * 0x5C]);
+                    actorRelated(&gHandActs[(i + 1) * 0x5C], 0, 0);
                 }
-                lbl_1_bss_67B8[i + 1] = &lbl_1_bss_60EC[(i + 1) * 0x5C] + 0xC;
+                gHandTracks[i + 1] = &gHandActs[(i + 1) * 0x5C] + 0xC;
             }
-            fn_1_D300(s0);
+            charView_linkHands(s0);
         }
-        if (lbl_1_bss_3070 != 0) {
-            *(u32 *)lbl_1_bss_60EC = ((u32 *)lbl_1_bss_60A0[0])[12];
-            actRelated(lbl_1_bss_67CC[0], lbl_1_bss_60EC);
-            actorRelated(lbl_1_bss_60EC, 0, 0);
-            lbl_1_bss_67B8[0] = &lbl_1_bss_60EC[0xC];
+        if (gLoadHandPoses != 0) {
+            *(u32 *)gHandActs = ((u32 *)gHandFiles[0])[12];
+            actRelated(gHandAnims[0], gHandActs);
+            actorRelated(gHandActs, 0, 0);
+            gHandTracks[0] = &gHandActs[0xC];
         }
     } else {
-        lbl_1_bss_67B8[0] = NULL;
+        gHandTracks[0] = NULL;
     }
     {
         DbgModel *mdl = (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].model;
@@ -3506,14 +3506,14 @@ void charView_setupModel(void) {
     s0->pos.z = 10.0f;
     *(f32 *)((u8 *)s0 + 0x4C) = 0.5f;
     *((u8 *)s0 + 0x25D) = 1;
-    s0->f252 = lbl_1_bss_68FC.f40[0];
+    s0->f252 = gCharViewScene.f40[0];
     *((u8 *)s0 + 0x25C) = 1;
     *((u8 *)s0 + 0x277) = 0xFF;
-    *(void **)((u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0] + 0x8) = fn_1_14888;
-    if (lbl_1_bss_60A4[lbl_1_bss_68FC.f40[0]] != 0) {
+    *(void **)((u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0] + 0x8) = charView_setActorLight;
+    if (gHasHandFiles[gCharViewScene.f40[0]] != 0) {
         callDSInsertListObject((void *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].model, s0->partIdx[19]);
         callDSInsertListObject((void *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].model, s0->partIdx[25]);
-        fn_1_ECF8(lbl_1_bss_5F73, 0, 0);
+        charView_attachHands(gCharViewSlot, 0, 0);
         callDSInsertListObject((void *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].model, s0->partIdx[36]);
     }
     switch (s0->f252) {
@@ -3524,47 +3524,47 @@ void charView_setupModel(void) {
         fn_80063010(s0, entry0);
         break;
     case 2:
-        lbl_1_bss_60E8 = fn_800638B4(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
+        gCharacterTask = fn_800638B4(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
         break;
     case 19:
-        lbl_1_bss_60E8 = fn_8004B7B4(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
+        gCharacterTask = fn_8004B7B4(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
         break;
     case 20:
     case 43:
-        lbl_1_bss_60E8 = fn_800637BC(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
+        gCharacterTask = fn_800637BC(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
         break;
     case 38:
         *((u8 *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)].model + 0x99) = 1;
-        fn_1_D13C();
-        fn_1_D300(s0);
+        charView_startExtraHandTask();
+        charView_linkHands(s0);
         break;
     case 41:
-        lbl_1_bss_60E8 = fn_800637D4(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
+        gCharacterTask = fn_800637D4(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
         /* fallthrough */
     case 18:
     case 40:
-        fn_1_D13C();
-        fn_1_D300(s0);
+        charView_startExtraHandTask();
+        charView_linkHands(s0);
         break;
     case 14:
     case 37:
-        lbl_1_bss_60E8 = startActorFadeTask(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
+        gCharacterTask = startActorFadeTask(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
         break;
     case 16:
     case 44:
     case 45:
     case 46:
     case 47:
-        lbl_1_bss_60E8 = fn_80062ED4(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
+        gCharacterTask = fn_80062ED4(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
         break;
     default:
-        lbl_1_bss_60E8 = 0;
+        gCharacterTask = 0;
         break;
     }
 }
 
 // .text:0x0001347C size:0x144
-void fn_1_1347C(void) {
+void charView_resetCamera(void) {
     Mtx44 m;
     gCharViewCamera.f108 = 0.0f;
     gCharViewCamera.f10C = -0.8f;
@@ -3633,7 +3633,7 @@ void charView_applyAnimation(DbgActorTbl *objs, Mtx cam) {
             Set_FUN_800b2b6c((void *)o->model, o->unk68);
             if (objs->e[i].applyControl != 0) {
                 fn_800BDA24(o);
-                if (lbl_1_bss_3081 != 0) {
+                if (gLookAtCamera != 0) {
                     Vec v;
                     v.x = gCharViewCamera.f108 - hugeAnimStruct.poolObjects[i].pos.x;
                     v.y = gCharViewCamera.f10C - hugeAnimStruct.poolObjects[i].pos.y;
@@ -3641,8 +3641,8 @@ void charView_applyAnimation(DbgActorTbl *objs, Mtx cam) {
                     aimBoneAtTarget(0, &v);
                     fn_80026130(0, lbl_1_data_ADC4, lbl_1_data_ADC0);
                 }
-                if (lbl_1_bss_308C) {
-                    lbl_1_bss_308C = FALSE;
+                if (gDumpBones) {
+                    gDumpBones = FALSE;
                     for (i = 0; i < o->model->count; i++) {
                         DbgPart *p = o->model->parts[i];
                         OSReport("#%3d %f %f %f\n", p->h0, p->f64, p->f68, p->f6C);
@@ -3664,16 +3664,16 @@ void charView_applyAnimation(DbgActorTbl *objs, Mtx cam) {
 
 // .text:0x00012F18 size:0x74
 void charView_drawModel(DbgBlob *s) {
-    fn_1_12820((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]), s->mtx8);
-    if (gCharViewCharacterIds[lbl_1_bss_68FC.f40[0]] >= 0) {
-        drawActorObjectTable(lbl_1_bss_5F7C, s->mtx8);
+    charView_drawActors((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]), s->mtx8);
+    if (gCharViewCharacterIds[gCharViewScene.f40[0]] >= 0) {
+        drawActorObjectTable(gHandModels, s->mtx8);
     }
 }
 
 static inline void dbgSetPlaySpeed(DbgActorEnt *obj, f32 speed) {
     dbgSetSpeed(obj, speed);
-    if (lbl_1_bss_67B8[0] != NULL) {
-        ((DbgGaugeLink *)lbl_1_bss_67B8[0])->value = speed;
+    if (gHandTracks[0] != NULL) {
+        ((DbgGaugeLink *)gHandTracks[0])->value = speed;
     }
 }
 
@@ -3699,7 +3699,7 @@ static inline void dbgFeet(HugeAnimStruct *h) {
 static inline void dbgLights(HugeAnimStruct *h) {
     s32 i;
     for (i = 0; i < 3; i++) {
-        LITXForm(((DbgLight*)h->lights[i]), lbl_1_bss_68FC.mtx10);
+        LITXForm(((DbgLight*)h->lights[i]), gCharViewScene.mtx10);
     }
 }
 
@@ -3710,23 +3710,23 @@ static inline DbgActor *dbgUpdate(void) {
     return h->poolObjects;
 }
 
-// FLAGGED: guessed shape -- fn_1_D590's body with the recording flag passed in; D590 keeps its own copy for its early returns.
+// FLAGGED: guessed shape -- charView_playMotionEffect's body with the recording flag passed in; D590 keeps its own copy for its early returns.
 static inline void dbgRecordFrame(BOOL on, s32 a, s32 b, f32 v) {
-    if (!on || lbl_1_bss_3216 == 0) {
+    if (!on || gMotionEffectMode == 0) {
         return;
     }
-    if (lbl_1_bss_3216 == 2) {
+    if (gMotionEffectMode == 2) {
         if ((s32)v == 0) {
-            lbl_1_bss_3214 += (lbl_1_bss_3214 != 0);
+            gMotionEffectLoop += (gMotionEffectLoop != 0);
         }
-        if (lbl_1_bss_3214 == 3) {
-            lbl_1_bss_3214 = 0;
+        if (gMotionEffectLoop == 3) {
+            gMotionEffectLoop = 0;
         }
-        if (lbl_1_bss_3214 != 2) {
+        if (gMotionEffectLoop != 2) {
             return;
         }
     }
-    fn_8004B208(a, b, lbl_1_bss_5F62 < 0 ? 0 : lbl_1_bss_5F62, v);
+    fn_8004B208(a, b, gGroundTextureIndex < 0 ? 0 : gGroundTextureIndex, v);
 }
 
 // .text:0x000129D0 size:0x548
@@ -3743,59 +3743,59 @@ void charView_updateModels(void) {
     for (k = 0; k < 1; k++) {
         CTRLSetTranslation(&obj0->control, 0.0f, 0.0f, 0.0f);
         CTRLSetRotation(&obj0->control, 57.295776f * s->rotX, 57.295776f * s->rotY, 57.295776f * s->rotZ);
-        if (lbl_1_bss_5F68 == 0) {
-            speed = lbl_1_data_ABA4;
+        if (gMotionPaused == 0) {
+            speed = gMotionSpeed;
             dbgSetPlaySpeed(obj0, speed);
         } else {
-            speed = lbl_1_bss_5F64;
+            speed = gMotionStep;
             dbgSetPlaySpeed(obj0, speed);
         }
         if (speed) {
-            on = fn_1_D660();
+            on = charView_isMotionAdvancing();
             if (on) {
-                val = fn_1_D71C(0);
-                idx = lbl_1_data_A938[lbl_1_bss_6940[lbl_1_bss_5F73].f44] + lbl_1_bss_6940[lbl_1_bss_5F73].f45;
+                val = charView_getMotionFrame(0);
+                idx = gMotionCategoryBaseIds[gMotionSelection[gCharViewSlot].f44] + gMotionSelection[gCharViewSlot].f45;
                 dbgRecordFrame(on, (s32)s, idx, val);
             }
         }
     }
-    lbl_1_bss_5F64 = 0.0f;
-    if (lbl_1_bss_5F5C == 0) {
+    gMotionStep = 0.0f;
+    if (gMotionChangeState == 0) {
         for (k = 0; k < 4; k++) {
-            if (lbl_1_bss_67CC[k] != NULL && lbl_1_bss_67B8[k] != NULL) {
+            if (gHandAnims[k] != NULL && gHandTracks[k] != NULL) {
                 void *mdl;
-                ((DbgGaugeLink *)lbl_1_bss_67B8[k])->value = speed;
-                if (fn_80024DB0(lbl_1_bss_67B8[k]) != 0 && lbl_1_bss_67B8[k] != NULL) {
-                    ((DbgGaugeLink *)lbl_1_bss_67B8[k])->mode = 3;
+                ((DbgGaugeLink *)gHandTracks[k])->value = speed;
+                if (fn_80024DB0(gHandTracks[k]) != 0 && gHandTracks[k] != NULL) {
+                    ((DbgGaugeLink *)gHandTracks[k])->mode = 3;
                 }
                 if (k == 0) {
                     mdl = (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0];
                 } else if (k == 3) {
-                    mdl = (u8 *)&lbl_1_bss_5F7C->e[k];
+                    mdl = (u8 *)&gHandModels->e[k];
                 } else {
-                    mdl = (u8 *)&lbl_1_bss_5F7C->e[(k - 1)];
+                    mdl = (u8 *)&gHandModels->e[(k - 1)];
                 }
-                if (k == 0 || lbl_1_bss_5F69 == 0) {
-                    fn_80024FA4(mdl, lbl_1_bss_67CC[k], lbl_1_bss_67B8[k], -1);
+                if (k == 0 || gLeftHanded == 0) {
+                    fn_80024FA4(mdl, gHandAnims[k], gHandTracks[k], -1);
                 } else if (k == 2) {
-                    fn_80024FA4(mdl, lbl_1_bss_67CC[k - 1], lbl_1_bss_67B8[k], -1);
+                    fn_80024FA4(mdl, gHandAnims[k - 1], gHandTracks[k], -1);
                 } else {
-                    fn_80024FA4(mdl, lbl_1_bss_67CC[k + 1], lbl_1_bss_67B8[k], -1);
+                    fn_80024FA4(mdl, gHandAnims[k + 1], gHandTracks[k], -1);
                 }
             }
         }
-        if (lbl_1_bss_67B8[0] != NULL) {
-            memcpy((u8 *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[7] + 0x10, lbl_1_bss_67B8[0], 0x20);
+        if (gHandTracks[0] != NULL) {
+            memcpy((u8 *)hugeAnimStruct.poolObjects[gCharViewSlot].tbl[7] + 0x10, gHandTracks[0], 0x20);
         }
     }
-    PSMTXCopy(lbl_1_bss_68FC.mtx10, lbl_1_data_AC9C[drawBufferIndex].mtx);
-    addDrawCallback(7, &lbl_1_data_AC9C[drawBufferIndex]);
-    if (gCharViewCharacterIds[lbl_1_bss_68FC.f40[0]] >= 0) {
-        fn_800BD8C4(lbl_1_bss_5F7C, lbl_1_bss_68FC.mtx10);
+    PSMTXCopy(gCharViewScene.mtx10, gModelDraw[drawBufferIndex].mtx);
+    addDrawCallback(7, &gModelDraw[drawBufferIndex]);
+    if (gCharViewCharacterIds[gCharViewScene.f40[0]] >= 0) {
+        fn_800BD8C4(gHandModels, gCharViewScene.mtx10);
     }
     (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].applyControl = TRUE;
-    charView_applyAnimation((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]), lbl_1_bss_68FC.mtx10);
-    (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].applyControl = (lbl_1_bss_3080 == 0) & (lbl_1_bss_5F73 == 0);
+    charView_applyAnimation((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]), gCharViewScene.mtx10);
+    (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].applyControl = (gHideModel == 0) & (gCharViewSlot == 0);
     if (hugeAnimStruct._3083 != 0) {
         fn_80038EC4(&hugeAnimStruct.poolObjects[hugeAnimStruct._3084], (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[hugeAnimStruct._3084], 0);
     }
@@ -3803,7 +3803,7 @@ void charView_updateModels(void) {
 }
 
 // .text:0x00012820 size:0x1B0
-void fn_1_12820(DbgActorTbl *objs, Mtx cam) {
+void charView_drawActors(DbgActorTbl *objs, Mtx cam) {
     Mtx t;
     Mtx44 proj;
     GXColor col = {0x64, 0x72, 0x6C, 0xFF};
@@ -3854,10 +3854,10 @@ void charView_followCamera(void) {
 void charView_freeCamera(DbgBuf67E0 *p) {
     switch (p->f114) {
     case 0:
-        fn_1_11F08(p);
+        charView_flyCamera(p);
         break;
     case 1:
-        fn_1_11D00(p);
+        charView_orbitCamera(p);
         break;
     }
     applyYScale14Over15(p, p);
@@ -3867,7 +3867,7 @@ void charView_freeCamera(DbgBuf67E0 *p) {
 }
 
 // .text:0x00011F08 size:0x2CC
-void fn_1_11F08(DbgBuf67E0 *p) {
+void charView_flyCamera(DbgBuf67E0 *p) {
     Vec a;
     Vec v = {0.0f, 0.0f, 100.0f};
     Mtx m1;
@@ -3907,7 +3907,7 @@ void fn_1_11F08(DbgBuf67E0 *p) {
 }
 
 // .text:0x00011D00 size:0x208
-void fn_1_11D00(DbgBuf67E0 *p) {
+void charView_orbitCamera(DbgBuf67E0 *p) {
     Vec a;
     Vec v = {0.0f, 0.0f, 100.0f};
     Mtx m1;
@@ -3939,12 +3939,12 @@ void fn_1_11D00(DbgBuf67E0 *p) {
 void charView_transformLights(void) {
     s32 i;
     for (i = 0; i < 3; i++) {
-        LITXForm(((DbgLight*)hugeAnimStruct.lights[i]), lbl_1_bss_68FC.mtx10);
+        LITXForm(((DbgLight*)hugeAnimStruct.lights[i]), gCharViewScene.mtx10);
     }
 }
 
 // .text:0x00011714 size:0x584
-void fn_1_11714(DbgBlob *blob) {
+void charView_drawCaptureCube(DbgBlob *blob) {
     Mtx44 proj2;
     f32 scr[8][2];
     Mtx44 proj;
@@ -3956,7 +3956,7 @@ void fn_1_11714(DbgBlob *blob) {
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetColorUpdate(GX_TRUE);
     C_MTXFrustum(proj2, -0.000175f, 0.000175f, 0.00025f, -0.00025f, 0.001f, 512.0f);
-    fn_800245EC((camera_803c639c_s *)proj2, lbl_1_bss_68FC.mtx10, (Vec *)lbl_1_data_AD30, &scr[0][0], 8, 1);
+    fn_800245EC((camera_803c639c_s *)proj2, gCharViewScene.mtx10, (Vec *)gCubeVertices, &scr[0][0], 8, 1);
     SetDisplayStateTexture(returnTexture(), 0, 0);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -3977,11 +3977,11 @@ void fn_1_11714(DbgBlob *blob) {
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
     GXBegin(GX_QUADS, GX_VTXFMT0, 24);
     for (n = 0; n < 24; n++) {
-        s32 idx = lbl_1_data_AD90[n / 4][n % 4];
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[idx].x;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[idx].y;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[idx].z;
-        GXColor1u32(lbl_1_data_ADA8[n / 4]);
+        s32 idx = gCubeFaces[n / 4][n % 4];
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[idx].x;
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[idx].y;
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[idx].z;
+        GXColor1u32(gCubeFaceColors[n / 4]);
         GXTexCoord2f32(scr[idx][0], scr[idx][1]);
     }
     GXClearVtxDesc();
@@ -3994,40 +3994,40 @@ void fn_1_11714(DbgBlob *blob) {
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
     for (f = 0; f < 6; f++) {
         GXBegin(GX_LINESTRIP, GX_VTXFMT0, 6);
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][0]].x;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][0]].y;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][0]].z;
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[gCubeFaces[f][0]].x;
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[gCubeFaces[f][0]].y;
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[gCubeFaces[f][0]].z;
         GXColor1u32(0xFFFFFFFF);
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][1]].x;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][1]].y;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][1]].z;
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[gCubeFaces[f][1]].x;
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[gCubeFaces[f][1]].y;
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[gCubeFaces[f][1]].z;
         GXColor1u32(0xFFFFFFFF);
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][2]].x;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][2]].y;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][2]].z;
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[gCubeFaces[f][2]].x;
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[gCubeFaces[f][2]].y;
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[gCubeFaces[f][2]].z;
         GXColor1u32(0xFFFFFFFF);
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][3]].x;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][3]].y;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][3]].z;
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[gCubeFaces[f][3]].x;
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[gCubeFaces[f][3]].y;
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[gCubeFaces[f][3]].z;
         GXColor1u32(0xFFFFFFFF);
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][0]].x;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][0]].y;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][0]].z;
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[gCubeFaces[f][0]].x;
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[gCubeFaces[f][0]].y;
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[gCubeFaces[f][0]].z;
         GXColor1u32(0xFFFFFFFF);
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][2]].x;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][2]].y;
-        GXWGFifo.f32 = ((Vec *)lbl_1_data_AD30)[lbl_1_data_AD90[f][2]].z;
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[gCubeFaces[f][2]].x;
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[gCubeFaces[f][2]].y;
+        GXWGFifo.f32 = ((Vec *)gCubeVertices)[gCubeFaces[f][2]].z;
         GXColor1u32(0xFFFFFFFF);
     }
 }
 
 // .text:0x000116EC size:0x28
-void fn_1_116EC(void *tex) {
+void charView_setTexture(void *tex) {
     SetDisplayStateTexture(tex, 0, 0);
 }
 
 // .text:0x0001125C size:0x490
-void fn_1_1125C(DbgBlob *blob) {
+void charView_drawGround(DbgBlob *blob) {
     Mtx44 proj;
     s32 i;
     GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
@@ -4036,7 +4036,7 @@ void fn_1_1125C(DbgBlob *blob) {
     GXLoadPosMtxImm(blob->mtx8, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetColorUpdate(GX_TRUE);
-    if (lbl_1_bss_5F62 < 0) {
+    if (gGroundTextureIndex < 0) {
         GXClearVtxDesc();
         GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
         GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
@@ -4063,7 +4063,7 @@ void fn_1_1125C(DbgBlob *blob) {
             GXColor4u8(0, 255, 0, 200);
         }
     } else {
-        SetDisplayStateTexture((void *)((u8 *)lbl_1_bss_60E4 + lbl_1_bss_5F62 * 32 + 4), 0, 0);
+        SetDisplayStateTexture((void *)((u8 *)gGroundTexture + gGroundTextureIndex * 32 + 4), 0, 0);
         GXClearVtxDesc();
         GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
         GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
@@ -4086,13 +4086,13 @@ void fn_1_1125C(DbgBlob *blob) {
         GXTexCoord2u16(0, 0);
         GXPosition3f32(-24.0f, 0.0f, 24.0f);
         GXColor1u32(0xFFFFFFFF);
-        GXTexCoord2u16(0, lbl_1_bss_5F60);
+        GXTexCoord2u16(0, gGroundTextureRepeat);
         GXPosition3f32(24.0f, 0.0f, 24.0f);
         GXColor1u32(0xFFFFFFFF);
-        GXTexCoord2u16(lbl_1_bss_5F60, lbl_1_bss_5F60);
+        GXTexCoord2u16(gGroundTextureRepeat, gGroundTextureRepeat);
         GXPosition3f32(24.0f, 0.0f, -24.0f);
         GXColor1u32(0xFFFFFFFF);
-        GXTexCoord2u16(lbl_1_bss_5F60, 0);
+        GXTexCoord2u16(gGroundTextureRepeat, 0);
     }
 }
 
@@ -4102,7 +4102,7 @@ static inline void dbgVertex(const f32 x, const f32 y, const f32 z, const u32 c)
 }
 
 // .text:0x00010E2C size:0x430
-void fn_1_10E2C(Mtx m, Mtx cam, u32 c0, u32 c1, u32 c2) {
+void charView_drawBoneAxes(Mtx m, Mtx cam, u32 c0, u32 c1, u32 c2) {
     GXCullMode cull;
     Mtx cat;
     GXGetCullMode(&cull);
@@ -4155,21 +4155,21 @@ void fn_1_10E2C(Mtx m, Mtx cam, u32 c0, u32 c1, u32 c2) {
 }
 
 // .text:0x00010CEC size:0x140
-void fn_1_10CEC(DbgBlob *blob) {
+void charView_drawBones(DbgBlob *blob) {
     if (*(u8 *)lbl_1_data_ABA8 == 0) {
         Mtx buf;
         Mtx m;
         s32 i;
-        PSMTXTrans(m, hugeAnimStruct.poolObjects[lbl_1_bss_5F73].pos.x, hugeAnimStruct.poolObjects[lbl_1_bss_5F73].pos.y, hugeAnimStruct.poolObjects[lbl_1_bss_5F73].pos.z);
+        PSMTXTrans(m, hugeAnimStruct.poolObjects[gCharViewSlot].pos.x, hugeAnimStruct.poolObjects[gCharViewSlot].pos.y, hugeAnimStruct.poolObjects[gCharViewSlot].pos.z);
         PSMTXConcat(blob->mtx8, m, m);
-        for (i = 0; i < (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73].model->count; i++) {
+        for (i = 0; i < (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[gCharViewSlot].model->count; i++) {
             u32 c0, c1, c2;
-            if (i != lbl_1_bss_5F6C) {
+            if (i != gSelectedBone) {
                 c0 = 0x80008080;
                 c1 = 0x80800080;
                 c2 = 0x00808080;
             } else {
-                u8 t = lbl_1_bss_3090++;
+                u8 t = gBoneBlinkTimer++;
                 if (t & 0x20) {
                     c0 = 0xFF8080FF;
                     c1 = 0x80FF80FF;
@@ -4180,14 +4180,14 @@ void fn_1_10CEC(DbgBlob *blob) {
                     c2 = 0xFFFFFFFF;
                 }
             }
-            ACTGetBoneMtx((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73].model, i, buf);
-            fn_1_10E2C(buf, m, c0, c1, c2);
+            ACTGetBoneMtx((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[gCharViewSlot].model, i, buf);
+            charView_drawBoneAxes(buf, m, c0, c1, c2);
         }
     }
 }
 
 // .text:0x00010ACC size:0x220
-void fn_1_10ACC(Mtx m, Vec *p, s32 unused, GXColor *c, f32 size) {
+void charView_drawDiagonalLine(Mtx m, Vec *p, s32 unused, GXColor *c, f32 size) {
     GXCullMode cull;
     GXGetCullMode(&cull);
     GXLoadPosMtxImm(m, GX_PNMTX0);
@@ -4219,47 +4219,47 @@ void fn_1_10ACC(Mtx m, Vec *p, s32 unused, GXColor *c, f32 size) {
 }
 
 // .text:0x00010AA4 size:0x28
-void fn_1_10AA4(DbgGauge *g, f32 v) {
+void charView_setPlaySpeed(DbgGauge *g, f32 v) {
     g->value = v;
     g->dirty = TRUE;
-    if (lbl_1_bss_67B8[0] != NULL) {
-        ((DbgGaugeLink *)lbl_1_bss_67B8[0])->value = v;
+    if (gHandTracks[0] != NULL) {
+        ((DbgGaugeLink *)gHandTracks[0])->value = v;
     }
 }
 
 // .text:0x000107B8 size:0x2EC
-void fn_1_107B8(void) {
-    hugeAnimStruct.poolObjects[lbl_1_bss_5F73].f278 = lbl_1_bss_6940[lbl_1_bss_5F73].f44 == 0;
-    switch (lbl_1_bss_6940[lbl_1_bss_5F73].f44) {
+void charView_applyMotionTask(void) {
+    hugeAnimStruct.poolObjects[gCharViewSlot].f278 = gMotionSelection[gCharViewSlot].f44 == 0;
+    switch (gMotionSelection[gCharViewSlot].f44) {
     case 0:
-        hugeAnimStruct.poolObjects[lbl_1_bss_5F73].f254 = 9;
+        hugeAnimStruct.poolObjects[gCharViewSlot].f254 = 9;
         break;
     case 1:
-        hugeAnimStruct.poolObjects[lbl_1_bss_5F73].f254 = 10;
+        hugeAnimStruct.poolObjects[gCharViewSlot].f254 = 10;
         break;
     case 2:
-        hugeAnimStruct.poolObjects[lbl_1_bss_5F73].f254 = 2;
+        hugeAnimStruct.poolObjects[gCharViewSlot].f254 = 2;
         break;
     case 3:
-        hugeAnimStruct.poolObjects[lbl_1_bss_5F73].f254 = 0;
+        hugeAnimStruct.poolObjects[gCharViewSlot].f254 = 0;
         break;
     case 4:
-        hugeAnimStruct.poolObjects[lbl_1_bss_5F73].f254 = 1;
+        hugeAnimStruct.poolObjects[gCharViewSlot].f254 = 1;
         break;
     default:
-        hugeAnimStruct.poolObjects[lbl_1_bss_5F73].f254 = 9;
+        hugeAnimStruct.poolObjects[gCharViewSlot].f254 = 9;
         break;
     }
-    hugeAnimStruct.poolObjects[lbl_1_bss_5F73].h62 = lbl_1_data_A938[lbl_1_bss_6940[lbl_1_bss_5F73].f44] + lbl_1_bss_6940[lbl_1_bss_5F73].f45;
-    dbgSetAnim(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73], hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[lbl_1_bss_6940[lbl_1_bss_5F73].f44], lbl_1_bss_6940[lbl_1_bss_5F73].f45);
-    fn_1_ECF8(lbl_1_bss_5F73, lbl_1_bss_6940[lbl_1_bss_5F73].f44, lbl_1_bss_5F69);
-    lbl_1_bss_5F5C = 0;
-    fn_1_D300(&hugeAnimStruct.poolObjects[lbl_1_bss_5F73]);
+    hugeAnimStruct.poolObjects[gCharViewSlot].h62 = gMotionCategoryBaseIds[gMotionSelection[gCharViewSlot].f44] + gMotionSelection[gCharViewSlot].f45;
+    dbgSetAnim(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[gCharViewSlot], hugeAnimStruct.poolObjects[gCharViewSlot].tbl[gMotionSelection[gCharViewSlot].f44], gMotionSelection[gCharViewSlot].f45);
+    charView_attachHands(gCharViewSlot, gMotionSelection[gCharViewSlot].f44, gLeftHanded);
+    gMotionChangeState = 0;
+    charView_linkHands(&hugeAnimStruct.poolObjects[gCharViewSlot]);
     removeCurrentDrawingItem();
 }
 
 // .text:0x0001073C size:0x7C
-void fn_1_1073C(DbgActor *a) {
+void charView_aimAtCamera(DbgActor *a) {
     Vec v;
     v.x = gCharViewCamera.f108 - a->pos.x;
     v.y = gCharViewCamera.f10C - a->pos.y;
@@ -4269,7 +4269,7 @@ void fn_1_1073C(DbgActor *a) {
 }
 
 // .text:0x000106C4 size:0x78
-void fn_1_106C4(void) {
+void charView_lookAtPage(void) {
     u16 b = BTN_REPEAT;
     if (b & INPUT_BUTTON_UP) {
         return;
@@ -4278,11 +4278,11 @@ void fn_1_106C4(void) {
         return;
     }
     if (b & INPUT_BUTTON_LEFT) {
-        lbl_1_bss_3081 ^= 1;
+        gLookAtCamera ^= 1;
         return;
     }
     if (b & INPUT_BUTTON_RIGHT) {
-        lbl_1_bss_3081 ^= 1;
+        gLookAtCamera ^= 1;
         return;
     }
     if (b & INPUT_BUTTON_A) {
@@ -4296,17 +4296,17 @@ void fn_1_106C4(void) {
 }
 
 // .text:0x000106B4 size:0x10
-void fn_1_106B4(void) {
-    lbl_1_bss_3098 = 0;
+void charView_clearStarTexture(void) {
+    gStarTexture = 0;
 }
 
 // .text:0x000106A4 size:0x10
-u32 fn_1_106A4(void) {
-    return lbl_1_bss_3098;
+u32 charView_getStarTexture(void) {
+    return gStarTexture;
 }
 
 // .text:0x00010670 size:0x34
-void fn_1_10670(void) {
+void charView_startStarLoad(void) {
     DbgScene *d = (DbgScene *)insertSceneTask(charView_loadStarModel, 11);
     d->state = 0;
 }
@@ -4315,20 +4315,20 @@ void fn_1_10670(void) {
 void charView_loadStarModel(void) {
     switch (currentDrawingItem->state) {
     case 0:
-        lbl_1_bss_3094 = (u32)ARAMTransfer(teamStarModelFileDescriptorDebug, 0, 0, 0);
+        gStarFile = (u32)ARAMTransfer(teamStarModelFileDescriptorDebug, 0, 0, 0);
         currentDrawingItem->state = 1;
         break;
     case 1:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            lbl_1_bss_3098 = lbl_1_bss_3094 + *(u32 *)lbl_1_bss_3094;
-            convertTextureHeader((void *)lbl_1_bss_3098);
-            lbl_1_bss_60E4 = (u32)ARAMTransfer(lbl_1_data_A940, 0, 1, 0);
+            gStarTexture = gStarFile + *(u32 *)gStarFile;
+            convertTextureHeader((void *)gStarTexture);
+            gGroundTexture = (u32)ARAMTransfer(gGroundTextureFile, 0, 1, 0);
             currentDrawingItem->state = 2;
         }
         break;
     case 2:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            convertTextureHeader((void *)lbl_1_bss_60E4);
+            convertTextureHeader((void *)gGroundTexture);
             removeCurrentDrawingItem();
         }
         break;
@@ -4336,9 +4336,9 @@ void charView_loadStarModel(void) {
 }
 
 // .text:0x00010458 size:0x108
-void fn_1_10458(void) {
-    if (lbl_1_bss_3098 == 0) {
-        if (lbl_1_bss_3094 == 0) {
+void charView_effectMenuPage(void) {
+    if (gStarTexture == 0) {
+        if (gStarFile == 0) {
             DbgScene *d = (DbgScene *)insertSceneTask(charView_loadStarModel, 11);
             d->state = 0;
         }
@@ -4368,7 +4368,7 @@ void fn_1_10458(void) {
 }
 
 // .text:0x00010044 size:0x414
-void fn_1_10044(void) {
+void charView_arcEffectPage(void) {
     u16 rep = BTN_REPEAT;
     s32 step;
     if (rep & INPUT_BUTTON_UP) {
@@ -4393,25 +4393,25 @@ void fn_1_10044(void) {
         }
         switch (gCharViewCursor) {
         case 0:
-            lbl_1_data_ADF4 -= step;
-            if (lbl_1_data_ADF4 < 0) {
-                lbl_1_data_ADF4 = 0;
+            gArcEffectCount -= step;
+            if (gArcEffectCount < 0) {
+                gArcEffectCount = 0;
             }
             break;
         case 2:
-            lbl_1_data_ADF8 -= 0.001f * step;
-            if (lbl_1_data_ADF8 < 0.001f) {
-                lbl_1_data_ADF8 = 0.001f;
+            gArcEffectSpeed -= 0.001f * step;
+            if (gArcEffectSpeed < 0.001f) {
+                gArcEffectSpeed = 0.001f;
             }
             break;
         case 3:
-            lbl_1_data_AE10 -= step;
-            if (lbl_1_data_AE10 < 1) {
-                lbl_1_data_AE10 = 1;
+            gArcEffectPitch -= step;
+            if (gArcEffectPitch < 1) {
+                gArcEffectPitch = 1;
             }
             break;
         case 4:
-            lbl_1_data_AE12 = (lbl_1_data_AE12 - step) & 0xFFF;
+            gArcEffectYaw = (gArcEffectYaw - step) & 0xFFF;
             break;
         }
     } else if (rep & INPUT_BUTTON_RIGHT) {
@@ -4425,40 +4425,40 @@ void fn_1_10044(void) {
         }
         switch (gCharViewCursor) {
         case 0:
-            lbl_1_data_ADF4 += step;
-            if (lbl_1_data_ADF4 >= 0x1400) {
-                lbl_1_data_ADF4 = 0x1400;
+            gArcEffectCount += step;
+            if (gArcEffectCount >= 0x1400) {
+                gArcEffectCount = 0x1400;
             }
             break;
         case 2:
-            lbl_1_data_ADF8 += 0.001f * step;
-            if (lbl_1_data_ADF8 > 10.0f) {
-                lbl_1_data_ADF8 = 10.0f;
+            gArcEffectSpeed += 0.001f * step;
+            if (gArcEffectSpeed > 10.0f) {
+                gArcEffectSpeed = 10.0f;
             }
             break;
         case 3:
-            lbl_1_data_AE10 += step;
-            if (lbl_1_data_AE10 > 0x200) {
-                lbl_1_data_AE10 = 0x200;
+            gArcEffectPitch += step;
+            if (gArcEffectPitch > 0x200) {
+                gArcEffectPitch = 0x200;
             }
             break;
         case 4:
-            lbl_1_data_AE12 = (lbl_1_data_AE12 + step) & 0xFFF;
+            gArcEffectYaw = (gArcEffectYaw + step) & 0xFFF;
             break;
         }
     } else if (BTN_HELD & INPUT_BUTTON_A) {
         if (BTN_PRESSED & INPUT_BUTTON_A) {
             Mtx m1;
             Mtx m2;
-            lbl_1_data_AE14.x = 0.0f;
-            lbl_1_data_AE14.y = -1.0f;
-            lbl_1_data_AE14.z = 0.0f;
-            PSMTXRotRad(m1, 'x', 0.01745329238474369 * (360.0 * lbl_1_data_AE10 / 4096.0));
-            PSMTXRotRad(m2, 'y', 0.01745329238474369 * (360.0 * lbl_1_data_AE12 / 4096.0));
+            gArcEffectDir.x = 0.0f;
+            gArcEffectDir.y = -1.0f;
+            gArcEffectDir.z = 0.0f;
+            PSMTXRotRad(m1, 'x', 0.01745329238474369 * (360.0 * gArcEffectPitch / 4096.0));
+            PSMTXRotRad(m2, 'y', 0.01745329238474369 * (360.0 * gArcEffectYaw / 4096.0));
             PSMTXConcat(m2, m1, m1);
-            PSMTXMultVec(m1, &lbl_1_data_AE14, &lbl_1_data_AE14);
-            fn_800330CC(lbl_1_data_ADF4, lbl_1_data_ADF0, &lbl_1_data_AE04, &lbl_1_data_AE14,
-                        lbl_1_data_ADF8, lbl_1_data_ADFC, lbl_1_data_AE00, 0);
+            PSMTXMultVec(m1, &gArcEffectDir, &gArcEffectDir);
+            fn_800330CC(gArcEffectCount, gArcEffectColor, &gArcEffectPos, &gArcEffectDir,
+                        gArcEffectSpeed, gArcEffectSpawnFrames, gArcEffectSize, 0);
         }
     } else if (rep & INPUT_BUTTON_B) {
         gCharViewCursor = 0;
@@ -4742,12 +4742,12 @@ void charView_editEffectParam(s32 *vals, u8 *map, s32 n) {
 }
 
 // .text:0x0000F6E4 size:0xB4
-void fn_1_F6E4(void) {
-    s32 *p = lbl_1_data_F0BC;
+void charView_burstEffectPage(void) {
+    s32 *p = gBurstEffectParams;
     Vec v = {0.0f, 0.0f, 10.0f};
-    charView_editEffectParam(p, lbl_1_data_F0A8, 12);
+    charView_editEffectParam(p, gEffectParamMap, 12);
     if (BTN_REPEAT & INPUT_BUTTON_A) {
-        p[0] = lbl_1_bss_3098;
+        p[0] = gStarTexture;
         fn_80031CA4(&v, p);
     } else if (BTN_REPEAT & INPUT_BUTTON_B) {
         gCharViewCursor = 0;
@@ -4758,7 +4758,7 @@ void fn_1_F6E4(void) {
 static struct {
     u8 map[16];
     const char *names[3];
-} lbl_1_data_F284 = {
+} gFireParamMap = {
     {0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10},
     {"Fire", "Sub Fire", "Smoke"},
 };
@@ -4790,27 +4790,27 @@ static s32 gMotionSetRows[120] = {
 static DbgRowTbl gMotionSetList = {0, 0, (DbgRow *)gMotionSetRows};
 
 // .text:0x0000F50C size:0x1D8
-void fn_1_F50C(void) {
+void charView_movingEffectTask(void) {
     DbgSceneP *s = (DbgSceneP *)currentDrawingItem;
-    DbgActor *a = &hugeAnimStruct.poolObjects[lbl_1_bss_5F73];
+    DbgActor *a = &hugeAnimStruct.poolObjects[gCharViewSlot];
     Vec p;
     if (a != NULL) {
         a->pos.x = s->pos.x;
         a->pos.y = s->pos.y;
         a->pos.z = s->pos.z;
     }
-    fn_80030D88(&s->pos, &s->vel, lbl_1_data_F10C, 5);
+    fn_80030D88(&s->pos, &s->vel, gMovingEffectParams, 5);
     if (s->b3E != 0) {
         s->b3E = FALSE;
         if (s->b3F != 0) {
             getAnimRelatedCoordinates(0, 0x1E, (VecXYZ *)&p);
             p.y = 0.0f;
-            fn_8002F258(&p, s->w38, lbl_1_data_F174[0]);
+            fn_8002F258(&p, s->w38, gFootEffectParams[0]);
             getAnimRelatedCoordinates(0, 0x22, (VecXYZ *)&p);
             p.y = 0.0f;
-            fn_8002F258(&p, s->w38 + 1, lbl_1_data_F174[0]);
+            fn_8002F258(&p, s->w38 + 1, gFootEffectParams[0]);
         } else {
-            fn_8002F258(&s->pos, s->w38, lbl_1_data_F174[0]);
+            fn_8002F258(&s->pos, s->w38, gFootEffectParams[0]);
         }
     } else {
         if (s->b3F != 0) {
@@ -4833,28 +4833,28 @@ void fn_1_F50C(void) {
 }
 
 // .text:0x0000F37C size:0x190
-void fn_1_F37C(void) {
-    charView_editEffectParam(lbl_1_data_F10C, lbl_1_data_F0A8, 18);
+void charView_movingEffectPage(void) {
+    charView_editEffectParam(gMovingEffectParams, gEffectParamMap, 18);
     if (BTN_REPEAT & (INPUT_BUTTON_A | INPUT_BUTTON_START)) {
         DbgSceneP *d;
-        u32 v = lbl_1_bss_3098;
-        lbl_1_data_F10C[0] = v;
-        lbl_1_data_F174[0][0] = v;
-        lbl_1_data_F174[0][1] = 5;
-        d = (DbgSceneP *)insertSceneTask(fn_1_F50C, (u16)(currentDrawingItem->priority + 1));
+        u32 v = gStarTexture;
+        gMovingEffectParams[0] = v;
+        gFootEffectParams[0][0] = v;
+        gFootEffectParams[0][1] = 5;
+        d = (DbgSceneP *)insertSceneTask(charView_movingEffectTask, (u16)(currentDrawingItem->priority + 1));
         d->pos.y = 0.0f;
         d->pos.x = 0.0f;
         d->pos.z = 10.0f;
         d->vel.x = 0.0f;
         d->vel.y = 0.0f;
-        d->vel.z = (s32)lbl_1_data_F10C[0x5C / 4] / 100000.0f;
+        d->vel.z = (s32)gMovingEffectParams[0x5C / 4] / 100000.0f;
         d->acc.x = 0.0f;
         d->acc.y = 0.0f;
-        d->acc.z = (s32)lbl_1_data_F10C[0x60 / 4] / 100000.0f;
+        d->acc.z = (s32)gMovingEffectParams[0x60 / 4] / 100000.0f;
         d->h3C = 0x20;
         d->b3E = TRUE;
-        d->w38 = lbl_1_bss_30A4;
-        lbl_1_bss_30A4 += 2;
+        d->w38 = gMovingEffectId;
+        gMovingEffectId += 2;
         d->b3F = (BTN_REPEAT & INPUT_BUTTON_START) != 0;
     } else if (BTN_REPEAT & INPUT_BUTTON_B) {
         gCharViewCursor = 0;
@@ -4863,11 +4863,11 @@ void fn_1_F37C(void) {
 }
 
 // .text:0x0000F2F8 size:0x84
-void fn_1_F2F8(void) {
+void charView_flareEffectPage(void) {
     u16 b = BTN_REPEAT;
     if (b & INPUT_BUTTON_A) {
-        lbl_80108B90[0] = lbl_1_bss_3098;
-        fn_800324EC(lbl_1_data_F17C[0], 0, -1, lbl_80108B90);
+        lbl_80108B90[0] = gStarTexture;
+        fn_800324EC(gFlareEffectPartIds[0], 0, -1, lbl_80108B90);
     } else if (b & INPUT_BUTTON_B) {
         lbl_80108B90[0] = 0;
         gCharViewCursor = 0;
@@ -4876,9 +4876,9 @@ void fn_1_F2F8(void) {
 }
 
 // .text:0x0000F1D8 size:0x120
-void fn_1_F1D8(void) {
+void charView_fireEffectTask(void) {
     DbgSceneT *s = (DbgSceneT *)currentDrawingItem;
-    DbgActor *a = hugeAnimStruct.objectPtrs[lbl_1_bss_5F73];
+    DbgActor *a = hugeAnimStruct.objectPtrs[gCharViewSlot];
     Vec p;
     Control ctl;
     Mtx m;
@@ -4891,27 +4891,27 @@ void fn_1_F1D8(void) {
     v.y = 0.0f;
     v.z = 1.0f;
     PSMTXMultVec(m, &v, &v);
-    fn_80030D88(&p, &v, lbl_1_data_F278[0], 5);
-    fn_80030D88(&p, &v, lbl_1_data_F278[1], 5);
-    fn_80030D88(&p, &v, lbl_1_data_F278[2], 5);
+    fn_80030D88(&p, &v, gFirePresets[0], 5);
+    fn_80030D88(&p, &v, gFirePresets[1], 5);
+    fn_80030D88(&p, &v, gFirePresets[2], 5);
     if (--s->w20 == 0) {
         removeCurrentDrawingItem();
     }
 }
 
 // .text:0x0000F0D0 size:0x108
-void fn_1_F0D0(void) {
-    charView_editEffectParam(lbl_1_data_F278[lbl_1_bss_30A8], lbl_1_data_F284.map, 16);
+void charView_fireEffectPage(void) {
+    charView_editEffectParam(gFirePresets[gFirePresetIndex], gFireParamMap.map, 16);
     if (BTN_REPEAT & INPUT_BUTTON_START) {
-        lbl_1_bss_30A8 = (lbl_1_bss_30A8 + 1) % 3;
+        gFirePresetIndex = (gFirePresetIndex + 1) % 3;
     } else if (BTN_HELD & INPUT_BUTTON_A) {
         if (BTN_PRESSED & INPUT_BUTTON_A) {
-            u32 v = lbl_1_bss_3098;
+            u32 v = gStarTexture;
             DbgSceneT *d;
-            lbl_1_data_F278[2][0] = v;
-            lbl_1_data_F278[1][0] = v;
-            lbl_1_data_F278[0][0] = v;
-            d = (DbgSceneT *)insertSceneTask(fn_1_F1D8, 0);
+            gFirePresets[2][0] = v;
+            gFirePresets[1][0] = v;
+            gFirePresets[0][0] = v;
+            d = (DbgSceneT *)insertSceneTask(charView_fireEffectTask, 0);
             d->w20 = 0xF0;
             d->w24 = 4;
         }
@@ -4926,7 +4926,7 @@ void fn_1_F040(void) {
     Vec v = {0.0f, -5.0f, 0.0f};
     u16 b = BTN_REPEAT;
     if (b & INPUT_BUTTON_A) {
-        lbl_1_data_F2A0[0] = lbl_1_bss_3098;
+        lbl_1_data_F2A0[0] = gStarTexture;
         fn_8002955C(&v, 0, lbl_1_data_F2A0);
     } else if (b & INPUT_BUTTON_B) {
         gCharViewCursor = 0;
@@ -4934,35 +4934,35 @@ void fn_1_F040(void) {
     }
 }
 
-static const char *lbl_1_data_F4DC[3] = {"OFF", "ON", "NEXT LOOP"};
+static const char *gMotionEffectModeNames[3] = {"OFF", "ON", "NEXT LOOP"};
 
-static u16 lbl_1_data_F4E8[8] = {
+static u16 gExtraHandParts[8] = {
     0x0014, 0x001A, 0x003C, 0x003D, 0x003C, 0x003D, 0x004A, 0x004B,
 };
 
-static DbgDrawRow lbl_1_data_F4F8[2] = {
-    {0, (void *)fn_1_C9E0},
-    {0, (void *)fn_1_C9E0},
+static DbgDrawRow gRodDraw[2] = {
+    {0, (void *)charView_drawRod},
+    {0, (void *)charView_drawRod},
 };
 
-static f32 lbl_1_data_F568 = 0.5f;
+static f32 gRodDrag = 0.5f;
 
-static u16 lbl_1_data_F56C = 0x14;
+static u16 gRodPartLeftHanded = 0x14;
 
-static u16 lbl_1_data_F56E = 0x1A;
+static u16 gRodPartRightHanded = 0x1A;
 
-static f32 lbl_1_data_F570 = 1.0f;
-static u32 lbl_1_data_F574 = 0x80;
-static f32 lbl_1_data_F578 = 16777216.0f;
-static f32 lbl_1_data_F57C = 16777215.0f;
-static u32 lbl_1_data_F580[2] = {0xFFFF00C0, 0xFFFF0000};
+static f32 gRodVectorScale = 1.0f;
+static u32 gSpotlightShade = 0x80;
+static f32 gSpotlightFarPlane = 16777216.0f;
+static f32 gSpotlightDepth = 16777215.0f;
+static u32 gSpotlightColors[2] = {0xFFFF00C0, 0xFFFF0000};
 
 // .text:0x0000ECF8 size:0x348
-void fn_1_ECF8(s32 idx, s32 kind, s32 flag) {
+void charView_attachHands(s32 idx, s32 kind, s32 flag) {
     s32 a, b;
     u16 fa, fb;
     s32 i;
-    if (lbl_1_bss_60A4[lbl_1_bss_68FC.f40[idx]] != 0) {
+    if (gHasHandFiles[gCharViewScene.f40[idx]] != 0) {
         fa = hugeAnimStruct.poolObjects[idx].partIdx[19];
         fb = hugeAnimStruct.poolObjects[idx].partIdx[25];
         switch (kind) {
@@ -4984,83 +4984,83 @@ void fn_1_ECF8(s32 idx, s32 kind, s32 flag) {
             break;
         }
         {
-            for (i = 0; i < lbl_1_bss_5F7C->e[a - 1].model->count; i++) {
-                if (lbl_1_bss_5F7C->e[a - 1].model->parts[i]->f14 != 0) {
-                    ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[idx].model, fa, lbl_1_bss_5F7C->e[a - 1].model, i);
+            for (i = 0; i < gHandModels->e[a - 1].model->count; i++) {
+                if (gHandModels->e[a - 1].model->parts[i]->f14 != 0) {
+                    ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[idx].model, fa, gHandModels->e[a - 1].model, i);
                     break;
                 }
             }
         }
         {
-            for (i = 0; i < lbl_1_bss_5F7C->e[b - 1].model->count; i++) {
-                if (lbl_1_bss_5F7C->e[b - 1].model->parts[i]->f14 != 0) {
-                    ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[idx].model, fb, lbl_1_bss_5F7C->e[b - 1].model, i);
+            for (i = 0; i < gHandModels->e[b - 1].model->count; i++) {
+                if (gHandModels->e[b - 1].model->parts[i]->f14 != 0) {
+                    ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[idx].model, fb, gHandModels->e[b - 1].model, i);
                     break;
                 }
             }
         }
-        fn_1_D300(&hugeAnimStruct.poolObjects[lbl_1_bss_5F73]);
+        charView_linkHands(&hugeAnimStruct.poolObjects[gCharViewSlot]);
     }
 }
 
 // .text:0x0000EA20 size:0x2D8
-void fn_1_EA20(void) {
-    switch (lbl_1_bss_30B0) {
+void charView_trackedBodyPage(void) {
+    switch (gTrackedBodyPageState) {
     case 0: {
         s32 anim;
         s32 frame;
         s32 i;
-        lbl_1_bss_5F68 = 1;
-        lbl_1_bss_5F64 = 0.0f;
-        dbgSetFrame(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73], 0.0f);
-        lbl_1_bss_30B0 = 1;
-        lbl_1_bss_5F58 = 0;
-        anim = lbl_1_bss_6940[lbl_1_bss_5F73].f44;
-        frame = lbl_1_bss_6940[lbl_1_bss_5F73].f45;
+        gMotionPaused = 1;
+        gMotionStep = 0.0f;
+        dbgSetFrame(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[gCharViewSlot], 0.0f);
+        gTrackedBodyPageState = 1;
+        gMotionLength = 0;
+        anim = gMotionSelection[gCharViewSlot].f44;
+        frame = gMotionSelection[gCharViewSlot].f45;
         for (i = 0; i < dbgGetTrack(anim, frame)->count; i++) {
             f32 f = dbgGetTrack(anim, frame)->keys[i * 4];
-            if ((f32)lbl_1_bss_5F58 < f) {
-                lbl_1_bss_5F58 = (s32)f;
+            if ((f32)gMotionLength < f) {
+                gMotionLength = (s32)f;
             }
         }
         break;
     }
     case 1:
         if (BTN_PRESSED & INPUT_BUTTON_B) {
-            lbl_1_bss_30B0 = 0;
+            gTrackedBodyPageState = 0;
             gCharViewPage = 1;
         } else if (BTN_REPEAT & INPUT_BUTTON_LEFT) {
-            lbl_1_bss_30B4--;
-            if (lbl_1_bss_30B4 < 0) {
-                lbl_1_bss_30B4 = lbl_1_bss_5F58 - 2;
+            gTrackedBodyStartFrame--;
+            if (gTrackedBodyStartFrame < 0) {
+                gTrackedBodyStartFrame = gMotionLength - 2;
             }
         } else if (BTN_REPEAT & INPUT_BUTTON_RIGHT) {
-            lbl_1_bss_30B4++;
-            if (lbl_1_bss_30B4 > lbl_1_bss_5F58 - 2) {
-                lbl_1_bss_30B4 = 0;
+            gTrackedBodyStartFrame++;
+            if (gTrackedBodyStartFrame > gMotionLength - 2) {
+                gTrackedBodyStartFrame = 0;
             }
         } else if (BTN_REPEAT & INPUT_BUTTON_A) {
-            lbl_1_bss_5F68 = 0;
+            gMotionPaused = 0;
             trackedBodyStop();
-            hugeAnimStruct._3084 = lbl_1_bss_5F73;
-            hugeAnimStruct.objectPtrs[lbl_1_bss_5F73] = &hugeAnimStruct.poolObjects[lbl_1_bss_5F73];
-            lbl_1_bss_30B0 = 2;
+            hugeAnimStruct._3084 = gCharViewSlot;
+            hugeAnimStruct.objectPtrs[gCharViewSlot] = &hugeAnimStruct.poolObjects[gCharViewSlot];
+            gTrackedBodyPageState = 2;
         }
         break;
     default:
-        if (lbl_1_bss_30B0 - 2 == lbl_1_bss_30B4 * 2) {
+        if (gTrackedBodyPageState - 2 == gTrackedBodyStartFrame * 2) {
             hugeAnimStruct._3083 = 1;
         }
-        lbl_1_bss_30B0++;
+        gTrackedBodyPageState++;
         if (BTN_PRESSED & INPUT_BUTTON_B) {
-            lbl_1_bss_30B0 = 0;
+            gTrackedBodyPageState = 0;
             hugeAnimStruct._3083 = 0;
         } else if (BTN_PRESSED & INPUT_BUTTON_A) {
-            dbgSetFrame(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73], 0.0f);
+            dbgSetFrame(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[gCharViewSlot], 0.0f);
             trackedBodyStop();
-            hugeAnimStruct._3084 = lbl_1_bss_5F73;
-            hugeAnimStruct.objectPtrs[lbl_1_bss_5F73] = &hugeAnimStruct.poolObjects[lbl_1_bss_5F73];
-            lbl_1_bss_30B0 = 2;
+            hugeAnimStruct._3084 = gCharViewSlot;
+            hugeAnimStruct.objectPtrs[gCharViewSlot] = &hugeAnimStruct.poolObjects[gCharViewSlot];
+            gTrackedBodyPageState = 2;
         }
         break;
     }
@@ -5078,7 +5078,7 @@ void fn_1_E9F8(DbgModel *m, s32 start, s32 count) {
 }
 
 // .text:0x0000E8D4 size:0x124
-void fn_1_E8D4(void) {
+void charView_initMotionSets(void) {
     charView_applyMotionSet(0);
     while ((s8)gMotionSetList.tbl[gMotionSetList.cur].name[0] != 0) {
         gMotionSetList.cur++;
@@ -5086,12 +5086,12 @@ void fn_1_E8D4(void) {
 }
 
 // .text:0x0000E098 size:0x83C
-void fn_1_E098(void) {
+void charView_sequencePage(void) {
     s32 i;
     for (i = 0; i < 11; i++) {
         switch (i) {
         case 8:
-            if (i == lbl_1_bss_30B6) {
+            if (i == gSequenceRow) {
                 s16 prev = gMotionSetList.sel;
                 u16 rep = BTN_REPEAT;
                 if (rep & INPUT_BUTTON_LEFT) {
@@ -5111,35 +5111,35 @@ void fn_1_E098(void) {
             }
             break;
         case 9:
-            if (i == lbl_1_bss_30B6) {
+            if (i == gSequenceRow) {
                 if (BTN_PRESSED & INPUT_BUTTON_A) {
                     DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
-                    s->func = fn_1_DE1C;
+                    s->func = charView_startSequence;
                     s->b14 = 0;
                     s->b15 = 8;
                 }
             }
             break;
         case 10:
-            if (i == lbl_1_bss_30B6) {
+            if (i == gSequenceRow) {
                 if (BTN_PRESSED & INPUT_BUTTON_A) {
                     DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
                     s32 k;
-                    currentDrawingItem->func = fn_1_DE1C;
+                    currentDrawingItem->func = charView_startSequence;
                     s->b15 = 0;
-                    lbl_1_bss_6940[lbl_1_bss_5F73].f44 = lbl_1_bss_3218[(s8)s->b15].f0;
-                    lbl_1_bss_6940[lbl_1_bss_5F73].f45 = lbl_1_bss_3218[(s8)s->b15].f2;
-                    dbgSetAnim(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73], hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[lbl_1_bss_6940[lbl_1_bss_5F73].f44], lbl_1_bss_6940[lbl_1_bss_5F73].f45);
+                    gMotionSelection[gCharViewSlot].f44 = gMotionSequence[(s8)s->b15].f0;
+                    gMotionSelection[gCharViewSlot].f45 = gMotionSequence[(s8)s->b15].f2;
+                    dbgSetAnim(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[gCharViewSlot], hugeAnimStruct.poolObjects[gCharViewSlot].tbl[gMotionSelection[gCharViewSlot].f44], gMotionSelection[gCharViewSlot].f45);
                     k = 5;
                     while (k-- != 0) {
-                        if (lbl_1_bss_3258[(s8)s->b15][k].h8 != 0) {
-                            lbl_1_bss_67B8[k] = &lbl_1_bss_3258[(s8)s->b15][i];
-                            ((DbgPtc *)lbl_1_bss_67B8[k])->f0 = 0.0f;
+                        if (gSequenceHandTracks[(s8)s->b15][k].h8 != 0) {
+                            gHandTracks[k] = &gSequenceHandTracks[(s8)s->b15][i];
+                            ((DbgPtc *)gHandTracks[k])->f0 = 0.0f;
                         } else {
-                            lbl_1_bss_67B8[k] = NULL;
+                            gHandTracks[k] = NULL;
                         }
                     }
-                    fn_1_D300(&hugeAnimStruct.poolObjects[lbl_1_bss_5F73]);
+                    charView_linkHands(&hugeAnimStruct.poolObjects[gCharViewSlot]);
                 }
             }
             break;
@@ -5149,18 +5149,18 @@ void fn_1_E098(void) {
             s32 m;
             DbgAnimEntry *tbl;
             DbgAnimTrack *p;
-            if (lbl_1_bss_3218[i].f0 >= 0) {
-                tbl = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[lbl_1_bss_3218[i].f0];
-                p = &tbl->p4[lbl_1_bss_3218[i].f2];
+            if (gMotionSequence[i].f0 >= 0) {
+                tbl = hugeAnimStruct.poolObjects[gCharViewSlot].tbl[gMotionSequence[i].f0];
+                p = &tbl->p4[gMotionSequence[i].f2];
             } else {
                 tbl = NULL;
                 p = NULL;
             }
             rep = BTN_REPEAT;
-            row = lbl_1_bss_30B6;
+            row = gSequenceRow;
             for (m = 0; m < 4; m++) {
                 u32 act;
-                if (i != row || m != lbl_1_bss_30B7) {
+                if (i != row || m != gSequenceColumn) {
                     act = 0xFFFF;
                 } else if (g_PadInput[0].hold & INPUT_BUTTON_A) {
                     act = 0xF00F;
@@ -5171,49 +5171,49 @@ void fn_1_E098(void) {
                 case 0:
                     if ((u16)act == 0xF00F && tbl != NULL) {
                         if (rep & INPUT_BUTTON_LEFT) {
-                            if (lbl_1_bss_3218[i].f4 >= 0) {
-                                lbl_1_bss_3218[i].f4--;
+                            if (gMotionSequence[i].f4 >= 0) {
+                                gMotionSequence[i].f4--;
                             }
                         } else if (rep & INPUT_BUTTON_RIGHT) {
-                            if (lbl_1_bss_3218[i].f4 < (s16)(s32)*p->keys) {
-                                lbl_1_bss_3218[i].f4++;
+                            if (gMotionSequence[i].f4 < (s16)(s32)*p->keys) {
+                                gMotionSequence[i].f4++;
                             }
                         }
                     }
                     break;
                 case 1:
                     if ((u16)act == 0xF00F) {
-                        s16 c = lbl_1_bss_3218[i].f0;
+                        s16 c = gMotionSequence[i].f0;
                         if (rep & INPUT_BUTTON_LEFT) {
                             if (c >= 0) {
-                                lbl_1_bss_3218[i].f0 = c - 1;
+                                gMotionSequence[i].f0 = c - 1;
                             }
                         } else if (rep & INPUT_BUTTON_RIGHT) {
                             if (c < 6) {
-                                lbl_1_bss_3218[i].f0 = c + 1;
+                                gMotionSequence[i].f0 = c + 1;
                             }
                         }
-                        if (c != lbl_1_bss_3218[i].f0) {
-                            lbl_1_bss_3218[i].f2 = 0;
+                        if (c != gMotionSequence[i].f0) {
+                            gMotionSequence[i].f2 = 0;
                         }
                     }
                     break;
                 case 2:
                     if ((u16)act == 0xF00F && tbl != NULL) {
                         if (rep & INPUT_BUTTON_LEFT) {
-                            if (lbl_1_bss_3218[i].f2 > 0) {
-                                lbl_1_bss_3218[i].f2--;
+                            if (gMotionSequence[i].f2 > 0) {
+                                gMotionSequence[i].f2--;
                             }
                         } else if (rep & INPUT_BUTTON_RIGHT) {
-                            if (lbl_1_bss_3218[i].f2 < tbl->count - 1) {
-                                lbl_1_bss_3218[i].f2++;
+                            if (gMotionSequence[i].f2 < tbl->count - 1) {
+                                gMotionSequence[i].f2++;
                             }
                         }
                     }
                     break;
                 case 3:
                     if ((u16)act == 0xF00F && tbl != NULL && (rep & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT))) {
-                        lbl_1_bss_3218[i].f6 = lbl_1_bss_3218[i].f6 == 0;
+                        gMotionSequence[i].f6 = gMotionSequence[i].f6 == 0;
                     }
                     break;
                 }
@@ -5225,24 +5225,24 @@ void fn_1_E098(void) {
     if (!(BTN_HELD & INPUT_BUTTON_A)) {
         u16 rep = BTN_REPEAT;
         if (rep & INPUT_BUTTON_UP) {
-            if (lbl_1_bss_30B6 == 0) {
-                lbl_1_bss_30B6 = 11;
+            if (gSequenceRow == 0) {
+                gSequenceRow = 11;
             }
-            lbl_1_bss_30B6--;
+            gSequenceRow--;
         } else if (rep & INPUT_BUTTON_DOWN) {
-            lbl_1_bss_30B6++;
-            if (lbl_1_bss_30B6 == 11) {
-                lbl_1_bss_30B6 = 0;
+            gSequenceRow++;
+            if (gSequenceRow == 11) {
+                gSequenceRow = 0;
             }
         } else if (rep & INPUT_BUTTON_LEFT) {
-            if (lbl_1_bss_30B7 == 0) {
-                lbl_1_bss_30B7 = 4;
+            if (gSequenceColumn == 0) {
+                gSequenceColumn = 4;
             }
-            lbl_1_bss_30B7--;
+            gSequenceColumn--;
         } else if (rep & INPUT_BUTTON_RIGHT) {
-            lbl_1_bss_30B7++;
-            if (lbl_1_bss_30B7 == 4) {
-                lbl_1_bss_30B7 = 0;
+            gSequenceColumn++;
+            if (gSequenceColumn == 4) {
+                gSequenceColumn = 0;
             }
         } else if (rep & INPUT_BUTTON_B) {
             gCharViewPage = 1;
@@ -5251,28 +5251,28 @@ void fn_1_E098(void) {
 }
 
 // .text:0x0000DF14 size:0x184
-void fn_1_DF14(void) {
+void charView_loadSequenceMotion(void) {
     DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
     s32 row = s->b14;
     switch (s->state) {
     case 0:
-        lbl_1_bss_6940[lbl_1_bss_5F73].f44 = lbl_1_bss_3218[row].f0;
-        lbl_1_bss_6940[lbl_1_bss_5F73].f45 = lbl_1_bss_3218[row].f2;
-        insertSceneTask(fn_1_107B8, 0xFF);
-        lbl_1_bss_5F5C = 2;
+        gMotionSelection[gCharViewSlot].f44 = gMotionSequence[row].f0;
+        gMotionSelection[gCharViewSlot].f45 = gMotionSequence[row].f2;
+        insertSceneTask(charView_applyMotionTask, 0xFF);
+        gMotionChangeState = 2;
         currentDrawingItem->state++;
         break;
     case 1:
-        if (lbl_1_bss_5F5C == 0) {
+        if (gMotionChangeState == 0) {
             s32 k = 5;
             while (k-- != 0) {
-                if (lbl_1_bss_67B8[k] != NULL) {
-                    memcpy(&lbl_1_bss_3258[row][k], lbl_1_bss_67B8[k], sizeof(DbgPtc));
-                    lbl_1_bss_3258[row][k].p1C = &lbl_1_bss_3758[row][k * 0x100];
-                    memcpy(&lbl_1_bss_3758[row][k * 0x100], ((DbgPtc *)lbl_1_bss_67B8[k])->p1C,
-                           ((DbgPtc *)lbl_1_bss_67B8[k])->h1A * 4);
+                if (gHandTracks[k] != NULL) {
+                    memcpy(&gSequenceHandTracks[row][k], gHandTracks[k], sizeof(DbgPtc));
+                    gSequenceHandTracks[row][k].p1C = &gSequenceHandKeys[row][k * 0x100];
+                    memcpy(&gSequenceHandKeys[row][k * 0x100], ((DbgPtc *)gHandTracks[k])->p1C,
+                           ((DbgPtc *)gHandTracks[k])->h1A * 4);
                 } else {
-                    memset(&lbl_1_bss_3258[row][k], 0, sizeof(DbgPtc));
+                    memset(&gSequenceHandTracks[row][k], 0, sizeof(DbgPtc));
                 }
             }
             currentDrawingItem->currentDrawingItem->state = 1;
@@ -5283,16 +5283,16 @@ void fn_1_DF14(void) {
 }
 
 // .text:0x0000DE1C size:0xF8
-void fn_1_DE1C(void) {
+void charView_startSequence(void) {
     DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
     switch (s->b14) {
     case 0:
         if ((s8)s->b15 == 0) {
-            s->func = fn_1_D9B8;
+            s->func = charView_playSequence;
         } else {
             while ((s8)s->b15-- != 0) {
-                if (lbl_1_bss_3218[(s8)s->b15].f0 >= 0) {
-                    DbgSceneB *d = (DbgSceneB *)insertSceneTask(fn_1_DF14, (u16)(currentDrawingItem->priority + 1));
+                if (gMotionSequence[(s8)s->b15].f0 >= 0) {
+                    DbgSceneB *d = (DbgSceneB *)insertSceneTask(charView_loadSequenceMotion, (u16)(currentDrawingItem->priority + 1));
                     d->state = 0;
                     d->b14 = s->b15;
                     s->state = 0;
@@ -5308,13 +5308,13 @@ void fn_1_DE1C(void) {
         }
         break;
     }
-    fn_1_D8A0();
+    charView_drawSequence();
 }
 
 // .text:0x0000D9B8 size:0x464
-void fn_1_D9B8(void) {
+void charView_playSequence(void) {
     s32 k;
-    DbgModel *m = (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73].model;
+    DbgModel *m = (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[gCharViewSlot].model;
     DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
     u16 n = m->count;
     s32 i;
@@ -5329,7 +5329,7 @@ void fn_1_D9B8(void) {
     if (i < n) {
         fr = (s32)m->parts[i]->data->value;
     }
-    f4 = lbl_1_bss_3218[(s8)s->b15].f4;
+    f4 = gMotionSequence[(s8)s->b15].f4;
     if ((f4 < 0 && (BTN_PRESSED & INPUT_BUTTON_A)) || (f4 >= 0 && fr >= f4)) {
         f32 f2;
         do {
@@ -5337,59 +5337,59 @@ void fn_1_D9B8(void) {
             if (s->b15 == 8) {
                 s->b15 = 0;
             }
-        } while (lbl_1_bss_3218[(s8)s->b15].f0 < 0);
-        lbl_1_bss_6940[lbl_1_bss_5F73].f44 = lbl_1_bss_3218[(s8)s->b15].f0;
-        lbl_1_bss_6940[lbl_1_bss_5F73].f45 = lbl_1_bss_3218[(s8)s->b15].f2;
-        dbgSetAnim(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73], hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[lbl_1_bss_6940[lbl_1_bss_5F73].f44], lbl_1_bss_6940[lbl_1_bss_5F73].f45);
+        } while (gMotionSequence[(s8)s->b15].f0 < 0);
+        gMotionSelection[gCharViewSlot].f44 = gMotionSequence[(s8)s->b15].f0;
+        gMotionSelection[gCharViewSlot].f45 = gMotionSequence[(s8)s->b15].f2;
+        dbgSetAnim(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[gCharViewSlot], hugeAnimStruct.poolObjects[gCharViewSlot].tbl[gMotionSelection[gCharViewSlot].f44], gMotionSelection[gCharViewSlot].f45);
         k = 5;
-        f2 = ((DbgPtc *)lbl_1_bss_67B8[0])->f0;
+        f2 = ((DbgPtc *)gHandTracks[0])->f0;
         while (k-- != 0) {
-            DbgPtc *p = &lbl_1_bss_3258[(s8)s->b15][k];
+            DbgPtc *p = &gSequenceHandTracks[(s8)s->b15][k];
             if (p->h8 != 0) {
-                u16 h = ((DbgPtc *)lbl_1_bss_67B8[0])->hC;
-                lbl_1_bss_67B8[k] = (void *)p;
-                if (lbl_1_bss_3218[(s8)s->b15].f6 != 0 && (f32)((DbgPtc *)lbl_1_bss_67B8[k])->h18 < f2) {
-                    ((DbgPtc *)lbl_1_bss_67B8[k])->f0 = f2;
-                    ((DbgPtc *)lbl_1_bss_67B8[k])->hC = h;
+                u16 h = ((DbgPtc *)gHandTracks[0])->hC;
+                gHandTracks[k] = (void *)p;
+                if (gMotionSequence[(s8)s->b15].f6 != 0 && (f32)((DbgPtc *)gHandTracks[k])->h18 < f2) {
+                    ((DbgPtc *)gHandTracks[k])->f0 = f2;
+                    ((DbgPtc *)gHandTracks[k])->hC = h;
                 } else {
-                    ((DbgPtc *)lbl_1_bss_67B8[k])->f0 = 0.0f;
-                    ((DbgPtc *)lbl_1_bss_67B8[k])->hC = 0;
+                    ((DbgPtc *)gHandTracks[k])->f0 = 0.0f;
+                    ((DbgPtc *)gHandTracks[k])->hC = 0;
                 }
             } else {
-                lbl_1_bss_67B8[k] = NULL;
+                gHandTracks[k] = NULL;
             }
         }
-        fn_1_D300(&hugeAnimStruct.poolObjects[lbl_1_bss_5F73]);
+        charView_linkHands(&hugeAnimStruct.poolObjects[gCharViewSlot]);
     }
     if (BTN_REPEAT & INPUT_BUTTON_B) {
         currentDrawingItem->func = charView_update;
     }
-    fn_1_D8A0();
+    charView_drawSequence();
 }
 
 // .text:0x0000D8A0 size:0x118
-void fn_1_D8A0(void) {
+void charView_drawSequence(void) {
     charView_setNearProjection();
     charView_updateCamera();
-    PSMTXCopy(gCharViewCamera.mtx0, lbl_1_bss_68FC.mtx10);
-    addDrawCallback(7, &lbl_1_data_AA54[drawBufferIndex]);
-    if (lbl_1_bss_3078 != 0) {
-        addDrawCallback(7, &lbl_1_data_AB34[drawBufferIndex]);
+    PSMTXCopy(gCharViewCamera.mtx0, gCharViewScene.mtx10);
+    addDrawCallback(7, &gGroundDraw[drawBufferIndex]);
+    if (gShowSpotlight != 0) {
+        addDrawCallback(7, &gSpotlightDraw[drawBufferIndex]);
     }
-    addDrawCallback(7, &lbl_1_data_AAC4[drawBufferIndex]);
+    addDrawCallback(7, &gBoneDraw[drawBufferIndex]);
     charView_updateModels();
 }
 
 // .text:0x0000D7A4 size:0xFC
 void charView_applyMotionSet(s32 row) {
-    u8 idx = lbl_1_bss_5F73;
+    u8 idx = gCharViewSlot;
     DbgRow *r = &gMotionSetList.tbl[row];
     DbgAnimEntry *tb;
     s32 i;
     i = 8;
     while (i-- != 0) {
         DbgRowEnt *s = &r->ent[i];
-        DbgSlotEnt *e = &lbl_1_bss_3218[i];
+        DbgSlotEnt *e = &gMotionSequence[i];
         if ((s8)s->kind != 0) {
             s16 a = s->a;
             s16 b;
@@ -5416,7 +5416,7 @@ void charView_applyMotionSet(s32 row) {
 }
 
 // .text:0x0000D71C size:0x88
-f32 fn_1_D71C(s32 idx) {
+f32 charView_getMotionFrame(s32 idx) {
     s32 i;
     DbgModel *m = (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[idx].model;
     u16 n = m->count;
@@ -5432,86 +5432,86 @@ f32 fn_1_D71C(s32 idx) {
     return 0.0f;
 }
 
-const char *fn_1_D6E4(void) {
-    s32 i = lbl_1_bss_3216;
+const char *charView_getMotionEffectModeName(void) {
+    s32 i = gMotionEffectMode;
     switch (i) {
     case 0:
     case 1:
     case 2:
-        return lbl_1_data_F4DC[(u8)i];
+        return gMotionEffectModeNames[(u8)i];
     default:
         return NULL;
     }
 }
 
 // .text:0x0000D6B4 size:0x30
-void fn_1_D6B4(void) {
-    if (lbl_1_bss_3216 == 0) {
-        lbl_1_bss_3216 = 3;
+void charView_prevMotionEffectMode(void) {
+    if (gMotionEffectMode == 0) {
+        gMotionEffectMode = 3;
     }
-    lbl_1_bss_3216--;
+    gMotionEffectMode--;
 }
 
 // .text:0x0000D688 size:0x2C
-void fn_1_D688(void) {
-    lbl_1_bss_3216++;
-    if (lbl_1_bss_3216 == 3) {
-        lbl_1_bss_3216 = 0;
+void charView_nextMotionEffectMode(void) {
+    gMotionEffectMode++;
+    if (gMotionEffectMode == 3) {
+        gMotionEffectMode = 0;
     }
 }
 
 // .text:0x0000D67C size:0xC
-void fn_1_D67C(u8 value) {
-    lbl_1_bss_3215 = value;
+void charView_setMotionAdvancing(u8 value) {
+    gMotionAdvancing = value;
 }
 
 // .text:0x0000D660 size:0x1C
-BOOL fn_1_D660(void) {
-    return lbl_1_bss_3215 ? TRUE : FALSE;
+BOOL charView_isMotionAdvancing(void) {
+    return gMotionAdvancing ? TRUE : FALSE;
 }
 
 // .text:0x0000D650 size:0x10
-void fn_1_D650(void) {
-    lbl_1_bss_3214 = TRUE;
+void charView_requestMotionEffect(void) {
+    gMotionEffectLoop = TRUE;
 }
 
 // .text:0x0000D638 size:0x18
-u8 fn_1_D638(void) {
-    u8 v = lbl_1_bss_3214;
-    lbl_1_bss_3214 = FALSE;
+u8 charView_takeMotionEffectRequest(void) {
+    u8 v = gMotionEffectLoop;
+    gMotionEffectLoop = FALSE;
     return v;
 }
 
 // .text:0x0000D590 size:0xA8
-void fn_1_D590(s32 a, s32 b, f32 v) {
-    if (lbl_1_bss_3215 == 0 || lbl_1_bss_3216 == 0) {
+void charView_playMotionEffect(s32 a, s32 b, f32 v) {
+    if (gMotionAdvancing == 0 || gMotionEffectMode == 0) {
         return;
     }
-    if (lbl_1_bss_3216 == 2) {
+    if (gMotionEffectMode == 2) {
         if ((s32)v == 0) {
-            lbl_1_bss_3214 += (lbl_1_bss_3214 != 0);
+            gMotionEffectLoop += (gMotionEffectLoop != 0);
         }
-        if (lbl_1_bss_3214 == 3) {
-            lbl_1_bss_3214 = 0;
+        if (gMotionEffectLoop == 3) {
+            gMotionEffectLoop = 0;
         }
-        if (lbl_1_bss_3214 != 2) {
+        if (gMotionEffectLoop != 2) {
             return;
         }
     }
-    fn_8004B208(a, b, lbl_1_bss_5F62 < 0 ? 0 : lbl_1_bss_5F62, v);
+    fn_8004B208(a, b, gGroundTextureIndex < 0 ? 0 : gGroundTextureIndex, v);
 }
 
 // .text:0x0000D4BC size:0xD4
-void fn_1_D4BC(void) {
+void charView_updateFeetFlags(void) {
     HugeAnimStruct *h = &hugeAnimStruct;
     dbgFeet(h);
 }
 
 // .text:0x0000D300 size:0x1BC
-DbgActor *fn_1_D300(DbgActor *src) {
+DbgActor *charView_linkHands(DbgActor *src) {
     s32 a, b;
     DbgActor *act;
-    switch (lbl_1_bss_6940[lbl_1_bss_5F73].f44) {
+    switch (gMotionSelection[gCharViewSlot].f44) {
     case 0:
     case 1:
         a = 1;
@@ -5520,7 +5520,7 @@ DbgActor *fn_1_D300(DbgActor *src) {
     case 2:
     case 3:
     default:
-        if (lbl_1_bss_5F69 != 0) {
+        if (gLeftHanded != 0) {
             a = 1;
             b = 4;
         } else {
@@ -5529,35 +5529,35 @@ DbgActor *fn_1_D300(DbgActor *src) {
         }
         break;
     }
-    hugeAnimStruct.objectPtrs[lbl_1_bss_5F73]->ext = (DbgActorExt *)((u8 *)&hugeAnimStruct + lbl_1_bss_5F73 * 0xD4 + 0x140);
-    memcpy(hugeAnimStruct.objectPtrs[lbl_1_bss_5F73]->ext->blk4, &lbl_1_bss_60EC[a * 0x5C], 0x5C);
-    memcpy(hugeAnimStruct.objectPtrs[lbl_1_bss_5F73]->ext->blk68, &lbl_1_bss_60EC[b * 0x5C], 0x5C);
-    hugeAnimStruct.objectPtrs[(u8)lbl_1_bss_5F73]->ext->b60 = lbl_1_bss_5F73;
-    hugeAnimStruct.objectPtrs[(u8)lbl_1_bss_5F73]->ext->bC4 = lbl_1_bss_5F73;
-    hugeAnimStruct.objectPtrs[lbl_1_bss_5F73]->ext->bCD = src->f25A;
-    hugeAnimStruct.objectPtrs[lbl_1_bss_5F73]->ext->bCE = src->f25B;
-    hugeAnimStruct.objectPtrs[(u8)lbl_1_bss_5F73]->ext->bCF = lbl_1_bss_5F73;
-    hugeAnimStruct.objectPtrs[(u8)lbl_1_bss_5F73]->ext->bD0 = lbl_1_bss_5F73;
-    (act = hugeAnimStruct.objectPtrs[lbl_1_bss_5F73])->model = (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73].model;
+    hugeAnimStruct.objectPtrs[gCharViewSlot]->ext = (DbgActorExt *)((u8 *)&hugeAnimStruct + gCharViewSlot * 0xD4 + 0x140);
+    memcpy(hugeAnimStruct.objectPtrs[gCharViewSlot]->ext->blk4, &gHandActs[a * 0x5C], 0x5C);
+    memcpy(hugeAnimStruct.objectPtrs[gCharViewSlot]->ext->blk68, &gHandActs[b * 0x5C], 0x5C);
+    hugeAnimStruct.objectPtrs[(u8)gCharViewSlot]->ext->b60 = gCharViewSlot;
+    hugeAnimStruct.objectPtrs[(u8)gCharViewSlot]->ext->bC4 = gCharViewSlot;
+    hugeAnimStruct.objectPtrs[gCharViewSlot]->ext->bCD = src->f25A;
+    hugeAnimStruct.objectPtrs[gCharViewSlot]->ext->bCE = src->f25B;
+    hugeAnimStruct.objectPtrs[(u8)gCharViewSlot]->ext->bCF = gCharViewSlot;
+    hugeAnimStruct.objectPtrs[(u8)gCharViewSlot]->ext->bD0 = gCharViewSlot;
+    (act = hugeAnimStruct.objectPtrs[gCharViewSlot])->model = (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[gCharViewSlot].model;
     return act;
 }
 
 // .text:0x0000D2F0 size:0x10
-void fn_1_D2F0(void) {
-    lbl_1_bss_30B8 = TRUE;
+void charView_stopCharacterTask(void) {
+    gStopCharacterTask = TRUE;
 }
 
 // .text:0x0000D13C size:0x1B4
-void fn_1_D13C(void) {
-    DbgActor *act = &hugeAnimStruct.poolObjects[lbl_1_bss_5F73];
+void charView_startExtraHandTask(void) {
+    DbgActor *act = &hugeAnimStruct.poolObjects[gCharViewSlot];
     DbgScene *d;
     s32 k;
     u16 ids[2];
     s32 i;
-    d = (DbgScene *)insertSceneTask(fn_1_CDC8, currentDrawingItem->priority + 1);
-    lbl_1_bss_60E8 = (u32)d;
-    d->state = lbl_1_bss_6940[lbl_1_bss_5F73].f44;
-    switch (lbl_1_bss_68FC.f40[lbl_1_bss_5F73]) {
+    d = (DbgScene *)insertSceneTask(charView_extraHandTask, currentDrawingItem->priority + 1);
+    gCharacterTask = (u32)d;
+    d->state = gMotionSelection[gCharViewSlot].f44;
+    switch (gCharViewScene.f40[gCharViewSlot]) {
     case CHAR_ID_PETEY:
         k = 0;
         break;
@@ -5571,16 +5571,16 @@ void fn_1_D13C(void) {
         k = 2;
         break;
     }
-    act->f25A = ((lbl_1_bss_6940[lbl_1_bss_5F73].f44 < 2) - (lbl_1_bss_5F69 == 0)) == 0;
-    ids[act->f25A] = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].partIdx[lbl_1_data_F4E8[k * 2]];
-    ids[act->f25A == 0] = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].partIdx[lbl_1_data_F4E8[k * 2 + 1]];
+    act->f25A = ((gMotionSelection[gCharViewSlot].f44 < 2) - (gLeftHanded == 0)) == 0;
+    ids[act->f25A] = hugeAnimStruct.poolObjects[gCharViewSlot].partIdx[gExtraHandParts[k * 2]];
+    ids[act->f25A == 0] = hugeAnimStruct.poolObjects[gCharViewSlot].partIdx[gExtraHandParts[k * 2 + 1]];
     for (i = 0; i < 2; i++) {
-        callDSInsertListObject((void *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73].model, ids[i]);
+        callDSInsertListObject((void *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[gCharViewSlot].model, ids[i]);
     }
 }
 
 // .text:0x0000CDC8 size:0x374
-void fn_1_CDC8(void) {
+void charView_extraHandTask(void) {
     DbgActor *act;
     u16 fa, fb;
     s32 kind;
@@ -5590,17 +5590,17 @@ void fn_1_CDC8(void) {
     u16 ids[2];
     void *ptrsB[2];
     void *ptrsA[2];
-    if (lbl_1_bss_30B8 != 0) {
-        lbl_1_bss_30B8 = FALSE;
+    if (gStopCharacterTask != 0) {
+        gStopCharacterTask = FALSE;
         removeCurrentDrawingItem();
         return;
     }
-    fb = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].partIdx[25];
-    fa = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].partIdx[19];
-    act = &hugeAnimStruct.poolObjects[lbl_1_bss_5F73];
-    ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[lbl_1_bss_5F73].model, fa, 0, 0);
-    ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[lbl_1_bss_5F73].model, fb, 0, 0);
-    switch (lbl_1_bss_68FC.f40[lbl_1_bss_5F73]) {
+    fb = hugeAnimStruct.poolObjects[gCharViewSlot].partIdx[25];
+    fa = hugeAnimStruct.poolObjects[gCharViewSlot].partIdx[19];
+    act = &hugeAnimStruct.poolObjects[gCharViewSlot];
+    ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[gCharViewSlot].model, fa, 0, 0);
+    ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[gCharViewSlot].model, fb, 0, 0);
+    switch (gCharViewScene.f40[gCharViewSlot]) {
     case CHAR_ID_PETEY:
         i = 0;
         break;
@@ -5614,15 +5614,15 @@ void fn_1_CDC8(void) {
         i = 2;
         break;
     }
-    act->f25A = ((lbl_1_bss_6940[lbl_1_bss_5F73].f44 < 2) - (lbl_1_bss_5F69 == 0)) == 0;
-    ids[0] = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].partIdx[lbl_1_data_F4E8[i * 2 + 1]];
-    ids[1] = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].partIdx[lbl_1_data_F4E8[i * 2]];
-    ptrsA[lbl_1_bss_5F69] = lbl_1_bss_67B8[2];
-    ptrsA[lbl_1_bss_5F69 == 0] = lbl_1_bss_67B8[1];
-    ptrsB[0] = (u8 *)&lbl_1_bss_5F7C->e[1];
-    ptrsB[1] = (u8 *)&lbl_1_bss_5F7C->e[0];
+    act->f25A = ((gMotionSelection[gCharViewSlot].f44 < 2) - (gLeftHanded == 0)) == 0;
+    ids[0] = hugeAnimStruct.poolObjects[gCharViewSlot].partIdx[gExtraHandParts[i * 2 + 1]];
+    ids[1] = hugeAnimStruct.poolObjects[gCharViewSlot].partIdx[gExtraHandParts[i * 2]];
+    ptrsA[gLeftHanded] = gHandTracks[2];
+    ptrsA[gLeftHanded == 0] = gHandTracks[1];
+    ptrsB[0] = (u8 *)&gHandModels->e[1];
+    ptrsB[1] = (u8 *)&gHandModels->e[0];
     i = 0;
-    kind = lbl_1_bss_6940[lbl_1_bss_5F73].f44;
+    kind = gMotionSelection[gCharViewSlot].f44;
     switch (kind) {
     case 0:
     case 1:
@@ -5642,27 +5642,27 @@ void fn_1_CDC8(void) {
                 DbgModel *m = *(DbgModel **)ptrsB[i];
                 for (j = 0; j < m->count; j++) {
                     if (m->parts[j]->f14 != 0) {
-                        ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[lbl_1_bss_5F73].model, ids[i], m, j);
+                        ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[gCharViewSlot].model, ids[i], m, j);
                         break;
                     }
                 }
             } else {
-                ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[lbl_1_bss_5F73].model, ids[i], 0, 0);
+                ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[gCharViewSlot].model, ids[i], 0, 0);
             }
         }
         i++;
-    } while ((flag != 0 || lbl_1_bss_68FC.f40[lbl_1_bss_5F73] == CHAR_ID_PETEY) && i < 2);
+    } while ((flag != 0 || gCharViewScene.f40[gCharViewSlot] == CHAR_ID_PETEY) && i < 2);
     if (i == 1) {
         DbgModel *m;
-        if (lbl_1_bss_5F69 != 0) {
-            ptrsB[0] = (u8 *)&lbl_1_bss_5F7C->e[2];
+        if (gLeftHanded != 0) {
+            ptrsB[0] = (u8 *)&gHandModels->e[2];
         } else {
-            ptrsB[0] = (u8 *)&lbl_1_bss_5F7C->e[2];
+            ptrsB[0] = (u8 *)&gHandModels->e[2];
         }
         m = *(DbgModel **)ptrsB[0];
         for (j = 0; j < m->count; j++) {
             if ((*(DbgModel **)ptrsB[0])->parts[j]->f14 != 0) {
-                ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[lbl_1_bss_5F73].model, ids[i], m, j);
+                ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[gCharViewSlot].model, ids[i], m, j);
                 break;
             }
         }
@@ -5670,79 +5670,79 @@ void fn_1_CDC8(void) {
 }
 
 // .text:0x0000CCC8 size:0x100
-void fn_1_CCC8(void) {
+void charView_waitRodRelease(void) {
     DbgScene *s = (DbgScene *)currentDrawingItem;
     f32 *fp = s->data;
     if (fp != NULL && fp[0] < fp[1]) {
-        if (lbl_1_bss_5F69 != 0) {
-            rodInitY(&lbl_1_bss_30C0, 1.0f, 0.5f, 0.1f, 1.0f);
+        if (gLeftHanded != 0) {
+            rodInitY(&gRodBody, 1.0f, 0.5f, 0.1f, 1.0f);
         } else {
-            rodInitY(&lbl_1_bss_30C0, -1.0f, 0.5f, 0.1f, 1.0f);
+            rodInitY(&gRodBody, -1.0f, 0.5f, 0.1f, 1.0f);
         }
-        lbl_1_bss_30C0.f50 = lbl_1_data_F568;
-        startBodyHoldTask(&lbl_1_bss_30C0, 0, fn_1_CB9C, s->count, s->data);
+        gRodBody.f50 = gRodDrag;
+        startBodyHoldTask(&gRodBody, 0, charView_rodDrawCallback, s->count, s->data);
         removeCurrentDrawingItem();
     }
 }
 
 // .text:0x0000CC24 size:0xA4
-void fn_1_CC24(void) {
-    if (!lbl_1_bss_30BC) {
+void charView_startRodTest(void) {
+    if (!gRodTestActive) {
         DbgScene *d;
-        lbl_1_bss_30BC = TRUE;
-        d = (DbgScene *)insertSceneTask(fn_1_CCC8, (u16)(currentDrawingItem->priority + 1));
-        if (lbl_1_bss_5F69 != 0) {
-            d->data = lbl_1_bss_67B8[1];
-            d->count = lbl_1_data_F56C;
+        gRodTestActive = TRUE;
+        d = (DbgScene *)insertSceneTask(charView_waitRodRelease, (u16)(currentDrawingItem->priority + 1));
+        if (gLeftHanded != 0) {
+            d->data = gHandTracks[1];
+            d->count = gRodPartLeftHanded;
         } else {
-            d->data = lbl_1_bss_67B8[2];
-            d->count = lbl_1_data_F56E;
+            d->data = gHandTracks[2];
+            d->count = gRodPartRightHanded;
         }
     }
 }
 
 // .text:0x0000CB9C size:0x88
-void fn_1_CB9C(BOOL flag) {
+void charView_rodDrawCallback(BOOL flag) {
     if (flag) {
-        lbl_1_bss_30BC = FALSE;
+        gRodTestActive = FALSE;
     } else {
-        PSMTXCopy(lbl_1_bss_30C0.mtx58, lbl_1_data_F4F8[drawBufferIndex].mtx);
-        addDrawCallback(8, &lbl_1_data_F4F8[drawBufferIndex]);
+        PSMTXCopy(gRodBody.mtx58, gRodDraw[drawBufferIndex].mtx);
+        addDrawCallback(8, &gRodDraw[drawBufferIndex]);
     }
 }
 
 // .text:0x0000C9E0 size:0x1BC
-void fn_1_C9E0(DbgBlob *blob) {
+void charView_drawRod(DbgBlob *blob) {
     Mtx m;
     Vec v;
     debugSetupVtxFormat(4, 0, 0);
-    PSMTXConcat(lbl_1_bss_68FC.mtx10, blob->mtx8, m);
+    PSMTXConcat(gCharViewScene.mtx10, blob->mtx8, m);
     GXLoadPosMtxImm(m, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
     GXBegin(GX_LINES, GX_VTXFMT0, 6);
-    GXPosition3f32(lbl_1_bss_30C0.f0[3], lbl_1_bss_30C0.f0[4], lbl_1_bss_30C0.f0[5]);
+    GXPosition3f32(gRodBody.f0[3], gRodBody.f0[4], gRodBody.f0[5]);
     GXColor1u32(0xFF0000FF);
-    GXPosition3f32(lbl_1_bss_30C0.f0[0], lbl_1_bss_30C0.f0[1], lbl_1_bss_30C0.f0[2]);
+    GXPosition3f32(gRodBody.f0[0], gRodBody.f0[1], gRodBody.f0[2]);
     GXColor1u32(0x00FF00FF);
     GXPosition3f32(0.0f, 0.0f, 0.0f);
     GXColor1u32(0xFF);
-    PSVECScale(&lbl_1_bss_30C0.v128, lbl_1_data_F570, &v);
+    PSVECScale(&gRodBody.v128, gRodVectorScale, &v);
     GXPosition3f32(v.x, v.y, v.z);
     GXColor1u32(0xFF);
     GXPosition3f32(0.0f, 0.0f, 0.0f);
     GXColor1u32(0xFFFFFFFF);
-    PSVECScale(&lbl_1_bss_30C0.v140, lbl_1_data_F570, &v);
+    PSVECScale(&gRodBody.v140, gRodVectorScale, &v);
     GXPosition3f32(v.x, v.y, v.z);
     GXColor1u32(0xFFFFFFFF);
 }
 
 // .text:0x0000C5AC size:0x434
-void fn_1_C5AC(void) {
+void charView_drawSpotlight(void) {
     Mtx44 proj;
     Mtx ident = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}};
-    C_MTXOrtho(proj, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, lbl_1_data_F578);
+    C_MTXOrtho(proj, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, gSpotlightFarPlane);
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
     GXLoadPosMtxImm(ident, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
@@ -5751,49 +5751,49 @@ void fn_1_C5AC(void) {
     GXSetAlphaUpdate(GX_FALSE);
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3f32(0.0f, 0.0f, -lbl_1_data_F57C);
-    GXColor1u32(lbl_1_data_F574);
-    GXPosition3f32(640.0f, 0.0f, -lbl_1_data_F57C);
-    GXColor1u32(lbl_1_data_F574);
-    GXPosition3f32(640.0f, 448.0f, -lbl_1_data_F57C);
-    GXColor1u32(lbl_1_data_F574);
-    GXPosition3f32(0.0f, 448.0f, -lbl_1_data_F57C);
-    GXColor1u32(lbl_1_data_F574);
+    GXPosition3f32(0.0f, 0.0f, -gSpotlightDepth);
+    GXColor1u32(gSpotlightShade);
+    GXPosition3f32(640.0f, 0.0f, -gSpotlightDepth);
+    GXColor1u32(gSpotlightShade);
+    GXPosition3f32(640.0f, 448.0f, -gSpotlightDepth);
+    GXColor1u32(gSpotlightShade);
+    GXPosition3f32(0.0f, 448.0f, -gSpotlightDepth);
+    GXColor1u32(gSpotlightShade);
     GXSetColorUpdate(GX_TRUE);
     GXSetAlphaUpdate(GX_TRUE);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(330.0f, 0.0f, -1.0f);
-    GXColor1u32(lbl_1_data_F580[0]);
+    GXColor1u32(gSpotlightColors[0]);
     GXPosition3f32(310.0f, 0.0f, -1.0f);
-    GXColor1u32(lbl_1_data_F580[0]);
+    GXColor1u32(gSpotlightColors[0]);
     GXPosition3f32(220.0f, 336.0f, -1.0f);
-    GXColor1u32(lbl_1_data_F580[1]);
+    GXColor1u32(gSpotlightColors[1]);
     GXPosition3f32(420.0f, 336.0f, -1.0f);
-    GXColor1u32(lbl_1_data_F580[1]);
+    GXColor1u32(gSpotlightColors[1]);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(0.0f, 0.0f, -2.0f);
-    GXColor1u32(lbl_1_data_F574);
+    GXColor1u32(gSpotlightShade);
     GXPosition3f32(640.0f, 0.0f, -2.0f);
-    GXColor1u32(lbl_1_data_F574);
+    GXColor1u32(gSpotlightShade);
     GXPosition3f32(640.0f, 448.0f, -2.0f);
-    GXColor1u32(lbl_1_data_F574);
+    GXColor1u32(gSpotlightShade);
     GXPosition3f32(0.0f, 448.0f, -2.0f);
-    GXColor1u32(lbl_1_data_F574);
+    GXColor1u32(gSpotlightShade);
     GXSetColorUpdate(GX_FALSE);
     GXSetAlphaUpdate(GX_FALSE);
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3f32(0.0f, 0.0f, -lbl_1_data_F57C);
-    GXColor1u32(lbl_1_data_F574);
-    GXPosition3f32(640.0f, 0.0f, -lbl_1_data_F57C);
-    GXColor1u32(lbl_1_data_F574);
-    GXPosition3f32(640.0f, 448.0f, -lbl_1_data_F57C);
-    GXColor1u32(lbl_1_data_F574);
-    GXPosition3f32(0.0f, 448.0f, -lbl_1_data_F57C);
-    GXColor1u32(lbl_1_data_F574);
+    GXPosition3f32(0.0f, 0.0f, -gSpotlightDepth);
+    GXColor1u32(gSpotlightShade);
+    GXPosition3f32(640.0f, 0.0f, -gSpotlightDepth);
+    GXColor1u32(gSpotlightShade);
+    GXPosition3f32(640.0f, 448.0f, -gSpotlightDepth);
+    GXColor1u32(gSpotlightShade);
+    GXPosition3f32(0.0f, 448.0f, -gSpotlightDepth);
+    GXColor1u32(gSpotlightShade);
     GXSetColorUpdate(GX_TRUE);
     GXSetAlphaUpdate(GX_TRUE);
 }
