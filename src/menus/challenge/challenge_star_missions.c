@@ -514,7 +514,7 @@ void challenge_checkEventResultMissions(void) {
                             if (!(character->minigamesWonBits & (1 << challengeState->minigameOpponent))) {
                                 character->minigamesWonBits |= 1 << challengeState->minigameOpponent;
                             }
-                            if (character->minigamesWonBits == 0x1F) {
+                            if (character->minigamesWonBits == CHALLENGE_ALL_MINIGAME_OPPONENTS) {
                                 character->inGameMissionTracker[mission].starMissionStatus =
                                     STAR_MISSION_TRACKING_COMPLETED_SAVED;
                             }

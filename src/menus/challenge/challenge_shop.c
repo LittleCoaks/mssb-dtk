@@ -624,7 +624,7 @@ void challengeShop_updateSlots(void) {
                 setIfNotRecruited(i, CHAR_ID_BOWSERJR);
                 break;
             case CHALLENGE_SHOP_ITEM_SECRET_MAP:
-                if (challengeState->minigameOpponentsBeatenBits != 0x1F) {
+                if (challengeState->minigameOpponentsBeatenBits != CHALLENGE_ALL_MINIGAME_OPPONENTS) {
                     menuWork->shopSlots[i] = SHOP_SLOT_LOCKED;
                 }
                 break;

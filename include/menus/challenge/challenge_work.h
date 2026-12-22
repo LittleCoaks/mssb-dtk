@@ -58,6 +58,8 @@ typedef enum ChallengeGrowthKind {
 #define SHOW_GROUP(group) (largeMenuTable->flags[MENU_REQUEST_SHOW][group])
 #define HIDE_GROUP(group) (largeMenuTable->flags[MENU_REQUEST_HIDE][group])
 #define CHALLENGE_MAX_COINS 999 // the coin counter shows three digits
+// One bit per minigame opponent, set when that opponent is beaten (five opponents).
+#define CHALLENGE_ALL_MINIGAME_OPPONENTS 0x1F
 
 // Menu groups of the Challenge map screen. GYQJ01 has one yes/no group fewer, so the numbers after it are one lower.
 typedef enum ChallengeMapGroup {
