@@ -1,4 +1,5 @@
 #include "game/animation/defence_animation.h"
+#include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_defenceAnimation
 #include "header_rep_data.h"
 #define SQRT2_LINKAGE static
@@ -7,32 +8,14 @@
 
 #include "game/math/game_math.h"
 #include "HugeAnimStruct.h"
+#include "game/animation/animation_init.h"
+#include "game/camera/cutscene_state.h"
+#include "game/animation/anim_object.h"
 
-typedef struct {
-    u8 _00[0x28];
-    f32 orientation;
-    u8 _2C[0x16];
-    u8 _42;
-    u8 _43[0x11];
-} FielderAnimSlot;
 
-typedef struct {
-    u8 _00[0x34];
-    VecXYZ position;
-    f32 zeroA;
-    f32 orientation;
-    f32 zeroB;
-    u8 _4C[0x25D - 0x4C];
-    u8 displayState;
-    u8 _25E[0x275 - 0x25E];
-    u8 terrain;
-} FielderAnimObject;
-
-extern FielderAnimSlot g_UnkAnimation_31EAC[9];
-#define ANIM_OBJ(i) ((FielderAnimObject*)hugeAnimStruct.objects[i])
-extern u8 lbl_3_data_69C0[];
-extern u8 animRelated[0x124];
-extern u8* lbl_3_common_bss_1323C;
+extern AnimSlot g_FielderAnimSlots[9];
+#define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
+extern u8 fielderHiddenAtBat[];
 extern const f32 lbl_3_rodata_1030;
 extern const f32 lbl_3_rodata_1034;
 
@@ -41,9 +24,9 @@ extern const f32 lbl_3_rodata_1034;
 void animateDefence(void) {
     E(u8, GAME_STATUS) status = g_GameLogic.gameStatus;
     int i;
-    FielderAnimObject* model;
+    AnimObject* model;
     InMemFielder* fielder;
-    FielderAnimSlot* anim;
+    AnimSlot* anim;
     f32 orientation;
 
     if (status != GAME_STATUS_DEFAULT &&
@@ -68,12 +51,12 @@ void animateDefence(void) {
     for (i = 0; i < 9; i++) {
         model = ANIM_OBJ(i);
         fielder = &g_Fielders[i];
-        anim = &g_UnkAnimation_31EAC[i];
+        anim = &g_FielderAnimSlots[i];
         if (model == 0) {
             continue;
         }
         model->displayState = 0;
-        model->terrain = fielder->terrainOrCollisionRelated;
+        model->terrain = fielder->terrainUnderfoot;
         if (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION) {
             continue;
         }
@@ -88,24 +71,24 @@ void animateDefence(void) {
             }
         }
         model->displayState = 1;
-        if (anim->_42 == FALSE) {
-            model->position.x = fielder->pos.x;
-            model->position.y = -fielder->pos.y - fielder->actionYOffset;
-            model->position.z = fielder->pos.z;
+        if (anim->rootMotionActive == FALSE) {
+            model->pos.x = fielder->pos.x;
+            model->pos.y = -fielder->pos.y - fielder->actionYOffset;
+            model->pos.z = fielder->pos.z;
         }
         orientation = computeAdjustedFielderOrientation(i);
-        if (fielder->_020A != FALSE) {
+        if (fielder->keepAnimOrientationInd != FALSE) {
             orientation = anim->orientation;
         }
-        model->orientation = orientation;
-        model->zeroA = lbl_3_rodata_1034;
-        model->zeroB = lbl_3_rodata_1034;
+        model->rotation.y = orientation;
+        model->rotation.x = lbl_3_rodata_1034;
+        model->rotation.z = lbl_3_rodata_1034;
         anim->orientation = orientation;
         if (fielder->_0263 != FALSE) {
             model->displayState = 2;
         }
         if (g_Stats.replayInd != FALSE) {
-            model->displayState = lbl_3_common_bss_1323C[i + 0x261];
+            model->displayState = g_pCutsceneState->visibleInd[i];
         } else if (i == FIELDING_POSITION_CATCHER) {
             if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT ||
                 g_GameLogic.gameStatus == GAME_STATUS_DEFAULT ||
@@ -117,7 +100,7 @@ void animateDefence(void) {
             if (g_GameLogic.sceneID == SCENE_ID_REPLAY_AT_BAT) {
                 model->displayState = 1;
             }
-        } else if (lbl_3_data_69C0[i] != 0) {
+        } else if (fielderHiddenAtBat[i] != 0) {
             if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT ||
                 g_GameLogic.gameStatus == GAME_STATUS_DEFAULT ||
                 g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY ||
@@ -139,7 +122,7 @@ void animateDefence(void) {
 // .text:0x0006AF9C size:0x1A8 mapped:0x806AA030
 f32 computeAdjustedFielderOrientation(int fielderIndex) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
-    FielderAnimSlot* anim = &g_UnkAnimation_31EAC[fielderIndex];
+    AnimSlot* anim = &g_FielderAnimSlots[fielderIndex];
     f32 angle = radianAngleReduction(-fielder->desiredMovementDirection - lbl_3_rodata_1030);
     s16 targetAngle;
     s16 currentAngle;
@@ -193,11 +176,11 @@ f32 computeAdjustedFielderOrientation(int fielderIndex) {
 }
 
 // .text:0x0006AEE0 size:0xBC
-void resetAnimationFlags(void) {
+void hideAllFielderModels(void) {
     int i;
 
     for (i = 0; i < 9; i++) {
-        FielderAnimObject* model = ANIM_OBJ(i);
+        AnimObject* model = ANIM_OBJ(i);
         if (model != 0) {
             model->displayState = 0;
         }
@@ -206,10 +189,10 @@ void resetAnimationFlags(void) {
 
 // .text:0x0006AEC0 size:0x20
 void fn_3_6AEC0(void) {
-    animRelated[0xC8] = FALSE;
-    animRelated[0xC9] = FALSE;
-    animRelated[0xCA] = FALSE;
-    animRelated[0xD4] = FALSE;
+    g_MatchHudState[0xC8] = FALSE;
+    g_MatchHudState[0xC9] = FALSE;
+    g_MatchHudState[0xCA] = FALSE;
+    g_MatchHudState[0xD4] = FALSE;
 }
 
 const f32 lbl_3_rodata_1030 = 1.5707964f;

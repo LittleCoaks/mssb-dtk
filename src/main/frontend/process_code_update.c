@@ -1,10 +1,10 @@
 #include "main/frontend/process_code_update.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/os.h"
+#include "main/frontend/game_set_up_step.h"
 
 #define STEP_FLAG_ROW_COUNT 14
 
-extern GameSetUpStep gameSetUpStep;
 
 static inline void clearStepFlags(int port) {
     s32 i;

@@ -15,6 +15,8 @@
 #include "main/graphics/camera_projection.h"
 #include "main/graphics/File_0x80052734.h"
 #include "main/system/scene_task_list.h"
+#include "game/stadium/sta_c5.h"
+#include "main/system/system_state.h"
 
 // Powerup visual effects shared by Star Dash and Chain Chomp Sprint ("kinoko" =
 // mushroom): a pulsing glow texture applied to the powerup holder's model, and the
@@ -91,15 +93,8 @@ typedef enum _RIBBON_BONE {
     RIBBON_BONE_HAND_R_ALT = 0x22,
 } RIBBON_BONE;
 
-extern u8 lbl_80366158[0x30];
-extern u8 drawBufferIndex;
-extern void fn_80011604(s8 index, u32 value);
-extern void addDrawCallback(s32 arg0, void* arg1);
-extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundFxRelated[0xB4];
-extern u8 lbl_3_data_84B8[0x3C];
+extern void setActorTevCallback(s8 index, u32 value);
 
-#define PauseSimulation lbl_80366158[0x28]
 #define RIBBON_STATE ribbonState
 
 typedef struct _RibbonDrawEntry {
@@ -152,15 +147,15 @@ void gardenSFXRelated(u8 alt) {
     stadiumID = g_d_GameSettings.StadiumID;
     if (stadiumID == STADIUM_ID_PEACH_GARDEN) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            vol = lbl_3_data_84B8[mode * 2];
+            vol = toyFieldHazardSoundMix[mode * 2];
         } else {
-            vol = stadiumHazardSoundFxRelated[stadiumID * 0x1E + mode * 2];
+            vol = stadiumHazardSoundMix[stadiumID * 0x1E + mode * 2];
         }
-        voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + mode, vol, 0x3F, 0);
+        voice = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + mode, vol, 0x3F, 0);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            ctrlValue = lbl_3_data_84B8[mode * 2 + 1];
+            ctrlValue = toyFieldHazardSoundMix[mode * 2 + 1];
         } else {
-            ctrlValue = stadiumHazardSoundFxRelated[stadiumID * 0x1E + mode * 2 + 1];
+            ctrlValue = stadiumHazardSoundMix[stadiumID * 0x1E + mode * 2 + 1];
         }
         sndFXCtrl(voice, SND_MIDICTRL_REVERB, ctrlValue);
     }
@@ -276,7 +271,7 @@ void kinoko_updateRibbons(void) {
         memset(&RIBBON_STATE, 0, sizeof(RibbonState));
         return;
     }
-    if (!PauseSimulation) {
+    if (!g_System.animationsFrozen) {
         RIBBON_STATE.frame++;
         dst = &RIBBON_STATE.history[RIBBON_POINTS - 1];
         for (i = RIBBON_POINTS - 1; i != 0; i--, dst--) {
@@ -461,7 +456,7 @@ void kinoko_drawRibbons(void) {
     RibbonQuad* quad;
     int k;
 
-    PSMTXCopy(getCameraByMode(returnsCurrentMode())->view, view);
+    PSMTXCopy(getCameraByMode(getCurrentDrawView())->view, view);
     front = 0;
     back = RIBBON_QUADS - 1;
     for (i = 0; i < RIBBON_QUADS; i++) {
@@ -519,9 +514,9 @@ void kinoko_setupRibbonGX(void) {
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_DISABLE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_DISABLE, GX_TEVPREV);
-    GXLoadPosMtxImm(getCameraByMode(returnsCurrentMode())->view, GX_PNMTX0);
+    GXLoadPosMtxImm(getCameraByMode(getCurrentDrawView())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    GXSetProjection(getCameraByMode(returnsCurrentMode())->proj, GX_PERSPECTIVE);
+    GXSetProjection(getCameraByMode(getCurrentDrawView())->proj, GX_PERSPECTIVE);
 }
 
 // .text:0x00169600 size:0x204 mapped:0x807A8694
@@ -581,7 +576,7 @@ void kinoko_startPulseGlow(s8 playerSlot, u8 alt) {
         curTex = texB;
         curTexObj = &texObjB;
     }
-    fn_80011604(playerSlot, (u32)kinoko_pulseTevCallback);
+    setActorTevCallback(playerSlot, (u32)kinoko_pulseTevCallback);
 }
 
 // .text:0x001695A0 size:0x4 mapped:0x807A8634
@@ -594,7 +589,7 @@ void kinoko_updatePulseTexture(void) {
     int value;
     int i;
 
-    pulseFrame += !PauseSimulation;
+    pulseFrame += !g_System.animationsFrozen;
     if ((pulseFrame & 1) == 0) {
         value = curTex[getTiledTexelOffset(0, 0, PULSE_TEX_DIM, PULSE_TEX_DIM)];
         value += pulseStep * 2;

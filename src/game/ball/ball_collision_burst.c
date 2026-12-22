@@ -8,6 +8,8 @@
 #include "main/effects/dust.h"
 #include "main/effects/File_0x80064344.h"
 #include "Dolphin/vec.h"
+#include "game/animation/scene_fx.h"
+#include "game/ball/ball_contact_burst.h"
 
 typedef struct {
     void* texture;
@@ -21,10 +23,9 @@ typedef struct {
     s32 _04[20];
 } Rep3C80Emitter;
 
-extern struct { void* _00; void* texture; } g_SceneEffects;
-extern u8 lbl_800FC0FC[][3];
-extern void fn_8002955C(VecXYZ*, int, void*);
-extern void fn_80030D88(VecXYZ*, VecXYZ*, void*, int);
+extern u8 surfaceDustColors[][3];
+extern void spawnRotatingParticles(VecXYZ*, int, void*);
+extern void spawnParticleBurst(VecXYZ*, VecXYZ*, void*, int);
 
 
 // This unit's .data (0x27D58-0x27EAC, dtk symbol lbl_3_data_27D58). MWCC pools
@@ -37,10 +38,8 @@ static Rep3C80Burst sBurst1 = {0, {4, 10, 80000, 90000, 50000, 30, 10, 104000, 1
 static Rep3C80Emitter sEmitter1 = {0, {29, 15, 20, 30, 13000, 15000, -3000000, 3000000, 50000, 60000, 0, -1, 5, 10, 0, 0, 0, 0, 0, 1}};
 static s32 sSpeedThresholds[3] = {30000, 30000, 24000};
 
-void ballCollisionBurst_spawn(int collisionType, int animByte, VecXYZ* position, VecXYZ* velocity);
-
 // .text:0x0015F648 size:0x22C mapped:0x8079E6DC
-void ballCollisionBurst_spawn(int collisionType, int animByte, VecXYZ* position, VecXYZ* velocity) {
+void ballCollisionBurst_spawn(int collisionType, int style, VecXYZ* position, VecXYZ* velocity) {
     int burstType;
     f32 speed;
 
@@ -52,26 +51,26 @@ void ballCollisionBurst_spawn(int collisionType, int animByte, VecXYZ* position,
         break;
     }
 
-    if (animByte == 1) {
+    if (style == 1) {
         speed = PSVECMag((Vec*)velocity);
         if (speed >= (f32)sSpeedThresholds[1] / 100000.0f) {
-            sEmitter0.texture = g_SceneEffects.texture;
-            sBurst1.texture = g_SceneEffects.texture;
-            fn_8002955C(position, 0, &sEmitter0);
-            fn_80030D88(position, velocity, &sBurst1, 5);
+            sEmitter0.texture = (void*)g_SceneEffects.texture;
+            sBurst1.texture = (void*)g_SceneEffects.texture;
+            spawnRotatingParticles(position, 0, &sEmitter0);
+            spawnParticleBurst(position, velocity, &sBurst1, 5);
         }
         return;
     }
 
-    burstType = stadiumCollisionRelated(g_d_GameSettings.StadiumID, collisionType);
+    burstType = getStadiumSurface(g_d_GameSettings.StadiumID, collisionType);
     speed = PSVECMag((Vec*)velocity);
     if (speed >= (f32)sSpeedThresholds[0] / 100000.0f) {
         Rep3C80Burst* burst = &sBurst0;
-        burst->texture = g_SceneEffects.texture;
-        burst->color = ((u32)lbl_800FC0FC[burstType][0] << 24) |
-                       (((u32)lbl_800FC0FC[burstType][1] & 0xFF) << 16) |
-                       ((u32)lbl_800FC0FC[burstType][2] << 8);
-        fn_80031CA4((Vec*)position, (ParticleBurstParams*)burst);
+        burst->texture = (void*)g_SceneEffects.texture;
+        burst->color = ((u32)surfaceDustColors[burstType][0] << 24) |
+                       (((u32)surfaceDustColors[burstType][1] & 0xFF) << 16) |
+                       ((u32)surfaceDustColors[burstType][2] << 8);
+        spawnParticleRing((Vec*)position, (ParticleBurstParams*)burst);
     }
 
     speed = PSVECMag((Vec*)velocity);
@@ -80,8 +79,8 @@ void ballCollisionBurst_spawn(int collisionType, int animByte, VecXYZ* position,
         case 1:
         case 3:
         case 7:
-            sEmitter1.texture = g_SceneEffects.texture;
-            fn_8002955C(position, 0, &sEmitter1);
+            sEmitter1.texture = (void*)g_SceneEffects.texture;
+            spawnRotatingParticles(position, 0, &sEmitter1);
             break;
         }
     }

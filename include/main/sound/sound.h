@@ -9,7 +9,7 @@ typedef struct SndHeap {
     /*0x8*/ u32 end;
 } SndHeap;
 
-extern SndHeap* lbl_803CBB10;
+extern SndHeap* currentMusyxHeap;
 
 void soundQuit(void);
 typedef struct SndConfig {
@@ -22,7 +22,7 @@ typedef struct SndConfig {
 } SndConfig;
 
 void initSound(SndConfig* config, u8* aiStack, void* aramBuffer, u32 aramSize);
-void fn_800B0934(void* addr);
+void SndFreeNop(void* addr);
 void SndFree(void* addr);
 void* SndAlloc(u32 len);
 

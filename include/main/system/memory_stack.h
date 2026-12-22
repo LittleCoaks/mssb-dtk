@@ -17,7 +17,7 @@ typedef struct MemoryStackHeader {
     /* 0x4 */ s32 size;
 } MemoryStackHeader;
 
-extern MemoryStack memoryUsedOrStorage;
+extern MemoryStack g_MemoryStack;
 
 void freeAlignedMemoryBlock(void* block);
 void* allocateAlignedMemoryBlock(int alignment, int size);

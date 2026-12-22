@@ -2,4 +2,4 @@
 Status: complete
 
 ## Open questions
-- HandEffectParams (0x50 bytes at lbl_800FBEA4, texture at 0, colour at 0x40) is an inferred name.
+- HandEffectParams (0x50 bytes at knockbackDustParamsData, texture at 0, colour at 0x40) is an inferred name.

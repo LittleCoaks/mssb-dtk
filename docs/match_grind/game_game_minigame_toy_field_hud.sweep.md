@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_3_EC014 (2026-12-17): no improvement
+## toyFieldHud_slotMachine (2026-12-17): no improvement
 baseline: 99.96% [REG:gs]
   [sweep 663b1300] decl: swap declarations `MinigameHudScene* scene...` / `u32 i;` -> 99.96% (same)
   [sweep 1da93724] decl: swap declarations `u32 i;` / `u32 count;` -> 99.96% (same)

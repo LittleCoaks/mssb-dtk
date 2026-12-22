@@ -24,8 +24,8 @@ static inline void camUpdateProj(DbgCam *cam) {
 
 // .text:0x000273D8 size:0x188
 void dbgCam_init(DbgCam *cam) {
-    cam->dist = 5.f;
-    cam->angleScale = 120.f;
+    cam->moveSpeed = 5.f;
+    cam->turnSpeed = 120.f;
     cam->callback = NULL;
     cam->yaw = 0.f;
     cam->pitch = 0.f;
@@ -65,17 +65,17 @@ void dbgCam_load(DbgCam *cam, u32 mtxId) {
 }
 
 // .text:0x00026D28 size:0x5B4
-void dbgCam_control(DbgCam *cam, u32 buttons, u32 flags, s32 unused, DbgCamInput *input) {
+void dbgCam_control(DbgCam *cam, u16 hold, u16 trg, u16 rep, DbgCamInput *input) {
     Quaternion quat;
     Vec move;
     Mtx rot;
 
     if (cam->callback == NULL || cam->callback == dbgCam_control) {
-      if (flags & 0x10) {
+      if (trg & INPUT_TRIGGER_Z) {
         dbgCam_init(cam);
       } else {
-        cam->yaw -= (3.1415927f * cam->angleScale / 180.f * input->turnX) / 128.f / 60.f;
-        cam->pitch -= (3.1415927f * cam->angleScale / 180.f * input->turnY) / 128.f / 60.f;
+        cam->yaw -= (3.1415927f * cam->turnSpeed / 180.f * input->turnX) / 128.f / 60.f;
+        cam->pitch -= (3.1415927f * cam->turnSpeed / 180.f * input->turnY) / 128.f / 60.f;
         while (cam->yaw < -3.1415927f) {
             cam->yaw += 6.2831855f;
         }
@@ -98,18 +98,18 @@ void dbgCam_control(DbgCam *cam, u32 buttons, u32 flags, s32 unused, DbgCamInput
         C_QUATRotAxisRad(&quat, &cam->up, cam->yaw);
         PSMTXQuat(rot, &quat);
         PSMTXMultVec(rot, &cam->dir, &cam->dir);
-        move.x = -cam->dist * input->lookX / 128.f / 60.f;
-        move.z = cam->dist * input->lookY / 128.f / 60.f;
-        move.y = cam->dist * input->moveFwd / 150.f / 60.f;
-        move.y = move.y - cam->dist * input->moveBack / 150.f / 60.f;
+        move.x = -cam->moveSpeed * input->lookX / 128.f / 60.f;
+        move.z = cam->moveSpeed * input->lookY / 128.f / 60.f;
+        move.y = cam->moveSpeed * input->moveFwd / 150.f / 60.f;
+        move.y = move.y - cam->moveSpeed * input->moveBack / 150.f / 60.f;
         PSMTXMultVec(rot, &move, &move);
         PSVECAdd(&cam->pos, &move, &cam->pos);
-        cam->zoom += cam->zoomRate * ((buttons & INPUT_BUTTON_X) != 0) / 60.f;
-        cam->zoom -= cam->zoomRate * ((buttons & INPUT_BUTTON_Y) != 0) / 60.f;
+        cam->zoom += cam->zoomRate * ((hold & INPUT_BUTTON_X) != 0) / 60.f;
+        cam->zoom -= cam->zoomRate * ((hold & INPUT_BUTTON_Y) != 0) / 60.f;
         cam->zoom = 0.1f * (cam->zoom == 0.f) + cam->zoom * (cam->zoom != 0.f);
         cam->invZoom = 1.f / cam->zoom;
       }
     } else {
-        cam->callback(cam, buttons, flags, unused, input);
+        cam->callback(cam, hold, trg, rep, input);
     }
 }

@@ -21,7 +21,7 @@ dead ends:
 - `u8 *buf` with raw offsets: 80.28. Same base-register miss.
 - one static struct of the same shape: 68.89. A single static is not pooled.
 - declaration order of the three statics: no effect. The pool order is first-use order across the TU.
-- drafting fn_800A77A0/fn_800A7A80/fn_800A7AD4 in this unit: no effect (none of them touch the statics).
+- drafting diskChunkThread/diskReadCallback/ignoreDriveStatus in this unit: no effect (none of them touch the statics).
 - the three statics as function-local statics, defined after the function, or with the stack tops computed into locals first: the pool order is unchanged (fileInfo, readThreadStack, thread2Stack). It follows the first reference in the generated code, not the declaration or source order.
 - probe: a function before initializeDVDSystem that uses thread2Stack (as dvdsys.c's manageFileReadingProcess would in a merged TU) gives thread2Stack 0, loaderFileInfo 0x1000, readThreadStack 0x103C. So merging dvdsys.c in alone does not give the target's thread2, readThread, fileInfo order.
 - `static u8 threadStacks[2][0x1000]` with that probe: the statics are no longer pooled (74.18).
@@ -30,7 +30,7 @@ next: the target needs readThreadStack referenced before loaderFileInfo, and thr
 
 ## Open questions
 - lbl_802EAF80 is this TU's static pool. manageFileReadingProcess (dvdsys.c, earlier in .text) also uses it. So the original TU spans at least 0x800A6900..0x800A7AD8. The .bss ownership cannot be settled by this split alone.
-- fn_800A77A0 and fn_800A7A80 belong with dvdsys.c: manageFileReadingProcess recreates the thread2 thread with fn_800A77A0 and passes fn_800A7A80 as its DVD read callback; all three use the same LoadState offsets (0x6C0..0x708) through the same `LS` macro. They also post ARQ requests with fn_800A6890/fn_800A68D4 (file/disk_read range) as callbacks. Supports merging the split, not a placement against it.
+- diskChunkThread and diskReadCallback belong with dvdsys.c: manageFileReadingProcess recreates the thread2 thread with diskChunkThread and passes diskReadCallback as its DVD read callback; all three use the same LoadState offsets (0x6C0..0x708) through the same `LS` macro. They also post ARQ requests with aramWriteChunkCallback/fn_800A68D4 (file/disk_read range) as callbacks. Supports merging the split, not a placement against it.
 - LoadState.loadType (0x717) values 0..4 select the transfer mode (0/3 decompress paths, 2 to ARAM, 3 from ARAM, 1/4 plain read); enum-shaped, no enum exists.
 - ARQ owner id 0x7D0 is a bare constant in dvdsys.c and here; no name exists.
 - LoadState fields 0x630 (OSSemaphore), 0x63C (ARQRequest[4]), 0x6BC..0x6C8 and 0x6E4..0x708 are still addressed by offset (`LS` macro); naming them means editing the shared header and re-diffing every includer.

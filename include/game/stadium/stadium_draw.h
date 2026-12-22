@@ -22,27 +22,27 @@ void drawStadiumTextureRectFixed(void* textureRecord, s16 left, s16 top, s16 rig
                   s16 textureX, s16 textureY, s16 textureWidth, s16 textureHeight);
 void drawStadiumTextureRect(void* textureRecord, s16 left, s16 top, s16 right, s16 bottom,
                   s16 textureX, s16 textureY, s16 textureWidth, s16 textureHeight);
-void fn_3_42CC(GXTexObj* texture, s16 left, s16 top, s16 right, s16 bottom,
+void drawStadiumGlyph(GXTexObj* texture, s16 left, s16 top, s16 right, s16 bottom,
                   s16 textureX, s16 textureY, s16 textureWidth, s16 textureHeight,
                   GXColor foreground, GXColor background, u8 alternate);
-void fn_3_4984(void);
-void inningScoreDisplayRelated(u8 stadium);
+void setScoreboardOrtho(void);
+void drawInningScores(u8 stadium);
 void drawStadiumScoreDigits(GXTexObj* texture, s16 x, s16 y, s16 value, u8 digitSlots,
                   GXColor foreground, GXColor background, u8 outline);
 void decodeStadiumAtlasGlyph(const u16* encoded, s16* column, s16* row, s16* width, s16* height, s16* page);
 void updateStadiumScoreboardTexture(void);
 void drawStadiumObjects(void);
 void drawStadium(void);
-void fn_3_5BCC(void* context);
-void fn_3_5BF0(void);
+void setStadiumViewProjection(void* context);
+void setStadiumFog(void);
 void updateStadiumCrowdTextures(void* context);
-void* setFanObjPtr(void);
-void CTRLBuildMatrixRelated(void* object);
-void fn_3_35F0(void);
-void fn_3_3818(void);
-void fn_3_5E60(void);
+void* getCrowdTextureSwapFunc(void);
+void drawStadiumLayout(void* object);
+void setStadiumCopyClear(void);
+void drawQueuedStadiumObjects(void);
+void freeStadiumFile(void);
 s16 rebaseStadiumPointerTable(void* base, void*** tableOut);
-void fn_3_64DC(void);
-void updateStadiumFileHeaders(void* file);
+void loadStadiumFile_unused(void);
+void initStadiumFile(void* file);
 
 #endif // !__GAME_STADIUM_STADIUM_DRAW_H_

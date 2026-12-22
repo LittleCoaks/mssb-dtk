@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void challengeMapMaybe(void);
+void resetAnimObjects(void);
 
 #endif // !__MODEL_FILE_0X8001F4C0_H_

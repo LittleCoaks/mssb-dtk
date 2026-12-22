@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_80054910 (2026-12-04): 77.84% -> 81.92%
+## gameSetup_finishChange (2026-12-04): 77.84% -> 81.92%
 baseline: 77.84% [SIZE_DIFF]
   [sweep 45d14ee7] type: L1: `s8 sel;` s8 -> int -> 80.14% (better)
   [sweep 92849b48] type: L2: `s8 other;` s8 -> int -> 81.55% (better)
@@ -52,7 +52,7 @@ baseline: 77.84% [SIZE_DIFF]
   [sweep da889fa6] invert: L35: invert if (((u8 *)&gameSettings)[port ...) / else -> 81.51% (worse)
   kept after round 2: invert: L13: invert if (((u8 *)&gameSettings)[0x36]...) / else -> 81.92%
 
-## fn_800542C4 (2026-12-04): no improvement
+## gameSetup_animateRowValue (2026-12-04): no improvement
 baseline: 99.93% [REG:gv]
   [sweep a737874d] perm: order i,valA,valB -> 99.93% (same)
   [sweep 16ceb21d] perm: order valB,i,valA -> 99.93% (same)

@@ -6,21 +6,13 @@
 #include "main/team_management/team_management_load.h"
 #include "main/system/scene_task_list.h"
 #include "main/frontend/menu_header.h"
+#include "main/frontend/menu_numbers.h"
 
-typedef struct MenuLabel {
-    /* 0x0 */ u8 _0[8];
-    /* 0x8 */ u16 label;
-    /* 0xA */ u8 _A[6];
-} MenuLabel;
-
-extern u8 menuNumber[0x28];
-extern MenuLabel menuHeaderScreens[];
-extern void fn_8006CF6C(void);
 
 #define SET_MENU(id)                                              \
-    menuNumber[0] = (id);                                         \
-    menuNumber[9] = menuNumber[8];                                \
-    menuNumber[8] = menuHeaderScreens[(id)].label
+    menuNumber.screen = (id);                                         \
+    menuNumber.prevLabel = menuNumber.label;                                \
+    menuNumber.label = menuHeaderScreens[(id)].label
 
 void SetMenuNumber(void) {
     int i;
@@ -50,9 +42,9 @@ void SetMenuNumber(void) {
     code = g_TeamManagement.teamMenuType[g_TeamManagement.playerWhoPaused];
     if (code != TEAM_MENU_TYPE_SCOUT_FLAGS && code != TEAM_MENU_TYPE_STAR_MISSIONS) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE &&
-            g_TeamManagement.unkCF70 != 0 &&
+            g_TeamManagement.scoutFlagHelpOpen != 0 &&
             superstarUnlocked[0xE4] == 0) {
-            insertSceneTask(fn_8006CF6C, 0x3000);
+            insertSceneTask(scoutFlagHelp_open, 0x3000);
         }
         insertSceneTask(teamManagementGraphics_initialLoad, 0x3000);
     } else {

@@ -5,25 +5,25 @@
 
 void fn_2_4D960(void);
 void fn_2_4DC24(void);
-void fn_2_4DEE8(void);
-void fn_2_4E1C0(void);
-void fn_2_4E7A4(void);
+void challenge_prepareBowserJrMatch(void);
+void challenge_prepareCaptainMatch(void);
+void startSaveOptionsCardTask(void);
 void restoreMenuHeapMarks(void);
 void saveMenuHeapMarks(void);
 void removeSceneElements(void *node);
 void addSceneElements(void *node, const void *descriptors);
-void fn_2_4E898(void);
-void fn_2_4E8BC(void);
-void fn_2_4E8E0(void);
-void fn_2_4E904(void);
-void fn_2_4E928(void);
-void fn_2_4E94C(void);
+void freeMenuFont(void);
+void freeChallengeCaptainFiles(void);
+void freeChallengeTextures(void);
+void freeStadiumPreviews(void);
+void freeMenuBars(void);
+void freeChallengeMapTextures(void);
 BOOL loadMenuFont(void);
 BOOL loadChallengeCaptainFiles(void);
 BOOL loadChallengeTextures(void);
 BOOL loadStadiumPreviews(void);
 BOOL loadMenuBars(void);
-BOOL fn_2_4EB64(void);
+BOOL loadChallengeMapTextures(void);
 s16 menuMessage_step(void);
 
 #endif // !__MENUS_CHALLENGE_CHALLENGE_MESSAGE_H_

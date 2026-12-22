@@ -7,8 +7,8 @@ the unit's checkpoint, not here.
 ## fn_80026134 (2026-11-30): no improvement
 baseline: 99.94% [REG:fv]
   [sweep ad423690] decl: swap declarations `Control saved;` / `Mtx m;` -> 99.94% (same)
-  [sweep 2858ecc9] decl: swap declarations `Mtx m;` / `Vec ref = lbl_800E6768;` -> 99.94% (same)
-  [sweep 4748033d] decl: swap declarations `Vec ref = lbl_800E6768;` / `Vec dir;` -> 99.85% (worse)
+  [sweep 2858ecc9] decl: swap declarations `Mtx m;` / `Vec ref = boneForwardAxis;` -> 99.94% (same)
+  [sweep 4748033d] decl: swap declarations `Vec ref = boneForwardAxis;` / `Vec dir;` -> 99.85% (worse)
   [sweep 5da8e760] decl: swap declarations `Vec dir;` / `Vec axis;` -> 99.85% (worse)
   [sweep 6a1b426c] decl: swap declarations `Vec axis;` / `Quaternion q;` -> 99.84% (worse)
   [sweep 852bfc6e] decl: swap declarations `Quaternion q;` / `Quaternion t;` -> 99.85% (worse)
@@ -26,8 +26,8 @@ baseline: 99.94% [REG:fv]
   [sweep 29162cb4] decl: reverse all declarations -> 98.79% (worse)
   [sweep 1ef95a68] decl: move `Control saved;` last -> 99.94% (same)
   [sweep 4ceece62] decl: move `Mtx m;` last -> 99.94% (same)
-  [sweep cba01906] decl: move `Vec ref = lbl_800E6768;` first -> 99.94% (same)
-  [sweep 110bdc92] decl: move `Vec ref = lbl_800E6768;` last -> 99.72% (worse)
+  [sweep cba01906] decl: move `Vec ref = boneForwardAxis;` first -> 99.94% (same)
+  [sweep 110bdc92] decl: move `Vec ref = boneForwardAxis;` last -> 99.72% (worse)
   [sweep 0bd79c92] decl: move `Vec dir;` first -> 99.85% (worse)
   [sweep 426c689c] decl: move `Vec dir;` last -> 99.76% (worse)
   [sweep c1776265] decl: move `Vec axis;` first -> 99.81% (worse)

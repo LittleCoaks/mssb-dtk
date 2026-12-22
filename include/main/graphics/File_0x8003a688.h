@@ -10,7 +10,7 @@
 #define TEX_SLOT_COUNT 13
 #define SHADOW_SLOT_COUNT 64
 
-/* One queued shadow blob (ring of SHADOW_SLOT_COUNT, head unkA00, tail unkA02). */
+/* One queued shadow blob (ring of SHADOW_SLOT_COUNT, filled at head). */
 typedef struct ShadowSlot {
     /* 0x00 */ Vec pos;
     /* 0x0C */ Vec dir;
@@ -24,24 +24,24 @@ typedef struct ShadowSlot {
 /* Per-slot texture objects; slots are indexed like hugeAnimStruct.actors. */
 typedef struct TexSlotTable {
     /* 0x000 */ ShadowSlot slots[SHADOW_SLOT_COUNT];
-    /* 0xA00 */ u16 unkA00;
-    /* 0xA02 */ u16 unkA02;
-    /* 0xA04 */ u8 unkA04[0x80];
+    /* 0xA00 */ u16 head; // next slot to fill
+    /* 0xA02 */ u16 tail; // oldest slot, moved on when the ring is full
+    /* 0xA04 */ u8 _A04[0x80];
     /* 0xA84 */ GXTexObj texObj[TEX_SLOT_COUNT];
     /* 0xC24 */ GXTlutObj tlutObj[TEX_SLOT_COUNT];
     /* 0xCC0 */ u8 texKind[TEX_SLOT_COUNT]; // 0 = none, 1 = direct, 2 = color-indexed
     /* 0xCD0 */ f32 texScale[TEX_SLOT_COUNT][2];
-    /* 0xD38 */ u8 unkD38;
+    /* 0xD38 */ u8 enabled;
 } TexSlotTable; // size 0xD3C (0xD40 with the .bss alignment pad)
 
 extern TexSlotTable g_ShadowBlobTable;
 
 void setShadowBlobTexScale(int slot, f32 scaleS, f32 scaleT);
-void fn_8003A6B0(int slot, TextureBody* texture, f32 scaleS, f32 scaleT);
+void setShadowBlobTexture(int slot, TextureBody* texture, f32 scaleS, f32 scaleT);
 void setShadowBlobColor(u8 r, u8 g, u8 b);
 void resetShadowBlobs(u8 value);
-void fn_8003A8A0(struct DODisplayObj* dispObj, MtxPtr camera, int flag);
-void fn_8003AC90(void);
-void GXTexObjRelated(TextureRecord* texture);
+void drawDisplayObjectFlat(struct DODisplayObj* dispObj, MtxPtr camera, int flag);
+void setupFlatShadowTev(void);
+void initStadiumRampTexObj(TextureRecord* texture);
 
 #endif // !__GRAPHICS_FILE_0X8003A688_H_

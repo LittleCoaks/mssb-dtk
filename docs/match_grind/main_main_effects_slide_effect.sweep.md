@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_8004C5F8 (2026-12-03): 95.23% -> 95.70%
+## spawnFootstepDust (2026-12-03): 95.23% -> 95.70%
 baseline: 95.23% [SIZE_DIFF]
   [sweep 8e2693fb] type: L3: `int side;` int -> s32 -> 95.23% (same)
   [sweep d725e8a6] type: L3: `int side;` int -> u32 -> 93.95% (worse)
@@ -136,7 +136,7 @@ baseline: 95.23% [SIZE_DIFF]
   [sweep b5df2c2e] invert: L82: invert if (side && obj[0x27A] != 0) / else -> 89.20% (worse)
   [sweep 52d6b0cf] invert: L84: invert if (drawStadiumRelated != 0) / else -> 95.67% (worse)
 
-## fn_8004C5F8 (2026-12-03): no improvement
+## spawnFootstepDust (2026-12-03): no improvement
 baseline: 98.46% [SIZE_DIFF]
   [sweep 33cf3e8e] type: L5: `int side;` int -> s32 -> 98.46% (same)
   [sweep 370c365f] type: L5: `int side;` int -> u32 -> 97.06% (worse)

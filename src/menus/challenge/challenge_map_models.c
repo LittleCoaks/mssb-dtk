@@ -1,7 +1,10 @@
 #include "menus/challenge/challenge_map_models.h"
 #include "menus/challenge/rep_08E8.h"
 #include "menus/system/menu_actor.h"
+#include "menus/system/menu_camera.h"
+#include "static/UnknownHomes_Static.h"
 #include "stl/math.h"
+#include "menus/system/menu_work_buffer.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_challengeMapModels
 #include "header_rep_data.h"
 #include "main/model/actor_array.h"
@@ -13,125 +16,21 @@
 #include "game/match_setup/match_loading.h"
 #include "main/file/assets.h"
 #include "menus/challenge/challenge_tables.h"
+#include "menus/challenge/challenge_work.h"
+#include "menus/challenge/challenge_map_objects.h"
+#include "main/system/system_state.h"
+#include "main/file/dvd_cancel.h"
 
-typedef struct Rep0F60AnimPart {
-    u32 *archive;
-    u8 _04[0x14 - 4];
-    f32 speed;
-    u8 _18[0x64 - 0x18];
-} Rep0F60AnimPart;
-
-typedef struct Rep0F60AnimState {
-    Rep0F60AnimPart parts[2];
-    u8 _C8[4];
-    E(u8, BOOL) active;
-    u8 _CD[0xD4 - 0xCD];
-} Rep0F60AnimState;
-
-typedef struct Rep0F60Obj {
-    Actor *actor;
-    u8 _04[4];
-    u32 *archive;
-    u8 _0C[0x10 - 0xC];
-    ANIMBank *bank;
-    u8 _14[0x2C - 0x14];
-    void *_2C;
-    Rep0F60AnimState *animState;
-    u8 _34[0x40 - 0x34];
-    Vec rotation;
-    f32 frameScale;
-    u8 _50[0x5C - 0x50];
-    u32 _5C;
-    s16 previousSequence;
-    s16 sequence;
-    s16 nextSequence;
-    s16 queuedSequence;
-    s16 frame;
-    s16 _6A;
-    s16 nextFrame;
-    s16 queuedFrame;
-    u8 _70[0x162 - 0x70];
-    u16 boneMap[120];
-    E(s8, CHAR_ID) character;
-    u8 _253;
-    u8 slot;
-    s8 slotIndex;
-    u8 _256;
-    s8 _257;
-    u8 _258[0x25D - 0x258];
-    u8 _25D;
-    u8 transitionMode;
-    u8 _25F;
-    u8 nextBoneParam;
-    u8 _261;
-    u8 _262;
-    u8 nextAlternateRange;
-    u8 _264;
-    u8 _265;
-    u8 nextAttach;
-    u8 _267;
-    u8 _268;
-    u8 _269;
-    u8 nextBlendFrames;
-    u8 _26B;
-    u8 _26C;
-    u8 _26D;
-    u8 _26E;
-    u8 _26F;
-    u8 _270[0x27C - 0x270];
-} Rep0F60Obj;
-
-typedef struct Rep0F60Slot {
-    void *layout;
-    void *geometry;
-    void *texture;
-} Rep0F60Slot;
-
-typedef struct Rep0F60Huge {
-    u8 _0000[0x60];
-    ActorObjectTable *models;
-    u8 _64[4];
-    ActorObjectTable *actorTable;
-    u8 _006C[0xAC - 0x6C];
-    int lights[4];
-    u8 _00BC[0x13C - 0xBC];
-    void *_13C;
-    Rep0F60AnimState animStates[13];
-    Rep0F60Obj records[13];
-    Rep0F60Obj *objects[13];
-    u8 _2C84[0x2C88 - 0x2C84];
-    u8 *unk2C88;
-    u8 *archivePool;
-    u32 unk2C90;
-    u8 _2C94[0x2D6A - 0x2C94];
-    s8 unk2D6A[0x2D94 - 0x2D6A];
-    MenuActorEntry *actorEntries;
-    u8 _2D98[0x2D9C - 0x2D98];
-    s32 *archive;
-    union {
-        Rep0F60Slot slots[19];
-        void *sourceWords[19 * 3];
-    };
-    u8 _2E84[0x3078 - 0x2E84];
-    u16 actorCount;
-    u8 _307A;
-} Rep0F60Huge;
-
-extern Rep0F60Huge hugeAnimStruct;
-
-typedef struct Rep0F60ChallengeFile {
-    u32 _00;
-    u32 _04;
-    u32 _08;
-    u32 _0C;
-} Rep0F60ChallengeFile;
+#define HUGE_ANIM_OBJECT_T CharacterModel
+#define HUGE_ANIM_RECORD_T HandItemSet
+#include "HugeAnimStruct.h"
 
 void fn_2_8ACDC(void);
 
 extern MatchFileDescriptor CharacterHandFiles[];
 extern MatchFileDescriptor HandPoseEventSetFiles[];
 
-Rep0F60ChallengeFile ChallengeMapCharacterFiles[13] = {
+MatchFileDescriptor ChallengeMapCharacterFiles[13] = {
     { ASSET_PROP_CHALLENGE_MAP_MARIO },
     { ASSET_PROP_CHALLENGE_MAP_PEACH },
     { ASSET_PROP_CHALLENGE_MAP_WARIO },
@@ -208,7 +107,7 @@ MatchFileDescriptor CharacterChallengeMapModelFiles[NUM_CHOOSABLE_CHARACTERS] = 
 /*
  * Records screen character (menuWork->selectedCharacter, 0..31: one per
  * character, colour variants left out) -> CHAR_ID. Same values as the DOL's
- * recordsCharacterToCharID. fn_2_8E6A4 indexes CharacterChallengeMapModelFiles through it.
+ * recordsCharacterToCharID. mapModels_loadRecordsCharacterTask indexes CharacterChallengeMapModelFiles through it.
  */
 E(u32, CHAR_ID) recordsCharacterToCharID_menus[32] = {
     CHAR_ID_MARIO, CHAR_ID_LUIGI, CHAR_ID_DK, CHAR_ID_DIDDY,
@@ -221,9 +120,9 @@ E(u32, CHAR_ID) recordsCharacterToCharID_menus[32] = {
     CHAR_ID_DIXIE, CHAR_ID_GOOMBA, CHAR_ID_PARAGOOMBA, CHAR_ID_DRYBONES_GRAY,
 };
 
-/* Unreferenced; captain_model_load.c has the same pair of pointers. */
-MatchFileDescriptor *lbl_2_data_2FE40 = CharacterHandFiles;
-MatchFileDescriptor *lbl_2_data_2FE44 = HandPoseEventSetFiles;
+/* Unreferenced; model.c and challenge_star_missions.c have the same pair of pointers. */
+MatchFileDescriptor *characterHandFiles_mapModels = CharacterHandFiles;
+MatchFileDescriptor *handPoseFiles_mapModels = HandPoseEventSetFiles;
 
 MatchFileDescriptor challengeMapModelsFileDescriptor[1] = {
     { ASSET_PROP_CHALLENGE_MAP_GROUND },
@@ -235,31 +134,24 @@ MatchFileDescriptor cupModelsFileDescriptorChallengeMap[1] = {
 
 void *lbl_2_data_2FE68[5] = { NULL, NULL, NULL, (void *)2, (void *)fn_2_8ACDC };
 
-u8 lbl_2_data_2FE7C[8] = {
+u8 mapModelHandParts[8] = {
     0x05, 0x06, 0x09, 0x0B, 0x07, 0x08, 0x0A, 0x0C,
 };
 
-u32 lbl_2_data_2FE84[10] = {
+// Hand pose that goes with each animation sequence, as selectMorphTrack's category and animation.
+u32 mapModelHandPoseCategories[10] = {
     1, 1, 5, 5, 5, 5, 5, 5, 2, 5,
 };
 
-u32 lbl_2_data_2FEAC[10] = {
+u32 mapModelHandPoseAnims[10] = {
     2, 0xB, 4, 7, 0xA, 2, 8, 0xB, 0x26, 0,
 };
 
-Vec lbl_2_data_2FED4 = { 0.0f, 0.0f, 0.0f };
+Vec mapObjectRotation = { 0.0f, 0.0f, 0.0f };
 
-Vec lbl_2_data_2FEE0 = { 0.0f, 0.0f, 0.0f };
+// Position of the last object mapModels_updateObjects handled: one value for all of them.
+Vec lastMapObjectPos = { 0.0f, 0.0f, 0.0f };
 
-
-typedef struct {
-    u8 _000000[0x197706];
-    s16 selectedRow;
-    u8 _197708[0x197746 - 0x197708];
-    s16 modelCount;
-} MapModelState;
-
-extern MapModelState *menuWork;
 extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
 
 void setLITLightPtr(void *light);
@@ -269,132 +161,123 @@ void convertGeometryAndSknHeader(void *geo, void *skn);
 void haveActLayoutPointToGeoHeader(void *a, void *b);
 void convertTextureHeader(void *a);
 void UpdateTexturePalettePointers(void *a, void *b);
-void animateBallRelated(void *table, u16 index, u16 slot, void *data, int anim, int arg5);
+void initActorObjectEntry(void *table, u16 index, u16 slot, void *data, int anim, int arg5);
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 void removeCurrentDrawingItem(void);
 void saveMenuHeapMarks(void);
-void fn_80052D70(void);
+void initCameras(void);
 void menuCamera_snapToPreset(void);
-extern void *currentDrawingItem;
-extern s8 lbl_803C6CF8[];
-extern u8 lbl_80366158[];
 extern u8 highLevelSimulationFlag;
 void *memset(void *dst, s32 value, u32 size);
-void characterAndBallDisplayRelated(ActorObjectEntry *entry, u16 buffer, u16 slot, ActorLayout *layout, void *anim,
+void initCharacterActorEntry(ActorObjectEntry *entry, u16 buffer, u16 slot, ActorLayout *layout, void *anim,
                                     int skin);
 void ACTShareBoneDisplayObject(void *actor, u16 bone, s32 a, s32 b);
 void setHandModelAttached(s32 idx, s32 hand, BOOL attach);
-void adjustInternalPointers(void *p);
-void fn_80014990(s32 idx, void *a, void *b);
-void ACTActorRelated(void *a, void *b);
+void relocateMorphFile(void *p);
+void bindObjectHandPose(s32 idx, void *a, void *b);
+void bindMorphTracksToActor(void *a, void *b);
 void fn_800B2C08(void *a, u16 b);
-void initShortsHandleCompressedDiskReads(void *rec);
-void fn_800126EC(void *dst, void *src, void *tbl);
-void fn_800638B4(void *rec, void *actor);
-void fn_80063010(void *rec, void *actor);
-void fn_8004B7B4(void *rec, void *actor);
-void fn_800637BC(void *rec, void *actor);
-void fn_800637D4(void *rec, void *actor);
+void initMirrorBoneMap(void *rec);
+void setupHandItemModel(void *dst, void *src, void *tbl);
+void setDonkeyKongMirrorCallback(void *rec, void *actor);
+void setMagikoopaMirrorCallback(void *rec, void *actor);
+void hideBowserJrSpareHandPart(void *rec, void *actor);
+void setParatroopaMirrorCallback(void *rec, void *actor);
+void setParagoombaMirrorCallback(void *rec, void *actor);
 void startActorFadeTask(void *rec, void *actor);
-void fn_80062ED4(void *rec, void *actor);
+void setShyGuyMirrorBones(void *rec, void *actor);
 void initSpecialHandBones(void *rec, void *actor);
-void fn_80014204(s32 count);
-void *initObjectBuffers(void);
-extern void *challengeState;
+void allocHandItemSets(s32 count);
+void *initHandItemActorBuffers(void);
 void menuCamera_setPreset(s32 a);
 void menuCamera_setFollowSlot(s32 a);
 void menuCamera_setEyeFollowsSlot(s32 a);
 void menuCamera_setSpringPreset(s32 a);
-void actorRelated(void *a, u32 b, u32 c);
-void fn_8001B5EC(int slot, BOOL alternate);
-void fn_8001B308(int slot, int attach);
-extern u8 lbl_2_bss_1A81D4[];
-u8 *getCameraByMode(s32 idx);
-void fn_2_190DC(void *a, void *b);
+void setCharacterRootMotion(int slot, BOOL alternate);
+void setCharacterMirrored(int slot, int attach);
+void captainSelectLoad_applyActorAnims(void *a, void *b);
 ActorObjectEntry *getAnimObjectActor(void *obj);
 f32 getActorBoneAnimTime(void *actor, u16 bone);
-typedef struct Rep0F60AnimSet {
-    u8 _00[0x10];
-    ANIMBank *anims10[7];
-    ANIMBank *anims2C[2];
-    ANIMBank *anims34[7];
-    u8 unk50[0x1D];
-    u8 unk6D[0x7];
-} Rep0F60AnimSet;
+#define ACTOR_ENTRIES ((MenuActorEntry *)hugeAnimStructPtr->actorEntries)
 
-Rep0F60AnimSet lbl_2_bss_3401C0;
-Rep0F60AnimSet *lbl_2_bss_3401BC;
-Rep0F60Huge *lbl_2_bss_340140;
-static f32 lbl_2_bss_B2B8;
+MapObjectAnims mapObjectAnims;
+MapObjectAnims *mapObjectAnimsPtr;
+HugeAnimStruct *hugeAnimStructPtr;
+static f32 lastMapObjectMoveHeading;
 void *memcpy(void *dst, const void *src, u32 size);
 void storeActorDrawArgs(void *actor, int mode, ...);
 
 
-// .text:0x0008EA80 size:0x2CC mapped:0x806CDB14
-void fn_2_8EA80(void) {
-    u8 *item = (u8 *)currentDrawingItem;
+// Tells the parent task that this one is done, then removes it.
+static inline void finishTask(ChallengeTask *task) {
+    currentDrawingItem->currentDrawingItem->state = 1;
+    removeCurrentDrawingItem();
+    task->phase = 0;
+}
 
-    switch ((s8)item[0x28]) {
+// .text:0x0008EA80 size:0x2CC mapped:0x806CDB14
+void mapModels_loadActorsTask(void) {
+    ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
+
+    switch (task->phase) {
     case 0:
-        lbl_2_bss_340140 = &hugeAnimStruct;
-        lbl_2_bss_3401BC = &lbl_2_bss_3401C0;
-        *(s16 *)(item + 0x14) = 0;
+        hugeAnimStructPtr = &hugeAnimStruct;
+        mapObjectAnimsPtr = &mapObjectAnims;
+        task->timer = 0;
         saveMenuHeapMarks();
-        fn_80052D70();
-        fn_2_8DCD8();
-        fn_2_48DB4();
+        initCameras();
+        mapModels_allocActors();
+        initMenuModelLights();
         menuCamera_snapToPreset();
-        item[0x28] = 1;
+        task->phase = 1;
         break;
     case 1:
-        lbl_2_bss_340140->records[*(s16 *)(item + 0x14)].archive = ARAMTransfer(&ChallengeMapCharacterFiles[*((u8 *)challengeState + 0x441C)], 0, 0, 0);
-        *(s16 *)(item + 0x14) += 1;
-        item[0x28] = 2;
+        hugeAnimStructPtr->poolObjects[task->timer].modelData = ARAMTransfer(&ChallengeMapCharacterFiles[challengeState->captain], 0, 0, 0);
+        task->timer += 1;
+        task->phase = 2;
         break;
     case 2:
-        if (lbl_803C6CF8[0x715] == 1) {
-            item[0x28] = 3;
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+            task->phase = 3;
         }
         break;
     case 3:
-        lbl_2_bss_340140->records[*(s16 *)(item + 0x14)].archive = ARAMTransfer(&ChallengeMapCharacterFiles[*(s16 *)(item + 0x14) + 5], 0, 0, 0);
-        *(s16 *)(item + 0x14) += 1;
-        item[0x28] = 4;
+        hugeAnimStructPtr->poolObjects[task->timer].modelData = ARAMTransfer(&ChallengeMapCharacterFiles[task->timer + 5], 0, 0, 0);
+        task->timer += 1;
+        task->phase = 4;
         break;
     case 4:
-        if (lbl_803C6CF8[0x715] == 1) {
-            if (*(s16 *)(item + 0x14) == menuWork->modelCount) {
-                item[0x28] = 5;
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+            if (task->timer == menuWork->actorCount) {
+                task->phase = 5;
             } else {
-                item[0x28] = 3;
+                task->phase = 3;
             }
         }
         break;
     case 5:
-        fn_2_8D9DC(0);
-        item[0x28] = 6;
+        mapModels_setupActors(0);
+        task->phase = 6;
         break;
     case 6:
-        item[0x28] = 7;
+        task->phase = 7;
         break;
     case 7:
         menuCamera_setPreset(0xB);
-        menuCamera_setFollowSlot(0);
+        menuCamera_setFollowSlot(MAP_ACTOR_PLAYER);
         menuCamera_setEyeFollowsSlot(0);
         menuCamera_setSpringPreset(1);
         menuCamera_snapToPreset();
-        lbl_2_bss_340140->_307A = 2;
-        *(s16 *)(*(u8 **)((u8 *)currentDrawingItem + 0x0C) + 0x10) = 1;
-        removeCurrentDrawingItem();
-        item[0x28] = 0;
+        hugeAnimStructPtr->_307A = 2;
+        finishTask(task);
         break;
     }
 }
 
 static inline void bindMapModel(s32 i, s32 slot) {
-    lbl_2_bss_340140->objects[i] = &hugeAnimStruct.records[i];
-    lbl_2_bss_340140->objects[i]->slotIndex = slot;
-    lbl_2_bss_340140->objects[i]->slot = slot;
+    hugeAnimStructPtr->objectPtrs[i] = &hugeAnimStruct.poolObjects[i];
+    hugeAnimStructPtr->objectPtrs[i]->actorSlot = slot;
+    hugeAnimStructPtr->objectPtrs[i]->objIndex = slot;
 }
 
 static inline void loadMapModels(BOOL useToadsworth) {
@@ -403,274 +286,267 @@ static inline void loadMapModels(BOOL useToadsworth) {
     CHAR_ID character;
     CHAR_ID toadsworth = CHAR_ID_TOADSWORTH;
 
-    for (i = 0; i < menuWork->modelCount; i++) {
+    for (i = 0; i < menuWork->actorCount; i++) {
         bindMapModel(i, (s16)i);
-        character = useToadsworth ? toadsworth : recordsCharacterToCharID[menuWork->selectedRow];
-        lbl_2_bss_340140->objects[i]->character = (u8)character;
+        character = useToadsworth ? toadsworth : recordsCharacterToCharID[menuWork->gridCharacter];
+        hugeAnimStructPtr->objectPtrs[i]->charId = (u8)character;
         modelSlot = i;
-        fn_2_8D270(modelSlot);
+        mapModels_setupActor(modelSlot);
     }
 }
 
 // .text:0x0008E8A4 size:0x1DC mapped:0x806CD938
-void fn_2_8E8A4(void) {
-    u8 *item = (u8 *)currentDrawingItem;
+void mapModels_loadToadsworthTask(void) {
+    ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
-    switch ((s8)item[0x28]) {
+    switch (task->phase) {
     case 0:
-        lbl_2_bss_340140 = &hugeAnimStruct;
-        *(s16 *)(item + 0x14) = 0;
+        hugeAnimStructPtr = &hugeAnimStruct;
+        task->timer = 0;
         saveMenuHeapMarks();
-        fn_80052D70();
-        fn_2_8DCD8();
-        fn_2_48DB4();
+        initCameras();
+        mapModels_allocActors();
+        initMenuModelLights();
         menuCamera_snapToPreset();
-        item[0x28] = 1;
+        task->phase = 1;
         break;
     case 1:
-        lbl_2_bss_340140->records[*(s16 *)(item + 0x14)].archive = ARAMTransfer(&ChallengeMapCharacterFiles[*(s16 *)(item + 0x16)], 0, 0, 0);
-        *(s16 *)(item + 0x14) += 1;
-        item[0x28] = 2;
+        hugeAnimStructPtr->poolObjects[task->timer].modelData = ARAMTransfer(&ChallengeMapCharacterFiles[task->arg], 0, 0, 0);
+        task->timer += 1;
+        task->phase = 2;
         break;
     case 2:
-        if (lbl_803C6CF8[0x715] == 1) {
-            item[0x28] = 5;
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+            task->phase = 5;
         }
         break;
     case 5:
         loadMapModels(TRUE);
-        item[0x28] = 6;
+        task->phase = 6;
         break;
     case 6:
-        lbl_2_bss_340140->_307A = 2;
-        *(s16 *)(*(u8 **)((u8 *)currentDrawingItem + 0x0C) + 0x10) = 1;
-        removeCurrentDrawingItem();
-        item[0x28] = 0;
+        hugeAnimStructPtr->_307A = 2;
+        finishTask(task);
         break;
     }
 }
 
 // .text:0x0008E6A4 size:0x200 mapped:0x806CD738
-void fn_2_8E6A4(void) {
-    u8 *item = (u8 *)currentDrawingItem;
+void mapModels_loadRecordsCharacterTask(void) {
+    ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
-    switch ((s8)item[0x28]) {
+    switch (task->phase) {
     case 0:
-        lbl_2_bss_340140 = &hugeAnimStruct;
-        *(s16 *)(item + 0x14) = 0;
+        hugeAnimStructPtr = &hugeAnimStruct;
+        task->timer = 0;
         saveMenuHeapMarks();
-        fn_80052D70();
-        fn_2_8DCD8();
-        fn_2_48DB4();
+        initCameras();
+        mapModels_allocActors();
+        initMenuModelLights();
         menuCamera_snapToPreset();
-        item[0x28] = 1;
+        task->phase = 1;
         break;
     case 1:
-        /* item + 0x16: the records screen character (records_screen.c sets it). */
-        lbl_2_bss_340140->records[*(s16 *)(item + 0x14)].archive = ARAMTransfer(&CharacterChallengeMapModelFiles[recordsCharacterToCharID_menus[*(s16 *)(item + 0x16)]], 0, 0, 0);
-        *(s16 *)(item + 0x14) += 1;
-        item[0x28] = 2;
+        /* task->arg: the records screen character (records_screen.c sets it). */
+        hugeAnimStructPtr->poolObjects[task->timer].modelData = ARAMTransfer(&CharacterChallengeMapModelFiles[recordsCharacterToCharID_menus[task->arg]], 0, 0, 0);
+        task->timer += 1;
+        task->phase = 2;
         break;
     case 2:
-        if (lbl_803C6CF8[0x715] == 1) {
-            item[0x28] = 5;
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+            task->phase = 5;
         }
         break;
     case 5:
         loadMapModels(FALSE);
-        item[0x28] = 6;
+        task->phase = 6;
         break;
     case 6:
-        lbl_2_bss_340140->_307A = 2;
-        *(s16 *)(*(u8 **)((u8 *)currentDrawingItem + 0x0C) + 0x10) = 1;
-        removeCurrentDrawingItem();
-        item[0x28] = 0;
+        hugeAnimStructPtr->_307A = 2;
+        finishTask(task);
         break;
     }
 }
 
 // .text:0x0008E478 size:0x22C mapped:0x806CD50C
-void fn_2_8E478(void) {
-    u8 *item = (u8 *)currentDrawingItem;
+void mapModels_loadMapTask(void) {
+    ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
-    switch ((s8)item[0x28]) {
+    switch (task->phase) {
     case 0:
-        lbl_2_bss_340140 = &hugeAnimStruct;
-        *(s16 *)(item + 0x14) = 0;
-        item[0x28] = 1;
+        hugeAnimStructPtr = &hugeAnimStruct;
+        task->timer = 0;
+        task->phase = 1;
         break;
     case 1:
-        lbl_2_bss_340140->archive = ARAMTransfer(challengeMapModelsFileDescriptor, 0, 0, 0);
-        *(s16 *)(item + 0x14) += 1;
-        item[0x28] = 2;
+        hugeAnimStructPtr->archive = ARAMTransfer(challengeMapModelsFileDescriptor, 0, 0, 0);
+        task->timer += 1;
+        task->phase = 2;
         break;
     case 2:
-        if (lbl_803C6CF8[0x715] == 1) {
-            item[0x28] = 5;
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+            task->phase = 5;
         }
         break;
     case 5:
-        fn_2_8C910();
-        item[0x28] = 6;
+        mapModels_unpackMap();
+        task->phase = 6;
         break;
     case 6:
-        fn_2_8B418();
-        fn_2_8C724();
-        fn_80052D70();
-        *((u8 *)menuWork + 0x1978F3) = 1;
-        lbl_2_bss_340140->_307A = 4;
-        *(s16 *)(*(u8 **)((u8 *)currentDrawingItem + 0x0C) + 0x10) = 1;
-        removeCurrentDrawingItem();
-        item[0x28] = 0;
+        mapModels_createMapObjects();
+        mapModels_clearObjects();
+        initCameras();
+        menuWork->mapModelsLoaded = TRUE; // the map models are loaded
+        hugeAnimStructPtr->_307A = 4;
+        finishTask(task);
         break;
     }
 }
 
 // .text:0x0008DFB0 size:0x4C8 mapped:0x806CD044
-void fn_2_8DFB0(void) {
-    u8 *item = (u8 *)currentDrawingItem;
+void mapModels_loadCupsTask(void) {
+    ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
-    switch ((s8)item[0x28]) {
+    switch (task->phase) {
     case 0:
-        lbl_2_bss_340140 = &hugeAnimStruct;
-        *(s16 *)(item + 0x14) = 0;
+        hugeAnimStructPtr = &hugeAnimStruct;
+        task->timer = 0;
         saveMenuHeapMarks();
-        fn_80052D70();
-        fn_2_48DB4();
+        initCameras();
+        initMenuModelLights();
         menuCamera_snapToPreset();
-        item[0x28] = 1;
+        task->phase = 1;
         break;
     case 1:
-        menuWork->modelCount = 0;
-        lbl_2_bss_340140->archive = ARAMTransfer(cupModelsFileDescriptorChallengeMap, 0, 0, 0);
-        *(s16 *)(item + 0x14) += 1;
-        item[0x28] = 2;
+        menuWork->actorCount = 0;
+        hugeAnimStructPtr->archive = ARAMTransfer(cupModelsFileDescriptorChallengeMap, 0, 0, 0);
+        task->timer += 1;
+        task->phase = 2;
         break;
     case 2:
-        if (lbl_803C6CF8[0x715] == 1) {
-            item[0x28] = 5;
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+            task->phase = 5;
         }
         break;
     case 5:
-        fn_2_8B2C0();
-        item[0x28] = 6;
+        mapModels_unpackCups();
+        task->phase = 6;
         break;
     case 6:
-        fn_2_8B158();
-        fn_2_8C724();
-        fn_80052D70();
-        item[0x28] = 7;
+        mapModels_createCupObjects();
+        mapModels_clearObjects();
+        initCameras();
+        task->phase = 7;
         break;
     case 7:
-        item[0x28] = 8;
+        task->phase = 8;
         break;
     case 8:
-        lbl_2_bss_340140->_307A = 3;
-        item[0x28] = 9;
+        hugeAnimStructPtr->_307A = 3;
+        task->phase = 9;
         break;
     case 9:
-        item[0x28] = 10;
+        task->phase = 10;
         break;
     case 10:
-        lbl_2_bss_340140->_307A = 3;
-        *(s16 *)(*(u8 **)((u8 *)currentDrawingItem + 0x0C) + 0x10) = 1;
-        removeCurrentDrawingItem();
-        item[0x28] = 0;
+        hugeAnimStructPtr->_307A = 3;
+        finishTask(task);
         break;
     }
 }
 
 // .text:0x0008DCD8 size:0x2D8 mapped:0x806CCD6C
+// Without this, the three load tasks inline the function.
 #pragma dont_inline on
-void fn_2_8DCD8(void) {
+void mapModels_allocActors(void) {
     s32 i;
 
-    fn_2_8DC00();
-    fn_2_8DB14();
+    mapModels_allocArchives();
+    mapModels_allocAnimBanks();
 
-    initActorArray(menuWork->modelCount);
-    fn_80014204(menuWork->modelCount);
-    lbl_2_bss_340140->_13C = initObjectBuffers();
+    initActorArray(menuWork->actorCount);
+    allocHandItemSets(menuWork->actorCount);
+    hugeAnimStructPtr->_013C = initHandItemActorBuffers();
 
-    for (i = 0; i < menuWork->modelCount; i++) {
-        lbl_2_bss_340140->records[i].slotIndex = i;
-        lbl_2_bss_340140->objects[i] = NULL;
-        lbl_2_bss_340140->unk2D6A[i] = -1;
-        lbl_2_bss_340140->records[i]._257 = -1;
+    for (i = 0; i < menuWork->actorCount; i++) {
+        hugeAnimStructPtr->poolObjects[i].actorSlot = i;
+        hugeAnimStructPtr->objectPtrs[i] = NULL;
+        hugeAnimStructPtr->slotOwner[i] = -1;
+        hugeAnimStructPtr->poolObjects[i].player = -1;
     }
 
     for (i = 0; i < 9; i++) {
-        *((s8 *)lbl_2_bss_340140 + 0x2D7F + i) = -1;
+        ((s8 *)hugeAnimStructPtr->flags)[0x2D7F - 0x2D6A + i] = -1;
     }
     for (i = 0; i < 4; i++) {
-        *((s8 *)lbl_2_bss_340140 + 0x2D89 + i) = -1;
+        hugeAnimStructPtr->runnerCharId[i] = -1;
     }
-    *((u8 *)lbl_2_bss_340140 + 0x2D77) = 0;
-    *((u8 *)lbl_2_bss_340140 + 0x2D7B) = 0;
+    hugeAnimStructPtr->loadState = 0;
+    hugeAnimStructPtr->_2D7A[1] = 0;
 }
 #pragma dont_inline reset
 
 // .text:0x0008DC00 size:0xD8 mapped:0x806CCC94
-void fn_2_8DC00(void) {
+void mapModels_allocArchives(void) {
     s32 i;
     u32 max = 0;
     s32 stride;
 
     for (i = 0; i < 13; i++) {
-        u32 v = ChallengeMapCharacterFiles[i]._04 & 0x0FFFFFFF;
+        u32 v = ChallengeMapCharacterFiles[i]._4 & 0x0FFFFFFF;
 
         if (max < v) {
             max = v;
         }
     }
     stride = (max + 0x1F) & ~0x1F;
-    lbl_2_bss_340140->archivePool = _OSAllocFromHeap(32, stride * menuWork->modelCount);
-    for (i = 0; i < menuWork->modelCount; i++) {
-        lbl_2_bss_340140->records[i].archive = (u32 *)(lbl_2_bss_340140->archivePool + i * stride);
+    hugeAnimStructPtr->modelData = _OSAllocFromHeap(32, stride * menuWork->actorCount);
+    for (i = 0; i < menuWork->actorCount; i++) {
+        hugeAnimStructPtr->poolObjects[i].modelData = ((u8 *)hugeAnimStructPtr->modelData + i * stride);
     }
 }
 
 // .text:0x0008DB14 size:0xEC mapped:0x806CCBA8
-void fn_2_8DB14(void) {
+void mapModels_allocAnimBanks(void) {
     s32 i;
     u32 max = 0;
     u32 stride;
 
-    for (i = 0; i < menuWork->modelCount; i++) {
-        u32 v = ChallengeMapCharacterFiles[i]._04 & 0x0FFFFFFF;
+    for (i = 0; i < menuWork->actorCount; i++) {
+        u32 v = ChallengeMapCharacterFiles[i]._4 & 0x0FFFFFFF;
 
         if (max < v) {
             max = v;
         }
     }
     stride = (max + 0x1F) & ~0x1F;
-    lbl_2_bss_340140->unk2C90 = stride;
-    lbl_2_bss_340140->unk2C88 = _OSAllocFromHeap(32, stride * menuWork->modelCount);
-    for (i = 0; i < menuWork->modelCount; i++) {
-        lbl_2_bss_340140->records[i].bank = NULL;
+    hugeAnimStructPtr->_2C90 = stride;
+    hugeAnimStructPtr->animBank = _OSAllocFromHeap(32, stride * menuWork->actorCount);
+    for (i = 0; i < menuWork->actorCount; i++) {
+        hugeAnimStructPtr->poolObjects[i].banks[0] = NULL;
     }
 }
 
 // .text:0x0008D9DC size:0x138 mapped:0x806CCA70
-void fn_2_8D9DC(s32 mode) {
+void mapModels_setupActors(s32 mode) {
     s32 i;
     s16 modelSlot;
 
-    for (i = 0; i < menuWork->modelCount; i++) {
+    for (i = 0; i < menuWork->actorCount; i++) {
         bindMapModel(i, (s16)i);
         switch (mode) {
         case 0:
-            lbl_2_bss_340140->objects[i]->character = lbl_2_data_3CD0[i];
+            hugeAnimStructPtr->objectPtrs[i]->charId = challengeMapActorCharacters[i];
             break;
         case 1:
-            lbl_2_bss_340140->objects[i]->character = CHAR_ID_TOADSWORTH;
+            hugeAnimStructPtr->objectPtrs[i]->charId = CHAR_ID_TOADSWORTH;
             break;
         case 2:
-            lbl_2_bss_340140->objects[i]->character = recordsCharacterToCharID[menuWork->selectedRow];
+            hugeAnimStructPtr->objectPtrs[i]->charId = recordsCharacterToCharID[menuWork->gridCharacter];
             break;
         }
         modelSlot = i;
-        fn_2_8D270(modelSlot);
+        mapModels_setupActor(modelSlot);
     }
 }
 
@@ -684,17 +560,26 @@ static inline BOOL usesSpecialHands(E(s8, CHAR_ID) character) {
     return special != FALSE;
 }
 
+static inline void shareBone(CharacterModel *obj, ActorObjectEntry *entry, int bone) {
+    s32 id = obj->partBones[bone];
+
+    if (id != 0xFFFF) {
+        ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
+        entry->actor->boneArray[(u16)id]->unk136 = 1;
+    }
+}
+
 // .text:0x0008D270 size:0x76C mapped:0x806CC304
-void fn_2_8D270(u8 idx) {
+void mapModels_setupActor(u8 idx) {
     s32 slot;
-    Rep0F60Obj *obj = &lbl_2_bss_340140->records[idx];
+    CharacterModel *obj = hugeAnimStructPtr->poolObjects + idx;
     void *texture;
     ActorObjectEntry *entry = getAnimObjectActor(obj);
     ActorLayout *layout;
     void *geometry;
     void *skin;
     ActorObjectEntry *model;
-    Rep0F60AnimState *anim;
+    HandItemSet *anim;
     u16 count;
     int i;
     s32 id;
@@ -702,21 +587,21 @@ void fn_2_8D270(u8 idx) {
     s32 handB;
     u32 bone;
     void *sub;
-    u32 *base = obj->archive;
+    u32 *base = obj->modelData;
     void *sub2;
 
     for (i = 0; i < 15; i++) {
-        if (obj->archive[i] == 0) {
+        if (MODEL_FILES(obj)[i] == 0) {
             break;
         }
-        obj->archive[i] = (u32)base + base[i];
+        MODEL_FILES(obj)[i] = (u32)base + base[i];
     }
-    texture = (void *)obj->archive[0];
+    texture = (void *)MODEL_FILES(obj)[0];
     convertTextureHeader(texture);
-    if (obj->archive[1] != 0) {
-        layout = (ActorLayout *)obj->archive[1];
-        geometry = (void *)obj->archive[2];
-        skin = (void *)obj->archive[3];
+    if (MODEL_FILES(obj)[1] != 0) {
+        layout = (ActorLayout *)MODEL_FILES(obj)[1];
+        geometry = (void *)MODEL_FILES(obj)[2];
+        skin = (void *)MODEL_FILES(obj)[3];
         LoadActorLayout(layout);
         convertGeometryAndSknHeader(geometry, skin);
         haveActLayoutPointToGeoHeader(layout, geometry);
@@ -724,73 +609,57 @@ void fn_2_8D270(u8 idx) {
     } else {
         return;
     }
-    obj->bank = (ANIMBank *)obj->archive[4];
-    ANIMGet(obj->bank);
-    characterAndBallDisplayRelated(entry, obj->slotIndex, idx, layout, obj->bank, (int)skin);
-    model = &lbl_2_bss_340140->models->entries[idx];
-    if (obj == NULL && lbl_2_bss_340140->models == NULL && model == NULL) {
+    obj->banks[0] = (ANIMBank *)MODEL_FILES(obj)[4];
+    ANIMGet(obj->banks[0]);
+    initCharacterActorEntry(entry, obj->actorSlot, idx, layout, obj->banks[0], (int)skin);
+    model = &hugeAnimStructPtr->actorTables[0]->entries[idx];
+    if (obj == NULL && hugeAnimStructPtr->actorTables[0] == NULL && model == NULL) {
         return;
     }
     count = model->actor->totalBones;
-    memset(obj->boneMap, 0xFF, sizeof(obj->boneMap));
+    memset(obj->partBones, 0xFF, sizeof(obj->partBones));
     for (i = 0; i < count; i++) {
         bone = model->actor->boneArray[i]->boneID;
         if (bone != 0xFFFF) {
-            obj->boneMap[(u16)bone] = i;
+            obj->partBones[(u16)bone] = i;
         }
     }
-    bone = obj->boneMap[19];
+    bone = obj->partBones[19];
     callDSInsertListObject((UnkB2B4C *)entry->actor, bone);
-    bone = obj->boneMap[25];
+    bone = obj->partBones[25];
     callDSInsertListObject((UnkB2B4C *)entry->actor, bone);
-    bone = obj->boneMap[36];
+    bone = obj->partBones[36];
     callDSInsertListObject((UnkB2B4C *)entry->actor, bone);
     obj->actor = entry->actor;
-    id = obj->boneMap[3];
+    id = obj->partBones[3];
     if (id != 0xFFFF) {
         fn_800B2B54((UnkB2B4C *)obj->actor, id, 0xD);
     }
-    storeActorDrawArgs(entry, 4, lbl_2_bss_340140->lights[0], lbl_2_bss_340140->lights[1], lbl_2_bss_340140->lights[2],
-                lbl_2_bss_340140->lights[3]);
+    storeActorDrawArgs(entry, 4, hugeAnimStructPtr->lights[0], hugeAnimStructPtr->lights[1], hugeAnimStructPtr->lights[2],
+                hugeAnimStructPtr->lights[3]);
     obj->rotation.x = obj->rotation.y = obj->rotation.z = 0.0f;
     CTRLSetTranslation(&entry->control, 0.0f, 0.0f, 0.0f);
     CTRLSetRotation(&entry->control, 0.0f, 0.0f, 0.0f);
     entry->speed = 0.5f;
     entry->speedPending = TRUE;
-    id = obj->boneMap[3];
-    if (id != 0xFFFF) {
-        ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
-        entry->actor->boneArray[(u16)id]->unk136 = 1;
-    }
-    id = obj->boneMap[2];
-    if (id != 0xFFFF) {
-        ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
-        entry->actor->boneArray[(u16)id]->unk136 = 1;
-    }
-    id = obj->boneMap[1];
-    if (id != 0xFFFF) {
-        ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
-        entry->actor->boneArray[(u16)id]->unk136 = 1;
-    }
-    id = obj->boneMap[36];
+    shareBone(obj, entry, 3);
+    shareBone(obj, entry, 2);
+    shareBone(obj, entry, 1);
+    id = obj->partBones[36];
     if (id != 0xFFFF) {
         ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
     }
-    id = obj->boneMap[46];
-    if (id != 0xFFFF) {
-        ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
-        entry->actor->boneArray[(u16)id]->unk136 = 1;
+    shareBone(obj, entry, 46);
+    anim = &hugeAnimStructPtr->recordObjects[obj->actorSlot];
+    if (MODEL_FILES(obj)[5] != 0) {
+        obj->handItems = &hugeAnimStructPtr->recordObjects[idx];
+        anim->blocks[0].loaded = obj->modelData;
+        setupHandItemModel(&anim->blocks[0], texture, &mapModelHandParts[0]);
+        anim->blocks[1].loaded = obj->modelData;
+        setupHandItemModel(&anim->blocks[1], texture, &mapModelHandParts[4]);
     }
-    anim = &lbl_2_bss_340140->animStates[obj->slotIndex];
-    if (obj->archive[5] != 0) {
-        obj->animState = &lbl_2_bss_340140->animStates[idx];
-        anim->parts[0].archive = obj->archive;
-        fn_800126EC(&anim->parts[0], texture, &lbl_2_data_2FE7C[0]);
-        anim->parts[1].archive = obj->archive;
-        fn_800126EC(&anim->parts[1], texture, &lbl_2_data_2FE7C[4]);
-    }
-    if ((u8)usesSpecialHands(obj->character) & 1) {
-        switch (obj->character) {
+    if ((u8)usesSpecialHands(obj->charId) & 1) {
+        switch (obj->charId) {
         case CHAR_ID_MONTY:
             handA = 4;
             handB = 5;
@@ -812,58 +681,58 @@ void fn_2_8D270(u8 idx) {
     slot = idx;
     setHandModelAttached(slot, handA, TRUE);
     setHandModelAttached(slot, handB, TRUE);
-    obj->_2C = NULL;
-    sub = (void *)obj->archive[13];
+    obj->handPose = NULL;
+    sub = (void *)MODEL_FILES(obj)[13];
     if (sub != NULL) {
-        sub2 = (void *)obj->archive[14];
+        sub2 = (void *)MODEL_FILES(obj)[14];
         if (sub2 != NULL) {
-            adjustInternalPointers(sub);
-            fn_80014990(slot, sub, sub2);
-            ACTActorRelated(sub, entry);
+            relocateMorphFile(sub);
+            bindObjectHandPose(slot, sub, sub2);
+            bindMorphTracksToActor(sub, entry);
         }
     }
-    obj->animState->active = TRUE;
-    obj->animState->parts[1].speed = 0.5f;
-    obj->animState->parts[0].speed = 0.5f;
-    fn_800B2C08(entry->actor, obj->boneMap[4]);
-    initShortsHandleCompressedDiskReads(obj);
-    entry->callback = fn_2_8D24C;
-    obj->previousSequence = -1;
-    obj->sequence = -1;
-    obj->nextSequence = -1;
-    obj->queuedSequence = -1;
-    obj->frame = -1;
-    obj->_6A = -1;
-    obj->nextFrame = -1;
-    obj->queuedFrame = -1;
-    obj->_25D = 0;
-    obj->transitionMode = 0;
-    obj->_25F = 0;
-    obj->nextBoneParam = 0;
-    obj->_261 = 0;
-    obj->_262 = 1;
-    obj->nextAlternateRange = 1;
-    obj->_264 = 1;
-    obj->_265 = 0;
-    obj->nextAttach = 0;
-    obj->_267 = 0;
-    obj->_268 = 0;
-    obj->_269 = 0;
+    obj->handItems->ready = TRUE;
+    obj->handItems->blocks[1].effect.ctl.speed = 0.5f;
+    obj->handItems->blocks[0].effect.ctl.speed = 0.5f;
+    fn_800B2C08(entry->actor, obj->partBones[4]);
+    initMirrorBoneMap(obj);
+    entry->callback = mapModels_setActorLight;
+    obj->prevAnimId = -1;
+    obj->animId = -1;
+    obj->nextAnimId = -1;
+    obj->queuedAnimId = -1;
+    obj->animFrame = -1;
+    obj->framesInAnim = -1;
+    obj->nextStartFrame = -1;
+    obj->queuedStartFrame = -1;
+    obj->drawMode = 0;
+    obj->nextStart = ANIM_START_NONE;
+    obj->loop = 0;
+    obj->nextLoop = 0;
+    obj->queuedLoop = 0;
+    obj->keepRootMotion = 1;
+    obj->nextKeepRootMotion = 1;
+    obj->queuedKeepRootMotion = 1;
+    obj->mirrored = 0;
+    obj->nextMirrored = 0;
+    obj->queuedMirrored = 0;
+    obj->rootMotionKept = 0;
+    obj->blendFrames = 0;
     obj->nextBlendFrames = 0;
-    obj->_26B = 0;
-    obj->_26C = 0;
-    obj->_26D = 0;
-    obj->_26E = 0;
+    obj->queuedBlendFrames = 0;
+    obj->isBatOrPitch = 0;
+    obj->nextIsBatOrPitch = 0;
+    obj->queuedIsBatOrPitch = 0;
     obj->_270[0] = 0;
     obj->_270[1] = 0;
     obj->_270[2] = 0;
-    obj->_270[3] = 0;
-    obj->_270[7] = 0xFF;
-    obj->_5C = 0;
-    obj->frameScale = 0.5f;
-    switch (obj->character) {
+    obj->_273 = 0;
+    obj->alpha = 0xFF;
+    obj->tevCallback = 0;
+    obj->speed = 0.5f;
+    switch (obj->charId) {
     case CHAR_ID_DK:
-        fn_800638B4(obj, entry);
+        setDonkeyKongMirrorCallback(obj, entry);
         break;
     case CHAR_ID_YOSHI:
     case CHAR_ID_WARIO:
@@ -873,10 +742,10 @@ void fn_2_8D270(u8 idx) {
     case CHAR_ID_MAGIKOOPA_RED:
     case CHAR_ID_MAGIKOOPA_GREEN:
     case CHAR_ID_MAGIKOOPA_YELLOW:
-        fn_80063010(obj, entry);
+        setMagikoopaMirrorCallback(obj, entry);
         break;
     case CHAR_ID_BOWSERJR:
-        fn_8004B7B4(obj, entry);
+        hideBowserJrSpareHandPart(obj, entry);
         break;
     case CHAR_ID_KOOPA_GREEN:
     case CHAR_ID_KOOPA_RED:
@@ -889,14 +758,14 @@ void fn_2_8D270(u8 idx) {
         break;
     case CHAR_ID_PARATROOPA_RED:
     case CHAR_ID_PARATROOPA_GREEN:
-        fn_800637BC(obj, entry);
+        setParatroopaMirrorCallback(obj, entry);
         break;
     case CHAR_ID_PETEY:
         entry->actor->unk99 = 1;
         initSpecialHandBones(obj, entry);
         break;
     case CHAR_ID_PARAGOOMBA:
-        fn_800637D4(obj, entry);
+        setParagoombaMirrorCallback(obj, entry);
         /* fall through */
     case CHAR_ID_MONTY:
     case CHAR_ID_GOOMBA:
@@ -911,77 +780,81 @@ void fn_2_8D270(u8 idx) {
     case CHAR_ID_SHYGUY_YELLOW:
     case CHAR_ID_SHYGUY_GREEN:
     case CHAR_ID_SHYGUY_BLACK:
-        fn_80062ED4(obj, entry);
+        setShyGuyMirrorBones(obj, entry);
         break;
     }
-    fn_2_8CD58(slot, 0, 1, 1, 0, 0, 0);
+    mapModels_startActorAnim(slot, 0, 1, 1, 0, 0, 0);
 }
 
 // .text:0x0008D24C size:0x24 mapped:0x806CC2E0
-void fn_2_8D24C(ActorObjectEntry *obj) {
+void mapModels_setActorLight(ActorObjectEntry *obj) {
     setLITLightPtr((void *)obj->drawArgs[0]);
 }
 
+static inline u16 getBoneIndex(int slot, int bone) {
+    return (hugeAnimStruct.objectPtrs[slot] != NULL) ? hugeAnimStruct.objectPtrs[slot]->partBones[bone] : 0xFFFF;
+}
+
 // .text:0x0008D024 size:0x228 mapped:0x806CC0B8
-void fn_2_8D024(void) {
-    Rep0F60Obj *obj;
+void mapModels_updateActorAnims(void) {
+    CharacterModel *obj;
     s32 i;
     s32 boneIdx;
     f32 time;
 
-    for (i = 0; i < menuWork->modelCount; i++) {
-        obj = lbl_2_bss_340140->objects[i];
-        if (obj == NULL || obj->_25D == 0) {
+    for (i = 0; i < menuWork->actorCount; i++) {
+        obj = hugeAnimStructPtr->objectPtrs[i];
+        if (obj == NULL || obj->drawMode == 0) {
             continue;
         }
-        if (obj->_6A < 0x258 && lbl_80366158[0x28] == 0 && highLevelSimulationFlag == 0 && obj->_26F == 0) {
-            obj->_6A++;
+        if (obj->framesInAnim < 0x258 && g_System.animationsFrozen == 0 && highLevelSimulationFlag == 0 && obj->freezeFrame == 0) {
+            obj->framesInAnim++;
         }
         time = 1.0f;
-        if (hugeAnimStruct.objects[i] != NULL) {
-            boneIdx = hugeAnimStruct.objects[i]->boneMap[4];
+        if (hugeAnimStruct.objectPtrs[i] != NULL) {
+            boneIdx = hugeAnimStruct.objectPtrs[i]->partBones[4];
         } else {
             boneIdx = 0xFFFF;
         }
         if (boneIdx != 0xFFFF) {
             time = getActorBoneAnimTime(*(void **)getAnimObjectActor(obj), boneIdx);
         }
-        obj->frame = time / obj->frameScale;
+        obj->animFrame = time / obj->speed;
 
-        if (obj->transitionMode == 1 || (obj->transitionMode == 2 && obj->frame == 0 && obj->_6A > 1) || obj->sequence == -1) {
-            if (obj->nextSequence >= 0) {
-                fn_2_8CD58(i, obj->nextSequence, obj->nextBoneParam, obj->nextAlternateRange, obj->nextFrame, obj->nextAttach, obj->nextBlendFrames);
-                obj->previousSequence = obj->sequence;
-                obj->sequence = obj->nextSequence;
-                obj->nextSequence = -1;
-                obj->_25F = obj->nextBoneParam;
-                obj->_262 = obj->nextAlternateRange;
-                obj->_265 = obj->nextAttach;
-                obj->_269 = obj->nextBlendFrames;
-                obj->_26C = obj->_26D;
-                obj->_6A = 0;
-                if (obj->queuedSequence >= 0) {
-                    obj->nextSequence = obj->queuedSequence;
-                    obj->nextFrame = obj->queuedFrame;
-                    obj->nextBoneParam = obj->_261;
-                    obj->nextAlternateRange = obj->_264;
-                    obj->transitionMode = 2;
-                    obj->nextAttach = obj->_267;
-                    obj->nextBlendFrames = obj->_26B;
-                    obj->_26D = obj->_26E;
-                    obj->queuedSequence = -1;
+        if (obj->nextStart == ANIM_START_NOW || (obj->nextStart == ANIM_START_AFTER_CURRENT && obj->animFrame == 0 && obj->framesInAnim > 1) || obj->animId == -1) {
+            if (obj->nextAnimId >= 0) {
+                mapModels_startActorAnim(i, obj->nextAnimId, obj->nextLoop, obj->nextKeepRootMotion, obj->nextStartFrame, obj->nextMirrored, obj->nextBlendFrames);
+                obj->prevAnimId = obj->animId;
+                obj->animId = obj->nextAnimId;
+                obj->nextAnimId = -1;
+                obj->loop = obj->nextLoop;
+                obj->keepRootMotion = obj->nextKeepRootMotion;
+                obj->mirrored = obj->nextMirrored;
+                obj->blendFrames = obj->nextBlendFrames;
+                obj->isBatOrPitch = obj->nextIsBatOrPitch;
+                obj->framesInAnim = 0;
+                if (obj->queuedAnimId >= 0) {
+                    obj->nextAnimId = obj->queuedAnimId;
+                    obj->nextStartFrame = obj->queuedStartFrame;
+                    obj->nextLoop = obj->queuedLoop;
+                    obj->nextKeepRootMotion = obj->queuedKeepRootMotion;
+                    obj->nextStart = ANIM_START_AFTER_CURRENT;
+                    obj->nextMirrored = obj->queuedMirrored;
+                    obj->nextBlendFrames = obj->queuedBlendFrames;
+                    obj->nextIsBatOrPitch = obj->queuedIsBatOrPitch;
+                    obj->queuedAnimId = -1;
                     continue;
                 }
             }
-            obj->transitionMode = 0;
+            obj->nextStart = ANIM_START_NONE;
         }
     }
 }
 
 // .text:0x0008CD58 size:0x2CC mapped:0x806CBDEC
-void fn_2_8CD58(int slot, int sequence, u8 boneParam, u8 alternateRange, s16 frame, u8 attach, u8 blendFrames) {
+void mapModels_startActorAnim(int slot, int sequence, u8 loopAnim, u8 keepRootMotion, s16 frame, u8 mirrored, u8 blendFrames) {
     f32 scale = 0.0f;
-    Rep0F60Obj *obj = lbl_2_bss_340140->objects[slot];
+    CharacterModel *obj = hugeAnimStructPtr->objectPtrs[slot];
     u32 tableA;
     u32 tableB;
     ActorObjectEntry *entry;
@@ -992,8 +865,8 @@ void fn_2_8CD58(int slot, int sequence, u8 boneParam, u8 alternateRange, s16 fra
         tableA = 1;
         tableB = 0;
     } else {
-        tableA = lbl_2_data_2FE84[sequence];
-        tableB = lbl_2_data_2FEAC[sequence];
+        tableA = mapModelHandPoseCategories[sequence];
+        tableB = mapModelHandPoseAnims[sequence];
     }
     if (obj == NULL) {
         return;
@@ -1002,25 +875,25 @@ void fn_2_8CD58(int slot, int sequence, u8 boneParam, u8 alternateRange, s16 fra
     if (blendFrames != 0) {
         scale = 1.0f / (f32)blendFrames;
     }
-    if (obj->_26C == 0) {
-        bone = (hugeAnimStruct.objects[slot] != NULL) ? hugeAnimStruct.objects[slot]->boneMap[4] : 0xFFFF;
+    if (obj->isBatOrPitch == 0) {
+        bone = getBoneIndex(slot, 4);
         fn_800B2B54((UnkB2B4C *)obj->actor, bone, 13);
     } else {
-        bone = (hugeAnimStruct.objects[slot] != NULL) ? hugeAnimStruct.objects[slot]->boneMap[4] : 0xFFFF;
+        bone = getBoneIndex(slot, 4);
         fn_800B2B54((UnkB2B4C *)obj->actor, bone, 1);
-        bone = (hugeAnimStruct.objects[slot] != NULL) ? hugeAnimStruct.objects[slot]->boneMap[4] : 0xFFFF;
+        bone = getBoneIndex(slot, 4);
         fn_800B2B54((UnkB2B4C *)entry->actor, bone, 1);
         fn_800B2B4C((UnkB2B4C *)entry->actor, 0.125f);
         entry->actor->unk8C = 0.0f;
     }
-    if (obj->_2C != NULL) {
-        actorRelated((u8 *)obj->_2C + 4, tableA, tableB);
+    if (obj->handPose != NULL) {
+        selectMorphTrack(&obj->handPose->effect, tableA, tableB);
     }
-    if (obj->animState != NULL && obj->animState->active) {
-        actorRelated((u8 *)obj->animState + 0x68, tableA, tableB);
-        actorRelated((u8 *)obj->animState + 4, tableA, tableB);
+    if (obj->handItems != NULL && obj->handItems->ready) {
+        selectMorphTrack(&obj->handItems->blocks[1].effect, tableA, tableB);
+        selectMorphTrack(&obj->handItems->blocks[0].effect, tableA, tableB);
     }
-    anim = obj->bank;
+    anim = obj->banks[0];
     if (anim != NULL) {
         if (sequence >= anim->numSequences) {
             return;
@@ -1035,62 +908,62 @@ void fn_2_8CD58(int slot, int sequence, u8 boneParam, u8 alternateRange, s16 fra
         entry->speedPending = entry->framePending = anim != NULL;
         entry->blendTime = scale;
     }
-    if (boneParam != 0) {
-        entry->boneParam = 3;
+    if (loopAnim != 0) {
+        entry->loopAnim = 3;
     } else {
-        entry->boneParam = 2;
+        entry->loopAnim = 2;
     }
-    entry->frame = frame * obj->frameScale;
+    entry->frame = frame * obj->speed;
     entry->framePending = TRUE;
-    fn_8001B5EC(slot, alternateRange);
-    fn_8001B308(slot, attach);
-    obj->_268 = alternateRange;
+    setCharacterRootMotion(slot, keepRootMotion);
+    setCharacterMirrored(slot, mirrored);
+    obj->rootMotionKept = keepRootMotion;
 }
 
 // .text:0x0008CCCC size:0x8C mapped:0x806CBD60
-void fn_2_8CCCC(int slot, int sequence, u8 boneParam, u8 mode, u8 alternateRange, s16 frame, u8 attach, int blendFrames) {
-    Rep0F60Obj *obj = lbl_2_bss_340140->objects[slot];
+void mapModels_queueActorAnim(int slot, int sequence, u8 loopAnim, u8 start, u8 keepRootMotion, s16 frame, u8 mirrored, int blendFrames) {
+    CharacterModel *obj = hugeAnimStructPtr->objectPtrs[slot];
 
     if (obj == NULL) {
         return;
     }
-    if (mode == 1 && obj->sequence == sequence) {
+    if (start == ANIM_START_NOW && obj->animId == sequence) {
         return;
     }
-    if (mode == 3) {
-        mode = 1;
+    if (start == ANIM_START_RESTART) {
+        start = ANIM_START_NOW;
     }
-    obj->nextSequence = sequence;
-    obj->nextFrame = frame;
-    obj->nextBoneParam = boneParam;
-    obj->transitionMode = mode;
-    obj->nextAlternateRange = alternateRange;
-    obj->nextAttach = attach;
-    obj->_26D = 0;
+    obj->nextAnimId = sequence;
+    obj->nextStartFrame = frame;
+    obj->nextLoop = loopAnim;
+    obj->nextStart = start;
+    obj->nextKeepRootMotion = keepRootMotion;
+    obj->nextMirrored = mirrored;
+    obj->nextIsBatOrPitch = 0;
     if (blendFrames == -1) {
         obj->nextBlendFrames = 5;
     } else {
         obj->nextBlendFrames = blendFrames;
     }
-    obj->queuedSequence = -1;
+    obj->queuedAnimId = -1;
 }
 
 // .text:0x0008CCAC size:0x20 mapped:0x806CBD40
-void fn_2_8CCAC(int idx, u8 val) {
-    u8 *rec = (u8 *)lbl_2_bss_340140 + idx * 0x27C + 0xC04;
+void mapModels_setActorVisible(int idx, u8 visible) {
+    CharacterModel *model = hugeAnimStructPtr->poolObjects + idx;
 
-    if (rec != NULL) {
-        rec[0x25D] = val;
+    if (model != NULL) {
+        model->drawMode = visible;
     }
 }
 
 // .text:0x0008CC88 size:0x24 mapped:0x806CBD1C
-BOOL fn_2_8CC88(int slot) {
-    return hugeAnimStruct.objects[slot]->frame == 0;
+BOOL mapModels_isActorAnimAtStart(int slot) {
+    return hugeAnimStruct.objectPtrs[slot]->animFrame == 0;
 }
 
 // .text:0x0008C910 size:0x378 mapped:0x806CB9A4
-void fn_2_8C910(void) {
+void mapModels_unpackMap(void) {
     int k;
     s32 *offsets;
     int i;
@@ -1098,37 +971,37 @@ void fn_2_8C910(void) {
     void *geometry;
     void *texture;
 
-    lbl_2_bss_340140->actorCount = 0;
-    offsets = lbl_2_bss_340140->archive;
+    hugeAnimStructPtr->actorCount = 0;
+    offsets = (s32 *)hugeAnimStructPtr->archive;
     for (i = 0; i < 57; i++) {
-        lbl_2_bss_340140->sourceWords[i] = (u8 *)offsets + offsets[i];
+        hugeAnimStructPtr->sourceWords[i] = (u32)((u8 *)offsets + offsets[i]);
     }
     for (k = 0; k < 7; i++, k++) {
-        lbl_2_bss_3401BC->anims10[k] = (ANIMBank *)((u8 *)offsets + offsets[i]);
-        ANIMGet(lbl_2_bss_3401BC->anims10[k]);
+        mapObjectAnimsPtr->byObject[MAP_OBJECT_AREA_FIRST + k] = (ANIMBank *)((u8 *)offsets + offsets[i]);
+        ANIMGet(mapObjectAnimsPtr->byObject[MAP_OBJECT_AREA_FIRST + k]);
     }
     for (k = 0; k < 2; i++, k++) {
-        lbl_2_bss_3401BC->anims2C[k] = (ANIMBank *)((u8 *)offsets + offsets[i]);
-        ANIMGet(lbl_2_bss_3401BC->anims2C[k]);
+        mapObjectAnimsPtr->byObject[MAP_OBJECT_BARRIER + k] = (ANIMBank *)((u8 *)offsets + offsets[i]);
+        ANIMGet(mapObjectAnimsPtr->byObject[MAP_OBJECT_BARRIER + k]);
     }
-    lbl_2_bss_3401BC->anims34[0] = (ANIMBank *)((u8 *)offsets + offsets[i]);
-    ANIMGet(lbl_2_bss_3401BC->anims34[0]);
-    lbl_2_bss_3401BC->anims34[1] = (ANIMBank *)((u8 *)offsets + offsets[(s32)(i + 1)]);
-    ANIMGet(lbl_2_bss_3401BC->anims34[1]);
-    lbl_2_bss_3401BC->anims34[2] = (ANIMBank *)((u8 *)offsets + offsets[(s32)(i + 2)]);
-    ANIMGet(lbl_2_bss_3401BC->anims34[2]);
-    lbl_2_bss_3401BC->anims34[3] = (ANIMBank *)((u8 *)offsets + offsets[(s32)(i + 3)]);
-    ANIMGet(lbl_2_bss_3401BC->anims34[3]);
-    lbl_2_bss_3401BC->anims34[4] = (ANIMBank *)((u8 *)offsets + offsets[(s32)(i + 4)]);
-    ANIMGet(lbl_2_bss_3401BC->anims34[4]);
-    lbl_2_bss_3401BC->anims34[5] = (ANIMBank *)((u8 *)offsets + offsets[(s32)(i + 5)]);
-    ANIMGet(lbl_2_bss_3401BC->anims34[5]);
-    lbl_2_bss_3401BC->anims34[6] = (ANIMBank *)((u8 *)offsets + offsets[(s32)(i + 6)]);
-    ANIMGet(lbl_2_bss_3401BC->anims34[6]);
+    mapObjectAnimsPtr->marker = (ANIMBank *)((u8 *)offsets + offsets[i]);
+    ANIMGet(mapObjectAnimsPtr->marker);
+    mapObjectAnimsPtr->object22 = (ANIMBank *)((u8 *)offsets + offsets[(s32)(i + 1)]);
+    ANIMGet(mapObjectAnimsPtr->object22);
+    mapObjectAnimsPtr->object24 = (ANIMBank *)((u8 *)offsets + offsets[(s32)(i + 2)]);
+    ANIMGet(mapObjectAnimsPtr->object24);
+    mapObjectAnimsPtr->object27 = (ANIMBank *)((u8 *)offsets + offsets[(s32)(i + 3)]);
+    ANIMGet(mapObjectAnimsPtr->object27);
+    mapObjectAnimsPtr->warpA = (ANIMBank *)((u8 *)offsets + offsets[(s32)(i + 4)]);
+    ANIMGet(mapObjectAnimsPtr->warpA);
+    mapObjectAnimsPtr->warpB = (ANIMBank *)((u8 *)offsets + offsets[(s32)(i + 5)]);
+    ANIMGet(mapObjectAnimsPtr->warpB);
+    mapObjectAnimsPtr->coins = (ANIMBank *)((u8 *)offsets + offsets[(s32)(i + 6)]);
+    ANIMGet(mapObjectAnimsPtr->coins);
     for (i = 0; i < 19; i++) {
-        layout = lbl_2_bss_340140->slots[i].layout;
-        geometry = lbl_2_bss_340140->slots[i].geometry;
-        texture = lbl_2_bss_340140->slots[i].texture;
+        layout = hugeAnimStructPtr->sources[i].layout;
+        geometry = hugeAnimStructPtr->sources[i].geometry;
+        texture = hugeAnimStructPtr->sources[i].texture;
         LoadActorLayout(layout);
         convertGeometryAndSknHeader(geometry, NULL);
         haveActLayoutPointToGeoHeader(layout, geometry);
@@ -1138,91 +1011,91 @@ void fn_2_8C910(void) {
 }
 
 // .text:0x0008C80C size:0x104 mapped:0x806CB8A0
-void fn_2_8C80C(s32 slot, s32 start, s32 count, int animA, int animB) {
+void mapModels_initObjects(s32 slot, s32 start, s32 count, int animA, int animB) {
     s32 i;
 
     for (i = start; i < start + count; i++) {
-        animateBallRelated(lbl_2_bss_340140->actorTable, (u16)i, (u16)i,
-                           lbl_2_bss_340140->slots[slot].layout, animA, animB);
-        lbl_2_bss_340140->actorTable->entries[i].actor->unk99 = 1;
-        storeActorDrawArgs(&lbl_2_bss_340140->actorTable->entries[i], 4,
-                    lbl_2_bss_340140->lights[0], lbl_2_bss_340140->lights[1],
-                    lbl_2_bss_340140->lights[2], lbl_2_bss_340140->lights[3]);
-        CTRLSetTranslation(&lbl_2_bss_340140->actorTable->entries[i].control, 0.0f, 0.0f, 0.0f);
-        CTRLSetRotation(&lbl_2_bss_340140->actorTable->entries[i].control, 0.0f, 0.0f, 0.0f);
+        initActorObjectEntry(hugeAnimStructPtr->actorTables[2], (u16)i, (u16)i,
+                           hugeAnimStructPtr->sources[slot].layout, animA, animB);
+        hugeAnimStructPtr->actorTables[2]->entries[i].actor->unk99 = 1;
+        storeActorDrawArgs(&hugeAnimStructPtr->actorTables[2]->entries[i], 4,
+                    hugeAnimStructPtr->lights[0], hugeAnimStructPtr->lights[1],
+                    hugeAnimStructPtr->lights[2], hugeAnimStructPtr->lights[3]);
+        CTRLSetTranslation(&hugeAnimStructPtr->actorTables[2]->entries[i].control, 0.0f, 0.0f, 0.0f);
+        CTRLSetRotation(&hugeAnimStructPtr->actorTables[2]->entries[i].control, 0.0f, 0.0f, 0.0f);
     }
 }
 
 // .text:0x0008C724 size:0xE8 mapped:0x806CB7B8
-void fn_2_8C724(void) {
+void mapModels_clearObjects(void) {
     int i;
 
-    for (i = 0; i < lbl_2_bss_340140->actorCount; i++) {
-        lbl_2_bss_340140->actorEntries[i].pos.x = 0.0f;
-        lbl_2_bss_340140->actorEntries[i].pos.y = 0.0f;
-        lbl_2_bss_340140->actorEntries[i].pos.z = 0.0f;
-        lbl_2_bss_340140->actorEntries[i].rotation.x = 0.0f;
-        lbl_2_bss_340140->actorEntries[i].rotation.y = 0.0f;
-        lbl_2_bss_340140->actorEntries[i].rotation.z = 0.0f;
-        lbl_2_bss_340140->actorEntries[i].unk26 = 0;
-        lbl_2_bss_340140->actorEntries[i].unk0 = NULL;
-        lbl_2_bss_340140->actorTable->entries[i].applyControl = 0;
+    for (i = 0; i < hugeAnimStructPtr->actorCount; i++) {
+        ACTOR_ENTRIES[i].pos.x = 0.0f;
+        ACTOR_ENTRIES[i].pos.y = 0.0f;
+        ACTOR_ENTRIES[i].pos.z = 0.0f;
+        ACTOR_ENTRIES[i].rotation.x = 0.0f;
+        ACTOR_ENTRIES[i].rotation.y = 0.0f;
+        ACTOR_ENTRIES[i].rotation.z = 0.0f;
+        ACTOR_ENTRIES[i].unk26 = 0;
+        ACTOR_ENTRIES[i].beforeDraw = NULL;
+        hugeAnimStructPtr->actorTables[2]->entries[i].applyControl = FALSE;
     }
 }
 
 // .text:0x0008B418 size:0x130C mapped:0x806CA4AC
-void fn_2_8B418(void) {
-    lbl_2_bss_340140->actorCount = 0x1D;
-    lbl_2_bss_340140->actorEntries = _OSAllocFromHeap(32, lbl_2_bss_340140->actorCount * sizeof(MenuActorEntry));
-    lbl_2_bss_340140->actorTable = ActorObjectInitTable(lbl_2_bss_340140->actorCount);
-    fn_2_8C80C(0, 0, 1, 0, 0);
-    fn_2_8C80C(1, 1, 1, 0, 0);
-    fn_2_8C80C(2, 2, 1, 0, 0);
-    fn_2_8C80C(3, 3, 1, 0, 0);
-    fn_2_8C80C(4, 4, 1, 0, 0);
-    fn_2_8C80C(5, 5, 1, 0, 0);
-    fn_2_8C80C(6, 6, 1, 0, 0);
-    fn_2_8C80C(7, 7, 1, 0, 0);
-    fn_2_8C80C(8, 8, 1, 0, 0);
-    fn_2_8C80C(9, 9, 1, 0, 0);
-    fn_2_8C80C(10, 10, 1, 0, 0);
-    fn_2_8C80C(10, 11, 1, 0, 0);
-    fn_2_8C80C(10, 12, 1, 0, 0);
-    fn_2_8C80C(10, 13, 1, 0, 0);
-    fn_2_8C80C(10, 14, 1, 0, 0);
-    fn_2_8C80C(10, 15, 1, 0, 0);
-    fn_2_8C80C(11, 16, 1, 0, 0);
-    fn_2_8C80C(11, 17, 1, 0, 0);
-    fn_2_8C80C(11, 18, 1, 0, 0);
-    fn_2_8C80C(11, 19, 1, 0, 0);
-    fn_2_8C80C(11, 20, 1, 0, 0);
-    fn_2_8C80C(11, 21, 1, 0, 0);
-    fn_2_8C80C(12, 22, 1, 0, 0);
-    fn_2_8C80C(13, 23, 1, 0, 0);
-    fn_2_8C80C(14, 24, 1, 0, 0);
-    fn_2_8C80C(15, 25, 1, 0, 0);
-    fn_2_8C80C(16, 26, 1, 0, 0);
-    fn_2_8C80C(17, 27, 1, 0, 0);
-    fn_2_8C80C(18, 28, 1, 0, 0);
+void mapModels_createMapObjects(void) {
+    hugeAnimStructPtr->actorCount = CHALLENGE_MAP_OBJECT_COUNT;
+    hugeAnimStructPtr->actorEntries = _OSAllocFromHeap(32, hugeAnimStructPtr->actorCount * sizeof(MenuActorEntry));
+    hugeAnimStructPtr->actorTables[2] = ActorObjectInitTable(hugeAnimStructPtr->actorCount);
+    mapModels_initObjects(0, 0, 1, 0, 0);
+    mapModels_initObjects(1, 1, 1, 0, 0);
+    mapModels_initObjects(2, 2, 1, 0, 0);
+    mapModels_initObjects(3, 3, 1, 0, 0);
+    mapModels_initObjects(4, 4, 1, 0, 0);
+    mapModels_initObjects(5, 5, 1, 0, 0);
+    mapModels_initObjects(6, 6, 1, 0, 0);
+    mapModels_initObjects(7, 7, 1, 0, 0);
+    mapModels_initObjects(8, 8, 1, 0, 0);
+    mapModels_initObjects(9, 9, 1, 0, 0);
+    mapModels_initObjects(10, 10, 1, 0, 0);
+    mapModels_initObjects(10, 11, 1, 0, 0);
+    mapModels_initObjects(10, 12, 1, 0, 0);
+    mapModels_initObjects(10, 13, 1, 0, 0);
+    mapModels_initObjects(10, 14, 1, 0, 0);
+    mapModels_initObjects(10, 15, 1, 0, 0);
+    mapModels_initObjects(11, 16, 1, 0, 0);
+    mapModels_initObjects(11, 17, 1, 0, 0);
+    mapModels_initObjects(11, 18, 1, 0, 0);
+    mapModels_initObjects(11, 19, 1, 0, 0);
+    mapModels_initObjects(11, 20, 1, 0, 0);
+    mapModels_initObjects(11, 21, 1, 0, 0);
+    mapModels_initObjects(12, 22, 1, 0, 0);
+    mapModels_initObjects(13, 23, 1, 0, 0);
+    mapModels_initObjects(14, 24, 1, 0, 0);
+    mapModels_initObjects(15, 25, 1, 0, 0);
+    mapModels_initObjects(16, 26, 1, 0, 0);
+    mapModels_initObjects(17, 27, 1, 0, 0);
+    mapModels_initObjects(18, 28, 1, 0, 0);
 }
 
 // .text:0x0008B2C0 size:0x158 mapped:0x806CA354
-void fn_2_8B2C0(void) {
+void mapModels_unpackCups(void) {
     int i;
     s32 *offsets;
     void *layout;
     void *geometry;
     void *texture;
 
-    lbl_2_bss_340140->actorCount = 0;
-    offsets = lbl_2_bss_340140->archive;
+    hugeAnimStructPtr->actorCount = 0;
+    offsets = (s32 *)hugeAnimStructPtr->archive;
     for (i = 0; i < 12; i++) {
-        lbl_2_bss_340140->sourceWords[i] = (u8 *)offsets + offsets[i];
+        hugeAnimStructPtr->sourceWords[i] = (u32)((u8 *)offsets + offsets[i]);
     }
     for (i = 0; i < 4; i++) {
-        layout = lbl_2_bss_340140->slots[i].layout;
-        geometry = lbl_2_bss_340140->slots[i].geometry;
-        texture = lbl_2_bss_340140->slots[i].texture;
+        layout = hugeAnimStructPtr->sources[i].layout;
+        geometry = hugeAnimStructPtr->sources[i].geometry;
+        texture = hugeAnimStructPtr->sources[i].texture;
         LoadActorLayout(layout);
         convertGeometryAndSknHeader(geometry, NULL);
         haveActLayoutPointToGeoHeader(layout, geometry);
@@ -1232,50 +1105,50 @@ void fn_2_8B2C0(void) {
 }
 
 // .text:0x0008B158 size:0x168 mapped:0x806CA1EC
-void fn_2_8B158(void) {
+void mapModels_createCupObjects(void) {
     s32 i;
 
-    lbl_2_bss_340140->actorCount = 4;
-    lbl_2_bss_340140->actorEntries = _OSAllocFromHeap(32, lbl_2_bss_340140->actorCount * sizeof(MenuActorEntry));
-    lbl_2_bss_340140->actorTable = ActorObjectInitTable(lbl_2_bss_340140->actorCount);
-    for (i = 0; i < lbl_2_bss_340140->actorCount; i++) {
-        fn_2_8C80C(i, i, 1, 0, 0);
+    hugeAnimStructPtr->actorCount = 4;
+    hugeAnimStructPtr->actorEntries = _OSAllocFromHeap(32, hugeAnimStructPtr->actorCount * sizeof(MenuActorEntry));
+    hugeAnimStructPtr->actorTables[2] = ActorObjectInitTable(hugeAnimStructPtr->actorCount);
+    for (i = 0; i < hugeAnimStructPtr->actorCount; i++) {
+        mapModels_initObjects(i, i, 1, 0, 0);
     }
 }
 
 // .text:0x0008B118 size:0x40 mapped:0x806CA1AC
-void fn_2_8B118(f32 x) {
+void mapModels_setObjectsDrawn(f32 x) {
     if (x) {
-        lbl_2_bss_340140->_307A = 3;
+        hugeAnimStructPtr->_307A = 3;
     } else {
-        lbl_2_bss_340140->_307A = 0;
+        hugeAnimStructPtr->_307A = 0;
     }
 }
 
 // .text:0x0008AEE0 size:0x238 mapped:0x806C9F74
-void fn_2_8AEE0(void) {
-    fn_2_8ACE0();
-    PSMTXCopy((MtxPtr)lbl_2_bss_1A81D4, (MtxPtr)(getCameraByMode(0) + 0x40));
-    fn_2_190DC(lbl_2_bss_340140->actorTable, getCameraByMode(0) + 0x40);
+void mapModels_drawObjects(void) {
+    mapModels_updateObjects();
+    PSMTXCopy(menuCamera.view, getCameraByMode(0)->view);
+    captainSelectLoad_applyActorAnims(hugeAnimStructPtr->actorTables[2], getCameraByMode(0)->view);
 }
 
 // .text:0x0008ACE0 size:0x200 mapped:0x806C9D74
-void fn_2_8ACE0(void) {
+void mapModels_updateObjects(void) {
     MenuActorEntry *rec;
     s32 i;
     Vec position;
     Vec delta;
 
-    for (i = 0; i < lbl_2_bss_340140->actorCount; i++) {
-        rec = &lbl_2_bss_340140->actorEntries[i];
+    for (i = 0; i < hugeAnimStructPtr->actorCount; i++) {
+        rec = &ACTOR_ENTRIES[i];
         memcpy(&position, &rec->pos, sizeof(Vec));
-        PSVECSubtract(&position, &lbl_2_data_2FEE0, &delta);
+        PSVECSubtract(&position, &lastMapObjectPos, &delta);
         delta.x *= -1.0f;
         delta.z *= -1.0f;
         if (delta.x != 0.0f || delta.z != 0.0f) {
-            lbl_2_bss_B2B8 = atan2Safe(delta.z, delta.x);
+            lastMapObjectMoveHeading = atan2Safe(delta.z, delta.x);
         }
-        memcpy(&lbl_2_data_2FEE0, &rec->pos, sizeof(Vec));
+        memcpy(&lastMapObjectPos, &rec->pos, sizeof(Vec));
         if (position.x != 0.0f) {
             rec->pos.x = position.x / 2;
         }
@@ -1285,12 +1158,12 @@ void fn_2_8ACE0(void) {
         if (position.z != 0.0f) {
             rec->pos.z = position.z / 2;
         }
-        lbl_2_data_2FED4.y = rec->rotation.y;
-        CTRLSetTranslation(&lbl_2_bss_340140->actorTable->entries[i].control, position.x, position.y, position.z);
-        CTRLSetRotation(&lbl_2_bss_340140->actorTable->entries[i].control,
-                        lbl_2_data_2FED4.x * RAD2DEG,
-                        lbl_2_data_2FED4.y * RAD2DEG,
-                        lbl_2_data_2FED4.z * RAD2DEG);
-        lbl_2_bss_340140->actorTable->entries[i].applyControl = lbl_2_bss_3401BC->unk50[i];
+        mapObjectRotation.y = rec->rotation.y;
+        CTRLSetTranslation(&hugeAnimStructPtr->actorTables[2]->entries[i].control, position.x, position.y, position.z);
+        CTRLSetRotation(&hugeAnimStructPtr->actorTables[2]->entries[i].control,
+                        mapObjectRotation.x * RAD2DEG,
+                        mapObjectRotation.y * RAD2DEG,
+                        mapObjectRotation.z * RAD2DEG);
+        hugeAnimStructPtr->actorTables[2]->entries[i].applyControl = mapObjectAnimsPtr->visible[i];
     }
 }

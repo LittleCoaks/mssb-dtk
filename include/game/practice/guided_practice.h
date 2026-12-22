@@ -3,6 +3,48 @@
 
 #include "mssbTypes.h"
 
+/* PauseControl.practiceHelpState */
+typedef enum _PRACTICE_HELP_STATE {
+    PRACTICE_HELP_STATE_OPEN = 0,
+    PRACTICE_HELP_STATE_LOAD = 1,
+    PRACTICE_HELP_STATE_WAIT_FOR_LIST = 2, // until the options have folded away
+    PRACTICE_HELP_STATE_START_APPEAR = 3,
+    PRACTICE_HELP_STATE_APPEAR = 4,
+    PRACTICE_HELP_STATE_INPUT = 5,
+    PRACTICE_HELP_STATE_START_LEAVE = 6,
+    PRACTICE_HELP_STATE_LEAVE = 7
+} PRACTICE_HELP_STATE;
+
+/* The rows of pauseOptionSets that practice uses. */
+typedef enum _PRACTICE_OPTION_SET {
+    PRACTICE_OPTION_SET_PAUSE = 4,
+    PRACTICE_OPTION_SET_PAUSE_LAST_LEVEL = 5, // without "next level"
+    PRACTICE_OPTION_SET_PAUSE_FREEPLAY = 6,
+    PRACTICE_OPTION_SET_COMPLETION = 7,
+    PRACTICE_OPTION_SET_COMPLETION_LAST_LEVEL = 8
+} PRACTICE_OPTION_SET;
+
+// The part of the save mirror that records which practice levels are done.
+typedef struct PracticeProgressView {
+    /* 0x0000 */ u8 _00[0xCF4E];
+    /* 0xCF4E */ u8 levelCompleted[4][4]; // [selectedPracticeType][practiceLevel]
+} PracticeProgressView;
+extern PracticeProgressView lbl_80354768;
+
+typedef struct _PracticeSubMenu {
+    /*0x0*/ u8 count;
+    /*0x1*/ u8 levels[4]; // practiceLevel of each entry
+} PracticeSubMenu; // size: 0x5
+
+extern PracticeSubMenu practice_subMenus[5]; // by practice type
+extern u8 practiceLineupCharIDs[28]; // [0..8] and [18..26] team 1, [9..17] team 0
+extern u8 practiceMenu_types[8]; // PRACTICE_TYPE of each entry on the type screen
+extern u8 practiceMenu_baserunningPreviewChars[4];
+extern s16 practiceGoalHud_entries[4][4][4][2];
+extern s16 practiceGuidedMessage_textIds[16][2][3];
+extern u8 PracticeScreenFiles[32];
+extern u8 baserunningPractice_activeRunners[16]; // [practiceLevel * 4 + runner]
+extern s16 practicePitchDelayFrames[2]; // [0] free practice, [1] batting practice level 4
 extern s16 battingPractice_resultDelayFrames[];
 extern u8 guidedPracticeThresholds[][4];
 extern s16 hitVarsForFieldingPractice[][3];
@@ -13,21 +55,22 @@ extern s16 fieldingPractice_frameThresholds[];
 extern void* practice_instructions_pitchingPtrs[4];
 extern void* practice_instructions_battingPtrs[4];
 extern void* practice_instructions_fieldingPtrs[4];
+extern void* practice_instructions_baserunningPtrs[4];
 
-void practiceRelatedInit(void);
+void practice_resetInstructionState(void);
 void practiceResetInputs(void);
 void practiceResetPauseMenuState(void);
-void practiceLogicRelatedPause(void);
+void practice_updateCompletionMenu(void);
 void practiceMenuLogic(void);
 BOOL practice_checkForPause(void);
 void practiceOpenPauseMenu(void);
-void practicePauseRelated(void);
+void practice_updatePauseMenu(void);
 void practicePauseMenuControl(void);
-void practice_pause_unloadPauseMenu(void);
+void practicePause_updateInfoPages(void);
 void practice_giveAndDemonstrateInstructions(void);
 int setUpPlayerTryingSkill(void);
 void playPracticeCPUInputs(void);
 void practiceStartGuidedMessage(int arg0, int arg1);
-BOOL loadGuidedPractice(void);
+BOOL practice_updateGuidedMessage(void);
 
 #endif // !__GAME_PRACTICE_GUIDED_PRACTICE_H_

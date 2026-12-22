@@ -2,26 +2,34 @@
 #define __MENUS_STADIUM_SELECT_STADIUM_SELECT_UI_H_
 
 #include "mssbTypes.h"
-#include "menus/challenge/challenge_window_ui.h"
+#include "main/ui/File_0x80034e20.h"
 
-void fn_2_82CF0(void);
-void fn_2_82DE8(void);
-void css_startScreenTasks(void);
-void fn_2_82EC0(void);
-void fn_2_834F0(void);
+/* The stadium select scene node: a MenuScene with its own counter. */
+typedef struct StadiumScene {
+    /* 0x00 */ u8 _00[0x14];
+    /* 0x14 */ u16 firstHandle;
+    /* 0x16 */ u16 handleCount;
+    /* 0x18 */ u16 previewTimer; // the stadium preview shows its next picture every 100 frames
+} StadiumScene;
+
+void menuBackground_updateTask(void);
+void menuBackground_initTask(void);
+void startTeamPanelTasks(void);
+void challengeDifficulty_updateScene(void);
+void challengeDifficulty_initScene(void);
 void stadiumSelect_startUiTasks(void);
-void fn_2_83744(TextScene *scene);
-void fn_2_837D8(TextScene *scene);
-void fn_2_83974(TextScene *scene);
-void stadiumRandomRelated(TextScene *scene, s32 arg);
-void fn_2_84194(TextScene *scene);
-void fn_2_84388(TextScene *scene);
-void fn_2_845A8(void);
+void stadiumSelect_updateLeaveAnim(MenuScene *scene);
+void stadiumSelect_updateReturnAnim(MenuScene *scene);
+void stadiumSelect_updateConfirmAnim(MenuScene *scene);
+void stadiumSelect_updateCursorMoveAnim(MenuScene *scene, s32 arg);
+void stadiumSelect_updateExitAnim(MenuScene *scene);
+void stadiumSelect_updateEnterAnim(MenuScene *scene);
+void stadiumSelect_updateScene(void);
 void stadiumSelect_initSceneTask(void);
 void stadiumSelect_startScene(void);
 void fn_2_8515C(void);
-void fn_2_85160(void);
-void fn_2_851A8(void);
-BOOL fn_2_85310(u16 unkR3, u16 buttons, u32 unkR5);
+void twoChoicePrompt_closeAfterDelayTask(void);
+void twoChoicePrompt_updateTask(void);
+BOOL twoChoicePrompt_handleInput(u16 held, u16 buttons, u32 repeat);
 
 #endif // !__MENUS_STADIUM_SELECT_STADIUM_SELECT_UI_H_

@@ -74,7 +74,7 @@ The scripts are written with one macro per instruction:
 s32 menuMessageScript0[16] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 941),
     MSG_TEXT(0, 942),
     MSG_CLOSE_WINDOWS,
@@ -101,32 +101,32 @@ Opcodes the scripts use. Words counts the opcode.
 | `0x08` | `MSG_SET_TEXT(text)` | 2 | put a string in window 0 without waiting |
 | `0x0B` | `MSG_TEXT(window, text)` | 3 | type a string out in a window, then wait for A |
 | `0x0E` | `MSG_OPEN_WINDOWS(w0, w1, portrait)` | 4 | open window 0 and/or 1; `portrait` is window 0's icon |
-| `0x10` | `MSG_CLOSE_WINDOWS` | 1 | close the windows and accents |
+| `0x10` | `MSG_CLOSE_WINDOWS` | 1 | close the windows and bubbles |
 | `0x12`, `0x13` | `MSG_SHOW_CHOICES`, `MSG_HIDE_CHOICES` | 1 | show or hide the choice list (menu group 14) |
 | `0x14`, `0x19` | `MSG_CHOOSE_2`, `MSG_CHOOSE_3` | 1 | pick a line with Up/Down and A; B picks the last |
 | `0x18` | `MSG_JUMP(script)` | 2 | run another script |
-| `0x1A` | `MSG_SHOW_ACCENT(window, kind)` | 3 | animate in one of a window's accents (menu groups 5-7 or 10-12) |
+| `0x1A` | `MSG_SHOW_BUBBLE(window, kind)` | 3 | open a window's speech bubble (menu groups 5-7 or 10-12): 0 round, 1 cloud, 2 spiky, 3 spiky with burst marks beside it |
 | `0x1C` | `MSG_TEXT_NO_BUTTON_0(text)` | 2 | type a string out in window 0; don't wait for A |
 | `0x1F`, `0x27` | `MSG_BRANCH_3(a, b, c)`, `MSG_BRANCH_2(a, b)` | 4, 3 | jump by the line picked |
 | `0x22` | `MSG_START_YES_NO(style)` | 2 | start the left/right two-option prompt |
 | `0x23` | `MSG_WAIT_YES_NO` | 1 | wait for it |
 | `0x24` | `MSG_BRANCH_YES_NO(yes, no)` | 3 | jump by its result; B counts as no |
 | `0x25` | `MSG_TEXT_NO_BUTTON(window, text)` | 3 | type a string out; don't wait for A |
-| `0x28` | `MSG_HIDE_ACCENT(window)` | 2 | hide window 0's or 1's accent, both with 2 |
+| `0x28` | `MSG_HIDE_BUBBLE(window)` | 2 | hide window 0's or 1's bubble, both with 2 |
 | `0x2E` | `MSG_2E` | 1 | sets `MenuScriptState._1976DE` |
-| `0x32` | `MSG_HIDE_ACCENTS` | 1 | hide both accents |
+| `0x32` | `MSG_HIDE_BUBBLES` | 1 | hide both bubbles |
 | `0x34` | `MSG_SET_CANCEL(enable, script)` | 3 | with enable 1, Start during a message jumps to `script` |
 | `0x39` | `MSG_HIDE_ARROWS` | 1 | hide both next-page arrows |
 
 The header also defines the opcodes the interpreter handles but no script uses (compose buffers, `MSG_APPEND_NUMBER`, portrait show and hide, arrows), and the internal wait opcodes. `0x0A` and `0x31` are not handled: the interpreter would stop on them.
 
-The `portrait` operand of `MSG_OPEN_WINDOWS` and `MSG_SHOW_PORTRAIT` goes to `load_Icon(..., 0x54, id)`. Window 1's portrait is always `challengeState->captain` through the same call, so ids 0-5 are `CHALLENGE_CAPTAIN` values and the scripts write them that way. Ids 6-9 are other characters, not yet identified. `MSG_NO_PORTRAIT` (10) shows none.
+The `portrait` operand of `MSG_OPEN_WINDOWS` and `MSG_SHOW_PORTRAIT` goes to `overrideUIPartTexture(..., 0x54, id)`. Window 1's portrait is always `challengeState->captain` through the same call, so ids 0-5 are `CHALLENGE_CAPTAIN` values and the scripts write them that way. Ids 6-9 are Lakitu, Bowser Jr., Hammer Bro and Toad (`MSG_PORTRAIT_*`), read from the frames of the portrait element in the challenge map layout. `MSG_NO_PORTRAIT` (10) shows none.
 
 ## Challenge scripts
 
 `src/menus/challenge/challenge_script.c`, header `include/menus/challenge/challenge_script.h`.
 
-A second interpreter, `challengeScript_step`, runs a Challenge mode event: a story scene, a match result, a map event. `challengeScriptTable` holds 55 scripts (`challengeScript0` to `challengeScript54`); `challengeScript_load` takes an index. Most opcodes start a menu task and the next opcode waits for it. Those opcodes keep the task function's address in their name (`CS_START_3EA44`, `CS_WAIT_3EA44`) until the function gets a real name. The text-related opcodes:
+A second interpreter, `challengeScript_step`, runs a Challenge mode event: a story scene, a match result, a map event. `challengeScriptTable` holds 55 scripts (`challengeScript0` to `challengeScript54`); `challengeScript_load` takes an index. Most opcodes start a menu task and the next opcode waits for it. Those opcodes keep the task function's address in their name (`CS_START_PLAYER_BEATS_HOST`, `CS_WAIT_PLAYER_BEATS_HOST`) until the function gets a real name. The text-related opcodes:
 
 | op | macro | effect |
 |---|---|---|
@@ -150,18 +150,18 @@ The same engine as the Challenge dialogue: a `ScreenText` block pointed at a ban
 | what | code | bank, text ID |
 |---|---|---|
 | the ticker, the help line that scrolls along the bottom of most menus | `menu_header.c` | `TEXT_BANK_MENUS`, a range per screen from `menuHeaderScreens` (below) |
-| the message box: quit prompts, MVP recorded, unlocks, memory card messages | `messageBox_open` opens it and `messageBox_draw` draws it (`main/frontend/character_select.c`, state `lbl_803C5F74`); callers include `match_scene.c`, `match_end.c`, `minigame_framework.c`, `mcard_message_box.c` | the caller passes bank and string: `TEXT_MENUS_QUIT_PROMPT` and the other message box IDs in `text.h`, or `mcardMessageBoxEntries[].textId` |
+| the message box: quit prompts, MVP recorded, unlocks, memory card messages | `messageBox_open` opens it and `messageBox_draw` draws it (`main/frontend/character_select.c`, state `messageBox`); callers include `match_scene.c`, `match_end.c`, `minigame_framework.c`, `mcard_message_box.c` | the caller passes bank and string: `TEXT_MENUS_QUIT_PROMPT` and the other message box IDs in `text.h`, or `mcardMessageBoxEntries[].textId` |
 | the loading screen caption | `scene_transition.c`, `transition_portrait_draw.c` | `TEXT_MENUS_LOADING_CAPTION_BASE` + loading picture |
 | star menus: character name, star rank, mission text | `star_progression_menu.c`, `team_management_screens.c`, `challenge_star_menu1.c`/`2.c` | `TEXT_MENUS_CHARACTER_NAME_BASE` + `CHAR_ID`, `starRankTextIDs`, `starMissionDisplayRules[].textID`, `TEXT_MENUS_STAR_MISSION_*` |
-| the scout flag help panel | `fn_8006CF6C` (`menu_graphics_load.c`) | `TEXT_MENUS_SCOUT_FLAG_HELP` to `+ 3`, one per record |
+| the scout flag help panel | `scoutFlagHelp_open` (`menu_graphics_load.c`) | `TEXT_MENUS_SCOUT_FLAG_HELP` to `+ 3`, one per record |
 | Records: character profiles and the book's rows | `records_screen.c`, `dictionary.c` | `TEXT_BANK_RECORDS`, `TEXT_RECORDS_CHARACTER_PROFILE_BASE` + character |
 | practice menus | `practice_scene.c` | `TEXT_BANK_PRACTICE` tables |
 
 ### Texture text
 
-Most fixed words in the menus are pictures: textures in the menu containers, drawn by UI records (`menuGraphicsStructures`, `include/main/ui/File_0x80034e20.h`). A record's frame, or a part texture set with `load_Icon`, picks which picture it shows. The decomp can name the layout element and frame, but the words exist only as pixels, so there is nothing to decode into source. Examples:
+Most fixed words in the menus are pictures: textures in the menu containers, drawn by UI records (`menuGraphicsStructures`, `include/main/ui/File_0x80034e20.h`). A record's frame, or a part texture set with `overrideUIPartTexture`, picks which picture it shows. The decomp can name the layout element and frame, but the words exist only as pixels, so there is nothing to decode into source. Examples:
 
-- **The header's title plate.** Record 5 of the menu header is layout element `0xF0`. `load_Icon(node, 5, 1, 0xEF, titleFrame)` gives it the texture at frame `titleFrame` of element `0xEF`, so each screen's title is a picture chosen by `MenuScreenInfo.titleFrame`. ProjectRio-Modding's `docs/menu_scenes.md` found the same element (240) as the Options screen's title text.
+- **The header's title plate.** Record 5 of the menu header is layout element `0xF0`. `overrideUIPartTexture(node, 5, 1, 0xEF, titleFrame)` gives it the texture at frame `titleFrame` of element `0xEF`, so each screen's title is a picture chosen by `MenuScreenInfo.titleFrame`. ProjectRio-Modding's `docs/menu_scenes.md` found the same element (240) as the Options screen's title text.
 - **Main menu buttons.** Each label is a 156x21 texture (ProjectRio-Modding `docs/menu_scenes.md`).
 - **Help and options pages.** `ASSET_TEX_HELP_TEXT_PAGES` and `ASSET_TEX_OPTIONS_SCREEN_TEXT` are texture files, loaded by the character, captain and stadium select units.
 - **Minigame help pages.** HUD record 4's frame comes from `minigameHelpPageIDs` (`minigame_hud.c`).
@@ -171,9 +171,9 @@ There is no third system. The ticker is font text whose records are animated.
 
 ### The menu header and its ticker
 
-`menu_header.c` builds the header scene (`initMenuHeaderScene`, then `fn_80053810` once a frame). A screen picks its header by writing a `MenuHeaderScreen` (`include/main/frontend/menu_header.h`) to `menuNumber` byte 0 and that entry's `label` to byte 8. `menuHeaderScreens` holds 93 `MenuScreenInfo` entries, one per id: the category (0 exhibition, 1 Challenge, 2 Toy Field, 3 minigames, 4 practice, 5 Records, 6 dictionary, 7 options), the title frame, the label and the ticker range `firstString` to `endString - 1` in `TEXT_BANK_MENUS` (`NO_TICKER` for none).
+`menu_header.c` builds the header scene (`initMenuHeaderScene`, then `menuHeader_update` once a frame). A screen picks its header by writing a `MenuHeaderScreen` (`include/main/frontend/menu_header.h`) to `menuNumber` byte 0 and that entry's `label` to byte 8. `menuHeaderScreens` holds 93 `MenuScreenInfo` entries, one per id: the category (0 exhibition, 1 Challenge, 2 Toy Field, 3 minigames, 4 practice, 5 Records, 6 dictionary, 7 options), the title frame, the label and the ticker range `firstString` to `endString - 1` in `TEXT_BANK_MENUS` (`NO_TICKER` for none).
 
-When `fn_80053810` sees the screen change, it points up to `TICKER_MAX` (10) text blocks at the screen's strings, one per text record `22 + i`. `fn_800531D0` then runs the ticker: state 0 waits for the box's open animation (record 21), state 1 waits for its frame `0x73`, and state 2 scrolls. Each string's text record hangs under scroll record `10 + i`, so playing that record forward slides the string across. When string i's scroll frame passes its width (`calculateTextBlockWidth`), string i + 1 starts, and after the last string the first starts again. A string that has left is stopped at frame `0x500`. The strings carry their own colour code and `TEXT_CODE_ICON` button icons.
+When `menuHeader_update` sees the screen change, it points up to `TICKER_MAX` (10) text blocks at the screen's strings, one per text record `22 + i`. `menuHeader_updateTicker` then runs the ticker: state 0 waits for the box's open animation (record 21), state 1 waits for its frame `0x73`, and state 2 scrolls. Each string's text record hangs under scroll record `10 + i`, so playing that record forward slides the string across. When string i's scroll frame passes its width (`calculateTextBlockWidth`), string i + 1 starts, and after the last string the first starts again. A string that has left is stopped at frame `0x500`. The strings carry their own colour code and `TEXT_CODE_ICON` button icons.
 
 Some ranges, from the table:
 
@@ -208,7 +208,6 @@ The table itself is still assembly (`auto_08_800FEF70_data`): it sits between `m
 
 ## Open questions
 
-- **Accents.** `MSG_SHOW_ACCENT` animates one of three pieces of a window (kinds 0, 1 and 2; 3 acts as 2). What they look like is not known from the code.
-- **Portrait ids 6-9** and the yes/no prompt styles (`lbl_2_data_38CC`).
+- **Yes/no prompt styles** (`yesNoStyle`, the index of `yesNoPromptKinds`).
 - **Text ID names.** `text.h` names the menu text IDs whose meaning the code shows (`TEXT_MENUS_*`, `TEXT_RECORDS_*`); `starRankTextIDs`, `practiceMenu_subMenuTextIds` and `practiceGuidedMessage_textIds` are text ID tables already named. A full per-bank enum would need each ID's meaning from code, not from the file's contents.
 - **Header labels and Records sub-screens.** `MenuScreenInfo.label` (records 7 and 8's frame) is not understood, and header ids `0x54`-`0x5A` (Records sub-screens) wait for their setters' names.

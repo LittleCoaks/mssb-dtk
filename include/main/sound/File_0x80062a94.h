@@ -26,7 +26,7 @@ typedef struct MenuMusicState {
 
 extern MenuMusicState menuMusic;
 extern u8 menuMusicStartVolume;   // 0x803CB888 (.sdata)
-extern u8 lbl_803CB889;           // start volume of the second voice
+extern u8 menuVoice2Volume;           // start volume of the second voice
 
 /* ---- audio file / stream tables ------------------------------------------
  * audioFileTable (0x800EF508): 16 bytes per audio file index, handed to
@@ -38,7 +38,7 @@ extern u8 lbl_803CB889;           // start volume of the second voice
  * {char* path; u32 size; u32; u32 size}, resolved through the disc FST at
  * runtime by playStream (0x8006877C), which works in jukeboxWork
  * (0x8034E478, 0x50 bytes per stream id). jukeboxCmd(4) cancels the DVD
- * stream; jukeboxStop halts AI streaming. */
+ * stream; jukeboxInit halts AI streaming. */
 typedef struct StreamDescriptor {
     /* 0x00 */ const char* path;
     /* 0x04 */ u32 size;
@@ -51,6 +51,6 @@ extern StreamDescriptor streamDescriptors[15];   // 0x800E87B4, 0xF0 bytes
 void startMenuMusic(void);
 void playStream(u8 streamId);
 void jukeboxCmd(u32 cmd);
-void jukeboxStop(void);
+void jukeboxInit(void);
 
 #endif // !__SOUND_FILE_0X80062A94_H_

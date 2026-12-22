@@ -6,11 +6,11 @@
 void _prolog(void);
 void _epilog(void);
 void debugStadiumPicker(void);
-void maybeProcessTeamData(void);
+void debugLoadRosters(void);
 
 void sceneFx_queueClearPaused(void);
 void rebalanceUIPassSizes(void* arg0, void* arg1);
-void fn_800B0D28(void* arg0);
+void setSpriteLayerSizes(void* arg0);
 void resetEffectState(void);
 
 #endif // !__GAME_MATCH_SETUP_GAME_REL_ENTRY_H_

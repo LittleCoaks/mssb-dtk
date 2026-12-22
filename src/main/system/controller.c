@@ -4,6 +4,7 @@
 #include "mssbTypes.h"
 #include "Dolphin/pad.h"
 #include "static/UnknownHomes_Static.h"
+#include "main/system/controller_init.h"
 
 /* Pad settings shared by readControllers and the rumble/stick setters. */
 typedef struct {

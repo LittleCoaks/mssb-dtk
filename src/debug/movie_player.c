@@ -8,15 +8,28 @@
 #include "game/UnknownHomes_Game.h"
 #include "stl/mem.h"
 #include "main/file/assets.h"
+#include "main/movie/movie.h"
+#include "main/system/system_state.h"
 
-typedef struct RepLoadState {
+/* MoviePlayerScene.step in moviePlayer_play */
+enum MOVIE_STEP {
+    MOVIE_STEP_ALLOC,
+    MOVIE_STEP_OPEN,
+    MOVIE_STEP_START,
+    MOVIE_STEP_PLAY,
+    MOVIE_STEP_STOP, // B was pressed; wait for the movie to end
+};
+
+#define MOVIE_BUFFER_SIZE 0x400000
+
+typedef struct MoviePlayer {
     /* 0x00 */ u32 bufSize;
     /* 0x04 */ void *buf;
     /* 0x08 */ void *scratch;
-    /* 0x0C */ void *ctx;
-} RepLoadState;
+    /* 0x0C */ MovieDecoder *decoder;
+} MoviePlayer;
 
-typedef struct RepScene {
+typedef struct MoviePlayerScene {
     /* 0x00 */ void (*func)(void);
     /* 0x04 */ struct DrawingSceneStruct *prev;
     /* 0x08 */ struct DrawingSceneStruct *next;
@@ -24,50 +37,38 @@ typedef struct RepScene {
     /* 0x10 */ s16 state;
     /* 0x12 */ u16 priority;
     /* 0x14 */ u8 step;
-    /* 0x15 */ u8 index;
-} RepScene;
+    /* 0x15 */ u8 index; // entry of movie1FileDescriptorDebug
+} MoviePlayerScene;
 
 u32 movie1FileDescriptorDebug[][4] = {
     {ASSET_MOVIE_MOVIE1},
 };
 // Zero-filled and never referenced by code; part of this file's .data.
 u32 lbl_1_data_112E8[6] = {0};
-extern MemoryStack lbl_80366158;
 
-extern s32 fn_800AD070(void);
-extern void fn_800ADC40(void *buf, u32 size);
-extern s32 fn_800AD6BC(void *ctx);
-extern void fn_800ADB04(void *desc, void *ctx, s32 a, s32 b);
-extern s32 fn_800ADAFC(void);
-extern void fn_800AD500(void *ctx, void *mem);
-extern void fn_800AD95C(void *ctx, s32 a);
-extern void fn_800AD830(void *ctx);
-extern s32 fn_800AD780(void *ctx);
-extern void fn_800AD9F4(void *ctx);
-extern void fn_800ADBFC(void);
-
-RepLoadState gMoviePlayer;
+MoviePlayer gMoviePlayer;
 
 
 // .text:0x0002852C size:0x60
 void moviePlayer_init(void) {
-    RepScene *scene = (RepScene *)currentDrawingItem;
+    MoviePlayerScene *scene = (MoviePlayerScene *)currentDrawingItem;
 
-    setMemoryStackLo(lbl_80366158.hi);
-    scene->step = 0;
+    setMemoryStackLo((void *)g_System.heapLoAfterRel);
+    scene->step = MOVIE_STEP_ALLOC;
     scene->index = 0;
     currentDrawingItem->func = moviePlayer_select;
 }
 
 // .text:0x000284A8 size:0x84
 void moviePlayer_select(void) {
-    E(u16, INPUT_BUTTON) input = *(u16 *)((u8 *)&g_PadInput + 4);
-    RepScene *scene = (RepScene *)currentDrawingItem;
+    E(u16, INPUT_BUTTON) input = g_PadInput[0].rep;
+    MoviePlayerScene *scene = (MoviePlayerScene *)currentDrawingItem;
 
     if (input & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
+        // BUG: movie1FileDescriptorDebug has one entry, index 1 is past the end
         scene->index ^= 1;
     } else if (input & INPUT_BUTTON_A) {
-        scene->step = 0;
+        scene->step = MOVIE_STEP_ALLOC;
         currentDrawingItem->func = moviePlayer_play;
     } else if (input & INPUT_BUTTON_B) {
         scene->parent->state = 1;
@@ -77,45 +78,45 @@ void moviePlayer_select(void) {
 
 // .text:0x000282F4 size:0x1B4
 void moviePlayer_play(void) {
-    RepLoadState *st = &gMoviePlayer;
-    RepScene *scene = (RepScene *)currentDrawingItem;
+    MoviePlayer *st = &gMoviePlayer;
+    MoviePlayerScene *scene = (MoviePlayerScene *)currentDrawingItem;
     s32 size;
 
     switch (scene->step) {
-    case 0:
-        st->ctx = _OSAllocFromHeap(0x20, 0x1C0);
-        memset(st->ctx, 0, 0x1C0);
-        st->bufSize = 0x400000;
-        st->buf = _OSAllocFromHeap(0x20, 0x400000);
-        fn_800ADC40(st->buf, st->bufSize);
+    case MOVIE_STEP_ALLOC:
+        st->decoder = _OSAllocFromHeap(0x20, sizeof(MovieDecoder));
+        memset(st->decoder, 0, sizeof(MovieDecoder));
+        st->bufSize = MOVIE_BUFFER_SIZE;
+        st->buf = _OSAllocFromHeap(0x20, MOVIE_BUFFER_SIZE);
+        movie_init(st->buf, st->bufSize);
         scene->step++;
         break;
-    case 1:
-        fn_800ADB04(movie1FileDescriptorDebug[scene->index], st->ctx, 1, 0);
+    case MOVIE_STEP_OPEN:
+        movie_open((AssetLoadInstructions *)movie1FileDescriptorDebug[scene->index], st->decoder, 1, 0);
         scene->step++;
-    case 2:
-        if (fn_800ADAFC() != 0) {
-            size = fn_800AD6BC(st->ctx);
+    case MOVIE_STEP_START:
+        if (movie_isOpen() != 0) {
+            size = movie_getWorkSize(st->decoder);
             st->scratch = _OSAllocFromHeap(0x20, size);
-            fn_800AD500(st->ctx, st->scratch);
-            fn_800AD95C(st->ctx, 1);
+            movie_setWorkBuffer(st->decoder, st->scratch);
+            movie_play(st->decoder, MOVIE_MODE_AUDIO);
             scene->step++;
         }
         break;
-    case 3:
+    case MOVIE_STEP_PLAY:
         if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-            fn_800AD830(st->ctx);
+            movie_stop(st->decoder);
             scene->step++;
         }
-    case 4:
-        if (fn_800AD780(st->ctx) != 0) {
-            fn_800AD9F4(st->ctx);
-            fn_800ADBFC();
-            setMemoryStackLo(lbl_80366158.hi);
-            scene->step = 0;
+    case MOVIE_STEP_STOP:
+        if (movie_isStopped(st->decoder) != 0) {
+            movie_close(st->decoder);
+            movie_quit();
+            setMemoryStackLo((void *)g_System.heapLoAfterRel);
+            scene->step = MOVIE_STEP_ALLOC;
             currentDrawingItem->func = moviePlayer_select;
         } else {
-            fn_800AD070();
+            movie_update();
         }
         break;
     }

@@ -25,7 +25,7 @@ How names flow from the Ghidra project into this repo. Implemented by
 fn_80003458            main-DOL function, bare address
 lbl_800E6600           main-DOL data, bare address
 fn_3_1CE90             REL function: module + offset
-lbl_3_data_1594        REL data: module + section + offset
+minigameResultsViews        REL data: module + section + offset
 jumptable_3_data_1864
 fn_8001C67C_animation  hybrid: a hint appended to a placeholder, still a placeholder
 ```
@@ -44,7 +44,7 @@ they are translated **by meaning** instead:
 | `/` | `_or_` | `teamWhoWon(A/H)` → `teamWhoWon_A_or_H` |
 | `&`, `+`, `,` | `_and_` | `turns&diamondMap` → `turns_and_diamondMap` |
 | `'`, `"` | removed | `Fielder'sAutoMovement` → `FieldersAutoMovement` |
-| `(` `)` `-` `.` `*` `#` | `_` | `chompState1-awake` → `chompState1_awake` |
+| `(` `)` `-` `.` `*` `#` | `_` | `chompState1-awake` → `chomp_updateAwake` |
 
 Two rules keep this from doing damage:
 

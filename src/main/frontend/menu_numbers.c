@@ -4,21 +4,11 @@
 #include "static/UnknownHomes_Static.h"
 #include "main/frontend/menu_header.h"
 
-typedef struct MenuLabel {
-    /* 0x0 */ u8 _0[8];
-    /* 0x8 */ u16 label;
-    /* 0xA */ u8 _A[6];
-} MenuLabel;
-
-extern u8 menuNumber[0x28];
-extern MenuLabel menuHeaderScreens[];
-
-void initMenuHeaderScene(void);
 
 #define SET_MENU(id)                   \
-    menuNumber[0] = (id);              \
-    menuNumber[9] = menuNumber[8];     \
-    menuNumber[8] = menuHeaderScreens[(id)].label
+    menuNumber.screen = (id);              \
+    menuNumber.prevLabel = menuNumber.label;     \
+    menuNumber.label = menuHeaderScreens[(id)].label
 
 void updateMenuNumbers(void) {
     if (g_d_GameSettings._06 == 2) {
@@ -33,5 +23,5 @@ void updateMenuNumbers(void) {
     } else {
         SET_MENU(MENU_HEADER_GAME_SETTINGS);
     }
-    insertSceneTask(newMenuRelated, 0x3000);
+    insertSceneTask(gameSetup_init, 0x3000);
 }

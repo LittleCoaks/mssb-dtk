@@ -10,12 +10,12 @@ struct AssetLoadInstructions;
 
 typedef void (*DriveStatusHandler)(void);
 
-/* Disk-loader state, one 0x728-byte common object (lbl_803C6CF8). movie.c
+/* Disk-loader state, one 0x728-byte common object (g_DiskLoader). movie.c
  * reads the fields at 0x708 and 0x710 directly; dtk used to label them as
  * separate objects. Only the fields in use are named. */
 typedef struct {
     /* 0x000 */ OSThread readThread;
-    /* 0x318 */ OSThread thread2;
+    /* 0x318 */ OSThread chunkThread;
     /* 0x630 */ OSSemaphore aramSem;
     /* 0x63C */ ARQRequest aramReq[4];
     /* 0x6BC */ u8* aramBufEnd;
@@ -40,22 +40,22 @@ typedef struct {
     /* 0x704 */ u8* writePtr;
     /* 0x708 */ u8* readPtr;
     /* 0x70C */ s32 streamSize;
-    /* 0x710 */ s32 streamDone;
+    /* 0x710 */ s32 streamBytesReady; // bytes read from the disc and not yet consumed
     /* 0x714 */ union {
-        volatile u16 cancelRequested;
-        volatile u8 flags[2];
-        volatile s8 bytes[2]; // [1] is 1 once a cancel callback has run
-    } cancel;
+        volatile u16 word;
+        volatile u8 flags[2]; // [0] the read state, [1] 1 when no load is running
+        volatile s8 bytes[2];
+    } loadStatus;
     /* 0x716 */ u8 _716;
     /* 0x717 */ u8 loadType;
     /* 0x718 */ s32 entryNum; // DVD entry number used by DVDFastOpen
     /* 0x71C */ struct AssetLoadInstructions* instr;
     /* 0x720 */ s16 compressionConstants;
     /* 0x722 */ u8 driveStatus;
-    /* 0x723 */ u8 streamEnd;
+    /* 0x723 */ u8 streamFull;   // the ring is full: reading waits for consumeDiskStream
 } LoadState;
 
-extern LoadState lbl_803C6CF8;
+extern LoadState g_DiskLoader;
 
 void handleDVDCancelAndARQRemoval(void);
 

@@ -18,18 +18,10 @@
 #include "stl/math.h"
 #include "stl/string.h"
 #include "HugeAnimStruct.h"
+#include "main/effects/dust.h"
+#include "main/model/character_model.h"
 
 
-typedef struct _FielderAnimObject {
-    /*0x000*/ u8 _000[0x276];
-    /*0x276*/ u8 _276;
-} FielderAnimObject;
-
-#define FIELDER_ANIM_OBJECTS ((FielderAnimObject**)&hugeAnimStruct.objects[0])
-
-extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundFxRelated[0xB4];
-extern u8 lbl_3_data_84B8[0x3C];
 
 typedef struct _DustParticle {
     /*0x00*/ struct _DustParticle* next;
@@ -82,8 +74,7 @@ typedef struct _DustParams {
 DustParams fielderDustParams = {
     41, 120, 240, 40, 10, 80000, 10000, 15000, 10000, 300, 10, 60, 200, 55, 26, 0,
 };
-extern void* lbl_803CBD0C;
-extern DustParticle* fn_80031F34(DustParticle* particles, int count);
+extern DustParticle* sortParticleList(DustParticle* particles, int count);
 
 // .text:0x0016D5E4 size:0x22C mapped:0x807AC678
 void processBallFielderCollision(u8 source) {
@@ -106,10 +97,10 @@ void processBallFielderCollision(u8 source) {
         pos.y = threshold;
     } else {
         speed = PSVECMag((Vec*)&g_Ball.physicsSubstruct.velocity);
-        if (g_Ball.AtBat_Contact_BallPos.y <= threshold &&
-            ((g_Ball.maybeCollisionRelated & 0x7F) != BALL_COLLISION_TYPE_ROUGH_TERRAIN ||
+        if (g_Ball.ballPosition.y <= threshold &&
+            ((g_Ball.prevCollisionCode & 0x7F) != BALL_COLLISION_TYPE_ROUGH_TERRAIN ||
              g_Ball.pastCoordinates[0].y > threshold) && speed >= 0.05) {
-            memcpy(&pos, &g_Ball.AtBat_Contact_BallPos, sizeof(Vec));
+            memcpy(&pos, &g_Ball.ballPosition, sizeof(Vec));
         } else {
             return;
         }
@@ -124,7 +115,7 @@ u8 checkFielderCollisionPotential(f32 height, u8 fielderIndex) {
     Vec offset = { 0.0f, 0.0f, 0.0f };
     f32 lowY;
 
-    if (FIELDER_ANIM_OBJECTS[fielderIndex]->_276 & 6) {
+    if (((CharacterModel**)hugeAnimStruct.objects)[fielderIndex]->footFlags & 6) {
         return TRUE;
     }
     getAnimationCollisionOffset(fielderIndex, 0x23, &offset);
@@ -162,7 +153,7 @@ void fielderDust_spawn(Vec* pos, u8 source) {
     }
     existing = findParticleGroup(0, 0x1A);
     if (existing != NULL) {
-        added = (DustEmitter*)fn_800337CC(scratch, count, 1);
+        added = (DustEmitter*)allocParticleNodes(scratch, count, 1);
         if (added == NULL) {
             return;
         }
@@ -195,15 +186,15 @@ void fielderDust_spawn(Vec* pos, u8 source) {
     }
     stadiumID = g_d_GameSettings.StadiumID;
     if (stadiumID == STADIUM_ID_PEACH_GARDEN) {
-        voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + sfx,
+        voice = sndFXStartEx(stadiumHazardSoundIDBases[stadiumID] + sfx,
                              g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                                 ? lbl_3_data_84B8[sfx * 2]
-                                 : stadiumHazardSoundFxRelated[stadiumID * 0x1E + sfx * 2],
+                                 ? toyFieldHazardSoundMix[sfx * 2]
+                                 : stadiumHazardSoundMix[stadiumID * 0x1E + sfx * 2],
                              0x3F, 0);
         sndFXCtrl(voice, 0x5B,
                   g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                      ? lbl_3_data_84B8[sfx * 2 + 1]
-                      : stadiumHazardSoundFxRelated[stadiumID * 0x1E + sfx * 2 + 1]);
+                      ? toyFieldHazardSoundMix[sfx * 2 + 1]
+                      : stadiumHazardSoundMix[stadiumID * 0x1E + sfx * 2 + 1]);
     }
 }
 
@@ -215,7 +206,7 @@ void fielderDust_initParticles(Vec* pos, DustEmitter* emitter, int count) {
     f32 speed;
     int shade;
 
-    emitter->texture = lbl_803CBD0C;
+    emitter->texture = effectTexture;
     for (; p != NULL; p = p->next) {
         p->rotDir = 0;
         p->vel.y = fielderDustParams.speedY / 100000.0f + (rand() % 100 - 50) / 1000.0;
@@ -252,7 +243,7 @@ BOOL fielderDust_draw(DustEmitter* emitter) {
 
     alive = 0;
 
-    p = emitter->particles = fn_80031F34(emitter->particles, emitter->count);
+    p = emitter->particles = sortParticleList(emitter->particles, emitter->count);
     link = &emitter->particles;
     deadTail = NULL;
     deadHead = NULL;
@@ -261,7 +252,7 @@ BOOL fielderDust_draw(DustEmitter* emitter) {
     do {
         if (p->lifetime != 0) {
             setParticleXform(p->scaleX, p->scaleY, p->rot);
-            fn_80033CC8(p, (int)emitter->texture);
+            drawParticleQuad(p, (int)emitter->texture);
             if (p->lifetime < fielderDustParams.fadeFrames) {
                 alpha = (int)p->alpha - 255.0f / fielderDustParams.fadeFrames;
                 if (alpha < 0) {

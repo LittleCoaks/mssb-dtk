@@ -1,7 +1,6 @@
 #include "main/frontend/process_code.h"
 #include "main/frontend/game_set_up_step.h"
 
-extern GameSetUpStep gameSetUpStep;
 
 s32 noActiveProcessInd(void) {
     BOOL ret = FALSE;

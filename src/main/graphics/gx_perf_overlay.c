@@ -19,7 +19,7 @@ typedef struct GXMetricStats {
     /* 0x84 */ u32 _84;
 } GXMetricStats; // size 0x88
 
-GXPerf0 lbl_800FB4C8[GX_PERF0_COUNT] = {
+GXPerf0 gxPerf0Counters[GX_PERF0_COUNT] = {
     GX_PERF0_CLIP_VTX,
     GX_PERF0_CLIP_CLKS,
     GX_PERF0_XF_WAIT_IN,
@@ -57,7 +57,7 @@ GXPerf0 lbl_800FB4C8[GX_PERF0_COUNT] = {
     GX_PERF0_NONE,
 };
 
-GXPerf1 lbl_800FB554[GX_PERF1_COUNT] = {
+GXPerf1 gxPerf1Counters[GX_PERF1_COUNT] = {
     GX_PERF1_TEXELS,
     GX_PERF1_TX_IDLE,
     GX_PERF1_TX_REGS,
@@ -84,16 +84,16 @@ GXPerf1 lbl_800FB554[GX_PERF1_COUNT] = {
 };
 
 GXMetricStats g_GXMetricStats;
-s32 lbl_803CB838 = 1;
-__declspec(section ".sdata") s32 lbl_803CB83C[3] = { 0, 0, 0 };
-volatile u32 lbl_803CBCE8;
+s32 gxPerfResetTimer = 1;
+__declspec(section ".sdata") s32 gxPerfSelected[3] = { 0, 0, 0 };
+volatile u32 gxPerfOverlayEnabled;
 
 void setGXPerfOverlayEnabled(s32 enable) {
-    lbl_803CBCE8 = enable;
+    gxPerfOverlayEnabled = enable;
 }
 
-void fn_80048C1C(void) {
-    if (lbl_803CBCE8 == 0) {
+void drawGXPerfOverlay(void) {
+    if (gxPerfOverlayEnabled == 0) {
         return;
     }
 }
@@ -101,7 +101,7 @@ void fn_80048C1C(void) {
 void readGXPerfMetrics(void) {
     int i;
 
-    if (lbl_803CBCE8 != 0) {
+    if (gxPerfOverlayEnabled != 0) {
         GXSetDrawSync(0xABCD);
         while (GXReadDrawSync() != 0xABCD) {
         }
@@ -109,10 +109,10 @@ void readGXPerfMetrics(void) {
         GXReadVCacheMetric(&g_GXMetricStats.cur[2], &g_GXMetricStats.cur[3], &g_GXMetricStats.cur[4]);
         GXReadPixMetric(&g_GXMetricStats.cur[5], &g_GXMetricStats.cur[6], &g_GXMetricStats.cur[7],
                         &g_GXMetricStats.cur[8], &g_GXMetricStats.cur[9], &g_GXMetricStats.cur[10]);
-        if (--lbl_803CB838 == 0) {
+        if (--gxPerfResetTimer == 0) {
             memset(g_GXMetricStats.max, 0, sizeof(g_GXMetricStats.max));
             memset(g_GXMetricStats.min, 0xFF, sizeof(g_GXMetricStats.min));
-            lbl_803CB838 = METRIC_RESET_FRAMES;
+            gxPerfResetTimer = METRIC_RESET_FRAMES;
         }
         i = METRIC_COUNT;
         while (i-- != 0) {
@@ -127,13 +127,13 @@ void readGXPerfMetrics(void) {
 }
 
 void selectGXPerfCounters(void) {
-    if (lbl_803CBCE8 != 0) {
-        GXSetGPMetric(lbl_800FB4C8[lbl_803CB83C[0]], lbl_800FB554[lbl_803CB83C[1]]);
+    if (gxPerfOverlayEnabled != 0) {
+        GXSetGPMetric(gxPerf0Counters[gxPerfSelected[0]], gxPerf1Counters[gxPerfSelected[1]]);
         GXClearGPMetric();
-        if (lbl_800FB4C8[lbl_803CB83C[0]] == GX_PERF0_CLOCKS) {
+        if (gxPerf0Counters[gxPerfSelected[0]] == GX_PERF0_CLOCKS) {
             GXReadGP0Metric();
         }
-        if (lbl_800FB554[lbl_803CB83C[1]] == GX_PERF1_CLOCKS) {
+        if (gxPerf1Counters[gxPerfSelected[1]] == GX_PERF1_CLOCKS) {
             GXReadGP1Metric();
         }
         GXSetVCacheMetric(GX_VC_ALL);
@@ -142,7 +142,7 @@ void selectGXPerfCounters(void) {
     }
 }
 
-s32 fn_80048E00(s32 which, s32 value) {
+s32 setGXPerfCounter(s32 which, s32 value) {
     s32 count = (which != 0) ? GX_PERF1_COUNT : GX_PERF0_COUNT;
 
     if (value >= count) {
@@ -150,15 +150,15 @@ s32 fn_80048E00(s32 which, s32 value) {
     } else if (value < 0) {
         value = count - 1;
     }
-    if (value != lbl_803CB83C[which]) {
-        lbl_803CB83C[which] = value;
+    if (value != gxPerfSelected[which]) {
+        gxPerfSelected[which] = value;
         memset(g_GXMetricStats.max, 0, sizeof(g_GXMetricStats.max));
         memset(g_GXMetricStats.min, 0xFF, sizeof(g_GXMetricStats.min));
-        lbl_803CB838 = METRIC_RESET_FRAMES;
+        gxPerfResetTimer = METRIC_RESET_FRAMES;
     }
     return value;
 }
 
 s32 getGXPerfCounter(s32 which) {
-    return lbl_803CB83C[which];
+    return gxPerfSelected[which];
 }

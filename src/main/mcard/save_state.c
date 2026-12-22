@@ -4,5 +4,5 @@
 ChallengeState g_Challenge;
 u8 challengeRecruitMask[NUM_CHOOSABLE_CHARACTERS];
 u8 superstarUnlocked[0xF8];
-u8 lbl_803616CC[0x454];
+u8 g_MinigameRecords[0x454];
 SaveMirror lbl_80354768;

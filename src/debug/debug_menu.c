@@ -30,31 +30,43 @@ inline const f32 *getRepLeadData_rep0010(void) {
 #include "C3/geoPalette/geoPalette.h"
 #include "C3/skinning.h"
 #include "main/graphics/texture_header.h"
+#include "main/ui/File_0x80034e20.h"
 #include "game/match_setup/match_loading.h"
 #include "debug/debug_menu.h"
 #include "main/file/assets.h"
+#include "main/system/system_state.h"
+#include "main/graphics/graphic.h"
+#include "debug/stadium_viewer/stadium_viewer.h"
+#include "debug/viewer_2d.h"
+#include "debug/character_viewer.h"
+#include "debug/particle_editor.h"
+#include "debug/test_scenes.h"
+#include "debug/sound_test.h"
+#include "debug/movie_player.h"
+#include "debug/bat_sim.h"
+#include "debug/skin_test.h"
 
-typedef struct RepQuad {
+typedef struct TextureQuadDraw {
     /* 0x00 */ u32 tag;
-    /* 0x04 */ void (*func)(struct RepQuad *);
-    /* 0x08 */ u8 *texBase;
+    /* 0x04 */ void (*func)(struct TextureQuadDraw *);
+    /* 0x08 */ TextureHeader *header;
     /* 0x0C */ u32 texIndex;
     /* 0x10 */ u32 mode;
     /* 0x14 */ GXColor color;
-} RepQuad;
+} TextureQuadDraw;
 
-typedef struct RepScene {
+typedef struct DebugMenuScene {
     /* 0x00 */ void (*func)(void);
     /* 0x04 */ struct DrawingSceneStruct *prev;
     /* 0x08 */ struct DrawingSceneStruct *next;
     /* 0x0C */ struct DrawingSceneStruct *parent;
     /* 0x10 */ s16 state;
     /* 0x12 */ u16 priority;
-    /* 0x14 */ u16 unk14;
+    /* 0x14 */ u16 _14; // only cleared
     /* 0x16 */ s16 selection;
-} RepScene;
+} DebugMenuScene;
 
-typedef struct RepFileScene {
+typedef struct TextureQuadScene {
     /* 0x00 */ void (*func)(void);
     /* 0x04 */ struct DrawingSceneStruct *prev;
     /* 0x08 */ struct DrawingSceneStruct *next;
@@ -63,12 +75,12 @@ typedef struct RepFileScene {
     /* 0x12 */ u16 priority;
     /* 0x14 */ u32 *file;
     /* 0x18 */ union {
-        u8 index;
+        u8 index; // entry of CharacterFiles, in debugMenu_preloadCharacterFiles
         u8 *tex;
     } u;
-} RepFileScene;
+} TextureQuadScene;
 
-typedef struct RepPackedFile {
+typedef struct PackedModelFile {
     union {
         u32 ptrs[5];
         struct {
@@ -79,31 +91,50 @@ typedef struct RepPackedFile {
             /* 0x10 */ u32 extra;
         };
     };
-} RepPackedFile;
+} PackedModelFile;
 
-#define REP_MENU_COUNT 10
-#define INPUT1_FIELD(type, off) (*(type *)((u8 *)&g_PadInput + (off)))
+/* DebugMenuScene.selection */
+enum DEBUG_MENU_ITEM {
+    DEBUG_MENU_STADIUM_VIEWER,
+    DEBUG_MENU_2D_VIEWER,
+    DEBUG_MENU_CHARACTER_VIEWER,
+    DEBUG_MENU_PARTICLE_EDITOR,
+    DEBUG_MENU_SKIN_TEST,
+    DEBUG_MENU_SPRITE_VIEWER,
+    DEBUG_MENU_SOUND_TEST,
+    DEBUG_MENU_TEST_SCENES,
+    DEBUG_MENU_MOVIE_PLAYER,
+    DEBUG_MENU_BAT_SIM,
+    DEBUG_MENU_COUNT,
+};
 
-extern MemoryStack lbl_80366158;
+/* gTextureQuadMode */
+enum TEXTURE_QUAD_MODE {
+    TEXTURE_QUAD_COLOR, // the colour alone
+    TEXTURE_QUAD_ALPHA, // the colour with the texture's alpha
+    TEXTURE_QUAD_MODULATE, // texture times colour
+};
+
+/* States of debugMenu_preloadCharacterFiles */
+enum PRELOAD_STATE {
+    PRELOAD_START,
+    PRELOAD_WAIT_START,
+    PRELOAD_WAIT_BUTTON, // A starts reading the files one after another
+    PRELOAD_READ, // B ends it
+    PRELOAD_WAIT_END,
+    PRELOAD_CLOSE,
+    PRELOAD_DONE,
+};
+
+/* CharacterFiles has 19 files per character: two models, then motion banks. */
+
 extern MatchFileDescriptor CharacterFiles[];
 
-extern void haveActLayoutPointToGeoHeader(void *layout, void *geo);
 extern u8 drawBufferIndex;
 extern void registerBaseSceneTasks(void);
-extern void addDrawCallback(s32 arg0, void *arg1);
-extern BOOL fn_800A8518(u32 mode);
+extern BOOL jukeboxTryCmd(u32 mode);
 extern u32 jukeboxGetState(void);
-extern void fn_800A8B78(void *stream);
-extern void stadiumView_init(void);
-extern void viewer2D_menu(void);
-extern void charView_init(void);
-extern void particleEdit_init(void);
-extern void skinTest_init(void);
-extern void spriteView_init(void);
-extern void sndTestStart(void);
-extern void testMenu_init(void);
-extern void moviePlayer_init(void);
-extern void batSim_init(void);
+extern void jukeboxRemoveTrack(void *stream);
 
 MatchFileDescriptor StadiumPropFiles_debug[NUM_STADIUMS] = {
     {ASSET_STADIUM_PROPS_MARIO_STADIUM},
@@ -115,12 +146,12 @@ MatchFileDescriptor StadiumPropFiles_debug[NUM_STADIUMS] = {
     {ASSET_STADIUM_PROPS_TOY_FIELD},
 };
 
-static RepQuad gTextureQuadDraw[2] = {
+static TextureQuadDraw gTextureQuadDraw[2] = {
     {0, debugDrawTextureQuad, NULL, 0, 0, {0}},
     {0, debugDrawTextureQuad, NULL, 0, 0, {0}},
 };
-static u32 lbl_1_data_A0 = 2;
-static GXColor lbl_1_data_A4 = {0xFF, 0xFF, 0xFF, 0xFF};
+static u32 gTextureQuadMode = TEXTURE_QUAD_MODULATE;
+static GXColor gTextureQuadColor = {0xFF, 0xFF, 0xFF, 0xFF};
 
 GXColor gDebugMenuClearColor = {0x11, 0x77, 0x55, 0x00};
 
@@ -142,11 +173,11 @@ MatchFileDescriptor CharacterPreloadFiles_debug[15] = {
     {0x00000000, 0x00040000, 0x0A8C0000, 0x00040000},
 };
 
-/* MWCC lays .bss out in reverse declaration order: lbl_1_bss_0 must be declared last. */
+/* MWCC lays .bss out in reverse declaration order: gTextureQuadIndex must be declared last. */
 static u8 gCharacterPreloadNode[0x5C];
-static u32 lbl_1_bss_0;
+static u32 gTextureQuadIndex;
 
-static inline void loadPackedFile(RepPackedFile *file) {
+static inline void loadPackedFile(PackedModelFile *file) {
     s32 i;
 
     for (i = 0; i < 5; i++) {
@@ -159,7 +190,7 @@ static inline void loadPackedFile(RepPackedFile *file) {
     convertGeometryAndSknHeader((void *)file->geo, (void *)file->skn);
     haveActLayoutPointToGeoHeader((void *)file->layout, (void *)file->geo);
     if (file->extra != 0) {
-        adjustInternalPointers((void *)file->extra);
+        relocateMorphFile((void *)file->extra);
     }
 }
 
@@ -172,63 +203,63 @@ void debugMenu_waitForTool(void) {
 
 // .text:0x000016A0 size:0x2A8
 void debugMenu_update(void) {
-    RepScene *scene = (RepScene *)currentDrawingItem;
-    u16 input = INPUT1_FIELD(u16, 4);
+    DebugMenuScene *scene = (DebugMenuScene *)currentDrawingItem;
+    u16 input = g_PadInput[0].rep;
 
     if (input == INPUT_BUTTON_UP) {
         if (--scene->selection < 0) {
-            scene->selection = REP_MENU_COUNT - 1;
+            scene->selection = DEBUG_MENU_COUNT - 1;
         }
     } else if (input == INPUT_BUTTON_DOWN) {
-        if (++scene->selection >= REP_MENU_COUNT) {
+        if (++scene->selection >= DEBUG_MENU_COUNT) {
             scene->selection = 0;
         }
     } else if (g_PadInput[0].trg == INPUT_BUTTON_A) {
         switch ((u8)scene->selection) {
-        case 0:
+        case DEBUG_MENU_STADIUM_VIEWER:
             insertSceneTask(stadiumView_init, 10);
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
-        case 1:
+        case DEBUG_MENU_2D_VIEWER:
             insertSceneTask(viewer2D_menu, 10);
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
-        case 2:
+        case DEBUG_MENU_CHARACTER_VIEWER:
             insertSceneTask(charView_init, 10);
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
-        case 3:
+        case DEBUG_MENU_PARTICLE_EDITOR:
             insertSceneTask(particleEdit_init, 10);
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
-        case 4:
+        case DEBUG_MENU_SKIN_TEST:
             insertSceneTask(skinTest_init, 10);
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
-        case 5:
+        case DEBUG_MENU_SPRITE_VIEWER:
             insertSceneTask(spriteView_init, 10);
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
-        case 6:
+        case DEBUG_MENU_SOUND_TEST:
             insertSceneTask(sndTestStart, 10);
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
-        case 7:
+        case DEBUG_MENU_TEST_SCENES:
             insertSceneTask(testMenu_init, 10);
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
-        case 8:
+        case DEBUG_MENU_MOVIE_PLAYER:
             insertSceneTask(moviePlayer_init, 10);
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
-        case 9:
+        case DEBUG_MENU_BAT_SIM:
             insertSceneTask(batSim_init, 10);
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
-        case 10:
-        case 11:
-        case 12:
-        case 13:
+        case DEBUG_MENU_COUNT:
+        case DEBUG_MENU_COUNT + 1:
+        case DEBUG_MENU_COUNT + 2:
+        case DEBUG_MENU_COUNT + 3:
             break;
         }
     } else if (g_PadInput[0].trg == INPUT_BUTTON_START) {
@@ -240,17 +271,17 @@ void debugMenu_update(void) {
 
 // .text:0x00001634 size:0x6C
 void debugLoadPropTexture(void) {
-    if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-        ((RepFileScene *)currentDrawingItem)->file = ARAMTransfer(&StadiumPropFiles_debug[3], 0, 0, 0);
+    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        ((TextureQuadScene *)currentDrawingItem)->file = ARAMTransfer(&StadiumPropFiles_debug[STADIUM_ID_YOHSI_PARK], 0, 0, 0);
         currentDrawingItem->func = debugWaitPropTexture;
     }
 }
 
 // .text:0x000015CC size:0x68
 void debugWaitPropTexture(void) {
-    RepFileScene *scene = (RepFileScene *)currentDrawingItem;
+    TextureQuadScene *scene = (TextureQuadScene *)currentDrawingItem;
 
-    if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
         scene->u.tex = (u8 *)scene->file + *scene->file;
         convertTextureHeader(scene->u.tex);
         currentDrawingItem->func = debugQueueTextureQuad;
@@ -259,26 +290,26 @@ void debugWaitPropTexture(void) {
 
 // .text:0x00001538 size:0x94
 void debugQueueTextureQuad(void) {
-    RepFileScene *scene = (RepFileScene *)currentDrawingItem;
+    TextureQuadScene *scene = (TextureQuadScene *)currentDrawingItem;
 
-    addDrawCallback(0, &gTextureQuadDraw[drawBufferIndex]);
-    gTextureQuadDraw[drawBufferIndex].texBase = scene->u.tex;
-    gTextureQuadDraw[drawBufferIndex].texIndex = lbl_1_bss_0;
-    gTextureQuadDraw[drawBufferIndex].mode = lbl_1_data_A0;
-    gTextureQuadDraw[drawBufferIndex].color = lbl_1_data_A4;
+    addDrawCallback(0, (DrawCallbackNode *)&gTextureQuadDraw[drawBufferIndex]);
+    gTextureQuadDraw[drawBufferIndex].header = (TextureHeader *)scene->u.tex;
+    gTextureQuadDraw[drawBufferIndex].texIndex = gTextureQuadIndex;
+    gTextureQuadDraw[drawBufferIndex].mode = gTextureQuadMode;
+    gTextureQuadDraw[drawBufferIndex].color = gTextureQuadColor;
 }
 
 // .text:0x00001240 size:0x2F8
-void debugDrawTextureQuad(RepQuad *quad) {
+void debugDrawTextureQuad(TextureQuadDraw *quad) {
     Mtx44 proj;
     Mtx mtx;
     GXColor color;
 
-    SetDisplayStateTexture((TextureBody *)(quad->texBase + quad->texIndex * 32 + 4), 0, 0);
+    SetDisplayStateTexture((TextureBody *)&quad->header->records[quad->texIndex], 0, 0);
     PSMTXIdentity(mtx);
     C_MTXOrtho(proj, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, 1.0f);
-    GXLoadPosMtxImm(mtx, 0);
-    GXSetCurrentMtx(0);
+    GXLoadPosMtxImm(mtx, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
     gOz_GXSetTexture(GX_MODULATE, 0, FALSE);
     color.r = quad->color.r;
@@ -296,11 +327,11 @@ void debugDrawTextureQuad(RepQuad *quad) {
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2X4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetNumTexGens(1);
-    if (quad->mode == 1) {
+    if (quad->mode == TEXTURE_QUAD_ALPHA) {
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
         GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_RASC);
         GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
-    } else if (quad->mode == 2) {
+    } else if (quad->mode == TEXTURE_QUAD_MODULATE) {
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
         GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
     }
@@ -323,20 +354,20 @@ void debugDrawTextureQuad(RepQuad *quad) {
 void debugMenu_reinit(void) {
     resetAllDrawingStructs();
     registerBaseSceneTasks();
-    setMemoryStackRange((int)lbl_80366158.hi, (int)lbl_80366158.lo);
+    setMemoryStackRange(g_System.heapLoAfterRel, g_System.heapHi);
     GXSetCopyClear(gDebugMenuClearColor, 0xFFFFFF);
     currentDrawingItem->func = debugMenu_update;
 }
 
 // .text:0x00001148 size:0x88
 void debugMenu_init(void) {
-    RepScene *scene = (RepScene *)currentDrawingItem;
+    DebugMenuScene *scene = (DebugMenuScene *)currentDrawingItem;
 
     scene->selection = 0;
-    scene->unk14 = 0;
+    scene->_14 = 0;
     resetAllDrawingStructs();
     registerBaseSceneTasks();
-    setMemoryStackRange((int)lbl_80366158.hi, (int)lbl_80366158.lo);
+    setMemoryStackRange(g_System.heapLoAfterRel, g_System.heapHi);
     GXSetCopyClear(gDebugMenuClearColor, 0xFFFFFF);
     currentDrawingItem->func = debugMenu_update;
 }
@@ -344,7 +375,7 @@ void debugMenu_init(void) {
 // .text:0x0000110C size:0x3C
 void _prolog(void) {
     setDrawingListHeadFunctions(debugMenu_init);
-    setMemoryStackRange((int)lbl_80366158.hi, (int)lbl_80366158.lo);
+    setMemoryStackRange(g_System.heapLoAfterRel, g_System.heapHi);
 }
 
 // .text:0x00001108 size:0x4
@@ -463,8 +494,8 @@ void debugDrawTestQuads(void) {
     C_MTXOrtho(proj, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, 1.0f);
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
     PSMTXIdentity(mtx);
-    GXLoadPosMtxImm(mtx, 0);
-    GXSetCurrentMtx(0);
+    GXLoadPosMtxImm(mtx, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(0.0f, 0.0f, -0.5f);
@@ -524,7 +555,7 @@ void fn_1_5E8(void) {
 
 // .text:0x0000058C size:0x5C
 void debugMenu_startCharacterPreload(void) {
-    insertSceneTask(debugMenu_preloadCharacterFiles, 0)->state = 0;
+    insertSceneTask(debugMenu_preloadCharacterFiles, 0)->state = PRELOAD_START;
     currentDrawingItem->func = debugMenu_waitCharacterPreload;
     currentDrawingItem->state = 0;
 }
@@ -538,31 +569,31 @@ void debugMenu_waitCharacterPreload(void) {
 
 // .text:0x000001E0 size:0x388
 void debugMenu_preloadCharacterFiles(void) {
-    RepFileScene *scene = (RepFileScene *)currentDrawingItem;
+    TextureQuadScene *scene = (TextureQuadScene *)currentDrawingItem;
 
     switch (scene->state) {
-    case 0:
-        LoadFile((char **)CharacterPreloadFiles_debug, (LoadFileNode *)gCharacterPreloadNode, 0, NULL, TRUE);
+    case PRELOAD_START:
+        jukeboxQueueTrack((char **)CharacterPreloadFiles_debug, (JukeboxTrack *)gCharacterPreloadNode, 0, NULL, TRUE);
         currentDrawingItem->state++;
-    case 1:
-        if (fn_800A8518(1)) {
+    case PRELOAD_WAIT_START:
+        if (jukeboxTryCmd(1)) {
             currentDrawingItem->state++;
         }
         break;
-    case 2:
-        if (INPUT1_FIELD(u16, 4) & INPUT_BUTTON_A) {
+    case PRELOAD_WAIT_BUTTON:
+        if (g_PadInput[0].rep & INPUT_BUTTON_A) {
             scene->file = ARAMTransfer(&CharacterFiles[scene->u.index], 0, 0, 0);
             currentDrawingItem->state++;
         }
         break;
-    case 3:
-        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            switch (scene->u.index % 19) {
+    case PRELOAD_READ:
+        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+            switch (scene->u.index % CHARACTER_FILE_COUNT) {
             case 0:
-                loadPackedFile((RepPackedFile *)scene->file);
+                loadPackedFile((PackedModelFile *)scene->file);
                 break;
             case 1:
-                loadPackedFile((RepPackedFile *)scene->file);
+                loadPackedFile((PackedModelFile *)scene->file);
                 break;
             case 2:
             case 3:
@@ -592,18 +623,18 @@ void debugMenu_preloadCharacterFiles(void) {
             }
         }
         break;
-    case 4:
-        if (fn_800A8518(3)) {
+    case PRELOAD_WAIT_END:
+        if (jukeboxTryCmd(3)) {
             currentDrawingItem->state++;
         }
         break;
-    case 5:
+    case PRELOAD_CLOSE:
         if (jukeboxGetState() == 0) {
-            fn_800A8B78(gCharacterPreloadNode);
+            jukeboxRemoveTrack(gCharacterPreloadNode);
             currentDrawingItem->state++;
         }
         break;
-    case 6:
+    case PRELOAD_DONE:
         scene->prev->state = 1;
         removeCurrentDrawingItem();
         break;
@@ -622,16 +653,16 @@ void relocatePointerTable(u32 *table, s32 count) {
 }
 
 // .text:0x000000E8 size:0xC8
-void fn_1_E8(RepPackedFile *file) {
+void fn_1_E8(PackedModelFile *file) {
     loadPackedFile(file);
 }
 
 // .text:0x00000020 size:0xC8
-void relocatePackedModel(RepPackedFile *file) {
+void relocatePackedModel(PackedModelFile *file) {
     loadPackedFile(file);
 }
 
 // .text:0x00000000 size:0x20
-void fn_1_0(ANIMBank *bank) {
+void debugLoadAnimBank(ANIMBank *bank) {
     ANIMGet(bank);
 }

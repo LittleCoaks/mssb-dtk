@@ -53,14 +53,14 @@ void interpolatePointsBezier_Vec2s(Vec2f* out, UIAnimRecord* p0, UIAnimRecord* p
     pts[9].y = p3->pos.y;
 
     if (mode == 0) {
-        interpolatePointsUnknown(3, pts, TRUE, FALSE);
+        computeBezierControlPoints(3, pts, TRUE, FALSE);
         BezierInterpolate(out, (Vec2f*)&pts[0], (Vec2f*)&pts[1], (Vec2f*)&pts[2], (Vec2f*)&pts[3], t);
     } else if (mode == 1) {
-        interpolatePointsUnknown(3, pts, TRUE, FALSE);
-        interpolatePointsUnknown(6, pts, FALSE, TRUE);
+        computeBezierControlPoints(3, pts, TRUE, FALSE);
+        computeBezierControlPoints(6, pts, FALSE, TRUE);
         BezierInterpolate(out, (Vec2f*)&pts[3], (Vec2f*)&pts[4], (Vec2f*)&pts[5], (Vec2f*)&pts[6], t);
     } else {
-        interpolatePointsUnknown(6, pts, FALSE, TRUE);
+        computeBezierControlPoints(6, pts, FALSE, TRUE);
         BezierInterpolate(out, (Vec2f*)&pts[6], (Vec2f*)&pts[7], (Vec2f*)&pts[8], (Vec2f*)&pts[9], t);
     }
 }
@@ -95,8 +95,8 @@ u32 blendUIKeyframes(Mtx dest, UIDrawBlock* out, UIKeyframe* from, UIKeyframe* t
     f32 angle;
 
     if (from->mode == UI_KEYFRAME_DISC) {
-        // Compares the first record's unk1C, not its radius, with the second's radius.
-        out->discRadius = (from->u.disc.unk1C != to->u.disc.radius) ? BLEND(from->u.disc.radius, to->u.disc.radius)
+        // BUG: compares _1C, not the radius, with the second record's radius.
+        out->discRadius = (from->u.disc._1C != to->u.disc.radius) ? BLEND(from->u.disc.radius, to->u.disc.radius)
                                                                     : (f32)from->u.disc.radius;
         out->discSegments = (from->u.disc.segments != to->u.disc.segments)
                                 ? BLEND(from->u.disc.segments, to->u.disc.segments)
@@ -327,7 +327,7 @@ u32 blendUIAnimKeyframes(Mtx dest, UIDrawBlock* out, UIAnimRecord* from, UIAnimR
 }
 
 /* Turns the file offsets in a loaded UI layout into pointers, in place: the
- * element table, the block at +0xC (when unk6 is 0), every element in the
+ * element table, the colour table (when the layout has one), every element in the
  * table and every part of each element. */
 void relocateUILayout(UILayout *layout) {
     u32 *p;
@@ -338,8 +338,8 @@ void relocateUILayout(UILayout *layout) {
     u32 *table;
 
     layout->elementTable += (u32)layout;
-    if (layout->unk6 == 0) {
-        *(u32 *)((u8 *)layout + 0xC) += (u32)layout;
+    if (layout->format == UI_LAYOUT_ANIM_RECORDS) {
+        layout->colorTable = (UIColorTable*)((u8*)layout->colorTable + (u32)layout);
     }
 
     table = (u32 *)layout->elementTable;

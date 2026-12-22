@@ -181,16 +181,16 @@ typedef struct {
     /*0x1C8*/ VecXZ ballLandingSpotOrHeldSpot;
     /*0x1D0*/ f32 hitLandingSpotDistFromHome;
     /*0x1D4*/ CoordAndDist futureCoordsAndDist[360];
-} pastAndFutureCoordsWallJumpRelated;
+} BallPathState;
 
 typedef struct _matchShorts {
-    /*0x00*/ s16 framesAfterReceivingThrow; // unsure
+    /*0x00*/ s16 always0_pickupDelayFrames; // would keep fielders off a loose ball for its first 20 to 30 frames, but nothing starts it
     /*0x02*/ s16 ballAndFielderOnBaseFrames;
     /*0x04*/ s16 ballOverWallFrames;
     /*0x06*/ Orientationf ballSpinAngle;
     /*0x0C*/ s16 _0C;
     /*0x0E*/ s16 framesSinceFoulCalled;
-    /*0x10*/ s16 framesSinceLastThrow; // unsure
+    /*0x10*/ s16 unused_framesHeldBeforeThrow;
     /*0x12*/ s16 framesOnGround;
     /*0x14*/ s16 bananaHitStartFrame;
     /*0x16*/ s16 bananaHitEndFrame;
@@ -206,16 +206,23 @@ typedef enum{
     /* 0x3*/ BALL_STATE_LOOSE,
 } BallStateE;
 
+// g_Ball.looseThrowState
+typedef enum _LOOSE_THROW_STATE {
+    /* 0 */ LOOSE_THROW_STATE_NONE,
+    /* 1 */ LOOSE_THROW_STATE_PASSED_TARGET,
+    /* 2 */ LOOSE_THROW_STATE_SHORT_OF_TARGET,
+} LOOSE_THROW_STATE;
+
 typedef struct _InMemBallType {
-    /*0x0000*/ VecXYZ AtBat_Contact_BallPos;
+    /*0x0000*/ VecXYZ ballPosition;
     /*0x000C*/ VecXYZ offsetWhilePickedUpHistory[4];
     /*0x003C*/ VecXYZ pastCoordinates[27];
-    /*0x0180*/ pastAndFutureCoordsWallJumpRelated physicsSubstruct;
+    /*0x0180*/ BallPathState physicsSubstruct;
     /*0x19D4*/ f32 maxYOfHit;
-    /*0x19D8*/ VecXZ ballWillHitBallPos;
+    /*0x19D8*/ VecXZ ballWillHitWallPos;
     /*0x19E0*/ f32 wallAndBallIntersectionDistFromHome;
-    /*0x19E4*/ f32 _19E4;
-    /*0x19E8*/ f32 _19E8;
+    /*0x19E4*/ f32 hitWallNormalX;
+    /*0x19E8*/ f32 hitWallNormalZ;
     /*0x19EC*/ VecXYZ throwDestination;
     /*0x19F8*/ VecXZ throwTarget;
     /*0x1A00*/ f32 ballDistanceFromHome;
@@ -228,7 +235,7 @@ typedef struct _InMemBallType {
     /*0x1A2C*/ VecXZ landingSpotLocation;
     /*0x1A34*/ VecXZ throwStartingLocation;
     /*0x1A3C*/ VecXYZ deadballLastLoc;
-    /*0x1A48*/ f32 someYCoord;
+    /*0x1A48*/ f32 hitHeightAt33m; // height of the estimated path when it is first more than 33 m from home
     /*0x1A4C*/ f32 throwDistance;
     /*0x1A50*/ VecXZ ballPickedUpCaught;
     /*0x1A58*/ f32 ballEnergy;
@@ -240,7 +247,7 @@ typedef struct _InMemBallType {
     /*0x1B2C*/ VecXYZ diveCatchLocationOffset;
     /*0x1B38*/ VecXYZ fielderActionCatchCoords;
     /*0x1B44*/ s32 collisionCode;
-    /*0x1B48*/ E(s32, BALL_COLLISION_TYPE) maybeCollisionRelated;
+    /*0x1B48*/ E(s32, BALL_COLLISION_TYPE) prevCollisionCode;
     /*0x1B4C*/ s32 StaticRandomInt1;    // 0x80892684: match RNG state (ProjectRio-ASM's rollback test snapshots 0x20 bytes from here)
     /*0x1B50*/ s32 StaticRandomInt2;
     /*0x1B54*/ u32 StaticRandomInt1_prePitch;
@@ -270,12 +277,12 @@ typedef struct _InMemBallType {
     /*0x1B86*/ s16 baseBallAndFielderAreOn;
     /*0x1B88*/ s16 unused_always_neg1; // -1
     /*0x1B8A*/ s16 fielderBeingThrownTo;
-    /*0x1B8C*/ s16 ballBounceState; // unsure
+    /*0x1B8C*/ s16 wallBounceFrames; // 3 when the ball bounces off a wall, then counts down
     /*0x1B8E*/ s16 fielderWithBallIndexStored;
     /*0x1B90*/ s16 fielderWithBallIndexStored2;
-    /*0x1B92*/ s16 fielderWhoGotLastOut; // unsure
-    /*0x1B94*/ s16 throwingFielder;      // unsure, Maybe Cut off Related
-    /*0x1B96*/ s16 collisionRelated;
+    /*0x1B92*/ s16 fielderWhoGotFirstOut; // of the play
+    /*0x1B94*/ s16 throwingFielder;
+    /*0x1B96*/ s16 wallHitCount; // times the ball hit a wall; 2 or more is a ground rule double
     /*0x1B98*/ s16 unused_frameHitGetsAboveY_1_3; // unused_frameHitGetsAboveY=1.3
     /*0x1B9A*/ s16 Hit_VerticalAngle;
     /*0x1B9C*/ sAng Hit_HorizontalAngle;
@@ -283,15 +290,15 @@ typedef struct _InMemBallType {
     /*0x1BA0*/ matchShorts matchFramesAndBallAngle;
     /*0x1BBE*/ E(u8, BALL_ZONE) ballZoneAwayFromHome;
     /*0x1BBF*/ E(u8, BALL_ZONE) landingSpotZoneAwayFromHome;
-    /*0x1BC0*/ u8 seeminglyAlways1_ballCollideWWallRelated; // seeminglyAlways1_ballCollideWallRelated;
-    /*0x1BC1*/ u8 someCollisionVariable;
+    /*0x1BC0*/ u8 always1_ballWillHitWallInd; // seeminglyAlways1_ballCollideWallRelated;
+    /*0x1BC1*/ u8 wallClearanceLevel; // how far past the wall the hit would land: 0 short of it, 1, 2, 3 well over
     /*0x1BC2*/ u8 thrownBallHasHitGround;
-    /*0x1BC3*/ E(u8, HIT_TRAJECTORY) hitClassification1;
-    /*0x1BC4*/ E(u8, HIT_PLAY_TYPE) hitClassification2;
-    /*0x1BC5*/ E(u8, HIT_SPEED_CLASS) hitClassification3;
+    /*0x1BC3*/ E(u8, HIT_TRAJECTORY) hitTrajectory;
+    /*0x1BC4*/ E(u8, HIT_PLAY_TYPE) hitPlayType;
+    /*0x1BC5*/ E(u8, HIT_SPEED_CLASS) hitSpeedClass;
     /*0x1BC6*/ u8 ballInitialHitDoneInd;
     /*0x1BC7*/ u8 howFoulTheBallWillBe;
-    /*0x1BC8*/ u8 always0_fairFoulRelated;
+    /*0x1BC8*/ u8 unused_fairFoulOverride; // would force the call: 1 foul, 2 fair
     /*0x1BC9*/ E(u8, BallStateE) ballState;
     /*0x1BCA*/ u8 ballIsLooseInd_unused;
     /*0x1BCB*/ u8 IsAntichemistryThrow;
@@ -299,7 +306,7 @@ typedef struct _InMemBallType {
     /*0x1BCD*/ u8 homeRunClassification;
     /*0x1BCE*/ u8 lineDriveThroughPitcherInd;
     /*0x1BCF*/ u8 buntInd;
-    /*0x1BD0*/ u8 groundRuleDoubleInd; // unsure
+    /*0x1BD0*/ u8 groundRuleDoubleInd; // the ball has hit a wall twice or left the field; it stops moving
     /*0x1BD1*/ E(u8, DEAD_BALL_REASON) deadBallReason;
     /*0x1BD2*/ u8 deadBallRBIsAddedInd;
     /*0x1BD3*/ u8 foulBuntStrikeoutInd; // bunted foul for the third strike
@@ -314,9 +321,9 @@ typedef struct _InMemBallType {
     /*0x1BDC*/ u8 homeRunInd;
     /*0x1BDD*/ s8 ballZoneWhenCaught;
     /*0x1BDE*/ u8 ballStoppingCode1ReallySlow2Stopped;
-    /*0x1BDF*/ u8 unknown_always0;
+    /*0x1BDF*/ u8 unused_fieldersHoldStillCode; // 1-4 would keep every fielder still
     /*0x1BE0*/ u8 throwTimeEstimatesCompleteInd;
-    /*0x1BE1*/ u8 looseBall_codeForHowLongUntilSomeoneWillGetIt; // unsure
+    /*0x1BE1*/ E(u8, LOOSE_THROW_STATE) looseThrowState;
     /*0x1BE2*/ u8 ballZoneFromHomeAtStartOfThrow;
     /*0x1BE3*/ u8 looseBall_5FrameCountdown;
     /*0x1BE4*/ u8 ballIsRollingIndicator;
@@ -332,7 +339,7 @@ typedef struct _InMemBallType {
     /*0x1BEE*/ u8 bODQualifyingHitInd;
     /*0x1BEF*/ u8 fielderActionOccuring;
     /*0x1BF0*/ u8 catchAnimationTotalFrames;
-    /*0x1BF1*/ u8 someCollisionInd;
+    /*0x1BF1*/ u8 hitStadiumObjectInd; // the ball hit a stadium hazard this play
     /*0x1BF2*/ u8 hitNoteBlockInd;
     /*0x1BF3*/ u8 pauseBallMovementWhenInPlant;
     /*0x1BF4*/ u8 ballCughtByPlantInd;
@@ -378,13 +385,13 @@ typedef struct _InMemPitcherType {
     /*0x00C*/ VecXYZ ballLastPosition;
     /*0x018*/ VecXYZ ballVelocity;
     /*0x024*/ VecXYZ pitchTarget; // where the ball is aimed: strike zone, or the next egg bounce
-    /*0x030*/ VecXYZ _30;
+    /*0x030*/ VecXYZ hitEstimateStartPos; // start of the hit estimate made at contact; nothing sets it, so (0, 0, 0)
     /*0x03C*/ f32 _3C[6];
     /*0x054*/ VecXZ estimatedEndingPos;
-    /*0x05C*/ f32 pitchCurveVeloV1;
-    /*0x060*/ f32 _60;
-    /*0x064*/ f32 pitchCurveVeloV2;
-    /*0x068*/ f32 _68;
+    /*0x05C*/ f32 pitchCurveAccelX;
+    /*0x060*/ f32 pitchCurveAccelY; // always 0
+    /*0x064*/ f32 pitchCurveAccelRampX; // added to pitchCurveAccelX every frame
+    /*0x068*/ f32 pitchCurveAccelRampY; // always 0
     /*0x06C*/ VecXZ pitcherCoord;
     /*0x074*/ VecXZ centerOfStrikeZone;
     /*0x07C*/ f32 strikeZoneLeft;
@@ -406,10 +413,10 @@ typedef struct _InMemPitcherType {
     /*0x0CC*/ f32 horizontalOffsetParabolaMidpoint;
     /*0x0D0*/ f32 horizontalGlobalParabolicVelo;
     /*0x0D4*/ f32 pitchX_parabolicAdjustment;
-    /*0x0D8*/ f32 pitchXPosition;  // unsure
-    /*0x0DC*/ f32 pitchXPosition2; // unsure
+    /*0x0D8*/ f32 pitchXAtBatterNoCurve; // x where the pitch crosses the batter's z if it stops curving now
+    /*0x0DC*/ f32 pitchXAtBatterWithCurve; // the same with the current curve kept on
     /*0x0E0*/ f32 pitchChargeUp;
-    /*0x0E4*/ f32 pitchChargeUpAnimationProportion; // unsure
+    /*0x0E4*/ f32 pitchChargeUpAnimationProportion;
     /*0x0E8*/ VecXYZ starPitchPositionAdjustment;
     /*0x0F4*/ VecXYZ _F4;
     /*0x100*/ f32 bulletPitchLoopAngleRadians;
@@ -418,25 +425,25 @@ typedef struct _InMemPitcherType {
     /*0x10C*/ f32 _10C[3];
     /*0x118*/ s16 rosterID;
     /*0x11A*/ E(s16, CHAR_ID) charID;
-    /*0x11C*/ s16 scoutFlagRelated;
+    /*0x11C*/ s16 charIDForScoutFlagMission;
     /*0x11E*/ s16 pitchTotalTimeCounter;
     /*0x120*/ s16 currentStateFrameCounter;
     /*0x122*/ s16 frameWhenUnhittable;
     /*0x124*/ s16 _122;
     /*0x126*/ s16 windupCountdownUntilBallReleased;
-    /*0x128*/ s16 pitchWindUpCountDown;
+    /*0x128*/ s16 chargePitchWindupFrames;
     /*0x12A*/ s16 curvePitchWindupFrames;
     /*0x12C*/ s16 _12C;
     /*0x12E*/ s16 pickOffLoc; // 4noThrow/5Steal;
     /*0x130*/ s16 framesSinceAtBatEnded;
     /*0x132*/ s16 framesUntilBallReachesBatterZ;
     /*0x134*/ s16 framesUntilPitchGetsToBatter;
-    /*0x136*/ s16 unknownFrameCounter;
+    /*0x136*/ s16 pitchChargeFrames;
     /*0x138*/ s16 framesSinceFirstEggBounce;
     /*0x13A*/ s16 ballBouncePeakZ;
     /*0x13C*/ s16 warioWaluStarHasPlayedSound;
     /*0x13E*/ E(u8, PITCHER_ACTION_STATE) pitcherActionState;
-    /*0x13F*/ u8 AIInd; // unsure
+    /*0x13F*/ u8 AIInd;
     /*0x140*/ u8 aiLevel;
     /*0x141*/ u8 handedness;
     /*0x142*/ u8 curveBallSpeed;
@@ -454,14 +461,14 @@ typedef struct _InMemPitcherType {
     /*0x14E*/ E(u8, AT_BAT_END) strikeOutOrWalk;
     /*0x14F*/ u8 strikeZoneProcessNumber;
     /*0x150*/ u8 specialPitchTypeCode;
-    /*0x151*/ u8 frameBallCanStartBeingControlled; // unsure
+    /*0x151*/ u8 frameBallCanStartBeingControlled; // first frame past pitchZ_whenAirResistanceStarts
     /*0x152*/ u8 pitchInAirInd;
     /*0x153*/ u8 cancelParabolicAdjustmentInd;
     /*0x154*/ u8 pitchDidntResultInLiveBallInd;
     /*0x155*/ u8 framesUntilUnhittable;
     /*0x156*/ u8 calledStrikeInd;
     /*0x157*/ u8 strikeInd;
-    /*0x158*/ u8 miniGameRelated;
+    /*0x158*/ u8 pitchCalledInd; // the pitch has had its call (ball, strike, hit batter); minigames set it without one
     /*0x159*/ u8 nPitchesThisAB;
     /*0x15A*/ u8 nPickoffAttempts;
     /*0x15B*/ u8 _15B;
@@ -488,10 +495,10 @@ typedef struct _InMemPitcherType {
     /*0x170*/ u8 _170;
     /*0x171*/ u8 eggBallBounceNumber;
     /*0x172*/ u8 pitcherOffCenter;
-    /*0x173*/ u8 playStartOfGameAnimation; // unsure
+    /*0x173*/ u8 playStartOfGameAnimation;
     /*0x174*/ u8 nonCaptainStarPitchTriggeredType;
     /*0x175*/ u8 walkedInRunInd;
-    /*0x176*/ u8 unused_pitcherIsFielder; // unsure
+    /*0x176*/ u8 unused_pitcherIsFielder;
 } InMemPitcherType;                       // size: 0x178
 
 extern f32 charSizeMultipliers[NUM_CHOOSABLE_CHARACTERS][2];
@@ -623,7 +630,7 @@ typedef struct _InputStruct {
     /*0x02*/ s16 controlStickMagnitude;
     /*0x04*/ E(u16, INPUT_BUTTON) buttonInput;
     /*0x06*/ E(u16, INPUT_BUTTON) newButtonInput; // pressed this frame
-    /*0x08*/ u16 _08;
+    /*0x08*/ u16 repeatButtonInput;
     /*0x0A*/ s8 right_left;
     /*0x0B*/ s8 up_down;
     /*0x0C*/ u8 rightTriggerDistance;
@@ -639,6 +646,33 @@ typedef enum _PRACTICE_TYPE {
     PRACTICE_TYPE_BASERUNNING,
     PRACTICE_TYPE_FREEPLAY
 } PRACTICE_TYPE;
+
+// practiceLevel: 0 to 3 are the guided levels of the selected practice type, and 4 to 7 are the free play modes.
+typedef enum _PRACTICE_LEVEL {
+    PRACTICE_LEVEL_LAST_GUIDED = 3,
+    PRACTICE_LEVEL_FREE_BATTING = 4,
+    PRACTICE_LEVEL_FREE_PITCHING = 5,
+    PRACTICE_LEVEL_FREE_BAT_AND_RUNNING = 6,
+    PRACTICE_LEVEL_FREE_FIELDING = 7
+} PRACTICE_LEVEL;
+
+// Guided levels of fielding practice, named by what counts toward the goal.
+typedef enum _FIELDING_PRACTICE_LEVEL {
+    FIELDING_PRACTICE_LEVEL_THROW,
+    FIELDING_PRACTICE_LEVEL_GET_OUT,
+    FIELDING_PRACTICE_LEVEL_SPRINT,
+    FIELDING_PRACTICE_LEVEL_DIVE
+} FIELDING_PRACTICE_LEVEL;
+
+typedef enum _PRACTICE_MENU_SCREEN {
+    PRACTICE_MENU_SCREEN_TYPE_SELECT,
+    PRACTICE_MENU_SCREEN_PITCHING,
+    PRACTICE_MENU_SCREEN_BATTING,
+    PRACTICE_MENU_SCREEN_FIELDING,
+    PRACTICE_MENU_SCREEN_BASERUNNING,
+    PRACTICE_MENU_SCREEN_FREEPLAY,
+    PRACTICE_MENU_SCREEN_CHARACTER_SELECT
+} PRACTICE_MENU_SCREEN;
 
 typedef enum _PRACTICE_STATE {
     PRACTICE_STATE_0,
@@ -664,22 +698,16 @@ typedef enum _PRACTICE_STATE {
 } PRACTICE_STATE;
 
 typedef enum _TUTORIAL_STATE {
-    TUTORIAL_STATE_0,
-    TUTORIAL_STATE_1,
-    TUTORIAL_STATE_2,
-    TUTORIAL_STATE_3,
-    /*
-        menu/na=0,
-        givingInstruction=1,
-        transitionToPlayerControl=2,
-        playerHasControl=3
-    */
+    TUTORIAL_STATE_LOADING,
+    TUTORIAL_STATE_DEMONSTRATION,
+    TUTORIAL_STATE_HANDING_OVER,
+    TUTORIAL_STATE_PLAYER_CONTROL,
 } TUTORIAL_STATE;
 
 typedef struct _PracticeStruct {
     /*0x000*/ InputStruct inputs[2];
-    /*0x020*/ void* commandList; // unsure
-    /*0x024*/ int homeAway;
+    /*0x020*/ void* commandList; // s16 script for the current level
+    /*0x024*/ int playerPort;
     artificial_padding(0x24, 0x140, int);
     /*0x140*/ u16 totalFrames;
     /*0x142*/ u16 framesInCurrTransitionState;
@@ -694,11 +722,11 @@ typedef struct _PracticeStruct {
     /*0x154*/ frame_t _154;
     /*0x156*/ frame_t _156;
     /*0x158*/ frame_t _158;
-    /*0x15A*/ frame_t someCharID1;
-    /*0x15C*/ frame_t someCharID2;
-    /*0x15E*/ frame_t someCharID3;
-    /*0x160*/ frame_t someCharID4;
-    /*0x162*/ frame_t framesOnAllInstructions; // unsure
+    /*0x15A*/ frame_t loadedVoiceCharID1;
+    /*0x15C*/ frame_t loadedVoiceCharID2;
+    /*0x15E*/ frame_t voiceCharIDToLoad1;
+    /*0x160*/ frame_t voiceCharIDToLoad2;
+    /*0x162*/ frame_t framesOnAllInstructions;
     /*0x164*/ frame_t _164;
     /*0x166*/ frame_t framesOnCurrInstruction;
     /*0x168*/ frame_t laukituTextChannelIndex;
@@ -708,7 +736,7 @@ typedef struct _PracticeStruct {
     /*0x170*/ frame_t diagramTitleTextIndex;
     /*0x172*/ frame_t diagramTitleTextIndex_stored;
     /*0x174*/ frame_t cpuCommandDuration;
-    /*0x176*/ frame_t maybeInputResetCountdown;
+    /*0x176*/ frame_t scriptPauseFrames; // script opcode 2: frames left with the game frozen
     /*0x178*/ u16 cpu_heldButtons[2]; // per team: buttons the script is holding
     /*0x17C*/ frame_t cpu_inputDuration[2]; // per team: frames left to hold
     /*0x180*/ frame_t practice_hitHorizontalPower;
@@ -716,24 +744,24 @@ typedef struct _PracticeStruct {
     /*0x184*/ frame_t practice_hitHorizontalAngle;
     /*0x186*/ frame_t frames_sincePracticeCompleted; // counts once the goal is reached; the completion menu opens at 150
     /*0x188*/ frame_t frames_onGuidedMessage;
-    /*0x18A*/ s16 maybeCommandData[4]; // unsure
-    /*0x192*/ u8 homeAwayByte; // byte copy of homeAway (controller port)
-    /*0x193*/ E(u8, PRACTICE_TYPE) practiceType_2;
-    /*0x194*/ u8 practiceLevel; // 0..3 guided level within practiceType_2; 4 = free bat and running, 5 = free fielding (FREEPLAY); 6/7 also tested by the HUD and play-end code
+    /*0x18A*/ s16 unused_playCounts[4];
+    /*0x192*/ u8 playerPortByte; // byte copy of playerPort (controller port)
+    /*0x193*/ E(u8, PRACTICE_TYPE) selectedPracticeType;
+    /*0x194*/ u8 practiceLevel; // PRACTICE_LEVEL, or the guided level of selectedPracticeType
     /*0x195*/ E(u8, PRACTICE_STATE) practiceState;
     /*0x196*/ E(u8, TUTORIAL_STATE) tutorialState;
     /*0x197*/ u8 _197;
-    /*0x198*/ E(u8, PRACTICE_TYPE) practiceType_1; // actually the practice menu screen (0..6, not PRACTICE_TYPE): 0 type select (menuNumber 0x3C), 1..5 sub-menu select for type-1 (0x3D), 6 character select (0x3E)
-    /*0x199*/ E(u8, PRACTICE_TYPE) practiceType; // highlighted entry on the type-select screen
+    /*0x198*/ E(u8, PRACTICE_MENU_SCREEN) practiceMenuScreen;
+    /*0x199*/ E(u8, PRACTICE_TYPE) practiceTypeCursor; // highlighted entry on the type-select screen
     /*0x19A*/ u8 subMenuCursor;
     /*0x19B*/ u8 _19B;
-    /*0x19C*/ u8 menuGraphicsLoaded; // practice_loadAllGraphics finished for the current practice menu screen
+    /*0x19C*/ u8 menuGraphicsLoaded; // loadLineupCharacters finished for the current practice menu screen
     /*0x19D*/ u8 subMenuGraphicsLoaded; // second load pass on the sub-menu screens finished
-    /*0x19E*/ u8 pauseMenuLoading; // unsure
+    /*0x19E*/ u8 pauseMenuLoading; // START was pressed; the menu opens after 60 frames
     /*0x19F*/ u8 pauseMenuActive;
     /*0x1A0*/ u8 _1A0;
-    /*0x1A1*/ u8 aIEnabled;
-    /*0x1A2*/ u8 practiceBatterHandedness; // unsure
+    /*0x1A1*/ u8 pitcherAIInd;
+    /*0x1A2*/ u8 batterAIInd;
     /*0x1A3*/ u8 freePracticeInd_writeOnly;
     /*0x1A4*/ u8 freeFieldingInd_writeOnly;
     /*0x1A5*/ u8 _1A5;
@@ -741,21 +769,21 @@ typedef struct _PracticeStruct {
     /*0x1A7*/ u8 _1A7;
     /*0x1A8*/ u8 _1A8;
     /*0x1A9*/ u8 _1A9;
-    /*0x1AA*/ u8 transitioningIndicator; // unsure
+    /*0x1AA*/ u8 skipHandoverFadeInd; // give control at once, without the wait and fade
     /*0x1AB*/ u8 baserunningActiveRunners[4]; // g_Runners[0..3] enabled in baserunning practice
     /*0x1AF*/ u8 returnToPracticeMenuState;
     /*0x1B0*/ u8 homeRunWaitSkipped; // A/Start pressed during the home run wait
     /*0x1B1*/ u8 progressNeedsSave; // a level was newly completed; memory card write pending
-    /*0x1B2*/ u8 levelCompleted[4][4]; // [practiceType_2][practiceLevel]
+    /*0x1B2*/ u8 levelCompleted[4][4]; // [selectedPracticeType][practiceLevel]
     /*0x1C2*/ s8 instructionNumber;
-    /*0x1C3*/ u8 readyToMoveToNextInstruction; // unsure
+    /*0x1C3*/ u8 skipPracticeFrameInd; // the script is paused or waiting for A
     /*0x1C4*/ u8 practice_runner_countInputForMashing;
     /*0x1C5*/ u8 practice_fielding_enableSprinting;
     /*0x1C6*/ u8 scriptedSwingMode; // set by script opcode 0x33: 0 off, 1..3 forced swing variants (batter.c)
     /*0x1C7*/ u8 completionMenuActive;
-    /*0x1C8*/ u8 guidedPracticeCompletionRelated;
-    /*0x1C9*/ u8 guidedPracticeCompletionRelated2;
-    /*0x1CA*/ u8 guidedPracticeCounter;
+    /*0x1C8*/ u8 goalReachedInd; // goalProgress reached guidedPracticeThresholds
+    /*0x1C9*/ u8 attemptJudgedInd; // this play already counted toward goalProgress
+    /*0x1CA*/ u8 goalProgress; // successful attempts
     /*0x1CB*/ u8 fieldingSprintMaxed;
     /*0x1CC*/ u8 currentMessageDoneTyping;
     /*0x1CD*/ u8 commandIndex;
@@ -765,7 +793,7 @@ typedef struct _PracticeStruct {
     /*0x1D1*/ u8 diagramElement; // script opcode 0x42; index into practiceInstruction_diagramElements
     /*0x1D2*/ u8 diagramPanelShown; // script opcodes 0x48 (hide) / 0x49 (show)
     /*0x1D3*/ u8 diagramFrame; // script opcode 0x43
-    /*0x1D4*/ u8 loadingGuidedPractice; // unsure
+    /*0x1D4*/ u8 guidedMessageActive;
     /*0x1D5*/ u8 guidedMessageSceneStarted;
     /*0x1D6*/ u8 guidedMessageSet; // practice type * 4 + level
     /*0x1D7*/ u8 guidedMessageVariant; // 0 shown before the attempt, 1 shown on completion
@@ -780,13 +808,19 @@ typedef struct _PracticeStruct {
     /*0x1E0*/ u8 _1E0;
     /*0x1E1*/ u8 hitVariablesSetIndicator;
     /*0x1E2*/ u8 _1E2;
-    /*0x1E3*/ u8 aiBuntIndicator; // unsure
+    /*0x1E3*/ u8 aiBuntIndicator;
     /*0x1E4*/ u8 fieldingPlayStatus; // 0 pending, 1 counted, 2 timed out
-    artificial_padding(0x1e4, 0x1ec, u8);
-    /*0x1EC*/ u8 _1EC;
+    /*0x1E5*/ u8 _1E5; // only written, by fn_3_B777C
+    /*0x1E6*/ u8 _1E6;
+    /*0x1E7*/ u8 _1E7; // 0x1E7-0x1EB: only written, by baserunningPracticeResetTutorialState
+    /*0x1E8*/ u8 _1E8;
+    /*0x1E9*/ u8 _1E9;
+    /*0x1EA*/ u8 _1EA;
+    /*0x1EB*/ u8 _1EB;
+    /*0x1EC*/ u8 always0_pitcherMayWindUpInd; // while 0 the pitcher never starts his windup in baserunning practice
     /*0x1ED*/ u8 _1ED;
-    /*0x1EE*/ u8 _1EE;
-    /*0x1EF*/ u8 rosterID; // unsure
+    /*0x1EE*/ u8 baserunningPracticeBuntInd;
+    /*0x1EF*/ u8 rosterID;
 } PracticeStruct;          // size: 0x1f0
 
 extern PracticeStruct g_Practice;
@@ -837,7 +871,7 @@ typedef enum _GAME_STATUS {
     /* 0x06 */ GAME_STATUS_TRANSITION_TO_MINIGAME_START,
     /* 0x07 */ GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY,
     /* 0x08 */ GAME_STATUS_TRANSITION,
-    /* 0x09 */ GAME_STATUS_END_OF_GAME, // unsure
+    /* 0x09 */ GAME_STATUS_END_OF_GAME,
     /* 0x0A */ GAME_STATUS_0xA,
     /* 0x0B */ GAME_STATUS_PAUSED,
     /* 0x0C */ GAME_STATUS_0xC,
@@ -853,7 +887,7 @@ typedef enum _GAME_STATUS {
     /* 0x16 */ GAME_STATUS_STAR_CHANCE_VS,
     /* 0x17 */ GAME_STATUS_CHAMPIONSHIP,
     /* 0x18 */ GAME_STATUS_0x18,
-    /* 0x19 */ GAME_STATUS_MINIGAME_NEW_ROUND,             // unsure
+    /* 0x19 */ GAME_STATUS_MINIGAME_NEW_ROUND,
     /* 0x1A */ GAME_STATUS_TRANSITION_MINIGAME_TO_BATTING, // unsure
     /* 0x1B */ GAME_STATUS_0x1B,
     /* 0x1C */ GAME_STATUS_MINIGAME_SELECT,
@@ -933,28 +967,35 @@ typedef struct _LogoInfoStruct {
     int captain;  // unsure
 } LogoInfoStruct; // size: 0xC
 
+typedef enum _STAR_CHANCE_STATE {
+    STAR_CHANCE_STATE_NONE,
+    STAR_CHANCE_STATE_ACTIVE,
+    STAR_CHANCE_STATE_WON_BY_FIELDING_TEAM, // an out was made
+    STAR_CHANCE_STATE_WON_BY_BATTING_TEAM
+} STAR_CHANCE_STATE;
+
 typedef struct _GameControlsStruct {
     /*0x000*/ int homeTeamInd;
     /*0x004*/ int teamBatting;
     /*0x008*/ int teamFielding;
-    /*0x00C*/ int homeTeamBattingInd_fieldingTeam;
-    /*0x010*/ int awayTeamBattingInd_battingTeam;
+    /*0x00C*/ int battingTeamIsHome;  // side at bat: 0 away (top), 1 home; indexes scores[], battingOrder[]
+    /*0x010*/ int fieldingTeamIsHome; // the other side
     /*0x014*/ u32 AIDifficulty0Special3Weak[2];
     /*0x01C*/ u32 _1C[2];
     /*0x024*/ LogoInfoStruct logo[2];
     /*0x03C*/ int battingOrderAndPositionMapping[2][10][2]; // first Pair Is Pitcher
     /*0x0DC*/ int currentBatterPerTeam[2];
     /*0x0E4*/ u32 runnerAIInd[2];
-    /*0x0EC*/ u32 teams[2]; // vague name, unsure
+    /*0x0EC*/ u32 teamPort[2]; // controller port
     /*0x0F4*/ s32 Team_CaptainRosterLoc[2];
     /*0x0FC*/ u16 framesInGameStatus;      // frames since the last SetGameStatus
     /*0x0FE*/ u16 framesInGameStatus_copy; // reset and counted alongside framesInGameStatus
     /*0x100*/ s16 CountdownUntilFade;
     /*0x102*/ s16 _102;
     /*0x104*/ s16 framePlayEnd;
-    /*0x106*/ s16 someCounter;
+    /*0x106*/ s16 framesInAtBatScene;
     /*0x108*/ s16 _108;
-    /*0x10A*/ s16 bOD_framesInLiveBallScene;
+    /*0x10A*/ s16 framesInLiveBallScene;
     /*0x10C*/ s16 frameCountdownAtBeginningOfAtBatLockout;
     /*0x10E*/ u16 scoreBook_teamDisplayed;
     /*0x110*/ u16 scoreBook_batter_pitcherStatsDisplayed;
@@ -962,7 +1003,7 @@ typedef struct _GameControlsStruct {
     /*0x114*/ s16 _114;
     /*0x116*/ s16 scoreBook_logoFadeDirectionLeft_Right;
     /*0x118*/ s16 _118;
-    /*0x11A*/ s16 _11A;
+    /*0x11A*/ s16 endGameScreenShown; // -1 none, 0 scoreboard, 1 stat book
     /*0x11C*/ s16 _11C;
     /*0x11E*/ E(u8, GAME_STATUS) gameStatus;
     /*0x11F*/ E(u8, GAME_STATUS) gameStatus_prev;
@@ -971,28 +1012,29 @@ typedef struct _GameControlsStruct {
     /*0x122*/ u8 framesOfExitingToMenu;
     /*0x123*/ u8 unused_always0;
     /*0x124*/ u8 _124;
-    /*0x125*/ E(u8, TRANSITION_CALCULATION_TYPE) _125;
+    /*0x125*/ E(u8, TRANSITION_CALCULATION_TYPE) gameStatusStep; // step inside gameStatus, reset by SetGameStatus
     /*0x126*/ u8 homeRunWordAnimationCompletedInd;
     /*0x127*/ u8 EventTriggers_EndOfGame;
     /*0x128*/ u8 exitingToMenu;
-    /*0x129*/ u8 EventTriggers_GameHasStarted; // unsure
+    /*0x129*/ u8 gameStartBannerShownInd;
     /*0x12A*/ u8 playBatterWalkupAnimation;
-    /*0x12B*/ u8 pre_PostMiniGameInd;        // unsure
-    /*0x12C*/ u8 minigameLastTurnSuccessInd; // unsure
+    /*0x12B*/ u8 playersResetPending; // the next pitch puts everyone back on their starting spots (the screen faded out)
+    /*0x12C*/ u8 playersJustReset;    // playersResetPending was set when this pitch was prepared
     /*0x12D*/ u8 hudElementLoadingInd;
-    /*0x12E*/ u8 hudLoadingRelated; // unsure
+    /*0x12E*/ u8 hudHiddenBetweenPlays;
     /*0x12F*/ u8 _12F;
     /*0x130*/ E(u8, WIN_TYPE) winType;
-    /*0x131*/ u8 _131[4];
+    /*0x131*/ u8 pausesThisHalfInning[2];
+    /*0x133*/ u8 pausesThisAtBat[2];
     /*0x135*/ u8 writeOnly_always0;
     /*0x136*/ u8 writeOnly_always0_2;
     /*0x137*/ s8 playOverFadeOutStarted;
     /*0x138*/ u8 playOver;
     /*0x139*/ u8 playOverInd;
-    /*0x13A*/ u8 walkOffWinInd; // unsure
+    /*0x13A*/ u8 walkOffWinInd;
     /*0x13B*/ u8 gameOverInd;
     /*0x13C*/ u8 scoutFlag_VsScreenInd;
-    /*0x13D*/ u8 _13D;
+    /*0x13D*/ u8 humanMvpInd; // a human player won the MVP in a single-player game of 5 innings or more
     /*0x13E*/ u8 teamIsCPU[2];
     /*0x140*/ u8 pitcherAIInd[2];
     /*0x142*/ u8 teamAIInd[2];
@@ -1000,14 +1042,14 @@ typedef struct _GameControlsStruct {
     /*0x146*/ u8 batterAIInd[2];
     /*0x148*/ u8 autoRunningInd[2];
     /*0x14A*/ u8 TeamStars[2];
-    /*0x14C*/ u8 IsStarChance;
+    /*0x14C*/ E(u8, STAR_CHANCE_STATE) starChanceState;
     /*0x14D*/ u8 stadiumStarObtained;
     /*0x14E*/ u8 PauseSimulationFrameCount;
     /*0x14F*/ u8 freeFieldingPracticeInd;
     /*0x150*/ frame_t frame_exitMenuShowing;
-    /*0x152*/ frame_t frames_memoryCardWriteOnMVP; // unsure
+    /*0x152*/ frame_t frames_memoryCardWriteOnMVP;
     /*0x154*/ u8 endGameStage;
-    /*0x155*/ u8 rosterLoc_skippingCap; // unsure
+    /*0x155*/ u8 rosterLoc_skippingCap; // counter used while the rosters are filled
     /*0x156*/ u8 _156;
     /*0x157*/ u8 _157;
 } GameControlsStruct; // size: 0x158
@@ -1018,54 +1060,228 @@ typedef struct _GameControlsStruct {
 extern CharacterStats inMemRoster[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
 typedef struct _UnkSimulationRelatedStruct {
-    /*0x00*/ u32 _00; // frameCountRelated
-    /*0x04*/ u8 _04;  // loadingStateRelated?
-    /*0x05*/ u8 _05;  // highLevelSimulationIndicator
-    /*0x06*/ u8 _06;  // highLevelSimulationSomething
+    /*0x00*/ u32 randomCounter; // RandomInt_Sim state
+    /*0x04*/ u8 loadStep;
+    /*0x05*/ u8 holdInd;    // skip the simulation for holdFrames frames
+    /*0x06*/ u8 holdFrames;
     /*0x07*/ u8 _07;
-    /*0x08*/ u8 _08; // endDemo?
-    /*0x09*/ u8 _09;
+    /*0x08*/ u8 demoExitInd; // START was pressed in the demo
+    /*0x09*/ u8 demoExitLoadCancelled;
     // padding 2 bytes
-} UnkSimulationRelatedStruct; // size: 0xC
+} SimulationControl; // size: 0xC
 
-extern UnkSimulationRelatedStruct unkSimulationRelatedStruct;
+typedef enum _PP_PIRANHA_KIND { // 0 to 3 are the ball colours
+    PP_PIRANHA_KIND_ANY_BALL = 4
+} PP_PIRANHA_KIND;
 
-typedef struct _SomeStarDashStruct {
-    /*0x000*/ s16 _0[2];
-    /*0x004*/ u8 _4[6];
-    /*0x00A*/ u8 _pad_A[2]; // 2 bytes of padding for f32 alignment
-    /*0x00C*/ f32 _A;
-    /*0x00E*/ u8 pad[24];
-} SomeStarDashStruct; // size: 0x28
+typedef enum _PP_BALL_KIND { // 0 to 3 are the colours
+    PP_BALL_KIND_BOMB = 5
+} PP_BALL_KIND;
 
-typedef struct _UnkStarDashFloatStruct {
-    /*0x000*/ f32 _0;
-    /*0x004*/ f32 _4;
-    /*0x008*/ f32 _8;
-    /*0x00C*/ f32 _C;
-    /*0x010*/ f32 _10;
-    /*0x014*/ f32 _14;
-    /*0x018*/ f32 _18;
-    /*0x01C*/ f32 _1C;
-    /*0x020*/ s16 _20;
-} UnkStarDashFloatStruct; // size: 0x22
+typedef enum _PP_BALL_STATE {
+    PP_BALL_STATE_FREE = 0,
+    PP_BALL_STATE_HELD = 2,
+    PP_BALL_STATE_THROW_AT_PIRANHA = 3,
+    PP_BALL_STATE_THROW_AT_PLAYER = 4,
+    PP_BALL_STATE_FLYING = 5,
+    PP_BALL_STATE_LOBBED = 6
+} PP_BALL_STATE;
 
-typedef struct _MaybeWallBallStruct {
-    /*0x000*/ f32 _0; // start of wall ball struct?
-    /*0x004*/ f32 _4;
-    /*0x008*/ f32 zPositionOfSomeWall;
-    /*0x00C*/ f32 _C;
-    /*0x010*/ f32 _10;
-    /*0x014*/ f32 _14;
-    /*0x018*/ f32 _18;
-    /*0x01C*/ f32 _1C;
-    /*0x020*/ f32 _20;
-    /*0x024*/ s16 _24;
-    /*0x026*/ s16 _26;
-    /*0x028*/ u8 _28;
-    /*0x029*/ u8 coinGenerationCategory;
-    /*0x02A*/ u8 coinRelated[26];
-} MaybeWallBallStruct; // size: 0x44
+typedef enum _PP_PROJECTILE_STATE {
+    PP_PROJECTILE_STATE_FREE = 0,
+    PP_PROJECTILE_STATE_STRAIGHT = 1,
+    PP_PROJECTILE_STATE_LOBBED = 2
+} PP_PROJECTILE_STATE;
+
+typedef enum _PP_HIT_STATE {
+    PP_HIT_STATE_NONE = 0,
+    PP_HIT_STATE_KNOCKED_BACK = 1,
+    PP_HIT_STATE_RECOVERING = 2
+} PP_HIT_STATE;
+
+typedef enum _PP_CROUCH_STATE {
+    PP_CROUCH_STATE_STANDING = 0,
+    PP_CROUCH_STATE_CROUCHING = 1,
+    PP_CROUCH_STATE_CROUCHED = 2,
+    PP_CROUCH_STATE_STANDING_UP = 3
+} PP_CROUCH_STATE;
+
+typedef enum _SD_COIN_STATE {
+    SD_COIN_STATE_FREE = 0,
+    SD_COIN_STATE_LOOSE = 1,
+    SD_COIN_STATE_IN_BAG = 2,
+    SD_COIN_STATE_COLLECTED = 3
+} SD_COIN_STATE;
+
+typedef enum _SD_POWERUP {
+    SD_POWERUP_NONE = 0,
+    SD_POWERUP_SPEED_UP = 1,
+    SD_POWERUP_SLOW_DOWN = 2
+} SD_POWERUP;
+
+typedef enum _TOY_FIELD_SLOT_EVENT {
+    TOY_FIELD_SLOT_EVENT_STEAL_FROM_ALL = 0,
+    TOY_FIELD_SLOT_EVENT_1 = 1,
+    TOY_FIELD_SLOT_EVENT_BASES_LOADED = 2,
+    TOY_FIELD_SLOT_EVENT_STEAL_FROM_ONE = 3,
+    TOY_FIELD_SLOT_EVENT_STEAL_FROM_LEADER = 4,
+    TOY_FIELD_SLOT_EVENT_SWAP_POINTS = 5,
+    TOY_FIELD_SLOT_EVENT_ALL_HITS = 6,
+    TOY_FIELD_SLOT_EVENT_LOSE_POINTS = 7,
+    TOY_FIELD_SLOT_EVENT_OUT = 8
+} TOY_FIELD_SLOT_EVENT;
+
+typedef enum _PP_SPAWNER_MODE {
+    PP_SPAWNER_MODE_HIDDEN = 0,
+    PP_SPAWNER_MODE_EMERGING = 1,
+    PP_SPAWNER_MODE_ACTIVE = 2,
+    PP_SPAWNER_MODE_RETRACTING = 3,
+    PP_SPAWNER_MODE_DEFEATED = 4
+} PP_SPAWNER_MODE;
+
+typedef enum _PP_SPAWNER_ANIM {
+    PP_SPAWNER_ANIM_IDLE = 0,
+    PP_SPAWNER_ANIM_HIT = 1,
+    PP_SPAWNER_ANIM_APPEAR = 2,
+    PP_SPAWNER_ANIM_SPIT = 3,
+    PP_SPAWNER_ANIM_DEFEATED = 4,
+    PP_SPAWNER_ANIM_BIG_HIT = 5,
+    PP_SPAWNER_ANIM_NONE = 0xFF
+} PP_SPAWNER_ANIM;
+
+typedef enum _SD_THWOMP_STATE {
+    SD_THWOMP_STATE_WAIT = 0,
+    SD_THWOMP_STATE_HOVER = 1,
+    SD_THWOMP_STATE_FALL = 2,
+    SD_THWOMP_STATE_GROUNDED = 3,
+    SD_THWOMP_STATE_KICKED = 4,
+    SD_THWOMP_STATE_RISE = 5
+} SD_THWOMP_STATE;
+
+typedef enum _WALL_BALL_WALL_STATE {
+    WALL_BALL_WALL_STATE_NONE = 0,
+    WALL_BALL_WALL_STATE_DROPPING_IN = 1,
+    WALL_BALL_WALL_STATE_SLIDING_FORWARD = 2,
+    WALL_BALL_WALL_STATE_STANDING = 3,
+    WALL_BALL_WALL_STATE_BROKEN = 4,
+    WALL_BALL_WALL_STATE_BREAK_ANIM = 5
+} WALL_BALL_WALL_STATE;
+
+typedef enum _WALL_BALL_WALL_KIND {
+    WALL_BALL_WALL_KIND_NORMAL = 0,
+    WALL_BALL_WALL_KIND_BOWSER = 1,
+    WALL_BALL_WALL_KIND_NOTE_BLOCK = 2
+} WALL_BALL_WALL_KIND;
+
+/* One piranha plant of Piranha Panic. */
+typedef struct _PPSpawner {
+    /*0x00*/ VecXYZ pos;
+    /*0x0C*/ f32 _0C; // _0C, angle and _14 are cleared together
+    /*0x10*/ f32 angle;
+    /*0x14*/ f32 _14;
+    /*0x18*/ s16 framesSinceAppeared;
+    /*0x1A*/ s16 modeFrames;
+    /*0x1C*/ s16 modeTimer; // counts down the hidden wait, the emerge and the recovery
+    /*0x1E*/ s16 framesSinceHit; // 0 = not hit
+    /*0x20*/ s16 bigSpitFrames;
+    /*0x22*/ s16 _22;
+    /*0x24*/ s16 _24;
+    /*0x26*/ s16 spitWindupFrames;
+    /*0x28*/ s16 animFrames;
+    /*0x2A*/ E(u8, PP_SPAWNER_MODE) mode;
+    /*0x2B*/ E(u8, BOOL) isBig; // the special plant that accepts any ball
+    /*0x2C*/ u8 kind; // hole / ball kind it accepts; 4 = any
+    /*0x2D*/ u8 hitsLeft;
+    /*0x2E*/ u8 spitPendingInd;
+    /*0x2F*/ s8 queue[4]; // players it still has to spit at
+    /*0x33*/ E(u8, PP_SPAWNER_ANIM) anim;
+    /*0x34*/ s8 targetFielder;
+    /*0x35*/ s8 targetPlayer;
+    /*0x36*/ u8 _36[2];
+} PPSpawner; // size: 0x38
+
+/* A fireball spat by a piranha plant. */
+typedef struct _PPProjectile {
+    /*0x00*/ VecXYZ pos;
+    /*0x0C*/ VecXYZ vel;
+    /*0x18*/ f32 gravity;
+    /*0x1C*/ s32 targetPlayer;
+    /*0x20*/ s16 frames;
+    /*0x22*/ s16 _22; // targetPlayer again, never read
+    /*0x24*/ s16 _24;
+    /*0x26*/ u8 state; // 0 free, 1 straight, 2 lobbed
+    /*0x27*/ u8 _27;
+} PPProjectile; // size: 0x28
+
+typedef struct _PPAI {
+    /*0x0*/ s16 timer;
+    /*0x2*/ s8 state;
+    /*0x3*/ s8 selection;
+} PPAI; // size: 0x4
+
+typedef struct _SDFireBarFlame {
+    /*0x00*/ VecXYZ pos;
+    /*0x0C*/ u8 _0C[0x22 - 0x0C];
+    /*0x22*/ s16 _22;
+    /*0x24*/ u8 _24[2];
+    /*0x26*/ E(u8, BOOL) active;
+    /*0x27*/ u8 _27;
+} SDFireBarFlame; // size: 0x28
+
+typedef struct _SDFireBar {
+    /*0x00*/ VecXYZ start;
+    /*0x0C*/ VecXYZ end;
+} SDFireBar; // size: 0x18
+
+typedef struct _SDCoinBag {
+    /*0x00*/ VecXYZ pos;
+    /*0x0C*/ VecXYZ vel;
+    /*0x18*/ s32 coin[10];
+    /*0x40*/ u8 active;
+    /*0x41*/ u8 _41[3];
+} SDCoinBag; // size: 0x44
+
+typedef struct _SDThwomp {
+    /*0x00*/ VecXYZ pos;
+    /*0x0C*/ VecXYZ vel;
+    /*0x18*/ VecXYZ rot;
+    /*0x24*/ VecXYZ rotVel;
+    /*0x30*/ f32 sectorStart; // degrees around the pillar this Thwomp may land in
+    /*0x34*/ f32 sectorEnd;
+    /*0x38*/ s16 timer;
+    /*0x3A*/ s16 frames;
+    /*0x3C*/ s8 owner;
+    /*0x3D*/ E(u8, SD_THWOMP_STATE) state;
+    /*0x3E*/ E(u8, BOOL) stunSfxPending;
+    /*0x3F*/ u8 stunSfxFrames;
+} SDThwomp; // size: 0x40
+
+typedef struct _SDAI {
+    /*0x0*/ f32 avoidMargin; // extra fire-bar clearance, 3.0 or 1.5
+    /*0x4*/ s16 angle;
+    /*0x6*/ u8 state;
+    /*0x7*/ s8 counter;
+} SDAI; // size: 0x8
+
+typedef struct _SDAIState {
+    /*0x00*/ SDAI ai[4];
+    /*0x20*/ f32 rotSin;
+    /*0x24*/ f32 rotCos;
+} SDAIState; // size: 0x28
+
+typedef struct _WallBallWall {
+    /*0x00*/ VecXYZ pos;
+    /*0x0C*/ VecXYZ targetPos;
+    /*0x18*/ f32 tiltAngle; // wobble after a hit that does not break the wall
+    /*0x1C*/ f32 tiltVelocity;
+    /*0x20*/ f32 tiltAcceleration;
+    /*0x24*/ s16 strength; // pitch power still needed to break it
+    /*0x26*/ s16 _26;
+    /*0x28*/ E(u8, WALL_BALL_WALL_STATE) state;
+    /*0x29*/ E(u8, WALL_BALL_WALL_KIND) kind;
+    /*0x2A*/ u8 row; // 0 = nearest the pitcher
+    /*0x2B*/ u8 _2B;
+} WallBallWall; // size: 0x2C
 
 typedef enum _BB_BARREL_STATE {
     BB_BARREL_STATE_EMPTY = 0,
@@ -1086,28 +1302,15 @@ typedef struct _BB_barrelStruct {
     /*0x000*/ VecXYZ currentPos;
     /*0x00C*/ VecXYZ desiredPos;
     /*0x018*/ VecXYZ posAtStartOfTurn;
-    /*0x024*/ f32 velo_bounceUpOnBlowUp;
-    /*0x028*/ f32 _28;
+    /*0x024*/ f32 bounceVelocityY;
+    /*0x028*/ f32 bounceFloorY; // where the bounce ends
     /*0x02C*/ s16 animationCounter;
     /*0x02E*/ s16 delayUntilBlownUp;
     /*0x030*/ E(u8, BB_BARREL_STATE) barrelState;
     /*0x031*/ E(u8, BB_BARREL_COLOUR) barrelColour;
-    /*0x032*/ u8 replacingBarrelInd;
+    /*0x032*/ E(u8, BOOL) bouncingInd;
     /*0x033*/ u8 pad;
 } BB_barrelStruct; // size: 0x34
-
-typedef struct _UnkStructMinigame {
-    /*0x000*/ VecXYZ _0;
-    /*0x00C*/ VecXYZ _C;
-    /*0x018*/ s32 _18;
-    /*0x01C*/ s32 _1C;
-    /*0x020*/ u8 pad4[28];
-    /*0x03C*/ s32 _3C;
-    /*0x040*/ u8 _40[4];
-    /*0x044*/ VecXYZ _44;
-    /*0x050*/ VecXYZ _50;
-    /*0x05C*/ VecXYZ _5C;
-} UnkStructMinigame; // size: 0x68
 
 typedef struct _MiniGameControlStruct {
     /*0x000*/ s8 characterIndex[4];
@@ -1119,7 +1322,7 @@ typedef struct _MiniGameControlStruct {
     /*0x009*/ u8 _9;
     /*0x00A*/ u8 _A;
     /*0x00B*/ u8 _B;
-    /*0x00C*/ u8 battingHandedness[4];
+    /*0x00C*/ u8 aiControlledInd[4];
     /*0x010*/ u8 aIStrength[6];
 } MiniGameControlStruct; // size: 0x16
 
@@ -1147,7 +1350,7 @@ typedef struct _MinigamePlayerSlots {
     /*0x00C*/ E(u8, BOOL) aiControlledInd[4];
     /*0x010*/ u8 aiStrength[4];
     /*0x014*/ s8 playOrder[4]; // shuffled participant order
-    /*0x018*/ s8 _18[4];
+    /*0x018*/ s8 shufflePool[4]; // slots not picked yet while the order is shuffled, -1 = picked
     /*0x01C*/ u8 rank[4]; // 1 = first, ties share a rank
     /*0x020*/ u8 rankCopy[4]; // rank as computed when the minigame ended
     /*0x024*/ u8 batterInd[4]; // slot is currently batting
@@ -1160,10 +1363,10 @@ typedef struct _MinigamePlayerSlots {
 /* Shared by Star Dash, Chain Chomp Sprint and the pitching machine. */
 typedef struct _MinigamePowerupStruct {
     /*0x000*/ VecXYZ pos;
-    /*0x00C*/ VecXYZ _0C;
+    /*0x00C*/ VecXYZ velocity;
     /*0x018*/ f32 basePathPos; // Chain Chomp Sprint: same units as fractionalBasesRan
     /*0x01C*/ s16 timer;
-    /*0x01E*/ E(u8, BOOL) activeInd;
+    /*0x01E*/ E(u8, BOOL) activeInd; // Star Dash stores an SD_POWERUP here
     /*0x01F*/ u8 pad;
 } MinigamePowerupStruct; // size: 0x20
 
@@ -1195,7 +1398,7 @@ typedef struct _ChainChompSprintAI {
     /*0x003*/ s8 dodgeDelay;
     /*0x004*/ s8 bPressDelay;
     /*0x005*/ u8 targetKind; // 0 none, 2 coin, 3 gem row, 4 special item
-    /*0x006*/ s8 _6;
+    /*0x006*/ s8 stopCycle; // 120-frame cycle of the chomp's wait in which it stops running, 0x7F = none
     /*0x007*/ s8 decisionDelay;
 } ChainChompSprintAI; // size: 0x8
 
@@ -1212,7 +1415,10 @@ typedef enum _TOY_FIELD_RESULT {
     TOY_FIELD_RESULT_HOMERUN = 6,
     TOY_FIELD_RESULT_WALK = 7,
     TOY_FIELD_RESULT_HIT_BY_PITCH = 8,
-    // 9/10 spawn coins, 11 and 12 are still unidentified
+    TOY_FIELD_RESULT_COIN_PANEL_1 = 9,
+    TOY_FIELD_RESULT_COIN_PANEL_2 = 10,
+    TOY_FIELD_RESULT_SLOT_MACHINE = 11,
+    TOY_FIELD_RESULT_ALL_PANELS_HIT = 12
 } TOY_FIELD_RESULT;
 
 /*None	0
@@ -1258,6 +1464,42 @@ typedef enum _MINIGAME_DIFFICULTY {
 dropInNewWalls	1
 pitchOrWaitingForPitch	2	*/
 
+// g_Minigame.turnOverStatus
+typedef enum _MINIGAME_TURN_STATUS {
+    MINIGAME_TURN_STATUS_PLAYING = 0,
+    MINIGAME_TURN_STATUS_JUST_ENDED = 1,
+    MINIGAME_TURN_STATUS_COUNTDOWN = 2 // the end-of-turn countdown is running
+} MINIGAME_TURN_STATUS;
+
+// event banners queued with minigameQueueHudEvent
+typedef enum _MINIGAME_HUD_EVENT {
+    MINIGAME_HUD_EVENT_NONE = 0,
+    MINIGAME_HUD_EVENT_GOAL_REACHED = 1,
+    MINIGAME_HUD_EVENT_START = 2,
+    MINIGAME_HUD_EVENT_TIME_UP = 3,
+    MINIGAME_HUD_EVENT_NEW_ROUND = 4 // also shows the round number
+} MINIGAME_HUD_EVENT;
+
+// g_Minigame.charSelectState
+typedef enum _MINIGAME_CHAR_SELECT_STATE {
+    MINIGAME_CHAR_SELECT_STATE_PICK_CHARACTERS = 0,
+    MINIGAME_CHAR_SELECT_STATE_OPPONENT_COUNT = 1, // how many CPU opponents to add
+    MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS = 2,
+    MINIGAME_CHAR_SELECT_STATE_PICK_OPPONENTS = 3, // pick the CPU opponents' characters
+    MINIGAME_CHAR_SELECT_STATE_OPPONENT_STRENGTH = 4,
+    MINIGAME_CHAR_SELECT_STATE_DIFFICULTY = 5,
+    MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS_RANDOM = 6, // reached from the difficulty menu and in a grand prix
+    MINIGAME_CHAR_SELECT_STATE_DONE = 7,
+    MINIGAME_CHAR_SELECT_STATE_DONE_RANDOM = 8 // the opponents are picked by the game
+} MINIGAME_CHAR_SELECT_STATE;
+
+// g_Minigame.selectSlotState
+typedef enum _MINIGAME_SLOT_STATE {
+    MINIGAME_SLOT_STATE_EMPTY = -1,
+    MINIGAME_SLOT_STATE_HUMAN = 0,
+    MINIGAME_SLOT_STATE_CPU = 1
+} MINIGAME_SLOT_STATE;
+
 typedef enum _WALL_BALL_GAME_STATE {
     WALL_BALL_GAME_STATE_CALCULATE_NEW_WALLS = 0,
     WALL_BALL_GAME_STATE_DROP_IN_NEW_WALLS = 1,
@@ -1265,412 +1507,40 @@ typedef enum _WALL_BALL_GAME_STATE {
 } WALL_BALL_GAME_STATE;
 
 typedef struct _MiniGameStruct {
-    /*0x000*/ u8 _0;
-    /*0x001*/ u8 _1;
-    /*0x002*/ u8 _2;
-    /*0x003*/ u8 _3;
-    /*0x004*/ u8 _4;
-    /*0x005*/ u8 _5;
-    /*0x006*/ u8 _6;
-    /*0x007*/ u8 _7;
-    /*0x008*/ u8 _8;
-    /*0x009*/ u8 _9;
-    /*0x00A*/ u8 _A;
-    /*0x00B*/ u8 _B;
-    /*0x00C*/ u8 _C;
-    /*0x00D*/ u8 _D;
-    /*0x00E*/ u8 _E;
-    /*0x00F*/ u8 _F;
-    /*0x010*/ u8 _10;
-    /*0x011*/ u8 _11;
-    /*0x012*/ u8 _12;
-    /*0x013*/ u8 _13;
-    /*0x014*/ u8 _14;
-    /*0x015*/ u8 _15;
-    /*0x016*/ u8 _16;
-    /*0x017*/ u8 _17;
-    /*0x018*/ u8 _18;
-    /*0x019*/ u8 _19;
-    /*0x01A*/ u8 _1A;
-    /*0x01B*/ u8 _1B;
-    /*0x01C*/ s16 _1C;
-    /*0x01E*/ s16 _1E;
-    /*0x020*/ u8 _20;
-    /*0x021*/ u8 _21;
-    /*0x022*/ u8 _22;
-    /*0x023*/ u8 _23;
-    /*0x024*/ u8 _24;
-    /*0x025*/ u8 _25;
-    /*0x026*/ u8 _26;
-    /*0x027*/ u8 _27;
-    /*0x028*/ u8 _28;
-    /*0x029*/ u8 _29;
-    /*0x02A*/ u8 _2A;
-    /*0x02B*/ u8 _2B;
-    /*0x02C*/ u8 _2C;
-    /*0x02D*/ u8 _2D;
-    /*0x02E*/ u8 _2E;
-    /*0x02F*/ u8 _2F;
-    /*0x030*/ u8 _30;
-    /*0x031*/ u8 _31;
-    /*0x032*/ u8 _32;
-    /*0x033*/ u8 _33;
-    /*0x034*/ s8 chasedPlayer;
-    /*0x035*/ u8 _35[3];
-    /*0x038*/ f32 _38;
-    /*0x03C*/ f32 _3C;
-    /*0x040*/ f32 _40[4];
-    /*0x050*/ s16 _50;
-    /*0x052*/ s16 _52;
-    /*0x054*/ s16 _54;
-    /*0x056*/ s16 _56;
-    /*0x058*/ s16 _58;
-    /*0x05A*/ s16 _5A[4];
-    /*0x062*/ u8 _62;
-    /*0x063*/ u8 _63;
-    /*0x064*/ u8 _64;
-    /*0x065*/ u8 _65;
-    /*0x066*/ u8 _66;
-    /*0x067*/ u8 _67;
-    /*0x068*/ u8 _68;
-    /*0x069*/ u8 _69;
-    /*0x06A*/ u8 _6A;
-    /*0x06B*/ u8 _6B[5];
-    /*0x070*/ u8 _70[26];
-    /*0x08A*/ s16 _8A[8];
-    /*0x09A*/ u8 _9A[14];
-    /*0x0A8*/ f32 _A8;
-    /*0x0AC*/ f32 _AC;
-    /*0x0B0*/ f32 _B0;
-    /*0x0B4*/ f32 _B4;
-    /*0x0B8*/ f32 _B8;
-    /*0x0BC*/ f32 _BC;
-    /*0x0C0*/ f32 _C0;
-    /*0x0C4*/ s32 _C4;
-
-    /*0x0CA*/ SomeStarDashStruct _CA;
-    /*0x0F2*/ SomeStarDashStruct _F2;
-    /*0x11A*/ SomeStarDashStruct _11A;
-    /*0x142*/ SomeStarDashStruct _142;
-    /*0x16A*/ SomeStarDashStruct _16A;
-    /*0x192*/ SomeStarDashStruct _192;
-    /*0x1BA*/ SomeStarDashStruct _1BA;
-    /*0x1E2*/ SomeStarDashStruct _1E2;
-    /*0x20A*/ SomeStarDashStruct _20A;
-    /*0x230*/ s16 _230;
-    /*0x232*/ s16 _232[2];
-    /*0x236*/ u8 _236[2];
-    /*0x238*/ UnkStarDashFloatStruct _238;
-    /*0x25A*/ SomeStarDashStruct _25A;
-    /*0x282*/ SomeStarDashStruct _282;
-    /*0x2AA*/ SomeStarDashStruct _2AA;
-    /*0x2D2*/ SomeStarDashStruct _2D2;
-    /*0x2FA*/ SomeStarDashStruct _2FA;
-    /*0x322*/ SomeStarDashStruct _322;
-    /*0x34A*/ u8 pad[2];
-    /*0x34E*/ u8 _34E[40];
-    /*0x376*/ u8 _376[40];
-    /*0x39E*/ u8 _39E[40];
-    /*0x3C6*/ u8 _3C6[40];
-    /*0x3EE*/ u8 _3EE[40];
-    /*0x416*/ u8 _416[40];
-    /*0x43E*/ u8 _43E[40];
-    /*0x466*/ u8 _466[40];
-    /*0x48E*/ u8 _48E[40];
-    /*0x4B6*/ u8 _4B6[40];
-    /*0x4DE*/ u8 _4DE[40];
-    /*0x506*/ u8 _506[40];
-    /*0x52E*/ u8 _52E[40];
-    /*0x556*/ u8 _556[40];
-    /*0x57E*/ u8 _57E[40];
-    /*0x5A6*/ u8 _5A6[40];
-    /*0x5CE*/ u8 _5CE[40];
-    /*0x5F6*/ u8 _5F6[40];
-    /*0x61E*/ u8 _61E[40];
-    /*0x646*/ u8 _646[40];
-    /*0x66E*/ u8 _66E[40];
-    /*0x696*/ u8 _696[40];
-    /*0x6BE*/ u8 _6BE[40];
-    /*0x6E6*/ u8 _6E6[2];
-    /*0x6E8*/ f32 _6E8;
-    /*0x6EC*/ f32 _6EC;
-    /*0x6F0*/ f32 _6F0;
-    /*0x6F4*/ f32 _6F4;
-    /*0x6F8*/ f32 _6F8;
-    /*0x6FC*/ f32 _6FC;
-    /*0x700*/ f32 _700;
-    /*0x704*/ f32 _704;
-    /*0x708*/ f32 _708;
-    /*0x70C*/ f32 _70C;
-    /*0x710*/ f32 _710;
-    /*0x714*/ f32 _714;
-    /*0x718*/ u8 pad2[12];
-    /*0x724*/ s16 _724;
-    /*0x726*/ s16 _726;
-    /*0x728*/ s16 _728;
-    /*0x72A*/ u8 _72A;
-    /*0x72B*/ u8 _72B;
-    /*0x72C*/ MaybeWallBallStruct wallBallStruct;
-    /*0x770*/ u8 _770[16];
-    /*0x780*/ u8 _780;
-    /*0x781*/ u8 _781;
-    /*0x782*/ u8 _782;
-    /*0x783*/ u8 _783;
-    /*0x784*/ u8 _784;
-    /*0x785*/ u8 _785;
-    /*0x786*/ u8 _786;
-    /*0x787*/ u8 _787;
-    /*0x788*/ u8 _788;
-    /*0x789*/ u8 _789;
-    /*0x78A*/ u8 _78A;
-    /*0x78B*/ u8 _78B;
-    /*0x78C*/ u8 _78C;
-    /*0x78D*/ u8 _78D;
-    /*0x78E*/ u8 _78E;
-    /*0x78F*/ u8 _78F;
-    /*0x790*/ u8 _790;
-    /*0x791*/ u8 _791;
-    /*0x792*/ u8 _792;
-    /*0x793*/ u8 _793;
-    /*0x794*/ u8 _794;
-    /*0x795*/ u8 _795;
-    /*0x796*/ u8 _796;
-    /*0x797*/ u8 _797;
-    /*0x798*/ u8 _798;
-    /*0x799*/ u8 _799;
-    /*0x79A*/ u8 _79A;
-    /*0x79B*/ u8 _79B;
-    /*0x79C*/ u8 _79C;
-    /*0x79D*/ u8 _79D;
-    /*0x79E*/ u8 _79E;
-    /*0x79F*/ u8 _79F;
-    /*0x7A0*/ u8 _7A0;
-    /*0x7A1*/ u8 _7A1;
-    /*0x7A2*/ u8 _7A2;
-    /*0x7A3*/ u8 _7A3;
-    /*0x7A4*/ u8 _7A4;
-    /*0x7A5*/ u8 _7A5;
-    /*0x7A6*/ u8 _7A6;
-    /*0x7A7*/ u8 _7A7;
-    /*0x7A8*/ u8 _7A8;
-    /*0x7A9*/ u8 _7A9;
-    /*0x7AA*/ u8 _7AA;
-    /*0x7AB*/ u8 _7AB;
-    /*0x7AC*/ u8 _7AC;
-    /*0x7AD*/ u8 _7AD;
-    /*0x7AE*/ u8 _7AE;
-    /*0x7AF*/ u8 _7AF;
-    /*0x7B0*/ u8 _7B0;
-    /*0x7B1*/ u8 _7B1;
-    /*0x7B2*/ u8 _7B2;
-    /*0x7B3*/ u8 _7B3;
-    /*0x7B4*/ u8 _7B4;
-    /*0x7B5*/ u8 _7B5;
-    /*0x7B6*/ u8 _7B6;
-    /*0x7B7*/ u8 _7B7;
-    /*0x7B8*/ u8 _7B8;
-    /*0x7B9*/ u8 _7B9;
-    /*0x7BA*/ u8 _7BA;
-    /*0x7BB*/ u8 _7BB;
-    /*0x7BC*/ u8 _7BC;
-    /*0x7BD*/ u8 _7BD;
-    /*0x7BE*/ u8 _7BE;
-    /*0x7BF*/ u8 _7BF;
-    /*0x7C0*/ u8 _7C0;
-    /*0x7C1*/ u8 _7C1;
-    /*0x7C2*/ u8 _7C2;
-    /*0x7C3*/ u8 _7C3;
-    /*0x7C4*/ u8 _7C4;
-    /*0x7C5*/ u8 _7C5;
-    /*0x7C6*/ u8 _7C6;
-    /*0x7C7*/ u8 _7C7;
-    /*0x7C8*/ u8 _7C8;
-    /*0x7C9*/ u8 _7C9;
-    /*0x7CA*/ u8 _7CA;
-    /*0x7CB*/ u8 _7CB;
-    /*0x7CC*/ u8 _7CC;
-    /*0x7CD*/ u8 _7CD;
-    /*0x7CE*/ u8 _7CE;
-    /*0x7CF*/ u8 _7CF;
-    /*0x7D0*/ u8 _7D0;
-    /*0x7D1*/ u8 _7D1;
-    /*0x7D2*/ u8 _7D2;
-    /*0x7D3*/ u8 _7D3;
-    /*0x7D4*/ u8 _7D4;
-    /*0x7D5*/ u8 _7D5;
-    /*0x7D6*/ u8 _7D6;
-    /*0x7D7*/ u8 _7D7;
-    /*0x7D8*/ u8 _7D8;
-    /*0x7D9*/ u8 _7D9;
-    /*0x7DA*/ u8 _7DA;
-    /*0x7DB*/ u8 _7DB;
-    /*0x7DC*/ u8 _7DC;
-    /*0x7DD*/ u8 _7DD;
-    /*0x7DE*/ u8 _7DE;
-    /*0x7DF*/ u8 _7DF;
-    /*0x7E0*/ u8 _7E0;
-    /*0x7E1*/ u8 _7E1;
-    /*0x7E2*/ u8 _7E2;
-    /*0x7E3*/ u8 _7E3;
-    /*0x7E4*/ u8 _7E4;
-    /*0x7E5*/ u8 _7E5;
-    /*0x7E6*/ u8 _7E6;
-    /*0x7E7*/ u8 _7E7;
-    /*0x7E8*/ u8 _7E8;
-    /*0x7E9*/ u8 _7E9;
-    /*0x7EA*/ u8 _7EA;
-    /*0x7EB*/ u8 _7EB;
-    /*0x7EC*/ u8 _7EC;
-    /*0x7ED*/ u8 _7ED;
-    /*0x7EE*/ u8 _7EE;
-    /*0x7EF*/ u8 _7EF;
-    /*0x7F0*/ u8 _7F0;
-    /*0x7F1*/ u8 _7F1;
-    /*0x7F2*/ u8 _7F2;
-    /*0x7F3*/ u8 _7F3;
-    /*0x7F4*/ u8 _7F4;
-    /*0x7F5*/ u8 _7F5;
-    /*0x7F6*/ u8 _7F6;
-    /*0x7F7*/ u8 _7F7;
-    /*0x7F8*/ u8 _7F8;
-    /*0x7F9*/ u8 _7F9;
-    /*0x7FA*/ u8 _7FA;
-    /*0x7FB*/ u8 _7FB;
-    /*0x7FC*/ u8 _7FC;
-    /*0x7FD*/ u8 _7FD;
-    /*0x7FE*/ u8 _7FE;
-    /*0x7FF*/ u8 _7FF;
-    /*0x800*/ u8 _800;
-    /*0x801*/ u8 _801;
-    /*0x802*/ u8 _802;
-    /*0x803*/ u8 _803;
-    /*0x804*/ u8 _804;
-    /*0x805*/ u8 _805;
-    /*0x806*/ u8 _806;
-    /*0x807*/ u8 _807;
-    /*0x808*/ u8 _808;
-    /*0x809*/ u8 _809;
-    /*0x80A*/ u8 _80A;
-    /*0x80B*/ u8 _80B;
-    /*0x80C*/ u8 _80C;
-    /*0x80D*/ u8 _80D;
-    /*0x80E*/ u8 _80E;
-    /*0x80F*/ u8 _80F;
-    /*0x810*/ u8 _810;
-    /*0x811*/ u8 _811;
-    /*0x812*/ u8 _812;
-    /*0x813*/ u8 _813;
-    /*0x814*/ u8 _814;
-    /*0x815*/ u8 _815;
-    /*0x816*/ u8 _816;
-    /*0x817*/ u8 _817;
-    /*0x818*/ u8 _818;
-    /*0x819*/ u8 _819;
-    /*0x81A*/ u8 _81A;
-    /*0x81B*/ u8 _81B;
-    /*0x81C*/ u8 _81C;
-    /*0x81D*/ u8 _81D;
-    /*0x81E*/ u8 _81E;
-    /*0x81F*/ u8 _81F;
-    /*0x820*/ u8 _820;
-    /*0x821*/ u8 _821;
-    /*0x822*/ u8 _822;
-    /*0x823*/ u8 _823;
-    /*0x824*/ u8 _824;
-    /*0x825*/ u8 _825;
-    /*0x826*/ u8 _826;
-    /*0x827*/ u8 _827;
-    /*0x828*/ u8 _828;
-    /*0x829*/ u8 _829;
-    /*0x82A*/ u8 _82A;
-    /*0x82B*/ u8 _82B;
-    /*0x82C*/ u8 _82C;
-    /*0x82D*/ u8 _82D;
-    /*0x82E*/ u8 _82E;
-    /*0x82F*/ u8 _82F;
-    /*0x830*/ u8 _830;
-    /*0x831*/ u8 _831;
-    /*0x832*/ u8 _832;
-    /*0x833*/ u8 _833;
-    /*0x834*/ u8 _834;
-    /*0x835*/ u8 _835;
-    /*0x836*/ u8 _836;
-    /*0x837*/ u8 _837;
-    /*0x838*/ u8 _838;
-    /*0x839*/ u8 _839;
-    /*0x83A*/ u8 _83A;
-    /*0x83B*/ u8 _83B;
-    /*0x83C*/ u8 _83C;
-    /*0x83D*/ u8 _83D;
-    /*0x83E*/ u8 _83E;
-    /*0x83F*/ u8 _83F;
-    /*0x840*/ u8 _840;
-    /*0x841*/ u8 _841;
-    /*0x842*/ u8 _842;
-    /*0x843*/ u8 _843;
-    /*0x844*/ u8 _844;
-    /*0x845*/ u8 _845;
-    /*0x846*/ u8 _846;
-    /*0x847*/ u8 _847;
-    /*0x848*/ u8 _848;
-    /*0x849*/ u8 _849;
-    /*0x84A*/ u8 _84A;
-    /*0x84B*/ u8 _84B;
-    /*0x84C*/ u8 _84C;
-    /*0x84D*/ u8 _84D;
-    /*0x84E*/ u8 _84E;
-    /*0x84F*/ u8 _84F;
-    /*0x850*/ u8 _850;
-    /*0x851*/ u8 _851;
-    /*0x852*/ u8 _852;
-    /*0x853*/ u8 _853;
-    /*0x854*/ u8 _854;
-    /*0x855*/ u8 _855;
-    /*0x856*/ u8 _856;
-    /*0x857*/ u8 _857;
-    /*0x858*/ u8 _858;
-    /*0x859*/ u8 _859;
-    /*0x85A*/ u8 _85A;
-    /*0x85B*/ u8 _85B;
-    /*0x85C*/ s16 _85C;
-    /*0x85E*/ u8 wallBallWall2Pos;
-    /*0x85F*/ u8 pad3;
+    /*0x000*/ PPSpawner pP_spawners[3];
+    /*0x0A8*/ union {
+        PPProjectile pP_projectiles[40];
+        SDFireBarFlame sD_fireBarFlames[40]; // 10 flames per fire bar
+    };
+    /*0x6E8*/ VecXYZ sD_starPos;
+    /*0x6F4*/ VecXYZ sD_starPath[3];
+    /*0x718*/ u8 _718[12];
+    /*0x724*/ s16 sD_starFrames;
+    /*0x726*/ s16 sD_starPathFrames;
+    /*0x728*/ s16 sD_starPathDuration;
+    /*0x72A*/ E(u8, BOOL) sD_starActiveInd;
+    /*0x72B*/ u8 sD_starBounces;
+    /*0x72C*/ WallBallWall wallBallWalls[7];
     /*0x860*/ BB_barrelStruct barrels[15];
-    /*0xB6C*/ UnkStructMinigame _B6C;
-    /*0xBD4*/ VecXYZ _BD4;
-    /*0xBE0*/ f32 _BE0;
-    /*0xBE4*/ f32 _BE4;
-    /*0xBE8*/ s16 _BE8;
-    /*0xBEA*/ s16 _BEA;
-    /*0xBEC*/ u8 _BEC;
-    /*0xBED*/ u8 _BED;
-    /*0xBEE*/ u8 _BEE;
-    /*0xBEF*/ u8 _BEF[62];
-    /*0xC2D*/ u8 _C2D[7];
-    /*0xC34*/ s16 _C34;
-    /*0xC36*/ s16 _C36;
-    /*0xC38*/ u8 _C38;
-    /*0xC39*/ u8 _C39[52];
-    /*0xC6D*/ u8 _C6D[64];
-    /*0xCAD*/ u8 _CAD;
-    /*0xCAE*/ u8 pad4[2];
+    /*0xB6C*/ SDCoinBag sD_coinBag;
+    /*0xBB0*/ SDThwomp sD_thwomps[4];
     /*0xCB0*/ MinigamePowerupStruct powerup;
-    /* Minigame coin/collectible pool. The wallBall_* names are wall_ball.c's
-     * single-element views of the same arrays. */
+    /* Pool of the coins of Toy Field, Wall Ball, Chain Chomp Sprint and Star Dash
+     * and of the balls of Piranha Panic. */
     /*0xCD0*/ union {
-        VecXYZ wallBall_coinCoordinates;
         VecXYZ coinPos[100];
+        VecXYZ pP_ballPos[50];
     };
     /*0x1180*/ union {
-        VecXYZ wallBall_coinVelocity;
         VecXYZ coinVelocity[100];
+        VecXYZ pP_ballVelocity[50];
     };
     /*0x1630*/ f32 coinBasePathPos[100]; // Chain Chomp Sprint
     /*0x17C0*/ u32 minigameElapsedFrames;
     /*0x17C4*/ u32 minigameFramesRemaining;
     /*0x17C8*/ union {
-        s16 wallBall_coinsVisibleFrameCounter;
         s16 coinFrameCounter[100];
+        s16 pP_ballFrames[50];
     };
     /*0x1890*/ s16 miniGameCurrentPoints[4];
     /*0x1898*/ s16 miniGameLatestPoints[4];
@@ -1706,14 +1576,14 @@ typedef struct _MiniGameStruct {
     /*0x1908*/ s8 soloPlayerSlot;
     /*0x1909*/ u8 multiPlayerInd;
     /*0x190A*/ u8 challengeModeInd;
-    /*0x190B*/ u8 turnOverStatus;
+    /*0x190B*/ E(u8, MINIGAME_TURN_STATUS) turnOverStatus;
     /*0x190C*/ u8 turnNumberWithinRound;
     /*0x190D*/ u8 toyField_maxOuts;
-    /*0x190E*/ u8 _190E;
-    /*0x190F*/ u8 _190F;
+    /*0x190E*/ u8 _190E; // only ever set to 0
+    /*0x190F*/ u8 toyField_turnsThisRound;
     /*0x1910*/ u8 toyField_outsRemaining;
-    /*0x1911*/ u8 _1911;
-    /*0x1912*/ u8 pointsTargetReachedInd;
+    /*0x1911*/ u8 _1911; // set on the first turn of a round, never read
+    /*0x1912*/ u8 batterTurnOverInd; // the next pitch goes to the next batter, or the game ends
     /*0x1913*/ u8 _1913;
     /*0x1914*/ u8 toyField_runnerOnHome;
     /*0x1915*/ u8 toyField_runnerOnFirst;
@@ -1724,16 +1594,16 @@ typedef struct _MiniGameStruct {
     /*0x191D*/ s8 toyField_runnerBase1;
     /*0x191E*/ s8 toyField_runnerBase2;
     /*0x191F*/ s8 toyField_runnerBase3;
-    /*0x1920*/ E(u8, TOY_FIELD_RESULT) toyFieldBallStateResult2;
+    /*0x1920*/ E(u8, TOY_FIELD_RESULT) toyField_turnResult; // the result points are given for: ballResult, or a walk, strikeout or full set of panels
     /*0x1921*/ u8 toyField_runsScored;
     /*0x1922*/ u8 activeFielderSlot;
     /*0x1923*/ u8 minigameRelatedIndex;
     /*0x1924*/ u8 runnerNum;
-    /*0x1925*/ u8 _1925;
-    /*0x1926*/ u8 toyFieldStateInd_collisionRelated;
+    /*0x1925*/ u8 _1925; // bases drawn on the diamond map, never read
+    /*0x1926*/ u8 toyField_firstPanelHitCode;
     /*0x1927*/ u8 toyField_reelState[3]; // slot machine reels: 0 spinning, 1 slowing, 2 stopping, 3 stopped
     /*0x192A*/ u8 toyField_reelPos[3]; // symbol index 0..6 shown on each reel
-    /*0x192D*/ u8 toyField_slotEvent; // event awarded by the slot machine
+    /*0x192D*/ E(u8, TOY_FIELD_SLOT_EVENT) toyField_slotEvent; // event awarded by the slot machine
     /*0x192E*/ u8 toyField_reelTarget[3]; // symbol each reel stops on
     /*0x1931*/ u8 toyField_reelHudStage[3];
     /*0x1934*/ u8 toyField_slotStage; // 0 spinning, 2 apply the event, 3 applied
@@ -1746,50 +1616,50 @@ typedef struct _MiniGameStruct {
     };
     /*0x1939*/ u8 toyField_coinsRemaining;
     /*0x193A*/ union {
-        u8 wallBall_coinsVisibleInd;
         u8 coinState[100];
+        E(u8, PP_BALL_STATE) pP_ballState[100];
     };
-    /*0x199E*/ u8 _199E;
+    /*0x199E*/ u8 toyField_coinLifetimeRow;
     /*0x199F*/ u8 panelHitInd;
     /*0x19A0*/ u8 toyField_pointsCountingInd; // displayed points are still counting down
     /*0x19A1*/ u8 _19A1;
-    /*0x19A2*/ u8 _19A2;
+    /*0x19A2*/ u8 toyField_basesLoadedTurns; // turns left of the bases loaded event
     /*0x19A3*/ u8 _19A3;
     /*0x19A4*/ bool TF_ballDespawnedInd;
-    /*0x19A5*/ u8 _19A5;
-    /*0x19A6*/ u8 _19A6;
-    /*0x19A7*/ u8 _19A7;
+    /*0x19A5*/ u8 toyField_walkupAnimPendingInd;
+    /*0x19A6*/ u8 toyField_allHitsTurns; // turns left of the event that replaces every panel by a hit
+    /*0x19A7*/ u8 _19A7; // set from minigameStartSwitcher, never read
     /*0x19A8*/ u8 challenge_minigame_haven_tWonYetIndicator;
     /*0x19A9*/ u8 endSequencePhase;
     /*0x19AA*/ u8 newRecordInd;
-    /*0x19AB*/ u8 _19AB;
+    /*0x19AB*/ u8 charSoundGroupsLoadedInd;
     /*0x19AC*/ f32 lastKnownBallPosX;
     /*0x19B0*/ f32 lastKnownBallPosZ;
     /*0x19B4*/ s16 toyField_selectedTurns;
     /*0x19B6*/ s16 toyField_turnNumber;
     /*0x19B8*/ s16 TF_framesSinceHittingPanel;
-    /*0x19BA*/ s16 toyField_turnEndFrames;
-    /*0x19BC*/ s16 _19BC;
+    /*0x19BA*/ s16 toyField_allPanelsBonusFrames;
+    /*0x19BC*/ s16 toyField_framesSinceTurnEndText;
     /*0x19BE*/ u8 toyField_roleRecord[4][2]; // per player: [0] last role, [1] turns in a row in it
     /*0x19C6*/ u8 toyField_turnPlayer;
-    /*0x19C7*/ u8 _19C7;
-    /*0x19C8*/ u8 maybeTFCollisionResultState;
-    /*0x19C9*/ E(u8, TOY_FIELD_RESULT) toyFieldBallStateResult;
+    /*0x19C7*/ u8 toyField_newBatterInd; // the batter's actor has to be loaded
+    /*0x19C8*/ u8 toyField_bouncePanelResult;
+    /*0x19C9*/ E(u8, TOY_FIELD_RESULT) toyField_ballResult; // what the batted ball did
     /*0x19CA*/ u8 toyField_next_CoinsX2_TurnNumber;
     /*0x19CB*/ u8 toyField_pointMultiplier;
     /*0x19CC*/ u8 toyfield_waitFor_CoinsX2_AnimationToEnd;
-    /*0x19CD*/ u8 _19CD;
-    /*0x19CE*/ u8 toyField_turnEndState; // 0 playing, 1..2 awarding, 3 done
-    /*0x19CF*/ u8 _19CF;
-    /*0x19D0*/ u8 _19D0;
+    /*0x19CD*/ u8 toyField_runsAwardState; // 1 award the points, 2 awarded, 3 banner finished
+    /*0x19CE*/ u8 toyField_allPanelsBonusState; // 0 none, 1..2 awarding, 3 done
+    /*0x19CF*/ u8 toyField_allPanelsHitFrames;
+    /*0x19D0*/ u8 toyField_turnPlayerRunsHomeInd;
     /*0x19D1*/ u8 _19D1;
     /*0x19D2*/ u16 charChangeFrames[4]; // frames since each slot's cursor last changed character
-    /*0x19DA*/ s8 selectSlotState[4];
-    /*0x19DE*/ u8 charSelectState;
+    /*0x19DA*/ E(s8, MINIGAME_SLOT_STATE) selectSlotState[4];
+    /*0x19DE*/ E(u8, MINIGAME_CHAR_SELECT_STATE) charSelectState;
     /*0x19DF*/ u8 nextGameStatus;
     /*0x19E0*/ u8 charReselectInd;
     /*0x19E1*/ u8 selectMenuCursor;
-    /*0x19E2*/ u8 _19E2;
+    /*0x19E2*/ u8 _19E2; // only ever set to 0
     /*0x19E3*/ u8 extraOpponentCursor;
     /*0x19E4*/ u8 selectedDifficulty;
     /*0x19E5*/ u8 _19E5;
@@ -1804,16 +1674,16 @@ typedef struct _MiniGameStruct {
     /*0x1A17*/ u8 battingHandedness[4];
     /*0x1A1B*/ u8 charLoadStartedInd;
     /*0x1A1C*/ u8 menuMusicStartedInd;
-    /*0x1A1D*/ u8 helpMenuResult; // 0 = none, 1 = start, 2 = back
+    /*0x1A1D*/ u8 helpMenuResult; // MINIGAME_HELP_RESULT
     /*0x1A1E*/ u8 helpPage;
     /*0x1A1F*/ u8 helpPageDelay;
-    /*0x1A20*/ u8 helpPageMode;
+    /*0x1A20*/ u8 helpPageMode; // MINIGAME_HELP_MODE
     /*0x1A21*/ u8 helpPageCount;
     /*0x1A22*/ u8 helpPageDirLeft;
     /*0x1A23*/ u8 toyField_settingsRow;
     /*0x1A24*/ u8 toyField_inningOptions[2]; // [0] = innings option, inningLimit = [0] * 2 + 1
     /*0x1A26*/ s16 pointsReqToWin_challenge;
-    /*0x1A28*/ s16 someGraphicFrameCountdown;
+    /*0x1A28*/ s16 hudEventDelayFrames;
     /*0x1A2A*/ E(u8, MINI_GAME_ID) GameMode_MiniGame;
     /*0x1A2B*/ E(u8, MINIGAME_DIFFICULTY) soloMinigameDifficulty;
     /*0x1A2C*/ s8 loadedStadiumID;
@@ -1831,36 +1701,36 @@ typedef struct _MiniGameStruct {
     /*0x1A3E*/ u8 grandPrixFinalInd;
     /*0x1A3F*/ u8 grandPrixWonInd;
     /*0x1A40*/ u8 minigameInactiveInd;
-    /*0x1A41*/ u8 hudEventType;
-    /*0x1A42*/ u8 bODRelated;
+    /*0x1A41*/ E(u8, MINIGAME_HUD_EVENT) hudEventType;
+    /*0x1A42*/ u8 hudEventBannerActiveInd;
     /*0x1A43*/ u8 newRecordRank;
     /*0x1A44*/ u8 difficultyUnlockedInd;
     /*0x1A45*/ u8 grandPrixUnlockedInd;
     /*0x1A46*/ u8 grandPrixNewBestInd[2]; // [0]: a grand prix best record was beaten
-    /*0x1A48*/ f32 wallBallSomeXPos;
-    /*0x1A4C*/ f32 wallBallSomeZPos;
-    /*0x1A50*/ f32 wallBallWaitingLocations[8];
+    /*0x1A48*/ f32 wallBall_lastPitcherX;
+    /*0x1A4C*/ f32 wallBall_lastPitcherZ;
+    /*0x1A50*/ VecXZ wallBallWaitingLocations[4];
     /*0x1A70*/ s16 wallBallPitcherRotationCounter;
     /*0x1A72*/ s16 postBallStoppedCounter;
     /*0x1A74*/ s16 wallBallPitchPower;
     /*0x1A76*/ s16 wallBallPitchPowerRemaining;
-    /*0x1A78*/ s16 _1A78;
-    /*0x1A7A*/ s16 wallBall_UnknownAlways0;
-    /*0x1A7C*/ u8 wallBallSpecialWallPos;
-    /*0x1A7D*/ u8 _1A7D;
+    /*0x1A78*/ s16 _1A78; // only ever set to 0
+    /*0x1A7A*/ s16 wallBall_noteBlockExtraPoints;
+    /*0x1A7C*/ u8 wallBall_noteBlockRows[2]; // [0] this turn, [1] last turn
     /*0x1A7E*/ u8 wallBallRotatePitchersInd;
     /*0x1A7F*/ E(u8, WALL_BALL_GAME_STATE) wallBallGameState;
-    /*0x1A80*/ u8 _1A80;
+    /*0x1A80*/ u8 _1A80; // 0 at the start, 7 once the walls are chosen, never read
     /*0x1A81*/ bool ballStoppedBreakingWallsInd;
     /*0x1A82*/ u8 wallIndexTracker[7];
     /*0x1A89*/ u8 wallBall_hitNoteBlock;
     /*0x1A8A*/ u8 wallBall_hitBowserWall;
     /*0x1A8B*/ s8 wallBall_bowserWallIndex;
-    /*0x1A8C*/ u8 _1A8C[2];
+    /*0x1A8C*/ u8 wallBall_finishPitcherAnimInd;
+    /*0x1A8D*/ u8 _1A8D;
     /*0x1A8E*/ s16 bOD_HitPowerOfEachChar[4];
     /*0x1A96*/ u8 bOD_celebrationAnimTimers[10];
     /*0x1AA0*/ u8 bODHistory[4][10];
-    /*0x1AC8*/ u8 bODRelated2;
+    /*0x1AC8*/ u8 _1AC8; // only ever set to 0
     /*0x1AC9*/ u8 barrelBatter_BODPitchSelectionType;
     /*0x1ACA*/ u8 minigamePitchSpeedAdjustment;
     /*0x1ACB*/ u8 bOD_HRStreak;
@@ -1877,124 +1747,62 @@ typedef struct _MiniGameStruct {
     /*0x1ADD*/ u8 barrelBatter_barrelsHit;
     /*0x1ADE*/ u8 _1ADE[2];
     /*0x1AE0*/ ChainChompSprintStruct ccs;
-    /*0x1B34*/ s16 pP_swingFrames[4]; // Piranha Panic, per player (PPState names the same bytes)
+    /*0x1B34*/ s16 pP_swingFrames[4]; // Piranha Panic, per player, up to pP_ballOwner
     /*0x1B3C*/ s16 pP_stateFrames[4];
     /*0x1B44*/ s16 pP_downFrames[4];
-    /*0x1B4C*/ s16 _1B4C;
-    /*0x1B4E*/ s16 _1B4E;
-    /*0x1B50*/ s16 _1B50;
-    /*0x1B52*/ u8 _1B52[6];
-    /*0x1B58*/ u8 _1B58;
-    /*0x1B59*/ u8 _1B59;
-    /*0x1B5A*/ u8 _1B5A;
-    /*0x1B5B*/ u8 _1B5B;
-    /*0x1B5C*/ u8 _1B5C;
-    /*0x1B5D*/ u8 _1B5D;
-    /*0x1B5E*/ u8 _1B5E;
-    /*0x1B5F*/ u8 _1B5F;
-    /*0x1B60*/ u8 _1B60;
-    /*0x1B61*/ u8 _1B61;
-    /*0x1B62*/ u8 _1B62[30];
-    /*0x1B80*/ u8 _1B80[4];
-    /*0x1B84*/ u8 _1B84[1];
-    /*0x1B85*/ u8 _1B85[49];
-    /*0x1BB6*/ u8 _1BB6;
-    /*0x1BB7*/ u8 _1BB7;
-    /*0x1BB8*/ u8 _1BB8;
-    /*0x1BB9*/ u8 _1BB9;
-    /*0x1BBA*/ u8 _1BBA;
-    /*0x1BBB*/ u8 _1BBB;
-    /*0x1BBC*/ u8 _1BBC;
-    /*0x1BBD*/ u8 _1BBD;
-    /*0x1BBE*/ u8 _1BBE;
-    /*0x1BBF*/ u8 _1BBF;
-    /*0x1BC0*/ u8 _1BC0;
-    /*0x1BC1*/ u8 _1BC1;
-    /*0x1BC2*/ u8 _1BC2;
-    /*0x1BC3*/ u8 _1BC3;
-    /*0x1BC4*/ u8 _1BC4;
-    /*0x1BC5*/ u8 _1BC5;
-    /*0x1BC6*/ u8 _1BC6;
-    /*0x1BC7*/ u8 _1BC7;
-    /*0x1BC8*/ u8 _1BC8;
-    /*0x1BC9*/ u8 _1BC9;
-    /*0x1BCA*/ u8 _1BCA;
-    /*0x1BCB*/ u8 _1BCB;
-    /*0x1BCC*/ u8 _1BCC;
-    /*0x1BCD*/ u8 _1BCD;
-    /*0x1BCE*/ u8 _1BCE;
-    /*0x1BCF*/ u8 _1BCF;
-    /*0x1BD0*/ u8 _1BD0;
-    /*0x1BD1*/ u8 _1BD1;
-    /*0x1BD2*/ u8 _1BD2;
-    /*0x1BD3*/ u8 _1BD3;
-    /*0x1BD4*/ u8 _1BD4;
-    /*0x1BD5*/ u8 _1BD5;
-    /*0x1BD6*/ u8 _1BD6[18];
-    /*0x1BE8*/ u8 _1BE8[50];
-    /*0x1C1A*/ u8 _1C1A[50];
-    /*0x1C4C*/ u8 _1C4C[50];
-    /*0x1C7E*/ u8 _1C7E;
-    /*0x1C7F*/ u8 _1C7F;
-    /*0x1C80*/ u8 _1C80;
-    /*0x1C81*/ u8 _1C81[9];
-    /*0x1C8A*/ u8 _1C8A[4];
-    /*0x1C8E*/ u8 _1C8E[4];
-    /*0x1C92*/ u8 pP_throwDirection[4]; // Piranha Panic, per player
+    /*0x1B4C*/ s16 _1B4C; // set to 60, never read
+    /*0x1B4E*/ s16 _1B4E; // set to a big piranha time, never read
+    /*0x1B50*/ s16 pP_hitCount[4];
+    /*0x1B58*/ u8 pP_scoreEntries[4][10];
+    /*0x1B80*/ u8 pP_scoreEntryCount[4];
+    /*0x1B84*/ u8 pP_ballKind[50];
+    /*0x1BB6*/ union {
+        struct {
+            /*0x1BB6*/ s8 pP_ballOwner[50];
+            /*0x1BE8*/ s8 pP_ballTarget[50];
+        };
+        s8 pP_ballOwnerAndTarget[100];
+    };
+    /*0x1C1A*/ E(u8, BOOL) pP_heldBallGrowingInd[50]; // held balls pulse between two sizes
+    /*0x1C4C*/ u8 pP_heldBallScaleFrames[50];
+    /*0x1C7E*/ s8 pP_heldBalls[4][3];
+    /*0x1C8A*/ u8 pP_spawnCount[4];
+    /*0x1C8E*/ u8 pP_throwBall[4];
+    /*0x1C92*/ s8 pP_throwDirection[4];
     /*0x1C96*/ u8 pP_unk1C96[4];
-    /*0x1C9A*/ u8 pP_hitState[4];
-    /*0x1C9E*/ u8 _1C9E;
-    /*0x1C9F*/ u8 _1C9F;
-    /*0x1CA0*/ u8 _1CA0[2];
-    /*0x1CA2*/ u8 _1CA2;
-    /*0x1CA3*/ u8 _1CA3;
-    /*0x1CA4*/ u8 _1CA4;
-    /*0x1CA5*/ u8 _1CA5[4];
-    /*0x1CA9*/ u8 _1CA9;
-    /*0x1CAA*/ u8 _1CAA;
-    /*0x1CAB*/ u8 _1CAB;
-    /*0x1CAC*/ u8 _1CAC;
-    /*0x1CAD*/ u8 _1CAD[4];
-    /*0x1CB1*/ u8 _1CB1[7];
+    /*0x1C9A*/ E(u8, PP_HIT_STATE) pP_hitState[4];
+    /*0x1C9E*/ E(u8, BOOL) pP_targetedInd[4];
+    /*0x1CA2*/ u8 pP_bigPiranhaPendingState; // 0 none, 2 the other plants have to leave first
+    /*0x1CA3*/ E(u8, BOOL) pP_bigPiranhaActiveInd;
+    /*0x1CA4*/ u8 pP_bigPiranhasSpawned;
+    /*0x1CA5*/ E(u8, PP_CROUCH_STATE) pP_playerState[4];
+    /*0x1CA9*/ E(u8, BOOL) pP_holeUsedInd[4];
+    /*0x1CAD*/ u8 pP_goalIndex[4];
+    /*0x1CB1*/ u8 pP_timesHit[4]; // read by a star mission
+    /*0x1CB5*/ u8 _1CB5[3];
     /*0x1CB8*/ VecXYZ starDashCollisionPushDelta[4];
-    /*0x1CE8*/ VecXYZ _1CE8;
-    /*0x1CF4*/ VecXYZ _1CF4;
-    /*0x1D00*/ u8 _1D00[4];
-    /*0x1D04*/ VecXYZ _1D04;
-    /*0x1D10*/ VecXYZ _1D10;
-    /*0x1D1C*/ VecXYZ _1D1C;
-    /*0x1D28*/ VecXYZ _1D28;
-    /*0x1D34*/ VecXYZ _1D34;
-    /*0x1D40*/ f32 _1D40;
-    /*0x1D44*/ f32 _1D44;
-    /*0x1D48*/ f32 _1D48;
-    /*0x1D4C*/ f32 starDashRelated_0_5Or1_5;
-    /*0x1D50*/ s16 _1D50;
-    /*0x1D52*/ s16 _1D52;
-    /*0x1D54*/ s16 _1D54;
-    /*0x1D56*/ s16 _1D56;
+    /*0x1CE8*/ SDFireBar sD_fireBars[4];
+    /*0x1D48*/ f32 sD_fireBarExtent; // 0..1 while growing/shrinking
+    /*0x1D4C*/ f32* sD_powerupSpeedFactor; // speed multiplier of the player holding a powerup
+    /*0x1D50*/ s16 sD_coinSpawnTimer;
+    /*0x1D52*/ s16 sD_starSpawnTimer;
+    /*0x1D54*/ u16 sD_coinSpawnCount;
+    /*0x1D56*/ s16 sD_starHolderFrames;
     /*0x1D58*/ s16 powerupHoldFrames;
-    /*0x1D5A*/ s16 _1D5A;
-    /*0x1D5C*/ u8 _1D5C[6];
-    /*0x1D62*/ s16 _1D62;
-    /*0x1D64*/ s16 _1D64;
-    /*0x1D66*/ s16 _1D66;
-    /*0x1D68*/ s16 _1D68;
-    /*0x1D6A*/ s16 _1D6A;
-    /*0x1D6C*/ u8 _1D6C;
+    /*0x1D5A*/ s16 sD_stunFrames[4];
+    /*0x1D62*/ s16 sD_fireBarFrames;
+    /*0x1D64*/ s16 sD_fireBarAngles[4];
+    /*0x1D6C*/ u8 sD_spawnedCoins;
     /*0x1D6D*/ union {
         u8 starDashStarHolder; // player slot, -1 = nobody
         s8 starDashStarHolderSigned;
     };
-    /*0x1D6E*/ u8 starDashStunType[4];
-    /*0x1D72*/ u8 starDashFireBarPhase;
-    /*0x1D73*/ u8 _1D73;
+    /*0x1D6E*/ u8 starDashStunType[4]; // 0 none, 1 just hit, 2 stunned, 3 protected
+    /*0x1D72*/ u8 starDashFireBarPhase; // 0 off, 1 growing, 2 out, 3 shrinking
+    /*0x1D73*/ u8 sD_fireBarWave;
     /*0x1D74*/ s8 playerIDWithPowerup[2];
     /*0x1D76*/ s16 _1D76;
-    /*0x1D78*/ u8 _1D78;
-    /*0x1D79*/ u8 _1D79;
-    /*0x1D7A*/ u8 _1D7A;
-    /*0x1D7B*/ u8 _1D7B;
+    /*0x1D78*/ u8 _1D78[4]; // indexed by a thwomp's owner, only ever set to 0
     /*0x1D7C*/ InputStruct aiInputs[4]; // synthetic pad input of AI-controlled players, read in place of g_Controls
     /*0x1DBC*/ u8 isAIControlled[4];
     /*0x1DC0*/ u8 ccs_aiControlledInd[4];
@@ -2023,9 +1831,9 @@ typedef struct _MiniGameStruct {
             /*0x1DD0*/ E(u8, BOOL) bOD_aiDecidedInd; // bOD_BatterAI already ran for this pitch
         };
         ChainChompSprintAI ccsAI[4];
+        PPAI pP_ai[4];
+        SDAIState sD_aiState;
     };
-    /*0x1DEC*/ f32 _1DEC;
-    /*0x1DF0*/ f32 _1DF0;
     /*0x1DF4*/ union {
         struct {
             /*0x1DF4*/ u8 bOD_pitchTypeReadyInd; // the pitch roulette stopped, the pitch may start
@@ -2075,44 +1883,44 @@ typedef struct _BatterReachStruct {
 } BatterReachStruct; // size: 0x24
 
 extern struct SoundCrowdEffects {
-    /* 0x00 */ u32 _00;
-    /* 0x04 */ u32 _04;
-    /* 0x08 */ u32 _08;
+    /* 0x00 */ u32 seqDataBase;
+    /* 0x04 */ u32 musicSeq;
+    /* 0x08 */ u32 crowdSeq;
     /* 0x08 */ u32 _0C;
-    /* 0x10 */ u32 _10;
-    /* 0x14 */ u32 _14;
-    /* 0x18 */ u32 _18;
+    /* 0x10 */ u32 crowdBuildUpVoice;
+    /* 0x14 */ u32 crowdCheerVoice;
+    /* 0x18 */ u32 ballInAirVoice;
     /* 0x1C */ u32 batterChargeVoice; // voice of the batter's charge-up shout
-    /* 0x20 */ s16 _20;
-    /* 0x22 */ s16 _22;
-    /* 0x24 */ s16 _24;
-    /* 0x26 */ u8 _26;
-    /* 0x27 */ u8 _27;
-    /* 0x28 */ u8 _28;
+    /* 0x20 */ s16 currentTrack;
+    /* 0x22 */ s16 prevTrack;
+    /* 0x24 */ s16 musicFadeFrames;
+    /* 0x26 */ u8 crowdReactionStage;
+    /* 0x27 */ u8 musicStopDelay;
+    /* 0x28 */ u8 musicStoppingInd;
     /* 0x29 */ u8 _29;
-    /* 0x2a */ u8 _2A;
+    /* 0x2a */ u8 musicFadeState;
     /* 0x2b */ u8 hitSoundPending; // play the sound of the hit two frames after contact
-    /* 0x2c */ u8 _2C;
-    /* 0x2d */ u8 _2D;
-    /* 0x2e */ u8 _2E;
-    /* 0x2f */ E(u8, BOOL) _2F;
-    /* 0x30 */ u8 _30;
+    /* 0x2c */ u8 characterBankLoadStep;
+    /* 0x2d */ u8 characterBankCharID;
+    /* 0x2e */ u8 keepVsScreenTrack;
+    /* 0x2f */ E(u8, BOOL) fadeInStarted;
+    /* 0x30 */ u8 coinSoundCooldown;
     /* 0x31 */ u8 _31;
-    /* 0x32 */ u8 _32;
-    /* 0x33 */ u8 _33;
-    /* 0x34 */ u8 _34;
+    /* 0x32 */ u8 scoutMissionMusicState;
+    /* 0x33 */ u8 stadiumMusicResumeFrames;
+    /* 0x34 */ u8 pitchSoundPlayed;
 } sound_crowd_EffectsStruct; // size: 0x38
 
 extern InputStruct g_Controls[];
 
 typedef struct {
-    /* 0x0 */ s16 _00;
+    /* 0x0 */ s16 framesInCurrentEvent;
     /* 0x2 */ u8 queue[5];
-    /* 0x7 */ u8 _07;
+    /* 0x7 */ u8 currentEvent;
     /* 0x8 */ u8 hudPopupCode; // read and cleared by the scoreboard HUD: 1 perfect pitch, 2/3 hit contact, 4 big play
-} lbl_3_common_bss_32718_struct;
+} HudEventQueue;
 
-extern lbl_3_common_bss_32718_struct g_UnkSound_32718;
+extern HudEventQueue g_HudEventQueue;
 
 #include "game/match_setup/star_power_costs.h"
 
@@ -2171,8 +1979,7 @@ typedef struct {
     /* 0x40 */ s16 AIFrameToBeginPitch;
     /* 0x42 */ u16 _42;
     /* 0x44 */ s16 aiMashPressesRemaining; // aiMashConsts[difficulty].presses per play
-    /* 0x46 */ u8 _46;
-    /* 0x47 */ u8 _47;
+    /* 0x46 */ u8 aiLevelScaled[2]; // AIDifficulty0Special3Weak on a 0-255 scale
     /* 0x48 */ u8 unused_highUrgencySituationTracker;
     /* 0x49 */ u8 aIDifficultyInverse0Weak;
     /* 0x4A */ u8 aIPitchType;
@@ -2184,7 +1991,7 @@ typedef struct {
     /* 0x50 */ u8 aIMoundLocationIndex;
     /* 0x51 */ u8 aIPitchDesiredEndingLocIndex;
     /* 0x52 */ u8 aIPitcherPickOffInd;
-    /* 0x53 */ u8 always0_AIPickoffRelated;
+    /* 0x53 */ u8 always0_fixedPickoffChanceInd;
     /* 0x54 */ u8 pitcherAIPitchDownTheMiddleInd;
     /* 0x55 */ u8 aIBatterDifficulty;
     /* 0x56 */ E(u8, BATTER_AI_SWING) batterAIPotentialSwingTypeForCurrentPitch;
@@ -2193,13 +2000,13 @@ typedef struct {
     /* 0x59 */ u8 _59;
     /* 0x5A */ u8 batterAIStartingBoxSpot; // where to stand before the pitch: 0 inside, 1 middle, 2 outside
     /* 0x5B */ u8 batterAISwingInd;
-    /* 0x5C */ u8 batterAI_GuessedPitchLocZone; // unsure
+    /* 0x5C */ u8 batterAI_GuessedPitchLocZone;
     /* 0x5D */ u8 batterAIDecisionFrame; // decide whether to offer at the pitch when it is this many frames from the batter
     /* 0x5E */ u8 batterAIPitchGuessed;
     /* 0x5F */ E(u8, BATTER_AI_TIMING) batterAISwingEarly1OrLate2;
     /* 0x60 */ u8 batterAIPitchReadFrame; // frames after the release at which the batter tries to read where the pitch is going
-    /* 0x61 */ u8 batterAILeftRightInput; // unsure
-    /* 0x62 */ u8 batterAIUpDownInput;    // unsure
+    /* 0x61 */ u8 batterAILeftRightInput;
+    /* 0x62 */ u8 batterAIUpDownInput;
     /* 0x63 */ u8 frameToStartSwing;
     /* 0x64 */ u8 batterAITakePitchInd; // decided not to swing at this pitch
     /* 0x65 */ u8 batterAIPulledBackBuntInd; // decided not to bunt this pitch; also stops a swing at it
@@ -2221,7 +2028,7 @@ typedef struct {
     /* 0x76 */ u8 batterAIStealingStartFrame;
     /* 0x77 */ u8 aiMashCooldownFrames; // aiMashConsts[difficulty].cooldownFrames between press rolls
     /* 0x78 */ u8 AIControlFlag;
-    /* 0x79 */ u8 warioStarRelated[3];
+    /* 0x79 */ u8 fielderAIGarlicHitGuess[3]; // [0]: 1 sends the AI fielder to the wrong ball
     /* Toy Field CPU fielder wander (toyFieldCpuWanderInput), per minigame slot. */
     /* 0x7C */ VecXZ toyFieldCpuWanderTarget[4]; // spot pushed away from home (mode 0)
     /* 0x9C */ s16 toyFieldCpuWanderFrames[4];   // frames in the current phase
@@ -2250,132 +2057,19 @@ typedef struct {
     /*0x10*/ u32 hudPopup; // 0 none, 1 and 2 show a contact pop-up on the scoreboard
 } trajOptions_s;
 
-typedef struct {
-    /* 0x000 */ s16 _0000;
-    /* 0x002 */ u16 _0002;
-    /* 0x004 */ s16 _0004[3];
-    /* 0x00A */ s16 _000A[2];
-    /* 0x00E */ s16 _000E;
-    /* 0x010 */ s16 _0010;
-    /* 0x012 */ u8 _0012;
-    /* 0x013 */ u8 _0013;
-    /* 0x014 */ u8 _0014;
-    /* 0x015 */ u8 _0015;
-    artificial_padding(0x15, 0x18, u8);
-    /* 0x018 */ VecXYZ _0018;
-    /* 0x0024 */ VecXYZ _0024;
-    /* 0x030 */ VecXYZ _030;
-    /* 0x03C */ VecXYZ _03C[10];
-    /* 0x0B4 */ VecXYZ _0B4;
-    /* 0x0C0 */ f32 _0C0;
-    /* 0x0C4 */ VecXYZ _0C4;
-    /* 0x0D0 */ f32 _0D0;
-    /* 0x0D4 */ f32 _0D4;
-    /* 0x0D8 */ f32 _0D8;
-    /* 0x0DC */ f32 _0DC;
-    /* 0x0E0 */ s16 _0E0;
-    /* 0x0E2 */ u8 _0E2;
-    /* 0x0E3 */ u8 _0E3;
-    /* 0x0E4 */ VecXYZ _0E4;
-    /* 0x0F0 */ VecXYZ _0F0;
-    /* 0x0FC */ VecXYZ _0FC;
-    /* 0x108 */ VecXYZ _108;
-    /* 0x114 */ f32 _114;
-    /* 0x118 */ s16 _118;
-    /* 0x11A */ s16 _11A;
-    /* 0x11C */ u8 _11C;
-    artificial_padding(0x11C, 0xa50, u8);
-    /* 0xA50 */ int _A50;
-    artificial_padding(0xa50, 0xa74, int);
-    /* 0xA74 */ s16 _A74;
-    /* 0xA76 */ s16 _A76;
-    /* 0xA78 */ s16 _A78;
-    /* 0xA7A */ s16 _A7A;
-    /* 0xA7C */ s16 _A7C;
-    /* 0xA7E */ s16 _A7E;
-    /* 0xA80 */ s16 _A80;
-    /* 0xA82 */ s16 _A82;
-    /* 0xA84 */ s16 _A84[4];
-    /* 0xA8C */ s16 _A8C[4];
-    /* 0xA94 */ s16 _A94;
-    /* 0xA96 */ s16 _A96;
-    /* 0xA98 */ s16 _A98;
-    /* 0xA9A */ s16 _A9A;
-    /* 0xA9C */ s16 _A9C;
-    /* 0xA9E */ s16 _A9E;
-    /* 0xAA0 */ s16 _AA0;
-    /* 0xAA2 */ s16 _AA2;
-    /* 0xAA4 */ s16 _AA4;
-    /* 0xAA6 */ s16 _AA6;
-    artificial_padding(0xaa6, 0xab4, u16);
-    /* 0xAB4 */ u8 _AB4;
-    /* 0xAB5 */ u8 _AB5;
-    /* 0xAB6 */ u8 _AB6;
-    /* 0xAB7 */ u8 _AB7;
-    /* 0xAB8 */ u8 _AB8;
-    /* 0xAB9 */ u8 _AB9;
-    /* 0xABA */ u8 _ABA;
-    /* 0xABB */ u8 _ABB[4];
-    /* 0xABF */ u8 _ABF;
-    /* 0xAC0 */ u8 _AC0[4];
-    /* 0xAC4 */ u8 _AC4;
-    /* 0xAC5 */ u8 _AC5;
-    /* 0xAC6 */ u8 _AC6;
-    artificial_padding(0xac6, 0xac8, u8);
-    /* 0xAC8 */ u8 _AC8;
-    /* 0xAC9 */ u8 _AC9;
-    /* 0xACA */ u8 _ACA;
-    artificial_padding(0xaca, 0xad8, u8);
-    /* 0xAD8 */ u8 _AD8;
-    artificial_padding(0xad8, 0x2810, u8);
-    /* 0x2810 */ s16 _2810;
-    /* 0x2812 */ s16 _2812;
-    /* 0x2814 */ s16 _2814;
-    /* 0x2816 */ s16 _2816;
-    /* 0x2818 */ u8 _2818;
-    /* 0x2819 */ u8 _2819;
-    /* 0x281A */ u8 _281A;
-    /* 0x281C */ VecXYZ _281C;
-    /* 0x2828 */ VecXYZ _2828;
-    /* 0x2834 */ f32 _2834;
-    /* 0x2838 */ s16 _2838;
-    /* 0x283A */ s16 _283A;
-    /* 0x283C */ s16 _283C;
-    /* 0x283E */ u8 _283E;
-    /* 0x283F */ u8 _283F;
-    /* 0x2840 */ VecXYZ _2840;
-    /* 0x284C */ VecXYZ _284C;
-    /* 0x2858 */ VecXYZ _2858;
-    artificial_padding(0x2860, 0x2870, f32);
-    /* 0x2870 */ f32 _2870;
-    /* 0x2874 */ f32 _2874;
-    /* 0x2878 */ f32 _2878;
-    /* 0x287C */ f32 _287C;
-    /* 0x2880 */ f32 _2880;
-    /* 0x2884 */ VecXYZ _2884;
-    /* 0x2890 */ VecXYZ _2890;
-    /* 0x289C */ s16 _289C;
-    /* 0x289E */ s16 _289E;
-    /* 0x28A0 */ s16 _28A0;
-    artificial_padding(0x28A0, 0x28a6, s16);
-    /* 0x28A6 */ u8 _28A6;
-    /* 0x28A7 */ u8 _28A7;
-    /* 0x28A8 */ u8 _28A8;
-    /* 0x28A9 */ u8 _28A9;
-    /* 0x28AA */ u8 _28AA[0x28B0 - 0x28AA]; // not yet labelled; g_Camera's common .bss slot is 0x28B0
-} inMemCamera; // size: 0x28B0
+#include "game/camera/camera_types.h" // inMemCamera, CamScript
 
 typedef struct {
     /* 0x00 */ int strikes;
     /* 0x04 */ int balls;
     /* 0x08 */ int outs;
     /* 0x0C */ int storedOuts;
-    /* 0x10 */ int forcedOutToEndInningInd; // unsure
+    /* 0x10 */ int forcedOutToEndInningInd;
     /* 0x14 */ int howRunnerReachedBase;
     /* 0x18 */ s16 runnerIndexForEachOutThisPitch[3];
-    /* 0x1E */ s16 _1E;
+    /* 0x1E */ s16 pitcherChargedWithWalk; // -1 = the current pitcher (never set to another)
     /* 0x20 */ u8 GameControls_StrikeBallBitVector;
-    /* 0x21 */ u8 stateRelated;
+    /* 0x21 */ u8 unused_21;
 } inMemBallsStrikesOuts; // size: 0x24
 
 typedef struct {
@@ -2387,22 +2081,22 @@ typedef struct {
     /* 0x0020 */ s16 hitHorizontalPower;
     u8 _pad_0022[2];
     /* 0x0024 */ s32 playFrameCounter;
-    /* 0x0028 */ s16 _0028;
-    /* 0x002A */ s16 homeTeamScore;
-    /* 0x002C */ s16 _002C;
-    /* 0x002E */ s16 _002E;
-    /* 0x0030 */ s16 awayTeamScore;
+    /* 0x0028 */ s16 recordedFrames;
+    /* 0x002A */ s16 battingTeamScore;
+    /* 0x002C */ s16 battingTeamScoreAtStartOfPlay;
+    /* 0x002E */ s16 runsScoredThisPlay;
+    /* 0x0030 */ s16 fieldingTeamScore;
     /* 0x0032 */ s16 prevAtBatResult; // AT_BAT_RESULT
-    /* 0x0034 */ s16 _0034;
+    /* 0x0034 */ s16 batterAnimFramesLeft;
     /* 0x0036 */ u8 replayInd;
     /* 0x0037 */ u8 atBatPitchThrown;
-    /* 0x0038 */ u8 _0038[1];
+    /* 0x0038 */ u8 snapshotState; // 0 none, 1 requested, 2 taken
     /* 0x0039 */ u8 replayPending;
-    /* 0x003A */ u8 _003A;
-    /* 0x003B */ u8 _003B;
+    /* 0x003A */ u8 always0_loopReplayInd; // nonzero would restart the replay when it ends
+    /* 0x003B */ u8 unused_playEndHandledInd;
     /* 0x003C */ u8 replayReason;
     /* 0x003D */ u8 replayArg;
-    /* 0x003E */ u8 _003E;
+    /* 0x003E */ u8 replayScenesEnabled; // set to 1 when a play starts and never cleared
     /* 0x003F */ u8 replayPort[2];
     /* 0x0041 */ u8 _0041[0x4634 - 0x41];   // not yet labelled
 } g_Stats_s; // size: 0x4634
@@ -2562,9 +2256,9 @@ typedef struct _StoredInningInfo {
     /* 0x41 */ u8 consecutiveHBP;
     /* 0x42 */ u8 consecutiveWalksOrHBP;
     /* 0x43 */ u8 _43;
-    /* 0x44 */ s16 _44[2];
+    /* 0x44 */ s16 timesThroughLineup[2];
     /* 0x48 */ s16 _48[2];
-    /* 0x4C */ s16 _4C[2];
+    /* 0x4C */ s16 pitchersUsed[2];
     /* 0x50 */ struct {
         s16 lastPitcher;
         s16 nABs;
@@ -2579,30 +2273,30 @@ typedef struct _StoredInningInfo {
     /* 0x63 */ u8 noHitterTracker[2];
     /* 0x65 */ u8 consecutiveStrikeouts[2];
     /* 0x67 */ u8 consecutiveABsWithOuts[2];
-    /* 0x69 */ u8 _69[2][10];
+    /* 0x69 */ u8 lastAtBatHadRunnerInScoringPosition[2][10];
     /* 0x7D */ u8 inningOfFirstRun;
     /* 0x7E */ u8 firstRunHalfInningBottomInd;
     /* 0x7F */ u8 inningOfLastTie;
     /* 0x80 */ u8 lastTieHalfInningBottomInd;
-    /* 0x81 */ u8 comebackCounter;
+    /* 0x81 */ u8 timesTied;
     /* 0x82 */ u8 inningOfComeback;
     /* 0x83 */ u8 lastComebackHalfInningBottomInd;
-    /* 0x84 */ u8 comebackCounter2;
-    /* 0x85 */ u8 inningOfLeadTakenBack;
-    /* 0x86 */ u8 halfInningOfLeadTakenBack;
-    /* 0x87 */ u8 leadsTakenBack;
+    /* 0x84 */ u8 comebackCount; // times a team went from behind or level to ahead within its half inning
+    /* 0x85 */ u8 inningOfTieBroken;
+    /* 0x86 */ u8 halfInningOfTieBroken;
+    /* 0x87 */ u8 tiesBroken; // times a team broke a tie that stood when its half inning began
     /* 0x88 */ u8 inningOfGoAheadRun;
     /* 0x89 */ u8 halfInningOfGoAheadRun;
-    /* 0x8A */ u8 goAheadRunOccurrences;
+    /* 0x8A */ u8 walkOffInning; // inning in which the home team won with its last at bat, 0 when it did not
     /* 0x8B */ u8 _8B;
 } StoredInningInfo; // size: 0x8C
 
 extern StoredInningInfo storedInningInfo;
 
 typedef struct {
-    /* 0x0000 */ struct CamScript* _0000;
+    /* 0x0000 */ CamScript* script; // interpreter being run, &g_Camera.scripts[g_Camera.viewport]
     /* 0x0004 */ u8 _0004[0x240 - 0x4];   // not yet labelled
-} lbl_3_common_bss_DE94_s; // size: 0x240 (0x2AF4 in the symbol map: mwld's common-size inflation)
+} CamScriptContext; // size: 0x240 (0x2AF4 in the symbol map: mwld's common-size inflation)
 
 /* ==========================================================================
  *  Objects the symbol table names but nothing here typed until now.
@@ -2618,31 +2312,32 @@ typedef struct _GameScoresControlsStruct {
     /*0x004*/ ScoreStruct scores[2];
     /*0x050*/ ScoreStruct hits[2];
     /*0x09C*/ s16 rbisWaitingToBeAddedToScore;
-    /*0x09E*/ s16 _9E;
-    /*0x0A0*/ s16 _A0;
-    /*0x0A2*/ s16 _A2;
+    /*0x09E*/ s16 inningRunsAtStartOfPlay;
+    /*0x0A0*/ s16 battingTeamScoreAtStartOfPlay;
+    /*0x0A2*/ s16 battingTeamScoreAtStartOfPrevPlay;
     /*0x0A4*/ s16 winnerCd; // 0/1 = winning team, 2 = tie
-    /*0x0A6*/ s16 _A6;
+    /*0x0A6*/ s16 scoreDifference;
     /*0x0A8*/ u8 stealSuccesses[2];
     /*0x0AA*/ u8 inningLimit;
     /*0x0AB*/ u8 maxNumberOfExtraInnings;
-    u8 _pad_AC;
+    u8 inningPhase; // evaluateInningCondition: 0-5, later in the game is higher
     /*0x0AD*/ u8 halfInning;
-    /*0x0AE*/ u8 _AE;
-    /*0x0AF*/ s8 _AF[2];
-    /*0x0B1*/ s8 _B1[2];
-    /*0x0B3*/ s8 _B3[2];
-    /*0x0B5*/ s8 _B5[2];
-    /*0x0B7*/ s8 _B7[2];
-    /*0x0B9*/ u8 _B9[2];
-    /*0x0BB*/ u8 _BB[2];
-    /*0x0BD*/ u8 _BD[2];
-    u8 _pad_BF[3];
-    /*0x0C2*/ u8 _C2;
-    u8 _C3;
-    /*0x0C4*/ u8 _C4;
-    /*0x0C5*/ u8 _C5;
-    u8 _C6;
+    /*0x0AE*/ u8 lastLeadChangeInning;
+    /*0x0AF*/ s8 startingPitcher[2];
+    /*0x0B1*/ s8 lastPitcher[2];
+    /*0x0B3*/ s8 winPitcherCandidate[2];
+    /*0x0B5*/ s8 lossPitcherCandidate[2];
+    /*0x0B7*/ s8 savePitcherCandidate[2];
+    /*0x0B9*/ u8 starterLeadState[2]; // 0 none, 1 lead taken with the starter in, 2 with a reliever in
+    /*0x0BB*/ u8 pitchersUsed[2];
+    /*0x0BD*/ u8 pitchersUsedWhenLeadTaken[2];
+    u8 _BF[2];
+    /*0x0C1*/ u8 runsScoredLastPlay;
+    /*0x0C2*/ u8 runsScoredThisPlay;
+    u8 sideRetiredBannerQueued;
+    /*0x0C4*/ u8 fairBallCallQueued; // HUD event 4, once per play
+    /*0x0C5*/ u8 gameEndBannerQueued;
+    u8 atBatTransitionsThisInning;
     /*0x0C7*/ u8 mercyThreshold;
 } GameScoresControlsStruct; // size: 0xC8
 

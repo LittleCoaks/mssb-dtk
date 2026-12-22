@@ -1,26 +1,27 @@
 #include "mssbTypes.h"
 #include "Dolphin/os.h"
 #include "main/graphics/graphic.h"
+#include "main/system/progressive_mode.h"
 
 // 0x80023CF4-0x80023D4C: one translation unit by its .sbss word (docs/splits.md,
 // 2026-11-21): the progressive-scan setting.
 
-s32 lbl_803CBC60;
+s32 progressiveModeOn;
 
 void setProgressiveMode(BOOL enable) {
     if (enable) {
         OSSetProgressiveMode(TRUE);
-        fn_800A7E00();
+        setNtsc480iMode();
     } else {
         OSSetProgressiveMode(FALSE);
     }
-    lbl_803CBC60 = enable;
+    progressiveModeOn = enable;
 }
 
 s32 getProgressiveMode(void) {
-    return lbl_803CBC60;
+    return progressiveModeOn;
 }
 
 void setProgressiveModeFlag(s32 value) {
-    lbl_803CBC60 = value;
+    progressiveModeOn = value;
 }

@@ -5,21 +5,10 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/math/game_math.h"
+#include "game/batting/batter_ai.h"
+#include "game/match_setup/ai_tables.h"
 #include "header_rep_data.h"
 
-extern u8 aIMoundLocationProbabilities[4][6];
-extern f32 lbl_3_data_4474[4];
-extern u8 aiPitchWeakCurveProbabilities[4];
-extern u8 pitchAIDelayPitchStartProbabilities[4][4];
-extern f32 aIPitchCurveEndingXConstants[7];
-extern u8 chargePitchProb[2][4][4];
-extern u8 changeUpProb[4][4];
-extern u8 perfectPitchProb[3][4];
-extern u8 lbl_3_data_18C4[5][4];
-extern s8 lbl_3_data_18D8[2];
-extern u8 pickOffProb[4][4];
-extern s16 lbl_3_data_1934[4];
-extern u8 invertAILevels[8];
 
 
 // .text:0x000219A0 size:0x2C mapped:0x80660A34
@@ -27,7 +16,7 @@ void resetPitcherPreAB(void) {
     g_AiLogic.nStarPitchesThrownThisAB = 0;
     g_AiLogic.aIMoundLocationX = 0.0f;
     g_AiLogic.aIMoundLocationIndex = 2;
-    g_AiLogic.always0_AIPickoffRelated = 0;
+    g_AiLogic.always0_fixedPickoffChanceInd = 0;
 }
 
 // .text:0x00021768 size:0x238 mapped:0x806607FC
@@ -36,32 +25,32 @@ void pitcherAINewBatter(void) {
 
     g_AiLogic.pitcherAIPitchDownTheMiddleInd = 0;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        if (g_Practice.practiceType_2 == PRACTICE_TYPE_BATTING) {
+        if (g_Practice.selectedPracticeType == PRACTICE_TYPE_BATTING) {
             g_AiLogic.pitcherAIPitchDownTheMiddleInd = 1;
-        } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING) {
+        } else if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FIELDING) {
             g_AiLogic.pitcherAIPitchDownTheMiddleInd = 1;
-        } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_BASERUNNING) {
+        } else if (g_Practice.selectedPracticeType == PRACTICE_TYPE_BASERUNNING) {
             g_AiLogic.pitcherAIPitchDownTheMiddleInd = 1;
-        } else if (g_Practice.practiceLevel == 4) {
+        } else if (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BATTING) {
             g_AiLogic.pitcherAIPitchDownTheMiddleInd = 1;
         }
     }
     if (g_AiLogic.pitcherAIPitchDownTheMiddleInd != 0) {
         g_AiLogic.aiPitchCurveEndingX = 0.0f;
     }
-    g_AiLogic.aIDifficultyInverse0Weak = invertAILevels[g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.awayTeamBattingInd_battingTeam]];
+    g_AiLogic.aIDifficultyInverse0Weak = invertAILevels[g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.fieldingTeamIsHome]];
     if (g_AiLogic.pitcherAIPitchDownTheMiddleInd != 0) {
-        g_AiLogic.AIFrameToBeginPitch = lbl_3_data_1934[2];
+        g_AiLogic.AIFrameToBeginPitch = pitcherAIPitchStartFrames[2];
     } else {
-        g_AiLogic.AIFrameToBeginPitch = RandomInt_Game_Range(lbl_3_data_1934[0], lbl_3_data_1934[1]);
+        g_AiLogic.AIFrameToBeginPitch = RandomInt_Game_Range(pitcherAIPitchStartFrames[0], pitcherAIPitchStartFrames[1]);
     }
     if (!g_d_GameSettings.exhibitionMatchInd && scoutState.scoutMissionID != SCOUT_MISSION_NONE && g_Pitcher.nPitchesThisAB == 0) {
-        g_AiLogic.AIFrameToBeginPitch = lbl_3_data_1934[1] + 60;
+        g_AiLogic.AIFrameToBeginPitch = pitcherAIPitchStartFrames[1] + 60;
     }
     if (g_AiLogic.pitcherAIPitchDownTheMiddleInd == 0) {
         g_AiLogic.aIPitcherPickOffInd = 0;
         if (g_RunningLogic.runnersAtStartOfPlayMask != 1 && g_RunningLogic.runnersAtStartOfPlayMask != 0x1111) {
-            if (g_AiLogic.always0_AIPickoffRelated != 0) {
+            if (g_AiLogic.always0_fixedPickoffChanceInd != 0) {
                 prob = 5;
             } else {
                 prob = pickOffProb[g_Pitcher.charClass][g_AiLogic.aIDifficultyInverse0Weak];
@@ -87,7 +76,7 @@ void pitcherAI_prePitchSetConstants(void) {
         pitcherAISelectPitch();
         pitcherAISetCurve();
         pitcherAITransitionFromPrePitchToWindup(PITCHER_ACTION_STATE_WINDUP);
-        g_Stats._0038[0] = 1;
+        g_Stats.snapshotState = 1;
     }
 }
 
@@ -104,7 +93,7 @@ void pitcherAISelectPitch(void) {
         starSituation = FALSE;
         /* Compares the addresses of the two ScoreStruct entries, not their totals. */
         if (g_Scores.Inning >= g_Scores.inningLimit &&
-            &g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam] > &g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam] &&
+            &g_Scores.scores[g_GameLogic.fieldingTeamIsHome] > &g_Scores.scores[g_GameLogic.battingTeamIsHome] &&
             g_BallsStrikesOuts.outs >= 2) {
             starSituation = TRUE;
         } else if (g_Scores.Inning >= g_Scores.maxNumberOfExtraInnings && g_Scores.halfInning != 0 && g_BallsStrikesOuts.outs >= 2) {
@@ -113,11 +102,11 @@ void pitcherAISelectPitch(void) {
             starSituation = TRUE;
         }
         if (starSituation) {
-            prob = lbl_3_data_18C4[g_GameLogic.TeamStars[g_GameLogic.teamFielding] - 1][g_AiLogic.aIDifficultyInverse0Weak];
+            prob = pitcherAIStarPitchProb[g_GameLogic.TeamStars[g_GameLogic.teamFielding] - 1][g_AiLogic.aIDifficultyInverse0Weak];
             if (g_AiLogic.nStarPitchesThrownThisAB != 0) {
-                prob += lbl_3_data_18D8[0];
+                prob += pitcherAIStarPitchProbAdjust[0];
             } else if (g_BallsStrikesOuts.strikes != 0) {
-                prob += g_BallsStrikesOuts.strikes * lbl_3_data_18D8[1];
+                prob += g_BallsStrikesOuts.strikes * pitcherAIStarPitchProbAdjust[1];
             }
             if (RandomInt_Game(100) < prob) {
                 g_AiLogic.aIPitchType = 2;
@@ -215,9 +204,9 @@ void pitcherAISelectMoundLocation(void) {
     idx = RandomIndexFromWeights(aIMoundLocationProbabilities[g_Pitcher.charClass], 6);
     if (idx != 5) {
         g_AiLogic.aIMoundLocationIndex = idx;
-        step = lbl_3_data_4474[1] - lbl_3_data_4474[0];
+        step = pitcherMoundMoveLimitsAndSteps[1] - pitcherMoundMoveLimitsAndSteps[0];
         step /= 5.0f;
-        g_AiLogic.aIMoundLocationX = step * idx + lbl_3_data_4474[0];
+        g_AiLogic.aIMoundLocationX = step * idx + pitcherMoundMoveLimitsAndSteps[0];
     }
 }
 
@@ -233,16 +222,16 @@ void movePitcherOnMound(void) {
     }
     diff = g_AiLogic.aIMoundLocationX - g_Pitcher.pitcher.x;
     if (diff > 0.0f) {
-        if (diff <= lbl_3_data_4474[2]) {
+        if (diff <= pitcherMoundMoveLimitsAndSteps[2]) {
             g_Pitcher.pitcher.x = g_AiLogic.aIMoundLocationX;
         } else {
-            g_Pitcher.pitcher.x += lbl_3_data_4474[2];
+            g_Pitcher.pitcher.x += pitcherMoundMoveLimitsAndSteps[2];
         }
     } else {
-        if (diff >= -lbl_3_data_4474[2]) {
+        if (diff >= -pitcherMoundMoveLimitsAndSteps[2]) {
             g_Pitcher.pitcher.x = g_AiLogic.aIMoundLocationX;
         } else {
-            g_Pitcher.pitcher.x -= lbl_3_data_4474[2];
+            g_Pitcher.pitcher.x -= pitcherMoundMoveLimitsAndSteps[2];
         }
     }
 }
@@ -261,7 +250,7 @@ int aiPitchCurveDirection(f32 curve) {
     if (0.0f == curve) {
         return 0;
     }
-    diff = g_AiLogic.aiPitchCurveEndingX - g_Pitcher.pitchXPosition2;
+    diff = g_AiLogic.aiPitchCurveEndingX - g_Pitcher.pitchXAtBatterWithCurve;
     if (g_AiLogic.pitchAIDelayCurveStart != 0) {
         remaining = g_Pitcher.frameWhenUnhittable - frame;
         if (remaining <= 0) {
@@ -302,7 +291,7 @@ void pitcherAIDecidePickoff(void) {
         if (g_RunningLogic.runnersAtStartOfPlayMask == 1 || g_RunningLogic.runnersAtStartOfPlayMask == 0x1111) {
             return;
         }
-        if (g_AiLogic.always0_AIPickoffRelated != 0) {
+        if (g_AiLogic.always0_fixedPickoffChanceInd != 0) {
             prob = 5;
         } else {
             prob = pickOffProb[g_Pitcher.charClass][g_AiLogic.aIDifficultyInverse0Weak];

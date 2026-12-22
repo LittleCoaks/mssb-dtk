@@ -4,5 +4,6 @@
 #include "mssbTypes.h"
 
 void endDemo(void);
+void demoOverlay_showWhenRunning(void);
 
 #endif // !__FRONTEND_END_DEMO_H_

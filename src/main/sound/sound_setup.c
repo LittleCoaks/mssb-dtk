@@ -14,6 +14,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "game/match_setup/match_loading.h"
 #include "main/file/assets.h"
+#include "main/file/hand_item_queue.h"
 
 // 0x800211F0-0x80021AA0: the sound-setup translation unit, one unit by its .data
 // order (docs/splits.md, 2026-11-21): the former File_0x80021308.c,
@@ -89,40 +90,20 @@ AudioFileDescriptors audioFileDescriptors = {
     TRUE,
 };
 
-u8 lbl_800EFBA4[0x10] = {0x46, 0x6E, 0x6E, 0x6E, 0x7F, 0x7F, 0x64, 0x64, 0x5A, 0x50, 0x64, 0x6E, 0x50};
+u8 menuFxVolumes[0x10] = {0x46, 0x6E, 0x6E, 0x6E, 0x7F, 0x7F, 0x64, 0x64, 0x5A, 0x50, 0x64, 0x6E, 0x50};
 
-SndConfig lbl_800EFBB4 = {64, 48, 16, 1, 1, 0x800000};
+SndConfig gameSndConfig = {64, 48, 16, 1, 1, 0x800000};
 
 u32 lbl_800EFBC0[10] = {200000, 10000, 50000, 100000, 0, 80000, 127, 0, 120, 0};
 
 SND_HOOKS sndHooks = {sndHookMalloc, sndHookFree};
 
-u8 lbl_8015C740[0x21BE0];
-u8 lbl_80158740[0x4000];
+u8 musyxHeapBuffer[0x21BE0];
+u8 unused_sndMarkerBuffer[0x4000];
 u8 sndHeapBuffer[0x40000];
 void* sndHeapCursor;
 
-/* Header of a loaded audio group file: four offsets (relocated to pointers once loaded)
- * that sndPushGroup takes. */
-typedef struct AudioGroupHeader {
-    /* 0x00 */ void* projectData;
-    /* 0x04 */ u32 _04;
-    /* 0x08 */ void* sampleDir;
-    /* 0x0C */ u32 _0C;
-    /* 0x10 */ void* pool;
-    /* 0x14 */ u32 _14;
-    /* 0x18 */ void* samples;
-} AudioGroupHeader;
-
-/* Request handed to queueFileLoad (the ARAM load queue) for one audio group file. */
-typedef struct AudioGroupRequest {
-    /* 0x00 */ u32 fileIndex;
-    /* 0x04 */ void (*onLoaded)(struct AudioGroupRequest*);
-    /* 0x08 */ u8* status; // u16 at +0x10 is set to 1 when the file is ready
-} AudioGroupRequest;
-
 extern u32 sndPushGroup(void* prjData, s32 groupId, void* samples, void* sdir, void* pool);
-extern BOOL queueFileLoad(void* src, void* dest, s32 kind, u32 param, void (*callback)(void*, void*, void*), void* key);
 
 static inline void relocateAudioGroup(AudioGroupHeader* h) {
     h->projectData = (u8*)h->projectData + (u32)h;
@@ -131,7 +112,7 @@ static inline void relocateAudioGroup(AudioGroupHeader* h) {
     h->samples = (u8*)h->samples + (u32)h;
 }
 
-u8 fn_800211F0(void) {
+u8 getFxReverbLevel(void) {
     return lbl_800EFBC0[6];
 }
 
@@ -141,14 +122,14 @@ void saveSoundSettings(void) {
 }
 
 void setSoundOutputMode(u8 mode) {
-    audioFileDescriptors._397 = mode ? mode : 1;
+    audioFileDescriptors.soundModeSetting = mode ? mode : 1;
     audioFileDescriptors.soundMode = mode;
     sndOutputMode(mode);
     OSSetSoundMode(audioFileDescriptors.soundMode != OS_SOUND_MODE_MONO);
 }
 
 void restoreSoundOutputMode(u8 mode) {
-    audioFileDescriptors._397 = mode ? mode : 1;
+    audioFileDescriptors.soundModeSetting = mode ? mode : 1;
     if (OSGetSoundMode() == OS_SOUND_MODE_MONO) {
         mode = SND_OUTPUTMODE_MONO;
     } else if (mode != SND_OUTPUTMODE_SURROUND) {
@@ -158,7 +139,7 @@ void restoreSoundOutputMode(u8 mode) {
     sndOutputMode(mode);
 }
 
-void soundOrMusicRelated(void) {
+void initSoundHooksAndEffects(void) {
     sndHeapCursor = sndHeapBuffer;
     sndSetHooks(&sndHooks);
     audioFileDescriptors.reverb.tempDisableFX = FALSE;
@@ -195,7 +176,7 @@ static inline BOOL popSoundGroup(void) {
     return TRUE;
 }
 
-BOOL maybeLoadsGameSoundFiles(void) {
+BOOL popAllButCommonSoundGroup(void) {
     s8 i;
 
     for (i = (s8)audioFileDescriptors.pushedGroupCount - 1; i > 0; i--) {
@@ -218,7 +199,7 @@ BOOL pushSoundGroup(s32 groupId, AudioGroupHeader* header) {
     if (!sndPushGroup(header->projectData, groupId, header->samples, header->sampleDir, header->pool)) {
         return FALSE;
     }
-    audioFileDescriptors._340[audioFileDescriptors.pushedGroupCount++] = groupId;
+    audioFileDescriptors.pushedGroupIds[audioFileDescriptors.pushedGroupCount++] = groupId;
     return TRUE;
 }
 
@@ -226,7 +207,7 @@ BOOL pushCommonSoundGroup(void) {
     AudioGroupHeader* header = audioFileDescriptors.files[0];
 
     if (sndPushGroup(header->projectData, 0x1E, header->samples, header->sampleDir, header->pool)) {
-        audioFileDescriptors._340[audioFileDescriptors.pushedGroupCount++] = 0x1E;
+        audioFileDescriptors.pushedGroupIds[audioFileDescriptors.pushedGroupCount++] = 0x1E;
     }
     return FALSE;
 }
@@ -234,8 +215,8 @@ BOOL pushCommonSoundGroup(void) {
 void onAudioGroupLoaded(void* src, void* dest, AudioGroupRequest* request);
 
 void requestAudioGroupLoad(AudioGroupRequest* request) {
-    *(u16*)(request->status + 0x10) = 0;
-    queueFileLoad(&audioFileTable[request->fileIndex], NULL, 1, 0, (void (*)(void*, void*, void*))onAudioGroupLoaded, request);
+    request->task->state = 0;
+    queueFileLoad(&audioFileTable[request->fileIndex], NULL, 1, 0, (HandItemCallback)onAudioGroupLoaded, (u32)request);
 }
 
 void onAudioGroupLoaded(void* src, void* dest, AudioGroupRequest* request) {
@@ -245,56 +226,72 @@ void onAudioGroupLoaded(void* src, void* dest, AudioGroupRequest* request) {
     relocateAudioGroup(*slot);
     request->onLoaded(request);
     resizeMemoryBlock(*slot, (u8*)(*slot)->samples - (u8*)*slot);
-    *(u16*)(request->status + 0x10) = 1;
+    request->task->state = 1;
 }
+
+/* The scene task that loads one audio group file and pushes its sound groups. */
+typedef struct AudioLoaderTask {
+    /* 0x00 */ u8 _00[0x0C];
+    /* 0x0C */ DrawingSceneStruct* parent;
+    /* 0x10 */ u8 _10[4];
+    /* 0x14 */ s32 (*pushGroups)(u8* step); // returns 0 once every group is pushed
+    /* 0x18 */ u8 state;                    // AUDIO_LOAD
+    /* 0x19 */ u8 fileIndex;                // into audioFileTable
+    /* 0x1A */ u8 pushStep;
+} AudioLoaderTask;
+
+typedef enum _AUDIO_LOAD {
+    AUDIO_LOAD_START = 0,
+    AUDIO_LOAD_WAIT = 1,
+    AUDIO_LOAD_PUSH = 2,
+} AUDIO_LOAD;
 
 void audioFileLoaderTask(void);
 
 void startAudioFileLoaderTask(u8 fileIndex, void* callback) {
-    DrawingSceneStruct* item = insertSceneTask(audioFileLoaderTask, 1);
+    AudioLoaderTask* task = (AudioLoaderTask*)insertSceneTask(audioFileLoaderTask, 1);
 
-    ((u8*)item)[0x18] = 0;
-    ((u8*)item)[0x19] = fileIndex;
-    *(void**)((u8*)item + 0x14) = callback;
+    task->state = AUDIO_LOAD_START;
+    task->fileIndex = fileIndex;
+    task->pushGroups = callback;
     currentDrawingItem->state = 0;
 }
 
 void audioFileLoaderTask(void) {
-    DrawingSceneStruct* item = currentDrawingItem;
-    u8* it = (u8*)item;
+    AudioLoaderTask* task = (AudioLoaderTask*)currentDrawingItem;
     AudioGroupHeader* header;
     AudioGroupHeader** slot;
 
-    switch (it[0x18]) {
-    case 0:
-        if (it[0x19] == 1) {
+    switch (task->state) {
+    case AUDIO_LOAD_START:
+        if (task->fileIndex == 1) {
             if (audioFileDescriptors._399[0] != 0) {
-                audioFileDescriptors.files[it[0x19]] = ARAMTransfer(&audioFileTable[it[0x19]], 0, 3, 0xB44000);
+                audioFileDescriptors.files[task->fileIndex] = ARAMTransfer(&audioFileTable[task->fileIndex], 0, 3, 0xB44000);
             } else {
-                audioFileDescriptors.files[it[0x19]] = ARAMTransfer(&audioFileTable[it[0x19]], 0, 1, 0);
+                audioFileDescriptors.files[task->fileIndex] = ARAMTransfer(&audioFileTable[task->fileIndex], 0, 1, 0);
             }
         } else {
-            audioFileDescriptors.files[it[0x19]] = ARAMTransfer(&audioFileTable[it[0x19]], 0, 1, 0);
+            audioFileDescriptors.files[task->fileIndex] = ARAMTransfer(&audioFileTable[task->fileIndex], 0, 1, 0);
         }
-        it[0x18] = 1;
+        task->state = AUDIO_LOAD_WAIT;
         break;
-    case 1:
-        if (lbl_803C6CF8.cancel.bytes[1] != 1) {
+    case AUDIO_LOAD_WAIT:
+        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
             break;
         }
         if (gDataDecompressorValues.ShouldWriteDataFlag != 0) {
             break;
         }
-        header = audioFileDescriptors.files[it[0x19]];
+        header = audioFileDescriptors.files[task->fileIndex];
         relocateAudioGroup(header);
-        it[0x18] = 2;
-        it[0x1A] = 0;
+        task->state = AUDIO_LOAD_PUSH;
+        task->pushStep = 0;
         /* fall through */
-    case 2:
-        if ((*(s32 (**)(u8*))(it + 0x14))(it + 0x1A) == 0) {
-            slot = (AudioGroupHeader**)&audioFileDescriptors.files[it[0x19]];
+    case AUDIO_LOAD_PUSH:
+        if (task->pushGroups(&task->pushStep) == 0) {
+            slot = (AudioGroupHeader**)&audioFileDescriptors.files[task->fileIndex];
             resizeMemoryBlock(*slot, (u8*)(*slot)->samples - (u8*)*slot);
-            *(u16*)((u8*)item->currentDrawingItem + 0x10) = 1;
+            task->parent->state = 1;
             removeCurrentDrawingItem();
         }
         break;
@@ -313,16 +310,16 @@ void relocateAudioGroupHeader(AudioGroupHeader* header) {
 void f_initSound(void) {
     u8 mode;
 
-    *(u32*)lbl_80158740 = 0xABF16D9C;
-    lbl_80158740[0] = 'S';
-    lbl_80158740[1] = 'N';
-    lbl_80158740[2] = 'D';
-    lbl_80158740[3] = '@';
-    initSound(&lbl_800EFBB4, NULL, lbl_8015C740, sizeof(lbl_8015C740));
-    jukeboxStop();
-    fn_800A648C();
+    *(u32*)unused_sndMarkerBuffer = 0xABF16D9C;
+    unused_sndMarkerBuffer[0] = 'S';
+    unused_sndMarkerBuffer[1] = 'N';
+    unused_sndMarkerBuffer[2] = 'D';
+    unused_sndMarkerBuffer[3] = '@';
+    initSound(&gameSndConfig, NULL, musyxHeapBuffer, sizeof(musyxHeapBuffer));
+    jukeboxInit();
+    initAramStack();
     mode = OSGetSoundMode();
-    audioFileDescriptors._397 = mode == OS_SOUND_MODE_MONO ? 1 : mode;
+    audioFileDescriptors.soundModeSetting = mode == OS_SOUND_MODE_MONO ? 1 : mode;
     audioFileDescriptors.soundMode = mode;
     sndOutputMode(mode);
     OSSetSoundMode(audioFileDescriptors.soundMode != OS_SOUND_MODE_MONO);

@@ -3,6 +3,8 @@
 #include "main/challenge/unlocks.h"
 #include "game/UnknownHomes_Game.h"
 #include "menus/character_select/character_select_overlay.h"
+#include "menus/character_select/css_work.h"
+#include "menus/character_select/scene_anim.h"
 #include "main/system/scene_task_list.h"
 #include "main/ui/File_0x80034e20.h"
 #include "main/ui/File_0x800363d8.h"
@@ -14,33 +16,28 @@
 #include "main/frontend/cursor_lock.h"
 #include "main/ui/File_0x80034cec.h"
 #include "menus/system/debug_menu_text.h"
+#include "menus/system/menu_work_buffer.h"
+#include "menus/challenge/challenge_work.h"
 #include "game/match_setup/match_loading.h"
 #include "main/file/assets.h"
 #include "main/frontend/menu_header.h"
+
+extern MenuCursors menuCursors;
+// The cast through u8 * is needed for a match: plain challengeState gives other code.
+#define CHALLENGE ((ChallengeState *)(u8 *)challengeState)
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_character_select_overlay
 #include "header_rep_data.h"
 
-extern u8 *challengeState;
-extern u8 *menuWork;
-extern void (*lbl_2_data_2A1E8[3])(CssSlot *slot);
-extern void (*lbl_2_data_2A2EC[21])(CssSlot *slot);
-extern void fn_2_82DE8(void);
-extern void fn_80051D00(void);
-extern u8 menuNumber[0x28];
+extern void (*mapActorWalkSlowSteps[3])(MapActor *actor);
+extern void (*mapActorStateFns[21])(MapActor *actor);
+extern void menuBackground_initTask(void);
+extern void charGrid_init(void);
 
-typedef struct {
-    u8 _00[8];
-    u16 id;
-    u8 _0A[6];
-} MenuEntry;
-
-extern MenuEntry menuHeaderScreens[0x5D0 / sizeof(MenuEntry)];
-extern u8 lbl_803CB8D0[];
-extern s32 menuCursors[0x16];
+extern u8 aiDifficultyOptions[];
 extern GameSetUpStep gameSetUpStep;
 extern void initMenuHeaderScene(void);
 
-DebugMenuText lbl_2_data_2A3C0 = {
+DebugMenuText debugMenuText_characterSelectOverlay = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -54,35 +51,35 @@ DebugMenuText lbl_2_data_2A3C0 = {
     { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 },
 };
 
-char lbl_2_data_2A684[8][0x20] = {
+char debugPlayTypes_characterSelectOverlay[8][0x20] = {
     "BATTING", "DEFENCE", "RUN", "FALL", "BATTING_2", "DEFENCE_2", "RUN_2", "FALL_2",
 };
 
-char lbl_2_data_2A784[5][0x20] = {
+char debugInningCounts_characterSelectOverlay[5][0x20] = {
     "ONE   INNING", "THREE INNING", "FIVE  INNING", "SEVEN INNING", "NINE  INNING",
 };
 
-char lbl_2_data_2A824[2][0x20] = {
+char debugSettingOffOn_characterSelectOverlay[2][0x20] = {
     "OFF", "ON",
 };
 
-char lbl_2_data_2A864[2][0x20] = {
+char debugManualAuto_characterSelectOverlay[2][0x20] = {
     "MANUAL", "AUTO",
 };
 
-char lbl_2_data_2A8A4[2][0x20] = {
+char debugNoYes_characterSelectOverlay[2][0x20] = {
     "NO", "YES",
 };
 
-char lbl_2_data_2A8E4[2][0x20] = {
+char debugNormalEasy_characterSelectOverlay[2][0x20] = {
     "NORMAL", "EASY",
 };
 
-char lbl_2_data_2A924[2][0x8] = {
+char debugFirstLast_characterSelectOverlay[2][0x8] = {
     "FIRST", "LAST",
 };
 
-char lbl_2_data_2A934[4][0x20] = {
+char debugDifficulties_characterSelectOverlay[4][0x20] = {
     "EASY      MODE", "NORMAL    MODE", "HARD      MODE", "VERY HARD MODE",
 };
 
@@ -113,37 +110,23 @@ u8 lbl_2_data_2AAB4[0x28] = {
 };
 
 UIRecordDescriptor cssOverlayLayout[12] = {
-    { 0, 47, { 0 }, 0xFFFFFFFF, 0, 2, UI_NO_PARENT, 9, { 0 }, 1, 0 },
-    { 0, 52, { 0 }, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 9, { 0 }, 1, 0 },
-    { 0, 51, { 0 }, 0xFFFFFFFF, 0, 2, 0, 9, { 0 }, 1, 0 },
-    { 0, 49, { 0 }, 0xFFFFFFFF, 0, 2, 0, 9, { 0 }, 1, 1 },
-    { 0, 49, { 0 }, 0xFFFFFFFF, 0, 2, 0, 9, { 0 }, 1, 2 },
-    { 0, 49, { 0 }, 0xFFFFFFFF, 0, 2, 0, 9, { 0 }, 1, 3 },
-    { 0, 49, { 0 }, 0xFFFFFFFF, 0, 2, 0, 9, { 0 }, 1, 4 },
-    { 0, 46, { 0 }, 0xFFFFFFFF, 0, 2, 0, 9, { 0 }, 1, 5 },
-    { 0, 46, { 0 }, 0xFFFFFFFF, 0, 2, 0, 9, { 0 }, 1, 6 },
-    { 0, 46, { 0 }, 0xFFFFFFFF, 0, 2, 0, 9, { 0 }, 1, 7 },
-    { 0, 46, { 0 }, 0xFFFFFFFF, 0, 2, 0, 9, { 0 }, 1, 8 },
-    { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
+    { 0, 47, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, UI_NO_PARENT, 9, 0.0f, 0, 1, 0 },
+    { 0, 52, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 9, 0.0f, 0, 1, 0 },
+    { 0, 51, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, 0, 9, 0.0f, 0, 1, 0 },
+    { 0, 49, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, 0, 9, 0.0f, 0, 1, 1 },
+    { 0, 49, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, 0, 9, 0.0f, 0, 1, 2 },
+    { 0, 49, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, 0, 9, 0.0f, 0, 1, 3 },
+    { 0, 49, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, 0, 9, 0.0f, 0, 1, 4 },
+    { 0, 46, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, 0, 9, 0.0f, 0, 1, 5 },
+    { 0, 46, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, 0, 9, 0.0f, 0, 1, 6 },
+    { 0, 46, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, 0, 9, 0.0f, 0, 1, 7 },
+    { 0, 46, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, 0, 9, 0.0f, 0, 1, 8 },
+    { UI_DESC_END },
 };
 
-// The CssSlot array sits at this offset inside the ChallengeState block.
-#define CSS_SLOT_BASE 0x1610
-
-typedef struct {
-    u8 _00[CSS_SLOT_BASE];
-    CssSlot slots[8];
-} CssSlotTable;
-
-#define SCENE_RECORD(scene, base) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base)].object)
-#define CHANNEL_RECORD(scene, channel, base) ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (channel)].object)
-
-static inline BOOL isAnimationDone(MenuScene *scene, s32 handle, s32 frame) {
-    return !!maybeCheckAndResetGrapicsElement(scene, handle, frame);
-}
 
 // .text:0x0007265C size:0x1B8
-void cssCheckSomethingAboutCharacters(void) {
+void css_startMenuHeader(void) {
     s32 mode;
     s32 i;
     s32 found = FALSE;
@@ -151,7 +134,7 @@ void cssCheckSomethingAboutCharacters(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_MatchInfo._06[0xB] == 0) {
         g_MatchInfo._06[0xB] = 1;
         insertSceneTask(initMenuHeaderScene, 0x3000);
-        insertSceneTask(fn_2_82DE8, 0x3000);
+        insertSceneTask(menuBackground_initTask, 0x3000);
     }
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         if (superstarUnlocked[i]) {
@@ -168,10 +151,10 @@ void cssCheckSomethingAboutCharacters(void) {
     } else {
         mode = MENU_HEADER_CHALLENGE_CHARACTER_SELECT;
     }
-    menuNumber[0] = mode;
-    menuNumber[9] = menuNumber[8];
-    menuNumber[8] = menuHeaderScreens[mode].id;
-    insertSceneTask(fn_80051D00, 0x3000);
+    menuNumber.screen = mode;
+    menuNumber.prevLabel = menuNumber.label;
+    menuNumber.label = menuHeaderScreens[mode].label;
+    insertSceneTask(charGrid_init, 0x3000);
 }
 
 // .text:0x00072630 size:0x2C
@@ -186,9 +169,9 @@ void css_initOverlay(void) {
 
     addGraphicsElementToScene((DrawingSceneStruct *)scene, cssOverlayLayout);
     for (i = 0; i < 4; i++) {
-        load_Icon(scene, i + 7, 1, 0x32, 3 - i);
+        overrideUIPartTexture(scene, i + 7, 1, 0x32, 3 - i);
     }
-    load_Icon(scene, 2, 1, 0x35, 0);
+    overrideUIPartTexture(scene, 2, 1, 0x35, 0);
     currentDrawingItem->func = css_updateOverlay;
 }
 
@@ -210,17 +193,17 @@ void css_updateOverlay(void) {
             for (i = 0; i < 4; i++) {
                 CHANNEL_RECORD(scene, i, 3)->rgba &= ~0xFF;
             }
-            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 3)->playMode = UI_PLAY_FORWARD;
-            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 3)->rgba = (CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 3)->rgba & ~0xFF) | 0xFF;
-            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 7)->frame = 0;
-            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 7)->playMode = UI_PLAY_FORWARD;
+            CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 3)->playMode = UI_PLAY_FORWARD;
+            CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 3)->rgba = (CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 3)->rgba & ~0xFF) | 0xFF;
+            CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 7)->frame = 0;
+            CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 7)->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
             gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_PLAYING;
         }
         if (gameSetUpStep.stepFlags[5][0] == SET_UP_STEP_PLAYING) {
             s32 ready = isAnimationDone(scene, 0, 0x16);
 
-            ready += isAnimationDone(scene, lbl_803CB8D0[menuCursors[19]] + 7, 5);
+            ready += isAnimationDone(scene, aiDifficultyOptions[menuCursors.cpuDifficulty] + 7, 5);
             if (ready == 2) {
                 gameSetUpStep.currentCharacterSelectProcess[1] = 0;
                 makeCursorMovable(0);
@@ -235,7 +218,7 @@ void css_updateOverlay(void) {
             gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_PLAYING;
         }
         if (gameSetUpStep.stepFlags[5][0] == SET_UP_STEP_PLAYING) {
-            if (maybeCheckAndResetGrapicsElement(scene, 0, 0x1C)) {
+            if (stopUIRecordAtFrame(scene, 0, 0x1C)) {
                 makeCursorMovable(0);
                 gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_DONE;
             }
@@ -250,15 +233,15 @@ void css_updateOverlay(void) {
                 CHANNEL_RECORD(scene, i, 7)->frame = 0;
                 CHANNEL_RECORD(scene, i, 3)->rgba &= ~0xFF;
             }
-            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 3)->playMode = UI_PLAY_FORWARD;
-            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 3)->rgba = (CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 3)->rgba & ~0xFF) | 0xFF;
-            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 7)->frame = 0;
-            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 7)->playMode = UI_PLAY_FORWARD;
+            CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 3)->playMode = UI_PLAY_FORWARD;
+            CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 3)->rgba = (CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 3)->rgba & ~0xFF) | 0xFF;
+            CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 7)->frame = 0;
+            CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 7)->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
             gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_PLAYING;
         }
         if (gameSetUpStep.stepFlags[5][0] == SET_UP_STEP_PLAYING) {
-            if (maybeCheckAndResetGrapicsElement(scene, lbl_803CB8D0[menuCursors[19]] + 7, 5)) {
+            if (stopUIRecordAtFrame(scene, aiDifficultyOptions[menuCursors.cpuDifficulty] + 7, 5)) {
                 makeCursorMovable(0);
                 gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_DONE;
             }
@@ -284,48 +267,48 @@ void css_updateOverlay(void) {
 }
 
 // .text:0x00072054 size:0x28
-void fn_2_72054(int index, u8 state) {
-    CssSlot *slot = (CssSlot *)(challengeState + index * sizeof(CssSlot) + CSS_SLOT_BASE);
+void mapActor_setState(int index, u8 state) {
+    MapActor *actor = &CHALLENGE->mapActors[index];
 
-    slot->state = state;
-    slot->mode = 0;
+    actor->state = state;
+    actor->step = 0;
 }
 
 // .text:0x00072038 size:0x1C
 void fn_2_72038(int index, s16 value) {
-    *(s16 *)(challengeState + index * sizeof(CssSlot) + 0x16C4) = value;
+    CHALLENGE->mapActors[index]._B4 = value;
 }
 
 // .text:0x00071F60 size:0xD8
-void fn_2_71F60(void) {
+void mapActors_updateTask(void) {
     s32 i;
 
-    if (((ChallengeState *)challengeState)->_44F2 == 1 ||
-        ((ChallengeState *)challengeState)->_44F2 == 2 ||
-        ((ChallengeState *)challengeState)->_44F2 == 3) {
+    if (CHALLENGE->screenMode == 1 ||
+        CHALLENGE->screenMode == 2 ||
+        CHALLENGE->screenMode == 3) {
         return;
     }
     for (i = 0; i < 8; i++) {
-        fn_2_71F20(&((CssSlotTable *)challengeState)->slots[i]);
+        mapActor_update(&CHALLENGE->mapActors[i]);
     }
-    if (menuWork[0x1972BC] != 0) {
-        menuWork[0x1972BC] = 0;
+    if (menuWork->slotTaskExit != 0) {
+        menuWork->slotTaskExit = 0;
         removeCurrentDrawingItem();
     }
 }
 
 // .text:0x00071F20 size:0x40
-void fn_2_71F20(CssSlot *slot) {
-    slot->handler = lbl_2_data_2A2EC[slot->state];
-    slot->handler(slot);
+void mapActor_update(MapActor *actor) {
+    actor->handler = mapActorStateFns[actor->state];
+    actor->handler(actor);
 }
 
 // .text:0x00071EFC size:0x24
-void fn_2_71EFC(CssSlot *slot) {
-    *(u8 *)(challengeState + slot->index * sizeof(CssSlot) + 0x16D0) = 0;
+void mapActor_hide(MapActor *actor) {
+    CHALLENGE->mapActors[actor->index].isVisible = 0;
 }
 
 // .text:0x00071EC4 size:0x38
-void fn_2_71EC4(CssSlot *slot) {
-    lbl_2_data_2A1E8[slot->mode](slot);
+void mapActor_walkSlow(MapActor *actor) {
+    mapActorWalkSlowSteps[actor->step](actor);
 }

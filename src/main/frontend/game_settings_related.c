@@ -7,14 +7,13 @@
 #include "main/frontend/stadium_select_dol.h"
 #include "main/frontend/game_set_up_step.h"
 #include "main/file/assets.h"
+#include "main/frontend/game_settings_values.h"
 
-extern GameSetUpStep gameSetUpStep;
 
 u32 skyPanoramaFileDescriptor[4] = {ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS};
 
-void fn_80049D3C(void);
 
-void gameSettingsRelated(void) {
+void updateGameSettingsScreen(void) {
     GameSettingsScreenState* settings = &gameSettings;
     int i;
 
@@ -38,14 +37,14 @@ void gameSettingsRelated(void) {
         }
         break;
     case 4:
-        if (diskReadRelated(skyPanoramaFileDescriptor, 6) != 0) {
+        if (loadUIContainer(skyPanoramaFileDescriptor, 6) != 0) {
             gameSettings.unk32 = 1;
             settings->step = 0;
         }
         break;
     case 5:
-        startGameRelated();
+        exitGameSettings();
         break;
     }
-    fn_80049D3C();
+    gameSettings_noOp();
 }

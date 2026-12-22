@@ -1,5 +1,4 @@
 #define SQRT2_LINKAGE static
-#define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "main/team_management/orderchange.h"
 #include "main/challenge/unlocks.h"
 #include "main/team_management/roster_copy.h"
@@ -14,49 +13,17 @@
 
 extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 extern SuperstarStatBonus superstarStatBonus;
-u8 lbl_802E4B14[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
-u8 lbl_802E4B00[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
-extern u32 lbl_803CB750;
-extern u8 lbl_800EFBA4[0x10];
+u8 swapHighChemTeammates[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
+u8 swapCharIsStarred[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
+extern u32 menuRandomSeed;
+extern u8 menuFxVolumes[0x10];
 extern menuControlStruct* menuControlVariables;
 extern s16 starMenuSizes[];
 
-// The team-management state this unit touches; see TEAM_MANAGEMENT_LOCAL_VIEW
-// for why the full-size type is not used.
-extern struct {
-    /* 0x0000 */ controllerInputStruct playerInputs[4];
-    /* 0x0018 */ u8 _0018[0xCF38 - 0x18];
-    /* 0xCF38 */ E(u16, TEAM_MANAGEMENT_PROCESS) teamManagementProcessID;
-    /* 0xCF3A */ u8 _CF3A[0xCF3C - 0xCF3A];
-    /* 0xCF3C */ u8 charSelectedToBeSwapped[2];
-    /* 0xCF3E */ u8 _CF3E[0xCF46 - 0xCF3E];
-    /* 0xCF46 */ s8 teamManagement_cursorPos[2];
-    /* 0xCF48 */ s8 teamManagement_prevCursorPos[2];
-    /* 0xCF4A */ u8 onFieldingAlignmentScreen2[2];
-    /* 0xCF4C */ u8 unkCF4C[2];
-    /* 0xCF4E */ u8 _CF4E[0xCF52 - 0xCF4E];
-    /* 0xCF52 */ E(u8, ROSTER_VIEW) rosterView[2];
-    /* 0xCF54 */ u8 _CF54[0xCF74 - 0xCF54];
-    /* 0xCF74 */ E(u8, STAR_MENU_DRAW_STEP) starMenuDrawStep;
-    /* 0xCF75 */ s8 starMenuCursorPos;
-    /* 0xCF76 */ s8 starMenuPrevCursorPos;
-    /* 0xCF77 */ u8 _CF77[0xCF92 - 0xCF77];
-    /* 0xCF92 */ E(u8, CHECK_STARS_SCENE) challengeCheckStarsMenuSceneLoadingNumber;
-    /* 0xCF93 */ u8 challengeCheckStarsMenuLoadingInd;
-    /* 0xCF94 */ u8 _CF94;
-    /* 0xCF95 */ s8 checkStarsMenuPrevCharIndex;
-    /* 0xCF96 */ s8 checkStarsMenuCharIndex;
-    /* 0xCF97 */ s8 checkStarsMenuPrevStarIndex;
-    /* 0xCF98 */ s8 checkStarsMenuStarIndex;
-    /* 0xCF99 */ E(u8, BOOL) checkStarsMenuCharViewOpen;
-    /* 0xCF9A */ u8 numberOfChallengeStarsForPlayer;
-    /* 0xCF9B */ u8 _CF9B;
-    /* 0xCF9C */ s16 playerIndexNoVariants;
-} g_TeamManagement;
-
 #define SCENE_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 
-s8 lineupOrderChangeRelated(u8 team, int position) {
+// Returns the roster slot plus 1, which is how teamManagement_cursorPos counts.
+s8 teamManagement_getCursorPosForPosition(u8 team, int position) {
     int i;
 
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
@@ -90,7 +57,7 @@ void transferStatsToInMemRoster(u8 team) {
 
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
         Static_Stats_Tables.charIsStarred[team][slot] ^= 1;
-        memcpy(lbl_802E4B00[team], Static_Stats_Tables.charIsStarred[team], sizeof(Static_Stats_Tables.charIsStarred[team]));
+        memcpy(swapCharIsStarred[team], Static_Stats_Tables.charIsStarred[team], sizeof(Static_Stats_Tables.charIsStarred[team]));
     } else {
         Static_Stats_Tables.charIsStarred[0][slot] = TRUE;
     }
@@ -134,7 +101,7 @@ void transferStatsToInMemRoster(u8 team) {
 }
 
 static inline u32 nextRandSeed(void) {
-    return lbl_803CB750 = lbl_803CB750 * 0x5D588B65 + 1;
+    return menuRandomSeed = menuRandomSeed * 0x5D588B65 + 1;
 }
 
 /* Random integer in the inclusive range between a and b, in either order. */
@@ -156,19 +123,19 @@ int randRangeInclusive(int a, int b) {
     return a;
 }
 
-void sndFXRelated(u16 input) {
+void playMenuInputSound(u16 input) {
     switch (input) {
     case INPUT_BUTTON_A:
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
         break;
     case INPUT_BUTTON_B:
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
         break;
     case INPUT_BUTTON_LEFT:
     case INPUT_BUTTON_RIGHT:
     case INPUT_BUTTON_DOWN:
     case INPUT_BUTTON_UP:
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         break;
     case INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT:
     case INPUT_TRIGGER_R:
@@ -196,7 +163,7 @@ BOOL checkUIRecordReachedFrame(MenuScene* scene, int handle, int frame) {
     return FALSE;
 }
 
-BOOL maybeCheckAndResetGrapicsElement(MenuScene* scene, int handle, int frame) {
+BOOL stopUIRecordAtFrame(MenuScene* scene, int handle, int frame) {
     UIRecord* record = SCENE_RECORD(scene, handle);
 
     if ((s32)(record->frame >> 16) == frame) {
@@ -233,7 +200,7 @@ void challengeStarMenu(void) {
                 }
                 if (g_TeamManagement.checkStarsMenuPrevStarIndex != g_TeamManagement.checkStarsMenuStarIndex) {
                     g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_MOVE_IN_STAR_LIST;
-                    sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
                 }
             }
         } else {
@@ -244,7 +211,7 @@ void challengeStarMenu(void) {
             }
             if (g_TeamManagement.checkStarsMenuPrevCharIndex != g_TeamManagement.checkStarsMenuCharIndex) {
                 g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_MOVE_IN_CHAR_LIST;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
             }
         }
     } else if (input.processedInput & INPUT_BUTTON_DOWN) {
@@ -258,7 +225,7 @@ void challengeStarMenu(void) {
                 }
                 if (g_TeamManagement.checkStarsMenuPrevStarIndex != g_TeamManagement.checkStarsMenuStarIndex) {
                     g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_MOVE_IN_STAR_LIST;
-                    sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+                    sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
                 }
             }
         } else {
@@ -269,7 +236,7 @@ void challengeStarMenu(void) {
             }
             if (g_TeamManagement.checkStarsMenuPrevCharIndex != g_TeamManagement.checkStarsMenuCharIndex) {
                 g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_MOVE_IN_CHAR_LIST;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
             }
         }
     } else if (input.processedInput & INPUT_BUTTON_LEFT) {
@@ -293,7 +260,7 @@ void challengeStarMenu(void) {
             }
             if (g_TeamManagement.checkStarsMenuPrevStarIndex != g_TeamManagement.checkStarsMenuStarIndex) {
                 g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_MOVE_IN_STAR_LIST;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
             }
         }
     } else if (input.processedInput & INPUT_BUTTON_RIGHT) {
@@ -317,14 +284,14 @@ void challengeStarMenu(void) {
             }
             if (g_TeamManagement.checkStarsMenuPrevStarIndex != g_TeamManagement.checkStarsMenuStarIndex) {
                 g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_MOVE_IN_STAR_LIST;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
             }
         }
     } else if (input.newInput & INPUT_BUTTON_A) {
         if (!g_TeamManagement.checkStarsMenuCharViewOpen) {
             g_TeamManagement.checkStarsMenuCharViewOpen ^= 1;
             g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_LOAD_CHAR_VIEW;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
         }
     } else if (input.newInput & INPUT_BUTTON_B) {
         if (!g_TeamManagement.checkStarsMenuCharViewOpen) {
@@ -340,7 +307,7 @@ void challengeStarMenu(void) {
             g_TeamManagement.checkStarsMenuStarIndex = 0;
             g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_EXIT_CHAR_VIEW;
         }
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
     }
 }
 
@@ -376,7 +343,7 @@ void starMenuCursor(void) {
             }
             if (g_TeamManagement.starMenuPrevCursorPos != g_TeamManagement.starMenuCursorPos) {
                 g_TeamManagement.starMenuDrawStep = STAR_MENU_DRAW_STEP_CURSOR_MOVED;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
             }
         }
     } else if (input.processedInput & INPUT_BUTTON_DOWN) {
@@ -388,7 +355,7 @@ void starMenuCursor(void) {
             }
             if (g_TeamManagement.starMenuPrevCursorPos != g_TeamManagement.starMenuCursorPos) {
                 g_TeamManagement.starMenuDrawStep = STAR_MENU_DRAW_STEP_CURSOR_MOVED;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
             }
         }
     } else if (input.processedInput & INPUT_BUTTON_LEFT) {
@@ -410,7 +377,7 @@ void starMenuCursor(void) {
         }
         if (g_TeamManagement.starMenuPrevCursorPos != g_TeamManagement.starMenuCursorPos) {
             g_TeamManagement.starMenuDrawStep = STAR_MENU_DRAW_STEP_CURSOR_MOVED;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     } else if (input.processedInput & INPUT_BUTTON_RIGHT) {
         if (!isVariant) {
@@ -431,14 +398,14 @@ void starMenuCursor(void) {
         }
         if (g_TeamManagement.starMenuPrevCursorPos != g_TeamManagement.starMenuCursorPos) {
             g_TeamManagement.starMenuDrawStep = STAR_MENU_DRAW_STEP_CURSOR_MOVED;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     } else if ((input.newInput & INPUT_BUTTON_A) || (input.newInput & INPUT_BUTTON_B)) {
         g_TeamManagement.starMenuDrawStep = STAR_MENU_DRAW_STEP_CLOSE;
         if (input.newInput & INPUT_BUTTON_A) {
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
         } else {
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
         }
         g_TeamManagement.teamManagementProcessID = TEAM_MANAGEMENT_PROCESS_ON_SCREEN;
     }
@@ -455,38 +422,38 @@ void swapPosMenu_left_rightPress(u8 right, u8 team) {
         return;
     }
 
-    g_TeamManagement.unkCF4C[team] = g_TeamManagement.onFieldingAlignmentScreen2[team];
+    g_TeamManagement.prevOnFieldingAlignmentScreen2[team] = g_TeamManagement.onFieldingAlignmentScreen2[team];
     if (!right) {
         if (g_TeamManagement.teamManagement_cursorPos[team] != 0 &&
             g_TeamManagement.rosterView[team] == ROSTER_VIEW_DEFENSIVE_ALIGNMENT) {
             g_TeamManagement.teamManagement_prevCursorPos[team] = g_TeamManagement.teamManagement_cursorPos[team];
             switch (lineUpInfoStruct[team][g_TeamManagement.teamManagement_cursorPos[team] - 1][2]) {
             case FIELDING_POSITION_PITCHER:
-                g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_THIRD_BASE);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_THIRD_BASE);
                 break;
             case FIELDING_POSITION_CATCHER:
-                g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_THIRD_BASE);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_THIRD_BASE);
                 break;
             case FIELDING_POSITION_FIRST_BASE:
-                g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_SECOND_BASE);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_SECOND_BASE);
                 break;
             case FIELDING_POSITION_SECOND_BASE:
-                g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_SHORTSTOP);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_SHORTSTOP);
                 break;
             case FIELDING_POSITION_CENTER_FIELD:
-                g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_LEFT_FIELD);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_LEFT_FIELD);
                 break;
             case FIELDING_POSITION_RIGHT_FIELD:
-                g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_CENTER_FIELD);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CENTER_FIELD);
                 break;
             case FIELDING_POSITION_THIRD_BASE:
-                g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_FIRST_BASE);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_FIRST_BASE);
                 break;
             case FIELDING_POSITION_SHORTSTOP:
-                g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_THIRD_BASE);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_THIRD_BASE);
                 break;
             case FIELDING_POSITION_LEFT_FIELD:
-                g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_RIGHT_FIELD);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_RIGHT_FIELD);
                 break;
             }
             if (g_TeamManagement.teamManagement_prevCursorPos[team] != g_TeamManagement.teamManagement_cursorPos[team]) {
@@ -509,7 +476,7 @@ void swapPosMenu_left_rightPress(u8 right, u8 team) {
             }
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CHANGE_ROSTER_VIEW);
         } else {
-            sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(0x1BA, menuFxVolumes[3], 0x3F, SND_STUDIO_DEFAULT);
             return;
         }
     } else if (g_TeamManagement.teamManagement_cursorPos[team] != 0 &&
@@ -517,31 +484,31 @@ void swapPosMenu_left_rightPress(u8 right, u8 team) {
         g_TeamManagement.teamManagement_prevCursorPos[team] = g_TeamManagement.teamManagement_cursorPos[team];
         switch (lineUpInfoStruct[team][g_TeamManagement.teamManagement_cursorPos[team] - 1][2]) {
         case FIELDING_POSITION_PITCHER:
-            g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_FIRST_BASE);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_FIRST_BASE);
             break;
         case FIELDING_POSITION_CATCHER:
-            g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_FIRST_BASE);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_FIRST_BASE);
             break;
         case FIELDING_POSITION_THIRD_BASE:
-            g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_SHORTSTOP);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_SHORTSTOP);
             break;
         case FIELDING_POSITION_SHORTSTOP:
-            g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_SECOND_BASE);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_SECOND_BASE);
             break;
         case FIELDING_POSITION_LEFT_FIELD:
-            g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_CENTER_FIELD);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CENTER_FIELD);
             break;
         case FIELDING_POSITION_CENTER_FIELD:
-            g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_RIGHT_FIELD);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_RIGHT_FIELD);
             break;
         case FIELDING_POSITION_RIGHT_FIELD:
-            g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_LEFT_FIELD);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_LEFT_FIELD);
             break;
         case FIELDING_POSITION_FIRST_BASE:
-            g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_THIRD_BASE);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_THIRD_BASE);
             break;
         case FIELDING_POSITION_SECOND_BASE:
-            g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_FIRST_BASE);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_FIRST_BASE);
             break;
         }
         if (g_TeamManagement.teamManagement_prevCursorPos[team] != g_TeamManagement.teamManagement_cursorPos[team]) {
@@ -550,9 +517,9 @@ void swapPosMenu_left_rightPress(u8 right, u8 team) {
     }
 
     if (!right) {
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
     } else {
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
+        sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
     }
 }
 
@@ -575,31 +542,31 @@ void swapPosMenu_up_downPress(u8 down, u8 team) {
                 updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_MOVE);
             }
         } else if (g_TeamManagement.teamManagement_prevCursorPos[team] == 0) {
-            g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_CATCHER);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CATCHER);
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_ENTER_ROSTER);
         } else {
             switch (lineUpInfoStruct[team][g_TeamManagement.teamManagement_cursorPos[team] - 1][2]) {
             case FIELDING_POSITION_PITCHER:
-                g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_SHORTSTOP);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_SHORTSTOP);
                 break;
             case FIELDING_POSITION_CATCHER:
-                g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_PITCHER);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_PITCHER);
                 break;
             case FIELDING_POSITION_FIRST_BASE:
-                g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_RIGHT_FIELD);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_RIGHT_FIELD);
                 break;
             case FIELDING_POSITION_SECOND_BASE:
-                g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_CENTER_FIELD);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CENTER_FIELD);
                 break;
             case FIELDING_POSITION_THIRD_BASE:
-                g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_LEFT_FIELD);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_LEFT_FIELD);
                 break;
             case FIELDING_POSITION_SHORTSTOP:
-                g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_CENTER_FIELD);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CENTER_FIELD);
                 break;
             case FIELDING_POSITION_LEFT_FIELD:
                 if (g_TeamManagement.charSelectedToBeSwapped[team] != 0) {
-                    g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_THIRD_BASE);
+                    g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_THIRD_BASE);
                     updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_MOVE);
                 } else {
                     g_TeamManagement.teamManagement_cursorPos[team] = 0;
@@ -608,7 +575,7 @@ void swapPosMenu_up_downPress(u8 down, u8 team) {
                 break;
             case FIELDING_POSITION_RIGHT_FIELD:
                 if (g_TeamManagement.charSelectedToBeSwapped[team] != 0) {
-                    g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_FIRST_BASE);
+                    g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_FIRST_BASE);
                     updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_MOVE);
                 } else {
                     g_TeamManagement.teamManagement_cursorPos[team] = 0;
@@ -617,7 +584,7 @@ void swapPosMenu_up_downPress(u8 down, u8 team) {
                 break;
             case FIELDING_POSITION_CENTER_FIELD:
                 if (g_TeamManagement.charSelectedToBeSwapped[team] != 0) {
-                    g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_CATCHER);
+                    g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CATCHER);
                     updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_MOVE);
                 } else {
                     g_TeamManagement.teamManagement_cursorPos[team] = 0;
@@ -647,37 +614,37 @@ void swapPosMenu_up_downPress(u8 down, u8 team) {
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_MOVE);
         }
     } else if (g_TeamManagement.teamManagement_prevCursorPos[team] == 0) {
-        g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_CENTER_FIELD);
+        g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CENTER_FIELD);
         updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_ENTER_ROSTER);
     } else {
         switch (lineUpInfoStruct[team][g_TeamManagement.teamManagement_cursorPos[team] - 1][2]) {
         case FIELDING_POSITION_PITCHER:
-            g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_CATCHER);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CATCHER);
             break;
         case FIELDING_POSITION_FIRST_BASE:
-            g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_CATCHER);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CATCHER);
             break;
         case FIELDING_POSITION_THIRD_BASE:
-            g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_CATCHER);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CATCHER);
             break;
         case FIELDING_POSITION_SECOND_BASE:
-            g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_PITCHER);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_PITCHER);
             break;
         case FIELDING_POSITION_SHORTSTOP:
-            g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_PITCHER);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_PITCHER);
             break;
         case FIELDING_POSITION_CENTER_FIELD:
-            g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_SHORTSTOP);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_SHORTSTOP);
             break;
         case FIELDING_POSITION_LEFT_FIELD:
-            g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_THIRD_BASE);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_THIRD_BASE);
             break;
         case FIELDING_POSITION_RIGHT_FIELD:
-            g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_FIRST_BASE);
+            g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_FIRST_BASE);
             break;
         case FIELDING_POSITION_CATCHER:
             if (g_TeamManagement.charSelectedToBeSwapped[team] != 0) {
-                g_TeamManagement.teamManagement_cursorPos[team] = lineupOrderChangeRelated(team, FIELDING_POSITION_CENTER_FIELD);
+                g_TeamManagement.teamManagement_cursorPos[team] = teamManagement_getCursorPosForPosition(team, FIELDING_POSITION_CENTER_FIELD);
                 updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_MOVE);
             } else {
                 g_TeamManagement.teamManagement_cursorPos[team] = 0;

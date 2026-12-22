@@ -6,7 +6,7 @@
 /* C4 font sheet: 8x8 glyphs for ASCII '!' (0x21) onwards, one glyph per line
  * (each word is one row of 8 texels; index 0 = clear, 1 = face, 2 = lower-half
  * shade, 3 = outline), 16 glyphs per row of the sheet. */
-u32 lbl_8010F460[0xC00 / sizeof(u32)] ATTRIBUTE_ALIGN(32) = {
+u32 debugFontPixels[0xC00 / sizeof(u32)] ATTRIBUTE_ALIGN(32) = {
     0x00333300, 0x00311300, 0x00311300, 0x00311300, 0x00322300, 0x00333300, 0x00322300, 0x00333300,
     0x03333300, 0x03131300, 0x03131300, 0x03333300, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
     0x03333330, 0x33133133, 0x31111113, 0x33133133, 0x33233233, 0x32222223, 0x33233233, 0x03333330,
@@ -105,8 +105,8 @@ u32 lbl_8010F460[0xC00 / sizeof(u32)] ATTRIBUTE_ALIGN(32) = {
     0x11111111, 0x11111111, 0x11111111, 0x11111111, 0x11111111, 0x11111111, 0x11111111, 0x11111111,
 };
 
-/* RGB5A3 palette for lbl_8010F460 (16 entries, 4 used). */
-u16 lbl_80110060[16] ATTRIBUTE_ALIGN(32) = {
+/* RGB5A3 palette for debugFontPixels (16 entries, 4 used). */
+u16 debugFontPalette[16] ATTRIBUTE_ALIGN(32) = {
     0x0000, 0x7CCC, 0x7AAA, 0x7000,
 };
 
@@ -136,8 +136,8 @@ void initDebugFontTexture(void) {
     } while (t > 0);
     DCFlushRangeNoSync(p, 0x100);
 
-    GXInitTlutObj(&tlut, lbl_80110060, GX_TL_RGB5A3, 16);
-    GXInitTexObjCI(&texObj, lbl_8010F460, 128, 128, GX_TF_C4, GX_CLAMP, GX_CLAMP, GX_FALSE, GX_TLUT0);
+    GXInitTlutObj(&tlut, debugFontPalette, GX_TL_RGB5A3, 16);
+    GXInitTexObjCI(&texObj, debugFontPixels, 128, 128, GX_TF_C4, GX_CLAMP, GX_CLAMP, GX_FALSE, GX_TLUT0);
     GXInitTexObjLOD(&texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
 }
 

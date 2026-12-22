@@ -1,13 +1,19 @@
 #define SQRT2_LINKAGE static
 #include "game/camera/camera_script.h"
+#include "game/animation/anim_object.h"
 #include "main/file/dvd_cancel.h"
 #include "main/file/dvdsys.h"
 #include "main/system/memory_stack.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/camera/camera.h"
+#include "game/camera/cutscene_state.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/math/game_math.h"
 #include "game/animation/animation_init.h"
+#include "game/animation/scene_effects.h"
+#include "game/hud/runner_items.h"
+#include "game/stats/stat_tracking.h"
+#include "main/graphics/File_0x80052734.h"
 #include "Dolphin/rand.h"
 #include "Dolphin/stl.h"
 #include "Dolphin/mtxext.h"
@@ -16,10 +22,12 @@
 #include "C3/actor/act.h"
 #include "main/ui/File_0x800204cc.h"
 #include "main/system/scene_task_list.h"
+#include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_cameraScript
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
+#include "main/system/system_state.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
@@ -28,706 +36,1402 @@ static inline f64 fabs(f64 x) {
     return __fabs(x);
 }
 
-// A tracked object in the 0x2C50 object table of hugeAnimStruct.
-typedef struct CamActor {
-    /* 0x000 */ u8 _000[0x34];
-    /* 0x034 */ VecXYZ pos;
-    /* 0x040 */ u8 _040[0x68 - 0x40];
-    /* 0x068 */ s16 _068;
-    /* 0x06A */ u8 _06A[0x162 - 0x6A];
-    /* 0x162 */ u16 _162[1];
-    /* 0x164 */ u8 _164[0x252 - 0x164];
-    /* 0x252 */ s8 _252;
-    /* 0x253 */ u8 _253[4];
-    /* 0x257 */ s8 _257;
-} CamActor;
-
-// One tracked point on the overlay camera markers (0x2C bytes).
-typedef struct CamMarker {
+// A place CAM_CMD_WALK_TO sends a slot to (0x14 bytes).
+typedef struct CamWalkTarget {
     /* 0x00 */ VecXYZ pos;
-    /* 0x0C */ u8 _0C[0x14 - 0xC];
-    /* 0x14 */ f32 _14;
-    /* 0x18 */ f32 _18;
-    /* 0x1C */ f32 _1C;
-    /* 0x20 */ f32 _20;
-    /* 0x24 */ u8 _24[4];
-    /* 0x28 */ u8 _28;
-    /* 0x29 */ u8 _29;
-    /* 0x2A */ u8 _2A[2];
-} CamMarker; // size 0x2C
+    /* 0x0C */ f32 speed;
+    /* 0x10 */ u8 slot;
+} CamWalkTarget; // size 0x14
 
-// Source record for an overlay camera marker (0x14 bytes).
-typedef struct CamMarkerSrc {
-    /* 0x00 */ VecXYZ pos;
-    /* 0x0C */ f32 _0C;
-    /* 0x10 */ u8 actorIdx;
-} CamMarkerSrc; // size 0x14
-
-typedef struct CamAux {
-    /* 0x000 */ CamMarker markers[9];
-    /* 0x18C */ u8 _18C[0x23C - 0x18C];
-    /* 0x23C */ s16 _23C;
-    /* 0x23E */ s16 _23E;
-    /* 0x240 */ u8 _240[0x25A - 0x240];
-    /* 0x25A */ s16 _25A;
-    /* 0x25C */ u8 _25C;
-    /* 0x25D */ u8 _25D;
-    /* 0x25E */ u8 _25E[0x27F - 0x25E];
-    /* 0x27F */ u8 _27F;
-    /* 0x280 */ u8 _280;
-} CamAux;
-
-typedef struct CamDrawItem {
+// currentDrawingItem as the script scene and loadFielderModelsTask use it.
+typedef struct CamTaskNode {
     /* 0x00 */ u8 _00[0xC];
-    /* 0x0C */ struct CamDrawItem* _0C;
-    /* 0x10 */ s16 _10;
+    /* 0x0C */ struct CamTaskNode* parent; // the scene that inserted it
+    /* 0x10 */ s16 modelsLoadedInd;        // in the parent, for CAM_CMD_WAIT_FIELDER_MODELS
     /* 0x12 */ u8 _12[0xC];
-    /* 0x1E */ u16 _1E;
+    /* 0x1E */ u16 slot;
     /* 0x20 */ u8 _20[2];
-    /* 0x22 */ s16 _22;
-} CamDrawItem;
+    /* 0x22 */ s16 state;
+} CamTaskNode;
 
-extern CamAux* lbl_3_common_bss_1323C;
-#define ANIM_OBJ(i) ((CamActor*)hugeAnimStruct.objects[i])
-extern u8 animRelated[0x124];
-extern u8 lbl_80366158[0x30];
-extern SceneChangeState lbl_8037169C;
-
+#define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
+extern SceneChangeState sceneTransition;
 
 // Camera data tables, .data 0x1C0A8-0x21010 (address order). Jump tables for the
 // switches in the camera script code are emitted by the compiler and not listed here.
-s32 lbl_3_data_1C0A8[] = {1, 2};
-s32 lbl_3_data_1C0B0[] = {
-    1, 7, 0, 9, 1, 12, 7000, 2000, 1, 13,
-    1000, 2000, 1, 6, 14, 5, 4, 4, 2,
-};
-s32 lbl_3_data_1C0FC[] = {
-    1, 6, 4, 5, 0, 4, 5, 1, 4, 5,
-    2, 4, 2,
-};
-s32 lbl_3_data_1C130[] = {
-    1, 6, 14, 5, 0, 4, 6, 14, 5, 1,
-    4, 2,
-};
-s32 lbl_3_data_1C160[] = {
-    1, 7, 1, 6, 3, 5, 3, 3, 1800, 2,
-};
-s32 lbl_3_data_1C188[] = {
-    1, 7, 0, 9, 1, 12, 7000, 2000, 1, 13,
-    1000, 2000, 1, 6, 14, 5, 146, 4, 3, 60,
-    5, 147, 4, 3, 60, 5, 148, 4, 3, 60,
-    2,
-};
-s32 lbl_3_data_1C204[] = {
-    1, 7, 0, 6, 14, 5, 146, 4, 48, 15,
-    5, 147, 4, 48, 15, 5, 148, 4, 2,
-};
-s32 lbl_3_data_1C250[] = {
-    1, 7, 0, 8, 0, 6, 14, 5, 148, 4,
-    2,
-};
-s32 lbl_3_data_1C27C[] = {
-    1, 7, 0, 8, 0, 6, 14, 5, 148, 4,
-    2,
-};
-s32 lbl_3_data_1C2A8[] = {
-    1, 7, 0, 6, 14, 5, 146, 4, 48, 20,
-    3, 1, 6, 14, 5, 147, 4, 48, 20, 3,
-    1, 6, 14, 5, 148, 4, 2,
-};
-s32 lbl_3_data_1C314[] = {
-    1, 7, 0, 6, 14, 5, 152, 4, 48, 15,
-    3, 1, 6, 14, 5, 153, 4, 48, 15, 3,
-    1, 6, 14, 5, 148, 4, 2,
-};
-s32 lbl_3_data_1C380[] = {
-    1, 7, 0, 6, 14, 5, 149, 4, 48, 15,
-    3, 1, 6, 14, 5, 150, 4, 48, 15, 3,
-    1, 6, 14, 5, 151, 4, 2,
-};
-s32 lbl_3_data_1C3EC[] = {
-    1, 7, 0, 6, 14, 5, 161, 4, 48, 15,
-    3, 1, 5, 162, 4, 48, 15, 3, 1, 5,
-    163, 4, 2,
-};
-s32 lbl_3_data_1C448[] = {
-    1, 7, 0, 6, 14, 5, 154, 4, 48, 15,
-    3, 1, 6, 14, 5, 155, 4, 48, 15, 3,
-    1, 6, 14, 5, 156, 4, 2,
-};
-s32 lbl_3_data_1C4B4[] = {
-    1, 7, 0, 6, 14, 5, 158, 4, 48, 15,
-    3, 1, 6, 14, 5, 160, 4, 48, 15, 3,
-    1, 6, 14, 5, 148, 4, 2,
-};
-s32 lbl_3_data_1C520[] = {
-    1, 7, 0, 6, 14, 5, 146, 4, 48, 15,
-    3, 1, 5, 147, 4, 48, 15, 3, 1, 5,
-    148, 4, 2,
-};
-s32 lbl_3_data_1C57C[] = {
-    1, 7, 0, 6, 14, 14, 44, 5, 4, 2,
-};
-s32 lbl_3_data_1C5A4[] = {
-    1, 7, 0, 6, 14, 14, 49, 7, 4, 2,
-};
-s32 lbl_3_data_1C5CC[] = {
-    1, 7, 0, 6, 14, 14, 46, 5, 4, 2,
-};
-s32 lbl_3_data_1C5F4[] = {
-    1, 7, 0, 6, 14, 14, 47, 5, 4, 2,
-};
-s32 lbl_3_data_1C61C[] = {
-    1, 7, 0, 6, 14, 14, 45, 7, 4, 2,
-};
-s32 lbl_3_data_1C644[] = {
-    1, 7, 0, 6, 14, 14, 48, 7, 4, 2,
-};
-s32 lbl_3_data_1C66C[] = {
-    1, 7, 0, 6, 14, 14, 44, 5, 4, 2,
-};
-s32 lbl_3_data_1C694[] = {
-    1, 7, 1, 6, 14, 5, 196, 4, 48, 15,
-    3, 1, 6, 14, 5, 197, 4, 48, 15, 3,
-    1, 6, 14, 5, 188, 4, 2,
-};
-s32 lbl_3_data_1C700[] = {
-    1, 7, 1, 6, 14, 5, 206, 4, 48, 15,
-    3, 1, 6, 14, 5, 207, 4, 48, 15, 3,
-    1, 6, 14, 5, 208, 4, 2,
-};
-s32 lbl_3_data_1C76C[] = {
-    1, 7, 1, 6, 14, 5, 200, 4, 48, 15,
-    3, 1, 6, 14, 5, 201, 4, 48, 15, 3,
-    1, 6, 14, 5, 188, 4, 2,
-};
-s32 lbl_3_data_1C7D8[] = {
-    1, 7, 1, 6, 14, 5, 202, 4, 48, 15,
-    3, 1, 6, 14, 5, 187, 4, 48, 15, 3,
-    1, 6, 14, 5, 203, 4, 2,
-};
-s32 lbl_3_data_1C844[] = {
-    1, 7, 1, 6, 14, 5, 198, 4, 48, 15,
-    3, 1, 6, 14, 5, 199, 4, 48, 15, 3,
-    1, 6, 14, 5, 190, 4, 2,
-};
-s32 lbl_3_data_1C8B0[] = {
-    1, 7, 1, 6, 14, 5, 204, 4, 48, 15,
-    3, 1, 6, 14, 5, 195, 4, 48, 15, 3,
-    1, 6, 14, 5, 205, 4, 2,
-};
-s32 lbl_3_data_1C91C[] = {
-    1, 7, 1, 6, 14, 5, 186, 4, 48, 15,
-    3, 1, 6, 14, 5, 187, 4, 48, 15, 3,
-    1, 6, 14, 5, 188, 4, 2,
-};
-s32 lbl_3_data_1C988[] = {
-    1, 67, 0xFFFFFFFF, 6, 14, 5, 186, 4, 48, 15,
-    3, 1, 6, 14, 5, 187, 4, 48, 15, 3,
-    1, 6, 14, 5, 188, 4, 48, 15, 3, 1,
-    68, 2,
-};
-s32 lbl_3_data_1CA08[] = {
-    1, 67, 0xFFFFFFFF, 6, 14, 5, 186, 4, 48, 15,
-    3, 1, 6, 14, 5, 187, 4, 48, 15, 3,
-    1, 6, 14, 5, 188, 4, 48, 15, 3, 1,
-    68, 2,
-};
-s32 lbl_3_data_1CA88[] = {
-    1, 67, 0xFFFFFFFF, 6, 14, 5, 186, 4, 48, 15,
-    3, 1, 6, 14, 5, 187, 4, 48, 15, 3,
-    1, 6, 14, 5, 188, 4, 48, 15, 3, 1,
-    68, 2,
-};
-s32 lbl_3_data_1CB08[] = {
-    1, 67, 0xFFFFFFFF, 6, 14, 5, 186, 4, 48, 15,
-    3, 1, 6, 14, 5, 187, 4, 48, 15, 3,
-    1, 6, 14, 5, 192, 4, 48, 15, 3, 1,
-    68, 2,
-};
-s32 lbl_3_data_1CB88[] = {
-    1, 67, 0xFFFFFFFF, 6, 14, 5, 189, 4, 48, 15,
-    3, 1, 6, 14, 5, 190, 4, 48, 15, 3,
-    1, 6, 14, 5, 191, 4, 48, 15, 3, 1,
-    68, 2,
-};
-s32 lbl_3_data_1CC08[] = {
-    1, 67, 0xFFFFFFFF, 6, 14, 5, 193, 4, 48, 15,
-    3, 1, 6, 14, 5, 194, 4, 48, 15, 3,
-    1, 6, 14, 5, 195, 4, 48, 15, 3, 1,
-    68, 2,
-};
-s32 lbl_3_data_1CC88[] = {
-    1, 67, 0xFFFFFFFF, 6, 14, 5, 186, 4, 48, 15,
-    3, 1, 6, 14, 5, 187, 4, 48, 15, 3,
-    1, 6, 14, 5, 188, 4, 48, 15, 3, 1,
-    68, 2,
-};
-s32 lbl_3_data_1CD08[] = {
-    1, 7, 0, 6, 14, 5, 146, 4, 48, 15,
-    3, 1, 5, 147, 4, 48, 15, 3, 1, 5,
-    148, 4, 2,
-};
-s32 lbl_3_data_1CD64[] = {
-    1, 7, 0, 6, 14, 5, 152, 4, 48, 15,
-    3, 1, 6, 14, 5, 153, 4, 48, 15, 3,
-    1, 6, 14, 5, 148, 4, 2,
-};
-s32 lbl_3_data_1CDD0[] = {
-    1, 7, 0, 6, 14, 5, 149, 4, 48, 15,
-    3, 1, 6, 14, 5, 150, 4, 48, 15, 3,
-    1, 6, 14, 5, 151, 4, 2,
-};
-s32 lbl_3_data_1CE3C[] = {
-    1, 7, 0, 6, 14, 5, 161, 4, 48, 15,
-    3, 1, 5, 162, 4, 48, 15, 3, 1, 5,
-    163, 4, 2,
-};
-s32 lbl_3_data_1CE98[] = {
-    1, 7, 0, 6, 14, 5, 154, 4, 48, 15,
-    3, 1, 6, 14, 5, 155, 4, 48, 15, 3,
-    1, 6, 14, 5, 156, 4, 2,
-};
-s32 lbl_3_data_1CF04[] = {
-    1, 7, 0, 6, 14, 5, 158, 4, 48, 15,
-    3, 1, 6, 14, 5, 160, 4, 48, 15, 3,
-    1, 6, 14, 5, 148, 4, 2,
-};
-s32 lbl_3_data_1CF70[] = {
-    1, 7, 0, 6, 14, 5, 268, 4, 48, 15,
-    3, 1, 6, 14, 5, 269, 4, 48, 15, 3,
-    1, 6, 14, 5, 270, 4, 2,
-};
-s32 lbl_3_data_1CFDC[] = {
-    1, 7, 0, 6, 14, 5, 152, 4, 48, 15,
-    3, 1, 6, 14, 5, 153, 4, 48, 15, 3,
-    1, 6, 14, 5, 148, 4, 2,
-};
-s32 lbl_3_data_1D048[] = {
-    1, 7, 0, 6, 14, 5, 149, 4, 48, 15,
-    3, 1, 6, 14, 5, 150, 4, 48, 15, 3,
-    1, 6, 14, 5, 151, 4, 2,
-};
-s32 lbl_3_data_1D0B4[] = {
-    1, 7, 0, 6, 14, 5, 161, 4, 48, 15,
-    3, 1, 5, 271, 4, 48, 15, 3, 1, 5,
-    272, 4, 2,
-};
-s32 lbl_3_data_1D110[] = {
-    1, 7, 0, 6, 14, 5, 154, 4, 48, 15,
-    3, 1, 6, 14, 5, 155, 4, 48, 15, 3,
-    1, 6, 14, 5, 156, 4, 2,
-};
-s32 lbl_3_data_1D17C[] = {
-    1, 7, 0, 6, 14, 5, 158, 4, 48, 15,
-    3, 1, 6, 14, 5, 160, 4, 48, 15, 3,
-    1, 6, 14, 5, 148, 4, 2,
-};
-s32 lbl_3_data_1D1E8[] = {
-    1, 67, 0xFFFFFFFF, 6, 14, 14, 57, 3, 4, 48,
-    15, 3, 1, 14, 58, 4, 4, 48, 15, 3,
-    1, 14, 59, 3, 4, 68, 2,
-};
-s32 lbl_3_data_1D254[] = {
-    1, 7, 0, 6, 14, 14, 44, 5, 4, 2,
-};
-s32 lbl_3_data_1D27C[] = {
-    1, 7, 0, 6, 14, 14, 49, 7, 4, 2,
-};
-s32 lbl_3_data_1D2A4[] = {
-    1, 7, 0, 6, 14, 14, 46, 5, 4, 2,
-};
-s32 lbl_3_data_1D2CC[] = {
-    1, 7, 0, 6, 14, 14, 47, 5, 4, 2,
-};
-s32 lbl_3_data_1D2F4[] = {
-    1, 7, 0, 6, 14, 14, 45, 7, 4, 2,
-};
-s32 lbl_3_data_1D31C[] = {
-    1, 7, 0, 6, 14, 14, 48, 7, 4, 2,
-};
-s32 lbl_3_data_1D344[] = {
-    1, 67, 0xFFFFFFFF, 6, 14, 14, 60, 2, 4, 48,
-    15, 3, 1, 6, 14, 14, 61, 2, 4, 48,
-    15, 3, 1, 6, 14, 14, 62, 2, 4, 48,
-    15, 3, 1, 68, 2,
-};
-s32 lbl_3_data_1D3D0[] = {
-    1, 7, 0, 6, 14, 5, 146, 4, 48, 15,
-    3, 1, 5, 147, 4, 48, 15, 3, 1, 5,
-    148, 4, 2,
-};
-s32 lbl_3_data_1D42C[] = {
-    1, 7, 0, 6, 14, 5, 146, 4, 48, 15,
-    3, 1, 5, 147, 4, 48, 15, 3, 1, 5,
-    148, 4, 2,
-};
-s32 lbl_3_data_1D488[] = {
-    1, 7, 0, 6, 14, 5, 146, 4, 48, 15,
-    3, 1, 5, 147, 4, 48, 15, 3, 1, 5,
-    148, 4, 2,
-};
-s32 lbl_3_data_1D4E4[] = {
-    1, 7, 0, 6, 14, 5, 146, 4, 48, 15,
-    3, 1, 5, 147, 4, 48, 15, 3, 1, 5,
-    148, 4, 2,
-};
-s32 lbl_3_data_1D540[] = {
-    1, 7, 0, 6, 14, 5, 146, 4, 48, 15,
-    3, 1, 5, 147, 4, 48, 15, 3, 1, 5,
-    148, 4, 2,
-};
-s32 lbl_3_data_1D59C[] = {
-    1, 7, 0, 6, 14, 5, 146, 4, 48, 15,
-    3, 1, 5, 147, 4, 48, 15, 3, 1, 5,
-    148, 4, 2,
-};
-s32 lbl_3_data_1D5F8[] = {
-    1, 7, 0, 6, 14, 5, 146, 4, 48, 15,
-    3, 1, 5, 147, 4, 48, 15, 3, 1, 5,
-    148, 4, 2,
-};
-s32 lbl_3_data_1D654[] = {
-    146, 147, 148,
-};
-s32 lbl_3_data_1D660[] = {
-    146, 147, 148,
-};
-s32 lbl_3_data_1D66C[] = {
-    146, 147, 148,
-};
-s32 lbl_3_data_1D678[] = {
-    7, 8, 9,
-};
-s32 lbl_3_data_1D684[] = {
-    10, 11, 12,
-};
-s32 lbl_3_data_1D690[] = {
-    21, 22, 23,
-};
-s32 lbl_3_data_1D69C[] = {
-    24, 25, 22,
-};
-s32 lbl_3_data_1D6A8[] = {
-    33, 34, 35, 36, 35, 34,
-};
-s32 lbl_3_data_1D6C0[] = {
-    15, 16, 17, 18, 19, 20,
-};
-s32 lbl_3_data_1D6D8[] = {
-    215, 216, 217, 218, 219, 220,
-};
-s32 lbl_3_data_1D6F0[] = {
-    221, 222, 223, 224, 225, 226,
-};
-s32 lbl_3_data_1D708[] = {
-    209, 210, 211,
-};
-s32 lbl_3_data_1D714[] = {
-    212, 213, 214,
-};
-s32 lbl_3_data_1D720[] = {
-    244, 245, 246,
-};
-s32 lbl_3_data_1D72C[] = {
-    247, 248, 249,
-};
-s32 lbl_3_data_1D738[] = {
-    254, 255,
-};
-s32 lbl_3_data_1D740[] = {
-    250, 251, 252,
-};
-s32 lbl_3_data_1D74C[] = {
-    256, 257, 258,
-};
-s32 lbl_3_data_1D758[] = {
-    229, 230, 231, 232, 233,
-};
-s32 lbl_3_data_1D76C[] = {
-    237, 238, 239,
-};
-s32 lbl_3_data_1D778[] = {
-    234, 235, 236,
-};
-s32 lbl_3_data_1D784[] = {
-    227, 228,
-};
-s32 lbl_3_data_1D78C[] = {
-    260,
-};
-s32 lbl_3_data_1D790[] = {
-    261,
-};
-s32 lbl_3_data_1D794[] = {
-    262,
-};
-s32 lbl_3_data_1D798[] = {
-    263,
-};
-s32 lbl_3_data_1D79C[] = {
-    49, 51,
-};
-s32 lbl_3_data_1D7A4[] = {
-    50, 52,
-};
-s32 lbl_3_data_1D7AC[] = {
-    13, 14,
-};
-s32 lbl_3_data_1D7B4[] = {
-    88, 89, 90, 91,
-};
-s32 lbl_3_data_1D7C4[] = {
-    102, 103, 104,
-};
-s32 lbl_3_data_1D7D0[] = {
-    105, 106, 107,
-};
-s32 lbl_3_data_1D7DC[] = {
-    108, 109, 110, 116,
-};
-s32 lbl_3_data_1D7EC[] = {
-    47, 112, 113, 117,
-};
-s32 lbl_3_data_1D7FC[] = {
-    48, 114,
-};
-s32 lbl_3_data_1D804[] = {
-    111, 115,
-};
-s32 lbl_3_data_1D80C[] = {
-    95, 96,
-};
-s32 lbl_3_data_1D814[] = {
-    99, 101,
-};
-s32 lbl_3_data_1D81C[] = {
-    131, 132,
-};
-s32 lbl_3_data_1D824[] = {
-    146, 164, 165,
-};
-s32 lbl_3_data_1D830[] = {
-    147, 166,
-};
-s32 lbl_3_data_1D838[] = {
-    148, 167, 168,
-};
-s32 lbl_3_data_1D844[] = {
-    157, 158,
-};
-s32 lbl_3_data_1D84C[] = {
-    159, 160,
-};
-s32 lbl_3_data_1D854[] = {
-    164, 165, 166, 167, 168,
-};
-s32 lbl_3_data_1D868[] = {
-    164, 165, 166, 184, 169, 170, 171,
-};
-s32 lbl_3_data_1D884[] = {
-    172, 173, 174, 175, 176,
-};
-s32 lbl_3_data_1D898[] = {
-    177, 178, 179, 180, 181,
-};
-s32 lbl_3_data_1D8AC[] = {
-    164, 165, 166, 167, 168, 182, 183,
-};
-s32 lbl_3_data_1D8C8[] = {
-    164, 165, 166, 167, 168, 184, 185,
-};
-s32 lbl_3_data_1D8E4[] = {
-    141,
-};
-s32 lbl_3_data_1D8E8[] = {
-    142,
-};
-s32 lbl_3_data_1D8EC[] = {
-    143,
-};
-s32 lbl_3_data_1D8F0[] = {
-    144,
-};
-s32 lbl_3_data_1D8F4[] = {
-    123, 124, 125,
-};
-s32 lbl_3_data_1D900[] = {
-    129, 130,
-};
-s32 lbl_3_data_1D908[] = {
-    127, 128,
-};
-s32 lbl_3_data_1D910[] = {
-    288, 289, 290,
-};
-s32 lbl_3_data_1D91C[] = {
-    291, 292, 293, 294,
-};
-s32 lbl_3_data_1D92C[] = {
-    295, 296, 297,
-};
-s32 lbl_3_data_1D938[] = {
-    298, 299,
-};
-s32 lbl_3_data_1D940[] = {
-    300, 301,
-};
-s32 lbl_3_data_1D948[] = {
-    302, 303,
-};
-s32 lbl_3_data_1D950[] = {
-    264, 265,
-};
-s32 lbl_3_data_1D958[] = {
-    266, 267,
-};
-s32 lbl_3_data_1D960[] = {
-    306, 307, 308,
-};
-s32 lbl_3_data_1D96C[] = {
-    310, 311, 312,
-};
-s32 lbl_3_data_1D978[] = {
-    273, 274,
-};
-s32* lbl_3_data_1D980[] = {
-    lbl_3_data_1D654, lbl_3_data_1D660,
-    lbl_3_data_1D66C, lbl_3_data_1D678, lbl_3_data_1D684, lbl_3_data_1D690,
-    lbl_3_data_1D69C, lbl_3_data_1D6A8, lbl_3_data_1D6C0, lbl_3_data_1D6D8,
-    lbl_3_data_1D6F0, lbl_3_data_1D708, lbl_3_data_1D714, lbl_3_data_1D720,
-    lbl_3_data_1D72C, lbl_3_data_1D738, lbl_3_data_1D740, lbl_3_data_1D74C,
-    lbl_3_data_1D758, lbl_3_data_1D76C, lbl_3_data_1D778, lbl_3_data_1D784,
-    lbl_3_data_1D78C, lbl_3_data_1D790, lbl_3_data_1D794, lbl_3_data_1D798,
-    lbl_3_data_1D79C, lbl_3_data_1D7A4, lbl_3_data_1D7AC, lbl_3_data_1D7B4,
-    lbl_3_data_1D7C4, lbl_3_data_1D7D0, lbl_3_data_1D7DC, lbl_3_data_1D7EC,
-    lbl_3_data_1D7FC, lbl_3_data_1D804, lbl_3_data_1D80C, lbl_3_data_1D814,
-    lbl_3_data_1D81C, lbl_3_data_1D824, lbl_3_data_1D830, lbl_3_data_1D838,
-    lbl_3_data_1D844, lbl_3_data_1D84C, lbl_3_data_1D854, lbl_3_data_1D868,
-    lbl_3_data_1D884, lbl_3_data_1D898, lbl_3_data_1D8AC, lbl_3_data_1D8C8,
-    lbl_3_data_1D8E4, lbl_3_data_1D8E8, lbl_3_data_1D8EC, lbl_3_data_1D8F0,
-    lbl_3_data_1D8F4, lbl_3_data_1D900, lbl_3_data_1D908, lbl_3_data_1D910,
-    lbl_3_data_1D91C, lbl_3_data_1D92C, lbl_3_data_1D938, lbl_3_data_1D940,
-    lbl_3_data_1D948, lbl_3_data_1D950, lbl_3_data_1D958, lbl_3_data_1D960,
-    lbl_3_data_1D96C, lbl_3_data_1D978,
-};
-s32 lbl_3_data_1DA90[] = {
-    63, 64, 65,
-};
-s32 lbl_3_data_1DA9C[] = {
-    63, 64, 65,
-};
-s32 lbl_3_data_1DAA8[] = {
-    66, 67, 66,
-};
-s32 lbl_3_data_1DAB4[] = {
-    69, 69, 69,
-};
-s32 lbl_3_data_1DAC0[] = {
-    70, 71, 71,
-};
-s32 lbl_3_data_1DACC[] = {
-    72, 72, 72,
-};
-s32 lbl_3_data_1DAD8[] = {
-    75, 75, 75,
-};
-s32 *lbl_3_data_1DAE4[] = {
-    lbl_3_data_1DA90, lbl_3_data_1DA9C, lbl_3_data_1DAA8, lbl_3_data_1DAB4,
-    lbl_3_data_1DAC0, lbl_3_data_1DACC, lbl_3_data_1DAD8,
-};
-VecXYZ lbl_3_data_1DB00[2] = {
+s32 camScene_unused109[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_END,
+};
+s32 camScene_unused0[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_FILTER, 1,
+    CAM_CMD_SET_EYE_SPRING, 7000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 1000, 2000, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 4,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_unused1[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_TARGET, 4,
+    CAM_CMD_SET_MOTION, 0,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_SET_MOTION, 1,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_SET_MOTION, 2,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_unused2[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 0,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 1,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_unused3[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 1,
+    CAM_CMD_SET_TARGET, 3,
+    CAM_CMD_SET_MOTION, 3,
+    CAM_CMD_WAIT, 1800,
+    CAM_CMD_END,
+};
+s32 camScene_unused4[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_FILTER, 1,
+    CAM_CMD_SET_EYE_SPRING, 7000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 1000, 2000, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 146,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_WAIT, 60,
+    CAM_CMD_SET_MOTION, 147,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_WAIT, 60,
+    CAM_CMD_SET_MOTION, 148,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_WAIT, 60,
+    CAM_CMD_END,
+};
+s32 camScene_unused5[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 146,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_SET_MOTION, 147,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_SET_MOTION, 148,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_unused6[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_09B2, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 148,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_unused7[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_09B2, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 148,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_gameStartMarioStadium[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 146,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 20,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 147,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 20,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 148,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_gameStartBowsersCastle[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 152,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 153,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 148,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_gameStartWarioPalace[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 149,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 150,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 151,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_gameStartYoshiPark[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 161,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 162,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 163,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_gameStartPeachGarden[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 154,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 155,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 156,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_gameStartDKJungle[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 158,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 160,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 148,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_gameStartToyField[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 146,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 147,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 148,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_inningChangeMarioStadium[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_INNING_CHANGE_MARIO_STADIUM, 5,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_inningChangeBowsersCastle[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_INNING_CHANGE_BOWSERS_CASTLE, 7,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_inningChangeWarioPalace[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_INNING_CHANGE_WARIO_PALACE, 5,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_inningChangeYoshiPark[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_INNING_CHANGE_YOSHI_PARK, 5,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_inningChangePeachGarden[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_INNING_CHANGE_PEACH_GARDEN, 7,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_inningChangeDKJungle[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_INNING_CHANGE_DK_JUNGLE, 7,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_inningChangeToyField[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_INNING_CHANGE_MARIO_STADIUM, 5,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_gameEndMarioStadium[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 196,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 197,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 188,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_gameEndBowsersCastle[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 206,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 207,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 208,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_gameEndWarioPalace[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 200,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 201,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 188,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_gameEndYoshiPark[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 202,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 187,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 203,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_gameEndPeachGarden[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 198,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 199,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 190,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_gameEndDKJungle[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 204,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 195,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 205,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_gameEndToyField[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 186,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 187,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 188,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_pauseMarioStadium[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_LOOP_START, -1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 186,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 187,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 188,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_LOOP_END,
+    CAM_CMD_END,
+};
+s32 camScene_pauseBowsersCastle[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_LOOP_START, -1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 186,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 187,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 188,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_LOOP_END,
+    CAM_CMD_END,
+};
+s32 camScene_pauseWarioPalace[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_LOOP_START, -1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 186,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 187,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 188,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_LOOP_END,
+    CAM_CMD_END,
+};
+s32 camScene_pauseYoshiPark[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_LOOP_START, -1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 186,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 187,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 192,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_LOOP_END,
+    CAM_CMD_END,
+};
+s32 camScene_pausePeachGarden[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_LOOP_START, -1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 189,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 190,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 191,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_LOOP_END,
+    CAM_CMD_END,
+};
+s32 camScene_pauseDKJungle[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_LOOP_START, -1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 193,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 194,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 195,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_LOOP_END,
+    CAM_CMD_END,
+};
+s32 camScene_pauseToyField[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_LOOP_START, -1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 186,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 187,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 188,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_LOOP_END,
+    CAM_CMD_END,
+};
+s32 camScene_challengeStartMarioStadium[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 146,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 147,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 148,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_challengeStartBowsersCastle[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 152,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 153,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 148,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_challengeStartWarioPalace[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 149,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 150,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 151,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_challengeStartYoshiPark[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 161,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 162,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 163,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_challengeStartPeachGarden[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 154,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 155,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 156,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_challengeStartDKJungle[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 158,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 160,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 148,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameStartBobombDerby[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 268,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 269,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 270,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameStartStarDash[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 152,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 153,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 148,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameStartChainChompSprint[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 149,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 150,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 151,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameStartPiranhaPanic[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 161,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 271,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 272,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameStartWallBall[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 154,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 155,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 156,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameStartBarrelBatter[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 158,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 160,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 148,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameStartToyField[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_LOOP_START, -1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_TOY_FIELD_START1, 3,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_TOY_FIELD_START2, 4,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_TOY_FIELD_START3, 3,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_LOOP_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameInningChangeBobombDerby[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_INNING_CHANGE_MARIO_STADIUM, 5,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameInningChangeStarDash[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_INNING_CHANGE_BOWSERS_CASTLE, 7,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameInningChangeChainChompSprint[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_INNING_CHANGE_WARIO_PALACE, 5,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameInningChangePiranhaPanic[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_INNING_CHANGE_YOSHI_PARK, 5,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameInningChangeWallBall[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_INNING_CHANGE_PEACH_GARDEN, 7,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameInningChangeBarrelBatter[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_INNING_CHANGE_DK_JUNGLE, 7,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameInningChangeToyField[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_LOOP_START, -1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_TOY_FIELD_INNING_CHANGE1, 2,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_TOY_FIELD_INNING_CHANGE2, 2,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_TOY_FIELD_INNING_CHANGE3, 2,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_LOOP_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameEndBobombDerby[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 146,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 147,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 148,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameEndStarDash[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 146,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 147,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 148,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameEndChainChompSprint[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 146,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 147,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 148,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameEndPiranhaPanic[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 146,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 147,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 148,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameEndWallBall[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 146,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 147,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 148,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameEndBarrelBatter[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 146,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 147,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 148,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camScene_minigameEndToyField[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 146,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 147,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION, 148,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
+};
+s32 camMotionsUnused0[] = { 146, 147, 148 };
+s32 camMotionsUnused1[] = { 146, 147, 148 };
+s32 camMotionsUnused2[] = { 146, 147, 148 };
+s32 camMotionsBodyCheckHitLeft[] = { 7, 8, 9 };
+s32 camMotionsBodyCheckHitRight[] = { 10, 11, 12 };
+s32 camMotionsUnused5[] = { 21, 22, 23 };
+s32 camMotionsUnused6[] = { 24, 25, 22 };
+s32 camMotionsHomeRunTrot[] = { 33, 34, 35, 36, 35, 34 };
+s32 camMotionsReplayPitchA[] = { 15, 16, 17, 18, 19, 20 };
+s32 camMotionsBatterCloseUpRightHanded[] = { 215, 216, 217, 218, 219, 220 };
+s32 camMotionsBatterCloseUpLeftHanded[] = { 221, 222, 223, 224, 225, 226 };
+s32 camMotionsStarChanceMatchupRightHanded[] = { 209, 210, 211 };
+s32 camMotionsStarChanceMatchupLeftHanded[] = { 212, 213, 214 };
+s32 camMotionsStarChanceMatchup[] = { 244, 245, 246 };
+s32 camMotionsStarChanceSecondCloseUp[] = { 247, 248, 249 };
+s32 camMotionsStarChanceSecondThirdCloseUp[] = { 254, 255 };
+s32 camMotionsStarChanceThirdCloseUp[] = { 250, 251, 252 };
+s32 camMotionsStarChanceBasesLoadedCloseUp[] = { 256, 257, 258 };
+s32 camMotionsStarChanceSecond[] = { 229, 230, 231, 232, 233 };
+s32 camMotionsStarChanceThird[] = { 237, 238, 239 };
+s32 camMotionsStarChanceSecondThird[] = { 234, 235, 236 };
+s32 camMotionsUnused21[] = { 227, 228 };
+s32 camMotionsSplitLeftHandedA[] = { 260 };
+s32 camMotionsSplitRightHandedB[] = { 261 };
+s32 camMotionsSplitLeftHandedB[] = { 262 };
+s32 camMotionsSplitRightHandedA[] = { 263 };
+s32 camMotionsHomeRunBallHitLeft[] = { 49, 51 };
+s32 camMotionsHomeRunBallHitRight[] = { 50, 52 };
+s32 camMotionsHomeRunPitch[] = { 13, 14 };
+s32 camMotionsReplayPitchB[] = { 88, 89, 90, 91 };
+s32 camMotionsReplayHitLeft[] = { 102, 103, 104 };
+s32 camMotionsReplayHitRight[] = { 105, 106, 107 };
+s32 camMotionsRbiContactHitLeft[] = { 108, 109, 110, 116 };
+s32 camMotionsRbiContactHitRight[] = { 47, 112, 113, 117 };
+s32 camMotionsUnused34[] = { 48, 114 };
+s32 camMotionsUnused35[] = { 111, 115 };
+s32 camMotionsScoringRunner[] = { 95, 96 };
+s32 camMotionsRunScored[] = { 99, 101 };
+s32 camMotionsStrikeoutPitcher[] = { 131, 132 };
+s32 camMotionsUnused39[] = { 146, 164, 165 };
+s32 camMotionsUnused40[] = { 147, 166 };
+s32 camMotionsUnused41[] = { 148, 167, 168 };
+s32 camMotionsUnused42[] = { 157, 158 };
+s32 camMotionsUnused43[] = { 159, 160 };
+s32 camMotionsInningChangeMarioStadium[] = { 164, 165, 166, 167, 168 };
+s32 camMotionsInningChangePeachGarden[] = { 164, 165, 166, 184, 169, 170, 171 };
+s32 camMotionsInningChangeWarioPalace[] = { 172, 173, 174, 175, 176 };
+s32 camMotionsInningChangeYoshiPark[] = { 177, 178, 179, 180, 181 };
+s32 camMotionsInningChangeDKJungle[] = { 164, 165, 166, 167, 168, 182, 183 };
+s32 camMotionsInningChangeBowsersCastle[] = { 164, 165, 166, 167, 168, 184, 185 };
+s32 camMotionsUnused50[] = { 141 };
+s32 camMotionsUnused51[] = { 142 };
+s32 camMotionsUnused52[] = { 143 };
+s32 camMotionsUnused53[] = { 144 };
+s32 camMotionsUnused54[] = { 123, 124, 125 };
+s32 camMotionsCatchHitLeft[] = { 129, 130 };
+s32 camMotionsCatchHitRight[] = { 127, 128 };
+s32 camMotionsToyFieldStart1[] = { 288, 289, 290 };
+s32 camMotionsToyFieldStart2[] = { 291, 292, 293, 294 };
+s32 camMotionsToyFieldStart3[] = { 295, 296, 297 };
+s32 camMotionsToyFieldInningChange1[] = { 298, 299 };
+s32 camMotionsToyFieldInningChange2[] = { 300, 301 };
+s32 camMotionsToyFieldInningChange3[] = { 302, 303 };
+s32 camMotionsResults[] = { 264, 265 };
+s32 camMotionsGameResultsEnd[] = { 266, 267 };
+s32 camMotionsStarChancePlayOver[] = { 306, 307, 308 };
+s32 camMotionsUnused66[] = { 310, 311, 312 };
+s32 camMotionsSoloMinigameResultsEnd[] = { 273, 274 };
+s32* camMotionSets[] = {
+    camMotionsUnused0, camMotionsUnused1,
+    camMotionsUnused2, camMotionsBodyCheckHitLeft, camMotionsBodyCheckHitRight, camMotionsUnused5,
+    camMotionsUnused6, camMotionsHomeRunTrot, camMotionsReplayPitchA, camMotionsBatterCloseUpRightHanded,
+    camMotionsBatterCloseUpLeftHanded, camMotionsStarChanceMatchupRightHanded, camMotionsStarChanceMatchupLeftHanded, camMotionsStarChanceMatchup,
+    camMotionsStarChanceSecondCloseUp, camMotionsStarChanceSecondThirdCloseUp, camMotionsStarChanceThirdCloseUp, camMotionsStarChanceBasesLoadedCloseUp,
+    camMotionsStarChanceSecond, camMotionsStarChanceThird, camMotionsStarChanceSecondThird, camMotionsUnused21,
+    camMotionsSplitLeftHandedA, camMotionsSplitRightHandedB, camMotionsSplitLeftHandedB, camMotionsSplitRightHandedA,
+    camMotionsHomeRunBallHitLeft, camMotionsHomeRunBallHitRight, camMotionsHomeRunPitch, camMotionsReplayPitchB,
+    camMotionsReplayHitLeft, camMotionsReplayHitRight, camMotionsRbiContactHitLeft, camMotionsRbiContactHitRight,
+    camMotionsUnused34, camMotionsUnused35, camMotionsScoringRunner, camMotionsRunScored,
+    camMotionsStrikeoutPitcher, camMotionsUnused39, camMotionsUnused40, camMotionsUnused41,
+    camMotionsUnused42, camMotionsUnused43, camMotionsInningChangeMarioStadium, camMotionsInningChangePeachGarden,
+    camMotionsInningChangeWarioPalace, camMotionsInningChangeYoshiPark, camMotionsInningChangeDKJungle, camMotionsInningChangeBowsersCastle,
+    camMotionsUnused50, camMotionsUnused51, camMotionsUnused52, camMotionsUnused53,
+    camMotionsUnused54, camMotionsCatchHitLeft, camMotionsCatchHitRight, camMotionsToyFieldStart1,
+    camMotionsToyFieldStart2, camMotionsToyFieldStart3, camMotionsToyFieldInningChange1, camMotionsToyFieldInningChange2,
+    camMotionsToyFieldInningChange3, camMotionsResults, camMotionsGameResultsEnd, camMotionsStarChancePlayOver,
+    camMotionsUnused66, camMotionsSoloMinigameResultsEnd,
+};
+s32 replayScenesHomeRun[] = {
+    CAM_SCENE_REPLAY_HOME_RUN1,
+    CAM_SCENE_REPLAY_HOME_RUN2,
+    CAM_SCENE_REPLAY_HOME_RUN3,
+};
+s32 replayScenesLongHomeRun[] = {
+    CAM_SCENE_REPLAY_HOME_RUN1,
+    CAM_SCENE_REPLAY_HOME_RUN2,
+    CAM_SCENE_REPLAY_HOME_RUN3,
+};
+s32 replayScenesRbiHit[] = {
+    CAM_SCENE_REPLAY_RBI_HIT1,
+    CAM_SCENE_REPLAY_RBI_HIT2,
+    CAM_SCENE_REPLAY_RBI_HIT1,
+};
+s32 replayScenesSacFly[] = {
+    CAM_SCENE_REPLAY_SAC_FLY,
+    CAM_SCENE_REPLAY_SAC_FLY,
+    CAM_SCENE_REPLAY_SAC_FLY,
+};
+s32 replayScenesStrikeout[] = {
+    CAM_SCENE_REPLAY_STRIKEOUT1,
+    CAM_SCENE_REPLAY_STRIKEOUT2,
+    CAM_SCENE_REPLAY_STRIKEOUT2,
+};
+s32 replayScenesBigCatch[] = {
+    CAM_SCENE_REPLAY_BIG_CATCH,
+    CAM_SCENE_REPLAY_BIG_CATCH,
+    CAM_SCENE_REPLAY_BIG_CATCH,
+};
+s32 replayScenesForceOut[] = {
+    CAM_SCENE_REPLAY_FORCE_OUT,
+    CAM_SCENE_REPLAY_FORCE_OUT,
+    CAM_SCENE_REPLAY_FORCE_OUT,
+};
+// Scenes camera_replay picks one of at random, three for each kind of play.
+enum REPLAY_SCENES {
+    REPLAY_SCENES_HOME_RUN,
+    REPLAY_SCENES_LONG_HOME_RUN,
+    REPLAY_SCENES_RBI_HIT,
+    REPLAY_SCENES_SAC_FLY,
+    REPLAY_SCENES_STRIKEOUT, // always the second
+    REPLAY_SCENES_BIG_CATCH,
+    REPLAY_SCENES_FORCE_OUT, // no replay is stored with its reason
+};
+s32 *replaySceneSets[] = {
+    replayScenesHomeRun, replayScenesLongHomeRun, replayScenesRbiHit, replayScenesSacFly,
+    replayScenesStrikeout, replayScenesBigCatch, replayScenesForceOut,
+};
+VecXYZ camTargetOffsets[2] = {
     {0.0f, 0.0f, 0.0f},
     {0.0f, 0.0f, 0.0f},
 };
-s32 lbl_3_data_1DB18[] = {
-    1, 9, 1, 12, 8000, 2000, 1, 13, 8000, 2000,
-    1, 7, 0, 6, 13, 14, 8, 6, 17, 0xFFFFFFFE,
-    6, 13, 38, 54, 55, 23, 110, 51, 1, 0,
-    19, 0xFFFFFFC4, 37, 49, 50, 19, 60, 19, 600, 2,
+s32 camScene_replayHomeRun1[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_FILTER, 1,
+    CAM_CMD_SET_EYE_SPRING, 8000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 8000, 2000, 1,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_REPLAY_PITCH_A, 6,
+    CAM_CMD_WAIT_CONTACT, -2,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_MOTION_BY_BATTER_HAND, 54, 55,
+    CAM_CMD_HOLD_SIMULATION, 110,
+    CAM_CMD_SHOW_SLOT, 1, 0,
+    CAM_CMD_WAIT_DEAD_BALL, -60,
+    CAM_CMD_SET_MOTION_BY_HIT_SIDE, 49, 50,
+    CAM_CMD_WAIT_DEAD_BALL, 60,
+    CAM_CMD_WAIT_DEAD_BALL, 600,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1DBB8[] = {
-    1, 9, 1, 12, 8000, 2000, 1, 13, 8000, 2000,
-    1, 7, 0, 6, 14, 14, 28, 2, 17, 0xFFFFFFFE,
-    6, 14, 38, 41, 42, 23, 87, 6, 13, 5,
-    53, 19, 0xFFFFFFE2, 35, 26, 27, 2, 19, 60, 19,
-    600, 2,
+s32 camScene_replayHomeRun2[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_FILTER, 1,
+    CAM_CMD_SET_EYE_SPRING, 8000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 8000, 2000, 1,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_HOME_RUN_PITCH, 2,
+    CAM_CMD_WAIT_CONTACT, -2,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION_BY_BATTER_HAND, 41, 42,
+    CAM_CMD_HOLD_SIMULATION, 87,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_MOTION, 53,
+    CAM_CMD_WAIT_DEAD_BALL, -30,
+    CAM_CMD_SET_RANDOM_MOTION_BY_HIT_SIDE, CAM_MOTIONS_HOME_RUN_BALL_HIT_LEFT, CAM_MOTIONS_HOME_RUN_BALL_HIT_RIGHT, 2,
+    CAM_CMD_WAIT_DEAD_BALL, 60,
+    CAM_CMD_WAIT_DEAD_BALL, 600,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1DC60[] = {
-    1, 9, 1, 12, 8000, 2000, 1, 13, 8000, 2000,
-    1, 7, 0, 6, 13, 14, 8, 6, 15, 15,
-    48, 15, 3, 1, 6, 9, 63, 9, 38, 37,
-    38, 23, 50, 6, 13, 38, 44, 45, 17, 0,
-    23, 2, 17, 20, 48, 15, 3, 1, 37, 47,
-    48, 19, 0xFFFFFFD8, 35, 26, 27, 2, 19, 60, 19,
-    600, 2,
+s32 camScene_replayHomeRun3[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_FILTER, 1,
+    CAM_CMD_SET_EYE_SPRING, 8000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 8000, 2000, 1,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_REPLAY_PITCH_A, 6,
+    CAM_CMD_WAIT_PITCH_RELEASE, 15,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BATTER_RUNNER,
+    CAM_CMD_SET_TARGET_DEFAULT_BONE, 9,
+    CAM_CMD_SET_MOTION_BY_BATTER_HAND, 37, 38,
+    CAM_CMD_HOLD_SIMULATION, 50,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_MOTION_BY_BATTER_HAND, 44, 45,
+    CAM_CMD_WAIT_CONTACT, 0,
+    CAM_CMD_HOLD_SIMULATION, 2,
+    CAM_CMD_WAIT_CONTACT, 20,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_MOTION_BY_HIT_SIDE, 47, 48,
+    CAM_CMD_WAIT_DEAD_BALL, -40,
+    CAM_CMD_SET_RANDOM_MOTION_BY_HIT_SIDE, CAM_MOTIONS_HOME_RUN_BALL_HIT_LEFT, CAM_MOTIONS_HOME_RUN_BALL_HIT_RIGHT, 2,
+    CAM_CMD_WAIT_DEAD_BALL, 60,
+    CAM_CMD_WAIT_DEAD_BALL, 600,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1DD58[] = {
-    1, 7, 0, 9, 1, 12, 9000, 2000, 1, 13,
-    9000, 2000, 1, 63, 9, 6, 9, 38, 92, 93,
-    3, 50, 48, 15, 3, 1, 6, 13, 14, 29,
-    4, 17, 0xFFFFFFFB, 6, 13, 35, 32, 33, 4, 17,
-    80, 6, 13, 35, 30, 31, 3, 3, 40, 29,
-    68, 25, 0xFFFFFFE2, 76, 14, 36, 2, 25, 30, 6,
-    13, 5, 94, 26, 0xFFFFFFE2, 6, 14, 14, 37, 2,
-    26, 10, 5, 100, 26, 150, 2,
+s32 camScene_replayRbiHit1[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_FILTER, 1,
+    CAM_CMD_SET_EYE_SPRING, 9000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 9000, 2000, 1,
+    CAM_CMD_SET_TARGET_DEFAULT_BONE, 9,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BATTER_RUNNER,
+    CAM_CMD_SET_MOTION_BY_BATTER_HAND, 92, 93,
+    CAM_CMD_WAIT, 50,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_REPLAY_PITCH_B, 4,
+    CAM_CMD_WAIT_CONTACT, -5,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_RANDOM_MOTION_BY_HIT_SIDE, CAM_MOTIONS_RBI_CONTACT_HIT_LEFT, CAM_MOTIONS_RBI_CONTACT_HIT_RIGHT, 4,
+    CAM_CMD_WAIT_CONTACT, 80,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_RANDOM_MOTION_BY_HIT_SIDE, CAM_MOTIONS_REPLAY_HIT_LEFT, CAM_MOTIONS_REPLAY_HIT_RIGHT, 3,
+    CAM_CMD_WAIT, 40,
+    CAM_CMD_GOTO_IF_SCORER_FROM_THIRD, CAM_SCENE_REPLAY_RBI_HIT_FROM_THIRD,
+    CAM_CMD_WAIT_SCORER_ON_THIRD, -30,
+    CAM_CMD_SET_TARGET_SCORER,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_SCORING_RUNNER, 2,
+    CAM_CMD_WAIT_SCORER_ON_THIRD, 30,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_MOTION, 94,
+    CAM_CMD_WAIT_RUNNER_SCORED, -30,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_RUN_SCORED, 2,
+    CAM_CMD_WAIT_RUNNER_SCORED, 10,
+    CAM_CMD_SET_MOTION, 100,
+    CAM_CMD_WAIT_RUNNER_SCORED, 150,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1DE8C[] = {
-    1, 7, 0, 9, 1, 12, 9000, 2000, 1, 13,
-    9000, 2000, 1, 63, 9, 6, 9, 38, 92, 93,
-    3, 50, 48, 15, 3, 1, 6, 13, 14, 29,
-    4, 17, 5, 9, 1, 12, 11000, 2000, 1, 13,
-    11000, 2000, 1, 31, 13, 5, 126, 17, 80, 9,
-    1, 12, 9000, 2000, 1, 13, 9000, 2000, 1, 6,
-    13, 35, 30, 31, 3, 3, 40, 29, 68, 25,
-    0xFFFFFFE2, 76, 14, 36, 2, 25, 30, 6, 13, 5,
-    94, 26, 0xFFFFFFE2, 6, 14, 14, 37, 2, 26, 10,
-    5, 100, 26, 150, 2,
+s32 camScene_replayRbiHit2[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_FILTER, 1,
+    CAM_CMD_SET_EYE_SPRING, 9000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 9000, 2000, 1,
+    CAM_CMD_SET_TARGET_DEFAULT_BONE, 9,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BATTER_RUNNER,
+    CAM_CMD_SET_MOTION_BY_BATTER_HAND, 92, 93,
+    CAM_CMD_WAIT, 50,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_REPLAY_PITCH_B, 4,
+    CAM_CMD_WAIT_CONTACT, 5,
+    CAM_CMD_SET_FILTER, 1,
+    CAM_CMD_SET_EYE_SPRING, 11000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 11000, 2000, 1,
+    CAM_CMD_SET_TARGET_FOLLOW_HEADING, CAM_TARGET_BALL,
+    CAM_CMD_SET_MOTION, 126,
+    CAM_CMD_WAIT_CONTACT, 80,
+    CAM_CMD_SET_FILTER, 1,
+    CAM_CMD_SET_EYE_SPRING, 9000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 9000, 2000, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_RANDOM_MOTION_BY_HIT_SIDE, CAM_MOTIONS_REPLAY_HIT_LEFT, CAM_MOTIONS_REPLAY_HIT_RIGHT, 3,
+    CAM_CMD_WAIT, 40,
+    CAM_CMD_GOTO_IF_SCORER_FROM_THIRD, CAM_SCENE_REPLAY_RBI_HIT_FROM_THIRD,
+    CAM_CMD_WAIT_SCORER_ON_THIRD, -30,
+    CAM_CMD_SET_TARGET_SCORER,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_SCORING_RUNNER, 2,
+    CAM_CMD_WAIT_SCORER_ON_THIRD, 30,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_MOTION, 94,
+    CAM_CMD_WAIT_RUNNER_SCORED, -30,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_RUN_SCORED, 2,
+    CAM_CMD_WAIT_RUNNER_SCORED, 10,
+    CAM_CMD_SET_MOTION, 100,
+    CAM_CMD_WAIT_RUNNER_SCORED, 150,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1E008[] = {
-    6, 13, 37, 97, 98, 26, 150, 2,
+s32 camScene_replayRbiHitFromThird[] = {
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_MOTION_BY_HIT_SIDE, 97, 98,
+    CAM_CMD_WAIT_RUNNER_SCORED, 150,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1E028[] = {
-    1, 7, 0, 9, 1, 12, 9000, 2000, 1, 13,
-    9000, 2000, 1, 6, 13, 14, 8, 6, 17, 0xFFFFFFFD,
-    6, 13, 37, 97, 98, 20, 0xFFFFFFB0, 6, 14, 5,
-    99, 20, 0xFFFFFFEC, 6, 13, 37, 97, 98, 26, 0xFFFFFFA6,
-    6, 14, 14, 37, 2, 26, 60, 6, 14, 5,
-    100, 26, 150, 2,
+s32 camScene_replaySacFly[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_FILTER, 1,
+    CAM_CMD_SET_EYE_SPRING, 9000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 9000, 2000, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_REPLAY_PITCH_A, 6,
+    CAM_CMD_WAIT_CONTACT, -3,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_MOTION_BY_HIT_SIDE, 97, 98,
+    CAM_CMD_WAIT_BALL_HELD, -80,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 99,
+    CAM_CMD_WAIT_BALL_HELD, -20,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_MOTION_BY_HIT_SIDE, 97, 98,
+    CAM_CMD_WAIT_RUNNER_SCORED, -90,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_RUN_SCORED, 2,
+    CAM_CMD_WAIT_RUNNER_SCORED, 60,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 100,
+    CAM_CMD_WAIT_RUNNER_SCORED, 150,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1E100[] = {
-    1, 9, 1, 12, 9000, 2000, 1, 13, 9000, 2000,
-    1, 7, 0, 6, 0, 63, 9, 14, 38, 2,
-    3, 50, 48, 15, 3, 1, 6, 13, 14, 29,
-    2, 15, 30, 78, 1, 63, 9, 6, 0, 38,
-    133, 135, 3, 600, 78, 0, 2,
+s32 camScene_replayStrikeout1[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_FILTER, 1,
+    CAM_CMD_SET_EYE_SPRING, 9000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 9000, 2000, 1,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_PITCHER,
+    CAM_CMD_SET_TARGET_DEFAULT_BONE, 9,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_STRIKEOUT_PITCHER, 2,
+    CAM_CMD_WAIT, 50,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_REPLAY_PITCH_B, 2,
+    CAM_CMD_WAIT_PITCH_RELEASE, 30,
+    CAM_CMD_SET_TRACK_BONE, 1,
+    CAM_CMD_SET_TARGET_DEFAULT_BONE, 9,
+    CAM_CMD_SET_TARGET, CAM_TARGET_PITCHER,
+    CAM_CMD_SET_MOTION_BY_BATTER_HAND, 133, 135,
+    CAM_CMD_WAIT, 600,
+    CAM_CMD_SET_TRACK_BONE, 0,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1E1BC[] = {
-    1, 9, 1, 12, 9000, 2000, 1, 13, 9000, 2000,
-    1, 7, 0, 63, 9, 6, 0, 14, 38, 2,
-    3, 50, 48, 15, 3, 1, 6, 13, 14, 29,
-    2, 34, 0xFFFFFFFB, 51, 1, 0, 6, 9, 63, 9,
-    38, 139, 140, 3, 60, 48, 5, 3, 1, 78,
-    1, 3, 10, 6, 0, 63, 9, 38, 137, 138,
-    3, 600, 78, 0, 2,
+s32 camScene_replayStrikeout2[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_FILTER, 1,
+    CAM_CMD_SET_EYE_SPRING, 9000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 9000, 2000, 1,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_TARGET_DEFAULT_BONE, 9,
+    CAM_CMD_SET_TARGET, CAM_TARGET_PITCHER,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_STRIKEOUT_PITCHER, 2,
+    CAM_CMD_WAIT, 50,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_REPLAY_PITCH_B, 2,
+    CAM_CMD_WAIT_STRIKEOUT, -5,
+    CAM_CMD_SHOW_SLOT, 1, 0,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BATTER_RUNNER,
+    CAM_CMD_SET_TARGET_DEFAULT_BONE, 9,
+    CAM_CMD_SET_MOTION_BY_BATTER_HAND, 139, 140,
+    CAM_CMD_WAIT, 60,
+    CAM_CMD_CROSSFADE, 5,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TRACK_BONE, 1,
+    CAM_CMD_WAIT, 10,
+    CAM_CMD_SET_TARGET, CAM_TARGET_PITCHER,
+    CAM_CMD_SET_TARGET_DEFAULT_BONE, 9,
+    CAM_CMD_SET_MOTION_BY_BATTER_HAND, 137, 138,
+    CAM_CMD_WAIT, 600,
+    CAM_CMD_SET_TRACK_BONE, 0,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1E2C0[] = {
-    1, 7, 0, 9, 1, 12, 7000, 2000, 1, 13,
-    7000, 2000, 1, 6, 13, 14, 8, 6, 17, 0xFFFFFFFB,
-    6, 13, 35, 30, 31, 3, 20, 0xFFFFFFFB, 12, 3000,
-    1000, 1, 13, 3000, 1000, 1, 33, 35, 55, 56,
-    2, 3, 30, 12, 7000, 2000, 1, 13, 7000, 2000,
-    1, 3, 80, 32, 74, 3, 60, 2,
+s32 camScene_replayBigCatch[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_FILTER, 1,
+    CAM_CMD_SET_EYE_SPRING, 7000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 7000, 2000, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_REPLAY_PITCH_A, 6,
+    CAM_CMD_WAIT_CONTACT, -5,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_RANDOM_MOTION_BY_HIT_SIDE, CAM_MOTIONS_REPLAY_HIT_LEFT, CAM_MOTIONS_REPLAY_HIT_RIGHT, 3,
+    CAM_CMD_WAIT_BALL_HELD, -5,
+    CAM_CMD_SET_EYE_SPRING, 3000, 1000, 1,
+    CAM_CMD_SET_AIM_SPRING, 3000, 1000, 1,
+    CAM_CMD_SET_TARGET_FIRST_CATCHER,
+    CAM_CMD_SET_RANDOM_MOTION_BY_HIT_SIDE, CAM_MOTIONS_CATCH_HIT_LEFT, CAM_MOTIONS_CATCH_HIT_RIGHT, 2,
+    CAM_CMD_WAIT, 30,
+    CAM_CMD_SET_EYE_SPRING, 7000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 7000, 2000, 1,
+    CAM_CMD_WAIT, 80,
+    CAM_CMD_GOTO_IF_BODY_CHECK, CAM_SCENE_REPLAY_BIG_CATCH_BODY_CHECK,
+    CAM_CMD_WAIT, 60,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1E3A8[] = {
-    1, 4, 32, 74, 4, 2,
+s32 camScene_unused73[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_GOTO_IF_BODY_CHECK, CAM_SCENE_REPLAY_BIG_CATCH_BODY_CHECK,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1E3C0[] = {
-    3, 60, 6, 13, 35, 3, 4, 2, 2,
+s32 camScene_replayBigCatchBodyCheck[] = {
+    CAM_CMD_WAIT, 60,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BALL,
+    CAM_CMD_SET_RANDOM_MOTION_BY_HIT_SIDE, CAM_MOTIONS_BODY_CHECK_HIT_LEFT, CAM_MOTIONS_BODY_CHECK_HIT_RIGHT, 2,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1E3E4[] = {
-    1, 6, 14, 7, 0, 9, 1, 12, 9000, 2000,
-    1, 13, 9000, 2000, 1, 5, 5, 3, 90, 2,
+s32 camScene_replayForceOut[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_FILTER, 1,
+    CAM_CMD_SET_EYE_SPRING, 9000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 9000, 2000, 1,
+    CAM_CMD_SET_MOTION, 5,
+    CAM_CMD_WAIT, 90,
+    CAM_CMD_END,
 };
 AnimSetupEntry animSetupEntries[113] = {
     { {0.0f, -0.26f, 19.0f}, 0.0f, 63, 0, 0, 0, 1, 3, 1, 0, {0, 0} },
@@ -853,14 +1557,14 @@ u32 animSetupFielderEntries[] = {
     0, 0x41f00000, 0, 0x6c0000, 0x7000103, 0x1000000, 0xc1400000, 0, 0x41f00000, 0,
     0x6c0000, 0x8000103, 0x1000000,
 };
-CamMarkerSrc lbl_3_data_1F18C[5] = {
+CamWalkTarget camWalkTargets[5] = {
     {{-0.0f, 0.0f, 40.0f}, 0.06f, 9},
     {{-18.5f, 0.0f, 18.5f}, 0.06f, 9},
     {{13.8f, 0.0f, 23.8f}, 0.04f, 10},
     {{-5.2f, 0.0f, 33.7f}, 0.04f, 11},
     {{-13.3f, 0.0f, 14.0f}, 0.04f, 12},
 };
-f32 lbl_3_data_1F1F0[54] = {
+f32 characterWalkSpeeds[54] = {
     0.06f, 0.06f, 0.08f, 0.06f, 0.04f, 0.06f, 0.05f, 0.04f, 0.05f, 0.04f,
     0.06f, 0.09f, 0.04f, 0.06f, 0.06f, 0.04f, 0.04f, 0.06f, 0.05f, 0.06f,
     0.04f, 0.06f, 0.06f, 0.06f, 0.04f, 0.04f, 0.04f, 0.06f, 0.05f, 0.06f,
@@ -868,7 +1572,7 @@ f32 lbl_3_data_1F1F0[54] = {
     0.05f, 0.05f, 0.04f, 0.04f, 0.04f, 0.04f, 0.04f, 0.04f, 0.06f, 0.06f,
     0.06f, 0.06f, 0.06f, 0.06f,
 };
-f32 lbl_3_data_1F2C8[54] = {
+f32 characterWalkStopFrames[54] = {
     0.0f, 0.0f, 0.0f, 0.0f, 7.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
@@ -876,596 +1580,1021 @@ f32 lbl_3_data_1F2C8[54] = {
     0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 0.0f,
 };
-f32 lbl_3_data_1F3A0[6] = {
+f32 championshipPoseFrames[6] = {
     100.0f, 238.0f, 245.0f, 135.0f, 211.0f, 165.0f,
 };
-s32 lbl_3_data_1F3B8[] = {
-    1, 7, 0, 39, 210, 40, 50, 40, 17, 40,
-    18, 40, 19, 40, 20, 40, 21, 40, 22, 40,
-    23, 40, 24, 40, 25, 6, 9, 14, 7, 6,
-    99, 0, 69, 9, 99, 1, 69, 9, 41, 3,
-    1, 2,
+s32 camScene_homeRunTrot[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_SCENE_LENGTH, 210,
+    CAM_CMD_ANIM_SETUP, 50, CAM_CMD_ANIM_SETUP, 17, CAM_CMD_ANIM_SETUP, 18, CAM_CMD_ANIM_SETUP, 19,
+    CAM_CMD_ANIM_SETUP, 20, CAM_CMD_ANIM_SETUP, 21, CAM_CMD_ANIM_SETUP, 22, CAM_CMD_ANIM_SETUP, 23,
+    CAM_CMD_ANIM_SETUP, 24, CAM_CMD_ANIM_SETUP, 25,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BATTER_RUNNER,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_HOME_RUN_TROT, 6,
+    CAM_CMD_WALK_TO_AT_CHARACTER_SPEED, 0,
+    CAM_CMD_WAIT_WALK_END, 9,
+    CAM_CMD_WALK_TO_AT_CHARACTER_SPEED, 1,
+    CAM_CMD_WAIT_WALK_END, 9,
+    CAM_CMD_WAIT_LAST_FRAME,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1F460[] = {
-    1, 2,
+s32 camScene_unused77[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1F468[] = {
-    1, 2,
+s32 camScene_unused78[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1F470[] = {
-    1, 7, 0, 9, 0, 12, 7000, 2000, 1, 13,
-    1000, 2000, 1, 39, 600, 40, 17, 40, 19, 40,
-    20, 40, 21, 40, 22, 40, 23, 40, 24, 40,
-    25, 40, 49, 6, 14, 81, 3, 180, 50, 9,
-    2,
+s32 camScene_homeRunCelebration[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_FILTER, 0,
+    CAM_CMD_SET_EYE_SPRING, 7000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 1000, 2000, 1,
+    CAM_CMD_SET_SCENE_LENGTH, 600,
+    CAM_CMD_ANIM_SETUP, 17, CAM_CMD_ANIM_SETUP, 19, CAM_CMD_ANIM_SETUP, 20, CAM_CMD_ANIM_SETUP, 21,
+    CAM_CMD_ANIM_SETUP, 22, CAM_CMD_ANIM_SETUP, 23, CAM_CMD_ANIM_SETUP, 24, CAM_CMD_ANIM_SETUP, 25,
+    CAM_CMD_ANIM_SETUP, 49,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION_HOME_RUN_BY_BATTER,
+    CAM_CMD_WAIT, 180,
+    CAM_CMD_WAIT_ANIM_END, 9,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1F514[] = {
-    1, 2,
+s32 camScene_unused80[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1F51C[] = {
-    1, 2,
+s32 camScene_unused81[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1F524[] = {
-    1, 7, 0, 39, 180, 78, 1, 40, 28, 40,
-    19, 40, 20, 40, 21, 40, 22, 40, 23, 40,
-    24, 40, 25, 40, 43, 6, 9, 63, 0, 82,
-    50, 9, 78, 0, 2, 1, 2, 1, 2,
+s32 camScene_singleCelebration[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_SCENE_LENGTH, 180,
+    CAM_CMD_SET_TRACK_BONE, 1,
+    CAM_CMD_ANIM_SETUP, 28, CAM_CMD_ANIM_SETUP, 19, CAM_CMD_ANIM_SETUP, 20, CAM_CMD_ANIM_SETUP, 21,
+    CAM_CMD_ANIM_SETUP, 22, CAM_CMD_ANIM_SETUP, 23, CAM_CMD_ANIM_SETUP, 24, CAM_CMD_ANIM_SETUP, 25,
+    CAM_CMD_ANIM_SETUP, 43,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BATTER_RUNNER,
+    CAM_CMD_SET_TARGET_DEFAULT_BONE, 0,
+    CAM_CMD_SET_MOTION_SINGLE_BY_BATTER,
+    CAM_CMD_WAIT_ANIM_END, 9,
+    CAM_CMD_SET_TRACK_BONE, 0,
+    CAM_CMD_END,
+    CAM_CMD_BEGIN,
+    CAM_CMD_END,
+    CAM_CMD_BEGIN,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1F5C0[] = {
-    1, 7, 0, 39, 180, 78, 1, 40, 28, 40,
-    19, 40, 20, 40, 21, 40, 22, 40, 23, 40,
-    24, 40, 25, 40, 44, 6, 9, 63, 0, 83,
-    50, 9, 78, 0, 2, 1, 2, 1, 2,
+s32 camScene_doubleCelebration[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_SCENE_LENGTH, 180,
+    CAM_CMD_SET_TRACK_BONE, 1,
+    CAM_CMD_ANIM_SETUP, 28, CAM_CMD_ANIM_SETUP, 19, CAM_CMD_ANIM_SETUP, 20, CAM_CMD_ANIM_SETUP, 21,
+    CAM_CMD_ANIM_SETUP, 22, CAM_CMD_ANIM_SETUP, 23, CAM_CMD_ANIM_SETUP, 24, CAM_CMD_ANIM_SETUP, 25,
+    CAM_CMD_ANIM_SETUP, 44,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BATTER_RUNNER,
+    CAM_CMD_SET_TARGET_DEFAULT_BONE, 0,
+    CAM_CMD_SET_MOTION_DOUBLE_BY_BATTER,
+    CAM_CMD_WAIT_ANIM_END, 9,
+    CAM_CMD_SET_TRACK_BONE, 0,
+    CAM_CMD_END,
+    CAM_CMD_BEGIN,
+    CAM_CMD_END,
+    CAM_CMD_BEGIN,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1F65C[] = {
-    1, 7, 0, 39, 180, 78, 1, 40, 28, 40,
-    19, 40, 20, 40, 21, 40, 22, 40, 23, 40,
-    24, 40, 25, 40, 45, 6, 9, 63, 0, 84,
-    50, 9, 78, 0, 2, 1, 2, 1, 2,
+s32 camScene_tripleCelebration[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_SCENE_LENGTH, 180,
+    CAM_CMD_SET_TRACK_BONE, 1,
+    CAM_CMD_ANIM_SETUP, 28, CAM_CMD_ANIM_SETUP, 19, CAM_CMD_ANIM_SETUP, 20, CAM_CMD_ANIM_SETUP, 21,
+    CAM_CMD_ANIM_SETUP, 22, CAM_CMD_ANIM_SETUP, 23, CAM_CMD_ANIM_SETUP, 24, CAM_CMD_ANIM_SETUP, 25,
+    CAM_CMD_ANIM_SETUP, 45,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BATTER_RUNNER,
+    CAM_CMD_SET_TARGET_DEFAULT_BONE, 0,
+    CAM_CMD_SET_MOTION_TRIPLE_BY_BATTER,
+    CAM_CMD_WAIT_ANIM_END, 9,
+    CAM_CMD_SET_TRACK_BONE, 0,
+    CAM_CMD_END,
+    CAM_CMD_BEGIN,
+    CAM_CMD_END,
+    CAM_CMD_BEGIN,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1F6F8[] = {
-    1, 7, 0, 39, 240, 40, 0, 40, 29, 40,
-    10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
-    15, 40, 16, 40, 32, 62, 51, 52, 6, 14,
-    14, 18, 5, 3, 60, 40, 38, 70, 3, 69,
-    11, 50, 11, 40, 41, 4, 2,
+s32 camScene_starChanceSecond[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_SCENE_LENGTH, 240,
+    CAM_CMD_ANIM_SETUP, 0, CAM_CMD_ANIM_SETUP, 29, CAM_CMD_ANIM_SETUP, 10, CAM_CMD_ANIM_SETUP, 11,
+    CAM_CMD_ANIM_SETUP, 12, CAM_CMD_ANIM_SETUP, 13, CAM_CMD_ANIM_SETUP, 14, CAM_CMD_ANIM_SETUP, 15,
+    CAM_CMD_ANIM_SETUP, 16, CAM_CMD_ANIM_SETUP, 32,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_STAR_CHANCE_SECOND, 5,
+    CAM_CMD_WAIT, 60,
+    CAM_CMD_ANIM_SETUP, 38,
+    CAM_CMD_WALK_TO, 3,
+    CAM_CMD_WAIT_WALK_END, 11,
+    CAM_CMD_WAIT_ANIM_END, 11,
+    CAM_CMD_ANIM_SETUP, 41,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1F7B4[] = {
-    1, 7, 0, 39, 240, 40, 0, 40, 29, 40,
-    10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
-    15, 40, 16, 40, 31, 40, 33, 62, 51, 52,
-    6, 14, 14, 19, 3, 3, 70, 40, 37, 70,
-    2, 40, 39, 70, 4, 69, 10, 50, 10, 40,
-    40, 69, 12, 50, 12, 40, 42, 4, 2,
+s32 camScene_starChanceThird[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_SCENE_LENGTH, 240,
+    CAM_CMD_ANIM_SETUP, 0, CAM_CMD_ANIM_SETUP, 29, CAM_CMD_ANIM_SETUP, 10, CAM_CMD_ANIM_SETUP, 11,
+    CAM_CMD_ANIM_SETUP, 12, CAM_CMD_ANIM_SETUP, 13, CAM_CMD_ANIM_SETUP, 14, CAM_CMD_ANIM_SETUP, 15,
+    CAM_CMD_ANIM_SETUP, 16, CAM_CMD_ANIM_SETUP, 31, CAM_CMD_ANIM_SETUP, 33,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_STAR_CHANCE_THIRD, 3,
+    CAM_CMD_WAIT, 70,
+    CAM_CMD_ANIM_SETUP, 37,
+    CAM_CMD_WALK_TO, 2,
+    CAM_CMD_ANIM_SETUP, 39,
+    CAM_CMD_WALK_TO, 4,
+    CAM_CMD_WAIT_WALK_END, 10,
+    CAM_CMD_WAIT_ANIM_END, 10,
+    CAM_CMD_ANIM_SETUP, 40,
+    CAM_CMD_WAIT_WALK_END, 12,
+    CAM_CMD_WAIT_ANIM_END, 12,
+    CAM_CMD_ANIM_SETUP, 42,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1F8A0[] = {
-    1, 7, 0, 39, 270, 40, 0, 40, 29, 40,
-    10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
-    15, 40, 16, 40, 32, 40, 33, 62, 51, 52,
-    6, 14, 14, 20, 3, 40, 38, 70, 3, 101,
-    60, 40, 39, 70, 4, 69, 11, 50, 11, 40,
-    41, 69, 12, 50, 12, 40, 42, 4, 2,
+s32 camScene_starChanceSecondThird[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_SCENE_LENGTH, 270,
+    CAM_CMD_ANIM_SETUP, 0, CAM_CMD_ANIM_SETUP, 29, CAM_CMD_ANIM_SETUP, 10, CAM_CMD_ANIM_SETUP, 11,
+    CAM_CMD_ANIM_SETUP, 12, CAM_CMD_ANIM_SETUP, 13, CAM_CMD_ANIM_SETUP, 14, CAM_CMD_ANIM_SETUP, 15,
+    CAM_CMD_ANIM_SETUP, 16, CAM_CMD_ANIM_SETUP, 32, CAM_CMD_ANIM_SETUP, 33,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_STAR_CHANCE_SECOND_THIRD, 3,
+    CAM_CMD_ANIM_SETUP, 38,
+    CAM_CMD_WALK_TO, 3,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 60,
+    CAM_CMD_ANIM_SETUP, 39,
+    CAM_CMD_WALK_TO, 4,
+    CAM_CMD_WAIT_WALK_END, 11,
+    CAM_CMD_WAIT_ANIM_END, 11,
+    CAM_CMD_ANIM_SETUP, 41,
+    CAM_CMD_WAIT_WALK_END, 12,
+    CAM_CMD_WAIT_ANIM_END, 12,
+    CAM_CMD_ANIM_SETUP, 42,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1F98C[] = {
-    1, 7, 0, 9, 1, 12, 10000, 2000, 1, 13,
-    10000, 2000, 1, 39, 300, 40, 0, 40, 29, 40,
-    10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
-    15, 40, 16, 40, 31, 40, 32, 40, 33, 62,
-    51, 52, 6, 0, 5, 240, 40, 37, 70, 2,
-    101, 55, 48, 20, 3, 1, 101, 60, 6, 0,
-    5, 241, 40, 38, 70, 3, 101, 115, 48, 20,
-    3, 1, 101, 120, 6, 0, 5, 242, 40, 39,
-    70, 4, 69, 10, 50, 10, 40, 40, 69, 11,
-    50, 11, 40, 41, 69, 12, 50, 12, 40, 42,
-    101, 165, 48, 20, 3, 1, 101, 180, 6, 14,
-    5, 243, 4, 2,
+s32 camScene_starChanceBasesLoaded[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_FILTER, 1,
+    CAM_CMD_SET_EYE_SPRING, 10000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 10000, 2000, 1,
+    CAM_CMD_SET_SCENE_LENGTH, 300,
+    CAM_CMD_ANIM_SETUP, 0, CAM_CMD_ANIM_SETUP, 29, CAM_CMD_ANIM_SETUP, 10, CAM_CMD_ANIM_SETUP, 11,
+    CAM_CMD_ANIM_SETUP, 12, CAM_CMD_ANIM_SETUP, 13, CAM_CMD_ANIM_SETUP, 14, CAM_CMD_ANIM_SETUP, 15,
+    CAM_CMD_ANIM_SETUP, 16, CAM_CMD_ANIM_SETUP, 31, CAM_CMD_ANIM_SETUP, 32, CAM_CMD_ANIM_SETUP, 33,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
+    CAM_CMD_SET_TARGET, CAM_TARGET_PITCHER,
+    CAM_CMD_SET_MOTION, 240,
+    CAM_CMD_ANIM_SETUP, 37,
+    CAM_CMD_WALK_TO, 2,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 55,
+    CAM_CMD_CROSSFADE, 20,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 60,
+    CAM_CMD_SET_TARGET, CAM_TARGET_PITCHER,
+    CAM_CMD_SET_MOTION, 241,
+    CAM_CMD_ANIM_SETUP, 38,
+    CAM_CMD_WALK_TO, 3,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 115,
+    CAM_CMD_CROSSFADE, 20,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 120,
+    CAM_CMD_SET_TARGET, CAM_TARGET_PITCHER,
+    CAM_CMD_SET_MOTION, 242,
+    CAM_CMD_ANIM_SETUP, 39,
+    CAM_CMD_WALK_TO, 4,
+    CAM_CMD_WAIT_WALK_END, 10,
+    CAM_CMD_WAIT_ANIM_END, 10,
+    CAM_CMD_ANIM_SETUP, 40,
+    CAM_CMD_WAIT_WALK_END, 11,
+    CAM_CMD_WAIT_ANIM_END, 11,
+    CAM_CMD_ANIM_SETUP, 41,
+    CAM_CMD_WAIT_WALK_END, 12,
+    CAM_CMD_WAIT_ANIM_END, 12,
+    CAM_CMD_ANIM_SETUP, 42,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 165,
+    CAM_CMD_CROSSFADE, 20,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 180,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 243,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1FB54[] = {
-    1, 7, 0, 39, 330, 40, 0, 40, 29, 40,
-    10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
-    15, 40, 16, 40, 31, 40, 32, 40, 33, 62,
-    51, 52, 6, 14, 14, 13, 3, 101, 10, 40,
-    37, 70, 2, 101, 15, 40, 38, 70, 3, 101,
-    20, 40, 39, 70, 4, 69, 10, 50, 10, 40,
-    40, 69, 11, 50, 11, 40, 41, 69, 12, 50,
-    12, 40, 42, 4, 2,
+s32 camScene_starChanceMatchup[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_SCENE_LENGTH, 330,
+    CAM_CMD_ANIM_SETUP, 0, CAM_CMD_ANIM_SETUP, 29, CAM_CMD_ANIM_SETUP, 10, CAM_CMD_ANIM_SETUP, 11,
+    CAM_CMD_ANIM_SETUP, 12, CAM_CMD_ANIM_SETUP, 13, CAM_CMD_ANIM_SETUP, 14, CAM_CMD_ANIM_SETUP, 15,
+    CAM_CMD_ANIM_SETUP, 16, CAM_CMD_ANIM_SETUP, 31, CAM_CMD_ANIM_SETUP, 32, CAM_CMD_ANIM_SETUP, 33,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_STAR_CHANCE_MATCHUP, 3,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 10,
+    CAM_CMD_ANIM_SETUP, 37,
+    CAM_CMD_WALK_TO, 2,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 15,
+    CAM_CMD_ANIM_SETUP, 38,
+    CAM_CMD_WALK_TO, 3,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 20,
+    CAM_CMD_ANIM_SETUP, 39,
+    CAM_CMD_WALK_TO, 4,
+    CAM_CMD_WAIT_WALK_END, 10,
+    CAM_CMD_WAIT_ANIM_END, 10,
+    CAM_CMD_ANIM_SETUP, 40,
+    CAM_CMD_WAIT_WALK_END, 11,
+    CAM_CMD_WAIT_ANIM_END, 11,
+    CAM_CMD_ANIM_SETUP, 41,
+    CAM_CMD_WAIT_WALK_END, 12,
+    CAM_CMD_WAIT_ANIM_END, 12,
+    CAM_CMD_ANIM_SETUP, 42,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1FC80[] = {
-    1, 7, 0, 39, 180, 40, 0, 40, 30, 40,
-    10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
-    15, 40, 16, 40, 31, 40, 32, 40, 33, 62,
-    51, 52, 6, 14, 36, 12, 11, 3, 101, 20,
-    40, 37, 70, 2, 101, 25, 40, 38, 70, 3,
-    101, 30, 40, 39, 70, 4, 69, 10, 50, 10,
-    40, 40, 69, 11, 50, 11, 40, 41, 69, 12,
-    50, 12, 40, 42, 4, 2,
+s32 camScene_starChanceFinalTwoOuts[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_SCENE_LENGTH, 180,
+    CAM_CMD_ANIM_SETUP, 0, CAM_CMD_ANIM_SETUP, 30, CAM_CMD_ANIM_SETUP, 10, CAM_CMD_ANIM_SETUP, 11,
+    CAM_CMD_ANIM_SETUP, 12, CAM_CMD_ANIM_SETUP, 13, CAM_CMD_ANIM_SETUP, 14, CAM_CMD_ANIM_SETUP, 15,
+    CAM_CMD_ANIM_SETUP, 16, CAM_CMD_ANIM_SETUP, 31, CAM_CMD_ANIM_SETUP, 32, CAM_CMD_ANIM_SETUP, 33,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION_BY_BATTER_HAND, CAM_MOTIONS_STAR_CHANCE_MATCHUP_LEFT_HANDED, CAM_MOTIONS_STAR_CHANCE_MATCHUP_RIGHT_HANDED, 3,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 20,
+    CAM_CMD_ANIM_SETUP, 37,
+    CAM_CMD_WALK_TO, 2,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 25,
+    CAM_CMD_ANIM_SETUP, 38,
+    CAM_CMD_WALK_TO, 3,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 30,
+    CAM_CMD_ANIM_SETUP, 39,
+    CAM_CMD_WALK_TO, 4,
+    CAM_CMD_WAIT_WALK_END, 10,
+    CAM_CMD_WAIT_ANIM_END, 10,
+    CAM_CMD_ANIM_SETUP, 40,
+    CAM_CMD_WAIT_WALK_END, 11,
+    CAM_CMD_WAIT_ANIM_END, 11,
+    CAM_CMD_ANIM_SETUP, 41,
+    CAM_CMD_WAIT_WALK_END, 12,
+    CAM_CMD_WAIT_ANIM_END, 12,
+    CAM_CMD_ANIM_SETUP, 42,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1FDB0[] = {
-    1, 7, 0, 39, 500, 40, 0, 40, 29, 40,
-    10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
-    15, 40, 16, 40, 31, 40, 32, 62, 51, 52,
-    6, 0, 14, 14, 3, 101, 5, 40, 37, 70,
-    2, 101, 10, 40, 38, 70, 3, 69, 10, 50,
-    10, 40, 40, 69, 11, 50, 11, 40, 41, 101,
-    110, 48, 20, 3, 1, 62, 53, 54, 6, 9,
-    63, 0, 36, 10, 9, 6, 3, 1, 50, 9,
-    2,
+s32 camScene_starChanceSecondCloseUp[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_SCENE_LENGTH, 500,
+    CAM_CMD_ANIM_SETUP, 0, CAM_CMD_ANIM_SETUP, 29, CAM_CMD_ANIM_SETUP, 10, CAM_CMD_ANIM_SETUP, 11,
+    CAM_CMD_ANIM_SETUP, 12, CAM_CMD_ANIM_SETUP, 13, CAM_CMD_ANIM_SETUP, 14, CAM_CMD_ANIM_SETUP, 15,
+    CAM_CMD_ANIM_SETUP, 16, CAM_CMD_ANIM_SETUP, 31, CAM_CMD_ANIM_SETUP, 32,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
+    CAM_CMD_SET_TARGET, CAM_TARGET_PITCHER,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_STAR_CHANCE_SECOND_CLOSE_UP, 3,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 5,
+    CAM_CMD_ANIM_SETUP, 37,
+    CAM_CMD_WALK_TO, 2,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 10,
+    CAM_CMD_ANIM_SETUP, 38,
+    CAM_CMD_WALK_TO, 3,
+    CAM_CMD_WAIT_WALK_END, 10,
+    CAM_CMD_WAIT_ANIM_END, 10,
+    CAM_CMD_ANIM_SETUP, 40,
+    CAM_CMD_WAIT_WALK_END, 11,
+    CAM_CMD_WAIT_ANIM_END, 11,
+    CAM_CMD_ANIM_SETUP, 41,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 110,
+    CAM_CMD_CROSSFADE, 20,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 53, 54,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BATTER_RUNNER,
+    CAM_CMD_SET_TARGET_DEFAULT_BONE, 0,
+    CAM_CMD_SET_RANDOM_MOTION_BY_BATTER_HAND, CAM_MOTIONS_BATTER_CLOSE_UP_LEFT_HANDED, CAM_MOTIONS_BATTER_CLOSE_UP_RIGHT_HANDED, 6,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_WAIT_ANIM_END, 9,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_1FEF4[] = {
-    1, 7, 0, 39, 330, 40, 0, 40, 29, 40,
-    10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
-    15, 40, 16, 40, 31, 40, 33, 62, 51, 52,
-    6, 14, 14, 16, 3, 101, 10, 40, 37, 70,
-    2, 101, 15, 40, 39, 70, 4, 69, 10, 50,
-    10, 40, 40, 69, 12, 50, 12, 40, 42, 101,
-    120, 48, 20, 3, 1, 101, 130, 62, 53, 54,
-    6, 9, 63, 0, 36, 10, 9, 6, 50, 9,
-    2,
+s32 camScene_starChanceThirdCloseUp[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_SCENE_LENGTH, 330,
+    CAM_CMD_ANIM_SETUP, 0, CAM_CMD_ANIM_SETUP, 29, CAM_CMD_ANIM_SETUP, 10, CAM_CMD_ANIM_SETUP, 11,
+    CAM_CMD_ANIM_SETUP, 12, CAM_CMD_ANIM_SETUP, 13, CAM_CMD_ANIM_SETUP, 14, CAM_CMD_ANIM_SETUP, 15,
+    CAM_CMD_ANIM_SETUP, 16, CAM_CMD_ANIM_SETUP, 31, CAM_CMD_ANIM_SETUP, 33,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_STAR_CHANCE_THIRD_CLOSE_UP, 3,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 10,
+    CAM_CMD_ANIM_SETUP, 37,
+    CAM_CMD_WALK_TO, 2,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 15,
+    CAM_CMD_ANIM_SETUP, 39,
+    CAM_CMD_WALK_TO, 4,
+    CAM_CMD_WAIT_WALK_END, 10,
+    CAM_CMD_WAIT_ANIM_END, 10,
+    CAM_CMD_ANIM_SETUP, 40,
+    CAM_CMD_WAIT_WALK_END, 12,
+    CAM_CMD_WAIT_ANIM_END, 12,
+    CAM_CMD_ANIM_SETUP, 42,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 120,
+    CAM_CMD_CROSSFADE, 20,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 130,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 53, 54,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BATTER_RUNNER,
+    CAM_CMD_SET_TARGET_DEFAULT_BONE, 0,
+    CAM_CMD_SET_RANDOM_MOTION_BY_BATTER_HAND, CAM_MOTIONS_BATTER_CLOSE_UP_LEFT_HANDED, CAM_MOTIONS_BATTER_CLOSE_UP_RIGHT_HANDED, 6,
+    CAM_CMD_WAIT_ANIM_END, 9,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_20038[] = {
-    1, 7, 0, 39, 400, 40, 0, 40, 29, 40,
-    11, 40, 12, 40, 13, 40, 14, 40, 15, 40,
-    16, 40, 32, 40, 33, 62, 51, 52, 6, 14,
-    14, 15, 2, 101, 5, 40, 38, 70, 3, 101,
-    10, 40, 39, 70, 4, 69, 11, 50, 11, 40,
-    41, 69, 12, 50, 12, 40, 42, 101, 105, 48,
-    20, 3, 1, 101, 110, 62, 53, 54, 6, 9,
-    63, 0, 36, 10, 9, 6, 50, 9, 2,
+s32 camScene_starChanceSecondThirdCloseUp[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_SCENE_LENGTH, 400,
+    CAM_CMD_ANIM_SETUP, 0, CAM_CMD_ANIM_SETUP, 29, CAM_CMD_ANIM_SETUP, 11, CAM_CMD_ANIM_SETUP, 12,
+    CAM_CMD_ANIM_SETUP, 13, CAM_CMD_ANIM_SETUP, 14, CAM_CMD_ANIM_SETUP, 15, CAM_CMD_ANIM_SETUP, 16,
+    CAM_CMD_ANIM_SETUP, 32, CAM_CMD_ANIM_SETUP, 33,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_STAR_CHANCE_SECOND_THIRD_CLOSE_UP, 2,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 5,
+    CAM_CMD_ANIM_SETUP, 38,
+    CAM_CMD_WALK_TO, 3,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 10,
+    CAM_CMD_ANIM_SETUP, 39,
+    CAM_CMD_WALK_TO, 4,
+    CAM_CMD_WAIT_WALK_END, 11,
+    CAM_CMD_WAIT_ANIM_END, 11,
+    CAM_CMD_ANIM_SETUP, 41,
+    CAM_CMD_WAIT_WALK_END, 12,
+    CAM_CMD_WAIT_ANIM_END, 12,
+    CAM_CMD_ANIM_SETUP, 42,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 105,
+    CAM_CMD_CROSSFADE, 20,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 110,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 53, 54,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BATTER_RUNNER,
+    CAM_CMD_SET_TARGET_DEFAULT_BONE, 0,
+    CAM_CMD_SET_RANDOM_MOTION_BY_BATTER_HAND, CAM_MOTIONS_BATTER_CLOSE_UP_LEFT_HANDED, CAM_MOTIONS_BATTER_CLOSE_UP_RIGHT_HANDED, 6,
+    CAM_CMD_WAIT_ANIM_END, 9,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_20174[] = {
-    1, 7, 0, 39, 330, 40, 0, 40, 29, 40,
-    10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
-    15, 40, 16, 40, 31, 40, 32, 40, 33, 62,
-    51, 52, 6, 14, 14, 17, 3, 101, 5, 40,
-    37, 70, 2, 101, 20, 40, 38, 70, 3, 101,
-    40, 40, 39, 70, 4, 69, 10, 50, 10, 40,
-    40, 69, 11, 50, 11, 40, 41, 69, 12, 50,
-    12, 40, 42, 101, 180, 48, 20, 3, 1, 62,
-    53, 54, 6, 9, 63, 0, 36, 10, 9, 6,
-    50, 9, 2,
+s32 camScene_starChanceBasesLoadedCloseUp[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_SCENE_LENGTH, 330,
+    CAM_CMD_ANIM_SETUP, 0, CAM_CMD_ANIM_SETUP, 29, CAM_CMD_ANIM_SETUP, 10, CAM_CMD_ANIM_SETUP, 11,
+    CAM_CMD_ANIM_SETUP, 12, CAM_CMD_ANIM_SETUP, 13, CAM_CMD_ANIM_SETUP, 14, CAM_CMD_ANIM_SETUP, 15,
+    CAM_CMD_ANIM_SETUP, 16, CAM_CMD_ANIM_SETUP, 31, CAM_CMD_ANIM_SETUP, 32, CAM_CMD_ANIM_SETUP, 33,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_STAR_CHANCE_BASES_LOADED_CLOSE_UP, 3,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 5,
+    CAM_CMD_ANIM_SETUP, 37,
+    CAM_CMD_WALK_TO, 2,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 20,
+    CAM_CMD_ANIM_SETUP, 38,
+    CAM_CMD_WALK_TO, 3,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 40,
+    CAM_CMD_ANIM_SETUP, 39,
+    CAM_CMD_WALK_TO, 4,
+    CAM_CMD_WAIT_WALK_END, 10,
+    CAM_CMD_WAIT_ANIM_END, 10,
+    CAM_CMD_ANIM_SETUP, 40,
+    CAM_CMD_WAIT_WALK_END, 11,
+    CAM_CMD_WAIT_ANIM_END, 11,
+    CAM_CMD_ANIM_SETUP, 41,
+    CAM_CMD_WAIT_WALK_END, 12,
+    CAM_CMD_WAIT_ANIM_END, 12,
+    CAM_CMD_ANIM_SETUP, 42,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 180,
+    CAM_CMD_CROSSFADE, 20,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 53, 54,
+    CAM_CMD_SET_TARGET, CAM_TARGET_BATTER_RUNNER,
+    CAM_CMD_SET_TARGET_DEFAULT_BONE, 0,
+    CAM_CMD_SET_RANDOM_MOTION_BY_BATTER_HAND, CAM_MOTIONS_BATTER_CLOSE_UP_LEFT_HANDED, CAM_MOTIONS_BATTER_CLOSE_UP_RIGHT_HANDED, 6,
+    CAM_CMD_WAIT_ANIM_END, 9,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_202E8[] = {
-    1, 7, 0, 39, 180, 40, 0, 40, 30, 40,
-    10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
-    15, 40, 16, 62, 51, 52, 40, 31, 40, 32,
-    40, 33, 6, 14, 36, 12, 11, 3, 101, 5,
-    40, 37, 70, 2, 101, 20, 40, 38, 70, 3,
-    101, 40, 40, 39, 70, 4, 69, 10, 50, 10,
-    40, 40, 69, 11, 50, 11, 40, 41, 69, 12,
-    50, 12, 40, 42, 101, 170, 48, 15, 3, 1,
-    41, 3, 1, 2,
+s32 camScene_unused95[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_SCENE_LENGTH, 180,
+    CAM_CMD_ANIM_SETUP, 0, CAM_CMD_ANIM_SETUP, 30, CAM_CMD_ANIM_SETUP, 10, CAM_CMD_ANIM_SETUP, 11,
+    CAM_CMD_ANIM_SETUP, 12, CAM_CMD_ANIM_SETUP, 13, CAM_CMD_ANIM_SETUP, 14, CAM_CMD_ANIM_SETUP, 15,
+    CAM_CMD_ANIM_SETUP, 16,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
+    CAM_CMD_ANIM_SETUP, 31, CAM_CMD_ANIM_SETUP, 32, CAM_CMD_ANIM_SETUP, 33,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION_BY_BATTER_HAND, CAM_MOTIONS_STAR_CHANCE_MATCHUP_LEFT_HANDED, CAM_MOTIONS_STAR_CHANCE_MATCHUP_RIGHT_HANDED, 3,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 5,
+    CAM_CMD_ANIM_SETUP, 37,
+    CAM_CMD_WALK_TO, 2,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 20,
+    CAM_CMD_ANIM_SETUP, 38,
+    CAM_CMD_WALK_TO, 3,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 40,
+    CAM_CMD_ANIM_SETUP, 39,
+    CAM_CMD_WALK_TO, 4,
+    CAM_CMD_WAIT_WALK_END, 10,
+    CAM_CMD_WAIT_ANIM_END, 10,
+    CAM_CMD_ANIM_SETUP, 40,
+    CAM_CMD_WAIT_WALK_END, 11,
+    CAM_CMD_WAIT_ANIM_END, 11,
+    CAM_CMD_ANIM_SETUP, 41,
+    CAM_CMD_WAIT_WALK_END, 12,
+    CAM_CMD_WAIT_ANIM_END, 12,
+    CAM_CMD_ANIM_SETUP, 42,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 170,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_WAIT_LAST_FRAME,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_20438[] = {
-    1, 7, 0, 39, 339, 40, 0, 40, 30, 40,
-    10, 40, 11, 40, 12, 40, 13, 40, 14, 40,
-    15, 40, 16, 62, 51, 52, 40, 31, 40, 32,
-    40, 33, 6, 14, 36, 12, 11, 3, 101, 5,
-    40, 37, 70, 2, 101, 10, 40, 38, 70, 3,
-    101, 15, 40, 39, 70, 4, 101, 30, 62, 53,
-    54, 50, 9, 62, 51, 52, 69, 10, 50, 10,
-    40, 40, 69, 11, 50, 11, 40, 41, 69, 12,
-    50, 12, 40, 42, 101, 160, 48, 15, 3, 1,
-    66, 97, 98, 100, 99,
+s32 camScene_starChanceMatchupSplit[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_SCENE_LENGTH, 339,
+    CAM_CMD_ANIM_SETUP, 0, CAM_CMD_ANIM_SETUP, 30, CAM_CMD_ANIM_SETUP, 10, CAM_CMD_ANIM_SETUP, 11,
+    CAM_CMD_ANIM_SETUP, 12, CAM_CMD_ANIM_SETUP, 13, CAM_CMD_ANIM_SETUP, 14, CAM_CMD_ANIM_SETUP, 15,
+    CAM_CMD_ANIM_SETUP, 16,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
+    CAM_CMD_ANIM_SETUP, 31, CAM_CMD_ANIM_SETUP, 32, CAM_CMD_ANIM_SETUP, 33,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION_BY_BATTER_HAND, CAM_MOTIONS_STAR_CHANCE_MATCHUP_LEFT_HANDED, CAM_MOTIONS_STAR_CHANCE_MATCHUP_RIGHT_HANDED, 3,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 5,
+    CAM_CMD_ANIM_SETUP, 37,
+    CAM_CMD_WALK_TO, 2,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 10,
+    CAM_CMD_ANIM_SETUP, 38,
+    CAM_CMD_WALK_TO, 3,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 15,
+    CAM_CMD_ANIM_SETUP, 39,
+    CAM_CMD_WALK_TO, 4,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 30,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 53, 54,
+    CAM_CMD_WAIT_ANIM_END, 9,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
+    CAM_CMD_WAIT_WALK_END, 10,
+    CAM_CMD_WAIT_ANIM_END, 10,
+    CAM_CMD_ANIM_SETUP, 40,
+    CAM_CMD_WAIT_WALK_END, 11,
+    CAM_CMD_WAIT_ANIM_END, 11,
+    CAM_CMD_ANIM_SETUP, 41,
+    CAM_CMD_WAIT_WALK_END, 12,
+    CAM_CMD_WAIT_ANIM_END, 12,
+    CAM_CMD_ANIM_SETUP, 42,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 160,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_START_SPLIT_SCREEN_BY_BATTER_HAND, CAM_SCENE_SPLIT_LEFT_HANDED_A, CAM_SCENE_SPLIT_LEFT_HANDED_B, CAM_SCENE_SPLIT_RIGHT_HANDED_A, CAM_SCENE_SPLIT_RIGHT_HANDED_B,
 };
-s32 lbl_3_data_205B4[] = {
-    1, 7, 0, 40, 0, 62, 51, 52, 6, 14,
-    14, 22, 1, 41, 3, 1, 2,
+s32 camScene_splitLeftHandedA[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_ANIM_SETUP, 0,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_SPLIT_LEFT_HANDED_A, 1,
+    CAM_CMD_WAIT_LAST_FRAME,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_205F8[] = {
-    1, 7, 0, 40, 0, 62, 51, 52, 6, 14,
-    14, 24, 1, 41, 3, 1, 2,
+s32 camScene_splitLeftHandedB[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_ANIM_SETUP, 0,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_SPLIT_LEFT_HANDED_B, 1,
+    CAM_CMD_WAIT_LAST_FRAME,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_2063C[] = {
-    1, 7, 0, 40, 0, 62, 51, 52, 6, 14,
-    14, 23, 1, 41, 3, 1, 2,
+s32 camScene_splitRightHandedB[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_ANIM_SETUP, 0,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_SPLIT_RIGHT_HANDED_B, 1,
+    CAM_CMD_WAIT_LAST_FRAME,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_20680[] = {
-    1, 7, 0, 40, 0, 62, 51, 52, 6, 14,
-    14, 25, 1, 41, 3, 1, 2,
+s32 camScene_splitRightHandedA[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_ANIM_SETUP, 0,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_SPLIT_RIGHT_HANDED_A, 1,
+    CAM_CMD_WAIT_LAST_FRAME,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_206C4[] = {
-    1, 7, 0, 39, 2100, 90, 79, 106, 4, 72,
-    68, 68, 72, 69, 69, 72, 70, 70, 72, 71,
-    71, 72, 72, 72, 72, 73, 73, 72, 74, 74,
-    72, 75, 75, 72, 76, 76, 6, 14, 5, 275,
-    4, 48, 30, 3, 1, 6, 14, 5, 276, 4,
-    48, 30, 3, 1, 80, 105, 0, 3, 1, 95,
-    96, 97, 0, 91, 92, 97, 1, 105, 1, 79,
-    72, 86, 86, 72, 87, 87, 72, 88, 88, 72,
-    89, 89, 72, 90, 90, 72, 91, 91, 72, 92,
-    92, 72, 93, 93, 72, 94, 94, 6, 14, 5,
-    279, 93, 3, 350, 48, 30, 3, 1, 75, 0,
-    75, 1, 75, 2, 75, 3, 75, 4, 75, 5,
-    75, 6, 75, 7, 75, 8, 6, 14, 88, 86,
-    103, 2, 1, 2, 1, 2,
+s32 camScene_championshipWalkOff[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_SCENE_LENGTH, 2100,
+    CAM_CMD_ASSIGN_NON_CAPTAIN_SLOTS,
+    CAM_CMD_START_SCREEN_PARTICLES,
+    CAM_CMD_SET_STADIUM_LIGHTS, 4,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 68, 68, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 69, 69,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 70, 70, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 71, 71,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 72, 72, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 73, 73,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 74, 74, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 75, 75,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 76, 76,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 275,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 30,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 276,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 30,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_STOP_SCREEN_PARTICLES,
+    CAM_CMD_SET_CHAMPIONSHIP_SKIP, 0,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_FADE_OUT,
+    CAM_CMD_WAIT_SCREEN_COVERED,
+    CAM_CMD_SHOW_FIELDERS, 0,
+    CAM_CMD_LOAD_FIELDER_MODELS,
+    CAM_CMD_WAIT_FIELDER_MODELS,
+    CAM_CMD_SHOW_FIELDERS, 1,
+    CAM_CMD_SET_CHAMPIONSHIP_SKIP, 1,
+    CAM_CMD_START_SCREEN_PARTICLES,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 86, 86, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 87, 87,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 88, 88, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 89, 89,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 90, 90, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 91, 91,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 92, 92, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 93, 93,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 94, 94,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 279,
+    CAM_CMD_FADE_IN,
+    CAM_CMD_WAIT, 350,
+    CAM_CMD_CROSSFADE, 30,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_FIELDER_ANIM_SETUP, 0, CAM_CMD_FIELDER_ANIM_SETUP, 1, CAM_CMD_FIELDER_ANIM_SETUP, 2,
+    CAM_CMD_FIELDER_ANIM_SETUP, 3, CAM_CMD_FIELDER_ANIM_SETUP, 4, CAM_CMD_FIELDER_ANIM_SETUP, 5,
+    CAM_CMD_FIELDER_ANIM_SETUP, 6, CAM_CMD_FIELDER_ANIM_SETUP, 7, CAM_CMD_FIELDER_ANIM_SETUP, 8,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_GIVE_CAPTAIN_CUP,
+    CAM_CMD_SET_MOTION_BY_CAPTAIN_2,
+    CAM_CMD_WAIT_CHAMPIONSHIP_POSE,
+    CAM_CMD_END,
+    CAM_CMD_BEGIN,
+    CAM_CMD_END,
+    CAM_CMD_BEGIN,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_208E4[] = {
-    1, 7, 0, 39, 2100, 90, 79, 106, 4, 72,
-    68, 68, 72, 69, 69, 72, 70, 70, 72, 71,
-    71, 72, 72, 72, 72, 73, 73, 72, 74, 74,
-    72, 75, 75, 72, 76, 76, 6, 14, 5, 275,
-    4, 48, 60, 3, 1, 72, 77, 77, 72, 78,
-    78, 72, 79, 79, 72, 80, 80, 72, 81, 81,
-    72, 82, 82, 72, 83, 83, 72, 84, 84, 72,
-    85, 85, 5, 280, 3, 210, 48, 30, 3, 1,
-    80, 105, 0, 3, 1, 95, 96, 97, 0, 91,
-    92, 97, 1, 105, 1, 79, 72, 86, 86, 72,
-    87, 87, 72, 88, 88, 72, 89, 89, 72, 90,
-    90, 72, 91, 91, 72, 92, 92, 72, 93, 93,
-    72, 94, 94, 6, 14, 5, 279, 93, 3, 350,
-    48, 20, 3, 1, 75, 0, 75, 1, 75, 2,
-    75, 3, 75, 4, 75, 5, 75, 6, 75, 7,
-    75, 8, 6, 14, 88, 86, 103, 2, 1, 2,
-    1, 2,
+s32 camScene_championship[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_SCENE_LENGTH, 2100,
+    CAM_CMD_ASSIGN_NON_CAPTAIN_SLOTS,
+    CAM_CMD_START_SCREEN_PARTICLES,
+    CAM_CMD_SET_STADIUM_LIGHTS, 4,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 68, 68, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 69, 69,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 70, 70, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 71, 71,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 72, 72, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 73, 73,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 74, 74, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 75, 75,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 76, 76,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 275,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 60,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 77, 77, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 78, 78,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 79, 79, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 80, 80,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 81, 81, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 82, 82,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 83, 83, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 84, 84,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 85, 85,
+    CAM_CMD_SET_MOTION, 280,
+    CAM_CMD_WAIT, 210,
+    CAM_CMD_CROSSFADE, 30,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_STOP_SCREEN_PARTICLES,
+    CAM_CMD_SET_CHAMPIONSHIP_SKIP, 0,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_FADE_OUT,
+    CAM_CMD_WAIT_SCREEN_COVERED,
+    CAM_CMD_SHOW_FIELDERS, 0,
+    CAM_CMD_LOAD_FIELDER_MODELS,
+    CAM_CMD_WAIT_FIELDER_MODELS,
+    CAM_CMD_SHOW_FIELDERS, 1,
+    CAM_CMD_SET_CHAMPIONSHIP_SKIP, 1,
+    CAM_CMD_START_SCREEN_PARTICLES,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 86, 86, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 87, 87,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 88, 88, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 89, 89,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 90, 90, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 91, 91,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 92, 92, CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 93, 93,
+    CAM_CMD_ANIM_SETUP_BY_CAPTAIN, 94, 94,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 279,
+    CAM_CMD_FADE_IN,
+    CAM_CMD_WAIT, 350,
+    CAM_CMD_CROSSFADE, 20,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_FIELDER_ANIM_SETUP, 0, CAM_CMD_FIELDER_ANIM_SETUP, 1, CAM_CMD_FIELDER_ANIM_SETUP, 2,
+    CAM_CMD_FIELDER_ANIM_SETUP, 3, CAM_CMD_FIELDER_ANIM_SETUP, 4, CAM_CMD_FIELDER_ANIM_SETUP, 5,
+    CAM_CMD_FIELDER_ANIM_SETUP, 6, CAM_CMD_FIELDER_ANIM_SETUP, 7, CAM_CMD_FIELDER_ANIM_SETUP, 8,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_GIVE_CAPTAIN_CUP,
+    CAM_CMD_SET_MOTION_BY_CAPTAIN_2,
+    CAM_CMD_WAIT_CHAMPIONSHIP_POSE,
+    CAM_CMD_END,
+    CAM_CMD_BEGIN,
+    CAM_CMD_END,
+    CAM_CMD_BEGIN,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_20B6C[] = {
-    1, 7, 0, 9, 0, 12, 7000, 2000, 1, 13,
-    1000, 2000, 1, 6, 14, 5, 304, 4, 48, 30,
-    3, 1, 6, 14, 5, 305, 4, 2,
+s32 camScene_toyFieldTurnEnd[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_FILTER, 0,
+    CAM_CMD_SET_EYE_SPRING, 7000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 1000, 2000, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 304,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_CROSSFADE, 30,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION, 305,
+    CAM_CMD_WAIT_MOTION_END,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_20BDC[] = {
-    1, 7, 0, 9, 0, 12, 7000, 2000, 1, 13,
-    1000, 2000, 1, 6, 14, 14, 63, 2, 3, 110,
-    48, 15, 3, 1, 6, 14, 14, 64, 2, 41,
-    3, 1, 2,
+s32 camScene_gameResults[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_FILTER, 0,
+    CAM_CMD_SET_EYE_SPRING, 7000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 1000, 2000, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_RESULTS, 2,
+    CAM_CMD_WAIT, 110,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_GAME_RESULTS_END, 2,
+    CAM_CMD_WAIT_LAST_FRAME,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_20C60[] = {
-    1, 7, 0, 9, 0, 12, 7000, 2000, 1, 13,
-    1000, 2000, 1, 6, 14, 14, 63, 2, 3, 110,
-    48, 15, 3, 1, 6, 14, 14, 67, 2, 41,
-    3, 1, 2,
+s32 camScene_soloMinigameResults[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_FILTER, 0,
+    CAM_CMD_SET_EYE_SPRING, 7000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 1000, 2000, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_RESULTS, 2,
+    CAM_CMD_WAIT, 110,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_SOLO_MINIGAME_RESULTS_END, 2,
+    CAM_CMD_WAIT_LAST_FRAME,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_20CE4[] = {
-    1, 7, 0, 9, 0, 12, 7000, 2000, 1, 13,
-    1000, 2000, 1, 39, 300, 40, 67, 40, 10, 40,
-    11, 40, 12, 40, 13, 40, 14, 40, 15, 40,
-    16, 40, 31, 40, 32, 40, 33, 62, 51, 52,
-    6, 0, 63, 0, 14, 65, 3, 101, 120, 48,
-    15, 3, 1, 6, 14, 38, 314, 313, 50, 0,
-    40, 0, 101, 250, 2,
+s32 camScene_starChancePlayOver[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_SET_FILTER, 0,
+    CAM_CMD_SET_EYE_SPRING, 7000, 2000, 1,
+    CAM_CMD_SET_AIM_SPRING, 1000, 2000, 1,
+    CAM_CMD_SET_SCENE_LENGTH, 300,
+    CAM_CMD_ANIM_SETUP, 67, CAM_CMD_ANIM_SETUP, 10, CAM_CMD_ANIM_SETUP, 11, CAM_CMD_ANIM_SETUP, 12,
+    CAM_CMD_ANIM_SETUP, 13, CAM_CMD_ANIM_SETUP, 14, CAM_CMD_ANIM_SETUP, 15, CAM_CMD_ANIM_SETUP, 16,
+    CAM_CMD_ANIM_SETUP, 31, CAM_CMD_ANIM_SETUP, 32, CAM_CMD_ANIM_SETUP, 33,
+    CAM_CMD_ANIM_SETUP_BY_BATTER_HAND, 51, 52,
+    CAM_CMD_SET_TARGET, CAM_TARGET_PITCHER,
+    CAM_CMD_SET_TARGET_DEFAULT_BONE, 0,
+    CAM_CMD_SET_RANDOM_MOTION, CAM_MOTIONS_STAR_CHANCE_PLAY_OVER, 3,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 120,
+    CAM_CMD_CROSSFADE, 15,
+    CAM_CMD_WAIT, 1,
+    CAM_CMD_SET_TARGET, CAM_TARGET_NONE,
+    CAM_CMD_SET_MOTION_BY_BATTER_HAND, 314, 313,
+    CAM_CMD_WAIT_ANIM_END, 0,
+    CAM_CMD_ANIM_SETUP, 0,
+    CAM_CMD_WAIT_SCRIPT_FRAME, 250,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_20DE8[] = {
-    1, 7, 0, 2,
+s32 camScene_starChanceSetup1[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_SET_MOTION_LOOP, 0,
+    CAM_CMD_END,
 };
-s32 lbl_3_data_20DF8[] = {
-    1, 65, 97, 97, 2,
+s32 camScene_unusedSplit[] = {
+    CAM_CMD_BEGIN,
+    CAM_CMD_START_SPLIT_SCREEN, CAM_SCENE_SPLIT_LEFT_HANDED_A, CAM_SCENE_SPLIT_LEFT_HANDED_A,
+    CAM_CMD_END,
 };
-s32 *lbl_3_data_20E0C[] = {
-    lbl_3_data_1C0B0, lbl_3_data_1C0FC, lbl_3_data_1C130, lbl_3_data_1C160,
-    lbl_3_data_1C188, lbl_3_data_1C204, lbl_3_data_1C250, lbl_3_data_1C27C,
-    lbl_3_data_1C2A8, lbl_3_data_1C314, lbl_3_data_1C380, lbl_3_data_1C3EC,
-    lbl_3_data_1C448, lbl_3_data_1C4B4, lbl_3_data_1C520, lbl_3_data_1C57C,
-    lbl_3_data_1C5A4, lbl_3_data_1C5CC, lbl_3_data_1C5F4, lbl_3_data_1C61C,
-    lbl_3_data_1C644, lbl_3_data_1C66C, lbl_3_data_1C694, lbl_3_data_1C700,
-    lbl_3_data_1C76C, lbl_3_data_1C7D8, lbl_3_data_1C844, lbl_3_data_1C8B0,
-    lbl_3_data_1C91C, lbl_3_data_1C988, lbl_3_data_1CA08, lbl_3_data_1CA88,
-    lbl_3_data_1CB08, lbl_3_data_1CB88, lbl_3_data_1CC08, lbl_3_data_1CC88,
-    lbl_3_data_1CF70, lbl_3_data_1CFDC, lbl_3_data_1D048, lbl_3_data_1D0B4,
-    lbl_3_data_1D110, lbl_3_data_1D17C, lbl_3_data_1D1E8, lbl_3_data_1D254,
-    lbl_3_data_1D27C, lbl_3_data_1D2A4, lbl_3_data_1D2CC, lbl_3_data_1D2F4,
-    lbl_3_data_1D31C, lbl_3_data_1D344, lbl_3_data_1D3D0, lbl_3_data_1D42C,
-    lbl_3_data_1D488, lbl_3_data_1D4E4, lbl_3_data_1D540, lbl_3_data_1D59C,
-    lbl_3_data_1D5F8, lbl_3_data_1CD08, lbl_3_data_1CD64, lbl_3_data_1CDD0,
-    lbl_3_data_1CE3C, lbl_3_data_1CE98, lbl_3_data_1CF04, lbl_3_data_1DB18,
-    lbl_3_data_1DBB8, lbl_3_data_1DC60, lbl_3_data_1DD58, lbl_3_data_1DE8C,
-    lbl_3_data_1E008, lbl_3_data_1E028, lbl_3_data_1E100, lbl_3_data_1E1BC,
-    lbl_3_data_1E2C0, lbl_3_data_1E3A8, lbl_3_data_1E3C0, lbl_3_data_1E3E4,
-    lbl_3_data_1F3B8, lbl_3_data_1F460, lbl_3_data_1F468, lbl_3_data_1F470,
-    lbl_3_data_1F514, lbl_3_data_1F51C, lbl_3_data_1F524, lbl_3_data_1F5C0,
-    lbl_3_data_1F65C, lbl_3_data_1F6F8, lbl_3_data_1F7B4, lbl_3_data_1F8A0,
-    lbl_3_data_1F98C, lbl_3_data_1FB54, lbl_3_data_1FC80, lbl_3_data_1FDB0,
-    lbl_3_data_1FEF4, lbl_3_data_20038, lbl_3_data_20174, lbl_3_data_202E8,
-    lbl_3_data_20438, lbl_3_data_205B4, lbl_3_data_205F8, lbl_3_data_2063C,
-    lbl_3_data_20680, lbl_3_data_206C4, lbl_3_data_208E4, lbl_3_data_20B6C,
-    lbl_3_data_20BDC, lbl_3_data_20C60, lbl_3_data_20CE4, lbl_3_data_20DE8,
-    lbl_3_data_20DF8, lbl_3_data_1C0A8,
+s32 *camSceneScripts[] = {
+    camScene_unused0, camScene_unused1, camScene_unused2, camScene_unused3,
+    camScene_unused4, camScene_unused5, camScene_unused6, camScene_unused7,
+    camScene_gameStartMarioStadium, camScene_gameStartBowsersCastle, camScene_gameStartWarioPalace, camScene_gameStartYoshiPark,
+    camScene_gameStartPeachGarden, camScene_gameStartDKJungle, camScene_gameStartToyField, camScene_inningChangeMarioStadium,
+    camScene_inningChangeBowsersCastle, camScene_inningChangeWarioPalace, camScene_inningChangeYoshiPark, camScene_inningChangePeachGarden,
+    camScene_inningChangeDKJungle, camScene_inningChangeToyField, camScene_gameEndMarioStadium, camScene_gameEndBowsersCastle,
+    camScene_gameEndWarioPalace, camScene_gameEndYoshiPark, camScene_gameEndPeachGarden, camScene_gameEndDKJungle,
+    camScene_gameEndToyField, camScene_pauseMarioStadium, camScene_pauseBowsersCastle, camScene_pauseWarioPalace,
+    camScene_pauseYoshiPark, camScene_pausePeachGarden, camScene_pauseDKJungle, camScene_pauseToyField,
+    camScene_minigameStartBobombDerby, camScene_minigameStartStarDash, camScene_minigameStartChainChompSprint, camScene_minigameStartPiranhaPanic,
+    camScene_minigameStartWallBall, camScene_minigameStartBarrelBatter, camScene_minigameStartToyField, camScene_minigameInningChangeBobombDerby,
+    camScene_minigameInningChangeStarDash, camScene_minigameInningChangeChainChompSprint, camScene_minigameInningChangePiranhaPanic, camScene_minigameInningChangeWallBall,
+    camScene_minigameInningChangeBarrelBatter, camScene_minigameInningChangeToyField, camScene_minigameEndBobombDerby, camScene_minigameEndStarDash,
+    camScene_minigameEndChainChompSprint, camScene_minigameEndPiranhaPanic, camScene_minigameEndWallBall, camScene_minigameEndBarrelBatter,
+    camScene_minigameEndToyField, camScene_challengeStartMarioStadium, camScene_challengeStartBowsersCastle, camScene_challengeStartWarioPalace,
+    camScene_challengeStartYoshiPark, camScene_challengeStartPeachGarden, camScene_challengeStartDKJungle, camScene_replayHomeRun1,
+    camScene_replayHomeRun2, camScene_replayHomeRun3, camScene_replayRbiHit1, camScene_replayRbiHit2,
+    camScene_replayRbiHitFromThird, camScene_replaySacFly, camScene_replayStrikeout1, camScene_replayStrikeout2,
+    camScene_replayBigCatch, camScene_unused73, camScene_replayBigCatchBodyCheck, camScene_replayForceOut,
+    camScene_homeRunTrot, camScene_unused77, camScene_unused78, camScene_homeRunCelebration,
+    camScene_unused80, camScene_unused81, camScene_singleCelebration, camScene_doubleCelebration,
+    camScene_tripleCelebration, camScene_starChanceSecond, camScene_starChanceThird, camScene_starChanceSecondThird,
+    camScene_starChanceBasesLoaded, camScene_starChanceMatchup, camScene_starChanceFinalTwoOuts, camScene_starChanceSecondCloseUp,
+    camScene_starChanceThirdCloseUp, camScene_starChanceSecondThirdCloseUp, camScene_starChanceBasesLoadedCloseUp, camScene_unused95,
+    camScene_starChanceMatchupSplit, camScene_splitLeftHandedA, camScene_splitLeftHandedB, camScene_splitRightHandedB,
+    camScene_splitRightHandedA, camScene_championshipWalkOff, camScene_championship, camScene_toyFieldTurnEnd,
+    camScene_gameResults, camScene_soloMinigameResults, camScene_starChancePlayOver, camScene_starChanceSetup1,
+    camScene_unusedSplit, camScene_unused109,
 };
-s32 lbl_3_data_20FC4[] = {
+s32 camTrackKeySizes[] = {
     52, 56, 48,
 };
-s32 lbl_3_data_20FD0[] = {
+s32 camTrackKeyVecCounts[] = {
     7, 7, 6,
 };
 u32 cameraDataFileDescriptor[] = {
     ASSET_DATA_CAMERA_DATA_SETS,
 };
-VecXYZ lbl_3_data_20FEC = {0.0f, 1.0f, 0.0f};
-VecXYZ lbl_3_data_20FF8 = {0.0f, 0.0f, 1.0f};
-VecXYZ lbl_3_data_21004 = {0.0f, 0.0f, -1.0f};
-extern s32 lbl_3_data_37AC[];
-extern s32 lbl_3_data_3888[];
-extern s32 lbl_3_data_3964[];
-extern s32 lbl_3_data_3A40[];
+VecXYZ camAxisY = {0.0f, 1.0f, 0.0f};
+VecXYZ camAxisZ = {0.0f, 0.0f, 1.0f};
+VecXYZ camAxisNegZ = {0.0f, 0.0f, -1.0f};
+extern s32 homeRunCameraMotionIDs[];
+extern s32 singleCameraMotionIDs[];
+extern s32 doubleCameraMotionIDs[];
+extern s32 tripleCameraMotionIDs[];
 extern s32 lbl_3_data_3B1C[];
-extern s32 lbl_3_data_3B34[];
-// Default camera attachment part per character. Bowser uses 78 and Petey uses 52. The rest use 9.
-extern s32 lbl_3_data_3B4C[NUM_CHOOSABLE_CHARACTERS];
+extern s32 championshipCameraMotionIDs[];
+// Model part the camera looks at, per character.
+extern s32 cameraTargetBodyParts[NUM_CHOOSABLE_CHARACTERS];
 
-void fn_3_21C90(void);
-void fn_3_21DE4(void);
-void fn_3_21C7C(int, int);
-void assignFielderRosterSlotsSkippingCaptain(void);
-void animSetup_applyFielderEntry(int);
-void animSetup_applyEntry(int, int);
-BOOL fn_3_2273C(int);
-BOOL fn_3_2281C(int);
-void fn_3_BA150(void);
+void cutscene_crossfadeTask(void);
+void cutscene_holdPictureTask(void);
+BOOL isCaptainFielderAnimFinished(int);
+BOOL isActorAnimFinished(int);
 extern void** getAnimObjectActor(void*);
 static s16 lbl_3_bss_B67C[14];
 static s16 camDebugPointCount;
 static s16 pad_05_0000B678_bss;
-void screenParticles_startFromScript(void);
-void fn_3_7BC0C(void);
-void fn_3_7BBF8(void);
-void setScissorMode(int);
-void fn_80011358(int, int);
-void fn_8001CA40(int);
+void attachPropToBone36(int, int);
+void setLightsForStadium(int);
 extern u8 LoadModel(void*);
-
-
-typedef struct CamGlobal {
-    u8 hdr[0x120];
-    CamScript scripts[2];
-} CamGlobal;
-
-#define CAMG ((CamGlobal*)&g_Camera)
-#define SPL(i) (&CAMG->scripts[i].spline)
 
 #define CAM_POINT_CAPACITY 1000
 // Value of an unused overlay point (x, y and z).
 #define CAM_POINT_UNUSED (-1000.0f)
 
-#define CTX (unkStructPtr._0000)
-#define CAMF(type, off) (*(type*)((u8*)g_pCamera + (off)))
-#define CAMSCRIPT(i) ((*(CamGlobal**)&g_pCamera)->scripts[i])
-#define CAMSCRIPT_G(i) (*(CamScript*)((u8*)&g_Camera + 0x120 + (i) * 0x9BC))
-#define CAM_LABEL(i) (lbl_3_data_20E0C[i])
-#define CAM_SCRIPT_TABLE(i) (lbl_3_data_1D980[i])
+#define CTX (g_CamScriptContext.script)
 
-#define CAM_FILTER_V_BODY(vp) \
-    if (CTX->_09B4 != 0) { \
+#define CAM_PI 3.1415927f
+#define CAM_HALF_PI 1.5707964f
+#define CAM_BALL_FOV 0.87266463f // 50 degrees
+#define CAM_TIME_FRAME 0x10000   // one frame of CamScript.motionTime
+
+#define CAM_FILTER_LOOK_AT(target) \
+    if (CTX->filterInd != 0) { \
         Vec _out; \
-        Vec _po; \
-        Vec _cur; \
-        Vec _pi; \
-        Vec _dead; \
-        memcpy(&_dead, (vp), sizeof(Vec)); \
-        _po.x = CTX->_00D0.x; \
-        _po.y = CTX->_00D0.y; \
-        _po.z = CTX->_00D0.z; \
-        memcpy(&_cur, (vp), sizeof(Vec)); \
-        _pi.x = CTX->_00C4.x; \
-        _pi.y = CTX->_00C4.y; \
-        _pi.z = CTX->_00C4.z; \
-        _out = camFilterStep(_po, _cur, _pi, 0.01f, CTX->_010C, CTX->_0110, CTX->_0114); \
-        CTX->_00C4.x = (vp)->x; \
-        CTX->_00C4.y = (vp)->y; \
-        CTX->_00C4.z = (vp)->z; \
-        CTX->_00D0.x = _out.x; \
-        CTX->_00D0.y = _out.y; \
-        CTX->_00D0.z = _out.z; \
-        (vp)->x = _out.x; \
-        (vp)->y = _out.y; \
-        (vp)->z = _out.z; \
+        Vec _prevOut; \
+        Vec _in; \
+        Vec _prevIn; \
+        Vec _unused; \
+        memcpy(&_unused, (target), sizeof(Vec)); \
+        _prevOut.x = CTX->aimFilterPrevOut.x; \
+        _prevOut.y = CTX->aimFilterPrevOut.y; \
+        _prevOut.z = CTX->aimFilterPrevOut.z; \
+        memcpy(&_in, (target), sizeof(Vec)); \
+        _prevIn.x = CTX->aimFilterPrevIn.x; \
+        _prevIn.y = CTX->aimFilterPrevIn.y; \
+        _prevIn.z = CTX->aimFilterPrevIn.z; \
+        _out = camFilterStep(_prevOut, _in, _prevIn, 0.01f, CTX->aimSpringStiffness, CTX->aimSpringDamping, CTX->aimSpringLength); \
+        CTX->aimFilterPrevIn.x = (target)->x; \
+        CTX->aimFilterPrevIn.y = (target)->y; \
+        CTX->aimFilterPrevIn.z = (target)->z; \
+        CTX->aimFilterPrevOut.x = _out.x; \
+        CTX->aimFilterPrevOut.y = _out.y; \
+        CTX->aimFilterPrevOut.z = _out.z; \
+        (target)->x = _out.x; \
+        (target)->y = _out.y; \
+        (target)->z = _out.z; \
     }
 
 #define CAM_INIT_POS_FILTER() \
-    CTX->_00AC.x = g_pCamera->_2840.x; \
-    CTX->_00AC.y = g_pCamera->_2840.y; \
-    CTX->_00AC.z = g_pCamera->_2840.z; \
-    CTX->_00B8.x = 0.00001f + g_pCamera->_2840.x; \
-    CTX->_00B8.y = 0.00001f + g_pCamera->_2840.y; \
-    CTX->_00B8.z = 0.00001f + g_pCamera->_2840.z
-
-#define CAM_INIT_V_FILTER() \
-    CTX->_00C4.x = 0.00001f + g_pCamera->_284C.x; \
-    CTX->_00C4.y = 0.00001f + g_pCamera->_284C.y; \
-    CTX->_00C4.z = 0.00001f + g_pCamera->_284C.z; \
-    CTX->_00D0.x = 0.00002f + g_pCamera->_284C.x; \
-    CTX->_00D0.y = 0.00002f + g_pCamera->_284C.y; \
-    CTX->_00D0.z = 0.00002f + g_pCamera->_284C.z
-
-#define CAM_INIT_ANGLE_FILTER(yaw, pitch) \
-    CTX->_00C4.x = yaw; \
-    CTX->_00C4.y = pitch; \
-    CTX->_00C4.z = 0.0f; \
-    CTX->_00D0.x = 0.00001f + yaw; \
-    CTX->_00D0.y = 0.00001f + pitch; \
-    CTX->_00D0.z = 0.0f
-
-#define CAM_COPY_POS() \
-    g_pCamera->_2840.x = g_pCamera->_2858.x; \
-    g_pCamera->_2840.y = g_pCamera->_2858.y; \
-    g_pCamera->_2840.z = g_pCamera->_2858.z; \
-    if (g_pCamera->_2840.y < 0.1f) { \
-        g_pCamera->_2840.y = 0.1f; \
-    }
-
-#define CAM_SET_VIEW_V() \
-    g_pCamera->_284C.x = v.x; \
-    g_pCamera->_284C.y = v.y; \
-    g_pCamera->_284C.z = v.z
-
-#define CAM_CLAMP_LOOKAT_Y() \
-    if (g_pCamera->_284C.y < 0.1f) { \
-        g_pCamera->_284C.y = 0.1f; \
-    }
-
-#define CAM_ROTATE_AROUND(px, py, pz, ang) \
-    PSMTXRotRad(rot, 'Y', ang); \
-    memcpy(&tmp, &g_pCamera->_2840, sizeof(VecXYZ)); \
-    tmp.x = g_pCamera->_2840.x - (px); \
-    tmp.y = g_pCamera->_2840.y - (py); \
-    tmp.z = g_pCamera->_2840.z - (pz); \
-    PSMTXMultVec(rot, (Vec*)&tmp, (Vec*)&tmp); \
-    tmp.x = tmp.x + (px); \
-    tmp.y = tmp.y + (py); \
-    tmp.z = tmp.z + (pz); \
-    memcpy(&g_pCamera->_2840, &tmp, sizeof(VecXYZ))
-
+    CTX->eyeFilterPrevIn.x = g_pCamera->eye.x; \
+    CTX->eyeFilterPrevIn.y = g_pCamera->eye.y; \
+    CTX->eyeFilterPrevIn.z = g_pCamera->eye.z; \
+    CTX->eyeFilterPrevOut.x = 0.00001f + g_pCamera->eye.x; \
+    CTX->eyeFilterPrevOut.y = 0.00001f + g_pCamera->eye.y; \
+    CTX->eyeFilterPrevOut.z = 0.00001f + g_pCamera->eye.z
 
 // Component c of the sample at t in segment i, times 6 (uniform cubic B-spline).
 #define CAM_BSPLINE(c) \
-    ((-1.0f * t3 + 3.0f * t2 - 3.0f * t + 1.0f) * sp->pts[i].v[c] + \
-     (3.0f * t3 - 6.0f * t2 + 4.0f) * sp->pts[i + 1].v[c] + \
-     (-3.0f * t3 + 3.0f * t2 + 3.0f * t + 1.0f) * sp->pts[i + 2].v[c] + t3 * sp->pts[i + 3].v[c])
+    ((-1.0f * t3 + 3.0f * t2 - 3.0f * t + 1.0f) * spline->pts[i].v[c] + \
+     (3.0f * t3 - 6.0f * t2 + 4.0f) * spline->pts[i + 1].v[c] + \
+     (-3.0f * t3 + 3.0f * t2 + 3.0f * t + 1.0f) * spline->pts[i + 2].v[c] + t3 * spline->pts[i + 3].v[c])
 
 // The same, times 2, on a Catmull-Rom spline.
 #define CAM_CATMULL_ROM(c) \
-    ((-1.0f * t3 + 2.0f * t2 - t) * sp->pts[i].v[c] + \
-     (3.0f * t3 - 5.0f * t2 + 2.0f) * sp->pts[i + 1].v[c] + \
-     (-3.0f * t3 + 4.0f * t2 + t) * sp->pts[i + 2].v[c] + (t3 - t2) * sp->pts[i + 3].v[c])
+    ((-1.0f * t3 + 2.0f * t2 - t) * spline->pts[i].v[c] + \
+     (3.0f * t3 - 5.0f * t2 + 2.0f) * spline->pts[i + 1].v[c] + \
+     (-3.0f * t3 + 4.0f * t2 + t) * spline->pts[i + 2].v[c] + (t3 - t2) * spline->pts[i + 3].v[c])
 
-#define CAM_EVAL_VIEW_BODY(script, time, a, b, outp) \
+#define CAM_EVAL_VIEW_BODY(script, time, trackIdx, depth, outp) \
         memset(&ev, 0, sizeof(ev)); \
         ev.m[3][3] = 1.0f; \
         ev.m[2][2] = 1.0f; \
         ev.m[1][1] = 1.0f; \
         ev.m[0][0] = 1.0f; \
         ev._40 = 1.0f; \
-        fn_3_104B3C((script), (time), (a), (b), &ev); \
-        memcpy(&(outp)->pos, &ev._58, sizeof(VecXYZ)); \
-        memcpy(&(outp)->tgt, &ev._64, sizeof(VecXYZ)); \
-        memcpy(&(outp)->up, &ev._70, sizeof(VecXYZ)); \
-        (outp)->fov = ev._4C; \
-        PSMTX44MultVec(ev.m, (Vec*)&lbl_3_data_20FEC, (Vec*)&(outp)->axes[0]); \
+        camMotion_evalTrack((script), (time), (trackIdx), (depth), &ev); \
+        memcpy(&(outp)->pos, &ev.eye, sizeof(VecXYZ)); \
+        memcpy(&(outp)->tgt, &ev.target, sizeof(VecXYZ)); \
+        memcpy(&(outp)->scale, &ev.scale, sizeof(VecXYZ)); \
+        (outp)->fov = ev.fov; \
+        PSMTX44MultVec(ev.m, (Vec*)&camAxisY, (Vec*)&(outp)->axes[0]); \
         PSVECNormalize((Vec*)&(outp)->axes[0], (Vec*)&(outp)->axes[0]); \
         basisY = (outp)->axes[1]; \
-        PSMTX44MultVec(ev.m, (Vec*)&lbl_3_data_20FF8, (Vec*)&basisY); \
+        PSMTX44MultVec(ev.m, (Vec*)&camAxisZ, (Vec*)&basisY); \
         PSVECNormalize((Vec*)&basisY, (Vec*)&basisY); \
         basisZ = (outp)->axes[2]; \
-        PSMTX44MultVec(ev.m, (Vec*)&lbl_3_data_21004, (Vec*)&basisZ); \
+        PSMTX44MultVec(ev.m, (Vec*)&camAxisNegZ, (Vec*)&basisZ); \
         PSVECNormalize((Vec*)&basisZ, (Vec*)&basisZ); \
-        (outp)->_4C = ev._7C; \
-        (outp)->_50 = ev._80; \
-        (outp)->_54 = ev._84
+        (outp)->yaw = ev.yaw; \
+        (outp)->pitch = ev.pitch; \
+        (outp)->type = ev.type
 
-static inline void camEvalView(u8* script, u32 time, s16 a, u8 b, CamView* out) {
+static inline void camEvalView(u8* script, u32 time, s16 trackIdx, u8 depth, CamView* out) {
     CamEval ev;
     VecXYZ basisY;
     VecXYZ basisZ;
-    CAM_EVAL_VIEW_BODY(script, time, a, b, out);
+    CAM_EVAL_VIEW_BODY(script, time, trackIdx, depth, out);
 }
 
 static inline void camSetView(void) {
     CamView view;
-    u32 time = CTX->_0118;
-    u8* script = CTX->_0990;
+    u32 time = CTX->motionTime;
+    u8* script = CTX->motion;
     camEvalView(script, time, 0, 0, &view);
-    memcpy(&CTX->_0064, &view.pos, sizeof(VecXYZ));
-    CTX->_00A0 = view.fov;
-    CTX->_00A4 = view._4C;
-    CTX->_00A8 = view._50;
-    CTX->_09A7 = view._54;
-    memcpy(&CTX->_0088, &view.tgt, sizeof(VecXYZ));
-    g_pCamera->_2858.x = view.pos.x;
-    g_pCamera->_2858.y = view.pos.y;
-    g_pCamera->_2858.z = view.pos.z;
-    g_pCamera->_2870 = view._4C;
-    g_pCamera->_2874 = view._50;
-    g_pCamera->_289C = normalizeAngleToRange(radianAngleReduction(g_pCamera->_2870));
-    g_pCamera->_289C = normalizeAngleToRange(radianAngleReduction(g_pCamera->_2870));
-    g_pCamera->_2878 = 1.0f;
+    memcpy(&CTX->motionEye, &view.pos, sizeof(VecXYZ));
+    CTX->fov = view.fov;
+    CTX->motionYaw = view.yaw;
+    CTX->motionPitch = view.pitch;
+    CTX->motionTrackType = view.type;
+    memcpy(&CTX->motionTarget, &view.tgt, sizeof(VecXYZ));
+    g_pCamera->viewEye.x = view.pos.x;
+    g_pCamera->viewEye.y = view.pos.y;
+    g_pCamera->viewEye.z = view.pos.z;
+    g_pCamera->viewYawRad = view.yaw;
+    g_pCamera->viewPitchRad = view.pitch;
+    g_pCamera->viewYaw = normalizeAngleToRange(radianAngleReduction(g_pCamera->viewYawRad));
+    g_pCamera->viewYaw = normalizeAngleToRange(radianAngleReduction(g_pCamera->viewYawRad));
+    g_pCamera->zoom = 1.0f;
 }
 
-#define CAM_SCRIPT_START() \
+#define CAM_LOAD_MOTION() \
     do { \
-        CTX->_0120 = camCountTableEntries(CAMF(u32*, 0x1B4)); \
-        memcpy(CTX->_0990, camScript_getTableEntry(CAMF(u32*, 0x1B4), CTX->_0940), 0x8000); \
-        camScriptResetState(); \
-        camScriptRelocate(CTX->_0990); \
+        CTX->numMotions = camMotionTable_count(g_pCamera->scripts[0].motionTable); \
+        memcpy(CTX->motion, camMotionTable_getEntry(g_pCamera->scripts[0].motionTable, CTX->motionId), 0x8000); \
+        camScript_resetMotion(); \
+        camMotion_relocate(CTX->motion); \
         camSetView(); \
     } while (0)
 
 // .text:0x00106E50 size:0x60
-BOOL loadSomeDataFile(void) {
-    if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-        *(void**)((u8*)&g_Camera + 0x1B4) = ARAMTransfer(cameraDataFileDescriptor, 0, 0, 0);
+BOOL camScript_loadMotionFile(void) {
+    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        g_Camera.scripts[0].motionTable = ARAMTransfer(cameraDataFileDescriptor, 0, 0, 0);
         return TRUE;
     }
     return FALSE;
 }
 
 // .text:0x00106DFC size:0x54
-void someAllocFunction(void) {
-    CAMSCRIPT_G(0)._0990 = _OSAllocFromHeap(4, 0x8000);
-    CAMSCRIPT_G(1)._0990 = _OSAllocFromHeap(4, 0x8000);
+void camScript_allocMotionBuffers(void) {
+    g_Camera.scripts[0].motion = _OSAllocFromHeap(4, 0x8000);
+    g_Camera.scripts[1].motion = _OSAllocFromHeap(4, 0x8000);
 }
 
 // .text:0x00106BA0 size:0x25C mapped:0x80745C34
 void camScript_initScripts(void) {
     int i;
     for (i = 0; i < 2; i++) {
-        CAMG->scripts[i]._0124 = 1;
-        CAMG->scripts[i]._0118 = 0;
-        CAMG->scripts[i]._011C = 0;
-        CAMG->scripts[i]._0946 = 14;
-        CAMG->scripts[i]._09AE = 0;
-        CAMG->scripts[i]._09B1 = 0;
-        CAMG->scripts[i]._09AF = 0;
-        CAMG->scripts[i]._09B0 = 0;
-        CAMG->scripts[i]._092C = 0;
-        CAMG->scripts[i]._0928 = 0;
-        CAMG->scripts[i]._09B2 = 0;
-        CAMG->scripts[i]._09B4 = 0;
-        CAMG->scripts[i]._09B3 = 0;
-        CAMG->scripts[i]._09B5 = 0;
-        CAMG->scripts[i]._09B6 = 0;
-        CAMG->scripts[i]._09B7 = 0;
-        CAMG->scripts[i]._00D0.x = 0.0f;
-        CAMG->scripts[i]._00D0.y = 0.0f;
-        CAMG->scripts[i]._00D0.z = 0.0f;
-        CAMG->scripts[i]._00C4.x = 0.0f;
-        CAMG->scripts[i]._00C4.y = 0.0f;
-        CAMG->scripts[i]._00C4.z = 1.0f;
-        CAMG->scripts[i]._00DC.x = 1.0f;
-        CAMG->scripts[i]._00DC.y = 1.0f;
-        CAMG->scripts[i]._00DC.z = 1.0f;
-        CAMG->scripts[i]._0100 = 7.0f;
-        CAMG->scripts[i]._0104 = 2.0f;
-        CAMG->scripts[i]._0108 = 0.001f;
-        CAMG->scripts[i]._010C = 1.0f;
-        CAMG->scripts[i]._0110 = 2.0f;
-        CAMG->scripts[i]._0114 = 0.001f;
-        CAMG->scripts[i]._094A = 0;
-        memset(CAMG->scripts[i]._0128, 0, sizeof(CAMG->scripts[i]._0128));
-        memcpy(&CAMG->scripts[i]._00B8, &g_pCamera->_284C, sizeof(VecXYZ));
+        g_Camera.scripts[i].numSplineKeys = 1;
+        g_Camera.scripts[i].motionTime = 0;
+        g_Camera.scripts[i].motionLength = 0;
+        g_Camera.scripts[i].targetId = CAM_TARGET_NONE;
+        g_Camera.scripts[i].runningInd = 0;
+        g_Camera.scripts[i].motionLoopInd = 0;
+        g_Camera.scripts[i]._09AF = 0;
+        g_Camera.scripts[i]._09B0 = 0;
+        g_Camera.scripts[i].sceneId = 0;
+        g_Camera.scripts[i]._0928 = 0;
+        g_Camera.scripts[i]._09B2 = 0;
+        g_Camera.scripts[i].filterInd = 0;
+        g_Camera.scripts[i]._09B3 = 0;
+        g_Camera.scripts[i].followTargetInd = 0;
+        g_Camera.scripts[i]._09B6 = 0;
+        g_Camera.scripts[i].trackBoneInd = 0;
+        g_Camera.scripts[i].aimFilterPrevOut.x = 0.0f;
+        g_Camera.scripts[i].aimFilterPrevOut.y = 0.0f;
+        g_Camera.scripts[i].aimFilterPrevOut.z = 0.0f;
+        g_Camera.scripts[i].aimFilterPrevIn.x = 0.0f;
+        g_Camera.scripts[i].aimFilterPrevIn.y = 0.0f;
+        g_Camera.scripts[i].aimFilterPrevIn.z = 1.0f;
+        g_Camera.scripts[i].lastTargetPos.x = 1.0f;
+        g_Camera.scripts[i].lastTargetPos.y = 1.0f;
+        g_Camera.scripts[i].lastTargetPos.z = 1.0f;
+        g_Camera.scripts[i].eyeSpringStiffness = 7.0f;
+        g_Camera.scripts[i].eyeSpringDamping = 2.0f;
+        g_Camera.scripts[i].eyeSpringLength = 0.001f;
+        g_Camera.scripts[i].aimSpringStiffness = 1.0f;
+        g_Camera.scripts[i].aimSpringDamping = 2.0f;
+        g_Camera.scripts[i].aimSpringLength = 0.001f;
+        g_Camera.scripts[i]._094A = 0;
+        memset(g_Camera.scripts[i].splineSegmentSteps, 0, sizeof(g_Camera.scripts[i].splineSegmentSteps));
+        memcpy(&g_Camera.scripts[i].eyeFilterPrevOut, &g_pCamera->target, sizeof(VecXYZ));
     }
-    g_pCamera->_28A9 = 0;
+    g_pCamera->splitScreenStarted = 0;
     camSpline_resetBoth();
 }
 
 // .text:0x001069C0 size:0x1E0 mapped:0x80745A54
-void camScriptResetState(void) {
+void camScript_resetMotion(void) {
     s32 i;
-    CTX->_0124 = 1;
-    CTX->_0118 = 0;
-    CTX->_011C = 0;
+    CTX->numSplineKeys = 1;
+    CTX->motionTime = 0;
+    CTX->motionLength = 0;
     CTX->_0928 = 0;
     for (i = 0; i < 0x200; i++) {
-        CTX->_0128[i] = 0;
+        CTX->splineSegmentSteps[i] = 0;
     }
     camSpline_resetBoth();
 }
 
 // .text:0x001069B0 size:0x10 mapped:0x80745A44
-u8* camScript_getTableEntry(u32* table, int idx) {
+u8* camMotionTable_getEntry(u32* table, int idx) {
     return (u8*)table + table[idx];
 }
 
 // .text:0x0010698C size:0x24 mapped:0x80745A20
-int camCountTableEntries(u32* table) {
-    int n = 0;
+int camMotionTable_count(u32* table) {
+    int count = 0;
     while (*table != 0) {
         table++;
-        n++;
+        count++;
     }
-    return n;
+    return count;
 }
 
 static inline void camGetActorPosition(s32 slot, VecXYZ* pos) {
     memset(pos, 0, sizeof(VecXYZ));
-    if (getAnimRelatedCoordinates(slot, CTX->_0938, pos) == 0) {
+    if (getAnimRelatedCoordinates(slot, CTX->targetBone, pos) == 0) {
         memset(pos, 0, sizeof(VecXYZ));
         getAnimRelatedCoordinates(slot, 4, pos);
     }
@@ -1474,117 +2603,118 @@ static inline void camGetActorPosition(s32 slot, VecXYZ* pos) {
 // .text:0x00106270 size:0x71C mapped:0x80745304
 void camScript_getTargetPosition(VecXYZ* out) {
     g_Stats_s* stats = &g_Stats;
-    s16 sel = CTX->_0946;
-    VecXYZ loc;
+    s16 targetId = CTX->targetId;
+    VecXYZ bonePos;
     InMemRunnerType* runner;
 
-    if (sel < 9 && sel >= 0) {
-        memcpy(out, &g_Fielders[sel].pos, sizeof(VecXYZ));
-        if (g_Fielders[sel].rosterLocation != -1) {
-            if (ANIM_OBJ(sel) != NULL) {
-                if (stats->replayInd != 0 && stats->replayReason == 7) {
+    if (targetId < CAM_TARGET_BATTER_RUNNER && targetId >= 0) {
+        memcpy(out, &g_Fielders[targetId].pos, sizeof(VecXYZ));
+        if (g_Fielders[targetId].rosterLocation != -1) {
+            if (ANIM_OBJ(targetId) != NULL) {
+                if (stats->replayInd != 0 && stats->replayReason == REPLAY_REASON_BIG_CATCH) {
                     memset(out, 0, sizeof(VecXYZ));
-                    getAnimRelatedCoordinates(sel, 4, out);
+                    getAnimRelatedCoordinates(targetId, 4, out);
                 }
-                if (CTX->_0938 == -1) {
-                    CTX->_0938 = lbl_3_data_3B4C[g_Fielders[sel].CharID];
-                    CTX->_0950 = 0;
+                if (CTX->targetBone == -1) {
+                    CTX->targetBone = cameraTargetBodyParts[g_Fielders[targetId].CharID];
+                    CTX->boneSampleFrames = 0;
                 }
-                camGetActorPosition(sel, &loc);
-                if (CTX->_09B7 == 0) {
-                    if (CTX->_0938 != CTX->_093C || CTX->_0948 != CTX->_0946 || CTX->_0942 != CTX->_0940 ||
-                        CTX->_094E != g_Fielders[sel].CharID) {
-                        CTX->_0950 = 0;
+                camGetActorPosition(targetId, &bonePos);
+                if (CTX->trackBoneInd == 0) {
+                    if (CTX->targetBone != CTX->prevTargetBone || CTX->prevTargetId != CTX->targetId || CTX->prevMotionId != CTX->motionId ||
+                        CTX->targetCharId != g_Fielders[targetId].CharID) {
+                        CTX->boneSampleFrames = 0;
                     }
-                    if (CTX->_0950 < 1) {
-                        memcpy(&CTX->_00E8, &loc, sizeof(VecXYZ));
-                        CTX->_0950++;
+                    if (CTX->boneSampleFrames < 1) {
+                        memcpy(&CTX->heldBonePos, &bonePos, sizeof(VecXYZ));
+                        CTX->boneSampleFrames++;
                     } else {
-                        memcpy(&loc, &CTX->_00E8, sizeof(VecXYZ));
-                        if (CTX->_0950 < 3) {
-                            CTX->_0950++;
+                        memcpy(&bonePos, &CTX->heldBonePos, sizeof(VecXYZ));
+                        if (CTX->boneSampleFrames < 3) {
+                            CTX->boneSampleFrames++;
                         }
                     }
                 } else {
-                    memcpy(&CTX->_00E8, &loc, sizeof(VecXYZ));
+                    memcpy(&CTX->heldBonePos, &bonePos, sizeof(VecXYZ));
                 }
-                if (stats->replayInd != 0 && stats->replayReason == 7) {
-                    out->y = -1.0f * out->y + g_Fielders[sel].actionYOffset + lbl_3_data_1DB00[CTX->_094C].y;
-                    out->x = out->x + lbl_3_data_1DB00[CTX->_094C].x;
-                    out->z = out->z + lbl_3_data_1DB00[CTX->_094C].z;
+                if (stats->replayInd != 0 && stats->replayReason == REPLAY_REASON_BIG_CATCH) {
+                    out->y = -1.0f * out->y + g_Fielders[targetId].actionYOffset + camTargetOffsets[CTX->targetOffsetIdx].y;
+                    out->x = out->x + camTargetOffsets[CTX->targetOffsetIdx].x;
+                    out->z = out->z + camTargetOffsets[CTX->targetOffsetIdx].z;
                 } else {
-                    out->y = -1.0f * loc.y + g_Fielders[sel].actionYOffset + lbl_3_data_1DB00[CTX->_094C].y;
-                    out->x = loc.x + lbl_3_data_1DB00[CTX->_094C].x;
-                    out->z = loc.z + lbl_3_data_1DB00[CTX->_094C].z;
+                    out->y = -1.0f * bonePos.y + g_Fielders[targetId].actionYOffset + camTargetOffsets[CTX->targetOffsetIdx].y;
+                    out->x = bonePos.x + camTargetOffsets[CTX->targetOffsetIdx].x;
+                    out->z = bonePos.z + camTargetOffsets[CTX->targetOffsetIdx].z;
                 }
             }
         } else {
-            // Copies from the parameter slot itself rather than *out (original behaviour).
-            memcpy(&CTX->_00DC, &out, sizeof(VecXYZ));
+            // BUG: copies the pointer and what follows it on the stack, not *out.
+            memcpy(&CTX->lastTargetPos, &out, sizeof(VecXYZ));
         }
-        CTX->_094E = g_Fielders[sel].CharID;
-    } else if (sel < 13 && sel >= 0) {
-        runner = &g_Runners[sel - 9];
+        CTX->targetCharId = g_Fielders[targetId].CharID;
+    } else if (targetId < CAM_TARGET_BALL && targetId >= 0) {
+        runner = &g_Runners[targetId - CAM_TARGET_BATTER_RUNNER];
         memcpy(out, &runner->position, sizeof(VecXYZ));
         if (runner->rosterID != -1) {
-            if (ANIM_OBJ(sel) != NULL) {
-                if (CTX->_0938 == -1) {
-                    CTX->_0938 = lbl_3_data_3B4C[runner->charID];
-                    CTX->_0950 = 0;
+            if (ANIM_OBJ(targetId) != NULL) {
+                if (CTX->targetBone == -1) {
+                    CTX->targetBone = cameraTargetBodyParts[runner->charID];
+                    CTX->boneSampleFrames = 0;
                 }
-                camGetActorPosition(sel, &loc);
-                loc.x = loc.x - runner->position.x;
-                loc.y = loc.y - runner->position.y;
-                loc.z = loc.z - runner->position.z;
-                if (CTX->_0938 != CTX->_093C || CTX->_0948 != CTX->_0946 || CTX->_0942 != CTX->_0940 ||
-                    CTX->_094E != runner->charID) {
-                    CTX->_0950 = 0;
+                camGetActorPosition(targetId, &bonePos);
+                bonePos.x = bonePos.x - runner->position.x;
+                bonePos.y = bonePos.y - runner->position.y;
+                bonePos.z = bonePos.z - runner->position.z;
+                if (CTX->targetBone != CTX->prevTargetBone || CTX->prevTargetId != CTX->targetId || CTX->prevMotionId != CTX->motionId ||
+                    CTX->targetCharId != runner->charID) {
+                    CTX->boneSampleFrames = 0;
                 }
-                if (CTX->_0950 < 1) {
-                    memcpy(&CTX->_00E8, &loc, sizeof(VecXYZ));
-                    CTX->_0950++;
+                if (CTX->boneSampleFrames < 1) {
+                    memcpy(&CTX->heldBonePos, &bonePos, sizeof(VecXYZ));
+                    CTX->boneSampleFrames++;
                 } else {
-                    memcpy(&loc, &CTX->_00E8, sizeof(VecXYZ));
-                    if (CTX->_0950 < 3) {
-                        CTX->_0950++;
+                    memcpy(&bonePos, &CTX->heldBonePos, sizeof(VecXYZ));
+                    if (CTX->boneSampleFrames < 3) {
+                        CTX->boneSampleFrames++;
                     }
                 }
-                out->y = -1.0f * loc.y + out->y + lbl_3_data_1DB00[CTX->_094C].y;
-                out->x = out->x + loc.x + lbl_3_data_1DB00[CTX->_094C].x;
-                out->z = out->z + loc.z + lbl_3_data_1DB00[CTX->_094C].z;
+                out->y = -1.0f * bonePos.y + out->y + camTargetOffsets[CTX->targetOffsetIdx].y;
+                out->x = out->x + bonePos.x + camTargetOffsets[CTX->targetOffsetIdx].x;
+                out->z = out->z + bonePos.z + camTargetOffsets[CTX->targetOffsetIdx].z;
             }
-            CTX->_094E = runner->charID;
+            CTX->targetCharId = runner->charID;
         }
-        memcpy(&CTX->_00DC, &out, sizeof(VecXYZ));
-    } else if (sel == 13) {
+        // BUG: the same as for the fielders.
+        memcpy(&CTX->lastTargetPos, &out, sizeof(VecXYZ));
+    } else if (targetId == CAM_TARGET_BALL) {
         memcpy(out, &g_Ball, sizeof(VecXYZ));
-        memcpy(&CTX->_00DC, &g_Ball, sizeof(VecXYZ));
-    } else if (sel == 14) {
+        memcpy(&CTX->lastTargetPos, &g_Ball, sizeof(VecXYZ));
+    } else if (targetId == CAM_TARGET_NONE) {
         memcpy(out, out, sizeof(VecXYZ));
-        memcpy(&CTX->_00DC, out, sizeof(VecXYZ));
-    } else if (sel == 15) {
-        memcpy(out, &CTX->_00DC, sizeof(VecXYZ));
+        memcpy(&CTX->lastTargetPos, out, sizeof(VecXYZ));
+    } else if (targetId == CAM_TARGET_LAST_POSITION) {
+        memcpy(out, &CTX->lastTargetPos, sizeof(VecXYZ));
     }
 }
 
 // .text:0x0010617C size:0xF4 mapped:0x80745210
 BOOL camGetActorBonePosition(int idx, int bone, Vec* out) {
-    CamActor* actor = ANIM_OBJ(idx);
-    Vec tmp;
+    AnimObject* actor = ANIM_OBJ(idx);
+    Vec bonePos;
     if (actor == NULL) {
         return FALSE;
     }
-    bone = actor->_162[bone];
+    bone = actor->partBones[bone];
     if (bone == U16_MAX) {
         out->x = 0.0f;
         out->y = 0.0f;
         out->z = 0.0f;
         return FALSE;
     }
-    maybeTransformVectorByAnimationMatrix(*getAnimObjectActor(actor), bone, &tmp);
-    out->x = tmp.x;
-    out->y = tmp.y;
-    out->z = tmp.z;
+    maybeTransformVectorByAnimationMatrix(*getAnimObjectActor(actor), bone, &bonePos);
+    out->x = bonePos.x;
+    out->y = bonePos.y;
+    out->z = bonePos.z;
     out->x = out->x + actor->pos.x;
     out->y = out->y + actor->pos.y;
     out->z = out->z + actor->pos.z;
@@ -1593,43 +2723,42 @@ BOOL camGetActorBonePosition(int idx, int bone, Vec* out) {
 
 // .text:0x001060D8 size:0xA4 mapped:0x8074516C
 void camDebugPoints_clear(void) {
-    VecXYZ* pts = CTX->_0098;
+    VecXYZ* points = CTX->debugPoints;
     s32 i;
     camDebugPointCount = 0;
     for (i = 0; i < CAM_POINT_CAPACITY; i++) {
-        pts[i].x = pts[i].y = pts[i].z = CAM_POINT_UNUSED;
+        points[i].x = points[i].y = points[i].z = CAM_POINT_UNUSED;
     }
 }
 
 // .text:0x00106014 size:0xC4 mapped:0x807450A8
 void camDebugPoints_add(f32 x, f32 y, f32 z) {
-    VecXYZ* pts = CTX->_0098;
+    VecXYZ* points = CTX->debugPoints;
     if (camDebugPointCount == 0) {
-        pts[camDebugPointCount].x = x;
-        pts[camDebugPointCount].y = y;
-        pts[camDebugPointCount].z = z;
+        points[camDebugPointCount].x = x;
+        points[camDebugPointCount].y = y;
+        points[camDebugPointCount].z = z;
         camDebugPointCount++;
         return;
     }
-    if (x == pts[camDebugPointCount - 1].x) {
+    if (x == points[camDebugPointCount - 1].x) {
         return;
     }
-    if (y == pts[camDebugPointCount - 1].y) {
+    if (y == points[camDebugPointCount - 1].y) {
         return;
     }
-    if (z == pts[camDebugPointCount - 1].z) {
+    if (z == points[camDebugPointCount - 1].z) {
         return;
     }
-    pts[camDebugPointCount].x = x;
-    pts[camDebugPointCount].y = y;
-    pts[camDebugPointCount].z = z;
+    points[camDebugPointCount].x = x;
+    points[camDebugPointCount].y = y;
+    points[camDebugPointCount].z = z;
     if (camDebugPointCount >= CAM_POINT_CAPACITY) {
         return;
     }
     camDebugPointCount++;
 }
 
-#pragma dont_inline on
 // .text:0x00105E00 size:0x214 mapped:0x80744E94
 void camDebug_drawRect(s16 x, s16 y, s16 w, s16 h) {
     Mtx44 proj;
@@ -1667,41 +2796,41 @@ void camDebug_drawRect(s16 x, s16 y, s16 w, s16 h) {
     GXPosition2u16(x, bottom);
     GXColor4u8(0, 255, 0, 200);
 }
-#pragma dont_inline reset
 
 // .text:0x00105CDC size:0x124 mapped:0x80744D70
 void camDebugPoints_draw(void) {
-    VecXYZ* pts = CTX->_0098;
+    VecXYZ* points = CTX->debugPoints;
     int i;
     for (i = 0; i < CAM_POINT_CAPACITY; i++) {
-        VecXYZ* p = &pts[i];
-        if ((double)CAM_POINT_UNUSED != p->x && (double)CAM_POINT_UNUSED != p->y && (double)CAM_POINT_UNUSED != p->z) {
-            int ix = (int)p->x;
-            int iz = (int)p->z;
-            int sx = ix * 320 + 320;
-            int sz = iz * 224 + 224;
+        VecXYZ* point = &points[i];
+        if ((double)CAM_POINT_UNUSED != point->x && (double)CAM_POINT_UNUSED != point->y && (double)CAM_POINT_UNUSED != point->z) {
+            int wholeX = (int)point->x;
+            int wholeZ = (int)point->z;
+            int screenX = wholeX * 320 + 320;
+            int screenY = wholeZ * 224 + 224;
+            // No effect; breakpoint hooks.
             if (i == 0x87) {
                 i = 0x87;
             }
             if (i == 5) {
                 i = 5;
             }
-            camDebug_drawRect(sx / 50 + 150, -sz / 50 + 400, 2, 2);
+            camDebug_drawRect(screenX / 50 + 150, -screenY / 50 + 400, 2, 2);
         }
     }
 }
 
 // .text:0x00105C84 size:0x58 mapped:0x80744D18
-void camScriptRelocate(u8* hdr) {
-    CamScriptHdr* script = (CamScriptHdr*)hdr;
-    u32* offsets = (u32*)script->streams;
+void camMotion_relocate(u8* data) {
+    CamMotionHdr* motion = (CamMotionHdr*)data;
+    u32* offsets = (u32*)motion->streams;
     s16 i;
 
-    offsets[0] += (u32)script;
-    for (i = 0; i < script->numTracks; i++) {
-        offsets[i + 1] += (u32)script;
+    offsets[0] += (u32)motion;
+    for (i = 0; i < motion->numTracks; i++) {
+        offsets[i + 1] += (u32)motion;
     }
-    CTX->_011C = (u32)script->length << 16;
+    CTX->motionLength = (u32)motion->length << 16;
 }
 
 typedef struct CamTimeKey {
@@ -1716,7 +2845,7 @@ typedef struct CamTimeTable {
 } CamTimeTable;
 
 // .text:0x00105C28 size:0x5C mapped:0x80744CBC
-u32 camScript_findTimeKey(u8* script, u32 time) {
+u32 camMotion_findTimeKey(u8* script, u32 time) {
     u16 frac;
     u32 found;
     u16 frame;
@@ -1725,7 +2854,7 @@ u32 camScript_findTimeKey(u8* script, u32 time) {
     CamTimeKey* last;
     CamTimeTable* table;
 
-    table = (CamTimeTable*)((CamScriptHdr*)script)->streams[0];
+    table = (CamTimeTable*)((CamMotionHdr*)script)->streams[0];
     frame = time >> 16;
     frac = time & 0xFFFF;
     found = 0;
@@ -1746,18 +2875,18 @@ u32 camScript_findTimeKey(u8* script, u32 time) {
 }
 
 // .text:0x00105BD8 size:0x50 mapped:0x80744C6C
-void camEval_reset(CamEval* e) {
-    memset(e, 0, sizeof(CamEval));
-    e->m[3][3] = 1.0f;
-    e->m[2][2] = 1.0f;
-    e->m[1][1] = 1.0f;
-    e->m[0][0] = 1.0f;
-    e->_40 = 1.0f;
+void camEval_reset(CamEval* eval) {
+    memset(eval, 0, sizeof(CamEval));
+    eval->m[3][3] = 1.0f;
+    eval->m[2][2] = 1.0f;
+    eval->m[1][1] = 1.0f;
+    eval->m[0][0] = 1.0f;
+    eval->_40 = 1.0f;
 }
 
 // .text:0x00105ACC size:0x10C mapped:0x80744B60
 void camQuatToMtx(f32* quat, Mtx out) {
-    /* This legacy conversion writes a fourth row beyond its 3x4 scratch matrix. */
+    // BUG: writes a fourth row, past the end of m.
     f32 wx, wy, wz, xx, yy, yz, xy, xz, zz, x2, y2, z2;
     Mtx m;
 
@@ -1794,16 +2923,16 @@ void camQuatToMtx(f32* quat, Mtx out) {
 }
 
 // .text:0x00105A10 size:0xBC mapped:0x80744AA4
-void camVecLerp(Vec* out, Vec* a, Vec* b, f32 t) {
-    Quaternion vc;
-    Quaternion va;
-    Quaternion vb;
-    memcpy(&va, a, sizeof(VecXYZ));
-    memcpy(&vb, b, sizeof(VecXYZ));
-    vc.x = va.x * t + vb.x * (1.0f - t);
-    vc.y = va.y * t + vb.y * (1.0f - t);
-    vc.z = va.z * t + vb.z * (1.0f - t);
-    memcpy(out, &vc, sizeof(VecXYZ));
+void camVecLerp(Vec* out, Vec* to, Vec* from, f32 fraction) {
+    Quaternion result;
+    Quaternion toCopy;
+    Quaternion fromCopy;
+    memcpy(&toCopy, to, sizeof(VecXYZ));
+    memcpy(&fromCopy, from, sizeof(VecXYZ));
+    result.x = toCopy.x * fraction + fromCopy.x * (1.0f - fraction);
+    result.y = toCopy.y * fraction + fromCopy.y * (1.0f - fraction);
+    result.z = toCopy.z * fraction + fromCopy.z * (1.0f - fraction);
+    memcpy(out, &result, sizeof(VecXYZ));
 }
 
 typedef struct CamChannel {
@@ -1856,10 +2985,10 @@ typedef union CamEvalScratch {
 } CamEvalScratch;
 
 // .text:0x001054D0 size:0x540 mapped:0x80744564
-void fn_3_1054D0(CamScriptHdr* script, u32 time, s16 trackIdx) {
+void camSpline_addMotionKey(CamMotionHdr* script, u32 time, s16 trackIdx) {
     u16 frac = time & 0xFFFF;
     CamChannel* track = (CamChannel*)script->streams[trackIdx + 1];
-    u32 stride = lbl_3_data_20FC4[track->type];
+    u32 stride = camTrackKeySizes[track->type];
     u16 count = track->count;
     u8* keys = track->keys;
     u32 frame = time >> 16;
@@ -1867,11 +2996,11 @@ void fn_3_1054D0(CamScriptHdr* script, u32 time, s16 trackIdx) {
     u8 added = 0;
 
     if (count == 1) {
-        CTX->_0128[CTX->_0124] = key->frame;
+        CTX->splineSegmentSteps[CTX->numSplineKeys] = key->frame;
         added = 1;
     } else if (frame <= key->frame) {
         if (frame == key->frame) {
-            CTX->_0128[CTX->_0124] = key->frame;
+            CTX->splineSegmentSteps[CTX->numSplineKeys] = key->frame;
             added = 1;
         } else {
             u16 nextFrame;
@@ -1882,54 +3011,54 @@ void fn_3_1054D0(CamScriptHdr* script, u32 time, s16 trackIdx) {
                 keys += stride;
             }
             if (key->frame == frame && frac == 0) {
-                CTX->_0128[CTX->_0124] = nextFrame - key->frame;
+                CTX->splineSegmentSteps[CTX->numSplineKeys] = nextFrame - key->frame;
                 added = 1;
             }
         }
     }
     if (added) {
         switch (track->type) {
-        case 0:
-            if (CTX->_0124 == 1) {
-                memcpy(CTX->_009C[0].pos, &key->position, sizeof(Vec));
-                CTX->_009C[0].pos[1] *= -1.0;
-                CTX->_009C[0]._10 = -1.0f * key->data.transform.angles.y + 1.5707964f;
-                CTX->_009C[0]._14 = key->data.transform.angles.x - 1.5707964f;
-                CTX->_0128[0] = CTX->_0128[CTX->_0124];
+        case CAM_TRACK_OBJECT:
+            if (CTX->numSplineKeys == 1) {
+                memcpy(CTX->splineKeys[0].pos, &key->position, sizeof(Vec));
+                CTX->splineKeys[0].pos[1] *= -1.0;
+                CTX->splineKeys[0].yaw = -1.0f * key->data.transform.angles.y + CAM_HALF_PI;
+                CTX->splineKeys[0].pitch = key->data.transform.angles.x - CAM_HALF_PI;
+                CTX->splineSegmentSteps[0] = CTX->splineSegmentSteps[CTX->numSplineKeys];
             }
-            memcpy(CTX->_009C[CTX->_0124].pos, &key->position, sizeof(Vec));
-            CTX->_009C[CTX->_0124].pos[1] *= -1.0;
-            CTX->_009C[CTX->_0124]._10 = -1.0f * key->data.transform.angles.y + 1.5707964f;
-            CTX->_009C[CTX->_0124]._14 = key->data.transform.angles.x - 1.5707964f;
-            CTX->_009C[CTX->_0124].frame = frame;
+            memcpy(CTX->splineKeys[CTX->numSplineKeys].pos, &key->position, sizeof(Vec));
+            CTX->splineKeys[CTX->numSplineKeys].pos[1] *= -1.0;
+            CTX->splineKeys[CTX->numSplineKeys].yaw = -1.0f * key->data.transform.angles.y + CAM_HALF_PI;
+            CTX->splineKeys[CTX->numSplineKeys].pitch = key->data.transform.angles.x - CAM_HALF_PI;
+            CTX->splineKeys[CTX->numSplineKeys].frame = frame;
             break;
-        case 1:
-            if (CTX->_0124 == 1) {
-                memcpy(CTX->_009C[0].pos, &key->position, sizeof(Vec));
-                CTX->_009C[0].pos[1] *= -1.0;
-                CTX->_009C[0]._10 = -1.0f * key->data.transform.angles.y + 1.5707964f;
-                CTX->_009C[0]._14 = key->data.transform.angles.x - 1.5707964f;
-                CTX->_0128[0] = CTX->_0128[CTX->_0124];
+        case CAM_TRACK_CAMERA:
+            if (CTX->numSplineKeys == 1) {
+                memcpy(CTX->splineKeys[0].pos, &key->position, sizeof(Vec));
+                CTX->splineKeys[0].pos[1] *= -1.0;
+                CTX->splineKeys[0].yaw = -1.0f * key->data.transform.angles.y + CAM_HALF_PI;
+                CTX->splineKeys[0].pitch = key->data.transform.angles.x - CAM_HALF_PI;
+                CTX->splineSegmentSteps[0] = CTX->splineSegmentSteps[CTX->numSplineKeys];
             }
-            memcpy(CTX->_009C[CTX->_0124].pos, &key->position, sizeof(Vec));
-            CTX->_009C[CTX->_0124].pos[1] *= -1.0;
-            CTX->_009C[CTX->_0124]._10 = -1.0f * key->data.transform.angles.y + 1.5707964f;
-            CTX->_009C[CTX->_0124]._14 = key->data.transform.angles.x - 1.5707964f;
-            CTX->_009C[CTX->_0124].frame = frame;
+            memcpy(CTX->splineKeys[CTX->numSplineKeys].pos, &key->position, sizeof(Vec));
+            CTX->splineKeys[CTX->numSplineKeys].pos[1] *= -1.0;
+            CTX->splineKeys[CTX->numSplineKeys].yaw = -1.0f * key->data.transform.angles.y + CAM_HALF_PI;
+            CTX->splineKeys[CTX->numSplineKeys].pitch = key->data.transform.angles.x - CAM_HALF_PI;
+            CTX->splineKeys[CTX->numSplineKeys].frame = frame;
             break;
-        case 2:
-            if (CTX->_0124 == 1) {
-                memcpy(CTX->_009C[0].pos, &key->position, sizeof(Vec));
-                CTX->_009C[0].pos[1] *= -1.0;
-                CTX->_0128[0] = CTX->_0128[CTX->_0124];
+        case CAM_TRACK_AIMED_CAMERA:
+            if (CTX->numSplineKeys == 1) {
+                memcpy(CTX->splineKeys[0].pos, &key->position, sizeof(Vec));
+                CTX->splineKeys[0].pos[1] *= -1.0;
+                CTX->splineSegmentSteps[0] = CTX->splineSegmentSteps[CTX->numSplineKeys];
             }
-            memcpy(CTX->_009C[CTX->_0124].pos, &key->position, sizeof(Vec));
-            CTX->_009C[CTX->_0124].pos[1] *= -1.0;
-            CTX->_009C[CTX->_0124].frame = frame;
+            memcpy(CTX->splineKeys[CTX->numSplineKeys].pos, &key->position, sizeof(Vec));
+            CTX->splineKeys[CTX->numSplineKeys].pos[1] *= -1.0;
+            CTX->splineKeys[CTX->numSplineKeys].frame = frame;
             break;
         }
-        if (CTX->_0124 < 0x200) {
-            CTX->_0124++;
+        if (CTX->numSplineKeys < 0x200) {
+            CTX->numSplineKeys++;
         }
     }
 }
@@ -1951,17 +3080,17 @@ static inline void camChannelScale(Mtx44 scale, CamEval* view, const Vec* factor
     scale[0][0] = factors->x;
     scale[1][1] = factors->y;
     scale[2][2] = factors->z;
-    view->_70.x = factors->x;
-    view->_70.y = factors->y;
-    view->_70.z = factors->z;
+    view->scale.x = factors->x;
+    view->scale.y = factors->y;
+    view->scale.z = factors->z;
 }
 
 static inline void camChannelPose(CamEval* view, const CamTrackKey* key) {
-    view->_58.x = key->position.x;
-    view->_58.y = -1.0f * key->position.y;
-    view->_58.z = key->position.z;
-    view->_7C = -1.0f * key->data.transform.angles.y + 1.5707964f;
-    view->_80 = key->data.transform.angles.x - 1.5707964f;
+    view->eye.x = key->position.x;
+    view->eye.y = -1.0f * key->position.y;
+    view->eye.z = key->position.z;
+    view->yaw = -1.0f * key->data.transform.angles.y + CAM_HALF_PI;
+    view->pitch = key->data.transform.angles.x - CAM_HALF_PI;
 }
 
 static inline void camChannelRotation(Mtx44 rot, Mtx44 rotX, Mtx44 rotY, const Vec* angles) {
@@ -1973,40 +3102,40 @@ static inline void camChannelRotation(Mtx44 rot, Mtx44 rotX, Mtx44 rotY, const V
 }
 
 // .text:0x00104B3C size:0x990 mapped:0x80743BD0
-void fn_3_104B3C(u8* script, u32 time, s16 channel, u8 depth, CamEval* view) {
+void camMotion_evalTrack(u8* script, u32 time, s16 trackIdx, u8 depth, CamEval* view) {
     CamEvalScratch scratch;
-    Mtx44 base;
+    Mtx44 identity;
     Mtx44 trans;
     Mtx44 rot;
     Mtx44 scale;
-    Mtx44 tmp;
+    Mtx44 rollRot;
     Mtx44 rotX;
     Mtx44 rotY;
     Vec axes[3];
-    Vec pos;
+    Vec vec;
     Vec from;
     Vec to;
     Vec target;
-    CamScriptHdr* hdr = (CamScriptHdr*)script;
-    CamChannel* ch = (CamChannel*)hdr->streams[channel + 1];
-    u8* keys = ch->keys;
+    CamMotionHdr* motion = (CamMotionHdr*)script;
+    CamChannel* track = (CamChannel*)motion->streams[trackIdx + 1];
+    u8* keys = track->keys;
     CamTrackKey* key;
     CamTrackKey* next;
     u16 frame;
     u16 frac;
     s32 stride;
     u32 i;
-    f32 t;
+    f32 fraction;
     f32 angle;
 
-    if (ch->parent >= 0 && depth != 0) {
-        fn_3_104B3C(script, time, ch->parent, depth - 1, view);
+    if (track->parent >= 0 && depth != 0) {
+        camMotion_evalTrack(script, time, track->parent, depth - 1, view);
     }
     frame = time >> 16;
-    stride = lbl_3_data_20FC4[ch->type];
+    stride = camTrackKeySizes[track->type];
     frac = time;
-    key = (CamTrackKey*)(keys + (ch->count - 1) * stride);
-    if (ch->count != 1 && frame < key->frame) {
+    key = (CamTrackKey*)(keys + (track->count - 1) * stride);
+    if (track->count != 1 && frame < key->frame) {
         key = (CamTrackKey*)keys;
         next = (CamTrackKey*)(keys + stride);
         while (((u32)next->frame << 16) <= time) {
@@ -2014,28 +3143,28 @@ void fn_3_104B3C(u8* script, u32 time, s16 channel, u8 depth, CamEval* view) {
             next = (CamTrackKey*)((u8*)next + stride);
         }
         if (key->frame != frame || frac != 0) {
-            t = ((f32)(time - ((u32)key->frame << 16)) / 65536.0f) / (f32)(next->frame - key->frame);
+            fraction = ((f32)(time - ((u32)key->frame << 16)) / 65536.0f) / (f32)(next->frame - key->frame);
             i = 0;
             do {
                 camVecLerp(&scratch.interp.values[i], &((CamKeyVectors*)next)->values[i],
-                           &((CamKeyVectors*)key)->values[i], t);
+                           &((CamKeyVectors*)key)->values[i], fraction);
                 i++;
-            } while (i < lbl_3_data_20FD0[ch->type]);
+            } while (i < camTrackKeyVecCounts[track->type]);
             key = &scratch.eval.key;
         }
     }
-    PSMTX44Identity(base);
-    switch (ch->type) {
-    case 0:
-        view->_84 = 0;
+    PSMTX44Identity(identity);
+    switch (track->type) {
+    case CAM_TRACK_OBJECT:
+        view->type = CAM_TRACK_OBJECT;
         camChannelTranslation(trans, key);
         camChannelPose(view, key);
-        pos.x = -1.0f * key->data.transform.angles.y + 1.5707964f;
-        pos.y = key->data.transform.angles.x - 1.5707964f;
-        pos.z = key->data.transform.angles.z;
-        camChannelRotation(rot, rotX, rotY, &pos);
+        vec.x = -1.0f * key->data.transform.angles.y + CAM_HALF_PI;
+        vec.y = key->data.transform.angles.x - CAM_HALF_PI;
+        vec.z = key->data.transform.angles.z;
+        camChannelRotation(rot, rotX, rotY, &vec);
         camChannelScale(scale, view, &key->data.transform.scale);
-        if (ch->flags & 1) {
+        if (track->flags & 1) {
             view->_40 *= key->data.transform._28;
         } else {
             view->_40 = key->data.transform._28;
@@ -2061,42 +3190,42 @@ void fn_3_104B3C(u8* script, u32 time, s16 channel, u8 depth, CamEval* view) {
             }
         }
         break;
-    case 1:
-        view->_84 = 1;
+    case CAM_TRACK_CAMERA:
+        view->type = CAM_TRACK_CAMERA;
         camChannelTranslation(trans, key);
         camChannelPose(view, key);
-        pos.x = key->data.transform.angles.x - 1.5707964f;
-        pos.y = -1.0f * key->data.transform.angles.y + 1.5707964f;
-        pos.z = key->data.transform.angles.z;
-        camChannelRotation(rot, rotX, rotY, &pos);
+        vec.x = key->data.transform.angles.x - CAM_HALF_PI;
+        vec.y = -1.0f * key->data.transform.angles.y + CAM_HALF_PI;
+        vec.z = key->data.transform.angles.z;
+        camChannelRotation(rot, rotX, rotY, &vec);
         camChannelScale(scale, view, &key->data.transform.scale);
-        view->_4C = key->data.transform._2C;
+        view->fov = key->data.transform._2C;
         view->_50 = key->data.transform._30;
         view->_54 = key->data.transform._30;
         break;
-    case 2:
-        view->_84 = 2;
+    case CAM_TRACK_AIMED_CAMERA:
+        view->type = CAM_TRACK_AIMED_CAMERA;
         camChannelTranslation(trans, key);
-        pos.x = trans[3][0];
-        pos.y = trans[3][1];
-        pos.z = trans[3][2];
+        vec.x = trans[3][0];
+        vec.y = trans[3][1];
+        vec.z = trans[3][2];
         PSMTX44Identity(rot);
         camEval_reset(&scratch.eval.child);
-        fn_3_104B3C(script, time, ch->target, 0xFF, (CamEval*)((u8*)&scratch + CAM_EVAL_CHILD_OFFSET));
-        target.x = view->_64.x = scratch.eval.child._58.x;
-        target.y = view->_64.y = scratch.eval.child._58.y;
-        target.z = view->_64.z = scratch.eval.child._58.z;
-        if (CTX->_09B5 == 1) {
-            PSVECSubtract(&pos, &target, &pos);
+        camMotion_evalTrack(script, time, track->target, 0xFF, (CamEval*)((u8*)&scratch + CAM_EVAL_CHILD_OFFSET));
+        target.x = view->target.x = scratch.eval.child.eye.x;
+        target.y = view->target.y = scratch.eval.child.eye.y;
+        target.z = view->target.z = scratch.eval.child.eye.z;
+        if (CTX->followTargetInd == 1) {
+            PSVECSubtract(&vec, &target, &vec);
             camScript_getTargetPosition((VecXYZ*)&target);
-            PSVECAdd(&target, &pos, &pos);
-            memcpy(&view->_58, &pos, sizeof(Vec));
+            PSVECAdd(&target, &vec, &vec);
+            memcpy(&view->eye, &vec, sizeof(Vec));
         } else {
-            memcpy(&view->_58, &pos, sizeof(Vec));
+            memcpy(&view->eye, &vec, sizeof(Vec));
         }
-        PSVECSubtract((Vec*)&view->_64, (Vec*)&view->_58, &pos);
-        view->_7C = atan2(-pos.x, -pos.z);
-        view->_80 = atan2(-pos.z, -pos.y);
+        PSVECSubtract((Vec*)&view->target, (Vec*)&view->eye, &vec);
+        view->yaw = atan2(-vec.x, -vec.z);
+        view->pitch = atan2(-vec.z, -vec.y);
         axes[1].x = rot[1][0];
         axes[1].y = rot[1][1];
         axes[1].z = rot[1][2];
@@ -2112,18 +3241,18 @@ void fn_3_104B3C(u8* script, u32 time, s16 channel, u8 depth, CamEval* view) {
         rot[1][1] = axes[1].y;
         rot[1][2] = axes[1].z;
         if (rot[1][0] == 0.0f && rot[1][2] == 0.0f) {
-            pos.y = 0.0f;
-            pos.x = 0.0f;
-            pos.z = 1.0f;
+            vec.y = 0.0f;
+            vec.x = 0.0f;
+            vec.z = 1.0f;
         } else {
-            pos.z = 0.0f;
-            pos.x = 0.0f;
-            pos.y = -1.0f;
+            vec.z = 0.0f;
+            vec.x = 0.0f;
+            vec.y = -1.0f;
         }
         axes[0].x = rot[0][0];
         axes[0].y = rot[0][1];
         axes[0].z = rot[0][2];
-        PSVECCrossProduct(&axes[1], &pos, &axes[0]);
+        PSVECCrossProduct(&axes[1], &vec, &axes[0]);
         PSVECNormalize(&axes[0], &axes[0]);
         PSVECCrossProduct(&axes[0], &axes[1], &axes[2]);
         PSVECNormalize(&axes[2], &axes[2]);
@@ -2138,19 +3267,19 @@ void fn_3_104B3C(u8* script, u32 time, s16 channel, u8 depth, CamEval* view) {
         rot[2][2] = axes[2].z;
         angle = key->data.aim.roll;
         if (angle >= 0.0f) {
-            while ((f32)fabs(angle) > 3.1415927f) {
-                angle -= 6.2831855f;
+            while ((f32)fabs(angle) > CAM_PI) {
+                angle -= (2.0f * CAM_PI);
             }
         } else {
-            while ((f32)fabs(angle) > 3.1415927f) {
-                angle += 6.2831855f;
+            while ((f32)fabs(angle) > CAM_PI) {
+                angle += (2.0f * CAM_PI);
             }
         }
         PSMTX44RotRad(rotY, 'Y', -angle);
-        PSMTX44Concat(base, rotY, tmp);
-        PSMTX44Concat(rot, tmp, rot);
+        PSMTX44Concat(identity, rotY, rollRot);
+        PSMTX44Concat(rot, rollRot, rot);
         camChannelScale(scale, view, &key->data.aim.scale);
-        view->_4C = key->data.aim._24;
+        view->fov = key->data.aim._24;
         view->_50 = key->data.aim._28;
         view->_54 = key->data.aim._28;
         break;
@@ -2161,7 +3290,7 @@ void fn_3_104B3C(u8* script, u32 time, s16 channel, u8 depth, CamEval* view) {
 }
 
 // .text:0x00104B20 size:0x1C mapped:0x80743BB4
-void fn_3_104B20(Vec* out, CamView* view) {
+void camView_getNegZAxis(Vec* out, CamView* view) {
     const volatile VecXYZ* axis = &view->axes[2];
     f32 z;
     f32 y;
@@ -2176,145 +3305,145 @@ void fn_3_104B20(Vec* out, CamView* view) {
 }
 
 // .text:0x00104AD4 size:0x4C mapped:0x80743B68
-void fn_3_104AD4(Vec* out, Mtx44 m) {
-    PSMTX44MultVec(m, (Vec*)&lbl_3_data_20FEC, out);
+void camMtx_getYAxis(Vec* out, Mtx44 m) {
+    PSMTX44MultVec(m, (Vec*)&camAxisY, out);
     PSVECNormalize(out, out);
 }
 
 // .text:0x00104A88 size:0x4C mapped:0x80743B1C
-void fn_3_104A88(Vec* out, Mtx44 m) {
-    PSMTX44MultVec(m, (Vec*)&lbl_3_data_20FF8, out);
+void camMtx_getZAxis(Vec* out, Mtx44 m) {
+    PSMTX44MultVec(m, (Vec*)&camAxisZ, out);
     PSVECNormalize(out, out);
 }
 
 // .text:0x00104A3C size:0x4C mapped:0x80743AD0
-void fn_3_104A3C(Vec* out, Mtx44 m) {
-    PSMTX44MultVec(m, (Vec*)&lbl_3_data_21004, out);
+void camMtx_getNegZAxis(Vec* out, Mtx44 m) {
+    PSMTX44MultVec(m, (Vec*)&camAxisNegZ, out);
     PSVECNormalize(out, out);
 }
 
 // .text:0x001048E0 size:0x15C mapped:0x80743974
-void camEvalViewAtTime(u8* script, u32 time, s16 a, u8 b, CamView* out) {
+void camEvalViewAtTime(u8* script, u32 time, s16 trackIdx, u8 depth, CamView* out) {
     CamEval ev;
     VecXYZ basisY;
     VecXYZ basisZ;
-    CAM_EVAL_VIEW_BODY(script, time, a, b, out);
+    CAM_EVAL_VIEW_BODY(script, time, trackIdx, depth, out);
 }
 
 // .text:0x00104740 size:0x1A0 mapped:0x807437D4
-void fn_3_104740(void) {
-    CamScript* c = CTX;
-    if (c->_09A7 == 2) {
-        c->_00C4.x = 0.00001f + g_pCamera->_284C.x;
-        CTX->_00C4.y = 0.00001f + g_pCamera->_284C.y;
-        CTX->_00C4.z = 0.00001f + g_pCamera->_284C.z;
-        CTX->_00D0.x = 0.00002f + g_pCamera->_284C.x;
-        CTX->_00D0.y = 0.00002f + g_pCamera->_284C.y;
-        CTX->_00D0.z = 0.00002f + g_pCamera->_284C.z;
+void camScript_initFilters(void) {
+    CamScript* script = CTX;
+    if (script->motionTrackType == CAM_TRACK_AIMED_CAMERA) {
+        script->aimFilterPrevIn.x = 0.00001f + g_pCamera->target.x;
+        CTX->aimFilterPrevIn.y = 0.00001f + g_pCamera->target.y;
+        CTX->aimFilterPrevIn.z = 0.00001f + g_pCamera->target.z;
+        CTX->aimFilterPrevOut.x = 0.00002f + g_pCamera->target.x;
+        CTX->aimFilterPrevOut.y = 0.00002f + g_pCamera->target.y;
+        CTX->aimFilterPrevOut.z = 0.00002f + g_pCamera->target.z;
     } else {
-        c->_00C4.x = 0.00001f + g_pCamera->_2870;
-        CTX->_00C4.y = 0.00001f + g_pCamera->_2874;
-        CTX->_00C4.z = 0.0f;
-        CTX->_00D0.x = 0.00001f + g_pCamera->_2870;
-        CTX->_00D0.y = 0.00001f + g_pCamera->_2874;
-        CTX->_00D0.z = 0.0f;
+        script->aimFilterPrevIn.x = 0.00001f + g_pCamera->viewYawRad;
+        CTX->aimFilterPrevIn.y = 0.00001f + g_pCamera->viewPitchRad;
+        CTX->aimFilterPrevIn.z = 0.0f;
+        CTX->aimFilterPrevOut.x = 0.00001f + g_pCamera->viewYawRad;
+        CTX->aimFilterPrevOut.y = 0.00001f + g_pCamera->viewPitchRad;
+        CTX->aimFilterPrevOut.z = 0.0f;
     }
     CAM_INIT_POS_FILTER();
 }
 
 // .text:0x001045A8 size:0x198 mapped:0x8074363C
-void fn_3_1045A8(void) {
-    f32 sp;
-    f32 cy;
+void camera_aimFromRadianAngles(void) {
+    f32 sinPitch;
+    f32 cosYaw;
     f32 yaw;
     f32 pitch;
-    f32 reach;
-    f32 sy;
-    f32 rx;
-    f32 ry;
-    f32 rz;
-    pitch = radianAngleReduction(g_pCamera->_2874);
-    reach = 20.0f * COSF(pitch);
-    sp = SINF(pitch);
-    yaw = radianAngleReduction(g_pCamera->_2870);
-    cy = COSF(yaw);
-    sy = SINF(yaw);
-    rx = cy * reach;
-    ry = 20.0f * sp;
-    rz = sy * reach;
-    g_pCamera->_2858.x = cy * g_pCamera->_287C + g_pCamera->_2858.x;
-    g_pCamera->_2858.z = sy * g_pCamera->_287C + g_pCamera->_2858.z;
-    g_pCamera->_2858.x = sy * g_pCamera->_2880 + g_pCamera->_2858.x;
-    g_pCamera->_2858.z = g_pCamera->_2858.z - cy * g_pCamera->_2880;
-    g_pCamera->_284C.x = rx + g_pCamera->_2858.x;
-    g_pCamera->_284C.y = ry + g_pCamera->_2858.y;
-    g_pCamera->_284C.z = rz + g_pCamera->_2858.z;
-    g_pCamera->_2840.x = g_pCamera->_2858.x;
-    g_pCamera->_2840.y = g_pCamera->_2858.y;
-    g_pCamera->_2840.z = g_pCamera->_2858.z;
-    g_pCamera->_287C = 0.0f;
-    g_pCamera->_2880 = 0.0f;
+    f32 radius;
+    f32 sinYaw;
+    f32 offsetX;
+    f32 offsetY;
+    f32 offsetZ;
+    pitch = radianAngleReduction(g_pCamera->viewPitchRad);
+    radius = 20.0f * COSF(pitch);
+    sinPitch = SINF(pitch);
+    yaw = radianAngleReduction(g_pCamera->viewYawRad);
+    cosYaw = COSF(yaw);
+    sinYaw = SINF(yaw);
+    offsetX = cosYaw * radius;
+    offsetY = 20.0f * sinPitch;
+    offsetZ = sinYaw * radius;
+    g_pCamera->viewEye.x = cosYaw * g_pCamera->moveForward + g_pCamera->viewEye.x;
+    g_pCamera->viewEye.z = sinYaw * g_pCamera->moveForward + g_pCamera->viewEye.z;
+    g_pCamera->viewEye.x = sinYaw * g_pCamera->moveSideways + g_pCamera->viewEye.x;
+    g_pCamera->viewEye.z = g_pCamera->viewEye.z - cosYaw * g_pCamera->moveSideways;
+    g_pCamera->target.x = offsetX + g_pCamera->viewEye.x;
+    g_pCamera->target.y = offsetY + g_pCamera->viewEye.y;
+    g_pCamera->target.z = offsetZ + g_pCamera->viewEye.z;
+    g_pCamera->eye.x = g_pCamera->viewEye.x;
+    g_pCamera->eye.y = g_pCamera->viewEye.y;
+    g_pCamera->eye.z = g_pCamera->viewEye.z;
+    g_pCamera->moveForward = 0.0f;
+    g_pCamera->moveSideways = 0.0f;
 }
 
 // .text:0x00104338 size:0x270 mapped:0x807433CC
-void fn_3_104338(void) {
+void camScript_loadMotionView(void) {
     camSetView();
 }
 
 // .text:0x001040D8 size:0x260 mapped:0x8074316C
 void camFilterPosition(void) {
     Vec result;
-    Vec from;
-    Vec anchor;
-    Vec target;
-    Vec prev;
+    Vec prevOut;
+    Vec in;
+    Vec prevIn;
+    Vec eye;
 
-    if (CTX->_09B4 != 0) {
-        VEC_COPY(&prev, &g_pCamera->_2840);
-        VEC_COPY(&from, &CTX->_00B8);
-        VEC_COPY(&anchor, &prev);
-        VEC_COPY(&target, &CTX->_00AC);
-        result = camFilterStep(from, anchor, target, 0.01f, CTX->_0100,
-                            CTX->_0104, CTX->_0108);
-        VEC_COPY(&g_pCamera->_2840, &result);
-        VEC_COPY(&CTX->_00B8, &result);
-        VEC_COPY(&CTX->_00AC, &prev);
+    if (CTX->filterInd != 0) {
+        VEC_COPY(&eye, &g_pCamera->eye);
+        VEC_COPY(&prevOut, &CTX->eyeFilterPrevOut);
+        VEC_COPY(&in, &eye);
+        VEC_COPY(&prevIn, &CTX->eyeFilterPrevIn);
+        result = camFilterStep(prevOut, in, prevIn, 0.01f, CTX->eyeSpringStiffness,
+                            CTX->eyeSpringDamping, CTX->eyeSpringLength);
+        VEC_COPY(&g_pCamera->eye, &result);
+        VEC_COPY(&CTX->eyeFilterPrevOut, &result);
+        VEC_COPY(&CTX->eyeFilterPrevIn, &eye);
     }
 }
 
 // .text:0x00103E7C size:0x25C mapped:0x80742F10
 void camFilterAngles(f32* angles) {
-    if (CTX->_09B4 != 0) {
+    if (CTX->filterInd != 0) {
         Vec out;
-        Vec po;
+        Vec prevOut;
         Vec in;
-        Vec pi;
+        Vec prevIn;
         angles[0] = radianAngleReduction(angles[0]);
         angles[1] = radianAngleReduction(angles[1]);
-        po.x = CTX->_00D0.x;
-        po.y = CTX->_00D0.y;
-        po.z = CTX->_00D0.z;
+        prevOut.x = CTX->aimFilterPrevOut.x;
+        prevOut.y = CTX->aimFilterPrevOut.y;
+        prevOut.z = CTX->aimFilterPrevOut.z;
         in.x = angles[0];
         in.y = angles[1];
         in.z = 0.0f;
-        pi.x = CTX->_00C4.x;
-        pi.y = CTX->_00C4.y;
-        pi.z = CTX->_00C4.z;
-        out = camFilterStep(po, in, pi, 0.01f, CTX->_010C, CTX->_0110, CTX->_0114);
-        CTX->_00C4.x = angles[0];
-        CTX->_00C4.y = angles[1];
-        CTX->_00C4.z = 0.0f;
-        CTX->_00D0.x = out.x;
-        CTX->_00D0.y = out.y;
-        CTX->_00D0.z = out.z;
+        prevIn.x = CTX->aimFilterPrevIn.x;
+        prevIn.y = CTX->aimFilterPrevIn.y;
+        prevIn.z = CTX->aimFilterPrevIn.z;
+        out = camFilterStep(prevOut, in, prevIn, 0.01f, CTX->aimSpringStiffness, CTX->aimSpringDamping, CTX->aimSpringLength);
+        CTX->aimFilterPrevIn.x = angles[0];
+        CTX->aimFilterPrevIn.y = angles[1];
+        CTX->aimFilterPrevIn.z = 0.0f;
+        CTX->aimFilterPrevOut.x = out.x;
+        CTX->aimFilterPrevOut.y = out.y;
+        CTX->aimFilterPrevOut.z = out.z;
         angles[0] = out.x;
         angles[1] = out.y;
     }
 }
 
 // .text:0x00103C30 size:0x24C mapped:0x80742CC4
-void camFilterLookAt(VecXYZ* v) {
-    CAM_FILTER_V_BODY(v);
+void camFilterLookAt(VecXYZ* target) {
+    CAM_FILTER_LOOK_AT(target);
 }
 
 static inline f32 camProjectionDepth(f32 cameraZ, f32 ballZ) {
@@ -2325,8 +3454,81 @@ static inline f32 camProjectionDepth(f32 cameraZ, f32 ballZ) {
     return dist;
 }
 
+// The two functions below share these steps. The ball cam eye positions also repeat, but give other registers as inlines.
+static inline void camResetEyeFilter(void) {
+    VEC_COPY(&CTX->eyeFilterPrevIn, &g_pCamera->eye);
+    CTX->eyeFilterPrevOut.x = 0.00001f + g_pCamera->eye.x;
+    CTX->eyeFilterPrevOut.y = 0.00001f + g_pCamera->eye.y;
+    CTX->eyeFilterPrevOut.z = 0.00001f + g_pCamera->eye.z;
+}
+
+static inline void camResetAimFilter(void) {
+    CTX->aimFilterPrevIn.x = 0.00001f + g_pCamera->target.x;
+    CTX->aimFilterPrevIn.y = 0.00001f + g_pCamera->target.y;
+    CTX->aimFilterPrevIn.z = 0.00001f + g_pCamera->target.z;
+    CTX->aimFilterPrevOut.x = 0.00002f + g_pCamera->target.x;
+    CTX->aimFilterPrevOut.y = 0.00002f + g_pCamera->target.y;
+    CTX->aimFilterPrevOut.z = 0.00002f + g_pCamera->target.z;
+}
+
+static inline void camClampTargetHeight(void) {
+    if (g_pCamera->target.y < 0.1f) {
+        g_pCamera->target.y = 0.1f;
+    }
+}
+
+static inline void camClampEyeHeight(void) {
+    if (g_pCamera->eye.y < 0.1f) {
+        g_pCamera->eye.y = 0.1f;
+    }
+}
+
+// Turns the eye around center.
+static inline void camRotateEyeAround(Mtx rot, Vec* offset, const VecXYZ* center) {
+    memcpy(offset, &g_pCamera->eye, sizeof(Vec));
+    offset->x = g_pCamera->eye.x - center->x;
+    offset->y = g_pCamera->eye.y - center->y;
+    offset->z = g_pCamera->eye.z - center->z;
+    PSMTXMultVec(rot, offset, offset);
+    offset->x += center->x;
+    offset->y += center->y;
+    offset->z += center->z;
+    memcpy(&g_pCamera->eye, offset, sizeof(Vec));
+}
+
+static inline void camGetBallCamTarget(VecXYZ* target) {
+    switch (CTX->ballCamMode) {
+    case CAM_BALL_MODE_LOOK_AHEAD:
+        target->x = g_Ball.ballPosition.x + (g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x);
+        target->y = g_Ball.ballPosition.y + (g_Ball.ballPosition.y - g_Ball.pastCoordinates[0].y);
+        target->z = g_Ball.ballPosition.z + (g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z);
+        break;
+    case CAM_BALL_MODE_LOOK_AHEAD_LEVEL:
+        target->x = g_Ball.ballPosition.x + (g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x);
+        target->y = g_Ball.ballPosition.y;
+        target->z = g_Ball.ballPosition.z + (g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z);
+        break;
+    case CAM_BALL_MODE_LOOK_BACK:
+        VEC_COPY(target, &g_Ball.pastCoordinates[2]);
+        break;
+    case CAM_BALL_MODE_LOOK_BACK_LEVEL:
+        target->x = g_Ball.pastCoordinates[2].x;
+        target->y = g_Ball.pastCoordinates[1].y;
+        target->z = g_Ball.pastCoordinates[2].z;
+        break;
+    case CAM_BALL_MODE_BEHIND:
+    case CAM_BALL_MODE_BEHIND_LEVEL:
+    case CAM_BALL_MODE_AHEAD:
+    case CAM_BALL_MODE_AHEAD_LEVEL:
+    case CAM_BALL_MODE_TURN_WITH_PATH:
+        memcpy(target, &CTX->motionTarget, sizeof(Vec));
+        camScript_getTargetPosition(target);
+        break;
+    }
+}
+
 // .text:0x00101CC4 size:0x1F6C mapped:0x80740D58
-void fn_3_101CC4(void) {
+void camScript_snapView(void) {
     Mtx rot;
     VecXYZ target;
     Vec offset;
@@ -2338,288 +3540,191 @@ void fn_3_101CC4(void) {
     f32 dx;
     f32 dz;
     f32 scale;
-    s16 id = CTX->_0946;
+    s16 id = CTX->targetId;
 
-    if (CTX->_09A8 == 0) {
-        switch (CTX->_09A7) {
-        case 0:
-        case 1:
-            memcpy(&g_pCamera->_2840, &g_pCamera->_2858, sizeof(Vec));
-            if (g_pCamera->_2840.y < 0.1f) {
-                g_pCamera->_2840.y = 0.1f;
-            }
-            VEC_COPY(&CTX->_00AC, &g_pCamera->_2840);
-            CTX->_00B8.x = 0.00001f + g_pCamera->_2840.x;
-            CTX->_00B8.y = 0.00001f + g_pCamera->_2840.y;
-            CTX->_00B8.z = 0.00001f + g_pCamera->_2840.z;
-            angles[0] = radianAngleReduction(g_pCamera->_2870);
-            angles[1] = radianAngleReduction(g_pCamera->_2874);
-            CTX->_00C4.x = angles[0];
-            CTX->_00C4.y = angles[1];
-            CTX->_00C4.z = 0.0f;
-            CTX->_00D0.x = 0.00001f + angles[0];
-            CTX->_00D0.y = 0.00001f + angles[1];
-            CTX->_00D0.z = 0.0f;
+    if (CTX->ballCamActive == 0) {
+        switch (CTX->motionTrackType) {
+        case CAM_TRACK_OBJECT:
+        case CAM_TRACK_CAMERA:
+            memcpy(&g_pCamera->eye, &g_pCamera->viewEye, sizeof(Vec));
+            camClampEyeHeight();
+            camResetEyeFilter();
+            angles[0] = radianAngleReduction(g_pCamera->viewYawRad);
+            angles[1] = radianAngleReduction(g_pCamera->viewPitchRad);
+            CTX->aimFilterPrevIn.x = angles[0];
+            CTX->aimFilterPrevIn.y = angles[1];
+            CTX->aimFilterPrevIn.z = 0.0f;
+            CTX->aimFilterPrevOut.x = 0.00001f + angles[0];
+            CTX->aimFilterPrevOut.y = 0.00001f + angles[1];
+            CTX->aimFilterPrevOut.z = 0.0f;
             camFilterAngles(angles);
             delta.x = 100.0f * cosf_kludge(angles[0]) * cosf_kludge(angles[1]);
             delta.y = 100.0f * sinf_kludge(angles[1]);
             delta.z = 100.0f * sinf_kludge(angles[0]) * cosf_kludge(angles[1]);
-            g_pCamera->_284C.x = g_pCamera->_2858.x + delta.x;
-            g_pCamera->_284C.y = g_pCamera->_2858.y + delta.y;
-            g_pCamera->_284C.z = g_pCamera->_2858.z + delta.z;
+            g_pCamera->target.x = g_pCamera->viewEye.x + delta.x;
+            g_pCamera->target.y = g_pCamera->viewEye.y + delta.y;
+            g_pCamera->target.z = g_pCamera->viewEye.z + delta.z;
             camFilterPosition();
-            if (g_pCamera->_284C.y < 0.1f) {
-                g_pCamera->_284C.y = 0.1f;
-            }
+            camClampTargetHeight();
             break;
-        case 2:
-            if (CTX->_09AA == 0) {
-                VEC_COPY(&g_pCamera->_2840, &g_pCamera->_2858);
-                if (g_pCamera->_2840.y < 0.1f) {
-                    g_pCamera->_2840.y = 0.1f;
-                }
-                VEC_COPY(&CTX->_00AC, &g_pCamera->_2840);
-                CTX->_00B8.x = 0.00001f + g_pCamera->_2840.x;
-                CTX->_00B8.y = 0.00001f + g_pCamera->_2840.y;
-                CTX->_00B8.z = 0.00001f + g_pCamera->_2840.z;
-                memcpy(&target, &CTX->_0088, sizeof(Vec));
+        case CAM_TRACK_AIMED_CAMERA:
+            if (CTX->followHeadingInd == 0) {
+                VEC_COPY(&g_pCamera->eye, &g_pCamera->viewEye);
+                camClampEyeHeight();
+                camResetEyeFilter();
+                memcpy(&target, &CTX->motionTarget, sizeof(Vec));
                 camScript_getTargetPosition(&target);
-                VEC_COPY(&g_pCamera->_284C, &target);
-                CTX->_00C4.x = 0.00001f + g_pCamera->_284C.x;
-                CTX->_00C4.y = 0.00001f + g_pCamera->_284C.y;
-                CTX->_00C4.z = 0.00001f + g_pCamera->_284C.z;
-                CTX->_00D0.x = 0.00002f + g_pCamera->_284C.x;
-                CTX->_00D0.y = 0.00002f + g_pCamera->_284C.y;
-                CTX->_00D0.z = 0.00002f + g_pCamera->_284C.z;
+                VEC_COPY(&g_pCamera->target, &target);
+                camResetAimFilter();
                 camFilterLookAt(&target);
-                VEC_COPY(&g_pCamera->_284C, &target);
+                VEC_COPY(&g_pCamera->target, &target);
                 camFilterPosition();
-                if (g_pCamera->_284C.y < 0.1f) {
-                    g_pCamera->_284C.y = 0.1f;
-                }
-            } else if (CTX->_09AA == 1) {
-                VEC_COPY(&g_pCamera->_2840, &g_pCamera->_2858);
-                if (g_pCamera->_2840.y < 0.1f) {
-                    g_pCamera->_2840.y = 0.1f;
-                }
-                if (id < 9 && id >= 0) {
+                camClampTargetHeight();
+            } else if (CTX->followHeadingInd == 1) {
+                VEC_COPY(&g_pCamera->eye, &g_pCamera->viewEye);
+                camClampEyeHeight();
+                if (id < CAM_TARGET_BATTER_RUNNER && id >= 0) {
                     f32 heading = g_Fielders[id].desiredMovementDirection;
-                    heading = 1.5707964f + heading;
+                    heading = CAM_HALF_PI + heading;
                     PSMTXRotRad(rot, 'Y', -radianAngleReduction(heading));
-                    memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
-                    offset.x = g_pCamera->_2840.x - g_Fielders[id].pos.x;
-                    offset.y = g_pCamera->_2840.y - g_Fielders[id].pos.y;
-                    offset.z = g_pCamera->_2840.z - g_Fielders[id].pos.z;
-                    PSMTXMultVec(rot, &offset, &offset);
-                    offset.x += g_Fielders[id].pos.x;
-                    offset.y += g_Fielders[id].pos.y;
-                    offset.z += g_Fielders[id].pos.z;
-                    memcpy(&g_pCamera->_2840, &offset, sizeof(Vec));
-                } else if (id < 13 && id >= 0) {
-                    PSMTXRotRad(rot, 'Y', radianAngleReduction(g_Runners[id - 9].runningAngle));
-                    memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
-                    offset.x = g_pCamera->_2840.x - g_Runners[id - 9].position.x;
-                    offset.y = g_pCamera->_2840.y - g_Runners[id - 9].position.y;
-                    offset.z = g_pCamera->_2840.z - g_Runners[id - 9].position.z;
-                    PSMTXMultVec(rot, &offset, &offset);
-                    offset.x += g_Runners[id - 9].position.x;
-                    offset.y += g_Runners[id - 9].position.y;
-                    offset.z += g_Runners[id - 9].position.z;
-                    memcpy(&g_pCamera->_2840, &offset, sizeof(Vec));
-                } else if (id == 13) {
-                    dz = g_Ball.pastCoordinates[0].z - g_Ball.AtBat_Contact_BallPos.z;
-                    dx = g_Ball.pastCoordinates[0].x - g_Ball.AtBat_Contact_BallPos.x;
+                    camRotateEyeAround(rot, &offset, &g_Fielders[id].pos);
+                } else if (id < CAM_TARGET_BALL && id >= 0) {
+                    PSMTXRotRad(rot, 'Y', radianAngleReduction(g_Runners[id - CAM_TARGET_BATTER_RUNNER].runningAngle));
+                    camRotateEyeAround(rot, &offset, &g_Runners[id - CAM_TARGET_BATTER_RUNNER].position);
+                } else if (id == CAM_TARGET_BALL) {
+                    dz = g_Ball.pastCoordinates[0].z - g_Ball.ballPosition.z;
+                    dx = g_Ball.pastCoordinates[0].x - g_Ball.ballPosition.x;
                     PSMTXRotRad(rot, 'Y', atan2(-dx, -dz));
-                    memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
-                    offset.x = g_pCamera->_2840.x - g_Ball.AtBat_Contact_BallPos.x;
-                    offset.y = g_pCamera->_2840.y - g_Ball.AtBat_Contact_BallPos.y;
-                    offset.z = g_pCamera->_2840.z - g_Ball.AtBat_Contact_BallPos.z;
-                    PSMTXMultVec(rot, &offset, &offset);
-                    offset.x += g_Ball.AtBat_Contact_BallPos.x;
-                    offset.y += g_Ball.AtBat_Contact_BallPos.y;
-                    offset.z += g_Ball.AtBat_Contact_BallPos.z;
-                    memcpy(&g_pCamera->_2840, &offset, sizeof(Vec));
+                    camRotateEyeAround(rot, &offset, &g_Ball.ballPosition);
                 }
-                memcpy(&target, &CTX->_0088, sizeof(Vec));
+                memcpy(&target, &CTX->motionTarget, sizeof(Vec));
                 camScript_getTargetPosition(&target);
-                VEC_COPY(&g_pCamera->_284C, &target);
-                CTX->_00C4.x = 0.00001f + g_pCamera->_284C.x;
-                CTX->_00C4.y = 0.00001f + g_pCamera->_284C.y;
-                CTX->_00C4.z = 0.00001f + g_pCamera->_284C.z;
-                CTX->_00D0.x = 0.00002f + g_pCamera->_284C.x;
-                CTX->_00D0.y = 0.00002f + g_pCamera->_284C.y;
-                CTX->_00D0.z = 0.00002f + g_pCamera->_284C.z;
+                VEC_COPY(&g_pCamera->target, &target);
+                camResetAimFilter();
                 camFilterLookAt(&target);
-                VEC_COPY(&g_pCamera->_284C, &target);
+                VEC_COPY(&g_pCamera->target, &target);
                 camFilterPosition();
-                if (g_pCamera->_284C.y < 0.1f) {
-                    g_pCamera->_284C.y = 0.1f;
-                }
+                camClampTargetHeight();
             }
             break;
         }
     } else {
-        switch (CTX->_09A9) {
-        case 0:
-        case 1:
-            CTX->_00A0 = 0.87266463f;
-            VEC_COPY(&g_pCamera->_2840, &g_Ball.AtBat_Contact_BallPos);
+        switch (CTX->ballCamMode) {
+        case CAM_BALL_MODE_LOOK_AHEAD:
+        case CAM_BALL_MODE_LOOK_AHEAD_LEVEL:
+            CTX->fov = CAM_BALL_FOV;
+            VEC_COPY(&g_pCamera->eye, &g_Ball.ballPosition);
             break;
-        case 2:
-        case 3:
-            CTX->_00A0 = 0.87266463f;
-            VEC_COPY(&g_pCamera->_2840, &g_Ball.pastCoordinates[1]);
+        case CAM_BALL_MODE_LOOK_BACK:
+        case CAM_BALL_MODE_LOOK_BACK_LEVEL:
+            CTX->fov = CAM_BALL_FOV;
+            VEC_COPY(&g_pCamera->eye, &g_Ball.pastCoordinates[1]);
             break;
-        case 4: {
-            f32 ballZ = g_Ball.AtBat_Contact_BallPos.z;
+        case CAM_BALL_MODE_BEHIND: {
+            f32 ballZ = g_Ball.ballPosition.z;
 
-            delta.z = ballZ - g_pCamera->_2858.z;
+            delta.z = ballZ - g_pCamera->viewEye.z;
             if (delta.z < 0.0f) {
-                delta.z = -ballZ - g_pCamera->_2858.z;
+                delta.z = -ballZ - g_pCamera->viewEye.z;
             }
-            stepZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            delta.y = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
+            stepZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            delta.x = g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x;
+            delta.y = g_Ball.ballPosition.y - g_Ball.pastCoordinates[0].y;
             if (stepZ == 0.0f) {
                 stepZ = 0.0001f;
             }
             factor = delta.z / stepZ;
-            g_pCamera->_2840.x = (g_Ball.AtBat_Contact_BallPos.x + delta.x) - delta.x * factor;
-            g_pCamera->_2840.y = (g_Ball.AtBat_Contact_BallPos.y + delta.y) - delta.y * factor;
-            g_pCamera->_2840.z = (g_Ball.AtBat_Contact_BallPos.z + stepZ) - stepZ * factor;
+            g_pCamera->eye.x = (g_Ball.ballPosition.x + delta.x) - delta.x * factor;
+            g_pCamera->eye.y = (g_Ball.ballPosition.y + delta.y) - delta.y * factor;
+            g_pCamera->eye.z = (g_Ball.ballPosition.z + stepZ) - stepZ * factor;
             break;
         }
-        case 6: {
+        case CAM_BALL_MODE_AHEAD: {
             f32 motionX;
             f32 motionY;
             f32 motionZ;
 
-            dist = camProjectionDepth(g_pCamera->_2858.z, g_Ball.AtBat_Contact_BallPos.z);
-            motionZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            motionX = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            motionY = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
+            dist = camProjectionDepth(g_pCamera->viewEye.z, g_Ball.ballPosition.z);
+            motionZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            motionX = g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x;
+            motionY = g_Ball.ballPosition.y - g_Ball.pastCoordinates[0].y;
             if (motionZ == 0.0f) {
                 motionZ = 0.0001f;
             }
             scale = dist / motionZ;
-            g_pCamera->_2840.x = motionX * scale + (g_Ball.AtBat_Contact_BallPos.x - motionX);
-            g_pCamera->_2840.y = motionY * scale + (g_Ball.AtBat_Contact_BallPos.y - motionY);
-            g_pCamera->_2840.z = motionZ * scale + (g_Ball.AtBat_Contact_BallPos.z - motionZ);
+            g_pCamera->eye.x = motionX * scale + (g_Ball.ballPosition.x - motionX);
+            g_pCamera->eye.y = motionY * scale + (g_Ball.ballPosition.y - motionY);
+            g_pCamera->eye.z = motionZ * scale + (g_Ball.ballPosition.z - motionZ);
             break;
         }
-        case 5: {
+        case CAM_BALL_MODE_BEHIND_LEVEL: {
             f32 depth;
             f32 ratio;
             f32 stepX;
             f32 hitX;
             f32 deltaZ;
 
-            depth = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
+            depth = g_Ball.ballPosition.z - g_pCamera->viewEye.z;
             if (depth < 0.0f) {
-                depth = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
+                depth = -g_Ball.ballPosition.z - g_pCamera->viewEye.z;
             }
-            deltaZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            stepX = (hitX = g_Ball.AtBat_Contact_BallPos.x) - g_Ball.pastCoordinates[0].x;
+            deltaZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            stepX = (hitX = g_Ball.ballPosition.x) - g_Ball.pastCoordinates[0].x;
             if (deltaZ == 0.0f) {
                 deltaZ = 0.0001f;
             }
             ratio = depth / deltaZ;
-            g_pCamera->_2840.x = (hitX + stepX) - stepX * ratio;
-            g_pCamera->_2840.y = g_Ball.AtBat_Contact_BallPos.y;
-            g_pCamera->_2840.z = (g_Ball.AtBat_Contact_BallPos.z + deltaZ) - deltaZ * ratio;
+            g_pCamera->eye.x = (hitX + stepX) - stepX * ratio;
+            g_pCamera->eye.y = g_Ball.ballPosition.y;
+            g_pCamera->eye.z = (g_Ball.ballPosition.z + deltaZ) - deltaZ * ratio;
             break;
         }
-        case 7: {
+        case CAM_BALL_MODE_AHEAD_LEVEL: {
             f32 depth;
             f32 ratio;
             f32 stepX;
             f32 hitX;
             f32 deltaZ;
 
-            depth = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
+            depth = g_Ball.ballPosition.z - g_pCamera->viewEye.z;
             if (depth < 0.0f) {
-                depth = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
+                depth = -g_Ball.ballPosition.z - g_pCamera->viewEye.z;
             }
-            deltaZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            stepX = (hitX = g_Ball.AtBat_Contact_BallPos.x) - g_Ball.pastCoordinates[0].x;
+            deltaZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            stepX = (hitX = g_Ball.ballPosition.x) - g_Ball.pastCoordinates[0].x;
             if (deltaZ == 0.0f) {
                 deltaZ = 0.0001f;
             }
             ratio = depth / deltaZ;
-            g_pCamera->_2840.x = stepX * ratio + (hitX - stepX);
-            g_pCamera->_2840.y = g_Ball.AtBat_Contact_BallPos.y;
-            g_pCamera->_2840.z = deltaZ * ratio + (g_Ball.AtBat_Contact_BallPos.z - deltaZ);
+            g_pCamera->eye.x = stepX * ratio + (hitX - stepX);
+            g_pCamera->eye.y = g_Ball.ballPosition.y;
+            g_pCamera->eye.z = deltaZ * ratio + (g_Ball.ballPosition.z - deltaZ);
             break;
         }
-        case 8:
-            VEC_COPY(&g_pCamera->_2840, &g_pCamera->_2858);
-            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            dx = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            PSMTXRotRad(rot, 'Y', -radianAngleReduction(1.5707964f + game_atan2(dx, dz)));
-            memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
-            offset.x = g_pCamera->_2840.x - g_Ball.AtBat_Contact_BallPos.x;
-            offset.y = g_pCamera->_2840.y - g_Ball.AtBat_Contact_BallPos.y;
-            offset.z = g_pCamera->_2840.z - g_Ball.AtBat_Contact_BallPos.z;
-            PSMTXMultVec(rot, &offset, &offset);
-            offset.x += g_Ball.AtBat_Contact_BallPos.x;
-            offset.y += g_Ball.AtBat_Contact_BallPos.y;
-            offset.z += g_Ball.AtBat_Contact_BallPos.z;
-            memcpy(&g_pCamera->_2840, &offset, sizeof(Vec));
+        case CAM_BALL_MODE_TURN_WITH_PATH:
+            VEC_COPY(&g_pCamera->eye, &g_pCamera->viewEye);
+            dz = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            dx = g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x;
+            PSMTXRotRad(rot, 'Y', -radianAngleReduction(CAM_HALF_PI + game_atan2(dx, dz)));
+            camRotateEyeAround(rot, &offset, &g_Ball.ballPosition);
             break;
         }
-        if (g_pCamera->_2840.y < 1.0f) {
-            g_pCamera->_2840.y = 1.0f;
+        if (g_pCamera->eye.y < 1.0f) {
+            g_pCamera->eye.y = 1.0f;
         }
-        VEC_COPY(&CTX->_00AC, &g_pCamera->_2840);
-        CTX->_00B8.x = 0.00001f + g_pCamera->_2840.x;
-        CTX->_00B8.y = 0.00001f + g_pCamera->_2840.y;
-        CTX->_00B8.z = 0.00001f + g_pCamera->_2840.z;
-        switch (CTX->_09A9) {
-        case 0:
-            target.x = g_Ball.AtBat_Contact_BallPos.x + (g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x);
-            target.y = g_Ball.AtBat_Contact_BallPos.y + (g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y);
-            target.z = g_Ball.AtBat_Contact_BallPos.z + (g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z);
-            break;
-        case 1:
-            target.x = g_Ball.AtBat_Contact_BallPos.x + (g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x);
-            target.y = g_Ball.AtBat_Contact_BallPos.y;
-            target.z = g_Ball.AtBat_Contact_BallPos.z + (g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z);
-            break;
-        case 2:
-            VEC_COPY(&target, &g_Ball.pastCoordinates[2]);
-            break;
-        case 3:
-            target.x = g_Ball.pastCoordinates[2].x;
-            target.y = g_Ball.pastCoordinates[1].y;
-            target.z = g_Ball.pastCoordinates[2].z;
-            break;
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-            memcpy(&target, &CTX->_0088, sizeof(Vec));
-            camScript_getTargetPosition(&target);
-            break;
-        }
-        VEC_COPY(&g_pCamera->_284C, &target);
-        CTX->_00C4.x = 0.00001f + g_pCamera->_284C.x;
-        CTX->_00C4.y = 0.00001f + g_pCamera->_284C.y;
-        CTX->_00C4.z = 0.00001f + g_pCamera->_284C.z;
-        CTX->_00D0.x = 0.00002f + g_pCamera->_284C.x;
-        CTX->_00D0.y = 0.00002f + g_pCamera->_284C.y;
-        CTX->_00D0.z = 0.00002f + g_pCamera->_284C.z;
+        camResetEyeFilter();
+        camGetBallCamTarget(&target);
+        VEC_COPY(&g_pCamera->target, &target);
+        camResetAimFilter();
         camFilterLookAt(&target);
-        VEC_COPY(&g_pCamera->_284C, &target);
+        VEC_COPY(&g_pCamera->target, &target);
         camFilterPosition();
-        if (g_pCamera->_284C.y < 0.1f) {
-            g_pCamera->_284C.y = 0.1f;
-        }
+        camClampTargetHeight();
     }
 }
 
 // .text:0x001000D8 size:0x1BEC mapped:0x8073F16C
-void fn_3_1000D8(void) {
+void camScript_updateView(void) {
     Mtx rot;
     VecXYZ target;
     Vec offset;
@@ -2631,255 +3736,186 @@ void fn_3_1000D8(void) {
     f32 dx;
     f32 dz;
     f32 scale;
-    s16 id = CTX->_0946;
+    s16 id = CTX->targetId;
 
-    if (CTX->_09A8 == 0) {
-        switch (CTX->_09A7) {
-        case 0:
-        case 1:
-            VEC_COPY(&g_pCamera->_2840, &g_pCamera->_2858);
-            if (g_pCamera->_2840.y < 0.1f) {
-                g_pCamera->_2840.y = 0.1f;
-            }
-            angles[0] = radianAngleReduction(g_pCamera->_2870);
-            angles[1] = radianAngleReduction(g_pCamera->_2874);
+    if (CTX->ballCamActive == 0) {
+        switch (CTX->motionTrackType) {
+        case CAM_TRACK_OBJECT:
+        case CAM_TRACK_CAMERA:
+            VEC_COPY(&g_pCamera->eye, &g_pCamera->viewEye);
+            camClampEyeHeight();
+            angles[0] = radianAngleReduction(g_pCamera->viewYawRad);
+            angles[1] = radianAngleReduction(g_pCamera->viewPitchRad);
             camFilterAngles(angles);
             delta.x = 100.0f * cosf_kludge(angles[0]) * cosf_kludge(angles[1]);
             delta.y = 100.0f * sinf_kludge(angles[1]);
             delta.z = 100.0f * sinf_kludge(angles[0]) * cosf_kludge(angles[1]);
-            g_pCamera->_284C.x = g_pCamera->_2858.x + delta.x;
-            g_pCamera->_284C.y = g_pCamera->_2858.y + delta.y;
-            g_pCamera->_284C.z = g_pCamera->_2858.z + delta.z;
+            g_pCamera->target.x = g_pCamera->viewEye.x + delta.x;
+            g_pCamera->target.y = g_pCamera->viewEye.y + delta.y;
+            g_pCamera->target.z = g_pCamera->viewEye.z + delta.z;
             camFilterPosition();
             break;
-        case 2:
-            if (id < 13 && id >= 0 && CTX->_0950 <= 2) {
-                fn_3_101CC4();
+        case CAM_TRACK_AIMED_CAMERA:
+            if (id < CAM_TARGET_BALL && id >= 0 && CTX->boneSampleFrames <= 2) {
+                camScript_snapView();
             }
-            if (CTX->_09AA == 0) {
-                VEC_COPY(&g_pCamera->_2840, &g_pCamera->_2858);
-                if (g_pCamera->_2840.y < 0.1f) {
-                    g_pCamera->_2840.y = 0.1f;
-                }
-                memcpy(&target, &CTX->_0088, sizeof(Vec));
+            if (CTX->followHeadingInd == 0) {
+                VEC_COPY(&g_pCamera->eye, &g_pCamera->viewEye);
+                camClampEyeHeight();
+                memcpy(&target, &CTX->motionTarget, sizeof(Vec));
                 camScript_getTargetPosition(&target);
-                VEC_COPY(&g_pCamera->_284C, &target);
+                VEC_COPY(&g_pCamera->target, &target);
                 camFilterLookAt(&target);
-                VEC_COPY(&g_pCamera->_284C, &target);
+                VEC_COPY(&g_pCamera->target, &target);
                 camFilterPosition();
-            } else if (CTX->_09AA == 1) {
-                VEC_COPY(&g_pCamera->_2840, &g_pCamera->_2858);
-                if (g_pCamera->_2840.y < 0.1f) {
-                    g_pCamera->_2840.y = 0.1f;
-                }
-                if (id < 9 && id >= 0) {
+            } else if (CTX->followHeadingInd == 1) {
+                VEC_COPY(&g_pCamera->eye, &g_pCamera->viewEye);
+                camClampEyeHeight();
+                if (id < CAM_TARGET_BATTER_RUNNER && id >= 0) {
                     f32 heading = g_Fielders[id].desiredMovementDirection;
-                    heading = 1.5707964f + heading;
+                    heading = CAM_HALF_PI + heading;
                     PSMTXRotRad(rot, 'Y', -radianAngleReduction(heading));
-                    memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
-                    offset.x = g_pCamera->_2840.x - g_Fielders[id].pos.x;
-                    offset.y = g_pCamera->_2840.y - g_Fielders[id].pos.y;
-                    offset.z = g_pCamera->_2840.z - g_Fielders[id].pos.z;
-                    PSMTXMultVec(rot, &offset, &offset);
-                    offset.x += g_Fielders[id].pos.x;
-                    offset.y += g_Fielders[id].pos.y;
-                    offset.z += g_Fielders[id].pos.z;
-                    memcpy(&g_pCamera->_2840, &offset, sizeof(Vec));
-                } else if (id < 13 && id >= 0) {
-                    PSMTXRotRad(rot, 'Y', radianAngleReduction(g_Runners[id - 9].runningAngle));
-                    memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
-                    offset.x = g_pCamera->_2840.x - g_Runners[id - 9].position.x;
-                    offset.y = g_pCamera->_2840.y - g_Runners[id - 9].position.y;
-                    offset.z = g_pCamera->_2840.z - g_Runners[id - 9].position.z;
-                    PSMTXMultVec(rot, &offset, &offset);
-                    offset.x += g_Runners[id - 9].position.x;
-                    offset.y += g_Runners[id - 9].position.y;
-                    offset.z += g_Runners[id - 9].position.z;
-                    memcpy(&g_pCamera->_2840, &offset, sizeof(Vec));
-                } else if (id == 13) {
-                    dz = g_Ball.pastCoordinates[0].z - g_Ball.AtBat_Contact_BallPos.z;
-                    dx = g_Ball.pastCoordinates[0].x - g_Ball.AtBat_Contact_BallPos.x;
+                    camRotateEyeAround(rot, &offset, &g_Fielders[id].pos);
+                } else if (id < CAM_TARGET_BALL && id >= 0) {
+                    PSMTXRotRad(rot, 'Y', radianAngleReduction(g_Runners[id - CAM_TARGET_BATTER_RUNNER].runningAngle));
+                    camRotateEyeAround(rot, &offset, &g_Runners[id - CAM_TARGET_BATTER_RUNNER].position);
+                } else if (id == CAM_TARGET_BALL) {
+                    dz = g_Ball.pastCoordinates[0].z - g_Ball.ballPosition.z;
+                    dx = g_Ball.pastCoordinates[0].x - g_Ball.ballPosition.x;
                     PSMTXRotRad(rot, 'Y', atan2(-dx, -dz));
-                    memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
-                    offset.x = g_pCamera->_2840.x - g_Ball.AtBat_Contact_BallPos.x;
-                    offset.y = g_pCamera->_2840.y - g_Ball.AtBat_Contact_BallPos.y;
-                    offset.z = g_pCamera->_2840.z - g_Ball.AtBat_Contact_BallPos.z;
-                    PSMTXMultVec(rot, &offset, &offset);
-                    offset.x += g_Ball.AtBat_Contact_BallPos.x;
-                    offset.y += g_Ball.AtBat_Contact_BallPos.y;
-                    offset.z += g_Ball.AtBat_Contact_BallPos.z;
-                    memcpy(&g_pCamera->_2840, &offset, sizeof(Vec));
+                    camRotateEyeAround(rot, &offset, &g_Ball.ballPosition);
                 }
-                memcpy(&target, &CTX->_0088, sizeof(Vec));
+                memcpy(&target, &CTX->motionTarget, sizeof(Vec));
                 camScript_getTargetPosition(&target);
-                VEC_COPY(&g_pCamera->_284C, &target);
+                VEC_COPY(&g_pCamera->target, &target);
                 camFilterLookAt(&target);
-                VEC_COPY(&g_pCamera->_284C, &target);
+                VEC_COPY(&g_pCamera->target, &target);
                 camFilterPosition();
             }
-            if (g_pCamera->_284C.y < 0.1f) {
-                g_pCamera->_284C.y = 0.1f;
-            }
+            camClampTargetHeight();
             break;
         }
     } else {
-        switch (CTX->_09A9) {
-        case 0:
-        case 1:
-            CTX->_00A0 = 0.87266463f;
-            VEC_COPY(&g_pCamera->_2840, &g_Ball.AtBat_Contact_BallPos);
+        switch (CTX->ballCamMode) {
+        case CAM_BALL_MODE_LOOK_AHEAD:
+        case CAM_BALL_MODE_LOOK_AHEAD_LEVEL:
+            CTX->fov = CAM_BALL_FOV;
+            VEC_COPY(&g_pCamera->eye, &g_Ball.ballPosition);
             break;
-        case 2:
-        case 3:
-            CTX->_00A0 = 0.87266463f;
-            VEC_COPY(&g_pCamera->_2840, &g_Ball.pastCoordinates[1]);
+        case CAM_BALL_MODE_LOOK_BACK:
+        case CAM_BALL_MODE_LOOK_BACK_LEVEL:
+            CTX->fov = CAM_BALL_FOV;
+            VEC_COPY(&g_pCamera->eye, &g_Ball.pastCoordinates[1]);
             break;
-        case 4: {
-            f32 ballZ = g_Ball.AtBat_Contact_BallPos.z;
+        case CAM_BALL_MODE_BEHIND: {
+            f32 ballZ = g_Ball.ballPosition.z;
 
-            delta.z = ballZ - g_pCamera->_2858.z;
+            delta.z = ballZ - g_pCamera->viewEye.z;
             if (delta.z < 0.0f) {
-                delta.z = -ballZ - g_pCamera->_2858.z;
+                delta.z = -ballZ - g_pCamera->viewEye.z;
             }
-            stepZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            delta.y = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
+            stepZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            delta.x = g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x;
+            delta.y = g_Ball.ballPosition.y - g_Ball.pastCoordinates[0].y;
             if (stepZ == 0.0f) {
                 stepZ = 0.0001f;
             }
             factor = delta.z / stepZ;
-            g_pCamera->_2840.x = (g_Ball.AtBat_Contact_BallPos.x + delta.x) - delta.x * factor;
-            g_pCamera->_2840.y = (g_Ball.AtBat_Contact_BallPos.y + delta.y) - delta.y * factor;
-            g_pCamera->_2840.z = (g_Ball.AtBat_Contact_BallPos.z + stepZ) - stepZ * factor;
+            g_pCamera->eye.x = (g_Ball.ballPosition.x + delta.x) - delta.x * factor;
+            g_pCamera->eye.y = (g_Ball.ballPosition.y + delta.y) - delta.y * factor;
+            g_pCamera->eye.z = (g_Ball.ballPosition.z + stepZ) - stepZ * factor;
             break;
         }
-        case 6: {
+        case CAM_BALL_MODE_AHEAD: {
             f32 motionX;
             f32 motionY;
             f32 motionZ;
 
-            dist = camProjectionDepth(g_pCamera->_2858.z, g_Ball.AtBat_Contact_BallPos.z);
-            motionZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            motionX = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            motionY = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
+            dist = camProjectionDepth(g_pCamera->viewEye.z, g_Ball.ballPosition.z);
+            motionZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            motionX = g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x;
+            motionY = g_Ball.ballPosition.y - g_Ball.pastCoordinates[0].y;
             if (motionZ == 0.0f) {
                 motionZ = 0.0001f;
             }
             scale = dist / motionZ;
-            g_pCamera->_2840.x = motionX * scale + (g_Ball.AtBat_Contact_BallPos.x - motionX);
-            g_pCamera->_2840.y = motionY * scale + (g_Ball.AtBat_Contact_BallPos.y - motionY);
-            g_pCamera->_2840.z = motionZ * scale + (g_Ball.AtBat_Contact_BallPos.z - motionZ);
+            g_pCamera->eye.x = motionX * scale + (g_Ball.ballPosition.x - motionX);
+            g_pCamera->eye.y = motionY * scale + (g_Ball.ballPosition.y - motionY);
+            g_pCamera->eye.z = motionZ * scale + (g_Ball.ballPosition.z - motionZ);
             break;
         }
-        case 5: {
+        case CAM_BALL_MODE_BEHIND_LEVEL: {
             f32 depth;
             f32 ratio;
             f32 stepX;
             f32 hitX;
             f32 deltaZ;
 
-            depth = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
+            depth = g_Ball.ballPosition.z - g_pCamera->viewEye.z;
             if (depth < 0.0f) {
-                depth = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
+                depth = -g_Ball.ballPosition.z - g_pCamera->viewEye.z;
             }
-            deltaZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            stepX = (hitX = g_Ball.AtBat_Contact_BallPos.x) - g_Ball.pastCoordinates[0].x;
+            deltaZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            stepX = (hitX = g_Ball.ballPosition.x) - g_Ball.pastCoordinates[0].x;
             if (deltaZ == 0.0f) {
                 deltaZ = 0.0001f;
             }
             ratio = depth / deltaZ;
-            g_pCamera->_2840.x = (hitX + stepX) - stepX * ratio;
-            g_pCamera->_2840.y = g_Ball.AtBat_Contact_BallPos.y;
-            g_pCamera->_2840.z = (g_Ball.AtBat_Contact_BallPos.z + deltaZ) - deltaZ * ratio;
+            g_pCamera->eye.x = (hitX + stepX) - stepX * ratio;
+            g_pCamera->eye.y = g_Ball.ballPosition.y;
+            g_pCamera->eye.z = (g_Ball.ballPosition.z + deltaZ) - deltaZ * ratio;
             break;
         }
-        case 7: {
+        case CAM_BALL_MODE_AHEAD_LEVEL: {
             f32 depth;
             f32 ratio;
             f32 stepX;
             f32 hitX;
             f32 deltaZ;
 
-            depth = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
+            depth = g_Ball.ballPosition.z - g_pCamera->viewEye.z;
             if (depth < 0.0f) {
-                depth = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
+                depth = -g_Ball.ballPosition.z - g_pCamera->viewEye.z;
             }
-            deltaZ = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            stepX = (hitX = g_Ball.AtBat_Contact_BallPos.x) - g_Ball.pastCoordinates[0].x;
+            deltaZ = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            stepX = (hitX = g_Ball.ballPosition.x) - g_Ball.pastCoordinates[0].x;
             if (deltaZ == 0.0f) {
                 deltaZ = 0.0001f;
             }
             ratio = depth / deltaZ;
-            g_pCamera->_2840.x = stepX * ratio + (hitX - stepX);
-            g_pCamera->_2840.y = g_Ball.AtBat_Contact_BallPos.y;
-            g_pCamera->_2840.z = deltaZ * ratio + (g_Ball.AtBat_Contact_BallPos.z - deltaZ);
+            g_pCamera->eye.x = stepX * ratio + (hitX - stepX);
+            g_pCamera->eye.y = g_Ball.ballPosition.y;
+            g_pCamera->eye.z = deltaZ * ratio + (g_Ball.ballPosition.z - deltaZ);
             break;
         }
-        case 8:
-            VEC_COPY(&g_pCamera->_2840, &g_pCamera->_2858);
-            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            dx = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            PSMTXRotRad(rot, 'Y', -radianAngleReduction(1.5707964f + game_atan2(dx, dz)));
-            memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
-            offset.x = g_pCamera->_2840.x - g_Ball.AtBat_Contact_BallPos.x;
-            offset.y = g_pCamera->_2840.y - g_Ball.AtBat_Contact_BallPos.y;
-            offset.z = g_pCamera->_2840.z - g_Ball.AtBat_Contact_BallPos.z;
-            PSMTXMultVec(rot, &offset, &offset);
-            offset.x += g_Ball.AtBat_Contact_BallPos.x;
-            offset.y += g_Ball.AtBat_Contact_BallPos.y;
-            offset.z += g_Ball.AtBat_Contact_BallPos.z;
-            memcpy(&g_pCamera->_2840, &offset, sizeof(Vec));
+        case CAM_BALL_MODE_TURN_WITH_PATH:
+            VEC_COPY(&g_pCamera->eye, &g_pCamera->viewEye);
+            dz = g_Ball.ballPosition.z - g_Ball.pastCoordinates[0].z;
+            dx = g_Ball.ballPosition.x - g_Ball.pastCoordinates[0].x;
+            PSMTXRotRad(rot, 'Y', -radianAngleReduction(CAM_HALF_PI + game_atan2(dx, dz)));
+            camRotateEyeAround(rot, &offset, &g_Ball.ballPosition);
             break;
         }
-        if (g_pCamera->_2840.y < 1.0f) {
-            g_pCamera->_2840.y = 1.0f;
+        if (g_pCamera->eye.y < 1.0f) {
+            g_pCamera->eye.y = 1.0f;
         }
-        switch (CTX->_09A9) {
-        case 0:
-            target.x = g_Ball.AtBat_Contact_BallPos.x + (g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x);
-            target.y = g_Ball.AtBat_Contact_BallPos.y + (g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y);
-            target.z = g_Ball.AtBat_Contact_BallPos.z + (g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z);
-            break;
-        case 1:
-            target.x = g_Ball.AtBat_Contact_BallPos.x + (g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x);
-            target.y = g_Ball.AtBat_Contact_BallPos.y;
-            target.z = g_Ball.AtBat_Contact_BallPos.z + (g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z);
-            break;
-        case 2:
-            VEC_COPY(&target, &g_Ball.pastCoordinates[2]);
-            break;
-        case 3:
-            target.x = g_Ball.pastCoordinates[2].x;
-            target.y = g_Ball.pastCoordinates[1].y;
-            target.z = g_Ball.pastCoordinates[2].z;
-            break;
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-            memcpy(&target, &CTX->_0088, sizeof(Vec));
-            camScript_getTargetPosition(&target);
-            break;
-        }
-        VEC_COPY(&g_pCamera->_284C, &target);
+        camGetBallCamTarget(&target);
+        VEC_COPY(&g_pCamera->target, &target);
         camFilterLookAt(&target);
-        VEC_COPY(&g_pCamera->_284C, &target);
+        VEC_COPY(&g_pCamera->target, &target);
         camFilterPosition();
-        if (g_pCamera->_284C.y < 0.1f) {
-            g_pCamera->_284C.y = 0.1f;
-        }
+        camClampTargetHeight();
     }
 }
 
 // .text:0x0010007C size:0x5C mapped:0x8073F110
-BOOL unkPauseSimulationCheck(void) {
-    if (CTX->_09AB == 1) {
-        if (CTX->_0014 != 0) {
-            lbl_80366158[0x28] = 1;
+BOOL camScript_updateSimulationHold(void) {
+    if (CTX->activeInd == 1) {
+        if (CTX->holdSimulationFrames != 0) {
+            g_System.animationsFrozen = 1;
             return FALSE;
         }
-        lbl_80366158[0x28] = 0;
+        g_System.animationsFrozen = 0;
         return TRUE;
     }
     return TRUE;
@@ -2887,14 +3923,14 @@ BOOL unkPauseSimulationCheck(void) {
 
 // .text:0x00100038 size:0x44 mapped:0x8073F0CC
 void camScript_advanceTime(void) {
-    if (CTX->_0118 > CTX->_011C) {
-        if (CTX->_09B1 == 0) {
-            CTX->_0118 = CTX->_011C;
+    if (CTX->motionTime > CTX->motionLength) {
+        if (CTX->motionLoopInd == 0) {
+            CTX->motionTime = CTX->motionLength;
         } else {
-            CTX->_0118 = 0;
+            CTX->motionTime = 0;
         }
     } else {
-        CTX->_0118 += 0x10000;
+        CTX->motionTime += CAM_TIME_FRAME;
     }
 }
 
@@ -2903,7 +3939,7 @@ BOOL fn_3_100018(void) {
     return CTX->_09B6 == 1;
 }
 
-static inline CamActor* camActorAt(int slot) {
+static inline AnimObject* camActorAt(int slot) {
     return ANIM_OBJ(slot);
 }
 
@@ -2912,827 +3948,828 @@ static inline CamActor* camActorAt(int slot) {
         value = 0; \
         for (idx = 0; idx < PLAYERS_PER_TEAM; idx++) { \
             actor = ANIM_OBJ(idx); \
-            if (gl->Team_CaptainRosterLoc[gs->humanTeamNumber] == actor->_257) { \
+            if (gameLogic->Team_CaptainRosterLoc[settings->humanTeamNumber] == actor->rosterLoc) { \
                 value = (match); \
             } \
         } \
     } while (0)
 
 // .text:0x000FDB30 size:0x24E8 mapped:0x8073CBC4
-BOOL fn_3_FDB30(void) {
-    CamDrawItem* item = (CamDrawItem*)currentDrawingItem;
+BOOL camScript_runCommands(void) {
+    CamTaskNode* task = (CamTaskNode*)currentDrawingItem;
     CamScript* ctx = CTX;
-    GameInitVariables* gs = &g_d_GameSettings;
-    GameControlsStruct* gl = &g_GameLogic;
-    u8* anim = animRelated;
-    int trackerB = g_Challenge.captain;
-    int trackerA = g_Challenge.difficulty;
+    GameInitVariables* settings = &g_d_GameSettings;
+    GameControlsStruct* gameLogic = &g_GameLogic;
+    u8* anim = g_MatchHudState;
+    int captain = g_Challenge.captain;
+    int difficulty = g_Challenge.difficulty;
     int value;
     int idx;
     int i;
-    CamActor* captainActor;
+    AnimObject* captainActor;
     s32* table;
 
-    CAMF(s16, 0xA72) += 1;
-    if (CAMF(s16, 0xA72) == 10000) {
-        CAMF(s16, 0xA72) = 0;
+    g_pCamera->scripts[0].scriptFrame += 1;
+    if (g_pCamera->scripts[0].scriptFrame == 10000) {
+        g_pCamera->scripts[0].scriptFrame = 0;
     }
 
-    if (ctx->_0008 != 0) {
-        ctx->_0008--;
+    if (ctx->waitFrames != 0) {
+        ctx->waitFrames--;
         camScript_advanceTime();
         return FALSE;
     }
-    if (ctx->_0014 != 0) {
-        ctx->_0014--;
+    if (ctx->holdSimulationFrames != 0) {
+        ctx->holdSimulationFrames--;
         camScript_advanceTime();
         return FALSE;
     }
 
     while (TRUE) {
-        switch (ctx->_0000[0]) {
-        case 1:
-            idx = g_pCamera->_28A8;
-            ((CamGlobal*)g_pCamera)->scripts[idx]._0118 = 0;
-            CAMSCRIPT(idx)._011C = 0;
-            CAMSCRIPT(idx)._0946 = 14;
-            CAMSCRIPT(idx)._0100 = 9.0f;
-            CAMSCRIPT(idx)._0104 = 2.0f;
-            CAMSCRIPT(idx)._0108 = 0.001f;
-            CAMSCRIPT(idx)._010C = 9.0f;
-            CAMSCRIPT(idx)._0110 = 2.0f;
-            CAMSCRIPT(idx)._0114 = 0.001f;
-            CAMSCRIPT(idx)._0934 = RandomInt_Sim(0x10000);
-            CAMSCRIPT(idx)._0988 = 0;
-            CAMSCRIPT(idx)._09B2 = 0;
-            CAMSCRIPT(idx)._09B4 = 0;
-            CAMSCRIPT(idx)._09B3 = 0;
-            CAMSCRIPT(idx)._09B5 = 0;
-            CAMSCRIPT(idx)._09AA = 0;
-            CAMSCRIPT(idx)._09A8 = 0;
-            CAMSCRIPT(idx)._0938 = -1;
-            CAMSCRIPT(idx)._093C = CAMSCRIPT(idx)._0938;
-            CAMSCRIPT(idx)._094C = 0;
-            CAMSCRIPT(idx)._09B9 = 0;
-            CAMSCRIPT(idx)._09B7 = 0;
-            CAMSCRIPT(idx)._0018 = 0;
-            CAMF(s16, 0xA72) = 0;
-            ctx->_0000 += 1;
+        switch (ctx->cmd[0]) {
+        case CAM_CMD_BEGIN:
+            idx = g_pCamera->viewport;
+            g_pCamera->scripts[idx].motionTime = 0;
+            g_pCamera->scripts[idx].motionLength = 0;
+            g_pCamera->scripts[idx].targetId = CAM_TARGET_NONE;
+            g_pCamera->scripts[idx].eyeSpringStiffness = 9.0f;
+            g_pCamera->scripts[idx].eyeSpringDamping = 2.0f;
+            g_pCamera->scripts[idx].eyeSpringLength = 0.001f;
+            g_pCamera->scripts[idx].aimSpringStiffness = 9.0f;
+            g_pCamera->scripts[idx].aimSpringDamping = 2.0f;
+            g_pCamera->scripts[idx].aimSpringLength = 0.001f;
+            g_pCamera->scripts[idx].randomRoll = RandomInt_Sim(0x10000);
+            g_pCamera->scripts[idx].crossfadeActive = 0;
+            g_pCamera->scripts[idx]._09B2 = 0;
+            g_pCamera->scripts[idx].filterInd = 0;
+            g_pCamera->scripts[idx]._09B3 = 0;
+            g_pCamera->scripts[idx].followTargetInd = 0;
+            g_pCamera->scripts[idx].followHeadingInd = 0;
+            g_pCamera->scripts[idx].ballCamActive = 0;
+            g_pCamera->scripts[idx].targetBone = -1;
+            g_pCamera->scripts[idx].prevTargetBone = g_pCamera->scripts[idx].targetBone;
+            g_pCamera->scripts[idx].targetOffsetIdx = 0;
+            g_pCamera->scripts[idx].splitScreenInd = 0;
+            g_pCamera->scripts[idx].trackBoneInd = 0;
+            g_pCamera->scripts[idx].finishedInd = 0;
+            g_pCamera->scripts[0].scriptFrame = 0;
+            ctx->cmd += 1;
             continue;
-        case 2:
+        case CAM_CMD_END:
             if (g_Stats.replayInd != 0) {
                 g_Stats.replayPending = 5;
-            } else if (lbl_3_common_bss_1323C->_25D == 2) {
-                int v = lbl_3_common_bss_1323C->_23E - 0x5C;
-                if (lbl_3_common_bss_1323C->_23C < v) {
-                    lbl_3_common_bss_1323C->_23C = v;
+            } else if (g_pCutsceneState->kind == CUTSCENE_KIND_CHAMPIONSHIP) {
+                int skipToFrame = g_pCutsceneState->endFrame - 0x5C;
+                if (g_pCutsceneState->frame < skipToFrame) {
+                    g_pCutsceneState->frame = skipToFrame;
                 }
             } else {
-                int v = lbl_3_common_bss_1323C->_23E - 8;
-                if (lbl_3_common_bss_1323C->_23C < v) {
-                    lbl_3_common_bss_1323C->_23C = v;
+                int skipToFrame = g_pCutsceneState->endFrame - 8;
+                if (g_pCutsceneState->frame < skipToFrame) {
+                    g_pCutsceneState->frame = skipToFrame;
                 }
             }
-            CAMSCRIPT(g_pCamera->_28A8)._09B9 = 0;
+            g_pCamera->scripts[g_pCamera->viewport].splitScreenInd = 0;
             setScissorMode(1);
             anim[0xAD] = 0;
-            ctx->_0018 = 1;
+            ctx->finishedInd = 1;
             return TRUE;
-        case 3:
+        case CAM_CMD_WAIT:
             camScript_advanceTime();
-            ctx->_0008 = ctx->_0000[1];
-            ctx->_0000 += 2;
+            ctx->waitFrames = ctx->cmd[1];
+            ctx->cmd += 2;
             break;
-        case 98:
+        case CAM_CMD_WAIT_98:
             camScript_advanceTime();
-            ctx->_0008 = ctx->_0000[1];
-            ctx->_0000 += 2;
+            ctx->waitFrames = ctx->cmd[1];
+            ctx->cmd += 2;
             break;
-        case 4:
-            if (CTX->_0118 > CTX->_011C) {
-                ctx->_0000 += 1;
+        case CAM_CMD_WAIT_MOTION_END:
+            if (CTX->motionTime > CTX->motionLength) {
+                ctx->cmd += 1;
                 continue;
             }
-            CTX->_0118 += 0x10000;
+            CTX->motionTime += CAM_TIME_FRAME;
             break;
-        case 5:
-            CTX->_0940 = ctx->_0000[1];
-            CTX->_0118 = 0;
-            fn_3_FC938();
-            ctx->_0000 += 2;
+        case CAM_CMD_SET_MOTION:
+            CTX->motionId = ctx->cmd[1];
+            CTX->motionTime = 0;
+            camScript_startMotion();
+            ctx->cmd += 2;
             continue;
-        case 38:
-            CTX->_0940 = (g_Batter.batterHand == 1) ? ctx->_0000[1] : ctx->_0000[2];
-            CTX->_0118 = 0;
-            fn_3_FC938();
-            ctx->_0000 += 3;
+        case CAM_CMD_SET_MOTION_BY_BATTER_HAND:
+            CTX->motionId = (g_Batter.batterHand == BATTING_HAND_LEFT) ? ctx->cmd[1] : ctx->cmd[2];
+            CTX->motionTime = 0;
+            camScript_startMotion();
+            ctx->cmd += 3;
             continue;
-        case 37:
-            CTX->_0940 = (CTX->_0986 > 1000) ? ctx->_0000[1] : ctx->_0000[2];
-            CTX->_0118 = 0;
-            fn_3_FC938();
-            ctx->_0000 += 3;
+        case CAM_CMD_SET_MOTION_BY_HIT_SIDE:
+            CTX->motionId = (CTX->hitAngle > 1000) ? ctx->cmd[1] : ctx->cmd[2];
+            CTX->motionTime = 0;
+            camScript_startMotion();
+            ctx->cmd += 3;
             continue;
-        case 6:
-            CTX->_09AA = 0;
-            CTX->_09B5 = 0;
-            CTX->_0946 = ctx->_0000[1];
-            ctx->_0000 += 2;
+        case CAM_CMD_SET_TARGET:
+            CTX->followHeadingInd = 0;
+            CTX->followTargetInd = 0;
+            CTX->targetId = ctx->cmd[1];
+            ctx->cmd += 2;
             continue;
-        case 30:
-            CTX->_09AA = 0;
-            CTX->_09B5 = 1;
-            CTX->_0946 = ctx->_0000[1];
-            ctx->_0000 += 2;
+        case CAM_CMD_SET_TARGET_FOLLOW:
+            CTX->followHeadingInd = 0;
+            CTX->followTargetInd = 1;
+            CTX->targetId = ctx->cmd[1];
+            ctx->cmd += 2;
             continue;
-        case 31:
-            CTX->_09AA = 1;
-            CTX->_09B5 = 1;
-            CTX->_0946 = ctx->_0000[1];
-            ctx->_0000 += 2;
+        case CAM_CMD_SET_TARGET_FOLLOW_HEADING:
+            CTX->followHeadingInd = 1;
+            CTX->followTargetInd = 1;
+            CTX->targetId = ctx->cmd[1];
+            ctx->cmd += 2;
             continue;
-        case 24:
-            CTX->_09AA = 0;
-            CTX->_0946 = 9;
-            ctx->_0000 += 1;
+        case CAM_CMD_SET_TARGET_BATTER_RUNNER:
+            CTX->followHeadingInd = 0;
+            CTX->targetId = CAM_TARGET_BATTER_RUNNER;
+            ctx->cmd += 1;
             continue;
-        case 33:
-            CTX->_09AA = 0;
-            CTX->_09B5 = 1;
-            CTX->_0946 = storedInningInfo.catches[0].fielderIndex;
-            ctx->_0000 += 1;
+        case CAM_CMD_SET_TARGET_FIRST_CATCHER:
+            CTX->followHeadingInd = 0;
+            CTX->followTargetInd = 1;
+            CTX->targetId = storedInningInfo.catches[0].fielderIndex;
+            ctx->cmd += 1;
             continue;
-        case 7:
-            CTX->_09B1 = ctx->_0000[1];
-            ctx->_0000 += 2;
+        case CAM_CMD_SET_MOTION_LOOP:
+            CTX->motionLoopInd = ctx->cmd[1];
+            ctx->cmd += 2;
             continue;
-        case 8:
-            CTX->_09B2 = ctx->_0000[1];
-            ctx->_0000 += 2;
+        case CAM_CMD_SET_09B2:
+            CTX->_09B2 = ctx->cmd[1];
+            ctx->cmd += 2;
             continue;
-        case 9:
-            CTX->_09B4 = ctx->_0000[1];
-            ctx->_0000 += 2;
+        case CAM_CMD_SET_FILTER:
+            CTX->filterInd = ctx->cmd[1];
+            ctx->cmd += 2;
             continue;
-        case 10:
-            CTX->_09B3 = ctx->_0000[1];
-            ctx->_0000 += 2;
+        case CAM_CMD_SET_09B3:
+            CTX->_09B3 = ctx->cmd[1];
+            ctx->cmd += 2;
             continue;
-        case 11:
-            CTX->_09B5 = ctx->_0000[1];
-            ctx->_0000 += 2;
+        case CAM_CMD_SET_FOLLOW_TARGET:
+            CTX->followTargetInd = ctx->cmd[1];
+            ctx->cmd += 2;
             continue;
-        case 12:
-            CTX->_0100 = (f32)ctx->_0000[1] / 1000.0f;
-            CTX->_0104 = (f32)ctx->_0000[2] / 1000.0f;
-            CTX->_0108 = (f32)ctx->_0000[3] / 1000.0f;
-            ctx->_0000 += 4;
+        case CAM_CMD_SET_EYE_SPRING:
+            CTX->eyeSpringStiffness = (f32)ctx->cmd[1] / 1000.0f;
+            CTX->eyeSpringDamping = (f32)ctx->cmd[2] / 1000.0f;
+            CTX->eyeSpringLength = (f32)ctx->cmd[3] / 1000.0f;
+            ctx->cmd += 4;
             continue;
-        case 13:
-            CTX->_010C = (f32)ctx->_0000[1] / 1000.0f;
-            CTX->_0110 = (f32)ctx->_0000[2] / 1000.0f;
-            CTX->_0114 = (f32)ctx->_0000[3] / 1000.0f;
-            ctx->_0000 += 4;
+        case CAM_CMD_SET_AIM_SPRING:
+            CTX->aimSpringStiffness = (f32)ctx->cmd[1] / 1000.0f;
+            CTX->aimSpringDamping = (f32)ctx->cmd[2] / 1000.0f;
+            CTX->aimSpringLength = (f32)ctx->cmd[3] / 1000.0f;
+            ctx->cmd += 4;
             continue;
-        case 14:
-            table = CAM_SCRIPT_TABLE(ctx->_0000[1]);
-            CTX->_0940 = table[RandomInt_Sim(ctx->_0000[2])];
-            CTX->_0118 = 0;
-            fn_3_FC938();
-            ctx->_0000 += 3;
+        case CAM_CMD_SET_RANDOM_MOTION:
+            table = camMotionSets[ctx->cmd[1]];
+            CTX->motionId = table[RandomInt_Sim(ctx->cmd[2])];
+            CTX->motionTime = 0;
+            camScript_startMotion();
+            ctx->cmd += 3;
             continue;
-        case 35:
-            if (CTX->_0986 > 1000) {
-                table = CAM_SCRIPT_TABLE(ctx->_0000[1]);
+        case CAM_CMD_SET_RANDOM_MOTION_BY_HIT_SIDE:
+            if (CTX->hitAngle > 1000) {
+                table = camMotionSets[ctx->cmd[1]];
             } else {
-                table = CAM_SCRIPT_TABLE(ctx->_0000[2]);
+                table = camMotionSets[ctx->cmd[2]];
             }
-            CTX->_0940 = table[RandomInt_Sim(ctx->_0000[3])];
-            CTX->_0118 = 0;
-            fn_3_FC938();
-            ctx->_0000 += 4;
+            CTX->motionId = table[RandomInt_Sim(ctx->cmd[3])];
+            CTX->motionTime = 0;
+            camScript_startMotion();
+            ctx->cmd += 4;
             continue;
-        case 36:
-            if (g_Batter.batterHand == 1) {
-                table = CAM_SCRIPT_TABLE(ctx->_0000[1]);
+        case CAM_CMD_SET_RANDOM_MOTION_BY_BATTER_HAND:
+            if (g_Batter.batterHand == BATTING_HAND_LEFT) {
+                table = camMotionSets[ctx->cmd[1]];
             } else {
-                table = CAM_SCRIPT_TABLE(ctx->_0000[2]);
+                table = camMotionSets[ctx->cmd[2]];
             }
-            CTX->_0940 = table[RandomInt_Sim(ctx->_0000[3])];
-            CTX->_0118 = 0;
-            fn_3_FC938();
-            ctx->_0000 += 4;
+            CTX->motionId = table[RandomInt_Sim(ctx->cmd[3])];
+            CTX->motionTime = 0;
+            camScript_startMotion();
+            ctx->cmd += 4;
             continue;
-        case 15:
+        case CAM_CMD_WAIT_PITCH_RELEASE:
             camScript_advanceTime();
-            if (g_Stats.playFrameCounter == CTX->_0954 + ctx->_0000[1]) {
-                ctx->_0000 += 2;
+            if (g_Stats.playFrameCounter == CTX->pitchReleaseFrame + ctx->cmd[1]) {
+                ctx->cmd += 2;
                 continue;
             }
             break;
-        case 16:
+        case CAM_CMD_WAIT_SWING_START:
             camScript_advanceTime();
-            if (g_Stats.playFrameCounter != CTX->_0956 + ctx->_0000[1]) {
+            if (g_Stats.playFrameCounter != CTX->swingStartFrame + ctx->cmd[1]) {
                 break;
             }
-            ctx->_0000 += 2;
+            ctx->cmd += 2;
             continue;
-        case 17:
+        case CAM_CMD_WAIT_CONTACT:
             camScript_advanceTime();
-            if (g_Stats.playFrameCounter != CTX->_0958 + ctx->_0000[1]) {
+            if (g_Stats.playFrameCounter != CTX->contactFrame + ctx->cmd[1]) {
                 break;
             }
-            ctx->_0000 += 2;
+            ctx->cmd += 2;
             continue;
-        case 18:
+        case CAM_CMD_WAIT_PREDICTED_HIT:
             camScript_advanceTime();
-            if (g_Stats.playFrameCounter != CTX->_095A + ctx->_0000[1]) {
+            if (g_Stats.playFrameCounter != CTX->predictedHitFrame + ctx->cmd[1]) {
                 break;
             }
-            ctx->_0000 += 2;
+            ctx->cmd += 2;
             continue;
-        case 19:
+        case CAM_CMD_WAIT_DEAD_BALL:
             camScript_advanceTime();
-            if (g_Stats.playFrameCounter != CTX->_095E + ctx->_0000[1]) {
+            if (g_Stats.playFrameCounter != CTX->deadBallFrame + ctx->cmd[1]) {
                 break;
             }
-            ctx->_0000 += 2;
+            ctx->cmd += 2;
             continue;
-        case 20:
+        case CAM_CMD_WAIT_BALL_HELD:
             camScript_advanceTime();
-            if (g_Stats.playFrameCounter != CTX->_0960 + ctx->_0000[1]) {
+            if (g_Stats.playFrameCounter != CTX->ballHeldFrame + ctx->cmd[1]) {
                 break;
             }
-            ctx->_0000 += 2;
+            ctx->cmd += 2;
             continue;
-        case 21:
+        case CAM_CMD_WAIT_BODY_CHECK:
             camScript_advanceTime();
-            if (g_Stats.playFrameCounter != CTX->_0962 + ctx->_0000[1]) {
+            if (g_Stats.playFrameCounter != CTX->bodyCheckFrame + ctx->cmd[1]) {
                 break;
             }
-            ctx->_0000 += 2;
+            ctx->cmd += 2;
             continue;
-        case 22:
+        case CAM_CMD_WAIT_RUNNER_ADVANCE:
             camScript_advanceTime();
-            if (g_Stats.playFrameCounter != CTX->_099B[ctx->_0000[1]] + ctx->_0000[2]) {
+            // BUG: adds the offset to the flag instead of runnerAdvanceFrames. No script uses the command.
+            if (g_Stats.playFrameCounter != CTX->runnerAdvancedInd[ctx->cmd[1]] + ctx->cmd[2]) {
                 break;
             }
-            ctx->_0000 += 3;
+            ctx->cmd += 3;
             continue;
-        case 23:
+        case CAM_CMD_HOLD_SIMULATION:
             camScript_advanceTime();
-            ctx->_0014 = ctx->_0000[1];
-            ctx->_0000 += 2;
+            ctx->holdSimulationFrames = ctx->cmd[1];
+            ctx->cmd += 2;
             break;
-        case 25: {
-            CamScript* v;
-            u8 slot;
+        case CAM_CMD_WAIT_SCORER_ON_THIRD: {
+            CamScript* script;
+            u8 runner;
             camScript_advanceTime();
-            v = CTX;
-            slot = v->_099F;
-            if (g_Stats.playFrameCounter == v->_096C[slot] + ctx->_0000[1]) {
-                ctx->_0000 += 2;
+            script = CTX;
+            runner = script->lastRunnerScored;
+            if (g_Stats.playFrameCounter == script->runnerOnThirdFrames[runner] + ctx->cmd[1]) {
+                ctx->cmd += 2;
                 continue;
             }
-            if (slot != 3) {
+            if (runner != 3) {
                 break;
             }
-            ctx->_0000 += 2;
+            ctx->cmd += 2;
             continue;
         }
-        case 76:
-            CTX->_09AA = 0;
-            CTX->_09B5 = 0;
-            if (CTX->_099F == 1) {
-                CTX->_0946 = 10;
+        case CAM_CMD_SET_TARGET_SCORER:
+            CTX->followHeadingInd = 0;
+            CTX->followTargetInd = 0;
+            if (CTX->lastRunnerScored == 1) {
+                CTX->targetId = CAM_TARGET_RUNNER_FROM_FIRST;
             } else {
-                CTX->_0946 = 11;
+                CTX->targetId = CAM_TARGET_RUNNER_FROM_SECOND;
             }
-            ctx->_0000 += 1;
+            ctx->cmd += 1;
             continue;
-        case 26:
+        case CAM_CMD_WAIT_RUNNER_SCORED:
             camScript_advanceTime();
-            if (g_Stats.playFrameCounter != CTX->_0974 + ctx->_0000[1]) {
+            if (g_Stats.playFrameCounter != CTX->runnerScoredFrame + ctx->cmd[1]) {
                 break;
             }
-            ctx->_0000 += 2;
+            ctx->cmd += 2;
             continue;
-        case 27:
+        case CAM_CMD_WAIT_SAC_FLY_ATTEMPT:
             camScript_advanceTime();
-            if (g_Stats.playFrameCounter != CTX->_0976 + ctx->_0000[1]) {
+            if (g_Stats.playFrameCounter != CTX->sacFlyAttemptFrame + ctx->cmd[1]) {
                 break;
             }
-            ctx->_0000 += 2;
+            ctx->cmd += 2;
             continue;
-        case 28:
-            ctx->_0000 += 4;
+        case CAM_CMD_SKIP_28:
+            ctx->cmd += 4;
             break;
-        case 29:
-            if (CTX->_099F == 3) {
-                ctx->_0000 = CAM_LABEL(ctx->_0000[1]);
+        case CAM_CMD_GOTO_IF_SCORER_FROM_THIRD:
+            if (CTX->lastRunnerScored == 3) {
+                ctx->cmd = camSceneScripts[ctx->cmd[1]];
             } else {
-                ctx->_0000 += 2;
+                ctx->cmd += 2;
             }
             continue;
-        case 32:
-            if (CTX->_0962 != 0) {
-                ctx->_0000 = CAM_LABEL(ctx->_0000[1]);
+        case CAM_CMD_GOTO_IF_BODY_CHECK:
+            if (CTX->bodyCheckFrame != 0) {
+                ctx->cmd = camSceneScripts[ctx->cmd[1]];
             } else {
-                ctx->_0000 += 2;
+                ctx->cmd += 2;
             }
             continue;
-        case 34:
+        case CAM_CMD_WAIT_STRIKEOUT:
             camScript_advanceTime();
-            if (g_Stats.playFrameCounter != CTX->_097C + ctx->_0000[1]) {
+            if (g_Stats.playFrameCounter != CTX->strikeoutFrame + ctx->cmd[1]) {
                 break;
             }
-            ctx->_0000 += 2;
+            ctx->cmd += 2;
             continue;
-        case 39:
-            CAMF(s16, 0xA72) = 0;
-            lbl_3_common_bss_1323C->_23E = ctx->_0000[1];
-            ctx->_0000 += 2;
+        case CAM_CMD_SET_SCENE_LENGTH:
+            g_pCamera->scripts[0].scriptFrame = 0;
+            g_pCutsceneState->endFrame = ctx->cmd[1];
+            ctx->cmd += 2;
             continue;
-        case 40:
-            animSetup_applyEntry(ctx->_0000[1], 0);
-            ctx->_0000 += 2;
+        case CAM_CMD_ANIM_SETUP:
+            animSetup_applyEntry(ctx->cmd[1], 0);
+            ctx->cmd += 2;
             continue;
-        case 100:
-            animSetup_applyEntry(ctx->_0000[1], 1);
-            ctx->_0000 += 2;
+        case CAM_CMD_QUEUE_ANIM_SETUP:
+            animSetup_applyEntry(ctx->cmd[1], 1);
+            ctx->cmd += 2;
             continue;
-        case 62:
-            if (g_Batter.batterHand == 1) {
-                animSetup_applyEntry(ctx->_0000[1], 0);
-                ctx->_0000 += 3;
+        case CAM_CMD_ANIM_SETUP_BY_BATTER_HAND:
+            if (g_Batter.batterHand == BATTING_HAND_LEFT) {
+                animSetup_applyEntry(ctx->cmd[1], 0);
+                ctx->cmd += 3;
             } else {
-                animSetup_applyEntry(ctx->_0000[2], 0);
-                ctx->_0000 += 3;
+                animSetup_applyEntry(ctx->cmd[2], 0);
+                ctx->cmd += 3;
             }
             continue;
-        case 41:
+        case CAM_CMD_WAIT_LAST_FRAME:
             camScript_advanceTime();
-            if (lbl_3_common_bss_1323C->_23E - 1 != lbl_3_common_bss_1323C->_23C) {
+            if (g_pCutsceneState->endFrame - 1 != g_pCutsceneState->frame) {
                 break;
             }
-            if (CAMF(u16, 0xAAA) == 0) {
-                CAMF(u16, 0xAAA) = 1;
-                CAMF(s16, 0xAAE) = 2;
-                insertSceneTask(fn_3_21DE4, 6);
+            if (g_pCamera->scripts[0].holdPictureActive == 0) {
+                g_pCamera->scripts[0].holdPictureActive = 1;
+                g_pCamera->scripts[0].holdPictureFrames = 2;
+                insertSceneTask(cutscene_holdPictureTask, 6);
             }
-            ctx->_0000 += 1;
+            ctx->cmd += 1;
             continue;
-        case 42:
-            fn_3_7BC0C();
-            ctx->_0000 += 1;
+        case CAM_CMD_REQUEST_REPLAY:
+            stats_requestReplay();
+            ctx->cmd += 1;
             continue;
-        case 43:
-            fn_3_7BBF8();
-            ctx->_0000 += 1;
+        case CAM_CMD_REQUEST_REPLAY_2:
+            stats_requestReplay2();
+            ctx->cmd += 1;
             continue;
-        case 44:
-            ctx->_0000 += 2;
+        case CAM_CMD_SKIP_44:
+            ctx->cmd += 2;
             continue;
-        case 70: {
-            CamMarkerSrc* entry;
+        case CAM_CMD_WALK_TO: {
+            CamWalkTarget* entry;
             u8 idx;
-            lbl_3_common_bss_1323C->_27F = 1;
-            entry = &lbl_3_data_1F18C[ctx->_0000[1]];
-            idx = entry->actorIdx;
-            lbl_3_common_bss_1323C->markers[idx]._28 = 0;
-            lbl_3_common_bss_1323C->markers[idx]._29 = 1;
-            lbl_3_common_bss_1323C->markers[idx]._14 = entry->_0C;
-            memcpy(&lbl_3_common_bss_1323C->markers[idx], &entry->pos, sizeof(VecXYZ));
-            ctx->_0000 += 2;
+            g_pCutsceneState->walkMode = CUTSCENE_WALK_MODE_TARGET_SPEED;
+            entry = &camWalkTargets[ctx->cmd[1]];
+            idx = entry->slot;
+            g_pCutsceneState->walks[idx].doneInd = 0;
+            g_pCutsceneState->walks[idx].activeInd = 1;
+            g_pCutsceneState->walks[idx].speed = entry->speed;
+            memcpy(&g_pCutsceneState->walks[idx].pos, &entry->pos, sizeof(VecXYZ));
+            ctx->cmd += 2;
             continue;
         }
-        case 99: {
-            CamMarkerSrc* entry;
-            CamActor* actor;
+        case CAM_CMD_WALK_TO_AT_CHARACTER_SPEED: {
+            CamWalkTarget* entry;
+            AnimObject* actor;
             u8 idx;
-            lbl_3_common_bss_1323C->_27F = 2;
-            entry = &lbl_3_data_1F18C[ctx->_0000[1]];
-            idx = entry->actorIdx;
+            g_pCutsceneState->walkMode = CUTSCENE_WALK_MODE_CHARACTER_SPEED;
+            entry = &camWalkTargets[ctx->cmd[1]];
+            idx = entry->slot;
             actor = ANIM_OBJ(idx);
-            lbl_3_common_bss_1323C->markers[idx]._28 = 0;
-            lbl_3_common_bss_1323C->markers[idx]._29 = 1;
-            lbl_3_common_bss_1323C->markers[idx]._14 = lbl_3_data_1F1F0[actor->_252];
-            memcpy(&lbl_3_common_bss_1323C->markers[idx], &entry->pos, sizeof(VecXYZ));
-            ctx->_0000 += 2;
+            g_pCutsceneState->walks[idx].doneInd = 0;
+            g_pCutsceneState->walks[idx].activeInd = 1;
+            g_pCutsceneState->walks[idx].speed = characterWalkSpeeds[actor->charId];
+            memcpy(&g_pCutsceneState->walks[idx].pos, &entry->pos, sizeof(VecXYZ));
+            ctx->cmd += 2;
             continue;
         }
-        case 102: {
-            CamMarkerSrc* entry;
-            CamActor* actor;
+        case CAM_CMD_WALK_TO_DURING_ANIM: {
+            CamWalkTarget* entry;
+            AnimObject* actor;
             u8 idx;
-            f32 d;
-            lbl_3_common_bss_1323C->_27F = 3;
-            entry = &lbl_3_data_1F18C[ctx->_0000[1]];
-            idx = entry->actorIdx;
+            f32 frames;
+            g_pCutsceneState->walkMode = CUTSCENE_WALK_MODE_DURING_ANIM;
+            entry = &camWalkTargets[ctx->cmd[1]];
+            idx = entry->slot;
             actor = ANIM_OBJ(idx);
             if (actor != NULL) {
-                lbl_3_common_bss_1323C->markers[idx]._28 = 0;
-                lbl_3_common_bss_1323C->markers[idx]._29 = 1;
-                memcpy(&lbl_3_common_bss_1323C->markers[idx], &entry->pos, sizeof(VecXYZ));
-                lbl_3_common_bss_1323C->markers[idx]._18 =
-                    0.3f + (f32)fabs(PSVECDistance((Vec*)&lbl_3_common_bss_1323C->markers[idx], (Vec*)&actor->pos));
-                d = actor->_068 / 2;
-                if (d == 0.0f) {
-                    d = 1.0f;
+                g_pCutsceneState->walks[idx].doneInd = 0;
+                g_pCutsceneState->walks[idx].activeInd = 1;
+                memcpy(&g_pCutsceneState->walks[idx].pos, &entry->pos, sizeof(VecXYZ));
+                g_pCutsceneState->walks[idx].dist =
+                    0.3f + (f32)fabs(PSVECDistance((Vec*)&g_pCutsceneState->walks[idx].pos, (Vec*)&actor->pos));
+                frames = actor->framesLeft / 2;
+                if (frames == 0.0f) {
+                    frames = 1.0f;
                 }
-                lbl_3_common_bss_1323C->markers[idx]._14 = lbl_3_common_bss_1323C->markers[idx]._18 / d;
-                lbl_3_common_bss_1323C->markers[idx]._20 = d;
-                lbl_3_common_bss_1323C->markers[idx]._1C = lbl_3_data_1F2C8[actor->_252];
+                g_pCutsceneState->walks[idx].speed = g_pCutsceneState->walks[idx].dist / frames;
+                g_pCutsceneState->walks[idx].walkFrames = frames;
+                g_pCutsceneState->walks[idx].stopFrames = characterWalkStopFrames[actor->charId];
             }
-            ctx->_0000 += 2;
+            ctx->cmd += 2;
             continue;
         }
-        case 45:
-            ctx->_0000 = CAM_LABEL(ctx->_0000[1]);
+        case CAM_CMD_GOTO:
+            ctx->cmd = camSceneScripts[ctx->cmd[1]];
             continue;
-        case 46:
-            CTX->_0934 = RandomInt_Sim(0x10000);
-            ctx->_0000 += 1;
+        case CAM_CMD_ROLL_RANDOM:
+            CTX->randomRoll = RandomInt_Sim(0x10000);
+            ctx->cmd += 1;
             continue;
-        case 47:
-            value = CTX->_0934 % ctx->_0000[2];
-            CTX->_0940 = CAM_SCRIPT_TABLE(ctx->_0000[1] + value)[ctx->_0000[3]];
-            CTX->_0118 = 0;
-            fn_3_FC938();
-            ctx->_0000 += 4;
+        case CAM_CMD_SET_MOTION_ROLLED:
+            value = CTX->randomRoll % ctx->cmd[2];
+            CTX->motionId = camMotionSets[ctx->cmd[1] + value][ctx->cmd[3]];
+            CTX->motionTime = 0;
+            camScript_startMotion();
+            ctx->cmd += 4;
             continue;
-        case 48:
-            if (CAMF(u16, 0xAA8) == 0) {
-                CAMF(u16, 0xAA8) = 1;
-                CAMF(s16, 0xAAC) = ctx->_0000[1];
-                insertSceneTask(fn_3_21C90, 6);
+        case CAM_CMD_CROSSFADE:
+            if (g_pCamera->scripts[0].crossfadeActive == 0) {
+                g_pCamera->scripts[0].crossfadeActive = 1;
+                g_pCamera->scripts[0].crossfadeFrames = ctx->cmd[1];
+                insertSceneTask(cutscene_crossfadeTask, 6);
             }
-            ctx->_0000 += 2;
+            ctx->cmd += 2;
             continue;
-        case 104:
-            if (CAMF(u16, 0xAAA) == 0) {
-                CAMF(u16, 0xAAA) = 1;
-                CAMF(s16, 0xAAE) = ctx->_0000[1];
-                insertSceneTask(fn_3_21DE4, 6);
+        case CAM_CMD_HOLD_PICTURE:
+            if (g_pCamera->scripts[0].holdPictureActive == 0) {
+                g_pCamera->scripts[0].holdPictureActive = 1;
+                g_pCamera->scripts[0].holdPictureFrames = ctx->cmd[1];
+                insertSceneTask(cutscene_holdPictureTask, 6);
             }
-            ctx->_0000 += 2;
+            ctx->cmd += 2;
             continue;
-        case 49: {
-            int first = (g_Batter.batterHand == 1) ? ctx->_0000[1] : ctx->_0000[2];
-            CTX->_0940 = CAM_SCRIPT_TABLE(first + CTX->_0934 % ctx->_0000[3])[ctx->_0000[4]];
-            CTX->_0118 = 0;
-            fn_3_FC938();
-            ctx->_0000 += 5;
+        case CAM_CMD_SET_MOTION_ROLLED_BY_BATTER_HAND: {
+            int firstSet = (g_Batter.batterHand == BATTING_HAND_LEFT) ? ctx->cmd[1] : ctx->cmd[2];
+            CTX->motionId = camMotionSets[firstSet + CTX->randomRoll % ctx->cmd[3]][ctx->cmd[4]];
+            CTX->motionTime = 0;
+            camScript_startMotion();
+            ctx->cmd += 5;
             continue;
         }
-        case 50:
+        case CAM_CMD_WAIT_ANIM_END:
             camScript_advanceTime();
-            if (CTX->_0118 > 0x30000 && fn_3_2281C(ctx->_0000[1]) != 0) {
-                ctx->_0000 += 2;
+            if (CTX->motionTime > 3 * CAM_TIME_FRAME && isActorAnimFinished(ctx->cmd[1]) != 0) {
+                ctx->cmd += 2;
                 continue;
             }
             break;
-        case 77:
+        case CAM_CMD_WAIT_CAPTAIN_ANIM_END:
             camScript_advanceTime();
-            if (CTX->_0118 > 0x30000 && fn_3_2273C(ctx->_0000[1]) != 0) {
-                ctx->_0000 += 2;
+            if (CTX->motionTime > 3 * CAM_TIME_FRAME && isCaptainFielderAnimFinished(ctx->cmd[1]) != 0) {
+                ctx->cmd += 2;
                 continue;
             }
             break;
-        case 51:
-            fn_3_21C7C(ctx->_0000[1], ctx->_0000[2]);
-            ctx->_0000 += 3;
+        case CAM_CMD_SHOW_SLOT:
+            cutscene_setActorDisplayState(ctx->cmd[1], ctx->cmd[2]);
+            ctx->cmd += 3;
             continue;
-        case 52:
-        case 53:
-        case 54:
-        case 55:
-            CTX->_09A8 = ctx->_0000[1];
-            CTX->_0946 = 13;
-            CTX->_09B4 = 0;
-            switch (ctx->_0000[0]) {
-            case 0x34:
-                CTX->_09A9 = 0;
+        case CAM_CMD_BALL_CAM_LOOK_AHEAD:
+        case CAM_CMD_BALL_CAM_LOOK_AHEAD_LEVEL:
+        case CAM_CMD_BALL_CAM_LOOK_BACK:
+        case CAM_CMD_BALL_CAM_LOOK_BACK_LEVEL:
+            CTX->ballCamActive = ctx->cmd[1];
+            CTX->targetId = CAM_TARGET_BALL;
+            CTX->filterInd = 0;
+            switch (ctx->cmd[0]) {
+            case CAM_CMD_BALL_CAM_LOOK_AHEAD:
+                CTX->ballCamMode = CAM_BALL_MODE_LOOK_AHEAD;
                 break;
-            case 0x35:
-                CTX->_09A9 = 1;
+            case CAM_CMD_BALL_CAM_LOOK_AHEAD_LEVEL:
+                CTX->ballCamMode = CAM_BALL_MODE_LOOK_AHEAD_LEVEL;
                 break;
-            case 0x36:
-                CTX->_09A9 = 2;
+            case CAM_CMD_BALL_CAM_LOOK_BACK:
+                CTX->ballCamMode = CAM_BALL_MODE_LOOK_BACK;
                 break;
-            case 0x37:
-                CTX->_09A9 = 3;
+            case CAM_CMD_BALL_CAM_LOOK_BACK_LEVEL:
+                CTX->ballCamMode = CAM_BALL_MODE_LOOK_BACK_LEVEL;
                 break;
             }
-            ctx->_0000 += 2;
+            ctx->cmd += 2;
             continue;
-        case 56:
-        case 57:
-        case 58:
-        case 59:
-        case 61:
-            CTX->_09AA = 0;
-            CTX->_09B5 = 1;
-            CTX->_0946 = 13;
-            CTX->_09A8 = ctx->_0000[1];
-            CTX->_0946 = 13;
-            switch (ctx->_0000[0]) {
-            case 0x38:
-                CTX->_09A9 = 4;
+        case CAM_CMD_BALL_CAM_BEHIND:
+        case CAM_CMD_BALL_CAM_BEHIND_LEVEL:
+        case CAM_CMD_BALL_CAM_AHEAD:
+        case CAM_CMD_BALL_CAM_AHEAD_LEVEL:
+        case CAM_CMD_BALL_CAM_TURN_WITH_PATH:
+            CTX->followHeadingInd = 0;
+            CTX->followTargetInd = 1;
+            CTX->targetId = CAM_TARGET_BALL;
+            CTX->ballCamActive = ctx->cmd[1];
+            CTX->targetId = CAM_TARGET_BALL;
+            switch (ctx->cmd[0]) {
+            case CAM_CMD_BALL_CAM_BEHIND:
+                CTX->ballCamMode = CAM_BALL_MODE_BEHIND;
                 break;
-            case 0x39:
-                CTX->_09A9 = 5;
+            case CAM_CMD_BALL_CAM_BEHIND_LEVEL:
+                CTX->ballCamMode = CAM_BALL_MODE_BEHIND_LEVEL;
                 break;
-            case 0x3A:
-                CTX->_09A9 = 6;
+            case CAM_CMD_BALL_CAM_AHEAD:
+                CTX->ballCamMode = CAM_BALL_MODE_AHEAD;
                 break;
-            case 0x3B:
-                CTX->_09A9 = 7;
+            case CAM_CMD_BALL_CAM_AHEAD_LEVEL:
+                CTX->ballCamMode = CAM_BALL_MODE_AHEAD_LEVEL;
                 break;
-            case 0x3D:
-                CTX->_09A9 = 8;
+            case CAM_CMD_BALL_CAM_TURN_WITH_PATH:
+                CTX->ballCamMode = CAM_BALL_MODE_TURN_WITH_PATH;
                 break;
             }
-            ctx->_0000 += 2;
+            ctx->cmd += 2;
             continue;
-        case 60:
+        case CAM_CMD_WAIT_BIG_PLAY:
             camScript_advanceTime();
-            if (g_Stats.playFrameCounter != CTX->_0984 + ctx->_0000[1]) {
+            if (g_Stats.playFrameCounter != CTX->bigPlayFrame + ctx->cmd[1]) {
                 break;
             }
-            ctx->_0000 += 2;
+            ctx->cmd += 2;
             continue;
-        case 63: {
-            int k = CTX->_0946;
-            if (k < 9 && k >= 0) {
-                CTX->_0938 = lbl_3_data_3B4C[g_Fielders[k].CharID];
-            } else if (k < 13 && k >= 0) {
-                CTX->_0938 = lbl_3_data_3B4C[g_Runners[k - 9].charID];
+        case CAM_CMD_SET_TARGET_DEFAULT_BONE: {
+            int target = CTX->targetId;
+            if (target < CAM_TARGET_BATTER_RUNNER && target >= 0) {
+                CTX->targetBone = cameraTargetBodyParts[g_Fielders[target].CharID];
+            } else if (target < CAM_TARGET_BALL && target >= 0) {
+                CTX->targetBone = cameraTargetBodyParts[g_Runners[target - CAM_TARGET_BATTER_RUNNER].charID];
             }
-            ctx->_0000 += 2;
+            ctx->cmd += 2;
             continue;
         }
-        case 87:
-            CTX->_0938 = lbl_3_data_3B4C[g_Fielders[ctx->_0000[1]].CharID];
-            ctx->_0000 += 2;
+        case CAM_CMD_SET_TARGET_BONE_FROM_FIELDER:
+            CTX->targetBone = cameraTargetBodyParts[g_Fielders[ctx->cmd[1]].CharID];
+            ctx->cmd += 2;
             continue;
-        case 64:
-            CTX->_09B9 = ctx->_0000[1];
-            if (CTX->_09B9 == 1) {
+        case CAM_CMD_SET_SPLIT_SCREEN:
+            CTX->splitScreenInd = ctx->cmd[1];
+            if (CTX->splitScreenInd == 1) {
                 setScissorMode(2);
                 anim[0xAD] = 1;
             } else {
                 setScissorMode(1);
                 anim[0xAD] = 0;
             }
-            ctx->_0000 += 2;
+            ctx->cmd += 2;
             continue;
-        case 65:
-        case 66: {
-            int a;
-            int b;
-            CTX->_09B9 = 1;
-            if (ctx->_0000[2] >= 0) {
+        case CAM_CMD_START_SPLIT_SCREEN:
+        case CAM_CMD_START_SPLIT_SCREEN_BY_BATTER_HAND: {
+            int scene;
+            int secondScene;
+            CTX->splitScreenInd = 1;
+            if (ctx->cmd[2] >= 0) {
                 setScissorMode(2);
                 anim[0xAD] = 1;
             } else {
                 setScissorMode(1);
                 anim[0xAD] = 0;
             }
-            if (ctx->_0000[0] == 0x41) {
-                a = ctx->_0000[1];
-                b = ctx->_0000[2];
-            } else if (g_Batter.batterHand == 1) {
-                a = ctx->_0000[1];
-                b = ctx->_0000[2];
+            if (ctx->cmd[0] == CAM_CMD_START_SPLIT_SCREEN) {
+                scene = ctx->cmd[1];
+                secondScene = ctx->cmd[2];
+            } else if (g_Batter.batterHand == BATTING_HAND_LEFT) {
+                scene = ctx->cmd[1];
+                secondScene = ctx->cmd[2];
             } else {
-                a = ctx->_0000[3];
-                b = ctx->_0000[4];
+                scene = ctx->cmd[3];
+                secondScene = ctx->cmd[4];
             }
-            CAMSCRIPT(1)._09AB = 1;
-            CAMSCRIPT(1)._09AC = 1;
-            CAMSCRIPT(1)._09AF = 1;
-            CAMSCRIPT(1)._09B0 = 1;
-            CAMSCRIPT(1)._0018 = 0;
-            CAMSCRIPT(1)._0008 = 0;
-            CAMSCRIPT(1)._0014 = 0;
-            CAMSCRIPT(1)._092C = b;
-            CAMSCRIPT(1)._09AE = 1;
-            CAMSCRIPT(1)._0118 = 0;
-            CAMSCRIPT(1)._0944 = 0;
-            CAMSCRIPT(1)._0000 = CAM_LABEL(b);
-            CAMSCRIPT(0)._0000 = CAM_LABEL(a);
-            g_pCamera->_28A9 = 1;
+            g_pCamera->scripts[1].activeInd = 1;
+            g_pCamera->scripts[1].useScriptFov = 1;
+            g_pCamera->scripts[1]._09AF = 1;
+            g_pCamera->scripts[1]._09B0 = 1;
+            g_pCamera->scripts[1].finishedInd = 0;
+            g_pCamera->scripts[1].waitFrames = 0;
+            g_pCamera->scripts[1].holdSimulationFrames = 0;
+            g_pCamera->scripts[1].sceneId = secondScene;
+            g_pCamera->scripts[1].runningInd = 1;
+            g_pCamera->scripts[1].motionTime = 0;
+            g_pCamera->scripts[1].updateState = 0;
+            g_pCamera->scripts[1].cmd = camSceneScripts[secondScene];
+            g_pCamera->scripts[0].cmd = camSceneScripts[scene];
+            g_pCamera->splitScreenStarted = 1;
             break;
         }
-        case 67:
-            ctx->_000C = ctx->_0000[1];
-            ctx->_0010 = 0;
-            ctx->_0004 = ctx->_0000 + 2;
-            ctx->_0000 += 2;
+        case CAM_CMD_LOOP_START:
+            ctx->loopCount = ctx->cmd[1];
+            ctx->loopsDone = 0;
+            ctx->loopStart = ctx->cmd + 2;
+            ctx->cmd += 2;
             continue;
-        case 68:
-            if (ctx->_000C == -1) {
-                ctx->_0000 = ctx->_0004;
+        case CAM_CMD_LOOP_END:
+            if (ctx->loopCount == -1) {
+                ctx->cmd = ctx->loopStart;
                 continue;
             }
-            if (ctx->_0010 == ctx->_000C) {
-                ctx->_0000 += 1;
+            if (ctx->loopsDone == ctx->loopCount) {
+                ctx->cmd += 1;
                 continue;
             }
-            ctx->_0010++;
-            ctx->_0000 = ctx->_0004;
+            ctx->loopsDone++;
+            ctx->cmd = ctx->loopStart;
             continue;
-        case 69:
+        case CAM_CMD_WAIT_WALK_END:
             camScript_advanceTime();
-            idx = ctx->_0000[1];
+            idx = ctx->cmd[1];
             if (ANIM_OBJ(idx) == NULL) {
-                ctx->_0000 += 2;
+                ctx->cmd += 2;
                 continue;
             }
-            if (lbl_3_common_bss_1323C->markers[idx]._28 != 1) {
+            if (g_pCutsceneState->walks[idx].doneInd != 1) {
                 break;
             }
-            lbl_3_common_bss_1323C->_27F = 0;
-            ctx->_0000 += 2;
+            g_pCutsceneState->walkMode = CUTSCENE_WALK_MODE_NONE;
+            ctx->cmd += 2;
             continue;
-        case 71:
+        case CAM_CMD_GOTO_IF_LANDING_ZONE_BELOW_2:
             if (g_Ball.landingSpotZoneAwayFromHome <= 1) {
-                ctx->_0000 = CAM_LABEL(ctx->_0000[1]);
+                ctx->cmd = camSceneScripts[ctx->cmd[1]];
             } else {
-                ctx->_0000 += 2;
+                ctx->cmd += 2;
             }
             continue;
-        case 72:
-            if (gl->Team_CaptainRosterLoc[gs->humanTeamNumber] ==
-                camActorAt(animSetupEntries[ctx->_0000[1]].slot)->_257) {
-                animSetup_applyEntry(ctx->_0000[1], 0);
-                ctx->_0000 += 3;
+        case CAM_CMD_ANIM_SETUP_BY_CAPTAIN:
+            if (gameLogic->Team_CaptainRosterLoc[settings->humanTeamNumber] ==
+                camActorAt(animSetupEntries[ctx->cmd[1]].slot)->rosterLoc) {
+                animSetup_applyEntry(ctx->cmd[1], 0);
+                ctx->cmd += 3;
             } else {
-                animSetup_applyEntry(ctx->_0000[2], 0);
-                ctx->_0000 += 3;
+                animSetup_applyEntry(ctx->cmd[2], 0);
+                ctx->cmd += 3;
             }
             continue;
-        case 73:
+        case CAM_CMD_SET_TARGET_CAPTAIN:
             CAM_FIND_CAPTAIN(value, idx, captainActor, idx);
-            CTX->_09AA = 0;
-            CTX->_09B5 = 0;
-            CTX->_0946 = value;
-            ctx->_0000 += 1;
+            CTX->followHeadingInd = 0;
+            CTX->followTargetInd = 0;
+            CTX->targetId = value;
+            ctx->cmd += 1;
             continue;
-        case 74:
-            ctx->_0000 += 1;
+        case CAM_CMD_SKIP_74:
+            ctx->cmd += 1;
             continue;
-        case 75:
-            animSetup_applyFielderEntry(ctx->_0000[1]);
-            ctx->_0000 += 2;
+        case CAM_CMD_FIELDER_ANIM_SETUP:
+            animSetup_applyFielderEntry(ctx->cmd[1]);
+            ctx->cmd += 2;
             continue;
-        case 78:
-            CTX->_09B7 = ctx->_0000[1];
-            ctx->_0000 += 2;
+        case CAM_CMD_SET_TRACK_BONE:
+            CTX->trackBoneInd = ctx->cmd[1];
+            ctx->cmd += 2;
             continue;
-        case 79:
+        case CAM_CMD_START_SCREEN_PARTICLES:
             screenParticles_startFromScript();
-            ctx->_0000 += 1;
+            ctx->cmd += 1;
             continue;
-        case 80:
-            fn_3_BA150();
-            ctx->_0000 += 1;
+        case CAM_CMD_STOP_SCREEN_PARTICLES:
+            screenParticles_stop();
+            ctx->cmd += 1;
             continue;
-        case 81:
-        case 82:
-        case 83:
-        case 84: {
+        case CAM_CMD_SET_MOTION_HOME_RUN_BY_BATTER:
+        case CAM_CMD_SET_MOTION_SINGLE_BY_BATTER:
+        case CAM_CMD_SET_MOTION_DOUBLE_BY_BATTER:
+        case CAM_CMD_SET_MOTION_TRIPLE_BY_BATTER: {
             InMemRunnerType* batter = &g_Runners[0];
-            switch (ctx->_0000[0]) {
-            case 81:
-                CTX->_0940 = lbl_3_data_37AC[batter->charID];
+            switch (ctx->cmd[0]) {
+            case CAM_CMD_SET_MOTION_HOME_RUN_BY_BATTER:
+                CTX->motionId = homeRunCameraMotionIDs[batter->charID];
                 break;
-            case 82:
-                CTX->_0940 = lbl_3_data_3888[batter->charID];
+            case CAM_CMD_SET_MOTION_SINGLE_BY_BATTER:
+                CTX->motionId = singleCameraMotionIDs[batter->charID];
                 break;
-            case 83:
-                CTX->_0940 = lbl_3_data_3964[batter->charID];
+            case CAM_CMD_SET_MOTION_DOUBLE_BY_BATTER:
+                CTX->motionId = doubleCameraMotionIDs[batter->charID];
                 break;
-            case 84:
-                CTX->_0940 = lbl_3_data_3A40[batter->charID];
+            case CAM_CMD_SET_MOTION_TRIPLE_BY_BATTER:
+                CTX->motionId = tripleCameraMotionIDs[batter->charID];
                 break;
             default:
-                CTX->_0940 = 0;
+                CTX->motionId = 0;
                 break;
             }
-            CTX->_0118 = 0;
-            fn_3_FC938();
-            ctx->_0000 += 1;
+            CTX->motionTime = 0;
+            camScript_startMotion();
+            ctx->cmd += 1;
             continue;
         }
-        case 85:
-        case 86:
-            CAM_FIND_CAPTAIN(value, idx, captainActor, captainActor->_252);
+        case CAM_CMD_SET_MOTION_BY_CAPTAIN:
+        case CAM_CMD_SET_MOTION_BY_CAPTAIN_2:
+            CAM_FIND_CAPTAIN(value, idx, captainActor, captainActor->charId);
             switch (value) {
-            case 0:
+            case CHAR_ID_MARIO:
                 idx = 0;
                 break;
-            case 4:
+            case CHAR_ID_PEACH:
                 idx = 1;
                 break;
-            case 10:
+            case CHAR_ID_WARIO:
                 idx = 2;
                 break;
-            case 2:
+            case CHAR_ID_DK:
                 idx = 3;
                 break;
-            case 6:
+            case CHAR_ID_YOSHI:
                 idx = 4;
                 break;
-            case 9:
+            case CHAR_ID_BOWSER:
                 idx = 5;
                 break;
             default:
                 idx = 0;
                 break;
             }
-            if (ctx->_0000[0] == 0x55) {
-                CTX->_0940 = lbl_3_data_3B1C[idx];
+            if (ctx->cmd[0] == CAM_CMD_SET_MOTION_BY_CAPTAIN) {
+                CTX->motionId = lbl_3_data_3B1C[idx];
             } else {
-                CTX->_0940 = lbl_3_data_3B34[idx];
+                CTX->motionId = championshipCameraMotionIDs[idx];
             }
-            CTX->_0118 = 0;
-            fn_3_FC938();
-            ctx->_0000 += 1;
+            CTX->motionTime = 0;
+            camScript_startMotion();
+            ctx->cmd += 1;
             continue;
-        case 88:
+        case CAM_CMD_GIVE_CAPTAIN_CUP:
             CAM_FIND_CAPTAIN(value, idx, captainActor, idx);
-            fn_80011358(value, trackerA);
-            ctx->_0000 += 1;
+            attachPropToBone36(value, difficulty);
+            ctx->cmd += 1;
             continue;
-        case 89:
+        case CAM_CMD_TAKE_CAPTAIN_CUP:
             CAM_FIND_CAPTAIN(value, idx, captainActor, idx);
-            fn_80011358(value, 4);
-            ctx->_0000 += 1;
+            attachPropToBone36(value, 4);
+            ctx->cmd += 1;
             continue;
-        case 90:
+        case CAM_CMD_ASSIGN_NON_CAPTAIN_SLOTS:
             assignFielderRosterSlotsSkippingCaptain();
-            ctx->_0000 += 1;
+            ctx->cmd += 1;
             continue;
-        case 91: {
-            CamDrawItem* created = (CamDrawItem*)insertSceneTask(manageDrawingItemState, 4);
-            item->_10 = 0;
-            created->_22 = 0;
-            created->_1E = 0;
-            ctx->_0000 += 1;
+        case CAM_CMD_LOAD_FIELDER_MODELS: {
+            CamTaskNode* created = (CamTaskNode*)insertSceneTask(loadFielderModelsTask, 4);
+            task->modelsLoadedInd = 0;
+            created->state = 0;
+            created->slot = 0;
+            ctx->cmd += 1;
             continue;
         }
-        case 92:
-            if (item->_10 == 1) {
-                ctx->_0000 += 1;
+        case CAM_CMD_WAIT_FIELDER_MODELS:
+            if (task->modelsLoadedInd == 1) {
+                ctx->cmd += 1;
             }
             break;
-        case 93:
+        case CAM_CMD_FADE_IN:
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
-            ctx->_0000 += 1;
+            ctx->cmd += 1;
             continue;
-        case 94:
-            ctx->_0000 += 1;
+        case CAM_CMD_SKIP_94:
+            ctx->cmd += 1;
             continue;
-        case 95:
+        case CAM_CMD_FADE_OUT:
             camScript_advanceTime();
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-            ctx->_0000 += 1;
+            ctx->cmd += 1;
             continue;
-        case 96:
-            if (lbl_8037169C.covered != 0) {
-                ctx->_0000 += 1;
+        case CAM_CMD_WAIT_SCREEN_COVERED:
+            if (sceneTransition.covered != 0) {
+                ctx->cmd += 1;
             }
             break;
-        case 97:
-            for (i = 0; i < 9; i++) {
-                fn_3_21C7C(i, ctx->_0000[1]);
+        case CAM_CMD_SHOW_FIELDERS:
+            for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+                cutscene_setActorDisplayState(i, ctx->cmd[1]);
             }
-            ctx->_0000 += 2;
+            ctx->cmd += 2;
             break;
-        case 101:
+        case CAM_CMD_WAIT_SCRIPT_FRAME:
             camScript_advanceTime();
-            if (ctx->_0000[1] > CAMF(s16, 0xA72)) {
+            if (ctx->cmd[1] > g_pCamera->scripts[0].scriptFrame) {
                 break;
             }
-            ctx->_0000 += 2;
+            ctx->cmd += 2;
             continue;
-        case 103:
+        case CAM_CMD_WAIT_CHAMPIONSHIP_POSE:
             camScript_advanceTime();
-            lbl_3_common_bss_1323C->_25A += 1;
-            if ((f32)lbl_3_common_bss_1323C->_25A >= 2.0f * lbl_3_data_1F3A0[trackerB]) {
-                ctx->_0000 += 1;
+            g_pCutsceneState->championshipPoseFrame += 1;
+            if ((f32)g_pCutsceneState->championshipPoseFrame >= 2.0f * championshipPoseFrames[captain]) {
+                ctx->cmd += 1;
                 continue;
             }
             break;
-        case 105:
-            lbl_3_common_bss_1323C->_280 = ctx->_0000[1];
-            ctx->_0000 += 2;
+        case CAM_CMD_SET_CHAMPIONSHIP_SKIP:
+            g_pCutsceneState->skipAllowedInd = ctx->cmd[1];
+            ctx->cmd += 2;
             continue;
-        case 106:
-            fn_8001CA40(ctx->_0000[1]);
-            ctx->_0000 += 2;
+        case CAM_CMD_SET_STADIUM_LIGHTS:
+            setLightsForStadium(ctx->cmd[1]);
+            ctx->cmd += 2;
             continue;
         default:
             break;
@@ -3744,74 +4781,74 @@ BOOL fn_3_FDB30(void) {
 #undef CAM_FIND_CAPTAIN
 
 // .text:0x000FDA1C size:0x114 mapped:0x8073CAB0
-void manageDrawingItemState(void) {
-    CamDrawItem* item = (CamDrawItem*)currentDrawingItem;
-    switch (item->_22) {
+void loadFielderModelsTask(void) {
+    CamTaskNode* task = (CamTaskNode*)currentDrawingItem;
+    switch (task->state) {
     case 0:
-        item->_22 = 1;
+        task->state = 1;
         break;
     case 1: {
-        u16 i = item->_1E;
-        CamActor* obj = ANIM_OBJ(i);
+        u16 i = task->slot;
+        AnimObject* actor = ANIM_OBJ(i);
         InMemFielder* fielder = &g_Fielders[i];
         if (fielder->rosterLocSkippingCap == 0) {
             if (i < 9) {
-                item->_1E = i + 1;
-                item->_22 = 0;
+                task->slot = i + 1;
+                task->state = 0;
             } else {
-                item->_22 = 2;
+                task->state = 2;
             }
-        } else if (obj == NULL || LoadModel(obj) != 0) {
-            if (item->_1E < 9) {
-                item->_1E = item->_1E + 1;
-                item->_22 = 0;
+        } else if (actor == NULL || LoadModel(actor) != 0) {
+            if (task->slot < 9) {
+                task->slot = task->slot + 1;
+                task->state = 0;
             } else {
-                item->_22 = 2;
+                task->state = 2;
             }
         }
         break;
     }
     case 2:
-        item->_0C->_10 = 1;
+        task->parent->modelsLoadedInd = 1;
         removeCurrentDrawingItem();
-        item->_22 = 0;
+        task->state = 0;
         break;
     }
 }
 
 // .text:0x000FD9FC size:0x20 mapped:0x8073CA90
 BOOL camScript_isFinished(void) {
-    return CTX->_0018 == 1;
+    return CTX->finishedInd == 1;
 }
 
 // .text:0x000FD670 size:0x38C mapped:0x8073C704
 void camScript_update(void) {
     if (g_GameLogic.framesOfExitingToMenu == 0) {
         camSetView();
-        fn_3_1000D8();
-        CTX->_093C = CTX->_0938;
-        CTX->_0948 = CTX->_0946;
-        CTX->_0942 = CTX->_0940;
-        switch (CTX->_0944) {
+        camScript_updateView();
+        CTX->prevTargetBone = CTX->targetBone;
+        CTX->prevTargetId = CTX->targetId;
+        CTX->prevMotionId = CTX->motionId;
+        switch (CTX->updateState) {
         case 0:
-            if (CTX->_09AE != 0) {
-                if (fn_3_FDB30() != 0) {
-                    CTX->_09AE = 0;
+            if (CTX->runningInd != 0) {
+                if (camScript_runCommands() != 0) {
+                    CTX->runningInd = 0;
                     CTX->_09AF = 0;
                     CTX->_09B0 = 0;
                 }
-            } else if (CTX->_09AD == 1) {
-                camScript_findTimeKey(CTX->_0990, CTX->_0118);
-                if (CTX->_0118 >= CTX->_011C - 1) {
-                    CTX->_09AD = 0;
+            } else if (CTX->playMotionOnlyInd == 1) {
+                camMotion_findTimeKey(CTX->motion, CTX->motionTime);
+                if (CTX->motionTime >= CTX->motionLength - 1) {
+                    CTX->playMotionOnlyInd = 0;
                 } else {
-                    CTX->_0118 += 0x10000;
+                    CTX->motionTime += CAM_TIME_FRAME;
                 }
             }
             break;
         case 1:
-            if (CTX->_09AE == 0) {
-                CTX->_0944 = 0;
+            if (CTX->runningInd == 0) {
+                CTX->updateState = 0;
             }
             break;
         }
@@ -3820,187 +4857,184 @@ void camScript_update(void) {
 
 // .text:0x000FD5A8 size:0xC8 mapped:0x8073C63C
 void camSpline_resetBoth(void) {
-    CamSpline* sp;
+    CamSpline* spline;
     VecXYZ up = {0.0f, 1.0f, 0.0f};
     int i;
     for (i = 0; i < 2; i++) {
-        sp = SPL(i);
-        sp->numPts = 0;
-        sp->_08 = 0;
-        sp->up = up;
-        sp->segmentSteps = 0;
-        sp->numSamples = 0;
-        sp->_24 = 0;
-        sp->curveType = 0;
-        sp->_2C = 0.0f;
-        sp->_30 = 0;
-        sp->_34 = 0;
-        sp->_38 = 0;
-        sp->_3C = 0;
-        sp->_40 = 0;
-        sp->_44 = 0.0f;
+        spline = &g_Camera.scripts[i].spline;
+        spline->numPts = 0;
+        spline->_08 = 0;
+        spline->up = up;
+        spline->segmentSteps = 0;
+        spline->numSamples = 0;
+        spline->_24 = 0;
+        spline->curveType = 0;
+        spline->_2C = 0.0f;
+        spline->_30 = 0;
+        spline->_34 = 0;
+        spline->_38 = 0;
+        spline->_3C = 0;
+        spline->_40 = 0;
+        spline->_44 = 0.0f;
     }
 }
 
 // .text:0x000FD51C size:0x8C mapped:0x8073C5B0
 void camSpline_reset(int idx) {
-    CamSpline* sp = SPL(idx);
+    CamSpline* spline = &g_Camera.scripts[idx].spline;
     VecXYZ up = {0.0f, 1.0f, 0.0f};
-    sp->numPts = 0;
-    sp->_08 = 0;
-    sp->up = up;
-    sp->segmentSteps = 0;
-    sp->numSamples = 0;
-    sp->_24 = 0;
-    sp->curveType = 0;
-    sp->_2C = 0.0f;
-    sp->_30 = 0;
-    sp->_34 = 0;
-    sp->_38 = 0;
-    sp->_3C = 0;
-    sp->_40 = 0;
-    sp->_44 = 0.0f;
+    spline->numPts = 0;
+    spline->_08 = 0;
+    spline->up = up;
+    spline->segmentSteps = 0;
+    spline->numSamples = 0;
+    spline->_24 = 0;
+    spline->curveType = 0;
+    spline->_2C = 0.0f;
+    spline->_30 = 0;
+    spline->_34 = 0;
+    spline->_38 = 0;
+    spline->_3C = 0;
+    spline->_40 = 0;
+    spline->_44 = 0.0f;
 }
 
 // .text:0x000FD4DC size:0x40 mapped:0x8073C570
-void fn_3_FD4DC(void) {
+void camSpline_rebuild(void) {
     CamScript* ctx = CTX;
-    if ((ctx->_0118 >> 16) == 0) {
-        ctx->spline.numPts = ctx->_0124;
+    if ((ctx->motionTime >> 16) == 0) {
+        ctx->spline.numPts = ctx->numSplineKeys;
     }
-    fn_3_FCF24();
+    camSpline_sampleCurve();
 }
 
 // .text:0x000FD408 size:0xD4 mapped:0x8073C49C
-static inline void camSampleAt(CamSpline* sp, u32 idx, VecXYZ* outPos, f32* outExtra) {
-    if (sp->numSamples > idx) {
-        memcpy(outPos, &sp->samples[idx], sizeof(VecXYZ));
-        outExtra[0] = sp->samples[idx].v[3];
-        outExtra[1] = sp->samples[idx].v[4];
+static inline void camSampleAt(CamSpline* spline, u32 idx, VecXYZ* outPos, f32* outExtra) {
+    if (spline->numSamples > idx) {
+        memcpy(outPos, &spline->samples[idx], sizeof(VecXYZ));
+        outExtra[0] = spline->samples[idx].v[3];
+        outExtra[1] = spline->samples[idx].v[4];
     } else {
-        memcpy(outPos, &sp->samples[sp->numSamples - 1], sizeof(VecXYZ));
-        outExtra[0] = sp->samples[sp->numSamples - 1].v[3];
-        outExtra[1] = sp->samples[sp->numSamples - 1].v[4];
+        memcpy(outPos, &spline->samples[spline->numSamples - 1], sizeof(VecXYZ));
+        outExtra[0] = spline->samples[spline->numSamples - 1].v[3];
+        outExtra[1] = spline->samples[spline->numSamples - 1].v[4];
     }
 }
 
-void fn_3_FD408(u32 idx, VecXYZ* outPos, f32* outExtra) {
+void camSpline_getSample(u32 idx, VecXYZ* outPos, f32* outExtra) {
     camSampleAt(&CTX->spline, idx, outPos, outExtra);
 }
 
 // .text:0x000FCF24 size:0x4E4 mapped:0x8073BFB8
-void fn_3_FCF24(void) {
-    CamSpline* sp = &CTX->spline;
+void camSpline_sampleCurve(void) {
+    CamSpline* spline = &CTX->spline;
     int j;
     int i;
     int k;
     int total = 0;
-    for (i = 0; i < sp->numPts - 3; i++) {
+    for (i = 0; i < spline->numPts - 3; i++) {
         for (k = 0; k < 4; k++) {
-            sp->pts[i + k].v[0] = CTX->_009C[i + k].pos[0];
-            sp->pts[i + k].v[1] = CTX->_009C[i + k].pos[1];
-            sp->pts[i + k].v[2] = CTX->_009C[i + k].pos[2];
-            sp->pts[i + k].v[3] = CTX->_009C[i + k]._10;
-            sp->pts[i + k].v[4] = CTX->_009C[i + k]._14;
+            spline->pts[i + k].v[0] = CTX->splineKeys[i + k].pos[0];
+            spline->pts[i + k].v[1] = CTX->splineKeys[i + k].pos[1];
+            spline->pts[i + k].v[2] = CTX->splineKeys[i + k].pos[2];
+            spline->pts[i + k].v[3] = CTX->splineKeys[i + k].yaw;
+            spline->pts[i + k].v[4] = CTX->splineKeys[i + k].pitch;
         }
-        sp->segmentSteps = CTX->_0128[i];
+        spline->segmentSteps = CTX->splineSegmentSteps[i];
         {
-            CamPoint* q = &sp->pts[i];
-            if (q[1].v[0] == q[2].v[0] && q[2].v[0] == q[3].v[0] && q[1].v[1] == q[2].v[1] &&
-                q[2].v[1] == q[3].v[1] && q[1].v[2] == q[2].v[2] && q[2].v[2] == q[3].v[2]) {
-                CTX->_0128[i] = 0;
-                sp->segmentSteps = 0;
+            CamPoint* points = &spline->pts[i];
+            if (points[1].v[0] == points[2].v[0] && points[2].v[0] == points[3].v[0] && points[1].v[1] == points[2].v[1] &&
+                points[2].v[1] == points[3].v[1] && points[1].v[2] == points[2].v[2] && points[2].v[2] == points[3].v[2]) {
+                CTX->splineSegmentSteps[i] = 0;
+                spline->segmentSteps = 0;
             }
         }
-        for (j = 0; j < sp->segmentSteps; j++) {
-            f32 t = (f32)j / (f32)sp->segmentSteps;
+        for (j = 0; j < spline->segmentSteps; j++) {
+            f32 t = (f32)j / (f32)spline->segmentSteps;
             f32 t2 = t * t;
             f32 t3 = t2 * t;
-            if (sp->curveType == 0) {
-                sp->samples[total].v[0] = CAM_BSPLINE(0) / 6.0f;
-                sp->samples[total].v[1] = CAM_BSPLINE(1) / 6.0f;
-                sp->samples[total].v[2] = CAM_BSPLINE(2) / 6.0f;
-                sp->samples[total].v[3] = CAM_BSPLINE(3) / 6.0f;
-                sp->samples[total].v[4] = CAM_BSPLINE(4) / 6.0f;
+            if (spline->curveType == 0) {
+                spline->samples[total].v[0] = CAM_BSPLINE(0) / 6.0f;
+                spline->samples[total].v[1] = CAM_BSPLINE(1) / 6.0f;
+                spline->samples[total].v[2] = CAM_BSPLINE(2) / 6.0f;
+                spline->samples[total].v[3] = CAM_BSPLINE(3) / 6.0f;
+                spline->samples[total].v[4] = CAM_BSPLINE(4) / 6.0f;
             } else {
-                sp->samples[total].v[0] = CAM_CATMULL_ROM(0) / 2.0f;
-                sp->samples[total].v[1] = CAM_CATMULL_ROM(1) / 2.0f;
-                sp->samples[total].v[2] = CAM_CATMULL_ROM(2) / 2.0f;
-                sp->samples[total].v[3] = CAM_CATMULL_ROM(3) / 2.0f;
-                sp->samples[total].v[4] = CAM_CATMULL_ROM(4) / 2.0f;
+                spline->samples[total].v[0] = CAM_CATMULL_ROM(0) / 2.0f;
+                spline->samples[total].v[1] = CAM_CATMULL_ROM(1) / 2.0f;
+                spline->samples[total].v[2] = CAM_CATMULL_ROM(2) / 2.0f;
+                spline->samples[total].v[3] = CAM_CATMULL_ROM(3) / 2.0f;
+                spline->samples[total].v[4] = CAM_CATMULL_ROM(4) / 2.0f;
             }
             total++;
         }
     }
-    sp->numSamples = total;
+    spline->numSamples = total;
 }
 
 // .text:0x000FCEB0 size:0x74 mapped:0x8073BF44
-int fn_3_FCEB0(f32 t) {
-    CamSpline* sp = &CTX->spline;
+int camSpline_findDistance(f32 dist) {
+    CamSpline* spline = &CTX->spline;
     int i = 0;
-    if (t < 0.0) {
+    if (dist < 0.0) {
         return -1;
     }
-    while (i < sp->numSamples && t > sp->samples[i].v[15]) {
+    while (i < spline->numSamples && dist > spline->samples[i].v[15]) {
         i++;
     }
-    if (i >= sp->numSamples) {
+    if (i >= spline->numSamples) {
         return -1;
     }
     return i;
 }
 
 // .text:0x000FCE38 size:0x78 mapped:0x8073BECC
-int fn_3_FCE38(int idx, f32 t) {
-    CamSpline* sp = &CTX->spline;
-    while (idx < sp->numSamples && t > sp->samples[idx].v[15]) {
+int camSpline_findDistanceFrom(int idx, f32 dist) {
+    CamSpline* spline = &CTX->spline;
+    while (idx < spline->numSamples && dist > spline->samples[idx].v[15]) {
         idx++;
     }
-    while (idx > 0 && t <= sp->samples[idx - 1].v[15]) {
+    while (idx > 0 && dist <= spline->samples[idx - 1].v[15]) {
         idx--;
     }
     return idx;
 }
 
 // .text:0x000FC938 size:0x500 mapped:0x8073B9CC
-void fn_3_FC938(void) {
-    CAM_SCRIPT_START();
-    fn_3_101CC4();
+void camScript_startMotion(void) {
+    CAM_LOAD_MOTION();
+    camScript_snapView();
 }
 
 // .text:0x000FC448 size:0x4F0 mapped:0x8073B4DC
-void fn_3_FC448(void) {
+void camScript_initMotions(void) {
     int i;
     for (i = 0; i < 2; i++) {
-        unkStructPtr._0000 = &CAMSCRIPT_G(i);
-        CAM_SCRIPT_START();
-        fn_3_101CC4();
+        g_CamScriptContext.script = &g_Camera.scripts[i];
+        CAM_LOAD_MOTION();
+        camScript_snapView();
     }
 }
 
-#define CAM (unkStructPtr._0000)
-
-
 static inline void camera_setScene(s32 scene) {
-    CamScript *cam = CAM;
+    CamScript *cam = CTX;
 
-    cam->_09AB = TRUE;
-    CAM->_09AC = TRUE;
-    CAM->_09AF = TRUE;
-    CAM->_09B0 = TRUE;
-    cam->_0018 = 0;
-    cam->_0008 = 0;
-    cam->_0014 = 0;
-    CAM->_092C = scene;
-    CAM->_0000 = lbl_3_data_20E0C[scene];
-    CAM->_09AE = TRUE;
-    CAM->_0118 = 0;
-    CAM->_0944 = 0;
+    cam->activeInd = TRUE;
+    CTX->useScriptFov = TRUE;
+    CTX->_09AF = TRUE;
+    CTX->_09B0 = TRUE;
+    cam->finishedInd = 0;
+    cam->waitFrames = 0;
+    cam->holdSimulationFrames = 0;
+    CTX->sceneId = scene;
+    CTX->cmd = camSceneScripts[scene];
+    CTX->runningInd = TRUE;
+    CTX->motionTime = 0;
+    CTX->updateState = 0;
 }
 
-static inline void camera_setReplayShot(int table) {
-    s32 scene = lbl_3_data_1DAE4[table][RandomInt_Sim(3)];
+static inline void camera_startReplayScene(int kind) {
+    s32 scene = replaySceneSets[kind][RandomInt_Sim(3)];
 
     camera_setScene(scene);
 }
@@ -4027,36 +5061,36 @@ Vec camFilterStep(Vec prevOut, Vec cur, Vec prevIn, f32 scale, f32 stiffness, f3
 // .text:0x000FBE24 size:0x4D8
 void camera_replay(void) {
     switch (g_Stats.replayReason) {
-    case 2:
-    case 9:
-        camera_setReplayShot(0);
+    case REPLAY_REASON_HOME_RUN:
+    case REPLAY_REASON_WALK_OFF_HOME_RUN:
+        camera_startReplayScene(REPLAY_SCENES_HOME_RUN);
         break;
-    case 3:
-    case 4:
-    case 10:
-        camera_setReplayShot(2);
+    case REPLAY_REASON_RBI_HIT:
+    case REPLAY_REASON_RBI_HIT_BATTER_SAFE:
+    case REPLAY_REASON_10:
+        camera_startReplayScene(REPLAY_SCENES_RBI_HIT);
         break;
-    case 5:
-    case 11:
-        camera_setReplayShot(3);
+    case REPLAY_REASON_SAC_FLY:
+    case REPLAY_REASON_WALK_OFF_SAC_FLY:
+        camera_startReplayScene(REPLAY_SCENES_SAC_FLY);
         break;
-    case 6:
-        camera_setScene(lbl_3_data_1DAE4[4][1]);
+    case REPLAY_REASON_STRIKEOUT:
+        camera_setScene(replaySceneSets[REPLAY_SCENES_STRIKEOUT][1]);
         break;
-    case 7:
-        camera_setReplayShot(5);
+    case REPLAY_REASON_BIG_CATCH:
+        camera_startReplayScene(REPLAY_SCENES_BIG_CATCH);
         break;
-    case 8:
-        camera_setReplayShot(6);
+    case REPLAY_REASON_BIG_FORCE_OUT:
+        camera_startReplayScene(REPLAY_SCENES_FORCE_OUT);
         break;
-    case 13:
-        camera_setReplayShot(1);
+    case REPLAY_REASON_LONG_HOME_RUN:
+        camera_startReplayScene(REPLAY_SCENES_LONG_HOME_RUN);
         break;
-    case 0:
-    case 1:
-    case 12:
+    case REPLAY_REASON_NONE:
+    case REPLAY_REASON_OTHER:
+    case REPLAY_REASON_12:
     default:
-        camera_setReplayShot(0);
+        camera_startReplayScene(REPLAY_SCENES_HOME_RUN);
         break;
     }
 }
@@ -4068,17 +5102,17 @@ void camera_switchScene(int scene) {
 
 // .text:0x000FBD70 size:0x3C
 void camScript_stop(void) {
-    CamScript *cam = CAM;
+    CamScript *cam = CTX;
 
     cam->_09AF = FALSE;
-    CAM->_09B0 = FALSE;
-    CAM->_09AE = FALSE;
-    CAM->_09AB = FALSE;
-    CAM->_09B6 = FALSE;
-    cam->_0018 = 0;
+    CTX->_09B0 = FALSE;
+    CTX->runningInd = FALSE;
+    CTX->activeInd = FALSE;
+    CTX->_09B6 = FALSE;
+    cam->finishedInd = 0;
 }
 
 // .text:0x000FBD58 size:0x18
-void fn_3_FBD58(void) {
-    CAM->_09AC = FALSE;
+void camScript_releaseFov(void) {
+    CTX->useScriptFov = FALSE;
 }

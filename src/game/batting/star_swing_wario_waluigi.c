@@ -9,6 +9,7 @@
 #include "main/effects/particle_effects.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/stl.h"
+#include "main/system/system_state.h"
 
 // Scratch of the scene task that runs garlicStarSwing_update.
 typedef struct {
@@ -19,11 +20,10 @@ typedef struct {
     u8 framesLeft;
 } GarlicStarSwingNode;
 
-extern struct { u8 _00[0x28]; u8 _28; } lbl_80366158;
 
 // Wario's trail, then Waluigi's. Each has four stages: from the hit until the live-ball scene starts,
 // from there until the ball splits in two, the burst as it splits, and after that.
-BallTrailParams garlicStarSwingEmitters[8] = {
+BallTrailParams garlicStarSwingTrailParams[8] = {
     { 0, 4, 3, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFF0000, { 0, 50000 }, 20000 },
     { 0, 4, 3, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFF0000, { 0, 50000 }, 20000 },
     { 0, 4, 12, 200000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFF0000, { 0, 50000 }, 20000 },
@@ -80,7 +80,7 @@ void garlicStarSwing_update(void) {
         removeCurrentDrawingItem();
         return;
     }
-    if (lbl_80366158._28 != 0) {
+    if (g_System.animationsFrozen != 0) {
         return;
     }
     if (node->stage == 0 && g_Ball.warioWaluGarlicIsActive != 0) {
@@ -92,7 +92,7 @@ void garlicStarSwing_update(void) {
         return;
     }
     if (node->stage == 0) {
-        effectIndex = g_GameLogic.bOD_framesInLiveBallScene >= 0;
+        effectIndex = g_GameLogic.framesInLiveBallScene >= 0;
     } else if (node->stage == 1) {
         node->stage = 2;
         effectIndex = 2;
@@ -104,8 +104,8 @@ void garlicStarSwing_update(void) {
     }
     PSVECSubtract((Vec*)&g_SceneEffects.starEffectPrevPos, (Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta);
     if (PSVECMag((Vec*)&delta)) {
-        garlicStarSwingEmitters[effectIndex].texture = g_SceneEffects.texture;
-        spawnBallTrailParticles((Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta, (u8*)&garlicStarSwingEmitters[effectIndex]);
+        garlicStarSwingTrailParams[effectIndex].texture = g_SceneEffects.texture;
+        spawnBallTrailParticles((Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta, (u8*)&garlicStarSwingTrailParams[effectIndex]);
     }
     decoyPos.x = g_Ball.warioStarHitCoords[2].x;
     decoyPos.y = -g_Ball.warioStarHitCoords[2].y;
@@ -116,7 +116,7 @@ void garlicStarSwing_update(void) {
             if (g_Ball.framesUntilBallHitsGround == g_SceneEffects.garlicLandingBurstFrames[node->waluigiInd != 0]) {
                 effectIndex--;
             }
-            spawnBallTrailParticles((Vec*)&decoyPos, (Vec*)&delta, (u8*)&garlicStarSwingEmitters[effectIndex]);
+            spawnBallTrailParticles((Vec*)&decoyPos, (Vec*)&delta, (u8*)&garlicStarSwingTrailParams[effectIndex]);
         }
     }
     if (node->stage == 2) {

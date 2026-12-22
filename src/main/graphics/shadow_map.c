@@ -1,4 +1,5 @@
 #include "main/graphics/shadow_map.h"
+#include "main/graphics/graphic_state.h"
 #include "main/model/File_0x800bdd74.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
@@ -6,20 +7,20 @@
 
 ShadowState drawShadows;
 
-void fn_800BDE8C(int arg0) {
-    drawShadows._4C = (arg0 & 7) << 5;
+void setShadowDrawFlags(int arg0) {
+    drawShadows.drawFlags = (arg0 & 7) << 5;
 }
 
 void copyShadowTexture(void) {
     void** dst;
 
     if (drawShadows.enabled) {
-        if (drawShadows.callback20) {
-            ((void (*)(Mtx, int))drawShadows.callback20)(drawShadows.camera->viewMtx, 0);
+        if (drawShadows.copyCallback) {
+            ((void (*)(Mtx, int))drawShadows.copyCallback)(drawShadows.camera->viewMtx, 0);
         }
         GXSetTexCopySrc(0, 0, 640, 448);
         GXSetTexCopyDst(640, 480, 0x20, 0);
-        dst = *(void***)((u8*)&drawShadows + 4);
+        dst = drawShadows.texBuffers;
         GXCopyTex(*dst, TRUE);
         GXPixModeSync();
         drawShadows.pointCount = 0;
@@ -29,19 +30,20 @@ void copyShadowTexture(void) {
     }
 }
 
-void fn_800BDF70(StadiumModel* model) {
+/* `model` is an ActorObjectEntry. */
+void drawModelShadow(StadiumModel* model) {
     u8 flags;
 
-    if (drawShadows.enabled && drawShadows.modelCallback && ((u8*)model)[0x6C]) {
-        flags = model->root->drawFlags;
+    if (drawShadows.enabled && drawShadows.modelCallback && ((ActorObjectEntry*)model)->applyControl) {
+        flags = ((ActorObjectEntry*)model)->actor->unk98;
         if ((flags & 0x24) && (flags & 0x12)) {
             drawShadows.modelCallback(model, drawShadows.camera->viewMtx);
         }
     }
 }
 
-void fn_800BDFE0(ActorObjectTable* table) {
-    ActorObjectTable* actorTable = (ActorObjectTable*)(void*)table;
+void drawActorTableShadows(ActorObjectTable* table) {
+    ActorObjectTable* actorTable = (ActorObjectTable*)(void*)table; // the copy and cast are needed to match
     s32 i;
 
     if (drawShadows.enabled && drawShadows.modelCallback) {
@@ -61,15 +63,15 @@ void setShadowViewport(ActorObjectTable* table, ShadowCamera* cam) {
     if (drawShadows.enabled) {
         GXSetScissor(2, 2, 636, 476);
         GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1.0f);
-        if (drawShadows.callback18) {
-            drawShadows.callback18(&table, &drawShadows);
+        if (drawShadows.beginCallback) {
+            drawShadows.beginCallback(&table, &drawShadows);
         }
-        fn_800BE498(cam->viewMtx, 640.0f, 448.0f, 1.0f, 512.0f, 1280.0f);
+        computeShadowBoundsFromFrustum(cam->viewMtx, 640.0f, 448.0f, 1.0f, 512.0f, 1280.0f);
         setupShadowProjection(drawShadows.camera, cam);
     }
 }
 
-f32 lbl_803CBB68 = 20.0f;
+f32 shadowOrthoExtentLimit = 20.0f;
 
 void setupShadowProjection(ShadowCamera* shadow, ShadowCamera* camera) {
     Vec v;
@@ -103,10 +105,10 @@ void setupShadowProjection(ShadowCamera* shadow, ShadowCamera* camera) {
         shadow->target.y = 0.0f;
         shadow->target.z = 0.0f;
     }
-    if (extent < lbl_803CBB68 || dist > 23.0f) {
+    if (extent < shadowOrthoExtentLimit || dist > 23.0f) {
         C_MTXOrtho(shadow->projection, -extent, extent, extent, -extent, shadow->nearPlane, shadow->farPlane);
         GXSetProjection(shadow->projection, GX_ORTHOGRAPHIC);
-        C_MTXLightOrtho(shadow->mtxB0, extent, -extent, extent, -extent, 0.5f, 0.5f, 0.5f, 0.5f);
+        C_MTXLightOrtho(shadow->texMtx, extent, -extent, extent, -extent, 0.5f, 0.5f, 0.5f, 0.5f);
     } else {
         back = 2.5f * (camera->eye.y - 2.0f);
         if (back > -20.0f) {
@@ -119,16 +121,16 @@ void setupShadowProjection(ShadowCamera* shadow, ShadowCamera* camera) {
         size = 12.0f;
         C_MTXOrtho(shadow->projection, -size, size, size, -size, shadow->nearPlane, shadow->farPlane);
         GXSetProjection(shadow->projection, GX_ORTHOGRAPHIC);
-        C_MTXLightOrtho(shadow->mtxB0, size, -size, size, -size, 0.5f, 0.5f, 0.5f, 0.5f);
+        C_MTXLightOrtho(shadow->texMtx, size, -size, size, -size, 0.5f, 0.5f, 0.5f, 0.5f);
     }
     PSVECScale(&shadow->lightDir, back, &v);
     PSVECAdd(&shadow->target, &v, &shadow->eye);
-    shadow->up.y = drawShadows.unk4D;
+    shadow->up.y = drawShadows.upY;
     C_MTXLookAt(shadow->viewMtx, &shadow->eye, &shadow->up, &shadow->target);
-    PSMTXConcat(shadow->mtxB0, shadow->viewMtx, shadow->mtxB0);
+    PSMTXConcat(shadow->texMtx, shadow->viewMtx, shadow->texMtx);
 }
 
-void fn_800BE498(Mtx m, f32 a, f32 b, f32 c, f32 d, f32 e) {
+void computeShadowBoundsFromFrustum(Mtx m, f32 a, f32 b, f32 c, f32 d, f32 e) {
     Mtx inv;
     Vec dirs[4];
     Vec pts[4];
@@ -143,7 +145,7 @@ void fn_800BE498(Mtx m, f32 a, f32 b, f32 c, f32 d, f32 e) {
     f32 farY;
     s32 i;
 
-    if (drawShadows._4C & 0x40) {
+    if (drawShadows.drawFlags & 0x40) {
         return;
     }
 
@@ -276,7 +278,7 @@ void fn_800BE498(Mtx m, f32 a, f32 b, f32 c, f32 d, f32 e) {
     }
 }
 
-void setVectors(Vec v) {
+void addShadowBoundsPoint(Vec v) {
     drawShadows.bounds[0][0] = drawShadows.bounds[0][0] <= v.x ? drawShadows.bounds[0][0] : v.x;
     drawShadows.bounds[0][1] = drawShadows.bounds[0][1] >= v.x ? drawShadows.bounds[0][1] : v.x;
     drawShadows.bounds[1][0] = drawShadows.bounds[1][0] <= v.y ? drawShadows.bounds[1][0] : v.y;
@@ -294,11 +296,11 @@ void resetShadowBounds(void) {
     drawShadows.pointSum.x = drawShadows.pointSum.y = drawShadows.pointSum.z = 0.0f;
 }
 
-MtxPtr returnMtxPtr(u8 index) {
-    return drawShadows.camera[index].mtxB0;
+MtxPtr getShadowTexMtx(u8 index) {
+    return drawShadows.camera[index].texMtx;
 }
 
-u8 returnDrawShadows(void) {
+u8 isShadowMapEnabled(void) {
     return drawShadows.enabled;
 }
 
@@ -310,21 +312,19 @@ void DrawShadows(u8 enable) {
     drawShadows.enabled = enable;
 }
 
-void updateVectorInArray(u8 index, Vec v) {
+void setShadowLightDir(u8 index, Vec v) {
     drawShadows.camera[index].lightDir = v;
 }
 
-void fn_800BEC00(BOOL flag) {
+void setShadowUpFlipped(BOOL flag) {
     if (flag) {
-        drawShadows.unk4D = -1;
+        drawShadows.upY = -1;
     } else {
-        drawShadows.unk4D = 1;
+        drawShadows.upY = 1;
     }
 }
 
-extern u8 g_Graphic[0x398];
-
-void fn_800BEC30(u8 count) {
+void initShadowMaps(u8 count) {
     Vec corners[4] = {
         { 1.3f, 1.0f, 1.3f },
         { 1.3f, 1.0f, -1.3f },
@@ -333,7 +333,7 @@ void fn_800BEC30(u8 count) {
     };
     u32 texSize;
     u32 aligned;
-    MemoryStack* stack = &memoryUsedOrStorage;
+    MemoryStack* stack = &g_MemoryStack;
     u8* lo = stack->lo;
     u8* hi = stack->hi;
     u8* tlutTable;
@@ -341,24 +341,24 @@ void fn_800BEC30(u8 count) {
     u8* stackLo;
     s32 i;
 
-    *(u8**)((u8*)&drawShadows + 4) = (u8*)(((u32)lo + 0x1F) & ~0x1F);
-    aligned = ((u32)*(u8**)((u8*)&drawShadows + 4) + count * sizeof(void*) + 0x1F) & ~0x1F;
+    drawShadows.texBuffers = (void**)(((u32)lo + 0x1F) & ~0x1F);
+    aligned = ((u32)drawShadows.texBuffers + count * sizeof(void*) + 0x1F) & ~0x1F;
     texSize = GXGetTexBufferSize(640, 480, GX_TF_I4, FALSE, FALSE);
-    **(u32**)((u8*)&drawShadows + 4) = ((aligned + 0x1F) & ~0x1F);
-    drawShadows.unk08 = (void*)((((texSize + **(u32**)((u8*)&drawShadows + 4) + 0x1F) & ~0x1F) + 0x1F) & ~0x1F);
+    drawShadows.texBuffers[0] = (void*)((aligned + 0x1F) & ~0x1F);
+    drawShadows.texObjs = (GXTexObj*)((((texSize + (u32)drawShadows.texBuffers[0] + 0x1F) & ~0x1F) + 0x1F) & ~0x1F);
 
-    aligned = ((u32)drawShadows.unk08 + count * sizeof(GXTexObj) + 0x1F) & ~0x1F;
+    aligned = ((u32)drawShadows.texObjs + count * sizeof(GXTexObj) + 0x1F) & ~0x1F;
     aligned = ((aligned + 0x1F) & ~0x1F);
     drawShadows.tlut = (GXTlutObj*)aligned;
     aligned = ((aligned + 0x2B) & ~0x1F);
     tlutTable = (u8*)((aligned + 0x1F) & ~0x1F);
-    *(u8**)((u8*)&drawShadows + 0x10) = tlutTable;
+    drawShadows.tlutData = (u16*)tlutTable;
     aligned = (((u32)tlutTable + 0x3F) & ~0x1F);
 
     i = 0x11110;
     do {
         i -= 0x1111;
-        *(u16*)(*(u8**)((u8*)&drawShadows + 0x10) + ((i & 0xF) << 1)) = (u16)i;
+        drawShadows.tlutData[i & 0xF] = i;
     } while (i != 0);
 
     camBase = (u8*)((aligned + 0x1F) & ~0x1F);
@@ -366,17 +366,17 @@ void fn_800BEC30(u8 count) {
     stackLo = (u8*)(((u32)camBase + count * sizeof(ShadowCamera) + 0x1F) & ~0x1F);
 
     setMemoryStackRange((int)stackLo, (int)hi);
-    *(u32*)(g_Graphic + 0x50) = (u32)stackLo;
-    *(u32*)(g_Graphic + 0x54) = (u32)hi;
-    *(u32*)(g_Graphic + 0x58) = (((u32)hi - (u32)stackLo) + 0x1F) & ~0x1F;
+    g_Graphic.stackStart = stackLo;
+    g_Graphic.stackEnd = hi;
+    g_Graphic.stackSize = (((u32)hi - (u32)stackLo) + 0x1F) & ~0x1F;
     OSSetArenaLo(hi);
 
     for (i = 0; i < count; i++) {
-        GXInitTexObjCI(&((GXTexObj*)drawShadows.unk08)[i], (*(void***)((u8*)&drawShadows + 4))[i], 640, 480, GX_TF_C4, 0, 0, 0, GX_TLUT15);
-        GXInitTlutObj(drawShadows.tlut, *(void**)((u8*)&drawShadows + 0x10), 0, 16);
-        GXInitTexObjLOD(&((GXTexObj*)drawShadows.unk08)[i], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, FALSE, FALSE, 0);
-        *(f32*)&drawShadows.camera[i]._24[4] = 0.175f;
-        *(f32*)&drawShadows.camera[i]._24[0] = 0.25f;
+        GXInitTexObjCI(&drawShadows.texObjs[i], drawShadows.texBuffers[i], 640, 480, GX_TF_C4, 0, 0, 0, GX_TLUT15);
+        GXInitTlutObj(drawShadows.tlut, drawShadows.tlutData, 0, 16);
+        GXInitTexObjLOD(&drawShadows.texObjs[i], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, FALSE, FALSE, 0);
+        drawShadows.camera[i]._28 = 0.175f;
+        drawShadows.camera[i]._24 = 0.25f;
         drawShadows.camera[i].nearPlane = 1.0f;
         drawShadows.camera[i].farPlane = 512.0f;
         drawShadows.camera[i].eye.x = 100.0f;
@@ -391,29 +391,29 @@ void fn_800BEC30(u8 count) {
         drawShadows.camera[i].lightDir = corners[i];
     }
 
-    *((u8*)&drawShadows + 1) = count;
+    drawShadows.count = count;
     drawShadows.enabled = 0;
-    drawShadows.callback18 = NULL;
+    drawShadows.beginCallback = NULL;
     drawShadows.modelCallback = NULL;
-    drawShadows.unk4D = 1;
+    drawShadows.upY = 1;
 }
 
-void loadTlutRelated(void) {
+void loadShadowTlut(void) {
     GXLoadTlut(drawShadows.tlut, GX_TLUT15);
 }
 
-void maybeUpdateFunctionPointer(void (*func)(void)) {
-    drawShadows.callback20 = func;
+void setShadowCopyCallback(void (*func)(void)) {
+    drawShadows.copyCallback = func;
 }
 
-void setShadowCallback(ShadowCallback func) {
-    drawShadows.callback18 = func;
+void setShadowBeginCallback(ShadowCallback func) {
+    drawShadows.beginCallback = func;
 }
 
 void setShadowModelCallback(void (*func)(StadiumModel* model, Mtx m)) {
     drawShadows.modelCallback = func;
 }
 
-ShadowState* ShouldDrawShadows(void) {
+ShadowState* getShadowState(void) {
     return &drawShadows;
 }

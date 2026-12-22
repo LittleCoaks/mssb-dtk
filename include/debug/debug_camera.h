@@ -14,7 +14,7 @@ typedef struct DbgCamInput {
 } DbgCamInput;
 
 struct DbgCam;
-typedef void (*DbgCamCallback)(struct DbgCam *cam, u32 buttons, u32 flags, s32 unused, DbgCamInput *input);
+typedef void (*DbgCamCallback)(struct DbgCam *cam, u16 hold, u16 trg, u16 rep, DbgCamInput *input);
 
 typedef struct DbgCam {
     Mtx view;
@@ -25,8 +25,8 @@ typedef struct DbgCam {
     u8 pad94[0x10];
     f32 yaw;
     f32 pitch;
-    f32 dist;
-    f32 angleScale;
+    f32 moveSpeed; // units per second at full stick
+    f32 turnSpeed; // degrees per second
     f32 zoomRate;
     f32 zoom;
     f32 invZoom;
@@ -36,7 +36,19 @@ typedef struct DbgCam {
     DbgCamCallback callback;
 } DbgCam;
 
-void dbgCam_control(DbgCam *cam, u32 buttons, u32 flags, s32 unused, DbgCamInput *input);
+/* The first-person camera of the skin test; the wave and chain tests hold one too. */
+typedef struct DbgCamera {
+    /*0x00*/ Mtx view;
+    /*0x30*/ u16 pitch;
+    /*0x32*/ u16 yaw;
+    /*0x34*/ f32 strafe;
+    /*0x38*/ f32 forward;
+    /*0x3C*/ Vec target;
+    /*0x48*/ Vec eye;
+    /*0x54*/ u8 pad54[4];
+} DbgCamera;
+
+void dbgCam_control(DbgCam *cam, u16 hold, u16 trg, u16 rep, DbgCamInput *input);
 void dbgCam_load(DbgCam *cam, u32 mtxId);
 void dbgCam_updateMatrices(DbgCam *cam);
 void dbgCam_init(DbgCam *cam);

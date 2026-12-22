@@ -56,5 +56,8 @@ typedef struct
 extern DataVars gDataDecompressorValues;
 
 void StartThreadForReadingFromDisk(void);
+s32 setDiskReadTimeout(u8 enable, s32 count);
+void aramWriteChunkCallback(u32 request);
+void resumeDiskChunkThread(u32 request);
 
 #endif // !__FILE_DISK_READ_H_

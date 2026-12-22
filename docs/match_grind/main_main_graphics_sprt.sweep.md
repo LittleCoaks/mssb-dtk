@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_800B1EBC (2026-12-18): no improvement
+## loadSpriteTexture (2026-12-18): no improvement
 baseline: 99.53% [REG+reloc]
   [sweep 33982f14] decl: swap declarations `u16 v;` / `u32 map = id + 1;` -> 99.53% (same)
   [sweep c975db1c] decl: swap declarations `u32 map = id + 1;` / `u32 tmem;` -> 99.53% (same)
@@ -47,7 +47,7 @@ baseline: 99.53% [REG+reloc]
   [sweep 56559956] compound: L43: bits += ... -> = bits + ... -> 99.53% (same)
   [sweep 3d8d0bf2] compound: L44: v >>= ... -> = v >> ... -> 99.53% (same)
 
-## fn_800B1EBC (2026-12-18): no improvement
+## loadSpriteTexture (2026-12-18): no improvement
 baseline: 99.53% [REG+reloc]
   [sweep 5b0d1482] perm: order map,wrapT,tmem,dirty,bits,blocks,wrapS,v -> 99.26% (worse)
   [sweep 3ebd0ba9] perm: order bits,tmem,wrapS,wrapT,map,v,blocks,dirty -> 99.26% (worse)

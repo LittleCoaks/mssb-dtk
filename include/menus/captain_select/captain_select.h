@@ -4,22 +4,22 @@
 #include "mssbTypes.h"
 #include "static/UnknownHomes_Static.h"   // controllerInputStruct, Static_Stats_Tables
 
-void fn_2_14574(controllerInputStruct *input);
+void captainSelect_debugMoveCamera(controllerInputStruct *input);
 void checkForNewPlayer(void);
-void fn_2_14BB8(u8 port, int state);
+void captainSelect_setModelAnim(u8 port, int state);
 void captainSelect_handleCursor(u8 port, controllerInputStruct *input);
 void captainSelect_randomizeCaptainForSlot(int slot);
-void fn_2_150D0(u8 idx);
-BOOL loadNewCaptainModelOnCapSelectScreen(int currentCharId, int newCharId, u8 port, int showModel);
+void captainSelect_requestModelLoad(u8 idx);
+BOOL captainSelect_requestModelLoadWhenCursorRests(int cursor, int previousCursor, u8 slot, int showModel);
 void captainSelect_BPress(u8 port);
 void captainSelect_APress(u8 port);
-void fn_2_15A90(s32 *value, u8 port, int max);
+void stepCursorLeftRight(s32 *value, u8 port, int max);
 void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16 processedInput);
 void captainSelect_handleInputs(int port);
 void onlySetPort1ToActiveOnInitialCapSSLoad(void);
-void fn_2_16460(void);
-void fn_2_16664(void);
-void fn_2_166CC(void);
+void captainSelect_updateCamera(void);
+void captainSelect_transformLights(void);
+void captainSelect_loadLights(void);
 void captainSelect_setupCameraProjection(void);
 
 #endif // !__MENUS_CAPTAIN_SELECT_CAPTAIN_SELECT_H_

@@ -1,7 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_minigameEffects
-#define g_Minigame g_Minigame_shared
 #include "game/minigame/minigame_effects.h"
+#include "game/hud/match_hud_state.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -13,6 +13,7 @@
 #include "game/stadium/stadium_framework.h"
 #include "game/stadium/sta_c2.h"
 #include "game/minigame/minigame_hud.h"
+#include "main/effects/dust.h"
 #include "main/effects/particle_effects.h"
 #include "main/model/File_0x8001b728.h"
 #include "main/graphics/camera_projection.h"
@@ -29,67 +30,52 @@
 #include "stl/stdlib.h"
 #include "stl/math.h"
 #include "HugeAnimStruct.h"
-#undef g_Minigame
-
-typedef union _MGMinigame {
-    MiniGameStruct;
-    PPState pp;
-    SDState sd;
-} MGMinigame;
-
-extern MGMinigame g_Minigame;
-#define PP g_Minigame.pp
+#include "game/minigame/minigame_framework.h"
+#include "game/minigame/minigame_tables.h"
+#include "game/animation/scene_fx.h"
+#include "main/system/system_state.h"
 
 #define MG_PLAYER_COUNT 4
-#define BB_BARREL_COUNT 15
 /* Spark group index of the star itself; 0..3 are the players. */
 #define SD_STAR_SPARK_INDEX 4
 
-extern u8 animRelated[0x124];
-extern f32 bB_barrelConsts[6];
-extern u8 lbl_80366158[0x30];
-extern u8 g_SceneEffects[];
 
-extern void fn_8002F5F4(Vec* start, Vec* dir, void* header);
-extern void fn_80030D88(Vec* start, Vec* dir, MGFxSlot* slot, int arg);
-extern void fn_80030470(Vec* start, Vec* dir, Vec* end, MGFxSlot* slot, int arg);
+extern void spawnFireball(Vec* start, Vec* dir, void* header);
+extern void spawnParticleBurst(Vec* start, Vec* dir, ParticleBurstParams* slot, int arg);
+extern void spawnAlignedParticleBurst(Vec* start, Vec* dir, Vec* end, ParticleBurstParams* slot, int arg);
 
-
-extern MGParticle* fn_80031F34(MGParticle* particles, int count);
+extern MGParticle* sortParticleList(MGParticle* particles, int count);
 extern void selectSpriteRenderState(int arg);
-extern void fn_800B27DC(Mtx44 proj, int arg);
-extern void fn_800B1468(Vec* quad, int arg, void* texture);
-
-
-
+extern void setCurrentSpriteProjection(Mtx44 proj, int arg);
+extern void drawTexturedSpriteQuad(Vec* quad, int arg, void* texture);
 
 static f32 chainChomp_trailOffsets[2] = {0.45f, -0.4f};
 
-static MGFxSlot spitTrailSlots[3] = {
-    { 0, 21, { 2, 240000, 0, 0, 4, 2, 120000, 90000, 0, 155, 500000, 1000000, -500000, 500000, -256, 0, -28000, 1 } },
-    { 0, 7, { 4, 78000, 60000, 50000, 12, 6, 109000, 101000, 0, 60, 4500000, 9500000, -1000000, 4500000, -256, 0, 0, 0 } },
-    { 0, 18, { 0, 90000, 120000, 10000, 20, 10, 103000, 105999, 0, 60, 10000000, 18000000, 1000000, -1000000, 1010580480, 0, 0, 0 } },
+static ParticleBurstParams spitTrailBurstParams[3] = {
+    { 0, 21, 2, 240000, 0, 0, 4, 2, 120000, 90000, 0, 155, 500000, 1000000, -500000, 500000, -256, 0, -28000, 1 },
+    { 0, 7, 4, 78000, 60000, 50000, 12, 6, 109000, 101000, 0, 60, 4500000, 9500000, -1000000, 4500000, -256, 0, 0, 0 },
+    { 0, 18, 0, 90000, 120000, 10000, 20, 10, 103000, 105999, 0, 60, 10000000, 18000000, 1000000, -1000000, 1010580480, 0, 0, 0 },
 };
 
-static MGFxHeader spitTrailHeader = {
-    0, { 20, 8, 0, 250000, 50000, 550000, 0, 0, 12, 13, 14, 15, 16, 17, 18, 19 },
+static MGFireballParams spitTrailFireballParams = {
+    0, 20, 8, 0, 250000, 50000, 550000, 0, 0, { 12, 13, 14, 15, 16, 17, 18, 19 },
 };
 
-static s16 minigameFxEffectIds[4][2] = { { 11, 10 }, { 15, 14 }, { 17, 16 }, { 13, 12 } };
+static s16 playerFireTexIndices[4][2] = { { 11, 10 }, { 15, 14 }, { 17, 16 }, { 13, 12 } };
 
-static MGFxSlot minigameFxSlotB0 = { 0, 10, { 3, 100000, 30000, 10000, 12, 8, 110000, 50000, 0, 60, 4500000, 20000000, 0, 2000000, -256, 0, 75000, 0 } };
+static ParticleBurstParams fielderHitFireParams0 = { 0, 10, 3, 100000, 30000, 10000, 12, 8, 110000, 50000, 0, 60, 4500000, 20000000, 0, 2000000, -256, 0, 75000, 0 };
 
-static MGFxSlot minigameFxSlotB1 = { 0, 10, { 5, 18000, 20000, 60000, 12, 6, 109000, 101000, 0, 60, 4500000, 9400000, -1000000, 4500000, -256, 0, 75000, 0 } };
+static ParticleBurstParams fielderHitFireParams1 = { 0, 10, 5, 18000, 20000, 60000, 12, 6, 109000, 101000, 0, 60, 4500000, 9400000, -1000000, 4500000, -256, 0, 75000, 0 };
 
-static MGFxSlot minigameFxTail = { 0, 18, { 1, 60000, 10000, 50000, 30, 8, 104000, 106000, 0, 90, 12800000, 10000000, 1000000, 6000000, 1010580480, 0, 75000, 0 } };
+static ParticleBurstParams fielderHitFireParams2 = { 0, 18, 1, 60000, 10000, 50000, 30, 8, 104000, 106000, 0, 90, 12800000, 10000000, 1000000, 6000000, 1010580480, 0, 75000, 0 };
 
-static MGFxSlot* minigameFxSlotPtrs[3] = { &minigameFxSlotB0, &minigameFxSlotB1, &minigameFxTail };
+static ParticleBurstParams* fielderHitFireParams[3] = { &fielderHitFireParams0, &fielderHitFireParams1, &fielderHitFireParams2 };
 
 static u8 minigameFxPad[0xC] = { 0 };
 
-static s32 minigameFxOffsets[54][3] = { { 0 } };
+static s32 fielderHitFireOffsets_ByChar[54][3] = { { 0 } };
 
-static u32 minigameFxColors[4] = { 0xFF0000FF, 65535, 0xFFFF00FF, 0x00FF00FF };
+static u32 spitTrailPlayerColors[4] = { 0xFF0000FF, 65535, 0xFFFF00FF, 0x00FF00FF };
 
 static f32 spitTrailNear = -0.4f;
 static f32 spitTrailFar = 6.0f;
@@ -181,17 +167,15 @@ static inline void mgInitHitParticle(MGParticle* p) {
     rot.x = 57.29578f * shortAngleToRad(g_Ball.matchFramesAndBallAngle.ballSpinAngle.yaw);
     rot.y = 57.29578f * shortAngleToRad(g_Ball.matchFramesAndBallAngle.ballSpinAngle.pitch);
     rot.z = 57.29578f * shortAngleToRad(g_Ball.matchFramesAndBallAngle.ballSpinAngle.roll);
-    bobOmbFuseSpark_placeParticle(p, (Vec*)&g_Ball.AtBat_Contact_BallPos, &rot);
+    bobOmbFuseSpark_placeParticle(p, (Vec*)&g_Ball.ballPosition, &rot);
 }
 
-/* Entry `slot` of the texture-id table at the pointer stored in animRelated[table]: each id selects a
+/* Entry `slot` of the texture-id table at the pointer stored in g_MatchHudState[table]: each id selects a
  * 0x20-byte texture record following the table header. */
 #define MG_TEX_RECORD(table, slot) \
-    ((u8*)*(u8**)&animRelated[table] + 4 + *(u16*)((u8*)*(u8**)&animRelated[table] + 0x20 + (slot)*0x20) * 0x20)
+    ((u8*)*(u8**)&g_MatchHudState[table] + 4 + *(u16*)((u8*)*(u8**)&g_MatchHudState[table] + 0x20 + (slot)*0x20) * 0x20)
 
-extern void fn_80033B58(void* tex, int sub, int a, int b);
-
-
+extern void loadParticleTexture(void* tex, int sub, int a, int b);
 
 // .text:0x157DB8 size:0x70
 // Spawns the trail effect that follows the chomp; it lives for `duration` frames.
@@ -221,9 +205,9 @@ int chainChomp_updateTrailEffect(MGEffect* effect) {
     p->origin.x = g_Minigame.ccs.chompPos.x + offset.x + p->sizeX * chainChomp_trailOffsets[0];
     p->origin.y = g_Minigame.ccs.chompPos.y + offset.y + p->sizeY * chainChomp_trailOffsets[1];
     p->origin.z = g_Minigame.ccs.chompPos.z + offset.z;
-    fn_8003403C(p->sizeX, p->sizeY);
-    fn_80033CC8(effect->particles, *(s32*)&animRelated[0x64]);
-    if (lbl_80366158[0x28] == 0) {
+    setParticleQuadSize(p->sizeX, p->sizeY);
+    drawParticleQuad(effect->particles, *(s32*)&g_MatchHudState[0x64]);
+    if (g_System.animationsFrozen == 0) {
         effect->frame++;
     }
     if (g_Minigame.minigameInactiveInd != 0) {
@@ -267,7 +251,7 @@ BOOL piranhaPanic_updateSpitTrailEffect(MGTrailEffect* effect) {
     Vec target;
     Vec dir;
     Vec toTarget;
-    PPObject* obj;
+    PPProjectile* obj;
     Vec* point;
     s16* ids;
     u32 i;
@@ -275,8 +259,8 @@ BOOL piranhaPanic_updateSpitTrailEffect(MGTrailEffect* effect) {
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && g_Minigame.GameMode_MiniGame == MINI_GAME_ID_PIRANHA_PANIC &&
         minigameTrail_effect->done == FALSE) {
-        for (i = 0; i < PP_OBJECT_COUNT; i++) {
-            obj = &((PPState*)&g_Minigame)->object[i];
+        for (i = 0; i < PP_PROJECTILE_COUNT; i++) {
+            obj = &g_Minigame.pP_projectiles[i];
             if (obj->state != 0) {
                 target.x = obj->pos.x;
                 target.y = -obj->pos.y;
@@ -284,20 +268,20 @@ BOOL piranhaPanic_updateSpitTrailEffect(MGTrailEffect* effect) {
                 point = minigameTrail_getPoint(i);
                 PSVECSubtract(point, &target, &dir);
                 if (PSVECMag(&dir)) {
-                    spitTrailSlots[0].texture = spitTrailSlots[1].texture =
-                        spitTrailSlots[2].texture = *(u32*)&animRelated[0x6C];
-                    spitTrailHeader.texture = *(u32*)&g_SceneEffects[4];
-                    if (obj->_1C <= 3 && obj->_1C >= 0) {
-                        ids = minigameFxEffectIds[obj->_1C];
-                        spitTrailSlots[0].effectId = ids[0];
-                        spitTrailSlots[1].effectId = ids[1];
-                        fn_8002F5F4(&target, &dir, &spitTrailHeader);
-                        if (lbl_80366158[0x28] == 0) {
-                            fn_80030D88(&target, &dir, &spitTrailSlots[1], 0x29);
-                            fn_80030D88(&target, &dir, &spitTrailSlots[2], 0x29);
+                    spitTrailBurstParams[0].texture = spitTrailBurstParams[1].texture =
+                        spitTrailBurstParams[2].texture = *(void**)&g_MatchHudState[0x6C];
+                    spitTrailFireballParams.texture = g_SceneEffects.texture;
+                    if (obj->targetPlayer <= 3 && obj->targetPlayer >= 0) {
+                        ids = playerFireTexIndices[obj->targetPlayer];
+                        spitTrailBurstParams[0].texIndex = ids[0];
+                        spitTrailBurstParams[1].texIndex = ids[1];
+                        spawnFireball(&target, &dir, &spitTrailFireballParams);
+                        if (g_System.animationsFrozen == 0) {
+                            spawnParticleBurst(&target, &dir, &spitTrailBurstParams[1], 0x29);
+                            spawnParticleBurst(&target, &dir, &spitTrailBurstParams[2], 0x29);
                             PSVECNormalize(&dir, &dir);
                             PSVECSubtract(&target, point, &toTarget);
-                            fn_80030470(&target, &dir, &toTarget, &spitTrailSlots[0], 0x29);
+                            spawnAlignedParticleBurst(&target, &dir, &toTarget, &spitTrailBurstParams[0], 0x29);
                         }
                     }
                 }
@@ -339,35 +323,35 @@ void minigameTrail_finish(void) {
 }
 
 // .text:0x1573AC size:0x1C4
-void piranhaPanic_emitFielderHitFire(MGFxActor* actor) {
+void piranhaPanic_emitFielderHitFire(AnimObject* actor) {
     Vec offset;
     Vec dir;
     Mtx mtx;
     Control ctrl;
-    s32 effectId;
-    u32 texture;
+    s32 texIndex;
+    void* texture;
 
-    offset.x = minigameFxOffsets[actor->offsetIndex][0] / 100000.0f;
-    offset.y = minigameFxOffsets[actor->offsetIndex][1] / 100000.0f;
-    offset.z = minigameFxOffsets[actor->offsetIndex][2] / 100000.0f;
-    getAnimationCollisionOffset(actor->animIndex, 4, &offset);
+    offset.x = fielderHitFireOffsets_ByChar[actor->charId][0] / 100000.0f;
+    offset.y = fielderHitFireOffsets_ByChar[actor->charId][1] / 100000.0f;
+    offset.z = fielderHitFireOffsets_ByChar[actor->charId][2] / 100000.0f;
+    getAnimationCollisionOffset(actor->actorSlot, 4, &offset);
     ctrl.type = 0;
-    CTRLSetRotation(&ctrl, actor->rot.x, actor->rot.y, actor->rot.z);
+    CTRLSetRotation(&ctrl, actor->rotation.x, actor->rotation.y, actor->rotation.z);
     CTRLBuildMatrix(&ctrl, mtx);
     dir.x = 0.0f;
     dir.y = 0.0f;
     dir.z = 1.0f;
     PSMTXMultVec(mtx, &dir, &dir);
-    texture = *(u32*)&animRelated[0x6C];
-    minigameFxSlotPtrs[2]->texture = texture;
-    minigameFxSlotPtrs[1]->texture = texture;
-    minigameFxSlotPtrs[0]->texture = texture;
-    effectId = minigameFxEffectIds[actor->slotIndex][1];
-    minigameFxSlotPtrs[1]->effectId = effectId;
-    minigameFxSlotPtrs[0]->effectId = effectId;
-    fn_80030D88(&offset, &dir, minigameFxSlotPtrs[0], 0x29);
-    fn_80030D88(&offset, &dir, minigameFxSlotPtrs[1], 0x29);
-    fn_80030D88(&offset, &dir, minigameFxSlotPtrs[2], 0x29);
+    texture = *(void**)&g_MatchHudState[0x6C];
+    fielderHitFireParams[2]->texture = texture;
+    fielderHitFireParams[1]->texture = texture;
+    fielderHitFireParams[0]->texture = texture;
+    texIndex = playerFireTexIndices[actor->objIndex][1];
+    fielderHitFireParams[1]->texIndex = texIndex;
+    fielderHitFireParams[0]->texIndex = texIndex;
+    spawnParticleBurst(&offset, &dir, fielderHitFireParams[0], 0x29);
+    spawnParticleBurst(&offset, &dir, fielderHitFireParams[1], 0x29);
+    spawnParticleBurst(&offset, &dir, fielderHitFireParams[2], 0x29);
 }
 
 // .text:0x15730C size:0xA0
@@ -399,8 +383,9 @@ void piranhaPanic_drawSpitTrail(u32 index, f32 x, f32 y, f32 z) {
     f32 zoom;
     u32* color;
     s32 i;
+    PPProjectile* projectile = &g_Minigame.pP_projectiles[index];
 
-    color = &minigameFxColors[((PPState*)&g_Minigame)->object[index]._1C];
+    color = &spitTrailPlayerColors[projectile->targetPlayer];
     zoom = getCameraByMode(0)->zoom;
     inv = 1.0f / zoom;
     selectSpriteRenderState(0xD);
@@ -408,11 +393,11 @@ void piranhaPanic_drawSpitTrail(u32 index, f32 x, f32 y, f32 z) {
     if (point != NULL) {
         C_MTXFrustum(proj, -0.175f * inv, 0.175f * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
         GXSetProjection(proj, GX_PERSPECTIVE);
-        PSMTXMultVec(returnFloatFromModeIndex(0)->view, point, &screen);
+        PSMTXMultVec(getDrawCamera(0)->view, point, &screen);
         point->x = x;
         point->y = y;
         point->z = z;
-        PSMTXMultVec(returnFloatFromModeIndex(0)->view, point, &trail);
+        PSMTXMultVec(getDrawCamera(0)->view, point, &trail);
         PSVECSubtract(&screen, &trail, &screen);
         dir = screen;
         angle = (f64)(rand() % 15000) / 1000.0;
@@ -547,12 +532,12 @@ void starDash_drawFireBarTrail(u32 index, f32 x, f32 y, f32 z) {
     point = minigameTrail_getPoint(index);
     if (point != NULL) {
         C_MTXFrustum(proj, -0.175f * inv, 0.175f * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
-        fn_800B27DC(proj, 0);
-        PSMTXMultVec(returnFloatFromModeIndex(0)->view, point, &screen);
+        setCurrentSpriteProjection(proj, 0);
+        PSMTXMultVec(getDrawCamera(0)->view, point, &screen);
         point->x = x;
         point->y = y;
         point->z = z;
-        PSMTXMultVec(returnFloatFromModeIndex(0)->view, point, &trail);
+        PSMTXMultVec(getDrawCamera(0)->view, point, &trail);
         PSVECSubtract(&screen, &trail, &screen);
         setTextRenderingMode(2);
         i = 7;
@@ -582,7 +567,7 @@ void starDash_drawFireBarTrail(u32 index, f32 x, f32 y, f32 z) {
                 quad[2].z = step.z;
                 quad[3].z = step.z;
                 setTextRenderingMode(3);
-                fn_800B1468(quad, -1, (void*)MG_TEX_RECORD(0x68, 0));
+                drawTexturedSpriteQuad(quad, -1, (void*)MG_TEX_RECORD(0x68, 0));
                 if (i >= 4) {
                     g = 0.5f * (f32)(7 - i) / 4.0f + 0.5f;
                 } else {
@@ -598,7 +583,7 @@ void starDash_drawFireBarTrail(u32 index, f32 x, f32 y, f32 z) {
                 quad[3].x = step.x + h;
                 quad[3].y = step.y - h;
                 setTextRenderingMode(2);
-                fn_800B1468(quad, -1, (void*)MG_TEX_RECORD(0x68, i + 1));
+                drawTexturedSpriteQuad(quad, -1, (void*)MG_TEX_RECORD(0x68, i + 1));
                 break;
             }
         } while (i-- != 0);
@@ -606,7 +591,7 @@ void starDash_drawFireBarTrail(u32 index, f32 x, f32 y, f32 z) {
 }
 
 // .text:0x156218 size:0x330
-void bODPitchAnimation(void) {
+void bobOmbFuseSpark_startAtPitch(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
         bobOmbFuseSpark_spawnAtPitch();
     }
@@ -626,7 +611,7 @@ void bobOmbFuseSpark_initAtPitch(MGEffect* effect) {
     MGParticle* p = effect->particles;
     u32 i = 0;
 
-    effect->texture = *(u32*)&animRelated[0x6C];
+    effect->texture = *(u32*)&g_MatchHudState[0x6C];
     do {
         p->delay = (u8)i;
         i++;
@@ -673,10 +658,10 @@ void bobOmbFuseSpark_placeParticle(MGParticle* p, Vec* base, Vec* rot) {
 int bobOmbFuseSpark_updateAtPitch(MGEffect* effect) {
     MGParticle* p;
 
-    if (lbl_80366158[0x28] != 0) {
+    if (g_System.animationsFrozen != 0) {
         return 0;
     }
-    fn_80033620(effect);
+    sortParticleGroupByDepth(effect);
     p = effect->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
@@ -689,8 +674,8 @@ int bobOmbFuseSpark_updateAtPitch(MGEffect* effect) {
         } else if (p->life != 0) {
             s32 alpha;
 
-            fn_8003403C(p->sizeX, p->sizeY);
-            fn_80033CC8(p, effect->texture);
+            setParticleQuadSize(p->sizeX, p->sizeY);
+            drawParticleQuad(p, effect->texture);
             if (bobOmbFuseSpark_params[6] / p->life < 2) {
                 alpha = p->alphaByte;
                 alpha += bobOmbFuseSpark_params[5] / (bobOmbFuseSpark_params[6] / 2);
@@ -722,12 +707,12 @@ int bobOmbFuseSpark_updateAtPitch(MGEffect* effect) {
 }
 
 // .text:0x155288 size:0x24
-void bobOmbDerbyPitching(void) {
+void bobOmbFuseSpark_stopAtPitch(void) {
     freeParticleGroupsOfType(0x1B);
 }
 
 // .text:0x155264 size:0x24
-void bobOmbDerbyPitching2(void) {
+void bobOmbFuseSpark_stopAtPitch2(void) {
     freeParticleGroupsOfType(0x1B);
 }
 
@@ -746,7 +731,7 @@ void bobOmbFuseSpark_spawnFollowEffect(s16 id, Vec* pos, Vec* rot) {
     u8 scratch[0x60];
 
     if (existing != NULL) {
-        fresh = (MGEffect*)fn_800337CC(scratch, bobOmbFuseSpark_params[1], 1);
+        fresh = (MGEffect*)allocParticleNodes(scratch, bobOmbFuseSpark_params[1], 1);
         if (fresh != NULL) {
             MGParticle* tail;
 
@@ -775,7 +760,7 @@ void bobOmbFuseSpark_initFollow(MGEffect* effect, s16 id, Vec* pos, Vec* rot) {
     MGFollowParticle* p = (MGFollowParticle*)effect->particles;
     u32 i = 0;
 
-    effect->texture = *(u32*)&animRelated[0x6C];
+    effect->texture = *(u32*)&g_MatchHudState[0x6C];
     do {
         p->id = id;
         p->pos = pos;
@@ -795,13 +780,13 @@ void bobOmbFuseSpark_initFollow(MGEffect* effect, s16 id, Vec* pos, Vec* rot) {
 int bobOmbFuseSpark_updateFollow(MGEffect* effect) {
     MGFollowParticle* p;
 
-    if (lbl_80366158[0x28] != 0) {
+    if (g_System.animationsFrozen != 0) {
         return 0;
     }
     if (effect->particles == NULL) {
         return 0;
     }
-    p = (MGFollowParticle*)(effect->particles = fn_80031F34(effect->particles, effect->count));
+    p = (MGFollowParticle*)(effect->particles = sortParticleList(effect->particles, effect->count));
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
     do {
@@ -813,8 +798,8 @@ int bobOmbFuseSpark_updateFollow(MGEffect* effect) {
         } else if (p->life != 0) {
             s32 alpha;
 
-            fn_8003403C(p->sizeX, p->sizeY);
-            fn_80033CC8(p, effect->texture);
+            setParticleQuadSize(p->sizeX, p->sizeY);
+            drawParticleQuad(p, effect->texture);
             if (bobOmbFuseSpark_params[6] / p->life < 2) {
                 alpha = p->alphaByte;
                 alpha += bobOmbFuseSpark_params[5] / (bobOmbFuseSpark_params[6] / 2);
@@ -894,7 +879,7 @@ void chainChomp_spawnItemSparkle(u8 kind, u8 mode, Vec* pos) {
 }
 
 // .text:0x1540E4 size:0xE0
-#pragma dont_inline on
+#pragma dont_inline on // the compiler would inline this into its caller
 void chainChomp_spawnItemSparkleEffect(u8 kind, u8 mode, Vec* pos) {
     MGEffect* effect = findParticleGroup(0, 0x1C);
     MGParticle* p;
@@ -918,14 +903,14 @@ void chainChomp_spawnItemSparkleEffect(u8 kind, u8 mode, Vec* pos) {
 #pragma dont_inline reset
 
 // .text:0x153F8C size:0x158
-#pragma dont_inline on
+#pragma dont_inline on // the compiler would inline this into its caller
 void chainChomp_initItemSparkleParticles(MGEffect* effect, u8 kind, u8 mode, Vec* pos) {
     u8 notFirst;
     MGParticle* p = effect->particles;
     u32 i = 0;
     u8 index;
 
-    effect->texture = *(u32*)&animRelated[0x6C];
+    effect->texture = *(u32*)&g_MatchHudState[0x6C];
     do {
         if (p->life == 0) {
             index = i;
@@ -968,7 +953,7 @@ void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
     switch (kind) {
     case 1: {
         Mtx rot;
-        camera_803c639c_s* camera = returnFloatFromModeIndex(returnsCurrentMode());
+        camera_803c639c_s* camera = getDrawCamera(getCurrentDrawView());
         f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
         Vec forward = sFwdAxis;
         Vec axis;
@@ -1002,7 +987,7 @@ void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
     }
     case 2: {
         Mtx rot;
-        camera_803c639c_s* camera = returnFloatFromModeIndex(returnsCurrentMode());
+        camera_803c639c_s* camera = getDrawCamera(getCurrentDrawView());
         f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
         Vec forward = sFwdAxis;
         Vec axis;
@@ -1039,7 +1024,7 @@ void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
     }
     case 3: {
         Mtx rot;
-        camera_803c639c_s* camera = returnFloatFromModeIndex(returnsCurrentMode());
+        camera_803c639c_s* camera = getDrawCamera(getCurrentDrawView());
         f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
         Vec forward = sFwdAxis;
         Vec axis;
@@ -1119,7 +1104,7 @@ void chainChomp_flyItemSparklesToScore(u8 id, u8 flag) {
                     p->delay = 0;
                     p->_4F = 0xFF;
                     chainChomp_placeItemSparkle(p, TRUE);
-                    cam = returnFloatFromModeIndex(returnsCurrentMode());
+                    cam = getDrawCamera(getCurrentDrawView());
                     world.x = p->origin.x;
                     world.y = p->origin.y;
                     world.z = p->origin.z;
@@ -1187,7 +1172,7 @@ void chainChomp_initItemSparkleFly(MGParticle* p) {
 
 // .text:0x1524E8 size:0x2AC
 void chainChomp_placeItemSparkle(MGParticle* p, u8 randomize) {
-    camera_803c639c_s* cam = returnFloatFromModeIndex(returnsCurrentMode());
+    camera_803c639c_s* cam = getDrawCamera(getCurrentDrawView());
     f32 scale;
     Mtx rotMtx;
     Vec v;
@@ -1233,10 +1218,10 @@ int chainChomp_updateItemSparkles(MGEffect* effect) {
     MGParticle* p;
     f32 scale;
 
-    if (lbl_80366158[0x28] != 0) {
+    if (g_System.animationsFrozen != 0) {
         return 0;
     }
-    fn_80033620(effect);
+    sortParticleGroupByDepth(effect);
     p = effect->particles;
     if (p->kind != 3) {
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
@@ -1281,8 +1266,8 @@ void chainChomp_updateItemSparkleLayer1(MGEffect* effect, MGParticle* p) {
     f32 sizeStep;
     f32 scale;
 
-    fn_8003403C(p->sizeX, p->sizeY);
-    fn_80033CC8(p, effect->texture);
+    setParticleQuadSize(p->sizeX, p->sizeY);
+    drawParticleQuad(p, effect->texture);
     if (p->texIndex != 0) {
         scale = mm_GetItemScale(2);
     } else {
@@ -1318,8 +1303,8 @@ void chainChomp_updateItemSparkleLayer2(MGEffect* effect, MGParticle* p) {
     f32 sizeStep;
     f32 scale;
 
-    fn_8003403C(p->sizeX, p->sizeY);
-    fn_80033CC8(p, effect->texture);
+    setParticleQuadSize(p->sizeX, p->sizeY);
+    drawParticleQuad(p, effect->texture);
     if (p->texIndex != 0) {
         scale = mm_GetItemScale(2);
     } else {
@@ -1355,7 +1340,7 @@ void chainChomp_updateItemSparkleFly(MGEffect* effect, MGParticle* p) {
     f32 dist;
 
     chainChomp_drawItemSparkleOnHud(p, effect);
-    if (lbl_80366158[0x28] == 0) {
+    if (g_System.animationsFrozen == 0) {
         PSVECAdd(&p->origin, (Vec*)&p->velX, &p->origin);
         memcpy(&dir, &p->origin, sizeof(Vec));
         dir.x = chainChomp_itemSparkleScoreCorners[p->_44 * 2] - dir.x;
@@ -1406,7 +1391,7 @@ void chainChomp_drawItemSparkleOnHud(MGParticle* p, MGEffect* effect) {
     GXLoadPosMtxImm(mtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetProjection(proj, GX_PERSPECTIVE);
-    fn_80033B58((void*)effect->texture, p->texIndex, 0, 0);
+    loadParticleTexture((void*)effect->texture, p->texIndex, 0, 0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (i = 0; i < 4; i++) {
         GXPosition3f32(p->origin.x + corner[i][0], p->origin.y + corner[i][1], -1.0f);
@@ -1454,7 +1439,7 @@ void wallBall_initNoteBlockBurst(MGWeatherEffect* effect, MGWeatherCtx* ctx, Vec
     u32 snowCount = 0;
     u32 rainCount = 0;
 
-    effect->texture = *(u32*)&animRelated[0x6C];
+    effect->texture = *(u32*)&g_MatchHudState[0x6C];
     effect->ctx = ctx;
     memcpy(&effect->pos, pos, sizeof(Vec));
     p = effect->particles;
@@ -1530,13 +1515,13 @@ BOOL wallBall_updateNoteBlockBurst(MGEffect* base) {
     MGWeatherEffect* effect = (MGWeatherEffect*)base;
     MGParticle* p;
 
-    if (lbl_80366158[0x28] != 0) {
+    if (g_System.animationsFrozen != 0) {
         return FALSE;
     }
     if (effect->ctx->active == 0) {
         return FALSE;
     }
-    fn_80033620(effect);
+    sortParticleGroupByDepth(effect);
     p = effect->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
@@ -1567,8 +1552,8 @@ void wallBall_updateNoteParticle(MGWeatherEffect* effect, MGParticle* p) {
         }
         return;
     }
-    fn_8003403C(p->sizeX, p->sizeY);
-    fn_80033CC8(p, effect->texture);
+    setParticleQuadSize(p->sizeX, p->sizeY);
+    drawParticleQuad(p, effect->texture);
     duration = wallBall_noteBlockBurstParams[6];
     alpha = p->alphaByte;
     if (duration / p->life < 2) {
@@ -1600,7 +1585,7 @@ void wallBall_updateBounceParticle(MGWeatherEffect* effect, MGParticle* p) {
         return;
     }
     setParticleXform(p->sizeX, p->sizeY, p->_1C);
-    fn_80033CC8(p, effect->texture);
+    drawParticleQuad(p, effect->texture);
     p->origin.x += p->velX;
     p->origin.y -= p->velY;
     p->origin.z += p->velZ;
@@ -1614,7 +1599,7 @@ void wallBall_updateBounceParticle(MGWeatherEffect* effect, MGParticle* p) {
 }
 
 // .text:0x1500C8 size:0x58
-void wallBall_updateSomePointers(void) {
+void wallBall_clearNoteBlockBurst(void) {
     MGEffect* effect = findParticleGroup(0, 0x1D);
     MGParticle* p;
 
@@ -1631,7 +1616,7 @@ void wallBall_updateSomePointers(void) {
 }
 
 // .text:0x150070 size:0x58
-void wallBall_updateSomePointers2(void) {
+void wallBall_clearNoteBlockBurst2(void) {
     MGEffect* effect = findParticleGroup(0, 0x1D);
     MGParticle* p;
 
@@ -1680,7 +1665,7 @@ void starDash_initSparksEffect(MGEffect* effect) {
     MGParticle* p;
     u32 i = 0;
 
-    effect->texture = *(u32*)&animRelated[0x6C];
+    effect->texture = *(u32*)&g_MatchHudState[0x6C];
     p = effect->particles;
     do {
         p->_4F = 0;
@@ -1749,15 +1734,15 @@ int starDash_updateSparks(MGEffect* effect) {
     s32 alpha;
     f32 sizeStep;
 
-    fn_80033620(effect);
+    sortParticleGroupByDepth(effect);
     p = effect->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     do {
         if (p->life != 0) {
             if (p->delay <= 0) {
                 GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
-                fn_8003403C(p->sizeX, p->sizeY);
-                fn_80033CC8(p, effect->texture);
+                setParticleQuadSize(p->sizeX, p->sizeY);
+                drawParticleQuad(p, effect->texture);
                 duration = starDash_sparkParams[7];
                 if (duration / p->life < 2) {
                     alpha = p->alphaByte;
@@ -1832,9 +1817,9 @@ void starDash_offsetSparkToBone(MGParticle* p) {
             getAnimationCollisionOffset(p->kind - 1, 4, &offset);
         }
     } else {
-        offset.x = g_Minigame.sd.starPos.x;
-        offset.y = -g_Minigame.sd.starPos.y;
-        offset.z = g_Minigame.sd.starPos.z;
+        offset.x = g_Minigame.sD_starPos.x;
+        offset.y = -g_Minigame.sD_starPos.y;
+        offset.z = g_Minigame.sD_starPos.z;
     }
     p->origin.x += offset.x;
     p->origin.y += offset.y;
@@ -1914,7 +1899,7 @@ void starDash_spawnDustEffect(Vec* pos) {
     u8 scratch[0x60];
 
     if (existing != NULL) {
-        fresh = (MGEffect*)fn_800337CC(scratch, starDash_dustParams[1], 1);
+        fresh = (MGEffect*)allocParticleNodes(scratch, starDash_dustParams[1], 1);
         if (fresh != NULL) {
             MGParticle* tail;
 
@@ -1939,7 +1924,7 @@ void starDash_initDustParticles(MGEffect* effect, Vec* pos) {
     MGParticle* p = effect->particles;
     f32 speed;
 
-    effect->texture = *(u32*)&animRelated[0x6C];
+    effect->texture = *(u32*)&g_MatchHudState[0x6C];
     do {
         p->texIndex = starDash_dustParams[0];
         p->_4E = 0;
@@ -1972,15 +1957,15 @@ int starDash_updateDust(MGEffect* effect) {
     f32 sizeStep;
 
     alive = 0;
-    p = effect->particles = fn_80031F34(effect->particles, effect->count);
+    p = effect->particles = sortParticleList(effect->particles, effect->count);
     link = &effect->particles;
     removedTail = NULL;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
     do {
         if (p->life != 0) {
-            fn_8003403C(p->sizeX, p->sizeY);
-            fn_80033CC8(p, effect->texture);
+            setParticleQuadSize(p->sizeX, p->sizeY);
+            drawParticleQuad(p, effect->texture);
             p->origin.y = p->origin.y - p->velY;
             p->velY = p->velY - (f32)starDash_dustParams[10] / 100000.0f;
             duration = starDash_dustParams[2];
@@ -2090,7 +2075,7 @@ void barrelBatter_spawnBarrelExplosionEffect(s8 index) {
 void barrelBatter_initBarrelExplosion(MGEffect* effect) {
     MGParticle* p;
 
-    effect->texture = *(u32*)&animRelated[0x6C];
+    effect->texture = *(u32*)&g_MatchHudState[0x6C];
     p = effect->particles;
     do {
         p->_46 = 0;
@@ -2125,7 +2110,7 @@ void barrelBatter_placeExplosionFlash(MGParticle* p) {
     Vec* barrel = (Vec*)&g_Minigame.barrels[p->_45];
 
     p->origin.x = barrel->x;
-    p->origin.y = -(barrel->y + bB_barrelConsts[3] / 2.0f);
+    p->origin.y = -(barrel->y + bB_barrelConsts[BB_BARREL_CONST_HEIGHT] / 2.0f);
     p->origin.z = barrel->z;
     p->origin.x = p->origin.x + (rand() % 100 - 50) / 100.0;
     p->origin.y = p->origin.y + (rand() % 100 - 50) / 100.0;
@@ -2145,10 +2130,10 @@ void barrelBatter_attachExplosionToBone(MGParticle* p) {
 int barrelBatter_updateBarrelExplosion(MGEffect* effect) {
     MGParticle* p;
 
-    if (lbl_80366158[0x28] != 0) {
+    if (g_System.animationsFrozen != 0) {
         return 0;
     }
-    fn_80033620(effect);
+    sortParticleGroupByDepth(effect);
     p = effect->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     do {
@@ -2184,8 +2169,8 @@ void barrelBatter_updateExplosionFlash(MGEffect* effect, MGParticle* p) {
     f32 sizeStep;
 
     GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
-    fn_8003403C(p->sizeX, p->sizeY);
-    fn_80033CC8(p, effect->texture);
+    setParticleQuadSize(p->sizeX, p->sizeY);
+    drawParticleQuad(p, effect->texture);
     alpha = p->alphaByte;
     if (-p->delay < barrelBatter_explosionParams[3]) {
         sizeStep = (f32)barrelBatter_explosionParams[5] / 100000.0f / (f32)barrelBatter_explosionParams[3];
@@ -2213,8 +2198,8 @@ void barrelBatter_updateExplosionEmber(MGEffect* effect, MGParticle* p) {
     f32 sizeStep;
 
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-    fn_8003403C(p->sizeX, p->sizeY);
-    fn_80033CC8(p, effect->texture);
+    setParticleQuadSize(p->sizeX, p->sizeY);
+    drawParticleQuad(p, effect->texture);
     alpha = p->alphaByte;
     if (-p->delay < barrelBatter_explosionParams[10]) {
         sizeStep = (f32)barrelBatter_explosionParams[12] / 100000.0f / (f32)barrelBatter_explosionParams[10];
@@ -2300,7 +2285,7 @@ void chainChomp_spawnLaunchFlashEffect(void) {
 void chainChomp_initLaunchFlash(MGEffect* effect) {
     MGParticle* p;
 
-    effect->texture = *(u32*)&animRelated[0x6C];
+    effect->texture = *(u32*)&g_MatchHudState[0x6C];
     p = effect->particles;
     p->texIndex = chainChomp_launchFlashParams[0];
     p->_4E = 0;
@@ -2319,7 +2304,7 @@ int chainChomp_updateLaunchFlash(MGEffect* effect) {
     s32 alphaStep;
     f32 sizeStep;
 
-    if (lbl_80366158[0x28] != 0) {
+    if (g_System.animationsFrozen != 0) {
         return FALSE;
     }
     p = effect->particles;
@@ -2327,8 +2312,8 @@ int chainChomp_updateLaunchFlash(MGEffect* effect) {
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
         chainChomp_placeLaunchFlash(p);
-        fn_8003403C(p->sizeX, p->sizeY);
-        fn_80033CC8(p, effect->texture);
+        setParticleQuadSize(p->sizeX, p->sizeY);
+        drawParticleQuad(p, effect->texture);
         duration = chainChomp_launchFlashParams[3];
         remaining = chainChomp_launchFlashParams[2] - duration;
         alpha = p->alphaByte;
@@ -2406,7 +2391,7 @@ static inline void wallBall_initFreshPuff(MGEffect* fresh, Vec* pos, u8 flag) {
     f32 speed;
     f32 angle;
 
-    fresh->texture = *(u32*)&animRelated[0x6C];
+    fresh->texture = *(u32*)&g_MatchHudState[0x6C];
     count = 0;
     p = fresh->particles;
     if (flag != 0) {
@@ -2438,7 +2423,7 @@ void wallBall_spawnWallHitPuffEffect(Vec* pos, u8 flag) {
     if (existing != NULL) {
         MGParticle* tail;
 
-        fresh = (MGEffect*)fn_800337CC(scratch, wallBall_wallHitPuffParams[1], 1);
+        fresh = (MGEffect*)allocParticleNodes(scratch, wallBall_wallHitPuffParams[1], 1);
         wallBall_initWallHitPuff(fresh, pos, flag);
         tail = existing->particles;
         while (tail->next != NULL) {
@@ -2462,7 +2447,7 @@ void wallBall_initWallHitPuff(MGEffect* effect, Vec* pos, u8 flag) {
     f32 angle;
     f32 speed;
 
-    effect->texture = *(u32*)&animRelated[0x6C];
+    effect->texture = *(u32*)&g_MatchHudState[0x6C];
     p = effect->particles;
     if (flag != 0) {
         tbl = wallBall_wallHitDarkPuffParams;
@@ -2498,11 +2483,10 @@ int wallBall_updateWallHitPuff(MGEffect* effect) {
     s32 alphaStep;
     f32 sizeStep;
 
-
-    if (lbl_80366158[0x28] != 0) {
+    if (g_System.animationsFrozen != 0) {
         return 0;
     }
-    p = effect->particles = fn_80031F34(effect->particles, effect->count);
+    p = effect->particles = sortParticleList(effect->particles, effect->count);
     link = &effect->particles;
     removedTail = NULL;
     removedHead = NULL;
@@ -2517,8 +2501,8 @@ int wallBall_updateWallHitPuff(MGEffect* effect) {
             }
             duration = tbl[2];
             rampLength = tbl[3];
-            fn_8003403C(p->sizeX, p->sizeY);
-            fn_80033CC8(p, effect->texture);
+            setParticleQuadSize(p->sizeX, p->sizeY);
+            drawParticleQuad(p, effect->texture);
             alpha = p->alphaByte;
             if (duration - p->life < rampLength) {
                 sizeStep = (f32)((tbl[5] - tbl[4]) / rampLength) / 100000.0f;
@@ -2593,14 +2577,12 @@ void barrelBatter_spawnMachineSparks(s32 frames, Vec* start) {
 }
 
 // .text:0x14B92C size:0x74
-#pragma dont_inline on
 void barrelBatter_spawnMachineSparksEffect(s32 frames, Vec* start) {
     MGPathEffect* effect = allocParticleEffect(barrelBatter_updateMachineSparks, 0x80, 0, barrelBatter_machineSparkParams[2], TRUE, 0x23);
     if (effect != NULL) {
         barrelBatter_initMachineSparks(effect, frames, start);
     }
 }
-#pragma dont_inline reset
 
 // .text:0x14B53C size:0x3F0
 void barrelBatter_initMachineSparks(MGPathEffect* effect, s32 frames, Vec* start) {
@@ -2611,7 +2593,7 @@ void barrelBatter_initMachineSparks(MGPathEffect* effect, s32 frames, Vec* start
     s32 i = 0;
 
     effect->base = *start;
-    effect->texture = *(u32*)&animRelated[0x6C];
+    effect->texture = *(u32*)&g_MatchHudState[0x6C];
     effect->total = frames;
     effect->remaining = frames;
     PSVECSubtract((Vec*)barrelBatter_machineSparkPath, (Vec*)(barrelBatter_machineSparkPath + 3), &diff);
@@ -2689,14 +2671,14 @@ int barrelBatter_updateMachineSparks(MGPathEffect* effect) {
     s32 alpha;
     f32 sizeStep;
 
-    if (lbl_80366158[0x28] != 0) {
+    if (g_System.animationsFrozen != 0) {
         return 0;
     }
-    fn_80033620(effect);
+    sortParticleGroupByDepth(effect);
     p = effect->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
-    if (lbl_80366158[0x28] == 0) {
+    if (g_System.animationsFrozen == 0) {
         barrelBatter_updateMachineSparkPos(effect);
         effect->remaining--;
     }
@@ -2710,8 +2692,8 @@ int barrelBatter_updateMachineSparks(MGPathEffect* effect) {
                     barrelBatter_respawnMachineSpark(effect, p);
                 }
             } else {
-                fn_8003403C(p->sizeX, p->sizeY);
-                fn_80033CC8(p, effect->texture);
+                setParticleQuadSize(p->sizeX, p->sizeY);
+                drawParticleQuad(p, effect->texture);
                 alpha = p->alphaByte;
                 if (barrelBatter_machineSparkParams[1] / p->life < 2) {
                     sizeStep = mgFabs(sizeStep);
@@ -2747,7 +2729,7 @@ void barrelBatter_stopMachineSparks(void) {
 }
 
 // .text:0x14A90C size:0x310
-void barrelBatterRel(Vec* pos) {
+void barrelBatter_spawnReleaseRing(Vec* pos) {
     MGEffect* effect;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER &&
@@ -2760,7 +2742,7 @@ void barrelBatterRel(Vec* pos) {
 }
 
 // .text:0x14A62C size:0x2E0
-void barrelBatterRel2(Vec* pos) {
+void barrelBatter_spawnReleaseRingEffect(Vec* pos) {
     MGEffect* effect = allocParticleEffect(barrelBatter_updateReleaseRing, 0x80, 0, barrelBatter_releaseRingParams[1], TRUE, 0x24);
 
     if (effect != NULL) {
@@ -2774,7 +2756,7 @@ void barrelBatter_initReleaseRing(MGEffect* effect, Vec* pos) {
     u32 i = 0;
     f32 angle;
 
-    effect->texture = *(u32*)&animRelated[0x6C];
+    effect->texture = *(u32*)&g_MatchHudState[0x6C];
     p = effect->particles;
     do {
         p->texIndex = barrelBatter_releaseRingParams[0];
@@ -2811,10 +2793,10 @@ int barrelBatter_updateReleaseRing(MGEffect* effect) {
     s32 remaining;
     f32 sizeStep;
 
-    if (lbl_80366158[0x28] != 0) {
+    if (g_System.animationsFrozen != 0) {
         return 0;
     }
-    fn_80033620(effect);
+    sortParticleGroupByDepth(effect);
     p = effect->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
@@ -2822,7 +2804,7 @@ int barrelBatter_updateReleaseRing(MGEffect* effect) {
         if (p->life != 0) {
             alpha = p->alphaByte;
             setParticleXform(p->sizeX, p->sizeY, p->velX);
-            fn_80033CC8(p, effect->texture);
+            drawParticleQuad(p, effect->texture);
             if (barrelBatter_releaseRingParams[2] - p->life < barrelBatter_releaseRingParams[4]) {
                 sizeStep = (p->velZ - (f32)barrelBatter_releaseRingParams[5] / 100000.0f) / (f32)barrelBatter_releaseRingParams[4];
                 alphaStep = (barrelBatter_releaseRingParams[10] - barrelBatter_releaseRingParams[9]) / barrelBatter_releaseRingParams[4];
@@ -3128,7 +3110,7 @@ void piranhaPanic_spawnBombExplosionEffect(Vec* pos) {
     u8 scratch[0x60];
 
     if (existing != NULL) {
-        fresh = (MGEffect*)fn_800337CC(scratch, piranhaPanic_bombExplosionParams[2] + piranhaPanic_bombExplosionParams[12], 1);
+        fresh = (MGEffect*)allocParticleNodes(scratch, piranhaPanic_bombExplosionParams[2] + piranhaPanic_bombExplosionParams[12], 1);
         if (fresh != NULL) {
             MGParticle* tail;
 
@@ -3161,7 +3143,7 @@ void piranhaPanic_initBombExplosion(MGEffect* effect, Vec* pos) {
         pos->y *= -1.0f;
     }
     delay = 0;
-    effect->texture = *(u32*)&animRelated[0x6C];
+    effect->texture = *(u32*)&g_MatchHudState[0x6C];
     p = effect->particles;
     do {
         if (i < burstCount) {
@@ -3216,7 +3198,7 @@ int piranhaPanic_updateBombExplosion(MGEffect* effect) {
     f32 sizeStep;
     f32 scale;
 
-    p = effect->particles = fn_80031F34(effect->particles, effect->count);
+    p = effect->particles = sortParticleList(effect->particles, effect->count);
     link = &effect->particles;
     removedTail = NULL;
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
@@ -3238,8 +3220,8 @@ int piranhaPanic_updateBombExplosion(MGEffect* effect) {
                 } else {
                     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
                 }
-                fn_8003403C(p->sizeX, p->sizeY);
-                fn_80033CC8(p, effect->texture);
+                setParticleQuadSize(p->sizeX, p->sizeY);
+                drawParticleQuad(p, effect->texture);
                 alpha = p->alphaByte;
                 if (p->kind == 1) {
                     scale = p->velX;

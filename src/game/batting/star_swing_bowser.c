@@ -6,10 +6,10 @@
 #include "Dolphin/mtx.h"
 #include "game/animation/scene_fx.h"
 #include "main/effects/particle_effects.h"
+#include "main/system/system_state.h"
 
-extern struct { u8 _00[0x28]; u8 _28; } lbl_80366158;
 
-static BallTrailParams bowserStarSwingEmitters[3] = {
+static BallTrailParams bowserStarSwingTrailParams[3] = {
     {0, 4, 6, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFFFF00, {0, 50000}, 20000},
     {0, 4, 6, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFFFF00, {0, 50000}, 20000},
     {0, 4, 6, 150000, 1000, 90000, 40, 1, 102000, 101000, 100, 2000000, 0xFFFFFF00, {0, 50000}, 20000},
@@ -20,7 +20,7 @@ void bowserStarSwing_spawnTrail(void) {
     VecXYZ delta;
     int effectIndex;
 
-    if (g_GameLogic.bOD_framesInLiveBallScene >= 0) {
+    if (g_GameLogic.framesInLiveBallScene >= 0) {
         effectIndex = 2;
     } else {
         effectIndex = g_Ball.framesSinceHit > 0;
@@ -28,9 +28,9 @@ void bowserStarSwing_spawnTrail(void) {
 
     PSVECSubtract((Vec*)&g_SceneEffects.starEffectPrevPos, (Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta);
     if (PSVECMag((Vec*)&delta)) {
-        bowserStarSwingEmitters[effectIndex].texture = g_SceneEffects.texture;
-        if (lbl_80366158._28 == FALSE) {
-            spawnBallTrailParticles((Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta, (u8*)&bowserStarSwingEmitters[effectIndex]);
+        bowserStarSwingTrailParams[effectIndex].texture = g_SceneEffects.texture;
+        if (g_System.animationsFrozen == FALSE) {
+            spawnBallTrailParticles((Vec*)&g_SceneEffects.starEffectPos, (Vec*)&delta, (u8*)&bowserStarSwingTrailParams[effectIndex]);
         }
     }
 }

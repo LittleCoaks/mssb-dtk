@@ -4,12 +4,13 @@
 #include "mssbTypes.h"
 
 BOOL startLiveBallIfRunnerLeavesEarly(void);
+BOOL runnerStealing_TransitionToLiveViewIndicator(void);
 BOOL waitingForPitch_checkForPickoffs(void);
-void fn_3_6FA28(void);
-void fn_3_6FB98(void);
+void pitch_moveDeflectedBall(void);
+void pitch_updateAfterHitByPitch(void);
 void setHitByPitchDeflection(void);
 void handleHitByPitch(void);
-void fn_3_70280(void);
+void pitch_checkHitByPitch(void);
 void pitchCall(void);
 BOOL isPitchXInStrikeZone(f32 x);
 void checkPitchAtStrikePlane(int plane);
@@ -17,7 +18,7 @@ int estimateXAndFrameAtBatterZ(f32* outX, f32 z, BOOL applyCurve);
 void eggPitch_setNextBounce(void);
 void bulletPitch_updateLoop(void);
 void updatePitchXParabola(void);
-void fn_3_70B94(void);
+void pitch_updateYParabola(void);
 void pitchCurve(void);
 void pitchInAirFunction(void);
 void pitchSetPhysicsConstants(void);
@@ -29,8 +30,8 @@ void resetCounter(void);
 void advanceForcedRunnersOnHitByPitch(void);
 void recordBatterOut(void);
 void endAtBatNonHit(void);
-void fn_3_73DE8(void);
-void fn_3_73F2C(void);
+void pitch_updateAfterPassingBatter(void);
+void pitch_updateInFlight(void);
 void initPitchStartCurve(void);
 void setNonCaptainStarPitchTypeCode(void);
 void pitchingWindUpFunction(void);

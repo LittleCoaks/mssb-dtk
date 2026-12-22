@@ -62,5 +62,11 @@ void applyLoadedSaveData(u8 mode, u8 slotIdx);
 BOOL validateChallengeSave(void);
 BOOL tickMemoryCardTimer(void);
 void setMemoryCardTimer(u16 frames);
+extern u32 saveFileBlocks;
+extern u32 saveBannerSize;
+extern u32 saveIconSize;
+
+void calcSaveFileSize(void);
+extern u8 g_MinigameRecords[0x454]; // a MinigameRecords (minigame_framework.c)
 
 #endif // !__MCARD_SAVE_H_

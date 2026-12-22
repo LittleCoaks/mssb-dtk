@@ -40,37 +40,28 @@ typedef struct VecRing {
     /* 0x18 */ s32 advance; // 0 until the first push, so it lands on index 0
 } VecRing;
 
-typedef struct {
-    /*0x000*/ u8 _000[0x252];
-    /*0x252*/ s8 _252;
-    u8 _253;
-    /*0x254*/ s8 _254;
-    artificial_padding(0x254, 0x25A, s8);
-    /*0x25A*/ u8 _25A;
-    artificial_padding(0x25A, 0x274, u8);
-    /*0x274*/ u8 _274;
-} fn_80024C6C_s;
+struct CharacterModel;
 
 extern TextureBody nullTex;
 
 BOOL vecRingPeekTail(VecRing* ring, Vec* out);
-BOOL fn_80023D98(VecRing* ring, Vec* out);
+BOOL vecRingPrev(VecRing* ring, Vec* out);
 BOOL vecRingPeekHead(VecRing* ring, Vec* out);
-void fn_80023E48(VecRing* ring, Vec* point);
+void vecRingPush(VecRing* ring, Vec* point);
 void vecRingInit(VecRing* ring, Vec* buffer, s32 capacity);
 
 void gOz_GXSetTexture(GXTevMode mode, int texCoordFrac, BOOL useNormals);
-void fn_80024390(Mtx44 mtx, f32* projection, GXProjectionType type);
+void getProjectionVector(Mtx44 mtx, f32* projection, GXProjectionType type);
 void SetDisplayStateTexture(TextureBody* texture, int texMap, int tlutName);
-void fn_800245EC(camera_803c639c_s* camera, Mtx view, Vec* src, f32* dst, int count, int flipY);
-void fn_800246D4(int (*compare)(const void*, const void*), void* src, void* dst, int size, int count);
+void projectPointsToScreen(camera_803c639c_s* camera, Mtx view, Vec* src, f32* dst, int count, int flipY);
+void insertionSort(int (*compare)(const void*, const void*), void* src, void* dst, int size, int count);
 int getTiledTexelOffset(int x, int y, int width, int bytesPerPixel);
-BOOL challengeStarRelatedInd(int charID, int mission);
+BOOL isStarMissionComplete(int charID, int mission);
 u32 multBottomBits_asFloat(u32 value, u32 scale);
 u32 byteWiseMultiply(u32 scale, u32 color);
 int LERPToNewRange_Float(int value, int inMin, int inMax, int outMin, int outMax);
 f32 LinearInterpolateToNewRange(f32 value, f32 prevMin, f32 prevMax, f32 nextMin, f32 nextMax);
 BOOL isCharacterUnlocked(int charID);
-int fn_80024C6C(fn_80024C6C_s* obj, int arg1);
+int getHandMorphTarget(struct CharacterModel* obj, int arm);
 
 #endif // !__SYSTEM_SUB_H_

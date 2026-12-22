@@ -20,7 +20,6 @@ enum {
     BOWSERS_CASTLE_UNLOCK = 0xF5,
 };
 
-extern CapSelectState capSelectState;
 
 // .text:0x00014220 size:0x354 mapped:0x806532B4
 void debugUnlocks_update(controllerInputStruct *input) {

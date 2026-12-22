@@ -2,32 +2,50 @@
 #define __MENUS_OPTIONS_OPTIONS_SCREEN_H_
 
 #include "mssbTypes.h"
+#include "main/model/File_0x800bdd74.h"
+
+// The process codes the options screen gives updateCharacterSelectProcessCode; options_updateUITask
+// plays the animation for each.
+enum {
+    OPTIONS_PROCESS_OPEN = 0x59,
+    OPTIONS_PROCESS_CLOSE = 0x5A,
+    OPTIONS_PROCESS_MOVE = 0x5B, // the cursor moved, or while editing the value changed
+    OPTIONS_PROCESS_TOGGLE_EDIT = 0x5C,
+};
+
+enum {
+    OPTIONS_ITEM_MUSIC = 0,
+    OPTIONS_ITEM_SOUND_MODE = 1,
+    OPTIONS_ITEM_RUMBLE = 2,
+    OPTIONS_ITEM_COUNT = 3,
+};
 
 /* Working copy of the options being edited (sound mode, music, rumble). */
 typedef struct {
     /* 0x00 */ u16 screen;
-    /* 0x02 */ s16 cursor;
+    /* 0x02 */ s16 cursor; // OPTIONS_ITEM_*
     /* 0x04 */ s16 prevCursor;
     /* 0x06 */ s8 music;
-    /* 0x07 */ s8 soundMode;
+    /* 0x07 */ s8 soundMode; // 0 mono, 1 stereo, 2 surround
     /* 0x08 */ s8 rumble;
-    /* 0x09 */ u8 prevSoundMode;
-    /* 0x0A */ s8 _0A;
+    /* 0x09 */ s8 prevSoundMode;
+    /* 0x0A */ s8 _0A; // written by left and right on the music row, never read
     /* 0x0B */ E(u8, BOOL) editing;
     /* 0x0C */ u8 _0C;
     /* 0x0D */ E(u8, BOOL) musicWasOn;
-    /* 0x0E */ u8 _0E;
-    /* 0x0F */ E(u8, BOOL) exitRequested;
+    /* 0x0E */ E(u8, BOOL) closeMenu;    // the closing animation is over
+    /* 0x0F */ E(u8, BOOL) closeOverlay;
 } OptionsState; // size: 0x10
-#include "main/model/File_0x800bdd74.h"
 
-void fn_2_194BC(ActorObjectEntry *entry);
-void fn_2_194E8(void);
-void fn_2_19520(void);
-BOOL fn_2_19554(void);
+extern OptionsState optionsWork;
+
+void options_setActorLight(ActorObjectEntry *entry);
+void options_saveSettings(void);
+void options_revertSettings(void);
+BOOL options_haveSettingsChanged(void);
 void fn_2_195D8(void);
 void options_applySetting(void);
-void fn_2_19778(void);
+void options_loadCurrentSettings(void);
 void options_handleInput(u8 port);
 void optionsScreen(void);
 

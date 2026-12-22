@@ -1,42 +1,47 @@
 #include <string.h>
 #include "mssbTypes.h"
+#include "game/minigame/minigame_framework.h"
+#include "main/frontend/stat_rating.h"
 
 // .text 0x8006C100-0x8006C398: one translation unit by its literal pool (docs/splits.md,
-// 2026-11-20): derived-rating helpers. A record holds six s16 stat values (+0x00), six stat
-// ids (+0x0C), a level id (+0x12) and a count (+0x13); each id picks a cap and a scale factor
-// and the totals are clamped to 999 per stat and 9999 overall.
+// 2026-11-20): the solo Grand Prix score. An input holds the raw score of each of the six
+// mini-games (vals), the order they were played in (bytes, 1-6), the final place (placeRank)
+// and the Grand Prix points total (extra). Each raw score is capped and scaled; the place and
+// the total add two more parts. A part stops at 999 and the sum at 9999.
 
-#define STAT_COUNT 6
-#define STAT_CAP 999
-#define TOTAL_CAP 9999
+#define MINIGAME_COUNT 6
+#define GRAND_PRIX_PARTS (MINIGAME_COUNT + 2) // the mini-games, the place and the total
+#define PART_CAP 999
+#define SUM_CAP 9999
 
-f32 lbl_801093E8[6] = { 0.29f, 3.3f, 0.3f, 20.0f, 9.1f, 8.3f };
-s16 lbl_80109400[8] = { 7000, 6500, 6000, 5500, 5000, 4000, 0, 0 };
-s16 lbl_80109410[8] = { 999, 9999, 9999, 9999, 99, 999, 999, 0 };
-s16 lbl_803CB8E0[4] = { 999, 600, 200, 0 };
-s16 lbl_803CB8E8[4] = { 15, 0, 0, 0 };
+f32 minigameScoreFactors[6] = { 0.29f, 3.3f, 0.3f, 20.0f, 9.1f, 8.3f };
+s16 grandPrixRankThresholds[8] = { 7000, 6500, 6000, 5500, 5000, 4000, 0, 0 };
+s16 minigameScoreCaps[8] = { 999, 9999, 9999, 9999, 99, 999, 999, 0 };
+s16 grandPrixPlacePoints[4] = { 999, 600, 200, 0 };
+s16 grandPrixTotalFactor[4] = { 15, 0, 0, 0 };
 
-// Converts raw stat `id` through its cap and scale factor, clamped to 999.
-static inline s16 scaledStat(u8* rec, u8 id) {
-    s16 raw = ((s16*)rec)[id - 1];
-    s16 value;
+// The capped and scaled score of mini-game `game` (1-6).
+static inline s16 scaledScore(MiniGrandPrixScoreInput* input, u8 game) {
+    s16 raw = input->vals[game - 1];
+    s16 points;
 
-    if (raw > lbl_80109410[id]) {
-        raw = lbl_80109410[id];
+    if (raw > minigameScoreCaps[game]) {
+        raw = minigameScoreCaps[game];
     }
-    value = (s16)(raw * lbl_801093E8[id - 1]);
-    if (value > STAT_CAP) {
-        value = STAT_CAP;
+    points = (s16)(raw * minigameScoreFactors[game - 1]);
+    if (points > PART_CAP) {
+        points = PART_CAP;
     }
-    return value;
+    return points;
 }
 
-u8 fn_8006C100(s16 value) {
+// 0 for the best rank, 6 below every threshold.
+u8 getGrandPrixRank(s16 value) {
     u32 i;
 
     i = 0;
     do {
-        if (value >= lbl_80109400[i]) {
+        if (value >= grandPrixRankThresholds[i]) {
             return i;
         }
         i++;
@@ -44,106 +49,108 @@ u8 fn_8006C100(s16 value) {
     return 6;
 }
 
-static inline int sumStats(s16* stats) {
+static inline int sumParts(s16* parts) {
     int total = 0;
-    s16* p = stats;
+    s16* p = parts;
     u32 i = 0;
 
     do {
         i++;
         total += *p;
         p++;
-    } while (i < STAT_COUNT);
-    total += stats[6];
-    total += stats[7];
-    if ((s16)total > TOTAL_CAP) {
-        total = TOTAL_CAP;
+    } while (i < MINIGAME_COUNT);
+    total += parts[6];
+    total += parts[7];
+    if ((s16)total > SUM_CAP) {
+        total = SUM_CAP;
     }
     return total;
 }
 
-static inline void fillStats(s16* dst, u8* rec) {
+static inline void fillParts(s16* parts, MiniGrandPrixScoreInput* input) {
     u32 i;
-    s16 level;
-    s16 count;
+    s16 place;
+    s16 total;
 
     i = 0;
     do {
-        u8 id = rec[0xC + i];
+        u8 game = input->bytes[i];
 
-        dst[id - 1] = scaledStat(rec, id);
+        parts[game - 1] = scaledScore(input, game);
         i++;
-    } while (i < STAT_COUNT);
-    level = lbl_803CB8E0[rec[0x12]];
-    if (level > STAT_CAP) {
-        level = STAT_CAP;
+    } while (i < MINIGAME_COUNT);
+    place = grandPrixPlacePoints[input->placeRank];
+    if (place > PART_CAP) {
+        place = PART_CAP;
     }
-    dst[6] = level;
-    count = rec[0x13] * lbl_803CB8E8[0];
-    if (count > STAT_CAP) {
-        count = STAT_CAP;
+    parts[6] = place;
+    total = input->extra * grandPrixTotalFactor[0];
+    if (total > PART_CAP) {
+        total = PART_CAP;
     }
-    dst[7] = count;
+    parts[7] = total;
 }
 
-int fn_8006C13C(u8* rec) {
-    s16 stats[8];
+int calcGrandPrixTotal(MiniGrandPrixScoreInput* input) {
+    s16 parts[GRAND_PRIX_PARTS];
 
-    fillStats(stats, rec);
-    return sumStats(stats);
+    fillParts(parts, input);
+    return sumParts(parts);
 }
 
-int fn_8006C268(s16* stats) {
+// The same as sumParts, written out: a call to the inline allocates registers differently.
+int sumGrandPrixPoints(s16* parts) {
     int total = 0;
-    s16* p = stats;
+    s16* p = parts;
     u32 i = 0;
 
     do {
         i++;
         total += *p;
         p++;
-    } while (i < STAT_COUNT);
-    total += stats[6];
-    total += stats[7];
-    if ((s16)total > TOTAL_CAP) {
-        total = TOTAL_CAP;
+    } while (i < MINIGAME_COUNT);
+    total += parts[6];
+    total += parts[7];
+    if ((s16)total > SUM_CAP) {
+        total = SUM_CAP;
     }
     return total;
 }
 
-void fn_8006C2B4(s16* dst, u8* rec) {
+// The same as fillParts, written out for the same reason.
+void calcGrandPrixPoints(s16* parts, MiniGrandPrixScoreInput* input) {
     u32 i;
-    s16 level;
-    s16 count;
+    s16 place;
+    s16 total;
 
     i = 0;
     do {
-        u8 id = rec[0xC + i];
+        u8 game = input->bytes[i];
 
-        dst[id - 1] = scaledStat(rec, id);
+        parts[game - 1] = scaledScore(input, game);
         i++;
-    } while (i < STAT_COUNT);
-    level = lbl_803CB8E0[rec[0x12]];
-    if (level > STAT_CAP) {
-        level = STAT_CAP;
+    } while (i < MINIGAME_COUNT);
+    place = grandPrixPlacePoints[input->placeRank];
+    if (place > PART_CAP) {
+        place = PART_CAP;
     }
-    dst[6] = level;
-    count = rec[0x13] * lbl_803CB8E8[0];
-    if (count > STAT_CAP) {
-        count = STAT_CAP;
+    parts[6] = place;
+    total = input->extra * grandPrixTotalFactor[0];
+    if (total > PART_CAP) {
+        total = PART_CAP;
     }
-    dst[7] = count;
+    parts[7] = total;
 }
 
-// Clears a record to its defaults: stat ids 1-6 in order and level id 3.
-void clearStatRecord(u8* rec) {
+// No scores, the mini-games in order and last place.
+void initGrandPrixScoreInput(MiniGrandPrixScoreInput* input) {
     u32 i;
 
-    memset(rec, 0, 0x16);
+    memset(input, 0, sizeof(MiniGrandPrixScoreInput));
     i = 0;
     do {
-        rec[0xC + i] = i + 1;
+        input->bytes[i] = i + 1;
         i++;
-    } while (i < STAT_COUNT);
-    rec[0x12] = 3;
+    } while (i < MINIGAME_COUNT);
+    input->placeRank = 3;
 }

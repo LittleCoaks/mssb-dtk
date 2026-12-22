@@ -8,7 +8,7 @@ typedef struct {
     /* 0xE */ u8 b;
 } LightResult;
 
-void characterLightingRelated(void* input, void* output) {
+void unpackLightParams(void* input, void* output) {
     LightParams* in = input;
     LightResult* out = output;
     Vec xAxis = {1.0f, 0.0f, 0.0f};

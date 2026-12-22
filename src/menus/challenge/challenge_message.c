@@ -8,101 +8,29 @@
 #include "musyx/musyx.h"
 #include "menus/challenge/challenge_windows.h"
 #include "menus/challenge/rep_08E8.h"
-#include "menus/system/menu_work.h"
+#include "menus/challenge/challenge_work.h"
 #include "menus/challenge/challenge_save_select.h"
 #include "menus/challenge/challenge_tables.h"
+#include "main/mcard/mcard_scene.h"
+#include "game/match_setup/match_loading.h"
+#include "menus/system/menu_work_buffer.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_message
 #include "header_rep_data.h"
 
-typedef struct MenuScriptState {
-    /* 0x000000 */ u8 _000000[0x195424];
-    /* 0x195424 */ u32 memoryLow;
-    /* 0x195428 */ u32 memoryHigh;
-    /* 0x19542C */ u8 _19542C[0x1954AC - 0x19542C];
-    /* 0x1954AC */ u16 *_1954AC[2];
-    /* 0x1954B4 */ u8 _1954B4[0x196F1C - 0x1954B4];
-    /* 0x196F1C */ s32 *pc;
-    /* 0x196F20 */ s32 savedOpcode;
-    /* 0x196F24 */ s32 delay;
-    /* 0x196F28 */ s32 waitCounter;
-    /* 0x196F2C */ u8 _196F2C[0x196F30 - 0x196F2C];
-    /* 0x196F30 */ s32 _196F30;
-    /* 0x196F34 */ s32 _196F34;
-    /* 0x196F38 */ s32 variables[0x20];
-    /* 0x196FB8 */ s32 windowValues[2];
-    /* 0x196FC0 */ s16 activeWindow;
-    /* 0x196FC2 */ u8 _196FC2[0x196FCA - 0x196FC2];
-    /* 0x196FCA */ s16 _196FCA[2];
-    /* 0x196FCE */ u8 _196FCE[0x196FD2 - 0x196FCE];
-    /* 0x196FD2 */ s16 _196FD2;
-    /* 0x196FD4 */ s16 _196FD4;
-    /* 0x196FD6 */ s16 scriptID;
-    /* 0x196FD8 */ u8 _196FD8[0x196FE0 - 0x196FD8];
-    /* 0x196FE0 */ s16 _196FE0;
-    /* 0x196FE2 */ u8 _196FE2[0x196FE4 - 0x196FE2];
-    /* 0x196FE4 */ s16 _196FE4;
-    /* 0x196FE6 */ u8 _196FE6[0x196FE8 - 0x196FE6];
-    /* 0x196FE8 */ s16 _196FE8[0xA8];
-    /* 0x197138 */ u8 _197138[0x197294 - 0x197138];
-    /* 0x197294 */ s16 glyphCounts[2];
-    /* 0x197298 */ s16 _197298[2];
-    /* 0x19729C */ s16 enableWindow[2];
-    /* 0x1972A0 */ s16 textHandles[2];
-    /* 0x1972A4 */ s16 _1972A4[2];
-    /* 0x1972A8 */ u8 _1972A8[0x1972AA - 0x1972A8];
-    /* 0x1972AA */ s16 _1972AA;
-    /* 0x1972AC */ s16 _1972AC[2];
-    /* 0x1972B0 */ s16 choice;
-    /* 0x1972B2 */ s16 choosing;
-    /* 0x1972B4 */ s16 _1972B4;
-    /* 0x1972B6 */ u8 _1972B6;
-    /* 0x1972B7 */ u8 _1972B7;
-    /* 0x1972B8 */ u8 textBank;
-    /* 0x1972B9 */ u8 windowVisible[2];
-    /* 0x1972BB */ u8 _1972BB[0x1976DE - 0x1972BB];
-    /* 0x1976DE */ s16 _1976DE;
-    /* 0x1976E0 */ u8 _1976E0[0x1977A0 - 0x1976E0];
-    /* 0x1977A0 */ s16 cancelScriptID;
-    /* 0x1977A2 */ u8 _1977A2[0x19783F - 0x1977A2];
-    /* 0x19783F */ u8 forceExit;
-    /* 0x197840 */ u8 cancelled;
-    /* 0x197841 */ u8 _197841;
-    /* 0x197842 */ u8 canCancel;
-    /* 0x197843 */ s8 _197843;
-    /* 0x197844 */ u8 _197844[0x190000 + MENU_WORK_ACTIVE_PORT - 0x197844];
-    /* 0x197863 */ s8 activePort;
-} MenuScriptState;
 
-extern MenuScriptState *menuWork;
-#define SCRIPT menuWork
-
-extern struct {
-    /* 0x000000 */ u8 _000000[0x162658];
-    /* 0x162658 */ u8 _162658;
-    /* 0x162659 */ u8 _162659[0x162687 - 0x162659];
-    /* 0x162687 */ u8 windowActive[2];
-    /* 0x162689 */ u8 _162689;
-    /* 0x16268A */ u8 _16268A[0x162842 - 0x16268A];
-    /* 0x162842 */ u8 _162842;
-    /* 0x162843 */ u8 _162843[0x162871 - 0x162843];
-    /* 0x162871 */ u8 _162871;
-    /* 0x162872 */ u8 _162872;
-    /* 0x162873 */ u8 _162873;
-} *largeMenuTable;
-
-u16 lbl_2_bss_9A08[2][0x100];
-u16 lbl_2_bss_9608[2][0x100];
-u16 lbl_2_bss_9604[2];
-u16 lbl_2_bss_9600[2];
-s32 lbl_2_bss_5600[0x1000];
+u16 menuMessageComposeBuffers[2][0x100];
+u16 menuMessageNumberBuffers[2][0x100];
+u16 menuMessageComposeLengths[2];
+u16 menuMessageNumberLengths[2];
+s32 menuMessageScriptBuffer[0x1000];
 static u16 *lbl_2_bss_55E8[2];
 static u32 lbl_2_bss_55F0[2];
 static u32 lbl_2_bss_55F8[2];
 
 s32 menuMessageScript0[16] = {
     MSG_BEGIN,
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 941),
     MSG_TEXT(0, 942),
     MSG_CLOSE_WINDOWS,
@@ -112,7 +40,7 @@ s32 menuMessageScript0[16] = {
 s32 menuMessageScript1[13] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 943),
     MSG_CLOSE_WINDOWS,
     MSG_END,
@@ -120,8 +48,8 @@ s32 menuMessageScript1[13] = {
 
 s32 menuMessageScript2[19] = {
     MSG_BEGIN,
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 944),
     MSG_TEXT(0, 945),
     MSG_TEXT(0, 946),
@@ -137,12 +65,12 @@ s32 menuMessageScript4[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 40),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 104),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 105),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -153,15 +81,15 @@ s32 menuMessageScript5[41] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 41),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 106),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 107),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 108),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -172,9 +100,9 @@ s32 menuMessageScript6[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 42),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 109),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -185,9 +113,9 @@ s32 menuMessageScript7[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 43),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 110),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -198,9 +126,9 @@ s32 menuMessageScript8[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 44),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 111),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -211,9 +139,9 @@ s32 menuMessageScript9[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 45),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 112),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -228,12 +156,12 @@ s32 menuMessageScript11[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 47),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 113),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 114),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -244,12 +172,12 @@ s32 menuMessageScript12[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 48),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 115),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 116),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -260,12 +188,12 @@ s32 menuMessageScript13[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 49),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 117),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 118),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -276,12 +204,12 @@ s32 menuMessageScript14[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 50),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 119),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 120),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -292,9 +220,9 @@ s32 menuMessageScript15[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 51),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 121),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -305,12 +233,12 @@ s32 menuMessageScript16[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 52),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 122),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 123),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -325,12 +253,12 @@ s32 menuMessageScript18[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 54),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 124),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 125),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -341,12 +269,12 @@ s32 menuMessageScript19[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 55),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 126),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 127),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -357,12 +285,12 @@ s32 menuMessageScript20[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 56),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 128),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 129),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -373,9 +301,9 @@ s32 menuMessageScript21[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 57),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 130),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -386,12 +314,12 @@ s32 menuMessageScript22[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 58),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 131),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 132),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -402,12 +330,12 @@ s32 menuMessageScript23[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 59),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 133),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 134),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -422,12 +350,12 @@ s32 menuMessageScript25[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 61),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 135),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 136),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -438,12 +366,12 @@ s32 menuMessageScript26[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 62),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 137),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 138),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -454,9 +382,9 @@ s32 menuMessageScript27[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 63),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 139),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -467,12 +395,12 @@ s32 menuMessageScript28[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 64),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 140),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 141),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -483,12 +411,12 @@ s32 menuMessageScript29[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 65),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 142),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 143),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -499,12 +427,12 @@ s32 menuMessageScript30[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 66),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 144),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 145),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -519,12 +447,12 @@ s32 menuMessageScript32[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 68),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 146),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 147),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -535,9 +463,9 @@ s32 menuMessageScript33[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 69),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 148),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -548,9 +476,9 @@ s32 menuMessageScript34[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 70),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 149),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -561,12 +489,12 @@ s32 menuMessageScript35[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 71),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 151),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 152),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -577,12 +505,12 @@ s32 menuMessageScript36[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 72),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 153),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 154),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -593,12 +521,12 @@ s32 menuMessageScript37[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 73),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 155),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 156),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -616,7 +544,7 @@ s32 menuMessageScript39[1] = {
 s32 menuMessageScript40[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(220, 256),
@@ -625,7 +553,7 @@ s32 menuMessageScript40[11] = {
 s32 menuMessageScript41[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(221, 257),
@@ -634,7 +562,7 @@ s32 menuMessageScript41[11] = {
 s32 menuMessageScript42[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(222, 258),
@@ -643,7 +571,7 @@ s32 menuMessageScript42[11] = {
 s32 menuMessageScript43[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(223, 259),
@@ -652,7 +580,7 @@ s32 menuMessageScript43[11] = {
 s32 menuMessageScript44[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(224, 260),
@@ -661,7 +589,7 @@ s32 menuMessageScript44[11] = {
 s32 menuMessageScript45[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(225, 261),
@@ -674,7 +602,7 @@ s32 menuMessageScript46[1] = {
 s32 menuMessageScript47[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(227, 263),
@@ -683,7 +611,7 @@ s32 menuMessageScript47[11] = {
 s32 menuMessageScript48[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(228, 264),
@@ -692,7 +620,7 @@ s32 menuMessageScript48[11] = {
 s32 menuMessageScript49[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(229, 265),
@@ -701,7 +629,7 @@ s32 menuMessageScript49[11] = {
 s32 menuMessageScript50[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(230, 266),
@@ -710,7 +638,7 @@ s32 menuMessageScript50[11] = {
 s32 menuMessageScript51[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(231, 267),
@@ -719,7 +647,7 @@ s32 menuMessageScript51[11] = {
 s32 menuMessageScript52[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(232, 268),
@@ -732,7 +660,7 @@ s32 menuMessageScript53[1] = {
 s32 menuMessageScript54[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(234, 270),
@@ -741,7 +669,7 @@ s32 menuMessageScript54[11] = {
 s32 menuMessageScript55[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(235, 271),
@@ -750,7 +678,7 @@ s32 menuMessageScript55[11] = {
 s32 menuMessageScript56[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(236, 272),
@@ -759,7 +687,7 @@ s32 menuMessageScript56[11] = {
 s32 menuMessageScript57[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(237, 273),
@@ -768,7 +696,7 @@ s32 menuMessageScript57[11] = {
 s32 menuMessageScript58[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(238, 274),
@@ -777,7 +705,7 @@ s32 menuMessageScript58[11] = {
 s32 menuMessageScript59[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(239, 275),
@@ -790,7 +718,7 @@ s32 menuMessageScript60[1] = {
 s32 menuMessageScript61[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(241, 277),
@@ -799,7 +727,7 @@ s32 menuMessageScript61[11] = {
 s32 menuMessageScript62[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(242, 278),
@@ -808,7 +736,7 @@ s32 menuMessageScript62[11] = {
 s32 menuMessageScript63[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(243, 279),
@@ -817,7 +745,7 @@ s32 menuMessageScript63[11] = {
 s32 menuMessageScript64[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(244, 280),
@@ -826,7 +754,7 @@ s32 menuMessageScript64[11] = {
 s32 menuMessageScript65[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(245, 281),
@@ -835,7 +763,7 @@ s32 menuMessageScript65[11] = {
 s32 menuMessageScript66[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(246, 282),
@@ -848,7 +776,7 @@ s32 menuMessageScript67[1] = {
 s32 menuMessageScript68[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(248, 284),
@@ -857,7 +785,7 @@ s32 menuMessageScript68[11] = {
 s32 menuMessageScript69[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(249, 285),
@@ -866,7 +794,7 @@ s32 menuMessageScript69[11] = {
 s32 menuMessageScript70[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(250, 286),
@@ -875,7 +803,7 @@ s32 menuMessageScript70[11] = {
 s32 menuMessageScript71[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(251, 287),
@@ -884,7 +812,7 @@ s32 menuMessageScript71[11] = {
 s32 menuMessageScript72[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(252, 288),
@@ -893,7 +821,7 @@ s32 menuMessageScript72[11] = {
 s32 menuMessageScript73[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(253, 289),
@@ -911,21 +839,21 @@ s32 menuMessageScript76[57] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 112),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 157),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 158),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 159),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 160),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 161),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -936,24 +864,24 @@ s32 menuMessageScript77[65] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 113),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 162),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 163),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 164),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 165),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 166),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 167),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -964,9 +892,9 @@ s32 menuMessageScript78[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 114),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 168),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -977,9 +905,9 @@ s32 menuMessageScript79[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 115),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 169),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -990,27 +918,27 @@ s32 menuMessageScript80[73] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 116),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 170),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 171),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 172),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 173),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 174),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 175),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 176),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1021,9 +949,9 @@ s32 menuMessageScript81[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 117),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 177),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1038,12 +966,12 @@ s32 menuMessageScript83[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 119),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 178),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 179),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1054,9 +982,9 @@ s32 menuMessageScript84[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 120),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 180),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1067,9 +995,9 @@ s32 menuMessageScript85[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 121),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 181),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1080,12 +1008,12 @@ s32 menuMessageScript86[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 122),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 183),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 184),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1096,9 +1024,9 @@ s32 menuMessageScript87[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 123),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 185),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1109,12 +1037,12 @@ s32 menuMessageScript88[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 124),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 186),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 187),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1129,12 +1057,12 @@ s32 menuMessageScript90[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 126),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 188),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 189),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1145,15 +1073,15 @@ s32 menuMessageScript91[41] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 127),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 190),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 191),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 192),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1164,12 +1092,12 @@ s32 menuMessageScript92[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 128),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 193),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 194),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1180,9 +1108,9 @@ s32 menuMessageScript93[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 129),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 195),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1193,12 +1121,12 @@ s32 menuMessageScript94[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 130),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 196),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 197),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1209,12 +1137,12 @@ s32 menuMessageScript95[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 131),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 198),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 199),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1229,12 +1157,12 @@ s32 menuMessageScript97[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 133),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 200),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 201),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1245,12 +1173,12 @@ s32 menuMessageScript98[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 134),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 202),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 203),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1261,9 +1189,9 @@ s32 menuMessageScript99[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 135),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 204),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1274,12 +1202,12 @@ s32 menuMessageScript100[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 136),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 205),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 206),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1290,12 +1218,12 @@ s32 menuMessageScript101[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 137),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 207),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 208),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1306,12 +1234,12 @@ s32 menuMessageScript102[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 138),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 209),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 210),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1326,12 +1254,12 @@ s32 menuMessageScript104[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 140),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 211),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 212),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1342,9 +1270,9 @@ s32 menuMessageScript105[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 141),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 213),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1355,12 +1283,12 @@ s32 menuMessageScript106[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 142),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 214),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 215),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1371,12 +1299,12 @@ s32 menuMessageScript107[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 143),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 216),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 217),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1387,15 +1315,15 @@ s32 menuMessageScript108[41] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 144),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 218),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 219),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 220),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1406,12 +1334,12 @@ s32 menuMessageScript109[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 145),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 221),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 222),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1429,7 +1357,7 @@ s32 menuMessageScript111[1] = {
 s32 menuMessageScript112[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(220, 256),
@@ -1438,7 +1366,7 @@ s32 menuMessageScript112[11] = {
 s32 menuMessageScript113[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(221, 257),
@@ -1447,7 +1375,7 @@ s32 menuMessageScript113[11] = {
 s32 menuMessageScript114[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(222, 258),
@@ -1456,7 +1384,7 @@ s32 menuMessageScript114[11] = {
 s32 menuMessageScript115[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(223, 259),
@@ -1465,7 +1393,7 @@ s32 menuMessageScript115[11] = {
 s32 menuMessageScript116[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(224, 260),
@@ -1474,7 +1402,7 @@ s32 menuMessageScript116[11] = {
 s32 menuMessageScript117[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(225, 261),
@@ -1487,7 +1415,7 @@ s32 menuMessageScript118[1] = {
 s32 menuMessageScript119[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(227, 263),
@@ -1496,7 +1424,7 @@ s32 menuMessageScript119[11] = {
 s32 menuMessageScript120[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(228, 264),
@@ -1505,7 +1433,7 @@ s32 menuMessageScript120[11] = {
 s32 menuMessageScript121[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(229, 265),
@@ -1514,7 +1442,7 @@ s32 menuMessageScript121[11] = {
 s32 menuMessageScript122[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(230, 266),
@@ -1523,7 +1451,7 @@ s32 menuMessageScript122[11] = {
 s32 menuMessageScript123[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(231, 267),
@@ -1532,7 +1460,7 @@ s32 menuMessageScript123[11] = {
 s32 menuMessageScript124[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(232, 268),
@@ -1545,7 +1473,7 @@ s32 menuMessageScript125[1] = {
 s32 menuMessageScript126[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(234, 270),
@@ -1554,7 +1482,7 @@ s32 menuMessageScript126[11] = {
 s32 menuMessageScript127[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(235, 271),
@@ -1563,7 +1491,7 @@ s32 menuMessageScript127[11] = {
 s32 menuMessageScript128[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(236, 272),
@@ -1572,7 +1500,7 @@ s32 menuMessageScript128[11] = {
 s32 menuMessageScript129[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(237, 273),
@@ -1581,7 +1509,7 @@ s32 menuMessageScript129[11] = {
 s32 menuMessageScript130[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(238, 274),
@@ -1590,7 +1518,7 @@ s32 menuMessageScript130[11] = {
 s32 menuMessageScript131[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(239, 275),
@@ -1603,7 +1531,7 @@ s32 menuMessageScript132[1] = {
 s32 menuMessageScript133[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(241, 277),
@@ -1612,7 +1540,7 @@ s32 menuMessageScript133[11] = {
 s32 menuMessageScript134[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(242, 278),
@@ -1621,7 +1549,7 @@ s32 menuMessageScript134[11] = {
 s32 menuMessageScript135[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(243, 279),
@@ -1630,7 +1558,7 @@ s32 menuMessageScript135[11] = {
 s32 menuMessageScript136[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(244, 280),
@@ -1639,7 +1567,7 @@ s32 menuMessageScript136[11] = {
 s32 menuMessageScript137[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(245, 281),
@@ -1648,7 +1576,7 @@ s32 menuMessageScript137[11] = {
 s32 menuMessageScript138[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(246, 282),
@@ -1661,7 +1589,7 @@ s32 menuMessageScript139[1] = {
 s32 menuMessageScript140[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(248, 284),
@@ -1670,7 +1598,7 @@ s32 menuMessageScript140[11] = {
 s32 menuMessageScript141[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(249, 285),
@@ -1679,7 +1607,7 @@ s32 menuMessageScript141[11] = {
 s32 menuMessageScript142[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(250, 286),
@@ -1688,7 +1616,7 @@ s32 menuMessageScript142[11] = {
 s32 menuMessageScript143[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(251, 287),
@@ -1697,7 +1625,7 @@ s32 menuMessageScript143[11] = {
 s32 menuMessageScript144[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(252, 288),
@@ -1706,7 +1634,7 @@ s32 menuMessageScript144[11] = {
 s32 menuMessageScript145[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(253, 289),
@@ -1724,15 +1652,15 @@ s32 menuMessageScript148[41] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 184),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 223),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 224),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 225),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1743,12 +1671,12 @@ s32 menuMessageScript149[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 185),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 226),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 227),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1759,9 +1687,9 @@ s32 menuMessageScript150[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 186),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 228),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1772,9 +1700,9 @@ s32 menuMessageScript151[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 187),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 229),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1785,15 +1713,15 @@ s32 menuMessageScript152[41] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 188),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 230),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 231),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 232),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1804,9 +1732,9 @@ s32 menuMessageScript153[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 189),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 233),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1821,9 +1749,9 @@ s32 menuMessageScript155[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 191),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 234),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1834,12 +1762,12 @@ s32 menuMessageScript156[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 192),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 236),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 237),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1850,12 +1778,12 @@ s32 menuMessageScript157[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 193),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 238),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 239),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1866,12 +1794,12 @@ s32 menuMessageScript158[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 194),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 240),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 241),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1882,9 +1810,9 @@ s32 menuMessageScript159[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 195),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 242),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1895,12 +1823,12 @@ s32 menuMessageScript160[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 196),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 243),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 244),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1915,12 +1843,12 @@ s32 menuMessageScript162[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 198),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 245),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 246),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1931,12 +1859,12 @@ s32 menuMessageScript163[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 199),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 247),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 248),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1947,12 +1875,12 @@ s32 menuMessageScript164[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 200),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 249),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 250),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1963,9 +1891,9 @@ s32 menuMessageScript165[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 201),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 251),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1976,12 +1904,12 @@ s32 menuMessageScript166[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 202),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 252),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 253),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -1992,12 +1920,12 @@ s32 menuMessageScript167[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 203),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 254),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 255),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -2012,12 +1940,12 @@ s32 menuMessageScript169[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 205),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 256),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 257),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -2028,12 +1956,12 @@ s32 menuMessageScript170[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 206),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 258),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 259),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -2044,9 +1972,9 @@ s32 menuMessageScript171[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 207),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 260),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -2057,12 +1985,12 @@ s32 menuMessageScript172[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 208),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 261),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 262),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -2073,12 +2001,12 @@ s32 menuMessageScript173[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 209),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 263),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 264),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -2089,12 +2017,12 @@ s32 menuMessageScript174[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 210),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 265),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 266),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -2109,12 +2037,12 @@ s32 menuMessageScript176[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 212),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 267),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 268),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -2125,9 +2053,9 @@ s32 menuMessageScript177[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 213),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 269),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -2138,12 +2066,12 @@ s32 menuMessageScript178[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 214),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 270),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 271),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -2154,12 +2082,12 @@ s32 menuMessageScript179[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 215),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 272),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 273),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -2170,12 +2098,12 @@ s32 menuMessageScript180[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 216),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 274),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 275),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -2186,12 +2114,12 @@ s32 menuMessageScript181[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 217),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 276),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 277),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -2209,7 +2137,7 @@ s32 menuMessageScript183[1] = {
 s32 menuMessageScript184[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(220, 256),
@@ -2218,7 +2146,7 @@ s32 menuMessageScript184[11] = {
 s32 menuMessageScript185[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(221, 257),
@@ -2227,7 +2155,7 @@ s32 menuMessageScript185[11] = {
 s32 menuMessageScript186[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(222, 258),
@@ -2236,7 +2164,7 @@ s32 menuMessageScript186[11] = {
 s32 menuMessageScript187[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(223, 259),
@@ -2245,7 +2173,7 @@ s32 menuMessageScript187[11] = {
 s32 menuMessageScript188[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(224, 260),
@@ -2254,7 +2182,7 @@ s32 menuMessageScript188[11] = {
 s32 menuMessageScript189[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(225, 261),
@@ -2267,7 +2195,7 @@ s32 menuMessageScript190[1] = {
 s32 menuMessageScript191[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(227, 263),
@@ -2276,7 +2204,7 @@ s32 menuMessageScript191[11] = {
 s32 menuMessageScript192[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(228, 264),
@@ -2285,7 +2213,7 @@ s32 menuMessageScript192[11] = {
 s32 menuMessageScript193[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(229, 265),
@@ -2294,7 +2222,7 @@ s32 menuMessageScript193[11] = {
 s32 menuMessageScript194[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(230, 266),
@@ -2303,7 +2231,7 @@ s32 menuMessageScript194[11] = {
 s32 menuMessageScript195[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(231, 267),
@@ -2312,7 +2240,7 @@ s32 menuMessageScript195[11] = {
 s32 menuMessageScript196[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(232, 268),
@@ -2325,7 +2253,7 @@ s32 menuMessageScript197[1] = {
 s32 menuMessageScript198[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(234, 270),
@@ -2334,7 +2262,7 @@ s32 menuMessageScript198[11] = {
 s32 menuMessageScript199[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(235, 271),
@@ -2343,7 +2271,7 @@ s32 menuMessageScript199[11] = {
 s32 menuMessageScript200[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(236, 272),
@@ -2352,7 +2280,7 @@ s32 menuMessageScript200[11] = {
 s32 menuMessageScript201[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(237, 273),
@@ -2361,7 +2289,7 @@ s32 menuMessageScript201[11] = {
 s32 menuMessageScript202[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(238, 274),
@@ -2370,7 +2298,7 @@ s32 menuMessageScript202[11] = {
 s32 menuMessageScript203[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(239, 275),
@@ -2383,7 +2311,7 @@ s32 menuMessageScript204[1] = {
 s32 menuMessageScript205[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(241, 277),
@@ -2392,7 +2320,7 @@ s32 menuMessageScript205[11] = {
 s32 menuMessageScript206[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(242, 278),
@@ -2401,7 +2329,7 @@ s32 menuMessageScript206[11] = {
 s32 menuMessageScript207[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(243, 279),
@@ -2410,7 +2338,7 @@ s32 menuMessageScript207[11] = {
 s32 menuMessageScript208[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(244, 280),
@@ -2419,7 +2347,7 @@ s32 menuMessageScript208[11] = {
 s32 menuMessageScript209[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(245, 281),
@@ -2428,7 +2356,7 @@ s32 menuMessageScript209[11] = {
 s32 menuMessageScript210[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(246, 282),
@@ -2441,7 +2369,7 @@ s32 menuMessageScript211[1] = {
 s32 menuMessageScript212[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(248, 284),
@@ -2450,7 +2378,7 @@ s32 menuMessageScript212[11] = {
 s32 menuMessageScript213[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(249, 285),
@@ -2459,7 +2387,7 @@ s32 menuMessageScript213[11] = {
 s32 menuMessageScript214[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(250, 286),
@@ -2468,7 +2396,7 @@ s32 menuMessageScript214[11] = {
 s32 menuMessageScript215[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(251, 287),
@@ -2477,7 +2405,7 @@ s32 menuMessageScript215[11] = {
 s32 menuMessageScript216[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(252, 288),
@@ -2486,7 +2414,7 @@ s32 menuMessageScript216[11] = {
 s32 menuMessageScript217[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(253, 289),
@@ -2502,7 +2430,7 @@ s32 menuMessageScript219[1] = {
 
 s32 menuMessageScript220[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 278),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2511,7 +2439,7 @@ s32 menuMessageScript220[14] = {
 
 s32 menuMessageScript221[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 279),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2520,7 +2448,7 @@ s32 menuMessageScript221[14] = {
 
 s32 menuMessageScript222[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 280),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2529,7 +2457,7 @@ s32 menuMessageScript222[14] = {
 
 s32 menuMessageScript223[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 281),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2538,7 +2466,7 @@ s32 menuMessageScript223[14] = {
 
 s32 menuMessageScript224[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 282),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2547,7 +2475,7 @@ s32 menuMessageScript224[14] = {
 
 s32 menuMessageScript225[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 283),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2560,7 +2488,7 @@ s32 menuMessageScript226[1] = {
 
 s32 menuMessageScript227[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 284),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2569,7 +2497,7 @@ s32 menuMessageScript227[14] = {
 
 s32 menuMessageScript228[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 286),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2578,7 +2506,7 @@ s32 menuMessageScript228[14] = {
 
 s32 menuMessageScript229[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 288),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2587,7 +2515,7 @@ s32 menuMessageScript229[14] = {
 
 s32 menuMessageScript230[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 290),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2596,7 +2524,7 @@ s32 menuMessageScript230[14] = {
 
 s32 menuMessageScript231[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 292),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2605,7 +2533,7 @@ s32 menuMessageScript231[14] = {
 
 s32 menuMessageScript232[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 293),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2618,10 +2546,10 @@ s32 menuMessageScript233[1] = {
 
 s32 menuMessageScript234[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 295),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 296),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2630,10 +2558,10 @@ s32 menuMessageScript234[22] = {
 
 s32 menuMessageScript235[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 297),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 298),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2642,7 +2570,7 @@ s32 menuMessageScript235[22] = {
 
 s32 menuMessageScript236[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 299),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2651,7 +2579,7 @@ s32 menuMessageScript236[14] = {
 
 s32 menuMessageScript237[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 301),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2660,7 +2588,7 @@ s32 menuMessageScript237[14] = {
 
 s32 menuMessageScript238[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 302),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2669,10 +2597,10 @@ s32 menuMessageScript238[14] = {
 
 s32 menuMessageScript239[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 304),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 305),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2685,10 +2613,10 @@ s32 menuMessageScript240[1] = {
 
 s32 menuMessageScript241[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 306),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 307),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2697,10 +2625,10 @@ s32 menuMessageScript241[22] = {
 
 s32 menuMessageScript242[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 308),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 309),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2709,7 +2637,7 @@ s32 menuMessageScript242[22] = {
 
 s32 menuMessageScript243[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 310),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2718,7 +2646,7 @@ s32 menuMessageScript243[14] = {
 
 s32 menuMessageScript244[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 311),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2727,7 +2655,7 @@ s32 menuMessageScript244[14] = {
 
 s32 menuMessageScript245[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 313),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2736,10 +2664,10 @@ s32 menuMessageScript245[14] = {
 
 s32 menuMessageScript246[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 315),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 316),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2752,7 +2680,7 @@ s32 menuMessageScript247[1] = {
 
 s32 menuMessageScript248[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 317),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2761,7 +2689,7 @@ s32 menuMessageScript248[14] = {
 
 s32 menuMessageScript249[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 319),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2770,10 +2698,10 @@ s32 menuMessageScript249[14] = {
 
 s32 menuMessageScript250[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 320),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 321),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2782,10 +2710,10 @@ s32 menuMessageScript250[22] = {
 
 s32 menuMessageScript251[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 322),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 323),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2794,10 +2722,10 @@ s32 menuMessageScript251[22] = {
 
 s32 menuMessageScript252[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 324),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 325),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2806,10 +2734,10 @@ s32 menuMessageScript252[22] = {
 
 s32 menuMessageScript253[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 326),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 327),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2826,7 +2754,7 @@ s32 menuMessageScript255[1] = {
 
 s32 menuMessageScript256[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 328),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2835,13 +2763,13 @@ s32 menuMessageScript256[14] = {
 
 s32 menuMessageScript257[30] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 329),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 330),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 331),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2850,7 +2778,7 @@ s32 menuMessageScript257[30] = {
 
 s32 menuMessageScript258[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 332),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2859,7 +2787,7 @@ s32 menuMessageScript258[14] = {
 
 s32 menuMessageScript259[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 333),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2868,7 +2796,7 @@ s32 menuMessageScript259[14] = {
 
 s32 menuMessageScript260[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 334),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2877,7 +2805,7 @@ s32 menuMessageScript260[14] = {
 
 s32 menuMessageScript261[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 335),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2890,7 +2818,7 @@ s32 menuMessageScript262[1] = {
 
 s32 menuMessageScript263[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 336),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2899,7 +2827,7 @@ s32 menuMessageScript263[14] = {
 
 s32 menuMessageScript264[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 338),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2908,7 +2836,7 @@ s32 menuMessageScript264[14] = {
 
 s32 menuMessageScript265[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 340),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2917,10 +2845,10 @@ s32 menuMessageScript265[14] = {
 
 s32 menuMessageScript266[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 342),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 343),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2929,7 +2857,7 @@ s32 menuMessageScript266[22] = {
 
 s32 menuMessageScript267[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 344),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2938,7 +2866,7 @@ s32 menuMessageScript267[14] = {
 
 s32 menuMessageScript268[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 345),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2951,10 +2879,10 @@ s32 menuMessageScript269[1] = {
 
 s32 menuMessageScript270[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 347),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 348),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2963,10 +2891,10 @@ s32 menuMessageScript270[22] = {
 
 s32 menuMessageScript271[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 349),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 350),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2975,10 +2903,10 @@ s32 menuMessageScript271[22] = {
 
 s32 menuMessageScript272[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 351),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 352),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2987,7 +2915,7 @@ s32 menuMessageScript272[22] = {
 
 s32 menuMessageScript273[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 353),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -2996,10 +2924,10 @@ s32 menuMessageScript273[14] = {
 
 s32 menuMessageScript274[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 354),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 355),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3008,10 +2936,10 @@ s32 menuMessageScript274[22] = {
 
 s32 menuMessageScript275[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 356),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 357),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3024,10 +2952,10 @@ s32 menuMessageScript276[1] = {
 
 s32 menuMessageScript277[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 358),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 359),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3036,10 +2964,10 @@ s32 menuMessageScript277[22] = {
 
 s32 menuMessageScript278[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 360),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 361),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3048,7 +2976,7 @@ s32 menuMessageScript278[22] = {
 
 s32 menuMessageScript279[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 362),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3057,10 +2985,10 @@ s32 menuMessageScript279[14] = {
 
 s32 menuMessageScript280[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 363),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 364),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3069,7 +2997,7 @@ s32 menuMessageScript280[22] = {
 
 s32 menuMessageScript281[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 365),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3078,10 +3006,10 @@ s32 menuMessageScript281[14] = {
 
 s32 menuMessageScript282[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 367),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 368),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3094,10 +3022,10 @@ s32 menuMessageScript283[1] = {
 
 s32 menuMessageScript284[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 369),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 370),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3106,7 +3034,7 @@ s32 menuMessageScript284[22] = {
 
 s32 menuMessageScript285[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 371),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3115,10 +3043,10 @@ s32 menuMessageScript285[14] = {
 
 s32 menuMessageScript286[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 372),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 373),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3127,10 +3055,10 @@ s32 menuMessageScript286[22] = {
 
 s32 menuMessageScript287[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 374),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 375),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3139,10 +3067,10 @@ s32 menuMessageScript287[22] = {
 
 s32 menuMessageScript288[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 376),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 377),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3151,10 +3079,10 @@ s32 menuMessageScript288[22] = {
 
 s32 menuMessageScript289[22] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 378),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 379),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3167,7 +3095,7 @@ s32 menuMessageScript290[1] = {
 
 s32 menuMessageScript291[6] = {
     MSG_SET_CANCEL(0, 0),
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_CLOSE_WINDOWS,
     MSG_END,
 };
@@ -3180,16 +3108,16 @@ s32 menuMessageScript329[43] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 380),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 381),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 382),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 383),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3200,22 +3128,22 @@ s32 menuMessageScript330[59] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 384),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 385),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 386),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 387),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 388),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 389),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3226,7 +3154,7 @@ s32 menuMessageScript331[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 390),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3237,7 +3165,7 @@ s32 menuMessageScript332[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 391),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3248,7 +3176,7 @@ s32 menuMessageScript333[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 392),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3259,7 +3187,7 @@ s32 menuMessageScript334[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 393),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3274,13 +3202,13 @@ s32 menuMessageScript336[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 394),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 395),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 396),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3291,10 +3219,10 @@ s32 menuMessageScript337[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 397),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 398),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3305,10 +3233,10 @@ s32 menuMessageScript338[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 399),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 400),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3319,10 +3247,10 @@ s32 menuMessageScript339[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 401),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 402),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3333,10 +3261,10 @@ s32 menuMessageScript340[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 403),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 404),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3347,13 +3275,13 @@ s32 menuMessageScript341[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 405),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 406),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 407),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3368,13 +3296,13 @@ s32 menuMessageScript343[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 408),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 409),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 410),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3385,13 +3313,13 @@ s32 menuMessageScript344[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 411),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 412),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 413),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3402,10 +3330,10 @@ s32 menuMessageScript345[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 414),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 415),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3416,7 +3344,7 @@ s32 menuMessageScript346[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 416),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3427,10 +3355,10 @@ s32 menuMessageScript347[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 417),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 418),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3441,10 +3369,10 @@ s32 menuMessageScript348[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 419),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 420),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3459,10 +3387,10 @@ s32 menuMessageScript350[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 421),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 422),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3473,10 +3401,10 @@ s32 menuMessageScript351[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 423),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 424),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3487,7 +3415,7 @@ s32 menuMessageScript352[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 425),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3498,10 +3426,10 @@ s32 menuMessageScript353[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 426),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 427),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3512,13 +3440,13 @@ s32 menuMessageScript354[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 428),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 429),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 430),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3529,10 +3457,10 @@ s32 menuMessageScript355[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 431),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 432),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3547,10 +3475,10 @@ s32 menuMessageScript357[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 433),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 434),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3561,7 +3489,7 @@ s32 menuMessageScript358[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 435),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3572,10 +3500,10 @@ s32 menuMessageScript359[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 436),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 437),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3586,10 +3514,10 @@ s32 menuMessageScript360[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 438),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 439),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3600,10 +3528,10 @@ s32 menuMessageScript361[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 440),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 441),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3614,10 +3542,10 @@ s32 menuMessageScript362[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 442),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 443),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3636,13 +3564,13 @@ s32 menuMessageScript293[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 444),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 445),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 446),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3653,19 +3581,19 @@ s32 menuMessageScript294[51] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 447),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 448),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 449),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 450),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 451),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3676,7 +3604,7 @@ s32 menuMessageScript295[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 452),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3687,7 +3615,7 @@ s32 menuMessageScript296[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 453),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3698,7 +3626,7 @@ s32 menuMessageScript297[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 454),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3709,7 +3637,7 @@ s32 menuMessageScript298[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 455),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3724,10 +3652,10 @@ s32 menuMessageScript300[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 456),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 457),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3738,10 +3666,10 @@ s32 menuMessageScript301[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 458),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 459),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3752,10 +3680,10 @@ s32 menuMessageScript302[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 460),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 461),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3766,10 +3694,10 @@ s32 menuMessageScript303[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 462),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 463),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3780,7 +3708,7 @@ s32 menuMessageScript304[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 464),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3791,10 +3719,10 @@ s32 menuMessageScript305[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 465),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 466),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3809,10 +3737,10 @@ s32 menuMessageScript307[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 467),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 468),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3823,10 +3751,10 @@ s32 menuMessageScript308[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 469),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 470),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3837,10 +3765,10 @@ s32 menuMessageScript309[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 471),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 472),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3851,7 +3779,7 @@ s32 menuMessageScript310[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 473),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3862,10 +3790,10 @@ s32 menuMessageScript311[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 474),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 475),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3876,10 +3804,10 @@ s32 menuMessageScript312[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 476),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 477),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3894,10 +3822,10 @@ s32 menuMessageScript314[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 478),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 479),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3908,10 +3836,10 @@ s32 menuMessageScript315[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 480),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 481),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3922,7 +3850,7 @@ s32 menuMessageScript316[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 482),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3933,10 +3861,10 @@ s32 menuMessageScript317[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 483),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 484),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3947,10 +3875,10 @@ s32 menuMessageScript318[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 485),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 486),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3961,10 +3889,10 @@ s32 menuMessageScript319[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 487),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 488),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3979,10 +3907,10 @@ s32 menuMessageScript321[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 489),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 490),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -3993,7 +3921,7 @@ s32 menuMessageScript322[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 491),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4004,7 +3932,7 @@ s32 menuMessageScript323[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 492),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4015,7 +3943,7 @@ s32 menuMessageScript324[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 494),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4026,7 +3954,7 @@ s32 menuMessageScript325[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 496),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4037,7 +3965,7 @@ s32 menuMessageScript326[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 498),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4056,10 +3984,10 @@ s32 menuMessageScript365[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 500),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 501),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4070,10 +3998,10 @@ s32 menuMessageScript366[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 502),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 503),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4084,7 +4012,7 @@ s32 menuMessageScript367[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 504),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4095,7 +4023,7 @@ s32 menuMessageScript368[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 505),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4106,13 +4034,13 @@ s32 menuMessageScript369[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 506),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 507),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 508),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4123,7 +4051,7 @@ s32 menuMessageScript370[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 509),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4138,10 +4066,10 @@ s32 menuMessageScript372[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 510),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 511),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4152,10 +4080,10 @@ s32 menuMessageScript373[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 512),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 513),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4166,10 +4094,10 @@ s32 menuMessageScript374[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 514),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 515),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4180,10 +4108,10 @@ s32 menuMessageScript375[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 516),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 517),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4194,10 +4122,10 @@ s32 menuMessageScript376[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 518),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 519),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4208,13 +4136,13 @@ s32 menuMessageScript377[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 520),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 521),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 522),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4229,7 +4157,7 @@ s32 menuMessageScript379[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 523),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4240,10 +4168,10 @@ s32 menuMessageScript380[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 525),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 526),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4254,10 +4182,10 @@ s32 menuMessageScript381[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 527),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 528),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4268,7 +4196,7 @@ s32 menuMessageScript382[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 529),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4279,10 +4207,10 @@ s32 menuMessageScript383[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 530),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 531),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4293,10 +4221,10 @@ s32 menuMessageScript384[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 532),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 533),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4311,10 +4239,10 @@ s32 menuMessageScript386[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 534),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 535),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4325,10 +4253,10 @@ s32 menuMessageScript387[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 536),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 537),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4339,7 +4267,7 @@ s32 menuMessageScript388[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 538),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4350,10 +4278,10 @@ s32 menuMessageScript389[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 539),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 540),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4364,10 +4292,10 @@ s32 menuMessageScript390[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 541),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 542),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4378,10 +4306,10 @@ s32 menuMessageScript391[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 543),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 544),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4396,10 +4324,10 @@ s32 menuMessageScript393[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 545),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 546),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4410,7 +4338,7 @@ s32 menuMessageScript394[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 547),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4421,10 +4349,10 @@ s32 menuMessageScript395[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 548),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 549),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4435,10 +4363,10 @@ s32 menuMessageScript396[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 550),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 551),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4449,10 +4377,10 @@ s32 menuMessageScript397[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 552),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 553),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4463,10 +4391,10 @@ s32 menuMessageScript398[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 554),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 555),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4485,13 +4413,13 @@ s32 menuMessageScript401[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 556),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 557),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 558),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4502,10 +4430,10 @@ s32 menuMessageScript402[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 559),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 560),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4516,7 +4444,7 @@ s32 menuMessageScript403[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 561),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4527,7 +4455,7 @@ s32 menuMessageScript404[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 562),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4538,13 +4466,13 @@ s32 menuMessageScript405[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 563),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 564),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 565),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4555,7 +4483,7 @@ s32 menuMessageScript406[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 566),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4570,10 +4498,10 @@ s32 menuMessageScript408[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 567),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 568),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4584,10 +4512,10 @@ s32 menuMessageScript409[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 569),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 570),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4598,10 +4526,10 @@ s32 menuMessageScript410[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 571),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 572),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4612,10 +4540,10 @@ s32 menuMessageScript411[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 573),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 574),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4626,7 +4554,7 @@ s32 menuMessageScript412[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 575),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4637,10 +4565,10 @@ s32 menuMessageScript413[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 576),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 577),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4655,13 +4583,13 @@ s32 menuMessageScript415[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 578),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 579),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 580),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4672,10 +4600,10 @@ s32 menuMessageScript416[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 581),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 582),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4686,13 +4614,13 @@ s32 menuMessageScript417[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 583),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 584),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 585),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4703,7 +4631,7 @@ s32 menuMessageScript418[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 586),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4714,10 +4642,10 @@ s32 menuMessageScript419[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 587),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 588),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4728,13 +4656,13 @@ s32 menuMessageScript420[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 589),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 590),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 591),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4749,10 +4677,10 @@ s32 menuMessageScript422[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 592),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 593),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4763,10 +4691,10 @@ s32 menuMessageScript423[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 594),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 595),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4777,7 +4705,7 @@ s32 menuMessageScript424[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 596),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4788,10 +4716,10 @@ s32 menuMessageScript425[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 597),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 598),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4802,16 +4730,16 @@ s32 menuMessageScript426[43] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 599),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 600),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 601),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 602),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4822,10 +4750,10 @@ s32 menuMessageScript427[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 603),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 604),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4840,10 +4768,10 @@ s32 menuMessageScript429[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
-    MSG_SHOW_ACCENT(1, 1),
+    MSG_SHOW_BUBBLE(1, 1),
     MSG_TEXT(1, 605),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 606),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4854,7 +4782,7 @@ s32 menuMessageScript430[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 607),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4865,10 +4793,10 @@ s32 menuMessageScript431[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 608),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 609),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4879,10 +4807,10 @@ s32 menuMessageScript432[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
-    MSG_SHOW_ACCENT(0, 3),
+    MSG_SHOW_BUBBLE(0, 3),
     MSG_TEXT(0, 610),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 611),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4893,10 +4821,10 @@ s32 menuMessageScript433[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
-    MSG_SHOW_ACCENT(1, 2),
+    MSG_SHOW_BUBBLE(1, 2),
     MSG_TEXT(1, 612),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 613),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4907,10 +4835,10 @@ s32 menuMessageScript434[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 614),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 615),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4924,8 +4852,8 @@ s32 menuMessageScript435[1] = {
 s32 menuMessageScript436[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 616),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4935,8 +4863,8 @@ s32 menuMessageScript436[19] = {
 s32 menuMessageScript442[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 617),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4946,8 +4874,8 @@ s32 menuMessageScript442[19] = {
 s32 menuMessageScript448[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 618),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4957,8 +4885,8 @@ s32 menuMessageScript448[19] = {
 s32 menuMessageScript454[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 619),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4968,8 +4896,8 @@ s32 menuMessageScript454[19] = {
 s32 menuMessageScript437[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 620),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4979,8 +4907,8 @@ s32 menuMessageScript437[19] = {
 s32 menuMessageScript443[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 621),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -4990,8 +4918,8 @@ s32 menuMessageScript443[19] = {
 s32 menuMessageScript449[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 622),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5001,8 +4929,8 @@ s32 menuMessageScript449[19] = {
 s32 menuMessageScript455[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 623),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5012,8 +4940,8 @@ s32 menuMessageScript455[19] = {
 s32 menuMessageScript438[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 624),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5023,8 +4951,8 @@ s32 menuMessageScript438[19] = {
 s32 menuMessageScript444[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 625),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5034,8 +4962,8 @@ s32 menuMessageScript444[19] = {
 s32 menuMessageScript450[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 626),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5045,8 +4973,8 @@ s32 menuMessageScript450[19] = {
 s32 menuMessageScript456[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 627),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5056,8 +4984,8 @@ s32 menuMessageScript456[19] = {
 s32 menuMessageScript439[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 628),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5067,8 +4995,8 @@ s32 menuMessageScript439[19] = {
 s32 menuMessageScript445[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 629),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5078,8 +5006,8 @@ s32 menuMessageScript445[19] = {
 s32 menuMessageScript451[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 630),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5089,8 +5017,8 @@ s32 menuMessageScript451[19] = {
 s32 menuMessageScript457[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 631),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5100,8 +5028,8 @@ s32 menuMessageScript457[19] = {
 s32 menuMessageScript440[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 632),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5111,8 +5039,8 @@ s32 menuMessageScript440[19] = {
 s32 menuMessageScript446[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 633),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5122,8 +5050,8 @@ s32 menuMessageScript446[19] = {
 s32 menuMessageScript452[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 634),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5133,8 +5061,8 @@ s32 menuMessageScript452[19] = {
 s32 menuMessageScript458[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 635),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5160,8 +5088,8 @@ s32 menuMessageScript459[1] = {
 s32 menuMessageScript460[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 636),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5171,8 +5099,8 @@ s32 menuMessageScript460[19] = {
 s32 menuMessageScript466[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 637),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5182,8 +5110,8 @@ s32 menuMessageScript466[19] = {
 s32 menuMessageScript472[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 638),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5193,8 +5121,8 @@ s32 menuMessageScript472[19] = {
 s32 menuMessageScript478[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 639),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5204,8 +5132,8 @@ s32 menuMessageScript478[19] = {
 s32 menuMessageScript461[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 640),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5215,8 +5143,8 @@ s32 menuMessageScript461[19] = {
 s32 menuMessageScript467[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 641),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5226,8 +5154,8 @@ s32 menuMessageScript467[19] = {
 s32 menuMessageScript473[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 642),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5237,8 +5165,8 @@ s32 menuMessageScript473[19] = {
 s32 menuMessageScript479[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 643),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5248,8 +5176,8 @@ s32 menuMessageScript479[19] = {
 s32 menuMessageScript462[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 644),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5259,8 +5187,8 @@ s32 menuMessageScript462[19] = {
 s32 menuMessageScript468[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 645),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5270,8 +5198,8 @@ s32 menuMessageScript468[19] = {
 s32 menuMessageScript474[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 646),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5281,8 +5209,8 @@ s32 menuMessageScript474[19] = {
 s32 menuMessageScript480[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 647),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5292,8 +5220,8 @@ s32 menuMessageScript480[19] = {
 s32 menuMessageScript463[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 648),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5303,8 +5231,8 @@ s32 menuMessageScript463[19] = {
 s32 menuMessageScript469[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 649),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5314,8 +5242,8 @@ s32 menuMessageScript469[19] = {
 s32 menuMessageScript475[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 650),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5325,8 +5253,8 @@ s32 menuMessageScript475[19] = {
 s32 menuMessageScript481[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 651),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5336,8 +5264,8 @@ s32 menuMessageScript481[19] = {
 s32 menuMessageScript464[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 652),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5347,8 +5275,8 @@ s32 menuMessageScript464[19] = {
 s32 menuMessageScript470[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 653),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5358,8 +5286,8 @@ s32 menuMessageScript470[19] = {
 s32 menuMessageScript476[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 654),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5369,8 +5297,8 @@ s32 menuMessageScript476[19] = {
 s32 menuMessageScript482[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 655),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5396,8 +5324,8 @@ s32 menuMessageScript483[1] = {
 s32 menuMessageScript484[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 656),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5407,8 +5335,8 @@ s32 menuMessageScript484[19] = {
 s32 menuMessageScript490[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 657),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5418,8 +5346,8 @@ s32 menuMessageScript490[19] = {
 s32 menuMessageScript496[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 658),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5429,8 +5357,8 @@ s32 menuMessageScript496[19] = {
 s32 menuMessageScript502[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 659),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5440,8 +5368,8 @@ s32 menuMessageScript502[19] = {
 s32 menuMessageScript485[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 660),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5451,8 +5379,8 @@ s32 menuMessageScript485[19] = {
 s32 menuMessageScript491[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 661),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5462,8 +5390,8 @@ s32 menuMessageScript491[19] = {
 s32 menuMessageScript497[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 662),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5473,8 +5401,8 @@ s32 menuMessageScript497[19] = {
 s32 menuMessageScript503[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 663),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5484,8 +5412,8 @@ s32 menuMessageScript503[19] = {
 s32 menuMessageScript486[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 664),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5495,8 +5423,8 @@ s32 menuMessageScript486[19] = {
 s32 menuMessageScript492[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 665),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5506,8 +5434,8 @@ s32 menuMessageScript492[19] = {
 s32 menuMessageScript498[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 666),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5517,8 +5445,8 @@ s32 menuMessageScript498[19] = {
 s32 menuMessageScript504[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 667),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5528,8 +5456,8 @@ s32 menuMessageScript504[19] = {
 s32 menuMessageScript487[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 668),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5539,8 +5467,8 @@ s32 menuMessageScript487[19] = {
 s32 menuMessageScript493[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 669),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5550,8 +5478,8 @@ s32 menuMessageScript493[19] = {
 s32 menuMessageScript499[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 670),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5561,8 +5489,8 @@ s32 menuMessageScript499[19] = {
 s32 menuMessageScript505[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 671),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5572,8 +5500,8 @@ s32 menuMessageScript505[19] = {
 s32 menuMessageScript488[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 672),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5583,8 +5511,8 @@ s32 menuMessageScript488[19] = {
 s32 menuMessageScript494[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 673),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5594,8 +5522,8 @@ s32 menuMessageScript494[19] = {
 s32 menuMessageScript500[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 674),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5605,8 +5533,8 @@ s32 menuMessageScript500[19] = {
 s32 menuMessageScript506[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 675),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5632,8 +5560,8 @@ s32 menuMessageScript507[1] = {
 s32 menuMessageScript508[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 676),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5643,8 +5571,8 @@ s32 menuMessageScript508[19] = {
 s32 menuMessageScript514[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 677),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5654,8 +5582,8 @@ s32 menuMessageScript514[19] = {
 s32 menuMessageScript520[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 678),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5665,8 +5593,8 @@ s32 menuMessageScript520[19] = {
 s32 menuMessageScript526[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 679),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5676,8 +5604,8 @@ s32 menuMessageScript526[19] = {
 s32 menuMessageScript509[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 680),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5687,8 +5615,8 @@ s32 menuMessageScript509[19] = {
 s32 menuMessageScript515[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 681),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5698,8 +5626,8 @@ s32 menuMessageScript515[19] = {
 s32 menuMessageScript521[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 682),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5709,8 +5637,8 @@ s32 menuMessageScript521[19] = {
 s32 menuMessageScript527[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 683),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5720,8 +5648,8 @@ s32 menuMessageScript527[19] = {
 s32 menuMessageScript510[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 684),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5731,8 +5659,8 @@ s32 menuMessageScript510[19] = {
 s32 menuMessageScript516[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 685),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5742,8 +5670,8 @@ s32 menuMessageScript516[19] = {
 s32 menuMessageScript522[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 686),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5753,8 +5681,8 @@ s32 menuMessageScript522[19] = {
 s32 menuMessageScript528[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 687),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5764,8 +5692,8 @@ s32 menuMessageScript528[19] = {
 s32 menuMessageScript511[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 688),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5775,8 +5703,8 @@ s32 menuMessageScript511[19] = {
 s32 menuMessageScript517[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 689),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5786,8 +5714,8 @@ s32 menuMessageScript517[19] = {
 s32 menuMessageScript523[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 690),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5797,8 +5725,8 @@ s32 menuMessageScript523[19] = {
 s32 menuMessageScript529[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 691),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5808,8 +5736,8 @@ s32 menuMessageScript529[19] = {
 s32 menuMessageScript512[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 692),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5819,8 +5747,8 @@ s32 menuMessageScript512[19] = {
 s32 menuMessageScript518[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 693),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5830,8 +5758,8 @@ s32 menuMessageScript518[19] = {
 s32 menuMessageScript524[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 694),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5841,8 +5769,8 @@ s32 menuMessageScript524[19] = {
 s32 menuMessageScript530[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 695),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5868,8 +5796,8 @@ s32 menuMessageScript531[1] = {
 s32 menuMessageScript532[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 696),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5879,8 +5807,8 @@ s32 menuMessageScript532[19] = {
 s32 menuMessageScript538[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 697),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5890,8 +5818,8 @@ s32 menuMessageScript538[19] = {
 s32 menuMessageScript544[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 698),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5901,8 +5829,8 @@ s32 menuMessageScript544[19] = {
 s32 menuMessageScript550[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 699),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5912,8 +5840,8 @@ s32 menuMessageScript550[19] = {
 s32 menuMessageScript533[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 700),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5923,8 +5851,8 @@ s32 menuMessageScript533[19] = {
 s32 menuMessageScript539[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 701),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5934,8 +5862,8 @@ s32 menuMessageScript539[19] = {
 s32 menuMessageScript545[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 702),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5945,8 +5873,8 @@ s32 menuMessageScript545[19] = {
 s32 menuMessageScript551[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 703),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5956,8 +5884,8 @@ s32 menuMessageScript551[19] = {
 s32 menuMessageScript534[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 704),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5967,8 +5895,8 @@ s32 menuMessageScript534[19] = {
 s32 menuMessageScript540[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 705),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5978,8 +5906,8 @@ s32 menuMessageScript540[19] = {
 s32 menuMessageScript546[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 706),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -5989,8 +5917,8 @@ s32 menuMessageScript546[19] = {
 s32 menuMessageScript552[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 707),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -6000,8 +5928,8 @@ s32 menuMessageScript552[19] = {
 s32 menuMessageScript535[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 708),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -6011,8 +5939,8 @@ s32 menuMessageScript535[19] = {
 s32 menuMessageScript541[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 709),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -6022,8 +5950,8 @@ s32 menuMessageScript541[19] = {
 s32 menuMessageScript547[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 710),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -6033,8 +5961,8 @@ s32 menuMessageScript547[19] = {
 s32 menuMessageScript553[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 711),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -6044,8 +5972,8 @@ s32 menuMessageScript553[19] = {
 s32 menuMessageScript536[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 712),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -6055,8 +5983,8 @@ s32 menuMessageScript536[19] = {
 s32 menuMessageScript542[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 713),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -6066,8 +5994,8 @@ s32 menuMessageScript542[19] = {
 s32 menuMessageScript548[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 714),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -6077,8 +6005,8 @@ s32 menuMessageScript548[19] = {
 s32 menuMessageScript554[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 0, 7),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_BOWSER_JR),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 715),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -6104,31 +6032,31 @@ s32 menuMessageScript555[1] = {
 s32 menuMessageScript556[81] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 558),
-    MSG_OPEN_WINDOWS(1, 1, 6),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_OPEN_WINDOWS(1, 1, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 716),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 717),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 718),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 719),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 720),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 721),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(0, 2),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(0, 2),
     MSG_TEXT(0, 722),
-    MSG_HIDE_ACCENT(0),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_HIDE_BUBBLE(0),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 723),
-    MSG_HIDE_ACCENT(1),
+    MSG_HIDE_BUBBLE(1),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -6138,13 +6066,13 @@ s32 menuMessageScript556[81] = {
 s32 menuMessageScript557[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 558),
-    MSG_OPEN_WINDOWS(1, 1, 6),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_OPEN_WINDOWS(1, 1, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 724),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 725),
-    MSG_HIDE_ACCENT(0),
+    MSG_HIDE_BUBBLE(0),
     MSG_SET_CANCEL(0, 0),
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
@@ -6154,7 +6082,7 @@ s32 menuMessageScript557[33] = {
 s32 menuMessageScript558[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(0),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(559, 560),
@@ -6162,7 +6090,7 @@ s32 menuMessageScript558[11] = {
 
 s32 menuMessageScript559[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 726),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -6171,7 +6099,7 @@ s32 menuMessageScript559[14] = {
 
 s32 menuMessageScript560[14] = {
     MSG_SET_CANCEL(1, 291),
-    MSG_SHOW_ACCENT(1, 0),
+    MSG_SHOW_BUBBLE(1, 0),
     MSG_TEXT(1, 728),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -6181,11 +6109,11 @@ s32 menuMessageScript560[14] = {
 s32 menuMessageScript561[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 1, 6),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_OPEN_WINDOWS(1, 1, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 730),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 731),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -6195,11 +6123,11 @@ s32 menuMessageScript561[27] = {
 s32 menuMessageScript562[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
-    MSG_OPEN_WINDOWS(1, 1, 6),
-    MSG_SHOW_ACCENT(1, 3),
+    MSG_OPEN_WINDOWS(1, 1, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(1, 3),
     MSG_TEXT(1, 732),
-    MSG_HIDE_ACCENT(1),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_HIDE_BUBBLE(1),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 733),
     MSG_SET_CANCEL(0, 0),
     MSG_CLOSE_WINDOWS,
@@ -6208,8 +6136,8 @@ s32 menuMessageScript562[27] = {
 
 s32 menuMessageScript563[19] = {
     MSG_BEGIN,
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT_NO_BUTTON_0(753),
     MSG_SHOW_CHOICES,
     MSG_WAIT(3),
@@ -6251,8 +6179,8 @@ s32 menuMessageScript567[7] = {
 };
 
 s32 menuMessageScript568[30] = {
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 947),
     MSG_TEXT(0, 948),
     MSG_TEXT(0, 949),
@@ -6270,8 +6198,8 @@ s32 menuMessageScript569[1] = {
 
 s32 menuMessageScript570[46] = {
     MSG_BEGIN,
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 22),
     MSG_TEXT(0, 23),
     MSG_TEXT(0, 24),
@@ -6290,8 +6218,8 @@ s32 menuMessageScript570[46] = {
 
 s32 menuMessageScript571[49] = {
     MSG_BEGIN,
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 40),
     MSG_TEXT(0, 41),
     MSG_TEXT(0, 42),
@@ -6311,8 +6239,8 @@ s32 menuMessageScript571[49] = {
 
 s32 menuMessageScript572[49] = {
     MSG_BEGIN,
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 53),
     MSG_TEXT(0, 54),
     MSG_TEXT(0, 55),
@@ -6332,8 +6260,8 @@ s32 menuMessageScript572[49] = {
 
 s32 menuMessageScript573[52] = {
     MSG_BEGIN,
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 66),
     MSG_TEXT(0, 67),
     MSG_TEXT(0, 68),
@@ -6354,8 +6282,8 @@ s32 menuMessageScript573[52] = {
 
 s32 menuMessageScript574[49] = {
     MSG_BEGIN,
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 80),
     MSG_TEXT(0, 81),
     MSG_TEXT(0, 82),
@@ -6375,8 +6303,8 @@ s32 menuMessageScript574[49] = {
 
 s32 menuMessageScript575[43] = {
     MSG_BEGIN,
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 93),
     MSG_TEXT(0, 94),
     MSG_TEXT(0, 95),
@@ -6394,8 +6322,8 @@ s32 menuMessageScript575[43] = {
 
 s32 menuMessageScript576[17] = {
     MSG_BEGIN,
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT_NO_BUTTON_0(736),
     MSG_SHOW_CHOICES,
     MSG_WAIT(3),
@@ -6408,8 +6336,8 @@ s32 menuMessageScript576[17] = {
 s32 menuMessageScript577[23] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 603),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 744),
     MSG_TEXT(0, 749),
     MSG_SET_CANCEL(0, 0),
@@ -6421,8 +6349,8 @@ s32 menuMessageScript577[23] = {
 s32 menuMessageScript578[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 744),
     MSG_TEXT_NO_BUTTON(0, 750),
     MSG_SET_CANCEL(0, 0),
@@ -6435,8 +6363,8 @@ s32 menuMessageScript578[25] = {
 s32 menuMessageScript579[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 744),
     MSG_TEXT_NO_BUTTON(0, 751),
     MSG_SET_CANCEL(0, 0),
@@ -6449,8 +6377,8 @@ s32 menuMessageScript579[25] = {
 s32 menuMessageScript580[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 744),
     MSG_TEXT_NO_BUTTON(0, 752),
     MSG_SET_CANCEL(0, 0),
@@ -6463,8 +6391,8 @@ s32 menuMessageScript580[25] = {
 s32 menuMessageScript581[23] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 603),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 745),
     MSG_TEXT(0, 749),
     MSG_SET_CANCEL(0, 0),
@@ -6476,8 +6404,8 @@ s32 menuMessageScript581[23] = {
 s32 menuMessageScript582[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 745),
     MSG_TEXT_NO_BUTTON(0, 750),
     MSG_SET_CANCEL(0, 0),
@@ -6490,8 +6418,8 @@ s32 menuMessageScript582[25] = {
 s32 menuMessageScript583[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 745),
     MSG_TEXT_NO_BUTTON(0, 751),
     MSG_SET_CANCEL(0, 0),
@@ -6504,8 +6432,8 @@ s32 menuMessageScript583[25] = {
 s32 menuMessageScript584[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 745),
     MSG_TEXT_NO_BUTTON(0, 752),
     MSG_SET_CANCEL(0, 0),
@@ -6518,8 +6446,8 @@ s32 menuMessageScript584[25] = {
 s32 menuMessageScript585[23] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 603),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 746),
     MSG_TEXT(0, 749),
     MSG_SET_CANCEL(0, 0),
@@ -6531,8 +6459,8 @@ s32 menuMessageScript585[23] = {
 s32 menuMessageScript586[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 746),
     MSG_TEXT_NO_BUTTON(0, 750),
     MSG_SET_CANCEL(0, 0),
@@ -6545,8 +6473,8 @@ s32 menuMessageScript586[25] = {
 s32 menuMessageScript587[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 746),
     MSG_TEXT_NO_BUTTON(0, 751),
     MSG_SET_CANCEL(0, 0),
@@ -6559,8 +6487,8 @@ s32 menuMessageScript587[25] = {
 s32 menuMessageScript588[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 746),
     MSG_TEXT_NO_BUTTON(0, 752),
     MSG_SET_CANCEL(0, 0),
@@ -6573,8 +6501,8 @@ s32 menuMessageScript588[25] = {
 s32 menuMessageScript589[23] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 603),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 747),
     MSG_TEXT(0, 749),
     MSG_SET_CANCEL(0, 0),
@@ -6586,8 +6514,8 @@ s32 menuMessageScript589[23] = {
 s32 menuMessageScript590[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 747),
     MSG_TEXT_NO_BUTTON(0, 750),
     MSG_SET_CANCEL(0, 0),
@@ -6600,8 +6528,8 @@ s32 menuMessageScript590[25] = {
 s32 menuMessageScript591[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 747),
     MSG_TEXT_NO_BUTTON(0, 751),
     MSG_SET_CANCEL(0, 0),
@@ -6614,8 +6542,8 @@ s32 menuMessageScript591[25] = {
 s32 menuMessageScript592[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 747),
     MSG_TEXT_NO_BUTTON(0, 752),
     MSG_SET_CANCEL(0, 0),
@@ -6628,8 +6556,8 @@ s32 menuMessageScript592[25] = {
 s32 menuMessageScript593[23] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 603),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 748),
     MSG_TEXT(0, 749),
     MSG_SET_CANCEL(0, 0),
@@ -6641,8 +6569,8 @@ s32 menuMessageScript593[23] = {
 s32 menuMessageScript594[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 748),
     MSG_TEXT_NO_BUTTON(0, 750),
     MSG_SET_CANCEL(0, 0),
@@ -6655,8 +6583,8 @@ s32 menuMessageScript594[25] = {
 s32 menuMessageScript595[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 748),
     MSG_TEXT_NO_BUTTON(0, 751),
     MSG_SET_CANCEL(0, 0),
@@ -6669,8 +6597,8 @@ s32 menuMessageScript595[25] = {
 s32 menuMessageScript596[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 748),
     MSG_TEXT_NO_BUTTON(0, 752),
     MSG_SET_CANCEL(0, 0),
@@ -6683,8 +6611,8 @@ s32 menuMessageScript596[25] = {
 s32 menuMessageScript597[23] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 604),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 739),
     MSG_TEXT(0, 740),
     MSG_SET_CANCEL(0, 0),
@@ -6696,8 +6624,8 @@ s32 menuMessageScript597[23] = {
 s32 menuMessageScript598[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 602),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 739),
     MSG_TEXT_NO_BUTTON(0, 741),
     MSG_SET_CANCEL(0, 0),
@@ -6710,8 +6638,8 @@ s32 menuMessageScript598[25] = {
 s32 menuMessageScript599[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 602),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 739),
     MSG_TEXT_NO_BUTTON(0, 742),
     MSG_SET_CANCEL(0, 0),
@@ -6724,8 +6652,8 @@ s32 menuMessageScript599[25] = {
 s32 menuMessageScript600[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 602),
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT(0, 739),
     MSG_TEXT_NO_BUTTON(0, 743),
     MSG_SET_CANCEL(0, 0),
@@ -6738,7 +6666,7 @@ s32 menuMessageScript600[25] = {
 s32 menuMessageScript601[10] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(1),
     MSG_WAIT_YES_NO,
     MSG_CLOSE_WINDOWS,
@@ -6748,7 +6676,7 @@ s32 menuMessageScript601[10] = {
 s32 menuMessageScript602[10] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_START_YES_NO(2),
     MSG_WAIT_YES_NO,
     MSG_CLOSE_WINDOWS,
@@ -6757,7 +6685,7 @@ s32 menuMessageScript602[10] = {
 
 s32 menuMessageScript603[7] = {
     MSG_SET_CANCEL(0, 0),
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_2E,
     MSG_CLOSE_WINDOWS,
     MSG_END,
@@ -6765,7 +6693,7 @@ s32 menuMessageScript603[7] = {
 
 s32 menuMessageScript604[7] = {
     MSG_SET_CANCEL(0, 0),
-    MSG_HIDE_ACCENTS,
+    MSG_HIDE_BUBBLES,
     MSG_2E,
     MSG_CLOSE_WINDOWS,
     MSG_END,
@@ -6773,8 +6701,8 @@ s32 menuMessageScript604[7] = {
 
 s32 menuMessageScript605[17] = {
     MSG_BEGIN,
-    MSG_OPEN_WINDOWS(1, 0, 6),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT_NO_BUTTON_0(735),
     MSG_SHOW_CHOICES,
     MSG_WAIT(3),
@@ -6786,8 +6714,8 @@ s32 menuMessageScript605[17] = {
 
 s32 menuMessageScript606[22] = {
     MSG_BEGIN,
-    MSG_OPEN_WINDOWS(1, 0, 8),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_HAMMER_BRO),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 756),
     MSG_TEXT(0, 0),
     MSG_TEXT_NO_BUTTON_0(765),
@@ -6800,8 +6728,8 @@ s32 menuMessageScript606[22] = {
 
 s32 menuMessageScript607[13] = {
     MSG_BEGIN,
-    MSG_OPEN_WINDOWS(1, 0, 8),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_HAMMER_BRO),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 768),
     MSG_CLOSE_WINDOWS,
     MSG_END,
@@ -6809,8 +6737,8 @@ s32 menuMessageScript607[13] = {
 
 s32 menuMessageScript608[13] = {
     MSG_BEGIN,
-    MSG_OPEN_WINDOWS(1, 0, 8),
-    MSG_SHOW_ACCENT(0, 1),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_HAMMER_BRO),
+    MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 767),
     MSG_CLOSE_WINDOWS,
     MSG_END,
@@ -6818,8 +6746,8 @@ s32 menuMessageScript608[13] = {
 
 s32 menuMessageScript609[18] = {
     MSG_BEGIN,
-    MSG_OPEN_WINDOWS(1, 0, 9),
-    MSG_SHOW_ACCENT(0, 0),
+    MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_TOAD),
+    MSG_SHOW_BUBBLE(0, 0),
     MSG_TEXT_NO_BUTTON_0(850),
     MSG_SHOW_CHOICES,
     MSG_WAIT(3),
@@ -7130,7 +7058,7 @@ void *menuMessageScriptTable[641] = {
     menuMessageScript636, menuMessageScript637, menuMessageScript638, menuMessageScript639, menuMessageScript640,
 };
 
-u16 lbl_2_data_1F3A0[8] = {
+u16 menuMessageFontGlyphWidths[8] = {
     0x0012, 9, 0x0012, 0x0012, 0x002E, 0x002E, 0x0168, 0x0168,
 };
 
@@ -7147,39 +7075,38 @@ u32 lbl_2_data_1F3E0[2] = {
 u32 lbl_2_data_1F3E8[2] = {
     0x23, 0x115,
 };
-extern u8 lbl_800EFBA4[];
+extern u8 menuFxVolumes[];
 
 void *memcpy(void *destination, const void *source, u32 size);
 void *_OSAllocFromHeap(s32 alignment, s32 size);
 void freeMemoryBlock(void *block);
 
-extern u8 *challengeState;
-extern u8 lbl_2_data_12EA8[];
-extern u8 challengeMapTexturesFileDescriptorChallengeScript[];
+extern u8 menuActorScale[];
+extern MatchFileDescriptor challengeMapTexturesFileDescriptorChallengeScript;
 extern u8 challengeCaptainCharIDs[];
-extern u8 menuFontFileDescriptor[];
-extern u8 ChallengeTexFiles[];
-extern u8 stadiumPreviewsFileDescriptor[];
-extern u8 menuBarsFileDescriptor[];
-extern u32 memoryUsedOrStorage[];
+extern MatchFileDescriptor menuFontFileDescriptor;
+extern MatchFileDescriptor ChallengeTexFiles[7];
+extern MatchFileDescriptor stadiumPreviewsFileDescriptor;
+extern MatchFileDescriptor menuBarsFileDescriptor;
+extern u32 g_MemoryStack[];
 
-void fn_8003BF54(s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void startMemoryCardTask(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void setMemoryStackRange(s32 lo, s32 hi);
-void fn_80035B50(s32 id);
-s32 diskReadRelated(void *arg0, s32 arg1);
+void freeUIContainer(s32 id);
+s32 loadUIContainer(void *arg0, s32 arg1);
 void removeGraphicsElementFromScene(void *node);
 void addGraphicsElementToScene(void *node, const void *descriptors);
-void fn_2_4C3EC(void);
+void challenge_buildRecruitMask(void);
 
 static inline ChallengeTrackingStruct *getChallengeRecord(s32 index) {
-    return &((ChallengeState *)challengeState)->characters[index];
+    return &challengeState->characters[index];
 }
 
 static inline void backupScoutFlags(void) {
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         ChallengeTrackingStruct *record = getChallengeRecord(i);
-        record->_7 = record->scoutFlagsAchieved;
+        record->savedScoutFlagsAchieved = record->scoutFlagsAchieved;
     }
 }
 
@@ -7196,60 +7123,60 @@ static inline void backupMissionRecords(void) {
 }
 
 static inline void reloadMenuScript(void) {
-    memcpy(lbl_2_bss_5600, menuMessageScriptTable[SCRIPT->scriptID], sizeof(lbl_2_bss_5600));
-    SCRIPT->pc = lbl_2_bss_5600;
+    memcpy(menuMessageScriptBuffer, menuMessageScriptTable[menuWork->messageScriptID], sizeof(menuMessageScriptBuffer));
+    menuWork->messagePc = menuMessageScriptBuffer;
 }
 
 static inline void cancelMenuScript(void) {
-    SCRIPT->cancelled = TRUE;
-    SCRIPT->scriptID = SCRIPT->cancelScriptID;
+    menuWork->messageCancelled = TRUE;
+    menuWork->messageScriptID = menuWork->cancelScriptID;
     reloadMenuScript();
 }
 
 static inline void waitMenuScript(s32 waitOpcode) {
-    SCRIPT->savedOpcode = SCRIPT->pc[0];
-    SCRIPT->pc[0] = waitOpcode;
+    menuWork->messageSavedOpcode = menuWork->messagePc[0];
+    menuWork->messagePc[0] = waitOpcode;
 }
 
-static inline void activateScriptScene(void) {
-    largeMenuTable->_162842 = TRUE;
-    largeMenuTable->_162871 = TRUE;
-    largeMenuTable->_162872 = TRUE;
+static inline void hideWindowTexts(void) {
+    HIDE_GROUP(MAP_GROUP_CHOICES) = TRUE;
+    HIDE_GROUP(MAP_GROUP_WINDOW_0_TEXT) = TRUE;
+    HIDE_GROUP(MAP_GROUP_WINDOW_1_TEXT) = TRUE;
 }
 
 static inline void openScriptWindow(s32 window, s32 value, s32 waitOpcode) {
-    SCRIPT->windowValues[window] = value;
+    menuWork->windowTextIDs[window] = value;
     if (window == 0) {
-        largeMenuTable->windowActive[0] = TRUE;
+        SHOW_GROUP(MAP_GROUP_WINDOW_0_TEXT) = TRUE;
     } else {
-        largeMenuTable->windowActive[1] = TRUE;
+        SHOW_GROUP(MAP_GROUP_WINDOW_1_TEXT) = TRUE;
     }
-    SCRIPT->_197298[window] = 0;
-    SCRIPT->activeWindow = window;
+    menuWork->nextPageArrowShown[window] = 0;
+    menuWork->activeWindow = window;
     waitMenuScript(waitOpcode);
 }
 
 void *memset(void *destination, s32 value, u32 size);
 
 void menuMessage_init(u8 arg0) {
-    memset((u8 *)SCRIPT + 0x19542C, 0, 0x1E90);
-    SCRIPT->textBank = arg0;
-    fn_2_4906C();
+    memset(menuWork->numberFonts, 0, 0x1E90);
+    menuWork->textBank = arg0;
+    initNumberFonts();
 }
 
 u32 menuMessage_getString(s32 idx, u16 mode) {
     TextBank *bank;
 
     if (mode == 0) {
-        bank = screenTextArray.textBanks[SCRIPT->textBank];
+        bank = screenTextArray.textBanks[menuWork->textBank];
         return (u32)bank->strings[idx];
     } else {
-        bank = screenTextArray.textBanks[SCRIPT->textBank];
+        bank = screenTextArray.textBanks[menuWork->textBank];
         return (u32)bank->strings[idx];
     }
 }
 
-u16 fn_2_51470(s32 index, u16 font) {
+u16 menuMessage_getStringWidth(s32 index, u16 font) {
     u16 width = 0;
     u16 glyph;
     u16 *text;
@@ -7261,19 +7188,19 @@ u16 fn_2_51470(s32 index, u16 font) {
         if (glyph & 0x4000) {
             switch (glyph & 0x3FFF) {
             case 2:
-                width += lbl_2_data_1F3A0[font] / 2;
+                width += menuMessageFontGlyphWidths[font] / 2;
                 break;
             case 3:
-                width += lbl_2_data_1F3A0[font];
+                width += menuMessageFontGlyphWidths[font];
                 break;
             default:
                 return (u16)width;
             }
         } else {
             if (glyph & 0x8000) {
-                advance = lbl_2_data_1F3A0[font];
+                advance = menuMessageFontGlyphWidths[font];
             } else {
-                advance = lbl_2_data_1F3A0[font] / 2;
+                advance = menuMessageFontGlyphWidths[font] / 2;
             }
             width += advance;
         }
@@ -7290,19 +7217,19 @@ u16 glyphTextWidthForFont(u16 *text, u16 font) {
         if (glyph & 0x4000) {
             switch (glyph & 0x3FFF) {
             case 2:
-                width += lbl_2_data_1F3A0[font] / 2;
+                width += menuMessageFontGlyphWidths[font] / 2;
                 break;
             case 3:
-                width += lbl_2_data_1F3A0[font];
+                width += menuMessageFontGlyphWidths[font];
                 break;
             default:
                 return (u16)width;
             }
         } else {
             if (glyph & 0x8000) {
-                advance = lbl_2_data_1F3A0[font];
+                advance = menuMessageFontGlyphWidths[font];
             } else {
-                advance = lbl_2_data_1F3A0[font] / 2;
+                advance = menuMessageFontGlyphWidths[font] / 2;
             }
             width += advance;
         }
@@ -7330,11 +7257,11 @@ void fn_2_5135C(u8 *arg0, s32 idx) {
     }
     lbl_2_bss_55F0[idx] = lbl_2_data_1F3E0[idx];
     lbl_2_bss_55F8[idx] = lbl_2_data_1F3E8[idx];
-    lbl_2_bss_55E8[idx] = SCRIPT->_1954AC[idx];
+    lbl_2_bss_55E8[idx] = menuWork->_1954AC[idx];
 }
 
-void fn_2_512C0(s32 idx) {
-    u16 *p = SCRIPT->_1954AC[idx];
+void menuMessage_countGlyphs(s32 idx) {
+    u16 *p = menuWork->_1954AC[idx];
     u16 c;
 
     for (;;) {
@@ -7349,9 +7276,9 @@ void fn_2_512C0(s32 idx) {
             case 5:
                 break;
             }
-            SCRIPT->glyphCounts[idx]++;
+            menuWork->glyphCounts[idx]++;
         } else {
-            SCRIPT->glyphCounts[idx]++;
+            menuWork->glyphCounts[idx]++;
         }
     }
 }
@@ -7369,16 +7296,16 @@ void fn_2_512B4(void) {
 void fn_2_51190(u32 arg0, u32 arg1) {
     s32 i;
 
-    SCRIPT->_196FE0 = 1;
-    SCRIPT->_196FE4 = 1;
+    menuWork->_196FE0 = 1;
+    menuWork->_196FE4 = 1;
     for (i = 0; i < 0xA8; i++) {
-        SCRIPT->_196FE8[i] = 0;
+        menuWork->_196FE8[i] = 0;
     }
-    SCRIPT->windowValues[0] = arg0;
-    SCRIPT->_196F30 = arg1;
-    SCRIPT->_196FCA[0] = 0;
-    SCRIPT->_197298[0] = 0;
-    SCRIPT->enableWindow[0] = 0;
+    menuWork->windowTextIDs[0] = arg0;
+    menuWork->_196F30 = arg1;
+    menuWork->_196FCA[0] = 0;
+    menuWork->nextPageArrowShown[0] = 0;
+    menuWork->enableWindow[0] = 0;
 }
 
 // .text:0x0005118C size:0x4
@@ -7386,93 +7313,93 @@ void fn_2_5118C(void) {
 }
 
 // .text:0x000510A8 size:0xE4
-void fn_2_510A8(void) {
+void menuMessage_clearComposeBuffers(void) {
     s32 i;
 
-    lbl_2_bss_9604[1] = 0;
-    lbl_2_bss_9604[0] = 0;
-    SCRIPT->_196FCA[1] = 1;
-    SCRIPT->_196FCA[0] = 1;
+    menuMessageComposeLengths[1] = 0;
+    menuMessageComposeLengths[0] = 0;
+    menuWork->_196FCA[1] = 1;
+    menuWork->_196FCA[0] = 1;
     for (i = 0; i < 0x100; i++) {
-        lbl_2_bss_9A08[0][i] = 0;
-        lbl_2_bss_9A08[1][i] = 0;
+        menuMessageComposeBuffers[0][i] = 0;
+        menuMessageComposeBuffers[1][i] = 0;
     }
 }
 
 // .text:0x00050FC8 size:0xE0
-void fn_2_50FC8(s32 idx) {
+void menuMessage_clearComposeBuffer(s32 idx) {
     s32 i;
 
-    lbl_2_bss_9604[idx] = 0;
-    SCRIPT->_196FCA[idx] = 1;
+    menuMessageComposeLengths[idx] = 0;
+    menuWork->_196FCA[idx] = 1;
     for (i = 0; i < 0x100; i++) {
-        lbl_2_bss_9A08[idx][i] = 0;
+        menuMessageComposeBuffers[idx][i] = 0;
     }
 }
 
 // .text:0x00050F20 size:0xA8
-void fn_2_50F20(s32 idx, s32 sel, u16 *p) {
-    u16 **table = screenTextArray.textBanks[SCRIPT->textBank]->strings;
+void menuMessage_appendString(s32 idx, s32 sel, u16 *p) {
+    u16 **table = screenTextArray.textBanks[menuWork->textBank]->strings;
     u16 c;
 
-    if (lbl_2_bss_9604[idx] != 0) {
-        lbl_2_bss_9604[idx]--;
+    if (menuMessageComposeLengths[idx] != 0) {
+        menuMessageComposeLengths[idx]--;
     }
     p = sel == -1 ? p : table[sel];
     do {
         c = *p++;
-        lbl_2_bss_9A08[idx][lbl_2_bss_9604[idx]] = c;
-        lbl_2_bss_9604[idx]++;
-        if (lbl_2_bss_9604[idx] == 0x100) {
+        menuMessageComposeBuffers[idx][menuMessageComposeLengths[idx]] = c;
+        menuMessageComposeLengths[idx]++;
+        if (menuMessageComposeLengths[idx] == 0x100) {
             return;
         }
     } while (!(c & 0x4000) || (c & 0x3FFF));
 }
 
 // .text:0x00050E5C size:0xC4
-void fn_2_50E5C(s32 idx) {
+void menuMessage_clearNumberBuffer(s32 idx) {
     s32 i;
 
-    lbl_2_bss_9600[idx] = 0;
+    menuMessageNumberLengths[idx] = 0;
     for (i = 0; i < 0x100; i++) {
-        lbl_2_bss_9608[idx][i] = 0;
+        menuMessageNumberBuffers[idx][i] = 0;
     }
 }
 
 // .text:0x00050DB4 size:0xA8
-void fn_2_50DB4(s32 idx, s32 sel, u16 *p) {
-    u16 **table = screenTextArray.textBanks[SCRIPT->textBank]->strings;
+void menuMessage_appendToNumberBuffer(s32 idx, s32 sel, u16 *p) {
+    u16 **table = screenTextArray.textBanks[menuWork->textBank]->strings;
     u16 *src;
     u16 c;
 
-    if (lbl_2_bss_9600[idx] != 0) {
-        lbl_2_bss_9600[idx]--;
+    if (menuMessageNumberLengths[idx] != 0) {
+        menuMessageNumberLengths[idx]--;
     }
     src = sel == -1 ? p : table[sel];
     do {
         c = *src++;
-        lbl_2_bss_9608[idx][lbl_2_bss_9600[idx]] = c;
-        lbl_2_bss_9600[idx]++;
-        if (lbl_2_bss_9600[idx] == 0x100) {
+        menuMessageNumberBuffers[idx][menuMessageNumberLengths[idx]] = c;
+        menuMessageNumberLengths[idx]++;
+        if (menuMessageNumberLengths[idx] == 0x100) {
             return;
         }
     } while (!(c & 0x4000) || (c & 0x3FFF));
 }
 
 // .text:0x00050D40 size:0x74
-void fn_2_50D40(s32 idx) {
+void menuMessage_appendNumberBuffer(s32 idx) {
     u16 *src;
     u16 c;
 
-    if (lbl_2_bss_9604[idx] != 0) {
-        lbl_2_bss_9604[idx]--;
+    if (menuMessageComposeLengths[idx] != 0) {
+        menuMessageComposeLengths[idx]--;
     }
-    src = lbl_2_bss_9608[idx];
+    src = menuMessageNumberBuffers[idx];
     do {
         c = *src++;
-        lbl_2_bss_9A08[idx][lbl_2_bss_9604[idx]] = c;
-        lbl_2_bss_9604[idx]++;
-        if (lbl_2_bss_9604[idx] == 0x100) {
+        menuMessageComposeBuffers[idx][menuMessageComposeLengths[idx]] = c;
+        menuMessageComposeLengths[idx]++;
+        if (menuMessageComposeLengths[idx] == 0x100) {
             return;
         }
     } while (!(c & 0x4000) || (c & 0x3FFF));
@@ -7482,38 +7409,38 @@ void fn_2_50D40(s32 idx) {
 void menuMessage_start(s16 arg0) {
     DrawingSceneStruct *task;
 
-    SCRIPT->scriptID = arg0;
-    SCRIPT->_196FCA[1] = 0;
-    SCRIPT->_196FCA[0] = 0;
-    SCRIPT->enableWindow[1] = 0;
-    SCRIPT->enableWindow[0] = 0;
+    menuWork->messageScriptID = arg0;
+    menuWork->_196FCA[1] = 0;
+    menuWork->_196FCA[0] = 0;
+    menuWork->enableWindow[1] = 0;
+    menuWork->enableWindow[0] = 0;
     task = insertSceneTask(menuMessage_runTask, 4);
-    *(s8 *)&task->unk_28 = 0;
+    ((ChallengeTask *)task)->phase = 0;
 }
 
 // .text:0x00050BF4 size:0xCC
 void menuMessage_reload(s16 arg0) {
-    SCRIPT->_196FD4 = 0;
-    SCRIPT->_196FD2 = 0;
-    SCRIPT->scriptID = arg0;
-    SCRIPT->_196FCA[1] = 0;
-    SCRIPT->_196FCA[0] = 0;
-    SCRIPT->enableWindow[1] = 0;
-    SCRIPT->enableWindow[0] = 0;
+    menuWork->_196FD4 = 0;
+    menuWork->_196FD2 = 0;
+    menuWork->messageScriptID = arg0;
+    menuWork->_196FCA[1] = 0;
+    menuWork->_196FCA[0] = 0;
+    menuWork->enableWindow[1] = 0;
+    menuWork->enableWindow[0] = 0;
     reloadMenuScript();
     menuMessage_step();
 }
 
 // .text:0x00050B0C size:0xE8
 void menuMessage_setScript(s16 arg0, s16 arg1) {
-    SCRIPT->_196FD4 = 0;
-    SCRIPT->_196FD2 = 0;
-    SCRIPT->scriptID = arg0;
-    SCRIPT->_196F30 = SCRIPT->_196F34 = arg1;
-    SCRIPT->_196FCA[1] = 0;
-    SCRIPT->_196FCA[0] = 0;
-    SCRIPT->enableWindow[1] = 0;
-    SCRIPT->enableWindow[0] = 0;
+    menuWork->_196FD4 = 0;
+    menuWork->_196FD2 = 0;
+    menuWork->messageScriptID = arg0;
+    menuWork->_196F30 = menuWork->_196F34 = arg1;
+    menuWork->_196FCA[1] = 0;
+    menuWork->_196FCA[0] = 0;
+    menuWork->enableWindow[1] = 0;
+    menuWork->enableWindow[0] = 0;
     reloadMenuScript();
     menuMessage_step();
 }
@@ -7523,12 +7450,12 @@ void menuMessage_runTask(void) {
     DrawingSceneStruct *task = currentDrawingItem;
     s16 result;
 
-    switch (*(s8 *)&task->unk_28) {
+    switch (((ChallengeTask *)task)->phase) {
     case 0:
-        SCRIPT->_196FD4 = 0;
-        SCRIPT->_196FD2 = 0;
+        menuWork->_196FD4 = 0;
+        menuWork->_196FD2 = 0;
         reloadMenuScript();
-        (*(s8 *)&task->unk_28)++;
+        (((ChallengeTask *)task)->phase)++;
     case 1:
         result = menuMessage_step();
         if (result != 0) {
@@ -7542,16 +7469,16 @@ void menuMessage_runTask(void) {
                 removeCurrentDrawingItem();
                 break;
             }
-            *(s8 *)&task->unk_28 = 0;
+            ((ChallengeTask *)task)->phase = 0;
         }
         break;
     case 2:
         break;
     }
-    if (SCRIPT->forceExit == 1) {
+    if (menuWork->skipEvent == 1) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        *(s8 *)&task->unk_28 = 0;
+        ((ChallengeTask *)task)->phase = 0;
     }
 }
 
@@ -7559,15 +7486,15 @@ void menuMessage_runTask(void) {
 void fn_2_50898(u32 arg0) {
     s32 i;
 
-    SCRIPT->windowValues[0] = arg0;
-    SCRIPT->_196FE0 = 1;
-    SCRIPT->_196FE4 = 1;
+    menuWork->windowTextIDs[0] = arg0;
+    menuWork->_196FE0 = 1;
+    menuWork->_196FE4 = 1;
     for (i = 0; i < 0xA8; i++) {
-        SCRIPT->_196FE8[i] = 0;
+        menuWork->_196FE8[i] = 0;
     }
-    SCRIPT->_196FD2 = 1;
-    SCRIPT->_196F30 = 1;
-    SCRIPT->_197298[0] = 0;
+    menuWork->_196FD2 = 1;
+    menuWork->_196F30 = 1;
+    menuWork->nextPageArrowShown[0] = 0;
 }
 
 // .text:0x0004EB9C size:0x1CFC mapped:0x8068DC30
@@ -7582,426 +7509,426 @@ s16 menuMessage_step(void) {
     s32 flags;
     u16 *text;
 
-    if (SCRIPT->delay != 0) {
-        SCRIPT->delay--;
+    if (menuWork->messageDelay != 0) {
+        menuWork->messageDelay--;
         return 0;
     }
-    textHandles[0] = SCRIPT->textHandles[0];
-    textHandles[1] = SCRIPT->textHandles[1];
+    textHandles[0] = menuWork->textHandles[0];
+    textHandles[1] = menuWork->textHandles[1];
     for (;;) {
-        switch (SCRIPT->pc[0]) {
+        switch (menuWork->messagePc[0]) {
         case MSG_OP_BEGIN:
-            SCRIPT->choice = 0;
-            SCRIPT->_197298[1] = 0;
-            SCRIPT->_197298[0] = 0;
-            SCRIPT->cancelScriptID = 0;
-            SCRIPT->cancelled = FALSE;
-            SCRIPT->pc++;
+            menuWork->choice = 0;
+            menuWork->nextPageArrowShown[1] = 0;
+            menuWork->nextPageArrowShown[0] = 0;
+            menuWork->cancelScriptID = 0;
+            menuWork->messageCancelled = FALSE;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_END:
-            SCRIPT->cancelled = FALSE;
+            menuWork->messageCancelled = FALSE;
             return 1;
         case MSG_OP_TEXT:
-            openScriptWindow(SCRIPT->pc[1], SCRIPT->pc[2], MSG_OP_WAIT_TYPING);
+            openScriptWindow(menuWork->messagePc[1], menuWork->messagePc[2], MSG_OP_WAIT_TYPING);
             break;
         case MSG_OP_TEXT_NO_BUTTON:
-            openScriptWindow(SCRIPT->pc[1], SCRIPT->pc[2], MSG_OP_WAIT_TEXT_NO_BUTTON);
+            openScriptWindow(menuWork->messagePc[1], menuWork->messagePc[2], MSG_OP_WAIT_TEXT_NO_BUTTON);
             break;
         case MSG_OP_SET_TEXT:
-            SCRIPT->windowValues[0] = SCRIPT->pc[1];
-            largeMenuTable->windowActive[0] = 1;
-            SCRIPT->_197298[0] = 0;
-            SCRIPT->pc += 2;
+            menuWork->windowTextIDs[0] = menuWork->messagePc[1];
+            SHOW_GROUP(MAP_GROUP_WINDOW_0_TEXT) = 1;
+            menuWork->nextPageArrowShown[0] = 0;
+            menuWork->messagePc += 2;
             continue;
         case MSG_OP_TEXT_NO_BUTTON_0:
             idx = 0;
-            SCRIPT->windowValues[idx] = SCRIPT->pc[1];
+            menuWork->windowTextIDs[idx] = menuWork->messagePc[1];
             if (idx == 0) {
-                largeMenuTable->windowActive[0] = TRUE;
+                SHOW_GROUP(MAP_GROUP_WINDOW_0_TEXT) = TRUE;
             } else {
-                largeMenuTable->windowActive[1] = TRUE;
+                SHOW_GROUP(MAP_GROUP_WINDOW_1_TEXT) = TRUE;
             }
-            SCRIPT->_197298[idx] = 0;
-            SCRIPT->activeWindow = idx;
+            menuWork->nextPageArrowShown[idx] = 0;
+            menuWork->activeWindow = idx;
             waitMenuScript(MSG_OP_WAIT_TEXT_NO_BUTTON_0);
             break;
         case MSG_OP_WAIT_TYPING:
-            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].unk34 == 1) {
-                SCRIPT->pc[0] = MSG_OP_WAIT_BUTTON;
-            } else if ((g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_START) && SCRIPT->canCancel == 1) {
+            if (screenTextArray.blocks[textHandles[menuWork->activeWindow]].doneTyping == 1) {
+                menuWork->messagePc[0] = MSG_OP_WAIT_BUTTON;
+            } else if ((g_PadInput[menuWork->activePort].trg & PAD_BUTTON_START) && menuWork->messageCanCancel == 1) {
                 cancelMenuScript();
             }
             break;
         case MSG_OP_WAIT_TEXT_NO_BUTTON:
-            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].unk34 == 1) {
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
-                SCRIPT->pc += 3;
-            } else if ((g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_START) && SCRIPT->canCancel == 1) {
+            if (screenTextArray.blocks[textHandles[menuWork->activeWindow]].doneTyping == 1) {
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
+                menuWork->messagePc += 3;
+            } else if ((g_PadInput[menuWork->activePort].trg & PAD_BUTTON_START) && menuWork->messageCanCancel == 1) {
                 cancelMenuScript();
             }
             break;
         case MSG_OP_WAIT_TEXT_NO_BUTTON_0:
-            if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].unk34 == 1) {
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
-                SCRIPT->pc += 2;
-            } else if ((g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_START) && SCRIPT->canCancel == 1) {
+            if (screenTextArray.blocks[textHandles[menuWork->activeWindow]].doneTyping == 1) {
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
+                menuWork->messagePc += 2;
+            } else if ((g_PadInput[menuWork->activePort].trg & PAD_BUTTON_START) && menuWork->messageCanCancel == 1) {
                 cancelMenuScript();
             }
             break;
         case MSG_OP_WAIT_BUTTON:
-            idx = SCRIPT->activeWindow;
-            SCRIPT->_197298[idx] = 1;
-            if (g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_A) {
-                SCRIPT->_196FCA[1] = 0;
-                SCRIPT->_196FCA[0] = 0;
-                SCRIPT->_197298[idx] = 0;
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
-                SCRIPT->pc += 3;
-            } else if ((g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_START) && SCRIPT->canCancel == 1) {
+            idx = menuWork->activeWindow;
+            menuWork->nextPageArrowShown[idx] = 1;
+            if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_A) {
+                menuWork->_196FCA[1] = 0;
+                menuWork->_196FCA[0] = 0;
+                menuWork->nextPageArrowShown[idx] = 0;
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
+                menuWork->messagePc += 3;
+            } else if ((g_PadInput[menuWork->activePort].trg & PAD_BUTTON_START) && menuWork->messageCanCancel == 1) {
                 cancelMenuScript();
             }
             break;
         case MSG_OP_CHOOSE_2:
-            SCRIPT->choosing = TRUE;
+            menuWork->choosing = TRUE;
             confirmed = FALSE;
-            if (g_PadInput[SCRIPT->activePort].rep & PAD_BUTTON_UP) {
-                SCRIPT->choice = (SCRIPT->choice + 1) % 2;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-            } else if (g_PadInput[SCRIPT->activePort].rep & PAD_BUTTON_DOWN) {
-                SCRIPT->choice = (SCRIPT->choice + 1) % 2;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            if (g_PadInput[menuWork->activePort].rep & PAD_BUTTON_UP) {
+                menuWork->choice = (menuWork->choice + 1) % 2;
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+            } else if (g_PadInput[menuWork->activePort].rep & PAD_BUTTON_DOWN) {
+                menuWork->choice = (menuWork->choice + 1) % 2;
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             }
-            if (g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_A) {
-                sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_A) {
+                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
                 confirmed = TRUE;
-            } else if (g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_B) {
-                if (SCRIPT->choice == 0) {
-                    SCRIPT->choice = 1;
+            } else if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_B) {
+                if (menuWork->choice == 0) {
+                    menuWork->choice = 1;
                 } else {
                     confirmed = TRUE;
                 }
-                sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             }
             if (confirmed) {
-                SCRIPT->_196FCA[1] = 0;
-                SCRIPT->_196FCA[0] = 0;
-                SCRIPT->choosing = FALSE;
-                SCRIPT->pc++;
+                menuWork->_196FCA[1] = 0;
+                menuWork->_196FCA[0] = 0;
+                menuWork->choosing = FALSE;
+                menuWork->messagePc++;
             }
             break;
         case MSG_OP_CHOOSE_3:
-            SCRIPT->choosing = TRUE;
+            menuWork->choosing = TRUE;
             confirmed = FALSE;
-            if (g_PadInput[SCRIPT->activePort].rep & PAD_BUTTON_UP) {
-                SCRIPT->choice = (SCRIPT->choice + 2) % 3;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-            } else if (g_PadInput[SCRIPT->activePort].rep & PAD_BUTTON_DOWN) {
-                SCRIPT->choice = (SCRIPT->choice + 1) % 3;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            if (g_PadInput[menuWork->activePort].rep & PAD_BUTTON_UP) {
+                menuWork->choice = (menuWork->choice + 2) % 3;
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
+            } else if (g_PadInput[menuWork->activePort].rep & PAD_BUTTON_DOWN) {
+                menuWork->choice = (menuWork->choice + 1) % 3;
+                sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             }
-            if (g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_A) {
-                sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_A) {
+                sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
                 confirmed = TRUE;
-            } else if (g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_B) {
-                if (SCRIPT->choice == 0 || SCRIPT->choice == 1) {
-                    SCRIPT->choice = 2;
+            } else if (g_PadInput[menuWork->activePort].trg & PAD_BUTTON_B) {
+                if (menuWork->choice == 0 || menuWork->choice == 1) {
+                    menuWork->choice = 2;
                 } else {
                     confirmed = TRUE;
                 }
-                sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+                sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
             }
             if (confirmed) {
-                SCRIPT->_196FCA[1] = 0;
-                SCRIPT->_196FCA[0] = 0;
-                SCRIPT->choosing = FALSE;
-                SCRIPT->pc++;
+                menuWork->_196FCA[1] = 0;
+                menuWork->_196FCA[0] = 0;
+                menuWork->choosing = FALSE;
+                menuWork->messagePc++;
             }
             break;
         case MSG_OP_WAIT:
-            SCRIPT->delay = SCRIPT->pc[1];
-            SCRIPT->pc += 2;
+            menuWork->messageDelay = menuWork->messagePc[1];
+            menuWork->messagePc += 2;
             break;
         case MSG_OP_WAIT_COUNTER:
-            if (SCRIPT->waitCounter-- == 0) {
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
+            if (menuWork->messageWaitCounter-- == 0) {
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
             }
             break;
         case MSG_OP_WAIT_TASK:
             if (task->state == 1) {
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
             }
             break;
         case MSG_OP_CLEAR_BUFFERS:
-            fn_2_510A8();
-            SCRIPT->pc++;
+            menuMessage_clearComposeBuffers();
+            menuWork->messagePc++;
             continue;
         case MSG_OP_CLEAR_BUFFER:
-            val = SCRIPT->pc[1];
-            fn_2_50FC8(val);
-            SCRIPT->pc += 2;
+            val = menuWork->messagePc[1];
+            menuMessage_clearComposeBuffer(val);
+            menuWork->messagePc += 2;
             continue;
         case MSG_OP_APPEND_STRING:
-            fn_2_50F20(SCRIPT->pc[1], SCRIPT->pc[2], NULL);
-            SCRIPT->pc += 3;
+            menuMessage_appendString(menuWork->messagePc[1], menuWork->messagePc[2], NULL);
+            menuWork->messagePc += 3;
             continue;
         case MSG_OP_05:
-            SCRIPT->_196F30 = 1;
-            SCRIPT->pc++;
+            menuWork->_196F30 = 1;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_APPEND_STRING_VAR:
-            idx = SCRIPT->pc[1];
-            fn_2_50F20(idx, SCRIPT->pc[2] + SCRIPT->variables[SCRIPT->pc[3]], NULL);
-            SCRIPT->pc += 4;
+            idx = menuWork->messagePc[1];
+            menuMessage_appendString(idx, menuWork->messagePc[2] + menuWork->messageVariables[menuWork->messagePc[3]], NULL);
+            menuWork->messagePc += 4;
             continue;
         case MSG_OP_APPEND_STRING_SUM:
-            fn_2_50F20(SCRIPT->pc[1], SCRIPT->pc[2] + SCRIPT->pc[3], NULL);
-            SCRIPT->pc += 4;
+            menuMessage_appendString(menuWork->messagePc[1], menuWork->messagePc[2] + menuWork->messagePc[3], NULL);
+            menuWork->messagePc += 4;
             continue;
         case MSG_OP_NOP:
-            SCRIPT->pc += 4;
+            menuWork->messagePc += 4;
             continue;
         case MSG_OP_OPEN_WINDOWS:
-            child = insertSceneTask(fn_2_38A40, 2);
-            *(s8 *)&child->unk_28 = 0;
-            SCRIPT->enableWindow[0] = SCRIPT->pc[1];
-            SCRIPT->enableWindow[1] = SCRIPT->pc[2];
-            SCRIPT->_1972AA = SCRIPT->pc[3];
+            child = insertSceneTask(menuMessage_openWindowsTask, 2);
+            ((ChallengeTask *)child)->phase = 0;
+            menuWork->enableWindow[0] = menuWork->messagePc[1];
+            menuWork->enableWindow[1] = menuWork->messagePc[2];
+            menuWork->portrait = menuWork->messagePc[3];
             task->state = 0;
             waitMenuScript(MSG_OP_WAIT_OPEN);
             continue;
         case MSG_OP_WAIT_OPEN:
             if (task->state == 1) {
-                if (SCRIPT->enableWindow[0] == 1) {
-                    SCRIPT->windowVisible[0] = TRUE;
+                if (menuWork->enableWindow[0] == 1) {
+                    menuWork->windowVisible[0] = TRUE;
                 }
-                if (SCRIPT->enableWindow[1] == 1) {
-                    SCRIPT->windowVisible[1] = TRUE;
+                if (menuWork->enableWindow[1] == 1) {
+                    menuWork->windowVisible[1] = TRUE;
                 }
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
-                SCRIPT->pc += 4;
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
+                menuWork->messagePc += 4;
             }
             break;
-        case MSG_OP_SHOW_ACCENT:
-            child = insertSceneTask(fn_2_38824, 2);
-            *(s8 *)&child->unk_28 = 0;
-            ((s16 *)&child->unk_18)[1] = 0;
-            ((s16 *)&child->unk_18)[0] = 0;
-            if (SCRIPT->pc[1] == 0) {
-                SCRIPT->_1972A4[0] = 1;
-                SCRIPT->_1972AC[0] = SCRIPT->pc[2];
-                ((s16 *)&child->unk_18)[0] = 1;
-            } else if (SCRIPT->pc[1] == 1) {
-                SCRIPT->_1972A4[1] = 1;
-                SCRIPT->_1972AC[1] = SCRIPT->pc[2];
-                ((s16 *)&child->unk_18)[1] = 1;
+        case MSG_OP_SHOW_BUBBLE:
+            child = insertSceneTask(menuMessage_showBubblesTask, 2);
+            ((ChallengeTask *)child)->phase = 0;
+            ((ChallengeTask *)child)->bubbleStart[1] = 0;
+            ((ChallengeTask *)child)->bubbleStart[0] = 0;
+            if (menuWork->messagePc[1] == 0) {
+                menuWork->bubbleShown[0] = 1;
+                menuWork->bubbleKind[0] = menuWork->messagePc[2];
+                ((ChallengeTask *)child)->bubbleStart[0] = 1;
+            } else if (menuWork->messagePc[1] == 1) {
+                menuWork->bubbleShown[1] = 1;
+                menuWork->bubbleKind[1] = menuWork->messagePc[2];
+                ((ChallengeTask *)child)->bubbleStart[1] = 1;
             }
             task->state = 0;
-            waitMenuScript(MSG_OP_WAIT_ACCENT);
+            waitMenuScript(MSG_OP_WAIT_BUBBLE);
             continue;
-        case MSG_OP_WAIT_ACCENT:
+        case MSG_OP_WAIT_BUBBLE:
             if (task->state == 1) {
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
-                SCRIPT->pc += 3;
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
+                menuWork->messagePc += 3;
             }
             break;
         case MSG_OP_CLOSE_WINDOWS:
-            if (SCRIPT->enableWindow[0] == 1) {
-                SCRIPT->windowVisible[0] = FALSE;
+            if (menuWork->enableWindow[0] == 1) {
+                menuWork->windowVisible[0] = FALSE;
             }
-            if (SCRIPT->enableWindow[1] == 1) {
-                SCRIPT->windowVisible[1] = FALSE;
+            if (menuWork->enableWindow[1] == 1) {
+                menuWork->windowVisible[1] = FALSE;
             }
-            activateScriptScene();
-            child = insertSceneTask(fn_2_38538, 2);
-            *(s8 *)&child->unk_28 = 0;
+            hideWindowTexts();
+            child = insertSceneTask(menuMessage_closeWindowsTask, 2);
+            ((ChallengeTask *)child)->phase = 0;
             task->state = 0;
             waitMenuScript(MSG_OP_WAIT_CLOSE);
             continue;
         case MSG_OP_WAIT_CLOSE:
             if (task->state == 1) {
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
-                SCRIPT->pc++;
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
+                menuWork->messagePc++;
             }
             break;
         case MSG_OP_SHOW_CHOICES:
-            largeMenuTable->_162658 = 1;
-            SCRIPT->pc++;
+            SHOW_GROUP(MAP_GROUP_CHOICES) = 1;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_HIDE_CHOICES:
-            largeMenuTable->_162842 = 1;
-            SCRIPT->pc++;
+            HIDE_GROUP(MAP_GROUP_CHOICES) = 1;
+            menuWork->messagePc++;
             continue;
-        case MSG_OP_SHOW_GROUP_63:
-            largeMenuTable->_162689 = 1;
-            SCRIPT->pc++;
+        case MSG_OP_SHOW_TEXT_CHOICE_CURSOR:
+            SHOW_GROUP(MAP_GROUP_TEXT_CHOICE_CURSOR) = 1;
+            menuWork->messagePc++;
             continue;
-        case MSG_OP_HIDE_GROUP_63:
-            largeMenuTable->_162873 = 1;
-            SCRIPT->pc++;
+        case MSG_OP_HIDE_TEXT_CHOICE_CURSOR:
+            HIDE_GROUP(MAP_GROUP_TEXT_CHOICE_CURSOR) = 1;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_RESTART:
             reloadMenuScript();
             break;
         case MSG_OP_JUMP:
-            SCRIPT->scriptID = SCRIPT->pc[1];
+            menuWork->messageScriptID = menuWork->messagePc[1];
             reloadMenuScript();
             break;
         case MSG_OP_JUMP_IF_FIRST:
-            if (SCRIPT->choice == 0) {
-                SCRIPT->scriptID = SCRIPT->pc[1];
+            if (menuWork->choice == 0) {
+                menuWork->messageScriptID = menuWork->messagePc[1];
                 reloadMenuScript();
             } else {
-                SCRIPT->pc += 2;
+                menuWork->messagePc += 2;
             }
             break;
         case MSG_OP_APPEND_NUMBER:
-            idx = SCRIPT->pc[1];
-            key = SCRIPT->pc[2];
-            flags = SCRIPT->pc[3];
-            fn_2_50E5C(idx);
-            val = SCRIPT->variables[key];
+            idx = menuWork->messagePc[1];
+            key = menuWork->messagePc[2];
+            flags = menuWork->messagePc[3];
+            menuMessage_clearNumberBuffer(idx);
+            val = menuWork->messageVariables[key];
             text = _OSAllocFromHeap(0x10, 0xC);
             formatNumberGlyphs(text, val, flags, 4, 1);
-            fn_2_50DB4(idx, -1, text);
-            fn_2_50D40(idx);
+            menuMessage_appendToNumberBuffer(idx, -1, text);
+            menuMessage_appendNumberBuffer(idx);
             if (text != NULL) {
                 freeMemoryBlock(text);
             }
-            SCRIPT->pc += 4;
+            menuWork->messagePc += 4;
             continue;
         case MSG_OP_START_YES_NO:
-            SCRIPT->_1972B4 = SCRIPT->pc[1];
-            SCRIPT->_1972B6 = lbl_2_data_38CC[SCRIPT->_1972B4];
-            SCRIPT->_1972B7 = 0;
-            child = insertSceneTask(fn_2_39408, 2);
-            *(s8 *)&child->unk_28 = 0;
+            menuWork->yesNoStyle = menuWork->messagePc[1];
+            menuWork->yesNoKind = yesNoPromptKinds[menuWork->yesNoStyle];
+            menuWork->yesNoFirstAnswer = 0;
+            child = insertSceneTask(menuMessage_yesNoTask, 2);
+            ((ChallengeTask *)child)->phase = 0;
             task->state = 0;
-            SCRIPT->pc += 2;
+            menuWork->messagePc += 2;
             continue;
         case MSG_OP_WAIT_YES_NO:
             if (task->state != 0) {
-                SCRIPT->pc++;
+                menuWork->messagePc++;
             }
             break;
         case MSG_OP_BRANCH_YES_NO:
             if (task->state == 1) {
-                SCRIPT->scriptID = SCRIPT->pc[1];
+                menuWork->messageScriptID = menuWork->messagePc[1];
                 reloadMenuScript();
             } else if (task->state == 2 || task->state == 3) {
-                SCRIPT->scriptID = SCRIPT->pc[2];
+                menuWork->messageScriptID = menuWork->messagePc[2];
                 reloadMenuScript();
             }
             break;
         case MSG_OP_BRANCH_2:
-            if (SCRIPT->choice == 0) {
-                SCRIPT->scriptID = SCRIPT->pc[1];
+            if (menuWork->choice == 0) {
+                menuWork->messageScriptID = menuWork->messagePc[1];
                 reloadMenuScript();
             } else {
-                SCRIPT->scriptID = SCRIPT->pc[2];
+                menuWork->messageScriptID = menuWork->messagePc[2];
                 reloadMenuScript();
             }
             break;
         case MSG_OP_BRANCH_3:
-            if (SCRIPT->choice == 0) {
-                SCRIPT->scriptID = SCRIPT->pc[1];
+            if (menuWork->choice == 0) {
+                menuWork->messageScriptID = menuWork->messagePc[1];
                 reloadMenuScript();
-            } else if (SCRIPT->choice == 1) {
-                SCRIPT->scriptID = SCRIPT->pc[2];
+            } else if (menuWork->choice == 1) {
+                menuWork->messageScriptID = menuWork->messagePc[2];
                 reloadMenuScript();
             } else {
-                SCRIPT->scriptID = SCRIPT->pc[3];
+                menuWork->messageScriptID = menuWork->messagePc[3];
                 reloadMenuScript();
             }
             break;
-        case MSG_OP_HIDE_ACCENT:
-            val = SCRIPT->pc[1];
-            child = insertSceneTask(fn_2_382A0, 2);
-            *(s8 *)&child->unk_28 = 0;
-            *(s16 *)((u8 *)child + 0x16) = val;
+        case MSG_OP_HIDE_BUBBLE:
+            val = menuWork->messagePc[1];
+            child = insertSceneTask(menuMessage_hideBubblesTask, 2);
+            ((ChallengeTask *)child)->phase = 0;
+            ((ChallengeTask *)child)->arg = val;
             task->state = 0;
-            activateScriptScene();
-            waitMenuScript(MSG_OP_WAIT_HIDE_ACCENT);
+            hideWindowTexts();
+            waitMenuScript(MSG_OP_WAIT_HIDE_BUBBLE);
             continue;
-        case MSG_OP_WAIT_HIDE_ACCENT:
+        case MSG_OP_WAIT_HIDE_BUBBLE:
             if (task->state == 1) {
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
-                SCRIPT->pc += 2;
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
+                menuWork->messagePc += 2;
             }
             break;
-        case MSG_OP_HIDE_ACCENTS:
-            child = insertSceneTask(fn_2_382A0, 2);
-            *(s8 *)&child->unk_28 = 0;
-            *(s16 *)((u8 *)child + 0x16) = 2;
+        case MSG_OP_HIDE_BUBBLES:
+            child = insertSceneTask(menuMessage_hideBubblesTask, 2);
+            ((ChallengeTask *)child)->phase = 0;
+            ((ChallengeTask *)child)->arg = 2;
             task->state = 0;
-            activateScriptScene();
-            waitMenuScript(MSG_OP_WAIT_HIDE_ACCENTS);
+            hideWindowTexts();
+            waitMenuScript(MSG_OP_WAIT_HIDE_BUBBLES);
             continue;
-        case MSG_OP_WAIT_HIDE_ACCENTS:
+        case MSG_OP_WAIT_HIDE_BUBBLES:
             if (task->state == 1) {
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
-                SCRIPT->pc++;
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
+                menuWork->messagePc++;
             }
             break;
         case MSG_OP_HIDE_PORTRAIT:
-            child = insertSceneTask(fn_2_381A8, 2);
-            *(s8 *)&child->unk_28 = 0;
-            *(s16 *)((u8 *)child + 0x16) = 0;
+            child = insertSceneTask(menuMessage_hidePortraitTask, 2);
+            ((ChallengeTask *)child)->phase = 0;
+            ((ChallengeTask *)child)->arg = 0;
             task->state = 0;
-            activateScriptScene();
+            hideWindowTexts();
             waitMenuScript(MSG_OP_WAIT_HIDE_PORTRAIT);
             continue;
         case MSG_OP_WAIT_HIDE_PORTRAIT:
             if (task->state == 1) {
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
-                SCRIPT->pc++;
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
+                menuWork->messagePc++;
             }
             break;
         case MSG_OP_SHOW_PORTRAIT:
-            SCRIPT->_1972AA = SCRIPT->pc[1];
-            child = insertSceneTask(fn_2_380B0, 2);
-            *(s8 *)&child->unk_28 = 0;
-            *(s16 *)((u8 *)child + 0x16) = 0;
+            menuWork->portrait = menuWork->messagePc[1];
+            child = insertSceneTask(menuMessage_showPortraitTask, 2);
+            ((ChallengeTask *)child)->phase = 0;
+            ((ChallengeTask *)child)->arg = 0;
             task->state = 0;
-            activateScriptScene();
+            hideWindowTexts();
             waitMenuScript(MSG_OP_WAIT_SHOW_PORTRAIT);
             continue;
         case MSG_OP_WAIT_SHOW_PORTRAIT:
             if (task->state == 1) {
-                SCRIPT->pc[0] = SCRIPT->savedOpcode;
-                SCRIPT->pc += 2;
+                menuWork->messagePc[0] = menuWork->messageSavedOpcode;
+                menuWork->messagePc += 2;
             }
             break;
         case MSG_OP_2E:
-            SCRIPT->_1976DE = 1;
-            SCRIPT->pc++;
+            menuWork->yesNoAnswer = 1;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_SET_CANCEL:
-            SCRIPT->canCancel = SCRIPT->pc[1];
-            if (SCRIPT->canCancel == 1) {
-                SCRIPT->cancelScriptID = SCRIPT->pc[2];
+            menuWork->messageCanCancel = menuWork->messagePc[1];
+            if (menuWork->messageCanCancel == 1) {
+                menuWork->cancelScriptID = menuWork->messagePc[2];
             }
-            SCRIPT->pc += 3;
+            menuWork->messagePc += 3;
             continue;
         case MSG_OP_SHOW_ARROW_0:
-            SCRIPT->_197298[0] = 1;
-            SCRIPT->pc++;
+            menuWork->nextPageArrowShown[0] = 1;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_HIDE_ARROW_0:
-            SCRIPT->_197298[0] = 0;
-            SCRIPT->pc++;
+            menuWork->nextPageArrowShown[0] = 0;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_SHOW_ARROW_1:
-            SCRIPT->_197298[1] = 1;
-            SCRIPT->pc++;
+            menuWork->nextPageArrowShown[1] = 1;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_SHOW_ARROW_1_2:
-            SCRIPT->_197298[1] = 1;
-            SCRIPT->pc++;
+            menuWork->nextPageArrowShown[1] = 1;
+            menuWork->messagePc++;
             continue;
         case MSG_OP_HIDE_ARROWS:
-            SCRIPT->_197298[0] = 0;
-            SCRIPT->_197298[1] = 0;
-            SCRIPT->pc++;
+            menuWork->nextPageArrowShown[0] = 0;
+            menuWork->nextPageArrowShown[1] = 0;
+            menuWork->messagePc++;
             continue;
         }
         return 0;
@@ -8009,57 +7936,60 @@ s16 menuMessage_step(void) {
 }
 
 // .text:0x0004EB64 size:0x38 mapped:0x8068DBF8
-BOOL fn_2_4EB64(void) {
-    return diskReadRelated(challengeMapTexturesFileDescriptorChallengeScript, 0x8) != 0;
+BOOL loadChallengeMapTextures(void) {
+    return loadUIContainer(&challengeMapTexturesFileDescriptorChallengeScript, 0x8) != 0;
 }
 
 // .text:0x0004EB2C size:0x38 mapped:0x8068DBC0
 BOOL loadMenuBars(void) {
-    return diskReadRelated(menuBarsFileDescriptor, 0x15) != 0;
+    return loadUIContainer(&menuBarsFileDescriptor, 0x15) != 0;
 }
 
 // .text:0x0004EAF4 size:0x38 mapped:0x8068DB88
 BOOL loadStadiumPreviews(void) {
-    return diskReadRelated(stadiumPreviewsFileDescriptor, 0xC) != 0;
+    return loadUIContainer(&stadiumPreviewsFileDescriptor, 0xC) != 0;
 }
 
 // .text:0x0004EABC size:0x38 mapped:0x8068DB50
 BOOL loadChallengeTextures(void) {
-    return diskReadRelated(ChallengeTexFiles, 0x17) != 0;
+    return loadUIContainer(ChallengeTexFiles, 0x17) != 0;
 }
 
 // .text:0x0004E9A8 size:0x114 mapped:0x8068DA3C
+// ChallengeTexFiles[1 + captain], the captain's artwork. The code reaches the table from menuActorScale, 0x3C4 bytes
+// before it in the same data section; using the table's own name gives other code.
+#define ARTWORK_FILE(captain) (scale + (0x3C4 + sizeof(MatchFileDescriptor) * (1 + (captain))))
 BOOL loadChallengeCaptainFiles(void) {
-    u8 *base = lbl_2_data_12EA8;
+    u8 *scale = menuActorScale;
 
-    switch (((ChallengeState *)challengeState)->captain) {
+    switch (challengeState->captain) {
         case CHALLENGE_CAPTAIN_MARIO:
-            if (diskReadRelated(base + 0x3D4, 0x18) == 0) {
+            if (loadUIContainer(ARTWORK_FILE(CHALLENGE_CAPTAIN_MARIO), 0x18) == 0) {
                 return FALSE;
             }
             break;
         case CHALLENGE_CAPTAIN_PEACH:
-            if (diskReadRelated(base + 0x3E4, 0x18) == 0) {
+            if (loadUIContainer(ARTWORK_FILE(CHALLENGE_CAPTAIN_PEACH), 0x18) == 0) {
                 return FALSE;
             }
             break;
         case CHALLENGE_CAPTAIN_WARIO:
-            if (diskReadRelated(base + 0x3F4, 0x18) == 0) {
+            if (loadUIContainer(ARTWORK_FILE(CHALLENGE_CAPTAIN_WARIO), 0x18) == 0) {
                 return FALSE;
             }
             break;
         case CHALLENGE_CAPTAIN_DK:
-            if (diskReadRelated(base + 0x404, 0x18) == 0) {
+            if (loadUIContainer(ARTWORK_FILE(CHALLENGE_CAPTAIN_DK), 0x18) == 0) {
                 return FALSE;
             }
             break;
         case CHALLENGE_CAPTAIN_YOSHI:
-            if (diskReadRelated(base + 0x414, 0x18) == 0) {
+            if (loadUIContainer(ARTWORK_FILE(CHALLENGE_CAPTAIN_YOSHI), 0x18) == 0) {
                 return FALSE;
             }
             break;
         case CHALLENGE_CAPTAIN_BOWSER:
-            if (diskReadRelated(base + 0x424, 0x18) == 0) {
+            if (loadUIContainer(ARTWORK_FILE(CHALLENGE_CAPTAIN_BOWSER), 0x18) == 0) {
                 return FALSE;
             }
             break;
@@ -8071,37 +8001,37 @@ BOOL loadChallengeCaptainFiles(void) {
 
 // .text:0x0004E970 size:0x38 mapped:0x8068DA04
 BOOL loadMenuFont(void) {
-    return diskReadRelated(menuFontFileDescriptor, 0x17) != 0;
+    return loadUIContainer(&menuFontFileDescriptor, 0x17) != 0;
 }
 
 // .text:0x0004E94C size:0x24 mapped:0x8068D9E0
-void fn_2_4E94C(void) {
-    fn_80035B50(0x8);
+void freeChallengeMapTextures(void) {
+    freeUIContainer(0x8);
 }
 
 // .text:0x0004E928 size:0x24 mapped:0x8068D9BC
-void fn_2_4E928(void) {
-    fn_80035B50(0x15);
+void freeMenuBars(void) {
+    freeUIContainer(0x15);
 }
 
 // .text:0x0004E904 size:0x24 mapped:0x8068D998
-void fn_2_4E904(void) {
-    fn_80035B50(0xC);
+void freeStadiumPreviews(void) {
+    freeUIContainer(0xC);
 }
 
 // .text:0x0004E8E0 size:0x24 mapped:0x8068D974
-void fn_2_4E8E0(void) {
-    fn_80035B50(0x17);
+void freeChallengeTextures(void) {
+    freeUIContainer(0x17);
 }
 
 // .text:0x0004E8BC size:0x24 mapped:0x8068D950
-void fn_2_4E8BC(void) {
-    fn_80035B50(0x18);
+void freeChallengeCaptainFiles(void) {
+    freeUIContainer(0x18);
 }
 
 // .text:0x0004E898 size:0x24 mapped:0x8068D92C
-void fn_2_4E898(void) {
-    fn_80035B50(0x17);
+void freeMenuFont(void) {
+    freeUIContainer(0x17);
 }
 
 // .text:0x0004E878 size:0x20 mapped:0x8068D90C
@@ -8116,65 +8046,65 @@ void removeSceneElements(void *node) {
 
 // .text:0x0004E824 size:0x34 mapped:0x8068D8B8
 void saveMenuHeapMarks(void) {
-    SCRIPT->memoryLow = memoryUsedOrStorage[1];
-    SCRIPT->memoryHigh = memoryUsedOrStorage[2];
+    menuWork->memoryLow = g_MemoryStack[1];
+    menuWork->memoryHigh = g_MemoryStack[2];
 }
 
 // .text:0x0004E7EC size:0x38 mapped:0x8068D880
 void restoreMenuHeapMarks(void) {
-    setMemoryStackRange(SCRIPT->memoryLow, SCRIPT->memoryHigh);
+    setMemoryStackRange(menuWork->memoryLow, menuWork->memoryHigh);
 }
 
 // .text:0x0004E7A4 size:0x48 mapped:0x8068D838
-void fn_2_4E7A4(void) {
-    fn_8003BF54(0, 0, 0, 1, 1, 4, 1, 3, 0);
+void startSaveOptionsCardTask(void) {
+    startMemoryCardTask(0, 0, 0, 1, 1, MCARD_OPERATION_SAVE_OPTIONS, 1, 3, MCARD_DIALOG_SAVE);
 }
 
 // .text:0x0004E1C0 size:0x5E4 mapped:0x8068D254
-void fn_2_4E1C0(void) {
-    if (((ChallengeState *)challengeState)->_44EF == 0) {
-        SCRIPT->_197843 = -1;
-        ((ChallengeState *)challengeState)->opponentCaptain =
-            challengeState[((ChallengeState *)challengeState)->_16C2 * 10 + 0x40F3];
-        ((ChallengeState *)challengeState)->opponentCaptainCharID =
-            challengeCaptainCharIDs[((ChallengeState *)challengeState)->opponentCaptain];
-        fn_2_4C3EC();
-        challengeState[0x444A] = 0;
+void challenge_prepareCaptainMatch(void) {
+    if (challengeState->finalBowserMatch == 0) {
+        menuWork->eventResult = CHALLENGE_RESULT_NONE;
+        challengeState->opponentCaptain =
+            challengeState->mapNodes[challengeState->currentNode].captain;
+        challengeState->opponentCaptainCharID =
+            challengeCaptainCharIDs[challengeState->opponentCaptain];
+        challenge_buildRecruitMask();
+        challengeState->itemEquipped = 0;
         backupScoutFlags();
         backupMissionRecords();
     } else {
-        SCRIPT->_197843 = -1;
-        ((ChallengeState *)challengeState)->opponentCaptain = CHALLENGE_CAPTAIN_MARIO;
-        ((ChallengeState *)challengeState)->opponentCaptainCharID = CHAR_ID_MARIO;
-        fn_2_4C3EC();
-        challengeState[0x444A] = 0;
+        menuWork->eventResult = CHALLENGE_RESULT_NONE;
+        challengeState->opponentCaptain = CHALLENGE_CAPTAIN_MARIO;
+        challengeState->opponentCaptainCharID = CHAR_ID_MARIO;
+        challenge_buildRecruitMask();
+        challengeState->itemEquipped = 0;
         backupScoutFlags();
         backupMissionRecords();
     }
 }
 
 // .text:0x0004DEE8 size:0x2D8 mapped:0x8068CF7C
-void fn_2_4DEE8(void) {
-    SCRIPT->_197843 = -1;
-    ((ChallengeState *)challengeState)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
-    ((ChallengeState *)challengeState)->opponentCaptainCharID = CHAR_ID_BOWSERJR;
-    challengeState[0x444A] = 0;
+void challenge_prepareBowserJrMatch(void) {
+    menuWork->eventResult = CHALLENGE_RESULT_NONE;
+    challengeState->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
+    challengeState->opponentCaptainCharID = CHAR_ID_BOWSERJR;
+    challengeState->itemEquipped = 0;
     backupScoutFlags();
     backupMissionRecords();
 }
 
 // .text:0x0004DC24 size:0x2C4 mapped:0x8068CCB8
 void fn_2_4DC24(void) {
-    SCRIPT->_197843 = -1;
-    ((ChallengeState *)challengeState)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
+    menuWork->eventResult = CHALLENGE_RESULT_NONE;
+    challengeState->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
     backupScoutFlags();
     backupMissionRecords();
 }
 
 // .text:0x0004D960 size:0x2C4 mapped:0x8068C9F4
 void fn_2_4D960(void) {
-    SCRIPT->_197843 = -1;
-    ((ChallengeState *)challengeState)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
+    menuWork->eventResult = CHALLENGE_RESULT_NONE;
+    challengeState->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
     backupScoutFlags();
     backupMissionRecords();
 }

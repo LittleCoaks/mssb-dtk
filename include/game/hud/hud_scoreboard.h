@@ -22,13 +22,13 @@ extern u8 pauseOptionExitFrames[][7];
 
 void ballLandingMarker_update(void);
 void ballLandingMarker_init(void);
-void fn_3_91AC8(void);
-void fn_3_91B50(void);
-void animateScreenRelated(void);
-void fn_3_91C70(void);
+void replayPendingHud_update(void);
+void replayPendingHud_init(void);
+void replayHud_update(void);
+void replayHud_init(void);
 void upcomingBattersHud_update(void);
 void upcomingBattersHud_init(void);
-void fn_3_91E4C(void);
+void scoreboardHud_update(void);
 void manageScoreboardGraphic(void);
 struct HudDigitScene;
 void scoreTicker_update(struct HudDigitScene* scene);
@@ -38,8 +38,8 @@ struct HudScene;
 void updateRBIScoreDigits(struct HudScene* scene);
 void graphics_ShowScoreUpdateOnRBI_ongoing(void);
 void graphics_ShowScoreUpdateOnRBI_initial(void);
-void fn_3_9413C(void);
-void relatedToAnimatingEndOfGame(void);
+void endOfGameHud_update(void);
+void endOfGameHud_init(void);
 void teamLogosHud_update(void);
 void teamLogosHud_init(void);
 void championshipHud_update(void);
@@ -64,6 +64,6 @@ void drawDiamondMiniMap_ongoing(void);
 void drawDiamondMiniMap_init(void);
 void toyfield_hud_turns_diamondMap(void);
 void inGameEventBanner_update(void);
-void handleInGameEventsAndSoundEffects(void);
+void inGameEventBanner_init(void);
 
 #endif // !__GAME_HUD_HUD_SCOREBOARD_H_

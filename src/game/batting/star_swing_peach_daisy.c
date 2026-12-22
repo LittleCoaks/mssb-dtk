@@ -83,7 +83,7 @@ void peachDaisyStarPitch_stepPhysics(VecXYZ* pos, VecXYZ* vel, VecXYZ* accel, BO
         f32 amount = LinearInterpolateToNewRange((f32)g_Pitcher.calced_curve, 1.0f, 100.0f, pc[1], pc[2]);
         u16 held;
         amount = 0.00005f * amount;
-        held = g_Controls[g_GameLogic.teams[g_GameLogic.teamFielding]].buttonInput;
+        held = g_Controls[g_GameLogic.teamPort[g_GameLogic.teamFielding]].buttonInput;
 
         if (held & INPUT_BUTTON_LEFT) {
             steer = -1.0f;
@@ -115,7 +115,7 @@ void peachDaisyStarEffect_setup(BOOL isDaisy) {
     int stage; // 0 star pitch, 1 star swing, 2 star swing once the live-ball scene has started
     int i;
 
-    if (g_GameLogic.bOD_framesInLiveBallScene >= 0) {
+    if (g_GameLogic.framesInLiveBallScene >= 0) {
         stage = 2;
     } else {
         stage = g_Ball.framesSinceHit > 0;
@@ -132,7 +132,7 @@ void peachDaisyStarEffect_setup(BOOL isDaisy) {
 
             memcpy(&vA, &g_Pitcher.ballCurrentPosition, sizeof(VecXYZ));
             memcpy(&vB, &g_Pitcher.ballVelocity, sizeof(VecXYZ));
-            memcpy(&accel, &g_Pitcher.pitchCurveVeloV1, sizeof(VecXYZ));
+            memcpy(&accel, &g_Pitcher.pitchCurveAccelX, sizeof(VecXYZ));
 
             starPitchTargets[isDaisy].frameCount = 0;
             while (vA.z > endZ) {
@@ -160,7 +160,7 @@ void peachDaisyStarEffect_setup(BOOL isDaisy) {
     case 2:
         if (isDaisy) {
             daisySwingEffect.texture = g_SceneEffects.texture;
-            memcpy(&vA, &g_Ball.AtBat_Contact_BallPos, sizeof(VecXYZ));
+            memcpy(&vA, &g_Ball.ballPosition, sizeof(VecXYZ));
 
             i = 0;
             while (g_Ball.physicsSubstruct.futureCoordsAndDist[i + 1].pos.y >=
@@ -197,7 +197,7 @@ void peachDaisyStarEffect_setup(BOOL isDaisy) {
             lo += range * (f32)rand() / RAND_EBISAWA_MAX;
             starSwingTargets[isDaisy].frameCount = (int)(lo * (f32)(g_Ball.hangtimeOfHit - i) + (f32)i);
 
-            memcpy(&vA, &g_Ball.AtBat_Contact_BallPos, sizeof(VecXYZ));
+            memcpy(&vA, &g_Ball.ballPosition, sizeof(VecXYZ));
             memcpy(&vB, &g_Ball.physicsSubstruct.futureCoordsAndDist[starSwingTargets[isDaisy].frameCount].pos,
                    sizeof(VecXYZ));
 
@@ -216,7 +216,7 @@ void peachDaisyStarPitch_updateEffectTarget(BOOL isDaisy) {
 
     memcpy(&pos, &g_Pitcher.ballCurrentPosition, sizeof(VecXYZ));
     memcpy(&vel, &g_Pitcher.ballVelocity, sizeof(VecXYZ));
-    memcpy(&accel, &g_Pitcher.pitchCurveVeloV1, sizeof(VecXYZ));
+    memcpy(&accel, &g_Pitcher.pitchCurveAccelX, sizeof(VecXYZ));
 
     while (pos.z > endZ) {
         peachDaisyStarPitch_stepPhysics(&pos, &vel, &accel, TRUE);

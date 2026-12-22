@@ -4,7 +4,7 @@ Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in
 the unit's checkpoint, not here.
 
-## fn_2_16A98 (2026-12-13): no improvement
+## captainSelectLoad_playModelAnim (2026-12-13): no improvement
 baseline: 98.63% [REORDER/OPCODE]
   [sweep af01b15c] decl: swap declarations `CapSlot *obj;` / `ActorObjectEntry *e;` -> 98.63% (same)
   [sweep deb70d04] decl: swap declarations `ActorObjectEntry *e;` / `f32 speed = 0.0f;` -> 98.63% (same)
@@ -29,7 +29,7 @@ baseline: 98.63% [REORDER/OPCODE]
   [sweep 76c8424c] invert: L15: invert if (obj->_26C == 0) / else -> 98.58% (worse)
   [sweep a9da002b] invert: L49: invert if (loop != 0) / else -> 98.58% (worse)
 
-## fn_2_16A98 (2026-12-19): no improvement
+## captainSelectLoad_playModelAnim (2026-12-19): no improvement
 baseline: 98.63% [REORDER/OPCODE]
   [sweep 04981ce5] perm: order e,obj,animIdx,seq,boneKind,speed -> 98.42% (worse)
   [sweep 78e5cb2e] perm: order animIdx,seq,e,obj,speed,boneKind -> 98.01% (worse)

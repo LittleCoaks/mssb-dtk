@@ -8,7 +8,7 @@ void manageEventStates(void);
 void setHudRecordSlotState(DrawingSceneStruct* node, int slot, int handle, int state);
 void unregisterMatchHudObjects(void);
 void animateMatchScene(void);
-void initAnimStruct(void);
+void initMatchHud(void);
 void pauseControlsMenu_update(void);
 void pauseMenu_ControlsMenu(void);
 void pausePageIndicator_update(void);

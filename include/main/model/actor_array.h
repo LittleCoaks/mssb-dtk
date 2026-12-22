@@ -5,7 +5,7 @@
 
 #define ACTOR_BUFFER_SIZE 0x86A0
 
-extern u8* lbl_8017EBB0[20];
+extern u8* actorBuffers[20];
 extern u32 actorSize;
 
 void initActorArray(int count);

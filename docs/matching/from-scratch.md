@@ -23,7 +23,7 @@ An equal-size neighbour that matches instruction for instruction can be pasted i
 seen: game/game/stadium/sta_c2, menus/menus/main_menu/main_menu, menus/menus/character_select/character_select, game/game/batting/batter_ai and 4 more
 
 ### Header prototype disagrees with the real function → audit every caller, then fix the header
-Check every caller before changing a header. `fn_800B21A8` is void in two .c files and `(int mode)` in the header. Changing `(void)` to `(MenuScene* scene)` moved a draft from 79.93 to 93.50. Local prototypes worked when the header could not compile, such as a stdarg.h redeclaration or stale include/Unknown prototypes. In pitcher, local externs conflicted with the corrected header, so the header was fixed instead. When one function is declared with different parameters in several headers, the definition uses `void*` parameters.
+Check every caller before changing a header. `setSpriteZPreset` is void in two .c files and `(int mode)` in the header. Changing `(void)` to `(MenuScene* scene)` moved a draft from 79.93 to 93.50. Local prototypes worked when the header could not compile, such as a stdarg.h redeclaration or stale include/Unknown prototypes. In pitcher, local externs conflicted with the corrected header, so the header was fixed instead. When one function is declared with different parameters in several headers, the definition uses `void*` parameters.
 seen: debug/debug/stadium_viewer/stadium_viewer, main/main/model/actor_util, main/main/graphics/sprt, game/game/pitching/pitcher and 2 more
 
 ### Partial body scores low → decode the asm block by block and draft every branch first
@@ -39,7 +39,7 @@ Same byte size does not mean same body. Fifteen 436-byte functions were identica
 seen: menus/menus/challenge/challenge_board, game/game/stadium/sta_c5, game/game/fielding/fielder, general
 
 ### Caller stuck low because a callee is still a stub → write callees first, leaves before callers
-MWCC inlines an empty stub and removes the `bl`, so the caller shows a bare `blr` against a full frame. `fn_2_CCBC` stayed at 11% until its two callees had bodies. A `return 0;` stub folds the caller's test and frame away, which capped `autoMovement19_foulBall` at 59.17%. Check this with a `dont_inline` bracket around the stub: that check read 23.25% with the stub inlined and 100% with the call kept, so the caller source was right.
+MWCC inlines an empty stub and removes the `bl`, so the caller shows a bare `blr` against a full frame. `css_initScreen` stayed at 11% until its two callees had bodies. A `return 0;` stub folds the caller's test and frame away, which capped `autoMovement19_standStillOnFoul` at 59.17%. Check this with a `dont_inline` bracket around the stub: that check read 23.25% with the stub inlined and 100% with the call kept, so the caller source was right.
 seen: game/game/fielding/fielder, menus/menus/character_select/character_select, game/game/baserunning/runner
 
 ### Ghidra names and types do not fit → check .ghidra_cache and the real headers, then re-map
@@ -51,7 +51,7 @@ A one-argument cast call to a four-argument callee left r4 to r6 holding stale c
 seen: main/Musyx/hw_aramdma, main/main/model/model
 
 ### Many callers blocked by one hub → rank hubs by unblock yield, not caller count
-Once a callee is too large to inline, its callers' code depends on its call site, so a hub can stay far below 100% and still unblock its callers. Yield is the number of blocked functions whose only stub blocker is that hub. Hubs with 11 callers and yield 0 gained nothing. `autoMovementDetermineWhatToDo`, with 5 callers and yield 5, went from 7.69% to 100% together with two callers once its 484-byte leaf had a body.
+Once a callee is too large to inline, its callers' code depends on its call site, so a hub can stay far below 100% and still unblock its callers. Yield is the number of blocked functions whose only stub blocker is that hub. Hubs with 11 callers and yield 0 gained nothing. `assignFielderToPresetLocation`, with 5 callers and yield 5, went from 7.69% to 100% together with two callers once its 484-byte leaf had a body.
 seen: game/game/fielding/fielder
 
 ### Scripted replace hits a second copy → make each edit single-site and anchored

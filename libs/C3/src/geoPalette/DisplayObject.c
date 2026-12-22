@@ -708,8 +708,8 @@ void Custom_SetState(struct DODisplayObj* dispObj, DisplayStateList* state, MtxP
         map++;
     }
 
-    if (dispObj->shaderData != NULL && returnDrawShadows() && (state->pad16 & ShouldDrawShadows()->_4C)) {
-        PSMTXConcat(returnMtxPtr(returnDrawShadows() - 1), dispObj->worldMatrix, shadowMtx);
+    if (dispObj->shaderData != NULL && isShadowMapEnabled() && (state->pad16 & getShadowState()->drawFlags)) {
+        PSMTXConcat(getShadowTexMtx(isShadowMapEnabled() - 1), dispObj->worldMatrix, shadowMtx);
         if (lbl_803CC20C != NULL) {
             lbl_803CC20C(shadowMtx, &stage, &coord, &map, &numStages, &numTexGens);
         } else {
@@ -719,7 +719,7 @@ void Custom_SetState(struct DODisplayObj* dispObj, DisplayStateList* state, MtxP
             GXSetTevAlphaIn(stage, GX_CA_APREV, GX_CA_APREV, GX_CA_ZERO, GX_CA_ZERO);
             GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTexCoordGen2(coord, GX_TG_MTX3X4, GX_TG_POS, GX_TEXMTX0 + numStages * 3, GX_FALSE, GX_PTIDENTITY);
-            loadTlutRelated();
+            loadShadowTlut();
             GXLoadTexObj(dispObj->shaderData, map);
             GXLoadTexMtxImm(shadowMtx, GX_TEXMTX0 + numStages * 3, GX_MTX3x4);
             numTexGens++;

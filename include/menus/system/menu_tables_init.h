@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void fn_2_1A4C8(void);
+void menuWork_reset(void);
 
 #endif // !__MENUS_SYSTEM_MENU_TABLES_INIT_H_

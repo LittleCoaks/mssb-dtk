@@ -2,4 +2,4 @@
 Status: complete
 
 ## Open questions
-- `lbl_2_bss_1A8248[0x44F2]` is a mode byte compared against 1, 2, 3 in `fn_2_9257C`; enum-shaped, no enum or struct field found for it.
+- `lbl_2_bss_1A8248[0x44F2]` is a mode byte compared against 1, 2, 3 in `mapObjects_updateTask`; enum-shaped, no enum or struct field found for it.

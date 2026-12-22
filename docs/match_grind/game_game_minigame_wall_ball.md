@@ -6,4 +6,4 @@ Status: complete
 - The wall state byte at +0x28 takes values 0 through 4. States 1 and 2 both lead to 3 (standing). A hit changes 3 to 4 (broken). These states lack an enum.
 - The sound IDs in `callSfx(0x2E1)` and `callSfx(0x2F4)` lack names.
 - The special wall positions at 0x1A7C and 0x1A7D behave as an array. The shared header still exposes two scalars. Check the other consumers before adding an array view.
-- The seven walls use a stride of 0x2C. The shared `MaybeWallBallStruct` spans 0x44 bytes. This file uses `coinRelated[0]` at +0x2A and has no observed access to +0x2B.
+- The seven walls use a stride of 0x2C. They are `WallBallWall` in `UnknownHomes_Game.h`; nothing reads +0x2B.

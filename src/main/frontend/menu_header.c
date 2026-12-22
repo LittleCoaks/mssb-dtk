@@ -4,63 +4,63 @@
 #include "main/ui/File_0x800363d8.h"
 #include "main/text/text.h"
 #include "main/frontend/menu_header.h"
+#include "main/frontend/menu_numbers.h"
 
-// 0x800531D0-0x800542C4: fn_800531D0, fn_80053810 and initMenuHeaderScene, with the
+// 0x800531D0-0x800542C4: menuHeader_updateTicker, menuHeader_update and initMenuHeaderScene, with the
 // .data table that only initMenuHeaderScene reads (docs/splits.md, round 4).
 // initMenuHeaderScene builds the menu header scene (title banner, screen icon and a
-// ticker of up to ten text strings); fn_80053810 is its per-frame task and
-// fn_800531D0 steps the ticker.
+// ticker of up to ten text strings); menuHeader_update is its per-frame task and
+// menuHeader_updateTicker steps the ticker.
 
 #define TICKER_SLOT_FREE 0xFF
 
-// Record handles in lbl_800FEB30.
+// Record handles in menuHeaderUIRecords.
 #define REC_TICKER_FRAME 9   // the ticker window, hidden when the screen has no strings
 #define REC_TICKER_SCROLL 10 // 10 + i scrolls ticker string i
 #define REC_TICKER_OPEN 21   // the ticker's open animation; parent of string 0's text
 #define REC_TICKER_TEXT 22   // 22 + i is the text record of ticker string i
-// Record 5 (layout element 0xF0) is the title: a texture, which load_Icon takes from
+// Record 5 (layout element 0xF0) is the title: a texture, which overrideUIPartTexture takes from
 // frame titleFrame of element 0xEF. The ticker strings are the only font text here.
 
-extern MenuNumber menuNumber;
 
 #define REC(node, h) ((UIRecord *)graphicsRelatedArray[((MenuScene *)(node))->firstHandle + (h)].object)
 #define REC_AT(node, base, i) ((UIRecord *)graphicsRelatedArray[((MenuScene *)(node))->firstHandle + (base) + (i)].object)
 
-UIRecordDescriptor lbl_800FEB30[34] = {
-    { 0, 0xEC, { 0 }, 0xFFFFFFFF, 1, 4, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 0xB8, { 0 }, 0xFFFFFFFF, 1, 4, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 0xB8, { 0 }, 0xFFFFFFFF, 1, 4, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 0xE8, { 0 }, 0xFFFFFFFF, 0, 4, 0, 1, { 0 }, 1, 0 },
-    { 0, 0xED, { 0 }, 0xFFFFFFFF, 0, 4, 0, 1, { 0 }, 1, 1 },
-    { 0, 0xF0, { 0 }, 0xFFFFFFFF, 0, 4, 0, 1, { 0 }, 1, 2 },
-    { 0, 0xEE, { 0 }, 0xFFFFFFFF, 0, 4, 0, 1, { 0 }, 1, 3 },
-    { 0, 0xB7, { 0 }, 0xFFFFFFFF, 0, 4, 1, 1, { 0 }, 1, 0 },
-    { 0, 0xB7, { 0 }, 0xFFFFFFFF, 0, 4, 2, 1, { 0 }, 1, 0 },
-    { 0, 0xEA, { 0 }, 0xFFFFFFFF, 1, 4, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 0xE5, { 0 }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 0xE5, { 0 }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 0xE5, { 0 }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 0xE5, { 0 }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 0xE5, { 0 }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 0xE5, { 0 }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 0xE5, { 0 }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 0xE5, { 0 }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 0xE5, { 0 }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 0xE5, { 0 }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 0xE5, { 0 }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 0xE6, { 0 }, 0xFFFFFFFF, 0, 3, 10, 1, { 0 }, 1, 0 },
-    { 1, 0xE4, { 0 }, 0xFFFFFFFF, 0, 3, 21, 1, { 0 }, 1, 0 },
-    { 1, 0xE4, { 0 }, 0xFFFFFFFF, 0, 3, 11, 1, { 0 }, 1, 0 },
-    { 1, 0xE4, { 0 }, 0xFFFFFFFF, 0, 3, 12, 1, { 0 }, 1, 0 },
-    { 1, 0xE4, { 0 }, 0xFFFFFFFF, 0, 3, 13, 1, { 0 }, 1, 0 },
-    { 1, 0xE4, { 0 }, 0xFFFFFFFF, 0, 3, 14, 1, { 0 }, 1, 0 },
-    { 1, 0xE4, { 0 }, 0xFFFFFFFF, 0, 3, 15, 1, { 0 }, 1, 0 },
-    { 1, 0xE4, { 0 }, 0xFFFFFFFF, 0, 3, 16, 1, { 0 }, 1, 0 },
-    { 1, 0xE4, { 0 }, 0xFFFFFFFF, 0, 3, 17, 1, { 0 }, 1, 0 },
-    { 1, 0xE4, { 0 }, 0xFFFFFFFF, 0, 3, 18, 1, { 0 }, 1, 0 },
-    { 1, 0xE4, { 0 }, 0xFFFFFFFF, 0, 3, 19, 1, { 0 }, 1, 0 },
-    { 1, 0xE4, { 0 }, 0xFFFFFFFF, 0, 3, 20, 1, { 0 }, 1, 0 },
-    { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
+UIRecordDescriptor menuHeaderUIRecords[34] = {
+    { 0, 0xEC, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 4, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, 0xB8, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 4, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, 0xB8, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 4, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, 0xE8, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 4, 0, 1, 0.0f, 0, 1, 0 },
+    { 0, 0xED, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 4, 0, 1, 0.0f, 0, 1, 1 },
+    { 0, 0xF0, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 4, 0, 1, 0.0f, 0, 1, 2 },
+    { 0, 0xEE, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 4, 0, 1, 0.0f, 0, 1, 3 },
+    { 0, 0xB7, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 4, 1, 1, 0.0f, 0, 1, 0 },
+    { 0, 0xB7, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 4, 2, 1, 0.0f, 0, 1, 0 },
+    { 0, 0xEA, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 4, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, 0xE5, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, 0xE5, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, 0xE5, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, 0xE5, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, 0xE5, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, 0xE5, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, 0xE5, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, 0xE5, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, 0xE5, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, 0xE5, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, 0xE5, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, 0xE6, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 10, 1, 0.0f, 0, 1, 0 },
+    { 1, 0xE4, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 21, 1, 0.0f, 0, 1, 0 },
+    { 1, 0xE4, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 11, 1, 0.0f, 0, 1, 0 },
+    { 1, 0xE4, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 12, 1, 0.0f, 0, 1, 0 },
+    { 1, 0xE4, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 13, 1, 0.0f, 0, 1, 0 },
+    { 1, 0xE4, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 14, 1, 0.0f, 0, 1, 0 },
+    { 1, 0xE4, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 15, 1, 0.0f, 0, 1, 0 },
+    { 1, 0xE4, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 16, 1, 0.0f, 0, 1, 0 },
+    { 1, 0xE4, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 17, 1, 0.0f, 0, 1, 0 },
+    { 1, 0xE4, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 18, 1, 0.0f, 0, 1, 0 },
+    { 1, 0xE4, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 19, 1, 0.0f, 0, 1, 0 },
+    { 1, 0xE4, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 3, 20, 1, 0.0f, 0, 1, 0 },
+    { UI_DESC_END },
 };
 
 MenuScreenInfo menuHeaderScreens[] = {
@@ -159,7 +159,7 @@ MenuScreenInfo menuHeaderScreens[] = {
     { 6, 21, 6, 6, 2, NO_TICKER, 65535, 0 },
 };
 
-void fn_800531D0(DrawingSceneStruct *node) {
+void menuHeader_updateTicker(DrawingSceneStruct *node) {
     s32 i;
     s32 width;
 
@@ -252,7 +252,7 @@ static inline BOOL flagSet(u8 flag) {
     return flag != 0 ? TRUE : FALSE;
 }
 
-void fn_80053810(void) {
+void menuHeader_update(void) {
     DrawingSceneStruct *node = currentDrawingItem;
     s32 i;
     s32 done;
@@ -288,7 +288,7 @@ void fn_80053810(void) {
             }
             if (menuNumber.prevScreen != menuNumber.screen || menuNumber.prevUnk3 != menuNumber.unk3) {
                 REC(node, 6)->frame = (menuNumber.unk3 + menuHeaderScreens[menuNumber.screen].category) << 16;
-                load_Icon(node, 5, 1, 0xEF, menuHeaderScreens[menuNumber.screen].titleFrame);
+                overrideUIPartTexture(node, 5, 1, 0xEF, menuHeaderScreens[menuNumber.screen].titleFrame);
                 REC(node, 5)->frame = menuHeaderScreens[menuNumber.screen].unk6 << 16;
                 REC(node, 6)->frame = menuHeaderScreens[menuNumber.screen].unk4 << 16;
                 REC(node, 1)->frame = 0;
@@ -332,7 +332,7 @@ void fn_80053810(void) {
                 menuNumber.tickerState = 0;
                 menuNumber.tickerOpening = 0;
             }
-            fn_800531D0(node);
+            menuHeader_updateTicker(node);
             break;
         case 1:
             if (menuNumber.unk7 == 0) {
@@ -378,7 +378,7 @@ void fn_80053810(void) {
     for (i = 0; i < TICKER_MAX; i++) {
         text_freeBlock(menuNumber.textBlocks[i]);
     }
-    fn_8000F8F4(node);
+    detachSceneText(node);
     removeGraphicsElementFromScene(node);
     removeCurrentDrawingItem();
 }
@@ -400,10 +400,10 @@ void initMenuHeaderScene(void) {
     menuNumber.closeRequest = 0;
     menuNumber.unk4 = 0;
     clearTextBlocks();
-    addGraphicsElementToScene(node, lbl_800FEB30);
+    addGraphicsElementToScene(node, menuHeaderUIRecords);
     REC(node, 6)->frame = (menuNumber.unk3 + menuHeaderScreens[menuNumber.screen].category) << 16;
     REC(node, 5)->frame = menuHeaderScreens[menuNumber.screen].unk6 << 16;
-    load_Icon(node, 5, 1, 0xEF, menuHeaderScreens[menuNumber.screen].titleFrame);
+    overrideUIPartTexture(node, 5, 1, 0xEF, menuHeaderScreens[menuNumber.screen].titleFrame);
     REC(node, 4)->frame = menuHeaderScreens[menuNumber.screen].unk4 << 16;
     REC(node, 3)->frame = menuHeaderScreens[menuNumber.screen].unk6 << 16;
     menuNumber.unk27 = 1;
@@ -422,5 +422,5 @@ void initMenuHeaderScene(void) {
         REC(node, REC_TICKER_FRAME)->flags &= ~UI_FLAG_VISIBLE;
     }
     menuNumber.removeNow = 0;
-    currentDrawingItem->func = fn_80053810;
+    currentDrawingItem->func = menuHeader_update;
 }

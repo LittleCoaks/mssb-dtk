@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-int calledWhenStartingMatch(void);
+int pickLoadingTip(void);
 
 #endif // !__UI_MATCH_TRANSITION_H_

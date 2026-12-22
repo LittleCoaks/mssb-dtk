@@ -113,7 +113,7 @@ typedef struct _InMemRunnerType {
     /*0x0A4*/ f32 percentRanPerFrame; // groundVelocity[0] / calculatedLengthOfCurrentBaseline
     /*0x0A8*/ f32 velocityPercent_stamAdj;
     /*0x0AC*/ f32 accelerationPercent_stamAdj;
-    /*0x0B0*/ f32 roundingStrengthPercent;                    // unsure
+    /*0x0B0*/ f32 roundingStrengthPercent; // 0 to 1
     /*0x0B4*/ f32 overrunStepPerFrame;   // per-frame step scale for both overrun stages
     /*0x0B8*/ f32 overrun1BPathProgress; // spline parameter along overrun1BPathPoints, 0 to ~1
     /*0x0BC*/ f32 leadoffDistancePercent;
@@ -170,7 +170,7 @@ typedef struct _InMemRunnerType {
     /*0x127*/ u8 baseRunningTowards;
     /*0x128*/ E(u8, TAG_UP_TYPE) tagUpStatus;
     /*0x129*/ u8 batterStayInBattersBoxReason;
-    /*0x12A*/ u8 unused_AIRelated;
+    /*0x12A*/ u8 unused_batterRunnerInd;
     /*0x12B*/ u8 unused_AIBaseHoldFlag; // written by runnerAI_updateUnusedBaseHoldFlag, never read
     /*0x12C*/ E(u8, OUT_TYPE) outType;
     /*0x12D*/ u8 forcedToAdvanceInd; // maybe
@@ -204,7 +204,7 @@ typedef struct _InMemRunnerType {
     /*0x149*/ u8 mashPressedThisFrame; // new A/B/X/Y press this frame; cleared every frame
     /*0x14A*/ u8 mashHoldFramesLeft;   // counts down from mashHoldFrames after a press
     /*0x14B*/ u8 mashHoldFrames;       // runnerTimingConsts.mashHoldFrames (6)
-    /*0x14C*/ u8 someCollisionCheck;             // maybe
+    /*0x14C*/ u8 runnerTerrainUnderfoot;             // maybe
     /*0x14D*/ E(u8, STEAL_FORCED_BASE) steal_forcedBaseToGoToOnWalk;
     /*0x14E*/ E(u8, STEALING_STATUS) stealingStatus;
     /*0x14F*/ u8 framesSinceStealInput;
@@ -225,7 +225,7 @@ typedef struct {
     /*0x10*/ u8 nOffensivePlayersOnField;
     /*0x11*/ u8 _11;
     /*0x12*/ u8 nOffensivePlayersAtStartOfPlay;
-    /*0x13*/ u8 _13;
+    /*0x13*/ u8 predictedHomeRunInd;
     /*0x14*/ u8 liveBallInputDelayFrames; // runner input is ignored for this many live-ball frames: 20, or 10 for high outfield flies
     /*0x15*/ u8 runnersInScoringPosition;
     artificial_padding(0x15, 0x1F, u8);

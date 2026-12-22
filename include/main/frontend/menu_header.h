@@ -108,5 +108,6 @@ typedef struct MenuScreenInfo {
     /* 0xC */ u16 endString;   // one past the last ticker string
     /* 0xE */ u16 unkE;        // nonzero: the ticker box plays its open animation
 } MenuScreenInfo; // size 0x10
+void initMenuHeaderScene(void);
 
 #endif // !__FRONTEND_MENU_HEADER_H_

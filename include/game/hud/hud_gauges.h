@@ -6,16 +6,16 @@
 
 void chargeGaugeHud_update(void);
 void chargeGaugeHud_init(void);
-void wallBallAnimationRelated(void);
-void minigameGaugeHud_init(void);
+void pitchChargeGaugeHud_update(void);
+void pitchChargeGaugeHud_init(void);
 void onBaseChemLinkHud_update(void);
 void draw_OnBaseChemLinks(void);
-void draw_ongoingStarGuageHud(void);
-void draw_initStarGuageHud(void);
+void draw_ongoingStarGaugeHud(void);
+void draw_initStarGaugeHud(void);
 void scoreInningHud_setScoreDigits(DrawingSceneStruct* node);
 void scoreInningHud_update(void);
 void draw_ScoreInningHud(void);
-void maybe_updateBallStrikeOutUI(DrawingSceneStruct* node);
+void updateBallStrikeOutHud(DrawingSceneStruct* node);
 void update_BallStrikeOutHud(void);
 void init_BallStrikeOutHud(void);
 void matchHudDrawingControl(void);

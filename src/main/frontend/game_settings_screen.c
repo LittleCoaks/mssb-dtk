@@ -3,12 +3,11 @@
 #include "main/system/scene_task_list.h"
 #include "menus/system/yd_step.h"
 
-extern menuControlStruct* menuControlVariables;
 
 void gameSettingsScreen(void) {
     switch (menuControlVariables->currentState) {
     case 0:
-        insertSceneTask(gameSettingsRelated, 0x2000);
+        insertSceneTask(updateGameSettingsScreen, 0x2000);
         gameSettings.unk2C = 0;
         menuControlVariables->currentState++;
         break;

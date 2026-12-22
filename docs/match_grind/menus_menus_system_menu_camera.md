@@ -2,4 +2,4 @@
 Status: complete
 
 ## Open questions
-- The camera object at lbl_2_bss_1A81D4 and the 0x76xx CAM_F offsets still need typed fields.
+- The camera object at menuCamera and the 0x76xx CAM_F offsets still need typed fields.
