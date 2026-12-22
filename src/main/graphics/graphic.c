@@ -15,11 +15,17 @@ static u8 drawThreadStack[DRAW_THREAD_STACK_SIZE];
 GraphicState g_Graphic;
 GXColor copyClearColor = { 0x00, 0x00, 0x00, 0xFF };
 
+#if VERSION >= VERSION_EU
+#define DISP_COPY_Y_SCALE(mode) GXGetYScaleFactor((mode)->efbHeight, (mode)->xfbHeight)
+#else
+#define DISP_COPY_Y_SCALE(mode) ((f32)(mode)->xfbHeight / (f32)(mode)->efbHeight)
+#endif
+
 static void configureDisplayCopy(void) {
     GXSetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
     GXSetDispCopySrc(0, 0, g_Graphic.renderMode->fbWidth, g_Graphic.renderMode->efbHeight);
     GXSetDispCopyDst(g_Graphic.renderMode->fbWidth, g_Graphic.renderMode->xfbHeight);
-    GXSetDispCopyYScale((f32)g_Graphic.renderMode->xfbHeight / (f32)g_Graphic.renderMode->efbHeight);
+    GXSetDispCopyYScale(DISP_COPY_Y_SCALE(g_Graphic.renderMode));
     GXSetScissor(0, 0, g_Graphic.renderMode->fbWidth, g_Graphic.renderMode->efbHeight);
     GXSetCopyFilter(g_Graphic.renderMode->aa, g_Graphic.renderMode->sample_pattern, GX_TRUE, g_Graphic.renderMode->vfilter);
 }
@@ -93,7 +99,7 @@ void waitRetraceAndCopyDisp(void) {
 }
 
 void setNtsc480iMode(void) {
-    GXAdjustForOverscan(&GXNtsc480Int, &g_Graphic.renderModeOverscan, 0, 16);
+    GXAdjustForOverscan(&EU_VALUE(GXEurgb60Hz480IntDf, GXNtsc480Int), &g_Graphic.renderModeOverscan, 0, 16);
     g_Graphic.renderMode = &g_Graphic.renderModeOverscan;
     VIConfigure(&g_Graphic.renderModeOverscan);
     VIFlush();
@@ -114,6 +120,31 @@ void applyRenderMode(s32 overscan) {
     configureDisplayCopy();
 }
 
+// The render mode for the console's video format.
+static inline void setDefaultRenderMode(s32 overscan) {
+    switch (VIGetTvFormat()) {
+    case VI_NTSC:
+        g_Graphic.renderMode = &GXNtsc480IntDf;
+        break;
+    case VI_PAL:
+        g_Graphic.renderMode = &GXPal528IntDf;
+        break;
+    case VI_MPAL:
+        g_Graphic.renderMode = &GXMpal480IntDf;
+        break;
+#if VERSION >= VERSION_EU
+    case VI_EURGB60:
+        setNtsc480iMode();
+        return;
+#endif
+    default:
+        OSPanic("graphic.c", EU_VALUE(103, 96), "sNp_InitRenderMode: invalid TV format\n");
+        break;
+    }
+    GXAdjustForOverscan(g_Graphic.renderMode, &g_Graphic.renderModeOverscan, 0, overscan);
+    g_Graphic.renderMode = &g_Graphic.renderModeOverscan;
+}
+
 void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, s32 overscan) {
     void* arenaLo;
     void* arenaHi;
@@ -132,22 +163,7 @@ void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, s32 overscan) {
     if (rmode != NULL) {
         g_Graphic.renderMode = rmode;
     } else {
-        switch (VIGetTvFormat()) {
-        case VI_NTSC:
-            g_Graphic.renderMode = &GXNtsc480IntDf;
-            break;
-        case VI_PAL:
-            g_Graphic.renderMode = &GXPal528IntDf;
-            break;
-        case VI_MPAL:
-            g_Graphic.renderMode = &GXMpal480IntDf;
-            break;
-        default:
-            OSPanic("graphic.c", 96, "sNp_InitRenderMode: invalid TV format\n");
-            break;
-        }
-        GXAdjustForOverscan(g_Graphic.renderMode, &g_Graphic.renderModeOverscan, 0, overscan);
-        g_Graphic.renderMode = &g_Graphic.renderModeOverscan;
+        setDefaultRenderMode(overscan);
     }
     arenaLo = OSGetArenaLo();
     arenaHi = OSGetArenaHi();

@@ -630,6 +630,9 @@ typedef struct _HitFloats {
     /*0x24*/ f32 regularBoxSpeedMult;
     /*0x28*/ f32 centeringBoxSpeedMult;
     /*0x2C*/ f32 moonshotMult;
+#if VERSION >= VERSION_EU
+    /*0x30*/ f32 _30; // 1 at 60 Hz, 1.08 at 50 Hz
+#endif
 } HitFloats;
 
 /*

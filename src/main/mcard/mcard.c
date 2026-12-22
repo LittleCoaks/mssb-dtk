@@ -858,6 +858,9 @@ void mcardLoad(McardRequest* req, u64 serialNo) {
     if (req->size % CARD_READ_SIZE != 0) {
         OSPanic("mcard.c", 0x970, "MemoryCard LoadSize Error!!");
     }
+#if VERSION >= VERSION_EU
+    mcardState.operation = MCARD_JOB_LOAD;
+#endif
     strncpy(name, req->fileName, CARD_FILENAME_MAX);
     name[CARD_FILENAME_MAX] = '\0';
     if (strlen(name) >= CARD_FILENAME_MAX) {
@@ -1843,14 +1846,14 @@ void mcardSetResult(s32 result) {
     case CARD_RESULT_CANCELED:
         if (mcardState.operation == MCARD_JOB_SAVE) {
             mcardState.status = MCARD_STATUS_SAVE_REFUSED;
-        } else if (mcardState.operation == MCARD_JOB_UNUSED_2) {
+        } else if (mcardState.operation == MCARD_JOB_LOAD) {
             mcardState.status = MCARD_STATUS_UNUSED_10;
         }
         break;
     case CARD_RESULT_NOFILE:
         if (mcardState.operation == MCARD_JOB_SAVE) {
             mcardState.status = MCARD_STATUS_SAVE_REFUSED;
-        } else if (mcardState.operation == MCARD_JOB_UNUSED_2) {
+        } else if (mcardState.operation == MCARD_JOB_LOAD) {
             mcardState.status = MCARD_STATUS_UNUSED_14;
         }
         break;

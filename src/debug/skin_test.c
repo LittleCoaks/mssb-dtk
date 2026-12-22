@@ -31,6 +31,8 @@
 #include "main/file/assets.h"
 #include "main/system/system_state.h"
 #include "main/graphics/graphic.h"
+#include "main/graphics/screen_size.h"
+#include "main/system/video_rate.h"
 #include "C3/control/frustum.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
@@ -310,7 +312,7 @@ void skinTest_setupModels(void) {
         CTRLSetTranslation(&hugeAnimStruct.actorTables[0]->entries[i].control, 0.0f, 0.0f, 0.0f);
         CTRLSetRotation(&hugeAnimStruct.actorTables[0]->entries[i].control, 0.0f, 0.0f, 0.0f);
         entry = &hugeAnimStruct.actorTables[0]->entries[i];
-        entry->speed = 0.5f;
+        entry->speed = ANIMATION_STEP;
         entry->speedPending = TRUE;
         hugeAnimStruct.actorTables[0]->entries[i].actor->unk98 |= 4;
         if (i == 1) {
@@ -322,7 +324,7 @@ void skinTest_setupModels(void) {
         slot->pos.x = 0.0f;
         slot->pos.y = 0.0f;
         slot->pos.z = 10.0f;
-        slot->speed = 0.5f;
+        slot->speed = ANIMATION_STEP;
         slot->drawMode = (i == 0);
         hugeAnimStruct.actorTables[0]->entries[i].callback = skinTest_setActorLights;
     }
@@ -535,7 +537,7 @@ void skinTest_resetCamera(void) {
     gSkinTestCamera.target.z = 10.0f;
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
-    fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
+    fn_800B806C(0, UI_VIEW_BOTTOM, UI_VIEW_TOP, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
 }
 
 // .text:0x0001B424 size:0x298

@@ -84,11 +84,11 @@ static MatchFileDescriptor MenuCommonTexFiles_text744C8[16] = {
 };
 
 UIRecordDescriptor menuBackgroundLayout[6] = {
-    { 0, US_JP(301, 297), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(301, 297), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, 0, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 22, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(302, 298), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 21, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(302, 301, 297), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(302, 301, 297), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, 0, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 22, 1, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(303, 302, 298), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 21, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
     { UI_DESC_END },
 };
 
@@ -105,14 +105,14 @@ UIRecordDescriptor cssTeamPanelLayout[237] = {
     { 0, 75, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 1, 1, 0.0f, 0, 1, 0 },
     { 0, 76, { 0.0f, 0.0f }, 0xFFFFFFFF, 2, 19, 0, 1, 0.0f, 0, 1, 1 },
     { 0, 76, { 0.0f, 0.0f }, 0xFFFFFFFF, 2, 19, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(306, 302), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 0, 1, 0.0f, 0, 1, 1 },
-    { 0, US_JP(306, 302), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(307, 303), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 12, 1, 0.0f, 0, 1, 0 },
-    { 0, US_JP(307, 303), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 13, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(307, 306, 302), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 0, 1, 0.0f, 0, 1, 1 },
+    { 0, EU_US_JP(307, 306, 302), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 1, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(308, 307, 303), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 12, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(308, 307, 303), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 13, 1, 0.0f, 0, 1, 0 },
     { 0, 2, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 14, 15, 0.0f, 0, 1, 0 },
     { 0, 2, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 15, 15, 0.0f, 0, 1, 0 },
-    { 0, US_JP(309, 305), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 1, 0.0f, 0, 1, 1 },
-    { 0, US_JP(309, 305), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 1, 1, 0.0f, 0, 1, 0 },
+    { 0, EU_US_JP(310, 309, 305), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 1, 0.0f, 0, 1, 1 },
+    { 0, EU_US_JP(310, 309, 305), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 1, 1, 0.0f, 0, 1, 0 },
     { 0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 18, 15, 0.0f, 0, 1, 0 },
     { 0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 19, 15, 0.0f, 0, 1, 0 },
     { 0, 69, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 18, 2, 1, 0.0f, 0, 1, 1 },

@@ -1,9 +1,12 @@
 #include "main/graphics/shadow_map.h"
+#include "main/graphics/screen_size.h"
 #include "main/graphics/graphic_state.h"
 #include "main/model/File_0x800bdd74.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
 #include "main/system/memory_stack.h"
+
+#define SHADOW_MAP_HEIGHT EU_VALUE(448, 480)
 
 ShadowState drawShadows;
 
@@ -18,8 +21,8 @@ void copyShadowTexture(void) {
         if (drawShadows.copyCallback) {
             ((void (*)(Mtx, int))drawShadows.copyCallback)(drawShadows.camera->viewMtx, 0);
         }
-        GXSetTexCopySrc(0, 0, GAME_SCREEN_WIDTH, GAME_SCREEN_HEIGHT);
-        GXSetTexCopyDst(640, 480, GX_CTF_R4, GX_FALSE);
+        GXSetTexCopySrc(0, 0, GAME_SCREEN_WIDTH, 448);
+        GXSetTexCopyDst(640, SHADOW_MAP_HEIGHT, GX_CTF_R4, GX_FALSE);
         dst = drawShadows.texBuffers;
         GXCopyTex(*dst, GX_TRUE);
         GXPixModeSync();
@@ -61,8 +64,8 @@ void drawActorTableShadows(ActorObjectTable* table) {
 
 void setShadowViewport(ActorObjectTable* table, ShadowCamera* cam) {
     if (drawShadows.enabled) {
-        GXSetScissor(2, 2, 636, 476);
-        GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1.0f);
+        GXSetScissor(2, 2, 636, SHADOW_MAP_HEIGHT - 4);
+        GXSetViewport(0.0f, 0.0f, 640.0f, (f32)SHADOW_MAP_HEIGHT, 0.0f, 1.0f);
         if (drawShadows.beginCallback) {
             drawShadows.beginCallback(&table, &drawShadows);
         }
@@ -316,6 +319,10 @@ void setShadowLightDir(u8 index, Vec v) {
     drawShadows.camera[index].lightDir = v;
 }
 
+void getShadowLightDir(Vec* v, u8 index) {
+    *v = drawShadows.camera[index].lightDir;
+}
+
 void setShadowUpFlipped(BOOL flag) {
     if (flag) {
         drawShadows.upY = -1;
@@ -343,7 +350,7 @@ void initShadowMaps(u8 count) {
 
     drawShadows.texBuffers = (void**)(((u32)lo + 0x1F) & ~0x1F);
     aligned = ((u32)drawShadows.texBuffers + count * sizeof(void*) + 0x1F) & ~0x1F;
-    texSize = GXGetTexBufferSize(640, 480, GX_TF_I4, GX_FALSE, 0);
+    texSize = GXGetTexBufferSize(640, SHADOW_MAP_HEIGHT, GX_TF_I4, GX_FALSE, 0);
     drawShadows.texBuffers[0] = (void*)((aligned + 0x1F) & ~0x1F);
     drawShadows.texObjs = (GXTexObj*)((((texSize + (u32)drawShadows.texBuffers[0] + 0x1F) & ~0x1F) + 0x1F) & ~0x1F);
 
@@ -372,7 +379,7 @@ void initShadowMaps(u8 count) {
     OSSetArenaLo(hi);
 
     for (i = 0; i < count; i++) {
-        GXInitTexObjCI(&drawShadows.texObjs[i], drawShadows.texBuffers[i], 640, 480, GX_TF_C4, GX_CLAMP, GX_CLAMP, GX_FALSE, GX_TLUT15);
+        GXInitTexObjCI(&drawShadows.texObjs[i], drawShadows.texBuffers[i], 640, SHADOW_MAP_HEIGHT, GX_TF_C4, GX_CLAMP, GX_CLAMP, GX_FALSE, GX_TLUT15);
         GXInitTlutObj(drawShadows.tlut, drawShadows.tlutData, GX_TL_IA8, 16);
         GXInitTexObjLOD(&drawShadows.texObjs[i], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
         drawShadows.camera[i]._28 = 0.175f;

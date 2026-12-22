@@ -28,6 +28,7 @@
 #include "game/baserunning/runner.h"
 #include "musyx/musyx.h"
 #include "main/system/system_state.h"
+#include "main/system/video_rate.h"
 
 extern s16 bODPowerThresholdsForVertAngles[5];
 extern s16 bOD_hitVertAngleRanges[6][2];
@@ -136,9 +137,9 @@ void atBat_batter(void) {
             isCharged = TRUE;
         }
         if (g_Pitcher.pitchTotalTimeCounter > 0 && g_Pitcher.framesUntilBallReachesBatterZ < FRAME_COUNT_HIT_WINDOW) {
-            if (hittableFrameInd[isCharged][g_Pitcher.framesUntilBallReachesBatterZ + 1]) {
+            if (hittableFrameInd[VIDEO_RATE][isCharged][g_Pitcher.framesUntilBallReachesBatterZ + 1]) {
                 g_Batter.isBallInHittableZone = BALL_HITTABLE_HITTABLE;
-            } else if (g_Pitcher.framesUntilBallReachesBatterZ < swingTimingFrames[0][1]) {
+            } else if (g_Pitcher.framesUntilBallReachesBatterZ < swingTimingFrames[VIDEO_RATE][0][1]) {
                 g_Batter.isBallInHittableZone = BALL_HITTABLE_UNHITTABLE;
             }
         }
@@ -247,12 +248,12 @@ void setDefaultInMemBatter(void) {
     g_Batter.isBallInHittableZone = BALL_HITTABLE_NONE;
     g_Batter.swungInHittableZoneInd = 0;
     g_Batter.nonCaptainStarSwingActivated = 0;
-    g_Batter.frameDelay[BAT_CONTACT_TYPE_SLAP] = swingRecoveryFrames[0];
-    g_Batter.frameDelay[BAT_CONTACT_TYPE_CHARGE] = swingRecoveryFrames[1];
+    g_Batter.frameDelay[BAT_CONTACT_TYPE_SLAP] = swingRecoveryFrames[VIDEO_RATE][0];
+    g_Batter.frameDelay[BAT_CONTACT_TYPE_CHARGE] = swingRecoveryFrames[VIDEO_RATE][1];
 
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
-        g_Batter.frameDelay[BAT_CONTACT_TYPE_SLAP] = swingRecoveryFrames[2];
-        g_Batter.frameDelay[BAT_CONTACT_TYPE_CHARGE] = swingRecoveryFrames[3];
+        g_Batter.frameDelay[BAT_CONTACT_TYPE_SLAP] = swingRecoveryFrames[VIDEO_RATE][2];
+        g_Batter.frameDelay[BAT_CONTACT_TYPE_CHARGE] = swingRecoveryFrames[VIDEO_RATE][3];
     }
 
     g_Batter.batPosition.x = g_Batter.boxPosition.x - batPositionOffsets[2];
@@ -332,9 +333,9 @@ void updateBallHittableZoneStatus(void) {
         isCharged = true;
     }
     if (g_Pitcher.pitchTotalTimeCounter > 0 && g_Pitcher.framesUntilBallReachesBatterZ < FRAME_COUNT_HIT_WINDOW) {
-        if (hittableFrameInd[isCharged][g_Pitcher.framesUntilBallReachesBatterZ + 1]) {
+        if (hittableFrameInd[VIDEO_RATE][isCharged][g_Pitcher.framesUntilBallReachesBatterZ + 1]) {
             g_Batter.isBallInHittableZone = BALL_HITTABLE_HITTABLE;
-        } else if (g_Pitcher.framesUntilBallReachesBatterZ < swingTimingFrames[0][1]) {
+        } else if (g_Pitcher.framesUntilBallReachesBatterZ < swingTimingFrames[VIDEO_RATE][0][1]) {
             g_Batter.isBallInHittableZone = BALL_HITTABLE_UNHITTABLE;
         }
     }
@@ -349,7 +350,7 @@ void batterHumanControlled(void) {
     inputs = &g_Controls[g_GameLogic.teamPort[g_GameLogic.teamBatting]];
     if (ACTIVE_TUTORIAL()) {
         inputs = &g_Practice.inputs[g_GameLogic.teamBatting];
-        if (g_Practice.scriptedSwingMode != 0 && g_Pitcher.framesUntilBallReachesBatterZ == swingTimingFrames[0][1]) {
+        if (g_Practice.scriptedSwingMode != 0 && g_Pitcher.framesUntilBallReachesBatterZ == swingTimingFrames[VIDEO_RATE][0][1]) {
             scriptedSwingNow = TRUE;
         }
     } else if (minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased(
@@ -381,11 +382,11 @@ void batterHumanControlled(void) {
             } else if ((inputs->buttonInput & INPUT_BUTTON_A)) {
             buttonHeld:
                 g_Batter.countUpUntilChargeEnables++;
-                if (g_Batter.countUpUntilChargeEnables >= g_hitShorts.framesUntilChargeIsEnabled) {
+                if (g_Batter.countUpUntilChargeEnables >= g_hitShorts[VIDEO_RATE].framesUntilChargeIsEnabled) {
                     if (g_Batter.chargeStatus == CHARGE_SWING_STAGE_NONE) {
                         g_Batter.chargeStatus = CHARGE_SWING_STAGE_CHARGEUP;
                     }
-                    g_Batter.countUpUntilChargeEnables = g_hitShorts.framesUntilChargeIsEnabled;
+                    g_Batter.countUpUntilChargeEnables = g_hitShorts[VIDEO_RATE].framesUntilChargeIsEnabled;
                 }
             } else {
             buttonReleased:
@@ -468,7 +469,7 @@ void batterHumanControlled(void) {
 void batterInBoxMovement(void) {
     InputStruct* inputs = &g_Controls[g_GameLogic.teamPort[g_GameLogic.teamBatting]];
     BatterReachStruct* hitbox = &BatterHitbox[g_Batter.charID];
-    f32 moveSpeedMult = g_hitFloats.regularBoxSpeedMult;
+    f32 moveSpeedMult = g_hitFloats[VIDEO_RATE].regularBoxSpeedMult;
     f32 newSpeed;
     
     s8 left_right, up_down;
@@ -506,7 +507,7 @@ void batterInBoxMovement(void) {
     left_right = inputs->right_left;
     up_down = inputs->up_down;
     if (g_Batter.batterIsBeingCentredInd) {
-        newSpeed = hitbox->BoxMoveSpeed * g_hitFloats.centeringBoxSpeedMult;
+        newSpeed = hitbox->BoxMoveSpeed * g_hitFloats[VIDEO_RATE].centeringBoxSpeedMult;
         if (g_Batter.boxPosition.x < -newSpeed) {
             g_Batter.boxPosition.x += newSpeed;
         } else if (g_Batter.boxPosition.x > newSpeed) {
@@ -565,10 +566,10 @@ void batterInBoxMovement(void) {
 
 inline void batterSetChargeDown() {
     int framesOfChargeDown = (g_Batter.chargeFrames - g_Batter.frameChargeDownBegins);
-    if (framesOfChargeDown > g_hitShorts.frameChargeDownEnds) {
+    if (framesOfChargeDown > g_hitShorts[VIDEO_RATE].frameChargeDownEnds) {
         g_Batter.chargeDown = 0.f;
     } else {
-        int chargeDownLength = g_hitShorts.frameChargeDownEnds - g_Batter.frameChargeDownBegins;
+        int chargeDownLength = g_hitShorts[VIDEO_RATE].frameChargeDownEnds - g_Batter.frameChargeDownBegins;
 
         g_Batter.chargeDown = 1.f - (f32)framesOfChargeDown / (f32)(chargeDownLength);
         if (g_Batter.chargeDown < 0.f) {
@@ -637,11 +638,11 @@ static void updateBatterChargeStatus(void) {
                     g_Batter.chargeDown = 1.f;
                 } else {
                     int diff = g_Batter.chargeFrames - g_Batter.frameChargeDownBegins;
-                    if (diff > g_hitShorts.frameChargeDownEnds) {
+                    if (diff > g_hitShorts[VIDEO_RATE].frameChargeDownEnds) {
                         g_Batter.chargeDown = 0.f;
                     } else {
                         g_Batter.chargeDown =
-                            1.f - (f32)(diff) / (f32)(g_hitShorts.frameChargeDownEnds - g_Batter.frameChargeDownBegins);
+                            1.f - (f32)(diff) / (f32)(g_hitShorts[VIDEO_RATE].frameChargeDownEnds - g_Batter.frameChargeDownBegins);
                         if (g_Batter.chargeDown < 0.f) {
                             g_Batter.chargeDown = 0.f;
                         }
@@ -680,7 +681,7 @@ void ifSwing(void) {
         g_Batter.framesSinceStartOfSwing++;
         g_Batter.Stored_Frame_SwingContact_SinceMiss = g_Batter.framesSinceStartOfSwing;
         sndFXKeyOff(sound_crowd_EffectsStruct.batterChargeVoice);
-        if (g_Batter.framesSinceStartOfSwing == swingTimingFrames[g_Batter.hitGeneralType][1]) {
+        if (g_Batter.framesSinceStartOfSwing == swingTimingFrames[VIDEO_RATE][g_Batter.hitGeneralType][1]) {
             if (g_Batter.hitGeneralType) {
                 playSoundEffect(0x169); // charge swing
             } else {
@@ -707,11 +708,11 @@ void ifSwing(void) {
             if (g_Batter.contactMadeInd) {
                 calculateHitVariables();
                 if (g_Batter.moonShotInd) {
-                    g_GameLogic.PauseSimulationFrameCount = g_hitShorts.moonshotGamePause;
+                    g_GameLogic.PauseSimulationFrameCount = g_hitShorts[VIDEO_RATE].moonshotGamePause;
                 } else if (g_Batter.captainStarSwingActivated) {
-                    g_GameLogic.PauseSimulationFrameCount = g_hitShorts.captainStarHitGamePause;
+                    g_GameLogic.PauseSimulationFrameCount = g_hitShorts[VIDEO_RATE].captainStarHitGamePause;
                 } else {
-                    g_GameLogic.PauseSimulationFrameCount = g_hitShorts.regularHitGamePause;
+                    g_GameLogic.PauseSimulationFrameCount = g_hitShorts[VIDEO_RATE].regularHitGamePause;
                 }
 
                 if (g_GameLogic.PauseSimulationFrameCount) {
@@ -736,11 +737,11 @@ void ifSwing(void) {
             }
 
             if (g_Ball.pitchHangtimeCounter > 0) {
-                if (g_Batter.framesSinceStartOfSwing >= swingTimingFrames[0][1] && g_Batter.unused_checkSwingInd == 0) {
+                if (g_Batter.framesSinceStartOfSwing >= swingTimingFrames[VIDEO_RATE][0][1] && g_Batter.unused_checkSwingInd == 0) {
                     g_Batter.missSwingOrBunt = DID_SWING_TYPE_SWING;
                     g_Pitcher.strikeInd = 1;
                 }
-                if (g_Batter.framesSinceStartOfSwing >= swingTimingFrames[0][3]) {
+                if (g_Batter.framesSinceStartOfSwing >= swingTimingFrames[VIDEO_RATE][0][3]) {
                     starSwingSpendStars();
                 }
             }
@@ -884,7 +885,7 @@ void calculateIfHitBall(void) {
     if (g_Batter.isBunting) {
         batterZ = g_Batter.boxPosition.z;
     }
-    else if (!hittableFrameInd[g_Batter.hitGeneralType != BAT_CONTACT_TYPE_SLAP][g_Batter.framesSinceStartOfSwing]) {
+    else if (!hittableFrameInd[VIDEO_RATE][g_Batter.hitGeneralType != BAT_CONTACT_TYPE_SLAP][g_Batter.framesSinceStartOfSwing]) {
         return;
     } else {
         batterZ = g_Batter.boxPosition.z;
@@ -1016,21 +1017,21 @@ void calculateHitVariables(void) {
         if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_DK ||
             g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_DIDDY) {
             g_Ball.matchFramesAndBallAngle.bananaHitStartFrame =
-                g_Ball.hangtimeOfHit * g_hitFloats.DKStarHangtimePercentStart;
+                g_Ball.hangtimeOfHit * g_hitFloats[VIDEO_RATE].DKStarHangtimePercentStart;
             g_Ball.matchFramesAndBallAngle.bananaHitEndFrame =
-                g_Ball.hangtimeOfHit * g_hitFloats.DKStarHangtimePercentEnd;
+                g_Ball.hangtimeOfHit * g_hitFloats[VIDEO_RATE].DKStarHangtimePercentEnd;
             g_Ball.directionOfBananaHit = g_Batter.batterHand;
         } else if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_WARIO ||
                    g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_WALUIGI) {
             g_Ball.warioWaluStarHitDirection = RandomInt_Game(2);
             g_Ball.unused_garlicHitRelated.x = 0.0f;
             g_Ball.matchFramesAndBallAngle.garlicHitFramesUntilHitGroundForSplit =
-                g_hitShorts.framesBeforeGroundWhenGarlicSplits;
+                g_hitShorts[VIDEO_RATE].framesBeforeGroundWhenGarlicSplits;
         } else if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_BOWSER ||
                    g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_BOWSERJR) {
             g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = TRUE;
             g_Ball.hardHitIndicator = TRUE;
-            g_Ball.ballEnergy = g_Ball.Hit_HorizontalPower * g_hitFloats.bulletStarEnergyMultiplier;
+            g_Ball.ballEnergy = g_Ball.Hit_HorizontalPower * g_hitFloats[VIDEO_RATE].bulletStarEnergyMultiplier;
         } else if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_PEACH ||
                    g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_DAISY) {
             g_Ball.autoFielderAvoidDropSpotForPeachesStarHit = TRUE;
@@ -1259,15 +1260,15 @@ void calculateBallHorizontalAngleHit(void) {
         g_Batter.inputDirection = STICK_SIDEWAYS_INPUT_AWAY;
     }
 
-    angleRangeLower = BattingAngleRanges[g_Batter.inputDirection][isCharge][g_Batter.framesSinceStartOfSwing][0];
-    angleRangeUpper = BattingAngleRanges[g_Batter.inputDirection][isCharge][g_Batter.framesSinceStartOfSwing][1];
+    angleRangeLower = BattingAngleRanges[VIDEO_RATE][g_Batter.inputDirection][isCharge][g_Batter.framesSinceStartOfSwing][0];
+    angleRangeUpper = BattingAngleRanges[VIDEO_RATE][g_Batter.inputDirection][isCharge][g_Batter.framesSinceStartOfSwing][1];
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        angleRangeLower = ToyFieldBattingAngleRanges[g_Batter.inputDirection][isCharge][g_Batter.framesSinceStartOfSwing][0];
-        angleRangeUpper = ToyFieldBattingAngleRanges[g_Batter.inputDirection][isCharge][g_Batter.framesSinceStartOfSwing][1];
+        angleRangeLower = ToyFieldBattingAngleRanges[VIDEO_RATE][g_Batter.inputDirection][isCharge][g_Batter.framesSinceStartOfSwing][0];
+        angleRangeUpper = ToyFieldBattingAngleRanges[VIDEO_RATE][g_Batter.inputDirection][isCharge][g_Batter.framesSinceStartOfSwing][1];
     } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
-        angleRangeLower = BarrelBatterBattingAngleRanges[g_Batter.inputDirection][isCharge][g_Batter.framesSinceStartOfSwing][0];
-        angleRangeUpper = BarrelBatterBattingAngleRanges[g_Batter.inputDirection][isCharge][g_Batter.framesSinceStartOfSwing][1];
+        angleRangeLower = BarrelBatterBattingAngleRanges[VIDEO_RATE][g_Batter.inputDirection][isCharge][g_Batter.framesSinceStartOfSwing][0];
+        angleRangeUpper = BarrelBatterBattingAngleRanges[VIDEO_RATE][g_Batter.inputDirection][isCharge][g_Batter.framesSinceStartOfSwing][1];
     }
     
     angleRange = angleRangeUpper - angleRangeLower;
@@ -1531,7 +1532,7 @@ void calculateHorizontalPower(void) {
 
         power = g_Batter.hitPower_capped[BAT_CONTACT_TYPE_CHARGE];
         powerRange = (g_Batter.hitPower_capped[BAT_CONTACT_TYPE_CHARGE] - g_Batter.hitPower_capped[BAT_CONTACT_TYPE_SLAP]);
-        lostPower = powerRange * g_hitFloats.overChargeLerpBtwnSlapAndChargePower;
+        lostPower = powerRange * g_hitFloats[VIDEO_RATE].overChargeLerpBtwnSlapAndChargePower;
         lostPower = lostPower * (1.0f - g_Batter.chargeDown);
         power -= lostPower;
     } else {
@@ -1625,7 +1626,7 @@ void calculateHorizontalPower(void) {
     }
 
     if (g_Batter.moonShotInd) {
-        power *= g_hitFloats.moonshotMult;
+        power *= g_hitFloats[VIDEO_RATE].moonshotMult;
     }
 
     if (ACTIVE_TUTORIAL()) {
@@ -1846,8 +1847,8 @@ static void starHitSetting_unused(void) {
     g_Ball.currentStarSwing2 = g_Ball.currentStarSwing = starType;
     if (starType == CAPTAIN_STAR_TYPE_DK || starType == CAPTAIN_STAR_TYPE_DIDDY) {
         g_Ball.matchFramesAndBallAngle.bananaHitStartFrame =
-            g_Ball.hangtimeOfHit * g_hitFloats.DKStarHangtimePercentStart;
-        g_Ball.matchFramesAndBallAngle.bananaHitEndFrame = g_Ball.hangtimeOfHit * g_hitFloats.DKStarHangtimePercentEnd;
+            g_Ball.hangtimeOfHit * g_hitFloats[VIDEO_RATE].DKStarHangtimePercentStart;
+        g_Ball.matchFramesAndBallAngle.bananaHitEndFrame = g_Ball.hangtimeOfHit * g_hitFloats[VIDEO_RATE].DKStarHangtimePercentEnd;
         g_Ball.directionOfBananaHit = g_Batter.batterHand;
     }
 
@@ -1855,13 +1856,13 @@ static void starHitSetting_unused(void) {
         g_Ball.warioWaluStarHitDirection = RandomInt_Game(2);
         g_Ball.unused_garlicHitRelated.x = 0.f;
         g_Ball.matchFramesAndBallAngle.garlicHitFramesUntilHitGroundForSplit =
-            g_hitShorts.framesBeforeGroundWhenGarlicSplits;
+            g_hitShorts[VIDEO_RATE].framesBeforeGroundWhenGarlicSplits;
     }
 
     else if (starType == CAPTAIN_STAR_TYPE_BOWSER || starType == CAPTAIN_STAR_TYPE_BOWSERJR) {
         g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = true;
         g_Ball.hardHitIndicator = true;
-        g_Ball.ballEnergy = g_Ball.Hit_HorizontalPower * g_hitFloats.bulletStarEnergyMultiplier;
+        g_Ball.ballEnergy = g_Ball.Hit_HorizontalPower * g_hitFloats[VIDEO_RATE].bulletStarEnergyMultiplier;
 
     }
 

@@ -291,11 +291,11 @@ static u8 sCardBanner[SAVE_BANNER_BYTES] = {
 };
 
 #if VERSION >= VERSION_US
-static char sCardComment[0x40] = {
+static char sCardComment[EU_VALUE(0x60, 0x40)] = {
 #include "card/sCardComment.inc"
 };
 
-static char sCardTitle[0x40] = {
+static char sCardTitle[EU_VALUE(0x60, 0x40)] = {
 #include "card/sCardTitle.inc"
 };
 #endif
@@ -673,7 +673,7 @@ void writeSaveTask(void) {
         if ((u16)tickMemoryCardTimer() == 0) {
             OSTicksToCalendarTime(OSGetTime(), &time);
             mcardBuildHeader(saveFileName, sCardBanner, saveBannerSize, sCardIcon, saveIconSize, CARD_STAT_SPEED_SLOW, CARD_STAT_ANIM_LOOP,
-                               US_JP(&sCardTitle[32], sCardTitle), US_JP(&sCardComment[32], sCardComment), saveFileBlocks);
+                               EU_US_JP(&sCardTitle[64], &sCardTitle[32], sCardTitle), EU_US_JP(&sCardComment[64], &sCardComment[32], sCardComment), saveFileBlocks);
             req.fileName = NULL;
             req.buffer = &g_SaveImage;
             req.size = sizeof(g_SaveImage);
@@ -953,11 +953,13 @@ void mcardFormatScene(void) {
             switch (cardCheck.result) {
             case MCARD_ANSWER_A_BUTTON:
             case MCARD_ANSWER_YES:
+#if VERSION < VERSION_EU
                 node->result = MCARD_RESULT_RETRY;
                 node->step = FORMAT_FINISH;
                 break;
             case MCARD_ANSWER_UNUSED_3:
             case MCARD_ANSWER_NO:
+#endif
                 node->result = MCARD_RESULT_FAILED;
                 node->step = FORMAT_FINISH;
                 break;
@@ -1892,7 +1894,7 @@ void memoryCardTask(void) {
             }
             OSTicksToCalendarTime(OSGetTime(), &time);
             mcardBuildHeader(saveFileName, sCardBanner, saveBannerSize, sCardIcon, saveIconSize, CARD_STAT_SPEED_SLOW, CARD_STAT_ANIM_LOOP,
-                               US_JP(&sCardTitle[32], sCardTitle), US_JP(&sCardComment[32], sCardComment), saveFileBlocks);
+                               EU_US_JP(&sCardTitle[64], &sCardTitle[32], sCardTitle), EU_US_JP(&sCardComment[64], &sCardComment[32], sCardComment), saveFileBlocks);
             req.fileName = NULL;
             req.buffer = &g_SaveImage;
             req.size = sizeof(g_SaveImage);

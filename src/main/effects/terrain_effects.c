@@ -10,6 +10,7 @@
 #include "C3/skinning.h"
 #include "game/animation/character_anims.h"
 #include "main/system/system_state.h"
+#include "main/system/video_rate.h"
 
 // 0x80062BE4-0x80062F38: one translation unit by its .data run (docs/splits.md,
 // 2026-11-21): small particle-effect front ends that skip when the stadium flag is set.
@@ -99,7 +100,7 @@ static inline void spawnBoneBurst(CharacterModel* obj) {
 
 void flareBurstEffect(CharacterModel* obj, s32 a, s32 b, f32 frame) {
     if (g_System.animationsFrozen != 1) {
-        if (frame == 0.5f) {
+        if (IS_ANIMATION_FRAME(frame, 0.5f)) {
             spawnBoneBurst(obj);
         }
         runAnimEventLoopHook(obj, a, b, frame);

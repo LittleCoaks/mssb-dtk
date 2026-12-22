@@ -70,6 +70,7 @@ u8 isShadowMapEnabled(void);
 u8 GetDrawShadows(void);
 void DrawShadows(u8 enable);
 void setShadowLightDir(u8 index, Vec v);
+void getShadowLightDir(Vec* v, u8 index);
 void setShadowUpFlipped(BOOL flag);
 
 void loadShadowTlut(void);

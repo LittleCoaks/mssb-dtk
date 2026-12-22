@@ -22,6 +22,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "main/file/assets.h"
+#include "main/graphics/screen_size.h"
 
 typedef struct {
     s16 frame;
@@ -330,7 +331,7 @@ void recordsTrophy_resetCamera(void) {
     menuCamera.target.z = trophyCameraPoses[trophyModelLayout].target.z;
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
-    fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
+    fn_800B806C(0, UI_VIEW_BOTTOM, UI_VIEW_TOP, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
     menuCamera._54 = 0;
     menuCamera.distance = 0.0f;
     menuCamera.pitch = TROPHY_CAMERA_PITCH;

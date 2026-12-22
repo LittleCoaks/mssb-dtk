@@ -5,6 +5,7 @@
 #include "Dolphin/pad.h"
 #include "Dolphin/vi.h"
 #include "main/ui/spani_default.h"
+#include "main/graphics/screen_size.h"
 #include "main/system/scene_task_list.h"
 #include "main/ui/File_0x800204cc.h"
 #include "musyx/musyx.h"
@@ -31,11 +32,26 @@
 #include "main/frontend/mb_subfunc.h"
 #include "main/frontend/end_demo.h"
 #include "main/frontend/boot_scenes.h"
+#include "main/system/video_rate.h"
 
 // .text 0x80069B68-0x8006C0D0: one translation unit by its literal pool (docs/splits.md,
 // 2026-11-20). The title / boot-sequence scenes.
 
 
+#if VERSION >= VERSION_EU
+/* The 50 and 60 Hz render modes. No code uses them. */
+struct _GXRenderModeObj videoMode50Hz = {
+    VI_TVMODE_PAL_INT, 608, 448, 528, 27, 23, 666, 528, VI_XFBMODE_DF, GX_FALSE, GX_FALSE,
+    6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+    8, 8, 10, 12, 10, 8, 8,
+};
+
+struct _GXRenderModeObj videoMode60Hz = {
+    VI_TVMODE_EURGB60_INT, 608, 448, 480, 27, 0, 666, 480, VI_XFBMODE_DF, GX_FALSE, GX_FALSE,
+    6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+    0, 0, 21, 22, 21, 0, 0,
+};
+#else
 /* 608x448 render modes: interlaced double-field and progressive. */
 struct _GXRenderModeObj videoModeInterlaced = {
     VI_TVMODE_NTSC_INT, 608, 448, 448, 27, 16, 666, 448, VI_XFBMODE_DF, GX_FALSE, GX_FALSE,
@@ -48,6 +64,7 @@ struct _GXRenderModeObj videoModeProgressive = {
     6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
     0, 0, 21, 22, 21, 0, 0,
 };
+#endif
 
 MatchFileDescriptor BootSequenceFiles[1] = {
     { ASSET_MOVIE_MOVIE1 },
@@ -203,7 +220,11 @@ typedef struct BootScene {
     /* 0x3C */ s8 voiceFade;               // frames left of the title sound's fade out, -1 once stopped
 } BootScene;
 
-#define BOOT_FADE_FRAMES 30
+#define BOOT_FPS EU_VALUE(framesPerSecond, 60)
+#define BOOT_MOVIE_FADE_FRAMES 30
+#define BOOT_FADE_FRAMES (BOOT_FPS / 2)
+#define BOOT_HEALTH_HOLD_FRAMES (BOOT_FPS * 3 / 2)
+#define BOOT_HEALTH_TIMEOUT (BOOT_FPS * 60)
 
 #define DRAW_ITEM(scene) ((scene)->drawItems + drawBufferIndex)
 
@@ -242,15 +263,19 @@ BOOL loadTitleScreenTextures(void) {
 }
 
 void bootScenes_drawHealthWarning(TextureRecord* textures, u32 index, f32 alpha, u32 promptIndex, f32 promptAlpha) {
+#if VERSION < VERSION_EU
     GXRenderModeObj* rm = &videoModeInterlaced;
+#endif
     f32 c;
     f32 promptC;
 
+#if VERSION < VERSION_EU
     GXSetDispCopySrc(0, 0, rm->fbWidth, rm->efbHeight);
     GXSetDispCopyDst(rm->fbWidth, rm->efbHeight);
     GXSetDispCopyYScale((f32)rm->xfbHeight / (f32)rm->efbHeight);
     GXSetScissor(0, 0, 0x260, 0x1C0);
     GXSetViewport(0.0f, 0.0f, 608.0f, 448.0f, -1.0f, 1.0f);
+#endif
     SetDisplayStateTexture((TextureBody*)&textures[index].pixels, 0, 0);
     SetDisplayStateTexture((TextureBody*)&textures[promptIndex].pixels, 1, 1);
     GXClearVtxDesc();
@@ -318,14 +343,18 @@ void bootScenes_drawHealthWarning(TextureRecord* textures, u32 index, f32 alpha,
 }
 
 void bootScenes_drawLastLogo(TextureRecord* textures, u32 index, f32 alpha) {
+#if VERSION < VERSION_EU
     GXRenderModeObj* rm = &videoModeInterlaced;
+#endif
     f32 c;
 
+#if VERSION < VERSION_EU
     GXSetDispCopySrc(0, 0, rm->fbWidth, rm->efbHeight);
     GXSetDispCopyDst(rm->fbWidth, rm->efbHeight);
     GXSetDispCopyYScale((f32)rm->xfbHeight / (f32)rm->efbHeight);
     GXSetScissor(0, 0, 0x260, 0x1C0);
     GXSetViewport(0.0f, 0.0f, 608.0f, 448.0f, -1.0f, 1.0f);
+#endif
     SetDisplayStateTexture((TextureBody*)&textures[index].pixels, 0, 0);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -361,16 +390,20 @@ void bootScenes_drawLastLogo(TextureRecord* textures, u32 index, f32 alpha) {
 }
 
 void bootScenes_drawCenteredLogo(TextureRecord* textures, u32 index, f32 alpha) {
+#if VERSION < VERSION_EU
     GXRenderModeObj* rm = &videoModeInterlaced;
+#endif
     s32 halfW;
     s32 halfH;
     f32 c;
 
+#if VERSION < VERSION_EU
     GXSetDispCopySrc(0, 0, rm->fbWidth, rm->efbHeight);
     GXSetDispCopyDst(rm->fbWidth, rm->efbHeight);
     GXSetDispCopyYScale((f32)rm->xfbHeight / (f32)rm->efbHeight);
     GXSetScissor(0, 0, 0x260, 0x1C0);
     GXSetViewport(0.0f, 0.0f, 608.0f, 448.0f, -1.0f, 1.0f);
+#endif
     SetDisplayStateTexture((TextureBody*)&textures[index].pixels, 0, 0);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -405,7 +438,9 @@ void bootScenes_drawCenteredLogo(TextureRecord* textures, u32 index, f32 alpha) 
 }
 
 void bootScenes_drawRedLogo(TextureRecord* textures, u32 index, f32 alpha) {
+#if VERSION < VERSION_EU
     GXRenderModeObj* rm = &videoModeInterlaced;
+#endif
 #if VERSION >= VERSION_US
     f32 c;
 #else
@@ -413,11 +448,13 @@ void bootScenes_drawRedLogo(TextureRecord* textures, u32 index, f32 alpha) {
     f32 blue;
 #endif
 
+#if VERSION < VERSION_EU
     GXSetDispCopySrc(0, 0, rm->fbWidth, rm->efbHeight);
     GXSetDispCopyDst(rm->fbWidth, rm->efbHeight);
     GXSetDispCopyYScale((f32)rm->xfbHeight / (f32)rm->efbHeight);
     GXSetScissor(0, 0, 0x260, 0x1C0);
     GXSetViewport(0.0f, 0.0f, 608.0f, 448.0f, -1.0f, 1.0f);
+#endif
     SetDisplayStateTexture((TextureBody*)&textures[index].pixels, 0, 0);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -492,17 +529,17 @@ void bootScenes_draw(void* itemArg) {
         bootScenes_drawLastLogo(item->textures, item->textureIndex, item->alpha);
         break;
     case BOOT_DRAW_FADE_TO_BLACK:
-        BOOT_ORTHO(0.0f, 448.0f, 0.0f, 640.0f, 0.0f, 1.0f);
+        BOOT_ORTHO(0.0f, (f32)GAME_SCREEN_HEIGHT, 0.0f, 640.0f, 0.0f, 1.0f);
         gOz_GXSetTexture(4, 0, 0);
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
         GXPosition3f32(0.0f, 0.0f, -0.5f);
-        GXColor4u8(0, 0, 0, (u8)(255.0f * item->alpha / BOOT_FADE_FRAMES));
+        GXColor4u8(0, 0, 0, (u8)(255.0f * item->alpha / BOOT_MOVIE_FADE_FRAMES));
         GXPosition3f32(640.0f, 0.0f, -0.5f);
-        GXColor4u8(0, 0, 0, (u8)(255.0f * item->alpha / BOOT_FADE_FRAMES));
-        GXPosition3f32(640.0f, 448.0f, -0.5f);
-        GXColor4u8(0, 0, 0, (u8)(255.0f * item->alpha / BOOT_FADE_FRAMES));
-        GXPosition3f32(0.0f, 448.0f, -0.5f);
-        GXColor4u8(0, 0, 0, (u8)(255.0f * item->alpha / BOOT_FADE_FRAMES));
+        GXColor4u8(0, 0, 0, (u8)(255.0f * item->alpha / BOOT_MOVIE_FADE_FRAMES));
+        GXPosition3f32(640.0f, (f32)GAME_SCREEN_HEIGHT, -0.5f);
+        GXColor4u8(0, 0, 0, (u8)(255.0f * item->alpha / BOOT_MOVIE_FADE_FRAMES));
+        GXPosition3f32(0.0f, (f32)GAME_SCREEN_HEIGHT, -0.5f);
+        GXColor4u8(0, 0, 0, (u8)(255.0f * item->alpha / BOOT_MOVIE_FADE_FRAMES));
         break;
     }
 }
@@ -562,7 +599,7 @@ void initBootSequence(void) {
         }
         break;
     case BOOT_MOVIE_STEP_FADE_OUT:
-        if (++scene->fade == BOOT_FADE_FRAMES) {
+        if (++scene->fade == BOOT_MOVIE_FADE_FRAMES) {
             movie_stop(scene->movie);
             scene->step = BOOT_MOVIE_STEP_WAIT_STOP;
         }
@@ -733,7 +770,7 @@ void bootScenes_updateLogos(void) {
     case BOOT_LOGO_CENTER_IN:
     case BOOT_LOGO_LAST_IN:
         if (++scene->fade == BOOT_FADE_FRAMES) {
-            scene->timer = 0x3C;
+            scene->timer = BOOT_FPS;
             scene->step++;
         }
         break;
@@ -765,7 +802,9 @@ void bootScenes_updateLogos(void) {
     if (scene->step == BOOT_LOGO_DONE) {
         scene->timer = 0;
         scene->step = BOOT_MOVIE_STEP_INIT;
+#if VERSION < VERSION_EU
         setBlackScreenCallback((void (*)(void))applyRenderMode);
+#endif
         currentDrawingItem->func = initBootSequence;
     } else {
         switch (scene->step) {
@@ -795,17 +834,20 @@ void bootScenes_updateHealthWarning(void) {
     switch (scene->step) {
     case BOOT_HEALTH_FADE_IN:
         if (++scene->fade == BOOT_FADE_FRAMES) {
-            scene->timer = 0x5A;
+            scene->timer = BOOT_HEALTH_HOLD_FRAMES;
             scene->step++;
         }
         break;
     case BOOT_HEALTH_WAIT:
         if (scene->timer-- == 0) {
+#if VERSION >= VERSION_EU
+            healthWarningShown = TRUE;
+#endif
 #if VERSION >= VERSION_US
             enableReset();
             g_System.resetAllowed = 1;
 #endif
-            scene->timer = US_JP(0xD98, 0xDB6);
+            scene->timer = BOOT_HEALTH_TIMEOUT - (US_JP(BOOT_FADE_FRAMES, 0) + BOOT_HEALTH_HOLD_FRAMES);
             scene->step++;
         }
         break;
@@ -830,9 +872,9 @@ void bootScenes_updateHealthWarning(void) {
 
     DRAW_ITEM(scene)->mode = BOOT_DRAW_HEALTH_WARNING;
     DRAW_ITEM(scene)->textures = scene->bootTextures->textures;
-    DRAW_ITEM(scene)->textureIndex = US_JP(6, 4);
+    DRAW_ITEM(scene)->textureIndex = EU_US_JP(4, 6, 4);
     DRAW_ITEM(scene)->alpha = (f32)scene->fade / (f32)BOOT_FADE_FRAMES;
-    DRAW_ITEM(scene)->promptTextureIndex = US_JP(7, 5);
+    DRAW_ITEM(scene)->promptTextureIndex = EU_US_JP(5, 7, 5);
     DRAW_ITEM(scene)->promptAlpha = ((f32)scene->promptFade / (f32)BOOT_FADE_FRAMES) * (f32)scene->fade / (f32)BOOT_FADE_FRAMES;
     DRAW_ITEM(scene)->node.link = 0;
     DRAW_ITEM(scene)->node.func = (void (*)(void))bootScenes_draw;
@@ -877,9 +919,11 @@ void bootScenes_load(void) {
         if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
             break;
         }
+#if VERSION < VERSION_EU
         if (g_System.bootEntry == BOOT_ENTRY_COLD || g_System.bootEntry == BOOT_ENTRY_RESET) {
             setBlackScreenCallback((void (*)(void))setBootVideoMode);
         }
+#endif
         titleSoundGroupRequest.task = currentDrawingItem;
         requestAudioGroupLoad(&titleSoundGroupRequest);
         file = scene->bootTextures;
@@ -903,6 +947,7 @@ void bootScenes_load(void) {
     }
 }
 
+#if VERSION < VERSION_EU
 void setBootVideoMode(BOOL progressive) {
     if (progressive) {
         currentVideoMode = &videoModeProgressive;
@@ -914,6 +959,7 @@ void setBootVideoMode(BOOL progressive) {
     VIWaitForRetrace();
     VIWaitForRetrace();
 }
+#endif
 
 DrawingSceneStruct* startBootScenes(void) {
     return insertSceneTask(bootScenes_load, currentDrawingItem->priority);

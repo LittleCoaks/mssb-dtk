@@ -17,6 +17,7 @@
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
 #include "main/model/File_0x8001d0d0.h"
+#include "main/system/video_rate.h"
 #include "game/minigame/minigame_effects.h"
 #include "game/minigame/minigame_winner_spotlight.h"
 #include "game/match_setup/match_transitions.h"
@@ -550,10 +551,10 @@ void minigameUpdateResultsScene(void) {
 
     if (tWon == FALSE) {
         // MVP_KIND_WON or earlier: this includes MVP_KIND_NONE, so there is no MVP.
-        if ((g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.framesInGameStatus == minigameResultsFrames[0] &&
+        if ((g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.framesInGameStatus == minigameResultsFrames[VIDEO_RATE][0] &&
              StatsScreenScores.mvpKind <= MVP_KIND_WON) ||
 
-            (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_GameLogic.framesInGameStatus == minigameResultsFrames[0])) {
+            (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_GameLogic.framesInGameStatus == minigameResultsFrames[VIDEO_RATE][0])) {
             BOOL ok = TRUE;
 
             if (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_Minigame.grandPrixFinalHumanCount == 1) {
@@ -674,7 +675,7 @@ void toyFieldUpdateCoinModels(void) {
 
         if (g_Minigame.coinState[i] == 0) {
             rec->visible = FALSE;
-        } else if (g_Minigame.coinFrameCounter[0] > toyField_coinLifetimeFrames[g_Minigame.toyField_coinLifetimeRow * 2 + 1] &&
+        } else if (g_Minigame.coinFrameCounter[0] > toyField_coinLifetimeFrames[VIDEO_RATE][g_Minigame.toyField_coinLifetimeRow * 2 + 1] &&
                    (g_Minigame.coinFrameCounter[0] & 1) != 0) {
             rec->visible = FALSE;
         } else {

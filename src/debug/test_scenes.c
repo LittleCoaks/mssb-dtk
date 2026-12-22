@@ -600,7 +600,7 @@ typedef struct {
     f32 y;
 } GridPoint; // size: 0xC
 
-#define GRID_COLS 112
+#define GRID_COLS EU_VALUE(124, 112)
 #define GRID_ROWS 160
 /* The smallest size the wave test's cols and rows cycle to. */
 #define WAVE_TEST_MIN_GRID_SIZE 2
@@ -718,7 +718,7 @@ void spriteView_loadFile(void) {
 
         slot = getUIContainerSlot(0);
         if (slot == -1) {
-            OSPanic("spr.c", 0xf5, "It is a number not registered. \n");
+            OSPanic("spr.c", EU_VALUE(0xF6, 0xF5), "It is a number not registered. \n");
         }
 
         item->spriteCount = LAYOUT_ELEMENTS(slot)->count;
@@ -1911,7 +1911,7 @@ s32 waveTest_buildVisibleGrid(Mtx44 proj, Mtx view, s32 cols, s32 rows, f32 near
     base[0].y = 0.0f;
     ray[0].x = 0.0f;
     halfW0 = 640.0f * nearZ / 1280.0f / 2.0f;
-    halfH0 = 448.0f * nearZ / 1280.0f / 2.0f;
+    halfH0 = (f32)GAME_SCREEN_HEIGHT * nearZ / 1280.0f / 2.0f;
     nearZ = -nearZ;
     base[0].x = halfW0;
     ray[0].z = 0.0f;
@@ -1923,7 +1923,7 @@ s32 waveTest_buildVisibleGrid(Mtx44 proj, Mtx view, s32 cols, s32 rows, f32 near
     base[0].z = nearZ;
     ray[1].x = 0.0f;
     base[2].x = halfW1;
-    halfH1 = 448.0f * farZ / 1280.0f / 2.0f;
+    halfH1 = (f32)GAME_SCREEN_HEIGHT * farZ / 1280.0f / 2.0f;
     base[2].z = -farZ;
     ray[2].x = halfW0 - halfW1;
     ray[2].z = nearZ - base[2].z;

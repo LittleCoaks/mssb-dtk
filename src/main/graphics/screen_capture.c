@@ -2,6 +2,7 @@
 #include "main/system/scene_task_list.h"
 #include "main/graphics/graphic.h"
 #include "main/graphics/sprt.h"
+#include "main/system/video_rate.h"
 #include "Dolphin/GX/GXFrameBuffer.h"
 #include "Dolphin/GX/GXMisc.h"
 #include "Dolphin/OS/OSThread.h"
@@ -36,8 +37,18 @@ extern void selectSpriteRenderState(int a);
 extern void addDrawCallback(s32 phase, DrawCallbackNode* node);
 extern u8 drawBufferIndex;
 
-/* The UI capture: a 640 x 480 copy of the frame buffer, 2 bytes a texel (RGB565). */
-#define UI_CAPTURE_TEXTURE_SIZE 0x96000
+// The screen that menus and text are laid out on.
+#define UI_SCREEN_HEIGHT 448
+// The height that is captured. The European release reads it from a table, as the height it uses for the 3D view and
+// text differs between 50 and 60 Hz.
+#if VERSION >= VERSION_EU
+#define CAPTURE_HEIGHT screenHeights[videoIs50Hz][0]
+#else
+#define CAPTURE_HEIGHT GAME_SCREEN_HEIGHT
+#endif
+
+/* The UI capture: a copy of the frame buffer, 640 x 480 (528 in Europe), 2 bytes a texel (RGB565). */
+#define UI_CAPTURE_TEXTURE_SIZE (640 * EU_VALUE(528, 480) * 2)
 static u8 UITexture[UI_CAPTURE_TEXTURE_SIZE] __attribute__((aligned(32)));
 UIBlurState screenBlurState;
 void captureFrameCallback(DrawCallbackNode* node);
@@ -55,7 +66,7 @@ struct {
 };
 
 static inline void captureFrame(u16 width, u16 height) {
-    GXSetTexCopySrc(0, 0, GAME_SCREEN_WIDTH, GAME_SCREEN_HEIGHT);
+    GXSetTexCopySrc(0, 0, GAME_SCREEN_WIDTH, CAPTURE_HEIGHT);
     GXSetTexCopyDst(width, height, GX_TF_RGB565, width != GAME_SCREEN_WIDTH);
     GXCopyTex(UITexture, GX_FALSE);
     GXPixModeSync();
@@ -159,7 +170,7 @@ void drawBlurOverlay(void) {
                     screenBlurState.repeat -= (screenBlurState.repeat != 0);
                 } while (screenBlurState.repeat != 0);
             }
-            if (y1 >= (screenBlurState.textureHeight << 10) / GAME_SCREEN_HEIGHT) {
+            if (y1 >= (screenBlurState.textureHeight << 10) / CAPTURE_HEIGHT) {
                 break;
             }
         }
@@ -182,13 +193,13 @@ void drawBlurOverlay(void) {
         quad[1].pos.z = -screenBlurState.scale;
         quad[1].color = color;
         quad[1].s = 0;
-        quad[1].t = (screenBlurState.textureHeight << 10) / GAME_SCREEN_HEIGHT;
+        quad[1].t = (screenBlurState.textureHeight << 10) / UI_SCREEN_HEIGHT;
         quad[2].pos.x = halfW;
         quad[2].pos.y = quad[1].pos.y;
         quad[2].pos.z = -screenBlurState.scale;
         quad[2].color = color;
         quad[2].s = 0x400;
-        quad[2].t = (screenBlurState.textureHeight << 10) / GAME_SCREEN_HEIGHT;
+        quad[2].t = (screenBlurState.textureHeight << 10) / UI_SCREEN_HEIGHT;
         quad[3].pos.x = halfW;
         quad[3].pos.y = halfH;
         quad[3].pos.z = -screenBlurState.scale;
@@ -222,21 +233,21 @@ void captureFullFrame(void) {
     OSThread* thread = OSGetCurrentThread();
 
     if (GXGetCurrentGXThread() == thread) {
-        captureFrame(GAME_SCREEN_WIDTH, GAME_SCREEN_HEIGHT);
+        captureFrame(GAME_SCREEN_WIDTH, CAPTURE_HEIGHT);
     }
 }
 
 void blurOverlayTask(void) {
     if (screenBlurState.flags & UI_BLUR_HALF_RES) {
         screenBlurState.width = (GAME_SCREEN_WIDTH / 2);
-        screenBlurState.height = (GAME_SCREEN_HEIGHT / 2);
+        screenBlurState.height = (CAPTURE_HEIGHT / 2);
         uiTextureObj.width = (GAME_SCREEN_WIDTH / 2);
-        uiTextureObj.height = (GAME_SCREEN_HEIGHT / 2);
+        uiTextureObj.height = (CAPTURE_HEIGHT / 2);
     } else {
         screenBlurState.width = GAME_SCREEN_WIDTH;
-        screenBlurState.height = GAME_SCREEN_HEIGHT;
+        screenBlurState.height = CAPTURE_HEIGHT;
         uiTextureObj.width = GAME_SCREEN_WIDTH;
-        uiTextureObj.height = GAME_SCREEN_HEIGHT;
+        uiTextureObj.height = CAPTURE_HEIGHT;
     }
     if ((screenBlurState.flags & (UI_BLUR_CAPTURE_ONCE | UI_BLUR_CAPTURE_EVERY_FRAME)) == UI_BLUR_CAPTURE_ONCE) {
         captureCallbackNodes.nodes[drawBufferIndex].state = screenBlurState;
@@ -257,9 +268,9 @@ void initScreenBlur(void) {
     screenBlurState.jitterX = 1.0f;
     screenBlurState.jitterY = screenBlurState.jitterX;
     screenBlurState.width = (GAME_SCREEN_WIDTH / 2);
-    screenBlurState.height = (GAME_SCREEN_HEIGHT / 2);
+    screenBlurState.height = (CAPTURE_HEIGHT / 2);
     memset(UITexture, 0, UI_CAPTURE_TEXTURE_SIZE);
-    screenBlurState.textureHeight = GAME_SCREEN_HEIGHT;
+    screenBlurState.textureHeight = UI_SCREEN_HEIGHT;
     screenBlurState.red = 0xFF;
     screenBlurState.green = 0xFF;
     screenBlurState.blue = 0xFF;

@@ -1041,7 +1041,7 @@ void toyField_setPanelTevMode(ToyFieldObj* obj) {
         disp = obj->extraModel->actor->boneArray[1]->dispObj;
         textures = disp->textureData;
         if (disp->displayData->displayStateList[2].id != TOY_DISPLAY_TEV) {
-            OSPanic("sta_c6.c", 0x713, "参照するディスプレイステートがTEV設定部分じゃないです\n");
+            OSPanic("sta_c6.c", EU_VALUE(0x718, 0x713), "参照するディスプレイステートがTEV設定部分じゃないです\n");
         }
         if (obj->type == 2) {
             ((ToyTevSetting*)textures->texturePalette)->mode = 1;

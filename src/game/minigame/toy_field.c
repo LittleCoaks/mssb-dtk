@@ -40,6 +40,7 @@
 #include "main/ui/File_0x800203e0.h"
 #include "main/graphics/File_0x80052f98.h"
 #include "main/system/scene_task_list.h"
+#include "main/system/video_rate.h"
 #include "HugeAnimStruct.h"
 #include "game/minigame/minigame_winner_spotlight.h"
 #include "game/minigame/minigame_framework.h"
@@ -111,8 +112,11 @@ f32 toyFieldFielderStartCoords[6] = {
     12.0f, 40.0f,
     -12.0f, 40.0f,
 };
-s16 toyField_turnEndFadeFrames[4] = {
-    120, 90, 20, 0,
+s16 toyField_turnEndFadeFrames[VIDEO_RATES][3] = {
+    { 120, 90, 20 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 100, 75, 18 },
+#endif
 };
 u8 toyField_turnsByInningOption[8] = {
     0x0A, 0x14, 0x1E, 0x28, 0x32, 0x0A, 0x00, 0x00,
@@ -129,8 +133,11 @@ u8 toyField_panelResults[12] = {
     10,
     11,
 };
-s16 toyField_slotConsts[6] = {
-    10, 20, 30, 10, 100, 0,
+s16 toyField_slotConsts[VIDEO_RATES][6] = {
+    { 10, 20, 30, 10, 100, 0 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 8, 17, 25, 8, 100, 0 },
+#endif
 };
 s16 toyField_reelSymbols[3][TOY_FIELD_REEL_SYMBOL_COUNT] = {
     { 0, 2, 3, 4, 5, 6, 7 },
@@ -211,11 +218,17 @@ u8 lbl_3_data_18B68[32] = {
 f32 toyField_coinPickupRadii[5] = {
     0.84f, 0.88f, 0.92f, 0.96f, 1.0f,
 };
-f32 toyField_coinPhysicsConsts[5] = {
-    0.004f, 0.985f, 0.65f, 0.5f, 1.5f,
+f32 toyField_coinPhysicsConsts[VIDEO_RATES][5] = {
+    { 0.004f, 0.985f, 0.65f, 0.5f, 1.5f },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 0.004f, 0.985f, 0.65f, 0.5f, 1.5f },
+#endif
 };
-s16 toyField_coinLifetimeFrames[4] = {
-    240, 180, 180, 150,
+s16 toyField_coinLifetimeFrames[VIDEO_RATES][4] = {
+    { 240, 180, 180, 150 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 200, 150, 150, 125 },
+#endif
 };
 typedef struct {
     s16 batter;
@@ -249,8 +262,11 @@ ToyFieldScore toyFieldScoreTable[24] = {
     {-30, 30, 0},
     {20, -20, 0},
 };
-s16 minigameTuningConstants[10] = {
-    100, 180, 600, 279, 3, 1, 60, 70, 2, 0,
+s16 minigameTuningConstants[VIDEO_RATES][9] = {
+    { 100, 180, 600, 279, 3, 1, 60, 70, 2 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 100, 150, 500, 233, 3, 1, 50, 70, 2 },
+#endif
 };
 
 #define TOY_FIELD_COIN_COUNT 100
@@ -263,10 +279,10 @@ s16 minigameTuningConstants[10] = {
         (counter) = 0xFF;                   \
     }
 
-#define TOY_FIELD_COIN_GRAVITY (toyField_coinPhysicsConsts[0])
-#define TOY_FIELD_COIN_DAMPING (toyField_coinPhysicsConsts[1])
-#define TOY_FIELD_COIN_BOUNCE (toyField_coinPhysicsConsts[2])
-#define TOY_FIELD_COIN_FLOOR (toyField_coinPhysicsConsts[3])
+#define TOY_FIELD_COIN_GRAVITY (toyField_coinPhysicsConsts[VIDEO_RATE][0])
+#define TOY_FIELD_COIN_DAMPING (toyField_coinPhysicsConsts[VIDEO_RATE][1])
+#define TOY_FIELD_COIN_BOUNCE (toyField_coinPhysicsConsts[VIDEO_RATE][2])
+#define TOY_FIELD_COIN_FLOOR (toyField_coinPhysicsConsts[VIDEO_RATE][3])
 #define TOY_FIELD_COIN_VISIBLE(i) (g_Minigame.coinState[i])
 #define TOY_FIELD_COIN_POSITION(i) (g_Minigame.coinPos[i])
 #define TOY_FIELD_COIN_VELOCITY(i) (g_Minigame.coinVelocity[i])
@@ -491,7 +507,7 @@ void toyFieldInit(void) {
 void initializeMinigameData(void) {
     int i;
     for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
-        g_Minigame.miniGameCurrentPoints[i] = minigameTuningConstants[0];
+        g_Minigame.miniGameCurrentPoints[i] = minigameTuningConstants[VIDEO_RATE][0];
         g_Minigame.playerSlots.rank[i] = 0;
         g_Minigame.playerSlots.participantSlot[i] = -1;
         g_Minigame.playerSlots.fielderIndex[i] = -1;
@@ -1083,13 +1099,13 @@ void toyField_resetPlayStructs(void) {
 void toyFieldAtBatOutcome(void) {
     if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_JUST_ENDED) {
         g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_COUNTDOWN;
-        g_GameLogic.CountdownUntilFade = toyField_turnEndFadeFrames[0];
+        g_GameLogic.CountdownUntilFade = toyField_turnEndFadeFrames[VIDEO_RATE][0];
     }
     g_GameLogic.CountdownUntilFade--;
-    if (g_Minigame.toyField_pointsCountingInd != 0 && g_GameLogic.CountdownUntilFade < toyField_turnEndFadeFrames[1]) {
-        g_GameLogic.CountdownUntilFade = toyField_turnEndFadeFrames[1];
+    if (g_Minigame.toyField_pointsCountingInd != 0 && g_GameLogic.CountdownUntilFade < toyField_turnEndFadeFrames[VIDEO_RATE][1]) {
+        g_GameLogic.CountdownUntilFade = toyField_turnEndFadeFrames[VIDEO_RATE][1];
     }
-    if (g_GameLogic.CountdownUntilFade == toyField_turnEndFadeFrames[1] - 10) {
+    if (g_GameLogic.CountdownUntilFade == toyField_turnEndFadeFrames[VIDEO_RATE][1] - 10) {
         toyFieldQueueTurnEndText();
     }
     if (g_GameLogic.CountdownUntilFade == 7) {
@@ -1103,7 +1119,7 @@ void toyFieldAtBatOutcome(void) {
 // .text:0x000DD9A4 size:0x3BC mapped:0x8071CA38
 void toyFieldLiveBall(void) {
     if (g_Minigame.TF_framesSinceHittingPanel != 0 && g_Ball.fielderWBallIndex < 0) {
-        if (g_Minigame.TF_framesSinceHittingPanel < minigameTuningConstants[6]) {
+        if (g_Minigame.TF_framesSinceHittingPanel < minigameTuningConstants[VIDEO_RATE][6]) {
             g_Minigame.TF_framesSinceHittingPanel++;
         } else if (g_Minigame.TF_ballDespawnedInd == FALSE) {
             g_Minigame.TF_ballDespawnedInd = TRUE;
@@ -1133,22 +1149,22 @@ void toyFieldLiveBall(void) {
 void toyFieldLiveBallOutcome(void) {
     if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_JUST_ENDED) {
         g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_COUNTDOWN;
-        g_GameLogic.CountdownUntilFade = toyField_turnEndFadeFrames[0];
+        g_GameLogic.CountdownUntilFade = toyField_turnEndFadeFrames[VIDEO_RATE][0];
         if (g_Minigame.toyField_turnResult == TOY_FIELD_RESULT_FOUL && g_Ball.foulBuntStrikeoutInd == 0) {
-            g_GameLogic.CountdownUntilFade = toyField_turnEndFadeFrames[2];
+            g_GameLogic.CountdownUntilFade = toyField_turnEndFadeFrames[VIDEO_RATE][2];
         }
     }
     g_GameLogic.CountdownUntilFade--;
-    if (g_Minigame.toyField_pointsCountingInd != 0 && g_Minigame.toyField_allPanelsBonusState == TOY_FIELD_ALL_PANELS_NONE && g_GameLogic.CountdownUntilFade < toyField_turnEndFadeFrames[1]) {
-        g_GameLogic.CountdownUntilFade = toyField_turnEndFadeFrames[1];
+    if (g_Minigame.toyField_pointsCountingInd != 0 && g_Minigame.toyField_allPanelsBonusState == TOY_FIELD_ALL_PANELS_NONE && g_GameLogic.CountdownUntilFade < toyField_turnEndFadeFrames[VIDEO_RATE][1]) {
+        g_GameLogic.CountdownUntilFade = toyField_turnEndFadeFrames[VIDEO_RATE][1];
     }
-    if (g_Minigame.toyField_coinsRemaining != 0 && g_GameLogic.CountdownUntilFade < toyField_turnEndFadeFrames[1]) {
-        g_GameLogic.CountdownUntilFade = toyField_turnEndFadeFrames[1];
+    if (g_Minigame.toyField_coinsRemaining != 0 && g_GameLogic.CountdownUntilFade < toyField_turnEndFadeFrames[VIDEO_RATE][1]) {
+        g_GameLogic.CountdownUntilFade = toyField_turnEndFadeFrames[VIDEO_RATE][1];
     }
 
     if (g_Minigame.toyField_allPanelsBonusState != TOY_FIELD_ALL_PANELS_NONE && g_Minigame.toyField_allPanelsBonusState < TOY_FIELD_ALL_PANELS_DONE) {
         int i;
-        if (g_GameLogic.CountdownUntilFade <= toyField_turnEndFadeFrames[1] - 10) {
+        if (g_GameLogic.CountdownUntilFade <= toyField_turnEndFadeFrames[VIDEO_RATE][1] - 10) {
             g_GameLogic.CountdownUntilFade++;
         }
         if (g_Minigame.toyField_allPanelsBonusState == TOY_FIELD_ALL_PANELS_START) {
@@ -1165,7 +1181,7 @@ void toyFieldLiveBallOutcome(void) {
             }
         }
         SATURATING_INCREMENT(g_Minigame.toyField_allPanelsBonusFrames);
-        if (g_Minigame.toyField_allPanelsBonusFrames > minigameTuningConstants[3]) {
+        if (g_Minigame.toyField_allPanelsBonusFrames > minigameTuningConstants[VIDEO_RATE][3]) {
             g_Minigame.toyField_allPanelsBonusState = TOY_FIELD_ALL_PANELS_DONE;
         }
     }
@@ -1173,11 +1189,11 @@ void toyFieldLiveBallOutcome(void) {
     if (g_Minigame.TF_ballDespawnedInd == FALSE && g_Ball.fielderWBallIndex < 0 && g_Ball.deadBallReason == DEAD_BALL_REASON_NONE &&
         g_Ball.AtBat_ContactResult >= 0) {
         if (g_GameLogic.CountdownUntilFade <=
-            toyField_turnEndFadeFrames[1] - 10 + specialFielderActionConstants.standardCatchSearchFrames) {
+            toyField_turnEndFadeFrames[VIDEO_RATE][1] - 10 + specialFielderActionConstants[VIDEO_RATE].standardCatchSearchFrames) {
             g_GameLogic.CountdownUntilFade++;
         }
     }
-    if (g_GameLogic.CountdownUntilFade == toyField_turnEndFadeFrames[1] - 10) {
+    if (g_GameLogic.CountdownUntilFade == toyField_turnEndFadeFrames[VIDEO_RATE][1] - 10) {
         if (g_Minigame.toyField_runsAwardState == TOY_FIELD_RUNS_AWARD_START || g_Minigame.toyField_runsAwardState == TOY_FIELD_RUNS_AWARD_AWARDED || (g_Minigame.toyField_runsAwardState != TOY_FIELD_RUNS_AWARD_BANNER_DONE && g_Minigame.toyField_runsScored != 0)) {
             g_GameLogic.CountdownUntilFade++;
         } else {
@@ -1224,7 +1240,7 @@ void toyFieldInningTransition(void) {
     switch (g_GameLogic.gameStatusStep) {
     case TOY_FIELD_INNING_STEP_PICK_ROSTER:
         if (g_Minigame.toyField_turnNumber == 0) {
-            if (RandomInt_Sim(100) < minigameTuningConstants[7] || g_Minigame.humanPlayerCount == 4) {
+            if (RandomInt_Sim(100) < minigameTuningConstants[VIDEO_RATE][7] || g_Minigame.humanPlayerCount == 4) {
                 int attempts = 0;
                 do {
                     g_Minigame.rosterID = RandomInt_Sim(4);
@@ -1244,9 +1260,9 @@ void toyFieldInningTransition(void) {
         break;
     case TOY_FIELD_INNING_STEP_WAIT:
         done = FALSE;
-        if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2]) {
+        if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[VIDEO_RATE][2]) {
             done = TRUE;
-        } else if (g_GameLogic.framesInGameStatus_copy >= minigameTuningConstants[1]) {
+        } else if (g_GameLogic.framesInGameStatus_copy >= minigameTuningConstants[VIDEO_RATE][1]) {
             if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
                 done = TRUE;
             }
@@ -1802,12 +1818,12 @@ void toyField_processBallResult(void) {
                 for (i = 0; i < 3; i++) {
                     u8 state = g_Minigame.toyField_reelState[i];
                     if (state == TOY_FIELD_REEL_SPINNING) {
-                        if (g_Minigame.toyField_slotSpinFrames > toyField_slotConsts[i]) {
+                        if (g_Minigame.toyField_slotSpinFrames > toyField_slotConsts[VIDEO_RATE][i]) {
                             g_Minigame.toyField_reelState[i] = TOY_FIELD_REEL_SLOWING;
                         }
                     } else if (state == TOY_FIELD_REEL_SLOWING) {
                         if (i == 0) {
-                            if (g_Minigame.toyField_slotSpinFrames > toyField_slotConsts[3]) {
+                            if (g_Minigame.toyField_slotSpinFrames > toyField_slotConsts[VIDEO_RATE][3]) {
                                 g_Minigame.toyField_reelState[i] = TOY_FIELD_REEL_STOPPING;
                             }
                         } else if (i == 2) {
@@ -1885,7 +1901,7 @@ void toyFieldUpdateCoins(void) {
         SATURATING_INCREMENT(g_Minigame.coinFrameCounter[0]);
         for (i = 0; i < TOY_FIELD_COIN_COUNT; i++) {
             if (TOY_FIELD_COIN_VISIBLE(i) != 0) {
-                if (g_Minigame.coinFrameCounter[0] > toyField_coinLifetimeFrames[g_Minigame.toyField_coinLifetimeRow * 2]) {
+                if (g_Minigame.coinFrameCounter[0] > toyField_coinLifetimeFrames[VIDEO_RATE][g_Minigame.toyField_coinLifetimeRow * 2]) {
                     TOY_FIELD_COIN_VISIBLE(i) = FALSE;
                 } else {
                     TOY_FIELD_COIN_VELOCITY(i).y -= TOY_FIELD_COIN_GRAVITY;
@@ -1939,7 +1955,7 @@ void toyFieldUpdateCoins(void) {
                 if (distance < toyField_coinPickupRadii[TOY_FIELD_FIELDER(slot).Weight]) {
                     TOY_FIELD_COIN_VISIBLE(i) = FALSE;
                     g_Minigame.miniGameCurrentPoints[slot] +=
-                        minigameTuningConstants[8] * g_Minigame.toyField_pointMultiplier;
+                        minigameTuningConstants[VIDEO_RATE][8] * g_Minigame.toyField_pointMultiplier;
                     if (--g_Minigame.toyField_coinsRemaining == 0 && g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
                         g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
                     }
@@ -1951,7 +1967,7 @@ void toyFieldUpdateCoins(void) {
             }
         }
 
-        if (g_Minigame.coinFrameCounter[0] > toyField_coinLifetimeFrames[g_Minigame.toyField_coinLifetimeRow * 2]) {
+        if (g_Minigame.coinFrameCounter[0] > toyField_coinLifetimeFrames[VIDEO_RATE][g_Minigame.toyField_coinLifetimeRow * 2]) {
             if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
                 g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_JUST_ENDED;
             }
@@ -2031,11 +2047,11 @@ void toyField_startSlotMachine(void) {
         if (g_Minigame.toyField_runnerOnFirst == 0 && g_Minigame.toyField_runnerOnSecond == 0 &&
             g_Minigame.toyField_runnerOnThird == 0) {
             g_Minigame.toyField_slotEvent = TOY_FIELD_SLOT_EVENT_OUT;
-        } else if (rand() % 100 < toyField_slotConsts[5]) {
+        } else if (rand() % 100 < toyField_slotConsts[VIDEO_RATE][5]) {
             g_Minigame.toyField_slotEvent = TOY_FIELD_SLOT_EVENT_OUT;
         }
         if (g_Minigame.toyField_slotEvent == TOY_FIELD_SLOT_EVENT_OUT) {
-            if (rand() % 99 < toyField_slotConsts[4]) {
+            if (rand() % 99 < toyField_slotConsts[VIDEO_RATE][4]) {
                 special = TRUE;
             }
         }
@@ -2220,7 +2236,7 @@ void toyField_updateAllPanelsBonus(void) {
         }
     }
     SATURATING_INCREMENT(g_Minigame.toyField_allPanelsBonusFrames);
-    if (g_Minigame.toyField_allPanelsBonusFrames > minigameTuningConstants[3]) {
+    if (g_Minigame.toyField_allPanelsBonusFrames > minigameTuningConstants[VIDEO_RATE][3]) {
         g_Minigame.toyField_allPanelsBonusState = TOY_FIELD_ALL_PANELS_DONE;
     }
 }

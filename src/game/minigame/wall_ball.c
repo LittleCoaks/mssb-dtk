@@ -34,8 +34,9 @@
 #include "game/minigame/minigame_tables.h"
 #include "main/effects/dust.h"
 #include "main/system/sub.h"
+#include "main/system/video_rate.h"
 
-extern s16 chargePitchFrames[];
+extern s16 chargePitchFrames[VIDEO_RATES][3];
 extern f32 fieldingStartingCoords_regular[];
 extern u8 menuFxVolumes[0x10];
 extern u8 sceneTransition[0x1C];
@@ -301,8 +302,8 @@ void wallBallRoundIntro(void) {
         g_GameLogic.gameStatusStep = WALL_BALL_INTRO_STEP_WAIT_SKIP;
         break;
     case WALL_BALL_INTRO_STEP_WAIT_SKIP:
-        if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2] ||
-            (g_GameLogic.framesInGameStatus >= minigameTuningConstants[1] &&
+        if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[VIDEO_RATE][2] ||
+            (g_GameLogic.framesInGameStatus >= minigameTuningConstants[VIDEO_RATE][1] &&
              checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_START | INPUT_BUTTON_A))) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             g_GameLogic.gameStatusStep = WALL_BALL_INTRO_STEP_FADE_OUT;
@@ -371,10 +372,10 @@ void wallBallCalculatePointsAndEndTurn(void) {
                    g_Pitcher.currentStateFrameCounter == 74) {
             g_Minigame.wallBall_finishPitcherAnimInd = 1;
         }
-    } else if (g_Minigame.postBallStoppedCounter > wallBall_frameConsts[2]) {
+    } else if (g_Minigame.postBallStoppedCounter > wallBall_frameConsts[VIDEO_RATE][2]) {
         turnEnded = TRUE;
     } else if (g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE &&
-               g_Minigame.postBallStoppedCounter == wallBall_frameConsts[2]) {
+               g_Minigame.postBallStoppedCounter == wallBall_frameConsts[VIDEO_RATE][2]) {
         g_Minigame.wallBall_finishPitcherAnimInd = 1;
     }
 
@@ -474,7 +475,7 @@ void wallBallCalculatePointsAndEndTurn(void) {
 void wallBallTurnOverCountdown(void) {
     if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_JUST_ENDED) {
         g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_COUNTDOWN;
-        g_GameLogic.CountdownUntilFade = wallBall_frameConsts[0];
+        g_GameLogic.CountdownUntilFade = wallBall_frameConsts[VIDEO_RATE][0];
     }
     g_GameLogic.CountdownUntilFade--;
     if (g_GameLogic.CountdownUntilFade == 7) {
@@ -537,7 +538,7 @@ void wallBallRotatePitchers(int force) {
             return;
         }
     }
-    if (g_Minigame.wallBallPitcherRotationCounter >= wallBall_frameConsts[1]) {
+    if (g_Minigame.wallBallPitcherRotationCounter >= wallBall_frameConsts[VIDEO_RATE][1]) {
         g_Minigame.wallBallRotatePitchersInd = FALSE;
         for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.playerSlots.characterIndex[i] >= 0) {
@@ -549,7 +550,7 @@ void wallBallRotatePitchers(int force) {
     }
 
     {
-        f32 frames = (f32)(wallBall_frameConsts[1] - g_Minigame.wallBallPitcherRotationCounter);
+        f32 frames = (f32)(wallBall_frameConsts[VIDEO_RATE][1] - g_Minigame.wallBallPitcherRotationCounter);
         f32 factor = 1.0f / frames;
         for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.playerSlots.characterIndex[i] >= 0) {
@@ -779,9 +780,9 @@ void wallBallDropInNewWalls(void) {
     for (i = 0; i < WALL_BALL_WALL_COUNT; i++) {
         WallBallWall* wall = &g_Minigame.wallBallWalls[i];
         if (wall->state == WALL_BALL_WALL_STATE_SLIDING_FORWARD) {
-            wall->pos.x += wallBall_wallStateOffsets[3];
-            wall->pos.y += wallBall_wallStateOffsets[4];
-            wall->pos.z += wallBall_wallStateOffsets[5];
+            wall->pos.x += wallBall_wallStateOffsets[VIDEO_RATE][3];
+            wall->pos.y += wallBall_wallStateOffsets[VIDEO_RATE][4];
+            wall->pos.z += wallBall_wallStateOffsets[VIDEO_RATE][5];
             if (wall->pos.z >= wall->targetPos.z) {
                 wall->pos.z = wall->targetPos.z;
                 wall->state = WALL_BALL_WALL_STATE_STANDING;
@@ -794,9 +795,9 @@ void wallBallDropInNewWalls(void) {
         for (i = 0; i < WALL_BALL_WALL_COUNT; i++) {
             WallBallWall* wall = &g_Minigame.wallBallWalls[i];
             if (wall->state == WALL_BALL_WALL_STATE_DROPPING_IN) {
-                wall->pos.x += wallBall_wallStateOffsets[0];
-                wall->pos.y += wallBall_wallStateOffsets[1];
-                wall->pos.z += wallBall_wallStateOffsets[2];
+                wall->pos.x += wallBall_wallStateOffsets[VIDEO_RATE][0];
+                wall->pos.y += wallBall_wallStateOffsets[VIDEO_RATE][1];
+                wall->pos.z += wallBall_wallStateOffsets[VIDEO_RATE][2];
                 if (wall->pos.y <= wall->targetPos.y) {
                     wall->pos.y = wall->targetPos.y;
                     wall->state = WALL_BALL_WALL_STATE_STANDING;
@@ -840,17 +841,17 @@ void wallBallHandleWallHit(void) {
                     g_Minigame.coinPos[coin].y = wallBall_coinSpawnPositions[wall->row].y;
                     g_Minigame.coinPos[coin].z = wallBall_coinSpawnPositions[wall->row].z;
                     angle = MTXDegToRad((f32)(rand() % 180));
-                    g_Minigame.coinVelocity[coin].x = wallBall_coinPhysicsConsts[1] * (f32)cos(angle);
-                    g_Minigame.coinVelocity[coin].z = wallBall_coinPhysicsConsts[1] * (f32)sin(angle);
-                    g_Minigame.coinVelocity[coin].y = wallBall_coinPhysicsConsts[0];
+                    g_Minigame.coinVelocity[coin].x = wallBall_coinPhysicsConsts[VIDEO_RATE][1] * (f32)cos(angle);
+                    g_Minigame.coinVelocity[coin].z = wallBall_coinPhysicsConsts[VIDEO_RATE][1] * (f32)sin(angle);
+                    g_Minigame.coinVelocity[coin].y = wallBall_coinPhysicsConsts[VIDEO_RATE][0];
                     if ((u8)--count == 0) break;
                 }
             }
             rumblePlayer(g_Minigame.playerSlots.characterIndex[(s8)g_Minigame.minigamePlayerSelectedOrder], 0);
         } else {
             wall->tiltAngle = 0.0f;
-            wall->tiltVelocity = wallBall_wallMotionConsts[0];
-            wall->tiltAcceleration = wallBall_wallMotionConsts[1];
+            wall->tiltVelocity = wallBall_wallMotionConsts[VIDEO_RATE][0];
+            wall->tiltAcceleration = wallBall_wallMotionConsts[VIDEO_RATE][1];
             callSfx(0x2E1);
             wallBallBounceBallOffWall();
         }
@@ -898,8 +899,8 @@ void wallBallUpdateWallWobble(void) {
         }
 
         if (crossed) {
-            wall->tiltVelocity *= wallBall_wallMotionConsts[2];
-            if (fabs(wall->tiltVelocity) < wall->tiltAcceleration * wallBall_wallMotionConsts[2]) {
+            wall->tiltVelocity *= wallBall_wallMotionConsts[VIDEO_RATE][2];
+            if (fabs(wall->tiltVelocity) < wall->tiltAcceleration * wallBall_wallMotionConsts[VIDEO_RATE][2]) {
                 wall->tiltAcceleration = 0.0f;
                 wall->tiltVelocity = 0.0f;
                 wall->tiltAngle = 0.0f;
@@ -983,14 +984,14 @@ void wallBallUpdateCoins(void) {
             g_Minigame.coinPos[i].x += g_Minigame.coinVelocity[i].x;
             g_Minigame.coinPos[i].y += g_Minigame.coinVelocity[i].y;
             g_Minigame.coinPos[i].z += g_Minigame.coinVelocity[i].z;
-            g_Minigame.coinVelocity[i].y -= wallBall_coinPhysicsConsts[2];
-            if (g_Minigame.coinPos[i].y < sD_coinPhysicsConsts[14]) {
-                g_Minigame.coinPos[i].y = sD_coinPhysicsConsts[14];
-                g_Minigame.coinVelocity[i].y = -g_Minigame.coinVelocity[i].y * wallBall_coinPhysicsConsts[3];
-                g_Minigame.coinVelocity[i].x *= wallBall_coinPhysicsConsts[4];
-                g_Minigame.coinVelocity[i].z *= wallBall_coinPhysicsConsts[4];
+            g_Minigame.coinVelocity[i].y -= wallBall_coinPhysicsConsts[VIDEO_RATE][2];
+            if (g_Minigame.coinPos[i].y < sD_coinPhysicsConsts[VIDEO_RATE][14]) {
+                g_Minigame.coinPos[i].y = sD_coinPhysicsConsts[VIDEO_RATE][14];
+                g_Minigame.coinVelocity[i].y = -g_Minigame.coinVelocity[i].y * wallBall_coinPhysicsConsts[VIDEO_RATE][3];
+                g_Minigame.coinVelocity[i].x *= wallBall_coinPhysicsConsts[VIDEO_RATE][4];
+                g_Minigame.coinVelocity[i].z *= wallBall_coinPhysicsConsts[VIDEO_RATE][4];
             }
-            if (g_Minigame.coinFrameCounter[i] > wallBall_frameConsts[4]) {
+            if (g_Minigame.coinFrameCounter[i] > wallBall_frameConsts[VIDEO_RATE][4]) {
                 g_Minigame.coinState[i] = FALSE;
             }
         }
@@ -1102,7 +1103,7 @@ void wallBallMultiplayer_AIControl(void) {
             base->wallBallAISwitchVar = WALL_BALL_AI_STATE_PERFECT_PITCH_FILL_BAR;
             break;
         case WALL_BALL_AI_STATE_PERFECT_PITCH_FILL_BAR:
-            if (g_Pitcher.windupCountdownUntilBallReleased < chargePitchFrames[2]) {
+            if (g_Pitcher.windupCountdownUntilBallReleased < chargePitchFrames[VIDEO_RATE][2]) {
                 base->wallBallAISwitchVar = WALL_BALL_AI_STATE_UNKNOWN_9;
             } else {
                 g_Minigame.aiInputs[character].buttonInput |= INPUT_BUTTON_A;

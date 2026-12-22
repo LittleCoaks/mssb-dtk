@@ -11,6 +11,7 @@
 #include "main/model/File_0x8001b80c.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/system/system_state.h"
+#include "main/system/video_rate.h"
 
 // 0x8004ABD8-0x8004B284: one translation unit by its .sdata/.sbss/.sdata2/.data
 // (docs/splits.md, 2026-11-21): the former effects/hand_foot_effects.c, File_0x8004ac00.c
@@ -219,7 +220,7 @@ void pitcherTakesMoundEffect(CharacterModel* obj, int arg1, int arg2, f32 frame)
     if (obj->charId == CHAR_ID_MARIO) {
         if (frame >= (f32)marioHandFireStartFrame && frame <= (f32)lbl_803CB850[0]) {
             setHandOnFireAsPitcher = TRUE;
-            if (frame == 0.5) {
+            if (IS_ANIMATION_FRAME(frame, 0.5)) {
                 marioHandFireStarted = TRUE;
             } else {
                 marioHandFireStarted = FALSE;

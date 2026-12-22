@@ -16,6 +16,7 @@
 #include "game/practice/practice_menu.h"
 #include "game/math/saturating_increment.h"
 #include "main/model/File_0x8001594c.h"
+#include "main/system/video_rate.h"
 #include "game/hud/match_hud_state.h"
 
 
@@ -268,7 +269,7 @@ void freeFieldingPracticeTransition(void) {
 }
 
 void practice_startPitchAfter90Frames(void) {
-    if (g_Pitcher.currentStateFrameCounter > practicePitchDelayFrames[0]) {
+    if (g_Pitcher.currentStateFrameCounter > practicePitchDelayFrames[VIDEO_RATE][0]) {
         pitcherAITransitionFromPrePitchToWindup(2);
     }
 }

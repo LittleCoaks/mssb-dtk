@@ -19,6 +19,7 @@
 #include "game/practice/player_control_transition.h"
 #include "game/hud/match_hud_state.h"
 #include "main/system/system_state.h"
+#include "main/system/video_rate.h"
 #include "menus/system/menu_sounds.h"
 
 extern SceneChangeState sceneTransition;
@@ -153,8 +154,11 @@ u8 guidedPracticeThresholds[4][4] = {
     { 5, 5, 5, 5 },
 };
 
-s16 battingPractice_resultDelayFrames[1] = {
+s16 battingPractice_resultDelayFrames[VIDEO_RATES] = {
     90,
+#if VERSION >= VERSION_EU // 50 Hz
+    75,
+#endif
 };
 
 s16 hitVarsForFieldingPractice[10][3] = {
@@ -209,8 +213,11 @@ s16 hitVarsForFieldingPractice_level3[10][3] = {
     { 150, 240, 1400 },
 };
 
-s16 fieldingPractice_frameThresholds[8] = {
-    60, 120, 90, 120, 300, 90, 120, 0,
+s16 fieldingPractice_frameThresholds[VIDEO_RATES][7] = {
+    { 60, 120, 90, 120, 300, 90, 120 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 50, 100, 75, 100, 250, 75, 100 },
+#endif
 };
 
 u8 baserunningPractice_activeRunners[16] = {
@@ -221,7 +228,12 @@ u8 practiceMenu_baserunningPreviewChars[4] = {
     0x01, 0x00, 0x06, 0x0A,
 };
 
-s16 practicePitchDelayFrames[2] = { 90, 90 };
+s16 practicePitchDelayFrames[VIDEO_RATES][2] = {
+    { 90, 90 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 75, 75 },
+#endif
+};
 
 void* practice_instructions_pitchingPtrs[4] = { practice_instructions_pitching_level0, practice_instructions_pitching_level1, practice_instructions_pitching_level2, practice_instructions_pitching_level3 };
 

@@ -45,11 +45,23 @@ typedef struct SystemState {
     /* 0x28 */ u8 animationsFrozen;
     /* 0x29 */ u8 bootEntry;         // BOOT_ENTRY
     /* 0x2A */ u8 demoState;         // DEMO_STATE
-#if VERSION >= VERSION_US
+#if VERSION >= VERSION_EU
+    /* 0x2B */ u8 is50Hz;            // 0 at 60 Hz, 1 at 50 Hz (video_rate.h)
+    /* 0x2C */ u8 _2C[0x30 - 0x2C];
+#elif VERSION >= VERSION_US
     /* 0x2B */ u8 _2B[0x30 - 0x2B];
 #endif
 } SystemState; // size 0x30, 0x28 in GYQJ01
 
 extern SystemState g_System;
+
+/* OSGetResetCode's bit for a restart that the game asked for. The low bits are the code it passed. */
+#define OS_RESET_CODE_FROM_GAME 0x80000000
+#if VERSION >= VERSION_EU
+#define RESET_CODE_60HZ 2
+#define RESET_CODE_HEALTH_WARNING_SHOWN 4 // start from the logos
+#define RESET_CODE_VIDEO_RATE_CHOSEN 8    // don't ask for 50 or 60 Hz again
+#define HAS_RESET_CODE(bit) ((g_System.resetCode & (OS_RESET_CODE_FROM_GAME | (bit))) == (OS_RESET_CODE_FROM_GAME | (bit)))
+#endif
 
 #endif // !__SYSTEM_SYSTEM_STATE_H_

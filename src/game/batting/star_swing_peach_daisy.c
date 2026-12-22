@@ -7,10 +7,11 @@
 #include "Dolphin/rand.h"
 #include "game/animation/scene_fx.h"
 #include "main/effects/particle_effects.h"
+#include "main/system/video_rate.h"
 #include "Dolphin/stl.h"
 #include "static/UnknownHomes_Static.h"
 
-extern s16 pitchConstantsArray[][7];
+extern s16 pitchConstantsArray[VIDEO_RATES][19][7];
 
 extern void setDaisyStarEffectTarget(VecXYZ* pos);
 extern void setPeachStarEffectTarget(VecXYZ* pos);
@@ -59,7 +60,7 @@ static DaisyStarEffectParams daisyPitchEffect = {
 // .text:0x0015C024 size:0x20C mapped:0x8079B0B8
 void peachDaisyStarPitch_stepPhysics(VecXYZ* pos, VecXYZ* vel, VecXYZ* accel, BOOL applySteer) {
     f32 steer = 0.0f;
-    s16* pc = pitchConstantsArray[g_Pitcher.specialPitchTypeCode];
+    s16* pc = pitchConstantsArray[VIDEO_RATE][g_Pitcher.specialPitchTypeCode];
 
     if (pos->z <= g_Pitcher.pitchZ_whenAirResistanceStarts) {
         f32 z = vel->z - vel->z * g_Pitcher.airResistance_veloAdj;

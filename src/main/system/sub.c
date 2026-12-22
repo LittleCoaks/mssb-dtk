@@ -137,7 +137,7 @@ int copyTextureRect(TextureBody* src, TextureBody* dst, int srcX, int srcY, int 
 
 void gOz_GXSetTexture(GXTevMode mode, int texCoordFrac, BOOL useNormals) {
     if (OSGetCurrentThread() != GXGetCurrentGXThread()) {
-        OSPanic("sub.c", US_JP(674, 673), "gOz_GXSetTexture was called in thread that is not current GX thread.\n");
+        OSPanic("sub.c", EU_US_JP(675, 674, 673), "gOz_GXSetTexture was called in thread that is not current GX thread.\n");
     }
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -194,7 +194,7 @@ void SetDisplayStateTexture(TextureBody* tex, int texMap, int tlutName) {
     u16 dim;
 
     if (OSGetCurrentThread() != GXGetCurrentGXThread()) {
-        OSPanic("sub.c", US_JP(574, 573), "gOz_GXSetTexture was called in thread that is not current GX thread.\n");
+        OSPanic("sub.c", EU_US_JP(575, 574, 573), "gOz_GXSetTexture was called in thread that is not current GX thread.\n");
     }
     if (tex == NULL) {
         tex = &nullTex;

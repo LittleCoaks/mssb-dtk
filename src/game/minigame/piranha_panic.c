@@ -31,6 +31,7 @@
 #include "game/minigame/minigame_tables.h"
 #include "game/minigame/minigame_effects.h"
 #include "main/system/system_state.h"
+#include "main/system/video_rate.h"
 
 
 f32 pP_piranhaRestAngles[3] = { 0.5f, 0.0f, -0.5f };
@@ -248,13 +249,13 @@ typedef enum _PP_INTRO_STEP {
 void pP_RoundIntro(void) {
     switch (g_GameLogic.gameStatusStep) {
         case PP_INTRO_STEP_START:
-            minigameQueueHudEvent(MINIGAME_HUD_EVENT_START, minigameIntroFrames[0]);
+            minigameQueueHudEvent(MINIGAME_HUD_EVENT_START, minigameIntroFrames[VIDEO_RATE][0]);
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic.gameStatusStep = PP_INTRO_STEP_WAIT;
             break;
         case PP_INTRO_STEP_WAIT:
-            if (g_GameLogic.framesInGameStatus_copy > minigameIntroFrames[0] + minigameIntroFrames[1]) {
+            if (g_GameLogic.framesInGameStatus_copy > minigameIntroFrames[VIDEO_RATE][0] + minigameIntroFrames[VIDEO_RATE][1]) {
                 g_GameLogic.gameStatusStep = PP_INTRO_STEP_DONE;
             }
             break;
@@ -305,7 +306,7 @@ void pP_UpdateTimeUp(void) {
     } else {
         if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_JUST_ENDED) {
             g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_COUNTDOWN;
-            g_GameLogic.CountdownUntilFade = pP_frameConsts[17];
+            g_GameLogic.CountdownUntilFade = pP_frameConsts[VIDEO_RATE][17];
         }
         g_GameLogic.CountdownUntilFade--;
         if (g_GameLogic.CountdownUntilFade == 7) {
@@ -404,7 +405,7 @@ void pP_RefillHeldBalls(void) {
                     g_Minigame.pP_heldBallGrowingInd[j] = 0;
                     g_Minigame.pP_heldBallScaleFrames[j] = 0;
                     g_Minigame.pP_spawnCount[i]++;
-                    if (g_Minigame.pP_spawnCount[i] <= pP_frameConsts[1]) {
+                    if (g_Minigame.pP_spawnCount[i] <= pP_frameConsts[VIDEO_RATE][1]) {
                         int unusedIdx[PP_PLAYER_COUNT] = {0, 1, 2, 3};
                         openCount = 0;
                         for (k = 0; k < PP_PLAYER_COUNT; k++) {
@@ -468,11 +469,11 @@ void pP_UpdateThrownBall(int p) {
 
     SATURATING_INCREMENT(g_Minigame.pP_ballFrames[p]);
     if (g_Minigame.pP_ballState[p] == PP_BALL_STATE_LOBBED) {
-        PP_BALL_VEL(p).y += pP_ballPhysicsConsts[11];
+        PP_BALL_VEL(p).y += pP_ballPhysicsConsts[VIDEO_RATE][11];
         if (g_Minigame.pP_ballKind[p] != PP_BALL_KIND_BOMB) {
-            PP_BALL_VEL(p).x *= pP_ballPhysicsConsts[12];
-            PP_BALL_VEL(p).z *= pP_ballPhysicsConsts[12];
-        } else if (g_Minigame.pP_ballFrames[p] >= pP_frameConsts[23]) {
+            PP_BALL_VEL(p).x *= pP_ballPhysicsConsts[VIDEO_RATE][12];
+            PP_BALL_VEL(p).z *= pP_ballPhysicsConsts[VIDEO_RATE][12];
+        } else if (g_Minigame.pP_ballFrames[p] >= pP_frameConsts[VIDEO_RATE][23]) {
             victim = -1 - g_Minigame.pP_ballTarget[p];
             piranhaPanic_spawnBombExplosion((Vec*)&PP_BALL_POS(p));
             callSfx(0x309);
@@ -480,14 +481,14 @@ void pP_UpdateThrownBall(int p) {
             if (g_Minigame.pP_playerState[victim] == PP_CROUCH_STATE_STANDING && g_Minigame.pP_hitState[victim] == PP_HIT_STATE_NONE) {
                 fielder = &g_Fielders[(s8)g_Minigame.playerSlots.fielderIndex[victim]];
                 g_Minigame.pP_hitState[victim] = PP_HIT_STATE_KNOCKED_BACK;
-                g_Minigame.pP_stateFrames[victim] = pP_frameConsts[14];
+                g_Minigame.pP_stateFrames[victim] = pP_frameConsts[VIDEO_RATE][14];
                 g_Minigame.pP_hitCount[victim] = 0;
                 dir.x = dir.y = 0.0f;
                 dir.z = -1.0f;
                 PSVECNormalize(&dir, &dir);
                 fielder->xMovementDir = dir.x;
                 fielder->zMovementDir = dir.z;
-                fielder->currentVelocity = pP_ballPhysicsConsts[15];
+                fielder->currentVelocity = pP_ballPhysicsConsts[VIDEO_RATE][15];
                 g_Minigame.hudPulseInd[victim] = TRUE;
                 rumblePlayer(g_Minigame.playerSlots.characterIndex[victim], 2);
                 // BUG: a u8 is always below 0xFFFE, so the count wraps instead of stopping at 0xFF.
@@ -522,9 +523,9 @@ void pP_UpdateThrownBall(int p) {
         f32 dzSquared = SQ(z - pP_spawnerPositions.points[target][1].z);
         dist = dolsqrtf2(dxSquared + dzSquared);
         sp = PP_SPAWNER(target);
-        if (sp->mode == PP_SPAWNER_MODE_ACTIVE && dist < pP_ballPhysicsConsts[1]) {
+        if (sp->mode == PP_SPAWNER_MODE_ACTIVE && dist < pP_ballPhysicsConsts[VIDEO_RATE][1]) {
             if (g_Minigame.pP_ballKind[p] == sp->kind || sp->kind == PP_PIRANHA_KIND_ANY_BALL || g_Minigame.pP_ballKind[p] == PP_BALL_KIND_BOMB) {
-                gain = (g_Minigame.pP_ballKind[p] == PP_BALL_KIND_BOMB) ? pP_frameConsts[24] : 1;
+                gain = (g_Minigame.pP_ballKind[p] == PP_BALL_KIND_BOMB) ? pP_frameConsts[VIDEO_RATE][24] : 1;
                 memcpy(&hitPos, &PP_BALL_POS(p), sizeof(VecXYZ));
                 hitPos.y *= -1.0f;
                 if (g_Minigame.pP_ballKind[p] == PP_BALL_KIND_BOMB) {
@@ -561,7 +562,7 @@ void pP_UpdateThrownBall(int p) {
                     } else if (g_Minigame.pP_bigPiranhaPendingState != 0) {
                         g_Minigame.pP_bigPiranhaPendingState = 2;
                     }
-                    sp->modeTimer = pP_frameConsts[8] - pP_frameConsts[9];
+                    sp->modeTimer = pP_frameConsts[VIDEO_RATE][8] - pP_frameConsts[VIDEO_RATE][9];
                     sp->modeFrames = 0;
                     sp->mode = PP_SPAWNER_MODE_DEFEATED;
                     g_Minigame.pP_holeUsedInd[sp->kind] = 0;
@@ -592,7 +593,7 @@ void pP_UpdateThrownBall(int p) {
             return;
         }
     }
-    if (g_Minigame.pP_ballFrames[p] > pP_frameConsts[0]) {
+    if (g_Minigame.pP_ballFrames[p] > pP_frameConsts[VIDEO_RATE][0]) {
         g_Minigame.pP_ballState[p] = PP_BALL_STATE_FREE;
         g_Minigame.pP_ballFrames[p] = 0;
         if (g_Minigame.pP_ballKind[p] == PP_BALL_KIND_BOMB) {
@@ -632,12 +633,12 @@ void pP_UpdatePlayers(void) {
             g_Minigame.pP_stateFrames[i]--;
             if (g_Minigame.pP_stateFrames[i] <= 0) {
                 g_Minigame.pP_hitState[i] = PP_HIT_STATE_RECOVERING;
-                g_Minigame.pP_stateFrames[i] = pP_frameConsts[15];
+                g_Minigame.pP_stateFrames[i] = pP_frameConsts[VIDEO_RATE][15];
             } else {
-                fielder->pos.x = fielder->xMovementDir * pP_ballPhysicsConsts[14] + fielder->pos.x;
+                fielder->pos.x = fielder->xMovementDir * pP_ballPhysicsConsts[VIDEO_RATE][14] + fielder->pos.x;
                 fielder->pos.y += fielder->currentVelocity;
-                fielder->pos.z = fielder->zMovementDir * pP_ballPhysicsConsts[14] + fielder->pos.z;
-                fielder->currentVelocity -= pP_ballPhysicsConsts[16];
+                fielder->pos.z = fielder->zMovementDir * pP_ballPhysicsConsts[VIDEO_RATE][14] + fielder->pos.z;
+                fielder->currentVelocity -= pP_ballPhysicsConsts[VIDEO_RATE][16];
             }
             piranhaPanic_emitFielderHitFire((AnimObject*)hugeAnimStruct.objects[i]);
         } else if (g_Minigame.pP_hitState[i] == PP_HIT_STATE_RECOVERING) {
@@ -656,8 +657,8 @@ void pP_UpdatePlayers(void) {
         } else if (g_Minigame.pP_swingFrames[i] >= 0) {
             int swing;
             g_Minigame.pP_swingFrames[i]++;
-            swing = LERPToNewRange_Float(g_Minigame.pP_hitCount[i], 0, pP_frameConsts[19], pP_frameConsts[2], pP_frameConsts[3]);
-            if (g_Minigame.pP_swingFrames[i] == pP_frameConsts[4]) {
+            swing = LERPToNewRange_Float(g_Minigame.pP_hitCount[i], 0, pP_frameConsts[VIDEO_RATE][19], pP_frameConsts[VIDEO_RATE][2], pP_frameConsts[VIDEO_RATE][3]);
+            if (g_Minigame.pP_swingFrames[i] == pP_frameConsts[VIDEO_RATE][4]) {
                 pP_ReleaseThrow(i);
                 g_Minigame.pP_heldBalls[i][0] = -1;
             } else if (g_Minigame.pP_swingFrames[i] >= swing) {
@@ -762,8 +763,8 @@ void pP_UpdateCrouch(int p) {
     switch (g_Minigame.pP_playerState[p]) {
         case PP_CROUCH_STATE_CROUCHING:
             delta = pP_standYOffsets[0] - pP_standYOffsets[1];
-            fielder->actionYOffset = delta * ((f32)g_Minigame.pP_downFrames[p] / (f32)pP_frameConsts[16]) + pP_standYOffsets[1];
-            if (g_Minigame.pP_downFrames[p] >= pP_frameConsts[16]) {
+            fielder->actionYOffset = delta * ((f32)g_Minigame.pP_downFrames[p] / (f32)pP_frameConsts[VIDEO_RATE][16]) + pP_standYOffsets[1];
+            if (g_Minigame.pP_downFrames[p] >= pP_frameConsts[VIDEO_RATE][16]) {
                 g_Minigame.pP_playerState[p] = PP_CROUCH_STATE_CROUCHED;
                 g_Minigame.pP_downFrames[p] = 0;
             }
@@ -776,8 +777,8 @@ void pP_UpdateCrouch(int p) {
             break;
         case PP_CROUCH_STATE_STANDING_UP:
             delta = pP_standYOffsets[1] - pP_standYOffsets[0];
-            fielder->actionYOffset = delta * ((f32)g_Minigame.pP_downFrames[p] / (f32)pP_frameConsts[16]) + pP_standYOffsets[0];
-            if (g_Minigame.pP_downFrames[p] >= pP_frameConsts[16]) {
+            fielder->actionYOffset = delta * ((f32)g_Minigame.pP_downFrames[p] / (f32)pP_frameConsts[VIDEO_RATE][16]) + pP_standYOffsets[0];
+            if (g_Minigame.pP_downFrames[p] >= pP_frameConsts[VIDEO_RATE][16]) {
                 g_Minigame.pP_playerState[p] = PP_CROUCH_STATE_STANDING;
                 g_Minigame.pP_downFrames[p] = 0;
             }
@@ -810,22 +811,22 @@ void pP_ReleaseThrow(int p) {
             f32 dist = dolsqrtf2(SQ(pos.x) + SQ(pos.z));
             f32 scale;
             if (p == 0 || p == 3) {
-                scale = pP_ballPhysicsConsts[8] / dist;
+                scale = pP_ballPhysicsConsts[VIDEO_RATE][8] / dist;
             } else {
-                scale = pP_ballPhysicsConsts[9] / dist;
+                scale = pP_ballPhysicsConsts[VIDEO_RATE][9] / dist;
             }
             PP_BALL_VEL(target).x = pos.x * scale;
             PP_BALL_VEL(target).z = pos.z * scale;
-            PP_BALL_VEL(target).y = pP_ballPhysicsConsts[10];
+            PP_BALL_VEL(target).y = pP_ballPhysicsConsts[VIDEO_RATE][10];
         } else {
-            s32 frames = pP_frameConsts[23] + 10;
+            s32 frames = pP_frameConsts[VIDEO_RATE][23] + 10;
             PP_BALL_VEL(target).x = (fielder->throwTarget.x - g_Minigame.pP_ballPos[target].x) / frames;
             PP_BALL_VEL(target).z = (fielder->throwTarget.z - g_Minigame.pP_ballPos[target].z) / frames;
-            PP_BALL_VEL(target).y = (-pP_ballPhysicsConsts[11] * frames) / 2.0f;
+            PP_BALL_VEL(target).y = (-pP_ballPhysicsConsts[VIDEO_RATE][11] * frames) / 2.0f;
         }
         g_Minigame.pP_ballState[target] = PP_BALL_STATE_LOBBED;
     } else {
-        f32 frames = (f32)LERPToNewRange_Float(fielder->throwingArm, 0, 100, pP_throwFramesRange[0], pP_throwFramesRange[1]);
+        f32 frames = (f32)LERPToNewRange_Float(fielder->throwingArm, 0, 100, pP_throwFramesRange[VIDEO_RATE][0], pP_throwFramesRange[VIDEO_RATE][1]);
         PP_BALL_VEL(target).x = pos.x / frames;
         PP_BALL_VEL(target).y = pos.y / frames;
         PP_BALL_VEL(target).z = pos.z / frames;
@@ -855,7 +856,7 @@ void pP_UpdatePiranhas(void) {
         } else if (sp->mode == PP_SPAWNER_MODE_EMERGING) {
             sp->modeTimer--;
             delta = pP_spawnerYRanges[sp->isBig * 2 + 1] - pP_spawnerYRanges[sp->isBig * 2];
-            sp->pos.y = delta * ((f32)sp->modeFrames / (f32)pP_frameConsts[5]) + pP_spawnerYRanges[sp->isBig * 2];
+            sp->pos.y = delta * ((f32)sp->modeFrames / (f32)pP_frameConsts[VIDEO_RATE][5]) + pP_spawnerYRanges[sp->isBig * 2];
             if (sp->modeTimer <= 0) {
                 sp->mode = PP_SPAWNER_MODE_ACTIVE;
                 sp->modeFrames = 0;
@@ -866,8 +867,8 @@ void pP_UpdatePiranhas(void) {
         } else if (sp->mode == PP_SPAWNER_MODE_RETRACTING) {
             // BUG: starts from the hidden height, not the raised one, so the plant drops at once.
             delta = pP_spawnerYRanges[sp->isBig * 2] - pP_spawnerYRanges[sp->isBig * 2 + 1];
-            sp->pos.y = delta * ((f32)sp->modeFrames / (f32)pP_frameConsts[6]) + pP_spawnerYRanges[sp->isBig * 2];
-            if (sp->modeFrames >= pP_frameConsts[6]) {
+            sp->pos.y = delta * ((f32)sp->modeFrames / (f32)pP_frameConsts[VIDEO_RATE][6]) + pP_spawnerYRanges[sp->isBig * 2];
+            if (sp->modeFrames >= pP_frameConsts[VIDEO_RATE][6]) {
                 sp->mode = PP_SPAWNER_MODE_HIDDEN;
                 sp->modeFrames = 0;
                 g_Minigame.pP_holeUsedInd[sp->kind] = 0;
@@ -879,7 +880,7 @@ void pP_UpdatePiranhas(void) {
             if (sp->modeTimer != 0) {
                 sp->modeTimer--;
             }
-            if (sp->modeFrames >= pP_frameConsts[8]) {
+            if (sp->modeFrames >= pP_frameConsts[VIDEO_RATE][8]) {
                 sp->mode = PP_SPAWNER_MODE_HIDDEN;
                 sp->modeFrames = 0;
             }
@@ -943,7 +944,7 @@ void pP_ScheduleBigPiranha(void) {
         sp->hitsLeft = pP_hitsRequiredByKind[g_Minigame.pP_bigPiranhasSpawned + 4];
         sp->framesSinceAppeared = 0;
         sp->modeFrames = 0;
-        sp->modeTimer = pP_frameConsts[5];
+        sp->modeTimer = pP_frameConsts[VIDEO_RATE][5];
         sp->bigSpitFrames = 0;
         sp->spitPendingInd = 0;
         sp->pos.y = pP_spawnerYRanges[3];
@@ -966,7 +967,7 @@ void pP_UpdateHiddenPiranha(int idx) {
 
     if (g_Minigame.turnOverStatus == MINIGAME_TURN_STATUS_PLAYING) {
         if (g_Minigame.pP_spawners[idx].modeTimer < 0) {
-            g_Minigame.pP_spawners[idx].modeTimer = RandomInt_Game_Range(pP_spawnDelayRange[0], pP_spawnDelayRange[1]);
+            g_Minigame.pP_spawners[idx].modeTimer = RandomInt_Game_Range(pP_spawnDelayRange[VIDEO_RATE][0], pP_spawnDelayRange[VIDEO_RATE][1]);
         } else if (g_Minigame.pP_bigPiranhaActiveInd == 0 && g_Minigame.pP_bigPiranhaPendingState == 0) {
             g_Minigame.pP_spawners[idx].modeTimer--;
             if (g_Minigame.pP_spawners[idx].modeTimer == 0) {
@@ -980,7 +981,7 @@ void pP_UpdateHiddenPiranha(int idx) {
                 g_Minigame.pP_spawners[idx].kind = free[RandomInt_Sim(freeCount)];
                 g_Minigame.pP_holeUsedInd[g_Minigame.pP_spawners[idx].kind] = TRUE;
                 g_Minigame.pP_spawners[idx].hitsLeft = pP_hitsRequiredByKind[g_Minigame.pP_spawners[idx].kind];
-                g_Minigame.pP_spawners[idx].modeTimer = pP_frameConsts[5];
+                g_Minigame.pP_spawners[idx].modeTimer = pP_frameConsts[VIDEO_RATE][5];
                 g_Minigame.pP_spawners[idx].framesSinceAppeared = 0;
                 g_Minigame.pP_spawners[idx].modeFrames = 0;
                 g_Minigame.pP_spawners[idx].framesSinceHit = 0;
@@ -988,7 +989,7 @@ void pP_UpdateHiddenPiranha(int idx) {
                 g_Minigame.pP_spawners[idx].isBig = 0;
                 g_Minigame.pP_spawners[idx].pos.y = pP_spawnerYRanges[1];
                 // BUG: adds the lower limit twice. Nothing reads the result.
-                g_Minigame.pP_spawners[idx]._22 = lbl_3_data_21E04[0] + RandomInt_Game_Range(lbl_3_data_21E04[0], lbl_3_data_21E04[1]);
+                g_Minigame.pP_spawners[idx]._22 = lbl_3_data_21E04[VIDEO_RATE][0] + RandomInt_Game_Range(lbl_3_data_21E04[VIDEO_RATE][0], lbl_3_data_21E04[VIDEO_RATE][1]);
                 g_Minigame.pP_spawners[idx]._24 = g_Minigame.pP_spawners[idx]._22;
                 g_Minigame.pP_spawners[idx].targetFielder = -1;
                 g_Minigame.pP_spawners[idx]._14 = 0.0f;
@@ -1024,7 +1025,7 @@ void pP_PiranhaSpit(int idx) {
         if (sp->bigSpitFrames == 1) {
             sp->spitPendingInd = 0;
         }
-        if (sp->bigSpitFrames >= pP_frameConsts[12]) {
+        if (sp->bigSpitFrames >= pP_frameConsts[VIDEO_RATE][12]) {
             int i;
             sp->bigSpitFrames = 0;
             for (i = 0; i < PP_PLAYER_COUNT; i++) {
@@ -1035,7 +1036,7 @@ void pP_PiranhaSpit(int idx) {
         }
     } else if (sp->spitPendingInd != 0) {
         sp->spitWindupFrames++;
-        if (sp->spitWindupFrames == pP_frameConsts[13]) {
+        if (sp->spitWindupFrames == pP_frameConsts[VIDEO_RATE][13]) {
             pP_SpawnProjectile(idx, sp->queue[0]);
             sp->targetFielder = -1;
             sp->queue[0] = sp->queue[1];
@@ -1140,7 +1141,7 @@ void pP_UpdateProjectile(int idx) {
     int i;
 
     obj->frames++;
-    if (obj->frames > pP_frameConsts[10]) {
+    if (obj->frames > pP_frameConsts[VIDEO_RATE][10]) {
         obj->state = PP_PROJECTILE_STATE_FREE;
         return;
     }
@@ -1150,7 +1151,7 @@ void pP_UpdateProjectile(int idx) {
     if (obj->state == PP_PROJECTILE_STATE_LOBBED) {
         obj->vel.y += obj->gravity;
     }
-    if (obj->pos.y < pP_ballPhysicsConsts[13]) {
+    if (obj->pos.y < pP_ballPhysicsConsts[VIDEO_RATE][13]) {
         if (obj->pos.z < 0.0f) {
             if (obj->state == PP_PROJECTILE_STATE_LOBBED) {
                 g_Minigame.pP_targetedInd[obj->targetPlayer] = 0;
@@ -1174,7 +1175,7 @@ void pP_UpdateProjectile(int idx) {
         xx = dx * dx;
         zz = dz * dz;
         dist = dolsqrtf2(xx + zz);
-        if (pP_ballPhysicsConsts[2] + fielderHitRadius_ByWeight[fielder->Weight] > dist) {
+        if (pP_ballPhysicsConsts[VIDEO_RATE][2] + fielderHitRadius_ByWeight[fielder->Weight] > dist) {
             Vec unusedDir = {0.0f, 0.0f, -1.0f};
             if (obj->state == PP_PROJECTILE_STATE_LOBBED) {
                 g_Minigame.pP_targetedInd[obj->targetPlayer] = 0;
@@ -1184,7 +1185,7 @@ void pP_UpdateProjectile(int idx) {
                 return;
             }
             g_Minigame.pP_hitState[i] = PP_HIT_STATE_KNOCKED_BACK;
-            g_Minigame.pP_stateFrames[i] = pP_frameConsts[14];
+            g_Minigame.pP_stateFrames[i] = pP_frameConsts[VIDEO_RATE][14];
             g_Minigame.pP_hitCount[i] = 0;
             dir.x = obj->vel.x;
             dir.y = 0.0f;
@@ -1192,7 +1193,7 @@ void pP_UpdateProjectile(int idx) {
             PSVECNormalize(&dir, &dir);
             fielder->xMovementDir = dir.x;
             fielder->zMovementDir = dir.z;
-            fielder->currentVelocity = pP_ballPhysicsConsts[15];
+            fielder->currentVelocity = pP_ballPhysicsConsts[VIDEO_RATE][15];
             g_Minigame.hudPulseInd[i] = TRUE;
             rumblePlayer(g_Minigame.playerSlots.characterIndex[i], 2);
             // BUG: never false for a u8, as in pP_UpdateThrownBall.
@@ -1232,9 +1233,9 @@ void pP_SpawnProjectile(int spawnerIndex, int owner) {
         scaled = 0.01f * ((f32)characterHeightsCm[fielder->CharID] * charSizeMultipliers[fielder->CharID][0]);
         yOffset = pP_standYOffsets[1] + scaled;
         dy += yOffset;
-        obj->vel.x = dx / (f32)pP_frameConsts[21];
-        obj->vel.y = dy / (f32)pP_frameConsts[21];
-        obj->vel.z = dz / (f32)pP_frameConsts[21];
+        obj->vel.x = dx / (f32)pP_frameConsts[VIDEO_RATE][21];
+        obj->vel.y = dy / (f32)pP_frameConsts[VIDEO_RATE][21];
+        obj->vel.z = dz / (f32)pP_frameConsts[VIDEO_RATE][21];
         obj->state = PP_PROJECTILE_STATE_STRAIGHT;
         obj->frames = 0;
         obj->targetPlayer = owner;
@@ -1279,9 +1280,9 @@ void pP_SpawnLobbedProjectile(int idx) {
         scaled = 0.01f * ((f32)characterHeightsCm[fielder->CharID] * charSizeMultipliers[fielder->CharID][0]);
         yOffset = pP_standYOffsets[1] + scaled;
         dy += yOffset;
-        obj->vel.x = dx / (f32)pP_frameConsts[22];
-        obj->vel.y = dy / (f32)pP_frameConsts[22];
-        obj->vel.z = dz / (f32)pP_frameConsts[22];
+        obj->vel.x = dx / (f32)pP_frameConsts[VIDEO_RATE][22];
+        obj->vel.y = dy / (f32)pP_frameConsts[VIDEO_RATE][22];
+        obj->vel.z = dz / (f32)pP_frameConsts[VIDEO_RATE][22];
         obj->gravity = 0.0f;
         obj->state = PP_PROJECTILE_STATE_LOBBED;
         obj->frames = 0;
@@ -1316,7 +1317,7 @@ void pP_InitAI(void) {
         ai = &players[i];
         aiStrength = g_Minigame.playerSlots.aiStrength[i];
         ai->selection = 1; // spawner index (the plant up, index 1), not a throw direction
-        ai->timer = RandomInt_Game_Range(pP_aiActionDelayRanges[aiStrength][0], pP_aiActionDelayRanges[aiStrength][1]);
+        ai->timer = RandomInt_Game_Range(pP_aiActionDelayRanges[VIDEO_RATE][aiStrength][0], pP_aiActionDelayRanges[VIDEO_RATE][aiStrength][1]);
     } while (++i < PP_PLAYER_COUNT);
 }
 
@@ -1415,7 +1416,7 @@ u8 pP_AIThrow(s8 slot, u8 force) {
         g_Minigame.aiInputs[character].newButtonInput |= INPUT_BUTTON_B;
         g_Minigame.aiInputs[character].buttonInput |= INPUT_BUTTON_B;
     }
-    ai->timer = RandomInt_Game_Range(pP_aiActionDelayRanges[aiStrength][0], pP_aiActionDelayRanges[aiStrength][1]);
+    ai->timer = RandomInt_Game_Range(pP_aiActionDelayRanges[VIDEO_RATE][aiStrength][0], pP_aiActionDelayRanges[VIDEO_RATE][aiStrength][1]);
     return TRUE;
 }
 
@@ -1434,7 +1435,7 @@ int pP_AIFramesUntilHit(s8 slot) {
     f32 dist;
 
     fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[slot]];
-    reach = pP_ballPhysicsConsts[2] + fielderHitRadius_ByWeight[fielder->Weight];
+    reach = pP_ballPhysicsConsts[VIDEO_RATE][2] + fielderHitRadius_ByWeight[fielder->Weight];
     best = 10000;
     found = FALSE;
     i = 0;
@@ -1462,7 +1463,7 @@ int pP_AIFramesUntilHit(s8 slot) {
     i = 0;
     do {
         if (g_Minigame.pP_ballState[i] == PP_BALL_STATE_LOBBED && g_Minigame.pP_ballKind[i] == PP_BALL_KIND_BOMB && slot == -1 - g_Minigame.pP_ballTarget[i]) {
-            frames = pP_frameConsts[23] - g_Minigame.pP_ballFrames[i];
+            frames = pP_frameConsts[VIDEO_RATE][23] - g_Minigame.pP_ballFrames[i];
             if (frames >= 0) {
                 if (frames < best) {
                     best = frames;
@@ -1502,7 +1503,7 @@ void pP_UpdateAI(void) {
                         if (target[i] >= 0) {
                             switch (RandomIndexFromWeights(pP_aiActionWeights[aiStrength], 4)) {
                                 case PP_AI_ACTION_THROW_OR_CROUCH_HIT_SCALED:
-                                    if (target[i] > LERPToNewRange_Float(g_Minigame.pP_hitCount[i], 0, pP_frameConsts[19], pP_frameConsts[2], pP_frameConsts[3]) + 3) {
+                                    if (target[i] > LERPToNewRange_Float(g_Minigame.pP_hitCount[i], 0, pP_frameConsts[VIDEO_RATE][19], pP_frameConsts[VIDEO_RATE][2], pP_frameConsts[VIDEO_RATE][3]) + 3) {
                                         if (pP_AIThrow(i, FALSE)) {
                                             ai[i].state = PP_AI_STATE_THROW;
                                         }
@@ -1513,7 +1514,7 @@ void pP_UpdateAI(void) {
                                     }
                                     break;
                                 case PP_AI_ACTION_THROW_OR_CROUCH_FIXED:
-                                    if (target[i] > pP_frameConsts[2] + 3) {
+                                    if (target[i] > pP_frameConsts[VIDEO_RATE][2] + 3) {
                                         if (pP_AIThrow(i, FALSE)) {
                                             ai[i].state = PP_AI_STATE_THROW;
                                         }

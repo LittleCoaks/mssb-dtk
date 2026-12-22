@@ -42,7 +42,7 @@ s16 recordsMinigameTabToIconFrame[8] = {
 UIRecordDescriptor recordsUIRecords[738] = {
     {0, 59, { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x0A, 0.0f, 0, 1, 0},
     {0, 59, { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x0A, 0.0f, 0, 1, 0},
-    {0, US_JP(291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 22, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
+    {0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 22, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
     {0, 60, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 0x0A, 0.0f, 0, 1, 0},
     {0, 57, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 0x0A, 0.0f, 0, 1, 0},
     {0, 59, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 3, 0x0A, 0.0f, 0, 1, 3},

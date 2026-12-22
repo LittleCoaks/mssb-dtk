@@ -58,12 +58,12 @@ void pitcherAINewBatter(void) {
     }
     g_AiLogic.aIDifficultyInverse0Weak = invertAILevels[g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.fieldingTeamIsHome]];
     if (g_AiLogic.pitcherAIPitchDownTheMiddleInd != 0) {
-        g_AiLogic.AIFrameToBeginPitch = pitcherAIPitchStartFrames[PITCHER_AI_START_FRAME_DOWN_THE_MIDDLE];
+        g_AiLogic.AIFrameToBeginPitch = pitcherAIPitchStartFrames[PITCHER_AI_START_FRAME_DOWN_THE_MIDDLE][VIDEO_RATE];
     } else {
-        g_AiLogic.AIFrameToBeginPitch = RandomInt_Game_Range(pitcherAIPitchStartFrames[PITCHER_AI_START_FRAME_MIN], pitcherAIPitchStartFrames[PITCHER_AI_START_FRAME_MAX]);
+        g_AiLogic.AIFrameToBeginPitch = RandomInt_Game_Range(pitcherAIPitchStartFrames[PITCHER_AI_START_FRAME_MIN][VIDEO_RATE], pitcherAIPitchStartFrames[PITCHER_AI_START_FRAME_MAX][VIDEO_RATE]);
     }
     if (!g_d_GameSettings.exhibitionMatchInd && scoutState.scoutMissionID != SCOUT_MISSION_NONE && g_Pitcher.nPitchesThisAB == 0) {
-        g_AiLogic.AIFrameToBeginPitch = pitcherAIPitchStartFrames[PITCHER_AI_START_FRAME_MAX] + 60;
+        g_AiLogic.AIFrameToBeginPitch = pitcherAIPitchStartFrames[PITCHER_AI_START_FRAME_MAX][VIDEO_RATE] + 60;
     }
     if (g_AiLogic.pitcherAIPitchDownTheMiddleInd == 0) {
         g_AiLogic.aIPitcherPickOffInd = 0;

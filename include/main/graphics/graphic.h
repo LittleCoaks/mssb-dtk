@@ -3,6 +3,7 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/gx.h"
+#include "main/graphics/screen_size.h"
 
 /* One entry of the draw-callback list. `link` is the next entry's address
  * with two flag bits in its low bits. */
@@ -11,9 +12,6 @@ typedef struct DrawCallbackNode {
     /* 0x4 */ void (*func)(void);
 } DrawCallbackNode;
 
-/* The game's screen is 640 by 448 pixels. A split screen gives each view half the width. */
-#define GAME_SCREEN_WIDTH 640
-#define GAME_SCREEN_HEIGHT 448
 
 void drawThreadMain(void);
 

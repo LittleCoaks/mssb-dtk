@@ -58,7 +58,7 @@ void appendShadowCaptureStage(Mtx texMtx, int* tevStage, int* texCoord, int* tex
 // Copies the frame into the shadow texture and registers appendShadowCaptureStage as the shadow overlay.
 void captureShadowTexture(void) {
     if (GetDrawShadows()) {
-        GXSetTexCopySrc(0, 0, GAME_SCREEN_WIDTH, GAME_SCREEN_HEIGHT);
+        GXSetTexCopySrc(0, 0, GAME_SCREEN_WIDTH, 448);
         GXSetTexCopyDst(GAME_SCREEN_WIDTH, GAME_SCREEN_HEIGHT, GX_TF_RGB565, GX_FALSE);
         GXCopyTex(GetUITexture(), GX_TRUE);
         GXPixModeSync();

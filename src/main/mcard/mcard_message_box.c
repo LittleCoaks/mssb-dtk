@@ -23,6 +23,9 @@
 typedef enum _MESSAGE_BOX_TYPE {
     MESSAGE_BOX_TYPE_BUTTON,
     MESSAGE_BOX_TYPE_YES_NO,
+#if VERSION >= VERSION_EU
+    MESSAGE_BOX_TYPE_VIDEO_RATE, // yes or no with other artwork, and the caller picks where the cursor starts
+#endif
     MESSAGE_BOX_TYPE_OK,
     MESSAGE_BOX_TYPE_WAITING,
 } MESSAGE_BOX_TYPE;
@@ -49,6 +52,9 @@ typedef struct MessageBoxTask {
     /* 0x19 */ u8 timer;
     /* 0x1A */ u8 result;
     /* 0x1B */ u8 unk1B;
+#if VERSION >= VERSION_EU
+    /* 0x1C */ u8 isVideoRate;
+#endif
 } MessageBoxTask;
 
 /* Steps of mcardMessageBox_okTask. */
@@ -163,9 +169,15 @@ MessageBoxEntry mcardMessageBoxEntries[78] = {
     { 239, MESSAGE_BOX_TYPE_YES_NO, 5, 0, 1 },
     { 240, MESSAGE_BOX_TYPE_YES_NO, 5, 0, 1 },
     { 0, MESSAGE_BOX_TYPE_YES_NO, 4, 0, 0 },
+#if VERSION >= VERSION_EU
+    { 449, MESSAGE_BOX_TYPE_VIDEO_RATE, 6, 0, 0 },
+    { 451, MESSAGE_BOX_TYPE_OK, 7, 0, 0 },
+    { 450, MESSAGE_BOX_TYPE_OK, 7, 0, 0 },
+#else
     { 446, MESSAGE_BOX_TYPE_YES_NO, 2, 0, 0 },
     { 447, MESSAGE_BOX_TYPE_OK, 7, 0, 0 },
     { 448, MESSAGE_BOX_TYPE_OK, 7, 0, 0 },
+#endif
     { 168, MESSAGE_BOX_TYPE_WAITING, 10, 0, 0 },
 };
 #else
@@ -251,7 +263,7 @@ BOOL fn_8004A328(MessageBoxOwner* owner) {
     return TRUE;
 }
 
-BOOL mcardShowMessage(MessageBoxOwner* owner, u8 cardSlot, u8 msgId, u8 cursor, u8 textBank) {
+BOOL mcardShowMessage(MessageBoxOwner* owner, u8 cardSlot, u8 msgId, s8 cursor, u8 textBank) {
     MessageBoxTask* task = NULL;
 
     owner->msgId = msgId;
@@ -302,9 +314,16 @@ BOOL mcardShowMessage(MessageBoxOwner* owner, u8 cardSlot, u8 msgId, u8 cursor, 
             task = (MessageBoxTask*)insertSceneTask(mcardMessageBox_buttonTask, 0x8000);
             task->unk1B = 1;
             break;
+#if VERSION >= VERSION_EU
+        case MESSAGE_BOX_TYPE_VIDEO_RATE:
+            cardCheck.initialCursor = cursor != 0;
+#endif
         case MESSAGE_BOX_TYPE_YES_NO:
             task = (MessageBoxTask*)insertSceneTask(mcardMessageBox_yesNoTask, 0x8000);
             task->unk1B = 1;
+#if VERSION >= VERSION_EU
+            task->isVideoRate = mcardMessageBoxEntries[msgId].type == MESSAGE_BOX_TYPE_VIDEO_RATE;
+#endif
             break;
         case MESSAGE_BOX_TYPE_OK:
             task = (MessageBoxTask*)insertSceneTask(mcardMessageBox_okTask, 0x8000);
@@ -408,6 +427,11 @@ void mcardMessageBox_yesNoTask(void) {
         break;
     case YES_NO_BOX_OPEN:
         messageBox_open(cardCheck.style, 1, cardCheck.initialCursor, cardCheck.textBank, cardCheck.textId);
+#if VERSION >= VERSION_EU
+        if (task->isVideoRate) {
+            messageBox.altChoiceElement = 2;
+        }
+#endif
 #if VERSION >= VERSION_US
         if (cardCheck.altChoiceElement != 0) {
             messageBox.altChoiceElement = 1;

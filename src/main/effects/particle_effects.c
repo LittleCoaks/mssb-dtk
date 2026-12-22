@@ -1,6 +1,7 @@
 #include "main/effects/particle_effects.h"
 #include "main/effects/dust.h"
 #include "main/effects/File_0x80064344.h"
+#include "main/graphics/screen_size.h"
 #include "main/system/sub.h"
 #include "Dolphin/mtx.h"
 #include <string.h>
@@ -440,6 +441,7 @@ BOOL updateAndDrawRotatingParticles(u8* group);
 #include "Dolphin/GX/GXTransform.h"
 #include "HugeAnimStruct.h"
 #include "main/system/system_state.h"
+#include "main/system/video_rate.h"
 void initChargeParticles(ChargeEmitter* emitter, Vec* origin, Vec* target, ChargeParticleParams* params, f32 scale);
 BOOL updateAndDrawChargeParticles(u8* group);
 void initParticleBurst(ParticleGroup* g, Vec* pos, Vec* dir, ParticleBurstParams* params);
@@ -1319,7 +1321,7 @@ BOOL updateAndDrawBouncingParticles(u8* group) {
             }
             sinPitch = particleCosine[sineIndex];
             yaw = rand();
-            speed = emitter->speed / 60.0f * ((rand() & 0xF) + 90) / 100.0f;
+            speed = emitter->speed / EU_VALUE((f32)framesPerSecond, 60.0f) * ((rand() & 0xF) + 90) / 100.0f;
             speed /= 0.001f;
             p->mass = 0.001f;
             p->pos.x = emitter->start.x;
@@ -3618,7 +3620,7 @@ void updateFireworkLight(void) {
         blur = &screenBlurState;
         blur->flags = UI_BLUR_TINT | UI_BLUR_CAPTURE_ONCE;
         blur->scale = 1.0f;
-        blur->textureHeight = 0x1C0;
+        blur->textureHeight = GAME_SCREEN_HEIGHT;
         blur->repeat = light->blurRepeat;
         blur->textMode = 1;
         blur->red = light->color[0];

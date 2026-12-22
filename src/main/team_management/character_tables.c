@@ -160,6 +160,9 @@ __declspec(section ".rodata") const char homeInStreamPath[] = "snd/my_snd_h/home
 // main() in main/system/main.c reports these.
 __declspec(section ".rodata") const char lbl_800E4DCC[] = "########< Goto IPL!! >########\n";
 __declspec(section ".rodata") const char lbl_800E4DEC[] = "########< Restart!! >########\n";
+#elif VERSION >= VERSION_EU
+// main() in main/system/main.c reports this. It is Japanese (Shift JIS) for "controller vibration OFF".
+__declspec(section ".rodata") const char motorsOffMessage[] = "\x83\x52\x83\x93\x83\x67\x83\x8D\x81\x5B\x83\x89\x82\xCC\x90\x55\x93\xAEOFF\n";
 #endif
 
 StreamDescriptor streamDescriptors[15] = {

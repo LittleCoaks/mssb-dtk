@@ -13,6 +13,7 @@
 #include "game/minigame/minigame_effects.h"
 #include "game/hud/runner_items.h"
 #include "main/graphics/File_0x80052734.h"
+#include "main/graphics/screen_size.h"
 #include "game/challenge/star_missions.h"
 #include "menus/challenge/challenge_tables.h"
 #include "game/match_setup/scene_skip.h"
@@ -1255,7 +1256,7 @@ void cutscene_holdPictureTask(void) {
         item->alpha = 0xFF;
         screenBlurState.flags = UI_BLUR_CAPTURE_ONCE | UI_BLUR_TINT;
         screenBlurState.scale = 1.0f;
-        screenBlurState.textureHeight = 0x1C0;
+        screenBlurState.textureHeight = GAME_SCREEN_HEIGHT;
         screenBlurState.repeat = 1;
         screenBlurState.textMode = 0;
         screenBlurState.red = 0xFF;
@@ -1267,7 +1268,7 @@ void cutscene_holdPictureTask(void) {
     case HOLD_PICTURE_STATE_HOLD:
         screenBlurState.flags = UI_BLUR_TINT;
         screenBlurState.scale = 1.0f;
-        screenBlurState.textureHeight = 0x1C0;
+        screenBlurState.textureHeight = GAME_SCREEN_HEIGHT;
         screenBlurState.repeat = 1;
         screenBlurState.textMode = 0;
         screenBlurState.red = 0xFF;
@@ -1297,7 +1298,7 @@ void cutscene_crossfadeTask(void) {
         item->alpha = 0xFF;
         screenBlurState.flags = UI_BLUR_CAPTURE_ONCE | UI_BLUR_TINT;
         screenBlurState.scale = 1.0f;
-        screenBlurState.textureHeight = 0x1C0;
+        screenBlurState.textureHeight = GAME_SCREEN_HEIGHT;
         screenBlurState.repeat = 1;
         screenBlurState.textMode = 0;
         screenBlurState.red = 0xFF;
@@ -1309,7 +1310,7 @@ void cutscene_crossfadeTask(void) {
     case CROSSFADE_STATE_FADE:
         screenBlurState.flags = UI_BLUR_TINT;
         screenBlurState.scale = 1.0f;
-        screenBlurState.textureHeight = 0x1C0;
+        screenBlurState.textureHeight = GAME_SCREEN_HEIGHT;
         screenBlurState.repeat = 1;
         screenBlurState.textMode = 0;
         screenBlurState.red = 0xFF;

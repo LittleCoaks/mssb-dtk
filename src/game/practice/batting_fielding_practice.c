@@ -26,6 +26,7 @@
 #include "game/match_setup/match_transitions.h"
 #include "game/math/saturating_increment.h"
 #include "game/hud/match_hud_state.h"
+#include "main/system/video_rate.h"
 
 // g_Practice.fieldingPlayStatus: whether a fielding practice play is pending, ended, or timed out.
 typedef enum _FIELDING_PLAY_STATUS {
@@ -302,7 +303,7 @@ void fieldingPracticeCheckPlayEnd(void) {
     } else if (g_Practice.fieldingPlayStatus != FIELDING_PLAY_TIMED_OUT) {
         if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_THROW) {
             if (g_Ball.numThrowsDuringPlay != 0) {
-                playEndFrame = fieldingPractice_frameThresholds[FIELDING_PRACTICE_THRESHOLD_THROW_END];
+                playEndFrame = fieldingPractice_frameThresholds[VIDEO_RATE][FIELDING_PRACTICE_THRESHOLD_THROW_END];
                 if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
                     g_Practice.fieldingPlayStatus = FIELDING_PLAY_ENDED;
                     g_Practice.goalProgress++;
@@ -310,7 +311,7 @@ void fieldingPracticeCheckPlayEnd(void) {
             }
         } else if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_GET_OUT) {
             if (g_BallsStrikesOuts.outs != 0 || g_Practice.fieldingPlayStatus == FIELDING_PLAY_ENDED) {
-                playEndFrame = fieldingPractice_frameThresholds[FIELDING_PRACTICE_THRESHOLD_GET_OUT_END];
+                playEndFrame = fieldingPractice_frameThresholds[VIDEO_RATE][FIELDING_PRACTICE_THRESHOLD_GET_OUT_END];
                 if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
                     g_Practice.fieldingPlayStatus = FIELDING_PLAY_ENDED;
                     g_Practice.goalProgress++;
@@ -318,7 +319,7 @@ void fieldingPracticeCheckPlayEnd(void) {
             }
             if (g_Runners[0].currentBase >= 1) {
                 if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_IN_AIR) {
-                    playEndFrame = fieldingPractice_frameThresholds[FIELDING_PRACTICE_THRESHOLD_GET_OUT_END];
+                    playEndFrame = fieldingPractice_frameThresholds[VIDEO_RATE][FIELDING_PRACTICE_THRESHOLD_GET_OUT_END];
                     if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
                         g_Practice.fieldingPlayStatus = FIELDING_PLAY_ENDED;
                     }
@@ -326,26 +327,26 @@ void fieldingPracticeCheckPlayEnd(void) {
             }
         } else if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_SPRINT) {
             if (g_Ball.numberOfThrowsDuringPlay != 0) {
-                playEndFrame = fieldingPractice_frameThresholds[FIELDING_PRACTICE_THRESHOLD_SPRINT_END];
+                playEndFrame = fieldingPractice_frameThresholds[VIDEO_RATE][FIELDING_PRACTICE_THRESHOLD_SPRINT_END];
                 if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
                     if (g_Practice.fieldingSprintMaxed != 0) {
                         g_Practice.goalProgress++;
                     }
                     g_Practice.fieldingPlayStatus = FIELDING_PLAY_ENDED;
                 }
-            } else if (g_Ball.framesSinceHit >= fieldingPractice_frameThresholds[FIELDING_PRACTICE_THRESHOLD_SPRINT_TIMEOUT]) {
+            } else if (g_Ball.framesSinceHit >= fieldingPractice_frameThresholds[VIDEO_RATE][FIELDING_PRACTICE_THRESHOLD_SPRINT_TIMEOUT]) {
                 g_Practice.fieldingPlayStatus = FIELDING_PLAY_TIMED_OUT;
             }
         } else if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_DIVE) {
             if (g_Ball.numberOfThrowsDuringPlay != 0) {
-                playEndFrame = fieldingPractice_frameThresholds[FIELDING_PRACTICE_THRESHOLD_DIVE_END];
+                playEndFrame = fieldingPractice_frameThresholds[VIDEO_RATE][FIELDING_PRACTICE_THRESHOLD_DIVE_END];
                 if (g_Practice.fieldingPlayStatus == FIELDING_PLAY_PENDING) {
                     if (g_FieldingLogic.fielderActionBeingProcessed == FIELDER_ACTION_DIVE) {
                         g_Practice.goalProgress++;
                     }
                     g_Practice.fieldingPlayStatus = FIELDING_PLAY_ENDED;
                 }
-            } else if (g_Ball.framesSinceBallHitGroundOrWasCaught >= fieldingPractice_frameThresholds[FIELDING_PRACTICE_THRESHOLD_DIVE_TIMEOUT]) {
+            } else if (g_Ball.framesSinceBallHitGroundOrWasCaught >= fieldingPractice_frameThresholds[VIDEO_RATE][FIELDING_PRACTICE_THRESHOLD_DIVE_TIMEOUT]) {
                 g_Practice.fieldingPlayStatus = FIELDING_PLAY_TIMED_OUT;
             }
         }
@@ -391,7 +392,7 @@ void fieldingPracticeAISwingDecision(void) {
     if (g_Practice.aiBuntIndicator != 0) {
         return;
     }
-    if (g_Pitcher.framesUntilUnhittable + 1 != swingTimingFrames[0][1]) {
+    if (g_Pitcher.framesUntilUnhittable + 1 != swingTimingFrames[VIDEO_RATE][0][1]) {
         return;
     }
     g_AiLogic.batterAISwingInd = 1;
@@ -411,7 +412,7 @@ void fieldingPractice_setHitVariables(void) {
         return;
     }
     g_Practice.frames_sincePlayStart++;
-    if (g_Practice.frames_sincePlayStart < fieldingPractice_frameThresholds[FIELDING_PRACTICE_THRESHOLD_SET_HIT_VARIABLES]) {
+    if (g_Practice.frames_sincePlayStart < fieldingPractice_frameThresholds[VIDEO_RATE][FIELDING_PRACTICE_THRESHOLD_SET_HIT_VARIABLES]) {
         return;
     }
     if (g_Practice.practiceLevel == FIELDING_PRACTICE_LEVEL_THROW) {
@@ -625,7 +626,7 @@ void battingPracticePrepareNextPlay(void) {
 void battingPracticeBeginPlay(void) {
     practiceNewBatter();
     if (g_Practice.practiceLevel == PRACTICE_LEVEL_FREE_BATTING) {
-        g_Pitcher.windupCountdownUntilBallReleased = practicePitchDelayFrames[1];
+        g_Pitcher.windupCountdownUntilBallReleased = practicePitchDelayFrames[VIDEO_RATE][1];
     }
     g_BallsStrikesOuts.storedOuts = g_BallsStrikesOuts.outs;
     g_BallsStrikesOuts.runnerIndexForEachOutThisPitch[0] = -1;
@@ -696,12 +697,12 @@ void battingPracticeCountSuccess(void) {
     }
     if (g_Ball.deadBallReason != DEAD_BALL_REASON_NONE) {
         if (g_Ball.framesOnGroundUntilPickedUp == 0 && g_Practice.homeRunWaitSkipped == 0) {
-            if (g_Ball.matchFramesAndBallAngle.ballOverWallFrames < battingPractice_resultDelayFrames[0]) {
+            if (g_Ball.matchFramesAndBallAngle.ballOverWallFrames < battingPractice_resultDelayFrames[VIDEO_RATE]) {
                 return;
             }
         }
     } else {
-        if (g_Ball.framesSinceBallHitGroundOrWasCaught < battingPractice_resultDelayFrames[0]) {
+        if (g_Ball.framesSinceBallHitGroundOrWasCaught < battingPractice_resultDelayFrames[VIDEO_RATE]) {
             return;
         }
     }

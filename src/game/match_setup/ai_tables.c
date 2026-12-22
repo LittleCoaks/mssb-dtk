@@ -7,6 +7,7 @@
 // data-only TU rather than any code unit's own .data.
 // game/batting/batter_ai.h says what the batter tables are indexed by.
 #include "game/UnknownHomes_Game.h"
+#include "main/system/video_rate.h"
 
 u8 invertAILevels[8] = {3, 2, 1, 0, 0, 0, 0, 0};
 
@@ -73,7 +74,11 @@ u8 pickOffProb[4][4] = {
     {0, 3, 8, 10},
 };
 
-s16 pitcherAIPitchStartFrames[4] = {60, 75, 90, 0};
+s16 pitcherAIPitchStartFrames[3][VIDEO_RATES] = {
+    { BOTH_RATES(60, 50) },
+    { BOTH_RATES(75, 63) },
+    { BOTH_RATES(90, 75) },
+};
 
 u8 batterAIInvertLevels[8] = {3, 2, 1, 0, 0, 0, 0, 0};
 
@@ -170,7 +175,12 @@ u8 batterAIGuessPitchZoneWeights[4][5] = {
     {0, 33, 34, 33, 0},
 };
 
-u8 batterAIStartTrackingWindupFrames[4] = {30, 18, 9, 6};
+u8 batterAIStartTrackingWindupFrames[VIDEO_RATES][4] = {
+    {30, 18, 9, 6},
+#if VERSION >= VERSION_EU // 50 Hz
+    {24, 15, 8, 5},
+#endif
+};
 
 u8 batterAIReadPitchProb[6][4] = {
     {60, 70, 75, 80},
@@ -333,42 +343,95 @@ u8 batterAITimingSlipProb[4][4] = {
     {60, 50, 30, 20},
 };
 
-u8 batterAITimingSlipFrames[4] = {253, 254, 1, 1};
+u8 batterAITimingSlipFrames[VIDEO_RATES][4] = {
+    {253, 254, 1, 1},
+#if VERSION >= VERSION_EU // 50 Hz
+    {253, 254, 1, 1},
+#endif
+};
 
-s8 batterAIFooledTimingRange[2][4][2] = {
+s8 batterAIFooledTimingRange[VIDEO_RATES][2][4][2] = {
     {
-        {-9, -7},
-        {-8, -6},
-        {-7, -5},
-        {-6, -4},
+        {
+            {-9, -7},
+            {-8, -6},
+            {-7, -5},
+            {-6, -4},
+        },
+        {
+            {7, 9},
+            {6, 8},
+            {5, 7},
+            {4, 6},
+        },
     },
+#if VERSION >= VERSION_EU // 50 Hz
     {
-        {7, 9},
-        {6, 8},
-        {5, 7},
-        {4, 6},
+        {
+            {-8, -6},
+            {-7, -5},
+            {-6, -4},
+            {-5, -3},
+        },
+        {
+            {6, 8},
+            {5, 7},
+            {4, 6},
+            {3, 5},
+        },
     },
+#endif
 };
 
-s8 batterAIPrincessPitchTimingRange[4][2] = {
-    {-15, 10},
-    {-13, 9},
-    {-10, 8},
-    {-8, 7},
+s8 batterAIPrincessPitchTimingRange[VIDEO_RATES][4][2] = {
+    {
+        {-15, 10},
+        {-13, 9},
+        {-10, 8},
+        {-8, 7},
+    },
+#if VERSION >= VERSION_EU // 50 Hz
+    {
+        {-13, 8},
+        {-11, 7},
+        {-8, 6},
+        {-7, 5},
+    },
+#endif
 };
 
-s8 batterAIFireballPitchTimingRange[4][2] = {
-    {-1, 15},
-    {0, 12},
-    {1, 9},
-    {3, 6},
+s8 batterAIFireballPitchTimingRange[VIDEO_RATES][4][2] = {
+    {
+        {-1, 15},
+        {0, 12},
+        {1, 9},
+        {3, 6},
+    },
+#if VERSION >= VERSION_EU // 50 Hz
+    {
+        {-1, 13},
+        {0, 10},
+        {1, 8},
+        {3, 7},
+    },
+#endif
 };
 
-s8 batterAIEggPitchTimingRange[4][2] = {
-    {-15, 10},
-    {-13, 9},
-    {-10, 8},
-    {-5, 5},
+s8 batterAIEggPitchTimingRange[VIDEO_RATES][4][2] = {
+    {
+        {-15, 10},
+        {-13, 9},
+        {-10, 8},
+        {-5, 5},
+    },
+#if VERSION >= VERSION_EU // 50 Hz
+    {
+        {-13, 8},
+        {-11, 8},
+        {-8, 7},
+        {-4, 4},
+    },
+#endif
 };
 
 u8 batterAIIgnoreBulletLoopProb[4] = {75, 60, 40, 30};
@@ -402,12 +465,25 @@ u8 batterAIUpDownWeightsRunnerOnThird[2][4][3] = {
     },
 };
 
-u8 batterAIDecisionFrameRange[2][2] = {
-    {8, 17},
-    {8, 13},
+u8 batterAIDecisionFrameRange[VIDEO_RATES][2][2] = {
+    {
+        {8, 17},
+        {8, 13},
+    },
+#if VERSION >= VERSION_EU // 50 Hz
+    {
+        {7, 14},
+        {7, 11},
+    },
+#endif
 };
 
-u8 batterAIPitchReadFrameRange[4] = {10, 16, 0, 0};
+u8 batterAIPitchReadFrameRange[VIDEO_RATES][2] = {
+    {10, 16},
+#if VERSION >= VERSION_EU // 50 Hz
+    {8, 13},
+#endif
+};
 
 u8 batterAIBuntProb[8][4] = {
     {0, 10, 15, 20},
@@ -426,18 +502,39 @@ u8 fielderAINormalThrowProb[4] = {90, 20, 0, 0};
 
 s16 fielderReactionFrameOffsets[2] = {-3, 0};
 
-s16 fielderAIThrowFramesMargin = 3;
+s16 fielderAIThrowFramesMargin[VIDEO_RATES] = {
+    3,
+#if VERSION >= VERSION_EU // 50 Hz
+    3,
+#endif
+};
 
 f32 toyFieldCpuWanderPushDist[4] = {1e+01f, 2e+01f, 3.0f, 5.0f};
 
-s16 toyFieldCpuWanderDurationRange[2] = {30, 45};
+s16 toyFieldCpuWanderDurationRange[VIDEO_RATES][2] = {
+    {30, 45},
+#if VERSION >= VERSION_EU // 50 Hz
+    {25, 38},
+#endif
+};
 
-AiMashConsts aiMashConsts[5] = {
-    { 30, 60, 4, 90 },
-    { 45, 40, 5, 80 },
-    { 60, 30, 6, 60 },
-    { 0, 0, 0, 0 },
-    { 0, 0, 0, 0 },
+AiMashConsts aiMashConsts[VIDEO_RATES][5] = {
+    {
+        { 30, 60, 4, 90 },
+        { 45, 40, 5, 80 },
+        { 60, 30, 6, 60 },
+        { 0, 0, 0, 0 },
+        { 0, 0, 0, 0 },
+    },
+#if VERSION >= VERSION_EU // 50 Hz
+    {
+        { 25, 60, 3, 90 },
+        { 38, 40, 4, 80 },
+        { 50, 30, 5, 60 },
+        { 0, 0, 0, 0 },
+        { 0, 0, 0, 0 },
+    },
+#endif
 };
 
 s16 runnerAIDropGradeAdjust[4] = {-15, 0, 15, 0};

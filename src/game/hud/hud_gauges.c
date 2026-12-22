@@ -11,6 +11,7 @@
 #include "main/ui/File_0x80034cec.h"
 #include "main/ui/File_0x80034e20.h"
 #include "main/system/scene_task_list.h"
+#include "main/system/video_rate.h"
 #include "main/ui/File_0x8003649c.h"
 #include "main/ui/File_0x800363d8.h"
 #include "static/UnknownHomes_Static.h"
@@ -39,7 +40,7 @@ u8 inningOrdinalSuffixFrames[0x10] = {
 };
 #endif
 
-extern s16 chargePitchFrames[];
+extern s16 chargePitchFrames[VIDEO_RATES][3];
 extern u16 characterClassIconFrames[];
 extern u16 starGaugeIconFrames[];
 extern u8 moonShotStarDrainFrames[];
@@ -690,7 +691,7 @@ void pitchChargeGaugeHud_update(void) {
     }
 
     if (g_Pitcher.ChargePitchType != CHARGE_PITCH_TYPE_NONE) {
-        ratio = (f32)g_Pitcher.pitchChargeFrames / (f32)(g_Pitcher.chargePitchWindupFrames - chargePitchFrames[2]);
+        ratio = (f32)g_Pitcher.pitchChargeFrames / (f32)(g_Pitcher.chargePitchWindupFrames - chargePitchFrames[VIDEO_RATE][2]);
         if (ratio >= 1.0f) {
             ratio = 1.0f;
         }

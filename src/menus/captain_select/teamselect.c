@@ -41,7 +41,7 @@ CaptainLoadFlags captainLoadFlags;
 #include "main/mcard/mcard_message_box.h"
 #include "menus/challenge/challenge_work.h"
 #include "menus/system/menu_utils.h"
-static u8 lbl_2_bss_AE4[0x73C];
+static u8 lbl_2_bss_AE4[EU_VALUE(0x380, 0x73C)];
 static u16 captainSelectFrameCounter;
 
 extern menuControlStruct* menuControlVariables;

@@ -5,6 +5,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "Dolphin/GX/GXTransform.h"
+#include "main/graphics/screen_size.h"
 
 static inline void camUpdateView(DbgCam *cam) {
     Vec target;
@@ -44,8 +45,8 @@ void dbgCam_init(DbgCam *cam) {
     cam->invZoom = 1.f / cam->zoom;
     cam->nearPlane = 1.f;
     cam->farPlane = 512.f;
-    cam->frustum[0] = 240.f;
-    cam->frustum[1] = -240.f;
+    cam->frustum[0] = UI_VIEW_TOP;
+    cam->frustum[1] = UI_VIEW_BOTTOM;
     cam->frustum[2] = -320.f;
     cam->frustum[3] = 320.f;
     camUpdateProj(cam);

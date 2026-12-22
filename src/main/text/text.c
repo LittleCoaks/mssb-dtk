@@ -1,4 +1,5 @@
 #include "main/text/text.h"
+#include "main/graphics/screen_size.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/dvd.h"
 #include "main/graphics/texture_header.h"
@@ -61,14 +62,16 @@ static u16* text_firstCommon(void) { return glyphRemapTable; }
 
 extern void playMenuSound(s32);
 
-extern u8 drawBufferIndex;
 extern void addDrawCallback(s32 arg0, void* arg1);
+extern u8 drawBufferIndex;
 
 void drawDiscErrorScreen(TextRenderEntry* entry);
 
 /* Font metrics: widths and vertical offsets for the alternate (fixed-grid) and normal fonts, then the
  * control-code recolor table. */
 #if VERSION >= VERSION_US
+#define FONT_GLYPH_COUNT EU_VALUE(0xA7, 0xCB) // the European font leaves out 36 unused glyphs
+
 u8 altFontWidths[0x65][4] = {
     { 8, 9, 9, 11 },
     { 11, 9, 9, 11 },
@@ -172,7 +175,7 @@ u8 altFontWidths[0x65][4] = {
     { 11, 9, 9, 11 },
     { 11, 9, 9, 11 },
 };
-u8 fontWidths[0xCB][4] = {
+u8 fontWidths[FONT_GLYPH_COUNT][4] = {
     { 10, 9, 9, 22 },
     { 10, 9, 9, 22 },
     { 8, 9, 8, 22 },
@@ -278,6 +281,7 @@ u8 fontWidths[0xCB][4] = {
     { 22, 18, 18, 22 },
     { 22, 18, 18, 22 },
     { 22, 18, 18, 22 },
+#if VERSION < VERSION_EU
     { 22, 18, 18, 22 },
     { 22, 18, 18, 22 },
     { 22, 18, 18, 22 },
@@ -314,6 +318,7 @@ u8 fontWidths[0xCB][4] = {
     { 22, 18, 18, 22 },
     { 22, 18, 18, 22 },
     { 22, 18, 18, 22 },
+#endif
     { 17, 18, 18, 11 },
     { 12, 10, 10, 18 },
     { 17, 18, 18, 22 },
@@ -480,7 +485,7 @@ u8 altFontYOffsets[0x65][4] = {
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
 };
-u8 fontYOffsets[0xCB][4] = {
+u8 fontYOffsets[FONT_GLYPH_COUNT][4] = {
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
@@ -586,6 +591,7 @@ u8 fontYOffsets[0xCB][4] = {
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
+#if VERSION < VERSION_EU
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
@@ -622,6 +628,7 @@ u8 fontYOffsets[0xCB][4] = {
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
+#endif
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
@@ -2094,10 +2101,10 @@ void drawDiscErrorScreen(TextRenderEntry* entry) {
 
     clearColor = *(GXColor*)&discErrorClearColor;
     GXSetCopyClear(clearColor, discErrorClearZ);
-    C_MTXOrtho(ortho, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, 2.0f);
+    C_MTXOrtho(ortho, 0.0f, (f32)GAME_SCREEN_HEIGHT, 0.0f, 640.0f, 0.0f, 2.0f);
 
     x = (u32)(640 - DISC_ERROR_CELL_WIDTH * discErrorLayouts[entry->screen].cols) >> 1;
-    y = (u32)(448 - 18 * discErrorLayouts[entry->screen].rows) >> 1;
+    y = (u32)(GAME_SCREEN_HEIGHT - 18 * discErrorLayouts[entry->screen].rows) >> 1;
     PSMTXTrans(trans, x, y, 0.0f);
     GXSetProjection(ortho, GX_ORTHOGRAPHIC);
     GXLoadPosMtxImm(trans, GX_PNMTX0);

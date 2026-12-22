@@ -8,6 +8,7 @@
 // minigame units) all reach them by symbol, so this is a data-only TU.
 #include "game/UnknownHomes_Game.h"
 #include "main/ui/File_0x80034e20.h"
+#include "main/system/video_rate.h"
 
 u8 fielderHiddenAtBat[0x10] = {
     0x00, 0x01, 0x01, 0x00, 0x01, 0x00, 0x01, 0x00,
@@ -186,7 +187,12 @@ u8 hitByPitchHitboxes[0x60] = {
 };
 
 // Frames after contact before the batter-runner may move (copied to delayBeforeStartingToRun).
-u8 batterRunDelayFrames = 30;
+u8 batterRunDelayFrames[VIDEO_RATES] = {
+    30,
+#if VERSION >= VERSION_EU // 50 Hz
+    25,
+#endif
+};
 
 RunnerCharConstsTable runnerCharConsts = {
     {
@@ -452,7 +458,12 @@ u8 bodyCheckAnimFrames[NUM_CHOOSABLE_CHARACTERS][4] = {
     { 0x0D, 0x08, 0x78, 0x05 },
 };
 
-u8 wallJumpAnimLeadFrames = 25;
+u8 wallJumpAnimLeadFrames[VIDEO_RATES] = {
+    25,
+#if VERSION >= VERSION_EU // 50 Hz
+    21,
+#endif
+};
 
 s16 characterHeightsCm[NUM_CHOOSABLE_CHARACTERS] __attribute__((aligned(8))) = {
     200, 230, 240, 150, 240, 240, 190, 150, 150, 290, 200, 350,
@@ -482,4 +493,9 @@ s16 celebrationVoiceFrames[0x82] = {
     0, 0,
 };
 
-s16 pitcherWindupFrames[4] = { 1, 100, 60, 0 };
+s16 pitcherWindupFrames[VIDEO_RATES][3] = {
+    { 1, 100, 60 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 1, 83, 50 },
+#endif
+};

@@ -24,6 +24,7 @@
 #include "game/hud/match_hud_state.h"
 #include "game/ball/ball_contact_burst.h"
 #include "main/effects/File_0x80064344.h"
+#include "main/system/video_rate.h"
 
 // Slow roller: horizontal power below this (HIT_PLAY_TYPE_SLOW_ROLLER).
 #define SLOW_ROLLER_MAX_HORIZONTAL_POWER 0x46
@@ -144,8 +145,8 @@ void initBallAndGameStateOnLoad(void) {
     g_Ball.offsetWhilePickedUpHistory[0].x = 0.0f;
     g_Ball.offsetWhilePickedUpHistory[0].y = 0.0f;
     g_Ball.offsetWhilePickedUpHistory[0].z = 0.0f;
-    g_Ball.physicsSubstruct.gravity = defaultBallGravity;
-    g_Ball.airResistance = defaultBallAirResistance;
+    g_Ball.physicsSubstruct.gravity = defaultBallGravity[VIDEO_RATE];
+    g_Ball.airResistance = defaultBallAirResistance[VIDEO_RATE];
     g_Ball.fielderWBallIndex = FIELDING_POSITION_NONE;
     g_Ball.ballState = BALL_STATE_HIT;
     g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_IN_AIR;
@@ -229,7 +230,7 @@ void setDefaultInMemBall(void) {
                               & 0x7FFF;
     g_Ball.StaticRandomInt1_prePitch = g_Ball.StaticRandomInt1;
     g_Ball.framesSinceHit = -1;
-    g_Ball.physicsSubstruct.gravity = defaultBallGravity;
+    g_Ball.physicsSubstruct.gravity = defaultBallGravity[VIDEO_RATE];
     g_Ball.framesSinceThrowStarted = -1;
     g_Ball.pitchHangtimeCounter = -1;
     g_Ball.postPitchResultCounter = -1;
@@ -444,9 +445,9 @@ void setLiveBallVariablesAfterContact(void) {
         classifyHit();
         if (g_Ball.autoFielderAvoidDropSpotForPeachesStarHit != 0) {
             if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_PEACH) {
-                magnitude = RandomF32_Game_Range(fielderActionConstants[39], fielderActionConstants[40]);
+                magnitude = RandomF32_Game_Range(fielderActionConstants[VIDEO_RATE][39], fielderActionConstants[VIDEO_RATE][40]);
             } else {
-                magnitude = RandomF32_Game_Range(fielderActionConstants[41], fielderActionConstants[42]);
+                magnitude = RandomF32_Game_Range(fielderActionConstants[VIDEO_RATE][41], fielderActionConstants[VIDEO_RATE][42]);
             }
             getComponentsFromSAng(RandomInt_Game(ANGLE4K(360)), &dirX, &dirZ);
             g_Ball.peachDaisyStarHitFielderLoc.x =
@@ -627,11 +628,11 @@ void calculateImplicationsOfTheHitTrajectory(void) {
     fielding_setHeldBallOffset();
 
     if (g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) {
-        g_Ball.ballEnergy *= ballEnergyKnockbackBobbleFactors[1];
+        g_Ball.ballEnergy *= ballEnergyKnockbackBobbleFactors[VIDEO_RATE][1];
         if (g_Ball.framesSinceLastBounce == 1) {
-            g_Ball.ballEnergy *= ballEnergyKnockbackBobbleFactors[2];
+            g_Ball.ballEnergy *= ballEnergyKnockbackBobbleFactors[VIDEO_RATE][2];
         }
-        if (g_Ball.ballEnergy < ballEnergyKnockbackBobbleFactors[0]) {
+        if (g_Ball.ballEnergy < ballEnergyKnockbackBobbleFactors[VIDEO_RATE][0]) {
             g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = 0;
             g_Ball.ballEnergy = 0.0f;
         }
@@ -893,16 +894,16 @@ void estimateAndSetFutureCoords(int mode) {
                     hitGround = TRUE;
                     g_Ball.framesUntilBallHitsGround = counter;
                     if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR) {
-                        xVel *= ballBounceConstants[g_d_GameSettings.StadiumID].x1stBounceSpeedKept;
-                        zVel *= ballBounceConstants[g_d_GameSettings.StadiumID].x1stBounceSpeedKept;
+                        xVel *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].x1stBounceSpeedKept;
+                        zVel *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].x1stBounceSpeedKept;
                         kind = g_Ball.collisionCode & BALL_COLLISION_KIND_MASK;
                         gameMode = g_d_GameSettings.GameModeSelected;
                         if (gameMode == GAME_TYPE_TOY_FIELD && kind >= TOY_FIELD_PAD_KIND_FIRST && kind < TOY_FIELD_PAD_KIND_END) {
                             yVel *= toyFieldPadBounceConstants.y1stBounceSpeedKept;
                         } else {
-                            yVel *= ballBounceConstants[g_d_GameSettings.StadiumID].y1stBounceSpeedKept;
+                            yVel *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].y1stBounceSpeedKept;
                         }
-                        if (!notMoving && yVel < rollStartMaxBounceVelocity && 0 >= (int)rollStartMinBounceFrames) {
+                        if (!notMoving && yVel < rollStartMaxBounceVelocity[VIDEO_RATE] && 0 >= (int)rollStartMinBounceFrames) {
                             notMoving = TRUE;
                         }
                         if (notMoving) {
@@ -918,11 +919,11 @@ void estimateAndSetFutureCoords(int mode) {
                                 yVel *= toyFieldPadBounceConstants.yOtherBouncesSpeedKept;
                             }
                         } else if (framesOnGround == 0) {
-                            yVel *= ballBounceConstants[g_d_GameSettings.StadiumID].y1stBounceSpeedKept;
+                            yVel *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].y1stBounceSpeedKept;
                         } else {
-                            yVel *= ballBounceConstants[g_d_GameSettings.StadiumID].yOtherBouncesSpeedKept;
+                            yVel *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].yOtherBouncesSpeedKept;
                         }
-                        if (!notMoving && yVel < rollStartMaxBounceVelocity && framesOnGround >= rollStartMinBounceFrames) {
+                        if (!notMoving && yVel < rollStartMaxBounceVelocity[VIDEO_RATE] && framesOnGround >= rollStartMinBounceFrames) {
                             notMoving = TRUE;
                         }
                         if (notMoving) {
@@ -937,11 +938,11 @@ void estimateAndSetFutureCoords(int mode) {
                                 zVel *= toyFieldPadBounceConstants.xOtherBouncesSpeedKept;
                             }
                         } else if (notMoving) {
-                            xVel *= ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
-                            zVel *= ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
+                            xVel *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].rollingSpeedKept;
+                            zVel *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].rollingSpeedKept;
                         } else {
-                            xVel *= ballBounceConstants[g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
-                            zVel *= ballBounceConstants[g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
+                            xVel *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
+                            zVel *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
                         }
                     }
                 } else {
@@ -954,11 +955,11 @@ void estimateAndSetFutureCoords(int mode) {
                             yVel *= toyFieldPadBounceConstants.yOtherBouncesSpeedKept;
                         }
                     } else if (framesOnGround == 0) {
-                        yVel *= ballBounceConstants[g_d_GameSettings.StadiumID].y1stBounceSpeedKept;
+                        yVel *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].y1stBounceSpeedKept;
                     } else {
-                        yVel *= ballBounceConstants[g_d_GameSettings.StadiumID].yOtherBouncesSpeedKept;
+                        yVel *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].yOtherBouncesSpeedKept;
                     }
-                    if (!notMoving && yVel < rollStartMaxBounceVelocity && framesOnGround >= rollStartMinBounceFrames) {
+                    if (!notMoving && yVel < rollStartMaxBounceVelocity[VIDEO_RATE] && framesOnGround >= rollStartMinBounceFrames) {
                         notMoving = TRUE;
                     }
                     if (notMoving) {
@@ -973,11 +974,11 @@ void estimateAndSetFutureCoords(int mode) {
                             zVel *= toyFieldPadBounceConstants.xOtherBouncesSpeedKept;
                         }
                     } else if (notMoving) {
-                        xVel *= ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
-                        zVel *= ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
+                        xVel *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].rollingSpeedKept;
+                        zVel *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].rollingSpeedKept;
                     } else {
-                        xVel *= ballBounceConstants[g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
-                        zVel *= ballBounceConstants[g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
+                        xVel *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
+                        zVel *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
                     }
                 }
                 framesOnGround++;
@@ -1604,9 +1605,9 @@ void liveBallHitPhysics(int mode) {
             f32 angle = game_atan2(*velX, *velZ);
 
             if (g_Ball.directionOfBananaHit != 0) {
-                angle = angle + g_hitFloats.DKStarAngleDelta;
+                angle = angle + g_hitFloats[VIDEO_RATE].DKStarAngleDelta;
             } else {
-                angle = angle - g_hitFloats.DKStarAngleDelta;
+                angle = angle - g_hitFloats[VIDEO_RATE].DKStarAngleDelta;
             }
             getComponentsFromRad(angle, velX, velZ);
             *velX *= speed;
@@ -1666,16 +1667,16 @@ void liveBallHitPhysics(int mode) {
                     g_Ball.currentStarSwing = CAPTAIN_STAR_TYPE_NONE;
                     g_Batter.invisibleBallForPeachStarHit = 0;
                 } else if (g_Ball.framesSinceHit >=
-                           (&g_hitShorts.framePeachHitDisappears)[g_Ball.currentStarSwing -
+                           (&g_hitShorts[VIDEO_RATE].framePeachHitDisappears)[g_Ball.currentStarSwing -
                                                                          CAPTAIN_STAR_TYPE_PEACH]) {
                     g_Batter.invisibleBallForPeachStarHit = 1;
                 }
             } else {
-                if (g_Ball.framesSinceHit >= (&g_hitShorts.framePeachHitReappears)[g_Ball.currentStarSwing - CAPTAIN_STAR_TYPE_PEACH]) {
+                if (g_Ball.framesSinceHit >= (&g_hitShorts[VIDEO_RATE].framePeachHitReappears)[g_Ball.currentStarSwing - CAPTAIN_STAR_TYPE_PEACH]) {
                     g_Ball.currentStarSwing = CAPTAIN_STAR_TYPE_NONE;
                     g_Batter.invisibleBallForPeachStarHit = 0;
                 } else if (g_Ball.framesSinceHit >=
-                           (&g_hitShorts.framePeachHitDisappears)[g_Ball.currentStarSwing -
+                           (&g_hitShorts[VIDEO_RATE].framePeachHitDisappears)[g_Ball.currentStarSwing -
                                                                          CAPTAIN_STAR_TYPE_PEACH]) {
                     g_Batter.invisibleBallForPeachStarHit = 1;
                 }
@@ -1695,11 +1696,11 @@ void liveBallHitPhysics(int mode) {
                 g_Ball.currentStarSwing = CAPTAIN_STAR_TYPE_NONE;
             } else if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_YOSHI ||
                        g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_BIRDO) {
-                if (g_Ball.framesOnGroundUntilPickedUp >= g_hitShorts.NEggBounces) {
+                if (g_Ball.framesOnGroundUntilPickedUp >= g_hitShorts[VIDEO_RATE].NEggBounces) {
                     g_Ball.currentStarSwing = CAPTAIN_STAR_TYPE_NONE;
                 }
-            } else if (g_Ball.framesOnGroundUntilPickedUp >= g_hitShorts.framesOnGroundBeforeCheckingMinStarVelo) {
-                if (VEC_LENGTH_XZ(&g_Ball.physicsSubstruct.velocity) < g_hitFloats.minStarHitVelo) {
+            } else if (g_Ball.framesOnGroundUntilPickedUp >= g_hitShorts[VIDEO_RATE].framesOnGroundBeforeCheckingMinStarVelo) {
+                if (VEC_LENGTH_XZ(&g_Ball.physicsSubstruct.velocity) < g_hitFloats[VIDEO_RATE].minStarHitVelo) {
                     g_Ball.currentStarSwing = CAPTAIN_STAR_TYPE_NONE;
                 }
             }
@@ -1777,9 +1778,9 @@ void warioWaluStarHit(void) {
             angle = game_atan2(g_Ball.physicsSubstruct.velocity.x, g_Ball.physicsSubstruct.velocity.z);
             speed = VEC_LENGTH_XZ(&g_Ball.physicsSubstruct.velocity);
 
-            getComponentsFromRad(angle + RandomF32_Game_Range(g_hitFloats.garlicSpreadLower, g_hitFloats.garlicSpreadUpper),
+            getComponentsFromRad(angle + RandomF32_Game_Range(g_hitFloats[VIDEO_RATE].garlicSpreadLower, g_hitFloats[VIDEO_RATE].garlicSpreadUpper),
                                  &leftVelX, &leftVelZ);
-            getComponentsFromRad(angle - RandomF32_Game_Range(g_hitFloats.garlicSpreadLower, g_hitFloats.garlicSpreadUpper),
+            getComponentsFromRad(angle - RandomF32_Game_Range(g_hitFloats[VIDEO_RATE].garlicSpreadLower, g_hitFloats[VIDEO_RATE].garlicSpreadUpper),
                                  &rightVelX, &rightVelZ);
             leftVelX *= speed;
             leftVelZ *= speed;
@@ -1968,8 +1969,8 @@ void processBallInAir_Landed(void) {
 #endif
         g_Ball.physicsSubstruct.velocity.z *= toyFieldPadBounceConstants.x1stBounceSpeedKept;
     } else {
-        g_Ball.physicsSubstruct.velocity.x *= ballBounceConstants[g_d_GameSettings.StadiumID].x1stBounceSpeedKept;
-        g_Ball.physicsSubstruct.velocity.z *= ballBounceConstants[g_d_GameSettings.StadiumID].x1stBounceSpeedKept;
+        g_Ball.physicsSubstruct.velocity.x *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].x1stBounceSpeedKept;
+        g_Ball.physicsSubstruct.velocity.z *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].x1stBounceSpeedKept;
     }
 
     g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_LANDED;
@@ -2021,11 +2022,11 @@ void processLandedBallBouncing(void) {
         }
     } else {
         if (isRolling != 0) {
-            g_Ball.physicsSubstruct.velocity.x *= ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
-            g_Ball.physicsSubstruct.velocity.z *= ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
+            g_Ball.physicsSubstruct.velocity.x *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].rollingSpeedKept;
+            g_Ball.physicsSubstruct.velocity.z *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].rollingSpeedKept;
         } else {
-            g_Ball.physicsSubstruct.velocity.x *= ballBounceConstants[g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
-            g_Ball.physicsSubstruct.velocity.z *= ballBounceConstants[g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
+            g_Ball.physicsSubstruct.velocity.x *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
+            g_Ball.physicsSubstruct.velocity.z *= ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
         }
     }
 
@@ -2167,7 +2168,7 @@ void handleBallBounceAndRoll(f32* verticalVelocity, int bounceFrameCount, u8* ba
         skipStarBounce == 0) {
         speed = VEC_DISTANCE(&g_Ball.pastCoordinates[1], &g_Ball.pastCoordinates[0]);
 
-        bounceVelocity = speed * g_hitFloats.eggVeloMaintainedOnBounce;
+        bounceVelocity = speed * g_hitFloats[VIDEO_RATE].eggVeloMaintainedOnBounce;
         getComponentsFromSAng((s16)(RandomInt_Game(ANGLE4K(45)) + 0x80), &cx, &cy);
         *verticalVelocity = bounceVelocity * cy;
         bounceVelocity = bounceVelocity * cx;
@@ -2186,13 +2187,13 @@ void handleBallBounceAndRoll(f32* verticalVelocity, int bounceFrameCount, u8* ba
         }
     } else {
         if (bounceFrameCount == 0) {
-            *verticalVelocity = *verticalVelocity * ballBounceConstants[g_d_GameSettings.StadiumID].y1stBounceSpeedKept;
+            *verticalVelocity = *verticalVelocity * ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].y1stBounceSpeedKept;
         } else {
-            *verticalVelocity = *verticalVelocity * ballBounceConstants[g_d_GameSettings.StadiumID].yOtherBouncesSpeedKept;
+            *verticalVelocity = *verticalVelocity * ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].yOtherBouncesSpeedKept;
         }
     }
 
-    if (*ballIsRolling == 0 && *verticalVelocity < rollStartMaxBounceVelocity && bounceFrameCount >= rollStartMinBounceFrames) {
+    if (*ballIsRolling == 0 && *verticalVelocity < rollStartMaxBounceVelocity[VIDEO_RATE] && bounceFrameCount >= rollStartMinBounceFrames) {
         *ballIsRolling = 1;
     }
     if (*ballIsRolling != 0) {
@@ -2389,14 +2390,14 @@ void ballCollisionLogic(void) {
             } else {
                 if (isRolling != 0) {
                     g_Ball.physicsSubstruct.velocity.x *=
-                        ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
+                        ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].rollingSpeedKept;
                     g_Ball.physicsSubstruct.velocity.z *=
-                        ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
+                        ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].rollingSpeedKept;
                 } else {
                     g_Ball.physicsSubstruct.velocity.x *=
-                        ballBounceConstants[g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
+                        ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
                     g_Ball.physicsSubstruct.velocity.z *=
-                        ballBounceConstants[g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
+                        ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
                 }
             }
             g_Ball.thrownBallHasHitGround = 1;
@@ -2425,14 +2426,14 @@ void ballCollisionLogic(void) {
                 } else {
                     if (isRolling != 0) {
                         g_Ball.physicsSubstruct.velocity.x *=
-                            ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
+                            ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].rollingSpeedKept;
                         g_Ball.physicsSubstruct.velocity.z *=
-                            ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
+                            ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].rollingSpeedKept;
                     } else {
                         g_Ball.physicsSubstruct.velocity.x *=
-                            ballBounceConstants[g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
+                            ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
                         g_Ball.physicsSubstruct.velocity.z *=
-                            ballBounceConstants[g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
+                            ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
                     }
                 }
             } else {
@@ -2454,14 +2455,14 @@ void ballCollisionLogic(void) {
                 } else {
                     if (isRolling != 0) {
                         g_Ball.physicsSubstruct.velocity.x *=
-                            ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
+                            ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].rollingSpeedKept;
                         g_Ball.physicsSubstruct.velocity.z *=
-                            ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
+                            ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].rollingSpeedKept;
                     } else {
                         g_Ball.physicsSubstruct.velocity.x *=
-                            ballBounceConstants[g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
+                            ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
                         g_Ball.physicsSubstruct.velocity.z *=
-                            ballBounceConstants[g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
+                            ballBounceConstants[VIDEO_RATE][g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
                     }
                 }
             }

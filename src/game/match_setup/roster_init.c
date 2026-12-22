@@ -2,18 +2,18 @@
 #define SQRT2_LINKAGE static
 #include "game/match_setup/roster_init.h"
 #include "main/system/sub.h"
+#include "main/system/video_rate.h"
 #include "header_rep_data.h"
 
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 
 extern u8 aILevel[4];
-extern const u8 throwSpeedArray[];
-extern u8 batterRunDelayFrames;
+extern u8 batterRunDelayFrames[VIDEO_RATES];
 extern s16 defaultPitcherStats[6];
 extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 extern f32 shopItemStatBoosts[12];
-extern f32 fielderJoggingSpeeds[2][22];
+extern f32 fielderJoggingSpeeds[VIDEO_RATES][2][22];
 extern const s16 FielderHitboxConsts[NUM_CHOOSABLE_CHARACTERS + 1][8];
 extern s16 characterHeightsCm[NUM_CHOOSABLE_CHARACTERS];
 
@@ -327,12 +327,12 @@ void setFielderValues(int rosterID, int fielderIndex) {
     upper = lower + SPEED_TABLE_STEP;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         fielder->joggingSpeed = LinearInterpolateToNewRange(fielder->speed, lower, upper,
-                                                            fielderJoggingSpeeds[1][lower / SPEED_TABLE_STEP],
-                                                            fielderJoggingSpeeds[1][upper / SPEED_TABLE_STEP]);
+                                                            fielderJoggingSpeeds[VIDEO_RATE][1][lower / SPEED_TABLE_STEP],
+                                                            fielderJoggingSpeeds[VIDEO_RATE][1][upper / SPEED_TABLE_STEP]);
     } else {
         fielder->joggingSpeed = LinearInterpolateToNewRange(fielder->speed, lower, upper,
-                                                            fielderJoggingSpeeds[0][lower / SPEED_TABLE_STEP],
-                                                            fielderJoggingSpeeds[0][upper / SPEED_TABLE_STEP]);
+                                                            fielderJoggingSpeeds[VIDEO_RATE][0][lower / SPEED_TABLE_STEP],
+                                                            fielderJoggingSpeeds[VIDEO_RATE][0][upper / SPEED_TABLE_STEP]);
     }
     fielder->runningAccelerationFactor = fielder->joggingSpeed / fielder->maxAccLength_ConstF;
 
@@ -392,8 +392,8 @@ void setFielderValues(int rosterID, int fielderIndex) {
 // .text:0x0006E1D4 size:0x78 mapped:0x806AD268
 u8 getThrowSpeedBasedOnArmStrengthStat(u8 armStrength) {
     int lower = armStrength / SPEED_TABLE_STEP * SPEED_TABLE_STEP;
-    return LERPToNewRange_Float(armStrength, lower, lower + SPEED_TABLE_STEP, throwSpeedArray[lower / SPEED_TABLE_STEP],
-                                 throwSpeedArray[(lower + SPEED_TABLE_STEP) / SPEED_TABLE_STEP]);
+    return LERPToNewRange_Float(armStrength, lower, lower + SPEED_TABLE_STEP, throwSpeedArray[VIDEO_RATE][lower / SPEED_TABLE_STEP],
+                                 throwSpeedArray[VIDEO_RATE][(lower + SPEED_TABLE_STEP) / SPEED_TABLE_STEP]);
 }
 
 // .text:0x0006DE60 size:0x374 mapped:0x806ACEF4
@@ -489,7 +489,7 @@ void initializeInMemRunner(int rosterID, int runnerIdx) {
     runner->charID = charStats->stats.CharID;
     runner->speed = charStats->stats.Speed;
     runner->weight = charStats->stats.Weight;
-    runner->delayBeforeStartingToRun = batterRunDelayFrames;
+    runner->delayBeforeStartingToRun = batterRunDelayFrames[VIDEO_RATE];
     runner->aIStrength0Special3Weak =
         g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.battingTeamIsHome];
     runner->characterClass = charStats->stats.CharacterClass;
@@ -526,18 +526,18 @@ void setRunnerSpeedConstants(int runnerIdx) {
     int upper = lower + SPEED_TABLE_STEP;
 
     runner->maximumBaseVelocity = LinearInterpolateToNewRange(
-        runner->speed, lower, upper, runnerVelocityLookup[lower / SPEED_TABLE_STEP], runnerVelocityLookup[upper / SPEED_TABLE_STEP]);
+        runner->speed, lower, upper, runnerVelocityLookup[VIDEO_RATE][lower / SPEED_TABLE_STEP], runnerVelocityLookup[VIDEO_RATE][upper / SPEED_TABLE_STEP]);
     runner->baseAcceleration = LinearInterpolateToNewRange(
-        runner->speed, 0.0f, 100.0f, runnerSpeedScaling.accel.atSpeed0, runnerSpeedScaling.accel.atSpeed100);
+        runner->speed, 0.0f, 100.0f, runnerSpeedScaling[VIDEO_RATE].accel.atSpeed0, runnerSpeedScaling[VIDEO_RATE].accel.atSpeed100);
     runner->baseAccelerationWhileChangingDirection = LinearInterpolateToNewRange(
-        runner->speed, 0.0f, 100.0f, runnerSpeedScaling.turnAccel.atSpeed0, runnerSpeedScaling.turnAccel.atSpeed100);
+        runner->speed, 0.0f, 100.0f, runnerSpeedScaling[VIDEO_RATE].turnAccel.atSpeed0, runnerSpeedScaling[VIDEO_RATE].turnAccel.atSpeed100);
     runner->maxMashVeloAdjustment = LinearInterpolateToNewRange(
-        runner->speed, 0.0f, 100.0f, runnerSpeedScaling.maxMashBonus.atSpeed0, runnerSpeedScaling.maxMashBonus.atSpeed100);
+        runner->speed, 0.0f, 100.0f, runnerSpeedScaling[VIDEO_RATE].maxMashBonus.atSpeed0, runnerSpeedScaling[VIDEO_RATE].maxMashBonus.atSpeed100);
     runner->percentAddedPerMash =
         1.0f / LinearInterpolateToNewRange(runner->speed, 0.0f, 100.0f,
-                                                         runnerSpeedScaling.pressesToFillMash.atSpeed0, runnerSpeedScaling.pressesToFillMash.atSpeed100);
+                                                         runnerSpeedScaling[VIDEO_RATE].pressesToFillMash.atSpeed0, runnerSpeedScaling[VIDEO_RATE].pressesToFillMash.atSpeed100);
     runner->mashDecayPerFrame =
         1.0f / LinearInterpolateToNewRange(runner->speed, 0.0f, 100.0f,
-                                                         runnerSpeedScaling.mashDecayFrames.atSpeed0, runnerSpeedScaling.mashDecayFrames.atSpeed100);
-    runner->mashHoldFrames = runnerTimingConsts.mashHoldFrames;
+                                                         runnerSpeedScaling[VIDEO_RATE].mashDecayFrames.atSpeed0, runnerSpeedScaling[VIDEO_RATE].mashDecayFrames.atSpeed100);
+    runner->mashHoldFrames = runnerTimingConsts[VIDEO_RATE].mashHoldFrames;
 }

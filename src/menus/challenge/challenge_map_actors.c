@@ -1804,8 +1804,8 @@ void mapActor_updateMovement(s32 idx) {
         }
     } else {
         actor->isStanding = TRUE;
-        if (actor->walkFrames > 0x2D) {
-            actor->walkFrames = 0x2D;
+        if (actor->walkFrames > EU_VALUE(24, 45)) {
+            actor->walkFrames = EU_VALUE(24, 45);
         }
         if (actor->walkFrames != 0) {
             actor->walkFrames--;

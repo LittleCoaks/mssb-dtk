@@ -14,6 +14,7 @@
 #include "HugeAnimStruct.h"
 #include "game/animation/anim_object.h"
 #include "game/camera/cutscene_state.h"
+#include "main/system/video_rate.h"
 
 
 // Declared here instead of through game_math.h: callers in this file re-extend
@@ -109,7 +110,7 @@ extern AnimSlot g_FielderAnimSlots[PLAYERS_PER_TEAM];
 extern AnimThrowState g_ThrowAnimState[4];
 extern u8 bodyCheckAnimFrames[][4];
 extern u8 throwWindupReleaseFrames[][5];
-extern u8 wallJumpAnimLeadFrames[];
+extern u8 wallJumpAnimLeadFrames[VIDEO_RATES];
 extern f32 fielderCollisionRadius_ByWeight[];
 extern s16 characterHeightsCm[NUM_CHOOSABLE_CHARACTERS];
 
@@ -2134,7 +2135,7 @@ BOOL animationsForFielding(int fielderIdx) {
                     anim = CHARACTER_ANIM_SLIDING_CATCH;
                 }
             } else if (state == CATCH_ANIMATION_WALL_JUMP) {
-                AnimateCharacter(idx, CHARACTER_ANIM_JUMP, 0, 1, 0, wallJumpAnimLeadFrames[0] - fielder->wallJumpFramesTillTopOfWallContact,
+                AnimateCharacter(idx, CHARACTER_ANIM_JUMP, 0, 1, 0, wallJumpAnimLeadFrames[VIDEO_RATE] - fielder->wallJumpFramesTillTopOfWallContact,
                                  slot->throwingHandedness, -1);
                 slot->catchAnimId = CHARACTER_ANIM_JUMP;
                 slot->catchAnimPlaying = 1;

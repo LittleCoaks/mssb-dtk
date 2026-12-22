@@ -59,6 +59,7 @@
 #include "game/minigame/minigame_effects.h"
 #include "game/minigame/chain_chomp_sprint.h"
 #include "main/system/system_state.h"
+#include "main/system/video_rate.h"
 
 extern UIRecordDescriptor flameSpriteRecords[];
 
@@ -644,7 +645,7 @@ void mm_PlacePitchingMachine(PMEffect* fx, int idx) {
         } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
             if (g_Pitcher.currentStateFrameCounter == 1) {
                 if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_PRE_PITCH) {
-                    barrelBatter_spawnMachineSparks(bOD_bB_frameConsts[BB_FRAMES_PITCH_WAIT] + bOD_bB_frameConsts[BB_FRAMES_WINDUP], (Vec*)mm_machinePos);
+                    barrelBatter_spawnMachineSparks(bOD_bB_frameConsts[VIDEO_RATE][BB_FRAMES_PITCH_WAIT] + bOD_bB_frameConsts[VIDEO_RATE][BB_FRAMES_WINDUP], (Vec*)mm_machinePos);
                     callSfx(0x30E);
                 } else if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_IN_AIR) {
                     v.x = bOD_bB_pitchBallPos.x;
@@ -937,7 +938,7 @@ void mm_UpdateBarrelBatterMachine(void) {
     fx->visible = TRUE;
     mm_PlacePitchingMachine(fx, 0x1F);
     if (g_System.animationsFrozen == 0 && g_GameLogic.gameStatus == GAME_STATUS_AT_BAT &&
-        g_Pitcher.pitchTotalTimeCounter == bOD_bB_frameConsts[BB_FRAMES_WINDUP]) {
+        g_Pitcher.pitchTotalTimeCounter == bOD_bB_frameConsts[VIDEO_RATE][BB_FRAMES_WINDUP]) {
         mm_StartBarrelMachineAnim();
         callSfx(0x2E6);
     }
@@ -1052,7 +1053,7 @@ void mm_UpdateChainChompItems(void) {
             } else if (g_System.animationsFrozen == 0) {
                 memcpy(&velocity, &g_Minigame.coinVelocity[i], sizeof(VecXYZ));
                 velocity.y = 0.0f;
-                e->rot.x += 0.05f * PSVECMag((Vec*)&velocity) / ccs_coinPhysicsConsts[3];
+                e->rot.x += 0.05f * PSVECMag((Vec*)&velocity) / ccs_coinPhysicsConsts[VIDEO_RATE][3];
             }
         }
     }
@@ -1205,7 +1206,7 @@ void mm_UpdatePiranhas(void) {
             if (sp->mode != PP_SPAWNER_MODE_RETRACTING) {
                 applyUniformScaleToObject(mm_piranhaScales[0][sp->isBig], 0x82 + i);
             } else {
-                f32 t = (f32)sp->modeFrames / (f32)pP_frameConsts[6];
+                f32 t = (f32)sp->modeFrames / (f32)pP_frameConsts[VIDEO_RATE][6];
 
                 f32 scale = pmLerp(mm_piranhaScales[0][sp->isBig], mm_piranhaScales[1][sp->isBig], t);
 
@@ -1237,7 +1238,7 @@ void mm_UpdatePiranhaAnim(int slot) {
             mm_SetPiranhaAnim(slot, PP_SPAWNER_ANIM_APPEAR, 0, 0, FALSE);
             applyUniformScaleToObject(0.01f, 0x82 + slot);
         } else {
-            applyUniformScaleToObject(LinearInterpolateToNewRange(sp->modeFrames, 0.0f, pP_frameConsts[5],
+            applyUniformScaleToObject(LinearInterpolateToNewRange(sp->modeFrames, 0.0f, pP_frameConsts[VIDEO_RATE][5],
                                                                   mm_piranhaScales[1][sp->isBig],
                                                                   mm_piranhaScales[0][sp->isBig]),
                                       0x82 + slot);
@@ -1255,13 +1256,13 @@ void mm_UpdatePiranhaAnim(int slot) {
         } else {
             mm_SetPiranhaAnim(slot, PP_SPAWNER_ANIM_BIG_HIT, 0, 0, FALSE);
         }
-    } else if (sp->framesSinceHit == pP_frameConsts[7]) {
+    } else if (sp->framesSinceHit == pP_frameConsts[VIDEO_RATE][7]) {
         if (sp->anim != PP_SPAWNER_ANIM_IDLE) {
             mm_SetPiranhaAnim(slot, PP_SPAWNER_ANIM_IDLE, 0, 6, TRUE);
         }
     } else {
         if (sp->spitPendingInd != 0 && (sp->spitWindupFrames == 1 || sp->isBig != 0)) {
-            int frame = mm_piranhaSpitFrames[0] - pP_frameConsts[13] - 1;
+            int frame = mm_piranhaSpitFrames[0] - pP_frameConsts[VIDEO_RATE][13] - 1;
 
             if (sp->isBig == 0) {
                 pP_PiranhaAimAtPlayer(sp);
@@ -1477,7 +1478,7 @@ void mm_UpdateStarDashCoins(void) {
             shadow->pos.y = -0.05f;
             shadow->pos.z = g_Minigame.coinPos[i].z;
             applyUniformScaleToObject(5.0f, i);
-            if (g_Minigame.coinFrameCounter[i] > sD_coinConsts[3] - 0xB4 && g_Minigame.coinState[i] == 1 &&
+            if (g_Minigame.coinFrameCounter[i] > sD_coinConsts[VIDEO_RATE][3] - 0xB4 && g_Minigame.coinState[i] == 1 &&
                 (g_d_GameSettings.FrameCountWhileNotAtMainMenu & 1)) {
                 fx->visible = FALSE;
                 shadow->visible = FALSE;
@@ -1631,7 +1632,7 @@ void mm_DrawThwompShadow(int idx) {
     int i;
 
     scale = -fx->pos.y;
-    scale = 2.5f * (1.0f - (scale / 2.0f) / sD_thwompConsts[0]);
+    scale = 2.5f * (1.0f - (scale / 2.0f) / sD_thwompConsts[VIDEO_RATE][0]);
     pmSetupQuadState();
     halfW = 2.8f * scale / 2.0f;
     halfH = 2.5f * scale / 2.0f;

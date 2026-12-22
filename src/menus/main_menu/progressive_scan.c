@@ -1,5 +1,6 @@
 #include "menus/main_menu/progressive_scan.h"
 #include "main/mcard/mcard_message_box.h"
+#include "main/system/video_rate.h"
 #include "menus/system/menu_screen.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0CF0
 #include "header_rep_data.h"
@@ -9,7 +10,9 @@
 extern Text00110Ctl *menuControlVariables;
 void messageBox_setAutoConfirm(s32 frames);
 void messageBox_resetAutoConfirm(void);
-#if VERSION >= VERSION_US
+#if VERSION >= VERSION_EU
+u32 OSGetEuRgb60Mode(void);
+#elif VERSION >= VERSION_US
 void setProgressiveMode(s32 flag);
 #else
 void OSSetProgressiveMode(BOOL enable);
@@ -49,7 +52,7 @@ void progressiveScanScreen(void) {
 #if VERSION >= VERSION_US
         messageBox_setAutoConfirm(0x258);
 #endif
-        mcardShowMessage(&cardCheck, 0, US_JP(0x4A, 0x42), 0, 0);
+        mcardShowMessage(&cardCheck, 0, US_JP(0x4A, 0x42), EU_VALUE(OSGetEuRgb60Mode() == 0, 0), 0);
         menuControlVariables->currentState = PROGRESSIVE_STATE_WAIT_ANSWER;
         break;
     case PROGRESSIVE_STATE_WAIT_ANSWER:
@@ -61,7 +64,12 @@ void progressiveScanScreen(void) {
             BOOL progressive;
 #endif
 
-#if VERSION >= VERSION_US
+#if VERSION >= VERSION_EU
+            // "Yes" is 60 Hz.
+            messageBox_resetAutoConfirm();
+            changeVideoRate(cardCheck.result != MCARD_ANSWER_YES);
+            setVideoRateChosen(TRUE);
+#elif VERSION >= VERSION_US
             messageBox_resetAutoConfirm();
             setProgressiveMode(cardCheck.result == MCARD_ANSWER_YES);
 #else

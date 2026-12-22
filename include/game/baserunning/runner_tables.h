@@ -5,6 +5,7 @@
 // so the data-only TUs that define them can include it.
 
 #include "mssbTypes.h"
+#include "main/system/video_rate.h"
 
 typedef struct _RunnerTimingConsts {
     /* 0x00 */ s16 slideHomeFrames;
@@ -49,7 +50,6 @@ typedef struct _OverrunBaseStageFrames {
     /* 0x0 */ s16 slowdownFrames;
     /* 0x2 */ s16 returnFrames;
     /* 0x4 */ s16 unk_4;
-    /* 0x6 */ s16 unk_6;
 } OverrunBaseStageFrames;
 
 // CPU baserunner button mashing, per AI difficulty.
@@ -87,15 +87,15 @@ typedef struct _RunnerSpeedScaling {
     /* 0x20 */ SpeedStatRange mashDecayFrames; // mashDecayPerFrame = 1 / this
 } RunnerSpeedScaling; // size: 0x28
 
-extern RunnerTimingConsts runnerTimingConsts;
-extern RunnerSpeedScaling runnerSpeedScaling;
-extern f32 runnerVelocityLookup[22];
+extern RunnerTimingConsts runnerTimingConsts[VIDEO_RATES];
+extern RunnerSpeedScaling runnerSpeedScaling[VIDEO_RATES];
+extern f32 runnerVelocityLookup[VIDEO_RATES][22];
 extern RunnerStaminaConsts runnerStaminaConsts;
 extern RunnerSpeedCapMult runnerSpeedCapMult;
 extern BaseFacingAngles baseFacingAngles[4];
-extern OverrunStageFrames overrun1BStageFrames;
-extern OverrunBaseStageFrames overrunBaseStageFrames;
-extern AiMashConsts aiMashConsts[5];
+extern OverrunStageFrames overrun1BStageFrames[VIDEO_RATES];
+extern OverrunBaseStageFrames overrunBaseStageFrames[VIDEO_RATES];
+extern AiMashConsts aiMashConsts[VIDEO_RATES][5];
 extern RunnerCharConstsTable runnerCharConsts;
 
 #endif // __RUNNER_TABLES_H_

@@ -48,6 +48,7 @@
 #include "main/model/hand_items.h"
 #include "main/model/actor_object.h"
 #include "main/effects/dust.h"
+#include "main/graphics/screen_size.h"
 #include "main/model/actor_util.h"
 #include "game/animation/anim_object.h"
 #include "game/animation/character_anims.h"
@@ -1416,9 +1417,9 @@ static u8 gMotionCategoryBaseIds[8] = {
     CHARACTER_ANIM_MENU_IDLE,
 };
 
-static u32 gGroundTextureFile[4] = {0x0, 0x200, US_JP(0x18AAF800, 0x18AA0800), 0x15450};
+static u32 gGroundTextureFile[4] = {0x0, 0x200, EU_US_JP(0x18C61000, 0x18AAF800, 0x18AA0800), 0x15450};
 
-static u32 gAttachModelFile[4] = {0x40B, 0x400204C0, US_JP(0x191C1800, 0x191C1000), 0x13FCC};
+static u32 gAttachModelFile[4] = {ASSET_PROP_MUSHROOM_CUP};
 static u8 lbl_1_data_A960[16] = {3, 3};
 static const char *gHandModelNames[2] = {"HAND", "GLOVE"};
 
@@ -2351,7 +2352,7 @@ void charView_update(void) {
     screenBlurState.alpha = 0xFF;
     screenBlurState.jitterX = 0.0f;
     screenBlurState.jitterY = 0.0f;
-    screenBlurState.textureHeight = 0x1C0;
+    screenBlurState.textureHeight = GAME_SCREEN_HEIGHT;
     startScreenCaptureTask();
     addDrawCallback(0, &gNearProjectionDraw[drawBufferIndex]);
 }
@@ -3770,7 +3771,7 @@ void charView_resetCamera(void) {
     gCharViewCamera.target.z = 10.0f;
     C_MTXFrustum(m, -0.000175f, 0.000175f, 0.00025f, -0.00025f, 0.001f, 512.0f);
     GXSetProjection(m, GX_PERSPECTIVE);
-    fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -0.001f, 1280.0f);
+    fn_800B806C(0, UI_VIEW_BOTTOM, UI_VIEW_TOP, -320.0f, 320.0f, -512.0f, -0.001f, 1280.0f);
     gCharViewCamera.orbit = CHAR_VIEW_CAMERA_FLY;
     gCharViewCamera.forward = 0.0f;
     gCharViewCamera.pitch = 0;

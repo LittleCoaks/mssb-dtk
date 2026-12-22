@@ -89,7 +89,7 @@ extern s32 challenge_isCharRecruited(u8 arg0);
 UIRecordDescriptor challengeBoardUILayout[US_JP(667, 663)] = {
     {0, 196, { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
     {0, 196, { 0.0f, 0.0f }, 0xFFFFFF00, 0, 9, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
-    {0, US_JP(291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
+    {0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
     {0, 82, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, UI_NO_PARENT, 0x08, 0.0f, 0, 1, 0},
     {0, 63, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, UI_NO_PARENT, 0x08, 0.0f, 0, 1, 0},
     {0, 69, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 0x08, 0.0f, 0, 1, 0},
@@ -211,7 +211,7 @@ UIRecordDescriptor challengeBoardUILayout[US_JP(667, 663)] = {
     {0, 131, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 108, 0x01, 0.0f, 0, 1, 7},
     {0, 31, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, UI_NO_PARENT, 0x08, 0.0f, 0, 1, 0},
     {0, 30, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, UI_NO_PARENT, 0x08, 0.0f, 0, 1, 0},
-    {0, US_JP(291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
+    {0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
     {0, 55, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 0x15, 0.0f, 0, 1, 0},
     {0, 54, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 125, 0x15, 0.0f, 0, 1, 31},
     {0, 36, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 126, 0x15, 0.0f, 0, 1, 0},
@@ -513,7 +513,7 @@ UIRecordDescriptor challengeBoardUILayout[US_JP(667, 663)] = {
     {0, 197, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 422, 0x01, 0.0f, 0, 1, 0},
     {0, US_JP(226, 223), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 422, 0x01, 0.0f, 0, 1, 1},
     {1, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 422, 0x01, 0.0f, 0, 1, 0},
-    {0, US_JP(291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
+    {0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
     {0, 2, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
     {0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 427, 0x01, 0.0f, 0, 1, 0},
     {0, 55, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 0x15, 0.0f, 0, 1, 0},
@@ -1439,8 +1439,8 @@ s16 coinResultLineLabels[3][CHALLENGE_RESULT_KIND_COUNT] = {
 };
 
 UIRecordDescriptor challengeEndingUILayout[316] = {
-    {0, US_JP(291, 287), { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
-    {0, US_JP(291, 287), { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
+    {0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
+    {0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
     {0, 3, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 9, UI_NO_PARENT, 0x0C, 0.0f, 0, 1, 0},
     {0, 4, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 9, 2, 0x0C, 0.0f, 0, 1, 0},
     {0, US_JP(224, 221), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
@@ -1554,7 +1554,7 @@ UIRecordDescriptor challengeEndingUILayout[316] = {
     {0, 71, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 0x15, 0.0f, 0, 1, 0},
     {0, 71, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 0x15, 0.0f, 0, 1, 0},
     {0, 70, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 0x15, 0.0f, 0, 1, 0},
-    {0, US_JP(291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
+    {0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
     {0, 2, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
     {0, 20, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 116, 0x01, 0.0f, 0, 1, 0},
     {0, 55, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 0x15, 0.0f, 0, 1, 0},
@@ -2075,7 +2075,7 @@ MenuEntryDef challengeEndingMenuEntries[314] = {
 };
 
 UIRecordDescriptor challengeEndingOverlayUILayout[3] = {
-    {0, US_JP(291, 287), { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
+    {0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
     {0, 3, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, UI_NO_PARENT, 0x18, 0.0f, 0, 0, 0},
     {UI_DESC_END},
 };
@@ -2107,7 +2107,7 @@ s16 challengeEndingOverlayCloseFrames[4][6] = {
 };
 
 UIRecordDescriptor challengeCreditsUILayout[3] = {
-    {0, US_JP(291, 287), { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
+    {0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
     {0, US_JP(100, 89), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, UI_NO_PARENT, 0x17, 0.0f, 0, 0, 0},
     {UI_DESC_END},
 };
@@ -2119,7 +2119,7 @@ MenuEntryDef challengeCreditsMenuEntries[2] = {
 
 UIRecordDescriptor challengeMovieUILayout[9] = {
     {0, 196, { 0.0f, 0.0f }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
-    {0, US_JP(291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
+    {0, EU_US_JP(292, 291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0},
     {0, 1, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, UI_NO_PARENT, 0x17, 0.0f, 0, 0, 0},
     {0, 2, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, UI_NO_PARENT, 0x17, 0.0f, 0, 0, 0},
     {0, 3, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, UI_NO_PARENT, 0x17, 0.0f, 0, 0, 0},
@@ -5415,26 +5415,26 @@ void starMissionPage_updateDescriptionText(TextScene *scene, MenuEntry *entry) {
         minLevel = starMissionRequirementsTable[menuWork->gridCharacter][menuWork->starIndex]._6[0];
         if (textAlt != -1 && (s8)character->inGameMissionTracker[menuWork->starIndex].shownOnPauseMenu == FALSE) {
             if (challengeState->difficulty < minLevel) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_1) && challengeState->difficulty < 1) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_2) && challengeState->difficulty < 2) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) && challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
             } else {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C5, 0x1B6));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C8, 0x1C5, 0x1B6));
             }
         } else if (textAlt != -1 && (s32)character->inGameMissionTracker[menuWork->starIndex].shownOnPauseMenu == TRUE &&
                    character->inGameMissionTracker[menuWork->starIndex].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED) {
             if (challengeState->difficulty < minLevel) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_1) && challengeState->difficulty < 1) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_2) && challengeState->difficulty < 2) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) && challengeState->difficulty < CHALLENGE_HARDEST_DIFFICULTY) {
-                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, US_JP(0x1C6, 0x1B7));
+                text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, EU_US_JP(0x1C9, 0x1C6, 0x1B7));
             } else {
                 text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_MENUS, textId);
             }
@@ -6252,7 +6252,7 @@ void challengeMessage_updateText1(TextScene *scene, MenuEntry *entry) {
         entry->alpha = 0xff;
         entry->textChannel = text_initializeNewChannel(
             (UnkText988Arg *)scene, entry->handle,
-            (u16)(entry->index), TEXT_BANK_CHALLENGE, US_JP(0x1c7, 0x1B8), 0);
+            (u16)(entry->index), TEXT_BANK_CHALLENGE, EU_US_JP(0x1CA, 0x1c7, 0x1B8), 0);
         text_startLetterReveal(entry->textChannel, 1, 0);
         menuWork->textHandles[0] = entry->textChannel;
         entry->state = ENTRY_STATE_IDLE;
@@ -6288,7 +6288,7 @@ void challengeMessage_updateText2(TextScene *scene, MenuEntry *entry) {
         entry->alpha = 0xff;
         entry->textChannel = text_initializeNewChannel(
             (UnkText988Arg *)scene, entry->handle,
-            (u16)(entry->index), TEXT_BANK_CHALLENGE, US_JP(0x1c7, 0x1B8), 0);
+            (u16)(entry->index), TEXT_BANK_CHALLENGE, EU_US_JP(0x1CA, 0x1c7, 0x1B8), 0);
         text_startLetterReveal(entry->textChannel, 1, 0);
         menuWork->textHandles[1] = entry->textChannel;
         entry->state = ENTRY_STATE_IDLE;

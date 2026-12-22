@@ -169,6 +169,7 @@ typedef struct ModelLoadTask {
 #include "main/file/assets.h"
 #include "game/animation/character_anims.h"
 #include "main/system/system_state.h"
+#include "main/system/video_rate.h"
 #undef HUGE_ANIM_OBJECT_T
 #undef HUGE_ANIM_RECORD_T
 
@@ -1619,11 +1620,11 @@ BOOL LoadModel(void* objPtr) {
     s32 i;
 
     if (obj == NULL) {
-        OSPanic("model.c", 0x22E6, " Character Data None \n");
+        OSPanic("model.c", EU_VALUE(0x22FD, 0x22E6), " Character Data None \n");
         return FALSE;
     }
     if (obj->handItems == NULL) {
-        OSPanic("model.c", 0x22EA, " Character Parts Data None \n");
+        OSPanic("model.c", EU_VALUE(0x2301, 0x22EA), " Character Parts Data None \n");
         return FALSE;
     }
 
@@ -2862,10 +2863,16 @@ BOOL stepCharacterModelLoad(u8* state, s32 slot, E(u8, CHAR_ID) charId, u8 team,
             }
             if (obj->isBatter && variant == 1 && hugeAnimStruct.loadSlots[2].index == charId) {
                 memcpy(obj->modelData, hugeAnimStruct.loadSlots[2].dest, hugeAnimStruct.loadSlots[2]._4);
+#if VERSION >= VERSION_EU
+                DCStoreRange(obj->modelData, hugeAnimStruct.loadSlots[2]._4);
+#endif
                 goto finish;
             }
             if (objIndex >= ACTOR_SLOT_FIRST_RUNNER && objIndex <= ACTOR_SLOT_FIRST_RUNNER + 2 && variant == 0 && hugeAnimStruct.loadSlots[0].index == charId) {
                 memcpy(obj->modelData, hugeAnimStruct.loadSlots[0].dest, hugeAnimStruct.loadSlots[0]._4);
+#if VERSION >= VERSION_EU
+                DCStoreRange(obj->modelData, hugeAnimStruct.loadSlots[0]._4);
+#endif
                 goto finish;
             }
             if (variant == 0 || loadCharacterModelFile(obj->charId, (s32)obj->modelData) == NULL) {
@@ -4358,6 +4365,14 @@ void applyOrClearCharacterAnimation(s32 index, int anim, u8 loop, u8 keepRootMot
     }
     entry = getAnimObjectActor((CharacterModel*)obj);
     if ((u8)blendFrames != 0) {
+#if VERSION >= VERSION_EU
+        if (g_System.is50Hz) {
+            blendFrames = (u8)((u8)blendFrames * 5 / 6);
+            if (blendFrames == 0) {
+                blendFrames = 1;
+            }
+        }
+#endif
         blend = 1.0f / (f32)(u8)blendFrames;
     }
     if (obj->isBatOrPitch == 0) {
@@ -4465,6 +4480,14 @@ void applyCharacterAnimation(s32 index, int anim, u8 loop, u8 keepRootMotion, s1
     }
     entry = getAnimObjectActor((CharacterModel*)obj);
     if ((u8)blendFrames != 0) {
+#if VERSION >= VERSION_EU
+        if (g_System.is50Hz) {
+            blendFrames = (u8)((u8)blendFrames * 5 / 6);
+            if (blendFrames == 0) {
+                blendFrames = 1;
+            }
+        }
+#endif
         blend = 1.0f / (f32)(u8)blendFrames;
     }
     if (obj->isBatOrPitch == 0) {
@@ -5298,6 +5321,9 @@ void drawActorsOffCenter(void) {
         x = obj->pos.x / 1280.0f;
         y = obj->pos.y / 1280.0f;
         C_MTXFrustum(proj, -0.175f + y, 0.175f + y, 0.25f + x, -0.25f + x, 1.0f, 512.0f);
+#if VERSION >= VERSION_EU
+        C_MTXFrustum(proj, -FRUSTUM_HALF_HEIGHT + y, FRUSTUM_HALF_HEIGHT + y, 0.25f + x, -0.25f + x, 1.0f, 512.0f);
+#endif
         GXSetProjection(proj, GX_PERSPECTIVE);
         drawActorEntry(entry, 0, getDrawCamera(0)->view);
     }
