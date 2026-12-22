@@ -38,8 +38,8 @@ def read_list(path):
             if not line or line.startswith("#"):
                 continue
             parts = line.split()
-            if len(parts) == 6:  # another version's list
-                parts += ["0", "1" if parts[0].startswith("aram/") else "0", "-"]
+            if len(parts) == 8:  # another version's list, without the original names
+                parts.append("-")
             if parts[0] == "aram_chunk":
                 aram_chunk = int(parts[1], 16)
                 continue
