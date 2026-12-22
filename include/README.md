@@ -1,10 +1,8 @@
 # `include/` layout
 
-What's in each folder here and why, so you know where to look when writing a mod.
-Mirrors `src/`'s organization — see [`docs/file_map.md`](../docs/file_map.md) for the
-full per-file writeup this is condensed from. This is also the tree
-`SyncFromDecomp.py` mirrors into the ASM repo's `Include/`, so paths match 1:1
-between the two.
+The game's headers. The folders mirror `src/`, and
+[`docs/file_map.md`](../docs/file_map.md) says what each source file does. The SDK
+and library headers are in `libs/<library>/include`.
 
 ## `game/` — the match REL (what most mods touch)
 
@@ -26,45 +24,31 @@ gameplay category. If a mod is about actual gameplay, it starts here.
 | `match_setup/` | Not gameplay itself — roster construction, load/transition state, controller input, versus/championship screens. |
 | `stadium/` | Per-stadium hazard/gimmick logic (one file per stadium) plus the shared stadium framework. |
 | `minigame/` | Per-minigame logic (Star Dash, Chain Chomp Sprint, Bob-omb Derby, etc.) plus shared minigame effects. |
+| `challenge/` | The challenge mode's side of a match. |
+| `practice/` | Practice mode. |
+| `replay/` | Replays. |
+| `stats/` | Match statistics. |
 | `data_only/` | Only `data_428C.c` is left: a code-less unit of shared `.data` tables (field, hit and fielding constants, challenge tables) with no code owner. |
 
 `UnknownHomes_Game.h` is the catch-all for match-REL globals whose **type** is
 known but whose owning file isn't — often the first place to check for game
 state you want to read or modify.
 
-Confidence varies per file (`docs/file_map.md` tags each `high`/`med`/`inferred`).
-Files still under their original `rep_XXXX` name are `inferred` — the category
-is trustworthy, the boundary/name is a guess.
+## The other folders
 
-## `menus/`, `debug/` — the other two RELs
-
-Stub headers only — these RELs aren't decompiled, just split into units with
-real addresses. Useful for symbol/address lookups (menu screens, `debug.rel`
-— the game's unused developer debug menu, see `docs/file_map.md`), not for
-reading actual logic.
-
-## `static/`
-
-`UnknownHomes_Static.h` — same idea as `UnknownHomes_Game.h` but for globals
-that live in the main DOL rather than the match REL.
-
-## Outside `game/` — the DOL (`main.dol`)
-
-| folder | contents |
+| folder | covers |
 |---|---|
-| `Dolphin/` | GameCube SDK headers (OS, GX, pad, DVD, card, audio interface, etc.) — the actual console API. |
-| `musyx/` | MusyX audio engine (synth, sequencer, DSP, effects). |
-| `C3/` | Actor/transform layer (`CTRLSetScale`, `CTRLSetRotation`, ...) that stadium and minigame code calls into. |
-| `charPipeline/` | Character rendering pipeline — texture palettes, file cache, plus generic container helpers in `structures/` (`HTable`, `List`, `Tree`, `dolphinString`). |
-| `PowerPC_EABI_Support/` | Compiler/runtime support: `MSL_C` (standard C lib), `MetroTRK` (debug stub), `Runtime` (PPC EABI exception/init helpers). Rarely relevant to gameplay mods. |
-| `stl/` | Metrowerks-era STL-ish headers (`algorithm`, `functional`, `iterator`, ...) used internally by the SDK/runtime code above. |
-| `Unknown/` | DOL functions not yet identified — named by address (`File_0xADDR.h`) rather than purpose. Grep here if you have an address but no name. |
+| `main/` | `main.dol`: the code shared by the menus and the match, and system code such as files, graphics, sound and memory cards. |
+| `menus/` | `menus.rel`: the menus and their scenes. |
+| `debug/` | `debug.rel`: the developer debug menu, which the game never loads. |
+| `static/` | `UnknownHomes_Static.h`: `main.dol` globals whose owning file isn't known. |
 
-## Root files
+## Files here
 
 | file | purpose |
 |---|---|
-| `mssbTypes.h` | Core game-specific struct/type definitions. Likely your most-included header. |
-| `types.h` | Base typedefs (`u8`, `s32`, `f32`, etc.). |
-| `header_rep_data.h` | The shared trig-table constant emitted into empty `rep_*` units — not meaningful on its own. |
-| `BuildSettings.h` | Template for build-time flags/tunables; mostly commented out, a reference for what mods might want to toggle. |
+| `mssbTypes.h` | Core struct and type definitions of the game. |
+| `types.h` | Base typedefs (`u8`, `s32`, `f32` and so on). |
+| `BuildSettings.h` | The version numbers for `#if VERSION` ([`docs/versions.md`](../docs/versions.md)). |
+| `HugeAnimStruct.h` | The actor, model and animation state that `main.dol` and every REL share. |
+| `header_rep_data.h` | The trig table that many `game.rel` files hold a copy of. |

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sweep one function through a library of codegen-relevant rewrites.
 
-Most findings in docs/matching_notes.md come down to "MWCC emits different
+Most findings in docs/matching/ come down to "MWCC emits different
 code for two spellings of the same thing". This applies those respellings
 mechanically, one at a time, builds, scores, and keeps a record, so the cheap
 ideas are exhausted by a machine before anyone grinds by hand.
@@ -20,11 +20,11 @@ What it does
   3. Takes the best improvement and sweeps again from there (up to --rounds).
   4. Restores the original file, unless --apply was given and something
      improved, in which case the best version is left in place.
-  5. Appends every variant and its score to docs/match_grind/<unit>.sweep.md.
+  5. Appends every variant and its score to build/.match_grind/sweep/<unit>.md.
      A variant already recorded there for the same function text is skipped,
      so a later session never repeats one (--retry overrides).
   6. Records which rule fixed which kind of mismatch in
-     docs/match_grind/sweep_wins.json and tries proven rules first next time.
+     tools/sweep_wins.json and tries proven rules first next time.
 
 Rules (--list prints how many variants each yields for FUNCTION)
   abs        hand-written abs / ABS() / abs()  <->  __abs()
@@ -64,8 +64,8 @@ from match_classify import REPO, objdiff_unit
 from match_variants import find_ninja, write_source
 from match_survey import classify, bucket as survey_bucket
 
-GRIND = REPO / "docs" / "match_grind"
-WINS = GRIND / "sweep_wins.json"
+LOGS = REPO / "build" / ".match_grind" / "sweep"
+WINS = REPO / "tools" / "sweep_wins.json"
 KEYWORDS = {"return", "if", "else", "for", "while", "do", "switch", "case", "goto", "break", "continue",
             "sizeof", "default", "typedef"}
 TYPE_SWAPS = {"int": ["s32", "u32"], "s32": ["int", "u32"], "u32": ["s32", "int"],
@@ -564,7 +564,7 @@ def main():
     if unknown:
         raise SystemExit(f"unknown rule(s): {', '.join(sorted(unknown))}")
     original = path.read_bytes().decode("utf-8")
-    log_path = GRIND / (unit["name"].replace("/", "_") + ".sweep.md")
+    log_path = LOGS / (unit["name"].replace("/", "_") + ".md")
 
     if args.list:
         start, end = find_function(original, args.function)
@@ -665,7 +665,7 @@ def main():
             print(f"   {k['rule']}: {k['desc']}")
 
     if not args.no_log and len(lines) > 1:
-        GRIND.mkdir(parents=True, exist_ok=True)
+        LOGS.mkdir(parents=True, exist_ok=True)
         header = "" if log_path.exists() else (
             f"# Sweep log: {unit['name']}\n\nWritten by tools/match_sweep.py. One line per variant it built; the id in\n"
             "brackets is what stops a later run repeating it. Hand-made attempts belong in\nthe unit's checkpoint, not here.\n")

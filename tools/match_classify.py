@@ -30,7 +30,7 @@ match before generating any code. Buckets:
                   models have consistently failed to find unassisted.
   LOGIC           Real instruction differences (inserted/deleted
                   instructions, differing opcodes). The only bucket actually
-                  suited to a code-generation loop (Stage 4 / match_loop.py).
+                  needs a source change.
   MATCHED         Already 100%.
 
 Stage 1 (fix): for functions classified purely as SYMBOL_NAME, resolve the

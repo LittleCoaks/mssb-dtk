@@ -658,7 +658,7 @@ with the message `"SPRITE BUFFER OVERFLOW\n"` (`.rodata 0x800E7D10`).
   later (see "the common `.bss` region").
 
 The unit is `Matching` since 2026-12-21, built with `-inline deferred` and `-common on` (evidence in
-`docs/match_grind/main_main_graphics_sprt.md`). It was `NonMatching` when it was merged: `AllocateSprite` and
+[file_notes.md](file_notes.md)). It was `NonMatching` when it was merged: `AllocateSprite` and
 `DrawSprite` were stubs and most of the gap functions had no C. Four
 previously `Matching` units (`DrawNullSprite`, `renderSprite`, `DrawSprite_TexObj` and the three
 `setTextRenderingMode` helpers) were absorbed; linked DOL units 264 -> 260. They were only `Matching`
@@ -2024,8 +2024,7 @@ no gap function is such a leaf with a later caller next to it. Per range:
   `mcard/mcard_scene`" and "a TU of its own". `fn_8004153C` writes the three
   `.sbss` words at `0x803CBC48`, whose slot is far earlier (after the sound
   unit's), so they are globals of another TU. The functions now have C in
-  `src/main/mcard/save_data.c` (checkpoint
-  `docs/match_grind/main_mcard_save_data.md`).
+  `src/main/mcard/save_data.c`.
 - `paratroopaMirrorBoneCallback`, `setParatroopaMirrorCallback`, `setParagoombaMirrorCallback`, `donkeyKongMirrorBoneCallback`, `setDonkeyKongMirrorCallback`,
   `resetAllFielderSplashes`: `.sdata paratroopaFlipAxes`, read only by `paratroopaMirrorBoneCallback`, sits after
   `sound/menu_music`'s `.sdata` (`menuMusicStartVolume` and the byte after it,
@@ -2295,8 +2294,7 @@ every unit stays `Matching`:
 `fn_800C07BC` (`0x800C07BC-0x800C0A8C`, a stable merge sort) was placed
 in its own unit `system/merge_sort.c` on 2026-12-11 (user decision:
 nothing ties it to `graphics/texture_header`), with its extab/extabindex lines and
-`-cpp_exceptions on`. Its checkpoint is
-`docs/match_grind/main_system_merge_sort.md`.
+`-cpp_exceptions on`.
 
 ## menus: `text_5597C.c` merged into `dictionary.c` (2026-12-10)
 
@@ -2332,7 +2330,7 @@ Evidence, in the order it carries weight:
 - **`0x194BC-0x19F2C` is one TU.** `fn_2_197AC` and `optionsScreen` contain, expanded inline, the bodies of
   `options_saveSettings`, `options_revertSettings`, `options_haveSettingsChanged` and `options_loadCurrentSettings`; none of those four, nor `options_setActorLight` or the empty
   `fn_2_195D8`, is called or referenced by name anywhere in the REL. They are the out-of-line copies of inlined
-  helpers (the "inlined and also kept standalone" case in `matching_notes.md`), and a helper can only be inlined
+  helpers (the "inlined and also kept standalone" case in [matching/inlining.md](matching/inlining.md)), and a helper can only be inlined
   where its definition is visible, so the callers and the helpers are one TU. The unit's only `.data` is the
   jump table of `optionsScreen`'s switch (`jumptable_2_data_2B5C`, targets `optionsScreen+0x38..0x1E0`), which is
   the last object before the next debug-menu table.
@@ -3040,7 +3038,7 @@ A file static read from another unit means the two are one TU. Merged on 2026-12
 `dvdsys.c` now spans `.text 0x800A6900-0x800A7AD8` and holds the former
 `file/convert_path`, `file/dvd_cancel`, `file/dvd_cancel_callback1`,
 `file/dvd_cancel_callback2` and `file/dvd_init` units. The `.bss` order also needs a
-stripped function that used `readThreadStack` (see `docs/match_grind/main_main_file_dvd_init.md`).
+stripped function that used `readThreadStack` (see [file_notes.md](file_notes.md)).
 
 ### Left open
 

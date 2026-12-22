@@ -260,7 +260,7 @@ def main():
               + ", ".join(sorted({o['name'].split('$')[0] for o in statics})) + "):")
         print("     an inline helper with `static const` locals (the sqrt helpers do this) is being expanded here")
         print("     and the target does not have them. See the `dolsqrtf2` / SQRT2_LINKAGE entries in")
-        print("     docs/matching_notes.md.")
+        print("     docs/matching/literal-pool.md.")
 
     t_names, t_dir = emission_order(target)
     o_names, o_dir = emission_order(ours)
@@ -270,7 +270,7 @@ def main():
             print("  => the two pools are generated in OPPOSITE function order. With `-inline deferred` MWCC emits")
             print("     functions in reverse source order, so the .c file must define its functions in the reverse")
             print("     of the order the target has them (see 'Flipping a 100% unit to Object(Matching)' in")
-            print("     docs/matching_notes.md). Reorder the definitions before chasing individual literals.")
+            print("     docs/matching/literal-pool.md). Reorder the definitions before chasing individual literals.")
         elif t_dir != o_dir:
             print("     target first-use order: " + ", ".join(t_names[:8]))
             print("     our first-use order:    " + ", ".join(o_names[:8]))
