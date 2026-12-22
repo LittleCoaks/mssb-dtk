@@ -9201,6 +9201,47 @@ void fn_2_1FF0C(void) {
         challengeState->minigameOpponentsBeatenBits |= (opponentBit);                         \
     }
 
+// Rows of the top debug menu (challengeDebugMenu_task phase 1), in on-screen order.
+typedef enum DebugMenuRow {
+    DEBUG_ROW_CLOSE = 0,
+    DEBUG_ROW_COINS = 1,
+    DEBUG_ROW_SCREEN_MODE = 2,
+    DEBUG_ROW_ADD_COINS = 3,
+    DEBUG_ROW_SUBTRACT_COINS = 4,
+    DEBUG_ROW_MARK_AREAS = 5,
+    DEBUG_ROW_OPEN_AREAS = 6,
+    DEBUG_ROW_FREE_CAMERA = 7,
+    DEBUG_ROW_CAMERA_PRESET = 8,
+    DEBUG_ROW_MAP_OBJECT = 9,
+    DEBUG_ROW_FADE_SETTINGS = 10,
+    DEBUG_ROW_BREAK_BARRIER = 11,
+    DEBUG_ROW_DIFFICULTY = 12,
+    DEBUG_ROW_BOWSER_JR = 13,
+    DEBUG_ROW_PARTICLE = 14,
+    DEBUG_ROW_SCOUT_FLAGS = 15,
+    DEBUG_ROW_STAR_MISSIONS = 16,
+    DEBUG_ROW_ALL_ITEMS = 17,
+    DEBUG_ROW_MINIGAME_LINES = 18,
+    DEBUG_ROW_COUNT = 19,
+} DebugMenuRow;
+
+// item->phase of challengeDebugMenu_task. Phase 8 has no code that sets or runs it.
+typedef enum DebugMenuPhase {
+    DEBUG_PHASE_INIT = 0,
+    DEBUG_PHASE_MENU = 1,
+    DEBUG_PHASE_MARK_AREAS = 2,
+    DEBUG_PHASE_OPEN_AREAS = 3,
+    DEBUG_PHASE_FREE_CAMERA = 4,
+    DEBUG_PHASE_CAMERA_PRESET = 5,
+    DEBUG_PHASE_MAP_OBJECT = 6,
+    DEBUG_PHASE_FADE_SETTINGS = 7,
+    DEBUG_PHASE_START_SCOUT_FLAGS = 9,
+    DEBUG_PHASE_WAIT_SCOUT_FLAGS = 10,
+    DEBUG_PHASE_START_STAR_MISSIONS = 11,
+    DEBUG_PHASE_WAIT_STAR_MISSIONS = 12,
+    DEBUG_PHASE_CLOSE = 13,
+} DebugMenuPhase;
+
 // .text:0x0001D440 size:0x2ACC mapped:0x8065C4D4
 void challengeDebugMenu_task(void) {
     ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
@@ -9208,23 +9249,23 @@ void challengeDebugMenu_task(void) {
     s32 j;
     int k;
     switch (item->phase) {
-    case 0:
+    case DEBUG_PHASE_INIT:
         menuWork->debugSubMenuCursor = 0;
         menuWork->debugMenuCursor = 0;
-        item->phase = 1;
+        item->phase = DEBUG_PHASE_MENU;
         break;
-    case 1:
-        MENU_NAV(debugMenuCursor, 0x13)
-        for (i = 0; i < 0x13; i++) {
+    case DEBUG_PHASE_MENU:
+        MENU_NAV(debugMenuCursor, DEBUG_ROW_COUNT)
+        for (i = 0; i < DEBUG_ROW_COUNT; i++) {
             switch (i) {
-            case 0:
+            case DEBUG_ROW_CLOSE:
                 if (menuWork->debugMenuCursor == i) {
                     if ((PAD.trg & INPUT_BUTTON_A) || PAD.substickY > 0x32) {
-                        item->phase = 13;
+                        item->phase = DEBUG_PHASE_CLOSE;
                     }
                 }
                 break;
-            case 1:
+            case DEBUG_ROW_COINS:
                 if (menuWork->debugMenuCursor == i) {
                     u16 held = PAD.rep;
                     if (held & INPUT_BUTTON_LEFT) {
@@ -9254,14 +9295,14 @@ void challengeDebugMenu_task(void) {
                     }
                 }
                 break;
-            case 2:
+            case DEBUG_ROW_SCREEN_MODE:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                         challengeState->screenMode ^= 1;
                     }
                 }
                 break;
-            case 3:
+            case DEBUG_ROW_ADD_COINS:
                 if (menuWork->debugMenuCursor == i) {
                     u16 held = PAD.rep;
                     if (held & INPUT_BUTTON_LEFT) {
@@ -9293,7 +9334,7 @@ void challengeDebugMenu_task(void) {
                     }
                 }
                 break;
-            case 4:
+            case DEBUG_ROW_SUBTRACT_COINS:
                 if (menuWork->debugMenuCursor == i) {
                     u16 held = PAD.rep;
                     // BUG: LEFT edits and RIGHT tests the amount to add, not the amount to take.
@@ -9327,57 +9368,57 @@ void challengeDebugMenu_task(void) {
                     }
                 }
                 break;
-            case 5:
+            case DEBUG_ROW_MARK_AREAS:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        item->phase = 2;
+                        item->phase = DEBUG_PHASE_MARK_AREAS;
                     }
                 }
                 break;
-            case 6:
+            case DEBUG_ROW_OPEN_AREAS:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        item->phase = 3;
+                        item->phase = DEBUG_PHASE_OPEN_AREAS;
                     }
                 }
                 break;
-            case 7:
+            case DEBUG_ROW_FREE_CAMERA:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         menuWork->debugCameraActive = 1;
                         menuWork->debugCameraKind = 1;
                         menuWork->debugCameraToggle = 0;
-                        item->phase = 4;
+                        item->phase = DEBUG_PHASE_FREE_CAMERA;
                     }
                 }
                 break;
-            case 8:
+            case DEBUG_ROW_CAMERA_PRESET:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         menuWork->debugCameraActive = 1;
                         menuWork->debugCameraKind = 0;
                         menuWork->cameraMode = 1;
-                        item->phase = 5;
+                        item->phase = DEBUG_PHASE_CAMERA_PRESET;
                     }
                 }
                 break;
-            case 9:
+            case DEBUG_ROW_MAP_OBJECT:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         menuWork->debugCameraActive = 1;
                         menuWork->debugCameraKind = 2;
-                        item->phase = 6;
+                        item->phase = DEBUG_PHASE_MAP_OBJECT;
                     }
                 }
                 break;
-            case 10:
+            case DEBUG_ROW_FADE_SETTINGS:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        item->phase = 7;
+                        item->phase = DEBUG_PHASE_FADE_SETTINGS;
                     }
                 }
                 break;
-            case 11:
+            case DEBUG_ROW_BREAK_BARRIER:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                         challengeState->barrierBreakPending = 1;
@@ -9390,7 +9431,7 @@ void challengeDebugMenu_task(void) {
                     }
                 }
                 break;
-            case 12:
+            case DEBUG_ROW_DIFFICULTY:
                 if (menuWork->debugMenuCursor == i) {
                     u16 pad = PAD.trg;
                     if (pad & INPUT_BUTTON_LEFT) {
@@ -9400,7 +9441,7 @@ void challengeDebugMenu_task(void) {
                     }
                 }
                 break;
-            case 13:
+            case DEBUG_ROW_BOWSER_JR:
                 if (menuWork->debugMenuCursor == i) {
                     u16 pad = PAD.trg;
                     if (pad & (INPUT_BUTTON_A | INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
@@ -9412,7 +9453,7 @@ void challengeDebugMenu_task(void) {
                     }
                 }
                 break;
-            case 14:
+            case DEBUG_ROW_PARTICLE:
                 if (menuWork->debugMenuCursor == i) {
                     u16 held = PAD.rep;
                     if (held & INPUT_BUTTON_Y) {
@@ -9429,21 +9470,21 @@ void challengeDebugMenu_task(void) {
                     }
                 }
                 break;
-            case 15:
+            case DEBUG_ROW_SCOUT_FLAGS:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        item->phase = 9;
+                        item->phase = DEBUG_PHASE_START_SCOUT_FLAGS;
                     }
                 }
                 break;
-            case 16:
+            case DEBUG_ROW_STAR_MISSIONS:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        item->phase = 11;
+                        item->phase = DEBUG_PHASE_START_STAR_MISSIONS;
                     }
                 }
                 break;
-            case 17:
+            case DEBUG_ROW_ALL_ITEMS:
                 if (menuWork->debugMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         for (j = 0; j < 0x14; j++) {
@@ -9452,7 +9493,7 @@ void challengeDebugMenu_task(void) {
                     }
                 }
                 break;
-            case 18:
+            case DEBUG_ROW_MINIGAME_LINES:
                 if (menuWork->debugMenuCursor == i) {
                     u16 pad = PAD.trg;
                     if (pad & INPUT_BUTTON_LEFT) {
@@ -9469,10 +9510,10 @@ void challengeDebugMenu_task(void) {
             }
         }
         if ((PAD.trg & INPUT_BUTTON_B) || PAD.substickY > 0x32) {
-            item->phase = 13;
+            item->phase = DEBUG_PHASE_CLOSE;
         }
         break;
-    case 2:
+    case DEBUG_PHASE_MARK_AREAS:
         MENU_NAV(debugSubMenuCursor, 7)
         for (i = 0; i < 7; i++) {
             switch (i) {
@@ -9480,7 +9521,7 @@ void challengeDebugMenu_task(void) {
                 if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
                         menuWork->debugSubMenuCursor = 0;
-                        item->phase = 1;
+                        item->phase = DEBUG_PHASE_MENU;
                     }
                 }
                 break;
@@ -9530,12 +9571,12 @@ void challengeDebugMenu_task(void) {
         }
         if (PAD.trg & (INPUT_BUTTON_B | INPUT_BUTTON_LEFT)) {
             menuWork->debugSubMenuCursor = 0;
-            item->phase = 1;
+            item->phase = DEBUG_PHASE_MENU;
         } else if (PAD.substickY > 0x32) {
-            item->phase = 13;
+            item->phase = DEBUG_PHASE_CLOSE;
         }
         break;
-    case 3:
+    case DEBUG_PHASE_OPEN_AREAS:
         MENU_NAV(debugSubMenuCursor, 6)
         for (i = 0; i < 6; i++) {
             switch (i) {
@@ -9543,7 +9584,7 @@ void challengeDebugMenu_task(void) {
                 if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
                         menuWork->debugSubMenuCursor = 0;
-                        item->phase = 1;
+                        item->phase = DEBUG_PHASE_MENU;
                     }
                 }
                 break;
@@ -9593,12 +9634,12 @@ void challengeDebugMenu_task(void) {
         }
         if (PAD.trg & (INPUT_BUTTON_B | INPUT_BUTTON_LEFT)) {
             menuWork->debugSubMenuCursor = 0;
-            item->phase = 1;
+            item->phase = DEBUG_PHASE_MENU;
         } else if (PAD.substickY > 0x32) {
-            item->phase = 13;
+            item->phase = DEBUG_PHASE_CLOSE;
         }
         break;
-    case 4:
+    case DEBUG_PHASE_FREE_CAMERA:
         MENU_NAV(debugSubMenuCursor, 1)
         for (i = 0; i < 1; i++) {
             switch (i) {
@@ -9613,7 +9654,7 @@ void challengeDebugMenu_task(void) {
                         menuWork->debugSubMenuCursor = 0;
                         menuWork->debugCameraToggle = 0;
                         mapActor_placeAtNode(MAP_ACTOR_PLAYER, challengeState->currentNode);
-                        item->phase = 1;
+                        item->phase = DEBUG_PHASE_MENU;
                     }
                     if (PAD.trg & INPUT_BUTTON_A) {
                         Vec unused;
@@ -9628,7 +9669,7 @@ void challengeDebugMenu_task(void) {
             }
         }
         break;
-    case 5:
+    case DEBUG_PHASE_CAMERA_PRESET:
         MENU_NAV(debugSubMenuCursor, 1)
         for (i = 0; i < 1; i++) {
             switch (i) {
@@ -9646,7 +9687,7 @@ void challengeDebugMenu_task(void) {
                         menuWork->debugCameraKind = 0;
                         menuWork->debugSubMenuCursor = 0;
                         menuWork->cameraMode = 0;
-                        item->phase = 1;
+                        item->phase = DEBUG_PHASE_MENU;
                     } else if (pad & INPUT_BUTTON_START) {
                         menuCamera_snapToPreset();
                     }
@@ -9655,7 +9696,7 @@ void challengeDebugMenu_task(void) {
             }
         }
         break;
-    case 6:
+    case DEBUG_PHASE_MAP_OBJECT:
         MENU_NAV(debugSubMenuCursor, 1)
         for (i = 0; i < 1; i++) {
             switch (i) {
@@ -9668,7 +9709,7 @@ void challengeDebugMenu_task(void) {
                         menuWork->debugCameraKind = 0;
                         menuWork->debugSubMenuCursor = 0;
                         mapActor_placeAtNode(MAP_ACTOR_PLAYER, challengeState->currentNode);
-                        item->phase = 1;
+                        item->phase = DEBUG_PHASE_MENU;
                     } else if ((pressed & INPUT_TRIGGER_L) && (pad->hold & INPUT_BUTTON_A)) {
                         menuWork->debugMapObject = (menuWork->debugMapObject + 0x1C) % 0x1D;
                     } else if ((pressed & INPUT_TRIGGER_R) && (pad->hold & INPUT_BUTTON_A)) {
@@ -9683,14 +9724,14 @@ void challengeDebugMenu_task(void) {
             }
         }
         break;
-    case 7:
+    case DEBUG_PHASE_FADE_SETTINGS:
         MENU_NAV(debugSubMenuCursor, 12)
         for (i = 0; i < 12; i++) {
             switch (i) {
             case 0:
                 if (menuWork->debugSubMenuCursor == i) {
                     if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B | INPUT_BUTTON_LEFT)) {
-                        item->phase = 1;
+                        item->phase = DEBUG_PHASE_MENU;
                     }
                 }
                 break;
@@ -9753,41 +9794,41 @@ void challengeDebugMenu_task(void) {
         }
         if (PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
             menuWork->debugSubMenuCursor = 0;
-            item->phase = 1;
+            item->phase = DEBUG_PHASE_MENU;
         } else if (PAD.substickY > 0x32) {
-            item->phase = 13;
+            item->phase = DEBUG_PHASE_CLOSE;
         }
         break;
     case 8:
         break;
-    case 9: {
+    case DEBUG_PHASE_START_SCOUT_FLAGS: {
         ChallengeTask *child = (ChallengeTask *)insertSceneTask(challengeDebug_editScoutFlagsTask, 2);
         child->phase = 0;
         item->childResult = 0;
-        item->phase = 10;
+        item->phase = DEBUG_PHASE_WAIT_SCOUT_FLAGS;
         break;
     }
-    case 10:
+    case DEBUG_PHASE_WAIT_SCOUT_FLAGS:
         if (item->childResult == 1) {
-            item->phase = 1;
+            item->phase = DEBUG_PHASE_MENU;
         }
         break;
-    case 11: {
+    case DEBUG_PHASE_START_STAR_MISSIONS: {
         ChallengeTask *child = (ChallengeTask *)insertSceneTask(challengeDebug_editStarMissionsTask, 2);
         child->phase = 0;
         item->childResult = 0;
-        item->phase = 12;
+        item->phase = DEBUG_PHASE_WAIT_STAR_MISSIONS;
         break;
     }
-    case 12:
+    case DEBUG_PHASE_WAIT_STAR_MISSIONS:
         if (item->childResult == 1) {
-            item->phase = 1;
+            item->phase = DEBUG_PHASE_MENU;
         }
         break;
-    case 13:
+    case DEBUG_PHASE_CLOSE:
         item->parent->childResult = 1;
         removeCurrentDrawingItem();
-        item->phase = 0;
+        item->phase = DEBUG_PHASE_INIT;
         break;
     }
 }
