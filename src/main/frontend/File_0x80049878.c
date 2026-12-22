@@ -121,7 +121,7 @@ void possiblyTransferDataBetweenDifferentRels(void) {
                 ((s8 *)&gameSettings)[0x3E] = challengeInnings[g_d_GameSettings.challengeDifficulty].inningLimit / 2;
             }
         } else {
-            if (g_Challenge._16C2 == 0x2A) {
+            if (g_Challenge.currentNode == 0x2A) {
                 ((s8 *)&gameSettings)[0x3E] = challengeInnings[g_d_GameSettings.challengeDifficulty].finalBossInningLimit / 2;
             } else {
                 ((s8 *)&gameSettings)[0x3E] = challengeInnings[g_d_GameSettings.challengeDifficulty].inningLimit / 2;

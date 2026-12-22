@@ -717,7 +717,7 @@ void fn_2_42638(void) {
     s32 i;
 
     for (i = 0; i < (int)ARRAY_COUNT(menuWork->previousFlags); i++) {
-        menuWork->previousFlags[i] = challengeState->_43C2[i];
+        menuWork->previousFlags[i] = challengeState->itemOwned[i];
     }
 }
 
@@ -732,7 +732,7 @@ void fn_2_42490(void) {
     count = 0;
     for (i = 0; i < (int)ARRAY_COUNT(menuWork->previousFlags); i++) {
         if (menuWork->previousFlags[i] == FALSE &&
-            challengeState->_43C2[i] == TRUE && challengeShopItemIsStarItem[i] == TRUE) {
+            challengeState->itemOwned[i] == TRUE && challengeShopItemIsStarItem[i] == TRUE) {
             menuWork->newEntries[count++] = i;
         }
     }
@@ -817,7 +817,7 @@ s32 challengeScript_step(void) {
             startScriptDialogue(item, SCRIPT()[1], 2);
             continue;
         case CS_OP_MESSAGE_27:
-            if (challengeState->_44EF == 0) {
+            if (challengeState->finalBowserMatch == 0) {
                 E(int, CHALLENGE_CAPTAIN) opponent = challengeState->opponentCaptain;
                 if (!(challengeState->_4423[0x4427 - 0x4423] & (1 << opponent))) {
                     line = opponent + challengeState->captain * 6 + 75;
@@ -828,7 +828,7 @@ s32 challengeScript_step(void) {
                 } else {
                     line = opponent + challengeState->captain * 6 + 147;
                 }
-            } else if (challengeState->_44F0 == 0) {
+            } else if (challengeState->finalBowserMatchPlayed == 0) {
                 line = 556;
             } else {
                 line = 557;
@@ -836,7 +836,7 @@ s32 challengeScript_step(void) {
             startScriptDialogue(item, line, 1);
             continue;
         case CS_OP_MESSAGE_28:
-            if (challenge_isMapCaptainUnrecruited(challengeState->_16C2) == TRUE) {
+            if (challenge_isMapCaptainUnrecruited(challengeState->currentNode) == TRUE) {
                 line = challengeState->opponentCaptain + challengeState->captain * 6 + 292;
             } else {
                 line = challengeState->opponentCaptain + challengeState->captain * 6 + 328;
@@ -844,7 +844,7 @@ s32 challengeScript_step(void) {
             startScriptDialogue(item, line, 1);
             continue;
         case CS_OP_MESSAGE_72:
-            if (challengeState->_44EF == 0) {
+            if (challengeState->finalBowserMatch == 0) {
                 line = challengeState->opponentCaptain + challengeState->captain * 6 + 400;
             } else {
                 line = 562;
@@ -852,7 +852,7 @@ s32 challengeScript_step(void) {
             startScriptDialogue(item, line, 1);
             continue;
         case CS_OP_MESSAGE_29:
-            if (challengeState->_44EF == 0) {
+            if (challengeState->finalBowserMatch == 0) {
                 line = challengeState->opponentCaptain + challengeState->captain * 6 + 364;
             } else {
                 line = 561;
@@ -883,7 +883,7 @@ s32 challengeScript_step(void) {
             menuWork->_19783D = 1;
             if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 4) {
                 fn_2_72054(0, 0xC);
-                challengeState->_16C0 = *(s16 *)&challengeState->_1607[0x16BE - 0x1607];
+                challengeState->targetNode = *(s16 *)&challengeState->_1607[0x16BE - 0x1607];
             } else {
                 fn_2_6AF80(0, 1);
             }

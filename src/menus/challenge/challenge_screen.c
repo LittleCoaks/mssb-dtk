@@ -327,7 +327,7 @@ void fn_2_1C714(s32 idx) {
             CHALLENGE_BYTES[0x4414] = TRUE;
         }
     }
-    CHALLENGE->_440C[idx] = TRUE;
+    CHALLENGE->areaOpen[idx] = TRUE;
     q = CHALLENGE_BYTES;
     if (CHALLENGE->captain == idx) {
         return;
@@ -373,7 +373,7 @@ void fn_2_1C5C8(s32 idx) {
             CHALLENGE_BYTES[0x4414] = TRUE;
         }
     }
-    CHALLENGE->_440C[idx] = TRUE;
+    CHALLENGE->areaOpen[idx] = TRUE;
     q = CHALLENGE_BYTES;
     if (CHALLENGE->captain == idx) {
         return;
@@ -405,7 +405,7 @@ void fn_2_1C504(s32 idx) {
             }
         }
     }
-    CHALLENGE->_440C[idx] = TRUE;
+    CHALLENGE->areaOpen[idx] = TRUE;
     if (!(CHALLENGE_BYTES[0x4428] & (1U << idx))) {
         CHALLENGE_BYTES[0x4423]++;
         CHALLENGE_BYTES[0x4428] |= 1U << idx;
@@ -458,7 +458,7 @@ void fn_2_1C33C(void) {
     if (p->difficulty >= 4) {
         while (TRUE) {}
     }
-    v = p->_43BC;
+    v = p->coins;
     if (v < 0 || v > 999) {
         while (TRUE) {}
     }
@@ -510,7 +510,7 @@ void challenge_initWork(void) {
         ((s16 *)(menuWork + 0x197756))[i] = -1;
     }
     menuTables_reset();
-    CHALLENGE->_44F2 = 0;
+    CHALLENGE->screenMode = 0;
     *(s16 *)&menuWork[0x1976D6] = 0;
     menuWork[0x197833] = 0;
     largeMenuTable[0x162992] = 0;
@@ -527,7 +527,7 @@ void fn_2_1BFD0(void) {
     menuWork[0x1972BC] = 1;
     menuWork[0x1972C0] = 1;
     *(s16 *)&menuWork[0x1976D6] = 0;
-    CHALLENGE->_44F2 = 0;
+    CHALLENGE->screenMode = 0;
     if (menuWork[0x197864] == 0) {
         restoreMenuHeapMarks();
     }
@@ -555,7 +555,7 @@ void fn_2_1BF50(void) {
     menuWork[0x1972BC] = 1;
     menuWork[0x1972C0] = 1;
     *(s16 *)&menuWork[0x1976D6] = 0;
-    CHALLENGE->_44F2 = 0;
+    CHALLENGE->screenMode = 0;
     fn_2_4E898();
     lbl_2_bss_1A823C[0x34] = 0;
 }
@@ -705,7 +705,7 @@ void challengeModeScreen(void) {
         case 0:
             CHALLENGE->captain = challenge_captainFromCharID(stats->captainSelectedID[0]);
             CHALLENGE->captainCharID = challengeCaptainCharIDs[CHALLENGE->captain];
-            if (CHALLENGE->_1606 == 0) {
+            if (CHALLENGE->fileCleared == 0) {
                 CHALLENGE_BYTES[0x1605] = 0;
                 challenge_initNewGame();
                 fn_2_466AC();
@@ -732,11 +732,11 @@ void challengeModeScreen(void) {
         case 5:
         case 6:
         case 7:
-            CHALLENGE->_44F2 = 0;
+            CHALLENGE->screenMode = 0;
             SCENE_STATE = 23;
             break;
         case 8:
-            CHALLENGE->_44F2 = 0;
+            CHALLENGE->screenMode = 0;
             SCENE_STATE = 23;
             break;
         }

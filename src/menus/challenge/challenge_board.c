@@ -3738,7 +3738,7 @@ void challengeShop_updateRowMark(void *arg0, void *arg1) {
         TextGraphicsObject *obj;
         s16 idx = *(s16 *)&menuWork[0x190000 + 0x772A];
         s16 row = *(s16 *)((u8 *)arg1 + 0xA);
-        if (challengeState->_43C2[row + idx] == 1) {
+        if (challengeState->itemOwned[row + idx] == 1) {
             if (challengeShopItemIsEquippable[row + idx] == 0) {
                 obj = SCENE_RECORD(arg0, arg1);
                 obj->flags |= UI_FLAG_VISIBLE;
@@ -3765,7 +3765,7 @@ void challengeShop_updateRowMark(void *arg0, void *arg1) {
         TextGraphicsObject *obj;
         s16 idx = *(s16 *)&menuWork[0x190000 + 0x772A];
         s16 row = *(s16 *)((u8 *)arg1 + 0xA);
-        if (challengeState->_43C2[row + idx] == 1) {
+        if (challengeState->itemOwned[row + idx] == 1) {
             if (challengeShopItemIsEquippable[row + idx] == 0) {
                 obj = SCENE_RECORD(arg0, arg1);
                 obj->flags |= UI_FLAG_VISIBLE;
@@ -5457,7 +5457,7 @@ void itemHistory_updateSlot(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        if (challengeState->_43C2[*(s16 *)((u8 *)arg1 + 0xA)] == 1) {
+        if (challengeState->itemOwned[*(s16 *)((u8 *)arg1 + 0xA)] == 1) {
             ((UIRecord *)SCENE_RECORD(arg0, arg1))->elementIndex = 0x68;
         } else {
             ((UIRecord *)SCENE_RECORD(arg0, arg1))->elementIndex = 0x67;
@@ -5508,7 +5508,7 @@ void itemHistory_updateOwnedMark(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        if (challengeState->_43C2[*(s16 *)((u8 *)arg1 + 0xA)] == 1) {
+        if (challengeState->itemOwned[*(s16 *)((u8 *)arg1 + 0xA)] == 1) {
             obj = SCENE_RECORD(arg0, arg1);
             obj->flags |= UI_FLAG_VISIBLE;
         } else {
@@ -5556,7 +5556,7 @@ void itemHistory_updateItemPicture(void *arg0, void *arg1) {
         break;
     case 2: {
         s16 v = *(s16 *)((u8 *)arg1 + 0xA);
-        s8 flag = challengeState->_43C2[v];
+        s8 flag = challengeState->itemOwned[v];
         TextGraphicsObject *obj;
         if (flag == 1) {
             setRecordFrame(arg0, arg1, (u32)v << 16);
@@ -5606,7 +5606,7 @@ void itemHistory_updateOwnedIcon(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        if (challengeState->_43C2[*(s16 *)((u8 *)arg1 + 0xA)] == 1) {
+        if (challengeState->itemOwned[*(s16 *)((u8 *)arg1 + 0xA)] == 1) {
             load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x6C, *(s16 *)((u8 *)arg1 + 0xA));
             setRecordPlayMode(arg0, arg1, UI_PLAY_FORWARD);
             obj = SCENE_RECORD(arg0, arg1);
@@ -6726,13 +6726,13 @@ void matchResultRoster_updateCharacterIcon(void *arg0, void *arg1) {
         if (*(u8 *)&menuWork[0x190000 + 0x78F6] == 0) {
             RECRUIT_ICON(recruitedChar)
         } else {
-            RECRUIT_ICON(_44B9)
+            RECRUIT_ICON(starEarned)
         }
         *state = 0x25;
         break;
     }
     case 8: {
-        RECRUIT_ICON(_44B9)
+        RECRUIT_ICON(starEarned)
         *state = 0x25;
         break;
     }
@@ -6762,7 +6762,7 @@ void matchResultRoster_updateCharacterIcon(void *arg0, void *arg1) {
 #define RECRUIT_BADGE_B(decls)                                                                      \
     if (challenge_isCharRecruited(RECRUIT_CHAR_ID) == 1) {                                          \
         decls                                                                                       \
-        flag = challengeState->_44B9[charID];                                                     \
+        flag = challengeState->starEarned[charID];                                                     \
         a = countStarMissionsCompleted(charID);                                                                    \
         b = countCharacterStarMissions(charID);                                                                     \
         if (flag == 1 && a == b) {                                                                  \
@@ -6891,7 +6891,7 @@ void matchResultRoster_updateNewStarBadge(void *arg0, void *arg1) {
             int flag;
             int a;
             int b;
-            flag = challengeState->_44B9[charID];
+            flag = challengeState->starEarned[charID];
             a = countStarMissionsCompleted(charID);
             b = countCharacterStarMissions(charID);
             if (flag == 1 && a != b) {
@@ -6922,7 +6922,7 @@ void matchResultRoster_updateNewStarBadge(void *arg0, void *arg1) {
             int charID = recordsCharacterToCharID[*(s16 *)((u8 *)arg1 + 0x10)];
             int a;
             int b;
-            flag = challengeState->_44B9[charID];
+            flag = challengeState->starEarned[charID];
             a = countStarMissionsCompleted(charID);
             b = countCharacterStarMissions(charID);
             if (flag == 1 && a != b) {
@@ -8736,13 +8736,13 @@ void challengeBoard_setup(void) {
         fn_2_6ABFC(0, fn_2_4C3D8(challengeState->captain));
     } else if (mode != 4) {
         if (challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_PEACH &&
-            (sel = challengeState->_16C2) == 0xB && mode == 3) {
+            (sel = challengeState->currentNode) == 0xB && mode == 3) {
             memcpy(&pos, &challengeMapNodePositions[sel], sizeof(Vec));
             pos.x += 0.3f;
             pos.z -= 0.3f;
             fn_2_6AABC(0, &pos);
         } else {
-            fn_2_6ABFC(0, challengeState->_16C2);
+            fn_2_6ABFC(0, challengeState->currentNode);
         }
     }
     if (SCENE_MODE == 4) {
@@ -8788,7 +8788,7 @@ void challengeBoard_setup(void) {
         if (WORK_U8(0x782D + i) == 1) {
             if (SCENE_MODE == 5 && challengeState->_4420[0] == i) {
                 fn_2_72054(i + 2, 8);
-                if (challengeState->_16C2 == challengeOpponentSideNodes[i]) {
+                if (challengeState->currentNode == challengeOpponentSideNodes[i]) {
                     fn_2_6ABFC(i + 2, challengeMapOpponentNodes[i]);
                 }
             } else {
@@ -8808,7 +8808,7 @@ void challengeBoard_setup(void) {
     fn_2_92654(0, 1);
     for (j = 0; j < 6; j++) {
         fn_2_90428(j + 1);
-        if (challengeState->_440C[j] == 1) {
+        if (challengeState->areaOpen[j] == 1) {
             fn_2_92654(j + 1, 2);
         }
     }
@@ -8853,7 +8853,7 @@ void challengeBoard_setup(void) {
     CHALLENGE_BYTE(0x44F3) = 1;
     switch (SCENE_MODE) {
     case 0:
-        challengeState->_441B = 1;
+        challengeState->inProgress = 1;
         break;
     case 1:
     case 2:
@@ -9063,7 +9063,7 @@ void challengeMovie_uiTask(void) {
         *(s8 *)((u8 *)child + 0x28) = 0;                                    \
     }
 #define UI_TIMER (*(s16 *)&largeMenuTable[0x160000 + 0x2600])
-#define SELECTED_FIELD(field) MAP_FIELD(challengeState->_16C2, field)
+#define SELECTED_FIELD(field) MAP_FIELD(challengeState->currentNode, field)
 #define PORTRAIT_OR_SCENE(captainOffset, flagOffset)                                               \
     if ((s32)CHALLENGE_BYTE(flagOffset) == 1) {                                                       \
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);                                                                         \
@@ -9288,21 +9288,21 @@ void challenge_boardMain(void) {
             break;
         }
         input = challengeMap_getHeldDirection();
-        sel = challengeMap_getLinkedNode(challengeState->_16C2, input);
+        sel = challengeMap_getLinkedNode(challengeState->currentNode, input);
         if (input == -1) {
             WORK_U8(0x78FB) = 1;
         }
         if (sel != -1 &&
             (MAP_FIELD(sel, MAP_NODE_EVENT_KIND) == 7 || MAP_FIELD(sel, MAP_NODE_EVENT_KIND) == 8) &&
             CHALLENGE_BYTE(0x442A) == 1) {
-            challengeState->_16C0 = sel;
+            challengeState->targetNode = sel;
             fn_2_1C490();
             SCENE_STATE = 0x1C;
         } else if (sel != -1 && MAP_FIELD(sel, MAP_NODE_STATE) != 1 && MAP_FIELD(sel, MAP_NODE_BYTE_6) == 0 &&
                    MAP_FIELD(sel, MAP_NODE_EVENT_KIND) != 7 && MAP_FIELD(sel, MAP_NODE_EVENT_KIND) != 8) {
-            challengeState->_16C0 = sel;
+            challengeState->targetNode = sel;
             CHALLENGE_BYTE(0x4448) = input;
-            CHALLENGE_S16(0x16BE) = challengeState->_16C2;
+            CHALLENGE_S16(0x16BE) = challengeState->currentNode;
             WORK_U8(0x783D) = 0;
             fn_2_72054(0, 2);
             fn_2_1C490();
@@ -9319,8 +9319,8 @@ void challenge_boardMain(void) {
         if (PAD_NEW2() & INPUT_BUTTON_A) {
             if (SELECTED_FIELD(MAP_NODE_STATE) == 0 && SELECTED_FIELD(MAP_NODE_EVENT_KIND) == 0 &&
                 SELECTED_FIELD(MAP_NODE_CAPTAIN) != challengeState->captain &&
-                challenge_isMapCaptainUnrecruited(challengeState->_16C2) == TRUE) {
-                challengeState->_44EF = 0;
+                challenge_isMapCaptainUnrecruited(challengeState->currentNode) == TRUE) {
+                challengeState->finalBowserMatch = 0;
                 CHALLENGE_BYTE(0x44F3) = 1;
                 SCENE_STATE = 0x17;
                 break;
@@ -9328,20 +9328,20 @@ void challenge_boardMain(void) {
             if (SELECTED_FIELD(MAP_NODE_STATE) == 0 && SELECTED_FIELD(MAP_NODE_EVENT_KIND) == 0 &&
                 SELECTED_FIELD(MAP_NODE_CAPTAIN) == challengeState->captain &&
                 challengeState->captain == CHALLENGE_CAPTAIN_BOWSER && CHALLENGE_BYTE(0x4422) >= 5) {
-                challengeState->_44EF = 1;
+                challengeState->finalBowserMatch = 1;
                 CHALLENGE_BYTE(0x44F3) = 1;
                 SCENE_STATE = 0x17;
                 break;
             }
             if (SELECTED_FIELD(MAP_NODE_STATE) == 0 && SELECTED_FIELD(MAP_NODE_EVENT_KIND) == 0 &&
                 SELECTED_FIELD(MAP_NODE_CAPTAIN) != challengeState->captain &&
-                challenge_isMapCaptainUnrecruited(challengeState->_16C2) == FALSE) {
+                challenge_isMapCaptainUnrecruited(challengeState->currentNode) == FALSE) {
                 sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
                 break;
             }
             if (SELECTED_FIELD(MAP_NODE_STATE) == 0 && SELECTED_FIELD(MAP_NODE_EVENT_KIND) == 4 &&
                 SELECTED_FIELD(MAP_NODE_CAPTAIN) != challengeState->captain) {
-                challengeState->_44EF = 0;
+                challengeState->finalBowserMatch = 0;
                 CHALLENGE_BYTE(0x44F3) = 1;
                 SCENE_STATE = 0x2D;
                 break;
@@ -9380,7 +9380,7 @@ void challenge_boardMain(void) {
     }
     case 19:
     state19:
-        CHALLENGE_S16(0x16BE) = challengeState->_16C2;
+        CHALLENGE_S16(0x16BE) = challengeState->currentNode;
         WORK_U8(0x783D) = 0;
         fn_2_72054(0, 2);
         SCENE_STATE = 0x14;
@@ -9410,7 +9410,7 @@ void challenge_boardMain(void) {
                 SCENE_STATE = 0x12;
                 goto state18;
             }
-            challengeState->_16C0 = challengeMap_getLinkedNode(challengeState->_16C2, CHALLENGE_S8(0x4448));
+            challengeState->targetNode = challengeMap_getLinkedNode(challengeState->currentNode, CHALLENGE_S8(0x4448));
             SCENE_STATE = 0x13;
             goto state19;
         }
@@ -9712,8 +9712,8 @@ void challenge_boardMain(void) {
             } else {
                 challengeState->_44F3[0x44FE - 0x44F3 + challengeState->opponentCaptain] = 2;
             }
-            if (challengeState->_44EF != 0) {
-                challengeState->_44F0 = 1;
+            if (challengeState->finalBowserMatch != 0) {
+                challengeState->finalBowserMatchPlayed = 1;
             }
             fn_2_45978();
             SCENE_STATE = 0x12;
@@ -9760,7 +9760,7 @@ void challenge_boardMain(void) {
                 SCENE_STATE = 0x12;
                 goto state18;
             }
-            challengeState->_16C0 = challengeMap_getLinkedNode(challengeState->_16C2, CHALLENGE_S8(0x4448));
+            challengeState->targetNode = challengeMap_getLinkedNode(challengeState->currentNode, CHALLENGE_S8(0x4448));
             SCENE_STATE = 0x13;
             goto state19;
         }
@@ -10326,10 +10326,10 @@ void challenge_initNewGame(void) {
     challengeState->difficulty = difficulty;
     challengeState->captainCharID = challengeCaptainCharIDs[challengeState->captain];
     memcpy(challengeState->_40EE, challengeMapNodes[challengeState->captain], sizeof(challengeMapNodes[0]));
-    memcpy(challengeState->_440C, challengeStartingOpenAreas[challengeState->captain], sizeof(challengeStartingOpenAreas[0]));
+    memcpy(challengeState->areaOpen, challengeStartingOpenAreas[challengeState->captain], sizeof(challengeStartingOpenAreas[0]));
     fn_2_6AE08();
-    challengeState->_16C2 = challengeMapStartNodes[challengeState->captain];
-    challengeState->_16C0 = challengeMapStartNodes[challengeState->captain];
+    challengeState->currentNode = challengeMapStartNodes[challengeState->captain];
+    challengeState->targetNode = challengeMapStartNodes[challengeState->captain];
     CHALLENGE_S16(0x16BE) = challengeMapStartNodes[challengeState->captain];
     CHALLENGE_S16(0x1798) = -1;
     CHALLENGE_S16(0x1796) = -1;
@@ -10362,7 +10362,7 @@ void challenge_initNewGame(void) {
     CHALLENGE_S8(0x444C) = -1;
     CHALLENGE_S8(0x444B) = -1;
     for (i = 0; i < 20; i++) {
-        challengeState->_43C2[i] = 0;
+        challengeState->itemOwned[i] = 0;
     }
     CHALLENGE_BYTE(0x442B) = 0;
     CHALLENGE_BYTE(0x442F) = 0;
@@ -10413,10 +10413,10 @@ void challenge_initNewGameKeepItems(void) {
     challengeState->difficulty = difficulty;
     challengeState->captainCharID = challengeCaptainCharIDs[challengeState->captain];
     memcpy(challengeState->_40EE, challengeMapNodes[challengeState->captain], sizeof(challengeMapNodes[0]));
-    memcpy(challengeState->_440C, challengeStartingOpenAreas[challengeState->captain], sizeof(challengeStartingOpenAreas[0]));
+    memcpy(challengeState->areaOpen, challengeStartingOpenAreas[challengeState->captain], sizeof(challengeStartingOpenAreas[0]));
     fn_2_6AE08();
-    challengeState->_16C2 = challengeMapStartNodes[challengeState->captain];
-    challengeState->_16C0 = challengeMapStartNodes[challengeState->captain];
+    challengeState->currentNode = challengeMapStartNodes[challengeState->captain];
+    challengeState->targetNode = challengeMapStartNodes[challengeState->captain];
     CHALLENGE_S16(0x16BE) = challengeMapStartNodes[challengeState->captain];
     CHALLENGE_S16(0x1798) = -1;
     CHALLENGE_S16(0x1796) = -1;
@@ -10448,7 +10448,7 @@ void challenge_initNewGameKeepItems(void) {
     CHALLENGE_S8(0x444C) = -1;
     CHALLENGE_S8(0x444B) = -1;
     for (i = 0; i < 20; i++) {
-        challengeState->_43C2[i] = challengeState->_0AF8[0x15F1 - 0xAF8 + i];
+        challengeState->itemOwned[i] = challengeState->carriedItems[i];
     }
     CHALLENGE_BYTE(0x442B) = 0;
     CHALLENGE_BYTE(0x442F) = 0;
@@ -10491,19 +10491,19 @@ void challenge_initNewGameKeepItems(void) {
 // .text:0x0002025C size:0xCC mapped:0x8065F2F0
 void challengeBoard_draw(void) {
     ChallengeState *challenge = challengeState;
-    if (challenge->_44F2 == 2) {
+    if (challenge->screenMode == 2) {
         hugeAnimStruct._307A = 0;
     } else if (menuWork[0x190000 + 0x78F3] != 0) {
         hugeAnimStruct._307A = 4;
     }
-    if (hugeAnimStruct._307A == 4 && challenge->_44F2 != 3) {
-        if (challenge->_44F2 != 4) {
+    if (hugeAnimStruct._307A == 4 && challenge->screenMode != 3) {
+        if (challenge->screenMode != 4) {
             fn_2_68E68();
         }
         fn_2_8FD14();
         fn_2_8AEE0();
         updateMenuSceneCamera();
-        if (challengeState->_44F2 != 4) {
+        if (challengeState->screenMode != 4) {
             updateMenuSceneActors();
         }
     }
@@ -10747,7 +10747,7 @@ void challengeDebugMenu_task(void) {
             case 2:
                 if (WORK_S32(0x76A0) == i) {
                     if (PAD_NEW() & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
-                        challengeState->_44F2 ^= 1;
+                        challengeState->screenMode ^= 1;
                     }
                 }
                 break;
@@ -10936,7 +10936,7 @@ void challengeDebugMenu_task(void) {
                 if (WORK_S32(0x76A0) == i) {
                     if (PAD_NEW() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
                         for (j = 0; j < 0x14; j++) {
-                            challengeState->_43C2[j] = 1;
+                            challengeState->itemOwned[j] = 1;
                         }
                     }
                 }

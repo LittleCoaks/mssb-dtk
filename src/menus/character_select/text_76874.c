@@ -580,7 +580,7 @@ void fn_2_76874(MenuScene *scene, u8 channel) {
             if ((s8)starIndex != -1 && ((s8 *)&g_Challenge)[0x15F1 + (s8)starIndex] == 0 && menuControlVariables->currentScreen == MENU_SCREEN_CAPTAIN_SELECT) {
                 swing = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.NonCaptainStarSwing);
                 pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.NonCaptainStarPitch);
-            } else if ((s8)starIndex != -1 && g_Challenge._43C2[(s8)starIndex] == 0 && menuControlVariables->currentScreen == MENU_SCREEN_CHARACTER_SELECT) {
+            } else if ((s8)starIndex != -1 && g_Challenge.itemOwned[(s8)starIndex] == 0 && menuControlVariables->currentScreen == MENU_SCREEN_CHARACTER_SELECT) {
                 swing = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.NonCaptainStarSwing);
                 pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.NonCaptainStarPitch);
             } else {

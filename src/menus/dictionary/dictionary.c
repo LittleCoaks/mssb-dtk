@@ -995,11 +995,11 @@ s32 fn_2_5597C(void) {
 
 static inline void finishDictionaryFrame(void) {
     if (hugeAnimStruct._307A == 2) {
-        if (challengeState->_44F2 != 4) {
+        if (challengeState->screenMode != 4) {
             fn_2_68E68();
         }
         updateMenuSceneCamera();
-        if (challengeState->_44F2 != 4) {
+        if (challengeState->screenMode != 4) {
             updateMenuSceneActors();
         }
     }

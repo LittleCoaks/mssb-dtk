@@ -8132,10 +8132,10 @@ void fn_2_4E7A4(void) {
 
 // .text:0x0004E1C0 size:0x5E4 mapped:0x8068D254
 void fn_2_4E1C0(void) {
-    if (((ChallengeState *)challengeState)->_44EF == 0) {
+    if (((ChallengeState *)challengeState)->finalBowserMatch == 0) {
         SCRIPT->_197843 = -1;
         ((ChallengeState *)challengeState)->opponentCaptain =
-            challengeState[((ChallengeState *)challengeState)->_16C2 * 10 + 0x40F3];
+            challengeState[((ChallengeState *)challengeState)->currentNode * 10 + 0x40F3];
         ((ChallengeState *)challengeState)->opponentCaptainCharID =
             challengeCaptainCharIDs[((ChallengeState *)challengeState)->opponentCaptain];
         fn_2_4C3EC();

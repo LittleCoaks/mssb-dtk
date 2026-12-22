@@ -349,7 +349,7 @@ void startChallengeModeMatch(void) {
             running_initRunner();
             g_d_GameSettings.home_AwaySetting ^= 1;
         } else {
-            if (Static_Stats_Tables.captainSelectedID[1] == CHAR_ID_BOWSER || g_Challenge._16C2 == 0x2A) {
+            if (Static_Stats_Tables.captainSelectedID[1] == CHAR_ID_BOWSER || g_Challenge.currentNode == 0x2A) {
                 g_Scores.inningLimit = challengeInnings[g_d_GameSettings.challengeDifficulty].finalBossInningLimit;
             } else {
                 g_Scores.inningLimit = challengeInnings[g_d_GameSettings.challengeDifficulty].inningLimit;

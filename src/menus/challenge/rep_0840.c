@@ -40,7 +40,7 @@ void challengeMap_warpTask(void) {
             break;
         case 2:
             if (SCENE_TIMER(item) == 0xc) {
-                if (challengeState->_16C2 == 0x12) {
+                if (challengeState->currentNode == 0x12) {
                     fn_2_92654(0x19, 9);
                 } else {
                     fn_2_92654(0x1a, 9);
@@ -60,7 +60,7 @@ void challengeMap_warpTask(void) {
         case 4: {
             Vec vec;
 
-            if (challengeState->_16C0 == 0x30) {
+            if (challengeState->targetNode == 0x30) {
                 memcpy(&vec, &challengeMapObjectPlacements[26].pos, sizeof(Vec));
                 PSVECScale(&vec, 0.5f, &vec);
                 fn_2_6AABC(0, &vec);
@@ -82,12 +82,12 @@ void challengeMap_warpTask(void) {
             if (fn_2_6AF9C(0) == 1) {
                 fn_2_6AF80(0, 0);
                 fn_2_72054(0, 4);
-                if (challengeState->_16C0 == 0x30) {
-                    challengeState->_16C2 = 0x32;
-                    challengeState->_16C0 = 0x32;
+                if (challengeState->targetNode == 0x30) {
+                    challengeState->currentNode = 0x32;
+                    challengeState->targetNode = 0x32;
                 } else {
-                    challengeState->_16C2 = 0x12;
-                    challengeState->_16C0 = 0x12;
+                    challengeState->currentNode = 0x12;
+                    challengeState->targetNode = 0x12;
                 }
                 SCENE_STEP(item) = 7;
             }

@@ -1902,7 +1902,7 @@ static inline u8 isSaveImageValid(void) {
         if ((isSlotFlagValid(g_SaveImage.options.challengeSlotUsed[slot]) & 1) == 0) {
             return 0;
         }
-        if ((block[slot].state._1606 != 0 && block[slot].state._441B == 0) || block[slot].state._441B != 0) {
+        if ((block[slot].state.fileCleared != 0 && block[slot].state.inProgress == 0) || block[slot].state.inProgress != 0) {
             for (i = 0; i < 9; i++) {
                 for (j = 0; j < 9; j++) {
                     if (block[slot].state.savedLineup[i].charID == block[slot].state.savedLineup[j].charID &&
@@ -1914,7 +1914,7 @@ static inline u8 isSaveImageValid(void) {
             if (block[slot].state.difficulty >= 4) {
                 return 0;
             }
-            if (block[slot].state._43BC < 0 || block[slot].state._43BC > 1000) {
+            if (block[slot].state.coins < 0 || block[slot].state.coins > 1000) {
                 return 0;
             }
         }

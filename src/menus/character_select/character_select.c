@@ -2620,7 +2620,7 @@ void cssUnloadScreen(void) {
         challengeSetRoster();
         unsure_FillRosterPositions(1);
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_Challenge.resumeSavedTeams == FALSE) {
-        if (g_Challenge.captainCharID == CHAR_ID_BOWSER && g_Challenge._44EF != 0) {
+        if (g_Challenge.captainCharID == CHAR_ID_BOWSER && g_Challenge.finalBowserMatch != 0) {
             fn_2_6784();
         } else {
             css_loadChallengeOpponentRoster();

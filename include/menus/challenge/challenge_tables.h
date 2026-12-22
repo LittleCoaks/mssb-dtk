@@ -12,17 +12,8 @@
 
 #define CHALLENGE_MAP_NODE_COUNT 51
 
-/* A node of the Challenge map. ChallengeState holds the live copy at 0x40EE. */
-typedef struct ChallengeMapNode {
-    /* 0x0 */ s16 index;
-    /* 0x2 */ E(u8, CHALLENGE_CAPTAIN) area;    // captain whose area the node is in
-    /* 0x3 */ u8 state;
-    /* 0x4 */ u8 eventKind;                     // 0: a captain, 2: nothing
-    /* 0x5 */ E(u8, CHALLENGE_CAPTAIN) captain; // 0xFF if none
-    /* 0x6 */ u8 _6;
-    /* 0x7 */ u8 _7;                            // 0xFF in every initial node
-    /* 0x8 */ u8 _8[2];
-} ChallengeMapNode; // size: 0xA
+/* A node of the Challenge map. ChallengeState.mapNodes holds the live copy. */
+typedef struct _ChallengeMapNode ChallengeMapNode;
 
 typedef struct ChallengeMapObjectPlacement {
     /* 0x00 */ Vec pos;

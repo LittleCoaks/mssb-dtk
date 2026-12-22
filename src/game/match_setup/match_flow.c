@@ -1317,7 +1317,7 @@ void challenge_onGameEnd(void) {
         if (g_Scores.winnerCd <= 1) {
             if (g_Scores.winnerCd ^ (g_GameLogic.homeTeamInd == scoutState.humanTeam)) {
                 if ((tracker->stage >= 4 && b == CHALLENGE_CAPTAIN_BOWSER) ||
-                    (tracker->stage >= 5 && (int)tracker->_44EF == 1 && a == CHALLENGE_CAPTAIN_BOWSER)) {
+                    (tracker->stage >= 5 && (int)tracker->finalBowserMatch == 1 && a == CHALLENGE_CAPTAIN_BOWSER)) {
                     g_GameLogic.playOverFadeOutStarted = 0;
                 }
                 challenge_leftoverTeammatesJoinBowserJr();

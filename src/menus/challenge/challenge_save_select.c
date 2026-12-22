@@ -210,7 +210,7 @@ void fn_2_52690(void) {
             if (v == 9) {
                 g_MatchInfo._39[0] = 1;
             } else if (v == 10) {
-                g_Challenge._43BC = 0;
+                g_Challenge.coins = 0;
             }
             fn_2_52690_startSave(superstarUnlocked[0xF6], 0);
             break;

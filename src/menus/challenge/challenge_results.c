@@ -87,7 +87,7 @@ void fn_2_4D67C(void) {
 void fn_2_4D378(void) {
     *(s8 *)(WORK_BASE() + 0x7843) = -1;
 
-    challengeState->opponentCaptain = CHALLENGE_REC2(challengeState->_16C2, 0x40F3);
+    challengeState->opponentCaptain = CHALLENGE_REC2(challengeState->currentNode, 0x40F3);
     challengeState->opponentCaptainCharID = challengeCaptainCharIDs[challengeState->opponentCaptain];
 
     fn_2_4C3EC();
@@ -106,7 +106,7 @@ void fn_2_4D194(void) {
     settings->miniGameStadiumIndicator = 0;
     settings->challengeDifficulty = challenge->difficulty;
 
-    if (challenge->_44EF == 1) {
+    if (challenge->finalBowserMatch == 1) {
         settings->home_AwaySetting = 0;
         settings->StadiumID = STADIUM_ID_BOWSERS_CASTLE;
     } else {
@@ -138,10 +138,10 @@ void fn_2_4CEE0(void) {
 
     fn_2_4C6A8();
 
-    a = CHALLENGE_REC2(challengeState->_16C2, 0x40F0);
+    a = CHALLENGE_REC2(challengeState->currentNode, 0x40F0);
     if (a >= 6) {
         /* The original compares a (>= 6 here) against 0..3, so only the last stadium of each group is reachable. */
-        if (challengeState->_16C0 == 3) {
+        if (challengeState->targetNode == 3) {
             if (a == 0) {
                 settings->StadiumID = STADIUM_ID_MARIO_STADIUM;
                 settings->miniGameStadiumIndicator = 0;
@@ -237,7 +237,7 @@ void fn_2_4C6A8(void) {
         settings->challengeShopItemActive[item] = FALSE;
     }
     for (item = 0; item < CHALLENGE_SHOP_ITEM_COUNT; item++) {
-        if (challengeShopItemIsEquippable[item] == 0 && challengeState->_43C2[item] != 0) {
+        if (challengeShopItemIsEquippable[item] == 0 && challengeState->itemOwned[item] != 0) {
             settings->challengeShopItemActive[item] = TRUE;
         }
     }
@@ -452,13 +452,13 @@ void fn_2_4B2D0(void) {
 }
 
 static inline void adjustChallengeCoins(s32 delta) {
-    *(s16 *)challengeState->_43BE = challengeState->_43BC;
-    challengeState->_43BC += delta;
-    if (challengeState->_43BC > 999) {
-        challengeState->_43BC = 999;
+    *(s16 *)challengeState->_43BE = challengeState->coins;
+    challengeState->coins += delta;
+    if (challengeState->coins > 999) {
+        challengeState->coins = 999;
     }
-    if (challengeState->_43BC < 0) {
-        challengeState->_43BC = 0;
+    if (challengeState->coins < 0) {
+        challengeState->coins = 0;
     }
 }
 
@@ -471,10 +471,10 @@ void fn_2_4B1AC(void) {
         *(s16 *)(WORK_BASE() + 0x7778) = 0;
         *(s16 *)(WORK_BASE() + 0x7798) = 0;
     } else if (*(s8 *)(WORK_BASE() + 0x7843) == 1) {
-        if (challengeState->_43BC == 1) {
+        if (challengeState->coins == 1) {
             delta = -1;
         } else {
-            delta = -challengeState->_43BC / 2;
+            delta = -challengeState->coins / 2;
         }
         adjustChallengeCoins(delta);
         *(s16 *)(WORK_BASE() + 0x777A) = delta;

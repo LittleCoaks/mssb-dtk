@@ -279,7 +279,7 @@ void fn_2_8A824(void) {
                     if (lbl_80354768.files[i].currentShopItem != -1) {
                         total++;
                         done += isAnimDone(node, i + 50, 10);
-                    } else if (lbl_80354768.files[i]._1606 == 0) {
+                    } else if (lbl_80354768.files[i].fileCleared == 0) {
                         total++;
                         done += isAnimDone(node, i + 53, 14);
                     }
@@ -324,7 +324,7 @@ void fn_2_8A008(DrawingSceneStruct *node) {
         if (lbl_80354768.occupied[i] != 0) {
             sceneRecord(node, 4, i)->elementIndex = 17;
             load_Icon(node, i + 56, 1, 5, i);
-            if (lbl_80354768.files[i]._1606 != 0 && lbl_80354768.files[i]._441B == 0) {
+            if (lbl_80354768.files[i].fileCleared != 0 && lbl_80354768.files[i].inProgress == 0) {
                 sceneRecord(node, 59, i)->flags |= UI_FLAG_VISIBLE;
                 load_Icon(node, i + 59, 1, 4, lbl_80354768.files[i]._4416[0]);
                 sceneRecord(node, 59, i)->frame = 0;
@@ -632,7 +632,7 @@ void fn_2_89038(DrawingSceneStruct *node) {
     if (isEqual(lbl_2_bss_33FBCC[0x18], 0)) {
         for (i = 0; i < 3; i++) {
             if (lbl_80354768.occupied[i] != 0) {
-                value = lbl_80354768.files[i]._43BC;
+                value = lbl_80354768.files[i].coins;
                 digits[0] = value / 100;
                 digits[1] = (value - digits[0] * 100) / 10;
                 digits[2] = value - (u8)digits[0] * 100 - (u8)digits[1] * 10;
@@ -651,8 +651,8 @@ void fn_2_89038(DrawingSceneStruct *node) {
                     sceneRecord(node, 4, i)->playMode = UI_PLAY_FORWARD;
                     sceneRecord(node, 7, i)->elementIndex = 18;
                     sceneRecord(node, 7, i)->playMode = UI_PLAY_FORWARD;
-                    if (lbl_80354768.files[i]._1606 == 0 ||
-                        (lbl_80354768.files[i]._1606 != 0 && lbl_80354768.files[i]._441B != 0)) {
+                    if (lbl_80354768.files[i].fileCleared == 0 ||
+                        (lbl_80354768.files[i].fileCleared != 0 && lbl_80354768.files[i].inProgress != 0)) {
                         sceneRecord(node, 11, i)->frame = 0x1A0000;
                         sceneRecord(node, 11, i)->playMode = UI_PLAY_STOP;
                         if (lbl_80354768.files[i].currentShopItem != -1) {
@@ -686,8 +686,8 @@ void fn_2_89038(DrawingSceneStruct *node) {
                     total++;
                     done += isAnimDone(node, 14 + i * 3 + j, 21);
                 }
-                if (lbl_80354768.files[i]._1606 == 0 ||
-                    (lbl_80354768.files[i]._1606 != 0 && lbl_80354768.files[i]._441B != 0)) {
+                if (lbl_80354768.files[i].fileCleared == 0 ||
+                    (lbl_80354768.files[i].fileCleared != 0 && lbl_80354768.files[i].inProgress != 0)) {
                     if (*(s32 *)(menuCursors + 0x50) == i) {
                         total++;
                         done += isAnimDone(node, i + 11, 21);
@@ -725,7 +725,7 @@ void fn_2_88D90(DrawingSceneStruct *node) {
                 sceneRecord(node, 0xF, 3 * i)->playMode = UI_PLAY_BACKWARD;
                 sceneRecord(node, 0x10, 3 * i)->playMode = UI_PLAY_BACKWARD;
                 sceneRecord(node, 0x38, i)->playMode = UI_PLAY_BACKWARD;
-                if (lbl_80354768.files[i]._1606 != 0 && lbl_80354768.files[i]._441B == 0) {
+                if (lbl_80354768.files[i].fileCleared != 0 && lbl_80354768.files[i].inProgress == 0) {
                     sceneRecord(node, 0x3B, i)->playMode = UI_PLAY_BACKWARD;
                 } else {
                     sceneRecord(node, 0x17, i)->playMode = UI_PLAY_BACKWARD;
@@ -770,7 +770,7 @@ void fn_2_887F8(DrawingSceneStruct *node) {
         for (i = 0; i < 3; i++) {
             if (lbl_80354768.occupied[i] != 0) {
                 if (*(s32 *)(menuCursors + 0x50) == i) {
-                    value = lbl_80354768.files[i]._43BC;
+                    value = lbl_80354768.files[i].coins;
                     digits[0] = value / 100;
                     digits[1] = (value - digits[0] * 100) / 10;
                     digits[2] = (value - digits[0] * 100) - digits[1] * 10;
@@ -853,8 +853,8 @@ void fn_2_883C8(DrawingSceneStruct *node) {
                     sceneRecord(node, 4, i)->playMode = UI_PLAY_FORWARD;
                     sceneRecord(node, 7, i)->elementIndex = 0x13;
                     sceneRecord(node, 7, i)->playMode = UI_PLAY_FORWARD;
-                    if (lbl_80354768.files[i]._1606 == 0 ||
-                        (lbl_80354768.files[i]._1606 != 0 && lbl_80354768.files[i]._441B != 0)) {
+                    if (lbl_80354768.files[i].fileCleared == 0 ||
+                        (lbl_80354768.files[i].fileCleared != 0 && lbl_80354768.files[i].inProgress != 0)) {
                         sceneRecord(node, 0xB, i)->frame = 0x1A0000;
                         sceneRecord(node, 0xB, i)->playMode = UI_PLAY_BACKWARD;
                     }
@@ -862,8 +862,8 @@ void fn_2_883C8(DrawingSceneStruct *node) {
                     sceneRecord(node, 4, i)->playMode = UI_PLAY_FORWARD;
                     sceneRecord(node, 7, i)->elementIndex = 0x12;
                     sceneRecord(node, 7, i)->playMode = UI_PLAY_FORWARD;
-                    if (lbl_80354768.files[i]._1606 == 0 ||
-                        (lbl_80354768.files[i]._1606 != 0 && lbl_80354768.files[i]._441B != 0)) {
+                    if (lbl_80354768.files[i].fileCleared == 0 ||
+                        (lbl_80354768.files[i].fileCleared != 0 && lbl_80354768.files[i].inProgress != 0)) {
                         sceneRecord(node, 0xB, i)->frame = 0x160000;
                         sceneRecord(node, 0xB, i)->playMode = UI_PLAY_FORWARD;
                     }
@@ -886,14 +886,14 @@ void fn_2_883C8(DrawingSceneStruct *node) {
         for (i = 0; i < 3; i++) {
             if (lbl_80354768.occupied[i] != 0) {
                 if (*(s32 *)(menuCursors + 0x50) == i) {
-                    if (lbl_80354768.files[i]._1606 == 0 ||
-                        (lbl_80354768.files[i]._1606 != 0 && lbl_80354768.files[i]._441B != 0)) {
+                    if (lbl_80354768.files[i].fileCleared == 0 ||
+                        (lbl_80354768.files[i].fileCleared != 0 && lbl_80354768.files[i].inProgress != 0)) {
                         total++;
                         count += maybeCheckAndResetGrapicsElement((MenuScene *)node, i + 0xB, 0x16) != 0;
                     }
                 } else if ((s8)lbl_2_bss_33FBCC[0x0D] == i && i != (s8)lbl_2_bss_33FBCC[0x0F]) {
-                    if (lbl_80354768.files[i]._1606 == 0 ||
-                        (lbl_80354768.files[i]._1606 != 0 && lbl_80354768.files[i]._441B != 0)) {
+                    if (lbl_80354768.files[i].fileCleared == 0 ||
+                        (lbl_80354768.files[i].fileCleared != 0 && lbl_80354768.files[i].inProgress != 0)) {
                         total++;
                         count += maybeCheckAndResetGrapicsElement((MenuScene *)node, i + 0xB, 0x1A) != 0;
                     }
@@ -961,7 +961,7 @@ void fn_2_87FB0(DrawingSceneStruct *node) {
                 if (lbl_80354768.files[i].currentShopItem != -1) {
                     total++;
                     count += maybeCheckAndResetGrapicsElement((MenuScene *)node, i + 0x32, 10) != 0;
-                } else if (lbl_80354768.files[i]._1606 == 0) {
+                } else if (lbl_80354768.files[i].fileCleared == 0) {
                     total++;
                     count += maybeCheckAndResetGrapicsElement((MenuScene *)node, i + 0x35, 0xE) != 0;
                 }
@@ -993,7 +993,7 @@ void fn_2_87998(DrawingSceneStruct *node) {
                 if (*(s32 *)(menuCursors + 0x50) == i) {
                     sceneRecord(node, 56, i)->flags |= UI_FLAG_VISIBLE;
                     load_Icon(node, i + 56, 1, 5, i);
-                    value = lbl_80354768.files[i]._43BC;
+                    value = lbl_80354768.files[i].coins;
                     digits[0] = value / 100;
                     digits[1] = (value - digits[0] * 100) / 10;
                     digits[2] = (value - digits[0] * 100) - digits[1] * 10;
@@ -1016,9 +1016,9 @@ void fn_2_87998(DrawingSceneStruct *node) {
                     sceneRecord(node, 11, i)->frame = 0x1A0000;
                     sceneRecord(node, 11, i)->playMode = UI_PLAY_STOP;
                 }
-                if ((lbl_80354768.files[i].currentShopItem == -1 && lbl_80354768.files[i]._1606 == 0) ||
-                    (lbl_80354768.files[i].currentShopItem == -1 && lbl_80354768.files[i]._1606 != 0 &&
-                     lbl_80354768.files[i]._441B != 0)) {
+                if ((lbl_80354768.files[i].currentShopItem == -1 && lbl_80354768.files[i].fileCleared == 0) ||
+                    (lbl_80354768.files[i].currentShopItem == -1 && lbl_80354768.files[i].fileCleared != 0 &&
+                     lbl_80354768.files[i].inProgress != 0)) {
                     sceneRecord(node, 53, i)->frame = 0;
                     sceneRecord(node, 53, i)->playMode = UI_PLAY_FORWARD;
                 }
@@ -1039,8 +1039,8 @@ void fn_2_87998(DrawingSceneStruct *node) {
         for (i = 0; i < 3; i++) {
             if (lbl_80354768.occupied[i] != 0) {
                 if (*(s32 *)(menuCursors + 0x50) == i) {
-                    if (lbl_80354768.files[i]._1606 == 0 ||
-                        (lbl_80354768.files[i]._1606 != 0 && lbl_80354768.files[i]._441B != 0)) {
+                    if (lbl_80354768.files[i].fileCleared == 0 ||
+                        (lbl_80354768.files[i].fileCleared != 0 && lbl_80354768.files[i].inProgress != 0)) {
                         total++;
                         done += isAnimDone(node, i + 11, 21);
                     }
@@ -1053,9 +1053,9 @@ void fn_2_87998(DrawingSceneStruct *node) {
                     total++;
                     done += isAnimDone(node, i + 50, 10);
                 }
-                if ((lbl_80354768.files[i].currentShopItem == -1 && lbl_80354768.files[i]._1606 == 0) ||
-                    (lbl_80354768.files[i].currentShopItem == -1 && lbl_80354768.files[i]._1606 != 0 &&
-                     lbl_80354768.files[i]._441B != 0)) {
+                if ((lbl_80354768.files[i].currentShopItem == -1 && lbl_80354768.files[i].fileCleared == 0) ||
+                    (lbl_80354768.files[i].currentShopItem == -1 && lbl_80354768.files[i].fileCleared != 0 &&
+                     lbl_80354768.files[i].inProgress != 0)) {
                     total++;
                     done += isAnimDone(node, i + 53, 14);
                 }

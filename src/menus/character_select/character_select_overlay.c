@@ -300,9 +300,9 @@ void fn_2_72038(int index, s16 value) {
 void fn_2_71F60(void) {
     s32 i;
 
-    if (((ChallengeState *)challengeState)->_44F2 == 1 ||
-        ((ChallengeState *)challengeState)->_44F2 == 2 ||
-        ((ChallengeState *)challengeState)->_44F2 == 3) {
+    if (((ChallengeState *)challengeState)->screenMode == 1 ||
+        ((ChallengeState *)challengeState)->screenMode == 2 ||
+        ((ChallengeState *)challengeState)->screenMode == 3) {
         return;
     }
     for (i = 0; i < 8; i++) {

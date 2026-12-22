@@ -203,7 +203,7 @@ void fn_2_3AF08(void) {
         }
         count = 0;
         for (i = 0; i < CHALLENGE_SHOP_ITEM_COUNT; i++) {
-            if (challengeState->_43C2[i] == TRUE && challengeShopItemIsEquippable[i] == 0)
+            if (challengeState->itemOwned[i] == TRUE && challengeShopItemIsEquippable[i] == 0)
                 *WORK(0x78B3 + count++) = TRUE;
         }
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
@@ -214,7 +214,7 @@ void fn_2_3AF08(void) {
         break;
     case 2:
         WORK_S16(0x7730) = 6;
-        challengeState->_44F2 = 2;
+        challengeState->screenMode = 2;
         RECORD_SELECTED = 0;
         RECORD_COLUMN = 1;
         RECORD_ROW = 0;
@@ -335,7 +335,7 @@ void fn_2_3AF08(void) {
         if (lbl_8037169C.covered) item->phase = 16;
         break;
     case 16:
-        challengeState->_44F2 = 0;
+        challengeState->screenMode = 0;
         menuNumber[0x26] = TRUE;
         *UI(0x2865) = TRUE;
         *UI(0x2868) = TRUE;
@@ -459,7 +459,7 @@ void fn_2_399C0(void) {
             if ((s8)challengeState->recruitedChar[i] == TRUE) {
                 *WORK(0x78F8) = TRUE;
             }
-            if (challengeState->_44B9[i] == TRUE) {
+            if (challengeState->starEarned[i] == TRUE) {
                 *WORK(0x78F9) = TRUE;
             }
         }
@@ -476,7 +476,7 @@ void fn_2_399C0(void) {
         }
         break;
     case 2:
-        challengeState->_44F2 = 2;
+        challengeState->screenMode = 2;
         *WORK(0x78F6) = FALSE;
         RECORD_SELECTED = 0;
         RECORD_COLUMN = 1;
@@ -704,7 +704,7 @@ void fn_2_399C0(void) {
         break;
     case 15:
         menuNumber[0x26] = TRUE;
-        challengeState->_44F2 = 0;
+        challengeState->screenMode = 0;
         if ((s8)challengeState->_44F3[1] == 0) {
             *UI(0x286B) = TRUE;
             *UI(0x286C) = TRUE;

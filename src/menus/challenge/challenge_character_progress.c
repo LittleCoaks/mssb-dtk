@@ -145,7 +145,7 @@ void challenge_setRecruited(s32 charID) {
 // .text:0x00046418 size:0x274 mapped:0x806854AC
 void fn_2_46418(void) {
     s32 i;
-    memcpy(challengeState, &challengeState->_0AF8,
+    memcpy(challengeState, &challengeState->carriedCharacters,
            sizeof(challengeState->characters));
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         challengeState->characters[i]._7 = 0;
@@ -166,13 +166,13 @@ void fn_2_460F8(void) {
         challengeState->characters[i]._8 = 0;
         challengeState->characters[i].recruitmentStatus = CHALLENGE_RECRUITMENT_CD_NOT_RECRUITED;
     }
-    memcpy(&challengeState->_0AF8, challengeState,
+    memcpy(&challengeState->carriedCharacters, challengeState,
            sizeof(challengeState->characters));
     ((u8 *)challengeState)[0x15F0] = ((u8 *)challengeState)[0x442A];
-    for (k = 0; k < (s32)sizeof(challengeState->_43C2); k++) {
+    for (k = 0; k < (s32)sizeof(challengeState->itemOwned); k++) {
         u8 *slot = (u8 *)challengeState + k;
         if ((s8)slot[0x15F1] == 0) {
-            slot[0x15F1] = slot[CHALLENGE_STATE_OFFSET(_43C2)];
+            slot[0x15F1] = slot[CHALLENGE_STATE_OFFSET(itemOwned)];
         }
     }
 }
@@ -247,7 +247,7 @@ BOOL fn_2_45A84(void) {
             if (c->saveFileMissionTracker[k].starMissionStatus >= 0 &&
                 c->inGameMissionTracker[k].starMissionStatus < 0) {
                 found = TRUE;
-                challengeState->_44B9[i] = TRUE;
+                challengeState->starEarned[i] = TRUE;
             }
         }
     }
@@ -266,8 +266,8 @@ void fn_2_45978(void) {
             c->saveFileMissionTracker[k].shownOnPauseMenu = c->inGameMissionTracker[k].shownOnPauseMenu;
         }
         challengeState->recruitedChar[i] = FALSE;
-        challengeState->_4483[i] = FALSE;
-        challengeState->_44B9[i] = FALSE;
+        challengeState->newSuperstar[i] = FALSE;
+        challengeState->starEarned[i] = FALSE;
     }
 }
 
@@ -334,7 +334,7 @@ void fn_2_45354(void) {
         menuWork->characters[i] = CHAR_ID_NONE;
     }
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        if ((s8)challengeState->_4483[i] == TRUE) {
+        if ((s8)challengeState->newSuperstar[i] == TRUE) {
             menuWork->characters[menuWork->count] = i;
             menuWork->count++;
         }
@@ -348,7 +348,7 @@ void fn_2_45204(void) {
         s32 earned = countStarMissionsCompleted(i);
         s32 count = countCharacterMissions(i);
         if (earned == count && count != 0 && !challengeState->charIsSuperstar[i]) {
-            challengeState->_4483[i] = TRUE;
+            challengeState->newSuperstar[i] = TRUE;
         }
     }
 }

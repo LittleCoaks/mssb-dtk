@@ -64,10 +64,10 @@ void fn_2_405B4(void) {
 
     switch (node->phase) {
     case 0:
-        if (challenge_isMapCaptainUnrecruited(challengeState->_16C2) == FALSE) {
+        if (challenge_isMapCaptainUnrecruited(challengeState->currentNode) == FALSE) {
             node->timer = 180;
-            MAP_FIELD(challengeState->_16C2, MAP_NODE_STATE) = 2;
-            WORK_S8(0x7854) = MAP_FIELD(challengeState->_16C2, MAP_NODE_CAPTAIN);
+            MAP_FIELD(challengeState->currentNode, MAP_NODE_STATE) = 2;
+            WORK_S8(0x7854) = MAP_FIELD(challengeState->currentNode, MAP_NODE_CAPTAIN);
             fn_2_90428(WORK_S8(0x7854) + 10);
             fn_2_90428(WORK_S8(0x7854) + 16);
             fn_2_92654(WORK_S8(0x7854) + 10, 12);
@@ -104,10 +104,10 @@ void fn_2_4041C(void) {
 
     switch (node->phase) {
     case 0:
-        if (challenge_isMapCaptainUnrecruited(challengeState->_16C2) == FALSE) {
+        if (challenge_isMapCaptainUnrecruited(challengeState->currentNode) == FALSE) {
             node->timer = 180;
-            MAP_FIELD(challengeState->_16C2, MAP_NODE_STATE) = 2;
-            WORK_S8(0x7854) = MAP_FIELD(challengeState->_16C2, MAP_NODE_CAPTAIN);
+            MAP_FIELD(challengeState->currentNode, MAP_NODE_STATE) = 2;
+            WORK_S8(0x7854) = MAP_FIELD(challengeState->currentNode, MAP_NODE_CAPTAIN);
             MENU_FLAG(6, 25) = TRUE;
             playMenuSound(3);
             node->phase = 1;
@@ -121,7 +121,7 @@ void fn_2_4041C(void) {
         }
         break;
     case 2:
-        MAP_FIELD(challengeState->_16C2, MAP_NODE_STATE) = 3;
+        MAP_FIELD(challengeState->currentNode, MAP_NODE_STATE) = 3;
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
@@ -154,7 +154,7 @@ void fn_2_3FDE0(void) {
             }
         }
         if (WORK_S8(0x7851) != -1) {
-            challengeState->_440C[WORK_S8(0x7851)] = TRUE;
+            challengeState->areaOpen[WORK_S8(0x7851)] = TRUE;
             switch (challengeState->captain) {
             case CHALLENGE_CAPTAIN_MARIO:
                 if (WORK_S8(0x7851) == CHALLENGE_CAPTAIN_DK) {
@@ -234,7 +234,7 @@ void fn_2_3FA14(void) {
     switch (node->phase) {
     case 0:
         WORK_S16(0x7740) = 0;
-        WORK_S16(0x7734) = challengeState->_43BC;
+        WORK_S16(0x7734) = challengeState->coins;
         WORK_S16(0x7736) = WORK_S16(0x773C) = *(s16 *)challengeState->_43BE;
         WORK_S16(0x773A) = 0;
         WORK_S16(0x7738) = WORK_S16(0x7734) / 2;
@@ -308,7 +308,7 @@ void fn_2_3F66C(void) {
     switch (node->phase) {
     case 0:
         WORK_S16(0x7740) = 0;
-        WORK_S16(0x7734) = challengeState->_43BC;
+        WORK_S16(0x7734) = challengeState->coins;
         WORK_S16(0x7736) = WORK_S16(0x773C) = *(s16 *)challengeState->_43BE;
         WORK_S16(0x773A) = 0;
         WORK_S16(0x7738) = WORK_S16(0x7734) + (WORK_S16(0x7736) - WORK_S16(0x7734)) / 2;
@@ -546,9 +546,9 @@ void fn_2_3F004(void) {
         break;
     case 2:
         if ((challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_PEACH &&
-             challengeState->_16C2 == 11) ||
+             challengeState->currentNode == 11) ||
             (challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_BOWSER &&
-             challengeState->_16C2 == 42)) {
+             challengeState->currentNode == 42)) {
             if (node->timer-- == 0) {
                 node->phase = 3;
             }
@@ -741,7 +741,7 @@ void fn_2_3EA44(void) {
     case 3: {
         challenge = challengeState;
         if (challenge->captain == CHALLENGE_CAPTAIN_BOWSER) {
-            MAP_FIELD(challenge->_16C2, MAP_NODE_STATE) = 3;
+            MAP_FIELD(challenge->currentNode, MAP_NODE_STATE) = 3;
         }
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
@@ -863,7 +863,7 @@ void fn_2_3E38C(void) {
         break;
     case 1:
         if ((u8)fn_8006862C(120, 0) == FALSE) {
-            challengeState->_44F2 = 4;
+            challengeState->screenMode = 4;
             setMapSceneCamera(12);
             node->timer = 60;
             node->phase = 2;
@@ -936,7 +936,7 @@ void fn_2_3E38C(void) {
         break;
     case 13:
         if (node->timer-- == 0) {
-            challengeState->_44F2 = 0;
+            challengeState->screenMode = 0;
             node->phase = 14;
         }
         break;
@@ -979,7 +979,7 @@ void fn_2_3E058(void) {
         break;
     case 1:
         if ((u8)fn_8006862C(120, 0) == FALSE) {
-            challengeState->_44F2 = 4;
+            challengeState->screenMode = 4;
             setMapSceneCamera(12);
             node->timer = 60;
             node->phase = 2;
@@ -1026,7 +1026,7 @@ void fn_2_3E058(void) {
         break;
     case 13:
         if (node->timer-- == 0) {
-            challengeState->_44F2 = 0;
+            challengeState->screenMode = 0;
             node->phase = 14;
         }
         break;

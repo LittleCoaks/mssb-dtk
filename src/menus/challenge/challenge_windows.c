@@ -403,7 +403,7 @@ void fn_2_38A40(void) {
 
     switch (cur->state) {
     case 0:
-        challengeState->_44F2 = 3;
+        challengeState->screenMode = 3;
         cur->timer = 0xF;
         if (BSS_1A824C_S16(0x729C) != 0) {
             BSS_1A8234_U8(0x264C) = TRUE;
@@ -550,7 +550,7 @@ void fn_2_38538(void) {
         }
         break;
     case 2:
-        challengeState->_44F2 = 0;
+        challengeState->screenMode = 0;
         BSS_1A824C_S16(0x72A6) = 0;
         BSS_1A824C_S16(0x72A4) = 0;
         CUR_NODE()->child->_10 = 1;

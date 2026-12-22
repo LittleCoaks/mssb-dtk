@@ -991,7 +991,7 @@ void starMissionsWholeGame(void) {
         for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
             if (MISSION_STATUS(tracker, i) == STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY) {
                 if ((req[i].flags & STAR_MISSION_FLAG_BOWSER_UNLOCK) && Static_Stats_Tables.captainSelectedID[1] != CHAR_ID_BOWSER &&
-                    g_Challenge._16C2 != 0x2A) {
+                    g_Challenge.currentNode != 0x2A) {
                     MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_NOT_COMPLETED;
                 }
             }

@@ -342,7 +342,7 @@ void fn_2_44014(void) {
                     minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[0];
                     if (type != STAR_MISSION_TYPE_NONE &&
                         character->inGameMissionTracker[mission].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED &&
-                        type == STAR_MISSION_TYPE_UNK_58 && challengeState->_43C2[entry] == TRUE &&
+                        type == STAR_MISSION_TYPE_UNK_58 && challengeState->itemOwned[entry] == TRUE &&
                         challengeState->difficulty >= minLevel) {
                         character->inGameMissionTracker[mission].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
                     }
@@ -578,7 +578,7 @@ void fn_2_43404(void) {
                     if (type != STAR_MISSION_TYPE_NONE &&
                         character->inGameMissionTracker[mission].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED &&
                         type == STAR_MISSION_TYPE_UNK_70 && challengeState->captain == target &&
-                        challengeState->_43BC >= coins * 100 && challengeState->difficulty >= minLevel) {
+                        challengeState->coins >= coins * 100 && challengeState->difficulty >= minLevel) {
                         character->inGameMissionTracker[mission].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
                     }
                 }
@@ -913,7 +913,7 @@ void fn_2_42708(void) {
                             }
                             break;
                         case 20:
-                            if (challengeState->captain == minStars && challengeState->_43BC >= minScoutRow &&
+                            if (challengeState->captain == minStars && challengeState->coins >= minScoutRow &&
                                 challengeState->difficulty >= difficulty) {
                                 character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                             }
