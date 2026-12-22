@@ -110,7 +110,7 @@ void challenge_initShownMissions(void) {
                     pair->shownOnPauseMenu = TRUE;
                 }
             }
-            if (requirementType != STAR_MISSION_TYPE_NONE && pair->starMissionStatus < 0) {
+            if (requirementType != STAR_MISSION_TYPE_NONE && pair->starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED) {
                 pair->shownOnPauseMenu = TRUE;
             }
         }
@@ -224,8 +224,8 @@ BOOL challenge_findNewlyEarnedStars(void) {
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         ChallengeTrackingStruct *c = &challengeState->characters[i];
         for (k = 0; k < STAR_MISSIONS_PER_CHARACTER; k++) {
-            if (c->saveFileMissionTracker[k].starMissionStatus >= 0 &&
-                c->inGameMissionTracker[k].starMissionStatus < 0) {
+            if (c->saveFileMissionTracker[k].starMissionStatus >= STAR_MISSION_TRACKING_NOT_COMPLETED &&
+                c->inGameMissionTracker[k].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED) {
                 found = TRUE;
                 challengeState->starEarned[i] = TRUE;
             }

@@ -853,7 +853,7 @@ void mapModels_updateActorAnims(void) {
 
     for (i = 0; i < menuWork->actorCount; i++) {
         obj = hugeAnimStructPtr->objectPtrs[i];
-        if (obj == NULL || obj->drawMode == 0) {
+        if (obj == NULL || obj->drawMode == DRAW_MODE_HIDDEN) {
             continue;
         }
         if (obj->framesInAnim < 0x258 && g_System.animationsFrozen == 0 && highLevelSimulationFlag == 0 && obj->freezeFrame == 0) {

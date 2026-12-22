@@ -110,7 +110,7 @@ static inline void breakBarrier(void) {
     mapObject_setState(MAP_OBJECT_BROKEN_BARRIER, MAP_OBJECT_STATE_BARRIER_BREAK);
     challenge_spawnParticleBurst(0, &challengeMapObjectPlacements[MAP_OBJECT_BROKEN_BARRIER].pos);
     challengeState->barrierBreakPending = 0;
-    MAP_NODES[41].isBlocked = 0; // opens the way behind the barrier
+    MAP_NODES[CHALLENGE_MAP_NODE_BEHIND_BARRIER].isBlocked = 0; // opens the way behind the barrier
     playMenuSound(5);
 }
 
@@ -192,7 +192,7 @@ void mapEvent_openNextArea(void) {
     case OPEN_AREA_PHASE_START:
         task->timer = 70;
         id = challengeAreaOrder[challengeState->captain][challengeState->stage + 1];
-        menuWork->nextArea = -1;
+        menuWork->nextArea = CHALLENGE_CAPTAIN_NONE;
         if (challengeAreaOrder[challengeState->captain][challengeState->stage] != CHALLENGE_CAPTAIN_BOWSER) {
             for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
                 if (id == MAP_NODES[i].area && MAP_NODES[i].state == CHALLENGE_NODE_STATE_LOCKED) {
@@ -201,7 +201,7 @@ void mapEvent_openNextArea(void) {
                 }
             }
         }
-        if (menuWork->nextArea != -1) {
+        if (menuWork->nextArea != CHALLENGE_CAPTAIN_NONE) {
             challengeState->areaOpen[menuWork->nextArea] = TRUE;
             switch (challengeState->captain) {
             case CHALLENGE_CAPTAIN_MARIO:

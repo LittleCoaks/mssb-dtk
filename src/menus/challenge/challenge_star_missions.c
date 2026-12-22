@@ -596,7 +596,7 @@ void challenge_showMissionsByStarCount(void) {
                     mode = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].mode;
                     minStars = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minStars;
                     minLevel = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minScoutRow;
-                    if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < 0) {
+                    if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED) {
                         character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                     }
                     if (mode == STAR_MISSION_SHOW_STAR_COUNT && countStarMissionsCompleted(charID) >= minStars && challengeState->difficulty >= minLevel) {
@@ -651,7 +651,7 @@ void challenge_showDifficultyAndLineupMissions(void) {
                             break;
                         }
                     }
-                    if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < 0) {
+                    if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED) {
                         character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                     }
                 }
@@ -683,7 +683,7 @@ void challenge_showMissionsByStarCountSkipShown(void) {
                         mode == STAR_MISSION_SHOW_STAR_COUNT && countStarMissionsCompleted(charID) >= minStars && challengeState->difficulty >= minLevel) {
                         character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                     }
-                    if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < 0) {
+                    if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED) {
                         character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                     }
                 }
@@ -713,7 +713,7 @@ void challenge_showSecretMapMissions(void) {
                         challengeState->secretMapUsed == TRUE) {
                         character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                     }
-                    if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < 0) {
+                    if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED) {
                         character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                     }
                 }
@@ -775,7 +775,7 @@ void challenge_showRecruitAndCaptainMissions(void) {
                             break;
                         }
                     }
-                    if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < 0) {
+                    if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED) {
                         character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                     }
                 }
@@ -912,7 +912,7 @@ void challenge_showMinigameAndCoinMissions(void) {
                             break;
                         }
                     }
-                    if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < 0) {
+                    if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED) {
                         character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                     }
                 }

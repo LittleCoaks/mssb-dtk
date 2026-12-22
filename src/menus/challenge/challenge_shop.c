@@ -783,14 +783,14 @@ void challenge_panToNextAreaTask(void) {
             s16 area = challengeAreaOrder[challengeState->captain][challengeState->stage + 1];
             s32 k;
 
-            menuWork->nextArea = -1;
+            menuWork->nextArea = CHALLENGE_CAPTAIN_NONE;
             if (challengeAreaOrder[challengeState->captain][challengeState->stage] != CHALLENGE_CAPTAIN_BOWSER) {
                 for (k = 0; k < CHALLENGE_MAP_NODE_COUNT; k++) {
                     setNextAreaIfOpen(area, k);
                 }
             }
 
-            if (menuWork->nextArea != -1) {
+            if (menuWork->nextArea != CHALLENGE_CAPTAIN_NONE) {
                 menuCamera_setPreset(0xB);
                 menuCamera_setFollowSlot(menuWork->nextArea + MAP_ACTOR_CAMERA_TARGET_FIRST);
                 menuCamera_setEyeFollowsSlot(1);

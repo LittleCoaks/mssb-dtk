@@ -443,7 +443,7 @@ void saveSelect_update(void) {
         saveSelect_finish();
         break;
     case SAVE_SELECT_WAIT_MESSAGE:
-        if (cardCheck.result != 0) {
+        if (cardCheck.result != MCARD_ANSWER_NONE) {
             switch (cardCheck.result) {
             case MCARD_ANSWER_YES:
             case MCARD_ANSWER_UNUSED_3:

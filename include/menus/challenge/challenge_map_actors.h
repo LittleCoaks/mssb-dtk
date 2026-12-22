@@ -8,6 +8,7 @@
 
 // Characters standing on the Challenge map; indexes ChallengeState.mapActors.
 typedef enum {
+    MAP_ACTOR_NONE = -1, // no actor; touchedActor and nearbyHost hold this when none
     MAP_ACTOR_PLAYER = 0, // the player's captain
     MAP_ACTOR_BOWSER_JR = 1,
     MAP_ACTOR_HOST_FIRST = 2, // the five minigame hosts

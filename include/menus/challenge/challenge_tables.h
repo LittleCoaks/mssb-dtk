@@ -21,6 +21,7 @@
 #define CHALLENGE_MAP_NODE_COUNT 51
 #define CHALLENGE_MAP_NODE_PEACH_CAPTAIN 11 // the map node of the Peach captain
 #define CHALLENGE_MAP_NODE_BOWSER_CAPTAIN 42 // the map node of the Bowser captain
+#define CHALLENGE_MAP_NODE_BEHIND_BARRIER 41 // the node past Bowser's barrier; blocked until the barrier breaks
 
 /* A node of the Challenge map. ChallengeState.mapNodes holds the live copy. */
 typedef struct _ChallengeMapNode ChallengeMapNode;

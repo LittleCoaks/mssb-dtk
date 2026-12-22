@@ -9,6 +9,7 @@
 #define STAR_MISSIONS_PER_CHARACTER 10
 
 typedef enum _CHALLENGE_CAPTAIN {
+    CHALLENGE_CAPTAIN_NONE = -1, // no captain; menuWork->nextArea holds this when no next area is set
     CHALLENGE_CAPTAIN_MARIO,
     CHALLENGE_CAPTAIN_PEACH,
     CHALLENGE_CAPTAIN_WARIO,

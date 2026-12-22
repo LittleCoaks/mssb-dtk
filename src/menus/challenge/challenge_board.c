@@ -4886,7 +4886,7 @@ void starMissionPage_updateSelectedCompleteMark(TextScene *scene, MenuEntry *ent
             tracker = &challengeState->characters[recordsCharacterToCharID[charRow]];
             a = menuWork->starIndex;
             statusA = tracker->inGameMissionTracker[a].starMissionStatus;
-            if (!(statusA < 0 && tracker->inGameMissionTracker[b = menuWork->previousStarIndex].starMissionStatus < 0 && a != b)) {
+            if (!(statusA < 0 && tracker->inGameMissionTracker[b = menuWork->previousStarIndex].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED && a != b)) {
                 if (statusA < 0) {
                     ENTRY_RECORD(scene, entry)->frame = 0;
                     ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
@@ -4962,7 +4962,7 @@ void starMissionPage_updateCell(TextScene *scene, MenuEntry *entry) {
         s16 row = entry->row;
         s16 charRow = menuWork->gridCharacter;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
-            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < 0) {
+            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED) {
                 overrideUIPartTexture(scene, entry->handle, 1, 0x5A, 1);
             } else {
                 overrideUIPartTexture(scene, entry->handle, 1, 0x5A, 0);
@@ -5012,7 +5012,7 @@ void starMissionPage_updateCompletedCursor(TextScene *scene, MenuEntry *entry) {
         s16 charRow = menuWork->gridCharacter;
         s16 row = entry->row;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
-            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < 0) {
+            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED) {
                 if (menuWork->starIndex == row) {
                     ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                     ENTRY_RECORD(scene, entry)->frame = 0;
@@ -5060,7 +5060,7 @@ void starMissionPage_updateCompletedMark(TextScene *scene, MenuEntry *entry) {
         s16 row = entry->row;
         s16 charRow = menuWork->gridCharacter;
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
-            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < 0) {
+            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED) {
                 ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
                 ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
             } else {
