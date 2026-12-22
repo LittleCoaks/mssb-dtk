@@ -3,25 +3,50 @@
 
 #include "mssbTypes.h"
 
-void fn_3_21C90(void);
-void fn_3_21DE4(void);
+#define VS_SITUATION_COUNT 33
+
+// One evaluated vsSituations row: the game state it requires (-1 = don't care) and the flags it
+// records once chosen.
+typedef struct VsSituation {
+    /*0x00*/ s32 inningPhase;
+    /*0x04*/ s32 unused_04;
+    /*0x08*/ s32 outs;
+    /*0x0C*/ s32 runnerOnFirst;
+    /*0x10*/ s32 runnerOnSecond;
+    /*0x14*/ s32 runnerOnThird;
+    /*0x18*/ s32 leadRequirement;
+    /*0x1C*/ s32 scoreOrder;
+    /*0x20*/ s32 captainMatchup;
+    /*0x24*/ s32 oncePerGame;
+    /*0x28*/ s32 oncePerInning;
+    /*0x2C*/ s32 unused_2C;
+    /*0x30*/ s32 priority;
+    /*0x34*/ s32 usedThisGame;
+    /*0x38*/ s32 usedThisInning;
+    /*0x3C*/ s32 captainsUsed;
+} VsSituation; // size: 0x40
+
+extern VsSituation vsSituations[VS_SITUATION_COUNT];
+
+void whiteScreen_fadeOut(void);
+void whiteScreen_hold(void);
 BOOL chooseVsScreenSituation(void);
-BOOL fn_3_2273C(void);
-BOOL fn_3_2281C(int index);
-void resetSomethingRelatedToVersus(void);
+BOOL isCaptainFielderAnimFinished(void);
+BOOL isActorAnimFinished(int index);
+void resetVsSituationsForInning(void);
 void fn_3_22944(void);
 void resetVsSituations(void);
-BOOL fn_3_22A20(void);
-int fn_3_22ABC(void);
-void versusScreen_seemsToDoNothing(void);
+BOOL vsScreen_isHumanTrailing(void);
+int vsScreen_getTyingRunThreat(void);
+void versusScreen_emptyLoop(void);
 void championshipScreen(void);
 void fn_3_230D4(void);
-void starChanceVsScreenProcess(void);
+void starChanceVsScreen(void);
 void homeRunTrot(void);
 void homeRunEnd(void);
 void postReplayBatterCelebration(void);
 void vsScreen_advanceAndFadeOut(void);
 void vsScreen_finish(void);
-void fn_3_24708(void);
+void cutscene_moveActorsToTargets(void);
 
 #endif // !__GAME_MATCH_SETUP_VERSUS_SCREENS_H_

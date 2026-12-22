@@ -3,25 +3,24 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
-
-struct _MagiAnimObj;
+#include "game/animation/anim_object.h"
 
 void starSparks_spawnAtPos(Vec* pos);
-void fn_3_16689C(void);
-void magikoopaAnimationRelated(void);
-void applyStarRelatedTransformations(void);
-void starSparks_spawnAtBone(struct _MagiAnimObj* obj, s8 node);
-void fn_3_166D40(void);
-void fn_3_166E04(void);
-void fn_3_166FCC(void);
-void fn_3_167178(void);
-void fn_3_1674D0(void);
-void fn_3_1678A8(void);
+void starSparks_updateMagikoopaBall(void);
+void starSparks_startMagikoopaBall(void);
+void starSparks_spawnAtBall(void);
+void starSparks_spawnAtBone(AnimObject* obj, s8 node);
+void starSparks_updateMagicalCatch(void);
+void starSparks_updateBallDash(void);
+void starSparks_updateSuperJump(void);
+void starSparks_spawnBodyCheckRing(void);
+void starSparks_updateTongueCatch(void);
+void starSparks_updateSuperCatch(void);
 
-void fn_3_167CC4(void);
-void fn_3_167D4C(void);
-void fn_3_167F14(void);
-void fn_3_1680D4(void);
-void fieldingRelatedAnimations(void *anim, s8 kind);
+void starSparks_updateLaserThrow(void);
+void starSparks_updateSlidingCatch(void);
+void starSparks_updateWallClamber(void);
+void starSparks_updateWallJump(void);
+void starSparks_startForFieldingAbility(void *anim, s8 kind);
 
 #endif // !__GAME_ANIMATION_STAR_SPARKS_H_

@@ -53,8 +53,8 @@ carries a relocation. That is why C in `src/` may still write `lbl_2_data_720[0x
 | symbol | was | evidence | index / contents |
 |---|---|---|---|
 | `CommonUIFiles_inGame` | `lbl_3_data_3D80` | code, medium | 0..61 common UI file enum (see commonUIFiles_main). The five records after it are `MinigameCommonFiles_matchLoading`. |
-| `MinigameCommonFiles_matchLoading` | `lbl_3_data_4160` | code, high | 0 coin, 1 ball shadow, 2 minigame description text (23 strings), 3 text strings (168), 4 pitching machine. The first three match `MinigameCommonFiles`; the minigame/Toy Field loader fn_3_59F40 reads [2] into text bank 6. |
-| `sequencedSongsPracticeFileDescriptor` | `lbl_3_data_3D70` | code, high | single descriptor: the one-song container loaded only by the practice loader fn_3_59C2C |
+| `MinigameCommonFiles_matchLoading` | `lbl_3_data_4160` | code, high | 0 coin, 1 ball shadow, 2 minigame description text (23 strings), 3 text strings (168), 4 pitching machine. The first three match `MinigameCommonFiles`; the minigame/Toy Field loader loadMinigameFiles reads [2] into text bank 6. |
+| `sequencedSongsPracticeFileDescriptor` | `lbl_3_data_3D70` | code, high | single descriptor: the one-song container loaded only by the practice loader loadPracticeFiles |
 | `CommonUIFiles_matchEnd` | `lbl_3_data_6130` | code, medium | Common UI file enum, same as commonUIFiles_main. |
 | `CommonUIFiles_pauseMenu` | `lbl_3_data_F538` | code, medium | Common UI file enum, same as commonUIFiles_main. |
 | `CommonUIFiles_practicePause` | `lbl_3_data_10598` | code, medium | Common UI file enum, same as commonUIFiles_main. |

@@ -202,7 +202,7 @@ static FireEmitterConfig fireBurstEmitterConfig = {
         0x00, 0x00, 0x00, 0x00,
     },
 };
-extern u16 lbl_3_data_6660[];
+extern u16 mirroredBodyPartPairs[];
 static u32 lbl_3_bss_9FDC[0xF];
 static u32 lbl_3_bss_9FD8;
 
@@ -283,15 +283,15 @@ void animatePitchersHandOnFire(void) {
         if (actor->mirrored) {
             i = 0;
             do {
-                if (lbl_3_data_6660[i * 2] == 0x1A) {
-                    anim = lbl_3_data_6660[i * 2 + 1];
+                if (mirroredBodyPartPairs[i * 2] == 0x1A) {
+                    anim = mirroredBodyPartPairs[i * 2 + 1];
                     break;
                 }
-                if (lbl_3_data_6660[i * 2 + 1] == 0x1A) {
-                    anim = lbl_3_data_6660[i * 2];
+                if (mirroredBodyPartPairs[i * 2 + 1] == 0x1A) {
+                    anim = mirroredBodyPartPairs[i * 2];
                     break;
                 }
-            } while (lbl_3_data_6660[++i * 2] != 0xFFFF);
+            } while (mirroredBodyPartPairs[++i * 2] != 0xFFFF);
         }
         getAnimRelatedCoordinates(0, anim, (VecXYZ*)&pos);
         PSVECAdd(&pos, &handFireOffset, &pos);

@@ -57,7 +57,7 @@
 #include "game/minigame/minigame_effects.h"
 
 extern UIRecordDescriptor flameSpriteRecords[];
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 
 static u32 MinigameCommonFiles_game[12] = { ASSET_PROP_COIN, ASSET_PROP_BALL_SHADOW, ASSET_TEXT_MATCH };
 static f32 mm_machinePos[3] = { 0.0f, -0.15f, 18.5f };
@@ -166,7 +166,7 @@ static inline void pmSetupQuadCamera(int sub) {
     GXLoadPosMtxImm(getCameraByMode(returnsCurrentMode())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetProjection(getCameraByMode(returnsCurrentMode())->proj, GX_PERSPECTIVE);
-    fn_80033B58(*(void**)(animRelated + 0x6C), sub, 0, 0);
+    fn_80033B58(*(void**)(g_MatchHudState + 0x6C), sub, 0, 0);
 }
 
 extern u8 g_System[0x30];
@@ -178,7 +178,7 @@ extern void fn_80062C24(VecXYZ* pos);
 #define PM_PIRANHA_MODEL 17
 #define PM_SHADOW_Y (-0.05f - 0.01f)
 
-/* The first effect's controller starts at animRelated + 0x10. */
+/* The first effect's controller starts at g_MatchHudState + 0x10. */
 typedef struct {
     /*0x00*/ void* files[1];
     /*0x04*/ ActRelatedEffect effects[1];
@@ -187,7 +187,7 @@ typedef struct {
     /*0x70*/ ANIMBank* animations[3];
 } PMCommonAssets;
 
-#define PM_ASSETS (*(PMCommonAssets*)animRelated)
+#define PM_ASSETS (*(PMCommonAssets*)g_MatchHudState)
 
 static u8 lbl_3_bss_B6C0[0x40];
 static f32 machineRecoil;
@@ -253,21 +253,21 @@ static inline f32 pmAcosf(f32 value) {
 }
 
 int mm_LoadCommonArchiveStep(void) {
-    switch (animRelated[0xD8]) {
+    switch (g_MatchHudState[0xD8]) {
     case 0:
         hugeAnimStruct.archive = ARAMTransfer(&MinigameCommonFiles_game[4], 0, 0, 0);
-        animRelated[0xD8]++;
+        g_MatchHudState[0xD8]++;
         break;
     case 1:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            animRelated[0xD8]++;
+            g_MatchHudState[0xD8]++;
         }
         break;
     case 2:
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
             mm_ParseCommonArchive();
         }
-        animRelated[0xD8]++;
+        g_MatchHudState[0xD8]++;
         break;
     default:
         return TRUE;

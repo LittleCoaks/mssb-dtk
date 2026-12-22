@@ -26,8 +26,8 @@ extern void QueueTextToDisplay(int code, int arg1);
 extern void CrossProduct(VecXYZ* out, VecXYZ* a, VecXYZ* b);
 extern void ballCollisionBurst_spawn(int kind, u8 animByte, VecXYZ* pos, VecXYZ* vel);
 extern void handleBallRollInWater(VecXYZ* pos, VecXYZ* vel);
-extern u8 animRelated[0x124];
-extern f32 lbl_3_data_610C[6];
+extern u8 g_MatchHudState[0x124];
+extern f32 stadiumObjectHitSpeedKept[6];
 extern f32 lbl_3_data_6124[3];
 static const f32 zeroCoord = 0.0f;
 static const f32 mediumHitMaxDistance = 10.0f;
@@ -39,12 +39,12 @@ static const f32 rollingBallStoppedSpeed = 0.003f;
 static const f32 verySlowHitMaxDistance = 3.5f;
 static const f32 slowHitMaxDistance = 8.0f;
 static const f32 reallyLargeConst = 100000000.0f;
-extern f32 lbl_3_data_45F4[2];
-extern f32 lbl_3_data_45FC;
-extern u8 lbl_3_data_4600;
+extern f32 bounceGroundHeights[2];
+extern f32 defaultBallGravity;
+extern u8 defaultBallAirResistance;
 extern VecXZ fieldingStartingCoords_regular[9];
 extern VecXZ base_MoundCoordinates[5];
-extern f32 lbl_3_data_5CDC[11];
+extern f32 ballEnergyKnockbackBobbleFactors[11];
 extern f32 fielderHitboxesForGarlicKnockout[5];
 typedef struct {
     f32 y1stBounceSpeedKept;
@@ -55,9 +55,9 @@ typedef struct {
 } BallBounceConstants;
 extern BallBounceConstants ballBounceConstants[7];
 extern BallBounceConstants toyFieldPadBounceConstants;
-extern f32 lbl_3_data_4604;
-extern u8 lbl_3_data_4608;
-extern f32 lbl_3_data_4428[7];
+extern f32 rollStartMaxBounceVelocity;
+extern u8 rollStartMinBounceFrames;
+extern f32 stadiumWallHitSpeedKept[7];
 extern f32 fielderActionConstants[43];
 extern struct {
     f32 _00;
@@ -160,8 +160,8 @@ void initBallAndGameStateOnLoad(void) {
     g_Ball.offsetWhilePickedUpHistory[0].x = 0.0f;
     g_Ball.offsetWhilePickedUpHistory[0].y = 0.0f;
     g_Ball.offsetWhilePickedUpHistory[0].z = 0.0f;
-    g_Ball.physicsSubstruct.gravity = lbl_3_data_45FC;
-    g_Ball.airResistance = lbl_3_data_4600;
+    g_Ball.physicsSubstruct.gravity = defaultBallGravity;
+    g_Ball.airResistance = defaultBallAirResistance;
     g_Ball.fielderWBallIndex = FIELDING_POSITION_NONE;
     g_Ball.ballState = BALL_STATE_HIT;
     g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_IN_AIR;
@@ -181,9 +181,9 @@ void initBallAndGameStateOnLoad(void) {
     g_BallsStrikesOuts.strikes = 0;
     g_BallsStrikesOuts.balls = 0;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        g_Ball.groundYForBounces = lbl_3_data_45F4[1];
+        g_Ball.groundYForBounces = bounceGroundHeights[1];
     } else {
-        g_Ball.groundYForBounces = lbl_3_data_45F4[0];
+        g_Ball.groundYForBounces = bounceGroundHeights[0];
     }
 
     updateBallStaticRandomInts();
@@ -245,7 +245,7 @@ void setDefaultInMemBall(void) {
                               & 0x7FFF;
     g_Ball.StaticRandomInt1_prePitch = g_Ball.StaticRandomInt1;
     g_Ball.framesSinceHit = -1;
-    g_Ball.physicsSubstruct.gravity = lbl_3_data_45FC;
+    g_Ball.physicsSubstruct.gravity = defaultBallGravity;
     g_Ball.framesSinceThrowStarted = -1;
     g_Ball.pitchHangtimeCounter = -1;
     g_Ball.postPitchResultCounter = -1;
@@ -596,11 +596,11 @@ void calculateImplicationsOfTheHitTrajectory(void) {
     fielding_setHeldBallOffset();
 
     if (g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) {
-        g_Ball.ballEnergy *= lbl_3_data_5CDC[1];
+        g_Ball.ballEnergy *= ballEnergyKnockbackBobbleFactors[1];
         if (g_Ball.framesSinceLastBounce == 1) {
-            g_Ball.ballEnergy *= lbl_3_data_5CDC[2];
+            g_Ball.ballEnergy *= ballEnergyKnockbackBobbleFactors[2];
         }
-        if (g_Ball.ballEnergy < lbl_3_data_5CDC[0]) {
+        if (g_Ball.ballEnergy < ballEnergyKnockbackBobbleFactors[0]) {
             g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = 0;
             g_Ball.ballEnergy = 0.0f;
         }
@@ -871,7 +871,7 @@ void estimateAndSetFutureCoords(int mode) {
                         } else {
                             yVel *= ballBounceConstants[g_d_GameSettings.StadiumID].y1stBounceSpeedKept;
                         }
-                        if (!notMoving && yVel < lbl_3_data_4604 && 0 >= (int)lbl_3_data_4608) {
+                        if (!notMoving && yVel < rollStartMaxBounceVelocity && 0 >= (int)rollStartMinBounceFrames) {
                             notMoving = TRUE;
                         }
                         if (notMoving) {
@@ -891,7 +891,7 @@ void estimateAndSetFutureCoords(int mode) {
                         } else {
                             yVel *= ballBounceConstants[g_d_GameSettings.StadiumID].yOtherBouncesSpeedKept;
                         }
-                        if (!notMoving && yVel < lbl_3_data_4604 && framesOnGround >= lbl_3_data_4608) {
+                        if (!notMoving && yVel < rollStartMaxBounceVelocity && framesOnGround >= rollStartMinBounceFrames) {
                             notMoving = TRUE;
                         }
                         if (notMoving) {
@@ -927,7 +927,7 @@ void estimateAndSetFutureCoords(int mode) {
                     } else {
                         yVel *= ballBounceConstants[g_d_GameSettings.StadiumID].yOtherBouncesSpeedKept;
                     }
-                    if (!notMoving && yVel < lbl_3_data_4604 && framesOnGround >= lbl_3_data_4608) {
+                    if (!notMoving && yVel < rollStartMaxBounceVelocity && framesOnGround >= rollStartMinBounceFrames) {
                         notMoving = TRUE;
                     }
                     if (notMoving) {
@@ -2112,9 +2112,9 @@ void processLandedBallBouncing(void) {
 void fairOrFoulBall(BALL_COLLISION_TYPE collType) {
     s32 collKind = collType & 0x7F;
 
-    g_Ball.physicsSubstruct.velocity.x *= lbl_3_data_4428[g_d_GameSettings.StadiumID];
-    g_Ball.physicsSubstruct.velocity.y *= lbl_3_data_4428[g_d_GameSettings.StadiumID];
-    g_Ball.physicsSubstruct.velocity.z *= lbl_3_data_4428[g_d_GameSettings.StadiumID];
+    g_Ball.physicsSubstruct.velocity.x *= stadiumWallHitSpeedKept[g_d_GameSettings.StadiumID];
+    g_Ball.physicsSubstruct.velocity.y *= stadiumWallHitSpeedKept[g_d_GameSettings.StadiumID];
+    g_Ball.physicsSubstruct.velocity.z *= stadiumWallHitSpeedKept[g_d_GameSettings.StadiumID];
 
     if (collKind != BALL_COLLISION_TYPE_CHOMP_HAZARD && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR) {
         if ((collType & BALL_COLLISION_TYPE_FOUL) != 0 && g_Ball.numFieldersWhoHandledBallDuringPlay == 0) {
@@ -2141,31 +2141,31 @@ void fairOrFoulBall(BALL_COLLISION_TYPE collType) {
 
     switch (g_d_GameSettings.StadiumID) {
         case STADIUM_ID_MARIO_STADIUM:
-            animateThrownBall(0x172, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(0x172, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
         case STADIUM_ID_BOWSERS_CASTLE:
-            animateThrownBall(0x1A1, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(0x1A1, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
         case STADIUM_ID_WARIO_PALACE:
-            animateThrownBall(0x1A1, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(0x1A1, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
         case STADIUM_ID_YOHSI_PARK:
-            animateThrownBall(0x1A3, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(0x1A3, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
         case STADIUM_ID_PEACH_GARDEN:
-            animateThrownBall(0x1A1, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(0x1A1, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
         case STADIUM_ID_DK_JUNGLE:
-            animateThrownBall(0x172, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(0x172, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
         case STADIUM_ID_TOY_FIELD:
-            animateThrownBall(0x172, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+            playSoundEffectAtPosition(0x172, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                               g_Ball.ballPosition.z);
             break;
     }
@@ -2248,7 +2248,7 @@ void handleBallBounceAndRoll(f32* verticalVelocity, int bounceFrameCount, u8* ba
         }
     }
 
-    if (*ballIsRolling == 0 && *verticalVelocity < lbl_3_data_4604 && bounceFrameCount >= lbl_3_data_4608) {
+    if (*ballIsRolling == 0 && *verticalVelocity < rollStartMaxBounceVelocity && bounceFrameCount >= rollStartMinBounceFrames) {
         *ballIsRolling = 1;
     }
     if (*ballIsRolling != 0) {
@@ -2413,7 +2413,7 @@ void ballCollisionLogic(void) {
         collKind == BALL_COLLISION_TYPE_ROUGH_TERRAIN || collKind == BALL_COLLISION_TYPE_WATER || collKind == 0x22 ||
         collKind == 0x32) {
         if (g_Ball.ballIsRollingIndicator == 0) {
-            ballCollisionBurst_spawn(collKind, animRelated[0xCA], &g_Ball.ballPosition, &g_Ball.physicsSubstruct.velocity);
+            ballCollisionBurst_spawn(collKind, g_MatchHudState[0xCA], &g_Ball.ballPosition, &g_Ball.physicsSubstruct.velocity);
         } else if (collKind == BALL_COLLISION_TYPE_WATER) {
             handleBallRollInWater(&g_Ball.ballPosition, &g_Ball.physicsSubstruct.velocity);
         }
@@ -2601,7 +2601,7 @@ void ballCollisionLogic(void) {
             } else {
                 g_FieldingLogic.knockoutFinished = 1;
             }
-            scale = lbl_3_data_610C[collKind - 0x10];
+            scale = stadiumObjectHitSpeedKept[collKind - 0x10];
             g_Ball.physicsSubstruct.velocity.x = g_Ball.physicsSubstruct.velocity.x * scale;
             g_Ball.physicsSubstruct.velocity.y = g_Ball.physicsSubstruct.velocity.y * scale;
             g_Ball.physicsSubstruct.velocity.z = g_Ball.physicsSubstruct.velocity.z * scale;

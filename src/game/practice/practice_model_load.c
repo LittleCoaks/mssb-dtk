@@ -15,7 +15,7 @@
 #include "main/movie/movie.h"
 
 // Practice-mode model load. The practice loading flow in match_loading.c
-// (fn_3_59C2C, installed by match_main only for GAME_TYPE_PRACTICE) polls
+// (loadPracticeFiles, installed by match_main only for GAME_TYPE_PRACTICE) polls
 // practiceModel_loadStep until it returns TRUE: it ARAM-loads one packed file
 // (actor layout, geometry, texture and an animation), and practiceModel_setup
 // unpacks it into a one-actor hugeAnimStruct model table. Which model this is
@@ -32,7 +32,7 @@ typedef struct {
     u8 loadStep;
 } PracticeModelEffect;
 
-extern PracticeModelEffect animRelated;
+extern PracticeModelEffect g_MatchHudState;
 extern void convertGeometryAndSknHeader(void*, void*);
 extern void UpdateTexturePalettePointers(void*, void*);
 extern void mm_LoadModelAsset(s32, s32, s32, s32, s32);
@@ -45,19 +45,19 @@ static MatchFileDescriptor practiceModelFiles[2] = {
 
 // .text:0x001665E4 size:0xCC
 int practiceModel_loadStep(void) {
-    switch (animRelated.loadStep) {
+    switch (g_MatchHudState.loadStep) {
     case 0:
         hugeAnimStruct.archive = ARAMTransfer(&practiceModelFiles[1], 0, 0, 0);
-        animRelated.loadStep++;
+        g_MatchHudState.loadStep++;
         break;
     case 1:
         if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
-            animRelated.loadStep++;
+            g_MatchHudState.loadStep++;
         }
         break;
     case 2:
         practiceModel_setup();
-        animRelated.loadStep++;
+        g_MatchHudState.loadStep++;
         break;
     default:
         return TRUE;
@@ -67,7 +67,7 @@ int practiceModel_loadStep(void) {
 
 // .text:0x00166448 size:0x19C mapped:0x807A54DC
 void practiceModel_setup(void) {
-    PracticeModelEffect* effect = &animRelated;
+    PracticeModelEffect* effect = &g_MatchHudState;
     u32* offsets;
     u32* packed = hugeAnimStruct.archive;
     void* layout;
@@ -109,6 +109,6 @@ void practiceModel_setup(void) {
     memset(hugeAnimStruct.actorEntries, 0, hugeAnimStruct.actorCount * 0x28);
     hugeAnimStruct.actorTables[2] = ActorObjectInitTable(hugeAnimStruct.actorCount);
     mm_LoadModelAsset(0, 0, 1, 0, 0);
-    animRelated.speed = practiceModelAnimSpeed;
-    ACTActorRelated(animRelated.animation, (u8*)hugeAnimStruct.actorTables[2] + 0x34);
+    g_MatchHudState.speed = practiceModelAnimSpeed;
+    ACTActorRelated(g_MatchHudState.animation, (u8*)hugeAnimStruct.actorTables[2] + 0x34);
 }

@@ -9,7 +9,7 @@
 #include "game/math/saturating_increment.h"
 
 extern s8 lineUpInfoStruct[2][9][4];
-extern s16 lbl_3_data_5EDC[];
+extern s16 pitcherStaminaChangesAndPenalties[];
 
 // .text:0x0007BC0C size:0x14 mapped:0x806BACA0
 void stats_requestReplay(void) {
@@ -89,7 +89,7 @@ void initializeStats(void) {
             PitcherStats_P1_P2[team][i].hitsAllowed = 0;
             PitcherStats_P1_P2[team][i].homeRunsAllowed = 0;
             PitcherStats_P1_P2[team][i].pitchesThrown = 0;
-            PitcherStats_P1_P2[team][i].stamina = lbl_3_data_5EDC[0];
+            PitcherStats_P1_P2[team][i].stamina = pitcherStaminaChangesAndPenalties[0];
             PitcherStats_P1_P2[team][i].wasPitcher = 0;
             PitcherStats_P1_P2[team][i]._13[0] = 0;
             PitcherStats_P1_P2[team][i]._13[1] = 0;
@@ -457,7 +457,7 @@ void postPitchStatUpdating(int liveBallInd) {
 
     if (g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_NONE) {
         if (g_Pitcher.starPitchType != 0 || g_Pitcher.nonCaptainStarPitchTriggeredType != 0) {
-            getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, lbl_3_data_5EDC[1]);
+            getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, pitcherStaminaChangesAndPenalties[1]);
             if (PitcherStats_P1_P2[g_GameLogic.teamFielding]
                                   [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][0][0]]
                                       .starPitchesThrown < 0xFE) {
@@ -472,9 +472,9 @@ void postPitchStatUpdating(int liveBallInd) {
         }
         if ((g_Pitcher.strikeOutOrWalk == AT_BAT_END_WALK || g_Pitcher.strikeOutOrWalk == AT_BAT_END_HIT_BY_PITCH) &&
             g_RunningLogic.nOffensivePlayersAtStartOfPlay >= 4) {
-            getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, lbl_3_data_5EDC[2]);
+            getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, pitcherStaminaChangesAndPenalties[2]);
         } else if (g_Scores.runsScoredThisPlay != 0) {
-            getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, lbl_3_data_5EDC[2] * g_Scores.runsScoredThisPlay);
+            getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, pitcherStaminaChangesAndPenalties[2] * g_Scores.runsScoredThisPlay);
         }
     }
 

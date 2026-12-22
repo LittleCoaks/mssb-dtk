@@ -437,7 +437,7 @@ BOOL isCharacterUnlocked(int charID) {
     return TRUE;
 }
 
-int fn_80024C6C(fn_80024C6C_s* obj, int arg1) {
+int getHandMorphTarget(fn_80024C6C_s* obj, int arg1) {
     if (!obj->_274) {
         return -1;
     }

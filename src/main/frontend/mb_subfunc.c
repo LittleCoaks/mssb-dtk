@@ -16,7 +16,7 @@ extern u8 lineUpInfoStruct[2][9][4];
 extern u8 streamVolumes[][2];
 extern u8 jukeboxWork[][0x50];
 
-static u8 lbl_802E4CE8[16][0x50];
+static u8 unqueuedStreamTracks[16][0x50];
 CursorPositions_s cursorPositions;
 
 /* .sbss, declared from the highest address down. */
@@ -500,7 +500,7 @@ void stopMenuStream(u8 index) {
     if (audioFileDescriptors.enableMusic) {
         jukeboxCmd(3);
         // Likely a bug: nothing in this unit queues a track from this array.
-        jukeboxRemoveTrack(lbl_802E4CE8[index]);
+        jukeboxRemoveTrack(unqueuedStreamTracks[index]);
     }
 }
 

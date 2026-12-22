@@ -36,13 +36,13 @@
 extern u8 g_DiskLoader[];
 extern u8 PracticeScreenFiles[];
 extern u8 g_System[];
-extern u8 animRelated[];
+extern u8 g_MatchHudState[];
 extern u8 characterStaticIndexes[];
 extern u8 lineUpInfoStruct[2][9][4];
 extern void fn_80011BE4(int character);
 extern void relocateTextBank(void* arg);
 
-#define ANIM_HALF(offset) (*(s16*)&animRelated[(offset)])
+#define ANIM_HALF(offset) (*(s16*)&g_MatchHudState[(offset)])
 #define CHAR_STATIC_TRACKER_IDX(charID) characterStaticIndexes[(charID) * 6 + 1]
 #define CHAR_STATIC_ROW(charID) characterStaticIndexes[(charID) * 6 + 2]
 #define CHAR_STATS(charID) (((CharacterStats*)&Static_Stats_Tables)[(charID)])

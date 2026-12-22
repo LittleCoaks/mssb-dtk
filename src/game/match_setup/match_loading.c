@@ -1,5 +1,7 @@
 #define SQRT2_LINKAGE static
 #include "game/match_setup/match_loading.h"
+#include "game/hud/match_hud_state.h"
+#include "main/file/dvd_cancel.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchLoading
 #include "header_rep_data.h"
 #include "game/match_setup/loading_state.h"
@@ -13,17 +15,10 @@
 #include "game/stadium/stadium_draw.h"
 #include "main/frontend/mb_subfunc.h"
 #include "HugeAnimStruct.h"
+#include "game/animation/anim_object.h"
 #include "main/file/assets.h"
 
-typedef struct {
-    /* 0x000 */ u8 _000[0xC];
-    /* 0x00C */ void* _00C;
-    /* 0x010 */ u8 _010[0x242];
-    /* 0x252 */ s8 charID;
-    /* 0x253 */ u8 _253[0x29];
-} HugeAnimPlayer; // size: 0x27C
-
-#define ANIM_PLAYER(i) ((HugeAnimPlayer*)hugeAnimStruct.pool[i])
+#define ANIM_PLAYER(i) ((AnimObject*)hugeAnimStruct.pool[i])
 
 extern struct {
     u8 _00[4];
@@ -31,9 +26,7 @@ extern struct {
     u8 _05[7];
 } g_SimulationControl;
 
-extern u8 animRelated[0x124];
 extern u8 lbl_8037169C[0x1C];
-extern s8 g_DiskLoader[0x708];
 extern u8 g_SceneEffects[0x480];
 extern u8 audioFileDescriptors[0x39C];
 extern MatchFileDescriptor CharacterFiles[];
@@ -44,13 +37,13 @@ extern void queueFileLoad(void* file, u32 arg1, int arg2, int arg3, void (*callb
 extern void fn_8001AAA4(void);
 extern void fn_3_6AEC0(void);
 extern void startAudioFileLoaderTask(u8 id, void* callback);
-extern void fn_3_90764(void);
+extern void soundBank_pushMinigameStadiumGroup(void);
 extern void soundBank_pushStadiumGroup(void);
 extern void soundBank_pushCharacterGroup(void);
 extern void soundBank_pushMinigameGroups(void);
-extern void fn_3_91064(void);
+extern void soundBank_pushPracticeGroups(void);
 extern void sound_relocateSoundTables(void);
-extern int fn_3_90928(void);
+extern int soundBank_loadMenuGroupStep(void);
 extern void stadiumSetupRelated(void);
 extern void practice_loadCharacterData(void);
 extern void fn_8001A3FC(int);
@@ -59,7 +52,7 @@ extern void fn_8001A25C(void);
 extern int practiceModel_loadStep(void);
 extern void camScript_loadMotionFile(void);
 extern void camScript_allocMotionBuffers(void);
-extern int maybeLoadHUDObjectFromMemory(void);
+extern int sceneFx_requestEffectFile(void);
 extern int mm_LoadCommonArchiveStep(void);
 extern void relocateTextBank(TextBank* bank);
 extern int calledWhenStartingMatch(void);
@@ -149,7 +142,7 @@ static inline s16 getRosterSlotCharID(u8 slot) {
 }
 
 // .text:0x0005A28C size:0x3F8 mapped:0x80699320
-void fn_3_5A28C(void) {
+void loadMatchFiles(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
     switch (g_SimulationControl.step) {
@@ -158,10 +151,10 @@ void fn_3_5A28C(void) {
         g_SimulationControl.step++;
         // fallthrough
     case 1:
-        animRelated[0xA4] = 0;
+        g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 0;
         if (fn_80020218()) {
             if (loadSceneTransitionTexture(lbl_8037169C[0x1B])) {
-                animRelated[0xA4] = 1;
+                g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 1;
                 g_SimulationControl.step++;
             }
         } else {
@@ -250,7 +243,7 @@ void fn_3_5A28C(void) {
         g_SimulationControl.step++;
         break;
     case 18:
-        if (g_DiskLoader[0x715] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             sound_relocateSoundTables();
             g_SimulationControl.step++;
         }
@@ -262,20 +255,20 @@ void fn_3_5A28C(void) {
 }
 
 // .text:0x00059F40 size:0x34C mapped:0x80698FD4
-void fn_3_59F40(void) {
+void loadMinigameFiles(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
     switch (g_SimulationControl.step) {
     case 0:
         item->state = 0;
-        animRelated[0xD8] = 0;
+        g_MatchHudState[0xD8] = 0;
         g_SimulationControl.step++;
         break;
     case 1:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             startAudioFileLoaderTask(0x2D, soundBank_pushStadiumGroup);
         } else {
-            startAudioFileLoaderTask(0x2E, fn_3_90764);
+            startAudioFileLoaderTask(0x2E, soundBank_pushMinigameStadiumGroup);
         }
         g_SimulationControl.step++;
         break;
@@ -290,7 +283,7 @@ void fn_3_59F40(void) {
         g_SimulationControl.step++;
         break;
     case 4:
-        if (g_DiskLoader[0x715] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             sound_relocateSoundTables();
             g_SimulationControl.step++;
         }
@@ -307,7 +300,7 @@ void fn_3_59F40(void) {
         }
         break;
     case 7:
-        if (maybeLoadHUDObjectFromMemory()) {
+        if (sceneFx_requestEffectFile()) {
             g_SimulationControl.step++;
         }
         break;
@@ -326,7 +319,7 @@ void fn_3_59F40(void) {
         g_SimulationControl.step++;
         break;
     case 11:
-        if (g_DiskLoader[0x715] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             camScript_allocMotionBuffers();
             g_SimulationControl.step++;
         }
@@ -336,7 +329,7 @@ void fn_3_59F40(void) {
         g_SimulationControl.step++;
         break;
     case 13:
-        if (g_DiskLoader[0x715] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             relocateTextBank(screenTextArray.textBanks[TEXT_BANK_MATCH]);
             g_SimulationControl.step++;
         }
@@ -372,13 +365,13 @@ void fn_3_59F40(void) {
 }
 
 // .text:0x00059C2C size:0x314 mapped:0x80698CC0
-void fn_3_59C2C(void) {
+void loadPracticeFiles(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
     switch (g_SimulationControl.step) {
     case 0:
         item->state = 0;
-        startAudioFileLoaderTask(3, fn_3_91064);
+        startAudioFileLoaderTask(3, soundBank_pushPracticeGroups);
         g_SimulationControl.step++;
         break;
     case 1:
@@ -427,14 +420,14 @@ void fn_3_59C2C(void) {
         g_SimulationControl.step++;
         break;
     case 10:
-        if (g_DiskLoader[0x715] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             sound_relocateSoundTables();
             sound_crowd_EffectsStruct.characterBankLoadStep = 0;
             g_SimulationControl.step++;
         }
         break;
     case 11:
-        if (fn_3_90928()) {
+        if (soundBank_loadMenuGroupStep()) {
             sound_crowd_EffectsStruct.characterBankLoadStep = 0;
             g_SimulationControl.step++;
         }
@@ -462,7 +455,7 @@ void fn_3_59C2C(void) {
         g_SimulationControl.step++;
         break;
     case 16:
-        if (g_DiskLoader[0x715] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             camScript_allocMotionBuffers();
             g_SimulationControl.step++;
         }
@@ -474,13 +467,13 @@ void fn_3_59C2C(void) {
 }
 
 // .text:0x00059BCC size:0x60 mapped:0x80698C60
-int fn_3_59BCC(int arg0) {
+int reloadFieldModelsStep(int frame) {
     DrawingSceneStruct* item = currentDrawingItem;
 
-    if (arg0 < 1) {
+    if (frame < 1) {
         return 0;
     }
-    if (arg0 == 1) {
+    if (frame == 1) {
         fn_8001AAA4();
     }
     if (item->state != 0) {
@@ -496,14 +489,14 @@ void loadToyFieldCharacterFiles(void) {
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         for (i = 0; i < 4; i++) {
-            HugeAnimPlayer* player = ANIM_PLAYER(i);
-            queueFileLoad(&CharacterFiles[player->charID * 0x13 + 1], (u32)player->_00C, 0, 0, (void (*)())fn_3_59AC0, player);
+            AnimObject* player = ANIM_PLAYER(i);
+            queueFileLoad(&CharacterFiles[player->charId * 0x13 + 1], (u32)player->secondaryModelData, 0, 0, (void (*)())toyFieldCharacterFile_onLoaded, player);
         }
     }
 }
 
 // .text:0x00059AE4 size:0x3C mapped:0x80698B78
-int fn_3_59AE4(void) {
+int updateToyFieldCharacterLoad(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         return updateFileLoadQueue();
     }
@@ -511,12 +504,12 @@ int fn_3_59AE4(void) {
 }
 
 // .text:0x00059AC0 size:0x24 mapped:0x80698B54
-void fn_3_59AC0(int arg0, int arg1, int arg2) {
-    fn_80017D28(arg2);
+void toyFieldCharacterFile_onLoaded(int file, int dest, int player) {
+    fn_80017D28(player);
 }
 
 // .text:0x00059A90 size:0x30 mapped:0x80698B24
-void initializeSomethingDuringTransition(void) {
+void clearHudPopupQueue(void) {
     int i;
 
     for (i = 0; i < 5; i++) {
@@ -528,7 +521,7 @@ void initializeSomethingDuringTransition(void) {
 }
 
 // .text:0x00059918 size:0x178 mapped:0x806989AC
-void QueueTextToDisplay(int arg0) {
+void QueueTextToDisplay(int banner) {
     int i;
 
     if (g_Stats.replayInd != 0) {
@@ -539,17 +532,17 @@ void QueueTextToDisplay(int arg0) {
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
         (g_Practice.practiceLevel == 7 || g_Practice.practiceLevel == 6)) {
-        if (arg0 == 5) {
+        if (banner == HUD_BANNER_SIDE_OVER) {
             return;
         }
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.frames_sincePracticeCompleted != 0) {
         return;
     }
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && arg0 == 5) {
-        if (animRelated[0xD3] != 0) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && banner == HUD_BANNER_SIDE_OVER) {
+        if (g_MatchHudState[MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED] != 0) {
             return;
         }
-        animRelated[0xD3] = 1;
+        g_MatchHudState[MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED] = 1;
     }
     if (g_GameLogic.playOver != 0) {
         return;
@@ -557,13 +550,13 @@ void QueueTextToDisplay(int arg0) {
     if (g_Scores.gameEndBannerQueued != 0) {
         return;
     }
-    if (arg0 == 4) {
+    if (banner == HUD_BANNER_FAIR) {
         if (g_Scores.fairBallCallQueued != 0) {
             return;
         }
         g_Scores.fairBallCallQueued = 1;
     }
-    if (arg0 == 0xD || arg0 == 0x11) {
+    if (banner == HUD_BANNER_GAME_END || banner == HUD_BANNER_MERCY_END) {
         if (g_Scores.gameEndBannerQueued != 0) {
             return;
         }
@@ -572,7 +565,7 @@ void QueueTextToDisplay(int arg0) {
     }
     for (i = 0; i < 5; i++) {
         if (g_HudEventQueue.queue[i] == 0) {
-            g_HudEventQueue.queue[i] = arg0;
+            g_HudEventQueue.queue[i] = banner;
             return;
         }
     }

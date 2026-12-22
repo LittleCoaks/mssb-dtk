@@ -39,7 +39,7 @@ typedef struct CutsceneWalk {
 } CutsceneWalk; // size: 0x2C
 
 // The cut scene being played by versus_screens.c with a camera script. match_main.c owns the object
-// (lbl_3_common_bss_134C4) and points lbl_3_common_bss_1323C at it.
+// (cutsceneStateStorage) and points g_pCutsceneState at it.
 typedef struct CutsceneState {
     /*0x000*/ CutsceneWalk walks[CUTSCENE_SLOT_COUNT];
     /*0x23C*/ s16 frame;
@@ -62,6 +62,6 @@ typedef struct CutsceneState {
     /*0x281*/ u8 _281[3];
 } CutsceneState; // size: 0x284
 
-extern CutsceneState* lbl_3_common_bss_1323C;
+extern CutsceneState* g_pCutsceneState;
 
 #endif // !__GAME_CAMERA_CUTSCENE_STATE_H_

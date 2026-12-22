@@ -41,7 +41,7 @@ extern s16 barrelCollisionHitboxes[];
 extern f32 fielderHitboxesForGarlicKnockout[];
 
 extern u8 menuFxVolumes[0x10];
-extern u16 lbl_3_data_81FC[0x30];
+extern u16 minigameSoundIDs[0x30];
 extern void DOClearTevSetupCallback(void);
 extern void DOSetTevSetupCallback(void* callback);
 extern void fn_80062BE4(Vec* pos);
@@ -106,7 +106,7 @@ void pP_LoadGame(void) {
     s32 k;
 
     if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
-        initializeSomethingDuringTransition();
+        clearHudPopupQueue();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_PIRANHA_PANIC;
         g_Minigame.minigameElapsedFrames = 0;
         g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_PLAYING;
@@ -271,7 +271,7 @@ void piranhaPanicLiveBall(void) {
     if (g_Minigame.minigameFramesRemaining != 0) {
         g_Minigame.minigameFramesRemaining--;
         if (g_Minigame.minigameFramesRemaining < 600 && g_Minigame.minigameFramesRemaining != 0 && g_Minigame.minigameFramesRemaining % 60 == 0) {
-            callSfx(lbl_3_data_81FC[0x28]);
+            callSfx(minigameSoundIDs[0x28]);
         }
     }
     pP_UpdateBalls();

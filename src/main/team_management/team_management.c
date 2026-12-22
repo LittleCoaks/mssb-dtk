@@ -29,7 +29,7 @@ u8 lbl_803CBCD8[8];
 s8 swapLineupSlot[TEAMS_PER_GAME][4];
 u8 swapRosterSlot[4];
 u8 startMatchConfirmStep;
-u8 lbl_803CBCC8;
+u8 unused_swapStarted;
 /* Commons. Other files own the last three, but mwld counts them in the first
  * one's slot: 0x140 + 0x3C + 0x48 + 0xB40 + 0x5C = 0xD60 (docs/splits.md,
  * "Fifth pass"). */
@@ -382,7 +382,7 @@ void teamManagement_takeInputs(s32 playerIndex) {
                 teamManagement_swapCharacters(g_TeamManagement.charSelectedToBeSwapped[team], team);
             g_TeamManagement.charSelectedToBeSwapped[team] = 1;
             updateCharacterSelectProcessCode(team, CHAR_SELECT_PROCESS_TM_CURSOR_MOVE);
-            lbl_803CBCC8 = 1;
+            unused_swapStarted = 1;
         } else {
             g_TeamManagement.teamManagement_prevCursorPos[team] = g_TeamManagement.teamManagement_cursorPos[team];
             g_TeamManagement.charSelectedToBeSwappedSlot[team] =

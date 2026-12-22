@@ -71,6 +71,6 @@ u32 byteWiseMultiply(u32 scale, u32 color);
 int LERPToNewRange_Float(int value, int inMin, int inMax, int outMin, int outMax);
 f32 LinearInterpolateToNewRange(f32 value, f32 prevMin, f32 prevMax, f32 nextMin, f32 nextMax);
 BOOL isCharacterUnlocked(int charID);
-int fn_80024C6C(fn_80024C6C_s* obj, int arg1);
+int getHandMorphTarget(fn_80024C6C_s* obj, int arg1);
 
 #endif // !__SYSTEM_SUB_H_

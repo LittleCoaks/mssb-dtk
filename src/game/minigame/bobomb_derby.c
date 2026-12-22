@@ -36,7 +36,7 @@
 #include "game/minigame/minigame_tables.h"
 
 extern u8 menuFxVolumes[0x10];
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 extern u8 g_BatterAnimState[0x10];
 extern u8 lbl_8037169C[0x1C];
 extern u8 highLevelSimulationFlag[3];
@@ -62,7 +62,7 @@ extern SimulationControl g_SimulationControl;
 #define BOD_FIREWORK_RUMBLE_COUNT 10
 
 #define BOD_LAUNCH_FIREWORKS(pos, count) \
-    maybeFireworks((int)(pos), (int)&getCameraByMode(0)->eye, (count), 1)
+    launchFirework((int)(pos), (int)&getCameraByMode(0)->eye, (count), 1)
 
 static inline BOOL bOD_isCurrentRoster(s8 i) {
     return i == g_Minigame.rosterID;
@@ -146,7 +146,7 @@ void bOD_AmbientFireworks(void) {
             count = rand() % 4 + 4;
         }
 
-        maybeFireworks((int)&pos, (int)&cam->eye, count, 0);
+        launchFirework((int)&pos, (int)&cam->eye, count, 0);
         bOD_biggerFireworkNextInd = !bOD_biggerFireworkNextInd;
 
         g_Minigame.bOD_fireworksTimer = rand() % 60 + 60;
@@ -167,7 +167,7 @@ void bOD_LoadGame(void) {
     if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
         int i;
 
-        initializeSomethingDuringTransition();
+        clearHudPopupQueue();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_BOBOMB_DERBY;
         g_Minigame.minigameElapsedFrames = 0;
 
@@ -288,7 +288,7 @@ void bOD_PrepareNextBatter(void) {
         }
         break;
     default:
-        animRelated[0xB6] = 1;
+        g_MatchHudState[0xB6] = 1;
         SetGameStatus(GAME_STATUS_DEFAULT);
         break;
     }
@@ -374,7 +374,7 @@ void bOD_EndTurn(void) {
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
     }
 
-    animRelated[0xB7] = 1;
+    g_MatchHudState[0xB7] = 1;
 }
 
 // .text:0x001120E0 size:0x48 mapped:0x80751174
@@ -559,7 +559,7 @@ void bOD_LiveBall(void) {
         g_Minigame.bOD_hitFinishedInd = TRUE;
     }
 
-    soundFxRelated();
+    updateCrowdSounds();
     bOD_LiveBallOutcome();
 }
 

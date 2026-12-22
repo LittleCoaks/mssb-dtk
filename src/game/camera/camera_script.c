@@ -66,7 +66,7 @@ typedef struct CamTaskNode {
 } CamTaskNode;
 
 #define ANIM_OBJ(i) ((CamActor*)hugeAnimStruct.objects[i])
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 extern u8 g_System[0x30];
 extern SceneChangeState lbl_8037169C;
 
@@ -2379,19 +2379,19 @@ u32 cameraDataFileDescriptor[] = {
 VecXYZ camAxisY = {0.0f, 1.0f, 0.0f};
 VecXYZ camAxisZ = {0.0f, 0.0f, 1.0f};
 VecXYZ camAxisNegZ = {0.0f, 0.0f, -1.0f};
-extern s32 lbl_3_data_37AC[];
-extern s32 lbl_3_data_3888[];
-extern s32 lbl_3_data_3964[];
-extern s32 lbl_3_data_3A40[];
+extern s32 homeRunCameraMotionIDs[];
+extern s32 singleCameraMotionIDs[];
+extern s32 doubleCameraMotionIDs[];
+extern s32 tripleCameraMotionIDs[];
 extern s32 lbl_3_data_3B1C[];
-extern s32 lbl_3_data_3B34[];
+extern s32 championshipCameraMotionIDs[];
 // Model part the camera looks at, per character.
-extern s32 lbl_3_data_3B4C[NUM_CHOOSABLE_CHARACTERS];
+extern s32 cameraTargetBodyParts[NUM_CHOOSABLE_CHARACTERS];
 
-void fn_3_21C90(void);
-void fn_3_21DE4(void);
-BOOL fn_3_2273C(int);
-BOOL fn_3_2281C(int);
+void whiteScreen_fadeOut(void);
+void whiteScreen_hold(void);
+BOOL isCaptainFielderAnimFinished(int);
+BOOL isActorAnimFinished(int);
 extern void** getAnimObjectActor(void*);
 static s16 lbl_3_bss_B67C[14];
 static s16 camDebugPointCount;
@@ -2629,7 +2629,7 @@ void camScript_getTargetPosition(VecXYZ* out) {
                     getAnimRelatedCoordinates(targetId, 4, out);
                 }
                 if (CTX->targetBone == -1) {
-                    CTX->targetBone = lbl_3_data_3B4C[g_Fielders[targetId].CharID];
+                    CTX->targetBone = cameraTargetBodyParts[g_Fielders[targetId].CharID];
                     CTX->boneSampleFrames = 0;
                 }
                 camGetActorPosition(targetId, &bonePos);
@@ -2671,7 +2671,7 @@ void camScript_getTargetPosition(VecXYZ* out) {
         if (runner->rosterID != -1) {
             if (ANIM_OBJ(targetId) != NULL) {
                 if (CTX->targetBone == -1) {
-                    CTX->targetBone = lbl_3_data_3B4C[runner->charID];
+                    CTX->targetBone = cameraTargetBodyParts[runner->charID];
                     CTX->boneSampleFrames = 0;
                 }
                 camGetActorPosition(targetId, &bonePos);
@@ -3973,7 +3973,7 @@ BOOL camScript_runCommands(void) {
     CamScript* ctx = CTX;
     GameInitVariables* settings = &g_d_GameSettings;
     GameControlsStruct* gameLogic = &g_GameLogic;
-    u8* anim = animRelated;
+    u8* anim = g_MatchHudState;
     int captain = g_Challenge.captain;
     int difficulty = g_Challenge.difficulty;
     int value;
@@ -4031,15 +4031,15 @@ BOOL camScript_runCommands(void) {
         case CAM_CMD_END:
             if (g_Stats.replayInd != 0) {
                 g_Stats.replayPending = 5;
-            } else if (lbl_3_common_bss_1323C->kind == CUTSCENE_KIND_CHAMPIONSHIP) {
-                int skipToFrame = lbl_3_common_bss_1323C->endFrame - 0x5C;
-                if (lbl_3_common_bss_1323C->frame < skipToFrame) {
-                    lbl_3_common_bss_1323C->frame = skipToFrame;
+            } else if (g_pCutsceneState->kind == CUTSCENE_KIND_CHAMPIONSHIP) {
+                int skipToFrame = g_pCutsceneState->endFrame - 0x5C;
+                if (g_pCutsceneState->frame < skipToFrame) {
+                    g_pCutsceneState->frame = skipToFrame;
                 }
             } else {
-                int skipToFrame = lbl_3_common_bss_1323C->endFrame - 8;
-                if (lbl_3_common_bss_1323C->frame < skipToFrame) {
-                    lbl_3_common_bss_1323C->frame = skipToFrame;
+                int skipToFrame = g_pCutsceneState->endFrame - 8;
+                if (g_pCutsceneState->frame < skipToFrame) {
+                    g_pCutsceneState->frame = skipToFrame;
                 }
             }
             g_pCamera->scripts[g_pCamera->viewport].splitScreenInd = 0;
@@ -4300,7 +4300,7 @@ BOOL camScript_runCommands(void) {
             continue;
         case CAM_CMD_SET_SCENE_LENGTH:
             g_pCamera->scripts[0].scriptFrame = 0;
-            lbl_3_common_bss_1323C->endFrame = ctx->cmd[1];
+            g_pCutsceneState->endFrame = ctx->cmd[1];
             ctx->cmd += 2;
             continue;
         case CAM_CMD_ANIM_SETUP:
@@ -4322,13 +4322,13 @@ BOOL camScript_runCommands(void) {
             continue;
         case CAM_CMD_WAIT_LAST_FRAME:
             camScript_advanceTime();
-            if (lbl_3_common_bss_1323C->endFrame - 1 != lbl_3_common_bss_1323C->frame) {
+            if (g_pCutsceneState->endFrame - 1 != g_pCutsceneState->frame) {
                 break;
             }
             if (g_pCamera->scripts[0].holdPictureActive == 0) {
                 g_pCamera->scripts[0].holdPictureActive = 1;
                 g_pCamera->scripts[0].holdPictureFrames = 2;
-                insertSceneTask(fn_3_21DE4, 6);
+                insertSceneTask(whiteScreen_hold, 6);
             }
             ctx->cmd += 1;
             continue;
@@ -4346,13 +4346,13 @@ BOOL camScript_runCommands(void) {
         case CAM_CMD_WALK_TO: {
             CamWalkTarget* entry;
             u8 idx;
-            lbl_3_common_bss_1323C->walkMode = CUTSCENE_WALK_MODE_TARGET_SPEED;
+            g_pCutsceneState->walkMode = CUTSCENE_WALK_MODE_TARGET_SPEED;
             entry = &camWalkTargets[ctx->cmd[1]];
             idx = entry->slot;
-            lbl_3_common_bss_1323C->walks[idx].doneInd = 0;
-            lbl_3_common_bss_1323C->walks[idx].activeInd = 1;
-            lbl_3_common_bss_1323C->walks[idx].speed = entry->speed;
-            memcpy(&lbl_3_common_bss_1323C->walks[idx].pos, &entry->pos, sizeof(VecXYZ));
+            g_pCutsceneState->walks[idx].doneInd = 0;
+            g_pCutsceneState->walks[idx].activeInd = 1;
+            g_pCutsceneState->walks[idx].speed = entry->speed;
+            memcpy(&g_pCutsceneState->walks[idx].pos, &entry->pos, sizeof(VecXYZ));
             ctx->cmd += 2;
             continue;
         }
@@ -4360,14 +4360,14 @@ BOOL camScript_runCommands(void) {
             CamWalkTarget* entry;
             CamActor* actor;
             u8 idx;
-            lbl_3_common_bss_1323C->walkMode = CUTSCENE_WALK_MODE_CHARACTER_SPEED;
+            g_pCutsceneState->walkMode = CUTSCENE_WALK_MODE_CHARACTER_SPEED;
             entry = &camWalkTargets[ctx->cmd[1]];
             idx = entry->slot;
             actor = ANIM_OBJ(idx);
-            lbl_3_common_bss_1323C->walks[idx].doneInd = 0;
-            lbl_3_common_bss_1323C->walks[idx].activeInd = 1;
-            lbl_3_common_bss_1323C->walks[idx].speed = characterWalkSpeeds[actor->charId];
-            memcpy(&lbl_3_common_bss_1323C->walks[idx].pos, &entry->pos, sizeof(VecXYZ));
+            g_pCutsceneState->walks[idx].doneInd = 0;
+            g_pCutsceneState->walks[idx].activeInd = 1;
+            g_pCutsceneState->walks[idx].speed = characterWalkSpeeds[actor->charId];
+            memcpy(&g_pCutsceneState->walks[idx].pos, &entry->pos, sizeof(VecXYZ));
             ctx->cmd += 2;
             continue;
         }
@@ -4376,23 +4376,23 @@ BOOL camScript_runCommands(void) {
             CamActor* actor;
             u8 idx;
             f32 frames;
-            lbl_3_common_bss_1323C->walkMode = CUTSCENE_WALK_MODE_DURING_ANIM;
+            g_pCutsceneState->walkMode = CUTSCENE_WALK_MODE_DURING_ANIM;
             entry = &camWalkTargets[ctx->cmd[1]];
             idx = entry->slot;
             actor = ANIM_OBJ(idx);
             if (actor != NULL) {
-                lbl_3_common_bss_1323C->walks[idx].doneInd = 0;
-                lbl_3_common_bss_1323C->walks[idx].activeInd = 1;
-                memcpy(&lbl_3_common_bss_1323C->walks[idx].pos, &entry->pos, sizeof(VecXYZ));
-                lbl_3_common_bss_1323C->walks[idx].dist =
-                    0.3f + (f32)fabs(PSVECDistance((Vec*)&lbl_3_common_bss_1323C->walks[idx].pos, (Vec*)&actor->pos));
+                g_pCutsceneState->walks[idx].doneInd = 0;
+                g_pCutsceneState->walks[idx].activeInd = 1;
+                memcpy(&g_pCutsceneState->walks[idx].pos, &entry->pos, sizeof(VecXYZ));
+                g_pCutsceneState->walks[idx].dist =
+                    0.3f + (f32)fabs(PSVECDistance((Vec*)&g_pCutsceneState->walks[idx].pos, (Vec*)&actor->pos));
                 frames = actor->animFramesLeft / 2;
                 if (frames == 0.0f) {
                     frames = 1.0f;
                 }
-                lbl_3_common_bss_1323C->walks[idx].speed = lbl_3_common_bss_1323C->walks[idx].dist / frames;
-                lbl_3_common_bss_1323C->walks[idx].walkFrames = frames;
-                lbl_3_common_bss_1323C->walks[idx].stopFrames = characterWalkStopFrames[actor->charId];
+                g_pCutsceneState->walks[idx].speed = g_pCutsceneState->walks[idx].dist / frames;
+                g_pCutsceneState->walks[idx].walkFrames = frames;
+                g_pCutsceneState->walks[idx].stopFrames = characterWalkStopFrames[actor->charId];
             }
             ctx->cmd += 2;
             continue;
@@ -4415,7 +4415,7 @@ BOOL camScript_runCommands(void) {
             if (g_pCamera->scripts[0].crossfadeActive == 0) {
                 g_pCamera->scripts[0].crossfadeActive = 1;
                 g_pCamera->scripts[0].crossfadeFrames = ctx->cmd[1];
-                insertSceneTask(fn_3_21C90, 6);
+                insertSceneTask(whiteScreen_fadeOut, 6);
             }
             ctx->cmd += 2;
             continue;
@@ -4423,7 +4423,7 @@ BOOL camScript_runCommands(void) {
             if (g_pCamera->scripts[0].holdPictureActive == 0) {
                 g_pCamera->scripts[0].holdPictureActive = 1;
                 g_pCamera->scripts[0].holdPictureFrames = ctx->cmd[1];
-                insertSceneTask(fn_3_21DE4, 6);
+                insertSceneTask(whiteScreen_hold, 6);
             }
             ctx->cmd += 2;
             continue;
@@ -4437,20 +4437,20 @@ BOOL camScript_runCommands(void) {
         }
         case CAM_CMD_WAIT_ANIM_END:
             camScript_advanceTime();
-            if (CTX->motionTime > 3 * CAM_TIME_FRAME && fn_3_2281C(ctx->cmd[1]) != 0) {
+            if (CTX->motionTime > 3 * CAM_TIME_FRAME && isActorAnimFinished(ctx->cmd[1]) != 0) {
                 ctx->cmd += 2;
                 continue;
             }
             break;
         case CAM_CMD_WAIT_CAPTAIN_ANIM_END:
             camScript_advanceTime();
-            if (CTX->motionTime > 3 * CAM_TIME_FRAME && fn_3_2273C(ctx->cmd[1]) != 0) {
+            if (CTX->motionTime > 3 * CAM_TIME_FRAME && isCaptainFielderAnimFinished(ctx->cmd[1]) != 0) {
                 ctx->cmd += 2;
                 continue;
             }
             break;
         case CAM_CMD_SHOW_SLOT:
-            fn_3_21C7C(ctx->cmd[1], ctx->cmd[2]);
+            cutscene_setActorDisplayState(ctx->cmd[1], ctx->cmd[2]);
             ctx->cmd += 3;
             continue;
         case CAM_CMD_BALL_CAM_LOOK_AHEAD:
@@ -4515,15 +4515,15 @@ BOOL camScript_runCommands(void) {
         case CAM_CMD_SET_TARGET_DEFAULT_BONE: {
             int target = CTX->targetId;
             if (target < CAM_TARGET_BATTER_RUNNER && target >= 0) {
-                CTX->targetBone = lbl_3_data_3B4C[g_Fielders[target].CharID];
+                CTX->targetBone = cameraTargetBodyParts[g_Fielders[target].CharID];
             } else if (target < CAM_TARGET_BALL && target >= 0) {
-                CTX->targetBone = lbl_3_data_3B4C[g_Runners[target - CAM_TARGET_BATTER_RUNNER].charID];
+                CTX->targetBone = cameraTargetBodyParts[g_Runners[target - CAM_TARGET_BATTER_RUNNER].charID];
             }
             ctx->cmd += 2;
             continue;
         }
         case CAM_CMD_SET_TARGET_BONE_FROM_FIELDER:
-            CTX->targetBone = lbl_3_data_3B4C[g_Fielders[ctx->cmd[1]].CharID];
+            CTX->targetBone = cameraTargetBodyParts[g_Fielders[ctx->cmd[1]].CharID];
             ctx->cmd += 2;
             continue;
         case CAM_CMD_SET_SPLIT_SCREEN:
@@ -4600,10 +4600,10 @@ BOOL camScript_runCommands(void) {
                 ctx->cmd += 2;
                 continue;
             }
-            if (lbl_3_common_bss_1323C->walks[idx].doneInd != 1) {
+            if (g_pCutsceneState->walks[idx].doneInd != 1) {
                 break;
             }
-            lbl_3_common_bss_1323C->walkMode = CUTSCENE_WALK_MODE_NONE;
+            g_pCutsceneState->walkMode = CUTSCENE_WALK_MODE_NONE;
             ctx->cmd += 2;
             continue;
         case CAM_CMD_GOTO_IF_LANDING_ZONE_BELOW_2:
@@ -4646,7 +4646,7 @@ BOOL camScript_runCommands(void) {
             ctx->cmd += 1;
             continue;
         case CAM_CMD_STOP_SCREEN_PARTICLES:
-            fn_3_BA150();
+            screenParticles_stop();
             ctx->cmd += 1;
             continue;
         case CAM_CMD_SET_MOTION_HOME_RUN_BY_BATTER:
@@ -4656,16 +4656,16 @@ BOOL camScript_runCommands(void) {
             InMemRunnerType* batter = &g_Runners[0];
             switch (ctx->cmd[0]) {
             case CAM_CMD_SET_MOTION_HOME_RUN_BY_BATTER:
-                CTX->motionId = lbl_3_data_37AC[batter->charID];
+                CTX->motionId = homeRunCameraMotionIDs[batter->charID];
                 break;
             case CAM_CMD_SET_MOTION_SINGLE_BY_BATTER:
-                CTX->motionId = lbl_3_data_3888[batter->charID];
+                CTX->motionId = singleCameraMotionIDs[batter->charID];
                 break;
             case CAM_CMD_SET_MOTION_DOUBLE_BY_BATTER:
-                CTX->motionId = lbl_3_data_3964[batter->charID];
+                CTX->motionId = doubleCameraMotionIDs[batter->charID];
                 break;
             case CAM_CMD_SET_MOTION_TRIPLE_BY_BATTER:
-                CTX->motionId = lbl_3_data_3A40[batter->charID];
+                CTX->motionId = tripleCameraMotionIDs[batter->charID];
                 break;
             default:
                 CTX->motionId = 0;
@@ -4705,7 +4705,7 @@ BOOL camScript_runCommands(void) {
             if (ctx->cmd[0] == CAM_CMD_SET_MOTION_BY_CAPTAIN) {
                 CTX->motionId = lbl_3_data_3B1C[idx];
             } else {
-                CTX->motionId = lbl_3_data_3B34[idx];
+                CTX->motionId = championshipCameraMotionIDs[idx];
             }
             CTX->motionTime = 0;
             camScript_startMotion();
@@ -4757,7 +4757,7 @@ BOOL camScript_runCommands(void) {
             break;
         case CAM_CMD_SHOW_FIELDERS:
             for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-                fn_3_21C7C(i, ctx->cmd[1]);
+                cutscene_setActorDisplayState(i, ctx->cmd[1]);
             }
             ctx->cmd += 2;
             break;
@@ -4770,14 +4770,14 @@ BOOL camScript_runCommands(void) {
             continue;
         case CAM_CMD_WAIT_CHAMPIONSHIP_POSE:
             camScript_advanceTime();
-            lbl_3_common_bss_1323C->championshipPoseFrame += 1;
-            if ((f32)lbl_3_common_bss_1323C->championshipPoseFrame >= 2.0f * championshipPoseFrames[captain]) {
+            g_pCutsceneState->championshipPoseFrame += 1;
+            if ((f32)g_pCutsceneState->championshipPoseFrame >= 2.0f * championshipPoseFrames[captain]) {
                 ctx->cmd += 1;
                 continue;
             }
             break;
         case CAM_CMD_SET_CHAMPIONSHIP_SKIP:
-            lbl_3_common_bss_1323C->skipAllowedInd = ctx->cmd[1];
+            g_pCutsceneState->skipAllowedInd = ctx->cmd[1];
             ctx->cmd += 2;
             continue;
         case CAM_CMD_SET_STADIUM_LIGHTS:

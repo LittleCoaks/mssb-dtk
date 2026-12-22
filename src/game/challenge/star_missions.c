@@ -9,19 +9,14 @@
 #include "game/minigame/minigame_models.h"
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
+#include "game/ball/ball_visuals.h"
+#include "game/hud/match_hud_state.h"
 
 ScoutState scoutState;
 
 
-typedef struct AnimEntry {
-    /*0x00*/ u8 _00[0x26];
-    /*0x26*/ u8 _26;
-    /*0x27*/ u8 _27;
-} AnimEntry; // size: 0x28
+#define ACTOR_ENTRIES ((BallModel*)hugeAnimStruct.actorEntries)
 
-#define ANIM_ENTRIES ((AnimEntry*)hugeAnimStruct.actorEntries)
-
-extern u8 animRelated[0x124];
 
 #define SCOUT_FLAG_MAX(t, difficulty_, captain_) ((t)->scoutFlagPointer->flagsRequired[difficulty_][captain_])
 
@@ -45,12 +40,12 @@ static inline void fillRosterCharIDs(s16* ids) {
 void practice_postGraphicsUpdate(void) {
     if (g_GameLogic.secondaryGameMode == 0xA || g_GameLogic.secondaryGameMode == 0x12) {
         if (hugeAnimStruct.actorCount != 0) {
-            AnimEntry* entry;
+            BallModel* entry;
             int i;
             for (i = 0; i < hugeAnimStruct.actorCount; i++) {
-                entry = &ANIM_ENTRIES[i];
+                entry = &ACTOR_ENTRIES[i];
                 if (entry != NULL) {
-                    entry->_26 = 0;
+                    entry->visible = 0;
                 }
             }
         }
@@ -196,6 +191,7 @@ BOOL decideScoutFlagMission(void) {
         }
     }
 
+// One if/else chain in place of the jumps repeats the outer checks and changes the code.
 chosen:
     switch (scout->scoutMissionID) {
     case SCOUT_MISSION_SAC_FLY:
@@ -218,15 +214,16 @@ chosen:
         }
         cs->scoutTargetTrackerIdx = idx;
         cs->scoutMissionPending = 1;
-        animRelated[0xB3] = 1;
+        g_MatchHudState[MATCH_HUD_SCOUT_MISSION] = 1;
         g_GameLogic.IsStarChance = 0;
-        animRelated[0xAC] = 0;
+        g_MatchHudState[MATCH_HUD_STAR_CHANCE] = 0;
         resetScoutChanceTier();
         return TRUE;
     }
     return FALSE;
 }
 
+// Needed to match: without it decideScoutFlagMission inlines this function at every call.
 #pragma dont_inline on
 // .text:0x001659A0 size:0x384 mapped:0x807A4A34
 BOOL shouldScoutMissionBeEnabled(E(int, SCOUT_MISSION) mission) {
@@ -265,7 +262,7 @@ void resetScoutChanceTier(void) {
 }
 
 // .text:0x00165978 size:0x14 mapped:0x807A4A0C
-void resetScoutChanceTier_2(void) {
+void resetScoutChanceTier_duplicate(void) {
     scoutState.chanceTier = 0;
 }
 
@@ -1693,6 +1690,7 @@ void starMissionsMinigamesSpecialAction(E(int, STAR_MISSION_MINIGAME_EVENT) miss
         break;
     }
 
+// Writing the result and returning at each jump changes the code.
 missionFound:
     if (found) {
         g_Challenge.characters[trackerIdx].inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;

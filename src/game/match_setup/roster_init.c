@@ -10,9 +10,9 @@ extern u8 aILevel[4];
 extern const u8 throwSpeedArray[];
 extern int LERPToNewRange_Float(int value, int inMin, int inMax, int outMin, int outMax);
 extern u8 batterRunDelayFrames;
-extern s16 lbl_3_data_460C[6];
+extern s16 defaultPitcherStats[6];
 extern s8 lineUpInfoStruct[2][9][4];
-extern f32 lbl_3_data_5FC4[12];
+extern f32 shopItemStatBoosts[12];
 extern f32 ModifiedSpeedArray[2][22];
 extern const s16 FielderHitboxConsts[55][8];
 extern s16 barrelCollisionHitboxes[54];
@@ -58,24 +58,24 @@ void initRosterForMatch(void) {
     if (!g_d_GameSettings.exhibitionMatchInd) {
         for (i = 0; i < 9; i++) {
             if (g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_NICE_BAT] != 0 || g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_SUPERSTAR] != 0) {
-                HUMAN_ROSTER_STATS(i).SlapContactSize *= lbl_3_data_5FC4[0];
-                HUMAN_ROSTER_STATS(i).ChargeContactSize *= lbl_3_data_5FC4[0];
+                HUMAN_ROSTER_STATS(i).SlapContactSize *= shopItemStatBoosts[0];
+                HUMAN_ROSTER_STATS(i).ChargeContactSize *= shopItemStatBoosts[0];
             }
             if (g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_POWER_BAT] != 0 || g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_SUPERSTAR] != 0) {
-                HUMAN_ROSTER_STATS(i).SlapHitPower *= lbl_3_data_5FC4[2];
-                HUMAN_ROSTER_STATS(i).ChargeHitPower *= lbl_3_data_5FC4[2];
+                HUMAN_ROSTER_STATS(i).SlapHitPower *= shopItemStatBoosts[2];
+                HUMAN_ROSTER_STATS(i).ChargeHitPower *= shopItemStatBoosts[2];
             }
             if (g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_SUPER_BALL] != 0 ||
                 g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_SUPER_BALL] != 0) {
-                HUMAN_ROSTER_STATS(i).CurveBallSpeed += (u8)lbl_3_data_5FC4[4];
-                HUMAN_ROSTER_STATS(i).FastBallSpeed += (u8)lbl_3_data_5FC4[4];
-                HUMAN_ROSTER_STATS(i).Curve *= lbl_3_data_5FC4[5];
+                HUMAN_ROSTER_STATS(i).CurveBallSpeed += (u8)shopItemStatBoosts[4];
+                HUMAN_ROSTER_STATS(i).FastBallSpeed += (u8)shopItemStatBoosts[4];
+                HUMAN_ROSTER_STATS(i).Curve *= shopItemStatBoosts[5];
             }
             if (g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_LUCKY_GLOVE] != 0 || g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_SUPERSTAR] != 0) {
-                HUMAN_ROSTER_STATS(i).ThrowingArm *= lbl_3_data_5FC4[7];
+                HUMAN_ROSTER_STATS(i).ThrowingArm *= shopItemStatBoosts[7];
             }
             if (g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_DASH_SPIKES] != 0 || g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_SUPERSTAR] != 0) {
-                HUMAN_ROSTER_STATS(i).Speed *= lbl_3_data_5FC4[8];
+                HUMAN_ROSTER_STATS(i).Speed *= shopItemStatBoosts[8];
             }
 
             if (HUMAN_ROSTER_STATS(i).CharID == CHAR_ID_MARIO) {
@@ -177,12 +177,12 @@ void setPitcherStatsToInMemPitcher(int rosterIdx) {
         g_Pitcher.rosterID = 0;
         g_Pitcher.charID = 0;
         g_Pitcher.handedness = 0;
-        g_Pitcher.curveBallSpeed = lbl_3_data_460C[0];
-        g_Pitcher.fastBallSpeed = lbl_3_data_460C[1];
-        g_Pitcher.cursedBallStat = lbl_3_data_460C[2];
-        g_Pitcher.curveControlStat = lbl_3_data_460C[3];
-        g_Pitcher.curveStat = lbl_3_data_460C[4];
-        g_Pitcher.captainStarPitch = lbl_3_data_460C[5];
+        g_Pitcher.curveBallSpeed = defaultPitcherStats[0];
+        g_Pitcher.fastBallSpeed = defaultPitcherStats[1];
+        g_Pitcher.cursedBallStat = defaultPitcherStats[2];
+        g_Pitcher.curveControlStat = defaultPitcherStats[3];
+        g_Pitcher.curveStat = defaultPitcherStats[4];
+        g_Pitcher.captainStarPitch = defaultPitcherStats[5];
         return;
     }
 
@@ -445,17 +445,17 @@ void setInMemBatterConstants(int rosterID) {
     }
 
     if (g_d_GameSettings.minigamesEnabled) {
-        s8 bVar1;
+        s8 controlSlot;
         if (g_Minigame.battingHandedness[rosterID] & 1) {
             g_Batter.batterHand = 1;
         } else {
             g_Batter.batterHand = 0;
         }
 
-        bVar1 = g_Minigame.minigameControlStruct[0].characterIndex[rosterID];
+        controlSlot = g_Minigame.minigameControlStruct[0].characterIndex[rosterID];
 
-        if (g_Minigame.minigameControlStruct[0].aiControlledInd[bVar1] != 0) {
-            g_Pitcher.aiLevel = aILevel[g_Minigame.minigameControlStruct[0].aIStrength[bVar1]];
+        if (g_Minigame.minigameControlStruct[0].aiControlledInd[controlSlot] != 0) {
+            g_Pitcher.aiLevel = aILevel[g_Minigame.minigameControlStruct[0].aIStrength[controlSlot]];
         }
     }
 }

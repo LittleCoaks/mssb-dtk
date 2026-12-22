@@ -47,7 +47,7 @@ StoredInningInfo storedInningInfo;
 PitchingInfo pitchingInfo_A_H[2][9];
 u8 abResultList[0x1B0];
 InputStruct g_Controls[4];
-u8 animRelated[0x124];
+u8 g_MatchHudState[0x124];
 HudEventQueue g_HudEventQueue;
 u8 g_CameraYawWhenUpdated[0xD4];
 
@@ -3887,7 +3887,7 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
                     rumblePlayer(g_GameLogic.teamBatting, 2);
                 }
             }
-            fieldingRelatedAnimations(hugeAnimStruct.objects[runnerIdx + 9], 12);
+            starSparks_startForFieldingAbility(hugeAnimStruct.objects[runnerIdx + 9], 12);
             playCharacterSound(runner->charID, 10);
             playSoundEffect(0x19C);
             camera_zoomInDuringFielderAction_slide_clamber_wallJump(4, 0, base_MoundCoordinates[runner->baseRunningTowards].x,

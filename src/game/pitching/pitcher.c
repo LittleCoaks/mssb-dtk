@@ -41,17 +41,17 @@
  * compiles to different code. */
 #define MINIGAME_SELECTED_ORDER (*(s8*)&g_Minigame.minigamePlayerSelectedOrder)
 
-extern s16 lbl_3_data_5F3C[];
-extern s16 lbl_3_data_5FC0[];
+extern s16 chargePitchFrames[];
+extern s16 pitchReleaseFreezeFrames[];
 extern struct {
     u8 _00[0x28];
     u8 _28;
 } g_System;
 extern f32 bOD_bB_pitchBallPos[3];
-extern u8 lbl_3_data_5F44[];
+extern u8 pitchTypeByCaptainStarPitch[];
 static u32 lbl_3_bss_172C[7];
 
-extern f32 lbl_3_data_446C[2];
+extern f32 pitcherMoundStartPos[2];
 typedef struct {
     f32 y1stBounceSpeedKept;
     f32 yOtherBouncesSpeedKept;
@@ -60,24 +60,24 @@ typedef struct {
     f32 rollingSpeedKept;
 } BallBounceConstants;
 extern BallBounceConstants ballBounceConstants[7];
-extern s16 lbl_3_data_5F7C[];
+extern s16 yoshiBirdoStarPitchRanges[];
 extern u8 bulletBallConstants[];
 extern u8 hitByPitchHitboxes[];
 extern s16 pitchConstantsArray[][7];
 extern f32 curveControlFrames_CursedBallMult[2];
-extern f32 lbl_3_data_5EB0[2];
+extern f32 pitchTargetXRange[2];
 extern f32 eggConstants[8];
 extern f32 bOD_bB_maxMovement[4];
 
 extern f32 strikeZone[6];
 extern f32 pitchSpeedScaler[12];
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 extern u8 highLevelSimulationFlag[4];
-extern s16 lbl_3_data_8080[];
+extern s16 pitcherWindupFrames[];
 extern s16 g_BatterAnimState[8];
 extern int runnerStealing_TransitionToLiveViewIndicator(void);
-extern f32 lbl_3_data_5F08[13];
-extern s16 lbl_3_data_5EDC[];
+extern f32 pitchTypeStatMultipliers[13];
+extern s16 pitcherStaminaChangesAndPenalties[];
 extern VecXZ fieldingStartingCoords_regular[9];
 extern void QueueTextToDisplay(int code, int arg1);
 
@@ -85,8 +85,8 @@ static u32 pad_05_00001728_bss;
 
 static const f32 maxPitchCharge = 1.0f;
 
-extern f32 lbl_3_data_5EC4[3];
-extern f32 lbl_3_data_5ED0[3];
+extern f32 waluigiStarPitchOffsetAndDistances[3];
+extern f32 pitchInDirtBounceFactors[3];
 
 static inline void advanceForcedRunners(void) {
     int i;
@@ -138,8 +138,8 @@ static inline void updatePitchYParabola(void) {
                     frames = estimateXAndFrameAtBatterZ(&t, g_Pitcher.eggBallBounceZLoc, 0);
                     g_Pitcher.ballBouncePeakZ = (s16)((f32)frames / 2.0f);
                     g_Pitcher.verticalGlobalParabolicVelo =
-                        (f32)LERPToNewRange_Float(g_Pitcher.pitchSpeed, lbl_3_data_5F7C[4], lbl_3_data_5F7C[5],
-                                                  lbl_3_data_5F7C[6], lbl_3_data_5F7C[7]);
+                        (f32)LERPToNewRange_Float(g_Pitcher.pitchSpeed, yoshiBirdoStarPitchRanges[4], yoshiBirdoStarPitchRanges[5],
+                                                  yoshiBirdoStarPitchRanges[6], yoshiBirdoStarPitchRanges[7]);
                     t = (f32)g_Pitcher.ballBouncePeakZ;
                     g_Pitcher.verticalOffsetParabolaMidpoint =
                         t * (g_Pitcher.verticalGlobalParabolicVelo * t) / 10000.0f;
@@ -215,8 +215,8 @@ void setPitchingConstants(void) {
     g_Pitcher.strikeZoneRight = strikeZone[1];
     g_Pitcher.strikeCheckZ[STRIKE_CHECK_ENTRY] = strikeZone[2];
     g_Pitcher.strikeCheckZ[STRIKE_CHECK_EXIT] = strikeZone[3];
-    g_Pitcher.pitcher.x = lbl_3_data_446C[0];
-    g_Pitcher.pitcher.z = lbl_3_data_446C[1];
+    g_Pitcher.pitcher.x = pitcherMoundStartPos[0];
+    g_Pitcher.pitcher.z = pitcherMoundStartPos[1];
     g_Pitcher.windupCountdownUntilBallReleased = 100;
     g_Pitcher.chargePitchWindupFrames = 100;
     g_Pitcher.curvePitchWindupFrames = 100;
@@ -230,8 +230,8 @@ void resetInMemPitcher(void) {
     g_Pitcher.currentStateFrameCounter = 0;
     g_Pitcher.nPitchesThisAB = 0;
     g_Pitcher.nPickoffAttempts = 0;
-    g_Pitcher.pitcher.x = lbl_3_data_446C[0];
-    g_Pitcher.pitcher.z = lbl_3_data_446C[1];
+    g_Pitcher.pitcher.x = pitcherMoundStartPos[0];
+    g_Pitcher.pitcher.z = pitcherMoundStartPos[1];
     g_Pitcher.pitchDeliveryAnimationPlaying = 0;
     if (g_Scores.Inning == 1) {
         g_Pitcher.playStartOfGameAnimation = 1;
@@ -246,8 +246,8 @@ void resetPitcherValuesBetweenBatters(int flag) {
         g_Pitcher.nPitchesThisAB = 0;
         g_Pitcher.nPickoffAttempts = 0;
     }
-    g_Pitcher.pitcher.x = lbl_3_data_446C[0];
-    g_Pitcher.pitcher.z = lbl_3_data_446C[1];
+    g_Pitcher.pitcher.x = pitcherMoundStartPos[0];
+    g_Pitcher.pitcher.z = pitcherMoundStartPos[1];
     g_Pitcher.pitchDeliveryAnimationPlaying = 0;
 }
 
@@ -307,12 +307,12 @@ void setDefaultInMemPitcher(void) {
     g_Pitcher.nonCaptainStarPitchTriggeredType = 0;
     g_Pitcher.walkedInRunInd = 0;
     g_Pitcher.unused_pitcherIsFielder = 0;
-    g_Pitcher.windupCountdownUntilBallReleased = lbl_3_data_8080[0];
+    g_Pitcher.windupCountdownUntilBallReleased = pitcherWindupFrames[0];
     g_Pitcher.starPitchPositionAdjustment.x = 0.0f;
     g_Pitcher.starPitchPositionAdjustment.y = 0.0f;
     g_Pitcher.starPitchPositionAdjustment.z = 0.0f;
-    g_Pitcher.chargePitchWindupFrames = lbl_3_data_8080[1];
-    g_Pitcher.curvePitchWindupFrames = lbl_3_data_8080[2];
+    g_Pitcher.chargePitchWindupFrames = pitcherWindupFrames[1];
+    g_Pitcher.curvePitchWindupFrames = pitcherWindupFrames[2];
     g_Pitcher.windupCountdownUntilBallReleased = g_Pitcher.chargePitchWindupFrames;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         g_Pitcher.AIInd = g_Practice.aIEnabled;
@@ -336,11 +336,11 @@ BOOL loadPitcherActor(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.selectedPracticeType != PRACTICE_TYPE_FREEPLAY) {
         charID = g_Pitcher.charID;
     }
-    if (animRelated[0x9C] == 0) {
+    if (g_MatchHudState[0x9C] == 0) {
         highLevelSimulationFlag[1] = 0;
-        animRelated[0x9C] = 1;
+        g_MatchHudState[0x9C] = 1;
     }
-    if (animRelated[0x9C] == 1 && loadCharacterAnimation(charID) != 0) {
+    if (g_MatchHudState[0x9C] == 1 && loadCharacterAnimation(charID) != 0) {
         return 1;
     }
     return 0;
@@ -393,7 +393,7 @@ void waitingForPitch(void) {
     if (hugeAnimStruct.loadSlots[2].state != 0) {
         return;
     }
-    if (!g_d_GameSettings.exhibitionMatchInd && animRelated[0xB3] != 0) {
+    if (!g_d_GameSettings.exhibitionMatchInd && g_MatchHudState[0xB3] != 0) {
         return;
     }
     if (g_Pitcher.pitchDeliveryAnimationPlaying != 0) {
@@ -473,26 +473,26 @@ void pitcherMovementOnMound(void) {
         g_Pitcher.pitcherOffCenter = 1;
     }
     if (g_Pitcher.pitcherOffCenter != 0) {
-        if (g_Pitcher.pitcher.x >= -lbl_3_data_4474[3] && g_Pitcher.pitcher.x <= lbl_3_data_4474[3]) {
+        if (g_Pitcher.pitcher.x >= -pitcherMoundMoveLimitsAndSteps[3] && g_Pitcher.pitcher.x <= pitcherMoundMoveLimitsAndSteps[3]) {
             g_Pitcher.pitcherOffCenter = 0;
             g_Pitcher.pitcher.x = 0.0f;
         } else if (g_Pitcher.pitcher.x < 0.0f) {
-            g_Pitcher.pitcher.x += lbl_3_data_4474[3];
+            g_Pitcher.pitcher.x += pitcherMoundMoveLimitsAndSteps[3];
         } else {
-            g_Pitcher.pitcher.x -= lbl_3_data_4474[3];
+            g_Pitcher.pitcher.x -= pitcherMoundMoveLimitsAndSteps[3];
         }
     } else {
         if (controls->buttonInput & INPUT_BUTTON_LEFT) {
-            movement = -lbl_3_data_4474[2];
+            movement = -pitcherMoundMoveLimitsAndSteps[2];
         } else if (controls->buttonInput & INPUT_BUTTON_RIGHT) {
-            movement = lbl_3_data_4474[2];
+            movement = pitcherMoundMoveLimitsAndSteps[2];
         }
         g_Pitcher.pitcher.x = g_Pitcher.pitcher.x + movement;
-        if (g_Pitcher.pitcher.x < lbl_3_data_4474[0]) {
-            g_Pitcher.pitcher.x = lbl_3_data_4474[0];
+        if (g_Pitcher.pitcher.x < pitcherMoundMoveLimitsAndSteps[0]) {
+            g_Pitcher.pitcher.x = pitcherMoundMoveLimitsAndSteps[0];
         }
-        if (g_Pitcher.pitcher.x > lbl_3_data_4474[1]) {
-            g_Pitcher.pitcher.x = lbl_3_data_4474[1];
+        if (g_Pitcher.pitcher.x > pitcherMoundMoveLimitsAndSteps[1]) {
+            g_Pitcher.pitcher.x = pitcherMoundMoveLimitsAndSteps[1];
         }
     }
 }
@@ -518,7 +518,7 @@ void pitchingWindUpFunction(void) {
         } else {
             g_Pitcher.ChargePitchType = 1;
         }
-        if (g_Pitcher.framesAHeldForChargePitches >= lbl_3_data_5F3C[0]) {
+        if (g_Pitcher.framesAHeldForChargePitches >= chargePitchFrames[0]) {
             g_Pitcher.framesAHeldForChargePitches = 0;
         } else {
             return;
@@ -528,7 +528,7 @@ void pitchingWindUpFunction(void) {
     if (g_Pitcher.pitchTotalTimeCounter == 1) {
         if (g_Pitcher.starPitchInd != 0 && !g_d_GameSettings.minigamesEnabled &&
             g_GameLogic.TeamStars[g_GameLogic.teamFielding] != 0 &&
-            getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, 0) >= lbl_3_data_5EDC[4] &&
+            getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, 0) >= pitcherStaminaChangesAndPenalties[4] &&
             (inningSetting.starSkillsSetting != 0 || g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE)) {
             if (g_Pitcher.captainStarPitch == 0) {
                 if (g_GameLogic.TeamStars[g_GameLogic.teamFielding] >= starPowerCosts.regularStarCost &&
@@ -584,7 +584,7 @@ void pitchingWindUpFunction(void) {
                 g_Pitcher.pitchChargeFrames++;
             } else {
                 g_Pitcher.ChargePitchType = 2;
-                if (g_Pitcher.windupCountdownUntilBallReleased < lbl_3_data_5F3C[2]) {
+                if (g_Pitcher.windupCountdownUntilBallReleased < chargePitchFrames[2]) {
                     g_Pitcher.ChargePitchType = 3;
                     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
                         playSoundEffect(0x1B5);
@@ -622,7 +622,7 @@ void pitchingWindUpFunction(void) {
     g_Pitcher.windupCountdownUntilBallReleased = g_Pitcher.windupCountdownUntilBallReleased - 1;
     if (g_Pitcher.windupCountdownUntilBallReleased <= 0) {
         if (g_Pitcher.ChargePitchType == 1) {
-            g_Pitcher.pitchChargeUp = RandomF32_Game_Range(lbl_3_data_5F08[11], lbl_3_data_5F08[12]);
+            g_Pitcher.pitchChargeUp = RandomF32_Game_Range(pitchTypeStatMultipliers[11], pitchTypeStatMultipliers[12]);
             g_Pitcher.overChargeInd = 1;
         }
         pitchBeingReleased();
@@ -632,9 +632,9 @@ void pitchingWindUpFunction(void) {
         }
         if (g_Pitcher.specialPitchTypeCode != 1 && g_Pitcher.specialPitchTypeCode != 2 && g_Pitcher.specialPitchTypeCode != 3 &&
             g_Pitcher.nonCaptainStarPitchTriggeredType == 0 && g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-            g_GameLogic.PauseSimulationFrameCount = lbl_3_data_5FC0[1];
+            g_GameLogic.PauseSimulationFrameCount = pitchReleaseFreezeFrames[1];
         } else {
-            g_GameLogic.PauseSimulationFrameCount = lbl_3_data_5FC0[0];
+            g_GameLogic.PauseSimulationFrameCount = pitchReleaseFreezeFrames[0];
         }
         if (g_GameLogic.PauseSimulationFrameCount != 0) {
             g_System._28 = 1;
@@ -672,7 +672,7 @@ void setNonCaptainStarPitchTypeCode(void) {
 void initPitchStartCurve(void) {
     g_Pitcher.pitchTarget.y = g_Batter.boxPosition.y;
     g_Pitcher.pitchTarget.x =
-        LinearInterpolateToNewRange(g_Pitcher.pitcher.x, lbl_3_data_4474[0], lbl_3_data_4474[1], lbl_3_data_5EB0[0], lbl_3_data_5EB0[1]);
+        LinearInterpolateToNewRange(g_Pitcher.pitcher.x, pitcherMoundMoveLimitsAndSteps[0], pitcherMoundMoveLimitsAndSteps[1], pitchTargetXRange[0], pitchTargetXRange[1]);
     if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WARIO || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WALUIGI) {
         g_Pitcher.pitchTarget.x = 0.0f;
     } else if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_YOSHI || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BIRDO) {
@@ -767,7 +767,7 @@ void endAtBatNonHit(void) {
         scoutState.scoutFlag == 0) {
         scoutState.scoutCountdown = scoutState.scoutCountdown - 1;
         if (scoutState.scoutCountdown == 0x78) {
-            animRelated[0xB4] = 1;
+            g_MatchHudState[0xB4] = 1;
         }
         transitionFrames = 0x78;
     }
@@ -782,7 +782,7 @@ void endAtBatNonHit(void) {
         }
     }
     if (frame == transitionFrames - 0xB) {
-        if (animRelated[0xB1] == 0) {
+        if (g_MatchHudState[0xB1] == 0) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
     } else if (frame == transitionFrames - 0x1F) {
@@ -791,7 +791,7 @@ void endAtBatNonHit(void) {
         } else {
             determineIfReplayShouldPlay();
             if (g_Stats.replayPending != 0) {
-                animRelated[0xB1] = 1;
+                g_MatchHudState[0xB1] = 1;
             }
         }
     } else if (frame >= transitionFrames) {
@@ -975,7 +975,7 @@ void pitchBeingReleased(void) {
         g_Pitcher.TypeOfPitch = 0;
     } else if (g_Pitcher.starPitchType != 0) {
         g_Pitcher.specialPitchTypeCode = g_Pitcher.starPitchType + 3;
-        g_Pitcher.TypeOfPitch = lbl_3_data_5F44[g_Pitcher.specialPitchTypeCode - 4];
+        g_Pitcher.TypeOfPitch = pitchTypeByCaptainStarPitch[g_Pitcher.specialPitchTypeCode - 4];
     } else if (g_Pitcher.TypeOfPitch == 2) {
         g_Pitcher.specialPitchTypeCode = 3;
     } else {
@@ -1036,16 +1036,16 @@ void adjustPitchCurveSpeedCursedBall(void) {
         g_Pitcher.calced_curveControl = 100;
         g_Pitcher.calced_curve = 100;
         if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_YOSHI || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BIRDO) {
-            g_Pitcher.pitchSpeed = RandomInt_Game_Range(lbl_3_data_5F7C[0], lbl_3_data_5F7C[1]);
+            g_Pitcher.pitchSpeed = RandomInt_Game_Range(yoshiBirdoStarPitchRanges[0], yoshiBirdoStarPitchRanges[1]);
         }
     } else {
         if (g_Pitcher.ChargePitchType == 3 || g_Pitcher.nonCaptainStarPitchTriggeredType == 2) {
-            g_Pitcher.pitchSpeed = (f32)g_Pitcher.fastBallSpeed * lbl_3_data_5F08[10];
+            g_Pitcher.pitchSpeed = (f32)g_Pitcher.fastBallSpeed * pitchTypeStatMultipliers[10];
         } else if (g_Pitcher.ChargePitchType != 0) {
             if (g_Pitcher.ChargePitchType == 1) {
                 g_Pitcher.ChargePitchType = 2;
             }
-            speedLoss = lbl_3_data_5F08[9] * ((f32)g_Pitcher.fastBallSpeed - (f32)g_Pitcher.curveBallSpeed);
+            speedLoss = pitchTypeStatMultipliers[9] * ((f32)g_Pitcher.fastBallSpeed - (f32)g_Pitcher.curveBallSpeed);
             speedLoss *= maxPitchCharge - g_Pitcher.pitchChargeUp;
             g_Pitcher.pitchSpeed = g_Pitcher.fastBallSpeed - (int)speedLoss;
         } else {
@@ -1057,19 +1057,19 @@ void adjustPitchCurveSpeedCursedBall(void) {
         }
         if (g_Pitcher.ChargePitchType >= 2 || g_Pitcher.TypeOfPitch == 2 || g_Pitcher.nonCaptainStarPitchTriggeredType == 2 ||
             g_Pitcher.nonCaptainStarPitchTriggeredType == 3) {
-            cursedBall = cursedBall * lbl_3_data_5F08[8];
-            curveControl = curveControl * lbl_3_data_5F08[5];
-            curve = curve * lbl_3_data_5F08[2];
+            cursedBall = cursedBall * pitchTypeStatMultipliers[8];
+            curveControl = curveControl * pitchTypeStatMultipliers[5];
+            curve = curve * pitchTypeStatMultipliers[2];
         }
         if (g_Pitcher.nonCaptainStarPitchTriggeredType == 0 &&
-            getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, 0) < lbl_3_data_5EDC[3]) {
+            getAdjustedPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, 0) < pitcherStaminaChangesAndPenalties[3]) {
             if (g_Pitcher.ChargePitchType != 0) {
-                g_Pitcher.pitchSpeed = (f32)g_Pitcher.pitchSpeed * -(0.01f * (f32)lbl_3_data_5EDC[6] - 1.0f);
+                g_Pitcher.pitchSpeed = (f32)g_Pitcher.pitchSpeed * -(0.01f * (f32)pitcherStaminaChangesAndPenalties[6] - 1.0f);
             } else if (g_Pitcher.TypeOfPitch != 2) {
-                curve = curve * -(0.01f * (f32)lbl_3_data_5EDC[5] - 1.0f);
+                curve = curve * -(0.01f * (f32)pitcherStaminaChangesAndPenalties[5] - 1.0f);
             }
-            curveControl = curveControl * -(0.01f * (f32)lbl_3_data_5EDC[7] - 1.0f);
-            cursedBall = cursedBall * -(0.01f * (f32)lbl_3_data_5EDC[8] - 1.0f);
+            curveControl = curveControl * -(0.01f * (f32)pitcherStaminaChangesAndPenalties[7] - 1.0f);
+            cursedBall = cursedBall * -(0.01f * (f32)pitcherStaminaChangesAndPenalties[8] - 1.0f);
         }
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY ||
             g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
@@ -1140,7 +1140,7 @@ void pitchSetPhysicsConstants(void) {
     findFrameWhenUnhittable(ballZ, veloZ);
     g_Pitcher.verticalGlobalParabolicVelo = (f32)pc[5];
     if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_YOSHI || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_BIRDO) {
-        g_Pitcher.verticalGlobalParabolicVelo = (f32)RandomInt_Game_Range(lbl_3_data_5F7C[2], lbl_3_data_5F7C[3]);
+        g_Pitcher.verticalGlobalParabolicVelo = (f32)RandomInt_Game_Range(yoshiBirdoStarPitchRanges[2], yoshiBirdoStarPitchRanges[3]);
     }
     g_Pitcher.verticalOffsetParabolaMidpoint =
         ((f32)g_Pitcher.frameWhenUnhittable / 2.0f) *
@@ -1247,10 +1247,10 @@ void pitchInAirFunction(void) {
             g_Ball.ballPosition.z += g_Pitcher.starPitchPositionAdjustment.z;
         }
         if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WARIO) {
-            d = lbl_3_data_5EB8[1] - g_Ball.ballPosition.z;
+            d = warioStarPitchOffsetAndDistances[1] - g_Ball.ballPosition.z;
             if (d >= 0.0f) {
-                d = d / lbl_3_data_5EB8[1];
-                g_Pitcher.starPitchPositionAdjustment.x = lbl_3_data_5EB8[0] * d;
+                d = d / warioStarPitchOffsetAndDistances[1];
+                g_Pitcher.starPitchPositionAdjustment.x = warioStarPitchOffsetAndDistances[0] * d;
                 if (g_Pitcher.warioWaluStarPitchRightLeft != 0) {
                     g_Pitcher.starPitchPositionAdjustment.x = -g_Pitcher.starPitchPositionAdjustment.x;
                 }
@@ -1259,16 +1259,16 @@ void pitchInAirFunction(void) {
                     playSoundEffect(0x1B2);
                 }
                 g_Pitcher.warioWaluStarAnimationStage = 1;
-                if (g_Ball.ballPosition.z < lbl_3_data_5EB8[2]) {
+                if (g_Ball.ballPosition.z < warioStarPitchOffsetAndDistances[2]) {
                     g_Pitcher.warioWaluStarAnimationStage = 2;
                 }
                 g_Pitcher.warioWaluStarHasPlayedSound = g_Pitcher.warioWaluStarHasPlayedSound + 1;
             }
         } else if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WALUIGI) {
-            d = lbl_3_data_5EC4[1] - g_Ball.ballPosition.z;
+            d = waluigiStarPitchOffsetAndDistances[1] - g_Ball.ballPosition.z;
             if (d >= 0.0f) {
-                d = d / lbl_3_data_5EC4[1];
-                amp = lbl_3_data_5EC4[0] * d;
+                d = d / waluigiStarPitchOffsetAndDistances[1];
+                amp = waluigiStarPitchOffsetAndDistances[0] * d;
                 if (d > 1.0f) {
                     d = 1.0f;
                 }
@@ -1282,7 +1282,7 @@ void pitchInAirFunction(void) {
                     playSoundEffect(0x1B2);
                 }
                 g_Pitcher.warioWaluStarAnimationStage = 1;
-                if (g_Ball.ballPosition.z < lbl_3_data_5EC4[2]) {
+                if (g_Ball.ballPosition.z < waluigiStarPitchOffsetAndDistances[2]) {
                     g_Pitcher.warioWaluStarAnimationStage = 2;
                 }
                 g_Pitcher.warioWaluStarHasPlayedSound = g_Pitcher.warioWaluStarHasPlayedSound + 1;
@@ -1312,7 +1312,7 @@ void pitchInAirFunction(void) {
                 g_Ball.ballPosition.y = ground;
                 g_Pitcher.ballCurrentPosition.y = ground;
                 g_Pitcher.ballVelocity.y = -(g_Ball.ballPosition.y - g_Ball.pastCoordinates[0].y);
-                g_Pitcher.ballVelocity.y = g_Pitcher.ballVelocity.y * lbl_3_data_5ED0[1];
+                g_Pitcher.ballVelocity.y = g_Pitcher.ballVelocity.y * pitchInDirtBounceFactors[1];
                 d = dolsqrtf2(g_Pitcher.ballVelocity.x * g_Pitcher.ballVelocity.x +
                               g_Pitcher.ballVelocity.z * g_Pitcher.ballVelocity.z);
                 if (d < 0.01f) {
@@ -1522,7 +1522,7 @@ void eggPitch_setNextBounce(void) {
         g_Pitcher.pitchTarget.y = eggConstants[0];
         g_Pitcher.pitchTarget.z = g_Pitcher.centerOfStrikeZone.z;
     }
-    g_Pitcher.pitchSpeed = RandomInt_Game_Range(lbl_3_data_5F7C[4], lbl_3_data_5F7C[5]);
+    g_Pitcher.pitchSpeed = RandomInt_Game_Range(yoshiBirdoStarPitchRanges[4], yoshiBirdoStarPitchRanges[5]);
     g_Pitcher.eggBallBounceNumber++;
     dx = g_Pitcher.pitchTarget.x - g_Pitcher.ballCurrentPosition.x;
     dy = g_Pitcher.pitchTarget.y - g_Pitcher.ballCurrentPosition.y;

@@ -33,7 +33,7 @@ extern u8 menuFxVolumes[0x10];
 extern u8 lbl_8037169C[0x1C];
 extern u8 highLevelSimulationFlag[3];
 extern u8 us80893314[8];
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 
 extern SimulationControl g_SimulationControl;
 
@@ -142,7 +142,7 @@ void bB_LoadGame(void) {
     int i;
 
     if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
-        initializeSomethingDuringTransition();
+        clearHudPopupQueue();
 
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_BARREL_BATTER;
 
@@ -247,7 +247,7 @@ void bB_startTurn(void) {
         }
         break;
     default:
-        animRelated[0xB6] = 1;
+        g_MatchHudState[0xB6] = 1;
         SetGameStatus(GAME_STATUS_DEFAULT);
         break;
     }
@@ -321,7 +321,7 @@ void barrelBatterTransitionToMainFunction(void) {
                 bB_startDropAll();
             }
             barrelBatter_stopBarrelExplosions();
-            animRelated[0xB7] = 1;
+            g_MatchHudState[0xB7] = 1;
         }
         break;
     }

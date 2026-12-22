@@ -24,11 +24,11 @@
 #include "game/baserunning/play_result_tracking.h"
 #include "game/math/saturating_increment.h"
 
-extern u8 lbl_3_data_4710[2];
-extern f32 lbl_3_data_4760[3];
-extern u8 lbl_3_data_1C38[2];
-extern s16 lbl_3_data_1C40;
-extern u8 lbl_3_data_475C;
+extern u8 fielderAIThrowDecisionFrames[2];
+extern f32 smashStealLaserThrowModifiers[3];
+extern u8 fielderAINormalThrowProb[2];
+extern s16 fielderAIThrowFramesMargin;
+extern u8 bufferedThrowSmashMaxFrames;
 extern const u8 throwSpeedArray[];
 typedef struct {
     s16 ballAngleLower;
@@ -36,15 +36,15 @@ typedef struct {
     s16 _4;
 } BodyCheckBallAngles;
 extern BodyCheckBallAngles bodyCheckBallAngles[4];
-extern u8 bodyCheckFrameRelatedConstants[54][4];
-extern f32 lbl_3_data_4878[2];
-extern s16 lbl_3_data_4880;
+extern u8 bodyCheckAnimFrames[54][4];
+extern f32 bodyCheckKnockbackSpeedAndDecay[2];
+extern s16 bodyCheckStatus2Frames;
 void fn_8004AFA8(int index);
 void fn_8004AE18(int index);
 extern const u8 throwWindUpFrames[];
 extern VecXZ base_MoundCoordinates[5];
 extern f32 thresholdToBeConsideredCoveringBase_ByWeight[5];
-extern u8 lbl_3_data_4908[2];
+extern u8 badChemistryThrowProb[2];
 extern s16 chemThresholds[4];
 
 static s32 fielderDesperationLevel[42];
@@ -121,7 +121,7 @@ void makeThrowVariables(int fielderIndex) {
             g_FieldingLogic.IsChemistryThrow = 1;
         }
         if (chem < chemThresholds[1]) {
-            prob = LERPToNewRange_Float(chem, 0, 100, lbl_3_data_4908[0], lbl_3_data_4908[1]);
+            prob = LERPToNewRange_Float(chem, 0, 100, badChemistryThrowProb[0], badChemistryThrowProb[1]);
             rng = RandomInt_Game(100);
             if (!ACTIVE_TUTORIAL() && rng < prob) {
                 f32 sqx;
@@ -239,10 +239,10 @@ void makeThrowVariables(int fielderIndex) {
     }
     liveBallHitPhysics(1);
     if (g_FieldingLogic.throwSpeedType <= 2 && g_FieldingLogic.smash0_normalThrow1 == 0) {
-        animateThrownBall(0x16e, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+        playSoundEffectAtPosition(0x16e, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                           g_Ball.ballPosition.z);
     } else {
-        animateThrownBall(0x16d, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
+        playSoundEffectAtPosition(0x16d, g_Ball.ballPosition.x, g_Ball.ballPosition.y,
                           g_Ball.ballPosition.z);
     }
     checkForLateThrowError(fielderIndex);
@@ -370,14 +370,14 @@ void initializeThrowAngle_Speed_Length(int framesForFielderToGetToLoc, f32* thro
         break;
     }
     if (g_FieldingLogic.smashThrowInd != 0) {
-        reduceGravity = lbl_3_data_4760[0];
+        reduceGravity = smashStealLaserThrowModifiers[0];
         if (g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_STEAL && g_Ball.fielderWBallIndex == FIELDING_POSITION_CATCHER &&
             g_Ball.framesSinceHit <= 130) {
-            speed *= lbl_3_data_4760[1];
+            speed *= smashStealLaserThrowModifiers[1];
         }
     }
     if (g_FieldingLogic.laserThrowInFlight != 0) {
-        speed *= lbl_3_data_4760[2];
+        speed *= smashStealLaserThrowModifiers[2];
     }
     loopCounter = 0;
     groundY = 0.0f;
@@ -486,7 +486,7 @@ void initializeThrowAngle_Speed_Length(int framesForFielderToGetToLoc, f32* thro
     g_Ball.framesUntilThrowReachesDest = frames;
     g_Ball.throwTimeEstimatesCompleteInd = 0;
     if (g_FieldingLogic.laserThrowInFlight != 0) {
-        fieldingRelatedAnimations(hugeAnimStruct.objects[g_Ball.fielderWBallIndex], 4);
+        starSparks_startForFieldingAbility(hugeAnimStruct.objects[g_Ball.fielderWBallIndex], 4);
     }
 }
 
@@ -933,11 +933,11 @@ void fielderBodyCheck_setStatus_Pos_Velo(int fielderIndex) {
         if (g_FieldingLogic.bodyCheckStageCountdown <= 0) {
             if (fielder->bodyCheckResult == 1) {
                 fielder->bodyCheckStatus = 2;
-                g_FieldingLogic.bodyCheckStageCountdown = lbl_3_data_4880;
+                g_FieldingLogic.bodyCheckStageCountdown = bodyCheckStatus2Frames;
             } else {
                 fielder->bodyCheckStatus = 3;
-                g_FieldingLogic.bodyCheckStageCountdown = bodyCheckFrameRelatedConstants[fielder->CharID][2];
-                fielder->knockOutVelo = lbl_3_data_4878[0];
+                g_FieldingLogic.bodyCheckStageCountdown = bodyCheckAnimFrames[fielder->CharID][2];
+                fielder->knockOutVelo = bodyCheckKnockbackSpeedAndDecay[0];
                 fielder->knockOutAngle = bodyCheckBallAngles[(s8)fielder->lastBaseTouched]._4;
             }
         }
@@ -945,8 +945,8 @@ void fielderBodyCheck_setStatus_Pos_Velo(int fielderIndex) {
         int release;
 
         g_FieldingLogic.bodyCheckStageCountdown--;
-        release = bodyCheckFrameRelatedConstants[fielder->CharID][2] -
-                  bodyCheckFrameRelatedConstants[fielder->CharID][3];
+        release = bodyCheckAnimFrames[fielder->CharID][2] -
+                  bodyCheckAnimFrames[fielder->CharID][3];
         if (release == g_FieldingLogic.bodyCheckStageCountdown && status == 3) {
             knockBallLoose(fielderIndex, 0);
             g_FieldingLogic.knockoutFinished = 1;
@@ -954,7 +954,7 @@ void fielderBodyCheck_setStatus_Pos_Velo(int fielderIndex) {
         }
         if (fielder->bodyCheckStatus == 3) {
             getComponentsFromSAng(fielder->knockOutAngle, &compX, &compZ);
-            fielder->knockOutVelo = fielder->knockOutVelo * lbl_3_data_4878[1];
+            fielder->knockOutVelo = fielder->knockOutVelo * bodyCheckKnockbackSpeedAndDecay[1];
             fielder->velocityX = compX * fielder->knockOutVelo;
             fielder->velocityZ = compZ * fielder->knockOutVelo;
             fielder->currentVelocity = fielder->knockOutVelo;
@@ -1426,7 +1426,7 @@ void checkForBufferedThrow(void) {
         g_FieldingLogic.smash0_normalThrow1 = 1;
         return;
     }
-    if (g_FieldingLogic.framesControlStickPointedInCertainQuadrant <= lbl_3_data_475C && !g_d_GameSettings.minigamesEnabled) {
+    if (g_FieldingLogic.framesControlStickPointedInCertainQuadrant <= bufferedThrowSmashMaxFrames && !g_d_GameSettings.minigamesEnabled) {
         g_FieldingLogic.smash0_normalThrow1 = 0;
         return;
     }
@@ -1504,7 +1504,7 @@ void fielderHasBall(void) {
                 }
                 if (g_FieldingLogic.throwWaitingInd != 0) {
                     g_FieldingLogic.smash0_normalThrow1 = 1;
-                } else if (g_FieldingLogic.framesControlStickPointedInCertainQuadrant <= lbl_3_data_475C &&
+                } else if (g_FieldingLogic.framesControlStickPointedInCertainQuadrant <= bufferedThrowSmashMaxFrames &&
                            !g_d_GameSettings.minigamesEnabled && g_FieldingLogic.locationThrownTo >= 0 &&
                            g_FieldingLogic.locationThrownTo <= COVER_LOCATION_THIRD) {
                     g_FieldingLogic.smash0_normalThrow1 = 0;
@@ -2084,7 +2084,7 @@ void fieldingAIThrowOrChase(int runnerIndex) {
             }
         }
         frames = howManyFramesTheRunnerIsOutOfReach(runnerIndex, 1, &throwStrat, &runStrat);
-        frames += lbl_3_data_1C40;
+        frames += fielderAIThrowFramesMargin;
         if (frames < -45) {
             if ((f32)distFromBall < 15.0f) {
                 runningStratToMakePlay[runnerIndex] = 9;
@@ -2110,7 +2110,7 @@ void fieldingAIThrowOrChase(int runnerIndex) {
         }
     } else if (runner->runningDirectionCode == RUNNER_MOVEMENT_BACKWARDS) {
         frames = howManyFramesTheRunnerIsOutOfReach(runnerIndex, 0, &throwStrat, &runStrat);
-        frames += lbl_3_data_1C40;
+        frames += fielderAIThrowFramesMargin;
         if (frames < -30) {
             if (ballDistCurr > 10.0f) {
                 framesRunnerIsOutOfReach[runnerIndex] = frames;
@@ -2141,7 +2141,7 @@ void fieldingAIThrowOrChase(int runnerIndex) {
             framesRunnerIsOutOfReach[runnerIndex] = -15;
         } else {
             frames = howManyFramesTheRunnerIsOutOfReach(runnerIndex, 1, &throwStrat, &runStrat);
-            frames += lbl_3_data_1C40;
+            frames += fielderAIThrowFramesMargin;
             throwStratToMakePlay[runnerIndex] = throwStrat;
             framesRunnerIsOutOfReach[runnerIndex] = frames;
             runningStratToMakePlay[runnerIndex] = runStrat;
@@ -2165,7 +2165,7 @@ void runnerTimeToCoverBase(int runnerIndex) {
         f32 baseZ = base_MoundCoordinates[base].z;
         coveringFielder = g_FieldingLogic.fielderAssignedLocationIndex[base];
         totalFrames = fielder->throwWindupEstimate + estimatedThrowFramesFromBallHolder(baseX, baseZ);
-        totalFrames += lbl_3_data_1C40;
+        totalFrames += fielderAIThrowFramesMargin;
         ballDist = g_Ball.ballDistanceFromBase[base];
         runFrames = fRunningTimeToDestination(g_Ball.fielderWBallIndex, baseX, baseZ);
     }
@@ -2198,7 +2198,7 @@ void fielderAI_planThrowHomeOnTagUp(int runnerIdx) {
         frames = estimatedThrowFramesFromBallHolder(base_MoundCoordinates[COVER_LOCATION_HOME].x,
                                                     base_MoundCoordinates[COVER_LOCATION_HOME].z);
         frames = fielder->throwWindupEstimate + frames;
-        frames = frames + lbl_3_data_1C40;
+        frames = frames + fielderAIThrowFramesMargin;
         framesToBase = runner->framesToNextBase;
         setThrowStrategy(runnerIdx, 0, frames, framesToBase);
     }
@@ -2220,7 +2220,7 @@ void throwTimeToBase(int baseCounter) {
         f32 baseZ = base_MoundCoordinates[base].z;
         coveringFielder = g_FieldingLogic.fielderAssignedLocationIndex[base];
         totalFrames = fielder->throwWindupEstimate + estimatedThrowFramesFromBallHolder(baseX, baseZ) + 20;
-        totalFrames += lbl_3_data_1C40;
+        totalFrames += fielderAIThrowFramesMargin;
         ballDist = g_Ball.ballDistanceFromBase[base];
         runFrames = fRunningTimeToDestination(g_Ball.fielderWBallIndex, baseX, baseZ);
     }
@@ -2370,8 +2370,8 @@ int fielderAIMakePlay(int targetRunner) {
     g_FieldingLogic.locationThrownTo = strat;
     g_FieldingLogic.smash0_normalThrow1 = 1;
     if (fielderDesperationLevel[targetRunner] >= 4) {
-        int lo = lbl_3_data_1C38[0];
-        int hi = lbl_3_data_1C38[1];
+        int lo = fielderAINormalThrowProb[0];
+        int hi = fielderAINormalThrowProb[1];
         int threshold = lo + (int)((f32)(hi - lo) * g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.fieldingTeamIsHome]);
         int roll = RandomInt_Game(100);
         if (threshold < roll) {
@@ -3234,11 +3234,11 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
             }
         }
     } else {
-        f32 rangeF = (f32)(lbl_3_data_4710[1] - lbl_3_data_4710[0]);
+        f32 rangeF = (f32)(fielderAIThrowDecisionFrames[1] - fielderAIThrowDecisionFrames[0]);
         int limit;
 
         rangeF *= g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.fieldingTeamIsHome];
-        limit = lbl_3_data_4710[0] + (int)rangeF;
+        limit = fielderAIThrowDecisionFrames[0] + (int)rangeF;
 
         if (g_Ball.numberOfThrowsDuringPlay <= 1 && g_Ball.timeSinceBallPickedUp < limit &&
             g_Ball.numberOfThrowsDuringPlay <= 1 &&

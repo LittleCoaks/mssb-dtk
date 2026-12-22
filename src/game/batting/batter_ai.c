@@ -264,8 +264,8 @@ void batterAITrackLastPitch(void) {
     g_AiLogic.lastPitchType = g_Pitcher.TypeOfPitch;
     zone = getPitchZone();
     g_AiLogic.lastPitchBallLocZone = zone;
-    step = (lbl_3_data_4474[1] - lbl_3_data_4474[0]) / (f32)PITCH_ZONE_COUNT;
-    edge = lbl_3_data_4474[0];
+    step = (pitcherMoundMoveLimitsAndSteps[1] - pitcherMoundMoveLimitsAndSteps[0]) / (f32)PITCH_ZONE_COUNT;
+    edge = pitcherMoundMoveLimitsAndSteps[0];
     for (zone = 0; zone < PITCH_ZONE_COUNT - 1; zone++) {
         edge += step;
         if (g_Pitcher.pitcher.x < edge) {
@@ -423,8 +423,8 @@ void batterTrackBallInBox(void) {
         if (RandomInt_Game(100) >= prob) {
             return;
         }
-        step = (lbl_3_data_4474[1] - lbl_3_data_4474[0]) / (f32)PITCH_ZONE_COUNT;
-        edge = lbl_3_data_4474[0];
+        step = (pitcherMoundMoveLimitsAndSteps[1] - pitcherMoundMoveLimitsAndSteps[0]) / (f32)PITCH_ZONE_COUNT;
+        edge = pitcherMoundMoveLimitsAndSteps[0];
         for (zone = 0; zone < PITCH_ZONE_COUNT - 1; zone++) {
             edge += step;
             if (g_Pitcher.pitcher.x < edge) {
@@ -457,9 +457,9 @@ void batterTrackBallInBox(void) {
             pitchX = g_Pitcher.pitchXPosition;
             if (g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WARIO || g_Pitcher.starPitchType == CAPTAIN_STAR_TYPE_WALUIGI) {
                 if (g_Pitcher.warioWaluStarPitchRightLeft == 0) {
-                    pitchX += lbl_3_data_5EB8[0];
+                    pitchX += warioStarPitchOffsetAndDistances[0];
                 } else {
-                    pitchX -= lbl_3_data_5EB8[0];
+                    pitchX -= warioStarPitchOffsetAndDistances[0];
                 }
                 if (g_AiLogic.batterAIGarlicPitchGuess == 0) {
                     pitchX = -pitchX;

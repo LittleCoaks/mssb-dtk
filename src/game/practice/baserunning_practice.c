@@ -16,7 +16,7 @@
 #include "game/match_setup/match_transitions.h"
 #include "game/math/saturating_increment.h"
 
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 extern u8 highLevelSimulationFlag[4];
 
 void baseRunningPracticeControl(void) {
@@ -67,7 +67,7 @@ void baserunningPracticeSetup(void) {
             g_Practice.baserunningActiveRunners[i] = baserunningPractice_activeRunners[g_Practice.practiceLevel * 4 + i];
         }
         practiceSetupRunnerStatus();
-        animRelated[0x9A] = 0;
+        g_MatchHudState[0x9A] = 0;
         highLevelSimulationFlag[2] = 0;
         g_Practice.characterLoadStarted = FALSE;
         updatePracticeTransitionState(PRACTICE_STATE_1);
@@ -138,7 +138,7 @@ void baserunningPracticeRunFrame(void) {
         g_Practice._1ED = 0;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_LIVE_BALL);
-        setDefaultPlayTrackingVariables2();
+        resetPlayAnimFlags();
         break;
     case GAME_STATUS_LIVE_BALL:
         if (g_Practice.instructionNumber < 0 && practice_checkForPause() != 0) {
@@ -169,7 +169,7 @@ void baserunningPracticeRunFrame(void) {
         break;
     case GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY:
         running_resetRunnersAfterFoulBall();
-        initializeSomethingDuringTransition2();
+        clearVsMatchupFlag();
         g_BallsStrikesOuts.strikes = 0;
         g_BallsStrikesOuts.balls = 0;
         g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
@@ -196,7 +196,7 @@ void baserunningPracticeRunFrame(void) {
         g_Practice._1ED = 0;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_LIVE_BALL);
-        setDefaultPlayTrackingVariables2();
+        resetPlayAnimFlags();
         resetAndRunAnimations(0);
         break;
     }

@@ -19,7 +19,7 @@
 
 extern void setScissorMode(int mode);
 extern void fn_8001B224(void);
-extern void fn_3_21C7C(int a, int b);
+extern void cutscene_setActorDisplayState(int a, int b);
 
 extern u8 us80893314[];
 extern u8 us80893310[];
@@ -27,7 +27,7 @@ extern u8 g_BatterAnimState[];
 extern u8 g_UnkThrowing_31ACC[];
 extern u8 g_UnkAnimation_31EAC[];
 extern u8 g_RunnerAnimSlots[];
-extern u8 animRelated[];
+extern u8 g_MatchHudState[];
 
 // Common .bss owned by this TU (0x13748-0x31ACC). MWCC emits common symbols in
 // reverse definition order, so they are defined last-to-first here. mwld
@@ -84,11 +84,11 @@ void replay_start(int alreadyReplayingInd) {
     useReplayInputs();
     camera_resetForAtBat();
     newAtBatPlaySound();
-    animRelated[0xC8] = 0;
+    g_MatchHudState[0xC8] = 0;
     fn_8001B224();
     loadStadiumObjectsForReplay();
     for (i = 0; i < 13; i++) {
-        fn_3_21C7C(i, 1);
+        cutscene_setActorDisplayState(i, 1);
     }
     sound_crowd_EffectsStruct.pitchSoundPlayed = 0;
 }

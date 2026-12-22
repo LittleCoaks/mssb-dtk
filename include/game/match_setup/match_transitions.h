@@ -3,11 +3,11 @@
 
 #include "mssbTypes.h"
 
-BOOL fn_3_6B4C8(void);
-BOOL loadMVPMaybe(void);
+BOOL championshipScreen_loadCaptain(void);
+BOOL loadMVPCharacter(void);
 void animateShadows_nonBall(void);
-void matchTransitionFunction2(void);
+void releaseRunnerActors(void);
 BOOL loadRunnerActors(void);
-BOOL championshipScreenGraphics(void);
+BOOL loadFieldingTeamGraphics(void);
 
 #endif // !__GAME_MATCH_SETUP_MATCH_TRANSITIONS_H_

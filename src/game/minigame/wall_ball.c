@@ -35,7 +35,7 @@
 #include "main/effects/dust.h"
 #include "main/system/sub.h"
 
-extern s16 lbl_3_data_5F3C[];
+extern s16 chargePitchFrames[];
 extern f32 fieldingStartingCoords_regular[];
 extern u8 menuFxVolumes[0x10];
 extern u8 lbl_8037169C[0x1C];
@@ -92,7 +92,7 @@ void wallBallInitializeValues(void) {
     u8 strength;
 
     if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
-        initializeSomethingDuringTransition();
+        clearHudPopupQueue();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_WALLBALL;
 
         for (i = 0; i < 4; i++) {
@@ -1091,7 +1091,7 @@ void wallBallMultiplayer_AIControl(void) {
             base->wallBallAISwitchVar = WALL_BALL_AI_STATE_PERFECT_PITCH_FILL_BAR;
             break;
         case WALL_BALL_AI_STATE_PERFECT_PITCH_FILL_BAR:
-            if (g_Pitcher.windupCountdownUntilBallReleased < lbl_3_data_5F3C[2]) {
+            if (g_Pitcher.windupCountdownUntilBallReleased < chargePitchFrames[2]) {
                 base->wallBallAISwitchVar = WALL_BALL_AI_STATE_UNKNOWN_9;
             } else {
                 g_Minigame.aiInputs[character].buttonInput |= INPUT_BUTTON_A;

@@ -1,13 +1,13 @@
 #include "game/hud/outs_indicator.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
+#include "game/hud/match_hud_state.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/text/text.h"
 #include "main/ui/File_0x80034e20.h"
 #include "main/ui/File_0x8003649c.h"
 #include "main/system/scene_task_list.h"
 #include "main/ui/File_0x80034cec.h"
-extern u8 animRelated[0x124];
 #define REP_HEADER_DATA_FN getRepHeaderData_outsIndicator
 #include "header_rep_data.h"
 
@@ -67,15 +67,15 @@ void outsIndicator_init(void) {
 void outsIndicator_update(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
 
-    if (animRelated[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
-        animRelated[0x97] = 0;
+    if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] != 0 || g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
+        g_MatchHudState[MATCH_HUD_LIVE_BALL_SHOWN] = 0;
         removeGraphicsElementFromScene(cur);
         removeCurrentDrawingItem();
     } else {
         s32 total;
         s32 i;
 
-        *(u16 *)((u8 *)cur + 0x18) += 1;
+        ((OutIndicatorScene*)cur)->frameCount += 1;
         total = g_BallsStrikesOuts.outs;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             total = g_Minigame.toyField_maxOuts - g_Minigame.toyField_outsRemaining;
@@ -83,14 +83,14 @@ void outsIndicator_update(void) {
         for (i = 0; i < 2; i++) {
             s32 state = 3;
 
-            if (*(u16 *)((u8 *)cur + 0x1C) != total) {
+            if (((OutIndicatorScene*)cur)->shownOuts != total) {
                 if (total >= i + 1) {
                     state = 2;
                 }
                 setIndicatorSlotState(cur, i + 1, i + 1, 0x107, state);
             }
         }
-        *(u16 *)((u8 *)cur + 0x1C) = total;
+        ((OutIndicatorScene*)cur)->shownOuts = total;
     }
 }
 
@@ -105,12 +105,12 @@ void outsIndicator_setLamps(DrawingSceneStruct *node) {
     for (i = 0; i < 2; i++) {
         s32 state = 3;
 
-        if (*(u16 *)((u8 *)node + 0x1C) != total) {
+        if (((OutIndicatorScene*)node)->shownOuts != total) {
             if (total >= i + 1) {
                 state = 2;
             }
             setIndicatorSlotState(node, i + 1, i + 1, 0x107, state);
         }
     }
-    *(u16 *)((u8 *)node + 0x1C) = total;
+    ((OutIndicatorScene*)node)->shownOuts = total;
 }

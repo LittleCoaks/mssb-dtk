@@ -29,7 +29,7 @@
 // after pause_menu.c and the main reader there.
 PracticeStruct g_Practice;
 
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 extern u8 highLevelSimulationFlag[4];
 
 extern void fn_80011BE4(int arg0);
@@ -83,8 +83,8 @@ void fieldingPracticeSetup(void) {
         initializeInMemRunner(0, 0);
         g_GameLogic.currentBatterPerTeam[0] = 1;
         g_GameLogic.currentBatterPerTeam[1] = 1;
-        animRelated[0x9A] = 0;
-        animRelated[0x9C] = 0;
+        g_MatchHudState[0x9A] = 0;
+        g_MatchHudState[0x9C] = 0;
         highLevelSimulationFlag[2] = 0;
         g_Practice.aIEnabled = TRUE;
         g_Practice.practiceBatterHandedness = 1;
@@ -205,8 +205,8 @@ void fieldingPracticePrepareNextPlay(void) {
     running_initRunner();
     initializeMiniGameCharacters();
     betweenABSetPitcherBatter();
-    initializeSomethingDuringTransition();
-    initializeSomethingDuringTransition2();
+    clearHudPopupQueue();
+    clearVsMatchupFlag();
     g_BallsStrikesOuts.strikes = 0;
     g_BallsStrikesOuts.balls = 0;
     g_GameLogic.gameStatusStep = 1;
@@ -242,7 +242,7 @@ void fieldingPracticeBeginPlay(void) {
     g_Practice.frames_sincePlayStart = 0;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
-    setDefaultPlayTrackingVariables2();
+    resetPlayAnimFlags();
 }
 
 void fieldingPracticeAtBat(void) {
@@ -469,8 +469,8 @@ void battingPracticeSetup(void) {
         }
         g_GameLogic.currentBatterPerTeam[0] = 1;
         g_GameLogic.currentBatterPerTeam[1] = 1;
-        animRelated[0x9A] = 0;
-        animRelated[0x9C] = 0;
+        g_MatchHudState[0x9A] = 0;
+        g_MatchHudState[0x9C] = 0;
         highLevelSimulationFlag[2] = 0;
         g_Practice.characterLoadStarted = FALSE;
         fn_80011BE4(9);
@@ -595,8 +595,8 @@ void battingPracticePrepareNextPlay(void) {
     running_initRunner();
     initializeMiniGameCharacters();
     betweenABSetPitcherBatter();
-    initializeSomethingDuringTransition();
-    initializeSomethingDuringTransition2();
+    clearHudPopupQueue();
+    clearVsMatchupFlag();
     g_BallsStrikesOuts.strikes = 0;
     g_BallsStrikesOuts.balls = 0;
     g_GameLogic.gameStatusStep = 1;
@@ -637,7 +637,7 @@ void battingPracticeBeginPlay(void) {
     g_Practice.homeRunWaitSkipped = FALSE;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
-    setDefaultPlayTrackingVariables2();
+    resetPlayAnimFlags();
     if (sound_crowd_EffectsStruct.musicFadeState != 0) {
         sound_crowd_EffectsStruct.musicFadeState = 2;
         sound_crowd_EffectsStruct.musicFadeFrames = 0x78;

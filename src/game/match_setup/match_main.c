@@ -9,6 +9,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/animation/animation_dispatch.h"
+#include "game/animation/animation_init.h"
 #include "game/animation/scene_effects.h"
 #include "game/ball/ball_physics.h"
 #include "game/baserunning/play_result_tracking.h"
@@ -45,6 +46,7 @@
 #include "main/model/File_0x80014e50.h"
 #include "main/model/File_0x80014f40.h"
 #include "game/match_setup/pause_menu.h"
+#include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchMain
 #include "header_rep_data.h"
 #include "game/stadium/stadium_draw.h"
@@ -53,9 +55,8 @@
 extern u8 g_System[0x30];
 extern SimulationControl g_SimulationControl;
 extern u8 highLevelSimulationFlag[4];
-extern u8 animRelated[0x124];
-u8 lbl_3_common_bss_134C4[0x284];
-void* lbl_3_common_bss_1323C[1];
+AnimScreenState cutsceneStateStorage;
+AnimScreenState* g_pCutsceneState;
 
 extern void camScript_updateSimulationHold(void);
 extern void soundBank_unloadMinigamePlayers(void);
@@ -65,9 +66,9 @@ extern void toyFieldInit(void);
 extern void minigames_init(void);
 extern void clearScoutState(void);
 extern void practice_postGraphicsUpdate(void);
-extern void fn_3_59C2C(void);
-extern void fn_3_59F40(void);
-extern void fn_3_5A28C(void);
+extern void loadPracticeFiles(void);
+extern void loadMinigameFiles(void);
+extern void loadMatchFiles(void);
 extern void UpdateRandomInts(void);
 extern void practiceSimulation(void);
 extern void toyfieldSimulation(void);
@@ -86,7 +87,7 @@ void gameSimulationFunction(void) {
         } else {
             g_SimulationControl.holdFrames--;
             highLevelSimulationFlag[0] = 1;
-            goto graphics;
+            goto graphics; // an inline helper for this countdown changes the code
         }
     }
     if (g_GameLogic.PauseSimulationFrameCount != 0) {
@@ -118,7 +119,7 @@ graphics:
 }
 
 // .text:0x0005AE9C size:0x228 mapped:0x80699F30
-void transferSomeValuesOnMatchLoad(void) {
+void initMatchSettingsAndStartLoad(void) {
     changeScene(SCENE_TRANSITION_RANDOM_OUT, 0);
     g_GameLogic.framesOfExitingToMenu = 0;
     g_SimulationControl.loadStep = 0;
@@ -131,7 +132,7 @@ void transferSomeValuesOnMatchLoad(void) {
     hugeAnimStruct.actorTables[3] = NULL;
     hugeAnimStruct._307C = 0;
     hugeAnimStruct._307D = 0;
-    animRelated[0xA4] = 0;
+    g_MatchHudState[MATCH_HUD_TRANSITION_TEXTURE_LOADED] = 0;
     g_d_GameSettings._55 = 0;
     g_d_GameSettings.challengeMinigame_baseCoinsEarned = 0;
     g_d_GameSettings.bJMatchRelated = 0;
@@ -157,12 +158,12 @@ void transferSomeValuesOnMatchLoad(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ||
         g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         HUGE_ANIM_FLAG(0x2D7D) = 0;
-        animRelated[0xD7] = 0;
-        currentDrawingItem->func = fn_3_59F40;
+        g_MatchHudState[0xD7] = 0;
+        currentDrawingItem->func = loadMinigameFiles;
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        currentDrawingItem->func = fn_3_59C2C;
+        currentDrawingItem->func = loadPracticeFiles;
     } else {
-        currentDrawingItem->func = fn_3_5A28C;
+        currentDrawingItem->func = loadMatchFiles;
     }
 }
 
@@ -171,14 +172,14 @@ void initMatchAndStartSimulation(void) {
     resetInputTrackers();
     g_SimulationControl.demoExitInd = 0;
     g_SimulationControl._07 = 0;
-    gameInitRelated();
+    initGameState();
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         toyFieldInit();
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         minigames_init();
     }
     g_Minigame.charSoundGroupsLoadedInd = 0;
-    fn_3_6C150();
+    initMatchAnimationState();
     sound_initMatchSound();
     currentDrawingItem->func = gameSimulationFunction;
 }
@@ -205,7 +206,7 @@ void simulate1FrameOfTheGame(void) {
         g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         replay_update();
     }
-    unsure_updateAnimations();
+    updateFielderAndBatterAnimState();
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         practiceSimulation();
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
@@ -220,7 +221,7 @@ void simulate1FrameOfTheGame(void) {
     } else {
         matchAnimations();
     }
-    spriteAnimations();
+    updateSceneEffects();
     if (hugeAnimStruct._3088 != 0) {
         updateStadiumObjects();
     }
@@ -230,7 +231,7 @@ void simulate1FrameOfTheGame(void) {
 }
 
 // .text:0x0005A87C size:0x424 mapped:0x80699910
-void gameInitRelated(void) {
+void initGameState(void) {
     int home;
     u32 mode;
     int i;
@@ -260,7 +261,7 @@ void gameInitRelated(void) {
     g_GameLogic.playOverFadeOutStarted = -1;
     g_GameLogic.PauseSimulationFrameCount = 0;
     g_Practice.practiceLevel = 0;
-    lbl_3_common_bss_1323C[0] = lbl_3_common_bss_134C4;
+    g_pCutsceneState = &cutsceneStateStorage;
     g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_NONE;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_LOAD_PRACTICE_SCREEN;
@@ -353,7 +354,7 @@ void exitToMenuControl(void) {
             g_d_GameSettings.home_AwaySetting ^= 1;
         }
         pauseAnimations();
-        animRelated[0x96] = 1;
+        g_MatchHudState[MATCH_HUD_REMOVE_ALL] = 1;
         if (g_d_GameSettings.minigamesEnabled) {
             soundBank_unloadMinigamePlayers();
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
@@ -402,14 +403,14 @@ void SetGameStatus(int status) {
 }
 
 // .text:0x0005A6A0 size:0x34 mapped:0x80699734
-void configureTeamsForGame_Unused(int arg0, int arg1, int arg2, int arg3) {
-    g_GameLogic.battingTeamIsHome = arg0;
-    g_GameLogic.fieldingTeamIsHome = arg0 ^ 1;
-    g_GameLogic.homeTeamInd = arg1;
-    g_GameLogic.teamBatting = arg1 ^ arg0;
+void configureTeamsForGame_Unused(int battingTeamIsHome, int homeTeamInd, int team0, int team1) {
+    g_GameLogic.battingTeamIsHome = battingTeamIsHome;
+    g_GameLogic.fieldingTeamIsHome = battingTeamIsHome ^ 1;
+    g_GameLogic.homeTeamInd = homeTeamInd;
+    g_GameLogic.teamBatting = homeTeamInd ^ battingTeamIsHome;
     g_GameLogic.teamFielding = g_GameLogic.teamBatting ^ 1;
-    g_GameLogic._1C[0] = arg2;
-    g_GameLogic._1C[1] = arg3;
+    g_GameLogic._1C[0] = team0;
+    g_GameLogic._1C[1] = team1;
 }
 
 // .text:0x0005A684 size:0x1C mapped:0x80699718

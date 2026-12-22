@@ -573,7 +573,7 @@ void drawStadiumObjects(void) {
     }
     g_SceneEffects.sunActive = g_GameLogic.sceneID != SCENE_ID_AT_BAT;
     if (g_SceneEffects.sunActive) {
-        sunRelated(getCameraByMode(0)->view);
+        updateSunScreenPos(getCameraByMode(0)->view);
     }
     prepareStadiumObjectDraw(getCameraByMode(0)->view);
     STADIUM_DRAW_STATE->skyRotation += STADIUM_DRAW_STATE->settings.skyRotationSpeed;

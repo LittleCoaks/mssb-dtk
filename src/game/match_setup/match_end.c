@@ -46,11 +46,11 @@
 #include "main/model/File_0x80014e50.h"
 #include "main/model/File_0x80014f40.h"
 #include "game/match_setup/pause_menu.h"
+#include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchEnd
 #include "header_rep_data.h"
 
 extern u8 g_System[0x30];
-extern u8 animRelated[0x124];
 extern s16 challenge_baseCoinsAwarded[16];
 
 extern u8 challengeTransitionPortraitIDs[];
@@ -62,7 +62,7 @@ extern int messageBox_handleInput(u16 buttons);
 extern void messageBox_close(void);
 extern void messageBox_open(int, int, int, int, int);
 extern void messageBox_setSubstrings(int, int, int, int);
-extern int loadMVPMaybe(void);
+extern int loadMVPCharacter(void);
 extern u8 messageBox[];
 extern u8 menuFxVolumes[];
 extern void startMemoryCardTask(int, int, int, int, int, int, int, int, int);
@@ -74,18 +74,18 @@ void matchEndGameScreenFunction(void) {
     u32 stage = g_GameLogic.gameStatusStep;
 
     if (stage >= 3) {
-        if (pauseControl._12 < 0x7FFE) {
-            (pauseControl._12)++;
+        if (pauseControl.stateFrames < 0x7FFE) {
+            (pauseControl.stateFrames)++;
         } else {
-            pauseControl._12 = 0x7FFF;
+            pauseControl.stateFrames = 0x7FFF;
         }
     }
     switch (stage) {
     case 0:
         pauseControl.cursor = 0;
         pauseControl._1DB = 0;
-        pauseControl._1D8 = 0;
-        pauseControl._12 = 0;
+        pauseControl.side = 0;
+        pauseControl.stateFrames = 0;
         g_GameLogic.scoreBook_teamDisplayed = 0;
         g_GameLogic.scoreBook_batter_pitcherStatsDisplayed = 0;
         g_GameLogic.scoreBook_scrollIndex = 0;
@@ -99,14 +99,14 @@ void matchEndGameScreenFunction(void) {
         break;
     case 1:
         if (diskReadRelated(&CommonUIFiles_matchEnd[1], 0xC) != 0) {
-            animRelated[0x9A] = 0;
-            animRelated[0xD1] = 1;
+            g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
+            g_MatchHudState[MATCH_HUD_END_FILES_LOADED] = 1;
             g_GameLogic.gameStatusStep = 2;
         }
         break;
     case 2:
-        if (loadMVPMaybe() != 0) {
-            fn_3_8C104(-1);
+        if (loadMVPCharacter() != 0) {
+            queueSceneMusic(-1);
             g_GameLogic.gameStatusStep = 3;
         }
         break;
@@ -163,8 +163,8 @@ void matchEndGameScreenFunction(void) {
         break;
     case 8:
         if (g_GameLogic.framesInGameStatus_copy > 0x2D) {
-            pauseControl._1D8 ^= 1;
-            pauseControl._12 = 0;
+            pauseControl.side ^= 1;
+            pauseControl.stateFrames = 0;
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic.gameStatusStep = 7;
         }
@@ -192,7 +192,7 @@ void matchEndGameScreenFunction(void) {
         if (g_GameLogic.framesInGameStatus_copy > 0xA) {
             transitionToReplay();
             g_GameLogic.gameStatusStep = 11;
-            animRelated[0xCD] = 1;
+            g_MatchHudState[MATCH_HUD_SCOREBOARD_REMOVE] = 1;
         }
         break;
     case 11:
@@ -210,13 +210,13 @@ void matchEndGameScreenFunction(void) {
 void endOfGame_menuControl(void) {
     InputStruct* input = &g_Controls[g_System[0x27]];
 
-    if (pauseControl._1D8 == 0) {
+    if (pauseControl.side == 0) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
             if (pauseControl.cursor == 0) {
                 g_GameLogic.gameStatusStep = 9;
                 sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
             } else {
-                animRelated[0xCE] = 1;
+                g_MatchHudState[MATCH_HUD_SCOREBOARD_CLOSE] = 1;
                 g_GameLogic.framesInGameStatus_copy = 0;
                 g_GameLogic.gameStatusStep = 8;
                 sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
@@ -232,7 +232,7 @@ void endOfGame_menuControl(void) {
                 sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, 0);
             }
         }
-    } else if (animRelated[0xD2] == 0) {
+    } else if (g_MatchHudState[MATCH_HUD_STAT_BOOK_BUSY] == 0) {
         if (input->newButtonInput & INPUT_BUTTON_B) {
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic.gameStatusStep = 8;
@@ -425,7 +425,7 @@ void endGame_resetSaveStage(void) {
 }
 
 // .text:0x0005B220 size:0x148 mapped:0x8069A2B4
-int endGame_memoryCardSaveStep(int arg0) {
+int endGame_memoryCardSaveStep(int caller) {
     if (g_GameLogic.frames_memoryCardWriteOnMVP < 0x7FFE) {
         g_GameLogic.frames_memoryCardWriteOnMVP++;
     } else {
@@ -433,7 +433,7 @@ int endGame_memoryCardSaveStep(int arg0) {
     }
     switch (g_GameLogic.endGameStage) {
     case 0:
-        if (arg0 == 1 && g_Minigame.grandPrixInd == 0 && g_Minigame.difficultyUnlockedInd == 0 && g_Minigame.grandPrixUnlockedInd == 0 &&
+        if (caller == 1 && g_Minigame.grandPrixInd == 0 && g_Minigame.difficultyUnlockedInd == 0 && g_Minigame.grandPrixUnlockedInd == 0 &&
             g_Minigame.newRecordRank == 0) {
             return 1;
         }

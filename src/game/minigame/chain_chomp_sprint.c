@@ -41,7 +41,7 @@ extern void fn_80011578(void);
 extern void fn_800115C8(u8 player);
 
 extern u8 menuFxVolumes[];
-extern u16 lbl_3_data_81FC[];
+extern u16 minigameSoundIDs[];
 
 #define CCS_PLAYER_COUNT ((int)ARRAY_SIZE(g_Minigame.ccsAI))
 #define CCS_SEGMENT_COUNT ((int)ARRAY_SIZE(g_Minigame.ccs.segmentItems))
@@ -101,7 +101,7 @@ void ccs_loadGame(void) {
     s32 i;
 
     if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
-        initializeSomethingDuringTransition();
+        clearHudPopupQueue();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT;
         g_Minigame.minigameElapsedFrames = 0;
         g_Minigame.ccs_timePhase = 0;
@@ -299,7 +299,7 @@ void ccs_liveBall(void) {
     }
     if (g_Minigame.minigameFramesRemaining != 0 && --g_Minigame.minigameFramesRemaining < 600 &&
         g_Minigame.minigameFramesRemaining != 0 && g_Minigame.minigameFramesRemaining % 60 == 0) {
-        callSfx(lbl_3_data_81FC[40]);
+        callSfx(minigameSoundIDs[40]);
     }
     ccsAI_update();
     ccs_running_main();

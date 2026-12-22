@@ -30,17 +30,17 @@ void UpdateControllerInputs(void) {
     int i;
     for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         InputStruct* c = &g_Controls[i];
-        PadInputBuffer* src = (PadInputBuffer*)((u8*)&g_PadInput + i * 0x20);
+        PadInput* src = &g_PadInput[i];
         E(u16, INPUT_BUTTON) prev;
         c->_0E = 0;
         prev = c->buttonInput;
-        c->buttonInput = src->_00;
-        c->newButtonInput = src->_02;
-        c->repeatButtonInput = ((u16*)src)[2];
-        c->right_left = ((s8*)src)[0x10];
-        c->up_down = ((s8*)src)[0x11];
-        c->leftTriggerDistance = ((s8*)src)[0x14];
-        c->rightTriggerDistance = ((s8*)src)[0x15];
+        c->buttonInput = src->hold;
+        c->newButtonInput = src->trg;
+        c->repeatButtonInput = src->rep;
+        c->right_left = src->stickX;
+        c->up_down = src->stickY;
+        c->leftTriggerDistance = src->triggerL;
+        c->rightTriggerDistance = src->triggerR;
         if ((c->newButtonInput & INPUT_TRIGGER_L) && (prev & INPUT_TRIGGER_L)) {
             c->newButtonInput &= (u16)~INPUT_TRIGGER_L;
         }

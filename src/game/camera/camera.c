@@ -1433,7 +1433,7 @@ void camera_updateForGameStatus(void) {
     } else if (status == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY || status == GAME_STATUS_PAUSED ||
                status == GAME_STATUS_0xC) {
         resetCameraScene();
-    } else if (lbl_3_common_bss_1323C->activeInd != 0) {
+    } else if (g_pCutsceneState->activeInd != 0) {
         camScript_update();
         resetCameraScene();
     } else if (g_Stats.replayInd != 0 && g_Stats.replayReason != REPLAY_REASON_12 && g_Stats.replayReason != REPLAY_REASON_OTHER) {

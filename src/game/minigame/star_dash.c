@@ -56,8 +56,8 @@ extern void fn_800115C8(s8 player);
 extern void fn_80011578(void);
 extern void fn_80011604(s8 index, u32 value);
 extern u8 menuFxVolumes[0x10];
-extern u16 lbl_3_data_81FC[0x30];
-extern u8 lbl_3_data_88DC[2];
+extern u16 minigameSoundIDs[0x30];
+extern u8 coinSoundCooldownFrames[2];
 
 typedef struct {
     f32 nx;
@@ -203,7 +203,7 @@ void sD_LoadGame(void) {
     int n;
 
     if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
-        initializeSomethingDuringTransition();
+        clearHudPopupQueue();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_STAR_DASH;
         g_Minigame.minigameElapsedFrames = 0;
         g_Minigame.turnOverStatus = MINIGAME_TURN_STATUS_PLAYING;
@@ -373,7 +373,7 @@ void starDashLiveBall(void) {
     }
     if (g_Minigame.minigameFramesRemaining != 0 && --g_Minigame.minigameFramesRemaining < 600 &&
         g_Minigame.minigameFramesRemaining != 0 && g_Minigame.minigameFramesRemaining % 60 == 0) {
-        callSfx(lbl_3_data_81FC[40]);
+        callSfx(minigameSoundIDs[40]);
     }
     sD_UpdateAI();
     miniGameDash();
@@ -792,7 +792,7 @@ void sD_UpdateLooseCoins(void) {
                 g_Minigame.coinFrameCounter[i] = 0;
                 if (sound_crowd_EffectsStruct.coinSoundCooldown == 0) {
                     callSfx(0x2E9);
-                    sound_crowd_EffectsStruct.coinSoundCooldown = lbl_3_data_88DC[1];
+                    sound_crowd_EffectsStruct.coinSoundCooldown = coinSoundCooldownFrames[1];
                 }
             }
         }
@@ -947,7 +947,7 @@ void sD_UpdateCoinBag(void) {
             g_Minigame.coinFrameCounter[coin] = 0;
         }
         callSfx(0x30A);
-        sound_crowd_EffectsStruct.coinSoundCooldown = lbl_3_data_88DC[1];
+        sound_crowd_EffectsStruct.coinSoundCooldown = coinSoundCooldownFrames[1];
         bag->active = FALSE;
     }
 }

@@ -25,6 +25,7 @@
 #include "Dolphin/mtxext.h"
 #include "main/file/dvd_cancel.h"
 #include "HugeAnimStruct.h"
+#include "game/animation/anim_object.h"
 #include "game/animation/scene_fx.h"
 #include "main/file/assets.h"
 
@@ -38,101 +39,62 @@ static inline f64 fabs(f64 x) {
 SceneFx g_SceneEffects;
 extern struct { u8 _00[0x28]; u8 _28; } g_System;
 extern u8 drawBufferIndex;
-typedef struct _SceneQuad {
-    /*0x000*/ u8 _000[0x4];
-    /*0x004*/ f32 x;
-    /*0x008*/ f32 y;
-    /*0x00C*/ f32 scale;
-    /*0x010*/ u8 _010[0xC];
-    /*0x01C*/ f32 rotX;
-    /*0x020*/ f32 rotY;
-    /*0x024*/ f32 rotZ;
-    /*0x028*/ u8 _028[0x10];
-    /*0x038*/ f32 width;
-    /*0x03C*/ f32 height;
-    /*0x040*/ u32 colorFront;
-    /*0x044*/ u32 colorBack;
-} SceneQuad; // size: 0x48
 typedef struct _SceneParticle {
     /*0x000*/ struct _SceneParticle* next;
     /*0x004*/ f32 x;
     /*0x008*/ f32 y;
-    /*0x00C*/ f32 size;
+    /*0x00C*/ f32 scale; // also the draw order: sceneParticle_sortByDepth
     /*0x010*/ f32 velX;
     /*0x014*/ f32 velY;
     /*0x018*/ f32 velZ;
-    /*0x01C*/ f32 _1C;
-    /*0x020*/ f32 _20;
-    /*0x024*/ f32 _24;
-    /*0x028*/ f32 _28;
-    /*0x02C*/ f32 _2C;
-    /*0x030*/ f32 _30;
+    /*0x01C*/ f32 rotX;
+    /*0x020*/ f32 rotY;
+    /*0x024*/ f32 rotZ;
+    /*0x028*/ f32 rotSpeedX;
+    /*0x02C*/ f32 rotSpeedY;
+    /*0x030*/ f32 rotSpeedZ;
     /*0x034*/ u8 _034[0x4];
-    /*0x038*/ f32 _38;
-    /*0x03C*/ f32 _3C;
-    /*0x040*/ u8 _040[0x1];
-    /*0x041*/ u8 _41;
-    /*0x042*/ u8 _42;
-    /*0x043*/ u8 _43;
-    /*0x044*/ u8 _44;
-    /*0x045*/ u8 _45;
-    /*0x046*/ u8 _46;
-    /*0x047*/ u8 _47;
-    /*0x048*/ s16 _48;
-    /*0x04A*/ s16 _4A;
+    /*0x038*/ f32 width;
+    /*0x03C*/ f32 height;
+    /*0x040*/ union {
+        u32 colorFront; // RGBA
+        u8 colorFrontRGBA[4];
+    };
+    /*0x044*/ union {
+        u32 colorBack; // RGBA
+        u8 colorBackRGBA[4];
+    };
+    /*0x048*/ s16 startDelay; // frames until it starts moving
+    /*0x04A*/ s16 index;
 } SceneParticle; // size: 0x4C
-typedef struct _SceneActor {
-    /*0x000*/ u8 _000[0x34];
-    /*0x034*/ VecXYZ pos;
-    /*0x040*/ u8 _040[0x4];
-    /*0x044*/ f32 yaw;
-    /*0x048*/ u8 _048[0x162 - 0x48];
-    /*0x162*/ u16 partBones[0x78];
-    /*0x252*/ E(s8, CHAR_ID) charId;
-    /*0x253*/ u8 _253[0x7];
-    /*0x25A*/ u8 _25A;
-    /*0x25B*/ u8 _25B[0x2];
-    /*0x25D*/ u8 _25D;
-    /*0x25E*/ u8 _25E[0x17];
-    /*0x275*/ u8 _275;
-    /*0x276*/ u8 _276;
-    /*0x277*/ u8 _277[0x2];
-    /*0x279*/ u8 _279;
-    /*0x27A*/ u8 _27A[0x2];
-} SceneActor; // size: 0x27C
 typedef struct _SceneNode {
     /*0x000*/ u8 _000[0x14];
     /*0x014*/ u16 idxA;
     /*0x016*/ u16 idxB;
-    /*0x018*/ s16 _18;
-    /*0x01A*/ u8 _01A[0x26];
+    /*0x018*/ s16 frame;
+    /*0x01A*/ u8 _pad1A[0x26];
 } SceneNode; // size: 0x40
 
 
 // MWCC lays .bss statics out in reverse declaration order.
 static u8 lbl_3_bss_9D00[0x20];
 static s16 lbl_3_bss_9CFE;
-static s16 lbl_3_bss_9CFC;
-static VecXYZ lbl_3_bss_9CE4[2];
+static s16 batterSwingTrailSkipFrame;
+static VecXYZ batterSwingTrailLastPoint[2];
 static VecXYZ batterSwingTrailPoints[2][18];
-static VecXYZ lbl_3_bss_9978[37];
-static VecXYZ lbl_3_bss_996C;
-static u32 lbl_3_bss_9968;
-static f32 lbl_3_bss_9964;
-static s32 lbl_3_bss_9960;
+static VecXYZ sunViewPos[37];
+static VecXYZ sunFlareAxis;
+static u32 fireworkColorSeed;
+static f32 footprintDirX;
+static s32 contactBurstSolidWhite;
 static u8 batterSwingTrailState;
-static s32 lbl_3_bss_9958;
-static s16 lbl_3_bss_9954;
-static s16 lbl_3_bss_9952;
+static s32 batterSwingTrailAlpha;
+static s16 batterSwingTrailFrame;
+static s16 batterSwingTrailPointCount;
 static u8 lbl_3_bss_9950;
 typedef void (*SceneAnimHook)(int);
-typedef struct _ScenePoolObj {
-    /*0x000*/ u8 _000[0x5C];
-    /*0x05C*/ u32 _5C;
-    /*0x060*/ u8 _060[0x21C];
-} ScenePoolObj; // size: 0x27C
-#define ANIM_OBJ(i) ((SceneActor*)hugeAnimStruct.objects[i])
-#define ANIM_POOL(i) ((ScenePoolObj*)hugeAnimStruct.pool[i])
+#define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
+#define ANIM_POOL(i) ((AnimObject*)hugeAnimStruct.pool[i])
 typedef struct _SceneFireSlot {
     /*0x00*/ s32 word0;
     /*0x04*/ s32 _04[2];
@@ -249,11 +211,11 @@ typedef void (*SceneStarFn)(void* arg);
 
 extern void pitcherFire_initTexture(void* arg);
 
-static u8 lbl_3_data_111A8[8] = {
+static u8 stadiumFootprintsEnabled[8] = {
     0, 0, 1, 0, 0, 0, 0, 0,
 };
 
-static u8 lbl_3_data_111B0[24] = {
+static u8 stadiumFootprintColors[24] = {
     0, 0, 0,
     0, 0, 0,
     92, 64, 22,
@@ -264,7 +226,7 @@ static u8 lbl_3_data_111B0[24] = {
     0, 0, 0,
 };
 
-static f32 lbl_3_data_111C8[NUM_CHOOSABLE_CHARACTERS][2] = {
+static f32 footprintSizes[NUM_CHOOSABLE_CHARACTERS][2] = {
     { 1.2f, 1.2f }, { 1.2f, 1.2f }, { 1.5f, 1.5f }, { 0.6f, 0.6f }, { 0.5f, 0.5f }, { 0.5f, 0.5f },
     { 1.4f, 1.4f }, { 0.5f, 0.5f }, { 0.5f, 0.5f }, { 1.5f, 1.5f }, { 1.2f, 1.2f }, { 1.2f, 1.2f },
     { 1.2f, 1.2f }, { 1.2f, 1.2f }, { 1.0f, 1.0f }, { 1.2f, 1.2f }, { 1.3f, 1.3f }, { 1.3f, 1.3f },
@@ -276,13 +238,13 @@ static f32 lbl_3_data_111C8[NUM_CHOOSABLE_CHARACTERS][2] = {
     { 1.2f, 1.2f }, { 1.2f, 1.2f }, { 1.2f, 1.2f }, { 1.2f, 1.2f }, { 1.2f, 1.2f }, { 1.2f, 1.2f },
 };
 
-static u8 lbl_3_data_11378[6] = {
+static u8 effectFileObjectTypes[6] = {
     1, 0, 0, 1, 2, 1,
 };
 
 static MatchFileDescriptor teamStarModelFileDescriptorGame = { ASSET_PROP_TEAM_STAR };
 
-static SceneStarFn lbl_3_data_11390[55] = {
+static SceneStarFn effectFileReadyCallbacks[55] = {
     pitcherFire_initTexture, NULL, NULL, NULL, NULL, NULL,
     NULL, NULL, NULL, NULL, NULL, NULL,
     NULL, NULL, NULL, NULL, NULL, NULL,
@@ -312,7 +274,7 @@ static UIRecordDescriptor contactWordRecords[12] = {
 
 static MatchFileDescriptor contactWordModelsFileDescriptor = { ASSET_PROP_CONTACT_WORDS };
 
-static s32 lbl_3_data_115FC[9] = {
+static s32 batterSwingTrailParams[9] = {
     0, -30000, 0, 0, -180000, 0,
     25, 9, 0,
 };
@@ -324,7 +286,7 @@ static ContactWordBuf contactBurstBuffers[4] = {
     { 0, contactBurst_draw },
 };
 
-static s32 lbl_3_data_12350 = -1;
+static s32 contactBurstFlipY = -1;
 
 static SunLayerSet sunLayers[15] = {
     { {
@@ -509,7 +471,7 @@ static SunLayerSet sunLayers[15] = {
     } },
 };
 
-static f32 lbl_3_data_12CB4 = -1.0f;
+static f32 footprintDirZ = -1.0f;
 
 static s32 lbl_3_data_12CB8[18] = {
     0, 0, 2, 80000, 30000, 78000,
@@ -517,7 +479,7 @@ static s32 lbl_3_data_12CB8[18] = {
     8000000, 0, 0, 40000, 128, 64,
 };
 
-static u32 lbl_3_data_12D00[294] = {
+static u32 fireworkPattern0[294] = {
     0x80928000, 0x80008000, 0x00004000, 0x40000D62, 0x00006D45, 0x4000295D, 0x00004DFD, 0x14F1295D,
     0x00001B60, 0x2564295D, 0x00001B60, 0x5A9B295D, 0x00004DFD, 0x6B0E295D, 0x0000649F, 0x256456A2,
     0x00003202, 0x14F156A2, 0x000012BA, 0x400056A2, 0x00003202, 0x6B0E56A2, 0x0000649F, 0x5A9B56A2,
@@ -557,7 +519,7 @@ static u32 lbl_3_data_12D00[294] = {
     0x0002350F, 0x61AC51B3, 0x00025CA4, 0x54CF51B3, 0x00024000, 0x40006795,
 };
 
-static u32 lbl_3_data_13198[162] = {
+static u32 fireworkPattern1[162] = {
     0x80508000, 0x80008000, 0x00005DAB, 0x53193E5A, 0x00008000, 0x386E3E5A, 0x00005772, 0x28ED3E5A,
     0x000048CC, 0x00003E5A, 0x00002D7F, 0x21DA3E5A, 0x00000223, 0x23353E5A, 0x000019CA, 0x47A83E5A,
     0x00000DAC, 0x71653E5A, 0x00003791, 0x66183E5A, 0x00005B76, 0x7E833E5A, 0x000017D1, 0x22873E5A,
@@ -581,7 +543,7 @@ static u32 lbl_3_data_13198[162] = {
     0x000126FD, 0x5CC83E5A,
 };
 
-static u32 lbl_3_data_13420[162] = {
+static u32 fireworkPattern2[162] = {
     0x80508000, 0x80008000, 0x00006120, 0x38283C7E, 0x000069EF, 0x0F413C7E, 0x00004273, 0x1CE83C7E,
     0x00001E50, 0x07CA3C7E, 0x00001F20, 0x31A53C7E, 0x00000000, 0x4D7A3C7E, 0x000027FC, 0x59B83C7E,
     0x000038E2, 0x7FFF3C7E, 0x000050C6, 0x5DBE3C7E, 0x00007A5A, 0x598A3C7E, 0x00000F90, 0x3F913C7E,
@@ -605,7 +567,7 @@ static u32 lbl_3_data_13420[162] = {
     0x00013EC9, 0x61203C7E,
 };
 
-static u32 lbl_3_data_136A8[162] = {
+static u32 fireworkPattern3[162] = {
     0x80508000, 0x80008000, 0x00005C78, 0x29EB3AC7, 0x000056B2, 0x00003AC7, 0x000035E3, 0x1AA43AC7,
     0x00000C40, 0x13133AC7, 0x00001B81, 0x3A903AC7, 0x0000078B, 0x5FC63AC7, 0x000031C6, 0x5D953AC7,
     0x00004F13, 0x7C1D3AC7, 0x000059EF, 0x534B3AC7, 0x00008000, 0x40EC3AC7, 0x00001185, 0x4D2C3AC7,
@@ -629,7 +591,7 @@ static u32 lbl_3_data_136A8[162] = {
     0x00014A03, 0x5CBB3AC7,
 };
 
-static u32 lbl_3_data_13930[134] = {
+static u32 fireworkPattern4[134] = {
     0x80428000, 0x80008000, 0x00004154, 0x3EAB0104, 0x000078D3, 0x5C744000, 0x00005F1D, 0x072C4000,
     0x000009D5, 0x20E24000, 0x0000238B, 0x762A4000, 0x00004154, 0x3EAB7EFB, 0x00005691, 0x4A1105CF,
     0x00006892, 0x53BB1376, 0x00007499, 0x5A3027E5, 0x00004CBA, 0x296E05CF, 0x00005664, 0x176D1376,
@@ -649,7 +611,7 @@ static u32 lbl_3_data_13930[134] = {
     0x00004BD3, 0x617C736D, 0x00005EC0, 0x6CF85EF1, 0x00004266, 0x75845EF1,
 };
 
-static u32 lbl_3_data_13B48[86] = {
+static u32 fireworkPattern5[86] = {
     0x802A8000, 0x80008000, 0x00004066, 0x3F9900B9, 0x00006033, 0x0C2553F9, 0x00000CF3, 0x2BF12085,
     0x000073DA, 0x2BF12085, 0x0000209A, 0x0C2553F9, 0x0000209A, 0x730C53F9, 0x000073DA, 0x53402085,
     0x00000CF3, 0x53402085, 0x00006033, 0x730C53F9, 0x00002CBF, 0x5F6573C5, 0x00008000, 0x3F994052,
@@ -663,7 +625,7 @@ static u32 lbl_3_data_13B48[86] = {
     0x00002ED2, 0x3F995CC3, 0x00005CD8, 0x2E054052, 0x000023F5, 0x512D4052,
 };
 
-static u32 lbl_3_data_13CA0[86] = {
+static u32 fireworkPattern6[86] = {
     0x802A8000, 0x80008000, 0x00004316, 0x3D0E0354, 0x00005BC9, 0x6E742576, 0x000079B3, 0x34D52576,
     0x00004C24, 0x06932576, 0x00001212, 0x239C2576, 0x00001BBD, 0x63D02576, 0x0000741A, 0x56815CB1,
     0x00006A6F, 0x164D5CB1, 0x00002A63, 0x0BA95CB1, 0x00000C79, 0x45485CB1, 0x00003A08, 0x738A5CB1,
@@ -677,7 +639,7 @@ static u32 lbl_3_data_13CA0[86] = {
     0x00003492, 0x2005759A, 0x000022FC, 0x41E4759A, 0x00003DC4, 0x5D14759A,
 };
 
-static u32 lbl_3_data_13DF8[186] = {
+static u32 fireworkPattern7[186] = {
     0x805C8000, 0x80008000, 0x00004205, 0x3DD30108, 0x00007A46, 0x3DD323CC, 0x00005367, 0x085323CC,
     0x00001483, 0x1CC223CC, 0x00001483, 0x5EE323CC, 0x00005367, 0x735223CC, 0x00006F88, 0x1CC25C0C,
     0x000030A3, 0x08535C0C, 0x000009C5, 0x3DD35C0C, 0x000030A3, 0x73525C0C, 0x00006F88, 0x5EE35C0C,
@@ -704,7 +666,7 @@ static u32 lbl_3_data_13DF8[186] = {
     0x0000674C, 0x3DD37294,
 };
 
-static u32 lbl_3_data_140E0[270] = {
+static u32 fireworkPattern8[270] = {
     0x80868000, 0x80008000, 0x00004000, 0x4000144B, 0x00006717, 0x40002C74, 0x00004C14, 0x1AD22C74,
     0x00002060, 0x29062C74, 0x00002060, 0x56F92C74, 0x00004C14, 0x652D2C74, 0x00005F9F, 0x2906538B,
     0x000033EB, 0x1AD2538B, 0x000018E8, 0x4000538B, 0x000033EB, 0x652D538B, 0x00005F9F, 0x56F9538B,
@@ -741,7 +703,7 @@ static u32 lbl_3_data_140E0[270] = {
     0x0001214F, 0x564B738C, 0x00014BB8, 0x6413738C, 0x000165EE, 0x4000738C,
 };
 
-static u32 lbl_3_data_14518[270] = {
+static u32 fireworkPattern9[270] = {
     0x80868000, 0x80008000, 0x00004000, 0x4000144B, 0x00006717, 0x40002C74, 0x00004C14, 0x1AD22C74,
     0x00002060, 0x29062C74, 0x00002060, 0x56F92C74, 0x00004C14, 0x652D2C74, 0x00005F9F, 0x2906538B,
     0x000033EB, 0x1AD2538B, 0x000018E8, 0x4000538B, 0x000033EB, 0x652D538B, 0x00005F9F, 0x56F9538B,
@@ -778,7 +740,7 @@ static u32 lbl_3_data_14518[270] = {
     0x0001214F, 0x564B738C, 0x00014BB8, 0x6413738C, 0x000165EE, 0x4000738C,
 };
 
-static u32 lbl_3_data_14950[294] = {
+static u32 fireworkPattern10[294] = {
     0x80928000, 0x80008000, 0x00004000, 0x40000D62, 0x00006D45, 0x4000295D, 0x00004DFD, 0x14F1295D,
     0x00001B60, 0x2564295D, 0x00001B60, 0x5A9B295D, 0x00004DFD, 0x6B0E295D, 0x0000649F, 0x256456A2,
     0x00003202, 0x14F156A2, 0x000012BA, 0x400056A2, 0x00003202, 0x6B0E56A2, 0x0000649F, 0x5A9B56A2,
@@ -818,7 +780,7 @@ static u32 lbl_3_data_14950[294] = {
     0x0002350F, 0x61AC51B3, 0x00025CA4, 0x54CF51B3, 0x00024000, 0x40006795,
 };
 
-static u32 lbl_3_data_14DE8[294] = {
+static u32 fireworkPattern11[294] = {
     0x80928000, 0x80008000, 0x00004000, 0x40000D62, 0x00006D45, 0x4000295D, 0x00004DFD, 0x14F1295D,
     0x00001B60, 0x2564295D, 0x00001B60, 0x5A9B295D, 0x00004DFD, 0x6B0E295D, 0x0000649F, 0x256456A2,
     0x00003202, 0x14F156A2, 0x000012BA, 0x400056A2, 0x00003202, 0x6B0E56A2, 0x0000649F, 0x5A9B56A2,
@@ -858,7 +820,7 @@ static u32 lbl_3_data_14DE8[294] = {
     0x0002350F, 0x61AC51B3, 0x00025CA4, 0x54CF51B3, 0x00024000, 0x40006795,
 };
 
-static u32 lbl_3_data_15280[294] = {
+static u32 fireworkPattern12[294] = {
     0x80928000, 0x80008000, 0x00004000, 0x40000D62, 0x00006D45, 0x4000295D, 0x00004DFD, 0x14F1295D,
     0x00001B60, 0x2564295D, 0x00001B60, 0x5A9B295D, 0x00004DFD, 0x6B0E295D, 0x0000649F, 0x256456A2,
     0x00003202, 0x14F156A2, 0x000012BA, 0x400056A2, 0x00003202, 0x6B0E56A2, 0x0000649F, 0x5A9B56A2,
@@ -898,7 +860,7 @@ static u32 lbl_3_data_15280[294] = {
     0x0002350F, 0x61AC51B3, 0x00025CA4, 0x54CF51B3, 0x00024000, 0x40006795,
 };
 
-static u32 lbl_3_data_15718[1486] = {
+static u32 fireworkPattern13[1486] = {
     0x82E68000, 0x80008000, 0x00003FB7, 0x3F6D26E7, 0x0000563B, 0x3F6D34D2, 0x000046AC, 0x2A0434D2,
     0x00002D80, 0x323134D2, 0x00002D80, 0x4CA934D2, 0x000046AC, 0x54D734D2, 0x000051EE, 0x32314B55,
     0x000038C2, 0x2A044B55, 0x00002933, 0x3F6D4B55, 0x000038C2, 0x54D74B55, 0x000051EE, 0x4CA94B55,
@@ -1087,14 +1049,14 @@ static u32 lbl_3_data_15718[1486] = {
     0x00056BB6, 0x30916C3D, 0x00056CF6, 0x3F876D80, 0x00056BB6, 0x4E7E6C3D,
 };
 
-static u32* lbl_3_data_16E50[14] = {
-    lbl_3_data_12D00, lbl_3_data_13198, lbl_3_data_13420, lbl_3_data_136A8,
-    lbl_3_data_13930, lbl_3_data_13B48, lbl_3_data_13CA0, lbl_3_data_13DF8,
-    lbl_3_data_140E0, lbl_3_data_14518, lbl_3_data_14950, lbl_3_data_14DE8,
-    lbl_3_data_15280, lbl_3_data_15718,
+static u32* fireworkPatterns[14] = {
+    fireworkPattern0, fireworkPattern1, fireworkPattern2, fireworkPattern3,
+    fireworkPattern4, fireworkPattern5, fireworkPattern6, fireworkPattern7,
+    fireworkPattern8, fireworkPattern9, fireworkPattern10, fireworkPattern11,
+    fireworkPattern12, fireworkPattern13,
 };
 
-static s32 lbl_3_data_16E88[14] = {
+static s32 fireworkPatternSizes[14] = {
     140000, 70000, 110000, 140000, 100000, 110000, 120000,
     129999, 129999, 129999, 120000, 140000, 129999, 180000,
 };
@@ -1103,12 +1065,12 @@ static u32 lbl_3_data_16EC0[3] = {
     0x8F5C0AFF, 0xFF0000FF, 0xF1DA95FF,
 };
 
-static void* lbl_3_data_16ECC[14] = {
+static void* fireworkPatternColors[14] = {
     NULL, NULL, NULL, NULL, NULL, NULL, NULL,
     NULL, NULL, NULL, NULL, NULL, NULL, NULL,
 };
 
-static u32 lbl_3_data_16F04[16] = {
+static u32 fireworkColors[16] = {
     0xFF4040FF, 0x40FF40FF, 0x4040FFFF, 0xFFFF40FF, 0xFF40FFFF, 0x40FFFFFF, 0xFF6060FF, 0x60FF60FF,
     0x6060FFFF, 0xFFFF60FF, 0xFF60FFFF, 0x60FFFFFF, 0xF5FFFAFF, 0x60FFFFFF, 0xFFD700FF, 0xFF60FFFF,
 };
@@ -1117,19 +1079,19 @@ static u32 lbl_3_data_16F44[8] = {
     0xFFFF60FF, 0x98FB98FF, 0x6060FFFF, 0x7FFFD4FF, 0x60FF60FF, 0xAFEEEEFF, 0x40FFFFFF, 0xFF6060FF,
 };
 
-static SceneFireSlot lbl_3_data_16F64 = {
+static SceneFireSlot fireworkParams = {
     0, { 11, 150000 }, 300,
     { 400, 500, 300, 255, 2, 15, 100, 100, 10, 64, 64, 192, 60, 128 },
 };
 
-static SceneFireSlot lbl_3_data_16FAC = {
+static SceneFireSlot fireworkSwirlParams = {
     0, { 12, 1 }, 480000,
     { 30000, 68000, 40, 20, 101000, 101000, 0, 128, 12000000, 0, 0, 0, 0, 0 },
 };
 
 static f32 lbl_3_data_16FF4[3] = { 0.0f, 0.0f, 0.5f };
 
-static s32 lbl_3_data_17000[54] = {
+static s32 footGroundedHeights[54] = {
     55000, 50000, 50000, 50000, 50000, 25000,
     52999, 24000, 24000, 50000, 50000, 120000,
     50000, 24000, -10010000, 35000, 50000, 50000,
@@ -1203,7 +1165,7 @@ extern void fn_800B27DC(camera_803c639c_s* cam, int a);
 extern SceneUiHandle graphicsRelatedArray[];
 extern void load_Icon(void* scene, int handle, u32 part, u32 element, int frame);
 extern void fn_8003656C(void* scene, int handle, u32 part, u32 element, int frame);
-extern SceneAnimModel* getAnimObjectActor(SceneActor* actor);
+extern SceneAnimModel* getAnimObjectActor(AnimObject* actor);
 extern void spline3D_resample(Vec* out, Vec* points, int count, int outCount);
 
 void sceneFx_clearPaused(void);
@@ -1234,7 +1196,7 @@ void batterSwingTrail_fadeOut(void) {
 // .text:0x000C0770 size:0x30 mapped:0x8070A804
 void batterSwingTrail_stop(void) {
     freeParticleGroupsOfType(0x10);
-    lbl_3_bss_9952 = 0;
+    batterSwingTrailPointCount = 0;
 }
 
 // .text:0x000C0134 size:0x63C mapped:0x806FF1C8
@@ -1244,7 +1206,7 @@ int batterSwingTrail_draw(void) {
     Vec tmp;
     SceneBone* bone;
     SceneAnimModel* model;
-    SceneActor* actor;
+    AnimObject* actor;
     int i;
     int m;
     int color;
@@ -1266,28 +1228,28 @@ int batterSwingTrail_draw(void) {
     state = batterSwingTrailState;
     switch (state) {
     case 0:
-        lbl_3_bss_9958 = 0;
-        lbl_3_bss_9954 = 0;
-        lbl_3_bss_9952 = 1;
-        lbl_3_bss_9CFC = 0;
+        batterSwingTrailAlpha = 0;
+        batterSwingTrailFrame = 0;
+        batterSwingTrailPointCount = 1;
+        batterSwingTrailSkipFrame = 0;
         batterSwingTrailState = state + 1;
         break;
     case 1:
         if (g_System._28 == 0) {
-            lbl_3_bss_9958 += (g_System._28 == 0) << 4;
-            lbl_3_bss_9952 += (lbl_3_bss_9CFC | (g_System._28 != 0)) == 0;
-            if (lbl_3_bss_9958 >= 0xFF) {
-                lbl_3_bss_9958 = 0xFF;
+            batterSwingTrailAlpha += (g_System._28 == 0) << 4;
+            batterSwingTrailPointCount += (batterSwingTrailSkipFrame | (g_System._28 != 0)) == 0;
+            if (batterSwingTrailAlpha >= 0xFF) {
+                batterSwingTrailAlpha = 0xFF;
                 batterSwingTrailState = state + 1;
             }
         }
         break;
     case 3:
         if (g_System._28 == 0) {
-            lbl_3_bss_9958 -= (g_System._28 == 0) << 4;
-            lbl_3_bss_9952 -= (lbl_3_bss_9CFC | (g_System._28 != 0)) == 0;
-            if (lbl_3_bss_9952 < 2) {
-                lbl_3_bss_9958 = 0;
+            batterSwingTrailAlpha -= (g_System._28 == 0) << 4;
+            batterSwingTrailPointCount -= (batterSwingTrailSkipFrame | (g_System._28 != 0)) == 0;
+            if (batterSwingTrailPointCount < 2) {
+                batterSwingTrailAlpha = 0;
                 batterSwingTrailState = 0;
                 return 1;
             }
@@ -1295,24 +1257,24 @@ int batterSwingTrail_draw(void) {
         break;
     }
     if (g_System._28 == 0) {
-        boneIndex = actor->partBones[lbl_3_data_115FC[6]];
+        boneIndex = actor->partBones[batterSwingTrailParams[6]];
         if (boneIndex != 0xFFFF) {
             bone = model->list->bones[boneIndex];
-            off[0].x = (f32)lbl_3_data_115FC[0] / 100000.0f;
-            off[0].y = (f32)lbl_3_data_115FC[1] / 100000.0f;
-            off[0].z = (f32)lbl_3_data_115FC[2] / 100000.0f;
-            off[1].x = (f32)lbl_3_data_115FC[3] / 100000.0f;
-            off[1].y = (f32)lbl_3_data_115FC[4] / 100000.0f;
-            off[1].z = (f32)lbl_3_data_115FC[5] / 100000.0f;
-            if (lbl_3_bss_9952 > 1 && lbl_3_bss_9CFC == 0 && g_System._28 == 0) {
-                batterSwingTrailPoints[0][0].x = lbl_3_bss_9CE4[0].x;
-                batterSwingTrailPoints[0][0].y = lbl_3_bss_9CE4[0].y;
-                batterSwingTrailPoints[0][0].z = lbl_3_bss_9CE4[0].z;
-                batterSwingTrailPoints[1][0].x = lbl_3_bss_9CE4[1].x;
-                batterSwingTrailPoints[1][0].y = lbl_3_bss_9CE4[1].y;
-                batterSwingTrailPoints[1][0].z = lbl_3_bss_9CE4[1].z;
-                memmove(&batterSwingTrailPoints[0][1], &batterSwingTrailPoints[0][0], (lbl_3_bss_9952 - 1) * sizeof(Vec));
-                memmove(&batterSwingTrailPoints[1][1], &batterSwingTrailPoints[1][0], (lbl_3_bss_9952 - 1) * sizeof(Vec));
+            off[0].x = (f32)batterSwingTrailParams[0] / 100000.0f;
+            off[0].y = (f32)batterSwingTrailParams[1] / 100000.0f;
+            off[0].z = (f32)batterSwingTrailParams[2] / 100000.0f;
+            off[1].x = (f32)batterSwingTrailParams[3] / 100000.0f;
+            off[1].y = (f32)batterSwingTrailParams[4] / 100000.0f;
+            off[1].z = (f32)batterSwingTrailParams[5] / 100000.0f;
+            if (batterSwingTrailPointCount > 1 && batterSwingTrailSkipFrame == 0 && g_System._28 == 0) {
+                batterSwingTrailPoints[0][0].x = batterSwingTrailLastPoint[0].x;
+                batterSwingTrailPoints[0][0].y = batterSwingTrailLastPoint[0].y;
+                batterSwingTrailPoints[0][0].z = batterSwingTrailLastPoint[0].z;
+                batterSwingTrailPoints[1][0].x = batterSwingTrailLastPoint[1].x;
+                batterSwingTrailPoints[1][0].y = batterSwingTrailLastPoint[1].y;
+                batterSwingTrailPoints[1][0].z = batterSwingTrailLastPoint[1].z;
+                memmove(&batterSwingTrailPoints[0][1], &batterSwingTrailPoints[0][0], (batterSwingTrailPointCount - 1) * sizeof(Vec));
+                memmove(&batterSwingTrailPoints[1][1], &batterSwingTrailPoints[1][0], (batterSwingTrailPointCount - 1) * sizeof(Vec));
             }
             PSMTXMultVec(bone->worldMtx, &off[0], &tmp);
             batterSwingTrailPoints[0][0].x = actor->pos.x + tmp.x;
@@ -1322,29 +1284,29 @@ int batterSwingTrail_draw(void) {
             batterSwingTrailPoints[1][0].x = actor->pos.x + tmp.x;
             batterSwingTrailPoints[1][0].y = actor->pos.y + tmp.y;
             batterSwingTrailPoints[1][0].z = actor->pos.z + tmp.z;
-            if (lbl_3_bss_9CFC == 0 && g_System._28 == 0) {
-                lbl_3_bss_9CE4[0].x = batterSwingTrailPoints[0][0].x;
-                lbl_3_bss_9CE4[0].y = batterSwingTrailPoints[0][0].y;
-                lbl_3_bss_9CE4[0].z = batterSwingTrailPoints[0][0].z;
-                lbl_3_bss_9CE4[1].x = batterSwingTrailPoints[1][0].x;
-                lbl_3_bss_9CE4[1].y = batterSwingTrailPoints[1][0].y;
-                lbl_3_bss_9CE4[1].z = batterSwingTrailPoints[1][0].z;
+            if (batterSwingTrailSkipFrame == 0 && g_System._28 == 0) {
+                batterSwingTrailLastPoint[0].x = batterSwingTrailPoints[0][0].x;
+                batterSwingTrailLastPoint[0].y = batterSwingTrailPoints[0][0].y;
+                batterSwingTrailLastPoint[0].z = batterSwingTrailPoints[0][0].z;
+                batterSwingTrailLastPoint[1].x = batterSwingTrailPoints[1][0].x;
+                batterSwingTrailLastPoint[1].y = batterSwingTrailPoints[1][0].y;
+                batterSwingTrailLastPoint[1].z = batterSwingTrailPoints[1][0].z;
             }
         }
-        lbl_3_bss_9954 = (lbl_3_bss_9954 + (g_System._28 == 0)) % 16;
+        batterSwingTrailFrame = (batterSwingTrailFrame + (g_System._28 == 0)) % 16;
     }
-    if (lbl_3_bss_9952 >= 3) {
-        spline3D_resample(spline[0], (Vec*)batterSwingTrailPoints[0], lbl_3_bss_9952, lbl_3_bss_9952 * 3 + 1);
-        spline3D_resample(spline[1], (Vec*)batterSwingTrailPoints[1], lbl_3_bss_9952, lbl_3_bss_9952 * 3 + 1);
+    if (batterSwingTrailPointCount >= 3) {
+        spline3D_resample(spline[0], (Vec*)batterSwingTrailPoints[0], batterSwingTrailPointCount, batterSwingTrailPointCount * 3 + 1);
+        spline3D_resample(spline[1], (Vec*)batterSwingTrailPoints[1], batterSwingTrailPointCount, batterSwingTrailPointCount * 3 + 1);
         GXLoadPosMtxImm(returnFloatFromModeIndex(returnsCurrentMode())->view, GX_PNMTX0);
         fn_80033B58((void*)g_SceneEffects.texture, 1, 0, 0);
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
         GXSetCullMode(GX_CULL_NONE);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
-        GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, ((lbl_3_bss_9952 - 1) * 3 + 1) * 2);
-        m = (lbl_3_bss_9952 - 1) * 3;
-        for (i = 0; i < (lbl_3_bss_9952 - 1) * 3 + 1; i++) {
-            color = (lbl_3_bss_9958 - i * lbl_3_bss_9958 / m) | 0xFFFFFF00;
+        GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, ((batterSwingTrailPointCount - 1) * 3 + 1) * 2);
+        m = (batterSwingTrailPointCount - 1) * 3;
+        for (i = 0; i < (batterSwingTrailPointCount - 1) * 3 + 1; i++) {
+            color = (batterSwingTrailAlpha - i * batterSwingTrailAlpha / m) | 0xFFFFFF00;
             GXPosition3f32(spline[0][i].x, spline[0][i].y, spline[0][i].z);
             GXColor1u32(color);
             t = (f32)i / (f32)m;
@@ -1355,7 +1317,7 @@ int batterSwingTrail_draw(void) {
         }
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     }
-    lbl_3_bss_9CFC = (lbl_3_bss_9CFC + 2 - (g_System._28 == 0)) % 2;
+    batterSwingTrailSkipFrame = (batterSwingTrailSkipFrame + 2 - (g_System._28 == 0)) % 2;
     return 0;
 }
 
@@ -1524,10 +1486,10 @@ void spriteAnim_draw(HudObj* obj, Mtx view, Vec* origin, HudEvalFn eval) {
 }
 
 // .text:0x000BF878 size:0x80 mapped:0x806FE90C
-BOOL maybeLoadHUDObjectFromMemory(void) {
+BOOL sceneFx_requestEffectFile(void) {
     if (g_DiskLoader.loadStatus.bytes[1] == 1) {
         g_SceneEffects.hudModel = ARAMTransfer(&teamStarModelFileDescriptorGame, 0, 0, 0);
-        insertSceneTask(maybeHudRelated, 0);
+        insertSceneTask(sceneFx_initEffectFile, 0);
         g_SceneEffects.hudLoaded = TRUE;
         return TRUE;
     }
@@ -1535,29 +1497,29 @@ BOOL maybeLoadHUDObjectFromMemory(void) {
 }
 
 // .text:0x000BF6C0 size:0x1B8 mapped:0x806FE754
-void maybeHudRelated(void) {
+void sceneFx_initEffectFile(void) {
     u32 out[6];
     u8* hud;
     int i;
-    SceneActor* actor;
+    AnimObject* actor;
 
     if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-        processStadiumFileObjects(lbl_3_data_11378, 6, (u8*)g_SceneEffects.hudModel, out);
-        g_SceneEffects.texture = *(u32*)g_SceneEffects.hudModel;
+        processStadiumFileObjects(effectFileObjectTypes, 6, (u8*)g_SceneEffects.hudModel, out);
+        g_SceneEffects.texture = ((u32*)g_SceneEffects.hudModel)[0];
         setEffectTexture((void*)g_SceneEffects.texture);
         fn_80035750(((void**)g_SceneEffects.hudModel)[1], ((void**)g_SceneEffects.hudModel)[2], 4);
         hugeAnimStruct.actorTables[4] = ActorObjectInitTable(1);
         animateBallRelated(hugeAnimStruct.actorTables[4], 0, 0, ((void**)g_SceneEffects.hudModel)[out[4]], 0, 0);
-        resetShadowBlobs(lbl_3_data_111A8[g_d_GameSettings.StadiumID]);
-        setShadowBlobColor(lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3], lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3 + 1], lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3 + 2]);
-        hud = *(u8**)((u8*)g_SceneEffects.hudModel + 0x18);
+        resetShadowBlobs(stadiumFootprintsEnabled[g_d_GameSettings.StadiumID]);
+        setShadowBlobColor(stadiumFootprintColors[g_d_GameSettings.StadiumID * 3], stadiumFootprintColors[g_d_GameSettings.StadiumID * 3 + 1], stadiumFootprintColors[g_d_GameSettings.StadiumID * 3 + 2]);
+        hud = ((u8**)g_SceneEffects.hudModel)[6];
         g_SceneEffects._3B1 = 1;
         for (i = 0; i < 13; i++) {
             actor = ANIM_OBJ(i);
             if (actor != NULL) {
-                fn_8003A6B0(i, hud + 4, lbl_3_data_111C8[actor->charId][0], lbl_3_data_111C8[actor->charId][1]);
+                fn_8003A6B0(i, hud + 4, footprintSizes[actor->charId][0], footprintSizes[actor->charId][1]);
             } else {
-                fn_8003A6B0(i, hud + 4, lbl_3_data_111C8[0][0], lbl_3_data_111C8[0][1]);
+                fn_8003A6B0(i, hud + 4, footprintSizes[0][0], footprintSizes[0][1]);
             }
         }
         ballTrail_initTextures((void*)g_SceneEffects.texture);
@@ -1771,21 +1733,21 @@ void pauseStateOnStadiums(void) {
 }
 
 // .text:0x000BF070 size:0xE8 mapped:0x806FE104
-void fn_3_BF070(void) {
+void footprints_init(void) {
     u8* hud;
     int i;
-    SceneActor* actor;
+    AnimObject* actor;
 
-    resetShadowBlobs(lbl_3_data_111A8[g_d_GameSettings.StadiumID]);
-    setShadowBlobColor(lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3], lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3 + 1], lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3 + 2]);
-    hud = *(u8**)((u8*)g_SceneEffects.hudModel + 0x18);
+    resetShadowBlobs(stadiumFootprintsEnabled[g_d_GameSettings.StadiumID]);
+    setShadowBlobColor(stadiumFootprintColors[g_d_GameSettings.StadiumID * 3], stadiumFootprintColors[g_d_GameSettings.StadiumID * 3 + 1], stadiumFootprintColors[g_d_GameSettings.StadiumID * 3 + 2]);
+    hud = ((u8**)g_SceneEffects.hudModel)[6];
     g_SceneEffects._3B1 = 1;
     for (i = 0; i < 13; i++) {
         actor = ANIM_OBJ(i);
         if (actor != NULL) {
-            fn_8003A6B0(i, hud + 4, lbl_3_data_111C8[actor->charId][0], lbl_3_data_111C8[actor->charId][1]);
+            fn_8003A6B0(i, hud + 4, footprintSizes[actor->charId][0], footprintSizes[actor->charId][1]);
         } else {
-            fn_8003A6B0(i, hud + 4, lbl_3_data_111C8[0][0], lbl_3_data_111C8[0][1]);
+            fn_8003A6B0(i, hud + 4, footprintSizes[0][0], footprintSizes[0][1]);
         }
     }
 }
@@ -1796,7 +1758,7 @@ void contactWord_init(void) {
 
     g_SceneEffects.sceneItem = item;
     addGraphicsElementToScene(item, contactWordRecords);
-    ((SceneNode*)item)->_18 = 0;
+    ((SceneNode*)item)->frame = 0;
     currentDrawingItem->func = contactWord_update;
     g_SceneEffects.flags = 0;
 }
@@ -1810,7 +1772,7 @@ void contactWord_update(void) {
     SceneNode* node = (SceneNode*)currentDrawingItem;
     Vec pos;
     SceneAnimModel* pitcherModel;
-    SceneActor* actor;
+    AnimObject* actor;
     u8 alpha;
     int i;
 
@@ -1818,37 +1780,37 @@ void contactWord_update(void) {
         removeCurrentDrawingItem();
         return;
     }
-    if (g_SceneEffects.flags & 3) {
+    if (g_SceneEffects.flags & SCENE_FX_CONTACT_WORD) {
         if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
             UI_REC(g_SceneEffects.contactHandle)->flags &= ~2;
             UI_REC(g_SceneEffects.contactHandle)->frame = 0;
-            g_SceneEffects.flags &= ~3;
+            g_SceneEffects.flags &= ~SCENE_FX_CONTACT_WORD;
         } else {
             UI_REC(g_SceneEffects.contactKind)->x = g_SceneEffects.contactPos.x;
             UI_REC(g_SceneEffects.contactKind)->y = g_SceneEffects.contactPos.y;
             UI_REC(g_SceneEffects.contactKind)->z = g_SceneEffects.contactPos.z;
-            if (g_SceneEffects.flags & 1) {
+            if (g_SceneEffects.flags & SCENE_FX_CONTACT_WORD_START) {
                 if (g_SceneEffects.contactKind == 4) {
                     g_SceneEffects.contactHandle = 3;
                 } else {
                     g_SceneEffects.contactHandle = g_SceneEffects.contactKind;
                 }
                 UI_REC(g_SceneEffects.contactHandle)->flags |= 2;
-                g_SceneEffects.flags &= ~3;
-                g_SceneEffects.flags |= 2;
+                g_SceneEffects.flags &= ~SCENE_FX_CONTACT_WORD;
+                g_SceneEffects.flags |= SCENE_FX_CONTACT_WORD_RUNNING;
                 if (g_SceneEffects.contactKind == 4) {
-                    g_SceneEffects.flags |= 0x40;
+                    g_SceneEffects.flags |= SCENE_FX_CAPTAIN_SWING_START;
                 }
             } else if (uiRecordDone(UI_REC(g_SceneEffects.contactHandle))) {
                 if (g_Ball.framesSinceHit > 0) {
                     UI_REC(g_SceneEffects.contactHandle)->flags &= ~2;
                     UI_REC(g_SceneEffects.contactHandle)->frame = 0;
-                    g_SceneEffects.flags &= ~3;
+                    g_SceneEffects.flags &= ~SCENE_FX_CONTACT_WORD;
                 }
             }
         }
     }
-    if (g_SceneEffects.flags & 0x30) {
+    if (g_SceneEffects.flags & SCENE_FX_STAR_PITCH) {
         if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
             UI_REC(7)->flags &= ~2;
             UI_REC(7)->frame = 0;
@@ -1856,7 +1818,7 @@ void contactWord_update(void) {
             UI_REC(9)->flags &= ~2;
             UI_REC(8)->frame = 0;
             UI_REC(9)->frame = 0;
-            g_SceneEffects.flags &= ~0x30;
+            g_SceneEffects.flags &= ~SCENE_FX_STAR_PITCH;
         } else {
             // Only the first actor with the pitcher character ID controls the overlay.
             pitcherModel = NULL;
@@ -1885,9 +1847,9 @@ void contactWord_update(void) {
             for (i = 1; i < 5; i++) {
                 fn_8003656C(node, 6, i, 0x11, g_SceneEffects.starEffectCaptain - 1);
             }
-            if (g_SceneEffects.flags & 0x10) {
-                g_SceneEffects.flags &= ~0x30;
-                g_SceneEffects.flags |= 0x20;
+            if (g_SceneEffects.flags & SCENE_FX_STAR_PITCH_START) {
+                g_SceneEffects.flags &= ~SCENE_FX_STAR_PITCH;
+                g_SceneEffects.flags |= SCENE_FX_STAR_PITCH_RUNNING;
                 UI_REC(7)->x = 320.0f + pos.x;
                 UI_REC(7)->y = 224.0f - pos.y;
                 UI_REC(7)->z = 0.0f;
@@ -1911,24 +1873,24 @@ void contactWord_update(void) {
                     contactBurst_startAtBatter();
                     playSoundEffect(0x1A6);
                 } else {
-                    g_SceneEffects.flags &= ~0x30;
+                    g_SceneEffects.flags &= ~SCENE_FX_STAR_PITCH;
                 }
             } else if ((UI_REC(8)->frame >> 16) == 0x3C) {
                 UI_REC(8)->flags &= ~2;
                 UI_REC(9)->flags &= ~2;
                 UI_REC(8)->frame = 0;
                 UI_REC(9)->frame = 0;
-                g_SceneEffects.flags &= ~0x30;
+                g_SceneEffects.flags &= ~SCENE_FX_STAR_PITCH;
             }
         }
     }
-    if (g_SceneEffects.flags & 0xC0) {
+    if (g_SceneEffects.flags & SCENE_FX_CAPTAIN_SWING) {
         if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
             UI_REC(5)->flags &= ~2;
             UI_REC(6)->flags &= ~2;
             UI_REC(5)->frame = 0;
             UI_REC(6)->frame = 0;
-            g_SceneEffects.flags &= ~0xC0;
+            g_SceneEffects.flags &= ~SCENE_FX_CAPTAIN_SWING;
         } else if (g_SceneEffects.starEffectCaptain != 0) {
             PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&g_SceneEffects.starSwingEffectPos, &pos);
             PSMTX44MultVec(returnFloatFromModeIndex(0)->proj, &pos, &pos);
@@ -1946,27 +1908,27 @@ void contactWord_update(void) {
             UI_REC(6)->x = 320.0f;
             UI_REC(6)->y = 224.0f;
             UI_REC(6)->z = 0.0f;
-            if (g_SceneEffects.flags & 0x40) {
+            if (g_SceneEffects.flags & SCENE_FX_CAPTAIN_SWING_START) {
                 UI_REC(5)->flags |= 2;
                 UI_REC(6)->flags |= 2;
-                g_SceneEffects.flags &= ~0xC0;
-                g_SceneEffects.flags |= 0x80;
+                g_SceneEffects.flags &= ~SCENE_FX_CAPTAIN_SWING;
+                g_SceneEffects.flags |= SCENE_FX_CAPTAIN_SWING_RUNNING;
             } else if ((UI_REC(5)->frame >> 16) == 0x34) {
                 UI_REC(5)->flags &= ~2;
                 UI_REC(6)->flags &= ~2;
                 UI_REC(5)->frame = 0;
                 UI_REC(6)->frame = 0;
-                g_SceneEffects.flags &= ~0xC0;
+                g_SceneEffects.flags &= ~SCENE_FX_CAPTAIN_SWING;
             }
         } else {
-            g_SceneEffects.flags &= ~0xC0;
+            g_SceneEffects.flags &= ~SCENE_FX_CAPTAIN_SWING;
         }
     }
-    if (g_SceneEffects.flags & 0x300) {
+    if (g_SceneEffects.flags & SCENE_FX_STAR_SWING) {
         if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
             UI_REC(4)->flags &= ~2;
             UI_REC(4)->frame = 0;
-            g_SceneEffects.flags &= ~0x300;
+            g_SceneEffects.flags &= ~SCENE_FX_STAR_SWING;
         } else {
             PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&g_SceneEffects.starSwingEffectPos, &pos);
             PSMTX44MultVec(returnFloatFromModeIndex(0)->proj, &pos, &pos);
@@ -1975,36 +1937,36 @@ void contactWord_update(void) {
             UI_REC(4)->x = 320.0f + pos.x;
             UI_REC(4)->y = 224.0f - pos.y;
             UI_REC(4)->z = 0.0f;
-            if (g_SceneEffects.flags & 0x100) {
+            if (g_SceneEffects.flags & SCENE_FX_STAR_SWING_START) {
                 UI_REC(4)->flags |= 2;
-                g_SceneEffects.flags &= ~0x300;
-                g_SceneEffects.flags |= 0x200;
+                g_SceneEffects.flags &= ~SCENE_FX_STAR_SWING;
+                g_SceneEffects.flags |= SCENE_FX_STAR_SWING_RUNNING;
                 playSoundEffect(0x1A5);
             } else if ((UI_REC(4)->frame >> 16) == 0x23) {
                 UI_REC(4)->flags &= ~2;
                 UI_REC(4)->frame = 0;
-                g_SceneEffects.flags &= ~0x300;
+                g_SceneEffects.flags &= ~SCENE_FX_STAR_SWING;
                 playSoundEffect(0x1A6);
             }
         }
     }
-    if (g_SceneEffects.flags & 0xC) {
+    if (g_SceneEffects.flags & SCENE_FX_STAR_MARKER) {
         if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
             UI_REC(10)->flags &= ~2;
             UI_REC(10)->frame = 0;
-            g_SceneEffects.flags &= ~0xC;
+            g_SceneEffects.flags &= ~SCENE_FX_STAR_MARKER;
         } else {
             UI_REC(10)->x = g_SceneEffects.starMarker.pos.x;
             UI_REC(10)->y = g_SceneEffects.starMarker.pos.y;
             UI_REC(10)->z = g_SceneEffects.starMarker.pos.z;
-            if (g_SceneEffects.flags & 4) {
+            if (g_SceneEffects.flags & SCENE_FX_STAR_MARKER_START) {
                 UI_REC(10)->flags |= 2;
-                g_SceneEffects.flags &= ~0xC;
-                g_SceneEffects.flags |= 8;
+                g_SceneEffects.flags &= ~SCENE_FX_STAR_MARKER;
+                g_SceneEffects.flags |= SCENE_FX_STAR_MARKER_RUNNING;
             } else if (g_SceneEffects.starMarker.active == 0) {
                 UI_REC(10)->flags &= ~2;
                 UI_REC(10)->frame = 0;
-                g_SceneEffects.flags &= ~0xC;
+                g_SceneEffects.flags &= ~SCENE_FX_STAR_MARKER;
             } else if (uiRecordDone(UI_REC(10))) {
                 UI_REC(10)->frame = 0;
             }
@@ -2016,7 +1978,7 @@ void contactWord_update(void) {
 void setContactWordSprite(int kind, f32 x, f32 y, f32 z) {
     DrawingSceneStruct* item;
 
-    g_SceneEffects.flags |= 1;
+    g_SceneEffects.flags |= SCENE_FX_CONTACT_WORD_START;
     g_SceneEffects.contactPos.x = x;
     g_SceneEffects.contactPos.y = y;
     g_SceneEffects.contactPos.z = z;
@@ -2037,7 +1999,7 @@ void contactBurst_queueAtBall(void) {
 // .text:0x000BDF74 size:0x1CC mapped:0x806FD008
 void contactBurst_startAtBall(void) {
     ContactWordNode* node = (ContactWordNode*)currentDrawingItem;
-    f32* ball;
+    VecXYZ* ball;
     int i;
 
     if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
@@ -2045,10 +2007,10 @@ void contactBurst_startAtBall(void) {
     } else if (node->state != 0) {
         node->state--;
     } else {
-        ball = (f32*)((u8*)&g_Ball + 0x354);
-        node->pos.x = ball[0];
-        node->pos.y = -ball[1];
-        node->pos.z = ball[2];
+        ball = &g_Ball.physicsSubstruct.futureCoordsAndDist[0].pos;
+        node->pos.x = ball->x;
+        node->pos.y = -ball->y;
+        node->pos.z = ball->z;
         node->count = framesToSwitchCam[1] - 2;
         node->buf = &contactBurstBuffers[2];
         for (i = 0; i < 96; i++) {
@@ -2119,7 +2081,7 @@ void contactBurst_draw(ContactWordBuf* buf) {
     int t;
     int count;
 
-    if (lbl_3_bss_9960 != 0) {
+    if (contactBurstSolidWhite != 0) {
         colors.outer = 0xFFFFFFFF;
         colors.inner = colors.outer;
     } else {
@@ -2136,7 +2098,7 @@ void contactBurst_draw(ContactWordBuf* buf) {
         }
     }
     scale = 0.00078125f * buf->invZoom;
-    projectPointsToScreen(getCameraByMode(0), buf->view, (Vec*)&buf->pos, pos, 1, lbl_3_data_12350);
+    projectPointsToScreen(getCameraByMode(0), buf->view, (Vec*)&buf->pos, pos, 1, contactBurstFlipY);
     cx = (-(640.0f * pos[0] + -320.0f)) * scale;
     cy = (-(448.0f * pos[1] + -224.0f)) * scale;
     GXClearVtxDesc();
@@ -2180,12 +2142,12 @@ void contactBurst_draw(ContactWordBuf* buf) {
 
 // .text:0x000BD8D8 size:0x24 mapped:0x806FC96C
 void stadiumStar_installDrawHooks(void) {
-    hugeAnimStruct.hookA = fn_3_BD80C;
-    hugeAnimStruct.hookB = fn_3_BD7DC;
+    hugeAnimStruct.hookA = stadiumStar_setTransforms;
+    hugeAnimStruct.hookB = stadiumStar_draw;
 }
 
 // .text:0x000BD80C size:0xCC mapped:0x806FC8A0
-void fn_3_BD80C(int arg) {
+void stadiumStar_setTransforms(int tick) {
     SceneStarMarker* star;
     int i;
 
@@ -2200,12 +2162,12 @@ void fn_3_BD80C(int arg) {
                                hugeAnimStruct.lights[1], hugeAnimStruct.lights[2], hugeAnimStruct.lights[3]);
         }
     }
-    fn_800BD8C4(hugeAnimStruct.actorTables[4], arg);
+    fn_800BD8C4(hugeAnimStruct.actorTables[4], tick);
 }
 
 // .text:0x000BD7DC size:0x30 mapped:0x806FC870
-void fn_3_BD7DC(int arg) {
-    drawActorObjectTable(hugeAnimStruct.actorTables[4], arg);
+void stadiumStar_draw(int group) {
+    drawActorObjectTable(hugeAnimStruct.actorTables[4], group);
 }
 
 // .text:0x000BD7D8 size:0x4 mapped:0x806FC86C
@@ -2218,12 +2180,12 @@ BOOL fn_3_BD7D0(void) {
 }
 
 // .text:0x000BD758 size:0x78 mapped:0x806FC7EC
-void fn_3_BD758(void) {
+void sceneFx_runFileReadyCallback(void) {
     SceneNode* node = (SceneNode*)currentDrawingItem;
 
     if (g_DiskLoader.loadStatus.bytes[1] == 1) {
         g_SceneEffects._418 = 0;
-        lbl_3_data_11390[node->idxA](g_SceneEffects._40C[node->idxB]);
+        effectFileReadyCallbacks[node->idxA](g_SceneEffects.effectFiles[node->idxB]);
         removeCurrentDrawingItem();
     }
 }
@@ -2316,27 +2278,27 @@ void captainStarEffect_stop(void) {
 }
 
 // .text:0x000BD434 size:0xBC mapped:0x806FC4C8
-void setSunLocation(int a, int b) {
+void setSunLocation(int stadiumID, int timeOfDay) {
     SunLayer* layer;
     int i;
 
-    g_SceneEffects.sunLayers = sunLayers[a + b * 7].layers;
+    g_SceneEffects.sunLayers = sunLayers[stadiumID + timeOfDay * 7].layers;
     g_SceneEffects.sunPeriod = 0x1518;
     g_SceneEffects.sunTick = 0;
-    g_SceneEffects._3D0 = 0.3125f;
-    g_SceneEffects._3D4 = 0.0002f;
-    g_SceneEffects._3D8 = 0.5f;
+    g_SceneEffects.sunFlareTilt = 0.3125f;
+    g_SceneEffects.sunFlareSpin = 0.0002f;
+    g_SceneEffects.sunFlareStretch = 0.5f;
     for (i = 0, layer = g_SceneEffects.sunLayers; layer->kind < 4; layer++, i++) {
     }
     g_SceneEffects.sunActive = TRUE;
     g_SceneEffects.sunPos.x = g_SceneEffects.sunLayers[i].pos.x;
     g_SceneEffects.sunPos.y = g_SceneEffects.sunLayers[i].pos.y;
     g_SceneEffects.sunPos.z = g_SceneEffects.sunLayers[i].pos.z;
-    g_SceneEffects._3DC = 128.0f;
+    g_SceneEffects.sunFlareSize = 128.0f;
 }
 
 // .text:0x000BD1D8 size:0x25C mapped:0x806FC26C
-void sunRelated(Mtx view) {
+void updateSunScreenPos(Mtx view) {
     camera_803c639c_s* cam = getCameraByMode(0);
     f32 invZoom = 1.0f / cam->zoom;
     VecSrcDst seg;
@@ -2354,25 +2316,25 @@ void sunRelated(Mtx view) {
 
     g_SceneEffects.sunTick = (u32)(g_SceneEffects.sunTick + 1) % (u32)g_SceneEffects.sunPeriod;
     PSVECScale((Vec*)&g_SceneEffects.sunPos, 1.0f, &tmp);
-    PSMTXMultVec(view, &tmp, (Vec*)&lbl_3_bss_9978[0]);
-    if (lbl_3_bss_9978[0].z <= -1.0f) {
-        halfH = -448.0f * lbl_3_bss_9978[0].z / 2 / -1280.0f * invZoom;
-        halfW = 640.0f * lbl_3_bss_9978[0].z / 2 / -1280.0f * invZoom;
-        top = 384.0f + lbl_3_bss_9978[0].y;
+    PSMTXMultVec(view, &tmp, (Vec*)&sunViewPos[0]);
+    if (sunViewPos[0].z <= -1.0f) {
+        halfH = -448.0f * sunViewPos[0].z / 2 / -1280.0f * invZoom;
+        halfW = 640.0f * sunViewPos[0].z / 2 / -1280.0f * invZoom;
+        top = 384.0f + sunViewPos[0].y;
         negW = -halfW;
         negH = -halfH;
-        bottom = lbl_3_bss_9978[0].y - 384.0f;
-        right = 384.0f + lbl_3_bss_9978[0].x;
-        left = lbl_3_bss_9978[0].x - 384.0f;
+        bottom = sunViewPos[0].y - 384.0f;
+        right = 384.0f + sunViewPos[0].x;
+        left = sunViewPos[0].x - 384.0f;
         inside = FALSE;
         if (halfH < top && bottom < negH && halfW > left && right > negW) {
             inside = TRUE;
         }
         g_SceneEffects.sunOnScreen = inside;
         if (inside) {
-            lbl_3_bss_996C.x = 2.0f * -lbl_3_bss_9978[0].x;
-            lbl_3_bss_996C.y = 2.0f * -lbl_3_bss_9978[0].y;
-            lbl_3_bss_996C.z = 0.0f;
+            sunFlareAxis.x = 2.0f * -sunViewPos[0].x;
+            sunFlareAxis.y = 2.0f * -sunViewPos[0].y;
+            sunFlareAxis.z = 0.0f;
             if (g_StadiumDetails.numCollisionBoxes_77C != 0) {
                 memcpy(&seg.src, &getCameraByMode(0)->eye, sizeof(Vec));
                 memcpy(&seg.dst, &g_SceneEffects.sunPos, sizeof(Vec));
@@ -2394,7 +2356,7 @@ void fn_3_BD1D4(void) {
 }
 
 // View-space depth of the sun relative to the 1280-unit projection distance.
-#define SUN_DEPTH_SCALE (-lbl_3_bss_9978[0].z / 1280.0f)
+#define SUN_DEPTH_SCALE (-sunViewPos[0].z / 1280.0f)
 
 // .text:0x000BCA20 size:0x7B4 mapped:0x806FBAB4
 void drawSun(void) {
@@ -2433,18 +2395,18 @@ void drawSun(void) {
         selectSpriteRenderState(10);
         fn_800B27DC(getCameraByMode(0), 0);
         setTextRenderingMode(2);
-        toSun.x = lbl_3_bss_9978[0].x;
-        toSun.y = lbl_3_bss_9978[0].y;
+        toSun.x = sunViewPos[0].x;
+        toSun.y = sunViewPos[0].y;
         toSun.z = 0.0f;
         dist = PSVECMag(&toSun);
-        toSun.x = 640.0f * lbl_3_bss_9978[0].z * invZoom / 2 / -1280.0f;
-        toSun.y = 448.0f * lbl_3_bss_9978[0].z * invZoom / 2 / -1280.0f;
+        toSun.x = 640.0f * sunViewPos[0].z * invZoom / 2 / -1280.0f;
+        toSun.y = 448.0f * sunViewPos[0].z * invZoom / 2 / -1280.0f;
         toSun.z = 0.0f;
         halfDiag = PSVECMag(&toSun);
         fade = -255.0f * dist / halfDiag;
         angle = 3.1415925f * (f32)(u32)(g_SceneEffects.sunTick * 2) / (f32)(u32)g_SceneEffects.sunPeriod;
-        axis.x = lbl_3_bss_996C.y;
-        axis.y = -lbl_3_bss_996C.x;
+        axis.x = sunFlareAxis.y;
+        axis.y = -sunFlareAxis.x;
         axis.z = 0.0f;
         PSVECNormalize(&axis, &axis);
         n = 0;
@@ -2454,9 +2416,9 @@ void drawSun(void) {
                 continue;
             }
             fn_800B21A8(layer->zMode);
-            PSVECScale((Vec*)&lbl_3_bss_996C, layer->pos.x, &toSun);
-            PSVECAdd((Vec*)&lbl_3_bss_9978[0], &toSun, &toSun);
-            size = g_SceneEffects._3DC * layer->pos.z / 100.0f;
+            PSVECScale((Vec*)&sunFlareAxis, layer->pos.x, &toSun);
+            PSVECAdd((Vec*)&sunViewPos[0], &toSun, &toSun);
+            size = g_SceneEffects.sunFlareSize * layer->pos.z / 100.0f;
             switch (layer->kind) {
             case 0:
             case 1:
@@ -2517,15 +2479,15 @@ void drawSun(void) {
                     quad[3].z = toSun.z * depthScale;
                     break;
                 case 3:
-                    spin = 3.1415925f * (2.0f * (lbl_3_bss_9978[0].x + lbl_3_bss_9978[0].y));
-                    spin *= g_SceneEffects._3D4;
+                    spin = 3.1415925f * (2.0f * (sunViewPos[0].x + sunViewPos[0].y));
+                    spin *= g_SceneEffects.sunFlareSpin;
                     spinSin = SINF(spin);
                     spinCos = COSF(spin);
                     qSpin.z = spinSin;
                     qSpin.w = spinCos;
                     qSpin.x = 0.0f;
                     qSpin.y = 0.0f;
-                    tilt = 3.141592502593994 * (0.5 * (g_SceneEffects._3D0 * dist)) / halfDiag / 2;
+                    tilt = 3.141592502593994 * (0.5 * (g_SceneEffects.sunFlareTilt * dist)) / halfDiag / 2;
                     tiltSin = SINF(tilt);
                     tiltCos = COSF(tilt);
                     qTilt.w = tiltCos;
@@ -2534,7 +2496,7 @@ void drawSun(void) {
                     qTilt.z = axis.z * tiltSin;
                     PSQUATMultiply(&qTilt, &qSpin, &qTilt);
                     PSMTXQuat(rot, &qTilt);
-                    k = 1.0f + g_SceneEffects._3D8 * dist / halfDiag;
+                    k = 1.0f + g_SceneEffects.sunFlareStretch * dist / halfDiag;
                     size = size * (invZoom * (k * k));
                     quad[0].x = -size * SUN_DEPTH_SCALE;
                     quad[0].y = -size * SUN_DEPTH_SCALE;
@@ -2588,8 +2550,8 @@ void drawSun(void) {
 }
 
 // .text:0x000BC888 size:0x198 mapped:0x806FB91C
-void fn_3_BC888(void) {
-    SceneActor* actor;
+void footprints_update(void) {
+    AnimObject* actor;
     s32 i;
     s32 flags;
     Mtx rot;
@@ -2599,53 +2561,53 @@ void fn_3_BC888(void) {
     for (i = 0; i < 13; i++) {
         if (ANIM_OBJ(i) != NULL) {
             actor = ANIM_OBJ(i);
-            if (actor->_25D == 0) {
-                actor->_279 = 0;
+            if (actor->displayState == 0) {
+                actor->footLanded = 0;
             } else {
-                PSMTXRotRad(rot, 'Y', actor->yaw);
-                vel.x = lbl_3_bss_9964;
+                PSMTXRotRad(rot, 'Y', actor->rotation.y);
+                vel.x = footprintDirX;
                 vel.y = 0.0f;
-                vel.z = lbl_3_data_12CB4;
+                vel.z = footprintDirZ;
                 PSMTXMultVec(rot, &vel, &vel);
-                flags = actor->_276 & 0x14;
-                if (flags == 0x10 && (actor->_275 & 0x7F) == 6) {
+                flags = actor->footFlags & (FOOT_FLAG_22_ON_GROUND | FOOT_FLAG_22_WAS_ON_GROUND);
+                if (flags == FOOT_FLAG_22_WAS_ON_GROUND && (actor->terrain & 0x7F) == 6) {
                     getAnimRelatedCoordinates(i, 0x22, (VecXYZ*)&pos);
                     pos.y = 0.0f;
-                    queueShadowBlob(i, &pos, &vel, !actor->_25A);
+                    queueShadowBlob(i, &pos, &vel, !actor->fieldingArm);
                 }
-                actor->_279 = (flags == 4);
-                flags = actor->_276 & 0xA;
-                if (flags == 8 && (actor->_275 & 0x7F) == 6) {
+                actor->footLanded = (flags == FOOT_FLAG_22_ON_GROUND);
+                flags = actor->footFlags & (FOOT_FLAG_1E_ON_GROUND | FOOT_FLAG_1E_WAS_ON_GROUND);
+                if (flags == FOOT_FLAG_1E_WAS_ON_GROUND && (actor->terrain & 0x7F) == 6) {
                     getAnimRelatedCoordinates(i, 0x1E, (VecXYZ*)&pos);
                     pos.y = 0.0f;
-                    queueShadowBlob(i, &pos, &vel, actor->_25A);
+                    queueShadowBlob(i, &pos, &vel, actor->fieldingArm);
                 }
-                actor->_279 |= (flags == 2) << 1;
+                actor->footLanded |= (flags == FOOT_FLAG_1E_ON_GROUND) << 1;
             }
         }
     }
 }
 
 // .text:0x000BC850 size:0x38 mapped:0x806FB91C
-void fn_3_BC850(int arg, int index) {
-    setShadowBlobTexScale(arg, lbl_3_data_111C8[index][0], lbl_3_data_111C8[index][1]);
+void footprints_setSizeForCharacter(int blobIndex, int charId) {
+    setShadowBlobTexScale(blobIndex, footprintSizes[charId][0], footprintSizes[charId][1]);
 }
 
 // .text:0x000BC6D8 size:0x178 mapped:0x806FB76C
-void maybeFireworks(int a, int b, int index, int c) {
-    SceneFireSlot* slot = &lbl_3_data_16F64;
+void launchFirework(int from, int to, int pattern, int flash) {
+    SceneFireSlot* slot = &fireworkParams;
     s32 savedWordC = slot->wordC;
     void* arg;
 
-    lbl_3_data_16FAC.word0 = lbl_3_data_16F64.word0 = ((s32*)&g_StadiumDetails)[1];
-    slot->wordC = (s32)((f32)savedWordC * ((f32)lbl_3_data_16E88[index % 14] / 100000.0f));
-    arg = lbl_3_data_16ECC[index] != NULL ? lbl_3_data_16ECC[index] : &lbl_3_data_16F04[lbl_3_bss_9968 & 0xF];
-    fn_80028628(a, b, &lbl_3_data_16F64, lbl_3_data_16E50[index % 14], arg, &lbl_3_data_16FAC, c);
-    lbl_3_bss_9968 += rand();
+    fireworkSwirlParams.word0 = fireworkParams.word0 = ((s32*)&g_StadiumDetails)[1];
+    slot->wordC = (s32)((f32)savedWordC * ((f32)fireworkPatternSizes[pattern % 14] / 100000.0f));
+    arg = fireworkPatternColors[pattern] != NULL ? fireworkPatternColors[pattern] : &fireworkColors[fireworkColorSeed & 0xF];
+    fn_80028628(from, to, &fireworkParams, fireworkPatterns[pattern % 14], arg, &fireworkSwirlParams, flash);
+    fireworkColorSeed += rand();
     slot->wordC = savedWordC;
-    if (index == 13) {
+    if (pattern == 13) {
         callSfx(0x2D9);
-    } else if (index >= 4 && index <= 7) {
+    } else if (pattern >= 4 && pattern <= 7) {
         callSfx(0x2D7);
     } else {
         callSfx(0x2D8);
@@ -2653,8 +2615,8 @@ void maybeFireworks(int a, int b, int index, int c) {
 }
 
 // .text:0x000BC2DC size:0x3FC mapped:0x806FB370
-void animateDustCloudsBehindFielder_Runner(void) {
-    SceneActor* actor;
+void updateFootFlags(void) {
+    AnimObject* actor;
     int i;
     Vec pos;
     FielderDash* dash;
@@ -2662,45 +2624,45 @@ void animateDustCloudsBehindFielder_Runner(void) {
     for (i = 0; i < 13; i++) {
         actor = ANIM_OBJ(i);
         if (actor != NULL) {
-            actor->_276 >>= 1;
-            actor->_276 = (actor->_276 & 0x1F) << 3;
+            actor->footFlags >>= 1;
+            actor->footFlags = (actor->footFlags & 0x1F) << 3;
             getAnimRelatedCoordinates(i, 0x1E, (VecXYZ*)&pos);
-            actor->_276 |= ((actor->pos.y - pos.y) < (f32)lbl_3_data_17000[actor->charId] / 100000.0f) << 1;
+            actor->footFlags |= ((actor->pos.y - pos.y) < (f32)footGroundedHeights[actor->charId] / 100000.0f) << 1;
             getAnimRelatedCoordinates(i, 0x22, (VecXYZ*)&pos);
-            actor->_276 |= ((actor->pos.y - pos.y) < (f32)lbl_3_data_17000[actor->charId] / 100000.0f) << 2;
+            actor->footFlags |= ((actor->pos.y - pos.y) < (f32)footGroundedHeights[actor->charId] / 100000.0f) << 2;
         }
     }
     if (g_d_GameSettings.minigamesEnabled != 0) {
         dash = (FielderDash*)&g_FieldingLogic;
         for (i = 0; i < 4; i++) {
             if (ANIM_OBJ(i) != NULL && dash[i].sprintingState != 0 && i == dash[i].dashingFielderIndex) {
-                ANIM_OBJ(i)->_276 |= 1;
+                ANIM_OBJ(i)->footFlags |= FOOT_FLAG_DASHING;
             }
         }
     } else {
         dash = (FielderDash*)&g_FieldingLogic;
         for (i = 0; i < 9; i++) {
             if (ANIM_OBJ(i) != NULL && dash->sprintingState != 0 && i == dash->dashingFielderIndex) {
-                ANIM_OBJ(i)->_276 |= 1;
+                ANIM_OBJ(i)->footFlags |= FOOT_FLAG_DASHING;
             }
         }
     }
     for (i = 0; i < 4; i++) {
         actor = ANIM_OBJ(9 + i);
         if (actor != NULL && g_Runners[i].mashPercent >= 0.75f) {
-            actor->_276 |= 1;
+            actor->footFlags |= FOOT_FLAG_DASHING;
         }
     }
 }
 
 // .text:0x000BC274 size:0x68 mapped:0x806FB308
-BOOL fn_3_BC274(SceneActor* actor, VecXYZ* a, VecXYZ* b) {
-    return (a->y - b->y) < (f32)lbl_3_data_17000[actor->charId] / 100000.0f;
+BOOL isFootOnGround(AnimObject* actor, VecXYZ* actorPos, VecXYZ* footPos) {
+    return (actorPos->y - footPos->y) < (f32)footGroundedHeights[actor->charId] / 100000.0f;
 }
 
 // .text:0x000BC25C size:0x18 mapped:0x806FB2F0
-void fn_3_BC25C(void) {
-    g_SceneEffects.flags |= 0x40;
+void contactWord_queueStarSwingOverlay(void) {
+    g_SceneEffects.flags |= SCENE_FX_CAPTAIN_SWING_START;
 }
 
 // .text:0x000BC224 size:0x38 mapped:0x806FB2B8
@@ -2710,7 +2672,7 @@ void contactWord_removeSceneElement(void) {
 }
 
 // .text:0x000BBF94 size:0x290 mapped:0x806FB028
-void spriteAnimations(void) {
+void updateSceneEffects(void) {
     switch (g_GameLogic.gameStatus) {
     case GAME_STATUS_DEFAULT:
     case GAME_STATUS_INNING_TRANSITION:
@@ -2748,13 +2710,13 @@ void spriteAnimations(void) {
         break;
     }
     if (g_GameLogic.gameStatus < GAME_STATUS_0x1B) {
-        animateDustCloudsBehindFielder_Runner();
+        updateFootFlags();
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL ||
         g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION || g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_END ||
         g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_LAP || g_GameLogic.gameStatus == GAME_STATUS_STAR_CHANCE_VS ||
         g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {
-        fn_3_BC888();
+        footprints_update();
     }
     if (g_SceneEffects.winnerSpotlightActive != 0) {
         minigameWinnerSpotlight_queue(g_SceneEffects.winnerSpotlightSlots[0], g_SceneEffects.winnerSpotlightSlots[1], g_SceneEffects.winnerSpotlightSlots[2], g_SceneEffects.winnerSpotlightSlots[3], g_SceneEffects.winnerSpotlightSlots[4]);
@@ -2795,12 +2757,12 @@ void screenParticles_init(SceneEffect* effect) {
     int n;
 
     do {
-        p->_4A = i;
-        p->_38 = (f32)screenParticleParams[3] / 100000.0f;
-        p->_3C = (f32)screenParticleParams[4] / 100000.0f;
+        p->index = i;
+        p->width = (f32)screenParticleParams[3] / 100000.0f;
+        p->height = (f32)screenParticleParams[4] / 100000.0f;
         screenParticles_respawn(p);
         n = screenParticleParams[0] / 5;
-        p->_48 = ((i % 5) * n + rand() % n) * 2;
+        p->startDelay = ((i % 5) * n + rand() % n) * 2;
         i++;
         p = p->next;
     } while (p != NULL);
@@ -2812,24 +2774,25 @@ void screenParticles_respawn(SceneParticle* p) {
     u8 range = 0xFF - screenParticleParams[5];
     f32 speed;
 
-    p->x = (f32)(p->_4A * 2) / (f32)screenParticleParams[0] - 1.0f;
+    p->x = (f32)(p->index * 2) / (f32)screenParticleParams[0] - 1.0f;
     p->y = -1.0f;
-    p->size = 50.0f * ((f32)rand() / 32767.0f) + 50.0f;
+    p->scale = 50.0f * ((f32)rand() / 32767.0f) + 50.0f;
     screenParticles_setVelocity(p, 0.0f);
-    p->_24 = 0.0f;
-    p->_20 = 0.0f;
-    p->_1C = 0.0f;
+    p->rotZ = 0.0f;
+    p->rotY = 0.0f;
+    p->rotX = 0.0f;
     speed = (f32)screenParticleParams[2] / 100000.0f;
-    p->_28 = speed * ((f32)rand() / 32767.0f);
-    p->_2C = speed * ((f32)rand() / 32767.0f);
-    p->_30 = speed * ((f32)rand() / 32767.0f);
-    p->_47 = 0xFF;
-    p->_43 = 0xFF;
-    p->_41 = base + rand() % range;
-    p->_42 = base + rand() % range;
-    p->_44 = base + rand() % range;
-    p->_45 = base + rand() % range;
-    p->_46 = base + rand() % range;
+    p->rotSpeedX = speed * ((f32)rand() / 32767.0f);
+    p->rotSpeedY = speed * ((f32)rand() / 32767.0f);
+    p->rotSpeedZ = speed * ((f32)rand() / 32767.0f);
+    // BUG: the front colour's red is never set here, unlike the back colour's.
+    p->colorBackRGBA[3] = 0xFF;
+    p->colorFrontRGBA[3] = 0xFF;
+    p->colorFrontRGBA[1] = base + rand() % range;
+    p->colorFrontRGBA[2] = base + rand() % range;
+    p->colorBackRGBA[0] = base + rand() % range;
+    p->colorBackRGBA[1] = base + rand() % range;
+    p->colorBackRGBA[2] = base + rand() % range;
 }
 
 // .text:0x000BB07C size:0xE0 mapped:0x806FA110
@@ -2864,10 +2827,10 @@ int screenParticles_draw(SceneEffect* effect) {
 
     p = head;
     do {
-        if (p->_48 <= 0) {
-            screenParticles_drawQuad((SceneQuad*)p);
+        if (p->startDelay <= 0) {
+            screenParticles_drawQuad(p);
             PSVECAdd((Vec*)&p->velX, (Vec*)&p->x, (Vec*)&p->x);
-            PSVECAdd((Vec*)&p->_28, (Vec*)&p->_1C, (Vec*)&p->_1C);
+            PSVECAdd((Vec*)&p->rotSpeedX, (Vec*)&p->rotX, (Vec*)&p->rotX);
             if (fabs(p->x) > 1.0) {
                 p->x = fabs(p->x) / p->x;
                 p->velX *= -1.0f;
@@ -2890,7 +2853,7 @@ int screenParticles_draw(SceneEffect* effect) {
                 screenParticles_respawn(p);
             }
         } else {
-            p->_48--;
+            p->startDelay--;
         }
         p = p->next;
     } while (p != NULL);
@@ -2900,7 +2863,7 @@ int screenParticles_draw(SceneEffect* effect) {
 }
 
 // .text:0x000BA538 size:0x2BC mapped:0x806F95CC
-void screenParticles_drawQuad(SceneQuad* quad) {
+void screenParticles_drawQuad(SceneParticle* quad) {
     Control ctrl;
     VecXYZ verts[4];
     Mtx mtx;
@@ -2998,7 +2961,7 @@ SceneParticle* sceneParticle_sortByDepth(SceneParticle* head, int count) {
     e = sorted;
     for (p = head; p != NULL; p = p->next) {
         e->p = p;
-        e->depth = p->size;
+        e->depth = p->scale;
         e++;
     }
     insertionSort(sceneParticle_compareDepth, sorted, sorted, sizeof(SceneSortEntry), count);
@@ -3025,6 +2988,6 @@ int sceneParticle_compareDepth(SceneSortEntry* a, SceneSortEntry* b) {
 }
 
 // .text:0x000BA150 size:0x24
-void fn_3_BA150(void) {
+void screenParticles_stop(void) {
     freeParticleGroupsOfType(0x19);
 }

@@ -24,12 +24,12 @@
 #include "HugeAnimStruct.h"
 #include "main/model/File_0x8001594c.h"
 
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 
 // .text:0x000B6F6C size:0x110
 void baserunningPracticePrepareNextPlay(void) {
     running_resetRunnersAfterFoulBall();
-    initializeSomethingDuringTransition2();
+    clearVsMatchupFlag();
     g_BallsStrikesOuts.strikes = 0;
     g_BallsStrikesOuts.balls = 0;
     g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
@@ -62,7 +62,7 @@ void baserunningPracticeBeginPlay(void) {
     g_Practice._1ED = 0;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_LIVE_BALL);
-    setDefaultPlayTrackingVariables2();
+    resetPlayAnimFlags();
 }
 
 // .text:0x000B6D80 size:0x118
@@ -153,7 +153,7 @@ void pitchingPracticeSetup(void) {
         g_GameLogic.currentBatterPerTeam[0] = 1;
         g_GameLogic.currentBatterPerTeam[1] = 1;
         hugeAnimStruct._307D = 1;
-        animRelated[0x9C] = 0;
+        g_MatchHudState[0x9C] = 0;
         HUGE_ANIM_FLAG(0x2D77) = 0;
         HUGE_ANIM_FLAG(0x2D7B) = 0;
         g_Practice.characterLoadStarted = FALSE;
@@ -272,8 +272,8 @@ void pitchingPracticePrepareNextPlay(void) {
     initializeMiniGameCharacters();
     setDefaultInMemFielder();
     betweenABSetPitcherBatter();
-    initializeSomethingDuringTransition();
-    initializeSomethingDuringTransition2();
+    clearHudPopupQueue();
+    clearVsMatchupFlag();
     g_BallsStrikesOuts.strikes = 0;
     g_BallsStrikesOuts.balls = 0;
     g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
@@ -311,7 +311,7 @@ void pitchingPracticeBeginPlay(void) {
     g_Practice.attemptCountedInd = 0;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
-    setDefaultPlayTrackingVariables2();
+    resetPlayAnimFlags();
 }
 
 // .text:0x000B5F7C size:0x174

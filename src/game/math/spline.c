@@ -141,32 +141,32 @@ void spline2D_evaluate(f32 distance, VecXZ* out, const f32* valuesX, const f32* 
 // .text:0x0000155C size:0x454 mapped:0x806405F0
 void spline_computeSecondDerivatives(f32* timings, f32* values, f32* curve, int count) {
     int i;
-    float sp98[17];
-    float spd4[17];
+    float intervals[17];
+    float slopesThenDiagonal[17];
     curve[0] = 0.f;
     curve[count - 1] = 0.f;
     {
         for (i = 0; i < count - 1; i++) {
-            sp98[i] = timings[i + 1] - timings[i];
-            spd4[i + 1] = (values[i + 1] - values[i]) / sp98[i];
+            intervals[i] = timings[i + 1] - timings[i];
+            slopesThenDiagonal[i + 1] = (values[i + 1] - values[i]) / intervals[i];
         }
     }
 
-    curve[1] = (spd4[2] - spd4[1]) - (sp98[0] * curve[0]);
-    spd4[1] = 2.f * (timings[2] - timings[0]);
+    curve[1] = (slopesThenDiagonal[2] - slopesThenDiagonal[1]) - (intervals[0] * curve[0]);
+    slopesThenDiagonal[1] = 2.f * (timings[2] - timings[0]);
     {
         for (i = 1; i < count - 2; i++) {
-            f32 f = (sp98[i] / spd4[i]);
-            curve[i + 1] = (spd4[i + 2] - spd4[i + 1]) - (f * curve[i]);
-            spd4[i + 1] = (2.f * (timings[i + 2] - timings[i])) - (f * sp98[i]);
+            f32 f = (intervals[i] / slopesThenDiagonal[i]);
+            curve[i + 1] = (slopesThenDiagonal[i + 2] - slopesThenDiagonal[i + 1]) - (f * curve[i]);
+            slopesThenDiagonal[i + 1] = (2.f * (timings[i + 2] - timings[i])) - (f * intervals[i]);
         }
     }
 
-    curve[count - 2] -= (sp98[count - 2] * curve[count - 1]);
+    curve[count - 2] -= (intervals[count - 2] * curve[count - 1]);
 
     {
         for (i = count - 2; i > 0; i--) {
-            curve[i] = (curve[i] - sp98[i] * curve[i + 1]) / spd4[i];
+            curve[i] = (curve[i] - intervals[i] * curve[i + 1]) / slopesThenDiagonal[i];
         }
     }
 }

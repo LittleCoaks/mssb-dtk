@@ -187,8 +187,8 @@ typedef struct _StadiumObjectCollision {
 extern StadiumObjectCollision stadiumObjectCollision;
 extern u8 indirectTevStages[];
 extern u16 stadiumHazardSoundIDs[16];
-extern u8 stadiumHazardSoundFxRelated[0xB4]; // {volume, reverb} per sound, 15 sounds per stadium
-extern u8 lbl_3_data_84B8[0x3C];             // the same pairs for Toy Field
+extern u8 stadiumHazardSoundMix[0xB4]; // {volume, reverb} per sound, 15 sounds per stadium
+extern u8 toyFieldHazardSoundMix[0x3C];             // the same pairs for Toy Field
 extern u8 drawBufferIndex;
 extern u8 crowdFrameSequence[];
 extern u8 crowdAltFrameSequence[];

@@ -4,7 +4,7 @@
 #include "static/UnknownHomes_Static.h"
 
 extern u8 g_System[0x30];
-extern u8 lbl_3_data_60E4[];
+extern u8 rumbleFramesByStrength[];
 extern void startRumble(int arg0, int arg1, int arg2);
 
 // .text:0x0006CC30 size:0x158 mapped:0x806ABCC4
@@ -14,7 +14,7 @@ BOOL isSkipButtonPressedForPlayer(int player, int inputKind, int mask) {
         for (i = 0; i < 4; i++) {
             if (g_Minigame.minigameControlStruct[0].aiControlledInd[i] == 0 &&
                 g_Minigame.minigameControlStruct[0].characterIndex[i] == player) {
-                goto pressCheck;
+                goto pressCheck; // neither a break and test nor an inline helper gives the same code
             }
         }
         return 0;
@@ -81,6 +81,6 @@ void rumblePlayer(int player, int strength) {
         } else {
             player = g_GameLogic.teamPort[player];
         }
-        startRumble(player, lbl_3_data_60E4[strength * 2], lbl_3_data_60E4[strength * 2 + 1]);
+        startRumble(player, rumbleFramesByStrength[strength * 2], rumbleFramesByStrength[strength * 2 + 1]);
     }
 }

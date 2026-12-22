@@ -40,7 +40,7 @@ extern u8 g_MinigameRecords[0x454];
 
 extern u64 cardSerials[4];
 extern ARQRequest saveBackupRequest;
-u16 lbl_803CB830[4] = {'$', '$', '$', 0};
+u16 unused_cardTaskMessageIds[4] = {'$', '$', '$', 0};
 u32 saveBackupAram;
 s32 saveBackupBusy;
 extern u32 saveFileBlocks;
@@ -879,7 +879,7 @@ void memoryCardTask(void) {
         }
         break;
     case 3:
-        mcardShowMessage(&cardCheck, task->slot, (u8)lbl_803CB830[task->_1F + 3], 1, 0);
+        mcardShowMessage(&cardCheck, task->slot, (u8)unused_cardTaskMessageIds[task->_1F + 3], 1, 0);
         task->step++;
         return;
     case 4:

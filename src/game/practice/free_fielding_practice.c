@@ -17,7 +17,7 @@
 #include "game/math/saturating_increment.h"
 #include "main/model/File_0x8001594c.h"
 
-extern u8 animRelated[0x124];
+extern u8 g_MatchHudState[0x124];
 
 extern void fn_80011BE4(int arg0);
 
@@ -38,7 +38,7 @@ void freeFieldingPracticeSetup(void) {
         HUGE_ANIM_FLAG(0x2D77) = 0;
         HUGE_ANIM_FLAG(0x2D7B) = 0;
         HUGE_ANIM_FLAG(0x2D7C) = 0;
-        animRelated[0x9C] = 0;
+        g_MatchHudState[0x9C] = 0;
         g_Practice.characterLoadStarted = 0;
         g_Practice.completionMenuActive = 0;
         hugeAnimStruct._307D = 0;
@@ -200,7 +200,7 @@ void freeFieldingPracticeRunFrame(void) {
         atBatScreen();
         break;
     case GAME_STATUS_LIVE_BALL:
-        freePracticeSomething();
+        simulateLiveBallCore();
         break;
     case GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY:
         matchTransitionPrepareNextAB();
@@ -212,7 +212,7 @@ void freeFieldingPracticeRunFrame(void) {
         freeFieldingPracticeTransition();
         break;
     case GAME_STATUS_0xA:
-        fn_3_5CD24();
+        loadRunnersThenStartPlay();
         break;
     }
     if (g_Practice.practiceLevel != 7 && g_Practice.practiceLevel != 6) {
@@ -256,7 +256,7 @@ void freePractice_resetBetweenPlays(void) {
 }
 
 void freeFieldingPracticeTransition(void) {
-    matchTransitionFunction2();
+    releaseRunnerActors();
     g_GameLogic.writeOnly_always0 = 0;
     g_GameLogic.writeOnly_always0_2 = 0;
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING) {

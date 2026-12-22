@@ -40,7 +40,7 @@ extern struct {
     u8 changingType;
     u8 _BC;
     u8 direction;
-} animRelated;
+} g_MatchHudState;
 extern u8 practiceMenu_baserunningPreviewChars[];
 extern u8 charSelectStruct[];
 extern void charGrid_setSlotTeam(int team, int charID, BOOL add);
@@ -57,7 +57,7 @@ void practiceMenu(void) {
     if (g_Practice.returnToPracticeMenuState != 0) {
         switch (g_Practice.returnToPracticeMenuState) {
         case 1:
-            stadiumMusic(-1);
+            setStadiumSoundReverb(-1);
             g_Practice.returnToPracticeMenuState = 2;
             sound_crowd_EffectsStruct.characterBankLoadStep = 0;
             sound_crowd_EffectsStruct.musicFadeState = 1;
@@ -104,7 +104,7 @@ void practiceMenu_setScreen(int screen) {
 void unused_practiceMenu_updateMusic(void) {
     switch (g_Practice.returnToPracticeMenuState) {
     case 1:
-        stadiumMusic(-1);
+        setStadiumSoundReverb(-1);
         g_Practice.returnToPracticeMenuState = 2;
         sound_crowd_EffectsStruct.characterBankLoadStep = 0;
         sound_crowd_EffectsStruct.musicFadeState = 1;
@@ -158,7 +158,7 @@ void practice_mainMenu_stateHandling(void) {
         }
         break;
     case PRACTICE_STATE_6:
-        if (animRelated.changingType != 0) {
+        if (g_MatchHudState.changingType != 0) {
             break;
         }
         switch (g_Practice.selectedPracticeType) {
@@ -229,7 +229,7 @@ void practice_mainMenu_stateHandling(void) {
 void practice_mainMenu_handleInput(void) {
     InputStruct* input = &g_Controls[g_Practice.playerPort];
 
-    if (animRelated.changingType == 0) {
+    if (g_MatchHudState.changingType == 0) {
         if (input->newButtonInput & INPUT_BUTTON_A) {
             updatePracticeTransitionState(PRACTICE_STATE_5);
             sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
@@ -243,18 +243,18 @@ void practice_mainMenu_handleInput(void) {
             } else {
                 g_Practice.practiceTypeCursor = PRACTICE_TYPE_FREEPLAY;
             }
-            animRelated.direction = 1;
+            g_MatchHudState.direction = 1;
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         } else if (input->repeatButtonInput & INPUT_BUTTON_RIGHT) {
             if (++g_Practice.practiceTypeCursor >= 5) {
                 g_Practice.practiceTypeCursor = PRACTICE_TYPE_PITCHING;
             }
-            animRelated.direction = 2;
+            g_MatchHudState.direction = 2;
             sndFXStartEx(0x1B7, menuFxVolumes[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     }
     g_Practice.selectedPracticeType = practiceMenu_typeIconOrder[g_Practice.practiceTypeCursor];
-    animRelated.selectedType = g_Practice.practiceTypeCursor;
+    g_MatchHudState.selectedType = g_Practice.practiceTypeCursor;
 }
 
 // .text:0x000B51E4 size:0x4B0

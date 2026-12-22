@@ -2,12 +2,11 @@
 #define __GAME_ANIMATION_ANIMATION_DISPATCH_H_
 
 #include "mssbTypes.h"
-
-typedef struct AnimObject AnimObject;
+#include "game/animation/anim_object.h"
 
 void resetAnimTracks(void);
-void updateFielderState(int fielderIdx, int reset);
-void foulAnimationRelatedMaybe(int fielderIdx, AnimObject* obj);
+void setFielderRootMotion(int fielderIdx, int reset);
+void stopRootMotionAtWall(int fielderIdx, AnimObject* obj);
 BOOL minigameFielderAnimCheck(int fielderIdx);
 BOOL fielderBodyCheckAnimation(int fielderIdx);
 BOOL fielderThrowWindupDone(int fielderIdx);
@@ -30,9 +29,9 @@ void minigameEndOfGameAnimations(void);
 void minigameIdleAnimations(void);
 void minigameAnimations(void);
 void matchAnimations(void);
-void unsure_updateAnimations(void);
-void setDefaultPlayTrackingVariables3(void);
+void updateFielderAndBatterAnimState(void);
+void resetBatterReaction(void);
 void resetAndRunAnimations(int arg);
-void fn_3_674E0(void);
+void resetPlayAnimationStates(void);
 
 #endif // !__GAME_ANIMATION_ANIMATION_DISPATCH_H_

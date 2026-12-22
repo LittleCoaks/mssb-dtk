@@ -4,13 +4,13 @@
 #include "mssbTypes.h"
 
 void resetCount(void);
-void configureTeamsForGame_Unused(int arg0, int arg1, int arg2, int arg3);
+void configureTeamsForGame_Unused(int battingTeamIsHome, int homeTeamInd, int team0, int team1);
 void SetGameStatus(int status);
 void exitToMenuControl(void);
-void gameInitRelated(void);
+void initGameState(void);
 void simulate1FrameOfTheGame(void);
 void initMatchAndStartSimulation(void);
-void transferSomeValuesOnMatchLoad(void);
+void initMatchSettingsAndStartLoad(void);
 void gameSimulationFunction(void);
 
 #endif // !__GAME_MATCH_SETUP_MATCH_MAIN_H_
