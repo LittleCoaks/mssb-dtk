@@ -21,16 +21,6 @@ void fn_8006C2B4(void *dst, void *src);
 extern s16 dictionaryEntryPageCounts[];
 extern u8 recordsCharacterToCharID[];
 
-typedef struct {
-    /* 0x0 */ void (*func)(TextScene *scene, TextHandleRec *rec);
-    /* 0x4 */ s16 unk4;
-    /* 0x6 */ s16 unk6;
-    /* 0x8 */ s16 unk8;
-    /* 0xA */ s16 unkA;
-    /* 0xC */ s16 unkC;
-    /* 0xE */ s16 unkE;
-} MenuRowDef;
-
 MatchFileDescriptor menuBarsFileDescriptorRecordsScreen = { ASSET_TEX_MENU_BARS_AND_CURSORS };
 
 MatchFileDescriptor recordsScreenTextFileDescriptor = { ASSET_TEXT_RECORDS };
@@ -790,7 +780,7 @@ UIRecordDescriptor recordsUIRecords[738] = {
     {UI_DESC_END},
 };
 
-MenuRowDef recordsLayout[736] = {
+MenuEntryDef recordsLayout[736] = {
     { records_hideLayoutRecord, 0, 0, 0, 0, 0, 0 },
     { records_updateStaticRecord, 1, 0, 0, 2, 0, 0 },
     { records_updateMenuPanel, 2, 0, 1, 3, 0, 0 },
@@ -1550,8 +1540,8 @@ static inline u16 recordsButtons(void) {
     return g_PadInput[menuWork->activePort].trg;
 }
 
-static inline TextGraphicsObject *nodeOf(TextScene *scene, TextHandleRec *rec) {
-    return graphicsRelatedArray[scene->firstHandle + rec->handle].object;
+static inline TextGraphicsObject *nodeOf(TextScene *scene, MenuEntry *entry) {
+    return graphicsRelatedArray[scene->firstHandle + entry->handle].object;
 }
 
 static inline void nodeShow(TextGraphicsObject *node) {
@@ -1735,233 +1725,233 @@ void records_loadSelectedGrandPrixRecord(void) {
 }
 
 // .text:0x00058510 size:0x2C mapped:0x806975A4
-void dictionary_hideLayoutRecord(TextScene *scene, TextHandleRec *rec) {
-    nodeHide(nodeOf(scene, rec));
+void dictionary_hideLayoutRecord(TextScene *scene, MenuEntry *entry) {
+    nodeHide(nodeOf(scene, entry));
 }
 
 // .text:0x00058470 size:0xA0 mapped:0x80697504
-void dictionary_updateStaticRecord(TextScene *scene, TextHandleRec *rec) {
-    s16 result = largeMenuTable_getRequestedState(rec);
-    if (result != -1) {
-        rec->state = result;
+void dictionary_updateStaticRecord(TextScene *scene, MenuEntry *entry) {
+    s16 result = largeMenuTable_getRequestedState(entry);
+    if (result != ENTRY_STATE_NONE) {
+        entry->state = result;
     }
-    switch (rec->state) {
-    case 0:
-        rec->state = 0x26;
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        entry->state = ENTRY_STATE_IDLE;
         break;
     case 1:
-    case 5:
-    case 8:
+    case ENTRY_STATE_HIDE:
+    case ENTRY_STATE_RELOAD:
     case 0x24:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 2:
-        rec->state = 0x25;
+    case ENTRY_STATE_SHOW:
+        entry->state = ENTRY_STATE_SHOWN;
         break;
     }
 }
 
 // .text:0x00058328 size:0x148 mapped:0x806973BC
-void fn_2_58328(TextScene *scene, TextHandleRec *rec) {
-    s16 result = largeMenuTable_getRequestedState(rec);
-    if (result != -1) {
-        rec->state = result;
+void fn_2_58328(TextScene *scene, MenuEntry *entry) {
+    s16 result = largeMenuTable_getRequestedState(entry);
+    if (result != ENTRY_STATE_NONE) {
+        entry->state = result;
     }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        nodeHide(nodeOf(scene, entry));
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case 2:
-        nodeShow(nodeOf(scene, rec));
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        rec->state = 0x25;
+    case ENTRY_STATE_SHOW:
+        nodeShow(nodeOf(scene, entry));
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 8:
+    case ENTRY_STATE_RELOAD:
     case 0x24:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 5:
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
-        rec->state = 0x26;
+    case ENTRY_STATE_HIDE:
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_BACKWARD);
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
 }
 
 // .text:0x000581E0 size:0x148 mapped:0x80697274
-void fn_2_581E0(TextScene *scene, TextHandleRec *rec) {
-    s16 result = largeMenuTable_getRequestedState(rec);
-    if (result != -1) {
-        rec->state = result;
+void fn_2_581E0(TextScene *scene, MenuEntry *entry) {
+    s16 result = largeMenuTable_getRequestedState(entry);
+    if (result != ENTRY_STATE_NONE) {
+        entry->state = result;
     }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        nodeHide(nodeOf(scene, entry));
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case 2:
-        nodeShow(nodeOf(scene, rec));
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        rec->state = 0x25;
+    case ENTRY_STATE_SHOW:
+        nodeShow(nodeOf(scene, entry));
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 8:
+    case ENTRY_STATE_RELOAD:
     case 0x24:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 5:
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
-        rec->state = 0x26;
+    case ENTRY_STATE_HIDE:
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_BACKWARD);
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
 }
 
 // .text:0x00058098 size:0x148 mapped:0x8069712C
-void fn_2_58098(TextScene *scene, TextHandleRec *rec) {
-    s16 result = largeMenuTable_getRequestedState(rec);
-    if (result != -1) {
-        rec->state = result;
+void fn_2_58098(TextScene *scene, MenuEntry *entry) {
+    s16 result = largeMenuTable_getRequestedState(entry);
+    if (result != ENTRY_STATE_NONE) {
+        entry->state = result;
     }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        nodeHide(nodeOf(scene, entry));
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case 2:
-        nodeShow(nodeOf(scene, rec));
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        rec->state = 0x25;
+    case ENTRY_STATE_SHOW:
+        nodeShow(nodeOf(scene, entry));
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 8:
+    case ENTRY_STATE_RELOAD:
     case 0x24:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 5:
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
-        rec->state = 0x26;
+    case ENTRY_STATE_HIDE:
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_BACKWARD);
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
 }
 
 // .text:0x00057F50 size:0x148 mapped:0x80696FE4
-void fn_2_57F50(TextScene *scene, TextHandleRec *rec) {
-    s16 result = largeMenuTable_getRequestedState(rec);
-    if (result != -1) {
-        rec->state = result;
+void fn_2_57F50(TextScene *scene, MenuEntry *entry) {
+    s16 result = largeMenuTable_getRequestedState(entry);
+    if (result != ENTRY_STATE_NONE) {
+        entry->state = result;
     }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        nodeHide(nodeOf(scene, entry));
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case 2:
-        nodeShow(nodeOf(scene, rec));
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        rec->state = 0x25;
+    case ENTRY_STATE_SHOW:
+        nodeShow(nodeOf(scene, entry));
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 8:
+    case ENTRY_STATE_RELOAD:
     case 0x24:
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         break;
-    case 5:
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
-        rec->state = 0x26;
+    case ENTRY_STATE_HIDE:
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_BACKWARD);
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
 }
 
 // .text:0x00057BF8 size:0x358 mapped:0x80696C8C
-void dictionary_updateListRowPanel(TextScene *scene, TextHandleRec *rec) {
-    s16 result = largeMenuTable_getRequestedState(rec);
-    if (result != -1) {
-        rec->state = result;
+void dictionary_updateListRowPanel(TextScene *scene, MenuEntry *entry) {
+    s16 result = largeMenuTable_getRequestedState(entry);
+    if (result != ENTRY_STATE_NONE) {
+        entry->state = result;
     }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        nodeHide(nodeOf(scene, entry));
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case 2:
-        nodeShow(nodeOf(scene, rec));
-        nodeSetFrame(nodeOf(scene, rec), 0);
-        fn_80036134(scene, 0x1E, rec->unkA, rec->unkA + 5);
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-        rec->state = 3;
+    case ENTRY_STATE_SHOW:
+        nodeShow(nodeOf(scene, entry));
+        nodeSetFrame(nodeOf(scene, entry), 0);
+        fn_80036134(scene, 0x1E, entry->row, entry->row + 5);
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+        entry->state = ENTRY_STATE_SHOWING;
         break;
-    case 3: {
+    case ENTRY_STATE_SHOWING: {
         s32 selected = menuWork->listCursorRow;
-        if (selected == rec->unkA) {
-            if ((nodeFrame(nodeOf(scene, rec)) >> 16) >= 0x14) {
-                nodeSetFrame(nodeOf(scene, rec), 0x140000);
-                nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
-                rec->state = 0x25;
+        if (selected == entry->row) {
+            if ((nodeFrame(nodeOf(scene, entry)) >> 16) >= 0x14) {
+                nodeSetFrame(nodeOf(scene, entry), 0x140000);
+                nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
+                entry->state = ENTRY_STATE_SHOWN;
             }
         } else {
-            if ((nodeFrame(nodeOf(scene, rec)) >> 16) >= 0xA) {
-                nodeSetFrame(nodeOf(scene, rec), 0xA0000);
-                nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_STOP);
-                rec->state = 0x25;
+            if ((nodeFrame(nodeOf(scene, entry)) >> 16) >= 0xA) {
+                nodeSetFrame(nodeOf(scene, entry), 0xA0000);
+                nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_STOP);
+                entry->state = ENTRY_STATE_SHOWN;
             }
         }
         break;
     }
     case 0x25: {
         s32 selected = menuWork->listCursorRow;
-        if (selected == rec->unkA) {
-            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
-            if ((nodeFrame(nodeOf(scene, rec)) >> 16) >= 0x14) {
-                nodeSetFrame(nodeOf(scene, rec), 0x140000);
+        if (selected == entry->row) {
+            nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
+            if ((nodeFrame(nodeOf(scene, entry)) >> 16) >= 0x14) {
+                nodeSetFrame(nodeOf(scene, entry), 0x140000);
             }
         } else {
-            nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
-            if ((nodeFrame(nodeOf(scene, rec)) >> 16) <= 0xA) {
-                nodeSetFrame(nodeOf(scene, rec), 0xA0000);
+            nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_BACKWARD);
+            if ((nodeFrame(nodeOf(scene, entry)) >> 16) <= 0xA) {
+                nodeSetFrame(nodeOf(scene, entry), 0xA0000);
             }
         }
         break;
     }
     case 5:
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
-        rec->state = 6;
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_BACKWARD);
+        entry->state = ENTRY_STATE_HIDING;
         break;
     case 6:
-        if ((nodeFrame(nodeOf(scene, rec)) >> 16) == 0) {
-            nodeSetFrame(nodeOf(scene, rec), 0);
+        if ((nodeFrame(nodeOf(scene, entry)) >> 16) == 0) {
+            nodeSetFrame(nodeOf(scene, entry), 0);
         }
         break;
     }
 }
 
 // .text:0x000579B4 size:0x244 mapped:0x80696A48
-void dictionary_updateMultiPageMark(TextScene *scene, TextHandleRec *rec) {
-    s16 result = largeMenuTable_getRequestedState(rec);
-    if (result != -1) {
-        rec->state = result;
+void dictionary_updateMultiPageMark(TextScene *scene, MenuEntry *entry) {
+    s16 result = largeMenuTable_getRequestedState(entry);
+    if (result != ENTRY_STATE_NONE) {
+        entry->state = result;
     }
-    switch (rec->state) {
-    case 0:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+    switch (entry->state) {
+    case ENTRY_STATE_INIT:
+        nodeHide(nodeOf(scene, entry));
+        entry->state = ENTRY_STATE_IDLE;
         break;
-    case 2:
-        nodeShow(nodeOf(scene, rec));
-        nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
+    case ENTRY_STATE_SHOW:
+        nodeShow(nodeOf(scene, entry));
+        nodeSetPlayMode(nodeOf(scene, entry), UI_PLAY_FORWARD);
         if (workTableLookup() >= 2) {
-            nodeShow(nodeOf(scene, rec));
+            nodeShow(nodeOf(scene, entry));
         } else {
-            nodeHide(nodeOf(scene, rec));
+            nodeHide(nodeOf(scene, entry));
         }
-        rec->state = 0x25;
+        entry->state = ENTRY_STATE_SHOWN;
         break;
-    case 0x25:
+    case ENTRY_STATE_SHOWN:
         if (workTableLookup() >= 2) {
-            nodeShow(nodeOf(scene, rec));
+            nodeShow(nodeOf(scene, entry));
         } else {
-            nodeHide(nodeOf(scene, rec));
+            nodeHide(nodeOf(scene, entry));
         }
         break;
-    case 5:
-        nodeHide(nodeOf(scene, rec));
-        rec->state = 0x26;
+    case ENTRY_STATE_HIDE:
+        nodeHide(nodeOf(scene, entry));
+        entry->state = ENTRY_STATE_IDLE;
         break;
     }
 }
