@@ -57,11 +57,23 @@ static inline f32 acosInline(f32 x) {
 }
 
 
+// A placement table has DK_PLACEMENT_MAX entries, and one more slot for the DK_PLACEMENT_END after the last.
+#define DK_PLACEMENT_MAX 5
+// The barrel flight is a Bezier curve with 7 control points, so its degree is 6.
+#define DK_BEZIER_POINTS 7
+#define DK_BEZIER_DEGREE 6
+// A klaptrap zone is a quad: four corners.
+#define DK_ZONE_CORNERS 4
+// The distortion texture is 16 by 16 texels.
+#define DK_NOISE_SIZE 16
+// Files in jungleFileTypes.
+#define DK_FILE_COUNT 18
+
 static u32 jungleTextures[4];
 static ActorObjectEntry* distortionActor;
 static f32 bezierControlPoints[191];
-static u32 bezierFactors[7];
-static f32 bezierBasis[7];
+static u32 bezierFactors[DK_BEZIER_POINTS];
+static f32 bezierBasis[DK_BEZIER_POINTS];
 static f32 barrelFrameRate;
 static u8 cannonCount;
 static u8 firstCannonObj;
@@ -100,7 +112,7 @@ static u8 lbl_3_bss_AEE0;
 
 static int barrelRollSfxEmitterId = -1;
 
-static DKJungleZoneCorner klaptrapZones[3][4] = {
+static DKJungleZoneCorner klaptrapZones[3][DK_ZONE_CORNERS] = {
     {{-33.215999603271484f, 75.68699645996094f},
      {-36.50299835205078f, 69.50599670410156f},
      {-12.026000022888184f, 64.41899871826172f},
@@ -115,7 +127,7 @@ static DKJungleZoneCorner klaptrapZones[3][4] = {
      {30.415000915527344f, 33.53799819946289f}},
 };
 
-static DKJungleBarrelLauncher barrelLauncherPlacements[6] = {
+static DKJungleBarrelLauncher barrelLauncherPlacements[DK_PLACEMENT_MAX + 1] = {
     {{32.5359992980957f, 4.0f, 100.625f}, -45.0f, 1, {1, 1, 0}},
     {{-32.5359992980957f, 4.0f, 100.625f}, 45.0f, 1, {1, 1, 0}},
     {{0.0f, 0.0f, 0.0f}, 0.0f, 6, {0, 0xFF, 0}},
@@ -124,7 +136,7 @@ static DKJungleBarrelLauncher barrelLauncherPlacements[6] = {
     {{0.0f, 0.0f, 0.0f}, 0.0f, 0, {0, 0, 0}},
 };
 
-static DKJungleBarrelLauncher barrelPlacements[6] = {
+static DKJungleBarrelLauncher barrelPlacements[DK_PLACEMENT_MAX + 1] = {
     {{32.5359992980957f, 10.0f, 100.625f}, -45.0f, 0, {1, 1, 0}},
     {{-32.5359992980957f, 10.0f, 100.625f}, 45.0f, 0, {1, 1, 0}},
     {{0.0f, 0.0f, 0.0f}, 0.0f, 6, {0, 0xFF, 0}},
@@ -146,7 +158,7 @@ static s32 barrelSplashInterval = 2;
 static f32 barrelSplashHeight = 3.0f;
 static f32 lbl_3_data_1B9A0 = 3.0f;
 
-static DKJungleKlaptrapData klaptrapPlacements[6] = {
+static DKJungleKlaptrapData klaptrapPlacements[DK_PLACEMENT_MAX + 1] = {
     {{-22.621000289916992f, 0.0f, 66.96299743652344f}, 0.0f, 2, 1, 1, 0, 0, {0, 0, 0}},
     {{2.362499952316284f, 0.0f, 56.76850128173828f}, 0.0f, 2, 1, 1, 0, 1, {0, 0, 0}},
     {{25.33449935913086f, 0.0f, 45.84000015258789f}, 0.0f, 2, 1, 1, 0, 2, {0, 0, 0}},
@@ -156,7 +168,7 @@ static DKJungleKlaptrapData klaptrapPlacements[6] = {
 };
 
 // File-type table passed to processStadiumFileObjects in loadDKJungle.
-static u8 jungleFileTypes[18] = {
+static u8 jungleFileTypes[DK_FILE_COUNT] = {
     STADIUM_FILE_TEXTURES,
     STADIUM_FILE_MODEL_ANIM, // barrel
     STADIUM_FILE_MODEL_ANIM, // breaking barrel
@@ -233,13 +245,13 @@ void loadDKJungle(void** files) {
         setStadiumCleanupFunc(dkJungle_requestCleanup);
     }
     stopKlaptrapTask = 0;
-    ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, 18 * sizeof(u32));
+    ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, DK_FILE_COUNT * sizeof(u32));
     processStadiumFileObjects(jungleFileTypes, sizeof(jungleFileTypes), (u8*)files, ids);
     jungleTextures[0] = (u32)files[0];
 
     klaptrapTotal = 0;
     barrelTotal = 0;
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < DK_PLACEMENT_MAX; i++) {
         if (barrelPlacements[i].type == DK_PLACEMENT_END) {
             break;
         }
@@ -247,7 +259,7 @@ void loadDKJungle(void** files) {
     }
     propCount = barrelTotal;
     propCount += 2;
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < DK_PLACEMENT_MAX; i++) {
         if (klaptrapPlacements[i].type == DK_PLACEMENT_END) {
             break;
         }
@@ -312,7 +324,7 @@ void loadDKJungle(void** files) {
     entry = obj;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         firstBarrelObj = 0;
-        for (i = 0; i < 5; objIdx++, i++) {
+        for (i = 0; i < DK_PLACEMENT_MAX; objIdx++, i++) {
             if (barrelLauncherPlacements[i].type == DK_PLACEMENT_END) {
                 break;
             }
@@ -347,12 +359,12 @@ void loadDKJungle(void** files) {
     }
 
     firstCannonObj = objIdx;
-    for (i = 0; i < 5; objIdx++, i++) {
+    for (i = 0; i < DK_PLACEMENT_MAX; objIdx++, i++) {
         if (barrelLauncherPlacements[i].type == DK_PLACEMENT_END) {
             done = TRUE;
         }
         if (done) {
-            for (; i < 5; i++) {
+            for (; i < DK_PLACEMENT_MAX; i++) {
                 barrelLauncherPlacements[i].type = DK_PLACEMENT_END;
             }
             break;
@@ -389,12 +401,12 @@ void loadDKJungle(void** files) {
     done = FALSE;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         firstKlaptrapObj = objIdx;
-        for (i = 0; i < 5; i++, objIdx++) {
+        for (i = 0; i < DK_PLACEMENT_MAX; i++, objIdx++) {
             if (klaptrapPlacements[i].type == DK_PLACEMENT_END) {
                 done = TRUE;
             }
             if (done) {
-                for (; i < 6; i++) {
+                for (; i < DK_PLACEMENT_MAX + 1; i++) {
                     klaptrapPlacements[i].type = DK_PLACEMENT_END;
                     klaptrapPlacements[i]._12 = 0xFF;
                 }
@@ -644,7 +656,7 @@ void dkJungle_buildKlaptrapBoundingBoxes(s32* box) {
         obj = &stadiumObjectCollision.objects[objIdx];
         minX = maxX = klaptrapZones[obj->index][0].x;
         minZ = maxZ = klaptrapZones[obj->index][0].z;
-        for (j = 1; j < 4; j++) {
+        for (j = 1; j < DK_ZONE_CORNERS; j++) {
             DKJungleZoneCorner* corner = &klaptrapZones[obj->index][j];
 
             if (minX > corner->x) {
@@ -1306,8 +1318,8 @@ void fn_3_F3A04(StadiumObject* obj) {
 void initBinomialTable(void) {
     u32 i;
 
-    for (i = 0; i < 7; i++) {
-        bezierFactors[i] = binomialCoefficient(6, i);
+    for (i = 0; i < DK_BEZIER_POINTS; i++) {
+        bezierFactors[i] = binomialCoefficient(DK_BEZIER_DEGREE, i);
     }
 }
 
@@ -1408,13 +1420,13 @@ void dkBarrelAdvanceMotion(DKJungleBarrel* barrel) {
 
     t = 0.42f * barrelFrameRate * (f32)barrelFrame;
     oneMinusT = 1.0f - t;
-    for (i = 0; i < 7; i++) {
-        bezierBasis[i] = bezierFactors[i] * pow(t, i) * pow(oneMinusT, 6 - i);
+    for (i = 0; i < DK_BEZIER_POINTS; i++) {
+        bezierBasis[i] = bezierFactors[i] * pow(t, i) * pow(oneMinusT, DK_BEZIER_DEGREE - i);
     }
     next = barrel->pos;
     next.z = 0.0f;
     next.x = 0.0f;
-    for (i = 0; i < 7; i++) {
+    for (i = 0; i < DK_BEZIER_POINTS; i++) {
         next.x += bezierBasis[i] * bezierControlPoints[i * 3];
         next.z += bezierBasis[i] * bezierControlPoints[i * 3 + 2];
     }
@@ -2370,13 +2382,13 @@ void dkJungle_initNoiseTexture(void) {
     jungleIndTexMtx[1][1] = 0.01f;
     jungleIndTexMtx[1][2] = 0.0f;
     GXSetIndTexMtx(GX_ITM_0, jungleIndTexMtx, 2);
-    jungleIndTexData = acquireIndirectTexBuffer(0x10, 0x10, &jungleIndTexObj);
+    jungleIndTexData = acquireIndirectTexBuffer(DK_NOISE_SIZE, DK_NOISE_SIZE, &jungleIndTexObj);
     if (jungleIndTexData == NULL) {
         OSPanic("sta_c5.c", 4136, "error\n");
     }
-    for (y = 0; y < 0x10; y++) {
-        for (x = 0; x < 0x10; x++) {
-            offset = getTiledTexelOffset(x, y, 0x10, 2);
+    for (y = 0; y < DK_NOISE_SIZE; y++) {
+        for (x = 0; x < DK_NOISE_SIZE; x++) {
+            offset = getTiledTexelOffset(x, y, DK_NOISE_SIZE, 2);
             jungleIndTexData[offset] = (u8)(rand() % 200) + 27;
             jungleIndTexData[offset + 1] = (u8)(rand() % 200) + 27;
         }
@@ -2393,9 +2405,9 @@ void dkJungle_updateNoiseTexture(void) {
     int b;
     s8* dir;
 
-    for (y = 0; y < 16; y++) {
-        for (x = 0; x < 16; x++) {
-            idx = getTiledTexelOffset(x, y, 16, 2);
+    for (y = 0; y < DK_NOISE_SIZE; y++) {
+        for (x = 0; x < DK_NOISE_SIZE; x++) {
+            idx = getTiledTexelOffset(x, y, DK_NOISE_SIZE, 2);
             dir = (s8*)noiseDirections;
             a = jungleIndTexData[idx];
             b = jungleIndTexData[idx + 1];

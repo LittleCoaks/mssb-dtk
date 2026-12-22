@@ -52,6 +52,23 @@ typedef struct HudEventTiming {
 } HudEventTiming; // size 0x8
 
 
+// Largest score the HUD shows (two digits).
+#define HUD_SCORE_MAX 99
+// Sound effects played with the event banners.
+#define SFX_HUD_OUT 0x15C
+#define SFX_HUD_SAFE 0x15D
+#define SFX_HUD_SIDE_OVER 0x165
+#define SFX_HUD_STRIKE 0x15A
+#define SFX_HUD_BALL 0x15B
+#define SFX_HUD_WALK 0x162
+#define SFX_HUD_HIT_BY_PITCH 0x163
+#define SFX_HUD_GAME_START 0x15E
+#define SFX_HUD_PAUSED 0x15F
+#define SFX_HUD_GAME_END 0x160
+#define SFX_HUD_FOUL 0x164
+#define SFX_HUD_FAIR 0x166
+#define SFX_HUD_INFIELD_FLY 0x167
+
 UIRecordDescriptor toyFieldBasesMiniMapRecords[] = {
     { 0x0, US_JP(0xA1, 0x9B), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x1, 0x8, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
     { 0x0, US_JP(0xA4, 0x9E), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x3, 0x7, UI_NO_PARENT, 0x2, 0.0f, 0, 1, 0 },
@@ -1617,47 +1634,47 @@ void inGameEventBanner_init(void) {
     }
     switch (g_HudEventQueue.currentEvent) {
     case HUD_BANNER_OUT:
-        playSoundEffect(0x15C);
+        playSoundEffect(SFX_HUD_OUT);
         break;
     case HUD_BANNER_SAFE:
-        playSoundEffect(0x15D);
+        playSoundEffect(SFX_HUD_SAFE);
         break;
     case HUD_BANNER_SIDE_OVER:
-        playSoundEffect(0x165);
+        playSoundEffect(SFX_HUD_SIDE_OVER);
         break;
     case HUD_BANNER_STRIKE:
-        playSoundEffect(0x15A);
+        playSoundEffect(SFX_HUD_STRIKE);
         break;
     case HUD_BANNER_BALL:
-        playSoundEffect(0x15B);
+        playSoundEffect(SFX_HUD_BALL);
         break;
     case HUD_BANNER_WALK:
-        playSoundEffect(0x162);
+        playSoundEffect(SFX_HUD_WALK);
         break;
     case HUD_BANNER_HIT_BY_PITCH:
-        playSoundEffect(0x163);
+        playSoundEffect(SFX_HUD_HIT_BY_PITCH);
         break;
     case HUD_BANNER_GAME_START:
-        playSoundEffect(0x15E);
+        playSoundEffect(SFX_HUD_GAME_START);
         break;
     case 18:
-        playSoundEffect(0x15C);
+        playSoundEffect(SFX_HUD_OUT);
         break;
     case HUD_BANNER_PAUSED:
-        playSoundEffect(0x15F);
+        playSoundEffect(SFX_HUD_PAUSED);
         break;
     case HUD_BANNER_GAME_END:
     case HUD_BANNER_MERCY_END:
-        playSoundEffect(0x160);
+        playSoundEffect(SFX_HUD_GAME_END);
         break;
     case HUD_BANNER_FOUL:
-        playSoundEffect(0x164);
+        playSoundEffect(SFX_HUD_FOUL);
         break;
     case HUD_BANNER_FAIR:
-        playSoundEffect(0x166);
+        playSoundEffect(SFX_HUD_FAIR);
         break;
     case HUD_BANNER_INFIELD_FLY:
-        playSoundEffect(0x167);
+        playSoundEffect(SFX_HUD_INFIELD_FLY);
         break;
     case HUD_BANNER_TOY_FIELD_NEXT_TURN:
         if (audioFileDescriptors[0x398] == 1) {
@@ -1676,10 +1693,10 @@ void inGameEventBanner_init(void) {
         }
         break;
     case HUD_BANNER_STRIKEOUT:
-        playSoundEffect(0x15A);
+        playSoundEffect(SFX_HUD_STRIKE);
         break;
     case HUD_BANNER_BUNT_STRIKEOUT:
-        playSoundEffect(0x164);
+        playSoundEffect(SFX_HUD_FOUL);
         break;
     }
     hudEventBannerRecords[0].elementIndex = elementIndex;
@@ -1794,7 +1811,7 @@ void inGameEventBanner_update(void) {
     }
     if (scene->eventId == HUD_BANNER_STRIKEOUT || scene->eventId == HUD_BANNER_BUNT_STRIKEOUT) {
         if (scene->frameCount == 0x23) {
-            playSoundEffect(0x15C);
+            playSoundEffect(SFX_HUD_OUT);
         }
     }
     return;
@@ -1958,7 +1975,7 @@ void drawDiamondMiniMap_ongoing(void) {
             int idx = i + 1;
             int base;
 
-            if (!(runner->runnerStatus == RUNNER_STATUS_ON_FIELD && g_BallsStrikesOuts.outs < 3)) {
+            if (!(runner->runnerStatus == RUNNER_STATUS_ON_FIELD && g_BallsStrikesOuts.outs < OUTS_PER_HALF_INNING)) {
                 REC(scene, idx)->flags &= ~UI_FLAG_VISIBLE;
             } else {
                 if (i == 0) {
@@ -2430,8 +2447,8 @@ void endOfGameHud_init(void) {
         overrideUIPartTexture(scene, 0xB, 1, US_JP(0xF6, 0xF0), g_Scores.scores[0].total);
     } else {
         score = g_Scores.scores[0].total;
-        if (score > 99) {
-            score = 99;
+        if (score > HUD_SCORE_MAX) {
+            score = HUD_SCORE_MAX;
         }
         overrideUIPartTexture(scene, 0xA, 1, US_JP(0xF6, 0xF0), score / 10);
         overrideUIPartTexture(scene, 0xB, 1, US_JP(0xF6, 0xF0), score % 10);
@@ -2447,8 +2464,8 @@ void endOfGameHud_init(void) {
         }
     } else {
         score = g_Scores.scores[1].total;
-        if (score > 99) {
-            score = 99;
+        if (score > HUD_SCORE_MAX) {
+            score = HUD_SCORE_MAX;
         }
         overrideUIPartTexture(scene, 0xC, 1, US_JP(0xF6, 0xF0), score / 10);
         overrideUIPartTexture(scene, 0xD, 1, US_JP(0xF6, 0xF0), score % 10);
@@ -2544,8 +2561,8 @@ void updateRBIScoreDigits(HudScene* scene) {
 
     if (g_Scores.scores[0].total >= 10) {
         score = g_Scores.scores[0].total;
-        if (score >= 99) {
-            score = 99;
+        if (score >= HUD_SCORE_MAX) {
+            score = HUD_SCORE_MAX;
         }
         REC(scene, 4)->flags &= ~UI_FLAG_VISIBLE;
         REC(scene, 5)->flags |= UI_FLAG_VISIBLE;
@@ -2561,8 +2578,8 @@ void updateRBIScoreDigits(HudScene* scene) {
 
     score = g_Scores.scores[1].total;
     if (score >= 10) {
-        if (score >= 99) {
-            score = 99;
+        if (score >= HUD_SCORE_MAX) {
+            score = HUD_SCORE_MAX;
         }
         REC(scene, 7)->flags &= ~UI_FLAG_VISIBLE;
         REC(scene, 8)->flags |= UI_FLAG_VISIBLE;
@@ -2732,8 +2749,8 @@ void scoreTicker_update(HudDigitScene* scene) {
     do {                                                                                                    \
         REC_PREV_AT((scene), 6, (col))->flags |= UI_FLAG_VISIBLE;                                           \
         (runs) = g_Scores.scores[0].byInning[(inning) - 1];                                                 \
-        if ((runs) >= 99) {                                                                                 \
-            (runs) = 99;                                                                                    \
+        if ((runs) >= HUD_SCORE_MAX) {                                                                                 \
+            (runs) = HUD_SCORE_MAX;                                                                                    \
         }                                                                                                   \
         if ((runs) < 10) {                                                                                  \
             REC_PREV_AT((scene), 6, (col))->elementIndex = scoreboardOneDigitElements[0];                              \
@@ -2745,8 +2762,8 @@ void scoreTicker_update(HudDigitScene* scene) {
         if ((inning) < g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] || ((inning) == g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] && g_MatchHudState[MATCH_HUD_SCOREBOARD_HALF_INNING] != 0)) {    \
             REC_PREV_AT((scene), 0x11, (col))->flags |= UI_FLAG_VISIBLE;                                    \
             (runs) = g_Scores.scores[1].byInning[(inning) - 1];                                             \
-            if ((runs) >= 99) {                                                                             \
-                (runs) = 99;                                                                                \
+            if ((runs) >= HUD_SCORE_MAX) {                                                                             \
+                (runs) = HUD_SCORE_MAX;                                                                                \
             }                                                                                               \
             if ((runs) < 10) {                                                                              \
                 if ((inning) >= g_Scores.Inning &&                                                          \
@@ -2813,8 +2830,8 @@ void manageScoreboardGraphic(void) {
         REC(scene, 15)->flags |= UI_FLAG_VISIBLE;
         REC(scene, 16)->flags |= UI_FLAG_VISIBLE;
         value = g_Scores.scores[0].total;
-        if (value >= 99) {
-            value = 99;
+        if (value >= HUD_SCORE_MAX) {
+            value = HUD_SCORE_MAX;
         }
         if (value < 10) {
             REC(scene, 15)->elementIndex = scoreboardOneDigitElements[0];
@@ -2824,8 +2841,8 @@ void manageScoreboardGraphic(void) {
             overrideUIPartTexture(scene, 0xF, 1, US_JP(0xC4, 0xBE), value / 10);
         }
         value = g_Scores.hits[0].total;
-        if (value >= 99) {
-            value = 99;
+        if (value >= HUD_SCORE_MAX) {
+            value = HUD_SCORE_MAX;
         }
         if (value < 10) {
             REC(scene, 16)->elementIndex = scoreboardOneDigitElements[0];
@@ -2839,8 +2856,8 @@ void manageScoreboardGraphic(void) {
         REC(scene, 26)->flags |= UI_FLAG_VISIBLE;
         REC(scene, 27)->flags |= UI_FLAG_VISIBLE;
         value = g_Scores.scores[1].total;
-        if (value >= 99) {
-            value = 99;
+        if (value >= HUD_SCORE_MAX) {
+            value = HUD_SCORE_MAX;
         }
         if (value < 10) {
             REC(scene, 26)->elementIndex = scoreboardOneDigitElements[0];
@@ -2850,8 +2867,8 @@ void manageScoreboardGraphic(void) {
             overrideUIPartTexture(scene, 0x1A, 1, US_JP(0xC4, 0xBE), value / 10);
         }
         value = g_Scores.hits[1].total;
-        if (value >= 99) {
-            value = 99;
+        if (value >= HUD_SCORE_MAX) {
+            value = HUD_SCORE_MAX;
         }
         if (value < 10) {
             REC(scene, 27)->elementIndex = scoreboardOneDigitElements[0];
@@ -2936,8 +2953,8 @@ void upcomingBattersHud_init(void) {
     for (i = 0; i < 3; i++) {
         int slot = g_GameLogic.currentBatterPerTeam[g_GameLogic.fieldingTeamIsHome] + i;
 
-        if (slot > 9) {
-            slot -= 9;
+        if (slot > PLAYERS_PER_TEAM) {
+            slot -= PLAYERS_PER_TEAM;
         }
         REC_AT(scene, 5, i)->frame =
             inMemRoster[g_GameLogic.teamFielding]

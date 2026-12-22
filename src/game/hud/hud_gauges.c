@@ -57,6 +57,8 @@ typedef struct HudGaugeScene {
 } HudGaugeScene;
 
 #define HUD_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
+// Frame at which the charge gauge is full.
+#define CHARGE_GAUGE_FULL_FRAME 106
 
 // The ball/strike/out indicator node's scratch layout: unlike HudGaugeScene,
 // it tracks the last-drawn count/frame state so it only pokes the indicator
@@ -383,7 +385,7 @@ void draw_initStarGaugeHud(void) {
     HUD_RECORD(scene, 10)->frame = inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CharID << 16;
 
     next = g_GameLogic.currentBatterPerTeam[g_GameLogic.battingTeamIsHome] + 1;
-    if (next > 9) {
+    if (next > PLAYERS_PER_TEAM) {
         next = 1;
     }
     next = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.battingTeamIsHome][next][0];
@@ -692,18 +694,18 @@ void pitchChargeGaugeHud_update(void) {
             ratio = 1.0f;
         }
         HUD_RECORD(scene, 3)->playMode = UI_PLAY_STOP;
-        frame = 106.0f * ratio;
+        frame = (f32)CHARGE_GAUGE_FULL_FRAME * ratio;
         if (g_Pitcher.ChargePitchType == 3) {
-            HUD_RECORD(scene, 3)->frame = 106 << 16;
+            HUD_RECORD(scene, 3)->frame = CHARGE_GAUGE_FULL_FRAME << 16;
             rec = HUD_RECORD(scene, 2);
-            if ((int)(rec->frame >> 16) < 106) {
-                rec->frame = 106 << 16;
+            if ((int)(rec->frame >> 16) < CHARGE_GAUGE_FULL_FRAME) {
+                rec->frame = CHARGE_GAUGE_FULL_FRAME << 16;
             } else {
                 rec->playMode = UI_PLAY_FORWARD;
             }
-            frame = 106;
+            frame = CHARGE_GAUGE_FULL_FRAME;
         } else if (g_Pitcher.overChargeInd != 0) {
-            frame = 106.0f * g_Pitcher.pitchChargeUp;
+            frame = (f32)CHARGE_GAUGE_FULL_FRAME * g_Pitcher.pitchChargeUp;
             HUD_RECORD(scene, 3)->frame = frame << 16;
         } else {
             HUD_RECORD(scene, 3)->frame = frame << 16;
@@ -780,14 +782,14 @@ void chargeGaugeHud_update(void) {
                 frame = (int)(31.0f * g_Batter.chargeDown) + 75;
             }
             if (g_Batter.chargeDown >= 1.0f) {
-                HUD_RECORD(scene, 3)->frame = 106 << 16;
+                HUD_RECORD(scene, 3)->frame = CHARGE_GAUGE_FULL_FRAME << 16;
                 rec = HUD_RECORD(scene, 2);
-                if ((rec->frame >> 16) < 106) {
-                    rec->frame = 106 << 16;
+                if ((rec->frame >> 16) < CHARGE_GAUGE_FULL_FRAME) {
+                    rec->frame = CHARGE_GAUGE_FULL_FRAME << 16;
                 } else {
                     rec->playMode = UI_PLAY_FORWARD;
                 }
-                frame = 106;
+                frame = CHARGE_GAUGE_FULL_FRAME;
             } else {
                 HUD_RECORD(scene, 3)->frame = frame << 16;
                 HUD_RECORD(scene, 2)->frame = 0;
@@ -803,8 +805,8 @@ void chargeGaugeHud_update(void) {
             HUD_RECORD(scene, 5)->playMode = UI_PLAY_STOP;
             if (g_Batter.swingInd != 0 && g_Batter.chargeDown >= 1.0f) {
                 rec = HUD_RECORD(scene, 5);
-                if ((rec->frame >> 16) < 106) {
-                    rec->frame = 106 << 16;
+                if ((rec->frame >> 16) < CHARGE_GAUGE_FULL_FRAME) {
+                    rec->frame = CHARGE_GAUGE_FULL_FRAME << 16;
                 } else {
                     rec->playMode = UI_PLAY_FORWARD;
                 }

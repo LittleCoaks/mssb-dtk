@@ -67,7 +67,7 @@ void scoreboardDigits_start(void* texture, int subTexture) {
 #else
 void scoreboardDigits_start(void) {
     scoreboardDigitsStopRequested = FALSE;
-    memset(scoreboardDigitValues, 0, 0x18);
+    memset(scoreboardDigitValues, 0, SCOREBOARD_VALUE_COUNT * sizeof(s32));
     insertSceneTask(scoreboardDigits_update, 5);
 }
 #endif
