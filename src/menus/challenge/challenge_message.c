@@ -31,6 +31,11 @@ typedef enum MessageTaskPhase {
     MESSAGE_TASK_IDLE = 2, // nothing sets this phase
 } MessageTaskPhase;
 
+// Result of menuMessage_step: 0 while the text runs, then this when the text reaches its end code.
+typedef enum MessageStepResult {
+    MESSAGE_STEP_END = 1,
+} MessageStepResult;
+
 
 
 // Length of the two compose and number text buffers, in u16 units.
@@ -7477,7 +7482,7 @@ void menuMessage_runTask(void) {
         result = menuMessage_step();
         if (result != 0) {
             switch (result) {
-            case 1:
+            case MESSAGE_STEP_END:
                 currentDrawingItem->currentDrawingItem->state = 1;
                 removeCurrentDrawingItem();
                 break;
@@ -7544,7 +7549,7 @@ s16 menuMessage_step(void) {
             continue;
         case MSG_OP_END:
             menuWork->messageCancelled = FALSE;
-            return 1;
+            return MESSAGE_STEP_END;
         case MSG_OP_TEXT:
             openScriptWindow(menuWork->messagePc[1], menuWork->messagePc[2], MSG_OP_WAIT_TYPING);
             break;
