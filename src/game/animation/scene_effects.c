@@ -1159,7 +1159,7 @@ extern void removeGraphicsElementFromScene(void* item);
 extern void* ARAMTransfer(void* file, s32 a, s32 b, s32 c);
 extern void bowserCastleSomething(void);
 extern void warioPalaceSomething(void);
-extern void peachGardenSomething(void);
+extern void peachGarden_spawnFountainSpray(void);
 extern void minigamesSetSomePointers(void);
 extern void chargeEffect_stopAll(void);
 extern void peachDaisyStarEffect_setup(BOOL isDaisy);
@@ -1766,7 +1766,7 @@ void pauseStateOnStadiums(void) {
     } else if (g_d_GameSettings.StadiumID == STADIUM_ID_WARIO_PALACE) {
         warioPalaceSomething();
     } else if (g_d_GameSettings.StadiumID == STADIUM_ID_PEACH_GARDEN) {
-        peachGardenSomething();
+        peachGarden_spawnFountainSpray();
     }
 }
 

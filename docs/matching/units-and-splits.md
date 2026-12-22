@@ -28,7 +28,7 @@ MWCC does not share literal pools across TUs. Flipping one split alone fails to 
 seen: main/main/system/sub, main/Unknown/File_0x80024bb4, main/Unknown/File_0x80024974, and 4 more
 
 ### Base register reaches several data objects → the unit must define that data
-One pooled base reaches data in another unit (`lbl_3_data_19018 + offset`, or base + 0x200 and + 0x240). MWCC does that only inside one TU. Casts through the first table scored lower than defining both. Deep-base data (versus_screens, hud_scoreboard) moves into the reaching unit. Data reached only by symbol from several units can stay in a data-only unit.
+One pooled base reaches data in another unit (`colorChoices + offset`, or base + 0x200 and + 0x240). MWCC does that only inside one TU. Casts through the first table scored lower than defining both. Deep-base data (versus_screens, hud_scoreboard) moves into the reaching unit. Data reached only by symbol from several units can stay in a data-only unit.
 seen: debug/debug/versus_screens, debug/debug/hud_scoreboard, game/game/stadium/sta_c6, main/HVQM4/hvqm4dec, and 2 more
 
 ### Jump or switch table outside any split → add a .data range over it

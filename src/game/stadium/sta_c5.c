@@ -56,39 +56,39 @@ extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
 extern u8 lbl_3_data_84B8[0x3C];
 
-static u32 lbl_3_bss_B560[4];
-static ActorObjectEntry* lbl_3_bss_B55C;
+static u32 jungleTextures[4];
+static ActorObjectEntry* distortionActor;
 static f32 bezierControlPoints[191];
 static u32 bezierFactors[7];
 static f32 bezierBasis[7];
 static f32 barrelFrameRate;
-static u8 nBarrelLaunchers;
-static u8 gFirstCannonPoolIndex;
-static u8 maybeObjectCount;
-static u8 objIndex;
-static u8 numObjects;
-static u8 objectIndex;
-static u8 lbl_3_bss_B21A;
-static u8 lbl_3_bss_B219;
-static u8 lbl_3_bss_B218;
-static DKJungleActEffect lbl_3_bss_B1BC;
-static DKJungleActEffect lbl_3_bss_B160;
-static u8 lbl_3_bss_B15C;
+static u8 cannonCount;
+static u8 firstCannonObj;
+static u8 barrelObjCount;
+static u8 firstBarrelObj;
+static u8 klaptrapCount;
+static u8 firstKlaptrapObj;
+static u8 lowerSurfaceObj;
+static u8 firstBarrelActor;
+static u8 brokenBarrelActor;
+static DKJungleActEffect lowerSurfaceEffect;
+static DKJungleActEffect upperSurfaceEffect;
+static u8 ambientSoundPaused;
 static u32 klaptrapAnimBanks[2];
 static GXTexObj jungleIndTexObj;
 static f32 jungleIndTexMtx[2][3];
 static u8* jungleIndTexData;
-static u8 lbl_3_bss_AF18[0x200];
-static Vec lbl_3_bss_AF0C;
-static f32 lbl_3_bss_AF08;
-static f32 lbl_3_bss_AF04;
-static f32 lbl_3_bss_AF00;
-static s32 lbl_3_bss_AEFC;
-static s32 lbl_3_bss_AEF8;
+static u8 noiseDirections[0x200];
+static Vec swayTarget;
+static f32 zoomTarget;
+static f32 zoomOffset;
+static f32 zoomVelocity;
+static s32 ambientEmitterA;
+static s32 ambientEmitterB;
 static void* lbl_3_bss_AEF4;
 static s32 lbl_3_bss_AEF0;
 static f32 barrelLaunchX;
-static u8 lbl_3_bss_AEE8;
+static u8 stopKlaptrapTask;
 static u32 barrelFrame;
 static E(u8, BOOL) barrelChanceRolled;
 static E(u8, BOOL) barrelLaunchLocked;
@@ -96,7 +96,7 @@ static u8 lbl_3_bss_AEE0;
 
 static int barrelRollSfxEmitterId = -1;
 
-static DKJungleZoneCorner lbl_3_data_1B824[3][4] = {
+static DKJungleZoneCorner klaptrapZones[3][4] = {
     {{-33.215999603271484f, 75.68699645996094f},
      {-36.50299835205078f, 69.50599670410156f},
      {-12.026000022888184f, 64.41899871826172f},
@@ -120,7 +120,7 @@ static DKJungleBarrelLauncher barrelLauncherDataStruct[6] = {
     {{0.0f, 0.0f, 0.0f}, 0.0f, 0, {0, 0, 0}},
 };
 
-static DKJungleBarrelLauncher lbl_3_data_1B8FC[6] = {
+static DKJungleBarrelLauncher barrelPlacements[6] = {
     {{32.5359992980957f, 10.0f, 100.625f}, -45.0f, 0, {1, 1, 0}},
     {{-32.5359992980957f, 10.0f, 100.625f}, 45.0f, 0, {1, 1, 0}},
     {{0.0f, 0.0f, 0.0f}, 0.0f, 6, {0, 0xFF, 0}},
@@ -152,7 +152,7 @@ static DKJungleKlaptrapData jungleKlaptrapData[6] = {
 };
 
 // File-type table passed to processStadiumFileObjects in loadDKJungle.
-static u8 lbl_3_data_1BA34[0x12] = {
+static u8 jungleFileTypes[0x12] = {
     1, 4, 4, 2, 3, 2, 2, 2, 2, 6, 6, 6, 8, 9, 8, 9, 7, 7,
 };
 
@@ -163,18 +163,18 @@ static f32 barrelDustOffset[2][2] = {
     {-3.0f, 0.0f},
 };
 
-static DKJungleDrawFuncTable lbl_3_data_1BA5C = {
+static DKJungleDrawFuncTable distortionDrawTasks = {
     {
-        {0, fn_3_EEE3C},
-        {0, fn_3_EEE3C},
+        {0, dkJungle_drawDistortion},
+        {0, dkJungle_drawDistortion},
     },
 };
 
 static u8 lbl_3_data_1BA6C = 1;
-static u8 lbl_3_data_1BA6D = 1;
-static u8 lbl_3_data_1BA6E = 1;
-static Vec lbl_3_data_1BA70 = {0.0f, 0.0f, 0.0f};
-static Vec lbl_3_data_1BA7C = {0.0f, 0.0f, 0.0f};
+static u8 pickSwayTarget = 1;
+static u8 pickZoomTarget = 1;
+static Vec swayOffset = {0.0f, 0.0f, 0.0f};
+static Vec swayVelocity = {0.0f, 0.0f, 0.0f};
 
 static inline void dkPlayHazardSfxAt(int sfx, int* stadiumID) {
     u8 vol;
@@ -225,20 +225,20 @@ void loadDKJungle(void** files) {
     n = 0;
     done = FALSE;
     stadiumObjectCollision.preUpdateFunc = updateGameStatusFlag;
-    stadiumObjectCollision.updateFunc = fn_3_EDFAC;
-    lbl_3_bss_B15C = 1;
+    stadiumObjectCollision.updateFunc = dkJungle_updateAmbientSound;
+    ambientSoundPaused = 1;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        setStadiumCleanupFunc(fn_3_F6FCC);
+        setStadiumCleanupFunc(dkJungle_cleanup);
     }
-    lbl_3_bss_AEE8 = 0;
+    stopKlaptrapTask = 0;
     ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, 18 * sizeof(u32));
-    processStadiumFileObjects(lbl_3_data_1BA34, 0x12, (u8*)files, ids);
-    lbl_3_bss_B560[0] = (u32)files[0];
+    processStadiumFileObjects(jungleFileTypes, 0x12, (u8*)files, ids);
+    jungleTextures[0] = (u32)files[0];
 
     klapCount = 0;
     barrelCount = 0;
     for (i = 0; i < 5; i++) {
-        if (lbl_3_data_1B8FC[i].usedFlag == 6) {
+        if (barrelPlacements[i].usedFlag == 6) {
             break;
         }
         barrelCount++;
@@ -256,12 +256,12 @@ void loadDKJungle(void** files) {
     stadiumObjectCollision.propCount = propCount + 4;
 
     idx = 0;
-    lbl_3_bss_B219 = barrelBase = idx;
+    firstBarrelActor = barrelBase = idx;
     for (i = 0; i < barrelCount; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[1]], 0, 0);
         actorSetAnimBank((ACTActor*)getJungleActor(idx), (u32)files[ids[1] + 2]);
     }
-    lbl_3_bss_B218 = idx;
+    brokenBarrelActor = idx;
     barrelAnim = idx;
     animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[2]], 0, 0);
     act = getJungleActor(idx);
@@ -280,7 +280,7 @@ void loadDKJungle(void** files) {
     hazeAnim = idx + 1;
     animateBallRelated(hugeAnimStruct.actorTables[3], hazeAnim, hazeAnim, files[ids[6]], 0, 0);
     animateBallRelated(hugeAnimStruct.actorTables[3], (u8)(idx + 2), (u8)(idx + 2), files[ids[7]], 0, 0);
-    lbl_3_bss_B55C = getJungleActor(idx + 2);
+    distortionActor = getJungleActor(idx + 2);
     animateBallRelated(hugeAnimStruct.actorTables[3], (u8)(idx + 3), (u8)(idx + 3), files[ids[8]], 0, 0);
     klaptrapAnimBanks[0] = (u32)files[ids[16]];
     klaptrapAnimBanks[1] = (u32)files[ids[17]];
@@ -291,15 +291,15 @@ void loadDKJungle(void** files) {
     }
     adjustInternalPointers(files[ids[14]]);
     ACTActorRelated(files[ids[14]], getJungleActor(hazeAnim));
-    lbl_3_bss_B1BC.file = (u32)files[ids[15]];
-    actRelated(files[ids[14]], &lbl_3_bss_B1BC);
-    actorRelated(&lbl_3_bss_B1BC, 0, 0);
-    lbl_3_bss_B1BC._10 = 0.3f;
+    lowerSurfaceEffect.file = (u32)files[ids[15]];
+    actRelated(files[ids[14]], &lowerSurfaceEffect);
+    actorRelated(&lowerSurfaceEffect, 0, 0);
+    lowerSurfaceEffect._10 = 0.3f;
     adjustInternalPointers(files[ids[12]]);
     ACTActorRelated(files[ids[12]], getJungleActor(idx));
-    lbl_3_bss_B160.file = (u32)files[ids[13]];
-    actRelated(files[ids[12]], &lbl_3_bss_B160);
-    actorRelated(&lbl_3_bss_B160, 0, 0);
+    upperSurfaceEffect.file = (u32)files[ids[13]];
+    actRelated(files[ids[12]], &upperSurfaceEffect);
+    actorRelated(&upperSurfaceEffect, 0, 0);
 
     stadiumObjectCollision.objectCount = 25;
     stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, 25 * sizeof(StadiumObject));
@@ -309,12 +309,12 @@ void loadDKJungle(void** files) {
     o = stadiumObjectCollision.objects;
     entry = o;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        objIndex = 0;
+        firstBarrelObj = 0;
         for (i = 0; i < 5; n++, i++) {
             if (barrelLauncherDataStruct[i].usedFlag == 6) {
                 break;
             }
-            if (lbl_3_data_1B8FC[i].usedFlag != 0) {
+            if (barrelPlacements[i].usedFlag != 0) {
                 break;
             }
             b = (DKJungleBarrel*)entry;
@@ -324,11 +324,11 @@ void loadDKJungle(void** files) {
             b->_C2[1] = barrelAnim;
             o->triangles = files[ids[9]];
             o->callback = NULL;
-            o->func = (int (*)(int, int, void*))fn_3_F1674;
+            o->func = (int (*)(int, int, void*))dkBarrelOnHitByBall;
             o->hasCollision = o->isVisible && o->triangles != NULL;
             b->index = i;
             b->_C5 = n;
-            fn_3_F3BB0(b);
+            dkBarrelReset(b);
             o->fadeByDepth = 1;
             o->alpha = 0xFF;
             o->effect = NULL;
@@ -338,13 +338,13 @@ void loadDKJungle(void** files) {
             o->drawPass = 1;
             o->shadowEnabled = 1;
             entry = ++o;
-            maybeObjectCount++;
+            barrelObjCount++;
         }
         done = FALSE;
         initBinomialTable();
     }
 
-    gFirstCannonPoolIndex = n;
+    firstCannonObj = n;
     for (i = 0; i < 5; n++, i++) {
         if (barrelLauncherDataStruct[i].usedFlag == 6) {
             done = TRUE;
@@ -362,17 +362,17 @@ void loadDKJungle(void** files) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
             c->barrel = NULL;
         } else {
-            c->barrel = (DKJungleBarrel*)&stadiumObjectCollision.objects[objIndex + i];
+            c->barrel = (DKJungleBarrel*)&stadiumObjectCollision.objects[firstBarrelObj + i];
             c->barrel->pathAngle = &c->rotY;
         }
         c->mode = 0;
         o->model = (StadiumModel*)getJungleActor(cannonAnim);
         o->triangles = files[ids[10]];
         o->callback = dkJungleBarrelCannonUpdate;
-        o->func = (int (*)(int, int, void*))fn_3_F466C;
+        o->func = (int (*)(int, int, void*))dkCannonOnHitByBall;
         o->isVisible = 1;
         o->hasCollision = o->isVisible && o->triangles != NULL;
-        fn_3_F5C30(c);
+        dkCannonReset(c);
         o->fadeByDepth = 1;
         o->alpha = 0xFF;
         o->effect = NULL;
@@ -381,12 +381,12 @@ void loadDKJungle(void** files) {
         o->animIndex = -1;
         o->drawPass = 1;
         entry = ++o;
-        nBarrelLaunchers++;
+        cannonCount++;
     }
 
     done = FALSE;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        objectIndex = n;
+        firstKlaptrapObj = n;
         for (i = 0; i < 5; i++, n++) {
             if (jungleKlaptrapData[i].usedFlag == 6) {
                 done = TRUE;
@@ -407,7 +407,7 @@ void loadDKJungle(void** files) {
             o->isVisible = 1;
             o->hasCollision = o->isVisible && o->triangles != NULL;
             k->index = i;
-            maybeGharialCTRLRel(k);
+            dkKlaptrapReset(k);
             o->fadeByDepth = 1;
             o->alpha = 0xFF;
             o->effect = NULL;
@@ -416,9 +416,9 @@ void loadDKJungle(void** files) {
             o->animIndex = -1;
             o->drawPass = 1;
             entry = ++o;
-            numObjects++;
+            klaptrapCount++;
         }
-        insertSceneTask(fn_3_F0184, 0x6001);
+        insertSceneTask(dkKlaptrapAttachedTask, 0x6001);
     }
 
     entry->_9D[0] = 3;
@@ -433,12 +433,12 @@ void loadDKJungle(void** files) {
     CTRLSetRotation((Control*)o, 0.0f, 0.0f, 0.0f);
     o->fadeByDepth = 1;
     o->alpha = 0xFF;
-    o->effect = (StadiumObjectEffect*)&lbl_3_bss_B160;
+    o->effect = (StadiumObjectEffect*)&upperSurfaceEffect;
     o->preDraw = NULL;
     o->animActive = 0;
     o->animIndex = -1;
     o->drawPass = 1;
-    lbl_3_bss_B21A = n + 1;
+    lowerSurfaceObj = n + 1;
 
     o[1]._9D[0] = 4;
     o[1].model = (StadiumModel*)getJungleActor(hazeAnim);
@@ -452,13 +452,13 @@ void loadDKJungle(void** files) {
     CTRLSetRotation((Control*)&o[1], 0.0f, 0.0f, 0.0f);
     o[1].fadeByDepth = 1;
     o[1].alpha = 0xFF;
-    o[1].effect = (StadiumObjectEffect*)&lbl_3_bss_B1BC;
-    o[1].preDraw = (void (*)(StadiumObject*))fn_3_EEFA4;
+    o[1].effect = (StadiumObjectEffect*)&lowerSurfaceEffect;
+    o[1].preDraw = (void (*)(StadiumObject*))dkJungle_disableZWrite;
     o[1].postDraw = NULL;
     o[1].animActive = 0;
     o[1].animIndex = -1;
     o[1].drawPass = 1;
-    insertSceneTask(fn_3_EEF24, 5);
+    insertSceneTask(dkJungle_distortionTask, 5);
 
     o[2]._9D[0] = 5;
     o[2].model = (StadiumModel*)getJungleActor(idx + 3);
@@ -508,18 +508,18 @@ void loadDKJungle(void** files) {
 
     stadiumObjectCollision.hazardBoxes = NULL;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        updateDKJungleControl();
+        dkJungle_buildBoundingBoxes();
     }
-    fn_3_EECF4();
+    dkJungle_initNoiseTexture();
 }
 
 // .text:0x000F6FCC size:0x10 mapped:0x80736060
-void fn_3_F6FCC(void) {
-    lbl_3_bss_AEE8 = 1;
+void dkJungle_cleanup(void) {
+    stopKlaptrapTask = 1;
 }
 
 // .text:0x000F6C60 size:0x36C mapped:0x80735CF4
-void updateDKJungleControl(void) {
+void dkJungle_buildBoundingBoxes(void) {
     s32 idx;
     u32 size;
 
@@ -534,20 +534,20 @@ void updateDKJungleControl(void) {
     }
     memset(stadiumObjectCollision.hazardBoxes, 0, size);
     idx = 0;
-    if (maybeObjectCount != 0) {
-        fn_3_F6A94(&idx);
+    if (barrelObjCount != 0) {
+        dkJungle_buildBarrelBoundingBox(&idx);
     }
-    if (nBarrelLaunchers != 0) {
-        maybeBarrelCTRLRel(&idx);
+    if (cannonCount != 0) {
+        dkJungle_buildCannonBoundingBoxes(&idx);
     }
-    if (numObjects != 0) {
-        updateDKJungleObjBoundingBoxes(&idx);
+    if (klaptrapCount != 0) {
+        dkJungle_buildKlaptrapBoundingBoxes(&idx);
     }
     stadiumObjectCollision.boundingBoxCount = idx;
 }
 
 // .text:0x000F6A94 size:0x1CC mapped:0x80735B28
-void fn_3_F6A94(s32* idx) {
+void dkJungle_buildBarrelBoundingBox(s32* idx) {
     DKJungleObjControl ctrl;
     Mtx m;
     u16 start;
@@ -558,13 +558,13 @@ void fn_3_F6A94(s32* idx) {
     start = stadiumObjectCollision.boxObjectStarts[*idx - 1] + stadiumObjectCollision.boxObjectCounts[*idx - 1];
     stadiumObjectCollision.boxObjectStarts[*idx] = start;
     off = start;
-    for (i = 0; i < maybeObjectCount; i++) {
-        ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = objIndex + i;
+    for (i = 0; i < barrelObjCount; i++) {
+        ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = firstBarrelObj + i;
         off++;
         stadiumObjectCollision.boxObjectCounts[*idx]++;
     }
     initBoundingBoxLimits();
-    mesh = (StadiumMeshData*)stadiumObjectCollision.objects[objIndex].triangles;
+    mesh = (StadiumMeshData*)stadiumObjectCollision.objects[firstBarrelObj].triangles;
     ctrl.ctrl.type = 0;
     CTRLSetTranslation(&ctrl.ctrl, -50.0f, 0.0f, 40.0f);
     CTRLBuildMatrix(&ctrl.ctrl, m);
@@ -581,12 +581,12 @@ void fn_3_F6A94(s32* idx) {
 }
 
 // .text:0x000F6938 size:0x15C mapped:0x807359CC
-void maybeBarrelCTRLRel(s32* count) {
+void dkJungle_buildCannonBoundingBoxes(s32* count) {
     DKJungleObjControl ctrl;
     Mtx mtx;
     int i;
 
-    for (i = 0; i < nBarrelLaunchers; i++) {
+    for (i = 0; i < cannonCount; i++) {
         u16 offset;
         int objIdx;
         StadiumObject* obj;
@@ -596,7 +596,7 @@ void maybeBarrelCTRLRel(s32* count) {
 
         offset = stadiumObjectCollision.boxObjectStarts[idx - 1] + stadiumObjectCollision.boxObjectCounts[idx - 1];
         stadiumObjectCollision.boxObjectStarts[idx] = offset;
-        objIdx = gFirstCannonPoolIndex + i;
+        objIdx = firstCannonObj + i;
         ((s32*)stadiumObjectCollision.boxObjectIndices)[offset] = objIdx;
         stadiumObjectCollision.boxObjectCounts[*count]++;
         obj = stadiumObjectCollision.objects + objIdx;
@@ -615,13 +615,13 @@ void maybeBarrelCTRLRel(s32* count) {
 }
 
 // .text:0x000F66C8 size:0x270 mapped:0x8073575C
-void updateDKJungleObjBoundingBoxes(s32* idx) {
+void dkJungle_buildKlaptrapBoundingBoxes(s32* idx) {
     DKJungleObjControl ctrl;
     Mtx m;
     int i;
 
     initBoundingBoxLimits();
-    for (i = 0; i < numObjects; i++) {
+    for (i = 0; i < klaptrapCount; i++) {
         u16 off;
         int k;
         StadiumMeshData* mesh;
@@ -631,14 +631,14 @@ void updateDKJungleObjBoundingBoxes(s32* idx) {
 
         off = stadiumObjectCollision.boxObjectStarts[*idx] =
             stadiumObjectCollision.boxObjectStarts[*idx - 1] + stadiumObjectCollision.boxObjectCounts[*idx - 1];
-        k = objectIndex + i;
+        k = firstKlaptrapObj + i;
         ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = k;
         stadiumObjectCollision.boxObjectCounts[*idx]++;
         obj = &stadiumObjectCollision.objects[k];
-        minX = maxX = lbl_3_data_1B824[obj->_9C][0].x;
-        minZ = maxZ = lbl_3_data_1B824[obj->_9C][0].z;
+        minX = maxX = klaptrapZones[obj->_9C][0].x;
+        minZ = maxZ = klaptrapZones[obj->_9C][0].z;
         for (j = 1; j < 4; j++) {
-            DKJungleZoneCorner* q = &lbl_3_data_1B824[obj->_9C][j];
+            DKJungleZoneCorner* q = &klaptrapZones[obj->_9C][j];
 
             if (minX > q->x) {
                 minX = q->x;
@@ -651,7 +651,7 @@ void updateDKJungleObjBoundingBoxes(s32* idx) {
                 maxZ = q->z;
             }
         }
-        mesh = (StadiumMeshData*)stadiumObjectCollision.objects[objectIndex].triangles;
+        mesh = (StadiumMeshData*)stadiumObjectCollision.objects[firstKlaptrapObj].triangles;
         CTRLSetTranslation(&ctrl.ctrl, minX, 0.0f, maxZ);
         CTRLBuildMatrix(&ctrl.ctrl, m);
         transformVectorsUpdateBoundingBox(m, mesh);
@@ -666,16 +666,16 @@ void updateDKJungleObjBoundingBoxes(s32* idx) {
 }
 
 // .text:0x000F65C8 size:0x100 mapped:0x8073565C
-void fn_3_F65C8(s32* idx) {
+void dkJungle_buildSurfaceBoundingBox_unused(s32* idx) {
     DKJungleObjControl ctrl;
     Mtx m;
     u16 off;
-    StadiumObject* obj = &stadiumObjectCollision.objects[lbl_3_bss_B21A];
+    StadiumObject* obj = &stadiumObjectCollision.objects[lowerSurfaceObj];
     StadiumMeshData* mesh;
 
     off = stadiumObjectCollision.boxObjectStarts[*idx - 1] + stadiumObjectCollision.boxObjectCounts[*idx - 1];
     stadiumObjectCollision.boxObjectStarts[*idx] = off;
-    ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = lbl_3_bss_B21A;
+    ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = lowerSurfaceObj;
     stadiumObjectCollision.boxObjectCounts[*idx]++;
     mesh = (StadiumMeshData*)obj->triangles;
     ctrl.ctrl.type = 0;
@@ -764,8 +764,8 @@ void processJungleObjectCollisions(Mtx view, StadiumDrawOrder* entries) {
         mergeSort(&entries[back], buf, stadiumObjectCollision.objectCount - back, sizeof(StadiumDrawOrder),
                   (s32(*)(const f32*, const f32*))dkJungle_compareF32);
         freeAlignedMemoryBlock(buf);
-        for (i = 0; i < nBarrelLaunchers; i++) {
-            cannon = (DKJungleCannon*)&stadiumObjectCollision.objects[gFirstCannonPoolIndex + i];
+        for (i = 0; i < cannonCount; i++) {
+            cannon = (DKJungleCannon*)&stadiumObjectCollision.objects[firstCannonObj + i];
             a = dkJungle_findObjectIndexById(cannon->_C5);
             b = dkJungle_findObjectIndexById(cannon->barrel->_C5);
             if (a > b) {
@@ -774,7 +774,7 @@ void processJungleObjectCollisions(Mtx view, StadiumDrawOrder* entries) {
                 entries[b] = tmp;
             }
         }
-        fn_3_F5F4C(view);
+        dkJungle_fadeObjectsInFrontOfBall(view);
     } else {
         elem = stadiumObjectCollision.objects;
         for (i = 0; i < (s32)stadiumObjectCollision.objectCount; i++) {
@@ -786,7 +786,7 @@ void processJungleObjectCollisions(Mtx view, StadiumDrawOrder* entries) {
 }
 
 // .text:0x000F5F4C size:0x138 mapped:0x80734FE0
-void fn_3_F5F4C(Mtx view) {
+void dkJungle_fadeObjectsInFrontOfBall(Mtx view) {
     Vec ball;
     StadiumDrawOrder* entry;
     StadiumObject* elem;
@@ -842,7 +842,7 @@ int dkJungle_findObjectIndexById(u8 id) {
 }
 
 // .text:0x000F5C30 size:0x248 mapped:0x80734CC4
-void fn_3_F5C30(DKJungleCannon* cannon) {
+void dkCannonReset(DKJungleCannon* cannon) {
     DKJungleCannonEmitter* emitter;
 
     cannon->pos.x = barrelLauncherDataStruct[cannon->index].pos.x;
@@ -865,7 +865,7 @@ void fn_3_F5C30(DKJungleCannon* cannon) {
     }
 
     if (cannon->barrel != NULL) {
-        fn_3_F3BB0(cannon->barrel);
+        dkBarrelReset(cannon->barrel);
     }
 
     cannon->_99 = 1;
@@ -886,11 +886,11 @@ void dkJungleBarrelCannonUpdate(StadiumObject* o) {
     }
     status = g_GameLogic.gameStatus;
     if (status == GAME_STATUS_INNING_TRANSITION) {
-        fn_3_F5C30(cannon);
+        dkCannonReset(cannon);
         cannon->callback = dkJungleBarrelCannonCutsceneUpdate;
     } else if (status != GAME_STATUS_LIVE_BALL) {
         if (status == GAME_STATUS_DEFAULT) {
-            fn_3_F5C30(cannon);
+            dkCannonReset(cannon);
         }
         if (barrelLaunchLocked) {
             barrelLaunchLocked = FALSE;
@@ -912,7 +912,7 @@ void dkJungleBarrelCannonUpdate(StadiumObject* o) {
             handleBarrelFiring(cannon);
             break;
         case 3:
-            fn_3_F4BA0(cannon);
+            dkCannonRecoilUpdate(cannon);
             break;
         }
     }
@@ -971,7 +971,7 @@ void handleBarrelFiring(DKJungleCannon* cannon) {
     case 1:
         if (g_Ball.physicsSubstruct.velocity.y < 0.0f) {
             cannon->barrel->_C1 = 1;
-            fn_3_F4C4C(cannon);
+            dkCannonStartRecoil(cannon);
             cannon->mode = 3;
             v.x = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
             v.y = 0.0f;
@@ -1002,7 +1002,7 @@ void handleBarrelFiring(DKJungleCannon* cannon) {
                 v.z = 45.0f;
             }
             dkBarrelLaunch(cannon->barrel, v.x, v.z);
-            fn_3_F4C4C(cannon);
+            dkCannonStartRecoil(cannon);
             cannon->barrel->_C1 = 1;
             cannon->mode = 3;
             dkPlayHazardSfxAt(0, &index);
@@ -1020,16 +1020,16 @@ static inline void selectBarrel(int* launchers, Vec* dir, f32 angle, f32 dist, u
 
     if (angle < 18.0f) {
         roll = rng(100);
-        *launchers = nBarrelLaunchers;
+        *launchers = cannonCount;
         while (roll / *accum != 0) {
             *accum += 100 / *launchers;
             (*i)++;
         }
-        cannon = (DKJungleCannon*)&stadiumObjectCollision.objects[*i + gFirstCannonPoolIndex];
+        cannon = (DKJungleCannon*)&stadiumObjectCollision.objects[*i + firstCannonObj];
     } else if (dir->x < 0.0f) {
-        cannon = (DKJungleCannon*)&stadiumObjectCollision.objects[gFirstCannonPoolIndex];
+        cannon = (DKJungleCannon*)&stadiumObjectCollision.objects[firstCannonObj];
     } else {
-        cannon = (DKJungleCannon*)&stadiumObjectCollision.objects[gFirstCannonPoolIndex + 1];
+        cannon = (DKJungleCannon*)&stadiumObjectCollision.objects[firstCannonObj + 1];
     }
 
     t = angle / 45.0f;
@@ -1055,7 +1055,7 @@ static inline void chooseBarrelLauncher(int* launchers) {
     Vec landing;
     Vec dir;
     Vec forward = dkForward;
-    u8 accum = 100 / nBarrelLaunchers;
+    u8 accum = 100 / cannonCount;
     u8 i = 0;
     f32 dist;
     f32 angle;
@@ -1065,12 +1065,12 @@ static inline void chooseBarrelLauncher(int* launchers) {
 }
 
 // .text:0x000F4DAC size:0x210 mapped:0x80733E40
-void fn_3_F4DAC(void) {
+void chooseBarrelLauncher_unused(void) {
     int launchers;
     Vec landing;
     Vec dir;
     Vec forward = dkForward;
-    u8 accum = 100 / nBarrelLaunchers;
+    u8 accum = 100 / cannonCount;
     u8 i = 0;
     f32 dist;
     f32 angle;
@@ -1080,7 +1080,7 @@ void fn_3_F4DAC(void) {
 }
 
 // .text:0x000F4D00 size:0xAC mapped:0x80733D94
-void fn_3_F4D00(DKJungleCannon* cannon) {
+void dkCannonRecoilUpdate_unused(DKJungleCannon* cannon) {
     Vec toLauncher;
     Vec launcherPos;
 
@@ -1095,7 +1095,7 @@ void fn_3_F4D00(DKJungleCannon* cannon) {
 }
 
 // .text:0x000F4C4C size:0xB4 mapped:0x80733CE0
-void fn_3_F4C4C(DKJungleCannon* cannon) {
+void dkCannonStartRecoil(DKJungleCannon* cannon) {
     f32 rad = cannon->rotY;
     f32 angle;
     f32 c;
@@ -1111,7 +1111,7 @@ void fn_3_F4C4C(DKJungleCannon* cannon) {
 }
 
 // .text:0x000F4BA0 size:0xAC mapped:0x80733C34
-void fn_3_F4BA0(DKJungleCannon* cannon) {
+void dkCannonRecoilUpdate(DKJungleCannon* cannon) {
     Vec launcherPos;
     Vec toLauncher;
 
@@ -1145,7 +1145,7 @@ void dkJungleBarrelCannonCutsceneUpdate(StadiumObject* o) {
     CTRLSetRotation((Control*)cannon, 0.0f, cannon->rotY, 0.0f);
 
     if (g_GameLogic.gameStatus != GAME_STATUS_INNING_TRANSITION) {
-        fn_3_F5C30(cannon);
+        dkCannonReset(cannon);
         cannon->callback = dkJungleBarrelCannonUpdate;
     } else {
         handleDKJungleBarrel(cannon->barrel);
@@ -1153,7 +1153,7 @@ void dkJungleBarrelCannonCutsceneUpdate(StadiumObject* o) {
         case 0:
             if (!barrelLaunchLocked) {
                 dkBarrelLaunch(cannon->barrel, barrelLaunchX, barrelLaunchZ);
-                fn_3_F4C4C(cannon);
+                dkCannonStartRecoil(cannon);
                 cannon->barrel->_C1 = 1;
                 cannon->mode = 3;
                 barrelLaunchLocked = TRUE;
@@ -1161,7 +1161,7 @@ void dkJungleBarrelCannonCutsceneUpdate(StadiumObject* o) {
             }
             break;
         case 3:
-            fn_3_F4BA0(cannon);
+            dkCannonRecoilUpdate(cannon);
             if (cannon->barrel->_C1 == 0) {
                 barrelLaunchLocked = FALSE;
             }
@@ -1176,7 +1176,7 @@ void fn_3_F469C(void) {
 }
 
 // .text:0x000F466C size:0x30 mapped:0x80733700
-void fn_3_F466C(void) {
+void dkCannonOnHitByBall(void) {
     processFielderAutoCatch();
     g_FieldingLogic.knockoutFinished = 1;
 }
@@ -1195,7 +1195,7 @@ void dkBarrelSmokeInit(DKJungleSmokeEmitter* emitter) {
     DKJungleSmokeParticle* p = emitter->particles;
     u8 i = 0;
 
-    emitter->_10 = lbl_3_bss_B560[0];
+    emitter->_10 = jungleTextures[0];
     for (; p != NULL; p = p->next) {
         p->_38 = p->_3C = 10.0f;
         p->vel.x = p->vel.z = 0.0f;
@@ -1259,24 +1259,24 @@ BOOL dkBarrelSmokeUpdate(DKJungleSmokeEmitter* emitter) {
 }
 
 // .text:0x000F3BB0 size:0x120 mapped:0x80732C44
-void fn_3_F3BB0(DKJungleBarrel* obj) {
-    fn_3_F3AE0(obj);
+void dkBarrelReset(DKJungleBarrel* obj) {
+    dkBarrelMoveToLauncher(obj);
     obj->_C1 = 0;
     obj->isVisible = 1;
-    obj->actor = (DKJungleActor*)(((u8*)hugeAnimStruct.actorTables[3]) + (lbl_3_bss_B219 + obj->index) * 0x90 + 0x34);
+    obj->actor = (DKJungleActor*)(((u8*)hugeAnimStruct.actorTables[3]) + (firstBarrelActor + obj->index) * 0x90 + 0x34);
     obj->_C4 = 0;
     obj->_99 = 1;
 }
 
 // .text:0x000F3AE0 size:0xD0 mapped:0x80732B74
-void fn_3_F3AE0(DKJungleBarrel* obj) {
+void dkBarrelMoveToLauncher(DKJungleBarrel* obj) {
     obj->rotY = barrelLauncherDataStruct[obj->index].pos.x;
     obj->_B0 = barrelLauncherDataStruct[obj->index].pos.z;
-    fn_3_F3A5C(obj, obj->rotY, 10.0f, obj->_B0, -barrelLauncherDataStruct[obj->index].rotY);
+    dkBarrelSetTransform(obj, obj->rotY, 10.0f, obj->_B0, -barrelLauncherDataStruct[obj->index].rotY);
 }
 
 // .text:0x000F3A5C size:0x84 mapped:0x80732AF0
-void fn_3_F3A5C(DKJungleBarrel* obj, f32 x, f32 y, f32 z, f32 angle) {
+void dkBarrelSetTransform(DKJungleBarrel* obj, f32 x, f32 y, f32 z, f32 angle) {
     obj->pos.x = x;
     obj->pos.y = y;
     obj->pos.z = z;
@@ -1318,14 +1318,14 @@ u32 binomialCoefficient(u32 n, u32 k) {
 void dkBarrelLaunch(DKJungleBarrel* barrel, f32 x, f32 z) {
     barrelFrameRate = 0.01f;
     barrel->velY = 0.7f;
-    fn_3_F2FFC(barrel, x, z);
+    dkBarrelSetPath(barrel, x, z);
     dkBarrelSpawnSmoke();
-    fn_3_F3A5C(barrel, bezierControlPoints[0], 16.5f, bezierControlPoints[2], *barrel->pathAngle);
+    dkBarrelSetTransform(barrel, bezierControlPoints[0], 16.5f, bezierControlPoints[2], *barrel->pathAngle);
     barrelFrame = 0;
 }
 
 // .text:0x000F2FFC size:0x1E4 mapped:0x80732090
-void fn_3_F2FFC(DKJungleBarrel* barrel, f32 x, f32 z) {
+void dkBarrelSetPath(DKJungleBarrel* barrel, f32 x, f32 z) {
     Vec dir;
     s8 sign;
 
@@ -1435,10 +1435,10 @@ void dkBarrelAdvanceMotion(DKJungleBarrel* barrel) {
     } else {
         angle = -barrel->_B4;
     }
-    fn_3_F3A5C(barrel, pt.x, pt.y, pt.z, -angle);
+    dkBarrelSetTransform(barrel, pt.x, pt.y, pt.z, -angle);
     if (barrel->pos.y < 0.5 && barrel->velY <= 0.0f) {
-        for (i = 0; i < numObjects; i++) {
-            klaptrap = (DKJungleKlaptrap*)&stadiumObjectCollision.objects[objectIndex + i];
+        for (i = 0; i < klaptrapCount; i++) {
+            klaptrap = (DKJungleKlaptrap*)&stadiumObjectCollision.objects[firstKlaptrapObj + i];
             if (klaptrap->state < 3) {
                 checkBarrelKlaptrapCollision(barrel, klaptrap);
             }
@@ -1449,7 +1449,7 @@ void dkBarrelAdvanceMotion(DKJungleBarrel* barrel) {
 }
 
 // .text:0x000F2724 size:0x214 mapped:0x807317B8
-void fn_3_F2724(DKJungleBarrel* barrel, DKJungleKlaptrap* klaptrap) {
+void dkBarrelCheckKlaptrapHit_unused(DKJungleBarrel* barrel, DKJungleKlaptrap* klaptrap) {
     checkBarrelKlaptrapCollision(barrel, klaptrap);
 }
 
@@ -1518,8 +1518,8 @@ void dkBarrelKnockFielder(DKJungleBarrel* barrel, s8 fielderIdx) {
     angle = calculateAngleFromCoordinates(dir.x, dir.z);
     processFielderKnockout(fielderIdx, angle);
     isWorldPosOnScreen(&barrel->pos);
-    for (i = 0; i < numObjects; i++) {
-        klaptrap = (DKJungleKlaptrap*)&stadiumObjectCollision.objects[objectIndex + i];
+    for (i = 0; i < klaptrapCount; i++) {
+        klaptrap = (DKJungleKlaptrap*)&stadiumObjectCollision.objects[firstKlaptrapObj + i];
         if (klaptrap->state == 3 && klaptrap->_C1 == fielderIdx) {
             klaptrap->hitAngle = 0.017453292f * (-klaptrap->rotY - 180.0f);
             klaptrap->state = 4;
@@ -1645,7 +1645,7 @@ void handleDKJungleBarrel(DKJungleBarrel* barrel) {
             barrelRollSfxEmitterId = -1;
             dkPlayHazardSfx(3);
             fn_3_F3A04((DKJungleObject*)barrel);
-            fn_3_F18A4(barrel);
+            dkBarrelStartBreak(barrel);
         } else if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
             fielderIdx = dkBarrel_collisionWithFielder(barrel);
             if ((s8)fielderIdx > -1) {
@@ -1654,16 +1654,16 @@ void handleDKJungleBarrel(DKJungleBarrel* barrel) {
         }
         break;
     case 2:
-        fn_3_F1750(barrel);
+        dkBarrelBreakUpdate(barrel);
         break;
     }
 }
 
 // .text:0x000F18A4 size:0x98 mapped:0x80730938
-void fn_3_F18A4(DKJungleBarrel* obj) {
+void dkBarrelStartBreak(DKJungleBarrel* obj) {
     DKJungleActor* actor;
 
-    obj->actor = actor = (DKJungleActor*)(((u8*)hugeAnimStruct.actorTables[3]) + lbl_3_bss_B218 * 0x90 + 0x34);
+    obj->actor = actor = (DKJungleActor*)(((u8*)hugeAnimStruct.actorTables[3]) + brokenBarrelActor * 0x90 + 0x34);
     actor->animFrame = 0.0f;
     actor->_59 = 1;
     setActorAnimFrame(actor->list, actor->animFrame);
@@ -1672,18 +1672,18 @@ void fn_3_F18A4(DKJungleBarrel* obj) {
 }
 
 // .text:0x000F1750 size:0x154 mapped:0x807307E4
-void fn_3_F1750(DKJungleBarrel* obj) {
+void dkBarrelBreakUpdate(DKJungleBarrel* obj) {
     DKJungleActor* actor = obj->actor;
 
     if (!scanBoneAttachmentData(actor->list)) {
-        fn_3_F3BB0(obj);
+        dkBarrelReset(obj);
     } else {
         AnimateActorBones(actor->list);
     }
 }
 
 // .text:0x000F1674 size:0xDC mapped:0x80730708
-void fn_3_F1674(void) {
+void dkBarrelOnHitByBall(void) {
     dkPlayHazardSfx(5);
     ballState_thrown_to_holding();
     processFielderAutoCatch();
@@ -1691,7 +1691,7 @@ void fn_3_F1674(void) {
 }
 
 // .text:0x000F1518 size:0x15C mapped:0x807305AC
-void maybeGharialCTRLRel(DKJungleKlaptrap* obj) {
+void dkKlaptrapReset(DKJungleKlaptrap* obj) {
     obj->kind = jungleKlaptrapData[obj->index].kind;
     obj->state = 1;
     obj->timer = 0;
@@ -1715,7 +1715,7 @@ void maybeGharialCTRLRel(DKJungleKlaptrap* obj) {
 }
 
 // .text:0x000F1448 size:0xD0 mapped:0x807304DC
-void klaptrapCTRLSetup(DKJungleKlaptrap* obj) {
+void dkKlaptrapMoveHome(DKJungleKlaptrap* obj) {
     obj->pos.x = jungleKlaptrapData[obj->index].pos.x;
     obj->pos.y = jungleKlaptrapData[obj->index].pos.y;
     obj->pos.z = jungleKlaptrapData[obj->index].pos.z;
@@ -1727,7 +1727,7 @@ void klaptrapCTRLSetup(DKJungleKlaptrap* obj) {
 }
 
 // .text:0x000F13F8 size:0x50 mapped:0x8073048C
-void fn_3_F13F8(DKJungleObject* obj) {
+void dkKlaptrapStopAnimation(DKJungleObject* obj) {
     DKJungleAnimList* list = obj->actor->list;
     u32 i;
     for (i = 0; i < list->count; i++) {
@@ -1748,7 +1748,7 @@ void klaptrapControl(StadiumObject* o) {
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION) {
         if (obj->_99 == 0) {
-            maybeGharialCTRLRel(obj);
+            dkKlaptrapReset(obj);
         }
         return;
     }
@@ -1757,7 +1757,7 @@ void klaptrapControl(StadiumObject* o) {
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
         if (obj->state >= 4) {
-            maybeGharialCTRLRel(obj);
+            dkKlaptrapReset(obj);
         }
         return;
     }
@@ -1776,10 +1776,10 @@ void klaptrapControl(StadiumObject* o) {
         dkKlaptrapLaunchedUpdate(obj);
         break;
     case 5:
-        fn_3_EF890(obj);
+        dkKlaptrapFlatten(obj);
         break;
     case 6:
-        fn_3_EF800(obj);
+        dkKlaptrapBlinkOut(obj);
         break;
     }
 }
@@ -1842,7 +1842,7 @@ void dkKlaptrapRoamUpdate(DKJungleKlaptrap* obj) {
     }
     switch (obj->state) {
     case 0:
-        fn_3_EF21C(obj);
+        dkKlaptrapSpawnDust(obj);
         if (obj->turnAngle > 0.0f) {
             if (obj->turnAngle < 0.5) {
                 obj->rotY += obj->turnDir * obj->turnAngle;
@@ -1865,7 +1865,7 @@ void dkKlaptrapRoamUpdate(DKJungleKlaptrap* obj) {
             c = cos(angle);
             s = sin(angle);
             klaptrapOffsetPos(&next, &obj->pos, 0.08 * c, 0.0f, 0.08 * s);
-            if (fn_3_EF7B4(next, obj->kind) != FALSE) {
+            if (dkKlaptrapWouldLeaveZone(next, obj->kind) != FALSE) {
                 klaptrapTurnTowardHome(obj);
                 obj->state = 0;
             } else {
@@ -1881,7 +1881,7 @@ void dkKlaptrapRoamUpdate(DKJungleKlaptrap* obj) {
             }
             obj->timer = 0;
         }
-        fn_3_EF21C(obj);
+        dkKlaptrapSpawnDust(obj);
         break;
     }
     CTRLSetTranslation((Control*)obj, obj->pos.x, -obj->pos.y, obj->pos.z);
@@ -1916,7 +1916,7 @@ void dkKlaptrapChaseUpdate(DKJungleKlaptrap* obj) {
     next.x = obj->pos.x + 0.12 * dir.x;
     next.y = obj->pos.y;
     next.z = obj->pos.z + 0.12 * dir.z;
-    if (fn_3_EF7B4(next, obj->kind) == FALSE) {
+    if (dkKlaptrapWouldLeaveZone(next, obj->kind) == FALSE) {
         obj->pos.x = next.x;
         obj->pos.y = next.y;
         obj->pos.z = next.z;
@@ -1932,10 +1932,10 @@ void dkKlaptrapChaseUpdate(DKJungleKlaptrap* obj) {
     diff.y *= -1.0f;
     if ((f32)sqrt(pow(fielder->pos.x - obj->pos.x, 2.0) + pow(fielder->pos.z - obj->pos.z, 2.0)) < 1.25f &&
         fabsInline(diff.y) <= 0.5) {
-        fn_3_F13F8((DKJungleObject*)obj);
-        for (i = 0; i < numObjects; i++) {
+        dkKlaptrapStopAnimation((DKJungleObject*)obj);
+        for (i = 0; i < klaptrapCount; i++) {
             if (i != obj->index) {
-                other = (DKJungleKlaptrap*)&stadiumObjectCollision.objects[i + objectIndex];
+                other = (DKJungleKlaptrap*)&stadiumObjectCollision.objects[i + firstKlaptrapObj];
                 if (other->state == 3 && other->_C1 == obj->_C1) {
                     obj->_C0++;
                 }
@@ -1952,30 +1952,30 @@ void dkKlaptrapChaseUpdate(DKJungleKlaptrap* obj) {
     }
     CTRLSetTranslation((Control*)obj, obj->pos.x, -obj->pos.y, obj->pos.z);
     CTRLSetRotation((Control*)obj, 0.0f, obj->rotY, 0.0f);
-    fn_3_EF21C(obj);
+    dkKlaptrapSpawnDust(obj);
     obj->timer++;
 }
 
 // .text:0x000F0184 size:0xA0 mapped:0x8072F218
-void fn_3_F0184(void) {
+void dkKlaptrapAttachedTask(void) {
     DKJungleKlaptrap* obj;
     u32 i;
 
-    if (lbl_3_bss_AEE8 != 0) {
+    if (stopKlaptrapTask != 0) {
         removeCurrentDrawingItem();
-        lbl_3_bss_AEE8 = 0;
+        stopKlaptrapTask = 0;
     } else {
-        for (i = 0; i < numObjects; i++) {
-            obj = (DKJungleKlaptrap*)&stadiumObjectCollision.objects[i + objectIndex];
+        for (i = 0; i < klaptrapCount; i++) {
+            obj = (DKJungleKlaptrap*)&stadiumObjectCollision.objects[i + firstKlaptrapObj];
             if (obj != NULL && obj->state == 3) {
-                fn_3_EFB54(obj);
+                dkKlaptrapFollowFielder(obj);
             }
         }
     }
 }
 
 // .text:0x000EFB54 size:0x630 mapped:0x8072EBE8
-void fn_3_EFB54(DKJungleKlaptrap* obj) {
+void dkKlaptrapFollowFielder(DKJungleKlaptrap* obj) {
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec off;
     Vec right = {1.0f, 0.0f, 0.0f};
@@ -2130,15 +2130,15 @@ void dkKlaptrapLaunchedUpdate(DKJungleKlaptrap* obj) {
 }
 
 // .text:0x000EF890 size:0xA0 mapped:0x8072E924
-void fn_3_EF890(DKJungleKlaptrap* obj) {
-    fn_3_F13F8((DKJungleObject*)obj);
+void dkKlaptrapFlatten(DKJungleKlaptrap* obj) {
+    dkKlaptrapStopAnimation((DKJungleObject*)obj);
     CTRLSetScale((Control*)obj, 2.0f, 0.1f, 2.0f);
     obj->state = 6;
     obj->timer = 0x4B;
 }
 
 // .text:0x000EF800 size:0x90 mapped:0x8072E894
-void fn_3_EF800(DKJungleKlaptrap* obj) {
+void dkKlaptrapBlinkOut(DKJungleKlaptrap* obj) {
     if (obj->timer == 0) {
         CTRLSetTranslation((Control*)obj, obj->pos.x, 100.0f, obj->pos.z);
     } else {
@@ -2152,7 +2152,7 @@ void fn_3_EF800(DKJungleKlaptrap* obj) {
 }
 
 // .text:0x000EF7B4 size:0x4C mapped:0x8072E848
-BOOL fn_3_EF7B4(Vec pos, u8 zone) {
+BOOL dkKlaptrapWouldLeaveZone(Vec pos, u8 zone) {
     return isPosOutsideKlaptrapZone(pos, zone) != 0;
 }
 
@@ -2170,7 +2170,7 @@ u8 isPosOutsideKlaptrapZone(Vec pos, u8 zone) {
     if (pos.y > 0.0f) {
         return TRUE;
     }
-    corners = lbl_3_data_1B824[zone];
+    corners = klaptrapZones[zone];
     for (i = 0; i < 2; i++) {
         sign = i * 2 - 1;
         toPos.x = pos.x - corners[orderAlt[i][0]].x;
@@ -2205,7 +2205,7 @@ u8 isPosOutsideKlaptrapZone(Vec pos, u8 zone) {
 }
 
 // .text:0x000EF408 size:0x154 mapped:0x8072E49C
-void jungleStadiumObjectRelated(DKJungleKlaptrap* obj) {
+void dkKlaptrapStartTurnHome(DKJungleKlaptrap* obj) {
     Vec toTarget;
     Vec heading;
     Vec cross;
@@ -2236,12 +2236,12 @@ void jungleStadiumObjectRelated(DKJungleKlaptrap* obj) {
 }
 
 // .text:0x000EF3D4 size:0x34 mapped:0x8072E468
-void fn_3_EF3D4(StadiumObject* obj, u8 idx) {
+void dkKlaptrapSetAnimBank(StadiumObject* obj, u8 idx) {
     actorSetAnimBank((ACTActor*)obj->model, klaptrapAnimBanks[idx]);
 }
 
 // .text:0x000EF21C size:0x1B8 mapped:0x8072E2B0
-void fn_3_EF21C(DKJungleKlaptrap* obj) {
+void dkKlaptrapSpawnDust(DKJungleKlaptrap* obj) {
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && isWorldPosOnScreen(&obj->pos)) {
         switch (obj->state) {
         case 0:
@@ -2289,14 +2289,14 @@ void klaptrapHitAnimation(int idx) {
         obj->hitAngle = ang;
         obj->_BC = 0.5f;
         obj->state = 4;
-        fn_3_F13F8((DKJungleObject*)obj);
+        dkKlaptrapStopAnimation((DKJungleObject*)obj);
         if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_FIELDED && inningSetting.starSkillsSetting != 0) {
             CTRLGetTranslation((Control*)obj, &trans.x, &trans.y, &trans.z);
             stadiumStarAwarded(trans.x, trans.y - 5.0f, trans.z);
             obj->awarded = TRUE;
         }
         dkPlayHazardSfx(9);
-        fn_3_F466C();
+        dkCannonOnHitByBall();
     }
 }
 
@@ -2306,25 +2306,25 @@ void fn_3_EEFD0(void) {
 }
 
 // .text:0x000EEFA4 size:0x2C mapped:0x8072E038
-void fn_3_EEFA4(void) {
+void dkJungle_disableZWrite(void) {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
 }
 
 // .text:0x000EEF24 size:0x80 mapped:0x8072DFB8
-void fn_3_EEF24(void) {
+void dkJungle_distortionTask(void) {
     if (hugeAnimStruct._3088 == 0) {
         removeCurrentDrawingItem();
     } else if (hugeAnimStruct._307E != 0) {
-        fn_800BDA24(lbl_3_bss_B55C);
-        fn_3_EE388();
-        fn_3_EEB94();
-        addDrawCallback(1, (u8*)&lbl_3_data_1BA5C + drawBufferIndex * 8);
+        fn_800BDA24(distortionActor);
+        dkJungle_updateDistortionSway();
+        dkJungle_updateNoiseTexture();
+        addDrawCallback(1, (u8*)&distortionDrawTasks + drawBufferIndex * 8);
     }
 }
 
 // .text:0x000EEE3C size:0xE8 mapped:0x8072DED0
-void fn_3_EEE3C(void) {
-    StadiumModelNode* node = (StadiumModelNode*)lbl_3_bss_B55C->actor;
+void dkJungle_drawDistortion(void) {
+    StadiumModelNode* node = (StadiumModelNode*)distortionActor->actor;
     Vec pos;
     MtxPtr m;
 
@@ -2338,16 +2338,16 @@ void fn_3_EEE3C(void) {
         pos.x = m[0][3];
         pos.y = m[1][3];
         pos.z = m[2][3];
-        fn_3_EE96C(&pos);
+        dkJungle_setupDistortionWarp(&pos);
         if (node->dispObj != NULL) {
             DOSetWorldMatrix(node->dispObj, node->worldMtx);
-            fn_3_EE67C((DKJungleDispObj*)node->dispObj, returnFloatFromModeIndex(returnsCurrentMode())->view);
+            dkJungle_drawDistortionDispObj((DKJungleDispObj*)node->dispObj, returnFloatFromModeIndex(returnsCurrentMode())->view);
         }
     }
 }
 
 // .text:0x000EECF4 size:0x148 mapped:0x8072DD88
-void fn_3_EECF4(void) {
+void dkJungle_initNoiseTexture(void) {
     u32 x;
     u32 y;
     s32 offset;
@@ -2370,11 +2370,11 @@ void fn_3_EECF4(void) {
             jungleIndTexData[offset + 1] = (u8)(rand() % 200) + 27;
         }
     }
-    memset(lbl_3_bss_AF18, 1, sizeof(lbl_3_bss_AF18));
+    memset(noiseDirections, 1, sizeof(noiseDirections));
 }
 
 // .text:0x000EEB94 size:0x160 mapped:0x8072DC28
-void fn_3_EEB94(void) {
+void dkJungle_updateNoiseTexture(void) {
     u32 y;
     u32 x;
     int idx;
@@ -2385,7 +2385,7 @@ void fn_3_EEB94(void) {
     for (y = 0; y < 16; y++) {
         for (x = 0; x < 16; x++) {
             idx = getTiledTexelOffset(x, y, 16, 2);
-            dir = (s8*)lbl_3_bss_AF18;
+            dir = (s8*)noiseDirections;
             a = jungleIndTexData[idx];
             b = jungleIndTexData[idx + 1];
             a += dir[idx] * (rand() % 14 + 8);
@@ -2411,7 +2411,7 @@ void fn_3_EEB94(void) {
 }
 
 // .text:0x000EE96C size:0x228 mapped:0x8072DA00
-void fn_3_EE96C(Vec* pos) {
+void dkJungle_setupDistortionWarp(Vec* pos) {
     Mtx view;
     Vec dir;
     Vec down = { 0.0f, -1.0f, 0.0f };
@@ -2464,7 +2464,7 @@ void fn_3_EE96C(Vec* pos) {
 }
 
 // .text:0x000EE67C size:0x2F0 mapped:0x8072D710
-void fn_3_EE67C(DKJungleDispObj* obj, Mtx view) {
+void dkJungle_drawDistortionDispObj(DKJungleDispObj* obj, Mtx view) {
     Mtx mv;
     GXVtxDescList desc[GX_VA_MAX_ATTR + 1];
     DKJungleDrawEntry* entry;
@@ -2477,7 +2477,7 @@ void fn_3_EE67C(DKJungleDispObj* obj, Mtx view) {
     PSMTXConcat(view, obj->mtx, mv);
     GXLoadPosMtxImm(mv, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    GXSetArray(GX_VA_POS, obj->vertices->data, obj->vertices->stride * fn_3_EE0BC(obj->vertices->format));
+    GXSetArray(GX_VA_POS, obj->vertices->data, obj->vertices->stride * dkJungle_getComponentSize(obj->vertices->format));
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, obj->vertices->format >> 4, obj->vertices->format & 0xF);
     GXSetNumTexGens(1);
     entry = obj->drawList->entries;
@@ -2512,7 +2512,7 @@ void fn_3_EE67C(DKJungleDispObj* obj, Mtx view) {
             break;
         case DKJUNGLE_ENTRY_SETUP_EFFECT:
             GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-            fn_3_EE100(obj, view);
+            dkJungle_setupScreenTexGen(obj, view);
             break;
         case 4:
             break;
@@ -2524,49 +2524,49 @@ void fn_3_EE67C(DKJungleDispObj* obj, Mtx view) {
 }
 
 // .text:0x000EE388 size:0x2F4 mapped:0x8072D41C
-void fn_3_EE388(void) {
+void dkJungle_updateDistortionSway(void) {
     f32 angle;
     f32 limit;
 
-    if (lbl_3_data_1BA6D) {
+    if (pickSwayTarget) {
         rand();
         angle = 6.2831855f * (rand() / 32767.0f);
-        lbl_3_bss_AF0C.x = 0.01f * (f32)cos(angle);
-        lbl_3_bss_AF0C.y = 0.01f * (f32)sin(angle);
-        lbl_3_bss_AF0C.z = 0.0f;
-        PSVECSubtract(&lbl_3_bss_AF0C, &lbl_3_data_1BA70, &lbl_3_data_1BA7C);
-        if (PSVECMag(&lbl_3_data_1BA7C)) {
-            PSVECNormalize(&lbl_3_data_1BA7C, &lbl_3_data_1BA7C);
+        swayTarget.x = 0.01f * (f32)cos(angle);
+        swayTarget.y = 0.01f * (f32)sin(angle);
+        swayTarget.z = 0.0f;
+        PSVECSubtract(&swayTarget, &swayOffset, &swayVelocity);
+        if (PSVECMag(&swayVelocity)) {
+            PSVECNormalize(&swayVelocity, &swayVelocity);
         }
-        PSVECScale(&lbl_3_data_1BA7C, 0.0005f, &lbl_3_data_1BA7C);
-        lbl_3_data_1BA6D = 0;
+        PSVECScale(&swayVelocity, 0.0005f, &swayVelocity);
+        pickSwayTarget = 0;
     }
-    PSVECAdd(&lbl_3_data_1BA70, &lbl_3_data_1BA7C, &lbl_3_data_1BA70);
-    limit = PSVECMag(&lbl_3_bss_AF0C);
-    if (PSVECMag(&lbl_3_data_1BA70) > limit) {
-        lbl_3_data_1BA7C.x *= -1.0f;
-        lbl_3_data_1BA7C.y *= -1.0f;
-        PSVECScale(&lbl_3_bss_AF0C, 2.0f, &lbl_3_bss_AF0C);
-    } else if (PSVECDotProduct(&lbl_3_data_1BA70, &lbl_3_bss_AF0C) <= 0.0f) {
-        lbl_3_data_1BA70.x = lbl_3_data_1BA70.y = 0.0f;
-        lbl_3_data_1BA6D = 1;
+    PSVECAdd(&swayOffset, &swayVelocity, &swayOffset);
+    limit = PSVECMag(&swayTarget);
+    if (PSVECMag(&swayOffset) > limit) {
+        swayVelocity.x *= -1.0f;
+        swayVelocity.y *= -1.0f;
+        PSVECScale(&swayTarget, 2.0f, &swayTarget);
+    } else if (PSVECDotProduct(&swayOffset, &swayTarget) <= 0.0f) {
+        swayOffset.x = swayOffset.y = 0.0f;
+        pickSwayTarget = 1;
     }
-    if (lbl_3_data_1BA6E) {
-        lbl_3_bss_AF08 = 0.0005f * (2.0 * (rand() / 32767.0f - 0.5));
-        lbl_3_data_1BA6E = 0;
-        lbl_3_bss_AF00 = 0.000025f * (fabsInline(lbl_3_bss_AF08) / lbl_3_bss_AF08);
-        lbl_3_bss_AF04 = 0.0f;
+    if (pickZoomTarget) {
+        zoomTarget = 0.0005f * (2.0 * (rand() / 32767.0f - 0.5));
+        pickZoomTarget = 0;
+        zoomVelocity = 0.000025f * (fabsInline(zoomTarget) / zoomTarget);
+        zoomOffset = 0.0f;
     }
-    lbl_3_bss_AF04 += lbl_3_bss_AF00;
-    if (fabsInline(lbl_3_bss_AF04) >= fabsInline(lbl_3_bss_AF08)) {
-        lbl_3_bss_AF00 *= -1.0f;
-    } else if ((s32)(fabsInline(lbl_3_bss_AF04) / lbl_3_bss_AF04) != (s32)(fabsInline(lbl_3_bss_AF08) / lbl_3_bss_AF08)) {
-        lbl_3_data_1BA6E = 1;
+    zoomOffset += zoomVelocity;
+    if (fabsInline(zoomOffset) >= fabsInline(zoomTarget)) {
+        zoomVelocity *= -1.0f;
+    } else if ((s32)(fabsInline(zoomOffset) / zoomOffset) != (s32)(fabsInline(zoomTarget) / zoomTarget)) {
+        pickZoomTarget = 1;
     }
 }
 
 // .text:0x000EE100 size:0x288 mapped:0x8072D194
-void fn_3_EE100(DKJungleDispObj* obj, Mtx view) {
+void dkJungle_setupScreenTexGen(DKJungleDispObj* obj, Mtx view) {
     Mtx camMtx;
     Mtx model;
     Mtx tmp;
@@ -2581,11 +2581,11 @@ void fn_3_EE100(DKJungleDispObj* obj, Mtx view) {
     white.a = 0xFF;
     GXSetChanMatColor(GX_COLOR0A0, white);
     GXSetNumChans(1);
-    scale = lbl_3_bss_AF04;
+    scale = zoomOffset;
     PSMTXCopy(obj->mtx, model);
     PSMTXCopy(view, camMtx);
-    camMtx[0][3] += lbl_3_data_1BA70.x;
-    camMtx[1][3] += lbl_3_data_1BA70.y;
+    camMtx[0][3] += swayOffset.x;
+    camMtx[1][3] += swayOffset.y;
     scale = 1.0f + scale;
     camMtx[0][0] *= scale;
     camMtx[0][1] *= scale;
@@ -2624,7 +2624,7 @@ void fn_3_EE100(DKJungleDispObj* obj, Mtx view) {
 }
 
 // .text:0x000EE0BC size:0x44 mapped:0x8072D150
-int fn_3_EE0BC(u8 flags) {
+int dkJungle_getComponentSize(u8 flags) {
     switch ((u8)(flags >> 4)) {
     case 0:
     case 1:
@@ -2640,25 +2640,25 @@ int fn_3_EE0BC(u8 flags) {
 }
 
 // .text:0x000EDFAC size:0x110 mapped:0x8072D040
-void fn_3_EDFAC(void) {
+void dkJungle_updateAmbientSound(void) {
     if (g_GameLogic.gameStatus == GAME_STATUS_MINIGAME_READY) {
         return;
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {
-        if (!lbl_3_bss_B15C) {
-            updateAndRemoveStadiumEmitter(lbl_3_bss_AEFC);
-            updateAndRemoveStadiumEmitter(lbl_3_bss_AEF8);
-            lbl_3_bss_B15C = 1;
+        if (!ambientSoundPaused) {
+            updateAndRemoveStadiumEmitter(ambientEmitterA);
+            updateAndRemoveStadiumEmitter(ambientEmitterB);
+            ambientSoundPaused = 1;
         }
         return;
     }
-    if (lbl_3_bss_B15C) {
-        lbl_3_bss_AEFC = initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 6, NULL, NULL, 4);
-        lbl_3_bss_AEF8 = initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 7, NULL, NULL, 5);
-        lbl_3_bss_B15C = 0;
+    if (ambientSoundPaused) {
+        ambientEmitterA = initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 6, NULL, NULL, 4);
+        ambientEmitterB = initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 7, NULL, NULL, 5);
+        ambientSoundPaused = 0;
     } else {
-        updateOrRemoveEmitter(lbl_3_bss_AEFC, NULL, NULL);
-        updateOrRemoveEmitter(lbl_3_bss_AEF8, NULL, NULL);
+        updateOrRemoveEmitter(ambientEmitterA, NULL, NULL);
+        updateOrRemoveEmitter(ambientEmitterB, NULL, NULL);
     }
 }
 

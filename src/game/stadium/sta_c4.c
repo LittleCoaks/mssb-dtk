@@ -257,7 +257,7 @@ typedef struct _GardenCameraSlot {
     /*0x68*/ u8 _68[4];
 } GardenCameraSlot; // size: 0x6C
 
-static GardenHitFn lbl_3_data_1BA88[4] = { fn_3_F9E78, fn_3_F99F0, fn_3_F976C, fn_3_F9B9C };
+static GardenHitFn blockHitFuncs[4] = { peachGarden_onHitBrickBlock, peachGarden_onHitUsedBlock, peachGarden_onHitNoteBlock, peachGarden_onHitMysteryBlock };
 
 // One entry per stadium object, indexed by object number. The loader builds
 // 16 blocks, 9 debris pieces (from the first DEBRIS entry), then at the SHADOW
@@ -297,12 +297,12 @@ static GardenBlockPlacement blocks[50] = {
 
 static u8 gardenFileTypes[] = { 1, 2, 4, 2, 2, 2, 2, 2, 2, 6, 6, 6, 6, 8, 9, 0, 0 };
 
-static GardenCameraSlot lbl_3_data_1BE94[2] = {
-    { 2, fn_3_FB3D8 },
-    { 2, fn_3_FB3D8 },
+static GardenCameraSlot poolDrawTasks[2] = {
+    { 2, peachGarden_drawFountainPool },
+    { 2, peachGarden_drawFountainPool },
 };
 
-static Vec lbl_3_data_1BF6C[21] = {
+static Vec poolRimPoints[21] = {
     { 1.2209f, -0.1f, 67.7082f },
     { -1.2209f, -0.1f, 67.7082f },
     { -3.5431f, -0.1f, 66.9536f },
@@ -326,7 +326,7 @@ static Vec lbl_3_data_1BF6C[21] = {
     { 0.0f, -0.1f, 60.0f },
 };
 
-static u8 lbl_3_data_1C068[20][3] = {
+static u8 poolWedges[20][3] = {
     { 0x14, 0x13, 0 },
     { 0x14, 1, 2 },
     { 0x14, 0x10, 0x11 },
@@ -383,16 +383,16 @@ static inline BOOL gardenGfxFinished(GardenGfxObject* obj) {
 }
 
 // .text:0x000FBCD0 size:0x88 mapped:0x8073AD64
-void fn_3_FBCD0(void) {
+void peachGarden_preUpdate(void) {
     updateGameStatusFlag();
     if (g_GameLogic.bOD_framesInLiveBallScene >= 0) {
-        PSMTXCopy(getCameraByMode(0)->view, lbl_3_data_1BE94[drawBufferIndex].mtx);
-        addDrawCallback(1, &lbl_3_data_1BE94[drawBufferIndex]);
+        PSMTXCopy(getCameraByMode(0)->view, poolDrawTasks[drawBufferIndex].mtx);
+        addDrawCallback(1, &poolDrawTasks[drawBufferIndex]);
     }
 }
 
 // .text:0x000FBBA0 size:0x130 mapped:0x8073AC34
-void fn_3_FBBA0(GardenTexInfo* info) {
+void peachGarden_loadTexture(GardenTexInfo* info) {
     GXTlutObj tlut;
     GXTexObj tex;
 
@@ -411,7 +411,7 @@ void fn_3_FBBA0(GardenTexInfo* info) {
 }
 
 // .text:0x000FB3D8 size:0x7C8 mapped:0x8073A46C
-void fn_3_FB3D8(void* view) {
+void peachGarden_drawFountainPool(void* view) {
     f32 ringUV[21 * 2];
     Vec diff;
     Vec step;
@@ -440,17 +440,17 @@ void fn_3_FB3D8(void* view) {
         if (i == 20) {
             continue;
         }
-        PSVECSubtract(&lbl_3_data_1BF6C[i], &lbl_3_data_1BF6C[20], &diff);
+        PSVECSubtract(&poolRimPoints[i], &poolRimPoints[20], &diff);
         for (j = 1; j <= 20; j++) {
             PSVECScale(&diff, j / 22.0f, &step);
-            PSVECAdd(&lbl_3_data_1BF6C[20], &step, &pos[n]);
+            PSVECAdd(&poolRimPoints[20], &step, &pos[n]);
             n++;
         }
     }
 
     camera = getCameraByMode(0);
     mtx = ((GardenView*)view)->mtx;
-    fn_800245EC(camera, mtx, lbl_3_data_1BF6C, ringUV, 21, 1);
+    fn_800245EC(camera, mtx, poolRimPoints, ringUV, 21, 1);
     fn_800245EC(getCameraByMode(0), mtx, pos, uv, 400, 1);
 
     minY = minX = 16777215.0f;
@@ -481,7 +481,7 @@ void fn_3_FB3D8(void* view) {
     }
 
     tex = returnTexture();
-    fn_3_FBBA0(tex);
+    peachGarden_loadTexture(tex);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetCullMode(GX_CULL_NONE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_OR);
@@ -507,12 +507,12 @@ void fn_3_FB3D8(void* view) {
 
     for (i = 0; i < 20; i++) {
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 43);
-        GXPosition3f32(lbl_3_data_1BF6C[lbl_3_data_1C068[i][0]].x, 0.01f + lbl_3_data_1BF6C[lbl_3_data_1C068[i][0]].y,
-                       lbl_3_data_1BF6C[lbl_3_data_1C068[i][0]].z);
+        GXPosition3f32(poolRimPoints[poolWedges[i][0]].x, 0.01f + poolRimPoints[poolWedges[i][0]].y,
+                       poolRimPoints[poolWedges[i][0]].z);
         GXColor1u32(0xFFFFFFFF);
-        GXTexCoord2f32(ringUV[lbl_3_data_1C068[i][0] * 2], ringUV[lbl_3_data_1C068[i][0] * 2 + 1]);
-        b = lbl_3_data_1C068[i][1];
-        c = lbl_3_data_1C068[i][2];
+        GXTexCoord2f32(ringUV[poolWedges[i][0] * 2], ringUV[poolWedges[i][0] * 2 + 1]);
+        b = poolWedges[i][1];
+        c = poolWedges[i][2];
         for (j = 0; j < 20; j++) {
             GXPosition3f32(pos[b * 20 + j].x, 0.01f + pos[b * 20 + j].y, pos[b * 20 + j].z);
             GXColor1u32(0xFFFFFFFF);
@@ -521,10 +521,10 @@ void fn_3_FB3D8(void* view) {
             GXColor1u32(0xFFFFFFFF);
             GXTexCoord2f32(uv[(c * 20 + j) * 2], uv[(c * 20 + j) * 2 + 1]);
         }
-        GXPosition3f32(lbl_3_data_1BF6C[b].x, 0.01f + lbl_3_data_1BF6C[b].y, lbl_3_data_1BF6C[b].z);
+        GXPosition3f32(poolRimPoints[b].x, 0.01f + poolRimPoints[b].y, poolRimPoints[b].z);
         GXColor1u32(0xFFFFFFFF);
         GXTexCoord2f32(ringUV[b * 2], ringUV[b * 2 + 1]);
-        GXPosition3f32(lbl_3_data_1BF6C[c].x, 0.01f + lbl_3_data_1BF6C[c].y, lbl_3_data_1BF6C[c].z);
+        GXPosition3f32(poolRimPoints[c].x, 0.01f + poolRimPoints[c].y, poolRimPoints[c].z);
         GXColor1u32(0xFFFFFFFF);
         GXTexCoord2f32(ringUV[c * 2], ringUV[c * 2 + 1]);
     }
@@ -549,14 +549,14 @@ void loadPeachGarden(void** files) {
 
     fountainIdx = 0;
     stadiumObjectCollision.preUpdateFunc =
-        g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES ? NULL : fn_3_FBCD0;
-    stadiumObjectCollision.updateFunc = fn_3_F8454;
+        g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES ? NULL : peachGarden_preUpdate;
+    stadiumObjectCollision.updateFunc = peachGarden_updateFountainSound;
     emitterPaused = TRUE;
     ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, 17 * sizeof(u32));
     processStadiumFileObjects(gardenFileTypes, sizeof(gardenFileTypes), (u8*)files, ids);
     sprayTexture = (u32)files[0];
     fn_80035750(files[ids[16]], files[ids[15]], 5);
-    hitFxScene = (GardenHitFxScene*)insertSceneTask(fn_3_F8E20, 2);
+    hitFxScene = (GardenHitFxScene*)insertSceneTask(peachGarden_updateHitFx, 2);
     addGraphicsElementToScene((DrawingSceneStruct*)hitFxScene, peachGardenRecords);
 
     hugeAnimStruct.actorTables[3] = ActorObjectInitTable(0x10);
@@ -683,7 +683,7 @@ void loadPeachGarden(void** files) {
                 o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[b->type];
                 o->triangles = files[ids[b->variant + 9]];
                 o->callback = NULL;
-                o->func = (int (*)(int, int, void*))lbl_3_data_1BA88[b->type];
+                o->func = (int (*)(int, int, void*))blockHitFuncs[b->type];
                 o->isVisible = cfg->shown;
                 o->hasCollision = o->isVisible && o->triangles != NULL;
                 ((Control*)o)->type = 0;
@@ -705,10 +705,10 @@ void loadPeachGarden(void** files) {
     ((GardenBlockObj*)f)->index = 0x33;
     ((GardenBlockObj*)f)->type = GARDEN_BLOCK_FOUNTAIN;
     ((GardenBlockObj*)f)->variant = 10;
-    peachGardenSomething();
+    peachGarden_spawnFountainSpray();
     f->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[14];
     f->triangles = NULL;
-    f->callback = (void (*)(StadiumObject*))fn_3_F8BA8;
+    f->callback = (void (*)(StadiumObject*))peachGarden_updateFountain;
     f->func = NULL;
     f->isVisible = 1;
     f->hasCollision = f->isVisible && f->triangles != NULL;
@@ -717,12 +717,12 @@ void loadPeachGarden(void** files) {
     CTRLSetRotation((Control*)f, 0.0f, 0.0f, 0.0f);
     f->fadeByDepth = 1;
     f->alpha = 0xFF;
-    f->preDraw = (void (*)(StadiumObject*))fn_3_F8B34;
+    f->preDraw = (void (*)(StadiumObject*))peachGarden_setupFountainWarp;
     f->effect = NULL;
     f->animActive = 0;
     f->animIndex = -1;
     f->drawPass = 1;
-    fn_3_F8D00();
+    peachGarden_initNoiseTexture();
 
     f++;
     ((GardenBlockObj*)f)->index = 0x33;
@@ -818,13 +818,13 @@ void loadPeachGarden(void** files) {
 
     stadiumObjectCollision.hazardBoxes = NULL;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        fn_3_FA3C0();
+        peachGarden_buildBoundingBoxes();
     }
-    setStadiumCleanupFunc(fn_3_F8444);
+    setStadiumCleanupFunc(peachGarden_cleanup);
 }
 
 // .text:0x000FA3C0 size:0x1CC mapped:0x80739454
-void fn_3_FA3C0(void) {
+void peachGarden_buildBoundingBoxes(void) {
     Mtx m;
     GardenBlockPlacement* cfg;
     StadiumObject* obj;
@@ -870,7 +870,7 @@ void fn_3_FA3C0(void) {
 }
 
 // .text:0x000F9E78 size:0x548 mapped:0x80738F0C
-void fn_3_F9E78(int idx, int arg1, void* hit) {
+void peachGarden_onHitBrickBlock(int idx, int arg1, void* hit) {
     StadiumObject* o = &stadiumObjectCollision.objects[idx];
     int i;
     StadiumObject* d;
@@ -879,14 +879,14 @@ void fn_3_F9E78(int idx, int arg1, void* hit) {
     Vec pos;
     int shadowBit;
 
-    fn_3_F9164((GardenBlockObj*)o);
+    peachGarden_playBlockHitEffects((GardenBlockObj*)o);
     if (((GardenBlockObj*)o)->variant == GARDEN_BLOCK_BRICK) {
         for (i = 0; i < GARDEN_DEBRIS_COUNT; i++) {
             if (debrisSlots[i] == 0xFF) {
                 d = &stadiumObjectCollision.objects[nBlockObj + i];
                 d->model = (StadiumModel*)(GARDEN_ANIM_TABLE + (i + 5) * 0x90 + 0x34);
                 d->triangles = NULL;
-                d->callback = (void (*)(StadiumObject*))fn_3_F9D94;
+                d->callback = (void (*)(StadiumObject*))peachGarden_updateDebris;
                 d->func = NULL;
                 d->hasCollision = 0;
                 d->isVisible = 1;
@@ -921,24 +921,24 @@ void fn_3_F9E78(int idx, int arg1, void* hit) {
         stadiumObjectCollision.objects[nBlockObj + GARDEN_DEBRIS_COUNT + idx].isVisible = 0;
     } else {
         if (((GardenBlockObj*)o)->variant == GARDEN_BLOCK_NOTE) {
-            fn_3_F963C(idx, hit);
+            peachGarden_startBlockKnock(idx, hit);
         }
         o->model = (StadiumModel*)(GARDEN_ANIM_TABLE + ((GardenBlockObj*)o)->variant * 0x90 + 0x34);
-        o->func = (int (*)(int, int, void*))lbl_3_data_1BA88[((GardenBlockObj*)o)->variant];
+        o->func = (int (*)(int, int, void*))blockHitFuncs[((GardenBlockObj*)o)->variant];
         shadowBit = 0;
         if (o->isVisible && o->triangles != NULL) {
             shadowBit = 1;
         }
         o->hasCollision = shadowBit;
         o->fadeByDepth = 0;
-        node = (GardenTimerNode*)insertSceneTask(fn_3_F92FC, 0);
+        node = (GardenTimerNode*)insertSceneTask(peachGarden_restoreDepthFade, 0);
         node->timer = 90;
         node->obj = o;
     }
 }
 
 // .text:0x000F9D94 size:0xE4 mapped:0x80738E28
-void fn_3_F9D94(GardenBlockObj* obj) {
+void peachGarden_updateDebris(GardenBlockObj* obj) {
     StadiumObject* o = (StadiumObject*)obj;
     ACTActor* act = obj->actor;
     int i;
@@ -963,20 +963,20 @@ void fn_3_F9D94(GardenBlockObj* obj) {
 }
 
 // .text:0x000F9B9C size:0x1F8 mapped:0x80738C30
-void fn_3_F9B9C(int idx, int arg1, void* hit) {
+void peachGarden_onHitMysteryBlock(int idx, int arg1, void* hit) {
     StadiumObject* o = &stadiumObjectCollision.objects[idx];
     GardenTimerNode* node;
     int shadowBit;
 
     ((GardenBlockObj*)o)->type = ((GardenBlockObj*)o)->variant;
     if (((GardenBlockObj*)o)->type == GARDEN_BLOCK_BRICK) {
-        fn_3_F9E78(idx, arg1, hit);
+        peachGarden_onHitBrickBlock(idx, arg1, hit);
     } else {
         if (((GardenBlockObj*)o)->type == GARDEN_BLOCK_NOTE) {
-            fn_3_F963C(idx, hit);
+            peachGarden_startBlockKnock(idx, hit);
         }
         o->model = (StadiumModel*)(GARDEN_ANIM_TABLE + ((GardenBlockObj*)o)->variant * 0x90 + 0x34);
-        o->func = (int (*)(int, int, void*))lbl_3_data_1BA88[((GardenBlockObj*)o)->variant];
+        o->func = (int (*)(int, int, void*))blockHitFuncs[((GardenBlockObj*)o)->variant];
         shadowBit = 0;
         if (o->isVisible && o->triangles != NULL) {
             shadowBit = 1;
@@ -984,29 +984,29 @@ void fn_3_F9B9C(int idx, int arg1, void* hit) {
         o->hasCollision = shadowBit;
         o->func(idx, arg1, hit);
         o->fadeByDepth = 0;
-        node = (GardenTimerNode*)insertSceneTask(fn_3_F92FC, 0);
+        node = (GardenTimerNode*)insertSceneTask(peachGarden_restoreDepthFade, 0);
         node->timer = 90;
         node->obj = o;
     }
 }
 
 // .text:0x000F99F0 size:0x1AC mapped:0x80738A84
-void fn_3_F99F0(int idx, int arg1, void* hit) {
-    fn_3_F9164((GardenBlockObj*)&stadiumObjectCollision.objects[idx]);
+void peachGarden_onHitUsedBlock(int idx, int arg1, void* hit) {
+    peachGarden_playBlockHitEffects((GardenBlockObj*)&stadiumObjectCollision.objects[idx]);
 }
 
 // .text:0x000F976C size:0x284 mapped:0x80738800
-void fn_3_F976C(int idx, int arg1, void* hit) {
-    fn_3_F9164((GardenBlockObj*)&stadiumObjectCollision.objects[idx]);
-    fn_3_F963C(idx, hit);
+void peachGarden_onHitNoteBlock(int idx, int arg1, void* hit) {
+    peachGarden_playBlockHitEffects((GardenBlockObj*)&stadiumObjectCollision.objects[idx]);
+    peachGarden_startBlockKnock(idx, hit);
 }
 
 // .text:0x000F963C size:0x130 mapped:0x807386D0
-void fn_3_F963C(int idx, void* hit) {
+void peachGarden_startBlockKnock(int idx, void* hit) {
     GardenKnockNode* node;
 
     stadiumObjectCollision.hazardHitActive = TRUE;
-    node = (GardenKnockNode*)insertSceneTask(fn_3_F934C, (u16)(currentDrawingItem->priority + 1));
+    node = (GardenKnockNode*)insertSceneTask(peachGarden_updateBlockKnock, (u16)(currentDrawingItem->priority + 1));
     memcpy(&stadiumObjectCollision.hitBallPos, &g_Ball, sizeof(Vec));
     memcpy(&stadiumObjectCollision.hitBallVel, &g_Ball.physicsSubstruct.velocity, sizeof(Vec));
     stadiumObjectCollision.hitBallPos.y = -stadiumObjectCollision.hitBallPos.y;
@@ -1021,7 +1021,7 @@ void fn_3_F963C(int idx, void* hit) {
 }
 
 // .text:0x000F934C size:0x2F0 mapped:0x807383E0
-void fn_3_F934C(void) {
+void peachGarden_updateBlockKnock(void) {
     GardenKnockNode* node = (GardenKnockNode*)currentDrawingItem;
     Vec* vel = &stadiumObjectCollision.hitBallVel;
     Vec* pos = &stadiumObjectCollision.hitBallPos;
@@ -1069,7 +1069,7 @@ void fn_3_F934C(void) {
 }
 
 // .text:0x000F92FC size:0x50 mapped:0x80738390
-void fn_3_F92FC(void) {
+void peachGarden_restoreDepthFade(void) {
     GardenTimerNode* node = (GardenTimerNode*)currentDrawingItem;
 
     if (node->timer-- == 0) {
@@ -1079,7 +1079,7 @@ void fn_3_F92FC(void) {
 }
 
 // .text:0x000F9164 size:0x198 mapped:0x807381F8
-void fn_3_F9164(GardenBlockObj* obj) {
+void peachGarden_playBlockHitEffects(GardenBlockObj* obj) {
     int stadiumID;
     u32 slot;
     int sfx;
@@ -1116,7 +1116,7 @@ void fn_3_F9164(GardenBlockObj* obj) {
 }
 
 // .text:0x000F9088 size:0xDC mapped:0x8073811C
-void fn_3_F9088(Vec* p, int idx) {
+void peachGarden_placeHitFx(Vec* p, int idx) {
     s16 sx;
     s16 sy;
 
@@ -1127,7 +1127,7 @@ void fn_3_F9088(Vec* p, int idx) {
 }
 
 // .text:0x000F8E20 size:0x268 mapped:0x80737EB4
-void fn_3_F8E20(void) {
+void peachGarden_updateHitFx(void) {
     E(u8, HIT_FX_STATE)* state = hitFxState;
     Vec* v = hitFxPos;
     GardenHitFxScene* item = (GardenHitFxScene*)currentDrawingItem;
@@ -1172,7 +1172,7 @@ void fn_3_F8E20(void) {
 }
 
 // .text:0x000F8D00 size:0x120 mapped:0x80737D94
-void fn_3_F8D00(void) {
+void peachGarden_initNoiseTexture(void) {
     f32 m[2][3];
     u32 x;
     u32 y;
@@ -1198,7 +1198,7 @@ void fn_3_F8D00(void) {
 }
 
 // .text:0x000F8BA8 size:0x158 mapped:0x80737C3C
-void fn_3_F8BA8(GardenBlockObj* obj) {
+void peachGarden_updateFountain(GardenBlockObj* obj) {
     u8 frame = obj->frame;
     GardenMaterial* mat =
         ((GardenModelRoot*)((StadiumModel*)obj->actor)->root)->next->next->next->next->material;
@@ -1233,7 +1233,7 @@ void fn_3_F8BA8(GardenBlockObj* obj) {
 }
 
 // .text:0x000F8B34 size:0x74 mapped:0x80737BC8
-void fn_3_F8B34(void) {
+void peachGarden_setupFountainWarp(void) {
     markIndirectTevStage(0);
     GXLoadTexObj(&noiseTexObj, GX_TEXMAP7);
     GXSetIndTexOrder(GX_IND_TEX_STAGE_0, GX_TEXCOORD0, GX_TEXMAP7);
@@ -1248,21 +1248,21 @@ void fn_3_F8B30(void) {
 }
 
 // .text:0x000F8B04 size:0x2C mapped:0x80737B98
-void fn_3_F8B04(void) {
+void peachGarden_disableZWrite(void) {
     GXSetZMode(GX_ENABLE, GX_LEQUAL, GX_DISABLE);
 }
 
 // .text:0x000F8ABC size:0x48 mapped:0x80737B50
-void peachGardenSomething(void) {
-    GardenSprayEmitter* emitter = allocParticleEffect((void*)fn_3_F85B0, 0xF0, 0xD, 0x2A, 1, 0x7F);
+void peachGarden_spawnFountainSpray(void) {
+    GardenSprayEmitter* emitter = allocParticleEffect((void*)peachGarden_updateFountainSpray, 0xF0, 0xD, 0x2A, 1, 0x7F);
 
     if (emitter != NULL) {
-        fn_3_F8878(emitter);
+        peachGarden_initFountainSpray(emitter);
     }
 }
 
 // .text:0x000F8878 size:0x244 mapped:0x8073790C
-void fn_3_F8878(GardenSprayEmitter* emitter) {
+void peachGarden_initFountainSpray(GardenSprayEmitter* emitter) {
     s16 delay;
     GardenSprayParticle* p = emitter->particles;
     u32 i;
@@ -1305,7 +1305,7 @@ void fn_3_F8878(GardenSprayEmitter* emitter) {
 }
 
 // .text:0x000F85B0 size:0x2C8 mapped:0x80737644
-BOOL fn_3_F85B0(GardenSprayEmitter* emitter) {
+BOOL peachGarden_updateFountainSpray(GardenSprayEmitter* emitter) {
     GardenSprayParticle* p = emitter->particles;
 
     if (g_GameLogic.gameStatus >= GAME_STATUS_0x1B && g_GameLogic.gameStatus <= GAME_STATUS_MINIGAME_READY) {
@@ -1336,7 +1336,7 @@ BOOL fn_3_F85B0(GardenSprayEmitter* emitter) {
         }
         p->age--;
         if (p->lifetime == 0) {
-            fn_3_F8524(p);
+            peachGarden_resetSprayParticle(p);
         }
         p = p->next;
     } while (p != NULL);
@@ -1344,7 +1344,7 @@ BOOL fn_3_F85B0(GardenSprayEmitter* emitter) {
 }
 
 // .text:0x000F8524 size:0x8C mapped:0x807375B8
-void fn_3_F8524(GardenSprayParticle* p) {
+void peachGarden_resetSprayParticle(GardenSprayParticle* p) {
     if (p->index < 42) {
         p->vel.y = 0.123f;
         p->pos.x = sprayOrigin.x;
@@ -1362,7 +1362,7 @@ void fn_3_F8524(GardenSprayParticle* p) {
 }
 
 // .text:0x000F8454 size:0xD0 mapped:0x807374E8
-void fn_3_F8454(void) {
+void peachGarden_updateFountainSound(void) {
     if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {
         if (!emitterPaused) {
             updateAndRemoveStadiumEmitter(emitterID);
@@ -1377,6 +1377,6 @@ void fn_3_F8454(void) {
 }
 
 // .text:0x000F8444 size:0x10 mapped:0x807374D8
-void fn_3_F8444(void) {
+void peachGarden_cleanup(void) {
     hitFxTeardown = TRUE;
 }

@@ -223,7 +223,7 @@ seen: main/main/effects/ball_water
 
 ### Prototype width differs between a REL and the DOL → test a u16 prototype with a project-wide report diff
 insertGraphicDrawingFunction's priority is u32 in the definition and for the DOL callers. With u16, the definition dropped from 100 to 96.5. An SND_FXID id in a u16 local matched (92 to 100). Change the header and definition together.
-The REL and the DOL can also disagree for real. fn_800B3C04 is defined in C3 act.c returning int (u8 drops it to 99.70), but sta_c6 fn_3_E5A84 only matches with a u8 prototype (99.79 to 100: the target restores r31..r28 before r0). The shared header declaration was removed; game files declare it u8, DOL files int, each with a comment.
+The REL and the DOL can also disagree for real. fn_800B3C04 is defined in C3 act.c returning int (u8 drops it to 99.70), but sta_c6 toyField_updatePanelMatrices only matches with a u8 prototype (99.79 to 100: the target restores r31..r28 before r0). The shared header declaration was removed; game files declare it u8, DOL files int, each with a comment.
 seen: debug REL, game, game/game/stadium/sta_c6
 
 ### Named enumerator's value differs from the .s immediate → check the enumerator's numeric value

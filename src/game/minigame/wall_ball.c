@@ -283,7 +283,7 @@ void wallBallInitializeValues(void) {
         minigamesSetSomePointers();
         minigamesGXStuff();
         minigamesSetSomePointers2();
-        peachGardenSomething();
+        peachGarden_spawnFountainSpray();
         g_GameLogic._125++;
     } else {
         us80893314[1] = 1;

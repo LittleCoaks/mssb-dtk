@@ -40,7 +40,7 @@
 #include "main/file/assets.h"
 
 /* C3 defines this returning int (act.c); the game REL was built against a
- * prototype returning u8, which sta_c6 fn_3_E5A84 needs to match. */
+ * prototype returning u8, which sta_c6 toyField_updatePanelMatrices needs to match. */
 u8 fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
 
 typedef struct _StadiumBounds {
@@ -292,7 +292,7 @@ extern StadiumLightInput lbl_80367318[4];
 static void (*stadiumCleanupFunc[4])(void);
 StadiumObjectCollision stadiumObjectCollision;
 static u8 indirectTexBuffer[0x8000];
-static StadiumBounds minX;
+static StadiumBounds meshBounds;
 static s32 shadowedObject;
 static f32 farObjectFade;
 static StadiumObject* stadiumObjBackup;
@@ -952,12 +952,12 @@ s32 getHazardBoxObjects(s32 idx, void** out) {
 
 // .text:0x000B8574 size:0x34 mapped:0x806F7608
 void initBoundingBoxLimits(void) {
-    minX.min.x = 10000.0f;
-    minX.min.y = 10000.0f;
-    minX.min.z = 10000.0f;
-    minX.max.x = -10000.0f;
-    minX.max.y = -10000.0f;
-    minX.max.z = -10000.0f;
+    meshBounds.min.x = 10000.0f;
+    meshBounds.min.y = 10000.0f;
+    meshBounds.min.z = 10000.0f;
+    meshBounds.max.x = -10000.0f;
+    meshBounds.max.y = -10000.0f;
+    meshBounds.max.z = -10000.0f;
 }
 
 // .text:0x000B8464 size:0x110 mapped:0x806F74F8
@@ -981,23 +981,23 @@ void transformVectorsUpdateBoundingBox(Mtx m, StadiumMeshData* mesh) {
         do {
             PSMTXMultVec(m, (Vec*)p, &out);
             p = (StadiumVertexGroup*)((StadiumVertex*)p + 1);
-            if (minX.min.x > out.x) {
-                minX.min.x = out.x;
+            if (meshBounds.min.x > out.x) {
+                meshBounds.min.x = out.x;
             }
-            if (minX.min.y > out.y) {
-                minX.min.y = out.y;
+            if (meshBounds.min.y > out.y) {
+                meshBounds.min.y = out.y;
             }
-            if (minX.min.z > out.z) {
-                minX.min.z = out.z;
+            if (meshBounds.min.z > out.z) {
+                meshBounds.min.z = out.z;
             }
-            if (minX.max.x < out.x) {
-                minX.max.x = out.x;
+            if (meshBounds.max.x < out.x) {
+                meshBounds.max.x = out.x;
             }
-            if (minX.max.y < out.y) {
-                minX.max.y = out.y;
+            if (meshBounds.max.y < out.y) {
+                meshBounds.max.y = out.y;
             }
-            if (minX.max.z < out.z) {
-                minX.max.z = out.z;
+            if (meshBounds.max.z < out.z) {
+                meshBounds.max.z = out.z;
             }
         } while (--count != 0);
     }
@@ -1005,8 +1005,8 @@ void transformVectorsUpdateBoundingBox(Mtx m, StadiumMeshData* mesh) {
 
 // .text:0x000B8414 size:0x50 mapped:0x806F74A8
 void storeBoundingBoxCoordinates(Vec* minDst, Vec* maxDst) {
-    memcpy(minDst, &minX.min, sizeof(Vec));
-    memcpy(maxDst, &minX.max, sizeof(Vec));
+    memcpy(minDst, &meshBounds.min, sizeof(Vec));
+    memcpy(maxDst, &meshBounds.max, sizeof(Vec));
 }
 
 // .text:0x000B8298 size:0x17C mapped:0x806F732C

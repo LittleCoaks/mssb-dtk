@@ -110,10 +110,10 @@ typedef struct _ToyHomeType {
     /*0x01*/ u8 _01;
     /*0x02*/ u8 group;
     /*0x03*/ u8 _03;
-} ToyHomeType;
+} ToyWallPanelType;
 
 #define TOY_LAYOUT_SLOTS 16
-#define TOY_HOME_SLOTS 8
+#define TOY_WALL_SLOTS 8
 #define TOY_OBJ_END 0x1B
 
 // Toy Field view of a stadiumObjectCollision.objects[] entry.
@@ -133,11 +133,11 @@ typedef struct _ToyFieldObj {
     /*0xC0*/ u8 slot;
     /*0xC1*/ u8 state;
     /*0xC2*/ u8 showMarker;
-    /*0xC3*/ u8 homeIndex;
+    /*0xC3*/ u8 wallIndex;
     /*0xC4*/ u8 prop;
 } ToyFieldObj;
 
-#define TOY_STATE_HOME 8
+#define TOY_KIND_WALL 8
 #define TOY_ANIM_TABLE (hugeAnimStruct.actorTables[3])
 #define TOY_PROP_SLOT 16
 #define TOY_PROP_COUNT 7
@@ -145,7 +145,7 @@ typedef struct _ToyFieldObj {
 #define TOY_MODELS (TOY_ANIM_TABLE->entries)
 
 /* C3 defines this returning int (act.c); the game REL was built against a
- * prototype returning u8, which sta_c6 fn_3_E5A84 needs to match. */
+ * prototype returning u8, which sta_c6 toyField_updatePanelMatrices needs to match. */
 u8 fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
 extern void fn_800BDA24(void* arg);
 extern void attachShadowDisplayObjects(void* actor, void* file);
@@ -155,7 +155,7 @@ extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
 extern u8 lbl_3_data_84B8[0x3C];
 
-static u8 lbl_3_data_19018[3][4] = {{0xBE, 0x00, 0x00, 0xFF}, {0xC8, 0x76, 0x00, 0xFF}, {0x00, 0xA0, 0x00, 0xFF}};
+static u8 colorChoices[3][4] = {{0xBE, 0x00, 0x00, 0xFF}, {0xC8, 0x76, 0x00, 0xFF}, {0x00, 0xA0, 0x00, 0xFF}};
 static u8 toyFieldColors[9][3][4] = {
     {{0x05, 0x48, 0x00, 0xFF}, {0x0D, 0xB4, 0x00, 0xFF}, {0x12, 0xFA, 0x00, 0xFF}},
     {{0x05, 0x48, 0x00, 0xFF}, {0x0D, 0xB4, 0x00, 0xFF}, {0x12, 0xFA, 0x00, 0xFF}},
@@ -239,7 +239,7 @@ static ToyPlacement toyFieldLayoutAllHits[TOY_LAYOUT_SLOTS] = {
     {{0.0f, 0.0f, 0.0f}, 0.0f, 0, 0, 0, 0},
     {{0.0f, 0.0f, 0.0f}, 0.0f, 0, 0, 0, 0},
 };
-static ToyHomeType toyFieldHomeTypes2P[TOY_HOME_SLOTS] = {
+static ToyWallPanelType toyFieldWallTypes2P[TOY_WALL_SLOTS] = {
     {14, 1, 1, 14},
     {13, 1, 1, 13},
     {10, 1, 1, 10},
@@ -249,7 +249,7 @@ static ToyHomeType toyFieldHomeTypes2P[TOY_HOME_SLOTS] = {
     {14, 1, 1, 14},
     {27, 0, 255, 27},
 };
-static ToyHomeType toyFieldHomeTypes3P[TOY_HOME_SLOTS] = {
+static ToyWallPanelType toyFieldWallTypes3P[TOY_WALL_SLOTS] = {
     {10, 1, 1, 10},
     {14, 1, 1, 14},
     {10, 1, 1, 10},
@@ -259,7 +259,7 @@ static ToyHomeType toyFieldHomeTypes3P[TOY_HOME_SLOTS] = {
     {10, 1, 1, 10},
     {27, 0, 255, 27},
 };
-static ToyHomeType toyFieldHomeTypes4P[TOY_HOME_SLOTS] = {
+static ToyWallPanelType toyFieldWallTypes4P[TOY_WALL_SLOTS] = {
     {14, 1, 1, 14},
     {13, 1, 1, 13},
     {10, 1, 1, 10},
@@ -269,7 +269,7 @@ static ToyHomeType toyFieldHomeTypes4P[TOY_HOME_SLOTS] = {
     {14, 1, 1, 14},
     {27, 0, 255, 27},
 };
-static ToyHomeType toyFieldHomeTypesAllHits[TOY_HOME_SLOTS] = {
+static ToyWallPanelType toyFieldWallTypesAllHits[TOY_WALL_SLOTS] = {
     {15, 1, 1, 15},
     {15, 1, 1, 15},
     {15, 1, 1, 15},
@@ -279,15 +279,15 @@ static ToyHomeType toyFieldHomeTypesAllHits[TOY_HOME_SLOTS] = {
     {15, 1, 1, 15},
     {27, 0, 255, 27},
 };
-static u8 enumObjTypeInFile_ARRAY_807cac10[0x2F] = {
+static u8 toyFieldFileTypes[0x2F] = {
     0x01, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02, 0x02,
     0x02, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04, 0x02, 0x02, 0x04, 0x02, 0x02, 0x04, 0x04, 0x06,
     0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06,
 };
-static s8 lbl_3_data_1963F = -1;
-static s8 lbl_3_data_19640 = -1;
+static s8 confirmedPanel = -1;
+static s8 touchedPanel = -1;
 static u8 lbl_3_data_19641 = 0xFF;
-static Vec lbl_3_data_19644[7] = {
+static Vec wallPanelPositions[7] = {
     {48.443f, 0.1f, 66.104f},
     {35.956f, 0.1f, 80.987f},
     {19.132f, 0.1f, 90.701f},
@@ -296,9 +296,9 @@ static Vec lbl_3_data_19644[7] = {
     {-35.956f, 0.1f, 80.987f},
     {-48.443f, 0.1f, 66.104f},
 };
-static f32 lbl_3_data_19698[7] = {60.0f, 40.0f, 20.0f, 0.0f, -20.0f, -40.0f, -60.0f};
-static u8 lbl_3_data_196B4[7] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
-static Vec lbl_3_data_196BC[7] = {
+static f32 wallPanelAngles[7] = {60.0f, 40.0f, 20.0f, 0.0f, -20.0f, -40.0f, -60.0f};
+static u8 wallPanelHit[7] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+static Vec propPositions[7] = {
     {-54.758f, 0.0f, 69.75f},
     {-40.643f, 0.0f, 86.573f},
     {-21.625f, 0.0f, 97.552f},
@@ -307,22 +307,22 @@ static Vec lbl_3_data_196BC[7] = {
     {40.643f, 0.0f, 86.573f},
     {54.758f, 0.0f, 69.75f},
 };
-static f32 lbl_3_data_19710[7] = {-60.0f, -40.0f, -20.0f, 0.0f, 20.0f, 40.0f, 60.0f};
-static u32 lbl_3_data_1972C[16] = {10, 9, 11, 2, 3, 4, 5, 6, 10, 9, 11, 2, 3, 4, 5, 6};
-static u8 lbl_3_data_1976C = 1;
+static f32 propAngles[7] = {-60.0f, -40.0f, -20.0f, 0.0f, 20.0f, 40.0f, 60.0f};
+static u32 panelResults[16] = {10, 9, 11, 2, 3, 4, 5, 6, 10, 9, 11, 2, 3, 4, 5, 6};
+static u8 panelMarkersEnabled = 1;
 
 // .bss, declared in reverse address order (MWCC lays statics out backwards). Unnamed
 // bytes are not referenced by the functions written so far.
 static u8 lbl_3_bss_AEB8[0x28];
 static ToyPlacement* toyPlacements;
-static ToyHomeType* homeTypes;
+static ToyWallPanelType* wallPanelTypes;
 static u8 layoutIndex;
-static u8 firstHomeObj;
+static u8 firstWallPanelObj;
 static u8 placedPropCount;
 static u8 lbl_3_bss_AE8C[0x20];
-static s32 lbl_3_bss_AE88;
+static s32 unused_atBatFrames;
 static s32 resultFrames;
-static u8 lbl_3_bss_AE80[4];
+static u8 baseOccupied[4];
 static u8 prevResult;
 static u8 lastResult;
 static u8 lbl_3_bss_AE54[0x27];
@@ -354,10 +354,10 @@ void loadToyField(void** files) {
     u32* ids;
     u32 i;
 
-    stadiumObjectCollision.preUpdateFunc = fn_3_E7424;
+    stadiumObjectCollision.preUpdateFunc = toyField_preUpdate;
     stadiumObjectCollision.gameStatusIsLiveBall = FALSE;
     ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, 0xBC);
-    processStadiumFileObjects(enumObjTypeInFile_ARRAY_807cac10, 0x2F, (u8*)files, ids);
+    processStadiumFileObjects(toyFieldFileTypes, 0x2F, (u8*)files, ids);
     TOY_ANIM_TABLE = ActorObjectInitTable(30);
     animateBallRelated(TOY_ANIM_TABLE, 0, 0, files[ids[1]], 0, 0);
     animateBallRelated(TOY_ANIM_TABLE, 1, 1, files[ids[2]], 0, 0);
@@ -408,20 +408,20 @@ void loadToyField(void** files) {
     stadiumObjectCollision.savedObjects = _OSAllocFromHeap(0x20, stadiumObjectCollision.objectCount * sizeof(StadiumObject));
     memset(stadiumObjectCollision.savedObjects, 0, stadiumObjectCollision.objectCount * sizeof(StadiumObject));
     stadiumObjectCollision.hazardBoxes = NULL;
-    fn_3_E7B20(files, ids);
-    lbl_3_bss_AE88 = 0;
+    toyField_placeObjects(files, ids);
+    unused_atBatFrames = 0;
 }
 
 // .text:0x000E8AC8 size:0x5C mapped:0x80727B5C
-BOOL fn_3_E8AC8(void) {
+BOOL toyField_reloadLayout(void) {
     if (g_d_GameSettings.StadiumID != STADIUM_ID_TOY_FIELD) {
         return FALSE;
     }
-    return fn_3_E7B20(stadiumObjectCollision.stadiumData, stadiumObjectCollision.fileEntryIndices) != FALSE;
+    return toyField_placeObjects(stadiumObjectCollision.stadiumData, stadiumObjectCollision.fileEntryIndices) != FALSE;
 }
 
 // .text:0x000E7B20 size:0xFA8 mapped:0x80726BB4
-E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
+E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
     u32 i;
     StadiumObject* obj;
     ToyFieldObj* entry;
@@ -440,23 +440,23 @@ E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
     switch (g_Minigame.miniGameNumberOfParticipants) {
     case 2:
         toyPlacements = toyFieldLayout2P;
-        homeTypes = toyFieldHomeTypes2P;
+        wallPanelTypes = toyFieldWallTypes2P;
         break;
     case 3:
         toyPlacements = toyFieldLayout3P;
-        homeTypes = toyFieldHomeTypes3P;
+        wallPanelTypes = toyFieldWallTypes3P;
         break;
     case 4:
     default:
         toyPlacements = toyFieldLayout4P;
-        homeTypes = toyFieldHomeTypes4P;
+        wallPanelTypes = toyFieldWallTypes4P;
         break;
     }
     layoutIndex = g_Minigame.miniGameNumberOfParticipants - 2;
     if (g_Minigame._19A6 > 1) {
         hitAll = TRUE;
         toyPlacements = toyFieldLayoutAllHits;
-        homeTypes = toyFieldHomeTypesAllHits;
+        wallPanelTypes = toyFieldWallTypesAllHits;
         layoutIndex = 3;
     }
 
@@ -485,35 +485,35 @@ E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
         entry->baseColor = toyFieldColors[entry->state][1];
         entry->hitColor = toyFieldColors[entry->state][2];
         entry->bodyColor = toyFieldColors[8][1];
-        fn_3_E6528(entry);
+        toyField_resetPanelColor(entry);
         obj->fadeByDepth = 0;
         obj->alpha = 0xFF;
         obj->effect = NULL;
         obj->animActive = 0;
         obj->animIndex = -1;
         obj->drawPass = 1;
-        fn_3_E7A2C((StadiumObject*)entry);
+        toyField_setObjectCallbacks((StadiumObject*)entry);
         entry = (ToyFieldObj*)++obj;
         count++;
     }
 
     done = FALSE;
-    firstHomeObj = count;
+    firstWallPanelObj = count;
     for (i = 0; i < TOY_PROP_COUNT; i++) {
-        if (homeTypes[i].type == TOY_OBJ_END) {
+        if (wallPanelTypes[i].type == TOY_OBJ_END) {
             done = TRUE;
         }
         if (done) {
-            for (; i < TOY_HOME_SLOTS; i++) {
-                memset(&homeTypes[i], 0, sizeof(ToyHomeType));
-                homeTypes[i].type = TOY_OBJ_END;
-                homeTypes[i].group = 10;
+            for (; i < TOY_WALL_SLOTS; i++) {
+                memset(&wallPanelTypes[i], 0, sizeof(ToyWallPanelType));
+                wallPanelTypes[i].type = TOY_OBJ_END;
+                wallPanelTypes[i].group = 10;
             }
             break;
         }
         entry->slot = count;
-        entry->state = homeTypes[i].type;
-        entry->homeIndex = i;
+        entry->state = wallPanelTypes[i].type;
+        entry->wallIndex = i;
         entry->prop = TOY_PROP_COUNT - 1 - i;
         entry->extraModel = (ToyModel*)&TOY_MODELS[24];
         obj->model = (StadiumModel*)&TOY_MODELS[entry->state];
@@ -522,18 +522,18 @@ E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
         obj->hasCollision = 1;
         ((Control*)obj)->type = 0;
         CTRLSetTranslation((Control*)obj, 0.0f, 0.0f, 0.0f);
-        entry->missColor = toyFieldColors[entry->state - TOY_STATE_HOME][0];
-        entry->baseColor = toyFieldColors[entry->state - TOY_STATE_HOME][1];
-        entry->hitColor = toyFieldColors[entry->state - TOY_STATE_HOME][2];
+        entry->missColor = toyFieldColors[entry->state - TOY_KIND_WALL][0];
+        entry->baseColor = toyFieldColors[entry->state - TOY_KIND_WALL][1];
+        entry->hitColor = toyFieldColors[entry->state - TOY_KIND_WALL][2];
         entry->bodyColor = toyFieldColors[8][1];
-        fn_3_E6528(entry);
+        toyField_resetPanelColor(entry);
         obj->fadeByDepth = 0;
         obj->alpha = 0xFF;
         obj->effect = NULL;
         obj->animActive = 0;
         obj->animIndex = -1;
         obj->drawPass = 1;
-        fn_3_E7A2C((StadiumObject*)entry);
+        toyField_setObjectCallbacks((StadiumObject*)entry);
         entry = (ToyFieldObj*)++obj;
         count++;
     }
@@ -553,17 +553,17 @@ E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
             obj->isVisible = 1;
             obj->hasCollision = 1;
             ((Control*)obj)->type = 0;
-            CTRLSetTranslation((Control*)obj, lbl_3_data_196BC[entry->state - TOY_PROP_SLOT].x,
-                               lbl_3_data_196BC[entry->state - TOY_PROP_SLOT].y,
-                               lbl_3_data_196BC[entry->state - TOY_PROP_SLOT].z);
-            CTRLSetRotation((Control*)obj, 0.0f, lbl_3_data_19710[entry->state - TOY_PROP_SLOT], 0.0f);
+            CTRLSetTranslation((Control*)obj, propPositions[entry->state - TOY_PROP_SLOT].x,
+                               propPositions[entry->state - TOY_PROP_SLOT].y,
+                               propPositions[entry->state - TOY_PROP_SLOT].z);
+            CTRLSetRotation((Control*)obj, 0.0f, propAngles[entry->state - TOY_PROP_SLOT], 0.0f);
             obj->fadeByDepth = 1;
             obj->alpha = 0xFF;
             obj->effect = NULL;
             obj->animActive = 0;
             obj->animIndex = -1;
             obj->drawPass = 1;
-            fn_3_E7A2C((StadiumObject*)entry);
+            toyField_setObjectCallbacks((StadiumObject*)entry);
             entry = (ToyFieldObj*)++obj;
             count++;
         }
@@ -583,7 +583,7 @@ E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
     obj[0].animActive = 0;
     obj[0].animIndex = -1;
     obj[0].drawPass = 1;
-    fn_3_E7A2C(&obj[0]);
+    toyField_setObjectCallbacks(&obj[0]);
 
     ((ToyFieldObj*)&obj[1])->slot = count + 1;
     ((ToyFieldObj*)&obj[1])->state = 0x18;
@@ -600,7 +600,7 @@ E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
     obj[1].animActive = 0;
     obj[1].animIndex = -1;
     obj[1].drawPass = 1;
-    fn_3_E7A2C((StadiumObject*)entry);
+    toyField_setObjectCallbacks((StadiumObject*)entry);
 
     ((ToyFieldObj*)&obj[2])->slot = count + 2;
     ((ToyFieldObj*)&obj[2])->state = 0x1A;
@@ -617,7 +617,7 @@ E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
     obj[2].animActive = 0;
     obj[2].animIndex = -1;
     obj[2].drawPass = 0;
-    fn_3_E7A2C((StadiumObject*)entry);
+    toyField_setObjectCallbacks((StadiumObject*)entry);
 
     ((ToyFieldObj*)&obj[3])->slot = count + 3;
     ((ToyFieldObj*)&obj[3])->state = 0x19;
@@ -634,7 +634,7 @@ E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
     obj[3].animActive = 0;
     obj[3].animIndex = -1;
     obj[3].drawPass = 1;
-    fn_3_E7A2C((StadiumObject*)entry);
+    toyField_setObjectCallbacks((StadiumObject*)entry);
 
     i = count + 4;
     obj += 4;
@@ -659,10 +659,10 @@ E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
             entry = (ToyFieldObj*)++obj;
         }
     }
-    fn_3_E763C();
+    toyField_buildBoundingBoxes();
     if (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE) {
         for (i = 0; i < TOY_PROP_COUNT; i++) {
-            lbl_3_data_196B4[i] = 0;
+            wallPanelHit[i] = 0;
             actor = &TOY_MODELS[i + TOY_PROP_SLOT];
             toyActSetFrame(actor, 20.0f);
             setActorAnimFrame(TOY_MODELS[i + TOY_PROP_SLOT].actor, TOY_MODELS[i + TOY_PROP_SLOT].frame);
@@ -673,7 +673,7 @@ E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
 }
 
 // .text:0x000E7A2C size:0xF4 mapped:0x80726AC0
-void fn_3_E7A2C(StadiumObject* obj) {
+void toyField_setObjectCallbacks(StadiumObject* obj) {
     obj->callback = NULL;
     obj->func = NULL;
     obj->preDraw = NULL;
@@ -695,8 +695,8 @@ void fn_3_E7A2C(StadiumObject* obj) {
     case 13:
     case 14:
     case 15:
-        obj->func = (int (*)(int, int, void*))fn_3_E7364;
-        obj->preDraw = fn_3_E6D90;
+        obj->func = (int (*)(int, int, void*))toyField_onPanelTouched;
+        obj->preDraw = toyField_drawPanel;
         placedPropCount++;
         break;
     case 16:
@@ -706,28 +706,28 @@ void fn_3_E7A2C(StadiumObject* obj) {
     case 20:
     case 21:
     case 22:
-        obj->callback = (void (*)(StadiumObject*))fn_3_E698C;
-        obj->preDraw = fn_3_E68A8;
+        obj->callback = (void (*)(StadiumObject*))toyField_updateProp;
+        obj->preDraw = toyField_drawPropOverlay;
         break;
     case 23:
-        obj->preDraw = (void (*)(StadiumObject*))fn_3_E6798;
-        obj->postDraw = (void (*)(StadiumObject*))fn_3_E671C;
+        obj->preDraw = (void (*)(StadiumObject*))toyField_hideUnhitPanelLightNodes;
+        obj->postDraw = (void (*)(StadiumObject*))toyField_restorePanelLightNodes;
         break;
     case 24:
-        obj->preDraw = (void (*)(StadiumObject*))fn_3_E6684;
-        obj->postDraw = (void (*)(StadiumObject*))fn_3_E6638;
+        obj->preDraw = (void (*)(StadiumObject*))toyField_hideEmptyBaseNodes;
+        obj->postDraw = (void (*)(StadiumObject*))toyField_restoreBaseNodes;
         break;
     case 26:
-        obj->callback = (void (*)(StadiumObject*))fn_3_E59B4;
+        obj->callback = (void (*)(StadiumObject*))toyField_loopAnim20To340;
         break;
     case 25:
-        obj->callback = (void (*)(StadiumObject*))fn_3_E5A1C;
+        obj->callback = (void (*)(StadiumObject*))toyField_loopAnim60To420;
         break;
     }
 }
 
 // .text:0x000E763C size:0x3F0 mapped:0x807266D0
-void fn_3_E763C(void) {
+void toyField_buildBoundingBoxes(void) {
     Control ctrl;
     Mtx m;
     StadiumObject* obj;
@@ -790,13 +790,13 @@ void fn_3_E763C(void) {
             }
             obj = &stadiumObjectCollision.objects[j];
             if (obj->hasCollision && obj->triangles != NULL) {
-                ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = j + firstHomeObj;
+                ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = j + firstWallPanelObj;
                 off++;
                 stadiumObjectCollision.boxObjectCounts[count]++;
-                obj = &stadiumObjectCollision.objects[j + firstHomeObj];
+                obj = &stadiumObjectCollision.objects[j + firstWallPanelObj];
                 ctrl.type = 0;
-                CTRLSetTranslation(&ctrl, lbl_3_data_19644[j].x, lbl_3_data_19644[j].y, lbl_3_data_19644[j].z);
-                CTRLSetRotation(&ctrl, 0.0f, lbl_3_data_19698[j], 0.0f);
+                CTRLSetTranslation(&ctrl, wallPanelPositions[j].x, wallPanelPositions[j].y, wallPanelPositions[j].z);
+                CTRLSetRotation(&ctrl, 0.0f, wallPanelAngles[j], 0.0f);
                 CTRLBuildMatrix(&ctrl, m);
                 transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
             }
@@ -821,24 +821,24 @@ TriangleGroup* toyField_getHazardTriangles(int idx, Mtx m) {
         CTRLSetTranslation(&ctrl, toyPlacements[idx].pos.x, -0.04f, toyPlacements[idx].pos.z);
         CTRLSetRotation(&ctrl, 0.0f, toyPlacements[idx].rotY, 0.0f);
     } else {
-        CTRLSetTranslation(&ctrl, lbl_3_data_19644[obj->homeIndex].x, -0.04f,
-                           lbl_3_data_19644[obj->homeIndex].z);
-        CTRLSetRotation(&ctrl, 0.0f, lbl_3_data_19698[obj->homeIndex], 0.0f);
+        CTRLSetTranslation(&ctrl, wallPanelPositions[obj->wallIndex].x, -0.04f,
+                           wallPanelPositions[obj->wallIndex].z);
+        CTRLSetRotation(&ctrl, 0.0f, wallPanelAngles[obj->wallIndex], 0.0f);
     }
     CTRLBuildMatrix(&ctrl, m);
     return ((StadiumObject*)obj)->triangles;
 }
 
 // .text:0x000E7424 size:0xF8 mapped:0x807264B8
-void fn_3_E7424(void) {
+void toyField_preUpdate(void) {
     if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
-        lbl_3_bss_AE88++;
-        lbl_3_bss_AE80[0] = g_Minigame.toyField_runnerOnHome != 0;
-        lbl_3_bss_AE80[1] = g_Minigame.toyField_runnerOnFirst != 0;
-        lbl_3_bss_AE80[2] = g_Minigame.toyField_runnerOnSecond != 0;
-        lbl_3_bss_AE80[3] = g_Minigame.toyField_runnerOnThird != 0;
-        lbl_3_data_1963F = -1;
-        lbl_3_data_19640 = -1;
+        unused_atBatFrames++;
+        baseOccupied[0] = g_Minigame.toyField_runnerOnHome != 0;
+        baseOccupied[1] = g_Minigame.toyField_runnerOnFirst != 0;
+        baseOccupied[2] = g_Minigame.toyField_runnerOnSecond != 0;
+        baseOccupied[3] = g_Minigame.toyField_runnerOnThird != 0;
+        confirmedPanel = -1;
+        touchedPanel = -1;
     }
     prevResult = lastResult;
     lastResult = g_Minigame.toyFieldBallStateResult;
@@ -880,30 +880,30 @@ void processToyFieldObjectCollisions(Mtx view, StadiumDrawOrder* order) {
 }
 
 // .text:0x000E7364 size:0x24 mapped:0x807263F8
-void fn_3_E7364(int idx) {
-    lbl_3_data_19640 = ((ToyFieldObj*)&stadiumObjectCollision.objects[idx])->slot;
+void toyField_onPanelTouched(int idx) {
+    touchedPanel = ((ToyFieldObj*)&stadiumObjectCollision.objects[idx])->slot;
 }
 
 // .text:0x000E7350 size:0x14 mapped:0x807263E4
-void fn_3_E7350(void) {
-    lbl_3_data_1963F = lbl_3_data_19640;
+void toyField_confirmTouchedPanel(void) {
+    confirmedPanel = touchedPanel;
 }
 
 // .text:0x000E6D90 size:0x5C0 mapped:0x80725E24
-void fn_3_E6D90(StadiumObject* object) {
+void toyField_drawPanel(StadiumObject* object) {
     ToyFieldObj* obj = (ToyFieldObj*)object;
 
-    fn_3_E5A84(obj);
+    toyField_updatePanelMatrices(obj);
     if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
-        fn_3_E6528(obj);
+        toyField_resetPanelColor(obj);
         if (hitAll) {
             hitAll = FALSE;
         }
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
         if (g_Ball.AtBat_ContactResult != 0) {
-            if (lbl_3_data_1963F == obj->slot &&
-                g_Minigame.maybeTFCollisionResultState == lbl_3_data_1972C[obj->state]) {
+            if (confirmedPanel == obj->slot &&
+                g_Minigame.maybeTFCollisionResultState == panelResults[obj->state]) {
                 memcpy(obj->color, obj->hitColor, 4);
                 obj->bodyColor = toyFieldColors[8][2];
                 if (!obj->showMarker) {
@@ -911,12 +911,12 @@ void fn_3_E6D90(StadiumObject* object) {
                 }
                 obj->showMarker = TRUE;
                 if (g_Minigame.toyFieldBallStateResult != 0 &&
-                    g_Minigame.toyFieldBallStateResult == lbl_3_data_1972C[obj->state] &&
-                    obj->state >= TOY_STATE_HOME) {
-                    if (!lbl_3_data_196B4[obj->prop]) {
+                    g_Minigame.toyFieldBallStateResult == panelResults[obj->state] &&
+                    obj->state >= TOY_KIND_WALL) {
+                    if (!wallPanelHit[obj->prop]) {
                         toyPlaySound(0x17, 0x2E);
                     }
-                    lbl_3_data_196B4[obj->prop] = 1;
+                    wallPanelHit[obj->prop] = 1;
                 }
             } else {
                 memcpy(obj->color, obj->missColor, 4);
@@ -932,8 +932,8 @@ void fn_3_E6D90(StadiumObject* object) {
         obj->bodyColor = toyFieldColors[8][2];
         obj->showMarker = TRUE;
     }
-    fn_3_E5FEC(obj);
-    fn_3_E6578(obj);
+    toyField_writePanelColors(obj);
+    toyField_setPanelTevMode(obj);
     if (obj->extraModel != NULL) {
         sknRelated(obj->extraModel, getCameraByMode(returnsCurrentMode())->view);
         obj->extraModel->root->nodes[2]->dispObj = obj->extraModel->root->nodes[2]->altDispObj;
@@ -941,39 +941,39 @@ void fn_3_E6D90(StadiumObject* object) {
 }
 
 // .text:0x000E6A48 size:0x348 mapped:0x80725ADC
-void fn_3_E6A48(StadiumObject* object) {
+void toyField_drawPanel_unused(StadiumObject* object) {
     ToyFieldObj* obj = (ToyFieldObj*)object;
 
-    fn_3_E5A84(obj);
-    fn_3_E6578(obj);
+    toyField_updatePanelMatrices(obj);
+    toyField_setPanelTevMode(obj);
     if (obj->extraModel != NULL) {
-        fn_3_E5FEC(obj);
+        toyField_writePanelColors(obj);
         sknRelated(obj->extraModel, getCameraByMode(returnsCurrentMode())->view);
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyFieldBallStateResult != 0 &&
-        g_Minigame.toyFieldBallStateResult == lbl_3_data_1972C[obj->state] && lbl_3_data_1963F == obj->slot &&
-        obj->state >= TOY_STATE_HOME) {
-        lbl_3_data_196B4[obj->prop] = 1;
+        g_Minigame.toyFieldBallStateResult == panelResults[obj->state] && confirmedPanel == obj->slot &&
+        obj->state >= TOY_KIND_WALL) {
+        wallPanelHit[obj->prop] = 1;
     }
 }
 
 // .text:0x000E698C size:0xBC mapped:0x80725A20
-void fn_3_E698C(ToyFieldObj* obj) {
+void toyField_updateProp(ToyFieldObj* obj) {
     void* actor = obj->model->root;
     f32 frame = ACTGetAnimTime(obj->model->root);
     u8 prop = obj->state - TOY_PROP_SLOT;
 
-    if (!lbl_3_data_196B4[prop]) {
+    if (!wallPanelHit[prop]) {
         setActorAnimFrame(actor, 0.0f);
         AnimateActorBones(actor);
     }
-    if (lbl_3_data_196B4[prop] && frame <= 60.0f) {
+    if (wallPanelHit[prop] && frame <= 60.0f) {
         AnimateActorBones(actor);
     }
 }
 
 // .text:0x000E68A8 size:0xE4 mapped:0x8072593C
-void fn_3_E68A8(StadiumObject* object) {
+void toyField_drawPropOverlay(StadiumObject* object) {
     ToyFieldObj* obj = (ToyFieldObj*)object;
     ToyActorRoot* extraRoot = obj->extraModel->root;
     f32 frame = ACTGetAnimTime(obj->model->root) - obj->model->animSpeed;
@@ -992,12 +992,12 @@ void fn_3_E68A8(StadiumObject* object) {
 }
 
 // .text:0x000E67F4 size:0xB4 mapped:0x80725888
-void fn_3_E67F4(void) {
+void toyField_resetHitPanels(void) {
     u32 i;
     void* actor;
 
     for (i = 0; i < TOY_PROP_COUNT; i++) {
-        lbl_3_data_196B4[i] = 0;
+        wallPanelHit[i] = 0;
         actor = TOY_MODELS[TOY_PROP_SLOT + i].actor;
         toyActSetFrame(&TOY_MODELS[TOY_PROP_SLOT + i], 20.0f);
         setActorAnimFrame(actor, TOY_MODELS[TOY_PROP_SLOT + i].frame);
@@ -1006,12 +1006,12 @@ void fn_3_E67F4(void) {
 }
 
 // .text:0x000E6798 size:0x5C mapped:0x8072582C
-void fn_3_E6798(ToyFieldObj* obj) {
+void toyField_hideUnhitPanelLightNodes(ToyFieldObj* obj) {
     ToyActorRoot* root = obj->model->root;
     int i;
 
     for (i = 0; i < 7; i++) {
-        if (lbl_3_data_196B4[i]) {
+        if (wallPanelHit[i]) {
             root->nodes[i]->dispObj = root->nodes[i]->altDispObj;
         } else {
             root->nodes[i]->dispObj = NULL;
@@ -1020,7 +1020,7 @@ void fn_3_E6798(ToyFieldObj* obj) {
 }
 
 // .text:0x000E671C size:0x7C mapped:0x807257B0
-void fn_3_E671C(ToyFieldObj* obj) {
+void toyField_restorePanelLightNodes(ToyFieldObj* obj) {
     ToyActorRoot* root = obj->model->root;
     int i;
 
@@ -1030,13 +1030,13 @@ void fn_3_E671C(ToyFieldObj* obj) {
 }
 
 // .text:0x000E6684 size:0x98 mapped:0x80725718
-void fn_3_E6684(ToyFieldObj* obj) {
+void toyField_hideEmptyBaseNodes(ToyFieldObj* obj) {
     ToyActorNode* node;
     int i;
 
     for (i = 0; i < 3; i++) {
         node = obj->model->root->nodes[i];
-        if (lbl_3_bss_AE80[i + 1]) {
+        if (baseOccupied[i + 1]) {
             node->dispObj = node->altDispObj;
         } else {
             node->dispObj = NULL;
@@ -1045,14 +1045,14 @@ void fn_3_E6684(ToyFieldObj* obj) {
 }
 
 // .text:0x000E6638 size:0x4C mapped:0x807256CC
-void fn_3_E6638(ToyFieldObj* obj) {
+void toyField_restoreBaseNodes(ToyFieldObj* obj) {
     obj->model->root->nodes[0]->dispObj = obj->model->root->nodes[0]->altDispObj;
     obj->model->root->nodes[1]->dispObj = obj->model->root->nodes[1]->altDispObj;
     obj->model->root->nodes[2]->dispObj = obj->model->root->nodes[2]->altDispObj;
 }
 
 // .text:0x000E6578 size:0xC0 mapped:0x8072560C
-void fn_3_E6578(ToyFieldObj* obj) {
+void toyField_setPanelTevMode(ToyFieldObj* obj) {
     ToyDisplayObj* disp;
     ToyDisplayState* state;
 
@@ -1073,29 +1073,29 @@ void fn_3_E6578(ToyFieldObj* obj) {
 }
 
 // .text:0x000E6528 size:0x50 mapped:0x807255BC
-void fn_3_E6528(ToyFieldObj* obj) {
+void toyField_resetPanelColor(ToyFieldObj* obj) {
     memcpy(obj->color, obj->baseColor, 4);
     obj->bodyColor = toyFieldColors[8][1];
     obj->showMarker = FALSE;
 }
 
 // .text:0x000E64A8 size:0x80 mapped:0x8072553C
-u8* fn_3_E64A8(void) {
+u8* toyField_pickRandomColor(void) {
     switch ((u8)(rand() % 3)) {
     case 0:
-        return lbl_3_data_19018[0];
+        return colorChoices[0];
     case 1:
-        return lbl_3_data_19018[1];
+        return colorChoices[1];
     default:
-        return lbl_3_data_19018[2];
+        return colorChoices[2];
     }
 }
 
 // .text:0x000E6410 size:0x98 mapped:0x807254A4
-void fn_3_E6410(ToyFieldObj* obj) {
+void toyField_pickOtherColor(ToyFieldObj* obj) {
     u8* candidates[2];
     u8** out = candidates;
-    u8* color = lbl_3_data_19018[0];
+    u8* color = colorChoices[0];
     int i;
 
     for (i = 0; i < 3; i++, color += 4) {
@@ -1107,7 +1107,7 @@ void fn_3_E6410(ToyFieldObj* obj) {
 }
 
 // .text:0x000E5FEC size:0x424 mapped:0x80725080
-void fn_3_E5FEC(ToyFieldObj* obj) {
+void toyField_writePanelColors(ToyFieldObj* obj) {
     ToyColorAttr* attr;
     void* dst;
 
@@ -1146,7 +1146,7 @@ void fn_3_E5FEC(ToyFieldObj* obj) {
         DCStoreRange(dst, 3);
         break;
     }
-    if (lbl_3_data_1976C) {
+    if (panelMarkersEnabled) {
         if (obj->showMarker) {
             obj->extraModel->root->nodes[2]->dispObj = obj->extraModel->root->nodes[2]->altDispObj;
         } else {
@@ -1193,7 +1193,7 @@ void fn_3_E5FEC(ToyFieldObj* obj) {
 }
 
 // .text:0x000E5E70 size:0x17C mapped:0x80724F04
-void fn_3_E5E70(u8* out, u8 formatBits, void* src) {
+void toyField_unpackColor(u8* out, u8 formatBits, void* src) {
     u8 format = formatBits >> 4;
 
     if (out == NULL || src == NULL) {
@@ -1239,7 +1239,7 @@ void fn_3_E5E70(u8* out, u8 formatBits, void* src) {
 }
 
 // .text:0x000E5E14 size:0x5C mapped:0x80724EA8
-int fn_3_E5E14(ToyColorRef* ref) {
+int toyField_getColorSize(ToyColorRef* ref) {
     switch ((u8)(ref->attr->formatBits >> 4)) {
     case GX_RGB565:
     case GX_RGBA4:
@@ -1255,7 +1255,7 @@ int fn_3_E5E14(ToyColorRef* ref) {
 }
 
 // .text:0x000E5CBC size:0x158 mapped:0x80724D50
-void fn_3_E5CBC(ToyFieldObj* obj, f32 t) {
+void toyField_blendPanelColor(ToyFieldObj* obj, f32 t) {
     u8* from = obj->colorFrom;
     u8* to = obj->colorTo;
 
@@ -1271,7 +1271,7 @@ void fn_3_E5CBC(ToyFieldObj* obj, f32 t) {
 }
 
 // .text:0x000E5A84 size:0x238 mapped:0x80724B18
-void fn_3_E5A84(ToyFieldObj* obj) {
+void toyField_updatePanelMatrices(ToyFieldObj* obj) {
     Control ctrl;
     Mtx base;
     ToyActorNode* node;
@@ -1279,14 +1279,14 @@ void fn_3_E5A84(ToyFieldObj* obj) {
 
     PSMTXIdentity(base);
     ctrl.type = 0;
-    if (obj->state < TOY_STATE_HOME) {
+    if (obj->state < TOY_KIND_WALL) {
         CTRLSetTranslation(&ctrl, toyPlacements[obj->slot].pos.x, toyPlacements[obj->slot].pos.y,
                            toyPlacements[obj->slot].pos.z);
         CTRLSetRotation(&ctrl, 0.0f, toyPlacements[obj->slot].rotY, 0.0f);
     } else {
-        CTRLSetTranslation(&ctrl, lbl_3_data_19644[obj->homeIndex].x, lbl_3_data_19644[obj->homeIndex].y,
-                           lbl_3_data_19644[obj->homeIndex].z);
-        CTRLSetRotation(&ctrl, 0.0f, lbl_3_data_19698[obj->homeIndex], 0.0f);
+        CTRLSetTranslation(&ctrl, wallPanelPositions[obj->wallIndex].x, wallPanelPositions[obj->wallIndex].y,
+                           wallPanelPositions[obj->wallIndex].z);
+        CTRLSetRotation(&ctrl, 0.0f, wallPanelAngles[obj->wallIndex], 0.0f);
     }
     CTRLBuildMatrix(&ctrl, base);
     for (i = 0; i < obj->model->root->nodeCount; i++) {
@@ -1312,7 +1312,7 @@ void fn_3_E5A84(ToyFieldObj* obj) {
 }
 
 // .text:0x000E5A1C size:0x68 mapped:0x80724AB0
-void fn_3_E5A1C(StadiumObject* obj) {
+void toyField_loopAnim60To420(StadiumObject* obj) {
     ACTActor* act = ((ACTActor*)obj->model)->actor;
 
     if (1.0f + ACTGetAnimTime(act) > 420.0f) {
@@ -1322,7 +1322,7 @@ void fn_3_E5A1C(StadiumObject* obj) {
 }
 
 // .text:0x000E59B4 size:0x68 mapped:0x80724A48
-void fn_3_E59B4(StadiumObject* obj) {
+void toyField_loopAnim20To340(StadiumObject* obj) {
     ACTActor* act = ((ACTActor*)obj->model)->actor;
 
     if (1.0f + ACTGetAnimTime(act) > 340.0f) {
@@ -1332,11 +1332,11 @@ void fn_3_E59B4(StadiumObject* obj) {
 }
 
 // .text:0x000E5924 size:0x90 mapped:0x807249B8
-BOOL fn_3_E5924(void) {
+BOOL toyField_areAllPanelsHit(void) {
     int i;
 
     for (i = 0; i < TOY_PROP_COUNT; i++) {
-        if (!lbl_3_data_196B4[i]) {
+        if (!wallPanelHit[i]) {
             break;
         }
     }
@@ -1354,7 +1354,7 @@ int toyField_getOnlyHitPanel(void) {
     int i;
 
     for (i = 0; i < TOY_PROP_COUNT; i++) {
-        if (lbl_3_data_196B4[i]) {
+        if (wallPanelHit[i]) {
             last = i;
             count++;
         }

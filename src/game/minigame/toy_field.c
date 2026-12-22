@@ -600,7 +600,7 @@ void toyFieldSetupOpponents(void) {
 void toyFieldGameStartMovie(void) {
     switch (g_GameLogic._125) {
     case 0:
-        fn_3_E8AC8();
+        toyField_reloadLayout();
         challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_OVERLAY_PLAY, 0);
         g_Minigame.toyField_selectedTurns = lbl_3_data_189A4[g_Minigame.toyField_inningOptions[0]];
         if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
@@ -722,7 +722,7 @@ void toyFieldTransitionPrepareNextPlay(void) {
     switch (g_GameLogic._125) {
     case 0:
         if (g_Minigame._19A6 == 1) {
-            if (!(u8)fn_3_E8AC8()) {
+            if (!(u8)toyField_reloadLayout()) {
                 break;
             }
             g_Minigame._19A6 = 0;
@@ -906,7 +906,7 @@ void initializeToyFieldSomething(void) {
     g_Minigame._19CD = 0;
     g_Minigame._19CF = 0;
     if (g_Minigame.toyField_turnEndState == 3) {
-        fn_3_E67F4();
+        toyField_resetHitPanels();
     }
     g_Minigame.toyField_turnEndState = 0;
     for (i = 0; i < 4; i++) {
@@ -1614,7 +1614,7 @@ void processToyFieldBallState(void) {
 // .text:0x000DC240 size:0x140 mapped:0x8071B2D4
 void toyFieldApplyBallResult(void) {
     g_Minigame.toyFieldBallStateResult2 = g_Minigame.toyFieldBallStateResult;
-    if (fn_3_E5924()) {
+    if (toyField_areAllPanelsHit()) {
         if (g_Minigame._19CF == 0) {
             g_Minigame.toyFieldBallStateResult2 = 12;
         }
@@ -1804,7 +1804,7 @@ void toyFieldPoints(void) {
                     if (g_Minigame.toyField_slotEvent == 6) {
                         g_Minigame._19A6 = 3;
                         if (g_Minigame.toyField_slotResultFrames == 1) {
-                            fn_3_E8AC8();
+                            toyField_reloadLayout();
                         }
                     }
                     SATURATING_INCREMENT(g_Minigame.toyField_slotResultFrames);
