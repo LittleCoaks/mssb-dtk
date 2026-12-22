@@ -5,33 +5,44 @@
 #include "Dolphin/mtx.h"
 #include "game/ball/collision_primitives.h"
 #include "game/stadium/stadium_framework.h"
+#include "main/model/File_0x800bdd74.h"
 
-typedef struct _DKJungleAnimNode {
-    /*0x00*/ u8 _00[0x60];
-    /*0x60*/ u8 _60;
-    /*0x61*/ u8 _61[0xA4 - 0x61];
-    /*0xA4*/ u8 _A4;
-} DKJungleAnimNode;
+// Kinds of DK Jungle object (byte 0x9D of a stadium object).
+typedef enum _DK_OBJ_KIND {
+    DK_OBJ_BARREL = 0,
+    DK_OBJ_CANNON = 1,
+    DK_OBJ_KLAPTRAP = 2,
+    DK_OBJ_UPPER_SURFACE = 3,
+    DK_OBJ_LOWER_SURFACE = 4,
+    DK_OBJ_BACKGROUND = 5,
+} DK_OBJ_KIND;
 
-typedef struct _DKJungleAnimList {
-    /*0x00*/ u8 _00[6];
-    /*0x06*/ u16 count;
-    /*0x08*/ u8 _08[0x10];
-    /*0x18*/ DKJungleAnimNode** nodes;
-} DKJungleAnimList;
+typedef enum _DK_BARREL_STATE {
+    DK_BARREL_LOADED = 0,
+    DK_BARREL_ROLLING = 1,
+    DK_BARREL_BREAKING = 2,
+} DK_BARREL_STATE;
 
-typedef struct _DKJungleActor {
-    /*0x00*/ DKJungleAnimList* list;
-    /*0x04*/ u8 _04[0x54];
-    /*0x58*/ u8 applyAnimation;
-    /*0x59*/ u8 _59;
-    /*0x5A*/ u8 _5A[2];
-    /*0x5C*/ f32 animFrame;
-} DKJungleActor;
+typedef enum _DK_CANNON_MODE {
+    DK_CANNON_IDLE = 0,
+    DK_CANNON_FIRE_ON_FALL = 1, // fires once the ball starts to fall
+    DK_CANNON_FIRE_ON_PASS = 2, // fires once the ball is more than 52 from home plate
+    DK_CANNON_RECOIL = 3,
+} DK_CANNON_MODE;
+
+typedef enum _DK_KLAPTRAP_STATE {
+    DK_KLAPTRAP_TURNING = 0,
+    DK_KLAPTRAP_WALKING = 1,
+    DK_KLAPTRAP_CHASING = 2,
+    DK_KLAPTRAP_ATTACHED = 3,
+    DK_KLAPTRAP_LAUNCHED = 4,
+    DK_KLAPTRAP_FLATTENED = 5,
+    DK_KLAPTRAP_BLINKING_OUT = 6,
+} DK_KLAPTRAP_STATE;
 
 typedef struct _DKJungleObject {
     /*0x00*/ u8 _00[0x74];
-    /*0x74*/ DKJungleActor* actor;
+    /*0x74*/ ActorObjectEntry* model;
 } DKJungleObject;
 
 // Control local that has the size of the whole per-object control block (0x44).
@@ -53,7 +64,7 @@ typedef struct _DKJungleKlaptrapData {
 typedef struct _DKJungleKlaptrap {
     /*0x00*/ u8 ctrlType;
     /*0x01*/ u8 _01[0x73];
-    /*0x74*/ DKJungleActor* actor;
+    /*0x74*/ ActorObjectEntry* model;
     /*0x78*/ u8 _78[0x90 - 0x78];
     /*0x90*/ u8 isVisible : 1;
     /*0x90*/ u8 _90b : 7;
@@ -96,7 +107,7 @@ typedef struct _DKJungleCarrier {
 typedef struct _DKJungleBarrel {
     /*0x00*/ u8 ctrlType;
     /*0x01*/ u8 _01[0x73];
-    /*0x74*/ DKJungleActor* actor;
+    /*0x74*/ ActorObjectEntry* model;
     /*0x78*/ u8 _78[0x90 - 0x78];
     /*0x90*/ u8 isVisible : 1;
     /*0x90*/ u8 _90b : 7;
@@ -193,39 +204,11 @@ typedef struct _DKJungleDrawFuncTable {
     /*0x00*/ DKJungleDrawFuncEntry entries[2];
 } DKJungleDrawFuncTable; // size: 0x10
 
-typedef struct _DKJungleVertexData {
-    /*0x00*/ void* data;
-    /*0x04*/ u8 _04[2];
-    /*0x06*/ u8 format;
-    /*0x07*/ u8 stride;
-} DKJungleVertexData;
-
+// DisplayStateList.id values.
 typedef enum _DKJungleEntryKind {
     DKJUNGLE_ENTRY_SETUP_VTX = 2,
     DKJUNGLE_ENTRY_SETUP_EFFECT = 3,
 } DKJungleEntryKind;
-
-typedef struct _DKJungleDrawEntry {
-    /*0x00*/ u8 kind;
-    /*0x01*/ u8 _01[3];
-    /*0x04*/ u32 vtxDescBits;
-    /*0x08*/ void* displayList;
-    /*0x0C*/ u32 displayListSize;
-} DKJungleDrawEntry; // size: 0x10
-
-typedef struct _DKJungleDrawList {
-    /*0x00*/ u8 _00[4];
-    /*0x04*/ DKJungleDrawEntry* entries;
-    /*0x08*/ u16 count;
-} DKJungleDrawList;
-
-typedef struct _DKJungleDispObj {
-    /*0x00*/ DKJungleVertexData* vertices;
-    /*0x04*/ u8 _04[0x0C];
-    /*0x10*/ DKJungleDrawList* drawList;
-    /*0x14*/ u8 _14[4];
-    /*0x18*/ Mtx mtx;
-} DKJungleDispObj;
 
 typedef struct _DKJungleActEffect {
     /*0x00*/ u32 file;
@@ -261,9 +244,9 @@ void addDrawCallback(s32 arg0, void* arg1);
 
 void dkJungle_updateAmbientSound(void);
 int dkJungle_getComponentSize(u8 flags);
-void dkJungle_setupScreenTexGen(DKJungleDispObj* obj, Mtx view);
+void dkJungle_setupScreenTexGen(struct DODisplayObj* dispObj, Mtx view);
 void dkJungle_updateDistortionSway(void);
-void dkJungle_drawDistortionDispObj(DKJungleDispObj* obj, Mtx view);
+void dkJungle_drawDistortionDispObj(struct DODisplayObj* dispObj, Mtx view);
 void dkJungle_setupDistortionWarp(Vec* pos);
 void dkJungle_updateNoiseTexture(void);
 void dkJungle_initNoiseTexture(void);
