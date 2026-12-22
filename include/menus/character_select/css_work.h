@@ -160,10 +160,13 @@ typedef struct CssWork {
     /* 0x65 */ u8 readyAfterLineupEdit[2];
 } CssWork; // size: 0x68
 
+// The captain model load queue is a ring of this many slots.
+#define CAPTAIN_LOAD_QUEUE_SIZE 10
+
 typedef struct CapSelectState {
     /* 0x00 */ s8 loadQueueHead;
     /* 0x01 */ s8 loadQueueTail;
-    /* 0x02 */ s8 loadQueue[10];        // slots waiting for a model load; -1 = empty
+    /* 0x02 */ s8 loadQueue[CAPTAIN_LOAD_QUEUE_SIZE];        // slots waiting for a model load; -1 = empty
     /* 0x0C */ s32 _0C;                 // only set to -1
     /* 0x10 */ u8 captainLocked[2];
     /* 0x12 */ u8 playCaptainVoice[2];

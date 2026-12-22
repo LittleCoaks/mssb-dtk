@@ -376,7 +376,7 @@ void captainSelectLoadScreen(void) {
     }
     capSelectState.loadQueueHead = 0;
     capSelectState.loadQueueTail = 0;
-    if (capSelectState.loadQueueHead < 10) {
+    if (capSelectState.loadQueueHead < CAPTAIN_LOAD_QUEUE_SIZE) {
         capSelectState.loadQueue[0] = -1;
         capSelectState.loadQueue[1] = -1;
         capSelectState.loadQueue[2] = -1;
@@ -481,7 +481,7 @@ void captainSelectLoad_loadInitialModelsTask(void) {
 
 // .text:0x00018650 size:0xF8 mapped:0x806576E4
 BOOL captainSelectLoad_queuePort(s32 port) {
-    int head = ((s8)capSelectState.loadQueueHead + 1) % 10;
+    int head = ((s8)capSelectState.loadQueueHead + 1) % CAPTAIN_LOAD_QUEUE_SIZE;
 
     if (head != (s8)capSelectState.loadQueueTail) {
         if (captainLoadQueueTask == NULL) {
@@ -520,7 +520,7 @@ void captainSelectLoad_loadQueuedModelsTask(void) {
         }
         task->index = port;
         capSelectState.loadQueue[(s8)capSelectState.loadQueueTail] = -1;
-        capSelectState.loadQueueTail = ((s8)capSelectState.loadQueueTail + 1) % 10;
+        capSelectState.loadQueueTail = ((s8)capSelectState.loadQueueTail + 1) % CAPTAIN_LOAD_QUEUE_SIZE;
         capSelectState.modelLoadBusy = TRUE;
         capSelectState.modelLoaderIdle = FALSE;
         capSelectState.loadingSlot[task->index] = task->index;
@@ -629,8 +629,8 @@ void captainSelectLoad_allocModelFileBuffers(void) {
     u32 size;
 
     for (i = 0; i < 12; i++) {
-        for (j = 0; j < 9; j++) {
-            if (i * 9 + j == CHAR_ID_MAX) {
+        for (j = 0; j < CSS_GRID_COLUMNS; j++) {
+            if (i * CSS_GRID_COLUMNS + j == CHAR_ID_MAX) {
                 goto done;
             }
             size = CharacterCaptainSelectModelFiles[Static_Stats_Tables.characterStats[i][j].stats.CharID].sizeFlags & 0x0FFFFFFF;
@@ -670,8 +670,8 @@ void captainSelectLoad_allocHandFileBuffers(void) {
     // 324 hand files are larger, but nothing loads one here. captainSelectLoad_setupModel points
     // blocks[] at the captain's own model file, which holds its hands.
     for (i = 0; i < 12; i++) {
-        for (j = 0; j < 9; j++) {
-            if (i * 9 + j == CHAR_ID_MAX || j != 0) {
+        for (j = 0; j < CSS_GRID_COLUMNS; j++) {
+            if (i * CSS_GRID_COLUMNS + j == CHAR_ID_MAX || j != 0) {
                 goto done;
             }
             for (k = 0; k < 6; k++) {
