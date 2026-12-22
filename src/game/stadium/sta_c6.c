@@ -264,7 +264,7 @@ static u8 toyFieldFileTypes[47] = {
 static s8 confirmedPanel = -1;
 static s8 touchedPanel = -1;
 static u8 lbl_3_data_19641 = 0xFF;
-static Vec wallPanelPositions[7] = {
+static Vec wallPanelPositions[TOY_PROP_COUNT] = {
     {48.443f, 0.1f, 66.104f},
     {35.956f, 0.1f, 80.987f},
     {19.132f, 0.1f, 90.701f},
@@ -273,9 +273,9 @@ static Vec wallPanelPositions[7] = {
     {-35.956f, 0.1f, 80.987f},
     {-48.443f, 0.1f, 66.104f},
 };
-static f32 wallPanelAngles[7] = {60.0f, 40.0f, 20.0f, 0.0f, -20.0f, -40.0f, -60.0f};
-static u8 wallPanelHit[7] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
-static Vec propPositions[7] = {
+static f32 wallPanelAngles[TOY_PROP_COUNT] = {60.0f, 40.0f, 20.0f, 0.0f, -20.0f, -40.0f, -60.0f};
+static u8 wallPanelHit[TOY_PROP_COUNT] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+static Vec propPositions[TOY_PROP_COUNT] = {
     {-54.758f, 0.0f, 69.75f},
     {-40.643f, 0.0f, 86.573f},
     {-21.625f, 0.0f, 97.552f},
@@ -284,7 +284,7 @@ static Vec propPositions[7] = {
     {40.643f, 0.0f, 86.573f},
     {54.758f, 0.0f, 69.75f},
 };
-static f32 propAngles[7] = {-60.0f, -40.0f, -20.0f, 0.0f, 20.0f, 40.0f, 60.0f};
+static f32 propAngles[TOY_PROP_COUNT] = {-60.0f, -40.0f, -20.0f, 0.0f, 20.0f, 40.0f, 60.0f};
 static u32 panelResults[16] = {10, 9, 11, 2, 3, 4, 5, 6, 10, 9, 11, 2, 3, 4, 5, 6};
 static u8 panelMarkersEnabled = 1;
 
