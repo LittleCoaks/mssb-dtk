@@ -3,6 +3,21 @@
 
 #include "mssbTypes.h"
 
+// Number of practice types on the type select row (practiceMenu_types). The table has 8 slots, and the first 5 are used.
+#define PRACTICE_MENU_TYPE_COUNT 5
+// Guided message sets are indexed practice type * 4 + practice level.
+#define GUIDED_MESSAGE_SETS_PER_TYPE 4
+// Runner slots per baserunning practice level in baserunningPractice_activeRunners.
+#define BASERUNNING_PRACTICE_RUNNER_COUNT 4
+
+// The four pitching practice levels, by g_Practice.practiceLevel.
+typedef enum _PITCHING_PRACTICE_LEVEL {
+    PITCHING_PRACTICE_LEVEL_ANY = 0,
+    PITCHING_PRACTICE_LEVEL_CHARGE = 1,
+    PITCHING_PRACTICE_LEVEL_CHANGE_UP = 2,
+    PITCHING_PRACTICE_LEVEL_STAR = 3,
+} PITCHING_PRACTICE_LEVEL;
+
 /* PauseControl.practiceHelpState */
 typedef enum _PRACTICE_HELP_STATE {
     PRACTICE_HELP_STATE_OPEN = 0,
@@ -38,12 +53,12 @@ typedef struct _PracticeSubMenu {
 
 extern PracticeSubMenu practice_subMenus[5]; // by practice type
 extern u8 practiceLineupCharIDs[28]; // [0..8] and [18..26] team 1, [9..17] team 0
-extern u8 practiceMenu_types[8]; // PRACTICE_TYPE of each entry on the type screen
+extern u8 practiceMenu_types[8]; // PRACTICE_TYPE of each entry on the type screen. 8 slots, the first PRACTICE_MENU_TYPE_COUNT are used.
 extern u8 practiceMenu_baserunningPreviewChars[4];
 extern s16 practiceGoalHud_entries[4][4][4][2];
 extern s16 practiceGuidedMessage_textIds[16][2][3];
 extern u8 PracticeScreenFiles[32];
-extern u8 baserunningPractice_activeRunners[16]; // [practiceLevel * 4 + runner]
+extern u8 baserunningPractice_activeRunners[4 * BASERUNNING_PRACTICE_RUNNER_COUNT]; // [practiceLevel * BASERUNNING_PRACTICE_RUNNER_COUNT + runner], 4 levels
 extern s16 practicePitchDelayFrames[2]; // [0] free practice, [1] batting practice level 4
 extern s16 battingPractice_resultDelayFrames[];
 extern u8 guidedPracticeThresholds[][4];

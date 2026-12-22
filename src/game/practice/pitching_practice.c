@@ -345,20 +345,20 @@ void pitchingPracticeCountSuccess(void) {
         return;
     }
     switch (g_Practice.practiceLevel) {
-    case 0:
+    case PITCHING_PRACTICE_LEVEL_ANY:
         g_Practice.goalProgress++;
         break;
-    case 1:
-        if (g_Pitcher.ChargePitchType >= 2) {
+    case PITCHING_PRACTICE_LEVEL_CHARGE:
+        if (g_Pitcher.ChargePitchType >= CHARGE_PITCH_TYPE_SLIDER) {
             g_Practice.goalProgress++;
         }
         break;
-    case 2:
-        if (g_Pitcher.TypeOfPitch == 2) {
+    case PITCHING_PRACTICE_LEVEL_CHANGE_UP:
+        if (g_Pitcher.TypeOfPitch == PITCH_TYPE_CHANGE_UP) {
             g_Practice.goalProgress++;
         }
         break;
-    case 3:
+    case PITCHING_PRACTICE_LEVEL_STAR:
         if (g_Pitcher.starPitchType != CAPTAIN_STAR_TYPE_NONE) {
             g_Practice.goalProgress++;
         }

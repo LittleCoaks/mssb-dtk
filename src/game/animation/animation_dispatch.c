@@ -1658,6 +1658,9 @@ void latchCatchAnimation(int fielderIdx) {
     }
 }
 
+// g_Pitcher.pickOffLoc value for a pickoff with no throw (pitcher.c sets it; -1 is none, 5 is a steal).
+#define PICKOFF_LOC_NO_THROW 4
+
 // .text:0x00062B50 size:0x158 mapped:0x806A1BE4
 void setThrowAnimationType(void) {
     int target;
@@ -1680,7 +1683,7 @@ void setThrowAnimationType(void) {
     VEC_COPY(&g_ThrowAnimState[0].pos, &g_Ball.throwDestination);
 
     if (g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_PICKOFF && holder == FIELDING_POSITION_PITCHER &&
-        !(target != COVER_LOCATION_FIRST && target != COVER_LOCATION_SECOND && target != COVER_LOCATION_THIRD) && g_Pitcher.pickOffLoc != 4 && g_Pitcher.pickOffLoc != -1) {
+        !(target != COVER_LOCATION_FIRST && target != COVER_LOCATION_SECOND && target != COVER_LOCATION_THIRD) && g_Pitcher.pickOffLoc != PICKOFF_LOC_NO_THROW && g_Pitcher.pickOffLoc != -1) {
         g_ThrowAnimState[0].type = 7;
         return;
     }

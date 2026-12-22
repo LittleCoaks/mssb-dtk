@@ -97,9 +97,9 @@ void freeFieldingPracticeLoadCharacters(void) {
 
     i = 0;
     do {
-        practice_loadCharacter(0, i, practiceLineupCharIDs[i + 9], -1);
+        practice_loadCharacter(0, i, practiceLineupCharIDs[i + PLAYERS_PER_TEAM], -1);
         if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_FIELDING) {
-            practice_loadCharacter(1, i, practiceLineupCharIDs[i + 0x12], -1);
+            practice_loadCharacter(1, i, practiceLineupCharIDs[i + 2 * PLAYERS_PER_TEAM], -1);
         } else {
             practice_loadCharacter(1, i, practiceLineupCharIDs[i], -1);
         }

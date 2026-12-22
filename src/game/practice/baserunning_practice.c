@@ -19,9 +19,6 @@
 
 extern u8 highLevelSimulationFlag[4];
 
-// Runner slots per baserunning practice level in baserunningPractice_activeRunners.
-#define BASERUNNING_PRACTICE_RUNNER_COUNT 4
-
 void baseRunningPracticeControl(void) {
     switch (g_Practice.tutorialState) {
     case TUTORIAL_STATE_LOADING:
@@ -34,7 +31,7 @@ void baseRunningPracticeControl(void) {
         if (setUpPlayerTryingSkill() == 0) {
             baserunningPracticeRunFrame();
         } else {
-            practiceStartGuidedMessage(g_Practice.practiceLevel + 12, 0);
+            practiceStartGuidedMessage(g_Practice.practiceLevel + PRACTICE_TYPE_BASERUNNING * GUIDED_MESSAGE_SETS_PER_TYPE, 0);
             SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         }
         break;
@@ -227,7 +224,7 @@ BOOL baserunningPracticeUpdateCompletion(void) {
         }
         g_Practice.completionMenuActive = TRUE;
         practiceResetPauseMenuState();
-        practiceStartGuidedMessage(g_Practice.practiceLevel + 12, 1);
+        practiceStartGuidedMessage(g_Practice.practiceLevel + PRACTICE_TYPE_BASERUNNING * GUIDED_MESSAGE_SETS_PER_TYPE, 1);
         return TRUE;
     }
     return FALSE;

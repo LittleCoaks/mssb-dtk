@@ -37,8 +37,6 @@ extern SceneChangeState sceneTransition;
 extern int getCursorCharacter(int team);
 
 #define CHAR_STATS(charID) (((CharacterStats*)&Static_Stats_Tables)[(charID)])
-// Number of practice types on the type select row (practiceMenu_types).
-#define PRACTICE_MENU_TYPE_COUNT 5
 #define PLAYER_KEY(charID) (CHAR_STATS(charID).stats.FieldingArm * 2 + CHAR_STATS(charID).stats.BattingStance)
 
 // .text:0x000B5D78 size:0x104

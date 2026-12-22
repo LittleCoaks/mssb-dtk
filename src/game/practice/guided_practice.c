@@ -73,11 +73,12 @@ typedef enum _PRACTICE_PAUSE_OPTION {
 
 // Values of instructionComplete_readyToAdvance while an instruction waits for the A button.
 typedef enum _INSTRUCTION_WAIT {
+    INSTRUCTION_WAIT_NONE = 0, // not waiting; the script runs
     INSTRUCTION_WAIT_FOR_A_FROZEN = 1, // the game is frozen while the player reads
     INSTRUCTION_WAIT_FOR_A = 2,
 } INSTRUCTION_WAIT;
 
-// The high byte of a script word is the op, and the low 12 bits are its argument.
+// An op is bits 8-15 of its script word. Its argument is the next word, bits 0-11. The top bits of an argument word are a tag (SCRIPT_FRAMES 0x8000, SCRIPT_TEXT 0xB000).
 #define PRACTICE_SCRIPT_OP_MASK 0xFF00
 #define PRACTICE_SCRIPT_ARG_MASK 0x0FFF
 #define SCRIPT_FRAMES(n) (0x8000 | (n))
@@ -1057,7 +1058,7 @@ u8 CommonUIFiles_practicePause[992] = {
 };
 
 static inline void incrementCapped(s16* value) {
-    if (*value < 0x7FFE) {
+    if (*value < S16_MAX - 1) {
         (*value)++;
     } else {
         *value = S16_MAX;
@@ -1703,9 +1704,9 @@ void playPracticeCPUInputs(void) {
     g_Practice.inputs[0].newButtonInput = 0;
     g_Practice.inputs[1].newButtonInput = 0;
 
-    if (g_Practice.instructionComplete_readyToAdvance != 0) {
+    if (g_Practice.instructionComplete_readyToAdvance != INSTRUCTION_WAIT_NONE) {
         if (g_Practice.currentMessageDoneTyping != 0 && (input->newButtonInput & INPUT_BUTTON_A)) {
-            g_Practice.instructionComplete_readyToAdvance = 0;
+            g_Practice.instructionComplete_readyToAdvance = INSTRUCTION_WAIT_NONE;
             g_Practice.framesOnCurrInstruction = 0;
             g_Practice.currentMessageDoneTyping = 0;
             g_Practice.instructionNumber++;

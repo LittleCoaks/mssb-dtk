@@ -62,7 +62,7 @@ void fieldingPracticeControl(void) {
         if (setUpPlayerTryingSkill() == 0) {
             fieldingPracticeRunFrame();
         } else {
-            practiceStartGuidedMessage(g_Practice.practiceLevel + 8, 0);
+            practiceStartGuidedMessage(g_Practice.practiceLevel + PRACTICE_TYPE_FIELDING * GUIDED_MESSAGE_SETS_PER_TYPE, 0);
             SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         }
         break;
@@ -208,7 +208,7 @@ BOOL fieldingPracticeUpdateCompletion(void) {
         }
         g_Practice.completionMenuActive = TRUE;
         practiceResetPauseMenuState();
-        practiceStartGuidedMessage(g_Practice.practiceLevel + 8, 1);
+        practiceStartGuidedMessage(g_Practice.practiceLevel + PRACTICE_TYPE_FIELDING * GUIDED_MESSAGE_SETS_PER_TYPE, 1);
         return TRUE;
     }
     return FALSE;
@@ -451,7 +451,7 @@ void battingPracticeControl(void) {
         if (setUpPlayerTryingSkill() == 0) {
             battingPracticeRunFrame();
         } else {
-            practiceStartGuidedMessage(g_Practice.practiceLevel + 4, 0);
+            practiceStartGuidedMessage(g_Practice.practiceLevel + PRACTICE_TYPE_BATTING * GUIDED_MESSAGE_SETS_PER_TYPE, 0);
             SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         }
         break;
@@ -598,7 +598,7 @@ BOOL battingPracticeUpdateCompletion(void) {
         }
         g_Practice.completionMenuActive = TRUE;
         practiceResetPauseMenuState();
-        practiceStartGuidedMessage(g_Practice.practiceLevel + 4, 1);
+        practiceStartGuidedMessage(g_Practice.practiceLevel + PRACTICE_TYPE_BATTING * GUIDED_MESSAGE_SETS_PER_TYPE, 1);
         return TRUE;
     }
     return FALSE;
