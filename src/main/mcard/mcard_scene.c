@@ -260,7 +260,7 @@ void memoryCardCheckTask(void);
 void checkCardTask(void);
 void readSaveTask(void);
 
-void saveBackupTransferDone(u32 task) {
+void clearSaveBackupBusy(u32 task) {
     saveBackupBusy = 0;
 }
 
@@ -1377,7 +1377,7 @@ void memoryCardTask(void) {
         saveBackupAram = allocAramLow(sizeof(g_SaveImage));
         DCFlushRange(&g_SaveImage, sizeof(g_SaveImage));
         ARQPostRequest(&saveBackupRequest, 0x4000, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_LOW,
-                       (u32)&g_SaveImage, saveBackupAram, sizeof(g_SaveImage), saveBackupTransferDone);
+                       (u32)&g_SaveImage, saveBackupAram, sizeof(g_SaveImage), clearSaveBackupBusy);
         task->step++;
     case CARD_TASK_START_SAVE:
         if (saveBackupBusy == 0) {
@@ -1412,7 +1412,7 @@ void memoryCardTask(void) {
             saveBackupBusy = 2;
             DCInvalidateRange(&g_SaveImage, sizeof(g_SaveImage));
             ARQPostRequest(&saveBackupRequest, 0x4000, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW,
-                           saveBackupAram, (u32)&g_SaveImage, sizeof(g_SaveImage), saveBackupTransferDone);
+                           saveBackupAram, (u32)&g_SaveImage, sizeof(g_SaveImage), clearSaveBackupBusy);
             task->step = CARD_TASK_WAIT_RESTORE_IMAGE;
         }
     case CARD_TASK_WAIT_RESTORE_IMAGE:
@@ -1599,7 +1599,7 @@ void memoryCardTask(void) {
         saveBackupAram = allocAramLow(sizeof(g_SaveImage));
         DCFlushRange(&g_SaveImage, sizeof(g_SaveImage));
         ARQPostRequest(&saveBackupRequest, 0x4000, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_LOW,
-                       (u32)&g_SaveImage, saveBackupAram, sizeof(g_SaveImage), saveBackupTransferDone);
+                       (u32)&g_SaveImage, saveBackupAram, sizeof(g_SaveImage), clearSaveBackupBusy);
         task->step++;
     case CARD_TASK_START_UPDATE:
         if (saveBackupBusy == 0 && (u16)tickMemoryCardTimer() == 0) {
@@ -1645,7 +1645,7 @@ void memoryCardTask(void) {
             saveBackupBusy = 2;
             DCInvalidateRange(&g_SaveImage, sizeof(g_SaveImage));
             ARQPostRequest(&saveBackupRequest, 0x4000, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW,
-                           saveBackupAram, (u32)&g_SaveImage, sizeof(g_SaveImage), saveBackupTransferDone);
+                           saveBackupAram, (u32)&g_SaveImage, sizeof(g_SaveImage), clearSaveBackupBusy);
             task->step = CARD_TASK_REPORT_UPDATE;
         }
     case CARD_TASK_REPORT_UPDATE:

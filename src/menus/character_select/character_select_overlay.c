@@ -32,7 +32,7 @@ extern void charGrid_init(void);
 extern MenuNumber menuNumber;
 
 extern MenuScreenInfo menuHeaderScreens[MENU_HEADER_SCREEN_COUNT];
-extern u8 aiDifficultyByCursor[];
+extern u8 aiDifficultyOptions[];
 extern MenuCursors menuCursors;
 extern GameSetUpStep gameSetUpStep;
 extern void initMenuHeaderScene(void);
@@ -193,17 +193,17 @@ void css_updateOverlay(void) {
             for (i = 0; i < 4; i++) {
                 CHANNEL_RECORD(scene, i, 3)->rgba &= ~0xFF;
             }
-            CHANNEL_RECORD(scene, aiDifficultyByCursor[menuCursors.cpuDifficulty], 3)->playMode = UI_PLAY_FORWARD;
-            CHANNEL_RECORD(scene, aiDifficultyByCursor[menuCursors.cpuDifficulty], 3)->rgba = (CHANNEL_RECORD(scene, aiDifficultyByCursor[menuCursors.cpuDifficulty], 3)->rgba & ~0xFF) | 0xFF;
-            CHANNEL_RECORD(scene, aiDifficultyByCursor[menuCursors.cpuDifficulty], 7)->frame = 0;
-            CHANNEL_RECORD(scene, aiDifficultyByCursor[menuCursors.cpuDifficulty], 7)->playMode = UI_PLAY_FORWARD;
+            CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 3)->playMode = UI_PLAY_FORWARD;
+            CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 3)->rgba = (CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 3)->rgba & ~0xFF) | 0xFF;
+            CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 7)->frame = 0;
+            CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 7)->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
             gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_PLAYING;
         }
         if (gameSetUpStep.stepFlags[5][0] == SET_UP_STEP_PLAYING) {
             s32 ready = isAnimationDone(scene, 0, 0x16);
 
-            ready += isAnimationDone(scene, aiDifficultyByCursor[menuCursors.cpuDifficulty] + 7, 5);
+            ready += isAnimationDone(scene, aiDifficultyOptions[menuCursors.cpuDifficulty] + 7, 5);
             if (ready == 2) {
                 gameSetUpStep.currentCharacterSelectProcess[1] = 0;
                 makeCursorMovable(0);
@@ -233,15 +233,15 @@ void css_updateOverlay(void) {
                 CHANNEL_RECORD(scene, i, 7)->frame = 0;
                 CHANNEL_RECORD(scene, i, 3)->rgba &= ~0xFF;
             }
-            CHANNEL_RECORD(scene, aiDifficultyByCursor[menuCursors.cpuDifficulty], 3)->playMode = UI_PLAY_FORWARD;
-            CHANNEL_RECORD(scene, aiDifficultyByCursor[menuCursors.cpuDifficulty], 3)->rgba = (CHANNEL_RECORD(scene, aiDifficultyByCursor[menuCursors.cpuDifficulty], 3)->rgba & ~0xFF) | 0xFF;
-            CHANNEL_RECORD(scene, aiDifficultyByCursor[menuCursors.cpuDifficulty], 7)->frame = 0;
-            CHANNEL_RECORD(scene, aiDifficultyByCursor[menuCursors.cpuDifficulty], 7)->playMode = UI_PLAY_FORWARD;
+            CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 3)->playMode = UI_PLAY_FORWARD;
+            CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 3)->rgba = (CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 3)->rgba & ~0xFF) | 0xFF;
+            CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 7)->frame = 0;
+            CHANNEL_RECORD(scene, aiDifficultyOptions[menuCursors.cpuDifficulty], 7)->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
             gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_PLAYING;
         }
         if (gameSetUpStep.stepFlags[5][0] == SET_UP_STEP_PLAYING) {
-            if (stopUIRecordAtFrame(scene, aiDifficultyByCursor[menuCursors.cpuDifficulty] + 7, 5)) {
+            if (stopUIRecordAtFrame(scene, aiDifficultyOptions[menuCursors.cpuDifficulty] + 7, 5)) {
                 makeCursorMovable(0);
                 gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_DONE;
             }

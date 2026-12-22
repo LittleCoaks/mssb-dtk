@@ -89,7 +89,7 @@ void exitGameSettings(void) {
             }
         } else {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-                g_MatchInfo.menuBackgroundChanged = 1;
+                g_MatchInfo.menuBackgroundChangeRequested = 1;
                 g_MatchInfo.prevMenuBackground = g_MatchInfo.menuBackground;
                 g_MatchInfo.menuBackground = 2;
                 menuNumber.screen = MENU_HEADER_STADIUM_SELECT;

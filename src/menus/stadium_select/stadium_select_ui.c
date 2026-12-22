@@ -774,14 +774,14 @@ void menuBackground_updateTask(void) {
     DrawingSceneStruct *node = MENU_BACKGROUND_SCENE;
     MenuScene *scene = (MenuScene *)node;
 
-    if (g_MatchInfo.menuBackgroundChanged != 0) {
+    if (g_MatchInfo.menuBackgroundChangeRequested != 0) {
         SCENE_RECORD(scene, 0)->frame = 0;
         SCENE_RECORD(scene, 1)->frame = 40 << 16;
         SCENE_RECORD(scene, 2)->elementIndex = g_MatchInfo.menuBackground + 0x123;
         SCENE_RECORD(scene, 3)->elementIndex = g_MatchInfo.prevMenuBackground + 0x123;
         SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
         SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
-        g_MatchInfo.menuBackgroundChanged = 0;
+        g_MatchInfo.menuBackgroundChangeRequested = 0;
     }
     if (Static_Stats_Tables._48AF[0] != 0) {
         Static_Stats_Tables._48AF[0] = 0;

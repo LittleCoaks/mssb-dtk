@@ -17,7 +17,7 @@ void stadiumSelect(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && sceneTransition.done == 0) {
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
     }
-    g_MatchInfo.menuBackgroundChanged = 1;
+    g_MatchInfo.menuBackgroundChangeRequested = 1;
     g_MatchInfo.prevMenuBackground = g_MatchInfo.menuBackground;
     g_MatchInfo.menuBackground = 3;
     initGameSettingsScreenState();

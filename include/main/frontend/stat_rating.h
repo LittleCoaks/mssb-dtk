@@ -8,6 +8,6 @@ u8 getGrandPrixRank(s16 value);
 int calcGrandPrixTotal(MiniGrandPrixScoreInput* input);
 int sumGrandPrixPoints(s16* parts);
 void calcGrandPrixPoints(s16* parts, MiniGrandPrixScoreInput* input);
-void clearStatRecord(MiniGrandPrixScoreInput* input);
+void initGrandPrixScoreInput(MiniGrandPrixScoreInput* input);
 
 #endif // !__FRONTEND_STAT_RATING_H_

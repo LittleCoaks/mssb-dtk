@@ -149,7 +149,7 @@ void manageFileReadingProcess(void) {
 void cancelDiskStream(void) {
     cancelPendingRead();
     g_DiskLoader.remaining = 0;
-    g_DiskLoader.streamReady = 0;
+    g_DiskLoader.streamBytesReady = 0;
 }
 
 static inline void readNextChunk(void) {
@@ -182,7 +182,7 @@ void consumeDiskStream(s32 consumed) {
     if (g_DiskLoader.readPtr >= g_DiskLoader.bufEnd) {
         g_DiskLoader.readPtr -= g_DiskLoader.streamSize;
     }
-    g_DiskLoader.streamReady -= consumed;
+    g_DiskLoader.streamBytesReady -= consumed;
     if (g_DiskLoader.streamFull) {
         g_DiskLoader.loadStatus.flags[0] = DVD_READ_STREAM;
         g_DiskLoader.streamFull = 0;
@@ -200,7 +200,7 @@ void startDiskStream(AssetLoadInstructions* instr, u8* buf, s32 size) {
     g_DiskLoader.writePtr = buf;
     g_DiskLoader.readPtr = buf;
     g_DiskLoader.bufStart = buf;
-    g_DiskLoader.streamReady = 0;
+    g_DiskLoader.streamBytesReady = 0;
     g_DiskLoader.streamFull = 0;
     g_DiskLoader.streamSize = size;
     g_DiskLoader.bufEnd = buf + size;
@@ -213,14 +213,14 @@ void startDiskStream(AssetLoadInstructions* instr, u8* buf, s32 size) {
 
 void diskStreamReadCallback(s32 result, DVDFileInfo* fileInfo) {
     if (result > 0) {
-        g_DiskLoader.streamReady += result;
+        g_DiskLoader.streamBytesReady += result;
         g_DiskLoader.readOffset += result;
         g_DiskLoader.writePtr += result;
         g_DiskLoader.remaining -= result;
         if (g_DiskLoader.writePtr == g_DiskLoader.bufEnd) {
             g_DiskLoader.writePtr = g_DiskLoader.bufStart;
         }
-        if (g_DiskLoader.streamReady == g_DiskLoader.streamSize) {
+        if (g_DiskLoader.streamBytesReady == g_DiskLoader.streamSize) {
             g_DiskLoader.streamFull = 1;
             g_DiskLoader.loadStatus.flags[0] = DVD_READ_IDLE;
         } else if (g_DiskLoader.readOffset == g_DiskLoader.readSize) {

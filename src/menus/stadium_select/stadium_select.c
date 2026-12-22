@@ -246,7 +246,7 @@ void selectStadiumScreen(void) {
                 menuNumber.screen = MENU_HEADER_STADIUM_SELECT;
                 menuNumber.prevLabel = menuNumber.label;
                 menuNumber.label = menuHeaderScreens[MENU_HEADER_STADIUM_SELECT].label;
-                g_MatchInfo.menuBackgroundChanged = 1;
+                g_MatchInfo.menuBackgroundChangeRequested = 1;
                 g_MatchInfo.prevMenuBackground = g_MatchInfo.menuBackground;
                 g_MatchInfo.menuBackground = 2;
                 gameSetUpStep.screen = 4;
@@ -299,7 +299,7 @@ void selectStadiumScreen(void) {
             overlayFlags[CHALLENGE_SELECT_REMOVE] = 0;
             menuCursors.stadium = 0;
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
-            g_MatchInfo.menuBackgroundChanged = 1;
+            g_MatchInfo.menuBackgroundChangeRequested = 1;
             g_MatchInfo.prevMenuBackground = g_MatchInfo.menuBackground;
             g_MatchInfo.menuBackground = 4;
             overlayFlags[CHALLENGE_SELECT_STATE_INDEX] = CHALLENGE_DIFFICULTY_ENTER;

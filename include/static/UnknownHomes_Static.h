@@ -295,7 +295,7 @@ typedef struct {
     /* 0x48AD */ u8 _48AD;
     /* 0x48AE */ u8 useAltVoiceIndex; // set before findCharacterID; makes it return the alternate index for slot 0x11, then cleared
     /* 0x48AF */ u8 _48AF[0x48B3 - 0x48AF];
-    /* 0x48B3 */ u8 menuMusicStopped;
+    /* 0x48B3 */ u8 menuMusicStopRequested; // set by stopMenuMusic; no reader found
     /* 0x48B4 */ u8 _48B4[0x48C0 - 0x48B4];
 } Static_MSSB_Data; // size: 0x48C0
 
@@ -410,7 +410,7 @@ typedef struct {
     /* 0x00 */ u8 _00[5];
     /* 0x05 */ u8 player2Ind2;
     /* 0x06 */ u8 _06[0x36 - 0x06];
-    /* 0x36 */ u8 menuBackgroundChanged; // asks the menu background to change; cleared once the change starts
+    /* 0x36 */ u8 menuBackgroundChangeRequested; // asks the menu background to change; cleared once the change starts
     /* 0x37 */ u8 prevMenuBackground;    // element 0x123 + n, the background being replaced
     /* 0x38 */ u8 menuBackground;        // element 0x123 + n
     /* 0x39 */ u8 _39[0x3C - 0x39];

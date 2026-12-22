@@ -1325,7 +1325,7 @@ u16 movieAudioDmaSamples = 160;
 u16 movieAudioDmaBytes = 640;
 u8** movieReadPtrs[2] = { &g_DiskLoader.readPtr, (u8**)&movieRamBuffer.pos };
 u8** movieWritePtrs[2] = { &g_DiskLoader.readPtr, (u8**)&movieRamBuffer.write };
-u32* movieAvailablePtrs[2] = { (u32*)&g_DiskLoader.streamReady, &movieRamBuffer.available };
+u32* movieAvailablePtrs[2] = { (u32*)&g_DiskLoader.streamBytesReady, &movieRamBuffer.available };
 s16* movieQuadVerts[2] = { movieQuadVerts0, movieQuadVerts1 };
 MovieConverter yuv2rgbConverters[2] = { YUV2RGB_, YUV2RGB };
 

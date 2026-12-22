@@ -33,7 +33,8 @@ u8 streamFadeOutActive;
 
 extern void relocateTextBank(TextBank* bank);
 
-u8 aiDifficultyByCursor[3] = { 3, 2, 1 };
+// aiDifficulty for each option of the difficulty menu, top to bottom.
+u8 aiDifficultyOptions[3] = { 3, 2, 1 };
 
 u8 mainCharArray[33] = {
     CHAR_ID_MARIO, CHAR_ID_LUIGI, CHAR_ID_DK, CHAR_ID_DIDDY,
@@ -142,7 +143,8 @@ E(u8, CHARACTER_CLASS) captainFavoredClasses[12] = {
     CHARACTER_CLASS_POWER, CHARACTER_CLASS_SPEED, CHARACTER_CLASS_POWER, CHARACTER_CLASS_POWER,
 };
 
-E(u8, CHAR_ID) randomTeammateCharIDs[10] = {
+// css_loadMarioOpponentRoster picks the computer team from these.
+E(u8, CHAR_ID) marioOpponentCharIDs[10] = {
     CHAR_ID_LUIGI, CHAR_ID_DK, CHAR_ID_DIDDY,
     CHAR_ID_PEACH, CHAR_ID_DAISY, CHAR_ID_YOSHI,
     CHAR_ID_WARIO, CHAR_ID_WALUIGI, CHAR_ID_BIRDO, CHAR_ID_MARIO,
@@ -150,7 +152,8 @@ E(u8, CHAR_ID) randomTeammateCharIDs[10] = {
 
 u32 testTextFileDescriptor[4] = { ASSET_TEXT_TEST };
 
-u8 battingOrderPriorityPositions[2][4][5] = {
+// Five choices per character class, best first: [0] batting order slots, [1] fielding positions.
+u8 classPreferredLineupSpots[2][4][5] = {
     {
         { 0x02, 0x05, 0x04, 0x03, 0x08 },
         { 0x03, 0x04, 0x05, 0x02, 0x06 },
@@ -984,7 +987,7 @@ void assignBattingOrder(u8 team) {
         ids[i] = inMemRoster[team][i].stats.CharID;
         positions[i] = cursorPositions.roster.positionSwapMapping[team][i];
     }
-    order[battingOrderPriorityPositions[0][inMemRoster[team][0].stats.CharacterClass][0]] = inMemRoster[team][0].stats.CharID;
+    order[classPreferredLineupSpots[0][inMemRoster[team][0].stats.CharacterClass][0]] = inMemRoster[team][0].stats.CharID;
     count = 0;
     for (j = 1; j < 9; j++) {
         for (k = 0; k < 12; k++) {
@@ -999,7 +1002,7 @@ void assignBattingOrder(u8 team) {
             statCol = captains[0] % 9;
             charClass = Static_Stats_Tables.characterStats[statRow][statCol].stats.CharacterClass;
             for (k = 0; k < 5; k++) {
-                position = battingOrderPriorityPositions[0][charClass][k];
+                position = classPreferredLineupSpots[0][charClass][k];
                 if (order[position] == CHAR_ID_NONE) {
                     order[position] = captains[0];
                     break;
@@ -1050,7 +1053,7 @@ void assignBattingOrder(u8 team) {
                 statCol = captains[j] % 9;
                 charClass = Static_Stats_Tables.characterStats[statRow][statCol].stats.CharacterClass;
                 for (k = 0; k < 5; k++) {
-                    position = battingOrderPriorityPositions[0][charClass][k];
+                    position = classPreferredLineupSpots[0][charClass][k];
                     if (order[position] == CHAR_ID_NONE) {
                         order[position] = captains[j];
                         break;
@@ -1112,7 +1115,7 @@ void assignBattingOrder(u8 team) {
         }
         charClass = Static_Stats_Tables.characterStats[others[j] / 9][others[j] % 9].stats.CharacterClass;
         for (k = 0; k < 5; k++) {
-            position = battingOrderPriorityPositions[0][charClass][k];
+            position = classPreferredLineupSpots[0][charClass][k];
             if (order[position] == CHAR_ID_NONE) {
                 order[position] = others[j];
                 break;
@@ -1196,7 +1199,7 @@ void assignFieldingPositions(u8 team) {
             statCol = captains[0] % 9;
             charClass = Static_Stats_Tables.characterStats[statRow][statCol].stats.CharacterClass;
             for (j = 0; j < 5; j++) {
-                position = battingOrderPriorityPositions[1][charClass][j];
+                position = classPreferredLineupSpots[1][charClass][j];
                 for (m = 0; m < 9; m++) {
                     if (positions[m] == position) {
                         break;
@@ -1270,7 +1273,7 @@ void assignFieldingPositions(u8 team) {
                 statCol = captains[j] % 9;
                 charClass = Static_Stats_Tables.characterStats[statRow][statCol].stats.CharacterClass;
                 for (k = 0; k < 5; k++) {
-                    position = battingOrderPriorityPositions[1][charClass][k];
+                    position = classPreferredLineupSpots[1][charClass][k];
                     for (m = 0; m < 9; m++) {
                         if (positions[m] == position) {
                             break;
@@ -1356,7 +1359,7 @@ void assignFieldingPositions(u8 team) {
         }
         charClass = Static_Stats_Tables.characterStats[others[j] / 9][others[j] % 9].stats.CharacterClass;
         for (k = 0; k < 5; k++) {
-            position = battingOrderPriorityPositions[1][charClass][k];
+            position = classPreferredLineupSpots[1][charClass][k];
             for (m = 0; m < 9; m++) {
                 if (positions[m] == position) {
                     break;
@@ -1399,7 +1402,7 @@ void assignFieldingPositions(u8 team) {
 void setDemoMatchSettings(void) {
     g_d_GameSettings.home_AwaySetting = randRangeInclusive(0, 1);
     inningSetting.inningCount = 3;
-    inningSetting.aiDifficulty = aiDifficultyByCursor[0];
+    inningSetting.aiDifficulty = aiDifficultyOptions[0];
 }
 
 void setPortOfEachPlayer(void) {

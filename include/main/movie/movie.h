@@ -274,9 +274,9 @@ void consumeMovieBuffer(u32 n);
 BOOL refillMovieRamBuffer(u32 size);
 BOOL copyMovieStreamToAram(u32 size);
 void aramReadMovieData(u8* dest, u32 size);
-void aramReadMovieDone(u32 request);
+void advanceMovieAramRead(u32 request);
 void aramWriteMovieData(u8* src, u32 size);
-void aramWriteMovieDone(u32 request);
+void advanceMovieAramWrite(u32 request);
 void initMovieStream(s32 aramSize, u32 size);
 
 #endif // !__MOVIE_MOVIE_H_

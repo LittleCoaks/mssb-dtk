@@ -260,7 +260,7 @@ typedef struct {
 
 extern MinigameRecords g_MinigameRecords;
 extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
-extern void clearStatRecord(MiniGrandPrixScoreInput* input);
+extern void initGrandPrixScoreInput(MiniGrandPrixScoreInput* input);
 
 void loadDefaultMinigameRecords(void) {
     s32 i;
@@ -284,7 +284,7 @@ void loadDefaultMinigameRecords(void) {
         g_MinigameRecords.scores[7][j].charID = defaultGrandPrixScores[j].charID;
     }
     for (i = 0; i < 32; i++) {
-        clearStatRecord(&g_MinigameRecords.grandPrixBest[i]);
+        initGrandPrixScoreInput(&g_MinigameRecords.grandPrixBest[i]);
         g_MinigameRecords.grandPrixBest[i].charID = recordsCharacterToCharID[i];
     }
 }

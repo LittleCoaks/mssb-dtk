@@ -32,7 +32,7 @@ void fn_80021AC4(void) {
 void queueHandItemSecondPart(void* src, void* dest, u32 key);
 void queueModelVariantPart(void* src, void* dest, u32 key);
 void clearFileLoadBusy(void* src, void* dest, u32 key);
-void onAramCharacterFilesCached(void* src, void* dest, u32 key);
+void markAramCharacterFilesCached(void* src, void* dest, u32 key);
 void waitForStadiumFile(void);
 
 static inline u32 alignedSize(u32 word) {
@@ -2178,7 +2178,7 @@ void updateCharacterFileLoad(void) {
     }
 }
 
-void onAramCharacterFilesCached(void* src, void* dest, u32 key) {
+void markAramCharacterFilesCached(void* src, void* dest, u32 key) {
     HandItemQueue* q = &g_FileLoader;
     u8 flags = q->aramCachedTables;
 
@@ -2206,7 +2206,7 @@ void initAramCharacterFileCache(void) {
             g_FileLoader.tables[k][j] = (u32)g_FileLoader.base + AramCharacterFiles[n]._8;
         }
     }
-    queueHandItemLoad(&aramCharacterPackFile, g_FileLoader.base, 2, 0, onAramCharacterFilesCached, 0);
+    queueHandItemLoad(&aramCharacterPackFile, g_FileLoader.base, 2, 0, markAramCharacterFilesCached, 0);
 }
 
 void cancelStadiumFileLoad(void) {

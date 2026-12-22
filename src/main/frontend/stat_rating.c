@@ -143,7 +143,7 @@ void calcGrandPrixPoints(s16* parts, MiniGrandPrixScoreInput* input) {
 }
 
 // No scores, the mini-games in order and last place.
-void clearStatRecord(MiniGrandPrixScoreInput* input) {
+void initGrandPrixScoreInput(MiniGrandPrixScoreInput* input) {
     u32 i;
 
     memset(input, 0, sizeof(MiniGrandPrixScoreInput));

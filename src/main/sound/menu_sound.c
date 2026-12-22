@@ -10,7 +10,7 @@
 // 2026-11-21): menu sound helpers (draw-item registration, audio group pushes, per-id
 // sound-effect start) and playPlayerSelectedSound.
 
-void onMenuSoundGroupLoaded(void);
+void pushMenuSoundGroupWhenLoaded(void);
 
 // Per-character menu voice volumes (0x7F = full).
 u8 menuVoiceVolumes[0x24] = {
@@ -29,7 +29,7 @@ u8 menuSoundVolumes[0x48] = {
     0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x00, 0x00, 0x00,
 };
 
-AudioGroupRequest menuSoundGroupRequest = { 0x25, (void (*)(AudioGroupRequest*))onMenuSoundGroupLoaded, NULL };
+AudioGroupRequest menuSoundGroupRequest = { 0x25, (void (*)(AudioGroupRequest*))pushMenuSoundGroupWhenLoaded, NULL };
 
 
 void requestMenuSoundGroupLoad(void* item) {
@@ -51,7 +51,7 @@ int pushChallengeSoundGroup(void) {
     return 0;
 }
 
-void onMenuSoundGroupLoaded(void) {
+void pushMenuSoundGroupWhenLoaded(void) {
     pushSoundGroup(0x20, audioFileDescriptors.files[0x25]);
 }
 
