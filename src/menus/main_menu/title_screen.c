@@ -26,17 +26,24 @@ enum {
     TITLE_RESULT_DEMO = 3
 };
 
+// TitleScreenWork.cardStep
+enum {
+    TITLE_CARD_START = 0,
+    TITLE_CARD_WAIT = 1,
+    TITLE_CARD_DONE = 2
+};
+
 typedef struct TitleScreenWork {
-    u8 unk0[0x10];
-    u16 state;
-    u8 unk12[6];
-    u16 cardStep;
-    u8 unk1A[0xBA8 - 0x1A];
+    /* 0x00 */ u8 _pad00[0x10];
+    /* 0x10 */ u16 state;
+    /* 0x12 */ u8 _pad12[6];
+    /* 0x18 */ u16 cardStep;
+    /* 0x1A */ u8 _pad1A[0xBA8 - 0x1A];
 } TitleScreenWork; // size 0xBA8
 
 typedef struct TitlePrompt {
-    u8 unk0[0x3B];
-    u8 result;
+    /* 0x00 */ u8 _pad00[0x3B];
+    /* 0x3B */ u8 result;
 } TitlePrompt;
 
 TitleScreenWork titleScreenWork;
@@ -168,7 +175,7 @@ void titleScreen(void) {
 void title_checkMemoryCard(void) {
     TitleScreenWork *work = &titleScreenWork;
     switch (work->cardStep) {
-    case 0:
+    case TITLE_CARD_START:
         if (cardCheck[0] == 0) {
             lbl_80366158[0x1F] = TRUE;
             startMemoryCardCheck();
@@ -176,11 +183,11 @@ void title_checkMemoryCard(void) {
             break;
         }
         // Fall through.
-    case 1:
+    case TITLE_CARD_WAIT:
         if (cardCheck[0] == 0) {
-            s16 state = currentDrawingItem->state;
-            if (state == 1 || state == 0xB) {
-                if (state != 1) {
+            s16 cardResult = currentDrawingItem->state;
+            if (cardResult == 1 || cardResult == 0xB) {
+                if (cardResult != 1) {
                     setSoundOutputMode((u8)OSGetSoundMode());
                 }
                 cardCheck[0] = TRUE;
@@ -189,8 +196,8 @@ void title_checkMemoryCard(void) {
             break;
         }
         // Fall through.
-    case 2:
-        work->cardStep = 0;
+    case TITLE_CARD_DONE:
+        work->cardStep = TITLE_CARD_START;
         titleScreenWork.state = TITLE_STATE_LOAD;
         changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         break;
@@ -201,7 +208,7 @@ void title_checkMemoryCard(void) {
 void title_setupDemoMatch(void) {
     g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_CPU_VS_CPU;
     g_d_GameSettings.home_AwaySetting = 0;
-    loadDemoMatch(9, FALSE, TRUE);
+    loadDemoMatch(MENU_SCREEN_CAPTAIN_SELECT, FALSE, TRUE);
     fn_8004A0FC();
     gameSettings.unk33[0x3E - 0x33] = 0;
     fn_8004A0FC();
