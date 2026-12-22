@@ -23,7 +23,7 @@
 
 // menuCursors as an array of s32: with the MenuCursors struct, captainSelect_handleInputs gives other code.
 extern int menuCursors[sizeof(MenuCursors) / sizeof(int)];
-#define MENU_CURSOR_CAPTAIN 4 /* [4], per captain slot */
+#define MENU_CURSOR_CAPTAIN US_JP(4, 5) /* [4], per captain slot */
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #define HUGE_ANIM_RECORD_T HandItemSet
 #include "HugeAnimStruct.h"

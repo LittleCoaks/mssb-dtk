@@ -5,6 +5,7 @@
 #include "main/model/character_model.h"
 #include "main/effects/particle_effects.h"
 #include "main/model/File_0x8001b80c.h"
+#include "main/system/system_state.h"
 
 // 0x8004C5F8-0x8004C9FC: one translation unit by its literal pool and .data (docs/splits.md,
 // 2026-11-21): the stadium-coloured footstep dust of one actor.
@@ -19,10 +20,6 @@ RotatingParticleParams runGrassParams = { NULL, 29, 15, { 10, 20 }, { 20000, 210
 
 extern u8 surfaceDustColors[][3];
 extern u8 drawBufferIndex;
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} g_System;
 
 extern f32 particleCos(s32 angle);
 extern f32 particleSin(s32 angle);
@@ -41,7 +38,7 @@ void spawnFootstepDust(CharacterModel* obj, int unused, u32 surface) {
     RotatingParticleParams* grass;
     int isRunning;
 
-    if (g_System._28 == 1) {
+    if (g_System.animationsFrozen == 1) {
         return;
     }
 

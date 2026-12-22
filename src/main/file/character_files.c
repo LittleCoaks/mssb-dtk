@@ -579,7 +579,7 @@ MatchFileDescriptor AramCharacterFiles[515] = {
     {ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_27},
     {ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_28},
 };
-MatchFileDescriptor aramCharacterPackFile = {0x0, 0x4D6600, 0x1A15E800, 0x4D6600};
+MatchFileDescriptor aramCharacterPackFile = {0x0, 0x4D6600, ASSET_ARAM_CHUNK_OFFSET, 0x4D6600};
 MatchFileDescriptor CharacterFiles[NUM_CHOOSABLE_CHARACTERS * 19] = {
     {ASSET_CHAR_MARIO_MODEL},
     {ASSET_CHAR_MARIO_MODEL_LOD},

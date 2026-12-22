@@ -91,8 +91,10 @@ void menuMessage_yesNoTask(void) {
     case 0:
         switch (menuWork->yesNoKind) {
         case 0:
+#if VERSION >= VERSION_US
             SHOW_GROUP(MAP_GROUP_YES_NO_0) = TRUE;
             break;
+#endif
         case 1:
             SHOW_GROUP(MAP_GROUP_YES_NO_1) = TRUE;
             break;
@@ -136,8 +138,10 @@ void menuMessage_yesNoTask(void) {
     case 3:
         switch (menuWork->yesNoKind) {
         case 0:
+#if VERSION >= VERSION_US
             HIDE_GROUP(MAP_GROUP_YES_NO_0) = TRUE;
             break;
+#endif
         case 1:
             HIDE_GROUP(MAP_GROUP_YES_NO_1) = TRUE;
             break;
@@ -718,7 +722,7 @@ void challenge_endingTextTask(void) {
     switch (cur->phase) {
     case 0:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        cur->timer = 0x26AE;
+        cur->timer = US_JP(0x26AE, 0x22BD);
         cur->arg = 0;
         SHOW_GROUP(1) = TRUE;
         cur->phase = 1;

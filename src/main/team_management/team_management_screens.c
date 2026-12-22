@@ -792,8 +792,8 @@ void teamManagement_startExit(MenuScene* scene, s32 port) {
     }
 
     if (g_d_GameSettings._06 == 2) {
-        TEAM_MANAGEMENT_RECORD(scene, 0)->frame = 0x00140000;
-        TEAM_MANAGEMENT_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
+        TEAM_MANAGEMENT_RECORD(scene, US_JP(0, port))->frame = 0x00140000;
+        TEAM_MANAGEMENT_RECORD(scene, US_JP(0, port))->playMode = UI_PLAY_BACKWARD;
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         TEAM_MANAGEMENT_RECORD(scene, 0)->frame = 0x00140000;
         TEAM_MANAGEMENT_RECORD(scene, 1)->frame = 0x00140000;
@@ -808,7 +808,11 @@ void teamManagement_startExit(MenuScene* scene, s32 port) {
             TEAM_MANAGEMENT_RECORD(scene, port)->playMode = UI_PLAY_FORWARD;
         }
     } else {
+#if VERSION >= VERSION_US
         if (((u32)TEAM_MANAGEMENT_RECORD(scene, port)->frame >> 16) == 0x1E) {
+#else
+        if (g_TeamManagement.waitingForOtherTeam[port] != 0) {
+#endif
             TEAM_MANAGEMENT_RECORD(scene, port)->frame = 0x001E0000;
             TEAM_MANAGEMENT_RECORD(scene, port)->playMode = UI_PLAY_FORWARD;
         } else {
@@ -1322,7 +1326,9 @@ void teamManagement_startRosterViewChange(MenuScene* scene, s32 port) {
                     TEAM_MANAGEMENT_RECORD_C(scene, 0xF8, i + port * 9)->frame = 0;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0xF8, i + port * 9)->playMode = UI_PLAY_STOP;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0xE6, i + port * 9)->flags &= ~UI_FLAG_VISIBLE;
+#if VERSION >= VERSION_US
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, i + port * 9)->flags &= ~UI_FLAG_VISIBLE;
+#endif
                 }
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x14, port)->frame = 0x000A0000;
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x14, port)->playMode = UI_PLAY_FORWARD;
@@ -1335,6 +1341,11 @@ void teamManagement_startRosterViewChange(MenuScene* scene, s32 port) {
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x10A, selectedPosition + port * 9)->playMode = UI_PLAY_FORWARD;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0xF8, selectedPosition + port * 9)->playMode = UI_PLAY_FORWARD;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0xE6, selectedPosition + port * 9)->flags |= UI_FLAG_VISIBLE;
+#if VERSION <= VERSION_JP
+                    for (i = 0; i < 9; i++) {
+                        TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, i + port * 9)->flags &= ~UI_FLAG_VISIBLE;
+                    }
+#endif
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, selectedPosition + port * 9)->flags |= UI_FLAG_VISIBLE;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, selectedPosition + port * 9)->elementIndex = 0x2A;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, selectedPosition + port * 9)->playMode = UI_PLAY_FORWARD;
@@ -1499,7 +1510,7 @@ void teamManagement_startLoad(MenuScene* scene, s32 port) {
         TEAM_MANAGEMENT_RECORD(scene, 3)->playMode = UI_PLAY_FORWARD;
         if (g_TeamManagement.scoutFlagHelpOpen == 0) {
             TEAM_MANAGEMENT_RECORD(scene, 0x1D2)->flags |= UI_FLAG_VISIBLE;
-            TEAM_MANAGEMENT_RECORD(scene, 0x1D2)->frame = 0x000A0000;
+            TEAM_MANAGEMENT_RECORD(scene, 0x1D2)->frame = US_JP(0x000A0000, 0x000F0000);
             TEAM_MANAGEMENT_RECORD(scene, 0x1D2)->playMode = UI_PLAY_FORWARD;
         }
     }
@@ -1879,7 +1890,11 @@ static inline void teamManagementExit(MenuScene* scene, s32 port) {
                 } else {
                     countElementDone(scene, port, 0x32, &completeCount, &requiredCount);
                 }
+#if VERSION >= VERSION_US
             } else if (((u32)TEAM_MANAGEMENT_RECORD(scene, port)->frame >> 16) >= 0x1E) {
+#else
+            } else if (g_TeamManagement.waitingForOtherTeam[port] != 0) {
+#endif
                 countElementDone(scene, port, 0x32, &completeCount, &requiredCount);
             } else {
                 countElementDone(scene, port, 0, &completeCount, &requiredCount);

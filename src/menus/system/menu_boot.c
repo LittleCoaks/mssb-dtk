@@ -13,6 +13,7 @@
 #include "main/system/system_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_menu_boot
 #include "header_rep_data.h"
+#include "main/system/system_state.h"
 
 extern MenuControl *menuControlVariables;
 extern GameSetUpStep gameSetUpStep;

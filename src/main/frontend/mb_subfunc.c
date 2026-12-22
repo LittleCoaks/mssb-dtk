@@ -178,10 +178,12 @@ int findCharacterID(int charID) {
 
     for (i = 0; i < 32; i++) {
         if (mainCharArray[i] == charID) {
+#if VERSION >= VERSION_US
             if (i == 17 && Static_Stats_Tables.useAltVoiceIndex) {
                 i = 32;
             }
             Static_Stats_Tables.useAltVoiceIndex = 0;
+#endif
             return i;
         }
     }
@@ -231,16 +233,18 @@ int findCharacterID(int charID) {
                     charID = 23;
                     break;
                 }
+#if VERSION >= VERSION_US
                 Static_Stats_Tables.useAltVoiceIndex = 0;
+#endif
                 return charID;
             }
         }
         if (i == 22) {
-            OSPanic("mb_subfunc.c", 149, "The character doesn't exist");
+            OSPanic("mb_subfunc.c", US_JP(149, 143), "The character doesn't exist");
         }
     }
     /* Shift-JIS: "//OZ modorichi ga arimasen" (no return value) */
-    OSPanic("mb_subfunc.c", 153, "//OZ \x96\xdf\x82\xe8\x92\x6c\x82\xaa\x82\xa0\x82\xe8\x82\xdc\x82\xb9\x82\xf1\n");
+    OSPanic("mb_subfunc.c", US_JP(153, 146), "//OZ \x96\xdf\x82\xe8\x92\x6c\x82\xaa\x82\xa0\x82\xe8\x82\xdc\x82\xb9\x82\xf1\n");
     return 0;
 }
 

@@ -1164,7 +1164,9 @@ void practice_updateCompletionMenu(void) {
     }
 }
 
+#if VERSION >= VERSION_US
 #pragma dont_inline on
+#endif
 void practiceMenuLogic(void) {
     InputStruct* input = &g_Controls[g_Practice.playerPort];
     s32 menu = 0;
@@ -1174,7 +1176,9 @@ void practiceMenuLogic(void) {
     }
 
     if (input->newButtonInput & INPUT_BUTTON_A) {
+#if VERSION >= VERSION_US
         if (g_Practice.currentMessageDoneTyping != 0) {
+#endif
             switch (practiceCompletionMenu_actions[menu].actions[pauseControl.cursor]) {
             case 0:
                 pauseControl.state = PRACTICE_COMPLETION_STATE_NEXT_LEVEL_FADE;
@@ -1191,7 +1195,9 @@ void practiceMenuLogic(void) {
                 break;
             }
             sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
+#if VERSION >= VERSION_US
         }
+#endif
     } else if (input->repeatButtonInput & INPUT_BUTTON_DOWN) {
         pauseControl.cursor++;
         if (pauseControl.cursor >= practiceCompletionMenu_actions[menu].count) {

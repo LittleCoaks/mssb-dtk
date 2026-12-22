@@ -26,6 +26,7 @@
 #include "game/minigame/minigame_tables.h"
 #include "game/baserunning/runner.h"
 #include "musyx/musyx.h"
+#include "main/system/system_state.h"
 
 extern s16 bODPowerThresholdsForVertAngles[5];
 extern s16 bOD_hitVertAngleRanges[6][2];
@@ -1575,7 +1576,9 @@ void calculateHorizontalPower(void) {
             g_HudEventQueue.hudPopupCode = 2;
         } else {
             g_Ball.Hit_VerticalAngle = RandomInt_Game_Range(bOD_hitVertAngleRanges[0][0], bOD_hitVertAngleRanges[0][1]);
+#if VERSION >= VERSION_US
             power *= 0.7f;
+#endif
         }
     }
 

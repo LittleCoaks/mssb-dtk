@@ -11,6 +11,7 @@
 #include "C3/skinning.h"
 #include "C3/geoPalette.h"
 #include "game/stadium/stadium_framework.h"
+#include "main/system/system_state.h"
 #include "main/effects/particle_effects.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"

@@ -22,6 +22,7 @@ extern MenuCursors menuCursors;
 #include "main/mcard/mcard_scene.h"
 
 enum {
+#if VERSION >= VERSION_US
     OPTIONS_SCREEN_ENTER = 0,
     OPTIONS_SCREEN_SETUP = 1,
     OPTIONS_SCREEN_WAIT_SETUP = 2,
@@ -29,6 +30,13 @@ enum {
     OPTIONS_SCREEN_EXIT = 4,
     OPTIONS_SCREEN_SAVE = 5,
     OPTIONS_SCREEN_SAVE_WAIT = 6,
+#else
+    OPTIONS_SCREEN_SETUP = 0,
+    OPTIONS_SCREEN_INPUT = 1,
+    OPTIONS_SCREEN_EXIT = 2,
+    OPTIONS_SCREEN_SAVE = 3,
+    OPTIONS_SCREEN_SAVE_WAIT = 4,
+#endif
 };
 
 DebugMenuText debugMenuText_optionsScreen = {
@@ -79,11 +87,13 @@ static inline BOOL optionsDiffer(void) {
 // .text:0x00019D04 size:0x228 mapped:0x80658D98
 void optionsScreen(void) {
     switch (optionsWork.screen) {
+#if VERSION >= VERSION_US
     case OPTIONS_SCREEN_ENTER:
         if (sceneTransition.covered == 0) {
             break;
         }
         optionsWork.screen = OPTIONS_SCREEN_SETUP;
+#endif
     case OPTIONS_SCREEN_SETUP:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         menuCursors.options[0] = 0;
@@ -95,13 +105,15 @@ void optionsScreen(void) {
         optionsWork.editing = FALSE;
         options_loadCurrentSettings();
         optionsWork.musicWasOn = optionsWork.music != 0;
-        optionsWork.screen = OPTIONS_SCREEN_WAIT_SETUP;
+        optionsWork.screen = US_JP(OPTIONS_SCREEN_WAIT_SETUP, OPTIONS_SCREEN_INPUT);
         break;
+#if VERSION >= VERSION_US
     case OPTIONS_SCREEN_WAIT_SETUP:
         if (gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
             optionsWork.screen = OPTIONS_SCREEN_INPUT;
         }
         break;
+#endif
     case OPTIONS_SCREEN_INPUT:
         options_handleInput(Static_Stats_Tables.playerNumberByPort[0]);
         break;
@@ -131,7 +143,7 @@ void optionsScreen(void) {
     case OPTIONS_SCREEN_EXIT:
         if (gameSetUpStep.preventCursorMovement[0] == 0) {
             optionsWork.closeOverlay = TRUE;
-            optionsWork.screen = OPTIONS_SCREEN_ENTER;
+            optionsWork.screen = US_JP(OPTIONS_SCREEN_ENTER, OPTIONS_SCREEN_SETUP);
             menuNumber.removeNow = 1;
             changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         }
@@ -169,7 +181,9 @@ void options_handleInput(u8 port) {
             options_saveSettings();
             updateCharacterSelectProcessCode(0, OPTIONS_PROCESS_CLOSE);
             optionsWork.screen = OPTIONS_SCREEN_EXIT;
+#if VERSION >= VERSION_US
             sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, 0);
+#endif
             return;
         } else {
             if (optionsDiffer()) {

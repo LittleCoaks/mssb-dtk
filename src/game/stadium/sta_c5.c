@@ -86,6 +86,9 @@ static f32 zoomOffset;
 static f32 zoomVelocity;
 static s32 ambientEmitterA;
 static s32 ambientEmitterB;
+#if VERSION <= VERSION_JP
+static u8 lbl_3_bss_AEF8_GYQJ01;
+#endif
 static void* lbl_3_bss_AEF4;
 static s32 lbl_3_bss_AEF0;
 static f32 barrelLaunchX;
@@ -2571,6 +2574,12 @@ void dkJungle_updateDistortionSway(void) {
     } else if ((s32)(fabsInline(zoomOffset) / zoomOffset) != (s32)(fabsInline(zoomTarget) / zoomTarget)) {
         pickZoomTarget = 1;
     }
+#if VERSION <= VERSION_JP
+    if (lbl_3_bss_AEF8_GYQJ01) {
+        memset(&swayOffset, 0, sizeof(swayOffset));
+        pickSwayTarget = 1;
+    }
+#endif
 }
 
 // .text:0x000EE100 size:0x288 mapped:0x8072D194

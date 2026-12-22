@@ -60,6 +60,7 @@ void adjustTotalBasesOnHit(void) {
         storedInningInfo.batterResultBase = storedInningInfo.tentativeBatterBase;
         return;
     }
+#if VERSION >= VERSION_US
     if (g_Runners[0].currentBase - 1 == -storedInningInfo.tentativeBatterBase &&
         storedInningInfo.tentativeBatterBase != 0 &&
         (s8)g_Runners[0].baseOfFailedBodyCheck == (1 - storedInningInfo.tentativeBatterBase) % 4) {
@@ -67,6 +68,7 @@ void adjustTotalBasesOnHit(void) {
         storedInningInfo.batterResultBase = storedInningInfo.tentativeBatterBase;
         return;
     }
+#endif
     if (g_Runners[0].currentBase != 0) {
         storedInningInfo.batterResultBase = g_Runners[0].currentBase;
     }
@@ -90,7 +92,11 @@ void runnerResultCd_bunt(void) {
         return;
     }
     if (storedInningInfo.playResultCode == PLAY_RESULT_CODE_NONE &&
+#if VERSION >= VERSION_US
         (g_Ball.ballState == BALL_STATE_HELD || g_Ball.ballState == BALL_STATE_THROWN ||
+#else
+        (g_Ball.ballState == BALL_STATE_THROWN ||
+#endif
          g_FieldingLogic.ballHolderTargetBase >= 0 || g_FieldingLogic.runnerBeingTargettedForOut >= 0)) {
         storedInningInfo.playResultCode = PLAY_RESULT_CODE_PLAY_ONGOING;
     }
@@ -110,11 +116,13 @@ void runnerResultCd_bunt(void) {
         runner = &g_Runners[i];
         if (runner->currentBase > runner->startingBase_baseAchieved ||
             runner->runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY) {
+#if VERSION >= VERSION_US
             if (runner->currentBase == 4 && runner->startingBase_baseAchieved == 3 &&
                 runner->runnerStatus == RUNNER_STATUS_OUT_DURING_PLAY) {
                 storedInningInfo.playResultCode = PLAY_RESULT_CODE_FIELDERS_CHOICE;
                 break;
             }
+#endif
             if (runner->forceOutCd == FORCE_OUT_TYPE_NOT_FORCED_TO_ADVANCE) {
                 advanced++;
             }

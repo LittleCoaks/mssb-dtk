@@ -50,6 +50,7 @@
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
+#include "main/system/system_state.h"
 #include "game/animation/star_sparks.h"
 #include "game/stadium/stadium_draw.h"
 #include "game/sound/sound_bank_loading.h"
@@ -188,7 +189,11 @@ typedef struct {
 
 #define PM_ASSETS (*(PMCommonAssets*)g_MatchHudState)
 
+#if VERSION >= VERSION_US
 static u8 lbl_3_bss_B6C0[0x40];
+#else
+static u8 lbl_3_bss_B6C0[0x38];
+#endif
 static f32 machineRecoil;
 static u32 lbl_3_bss_B6B8;
 

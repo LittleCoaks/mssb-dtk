@@ -25,7 +25,6 @@ static Vec particlePositions[18];
 static u32 particleColors[18];
 static f32 particleWidths[18];
 
-extern u8 g_System[];
 f32 particleCos(s32 angle);
 f32 particleSin(s32 angle);
 void* sortParticleList(void* head, s32 count);
@@ -426,6 +425,7 @@ BOOL updateAndDrawRotatingParticles(u8* group);
 #include "Dolphin/GX/GXLight.h"
 #include "Dolphin/GX/GXTransform.h"
 #include "HugeAnimStruct.h"
+#include "main/system/system_state.h"
 void initChargeParticles(ChargeEmitter* emitter, Vec* origin, Vec* target, ChargeParticleParams* params, f32 scale);
 BOOL updateAndDrawChargeParticles(u8* group);
 void initParticleBurst(ParticleGroup* g, Vec* pos, Vec* dir, ParticleBurstParams* params);
@@ -1264,9 +1264,9 @@ BOOL updateAndDrawBouncingParticles(u8* group) {
     PSMTXQuat(rotation, &q);
     do {
         if (p->delay > 0) {
-            p->delay -= (g_System[0x28] == 0);
+            p->delay -= (g_System.animationsFrozen == 0);
         } else if (p->remaining != 0) {
-            if (g_System[0x28] == 0) {
+            if (g_System.animationsFrozen == 0) {
                 p->force.z = 0.0f;
                 p->force.x = 0.0f;
                 p->force.y = 0.16344418f * p->mass;
@@ -1682,12 +1682,12 @@ BOOL updateAndDrawBurstParticles(u8* group) {
             particleQuad[3].z = 0.0f;
         }
         if (p->fadeOutFrames <= p->remaining) {
-            if (g_System[0x28] == 0) {
+            if (g_System.animationsFrozen == 0) {
                 p->scale *= p->initialScaleFactor;
             }
             alpha = p->peakAlpha * (p->life - p->remaining) / (p->life - p->fadeOutFrames);
         } else {
-            if (g_System[0x28] == 0) {
+            if (g_System.animationsFrozen == 0) {
                 p->scale *= p->finalScaleFactor;
             }
             alpha = p->peakAlpha * p->remaining / p->fadeOutFrames;
@@ -1698,7 +1698,7 @@ BOOL updateAndDrawBurstParticles(u8* group) {
         drawParticleQuad(p, e->texture);
         if (alpha < 0) {
             p->remaining = 0;
-        } else if (g_System[0x28] == 0) {
+        } else if (g_System.animationsFrozen == 0) {
             p->pos.x += p->vel.x;
             p->pos.y += p->vel.y;
             p->pos.z += p->vel.z;
@@ -2073,7 +2073,7 @@ BOOL extendSkidMark(Vec* src, s32 id) {
     ParticleGroup* effect = findGroupAfter(NULL, 6);
     SkidMarkNode* node;
 
-    if (effect != NULL && g_System[0x28] == 0) {
+    if (effect != NULL && g_System.animationsFrozen == 0) {
         node = (SkidMarkNode*)effect->nodes;
         while (node != NULL) {
             if (node->id == id) {
@@ -2152,7 +2152,7 @@ BOOL updateAndDrawSkidMarks(u8* group) {
         GXColor1u32(node->rgba);
         GXTexCoord2f32(1.0f, 1.0f);
 
-        node->remaining -= (g_System[0x28] == 0);
+        node->remaining -= (g_System.animationsFrozen == 0);
         if (node->remaining == 0) {
             *link = node->next;
             if (removedTail != NULL) {
@@ -2184,7 +2184,7 @@ BOOL updateAndDrawFlares(u8* arg) {
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
-        node->life -= (node->life > 0) & (g_System[0x28] == 0);
+        node->life -= (node->life > 0) & (g_System.animationsFrozen == 0);
         if (node->life > node->halfLife) {
             node->rgba[3] = node->peakAlpha * (node->initialLife - node->life) / node->halfLife;
         } else {
@@ -2208,8 +2208,8 @@ BOOL updateAndDrawFadingFlares(u8* arg) {
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
-        if (g_System[0x28] == 0) {
-            node->life -= (node->life > 0) & (g_System[0x28] == 0);
+        if (g_System.animationsFrozen == 0) {
+            node->life -= (node->life > 0) & (g_System.animationsFrozen == 0);
             node->rgba[3] -= node->peakAlpha / node->initialLife;
             node->sizeX = node->sizeY =
                 (node->endSize - node->size) * ((f32)(node->initialLife - node->life) / (f32)node->initialLife) + node->size;
@@ -2317,7 +2317,7 @@ BOOL updateAndDrawPeachStarEffect(u8* group) {
     Mtx ident;
     ParticleUV* uvs = particleQuadUVs;
     ParticleUV* uv;
-    u8* paused;
+    SystemState* paused;
     DriftEmitter* emitter = (DriftEmitter*)group;
     DriftParticle* node;
     s32 alive = 0;
@@ -2330,14 +2330,14 @@ BOOL updateAndDrawPeachStarEffect(u8* group) {
     GXSetCullMode(GX_CULL_NONE);
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
-    paused = g_System;
+    paused = &g_System;
     do {
         if (node->remaining == 0) {
             continue;
         }
         alive++;
         if (node->delay != 0) {
-            node->delay -= (paused[0x28] == 0);
+            node->delay -= (paused->animationsFrozen == 0);
             continue;
         }
         PSMTXMultVec(particleView, &node->pos, &eye);
@@ -2358,7 +2358,7 @@ BOOL updateAndDrawPeachStarEffect(u8* group) {
         GXColor1u32(node->rgba);
         uv = &uvs[(node->texCoords >> 6) & 3];
         GXTexCoord2f32(uv->u, uv->v);
-        if (paused[0x28] != 0) {
+        if (paused->animationsFrozen != 0) {
             continue;
         }
         node->remaining -= 1;
@@ -2504,7 +2504,7 @@ BOOL updateAndDrawDaisyStarEffect(u8* group) {
     Mtx rot;
     DaisyStarEmitter* emitter = (DaisyStarEmitter*)group;
     DaisyStarNode* node;
-    u8* paused;
+    SystemState* paused;
     ParticleUV* uvs = particleQuadUVs;
     ParticleUV* uv;
     Vec v2;
@@ -2528,8 +2528,8 @@ BOOL updateAndDrawDaisyStarEffect(u8* group) {
     GXSetCullMode(GX_CULL_NONE);
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
-    paused = g_System;
-    if (paused[0x28] == 0 && emitter->framesLeft != 0) {
+    paused = &g_System;
+    if (paused->animationsFrozen == 0 && emitter->framesLeft != 0) {
         emitter->framesLeft -= 1;
     }
 
@@ -2544,7 +2544,7 @@ BOOL updateAndDrawDaisyStarEffect(u8* group) {
         total = node->spreadFrames + middleDuration + finalDuration;
         elapsed = total - rem;
         if (node->delay != 0) {
-            node->delay -= (paused[0x28] == 0);
+            node->delay -= (paused->animationsFrozen == 0);
             continue;
         }
         if (node->spreadLeft != 0) {
@@ -2552,19 +2552,19 @@ BOOL updateAndDrawDaisyStarEffect(u8* group) {
             PSVECAdd(&emitter->path, &node->targetOffset, &v1);
             PSVECScale(&v1, node->spreadDistance * s, &v2);
             PSVECScale(&node->radius, node->travelRadius * s, &delta);
-            node->spreadLeft -= (paused[0x28] == 0);
+            node->spreadLeft -= (paused->animationsFrozen == 0);
         } else if (node->closeInLeft != 0) {
             e = easeCos((f32)node->closeInLeft / (f32)middleDuration);
             PSVECAdd(&emitter->path, &node->targetOffset, &v1);
             PSVECScale(&v1, 1.0 - e + node->spreadDistance * e, &v2);
             PSVECScale(&node->radius, node->travelRadius * e, &delta);
-            node->closeInLeft -= (paused[0x28] == 0);
+            node->closeInLeft -= (paused->animationsFrozen == 0);
         } else {
             e = easeCos((f32)node->scatterLeft / (f32)finalDuration);
             PSVECAdd(&emitter->path, &node->targetOffset, &v1);
             memcpy(&v2, &v1, sizeof(Vec));
             PSVECScale(&node->radius, node->scatterRadius * (1.0f - e), &delta);
-            node->scatterLeft -= (paused[0x28] == 0);
+            node->scatterLeft -= (paused->animationsFrozen == 0);
         }
 
         if ((u16)(total - elapsed) < node->fadeFrames) {
@@ -3306,7 +3306,7 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
     removedHead = NULL;
     do {
         if (node->delay != 0) {
-            node->delay -= (g_System[0x28] == 0);
+            node->delay -= (g_System.animationsFrozen == 0);
         } else if (node->remaining > 0) {
             idx = node->texIndex;
             if (idx != prevTex) {
@@ -3331,7 +3331,7 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
                 }
             }
 
-            if (g_System[0x28] == 0) {
+            if (g_System.animationsFrozen == 0) {
                 PSVECAdd(&node->vel, &node->accel, &node->vel);
                 PSVECAdd(&node->pos, &node->vel, &node->pos);
                 if (node->pos.y >= -node->size) {
@@ -3375,7 +3375,7 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
             GXColor1u32(node->rgba);
             GXTexCoord2f32(1.0f, 0.0f);
 
-            node->remaining -= (g_System[0x28] == 0);
+            node->remaining -= (g_System.animationsFrozen == 0);
         }
         if (node->remaining == 0) {
             *link = node->next;
@@ -3668,7 +3668,7 @@ BOOL updateAndDrawFirework(u8* arg) {
     }
     do {
         if (p->life > 0) {
-            if (g_System[0x28] == 0) {
+            if (g_System.animationsFrozen == 0) {
                 PSVECScale(&p->vel, p->velocityScale, &pos);
                 PSVECAdd(&p->vel, &pos, &p->vel);
                 p->vel.y += p->accelY;
@@ -3769,7 +3769,7 @@ BOOL updateAndDrawFirework(u8* arg) {
             GXPosition3f32(eye.x + halfSize, eye.y - halfSize, eye.z);
             GXColor1u32(p->rgba);
             GXTexCoord2f32(1.0f, 0.0f);
-            if (spawn && e->batch == i % e->batchCount && g_System[0x28] == 0) {
+            if (spawn && e->batch == i % e->batchCount && g_System.animationsFrozen == 0) {
                 PSVECScale(&p->vel, -1.0f, &eye);
                 color.bytes[3] = 0;
                 color.bytes[0] = e->baseColor + e->colorScale * p->color[0] / 255;
@@ -3782,7 +3782,7 @@ BOOL updateAndDrawFirework(u8* arg) {
                     burstGroup->zWrite = GX_FALSE;
                 }
             }
-            if (g_System[0x28] == 0) {
+            if (g_System.animationsFrozen == 0) {
                 for (k = 0; k < e->boxCount; k++) {
                     if (pos.x >= e->bounds[k * 6 + 0] && pos.y >= e->bounds[k * 6 + 1] && pos.z >= e->bounds[k * 6 + 2] &&
                         pos.x <= e->bounds[k * 6 + 3] && pos.y <= e->bounds[k * 6 + 4] && pos.z <= e->bounds[k * 6 + 5]) {
@@ -3904,7 +3904,7 @@ BOOL updateAndDrawChargeParticles(u8* group) {
     Vec tgt;
     ChargeEmitter* emitter = (ChargeEmitter*)group;
     ChargeNode* node;
-    u8* paused;
+    SystemState* paused;
     s32 dead = 0;
     s32 alpha;
 
@@ -3918,14 +3918,14 @@ BOOL updateAndDrawChargeParticles(u8* group) {
         tgt.x = (emitter->target)->x;
         tgt.y = (emitter->target)->y;
         tgt.z = (emitter->target)->z;
-        paused = g_System;
+        paused = &g_System;
         do {
             if (node->delay > 0) {
-                node->delay -= (paused[0x28] == 0);
+                node->delay -= (paused->animationsFrozen == 0);
                 continue;
             }
             if (node->remaining > 0) {
-                if (paused[0x28] == 0) {
+                if (paused->animationsFrozen == 0) {
                     node->pull = node->pull + node->pullStep;
                     PSVECSubtract(&node->pos, &tgt, &eye);
                     PSVECScale(&eye, node->pull, &eye);
@@ -3956,7 +3956,7 @@ BOOL updateAndDrawChargeParticles(u8* group) {
                 GXPosition3f32(eye.x + node->halfSize, eye.y - node->halfSize, eye.z);
                 GXColor1u32(node->rgba);
                 GXTexCoord2f32(1.0f, 0.0f);
-                node->remaining -= (paused[0x28] == 0);
+                node->remaining -= (paused->animationsFrozen == 0);
             } else {
                 dead++;
             }

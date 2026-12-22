@@ -58,7 +58,7 @@ typedef enum ChallengeGrowthKind {
 #define SHOW_GROUP(group) (largeMenuTable->flags[MENU_REQUEST_SHOW][group])
 #define HIDE_GROUP(group) (largeMenuTable->flags[MENU_REQUEST_HIDE][group])
 
-// Menu groups of the Challenge map screen.
+// Menu groups of the Challenge map screen. GYQJ01 has one yes/no group fewer, so the numbers after it are one lower.
 typedef enum ChallengeMapGroup {
     MAP_GROUP_WINDOW_0 = 2,
     MAP_GROUP_WINDOW_0_ARROW = 3,
@@ -75,23 +75,23 @@ typedef enum ChallengeMapGroup {
     MAP_GROUP_CHOICES = 14,
     MAP_GROUP_PAUSE_MENU = 22,
     MAP_GROUP_YES_NO_0 = 36,
-    MAP_GROUP_YES_NO_1 = 37,
-    MAP_GROUP_YES_NO_2 = 38,
-    MAP_GROUP_NEW_SUPERSTAR = 42,
-    MAP_GROUP_SHOP = 43,
-    MAP_GROUP_HUD_44 = 44,
-    MAP_GROUP_HUD_COINS = 45,
-    MAP_GROUP_HUD_HELD_ITEM = 46,
-    MAP_GROUP_PLAYER_GROWTH = 50,
-    MAP_GROUP_ITEM_HISTORY = 51,
-    MAP_GROUP_GROWTH_PAGE_ARROWS = 52,
-    MAP_GROUP_STAR_LIST = 53,
-    MAP_GROUP_NEW_STARS_NOTICE = 54,
-    MAP_GROUP_NEW_STAR_ITEM = 60,
-    MAP_GROUP_WINDOW_0_TEXT = 61,
-    MAP_GROUP_WINDOW_1_TEXT = 62,
-    MAP_GROUP_TEXT_CHOICE_CURSOR = 63,
-    MAP_GROUP_CALL_LAKITU_PROMPT = 64 // shown with the map HUD
+    MAP_GROUP_YES_NO_1 = US_JP(37, 36),
+    MAP_GROUP_YES_NO_2 = US_JP(38, 37),
+    MAP_GROUP_NEW_SUPERSTAR = US_JP(42, 41),
+    MAP_GROUP_SHOP = US_JP(43, 42),
+    MAP_GROUP_HUD_44 = US_JP(44, 43),
+    MAP_GROUP_HUD_COINS = US_JP(45, 44),
+    MAP_GROUP_HUD_HELD_ITEM = US_JP(46, 45),
+    MAP_GROUP_PLAYER_GROWTH = US_JP(50, 49),
+    MAP_GROUP_ITEM_HISTORY = US_JP(51, 50),
+    MAP_GROUP_GROWTH_PAGE_ARROWS = US_JP(52, 51),
+    MAP_GROUP_STAR_LIST = US_JP(53, 52),
+    MAP_GROUP_NEW_STARS_NOTICE = US_JP(54, 53),
+    MAP_GROUP_NEW_STAR_ITEM = US_JP(60, 59),
+    MAP_GROUP_WINDOW_0_TEXT = US_JP(61, 60),
+    MAP_GROUP_WINDOW_1_TEXT = US_JP(62, 61),
+    MAP_GROUP_TEXT_CHOICE_CURSOR = US_JP(63, 62),
+    MAP_GROUP_CALL_LAKITU_PROMPT = US_JP(64, 63) // shown with the map HUD
 } ChallengeMapGroup;
 
 // Menu groups of the ending screen (ChallengeState.isEndingScene is set). The message window groups are

@@ -276,8 +276,13 @@ void selectStadiumScreen(void) {
         break;
 
     case 3:
+#if VERSION >= VERSION_US
         stadiumFlags = lbl_803CBCD8;
-        if (stadiumFlags[STADIUM_SELECT_REMOVE_SCENE] == 0 && gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
+        if (stadiumFlags[STADIUM_SELECT_REMOVE_SCENE] == 0 && gameSetUpStep.currentCharacterSelectProcess[0] == 0)
+#else
+        if (gameSetUpStep.currentCharacterSelectProcess[0] == 0)
+#endif
+        {
             gameSetUpStep.screen = 3;
             menuControlVariables->currentState = 0xB;
         }
@@ -402,6 +407,7 @@ void selectStadiumScreen(void) {
 
     case 11:
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
+#if VERSION >= VERSION_US
             stadiumFlags = lbl_803CBCD8;
 
             if (stadiumFlags[STADIUM_SELECT_REMOVE_SCENE] != 0) {
@@ -410,6 +416,15 @@ void selectStadiumScreen(void) {
             if (gameSetUpStep.currentCharacterSelectProcess[0] != 0) {
                 break;
             }
+#else
+            if (gameSetUpStep.preventCursorMovement[0] != 0) {
+                break;
+            }
+            if (gameSetUpStep.preventCursorMovement[1] != 0) {
+                break;
+            }
+            stadiumFlags = lbl_803CBCD8;
+#endif
             stadiumFlags[STADIUM_SELECT_ROULETTE_MOVES] = 0;
             stadiumFlags[STADIUM_SELECT_ROULETTE] = 0;
             changeScreenVariables(MENU_SCREEN_TEAM_MANAGEMENT);
@@ -510,7 +525,10 @@ void stadiumSelectControls(u8 port) {
     input[2] = Static_Stats_Tables.controllerInputs[port].processedInput;
 
     if (input[2] & INPUT_BUTTON_LEFT) {
-        if (gameSetUpStep.currentCharacterSelectProcess[0] != CHAR_SELECT_PROCESS_STADIUM_EXIT) {
+#if VERSION >= VERSION_US
+        if (gameSetUpStep.currentCharacterSelectProcess[0] != CHAR_SELECT_PROCESS_STADIUM_EXIT)
+#endif
+        {
             next = menuCursors.stadium;
             next--;
             if (next < 0) {
@@ -521,7 +539,10 @@ void stadiumSelectControls(u8 port) {
             cursorSndFx(INPUT_BUTTON_LEFT);
         }
     } else if (input[2] & INPUT_BUTTON_RIGHT) {
-        if (gameSetUpStep.currentCharacterSelectProcess[0] != CHAR_SELECT_PROCESS_STADIUM_EXIT) {
+#if VERSION >= VERSION_US
+        if (gameSetUpStep.currentCharacterSelectProcess[0] != CHAR_SELECT_PROCESS_STADIUM_EXIT)
+#endif
+        {
             next = menuCursors.stadium;
             next++;
             if (next == 6) {

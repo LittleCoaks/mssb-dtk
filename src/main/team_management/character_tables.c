@@ -156,6 +156,11 @@ __declspec(section ".rodata") const char challengeDemoStreamPath[] = "snd/my_snd
 __declspec(section ".rodata") const char challengeEndStreamPath[] = "snd/my_snd_h/cha_end_jin_h.adp";
 __declspec(section ".rodata") const char challengeStaffRollStreamPath[] = "snd/my_snd_h/cha_s_roll_h.adp";
 __declspec(section ".rodata") const char homeInStreamPath[] = "snd/my_snd_h/home_in_h.adp";
+#if VERSION <= VERSION_JP
+// main() in main/system/main.c reports these.
+__declspec(section ".rodata") const char lbl_800E4DCC[] = "########< Goto IPL!! >########\n";
+__declspec(section ".rodata") const char lbl_800E4DEC[] = "########< Restart!! >########\n";
+#endif
 
 StreamDescriptor streamDescriptors[15] = {
     { marioStreamPath, 0x1070000, 0, 0x1070000 },

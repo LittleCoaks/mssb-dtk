@@ -9,7 +9,13 @@
 extern Text00110Ctl *menuControlVariables;
 void messageBox_setAutoConfirm(s32 frames);
 void messageBox_resetAutoConfirm(void);
+#if VERSION >= VERSION_US
 void setProgressiveMode(s32 flag);
+#else
+void OSSetProgressiveMode(BOOL enable);
+void setNtsc480iMode(void);
+void setProgressiveModeFlag(s32 value);
+#endif
 
 char debugBatOrder_progressiveScan[2][0x20] = { "BAT FIRST", "BAT LAST" };
 char debugFlPc_progressiveScan[2][0x20] = { "FL", "PC" };
@@ -40,8 +46,10 @@ enum {
 void progressiveScanScreen(void) {
     switch (menuControlVariables->currentState) {
     case PROGRESSIVE_STATE_ASK:
+#if VERSION >= VERSION_US
         messageBox_setAutoConfirm(0x258);
-        mcardShowMessage(&cardCheck, 0, 0x4A, 0, 0);
+#endif
+        mcardShowMessage(&cardCheck, 0, US_JP(0x4A, 0x42), 0, 0);
         menuControlVariables->currentState = PROGRESSIVE_STATE_WAIT_ANSWER;
         break;
     case PROGRESSIVE_STATE_WAIT_ANSWER:
@@ -49,9 +57,23 @@ void progressiveScanScreen(void) {
         case MCARD_ANSWER_YES:
         case MCARD_ANSWER_NO: {
             s32 next;
+#if VERSION <= VERSION_JP
+            BOOL progressive;
+#endif
 
+#if VERSION >= VERSION_US
             messageBox_resetAutoConfirm();
             setProgressiveMode(cardCheck.result == MCARD_ANSWER_YES);
+#else
+            progressive = cardCheck.result == 2;
+            if (progressive) {
+                OSSetProgressiveMode(TRUE);
+                setNtsc480iMode();
+            } else {
+                OSSetProgressiveMode(FALSE);
+            }
+            setProgressiveModeFlag(progressive);
+#endif
             next = PROGRESSIVE_STATE_SAY_OFF;
             if (cardCheck.result == MCARD_ANSWER_YES) {
                 next = PROGRESSIVE_STATE_SAY_ON;
@@ -62,18 +84,20 @@ void progressiveScanScreen(void) {
         }
         break;
     case PROGRESSIVE_STATE_SAY_ON:
-        mcardShowMessage(&cardCheck, 0, 0x4B, 0, 0);
+        mcardShowMessage(&cardCheck, 0, US_JP(0x4B, 0x43), 0, 0);
         menuControlVariables->currentState = PROGRESSIVE_STATE_WAIT_CLOSE;
         break;
     case PROGRESSIVE_STATE_SAY_OFF:
-        mcardShowMessage(&cardCheck, 0, 0x4C, 0, 0);
+        mcardShowMessage(&cardCheck, 0, US_JP(0x4C, 0x44), 0, 0);
         menuControlVariables->currentState = PROGRESSIVE_STATE_WAIT_CLOSE;
         break;
     case PROGRESSIVE_STATE_WAIT_CLOSE:
         switch (cardCheck.result) {
         case MCARD_ANSWER_YES:
             changeScreenVariables(MENU_SCREEN_TITLE);
+#if VERSION >= VERSION_US
             messageBox_setAutoConfirm(-1);
+#endif
             break;
         }
         break;

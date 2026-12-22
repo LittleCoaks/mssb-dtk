@@ -167,6 +167,7 @@ typedef struct ModelLoadTask {
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
 #include "game/animation/character_anims.h"
+#include "main/system/system_state.h"
 #undef HUGE_ANIM_OBJECT_T
 #undef HUGE_ANIM_RECORD_T
 
@@ -717,7 +718,6 @@ static inline u32 maxListedFileSize(void) {
     }
     return maxSize;
 }
-extern u8 g_System[];
 /* For the object in slot 0x2D88: starts the ARAM transfer of its record's
  * animation bank into the first free bank slot, then on later calls polls
  * for the transfer and returns TRUE once the bank is in place. */
@@ -4459,7 +4459,7 @@ void advanceCharacterAnimations(u32* changedMask) {
         if (obj->drawMode == 0) {
             continue;
         }
-        if (obj->framesInAnim < 600 && g_System[0x28] == 0 && highLevelSimulationFlag[0] == 0 &&
+        if (obj->framesInAnim < 600 && g_System.animationsFrozen == 0 && highLevelSimulationFlag[0] == 0 &&
             obj->freezeFrame == 0) {
             obj->framesInAnim++;
         }
@@ -4914,7 +4914,7 @@ void updateModelAnimations(void) {
     PMEffect* item;
 
     if (hugeAnimStruct._307A != 0 && hugeAnimStruct._307C != 0) {
-        if (g_System[0x28] != 0) {
+        if (g_System.animationsFrozen != 0) {
             highLevelSimulationFlag[0] = 1;
         }
         advanceCharacterAnimations(&changedMask);

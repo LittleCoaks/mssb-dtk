@@ -4,9 +4,16 @@
 #include "mssbTypes.h"
 
 typedef struct MenuCursors {
+#if VERSION >= VERSION_US
     /* 0x00 */ s32 mainMenu;       // also the two-choice prompt's cursor (0 or 1)
     /* 0x04 */ s32 mainMenuPrev;   // also the prompt's frames until it closes by itself
     /* 0x08 */ s32 options[2];     // options screen; only cleared
+#else
+    s32 mainMenu;
+    s32 promptTimer; // the USA release keeps it in mainMenuPrev
+    s32 mainMenuPrev;
+    s32 options[2];
+#endif
     /* 0x10 */ s32 captain[4];     // per captain slot: index into mapCaptainCursorPositionToCharID
     /* 0x20 */ s32 grid[2];        // per team: character grid cursor (CHAR_ID)
     /* 0x28 */ s32 _28[2];

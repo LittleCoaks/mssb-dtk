@@ -4,6 +4,7 @@
 #include "main/effects/dust.h"
 #include "main/model/character_model.h"
 #include "main/model/File_0x8001b728.h"
+#include "main/system/system_state.h"
 
 // 0x8004BEB0-0x8004C094: one translation unit by its literal pool and .data (docs/splits.md,
 // 2026-11-21): the flames and smoke on a burning character, during a per-character
@@ -17,10 +18,6 @@ typedef struct EffectOffset {
 
 extern s16 onFireStartFrames[];
 extern s16 onFireEndFrames[];
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} g_System;
 extern void spawnParticleBurst(Vec* pos, Vec* dir, ParticleBurstParams* params, s32 groupType);
 
 ParticleBurstParams onFireFireParams = {
@@ -48,7 +45,7 @@ void spawnOnFireEffect(CharacterModel* obj, f32 frame) {
     EffectOffset* entry;
     void* texture;
 
-    if (g_System._28 == 1) {
+    if (g_System.animationsFrozen == 1) {
         return;
     }
     character = obj->charId;

@@ -243,6 +243,27 @@ static inline void endLeaveAnim(MenuScene *scene, s32 channel) {
     }
 }
 
+#if VERSION <= VERSION_JP
+// css_endExitAnim again. It is in text_78F78.c, but the Japanese release inlines it here, so these files were one.
+static inline void finishExit(MenuScene *scene, s32 channel) {
+    if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
+        s32 ready = isAnimationDone(scene, channel, 0);
+
+        ready += isAnimationDone(scene, channel + 2, 0);
+        ready += isAnimationDone(scene, channel + 0x85, 0);
+        ready += isAnimationDone(scene, channel + 0x6A, 0);
+        if (ready == 4) {
+            SCENE_RECORD(scene, channel)->elementIndex = 0x47;
+            CHANNEL_RECORD(scene, channel, 2)->elementIndex = 0x47;
+            CHANNEL_RECORD(scene, channel, 0x97)->elementIndex = 0x78;
+            CHANNEL_RECORD(scene, channel, 0x99)->elementIndex = 0x79;
+            makeCursorMovable(channel);
+            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
+        }
+    }
+}
+
+#endif
 void css_updateTeamPanels(void) {
     MenuScene *scene = TEAM_PANELS_SCENE;
     s32 channel;
@@ -300,7 +321,11 @@ void css_updateTeamPanels(void) {
                 break;
             case CHAR_SELECT_PROCESS_CSS_EXIT:
                 css_startExitAnim(scene, channel);
+#if VERSION >= VERSION_US
                 css_endExitAnim(scene, channel);
+#else
+                finishExit(scene, channel);
+#endif
                 break;
             case CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE:
                 css_startCursorMoveAnim(scene, channel);
@@ -521,7 +546,7 @@ void captainSelect_endExitAnim(MenuScene *scene, s32 channel) {
 }
 
 static inline void updateChallengeCaptainIcons(MenuScene *scene, const int *cursors) {
-    E(s32, CHAR_ID) current = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][cursors[4]];
+    E(s32, CHAR_ID) current = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][cursors[US_JP(4, 5)]];
     E(s32, CHAR_ID) previous = challengeCaptainCharIDArray[superstarUnlocked[UNLOCK_CHALLENGE_BOWSER]][cursorPositions.cursor[0]];
     E(u8, CAPTAIN_STAR_TYPE) currentStar = Static_Stats_Tables.characterStats[current / PLAYERS_PER_TEAM][current % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
     E(u8, CAPTAIN_STAR_TYPE) previousStar = Static_Stats_Tables.characterStats[previous / PLAYERS_PER_TEAM][previous % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;

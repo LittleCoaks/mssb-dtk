@@ -2331,10 +2331,13 @@ int fielderAIMakePlay(int targetRunner) {
         if (g_FieldingLogic.ballHolderTargetBase != strat) {
             g_FieldingLogic.ballHolderTargetBase = strat;
             if ((s16)strat == 9) {
+#if VERSION >= VERSION_US
                 if (g_FieldingLogic.throwWaitingInd != 0 &&
                     g_GameLogic.autoFielding[g_GameLogic.fieldingTeamIsHome] == 0) {
                     g_FieldingLogic.ballHolderTargetBase = -1;
-                } else {
+                } else
+#endif
+                {
                     g_FieldingLogic.runnerChasingAfter = targetRunner;
                 }
             }

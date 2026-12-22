@@ -43,16 +43,16 @@ The last column counts functions of `GYQE01` that appear in the same order with 
 
 What exists:
 
-- All five versions split and rebuild, and pass their sha1 checks. Only `GYQE01` uses our source so far.
+- All five versions split and rebuild, and pass their sha1 checks.
+- `GYQE01` and `GYQJ01` are linked from our source. [versions.md](versions.md) lists the differences and what is left.
+- `tools/carry_symbols.py` carries the splits, symbol names and asset records from `GYQE01` to another version. It pairs functions by order and code.
 - `MatchingFor(...)` in `configure.py` lists the versions a file matches in.
 - `decompress.py` finds the RELs of any version from the table in its DOL.
 - CI has a job for the other versions. It skips each one until its files are in the private build container ([github_actions.md](github_actions.md)).
 
 To do:
 
-- Carry splits and symbol names from `GYQE01` to each version with a script that pairs functions by order and code. Most of the splits should not need hand work.
-- Compile the shared source for each version, including the headers that the build extracts from the DOL.
-- Decide whether the README badges count one version or show one set per version.
+- Do the same for `GYQP01` and the demos: run the carry-over script and compile the shared source.
 
 ## 2. Organization
 
@@ -69,6 +69,8 @@ Move files in their own pull request, with one commit per folder and no other ch
 ## 3. The other versions
 
 Suggested order: `GYQJ01`, `GYQP01`, then the two demos. The Japanese release is by far the closest to `GYQE01`, so it tests the tools with the fewest real differences. The demos are nearly the same as each other.
+
+`GYQJ01` is done ([versions.md](versions.md)).
 
 For each version, get the shared source to compile first, then work through the functions that differ.
 
@@ -112,6 +114,5 @@ Naming and cleanup need the same reading of the code, so do both for a folder at
 
 ## Open questions
 
-- Which versions count toward the badges and the 100% claim?
 - How much `#if` is acceptable in one file before the versions should have separate files?
 - How far should cleanup go when the only form that matches is an odd one?

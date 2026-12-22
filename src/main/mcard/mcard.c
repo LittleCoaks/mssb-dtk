@@ -705,7 +705,11 @@ void mcardFormatTask(void) {
     }
 }
 
+#if VERSION >= VERSION_US
 void mcardCheckFile(u8 chan, u8 async, const char* fileName, u64 serialNo, u8 useSerialNo) {
+#else
+void mcardCheckFile(u8 chan, u8 async, const char* fileName, u64 serialNo) {
+#endif
     char name[CARD_FILENAME_MAX + 1];
     McardFindTask* task;
 
@@ -713,7 +717,7 @@ void mcardCheckFile(u8 chan, u8 async, const char* fileName, u64 serialNo, u8 us
     strncpy(name, fileName, CARD_FILENAME_MAX);
     name[CARD_FILENAME_MAX] = '\0';
     if (strlen(name) >= CARD_FILENAME_MAX) {
-        OSPanic("mcard.c", 0xA6A, "MemoryCard FileName Error!!");
+        OSPanic("mcard.c", US_JP(0xA6A, 0xA69), "MemoryCard FileName Error!!");
     }
     task = (McardFindTask*)insertSceneTask(mcardCheckFileTask, 0xFF);
     memset(&task->step, 0, 0x2C);
@@ -721,7 +725,11 @@ void mcardCheckFile(u8 chan, u8 async, const char* fileName, u64 serialNo, u8 us
     task->async = async;
     task->fileName = mcardFileName;
     memcpy(task->fileName, fileName, CARD_FILENAME_MAX);
+#if VERSION >= VERSION_US
     if (useSerialNo) {
+#else
+    if (mcardSerialNo[chan] == 0) {
+#endif
         mcardSerialNo[chan] = serialNo;
     }
     currentDrawingItem->state = 0;

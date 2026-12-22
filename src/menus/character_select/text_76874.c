@@ -522,9 +522,9 @@ void css_updateZMenuStarMovesPage(MenuScene *scene, u8 channel) {
     E(s32, CHAR_ID) character;
     s32 i;
     s32 star;
-    E(u32, CAPTAIN_STAR_TYPE) starType;
     int swing;
     int pitch;
+    E(u32, CAPTAIN_STAR_TYPE) starType;
     s32 starIndex;
     s32 swingId;
     s32 pitchId;
@@ -567,10 +567,14 @@ void css_updateZMenuStarMovesPage(MenuScene *scene, u8 channel) {
         } else {
             star = starType - 1;
             starIndex = translateStarPitchHitIndex(star);
+#if VERSION >= VERSION_US
             if ((s8)starIndex != -1 && ((s8 *)&g_Challenge)[0x15F1 + (s8)starIndex] == 0 && menuControlVariables->currentScreen == MENU_SCREEN_CAPTAIN_SELECT) {
                 swing = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.NonCaptainStarSwing);
                 pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.NonCaptainStarPitch);
             } else if ((s8)starIndex != -1 && g_Challenge.itemOwned[(s8)starIndex] == 0 && menuControlVariables->currentScreen == MENU_SCREEN_CHARACTER_SELECT) {
+#else
+            if ((s8)starIndex != -1 && g_Challenge.itemOwned[(s8)starIndex] == 0) {
+#endif
                 swing = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.NonCaptainStarSwing);
                 pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.NonCaptainStarPitch);
             } else {

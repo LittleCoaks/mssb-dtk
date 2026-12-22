@@ -18,12 +18,14 @@ typedef enum _DEMO_STATE {
 } DEMO_STATE;
 
 /* State that outlives a REL: the loader's heap range, the reset, and what the next REL reads.
- * Many files outside this header still declare g_System as bytes or as a partial struct. */
+ * Offsets are for the USA release; the Japanese one has no reset code and one more byte. */
 typedef struct SystemState {
     /* 0x00 */ u32 heapLo;           // moved up once the resident data is loaded
     /* 0x04 */ u32 heapHi;
     /* 0x08 */ u32 heapLoAfterRel;
+#if VERSION >= VERSION_US
     /* 0x0C */ u32 resetCode;        // OSGetResetCode at boot; the game's reset passes 1, plus 2 for progressive scan
+#endif
     /* 0x10 */ u8 _10[0x1C - 0x10];
     /* 0x1C */ u8 matchExitCode;     // nonzero: game.rel is done
     /* 0x1D */ u8 menuEntry;         // MENU_ENTRY
@@ -34,14 +36,19 @@ typedef struct SystemState {
     /* 0x22 */ u8 _22;
     /* 0x23 */ u8 resetComboReleased; // the reset buttons have been up for 5 frames
     /* 0x24 */ u8 _24;
+#if VERSION <= VERSION_JP
+    /* 0x21 in GYQJ01 */ u8 restartedByGame; // the reset code was 1
+#endif
     /* 0x25 */ u8 unk25;             // cleared by the loader every frame
     /* 0x26 */ u8 unk26;             // cleared by the loader every frame
     /* 0x27 */ u8 titlePort;         // the port that pressed Start on the title screen
     /* 0x28 */ u8 animationsFrozen;
     /* 0x29 */ u8 bootEntry;         // BOOT_ENTRY
     /* 0x2A */ u8 demoState;         // DEMO_STATE
+#if VERSION >= VERSION_US
     /* 0x2B */ u8 _2B[0x30 - 0x2B];
-} SystemState; // size 0x30
+#endif
+} SystemState; // size 0x30, 0x28 in GYQJ01
 
 extern SystemState g_System;
 

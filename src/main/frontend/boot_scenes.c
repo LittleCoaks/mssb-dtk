@@ -354,7 +354,12 @@ void bootScenes_drawCenteredLogo(TextureRecord* textures, u32 index, f32 alpha) 
 
 void bootScenes_drawRedLogo(TextureRecord* textures, u32 index, f32 alpha) {
     GXRenderModeObj* rm = &videoModeInterlaced;
+#if VERSION >= VERSION_US
     f32 c;
+#else
+    f32 green;
+    f32 blue;
+#endif
 
     GXSetDispCopySrc(0, 0, rm->fbWidth, rm->efbHeight);
     GXSetDispCopyDst(rm->fbWidth, rm->efbHeight);
@@ -388,22 +393,29 @@ void bootScenes_drawRedLogo(TextureRecord* textures, u32 index, f32 alpha) {
     GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, TRUE, GX_TEVPREV);
     GXSetNumTevStages(2);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+#if VERSION >= VERSION_US
     c = 220.0f * alpha;
+#define LOGO_COLOR c, 0, 0, 0xFF
+#else
+    green = 70.0f * alpha;
+    blue = 255.0f * alpha;
+#define LOGO_COLOR 0, green, blue, 0xFF
+#endif
     GXPosition3s16(0x75, 0x9A, 0);
     GXColor1u32(0);
-    GXColor4u8(c, 0, 0, 0xFF);
+    GXColor4u8(LOGO_COLOR);
     GXTexCoord2s8(0, 0);
     GXPosition3s16(0x1ED, 0x9A, 0);
     GXColor1u32(0);
-    GXColor4u8(c, 0, 0, 0xFF);
+    GXColor4u8(LOGO_COLOR);
     GXTexCoord2s8(1, 0);
     GXPosition3s16(0x1ED, 0x102, 0);
     GXColor1u32(0);
-    GXColor4u8(c, 0, 0, 0xFF);
+    GXColor4u8(LOGO_COLOR);
     GXTexCoord2s8(1, 1);
     GXPosition3s16(0x75, 0x101, 0);
     GXColor1u32(0);
-    GXColor4u8(c, 0, 0, 0xFF);
+    GXColor4u8(LOGO_COLOR);
     GXTexCoord2s8(0, 1);
 }
 
@@ -657,13 +669,15 @@ void bootScenes_updateTitleScreen(void) {
 
 void bootScenes_updateLogos(void) {
     BootScene* scene = (BootScene*)currentDrawingItem;
-    BOOL updateLoads = TRUE;
     s16 state = scene->step;
+    BOOL updateLoads = TRUE;
 
     switch (state) {
     case 0:
+#if VERSION >= VERSION_US
         enableReset();
         g_System.resetAllowed = 1;
+#endif
     case 3:
     case 6:
         if (++scene->fade == BOOT_FADE_FRAMES) {
@@ -735,9 +749,11 @@ void bootScenes_updateHealthWarning(void) {
         break;
     case 1:
         if (scene->timer-- == 0) {
+#if VERSION >= VERSION_US
             enableReset();
             g_System.resetAllowed = 1;
-            scene->timer = 0xD98;
+#endif
+            scene->timer = US_JP(0xD98, 0xDB6);
             scene->step++;
         }
         break;
@@ -762,9 +778,9 @@ void bootScenes_updateHealthWarning(void) {
 
     DRAW_ITEM(scene)->mode = BOOT_DRAW_HEALTH_WARNING;
     DRAW_ITEM(scene)->textures = scene->bootTextures->textures;
-    DRAW_ITEM(scene)->textureIndex = 6;
+    DRAW_ITEM(scene)->textureIndex = US_JP(6, 4);
     DRAW_ITEM(scene)->alpha = (f32)scene->fade / (f32)BOOT_FADE_FRAMES;
-    DRAW_ITEM(scene)->promptTextureIndex = 7;
+    DRAW_ITEM(scene)->promptTextureIndex = US_JP(7, 5);
     DRAW_ITEM(scene)->promptAlpha = ((f32)scene->promptFade / (f32)BOOT_FADE_FRAMES) * (f32)scene->fade / (f32)BOOT_FADE_FRAMES;
     DRAW_ITEM(scene)->node.link = 0;
     DRAW_ITEM(scene)->node.func = (void (*)(void))bootScenes_draw;

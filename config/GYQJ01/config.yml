@@ -2,9 +2,83 @@
 object: orig/GYQJ01/sys/main.dol
 hash: c469bd027c6ca18bf9f3dd38d7388570b559a90c
 mw_comment_version: 8
+# Earlier common groups still use ordinary .bss until their boundaries are known.
+common_start: 0x8036F968
 
 symbols: config/GYQJ01/symbols.txt
 splits: config/GYQJ01/splits.txt
+
+# The text engine's display lists (text/text.c) start with a GX draw opcode
+# and vertex count that read as pointers into .text/.init.
+block_relocations:
+- source: 0x800EC1C0
+  end: 0x800ED0E0
+# The memory card icon's pixel data (sCardIcon, main/mcard/mcard_scene.c)
+# holds a word that reads as a pointer into .bss.
+- source: 0x800F64E0
+  end: 0x800F8860
+
+# The MusyX DSP microcode, extracted at build time so the binary stays out of git
+# (included by libs/Musyx/src/dsp_import.c).
+extract:
+- symbol: discErrorTextureFile
+  header: text/discErrorTextureFile.inc
+  header_type: raw
+- symbol: discCoverOpenDisplayList
+  header: text/discCoverOpenDisplayList.inc
+  header_type: raw
+- symbol: discInsertDisplayList
+  header: text/discInsertDisplayList.inc
+  header_type: raw
+- symbol: discReadErrorDisplayList
+  header: text/discReadErrorDisplayList.inc
+  header_type: raw
+- symbol: discFatalErrorDisplayList
+  header: text/discFatalErrorDisplayList.inc
+  header_type: raw
+- symbol: trialEndedDisplayList
+  header: text/trialEndedDisplayList.inc
+  header_type: raw
+- symbol: dvdBusyDisplayList
+  header: text/dvdBusyDisplayList.inc
+  header_type: raw
+- symbol: dvdWaitingDisplayList
+  header: text/dvdWaitingDisplayList.inc
+  header_type: raw
+- symbol: dvdCoverClosedDisplayList
+  header: text/dvdCoverClosedDisplayList.inc
+  header_type: raw
+- symbol: dvdMotorStoppedDisplayList
+  header: text/dvdMotorStoppedDisplayList.inc
+  header_type: raw
+- symbol: dvdPausingDisplayList
+  header: text/dvdPausingDisplayList.inc
+  header_type: raw
+- symbol: dvdIgnoredDisplayList
+  header: text/dvdIgnoredDisplayList.inc
+  header_type: raw
+- symbol: dvdCanceledDisplayList
+  header: text/dvdCanceledDisplayList.inc
+  header_type: raw
+- symbol: dspSlave
+  binary: musyx/dspSlave.bin
+  header: musyx/dspSlave.inc
+  header_type: raw
+- symbol: sCardIcon
+  header: card/sCardIcon.inc
+  header_type: raw
+- symbol: sCardBanner
+  header: card/sCardBanner.inc
+  header_type: raw
+- symbol: sCardComment
+  header: card/sCardComment.inc
+  header_type: raw
+- symbol: sCardTitle
+  header: card/sCardTitle.inc
+  header_type: raw
+
+# Nothing reads the build date (main/system/build_date.c), so the linker would strip it.
+force_active: [buildDate]
 
 modules:
 - object: orig/GYQJ01/files/game.rel
@@ -16,6 +90,8 @@ modules:
   hash: fbd09840e2e4344108a5c0f84b3a80e8075efb58
   symbols: config/GYQJ01/menus/symbols.txt
   splits: config/GYQJ01/menus/splits.txt
+  block_relocations:
+  - source: .text:0x00001480
 
 - object: orig/GYQJ01/files/debug.rel
   hash: b2b9e7ef1101fb0a8ec6d1402659b6f6f7724a77

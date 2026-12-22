@@ -6,6 +6,7 @@
 #include "musyx/musyx.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
+#include "main/system/system_state.h"
 #include "main/sound/File_0x80021410.h"
 
 // 0x8004A328-0x8004ABD8: the memory-card message box, with its .data table
@@ -79,6 +80,7 @@ void mcardMessageBox_okTask(void);
 void mcardMessageBox_yesNoTask(void);
 void mcardMessageBox_buttonTask(void);
 
+#if VERSION >= VERSION_US
 MessageBoxEntry mcardMessageBoxEntries[78] = {
     { 168, MESSAGE_BOX_TYPE_WAITING, 10, 0, 0 },
     { 169, MESSAGE_BOX_TYPE_YES_NO, 5, 0, 1 },
@@ -159,6 +161,80 @@ MessageBoxEntry mcardMessageBoxEntries[78] = {
     { 448, MESSAGE_BOX_TYPE_OK, 7, 0, 0 },
     { 168, MESSAGE_BOX_TYPE_WAITING, 10, 0, 0 },
 };
+#else
+MessageBoxEntry mcardMessageBoxEntries[70] = {
+    { 166, 3, 9, 0, 0 },
+    { 167, 2, 7, 0, 0 },
+    { 168, 1, 2, 1, 0 },
+    { 169, 2, 7, 0, 0 },
+    { 170, 2, 7, 0, 0 },
+    { 171, 1, 6, 0, 0 },
+    { 172, 1, 5, 0, 0 },
+    { 173, 2, 7, 0, 0 },
+    { 174, 3, 9, 0, 0 },
+    { 175, 2, 7, 0, 0 },
+    { 176, 2, 7, 0, 0 },
+    { 177, 1, 4, 0, 0 },
+    { 178, 3, 9, 0, 0 },
+    { 179, 2, 7, 0, 0 },
+    { 180, 1, 5, 0, 0 },
+    { 181, 1, 5, 0, 0 },
+    { 182, 3, 9, 0, 0 },
+    { 183, 2, 7, 0, 0 },
+    { 184, 1, 4, 0, 0 },
+    { 185, 2, 7, 0, 0 },
+    { 186, 2, 7, 0, 0 },
+    { 187, 2, 7, 0, 0 },
+    { 188, 3, 9, 0, 0 },
+    { 189, 2, 7, 0, 0 },
+    { 190, 2, 7, 0, 0 },
+    { 191, 1, 2, 0, 0 },
+    { 192, 1, 2, 0, 0 },
+    { 193, 1, 0, 0, 0 },
+    { 194, 1, 0, 0, 0 },
+    { 195, 1, 4, 0, 0 },
+    { 196, 1, 4, 0, 0 },
+    { 197, 1, 0, 0, 0 },
+    { 198, 2, 7, 0, 0 },
+    { 199, 2, 7, 0, 0 },
+    { 200, 3, 9, 0, 0 },
+    { 201, 1, 4, 0, 0 },
+    { 202, 1, 4, 0, 0 },
+    { 203, 2, 7, 0, 0 },
+    { 204, 1, 4, 0, 0 },
+    { 205, 1, 4, 0, 0 },
+    { 206, 3, 9, 0, 0 },
+    { 207, 1, 4, 1, 0 },
+    { 208, 2, 7, 0, 0 },
+    { 209, 2, 7, 0, 0 },
+    { 210, 3, 9, 0, 0 },
+    { 211, 2, 7, 0, 0 },
+    { 212, 1, 2, 1, 0 },
+    { 213, 1, 2, 1, 0 },
+    { 214, 2, 7, 0, 0 },
+    { 215, 3, 7, 0, 0 },
+    { 216, 3, 9, 0, 0 },
+    { 217, 2, 7, 0, 0 },
+    { 218, 1, 4, 0, 0 },
+    { 219, 1, 4, 0, 0 },
+    { 220, 2, 7, 0, 0 },
+    { 221, 2, 7, 0, 0 },
+    { 222, 2, 7, 0, 0 },
+    { 223, 1, 4, 0, 0 },
+    { 224, 3, 9, 0, 0 },
+    { 225, 2, 7, 0, 0 },
+    { 226, 2, 7, 0, 0 },
+    { 227, 2, 7, 0, 0 },
+    { 228, 2, 7, 0, 0 },
+    { 229, 2, 7, 0, 0 },
+    { 230, 2, 7, 0, 0 },
+    { 0, 1, 4, 0, 0 },
+    { 431, 1, 2, 0, 0 },
+    { 432, 2, 7, 0, 0 },
+    { 433, 2, 7, 0, 0 },
+    { 166, 3, 9, 0, 0 },
+};
+#endif
 
 BOOL fn_8004A328(MessageBoxOwner* owner) {
     if (owner->boxState != 0) {
@@ -175,7 +251,10 @@ BOOL mcardShowMessage(MessageBoxOwner* owner, u8 cardSlot, u8 msgId, u8 cursor, 
     owner->cardSlot = cardSlot;
     owner->callerCursor = cursor;
     owner->boxState = 1;
-    if (mcardMessageBoxEntries[msgId].style == 10) {
+    if (mcardMessageBoxEntries[msgId].style == US_JP(10, 9)) {
+#if VERSION <= VERSION_JP
+        g_System.resetAllowed = 0;
+#endif
         if (cardCheck.waitingMessageShown != 0) {
             if (cardCheck.closeWaitingMessage != 0) {
                 messageBox_forceClosed();
@@ -187,9 +266,11 @@ BOOL mcardShowMessage(MessageBoxOwner* owner, u8 cardSlot, u8 msgId, u8 cursor, 
             }
         } else {
             messageBox_open(mcardMessageBoxEntries[msgId].style, 1, mcardMessageBoxEntries[msgId].initialCursor, textBank, mcardMessageBoxEntries[msgId].textId);
+#if VERSION >= VERSION_US
             if (mcardMessageBoxEntries[msgId].altChoiceElement != 0) {
                 messageBox.altChoiceElement = 1;
             }
+#endif
             insertSceneTask(messageBox_init, 0x3000);
             cardCheck.closeWaitingMessage = 0;
             cardCheck.waitingMessageShown = 1;
@@ -204,7 +285,9 @@ BOOL mcardShowMessage(MessageBoxOwner* owner, u8 cardSlot, u8 msgId, u8 cursor, 
         cardCheck.style = mcardMessageBoxEntries[msgId].style;
         cardCheck.textId = mcardMessageBoxEntries[msgId].textId;
         cardCheck.initialCursor = mcardMessageBoxEntries[msgId].initialCursor;
+#if VERSION >= VERSION_US
         cardCheck.altChoiceElement = mcardMessageBoxEntries[msgId].altChoiceElement;
+#endif
         cardCheck.textBank = textBank;
         cardCheck.result = MCARD_ANSWER_NONE;
         switch (mcardMessageBoxEntries[msgId].type) {
@@ -249,9 +332,11 @@ void mcardMessageBox_okTask(void) {
         break;
     case OK_BOX_OPEN:
         messageBox_open(cardCheck.style, 1, cardCheck.initialCursor, cardCheck.textBank, cardCheck.textId);
+#if VERSION >= VERSION_US
         if (cardCheck.altChoiceElement != 0) {
             messageBox.altChoiceElement = 1;
         }
+#endif
         insertSceneTask(messageBox_init, 0x3000);
         task->step = OK_BOX_WAIT_INPUT;
         break;
@@ -316,9 +401,11 @@ void mcardMessageBox_yesNoTask(void) {
         break;
     case YES_NO_BOX_OPEN:
         messageBox_open(cardCheck.style, 1, cardCheck.initialCursor, cardCheck.textBank, cardCheck.textId);
+#if VERSION >= VERSION_US
         if (cardCheck.altChoiceElement != 0) {
             messageBox.altChoiceElement = 1;
         }
+#endif
         insertSceneTask(messageBox_init, 0x3000);
         task->step++;
         break;
@@ -380,9 +467,11 @@ void mcardMessageBox_buttonTask(void) {
         break;
     case BUTTON_BOX_OPEN:
         messageBox_open(cardCheck.style, 1, cardCheck.initialCursor, cardCheck.textBank, cardCheck.textId);
+#if VERSION >= VERSION_US
         if (cardCheck.altChoiceElement != 0) {
             messageBox.altChoiceElement = 1;
         }
+#endif
         insertSceneTask(messageBox_init, 0x3000);
         task->step++;
         break;

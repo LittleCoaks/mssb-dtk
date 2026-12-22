@@ -3705,3 +3705,7 @@ The different qualifications are a limitation of this reconstruction.
 Declaring the external matrices const in the consumer lets MWCC move the
 first three loads ahead of the argument moves. A writable definition in
 .rodata produces a section permission warning.
+
+## 2026-12-22: the character-select files were one TU, from the Japanese release
+
+In `GYQJ01`, `css_updateTeamPanels` (`menus/character_select/team_panels.c`) has the whole body of `css_endExitAnim` inlined. The USA source defines that function in `text_78F78.c`. MWCC inlines only what is in the same translation unit, so these two were probably one original file, with `text_7BFF8.c` and `text_7E380.c` between them. This supports merging the four. It says nothing about the files before them. The merge isn't done. Until then `team_panels.c` holds a copy of the function for `GYQJ01`.

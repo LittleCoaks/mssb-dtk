@@ -43,9 +43,9 @@ void initSceneTransition(void);
 
 /* The RELs, in aaaa.dat. The third, debug.rel, is never loaded here. */
 static MatchFileDescriptor relFileTable[3] = {
-    { 0x0000040B, 0x401027E4, 0x00000800, 0x0005A818 },
-    { 0x0000040B, 0x402220F8, 0x0005B800, 0x000F4450 },
-    { 0x0000040B, 0x4005912C, 0x00150000, 0x000271C0 },
+    { 0x0000040B, US_JP(0x401027E4, 0x40102074), 0x00000800, US_JP(0x0005A818, 0x0005A544) },
+    { 0x0000040B, US_JP(0x402220F8, 0x40222A88), US_JP(0x0005B800, 0x0005B000), US_JP(0x000F4450, 0x000F4724) },
+    { 0x0000040B, US_JP(0x4005912C, 0x40058794), US_JP(0x00150000, 0x0014F800), US_JP(0x000271C0, 0x00026D54) },
 };
 
 static MatchFileDescriptor textFileTable[3] = {
@@ -186,10 +186,13 @@ void handleLoadingProcess(void) {
             break;
         }
         g_System.heapLo = (u32)g_MemoryStack.lo;
+#if VERSION >= VERSION_US
         if ((g_System.resetCode & 1) != 0 && (g_System.resetCode & OS_RESET_CODE_FROM_GAME) != 0) {
             setProgressiveMode((g_System.resetCode >> 1) & 1);
             result = FALSE;
-        } else if (VIGetDTVStatus() == 0) {
+        } else
+#endif
+        if (VIGetDTVStatus() == 0) {
             setProgressiveModeFlag(0);
             result = FALSE;
         } else {
@@ -204,7 +207,11 @@ void handleLoadingProcess(void) {
         } else {
             g_System.menuEntry = MENU_ENTRY_BOOT;
         }
+#if VERSION >= VERSION_US
         if ((g_System.resetCode & 1) != 0 && (g_System.resetCode & OS_RESET_CODE_FROM_GAME) != 0) {
+#else
+        if (g_System.restartedByGame) {
+#endif
             g_System.bootEntry = BOOT_ENTRY_RESET;
         } else {
             g_System.bootEntry = BOOT_ENTRY_COLD;

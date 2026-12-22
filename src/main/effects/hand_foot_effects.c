@@ -10,6 +10,7 @@
 #include "HugeAnimStruct.h"
 #include "main/model/File_0x8001b80c.h"
 #include "static/UnknownHomes_Static.h"
+#include "main/system/system_state.h"
 
 // 0x8004ABD8-0x8004B284: one translation unit by its .sdata/.sbss/.sdata2/.data
 // (docs/splits.md, 2026-11-21): the former effects/hand_foot_effects.c, File_0x8004ac00.c
@@ -206,14 +207,10 @@ BOOL marioHandOnFire_endFireAnimation(BOOL clear) {
     return wasOnFire;
 }
 
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} g_System;
 
 
 void pitcherTakesMoundEffect(CharacterModel* obj, int arg1, int arg2, f32 frame) {
-    if (g_System._28 == 1) {
+    if (g_System.animationsFrozen == 1) {
         return;
     }
     if (obj->charId == CHAR_ID_MARIO) {

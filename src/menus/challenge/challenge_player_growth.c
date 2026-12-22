@@ -189,7 +189,7 @@ void challenge_playerGrowthTask(void) {
         menuWork->gridCharacter = 0;
         menuWork->gridColumn = 1;
         menuWork->gridRow = 0;
-        SHOW_GROUP(49) = TRUE;
+        SHOW_GROUP(US_JP(49, 48)) = TRUE;
         SHOW_GROUP(MAP_GROUP_GROWTH_PAGE_ARROWS) = TRUE;
         menuNumber.unk3 = challengeState->difficulty;
         insertSceneTask(initMenuHeaderScene, 0);
@@ -308,7 +308,7 @@ void challenge_playerGrowthTask(void) {
     case 16:
         challengeState->screenMode = 0;
         menuNumber.removeNow = TRUE;
-        HIDE_GROUP(49) = TRUE;
+        HIDE_GROUP(US_JP(49, 48)) = TRUE;
         HIDE_GROUP(MAP_GROUP_GROWTH_PAGE_ARROWS) = TRUE;
         item->timer = 50;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
@@ -453,8 +453,8 @@ void challenge_showPostGameGrowthTask(void) {
         menuWork->gridColumn = 1;
         menuWork->gridRow = 0;
         if (challengeState->isEndingScene == 0) {
-            SHOW_GROUP(55) = TRUE;
-            SHOW_GROUP(56) = TRUE;
+            SHOW_GROUP(US_JP(55, 54)) = TRUE;
+            SHOW_GROUP(US_JP(56, 55)) = TRUE;
         } else {
             SHOW_GROUP(8) = TRUE;
             SHOW_GROUP(9) = TRUE;
@@ -505,8 +505,8 @@ void challenge_showPostGameGrowthTask(void) {
                 setMenu(44);
             }
             if (challengeState->isEndingScene == 0) {
-                SHOW_GROUP(59) = TRUE;
-                largeMenuTable->flags[MENU_REQUEST_RELOAD][56] = TRUE;
+                SHOW_GROUP(US_JP(59, 58)) = TRUE;
+                largeMenuTable->flags[MENU_REQUEST_RELOAD][US_JP(56, 55)] = TRUE;
             } else {
                 SHOW_GROUP(12) = TRUE;
                 largeMenuTable->flags[MENU_REQUEST_RELOAD][9] = TRUE;
@@ -514,7 +514,7 @@ void challenge_showPostGameGrowthTask(void) {
             menuWork->growthPage = TRUE;
         }
         if (challengeState->isEndingScene == 0) {
-            SHOW_GROUP(58) = TRUE;
+            SHOW_GROUP(US_JP(58, 57)) = TRUE;
         } else {
             SHOW_GROUP(11) = TRUE;
         }
@@ -546,9 +546,9 @@ void challenge_showPostGameGrowthTask(void) {
                 setMenu(44);
             }
             if (challengeState->isEndingScene == 0) {
-                SHOW_GROUP(59) = TRUE;
-                largeMenuTable->flags[MENU_REQUEST_RELOAD][56] = TRUE;
-                largeMenuTable->flags[MENU_REQUEST_RELOAD][58] = TRUE;
+                SHOW_GROUP(US_JP(59, 58)) = TRUE;
+                largeMenuTable->flags[MENU_REQUEST_RELOAD][US_JP(56, 55)] = TRUE;
+                largeMenuTable->flags[MENU_REQUEST_RELOAD][US_JP(58, 57)] = TRUE;
             } else {
                 SHOW_GROUP(12) = TRUE;
                 largeMenuTable->flags[MENU_REQUEST_RELOAD][9] = TRUE;
@@ -604,7 +604,7 @@ void challenge_showPostGameGrowthTask(void) {
         if ((repeatButtons() & INPUT_BUTTON_UP) || (repeatButtons() & INPUT_BUTTON_DOWN) ||
             (repeatButtons() & INPUT_BUTTON_LEFT) || (repeatButtons() & INPUT_BUTTON_RIGHT)) {
             if (challengeState->isEndingScene == 0) {
-                largeMenuTable->flags[MENU_REQUEST_REFRESH][59] = TRUE;
+                largeMenuTable->flags[MENU_REQUEST_REFRESH][US_JP(59, 58)] = TRUE;
             } else {
                 largeMenuTable->flags[MENU_REQUEST_REFRESH][12] = TRUE;
             }
@@ -629,7 +629,7 @@ void challenge_showPostGameGrowthTask(void) {
             menuWork->gridColumn = 5;
             menuWork->gridCharacter = growthGridToRecordsCharacter[menuWork->gridColumn + menuWork->gridRow * 6];
             if (challengeState->isEndingScene == 0) {
-                largeMenuTable->flags[MENU_REQUEST_REFRESH][59] = TRUE;
+                largeMenuTable->flags[MENU_REQUEST_REFRESH][US_JP(59, 58)] = TRUE;
             } else {
                 largeMenuTable->flags[MENU_REQUEST_REFRESH][12] = TRUE;
             }
@@ -653,8 +653,8 @@ void challenge_showPostGameGrowthTask(void) {
         break;
     case 12:
         if (challengeState->isEndingScene == 0) {
-            HIDE_GROUP(59) = TRUE;
-            HIDE_GROUP(58) = TRUE;
+            HIDE_GROUP(US_JP(59, 58)) = TRUE;
+            HIDE_GROUP(US_JP(58, 57)) = TRUE;
             cur->timer = 40;
             cur->phase = 13;
         } else {
@@ -677,8 +677,8 @@ void challenge_showPostGameGrowthTask(void) {
         menuNumber.removeNow = TRUE;
         challengeState->screenMode = 0;
         if (challengeState->isEndingScene == 0) {
-            HIDE_GROUP(55) = TRUE;
-            HIDE_GROUP(56) = TRUE;
+            HIDE_GROUP(US_JP(55, 54)) = TRUE;
+            HIDE_GROUP(US_JP(56, 55)) = TRUE;
             cur->timer = 50;
         } else {
             cur->timer = 1;

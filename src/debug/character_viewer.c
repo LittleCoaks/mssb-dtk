@@ -1401,9 +1401,9 @@ static u8 gMotionCategoryBaseIds[8] = {
     CHARACTER_ANIM_MENU_IDLE,
 };
 
-static u32 gGroundTextureFile[4] = {0x0, 0x200, 0x18AAF800, 0x15450};
+static u32 gGroundTextureFile[4] = {0x0, 0x200, US_JP(0x18AAF800, 0x18AA0800), 0x15450};
 
-static u32 gAttachModelFile[4] = {0x40B, 0x400204C0, 0x191C1800, 0x13FCC};
+static u32 gAttachModelFile[4] = {0x40B, 0x400204C0, US_JP(0x191C1800, 0x191C1000), 0x13FCC};
 static u8 lbl_1_data_A960[16] = {3, 3};
 static const char *gHandModelNames[2] = {"HAND", "GLOVE"};
 

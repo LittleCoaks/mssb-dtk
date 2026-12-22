@@ -408,7 +408,9 @@ typedef struct _InMemFielder {
     /*0x254*/ u8 catchCentreRightLeftOfBody;
     /*0x255*/ u8 catchFastBattedBallInd;
     /*0x256*/ u8 closingInOnCatchingFlyBall;
+#if VERSION >= VERSION_US
     /*0x257*/ u8 closingInOnCatchingFlyBall_stored;
+#endif
     /*0x258*/ u8 bobble;
     /*0x259*/ E(u8, FIELDER_ACTION) action;
     /*0x25A*/ u8 catchAnimKind;

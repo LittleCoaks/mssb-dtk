@@ -44,7 +44,7 @@ void challengePauseMenu_updateOption(TextScene *scene, MenuEntry *entry) {
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        overrideUIPartTexture(scene, entry->handle, 1, 0xCF, entry->index);
+        overrideUIPartTexture(scene, entry->handle, 1, US_JP(0xCF, 0xCE), entry->index);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->frame = 0;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
@@ -217,7 +217,7 @@ void challengeSavePrompt_updateText(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->alpha = 0xFF;
         entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle,
-                                                       (u16)entry->index, TEXT_BANK_CHALLENGE, 0x312, 0);
+                                                       (u16)entry->index, TEXT_BANK_CHALLENGE, US_JP(0x312, 0x316), 0);
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
@@ -300,11 +300,11 @@ void difficultyUnlockPopup_updateText(TextScene *scene, MenuEntry *entry) {
         ENTRY_RECORD(scene, entry)->flags &= ~UI_FLAG_VISIBLE;
         entry->alpha = 0xFF;
         entry->textChannel = text_initializeNewChannel((UnkText988Arg *)scene, entry->handle,
-                                                       (u16)entry->index, TEXT_BANK_CHALLENGE, 0x306, 0);
+                                                       (u16)entry->index, TEXT_BANK_CHALLENGE, US_JP(0x306, 0x30A), 0);
         entry->state = ENTRY_STATE_IDLE;
         break;
     case ENTRY_STATE_SHOW:
-        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, challengeState->difficulty + 0x305);
+        text_setPtrToWhereCharsAreStored(entry->textChannel, TEXT_BANK_CHALLENGE, challengeState->difficulty + US_JP(0x305, 0x309));
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         screenTextArray.blocks[entry->textChannel].justify = 1;
         entry->state = ENTRY_STATE_SHOWING;
@@ -366,7 +366,7 @@ void difficultyUnlockPopup_updateDifficultyIcon(TextScene *scene, MenuEntry *ent
         break;
     case ENTRY_STATE_SHOW:
         ENTRY_RECORD(scene, entry)->frame = 0;
-        overrideUIPartTexture(scene, entry->handle, 1, 0xCD, challengeState->difficulty - 1);
+        overrideUIPartTexture(scene, entry->handle, 1, US_JP(0xCD, 0xCC), challengeState->difficulty - 1);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         ENTRY_RECORD(scene, entry)->playMode = UI_PLAY_FORWARD;
         entry->state = ENTRY_STATE_SHOWN;

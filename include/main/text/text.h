@@ -23,16 +23,16 @@
 
 // Text IDs named from the code that draws them (docs/text.md, "Menu text"). The bank is the
 // second word of the name. A _BASE ID is the first of a run the code indexes.
-#define TEXT_MENUS_CHARACTER_NAME_BASE 8          // + CHAR_ID: the star menus' character name
-#define TEXT_MENUS_QUIT_PROMPT 0x89               // message box: quit prompt (exhibition pause, minigames, practice)
-#define TEXT_MENUS_QUIT_PROMPT_NOT_EXHIBITION 0x8A // message box: the pause quit prompt outside exhibition matches
-#define TEXT_MENUS_MVP_RECORDED 0x8B              // message box at match end; substring 0 is the MVP
-#define TEXT_MENUS_MINIGAME_LEVEL_UNLOCKED_BASE 0x8C // + level (1-3): message box, a minigame level unlocked
-#define TEXT_MENUS_GRAND_PRIX_UNLOCKED 0x91       // message box: Grand Prix unlocked
-#define TEXT_MENUS_LOADING_CAPTION_BASE 0x92      // + loading picture (sceneTransition.textureFile): its caption
-#define TEXT_MENUS_SCOUT_FLAG_HELP 0x1C1          // 4 lines, one per text record, of scoutFlagHelp_open's one-time panel
-#define TEXT_MENUS_STAR_MISSION_HIDDEN 0x1C5      // a star mission not yet shown, open at this difficulty
-#define TEXT_MENUS_STAR_MISSION_NEEDS_DIFFICULTY 0x1C6 // a star mission whose minScoutRow is above the difficulty
+#define TEXT_MENUS_CHARACTER_NAME_BASE US_JP(8, 6)          // + CHAR_ID: the star menus' character name
+#define TEXT_MENUS_QUIT_PROMPT US_JP(0x89, 0x87)               // message box: quit prompt (exhibition pause, minigames, practice)
+#define TEXT_MENUS_QUIT_PROMPT_NOT_EXHIBITION US_JP(0x8A, 0x88) // message box: the pause quit prompt outside exhibition matches
+#define TEXT_MENUS_MVP_RECORDED US_JP(0x8B, 0x89)              // message box at match end; substring 0 is the MVP
+#define TEXT_MENUS_MINIGAME_LEVEL_UNLOCKED_BASE US_JP(0x8C, 0x8A) // + level (1-3): message box, a minigame level unlocked
+#define TEXT_MENUS_GRAND_PRIX_UNLOCKED US_JP(0x91, 0x8F)       // message box: Grand Prix unlocked
+#define TEXT_MENUS_LOADING_CAPTION_BASE US_JP(0x92, 0x90)      // + loading picture (sceneTransition.textureFile): its caption
+#define TEXT_MENUS_SCOUT_FLAG_HELP US_JP(0x1C1, 0x1B2)          // 4 lines, one per text record, of scoutFlagHelp_open's one-time panel
+#define TEXT_MENUS_STAR_MISSION_HIDDEN US_JP(0x1C5, 0x1B6)      // a star mission not yet shown, open at this difficulty
+#define TEXT_MENUS_STAR_MISSION_NEEDS_DIFFICULTY US_JP(0x1C6, 0x1B7) // a star mission whose minScoutRow is above the difficulty
 #define TEXT_RECORDS_CHARACTER_PROFILE_BASE 0x217 // + character: the Records screen's character profile
 
 // ScreenText.state

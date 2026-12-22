@@ -81,7 +81,11 @@ void mcardStartProbe(void);
 void mcardStopProbe(void);
 void mcardCheckSpace(u8 chan, u8 async, s16 blocksNeeded, const char* fileName, u64 serialNo);
 void mcardLoad(McardRequest* req, u64 serialNo);
+#if VERSION >= VERSION_US
 void mcardCheckFile(u8 chan, u8 async, const char* fileName, u64 serialNo, u8 useSerialNo);
+#else
+void mcardCheckFile(u8 chan, u8 async, const char* fileName, u64 serialNo);
+#endif
 void mcardFormat(u8 chan, u8 async, u64 serialNo);
 void mcardDelete(u8 chan, u8 async, u64 serialNo);
 void mcardSave(McardRequest* req, u64 serialNo);

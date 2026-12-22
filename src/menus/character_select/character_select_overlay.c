@@ -102,6 +102,12 @@ MatchFileDescriptor MenuCommonTexFiles_characterSelectOverlay[16] = {
     { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER },
     { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER_JR },
 };
+#if VERSION <= VERSION_JP
+/* Unused. */
+static MatchFileDescriptor lbl_2_data_2AA34_GYQJ01[1] = {
+    { ASSET_TEX_MENU_SCREEN_BACKGROUNDS_TEAM_SETUP },
+};
+#endif
 
 /* Unreferenced; an identical copy is in teamselect.c. */
 u8 lbl_2_data_2AAB4[0x28] = {

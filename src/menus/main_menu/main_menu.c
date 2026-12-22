@@ -27,6 +27,7 @@ extern MenuCursors menuCursors;
 #include "main/mcard/mcard_message_box.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_main_menu
 #include "header_rep_data.h"
+#include "main/system/system_state.h"
 
 // mainMenuStep[0]: loads what the menus need, then stays at RUN.
 enum {
@@ -46,7 +47,7 @@ enum {
 };
 
 // menuControlVariables->currentState while mainMenuStep[0] is RUN. Nothing sets
-// BACK_TO_TITLE_UNUSED or OPEN_DICTIONARY.
+// BACK_TO_TITLE_UNUSED, and only GYQJ01 sets OPEN_DICTIONARY.
 enum {
     MAIN_MENU_RESET = 0,
     MAIN_MENU_START = 1,
@@ -75,10 +76,14 @@ enum {
     MAIN_MENU_OPTION_TOY_FIELD,
     MAIN_MENU_OPTION_MINIGAMES,
     MAIN_MENU_OPTION_PRACTICE,
+#if VERSION <= VERSION_JP
+    MAIN_MENU_OPTION_DICTIONARY,
+#endif
     MAIN_MENU_OPTION_RECORDS,
     MAIN_MENU_OPTION_OPTIONS,
     MAIN_MENU_OPTION_COUNT
 };
+
 
 static u8 mainMenuStep[0x380];
 u8 lbl_2_bss_D988[0x360]; // common, unreferenced
@@ -160,9 +165,20 @@ static MatchFileDescriptor TeamLogoFiles_mainMenu[13] = {
 };
 
 
+#if VERSION >= VERSION_US
 char mainMenuModeNames[7][0x20] = {
     "EXHIBITION", "CHALLENGE", "TOY FIELD", "MINI GAME", "TRAINING", "RECORD", "GAME OPTION",
 };
+#else
+u32 lbl_2_data_544_GYQJ01[1] = { 0 };
+char mainMenuModeNames[8][0x20] = {
+    "EXHIBITION", "CHALLENGE", "TOY FIELD", "MINI GAME", "TRAINING", "BASEBALL DICTIONARY", "RECORD", "GAME OPTION",
+};
+char lbl_2_data_648[2][0x20] = { "NEW_GAME", "CONTINUE" };
+static MatchFileDescriptor lbl_2_data_688[1] = {
+    { ASSET_TEX_MENU_SCREEN_BACKGROUNDS_TEAM_SETUP },
+};
+#endif
 
 // .text:0x00003204 size:0x38 mapped:0x80642298
 void randomizeRestOfMatchSetup(void) {
@@ -418,6 +434,10 @@ void mainMenuScreen(void) {
         if (menuControlVariables->previousScreen != MENU_SCREEN_OPTIONS && menuMusic.playing == 0) {
             insertSceneTask(startMenuMusic, 0x1000);
         }
+#if VERSION <= VERSION_JP
+        menuCursors.mainMenu = 0;
+        menuCursors.mainMenuPrev = 0;
+#endif
         menuControlVariables->currentState = MAIN_MENU_RESET;
         mainMenuStep[0]++;
         break;
@@ -437,6 +457,7 @@ enum {
 
 #define playMenuSfx(id) sndFXStartEx(id, menuFxVolumes[(id) - MENU_SFX_CURSOR], 0x3F, 0)
 
+#if VERSION >= VERSION_US
 static inline void selectMode(void) {
     switch (menuCursors.mainMenu) {
     case MAIN_MENU_OPTION_EXHIBITION:
@@ -475,6 +496,10 @@ static inline void selectMode(void) {
     menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
     updateCharacterSelectProcessCode(0, MAIN_MENU_PROCESS_CONFIRM);
 }
+#else
+void mainMenu_selectMode(void);
+#define selectMode mainMenu_selectMode
+#endif
 
 // The A, B and up/down presses of player 1 on the mode list.
 static inline void handleInput(void) {
@@ -549,9 +574,14 @@ void mainMenu_update(void) {
         }
 
         clearGameSetupState();
+#if VERSION >= VERSION_US
         memset(&Static_Stats_Tables._4711[1], 0, 2);
         menuCursors.mainMenu = Static_Stats_Tables._4711[1];
         menuCursors.mainMenuPrev = Static_Stats_Tables._4711[2];
+#else
+        menuCursors.mainMenu = 0;
+        menuCursors.mainMenuPrev = 0;
+#endif
         g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
         gameSetUpStep.screen = 0;
         memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
@@ -573,6 +603,7 @@ void mainMenu_update(void) {
         if (gameSetUpStep.preventCursorMovement[0] != 0) {
             break;
         }
+#if VERSION >= VERSION_US
         Static_Stats_Tables._4711[1] = menuCursors.mainMenu;
         Static_Stats_Tables._4711[2] = menuCursors.mainMenuPrev;
 
@@ -610,6 +641,59 @@ void mainMenu_update(void) {
         }
 
         Static_Stats_Tables.sceneAlive = 0;
+#else
+        switch (Static_Stats_Tables.mainMenuOptionSelectedIndex) {
+        case MAIN_MENU_OPTION_EXHIBITION:
+            Static_Stats_Tables.sceneAlive = 0;
+            fn_80021AC8();
+            startTeamPanelTasks();
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+            menuControlVariables->currentState = MAIN_MENU_CHANGE_SCREEN;
+            break;
+        case MAIN_MENU_OPTION_TOY_FIELD:
+            Static_Stats_Tables.sceneAlive = 0;
+            menuControlVariables->currentState = MAIN_MENU_LEAVE_FOR_GAME;
+            break;
+        case MAIN_MENU_OPTION_MINIGAMES:
+            Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_MINIGAMES;
+            Static_Stats_Tables.sceneAlive = 0;
+            menuControlVariables->currentState = MAIN_MENU_LEAVE_FOR_GAME;
+            break;
+        case MAIN_MENU_OPTION_PRACTICE:
+            Static_Stats_Tables.sceneAlive = 0;
+            menuControlVariables->currentState = MAIN_MENU_LEAVE_FOR_GAME;
+            break;
+        case MAIN_MENU_OPTION_OPTIONS:
+            Static_Stats_Tables.sceneAlive = 0;
+            Static_Stats_Tables._48AF[0] = 1;
+            Static_Stats_Tables._48AF[2] = 1;
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+            menuControlVariables->currentState = MAIN_MENU_OPEN_OPTIONS;
+            break;
+        case MAIN_MENU_OPTION_DICTIONARY:
+            Static_Stats_Tables.sceneAlive = 0;
+            Static_Stats_Tables._48AF[0] = 1;
+            Static_Stats_Tables._48AF[2] = 1;
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+            menuControlVariables->currentState = MAIN_MENU_OPEN_DICTIONARY;
+            break;
+        case MAIN_MENU_OPTION_RECORDS:
+            Static_Stats_Tables.sceneAlive = 0;
+            Static_Stats_Tables._48AF[0] = 1;
+            Static_Stats_Tables._48AF[2] = 1;
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+            menuControlVariables->currentState = MAIN_MENU_OPEN_RECORDS;
+            break;
+        case MAIN_MENU_OPTION_CHALLENGE:
+            Static_Stats_Tables.sceneAlive = 0;
+            Static_Stats_Tables._4744[0x12] = 0;
+            Static_Stats_Tables._48AF[0] = 1;
+            Static_Stats_Tables._48AF[2] = 1;
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
+            menuControlVariables->currentState = MAIN_MENU_CHANGE_SCREEN;
+            break;
+        }
+#endif
         break;
 
     case MAIN_MENU_BACK_TO_TITLE:
@@ -682,9 +766,60 @@ void mainMenu_update(void) {
 }
 
 // .text:0x00001DC8 size:0x168 mapped:0x80640E5C
+#if VERSION >= VERSION_US
 void mainMenu_selectMode(void) {
     selectMode();
 }
+#else
+void mainMenu_selectMode(void) {
+    switch (menuCursors.mainMenu) {
+    case MAIN_MENU_OPTION_EXHIBITION:
+        Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_EXHIBITION;
+        g_d_GameSettings.GameModeSelected = GAME_TYPE_EXHIBITION_GAME;
+        menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
+        break;
+    case MAIN_MENU_OPTION_CHALLENGE:
+        Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_CHALLENGE;
+        g_d_GameSettings.GameModeSelected = GAME_TYPE_CHALLENGE;
+        menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
+        break;
+    case MAIN_MENU_OPTION_MINIGAMES:
+        Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_MINIGAMES;
+        g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
+        menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
+        break;
+    case MAIN_MENU_OPTION_TOY_FIELD:
+        Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_TOY_FIELD;
+        g_d_GameSettings.GameModeSelected = GAME_TYPE_TOY_FIELD;
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
+        menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
+        break;
+    case MAIN_MENU_OPTION_PRACTICE:
+        Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_PRACTICE;
+        g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
+        g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
+        g_d_GameSettings.miniGameStadiumIndicator = 2;
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
+        menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
+        break;
+    case MAIN_MENU_OPTION_OPTIONS:
+        Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_OPTIONS;
+        menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
+        break;
+    case MAIN_MENU_OPTION_DICTIONARY:
+        Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_DICTIONARY;
+        menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
+        break;
+    case MAIN_MENU_OPTION_RECORDS:
+        Static_Stats_Tables.mainMenuOptionSelectedIndex = MAIN_MENU_OPTION_RECORDS;
+        menuControlVariables->currentState = MAIN_MENU_OPTION_SELECTED;
+        break;
+    }
+
+    updateCharacterSelectProcessCode(0, MAIN_MENU_PROCESS_CONFIRM);
+}
+#endif
 
 // .text:0x00001DC4 size:0x4 mapped:0x80640E58
 void fn_2_1DC4(void) {

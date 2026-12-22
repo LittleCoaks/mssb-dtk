@@ -23,15 +23,10 @@ jobs:
         password: ${{ secrets.GHCR_TOKEN || secrets.GITHUB_TOKEN }}
 
     permissions:
-      contents: write # push the badges branch
+      contents: read
       packages: read # pull the build container
 
     runs-on: ubuntu-latest
-    # Main-branch runs read and rewrite the badges branch, so run them one at
-    # a time. Other runs get a group of their own.
-    concurrency:
-      group: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' && 'badges' || github.run_id }}
-      cancel-in-progress: false
     strategy:
       fail-fast: false
       matrix:
@@ -122,31 +117,6 @@ jobs:
         } >> "$GITHUB_STEP_SUMMARY"
         exit $status
 
-    # Publish shields.io badges, the progress history and its charts for the
-    # README (main branch only). history.json lives on the badges branch; the
-    # first run starts it from tools/progress_history_seed.json.
-    - name: Publish progress badges
-      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-      run: |
-        out=/tmp/badges
-        python3 tools/progress_badges.py build/${{ matrix.version }}/report.json $out
-        if git fetch -q origin badges && git cat-file -e FETCH_HEAD:history.json 2>/dev/null; then
-          git show FETCH_HEAD:history.json > $out/history.json
-        elif [ -f tools/progress_history_seed.json ]; then
-          cp tools/progress_history_seed.json $out/history.json
-        fi
-        python3 tools/progress_history.py append build/${{ matrix.version }}/report.json \
-            $out/history.json --commit ${{ github.sha }} \
-            --date "$(git log -1 --format=%cI ${{ github.sha }})"
-        python3 tools/progress_history.py chart $out/history.json $out
-        cd $out
-        git init -q -b badges
-        git config user.name "github-actions[bot]"
-        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git add .
-        git commit -q -m "Progress badges for ${{ github.sha }}"
-        git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" badges
-
   # The other game versions. Each splits and rebuilds, and must pass its own
   # sha1 check. A version is skipped until its files are in the build
   # container (docs/github_actions.md).
@@ -199,3 +169,68 @@ jobs:
         python3 configure.py --version ${{ matrix.version }} \
             --binutils /binutils --compilers /compilers
         ninja
+
+    # For the version's badge in the README.
+    - name: Upload report
+      if: steps.files.outputs.found == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ matrix.version }}_report
+        path: build/${{ matrix.version }}/report.json
+
+  # Publish shields.io badges, the progress history and its charts for the
+  # README (main branch only). They live on the badges branch, which holds one
+  # commit. history.json is read back from it; the first run starts it from
+  # tools/progress_history_seed.json.
+  badges:
+    needs: [build, versions]
+    # Another version's failed build must not hold back the USA badges.
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: write # push the badges branch
+    runs-on: ubuntu-latest
+    # Runs read and rewrite the badges branch, so run them one at a time.
+    concurrency:
+      group: badges
+      cancel-in-progress: false
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Download reports
+      uses: actions/download-artifact@v4
+      with:
+        pattern: '*_report'
+        path: /tmp/reports
+
+    - name: Publish progress badges
+      run: |
+        out=/tmp/badges
+        report=/tmp/reports/GYQE01_report/report.json
+        mkdir -p $out
+        if git fetch -q --depth 1 origin badges; then
+          # A version with no report this time keeps its last badge.
+          git archive FETCH_HEAD | tar -x -C $out
+        fi
+        if [ ! -f $out/history.json ]; then
+          cp tools/progress_history_seed.json $out/history.json
+        fi
+        python3 tools/progress_badges.py $report $out
+        for version in GYQE01 GYQJ01 GYQP01 US_DEMO JP_DEMO; do
+          if [ -f /tmp/reports/${version}_report/report.json ]; then
+            python3 tools/progress_badges.py --version $version \
+                /tmp/reports/${version}_report/report.json $out
+          fi
+        done
+        python3 tools/progress_history.py append $report \
+            $out/history.json --commit ${{ github.sha }} \
+            --date "$(git log -1 --format=%cI ${{ github.sha }})"
+        python3 tools/progress_history.py chart $out/history.json $out
+        cd $out
+        git init -q -b badges
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add .
+        git commit -q -m "Progress badges for ${{ github.sha }}"
+        git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" badges

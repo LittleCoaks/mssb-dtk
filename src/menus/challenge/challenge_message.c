@@ -31,8 +31,8 @@ s32 menuMessageScript0[16] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
     MSG_SHOW_BUBBLE(0, 1),
-    MSG_TEXT(0, 941),
-    MSG_TEXT(0, 942),
+    MSG_TEXT(0, US_JP(941, 945)),
+    MSG_TEXT(0, US_JP(942, 946)),
     MSG_CLOSE_WINDOWS,
     MSG_END,
 };
@@ -41,7 +41,7 @@ s32 menuMessageScript1[13] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
     MSG_SHOW_BUBBLE(0, 1),
-    MSG_TEXT(0, 943),
+    MSG_TEXT(0, US_JP(943, 947)),
     MSG_CLOSE_WINDOWS,
     MSG_END,
 };
@@ -50,9 +50,9 @@ s32 menuMessageScript2[19] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
     MSG_SHOW_BUBBLE(0, 1),
-    MSG_TEXT(0, 944),
-    MSG_TEXT(0, 945),
-    MSG_TEXT(0, 946),
+    MSG_TEXT(0, US_JP(944, 948)),
+    MSG_TEXT(0, US_JP(945, 949)),
+    MSG_TEXT(0, US_JP(946, 950)),
     MSG_CLOSE_WINDOWS,
     MSG_END,
 };
@@ -6181,13 +6181,13 @@ s32 menuMessageScript567[7] = {
 s32 menuMessageScript568[30] = {
     MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_LAKITU),
     MSG_SHOW_BUBBLE(0, 0),
-    MSG_TEXT(0, 947),
-    MSG_TEXT(0, 948),
-    MSG_TEXT(0, 949),
-    MSG_TEXT(0, 950),
-    MSG_TEXT(0, 951),
-    MSG_TEXT(0, 952),
-    MSG_TEXT(0, 953),
+    MSG_TEXT(0, US_JP(947, 951)),
+    MSG_TEXT(0, US_JP(948, 952)),
+    MSG_TEXT(0, US_JP(949, 953)),
+    MSG_TEXT(0, US_JP(950, 954)),
+    MSG_TEXT(0, US_JP(951, 955)),
+    MSG_TEXT(0, US_JP(952, 956)),
+    MSG_TEXT(0, US_JP(953, 957)),
     MSG_CLOSE_WINDOWS,
     MSG_END,
 };
@@ -6718,7 +6718,7 @@ s32 menuMessageScript606[22] = {
     MSG_SHOW_BUBBLE(0, 1),
     MSG_TEXT(0, 756),
     MSG_TEXT(0, 0),
-    MSG_TEXT_NO_BUTTON_0(765),
+    MSG_TEXT_NO_BUTTON_0(US_JP(765, 769)),
     MSG_SHOW_CHOICES,
     MSG_WAIT(3),
     MSG_HIDE_CHOICES,
@@ -6730,7 +6730,7 @@ s32 menuMessageScript607[13] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_HAMMER_BRO),
     MSG_SHOW_BUBBLE(0, 1),
-    MSG_TEXT(0, 768),
+    MSG_TEXT(0, US_JP(768, 772)),
     MSG_CLOSE_WINDOWS,
     MSG_END,
 };
@@ -6739,7 +6739,7 @@ s32 menuMessageScript608[13] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_HAMMER_BRO),
     MSG_SHOW_BUBBLE(0, 1),
-    MSG_TEXT(0, 767),
+    MSG_TEXT(0, US_JP(767, 771)),
     MSG_CLOSE_WINDOWS,
     MSG_END,
 };
@@ -6748,7 +6748,7 @@ s32 menuMessageScript609[18] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, MSG_PORTRAIT_TOAD),
     MSG_SHOW_BUBBLE(0, 0),
-    MSG_TEXT_NO_BUTTON_0(850),
+    MSG_TEXT_NO_BUTTON_0(US_JP(850, 854)),
     MSG_SHOW_CHOICES,
     MSG_WAIT(3),
     MSG_CHOOSE_2,
@@ -6767,7 +6767,7 @@ s32 menuMessageScript611[2] = {
 
 s32 menuMessageScript612[9] = {
     MSG_BEGIN,
-    MSG_TEXT_NO_BUTTON_0(851),
+    MSG_TEXT_NO_BUTTON_0(US_JP(851, 855)),
     MSG_SHOW_CHOICES,
     MSG_WAIT(3),
     MSG_CHOOSE_2,
@@ -6777,174 +6777,174 @@ s32 menuMessageScript612[9] = {
 
 s32 menuMessageScript613[9] = {
     MSG_BEGIN,
-    MSG_TEXT_NO_BUTTON_0(852),
-    MSG_SHOW_CHOICES,
+    MSG_TEXT_NO_BUTTON_0(US_JP(852, 856)),
+    US_JP(MSG_SHOW_CHOICES, MSG_SHOW_TEXT_CHOICE_CURSOR),
     MSG_WAIT(3),
     MSG_CHOOSE_2,
-    MSG_HIDE_CHOICES,
+    US_JP(MSG_HIDE_CHOICES, MSG_HIDE_TEXT_CHOICE_CURSOR),
     MSG_END,
 };
 
 s32 menuMessageScript614[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(853),
+    MSG_SET_TEXT(US_JP(853, 857)),
     MSG_END,
 };
 
 s32 menuMessageScript615[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(854),
+    MSG_SET_TEXT(US_JP(854, 858)),
     MSG_END,
 };
 
 s32 menuMessageScript616[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(856),
+    MSG_SET_TEXT(US_JP(856, 860)),
     MSG_END,
 };
 
 s32 menuMessageScript617[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(857),
+    MSG_SET_TEXT(US_JP(857, 861)),
     MSG_END,
 };
 
 s32 menuMessageScript618[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(858),
+    MSG_SET_TEXT(US_JP(858, 862)),
     MSG_END,
 };
 
 s32 menuMessageScript619[7] = {
     MSG_BEGIN,
-    MSG_TEXT_NO_BUTTON(0, 859),
+    MSG_TEXT_NO_BUTTON(0, US_JP(859, 863)),
     MSG_WAIT(10),
     MSG_END,
 };
 
 s32 menuMessageScript620[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(920),
+    MSG_SET_TEXT(US_JP(920, 924)),
     MSG_END,
 };
 
 s32 menuMessageScript621[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(900),
+    MSG_SET_TEXT(US_JP(900, 904)),
     MSG_END,
 };
 
 s32 menuMessageScript622[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(901),
+    MSG_SET_TEXT(US_JP(901, 905)),
     MSG_END,
 };
 
 s32 menuMessageScript623[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(902),
+    MSG_SET_TEXT(US_JP(902, 906)),
     MSG_END,
 };
 
 s32 menuMessageScript624[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(903),
+    MSG_SET_TEXT(US_JP(903, 907)),
     MSG_END,
 };
 
 s32 menuMessageScript625[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(904),
+    MSG_SET_TEXT(US_JP(904, 908)),
     MSG_END,
 };
 
 s32 menuMessageScript626[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(905),
+    MSG_SET_TEXT(US_JP(905, 909)),
     MSG_END,
 };
 
 s32 menuMessageScript627[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(906),
+    MSG_SET_TEXT(US_JP(906, 910)),
     MSG_END,
 };
 
 s32 menuMessageScript628[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(907),
+    MSG_SET_TEXT(US_JP(907, 911)),
     MSG_END,
 };
 
 s32 menuMessageScript629[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(908),
+    MSG_SET_TEXT(US_JP(908, 912)),
     MSG_END,
 };
 
 s32 menuMessageScript630[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(909),
+    MSG_SET_TEXT(US_JP(909, 913)),
     MSG_END,
 };
 
 s32 menuMessageScript631[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(910),
+    MSG_SET_TEXT(US_JP(910, 914)),
     MSG_END,
 };
 
 s32 menuMessageScript632[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(911),
+    MSG_SET_TEXT(US_JP(911, 915)),
     MSG_END,
 };
 
 s32 menuMessageScript633[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(912),
+    MSG_SET_TEXT(US_JP(912, 916)),
     MSG_END,
 };
 
 s32 menuMessageScript634[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(913),
+    MSG_SET_TEXT(US_JP(913, 917)),
     MSG_END,
 };
 
 s32 menuMessageScript635[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(914),
+    MSG_SET_TEXT(US_JP(914, 918)),
     MSG_END,
 };
 
 s32 menuMessageScript636[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(915),
+    MSG_SET_TEXT(US_JP(915, 919)),
     MSG_END,
 };
 
 s32 menuMessageScript637[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(916),
+    MSG_SET_TEXT(US_JP(916, 920)),
     MSG_END,
 };
 
 s32 menuMessageScript638[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(917),
+    MSG_SET_TEXT(US_JP(917, 921)),
     MSG_END,
 };
 
 s32 menuMessageScript639[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(918),
+    MSG_SET_TEXT(US_JP(918, 922)),
     MSG_END,
 };
 
 s32 menuMessageScript640[4] = {
     MSG_BEGIN,
-    MSG_SET_TEXT(919),
+    MSG_SET_TEXT(US_JP(919, 923)),
     MSG_END,
 };
 
@@ -7798,7 +7798,7 @@ s16 menuMessage_step(void) {
             continue;
         case MSG_OP_START_YES_NO:
             menuWork->yesNoStyle = menuWork->messagePc[1];
-            menuWork->yesNoKind = yesNoPromptKinds[menuWork->yesNoStyle];
+            menuWork->yesNoKind = US_JP(yesNoPromptKinds[menuWork->yesNoStyle], 0);
             menuWork->yesNoFirstAnswer = 0;
             child = insertSceneTask(menuMessage_yesNoTask, 2);
             ((ChallengeTask *)child)->phase = 0;

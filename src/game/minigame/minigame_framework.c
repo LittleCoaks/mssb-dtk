@@ -1525,7 +1525,9 @@ void minigameCharSelectUpdate(void) {
                         g_Minigame.selectSlots[i].onBottomControlInd = 0;
                     } else {
                         g_Minigame.selectSlots[i].onBottomControlInd = 1;
+#if VERSION >= VERSION_US
                         g_Minigame.selectSlots[i].charReadyInd = FALSE;
+#endif
                     }
                 }
                 if ((pad->newButtonInput & INPUT_BUTTON_X) && g_Minigame.selectSlots[i].onBottomControlInd == 0) {
@@ -1576,11 +1578,17 @@ void minigameCharSelectUpdate(void) {
                                         if (g_Minigame.selectSlots[k].charID >= 0) {
                                             if (g_Minigame.selectSlots[k].loadedCharID == CHAR_ID_NONE) {
                                                 g_Minigame.selectSlots[k].loadedHandedness = 1;
+#if VERSION <= VERSION_JP
+                                                break;
+#endif
                                             } else {
                                                 g_Minigame.selectSlots[k].charID = CHAR_ID_NONE;
                                                 g_Minigame.selectSlots[k].loadedCharID = CHAR_ID_NONE;
                                                 g_Minigame.charLoadPending[k] = 1;
                                                 g_Minigame.selectSlots[k].confirmedInd = FALSE;
+#if VERSION <= VERSION_JP
+                                                break;
+#endif
                                             }
                                         }
                                         g_Minigame.selectSlotState[k] = MINIGAME_SLOT_STATE_EMPTY;
@@ -1681,9 +1689,11 @@ void minigameCharSelectUpdate(void) {
     if (g_d_GameSettings.exhibitionMatchInd != FALSE) {
         if (g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_OPPONENT_COUNT || (u8)(g_Minigame.charSelectState - MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS) <= MINIGAME_CHAR_SELECT_STATE_OPPONENT_STRENGTH - MINIGAME_CHAR_SELECT_STATE_ADD_OPPONENTS || g_Minigame.charSelectState == MINIGAME_CHAR_SELECT_STATE_DIFFICULTY) {
             if (g_GameLogic.framesInGameStatus_copy >= 30) {
+#if VERSION >= VERSION_US
                 for (i = 0; i < 4; i++) {
                     sel[i] = -1;
                 }
+#endif
                 for (i = 0; i < 4; i++) {
                     sel[i] = -1;
                     if (g_Minigame.selectSlotState[i] != MINIGAME_SLOT_STATE_HUMAN && (g_Controls[i].newButtonInput & INPUT_BUTTON_A)) {
@@ -2457,7 +2467,9 @@ void minigameEndSwitcher(void) {
         g_Minigame.difficultyUnlockedInd = 0;
         g_Minigame.grandPrixUnlockedInd = 0;
         g_Minigame.newRecordRank = 0;
+#if VERSION >= VERSION_US
         g_Minigame.grandPrixFinalHumanCount = 0;
+#endif
         if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
             awardMinigameCoins();
         } else if (g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE ||
@@ -2559,7 +2571,7 @@ void minigameEndSwitcher(void) {
             int slot = g_Minigame.GameMode_MiniGame - MINI_GAME_ID_BOBOMB_DERBY;
             u8 level = g_d_GameSettings._14[slot];
 
-            messageBox_open(9, 0, level - 1, TEXT_BANK_MENUS, level + TEXT_MENUS_MINIGAME_LEVEL_UNLOCKED_BASE);
+            messageBox_open(US_JP(9, 8), 0, level - 1, TEXT_BANK_MENUS, level + TEXT_MENUS_MINIGAME_LEVEL_UNLOCKED_BASE);
             insertSceneTask(messageBox_init, 2);
             g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 0;
             callSfx(0x301);
@@ -2579,7 +2591,7 @@ void minigameEndSwitcher(void) {
         break;
     case TRANSITION_CALCULATION_TYPE_6:
         if (g_GameLogic.framesInGameStatus_copy == 1) {
-            messageBox_open(9, 0, 4, TEXT_BANK_MENUS, TEXT_MENUS_GRAND_PRIX_UNLOCKED);
+            messageBox_open(US_JP(9, 8), 0, 4, TEXT_BANK_MENUS, TEXT_MENUS_GRAND_PRIX_UNLOCKED);
             insertSceneTask(messageBox_init, 2);
             g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 0;
         } else if (g_GameLogic.framesInGameStatus_copy > 150) {

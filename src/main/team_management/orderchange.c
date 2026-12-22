@@ -31,7 +31,7 @@ s8 teamManagement_getCursorPosForPosition(u8 team, int position) {
             return i + 1;
         }
     }
-    OSPanic("orderchange.c", 0xD69, "//OZ 戻り値がありません\b");
+    OSPanic("orderchange.c", US_JP(0xD69, 0xD62), "//OZ 戻り値がありません\b");
     return 0;
 }
 

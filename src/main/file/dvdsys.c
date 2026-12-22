@@ -66,13 +66,20 @@ void manageFileReadingProcess(void) {
         g_DiskLoader.driveStatus = DVDGetDriveStatus();
         g_DiskLoader.driveStatusHandlers[(s8)g_DiskLoader.driveStatus + 1]();
         if (g_DiskLoader.timeoutOn && g_DiskLoader.loadStatus.flags[0] == DVD_READ_ACTIVE && g_DiskLoader.timeout != 0) {
-            switch (g_DiskLoader.driveStatus) {
+            switch (US_JP(g_DiskLoader.driveStatus, (s8)g_DiskLoader.driveStatus)) {
+#if VERSION >= VERSION_US
             case DVD_STATE_END:
                 g_DiskLoader.timeout--;
                 break;
             default:
                 g_DiskLoader.timeout = g_DiskLoader.timeoutReset;
                 break;
+#else
+            case DVD_STATE_END:
+            case DVD_STATE_BUSY:
+                g_DiskLoader.timeout--;
+                break;
+#endif
             }
         }
         switch (g_DiskLoader.loadStatus.flags[0]) {
@@ -256,17 +263,17 @@ void* ARAMTransfer(void* file, s32 destination, s32 mode, s32 aram) {
         if (g_DiskLoader.loadType == 0 || g_DiskLoader.loadType == 3) {
             destination = (s32)_OSAllocFromHeap(0x20, ALIGN_NEXT(g_DiskLoader.diskSize & 0x0FFFFFFF, ARQ_DMA_ALIGNMENT));
         } else if (g_DiskLoader.loadType == 2) {
-            OSPanic("dvdsys.c", 554, "ARAM直接転送の場合は読込先アドレスが必須です。\n");
+            OSPanic("dvdsys.c", US_JP(554, 543), "ARAM直接転送の場合は読込先アドレスが必須です。\n");
         } else {
             destination = (s32)_OSAllocFromHeap(0x20, size);
         }
     }
     if ((u32)aram == 0) {
         if (g_DiskLoader.loadType == 3) {
-            OSPanic("dvdsys.c", 564, "ARAM->RAM転送の場合はARAMアドレスが必須です。\n");
+            OSPanic("dvdsys.c", US_JP(564, 553), "ARAM->RAM転送の場合はARAMアドレスが必須です。\n");
         }
         if (g_DiskLoader.loadType == 4) {
-            OSPanic("dvdsys.c", 568, "ARAM->RAM転送の場合はARAMアドレスが必須です。\n");
+            OSPanic("dvdsys.c", US_JP(568, 557), "ARAM->RAM転送の場合はARAMアドレスが必須です。\n");
         }
     }
     g_DiskLoader.readSize = size;
@@ -312,8 +319,12 @@ void* ARAMTransfer(void* file, s32 destination, s32 mode, s32 aram) {
         DVDReadAsyncPrio(g_DiskLoader.fileInfo, (void*)destination, g_DiskLoader.chunk, g_DiskLoader.diskOffset, diskReadCallback, 2);
     }
     if (g_DiskLoader.timeoutOn) {
+#if VERSION >= VERSION_US
         u32 t = size * 180;
         g_DiskLoader.timeout = g_DiskLoader.timeoutReset = (t >> 21) < 180 ? 180 : t >> 22;
+#else
+        g_DiskLoader.timeout = g_DiskLoader.timeoutReset;
+#endif
     }
     return result;
 }

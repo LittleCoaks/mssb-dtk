@@ -13,6 +13,7 @@
 #include "Dolphin/gx.h"
 #include "main/ui/File_0x800204cc.h"
 #include "main/system/scene_task_list.h"
+#include "main/file/assets.h"
 #include "menus/challenge/challenge_work.h"
 
 // The scene task of afterMatch_drawTask.
@@ -61,6 +62,10 @@ DebugMenuText debugMenuText_afterMatch = {
 };
 
 GXColor afterMatchClearColor = { 0, 0, 0, 0 };
+#if VERSION <= VERSION_JP
+/* Nothing reads these two file records. */
+u32 lbl_2_data_2E78[8] = { ASSET_TEX_MENU_SCREEN_BACKGROUNDS_TEAM_SETUP, ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS };
+#endif
 
 // .text:0x0001A420 size:0xA8 mapped:0x806594B4
 BOOL challenge_applyResultAndCheckCleared(void) {

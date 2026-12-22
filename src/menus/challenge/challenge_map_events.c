@@ -480,12 +480,13 @@ void mapEvent_playerLoseAnim(void) {
         break;
     case 1:
         if (task->timer-- == 0) {
-            task->timer = 80;
+            task->timer = US_JP(80, 60);
             mapActor_setState(MAP_ACTOR_PLAYER, MAP_ACTOR_STATE_LOSE);
             task->phase = 2;
         }
         break;
     case 2:
+#if VERSION >= VERSION_US
         if ((challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_PEACH &&
              challengeState->currentNode == 11) ||
             (challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_BOWSER &&
@@ -493,7 +494,9 @@ void mapEvent_playerLoseAnim(void) {
             if (task->timer-- == 0) {
                 task->phase = 3;
             }
-        } else if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER) != 0) {
+        } else
+#endif
+        if (mapModels_isActorAnimAtStart(MAP_ACTOR_PLAYER) != 0) {
             task->phase = 3;
         }
         break;
@@ -765,7 +768,7 @@ void mapEvent_openFinalAreaCutscene(void) {
         }
         break;
     case 3:
-        largeMenuTable->flags[MENU_REQUEST_SHOW][47] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_SHOW][US_JP(47, 46)] = TRUE;
         task->timer = 200;
         task->phase = 4;
         break;
@@ -873,7 +876,7 @@ void mapEvent_finalAreaCutsceneAsBowser(void) {
         }
         break;
     case 3:
-        largeMenuTable->flags[MENU_REQUEST_SHOW][47] = TRUE;
+        largeMenuTable->flags[MENU_REQUEST_SHOW][US_JP(47, 46)] = TRUE;
         task->timer = 200;
         task->phase = 4;
         break;

@@ -35,6 +35,7 @@
 #include "stl/math.h"
 #include "main/system/memory_stack.h"
 #include "musyx/musyx.h"
+#include "main/system/system_state.h"
 #include "game/minigame/minigame_framework.h"
 #include "game/stadium/sta_c5.h"
 #include "game/minigame/minigame_tables.h"
@@ -1909,6 +1910,15 @@ void sD_FireBarBurnPlayers(void) {
 void sD_PushCoinsOutOfPillar(void) {
     u32 i;
 
+#if VERSION <= VERSION_JP
+    for (i = 0; i < 4; i++) {
+        Vec* pos = (Vec*)&g_Fielders[i].pos;
+        if (pos != NULL) {
+            sD_KeepOutOfPillar(pos);
+        }
+    }
+
+#endif
     for (i = 0; i < 100; i++) {
         if (g_Minigame.coinState[i] == SD_COIN_STATE_LOOSE && g_Minigame.coinPos[i].y < 3.0f) {
             sD_KeepOutOfPillar((Vec*)&g_Minigame.coinPos[i]);

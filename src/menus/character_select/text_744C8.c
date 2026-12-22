@@ -27,11 +27,17 @@
 
 extern MenuCursors menuCursors;
 
+/* The Japanese release has the dictionary on the main menu, as option 5. */
+#define MAIN_MENU_OPTIONS US_JP(7, 8)
+
 extern GameSetUpStep gameSetUpStep;
 extern SceneChangeState sceneTransition;
 extern menuControlStruct *menuControlVariables;
 
 s32 mainMenuHeldCursor[0x37C / sizeof(s32)];
+#if VERSION <= VERSION_JP
+s32 lbl_2_bss_A844_GYQJ01;
+#endif
 s32 mainMenuCursorShown;
 
 s32 getUIPartColor(MenuScene *scene, s32 handle, s32 part, s32 frame);
@@ -76,11 +82,11 @@ static MatchFileDescriptor MenuCommonTexFiles_text744C8[16] = {
 };
 
 UIRecordDescriptor menuBackgroundLayout[6] = {
-    { 0, 301, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, 301, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, 291, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, 0, 1, 0.0f, 0, 1, 0 },
-    { 0, 291, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 22, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, 302, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 21, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(301, 297), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(301, 297), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, 0, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(291, 287), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 22, 1, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(302, 298), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 21, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
     { UI_DESC_END },
 };
 
@@ -97,14 +103,14 @@ UIRecordDescriptor cssTeamPanelLayout[237] = {
     { 0, 75, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 1, 1, 0.0f, 0, 1, 0 },
     { 0, 76, { 0.0f, 0.0f }, 0xFFFFFFFF, 2, 19, 0, 1, 0.0f, 0, 1, 1 },
     { 0, 76, { 0.0f, 0.0f }, 0xFFFFFFFF, 2, 19, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, 306, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 0, 1, 0.0f, 0, 1, 1 },
-    { 0, 306, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, 307, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 12, 1, 0.0f, 0, 1, 0 },
-    { 0, 307, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 13, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(306, 302), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 0, 1, 0.0f, 0, 1, 1 },
+    { 0, US_JP(306, 302), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 19, 1, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(307, 303), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 12, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(307, 303), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 13, 1, 0.0f, 0, 1, 0 },
     { 0, 2, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 14, 15, 0.0f, 0, 1, 0 },
     { 0, 2, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 15, 15, 0.0f, 0, 1, 0 },
-    { 0, 309, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 1, 0.0f, 0, 1, 1 },
-    { 0, 309, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 1, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(309, 305), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 0, 1, 0.0f, 0, 1, 1 },
+    { 0, US_JP(309, 305), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 1, 1, 0.0f, 0, 1, 0 },
     { 0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 18, 15, 0.0f, 0, 1, 0 },
     { 0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 6, 19, 15, 0.0f, 0, 1, 0 },
     { 0, 69, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 18, 2, 1, 0.0f, 0, 1, 1 },
@@ -324,10 +330,13 @@ UIRecordDescriptor cssTeamPanelLayout[237] = {
     { UI_DESC_END },
 };
 
-UIRecordDescriptor mainMenuButtonLayout[35] = {
+UIRecordDescriptor mainMenuButtonLayout[US_JP(35, 39)] = {
     { 0, 52, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 6, 0.0f, 0, 1, 0 },
     { 0, 58, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, UI_NO_PARENT, 6, 0.0f, 0, 1, 0 },
     { 0, 56, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, UI_NO_PARENT, 6, 0.0f, 0, 1, 0 },
+#if VERSION <= VERSION_JP
+    { 0, 57, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 2, 6, 0.0f, 0, 1, 7 },
+#endif
     { 0, 57, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 2, 6, 0.0f, 0, 1, 6 },
     { 0, 57, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 2, 6, 0.0f, 0, 1, 5 },
     { 0, 57, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 2, 6, 0.0f, 0, 1, 4 },
@@ -335,6 +344,9 @@ UIRecordDescriptor mainMenuButtonLayout[35] = {
     { 0, 57, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 2, 6, 0.0f, 0, 1, 2 },
     { 0, 57, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 2, 6, 0.0f, 0, 1, 1 },
     { 0, 57, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 8, 2, 6, 0.0f, 0, 1, 0 },
+#if VERSION <= VERSION_JP
+    { 0, 59, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 2, 6, 0.0f, 0, 1, 7 },
+#endif
     { 0, 59, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 2, 6, 0.0f, 0, 1, 6 },
     { 0, 59, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 2, 6, 0.0f, 0, 1, 5 },
     { 0, 59, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, 2, 6, 0.0f, 0, 1, 4 },
@@ -349,6 +361,12 @@ UIRecordDescriptor mainMenuButtonLayout[35] = {
     { 0, 55, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 7, 6, 0.0f, 0, 1, 0 },
     { 0, 55, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 8, 6, 0.0f, 0, 1, 0 },
     { 0, 55, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 9, 6, 0.0f, 0, 1, 0 },
+#if VERSION <= VERSION_JP
+    { 0, 55, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 10, 6, 0.0f, 0, 1, 0 },
+#endif
+#if VERSION <= VERSION_JP
+    { 0, 53, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 2, 6, 0.0f, 0, 1, 7 },
+#endif
     { 0, 53, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 2, 6, 0.0f, 0, 1, 6 },
     { 0, 53, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 2, 6, 0.0f, 0, 1, 5 },
     { 0, 53, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 2, 6, 0.0f, 0, 1, 4 },
@@ -357,8 +375,8 @@ UIRecordDescriptor mainMenuButtonLayout[35] = {
     { 0, 53, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 2, 6, 0.0f, 0, 1, 1 },
     { 0, 53, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 2, 6, 0.0f, 0, 1, 0 },
     { 0, 49, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 8, UI_NO_PARENT, 6, 0.0f, 0, 1, 0 },
-    { 0, 48, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, 31, 6, 0.0f, 0, 1, 0 },
-    { 0, 48, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, 31, 6, 0.0f, 0, 1, 0 },
+    { 0, 48, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 7, US_JP(31, 35), 6, 0.0f, 0, 1, 0 },
+    { 0, 48, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 7, US_JP(31, 35), 6, 0.0f, 0, 1, 0 },
     { UI_DESC_END },
 };
 
@@ -618,7 +636,10 @@ void css_showCharacterStats(MenuScene *scene, s32 channel) {
         CHANNEL_RECORD(scene, channel, 0xAE)->frame = variant << 16;
     } else {
         CHANNEL_RECORD(scene, channel, 0xB2)->flags &= ~UI_FLAG_VISIBLE;
-        if (cssWork.lineupCursor[channel] != CSS_LINEUP_CURSOR_DONE && cssWork.lineupCursor[channel] != CSS_LINEUP_CURSOR_RANDOM) {
+#if VERSION >= VERSION_US
+        if (cssWork.lineupCursor[channel] != CSS_LINEUP_CURSOR_DONE && cssWork.lineupCursor[channel] != CSS_LINEUP_CURSOR_RANDOM)
+#endif
+        {
             CHANNEL_RECORD(scene, channel, 0xAE)->flags |= UI_FLAG_VISIBLE;
             CHANNEL_RECORD(scene, channel, 0xAE)->frame = 0;
         }
@@ -678,7 +699,9 @@ s32 css_getVariantColor(E(s32, CHAR_ID) character) {
     case CHAR_ID_TOAD_BLUE:
     case CHAR_ID_MAGIKOOPA_BLUE:
     case CHAR_ID_SHYGUY_BLUE:
+#if VERSION >= VERSION_US
     case CHAR_ID_DRYBONES_BLUE:
+#endif
     case CHAR_ID_BRO_BOOMERANG:
         return 2;
     case CHAR_ID_PIANTA_YELLOW:
@@ -698,6 +721,9 @@ s32 css_getVariantColor(E(s32, CHAR_ID) character) {
     case CHAR_ID_TOAD_PURPLE:
         return 5;
     case CHAR_ID_SHYGUY_BLACK:
+#if VERSION <= VERSION_JP
+    case CHAR_ID_DRYBONES_BLUE:
+#endif
         return 6;
     default:
         return 0;
@@ -715,11 +741,14 @@ void mainMenu_initButtonScene(void) {
     int i;
 
     addGraphicsElementToScene(node = currentDrawingItem, mainMenuButtonLayout);
-    for (i = 0; i < 7; i++) {
-        overrideUIPartTexture(node, i + 0x18, 1, 0x36, i);
+    for (i = 0; i < MAIN_MENU_OPTIONS; i++) {
+        overrideUIPartTexture(node, i + US_JP(0x18, 0x1B), 1, 0x36, i);
     }
-    overrideUIPartTexture(node, 0x20, 1, 0x32, 0);
+    overrideUIPartTexture(node, US_JP(0x20, 0x24), 1, 0x32, 0);
     mainMenuCursorShown = menuCursors.mainMenu;
+#if VERSION <= VERSION_JP
+    lbl_2_bss_A844_GYQJ01 = menuCursors.promptTimer;
+#endif
     currentDrawingItem->func = mainMenu_updateButtonScene;
 }
 
@@ -756,7 +785,7 @@ void mainMenu_updateButtonScene(void) {
         break;
     case CHAR_SELECT_PROCESS_MAIN_MENU_IDLE:
         if (cursorLockStateIs(SET_UP_STEP_START)) {
-            handle = cursor + 0x11;
+            handle = cursor + US_JP(0x11, 0x13);
             SCENE_RECORD(scene, handle)->frame = 14 << 16;
             SCENE_RECORD(scene, handle)->playMode = UI_PLAY_FORWARD;
             gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_PLAYING;
@@ -770,7 +799,7 @@ void mainMenu_updateButtonScene(void) {
                 mainMenuCursorShown = mainMenuHeldCursor[0];
                 MAIN_MENU_MOVE_HELD = 0;
             } else {
-                handle = cursor + 0x11;
+                handle = cursor + US_JP(0x11, 0x13);
                 if (isAnimationDone(scene, handle, 55) == TRUE) {
                     SCENE_RECORD(scene, handle)->frame = 14 << 16;
                     SCENE_RECORD(scene, handle)->playMode = UI_PLAY_FORWARD;
@@ -780,13 +809,13 @@ void mainMenu_updateButtonScene(void) {
         break;
     case CHAR_SELECT_PROCESS_MAIN_MENU_CONFIRM:
         if (cursorLockStateIs(SET_UP_STEP_START)) {
-            CHANNEL_RECORD(scene, cursor, 0x11)->frame = 55 << 16;
-            CHANNEL_RECORD(scene, cursor, 0x11)->playMode = UI_PLAY_FORWARD;
+            CHANNEL_RECORD(scene, cursor, US_JP(0x11, 0x13))->frame = 55 << 16;
+            CHANNEL_RECORD(scene, cursor, US_JP(0x11, 0x13))->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
             gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_PLAYING;
         }
         if (gameSetUpStep.stepFlags[1][0] == SET_UP_STEP_PLAYING) {
-            if (isAnimationDone(scene, cursor + 0x11, 65) == TRUE) {
+            if (isAnimationDone(scene, cursor + US_JP(0x11, 0x13), 65) == TRUE) {
                 makeCursorMovable(0);
                 gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_DONE;
             }
@@ -802,24 +831,24 @@ void mainMenu_startOpenAnim(MenuScene *scene) {
 
     current = menuCursors.mainMenu;
     if (cursorLockStateIs(SET_UP_STEP_START)) {
-        for (i = 0; i < 7; i++) {
+        for (i = 0; i < MAIN_MENU_OPTIONS; i++) {
             if (current == i) {
                 CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
                 CHANNEL_RECORD(scene, i, 3)->frame = 0;
                 CHANNEL_RECORD(scene, i, 3)->playMode = UI_PLAY_FORWARD;
-                CHANNEL_RECORD(scene, i, 0x18)->frame = 0;
-                CHANNEL_RECORD(scene, i, 0x18)->playMode = UI_PLAY_FORWARD;
+                CHANNEL_RECORD(scene, i, US_JP(0x18, 0x1B))->frame = 0;
+                CHANNEL_RECORD(scene, i, US_JP(0x18, 0x1B))->playMode = UI_PLAY_FORWARD;
             } else {
-                CHANNEL_RECORD(scene, i, 0x18)->frame = 0;
-                CHANNEL_RECORD(scene, i, 0x18)->playMode = UI_PLAY_STOP;
+                CHANNEL_RECORD(scene, i, US_JP(0x18, 0x1B))->frame = 0;
+                CHANNEL_RECORD(scene, i, US_JP(0x18, 0x1B))->playMode = UI_PLAY_STOP;
                 CHANNEL_RECORD(scene, i, 3)->flags &= ~UI_FLAG_VISIBLE;
             }
         }
         if (sceneTransition.state != SCENE_TRANSITION_NONE) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
         }
-        SCENE_RECORD(scene, 0x20)->frame = 0;
-        SCENE_RECORD(scene, 0x20)->playMode = UI_PLAY_FORWARD;
+        SCENE_RECORD(scene, US_JP(0x20, 0x24))->frame = 0;
+        SCENE_RECORD(scene, US_JP(0x20, 0x24))->playMode = UI_PLAY_FORWARD;
         makeCursorUnmovable(0);
         gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_PLAYING;
     }
@@ -836,13 +865,13 @@ void mainMenu_endOpenAnim(MenuScene *scene) {
     if (cursorLockStateIs(SET_UP_STEP_PLAYING)) {
         ready = 0;
         expected = 0;
-        for (i = 0; i < 7; i++) {
+        for (i = 0; i < MAIN_MENU_OPTIONS; i++) {
             if (current == i) {
                 expected++;
                 ready += isAnimationDone(scene, i + 3, 14);
             }
         }
-        ready += isAnimationDone(scene, 0x20, 10);
+        ready += isAnimationDone(scene, US_JP(0x20, 0x24), 10);
         if (ready == expected + 1) {
             makeCursorMovable(0);
             gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_DONE;
@@ -876,7 +905,7 @@ void mainMenu_startCursorMoveAnim(MenuScene *scene) {
     current = menuCursors.mainMenu;
     previous = menuCursors.mainMenuPrev;
     if (cursorLockStateIs(SET_UP_STEP_START)) {
-        for (i = 0; i < 7; i++) {
+        for (i = 0; i < MAIN_MENU_OPTIONS; i++) {
             if (Static_Stats_Tables.controllerInputs[0].newInput == 0 && Static_Stats_Tables.controllerInputs[0].processedInput != 0) {
                 MAIN_MENU_MOVE_HELD = 1;
                 if (current == i) {
@@ -886,12 +915,12 @@ void mainMenu_startCursorMoveAnim(MenuScene *scene) {
                 } else {
                     CHANNEL_RECORD(scene, i, 3)->flags &= ~UI_FLAG_VISIBLE;
                 }
-                SCENE_RECORD(scene, 0x20)->frame = 10 << 16;
-                SCENE_RECORD(scene, 0x21)->frame = 0;
-                overrideUIPartTexture(scene, 0x20, 1, 0x32, current);
-                overrideUIPartTexture(scene, 0x21, 1, 0x32, previous);
-                SCENE_RECORD(scene, 0x20)->playMode = UI_PLAY_STOP;
-                SCENE_RECORD(scene, 0x21)->playMode = UI_PLAY_STOP;
+                SCENE_RECORD(scene, US_JP(0x20, 0x24))->frame = 10 << 16;
+                SCENE_RECORD(scene, US_JP(0x21, 0x25))->frame = 0;
+                overrideUIPartTexture(scene, US_JP(0x20, 0x24), 1, 0x32, current);
+                overrideUIPartTexture(scene, US_JP(0x21, 0x25), 1, 0x32, previous);
+                SCENE_RECORD(scene, US_JP(0x20, 0x24))->playMode = UI_PLAY_STOP;
+                SCENE_RECORD(scene, US_JP(0x21, 0x25))->playMode = UI_PLAY_STOP;
             } else {
                 s32 frame;
                 s32 mode;
@@ -906,33 +935,33 @@ void mainMenu_startCursorMoveAnim(MenuScene *scene) {
                 } else {
                     CHANNEL_RECORD(scene, i, 3)->flags &= ~UI_FLAG_VISIBLE;
                 }
-                if (mainMenuCursorShown == 0 && current == 6 && i == mainMenuCursorShown) {
+                if (mainMenuCursorShown == 0 && current == MAIN_MENU_OPTIONS - 1 && i == mainMenuCursorShown) {
                     CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
                     CHANNEL_RECORD(scene, i, 3)->frame = 8 << 16;
                     CHANNEL_RECORD(scene, i, 3)->playMode = UI_PLAY_BACKWARD;
-                } else if (mainMenuCursorShown == 6 && current == 0 && i == mainMenuCursorShown) {
+                } else if (mainMenuCursorShown == MAIN_MENU_OPTIONS - 1 && current == 0 && i == mainMenuCursorShown) {
                     CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
                     CHANNEL_RECORD(scene, i, 3)->frame = 45 << 16;
                     CHANNEL_RECORD(scene, i, 3)->playMode = UI_PLAY_FORWARD;
                 }
-                SCENE_RECORD(scene, 0x20)->frame = 0;
-                SCENE_RECORD(scene, 0x21)->frame = 10 << 16;
-                overrideUIPartTexture(scene, 0x20, 1, 0x32, current);
-                overrideUIPartTexture(scene, 0x21, 1, 0x32, previous);
-                SCENE_RECORD(scene, 0x20)->playMode = UI_PLAY_FORWARD;
-                SCENE_RECORD(scene, 0x21)->playMode = UI_PLAY_FORWARD;
+                SCENE_RECORD(scene, US_JP(0x20, 0x24))->frame = 0;
+                SCENE_RECORD(scene, US_JP(0x21, 0x25))->frame = 10 << 16;
+                overrideUIPartTexture(scene, US_JP(0x20, 0x24), 1, 0x32, current);
+                overrideUIPartTexture(scene, US_JP(0x21, 0x25), 1, 0x32, previous);
+                SCENE_RECORD(scene, US_JP(0x20, 0x24))->playMode = UI_PLAY_FORWARD;
+                SCENE_RECORD(scene, US_JP(0x21, 0x25))->playMode = UI_PLAY_FORWARD;
             }
         }
-        CHANNEL_RECORD(scene, current, 0x18)->frame = 0;
-        CHANNEL_RECORD(scene, current, 0x18)->playMode = UI_PLAY_FORWARD;
-        CHANNEL_RECORD(scene, previous, 0x18)->frame = 0;
-        CHANNEL_RECORD(scene, previous, 0x18)->playMode = UI_PLAY_STOP;
+        CHANNEL_RECORD(scene, current, US_JP(0x18, 0x1B))->frame = 0;
+        CHANNEL_RECORD(scene, current, US_JP(0x18, 0x1B))->playMode = UI_PLAY_FORWARD;
+        CHANNEL_RECORD(scene, previous, US_JP(0x18, 0x1B))->frame = 0;
+        CHANNEL_RECORD(scene, previous, US_JP(0x18, 0x1B))->playMode = UI_PLAY_STOP;
         if (MAIN_MENU_MOVE_HELD == 0) {
-            CHANNEL_RECORD(scene, current, 0x11)->frame = 0;
-            CHANNEL_RECORD(scene, current, 0x11)->playMode = UI_PLAY_FORWARD;
+            CHANNEL_RECORD(scene, current, US_JP(0x11, 0x13))->frame = 0;
+            CHANNEL_RECORD(scene, current, US_JP(0x11, 0x13))->playMode = UI_PLAY_FORWARD;
         } else {
-            CHANNEL_RECORD(scene, current, 0x11)->frame = 0;
-            CHANNEL_RECORD(scene, current, 0x11)->playMode = UI_PLAY_STOP;
+            CHANNEL_RECORD(scene, current, US_JP(0x11, 0x13))->frame = 0;
+            CHANNEL_RECORD(scene, current, US_JP(0x11, 0x13))->playMode = UI_PLAY_STOP;
         }
         if (MAIN_MENU_MOVE_HELD == 0) {
             makeCursorUnmovable(0);
@@ -947,36 +976,45 @@ void mainMenu_endCursorMoveAnim(MenuScene *scene) {
     s32 ready;
     s32 expected;
     s32 current;
+#if VERSION <= VERSION_JP
+    s32 other;
+#endif
 
     current = menuCursors.mainMenu;
+#if VERSION <= VERSION_JP
+    other = menuCursors.promptTimer;
+#endif
     if (cursorLockStateIs(SET_UP_STEP_PLAYING)) {
         ready = 0;
         expected = 0;
         if (MAIN_MENU_MOVE_HELD == 0) {
-            for (i = 0; i < 7; i++) {
+            for (i = 0; i < MAIN_MENU_OPTIONS; i++) {
                 s32 endFrame = mainMenu_getCursorEndFrame(current);
 
                 if (menuCursors.mainMenu == i) {
                     expected++;
                     ready += isAnimationDone(scene, i + 3, endFrame);
                 }
-                if (mainMenuCursorShown == 0 && current == 6 && i == mainMenuCursorShown) {
+                if (mainMenuCursorShown == 0 && current == MAIN_MENU_OPTIONS - 1 && i == mainMenuCursorShown) {
                     expected++;
                     ready += isAnimationDone(scene, i + 3, 0);
-                } else if (mainMenuCursorShown == 6 && current == 0 && i == mainMenuCursorShown) {
+                } else if (mainMenuCursorShown == MAIN_MENU_OPTIONS - 1 && current == 0 && i == mainMenuCursorShown) {
                     expected++;
                     ready += isAnimationDone(scene, i + 3, 54);
                 }
             }
-            ready += isAnimationDone(scene, current + 0x11, 14);
+            ready += isAnimationDone(scene, current + US_JP(0x11, 0x13), 14);
             expected += 2;
-            ready += isAnimationDone(scene, 0x20, 10);
+            ready += isAnimationDone(scene, US_JP(0x20, 0x24), 10);
         }
         if (ready == expected) {
             if (MAIN_MENU_MOVE_HELD) {
                 mainMenuHeldCursor[0] = mainMenuCursorShown;
             }
             mainMenuCursorShown = current;
+#if VERSION <= VERSION_JP
+            lbl_2_bss_A844_GYQJ01 = other;
+#endif
             MAIN_MENU_HOLD_ENDED = 0;
             if (MAIN_MENU_MOVE_HELD == 0) {
                 makeCursorMovable(0);
@@ -991,13 +1029,13 @@ void mainMenu_endCursorMoveAnim(MenuScene *scene) {
 s32 mainMenu_getCursorStartFrame(s32 cursor) {
     s32 frame;
 
-    if (mainMenuCursorShown == 0 && cursor == 6) {
+    if (mainMenuCursorShown == 0 && cursor == US_JP(6, 7)) {
         if (MAIN_MENU_HOLD_ENDED) {
             frame = 54;
         } else {
             frame = 54;
         }
-    } else if (mainMenuCursorShown == 6 && cursor == 0) {
+    } else if (mainMenuCursorShown == US_JP(6, 7) && cursor == 0) {
         if (MAIN_MENU_HOLD_ENDED) {
             frame = 8;
         } else {
@@ -1021,10 +1059,10 @@ s32 mainMenu_getCursorStartFrame(s32 cursor) {
 
 // .text:0x00073B94 size:0x5C
 s32 mainMenu_getCursorEndFrame(s32 cursor) {
-    if (mainMenuCursorShown == 0 && cursor == 6) {
+    if (mainMenuCursorShown == 0 && cursor == US_JP(6, 7)) {
         return 45;
     }
-    if (mainMenuCursorShown == 6 && cursor == 0) {
+    if (mainMenuCursorShown == US_JP(6, 7) && cursor == 0) {
         return 14;
     }
     if (mainMenuCursorShown <= cursor) {
@@ -1037,10 +1075,10 @@ s32 mainMenu_getCursorEndFrame(s32 cursor) {
 
 // .text:0x00073B54 size:0x40
 s32 mainMenu_getCursorPlayMode(s32 cursor) {
-    if (mainMenuCursorShown == 0 && cursor == 6) {
+    if (mainMenuCursorShown == 0 && cursor == US_JP(6, 7)) {
         return UI_PLAY_BACKWARD;
     }
-    if (mainMenuCursorShown == 6 && cursor == 0) {
+    if (mainMenuCursorShown == US_JP(6, 7) && cursor == 0) {
         return UI_PLAY_FORWARD;
     }
     return UI_PLAY_FORWARD;

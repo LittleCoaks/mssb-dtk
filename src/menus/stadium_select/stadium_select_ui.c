@@ -29,6 +29,10 @@ extern u8 menuFxVolumes[];
 extern u8 lbl_803CBBC4[];
 
 void initMenuHeaderScene(void);
+#if VERSION <= VERSION_JP
+void setNtsc480iMode(void);
+void setProgressiveModeFlag(s32 value);
+#endif
 void css_initTeamPanelsTask(void);
 void sndFXStartEx(s32 sfxId, u8 volume, u32 pan, s32 unk);
 
@@ -85,9 +89,9 @@ static UIRecordDescriptor stadiumSelectLayout[] = {
     { 0, 27, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 5, 6, 0.0f, 0, 1, 1 },
     { 0, 27, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 5, 5, 6, 0.0f, 0, 1, 0 },
     { UI_DESC_END },
-    { 0, 301, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, 301, { 0.0f, 0.0f }, 0xFFFFFF00, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, 302, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(301, 297), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(301, 297), { 0.0f, 0.0f }, 0xFFFFFF00, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(302, 298), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
     { UI_DESC_END },
 };
 static UIRecordDescriptor challengeDifficultyLayout[] = {
@@ -141,7 +145,8 @@ static inline s16 stadiumPreviewIcon(s32 current, s16 special) {
     return locked ? special : stadiumCursorToStadiumID[current];
 }
 
-#define PROMPT_TIMEOUT 600 /* idle frames until the prompt confirms by itself */
+#define PROMPT_TIMEOUT US_JP(600, 1200) /* idle frames until the prompt confirms by itself */
+#define PROMPT_TIMER US_JP(menuCursors.mainMenuPrev, menuCursors.promptTimer)
 
 // .text:0x00085310 size:0x1A0 mapped:0x806C43A4
 BOOL twoChoicePrompt_handleInput(u16 held, u16 buttons, u32 repeat) {
@@ -172,11 +177,11 @@ BOOL twoChoicePrompt_handleInput(u16 held, u16 buttons, u32 repeat) {
     }
 
     if ((held | buttons | repeat16) != 0) {
-        menuCursors.mainMenuPrev = PROMPT_TIMEOUT;
+        PROMPT_TIMER = PROMPT_TIMEOUT;
     } else {
-        s32 remaining = menuCursors.mainMenuPrev - 1;
+        s32 remaining = PROMPT_TIMER - 1;
 
-        menuCursors.mainMenuPrev = remaining;
+        PROMPT_TIMER = remaining;
         if (remaining == 0) {
             updateCharacterSelectProcessCode(0, 3);
             result = TRUE;
@@ -230,6 +235,19 @@ void twoChoicePrompt_updateTask(void) {
     }
 }
 
+#if VERSION <= VERSION_JP
+// The USA release has this in the DOL, as setProgressiveMode.
+void fn_2_84D6C(BOOL enable) {
+    if (enable) {
+        OSSetProgressiveMode(TRUE);
+        setNtsc480iMode();
+    } else {
+        OSSetProgressiveMode(FALSE);
+    }
+    setProgressiveModeFlag(enable);
+}
+
+#endif
 // .text:0x00085160 size:0x48 mapped:0x806C41F4
 void twoChoicePrompt_closeAfterDelayTask(void) {
     if (--currentDrawingItem->state == 0) {
@@ -420,9 +438,13 @@ void stadiumSelect_updateExitAnim(MenuScene *scene) {
         stadiumCursorShown = menuCursors.stadium;
         makeCursorMovable(0);
         gameSetUpStep.stepFlags[7][0] = SET_UP_STEP_DONE;
+#if VERSION >= VERSION_US
         stadiumCursorShown = -1;
         removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
         removeCurrentDrawingItem();
+#else
+        lbl_803CBCD8[4] = 1;
+#endif
     }
 }
 
@@ -776,8 +798,8 @@ void menuBackground_updateTask(void) {
     if (g_MatchInfo.menuBackgroundChangeRequested != 0) {
         SCENE_RECORD(scene, 0)->frame = 0;
         SCENE_RECORD(scene, 1)->frame = 40 << 16;
-        SCENE_RECORD(scene, 2)->elementIndex = g_MatchInfo.menuBackground + 0x123;
-        SCENE_RECORD(scene, 3)->elementIndex = g_MatchInfo.prevMenuBackground + 0x123;
+        SCENE_RECORD(scene, 2)->elementIndex = g_MatchInfo.menuBackground + US_JP(0x123, 0x11F);
+        SCENE_RECORD(scene, 3)->elementIndex = g_MatchInfo.prevMenuBackground + US_JP(0x123, 0x11F);
         SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
         SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
         g_MatchInfo.menuBackgroundChangeRequested = 0;

@@ -10,6 +10,7 @@
 #include "main/effects/particle_effects.h"
 #include "C3/actor.h"
 #include "C3/skinning.h"
+#include "main/system/system_state.h"
 
 // 0x80062BE4-0x80062F38: one translation unit by its .data run (docs/splits.md,
 // 2026-11-21): small particle-effect front ends that skip when the stadium flag is set.
@@ -43,10 +44,6 @@ s8 characterAnimEffectTypes[5][0x36] = {
      0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB,
      0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB},
 };
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} g_System;
 
 // The callee (particle_effects.c) reads only `pos`; this caller passes the burst record too.
 extern void spawnFlareBurst(Vec* pos, RadialParticleParams* params);
@@ -57,14 +54,14 @@ extern void runAnimEventLoopHook(CharacterModel* obj, s32 a, s32 b, f32 frame);
 extern void CTRLBuildMatrix_Flip(Control* control, Mtx m, u32 r5);
 
 void spawnFlareBurstAtPos(Vec* pos) {
-    if (g_System._28 != 1) {
+    if (g_System.animationsFrozen != 1) {
         flareBurstParams.texture = effectTexture;
         spawnFlareBurst(pos, &flareBurstParams);
     }
 }
 
 void spawnFadingFlareAtPos(Vec* pos) {
-    if (g_System._28 != 1 && pos != NULL) {
+    if (g_System.animationsFrozen != 1 && pos != NULL) {
         spawnFadingFlare(pos);
     }
 }
@@ -93,7 +90,7 @@ static inline void spawnBurstAtBone(CharacterModel* obj, int listIndex) {
 
 // Inline copy of spawnActorFlareBurst for flareBurstEffect.
 static inline void spawnBoneBurst(CharacterModel* obj) {
-    if (g_System._28 != 1) {
+    if (g_System.animationsFrozen != 1) {
         int listIndex;
 
         findBurstBone(obj, &listIndex);
@@ -102,7 +99,7 @@ static inline void spawnBoneBurst(CharacterModel* obj) {
 }
 
 void flareBurstEffect(CharacterModel* obj, s32 a, s32 b, f32 frame) {
-    if (g_System._28 != 1) {
+    if (g_System.animationsFrozen != 1) {
         if (frame == 0.5f) {
             spawnBoneBurst(obj);
         }
@@ -111,7 +108,7 @@ void flareBurstEffect(CharacterModel* obj, s32 a, s32 b, f32 frame) {
 }
 
 void spawnActorFlareBurst(CharacterModel* obj) {
-    if (g_System._28 != 1) {
+    if (g_System.animationsFrozen != 1) {
         int listIndex;
 
         findBurstBone(obj, &listIndex);
@@ -122,7 +119,7 @@ void spawnActorFlareBurst(CharacterModel* obj) {
 void runCharacterAnimEffect(CharacterModel* obj, s32 a, s32 b) {
     s32 row = a - 0x28;
 
-    if (g_System._28 != 1) {
+    if (g_System.animationsFrozen != 1) {
         s8* base = characterAnimEffectTypes[row];
 
         runAnimEffectOfType(base[obj->charId], obj, a, b);

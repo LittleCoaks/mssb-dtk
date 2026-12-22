@@ -1014,6 +1014,7 @@ void soundControl(void) {
                 return;
             }
             if (!g_d_GameSettings.exhibitionMatchInd) {
+#if VERSION >= VERSION_US
                 if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY ||
                     g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
                     if (g_Minigame.winLossResult == 1) {
@@ -1021,7 +1022,9 @@ void soundControl(void) {
                     } else {
                         track = MUSIC_TRACK_CHALLENGE_MINIGAME_LOST;
                     }
-                } else {
+                } else
+#endif
+                {
                     roster = g_Minigame.soloPlayerSlot;
                     if (g_Minigame.playerSlots.rank[roster] == 1 &&
                         g_Minigame.challenge_minigame_haven_tWonYetIndicator == 0) {
@@ -1846,7 +1849,7 @@ int initializeStadiumObjectEmitter(int soundId, Vec* pos, Vec* vel, int emitterT
         }
     }
     if (i == SOUND_EMITTER_COUNT) {
-        OSPanic("m_sound.c", 0xE4C, "No Empty Emitter");
+        OSPanic("m_sound.c", US_JP(0xE4C, 0xE3B), "No Empty Emitter");
     }
     return -1;
 }

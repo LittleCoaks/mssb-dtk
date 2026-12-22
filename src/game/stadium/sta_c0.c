@@ -121,7 +121,12 @@ void loadMarioStadium(void** files) {
     processStadiumFileObjects(marioStadiumFileTypes, 9, (u8*)files, ids);
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES &&
         g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
+#if VERSION >= VERSION_US
         scoreboardDigits_start(files[0], SCOREBOARD_DIGITS_TEXTURE);
+#else
+        scoreboardDigits_setTexture(files[0], SCOREBOARD_DIGITS_TEXTURE);
+        scoreboardDigits_start();
+#endif
     }
 
     tree = marioStadiumTrees;

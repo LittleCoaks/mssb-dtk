@@ -32,10 +32,12 @@ u8 lbl_3_data_F4A8[0x28] = {
     0x05, 0x07, 0x04, 0x06,
 };
 
+#if VERSION >= VERSION_US
 u8 inningOrdinalSuffixFrames[0x10] = {
     0x00, 0x01, 0x02, 0x03, 0x03, 0x03, 0x03, 0x03,
     0x03, 0x03, 0x03, 0x03, 0x00, 0x00, 0x00, 0x00,
 };
+#endif
 
 extern s16 chargePitchFrames[];
 extern u16 characterClassIconFrames[];
@@ -163,9 +165,9 @@ void init_BallStrikeOutHud(void) {
 
     if (scene->hideOuts != 0) {
         for (i = 1; i < 6; i++) {
-            HUD_RECORD(scene, i)->elementIndex = 0x104;
+            HUD_RECORD(scene, i)->elementIndex = US_JP(0x104, 0x0FE);
         }
-        HUD_RECORD(scene, 0)->elementIndex = 0x103;
+        HUD_RECORD(scene, 0)->elementIndex = US_JP(0x103, 0x0FD);
         HUD_RECORD(scene, 6)->flags &= ~UI_FLAG_VISIBLE;
         HUD_RECORD(scene, 7)->flags &= ~UI_FLAG_VISIBLE;
     }
@@ -247,7 +249,7 @@ void updateBallStrikeOutHud(DrawingSceneStruct* node) {
                 state = 2;
             }
         }
-        setUIPartTextureFromElement(node, i + 1, i + 1, 0x107, state);
+        setUIPartTextureFromElement(node, i + 1, i + 1, US_JP(0x107, 0x101), state);
     }
 
     ((BallStrikeOutScene*)node)->shownStrikes = g_BallsStrikesOuts.strikes;
@@ -266,13 +268,15 @@ void draw_ScoreInningHud(void) {
     HUD_RECORD(scene, 6)->frame = g_GameLogic.logo[1].variationID << 16;
 
     if (g_Scores.halfInning != 0) {
-        HUD_RECORD(scene, 1)->elementIndex = 0x11B;
-        HUD_RECORD(scene, 2)->elementIndex = 0x119;
-        HUD_RECORD(scene, 3)->elementIndex = 0x116;
+        HUD_RECORD(scene, 1)->elementIndex = US_JP(0x11B, 0x115);
+        HUD_RECORD(scene, 2)->elementIndex = US_JP(0x119, 0x113);
+        HUD_RECORD(scene, 3)->elementIndex = US_JP(0x116, 0x110);
     }
 
+#if VERSION >= VERSION_US
     setUIPartTextureFromElement((DrawingSceneStruct*)scene, 3, 1, 0x110, inningOrdinalSuffixFrames[g_Scores.Inning - 1]);
     setUIPartTextureFromElement((DrawingSceneStruct*)scene, 3, 3, 0x110, inningOrdinalSuffixFrames[g_Scores.Inning - 1]);
+#endif
 
     if (g_Scores.Inning >= 10) {
         HUD_RECORD(scene, 7)->flags &= ~UI_FLAG_VISIBLE;
@@ -280,14 +284,14 @@ void draw_ScoreInningHud(void) {
         HUD_RECORD(scene, 9)->flags |= UI_FLAG_VISIBLE;
         HUD_RECORD(scene, 9)->frame = 0;
         HUD_RECORD(scene, 8)->frame = 1 << 16;
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 9, 1, 0x112, g_Scores.Inning / 10);
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 8, 2, 0x112, g_Scores.Inning % 10);
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 9, 4, 0x112, g_Scores.Inning / 10);
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 8, 5, 0x112, g_Scores.Inning % 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 9, 1, US_JP(0x112, 0x10C), g_Scores.Inning / 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 8, 2, US_JP(0x112, 0x10C), g_Scores.Inning % 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 9, 4, US_JP(0x112, 0x10C), g_Scores.Inning / 10);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 8, 5, US_JP(0x112, 0x10C), g_Scores.Inning % 10);
     } else {
         HUD_RECORD(scene, 7)->frame = 2 << 16;
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 7, 3, 0x112, g_Scores.Inning);
-        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 7, 6, 0x112, g_Scores.Inning);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 7, 3, US_JP(0x112, 0x10C), g_Scores.Inning);
+        setUIPartTextureFromElement((DrawingSceneStruct*)scene, 7, 6, US_JP(0x112, 0x10C), g_Scores.Inning);
     }
 
     if (g_Scores.scores[0].total >= 10) {
@@ -769,10 +773,10 @@ void chargeGaugeHud_update(void) {
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0 && g_MatchHudState[MATCH_HUD_AT_BAT_FADE_OUT] != 0) {
         if (g_Batter.chargeStatus != CHARGE_SWING_STAGE_NONE) {
             if (g_Batter.chargeUp < 1.0f) {
-                HUD_RECORD(scene, 2)->elementIndex = 0x49;
+                HUD_RECORD(scene, 2)->elementIndex = US_JP(0x49, 0x48);
                 frame = 75.0f * g_Batter.chargeUp;
             } else {
-                HUD_RECORD(scene, 2)->elementIndex = 0x48;
+                HUD_RECORD(scene, 2)->elementIndex = US_JP(0x48, 0x47);
                 frame = (int)(31.0f * g_Batter.chargeDown) + 75;
             }
             if (g_Batter.chargeDown >= 1.0f) {

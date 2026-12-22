@@ -5,6 +5,10 @@ CI publishes the output directory to the `badges` branch; the README reads
 the files through https://img.shields.io/endpoint.
 
     python tools/progress_badges.py build/GYQE01/report.json badges
+    python tools/progress_badges.py --version GYQJ01 build/GYQJ01/report.json badges
+
+With --version it writes one badge, version_<VERSION>.json: the share of that
+version's code that is linked from source.
 """
 
 import argparse
@@ -19,6 +23,15 @@ from typing import Any, Dict, Tuple
 # There are none left; a new one lowers the Data badge and fails
 # report_compare.py.
 PLACEHOLDER_UNIT = re.compile(r"(^|/)(auto_|common_bss_)")
+
+
+VERSION_LABELS = {
+    "GYQE01": "USA",
+    "GYQJ01": "Japan",
+    "GYQP01": "Europe",
+    "US_DEMO": "USA demo",
+    "JP_DEMO": "Japan demo",
+}
 
 
 def is_placeholder(unit: Dict[str, Any]) -> bool:
@@ -92,6 +105,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("report", type=Path, help="objdiff report.json")
     parser.add_argument("out_dir", type=Path, help="directory to write badges to")
+    parser.add_argument("--version", choices=VERSION_LABELS, help="write only this version's badge")
     args = parser.parse_args()
 
     with open(args.report, "r", encoding="utf-8") as f:
@@ -100,6 +114,15 @@ def main() -> None:
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
     measures = report["measures"]
+    if args.version:
+        write_badge(
+            args.out_dir,
+            f"version_{args.version}",
+            VERSION_LABELS[args.version],
+            percent(measures, "complete_code_percent"),
+        )
+        return
+
     # Share of code bytes that sit in fully matched functions.
     write_badge(args.out_dir, "code", "Code bytes", percent(measures, "matched_code_percent"))
     # Share of functions that match, counted by function rather than by size.

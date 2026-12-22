@@ -120,16 +120,16 @@ void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp) {
   return NULL;
 }
 
-// 3.0, 0.5 and 0.0 for the Newton steps; sndSqrt reads the first two at
-// fixed offsets from the same lis.
+// 3.0, 0.5 and 0.0 for the Newton steps; sndSqrt reads all three through
+// the same lis.
 static const f32 lbl_800E81A8[3] = {3.0f, 0.5f, 0.0f};
 
 asm f64 sndSqrt(register f64 v) {
     nofralloc
     lis r3, (lbl_800E81A8+8)@ha
     lfs f3, (lbl_800E81A8+8)@l(r3)
-    lfs f0, -0x7e58(r3)
-    lfs f2, -0x7e54(r3)
+    lfs f0, lbl_800E81A8@l(r3)
+    lfs f2, (lbl_800E81A8+4)@l(r3)
     fcmpo cr0, f1, f3
     frsqrte f3, f1
     beqlr

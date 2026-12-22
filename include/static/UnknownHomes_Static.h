@@ -293,7 +293,9 @@ typedef struct {
     /* 0x47F9 */ s8 highChemTeammates[2][9][9]; // per roster slot: teammates whose chemistry with it is >= 90 (100 excluded), -1 elsewhere, sorted ascending
     /* 0x489B */ u8 charIsStarred[2][9];
     /* 0x48AD */ u8 _48AD;
+#if VERSION >= VERSION_US
     /* 0x48AE */ u8 useAltVoiceIndex; // set before findCharacterID; makes it return the alternate index for slot 0x11, then cleared
+#endif
     /* 0x48AF */ u8 _48AF[0x48B3 - 0x48AF];
     /* 0x48B3 */ u8 menuMusicStopRequested; // set by stopMenuMusic; no reader found
     /* 0x48B4 */ u8 _48B4[0x48C0 - 0x48B4];

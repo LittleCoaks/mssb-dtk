@@ -73,7 +73,7 @@ static UIRecordDescriptor stealFromAllRecords[6] = {
 
 static UIRecordDescriptor swapPointsRecords[7] = {
     UI_DESC(0x1, 1, 9, UI_NO_PARENT, 14, 0),
-    UI_DESC(0x67, 0, 7, UI_NO_PARENT, 3, 0),
+    UI_DESC(US_JP(0x67, 0x65), 0, 7, UI_NO_PARENT, 3, 0),
     UI_DESC(0x2, 1, 7, 1, 14, 3),
     UI_DESC(0x2, 1, 7, 1, 14, 2),
     UI_DESC(0x2, 1, 7, 1, 14, 1),
@@ -115,129 +115,129 @@ static UIRecordDescriptor slotMachineRecords[16] = {
 static u16 slotSymbolIcons[8] = { 0x0, 0x1, 0x2, 0x3, 0x4, 0x6, 0x7, 0x5 };
 
 static UIRecordDescriptor atBatScoreRecords[46] = {
-    UI_DESC(0x71, 0, 7, UI_NO_PARENT, 3, 0),
-    UI_DESC(0x4B, 0, 7, 0, 3, 3),
-    UI_DESC(0x4B, 0, 7, 0, 3, 2),
-    UI_DESC(0x4B, 0, 7, 0, 3, 1),
-    UI_DESC(0x4B, 0, 7, 0, 3, 0),
-    UI_DESC(0x5C, 0, 7, 1, 3, 0),
-    UI_DESC(0x5C, 0, 7, 2, 3, 0),
-    UI_DESC(0x5C, 0, 7, 3, 3, 0),
-    UI_DESC(0x5C, 0, 7, 4, 3, 0),
-    UI_DESC(0x60, 0, 7, 1, 3, 1),
-    UI_DESC(0x60, 0, 7, 2, 3, 1),
-    UI_DESC(0x60, 0, 7, 3, 3, 1),
-    UI_DESC(0x60, 0, 7, 4, 3, 1),
+    UI_DESC(US_JP(0x71, 0x6F), 0, 7, UI_NO_PARENT, 3, 0),
+    UI_DESC(US_JP(0x4B, 0x49), 0, 7, 0, 3, 3),
+    UI_DESC(US_JP(0x4B, 0x49), 0, 7, 0, 3, 2),
+    UI_DESC(US_JP(0x4B, 0x49), 0, 7, 0, 3, 1),
+    UI_DESC(US_JP(0x4B, 0x49), 0, 7, 0, 3, 0),
+    UI_DESC(US_JP(0x5C, 0x5A), 0, 7, 1, 3, 0),
+    UI_DESC(US_JP(0x5C, 0x5A), 0, 7, 2, 3, 0),
+    UI_DESC(US_JP(0x5C, 0x5A), 0, 7, 3, 3, 0),
+    UI_DESC(US_JP(0x5C, 0x5A), 0, 7, 4, 3, 0),
+    UI_DESC(US_JP(0x60, 0x5E), 0, 7, 1, 3, 1),
+    UI_DESC(US_JP(0x60, 0x5E), 0, 7, 2, 3, 1),
+    UI_DESC(US_JP(0x60, 0x5E), 0, 7, 3, 3, 1),
+    UI_DESC(US_JP(0x60, 0x5E), 0, 7, 4, 3, 1),
     UI_DESC(0x83, 0, 7, 9, 1, 0),
     UI_DESC(0x83, 0, 7, 10, 1, 0),
     UI_DESC(0x83, 0, 7, 11, 1, 0),
     UI_DESC(0x83, 0, 7, 12, 1, 0),
-    UI_DESC(0x62, 0, 7, 1, 3, 2),
-    UI_DESC(0x62, 0, 7, 2, 3, 2),
-    UI_DESC(0x62, 0, 7, 3, 3, 2),
-    UI_DESC(0x62, 0, 7, 4, 3, 2),
-    UI_DESC(0x5F, 0, 7, 1, 3, 3),
-    UI_DESC(0x5F, 0, 7, 2, 3, 3),
-    UI_DESC(0x5F, 0, 7, 3, 3, 3),
-    UI_DESC(0x5F, 0, 7, 4, 3, 3),
-    UI_DESC(0x64, 1, 7, 1, 3, 4),
-    UI_DESC(0x64, 1, 7, 1, 3, 5),
-    UI_DESC(0x64, 1, 7, 1, 3, 6),
-    UI_DESC(0x64, 1, 7, 1, 3, 7),
-    UI_DESC(0x64, 1, 7, 2, 3, 4),
-    UI_DESC(0x64, 1, 7, 2, 3, 5),
-    UI_DESC(0x64, 1, 7, 2, 3, 6),
-    UI_DESC(0x64, 1, 7, 2, 3, 7),
-    UI_DESC(0x64, 1, 7, 3, 3, 4),
-    UI_DESC(0x64, 1, 7, 3, 3, 5),
-    UI_DESC(0x64, 1, 7, 3, 3, 6),
-    UI_DESC(0x64, 1, 7, 3, 3, 7),
-    UI_DESC(0x64, 1, 7, 4, 3, 4),
-    UI_DESC(0x64, 1, 7, 4, 3, 5),
-    UI_DESC(0x64, 1, 7, 4, 3, 6),
-    UI_DESC(0x64, 1, 7, 4, 3, 7),
-    UI_DESC(0x5D, 1, 7, 0, 3, 3),
-    UI_DESC(0x5D, 1, 7, 0, 3, 2),
-    UI_DESC(0x5D, 1, 7, 0, 3, 1),
-    UI_DESC(0x5D, 1, 7, 0, 3, 0),
+    UI_DESC(US_JP(0x62, 0x60), 0, 7, 1, 3, 2),
+    UI_DESC(US_JP(0x62, 0x60), 0, 7, 2, 3, 2),
+    UI_DESC(US_JP(0x62, 0x60), 0, 7, 3, 3, 2),
+    UI_DESC(US_JP(0x62, 0x60), 0, 7, 4, 3, 2),
+    UI_DESC(US_JP(0x5F, 0x5D), 0, 7, 1, 3, 3),
+    UI_DESC(US_JP(0x5F, 0x5D), 0, 7, 2, 3, 3),
+    UI_DESC(US_JP(0x5F, 0x5D), 0, 7, 3, 3, 3),
+    UI_DESC(US_JP(0x5F, 0x5D), 0, 7, 4, 3, 3),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 1, 3, 4),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 1, 3, 5),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 1, 3, 6),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 1, 3, 7),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 2, 3, 4),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 2, 3, 5),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 2, 3, 6),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 2, 3, 7),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 3, 3, 4),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 3, 3, 5),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 3, 3, 6),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 3, 3, 7),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 4, 3, 4),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 4, 3, 5),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 4, 3, 6),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 4, 3, 7),
+    UI_DESC(US_JP(0x5D, 0x5B), 1, 7, 0, 3, 3),
+    UI_DESC(US_JP(0x5D, 0x5B), 1, 7, 0, 3, 2),
+    UI_DESC(US_JP(0x5D, 0x5B), 1, 7, 0, 3, 1),
+    UI_DESC(US_JP(0x5D, 0x5B), 1, 7, 0, 3, 0),
     { UI_DESC_END },
 };
 
-static u16 atBatScorePanelElements[8] = { 0x6C, 0x6B, 0x6E, 0x6D, 0x70, 0x6F, 0x72, 0x71 };
+static u16 atBatScorePanelElements[8] = { US_JP(0x6C, 0x6A), US_JP(0x6B, 0x69), US_JP(0x6E, 0x6C), US_JP(0x6D, 0x6B), US_JP(0x70, 0x6E), US_JP(0x6F, 0x6D), US_JP(0x72, 0x70), US_JP(0x71, 0x6F) };
 
 static UIRecordDescriptor toyFieldScoreHudRecords[46] = {
-    UI_DESC(0x67, 1, 7, UI_NO_PARENT, 3, 0),
-    UI_DESC(0x63, 0, 7, 0, 3, 3),
-    UI_DESC(0x63, 0, 7, 0, 3, 2),
-    UI_DESC(0x63, 0, 7, 0, 3, 1),
-    UI_DESC(0x63, 0, 7, 0, 3, 0),
-    UI_DESC(0x55, 0, 7, 1, 3, 0),
-    UI_DESC(0x55, 0, 7, 2, 3, 0),
-    UI_DESC(0x55, 0, 7, 3, 3, 0),
-    UI_DESC(0x55, 0, 7, 4, 3, 0),
-    UI_DESC(0x5C, 0, 7, 5, 3, 0),
-    UI_DESC(0x5C, 0, 7, 6, 3, 0),
-    UI_DESC(0x5C, 0, 7, 7, 3, 0),
-    UI_DESC(0x5C, 0, 7, 8, 3, 0),
-    UI_DESC(0x60, 0, 7, 5, 3, 1),
-    UI_DESC(0x60, 0, 7, 6, 3, 1),
-    UI_DESC(0x60, 0, 7, 7, 3, 1),
-    UI_DESC(0x60, 0, 7, 8, 3, 1),
+    UI_DESC(US_JP(0x67, 0x65), 1, 7, UI_NO_PARENT, 3, 0),
+    UI_DESC(US_JP(0x63, 0x61), 0, 7, 0, 3, 3),
+    UI_DESC(US_JP(0x63, 0x61), 0, 7, 0, 3, 2),
+    UI_DESC(US_JP(0x63, 0x61), 0, 7, 0, 3, 1),
+    UI_DESC(US_JP(0x63, 0x61), 0, 7, 0, 3, 0),
+    UI_DESC(US_JP(0x55, 0x53), 0, 7, 1, 3, 0),
+    UI_DESC(US_JP(0x55, 0x53), 0, 7, 2, 3, 0),
+    UI_DESC(US_JP(0x55, 0x53), 0, 7, 3, 3, 0),
+    UI_DESC(US_JP(0x55, 0x53), 0, 7, 4, 3, 0),
+    UI_DESC(US_JP(0x5C, 0x5A), 0, 7, 5, 3, 0),
+    UI_DESC(US_JP(0x5C, 0x5A), 0, 7, 6, 3, 0),
+    UI_DESC(US_JP(0x5C, 0x5A), 0, 7, 7, 3, 0),
+    UI_DESC(US_JP(0x5C, 0x5A), 0, 7, 8, 3, 0),
+    UI_DESC(US_JP(0x60, 0x5E), 0, 7, 5, 3, 1),
+    UI_DESC(US_JP(0x60, 0x5E), 0, 7, 6, 3, 1),
+    UI_DESC(US_JP(0x60, 0x5E), 0, 7, 7, 3, 1),
+    UI_DESC(US_JP(0x60, 0x5E), 0, 7, 8, 3, 1),
     UI_DESC(0x83, 0, 7, 13, 1, 0),
     UI_DESC(0x83, 0, 7, 14, 1, 0),
     UI_DESC(0x83, 0, 7, 15, 1, 0),
     UI_DESC(0x83, 0, 7, 16, 1, 0),
-    UI_DESC(0x62, 0, 7, 5, 3, 2),
-    UI_DESC(0x62, 0, 7, 6, 3, 2),
-    UI_DESC(0x62, 0, 7, 7, 3, 2),
-    UI_DESC(0x62, 0, 7, 8, 3, 2),
-    UI_DESC(0x5F, 0, 7, 5, 3, 3),
-    UI_DESC(0x5F, 0, 7, 6, 3, 3),
-    UI_DESC(0x5F, 0, 7, 7, 3, 3),
-    UI_DESC(0x5F, 0, 7, 8, 3, 3),
-    UI_DESC(0x64, 1, 7, 5, 3, 4),
-    UI_DESC(0x64, 1, 7, 5, 3, 5),
-    UI_DESC(0x64, 1, 7, 5, 3, 6),
-    UI_DESC(0x64, 1, 7, 6, 3, 4),
-    UI_DESC(0x64, 1, 7, 6, 3, 5),
-    UI_DESC(0x64, 1, 7, 6, 3, 6),
-    UI_DESC(0x64, 1, 7, 7, 3, 4),
-    UI_DESC(0x64, 1, 7, 7, 3, 5),
-    UI_DESC(0x64, 1, 7, 7, 3, 6),
-    UI_DESC(0x64, 1, 7, 8, 3, 4),
-    UI_DESC(0x64, 1, 7, 8, 3, 5),
-    UI_DESC(0x64, 1, 7, 8, 3, 6),
-    UI_DESC(0x5D, 1, 7, 1, 3, 0),
-    UI_DESC(0x5D, 1, 7, 2, 3, 0),
-    UI_DESC(0x5D, 1, 7, 3, 3, 0),
-    UI_DESC(0x5D, 1, 7, 4, 3, 0),
+    UI_DESC(US_JP(0x62, 0x60), 0, 7, 5, 3, 2),
+    UI_DESC(US_JP(0x62, 0x60), 0, 7, 6, 3, 2),
+    UI_DESC(US_JP(0x62, 0x60), 0, 7, 7, 3, 2),
+    UI_DESC(US_JP(0x62, 0x60), 0, 7, 8, 3, 2),
+    UI_DESC(US_JP(0x5F, 0x5D), 0, 7, 5, 3, 3),
+    UI_DESC(US_JP(0x5F, 0x5D), 0, 7, 6, 3, 3),
+    UI_DESC(US_JP(0x5F, 0x5D), 0, 7, 7, 3, 3),
+    UI_DESC(US_JP(0x5F, 0x5D), 0, 7, 8, 3, 3),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 5, 3, 4),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 5, 3, 5),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 5, 3, 6),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 6, 3, 4),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 6, 3, 5),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 6, 3, 6),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 7, 3, 4),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 7, 3, 5),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 7, 3, 6),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 8, 3, 4),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 8, 3, 5),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 8, 3, 6),
+    UI_DESC(US_JP(0x5D, 0x5B), 1, 7, 1, 3, 0),
+    UI_DESC(US_JP(0x5D, 0x5B), 1, 7, 2, 3, 0),
+    UI_DESC(US_JP(0x5D, 0x5B), 1, 7, 3, 3, 0),
+    UI_DESC(US_JP(0x5D, 0x5B), 1, 7, 4, 3, 0),
     { UI_DESC_END },
 };
 
-static u16 scorePanelElements[4] = { 0x67, 0x68, 0x69, 0x6A };
+static u16 scorePanelElements[4] = { US_JP(0x67, 0x65), US_JP(0x68, 0x66), US_JP(0x69, 0x67), US_JP(0x6A, 0x68) };
 
 static UIRecordDescriptor pointsChangeRecords[22] = {
-    UI_DESC(0x67, 0, 7, UI_NO_PARENT, 3, 0),
-    UI_DESC(0x57, 0, 7, 0, 3, 3),
-    UI_DESC(0x57, 0, 7, 0, 3, 2),
-    UI_DESC(0x57, 0, 7, 0, 3, 1),
-    UI_DESC(0x57, 0, 7, 0, 3, 0),
-    UI_DESC(0x56, 0, 7, 1, 3, 0),
-    UI_DESC(0x56, 0, 7, 1, 3, 1),
-    UI_DESC(0x56, 0, 7, 1, 3, 2),
-    UI_DESC(0x56, 0, 7, 1, 3, 3),
-    UI_DESC(0x56, 0, 7, 2, 3, 0),
-    UI_DESC(0x56, 0, 7, 2, 3, 1),
-    UI_DESC(0x56, 0, 7, 2, 3, 2),
-    UI_DESC(0x56, 0, 7, 2, 3, 3),
-    UI_DESC(0x56, 0, 7, 3, 3, 0),
-    UI_DESC(0x56, 0, 7, 3, 3, 1),
-    UI_DESC(0x56, 0, 7, 3, 3, 2),
-    UI_DESC(0x56, 0, 7, 3, 3, 3),
-    UI_DESC(0x56, 0, 7, 4, 3, 0),
-    UI_DESC(0x56, 0, 7, 4, 3, 1),
-    UI_DESC(0x56, 0, 7, 4, 3, 2),
-    UI_DESC(0x56, 0, 7, 4, 3, 3),
+    UI_DESC(US_JP(0x67, 0x65), 0, 7, UI_NO_PARENT, 3, 0),
+    UI_DESC(US_JP(0x57, 0x55), 0, 7, 0, 3, 3),
+    UI_DESC(US_JP(0x57, 0x55), 0, 7, 0, 3, 2),
+    UI_DESC(US_JP(0x57, 0x55), 0, 7, 0, 3, 1),
+    UI_DESC(US_JP(0x57, 0x55), 0, 7, 0, 3, 0),
+    UI_DESC(US_JP(0x56, 0x54), 0, 7, 1, 3, 0),
+    UI_DESC(US_JP(0x56, 0x54), 0, 7, 1, 3, 1),
+    UI_DESC(US_JP(0x56, 0x54), 0, 7, 1, 3, 2),
+    UI_DESC(US_JP(0x56, 0x54), 0, 7, 1, 3, 3),
+    UI_DESC(US_JP(0x56, 0x54), 0, 7, 2, 3, 0),
+    UI_DESC(US_JP(0x56, 0x54), 0, 7, 2, 3, 1),
+    UI_DESC(US_JP(0x56, 0x54), 0, 7, 2, 3, 2),
+    UI_DESC(US_JP(0x56, 0x54), 0, 7, 2, 3, 3),
+    UI_DESC(US_JP(0x56, 0x54), 0, 7, 3, 3, 0),
+    UI_DESC(US_JP(0x56, 0x54), 0, 7, 3, 3, 1),
+    UI_DESC(US_JP(0x56, 0x54), 0, 7, 3, 3, 2),
+    UI_DESC(US_JP(0x56, 0x54), 0, 7, 3, 3, 3),
+    UI_DESC(US_JP(0x56, 0x54), 0, 7, 4, 3, 0),
+    UI_DESC(US_JP(0x56, 0x54), 0, 7, 4, 3, 1),
+    UI_DESC(US_JP(0x56, 0x54), 0, 7, 4, 3, 2),
+    UI_DESC(US_JP(0x56, 0x54), 0, 7, 4, 3, 3),
     { UI_DESC_END },
 };
 
@@ -253,38 +253,38 @@ static UIRecordDescriptor finalScoreRecords[44] = {
     UI_DESC(0x2E, 0, 7, 4, 3, 0),
     UI_DESC(0x2E, 0, 7, 5, 3, 0),
     UI_DESC(0x2E, 0, 7, 6, 3, 0),
-    UI_DESC(0x62, 0, 7, 3, 3, 1),
-    UI_DESC(0x62, 0, 7, 4, 3, 1),
-    UI_DESC(0x62, 0, 7, 5, 3, 1),
-    UI_DESC(0x62, 0, 7, 6, 3, 1),
-    UI_DESC(0x53, 0, 7, 3, 3, 2),
-    UI_DESC(0x53, 0, 7, 4, 3, 2),
-    UI_DESC(0x53, 0, 7, 5, 3, 2),
-    UI_DESC(0x53, 0, 7, 6, 3, 2),
-    UI_DESC(0x17E, 1, 7, 3, 3, 3),
-    UI_DESC(0x17F, 1, 7, 4, 3, 3),
-    UI_DESC(0x180, 1, 7, 5, 3, 3),
-    UI_DESC(0x181, 1, 7, 6, 3, 3),
-    UI_DESC(0x5F, 0, 7, 3, 3, 4),
-    UI_DESC(0x5F, 0, 7, 4, 3, 4),
-    UI_DESC(0x5F, 0, 7, 5, 3, 4),
-    UI_DESC(0x5F, 0, 7, 6, 3, 4),
-    UI_DESC(0x64, 1, 7, 3, 3, 5),
-    UI_DESC(0x64, 1, 7, 3, 3, 6),
-    UI_DESC(0x64, 1, 7, 3, 3, 7),
-    UI_DESC(0x64, 1, 7, 3, 3, 8),
-    UI_DESC(0x64, 1, 7, 4, 3, 5),
-    UI_DESC(0x64, 1, 7, 4, 3, 6),
-    UI_DESC(0x64, 1, 7, 4, 3, 7),
-    UI_DESC(0x64, 1, 7, 4, 3, 8),
-    UI_DESC(0x64, 1, 7, 5, 3, 5),
-    UI_DESC(0x64, 1, 7, 5, 3, 6),
-    UI_DESC(0x64, 1, 7, 5, 3, 7),
-    UI_DESC(0x64, 1, 7, 5, 3, 8),
-    UI_DESC(0x64, 1, 7, 6, 3, 5),
-    UI_DESC(0x64, 1, 7, 6, 3, 6),
-    UI_DESC(0x64, 1, 7, 6, 3, 7),
-    UI_DESC(0x64, 1, 7, 6, 3, 8),
+    UI_DESC(US_JP(0x62, 0x60), 0, 7, 3, 3, 1),
+    UI_DESC(US_JP(0x62, 0x60), 0, 7, 4, 3, 1),
+    UI_DESC(US_JP(0x62, 0x60), 0, 7, 5, 3, 1),
+    UI_DESC(US_JP(0x62, 0x60), 0, 7, 6, 3, 1),
+    UI_DESC(US_JP(0x53, 0x51), 0, 7, 3, 3, 2),
+    UI_DESC(US_JP(0x53, 0x51), 0, 7, 4, 3, 2),
+    UI_DESC(US_JP(0x53, 0x51), 0, 7, 5, 3, 2),
+    UI_DESC(US_JP(0x53, 0x51), 0, 7, 6, 3, 2),
+    UI_DESC(US_JP(0x17E, 0x180), 1, 7, 3, 3, 3),
+    UI_DESC(US_JP(0x17F, 0x181), 1, 7, 4, 3, 3),
+    UI_DESC(US_JP(0x180, 0x182), 1, 7, 5, 3, 3),
+    UI_DESC(US_JP(0x181, 0x183), 1, 7, 6, 3, 3),
+    UI_DESC(US_JP(0x5F, 0x5D), 0, 7, 3, 3, 4),
+    UI_DESC(US_JP(0x5F, 0x5D), 0, 7, 4, 3, 4),
+    UI_DESC(US_JP(0x5F, 0x5D), 0, 7, 5, 3, 4),
+    UI_DESC(US_JP(0x5F, 0x5D), 0, 7, 6, 3, 4),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 3, 3, 5),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 3, 3, 6),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 3, 3, 7),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 3, 3, 8),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 4, 3, 5),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 4, 3, 6),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 4, 3, 7),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 4, 3, 8),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 5, 3, 5),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 5, 3, 6),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 5, 3, 7),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 5, 3, 8),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 6, 3, 5),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 6, 3, 6),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 6, 3, 7),
+    UI_DESC(US_JP(0x64, 0x62), 1, 7, 6, 3, 8),
     { UI_DESC_END },
 };
 
@@ -300,24 +300,24 @@ static u16 finalScorePanelFrames[4] = { 0x6, 0x0, 0x1, 0x2 };
 
 static u16 lbl_3_data_1AFA0[4] = { 0x4, 0x3, 0x5, 0x0 };
 
-static u16 rankElements[4] = { 0x17E, 0x17F, 0x180, 0x181 };
+static u16 rankElements[4] = { US_JP(0x17E, 0x180), US_JP(0x17F, 0x181), US_JP(0x180, 0x182), US_JP(0x181, 0x183) };
 
 static UIRecordDescriptor pointsTallyRecords[65] = {
-    UI_DESC(0x16F, 1, 7, UI_NO_PARENT, 3, 0),
-    UI_DESC(0x16E, 1, 7, UI_NO_PARENT, 3, 0),
-    UI_DESC(0x183, 0, 7, UI_NO_PARENT, 3, 0),
-    UI_DESC(0x182, 0, 7, 2, 3, 3),
-    UI_DESC(0x182, 0, 7, 2, 3, 2),
-    UI_DESC(0x182, 0, 7, 2, 3, 1),
-    UI_DESC(0x182, 0, 7, 2, 3, 0),
-    UI_DESC(0x17C, 0, 7, 3, 3, 0),
-    UI_DESC(0x17C, 0, 7, 4, 3, 0),
-    UI_DESC(0x17C, 0, 7, 5, 3, 0),
-    UI_DESC(0x17C, 0, 7, 6, 3, 0),
-    UI_DESC(0x17D, 1, 7, 3, 3, 1),
-    UI_DESC(0x17D, 1, 7, 4, 3, 1),
-    UI_DESC(0x17D, 1, 7, 5, 3, 1),
-    UI_DESC(0x17D, 1, 7, 6, 3, 1),
+    UI_DESC(US_JP(0x16F, 0x171), 1, 7, UI_NO_PARENT, 3, 0),
+    UI_DESC(US_JP(0x16E, 0x170), 1, 7, UI_NO_PARENT, 3, 0),
+    UI_DESC(US_JP(0x183, 0x185), 0, 7, UI_NO_PARENT, 3, 0),
+    UI_DESC(US_JP(0x182, 0x184), 0, 7, 2, 3, 3),
+    UI_DESC(US_JP(0x182, 0x184), 0, 7, 2, 3, 2),
+    UI_DESC(US_JP(0x182, 0x184), 0, 7, 2, 3, 1),
+    UI_DESC(US_JP(0x182, 0x184), 0, 7, 2, 3, 0),
+    UI_DESC(US_JP(0x17C, 0x17E), 0, 7, 3, 3, 0),
+    UI_DESC(US_JP(0x17C, 0x17E), 0, 7, 4, 3, 0),
+    UI_DESC(US_JP(0x17C, 0x17E), 0, 7, 5, 3, 0),
+    UI_DESC(US_JP(0x17C, 0x17E), 0, 7, 6, 3, 0),
+    UI_DESC(US_JP(0x17D, 0x17F), 1, 7, 3, 3, 1),
+    UI_DESC(US_JP(0x17D, 0x17F), 1, 7, 4, 3, 1),
+    UI_DESC(US_JP(0x17D, 0x17F), 1, 7, 5, 3, 1),
+    UI_DESC(US_JP(0x17D, 0x17F), 1, 7, 6, 3, 1),
     UI_DESC(0x83, 0, 7, 11, 1, 0),
     UI_DESC(0x83, 0, 7, 11, 1, 1),
     UI_DESC(0x83, 0, 7, 12, 1, 0),
@@ -326,51 +326,51 @@ static UIRecordDescriptor pointsTallyRecords[65] = {
     UI_DESC(0x83, 0, 7, 13, 1, 1),
     UI_DESC(0x83, 0, 7, 14, 1, 0),
     UI_DESC(0x83, 0, 7, 14, 1, 1),
-    UI_DESC(0x177, 1, 7, 3, 3, 2),
-    UI_DESC(0x178, 1, 7, 4, 3, 2),
-    UI_DESC(0x179, 1, 7, 5, 3, 2),
-    UI_DESC(0x175, 1, 7, 6, 3, 2),
-    UI_DESC(0x176, 1, 7, 3, 3, 3),
-    UI_DESC(0x17E, 1, 7, 3, 3, 4),
-    UI_DESC(0x17F, 1, 7, 4, 3, 4),
-    UI_DESC(0x180, 1, 7, 5, 3, 4),
-    UI_DESC(0x181, 1, 7, 6, 3, 4),
-    UI_DESC(0x62, 0, 7, 3, 3, 5),
-    UI_DESC(0x62, 0, 7, 4, 3, 5),
-    UI_DESC(0x62, 0, 7, 5, 3, 5),
-    UI_DESC(0x62, 0, 7, 6, 3, 5),
-    UI_DESC(0x64, 0, 7, 3, 3, 6),
-    UI_DESC(0x64, 0, 7, 3, 3, 7),
-    UI_DESC(0x64, 0, 7, 3, 3, 8),
-    UI_DESC(0x64, 0, 7, 4, 3, 6),
-    UI_DESC(0x64, 0, 7, 4, 3, 7),
-    UI_DESC(0x64, 0, 7, 4, 3, 8),
-    UI_DESC(0x64, 0, 7, 5, 3, 6),
-    UI_DESC(0x64, 0, 7, 5, 3, 7),
-    UI_DESC(0x64, 0, 7, 5, 3, 8),
-    UI_DESC(0x64, 0, 7, 6, 3, 6),
-    UI_DESC(0x64, 0, 7, 6, 3, 7),
-    UI_DESC(0x64, 0, 7, 6, 3, 8),
-    UI_DESC(0x17A, 1, 7, 3, 3, 9),
-    UI_DESC(0x17A, 1, 7, 4, 3, 9),
-    UI_DESC(0x17A, 1, 7, 5, 3, 9),
-    UI_DESC(0x17A, 1, 7, 6, 3, 9),
-    UI_DESC(0x17B, 1, 7, 3, 3, 10),
-    UI_DESC(0x17B, 1, 7, 4, 3, 10),
-    UI_DESC(0x17B, 1, 7, 5, 3, 10),
-    UI_DESC(0x17B, 1, 7, 6, 3, 10),
-    UI_DESC(0x172, 0, 7, 2, 3, 3),
-    UI_DESC(0x172, 0, 7, 2, 3, 2),
-    UI_DESC(0x172, 0, 7, 2, 3, 1),
-    UI_DESC(0x172, 0, 7, 2, 3, 0),
-    UI_DESC(0x173, 0, 7, 2, 3, 3),
-    UI_DESC(0x173, 0, 7, 2, 3, 2),
-    UI_DESC(0x173, 0, 7, 2, 3, 1),
-    UI_DESC(0x173, 0, 7, 2, 3, 0),
+    UI_DESC(US_JP(0x177, 0x179), 1, 7, 3, 3, 2),
+    UI_DESC(US_JP(0x178, 0x17A), 1, 7, 4, 3, 2),
+    UI_DESC(US_JP(0x179, 0x17B), 1, 7, 5, 3, 2),
+    UI_DESC(US_JP(0x175, 0x177), 1, 7, 6, 3, 2),
+    UI_DESC(US_JP(0x176, 0x178), 1, 7, 3, 3, 3),
+    UI_DESC(US_JP(0x17E, 0x180), 1, 7, 3, 3, 4),
+    UI_DESC(US_JP(0x17F, 0x181), 1, 7, 4, 3, 4),
+    UI_DESC(US_JP(0x180, 0x182), 1, 7, 5, 3, 4),
+    UI_DESC(US_JP(0x181, 0x183), 1, 7, 6, 3, 4),
+    UI_DESC(US_JP(0x62, 0x60), 0, 7, 3, 3, 5),
+    UI_DESC(US_JP(0x62, 0x60), 0, 7, 4, 3, 5),
+    UI_DESC(US_JP(0x62, 0x60), 0, 7, 5, 3, 5),
+    UI_DESC(US_JP(0x62, 0x60), 0, 7, 6, 3, 5),
+    UI_DESC(US_JP(0x64, 0x62), 0, 7, 3, 3, 6),
+    UI_DESC(US_JP(0x64, 0x62), 0, 7, 3, 3, 7),
+    UI_DESC(US_JP(0x64, 0x62), 0, 7, 3, 3, 8),
+    UI_DESC(US_JP(0x64, 0x62), 0, 7, 4, 3, 6),
+    UI_DESC(US_JP(0x64, 0x62), 0, 7, 4, 3, 7),
+    UI_DESC(US_JP(0x64, 0x62), 0, 7, 4, 3, 8),
+    UI_DESC(US_JP(0x64, 0x62), 0, 7, 5, 3, 6),
+    UI_DESC(US_JP(0x64, 0x62), 0, 7, 5, 3, 7),
+    UI_DESC(US_JP(0x64, 0x62), 0, 7, 5, 3, 8),
+    UI_DESC(US_JP(0x64, 0x62), 0, 7, 6, 3, 6),
+    UI_DESC(US_JP(0x64, 0x62), 0, 7, 6, 3, 7),
+    UI_DESC(US_JP(0x64, 0x62), 0, 7, 6, 3, 8),
+    UI_DESC(US_JP(0x17A, 0x17C), 1, 7, 3, 3, 9),
+    UI_DESC(US_JP(0x17A, 0x17C), 1, 7, 4, 3, 9),
+    UI_DESC(US_JP(0x17A, 0x17C), 1, 7, 5, 3, 9),
+    UI_DESC(US_JP(0x17A, 0x17C), 1, 7, 6, 3, 9),
+    UI_DESC(US_JP(0x17B, 0x17D), 1, 7, 3, 3, 10),
+    UI_DESC(US_JP(0x17B, 0x17D), 1, 7, 4, 3, 10),
+    UI_DESC(US_JP(0x17B, 0x17D), 1, 7, 5, 3, 10),
+    UI_DESC(US_JP(0x17B, 0x17D), 1, 7, 6, 3, 10),
+    UI_DESC(US_JP(0x172, 0x174), 0, 7, 2, 3, 3),
+    UI_DESC(US_JP(0x172, 0x174), 0, 7, 2, 3, 2),
+    UI_DESC(US_JP(0x172, 0x174), 0, 7, 2, 3, 1),
+    UI_DESC(US_JP(0x172, 0x174), 0, 7, 2, 3, 0),
+    UI_DESC(US_JP(0x173, 0x175), 0, 7, 2, 3, 3),
+    UI_DESC(US_JP(0x173, 0x175), 0, 7, 2, 3, 2),
+    UI_DESC(US_JP(0x173, 0x175), 0, 7, 2, 3, 1),
+    UI_DESC(US_JP(0x173, 0x175), 0, 7, 2, 3, 0),
     { UI_DESC_END },
 };
 
-static u16 pointsTallyRankElements[4] = { 0x177, 0x178, 0x179, 0x175 };
+static u16 pointsTallyRankElements[4] = { US_JP(0x177, 0x179), US_JP(0x178, 0x17A), US_JP(0x179, 0x17B), US_JP(0x175, 0x177) };
 // clang-format on
 
 static inline BOOL toyFieldRecordDone(UIRecord* rec) {
@@ -580,17 +580,17 @@ void toyFieldHud_turnCounterInit(void) {
     int turn;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, toyFieldMiniMapRecords);
-    overrideUIPartTexture(scene, 1, 6, 0x4A, g_Minigame.toyField_selectedTurns % 10);
-    overrideUIPartTexture(scene, 1, 5, 0x4A, g_Minigame.toyField_selectedTurns / 10);
+    overrideUIPartTexture(scene, 1, 6, US_JP(0x4A, 0x48), g_Minigame.toyField_selectedTurns % 10);
+    overrideUIPartTexture(scene, 1, 5, US_JP(0x4A, 0x48), g_Minigame.toyField_selectedTurns / 10);
     turn = g_Minigame.toyField_turnNumber;
     if (turn > g_Minigame.toyField_selectedTurns) {
         turn = g_Minigame.toyField_selectedTurns;
     }
-    overrideUIPartTexture(scene, 1, 2, 0x4A, turn % 10);
+    overrideUIPartTexture(scene, 1, 2, US_JP(0x4A, 0x48), turn % 10);
     if (turn >= 10) {
-        overrideUIPartTexture(scene, 1, 1, 0x4A, turn / 10);
+        overrideUIPartTexture(scene, 1, 1, US_JP(0x4A, 0x48), turn / 10);
     } else {
-        overrideUIPartTexture(scene, 1, 1, 0x4A, 10);
+        overrideUIPartTexture(scene, 1, 1, US_JP(0x4A, 0x48), 10);
     }
     currentDrawingItem->func = toyFieldHud_turnCounterUpdate;
 }
@@ -1159,7 +1159,7 @@ void minigameHud_atBatScores(void) {
         int character = g_Minigame.playerSlots.characterIndex[slot];
         u32 points;
 
-        overrideUIPartTexture(scene, 5 + i, 1, 0x65, character);
+        overrideUIPartTexture(scene, 5 + i, 1, US_JP(0x65, 0x63), character);
         OFFSCREEN_RECORD_AT(scene, 0xD, i)->frame = inMemRoster[0][character].stats.CharID << 16;
         points = g_Minigame.minigamePoints_current_Latest[slot][0];
         if ((OFFSCREEN_RECORD_AT(scene, 1, i)->frame >> 16) == 0) {
@@ -1169,10 +1169,10 @@ void minigameHud_atBatScores(void) {
         } else if (points > 999) {
             points = 999;
         }
-        overrideUIPartTexture(scene, 0x19 + i * 4, 1, 0x66, points % 10000 / 1000);
-        overrideUIPartTexture(scene, 0x1A + i * 4, 1, 0x66, points % 1000 / 100);
-        overrideUIPartTexture(scene, 0x1B + i * 4, 1, 0x66, points % 100 / 10);
-        overrideUIPartTexture(scene, 0x1C + i * 4, 1, 0x66, points % 10);
+        overrideUIPartTexture(scene, 0x19 + i * 4, 1, US_JP(0x66, 0x64), points % 10000 / 1000);
+        overrideUIPartTexture(scene, 0x1A + i * 4, 1, US_JP(0x66, 0x64), points % 1000 / 100);
+        overrideUIPartTexture(scene, 0x1B + i * 4, 1, US_JP(0x66, 0x64), points % 100 / 10);
+        overrideUIPartTexture(scene, 0x1C + i * 4, 1, US_JP(0x66, 0x64), points % 10);
         if (tied == 0 && g_Minigame.minigamePoints_current_Latest[slot][0] ==
                              g_Minigame.minigamePoints_current_Latest[leader][0]) {
             OFFSCREEN_RECORD_AT(scene, 0x29, i)->flags |= UI_FLAG_VISIBLE;
@@ -1231,7 +1231,7 @@ void toyField_updateScoreHud(void) {
             do {
                 character = g_Minigame.playerSlots.characterIndex[i];
 
-                overrideUIPartTexture(scene, 9 + i, 1, 0x65, character);
+                overrideUIPartTexture(scene, 9 + i, 1, US_JP(0x65, 0x63), character);
                 OFFSCREEN_RECORD_AT(scene, 0x11, i)->frame = inMemRoster[0][character].stats.CharID << 16;
             } while (++i < g_Minigame.miniGameNumberOfParticipants);
             i = 0;
@@ -1323,9 +1323,9 @@ void toyField_updateScoreHud(void) {
         if (points > 999) {
             points = 999;
         }
-        overrideUIPartTexture(scene, 0x1D + i * 3, 1, 0x66, points % 1000 / 100);
-        overrideUIPartTexture(scene, 0x1E + i * 3, 1, 0x66, points % 100 / 10);
-        overrideUIPartTexture(scene, 0x1F + i * 3, 1, 0x66, points % 10);
+        overrideUIPartTexture(scene, 0x1D + i * 3, 1, US_JP(0x66, 0x64), points % 1000 / 100);
+        overrideUIPartTexture(scene, 0x1E + i * 3, 1, US_JP(0x66, 0x64), points % 100 / 10);
+        overrideUIPartTexture(scene, 0x1F + i * 3, 1, US_JP(0x66, 0x64), points % 10);
         if (tied == 0 &&
             g_Minigame.minigamePoints_current_Latest[i][0] == g_Minigame.minigamePoints_current_Latest[leader][0]) {
             OFFSCREEN_RECORD_AT(scene, 0x29, i)->flags |= UI_FLAG_VISIBLE;
@@ -1338,10 +1338,10 @@ void toyField_updateScoreHud(void) {
         if (flags[i] != 0) {
             switch (flags[i]) {
                 case 1:
-                    OFFSCREEN_RECORD_AT(scene, 0xD, i)->elementIndex = 0x60;
+                    OFFSCREEN_RECORD_AT(scene, 0xD, i)->elementIndex = US_JP(0x60, 0x5E);
                     break;
                 case 2:
-                    OFFSCREEN_RECORD_AT(scene, 0xD, i)->elementIndex = 0x61;
+                    OFFSCREEN_RECORD_AT(scene, 0xD, i)->elementIndex = US_JP(0x61, 0x5F);
                     break;
             }
             OFFSCREEN_RECORD_AT(scene, 0xD, i)->frame = 0;
@@ -1384,10 +1384,10 @@ void toyFieldHud_pointsChange(void) {
                 OFFSCREEN_RECORD(scene, 0)->elementIndex =
                     atBatScorePanelElements[g_Batter.batterHand + (g_Minigame.miniGameNumberOfParticipants - 1) * 2];
                 OFFSCREEN_RECORD(scene, 0)->frame = 0xA0000;
-                OFFSCREEN_RECORD(scene, 1)->elementIndex = 0x58;
-                OFFSCREEN_RECORD(scene, 2)->elementIndex = 0x58;
-                OFFSCREEN_RECORD(scene, 3)->elementIndex = 0x58;
-                OFFSCREEN_RECORD(scene, 4)->elementIndex = 0x58;
+                OFFSCREEN_RECORD(scene, 1)->elementIndex = US_JP(0x58, 0x56);
+                OFFSCREEN_RECORD(scene, 2)->elementIndex = US_JP(0x58, 0x56);
+                OFFSCREEN_RECORD(scene, 3)->elementIndex = US_JP(0x58, 0x56);
+                OFFSCREEN_RECORD(scene, 4)->elementIndex = US_JP(0x58, 0x56);
             }
             scene->state = 1;
             break;
@@ -1404,9 +1404,9 @@ void toyFieldHud_pointsChange(void) {
                 if (points != 0) {
                     if (points < 0) {
                         points *= -1;
-                        icon = 0x59;
+                        icon = US_JP(0x59, 0x57);
                     } else {
-                        icon = 0x5A;
+                        icon = US_JP(0x5A, 0x58);
                     }
                     if (points > 999) {
                         points = 999;
@@ -1485,7 +1485,7 @@ void minigameHud_finalScores(void) {
                         OFFSCREEN_RECORD(scene, 1)->elementIndex = difficultyElements[g_Minigame.soloMinigameDifficulty];
                     }
                 } else {
-                    OFFSCREEN_RECORD(scene, 1)->elementIndex = 0x175;
+                    OFFSCREEN_RECORD(scene, 1)->elementIndex = US_JP(0x175, 0x177);
                 }
                 minigame_rankPlayers(order, MINIGAME_RANK_BY_POINTS);
                 OFFSCREEN_RECORD(scene, 2)->elementIndex =
@@ -1497,7 +1497,7 @@ void minigameHud_finalScores(void) {
                     OFFSCREEN_RECORD_AT(scene, 3, i)->frame = finalScorePanelFrames[g_Minigame.GameMode_MiniGame] << 16;
                     OFFSCREEN_RECORD_AT(scene, 7, i)->frame = character << 16;
                     if (minigame_pointsAllTied()) {
-                        OFFSCREEN_RECORD_AT(scene, 0x13, i)->elementIndex = 0x175;
+                        OFFSCREEN_RECORD_AT(scene, 0x13, i)->elementIndex = US_JP(0x175, 0x177);
                     } else {
                         j = 0;
                         do {
@@ -1511,10 +1511,10 @@ void minigameHud_finalScores(void) {
                     if (points > minigameScoreCaps[g_Minigame.GameMode_MiniGame]) {
                         points = minigameScoreCaps[g_Minigame.GameMode_MiniGame];
                     }
-                    overrideUIPartTexture(scene, 0x1B + i * 4, 1, 0x66, points % 10000 / 1000);
-                    overrideUIPartTexture(scene, 0x1C + i * 4, 1, 0x66, points % 1000 / 100);
-                    overrideUIPartTexture(scene, 0x1D + i * 4, 1, 0x66, points % 100 / 10);
-                    overrideUIPartTexture(scene, 0x1E + i * 4, 1, 0x66, points % 10);
+                    overrideUIPartTexture(scene, 0x1B + i * 4, 1, US_JP(0x66, 0x64), points % 10000 / 1000);
+                    overrideUIPartTexture(scene, 0x1C + i * 4, 1, US_JP(0x66, 0x64), points % 1000 / 100);
+                    overrideUIPartTexture(scene, 0x1D + i * 4, 1, US_JP(0x66, 0x64), points % 100 / 10);
+                    overrideUIPartTexture(scene, 0x1E + i * 4, 1, US_JP(0x66, 0x64), points % 10);
                 } while (++i < g_Minigame.miniGameNumberOfParticipants);
                 scene->state = 1;
                 break;
@@ -1686,17 +1686,17 @@ void minigame_pointsTally(void) {
             addGraphicsElementToScene((DrawingSceneStruct*)scene, pointsTallyRecords);
             if (scene->_18 != 0) {
                 if (g_Minigame.grandPrixRound >= GRAND_PRIX_ROUND_COUNT) {
-                    OFFSCREEN_RECORD(scene, 0)->elementIndex = 0x170;
+                    OFFSCREEN_RECORD(scene, 0)->elementIndex = US_JP(0x170, 0x172);
                     callSfx(minigameSoundIDs[0x36]);
                 } else {
-                    OFFSCREEN_RECORD(scene, 0)->elementIndex = 0x16F;
+                    OFFSCREEN_RECORD(scene, 0)->elementIndex = US_JP(0x16F, 0x171);
                     callSfx(minigameSoundIDs[0x25]);
                 }
             } else {
                 if (g_Minigame.toyField_turnNumber == 0) {
-                    OFFSCREEN_RECORD(scene, 0)->elementIndex = 0x171;
+                    OFFSCREEN_RECORD(scene, 0)->elementIndex = US_JP(0x171, 0x173);
                 } else {
-                    OFFSCREEN_RECORD(scene, 0)->elementIndex = 0x16F;
+                    OFFSCREEN_RECORD(scene, 0)->elementIndex = US_JP(0x16F, 0x171);
                 }
                 toyFieldPlayHazardSound(0xE, 0x1C);
             }
@@ -1731,9 +1731,9 @@ void minigame_pointsTally(void) {
                 minigame_rankPlayers(order, MINIGAME_RANK_BY_POINTS);
             }
             if (scene->_18 == 0 && g_Minigame.toyField_turnNumber == 0) {
-                OFFSCREEN_RECORD(scene, 2)->elementIndex = 0x183;
+                OFFSCREEN_RECORD(scene, 2)->elementIndex = US_JP(0x183, 0x185);
             } else {
-                OFFSCREEN_RECORD(scene, 2)->elementIndex = 0x184;
+                OFFSCREEN_RECORD(scene, 2)->elementIndex = US_JP(0x184, 0x186);
             }
             OFFSCREEN_RECORD(scene, 2)->frame = 0;
             OFFSCREEN_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
@@ -1770,16 +1770,16 @@ void minigame_pointsTally(void) {
                         count = 99;
                     }
                     if (count >= 10) {
-                        overrideUIPartTexture(scene, 0x3C + i, 1, 0x174, 0xB);
+                        overrideUIPartTexture(scene, 0x3C + i, 1, US_JP(0x174, 0x176), 0xB);
                     } else {
-                        overrideUIPartTexture(scene, 0x3C + i, 1, 0x174, 0xA);
+                        overrideUIPartTexture(scene, 0x3C + i, 1, US_JP(0x174, 0x176), 0xA);
                     }
                     if (count >= 10) {
-                        overrideUIPartTexture(scene, 0x3C + i, 2, 0x174, (count % 100) / 10);
+                        overrideUIPartTexture(scene, 0x3C + i, 2, US_JP(0x174, 0x176), (count % 100) / 10);
                     } else {
-                        overrideUIPartTexture(scene, 0x3C + i, 2, 0x174, 0xB);
+                        overrideUIPartTexture(scene, 0x3C + i, 2, US_JP(0x174, 0x176), 0xB);
                     }
-                    overrideUIPartTexture(scene, 0x3C + i, 3, 0x174, count % 10);
+                    overrideUIPartTexture(scene, 0x3C + i, 3, US_JP(0x174, 0x176), count % 10);
                 }
                 OFFSCREEN_RECORD_AT(scene, 0x3C, i)->frame = 0;
                 OFFSCREEN_RECORD_AT(scene, 0x3C, i)->playMode = UI_PLAY_STOP;
@@ -1909,9 +1909,9 @@ void minigame_pointsTally(void) {
             } else if (count > 999) {
                 count = 999;
             }
-            overrideUIPartTexture(scene, 0x24 + i * 3, 1, 0x66, (count % 1000) / 100);
-            overrideUIPartTexture(scene, 0x25 + i * 3, 1, 0x66, (count % 100) / 10);
-            overrideUIPartTexture(scene, 0x26 + i * 3, 1, 0x66, count % 10);
+            overrideUIPartTexture(scene, 0x24 + i * 3, 1, US_JP(0x66, 0x64), (count % 1000) / 100);
+            overrideUIPartTexture(scene, 0x25 + i * 3, 1, US_JP(0x66, 0x64), (count % 100) / 10);
+            overrideUIPartTexture(scene, 0x26 + i * 3, 1, US_JP(0x66, 0x64), count % 10);
             i++;
         } while (i < g_Minigame.miniGameNumberOfParticipants);
     }

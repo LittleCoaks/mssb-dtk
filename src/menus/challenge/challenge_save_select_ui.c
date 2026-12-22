@@ -129,34 +129,34 @@ static UIRecordDescriptor saveSelectFileRecords[70] = {
 };
 
 static UIRecordDescriptor saveSelectMenuRecords5[9] = {
-    { 0, 209, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, 216, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(209, 207), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(216, 214), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
     { 0, 192, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, 206, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 5 },
-    { 0, 206, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 4 },
-    { 0, 206, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 3 },
-    { 0, 206, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 2 },
-    { 0, 206, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 1 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 5 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 4 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 3 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 2 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 1 },
     { UI_DESC_END },
 };
 
 static UIRecordDescriptor saveSelectMenuRecords4[8] = {
-    { 0, 209, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, 215, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(209, 207), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(215, 213), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
     { 0, 192, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, 206, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 4 },
-    { 0, 206, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 3 },
-    { 0, 206, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 2 },
-    { 0, 206, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 1 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 4 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 3 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 2 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 1 },
     { UI_DESC_END },
 };
 
 static UIRecordDescriptor saveSelectMenuRecords2[6] = {
-    { 0, 209, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, 214, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(209, 207), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(214, 212), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
     { 0, 191, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, 206, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 2 },
-    { 0, 206, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 1 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 2 },
+    { 0, US_JP(206, 205), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 1 },
     { UI_DESC_END },
 };
 
@@ -441,27 +441,27 @@ void saveSelect_updateFileMenuScene(void) {
             sceneRecord(node, 1, 0)->playMode = UI_PLAY_FORWARD;
             switch (saveSelectWork.menuKind) {
             case FILE_MENU_EMPTY_FILE:
-                overrideUIPartTexture(node, 3, 1, 0xCF, 0x13);
-                overrideUIPartTexture(node, 4, 1, 0xCF, 0x18);
+                overrideUIPartTexture(node, 3, 1, US_JP(0xCF, 0xCE), 0x13);
+                overrideUIPartTexture(node, 4, 1, US_JP(0xCF, 0xCE), 0x18);
                 break;
             case FILE_MENU_IN_PROGRESS:
-                overrideUIPartTexture(node, 3, 1, 0xCF, 0x14);
-                overrideUIPartTexture(node, 4, 1, 0xCF, 0x16);
-                overrideUIPartTexture(node, 5, 1, 0xCF, 0x17);
-                overrideUIPartTexture(node, 6, 1, 0xCF, 0x18);
+                overrideUIPartTexture(node, 3, 1, US_JP(0xCF, 0xCE), 0x14);
+                overrideUIPartTexture(node, 4, 1, US_JP(0xCF, 0xCE), 0x16);
+                overrideUIPartTexture(node, 5, 1, US_JP(0xCF, 0xCE), 0x17);
+                overrideUIPartTexture(node, 6, 1, US_JP(0xCF, 0xCE), 0x18);
                 break;
             case FILE_MENU_CLEARED:
-                overrideUIPartTexture(node, 3, 1, 0xCF, 0x15);
-                overrideUIPartTexture(node, 4, 1, 0xCF, 0x16);
-                overrideUIPartTexture(node, 5, 1, 0xCF, 0x17);
-                overrideUIPartTexture(node, 6, 1, 0xCF, 0x18);
+                overrideUIPartTexture(node, 3, 1, US_JP(0xCF, 0xCE), 0x15);
+                overrideUIPartTexture(node, 4, 1, US_JP(0xCF, 0xCE), 0x16);
+                overrideUIPartTexture(node, 5, 1, US_JP(0xCF, 0xCE), 0x17);
+                overrideUIPartTexture(node, 6, 1, US_JP(0xCF, 0xCE), 0x18);
                 break;
             case FILE_MENU_CLEARED_IN_PROGRESS:
-                overrideUIPartTexture(node, 3, 1, 0xCF, 0x14);
-                overrideUIPartTexture(node, 4, 1, 0xCF, 0x15);
-                overrideUIPartTexture(node, 5, 1, 0xCF, 0x16);
-                overrideUIPartTexture(node, 6, 1, 0xCF, 0x17);
-                overrideUIPartTexture(node, 7, 1, 0xCF, 0x18);
+                overrideUIPartTexture(node, 3, 1, US_JP(0xCF, 0xCE), 0x14);
+                overrideUIPartTexture(node, 4, 1, US_JP(0xCF, 0xCE), 0x15);
+                overrideUIPartTexture(node, 5, 1, US_JP(0xCF, 0xCE), 0x16);
+                overrideUIPartTexture(node, 6, 1, US_JP(0xCF, 0xCE), 0x17);
+                overrideUIPartTexture(node, 7, 1, US_JP(0xCF, 0xCE), 0x18);
                 break;
             }
             for (k = 0; k < n; k++) {

@@ -16,7 +16,7 @@
 extern u8 lineUpInfoStruct[2][9][4];
 
 UIRecordDescriptor gameEndSceneRecords[2] = {
-    {0x0000, 0x00BE, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x00, 0x08, UI_NO_PARENT, 0x02, 0.0f, 0, 1, 0x0000},
+    {0x0000, US_JP(0x00BE, 0x00B8), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x00, 0x08, UI_NO_PARENT, 0x02, 0.0f, 0, 1, 0x0000},
     {UI_DESC_END}
 };
 
@@ -24,8 +24,8 @@ UIRecordDescriptor mvpScoreboardRecords[6] = {
     {0x0000, 0x0000, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x01, 0x07, UI_NO_PARENT, 0x01, 0.0f, 0, 1, 0x0000},
     {0x0000, 0x000F, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x00, 0x07, 0x0000, 0x01, 0.0f, 0, 1, 0x0001},
     {0x0000, 0x000D, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x00, 0x07, 0x0000, 0x01, 0.0f, 0, 1, 0x0000},
-    {0x0000, 0x00CB, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x01, 0x07, UI_NO_PARENT, 0x02, 0.0f, 0, 1, 0x0000},
-    {0x0000, 0x00CF, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x01, 0x06, UI_NO_PARENT, 0x02, 0.0f, 0, 1, 0x0000},
+    {0x0000, US_JP(0x00CB, 0x00C5), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x01, 0x07, UI_NO_PARENT, 0x02, 0.0f, 0, 1, 0x0000},
+    {0x0000, US_JP(0x00CF, 0x00C9), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x01, 0x06, UI_NO_PARENT, 0x02, 0.0f, 0, 1, 0x0000},
     {UI_DESC_END}
 };
 
@@ -103,7 +103,7 @@ struct {
     u32 tail;
 } mvpBannerRecords = {
     {
-        {0x0000, 0x00BF, { 0.0f, 0.0f }, 0xFFFFFFFF, 0x01, 0x08, UI_NO_PARENT, 0x02, 0.0f, 0, 1, 0x0000},
+        {0x0000, US_JP(0x00BF, 0x00B9), { 0.0f, 0.0f }, 0xFFFFFFFF, 0x01, 0x08, UI_NO_PARENT, 0x02, 0.0f, 0, 1, 0x0000},
         {UI_DESC_END}
     },
     0,
@@ -172,11 +172,11 @@ void mvpScoreboard_init(void) {
         REC(scene, 1)->elementIndex = 0xE;
     }
     if (StatsScreenScores.mvpKind == 3) {
-        REC(scene, 3)->elementIndex = 0xCC;
-        REC(scene, 4)->elementIndex = 0xD0;
+        REC(scene, 3)->elementIndex = US_JP(0xCC, 0xC6);
+        REC(scene, 4)->elementIndex = US_JP(0xD0, 0xCA);
     } else if (StatsScreenScores.mvpKind == 2) {
-        REC(scene, 3)->elementIndex = 0xCD;
-        REC(scene, 4)->elementIndex = 0xD1;
+        REC(scene, 3)->elementIndex = US_JP(0xCD, 0xC7);
+        REC(scene, 4)->elementIndex = US_JP(0xD1, 0xCB);
     }
     if (g_d_GameSettings.exhibitionMatchInd == 0 && g_GameLogic.playOverFadeOutStarted >= 0) {
         REC(scene, 1)->elementIndex = 0x10;
@@ -884,9 +884,9 @@ void mvpBanner_init(void) {
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, mvpBannerRecords.rec);
     if (StatsScreenScores.mvpKind == 2) {
-        REC(scene, 0)->elementIndex = 0xD3;
+        REC(scene, 0)->elementIndex = US_JP(0xD3, 0xCD);
     } else if (StatsScreenScores.mvpKind == 3) {
-        REC(scene, 0)->elementIndex = 0xC0;
+        REC(scene, 0)->elementIndex = US_JP(0xC0, 0xBA);
     }
     currentDrawingItem->func = mvpBanner_update;
 }

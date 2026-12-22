@@ -3,9 +3,10 @@ Mario Superstar Baseball
 
 [![Build Status]][actions] [![Completed]][completed PR]
 
-| Whole game | ![Code Progress] ![Functions Progress] ![Files Progress]<br>![Linked Progress] ![Fuzzy Progress] ![Data Progress] |
+| Linked by version | ![USA Progress] ![Japan Progress] ![Europe Progress] ![USA Demo Progress] ![Japan Demo Progress] |
 | :-- | :-- |
-| **Code by module** | ![DOL Code Progress] ![Menus Code Progress] ![Game Code Progress] ![Debug Code Progress] |
+| **USA release** | ![Code Progress] ![Functions Progress] ![Files Progress] ![Data Progress] |
+| **USA code by module** | ![DOL Code Progress] ![Menus Code Progress] ![Game Code Progress] ![Debug Code Progress] |
 
 The USA release reached 100% matched and linked on December 21, 2026 at
 9:00 PM EST (2026-12-22 02:00:53 UTC), when
@@ -16,11 +17,14 @@ The USA release reached 100% matched and linked on December 21, 2026 at
 [actions]: https://github.com/ProjectRio/mssb-dtk/actions/workflows/build.yml
 [Completed]: https://img.shields.io/badge/100%25_matched-Dec_21,_2026-brightgreen
 [completed PR]: https://github.com/ProjectRio/mssb-dtk/pull/183
+[USA Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fversion_GYQE01.json
+[Japan Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fversion_GYQJ01.json
+[Europe Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fversion_GYQP01.json
+[USA Demo Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fversion_US_DEMO.json
+[Japan Demo Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fversion_JP_DEMO.json
 [Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode.json
 [Functions Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Ffunctions.json
 [Files Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Ffiles.json
-[Linked Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Flinked.json
-[Fuzzy Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Ffuzzy.json
 [Data Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fdata.json
 [DOL Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode_dol.json
 [Menus Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode_menus.json
@@ -34,6 +38,10 @@ The USA release reached 100% matched and linked on December 21, 2026 at
 
 What the measures count:
 
+- **Linked by version**: bytes of code in completely matched files, out of all
+  code bytes in that version. These files are built from C source and linked
+  into the game in place of the original's code. All versions share one source
+  tree. The other measures are for the USA release.
 - **Code bytes**: bytes of code in functions that match exactly, out of all
   code bytes. This is the main measure of how much of the game is done.
   A function that is 99.9% matched counts as 0 here and under Functions.
@@ -42,12 +50,6 @@ What the measures count:
 - **Files**: source files that match completely and are marked `Matching` in
   `configure.py`, out of all source files. A file with one function left
   counts as 0.
-- **Linked**: bytes of code in those completely matched files, out of all code
-  bytes. These files are built from C source and linked into the game in
-  place of the original's code.
-- **Fuzzy match**: how closely all code matches, weighted by size, with partial
-  credit for functions that are close but not exact. A function that is 99.9%
-  matched counts as 99.9% here.
 - **Data**: bytes of data that match in the built game, out of all data bytes.
   All data in a linked file counts, because the sha1 check proves it is
   identical. objdiff shows slightly less: it compares files before linking,
@@ -71,8 +73,8 @@ Supported versions:
 | Version | Game | Build date | State |
 |---|---|---|---|
 | `GYQE01` | USA release. The main target and the default. | 2005-07-23 | fully matched |
-| `GYQJ01` | Japanese release | 2005-06-22 | splits and rebuilds; no source linked yet |
-| `GYQP01` | European release | 2005-09-23 | the same |
+| `GYQJ01` | Japanese release | 2005-06-22 | fully linked from source ([docs/versions.md](docs/versions.md)) |
+| `GYQP01` | European release | 2005-09-23 | splits and rebuilds; no source linked yet |
 | `US_DEMO` | USA and Europe demo | 2005-06-07 | the same |
 | `JP_DEMO` | Japanese demo | 2005-06-07 | the same |
 

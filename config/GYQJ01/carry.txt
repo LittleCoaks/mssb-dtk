@@ -1,0 +1,50 @@
+# Fixes that tools/carry_symbols.py applies on top of its pairs. The format is in its docstring.
+
+# menus: cssWork's slot is 0xC48 bytes. The source gives 0xC50. The code uses cssWork up to 0x66, so its size isn't the reason.
+nocommon menus
+
+# The Japanese release has one table here, with the bytes of the first of the two USA ones.
+size   game lbl_3_data_F4A8 0x28
+nopair game lbl_3_data_F4D0
+
+# sta_c5.c: the Japanese release has one more flag below these.
+symbol game lbl_3_bss_AEF8_GYQJ01 = .bss:0x0000AEF8; // type:object size:0x1 scope:local data:byte
+pair   game lbl_3_bss_AEF8 0xAEFC
+pair   game lbl_3_bss_AEFC 0xAF00
+pair   game lbl_3_bss_AF00 0xAF04
+
+# dtk ends these two early: one jumps to the loaded program half way, the other at the end.
+size   main Run 0x3C
+size   main InitMetroTRK 0x98
+
+# mcard_scene.c: the save icon and banner come first, and the save's title and comment are in .rodata.
+nopair main lbl_800F7B00
+pair   main sCardIcon 0x800F64E0
+pair   main sCardBanner 0x800F8860
+nopair main sCardComment
+nopair main sCardTitle
+symbol main sCardTitle = .rodata:0x800E51E0; // type:object size:0x19 scope:local
+symbol main sCardComment = .rodata:0x800E51FC; // type:object size:0xF scope:local
+
+# text.c: one width table, and the disc-error screens use larger cells.
+nopair main altFontWidths
+pair   main fontWidths 0x800E7840
+size   main fontWidths 0xB4
+size   main discErrorTextureFile 0x43E0
+pair   main discErrorPositions 0x800EBD20
+size   main discErrorPositions 0x2A0
+pair   main discErrorTexCoords 0x800EBFC0
+size   main discErrorTexCoords 0x1F8
+extract discErrorTextureFile text/discErrorTextureFile.inc
+extract discCoverOpenDisplayList text/discCoverOpenDisplayList.inc
+extract discInsertDisplayList text/discInsertDisplayList.inc
+extract discReadErrorDisplayList text/discReadErrorDisplayList.inc
+extract discFatalErrorDisplayList text/discFatalErrorDisplayList.inc
+extract trialEndedDisplayList text/trialEndedDisplayList.inc
+extract dvdBusyDisplayList text/dvdBusyDisplayList.inc
+extract dvdWaitingDisplayList text/dvdWaitingDisplayList.inc
+extract dvdCoverClosedDisplayList text/dvdCoverClosedDisplayList.inc
+extract dvdMotorStoppedDisplayList text/dvdMotorStoppedDisplayList.inc
+extract dvdPausingDisplayList text/dvdPausingDisplayList.inc
+extract dvdIgnoredDisplayList text/dvdIgnoredDisplayList.inc
+extract dvdCanceledDisplayList text/dvdCanceledDisplayList.inc

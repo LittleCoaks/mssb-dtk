@@ -424,7 +424,9 @@ void css_startUnreadyAnim(MenuScene *scene, s32 channel) {
                         CHANNEL_RECORD(scene, i, 0x4F)->flags &= ~UI_FLAG_VISIBLE;
                     } else {
                         CHANNEL_RECORD(scene, (s8)captainPosition, 0x3D)->playMode = UI_PLAY_FORWARD;
+#if VERSION >= VERSION_US
                         CHANNEL_RECORD(scene, (s8)captainPosition, 0x4F)->playMode = UI_PLAY_BACKWARD;
+#endif
                         CHANNEL_RECORD(scene, (s8)captainPosition, 0x4F)->flags |= UI_FLAG_VISIBLE;
                     }
                 }

@@ -318,7 +318,11 @@ void saveSelect_update(void) {
                 } else if (cardCheck.menuContext == 4) {
                     saveSelectWork.closeFileMenu = TRUE;
                     saveSelectState = SAVE_SELECT_CHOOSE_FILE;
+#if VERSION >= VERSION_US
                 } else if (cardCheck.menuContext == 1 || cardCheck.menuContext == 3) {
+#else
+                } else if (cardCheck.menuContext == 1) {
+#endif
                     saveSelectWork.anim = SAVE_SELECT_ANIM_SAVED;
                     saveSelectWork.closeDelay = 100;
                     saveSelectState = SAVE_SELECT_CLOSE_DELAY;

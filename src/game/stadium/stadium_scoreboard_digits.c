@@ -54,6 +54,7 @@ static void* scoreboardTexture;
 static u8 lbl_3_bss_D6E0;
 
 // .text:0x0016E338 size:0x6C mapped:0x807AD3CC
+#if VERSION >= VERSION_US
 void scoreboardDigits_start(void* texture, int subTexture) {
     if (texture != NULL && (int)*(u16*)texture - 1 >= subTexture) {
         scoreboardTexture = texture;
@@ -63,6 +64,13 @@ void scoreboardDigits_start(void* texture, int subTexture) {
         insertSceneTask(scoreboardDigits_update, 5);
     }
 }
+#else
+void scoreboardDigits_start(void) {
+    scoreboardDigitsStopRequested = FALSE;
+    memset(scoreboardDigitValues, 0, 0x18);
+    insertSceneTask(scoreboardDigits_update, 5);
+}
+#endif
 
 // .text:0x0016E328 size:0x10 mapped:0x807AD3BC
 void scoreboardDigits_stop(void) {

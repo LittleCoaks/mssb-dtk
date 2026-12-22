@@ -337,17 +337,18 @@ u8 variantCharIDs[9][5] = {
     { CHAR_ID_DRYBONES_GRAY, CHAR_ID_DRYBONES_GREEN, CHAR_ID_DRYBONES_RED, CHAR_ID_DRYBONES_BLUE, (u8)CHAR_ID_NONE },
 };
 UIRecordDescriptor messageBoxUIRecords[10] = {
-    { 0, 209, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
-    { 0, 223, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(209, 207), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(223, 220), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
     { 0, 195, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, 226, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, 202, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, 204, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 0 },
-    { 0, 211, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(226, 223), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(202, 201), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(204, 203), { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 1, 1, 0.0f, 0, 1, 0 },
+    { 0, US_JP(211, 209), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, UI_NO_PARENT, 1, 0.0f, 0, 1, 0 },
     { 0, 188, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 2, 6, 1, 0.0f, 0, 1, 0 },
-    { 1, 212, { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, 1, 1, 0.0f, 0, 1, 0 },
+    { 1, US_JP(212, 210), { 0.0f, 0.0f }, 0xFFFFFFFF, 0, 2, 1, 1, 0.0f, 0, 1, 0 },
     { UI_DESC_END },
 };
+#if VERSION >= VERSION_US
 u16 messageBoxLayoutElements[11][3] = {
     { 0xDC, 0xC7, 0x0 },
     { 0xDC, 0xC7, 0x0 },
@@ -364,8 +365,26 @@ u16 messageBoxLayoutElements[11][3] = {
 u8 messageBoxLayoutAnchors[11 * 2] = {
     2, 3, 0, 1, 2, 3, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1,
 };
+#else
+u16 messageBoxLayoutElements[10][3] = {
+    { 0xDA, 0xC7, 0x0 },
+    { 0xDA, 0xC7, 0x0 },
+    { 0xD9, 0xC6, 0x1 },
+    { 0xD9, 0xC6, 0x1 },
+    { 0xDE, 0xC5, 0x2 },
+    { 0xDC, 0xC3, 0x3 },
+    { 0xDB, 0xC8, 0x4 },
+    { 0xDD, 0xC4, 0x3 },
+    { 0xDD, 0xC4, 0x3 },
+    { 0xDD, 0xC4, 0x3 },
+};
+u8 messageBoxLayoutAnchors[10 * 2] = {
+    2, 3, 0, 1, 2, 3, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1,
+};
+#endif
 
 u16 challengeCaptainGridElements[2] = { 0xB, 0xA };
+#if VERSION >= VERSION_US
 s32 messageBoxAutoConfirmTimer = -1;
 s32 messageBoxAutoConfirmFrames = -1;
 
@@ -377,6 +396,7 @@ void messageBox_setAutoConfirm(s32 frames) {
     messageBoxAutoConfirmFrames = frames;
     messageBoxAutoConfirmTimer = frames;
 }
+#endif
 
 void messageBox_setText(s32 bankIndex, s32 stringIndex) {
     text_setPtrToWhereCharsAreStored(messageBox.textChannel, bankIndex, stringIndex);
@@ -398,6 +418,7 @@ int messageBox_handleInput(u16 input) {
         return MESSAGE_BOX_INPUT_CLOSED_SECOND;
     }
     if (messageBox.state == 2) {
+#if VERSION >= VERSION_US
         int quiet;
 
         if (input != 0) {
@@ -419,6 +440,12 @@ int messageBox_handleInput(u16 input) {
             }
             return MESSAGE_BOX_INPUT_PICK_SECOND;
         }
+#else
+        if (input & INPUT_BUTTON_A) {
+            sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
+            return messageBox.cursor == 0 ? 1 : 2;
+        }
+#endif
         if (input & INPUT_BUTTON_B) {
             sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
             if (messageBox.cursor == 0) {
@@ -459,7 +486,9 @@ void messageBox_open(u8 layout, u8 hasBackground, u8 cursor, int textBank, u16 t
     messageBox.cursor = cursor;
     messageBox.state = 0;
     messageBox.hasBackground = hasBackground;
+#if VERSION >= VERSION_US
     messageBox.altChoiceElement = 0;
+#endif
     for (i = 0; i < 4; i++) {
         messageBox.values[i] = 0;
         messageBox.substrings[i] = -1;
@@ -504,7 +533,7 @@ void messageBox_draw(void) {
         }
     } else if (messageBox.state == 1) {
         flags = 0;
-        if (messageBox.layout == 7 || messageBox.layout == 8 || messageBox.layout == 10) {
+        if (messageBox.layout == 7 || US_JP(messageBox.layout == 8, FALSE) || messageBox.layout == US_JP(10, 9)) {
             frame = CSS_TEXT_SCENE_RECORD(1)->frame >> 16;
             if (frame >= 3) {
                 flags |= 1;
@@ -525,7 +554,7 @@ void messageBox_draw(void) {
             messageBox.state = 2;
         }
     } else if (messageBox.state == 2) {
-        if (messageBox.layout != 7 && messageBox.layout != 8 && messageBox.layout != 10) {
+        if (messageBox.layout != 7 && US_JP(messageBox.layout != 8, TRUE) && messageBox.layout != US_JP(10, 9)) {
             frame = CSS_TEXT_SCENE_RECORD(3)->frame >> 16;
             if (messageBox.cursor == 0) {
                 if (frame <= 5) {
@@ -544,8 +573,8 @@ void messageBox_draw(void) {
             CSS_TEXT_SCENE_RECORD(0)->playMode = UI_PLAY_BACKWARD;
         }
         CSS_TEXT_SCENE_RECORD(1)->playMode = UI_PLAY_BACKWARD;
-        if (messageBox.layout == 7 || messageBox.layout == 8 || messageBox.layout == 10 ||
-            messageBox.layout == 9) {
+        if (messageBox.layout == 7 || US_JP(messageBox.layout == 8, FALSE) || messageBox.layout == US_JP(10, 9) ||
+            messageBox.layout == US_JP(9, 8)) {
             flags = 0;
             frame = CSS_TEXT_SCENE_RECORD(1)->frame >> 16;
             if (frame <= 0) {
@@ -617,26 +646,28 @@ void messageBox_init(void) {
     CSS_TEXT_SCENE_RECORD(3)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[messageBox.layout * 2 + 1];
     CSS_TEXT_SCENE_RECORD(8)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[messageBox.layout * 2];
 
+#if VERSION >= VERSION_US
     if (messageBox.altChoiceElement == 1) {
         CSS_TEXT_SCENE_RECORD(3)->elementIndex = 0xE3;
     }
+#endif
     if (messageBox.cursor == 1) {
         CSS_TEXT_SCENE_RECORD(3)->frame = 15 << 16;
         CSS_TEXT_SCENE_RECORD(3)->playMode = 4;
     }
-    if (messageBox.layout == 7 || messageBox.layout == 10) {
+    if (messageBox.layout == 7 || messageBox.layout == US_JP(10, 9)) {
         CSS_TEXT_SCENE_RECORD(3)->flags &= ~UI_FLAG_VISIBLE;
     }
 
-    if (messageBox.layout != 9) {
+    if (messageBox.layout != US_JP(9, 8)) {
         CSS_TEXT_SCENE_RECORD(4)->flags &= ~UI_FLAG_VISIBLE;
         CSS_TEXT_SCENE_RECORD(5)->flags &= ~UI_FLAG_VISIBLE;
     } else {
-        overrideUIPartTexture(item, 4, 1, 0xCD, messageBox.cursor);
+        overrideUIPartTexture(item, 4, 1, US_JP(0xCD, 0xCC), messageBox.cursor);
         CSS_TEXT_SCENE_RECORD(3)->flags &= ~UI_FLAG_VISIBLE;
     }
 
-    if (messageBox.layout != 10) {
+    if (messageBox.layout != US_JP(10, 9)) {
         CSS_TEXT_SCENE_RECORD(6)->flags &= ~UI_FLAG_VISIBLE;
         messageBox.waitingStyle = 0;
     } else {
@@ -1617,7 +1648,9 @@ void charGrid_setCursors(BOOL valuesAreCharIDs, int cursor0, int cursor1, int cu
                     if (avail[j] != 0) {
                         if (r == 0) {
                             charSelectStruct.cursorPos[i] = j;
+#if VERSION >= VERSION_US
                             charSelectStruct.cursorTimer[i] = 3;
+#endif
                             avail[j] = 0;
                             count--;
                             break;

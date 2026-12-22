@@ -253,6 +253,19 @@ void css_endLoadFromCaptainSelectAnim(MenuScene *scene, int channel) {
 // .text:0x0007A9D8 size:0x28C mapped:0x806B9A6C
 void css_startExitAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
+#if VERSION <= VERSION_JP
+        SCENE_RECORD(scene, 0x1C)->flags &= ~UI_FLAG_VISIBLE;
+        SCENE_RECORD(scene, 0x1D)->flags &= ~UI_FLAG_VISIBLE;
+        SCENE_RECORD(scene, 0x1E)->flags &= ~UI_FLAG_VISIBLE;
+        SCENE_RECORD(scene, 0x1F)->flags &= ~UI_FLAG_VISIBLE;
+        SCENE_RECORD(scene, 0x78)->flags |= UI_FLAG_VISIBLE;
+        SCENE_RECORD(scene, 0x79)->flags |= UI_FLAG_VISIBLE;
+        SCENE_RECORD(scene, 0x7C)->flags |= UI_FLAG_VISIBLE;
+        SCENE_RECORD(scene, 0x7D)->flags |= UI_FLAG_VISIBLE;
+        SCENE_RECORD(scene, 0x80)->flags |= UI_FLAG_VISIBLE;
+        SCENE_RECORD(scene, 0x81)->flags |= UI_FLAG_VISIBLE;
+        SCENE_RECORD(scene, 0xF)->playMode = UI_PLAY_STOP;
+#endif
         SCENE_RECORD(scene, channel)->frame = 20 << 16;
         CHANNEL_RECORD(scene, channel, 2)->frame = 20 << 16;
         SCENE_RECORD(scene, channel)->playMode = UI_PLAY_BACKWARD;
@@ -292,6 +305,7 @@ void css_endExitAnim(MenuScene *scene, int channel) {
             CHANNEL_RECORD(scene, channel, 2)->elementIndex = 0x47;
             CHANNEL_RECORD(scene, channel, 0x97)->elementIndex = 0x78;
             CHANNEL_RECORD(scene, channel, 0x99)->elementIndex = 0x79;
+#if VERSION >= VERSION_US
             SCENE_RECORD(scene, 0x1C)->flags &= ~UI_FLAG_VISIBLE;
             SCENE_RECORD(scene, 0x1D)->flags &= ~UI_FLAG_VISIBLE;
             SCENE_RECORD(scene, 0x1E)->flags &= ~UI_FLAG_VISIBLE;
@@ -303,6 +317,7 @@ void css_endExitAnim(MenuScene *scene, int channel) {
             SCENE_RECORD(scene, 0x80)->flags |= UI_FLAG_VISIBLE;
             SCENE_RECORD(scene, 0x81)->flags |= UI_FLAG_VISIBLE;
             SCENE_RECORD(scene, 0xF)->playMode = UI_PLAY_STOP;
+#endif
             makeCursorMovable(channel);
             gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
         }

@@ -976,7 +976,9 @@ void endPlayAndPickNextStatus(void) {
             g_Stats.replayPending = 2;
             stopStreamedMusic();
         }
+#if VERSION >= VERSION_US
         setAnimEffectsEnabled(1);
+#endif
     }
 }
 

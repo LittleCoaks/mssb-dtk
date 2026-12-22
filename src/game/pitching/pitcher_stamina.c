@@ -114,7 +114,9 @@ BOOL pitcherRelief_pickReliever(void) {
     int i;
     int pick;
     int nDiff;
+#if VERSION >= VERSION_US
     int pos;
+#endif
 
     if (getAdjustedPitcherStamina(team, pitcher, 0) >= pitcherStaminaChangesAndPenalties[3]) {
         return 0;
@@ -161,14 +163,16 @@ BOOL pitcherRelief_pickReliever(void) {
 found:
     for (i = 1; i < LINEUP_SLOTS; i++) {
         if (newPitcher == pauseControl.lineup[team][i].rosterID) {
+#if VERSION >= VERSION_US
             pos = pauseControl.lineup[team][i].position;
+#endif
             pauseControl.lineup[team][i].currentPosition = 0;
             pauseControl.lineup[team][0].currentRosterID = newPitcher;
         }
     }
     for (i = 1; i < LINEUP_SLOTS; i++) {
         if (pitcher == pauseControl.lineup[team][i].rosterID) {
-            pauseControl.lineup[team][i].currentPosition = pos;
+            pauseControl.lineup[team][i].currentPosition = US_JP(pos, pitcher);
         }
     }
     return 1;

@@ -71,7 +71,9 @@ static inline SND_VOICEID startMenuVoice(u8* vol, u16 id) {
 }
 
 SND_VOICEID playPlayerSelectedSound(int charID) {
+#if VERSION >= VERSION_US
     Static_Stats_Tables.useAltVoiceIndex = 1;
+#endif
     return startMenuVoice(menuVoiceVolumes, characterSelectedSounds[findCharacterID(charID)]);
 }
 

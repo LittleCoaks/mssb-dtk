@@ -333,9 +333,9 @@ def MatchingFor(*versions):
     return config.version in versions
 
 
-# Matches in GYQE01, and hasn't been checked in the other versions. When it
-# matches in more, use MatchingFor("GYQE01", "US_DEMO").
-Matching = MatchingFor("GYQE01")
+# Matches in every version checked so far. An object that doesn't yet match in
+# GYQJ01 is MatchingFor("GYQE01"). docs/versions.md lists what differs.
+Matching = MatchingFor("GYQE01", "GYQJ01")
 NonMatching = False               # Object does not match and should not be linked
 Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
 
@@ -659,7 +659,8 @@ config.libs = [
             Object(Matching, "main/ui/bezier.c"),
             Object(Matching, "main/ui/ui_keyframe.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/ui/ui_draw.c", extra_cflags=["-cpp_exceptions on", "-common on"]),
-            Object(Matching, "main/text/text.c", extra_cflags=["-cpp_exceptions on", "-common on"]),
+            Object(Matching, "main/text/text.c",
+                   extra_cflags=["-cpp_exceptions on", "-common on", f"-i build/{config.version}/include"]),
             Object(Matching, "main/text/text_draw_conditional.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/text/text_init.c"),
             Object(Matching, "main/model/y_scale.c"),

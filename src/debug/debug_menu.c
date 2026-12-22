@@ -155,6 +155,7 @@ static GXColor gTextureQuadColor = {0xFF, 0xFF, 0xFF, 0xFF};
 
 GXColor gDebugMenuClearColor = {0x11, 0x77, 0x55, 0x00};
 
+#if VERSION >= VERSION_US
 MatchFileDescriptor CharacterPreloadFiles_debug[15] = {
     {0x00000000, 0x01070000, 0x00000000, 0x01070000},
     {0x00000000, 0x01040000, 0x01070000, 0x01040000},
@@ -172,11 +173,15 @@ MatchFileDescriptor CharacterPreloadFiles_debug[15] = {
     {0x00000000, 0x00C40000, 0x09C80000, 0x00C40000},
     {0x00000000, 0x00040000, 0x0A8C0000, 0x00040000},
 };
+#endif
 
 /* MWCC lays .bss out in reverse declaration order: gTextureQuadIndex must be declared last. */
+#if VERSION >= VERSION_US
 static u8 gCharacterPreloadNode[0x5C];
+#endif
 static u32 gTextureQuadIndex;
 
+#if VERSION >= VERSION_US
 static inline void loadPackedFile(PackedModelFile *file) {
     s32 i;
 
@@ -193,6 +198,7 @@ static inline void loadPackedFile(PackedModelFile *file) {
         relocateMorphFile((void *)file->extra);
     }
 }
+#endif
 
 // .text:0x00001948 size:0x24
 void debugMenu_waitForTool(void) {
@@ -264,8 +270,10 @@ void debugMenu_update(void) {
         }
     } else if (g_PadInput[0].trg == INPUT_BUTTON_START) {
         scene->parent->state = 1;
+#if VERSION >= VERSION_US
     } else if ((g_PadInput[0].hold & (INPUT_BUTTON_B | INPUT_BUTTON_Y)) == (INPUT_BUTTON_B | INPUT_BUTTON_Y)) {
         scene->func = debugMenu_startCharacterPreload;
+#endif
     }
 }
 
@@ -553,6 +561,7 @@ void debugDrawTestQuads(void) {
 void fn_1_5E8(void) {
 }
 
+#if VERSION >= VERSION_US
 // .text:0x0000058C size:0x5C
 void debugMenu_startCharacterPreload(void) {
     insertSceneTask(debugMenu_preloadCharacterFiles, 0)->state = PRELOAD_START;
@@ -666,3 +675,4 @@ void relocatePackedModel(PackedModelFile *file) {
 void debugLoadAnimBank(ANIMBank *bank) {
     ANIMGet(bank);
 }
+#endif

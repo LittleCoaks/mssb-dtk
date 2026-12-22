@@ -24,6 +24,7 @@
 #define HUGE_ANIM_OBJECT_T CharacterModel
 #define HUGE_ANIM_RECORD_T HandItemSet
 #include "HugeAnimStruct.h"
+#include "main/system/system_state.h"
 
 void fn_2_8ACDC(void);
 

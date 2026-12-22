@@ -11,6 +11,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "main/model/hand_items.h"
 #include "main/model/File_0x800bdd74.h"
+#include "main/system/system_state.h"
 
 // 0x8004B284-0x8004B6EC: one translation unit by its literal pool and .data (docs/splits.md,
 // 2026-11-21): the stadium-coloured dust of an actor that slides, makes a sliding catch or skids.
@@ -78,10 +79,6 @@ extern s16 slidingCatchDustStartFrames[];
 extern s16 slidingCatchDustEndFrames[];
 extern s16 skidDustStartFrames[];
 extern s16 skidDustEndFrames[];
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} g_System;
 extern void spawnRotatingParticles(Vec* pos, Vec* dir, RotatingParticleParams* params);
 extern void spawnParticleBurst(Vec* pos, Vec* dir, ParticleBurstParams* params, s32 groupType);
 
@@ -95,7 +92,7 @@ void spawnSlideDust(CharacterModel* obj, int kind, int surface, f32 frame) {
     RotatingParticleParams* grass;
     s32 ch;
 
-    if (g_System._28 == 1) {
+    if (g_System.animationsFrozen == 1) {
         return;
     }
 

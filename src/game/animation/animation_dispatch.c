@@ -430,7 +430,7 @@ void updateFielderAndBatterAnimState(void) {
         idx = 0;
         if (g_d_GameSettings.minigamesEnabled) {
             idx = MINIGAME_SELECTED_SLOT();
-            pitcherObj = ANIM_OBJ(idx);
+            pitcherObj = US_JP(ANIM_OBJ(idx), ANIM_POOL(idx));
         }
         getAnimRelatedCoordinates(idx, 4, &g_FielderAnimSlots[0].target);
         g_Pitcher.pitcherCoord.x = g_FielderAnimSlots[0].target.x;

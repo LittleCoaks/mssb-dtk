@@ -1415,9 +1415,12 @@ void chomp_updateAwake(PalaceChompObj* obj) {
             dot = PSVECDotProduct(&dir, &yawAxis);
             if (dot > 1.0f) {
                 dot = 1.0f;
-            } else if (dot < -1.0f) {
+            }
+#if VERSION >= VERSION_US
+            else if (dot < -1.0f) {
                 dot = -1.0f;
             }
+#endif
             dot = acos(dot);
             ang = 57.29578f * dot;
             if (dir.z < 0.0f) {
@@ -1501,18 +1504,22 @@ void chomp_updateStalking(PalaceChompObj* obj) {
         ballFlat.y = 0.0f;
         ballFlat.z = g_Ball.ballPosition.z;
         PSVECSubtract(&ballFlat, &chompFlat, &d);
+#if VERSION >= VERSION_US
         if (!PSVECMag(&d)) {
             d.z = 0.0f;
             d.y = 0.0f;
             d.x = 1.0f;
         }
+#endif
         PSVECNormalize(&d, &dir);
         dot = PSVECDotProduct(&axisX, &dir);
+#if VERSION >= VERSION_US
         if (dot > 1.0f) {
             dot = 1.0f;
         } else if (dot < -1.0f) {
             dot = -1.0f;
         }
+#endif
         dot = acos(dot);
         ang = dot;
         if (dir.z < 0.0f) {
@@ -1605,7 +1612,9 @@ void chomp_updateAttacking(PalaceChompObj* obj) {
             initializeStadiumObjectEmitter(stadiumHazardSoundIDBases[g_d_GameSettings.StadiumID] + 5, &snd2, NULL, 13);
             processFielderAutoCatch();
             g_FieldingLogic.knockoutFinished = TRUE;
+#if VERSION >= VERSION_US
             chompCollision_processStarHitVariables();
+#endif
             palaceHitMarkerStates[1] = HIT_MARKER_QUEUED;
             palaceHitMarkerPositions[1].x = g_Ball.ballPosition.x;
             palaceHitMarkerPositions[1].y = -g_Ball.ballPosition.y;
