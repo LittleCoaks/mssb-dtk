@@ -12,12 +12,8 @@ typedef struct {
     /* 0x32 */ u16 yaw;
     /* 0x34 */ float sideSpeed;    // along the camera's right axis, per frame
     /* 0x38 */ float forwardSpeed; // along its yaw direction, per frame
-    /* 0x3C */ float targetX;
-    /* 0x40 */ float targetY;
-    /* 0x44 */ float targetZ;
-    /* 0x48 */ float eyeX;
-    /* 0x4C */ float eyeY;
-    /* 0x50 */ float eyeZ;
+    /* 0x3C */ Vec target;
+    /* 0x48 */ Vec eye;
     /* 0x54 */ int _54; // only set to 0
 } CaptainSelectCamera; // size: 0x58
 

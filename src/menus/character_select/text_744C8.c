@@ -385,7 +385,8 @@ void css_setFieldingAbilityIcons(MenuScene *scene, u8 channel, u32 mask) {
     s32 iconCount;
     s32 i;
 
-    // The retail code fills two bytes of the pair of s32 icon indices.
+    // BUG: fills two bytes of the pair of s32 icon indices, so the second is
+    // stack garbage when the character has only one ability.
     memset(icons, -1, 2);
     for (i = 0, iconCount = 0; i < 14; i++) {
         if (mask & (1 << i)) {

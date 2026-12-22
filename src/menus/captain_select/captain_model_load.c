@@ -122,7 +122,7 @@ typedef struct {
 #include "main/file/assets.h"
 extern CapSelectState capSelectState;
 extern CaptainLoadFlags captainLoadFlags;
-extern u8 captainSelectCamera[0x58];
+extern CaptainSelectCamera captainSelectCamera;
 static u8 lbl_2_bss_1230[0x368];
 static u8 *captainHandPoseFileBuffer;
 static u8 *captainHandFileBuffer;
@@ -1090,6 +1090,6 @@ void captainSelectLoad_updateModels(void) {
     hugeAnimStruct._307A = 5;
     hugeAnimStruct._307C = 1;
     captainSelect_updateCamera();
-    PSMTXCopy((f32(*)[4])captainSelectCamera, getCameraByMode(0)->view);
+    PSMTXCopy(captainSelectCamera.viewMtx, getCameraByMode(0)->view);
     captainSelectLoad_checkModelAnimsSettled();
 }

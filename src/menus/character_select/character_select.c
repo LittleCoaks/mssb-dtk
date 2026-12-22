@@ -528,6 +528,7 @@ void css_randomFillByChemistry(u8 port) {
             pool[r] = CHAR_ID_NONE;
             Static_Stats_Tables.charOnCharacterGridSelected[id] = TRUE;
             if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && port != 0) {
+                // BUG: both branches pass player 1, whichever port player 1 uses.
                 if (Static_Stats_Tables.playerNumberByPort[0] == 0) {
                     addOrRemoveCharacterToTeam(1, id, TRUE);
                 } else {
@@ -606,6 +607,7 @@ void css_randomFillAny(u8 port) {
             }
         found:
             if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && port != 0) {
+                // BUG: both branches pass player 1, whichever port player 1 uses.
                 if (Static_Stats_Tables.playerNumberByPort[0] == 0) {
                     addOrRemoveCharacterToTeam(1, id, TRUE);
                 } else {
@@ -769,6 +771,7 @@ void css_randomFillByClass(u8 port) {
             }
         done:
             if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && port != 0) {
+                // BUG: both branches pass player 1, whichever port player 1 uses.
                 if (Static_Stats_Tables.playerNumberByPort[0] == 0) {
                     addOrRemoveCharacterToTeam(1, id, TRUE);
                 } else {
@@ -907,15 +910,15 @@ void css_moveGridCursorsOffTaken(void) {
     s32 count = (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME) + 1;
 
     for (i = 0; i < count; i++) {
-        if (((u8 *)&g_MatchInfo)[i + 8] == 0) {
+        if (((MenuMatchInfo *)&g_MatchInfo)->_08[i] == 0) {
             continue;
         }
 
         if (Static_Stats_Tables.charOnCharacterGridSelected[characterIconsOnCSS[menuCursors.grid[i]]] != FALSE) {
-            cssSkipTakenIcons(&((s32 *)&menuCursors)[8 + i]);
+            cssSkipTakenIcons(&((s32 *)&menuCursors)[8 + i]); // grid[i]; the member form does not match
         }
 
-        // The second test compares a cursor with itself, so this loop never exits.
+        // BUG: the second test compares a cursor with itself, so this loop never exits.
         do {
             port = Static_Stats_Tables.portsActiveInMatch[Static_Stats_Tables.playerNumberByPort[i]] == 0 ?
                        Static_Stats_Tables.playerNumberByPort[i] : Static_Stats_Tables.playerNumberByPort[0] == 0;
@@ -1290,6 +1293,7 @@ void characterSelectBPress(s32 port) {
                                 break;
                             case 1:
                                 if (cursorPositions.roster.rosterCharID[1][0] == Static_Stats_Tables.captainSelectedID[1]) {
+                                    // BUG: past the last value (CSS_LINEUP_CURSOR_RANDOM, 10); team 0 goes to 1.
                                     cssWork.lineupCursor[1] = 11;
                                 }
                                 break;
@@ -1518,7 +1522,7 @@ void css_loadPresetRosters(void) {
     css_checkPresetsAgainstCaptain();
     if (cssPresetUsable[0] != -1) {
         do {
-            r = randomRange(1, 2);
+            r = randomRange(1, 2); // BUG: the switch below handles 0 and 1, so 2 keeps the old preset
         } while (cssPresetUsable[r] == 0);
         mode = r;
     } else {
@@ -1569,7 +1573,7 @@ void css_loadCpuPresetRoster(void) {
     if ((s8)cssPresetUsable[0] != -1) {
         s32 r;
         do {
-            r = randomRange(1, 2);
+            r = randomRange(1, 2); // BUG: the switch below handles 0 and 1, so 2 keeps the old preset
         } while ((s8)cssPresetUsable[r] == 0);
         result = (s8)r;
     } else {
@@ -1863,6 +1867,8 @@ s32 css_teamsShareCharacter(void) {
 }
 
 // .text:0x0000A288 size:0x284 mapped:0x8064931C
+// BUG: stores the result for preset m at [m - 1], but the count below and the
+// callers read [m].
 void css_checkPresetsAgainstCaptain(void) {
     s32 i;
     s32 m;
@@ -1908,7 +1914,7 @@ void css_checkPresetsAgainstCaptain(void) {
 }
 
 // .text:0x0000A1A0 size:0xE8 mapped:0x80649234
-// Fills an empty roster slot. The only candidate ever tried is CHAR_ID_MARIO,
+// BUG: fills an empty roster slot, but the only candidate ever tried is CHAR_ID_MARIO,
 // so if he is already taken, or already sits in an earlier slot of either
 // roster, this never returns.
 void css_fillEmptySlotWithMario(u8 slot, u8 team) {
@@ -1959,7 +1965,7 @@ void css_cycleSlotVariant(s32 group, s32 slot, u8 team, u8 idx) {
 
 // .text:0x00009F70 size:0xD0 mapped:0x80649004
 s32 css_pickOtherPresetLineup(s8 port) {
-    // Not set for presets outside 1 to 3. Retail then returns whatever is in
+    // BUG: not set for presets outside 1 to 3. Retail then returns whatever is in
     // the return register, which still holds the port.
     s32 ret;
     s32 i;
@@ -2271,11 +2277,11 @@ void css_moveDifficultyCursor(void) {
         cssWork.cpuDifficultyStep = 2;
         cssWork.cpuDifficultyMenuOpened = 0;
         cssWork.cpuDifficultyCancelled = 1;
-        ((u8 *)&g_MatchInfo)[0xE] = 1;
+        ((MenuMatchInfo *)&g_MatchInfo)->choosingCpuTeam = 1;
         updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CANCEL);
         cursorSndFx(PAD_BUTTON_B);
     } else if (g_PadInput[port].trg & PAD_BUTTON_A) {
-        ((u8 *)&inningSetting)[3] = lbl_803CB8D0[v];
+        inningSetting.aiDifficulty = lbl_803CB8D0[v];
         updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CONFIRM);
         cssWork.cpuDifficultyStep = 2;
         cssWork.cpuDifficultyMenuOpened = 0;
@@ -2471,7 +2477,7 @@ void css_hideCaptainModels(void) {
     if (menuControlVariables->previousScreen == MENU_SCREEN_CAPTAIN_SELECT) {
         memset(&capSelectState, 0, sizeof(capSelectState));
     }
-    ((u8 *)&Static_Stats_Tables)[0x4755] = 1;
+    Static_Stats_Tables._4744[0x4755 - 0x4744] = 1;
     capSelectState.modelSlotCount = 4;
     captainSelect_setModelVisible(0, 0);
     captainSelect_setModelVisible(1, 0);
@@ -2754,8 +2760,8 @@ void characterSelectScreenControlable(void) {
     }
 
     if (cssWork.leavingScreen != 0) {
-        ((u8 *)&g_MatchInfo)[0x9] = 0;
-        ((u8 *)&g_MatchInfo)[0x8] = 0;
+        ((MenuMatchInfo *)&g_MatchInfo)->_08[1] = 0;
+        ((MenuMatchInfo *)&g_MatchInfo)->_08[0] = 0;
         capSelectState.fillRosterWithCaptain[1] = 0;
         capSelectState.fillRosterWithCaptain[0] = 0;
 
@@ -2798,7 +2804,7 @@ void cssSelectCPUDifficulty(void) {
         if (gameSetUpStep.currentCharacterSelectProcess[0] != 0 && gameSetUpStep.currentCharacterSelectProcess[1] != 0) {
             return;
         }
-        ((u8 *)&Static_Stats_Tables)[0x472A] = 1;
+        Static_Stats_Tables.sceneAlive = 1;
         if (cssWork.cpuDifficultyCancelled == 0) {
             cssWork.returnToCaptainSelect = FALSE;
             captainLoadFlags.leaving = 1;
@@ -2912,12 +2918,12 @@ void css_leaveScreen(void) {
 // .text:0x000060D4 size:0x64 mapped:0x80645168
 s32 css_getCaptainID(u8 port) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-        return ((s32 *)&((u8 *)&Static_Stats_Tables)[0x46E0])[port];
+        return Static_Stats_Tables.captainSelectedID[port];
     }
     if (port != 0) {
-        return ((s32 *)&((u8 *)&Static_Stats_Tables)[0x46E0])[port];
+        return Static_Stats_Tables.captainSelectedID[port];
     }
-    return ((s32 *)&((u8 *)&Static_Stats_Tables)[0x46E0])[port];
+    return Static_Stats_Tables.captainSelectedID[port];
 }
 
 // .text:0x00006098 size:0x3C mapped:0x8064512C
@@ -2935,7 +2941,7 @@ void css_rosterFromLineup(void) {
     for (team = 0; team < 2; team++) {
         for (player = 0; player < 9; player++) {
             for (g = 0; g < 9; g++) {
-                if ((s8)((u8 *)lineUpInfoStruct)[team * 0x24 + player * 4 + 2] == (s8)((u8 *)lineUpInfoStruct)[team * 0x24 + g * 4 + 2]) {
+                if (lineUpInfoStruct[team][player].fieldingPosition == lineUpInfoStruct[team][g].fieldingPosition) {
                     cursorPositions.roster.rosterCharID[team][player] = inMemRoster[team][g].stats.CharID;
                 }
             }

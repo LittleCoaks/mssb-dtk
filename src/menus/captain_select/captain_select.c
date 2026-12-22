@@ -46,7 +46,7 @@ void fn_8001CCC8(void *arg0);
 
 u8 lbl_2_bss_10164[0x48];
 CaptainSelectCamera captainSelectCamera;
-extern float captainModelScreenOffsets[];
+extern f32 captainModelScreenOffsets[2][3];
 
 typedef struct CaptainPortState {
     u8 _00[0x74];
@@ -150,12 +150,12 @@ static Vec captainSelect_cameraUp = { 0.0f, 1.0f, 0.0f };
 void captainSelect_setupCameraProjection(void) {
     Mtx44 frustum;
 
-    captainSelectCamera.eyeX = captainSelectCameraStart[0];
-    captainSelectCamera.eyeY = captainSelectCameraStart[1];
-    captainSelectCamera.eyeZ = captainSelectCameraStart[2];
-    captainSelectCamera.targetX = 0.0f;
-    captainSelectCamera.targetY = 0.0f;
-    captainSelectCamera.targetZ = 10.0f;
+    captainSelectCamera.eye.x = captainSelectCameraStart[0];
+    captainSelectCamera.eye.y = captainSelectCameraStart[1];
+    captainSelectCamera.eye.z = captainSelectCameraStart[2];
+    captainSelectCamera.target.x = 0.0f;
+    captainSelectCamera.target.y = 0.0f;
+    captainSelectCamera.target.z = 10.0f;
 
     C_MTXFrustum(frustum, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(frustum, GX_PERSPECTIVE);
@@ -204,19 +204,19 @@ void captainSelect_updateCamera(void) {
     sinY = mtxY[0][2];
     cosY = mtxY[0][0];
     PSMTXConcat(mtxY, mtxX, mtxConcat);
-    at = (Vec *)&captainSelectCamera.targetX;
+    at = &captainSelectCamera.target;
     PSMTXMultVec(mtxConcat, &offset, at);
 
-    eye = (Vec *)&captainSelectCamera.eyeX;
+    eye = &captainSelectCamera.eye;
     rx = captainSelectCamera.sideSpeed;
     rz = captainSelectCamera.forwardSpeed;
     dx = rz * sinY - rx * cosY;
     dz = rz * cosY + rx * sinY;
-    captainSelectCamera.eyeX += dx;
-    captainSelectCamera.eyeZ += dz;
-    at->x += captainSelectCamera.eyeX;
-    captainSelectCamera.targetY += captainSelectCamera.eyeY;
-    captainSelectCamera.targetZ += captainSelectCamera.eyeZ;
+    captainSelectCamera.eye.x += dx;
+    captainSelectCamera.eye.z += dz;
+    at->x += captainSelectCamera.eye.x;
+    captainSelectCamera.target.y += captainSelectCamera.eye.y;
+    captainSelectCamera.target.z += captainSelectCamera.eye.z;
 
     fn_80052D70();
 
@@ -900,37 +900,37 @@ static inline f32 stepValueUp(f32 v) {
 void captainSelect_debugMoveCamera(controllerInputStruct *input) {
     if (input->processedInput & INPUT_BUTTON_UP) {
         if (input->currentHeldInput & INPUT_BUTTON_B) {
-            captainSelectCamera.eyeX += 0.1f;
+            captainSelectCamera.eye.x += 0.1f;
         } else if (input->currentHeldInput & INPUT_BUTTON_A) {
-            captainSelectCamera.eyeY += 1.0f;
+            captainSelectCamera.eye.y += 1.0f;
         } else if (input->currentHeldInput & INPUT_BUTTON_X) {
-            captainSelectCamera.eyeZ += 0.1f;
+            captainSelectCamera.eye.z += 0.1f;
         }
         return;
     }
     if (input->processedInput & INPUT_BUTTON_DOWN) {
         if (input->currentHeldInput & INPUT_BUTTON_B) {
-            captainSelectCamera.eyeX -= 0.1f;
+            captainSelectCamera.eye.x -= 0.1f;
         } else if (input->currentHeldInput & INPUT_BUTTON_A) {
-            captainSelectCamera.eyeY -= 0.1f;
+            captainSelectCamera.eye.y -= 0.1f;
         } else if (input->currentHeldInput & INPUT_BUTTON_X) {
-            captainSelectCamera.eyeZ -= 0.1f;
+            captainSelectCamera.eye.z -= 0.1f;
         }
         return;
     }
     if (input->processedInput & INPUT_BUTTON_LEFT) {
         if (input->currentHeldInput & INPUT_BUTTON_B) {
-            captainModelScreenOffsets[0] = stepValueDown(captainModelScreenOffsets[0]);
+            captainModelScreenOffsets[0][0] = stepValueDown(captainModelScreenOffsets[0][0]);
         } else if (input->currentHeldInput & INPUT_BUTTON_A) {
-            captainModelScreenOffsets[1] = stepValueDown(captainModelScreenOffsets[1]);
+            captainModelScreenOffsets[0][1] = stepValueDown(captainModelScreenOffsets[0][1]);
         }
         return;
     }
     if (input->processedInput & INPUT_BUTTON_RIGHT) {
         if (input->currentHeldInput & INPUT_BUTTON_B) {
-            captainModelScreenOffsets[0] = stepValueUp(captainModelScreenOffsets[0]);
+            captainModelScreenOffsets[0][0] = stepValueUp(captainModelScreenOffsets[0][0]);
         } else if (input->currentHeldInput & INPUT_BUTTON_A) {
-            captainModelScreenOffsets[1] = stepValueUp(captainModelScreenOffsets[1]);
+            captainModelScreenOffsets[0][1] = stepValueUp(captainModelScreenOffsets[0][1]);
         }
     }
 }

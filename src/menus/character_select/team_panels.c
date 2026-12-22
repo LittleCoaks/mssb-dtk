@@ -20,14 +20,16 @@
 extern GameSetUpStep gameSetUpStep;
 extern CapSelectState capSelectState;
 extern CssWork cssWork;
-extern int menuCursors[];
+extern MenuCursors menuCursors;
 extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
 extern UIRecordDescriptor cssTeamPanelLayout[];
 void css_moveToNextEmptySlot(u8 channel);
 void updateCharacterSelectProcessCode(int port, u8 process);
 
-#define STATS_U8(offset) (*(u8 *)((u8 *)&Static_Stats_Tables + (offset)))
-#define STATS_SCENE (*(MenuScene **)((u8 *)&Static_Stats_Tables + 0x474C))
+/* Static_Stats_Tables + 0x474C, 0x48B1 and 0x48B2. */
+#define TEAM_PANELS_SCENE  (*(MenuScene **)&Static_Stats_Tables._4744[8])
+#define REMOVE_TEAM_PANELS (Static_Stats_Tables._48AF[2])
+#define REMOVE_TEAM_PANELS_AT_ONCE (Static_Stats_Tables._48AF[3])
 
 #define CHANNEL_RECORD(scene, channel, base) ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (channel)].object)
 #define ROSTER_RECORD(scene, base, position, channel) \
@@ -72,7 +74,7 @@ void css_initTeamPanelsTask(void) {
     s32 i;
     int j;
 
-    STATS_SCENE = scene;
+    TEAM_PANELS_SCENE = scene;
     addGraphicsElementToScene((DrawingSceneStruct *)scene, cssTeamPanelLayout);
     for (i = 0; i < 2; i++) {
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && i != 0) {
@@ -126,9 +128,9 @@ void css_initTeamPanelsTask(void) {
     SCENE_RECORD(scene, 0x84)->flags &= ~UI_FLAG_VISIBLE;
     SCENE_RECORD(scene, 0xAE)->flags &= ~UI_FLAG_VISIBLE;
     SCENE_RECORD(scene, 0xAF)->flags &= ~UI_FLAG_VISIBLE;
-    STATS_U8(0x48B2) = 0;
-    STATS_U8(0x48B1) = 0;
-    *(s16 *)((u8 *)&Static_Stats_Tables + 0x4760) = 0;
+    REMOVE_TEAM_PANELS_AT_ONCE = 0;
+    REMOVE_TEAM_PANELS = 0;
+    *(s16 *)&Static_Stats_Tables.charOnCharacterGridSelected[CHAR_ID_BOWSER] /* and CHAR_ID_WARIO */ = 0;
     currentDrawingItem->func = css_updateTeamPanels;
 }
 
@@ -345,10 +347,10 @@ static inline void finishMoveToDone(MenuScene *scene, s32 channel) {
 }
 
 void css_updateTeamPanels(void) {
-    MenuScene *scene = STATS_SCENE;
+    MenuScene *scene = TEAM_PANELS_SCENE;
     s32 channel;
 
-    if (STATS_U8(0x48B2)) {
+    if (REMOVE_TEAM_PANELS_AT_ONCE) {
         removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
         removeCurrentDrawingItem();
     }
@@ -475,7 +477,7 @@ void css_updateTeamPanels(void) {
             SCENE_RECORD(scene, 9)->playMode = UI_PLAY_FORWARD;
         }
     }
-    if (STATS_U8(0x48B1)) {
+    if (REMOVE_TEAM_PANELS) {
         removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
         removeCurrentDrawingItem();
     }
@@ -632,7 +634,7 @@ static inline void updateChallengeCaptainIcons(MenuScene *scene, const int *curs
 #pragma dont_inline on
 void captainSelect_startCursorMoveAnim(MenuScene *scene, s32 channel) {
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
-        int *cursors = menuCursors;
+        int *cursors = (int *)&menuCursors;
 
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             captainSelect_animateCaptainIcons(scene, (u8)channel);

@@ -17,6 +17,7 @@
 #include "menus/system/menu_screen.h"
 #include "main/frontend/menu_header.h"
 #include "menus/character_select/css_work.h"
+#include "menus/system/yd_step.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_captain_select_overlay
 #include "header_rep_data.h"
 
@@ -28,7 +29,7 @@ extern MenuCursors menuCursors;
 extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
 extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[6];
 extern u8 lbl_803CBCD8[8];
-extern u8 *menuControlVariables;
+extern menuControlStruct *menuControlVariables;
 extern void initMenuHeaderScene(void);
 extern void fn_8004E2EC(void);
 extern void fn_8004F964(void);
@@ -84,7 +85,7 @@ static inline BOOL selectionFlagIs(int index, u8 value) {
 
 // .text:0x000738C8 size:0xCC
 void captainSelect_exitOverlay(void) {
-    if (*(u16 *)((u8 *)menuControlVariables + 6) == MENU_SCREEN_MAIN_MENU) {
+    if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU) {
         insertSceneTask(initMenuHeaderScene, 0);
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {

@@ -288,7 +288,7 @@ void challengeMapActor_setState(int index, u8 state) {
 
 // .text:0x00072038 size:0x1C
 void fn_2_72038(int index, s16 value) {
-    *(s16 *)(challengeState + index * sizeof(CssSlot) + 0x16C4) = value;
+    ((CssSlotTable *)challengeState)->slots[index]._B4 = value;
 }
 
 // .text:0x00071F60 size:0xD8
@@ -317,7 +317,7 @@ void challengeMapActor_update(CssSlot *slot) {
 
 // .text:0x00071EFC size:0x24
 void challengeMapActor_disable(CssSlot *slot) {
-    *(u8 *)(challengeState + slot->index * sizeof(CssSlot) + 0x16D0) = 0;
+    ((CssSlotTable *)challengeState)->slots[slot->index].enabled = 0;
 }
 
 // .text:0x00071EC4 size:0x38
