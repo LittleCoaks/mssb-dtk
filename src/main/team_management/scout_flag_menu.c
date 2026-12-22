@@ -65,7 +65,7 @@ static inline void scoutFlagMenuShowFlags(MenuScene* scene) {
             }
         }
         if ((u8)playedFlag != 0) {
-            sndFXStartEx(0x1B1, 0x7F, 0x3F, SND_STUDIO_DEFAULT);
+            sndFXStartEx(TM_SOUND_SCOUT_FLAG, 0x7F, 0x3F, SND_STUDIO_DEFAULT);
         }
         g_TeamManagement.scoutFlagMenuStepStarted = TRUE;
     }

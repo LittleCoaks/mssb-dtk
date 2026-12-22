@@ -24,6 +24,8 @@
 #define TEAM_MANAGEMENT_STEP_ROW 9
 /* Scout flag records per character (the UI records are flag + player * 5). */
 #define SCOUT_FLAGS_PER_CHARACTER 5
+/* BattingStance + FieldingArm * 2 is 0-3, so the stance wraps after four combinations. */
+#define BATTING_STANCE_COMBINATIONS 4
 
 extern void teamManagement_showHighChemTeammates(MenuScene* scene, s32 port, s32 selection);
 
@@ -308,7 +310,7 @@ void battingOrderProcessInputs(MenuScene* scene, s32 port) {
                 selection = g_TeamManagement.teamManagement_cursorPos[port] - 1;
                 stance = inMemRoster[port][selection].stats.BattingStance + inMemRoster[port][selection].stats.FieldingArm * 2;
                 stance++;
-                if (stance == 4) {
+                if (stance == BATTING_STANCE_COMBINATIONS) {
                     stance = 0;
                 }
                 inMemRoster[port][selection].stats.BattingStance = stance % 2;
@@ -572,9 +574,9 @@ void teamManagementGraphics_battingOrderScreen(MenuScene* scene) {
                 } else if (flag < requiredFlags) {
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x13D, flag + player * SCOUT_FLAGS_PER_CHARACTER)->playMode = UI_PLAY_FORWARD;
                     if (g_d_GameSettings._06 == 2) {
-                        sndFXStartEx(0x1B1, 0x7F, 0x3F, 0);
+                        sndFXStartEx(TM_SOUND_SCOUT_FLAG, 0x7F, 0x3F, 0);
                     } else {
-                        sndFXStartEx(0x1E6, 0x7F, 0x3F, 0);
+                        sndFXStartEx(TM_SOUND_SCOUT_FLAG_MENU, 0x7F, 0x3F, 0);
                     }
                 } else if (flag >= requiredFlags) {
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x13D, flag + player * SCOUT_FLAGS_PER_CHARACTER)->flags &= ~UI_FLAG_VISIBLE;
@@ -1971,9 +1973,9 @@ static inline void teamManagementShowScoutFlags(MenuScene* scene) {
         }
         if ((u8)playedFlag != 0) {
             if (g_d_GameSettings._06 == 2) {
-                sndFXStartEx(0x1B1, 0x7F, 0x3F, 0);
+                sndFXStartEx(TM_SOUND_SCOUT_FLAG, 0x7F, 0x3F, 0);
             } else {
-                sndFXStartEx(0x1E6, 0x7F, 0x3F, 0);
+                sndFXStartEx(TM_SOUND_SCOUT_FLAG_MENU, 0x7F, 0x3F, 0);
             }
         }
         makeCursorUnmovable(0);
