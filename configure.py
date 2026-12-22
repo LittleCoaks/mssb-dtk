@@ -651,7 +651,7 @@ config.libs = [
         "host": False,
         "objects": [
             Object(Matching, "main/file/File_0x800a6304.c", extra_cflags=["-cpp_exceptions on", "-common on"]),
-            Object(MatchingFor("GYQE01"), "main/file/disk_read.c", extra_cflags=["-cpp_exceptions on", "-common on"]),
+            Object(Matching, "main/file/disk_read.c", extra_cflags=["-cpp_exceptions on", "-common on"]),
             Object(Matching, "main/system/main.c", extra_cflags=["-cpp_exceptions on", "-common on"]),
             Object(Matching, "main/system/build_date.c"),
             Object(Matching, "main/system/loader_files.c", extra_cflags=["-cpp_exceptions on"]),
@@ -1017,7 +1017,7 @@ config.libs = [
             Object(Matching, "menus/character_select/text_78F78.c"),
             Object(Matching, "menus/character_select/text_7BFF8.c"),
             Object(Matching, "menus/character_select/text_7E380.c"),
-            Object(MatchingFor("GYQE01"), "menus/character_select/team_panels.c"),
+            Object(Matching, "menus/character_select/team_panels.c"),
             Object(Matching, "menus/stadium_select/stadium_select_ui.c"),
             Object(Matching, "menus/records/rep_0DE0.c"),
             Object(Matching, "menus/challenge/challenge_save_select_ui.c", extra_cflags=["-common on"]),

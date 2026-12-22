@@ -146,9 +146,13 @@ bad:
 
 u32 ReadBits(u32 bits)
 {
-    u32 bitsNeededToRead;
     int interrupts;
+#if VERSION >= VERSION_US
     u8 bitsForNextBuffer;
+#else
+    int *offset;
+#endif
+    u32 bitsNeededToRead;
     u32 toReturn;
 
     if (gDataDecompressorValues.BitsInBuffer >= bits)
@@ -172,6 +176,7 @@ u32 ReadBits(u32 bits)
             // nop
         }
 
+#if VERSION >= VERSION_US
         // read a new u32 into our buffer
         gDataDecompressorValues.bitBuffer = *(u32 *)&gDataDecompressorValues.DataReadBottom[gDataDecompressorValues.ReadOffset];
         // how many bits our next buffer will hold after we remove the rest of the current data
@@ -186,6 +191,15 @@ u32 ReadBits(u32 bits)
         gDataDecompressorValues.bitBuffer >>= bitsNeededToRead;
         // update the read offset
         gDataDecompressorValues.ReadOffset += sizeof(u32);
+#else
+        // the same with ReadOffset not volatile, and BitsInBuffer used where the USA release has bitsForNextBuffer
+        offset = &gDataDecompressorValues.ReadOffset;
+        gDataDecompressorValues.bitBuffer = *(u32 *)&gDataDecompressorValues.DataReadBottom[*offset];
+        *offset += sizeof(u32);
+        gDataDecompressorValues.BitsInBuffer = 32 - bitsNeededToRead;
+        toReturn |= (gDataDecompressorValues.bitBuffer << gDataDecompressorValues.BitsInBuffer) >> gDataDecompressorValues.BitsInBuffer;
+        gDataDecompressorValues.bitBuffer >>= bitsNeededToRead;
+#endif
 
         // if we've read a full 32Kb
         if (gDataDecompressorValues.ReadOffset == 0x8000)

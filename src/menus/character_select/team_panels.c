@@ -344,6 +344,27 @@ static inline void finishMoveToDone(MenuScene *scene, s32 channel) {
     }
 }
 
+#if VERSION <= VERSION_JP
+// fn_2_7A748 again. It is in text_78F78.c, but the Japanese release inlines it here, so these files were one.
+static inline void finishExit(MenuScene *scene, s32 channel) {
+    if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
+        s32 ready = isAnimationDone(scene, channel, 0);
+
+        ready += isAnimationDone(scene, channel + 2, 0);
+        ready += isAnimationDone(scene, channel + 0x85, 0);
+        ready += isAnimationDone(scene, channel + 0x6A, 0);
+        if (ready == 4) {
+            SCENE_RECORD(scene, channel)->elementIndex = 0x47;
+            CHANNEL_RECORD(scene, channel, 2)->elementIndex = 0x47;
+            CHANNEL_RECORD(scene, channel, 0x97)->elementIndex = 0x78;
+            CHANNEL_RECORD(scene, channel, 0x99)->elementIndex = 0x79;
+            makeCursorMovable(channel);
+            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
+        }
+    }
+}
+
+#endif
 void cssActions(void) {
     MenuScene *scene = STATS_SCENE;
     s32 channel;
@@ -401,7 +422,11 @@ void cssActions(void) {
                 break;
             case CHAR_SELECT_PROCESS_CSS_EXIT:
                 fn_2_7A9D8(scene, channel);
+#if VERSION >= VERSION_US
                 fn_2_7A748(scene, channel);
+#else
+                finishExit(scene, channel);
+#endif
                 break;
             case CHAR_SELECT_PROCESS_CSS_CURSOR_MOVE:
                 fn_2_7DAB8(scene, channel);
