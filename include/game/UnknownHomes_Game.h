@@ -1580,6 +1580,14 @@ typedef enum _WALL_BALL_GAME_STATE {
     WALL_BALL_GAME_STATE_PITCH_OR_WAITING_FOR_PITCH = 2
 } WALL_BALL_GAME_STATE;
 
+// g_Minigame.endSequencePhase: the end-of-minigame sequence. Set in minigame_framework.c and animation_dispatch.c.
+typedef enum _END_SEQUENCE_PHASE {
+    END_SEQUENCE_PHASE_IDLE = 0,
+    END_SEQUENCE_PHASE_SWITCHER_START = 1,   // minigameEndSwitcher starts
+    END_SEQUENCE_PHASE_RESULTS_STEP_1 = 2,   // results, step 1
+    END_SEQUENCE_PHASE_ANIMATIONS = 3,       // the end animations are playing (animation_dispatch.c)
+} END_SEQUENCE_PHASE;
+
 typedef struct _MiniGameStruct {
     /*0x000*/ PPSpawner pP_spawners[3];
     /*0x0A8*/ union {
@@ -1704,7 +1712,7 @@ typedef struct _MiniGameStruct {
     /*0x19A6*/ u8 toyField_allHitsTurns; // turns left of the event that replaces every panel by a hit
     /*0x19A7*/ u8 _19A7; // set from minigameStartSwitcher, never read
     /*0x19A8*/ u8 challenge_minigame_haven_tWonYetIndicator;
-    /*0x19A9*/ u8 endSequencePhase;
+    /*0x19A9*/ E(u8, END_SEQUENCE_PHASE) endSequencePhase;
     /*0x19AA*/ u8 newRecordInd;
     /*0x19AB*/ u8 charSoundGroupsLoadedInd;
     /*0x19AC*/ f32 lastKnownBallPosX;
