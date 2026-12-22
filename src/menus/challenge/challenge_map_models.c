@@ -33,13 +33,15 @@ typedef enum MapModelSetupMode {
     MAP_MODEL_SETUP_RECORDS = 2,
 } MapModelSetupMode;
 
+// The map character files: six captains, Bowser Jr., five minigame hosts and Toadsworth.
+#define CHALLENGE_MAP_CHARACTER_FILE_COUNT 13
 
 void fn_2_8ACDC(void);
 
 extern MatchFileDescriptor CharacterHandFiles[];
 extern MatchFileDescriptor HandPoseEventSetFiles[];
 
-MatchFileDescriptor ChallengeMapCharacterFiles[13] = {
+MatchFileDescriptor ChallengeMapCharacterFiles[CHALLENGE_MAP_CHARACTER_FILE_COUNT] = {
     { ASSET_PROP_CHALLENGE_MAP_MARIO },
     { ASSET_PROP_CHALLENGE_MAP_PEACH },
     { ASSET_PROP_CHALLENGE_MAP_WARIO },
@@ -501,7 +503,7 @@ void mapModels_allocArchives(void) {
     u32 max = 0;
     s32 stride;
 
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < CHALLENGE_MAP_CHARACTER_FILE_COUNT; i++) {
         u32 v = ChallengeMapCharacterFiles[i]._4 & 0x0FFFFFFF;
 
         if (max < v) {
