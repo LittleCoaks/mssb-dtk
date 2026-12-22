@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/match_setup/match_scene.h"
+#include "game/match_setup/match_loading.h"
 #include "game/challenge/scout_state.h"
 #include "game/match_setup/pause_menu.h"
 #include "game/practice/guided_practice.h"
@@ -787,10 +788,10 @@ void unregisterMatchHudObjects(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_EXHIBITION_GAME ||
         g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE ||
         g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO) {
-        unregisterUIContainer(0x10);
-        unregisterUIContainer(0xF);
+        unregisterUIContainer(MATCH_UI_TAG_LOGO_TEAM_1);
+        unregisterUIContainer(MATCH_UI_TAG_LOGO_TEAM_0);
     }
-    unregisterUIContainer(2);
+    unregisterUIContainer(MATCH_UI_TAG_TEXT);
     unregisterUIContainer(5);
     unregisterUIContainer(4);
     if (g_d_GameSettings.minigamesEnabled) {
@@ -807,7 +808,7 @@ void unregisterMatchHudObjects(void) {
         unregisterUIContainer(9);
     }
     if (g_MatchHudState[MATCH_HUD_END_FILES_LOADED] != 0) {
-        unregisterUIContainer(0xC);
+        unregisterUIContainer(MATCH_UI_TAG_STAT_BOOK);
     }
 }
 

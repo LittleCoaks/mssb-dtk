@@ -275,17 +275,17 @@ void loadMatchFiles(void) {
         }
         break;
     case MATCH_LOAD_STEP_LOAD_COMMON_UI:
-        if (loadUIContainer(&CommonUIFiles_inGame[0], 2)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[0], MATCH_UI_TAG_TEXT)) {
             g_SimulationControl.loadStep++;
         }
         break;
     case MATCH_LOAD_STEP_LOAD_LOGO_UI_TEAM_0:
-        if (loadUIContainer(&CommonUIFiles_inGame[g_GameLogic.logo[0].ID / 4 + 0x11], 0xF)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[g_GameLogic.logo[0].ID / 4 + 0x11], MATCH_UI_TAG_LOGO_TEAM_0)) {
             g_SimulationControl.loadStep++;
         }
         break;
     case MATCH_LOAD_STEP_LOAD_LOGO_UI_TEAM_1:
-        if (loadUIContainer(&CommonUIFiles_inGame[g_GameLogic.logo[1].ID / 4 + 0x11], 0x10)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[g_GameLogic.logo[1].ID / 4 + 0x11], MATCH_UI_TAG_LOGO_TEAM_1)) {
             g_SimulationControl.loadStep++;
         }
         break;
@@ -399,7 +399,7 @@ void loadMinigameFiles(void) {
         }
         break;
     case MINIGAME_LOAD_STEP_LOAD_UI_0:
-        if (loadUIContainer(&CommonUIFiles_inGame[0], 2)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[0], MATCH_UI_TAG_TEXT)) {
             g_SimulationControl.loadStep++;
         }
         break;
@@ -465,7 +465,7 @@ void loadPracticeFiles(void) {
         }
         break;
     case PRACTICE_LOAD_STEP_LOAD_UI_0:
-        if (loadUIContainer(&CommonUIFiles_inGame[0], 2)) {
+        if (loadUIContainer(&CommonUIFiles_inGame[0], MATCH_UI_TAG_TEXT)) {
             g_SimulationControl.loadStep++;
         }
         break;

@@ -96,6 +96,20 @@ typedef struct UIRecordDescriptor {
 #define UI_DESC_TEXT      1 // a text record: allocateGraphicsSlot sets UI_FLAG_TEXT
 #define UI_NO_PARENT      0xFF
 
+/* UIRecordDescriptor.mode */
+#define UI_DESC_STOPPED        0
+#define UI_DESC_PLAYING        1
+#define UI_DESC_HIDDEN         2
+#define UI_DESC_HIDDEN_PLAYING 3
+
+/* A descriptor with the usual values: no offset from its anchor, not tinted, and on the screen rather than the field.
+ * The macro is ours, to keep the lists readable. */
+#define UI_DESC(element, mode, layer, parent, tag, anchorSub) \
+    {0, element, {0.0f, 0.0f}, 0xFFFFFFFF, mode, layer, parent, tag, 0.0f, FALSE, 1, anchorSub}
+
+/* The tag of the container that rel_loader.c loads at the start and that stays loaded. */
+#define UI_TAG_GLYPH_SHEETS 1
+
 /* A texture record inside a loaded container (0x20 bytes each, right after
  * the container's u16 count). Pointers are relocated in RAM. */
 typedef struct TextureRecord {

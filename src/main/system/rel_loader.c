@@ -1,4 +1,5 @@
 #include "game/match_setup/match_loading.h"
+#include "main/ui/File_0x80034e20.h"
 #include "main/system/rel_loader.h"
 #include "menus/system/menu_screen.h"
 
@@ -209,7 +210,7 @@ void handleLoadingProcess(void) {
         }
         break;
     case REL_LOADER_GLYPHS:
-        result = loadUIContainer(&loaderFileTable[15], 1);
+        result = loadUIContainer(&loaderFileTable[15], UI_TAG_GLYPH_SHEETS);
         if (result) {
             startAudioFileLoaderTask(0, pushCommonSoundGroup);
             node->childResult = 0;

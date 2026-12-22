@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/match_setup/match_end.h"
+#include "game/match_setup/match_loading.h"
 #include "game/match_setup/match_main.h"
 #include "game/match_setup/match_flow.h"
 #include "game/challenge/scout_state.h"
@@ -100,7 +101,7 @@ void matchEndGameScreenFunction(void) {
         g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_LOAD_UI;
         break;
     case MVP_END_GAME_STEP_LOAD_UI:
-        if (loadUIContainer(&CommonUIFiles_matchEnd[1], 0xC) != 0) {
+        if (loadUIContainer(&CommonUIFiles_matchEnd[1], MATCH_UI_TAG_STAT_BOOK) != 0) {
             g_MatchHudState[MATCH_HUD_ACTOR_LOAD_STEP] = 0;
             g_MatchHudState[MATCH_HUD_END_FILES_LOADED] = 1;
             g_GameLogic.gameStatusStep = MVP_END_GAME_STEP_LOAD_MVP_CHARACTER;

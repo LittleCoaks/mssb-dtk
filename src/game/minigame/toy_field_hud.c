@@ -129,9 +129,6 @@ typedef enum _TOY_FIELD_POINTS_TALLY_STATE {
     menuNumber.prevLabel = menuNumber.label; \
     menuNumber.label = menuHeaderScreens[(id)].label
 
-#define UI_DESC(element, mode, layer, parent, tag, anchorSub) \
-    { 0, element, { 0.0f, 0.0f }, 0xFFFFFFFF, mode, layer, parent, tag, 0.0f, 0, 1, anchorSub }
-
 #define OFFSCREEN_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 #define OFFSCREEN_RECORD_AT(scene, base, i) \
     ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (base) + (i)].object)
