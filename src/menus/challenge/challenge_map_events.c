@@ -821,7 +821,7 @@ void mapEvent_openFinalAreaCutscene(void) {
         break;
     case FINAL_CUTSCENE_FADE_OUT:
         if ((u8)fadeOutStream(120, 0) == FALSE) {
-            challengeState->screenMode = 4;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NO_ACTORS;
             setMapSceneCamera(MAP_ACTOR_CAMERA_TARGET_LAST);
             task->timer = 60;
             task->phase = FINAL_CUTSCENE_HOLD_TARGET;
@@ -930,7 +930,7 @@ void mapEvent_finalAreaCutsceneAsBowser(void) {
         break;
     case ASBOWSER_CUTSCENE_FADE_OUT:
         if ((u8)fadeOutStream(120, 0) == FALSE) {
-            challengeState->screenMode = 4;
+            challengeState->screenMode = CHALLENGE_SCREEN_MODE_NO_ACTORS;
             setMapSceneCamera(MAP_ACTOR_CAMERA_TARGET_LAST);
             task->timer = 60;
             task->phase = ASBOWSER_CUTSCENE_HOLD_TARGET;

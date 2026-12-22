@@ -75,6 +75,11 @@ typedef enum MessageBubbleKind {
 // One bit per minigame opponent, set when that opponent is beaten (five opponents).
 #define CHALLENGE_ALL_MINIGAME_OPPONENTS 0x1F
 
+// ChallengeState.screenMode on the map. The state header says 4 leaves the map actors out of the frame.
+typedef enum ChallengeScreenMode {
+    CHALLENGE_SCREEN_MODE_NO_ACTORS = 4,
+} ChallengeScreenMode;
+
 // ChallengeMapNode.state: where a map node stands. Read in challenge_map_events.c, challenge_screen.c and challenge_shop.c.
 typedef enum ChallengeNodeState {
     CHALLENGE_NODE_STATE_OPEN = 0,
