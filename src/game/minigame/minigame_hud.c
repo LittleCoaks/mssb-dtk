@@ -54,7 +54,7 @@ extern void calcGrandPrixPoints(s16* out, u8* in);
 extern s16 sumGrandPrixPoints(s16* out);
 extern u8 getGrandPrixRank(s16 score);
 
-// Sound mix pairs (volume, reverb) per stadium, from stadium_framework.h.
+// Bytes of stadiumHazardSoundMix per stadium: 15 {volume, reverb} pairs.
 #define HAZARD_SOUND_MIX_PER_STADIUM 0x1E
 
 static inline void toyPlaySound(int sfx) {
