@@ -47,8 +47,8 @@ Problems with trusting a match score or build, and signs that a gap is a source 
 - Several agents in one tree corrupt .ninja_deps → recompact
 - Merged or parallel matching work lowers a function unseen → compare each with its own snapshot
 - Large function differs only in saved registers → read scopes off the target, then search scopes and order together
-- Saved register built by `lis rN, X@ha; addi rN, rN, X@l` → an asm statement, not C; check extabindex before calling the whole function asm
-- `stmw` saves registers nothing uses → an asm statement may name the lowest one
+- Saved register built by `lis rN, X@ha; addi rN, rN, X@l` → every volatile register was taken, or an asm statement; check extabindex before calling a function asm
+- `stmw` saves registers nothing uses → an asm statement may name the lowest one, or a dead C value took it
 - One function in an -O4 file looks unoptimised, with `li r0, 0` and `cmplw` null tests → it holds an asm statement
 - Copy survives to colouring and no pass explains it → read oracle.trace's backend stage listings
 - An instruction appears or vanishes between passes → list every stage with the tracer
@@ -242,12 +242,13 @@ seen: menus (origin merge audit), menus/text_7E380
 In DrawText the long-lived locals take saved registers in declaration order (first declared gets the highest), so the target's registers list the order directly. A short-lived local declared at function scope and used in several blocks is coloured with them. The same name local to one block then takes the lowest free saved register. Read which locals are which from that, then vary scope and order in one search. Rank variants by non-register differences first, then register differences.
 seen: main/main/text/text
 
-### Saved register built by `lis rN, X@ha; addi rN, rN, X@l` → an asm statement, not C; check extabindex before calling the whole function asm
-GC/1.3.2 to 2.7 build a global's address for a saved register through a volatile temp (`lis r3; addi r31, r3`) in every C form tried: casts, `register`, a reference from an asm block, `register_coloring off`. `register T* v; asm { lis v, X@ha; addi v, v, X@l }` gives the pair. In this binary it lands in a saved register only in DecompressDiskData. GC/3.0a3 and later emit it from C, but they drop the other functions of the file. The pair does not make the whole function asm: under `-cpp_exceptions on` a C function with a frame gets an extabindex entry and an `asm` function gets none.
+### Saved register built by `lis rN, X@ha; addi rN, rN, X@l` → every volatile register was taken, or an asm statement; check extabindex before calling a function asm
+MWCC gives the two halves of an address separate virtual registers, and they share a saved one only when every volatile register is taken at the `lis`. At least 11 functions matched from plain C have such a pair (dictionaryScreen, calculateTextBlockWidth). Without that pressure, look for asm: `register T* p; asm { lis p, X@ha; addi p, p, X@l }`, or a C address load in a function whose later `bl` is asm, since an asm `bl` makes every volatile register live back to entry. An `asm` function gets no extab entry, so a function with an extabindex entry is C with asm statements in it.
 seen: main/main/file/disk_read
 
-### `stmw` saves registers nothing uses → an asm statement may name the lowest one
+### `stmw` saves registers nothing uses → an asm statement may name the lowest one, or a dead C value took it
 When an asm statement in a C function writes a saved register by name, GC 2.6 saves every register from it up to r31 (`asm_used_register` in RegisterInfo.c, `update_asm_nonvolatile_registers`, in mwcc-tools' gc2/src). In DecompressDiskData, an asm statement naming r27 gives the target's `stmw r27` with r28-r30 unused. MWCC also never gives a C value a register that an asm statement writes by name, volatile ones included, so a function whose C temporaries use r0 has no asm statement that writes r0. Asm statements are scheduled with the C code around them unless they have side effects. Code deleted after register allocation, as after the infinite loop in fn_2_EAE0, is the other known cause. New asm still needs the user's approval.
+C does it too: registers are assigned from liveness computed before dead code is deleted, so a value read before a call and used only by dead code keeps a saved register with no instruction left (fn_2_EAE0).
 seen: main/main/file/disk_read (diagnosis)
 
 ### One function in an -O4 file looks unoptimised, with `li r0, 0` and `cmplw` null tests → it holds an asm statement
