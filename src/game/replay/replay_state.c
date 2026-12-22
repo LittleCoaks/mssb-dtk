@@ -188,7 +188,7 @@ void initializeReplayState(void) {
     if (((ReplayCameraTarget*)hugeAnimStruct.objects[9]) != NULL) {
         g_Stats._0034 = ((ReplayCameraTarget*)hugeAnimStruct.objects[9])->_68;
     }
-    updateStadiumObjCollision();
+    saveStadiumObjectsForReplay();
     resetSomeStruct();
 }
 

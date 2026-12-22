@@ -74,7 +74,7 @@ typedef enum _PalaceChompState {
 typedef struct _PalaceChompObj {
     /*0x00*/ u8 _00[0x8C];
     /*0x8C*/ StadiumObjectEffect* effect;
-    /*0x90*/ u8 hasShadow : 1;
+    /*0x90*/ u8 isVisible : 1;
     /*0x90*/ u8 _90b : 7;
     /*0x91*/ u8 _91[8];
     /*0x99*/ u8 flags;
@@ -149,7 +149,7 @@ typedef struct _PalaceScaleSource {
 
 typedef struct _PalaceHazeObj {
     /*0x00*/ u8 _00[0x90];
-    /*0x90*/ u8 hasShadow : 1;
+    /*0x90*/ u8 isVisible : 1;
     /*0x90*/ u8 _90b : 7;
     /*0x91*/ u8 _91;
     /*0x92*/ u8 alpha;
@@ -161,7 +161,7 @@ typedef struct _PalaceHazeObj {
 
 typedef struct _PalaceNadoRingObj {
     /*0x00*/ u8 _00[0x90];
-    /*0x90*/ u8 hasShadow : 1;
+    /*0x90*/ u8 isVisible : 1;
     /*0x90*/ u8 _90b : 7;
     /*0x91*/ u8 _91;
     /*0x92*/ u8 alpha;
@@ -198,7 +198,7 @@ typedef struct _PalaceSpinObj {
     /*0x00*/ u8 _00[0x74];
     /*0x74*/ ACTActor* model;
     /*0x78*/ u8 _78[0x18];
-    /*0x90*/ u8 hasShadow : 1;
+    /*0x90*/ u8 isVisible : 1;
     /*0x90*/ u8 _90b : 7;
     /*0x91*/ u8 _91[0x0B];
     /*0x9C*/ u8 index;
@@ -230,7 +230,7 @@ typedef struct _PalaceStarActor {
 typedef struct _PalaceStarObj {
     /*0x00*/ u8 _00[0x8C];
     /*0x8C*/ PalaceStarActor* actor;
-    /*0x90*/ u8 hasShadow : 1;
+    /*0x90*/ u8 isVisible : 1;
     /*0x90*/ u8 _90b : 7;
     /*0x91*/ u8 _91;
     /*0x92*/ u8 alpha;

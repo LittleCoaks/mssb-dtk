@@ -340,9 +340,9 @@ rescan:
 
         fn_3_1CAC0();
         if (g_GameLogic.sceneID == SCENE_ID_LIVE_BALL) {
-            ((u8*)&g_UNK_StadiumDetails)[0x774] = 1;
+            ((u8*)&g_StadiumDetails)[0x774] = 1;
         } else {
-            ((u8*)&g_UNK_StadiumDetails)[0x774] = 0;
+            ((u8*)&g_StadiumDetails)[0x774] = 0;
         }
     }
 

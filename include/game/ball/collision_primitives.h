@@ -54,7 +54,7 @@ typedef struct _TriangleGroup {
     /*0x04*/ CollisionTriangle tris[];
 } TriangleGroup; // size: at least 4, expandable
 
-extern UNK_StadiumCollision g_UNK_StadiumDetails; 
+extern UNK_StadiumCollision g_StadiumDetails; 
 
 typedef enum _BALL_COLLISION_TYPE {
     BALL_COLLISION_TYPE_NONE,

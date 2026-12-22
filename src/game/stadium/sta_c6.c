@@ -356,7 +356,7 @@ void loadToyField(void** files) {
 
     stadiumObjectCollision.preUpdateFunc = fn_3_E7424;
     stadiumObjectCollision.gameStatusIsLiveBall = FALSE;
-    ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, 0xBC);
+    ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, 0xBC);
     processStadiumFileObjects(enumObjTypeInFile_ARRAY_807cac10, 0x2F, (u8*)files, ids);
     TOY_ANIM_TABLE = ActorObjectInitTable(30);
     animateBallRelated(TOY_ANIM_TABLE, 0, 0, files[ids[1]], 0, 0);
@@ -405,9 +405,9 @@ void loadToyField(void** files) {
     stadiumObjectCollision.objectCount = 32;
     stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, stadiumObjectCollision.objectCount * sizeof(StadiumObject));
     memset(stadiumObjectCollision.objects, 0, stadiumObjectCollision.objectCount * sizeof(StadiumObject));
-    stadiumObjectCollision.objectsRelated = _OSAllocFromHeap(0x20, stadiumObjectCollision.objectCount * sizeof(StadiumObject));
-    memset(stadiumObjectCollision.objectsRelated, 0, stadiumObjectCollision.objectCount * sizeof(StadiumObject));
-    stadiumObjectCollision.vertexDataArray = NULL;
+    stadiumObjectCollision.savedObjects = _OSAllocFromHeap(0x20, stadiumObjectCollision.objectCount * sizeof(StadiumObject));
+    memset(stadiumObjectCollision.savedObjects, 0, stadiumObjectCollision.objectCount * sizeof(StadiumObject));
+    stadiumObjectCollision.hazardBoxes = NULL;
     fn_3_E7B20(files, ids);
     lbl_3_bss_AE88 = 0;
 }
@@ -417,7 +417,7 @@ BOOL fn_3_E8AC8(void) {
     if (g_d_GameSettings.StadiumID != STADIUM_ID_TOY_FIELD) {
         return FALSE;
     }
-    return fn_3_E7B20(stadiumObjectCollision.stadiumData, stadiumObjectCollision._34) != FALSE;
+    return fn_3_E7B20(stadiumObjectCollision.stadiumData, stadiumObjectCollision.fileEntryIndices) != FALSE;
 }
 
 // .text:0x000E7B20 size:0xFA8 mapped:0x80726BB4
@@ -477,8 +477,8 @@ E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
         entry->extraModel = (ToyModel*)&TOY_MODELS[23];
         obj->model = (StadiumModel*)&TOY_MODELS[entry->state];
         obj->triangles = files[ids[entry->state + 31]];
-        obj->hasShadow = 1;
-        obj->_90b1 = 1;
+        obj->isVisible = 1;
+        obj->hasCollision = 1;
         ((Control*)obj)->type = 0;
         CTRLSetTranslation((Control*)obj, 0.0f, 0.0f, 0.0f);
         entry->missColor = toyFieldColors[entry->state][0];
@@ -518,8 +518,8 @@ E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
         entry->extraModel = (ToyModel*)&TOY_MODELS[24];
         obj->model = (StadiumModel*)&TOY_MODELS[entry->state];
         obj->triangles = files[ids[entry->state + 31]];
-        obj->hasShadow = 1;
-        obj->_90b1 = 1;
+        obj->isVisible = 1;
+        obj->hasCollision = 1;
         ((Control*)obj)->type = 0;
         CTRLSetTranslation((Control*)obj, 0.0f, 0.0f, 0.0f);
         entry->missColor = toyFieldColors[entry->state - TOY_STATE_HOME][0];
@@ -550,8 +550,8 @@ E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
             entry->extraModel = (ToyModel*)&TOY_MODELS[25];
             obj->model = (StadiumModel*)&TOY_MODELS[TOY_PROP_SLOT + model];
             obj->triangles = NULL;
-            obj->hasShadow = 1;
-            obj->_90b1 = 1;
+            obj->isVisible = 1;
+            obj->hasCollision = 1;
             ((Control*)obj)->type = 0;
             CTRLSetTranslation((Control*)obj, lbl_3_data_196BC[entry->state - TOY_PROP_SLOT].x,
                                lbl_3_data_196BC[entry->state - TOY_PROP_SLOT].y,
@@ -573,8 +573,8 @@ E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
     ((ToyFieldObj*)&obj[0])->state = 0x17;
     obj[0].model = (StadiumModel*)&TOY_MODELS[26];
     obj[0].triangles = NULL;
-    obj[0].hasShadow = 1;
-    obj[0]._90b1 = 0;
+    obj[0].isVisible = 1;
+    obj[0].hasCollision = 0;
     ((Control*)&obj[0])->type = 0;
     CTRLSetTranslation((Control*)&obj[0], 0.0f, 0.0f, 0.0f);
     obj[0].fadeByDepth = 0;
@@ -589,8 +589,8 @@ E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
     ((ToyFieldObj*)&obj[1])->state = 0x18;
     obj[1].model = (StadiumModel*)&TOY_MODELS[27];
     obj[1].triangles = NULL;
-    obj[1].hasShadow = 1;
-    obj[1]._90b1 = 0;
+    obj[1].isVisible = 1;
+    obj[1].hasCollision = 0;
     ((Control*)&obj[1])->type = 0;
     entry = (ToyFieldObj*)&obj[1];
     CTRLSetTranslation((Control*)entry, 0.0f, 0.0f, 0.0f);
@@ -606,8 +606,8 @@ E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
     ((ToyFieldObj*)&obj[2])->state = 0x1A;
     obj[2].model = (StadiumModel*)&TOY_MODELS[28];
     obj[2].triangles = NULL;
-    obj[2].hasShadow = 1;
-    obj[2]._90b1 = 0;
+    obj[2].isVisible = 1;
+    obj[2].hasCollision = 0;
     ((Control*)&obj[2])->type = 0;
     entry = (ToyFieldObj*)&obj[2];
     CTRLSetTranslation((Control*)entry, 0.0f, 0.0f, 0.0f);
@@ -623,8 +623,8 @@ E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
     ((ToyFieldObj*)&obj[3])->state = 0x19;
     obj[3].model = (StadiumModel*)&TOY_MODELS[29];
     obj[3].triangles = NULL;
-    obj[3].hasShadow = 1;
-    obj[3]._90b1 = 0;
+    obj[3].isVisible = 1;
+    obj[3].hasCollision = 0;
     ((Control*)&obj[3])->type = 0;
     entry = (ToyFieldObj*)&obj[3];
     CTRLSetTranslation((Control*)entry, 0.0f, 0.0f, 0.0f);
@@ -646,8 +646,8 @@ E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
             obj->triangles = NULL;
             obj->callback = NULL;
             obj->func = NULL;
-            obj->hasShadow = 0;
-            obj->_90b1 = 0;
+            obj->isVisible = 0;
+            obj->hasCollision = 0;
             obj->fadeByDepth = 0;
             ((Control*)obj)->type = 0;
             CTRLSetTranslation((Control*)obj, 0.0f, 0.0f, 0.0f);
@@ -739,17 +739,17 @@ void fn_3_E763C(void) {
 
     group = objectCount * sizeof(s32) + objectCount * sizeof(u16) +
             objectCount * sizeof(f32) + objectCount * 2 * sizeof(Vec);
-    if (stadiumObjectCollision.vertexDataArray == NULL) {
-        stadiumObjectCollision.vertexDataArray = (VecSrcDst*)_OSAllocFromHeap(4, group);
-        stadiumObjectCollision.hazardData = (s32*)(stadiumObjectCollision.vertexDataArray + stadiumObjectCollision.objectCount);
-        stadiumObjectCollision.vertexData = (f32*)(stadiumObjectCollision.hazardData + stadiumObjectCollision.objectCount);
-        stadiumObjectCollision.vertexOffsets = (u16*)(stadiumObjectCollision.vertexData + stadiumObjectCollision.objectCount);
+    if (stadiumObjectCollision.hazardBoxes == NULL) {
+        stadiumObjectCollision.hazardBoxes = (VecSrcDst*)_OSAllocFromHeap(4, group);
+        stadiumObjectCollision.boxObjectCounts = (s32*)(stadiumObjectCollision.hazardBoxes + stadiumObjectCollision.objectCount);
+        stadiumObjectCollision.boxObjectIndices = (f32*)(stadiumObjectCollision.boxObjectCounts + stadiumObjectCollision.objectCount);
+        stadiumObjectCollision.boxObjectStarts = (u16*)(stadiumObjectCollision.boxObjectIndices + stadiumObjectCollision.objectCount);
     }
-    memset(stadiumObjectCollision.vertexDataArray, 0, group);
+    memset(stadiumObjectCollision.hazardBoxes, 0, group);
     count = 0;
     for (group = 0; group < 10; group++) {
-        off = stadiumObjectCollision.vertexOffsets[count] =
-            stadiumObjectCollision.vertexOffsets[count - 1] + stadiumObjectCollision.hazardData[count - 1];
+        off = stadiumObjectCollision.boxObjectStarts[count] =
+            stadiumObjectCollision.boxObjectStarts[count - 1] + stadiumObjectCollision.boxObjectCounts[count - 1];
         initBoundingBoxLimits();
         if ((g_PadInput[0].hold & PAD_BUTTON_Y) && group != 0) {
             continue;
@@ -762,10 +762,10 @@ void fn_3_E763C(void) {
                 continue;
             }
             obj = &stadiumObjectCollision.objects[j];
-            if (obj->_90b1 && obj->triangles != NULL) {
-                ((s32*)stadiumObjectCollision.vertexData)[off] = j;
+            if (obj->hasCollision && obj->triangles != NULL) {
+                ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = j;
                 off++;
-                stadiumObjectCollision.hazardData[count]++;
+                stadiumObjectCollision.boxObjectCounts[count]++;
                 ctrl.type = 0;
                 obj = &stadiumObjectCollision.objects[j];
                 CTRLSetTranslation(&ctrl, toyPlacements[j].pos.x, toyPlacements[j].pos.y, toyPlacements[j].pos.z);
@@ -774,25 +774,25 @@ void fn_3_E763C(void) {
                 transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
             }
         }
-        if ((u32)stadiumObjectCollision.hazardData[count] != 0) {
-            storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.vertexDataArray)[count * 2],
-                                        &((Vec*)stadiumObjectCollision.vertexDataArray)[count * 2 + 1]);
+        if ((u32)stadiumObjectCollision.boxObjectCounts[count] != 0) {
+            storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.hazardBoxes)[count * 2],
+                                        &((Vec*)stadiumObjectCollision.hazardBoxes)[count * 2 + 1]);
             count++;
         }
     }
     for (group = 0; group < 10; group++) {
-        off = stadiumObjectCollision.vertexOffsets[count] =
-            stadiumObjectCollision.vertexOffsets[count - 1] + stadiumObjectCollision.hazardData[count - 1];
+        off = stadiumObjectCollision.boxObjectStarts[count] =
+            stadiumObjectCollision.boxObjectStarts[count - 1] + stadiumObjectCollision.boxObjectCounts[count - 1];
         initBoundingBoxLimits();
         for (j = 0; j < TOY_PROP_COUNT; j++) {
             if (toyPlacements[j].group != group) {
                 continue;
             }
             obj = &stadiumObjectCollision.objects[j];
-            if (obj->_90b1 && obj->triangles != NULL) {
-                ((s32*)stadiumObjectCollision.vertexData)[off] = j + firstHomeObj;
+            if (obj->hasCollision && obj->triangles != NULL) {
+                ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = j + firstHomeObj;
                 off++;
-                stadiumObjectCollision.hazardData[count]++;
+                stadiumObjectCollision.boxObjectCounts[count]++;
                 obj = &stadiumObjectCollision.objects[j + firstHomeObj];
                 ctrl.type = 0;
                 CTRLSetTranslation(&ctrl, lbl_3_data_19644[j].x, lbl_3_data_19644[j].y, lbl_3_data_19644[j].z);
@@ -801,9 +801,9 @@ void fn_3_E763C(void) {
                 transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
             }
         }
-        if ((u32)stadiumObjectCollision.hazardData[count] != 0) {
-            storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.vertexDataArray)[count * 2],
-                                        &((Vec*)stadiumObjectCollision.vertexDataArray)[count * 2 + 1]);
+        if ((u32)stadiumObjectCollision.boxObjectCounts[count] != 0) {
+            storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.hazardBoxes)[count * 2],
+                                        &((Vec*)stadiumObjectCollision.hazardBoxes)[count * 2 + 1]);
             count++;
         }
         stadiumObjectCollision.boundingBoxCount = count;
@@ -860,7 +860,7 @@ void processToyFieldObjectCollisions(Mtx view, StadiumDrawOrder* order) {
     entry = order;
     i = stadiumObjectCollision.objectCount - 1;
     do {
-        if (!obj->hasShadow) {
+        if (!obj->isVisible) {
             entry->index = i;
             entry++;
         }
@@ -870,7 +870,7 @@ void processToyFieldObjectCollisions(Mtx view, StadiumDrawOrder* order) {
     entry = order + stadiumObjectCollision.objectCount;
     i = stadiumObjectCollision.objectCount - 1;
     do {
-        if (shadow->hasShadow) {
+        if (shadow->isVisible) {
             entry--;
             entry->index = i;
             entry->depth = 1.0f;

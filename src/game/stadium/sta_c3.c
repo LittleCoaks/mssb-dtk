@@ -211,7 +211,7 @@ void loadYoshiPark(void** files) {
     stadiumObjectCollision.preUpdateFunc = updateGameStatusFlag;
     stadiumObjectCollision.updateFunc = fn_3_E1DB8;
     ambientActive = FALSE;
-    ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, 0x38);
+    ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, 0x38);
     processStadiumFileObjects(enumObjTypeInFile_ARRAY_807ca604, 0xE, (u8*)files, ids);
 
     plantCount = 0;
@@ -228,7 +228,7 @@ void loadYoshiPark(void** files) {
     idx = 0;
     for (i = 0; i < plantCount; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[1]], 0, (int)files[ids[1] + 2]);
-        fn_3_B98E8((StadiumAnimData*)&hugeAnimStruct.actorTables[3]->entries[i]);
+        initStadiumBoneAnimRecords((StadiumAnimData*)&hugeAnimStruct.actorTables[3]->entries[i]);
     }
     idleActorIndex = idx;
     for (i = 0; i < 1; idx++, i++) {
@@ -252,8 +252,8 @@ void loadYoshiPark(void** files) {
     stadiumObjectCollision.objectCount = 20;
     stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, 20 * sizeof(StadiumObject));
     memset(stadiumObjectCollision.objects, 0, 20 * sizeof(StadiumObject));
-    stadiumObjectCollision.objectsRelated = _OSAllocFromHeap(0x20, 20 * sizeof(StadiumObject));
-    memset(stadiumObjectCollision.objectsRelated, 0, 20 * sizeof(StadiumObject));
+    stadiumObjectCollision.savedObjects = _OSAllocFromHeap(0x20, 20 * sizeof(StadiumObject));
+    memset(stadiumObjectCollision.savedObjects, 0, 20 * sizeof(StadiumObject));
     settings = &g_d_GameSettings;
     o = stadiumObjectCollision.objects;
     plantSlot = o;
@@ -281,8 +281,8 @@ void loadYoshiPark(void** files) {
             o->triangles = files[ids[3]];
             o->callback = (void (*)(StadiumObject*))controlYoshiParkPlants;
             o->func = (int (*)(int, int, void*))fn_3_E2118;
-            o->hasShadow = 1;
-            o->_90b1 = o->hasShadow && o->triangles != NULL;
+            o->isVisible = 1;
+            o->hasCollision = o->isVisible && o->triangles != NULL;
             o->shadowEnabled = 1;
             parkPlant_resetTransform(active);
             parkPlant_setIdleAnim(active);
@@ -306,8 +306,8 @@ void loadYoshiPark(void** files) {
     o->triangles = NULL;
     o->callback = (void (*)(StadiumObject*))fn_3_E1FA8;
     o->func = NULL;
-    o->hasShadow = 1;
-    o->_90b1 = 0;
+    o->isVisible = 1;
+    o->hasCollision = 0;
     o->shadowEnabled = 0;
     ((Control*)o)->type = 0;
     o->fadeByDepth = 0;
@@ -328,8 +328,8 @@ void loadYoshiPark(void** files) {
             o->triangles = NULL;
             o->callback = NULL;
             o->func = NULL;
-            o->hasShadow = 0;
-            o->_90b1 = 0;
+            o->isVisible = 0;
+            o->hasCollision = 0;
             o->fadeByDepth = 0;
             ((Control*)o)->type = 0;
             CTRLSetTranslation((Control*)o, 0.0f, 0.0f, 0.0f);
@@ -342,7 +342,7 @@ void loadYoshiPark(void** files) {
         }
     }
 
-    stadiumObjectCollision.vertexDataArray = NULL;
+    stadiumObjectCollision.hazardBoxes = NULL;
     if (settings->GameModeSelected != GAME_TYPE_MINIGAMES) {
         initYoshiParkCollisionBoxes();
     }
@@ -356,16 +356,16 @@ void initYoshiParkCollisionBoxes(void) {
     u32 size = common->objectCount * (s32)sizeof(u16) + common->objectCount * (s32)sizeof(s32) +
                common->objectCount * (s32)sizeof(f32) + common->objectCount * 2 * (s32)sizeof(Vec);
 
-    if (common->vertexDataArray == NULL) {
-        common->vertexDataArray = (VecSrcDst*)_OSAllocFromHeap(4, size);
-        stadiumObjectCollision.hazardData =
-            (s32*)((Vec*)common->vertexDataArray + stadiumObjectCollision.objectCount * 2);
-        stadiumObjectCollision.vertexData =
-            (f32*)(stadiumObjectCollision.hazardData + stadiumObjectCollision.objectCount);
-        stadiumObjectCollision.vertexOffsets =
-            (u16*)(stadiumObjectCollision.vertexData + stadiumObjectCollision.objectCount);
+    if (common->hazardBoxes == NULL) {
+        common->hazardBoxes = (VecSrcDst*)_OSAllocFromHeap(4, size);
+        stadiumObjectCollision.boxObjectCounts =
+            (s32*)((Vec*)common->hazardBoxes + stadiumObjectCollision.objectCount * 2);
+        stadiumObjectCollision.boxObjectIndices =
+            (f32*)(stadiumObjectCollision.boxObjectCounts + stadiumObjectCollision.objectCount);
+        stadiumObjectCollision.boxObjectStarts =
+            (u16*)(stadiumObjectCollision.boxObjectIndices + stadiumObjectCollision.objectCount);
     }
-    memset(common->vertexDataArray, 0, size);
+    memset(common->hazardBoxes, 0, size);
     idx = 0;
     count = 0;
     processYoshiParkPlantBoundingBoxes(&idx, &count);
@@ -383,17 +383,17 @@ void processYoshiParkPlantBoundingBoxes(s32* idx, s32* count) {
     s32 j;
 
     for (i = 0; i < 10; i++) {
-        off = stadiumObjectCollision.vertexOffsets[*idx] =
-            stadiumObjectCollision.vertexOffsets[*idx - 1] + stadiumObjectCollision.hazardData[*idx - 1];
+        off = stadiumObjectCollision.boxObjectStarts[*idx] =
+            stadiumObjectCollision.boxObjectStarts[*idx - 1] + stadiumObjectCollision.boxObjectCounts[*idx - 1];
         initBoundingBoxLimits();
         for (j = 0; j < 10; j++) {
             if (i != parkPlantData[j].group || parkPlantData[j].usedFlag == 2) {
                 continue;
             }
-            if (stadiumObjectCollision.objects[*count]._90b1) {
-                ((s32*)stadiumObjectCollision.vertexData)[off] = *count;
+            if (stadiumObjectCollision.objects[*count].hasCollision) {
+                ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = *count;
                 off++;
-                stadiumObjectCollision.hazardData[*idx]++;
+                stadiumObjectCollision.boxObjectCounts[*idx]++;
                 obj = &stadiumObjectCollision.objects[*count];
                 ctrl = *(YoshiObjControl*)obj;
                 CTRLGetTranslation(&ctrl.ctrl, &pos.x, &pos.y, &pos.z);
@@ -406,9 +406,9 @@ void processYoshiParkPlantBoundingBoxes(s32* idx, s32* count) {
                 (*count)++;
             }
         }
-        if ((u32)stadiumObjectCollision.hazardData[*idx] != 0) {
-            storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.vertexDataArray)[*idx * 2],
-                                        &((Vec*)stadiumObjectCollision.vertexDataArray)[*idx * 2 + 1]);
+        if ((u32)stadiumObjectCollision.boxObjectCounts[*idx] != 0) {
+            storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.hazardBoxes)[*idx * 2],
+                                        &((Vec*)stadiumObjectCollision.hazardBoxes)[*idx * 2 + 1]);
             (*idx)++;
         }
     }
@@ -1035,13 +1035,13 @@ void fn_3_E1DB8(void) {
         ambientTimerB = rand() % 900 + 100;
     }
     if (ambientTimerA <= 0) {
-        randomizeAndLoadSoundEffect(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 6, 7);
+        playStadiumSoundAtRandomAngle(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 6, 7);
         ambientTimerA = rand() % 900 + 100;
     } else {
         ambientTimerA--;
     }
     if (ambientTimerB <= 0) {
-        randomizeAndLoadSoundEffect(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 7, 7);
+        playStadiumSoundAtRandomAngle(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 7, 7);
         ambientTimerB = rand() % 900 + 100;
     } else {
         ambientTimerB--;
@@ -1053,14 +1053,14 @@ void drawParkPlants(void) {
     StadiumObject *obj;
     int i;
 
-    setShadowModelCallback(fn_3_B8184);
+    setShadowModelCallback(drawShadowedObjectModel);
     updateFunctionPtr(parkPlantsTevSetup);
     for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
         if (parkPlantData[i].usedFlag == 2) {
             break;
         }
         obj = &stadiumObjectCollision.objects[i];
-        fn_3_B828C((s32)obj);
+        setShadowedObject((s32)obj);
         if (obj->model != NULL) {
             obj->model->root->drawFlags = obj->nodeDrawFlags | 6;
             fn_800BDF70(obj->model);

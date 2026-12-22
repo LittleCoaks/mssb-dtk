@@ -33,8 +33,8 @@
 static struct {
     void* fanObject;
     u8 _04[20];
-} lbl_3_bss_18;
-UNK_StadiumCollision g_UNK_StadiumDetails;
+} crowdTextureSwapFunc;
+UNK_StadiumCollision g_StadiumDetails;
 extern u8 drawBufferIndex;
 extern void* getSceneMode(void);
 extern void GEOFreePaletteTextures(void* block);
@@ -77,7 +77,7 @@ typedef struct {
     u16 _0E;
 } StadiumSunData;
 
-// Draw state within g_UNK_StadiumDetails.
+// Draw state within g_StadiumDetails.
 typedef struct {
     /* 0x000 */ u8 _000[8];
     /* 0x008 */ StadiumDrawTask _008[2];
@@ -104,11 +104,11 @@ typedef struct {
     s32 viewIndex;
 } StadiumViewCallback;
 
-#define STADIUM_DRAW_STATE ((StadiumDrawState*)&g_UNK_StadiumDetails)
+#define STADIUM_DRAW_STATE ((StadiumDrawState*)&g_StadiumDetails)
 
 
 GameFrameCounters FrameCountOfEntireGame = {0};
-u32 lbl_3_data_23C[360] = {
+u32 stadiumDrawSettings[360] = {
     /* 0x000 */ 0xAABED200, 0x42A00000, 0x43E10000, 0xAABED200,
     /* 0x010 */ 0x42A00000, 0x43E10000, 0xAABED200, 0x42A00000,
     /* 0x020 */ 0x43E10000, 0x42200000, 0x3F800000, 0x3F800000,
@@ -201,7 +201,7 @@ u32 lbl_3_data_23C[360] = {
     /* 0x590 */ 0x004001C0, 0x37F403C5, 0x00000000, 0x08800000,
 };
 
-static StadiumDrawCallback lbl_3_data_7DC[2] = {{2, fn_3_3818}, {2, fn_3_3818}};
+static StadiumDrawCallback objectDrawTasks[2] = {{2, drawQueuedStadiumObjects}, {2, drawQueuedStadiumObjects}};
 
 u8 StadiumFiles_game[NUM_STADIUMS * 3][16] = {
     { ASSET_BYTES(ASSET_STADIUM_MARIO_STADIUM) },
@@ -227,29 +227,29 @@ u8 StadiumFiles_game[NUM_STADIUMS * 3][16] = {
     { ASSET_BYTES(ASSET_STADIUM_TOY_FIELD) },
 };
 
-StadiumCrowdDrawTask lbl_3_data_93C[2] = {
+StadiumCrowdDrawTask crowdDrawTasks[2] = {
     {2, updateStadiumCrowdTextures, {NULL, NULL}},
     {2, updateStadiumCrowdTextures, {NULL, NULL}},
 };
 
 u32 lbl_3_data_95C = 0xFFFFFF0A;
 
-static StadiumDrawCallback lbl_3_data_960[5][2] = {
-    {{2, fn_3_5BF0}, {2, fn_3_5BF0}},
-    {{2, fn_3_5BF0}, {2, fn_3_5BF0}},
-    {{2, fn_3_5BF0}, {2, fn_3_5BF0}},
-    {{2, fn_3_5BF0}, {2, fn_3_5BF0}},
-    {{2, fn_3_5BF0}, {0, fn_3_5BF0}},
+static StadiumDrawCallback fogDrawTasks[5][2] = {
+    {{2, setStadiumFog}, {2, setStadiumFog}},
+    {{2, setStadiumFog}, {2, setStadiumFog}},
+    {{2, setStadiumFog}, {2, setStadiumFog}},
+    {{2, setStadiumFog}, {2, setStadiumFog}},
+    {{2, setStadiumFog}, {0, setStadiumFog}},
 };
 
-static StadiumViewCallback lbl_3_data_9B0[4][2] = {
-    {{2, fn_3_5BCC, 0}, {2, fn_3_5BCC, 0}},
-    {{2, fn_3_5BCC, 1}, {2, fn_3_5BCC, 1}},
-    {{2, fn_3_5BCC, 2}, {2, fn_3_5BCC, 2}},
-    {{2, fn_3_5BCC, 3}, {2, fn_3_5BCC, 3}},
+static StadiumViewCallback viewProjectionTasks[4][2] = {
+    {{2, setStadiumViewProjection, 0}, {2, setStadiumViewProjection, 0}},
+    {{2, setStadiumViewProjection, 1}, {2, setStadiumViewProjection, 1}},
+    {{2, setStadiumViewProjection, 2}, {2, setStadiumViewProjection, 2}},
+    {{2, setStadiumViewProjection, 3}, {2, setStadiumViewProjection, 3}},
 };
 
-void (*lbl_3_data_A10[2])(Mtx view, int flag, u32 pass) = { 0, 0 };
+void (*queuedStadiumObjectDraw[2])(Mtx view, int flag, u32 pass) = { 0, 0 };
 
 #define STADIUM_ATLAS_SKIP_FLAG 0x4000
 #define STADIUM_ATLAS_PAGED_FLAG 0x8000
@@ -273,7 +273,7 @@ typedef struct {
     u8 timer;
 } StadiumTileAnimation;
 
-void fn_3_64DC(void) {
+void loadStadiumFile_unused(void) {
     u8 stadium = g_d_GameSettings.StadiumID;
     u8 variant = g_d_GameSettings.miniGameStadiumIndicator;
     ARAMTransfer(StadiumFiles_game[stadium * 3 + variant], 0, 0, 0);
@@ -304,26 +304,26 @@ void updateStadiumFileHeaders(void* file) {
     s32 index;
 
     pointerCount = rebaseStadiumPointerTable(pointerBlock,
-        (void***)&g_UNK_StadiumDetails.pCollisionBoxes);
-    g_UNK_StadiumDetails.numCollisionBoxes = pointerCount;
+        (void***)&g_StadiumDetails.pCollisionBoxes);
+    g_StadiumDetails.numCollisionBoxes = pointerCount;
     AdjustActorPointers(actor);
     AdjustGEOPalettePointers((DODisplayDataPtr)geometry);
     convertTextureHeader(texture);
     UpdateTexturePalettePointers((UnkTexPalGeo*)geometry, texture);
     haveActLayoutPointToGeoHeader(actor, geometry);
     ProcessActorBonesForShadows((ActorLayoutFile*)actor);
-    *(void**)(((u8*)&g_UNK_StadiumDetails) + 4) = texture;
+    *(void**)(((u8*)&g_StadiumDetails) + 4) = texture;
 
-    PSMTXIdentity((MtxPtr)(((u8*)&g_UNK_StadiumDetails) + 0xF0));
-    *(u32*)(((u8*)&g_UNK_StadiumDetails) + 0xE8) = 2;
-    *(void**)(((u8*)&g_UNK_StadiumDetails) + 0xEC) = (void*)CTRLBuildMatrixRelated;
-    *(void**)(((u8*)&g_UNK_StadiumDetails) + 0x150) = actor;
-    *(StadiumRenderEntry*)(((u8*)&g_UNK_StadiumDetails) + 0x158) = *(StadiumRenderEntry*)(((u8*)&g_UNK_StadiumDetails) + 0xE8);
-    *(StadiumRenderEntry*)(((u8*)&g_UNK_StadiumDetails) + 0x2A8) = *(StadiumRenderEntry*)(((u8*)&g_UNK_StadiumDetails) + 0xE8);
-    *(StadiumRenderEntry*)(((u8*)&g_UNK_StadiumDetails) + 0x318) = *(StadiumRenderEntry*)(((u8*)&g_UNK_StadiumDetails) + 0xE8);
+    PSMTXIdentity((MtxPtr)(((u8*)&g_StadiumDetails) + 0xF0));
+    *(u32*)(((u8*)&g_StadiumDetails) + 0xE8) = 2;
+    *(void**)(((u8*)&g_StadiumDetails) + 0xEC) = (void*)drawStadiumLayout;
+    *(void**)(((u8*)&g_StadiumDetails) + 0x150) = actor;
+    *(StadiumRenderEntry*)(((u8*)&g_StadiumDetails) + 0x158) = *(StadiumRenderEntry*)(((u8*)&g_StadiumDetails) + 0xE8);
+    *(StadiumRenderEntry*)(((u8*)&g_StadiumDetails) + 0x2A8) = *(StadiumRenderEntry*)(((u8*)&g_StadiumDetails) + 0xE8);
+    *(StadiumRenderEntry*)(((u8*)&g_StadiumDetails) + 0x318) = *(StadiumRenderEntry*)(((u8*)&g_StadiumDetails) + 0xE8);
     for (index = 0; index < STADIUM_EXTRA_VIEW_COUNT; index++) {
-        *(StadiumRenderEntry*)(((u8*)&g_UNK_StadiumDetails) + 0x548 + index * STADIUM_RENDER_PAIR_STRIDE) = *(StadiumRenderEntry*)(((u8*)&g_UNK_StadiumDetails) + 0xE8);
-        *(StadiumRenderEntry*)(((u8*)&g_UNK_StadiumDetails) + 0x5B8 + index * STADIUM_RENDER_PAIR_STRIDE) = *(StadiumRenderEntry*)(((u8*)&g_UNK_StadiumDetails) + 0xE8);
+        *(StadiumRenderEntry*)(((u8*)&g_StadiumDetails) + 0x548 + index * STADIUM_RENDER_PAIR_STRIDE) = *(StadiumRenderEntry*)(((u8*)&g_StadiumDetails) + 0xE8);
+        *(StadiumRenderEntry*)(((u8*)&g_StadiumDetails) + 0x5B8 + index * STADIUM_RENDER_PAIR_STRIDE) = *(StadiumRenderEntry*)(((u8*)&g_StadiumDetails) + 0xE8);
     }
 
     actor = bytes + *(u32*)(bytes + 4);
@@ -332,28 +332,28 @@ void updateStadiumFileHeaders(void* file) {
     AdjustGEOPalettePointers((DODisplayDataPtr)geometry);
     UpdateTexturePalettePointers((UnkTexPalGeo*)geometry, texture);
     haveActLayoutPointToGeoHeader(actor, geometry);
-    *(u32*)(((u8*)&g_UNK_StadiumDetails) + 8) = 2;
-    *(void**)(((u8*)&g_UNK_StadiumDetails) + 0xC) = (void*)CTRLBuildMatrixRelated;
-    *(void**)(((u8*)&g_UNK_StadiumDetails) + 0x70) = actor;
-    *(StadiumRenderEntry*)(((u8*)&g_UNK_StadiumDetails) + 0x78) = *(StadiumRenderEntry*)(((u8*)&g_UNK_StadiumDetails) + 8);
-    *(StadiumRenderEntry*)(((u8*)&g_UNK_StadiumDetails) + 0x1C8) = *(StadiumRenderEntry*)(((u8*)&g_UNK_StadiumDetails) + 8);
-    *(StadiumRenderEntry*)(((u8*)&g_UNK_StadiumDetails) + 0x238) = *(StadiumRenderEntry*)(((u8*)&g_UNK_StadiumDetails) + 8);
+    *(u32*)(((u8*)&g_StadiumDetails) + 8) = 2;
+    *(void**)(((u8*)&g_StadiumDetails) + 0xC) = (void*)drawStadiumLayout;
+    *(void**)(((u8*)&g_StadiumDetails) + 0x70) = actor;
+    *(StadiumRenderEntry*)(((u8*)&g_StadiumDetails) + 0x78) = *(StadiumRenderEntry*)(((u8*)&g_StadiumDetails) + 8);
+    *(StadiumRenderEntry*)(((u8*)&g_StadiumDetails) + 0x1C8) = *(StadiumRenderEntry*)(((u8*)&g_StadiumDetails) + 8);
+    *(StadiumRenderEntry*)(((u8*)&g_StadiumDetails) + 0x238) = *(StadiumRenderEntry*)(((u8*)&g_StadiumDetails) + 8);
     for (index = 0; index < STADIUM_EXTRA_VIEW_COUNT; index++) {
-        *(StadiumRenderEntry*)(((u8*)&g_UNK_StadiumDetails) + 0x388 + index * STADIUM_RENDER_PAIR_STRIDE) = *(StadiumRenderEntry*)(((u8*)&g_UNK_StadiumDetails) + 8);
-        *(StadiumRenderEntry*)(((u8*)&g_UNK_StadiumDetails) + 0x3F8 + index * STADIUM_RENDER_PAIR_STRIDE) = *(StadiumRenderEntry*)(((u8*)&g_UNK_StadiumDetails) + 8);
+        *(StadiumRenderEntry*)(((u8*)&g_StadiumDetails) + 0x388 + index * STADIUM_RENDER_PAIR_STRIDE) = *(StadiumRenderEntry*)(((u8*)&g_StadiumDetails) + 8);
+        *(StadiumRenderEntry*)(((u8*)&g_StadiumDetails) + 0x3F8 + index * STADIUM_RENDER_PAIR_STRIDE) = *(StadiumRenderEntry*)(((u8*)&g_StadiumDetails) + 8);
     }
 
     {
         typedef struct StadiumStyleRecord {
             u32 words[STADIUM_STYLE_RECORD_WORDS];
         } StadiumStyleRecord;
-        u32* selected = lbl_3_data_23C +
+        u32* selected = stadiumDrawSettings +
             (g_d_GameSettings.miniGameStadiumIndicator * STADIUM_STYLE_STADIUM_COUNT + g_d_GameSettings.StadiumID) * STADIUM_STYLE_RECORD_WORDS;
-        *(StadiumStyleRecord*)(((u8*)&g_UNK_StadiumDetails) + 0x714) = *(StadiumStyleRecord*)selected;
+        *(StadiumStyleRecord*)(((u8*)&g_StadiumDetails) + 0x714) = *(StadiumStyleRecord*)selected;
     }
-    *(void**)(((u8*)&g_UNK_StadiumDetails) + 0) = texture + 4;
-    ((u8*)&g_UNK_StadiumDetails)[0x774] = 0;
-    fn_8003AE5C(((u8*)&g_UNK_StadiumDetails)[0x771]);
+    *(void**)(((u8*)&g_StadiumDetails) + 0) = texture + 4;
+    ((u8*)&g_StadiumDetails)[0x774] = 0;
+    fn_8003AE5C(((u8*)&g_StadiumDetails)[0x771]);
 
     texture = bytes + *(u32*)(bytes + 0x28);
     convertTextureHeader(texture);
@@ -363,20 +363,20 @@ void updateStadiumFileHeaders(void* file) {
     if (*(u32*)(bytes + 0x2C) != 0) {
         pointerBlock = bytes + *(u32*)(bytes + 0x2C);
         pointerCount = rebaseStadiumPointerTable(pointerBlock,
-            (void***)&g_UNK_StadiumDetails.pCollisionBoxes_778);
-        g_UNK_StadiumDetails.numCollisionBoxes_77C = pointerCount;
+            (void***)&g_StadiumDetails.pCollisionBoxes_778);
+        g_StadiumDetails.numCollisionBoxes_77C = pointerCount;
     } else {
-        g_UNK_StadiumDetails.numCollisionBoxes_77C = 0;
+        g_StadiumDetails.numCollisionBoxes_77C = 0;
     }
     if (*(u32*)(bytes + 0x30) != 0) {
         texture = bytes + *(u32*)(bytes + 0x30);
         convertTextureHeader(texture);
         GXTexObjRelated((TextureRecord*)texture);
     }
-    maybeUpdateFunctionPointer(fn_3_35F0);
+    maybeUpdateFunctionPointer(setStadiumCopyClear);
 }
 
-void fn_3_5E60(void) {
+void freeStadiumFile(void) {
     u8* block = (u8*)hugeAnimStruct.stadiumFileHeader;
     unregisterObjectByID(5);
     GEOFreePaletteTextures(block + *(u32*)(block + 0x10));
@@ -416,37 +416,37 @@ void updateStadiumCrowdTextures(void* context) {
                 getCrowdFan(animation, index)->frame = (getCrowdFan(animation, index)->frame + 1) % animation->framesPerLoop;
                 dstY = (index / 8) * 64;
                 dstX = (index % 8) * 32;
-                frame = ((const u8*)animation->layout)[getCrowdFan(animation, index)->frame];
+                frame = ((const u8*)animation->frameSequence)[getCrowdFan(animation, index)->frame];
                 if (pass != 0) {
-                    srcX = ((const u8(*)[2][2])animation->sequence)[getCrowdFan(animation, index)->id][frame][0] * 32;
-                    srcY = ((const u8(*)[2][2])animation->sequence)[getCrowdFan(animation, index)->id][frame][1] * 64;
+                    srcX = ((const u8(*)[2][2])animation->frameTiles)[getCrowdFan(animation, index)->id][frame][0] * 32;
+                    srcY = ((const u8(*)[2][2])animation->frameTiles)[getCrowdFan(animation, index)->id][frame][1] * 64;
                 } else {
-                    srcX = ((const u8(*)[4][2])animation->sequence)[getCrowdFan(animation, index)->id][frame][0] * 32;
-                    srcY = ((const u8(*)[4][2])animation->sequence)[getCrowdFan(animation, index)->id][frame][1] * 64;
+                    srcX = ((const u8(*)[4][2])animation->frameTiles)[getCrowdFan(animation, index)->id][frame][0] * 32;
+                    srcY = ((const u8(*)[4][2])animation->frameTiles)[getCrowdFan(animation, index)->id][frame][1] * 64;
                 }
-                copyTextureRect(animation->frames, animation->altFrames, srcX, srcY, 32, 64, dstX, dstY);
-                getCrowdFan(animation, index)->timer = animation->phaseRange;
+                copyTextureRect(animation->srcTexture, animation->dstTexture, srcX, srcY, 32, 64, dstX, dstY);
+                getCrowdFan(animation, index)->timer = animation->ticksPerFrame;
                 changed++;
             }
         }
         if (changed) {
-            StadiumTextureBuffer* destination = animation->altFrames;
+            StadiumTextureBuffer* destination = animation->dstTexture;
 
             DCStoreRange(destination->pixels, destination->width * destination->height);
         }
     }
-    if (lbl_3_bss_18.fanObject != 0) {
-        ((void (*)(void))lbl_3_bss_18.fanObject)();
+    if (crowdTextureSwapFunc.fanObject != 0) {
+        ((void (*)(void))crowdTextureSwapFunc.fanObject)();
     }
     GXSetZCompLoc(FALSE);
 }
 
 // .text:0x00005BF0 size:0x78 mapped:0x80644C84
-void fn_3_5BF0(void) {
-    u8* stadium = (u8*)&g_UNK_StadiumDetails;
+void setStadiumFog(void) {
+    u8* stadium = (u8*)&g_StadiumDetails;
     GXColor color;
-    if (lbl_3_bss_18.fanObject != 0) {
-        ((void (*)(void))lbl_3_bss_18.fanObject)();
+    if (crowdTextureSwapFunc.fanObject != 0) {
+        ((void (*)(void))crowdTextureSwapFunc.fanObject)();
     }
     color = *(GXColor*)(stadium + 0x714);
     SetFog((GXFogType)stadium[0x717], *(f32*)(stadium + 0x718), *(f32*)(stadium + 0x71C),
@@ -454,7 +454,7 @@ void fn_3_5BF0(void) {
 }
 
 // .text:0x00005BCC size:0x24 mapped:0x80644C60
-void fn_3_5BCC(void* context) {
+void setStadiumViewProjection(void* context) {
     StadiumViewCallback* callback = context;
 
     setScissorAndProjection(callback->viewIndex);
@@ -487,7 +487,7 @@ void drawStadiumObjects(void) {
     if (g_SceneEffects[0x3E0]) {
         sunRelated(getCameraByMode(0)->view);
     }
-    fn_3_B8C08(getCameraByMode(0)->view);
+    prepareStadiumObjectDraw(getCameraByMode(0)->view);
     STADIUM_DRAW_STATE->rotation += STADIUM_DRAW_STATE->rotationSpeed;
     if (STADIUM_DRAW_STATE->rotation >= 6.2831855f) {
         STADIUM_DRAW_STATE->rotation -= 6.2831855f;
@@ -498,7 +498,7 @@ void drawStadiumObjects(void) {
         task->viewIndex = 1;
         PSMTXCopy(returnFloatFromModeIndex(1)->view, task->view);
         addDrawCallback(0, task);
-        addDrawCallback(0, &lbl_3_data_960[1][drawBufferIndex]);
+        addDrawCallback(0, &fogDrawTasks[1][drawBufferIndex]);
         task = &STADIUM_DRAW_STATE->_1C8[drawBufferIndex];
         task->viewIndex = 1;
         PSMTXRotRad(task->transform, 'Y', STADIUM_DRAW_STATE->rotation);
@@ -506,7 +506,7 @@ void drawStadiumObjects(void) {
         if (g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_BOBOMB_DERBY) {
             addDrawCallback(0, task);
         }
-        addDrawCallback(0, &lbl_3_data_9B0[1][drawBufferIndex]);
+        addDrawCallback(0, &viewProjectionTasks[1][drawBufferIndex]);
     }
     if (returnScissorMode() > 2) {
         for (i = 0; i < STADIUM_EXTRA_VIEW_COUNT; i++) {
@@ -514,7 +514,7 @@ void drawStadiumObjects(void) {
             task->viewIndex = i + 2;
             PSMTXCopy(returnFloatFromModeIndex(i + 2)->view, task->view);
             addDrawCallback(0, task);
-            addDrawCallback(0, &lbl_3_data_960[i + 2][drawBufferIndex]);
+            addDrawCallback(0, &fogDrawTasks[i + 2][drawBufferIndex]);
             task = &STADIUM_DRAW_STATE->_388[i][drawBufferIndex];
             task->viewIndex = i + 2;
             PSMTXRotRad(task->transform, 'Y', STADIUM_DRAW_STATE->rotation);
@@ -522,36 +522,36 @@ void drawStadiumObjects(void) {
             if (g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_BOBOMB_DERBY) {
                 addDrawCallback(0, task);
             }
-            addDrawCallback(0, &lbl_3_data_9B0[i + 2][drawBufferIndex]);
+            addDrawCallback(0, &viewProjectionTasks[i + 2][drawBufferIndex]);
         }
     }
     task = &STADIUM_DRAW_STATE->_0E8[drawBufferIndex];
     task->viewIndex = 0;
     PSMTXCopy(returnFloatFromModeIndex(0)->view, task->view);
     addDrawCallback(0, task);
-    addDrawCallback(0, &lbl_3_data_960[0][drawBufferIndex]);
-    addDrawCallback(0, &lbl_3_data_7DC[drawBufferIndex]);
+    addDrawCallback(0, &fogDrawTasks[0][drawBufferIndex]);
+    addDrawCallback(0, &objectDrawTasks[drawBufferIndex]);
     task = &STADIUM_DRAW_STATE->_008[drawBufferIndex];
     task->viewIndex = 0;
     PSMTXRotRad(task->transform, 'Y', STADIUM_DRAW_STATE->rotation);
     PSMTXCopy(returnFloatFromModeIndex(0)->view, task->view);
     addDrawCallback(0, task);
-    addDrawCallback(0, &lbl_3_data_9B0[0][drawBufferIndex]);
+    addDrawCallback(0, &viewProjectionTasks[0][drawBufferIndex]);
 
     switch (g_d_GameSettings.StadiumID) {
     case STADIUM_ID_PEACH_GARDEN:
     case STADIUM_ID_MARIO_STADIUM:
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
-            lbl_3_data_93C[drawBufferIndex].slots[0] = stadiumObjectCollision.crowd;
-            lbl_3_data_93C[drawBufferIndex].slots[1] = stadiumObjectCollision.crowdAlt;
+            crowdDrawTasks[drawBufferIndex].slots[0] = stadiumObjectCollision.crowd;
+            crowdDrawTasks[drawBufferIndex].slots[1] = stadiumObjectCollision.crowdAlt;
             break;
         }
     default:
-        lbl_3_data_93C[drawBufferIndex].slots[0] = NULL;
-        lbl_3_data_93C[drawBufferIndex].slots[1] = NULL;
+        crowdDrawTasks[drawBufferIndex].slots[0] = NULL;
+        crowdDrawTasks[drawBufferIndex].slots[1] = NULL;
         break;
     }
-    addDrawCallback(0, &lbl_3_data_93C[drawBufferIndex]);
+    addDrawCallback(0, &crowdDrawTasks[drawBufferIndex]);
     if (g_SceneEffects[0x3E0] != 0) {
         drawSun();
     }
@@ -572,14 +572,14 @@ void drawStadiumObjects(void) {
 // .text:0x00005518 size:0x164 mapped:0x806445AC
 void updateStadiumScoreboardTexture(void) {
     s16 offsets[7] = {0x49, 0x95, 0x1DB, 0x121, 0x1B2, 0xFB, 0};
-    StadiumTextureBuffer* textures = g_UNK_StadiumDetails._00;
+    StadiumTextureBuffer* textures = g_StadiumDetails._00;
     StadiumTextureBuffer* scoreTexture = &textures[offsets[g_d_GameSettings.StadiumID]];
     void* texture;
 
-    fn_3_4984();
+    setScoreboardOrtho();
     GXSetTexCopySrc(0, 0, 512, 480);
     GXSetTexCopyDst(512, 480, GX_CTF_R4, GX_FALSE);
-    inningScoreDisplayRelated(g_d_GameSettings.StadiumID);
+    drawInningScores(g_d_GameSettings.StadiumID);
     texture = scoreTexture->pixels;
     GXDrawDone();
     GXCopyTex(texture, TRUE);
@@ -674,14 +674,14 @@ void drawStadiumScoreDigits(GXTexObj* texture, s16 x, s16 y, s16 value, u8 digit
     for (i = 0; i < count; i++) {
         digit = remaining % 10;
         decodeStadiumAtlasGlyph(glyphs[digit], &column, &row, &cellWidth, &cellHeight, &page);
-        fn_3_42CC(texture, x, y, x + width, y + 18, column, row, cellWidth, cellHeight, foreground, background, 0);
+        drawStadiumGlyph(texture, x, y, x + width, y + 18, column, row, cellWidth, cellHeight, foreground, background, 0);
         x -= width;
         remaining /= 10;
     }
 }
 
 // .text:0x00004A38 size:0x558 mapped:0x80643ACC
-void inningScoreDisplayRelated(u8 stadium) {
+void drawInningScores(u8 stadium) {
     GXTexObj texture;
     GXColor colors[7][2] = {
         {{0x66, 0x66, 0x66, 0xFF}, {0, 0, 0, 0xFF}},
@@ -776,7 +776,7 @@ void inningScoreDisplayRelated(u8 stadium) {
 }
 
 // .text:0x00004984 size:0xB4 mapped:0x80643A18
-void fn_3_4984(void) {
+void setScoreboardOrtho(void) {
     Mtx identity;
     Mtx44 projection;
     GXSetZMode(TRUE, GX_ALWAYS, TRUE);
@@ -792,7 +792,7 @@ void fn_3_4984(void) {
 }
 
 // .text:0x000042CC size:0x6B8 mapped:0x80643360
-void fn_3_42CC(GXTexObj* texture, s16 left, s16 top, s16 right, s16 bottom,
+void drawStadiumGlyph(GXTexObj* texture, s16 left, s16 top, s16 right, s16 bottom,
                   s16 textureX, s16 textureY, s16 textureWidth, s16 textureHeight,
                   GXColor foreground, GXColor background, u8 alternate) {
     volatile f32* fifo = (volatile f32*)GXFIFO_ADDR;
@@ -1023,30 +1023,30 @@ void drawStadiumAtlasText(s16 x, s16 y, int textIndex, const GXColor* foreground
             drawHeight = 18.0f;
         }
         GXInitTexObjLOD(&texture, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-        fn_3_42CC(&texture, x, y, x + drawWidth, y + drawHeight, column, row, cellWidth, cellHeight, *foreground, *background, alternate & 1);
+        drawStadiumGlyph(&texture, x, y, x + drawWidth, y + drawHeight, column, row, cellWidth, cellHeight, *foreground, *background, alternate & 1);
         x += drawWidth;
     }
 }
 
-void fn_3_38E8(void (*func)(Mtx view, int flag, u32 pass)) {
-    lbl_3_data_A10[drawBufferIndex] = func;
+void queueStadiumObjectDraw(void (*func)(Mtx view, int flag, u32 pass)) {
+    queuedStadiumObjectDraw[drawBufferIndex] = func;
 }
 
-void fn_3_3818(void) {
+void drawQueuedStadiumObjects(void) {
     int slot = !drawBufferIndex;
-    if (lbl_3_data_A10[slot] != 0) {
+    if (queuedStadiumObjectDraw[slot] != 0) {
         int mode = ((int (*)(void))returnScissorMode)() - 1;
         do {
             camera_803c639c_s* camera;
             setScissorAndProjection(mode);
             camera = returnFloatFromModeIndex(mode);
-            lbl_3_data_A10[!drawBufferIndex](camera->view, 0, 0);
+            queuedStadiumObjectDraw[!drawBufferIndex](camera->view, 0, 0);
         } while (mode-- != 0);
-        lbl_3_data_A10[!drawBufferIndex] = 0;
+        queuedStadiumObjectDraw[!drawBufferIndex] = 0;
     }
 }
 
-void CTRLBuildMatrixRelated(void* object) {
+void drawStadiumLayout(void* object) {
     u8* base = (u8*)object;
     u8* entry;
     MtxPtr modelMatrix = (MtxPtr)(base + 8);
@@ -1101,17 +1101,17 @@ void CTRLBuildMatrixRelated(void* object) {
     }
 }
 
-void fn_3_35F0(void) {
+void setStadiumCopyClear(void) {
     if (getSceneMode() == 0) {
-        GXColor clearColor = *(GXColor*)((u8*)&g_UNK_StadiumDetails + 0x76C);
+        GXColor clearColor = *(GXColor*)((u8*)&g_StadiumDetails + 0x76C);
         GXSetCopyClear(clearColor, 0xFFFFFF);
     }
 }
 
-void fn_3_35E4(int fanObject) {
-    lbl_3_bss_18.fanObject = (void*)fanObject;
+void setCrowdTextureSwapFunc(int fanObject) {
+    crowdTextureSwapFunc.fanObject = (void*)fanObject;
 }
 
-void* setFanObjPtr(void) {
-    return lbl_3_bss_18.fanObject;
+void* getCrowdTextureSwapFunc(void) {
+    return crowdTextureSwapFunc.fanObject;
 }

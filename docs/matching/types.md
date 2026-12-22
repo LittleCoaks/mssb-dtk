@@ -133,7 +133,7 @@ A `u32` counter matched `cmplwi 0x64` in chain_chomp_sprint. A signed `%` kept a
 seen: game/game/minigame/chain_chomp_sprint, game/game/practice/practice_scene, main/main/ui/spani_default, main/main/graphics/sprt, and 3 more
 
 ### Flag bits tested one at a time (extrwi, rlwinm, rlwimi) → declare the byte as bitfields, or add byte and nibble views
-`u8 hasShadow : 1;` as the first member moved fn_3_B8298 from 99.26% to 99.89%. A single high bit as a 1-bit field raised updateModelAnimations from 92.34% to 94.58%. A low nibble read as unsigned needs its own view.
+`u8 isVisible : 1;` as the first member moved drawStadiumObjectShadows from 99.26% to 99.89%. A single high bit as a 1-bit field raised updateModelAnimations from 92.34% to 94.58%. A low nibble read as unsigned needs its own view.
 seen: debug/debug/rep_7920, main/main/ui/ui_keyframe, main/main/ui/ui_draw, main/Unknown/File_0x80025ddc, and 3 more
 
 ### Same value, different instructions (n -= n / 1000 * 1000, 1 - x * 2, x ^ 1) → write the form the target shows

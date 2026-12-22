@@ -236,12 +236,12 @@ extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
 extern u8 lbl_3_data_84B8[0x3C];
 extern UIRecordDescriptor peachGardenRecords[];
-extern u8 lbl_3_data_10F7C[];
-extern u8 lbl_3_data_10F84[];
-extern u8 lbl_3_data_10F88[];
-extern u8 lbl_3_data_11008[];
-extern GardenCrowdSeat lbl_3_data_110A8[32];
-extern GardenCrowdSeat lbl_3_data_11138[16];
+extern u8 crowdFrameSequence[];
+extern u8 crowdAltFrameSequence[];
+extern u8 crowdFrameTiles[];
+extern u8 crowdAltFrameTiles[];
+extern GardenCrowdSeat gardenCrowdSeats[32];
+extern GardenCrowdSeat gardenCrowdAltSeats[16];
 extern void fn_80035750(void* a, void* b, int c);
 extern void fn_8003403C(f32 w, f32 h);
 extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
@@ -533,7 +533,7 @@ void fn_3_FB3D8(void* view) {
 
 // .text:0x000FA58C size:0xE4C mapped:0x80739620
 void loadPeachGarden(void** files) {
-    StadiumCrowdWave* wave;
+    StadiumCrowdTextureSwap* wave;
     GardenBlockPlacement* cfg;
     s32 j;
     StadiumObject* o;
@@ -552,7 +552,7 @@ void loadPeachGarden(void** files) {
         g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES ? NULL : fn_3_FBCD0;
     stadiumObjectCollision.updateFunc = fn_3_F8454;
     emitterPaused = TRUE;
-    ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, 17 * sizeof(u32));
+    ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, 17 * sizeof(u32));
     processStadiumFileObjects(gardenFileTypes, sizeof(gardenFileTypes), (u8*)files, ids);
     sprayTexture = (u32)files[0];
     fn_80035750(files[ids[16]], files[ids[15]], 5);
@@ -590,18 +590,18 @@ void loadPeachGarden(void** files) {
     stadiumObjectCollision.objectCount = GARDEN_BLOCK_COUNT;
     stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, size);
     memset(stadiumObjectCollision.objects, 0, size);
-    stadiumObjectCollision.objectsRelated = _OSAllocFromHeap(0x20, size);
-    memset(stadiumObjectCollision.objectsRelated, 0, size);
+    stadiumObjectCollision.savedObjects = _OSAllocFromHeap(0x20, size);
+    memset(stadiumObjectCollision.savedObjects, 0, size);
     if (g_d_GameSettings.miniGameStadiumIndicator == 0) {
-        stadiumObjectCollision.crowd = (StadiumCrowdAnim*)(stadiumObjectCollision.objectsRelated + GARDEN_BLOCK_COUNT);
+        stadiumObjectCollision.crowd = (StadiumCrowdAnim*)(stadiumObjectCollision.savedObjects + GARDEN_BLOCK_COUNT);
         stadiumObjectCollision.crowdAlt = stadiumObjectCollision.crowd + 1;
         stadiumObjectCollision.crowd->fans = (u8*)(stadiumObjectCollision.crowdAlt + 1);
         stadiumObjectCollision.crowdAlt->fans = stadiumObjectCollision.crowd->fans + 0x60;
-        stadiumObjectCollision.crowdWave = (StadiumCrowdWave*)(stadiumObjectCollision.crowdAlt->fans + 0x30);
+        stadiumObjectCollision.crowdTextureSwap = (StadiumCrowdTextureSwap*)(stadiumObjectCollision.crowdAlt->fans + 0x30);
     } else {
         stadiumObjectCollision.crowd = NULL;
         stadiumObjectCollision.crowdAlt = NULL;
-        stadiumObjectCollision.crowdWave = NULL;
+        stadiumObjectCollision.crowdTextureSwap = NULL;
     }
 
     o = stadiumObjectCollision.objects;
@@ -624,8 +624,8 @@ void loadPeachGarden(void** files) {
                 o->triangles = NULL;
                 o->callback = NULL;
                 o->func = NULL;
-                o->hasShadow = 0;
-                o->_90b1 = 0;
+                o->isVisible = 0;
+                o->hasCollision = 0;
                 o->fadeByDepth = 0;
                 ((Control*)o)->type = 0;
             } else if (shadowsDone) {
@@ -635,8 +635,8 @@ void loadPeachGarden(void** files) {
                 o->triangles = files[ids[9]];
                 o->callback = NULL;
                 o->func = NULL;
-                o->hasShadow = 0;
-                o->_90b1 = 0;
+                o->isVisible = 0;
+                o->hasCollision = 0;
                 o->fadeByDepth = 1;
                 ((Control*)o)->type = 0;
                 CTRLSetTranslation((Control*)o, 0.0f, 0.0f, 0.0f);
@@ -649,8 +649,8 @@ void loadPeachGarden(void** files) {
                     o->triangles = NULL;
                     o->callback = NULL;
                     o->func = NULL;
-                    o->hasShadow = blocks[k].shown;
-                    o->_90b1 = 0;
+                    o->isVisible = blocks[k].shown;
+                    o->hasCollision = 0;
                     ((Control*)o)->type = 0;
                     CTRLSetTranslation((Control*)o, blocks[k].x, -0.02f, blocks[k].z);
                     CTRLSetRotation((Control*)o, 0.0f, blocks[k].rotation, 0.0f);
@@ -684,8 +684,8 @@ void loadPeachGarden(void** files) {
                 o->triangles = files[ids[b->variant + 9]];
                 o->callback = NULL;
                 o->func = (int (*)(int, int, void*))lbl_3_data_1BA88[b->type];
-                o->hasShadow = cfg->shown;
-                o->_90b1 = o->hasShadow && o->triangles != NULL;
+                o->isVisible = cfg->shown;
+                o->hasCollision = o->isVisible && o->triangles != NULL;
                 ((Control*)o)->type = 0;
                 CTRLSetTranslation((Control*)o, cfg->x, cfg->y, cfg->z);
                 CTRLSetRotation((Control*)o, 0.0f, cfg->rotation, 0.0f);
@@ -710,8 +710,8 @@ void loadPeachGarden(void** files) {
     f->triangles = NULL;
     f->callback = (void (*)(StadiumObject*))fn_3_F8BA8;
     f->func = NULL;
-    f->hasShadow = 1;
-    f->_90b1 = f->hasShadow && f->triangles != NULL;
+    f->isVisible = 1;
+    f->hasCollision = f->isVisible && f->triangles != NULL;
     ((Control*)f)->type = 0;
     CTRLSetTranslation((Control*)f, 0.0f, 0.0f, 0.0f);
     CTRLSetRotation((Control*)f, 0.0f, 0.0f, 0.0f);
@@ -731,8 +731,8 @@ void loadPeachGarden(void** files) {
     f->triangles = NULL;
     f->callback = NULL;
     f->func = NULL;
-    f->hasShadow = 1;
-    f->_90b1 = f->hasShadow && f->triangles != NULL;
+    f->isVisible = 1;
+    f->hasCollision = f->isVisible && f->triangles != NULL;
     ((Control*)f)->type = 0;
     CTRLSetTranslation((Control*)f, 0.0f, -0.01f, 0.0f);
     CTRLSetRotation((Control*)f, 0.0f, 0.0f, 0.0f);
@@ -745,49 +745,49 @@ void loadPeachGarden(void** files) {
     f->drawPass = 1;
 
     if (g_d_GameSettings.miniGameStadiumIndicator == 0) {
-        stadiumObjectCollision.crowd->layout = lbl_3_data_10F7C;
-        stadiumObjectCollision.crowd->sequence = lbl_3_data_10F88;
-        stadiumObjectCollision.crowd->frames = (u8*)g_UNK_StadiumDetails._00 + 0x60;
-        stadiumObjectCollision.crowd->altFrames = (u8*)g_UNK_StadiumDetails._00 + 0x40;
+        stadiumObjectCollision.crowd->frameSequence = crowdFrameSequence;
+        stadiumObjectCollision.crowd->frameTiles = crowdFrameTiles;
+        stadiumObjectCollision.crowd->srcTexture = (u8*)g_StadiumDetails._00 + 0x60;
+        stadiumObjectCollision.crowd->dstTexture = (u8*)g_StadiumDetails._00 + 0x40;
         stadiumObjectCollision.crowd->fanCount = 0x20;
         stadiumObjectCollision.crowd->framesPerLoop = 6;
-        stadiumObjectCollision.crowd->phaseRange = 5;
+        stadiumObjectCollision.crowd->ticksPerFrame = 5;
         for (i = 0; i < 0x20; i++) {
-            stadiumObjectCollision.crowd->fans[i * 3] = lbl_3_data_110A8[i].type;
-            if (lbl_3_data_110A8[i].frame < 6) {
-                stadiumObjectCollision.crowd->fans[i * 3 + 1] = lbl_3_data_110A8[i].frame;
+            stadiumObjectCollision.crowd->fans[i * 3] = gardenCrowdSeats[i].type;
+            if (gardenCrowdSeats[i].frame < 6) {
+                stadiumObjectCollision.crowd->fans[i * 3 + 1] = gardenCrowdSeats[i].frame;
             } else {
                 stadiumObjectCollision.crowd->fans[i * 3 + 1] = rand() % 6;
             }
-            if (lbl_3_data_110A8[i].phase < 5) {
-                stadiumObjectCollision.crowd->fans[i * 3 + 2] = lbl_3_data_110A8[i].phase;
+            if (gardenCrowdSeats[i].phase < 5) {
+                stadiumObjectCollision.crowd->fans[i * 3 + 2] = gardenCrowdSeats[i].phase;
             } else {
-                stadiumObjectCollision.crowd->fans[i * 3 + 2] = rand() % stadiumObjectCollision.crowd->phaseRange;
+                stadiumObjectCollision.crowd->fans[i * 3 + 2] = rand() % stadiumObjectCollision.crowd->ticksPerFrame;
             }
         }
-        stadiumObjectCollision.crowdAlt->layout = lbl_3_data_10F84;
-        stadiumObjectCollision.crowdAlt->sequence = lbl_3_data_11008;
-        stadiumObjectCollision.crowdAlt->frames = (u8*)g_UNK_StadiumDetails._00 + 0xA0;
-        stadiumObjectCollision.crowdAlt->altFrames = (u8*)g_UNK_StadiumDetails._00 + 0x80;
+        stadiumObjectCollision.crowdAlt->frameSequence = crowdAltFrameSequence;
+        stadiumObjectCollision.crowdAlt->frameTiles = crowdAltFrameTiles;
+        stadiumObjectCollision.crowdAlt->srcTexture = (u8*)g_StadiumDetails._00 + 0xA0;
+        stadiumObjectCollision.crowdAlt->dstTexture = (u8*)g_StadiumDetails._00 + 0x80;
         stadiumObjectCollision.crowdAlt->fanCount = 0x10;
         stadiumObjectCollision.crowdAlt->framesPerLoop = 2;
-        stadiumObjectCollision.crowdAlt->phaseRange = 8;
+        stadiumObjectCollision.crowdAlt->ticksPerFrame = 8;
         for (i = 0; i < 0x10; i++) {
-            stadiumObjectCollision.crowdAlt->fans[i * 3] = lbl_3_data_11138[i].type;
-            if (lbl_3_data_11138[i].frame >= 2) {
-                stadiumObjectCollision.crowdAlt->fans[i * 3 + 1] = lbl_3_data_11138[i].frame;
+            stadiumObjectCollision.crowdAlt->fans[i * 3] = gardenCrowdAltSeats[i].type;
+            if (gardenCrowdAltSeats[i].frame >= 2) {
+                stadiumObjectCollision.crowdAlt->fans[i * 3 + 1] = gardenCrowdAltSeats[i].frame;
             } else {
                 stadiumObjectCollision.crowdAlt->fans[i * 3 + 1] = rand() % 6;
             }
-            if (lbl_3_data_11138[i].phase >= 8) {
-                stadiumObjectCollision.crowdAlt->fans[i * 3 + 2] = lbl_3_data_11138[i].phase;
+            if (gardenCrowdAltSeats[i].phase >= 8) {
+                stadiumObjectCollision.crowdAlt->fans[i * 3 + 2] = gardenCrowdAltSeats[i].phase;
             } else {
-                stadiumObjectCollision.crowdAlt->fans[i * 3 + 2] = rand() % stadiumObjectCollision.crowdAlt->phaseRange;
+                stadiumObjectCollision.crowdAlt->fans[i * 3 + 2] = rand() % stadiumObjectCollision.crowdAlt->ticksPerFrame;
             }
         }
-        fn_3_35E4((int)fanAnimationRelated);
-        wave = stadiumObjectCollision.crowdWave;
-        wave->frames = g_UNK_StadiumDetails._00;
+        setCrowdTextureSwapFunc((int)fanAnimationRelated);
+        wave = stadiumObjectCollision.crowdTextureSwap;
+        wave->textureRecords = g_StadiumDetails._00;
         wave->rowCount = 2;
         wave->cosAngle = cos(1.3962634801864624);
         wave->pattern[0] = 8;
@@ -816,11 +816,11 @@ void loadPeachGarden(void** files) {
         wave->pattern[23] = 4;
     }
 
-    stadiumObjectCollision.vertexDataArray = NULL;
+    stadiumObjectCollision.hazardBoxes = NULL;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         fn_3_FA3C0();
     }
-    fn_3_B97C8(fn_3_F8444);
+    setStadiumCleanupFunc(fn_3_F8444);
 }
 
 // .text:0x000FA3C0 size:0x1CC mapped:0x80739454
@@ -837,32 +837,32 @@ void fn_3_FA3C0(void) {
         stadiumObjectCollision.objectCount * sizeof(s32) +
         stadiumObjectCollision.objectCount * sizeof(f32) +
         stadiumObjectCollision.objectCount * sizeof(Vec) * 2;
-    if (stadiumObjectCollision.vertexDataArray == NULL) {
-        stadiumObjectCollision.vertexDataArray = (VecSrcDst*)_OSAllocFromHeap(4, i);
-        stadiumObjectCollision.hazardData = (s32*)(stadiumObjectCollision.vertexDataArray + stadiumObjectCollision.objectCount);
-        stadiumObjectCollision.vertexData = (f32*)(stadiumObjectCollision.hazardData + stadiumObjectCollision.objectCount);
-        stadiumObjectCollision.vertexOffsets = (u16*)(stadiumObjectCollision.vertexData + stadiumObjectCollision.objectCount);
+    if (stadiumObjectCollision.hazardBoxes == NULL) {
+        stadiumObjectCollision.hazardBoxes = (VecSrcDst*)_OSAllocFromHeap(4, i);
+        stadiumObjectCollision.boxObjectCounts = (s32*)(stadiumObjectCollision.hazardBoxes + stadiumObjectCollision.objectCount);
+        stadiumObjectCollision.boxObjectIndices = (f32*)(stadiumObjectCollision.boxObjectCounts + stadiumObjectCollision.objectCount);
+        stadiumObjectCollision.boxObjectStarts = (u16*)(stadiumObjectCollision.boxObjectIndices + stadiumObjectCollision.objectCount);
     }
-    memset(stadiumObjectCollision.vertexDataArray, 0, i);
+    memset(stadiumObjectCollision.hazardBoxes, 0, i);
     count = 0;
     for (i = 0; i < 10; i++) {
-        off = stadiumObjectCollision.vertexOffsets[count] =
-            stadiumObjectCollision.vertexOffsets[count - 1] + stadiumObjectCollision.hazardData[count - 1];
+        off = stadiumObjectCollision.boxObjectStarts[count] =
+            stadiumObjectCollision.boxObjectStarts[count - 1] + stadiumObjectCollision.boxObjectCounts[count - 1];
         initBoundingBoxLimits();
         cfg = blocks;
         for (j = 0; j < stadiumObjectCollision.objectCount; j++) {
-            if (i == cfg[j].group && stadiumObjectCollision.objects[j]._90b1) {
-                ((s32*)stadiumObjectCollision.vertexData)[off] = j;
+            if (i == cfg[j].group && stadiumObjectCollision.objects[j].hasCollision) {
+                ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = j;
                 off++;
-                stadiumObjectCollision.hazardData[count]++;
+                stadiumObjectCollision.boxObjectCounts[count]++;
                 obj = &stadiumObjectCollision.objects[j];
                 CTRLBuildMatrix((Control*)obj, m);
                 transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
             }
         }
-        if ((u32)stadiumObjectCollision.hazardData[count] != 0) {
-            storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.vertexDataArray)[count * 2],
-                                        &((Vec*)stadiumObjectCollision.vertexDataArray)[count * 2 + 1]);
+        if ((u32)stadiumObjectCollision.boxObjectCounts[count] != 0) {
+            storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.hazardBoxes)[count * 2],
+                                        &((Vec*)stadiumObjectCollision.hazardBoxes)[count * 2 + 1]);
             count++;
         }
     }
@@ -888,8 +888,8 @@ void fn_3_F9E78(int idx, int arg1, void* hit) {
                 d->triangles = NULL;
                 d->callback = (void (*)(StadiumObject*))fn_3_F9D94;
                 d->func = NULL;
-                d->_90b1 = 0;
-                d->hasShadow = 1;
+                d->hasCollision = 0;
+                d->isVisible = 1;
                 ((ACTActor*)d->model)->applyFlags = 2;
                 gardenActSetFrame((ACTActor*)d->model, 0.0f);
                 gardenActSetSpeed((ACTActor*)d->model, 1.0f);
@@ -912,13 +912,13 @@ void fn_3_F9E78(int idx, int arg1, void* hit) {
         o->triangles = NULL;
         o->callback = NULL;
         o->func = NULL;
-        o->hasShadow = 0;
-        o->_90b1 = 0;
+        o->isVisible = 0;
+        o->hasCollision = 0;
         if (inningSetting.starSkillsSetting) {
             CTRLGetTranslation((Control*)o, &pos.x, &pos.y, &pos.z);
             stadiumStarAwarded(pos.x, pos.y, pos.z);
         }
-        stadiumObjectCollision.objects[nBlockObj + GARDEN_DEBRIS_COUNT + idx].hasShadow = 0;
+        stadiumObjectCollision.objects[nBlockObj + GARDEN_DEBRIS_COUNT + idx].isVisible = 0;
     } else {
         if (((GardenBlockObj*)o)->variant == GARDEN_BLOCK_NOTE) {
             fn_3_F963C(idx, hit);
@@ -926,10 +926,10 @@ void fn_3_F9E78(int idx, int arg1, void* hit) {
         o->model = (StadiumModel*)(GARDEN_ANIM_TABLE + ((GardenBlockObj*)o)->variant * 0x90 + 0x34);
         o->func = (int (*)(int, int, void*))lbl_3_data_1BA88[((GardenBlockObj*)o)->variant];
         shadowBit = 0;
-        if (o->hasShadow && o->triangles != NULL) {
+        if (o->isVisible && o->triangles != NULL) {
             shadowBit = 1;
         }
-        o->_90b1 = shadowBit;
+        o->hasCollision = shadowBit;
         o->fadeByDepth = 0;
         node = (GardenTimerNode*)insertSceneTask(fn_3_F92FC, 0);
         node->timer = 90;
@@ -944,12 +944,12 @@ void fn_3_F9D94(GardenBlockObj* obj) {
     int i;
 
     if (obj->debrisFrame >= ((GardenAnimBank*)act->animBank)->data->seqs[act->sequenceNum].length) {
-        o->hasShadow = 0;
+        o->isVisible = 0;
         o->model = NULL;
         o->triangles = NULL;
         o->callback = NULL;
         o->func = NULL;
-        o->_90b1 = 0;
+        o->hasCollision = 0;
         for (i = 0; i < GARDEN_DEBRIS_COUNT; i++) {
             if (debrisSlots[i] == obj->index) {
                 debrisSlots[i] = 0xFF;
@@ -978,10 +978,10 @@ void fn_3_F9B9C(int idx, int arg1, void* hit) {
         o->model = (StadiumModel*)(GARDEN_ANIM_TABLE + ((GardenBlockObj*)o)->variant * 0x90 + 0x34);
         o->func = (int (*)(int, int, void*))lbl_3_data_1BA88[((GardenBlockObj*)o)->variant];
         shadowBit = 0;
-        if (o->hasShadow && o->triangles != NULL) {
+        if (o->isVisible && o->triangles != NULL) {
             shadowBit = 1;
         }
-        o->_90b1 = shadowBit;
+        o->hasCollision = shadowBit;
         o->func(idx, arg1, hit);
         o->fadeByDepth = 0;
         node = (GardenTimerNode*)insertSceneTask(fn_3_F92FC, 0);
@@ -1017,7 +1017,7 @@ void fn_3_F963C(int idx, void* hit) {
     memset(&node->displacement, 0, sizeof(Vec));
     node->objIndex = idx;
     node->phase = 0;
-    stadiumObjectCollision.objects[node->objIndex]._90b1 = 0;
+    stadiumObjectCollision.objects[node->objIndex].hasCollision = 0;
 }
 
 // .text:0x000F934C size:0x2F0 mapped:0x807383E0
@@ -1185,7 +1185,7 @@ void fn_3_F8D00(void) {
     m[1][1] = 0.5f;
     m[1][2] = 0.0f;
     GXSetIndTexMtx(GX_ITM_0, m, 2);
-    noiseTex = fn_3_B9534(128, 128, &noiseTexObj);
+    noiseTex = acquireIndirectTexBuffer(128, 128, &noiseTexObj);
     if (noiseTex == NULL) {
         OSPanic("sta_c4.c", 0x6DF, "error\n");
     }
@@ -1234,7 +1234,7 @@ void fn_3_F8BA8(GardenBlockObj* obj) {
 
 // .text:0x000F8B34 size:0x74 mapped:0x80737BC8
 void fn_3_F8B34(void) {
-    fn_3_B9510(0);
+    markIndirectTevStage(0);
     GXLoadTexObj(&noiseTexObj, GX_TEXMAP7);
     GXSetIndTexOrder(GX_IND_TEX_STAGE_0, GX_TEXCOORD0, GX_TEXMAP7);
     GXSetNumIndStages(1);

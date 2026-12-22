@@ -61,7 +61,7 @@ typedef struct _GardenCrowdSeat {
     u8 phase;
 } GardenCrowdSeat;
 
-void (*callStadiumPointerFun[7])(void**) = {
+void (*stadiumLoadFuncs[7])(void**) = {
     loadMarioStadium,
     loadBowserCastle,
     loadWarioPalace,
@@ -127,15 +127,15 @@ UIRecordDescriptor peachGardenRecords[7] = {
     {0x0003, 0x0000, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, 0x00000000, 0x00, 0x00, 0x0000, 0x00, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, 0x0000, 0x0000},
 };
 
-u8 lbl_3_data_10F7C[0x8] = {
+u8 crowdFrameSequence[0x8] = {
     0x00, 0x01, 0x02, 0x03, 0x02, 0x01, 0x00, 0x00,
 };
 
-u8 lbl_3_data_10F84[0x4] = {
+u8 crowdAltFrameSequence[0x4] = {
     0x00, 0x01, 0x00, 0x00,
 };
 
-u8 lbl_3_data_10F88[0x80] = {
+u8 crowdFrameTiles[0x80] = {
     0x00, 0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x03, 0x01, 0x00, 0x01, 0x01, 0x01, 0x02, 0x01, 0x03,
     0x02, 0x00, 0x02, 0x01, 0x02, 0x02, 0x02, 0x03, 0x03, 0x00, 0x03, 0x01, 0x03, 0x02, 0x03, 0x03,
     0x04, 0x00, 0x04, 0x01, 0x04, 0x02, 0x04, 0x03, 0x05, 0x00, 0x05, 0x01, 0x05, 0x02, 0x05, 0x03,
@@ -146,14 +146,14 @@ u8 lbl_3_data_10F88[0x80] = {
     0x06, 0x04, 0x06, 0x05, 0x06, 0x06, 0x06, 0x07, 0x07, 0x04, 0x07, 0x05, 0x07, 0x06, 0x07, 0x07,
 };
 
-u8 lbl_3_data_11008[0x40] = {
+u8 crowdAltFrameTiles[0x40] = {
     0x00, 0x00, 0x00, 0x01, 0x01, 0x00, 0x01, 0x01, 0x02, 0x00, 0x02, 0x01, 0x03, 0x00, 0x03, 0x01,
     0x04, 0x00, 0x04, 0x01, 0x05, 0x00, 0x05, 0x01, 0x06, 0x00, 0x06, 0x01, 0x07, 0x00, 0x07, 0x01,
     0x00, 0x02, 0x00, 0x03, 0x01, 0x02, 0x01, 0x03, 0x02, 0x02, 0x02, 0x03, 0x03, 0x02, 0x03, 0x03,
     0x04, 0x02, 0x04, 0x03, 0x05, 0x02, 0x05, 0x03, 0x06, 0x02, 0x06, 0x03, 0x07, 0x02, 0x07, 0x03,
 };
 
-MarioCrowdSeat lbl_3_data_11048[32] = {
+MarioCrowdSeat marioCrowdSeats[32] = {
     {0x00, 0x00, 0x00},
     {0x01, 0x00, 0x00},
     {0x02, 0x00, 0x00},
@@ -188,7 +188,7 @@ MarioCrowdSeat lbl_3_data_11048[32] = {
     {0x09, 0x03, 0x04},
 };
 
-GardenCrowdSeat lbl_3_data_110A8[32] = {
+GardenCrowdSeat gardenCrowdSeats[32] = {
     {0x00, 0x00, 0x00},
     {0x01, 0x00, 0x00},
     {0x02, 0x00, 0x00},
@@ -223,7 +223,7 @@ GardenCrowdSeat lbl_3_data_110A8[32] = {
     {0x09, 0x03, 0x04},
 };
 
-MarioCrowdSeat lbl_3_data_11108[16] = {
+MarioCrowdSeat marioCrowdAltSeats[16] = {
     {0x00, 0x00, 0x00},
     {0x01, 0x00, 0x00},
     {0x02, 0x00, 0x00},
@@ -242,7 +242,7 @@ MarioCrowdSeat lbl_3_data_11108[16] = {
     {0x0F, 0x00, 0x00},
 };
 
-GardenCrowdSeat lbl_3_data_11138[16] = {
+GardenCrowdSeat gardenCrowdAltSeats[16] = {
     {0x00, 0x00, 0x00},
     {0x01, 0x00, 0x00},
     {0x02, 0x00, 0x00},
@@ -261,9 +261,9 @@ GardenCrowdSeat lbl_3_data_11138[16] = {
     {0x0F, 0x00, 0x00},
 };
 
-u8 lbl_3_data_11168[0x10] = {0};
+u8 indirectTevStages[0x10] = {0};
 
-f32 lbl_3_data_11178[5] = {18.0f, 90.0f, 162.0f, 234.0f, 306.0f};
+f32 randomSoundAngles[5] = {18.0f, 90.0f, 162.0f, 234.0f, 306.0f};
 
 extern s8 lbl_803C6CF8[0x716];
 extern struct {
@@ -289,19 +289,19 @@ typedef struct _StadiumLightParams {
 extern StadiumLightParams inputParams[14];
 extern StadiumLightInput lbl_80367318[4];
 
-static void (*cleanupFunction[4])(void);
+static void (*stadiumCleanupFunc[4])(void);
 StadiumObjectCollision stadiumObjectCollision;
-static u8 lbl_3_bss_1940[0x8000];
+static u8 indirectTexBuffer[0x8000];
 static StadiumBounds minX;
-static s32 lbl_3_bss_190C;
-static f32 lbl_3_bss_1908;
+static s32 shadowedObject;
+static f32 farObjectFade;
 static StadiumObject* stadiumObjBackup;
-static u8 lbl_3_bss_1902;
-static u8 lbl_3_bss_1901;
+static u8 indirectTexBufferInUse;
+static u8 stadiumCleanedUp;
 static u8 lbl_3_bss_1900; /* never referenced, but present in the original .bss layout */
 
 // .text:0x000B9FB8 size:0x198 mapped:0x806F904C
-void loadStadiumLighting(int stadiumType, void* stadiumData) {
+void setupStadium(int stadiumType, void* stadiumData) {
     StadiumLightInput input;
     void* light;
     GXColor color;
@@ -309,7 +309,7 @@ void loadStadiumLighting(int stadiumType, void* stadiumData) {
 
     setNullPtrForStadiumObjs();
     memset(&stadiumObjectCollision, 0, sizeof(stadiumObjectCollision));
-    fn_3_35E4(0);
+    setCrowdTextureSwapFunc(0);
     if (stadiumData != NULL) {
         for (i = 0; i < 4; i++) {
             characterLightingRelated(inputParams[g_d_GameSettings._54].lights[i], &input);
@@ -323,12 +323,12 @@ void loadStadiumLighting(int stadiumType, void* stadiumData) {
         stadiumObjectCollision.stadiumData = stadiumData;
         stadiumObjectCollision.crowd = NULL;
         stadiumObjectCollision.crowdAlt = NULL;
-        callStadiumPointerFun[stadiumType]((void**)stadiumData);
-        stadiumObjectCollision.objectScratch = _OSAllocFromHeap(4, stadiumObjectCollision.objectCount << 3);
-        fn_8001B214(fn_3_B8298);
-        stadiumObjectCollision.rngConfig = rand();
+        stadiumLoadFuncs[stadiumType]((void**)stadiumData);
+        stadiumObjectCollision.drawOrder = _OSAllocFromHeap(4, stadiumObjectCollision.objectCount << 3);
+        fn_8001B214(drawStadiumObjectShadows);
+        stadiumObjectCollision.rngState = rand();
         hugeAnimStruct._3088 = 1;
-        lbl_3_bss_1901 = 0;
+        stadiumCleanedUp = 0;
     }
 }
 
@@ -420,7 +420,7 @@ BOOL loadStadiumObjects(int stadiumId) {
         default:
             return -1;
         }
-        insertSceneTask(calledWhileMatchIsLoading, 0);
+        insertSceneTask(waitForStadiumProps, 0);
         stadiumObjectCollision.objectsLoaded = TRUE;
         return TRUE;
     }
@@ -428,16 +428,16 @@ BOOL loadStadiumObjects(int stadiumId) {
 }
 
 // .text:0x000B99E4 size:0x1D0 mapped:0x806F8A78
-void calledWhileMatchIsLoading(void) {
+void waitForStadiumProps(void) {
     if (lbl_803C6CF8[0x715] == 1) {
         stadiumObjectCollision.objectsLoaded = 0;
-        loadStadiumLighting(g_d_GameSettings.StadiumID, hugeAnimStruct.stadiumObjectLoading);
+        setupStadium(g_d_GameSettings.StadiumID, hugeAnimStruct.stadiumObjectLoading);
         removeCurrentDrawingItem();
     }
 }
 
 // .text:0x000B98E8 size:0xFC mapped:0x806F897C
-void fn_3_B98E8(StadiumAnimData* d) {
+void initStadiumBoneAnimRecords(StadiumAnimData* d) {
     u32 i;
 
     for (i = 0; i < d->list->objectCount; i++) {
@@ -490,33 +490,33 @@ void actorSetAnimBank(ACTActor* act, u32 animBankId) {
 }
 
 // .text:0x000B97C8 size:0x14 mapped:0x806F885C
-void fn_3_B97C8(void (*func)(void)) {
+void setStadiumCleanupFunc(void (*func)(void)) {
     if (func != NULL) {
-        cleanupFunction[0] = func;
+        stadiumCleanupFunc[0] = func;
     }
 }
 
 // .text:0x000B95EC size:0x1DC mapped:0x806F8680
-void cleanupMinigameResources(void) {
+void cleanupStadium(void) {
     u8 n;
 
     minigamesSetSomePointers();
     minigamesGXStuff();
     minigamesSetSomePointers2();
-    if (cleanupFunction[0] != NULL) {
-        cleanupFunction[0]();
-        cleanupFunction[0] = NULL;
+    if (stadiumCleanupFunc[0] != NULL) {
+        stadiumCleanupFunc[0]();
+        stadiumCleanupFunc[0] = NULL;
     }
     if (g_d_GameSettings.minigamesEnabled) {
         fn_8001B200();
-        if (stadiumObjectCollision.objectScratch != NULL) {
-            freeMemoryBlock(stadiumObjectCollision.objectScratch);
+        if (stadiumObjectCollision.drawOrder != NULL) {
+            freeMemoryBlock(stadiumObjectCollision.drawOrder);
         }
-        if (stadiumObjectCollision.vertexDataArray != NULL) {
-            freeMemoryBlock(stadiumObjectCollision.vertexDataArray);
+        if (stadiumObjectCollision.hazardBoxes != NULL) {
+            freeMemoryBlock(stadiumObjectCollision.hazardBoxes);
         }
-        if (stadiumObjectCollision.objectsRelated != NULL) {
-            freeMemoryBlock(stadiumObjectCollision.objectsRelated);
+        if (stadiumObjectCollision.savedObjects != NULL) {
+            freeMemoryBlock(stadiumObjectCollision.savedObjects);
         }
         if (stadiumObjectCollision.objects != NULL) {
             freeMemoryBlock(stadiumObjectCollision.objects);
@@ -528,8 +528,8 @@ void cleanupMinigameResources(void) {
             freeMemoryBlock(STADIUM_PROP_ENTRIES);
             STADIUM_PROP_ENTRIES = NULL;
         }
-        if (stadiumObjectCollision._34 != NULL) {
-            freeMemoryBlock(stadiumObjectCollision._34);
+        if (stadiumObjectCollision.fileEntryIndices != NULL) {
+            freeMemoryBlock(stadiumObjectCollision.fileEntryIndices);
         }
         for (n = 4; n != 0; n--) {
             if (stadiumObjectCollision.lights[n - 1] != NULL) {
@@ -544,31 +544,31 @@ void cleanupMinigameResources(void) {
         fn_3_16E328();
         clearCameraShakeCallback();
         setNullPtrForStadiumObjs();
-        lbl_3_bss_1902 = 0;
+        indirectTexBufferInUse = 0;
         memset(&stadiumObjectCollision, 0, sizeof(stadiumObjectCollision));
-        lbl_3_bss_1901 = 1;
+        stadiumCleanedUp = 1;
     }
 }
 
 // .text:0x000B9534 size:0xB8 mapped:0x806F85C8
-void* fn_3_B9534(int w, int h, GXTexObj* obj) {
-    if (lbl_3_bss_1902 != 0 || obj == NULL) {
+void* acquireIndirectTexBuffer(int w, int h, GXTexObj* obj) {
+    if (indirectTexBufferInUse != 0 || obj == NULL) {
         return NULL;
     }
-    lbl_3_bss_1902 = 1;
-    GXInitTexObj(obj, lbl_3_bss_1940, w, h, GX_TF_IA8, GX_REPEAT, GX_REPEAT, GX_FALSE);
+    indirectTexBufferInUse = 1;
+    GXInitTexObj(obj, indirectTexBuffer, w, h, GX_TF_IA8, GX_REPEAT, GX_REPEAT, GX_FALSE);
     GXInitTexObjLOD(obj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    return lbl_3_bss_1940;
+    return indirectTexBuffer;
 }
 
 // .text:0x000B9524 size:0x10 mapped:0x806F85B8
-void fn_3_B9524(void) {
-    lbl_3_bss_1902 = 0;
+void releaseIndirectTexBuffer(void) {
+    indirectTexBufferInUse = 0;
 }
 
 // .text:0x000B9510 size:0x14 mapped:0x806F85A4
-void fn_3_B9510(s32 idx) {
-    lbl_3_data_11168[idx] = 1;
+void markIndirectTevStage(s32 idx) {
+    indirectTevStages[idx] = 1;
 }
 
 // .text:0x000B950C size:0x4 mapped:0x806F85A0
@@ -577,14 +577,14 @@ void fn_3_B950C(void) {
 }
 
 // .text:0x000B93CC size:0x140 mapped:0x806F8460
-void hazardSimulationRelated(void) {
+void updateStadiumObjects(void) {
     int i;
 
     if (g_d_GameSettings._55 != 0) {
         return;
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
-        stadiumObjectCollision.rngConfig = rand();
+        stadiumObjectCollision.rngState = rand();
     }
     if (lbl_80366158._28 != 0) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
@@ -662,7 +662,7 @@ TriangleGroup* getStadiumHazardTriangles(int stadiumId, int offset, Mtx m) {
 }
 
 // .text:0x000B916C size:0x5C mapped:0x806F8200
-void processStadiumObjectFunction(int stadiumId, int idx, int arg2, void* arg3) {
+void callStadiumObjectHitFunc(int stadiumId, int idx, int arg2, void* arg3) {
     if (idx < stadiumObjectCollision.objectCount) {
         if (stadiumObjectCollision.objects[idx].func != NULL) {
             stadiumObjectCollision.objects[idx].func(idx, arg2, arg3);
@@ -671,27 +671,27 @@ void processStadiumObjectFunction(int stadiumId, int idx, int arg2, void* arg3) 
 }
 
 // .text:0x000B9124 size:0x48 mapped:0x806F81B8
-void updateStadiumObjCollision(void) {
-    memcpy(stadiumObjectCollision.objectsRelated, stadiumObjectCollision.objects,
+void saveStadiumObjectsForReplay(void) {
+    memcpy(stadiumObjectCollision.savedObjects, stadiumObjectCollision.objects,
            stadiumObjectCollision.objectCount * sizeof(StadiumObject));
-    stadiumObjectCollision.rngConfigSaved = stadiumObjectCollision.rngConfig;
+    stadiumObjectCollision.savedRngState = stadiumObjectCollision.rngState;
 }
 
 // .text:0x000B908C size:0x98 mapped:0x806F8120
-void initStadiumObjectData(void) {
+void loadStadiumObjectsForReplay(void) {
     if (stadiumObjBackup == NULL) {
         stadiumObjBackup =
             _OSAllocFromHeap(0x20, stadiumObjectCollision.objectCount * sizeof(StadiumObject));
         memcpy(stadiumObjBackup, stadiumObjectCollision.objects,
                stadiumObjectCollision.objectCount * sizeof(StadiumObject));
     }
-    memcpy(stadiumObjectCollision.objects, stadiumObjectCollision.objectsRelated,
+    memcpy(stadiumObjectCollision.objects, stadiumObjectCollision.savedObjects,
            stadiumObjectCollision.objectCount * sizeof(StadiumObject));
-    stadiumObjectCollision.rngConfig = stadiumObjectCollision.rngConfigSaved;
+    stadiumObjectCollision.rngState = stadiumObjectCollision.savedRngState;
 }
 
 // .text:0x000B902C size:0x60 mapped:0x806F80C0
-void fn_3_B902C(void) {
+void restoreStadiumObjectsAfterReplay(void) {
     if (stadiumObjBackup != NULL) {
         memcpy(stadiumObjectCollision.objects, stadiumObjBackup,
                stadiumObjectCollision.objectCount * sizeof(StadiumObject));
@@ -701,7 +701,7 @@ void fn_3_B902C(void) {
 }
 
 // .text:0x000B8C08 size:0x424 mapped:0x806F7C9C
-void fn_3_B8C08(Mtx view) {
+void prepareStadiumObjectDraw(Mtx view) {
     Mtx local;
     Mtx world;
     StadiumObject* obj;
@@ -712,11 +712,11 @@ void fn_3_B8C08(Mtx view) {
     if (stadiumObjectCollision.stadiumData == NULL) {
         return;
     }
-    fn_3_38E8(loadStadiumObjectVisuals);
-    fn_8001E460(loadStadiumObjectVisuals);
+    queueStadiumObjectDraw(drawStadiumObjectModels);
+    fn_8001E460(drawStadiumObjectModels);
     for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
         obj = &stadiumObjectCollision.objects[i];
-        if (obj->hasShadow && obj->model != NULL) {
+        if (obj->isVisible && obj->model != NULL) {
             StadiumModelNode* root = obj->model->root;
             fn_800B2BFC(obj->model->root, obj->model->_64, obj->model->_66);
             fn_800B3F20(root);
@@ -745,46 +745,46 @@ void fn_3_B8C08(Mtx view) {
     }
     if (g_d_GameSettings.StadiumID == STADIUM_ID_WARIO_PALACE &&
         g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        processPalaceObjectCollisions(view, stadiumObjectCollision.objectScratch);
+        processPalaceObjectCollisions(view, stadiumObjectCollision.drawOrder);
     } else if (g_d_GameSettings.StadiumID == STADIUM_ID_DK_JUNGLE &&
                g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        processJungleObjectCollisions(view, stadiumObjectCollision.objectScratch);
+        processJungleObjectCollisions(view, stadiumObjectCollision.drawOrder);
     } else if (g_d_GameSettings.StadiumID == STADIUM_ID_TOY_FIELD) {
-        processToyFieldObjectCollisions(view, stadiumObjectCollision.objectScratch);
+        processToyFieldObjectCollisions(view, stadiumObjectCollision.drawOrder);
     } else {
-        stadium_sortObjectsByDepth(view, stadiumObjectCollision.objectScratch);
+        stadium_sortObjectsByDepth(view, stadiumObjectCollision.drawOrder);
         if (stadiumObjectCollision.gameStatusIsLiveBall) {
             Vec v;
             if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
-                lbl_3_bss_1908 = 0.25f;
+                farObjectFade = 0.25f;
             } else {
-                lbl_3_bss_1908 = 0.0f;
+                farObjectFade = 0.0f;
             }
             memcpy(&v, &g_Ball, sizeof(Vec));
             PSMTXMultVec(view, &v, &v);
             for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
-                entry = &stadiumObjectCollision.objectScratch[i];
-                if (stadiumObjectCollision.objects[entry->index].hasShadow) {
+                entry = &stadiumObjectCollision.drawOrder[i];
+                if (stadiumObjectCollision.objects[entry->index].isVisible) {
                     nearZ = 2.0f + v.z;
                     if (entry->depth < nearZ) {
                         entry->depth = 1.0f;
                     } else if (entry->depth > 22.0f + v.z) {
-                        entry->depth = 1.0 - (1.0f - lbl_3_bss_1908);
+                        entry->depth = 1.0 - (1.0f - farObjectFade);
                     } else {
-                        entry->depth = 1.0 - (1.0f - lbl_3_bss_1908) * ((entry->depth - nearZ) / 20.0f);
+                        entry->depth = 1.0 - (1.0f - farObjectFade) * ((entry->depth - nearZ) / 20.0f);
                     }
                 }
             }
         } else {
             for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
-                stadiumObjectCollision.objectScratch[i].depth = 1.0f;
+                stadiumObjectCollision.drawOrder[i].depth = 1.0f;
             }
         }
     }
 }
 
 // .text:0x000B8828 size:0x3E0 mapped:0x806F78BC
-void loadStadiumObjectVisuals(Mtx view, int flag, u32 pass) {
+void drawStadiumObjectModels(Mtx view, int flag, u32 pass) {
     StadiumLightBlock lightCopy;
     Mtx local;
     Mtx world;
@@ -822,14 +822,14 @@ void loadStadiumObjectVisuals(Mtx view, int flag, u32 pass) {
         }
         GXSetProjection(getCameraByMode(returnsCurrentMode())->proj, GX_PERSPECTIVE);
         for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
-            obj = &stadiumObjectCollision.objects[stadiumObjectCollision.objectScratch[i].index];
-            if (obj->hasShadow && obj->model != NULL && pass == obj->drawPass) {
+            obj = &stadiumObjectCollision.objects[stadiumObjectCollision.drawOrder[i].index];
+            if (obj->isVisible && obj->model != NULL && pass == obj->drawPass) {
                 if (pass == 1 && flag != obj->fadeByDepth) {
                     continue;
                 }
                 PSMTXConcat(view, obj->worldMtx, world);
                 if (obj->fadeByDepth) {
-                    ambient.a = (u8)(obj->alpha * stadiumObjectCollision.objectScratch[i].depth);
+                    ambient.a = (u8)(obj->alpha * stadiumObjectCollision.drawOrder[i].depth);
                 } else {
                     ambient.a = obj->alpha;
                 }
@@ -855,9 +855,9 @@ void loadStadiumObjectVisuals(Mtx view, int flag, u32 pass) {
                 }
                 sknRelated(obj->model, world);
                 for (j = 0; j < 16; j++) {
-                    if (lbl_3_data_11168[j] != 0) {
+                    if (indirectTevStages[j] != 0) {
                         GXSetTevDirect((GXTevStageID)j);
-                        lbl_3_data_11168[j] = 0;
+                        indirectTevStages[j] = 0;
                     }
                 }
                 adjustLightingParams(1, restore);
@@ -886,7 +886,7 @@ void stadium_sortObjectsByDepth(Mtx view, StadiumDrawOrder* order) {
         obj = &stadiumObjectCollision.objects[stadiumObjectCollision.objectCount - 1];
         i = stadiumObjectCollision.objectCount - 1;
         do {
-            if (!obj->hasShadow) {
+            if (!obj->isVisible) {
                 p->depth = -512.0f;
                 count++;
                 p->index = i;
@@ -899,7 +899,7 @@ void stadium_sortObjectsByDepth(Mtx view, StadiumDrawOrder* order) {
         i = stadiumObjectCollision.objectCount - 1;
         obj = &stadiumObjectCollision.objects[i];
         do {
-            if (obj->hasShadow) {
+            if (obj->isVisible) {
                 if (obj->fadeByDepth) {
                     CTRLGetTranslation((Control*)obj, &pos.x, &pos.y, &pos.z);
                     PSMTXMultVec(view, &pos, &pos);
@@ -939,15 +939,15 @@ s32 stadium_compareDrawDepth(const f32* a, const f32* b) {
 }
 
 // .text:0x000B85DC size:0x7C mapped:0x806F7670
-void CopyOutVecSrcDst(int idx, Vec* a, Vec* b) {
-    memcpy(a, &((Vec*)stadiumObjectCollision.vertexDataArray)[idx * 2], sizeof(Vec));
-    memcpy(b, &((Vec*)stadiumObjectCollision.vertexDataArray)[idx * 2 + 1], sizeof(Vec));
+void getHazardBoundingBox(int idx, Vec* a, Vec* b) {
+    memcpy(a, &((Vec*)stadiumObjectCollision.hazardBoxes)[idx * 2], sizeof(Vec));
+    memcpy(b, &((Vec*)stadiumObjectCollision.hazardBoxes)[idx * 2 + 1], sizeof(Vec));
 }
 
 // .text:0x000B85A8 size:0x34 mapped:0x806F763C
-s32 calculateHazardDataAddress(s32 idx, void** out) {
-    *out = &stadiumObjectCollision.vertexData[stadiumObjectCollision.vertexOffsets[idx]];
-    return stadiumObjectCollision.hazardData[idx];
+s32 getHazardBoxObjects(s32 idx, void** out) {
+    *out = &stadiumObjectCollision.boxObjectIndices[stadiumObjectCollision.boxObjectStarts[idx]];
+    return stadiumObjectCollision.boxObjectCounts[idx];
 }
 
 // .text:0x000B8574 size:0x34 mapped:0x806F7608
@@ -1010,7 +1010,7 @@ void storeBoundingBoxCoordinates(Vec* minDst, Vec* maxDst) {
 }
 
 // .text:0x000B8298 size:0x17C mapped:0x806F732C
-void fn_3_B8298(void) {
+void drawStadiumObjectShadows(void) {
     Mtx local;
     Mtx world;
     u32 i;
@@ -1023,17 +1023,17 @@ void fn_3_B8298(void) {
 
     switch (g_d_GameSettings.StadiumID) {
     case STADIUM_ID_YOHSI_PARK:
-        updateFunctionPtr(maybeYoshiParkGXRelated);
+        updateFunctionPtr(setTextureAlphaShadowTev);
         break;
     }
     for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
         obj = &stadiumObjectCollision.objects[i];
-        if (obj->hasShadow && obj->model != NULL && obj->shadowEnabled != 0) {
-            lbl_3_bss_190C = (s32)obj;
+        if (obj->isVisible && obj->model != NULL && obj->shadowEnabled != 0) {
+            shadowedObject = (s32)obj;
             shadow = ShouldDrawShadows();
             model = obj->model;
             view = shadow->camera->viewMtx;
-            CTRLBuildMatrix((Control*)lbl_3_bss_190C, local);
+            CTRLBuildMatrix((Control*)shadowedObject, local);
             if (local[1][3] > 0.0f && g_d_GameSettings.StadiumID == STADIUM_ID_BOWSERS_CASTLE) {
                 continue;
             }
@@ -1060,23 +1060,23 @@ void fn_3_B8298(void) {
 }
 
 // .text:0x000B828C size:0xC mapped:0x806F7320
-void fn_3_B828C(s32 value) {
-    lbl_3_bss_190C = value;
+void setShadowedObject(s32 value) {
+    shadowedObject = value;
 }
 
 // .text:0x000B827C size:0x10 mapped:0x806F7310
-s32 fn_3_B827C(void) {
-    return lbl_3_bss_190C;
+s32 getShadowedObject(void) {
+    return shadowedObject;
 }
 
 // .text:0x000B8184 size:0xF8 mapped:0x806F7218
-void fn_3_B8184(StadiumModel* model, Mtx m) {
+void drawShadowedObjectModel(StadiumModel* model, Mtx m) {
     Mtx world;
     Mtx local;
     StadiumModelNode* root;
     StadiumModelNode* child;
 
-    CTRLBuildMatrix((Control*)lbl_3_bss_190C, local);
+    CTRLBuildMatrix((Control*)shadowedObject, local);
     if (local[1][3] > 0.0f && g_d_GameSettings.StadiumID == STADIUM_ID_BOWSERS_CASTLE) {
         return;
     }
@@ -1100,7 +1100,7 @@ void fn_3_B8184(StadiumModel* model, Mtx m) {
 }
 
 // .text:0x000B80D0 size:0xB4 mapped:0x806F7164
-void maybeYoshiParkGXRelated(void) {
+void setTextureAlphaShadowTev(void) {
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXSetNumTevStages(1);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
@@ -1111,9 +1111,9 @@ void maybeYoshiParkGXRelated(void) {
 }
 
 // .text:0x000B7FC8 size:0x108 mapped:0x806F705C
-int randomizeAndLoadSoundEffect(int soundId, int arg) {
+int playStadiumSoundAtRandomAngle(int soundId, int arg) {
     Vec pos = {0.0f, 0.0f, 37.0f};
-    f32 angle = 0.017453292f * lbl_3_data_11178[rand() % 5];
+    f32 angle = 0.017453292f * randomSoundAngles[rand() % 5];
 
     pos.x = 100.0f * (f32)cos(angle) + pos.x;
     pos.y += -30.0f;
@@ -1126,8 +1126,8 @@ s16 rng(s16 max) {
     if (max < 0) {
         max *= -1;
     }
-    stadiumObjectCollision.rngConfig = (stadiumObjectCollision.rngConfig * 5 + 1) % 32768;
-    return stadiumObjectCollision.rngConfig % max;
+    stadiumObjectCollision.rngState = (stadiumObjectCollision.rngState * 5 + 1) % 32768;
+    return stadiumObjectCollision.rngState % max;
 }
 
 void CrossProduct(VecXYZ* out, VecXYZ* a, VecXYZ* b);

@@ -228,10 +228,10 @@ void loadDKJungle(void** files) {
     stadiumObjectCollision.updateFunc = fn_3_EDFAC;
     lbl_3_bss_B15C = 1;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        fn_3_B97C8(fn_3_F6FCC);
+        setStadiumCleanupFunc(fn_3_F6FCC);
     }
     lbl_3_bss_AEE8 = 0;
-    ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, 18 * sizeof(u32));
+    ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, 18 * sizeof(u32));
     processStadiumFileObjects(lbl_3_data_1BA34, 0x12, (u8*)files, ids);
     lbl_3_bss_B560[0] = (u32)files[0];
 
@@ -274,7 +274,7 @@ void loadDKJungle(void** files) {
     klapAnim = idx;
     for (i = 0; i < klapCount; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, (int)files[ids[4] + 2]);
-        fn_3_B98E8((StadiumAnimData*)getJungleActor(idx));
+        initStadiumBoneAnimRecords((StadiumAnimData*)getJungleActor(idx));
     }
     animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[5]], 0, 0);
     hazeAnim = idx + 1;
@@ -304,8 +304,8 @@ void loadDKJungle(void** files) {
     stadiumObjectCollision.objectCount = 25;
     stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, 25 * sizeof(StadiumObject));
     memset(stadiumObjectCollision.objects, 0, 25 * sizeof(StadiumObject));
-    stadiumObjectCollision.objectsRelated = _OSAllocFromHeap(0x20, 25 * sizeof(StadiumObject));
-    memset(stadiumObjectCollision.objectsRelated, 0, 25 * sizeof(StadiumObject));
+    stadiumObjectCollision.savedObjects = _OSAllocFromHeap(0x20, 25 * sizeof(StadiumObject));
+    memset(stadiumObjectCollision.savedObjects, 0, 25 * sizeof(StadiumObject));
     o = stadiumObjectCollision.objects;
     entry = o;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
@@ -325,7 +325,7 @@ void loadDKJungle(void** files) {
             o->triangles = files[ids[9]];
             o->callback = NULL;
             o->func = (int (*)(int, int, void*))fn_3_F1674;
-            o->_90b1 = o->hasShadow && o->triangles != NULL;
+            o->hasCollision = o->isVisible && o->triangles != NULL;
             b->index = i;
             b->_C5 = n;
             fn_3_F3BB0(b);
@@ -370,8 +370,8 @@ void loadDKJungle(void** files) {
         o->triangles = files[ids[10]];
         o->callback = dkJungleBarrelCannonUpdate;
         o->func = (int (*)(int, int, void*))fn_3_F466C;
-        o->hasShadow = 1;
-        o->_90b1 = o->hasShadow && o->triangles != NULL;
+        o->isVisible = 1;
+        o->hasCollision = o->isVisible && o->triangles != NULL;
         fn_3_F5C30(c);
         o->fadeByDepth = 1;
         o->alpha = 0xFF;
@@ -404,8 +404,8 @@ void loadDKJungle(void** files) {
             o->triangles = files[ids[11]];
             o->callback = klaptrapControl;
             o->func = (int (*)(int, int, void*))klaptrapHitAnimation;
-            o->hasShadow = 1;
-            o->_90b1 = o->hasShadow && o->triangles != NULL;
+            o->isVisible = 1;
+            o->hasCollision = o->isVisible && o->triangles != NULL;
             k->index = i;
             maybeGharialCTRLRel(k);
             o->fadeByDepth = 1;
@@ -426,8 +426,8 @@ void loadDKJungle(void** files) {
     o->triangles = NULL;
     o->callback = NULL;
     o->func = NULL;
-    o->hasShadow = 1;
-    o->_90b1 = o->hasShadow && o->triangles != NULL;
+    o->isVisible = 1;
+    o->hasCollision = o->isVisible && o->triangles != NULL;
     ((Control*)o)->type = 0;
     CTRLSetTranslation((Control*)o, 0.0f, -0.15f, 0.0f);
     CTRLSetRotation((Control*)o, 0.0f, 0.0f, 0.0f);
@@ -445,8 +445,8 @@ void loadDKJungle(void** files) {
     o[1].triangles = NULL;
     o[1].callback = NULL;
     o[1].func = NULL;
-    o[1].hasShadow = 1;
-    o[1]._90b1 = o[1].hasShadow && o[1].triangles != NULL;
+    o[1].isVisible = 1;
+    o[1].hasCollision = o[1].isVisible && o[1].triangles != NULL;
     ((Control*)&o[1])->type = 0;
     CTRLSetTranslation((Control*)&o[1], 0.0f, -0.1f, 0.0f);
     CTRLSetRotation((Control*)&o[1], 0.0f, 0.0f, 0.0f);
@@ -465,8 +465,8 @@ void loadDKJungle(void** files) {
     o[2].triangles = NULL;
     o[2].callback = NULL;
     o[2].func = NULL;
-    o[2].hasShadow = 1;
-    o[2]._90b1 = o[2].hasShadow && o[2].triangles != NULL;
+    o[2].isVisible = 1;
+    o[2].hasCollision = o[2].isVisible && o[2].triangles != NULL;
     ((Control*)&o[2])->type = 0;
     CTRLSetTranslation((Control*)&o[2], 0.0f, -0.2f, 0.0f);
     CTRLSetRotation((Control*)&o[2], 0.0f, 0.0f, 0.0f);
@@ -492,8 +492,8 @@ void loadDKJungle(void** files) {
             o->triangles = NULL;
             o->callback = NULL;
             o->func = NULL;
-            o->hasShadow = 0;
-            o->_90b1 = 0;
+            o->isVisible = 0;
+            o->hasCollision = 0;
             o->fadeByDepth = 0;
             ((Control*)o)->type = 0;
             CTRLSetTranslation((Control*)o, 0.0f, 0.0f, 0.0f);
@@ -506,7 +506,7 @@ void loadDKJungle(void** files) {
         }
     }
 
-    stadiumObjectCollision.vertexDataArray = NULL;
+    stadiumObjectCollision.hazardBoxes = NULL;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         updateDKJungleControl();
     }
@@ -525,14 +525,14 @@ void updateDKJungleControl(void) {
 
     size = stadiumObjectCollision.objectCount * sizeof(u16) + stadiumObjectCollision.objectCount * sizeof(u32) +
            stadiumObjectCollision.objectCount * sizeof(s32) + stadiumObjectCollision.objectCount * sizeof(Vec) * 2;
-    if (stadiumObjectCollision.vertexDataArray == NULL) {
-        stadiumObjectCollision.vertexDataArray = _OSAllocFromHeap(4, size);
-        stadiumObjectCollision.hazardData = (s32*)(stadiumObjectCollision.vertexDataArray + stadiumObjectCollision.objectCount);
-        stadiumObjectCollision.vertexData = (f32*)(stadiumObjectCollision.hazardData + stadiumObjectCollision.objectCount);
-        stadiumObjectCollision.vertexOffsets =
-            (u16*)(stadiumObjectCollision.vertexData + stadiumObjectCollision.objectCount);
+    if (stadiumObjectCollision.hazardBoxes == NULL) {
+        stadiumObjectCollision.hazardBoxes = _OSAllocFromHeap(4, size);
+        stadiumObjectCollision.boxObjectCounts = (s32*)(stadiumObjectCollision.hazardBoxes + stadiumObjectCollision.objectCount);
+        stadiumObjectCollision.boxObjectIndices = (f32*)(stadiumObjectCollision.boxObjectCounts + stadiumObjectCollision.objectCount);
+        stadiumObjectCollision.boxObjectStarts =
+            (u16*)(stadiumObjectCollision.boxObjectIndices + stadiumObjectCollision.objectCount);
     }
-    memset(stadiumObjectCollision.vertexDataArray, 0, size);
+    memset(stadiumObjectCollision.hazardBoxes, 0, size);
     idx = 0;
     if (maybeObjectCount != 0) {
         fn_3_F6A94(&idx);
@@ -555,13 +555,13 @@ void fn_3_F6A94(s32* idx) {
     int i;
     StadiumMeshData* mesh;
 
-    start = stadiumObjectCollision.vertexOffsets[*idx - 1] + stadiumObjectCollision.hazardData[*idx - 1];
-    stadiumObjectCollision.vertexOffsets[*idx] = start;
+    start = stadiumObjectCollision.boxObjectStarts[*idx - 1] + stadiumObjectCollision.boxObjectCounts[*idx - 1];
+    stadiumObjectCollision.boxObjectStarts[*idx] = start;
     off = start;
     for (i = 0; i < maybeObjectCount; i++) {
-        ((s32*)stadiumObjectCollision.vertexData)[off] = objIndex + i;
+        ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = objIndex + i;
         off++;
-        stadiumObjectCollision.hazardData[*idx]++;
+        stadiumObjectCollision.boxObjectCounts[*idx]++;
     }
     initBoundingBoxLimits();
     mesh = (StadiumMeshData*)stadiumObjectCollision.objects[objIndex].triangles;
@@ -573,9 +573,9 @@ void fn_3_F6A94(s32* idx) {
     CTRLSetTranslation(&ctrl.ctrl, 50.0f, -20.0f, 95.0f);
     CTRLBuildMatrix(&ctrl.ctrl, m);
     transformVectorsUpdateBoundingBox(m, mesh);
-    if ((u32)stadiumObjectCollision.hazardData[*idx] != 0) {
-        storeBoundingBoxCoordinates((Vec*)&stadiumObjectCollision.vertexDataArray[*idx],
-                                    (Vec*)stadiumObjectCollision.vertexDataArray + (*idx * 2 + 1));
+    if ((u32)stadiumObjectCollision.boxObjectCounts[*idx] != 0) {
+        storeBoundingBoxCoordinates((Vec*)&stadiumObjectCollision.hazardBoxes[*idx],
+                                    (Vec*)stadiumObjectCollision.hazardBoxes + (*idx * 2 + 1));
         (*idx)++;
     }
 }
@@ -594,11 +594,11 @@ void maybeBarrelCTRLRel(s32* count) {
         DKJungleBarrelLauncher* launcher;
         int idx = *count;
 
-        offset = stadiumObjectCollision.vertexOffsets[idx - 1] + stadiumObjectCollision.hazardData[idx - 1];
-        stadiumObjectCollision.vertexOffsets[idx] = offset;
+        offset = stadiumObjectCollision.boxObjectStarts[idx - 1] + stadiumObjectCollision.boxObjectCounts[idx - 1];
+        stadiumObjectCollision.boxObjectStarts[idx] = offset;
         objIdx = gFirstCannonPoolIndex + i;
-        ((s32*)stadiumObjectCollision.vertexData)[offset] = objIdx;
-        stadiumObjectCollision.hazardData[*count]++;
+        ((s32*)stadiumObjectCollision.boxObjectIndices)[offset] = objIdx;
+        stadiumObjectCollision.boxObjectCounts[*count]++;
         obj = stadiumObjectCollision.objects + objIdx;
         mesh = (StadiumMeshData*)obj->triangles;
         ctrl.ctrl.type = 0;
@@ -608,8 +608,8 @@ void maybeBarrelCTRLRel(s32* count) {
         CTRLBuildMatrix(&ctrl.ctrl, mtx);
         initBoundingBoxLimits();
         transformVectorsUpdateBoundingBox(mtx, mesh);
-        storeBoundingBoxCoordinates((Vec*)&stadiumObjectCollision.vertexDataArray[*count],
-                                    (Vec*)stadiumObjectCollision.vertexDataArray + (*count * 2 + 1));
+        storeBoundingBoxCoordinates((Vec*)&stadiumObjectCollision.hazardBoxes[*count],
+                                    (Vec*)stadiumObjectCollision.hazardBoxes + (*count * 2 + 1));
         (*count)++;
     }
 }
@@ -629,11 +629,11 @@ void updateDKJungleObjBoundingBoxes(s32* idx) {
         f32 minZ, maxZ, minX, maxX;
         StadiumObject* obj;
 
-        off = stadiumObjectCollision.vertexOffsets[*idx] =
-            stadiumObjectCollision.vertexOffsets[*idx - 1] + stadiumObjectCollision.hazardData[*idx - 1];
+        off = stadiumObjectCollision.boxObjectStarts[*idx] =
+            stadiumObjectCollision.boxObjectStarts[*idx - 1] + stadiumObjectCollision.boxObjectCounts[*idx - 1];
         k = objectIndex + i;
-        ((s32*)stadiumObjectCollision.vertexData)[off] = k;
-        stadiumObjectCollision.hazardData[*idx]++;
+        ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = k;
+        stadiumObjectCollision.boxObjectCounts[*idx]++;
         obj = &stadiumObjectCollision.objects[k];
         minX = maxX = lbl_3_data_1B824[obj->_9C][0].x;
         minZ = maxZ = lbl_3_data_1B824[obj->_9C][0].z;
@@ -658,8 +658,8 @@ void updateDKJungleObjBoundingBoxes(s32* idx) {
         CTRLSetTranslation(&ctrl.ctrl, maxX, -5.0f, minZ);
         CTRLBuildMatrix(&ctrl.ctrl, m);
         transformVectorsUpdateBoundingBox(m, mesh);
-        storeBoundingBoxCoordinates((Vec*)&stadiumObjectCollision.vertexDataArray[*idx],
-                                    (Vec*)stadiumObjectCollision.vertexDataArray + (*idx * 2 + 1));
+        storeBoundingBoxCoordinates((Vec*)&stadiumObjectCollision.hazardBoxes[*idx],
+                                    (Vec*)stadiumObjectCollision.hazardBoxes + (*idx * 2 + 1));
         (*idx)++;
         initBoundingBoxLimits();
     }
@@ -673,16 +673,16 @@ void fn_3_F65C8(s32* idx) {
     StadiumObject* obj = &stadiumObjectCollision.objects[lbl_3_bss_B21A];
     StadiumMeshData* mesh;
 
-    off = stadiumObjectCollision.vertexOffsets[*idx - 1] + stadiumObjectCollision.hazardData[*idx - 1];
-    stadiumObjectCollision.vertexOffsets[*idx] = off;
-    ((s32*)stadiumObjectCollision.vertexData)[off] = lbl_3_bss_B21A;
-    stadiumObjectCollision.hazardData[*idx]++;
+    off = stadiumObjectCollision.boxObjectStarts[*idx - 1] + stadiumObjectCollision.boxObjectCounts[*idx - 1];
+    stadiumObjectCollision.boxObjectStarts[*idx] = off;
+    ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = lbl_3_bss_B21A;
+    stadiumObjectCollision.boxObjectCounts[*idx]++;
     mesh = (StadiumMeshData*)obj->triangles;
     ctrl.ctrl.type = 0;
     CTRLBuildMatrix(&ctrl.ctrl, m);
     transformVectorsUpdateBoundingBox(m, mesh);
-    storeBoundingBoxCoordinates((Vec*)&stadiumObjectCollision.vertexDataArray[*idx],
-                                (Vec*)stadiumObjectCollision.vertexDataArray + (*idx * 2 + 1));
+    storeBoundingBoxCoordinates((Vec*)&stadiumObjectCollision.hazardBoxes[*idx],
+                                (Vec*)stadiumObjectCollision.hazardBoxes + (*idx * 2 + 1));
     (*idx)++;
 }
 
@@ -730,7 +730,7 @@ void processJungleObjectCollisions(Mtx view, StadiumDrawOrder* entries) {
         elem = &stadiumObjectCollision.objects[stadiumObjectCollision.objectCount - 1];
         i = stadiumObjectCollision.objectCount - 1;
         do {
-            if (!elem->hasShadow) {
+            if (!elem->isVisible) {
                 entries[count].depth = -512.0f;
                 entries[count].index = i;
                 count++;
@@ -741,7 +741,7 @@ void processJungleObjectCollisions(Mtx view, StadiumDrawOrder* entries) {
         i = stadiumObjectCollision.objectCount - 1;
         back = i;
         do {
-            if (elem->hasShadow) {
+            if (elem->isVisible) {
                 if (*(const u8*)(shadowBase + 0x9D) == 4) {
                     entries[stadiumObjectCollision.objectCount - 1].depth = -1.0f;
                     entries[stadiumObjectCollision.objectCount - 1].index = i;
@@ -795,9 +795,9 @@ void fn_3_F5F4C(Mtx view) {
     memcpy(&ball, &g_Ball, sizeof(ball));
     PSMTXMultVec(view, &ball, &ball);
     for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
-        entry = &stadiumObjectCollision.objectScratch[i];
+        entry = &stadiumObjectCollision.drawOrder[i];
         elem = &stadiumObjectCollision.objects[entry->index];
-        if (elem->hasShadow) {
+        if (elem->isVisible) {
             if (elem->_9D[0] == 1) {
                 entry->depth = 1.0f;
             } else if (entry->depth < 2.0f + ball.z) {
@@ -833,7 +833,7 @@ int dkJungle_compareU32(const u32* a, const u32* b) {
 int dkJungle_findObjectIndexById(u8 id) {
     u32 i;
     for (i = stadiumObjectCollision.objectCount; i != 0; i--) {
-        if (stadiumObjectCollision.objectScratch[i - 1].index == id) {
+        if (stadiumObjectCollision.drawOrder[i - 1].index == id) {
             return i - 1;
         }
     }
@@ -1262,7 +1262,7 @@ BOOL dkBarrelSmokeUpdate(DKJungleSmokeEmitter* emitter) {
 void fn_3_F3BB0(DKJungleBarrel* obj) {
     fn_3_F3AE0(obj);
     obj->_C1 = 0;
-    obj->hasShadow = 1;
+    obj->isVisible = 1;
     obj->actor = (DKJungleActor*)(((u8*)hugeAnimStruct.actorTables[3]) + (lbl_3_bss_B219 + obj->index) * 0x90 + 0x34);
     obj->_C4 = 0;
     obj->_99 = 1;
@@ -1629,8 +1629,8 @@ void handleDKJungleBarrel(DKJungleBarrel* barrel) {
         CTRLSetRotation((Control*)barrel, 0.0f, angle, 0.0f);
         break;
     case 1:
-        if (barrel->hasShadow == 0) {
-            barrel->hasShadow = 1;
+        if (barrel->isVisible == 0) {
+            barrel->isVisible = 1;
         }
         memcpy(&probe.src, &barrel->pos, sizeof(Vec));
         probe.src.y *= -1.0f;
@@ -1696,8 +1696,8 @@ void maybeGharialCTRLRel(DKJungleKlaptrap* obj) {
     obj->state = 1;
     obj->timer = 0;
     obj->_C1 = -1;
-    if (!obj->hasShadow) {
-        obj->hasShadow = 1;
+    if (!obj->isVisible) {
+        obj->isVisible = 1;
     }
     obj->_99 = 1;
     obj->_B0 = 0.0f;
@@ -2080,9 +2080,9 @@ void fn_3_EFB54(DKJungleKlaptrap* obj) {
         C_QUATRotAxisRad(&q, &axis, 0.0f);
     }
     if (carrier->_25D != 1) {
-        obj->hasShadow = FALSE;
+        obj->isVisible = FALSE;
     } else {
-        obj->hasShadow = TRUE;
+        obj->isVisible = TRUE;
     }
     CTRLSetTranslation((Control*)obj, obj->pos.x, -obj->pos.y, obj->pos.z);
     CTRLSetQuat((Control*)obj, q.x, q.y, q.z, q.w);
@@ -2143,9 +2143,9 @@ void fn_3_EF800(DKJungleKlaptrap* obj) {
         CTRLSetTranslation((Control*)obj, obj->pos.x, 100.0f, obj->pos.z);
     } else {
         if (obj->timer % 6 == 0) {
-            obj->hasShadow = 0;
+            obj->isVisible = 0;
         } else {
-            obj->hasShadow = 1;
+            obj->isVisible = 1;
         }
         obj->timer--;
     }
@@ -2359,7 +2359,7 @@ void fn_3_EECF4(void) {
     jungleIndTexMtx[1][1] = 0.01f;
     jungleIndTexMtx[1][2] = 0.0f;
     GXSetIndTexMtx(GX_ITM_0, jungleIndTexMtx, 2);
-    jungleIndTexData = fn_3_B9534(0x10, 0x10, &jungleIndTexObj);
+    jungleIndTexData = acquireIndirectTexBuffer(0x10, 0x10, &jungleIndTexObj);
     if (jungleIndTexData == NULL) {
         OSPanic("sta_c5.c", 4136, "error\n");
     }

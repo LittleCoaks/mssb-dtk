@@ -575,7 +575,7 @@ void loadBowserCastle(void** files) {
     u8 done;
 
     stadiumObjectCollision.preUpdateFunc = updateGameStatusFlag;
-    ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, 16 * sizeof(u32));
+    ids = stadiumObjectCollision.fileEntryIndices = _OSAllocFromHeap(4, 16 * sizeof(u32));
     processStadiumFileObjects(lbl_3_data_177E0, 0x10, (u8*)files, ids);
     lbl_3_bss_9F0C[0] = (u32)files[0];
 
@@ -622,8 +622,8 @@ void loadBowserCastle(void** files) {
     stadiumObjectCollision.objectCount = 0x20;
     stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, 32 * sizeof(StadiumObject));
     memset(stadiumObjectCollision.objects, 0, 32 * sizeof(StadiumObject));
-    stadiumObjectCollision.objectsRelated = _OSAllocFromHeap(0x20, 32 * sizeof(StadiumObject));
-    memset(stadiumObjectCollision.objectsRelated, 0, 32 * sizeof(StadiumObject));
+    stadiumObjectCollision.savedObjects = _OSAllocFromHeap(0x20, 32 * sizeof(StadiumObject));
+    memset(stadiumObjectCollision.savedObjects, 0, 32 * sizeof(StadiumObject));
     o = stadiumObjectCollision.objects;
 
     ((CastleHazardObj*)o)->hazardType = 0;
@@ -631,8 +631,8 @@ void loadBowserCastle(void** files) {
     o->triangles = NULL;
     o->callback = (void (*)(StadiumObject*))fn_3_C4068;
     o->func = NULL;
-    o->hasShadow = 1;
-    o->_90b1 = o->hasShadow && o->triangles != NULL;
+    o->isVisible = 1;
+    o->hasCollision = o->isVisible && o->triangles != NULL;
     ((Control*)o)->type = 0;
     CTRLSetTranslation((Control*)o, 0.0f, 0.0f, 0.0f);
     CTRLSetRotation((Control*)o, 0.0f, 0.0f, 0.0f);
@@ -652,8 +652,8 @@ void loadBowserCastle(void** files) {
     o->triangles = NULL;
     o->callback = (void (*)(StadiumObject*))fn_3_C3F70;
     o->func = NULL;
-    o->hasShadow = 1;
-    o->_90b1 = o->hasShadow && o->triangles != NULL;
+    o->isVisible = 1;
+    o->hasCollision = o->isVisible && o->triangles != NULL;
     ((Control*)o)->type = 0;
     CTRLSetTranslation((Control*)o, 0.0f, 0.0f, 0.0f);
     CTRLSetRotation((Control*)o, 0.0f, 0.0f, 0.0f);
@@ -687,8 +687,8 @@ void loadBowserCastle(void** files) {
             o->triangles = files[ids[7]];
             o->callback = (void (*)(StadiumObject*))thwomp_slamControl;
             o->func = (int (*)(int, int, void*))thwomp_bounceOffSoundAndVisualFx;
-            o->hasShadow = thwompStaticValues[j].visible;
-            o->_90b1 = o->hasShadow && o->triangles != NULL;
+            o->isVisible = thwompStaticValues[j].visible;
+            o->hasCollision = o->isVisible && o->triangles != NULL;
             ((Control*)o)->type = 0;
             CTRLSetTranslation((Control*)o, thwompStaticValues[j].x, thwompStaticValues[j].y, thwompStaticValues[j].z);
             CTRLSetRotation((Control*)o, 0.0f, thwompStaticValues[j].rotation, 0.0f);
@@ -731,8 +731,8 @@ void loadBowserCastle(void** files) {
             o->triangles = NULL;
             o->callback = (void (*)(StadiumObject*))flameControl;
             o->func = NULL;
-            o->hasShadow = BowserStadFireSpawners[j].visible;
-            o->_90b1 = o->hasShadow && o->triangles != NULL;
+            o->isVisible = BowserStadFireSpawners[j].visible;
+            o->hasCollision = o->isVisible && o->triangles != NULL;
             ((CastleFireObj*)entry)->launchTimer = rng(240) + 1;
             ((CastleFireObj*)entry)->state = FLAME_IDLE;
             ((CastleFireObj*)entry)->velo.z = 0.0f;
@@ -787,8 +787,8 @@ void loadBowserCastle(void** files) {
             }
             o->callback = NULL;
             o->func = (int (*)(int, int, void*))bowserCastleStarPadsContaactFn;
-            o->hasShadow = castleSlotPlacements[j].visible;
-            o->_90b1 = o->hasShadow && o->triangles != NULL;
+            o->isVisible = castleSlotPlacements[j].visible;
+            o->hasCollision = o->isVisible && o->triangles != NULL;
             ((Control*)o)->type = 0;
             CTRLSetTranslation((Control*)o, castleSlotPlacements[j].x, castleSlotPlacements[j].y, castleSlotPlacements[j].z);
             CTRLSetRotation((Control*)o, 0.0f, castleSlotPlacements[j].rotation, 0.0f);
@@ -812,8 +812,8 @@ void loadBowserCastle(void** files) {
             o->triangles = NULL;
             o->callback = NULL;
             o->func = NULL;
-            o->hasShadow = 0;
-            o->_90b1 = 0;
+            o->isVisible = 0;
+            o->hasCollision = 0;
             o->fadeByDepth = 0;
             ((Control*)o)->type = 0;
             CTRLSetTranslation((Control*)o, 0.0f, 0.0f, 0.0f);
@@ -826,7 +826,7 @@ void loadBowserCastle(void** files) {
         }
     }
 
-    stadiumObjectCollision.vertexDataArray = NULL;
+    stadiumObjectCollision.hazardBoxes = NULL;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         initBowserCastleCollisionBoxes();
     }
@@ -838,7 +838,7 @@ void loadBowserCastle(void** files) {
         }
     }
     fn_3_C1974((int)files[ids[0]]);
-    fn_3_B97C8(fn_3_C2974);
+    setStadiumCleanupFunc(fn_3_C2974);
 }
 
 // .text:0x000C82B4 size:0x39C mapped:0x80707348
@@ -849,13 +849,13 @@ void initBowserCastleCollisionBoxes(void) {
 
     size = stadiumObjectCollision.objectCount * sizeof(u16) + stadiumObjectCollision.objectCount * sizeof(s32) +
            stadiumObjectCollision.objectCount * sizeof(f32) + stadiumObjectCollision.objectCount * sizeof(Vec) * 2;
-    if (stadiumObjectCollision.vertexDataArray == NULL) {
-        stadiumObjectCollision.vertexDataArray = (VecSrcDst*)_OSAllocFromHeap(4, size);
-        stadiumObjectCollision.hazardData = (s32*)(stadiumObjectCollision.vertexDataArray + stadiumObjectCollision.objectCount);
-        stadiumObjectCollision.vertexData = (f32*)(stadiumObjectCollision.hazardData + stadiumObjectCollision.objectCount);
-        stadiumObjectCollision.vertexOffsets = (u16*)(stadiumObjectCollision.vertexData + stadiumObjectCollision.objectCount);
+    if (stadiumObjectCollision.hazardBoxes == NULL) {
+        stadiumObjectCollision.hazardBoxes = (VecSrcDst*)_OSAllocFromHeap(4, size);
+        stadiumObjectCollision.boxObjectCounts = (s32*)(stadiumObjectCollision.hazardBoxes + stadiumObjectCollision.objectCount);
+        stadiumObjectCollision.boxObjectIndices = (f32*)(stadiumObjectCollision.boxObjectCounts + stadiumObjectCollision.objectCount);
+        stadiumObjectCollision.boxObjectStarts = (u16*)(stadiumObjectCollision.boxObjectIndices + stadiumObjectCollision.objectCount);
     }
-    memset(stadiumObjectCollision.vertexDataArray, 0, size);
+    memset(stadiumObjectCollision.hazardBoxes, 0, size);
 
     idx = 0;
     count = 0;
@@ -885,15 +885,15 @@ void processThwompBoundingBoxes(s32* idx, s32* count) {
     s32 j;
 
     for (i = 0; i < 5; i++) {
-        off = stadiumObjectCollision.vertexOffsets[*idx] =
-            stadiumObjectCollision.vertexOffsets[*idx - 1] + stadiumObjectCollision.hazardData[*idx - 1];
+        off = stadiumObjectCollision.boxObjectStarts[*idx] =
+            stadiumObjectCollision.boxObjectStarts[*idx - 1] + stadiumObjectCollision.boxObjectCounts[*idx - 1];
         initBoundingBoxLimits();
         for (j = 0; j < 10; j++) {
             if (i == thwompStaticValues[j].group && thwompStaticValues[j].usedFlag != 7) {
-                if (stadiumObjectCollision.objects[j + lbl_3_bss_9DE4]._90b1) {
-                    ((s32*)stadiumObjectCollision.vertexData)[off] = j + lbl_3_bss_9DE4;
+                if (stadiumObjectCollision.objects[j + lbl_3_bss_9DE4].hasCollision) {
+                    ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = j + lbl_3_bss_9DE4;
                     off++;
-                    stadiumObjectCollision.hazardData[*idx]++;
+                    stadiumObjectCollision.boxObjectCounts[*idx]++;
                     obj = &stadiumObjectCollision.objects[j + lbl_3_bss_9DE4];
                     ctrl = *(CastleObjControl*)obj;
                     CTRLBuildMatrix((Control*)obj, m);
@@ -905,9 +905,9 @@ void processThwompBoundingBoxes(s32* idx, s32* count) {
                 }
             }
         }
-        if ((u32)stadiumObjectCollision.hazardData[*idx] != 0) {
-            storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.vertexDataArray)[*idx * 2],
-                                        &((Vec*)stadiumObjectCollision.vertexDataArray)[*idx * 2 + 1]);
+        if ((u32)stadiumObjectCollision.boxObjectCounts[*idx] != 0) {
+            storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.hazardBoxes)[*idx * 2],
+                                        &((Vec*)stadiumObjectCollision.hazardBoxes)[*idx * 2 + 1]);
             (*idx)++;
         }
     }
@@ -1126,15 +1126,15 @@ void stadiumObjRelated_Castle(s32* idx, s32* count) {
     f32 base = 15.556819f;
 
     for (i = 0; i < 5; i++) {
-        off = stadiumObjectCollision.vertexOffsets[*idx] =
-            stadiumObjectCollision.vertexOffsets[*idx - 1] + stadiumObjectCollision.hazardData[*idx - 1];
+        off = stadiumObjectCollision.boxObjectStarts[*idx] =
+            stadiumObjectCollision.boxObjectStarts[*idx - 1] + stadiumObjectCollision.boxObjectCounts[*idx - 1];
         initBoundingBoxLimits();
         for (j = 0; j < 10; j++) {
             if (i == BowserStadFireSpawners[j].group && BowserStadFireSpawners[j].usedFlag != 7) {
-                if (stadiumObjectCollision.objects[*count]._90b1) {
-                    ((s32*)stadiumObjectCollision.vertexData)[off] = *count;
+                if (stadiumObjectCollision.objects[*count].hasCollision) {
+                    ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = *count;
                     off++;
-                    stadiumObjectCollision.hazardData[*idx]++;
+                    stadiumObjectCollision.boxObjectCounts[*idx]++;
                     obj = &stadiumObjectCollision.objects[*count];
                     ctrl = *(CastleObjControl*)obj;
                     CTRLBuildMatrix((Control*)obj, m);
@@ -1153,9 +1153,9 @@ void stadiumObjRelated_Castle(s32* idx, s32* count) {
                 }
             }
         }
-        if ((u32)stadiumObjectCollision.hazardData[*idx] != 0) {
-            storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.vertexDataArray)[*idx * 2],
-                                        &((Vec*)stadiumObjectCollision.vertexDataArray)[*idx * 2 + 1]);
+        if ((u32)stadiumObjectCollision.boxObjectCounts[*idx] != 0) {
+            storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.hazardBoxes)[*idx * 2],
+                                        &((Vec*)stadiumObjectCollision.hazardBoxes)[*idx * 2 + 1]);
             (*idx)++;
         }
     }
@@ -1367,7 +1367,7 @@ void fn_3_C597C(s32 objIndex) {
         handle->_24 = 0x1E;
     }
     ((CastleHazardObj*)obj)->_BD = 2;
-    obj->hasShadow = 0;
+    obj->isVisible = 0;
     obj->pos.x = 10.0f;
 }
 
@@ -1696,15 +1696,15 @@ void stadiumObjCollision_Castle(s32* idx, s32* count) {
     s32 j;
 
     for (i = 0; i < 5; i++) {
-        off = stadiumObjectCollision.vertexOffsets[*idx] =
-            stadiumObjectCollision.vertexOffsets[*idx - 1] + stadiumObjectCollision.hazardData[*idx - 1];
+        off = stadiumObjectCollision.boxObjectStarts[*idx] =
+            stadiumObjectCollision.boxObjectStarts[*idx - 1] + stadiumObjectCollision.boxObjectCounts[*idx - 1];
         initBoundingBoxLimits();
         for (j = 0; j < 10; j++) {
             if (i == castleSlotPlacements[j].group && castleSlotPlacements[j].usedFlag != 7) {
-                if (stadiumObjectCollision.objects[j + lbl_3_bss_9DE0]._90b1) {
-                    ((s32*)stadiumObjectCollision.vertexData)[off] = j + lbl_3_bss_9DE0;
+                if (stadiumObjectCollision.objects[j + lbl_3_bss_9DE0].hasCollision) {
+                    ((s32*)stadiumObjectCollision.boxObjectIndices)[off] = j + lbl_3_bss_9DE0;
                     off++;
-                    stadiumObjectCollision.hazardData[*idx]++;
+                    stadiumObjectCollision.boxObjectCounts[*idx]++;
                     obj = &stadiumObjectCollision.objects[j + lbl_3_bss_9DE0];
                     CTRLBuildMatrix((Control*)obj, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
@@ -1714,9 +1714,9 @@ void stadiumObjCollision_Castle(s32* idx, s32* count) {
                 }
             }
         }
-        if ((u32)stadiumObjectCollision.hazardData[*idx] != 0) {
-            storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.vertexDataArray)[*idx * 2],
-                                        &((Vec*)stadiumObjectCollision.vertexDataArray)[*idx * 2 + 1]);
+        if ((u32)stadiumObjectCollision.boxObjectCounts[*idx] != 0) {
+            storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.hazardBoxes)[*idx * 2],
+                                        &((Vec*)stadiumObjectCollision.hazardBoxes)[*idx * 2 + 1]);
             (*idx)++;
         }
     }
@@ -2182,13 +2182,13 @@ void fn_3_C23E0(void) {
     StadiumObject* obj;
     s32 i;
 
-    setShadowModelCallback(fn_3_B8184);
+    setShadowModelCallback(drawShadowedObjectModel);
     for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
         obj = &stadiumObjectCollision.objects[i];
 
-        fn_3_B828C((s32)obj);
+        setShadowedObject((s32)obj);
         if (i >= 1 && i < 0xB) {
-            if (obj->hasShadow && obj->model != NULL) {
+            if (obj->isVisible && obj->model != NULL) {
                 obj->model->root->drawFlags = obj->nodeDrawFlags | 6;
                 fn_800BDF70(obj->model);
             }
@@ -2334,7 +2334,7 @@ void fn_3_C19C8(void) {
         lbl_3_bss_9D90 = (CastleSparkScene*)insertSceneTask(fn_3_C2244, 5);
     }
     if (currentDrawingItem->state != 0x136) {
-        randomizeAndLoadSoundEffect(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 6, 8);
+        playStadiumSoundAtRandomAngle(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 6, 8);
     }
     lbl_3_bss_9D90->_2A = 0xFF;
     lbl_3_bss_9D90->_29 = 2;

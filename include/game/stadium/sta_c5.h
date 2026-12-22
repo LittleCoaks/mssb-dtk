@@ -55,7 +55,7 @@ typedef struct _DKJungleKlaptrap {
     /*0x01*/ u8 _01[0x73];
     /*0x74*/ DKJungleActor* actor;
     /*0x78*/ u8 _78[0x90 - 0x78];
-    /*0x90*/ u8 hasShadow : 1;
+    /*0x90*/ u8 isVisible : 1;
     /*0x90*/ u8 _90b : 7;
     /*0x91*/ u8 _91[8];
     /*0x99*/ u8 _99;
@@ -98,7 +98,7 @@ typedef struct _DKJungleBarrel {
     /*0x01*/ u8 _01[0x73];
     /*0x74*/ DKJungleActor* actor;
     /*0x78*/ u8 _78[0x90 - 0x78];
-    /*0x90*/ u8 hasShadow : 1;
+    /*0x90*/ u8 isVisible : 1;
     /*0x90*/ u8 _90b : 7;
     /*0x91*/ u8 _91[8];
     /*0x99*/ u8 _99;
