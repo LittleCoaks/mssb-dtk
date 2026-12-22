@@ -1321,7 +1321,7 @@ void minigameHudCharSelectUpdate(void) {
             scene->state = 2;
         }
     } else if (scene->state == 2) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.selectSlotState[i] >= MINIGAME_SLOT_STATE_HUMAN) {
                 if (g_Minigame.selectSlots[i].charID >= 0 && g_Minigame.selectSlots[i].charReadyInd != 0) {
                     HUD_RECORD_AT(scene, 9, i)->playMode = UI_PLAY_FORWARD;
@@ -1343,7 +1343,7 @@ void minigameHudCharSelectUpdate(void) {
                 HUD_RECORD_AT(scene, 1, i)->playMode = UI_PLAY_BACKWARD;
             }
         }
-        for (j = 0; j < 4; j++) {
+        for (j = 0; j < MINIGAME_PLAYER_COUNT; j++) {
             if (g_Minigame.selectSlotState[j] == MINIGAME_SLOT_STATE_HUMAN) {
                 overrideUIPartTexture(scene, j + 0xD, 1, 0x1A, j);
             } else if (g_Minigame.selectSlotState[j] == MINIGAME_SLOT_STATE_CPU) {
@@ -1372,7 +1372,7 @@ void minigameHudCharSelectUpdate(void) {
         }
         if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_6) {
             count = 0;
-            for (j = 0; j < 4; j++) {
+            for (j = 0; j < MINIGAME_PLAYER_COUNT; j++) {
                 if (g_Minigame.selectSlotState[j] == MINIGAME_SLOT_STATE_HUMAN) {
                     last = j;
                     count++;
@@ -1413,7 +1413,7 @@ void minigameHudCharSelectUpdate(void) {
             scene->state = 2;
         }
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         active = FALSE;
         if (g_Minigame.selectSlotState[i] >= MINIGAME_SLOT_STATE_HUMAN) {
             if (g_Minigame.challengeModeInd == 0 || i == g_d_GameSettings._35) {
@@ -1442,7 +1442,7 @@ void minigameHudCharSelectUpdate(void) {
         }
         HUD_RECORD_AT(scene, 22, i)->frame = charSelect_handednessIconFrames[g_Minigame.battingHandedness[i]] << 16;
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         active = FALSE;
         if (g_Minigame.selectSlotState[i] >= MINIGAME_SLOT_STATE_HUMAN) {
             if (g_Minigame.challengeModeInd == 0 || i == g_d_GameSettings._35) {
@@ -1467,7 +1467,7 @@ void minigameHudCharSelectUpdate(void) {
             HUD_RECORD_AT(scene, 30, i)->flags &= ~UI_FLAG_VISIBLE;
         }
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         active = FALSE;
         if (g_Minigame.selectSlotState[i] >= MINIGAME_SLOT_STATE_HUMAN) {
             if (g_Minigame.challengeModeInd == 0 || i == g_d_GameSettings._35) {
@@ -1513,7 +1513,7 @@ void minigameHudCharSelectUpdate(void) {
             HUD_RECORD_AT(scene, 38, i)->playMode = UI_PLAY_STOP;
         }
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
 #if VERSION >= VERSION_US
         if (g_Minigame.selectSlotState[i] >= MINIGAME_SLOT_STATE_HUMAN && g_Minigame.selectSlots[i].charID >= 0 && g_Minigame.selectSlots[i].charReadyInd != 0) {
 #else
@@ -2003,7 +2003,7 @@ void minigameHudResultBannerUpdate(void) {
     g_MatchHudState[0xB8] = 0;
     if (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_Minigame.grandPrixFinalHumanCount == 1) {
         i = FALSE;
-        for (count = 0; count < 4; count++) {
+        for (count = 0; count < MINIGAME_PLAYER_COUNT; count++) {
             if (g_Minigame.grandPrixRanks[count][0] == g_Minigame.soloPlayerSlot && g_Minigame.grandPrixRanks[count][1] == 0) {
                 i = TRUE;
                 break;
@@ -2049,7 +2049,7 @@ void minigameHudResultBannerUpdate(void) {
             HUD_RECORD(scene, 0)->pos.x = 0.0f;
             HUD_RECORD(scene, 0)->pos.y = 0.0f;
         } else {
-            for (i = 0, count = 0; i < 4; i++) {
+            for (i = 0, count = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                 if (g_Minigame.playerSlots.rank[i] == 1) {
                     getAnimRelatedCoordinates(g_Minigame.playerSlots.characterIndex[i], 9, &pos);
                     id = g_Minigame.playerSlots.charID[i];
@@ -2069,7 +2069,7 @@ void minigameHudResultBannerUpdate(void) {
     }
     if (g_Minigame.pointsReqToWin_challenge != 0) {
         count = 0;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (g_Minigame.playerSlots.characterIndex[i] >= 0) {
                 HUD_RECORD(scene, count)->flags |= UI_FLAG_VISIBLE;
                 HUD_RECORD(scene, count)->playMode = UI_PLAY_FORWARD;
@@ -2452,7 +2452,7 @@ void minigameHudHelpInit(void) {
     HUD_RECORD(scene, 9)->elementIndex = minigameHudHelpParticipantElements[g_Minigame.miniGameNumberOfParticipants - 1];
     HUD_RECORD(scene, 8)->elementIndex = minigameHudHelpGameElements[mode][4];
     i = 0;
-    for (k = 0; k < 4; k++) {
+    for (k = 0; k < MINIGAME_PLAYER_COUNT; k++) {
         if (g_Minigame.playerSlots.characterIndex[k] >= 0) {
             slot = g_Minigame.playerSlots.characterIndex[k];
             HUD_RECORD_AT(scene, 0xE, i)->frame = slot << 16;
@@ -3389,7 +3389,7 @@ void minigameHudPlayerMarkers(void) {
                 break;
             }
             i++;
-        } while (i < 4);
+        } while (i < MINIGAME_PLAYER_COUNT);
         i = 0;
         do {
             if (g_Minigame.playerSlots.characterIndex[i] < 0) {
