@@ -82,7 +82,7 @@ static s16 mm_piranhaAnimStartFrames[6] = { 0, 0, 20, 10, 0, 0 };
 static u8 mm_piranhaSpitFrames[4] = { 15, 80, 0, 0 };
 static u8 mm_pipeTextureFrames[8] = { 3, 1, 4, 2, 0, 0, 0, 0 };
 static f32 mm_pipeScales[4] = { 1.5f, 0.7f, 1.0f, 0.5f };
-static f32 mm_objectShadowScales[2] = { 1.0f, 30.0f };
+static f32 mm_flameShadowScales[2] = { 1.0f, 30.0f };
 static f32 mm_playerMarkerZOffset = 4.0f;
 
 typedef struct {
@@ -556,7 +556,7 @@ void mm_UpdateModels(void) {
             mm_UpdateStarDashCoins();
             mm_UpdateCoinBag();
             mm_UpdateStar();
-            mm_UpdateObjectShadows();
+            mm_UpdateFlameShadows();
             mm_UpdateFireBarHub();
             mm_UpdateThwomps();
             mm_UpdateStarDashPowerup();
@@ -564,7 +564,7 @@ void mm_UpdateModels(void) {
         case MINI_GAME_ID_PIRANHA_PANIC:
             mm_UpdatePiranhaBalls();
             mm_UpdatePiranhas();
-            mm_UpdateObjectShadows();
+            mm_UpdateFlameShadows();
             mm_PlacePiranhaPipes();
             mm_PlacePlayerMarkers();
             break;
@@ -1339,7 +1339,7 @@ void mm_SetPipeFrame(int idx) {
 }
 
 // .text:0x0011874C size:0xD0 mapped:0x807577E0
-void mm_UpdateObjectShadows(void) {
+void mm_UpdateFlameShadows(void) {
     int i;
 
     if (g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_STAR_DASH) {
@@ -1354,7 +1354,7 @@ void mm_UpdateObjectShadows(void) {
                 fx->pos.x = flame->pos.x;
                 fx->pos.z = flame->pos.z;
                 fx->pos.y = -0.01f;
-                applyNonUniformScaleToObject(mm_objectShadowScales[1], 1.0f, mm_objectShadowScales[1], i);
+                applyNonUniformScaleToObject(mm_flameShadowScales[1], 1.0f, mm_flameShadowScales[1], i);
             }
         }
     }
@@ -1369,11 +1369,11 @@ void mm_AddFlameSprites(void) {
     for (i = 0; i < (s32)ARRAY_SIZE(g_Minigame.sD_fireBarFlames); i++) {
         ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->frame = 0x20000;
     }
-    currentDrawingItem->func = mm_RemoveFlameSprites;
+    currentDrawingItem->func = mm_UpdateFlameSprites;
 }
 
 // .text:0x00118508 size:0x10C mapped:0x8075759C
-void mm_RemoveFlameSprites(void) {
+void mm_UpdateFlameSprites(void) {
     DrawingSceneStruct* node = currentDrawingItem;
     int i;
 

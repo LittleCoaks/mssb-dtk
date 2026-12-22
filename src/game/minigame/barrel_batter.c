@@ -1096,7 +1096,7 @@ void bB_AI_setSwingVariables(void) {
         column = BB_COLUMNS - 1 - column;
     }
 
-    mg->bB_aiSwingFrame = swingSoundFrame[0][1] + bBAI_swingFrameOffsetByRow[column];
+    mg->bB_aiSwingFrame = swingSoundFrame[0][1] + bBAI_swingFrameOffsetByColumn[column];
 
     switch (row) {
     case 0:

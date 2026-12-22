@@ -347,7 +347,7 @@ s16 bOD_bB_frameConsts[12] = {
     20, 30, 80, 180, 45, 4, 20, 30,
     120, 130, 90, 0,
 };
-s8 bBAI_swingFrameOffsetByRow[8] = { 1, 0, -1, -3, -4, 0, 0, 0 };
+s8 bBAI_swingFrameOffsetByColumn[8] = { 1, 0, -1, -3, -4, 0, 0, 0 };
 u8 bBAI_canPreferFewestBarrels[4] = { 1, 1, 1, 1 };
 s8 bBAI_chanceToPreferFewestBarrels[4] = { 15, 20, 30, 50 };
 s8 bBAI_chanceToMissTimeSwing[4] = { 70, 55, 45, 30 };
