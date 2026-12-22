@@ -242,19 +242,19 @@ void setDefaultInMemBall(void) {
     g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_IN_AIR;
     g_Ball.ballInitialHitDoneInd = 0;
     g_Ball.fieldedTerritory = FIELDED_TERRITORY_UNSET;
-    g_Ball.howFoulTheBallWillBe = 0;
+    g_Ball.howFoulTheBallWillBe = HOW_FOUL_BALL_NOT_FOUL;
     g_Ball.unused_fairFoulOverride = 0;
     g_Ball.ballState = BALL_STATE_HIT;
     g_Ball.fielderAboutToGetBall_hasBall = -1;
     g_Ball.fielderWBallIndex = FIELDING_POSITION_NONE;
     g_Ball.maxYOfHit = 0.0f;
     g_Ball.deadBallReason = DEAD_BALL_REASON_NONE;
-    g_Ball.wallClearanceLevel = 0;
+    g_Ball.wallClearanceLevel = WALL_CLEARANCE_NONE;
     g_Ball.deadBallRBIsAddedInd = 0;
     g_Ball.baseBallAndFielderAreOn = -1;
     g_Ball.fielderBeingThrownTo = FIELDING_POSITION_NONE;
     g_Ball.ballIsLooseInd_unused = 0;
-    g_Ball.homeRunClassification = 0;
+    g_Ball.homeRunClassification = HOME_RUN_CLASSIFICATION_NONE;
     g_Ball.lineDriveThroughPitcherInd = 0;
     g_Ball.hitWallInd = 0;
     g_Ball.fielderWithBallIndexStored = FIELDING_POSITION_NONE;
@@ -271,7 +271,7 @@ void setDefaultInMemBall(void) {
     g_Ball.framesOnGroundUntilPickedUp = 0;
     g_Ball.numFieldersWhoHandledBallDuringPlay = 0;
     g_Ball.numThrowsDuringPlay = 0;
-    g_Ball.bobbleLocation_1fair_2foul = 0;
+    g_Ball.bobbleLocation_1fair_2foul = BOBBLE_LOCATION_NONE;
     g_Ball.matchFramesAndBallAngle.ballAndFielderOnBaseFrames = 0;
     g_Ball.homeRunInd = 0;
     g_Ball.matchFramesAndBallAngle.ballOverWallFrames = 0;
@@ -378,18 +378,18 @@ void setLiveBallVariablesAfterContact(void) {
     g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_IN_AIR;
     g_Ball.ballInitialHitDoneInd = 0;
     g_Ball.fieldedTerritory = FIELDED_TERRITORY_UNSET;
-    g_Ball.howFoulTheBallWillBe = 0;
+    g_Ball.howFoulTheBallWillBe = HOW_FOUL_BALL_NOT_FOUL;
     g_Ball.ballState = BALL_STATE_HIT;
     g_Ball.fielderAboutToGetBall_hasBall = -1;
     g_Ball.fielderWBallIndex = FIELDING_POSITION_NONE;
     g_Ball.maxYOfHit = 0.0f;
     g_Ball.deadBallReason = DEAD_BALL_REASON_NONE;
-    g_Ball.wallClearanceLevel = 0;
+    g_Ball.wallClearanceLevel = WALL_CLEARANCE_NONE;
     g_Ball.deadBallRBIsAddedInd = 0;
     g_Ball.baseBallAndFielderAreOn = -1;
     g_Ball.fielderBeingThrownTo = FIELDING_POSITION_NONE;
     g_Ball.ballIsLooseInd_unused = 0;
-    g_Ball.homeRunClassification = 0;
+    g_Ball.homeRunClassification = HOME_RUN_CLASSIFICATION_NONE;
     g_Ball.lineDriveThroughPitcherInd = 0;
     g_Ball.hitWallInd = 0;
     g_Ball.wallHitCount = 0;
@@ -487,13 +487,13 @@ static inline int findClosestFutureFrame(f32 x, f32 z, int maxFrame, int step) {
 // offset: how far the ball lands inside the nearer foul line, negative in foul ground.
 static inline void setHowFoulFromOffset(f32 offset) {
     if (offset < -20.0f) {
-        g_Ball.howFoulTheBallWillBe = 3;
+        g_Ball.howFoulTheBallWillBe = HOW_FOUL_BALL_FAR;
     } else if (offset < -10.0f) {
-        g_Ball.howFoulTheBallWillBe = 2;
+        g_Ball.howFoulTheBallWillBe = HOW_FOUL_BALL_CLEARLY;
     } else if (offset < -5.0f) {
-        g_Ball.howFoulTheBallWillBe = 1;
+        g_Ball.howFoulTheBallWillBe = HOW_FOUL_BALL_SLIGHTLY;
     } else {
-        g_Ball.howFoulTheBallWillBe = 0;
+        g_Ball.howFoulTheBallWillBe = HOW_FOUL_BALL_NOT_FOUL;
     }
 }
 
@@ -555,7 +555,7 @@ void calculateImplicationsOfTheHitTrajectory(void) {
         }
 
         if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
-            g_Ball.howFoulTheBallWillBe = 0;
+            g_Ball.howFoulTheBallWillBe = HOW_FOUL_BALL_NOT_FOUL;
         }
     }
 
@@ -571,7 +571,7 @@ void calculateImplicationsOfTheHitTrajectory(void) {
 
     if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR && g_FieldingLogic.infieldFlyIndicator == 0 &&
         g_Ball.currentStarSwing2 == 0 && g_Ball.buntInd == 0 && g_Ball.hangtimeOfHit >= 0x78 &&
-        g_Ball.maxYOfHit > 10.0f && g_BallsStrikesOuts.storedOuts < 2 && g_Ball.howFoulTheBallWillBe < 3 &&
+        g_Ball.maxYOfHit > 10.0f && g_BallsStrikesOuts.storedOuts < 2 && g_Ball.howFoulTheBallWillBe < HOW_FOUL_BALL_FAR &&
         g_Ball.framesSinceHit == 0x3C && g_Ball.numFieldersWhoHandledBallDuringPlay == 0) {
         f32 dx = base_MoundCoordinates[COVER_LOCATION_MOUND].x - g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
         f32 dz = base_MoundCoordinates[COVER_LOCATION_MOUND].z - g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
@@ -678,7 +678,7 @@ void estimateWhereBallWillHitWall(BOOL useBallPitcherStart) {
     }
 
     type = checkCollision(&ray, &hit, 0, 0) & BALL_COLLISION_KIND_MASK;
-    g_Ball.wallClearanceLevel = 0;
+    g_Ball.wallClearanceLevel = WALL_CLEARANCE_NONE;
 
     if (type == BALL_COLLISION_TYPE_WALL || type == BALL_COLLISION_TYPE_UNCLIMBABLE_WALL) {
         f32 len;
@@ -720,17 +720,17 @@ void estimateWhereBallWillHitWall(BOOL useBallPitcherStart) {
                 && g_Ball.physicsSubstruct.throwYAtSelectedFuturePoint >= 8.0f
                 && (g_Ball.ballWillHitWallPos.x < 0.0f ? -g_Ball.ballWillHitWallPos.x : g_Ball.ballWillHitWallPos.x)
                        < g_Ball.ballWillHitWallPos.z) {
-                g_Ball.wallClearanceLevel = 3;
+                g_Ball.wallClearanceLevel = WALL_CLEARANCE_FAR;
             } else if (20.0f + g_Ball.wallAndBallIntersectionDistFromHome
                        < g_Ball.physicsSubstruct.hitLandingSpotDistFromHome) {
-                g_Ball.wallClearanceLevel = 2;
+                g_Ball.wallClearanceLevel = WALL_CLEARANCE_CLEARS;
             } else if (10.0f + g_Ball.wallAndBallIntersectionDistFromHome
                            < g_Ball.physicsSubstruct.hitLandingSpotDistFromHome
                        && g_Ball.Hit_VerticalAngle > 300) {
-                g_Ball.wallClearanceLevel = 2;
+                g_Ball.wallClearanceLevel = WALL_CLEARANCE_CLEARS;
             } else if (1.0f + g_Ball.wallAndBallIntersectionDistFromHome
                        < g_Ball.physicsSubstruct.hitLandingSpotDistFromHome) {
-                g_Ball.wallClearanceLevel = 1;
+                g_Ball.wallClearanceLevel = WALL_CLEARANCE_BARELY;
             }
         }
     } else {
@@ -1223,9 +1223,9 @@ void classifyHit(void) {
         g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
         if (135.0f - angleOffset < g_Ball.physicsSubstruct.hitLandingSpotDistFromHome) {
             if (g_Ball.Hit_VerticalAngle >= 0x118) {
-                g_Ball.homeRunClassification = 2;
+                g_Ball.homeRunClassification = HOME_RUN_CLASSIFICATION_HOME_RUN;
                 if (145.0f - angleOffset < g_Ball.physicsSubstruct.hitLandingSpotDistFromHome) {
-                    g_Ball.homeRunClassification = 1;
+                    g_Ball.homeRunClassification = HOME_RUN_CLASSIFICATION_LONG;
                 }
                 g_Batter.predictedHitOutcome = PREDICTED_HIT_OUTCOME_HOME_RUN;
                 running->predictedHomeRunInd = 1;
@@ -1241,7 +1241,7 @@ void classifyHit(void) {
             }
         } else if (125.0f - angleOffset < g_Ball.physicsSubstruct.hitLandingSpotDistFromHome &&
                    g_Ball.Hit_VerticalAngle >= 0x154) {
-            g_Ball.homeRunClassification = 3;
+            g_Ball.homeRunClassification = HOME_RUN_CLASSIFICATION_DEEP_FLY;
         }
     }
 
@@ -1951,7 +1951,7 @@ void calcHowFoulTheBallWillBe(void) {
     }
 
     if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
-        g_Ball.howFoulTheBallWillBe = 0;
+        g_Ball.howFoulTheBallWillBe = HOW_FOUL_BALL_NOT_FOUL;
     }
 }
 
@@ -1977,9 +1977,9 @@ void processBallInAir_Landed(void) {
     g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_LANDED;
     g_Ball.ballHitGrroundDistanceFromHome = g_Ball.ballDistanceFromHome;
 
-    if (g_Ball.unused_fairFoulOverride == 1 || g_Ball.bobbleLocation_1fair_2foul == 2) {
+    if (g_Ball.unused_fairFoulOverride == 1 || g_Ball.bobbleLocation_1fair_2foul == BOBBLE_LOCATION_FOUL) {
         foulBall();
-    } else if (g_Ball.unused_fairFoulOverride == 2 || g_Ball.bobbleLocation_1fair_2foul == 1) {
+    } else if (g_Ball.unused_fairFoulOverride == 2 || g_Ball.bobbleLocation_1fair_2foul == BOBBLE_LOCATION_FAIR) {
         g_Ball.ballInitialHitDoneInd = 1;
         g_Ball.AtBat_ContactResult = BALL_RESULT_TYPE_LANDED;
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
@@ -2518,7 +2518,7 @@ void ballCollisionLogic(void) {
         } else if ((collKind == BALL_COLLISION_TYPE_STRUCTURE || collKind == BALL_COLLISION_TYPE_PIT_WALL ||
                     collKind == BALL_COLLISION_TYPE_PIT || collKind == 0x23) &&
                    g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR) {
-            if (g_Ball.bobbleLocation_1fair_2foul == 1) {
+            if (g_Ball.bobbleLocation_1fair_2foul == BOBBLE_LOCATION_FAIR) {
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD &&
                     (collKind == BALL_COLLISION_TYPE_PIT_WALL || collKind == BALL_COLLISION_TYPE_PIT)) {
                     foulBall();
@@ -2566,7 +2566,7 @@ void ballCollisionLogic(void) {
             }
             ballState_thrown_to_holding();
             processFielderAutoCatch();
-            g_Ball.wallClearanceLevel = 0;
+            g_Ball.wallClearanceLevel = WALL_CLEARANCE_NONE;
             g_Ball.hitStadiumObjectInd = 1;
         } else if (collKind == 0x20 || collKind == 0x21) {
             scale = lbl_3_data_6124[collKind - 0x20];
@@ -2588,7 +2588,7 @@ void ballCollisionLogic(void) {
                     g_Ball.physicsSubstruct.velocity.z = 0.03f * (g_Ball.physicsSubstruct.velocity.z / speed);
                 }
             }
-            g_Ball.wallClearanceLevel = 0;
+            g_Ball.wallClearanceLevel = WALL_CLEARANCE_NONE;
             ballState_thrown_to_holding();
             g_Ball.hitStadiumObjectInd = 1;
         } else if (collKind == 0x30 || collKind == 0x40 || collKind == 0x60 || collKind == 0x61) {
@@ -2612,7 +2612,7 @@ void ballCollisionLogic(void) {
                 g_Ball.ballState = BALL_STATE_HELD;
             }
             processFielderAutoCatch();
-            g_Ball.wallClearanceLevel = 0;
+            g_Ball.wallClearanceLevel = WALL_CLEARANCE_NONE;
             g_Ball.hitStadiumObjectInd = 1;
         } else if (collKind >= TOY_FIELD_PAD_KIND_FIRST && collKind < TOY_FIELD_PAD_KIND_END) {
             if (collKind == 0x70) {
@@ -2646,7 +2646,7 @@ void ballCollisionLogic(void) {
                     deadBallGroundRuleDouble();
                 } else if (g_Ball.numberOfThrowsDuringPlay == 0) {
                     if (g_Ball.numFieldersWhoHandledBallDuringPlay != 0) {
-                        if (g_Ball.bobbleLocation_1fair_2foul == 2) {
+                        if (g_Ball.bobbleLocation_1fair_2foul == BOBBLE_LOCATION_FOUL) {
                             foulBall();
                         } else {
                             deadBallGroundRuleDouble();
@@ -2769,7 +2769,7 @@ void setValsForPlantCatches(void) {
         g_Ball.pauseBallMovementWhenInPlant = 1;
         g_Ball.ballCughtByPlantInd = 1;
         g_Ball.matchFramesAndBallAngle.framesInsidePlant = 0;
-        g_Ball.wallClearanceLevel = 0;
+        g_Ball.wallClearanceLevel = WALL_CLEARANCE_NONE;
         g_Ball.currentStarSwing = 0;
         g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = 0;
         g_Ball.hitStadiumObjectInd = 1;
