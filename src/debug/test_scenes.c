@@ -2686,7 +2686,7 @@ void chainTest_loadModel(void) {
         if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
             break;
         }
-        item->state = 1;
+        item->state = SCENE_STATE_DONE;
         break;
     }
 }

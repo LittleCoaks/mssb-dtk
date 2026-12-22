@@ -294,7 +294,7 @@ void audioFileLoaderTask(void) {
         if (task->pushGroups(&task->pushStep) == 0) {
             slot = (AudioGroupHeader**)&audioFileDescriptors.files[task->fileIndex];
             resizeMemoryBlock(*slot, (u8*)(*slot)->samples - (u8*)*slot);
-            task->parent->state = 1;
+            task->parent->state = SCENE_STATE_DONE;
             removeCurrentDrawingItem();
         }
         break;

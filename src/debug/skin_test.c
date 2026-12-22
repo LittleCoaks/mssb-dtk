@@ -363,7 +363,7 @@ void skinTest_handleInput(void) {
     if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         setMemoryStackLo((void *)g_System.heapLoAfterRel);
         SetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, fogOff);
-        DBG_SCENE()->parent->state = 1;
+        DBG_SCENE()->parent->state = SCENE_STATE_DONE;
         resetParticleSystem();
         return;
     }
