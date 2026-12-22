@@ -11,6 +11,7 @@ Instructions for any AI agent (or person) working in this repo: a matching decom
 | Look up a mismatch symptom | [docs/matching/README.md](docs/matching/README.md) |
 | Find what a source file is for | [docs/file_map.md](docs/file_map.md) |
 | Change `splits.txt` or `symbols.txt` | [docs/splits.md](docs/splits.md), [docs/symbols.md](docs/symbols.md) |
+| Pick what to work on next | [docs/roadmap.md](docs/roadmap.md) |
 | Touch on-screen text, text IDs or the Challenge scripts | [docs/text.md](docs/text.md) |
 
 ## Build and check
