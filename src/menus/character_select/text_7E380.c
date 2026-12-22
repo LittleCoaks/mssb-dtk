@@ -60,7 +60,7 @@ static inline void setCaptainStarIcons(MenuScene *scene, s32 channel) {
     u8 previousStar;
 
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-        cursorCharacter = mapCaptainCursorPositionToCharID[menuCursors[channel + 4]];
+        cursorCharacter = mapCaptainCursorPositionToCharID[menuCursors[channel + US_JP(4, 5)]];
         previousCharacter = mapCaptainCursorPositionToCharID[cursorPositions.cursor[channel]];
     } else if (channel != 0) {
         previousCharacter = *(s8 *)&g_Challenge.opponentCaptainCharID;

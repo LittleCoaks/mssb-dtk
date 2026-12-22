@@ -130,34 +130,34 @@ static UIRecordDescriptor lbl_2_data_2ECE4[70] = {
 };
 
 static UIRecordDescriptor lbl_2_data_2F5A4[9] = {
-    { 0, 209, { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 216, { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
+    { 0, US_JP(209, 207), { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
+    { 0, US_JP(216, 214), { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 192, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
-    { 0, 206, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 5 },
-    { 0, 206, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 4 },
-    { 0, 206, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 3 },
-    { 0, 206, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 2 },
-    { 0, 206, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 1 },
+    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 5 },
+    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 4 },
+    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 3 },
+    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 2 },
+    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 1 },
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
 
 static UIRecordDescriptor lbl_2_data_2F6C4[8] = {
-    { 0, 209, { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 215, { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
+    { 0, US_JP(209, 207), { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
+    { 0, US_JP(215, 213), { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 192, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
-    { 0, 206, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 4 },
-    { 0, 206, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 3 },
-    { 0, 206, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 2 },
-    { 0, 206, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 1 },
+    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 4 },
+    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 3 },
+    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 2 },
+    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 1 },
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
 
 static UIRecordDescriptor lbl_2_data_2F7C4[6] = {
-    { 0, 209, { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 214, { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
+    { 0, US_JP(209, 207), { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
+    { 0, US_JP(214, 212), { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 191, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
-    { 0, 206, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 2 },
-    { 0, 206, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 1 },
+    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 2 },
+    { 0, US_JP(206, 205), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 1 },
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
 
@@ -231,7 +231,7 @@ static inline void setupScene(DrawingSceneStruct *node) {
 void fn_2_8ABFC(void) {
     setupScene(currentDrawingItem);
     if (*(u8 *)((u8 *)&Static_Stats_Tables + 0x4756) == 1) {
-        *(s32 *)(menuCursors + 0x50) = superstarUnlocked[0xF6];
+        *(s32 *)(menuCursors + US_JP(0x50, 0x54)) = superstarUnlocked[0xF6];
     }
     currentDrawingItem->func = fn_2_8A824;
 }
@@ -294,7 +294,7 @@ void fn_2_8A824(void) {
         break;
     }
     for (i = 0; i < 3; i++) {
-        if (*(s32 *)(menuCursors + 0x50) == i) {
+        if (*(s32 *)(menuCursors + US_JP(0x50, 0x54)) == i) {
             sceneRecord(node, 63, i)->flags |= UI_FLAG_VISIBLE;
         } else {
             sceneRecord(node, 63, i)->flags &= ~UI_FLAG_VISIBLE;
@@ -388,7 +388,7 @@ void fn_2_8A008(DrawingSceneStruct *node) {
             sceneRecord(node, 15, i * 3)->flags &= ~UI_FLAG_VISIBLE;
             sceneRecord(node, 16, i * 3)->flags &= ~UI_FLAG_VISIBLE;
         }
-        if (*(s32 *)(menuCursors + 0x50) == i) {
+        if (*(s32 *)(menuCursors + US_JP(0x50, 0x54)) == i) {
             sceneRecord(node, 63, i)->flags |= UI_FLAG_VISIBLE;
         } else {
             sceneRecord(node, 63, i)->flags &= ~UI_FLAG_VISIBLE;
@@ -449,27 +449,27 @@ void fn_2_8975C(void) {
             sceneRecord(node, 1, 0)->playMode = UI_PLAY_FORWARD;
             switch (lbl_2_bss_33FBCC[0x05]) {
             case 0:
-                load_Icon(node, 3, 1, 0xCF, 0x13);
-                load_Icon(node, 4, 1, 0xCF, 0x18);
+                load_Icon(node, 3, 1, US_JP(0xCF, 0xCE), 0x13);
+                load_Icon(node, 4, 1, US_JP(0xCF, 0xCE), 0x18);
                 break;
             case 1:
-                load_Icon(node, 3, 1, 0xCF, 0x14);
-                load_Icon(node, 4, 1, 0xCF, 0x16);
-                load_Icon(node, 5, 1, 0xCF, 0x17);
-                load_Icon(node, 6, 1, 0xCF, 0x18);
+                load_Icon(node, 3, 1, US_JP(0xCF, 0xCE), 0x14);
+                load_Icon(node, 4, 1, US_JP(0xCF, 0xCE), 0x16);
+                load_Icon(node, 5, 1, US_JP(0xCF, 0xCE), 0x17);
+                load_Icon(node, 6, 1, US_JP(0xCF, 0xCE), 0x18);
                 break;
             case 2:
-                load_Icon(node, 3, 1, 0xCF, 0x15);
-                load_Icon(node, 4, 1, 0xCF, 0x16);
-                load_Icon(node, 5, 1, 0xCF, 0x17);
-                load_Icon(node, 6, 1, 0xCF, 0x18);
+                load_Icon(node, 3, 1, US_JP(0xCF, 0xCE), 0x15);
+                load_Icon(node, 4, 1, US_JP(0xCF, 0xCE), 0x16);
+                load_Icon(node, 5, 1, US_JP(0xCF, 0xCE), 0x17);
+                load_Icon(node, 6, 1, US_JP(0xCF, 0xCE), 0x18);
                 break;
             case 3:
-                load_Icon(node, 3, 1, 0xCF, 0x14);
-                load_Icon(node, 4, 1, 0xCF, 0x15);
-                load_Icon(node, 5, 1, 0xCF, 0x16);
-                load_Icon(node, 6, 1, 0xCF, 0x17);
-                load_Icon(node, 7, 1, 0xCF, 0x18);
+                load_Icon(node, 3, 1, US_JP(0xCF, 0xCE), 0x14);
+                load_Icon(node, 4, 1, US_JP(0xCF, 0xCE), 0x15);
+                load_Icon(node, 5, 1, US_JP(0xCF, 0xCE), 0x16);
+                load_Icon(node, 6, 1, US_JP(0xCF, 0xCE), 0x17);
+                load_Icon(node, 7, 1, US_JP(0xCF, 0xCE), 0x18);
                 break;
             }
             for (k = 0; k < n; k++) {
@@ -549,7 +549,7 @@ void fn_2_8975C(void) {
 // .text:0x000895F8 size:0x164 mapped:0x806C868C
 s32 fn_2_895F8(u8 useSaved) {
     s32 result;
-    s32 v = *(s32 *)(menuCursors + 0x54);
+    s32 v = *(s32 *)(menuCursors + US_JP(0x54, 0x58));
     s32 saved = *(s32 *)(lbl_2_bss_33FBCC + 0x1C);
 
     result = 0;
@@ -642,7 +642,7 @@ void fn_2_89038(DrawingSceneStruct *node) {
                     load_Icon(node, 14 + i * 3 + j, 1, 13, digits[j]);
                     digitRecord(node, i, j)->playMode = UI_PLAY_FORWARD;
                 }
-                if (*(s32 *)(menuCursors + 0x50) == i) {
+                if (*(s32 *)(menuCursors + US_JP(0x50, 0x54)) == i) {
                     sceneRecord(node, 4, i)->playMode = UI_PLAY_FORWARD;
                     sceneRecord(node, 7, i)->elementIndex = 19;
                     sceneRecord(node, 7, i)->frame = 0;
@@ -669,7 +669,7 @@ void fn_2_89038(DrawingSceneStruct *node) {
                         }
                     }
                 }
-            } else if (*(s32 *)(menuCursors + 0x50) == i) {
+            } else if (*(s32 *)(menuCursors + US_JP(0x50, 0x54)) == i) {
                 sceneRecord(node, 7, i)->elementIndex = 19;
                 sceneRecord(node, 7, i)->playMode = UI_PLAY_FORWARD;
             }
@@ -688,7 +688,7 @@ void fn_2_89038(DrawingSceneStruct *node) {
                 }
                 if (lbl_80354768.files[i]._1606 == 0 ||
                     (lbl_80354768.files[i]._1606 != 0 && lbl_80354768.files[i]._441B != 0)) {
-                    if (*(s32 *)(menuCursors + 0x50) == i) {
+                    if (*(s32 *)(menuCursors + US_JP(0x50, 0x54)) == i) {
                         total++;
                         done += isAnimDone(node, i + 11, 21);
                     }
@@ -747,7 +747,7 @@ void fn_2_88D90(DrawingSceneStruct *node) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (done == TRUE) {
-            *(u8 *)((u8 *)&Static_Stats_Tables + 0x48AF) = 1;
+            *(u8 *)((u8 *)&Static_Stats_Tables + US_JP(0x48AF, 0x48AE)) = 1;
             lbl_2_bss_33FBCC[0x1A] = 1;
             lbl_2_bss_33FBCC[0x17] = 0;
             lbl_2_bss_33FBCC[0x18] = 0;
@@ -769,7 +769,7 @@ void fn_2_887F8(DrawingSceneStruct *node) {
         fn_2_8A008(node);
         for (i = 0; i < 3; i++) {
             if (lbl_80354768.occupied[i] != 0) {
-                if (*(s32 *)(menuCursors + 0x50) == i) {
+                if (*(s32 *)(menuCursors + US_JP(0x50, 0x54)) == i) {
                     value = lbl_80354768.files[i]._43BC;
                     digits[0] = value / 100;
                     digits[1] = (value - digits[0] * 100) / 10;
@@ -805,10 +805,10 @@ void fn_2_887F8(DrawingSceneStruct *node) {
                 }
             }
         }
-        sceneRecord(node, 7, *(s32 *)(menuCursors + 0x50))->flags |= UI_FLAG_VISIBLE;
-        sceneRecord(node, 7, *(s32 *)(menuCursors + 0x50))->frame = 0;
-        sceneRecord(node, 7, *(s32 *)(menuCursors + 0x50))->playMode = UI_PLAY_FORWARD;
-        sceneRecord(node, 4, *(s32 *)(menuCursors + 0x50))->flags |= UI_FLAG_VISIBLE;
+        sceneRecord(node, 7, *(s32 *)(menuCursors + US_JP(0x50, 0x54)))->flags |= UI_FLAG_VISIBLE;
+        sceneRecord(node, 7, *(s32 *)(menuCursors + US_JP(0x50, 0x54)))->frame = 0;
+        sceneRecord(node, 7, *(s32 *)(menuCursors + US_JP(0x50, 0x54)))->playMode = UI_PLAY_FORWARD;
+        sceneRecord(node, 4, *(s32 *)(menuCursors + US_JP(0x50, 0x54)))->flags |= UI_FLAG_VISIBLE;
         lbl_2_bss_33FBCC[0x18] = 1;
         lbl_2_bss_33FBCC[0x19] = 1;
     }
@@ -817,7 +817,7 @@ void fn_2_887F8(DrawingSceneStruct *node) {
         total = 0;
         for (i = 0; i < 3; i++) {
             if (lbl_80354768.occupied[i] != 0) {
-                if (*(s32 *)(menuCursors + 0x50) == i) {
+                if (*(s32 *)(menuCursors + US_JP(0x50, 0x54)) == i) {
                     for (j = 0; j < 3; j++) {
                         total++;
                         done += isAnimDone(node, 14 + i * 3 + j, 21);
@@ -846,10 +846,10 @@ void fn_2_883C8(DrawingSceneStruct *node) {
     s32 count;
     s32 total;
 
-    if (isEqual(lbl_2_bss_33FBCC[0x18], 0) && (s8)lbl_2_bss_33FBCC[0x0D] != *(s32 *)(menuCursors + 0x50)) {
+    if (isEqual(lbl_2_bss_33FBCC[0x18], 0) && (s8)lbl_2_bss_33FBCC[0x0D] != *(s32 *)(menuCursors + US_JP(0x50, 0x54))) {
         for (i = 0; i < 3; i++) {
             if (lbl_80354768.occupied[i] != 0) {
-                if (*(s32 *)(menuCursors + 0x50) == i) {
+                if (*(s32 *)(menuCursors + US_JP(0x50, 0x54)) == i) {
                     sceneRecord(node, 4, i)->playMode = UI_PLAY_FORWARD;
                     sceneRecord(node, 7, i)->elementIndex = 0x13;
                     sceneRecord(node, 7, i)->playMode = UI_PLAY_FORWARD;
@@ -868,7 +868,7 @@ void fn_2_883C8(DrawingSceneStruct *node) {
                         sceneRecord(node, 0xB, i)->playMode = UI_PLAY_FORWARD;
                     }
                 }
-            } else if (*(s32 *)(menuCursors + 0x50) == i) {
+            } else if (*(s32 *)(menuCursors + US_JP(0x50, 0x54)) == i) {
                 sceneRecord(node, 7, i)->elementIndex = 0x13;
                 sceneRecord(node, 7, i)->playMode = UI_PLAY_FORWARD;
             } else {
@@ -880,12 +880,12 @@ void fn_2_883C8(DrawingSceneStruct *node) {
         lbl_2_bss_33FBCC[0x19] = 1;
     }
 
-    if (isEqual(lbl_2_bss_33FBCC[0x19], 1) && (s8)lbl_2_bss_33FBCC[0x0D] != *(s32 *)(menuCursors + 0x50)) {
+    if (isEqual(lbl_2_bss_33FBCC[0x19], 1) && (s8)lbl_2_bss_33FBCC[0x0D] != *(s32 *)(menuCursors + US_JP(0x50, 0x54))) {
         count = 0;
         total = 0;
         for (i = 0; i < 3; i++) {
             if (lbl_80354768.occupied[i] != 0) {
-                if (*(s32 *)(menuCursors + 0x50) == i) {
+                if (*(s32 *)(menuCursors + US_JP(0x50, 0x54)) == i) {
                     if (lbl_80354768.files[i]._1606 == 0 ||
                         (lbl_80354768.files[i]._1606 != 0 && lbl_80354768.files[i]._441B != 0)) {
                         total++;
@@ -901,7 +901,7 @@ void fn_2_883C8(DrawingSceneStruct *node) {
             }
         }
         if (count == total) {
-            lbl_2_bss_33FBCC[0x0D] = *(s32 *)(menuCursors + 0x50);
+            lbl_2_bss_33FBCC[0x0D] = *(s32 *)(menuCursors + US_JP(0x50, 0x54));
             lbl_2_bss_33FBCC[0x17] = 0;
             lbl_2_bss_33FBCC[0x18] = 0;
             lbl_2_bss_33FBCC[0x19] = 0;
@@ -917,8 +917,8 @@ void fn_2_88250(DrawingSceneStruct *node) {
         sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0xF])->flags |= UI_FLAG_VISIBLE;
         sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0xF])->frame = 0;
         sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0xF])->playMode = UI_PLAY_FORWARD;
-        sceneRecord(node, 7, *(s32 *)(menuCursors + 0x50))->elementIndex = 0x13;
-        sceneRecord(node, 7, *(s32 *)(menuCursors + 0x50))->playMode = UI_PLAY_FORWARD;
+        sceneRecord(node, 7, *(s32 *)(menuCursors + US_JP(0x50, 0x54)))->elementIndex = 0x13;
+        sceneRecord(node, 7, *(s32 *)(menuCursors + US_JP(0x50, 0x54)))->playMode = UI_PLAY_FORWARD;
         sceneRecord(node, 0x42, (s8)lbl_2_bss_33FBCC[0xF])->flags |= UI_FLAG_VISIBLE;
         sceneRecord(node, 0x42, (s8)lbl_2_bss_33FBCC[0xF])->playMode = UI_PLAY_FORWARD;
         lbl_2_bss_33FBCC[0x18] = 1;
@@ -942,13 +942,13 @@ void fn_2_87FB0(DrawingSceneStruct *node) {
         sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0x10])->elementIndex = 0x12;
         sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0x10])->frame = 0;
         sceneRecord(node, 7, (s8)lbl_2_bss_33FBCC[0x10])->playMode = UI_PLAY_FORWARD;
-        sceneRecord(node, 7, *(s32 *)(menuCursors + 0x50))->elementIndex = 0x12;
-        sceneRecord(node, 7, *(s32 *)(menuCursors + 0x50))->playMode = UI_PLAY_FORWARD;
+        sceneRecord(node, 7, *(s32 *)(menuCursors + US_JP(0x50, 0x54)))->elementIndex = 0x12;
+        sceneRecord(node, 7, *(s32 *)(menuCursors + US_JP(0x50, 0x54)))->playMode = UI_PLAY_FORWARD;
         sceneRecord(node, 4, (s8)lbl_2_bss_33FBCC[0x10])->flags |= UI_FLAG_VISIBLE;
         sceneRecord(node, 0x42, (s8)lbl_2_bss_33FBCC[0x10])->flags &= ~UI_FLAG_VISIBLE;
         lbl_2_bss_33FBCC[0x18] = 1;
         lbl_2_bss_33FBCC[0xD] = lbl_2_bss_33FBCC[0x10];
-        *(s32 *)(menuCursors + 0x50) = (s8)lbl_2_bss_33FBCC[0x10];
+        *(s32 *)(menuCursors + US_JP(0x50, 0x54)) = (s8)lbl_2_bss_33FBCC[0x10];
         ((s8 *)lbl_2_bss_33FBCC)[0x10] = -1;
         lbl_2_bss_33FBCC[0x19] = 1;
     }
@@ -968,8 +968,8 @@ void fn_2_87FB0(DrawingSceneStruct *node) {
             }
         }
         if (count == total) {
-            sceneRecord(node, 7, *(s32 *)(menuCursors + 0x50))->elementIndex = 0x13;
-            sceneRecord(node, 7, *(s32 *)(menuCursors + 0x50))->playMode = UI_PLAY_FORWARD;
+            sceneRecord(node, 7, *(s32 *)(menuCursors + US_JP(0x50, 0x54)))->elementIndex = 0x13;
+            sceneRecord(node, 7, *(s32 *)(menuCursors + US_JP(0x50, 0x54)))->playMode = UI_PLAY_FORWARD;
             lbl_2_bss_33FBCC[0x17] = 0;
             lbl_2_bss_33FBCC[0x18] = 0;
             lbl_2_bss_33FBCC[0x19] = 0;
@@ -990,7 +990,7 @@ void fn_2_87998(DrawingSceneStruct *node) {
         fn_2_8A008(node);
         for (i = 0; i < 3; i++) {
             if (lbl_80354768.occupied[i] != 0) {
-                if (*(s32 *)(menuCursors + 0x50) == i) {
+                if (*(s32 *)(menuCursors + US_JP(0x50, 0x54)) == i) {
                     sceneRecord(node, 56, i)->flags |= UI_FLAG_VISIBLE;
                     load_Icon(node, i + 56, 1, 5, i);
                     value = lbl_80354768.files[i]._43BC;
@@ -1038,7 +1038,7 @@ void fn_2_87998(DrawingSceneStruct *node) {
         total = 0;
         for (i = 0; i < 3; i++) {
             if (lbl_80354768.occupied[i] != 0) {
-                if (*(s32 *)(menuCursors + 0x50) == i) {
+                if (*(s32 *)(menuCursors + US_JP(0x50, 0x54)) == i) {
                     if (lbl_80354768.files[i]._1606 == 0 ||
                         (lbl_80354768.files[i]._1606 != 0 && lbl_80354768.files[i]._441B != 0)) {
                         total++;

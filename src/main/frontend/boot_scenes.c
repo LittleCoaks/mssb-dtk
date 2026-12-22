@@ -333,7 +333,12 @@ void fn_8006A500(u32 a, u32 b, f32 alpha) {
 
 void fn_8006A824(u32 a, u32 b, f32 alpha) {
     const struct _GXRenderModeObj* rm = &lbl_80109250;
+#if VERSION >= VERSION_US
     f32 c;
+#else
+    f32 green;
+    f32 blue;
+#endif
 
     GXSetDispCopySrc(0, 0, ((u16*)rm)[2], ((u16*)rm)[3]);
     GXSetDispCopyDst(((u16*)rm)[2], ((u16*)rm)[3]);
@@ -367,22 +372,29 @@ void fn_8006A824(u32 a, u32 b, f32 alpha) {
     GXSetTevAlphaOp(1, 0, 0, 0, 1, 0);
     GXSetNumTevStages(2);
     GXBegin(0x80, 0, 4);
+#if VERSION >= VERSION_US
     c = 220.0f * alpha;
+#define LOGO_COLOR c, 0, 0, 0xFF
+#else
+    green = 70.0f * alpha;
+    blue = 255.0f * alpha;
+#define LOGO_COLOR 0, green, blue, 0xFF
+#endif
     GXPosition3s16(0x75, 0x9A, 0);
     GXColor1u32(0);
-    GXColor4u8(c, 0, 0, 0xFF);
+    GXColor4u8(LOGO_COLOR);
     GXTexCoord2s8(0, 0);
     GXPosition3s16(0x1ED, 0x9A, 0);
     GXColor1u32(0);
-    GXColor4u8(c, 0, 0, 0xFF);
+    GXColor4u8(LOGO_COLOR);
     GXTexCoord2s8(1, 0);
     GXPosition3s16(0x1ED, 0x102, 0);
     GXColor1u32(0);
-    GXColor4u8(c, 0, 0, 0xFF);
+    GXColor4u8(LOGO_COLOR);
     GXTexCoord2s8(1, 1);
     GXPosition3s16(0x75, 0x101, 0);
     GXColor1u32(0);
-    GXColor4u8(c, 0, 0, 0xFF);
+    GXColor4u8(LOGO_COLOR);
     GXTexCoord2s8(0, 1);
 }
 
@@ -640,13 +652,15 @@ void fn_8006B668(void) {
 void fn_8006B78C(void) {
     DrawingSceneStruct* item = currentDrawingItem;
     u8* it = (u8*)item;
-    BOOL flag = TRUE;
     s16 state = *(s16*)(it + 0x34);
+    BOOL flag = TRUE;
 
     switch (state) {
     case 0:
+#if VERSION >= VERSION_US
         enableReset();
         lbl_80366158.resetAllowed = 1;
+#endif
     case 3:
     case 6:
         if (++it[0x38] == 0x1E) {
@@ -719,9 +733,11 @@ void fn_8006BB60(void) {
         break;
     case 1:
         if ((*(u16*)(it + 0x36))-- == 0) {
+#if VERSION >= VERSION_US
             enableReset();
             lbl_80366158.resetAllowed = 1;
-            *(u16*)(it + 0x36) = 0xD98;
+#endif
+            *(u16*)(it + 0x36) = US_JP(0xD98, 0xDB6);
             *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
         }
         break;
@@ -746,9 +762,9 @@ void fn_8006BB60(void) {
 
     BOOT_FADE_REC(it)->mode = 0;
     BOOT_FADE_REC(it)->texA = **(u32**)(it + 0x14);
-    BOOT_FADE_REC(it)->texB = 6;
+    BOOT_FADE_REC(it)->texB = US_JP(6, 4);
     BOOT_FADE_REC(it)->alphaA = (f32)it[0x38] / 30.0f;
-    BOOT_FADE_REC(it)->texC = 7;
+    BOOT_FADE_REC(it)->texC = US_JP(7, 5);
     BOOT_FADE_REC(it)->alphaB = ((f32)it[0x39] / 30.0f) * (f32)it[0x38] / 30.0f;
     BOOT_FADE_REC(it)->unk0 = 0;
     BOOT_FADE_REC(it)->draw = fn_8006AC24;

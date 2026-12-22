@@ -151,7 +151,7 @@ u32 RecordsBookFiles[2][4] = {
 
 UIRecordDescriptor lbl_2_data_1FFB4[49] = {
     { 0, 19, { 0 }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
-    { 0, 291, { 0 }, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 1, { 0 }, 1, 0 },
+    { 0, US_JP(291, 287), { 0 }, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 24, { 0 }, 0xFFFFFFFF, 0, 17, UI_NO_PARENT, 10, { 0 }, 1, 0 },
     { 0, 13, { 0 }, 0xFFFFFFFF, 0, 19, UI_NO_PARENT, 10, { 0 }, 1, 0 },
     { 0, 17, { 0 }, 0xFFFFFFFF, 0, 8, UI_NO_PARENT, 10, { 0 }, 1, 0 },

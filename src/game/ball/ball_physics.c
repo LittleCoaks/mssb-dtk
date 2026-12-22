@@ -190,9 +190,9 @@ void initBallAndGameStateOnLoad(void) {
     g_Ball.timeSinceBallPickedUp = -1;
     g_Ball.matchFramesAndBallAngle.framesSinceLastThrow = -1;
     g_Ball.framesSinceBallHitGroundOrWasCaught = -1;
-    g_Ball.Hit_HorizontalPower = 0x6E;
-    g_Ball.Hit_VerticalAngle = 0x18D;
-    g_Ball.Hit_HorizontalAngle = 0x272;
+    g_Ball.Hit_HorizontalPower = US_JP(0x6E, 0x0F);
+    g_Ball.Hit_VerticalAngle = US_JP(0x18D, 0x0E7);
+    g_Ball.Hit_HorizontalAngle = US_JP(0x272, 0x4E9);
     g_FieldingLogic.locationThrownTo = COVER_LOCATION_NONE;
     g_FieldingLogic.humanSelectedPlaceToThrow = COVER_LOCATION_NONE;
     g_BallsStrikesOuts.outs = 0;

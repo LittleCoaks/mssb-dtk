@@ -487,9 +487,9 @@ void fn_2_18748(void) {
     case 0:
         for (i = 0; i < capSelectState.modelSlotCount; i++) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-                task->charIDs[i] = (&challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6])[menuCursors[4 + task->index]];
+                task->charIDs[i] = (&challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6])[menuCursors[US_JP(4, 5) + task->index]];
             } else {
-                task->charIDs[i] = mapCaptainCursorPositionToCharID[menuCursors[4 + task->index]];
+                task->charIDs[i] = mapCaptainCursorPositionToCharID[menuCursors[US_JP(4, 5) + task->index]];
             }
             if (task->index == 2) {
                 task->index = 0;
@@ -574,9 +574,9 @@ void fn_2_18398(void) {
         mode = Static_Stats_Tables._4744[0x11];
         if (mode == 0) {
             if (gameMode == GAME_TYPE_CHALLENGE) {
-                task->charIDs[task->index] = (&challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6])[menuCursors[4 + (u8)task->index]];
+                task->charIDs[task->index] = (&challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6])[menuCursors[US_JP(4, 5) + (u8)task->index]];
             } else {
-                task->charIDs[task->index] = mapCaptainCursorPositionToCharID[menuCursors[4 + (u8)task->index]];
+                task->charIDs[task->index] = mapCaptainCursorPositionToCharID[menuCursors[US_JP(4, 5) + (u8)task->index]];
             }
             if (task->index == 2) {
                 task->index = 0;
@@ -587,11 +587,11 @@ void fn_2_18398(void) {
             switch (idx) {
             case 0:
             case 1:
-                task->charIDs[idx] = inMemRoster[idx][menuCursors[12 + idx] - (idx * 11 + 2)].stats.CharID;
+                task->charIDs[idx] = inMemRoster[idx][menuCursors[US_JP(12, 13) + idx] - (idx * 11 + 2)].stats.CharID;
                 break;
             case 2:
             case 3:
-                task->charIDs[idx] = menuCursors[6 + idx];
+                task->charIDs[idx] = menuCursors[US_JP(6, 7) + idx];
                 break;
             }
         }

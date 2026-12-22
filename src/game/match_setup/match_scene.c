@@ -228,7 +228,7 @@ void pauseOptionList_init(void) {
         if (g_d_GameSettings.exhibitionMatchInd == 0 && icon == 3) {
             icon = 0x12;
         }
-        load_Icon(scene, i + 3, 1, 0xCF, icon);
+        load_Icon(scene, i + 3, 1, US_JP(0xCF, 0xCE), icon);
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         if (g_Practice.pauseMenuActive != 0) {
@@ -489,8 +489,8 @@ void pauseMenu_ControlsMenu(void) {
         }
     }
     for (i = 0; i < 4; i++) {
-        load_Icon(scene, i + 5, 1, 0x11A, i);
-        load_Icon(scene, i + 0x1D, 1, 0x11A, i);
+        load_Icon(scene, i + 5, 1, US_JP(0x11A, 0x116), i);
+        load_Icon(scene, i + 0x1D, 1, US_JP(0x11A, 0x116), i);
     }
     for (i = 0; i < 2; i++) {
         if (i == 0) {
@@ -498,23 +498,23 @@ void pauseMenu_ControlsMenu(void) {
         } else {
             base = 0x21;
         }
-        load_Icon(scene, base, 1, 0x116, lbl_3_data_E0D0[0]);
-        load_Icon(scene, base, 2, 0x116, lbl_3_data_E0D0[1]);
+        load_Icon(scene, base, 1, US_JP(0x116, 0x112), lbl_3_data_E0D0[0]);
+        load_Icon(scene, base, 2, US_JP(0x116, 0x112), lbl_3_data_E0D0[1]);
         if (inningSetting.controlOptions[g_GameLogic.teams[i]].easyBatting) {
             REC(scene, base)->frame = 0xA0000;
         }
-        load_Icon(scene, base + 1, 1, 0x116, lbl_3_data_E0D0[2]);
-        load_Icon(scene, base + 1, 2, 0x116, lbl_3_data_E0D0[3]);
+        load_Icon(scene, base + 1, 1, US_JP(0x116, 0x112), lbl_3_data_E0D0[2]);
+        load_Icon(scene, base + 1, 2, US_JP(0x116, 0x112), lbl_3_data_E0D0[3]);
         if (inningSetting.controlOptions[g_GameLogic.teams[i]].autoFielding) {
             REC(scene, base + 1)->frame = 0xA0000;
         }
-        load_Icon(scene, base + 2, 1, 0x116, lbl_3_data_E0D0[4]);
-        load_Icon(scene, base + 2, 2, 0x116, lbl_3_data_E0D0[5]);
+        load_Icon(scene, base + 2, 1, US_JP(0x116, 0x112), lbl_3_data_E0D0[4]);
+        load_Icon(scene, base + 2, 2, US_JP(0x116, 0x112), lbl_3_data_E0D0[5]);
         if (inningSetting.controlOptions[g_GameLogic.teams[i]].autoRunning) {
             REC(scene, base + 2)->frame = 0xA0000;
         }
-        load_Icon(scene, base + 3, 1, 0x116, lbl_3_data_E0D0[7]);
-        load_Icon(scene, base + 3, 2, 0x116, lbl_3_data_E0D0[6]);
+        load_Icon(scene, base + 3, 1, US_JP(0x116, 0x112), lbl_3_data_E0D0[7]);
+        load_Icon(scene, base + 3, 2, US_JP(0x116, 0x112), lbl_3_data_E0D0[6]);
         if (!inningSetting.controlOptions[g_GameLogic.teams[i]].dropSpot) {
             REC(scene, base + 3)->frame = 0xA0000;
         }

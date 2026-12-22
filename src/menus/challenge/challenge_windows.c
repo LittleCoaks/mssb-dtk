@@ -337,13 +337,13 @@ void fn_2_38D44(void) {
         }
         break;
     case 2:
-        BSS_1A8234_U8(0x2680) = TRUE;
+        BSS_1A8234_U8(US_JP(0x2680, 0x267F)) = TRUE;
         cur->timer = 0x5A;
         cur->state = 3;
         break;
     case 3:
         if (cur->timer-- == 0) {
-            BSS_1A8234_U8(0x286A) = TRUE;
+            BSS_1A8234_U8(US_JP(0x286A, 0x2869)) = TRUE;
             cur->state = 4;
         }
         break;
@@ -718,7 +718,7 @@ void fn_2_37F04(void) {
         settings->challengeShopItemActive[idx] = FALSE;
         challengeState->previousShopItem = -1;
         challengeState->currentShopItem = -1;
-        BSS_1A8234_U8(0x281C) = TRUE;
+        BSS_1A8234_U8(US_JP(0x281C, 0x281B)) = TRUE;
         cur->timer = 0x3C;
         cur->state = 3;
         break;
@@ -749,7 +749,7 @@ void fn_2_37D98(void) {
     switch (cur->state) {
     case 0:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        cur->timer = 0x26AE;
+        cur->timer = US_JP(0x26AE, 0x22BD);
         cur->sub = 0;
         BSS_1A8234_U8(0x264B) = TRUE;
         cur->state = 1;

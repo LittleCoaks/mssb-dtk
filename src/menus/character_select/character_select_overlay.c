@@ -210,17 +210,17 @@ void css_updateOverlay(void) {
             for (i = 0; i < 4; i++) {
                 CHANNEL_RECORD(scene, i, 3)->rgba &= ~0xFF;
             }
-            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 3)->playMode = UI_PLAY_FORWARD;
-            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 3)->rgba = (CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 3)->rgba & ~0xFF) | 0xFF;
-            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 7)->frame = 0;
-            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 7)->playMode = UI_PLAY_FORWARD;
+            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[US_JP(19, 20)]], 3)->playMode = UI_PLAY_FORWARD;
+            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[US_JP(19, 20)]], 3)->rgba = (CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[US_JP(19, 20)]], 3)->rgba & ~0xFF) | 0xFF;
+            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[US_JP(19, 20)]], 7)->frame = 0;
+            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[US_JP(19, 20)]], 7)->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
             gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_PLAYING;
         }
         if (gameSetUpStep.stepFlags[5][0] == SET_UP_STEP_PLAYING) {
             s32 ready = isAnimationDone(scene, 0, 0x16);
 
-            ready += isAnimationDone(scene, lbl_803CB8D0[menuCursors[19]] + 7, 5);
+            ready += isAnimationDone(scene, lbl_803CB8D0[menuCursors[US_JP(19, 20)]] + 7, 5);
             if (ready == 2) {
                 gameSetUpStep.currentCharacterSelectProcess[1] = 0;
                 makeCursorMovable(0);
@@ -250,15 +250,15 @@ void css_updateOverlay(void) {
                 CHANNEL_RECORD(scene, i, 7)->frame = 0;
                 CHANNEL_RECORD(scene, i, 3)->rgba &= ~0xFF;
             }
-            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 3)->playMode = UI_PLAY_FORWARD;
-            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 3)->rgba = (CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 3)->rgba & ~0xFF) | 0xFF;
-            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 7)->frame = 0;
-            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 7)->playMode = UI_PLAY_FORWARD;
+            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[US_JP(19, 20)]], 3)->playMode = UI_PLAY_FORWARD;
+            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[US_JP(19, 20)]], 3)->rgba = (CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[US_JP(19, 20)]], 3)->rgba & ~0xFF) | 0xFF;
+            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[US_JP(19, 20)]], 7)->frame = 0;
+            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[US_JP(19, 20)]], 7)->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
             gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_PLAYING;
         }
         if (gameSetUpStep.stepFlags[5][0] == SET_UP_STEP_PLAYING) {
-            if (maybeCheckAndResetGrapicsElement(scene, lbl_803CB8D0[menuCursors[19]] + 7, 5)) {
+            if (maybeCheckAndResetGrapicsElement(scene, lbl_803CB8D0[menuCursors[US_JP(19, 20)]] + 7, 5)) {
                 makeCursorMovable(0);
                 gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_DONE;
             }

@@ -991,7 +991,7 @@ void fn_2_3E058(void) {
         }
         break;
     case 3:
-        largeMenuTable[0x162679] = TRUE;
+        largeMenuTable[US_JP(0x162679, 0x162678)] = TRUE;
         node->timer = 200;
         node->phase = 4;
         break;

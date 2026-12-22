@@ -108,7 +108,7 @@ void fn_2_35A14(TextScene *scene, TextHandleRec *rec) {
         rec->state = 0x26;
         break;
     case 2:
-        load_Icon(scene, rec->handle, 1, 0xCF, rec->unk10);
+        load_Icon(scene, rec->handle, 1, US_JP(0xCF, 0xCE), rec->unk10);
         nodeShow(nodeOf(scene, rec));
         nodeSetFrame(nodeOf(scene, rec), 0);
         nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
@@ -293,7 +293,7 @@ void fn_2_3523C(TextScene *scene, TextHandleRec *rec) {
         nodeHide(nodeOf(scene, rec));
         REC_S16(rec, 0x12) = 0xFF;
         REC_S16(rec, 0x14) = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle,
-                                                       (u16)rec->unk10, TEXT_BANK_CHALLENGE, 0x312, 0);
+                                                       (u16)rec->unk10, TEXT_BANK_CHALLENGE, US_JP(0x312, 0x316), 0);
         rec->state = 0x26;
         break;
     case 2:
@@ -385,11 +385,11 @@ void fn_2_34D70(TextScene *scene, TextHandleRec *rec) {
         nodeHide(nodeOf(scene, rec));
         REC_S16(rec, 0x12) = 0xFF;
         REC_S16(rec, 0x14) = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle,
-                                                       (u16)rec->unk10, TEXT_BANK_CHALLENGE, 0x306, 0);
+                                                       (u16)rec->unk10, TEXT_BANK_CHALLENGE, US_JP(0x306, 0x30A), 0);
         rec->state = 0x26;
         break;
     case 2:
-        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), TEXT_BANK_CHALLENGE, bank8248U8(0x4415) + 0x305);
+        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), TEXT_BANK_CHALLENGE, bank8248U8(0x4415) + US_JP(0x305, 0x309));
         nodeShow(nodeOf(scene, rec));
         screenBlockSet2F(REC_S16(rec, 0x14), 1);
         rec->state = 3;
@@ -457,7 +457,7 @@ void fn_2_349F8(TextScene *scene, TextHandleRec *rec) {
         break;
     case 2:
         nodeSetFrame(nodeOf(scene, rec), 0);
-        load_Icon(scene, rec->handle, 1, 0xCD, bank8248U8(0x4415) - 1);
+        load_Icon(scene, rec->handle, 1, US_JP(0xCD, 0xCC), bank8248U8(0x4415) - 1);
         nodeShow(nodeOf(scene, rec));
         nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
         rec->state = 0x25;

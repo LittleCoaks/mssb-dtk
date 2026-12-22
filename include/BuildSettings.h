@@ -12,6 +12,13 @@
 #define VERSION VERSION_US
 #endif
 
+/* A value that differs between the Japanese builds and the later ones, such as a sprite or text number. */
+#if VERSION >= VERSION_US
+#define US_JP(us, jp) us
+#else
+#define US_JP(us, jp) jp
+#endif
+
 // The following are constants that mods might be interested in tweaking.
 // #define GENERATOR_CACHE_HEAP_SIZE 0xA000
 // #define CHALLENGE_COURSE_COUNT    30

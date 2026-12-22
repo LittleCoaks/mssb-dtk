@@ -234,7 +234,7 @@ void kinoko_setRibbonHead(RibbonPoint* p, s8 bone, int frame) {
 // .text:0x0016B488 size:0x12C mapped:0x807AA51C
 void kinoko_getBonePos(Vec* pos, s8 bone) {
     if (pos == NULL) {
-        OSPanic("kinoko.c", 0x11C, "Ribbon Effect Pos Data None\n");
+        OSPanic("kinoko.c", US_JP(0x11C, 0x11D), "Ribbon Effect Pos Data None\n");
     }
     memset(pos, 0, sizeof(Vec));
     if (!getAnimationCollisionOffset(RIBBON_STATE.playerSlot, bone, pos)) {

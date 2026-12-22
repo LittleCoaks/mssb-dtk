@@ -218,8 +218,8 @@ void fn_2_3AF08(void) {
         RECORD_SELECTED = 0;
         RECORD_COLUMN = 1;
         RECORD_ROW = 0;
-        *UI(0x267B) = TRUE;
-        *UI(0x267E) = TRUE;
+        *UI(US_JP(0x267B, 0x267A)) = TRUE;
+        *UI(US_JP(0x267E, 0x267D)) = TRUE;
         menuNumber[3] = challengeState->difficulty;
         insertSceneTask(initMenuHeaderScene, 0);
         menuNumber[0] = MENU_HEADER_CHALLENGE_PLAYER_GROWTH;
@@ -233,7 +233,7 @@ void fn_2_3AF08(void) {
         break;
     case 4:
         item->timer = 40;
-        *UI(0x267C) = TRUE;
+        *UI(US_JP(0x267C, 0x267B)) = TRUE;
         item->phase = 5;
         break;
     case 5:
@@ -244,15 +244,15 @@ void fn_2_3AF08(void) {
         buttons = pressedButtons();
         if (buttons & INPUT_TRIGGER_L) {
             WORK_S16(0x7730) = 1;
-            *UI(0x293A) = TRUE;
-            *UI(0x2866) = TRUE;
+            *UI(US_JP(0x293A, 0x2939)) = TRUE;
+            *UI(US_JP(0x2866, 0x2865)) = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             item->timer = 50;
             item->phase = 7;
         } else if (buttons & INPUT_TRIGGER_R) {
             WORK_S16(0x7730) = 1;
-            *UI(0x2980) = TRUE;
-            *UI(0x2866) = TRUE;
+            *UI(US_JP(0x2980, 0x297F)) = TRUE;
+            *UI(US_JP(0x2866, 0x2865)) = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             item->timer = 50;
             item->phase = 7;
@@ -269,7 +269,7 @@ void fn_2_3AF08(void) {
                 sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
             }
         } else if (buttons & INPUT_BUTTON_B) {
-            *UI(0x2866) = TRUE;
+            *UI(US_JP(0x2866, 0x2865)) = TRUE;
             item->timer = 40;
             item->phase = 14;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
@@ -291,7 +291,7 @@ void fn_2_3AF08(void) {
     case 10:
         item->timer = 30;
         setMenu(MENU_HEADER_CHALLENGE_ITEM_HISTORY);
-        *UI(0x267D) = TRUE;
+        *UI(US_JP(0x267D, 0x267C)) = TRUE;
         item->phase = 11;
         break;
     case 11:
@@ -301,22 +301,22 @@ void fn_2_3AF08(void) {
         buttons = pressedButtons();
         if (buttons & INPUT_TRIGGER_L) {
             WORK_S16(0x7730) = 6;
-            *UI(0x293A) = TRUE;
-            *UI(0x2867) = TRUE;
+            *UI(US_JP(0x293A, 0x2939)) = TRUE;
+            *UI(US_JP(0x2867, 0x2866)) = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             item->timer = 30;
             setMenu(MENU_HEADER_CHALLENGE_PLAYER_GROWTH);
             item->phase = 13;
         } else if (buttons & INPUT_TRIGGER_R) {
             WORK_S16(0x7730) = 6;
-            *UI(0x2980) = TRUE;
-            *UI(0x2867) = TRUE;
+            *UI(US_JP(0x2980, 0x297F)) = TRUE;
+            *UI(US_JP(0x2867, 0x2866)) = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             item->timer = 30;
             setMenu(MENU_HEADER_CHALLENGE_PLAYER_GROWTH);
             item->phase = 13;
         } else if (buttons & INPUT_BUTTON_B) {
-            *UI(0x2867) = TRUE;
+            *UI(US_JP(0x2867, 0x2866)) = TRUE;
             item->timer = 30;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
             item->phase = 14;
@@ -337,8 +337,8 @@ void fn_2_3AF08(void) {
     case 16:
         challengeState->_44F2 = 0;
         menuNumber[0x26] = TRUE;
-        *UI(0x2865) = TRUE;
-        *UI(0x2868) = TRUE;
+        *UI(US_JP(0x2865, 0x2864)) = TRUE;
+        *UI(US_JP(0x2868, 0x2867)) = TRUE;
         item->timer = 50;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         item->phase = 17;
@@ -362,7 +362,7 @@ void fn_2_3A8FC(void) {
     u16 buttons;
     switch (item->phase) {
     case 0:
-        setRecordAnimation(0x267F, 0x2651);
+        setRecordAnimation(US_JP(0x267F, 0x267E), 0x2651);
         item->timer = 12;
         item->phase = 1;
         break;
@@ -407,23 +407,23 @@ void fn_2_3A8FC(void) {
         buttons = repeatButtons();
         if ((buttons & INPUT_BUTTON_UP) || (buttons & INPUT_BUTTON_DOWN)) {
             if (lbl_2_data_122A8[RECORD_MENU_SIZE][1] != 0) {
-                setRecordAnimation(0x270B, 0x26DD);
+                setRecordAnimation(US_JP(0x270B, 0x270A), 0x26DD);
                 item->phase = 3;
                 break;
             }
         } else if ((buttons & INPUT_BUTTON_LEFT) || (buttons & INPUT_BUTTON_RIGHT)) {
-            setRecordAnimation(0x270B, 0x26DD);
+            setRecordAnimation(US_JP(0x270B, 0x270A), 0x26DD);
             item->phase = 3;
             break;
         }
         buttons = pressedButtons();
         if (buttons & INPUT_BUTTON_A) {
-            setRecordAnimation(0x2869, 0x283B);
+            setRecordAnimation(US_JP(0x2869, 0x2868), 0x283B);
             item->timer = 12;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             item->phase = 4;
         } else if (buttons & INPUT_BUTTON_B) {
-            setRecordAnimation(0x2869, 0x283B);
+            setRecordAnimation(US_JP(0x2869, 0x2868), 0x283B);
             item->timer = 12;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
             item->phase = 4;
@@ -482,8 +482,8 @@ void fn_2_399C0(void) {
         RECORD_COLUMN = 1;
         RECORD_ROW = 0;
         if ((s8)challengeState->_44F3[1] == 0) {
-            *UI(0x2681) = TRUE;
-            *UI(0x2682) = TRUE;
+            *UI(US_JP(0x2681, 0x2680)) = TRUE;
+            *UI(US_JP(0x2682, 0x2681)) = TRUE;
         } else {
             *UI(0x2652) = TRUE;
             *UI(0x2653) = TRUE;
@@ -534,8 +534,8 @@ void fn_2_399C0(void) {
                 setMenu(44);
             }
             if ((s8)challengeState->_44F3[1] == 0) {
-                *UI(0x2685) = TRUE;
-                *UI(0x270E) = TRUE;
+                *UI(US_JP(0x2685, 0x2684)) = TRUE;
+                *UI(US_JP(0x270E, 0x270D)) = TRUE;
             } else {
                 *UI(0x2656) = TRUE;
                 *UI(0x26DF) = TRUE;
@@ -543,7 +543,7 @@ void fn_2_399C0(void) {
             *WORK(0x78F6) = TRUE;
         }
         if ((s8)challengeState->_44F3[1] == 0) {
-            *UI(0x2684) = TRUE;
+            *UI(US_JP(0x2684, 0x2683)) = TRUE;
         } else {
             *UI(0x2655) = TRUE;
         }
@@ -575,9 +575,9 @@ void fn_2_399C0(void) {
                 setMenu(44);
             }
             if ((s8)challengeState->_44F3[1] == 0) {
-                *UI(0x2685) = TRUE;
-                *UI(0x270E) = TRUE;
-                *UI(0x2710) = TRUE;
+                *UI(US_JP(0x2685, 0x2684)) = TRUE;
+                *UI(US_JP(0x270E, 0x270D)) = TRUE;
+                *UI(US_JP(0x2710, 0x270F)) = TRUE;
             } else {
                 *UI(0x2656) = TRUE;
                 *UI(0x26DF) = TRUE;
@@ -633,7 +633,7 @@ void fn_2_399C0(void) {
         if ((repeatButtons() & INPUT_BUTTON_UP) || (repeatButtons() & INPUT_BUTTON_DOWN) ||
             (repeatButtons() & INPUT_BUTTON_LEFT) || (repeatButtons() & INPUT_BUTTON_RIGHT)) {
             if ((s8)challengeState->_44F3[1] == 0) {
-                *UI(0x27E3) = TRUE;
+                *UI(US_JP(0x27E3, 0x27E2)) = TRUE;
             } else {
                 *UI(0x27B4) = TRUE;
             }
@@ -658,7 +658,7 @@ void fn_2_399C0(void) {
             RECORD_COLUMN = 5;
             RECORD_SELECTED = lbl_2_data_29700[RECORD_COLUMN + RECORD_ROW * 6];
             if ((s8)challengeState->_44F3[1] == 0) {
-                *UI(0x27E3) = TRUE;
+                *UI(US_JP(0x27E3, 0x27E2)) = TRUE;
             } else {
                 *UI(0x27B4) = TRUE;
             }
@@ -682,8 +682,8 @@ void fn_2_399C0(void) {
         break;
     case 12:
         if ((s8)challengeState->_44F3[1] == 0) {
-            *UI(0x286F) = TRUE;
-            *UI(0x286E) = TRUE;
+            *UI(US_JP(0x286F, 0x286E)) = TRUE;
+            *UI(US_JP(0x286E, 0x286D)) = TRUE;
             cur->timer = 40;
             cur->phase = 13;
         } else {
@@ -706,8 +706,8 @@ void fn_2_399C0(void) {
         menuNumber[0x26] = TRUE;
         challengeState->_44F2 = 0;
         if ((s8)challengeState->_44F3[1] == 0) {
-            *UI(0x286B) = TRUE;
-            *UI(0x286C) = TRUE;
+            *UI(US_JP(0x286B, 0x286A)) = TRUE;
+            *UI(US_JP(0x286C, 0x286B)) = TRUE;
             cur->timer = 50;
         } else {
             cur->timer = 1;

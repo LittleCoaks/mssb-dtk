@@ -1383,11 +1383,11 @@ static u8 lbl_1_data_A938[8] = {
 };
 
 static void * lbl_1_data_A940[4] = {
-    (void *)0x0, (void *)0x200, (void *)0x18AAF800, (void *)0x15450,
+    (void *)0x0, (void *)0x200, (void *)US_JP(0x18AAF800, 0x18AA0800), (void *)0x15450,
 };
 
 static void * lbl_1_data_A950[10] = {
-    (void *)0x40B, (void *)0x400204C0, (void *)0x191C1800, (void *)0x13FCC,
+    (void *)0x40B, (void *)0x400204C0, (void *)US_JP(0x191C1800, 0x191C1000), (void *)0x13FCC,
     (void *)0x3030000, (void *)0x0, (void *)0x0, (void *)0x0, "HAND", "GLOVE",
 };
 

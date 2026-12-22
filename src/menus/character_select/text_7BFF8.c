@@ -232,7 +232,7 @@ void cssAction_case9(MenuScene *scene, s32 channel) {
 
     if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-            captain = mapCaptainCursorPositionToCharID[menuCursors[channel + 4]];
+            captain = mapCaptainCursorPositionToCharID[menuCursors[channel + US_JP(4, 5)]];
             previousCaptain = mapCaptainCursorPositionToCharID[cursorPositions.cursor[channel]];
         } else if (channel != 0) {
             captain = previousCaptain = *(s8 *)&g_Challenge.opponentCaptainCharID;
@@ -256,7 +256,7 @@ void cssAction_case9(MenuScene *scene, s32 channel) {
         CHANNEL_RECORD(scene, channel, 0x82)->flags &= ~UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, 0x7A)->flags &= ~UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, 0x82)->frame = captainIDMappings[Static_Stats_Tables.captainSelectedID[1]] << 16;
-        CHANNEL_RECORD(scene, channel, 0x7E)->frame = menuCursors[channel + 4] << 16;
+        CHANNEL_RECORD(scene, channel, 0x7E)->frame = menuCursors[channel + US_JP(4, 5)] << 16;
         CHANNEL_RECORD(scene, channel, 0x7A)->frame = Static_Stats_Tables.playerNumberByPort[1] << 16;
         SCENE_RECORD(scene, 0x84)->flags &= ~UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, 0x97)->elementIndex = 0x77;

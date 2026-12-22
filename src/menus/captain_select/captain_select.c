@@ -246,7 +246,7 @@ void captainSelect_handleInputs(int port) {
     controllerInputStruct input;
     s32 prevVal, origVal, curVal, mappedID;
     s32 i;
-    s32 cIdx4 = Static_Stats_Tables.playerNumberByPort[(u8)port] + 4;
+    s32 cIdx4 = Static_Stats_Tables.playerNumberByPort[(u8)port] + US_JP(4, 5);
     s32 slot = gameSetUpStep.portCaptainSlot[(u8)port];
     u8 p = (u8)port;
 
@@ -331,21 +331,21 @@ commonTail:
     if (menuControlVariables->previousScreen == MENU_SCREEN_CHARACTER_SELECT &&
         Static_Stats_Tables.captainSelectedID[(u8)port] != CHAR_ID_NONE &&
         g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
-        add_or_RemoveCharToATeam(0, mapCaptainCursorPositionToCharID[menuCursors[4]], TRUE);
+        add_or_RemoveCharToATeam(0, mapCaptainCursorPositionToCharID[menuCursors[US_JP(4, 5)]], TRUE);
         for (i = 0; i < 2; i++) {
             s8 cIdx = Static_Stats_Tables.playerNumberByPort[i];
             switch (cIdx) {
             case 0:
-                storeCursorLocOrCharIDs(0, menuCursors[4 + i], -1, -1, -1);
+                storeCursorLocOrCharIDs(0, menuCursors[US_JP(4, 5) + i], -1, -1, -1);
                 break;
             case 1:
-                storeCursorLocOrCharIDs(0, -1, menuCursors[4 + i], -1, -1);
+                storeCursorLocOrCharIDs(0, -1, menuCursors[US_JP(4, 5) + i], -1, -1);
                 break;
             case 2:
-                storeCursorLocOrCharIDs(0, -1, -1, menuCursors[4 + i], -1);
+                storeCursorLocOrCharIDs(0, -1, -1, menuCursors[US_JP(4, 5) + i], -1);
                 break;
             case 3:
-                storeCursorLocOrCharIDs(0, -1, -1, -1, menuCursors[4 + i]);
+                storeCursorLocOrCharIDs(0, -1, -1, -1, menuCursors[US_JP(4, 5) + i]);
                 break;
             }
         }
@@ -357,7 +357,7 @@ commonTail:
         goto callScreenInputs;
     }
 
-    cursorPositions.cursor[p] = menuCursors[4 + slot];
+    cursorPositions.cursor[p] = menuCursors[US_JP(4, 5) + slot];
     {
         origVal = menuCursors[cIdx4];
         do {
@@ -368,7 +368,7 @@ commonTail:
         } while (Static_Stats_Tables.charOnCharacterGridSelected[mappedID] != 0 && origVal != curVal && prevVal != curVal);
     }
 
-    if (menuCursors[4 + (u8)port] == menuCursors[4 + ((u8)port ^ 1)]) {
+    if (menuCursors[US_JP(4, 5) + (u8)port] == menuCursors[US_JP(4, 5) + ((u8)port ^ 1)]) {
         if (g_MatchInfo.player2Ind2 != 0) {
             menuCursors[cIdx4]++;
             if (menuCursors[cIdx4] >= 0xC) {
@@ -430,7 +430,7 @@ void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16
                         break;
                     }
                 }
-                menuCursors[4 + (u8)gameSetUpStep.portCaptainSlot[port]] = val;
+                menuCursors[US_JP(4, 5) + (u8)gameSetUpStep.portCaptainSlot[port]] = val;
                 updateCharacterSelectProcessCode(gameSetUpStep.portCaptainSlot[port], CHAR_SELECT_PROCESS_CAP_CURSOR_MOVE);
             } else {
                 u8 *table;
@@ -444,7 +444,7 @@ void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16
                     }
                     table++;
                 }
-                menuCursors[4] = val;
+                menuCursors[US_JP(4, 5)] = val;
                 challengeCaptainRelated();
                 lbl_803CBBC4[0] = 3;
             }
@@ -515,7 +515,7 @@ void captainSelect_APress(u8 port) {
         }
 
         Static_Stats_Tables.captainSelectedID[0] =
-            (&challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6])[menuCursors[4]];
+            (&challengeCaptainCharIDArray[superstarUnlocked[0xF4] * 6])[menuCursors[US_JP(4, 5)]];
         capSelectState.captainLocked[0] = TRUE;
         capSelectState.playCaptainVoice[0] = TRUE;
         fn_8004D4F0(Static_Stats_Tables.playerNumberByPort[0], Static_Stats_Tables.captainSelectedID[0], TRUE);
@@ -537,7 +537,7 @@ void captainSelect_APress(u8 port) {
         return;
     }
 
-    Static_Stats_Tables.captainSelectedID[port] = mapCaptainCursorPositionToCharID[menuCursors[4 + (u8)port]];
+    Static_Stats_Tables.captainSelectedID[port] = mapCaptainCursorPositionToCharID[menuCursors[US_JP(4, 5) + (u8)port]];
 
     if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && port != 0) {
         if (Static_Stats_Tables.playerNumberByPort[0] == 0) {
@@ -551,7 +551,7 @@ void captainSelect_APress(u8 port) {
 
     capSelectState.captainLocked[port] = TRUE;
     capSelectState.playCaptainVoice[port] = TRUE;
-    Static_Stats_Tables.charOnCharacterGridSelected[mapCaptainCursorPositionToCharID[menuCursors[4 + (u8)port]]] = TRUE;
+    Static_Stats_Tables.charOnCharacterGridSelected[mapCaptainCursorPositionToCharID[menuCursors[US_JP(4, 5) + (u8)port]]] = TRUE;
 
     if (port != 0) {
         return;
@@ -572,33 +572,33 @@ void captainSelect_APress(u8 port) {
         captainIdx = (Static_Stats_Tables.playerNumberByPort[0] == 0);
         charSelectStruct.ports.player[captainIdx] = 1;
 
-        if (menuCursors[4] == 0) {
-            menuCursors[5] = 1;
+        if (menuCursors[US_JP(4, 5)] == 0) {
+            menuCursors[US_JP(5, 6)] = 1;
         } else {
-            menuCursors[5] = 0;
+            menuCursors[US_JP(5, 6)] = 0;
         }
 
         switch (captainIdx) {
         case 0:
-            val = menuCursors[5];
+            val = menuCursors[US_JP(5, 6)];
             storeCursorLocOrCharIDs(0, val, -1, -1, -1);
             break;
         case 1:
-            val = menuCursors[5];
+            val = menuCursors[US_JP(5, 6)];
             storeCursorLocOrCharIDs(0, -1, val, -1, -1);
             break;
         case 2:
-            val = menuCursors[5];
+            val = menuCursors[US_JP(5, 6)];
             storeCursorLocOrCharIDs(0, -1, -1, val, -1);
             break;
         case 3:
-            val = menuCursors[5];
+            val = menuCursors[US_JP(5, 6)];
             storeCursorLocOrCharIDs(0, -1, -1, -1, val);
             break;
         }
     }
 
-    val = menuCursors[5];
+    val = menuCursors[US_JP(5, 6)];
     cursorPositions.cursor[1] = val;
     loadNewCaptainModelOnCapSelectScreen(val, -1, 1, TRUE);
 }
@@ -714,8 +714,8 @@ void captainSelect_randomizeCaptainForSlot(int slot) {
     int chosen[2];
     int i;
 
-    chosen[0] = captainIDOrderedOnCapSS[menuCursors[4]];
-    chosen[1] = captainIDOrderedOnCapSS[menuCursors[5]];
+    chosen[0] = captainIDOrderedOnCapSS[menuCursors[US_JP(4, 5)]];
+    chosen[1] = captainIDOrderedOnCapSS[menuCursors[US_JP(5, 6)]];
     do {
         chosen[slot] = randomRange(0, 0x13);
         for (i = 0; i < 12; i++) {
@@ -726,7 +726,7 @@ void captainSelect_randomizeCaptainForSlot(int slot) {
     } while (i == 12 || chosen[0] == chosen[1]);
     {
         int *entry = &menuCursors[slot];
-        entry[4] = i;
+        entry[US_JP(4, 5)] = i;
     }
 }
 
@@ -748,19 +748,19 @@ void captainSelect_handleCursor(u8 port, controllerInputStruct *input) {
 
         switch (captainIdx) {
         case 0:
-            val = menuCursors[4 + (u8)port];
+            val = menuCursors[US_JP(4, 5) + (u8)port];
             storeCursorLocOrCharIDs(0, val, -1, -1, -1);
             break;
         case 1:
-            val = menuCursors[4 + (u8)port];
+            val = menuCursors[US_JP(4, 5) + (u8)port];
             storeCursorLocOrCharIDs(0, -1, val, -1, -1);
             break;
         case 2:
-            val = menuCursors[4 + (u8)port];
+            val = menuCursors[US_JP(4, 5) + (u8)port];
             storeCursorLocOrCharIDs(0, -1, -1, val, -1);
             break;
         case 3:
-            val = menuCursors[4 + (u8)port];
+            val = menuCursors[US_JP(4, 5) + (u8)port];
             storeCursorLocOrCharIDs(0, -1, -1, -1, val);
             break;
         }
@@ -774,7 +774,7 @@ void captainSelect_handleCursor(u8 port, controllerInputStruct *input) {
                 break;
             }
         }
-        menuCursors[4 + (u8)port] = val;
+        menuCursors[US_JP(4, 5) + (u8)port] = val;
     } else {
         u8 *table;
         charID = challengeCaptainSelect_returnsCharID(input->currentHeldInput, input->newInput, input->processedInput);
@@ -787,7 +787,7 @@ void captainSelect_handleCursor(u8 port, controllerInputStruct *input) {
             }
             table++;
         }
-        menuCursors[4] = val;
+        menuCursors[US_JP(4, 5)] = val;
     }
 }
 
@@ -838,7 +838,7 @@ void checkForNewPlayer(void) {
         Static_Stats_Tables.playerNumberByPort[1] = port;
         gameSetUpStep.portCaptainSlot[0] = 0;
         gameSetUpStep.portCaptainSlot[1] = 1;
-        if (Static_Stats_Tables.charOnCharacterGridSelected[CHAR_ID_MARIO] != 0 || menuCursors[4] == 0) {
+        if (Static_Stats_Tables.charOnCharacterGridSelected[CHAR_ID_MARIO] != 0 || menuCursors[US_JP(4, 5)] == 0) {
             cursorPositions.cursor[1] = 1;
         } else {
             cursorPositions.cursor[1] = 0;
@@ -848,29 +848,29 @@ void checkForNewPlayer(void) {
         g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_2_PLAYER_GAME;
         g_TeamManagement.capSS_isRandomizingCursor[1] = FALSE;
         charSelectStruct.ports.choice[1] = -1;
-        if (menuCursors[4] == 0) {
-            menuCursors[5] = 1;
+        if (menuCursors[US_JP(4, 5)] == 0) {
+            menuCursors[US_JP(5, 6)] = 1;
         } else {
-            menuCursors[5] = 0;
+            menuCursors[US_JP(5, 6)] = 0;
         }
         charSelectStruct.ports.player[Static_Stats_Tables.playerNumberByPort[1]] = 0;
         switch (Static_Stats_Tables.playerNumberByPort[1]) {
         case 0:
-            storeCursorLocOrCharIDs(0, menuCursors[5], -1, -1, -1);
+            storeCursorLocOrCharIDs(0, menuCursors[US_JP(5, 6)], -1, -1, -1);
             break;
         case 1:
-            storeCursorLocOrCharIDs(0, -1, menuCursors[5], -1, -1);
+            storeCursorLocOrCharIDs(0, -1, menuCursors[US_JP(5, 6)], -1, -1);
             break;
         case 2:
-            storeCursorLocOrCharIDs(0, -1, -1, menuCursors[5], -1);
+            storeCursorLocOrCharIDs(0, -1, -1, menuCursors[US_JP(5, 6)], -1);
             break;
         case 3:
-            storeCursorLocOrCharIDs(0, -1, -1, -1, menuCursors[5]);
+            storeCursorLocOrCharIDs(0, -1, -1, -1, menuCursors[US_JP(5, 6)]);
             break;
         }
         prev = -1;
-        while (!loadNewCaptainModelOnCapSelectScreen(menuCursors[5], prev, 1, 1)) {
-            prev = menuCursors[5];
+        while (!loadNewCaptainModelOnCapSelectScreen(menuCursors[US_JP(5, 6)], prev, 1, 1)) {
+            prev = menuCursors[US_JP(5, 6)];
         }
         Static_Stats_Tables.unk4704 = 0;
         if (cssWork.zMenuOpen[1] != 0) {

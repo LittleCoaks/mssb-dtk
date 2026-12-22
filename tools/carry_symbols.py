@@ -334,6 +334,11 @@ def pair_functions(us, jp, fixed, banned):
                     if A[alo + i].name not in banned:
                         got[alo + i] = (blo + j, "medium" if sim[i][j] >= 0.8 else "low", f"similar code {sim[i][j]:.2f}")
                     i, j = i + 1, j + 1
+        # dtk makes a function of its own from a last blr that only a jump table reaches.
+        taken = {j for j, _, _ in got.values()}
+        for i, (j, _, _) in got.items():
+            if j + 1 < len(B) and j + 1 not in taken and A[i].size == B[j].size + 4 and B[j + 1].size == 4 and B[j + 1].addr == B[j].addr + B[j].size:
+                B[j].size += 4
         out += [(A[i], B[j], c, r, ka[i][1], kb[j][1]) for i, (j, c, r) in sorted(got.items())]
     return out
 

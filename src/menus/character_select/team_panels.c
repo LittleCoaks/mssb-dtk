@@ -126,8 +126,8 @@ void css_initTeamPanelsTask(void) {
     SCENE_RECORD(scene, 0x84)->flags &= ~UI_FLAG_VISIBLE;
     SCENE_RECORD(scene, 0xAE)->flags &= ~UI_FLAG_VISIBLE;
     SCENE_RECORD(scene, 0xAF)->flags &= ~UI_FLAG_VISIBLE;
-    STATS_U8(0x48B2) = 0;
-    STATS_U8(0x48B1) = 0;
+    STATS_U8(US_JP(0x48B2, 0x48B1)) = 0;
+    STATS_U8(US_JP(0x48B1, 0x48B0)) = 0;
     *(s16 *)((u8 *)&Static_Stats_Tables + 0x4760) = 0;
     currentDrawingItem->func = cssActions;
 }
@@ -621,7 +621,7 @@ void fn_2_80B5C(MenuScene *scene, s32 channel) {
 }
 
 static inline void updateChallengeCaptainIcons(MenuScene *scene, const int *cursors) {
-    E(s32, CHAR_ID) current = challengeCaptainCharIDArray[superstarUnlocked[0xF4]][cursors[4]];
+    E(s32, CHAR_ID) current = challengeCaptainCharIDArray[superstarUnlocked[0xF4]][cursors[US_JP(4, 5)]];
     E(s32, CHAR_ID) previous = challengeCaptainCharIDArray[superstarUnlocked[0xF4]][cursorPositions.cursor[0]];
     E(u8, CAPTAIN_STAR_TYPE) currentStar = Static_Stats_Tables.characterStats[current / PLAYERS_PER_TEAM][current % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
     E(u8, CAPTAIN_STAR_TYPE) previousStar = Static_Stats_Tables.characterStats[previous / PLAYERS_PER_TEAM][previous % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;

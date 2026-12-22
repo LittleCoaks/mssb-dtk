@@ -76,11 +76,11 @@ static MatchFileDescriptor MenuCommonTexFiles_text744C8[16] = {
 };
 
 UIRecordDescriptor lbl_2_data_2B4DC[6] = {
-    { 0, 301, { 0 }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 301, { 0 }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 291, { 0 }, 0xFFFFFFFF, 1, 22, 0, 1, { 0 }, 1, 0 },
-    { 0, 291, { 0 }, 0xFFFFFFFF, 0, 22, 1, 1, { 0 }, 1, 0 },
-    { 0, 302, { 0 }, 0xFFFFFFFF, 1, 21, UI_NO_PARENT, 1, { 0 }, 1, 0 },
+    { 0, US_JP(301, 297), { 0 }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, { 0 }, 1, 0 },
+    { 0, US_JP(301, 297), { 0 }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, { 0 }, 1, 0 },
+    { 0, US_JP(291, 287), { 0 }, 0xFFFFFFFF, 1, 22, 0, 1, { 0 }, 1, 0 },
+    { 0, US_JP(291, 287), { 0 }, 0xFFFFFFFF, 0, 22, 1, 1, { 0 }, 1, 0 },
+    { 0, US_JP(302, 298), { 0 }, 0xFFFFFFFF, 1, 21, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
 
@@ -97,14 +97,14 @@ UIRecordDescriptor cssTeamPanelLayout[237] = {
     { 0, 75, { 0 }, 0xFFFFFFFF, 0, 19, 1, 1, { 0 }, 1, 0 },
     { 0, 76, { 0 }, 0xFFFFFFFF, 2, 19, 0, 1, { 0 }, 1, 1 },
     { 0, 76, { 0 }, 0xFFFFFFFF, 2, 19, 1, 1, { 0 }, 1, 0 },
-    { 0, 306, { 0 }, 0xFFFFFFFF, 0, 19, 0, 1, { 0 }, 1, 1 },
-    { 0, 306, { 0 }, 0xFFFFFFFF, 0, 19, 1, 1, { 0 }, 1, 0 },
-    { 0, 307, { 0 }, 0xFFFFFFFF, 0, 7, 12, 1, { 0 }, 1, 0 },
-    { 0, 307, { 0 }, 0xFFFFFFFF, 0, 7, 13, 1, { 0 }, 1, 0 },
+    { 0, US_JP(306, 302), { 0 }, 0xFFFFFFFF, 0, 19, 0, 1, { 0 }, 1, 1 },
+    { 0, US_JP(306, 302), { 0 }, 0xFFFFFFFF, 0, 19, 1, 1, { 0 }, 1, 0 },
+    { 0, US_JP(307, 303), { 0 }, 0xFFFFFFFF, 0, 7, 12, 1, { 0 }, 1, 0 },
+    { 0, US_JP(307, 303), { 0 }, 0xFFFFFFFF, 0, 7, 13, 1, { 0 }, 1, 0 },
     { 0, 2, { 0 }, 0xFFFFFFFF, 0, 7, 14, 15, { 0 }, 1, 0 },
     { 0, 2, { 0 }, 0xFFFFFFFF, 0, 7, 15, 15, { 0 }, 1, 0 },
-    { 0, 309, { 0 }, 0xFFFFFFFF, 0, 6, 0, 1, { 0 }, 1, 1 },
-    { 0, 309, { 0 }, 0xFFFFFFFF, 0, 6, 1, 1, { 0 }, 1, 0 },
+    { 0, US_JP(309, 305), { 0 }, 0xFFFFFFFF, 0, 6, 0, 1, { 0 }, 1, 1 },
+    { 0, US_JP(309, 305), { 0 }, 0xFFFFFFFF, 0, 6, 1, 1, { 0 }, 1, 0 },
     { 0, 0, { 0 }, 0xFFFFFFFF, 0, 6, 18, 15, { 0 }, 1, 0 },
     { 0, 0, { 0 }, 0xFFFFFFFF, 0, 6, 19, 15, { 0 }, 1, 0 },
     { 0, 69, { 0 }, 0xFFFFFFFF, 0, 18, 2, 1, { 0 }, 1, 1 },
@@ -465,7 +465,7 @@ void fn_2_7630C(MenuScene *scene, u8 channel) {
     } else {
         slot = gameSetUpStep.portCaptainSlot[channel];
     }
-    current = mapCaptainCursorPositionToCharID[menuCursors[slot + 4]];
+    current = mapCaptainCursorPositionToCharID[menuCursors[slot + US_JP(4, 5)]];
     previous = mapCaptainCursorPositionToCharID[cursorPositions.cursor[slot]];
     currentStar = Static_Stats_Tables.characterStats[current / PLAYERS_PER_TEAM][current % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
     previousStar = Static_Stats_Tables.characterStats[previous / PLAYERS_PER_TEAM][previous % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
@@ -493,7 +493,7 @@ void fn_2_7630C(MenuScene *scene, u8 channel) {
 
 // .text:0x000760CC size:0x240 mapped:0x806B5160
 void fn_2_760CC(MenuScene *scene) {
-    E(s32, CHAR_ID) current = challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[4]];
+    E(s32, CHAR_ID) current = challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[US_JP(4, 5)]];
     E(s32, CHAR_ID) previous = challengeCaptainCharIDArray[superstarUnlocked[0xF4]][cursorPositions.cursor[0]];
     E(u8, CAPTAIN_STAR_TYPE) currentStar = Static_Stats_Tables.characterStats[current / PLAYERS_PER_TEAM][current % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
     E(u8, CAPTAIN_STAR_TYPE) previousStar = Static_Stats_Tables.characterStats[previous / PLAYERS_PER_TEAM][previous % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
@@ -580,9 +580,9 @@ void gfx_cssCharStatBars_and_sthgElse(MenuScene *scene, s32 channel) {
 
     if (menuControlVariables->currentScreen == MENU_SCREEN_CAPTAIN_SELECT || gameSetUpStep.currentCharacterSelectProcess[channel] == CHAR_SELECT_PROCESS_CSS_EXIT) {
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-            character = mapCaptainCursorPositionToCharID[menuCursors[channel + 4]];
+            character = mapCaptainCursorPositionToCharID[menuCursors[channel + US_JP(4, 5)]];
         } else {
-            character = challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[4]];
+            character = challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[US_JP(4, 5)]];
         }
         pitching = Static_Stats_Tables.characterStats[character / PLAYERS_PER_TEAM][character % PLAYERS_PER_TEAM].stats.PitchingStatBar;
         batting = Static_Stats_Tables.characterStats[character / PLAYERS_PER_TEAM][character % PLAYERS_PER_TEAM].stats.BattingStatBar;
@@ -596,7 +596,7 @@ void gfx_cssCharStatBars_and_sthgElse(MenuScene *scene, s32 channel) {
         return;
     }
     if (cssWork.onCharacterGrid[channel]) {
-        character = menuCursors[channel + 8];
+        character = menuCursors[channel + US_JP(8, 9)];
         CHANNEL_RECORD(scene, channel, 0xB2)->flags &= ~UI_FLAG_VISIBLE;
     } else if (cssWork.lineupCursor[channel] != CSS_LINEUP_CURSOR_DONE && cssWork.lineupCursor[channel] != CSS_LINEUP_CURSOR_RANDOM) {
         s8 position = cssWork.lineupCursor[channel];
@@ -836,7 +836,7 @@ void fn_2_74564(MenuScene *scene) {
     if (cursorLockStateIs(SET_UP_STEP_PLAYING)) {
         ready = 0;
         expected = 0;
-        for (i = 0; i < 7; i++) {
+        for (i = 0; i < US_JP(7, 8); i++) {
             if (current == i) {
                 expected++;
                 ready += isAnimationDone(scene, i + 3, 14);
@@ -991,13 +991,13 @@ void mainMenu_endCursorMoveAnim(MenuScene *scene) {
 s32 fn_2_73BF0(s32 cursor) {
     s32 ret;
 
-    if (mainMenuCursorShown == 0 && cursor == 6) {
+    if (mainMenuCursorShown == 0 && cursor == US_JP(6, 7)) {
         if (Static_Stats_Tables._4744[0xE]) {
             ret = 54;
         } else {
             ret = 54;
         }
-    } else if (mainMenuCursorShown == 6 && cursor == 0) {
+    } else if (mainMenuCursorShown == US_JP(6, 7) && cursor == 0) {
         if (Static_Stats_Tables._4744[0xE]) {
             ret = 8;
         } else {
@@ -1021,10 +1021,10 @@ s32 fn_2_73BF0(s32 cursor) {
 
 // .text:0x00073B94 size:0x5C
 s32 fn_2_73B94(s32 cursor) {
-    if (mainMenuCursorShown == 0 && cursor == 6) {
+    if (mainMenuCursorShown == 0 && cursor == US_JP(6, 7)) {
         return 45;
     }
-    if (mainMenuCursorShown == 6 && cursor == 0) {
+    if (mainMenuCursorShown == US_JP(6, 7) && cursor == 0) {
         return 14;
     }
     if (mainMenuCursorShown <= cursor) {
@@ -1037,10 +1037,10 @@ s32 fn_2_73B94(s32 cursor) {
 
 // .text:0x00073B54 size:0x40
 s32 fn_2_73B54(s32 cursor) {
-    if (mainMenuCursorShown == 0 && cursor == 6) {
+    if (mainMenuCursorShown == 0 && cursor == US_JP(6, 7)) {
         return 4;
     }
-    if (mainMenuCursorShown == 6 && cursor == 0) {
+    if (mainMenuCursorShown == US_JP(6, 7) && cursor == 0) {
         return 1;
     }
     return 1;
@@ -1054,7 +1054,7 @@ void fn_2_73994(MenuScene *scene, s32 channel) {
     u8 previousStar;
 
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-        current = mapCaptainCursorPositionToCharID[menuCursors[channel + 4]];
+        current = mapCaptainCursorPositionToCharID[menuCursors[channel + US_JP(4, 5)]];
         previous = mapCaptainCursorPositionToCharID[cursorPositions.cursor[channel]];
     } else if (channel != 0) {
         current = previous = *(s8 *)&g_Challenge.opponentCaptainCharID;

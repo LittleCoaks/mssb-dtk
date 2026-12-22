@@ -1892,7 +1892,7 @@ int initializeStadiumObjectEmitter(int soundId, Vec* pos, Vec* vel, int arg) {
         }
     }
     if (i == SOUND_EMITTER_COUNT) {
-        OSPanic("m_sound.c", 0xE4C, "No Empty Emitter");
+        OSPanic("m_sound.c", US_JP(0xE4C, 0xE3B), "No Empty Emitter");
     }
     return -1;
 }

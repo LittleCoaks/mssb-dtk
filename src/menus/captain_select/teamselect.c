@@ -201,9 +201,7 @@ void captainSelectScreen_manager(void) {
         }
         if (g_TeamManagement.loadMatchRelInd != 0) {
             clearModelState();
-#if VERSION >= VERSION_US
             Static_Stats_Tables._48AD = 1;
-#endif
             gameSetUpStep.screen = 0;
             memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
             Static_Stats_Tables._4744[0x11] = 3;
@@ -219,9 +217,7 @@ void captainSelectScreen_manager(void) {
             g_TeamManagement.loadMatchRelInd = 0;
             changeScreenVariables(MENU_SCREEN_EXIT);
         } else {
-#if VERSION >= VERSION_US
             Static_Stats_Tables._48AD = 1;
-#endif
             gameSetUpStep.screen = 0;
             memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
             Static_Stats_Tables._4744[0x11] = 3;
@@ -299,9 +295,7 @@ void captainSelectScreen_manager(void) {
         } else {
             menuNumber[0x26] = 1;
             fn_80021AC4();
-#if VERSION >= VERSION_US
             Static_Stats_Tables._48AD = 1;
-#endif
             Static_Stats_Tables._4744[0x11] = 3;
             gameSetUpStep.screen = 0;
             gameSetUpStep.portCaptainSlot[1] = 0;
@@ -358,9 +352,7 @@ void fn_2_12CD8(void) {
         menuCursors.captain[0] = 0;
         menuCursors.captain[1] = 1;
     }
-#if VERSION >= VERSION_US
     Static_Stats_Tables._48AD = 0;
-#endif
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
         capSelectState.modelSlotCount = 1;

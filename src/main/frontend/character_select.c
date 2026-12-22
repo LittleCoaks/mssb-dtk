@@ -340,17 +340,18 @@ u8 variantCharIDs[9][5] = {
     { CHAR_ID_DRYBONES_GRAY, CHAR_ID_DRYBONES_GREEN, CHAR_ID_DRYBONES_RED, CHAR_ID_DRYBONES_BLUE, (u8)CHAR_ID_NONE },
 };
 UIRecordDescriptor lbl_800FE96C[10] = {
-    { 0, 209, { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
-    { 0, 223, { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
+    { 0, US_JP(209, 207), { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
+    { 0, US_JP(223, 220), { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 195, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
-    { 0, 226, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
-    { 0, 202, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
-    { 0, 204, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
-    { 0, 211, { 0 }, 0xFFFFFFFF, 0, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
+    { 0, US_JP(226, 223), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
+    { 0, US_JP(202, 201), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
+    { 0, US_JP(204, 203), { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
+    { 0, US_JP(211, 209), { 0 }, 0xFFFFFFFF, 0, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 188, { 0 }, 0xFFFFFFFF, 1, 2, 6, 1, { 0 }, 1, 0 },
-    { 1, 212, { 0 }, 0xFFFFFFFF, 0, 2, 1, 1, { 0 }, 1, 0 },
+    { 1, US_JP(212, 210), { 0 }, 0xFFFFFFFF, 0, 2, 1, 1, { 0 }, 1, 0 },
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
+#if VERSION >= VERSION_US
 u16 lbl_800FEAAC[11][3] = {
     { 0xDC, 0xC7, 0x0 },
     { 0xDC, 0xC7, 0x0 },
@@ -367,8 +368,26 @@ u16 lbl_800FEAAC[11][3] = {
 u8 lbl_800FEAF0[11 * 2] = {
     2, 3, 0, 1, 2, 3, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1,
 };
+#else
+u16 lbl_800FEAAC[10][3] = {
+    { 0xDA, 0xC7, 0x0 },
+    { 0xDA, 0xC7, 0x0 },
+    { 0xD9, 0xC6, 0x1 },
+    { 0xD9, 0xC6, 0x1 },
+    { 0xDE, 0xC5, 0x2 },
+    { 0xDC, 0xC3, 0x3 },
+    { 0xDB, 0xC8, 0x4 },
+    { 0xDD, 0xC4, 0x3 },
+    { 0xDD, 0xC4, 0x3 },
+    { 0xDD, 0xC4, 0x3 },
+};
+u8 lbl_800FEAF0[10 * 2] = {
+    2, 3, 0, 1, 2, 3, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1,
+};
+#endif
 
 u16 lbl_803CB870[2] = { 0xB, 0xA };
+#if VERSION >= VERSION_US
 s32 lbl_803CB874 = -1;
 s32 lbl_803CB878 = -1;
 
@@ -380,6 +399,7 @@ void fn_8004CA08(s32 frames) {
     lbl_803CB878 = frames;
     lbl_803CB874 = frames;
 }
+#endif
 
 void fn_8004CA14(s32 bankIndex, s32 stringIndex) {
     text_setPtrToWhereCharsAreStored(lbl_803C5F74.unk16, bankIndex, stringIndex);
@@ -401,6 +421,7 @@ int exitMenu(u16 input) {
         return 4;
     }
     if (lbl_803C5F74.state == 2) {
+#if VERSION >= VERSION_US
         int quiet;
 
         if (input != 0) {
@@ -422,6 +443,12 @@ int exitMenu(u16 input) {
             }
             return 2;
         }
+#else
+        if (input & INPUT_BUTTON_A) {
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, SND_STUDIO_DEFAULT);
+            return lbl_803C5F74.unk02 == 0 ? 1 : 2;
+        }
+#endif
         if (input & INPUT_BUTTON_B) {
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
             if (lbl_803C5F74.unk02 == 0) {
@@ -462,7 +489,9 @@ void messageBox_open(u8 arg0, u8 arg1, u8 arg2, int arg3, u16 arg4) {
     lbl_803C5F74.unk02 = arg2;
     lbl_803C5F74.state = 0;
     lbl_803C5F74.unk04 = arg1;
+#if VERSION >= VERSION_US
     lbl_803C5F74.unk1E = 0;
+#endif
     for (i = 0; i < 4; i++) {
         lbl_803C5F74.unk06[i] = 0;
         lbl_803C5F74.unk0E[i] = -1;
@@ -508,7 +537,7 @@ void messageBox_draw(void) {
         }
     } else if (lbl_803C5F74.state == 1) {
         flags = 0;
-        if (lbl_803C5F74.unk01 == 7 || lbl_803C5F74.unk01 == 8 || lbl_803C5F74.unk01 == 10) {
+        if (lbl_803C5F74.unk01 == 7 || US_JP(lbl_803C5F74.unk01 == 8, FALSE) || lbl_803C5F74.unk01 == US_JP(10, 9)) {
             frame = CSS_TEXT_SCENE_RECORD(1)->frame >> 16;
             if (frame >= 3) {
                 flags |= 1;
@@ -529,7 +558,7 @@ void messageBox_draw(void) {
             lbl_803C5F74.state = 2;
         }
     } else if (lbl_803C5F74.state == 2) {
-        if (lbl_803C5F74.unk01 != 7 && lbl_803C5F74.unk01 != 8 && lbl_803C5F74.unk01 != 10) {
+        if (lbl_803C5F74.unk01 != 7 && US_JP(lbl_803C5F74.unk01 != 8, TRUE) && lbl_803C5F74.unk01 != US_JP(10, 9)) {
             frame = CSS_TEXT_SCENE_RECORD(3)->frame >> 16;
             if (lbl_803C5F74.unk02 == 0) {
                 if (frame <= 5) {
@@ -548,8 +577,8 @@ void messageBox_draw(void) {
             CSS_TEXT_SCENE_RECORD(0)->playMode = UI_PLAY_BACKWARD;
         }
         CSS_TEXT_SCENE_RECORD(1)->playMode = UI_PLAY_BACKWARD;
-        if (lbl_803C5F74.unk01 == 7 || lbl_803C5F74.unk01 == 8 || lbl_803C5F74.unk01 == 10 ||
-            lbl_803C5F74.unk01 == 9) {
+        if (lbl_803C5F74.unk01 == 7 || US_JP(lbl_803C5F74.unk01 == 8, FALSE) || lbl_803C5F74.unk01 == US_JP(10, 9) ||
+            lbl_803C5F74.unk01 == US_JP(9, 8)) {
             flags = 0;
             frame = CSS_TEXT_SCENE_RECORD(1)->frame >> 16;
             if (frame <= 0) {
@@ -621,26 +650,28 @@ void fn_8004D0F0(void) {
     CSS_TEXT_SCENE_RECORD(3)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[lbl_803C5F74.unk01 * 2 + 1];
     CSS_TEXT_SCENE_RECORD(8)->anchorSub = CSS_TEXT_LAYOUT_ANCHORS[lbl_803C5F74.unk01 * 2];
 
+#if VERSION >= VERSION_US
     if (lbl_803C5F74.unk1E == 1) {
         CSS_TEXT_SCENE_RECORD(3)->elementIndex = 0xE3;
     }
+#endif
     if (lbl_803C5F74.unk02 == 1) {
         CSS_TEXT_SCENE_RECORD(3)->frame = 15 << 16;
         CSS_TEXT_SCENE_RECORD(3)->playMode = 4;
     }
-    if (lbl_803C5F74.unk01 == 7 || lbl_803C5F74.unk01 == 10) {
+    if (lbl_803C5F74.unk01 == 7 || lbl_803C5F74.unk01 == US_JP(10, 9)) {
         CSS_TEXT_SCENE_RECORD(3)->flags &= ~UI_FLAG_VISIBLE;
     }
 
-    if (lbl_803C5F74.unk01 != 9) {
+    if (lbl_803C5F74.unk01 != US_JP(9, 8)) {
         CSS_TEXT_SCENE_RECORD(4)->flags &= ~UI_FLAG_VISIBLE;
         CSS_TEXT_SCENE_RECORD(5)->flags &= ~UI_FLAG_VISIBLE;
     } else {
-        load_Icon(item, 4, 1, 0xCD, lbl_803C5F74.unk02);
+        load_Icon(item, 4, 1, US_JP(0xCD, 0xCC), lbl_803C5F74.unk02);
         CSS_TEXT_SCENE_RECORD(3)->flags &= ~UI_FLAG_VISIBLE;
     }
 
-    if (lbl_803C5F74.unk01 != 10) {
+    if (lbl_803C5F74.unk01 != US_JP(10, 9)) {
         CSS_TEXT_SCENE_RECORD(6)->flags &= ~UI_FLAG_VISIBLE;
         lbl_803C5F74.unk1D = 0;
     } else {
@@ -1622,7 +1653,9 @@ void cssLoadingRelated_1(BOOL valuesAreCharIDs, int cursor0, int cursor1, int cu
                     if (avail[j] != 0) {
                         if (r == 0) {
                             charSelectStruct.cursorPos[i] = j;
+#if VERSION >= VERSION_US
                             charSelectStruct.cursorTimer[i] = 3;
+#endif
                             avail[j] = 0;
                             count--;
                             break;

@@ -415,35 +415,35 @@ void fn_2_1C504(s32 idx) {
 // .text:0x0001C490 size:0x74 mapped:0x8065B524
 void fn_2_1C490(void) {
     largeMenuTable[0x162841] = 1;
-    largeMenuTable[0x162860] = 1;
-    largeMenuTable[0x162861] = 1;
-    largeMenuTable[0x162862] = 1;
+    largeMenuTable[US_JP(0x162860, 0x16285F)] = 1;
+    largeMenuTable[US_JP(0x162861, 0x162860)] = 1;
+    largeMenuTable[US_JP(0x162862, 0x162861)] = 1;
     largeMenuTable[0x162657] = 0;
-    largeMenuTable[0x162676] = 0;
-    largeMenuTable[0x162677] = 0;
-    largeMenuTable[0x162678] = 0;
+    largeMenuTable[US_JP(0x162676, 0x162675)] = 0;
+    largeMenuTable[US_JP(0x162677, 0x162676)] = 0;
+    largeMenuTable[US_JP(0x162678, 0x162677)] = 0;
 }
 
 // .text:0x0001C41C size:0x74 mapped:0x8065B4B0
 void fn_2_1C41C(void) {
     largeMenuTable[0x162657] = 1;
-    largeMenuTable[0x162676] = 1;
-    largeMenuTable[0x162677] = 1;
-    largeMenuTable[0x162678] = 1;
+    largeMenuTable[US_JP(0x162676, 0x162675)] = 1;
+    largeMenuTable[US_JP(0x162677, 0x162676)] = 1;
+    largeMenuTable[US_JP(0x162678, 0x162677)] = 1;
     largeMenuTable[0x162841] = 0;
-    largeMenuTable[0x162860] = 0;
-    largeMenuTable[0x162861] = 0;
-    largeMenuTable[0x162862] = 0;
+    largeMenuTable[US_JP(0x162860, 0x16285F)] = 0;
+    largeMenuTable[US_JP(0x162861, 0x162860)] = 0;
+    largeMenuTable[US_JP(0x162862, 0x162861)] = 0;
 }
 
 // .text:0x0001C3A8 size:0x74 mapped:0x8065B43C
 void fn_2_1C3A8(void) {
     if ((s32)((MenuWorkBuffer *)menuWork)->_1978FB == 1) {
-        largeMenuTable[0x16268A] = 1;
-        largeMenuTable[0x162874] = 0;
+        largeMenuTable[US_JP(0x16268A, 0x162689)] = 1;
+        largeMenuTable[US_JP(0x162874, 0x162873)] = 0;
     } else {
-        largeMenuTable[0x162874] = 1;
-        largeMenuTable[0x16268A] = 0;
+        largeMenuTable[US_JP(0x162874, 0x162873)] = 1;
+        largeMenuTable[US_JP(0x16268A, 0x162689)] = 0;
     }
 }
 

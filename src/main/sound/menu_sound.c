@@ -79,7 +79,9 @@ static inline SND_VOICEID startMenuVoice(u8* vol, u16 id) {
 }
 
 SND_VOICEID playPlayerSelectedSound(int charID) {
+#if VERSION >= VERSION_US
     Static_Stats_Tables.unk48AE = 1;
+#endif
     return startMenuVoice(lbl_80108B18, lbl_80108DF4[findCharacterID(charID)]);
 }
 

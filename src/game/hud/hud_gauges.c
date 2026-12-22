@@ -32,8 +32,8 @@ u8 lbl_3_data_F4A8[0x28] = {
 };
 
 u8 lbl_3_data_F4D0[0x10] = {
-    0x00, 0x01, 0x02, 0x03, 0x03, 0x03, 0x03, 0x03,
-    0x03, 0x03, 0x03, 0x03, 0x00, 0x00, 0x00, 0x00,
+    US_JP(0x00, 0x05), 0x01, 0x02, US_JP(0x03, 0x04), US_JP(0x03, 0x06), US_JP(0x03, 0x08), US_JP(0x03, 0x07), US_JP(0x03, 0x06),
+    US_JP(0x03, 0x08), US_JP(0x03, 0x05), 0x03, 0x03, US_JP(0x00, 0x05), US_JP(0x00, 0x07), US_JP(0x00, 0x04), US_JP(0x00, 0x06),
 };
 
 extern s16 lbl_3_data_5F3C[];
@@ -163,9 +163,9 @@ void init_BallStrikeOutHud(void) {
 
     if (scene->unk22 != 0) {
         for (i = 1; i < 6; i++) {
-            HUD_RECORD(scene, i)->elementIndex = 0x104;
+            HUD_RECORD(scene, i)->elementIndex = US_JP(0x104, 0x0FE);
         }
-        HUD_RECORD(scene, 0)->elementIndex = 0x103;
+        HUD_RECORD(scene, 0)->elementIndex = US_JP(0x103, 0x0FD);
         HUD_RECORD(scene, 6)->flags &= ~UI_FLAG_VISIBLE;
         HUD_RECORD(scene, 7)->flags &= ~UI_FLAG_VISIBLE;
     }
@@ -247,7 +247,7 @@ void maybe_updateBallStrikeOutUI(DrawingSceneStruct* node) {
                 state = 2;
             }
         }
-        setIndicatorSlotState(node, i + 1, i + 1, 0x107, state);
+        setIndicatorSlotState(node, i + 1, i + 1, US_JP(0x107, 0x101), state);
     }
 
     ((BallStrikeOutScene*)node)->shownStrikes = g_BallsStrikesOuts.strikes;
@@ -769,10 +769,10 @@ void chargeGaugeHud_update(void) {
     if (animRelated[0x96] == 0 && animRelated[0xA7] != 0) {
         if (g_Batter.chargeStatus != CHARGE_SWING_STAGE_NONE) {
             if (g_Batter.chargeUp < 1.0f) {
-                HUD_RECORD(scene, 2)->elementIndex = 0x49;
+                HUD_RECORD(scene, 2)->elementIndex = US_JP(0x49, 0x48);
                 frame = 75.0f * g_Batter.chargeUp;
             } else {
-                HUD_RECORD(scene, 2)->elementIndex = 0x48;
+                HUD_RECORD(scene, 2)->elementIndex = US_JP(0x48, 0x47);
                 frame = (int)(31.0f * g_Batter.chargeDown) + 75;
             }
             if (g_Batter.chargeDown >= 1.0f) {

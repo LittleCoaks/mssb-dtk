@@ -125,9 +125,7 @@ void fn_2_1216C(void) {
 
 // .text:0x000120D0 size:0x9C mapped:0x80651164
 void fn_2_120D0(void) {
-#if VERSION >= VERSION_US
     Static_Stats_Tables._48AD = 1;
-#endif
     Static_Stats_Tables._4744[0x4755 - 0x4744] = 3;
     gameSetUpStep.screen = 0;
     gameSetUpStep.portCaptainSlot[1] = 0;

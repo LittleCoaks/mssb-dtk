@@ -346,7 +346,7 @@ void fn_2_3D5C4(void) {
         if (((s8 *)challengeState)[0x44F4] != 0) {
             FLAGS[0x264E] = 1;
         } else {
-            FLAGS[0x2674] = 1;
+            FLAGS[US_JP(0x2674, 0x2673)] = 1;
         }
         item->timer = 0xC;
         playMenuSound(0x38);
@@ -362,7 +362,7 @@ void fn_2_3D5C4(void) {
             if (((s8 *)challengeState)[0x44F4] != 0) {
                 FLAGS[0x2838] = 1;
             } else {
-                FLAGS[0x285E] = 1;
+                FLAGS[US_JP(0x285E, 0x285D)] = 1;
             }
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             item->timer = 0xC;
@@ -401,7 +401,7 @@ void fn_2_3CD34(void) {
         menuWork->cursorRow = 0;
         menuWork->itemCount = CHALLENGE_SHOP_ITEM_COUNT;
         item->timer = 0x12;
-        FLAGS[0x2675] = 1;
+        FLAGS[US_JP(0x2675, 0x2674)] = 1;
         item->phase = 1;
         break;
     case 1:
@@ -412,7 +412,7 @@ void fn_2_3CD34(void) {
         break;
     case 2:
         if (repeatButtonsOfCurrent() == INPUT_BUTTON_UP || repeatButtonsOfCurrent() == INPUT_BUTTON_DOWN) {
-            FLAGS[0x27D3] = 1;
+            FLAGS[US_JP(0x27D3, 0x27D2)] = 1;
             menuList_moveCursor(&menuWork->cursorRow, &menuWork->scrollOffset, menuWork->itemCount, 6, 9);
             menuWork->selected = menuWork->cursorRow + menuWork->scrollOffset;
             showSlotMessage();
@@ -444,7 +444,7 @@ void fn_2_3CD34(void) {
                 }
             } else if (buttons & INPUT_BUTTON_B) {
                 sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
-                FLAGS[0x285F] = 1;
+                FLAGS[US_JP(0x285F, 0x285E)] = 1;
                 item->phase = 9;
             }
         }
@@ -460,10 +460,10 @@ void fn_2_3CD34(void) {
         break;
     case 8:
         if (item->state == 1 && WORK_S16(0x72B0) == 0) {
-            FLAGS[0x2701] = 1;
+            FLAGS[US_JP(0x2701, 0x2700)] = 1;
             menuMessage_setScript(0x26A, 0);
             if (lbl_2_data_373C[menuWork->selected] == 1) {
-                FLAGS[0x2704] = 1;
+                FLAGS[US_JP(0x2704, 0x2703)] = 1;
                 challengeState[0x444A] = 1;
                 challengeState[0x444B] = menuWork->selected;
             }
@@ -528,8 +528,8 @@ void fn_2_3CD34(void) {
             WORK_S16(0x72AC) = 0;
             WORK[0x72B9] = 0;
             FLAGS[0x2842] = 1;
-            FLAGS[0x2871] = 1;
-            FLAGS[0x2872] = 1;
+            FLAGS[US_JP(0x2871, 0x2870)] = 1;
+            FLAGS[US_JP(0x2872, 0x2871)] = 1;
             node = (TextItem *)insertSceneTask(fn_2_38538, 2);
             node->phase = 0;
             item->state = 0;
@@ -644,7 +644,7 @@ void fn_2_3C53C(void) {
         }
         break;
     case 2:
-        FLAGS[0x2686] = 1;
+        FLAGS[US_JP(0x2686, 0x2685)] = 1;
         playMenuSound(0x38);
         item->timer = 0xA;
         item->phase = 3;
@@ -658,12 +658,12 @@ void fn_2_3C53C(void) {
         u16 buttons = atBatButtonsOfCurrent();
 
         if (buttons & INPUT_BUTTON_A) {
-            FLAGS[0x2870] = 1;
+            FLAGS[US_JP(0x2870, 0x286F)] = 1;
             item->timer = 0xA;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             item->phase = 5;
         } else if (buttons & INPUT_BUTTON_B) {
-            FLAGS[0x2870] = 1;
+            FLAGS[US_JP(0x2870, 0x286F)] = 1;
             item->timer = 0xA;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
             item->phase = 5;

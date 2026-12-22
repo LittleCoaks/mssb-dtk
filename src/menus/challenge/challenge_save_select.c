@@ -152,7 +152,7 @@ static inline void fn_2_52690_setScene(s32 mode) {
 
 static inline void fn_2_52690_finish(void) {
     B33_U16(0) = 0;
-    *(s32 *)(menuCursors + 0x50) = 0;
+    *(s32 *)(menuCursors + US_JP(0x50, 0x54)) = 0;
     lbl_2_bss_9E08 = 0;
     cardCheck.unk52 = 0;
     removeCurrentDrawingItem();
@@ -167,8 +167,8 @@ void fn_2_52690(void) {
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         B33_S8(0xF) = -1;
         B33(0x1A) = 0;
-        *(s32 *)(menuCursors + 0x54) = 0;
-        *(s32 *)(menuCursors + 0x50) = 0;
+        *(s32 *)(menuCursors + US_JP(0x54, 0x58)) = 0;
+        *(s32 *)(menuCursors + US_JP(0x50, 0x54)) = 0;
         lbl_2_bss_9E08 = 1;
         break;
     case 1:
@@ -186,7 +186,7 @@ void fn_2_52690(void) {
         } else {
             lbl_2_bss_9E08 = 5;
         }
-        *(s32 *)(menuCursors + 0x54) = superstarUnlocked[0xF6];
+        *(s32 *)(menuCursors + US_JP(0x54, 0x58)) = superstarUnlocked[0xF6];
         break;
     case 2:
         v = g_MenuControl.sceneMode;
@@ -499,7 +499,7 @@ void fn_2_52648(u32 priority) {
 
 void fn_2_52260(void) {
     u16 buf[3];
-    s32 idx = *(s32 *)(menuCursors + 0x50);
+    s32 idx = *(s32 *)(menuCursors + US_JP(0x50, 0x54));
 
     memset(buf, 0, 6);
     buf[0] = Static_Stats_Tables.controllerInputs[0].currentHeldInput;
@@ -535,7 +535,7 @@ void fn_2_52260(void) {
         superstarUnlocked[0xF6] = idx;
         if (mode == 0 && B33_S8(0xF) == -1) {
             B33_U16(2) = 0;
-            *(s32 *)(menuCursors + 0x54) = 0;
+            *(s32 *)(menuCursors + US_JP(0x54, 0x58)) = 0;
             lbl_2_bss_9E08 = 6;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (mode == 1 || B33_S8(0xF) != -1) {
@@ -571,7 +571,7 @@ void fn_2_52260(void) {
             lbl_2_bss_9E08 = 0xE;
         }
     }
-    *(s32 *)(menuCursors + 0x50) = idx;
+    *(s32 *)(menuCursors + US_JP(0x50, 0x54)) = idx;
 }
 
 void fn_2_52198(void) {
@@ -626,8 +626,8 @@ void fn_2_520A4(void) {
 
 void fn_2_51C58(void) {
     u16 buf[3];
-    s32 state = *(s32 *)(menuCursors + 0x54);
-    s32 idx = *(s32 *)(menuCursors + 0x50);
+    s32 state = *(s32 *)(menuCursors + US_JP(0x54, 0x58));
+    s32 idx = *(s32 *)(menuCursors + US_JP(0x50, 0x54));
 
     memset(buf, 0, 6);
     buf[0] = Static_Stats_Tables.controllerInputs[0].currentHeldInput;
@@ -675,10 +675,10 @@ void fn_2_51C58(void) {
             B33(0x15) = 3;
             memcpy(&g_Challenge, lbl_80354768 + B33_S8(0xF) * 0x4508, 0x4508);
             cardCheck.unk52 = 5;
-            if (++*(s32 *)(menuCursors + 0x50) == 3) {
-                *(s32 *)(menuCursors + 0x50) = 0;
+            if (++*(s32 *)(menuCursors + US_JP(0x50, 0x54)) == 3) {
+                *(s32 *)(menuCursors + US_JP(0x50, 0x54)) = 0;
             }
-            B33(0xD) = *(s32 *)(menuCursors + 0x50);
+            B33(0xD) = *(s32 *)(menuCursors + US_JP(0x50, 0x54));
             B33(0x17) = 0x4D;
             B33_U16(2) = 3;
             break;
@@ -715,7 +715,7 @@ void fn_2_51C58(void) {
         B33(0x22) = 0x53;
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     }
-    *(s32 *)(menuCursors + 0x54) = state;
+    *(s32 *)(menuCursors + US_JP(0x54, 0x58)) = state;
 }
 
 void fn_2_51A1C(void) {
@@ -784,7 +784,7 @@ void fn_2_519F0(void) {
 void fn_2_51890(void) {
     if ((s8)lbl_80354768[superstarUnlocked[0xF6] * 0x4508 + 0x1606] != 0) {
         if (lbl_80354768[SELECTED_FILE * 0x4508 + 0x441B] != 0) {
-            *(s32 *)(menuCursors + 0x54) = 1;
+            *(s32 *)(menuCursors + US_JP(0x54, 0x58)) = 1;
             B33(5) = 3;
             B33(7) = 0;
             B33(8) = 1;
@@ -793,7 +793,7 @@ void fn_2_51890(void) {
             B33(0xB) = 1;
             B33(0xC) = 1;
         } else {
-            *(s32 *)(menuCursors + 0x54) = 2;
+            *(s32 *)(menuCursors + US_JP(0x54, 0x58)) = 2;
             B33(5) = 2;
             B33(7) = 0;
             B33(8) = 0;
@@ -804,7 +804,7 @@ void fn_2_51890(void) {
         }
     } else {
         if (lbl_80354768[SELECTED_FILE * 0x4508 + 0x441B] != 0) {
-            *(s32 *)(menuCursors + 0x54) = 1;
+            *(s32 *)(menuCursors + US_JP(0x54, 0x58)) = 1;
             B33(5) = 1;
             B33(7) = 0;
             B33(8) = 1;
@@ -813,7 +813,7 @@ void fn_2_51890(void) {
             B33(0xB) = 1;
             B33(0xC) = 1;
         } else {
-            *(s32 *)(menuCursors + 0x54) = 0;
+            *(s32 *)(menuCursors + US_JP(0x54, 0x58)) = 0;
             B33(5) = 0;
             B33(7) = 1;
             B33(8) = 0;

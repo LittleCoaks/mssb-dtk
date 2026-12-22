@@ -479,7 +479,7 @@ void challengeSaveSelectScreen(void) {
                 g_MenuControl.sceneState = 0;
                 changeMenuScreen(MENU_SCREEN_MAIN_MENU);
                 *(u16 *)lbl_2_bss_33FBCC = 0;
-                menuCursors[0x14] = 0;
+                menuCursors[US_JP(0x14, 0x15)] = 0;
                 *(s16 *)lbl_2_bss_9E08 = 0;
                 cardCheck[0x52] = 0;
             }

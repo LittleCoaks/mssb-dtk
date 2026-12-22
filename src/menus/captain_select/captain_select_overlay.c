@@ -175,14 +175,14 @@ void fn_2_72E54(MenuScene *scene) {
         SCENE_RECORD(scene, 1)->frame = 0;
         SCENE_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
         for (i = 0; i < 6; i++) {
-            if (captainIDOrderedOnCapSS[i] == challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[4]]) {
+            if (captainIDOrderedOnCapSS[i] == challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[US_JP(4, 5)]]) {
                 found = i;
                 break;
             }
         }
         SCENE_RECORD(scene, 2)->frame = lbl_2_data_2AF08[found] << 18;
         for (i = 0; i < 6; i++) {
-            if (captainIDOrderedOnCapSS[i] == mapCaptainCursorPositionToCharID[menuCursors[4]]) {
+            if (captainIDOrderedOnCapSS[i] == mapCaptainCursorPositionToCharID[menuCursors[US_JP(4, 5)]]) {
                 break;
             }
         }
@@ -236,7 +236,7 @@ void fn_2_72A88(MenuScene *scene) {
 
     if (selectionFlagIs(2, 0)) {
         for (i = 0; i < 6; i++) {
-            if (captainIDOrderedOnCapSS[i] == challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[4]]) {
+            if (captainIDOrderedOnCapSS[i] == challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[US_JP(4, 5)]]) {
                 found = i;
                 break;
             }

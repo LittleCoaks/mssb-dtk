@@ -1448,31 +1448,31 @@ u32 lbl_2_data_C924[18] = {
 };
 
 UIRecordDescriptor lbl_2_data_C96C[316] = {
-    {0, 291, {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
-    {0, 291, {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
+    {0, US_JP(291, 287), {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
+    {0, US_JP(291, 287), {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 3, {0}, 0xFFFFFFFF, 0, 9, UI_NO_PARENT, 0x0C, {0}, 1, 0},
     {0, 4, {0}, 0xFFFFFFFF, 0, 9, 2, 0x0C, {0}, 1, 0},
-    {0, 224, {0}, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 0x01, {0}, 1, 0},
+    {0, US_JP(224, 221), {0}, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 196, {0}, 0xFFFFFFFF, 0, 5, 4, 0x01, {0}, 1, 0},
-    {1, 212, {0}, 0xFFFFFFFF, 0, 5, 4, 0x01, {0}, 1, 0},
-    {0, 224, {0}, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 0x01, {0}, 1, 0},
+    {1, US_JP(212, 210), {0}, 0xFFFFFFFF, 0, 5, 4, 0x01, {0}, 1, 0},
+    {0, US_JP(224, 221), {0}, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 196, {0}, 0xFFFFFFFF, 0, 5, 7, 0x01, {0}, 1, 0},
-    {1, 212, {0}, 0xFFFFFFFF, 0, 5, 7, 0x01, {0}, 1, 0},
-    {0, 224, {0}, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 0x01, {0}, 1, 0},
+    {1, US_JP(212, 210), {0}, 0xFFFFFFFF, 0, 5, 7, 0x01, {0}, 1, 0},
+    {0, US_JP(224, 221), {0}, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 196, {0}, 0xFFFFFFFF, 0, 5, 10, 0x01, {0}, 1, 0},
-    {1, 212, {0}, 0xFFFFFFFF, 0, 5, 10, 0x01, {0}, 1, 0},
-    {0, 204, {0}, 0xFFFFFFFF, 0, 5, 10, 0x01, {0}, 1, 0},
-    {0, 203, {0}, 0xFFFFFFFF, 0, 5, 10, 0x01, {0}, 1, 0},
-    {0, 224, {0}, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 0x01, {0}, 1, 0},
+    {1, US_JP(212, 210), {0}, 0xFFFFFFFF, 0, 5, 10, 0x01, {0}, 1, 0},
+    {0, US_JP(204, 203), {0}, 0xFFFFFFFF, 0, 5, 10, 0x01, {0}, 1, 0},
+    {0, US_JP(203, 202), {0}, 0xFFFFFFFF, 0, 5, 10, 0x01, {0}, 1, 0},
+    {0, US_JP(224, 221), {0}, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 196, {0}, 0xFFFFFFFF, 0, 5, 15, 0x01, {0}, 1, 0},
-    {1, 212, {0}, 0xFFFFFFFF, 0, 5, 15, 0x01, {0}, 1, 0},
-    {0, 204, {0}, 0xFFFFFFFF, 0, 5, 15, 0x01, {0}, 1, 0},
-    {0, 203, {0}, 0xFFFFFFFF, 0, 5, 15, 0x01, {0}, 1, 0},
-    {0, 224, {0}, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 0x01, {0}, 1, 0},
+    {1, US_JP(212, 210), {0}, 0xFFFFFFFF, 0, 5, 15, 0x01, {0}, 1, 0},
+    {0, US_JP(204, 203), {0}, 0xFFFFFFFF, 0, 5, 15, 0x01, {0}, 1, 0},
+    {0, US_JP(203, 202), {0}, 0xFFFFFFFF, 0, 5, 15, 0x01, {0}, 1, 0},
+    {0, US_JP(224, 221), {0}, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 196, {0}, 0xFFFFFFFF, 0, 5, 20, 0x01, {0}, 1, 0},
-    {1, 212, {0}, 0xFFFFFFFF, 0, 5, 20, 0x01, {0}, 1, 0},
-    {0, 204, {0}, 0xFFFFFFFF, 0, 5, 20, 0x01, {0}, 1, 0},
-    {0, 202, {0}, 0xFFFFFFFF, 0, 5, 20, 0x01, {0}, 1, 0},
+    {1, US_JP(212, 210), {0}, 0xFFFFFFFF, 0, 5, 20, 0x01, {0}, 1, 0},
+    {0, US_JP(204, 203), {0}, 0xFFFFFFFF, 0, 5, 20, 0x01, {0}, 1, 0},
+    {0, US_JP(202, 201), {0}, 0xFFFFFFFF, 0, 5, 20, 0x01, {0}, 1, 0},
     {0, 6, {0}, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 0x0C, {0}, 1, 0},
     {0, 5, {0}, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 0x0C, {0}, 1, 0},
     {0, 10, {0}, 0xFFFFFFFF, 0, 7, 25, 0x0C, {0}, 1, 0},
@@ -1563,7 +1563,7 @@ UIRecordDescriptor lbl_2_data_C96C[316] = {
     {0, 71, {0}, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 0x15, {0}, 1, 0},
     {0, 71, {0}, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 0x15, {0}, 1, 0},
     {0, 70, {0}, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 0x15, {0}, 1, 0},
-    {0, 291, {0}, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 0x01, {0}, 1, 0},
+    {0, US_JP(291, 287), {0}, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 2, {0}, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 20, {0}, 0xFFFFFFFF, 0, 6, 116, 0x01, {0}, 1, 0},
     {0, 55, {0}, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 0x15, {0}, 1, 0},
@@ -2084,7 +2084,7 @@ MenuRowDef lbl_2_data_F0EC[314] = {
 };
 
 UIRecordDescriptor lbl_2_data_1048C[3] = {
-    {0, 291, {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
+    {0, US_JP(291, 287), {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 3, {0}, 0xFFFFFFFF, 0, 8, UI_NO_PARENT, 0x18, {0}, 0, 0},
     {UI_DESC_END},
 };
@@ -2116,8 +2116,8 @@ s16 lbl_2_data_1056C[4][6] = {
 };
 
 UIRecordDescriptor lbl_2_data_1059C[3] = {
-    {0, 291, {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
-    {0, 100, {0}, 0xFFFFFFFF, 0, 8, UI_NO_PARENT, 0x17, {0}, 0, 0},
+    {0, US_JP(291, 287), {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
+    {0, US_JP(100, 89), {0}, 0xFFFFFFFF, 0, 8, UI_NO_PARENT, 0x17, {0}, 0, 0},
     {UI_DESC_END},
 };
 
@@ -2128,7 +2128,7 @@ MenuRowDef lbl_2_data_105FC[2] = {
 
 UIRecordDescriptor lbl_2_data_1061C[9] = {
     {0, 196, {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x01, {0}, 1, 0},
-    {0, 291, {0}, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 0x01, {0}, 1, 0},
+    {0, US_JP(291, 287), {0}, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 1, {0}, 0xFFFFFFFF, 0, 19, UI_NO_PARENT, 0x17, {0}, 0, 0},
     {0, 2, {0}, 0xFFFFFFFF, 0, 19, UI_NO_PARENT, 0x17, {0}, 0, 0},
     {0, 3, {0}, 0xFFFFFFFF, 0, 19, UI_NO_PARENT, 0x17, {0}, 0, 0},
@@ -2785,7 +2785,7 @@ void fn_2_32A78(void *arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
         *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
             (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, 0x30a, 0);
+            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, US_JP(0x30a, 0x30E), 0);
         *state = 0x26;
         break;
     }
@@ -2794,7 +2794,7 @@ void fn_2_32A78(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x30a);
+        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, US_JP(0x30a, 0x30E));
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
@@ -2915,7 +2915,7 @@ void fn_2_325E8(void *arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
         *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
             (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, 0x30b, 0);
+            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, US_JP(0x30b, 0x30F), 0);
         *state = 0x26;
         break;
     }
@@ -2924,7 +2924,7 @@ void fn_2_325E8(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x30b);
+        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, US_JP(0x30b, 0x30F));
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
@@ -3054,7 +3054,7 @@ void fn_2_320D8(void *arg0, void *arg1) {
         TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
         obj->flags &= ~UI_FLAG_VISIBLE;
         *(s16 *)((u8 *)arg1 + 0x12) = 0xFF;
-        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel((UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE), (u16) * (s16 *)((u8 *)arg1 + 0x10), TEXT_BANK_CHALLENGE, challengeState->captain + 0x30C, 0);
+        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel((UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE), (u16) * (s16 *)((u8 *)arg1 + 0x10), TEXT_BANK_CHALLENGE, challengeState->captain + US_JP(0x30C, 0x310), 0);
         *state = 0x26;
         break;
     }
@@ -3063,7 +3063,7 @@ void fn_2_320D8(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, challengeState->captain + 0x30C);
+        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, challengeState->captain + US_JP(0x30C, 0x310));
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
@@ -3290,7 +3290,7 @@ void fn_2_31880(void *arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
         *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
             (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, 0x316, 0);
+            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, US_JP(0x316, 0x31A), 0);
         *state = 0x26;
         break;
     }
@@ -3302,7 +3302,7 @@ void fn_2_31880(void *arg0, void *arg1) {
         s8 *base = (s8 *)&menuWork[0x190000];
         s8 b1 = base[0x7867];
         s8 b2 = base[b1 + 0x7868];
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, b2 + 0x316);
+        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, b2 + US_JP(0x316, 0x31A));
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
@@ -4725,7 +4725,7 @@ void fn_2_2E5C8(void *arg0, void *arg1) {
         TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
         if ((((UIRecord *)obj)->frame >> 16) >= 0xC8) {
             if (challengeState->_4446[0] != 0) {
-                largeMenuTable[0x160000 + 0x267A] = 1;
+                largeMenuTable[0x160000 + US_JP(0x267A, 0x2679)] = 1;
             }
             *state = 4;
         }
@@ -6345,7 +6345,7 @@ void fn_2_2AA8C(void *arg0, void *arg1) {
         TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
         obj->flags &= ~UI_FLAG_VISIBLE;
         *(s16 *)((u8 *)arg1 + 0x12) = 0;
-        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel((UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE), (u16) * (s16 *)((u8 *)arg1 + 0x10), TEXT_BANK_MENUS, 8, 0);
+        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel((UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE), (u16) * (s16 *)((u8 *)arg1 + 0x10), TEXT_BANK_MENUS, US_JP(8, 6), 0);
         *state = 0x26;
         break;
     }
@@ -6354,7 +6354,7 @@ void fn_2_2AA8C(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_MENUS, recordsCharacterToCharID[*(s16 *)&menuWork[0x190000 + 0x7706]] + 8);
+        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_MENUS, recordsCharacterToCharID[*(s16 *)&menuWork[0x190000 + 0x7706]] + US_JP(8, 6));
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         *state = 3;
@@ -7457,7 +7457,7 @@ void fn_2_27B7C(void *arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
         *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
             (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, 0x35c, 0);
+            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, US_JP(0x35c, 0x360), 0);
         *state = 0x26;
         break;
     }
@@ -7469,7 +7469,7 @@ void fn_2_27B7C(void *arg0, void *arg1) {
         s8 *base = (s8 *)&menuWork[0x190000];
         s8 b1 = base[0x78F0];
         s8 b2 = base[b1 + 0x78DB];
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, b2 + 0x35c);
+        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, b2 + US_JP(0x35c, 0x360));
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
@@ -7604,7 +7604,7 @@ void fn_2_27660(void *arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
         *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
             (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, 0x1c7, 0);
+            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, US_JP(0x1c7, 0x1B8), 0);
         practiceTextRelated(*(s16 *)((u8 *)arg1 + 0x14), 1, 0);
         *(s16 *)&menuWork[0x190000 + 0x72A0] = *(s16 *)((u8 *)arg1 + 0x14);
         *state = 0x26;
@@ -7650,7 +7650,7 @@ void fn_2_2749C(void *arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
         *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
             (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, 0x1c7, 0);
+            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, US_JP(0x1c7, 0x1B8), 0);
         practiceTextRelated(*(s16 *)((u8 *)arg1 + 0x14), 1, 0);
         *(s16 *)&menuWork[0x190000 + 0x72A2] = *(s16 *)((u8 *)arg1 + 0x14);
         *state = 0x26;
@@ -8583,7 +8583,7 @@ void fn_2_25200(void *arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
         *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
             (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, 0x399, 0);
+            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, US_JP(0x399, 0x39D), 0);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags &= ~UI_FLAG_VISIBLE;
         *state = 0x26;
@@ -8629,7 +8629,7 @@ void fn_2_25050(void *arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
         *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
             (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, 0x399, 0);
+            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, US_JP(0x399, 0x39D), 0);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags &= ~UI_FLAG_VISIBLE;
         *state = 0x26;
@@ -8886,7 +8886,7 @@ void fn_2_24724(void) {
 void fn_2_246E0(void) {
     DrawingSceneStruct *item = insertSceneTask(fn_2_24488, 2);
     *(s16 *)((u8 *)item + 0x1C) = 0;
-    largeMenuTable_addEntries(lbl_2_data_9FC8, 0x293);
+    largeMenuTable_addEntries(lbl_2_data_9FC8, US_JP(0x293, 0x28F));
 }
 
 // .text:0x0002469C size:0x44 mapped:0x80663730
@@ -8931,11 +8931,11 @@ void fn_2_24488(void) {
         break;
     case 1:
         if ((s32)menuWork[0x190000 + 0x78FB] == 1) {
-            largeMenuTable[0x160000 + 0x268A] = 1;
-            largeMenuTable[0x160000 + 0x2874] = 0;
+            largeMenuTable[0x160000 + US_JP(0x268A, 0x2689)] = 1;
+            largeMenuTable[0x160000 + US_JP(0x2874, 0x2873)] = 0;
         } else {
-            largeMenuTable[0x160000 + 0x2874] = 1;
-            largeMenuTable[0x160000 + 0x268A] = 0;
+            largeMenuTable[0x160000 + US_JP(0x2874, 0x2873)] = 1;
+            largeMenuTable[0x160000 + US_JP(0x268A, 0x2689)] = 0;
         }
         break;
     }

@@ -52,7 +52,7 @@ s16 lbl_2_data_20C58[8] = {
 UIRecordDescriptor lbl_2_data_20C68[738] = {
     {0, 59, {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x0A, {0}, 1, 0},
     {0, 59, {0}, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 0x0A, {0}, 1, 0},
-    {0, 291, {0}, 0xFFFFFFFF, 0, 22, UI_NO_PARENT, 0x01, {0}, 1, 0},
+    {0, US_JP(291, 287), {0}, 0xFFFFFFFF, 0, 22, UI_NO_PARENT, 0x01, {0}, 1, 0},
     {0, 60, {0}, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 0x0A, {0}, 1, 0},
     {0, 57, {0}, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 0x0A, {0}, 1, 0},
     {0, 59, {0}, 0xFFFFFFFF, 0, 6, 3, 0x0A, {0}, 1, 3},

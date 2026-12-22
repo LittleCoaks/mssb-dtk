@@ -12,6 +12,7 @@
 #include "Dolphin/gx.h"
 #include "main/ui/File_0x800204cc.h"
 #include "main/system/scene_task_list.h"
+#include "main/file/assets.h"
 
 /* The drawing task that runs the challenge file-select screen; only the step
  * counter and the owning scene node are used. */
@@ -64,6 +65,10 @@ DebugMenuText lbl_2_data_2B78 = {
 };
 
 GXColor lbl_2_data_2E3C = { 0, 0, 0, 0 };
+#if VERSION <= VERSION_JP
+/* Nothing reads these two file records. */
+u32 lbl_2_data_2E78[8] = { ASSET_TEX_MENU_SCREEN_BACKGROUNDS_TEAM_SETUP, ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS };
+#endif
 
 // .text:0x0001A420 size:0xA8 mapped:0x806594B4
 BOOL fn_2_1A420(void) {

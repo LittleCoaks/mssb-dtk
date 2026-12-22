@@ -6,6 +6,7 @@
 #include "musyx/musyx.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
+#include "main/system/system_state.h"
 
 // 0x8004A328-0x8004ABD8: the memory-card message box, with its .data table
 // (docs/splits.md, 2026-12-04 round 3).
@@ -44,6 +45,7 @@ void fn_8004A5B8(void);
 void fn_8004A7D0(void);
 void fn_8004A9E0(void);
 
+#if VERSION >= VERSION_US
 MessageBoxEntry mcardMessageBoxEntries[78] = {
     { 168, 3, 10, 0, 0 },
     { 169, 1, 5, 0, 1 },
@@ -124,6 +126,80 @@ MessageBoxEntry mcardMessageBoxEntries[78] = {
     { 448, 2, 7, 0, 0 },
     { 168, 3, 10, 0, 0 },
 };
+#else
+MessageBoxEntry mcardMessageBoxEntries[70] = {
+    { 166, 3, 9, 0, 0 },
+    { 167, 2, 7, 0, 0 },
+    { 168, 1, 2, 1, 0 },
+    { 169, 2, 7, 0, 0 },
+    { 170, 2, 7, 0, 0 },
+    { 171, 1, 6, 0, 0 },
+    { 172, 1, 5, 0, 0 },
+    { 173, 2, 7, 0, 0 },
+    { 174, 3, 9, 0, 0 },
+    { 175, 2, 7, 0, 0 },
+    { 176, 2, 7, 0, 0 },
+    { 177, 1, 4, 0, 0 },
+    { 178, 3, 9, 0, 0 },
+    { 179, 2, 7, 0, 0 },
+    { 180, 1, 5, 0, 0 },
+    { 181, 1, 5, 0, 0 },
+    { 182, 3, 9, 0, 0 },
+    { 183, 2, 7, 0, 0 },
+    { 184, 1, 4, 0, 0 },
+    { 185, 2, 7, 0, 0 },
+    { 186, 2, 7, 0, 0 },
+    { 187, 2, 7, 0, 0 },
+    { 188, 3, 9, 0, 0 },
+    { 189, 2, 7, 0, 0 },
+    { 190, 2, 7, 0, 0 },
+    { 191, 1, 2, 0, 0 },
+    { 192, 1, 2, 0, 0 },
+    { 193, 1, 0, 0, 0 },
+    { 194, 1, 0, 0, 0 },
+    { 195, 1, 4, 0, 0 },
+    { 196, 1, 4, 0, 0 },
+    { 197, 1, 0, 0, 0 },
+    { 198, 2, 7, 0, 0 },
+    { 199, 2, 7, 0, 0 },
+    { 200, 3, 9, 0, 0 },
+    { 201, 1, 4, 0, 0 },
+    { 202, 1, 4, 0, 0 },
+    { 203, 2, 7, 0, 0 },
+    { 204, 1, 4, 0, 0 },
+    { 205, 1, 4, 0, 0 },
+    { 206, 3, 9, 0, 0 },
+    { 207, 1, 4, 1, 0 },
+    { 208, 2, 7, 0, 0 },
+    { 209, 2, 7, 0, 0 },
+    { 210, 3, 9, 0, 0 },
+    { 211, 2, 7, 0, 0 },
+    { 212, 1, 2, 1, 0 },
+    { 213, 1, 2, 1, 0 },
+    { 214, 2, 7, 0, 0 },
+    { 215, 3, 7, 0, 0 },
+    { 216, 3, 9, 0, 0 },
+    { 217, 2, 7, 0, 0 },
+    { 218, 1, 4, 0, 0 },
+    { 219, 1, 4, 0, 0 },
+    { 220, 2, 7, 0, 0 },
+    { 221, 2, 7, 0, 0 },
+    { 222, 2, 7, 0, 0 },
+    { 223, 1, 4, 0, 0 },
+    { 224, 3, 9, 0, 0 },
+    { 225, 2, 7, 0, 0 },
+    { 226, 2, 7, 0, 0 },
+    { 227, 2, 7, 0, 0 },
+    { 228, 2, 7, 0, 0 },
+    { 229, 2, 7, 0, 0 },
+    { 230, 2, 7, 0, 0 },
+    { 0, 1, 4, 0, 0 },
+    { 431, 1, 2, 0, 0 },
+    { 432, 2, 7, 0, 0 },
+    { 433, 2, 7, 0, 0 },
+    { 166, 3, 9, 0, 0 },
+};
+#endif
 
 BOOL fn_8004A328(MessageBoxOwner* owner) {
     if (owner->unk3E != 0) {
@@ -140,7 +216,10 @@ BOOL fn_8004A34C(MessageBoxOwner* owner, u8 arg1, u8 msgId, u8 arg3, u8 arg4) {
     owner->unk40 = arg1;
     owner->unk41 = arg3;
     owner->unk3E = 1;
-    if (mcardMessageBoxEntries[msgId].style == 10) {
+    if (mcardMessageBoxEntries[msgId].style == US_JP(10, 9)) {
+#if VERSION <= VERSION_JP
+        lbl_80366158.resetAllowed = 0;
+#endif
         if (cardCheck.unk49 != 0) {
             if (cardCheck.unk48 != 0) {
                 fn_8004CC18();
@@ -152,9 +231,11 @@ BOOL fn_8004A34C(MessageBoxOwner* owner, u8 arg1, u8 msgId, u8 arg3, u8 arg4) {
             }
         } else {
             messageBox_open(mcardMessageBoxEntries[msgId].style, 1, mcardMessageBoxEntries[msgId].unk4, arg4, mcardMessageBoxEntries[msgId].textId);
+#if VERSION >= VERSION_US
             if (mcardMessageBoxEntries[msgId].unk5 != 0) {
                 lbl_803C5F74.unk1E = 1;
             }
+#endif
             insertSceneTask(fn_8004D0F0, 0x3000);
             cardCheck.unk48 = 0;
             cardCheck.unk49 = 1;
@@ -169,7 +250,9 @@ BOOL fn_8004A34C(MessageBoxOwner* owner, u8 arg1, u8 msgId, u8 arg3, u8 arg4) {
         cardCheck.style = mcardMessageBoxEntries[msgId].style;
         cardCheck.textId = mcardMessageBoxEntries[msgId].textId;
         cardCheck.unk4E = mcardMessageBoxEntries[msgId].unk4;
+#if VERSION >= VERSION_US
         cardCheck.unk4F = mcardMessageBoxEntries[msgId].unk5;
+#endif
         cardCheck.unk4D = arg4;
         cardCheck.result = 0;
         switch (mcardMessageBoxEntries[msgId].type) {
@@ -214,9 +297,11 @@ void fn_8004A5B8(void) {
         break;
     case 1:
         messageBox_open(cardCheck.style, 1, cardCheck.unk4E, cardCheck.unk4D, cardCheck.textId);
+#if VERSION >= VERSION_US
         if (cardCheck.unk4F != 0) {
             lbl_803C5F74.unk1E = 1;
         }
+#endif
         insertSceneTask(fn_8004D0F0, 0x3000);
         task->step = 3;
         break;
@@ -281,9 +366,11 @@ void fn_8004A7D0(void) {
         break;
     case 1:
         messageBox_open(cardCheck.style, 1, cardCheck.unk4E, cardCheck.unk4D, cardCheck.textId);
+#if VERSION >= VERSION_US
         if (cardCheck.unk4F != 0) {
             lbl_803C5F74.unk1E = 1;
         }
+#endif
         insertSceneTask(fn_8004D0F0, 0x3000);
         task->step++;
         break;
@@ -345,9 +432,11 @@ void fn_8004A9E0(void) {
         break;
     case 1:
         messageBox_open(cardCheck.style, 1, cardCheck.unk4E, cardCheck.unk4D, cardCheck.textId);
+#if VERSION >= VERSION_US
         if (cardCheck.unk4F != 0) {
             lbl_803C5F74.unk1E = 1;
         }
+#endif
         insertSceneTask(fn_8004D0F0, 0x3000);
         task->step++;
         break;
