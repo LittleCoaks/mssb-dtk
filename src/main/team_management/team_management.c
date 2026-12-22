@@ -18,10 +18,10 @@
 #include "menus/system/menu_screen.h"
 #include "main/mcard/mcard_message_box.h"
 #include "main/frontend/menu_header.h"
+#include "main/frontend/game_set_up_step.h"
+#include "main/sound/File_0x80021410.h"
 
-extern GameSetUpStep gameSetUpStep;
 
-extern u8 menuFxVolumes[0x10];
 /* .sbss is laid out in reverse declaration order. The first two are read only
  * by menus.rel; docs/splits.md, "Fifth pass", says why they are here. */
 u8 startupCardCheckDone;
@@ -606,7 +606,6 @@ void initTeamManagementScreen(void) {
 #include "main/frontend/File_0x8004ca6c.h"
 #include "main/frontend/File_0x8004cc18.h"
 #include "main/ui/File_0x800204cc.h"
-#include "main/sound/File_0x80021410.h"
 #include "main/ui/File_0x80035ca4.h"
 #include "main/system/scene_task_list.h"
 #include "main/sound/File_0x80062a50.h"
@@ -618,7 +617,6 @@ extern MenuNumber menuNumber;
 extern u8 lbl_803CBD24[8];
 extern menuControlStruct *menuControlVariables;
 extern void teamManagement_takeInputs(s32 player);
-extern void messageBox_init(void);
 
 void updateTeamManagementProcess(void) {
     s32 i;

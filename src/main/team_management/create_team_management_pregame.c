@@ -3,8 +3,8 @@
 #include "main/system/scene_task_list.h"
 #include "menus/system/yd_step.h"
 #include "static/UnknownHomes_Static.h"
+#include "main/frontend/game_set_up_step.h"
 
-extern GameSetUpStep gameSetUpStep;
 
 extern menuControlStruct* menuControlVariables;
 

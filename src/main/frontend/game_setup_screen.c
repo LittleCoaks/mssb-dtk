@@ -11,7 +11,6 @@
 #include "main/frontend/menu_header.h"
 #include "main/frontend/game_settings_screen.h"
 
-extern GameSetUpStep gameSetUpStep;
 u8 unused_gameSettingsCopy[0x10];
 UIRecordDescriptor gameSetupUIRecords[90] = {
     { 0, 0x10E, { 0 }, 0xFFFFFFFF, 1, 19, UI_NO_PARENT, 1, { 0 }, 1, 0 },

@@ -10,25 +10,17 @@
 #include "game/challenge/star_mission_data.h"
 #include "main/system/sub.h"
 #include "musyx/musyx.h"
+#include "main/sound/File_0x80021410.h"
+#include "main/frontend/game_set_up_step.h"
+#include "main/ui/File_0x80034cec.h"
+#include "main/challenge/challenge_progress.h"
+#include "main/team_management/z_menu.h"
+#include "main/team_management/orderchange.h"
+#include "main/frontend/process_code_update.h"
+#include "main/frontend/cursor_lock.h"
 
-extern GameSetUpStep gameSetUpStep;
-extern void makeCursorUnmovable(s32 port);
-extern void makeCursorMovable(s32 port);
-extern void updateCharacterSelectProcessCode(s32 port, u8 process);
-extern BOOL stopUIRecordAtFrame(MenuScene* scene, s32 handle, s32 frame);
 extern s8 lineUpInfoStruct[][9][4];
 extern void teamManagement_showHighChemTeammates(MenuScene* scene, s32 port, s32 selection);
-extern s8 getRosterSlotAtPosition(u8 team, int position);
-extern s32 determineIfMissionDescriptionIsShown(s32 tracker);
-extern void transferStatsToInMemRoster(u8 team);
-extern void playMenuInputSound(u16 input);
-extern u8 menuFxVolumes[0x10];
-extern void zMenuLoadMainPage(MenuScene* scene, u8 port);
-extern void zMenuLoadStarMovesPage(MenuScene* scene, u8 port);
-extern void zMenuLoadMainPageInGame(MenuScene* scene);
-extern void zMenuLoadStarMovesPageInGame(MenuScene* scene);
-extern BOOL checkUIRecordReachedFrame(MenuScene* scene, int handle, int frame);
-extern void removeGraphicsElementFromScene(DrawingSceneStruct* node);
 
 static inline UIRecord* TEAM_MANAGEMENT_RECORD(MenuScene* scene, s32 handle) {
     return (UIRecord*)graphicsRelatedArray[scene->firstHandle + handle].object;
@@ -40,7 +32,7 @@ static inline BOOL isGraphicsElementDone(MenuScene* scene, s32 handle, s32 frame
     return stopUIRecordAtFrame(scene, handle, frame) != 0 ? TRUE : FALSE;
 }
 
-static inline void countElementDone(MenuScene* scene, s32 handle, s32 frame, s32* completeCount, s32* requiredCount) {
+static inline void countElementDone(MenuScene* scene, int handle, int frame, s32* completeCount, s32* requiredCount) {
     (*requiredCount)++;
     *completeCount += stopUIRecordAtFrame(scene, handle, frame) != 0;
 }

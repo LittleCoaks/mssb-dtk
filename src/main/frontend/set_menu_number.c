@@ -9,7 +9,6 @@
 
 extern MenuNumber menuNumber;
 extern MenuScreenInfo menuHeaderScreens[];
-extern void scoutFlagHelp_open(void);
 
 #define SET_MENU(id)                                              \
     menuNumber.screen = (id);                                         \

@@ -9,6 +9,8 @@
 #include "main/mcard/mcard.h"
 #include <string.h>
 #include "main/file/assets.h"
+#include "main/file/File_0x800a6304.h"
+#include "main/file/character_files.h"
 
 // 0x80021AC8-0x80022DAC: the character / stadium file-loading translation unit,
 // one unit by its .data order (docs/splits.md, 2026-11-21): the former
@@ -26,9 +28,6 @@ void fn_80021AC0(s32 port, s32 state) {
 void fn_80021AC4(void) {
 }
 
-extern void freeAramHigh(void);
-extern u32 allocAramHigh(u32 size);
-extern void* allocAramLow(u32 size);
 
 void queueHandItemSecondPart(void* src, void* dest, u32 key);
 void queueModelVariantPart(void* src, void* dest, u32 key);
@@ -2224,7 +2223,7 @@ void initAramCharacterFileCache(void) {
     s32 k;
     u8* cursor;
 
-    g_FileLoader.base = allocAramLow(0x4D6600);
+    g_FileLoader.base = (u8*)allocAramLow(0x4D6600);
     g_FileLoader.aramCachePending = 1;
     cursor = aramCharacterFileAddrs;
     n = 0;

@@ -6,6 +6,7 @@
 #include "musyx/musyx.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
+#include "main/sound/File_0x80021410.h"
 
 // 0x8004A328-0x8004ABD8: the memory-card message box, with its .data table
 // (docs/splits.md, 2026-12-04 round 3).
@@ -73,11 +74,8 @@ enum {
 };
 
 extern MessageBoxState messageBox;
-extern u8 menuFxVolumes[0x10];
 extern Text00110Ctl* menuControlVariables;
 
-void messageBox_setText(s32 bankIndex, s32 stringIndex);
-void messageBox_init(void);
 void mcardMessageBox_okTask(void);
 void mcardMessageBox_yesNoTask(void);
 void mcardMessageBox_buttonTask(void);

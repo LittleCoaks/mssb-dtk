@@ -11,12 +11,14 @@
 #include "main/file/dvd_cancel.h"
 #include "main/text/text.h"
 #include "main/file/assets.h"
+#include "main/sound/File_0x80021308.h"
+#include "main/sound/jukebox.h"
 
 extern u8 lineUpInfoStruct[2][9][4];
 extern u8 streamVolumes[][2];
-extern u8 jukeboxWork[][0x50];
+extern JukeboxTrack jukeboxWork[]; // one per stream
 
-static u8 unqueuedStreamTracks[16][0x50];
+static JukeboxTrack unqueuedStreamTracks[16];
 CursorPositions_s cursorPositions;
 
 /* .sbss, declared from the highest address down. */
@@ -30,11 +32,6 @@ u16 lbl_803CBD1A;
 u8 streamFadeOutFrame;
 u8 streamFadeOutActive;
 
-extern void jukeboxRemoveTrack(void* stream);
-extern u16 jukeboxGetVolume(void);
-extern void jukeboxSetVolume(u32 left, u32 right);
-extern void jukeboxSetMode(u32 mode);
-extern void jukeboxQueueTrackUnchecked(StreamDescriptor* desc, void* work, u32 arg2, u32 arg3);
 extern void relocateTextBank(TextBank* bank);
 
 u8 aiDifficultyByCursor[3] = { 3, 2, 1 };
@@ -169,7 +166,6 @@ u8 battingOrderPriorityPositions[2][4][5] = {
     },
 };
 
-extern void pushSoundGroup(s32 id, void* block);
 
 void pushTitleSoundGroup(void) {
     pushSoundGroup(0x35, audioFileDescriptors.files[0x2F]);
@@ -490,7 +486,7 @@ void playStream(u8 streamId) {
         } else {
             jukeboxSetMode(2);
         }
-        jukeboxQueueTrackUnchecked(&streamDescriptors[id], jukeboxWork[id], 0, 0);
+        jukeboxQueueTrackUnchecked((char**)&streamDescriptors[id], &jukeboxWork[id], 0, NULL);
         jukeboxCmd(4);
         jukeboxCmd(1);
     }
@@ -500,12 +496,12 @@ void stopMenuStream(u8 index) {
     if (audioFileDescriptors.enableMusic) {
         jukeboxCmd(3);
         // Likely a bug: nothing in this unit queues a track from this array.
-        jukeboxRemoveTrack(unqueuedStreamTracks[index]);
+        jukeboxRemoveTrack(&unqueuedStreamTracks[index]);
     }
 }
 
-BOOL fadeOutStream(u32 frames, u32 target) {
-    u32 volume = (u8)(jukeboxGetVolume() >> 8);
+BOOL fadeOutStream(u32 frames, u8 target) {
+    u8 volume = jukeboxGetVolume() >> 8;
 
     if (streamFadeOutActive == 0) {
         streamFadeOutRate = volume / (frames / 60);
@@ -518,7 +514,7 @@ BOOL fadeOutStream(u32 frames, u32 target) {
         volume--;
         streamFadeOutFrame = 0;
     }
-    if ((u8)volume <= (u8)target || frames == 1) {
+    if (volume <= target || frames == 1) {
         streamFadeOutFrame = 0;
         lbl_803CBD1A = 0;
         streamFadeOutRate = 0;
@@ -530,16 +526,16 @@ BOOL fadeOutStream(u32 frames, u32 target) {
     return TRUE;
 }
 
-BOOL fadeInStream(u32 frames, u32 target) {
+BOOL fadeInStream(u32 frames, u8 target) {
     u8 volume = jukeboxGetVolume() >> 8;
 
     streamFadeInVolume = volume;
-    if (volume >= (u8)target) {
+    if (volume >= target) {
         streamFadeInVolume = target;
         return FALSE;
     }
     if (streamFadeInActive == 0) {
-        streamFadeInRate = (u8)target / (frames / 60);
+        streamFadeInRate = target / (frames / 60);
         if (streamFadeInRate > 60) {
             streamFadeInRate = 60;
         }
@@ -549,7 +545,7 @@ BOOL fadeInStream(u32 frames, u32 target) {
         streamFadeInFrame = 0;
         streamFadeInVolume++;
     }
-    if (streamFadeInVolume >= (u8)target) {
+    if (streamFadeInVolume >= target) {
         streamFadeInFrame = 0;
         streamFadeInRate = 0;
         streamFadeInActive = 0;

@@ -6,16 +6,15 @@
 #include "main/frontend/process_code_update.h"
 #include "static/UnknownHomes_Static.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
+#include "main/frontend/game_set_up_step.h"
 
-extern GameSetUpStep gameSetUpStep;
-
-extern u8 sceneTransition[0x1C];
+extern SceneChangeState sceneTransition;
 
 void stadiumSelect(void) {
     if (gameSetUpStep.preventCursorMovement[0] != 0 || gameSetUpStep.preventCursorMovement[1] != 0) {
         return;
     }
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && sceneTransition[0x12] == 0) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && sceneTransition.done == 0) {
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
     }
     g_MatchInfo.menuBackgroundChanged = 1;

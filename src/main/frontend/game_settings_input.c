@@ -10,13 +10,12 @@
 #include "static/UnknownHomes_Static.h"
 #include "musyx/musyx.h"
 #include "main/frontend/menu_header.h"
+#include "main/frontend/game_set_up_step.h"
 
 /* Byte view of gameSettings, whose fields past 0x33 are not yet named. */
 
-extern GameSetUpStep gameSetUpStep;
 u32 lbl_803CBCF0;
 extern MenuNumber menuNumber;
-extern u8 menuFxVolumes[];
 extern MenuScreenInfo menuHeaderScreens[];
 
 void gameSettingsControllerInputs(u8 port) {

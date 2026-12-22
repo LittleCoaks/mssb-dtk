@@ -7,12 +7,11 @@
 #include "main/frontend/stadium_select_dol.h"
 #include "main/frontend/game_set_up_step.h"
 #include "main/file/assets.h"
+#include "main/frontend/game_settings_values.h"
 
-extern GameSetUpStep gameSetUpStep;
 
 u32 skyPanoramaFileDescriptor[4] = {ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS};
 
-void gameSettings_noOp(void);
 
 void updateGameSettingsScreen(void) {
     GameSettingsScreenState* settings = &gameSettings;

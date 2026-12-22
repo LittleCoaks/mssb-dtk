@@ -11,6 +11,7 @@
 #include "string.h"
 #include "main/text/text.h"
 #include "main/system/system_state.h"
+#include "main/file/File_0x800a6304.h"
 
 /* Scene node used by the memory-card drawing script (currentDrawingItem). */
 typedef struct SceneNode {
@@ -233,9 +234,6 @@ extern ARQRequest saveBackupRequest;
 u16 unused_cardTaskMessageIds[4] = {'$', '$', '$', 0};
 u32 saveBackupAram;
 s32 saveBackupBusy;
-extern u32 saveFileBlocks;
-extern u32 saveBannerSize;
-extern u32 saveIconSize;
 const char saveFileName[] = "MarioBaseball";
 
 static u8 lbl_800F7B00[0x40] = {
@@ -259,8 +257,6 @@ static char sCardTitle[0x40] = {
 };
 
 void unused_loadSaveSlotTask(void);
-u32 allocAramLow(u32 size);
-void freeAramLow(void);
 void memoryCardCheckTask(void);
 void checkCardTask(void);
 void readSaveTask(void);

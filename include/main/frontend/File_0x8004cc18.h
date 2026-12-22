@@ -26,5 +26,9 @@ typedef struct MessageBoxState {
 void messageBox_forceClosed(void);
 void messageBox_close(void);
 void messageBox_open(u8 layout, u8 hasBackground, u8 cursor, int textBank, u16 textIndex);
+void messageBox_init(void);
+void messageBox_setText(s32 bankIndex, s32 stringIndex);
+void messageBox_setAutoConfirm(s32 frames);
+void messageBox_resetAutoConfirm(void);
 
 #endif // !__FRONTEND_FILE_0X8004CC18_H_

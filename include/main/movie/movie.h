@@ -11,9 +11,11 @@
 #include "Dolphin/gx.h"
 #include "Dolphin/mtx.h"
 #include "stl/mem.h"
+#include "main/file/File_0x800a6304.h"
 #include "main/file/disk_read.h"
 #include "main/file/dvd_cancel.h"
 #include "main/graphics/graphic_state.h"
+#include "main/system/memory_stack.h"
 #include "HVQM4/hvqm4dec.h"
 
 typedef struct MovieRing {
@@ -233,12 +235,8 @@ extern ARQRequest movieAramWriteRequests[2];
 extern OSMessageQueue movieMessageQueue;
 extern OSThread movieDecodeThreadObj;
 
-void freeAramLow(void);
 void consumeDiskStream(s32 consumed);
 void startDiskStream(AssetLoadInstructions* instr, u8* buf, s32 size);
-void freeMemoryBlock(void* block);
-u32 allocAramLow(u32 size);
-void* _OSAllocFromHeap(s32 alignment, s32 size);
 void ARQSetChunkSize(u32 size);
 void ARQFlushQueue(void);
 void cancelDiskStream(void);

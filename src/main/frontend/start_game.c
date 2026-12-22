@@ -12,11 +12,11 @@
 #include "Dolphin/os.h"
 #include "menus/system/menu_screen.h"
 #include "main/frontend/menu_header.h"
+#include "main/frontend/game_set_up_step.h"
 
 extern MenuNumber menuNumber;
 extern MenuScreenInfo menuHeaderScreens[];
 GameSetupScreenState gameSetupScreenState;
-extern GameSetUpStep gameSetUpStep;
 
 /* Byte view of gameSettings, whose fields past 0x33 are not yet named. */
 

@@ -28,8 +28,6 @@ static u8 chunkThreadStack[0x1000];
 // does not use it. The 4 bytes after it align g_Graphic to 8.
 LoadState g_DiskLoader;
 
-void resumeDiskChunkThread(u32 ptrToRequest);
-void aramWriteChunkCallback(u32 request);
 s32 OSWaitSemaphore(OSSemaphore* sem);
 void ignoreDriveStatus(void);
 void diskReadCallback(s32 result, DVDFileInfo* fileInfo);

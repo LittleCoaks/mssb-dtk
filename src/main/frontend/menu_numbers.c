@@ -7,7 +7,6 @@
 extern MenuNumber menuNumber;
 extern MenuScreenInfo menuHeaderScreens[];
 
-void initMenuHeaderScene(void);
 
 #define SET_MENU(id)                   \
     menuNumber.screen = (id);              \

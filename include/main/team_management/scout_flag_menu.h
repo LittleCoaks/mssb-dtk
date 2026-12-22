@@ -8,5 +8,6 @@ extern UIRecordDescriptor scoutFlagMenuUIRecords[];
 void scoutFlagMenu_update(void);
 
 void scoutFlagMenu(void);
+void scoutFlagHelp_open(void);
 
 #endif // !__TEAM_MANAGEMENT_SCOUT_FLAG_MENU_H_
