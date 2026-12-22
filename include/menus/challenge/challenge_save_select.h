@@ -3,6 +3,111 @@
 
 #include "mssbTypes.h"
 
+// saveSelectState: steps of saveSelect_update.
+typedef enum SaveSelectStep {
+    SAVE_SELECT_INIT = 0,
+    SAVE_SELECT_OPEN = 1,
+    SAVE_SELECT_ASK_SAVE = 2,
+    SAVE_SELECT_WAIT_ASK_SAVE = 3,
+    SAVE_SELECT_WAIT_ASK_QUIT = 4,
+    SAVE_SELECT_CHOOSE_FILE = 5,
+    SAVE_SELECT_FILE_MENU = 6,
+    SAVE_SELECT_CONFIRM_START = 7,
+    SAVE_SELECT_CONFIRM = 8,
+    SAVE_SELECT_SAVING = 9,
+    SAVE_SELECT_CLOSE = 10,
+    SAVE_SELECT_LEAVE = 11,
+    SAVE_SELECT_WAIT_MESSAGE = 12, // never set
+    SAVE_SELECT_GO_BACK = 13,
+    SAVE_SELECT_CLOSE_TO_GO_BACK = 14,
+    SAVE_SELECT_CLOSE_DELAY = 15,
+    SAVE_SELECT_WAIT_STRONG_FIRST = 16,
+    SAVE_SELECT_WAIT_SAVE_FAILED = 17
+} SaveSelectStep;
+
+// SaveSelectWork.anim: animation of the file list.
+typedef enum SaveSelectAnim {
+    SAVE_SELECT_ANIM_NONE = 0,
+    SAVE_SELECT_ANIM_OPEN = 0x49,
+    SAVE_SELECT_ANIM_CLOSE = 0x4A,
+    SAVE_SELECT_ANIM_SAVED = 0x4B,
+    SAVE_SELECT_ANIM_CURSOR = 0x4C,
+    SAVE_SELECT_ANIM_COPY_START = 0x4D,
+    SAVE_SELECT_ANIM_COPY_CANCEL = 0x4E,
+    SAVE_SELECT_ANIM_COPIED = 0x4F,
+    SAVE_SELECT_ANIM_DELETED = 0x50
+} SaveSelectAnim;
+
+// SaveSelectWork.menuAnim: animation of the menu for one file.
+typedef enum FileMenuAnim {
+    FILE_MENU_ANIM_NONE = 0,
+    FILE_MENU_ANIM_OPEN = 0x51,
+    FILE_MENU_ANIM_CLOSE = 0x52,
+    FILE_MENU_ANIM_CURSOR = 0x53
+} FileMenuAnim;
+
+// SaveSelectWork.fileMenuState
+typedef enum FileMenuState {
+    FILE_MENU_INIT = 0,
+    FILE_MENU_CHOOSE = 1,
+    FILE_MENU_LEAVE = 2,
+    FILE_MENU_BACK = 3,
+    FILE_MENU_DELETE = 4
+} FileMenuState;
+
+// SaveSelectWork.menuKind: which options the file menu lists.
+typedef enum FileMenuKind {
+    FILE_MENU_EMPTY_FILE = 0,          // first, cancel
+    FILE_MENU_IN_PROGRESS = 1,         // continue, copy, delete, cancel
+    FILE_MENU_CLEARED = 2,             // strong first, copy, delete, cancel
+    FILE_MENU_CLEARED_IN_PROGRESS = 3  // continue, strong first, copy, delete, cancel
+} FileMenuKind;
+
+typedef enum FileMenuOption {
+    FILE_OPTION_FIRST = 0,
+    FILE_OPTION_CONTINUE = 1,
+    FILE_OPTION_STRONG_FIRST = 2,
+    FILE_OPTION_COPY = 3,
+    FILE_OPTION_DELETE = 4,
+    FILE_OPTION_CANCEL = 5,
+    NUM_FILE_OPTIONS = 6
+} FileMenuOption;
+
+// SaveSelectWork.exitKind
+typedef enum SaveSelectExit {
+    SAVE_SELECT_EXIT_NEW_GAME = 0,
+    SAVE_SELECT_EXIT_CONTINUE = 1
+} SaveSelectExit;
+
+// lbl_2_bss_33FBCC, the save select's work area.
+typedef struct SaveSelectWork {
+    /*0x00*/ u16 loadState; // the loader in menu_tables.c
+    /*0x02*/ E(u16, FileMenuState) fileMenuState;
+    /*0x04*/ u8 _04;
+    /*0x05*/ E(u8, FileMenuKind) menuKind;
+    /*0x06*/ E(u8, SaveSelectExit) exitKind;
+    /*0x07*/ u8 optionEnabled[NUM_FILE_OPTIONS];
+    /*0x0D*/ s8 shownFile; // file the cursor animation last moved to
+    /*0x0E*/ E(u8, BOOL) closeFileMenu;
+    /*0x0F*/ s8 copySource;      // file being copied, or the one being deleted; -1 none
+    /*0x10*/ s8 endedCopySource; // copySource of the copy that just ended, for its animation
+    /*0x11*/ u8 _11;
+    /*0x12*/ u16 deleteState;
+    /*0x14*/ u8 deleteConfirmCount; // deleting takes two confirmations
+    /*0x15*/ E(u8, FileMenuOption) selectedOption;
+    /*0x16*/ s8 closeDelay; // frames left before the scene closes after a save
+    /*0x17*/ E(u8, SaveSelectAnim) anim;
+    /*0x18*/ E(u8, BOOL) animStarted;
+    /*0x19*/ E(u8, BOOL) animRunning;
+    /*0x1A*/ E(u8, BOOL) closeScene;
+    /*0x1B*/ u8 _1B;
+    /*0x1C*/ E(s32, FileMenuOption) previousOption;
+    /*0x20*/ E(u8, BOOL) menuAnimStarted;
+    /*0x21*/ E(u8, BOOL) menuAnimRunning;
+    /*0x22*/ E(u8, FileMenuAnim) menuAnim;
+    /*0x23*/ u8 _23;
+} SaveSelectWork; // size: 0x24
+
 void fn_2_50898(u32 arg0);
 void menuMessage_runTask(void);
 void menuMessage_setScript(s16 arg0, s16 arg1);
