@@ -240,6 +240,9 @@ enum TEX_TEST_MODE {
 };
 
 #define TEX_TEST_MAX_LAYERS 4
+/* The test has this many textures, and this many quads at most. */
+#define TEX_TEST_TEXTURE_COUNT 8
+#define TEX_TEST_MAX_QUADS 0x1000
 /* Set in gTexTestTextures entries whose texture has a palette. The rest is the texture object index. */
 #define TEX_TEST_HAS_TLUT 0x80000000
 
@@ -603,9 +606,9 @@ static RopeParams gChainRope;
 static f32 lbl_1_bss_6FB4;
 static Vec gChainEndPos;
 static void *gChainLight;
-static GXTexObj gTexTestTexObjs[8];
-static GXTlutObj gTexTestTlutObjs[8];
-static u32 gTexTestTextures[8];
+static GXTexObj gTexTestTexObjs[TEX_TEST_TEXTURE_COUNT];
+static GXTlutObj gTexTestTlutObjs[TEX_TEST_TEXTURE_COUNT];
+static u32 gTexTestTextures[TEX_TEST_TEXTURE_COUNT];
 static DbgCam gBodySimCamera;
 static RigidBody gBodySimRod;
 static BodySimForce gBodySimForce;
@@ -2936,7 +2939,7 @@ void texTest_update(void) {
         u32 colorWord = 0x11775500;
 
         GXSetCopyClear(*(GXColor *)&colorWord, 0xffffff);
-        currentDrawingItem->currentDrawingItem->state = 1;
+        currentDrawingItem->currentDrawingItem->state = SCENE_STATE_END;
         removeCurrentDrawingItem();
     }
 
@@ -2980,7 +2983,7 @@ void texTest_load(void) {
         item->textures = (TextureHeader *)((u8 *)file + (u32)file->textures);
         convertTextureHeader(item->textures);
 
-        for (i = 0; i < 8; i++) {
+        for (i = 0; i < TEX_TEST_TEXTURE_COUNT; i++) {
             gTexTestTextures[i] = i;
 
             if (texTest_initTexObj((TextureBody *)&item->textures->records[indices[i]], &gTexTestTexObjs[i],
@@ -3064,8 +3067,8 @@ void texTest_editTiles(TexTestScene *item) {
                     }
                 } else if (btn & INPUT_BUTTON_RIGHT) {
                     item->quadCount += step;
-                    if (item->quadCount > 0x1000) {
-                        item->quadCount = 0x1000;
+                    if (item->quadCount > TEX_TEST_MAX_QUADS) {
+                        item->quadCount = TEX_TEST_MAX_QUADS;
                     }
                 }
             }
@@ -3128,7 +3131,7 @@ void texTest_drawTiles(TexTestScene *item) {
         s32 i;
 
         for (i = 0; i < item->layerCount; i++) {
-            entries[i] = gTexTestTextures[(xIdx + yIdx) % 8];
+            entries[i] = gTexTestTextures[(xIdx + yIdx) % TEX_TEST_TEXTURE_COUNT];
         }
 
         GXSetNumTevStages(item->layerCount);
