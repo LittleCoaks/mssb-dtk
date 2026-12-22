@@ -547,7 +547,7 @@ void MVPCalculation(void) {
         winner = result;
         slot = result ^ g_GameLogic.homeTeamInd;
     }
-    StatsScreenScores.mvpKind = 0;
+    StatsScreenScores.mvpKind = MVP_KIND_NONE;
     if (result == 0) {
         StatsScreenScores.mvpCharID = inMemRoster[slot][g_GameLogic.Team_CaptainRosterLoc[slot]].stats.CharID;
     } else if (result == 1) {
@@ -625,13 +625,13 @@ void MVPCalculation(void) {
         mvpTeam = g_GameLogic.teamIsCPU[0] != 0;
         if (slot == mvpTeam) {
             StatsScreenScores.mvpRosterLoc[mvpTeam] = storedInningInfo.mvp[winner].leader;
-            StatsScreenScores.mvpKind = 1;
+            StatsScreenScores.mvpKind = MVP_KIND_WON;
         } else if (slot >= 0) {
             StatsScreenScores.mvpRosterLoc[mvpTeam] = g_GameLogic.Team_CaptainRosterLoc[mvpTeam];
-            StatsScreenScores.mvpKind = 2;
+            StatsScreenScores.mvpKind = MVP_KIND_LOST;
         } else {
             StatsScreenScores.mvpRosterLoc[mvpTeam] = g_GameLogic.Team_CaptainRosterLoc[mvpTeam];
-            StatsScreenScores.mvpKind = 3;
+            StatsScreenScores.mvpKind = MVP_KIND_TIE;
         }
     } else {
         if (slot >= 0) {
@@ -641,12 +641,12 @@ void MVPCalculation(void) {
         }
         mvpTeam = 0;
         StatsScreenScores.mvpRosterLoc[0] = g_GameLogic.Team_CaptainRosterLoc[0];
-        StatsScreenScores.mvpKind = 3;
+        StatsScreenScores.mvpKind = MVP_KIND_TIE;
     }
     goto mvpChosen;
 
 found:
-    StatsScreenScores.mvpKind = 1;
+    StatsScreenScores.mvpKind = MVP_KIND_WON;
 
 mvpChosen:
     StatsScreenScores.mvpCharID = inMemRoster[mvpTeam][StatsScreenScores.mvpRosterLoc[mvpTeam]].stats.CharID;
@@ -654,7 +654,7 @@ mvpChosen:
         g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_CPU_VS_1_PLAYER) {
         if ((g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && mvpTeam == 0) ||
             (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_CPU_VS_1_PLAYER && mvpTeam == 1)) {
-            if (g_Scores.inningLimit >= 5 && StatsScreenScores.mvpKind == 1) {
+            if (g_Scores.inningLimit >= 5 && StatsScreenScores.mvpKind == MVP_KIND_WON) {
                 if (g_d_GameSettings.exhibitionMatchInd != 0) {
                     lbl_80354768[0xCF18 + characterStaticIndexes[StatsScreenScores.mvpCharID].trackerIdx] = 1;
                 }

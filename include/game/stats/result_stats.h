@@ -27,6 +27,14 @@ typedef enum _STARTER_LEAD_STATE {
     STARTER_LEAD_STATE_RELIEVER = 2,  // lead taken with a reliever in
 } STARTER_LEAD_STATE;
 
+// StatsScreenScores.mvpKind: how the MVP was chosen, set by MVPCalculation. The field is in the shared static header.
+typedef enum _MVP_KIND {
+    MVP_KIND_NONE = 0,
+    MVP_KIND_WON = 1,  // the MVP's team won
+    MVP_KIND_LOST = 2, // the MVP's team lost
+    MVP_KIND_TIE = 3,  // the game was a tie
+} MVP_KIND;
+
 typedef struct {
     /* 0x0 */ u8 winningPitcher;
     /* 0x1 */ u8 goAheadRbiHit;

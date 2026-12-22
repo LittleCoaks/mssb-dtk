@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #include "game/stats/stat_book.h"
 #include "game/match_setup/match_end.h"
+#include "game/stats/result_stats.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/text/text.h"
@@ -199,10 +200,10 @@ void mvpScoreboard_init(void) {
     if (g_d_GameSettings.exhibitionMatchInd == 0) {
         REC(scene, 1)->elementIndex = 0xE;
     }
-    if (StatsScreenScores.mvpKind == 3) {
+    if (StatsScreenScores.mvpKind == MVP_KIND_TIE) {
         REC(scene, 3)->elementIndex = US_JP(0xCC, 0xC6);
         REC(scene, 4)->elementIndex = US_JP(0xD0, 0xCA);
-    } else if (StatsScreenScores.mvpKind == 2) {
+    } else if (StatsScreenScores.mvpKind == MVP_KIND_LOST) {
         REC(scene, 3)->elementIndex = US_JP(0xCD, 0xC7);
         REC(scene, 4)->elementIndex = US_JP(0xD1, 0xCB);
     }
@@ -911,9 +912,9 @@ void mvpBanner_init(void) {
     StatBookScene* scene = (StatBookScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, mvpBannerRecords.rec);
-    if (StatsScreenScores.mvpKind == 2) {
+    if (StatsScreenScores.mvpKind == MVP_KIND_LOST) {
         REC(scene, 0)->elementIndex = US_JP(0xD3, 0xCD);
-    } else if (StatsScreenScores.mvpKind == 3) {
+    } else if (StatsScreenScores.mvpKind == MVP_KIND_TIE) {
         REC(scene, 0)->elementIndex = US_JP(0xC0, 0xBA);
     }
     currentDrawingItem->func = mvpBanner_update;
