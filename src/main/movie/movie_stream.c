@@ -325,7 +325,7 @@ void initMovieStream(s32 aramSize, u32 size) {
     movieAramWriteCount = 0;
     memset(ring, 0, sizeof(MovieRing));
     if (aramSize == -1) {
-        ring->size = movieStreamFileSize < aramStack.tempValue ? movieStreamFileSize : aramStack.tempValue;
+        ring->size = movieStreamFileSize < aramStack.freeBytes ? movieStreamFileSize : aramStack.freeBytes;
     } else {
         ring->size = movieStreamFileSize < aramSize ? movieStreamFileSize : aramSize;
     }

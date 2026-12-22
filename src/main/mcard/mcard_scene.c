@@ -139,19 +139,19 @@ static inline void clearCardSerial(u8 chan) {
     *slot = 0;
 }
 
-static inline void startCardCheck(u8 slot, u8 arg16, u8 chan, u8 mode1A, u8 mode1B, u8 arg21) {
+static inline void startCardCheck(u8 slot, u8 port, u8 chan, u8 operation, u8 blockMask, u8 dialogKind) {
     SceneNode* child;
 
     child = (SceneNode*)insertSceneTask(checkCardTask, 0x8000);
     child->step = 0;
     child->slot = slot;
-    child->port = arg16;
+    child->port = port;
     child->chan = chan;
     child->async = 1;
-    child->operation = mode1A;
-    child->blockMask = mode1B;
+    child->operation = operation;
+    child->blockMask = blockMask;
     child->cardRemoved = 0;
-    child->dialogKind = arg21;
+    child->dialogKind = dialogKind;
     ((SceneNode*)currentDrawingItem)->state = 0;
 }
 
@@ -690,17 +690,17 @@ void startMemoryCardTask(u8 a, u8 b, u8 c, u8 d, u8 e, u8 f, u8 g, u8 h, u8 i) {
     ((SceneNode*)currentDrawingItem)->state = 0;
 }
 
-static inline void startCardSave(u8 slot, u8 arg16, u8 chan, u8 mode1A, u8 mode1B) {
+static inline void startCardSave(u8 slot, u8 port, u8 chan, u8 operation, u8 blockMask) {
     SceneNode* child;
 
     child = (SceneNode*)insertSceneTask(writeSaveTask, 0x8000);
     child->step = 0;
     child->slot = slot;
-    child->port = arg16;
+    child->port = port;
     child->chan = chan;
     child->async = 1;
-    child->operation = mode1A;
-    child->blockMask = mode1B;
+    child->operation = operation;
+    child->blockMask = blockMask;
     child->cardRemoved = 0;
     ((SceneNode*)currentDrawingItem)->state = 0;
 }

@@ -382,12 +382,12 @@ void messageBox_setText(s32 bankIndex, s32 stringIndex) {
     text_setPtrToWhereCharsAreStored(messageBox.textChannel, bankIndex, stringIndex);
 }
 
-void messageBox_setSubstrings(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+void messageBox_setSubstrings(s16 text0, s16 text1, s16 text2, s16 text3) {
     messageBox.hasSubstrings = 1;
-    messageBox.substrings[0] = arg0;
-    messageBox.substrings[1] = arg1;
-    messageBox.substrings[2] = arg2;
-    messageBox.substrings[3] = arg3;
+    messageBox.substrings[0] = text0;
+    messageBox.substrings[1] = text1;
+    messageBox.substrings[2] = text2;
+    messageBox.substrings[3] = text3;
 }
 
 int messageBox_handleInput(u16 input) {
@@ -449,16 +449,16 @@ void messageBox_close(void) {
     }
 }
 
-void messageBox_open(u8 arg0, u8 arg1, u8 arg2, int arg3, u16 arg4) {
+void messageBox_open(u8 layout, u8 hasBackground, u8 cursor, int textBank, u16 textIndex) {
     int i;
 
     if (messageBox.isOpen != 0) {
         return;
     }
-    messageBox.layout = arg0;
-    messageBox.cursor = arg2;
+    messageBox.layout = layout;
+    messageBox.cursor = cursor;
     messageBox.state = 0;
-    messageBox.hasBackground = arg1;
+    messageBox.hasBackground = hasBackground;
     messageBox.altChoiceElement = 0;
     for (i = 0; i < 4; i++) {
         messageBox.values[i] = 0;
@@ -466,9 +466,9 @@ void messageBox_open(u8 arg0, u8 arg1, u8 arg2, int arg3, u16 arg4) {
     }
     messageBox.hasValues = 0;
     messageBox.hasSubstrings = 0;
-    if (arg3 >= 0) {
-        messageBox.textBank = arg3;
-        messageBox.textIndex = arg4;
+    if (textBank >= 0) {
+        messageBox.textBank = textBank;
+        messageBox.textIndex = textIndex;
     } else {
         messageBox.textBank = -1;
     }
@@ -783,9 +783,9 @@ int challengeCaptainSelect_returnsCharID(u16 currentHeldInput, u16 newInput, u16
 }
 
 
-BOOL challengeCaptainGrid_close(BOOL arg0) {
+BOOL challengeCaptainGrid_close(BOOL immediately) {
     if (charSelectStruct.gridClose[GRID_CHALLENGE_CAPTAINS] == GRID_CLOSE_NONE) {
-        if (arg0 != 0) {
+        if (immediately != 0) {
             charSelectStruct.gridClose[GRID_CHALLENGE_CAPTAINS] = GRID_CLOSE_NOW;
         } else {
             charSelectStruct.gridClose[GRID_CHALLENGE_CAPTAINS] = GRID_CLOSE_ANIMATE;

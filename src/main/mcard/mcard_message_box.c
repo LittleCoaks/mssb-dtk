@@ -133,12 +133,12 @@ BOOL fn_8004A328(MessageBoxOwner* owner) {
     return TRUE;
 }
 
-BOOL mcardShowMessage(MessageBoxOwner* owner, u8 arg1, u8 msgId, u8 arg3, u8 arg4) {
+BOOL mcardShowMessage(MessageBoxOwner* owner, u8 cardSlot, u8 msgId, u8 cursor, u8 textBank) {
     MessageBoxTask* task = NULL;
 
     owner->msgId = msgId;
-    owner->cardSlot = arg1;
-    owner->callerCursor = arg3;
+    owner->cardSlot = cardSlot;
+    owner->callerCursor = cursor;
     owner->boxState = 1;
     if (mcardMessageBoxEntries[msgId].style == 10) {
         if (cardCheck.waitingMessageShown != 0) {
@@ -151,7 +151,7 @@ BOOL mcardShowMessage(MessageBoxOwner* owner, u8 arg1, u8 msgId, u8 arg3, u8 arg
                 messageBox_setText(0, mcardMessageBoxEntries[msgId].textId);
             }
         } else {
-            messageBox_open(mcardMessageBoxEntries[msgId].style, 1, mcardMessageBoxEntries[msgId].initialCursor, arg4, mcardMessageBoxEntries[msgId].textId);
+            messageBox_open(mcardMessageBoxEntries[msgId].style, 1, mcardMessageBoxEntries[msgId].initialCursor, textBank, mcardMessageBoxEntries[msgId].textId);
             if (mcardMessageBoxEntries[msgId].altChoiceElement != 0) {
                 messageBox.altChoiceElement = 1;
             }
@@ -170,7 +170,7 @@ BOOL mcardShowMessage(MessageBoxOwner* owner, u8 arg1, u8 msgId, u8 arg3, u8 arg
         cardCheck.textId = mcardMessageBoxEntries[msgId].textId;
         cardCheck.initialCursor = mcardMessageBoxEntries[msgId].initialCursor;
         cardCheck.altChoiceElement = mcardMessageBoxEntries[msgId].altChoiceElement;
-        cardCheck.textBank = arg4;
+        cardCheck.textBank = textBank;
         cardCheck.result = 0;
         switch (mcardMessageBoxEntries[msgId].type) {
         case 0:

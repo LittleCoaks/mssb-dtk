@@ -1,64 +1,70 @@
 #include "main/file/File_0x800a6304.h"
 
-lbl_803C6780_struct aramStack;
+#define ARAM_START 0x00804000
+#define ARAM_END   0x01000000
+
+/* A two-ended allocator for audio RAM: blocks are pushed from the low end or
+ * the high end and freed in the reverse order. Entry 0 of each side marks the
+ * end of the range. */
+AramStack aramStack;
 
 void freeAramHigh(void)
 {
-    if (aramStack.count2 != 0)
+    if (aramStack.highCount != 0)
     {
-        aramStack.tempValue += aramStack.values2[aramStack.count2]._04;
-        aramStack.values2[aramStack.count2--]._04 = aramStack.values2[aramStack.count2]._00 = 0;
+        aramStack.freeBytes += aramStack.high[aramStack.highCount].size;
+        aramStack.high[aramStack.highCount--].size = aramStack.high[aramStack.highCount].addr = 0;
     }
 }
 
-u32 allocAramHigh(u32 param_1)
+u32 allocAramHigh(u32 size)
 {
-    u32 new_val;
+    u32 addr;
     u32 base;
 
-    param_1 = ALIGN_NEXT(param_1, 32);
-    base = aramStack.values2[aramStack.count2]._00;
-    aramStack.count2++;
+    size = ALIGN_NEXT(size, 32);
+    base = aramStack.high[aramStack.highCount].addr;
+    aramStack.highCount++;
 
-    new_val = aramStack.values2[aramStack.count2]._00 = base - param_1;
-    aramStack.values2[aramStack.count2]._04 = param_1;
+    addr = aramStack.high[aramStack.highCount].addr = base - size;
+    aramStack.high[aramStack.highCount].size = size;
 
-    aramStack.tempValue = new_val - (aramStack.values1[aramStack.count1]._00 + aramStack.values1[aramStack.count1]._04);
+    aramStack.freeBytes = addr - (aramStack.low[aramStack.lowCount].addr + aramStack.low[aramStack.lowCount].size);
 
-    return aramStack.values2[aramStack.count2]._00;
+    return aramStack.high[aramStack.highCount].addr;
 }
 
 void freeAramLow(void)
 {
-    if (aramStack.count1 != 0)
+    if (aramStack.lowCount != 0)
     {
-        aramStack.tempValue += aramStack.values1[aramStack.count1]._04;
+        aramStack.freeBytes += aramStack.low[aramStack.lowCount].size;
 
-        aramStack.values1[aramStack.count1--]._04 = aramStack.values1[aramStack.count1]._00 = 0;
+        aramStack.low[aramStack.lowCount--].size = aramStack.low[aramStack.lowCount].addr = 0;
     }
 }
 
-u32 allocAramLow(u32 param_1)
+u32 allocAramLow(u32 size)
 {
-    u32 new_val;
+    u32 addr;
     u32 base;
 
-    param_1 = ALIGN_NEXT(param_1, 32);
-    base = aramStack.values1[aramStack.count1]._00;
-    new_val = base + aramStack.values1[aramStack.count1++]._04;
+    size = ALIGN_NEXT(size, 32);
+    base = aramStack.low[aramStack.lowCount].addr;
+    addr = base + aramStack.low[aramStack.lowCount++].size;
 
-    aramStack.values1[aramStack.count1]._00 = new_val;
-    aramStack.values1[aramStack.count1]._04 = param_1;
+    aramStack.low[aramStack.lowCount].addr = addr;
+    aramStack.low[aramStack.lowCount].size = size;
 
-    aramStack.tempValue = aramStack.values2[aramStack.count2]._00 - (new_val + param_1);
+    aramStack.freeBytes = aramStack.high[aramStack.highCount].addr - (addr + size);
 
-    return aramStack.values1[aramStack.count1]._00;
+    return aramStack.low[aramStack.lowCount].addr;
 }
 
 void initAramStack()
 {
     memset(&aramStack, 0, sizeof(aramStack));
-    aramStack.values1[0]._00 = 0x00804000;
-    aramStack.values2[0]._00 = 0x01000000;
-    aramStack.tempValue = 0x7fc000;
+    aramStack.low[0].addr = ARAM_START;
+    aramStack.high[0].addr = ARAM_END;
+    aramStack.freeBytes = ARAM_END - ARAM_START;
 }
