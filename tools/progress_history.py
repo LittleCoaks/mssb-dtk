@@ -2,7 +2,7 @@
 """Keep a progress history from objdiff reports and draw it as SVG charts.
 
 CI keeps history.json on the `badges` branch. On each push to main it appends
-the new report and redraws the charts, which the README shows.
+the new report and redraws the charts, which docs/progress.md shows.
 
     # Add one report to the history
     python tools/progress_history.py append build/GYQE01/report.json history.json \

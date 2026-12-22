@@ -57,7 +57,7 @@ request, forks included.
   `badges` branch, which holds one commit; `history.json` is read back from it
   on the next run. The first run starts from `tools/progress_history_seed.json`,
   which was made with `python tools/progress_history.py backfill`. The README's
-  badges and chart read from the `badges` branch. decomp.dev and the
+  badges and the chart in docs/progress.md read from the `badges` branch. decomp.dev and the
   `PROGRESS_API_KEY` upload described below are not used.
 
 The rest of this page is the upstream template's general setup guide.

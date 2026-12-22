@@ -1,132 +1,83 @@
-# Getting Started
+# Getting started
 
-See [Dependencies](dependencies.md) first.
+Install what the build needs first: [dependencies.md](dependencies.md).
 
-1. [Create a new repository from this template](https://github.com/new?template_name=dtk-template&template_owner=encounter), then clone it.
+## Extract the game
 
-2. Create `orig/[GAMEID]`, named for the game's ID. (For example, `GLZE01` for _The Legend of Zelda: The Wind Waker_.)
+1. In [Dolphin](https://dolphin-emu.org/), extract your copy of the game to
+   `orig/GYQE01`. Only `sys/main.dol` and `files/aaaa.dat` are needed.
+   ![](images/dolphin-extract.png)
+2. Run `python decompress.py`. It extracts `game.rel`, `menus.rel` and
+   `debug.rel` from `aaaa.dat`.
 
-3. Extract your game to `orig/[GAMEID]`. In Dolphin, use "Extract Entire Disc" for GameCube games, or use "Data Partition" -> "Extract Entire Partition" for Wii games.
+Another version goes in `orig/<VERSION>` ([versions.md](versions.md)).
 
-4. Create `config/[GAMEID]` and write `config/[GAMEID]/config.yml` appropriately, using [`config.example.yml`](/config/GYQE01/config.example.yml) as a reference. If the game doesn't use RELs, the `modules` list in `config.yml` can be removed.
-
-5. Generate a `config/[GAMEID]/build.sha1` file for verification. This file is a list of SHA-1 hashes for each build artifact. One possible way:
-
-    ```sh
-    dtk shasum orig/[GAMEID]/sys/main.dol orig/[GAMEID]/files/*.rel -o config/[GAMEID]/build.sha1
-    ```
-
-6. Modify the paths in `config/[GAMEID]/build.sha1` to point to the `build` directory instead of `orig`. The DOL will be built at `build/[GAMEID]/main.dol`, and modules will be built at `build/[GAMEID]/[module_name]/[module_name].rel`.
-
-7. Update `VERSIONS` in [`configure.py`](/configure.py) with the game ID.
-
-8. Run `python configure.py` to generate the initial `build.ninja`.
-
-9. Run `ninja` to perform initial analysis.
-
-If all goes well, the initial `symbols.txt` and `splits.txt` should be automatically generated. Though it's likely it won't build yet. See [Post-analysis](#post-analysis) for next steps.
-
-## Using a `.map`
-
-If the game has `.map` files matching the DOL (and RELs, if applicable), they can be used to fill out `symbols.txt` and `splits.txt` automatically during the initial analysis.
-
-Add the `map` key to `config.yml`, pointing to the `.map` file from the game disc. (For example, `orig/[GAMEID]/files/main.map`.) For RELs, add a `map` key to each module in `config.yml`.
-
-If the game uses [common BSS](common_bss.md), be sure to set `common_start` as well. (See [`config.example.yml`](/config/GYQE01/config.example.yml).) Otherwise, the final link order may fail to be determined.
-
-Once the initial analysis is completed, `symbols.txt` and `splits.txt` will be generated from the map information. **Remove** the `map` fields from `config.yml` to avoid conflicts.
-
-## Post-analysis
-
-After the initial analysis, `symbols.txt` and `splits.txt` will be generated. These files can be modified to adjust symbols and split points.
-
-If the game uses C++ exceptions, it's required to set up a split for the `__init_cpp_exceptions.cpp` file. This differs between linker versions.
-
-Often indicated by the following error:
+## Build
 
 ```
-#   runtime sources 'global_destructor_chain.c' and
-#   '__init_cpp_exceptions.cpp' both need to be updated to latest version.
+python configure.py
+ninja
 ```
 
-### GC 1.0 - 2.6 linkers
+This compiles the source and checks the result against the original game.
+`ninja progress` shows how much of the game matches. Add `--version <VERSION>`
+to `configure.py` for another version.
 
-```yaml
-# splits.txt
-Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
-	.text       start:0x803294EC end:0x80329568
-	.ctors      start:0x80338680 end:0x80338684
-	.dtors      start:0x80338820 end:0x80338828
-	.sdata      start:0x803F67F0 end:0x803F67F8
-```
+## Make a mod
 
-`.text`:  
-Find the following symbols in `symbols.txt`:
+This repository builds the code: `main.dol` and the three RELs, in
+`build/GYQE01`. [MSSB Editor](https://github.com/ProjectRio/MSSB-Editor) does the
+rest: it extracts the game's assets, edits them, and packs everything into an
+ISO.
 
-```
-GetR2__Fv = .text:0x803294EC; // type:function size:0x8 scope:local align:4
-__fini_cpp_exceptions = .text:0x803294F4; // type:function size:0x34 scope:global align:4
-__init_cpp_exceptions = .text:0x80329528; // type:function size:0x40 scope:global align:4
-```
-
-The split end is the address of `__init_cpp_exceptions` + size.
-
-`.ctors`:  
-Find the address of `__init_cpp_exception_reference` or `_ctors` in symbols.txt.  
-Always size 4.
-
-`.dtors`:  
-Look for the address of `__destroy_global_chain_reference` or `_dtors` in symbols.txt.  
-If `__fini_cpp_exceptions_reference` is present, it's size 8, otherwise size 4
-
-`.sdata`:  
-Find the following symbol in `symbols.txt`:
+To build changed code, turn off the check against the original:
 
 ```
-fragmentID = .sdata:0x803F67F0; // type:object size:0x4 scope:local align:4 data:4byte
+python configure.py --non-matching
+ninja
 ```
 
-The split end includes any inter-TU padding, so it's usually size 8.
+- **Code:** edit any source file, or add new `.c` files. New files are linked
+  after the original files of their module. The folder decides the module:
+  `src/main` for `main.dol`, or `src/game`, `src/menus` or `src/debug` for that
+  REL. The game never loads `debug.rel`. Run `configure.py` again after adding
+  or removing a file.
+- **Assets:** the editor puts the game's models, textures, sounds and other
+  files in `assets/`. Git ignores the folder, because the files belong to the
+  game: don't commit them.
 
-### GC 2.7+ and Wii linkers
+`--build-file FILE` writes the ninja file somewhere else, so that a plain `ninja`
+still checks against the original. Build it with `ninja -f FILE`.
 
-```yaml
-# splits.txt
-Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
-	.text       start:0x80345C34 end:0x80345CA4
-	.ctors      start:0x803A54A0 end:0x803A54A4 rename:.ctors$10
-	.dtors      start:0x803A56A0 end:0x803A56A4 rename:.dtors$10
-	.dtors      start:0x803A56A4 end:0x803A56A8 rename:.dtors$15
-	.sdata      start:0x80418CA8 end:0x80418CB0
-```
+## Work on the decompilation
 
-`.text`:  
-Find the following symbols in `symbols.txt`:
+To compare a function with the original, use
+[objdiff](https://github.com/encounter/objdiff/releases). Set
+`Project directory` to this repository in its project settings, then pick a file
+on the left. It rebuilds when you save a file.
 
-```
-__fini_cpp_exceptions = .text:0x80345C34; // type:function size:0x34 scope:global
-__init_cpp_exceptions = .text:0x80345C68; // type:function size:0x3C scope:global
-```
+![](images/objdiff.png)
 
-The split end is the address of `__init_cpp_exceptions` + size.
+More guides:
 
-`.ctors$10`:  
-Find the address of `__init_cpp_exception_reference` or `_ctors` in symbols.txt.  
-Always size 4.
+- [agents/match.md](agents/match.md): matching a file.
+- [matching/README.md](matching/README.md): compiler behaviour and patterns.
+- [splits.md](splits.md) and [symbols.md](symbols.md): the `config` files.
+- [naming.md](naming.md): how things are named.
 
-`.dtors$10`:  
-Look for the address of `__destroy_global_chain_reference` or `_dtors` in symbols.txt.  
-Always size 4.
+The repository has Visual Studio Code settings in `.vscode`.
 
-`.dtors$15`:  
-Look for the address of `__fini_cpp_exceptions_reference` in symbols.txt.  
-Always size 4.
+## Where things are
 
-`.sdata`:  
-Find the following symbol in `symbols.txt`:
-
-```
-fragmentID = .sdata:0x80418CA8; // type:object size:0x4 scope:local data:4byte
-```
-
-The split end includes any inter-TU padding, so it's usually size 8.
+| Path | Contents |
+|---|---|
+| `src/main` | Game code in `main.dol`, one folder per subsystem: `system`, `file`, `graphics`, `model`, `effects`, `ui`, `sound`, `movie`, `mcard`, `frontend` (the DOL side of the menus), `team_management`, `text` and `challenge`. |
+| `src/game` | `game.rel`: the baseball match, minigames, practice and challenge play. See [file_map.md](file_map.md). |
+| `src/menus` | `menus.rel`: the menus and their scenes. |
+| `src/debug` | `debug.rel`: the game's unused developer debug menu. |
+| `libs` | The libraries Nintendo and Metrowerks supplied, linked into `main.dol`, one folder per library with its own `src/` and `include/`: the Dolphin SDK (`Dolphin`), the C library and runtime (`PowerPC_EABI_Support`), the debugger stub (`TRK_MINNOW_DOLPHIN`), the MusyX sound engine (`Musyx`), the character pipeline (`C3`) and the HVQM4 movie decoder (`HVQM4`). |
+| `include` | The game's headers, mirroring `src`: `include/main`, `include/game` and so on. |
+| `config/<VERSION>` | `config.yml`, `splits.txt` and `symbols.txt` for each version. |
+| `docs` | Project notes: splits and symbols, matching notes, file maps and per-file match checkpoints (`docs/match_grind`). |
+| `objects.py` | The list of source files, with the compiler and flags each is built with. |
+| `tools` | Build and matching helper scripts. |

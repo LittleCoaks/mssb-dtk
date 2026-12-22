@@ -881,10 +881,7 @@ def add_new_sources(config: ProjectConfig) -> Dict[str, List[str]]:
         module = name.split("/")[0]
         if module not in NEW_SOURCE_LIBS:
             sys.exit(f"src/{name} must be in one of these folders of src/: {', '.join(NEW_SOURCE_LIBS)}")
-        # The linker drops code in main.dol that only a REL uses, unless it is
-        # marked as active.
-        extra_cflags = ['-pragma "force_active on"'] if module == "main" else []
         lib = next(lib for lib in config.libs if lib["lib"] == NEW_SOURCE_LIBS[module])
-        lib["objects"].append(Object(True, name, extra_cflags=extra_cflags))
+        lib["objects"].append(Object(True, name))
         sources.setdefault(module, []).append(name)
     return sources
