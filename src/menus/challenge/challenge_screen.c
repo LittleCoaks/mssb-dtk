@@ -276,7 +276,7 @@ void challengeDebug_editStarMissionsTask(void) {
             entry = &characterStaticIndexes[menuWork->debugCharacter];
             mission = starMissionRequirementsTable[entry->requirementRow][menuWork->debugMission].type;
             if ((s32)hasMissions == TRUE && mission != STAR_MISSION_TYPE_NONE) {
-                if (character->inGameMissionTracker[menuWork->debugMission].starMissionStatus < STAR_MISSION_TRACKING_NOT_COMPLETED) {
+                if (STAR_MISSION_IS_COMPLETED(character->inGameMissionTracker[menuWork->debugMission].starMissionStatus)) {
                     character->inGameMissionTracker[menuWork->debugMission].starMissionStatus =
                         STAR_MISSION_TRACKING_NOT_COMPLETED;
                 } else {

@@ -49,7 +49,7 @@ enum CHAR_LOAD_STATE {
     CHAR_LOAD_IDLE,
     CHAR_LOAD_MODEL_PENDING, // requestCharacterModel has queued the model task
     CHAR_LOAD_MODEL_READY,   // the model task finished, or requestCharacterModel reused a loaded model (it
-                             // returns TRUE then); the next load call claims the slot
+                             // returns TRUE then, and only the batter slot goes to this state); the next load call claims the slot
     CHAR_LOAD_ANIM_BANK,
     CHAR_LOAD_HAND_POSE,     // loadSlotEffect runs in this state and binds the hand pose effect
     CHAR_LOAD_HAND_ITEMS,

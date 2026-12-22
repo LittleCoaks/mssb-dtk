@@ -8,7 +8,7 @@ typedef enum _MCARD_ANSWER {
     MCARD_ANSWER_NONE,      // still open, or closed by closeRequested
     MCARD_ANSWER_A_BUTTON,  // the box without choices
     MCARD_ANSWER_YES,       // also the answer of an OK box
-    MCARD_ANSWER_UNUSED_3,  // handled like NO, never stored
+    MCARD_ANSWER_UNUSED_3,  // mcard_scene.c treats it like NO, challenge_save_select.c groups it with YES; nothing stores it
     MCARD_ANSWER_NO,
 } MCARD_ANSWER;
 

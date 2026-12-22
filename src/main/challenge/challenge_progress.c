@@ -1056,7 +1056,7 @@ f32 intermediateStatBuffForCompletedMissions(int charID) {
     } else {
         count = 0;
         for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-            if (t->inGameMissionTracker[i].starMissionStatus < 0) {
+            if (STAR_MISSION_IS_COMPLETED(t->inGameMissionTracker[i].starMissionStatus)) {
                 count++;
             }
         }
@@ -1080,7 +1080,7 @@ int determineIfMissionDescriptionIsShown(int charID) {
     } else {
         count = 0;
         for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-            if (t->inGameMissionTracker[i].starMissionStatus < 0) {
+            if (STAR_MISSION_IS_COMPLETED(t->inGameMissionTracker[i].starMissionStatus)) {
                 count++;
             }
         }
@@ -1100,7 +1100,7 @@ int countStarMissionsCompleted(int charID) {
     t = &cs->characters[charID];
     count = 0;
     for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-        if (t->inGameMissionTracker[i].starMissionStatus < 0) {
+        if (STAR_MISSION_IS_COMPLETED(t->inGameMissionTracker[i].starMissionStatus)) {
             count++;
         }
     }

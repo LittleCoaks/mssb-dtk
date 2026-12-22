@@ -35,6 +35,9 @@ typedef enum _STAR_MISSION_TRACKING {
     STAR_MISSION_TRACKING_TRACK1_COMPLETION = 1,
 } STAR_MISSION_TRACKING;
 
+// Completed values are negative (COMPLETED_SAVED and COMPLETED_CONDITIONALLY).
+#define STAR_MISSION_IS_COMPLETED(status) ((status) < 0)
+
 typedef enum _CHALLENGE_RECRUITMENT_CD {
     CHALLENGE_RECRUITMENT_CD_NOT_RECRUITED,
     CHALLENGE_RECRUITMENT_CD_RECRUITED,
@@ -85,11 +88,12 @@ typedef struct _SavedChallengeSlot {
     /*0x5*/ u8 _5;
 } SavedChallengeSlot; // size: 0x6
 
-// ChallengeState.screenMode: what the map screen is showing. The map code stops the map actors and the map
-// objects in every mode except NORMAL and NO_ACTORS, and draws the growth menu or the windows over the map.
+// ChallengeState.screenMode: what the map screen is showing. The map actors stop in FROZEN, GROWTH_MENU and
+// MENU_OPEN (mapActors_updateTask). The map objects update their models in every mode except MENU_OPEN
+// (challengeBoard_draw), and their task returns early in FROZEN, GROWTH_MENU and MENU_OPEN.
 typedef enum ChallengeScreenMode {
     CHALLENGE_SCREEN_MODE_NORMAL = 0,         // the map
-    CHALLENGE_SCREEN_MODE_FROZEN = 1,         // debug toggle: the map is drawn, actors and objects stop
+    CHALLENGE_SCREEN_MODE_FROZEN = 1,         // debug toggle: the map is drawn, the actors stop
     CHALLENGE_SCREEN_MODE_GROWTH_MENU = 2,    // full-screen growth menu, the map is not drawn
     CHALLENGE_SCREEN_MODE_MENU_OPEN = 3,      // a window or the pause menu is over the map
     CHALLENGE_SCREEN_MODE_NO_ACTORS = 4,      // the map actors are left out of the frame
@@ -100,7 +104,7 @@ typedef enum ChallengeNodeState {
     CHALLENGE_NODE_STATE_OPEN = 0,
     CHALLENGE_NODE_STATE_LOCKED = 1,   // its area is not open yet; mapEvent_openNextArea sets OPEN
     CHALLENGE_NODE_STATE_BEATEN = 2,   // beaten here; set while the marker shows (raiseCaptainMarker) or during the wait (markCaptainNode)
-    CHALLENGE_NODE_STATE_DONE = 3,     // beaten and finished; other captains than Bowser still show their marker after a reload
+    CHALLENGE_NODE_STATE_DONE = 3,     // set when the wait after beating the captain ends, and for Bowser's node; BEATEN and DONE both show the marker
 } ChallengeNodeState;
 
 // ChallengeMapNode.eventKind: what happens when the player stops there.
