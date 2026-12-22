@@ -40,6 +40,15 @@
 #include "HugeAnimStruct.h"
 
 
+// Steps inside gameStatusStep for GAME_STATUS_BATTER_CELEBRATION (postReplayBatterCelebration).
+typedef enum _POST_REPLAY_CELEBRATION_STEP {
+    POST_REPLAY_CELEBRATION_STEP_WAIT_FOR_LOAD = 0,
+    POST_REPLAY_CELEBRATION_STEP_START_CAMERA = 1,
+    POST_REPLAY_CELEBRATION_STEP_RESET_FRAMES = 2,
+    POST_REPLAY_CELEBRATION_STEP_PLAY_CUTSCENE = 3,
+    POST_REPLAY_CELEBRATION_STEP_FINISH = 5,
+} POST_REPLAY_CELEBRATION_STEP;
+
 #define CHARACTER_COUNT 55
 
 extern void setCharacterCastsShadow(int index, int enable);
@@ -470,15 +479,15 @@ void postReplayBatterCelebration(void) {
     s32 i;
 
     switch (g_GameLogic.gameStatusStep) {
-    case 0:
+    case POST_REPLAY_CELEBRATION_STEP_WAIT_FOR_LOAD:
         if (g_DiskLoader.loadStatus.bytes[1] == TRUE) {
             g_pCamera->scripts[0].holdPictureActive = 1;
             g_pCamera->scripts[0].holdPictureFrames = 2;
             insertSceneTask(cutscene_holdPictureTask, 6);
-            g_GameLogic.gameStatusStep = 1;
+            g_GameLogic.gameStatusStep = POST_REPLAY_CELEBRATION_STEP_START_CAMERA;
         }
         break;
-    case 1:
+    case POST_REPLAY_CELEBRATION_STEP_START_CAMERA:
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         vsScreenBegin(CUTSCENE_KIND_BATTER_CELEBRATION);
         if (g_Runners[0].baseStandingOn == 1) {
@@ -490,12 +499,12 @@ void postReplayBatterCelebration(void) {
         } else {
             camera_switchScene(single_cameraSceneIDs[g_Runners[0].charID]);
         }
-        g_GameLogic.gameStatusStep = 2;
+        g_GameLogic.gameStatusStep = POST_REPLAY_CELEBRATION_STEP_RESET_FRAMES;
         break;
-    case 2:
+    case POST_REPLAY_CELEBRATION_STEP_RESET_FRAMES:
         g_GameLogic.framesInGameStatus_copy = 0;
-        g_GameLogic.gameStatusStep = 3;
-    case 3:
+        g_GameLogic.gameStatusStep = POST_REPLAY_CELEBRATION_STEP_PLAY_CUTSCENE;
+    case POST_REPLAY_CELEBRATION_STEP_PLAY_CUTSCENE:
         cutscene_moveActorsToTargets();
         vsScreenAdvanceFrame();
         if (checkForButtonPressToSkip(1, 0x1100) && g_pCutsceneState->frame < g_pCutsceneState->endFrame - 8 &&
@@ -509,7 +518,7 @@ void postReplayBatterCelebration(void) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (g_pCutsceneState->frame == g_pCutsceneState->endFrame) {
-            g_GameLogic.gameStatusStep = 5;
+            g_GameLogic.gameStatusStep = POST_REPLAY_CELEBRATION_STEP_FINISH;
         }
         for (i = 0; i < CUTSCENE_SLOT_COUNT; i++) {
             if (i == 0 || i == 1 || i == 9) {
@@ -519,7 +528,7 @@ void postReplayBatterCelebration(void) {
             }
         }
         break;
-    case 5:
+    case POST_REPLAY_CELEBRATION_STEP_FINISH:
         vsScreen_finish();
         camScript_stop();
         camScript_releaseFov();
