@@ -280,6 +280,13 @@ typedef enum _ACTION_ANGLE_TYPE {
     /* 3 */ ACTION_ANGLE_TYPE_BACKWARD, // more than 112.5 degrees off, either side
 } ACTION_ANGLE_TYPE;
 
+// InMemFielder.presetLocationToStandAt (assignFielderToPresetLocation): 0 and 1 are the two special values.
+// 2 to 10 are indexes into presetFielderLocations, the x,z spots a fielder walks to.
+typedef enum _PRESET_LOCATION {
+    /* 0 */ PRESET_LOCATION_GO_TO_BALL,              // the fielder goes to the ball (AI or human-controlled)
+    /* 1 */ PRESET_LOCATION_OUTFIELD_NO_CATCH_1,     // outfielder with no catch, AUTO_MOVEMENT_OUTFIELDER_NO_CATCH_PHASE1_PRESET_1
+} PRESET_LOCATION;
+
 // InMemFielder.catchAnimKind: the kind of catch animation, from the animation slot's lastCatchAnimation (animation_dispatch.c).
 typedef enum _CATCH_ANIM_KIND {
     /* 0 */ CATCH_ANIM_KIND_NONE,
