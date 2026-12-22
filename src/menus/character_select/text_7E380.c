@@ -9,7 +9,7 @@
 #include "game/challenge/challenge_state.h"
 #include "main/ui/File_0x800363d8.h"
 #include "menus/character_select/css_work.h"
-#include "menus/character_select/scene_anim.h"
+#include "menus/character_select/team_panel_anim.h"
 
 extern GameSetUpStep gameSetUpStep;
 extern CssWork cssWork;
@@ -96,20 +96,7 @@ void captainSelect_updateCancelAnim(MenuScene *scene, s32 channel) {
 
 // .text:0x00080500 size:0xDC mapped:0x806BF594
 void captainSelect_updateCancelP1LockedAnim(MenuScene *scene, s32 channel) {
-
-    if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
-        u8 isZero = Static_Stats_Tables.playerNumberByPort[0] == 0;
-
-        SCENE_RECORD(scene, 0x7B)->frame = isZero << 16;
-        SCENE_RECORD(scene, 0x19)->frame = (isZero + 4) << 16;
-        makeCursorUnmovable(channel);
-        gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_PLAYING;
-    }
-    if (gameSetUpStep.stepFlags[2][channel] == SET_UP_STEP_PLAYING) {
-        makeCursorMovable(channel);
-        gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
-        g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
-    }
+    updateCancelP1LockedAnim(scene, channel);
 }
 
 // .text:0x000802EC size:0x214 mapped:0x806BF380
@@ -261,22 +248,7 @@ void css_startSelectCharacterAnim(MenuScene *scene, s32 channel) {
 
 // .text:0x0007F714 size:0x1A8 mapped:0x806BE7A8
 void css_endSelectCharacterAnim(MenuScene *scene, s32 channel) {
-    if (gameSetUpStep.stepFlags[2][channel] == SET_UP_STEP_PLAYING) {
-        s8 selected = cssWork.lineupCursor[channel];
-        BOOL ready;
-        s32 i;
-
-        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-            if ((s8)cursorPositions.roster.positionSwapMapping[channel][i] == selected) {
-                break;
-            }
-        }
-        ready = isAnimationDone(scene, 0x34 + selected + channel * PLAYERS_PER_TEAM, 10);
-        if (chemistryStarsDone(scene, channel) && ready == TRUE) {
-            makeCursorMovable(channel);
-            css_moveToNextEmptySlot((u8)channel);
-        }
-    }
+    endSelectCharacterAnim(scene, channel);
 }
 
 // .text:0x0007F2BC size:0x458 mapped:0x806BE350
@@ -395,24 +367,7 @@ void css_showLineupCursor(MenuScene *scene, s32 channel) {
 
 // .text:0x0007EE7C size:0xEC mapped:0x806BDF10
 void css_toggleGridCursor(MenuScene *scene, s32 channel) {
-    s32 k = cssWork.lineupCursor[channel];
-
-    if (cssWork.onCharacterGrid[channel]) {
-        s32 handle = scene->firstHandle + k;
-        handle += channel * PLAYERS_PER_TEAM;
-        handle += 0x22;
-        graphicsRelatedArray[handle].object->flags &= ~UI_FLAG_VISIBLE;
-    } else {
-        s32 handle = scene->firstHandle + k;
-        handle += channel * PLAYERS_PER_TEAM;
-        handle += 0x22;
-        graphicsRelatedArray[handle].object->flags |= UI_FLAG_VISIBLE;
-    }
-    css_showCharacterStats(scene, channel);
-    gameSetUpStep.currentCharacterSelectProcess[channel] = 0;
-    if (cssWork.lineupEditMode[channel]) {
-        updateCharacterSelectProcessCode(channel, CHAR_SELECT_PROCESS_CSS_LINEUP_EDIT_ENTER);
-    }
+    toggleGridCursor(scene, channel);
 }
 
 // .text:0x0007E974 size:0x508 mapped:0x806BDA08
@@ -472,19 +427,7 @@ void css_startReadyAnim(MenuScene *scene, s32 channel) {
 
 // .text:0x0007E860 size:0x114 mapped:0x806BD8F4
 void css_endReadyAnim(MenuScene *scene, s32 channel) {
-    if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
-        s32 ready;
-
-        ready = maybeCheckAndResetGrapicsElement(scene, channel + 0xC, 0xA) != 0;
-        ready += maybeCheckAndResetGrapicsElement(scene, channel + 0xE, 0xE) != 0;
-        ready += maybeCheckAndResetGrapicsElement(scene, channel + 0x12, 0xA) != 0;
-        ready += maybeCheckAndResetGrapicsElement(scene, channel + 0x1C, 0x14) != 0;
-        ready += maybeCheckAndResetGrapicsElement(scene, channel + 0x6A, 0x1E) != 0;
-        if (ready == 5) {
-            makeCursorMovable(channel);
-            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
-        }
-    }
+    endReadyAnim(scene, channel);
 }
 
 // .text:0x0007E380 size:0x4E0 mapped:0x806BD414

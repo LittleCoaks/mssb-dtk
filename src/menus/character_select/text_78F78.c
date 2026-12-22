@@ -11,7 +11,7 @@
 #include "main/frontend/cursor_lock.h"
 #include "main/team_management/orderchange.h"
 #include "menus/character_select/css_work.h"
-#include "menus/character_select/scene_anim.h"
+#include "menus/character_select/team_panel_anim.h"
 #include "menus/system/menu_screen.h"
 
 extern GameSetUpStep gameSetUpStep;
@@ -535,12 +535,8 @@ void css_startCursorToDoneAnim(MenuScene *scene, s32 channel) {
 }
 
 // .text:0x00079634 size:0x54 mapped:0x806B86C8
-void css_endCursorToDoneAnim(void *unused, s32 index) {
-
-    if (isStepActive(gameSetUpStep.stepFlags[2][index])) {
-        makeCursorMovable(index);
-        gameSetUpStep.stepFlags[2][index] = SET_UP_STEP_DONE;
-    }
+void css_endCursorToDoneAnim(MenuScene *scene, s32 channel) {
+    endCursorToDoneAnim(scene, channel);
 }
 
 // .text:0x00079394 size:0x2A0 mapped:0x806B8428

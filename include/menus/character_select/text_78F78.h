@@ -7,7 +7,7 @@
 void css_updateLineupEditEnterAnim(MenuScene *scene, s32 index);
 void css_updateClearRosterAnim(MenuScene *scene, s32 index);
 void css_updateDoneRandomSwitchAnim(MenuScene *scene, s32 index);
-void css_endCursorToDoneAnim(void *unused, s32 index);
+void css_endCursorToDoneAnim(MenuScene *scene, s32 channel);
 void css_startCursorToDoneAnim(MenuScene *scene, s32 index);
 void css_endRandomFillAnim(MenuScene *scene, s32 index);
 void css_startRandomFillAnim(MenuScene *scene, s32 index);
