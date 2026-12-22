@@ -51,9 +51,23 @@
 
 #define PALACE_FLAME_COUNT 4
 
+// The most placements each table loads. Every table has one more slot, for the PALACE_OBJ_END that ends it.
+#define PALACE_CHOMP_MAX 2
+#define PALACE_TORNADO_MAX 5
+#define PALACE_TREE_MAX 10
+#define PALACE_SAND_STAR_MAX 10
+#define PALACE_DUST_MAX 10
+// Each chomp has three Zzz models.
+#define PALACE_ZZZ_PER_CHOMP 3
+// Links between the eight points of a chain, the objects in one stadium, and the bounding box groups.
+#define PALACE_CHAIN_SEGMENTS 7
+#define PALACE_OBJECT_COUNT 67
+#define PALACE_BOX_GROUP_COUNT 5
+#define PALACE_NADO_BOX_GROUP_COUNT 3
+
 static u32 palaceTextures[12];
-static StadiumLink chompChainLinksLeft[8];
-static StadiumLink chompChainLinksRight[8];
+static StadiumLink chompChainLinksLeft[PALACE_CHAIN_SEGMENTS + 1];
+static StadiumLink chompChainLinksRight[PALACE_CHAIN_SEGMENTS + 1];
 static StadiumLink ccsChompChainLinks[4];
 static ChainChompPhysicsParams chainChompPhysicsParams;
 static MenuScene* palaceHitMarkerScene;
@@ -109,13 +123,13 @@ typedef struct _PalaceTreePlacement {
 static SND_VOICEID tornadoVoice = -1;
 static int activeStadiumEmitterID = -1;
 
-static PalaceChompPlacement chompPlacementConfig[3] = {
+static PalaceChompPlacement chompPlacementConfig[PALACE_CHOMP_MAX + 1] = {
     {{55.0f, 0.0f, 40.0f}, PALACE_OBJ_CHOMP, {1, 1, 0}, {0.0f, 180.0f, 0.0f}, {0.0f, 180.0f, 0.0f}, {160.0f, 120.0f}, 1, {0, 0, 0}},
     {{-55.0f, 0.0f, 40.0f}, PALACE_OBJ_CHOMP, {1, 2, 0}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {290.0f, 100.0f}, 0, {0, 0, 0}},
     {{0.0f, 0.0f, 0.0f}, PALACE_OBJ_END, {0, 0, 0}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f}, 0, {0, 0, 0}},
 };
 
-static PalaceTornadoPlacement TornadoPlacementConfig[6] = {
+static PalaceTornadoPlacement TornadoPlacementConfig[PALACE_TORNADO_MAX + 1] = {
     {{28.5f, 7.0f, 37.5f}, PALACE_OBJ_NADO, 1, 1, 0, 30.0f, {1.0f, 1.0f, 1.0f}, -60.0f, 45.0f, 60.0f, 10.0f, 4.0f},
     {{-28.5f, 7.0f, 37.5f}, PALACE_OBJ_NADO, 1, 3, 0, 330.0f, {1.0f, 1.0f, 1.0f}, -60.0f, -10.0f, 60.0f, -45.0f, 4.0f},
     {{0.0f, 0.0f, 0.0f}, PALACE_OBJ_END, 0, 0, 0, 0.0f, {0.0f, 0.0f, 0.0f}, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f},
@@ -138,7 +152,7 @@ PalaceUnusedHazardPlacement palaceUnusedHazardPlacements[11] = {
     {{0.0f, 0.0f, 0.0f}, 0, 0, 0, 0, {0.0f, 0.0f, 0.0f}},
 };
 
-static PalaceTreePlacement palaceTreePlacements[11] = {
+static PalaceTreePlacement palaceTreePlacements[PALACE_TREE_MAX + 1] = {
     {{37.400001525878906f, 0.0f, 8.0f}, PALACE_OBJ_TREE, {1, 1, 0}, {1.0f, 1.0f, 1.0f}, -35.0f},
     {{22.5f, 0.0f, -7.300000190734863f}, PALACE_OBJ_TREE, {1, 1, 0}, {1.0f, 1.0f, 1.0f}, -25.0f},
     {{-22.5f, 0.0f, -7.300000190734863f}, PALACE_OBJ_TREE, {1, 1, 0}, {1.0f, 1.0f, 1.0f}, 20.0f},
@@ -152,7 +166,7 @@ static PalaceTreePlacement palaceTreePlacements[11] = {
     {{0.0f, 0.0f, 0.0f}, 0, {0, 0, 0}, {0.0f, 0.0f, 0.0f}, 0.0f},
 };
 
-static PalaceSandStarPlacement sandStarPlacementConfig[11] = {
+static PalaceSandStarPlacement sandStarPlacementConfig[PALACE_SAND_STAR_MAX + 1] = {
     {{0.0f, 0.15000000596046448f, 60.0f}, PALACE_OBJ_SAND_STAR, 1, 1, 0},
     {{20.0f, 0.15000000596046448f, 60.0f}, PALACE_OBJ_SAND_STAR, 1, 2, 0},
     {{-20.0f, 0.15000000596046448f, 60.0f}, PALACE_OBJ_SAND_STAR, 1, 3, 0},
@@ -166,7 +180,7 @@ static PalaceSandStarPlacement sandStarPlacementConfig[11] = {
     {{0.0f, 0.0f, 0.0f}, 0, 0, 0, 0},
 };
 
-static PalaceSandStarPlacement palaceDustPlacements[11] = {
+static PalaceSandStarPlacement palaceDustPlacements[PALACE_DUST_MAX + 1] = {
     {{0.0f, 0.0f, 0.0f}, PALACE_OBJ_DUST, 1, 1, 0},
     {{0.0f, 0.0f, 0.0f}, PALACE_OBJ_END, 0, 0, 0},
     {{0.0f, 0.0f, 0.0f}, 0, 0, 0, 0},
@@ -284,16 +298,16 @@ void loadWarioPalace(void** files) {
     chompCount = 0;
     idx = 0;
     chompCfg = chompPlacementConfig;
-    for (; chompCount < 2; chompCount++) {
+    for (; chompCount < PALACE_CHOMP_MAX; chompCount++) {
         if (chompCfg[chompCount].type == PALACE_OBJ_END) {
             break;
         }
     }
     tornadoCfg = TornadoPlacementConfig;
-    zzzCount = chompCount * 3;
+    zzzCount = chompCount * PALACE_ZZZ_PER_CHOMP;
     propCount = chompCount + zzzCount;
     propCount += 1;
-    for (; tornadoCount < 5; tornadoCount++) {
+    for (; tornadoCount < PALACE_TORNADO_MAX; tornadoCount++) {
         if (tornadoCfg[tornadoCount].type == PALACE_OBJ_END) {
             break;
         }
@@ -301,21 +315,21 @@ void loadWarioPalace(void** files) {
     propCount += tornadoCount;
     propCount += 3;
     treeCfg = palaceTreePlacements;
-    for (; treeCount < 10; treeCount++) {
+    for (; treeCount < PALACE_TREE_MAX; treeCount++) {
         if (treeCfg[treeCount].type == PALACE_OBJ_END) {
             break;
         }
     }
     propCount += treeCount;
     starCfg = sandStarPlacementConfig;
-    for (; starCount < 10; starCount++) {
+    for (; starCount < PALACE_SAND_STAR_MAX; starCount++) {
         if (starCfg[starCount].type == PALACE_OBJ_END) {
             break;
         }
     }
     propCount += starCount;
     dustCfg = palaceDustPlacements;
-    for (; dustCount < 10; dustCount++) {
+    for (; dustCount < PALACE_DUST_MAX; dustCount++) {
         if (dustCfg[dustCount].type == PALACE_OBJ_END) {
             break;
         }
@@ -424,21 +438,21 @@ void loadWarioPalace(void** files) {
     addGraphicsElementToScene((DrawingSceneStruct*)palaceHitMarkerScene, warioPalaceRecords);
     chainChomp_initChains();
 
-    stadiumObjectCollision.objectCount = 67;
-    stadiumObjectCollision.objects = _OSAllocFromHeap(32, 67 * sizeof(StadiumObject));
-    memset(stadiumObjectCollision.objects, 0, 67 * sizeof(StadiumObject));
-    stadiumObjectCollision.savedObjects = _OSAllocFromHeap(32, 67 * sizeof(StadiumObject));
-    memset(stadiumObjectCollision.savedObjects, 0, 67 * sizeof(StadiumObject));
+    stadiumObjectCollision.objectCount = PALACE_OBJECT_COUNT;
+    stadiumObjectCollision.objects = _OSAllocFromHeap(32, PALACE_OBJECT_COUNT * sizeof(StadiumObject));
+    memset(stadiumObjectCollision.objects, 0, PALACE_OBJECT_COUNT * sizeof(StadiumObject));
+    stadiumObjectCollision.savedObjects = _OSAllocFromHeap(32, PALACE_OBJECT_COUNT * sizeof(StadiumObject));
+    memset(stadiumObjectCollision.savedObjects, 0, PALACE_OBJECT_COUNT * sizeof(StadiumObject));
     o = stadiumObjectCollision.objects;
     entry = o;
     palaceFirstChomp = 0;
     idx = 0;
-    for (i = 0; i < 2; chompCfg++, i++) {
+    for (i = 0; i < PALACE_CHOMP_MAX; chompCfg++, i++) {
         if (chompCfg->type == PALACE_OBJ_END) {
             done = TRUE;
         }
         if (done) {
-            for (k = i; k < 2; k++) {
+            for (k = i; k < PALACE_CHOMP_MAX; k++) {
                 chompPlacementConfig[k].type = PALACE_OBJ_END;
             }
             break;
@@ -476,15 +490,15 @@ void loadWarioPalace(void** files) {
     }
 
     done = FALSE;
-    for (i = 0; i < 6; i++) {
-        if (chompPlacementConfig[i / 3].type == PALACE_OBJ_END) {
+    for (i = 0; i < PALACE_CHOMP_MAX * PALACE_ZZZ_PER_CHOMP; i++) {
+        if (chompPlacementConfig[i / PALACE_ZZZ_PER_CHOMP].type == PALACE_OBJ_END) {
             done = TRUE;
         }
         if (done) {
             break;
         }
-        chompObj = &stadiumObjectCollision.objects[i / 3];
-        rot = -chompPlacementConfig[i / 3].sleepRotation.y;
+        chompObj = &stadiumObjectCollision.objects[i / PALACE_ZZZ_PER_CHOMP];
+        rot = -chompPlacementConfig[i / PALACE_ZZZ_PER_CHOMP].sleepRotation.y;
         entry->type = PALACE_OBJ_ZZZ;
         o->model = &hugeAnimStruct.actorTables[3]->entries[firstZzzActor + i];
         o->triangles = NULL;
@@ -500,8 +514,8 @@ void loadWarioPalace(void** files) {
         v.y = 9.0f;
         v.z = 0.0f;
         PSMTXMultVec(m, &v, &v);
-        CTRLSetTranslation((Control*)o, v.x + chompPlacementConfig[i / 3].position.x,
-                           chompPlacementConfig[i / 3].position.y - v.y, v.z + chompPlacementConfig[i / 3].position.z);
+        CTRLSetTranslation((Control*)o, v.x + chompPlacementConfig[i / PALACE_ZZZ_PER_CHOMP].position.x,
+                           chompPlacementConfig[i / PALACE_ZZZ_PER_CHOMP].position.y - v.y, v.z + chompPlacementConfig[i / PALACE_ZZZ_PER_CHOMP].position.z);
         CTRLSetScale((Control*)o, 0.75f, 0.75f, 0.75f);
         o->alpha = 0xFF;
         o->preDraw = chompZzz_faceCamera;
@@ -511,21 +525,21 @@ void loadWarioPalace(void** files) {
         o->drawPass = 1;
         ((PalaceZzzObj*)entry)->chompState = &((PalaceChompObj*)chompObj)->state;
         entry->index = i;
-        ((PalaceZzzObj*)entry)->delay = i % 3 * 30;
+        ((PalaceZzzObj*)entry)->delay = i % PALACE_ZZZ_PER_CHOMP * 30;
         ((PalaceZzzObj*)entry)->_AD = 0;
         objCount++;
         idx++;
         entry = ++o;
     }
 
-    for (i = 0; i < 14; i++) {
+    for (i = 0; i < 2 * PALACE_CHAIN_SEGMENTS; i++) {
         chainLink = (PalaceChainLinkObj*)entry;
         chain = chompChainLinksRight;
-        if (i / 7 == 0) {
+        if (i / PALACE_CHAIN_SEGMENTS == 0) {
             chain = chompChainLinksLeft;
         }
-        chainLink->from = &chain[i % 7];
-        chainLink->to = &chain[i % 7 + 1];
+        chainLink->from = &chain[i % PALACE_CHAIN_SEGMENTS];
+        chainLink->to = &chain[i % PALACE_CHAIN_SEGMENTS + 1];
         chainLink->type = PALACE_OBJ_CHAIN_LINK;
         o->model = &hugeAnimStruct.actorTables[3]->entries[linkActor];
         if (linkActor != idx) {
@@ -555,12 +569,12 @@ void loadWarioPalace(void** files) {
 
     done = FALSE;
     palaceFirstNado = objCount;
-    for (i = 0; i < 5; i++, tornadoCfg++) {
+    for (i = 0; i < PALACE_TORNADO_MAX; i++, tornadoCfg++) {
         if (tornadoCfg->type == PALACE_OBJ_END) {
             done = TRUE;
         }
         if (done) {
-            for (k = i; k < 6; k++) {
+            for (k = i; k < PALACE_TORNADO_MAX + 1; k++) {
                 // BUG: means [k]. Harmless, as entry i is the end marker already.
                 TornadoPlacementConfig[i].type = PALACE_OBJ_END;
             }
@@ -656,7 +670,7 @@ void loadWarioPalace(void** files) {
             done = TRUE;
         }
         if (done) {
-            for (k = i; k < 11; k++) {
+            for (k = i; k < PALACE_TREE_MAX + 1; k++) {
                 palaceTreePlacements[k].type = PALACE_OBJ_END;
             }
             break;
@@ -686,12 +700,12 @@ void loadWarioPalace(void** files) {
 
     palaceFirstSandStar = objCount;
     done = FALSE;
-    for (i = 0; i < 10; i++, starCfg++) {
+    for (i = 0; i < PALACE_SAND_STAR_MAX; i++, starCfg++) {
         if (starCfg->type == PALACE_OBJ_END) {
             done = TRUE;
         }
         if (done) {
-            for (k = i; k < 11; k++) {
+            for (k = i; k < PALACE_SAND_STAR_MAX + 1; k++) {
                 memset(&sandStarPlacementConfig[k], 0, sizeof(PalaceSandStarPlacement));
                 sandStarPlacementConfig[k].type = PALACE_OBJ_END;
             }
@@ -722,12 +736,12 @@ void loadWarioPalace(void** files) {
     }
 
     done = FALSE;
-    for (i = 0; i < 10; i++, dustCfg++) {
+    for (i = 0; i < PALACE_DUST_MAX; i++, dustCfg++) {
         if (dustCfg->type == PALACE_OBJ_END) {
             done = TRUE;
         }
         if (done) {
-            for (k = i; k < 11; k++) {
+            for (k = i; k < PALACE_DUST_MAX + 1; k++) {
                 // BUG: means palaceDustPlacements. Harmless, as both tables end where they should already.
                 palaceTreePlacements[k].type = PALACE_OBJ_END;
             }
@@ -833,7 +847,7 @@ void palace_buildNadoBoundingBoxes(s32* idx) {
     int j;
     int k;
 
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < PALACE_NADO_BOX_GROUP_COUNT; i++) {
         off = (u16)(stadiumObjectCollision.boxObjectStarts[*idx - 1] + stadiumObjectCollision.boxObjectCounts[*idx - 1]);
         stadiumObjectCollision.boxObjectStarts[*idx] = off;
         initBoundingBoxLimits();
@@ -881,7 +895,7 @@ void palace_buildUnusedHazardBoundingBoxes(s32* idx) {
     int k;
     f32 r;
 
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < PALACE_BOX_GROUP_COUNT; i++) {
         off = (u16)(stadiumObjectCollision.boxObjectStarts[*idx - 1] + stadiumObjectCollision.boxObjectCounts[*idx - 1]);
         stadiumObjectCollision.boxObjectStarts[*idx] = off;
         initBoundingBoxLimits();
@@ -932,7 +946,7 @@ void palace_buildSandStarBoundingBoxes(s32* idx) {
 
     PSMTXIdentity(scale);
     PSMTXScale(scale, 2.0f, 2.0f, 2.0f);
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < PALACE_BOX_GROUP_COUNT; i++) {
         off = (u16)(stadiumObjectCollision.boxObjectStarts[*idx - 1] + stadiumObjectCollision.boxObjectCounts[*idx - 1]);
         stadiumObjectCollision.boxObjectStarts[*idx] = off;
         initBoundingBoxLimits();
@@ -1152,8 +1166,8 @@ void chainChomp_initLinks(StadiumLink* links) {
 
     if (links != NULL) {
         memset(links, 0, sizeof(StadiumLink));
-        for (i = 0; i < 8; i++) {
-            if (i == 7) {
+        for (i = 0; i < PALACE_CHAIN_SEGMENTS + 1; i++) {
+            if (i == PALACE_CHAIN_SEGMENTS) {
                 links[i].weight = chompChainLinkWeight;
                 links[i].radius = 0.504375f;
                 links[i].pinned = TRUE;
@@ -1272,9 +1286,9 @@ void chainChomp_layOutChain(PalaceChompObj* obj) {
     PSVECSubtract(&near, &far, &diff);
     mag = PSVECMag(&diff);
     for (i = 0; i < 8; i++) {
-        obj->links[i].pos.x = (i / 7.0f) * diff.x + far.x;
-        obj->links[i].pos.y = (i / 7.0f) * diff.y + far.y;
-        obj->links[i].pos.z = (i / 7.0f) * diff.z + far.z;
+        obj->links[i].pos.x = (i / (f32)PALACE_CHAIN_SEGMENTS) * diff.x + far.x;
+        obj->links[i].pos.y = (i / (f32)PALACE_CHAIN_SEGMENTS) * diff.y + far.y;
+        obj->links[i].pos.z = (i / (f32)PALACE_CHAIN_SEGMENTS) * diff.z + far.z;
     }
     for (i = 0; i < 8; i++) {
         obj->links[i].pos.y -= (7.125f - mag / 2) * sinf_kludge(3.1415927f * (i / 7.0f));
@@ -3132,9 +3146,9 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
     addGraphicsElementToScene((DrawingSceneStruct*)palaceHitMarkerScene, warioPalaceRecords);
     chainChomp_initChains();
 
-    stadiumObjectCollision.objectCount = 67;
-    stadiumObjectCollision.objects = _OSAllocFromHeap(32, 67 * sizeof(StadiumObject));
-    stadiumObjectCollision.savedObjects = _OSAllocFromHeap(32, 67 * sizeof(StadiumObject));
+    stadiumObjectCollision.objectCount = PALACE_OBJECT_COUNT;
+    stadiumObjectCollision.objects = _OSAllocFromHeap(32, PALACE_OBJECT_COUNT * sizeof(StadiumObject));
+    stadiumObjectCollision.savedObjects = _OSAllocFromHeap(32, PALACE_OBJECT_COUNT * sizeof(StadiumObject));
     // BUG: clears 0x28D4 of the 0x3CB8 bytes, so the last objects keep what was on the heap.
     memset(obj = stadiumObjectCollision.objects, 0, 0x28D4);
     palaceFirstChomp = 0;
@@ -3182,7 +3196,7 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
         o->drawPass = 1;
         ((PalaceZzzObj*)entry)->chompState = &((PalaceChompObj*)objects)->state;
         entry->index = i;
-        ((PalaceZzzObj*)entry)->delay = i % 3 * 30;
+        ((PalaceZzzObj*)entry)->delay = i % PALACE_ZZZ_PER_CHOMP * 30;
         ((PalaceZzzObj*)entry)->_AD = 0;
         count++;
         entry = ++o;
@@ -3369,7 +3383,7 @@ void ccsChompModel_resetZzz(void) {
         obj = &stadiumObjectCollision.objects[i];
         CTRLSetTranslation((Control*)obj, g_Minigame.ccs.chompPos.x + v.x, g_Minigame.ccs.chompPos.y - v.y, g_Minigame.ccs.chompPos.z + v.z);
         actor = obj->model;
-        ((PalaceZzzObj*)obj)->delay = i % 3 * 30;
+        ((PalaceZzzObj*)obj)->delay = i % PALACE_ZZZ_PER_CHOMP * 30;
         ((PalaceZzzObj*)obj)->frame = 0.0f;
         actor->frame = ((PalaceZzzObj*)obj)->frame;
         actor->framePending = TRUE;
