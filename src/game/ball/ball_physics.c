@@ -25,12 +25,6 @@
 #include "game/ball/ball_contact_burst.h"
 #include "main/effects/File_0x80064344.h"
 
-// Low seven bits of a collision code: the collision kind.
-#define BALL_COLLISION_KIND_MASK 0x7F
-
-// Toy field pads: collision kinds from TOY_FIELD_PAD_KIND_FIRST up to, not including, TOY_FIELD_PAD_KIND_END.
-#define TOY_FIELD_PAD_KIND_FIRST 0x70
-#define TOY_FIELD_PAD_KIND_END 0x79
 // Slow roller: horizontal power below this (HIT_PLAY_TYPE_SLOW_ROLLER).
 #define SLOW_ROLLER_MAX_HORIZONTAL_POWER 0x46
 // Hang time in frames of a long hit (HIT_PLAY_TYPE_INFIELD_POPUP and DEEP_OUTFIELD).
