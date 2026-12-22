@@ -85,7 +85,15 @@ void baserunningPracticeSetup(void) {
     case PRACTICE_STATE_7:
         practice_finishLoading();
         practice_resetInstructionState();
+#if VERSION >= VERSION_EU
+        if (g_System.is50Hz) {
+            g_Practice.commandList = practice_instructions_baserunningPtrs_50hz[g_Practice.practiceLevel];
+        } else {
+            g_Practice.commandList = practice_instructions_baserunningPtrs[g_Practice.practiceLevel];
+        }
+#else
         g_Practice.commandList = practice_instructions_baserunningPtrs[g_Practice.practiceLevel];
+#endif
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         setTutorialState(TUTORIAL_STATE_DEMONSTRATION);
@@ -94,6 +102,8 @@ void baserunningPracticeSetup(void) {
 }
 
 void baserunningPracticeRunFrame(void) {
+    s16 endFrame;
+
     g_GameLogic.hudElementLoadingInd = FALSE;
     SATURATING_INCREMENT(g_Ball.totalFramesAtPlay);
     if (g_Practice.completionMenuActive != 0) {
@@ -146,7 +156,9 @@ void baserunningPracticeRunFrame(void) {
         }
         running_main();
         if (g_Practice.instructionNumber >= 0) {
-            if (g_Practice.allowPlayToEndIndicator == 0) {
+            if (g_Practice.allowPlayToEndIndicator != 0) {
+                endFrame = FRAMES(60);
+            } else {
                 g_FieldingLogic.playOverCounter = 0;
                 break;
             }
@@ -157,13 +169,13 @@ void baserunningPracticeRunFrame(void) {
             break;
         }
         SATURATING_INCREMENT(g_FieldingLogic.playOverCounter);
-        if (g_FieldingLogic.playOverCounter >= 60) {
+        if (g_FieldingLogic.playOverCounter >= endFrame) {
             g_Practice.allowPlayToEndIndicator = FALSE;
             g_GameLogic.playersResetPending = TRUE;
             g_GameLogic.playersJustReset = TRUE;
             trackLastPitchInfo();
             SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
-        } else if (g_FieldingLogic.playOverCounter == 54) {
+        } else if (g_FieldingLogic.playOverCounter == endFrame - 6) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         break;

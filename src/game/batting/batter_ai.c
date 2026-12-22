@@ -7,6 +7,7 @@
 #include "static/UnknownHomes_Static.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_batter_ai
 #include "header_rep_data.h"
+#include "game/frame_counts.h"
 #include "main/system/video_rate.h"
 
 // Row of batterAIReadPitchProb for a garlic star pitch, and for a pitch down the middle.
@@ -53,14 +54,14 @@ static inline int getPitchZone(void) {
 
 // .text:0x00020AE0 size:0x50 mapped:0x8065FB74
 void resetBatterAIBoxPosition(void) {
-    g_AiLogic._10 = 30.0f;
-    g_AiLogic._14 = 40.0f;
-    g_AiLogic.batterAIDesiredXPosInBox = 0.0f;
-    g_AiLogic.batterAIDesiredZPosInBox = initialBoxPosition.z;
-    g_AiLogic._18 = 30.0f;
-    g_AiLogic._1C = 40.0f;
-    g_AiLogic.batterAIDesiredXPosInBox = 0.0f;
-    g_AiLogic.batterAIDesiredZPosInBox = initialBoxPosition.z;
+    int i;
+
+    for (i = 0; i < 2; i++) {
+        g_AiLogic._10[i][0] = FRAMES(30);
+        g_AiLogic._10[i][1] = FRAMES(40);
+        g_AiLogic.batterAIDesiredXPosInBox = 0.0f;
+        g_AiLogic.batterAIDesiredZPosInBox = initialBoxPosition.z;
+    }
 }
 
 // .text:0x00020AB0 size:0x30 mapped:0x8065FB44
@@ -208,9 +209,8 @@ void batterAIPlanNextPitch(void) {
             }
             frameSpan = batterAIDecisionFrameRange[VIDEO_RATE][bunting][1] - batterAIDecisionFrameRange[VIDEO_RATE][bunting][0];
             g_AiLogic.batterAIDecisionFrame = (int)((f32)frameSpan * g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.battingTeamIsHome]) + batterAIDecisionFrameRange[VIDEO_RATE][bunting][0];
-            g_AiLogic.batterAIPitchReadFrame = batterAIPitchReadFrameRange[VIDEO_RATE][0] +
-                (int)((f32)(batterAIPitchReadFrameRange[VIDEO_RATE][1] - batterAIPitchReadFrameRange[VIDEO_RATE][0]) *
-                      g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.battingTeamIsHome]);
+            chance = batterAIPitchReadFrameRange[VIDEO_RATE][1] - batterAIPitchReadFrameRange[VIDEO_RATE][0];
+            g_AiLogic.batterAIPitchReadFrame = (int)(chance * g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.battingTeamIsHome]) + batterAIPitchReadFrameRange[VIDEO_RATE][0];
             g_AiLogic.batterAIStartingBoxSpot = RandomIndexFromWeights(batterAIStartingBoxSpotWeights[g_Batter.characterClass], 3);
             g_AiLogic.batterAIBoxMoveState = BATTER_AI_BOX_MOVE_PICK_SPOT;
             if (RandomInt_Game(100) < batterAIStayInPlaceProb[g_AiLogic.aIBatterDifficulty]) {
@@ -562,7 +562,7 @@ BOOL batterAISwingInd(void) {
         framesLeft = contactFrame - g_Pitcher.pitchTotalTimeCounter;
         framesLeft -= g_Batter.frameFullyCharged;
         if (framesLeft <= 0 ||
-            g_Pitcher.windupCountdownUntilBallReleased < 8) {
+            g_Pitcher.windupCountdownUntilBallReleased < LAST_CHARGE_START_FRAMES) {
             g_Batter.chargeStatus = CHARGE_SWING_STAGE_CHARGEUP;
             g_Batter.hitGeneralType = BAT_CONTACT_TYPE_CHARGE;
         }
@@ -633,9 +633,8 @@ void batterAIFrameToSwingAndStickInput(void) {
             g_AiLogic.frameToStartSwing += batterAITimingSlipFrames[VIDEO_RATE][g_AiLogic.aIBatterDifficulty];
         }
     } else {
-        s8 (*ranges)[2] = batterAIFooledTimingRange[VIDEO_RATE][g_AiLogic.batterAISwingEarly1OrLate2 != BATTER_AI_TIMING_EARLY];
-
-        framesOff = RandomInt_Game_Range(ranges[g_AiLogic.aIBatterDifficulty][0], ranges[g_AiLogic.aIBatterDifficulty][1]);
+        framesOff = g_AiLogic.batterAISwingEarly1OrLate2 != BATTER_AI_TIMING_EARLY;
+        framesOff = RandomInt_Game_Range(batterAIFooledTimingRange[VIDEO_RATE][framesOff][g_AiLogic.aIBatterDifficulty][0], batterAIFooledTimingRange[VIDEO_RATE][framesOff][g_AiLogic.aIBatterDifficulty][1]);
         g_AiLogic.frameToStartSwing += framesOff;
     }
     g_AiLogic.batterAILeftRightInput = RandomIndexFromWeights(batterAILeftRightWeights[g_Batter.characterClass], 3);

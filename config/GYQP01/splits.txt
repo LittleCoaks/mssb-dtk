@@ -16,7 +16,7 @@ Sections:
 
 main/team_management/character_tables.c:
 	.rodata     start:0x800E6CE0 end:0x800E6EA8
-	.data       start:0x800E8C60 end:0x800E9404
+	.data       start:0x800E8C60 end:0x800E9430
 	.sdata      start:0x803DB160 end:0x803DB174
 
 main/system/build_date.c:
@@ -26,8 +26,8 @@ main/system/main.c:
 	extab       start:0x80005600 end:0x80005630
 	extabindex  start:0x80006C40 end:0x80006C88
 	.text       start:0x80008DC0 end:0x80009740
-	.data       start:0x800E9404 end:0x800E9430
 	.bss        start:0x80118BC0 end:0x80118C40
+	.bss        start:0x80375B78 end:0x80375BA8 align:4 common
 	.sbss       start:0x803DB5C0 end:0x803DB5F0
 	.sdata2     start:0x803DBE40 end:0x803DBE48
 	.sbss2      start:0x803DCD60 end:0x803DCD68
@@ -61,6 +61,7 @@ main/ui/ui_draw.c:
 	extabindex  start:0x80006CD0 end:0x80006D84
 	.text       start:0x8000BA10 end:0x8000F124
 	.rodata     start:0x800E6F28 end:0x800E6F58
+	.bss        start:0x80375BA8 end:0x80375C38 align:4 common
 	.sbss       start:0x803DB5F8 end:0x803DB608
 	.sdata2     start:0x803DBEA0 end:0x803DBED8
 
@@ -72,6 +73,7 @@ main/text/text.c:
 	extabindex  start:0x80006D84 end:0x80006DF0
 	.text       start:0x8000F124 end:0x80010F00
 	.data       start:0x800E98E0 end:0x800EF060 align:32
+	.bss        start:0x80375C38 end:0x80376D38 align:4 common
 	.sdata      start:0x803DB180 end:0x803DB1B0 align:32
 	.sbss       start:0x803DB608 end:0x803DB610
 	.sdata2     start:0x803DBED8 end:0x803DBF00
@@ -91,6 +93,7 @@ main/model/model.c:
 	.rodata     start:0x800E6FB8 end:0x800E6FF0
 	.data       start:0x800EF060 end:0x800EF830
 	.bss        start:0x80118C40 end:0x80119160
+	.bss        start:0x80376D38 end:0x803810BC align:4 common
 	.sdata      start:0x803DB1B0 end:0x803DB1E8
 	.sbss       start:0x803DB610 end:0x803DB668
 	.sdata2     start:0x803DBF00 end:0x803DBF70
@@ -112,6 +115,7 @@ main/ui/scene_transition.c:
 	extabindex  start:0x80007210 end:0x80007288
 	.text       start:0x80020208 end:0x80021180
 	.data       start:0x800EF830 end:0x800EFD68
+	.bss        start:0x803810BC end:0x803810D8 align:4 common
 	.sdata      start:0x803DB1E8 end:0x803DB1F8
 
 main/sound/sound_setup.c:
@@ -130,8 +134,12 @@ main/file/character_files.c:
 	.text       start:0x80021A30 end:0x80022D3C
 	.data       start:0x800F0448 end:0x800F7CD8
 	.bss        start:0x8017ED40 end:0x8017F560
+	.bss        start:0x803810D8 end:0x80381650 align:4 common
 	.sdata      start:0x803DB200 end:0x803DB208
 	.sbss       start:0x803DB670 end:0x803DB680
+
+main/ui/ui_pools.c:
+	.bss        start:0x80381650 end:0x803D4AB0 align:4 common
 
 main/model/stadium_lights.c:
 	.data       start:0x800F7CD8 end:0x800F7F40
@@ -220,6 +228,7 @@ main/graphics/screen_capture.c:
 	.text       start:0x80039A50 end:0x8003A3A4
 	.data       start:0x800F82A0 end:0x800F8320
 	.bss        start:0x8023E7A0 end:0x802E37A0
+	.bss        start:0x803D4AB0 end:0x803D4AD0 align:4 common
 	.sdata2     start:0x803DC1E0 end:0x803DC218
 
 main/graphics/shadow_blob.c:
@@ -228,6 +237,7 @@ main/graphics/shadow_blob.c:
 	.text       start:0x8003A3A4 end:0x8003AE8C
 	.data       start:0x800F8320 end:0x800F8360
 	.bss        start:0x802E37A0 end:0x802E44E0
+	.bss        start:0x803D4AD0 end:0x803D4B08 align:4 common
 	.sdata      start:0x803DB248 end:0x803DB250
 	.sbss       start:0x803DB6C8 end:0x803DB6D8
 	.sdata2     start:0x803DC218 end:0x803DC228
@@ -246,6 +256,7 @@ main/mcard/save_data.c:
 	extab       start:0x80005FA0 end:0x80005FC8
 	extabindex  start:0x80007AB0 end:0x80007AEC
 	.text       start:0x80040FE8 end:0x80042084
+	.bss        start:0x803D4B08 end:0x803D4B64 align:4 common
 	.sbss       start:0x803DB6E0 end:0x803DB6E8
 
 main/challenge/cap_application.c:
@@ -267,6 +278,7 @@ main/team_management/team_management.c:
 	extabindex  start:0x80007B4C end:0x80007B7C
 	.text       start:0x80046184 end:0x800486E8
 	.data       start:0x800FBD28 end:0x800FBD68
+	.bss        start:0x803D4B64 end:0x803D5900 align:4 common
 	.sbss       start:0x803DB6E8 end:0x803DB708
 
 main/team_management/create_team_management_ingame.c:
@@ -293,6 +305,7 @@ main/frontend/start_game.c:
 	extabindex  start:0x80007BC4 end:0x80007BD0
 	.text       start:0x80048EC0 end:0x80049228
 	.rodata     start:0x800E72A8 end:0x800E72C8
+	.bss        start:0x803D5900 end:0x803D5918 align:4 common
 
 main/frontend/control_options_screen.c:
 	extab       start:0x80006060 end:0x80006068
@@ -307,6 +320,7 @@ main/frontend/game_settings_input.c:
 
 main/frontend/File_0x80049878.c:
 	.text       start:0x80049880 end:0x80049C88
+	.bss        start:0x803D5918 end:0x803D5924 align:4 common
 
 main/frontend/stadium_select_dol.c:
 	extab       start:0x80006070 end:0x80006078
@@ -317,6 +331,7 @@ main/frontend/game_settings_values.c:
 	extab       start:0x80006078 end:0x80006080
 	extabindex  start:0x80007BF4 end:0x80007C00
 	.text       start:0x80049D44 end:0x8004A1C4
+	.bss        start:0x803D5924 end:0x803D5994 align:4 common
 
 main/frontend/game_settings_related.c:
 	extab       start:0x80006080 end:0x80006088
@@ -362,7 +377,7 @@ main/effects/dust_window_effect.c:
 	extabindex  start:0x80007CD8 end:0x80007CE4
 	.text       start:0x8004BF10 end:0x8004C0F4
 	.data       start:0x800FCC38 end:0x800FCFC0
-	.sdata2     start:0x803DC260 end:0x803DC288
+	.sdata2     start:0x803DC260 end:0x803DC278
 
 main/effects/dust.c:
 	extab       start:0x80006118 end:0x80006138
@@ -370,7 +385,7 @@ main/effects/dust.c:
 	.text       start:0x8004C0F4 end:0x8004C700
 	.data       start:0x800FCFC0 end:0x800FD130
 	.sdata      start:0x803DB280 end:0x803DB290
-	.sdata2     start:0x803DC288 end:0x803DC290
+	.sdata2     start:0x803DC278 end:0x803DC290
 
 main/effects/slide_effect.c:
 	extab       start:0x80006138 end:0x80006140
@@ -384,6 +399,7 @@ main/frontend/character_select.c:
 	extabindex  start:0x80007D20 end:0x80007DF8
 	.text       start:0x8004CB04 end:0x800522D8
 	.data       start:0x800FD300 end:0x800FF3A8
+	.bss        start:0x803D5994 end:0x803D5ADC align:4 common
 	.sdata      start:0x803DB290 end:0x803DB2A0
 
 main/model/actor_fade.c:
@@ -397,6 +413,7 @@ main/graphics/camera_projection.c:
 	extab       start:0x800061E0 end:0x80006218
 	extabindex  start:0x80007E10 end:0x80007E64
 	.text       start:0x8005275C end:0x800535B0
+	.bss        start:0x803D5ADC end:0x803D605C align:4 common
 	.sdata      start:0x803DB2A0 end:0x803DB2A8
 	.sbss       start:0x803DB730 end:0x803DB738
 	.sdata2     start:0x803DC2B0 end:0x803DC318
@@ -484,6 +501,7 @@ main/frontend/process_code_update.c:
 
 main/frontend/cursor_lock.c:
 	.text       start:0x80062A54 end:0x80062B44
+	.bss        start:0x803D605C end:0x803D6134 align:4 common
 
 main/sound/menu_sound.c:
 	extab       start:0x80006388 end:0x800063C8
@@ -496,6 +514,7 @@ main/sound/menu_music.c:
 	extabindex  start:0x800080EC end:0x80008104
 	.text       start:0x80062D3C end:0x80062FC4
 	.rodata     start:0x800E7300 end:0x800E7310
+	.bss        start:0x803D6134 end:0x803D6144 align:4 common
 	.sdata      start:0x803DB2A8 end:0x803DB2B0
 
 main/effects/terrain_effects.c:
@@ -533,8 +552,9 @@ main/frontend/mb_subfunc.c:
 	.rodata     start:0x800E7310 end:0x800E7358
 	.data       start:0x80109658 end:0x80109AEC
 	.bss        start:0x802F4708 end:0x802F4C20
+	.bss        start:0x803D6144 end:0x803D61A0 align:4 common
 	.sdata      start:0x803DB2F0 end:0x803DB2F8
-	.sbss       start:0x803DB738 end:0x803DB754
+	.sbss       start:0x803DB738 end:0x803DB750
 
 main/frontend/end_demo.c:
 	extab       start:0x800064F0 end:0x80006500
@@ -545,9 +565,9 @@ main/frontend/boot_scenes.c:
 	extab       start:0x80006500 end:0x80006570
 	extabindex  start:0x800082C0 end:0x80008368
 	.text       start:0x80069F74 end:0x8006C300
-	.data       start:0x80109B68 end:0x80109C88
+	.data       start:0x80109AF0 end:0x80109C88
 	.sdata      start:0x803DB2F8 end:0x803DB300
-	.sbss       start:0x803DB754 end:0x803DB758
+	.sbss       start:0x803DB750 end:0x803DB758
 	.sdata2     start:0x803DC340 end:0x803DC388
 
 main/frontend/stat_rating.c:
@@ -1333,12 +1353,14 @@ main/file/File_0x800a6304.c:
 	extab       start:0x800065D8 end:0x800065E0
 	extabindex  start:0x80008404 end:0x80008410
 	.text       start:0x800A6D34 end:0x800A6F10
+	.bss        start:0x803D61A0 end:0x803D63B0 align:4 common
 
 main/file/disk_read.c:
 	extab       start:0x800065E0 end:0x80006618
 	extabindex  start:0x80008410 end:0x80008464
 	.text       start:0x800A6F10 end:0x800A7330
 	.bss        start:0x802F99A0 end:0x802FA9A0
+	.bss        start:0x803D63B0 end:0x803D6718 align:4 common
 
 main/file/dvdsys.c:
 	extab       start:0x80006618 end:0x80006688
@@ -1347,6 +1369,7 @@ main/file/dvdsys.c:
 	.rodata     start:0x800E8088 end:0x800E8120
 	.data       start:0x8010FE40 end:0x8010FE74
 	.bss        start:0x802FA9A0 end:0x802FC9E0
+	.bss        start:0x803D6718 end:0x803D6E40 align:4 common
 
 main/graphics/debug_font.c:
 	extab       start:0x80006688 end:0x80006698
@@ -1362,6 +1385,7 @@ main/graphics/graphic.c:
 	.text       start:0x800A8638 end:0x800A8E0C
 	.rodata     start:0x800E8120 end:0x800E8158
 	.bss        start:0x802FCB60 end:0x802FEB60
+	.bss        start:0x803D6E40 end:0x803D71D8 align:4 common
 	.sdata      start:0x803DB4F8 end:0x803DB500
 	.sdata2     start:0x803DC930 end:0x803DC940
 
@@ -1377,6 +1401,7 @@ main/system/controller.c:
 	extabindex  start:0x8000862C end:0x80008644
 	.text       start:0x800A9DB8 end:0x800AA130
 	.data       start:0x80110AA0 end:0x80110AB0
+	.bss        start:0x803D71D8 end:0x803D7258 align:4 common
 
 main/system/controller_init.c:
 	extab       start:0x80006758 end:0x80006760
@@ -1390,11 +1415,13 @@ main/mcard/mcard.c:
 	.rodata     start:0x800E8158 end:0x800E84A8
 	.data       start:0x80110AB0 end:0x80110BD0
 	.bss        start:0x802FECE0 end:0x80308DC0
+	.bss        start:0x803D7258 end:0x803D72B8 align:4 common
 	.sbss       start:0x803DBB80 end:0x803DBB98
 	.sdata2     start:0x803DC940 end:0x803DC948
 
 main/system/memory_stack.c:
 	.text       start:0x800AD818 end:0x800AD974
+	.bss        start:0x803D72B8 end:0x803D72C4 align:4 common
 
 main/movie/movie.c:
 	extab       start:0x80006800 end:0x800068A0
@@ -1403,6 +1430,7 @@ main/movie/movie.c:
 	.rodata     start:0x800E84A8 end:0x800E8608
 	.data       start:0x80110BE0 end:0x80111D10 align:32
 	.bss        start:0x80308DC0 end:0x8030E2C0
+	.bss        start:0x803D72C4 end:0x803D72E4 align:4 common
 	.sdata      start:0x803DB500 end:0x803DB538
 	.sbss       start:0x803DBB98 end:0x803DBBD0
 	.sdata2     start:0x803DC948 end:0x803DC968
@@ -1411,6 +1439,7 @@ main/movie/movie_stream.c:
 	extab       start:0x800068A0 end:0x800068E0
 	extabindex  start:0x80008830 end:0x80008890
 	.text       start:0x800B04F4 end:0x800B1028
+	.bss        start:0x803D72E4 end:0x803D7444 align:4 common
 	.sbss       start:0x803DBBD0 end:0x803DBBD8
 
 main/graphics/look_at.c:
@@ -1432,6 +1461,7 @@ main/sound/sound.c:
 main/system/scene_task_list.c:
 	.text       start:0x800B1318 end:0x800B15BC
 	.data       start:0x80111D20 end:0x80111D60
+	.bss        start:0x803D7444 end:0x803D8444 align:4 common
 	.sbss       start:0x803DBBD8 end:0x803DBBE8
 
 main/system/scene_task_run.c:
@@ -1446,6 +1476,7 @@ main/graphics/sprt.c:
 	.rodata     start:0x800E8668 end:0x800E8680
 	.data       start:0x80111D60 end:0x80112060
 	.bss        start:0x8030E2D8 end:0x80310418
+	.bss        start:0x803D8444 end:0x803DAC1C align:4 common
 	.sdata      start:0x803DB540 end:0x803DB570
 	.sbss       start:0x803DBBE8 end:0x803DBC10
 	.sdata2     start:0x803DC990 end:0x803DC9B8
@@ -1488,6 +1519,7 @@ C3/control/frustum.c:
 	extabindex  start:0x80008B0C end:0x80008B30
 	.text       start:0x800B8654 end:0x800B8D74
 	.data       start:0x80112090 end:0x801120C0
+	.bss        start:0x803DAC1C end:0x803DAEBC align:4 common
 	.sdata2     start:0x803DCA20 end:0x803DCA38
 
 C3/control/control.c:
@@ -1504,6 +1536,7 @@ C3/geoPalette/DisplayObject.c:
 	.text       start:0x800BA254 end:0x800BD45C
 	.rodata     start:0x800E87D0 end:0x800E8920
 	.data       start:0x80112120 end:0x80112170
+	.bss        start:0x803DAEBC end:0x803DB11C align:4 common
 	.sdata      start:0x803DB580 end:0x803DB588
 	.sbss       start:0x803DBC18 end:0x803DBC48
 	.sdata2     start:0x803DCA58 end:0x803DCAB8
@@ -1556,6 +1589,7 @@ C3/skinning/SKNControl.c:
 	extab       start:0x80006C18 end:0x80006C38
 	extabindex  start:0x80008D64 end:0x80008D94
 	.text       start:0x800BF9C0 end:0x800C07DC
+	.bss        start:0x803DB11C end:0x803DB154 align:4 common
 
 C3/skinning/SKNAsm.c:
 	.text       start:0x800C07DC end:0x800C10BC

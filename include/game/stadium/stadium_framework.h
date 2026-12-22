@@ -94,6 +94,11 @@ typedef struct _StadiumLink {
     /*0x3C*/ u32 pinned;
 } StadiumLink; // size: 0x40
 
+// Bits of StadiumObject.nodeDrawFlags. Its model's Actor takes them as unk98.
+#define STADIUM_DRAW_ON_SCREEN 0x01
+#define STADIUM_DRAW_SHADOW_VISIBLE 0x02
+#define STADIUM_DRAW_CASTS_SHADOW 0x04
+
 typedef struct _StadiumObject {
     /*0x00*/ u8 _00[0x44];
     /*0x44*/ Mtx worldMtx;
@@ -237,6 +242,10 @@ s32 stadium_compareDrawDepth(const f32* a, const f32* b);
 void stadium_sortObjectsByDepth(Mtx view, StadiumDrawOrder* order);
 void drawStadiumObjectModels(Mtx view, int flag, u32 pass);
 void mergeSort(void* base, void* scratch, int count, int size, s32 (*cmp)(const f32*, const f32*));
+#if VERSION >= VERSION_EU
+u8 isBoxShadowVisible(s32 slot, Vec* box, Mtx worldMtx, Mtx view);
+u8 getStadiumObjectVisibility(StadiumObject* obj, Mtx camera);
+#endif
 void prepareStadiumObjectDraw(Mtx view);
 void restoreStadiumObjectsAfterReplay(void);
 void loadStadiumObjectsForReplay(void);

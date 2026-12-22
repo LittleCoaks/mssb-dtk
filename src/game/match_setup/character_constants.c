@@ -6,6 +6,7 @@
 // (batter, batter_ai, pitcher, runner, fielder, fielder_ai, roster_init,
 // animation_dispatch, defence/offence_animation, versus_screens and the
 // minigame units) all reach them by symbol, so this is a data-only TU.
+#include "game/match_setup/character_constants.h"
 #include "game/UnknownHomes_Game.h"
 #include "main/ui/File_0x80034e20.h"
 #include "main/system/video_rate.h"
@@ -491,11 +492,4 @@ s16 celebrationVoiceFrames[0x82] = {
     126, 0, 50, 60, 100, 0, 10, 60,
     130, 0, 36, 60, 104, 0, 80, 60,
     0, 0,
-};
-
-s16 pitcherWindupFrames[VIDEO_RATES][3] = {
-    { 1, 100, 60 },
-#if VERSION >= VERSION_EU // 50 Hz
-    { 1, 83, 50 },
-#endif
 };

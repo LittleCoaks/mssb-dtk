@@ -162,7 +162,17 @@ extern u8 sD_timeLimitSeconds[8];
 extern VecXZ sD_fielderStartPositions[4];
 extern VecXYZ sD_starSpawnPos;
 extern f32 sD_coinPhysicsConsts[VIDEO_RATES][19];
-extern s16 sD_coinConsts[VIDEO_RATES][8];
+typedef struct SDCoinConsts {
+    /* 0x0 */ s16 minSpawnFrames;
+    /* 0x2 */ s16 maxSpawnFrames;
+    /* 0x4 */ s16 coinsPerSpawn;
+    /* 0x6 */ s16 lifetimeFrames;
+    /* 0x8 */ s16 angleSpread;
+    /* 0xA */ s16 points;
+    /* 0xC */ s16 spawnsPerBag; // every this many spawns, a bag of coins comes out
+    /* 0xE */ s16 stolenPoints; // moved from a player to the one who hits them
+} SDCoinConsts; // size: 0x10
+extern SDCoinConsts sD_coinConsts[VIDEO_RATES];
 extern f32 sD_starConsts[7];
 extern s16 sD_starTimings[VIDEO_RATES][6];
 extern s16 sD_fireBarWaveTimes[2][2];
@@ -176,7 +186,15 @@ extern s16 sD_thwompTimingRanges[4][4][2];
 extern s16 sD_thwompHoverSeconds[4][4];
 extern s16 sD_cameraShakeDuration[VIDEO_RATES];
 extern f32 sD_cameraShakeAmplitude;
-extern f32 sD_powerupConsts[VIDEO_RATES][6];
+typedef struct SDPowerupConsts {
+    /* 0x00 */ f32 launchSpeedY;
+    /* 0x04 */ f32 launchSpeed;
+    /* 0x08 */ f32 gravity;
+    /* 0x0C */ f32 radius;
+    /* 0x10 */ f32 speedUpFactor;
+    /* 0x14 */ f32 slowDownFactor;
+} SDPowerupConsts; // size: 0x18
+extern SDPowerupConsts sD_powerupConsts[VIDEO_RATES];
 extern s16 sD_powerupTimers[VIDEO_RATES][3];
 extern u8 sD_powerupRollThreshold;
 extern f32 sD_stunPushFactors[VIDEO_RATES][2];

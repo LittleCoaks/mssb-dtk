@@ -45,6 +45,7 @@ inline const f32 *getRepLeadData_rep0010(void) {
 #include "debug/movie_player.h"
 #include "debug/bat_sim.h"
 #include "debug/skin_test.h"
+#include "main/graphics/screen_size.h"
 
 typedef struct TextureQuadDraw {
     /* 0x00 */ u32 tag;
@@ -315,7 +316,7 @@ void debugDrawTextureQuad(TextureQuadDraw *quad) {
 
     SetDisplayStateTexture((TextureBody *)&quad->header->records[quad->texIndex], 0, 0);
     PSMTXIdentity(mtx);
-    C_MTXOrtho(proj, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, 1.0f);
+    C_MTXOrtho(proj, 0.0f, (f32)GAME_SCREEN_HEIGHT, 0.0f, 640.0f, 0.0f, 1.0f);
     GXLoadPosMtxImm(mtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
@@ -499,7 +500,7 @@ void debugDrawTestQuads(void) {
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-    C_MTXOrtho(proj, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, 1.0f);
+    C_MTXOrtho(proj, 0.0f, (f32)GAME_SCREEN_HEIGHT, 0.0f, 640.0f, 0.0f, 1.0f);
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
     PSMTXIdentity(mtx);
     GXLoadPosMtxImm(mtx, GX_PNMTX0);
@@ -508,9 +509,9 @@ void debugDrawTestQuads(void) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(0.0f, 0.0f, -0.5f);
     GXColor1u32(0x808080FF);
-    GXPosition3f32(0.0f, 448.0f, -0.5f);
+    GXPosition3f32(0.0f, (f32)GAME_SCREEN_HEIGHT, -0.5f);
     GXColor1u32(0x808080FF);
-    GXPosition3f32(640.0f, 448.0f, -0.5f);
+    GXPosition3f32(640.0f, (f32)GAME_SCREEN_HEIGHT, -0.5f);
     GXColor1u32(0x808080FF);
     GXPosition3f32(640.0f, 0.0f, -0.5f);
     GXColor1u32(0x808080FF);

@@ -43,6 +43,7 @@
 #include "main/model/actor_object.h"
 #include "C3/light/light.h"
 #include "debug/character_viewer.h"
+#include "main/graphics/screen_size.h"
 
 
 #define TEST_MENU_ENTRY_COUNT 4
@@ -954,7 +955,7 @@ void ropeTest_init(void) {
 
     GXSetCopyClear(*(GXColor *)&clearColor, 0xffffff);
 
-    C_MTXFrustum(gTestProjMtx, (-224.0f), 224.0f, (-320.0f),
+    C_MTXFrustum(gTestProjMtx, -(f32)(GAME_SCREEN_HEIGHT / 2), (f32)(GAME_SCREEN_HEIGHT / 2), (-320.0f),
         320.0f, 1.0f, 512.0f);
 
     C_MTXLookAt(gRopeViewMtx, &gRopeCamEye, &gRopeCamUp,
@@ -1782,7 +1783,7 @@ void testScenes_initCamera(Mtx44 m, Vec *eye, Vec *target) {
     target->y = zero;
     target->z = zero;
 
-    C_MTXFrustum(m, (-0.175f), 0.175f, 0.25f, (-0.25f),
+    C_MTXFrustum(m, -FRUSTUM_HALF_HEIGHT, FRUSTUM_HALF_HEIGHT, 0.25f, (-0.25f),
         1.0f, 512.0f);
 }
 
@@ -2842,7 +2843,7 @@ void chainTest_drawLinks(RopeNode *nodes, s32 linkCount, Mtx view) {
 void texTest_setupProjection(void) {
     f32 c = 0.0f;
 
-    C_MTXOrtho(gTestProjMtx, c, 448.0f, c,
+    C_MTXOrtho(gTestProjMtx, c, (f32)GAME_SCREEN_HEIGHT, c,
         640.0f, 0.5f, (-1.0f));
     GXSetProjection(gTestProjMtx, GX_ORTHOGRAPHIC);
 
@@ -2944,7 +2945,7 @@ void texTest_init(void) {
     item->cursor = 0;
     item->layerCount = 1;
 
-    C_MTXOrtho(gTestProjMtx, c, 448.0f, c,
+    C_MTXOrtho(gTestProjMtx, c, (f32)GAME_SCREEN_HEIGHT, c,
         640.0f, 0.5f, (-1.0f));
     GXSetProjection(gTestProjMtx, GX_ORTHOGRAPHIC);
 
@@ -3283,11 +3284,11 @@ void texTest_drawFullScreen(TexTestScene *item) {
         GXColor1u32(0xFFFFFF80);
         GXTexCoord2u16(0, 0);
 
-        GXPosition3f32(0.0f, 448.0f, 0.5f - 0.0001f * (f32)outerCount);
+        GXPosition3f32(0.0f, (f32)GAME_SCREEN_HEIGHT, 0.5f - 0.0001f * (f32)outerCount);
         GXColor1u32(0xFFFFFF80);
         GXTexCoord2u16(0, 0x100);
 
-        GXPosition3f32(640.0f, 448.0f, 0.5f - 0.0001f * (f32)outerCount);
+        GXPosition3f32(640.0f, (f32)GAME_SCREEN_HEIGHT, 0.5f - 0.0001f * (f32)outerCount);
         GXColor1u32(0xFFFFFF80);
         GXTexCoord2u16(0x100, 0x100);
 
@@ -4030,7 +4031,7 @@ void tileAnim_draw(void *arg0) {
         Mtx mtx;
         Mtx mtx2;
 
-        C_MTXOrtho(mtx, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, 1.0f);
+        C_MTXOrtho(mtx, 0.0f, (f32)GAME_SCREEN_HEIGHT, 0.0f, 640.0f, 0.0f, 1.0f);
         PSMTXIdentity(mtx2);
         GXSetProjection(mtx, GX_ORTHOGRAPHIC);
         GXLoadPosMtxImm(mtx2, GX_PNMTX0);

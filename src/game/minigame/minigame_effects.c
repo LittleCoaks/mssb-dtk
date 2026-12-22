@@ -35,6 +35,7 @@
 #include "game/animation/scene_fx.h"
 #include "main/system/system_state.h"
 #include "main/system/video_rate.h"
+#include "main/graphics/screen_size.h"
 
 #define MG_PLAYER_COUNT 4
 /* Spark group index of the star itself; 0..3 are the players. */
@@ -419,7 +420,7 @@ void piranhaPanic_drawSpitTrail(u32 index, f32 x, f32 y, f32 z) {
     selectSpriteRenderState(0xD);
     point = minigameTrail_getPoint(index);
     if (point != NULL) {
-        C_MTXFrustum(proj, -0.175f * inv, 0.175f * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
+        C_MTXFrustum(proj, -FRUSTUM_HALF_HEIGHT * inv, FRUSTUM_HALF_HEIGHT * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
         GXSetProjection(proj, GX_PERSPECTIVE);
         PSMTXMultVec(getDrawCamera(0)->view, point, &screen);
         point->x = x;
@@ -559,7 +560,7 @@ void starDash_drawFireBarTrail(u32 index, f32 x, f32 y, f32 z) {
     selectSpriteRenderState(0xD);
     point = minigameTrail_getPoint(index);
     if (point != NULL) {
-        C_MTXFrustum(proj, -0.175f * inv, 0.175f * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
+        C_MTXFrustum(proj, -FRUSTUM_HALF_HEIGHT * inv, FRUSTUM_HALF_HEIGHT * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
         setCurrentSpriteProjection(proj, 0);
         PSMTXMultVec(getDrawCamera(0)->view, point, &screen);
         point->x = x;
@@ -1122,6 +1123,7 @@ void chainChomp_flyItemSparklesToScore(u8 id, u8 flag) {
     Vec world;
     f32 angle;
     f32 k;
+    f32 frameScale = FRAME_SCALE;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && g_Minigame.GameMode_MiniGame == MINI_GAME_ID_CHAINCHOMP_SPRINT) {
         effect = findParticleGroup(0, 0x1C);
@@ -1177,6 +1179,7 @@ void chainChomp_flyItemSparklesToScore(u8 id, u8 flag) {
                     p->velX = rotated.x;
                     p->velY = rotated.y;
                     p->velZ = rotated.z;
+                    SCALE_VEC_TO_FRAME((Vec*)&p->velX, frameScale);
                     p->alphaByte = 0xFF;
                     p->_44 = flag;
                     p->_45 = (count == 0);
@@ -1366,6 +1369,7 @@ void chainChomp_updateItemSparkleFly(MGEffect* effect, MGParticle* p) {
     Vec unit;
     Vec target;
     f32 dist;
+    f32 frameScale = FRAME_SCALE;
 
     chainChomp_drawItemSparkleOnHud(p, effect);
     if (g_System.animationsFrozen == 0) {
@@ -1376,7 +1380,7 @@ void chainChomp_updateItemSparkleFly(MGEffect* effect, MGParticle* p) {
         dir.z = 0.0f;
         PSVECNormalize(&dir, &unit);
         dist = PSVECMag(&dir);
-        PSVECScale(&unit, 0.0015f * (1.0f / (dist * dist)), &dir);
+        PSVECScale(&unit, SCALE_TO_FRAME(0.0015f * (1.0f / (dist * dist)), frameScale), &dir);
         PSVECAdd((Vec*)&p->velX, &dir, (Vec*)&p->velX);
         target.x = chainChomp_itemSparkleScoreCorners[p->_44 * 2];
         target.y = chainChomp_itemSparkleScoreCorners[p->_44 * 2 + 1];
@@ -2902,11 +2906,15 @@ void minigameWinnerStars_spawn(void) {
     for (i = 0; i < MG_PLAYER_COUNT; i++) {
         index = minigameWinnerStars_slots[i];
         if (index > -1) {
+#if VERSION >= VERSION_EU
+            minigameWinnerStars_spawnOne(index);
+#else
             effect = allocParticleEffect(minigameWinnerStars_update, 0x80, 0, minigameWinnerStars_params[0], TRUE, 0x25);
             if (effect != NULL) {
                 effect->index = index;
                 minigameWinnerStars_initEffect(effect);
             }
+#endif
         }
     }
 }
@@ -2944,6 +2952,7 @@ void minigameWinnerStars_resetParticle(MGStarEffect* effect, MGParticle* p) {
     f32* actor = (f32*)hugeAnimStruct.objects[effect->index];
     f32 angle;
     s32 range;
+    f32 frameScale = FRAME_SCALE;
 
     p->origin.x = 0.0f;
     p->origin.y = -(minigameWinnerStars_params[5] / 100000.0f + actor[0x38 / 4]);
@@ -2951,7 +2960,7 @@ void minigameWinnerStars_resetParticle(MGStarEffect* effect, MGParticle* p) {
     angle = scaleValue(15.0f, (minigameWinnerStars_params[0] / 2 - p->life) / (minigameWinnerStars_params[0] / 2.0f));
     minigameWinnerStars_getLaunchVelocity(p, angle);
     p->_1C = p->_20 = p->alpha = 0.0f;
-    range = 1000.0f * (minigameWinnerStars_params[2] / 100000.0f);
+    range = 1000.0f * (SCALE_TO_FRAME(minigameWinnerStars_params[2], frameScale) / 100000.0f);
     p->_28 = (rand() % range) / 1000.0f;
     p->_2C = (rand() % range) / 1000.0f;
     p->_30 = (rand() % range) / 1000.0f;
@@ -2969,6 +2978,7 @@ void minigameWinnerStars_getLaunchVelocity(MGParticle* p, f32 degrees) {
     f32 s;
     f32 c;
     f32 angle;
+    f32 frameScale = FRAME_SCALE;
 
     angle = 0.017453292f * degrees;
     s = sinf_kludge(angle);
@@ -2976,6 +2986,7 @@ void minigameWinnerStars_getLaunchVelocity(MGParticle* p, f32 degrees) {
     p->velX = s * (f32)minigameWinnerStars_params[1] / 100000.0f;
     p->velY = c * (f32)minigameWinnerStars_params[1] / 100000.0f;
     p->velZ = 0.0f;
+    SCALE_VEC_TO_FRAME((Vec*)&p->velX, frameScale);
 }
 
 // .text:0x14841C size:0xAD4

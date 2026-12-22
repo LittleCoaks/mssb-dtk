@@ -513,7 +513,6 @@ u32 PADRead(PADStatus* status)
  */
 void PADControlAllMotors(u32* commandArray)
 {
-	BOOL motorsDisabled;
 	BOOL enabled;
 	s32 chan;
 	u32 command;
@@ -522,7 +521,6 @@ void PADControlAllMotors(u32* commandArray)
 
 	enabled        = OSDisableInterrupts();
 	commit         = FALSE;
-	motorsDisabled = GameChoice & 0x20;
 	for (chan = 0; chan < SI_MAX_CHAN; chan++, commandArray++) {
 		chanBit = PAD_CHAN0_BIT >> chan;
 		if ((EnabledBits & chanBit) && !(SIGetType(chan) & SI_GC_NOMOTOR)) {
@@ -530,7 +528,7 @@ void PADControlAllMotors(u32* commandArray)
 			if (Spec < PAD_SPEC_2 && command == PAD_MOTOR_STOP_HARD) {
 				command = PAD_MOTOR_STOP;
 			}
-			if (motorsDisabled) {
+			if (GameChoice & 0x20) {
 				command = PAD_MOTOR_STOP;
 			}
 

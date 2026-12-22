@@ -82,6 +82,12 @@ extern void* practice_instructions_pitchingPtrs[4];
 extern void* practice_instructions_battingPtrs[4];
 extern void* practice_instructions_fieldingPtrs[4];
 extern void* practice_instructions_baserunningPtrs[4];
+#if VERSION >= VERSION_EU
+extern void* practice_instructions_pitchingPtrs_50hz[4];
+extern void* practice_instructions_battingPtrs_50hz[4];
+extern void* practice_instructions_fieldingPtrs_50hz[4];
+extern void* practice_instructions_baserunningPtrs_50hz[4];
+#endif
 
 void practice_resetInstructionState(void);
 void practiceResetInputs(void);
@@ -98,5 +104,6 @@ int setUpPlayerTryingSkill(void);
 void playPracticeCPUInputs(void);
 void practiceStartGuidedMessage(int arg0, int arg1);
 BOOL practice_updateGuidedMessage(void);
+void transitionToPlayerControl(void);
 
 #endif // !__GAME_PRACTICE_GUIDED_PRACTICE_H_

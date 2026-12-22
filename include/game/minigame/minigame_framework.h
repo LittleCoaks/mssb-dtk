@@ -3,6 +3,7 @@
 
 #include "mssbTypes.h"
 #include "game/math/saturating_increment.h"
+#include "main/system/video_rate.h"
 
 // g_Minigame.winLossResult
 typedef enum _MINIGAME_RESULT {
@@ -28,8 +29,8 @@ typedef enum _MINIGAME_MENU_TYPE {
 // Rounds in a grand prix. grandPrixRound counts the rounds started, so grandPrixRound >= this
 // means the last round is being played.
 #define GRAND_PRIX_ROUND_COUNT 6
-// The game runs at 60 frames per second.
-#define MINIGAME_FRAMES_PER_SECOND 60
+// Each second of a minigame clock.
+#define MINIGAME_FRAMES_PER_SECOND FRAMES_PER_SECOND
 // Row 4 of the per-difficulty tables (time limits, inning limits, big plant times). Multiplayer games use it.
 #define MINIGAME_TABLE_ROW_MULTIPLAYER 4
 #define MINIGAME_SCORE_ROW_COUNT 5

@@ -144,6 +144,9 @@ static inline void sdBounce(VecXYZ* pos, VecXYZ* vel, VecSrcDst* probe, Collisio
     }
 }
 
+// The thwomps' waits are counted at 60 frames per second at both video rates.
+#define SD_THWOMP_FRAMES_PER_SECOND 60
+
 static inline void sdResetThwomp(SDThwomp* item, u32 level) {
     s16 lo;
     s16 hi;
@@ -153,8 +156,8 @@ static inline void sdResetThwomp(SDThwomp* item, u32 level) {
     item->frames = 0;
     lo = sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][level][0];
     hi = sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][level][1];
-    r = RandomInt_Sim((hi - lo) * MINIGAME_FRAMES_PER_SECOND);
-    item->timer = lo * MINIGAME_FRAMES_PER_SECOND + r;
+    r = RandomInt_Sim((hi - lo) * SD_THWOMP_FRAMES_PER_SECOND);
+    item->timer = lo * SD_THWOMP_FRAMES_PER_SECOND + r;
 }
 
 static inline void sdResetFireBarFlames(f32 y) {
@@ -270,7 +273,7 @@ void sD_LoadGame(void) {
         g_Minigame.sD_coinSpawnCount = 0;
         g_Minigame.sD_coinBag.active = 0;
         g_Minigame.sD_starActiveInd = FALSE;
-        g_Minigame.sD_starSpawnTimer = 600;
+        g_Minigame.sD_starSpawnTimer = MINIGAME_FRAMES_PER_SECOND * 10;
         g_Minigame.starDashStarHolderSigned = -1;
         g_Minigame.starDashFireBarPhase = SD_FIRE_BAR_OFF;
         g_Minigame.sD_fireBarWave = 0;
@@ -295,9 +298,9 @@ void sD_LoadGame(void) {
             g_Minigame.sD_thwomps[i].state = SD_THWOMP_STATE_WAIT;
         }
         for (i = 0; i < sD_thwompCount; i++) {
-            g_Minigame.sD_thwomps[i].timer = sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][0][0] * MINIGAME_FRAMES_PER_SECOND +
+            g_Minigame.sD_thwomps[i].timer = sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][0][0] * SD_THWOMP_FRAMES_PER_SECOND +
                                RandomInt_Sim((sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][0][1] -
-                                                  sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][0][0]) * MINIGAME_FRAMES_PER_SECOND);
+                                                  sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][0][0]) * SD_THWOMP_FRAMES_PER_SECOND);
             g_Minigame.sD_thwomps[i].sectorStart = 360 / sD_thwompCount * i;
             g_Minigame.sD_thwomps[i].sectorEnd = g_Minigame.sD_thwomps[i].sectorStart + 360 / sD_thwompSectorDivisors[sD_thwompDifficulty];
         }
@@ -620,7 +623,7 @@ void sD_UpdateStar(void) {
             starDash_stopSparks(4);
             if (g_Minigame.playerIDWithPowerup[0] == best) {
                 clearActorTevCallback(best);
-                if (g_Minigame.sD_powerupSpeedFactor == &sD_powerupConsts[VIDEO_RATE][5]) {
+                if (g_Minigame.sD_powerupSpeedFactor == &sD_powerupConsts[VIDEO_RATE].slowDownFactor) {
                     g_Minigame.playerIDWithPowerup[0] = -1;
                 }
             }
@@ -635,14 +638,12 @@ void sD_UpdateStar(void) {
 
 // .text:0x0013A048 size:0x64 mapped:0x807790DC
 void minigame_transferPoints(int toTeam, int fromTeam) {
-    s16* points = g_Minigame.miniGameCurrentPoints;
-
-    if (points[fromTeam] < sD_coinConsts[VIDEO_RATE][7]) {
-        points[toTeam] += points[fromTeam];
-        points[fromTeam] = 0;
+    if (g_Minigame.miniGameCurrentPoints[fromTeam] < sD_coinConsts[VIDEO_RATE].stolenPoints) {
+        g_Minigame.miniGameCurrentPoints[toTeam] += g_Minigame.miniGameCurrentPoints[fromTeam];
+        g_Minigame.miniGameCurrentPoints[fromTeam] = 0;
     } else {
-        points[toTeam] += sD_coinConsts[VIDEO_RATE][7];
-        points[fromTeam] -= sD_coinConsts[VIDEO_RATE][7];
+        g_Minigame.miniGameCurrentPoints[toTeam] += sD_coinConsts[VIDEO_RATE].stolenPoints;
+        g_Minigame.miniGameCurrentPoints[fromTeam] -= sD_coinConsts[VIDEO_RATE].stolenPoints;
     }
 }
 
@@ -661,6 +662,7 @@ void sD_SpawnCoins(void) {
     int count;
     int left;
     int angle;
+    int spread;
     f32 base;
     f32 speed;
 
@@ -670,8 +672,8 @@ void sD_SpawnCoins(void) {
     if (--g_Minigame.sD_coinSpawnTimer > 0) {
         return;
     }
-    count = sD_coinConsts[VIDEO_RATE][2];
-    if (g_Minigame.sD_coinSpawnCount % sD_coinConsts[VIDEO_RATE][6] == 0 && SD_COIN_COUNT - g_Minigame.sD_spawnedCoins >= SD_BAG_CAPACITY && g_Minigame.sD_coinBag.active == 0) {
+    count = sD_coinConsts[VIDEO_RATE].coinsPerSpawn;
+    if (g_Minigame.sD_coinSpawnCount % sD_coinConsts[VIDEO_RATE].spawnsPerBag == 0 && SD_COIN_COUNT - g_Minigame.sD_spawnedCoins >= SD_BAG_CAPACITY && g_Minigame.sD_coinBag.active == 0) {
         burst = &g_Minigame.sD_coinBag;
         burst->active = TRUE;
         count = SD_BAG_CAPACITY;
@@ -693,7 +695,7 @@ void sD_SpawnCoins(void) {
                 burst->pos.x = sD_starSpawnPos.x;
                 burst->pos.y = sD_starSpawnPos.y;
                 burst->pos.z = sD_starSpawnPos.z;
-                getComponentsFromSAng(angle + (RandomInt_Sim(sD_coinConsts[VIDEO_RATE][4] * 2) - sD_coinConsts[VIDEO_RATE][4]),
+                getComponentsFromSAng(angle + (RandomInt_Sim(sD_coinConsts[VIDEO_RATE].angleSpread * 2) - sD_coinConsts[VIDEO_RATE].angleSpread),
                                       &burst->vel.x, &burst->vel.z);
                 speed = base + RandomF32_Game_Range(-sD_coinPhysicsConsts[VIDEO_RATE][4], sD_coinPhysicsConsts[VIDEO_RATE][4]);
                 burst->vel.x *= speed;
@@ -705,8 +707,8 @@ void sD_SpawnCoins(void) {
             g_Minigame.coinPos[i].x = sD_starSpawnPos.x;
             g_Minigame.coinPos[i].y = sD_starSpawnPos.y;
             g_Minigame.coinPos[i].z = sD_starSpawnPos.z;
-            getComponentsFromSAng(angle + (RandomInt_Sim(sD_coinConsts[VIDEO_RATE][4] * 2) - sD_coinConsts[VIDEO_RATE][4]),
-                                  &g_Minigame.coinVelocity[i].x, &g_Minigame.coinVelocity[i].z);
+            spread = RandomInt_Sim(sD_coinConsts[VIDEO_RATE].angleSpread * 2) - sD_coinConsts[VIDEO_RATE].angleSpread;
+            getComponentsFromSAng(angle + spread, &g_Minigame.coinVelocity[i].x, &g_Minigame.coinVelocity[i].z);
             speed = base + RandomF32_Game_Range(-sD_coinPhysicsConsts[VIDEO_RATE][4], sD_coinPhysicsConsts[VIDEO_RATE][4]);
             g_Minigame.coinVelocity[i].x *= speed;
             g_Minigame.coinVelocity[i].z *= speed;
@@ -722,7 +724,7 @@ void sD_SpawnCoins(void) {
             }
         }
     }
-    g_Minigame.sD_coinSpawnTimer = RandomInt_Game_Range(sD_coinConsts[VIDEO_RATE][0], sD_coinConsts[VIDEO_RATE][1]);
+    g_Minigame.sD_coinSpawnTimer = RandomInt_Game_Range(sD_coinConsts[VIDEO_RATE].minSpawnFrames, sD_coinConsts[VIDEO_RATE].maxSpawnFrames);
 }
 
 // .text:0x00139808 size:0x498 mapped:0x8077889C
@@ -744,7 +746,7 @@ void sD_UpdateLooseCoins(void) {
             continue;
         }
         g_Minigame.coinFrameCounter[i]++;
-        if (g_Minigame.coinFrameCounter[i] > sD_coinConsts[VIDEO_RATE][3]) {
+        if (g_Minigame.coinFrameCounter[i] > sD_coinConsts[VIDEO_RATE].lifetimeFrames) {
             g_Minigame.coinState[i] = SD_COIN_STATE_FREE;
             g_Minigame.sD_spawnedCoins--;
             continue;
@@ -782,7 +784,7 @@ void sD_UpdateLooseCoins(void) {
                     if (fielder->isJump == 0 || fielder->jumpCountUp <= 3) {
                         if (!(fielder->height + fielder->actionYOffset <
                               g_Minigame.coinPos[i].y)) {
-                            reach = sD_coinPhysicsConsts[VIDEO_RATE][15] + fielderHitRadius_ByWeight[fielder->Weight];
+                            reach = fielderHitRadius_ByWeight[fielder->Weight] + sD_coinPhysicsConsts[VIDEO_RATE][15];
                             dx = fielder->pos.x - g_Minigame.coinPos[i].x;
                             dz = fielder->pos.z - g_Minigame.coinPos[i].z;
                             reach *= reach;
@@ -797,7 +799,7 @@ void sD_UpdateLooseCoins(void) {
                 }
             }
             if (best >= 0) {
-                g_Minigame.miniGameCurrentPoints[best] += sD_coinConsts[VIDEO_RATE][5];
+                g_Minigame.miniGameCurrentPoints[best] += sD_coinConsts[VIDEO_RATE].points;
                 g_Minigame.coinState[i] = SD_COIN_STATE_COLLECTED;
                 g_Minigame.coinVelocity[i].z = 0.0f;
                 g_Minigame.coinVelocity[i].x = 0.0f;
@@ -848,7 +850,6 @@ void sD_UpdateCoinBag(void) {
     u32 type;
     int i;
     int who;
-    int spread;
     int angle;
     s32 coin;
     f32 reach;
@@ -905,8 +906,8 @@ void sD_UpdateCoinBag(void) {
             g_Minigame.coinPos[coin].y = bag->pos.y;
             g_Minigame.coinPos[coin].z = bag->pos.z;
             angle = RandomInt_Sim(0x1000);
-            spread = RandomInt_Sim(sD_coinConsts[VIDEO_RATE][4] * 2) - sD_coinConsts[VIDEO_RATE][4];
-            getComponentsFromSAng(angle + spread, &g_Minigame.coinVelocity[coin].x, &g_Minigame.coinVelocity[coin].z);
+            angle += RandomInt_Sim(sD_coinConsts[VIDEO_RATE].angleSpread * 2) - sD_coinConsts[VIDEO_RATE].angleSpread;
+            getComponentsFromSAng(angle, &g_Minigame.coinVelocity[coin].x, &g_Minigame.coinVelocity[coin].z);
             scale = RandomF32_Game_Range(-sD_coinPhysicsConsts[VIDEO_RATE][9], sD_coinPhysicsConsts[VIDEO_RATE][10]);
             g_Minigame.coinVelocity[coin].x *= scale;
             g_Minigame.coinVelocity[coin].z *= scale;
@@ -932,7 +933,7 @@ void sD_UpdateCoinBag(void) {
         if (fielder->height + fielder->actionYOffset < bag->pos.y) {
             continue;
         }
-        reach = sD_coinPhysicsConsts[VIDEO_RATE][15] + fielderHitRadius_ByWeight[fielder->Weight];
+        reach = fielderHitRadius_ByWeight[fielder->Weight] + sD_coinPhysicsConsts[VIDEO_RATE][15];
         dz = fielder->pos.z - bag->pos.z;
         dx = fielder->pos.x - bag->pos.x;
         reach *= reach;
@@ -943,7 +944,7 @@ void sD_UpdateCoinBag(void) {
         }
     }
     if (who >= 0) {
-        g_Minigame.miniGameCurrentPoints[who] += sD_coinConsts[VIDEO_RATE][5] * SD_BAG_CAPACITY;
+        g_Minigame.miniGameCurrentPoints[who] += sD_coinConsts[VIDEO_RATE].points * SD_BAG_CAPACITY;
         for (i = 0; i < SD_BAG_CAPACITY; i++) {
             coin = bag->coin[i];
             g_Minigame.coinPos[coin].x = bag->pos.x;
@@ -1539,11 +1540,11 @@ void sD_UpdatePowerupTimer(MinigamePowerupStruct* powerup) {
             powerup->pos.x = sD_starSpawnPos.x;
             powerup->pos.y = sD_starSpawnPos.y;
             powerup->pos.z = sD_starSpawnPos.z;
-            powerup->velocity.y = sD_powerupConsts[VIDEO_RATE][0];
+            powerup->velocity.y = sD_powerupConsts[VIDEO_RATE].launchSpeedY;
             angle = 360.0f * ((f32)rand() / 32767.0f);
             angle = 0.017453292f * angle;
-            powerup->velocity.x = sD_powerupConsts[VIDEO_RATE][1] * (f32)cos(angle);
-            powerup->velocity.z = sD_powerupConsts[VIDEO_RATE][1] * (f32)sin(angle);
+            powerup->velocity.x = sD_powerupConsts[VIDEO_RATE].launchSpeed * (f32)cos(angle);
+            powerup->velocity.z = sD_powerupConsts[VIDEO_RATE].launchSpeed * (f32)sin(angle);
             powerup->timer = sD_powerupTimers[VIDEO_RATE][1];
         }
     }
@@ -1553,7 +1554,6 @@ void sD_UpdatePowerupTimer(MinigamePowerupStruct* powerup) {
 void sD_UpdateLoosePowerup(MinigamePowerupStruct* powerup) {
     VecSrcDst probe;
     CollisionStruct hit;
-    f32 radius;
     f32 bestDistSq;
     f32 dx;
     f32 dz;
@@ -1566,7 +1566,7 @@ void sD_UpdateLoosePowerup(MinigamePowerupStruct* powerup) {
     probe.src.x = powerup->pos.x;
     probe.src.y = -powerup->pos.y;
     probe.src.z = powerup->pos.z;
-    powerup->velocity.y += sD_powerupConsts[VIDEO_RATE][2];
+    powerup->velocity.y += sD_powerupConsts[VIDEO_RATE].gravity;
     powerup->pos.x = powerup->velocity.x + powerup->pos.x;
     powerup->pos.y = powerup->velocity.y + powerup->pos.y;
     powerup->pos.z = powerup->velocity.z + powerup->pos.z;
@@ -1578,7 +1578,7 @@ void sD_UpdateLoosePowerup(MinigamePowerupStruct* powerup) {
     probe.dst.x = powerup->pos.x;
     probe.dst.y = -powerup->pos.y;
     probe.dst.z = powerup->pos.z;
-    if (sD_CollideWithThwomps(&probe, (Vec*)&powerup->velocity, &hit, sD_powerupConsts[VIDEO_RATE][3])) {
+    if (sD_CollideWithThwomps(&probe, (Vec*)&powerup->velocity, &hit, sD_powerupConsts[VIDEO_RATE].radius)) {
         powerup->pos.x = hit.position.x;
         powerup->pos.y = hit.position.y;
         powerup->pos.z = hit.position.z;
@@ -1586,14 +1586,13 @@ void sD_UpdateLoosePowerup(MinigamePowerupStruct* powerup) {
         sdBounce(&powerup->pos, &powerup->velocity, &probe, &hit);
     }
     bestDistSq = 99999.9f;
-    radius = sD_powerupConsts[VIDEO_RATE][3];
     for (p = 0, best = -1; p < MINIGAME_PLAYER_COUNT; p++) {
         if (g_Minigame.playerSlots.fielderIndex[p] >= 0 &&
             (g_Minigame.starDashStunType[p] == SD_STUN_NONE || g_Minigame.starDashStunType[p] == SD_STUN_RECOVERING)) {
             fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[p]];
             if (fielder->isJump == 0 || fielder->jumpCountUp <= 3) {
                 if (!(fielder->height + fielder->actionYOffset < powerup->pos.y)) {
-                    reach = radius + fielderHitRadius_ByWeight[fielder->Weight];
+                    reach = fielderHitRadius_ByWeight[fielder->Weight] + sD_powerupConsts[VIDEO_RATE].radius;
                     dx = fielder->pos.x - powerup->pos.x;
                     dz = fielder->pos.z - powerup->pos.z;
                     reach *= reach;
@@ -1616,11 +1615,11 @@ void sD_UpdateLoosePowerup(MinigamePowerupStruct* powerup) {
                 clearActorTevCallback(best);
                 g_Minigame.starDashStarHolderSigned = -1;
             }
-            g_Minigame.sD_powerupSpeedFactor = &sD_powerupConsts[VIDEO_RATE][5];
+            g_Minigame.sD_powerupSpeedFactor = &sD_powerupConsts[VIDEO_RATE].slowDownFactor;
             callSfx(0x2F5);
             kinoko_startPulseGlow(best, 0);
         } else {
-            g_Minigame.sD_powerupSpeedFactor = &sD_powerupConsts[VIDEO_RATE][4];
+            g_Minigame.sD_powerupSpeedFactor = &sD_powerupConsts[VIDEO_RATE].speedUpFactor;
             callSfx(0x2F6);
             kinoko_startRibbon(best);
         }
@@ -1739,9 +1738,9 @@ void sD_UpdateStuns(void) {
 // .text:0x001360BC size:0x164 mapped:0x80775150
 void sD_DropCoins(int player) {
     InMemFielder* fielder;
-    int n;
     int i;
     int count;
+    int n;
 
     fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[player]];
     g_Minigame.hudPulseInd[player] = TRUE;

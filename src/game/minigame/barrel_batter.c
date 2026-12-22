@@ -608,7 +608,7 @@ void bB_updateBarrels(void) {
 void bB_dropBarrel(int barrelIndex) {
     BB_barrelStruct *barrel = &g_Minigame.barrels[barrelIndex];
 
-    barrel->currentPos.y += bB_barrelConsts[VIDEO_RATE][BB_BARREL_CONST_FALL_VELOCITY];
+    barrel->currentPos.y = barrel->currentPos.y + bB_barrelConsts[VIDEO_RATE][BB_BARREL_CONST_FALL_VELOCITY];
     if (barrel->currentPos.y < barrel->desiredPos.y) {
         barrel->currentPos.y = barrel->desiredPos.y;
         if (barrel->posAtStartOfTurn.y != barrel->desiredPos.y) {
@@ -617,7 +617,7 @@ void bB_dropBarrel(int barrelIndex) {
             pos.y = barrel->currentPos.y;
             pos.z = barrel->currentPos.z;
             pos.y = -pos.y;
-            pos.z -= 1.0f;
+            pos.z = pos.z - 1.0f;
             if (barrel->currentPos.y <= 0.0f) {
                 spawnColoredDust(&pos, TRUE);
                 callSfx(0x2e4);
@@ -639,7 +639,6 @@ void bB_checkIfBarrelHitAndCalculateScore(void) {
     int delayToBlowUp;
     BOOL loopAgainInd;
     int barrelID;
-    const s16 *delays;
 
     counter = g_Ball.framesSinceHit;
     if (counter <= 0 || g_Minigame.barrelBatter_scoreCalculatedInd ||
@@ -667,12 +666,12 @@ void bB_checkIfBarrelHitAndCalculateScore(void) {
                 barrelHitFlags[counter] = FALSE;
             }
 
-            delays = bB_dropConsts[VIDEO_RATE];
+            delayToBlowUp = bB_dropConsts[VIDEO_RATE][BB_BASE_BLOW_UP_DELAY];
             barrelID = g_Minigame.barrelBatter_hitBarrelID;
             g_Minigame.barrels[barrelID].barrelState = BB_BARREL_STATE_READY_TO_BLOW_UP;
             g_Minigame.barrels[barrelID].animationCounter = 0;
-            g_Minigame.barrels[barrelID].delayUntilBlownUp = delays[BB_BASE_BLOW_UP_DELAY];
-            delayToBlowUp = delays[BB_BASE_BLOW_UP_DELAY] + delays[BB_BLOW_UP_DELAY_INCREMENT];
+            g_Minigame.barrels[barrelID].delayUntilBlownUp = delayToBlowUp;
+            delayToBlowUp += bB_dropConsts[VIDEO_RATE][BB_BLOW_UP_DELAY_INCREMENT];
 
             if (g_Minigame.bB_bombBarrelID_bOD_hrPitch == barrelID && g_Minigame.barrels[barrelID].barrelColour == BB_BARREL_COLOUR_BROWN) {
                 g_Minigame.bB_bombBarrelHitInd_bOD_hrYaw = TRUE;
@@ -697,7 +696,7 @@ void bB_checkIfBarrelHitAndCalculateScore(void) {
                 if (!loopAgainInd) {
                     break;
                 }
-                delayToBlowUp += delays[BB_BLOW_UP_DELAY_INCREMENT];
+                delayToBlowUp += bB_dropConsts[VIDEO_RATE][BB_BLOW_UP_DELAY_INCREMENT];
             }
 
             if (g_Minigame.bB_bombBarrelHitInd_bOD_hrYaw == 0 && g_Minigame.barrelBatter_barrelsHit >= 2) {

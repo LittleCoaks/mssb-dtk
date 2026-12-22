@@ -500,7 +500,7 @@ u8 aiDashProbabilities[8] = {90, 60, 20, 0, 0, 0, 0, 0};
 
 u8 fielderAINormalThrowProb[4] = {90, 20, 0, 0};
 
-s16 fielderReactionFrameOffsets[2] = {-3, 0};
+s16 fielderReactionFrameOffsets[2] = {-3, EU_VALUE(-3, 0)};
 
 s16 fielderAIThrowFramesMargin[VIDEO_RATES] = {
     3,

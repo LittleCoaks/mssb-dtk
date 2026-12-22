@@ -122,9 +122,9 @@ def game_libs(config: ProjectConfig, version_num: int, cflags_base: List[str]) -
         """The object matches, and is linked, in these versions only."""
         return config.version in versions
 
-    # Matches in every version checked so far. An object that doesn't yet match in
-    # GYQJ01 is MatchingFor("GYQE01"). docs/versions.md lists what differs.
-    Matching = MatchingFor("GYQE01", "GYQJ01")
+    # Matches in every version that is linked from source. An object that doesn't match
+    # in one of them names the others with MatchingFor. docs/versions.md lists what differs.
+    Matching = MatchingFor("GYQE01", "GYQJ01", "GYQP01")
     NonMatching = False               # Object does not match and should not be linked
     Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
 
@@ -675,7 +675,7 @@ def game_libs(config: ProjectConfig, version_num: int, cflags_base: List[str]) -
                 Object(Matching, "game/match_setup/controller_input.c"),
                 Object(Matching, "game/stats/stat_lookups.c"),
                 Object(Matching, "game/match_setup/roster_init.c"),
-                Object(Matching, "game/pitching/pitcher.c"),
+                Object(MatchingFor("GYQE01", "GYQJ01"), "game/pitching/pitcher.c"),
                 Object(Matching, "game/stats/result_stats.c"),
                 Object(Matching, "game/baserunning/play_result_tracking.c"),
                 Object(Matching, "game/stats/stat_tracking.c"),
@@ -695,10 +695,9 @@ def game_libs(config: ProjectConfig, version_num: int, cflags_base: List[str]) -
                 Object(Matching, "game/math/game_math.c", extra_cflags=["-inline deferred,auto", "-fp_contract on"]),
                 Object(Matching, "game/fielding/fielder_ai.c"),
                 Object(Matching, "game/match_setup/pause_menu.c", extra_cflags=["-common on"]),
-                Object(Matching, "game/practice/batting_fielding_practice.c", extra_cflags=["-common on"]),
+                Object(Matching, "game/practice/batting_practice.c", extra_cflags=["-common on"]),
+                Object(Matching, "game/practice/fielding_practice.c"),
                 Object(Matching, "game/practice/guided_practice.c"),
-                Object(Matching, "game/practice/player_control_transition.c"),
-                Object(Matching, "game/practice/practice_simulation.c"),
                 Object(Matching, "game/practice/practice_menu.c"),
                 Object(Matching, "game/practice/pitching_practice.c"),
                 Object(Matching, "game/practice/baserunning_practice.c"),
@@ -766,7 +765,6 @@ def game_libs(config: ProjectConfig, version_num: int, cflags_base: List[str]) -
                 Object(Matching, "menus/character_select/position_labels.c"),
                 Object(Matching, "menus/data_only/rep_0398.c"),
                 Object(Matching, "menus/captain_select/teamselect.c", extra_cflags=["-common on"]),
-                Object(Matching, "menus/captain_select/debug_unlocks.c"),
                 Object(Matching, "menus/captain_select/captain_select.c", extra_cflags=["-common on"]),
                 Object(Matching, "menus/captain_select/captain_model_load.c", extra_cflags=["-common on"]),
                 Object(Matching, "menus/options/options_screen.c", extra_cflags=["-common on"]),

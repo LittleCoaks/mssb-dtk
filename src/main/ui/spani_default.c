@@ -811,7 +811,7 @@ void setUIFrustumScale(f32 scale) {
 
     if (0.0f != scale) {
         inv = 1.0f / scale;
-        C_MTXFrustum((f32(*)[4])uiWorldProjection, -0.175f * inv, 0.175f * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
+        C_MTXFrustum((f32(*)[4])uiWorldProjection, -FRUSTUM_HALF_HEIGHT * inv, FRUSTUM_HALF_HEIGHT * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
     }
 }
 

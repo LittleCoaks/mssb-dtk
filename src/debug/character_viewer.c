@@ -64,7 +64,6 @@ extern void startBodyHoldTask(void *buf, s32 a, void (*cb)(BOOL), u16 count, voi
 extern void runAnimEffect(s32 a, s32 b, s32 c, f32 v);
 extern void drawActorObjectTable(void *a, void *b);
 extern void aimBoneAtTarget(s32 a, Vec *v);
-extern void ACTGetBoneMtx(void *model, u16 idx, void *out);
 extern void initCameras(void);
 extern void spawnSkidMark(Vec *pos, s32 id, SkidMarkParams *params);
 extern void extendSkidMark(Vec *pos, s32 id);
@@ -3667,7 +3666,7 @@ void charView_setupModel(void) {
     hugeAnimStruct.poolObjects[0].rotation.x = hugeAnimStruct.poolObjects[0].rotation.y = hugeAnimStruct.poolObjects[0].rotation.z = 0.0f;
     CTRLSetTranslation(&hugeAnimStruct.actorTables[0]->entries[0].control, 0.0f, 0.0f, 0.0f);
     CTRLSetRotation(&hugeAnimStruct.actorTables[0]->entries[0].control, 0.0f, 0.0f, 0.0f);
-    dbgSetSpeed(&hugeAnimStruct.actorTables[0]->entries[0], 0.5f);
+    dbgSetSpeed(&hugeAnimStruct.actorTables[0]->entries[0], ANIMATION_STEP);
     {
         id = s0->partBones[3];
         entry0 = &hugeAnimStruct.actorTables[0]->entries[0];
@@ -3701,7 +3700,7 @@ void charView_setupModel(void) {
     s0->pos.x = 0.0f;
     s0->pos.y = 0.0f;
     s0->pos.z = 10.0f;
-    s0->speed = 0.5f;
+    s0->speed = ANIMATION_STEP;
     s0->drawMode = DRAW_MODE_NORMAL;
     s0->charId = gCharViewScene.characters[0];
     s0->active = TRUE;
@@ -6026,7 +6025,7 @@ void charView_drawRod(DbgDrawRow *blob) {
 void charView_drawSpotlight(void) {
     Mtx44 proj;
     Mtx ident = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}};
-    C_MTXOrtho(proj, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, gSpotlightFarPlane);
+    C_MTXOrtho(proj, 0.0f, (f32)GAME_SCREEN_HEIGHT, 0.0f, 640.0f, 0.0f, gSpotlightFarPlane);
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
     GXLoadPosMtxImm(ident, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
@@ -6039,9 +6038,9 @@ void charView_drawSpotlight(void) {
     GXColor1u32(gSpotlightShade);
     GXPosition3f32(640.0f, 0.0f, -gSpotlightDepth);
     GXColor1u32(gSpotlightShade);
-    GXPosition3f32(640.0f, 448.0f, -gSpotlightDepth);
+    GXPosition3f32(640.0f, (f32)GAME_SCREEN_HEIGHT, -gSpotlightDepth);
     GXColor1u32(gSpotlightShade);
-    GXPosition3f32(0.0f, 448.0f, -gSpotlightDepth);
+    GXPosition3f32(0.0f, (f32)GAME_SCREEN_HEIGHT, -gSpotlightDepth);
     GXColor1u32(gSpotlightShade);
     GXSetColorUpdate(GX_TRUE);
     GXSetAlphaUpdate(GX_TRUE);
@@ -6052,9 +6051,9 @@ void charView_drawSpotlight(void) {
     GXColor1u32(gSpotlightColors[0]);
     GXPosition3f32(310.0f, 0.0f, -1.0f);
     GXColor1u32(gSpotlightColors[0]);
-    GXPosition3f32(220.0f, 336.0f, -1.0f);
+    GXPosition3f32(220.0f, (f32)(GAME_SCREEN_HEIGHT * 3 / 4), -1.0f);
     GXColor1u32(gSpotlightColors[1]);
-    GXPosition3f32(420.0f, 336.0f, -1.0f);
+    GXPosition3f32(420.0f, (f32)(GAME_SCREEN_HEIGHT * 3 / 4), -1.0f);
     GXColor1u32(gSpotlightColors[1]);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
@@ -6062,9 +6061,9 @@ void charView_drawSpotlight(void) {
     GXColor1u32(gSpotlightShade);
     GXPosition3f32(640.0f, 0.0f, -2.0f);
     GXColor1u32(gSpotlightShade);
-    GXPosition3f32(640.0f, 448.0f, -2.0f);
+    GXPosition3f32(640.0f, (f32)GAME_SCREEN_HEIGHT, -2.0f);
     GXColor1u32(gSpotlightShade);
-    GXPosition3f32(0.0f, 448.0f, -2.0f);
+    GXPosition3f32(0.0f, (f32)GAME_SCREEN_HEIGHT, -2.0f);
     GXColor1u32(gSpotlightShade);
     GXSetColorUpdate(GX_FALSE);
     GXSetAlphaUpdate(GX_FALSE);
@@ -6074,9 +6073,9 @@ void charView_drawSpotlight(void) {
     GXColor1u32(gSpotlightShade);
     GXPosition3f32(640.0f, 0.0f, -gSpotlightDepth);
     GXColor1u32(gSpotlightShade);
-    GXPosition3f32(640.0f, 448.0f, -gSpotlightDepth);
+    GXPosition3f32(640.0f, (f32)GAME_SCREEN_HEIGHT, -gSpotlightDepth);
     GXColor1u32(gSpotlightShade);
-    GXPosition3f32(0.0f, 448.0f, -gSpotlightDepth);
+    GXPosition3f32(0.0f, (f32)GAME_SCREEN_HEIGHT, -gSpotlightDepth);
     GXColor1u32(gSpotlightShade);
     GXSetColorUpdate(GX_TRUE);
     GXSetAlphaUpdate(GX_TRUE);

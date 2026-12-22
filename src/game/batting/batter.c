@@ -40,11 +40,11 @@ static int lbl_3_bss_30;   /* never referenced */
 
 // framesBuntHeld counts up through the stages of a bunt; showing the bunt and drawing the bat back
 // each start from a fixed count.
-#define FRAME_COUNT_HOLD_FOR_BUNT 8
+#define FRAME_COUNT_HOLD_FOR_BUNT FRAMES(8)
 #define FRAME_COUNT_BUNT_ACTIVE 100
 #define FRAME_COUNT_BEGIN_RETREATING 300
-#define FRAME_COUNT_BUNT_RETREAT (FRAME_COUNT_BEGIN_RETREATING + 30)
-#define FRAME_COUNT_BUNT_PULL_BACK (FRAME_COUNT_BEGIN_RETREATING + 12)
+#define FRAME_COUNT_BUNT_RETREAT (FRAME_COUNT_BEGIN_RETREATING + FRAMES(30))
+#define FRAME_COUNT_BUNT_PULL_BACK (FRAME_COUNT_BEGIN_RETREATING + FRAMES(12))
 
 // The batting team's controller, or the input of a tutorial script or a minigame player.
 static inline InputStruct* selectBattingInput(void) {
@@ -229,8 +229,8 @@ void setDefaultInMemBatter(void) {
     g_Batter._9C = 0;
     g_Batter.chargeUp = 0.0f;
     g_Batter.chargeDown = 0.0f;
-    g_Batter.frameFullyCharged = ChargePowerConstants[g_Batter.charID][0];
-    g_Batter.frameChargeDownBegins = ChargePowerConstants[g_Batter.charID][1];
+    g_Batter.frameFullyCharged = FRAMES(ChargePowerConstants[g_Batter.charID][0]);
+    g_Batter.frameChargeDownBegins = FRAMES(ChargePowerConstants[g_Batter.charID][1]);
     g_Batter.chargeFrames = 0;
     g_Batter._76 = 0;
     g_Batter.chargeStatus = CHARGE_SWING_STAGE_NONE;
@@ -1758,6 +1758,11 @@ void calculateBallVelocityAcceleration(void) {
     g_Ball.physicsSubstruct.velocity.x = (x) / 100.f;
     g_Ball.physicsSubstruct.velocity.y = (power * sinVert) / 100.f;
     g_Ball.physicsSubstruct.velocity.z = (z) / 100.f;
+#if VERSION >= VERSION_EU
+    g_Ball.physicsSubstruct.velocity.x *= g_hitFloats[VIDEO_RATE].hitVelocityMult;
+    g_Ball.physicsSubstruct.velocity.y *= g_hitFloats[VIDEO_RATE].hitVelocityMult;
+    g_Ball.physicsSubstruct.velocity.z *= g_hitFloats[VIDEO_RATE].hitVelocityMult;
+#endif
 
     g_Ball.physicsSubstruct.acceleration.x = 0.f;
     g_Ball.physicsSubstruct.acceleration.y = g_Ball.hittingAddedGravityFactor;

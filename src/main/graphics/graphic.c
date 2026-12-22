@@ -30,6 +30,15 @@ static void configureDisplayCopy(void) {
     GXSetCopyFilter(g_Graphic.renderMode->aa, g_Graphic.renderMode->sample_pattern, GX_TRUE, g_Graphic.renderMode->vfilter);
 }
 
+#if VERSION >= VERSION_EU
+// Never called. The original's float constants start with the one that turns an integer into a float, so a
+// function that needs it was compiled here and left out of the final image. This is how the other releases
+// set the scale.
+static void setDisplayCopyYScaleByRatio(void) {
+    GXSetDispCopyYScale((f32)g_Graphic.renderMode->xfbHeight / (f32)g_Graphic.renderMode->efbHeight);
+}
+#endif
+
 typedef void (*DrawCallback)(DrawCallbackNode* node);
 
 typedef struct DrawLink {

@@ -23,6 +23,7 @@ static lbl_803c60bc_s* cameraProjection_firstCommon(void) { return &lbl_803C60BC
 #include "Dolphin/stl.h"
 #include "main/system/scene_task_list.h"
 #include "main/system/video_rate.h"
+#include "main/graphics/screen_size.h"
 
 void actorFadeTask(void);
 
@@ -125,7 +126,7 @@ void clearCameraShakeCallback(void) {
     cameraShakeCallback = NULL;
 }
 
-// Projects a world position through the main camera to 640x448 screen coordinates.
+// Projects a world position through the main camera to screen coordinates.
 void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY) {
     Vec v;
 
@@ -136,13 +137,12 @@ void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY) {
     PSMTX44MultVec(cameras[0].proj, &v, &v);
     {
         f32 halfWidth = 320.0f;
-        f32 halfHeight = 224.0f;
+        f32 halfHeight = GAME_SCREEN_HEIGHT / 2;
 
         *outX = (s16)(v.x * halfWidth + halfWidth);
         *outY = (s16)(-v.y * halfHeight + halfHeight);
     }
 }
-
 
 static inline void projectRosterView(camera_803c639c_s* camera, s32 side, f32 left, f32 right, f32 viewL, f32 viewR) {
     f32 scale = 1.0f / camera->zoom;
@@ -150,7 +150,12 @@ static inline void projectRosterView(camera_803c639c_s* camera, s32 side, f32 le
     fn_800B806C(side, UI_VIEW_BOTTOM * scale, UI_VIEW_TOP * scale, viewL * scale, viewR * scale, -512.0f, -1.0f, 1280.0f);
 }
 
+// The order of the constants shows that the European release has a copy of its own of this function.
+#if VERSION >= VERSION_EU
+static void beginRosterView(camera_803c639c_s* camera) {
+#else
 static inline void beginRosterView(camera_803c639c_s* camera) {
+#endif
     if (cameraShakeCallback != NULL) {
         ((fn_800528AC_parameter)cameraShakeCallback)(camera);
     }

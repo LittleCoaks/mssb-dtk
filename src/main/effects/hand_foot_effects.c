@@ -262,7 +262,7 @@ void batterHitByPitchEffect(CharacterModel* obj, int arg1, int arg2, f32 frame) 
     case CHAR_ID_DRYBONES_GREEN:
     case CHAR_ID_DRYBONES_RED:
     case CHAR_ID_DRYBONES_BLUE:
-        if (frame < 0.5f) {
+        if (frame < ANIMATION_STEP) {
             dryBonesHitByPitchPending = 1;
         }
         break;

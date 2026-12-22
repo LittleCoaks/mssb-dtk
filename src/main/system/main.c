@@ -84,14 +84,10 @@ s32 discErrorStatus;
 __declspec(section ".sdata2") const u32 shadowClearColor;
 
 #if VERSION >= VERSION_EU
-s32 screenHeights[2][3] = {
-    { 448, 448, 448 }, // 60 Hz
-    { 496, 496, 496 }, // 50 Hz
-};
-static u32 motorsOff[4] = { PAD_MOTOR_STOP_HARD, PAD_MOTOR_STOP_HARD, PAD_MOTOR_STOP_HARD, PAD_MOTOR_STOP_HARD };
-
-extern void OSReport(const char* format, ...);
+// These follow character_tables.c's data with no 8-byte alignment between, so they are defined there too.
+extern u32 motorsOff[4];
 extern const char motorsOffMessage[];
+extern void OSReport(const char* format, ...);
 #endif
 
 extern void updateModelAnimations(void);

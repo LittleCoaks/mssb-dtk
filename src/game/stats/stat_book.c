@@ -8,6 +8,7 @@
 #include "main/ui/File_0x80034cec.h"
 #include "main/ui/File_0x80034e20.h"
 #include "main/system/scene_task_list.h"
+#include "main/system/video_rate.h"
 #include "main/ui/File_0x800363d8.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_statBook
 #include "header_rep_data.h"
@@ -240,7 +241,7 @@ void mvpScoreboard_update(void) {
         REC(scene, 3)->playMode = UI_PLAY_BACKWARD;
         REC(scene, 4)->flags &= ~UI_FLAG_VISIBLE;
         scene->state++;
-        if (scene->state >= 0x2D) {
+        if (scene->state >= FRAMES(45)) {
             goto remove;
         }
     }

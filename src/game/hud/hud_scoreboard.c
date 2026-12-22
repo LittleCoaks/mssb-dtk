@@ -2956,7 +2956,7 @@ void scoreboardHud_update(void) {
                 }
             }
             scene->holdFrames++;
-            if (scene->holdFrames >= 45) {
+            if (scene->holdFrames >= FRAMES(45)) {
                 break;
             }
         }

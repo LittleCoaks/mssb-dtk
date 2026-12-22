@@ -45,6 +45,7 @@ extern u16 menuSoundIDs[69];
 #if VERSION >= VERSION_EU
 // Whether the reset code said that the boot screens can be skipped.
 extern u8 healthWarningShown;
+extern u8 healthWarningShown; // in boot_scenes.c
 s32 isHealthWarningShown(void);
 void setHealthWarningShown(s32 shown);
 #endif

@@ -25,6 +25,7 @@
 #include "game/fielding/fielder_ai.h"
 #include "game/math/saturating_increment.h"
 #include "game/ball/ball_fielder_collision.h"
+#include "game/frame_counts.h"
 #include "main/effects/File_0x80064344.h"
 #include "game/match_setup/ai_tables.h"
 #include "game/minigame/minigame_tables.h"
@@ -307,8 +308,7 @@ void initFielders(void) {
 
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         fielder = &g_Fielders[i];
-        aiIndex = g_GameLogic.teamAIInd[g_GameLogic.fieldingTeamIsHome];
-        fielder->lockoutDuration = fielderLockout[VIDEO_RATE][aiIndex][i];
+        fielder->lockoutDuration = fielderLockout[VIDEO_RATE][aiIndex = g_GameLogic.teamAIInd[g_GameLogic.fieldingTeamIsHome]][i];
         if (aiIndex != 0) {
             extraFrames = aiLockoutExtraFramesRange[VIDEO_RATE][1] - aiLockoutExtraFramesRange[VIDEO_RATE][0];
             extraFrames *= g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.battingTeamIsHome];
@@ -324,12 +324,21 @@ void initFielders(void) {
 
 // .text:0x000595C4 size:0x134 mapped:0x80698658
 
+#if VERSION >= VERSION_EU
+// FIELDER_ACCEL_FRAMES, through a flat table.
+#define ACCEL_FRAMES ((s16*)fielderFrameCounts)[VIDEO_RATE + 10 * VIDEO_RATES]
+#else
+#define ACCEL_FRAMES FIELDER_ACCEL_FRAMES
+#endif
+
 void initializeFielderConstants(void) {
     int i;
     InMemFielder* fielder;
     FielderDash* dash;
+    s16 accelFrames;
 
     setDefaultInMemFielder();
+    accelFrames = ACCEL_FRAMES;
 
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         g_FieldingLogic.fielderAutoMovementCode[i] = FIELDER_MOVEMENT_CODE_NONE;
@@ -339,7 +348,7 @@ void initializeFielderConstants(void) {
         fielder->joggingSpeed = 0.0003f * (f32)fielder->movementSpeedFactor + 0.1f;
         fielder->modifiedThrowingArm = 0x78;
         fielder->lockoutDuration = 0xa;
-        fielder->maxAccLength_ConstF = 0xf;
+        fielder->maxAccLength_ConstF = accelFrames;
         fielder->runningAccelerationFactor = fielder->joggingSpeed / (f32)fielder->maxAccLength_ConstF;
         fielder->autoMovementFunctionIndex = AUTO_MOVEMENT_STAY_STILL;
         fielder->goingToAutoLocationInd = 0;
@@ -349,6 +358,9 @@ void initializeFielderConstants(void) {
         fielder->rosterLocation = -1;
     }
 
+#if VERSION >= VERSION_EU
+    ACCEL_FRAMES = accelFrames;
+#endif
     g_FieldingLogic.selectedFielder = FIELDING_POSITION_NONE;
     dash = g_FieldingLogic.fielderDashByPort;
     dash->sprintSpeedMultiplier = 1.0f;
@@ -471,7 +483,7 @@ void fielding_setStartingCoordinates(int fielderIndex, f32* outX, f32* outZ) {
         if (g_Runners[1].runnerStatus != RUNNER_STATUS_NONE &&
             g_Runners[1].steal_forcedBaseToGoToOnWalk != STEAL_FORCED_BASE_NONE &&
             g_Ball.pitchHangtimeCounter > 0 &&
-            g_Pitcher.framesUntilUnhittable < 15) {
+            g_Pitcher.framesUntilUnhittable < FRAMES(15)) {
             u8 batterHand = g_Batter.batterHand;
             if (batterHand == BATTING_HAND_RIGHT && fielderIndex == FIELDING_POSITION_SECOND_BASE) {
                 *outX = base_MoundCoordinates[COVER_LOCATION_SECOND].x;
@@ -489,8 +501,7 @@ void fielding_setStartingCoordinates(int fielderIndex, f32* outX, f32* outZ) {
 
         if (g_Pitcher.pitchTotalTimeCounter > 30) {
             if (fielderIndex == FIELDING_POSITION_FIRST_BASE || fielderIndex == FIELDING_POSITION_THIRD_BASE) {
-                u8 buntStatus = g_Batter.buntStatus;
-                if (buntStatus >= BUNT_STATUS_STARTING && buntStatus <= BUNT_STATUS_STRIKE) {
+                if (g_Batter.buntStatus >= BUNT_STATUS_STARTING && g_Batter.buntStatus <= BUNT_STATUS_STRIKE) {
                     useBunt = 1;
                 }
             }
@@ -583,7 +594,7 @@ void setDefaultInMemFielder(void) {
         fielder->presetLocationCategory = -1;
         fielder->writeOnly_stopReason = 0;
         fielder->fielderVeloAdjustmentCode = FIELDER_VELO_ADJUST_JOG;
-        fielder->throwWindupEstimate = 0xf;
+        fielder->throwWindupEstimate = THROW_WINDUP_FRAMES;
         fielder->framesSinceThrowWasMade = 0;
         fielder->fielderMadeThrow = FALSE;
         fielder->_0198 = 0;
@@ -909,8 +920,8 @@ void updateFielderMovementAndPosition(void) {
         if (dist < fielderActionConstants[VIDEO_RATE][37]) {
             setFielderAutoCoords(fielderIndex, fielder->pos.x, fielder->pos.z);
         } else {
-            x = (fielderActionConstants[VIDEO_RATE][36] - 1.0f) * (x / dist) + fielder->pos.x;
-            z = (fielderActionConstants[VIDEO_RATE][36] - 1.0f) * (z / dist) + fielder->pos.z;
+            x = (x / dist) * (fielderActionConstants[VIDEO_RATE][36] - 1.0f) + fielder->pos.x;
+            z = (z / dist) * (fielderActionConstants[VIDEO_RATE][36] - 1.0f) + fielder->pos.z;
             setFielderAutoCoords(fielderIndex, x, z);
         }
 
@@ -1304,12 +1315,12 @@ void updateFielder_SpecificValuesEachFrame(int fielderIndex) {
             int framesSinceHit = g_Ball.framesSinceHit;
 
             if ((framesSinceHit > g_Fielders[FIELDING_POSITION_CATCHER].lockoutDuration || g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_UNUSED_3) &&
-                (framesSinceHit > 145 || g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_UNUSED_3)) {
+                (framesSinceHit > CATCHER_WAIT_FRAMES + 100 || g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_UNUSED_3)) {
                 if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
                     framesSinceHit -= 100;
                 }
 
-                if (framesSinceHit < 120) {
+                if (framesSinceHit < CATCHER_HOME_PLATE_FRAMES) {
                     if (g_Runners[3].runnerStatus == RUNNER_STATUS_ON_FIELD &&
                         g_Runners[3].fractionalBasesRan >= 3.3f) {
                         g_FieldingLogic.catcherNotFocusedOnRunnerScoring = 0;
@@ -1584,7 +1595,7 @@ void fielder_endOfInning_deadball_updateCounters(void) {
     }
 
     for (j = 0; j < PLAYERS_PER_TEAM; j++) {
-        g_Fielders[j].throwWindupEstimate = 15;
+        g_Fielders[j].throwWindupEstimate = THROW_WINDUP_FRAMES;
     }
 }
 
@@ -1639,10 +1650,10 @@ void handleBodyCheck2(int fielderIndex) {
 
         if (runner->actionCode == RUNNER_ACTION_BODY_CHECK_WON) {
             fielder->bodyCheckResult = BODY_CHECK_RESULT_RUNNER_WON;
-            fielder->bodyCheckStatus = BODY_CHECK_STATUS_NONE;
             g_FieldingLogic.bodyCheckResult = BODY_CHECK_RESULT_RUNNER_WON;
-            g_FieldingLogic.framesRunnerIsOutBy = 6;
+            g_FieldingLogic.framesRunnerIsOutBy = BODY_CHECK_FRAMES;
             g_FieldingLogic.fielderTagType = FIELDER_TAG_BODY_CHECK_WON;
+            fielder->bodyCheckStatus = BODY_CHECK_STATUS_NONE;
             g_FieldingLogic.bodyCheckResultThisPlay = BODY_CHECK_RESULT_RUNNER_WON;
             fielder->bodyCheckRunnerNumber = i;
 
@@ -1658,9 +1669,9 @@ void handleBodyCheck2(int fielderIndex) {
             g_FieldingLogic.bodyCheckResultThisPlay = BODY_CHECK_RESULT_FIELDER_WON;
             fielder->bodyCheckRunnerNumber = i;
         } else {
-            if (runner->actionFrames_countDown < 6) {
+            if (runner->actionFrames_countDown < BODY_CHECK_FRAMES) {
                 g_FieldingLogic.bodyCheckResult = BODY_CHECK_RESULT_RUNNER_WON;
-                g_FieldingLogic.framesRunnerIsOutBy = 6;
+                g_FieldingLogic.framesRunnerIsOutBy = BODY_CHECK_FRAMES;
             } else {
                 g_FieldingLogic.bodyCheckResult = BODY_CHECK_RESULT_FIELDER_WON;
                 g_FieldingLogic.framesRunnerIsOutBy = runner->actionFrames_countDown;
@@ -2165,8 +2176,8 @@ void fielding_handleCollisionsAndSpecialActions(void) {
                 velocity = 0.5f * fielder->jumpVelocity.y;
                 height = fielder->wallActionCurrentHeight;
                 do {
-                    velocity -= fielderActionConstants[VIDEO_RATE][11];
                     fielder->wallActionFrameCounter++;
+                    velocity -= fielderActionConstants[VIDEO_RATE][11];
                     height += velocity;
                 } while (!(height < 0.0f));
 
@@ -2685,8 +2696,8 @@ void setFielderVelocity(int fielderIndex) {
                 fielder->always0_notStandingStillInd = FALSE;
                 fielder->movingFramesCounter = 0;
             } else {
-                if (fielder->movingFramesCounter > 0x2d) {
-                    fielder->movingFramesCounter = 0x2d;
+                if (fielder->movingFramesCounter > FIELDER_STOP_FRAMES + 15) {
+                    fielder->movingFramesCounter = FIELDER_STOP_FRAMES + 15;
                 }
                 if (fielder->movingFramesCounter != 0) {
                     fielder->movingFramesCounter--;
@@ -2699,8 +2710,8 @@ void setFielderVelocity(int fielderIndex) {
         }
     } else {
         fielder->standingStillInd = TRUE;
-        if (fielder->movingFramesCounter > 0x2d) {
-            fielder->movingFramesCounter = 0x2d;
+        if (fielder->movingFramesCounter > FIELDER_STOP_FRAMES + 15) {
+            fielder->movingFramesCounter = FIELDER_STOP_FRAMES + 15;
         }
         if (fielder->movingFramesCounter != 0) {
             fielder->movingFramesCounter--;
@@ -3479,7 +3490,7 @@ void setFielderCatchStrategy_calcFramesToGetToDropSpot(int fielderIndex) {
 
     if (g_d_GameSettings.minigamesEnabled) {
         step = 3;
-        delayFrames = fielderReactionFrameOffsets[0];
+        delayFrames = fielderReactionFrameOffsets[VIDEO_RATE];
     } else {
         if (fielder->AILevel3Weak0Powerful == 0) {
             step = 2;
@@ -3494,7 +3505,7 @@ void setFielderCatchStrategy_calcFramesToGetToDropSpot(int fielderIndex) {
             step = (g_Ball.StaticRandomInt1 % 4) + 8;
         }
 
-        delayFrames = fielderReactionFrameOffsets[0];
+        delayFrames = fielderReactionFrameOffsets[VIDEO_RATE];
 
         if (fielderIndex >= FIELDING_POSITION_LEFT_FIELD) {
             threshold = fielder->hitbox[3] - 0.1f;
@@ -4405,7 +4416,7 @@ void autoMovement1_coverBase(int fielderIndex) {
         return;
     }
 
-    if (g_Ball.framesSinceHit < 15) {
+    if (g_Ball.framesSinceHit < FRAMES(15)) {
         return;
     }
 
@@ -6359,7 +6370,7 @@ void autoMovement2_18_goTowardsBall_phase2(int fielderIndex) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
     int result;
 
-    if (g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_UNUSED_3 && g_Ball.framesSinceHit < 145 &&
+    if (g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_UNUSED_3 && g_Ball.framesSinceHit < CATCHER_WAIT_FRAMES + 100 &&
         fielderIndex == FIELDING_POSITION_CATCHER) {
         return;
     }
@@ -6583,8 +6594,8 @@ void fielderTrackingBall_updateVariables(int fielderIndex) {
         if (dist < fielderActionConstants[VIDEO_RATE][36]) {
             setFielderAutoCoords(fielderIndex, fielder->pos.x, fielder->pos.z);
         } else {
-            x = (fielderActionConstants[VIDEO_RATE][36] - 1.0f) * (x / dist) + fielder->pos.x;
-            z = (fielderActionConstants[VIDEO_RATE][36] - 1.0f) * (z / dist) + fielder->pos.z;
+            x = (x / dist) * (fielderActionConstants[VIDEO_RATE][36] - 1.0f) + fielder->pos.x;
+            z = (z / dist) * (fielderActionConstants[VIDEO_RATE][36] - 1.0f) + fielder->pos.z;
             setFielderAutoCoords(fielderIndex, x, z);
         }
     } else if (g_FieldingLogic.letFoulBallDropIfWinningRunOn3rdInd) {
@@ -9742,9 +9753,9 @@ void setNewSelectedFielder_determinePriorSelectedFielder_sAutoMovement(int newFi
     }
 
     if (g_Ball.framesSinceHit < 30) {
-        g_FieldingLogic.fielderSelectionChangeCooldown = 20;
+        g_FieldingLogic.fielderSelectionChangeCooldown = FRAMES(20);
     } else {
-        g_FieldingLogic.fielderSelectionChangeCooldown = 45;
+        g_FieldingLogic.fielderSelectionChangeCooldown = FRAMES(45);
     }
 }
 
@@ -12065,8 +12076,8 @@ void fielding_prePitchAutomovement(void) {
                     if (fielder->currentVelocity > fielder->joggingSpeed) {
                         fielder->currentVelocity = fielder->joggingSpeed;
                     }
-                } else if (g_Pitcher.pitchTotalTimeCounter < 60) {
-                    fielder->numFramesToGetToAutoLocation = 60 - g_Pitcher.pitchTotalTimeCounter;
+                } else if (FIELDER_SETTLE_FRAMES > g_Pitcher.pitchTotalTimeCounter) {
+                    fielder->numFramesToGetToAutoLocation = FIELDER_SETTLE_FRAMES - g_Pitcher.pitchTotalTimeCounter;
                     fielder->currentVelocity =
                         fielder->distanceFromAutoLocation / fielder->numFramesToGetToAutoLocation;
                 } else {
@@ -13183,7 +13194,7 @@ int determineBestFrameForFielder(int fielderIndex) {
     int frame;
     int bestFrame = 0;
     BOOL found = FALSE;
-    int reactionFrames = fielderReactionFrameOffsets[1];
+    int reactionFrames = fielderReactionFrameOffsets[EU_VALUE(VIDEO_RATE, 1)];
 
     for (frame = 0; frame < 360; ) {
         if (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y > 4.5f) {
@@ -14481,10 +14492,9 @@ int wallJumpInitialization(int fielderIndex) {
     f32 limit;
     f32 normOffX, normOffZ;
     int idx;
-    int j;
     int k;
     int frame;
-    int angleToLandingSpot;
+    int found; // the angle to the landing spot, then an index into the path
 
     if ((0.0f == fielder->xMovementDir && 0.0f == fielder->zMovementDir) ||
         fielder->runningAngle < 0) {
@@ -14511,9 +14521,9 @@ int wallJumpInitialization(int fielderIndex) {
     if (idx < specialFielderActionConstants[VIDEO_RATE].wallJumpSearchMaxFrame) {
         dx = getBallFuturePath()[idx].pos.x - fielder->pos.x;
         dz = getBallFuturePath()[idx].pos.z - fielder->pos.z;
-        angleToLandingSpot = calculateAngleFromCoordinates(dx, dz);
+        found = calculateAngleFromCoordinates(dx, dz);
 
-        if (getDifferenceInAngle(angleToLandingSpot, fielder->runningAngle) <= 0x300) {
+        if (getDifferenceInAngle(found, fielder->runningAngle) <= 0x300) {
             fielder->wallActionLocationX = getBallFuturePath()[idx].pos.x;
             fielder->wallactionLocationZ = getBallFuturePath()[idx].pos.z;
             fielder->wallActionLocationY = fielderActionConstants[VIDEO_RATE][5];
@@ -14542,21 +14552,24 @@ int wallJumpInitialization(int fielderIndex) {
                     return 0;
                 }
 
-                j = idx;
+                found = idx;
                 dist = getBallFuturePath()[idx].dist - fielderActionConstants[VIDEO_RATE][12];
                 for (k = 0; k < 10; k++) {
-                    if (dist < getBallFuturePath()[j].dist) {
+                    if (dist < getBallFuturePath()[found].dist) {
                         break;
                     }
-                    j--;
+                    found--;
                 }
 
-                frame = j;
+                frame = found;
+#if VERSION >= VERSION_EU
+                limit = hitboxZ + fielderActionConstants[VIDEO_RATE][9];
+#endif
                 for (k = 0; k < 5; k++) {
                     if (frame < specialFielderActionConstants[VIDEO_RATE].wallJumpSearchMinFrame) {
                         break;
                     }
-                    if (getBallFuturePath()[frame].pos.y > hitboxZ + fielderActionConstants[VIDEO_RATE][9] &&
+                    if (getBallFuturePath()[frame].pos.y > EU_VALUE(limit, hitboxZ + fielderActionConstants[VIDEO_RATE][9]) &&
                         k != 0) {
                         frame++;
                         break;
@@ -14602,9 +14615,9 @@ int wallJumpInitialization(int fielderIndex) {
         }
     }
 
-    inVec.src.x = fielder->pos.x;
     inVec.dst.y = -fielderActionConstants[VIDEO_RATE][5];
     inVec.src.y = -fielderActionConstants[VIDEO_RATE][5];
+    inVec.src.x = fielder->pos.x;
     inVec.src.z = fielder->pos.z;
     inVec.dst.x = fielder->xMovementDir * fielderActionConstants[VIDEO_RATE][4] + fielder->pos.x;
     inVec.dst.z = fielder->zMovementDir * fielderActionConstants[VIDEO_RATE][4] + fielder->pos.z;
@@ -14652,9 +14665,9 @@ int wallSplatInitialization(int fielderIndex) {
         return 0;
     }
 
-    inVec.src.x = fielder->pos.x;
     inVec.dst.y = -fielderActionConstants[VIDEO_RATE][29];
     inVec.src.y = -fielderActionConstants[VIDEO_RATE][29];
+    inVec.src.x = fielder->pos.x;
     inVec.src.z = fielder->pos.z;
     inVec.dst.x = fielder->xMovementDir * fielderActionConstants[VIDEO_RATE][28] + fielder->pos.x;
     inVec.dst.z = fielder->zMovementDir * fielderActionConstants[VIDEO_RATE][28] + fielder->pos.z;
@@ -15117,6 +15130,9 @@ void updateVariablesPostCatch(int fielderIndex) {
     g_FieldingLogic._0142 = 0;
     g_FieldingLogic.birdoFarThrowInd_forAnimation = 0;
     g_Batter.invisibleBallForPeachStarHit = 0;
+#if VERSION >= VERSION_EU
+    if (g_Minigame.toyField_framesSinceTurnEndText == 0)
+#endif
     g_Minigame.toyField_turnPlayer = (s8)fielder->minigamePlayerSlot;
     if (g_FieldingLogic.unused_always0_ == 1) {
         g_FieldingLogic.unused_always0_ = 2;
@@ -15389,8 +15405,8 @@ void mag_BirdoSlidingCatchSetCoordinates(int fielderIndex) {
         g_Ball.catchAnimationTotalFrames = fielder->catchAnimationFramesCountDown;
 
         if (fielder->suctionCatchInd == 0 && fielder->catchAnimation == CATCH_ANIMATION_DIVE) {
-            g_Ball.catchAnimationTotalFrames = fielder->catchAnimationFramesCountDown =
-                specialFielderActionConstants[VIDEO_RATE].suctionCatchDiveTotalFrames;
+            fielder->catchAnimationFramesCountDown = specialFielderActionConstants[VIDEO_RATE].suctionCatchDiveTotalFrames;
+            g_Ball.catchAnimationTotalFrames = specialFielderActionConstants[VIDEO_RATE].suctionCatchDiveTotalFrames;
         }
 
         g_Batter.invisibleBallForPeachStarHit = 0;

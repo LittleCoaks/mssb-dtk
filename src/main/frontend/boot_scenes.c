@@ -94,6 +94,9 @@ GXColor bootClearColor = { 0, 0, 0, 0 };
 
 const struct _GXRenderModeObj* currentVideoMode;
 DrawingSceneStruct* demoOverlayScene;
+#if VERSION >= VERSION_EU
+u8 healthWarningShown; // see isHealthWarningShown
+#endif
 
 void titleScreenUITask(void);
 void bootScenes_draw(void* item);

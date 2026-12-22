@@ -315,12 +315,12 @@ void DrawShadows(u8 enable) {
     drawShadows.enabled = enable;
 }
 
-void setShadowLightDir(u8 index, Vec v) {
-    drawShadows.camera[index].lightDir = v;
-}
-
 void getShadowLightDir(Vec* v, u8 index) {
     *v = drawShadows.camera[index].lightDir;
+}
+
+void setShadowLightDir(u8 index, Vec v) {
+    drawShadows.camera[index].lightDir = v;
 }
 
 void setShadowUpFlipped(BOOL flag) {

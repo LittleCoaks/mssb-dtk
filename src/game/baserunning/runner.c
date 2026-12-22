@@ -23,6 +23,7 @@
 #include "game/math/saturating_increment.h"
 #include "game/match_setup/ai_tables.h"
 #include "game/hud/match_hud_state.h"
+#include "game/frame_counts.h"
 #include "main/system/video_rate.h"
 
 extern struct {
@@ -43,6 +44,10 @@ HudEventQueue g_HudEventQueue;
 u8 g_CameraYawWhenUpdated[0xD4];
 
 
+static inline f32 dugoutRunSpeedNow(void) {
+    return dugoutRunSpeed[VIDEO_RATE];
+}
+
 static inline void runner_beginRunToDugout(InMemRunnerType* runner) {
     VecXZ dir;
     f32 dist;
@@ -54,8 +59,8 @@ static inline void runner_beginRunToDugout(InMemRunnerType* runner) {
     dir.x = runner->nextBaseCoordinates.x - runner->position.x;
     dir.z = runner->nextBaseCoordinates.z - runner->position.z;
     dist = dolsqrtf2(SQ(dir.x) + SQ(dir.z));
-    runner->velocity.x = scaleValue(dir.x / dist, dugoutRunSpeed[VIDEO_RATE]);
-    runner->velocity.z = scaleValue(dir.z / dist, dugoutRunSpeed[VIDEO_RATE]);
+    runner->velocity.x = dir.x / dist * dugoutRunSpeedNow();
+    runner->velocity.z = dir.z / dist * dugoutRunSpeedNow();
     runner->velocity.y = 0.0f;
     runner->runningToDugoutFrameCounter = 0;
     runner->framesToReachDugout = (int)(dist / dugoutRunSpeed[VIDEO_RATE]) + 1;
@@ -88,7 +93,6 @@ static inline void runner_beginDugoutDrift(InMemRunnerType* runner) {
     runner->velocity.z *= runner->maximumBaseVelocity;
     runner->runningToDugoutFrameCounter = 0;
     runner->framesToReachDugout = dugoutRunFrames[VIDEO_RATE];
-    runner->runningToDugoutStage = RUNNING_TO_DUGOUT_STAGE_DRIFT;
 }
 
 static inline void runner_trackRunToDugout(InMemRunnerType* runner) {
@@ -169,7 +173,7 @@ void running_resetLeadoffDefaults(void) {
 
         runner->rosterID = -1;
         runner->unused_const_10 = 10;
-        runner->delayBeforeStartingToRun = 30;
+        runner->delayBeforeStartingToRun = BATTER_RUN_DELAY_FRAMES;
         runner->leadoffDistancePercent = 0.1f;
         runner->runnerTerrainUnderfoot = 0;
     }
@@ -391,7 +395,7 @@ void running_setDefaultRunners(void) {
     g_RunningLogic.runnersAtStartOfPlayMask = 0;
     g_RunningLogic.runnersOnFieldMask = 0;
     g_RunningLogic.nOffensivePlayersOnField = 0;
-    g_RunningLogic.liveBallInputDelayFrames = 0x14;
+    g_RunningLogic.liveBallInputDelayFrames = FRAMES(20);
     g_RunningLogic._1f = -1;
     g_Runners[RUNNER_SLOT_BATTER].position.x = g_Batter.batterPos.x;
     g_Runners[RUNNER_SLOT_BATTER].position.z = g_Batter.batterPos.z;
@@ -485,7 +489,7 @@ void running_setDefaultRunners(void) {
                 runner->leadOffStatus = LEADOFF_STATUS_LEADING_OFF;
             }
             runner->leadoffDurationFrames = 0;
-            runner->leadOffTotalFrameCountDown = 45;
+            runner->leadOffTotalFrameCountDown = FRAMES(45);
             running_placeRunnerOnBase(i, i);
         }
     }
@@ -980,7 +984,7 @@ void running_updateBatterHoldAndVelocity(void) {
         } else if (batter->outType == OUT_TYPE_NONE || batter->runnerStatus != RUNNER_STATUS_OUT_DURING_PLAY) {
             if (g_Ball.framesSinceHit < batter->delayBeforeStartingToRun) {
                 batter->batterStayInBattersBoxReason = BATTER_STAY_REASON_WAIT_TO_RUN;
-            } else if (g_Batter.predictedHitOutcome == PREDICTED_HIT_OUTCOME_HOME_RUN && g_Ball.framesSinceHit < 90) {
+            } else if (g_Batter.predictedHitOutcome == PREDICTED_HIT_OUTCOME_HOME_RUN && g_Ball.framesSinceHit < HOME_RUN_WATCH_FRAMES) {
                 batter->batterStayInBattersBoxReason = BATTER_STAY_REASON_WAIT_TO_RUN;
             } else if (g_Batter.predictedHitOutcome == PREDICTED_HIT_OUTCOME_FOUL || g_Batter.predictedHitOutcome == PREDICTED_HIT_OUTCOME_FOUL_BUNT) {
                 batter->batterStayInBattersBoxReason = BATTER_STAY_REASON_FOUL;
@@ -1120,7 +1124,7 @@ void running_beginFrame_storeRunnerState(void) {
     }
     if (g_Ball.maxYOfHit >= 5.0f) {
         if (g_Ball.landingSpotZoneAwayFromHome >= BALL_ZONE_OF_SHALLOW) {
-            g_RunningLogic.liveBallInputDelayFrames = 10;
+            g_RunningLogic.liveBallInputDelayFrames = FRAMES(20) / 2;
         }
     }
 }
@@ -1192,7 +1196,7 @@ void running_atBatSteals_checkForPerfect(void) {
             }
             if (g_Pitcher.pitchTotalTimeCounter > 0 && runner->stealingStatus == STEALING_STATUS_REQUESTED) {
                 if (g_Pitcher.pitchTotalTimeCounter == perfectStealWindowFrames[VIDEO_RATE][2]) {
-                    int lo = perfectStealWindowFrames[VIDEO_RATE][2];
+                    int lo = *(s16*)&perfectStealWindowFrames[VIDEO_RATE][2];
                     int hi = perfectStealWindowFrames[VIDEO_RATE][2];
 
                     lo -= perfectStealWindowFrames[VIDEO_RATE][1];
@@ -2973,7 +2977,7 @@ void running_updateActionAndVelocity(int runnerIdx) {
         }
         if (runner->actionFrames_countDown <= 0) {
             runner->actionFrames_countUp = 0;
-            runner->actionFrames_countDown = runnerCharConsts.byChar[runner->charID].slideRecoveryFrames;
+            runner->actionFrames_countDown = FRAMES(runnerCharConsts.byChar[runner->charID].slideRecoveryFrames);
             runner->actionStage = RUNNER_ACTION_STAGE_RECOVERING;
             runner->percentRanPerFrame = 0.0f;
             runner->fractionalBasesRan = (f32)runner->baseRunningTowards;
@@ -3444,6 +3448,7 @@ void running_updatePosition(int runnerIdx) {
             if (runner->runningToDugoutInd == 3) {
                 if (runner->runningToDugoutStage == RUNNING_TO_DUGOUT_STAGE_NONE) {
                     runner_beginDugoutDrift(runner);
+                    runner->runningToDugoutStage = RUNNING_TO_DUGOUT_STAGE_DRIFT;
                 }
                 if (runner->runningToDugoutStage == RUNNING_TO_DUGOUT_STAGE_DRIFT) {
                     runner->framesToReachDugout--;
@@ -3691,19 +3696,16 @@ int running_getDirectionOverride(int runnerIdx) {
         return RUNNER_MOVEMENT_NONE;
     }
     if (g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_PRACTICE_BASERUNNING) {
-        u8 stealCode;
-        s16 frames = g_Ball.framesSinceHit;
 
-        if (frames <= 0) {
+        if (g_Ball.framesSinceHit <= 0) {
             return RUNNER_MOVEMENT_NONE;
         }
-        stealCode = g_FieldingLogic.liveBallReason;
-        if (stealCode == PICKOFF_STEAL_CODE_PICKOFF) {
+        if (g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_PICKOFF) {
             if (runnerIdx != RUNNER_SLOT_BATTER && runner->runningDirectionCode == RUNNER_MOVEMENT_STOPPED && runner->runningDirectionDesired == RUNNER_MOVEMENT_NONE &&
                 g_Ball.framesSincePickOff == runnerTimingConsts[VIDEO_RATE].pickoffOverrideFrame) {
                 return RUNNER_MOVEMENT_BACKWARDS;
             }
-        } else if (stealCode == PICKOFF_STEAL_CODE_STEAL) {
+        } else if (g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_STEAL) {
             if (runnerIdx != RUNNER_SLOT_BATTER && runner->runningDirectionCode == RUNNER_MOVEMENT_STOPPED && runner->runningDirectionDesired == RUNNER_MOVEMENT_NONE &&
                 g_Ball.framesSincePickOff == runnerTimingConsts[VIDEO_RATE].pickoffOverrideFrame) {
                 return RUNNER_MOVEMENT_BACKWARDS;
@@ -3711,7 +3713,7 @@ int running_getDirectionOverride(int runnerIdx) {
         }
         if (runnerIdx == RUNNER_SLOT_BATTER) {
             if (runner->fractionalBasesRan < 1.0f && runner->forceOutCd == FORCE_OUT_TYPE_FORCED_TO_ADVANCE &&
-                g_FieldingLogic.infieldFlyIndicator == 0 && stealCode == PICKOFF_STEAL_CODE_NONE) {
+                g_FieldingLogic.infieldFlyIndicator == 0 && g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_NONE) {
                 return RUNNER_MOVEMENT_FORWARDS;
             }
         } else if (runner->leadOffStatus == LEADOFF_STATUS_LEADING_OFF) {
@@ -3720,7 +3722,7 @@ int running_getDirectionOverride(int runnerIdx) {
         if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
             return RUNNER_MOVEMENT_FORWARDS;
         }
-        if (frames == 5) {
+        if (g_Ball.framesSinceHit == 5) {
             return RUNNER_MOVEMENT_FORWARDS;
         }
     }
@@ -3838,18 +3840,18 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
     framesToBase = (int)framesExact + 1;
     if (g_Ball.ballState == BALL_STATE_THROWN) {
         if (g_FieldingLogic.locationThrownTo == runner->baseRunningTowards) {
-            frameDiff = g_Ball.framesUntilThrowReachesDest + 6 - framesToBase;
+            frameDiff = g_Ball.framesUntilThrowReachesDest + BODY_CHECK_FRAMES - framesToBase;
             if (frameDiff >= runnerTimingConsts[VIDEO_RATE].bodyCheckWindowMin && frameDiff <= runnerTimingConsts[VIDEO_RATE].bodyCheckWindowMax) {
                 bodyCheckChance = 1;
             }
         }
     } else if (g_Ball.ballState == BALL_STATE_HELD) {
-        frameDiff = 6 - g_Ball.timeSinceBallPickedUp - framesToBase;
+        frameDiff = BODY_CHECK_FRAMES - g_Ball.timeSinceBallPickedUp - framesToBase;
         if (frameDiff >= runnerTimingConsts[VIDEO_RATE].bodyCheckWindowMin && frameDiff <= runnerTimingConsts[VIDEO_RATE].bodyCheckWindowMax) {
             bodyCheckChance = 1;
         }
     }
-    if (framesToBase < runnerCharConsts.byChar[runner->charID].slideMinFrames || framesToBase > runnerCharConsts.byChar[runner->charID].slideMaxFrames) {
+    if (framesToBase < FRAMES(runnerCharConsts.byChar[runner->charID].slideMinFrames) || framesToBase > FRAMES(runnerCharConsts.byChar[runner->charID].slideMaxFrames)) {
         return 0;
     }
     runner->actionCode = RUNNER_ACTION_SLIDE;
@@ -4487,8 +4489,8 @@ void ccs_runnerChompHit_initKnockback(int runnerIdx) {
     InMemRunnerType* runner = &g_Runners[runnerIdx];
     f32 magnitude = dolsqrtf2(g_Minigame.ccs.chompVelocity.x * g_Minigame.ccs.chompVelocity.x + g_Minigame.ccs.chompVelocity.z * g_Minigame.ccs.chompVelocity.z);
 
-    runner->velocity.x = ccs_gameplayConsts[VIDEO_RATE].knockbackSpeed * (g_Minigame.ccs.chompVelocity.x / magnitude);
-    runner->velocity.z = ccs_gameplayConsts[VIDEO_RATE].knockbackSpeed * (g_Minigame.ccs.chompVelocity.z / magnitude);
+    runner->velocity.x = g_Minigame.ccs.chompVelocity.x / magnitude * ccs_gameplayConsts[VIDEO_RATE].knockbackSpeed;
+    runner->velocity.z = g_Minigame.ccs.chompVelocity.z / magnitude * ccs_gameplayConsts[VIDEO_RATE].knockbackSpeed;
     runner->runningToDugoutFrameCounter = 0;
 }
 

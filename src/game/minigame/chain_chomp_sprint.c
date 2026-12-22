@@ -525,7 +525,7 @@ void ccs_updateChompPickTargets(void) {
             target = i;
         }
     }
-    if (target >= 0 && best * 100 / 60 <= threshold) {
+    if (target >= 0 && best * 100 / MINIGAME_FRAMES_PER_SECOND <= threshold) {
         target = -1;
     }
     if (target < 0) {
@@ -775,9 +775,9 @@ void ccs_spawnItem(int item) {
         gemCount = ccs_itemGemCounts[0].count;
         g_Minigame.ccs.itemState[item] = CCS_ITEM_STATE_COIN;
     } else {
-        if (g_Minigame.minigameElapsedFrames < 1800) {
+        if (g_Minigame.minigameElapsedFrames < MINIGAME_FRAMES_PER_SECOND * 30) {
             j = 0;
-        } else if (g_Minigame.minigameElapsedFrames < 3600) {
+        } else if (g_Minigame.minigameElapsedFrames < MINIGAME_FRAMES_PER_SECOND * 60) {
             j = 1;
         } else {
             j = 2;
@@ -914,8 +914,8 @@ void ccs_spawnItem(int item) {
 void chainChompSpringPoints(void) {
     int candidates[CCS_PLAYER_COUNT];
     int coin;
-    int type;
     int i;
+    int type;
     int count;
     int who;
 

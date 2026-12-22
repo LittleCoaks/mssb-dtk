@@ -1,5 +1,5 @@
-#ifndef __GAME_PRACTICE_BATTING_FIELDING_PRACTICE_H_
-#define __GAME_PRACTICE_BATTING_FIELDING_PRACTICE_H_
+#ifndef __GAME_PRACTICE_FIELDING_PRACTICE_H_
+#define __GAME_PRACTICE_FIELDING_PRACTICE_H_
 
 #include "mssbTypes.h"
 
@@ -19,17 +19,5 @@ void fn_3_B0D78(void);
 void fieldingPracticeAISwingDecision(void);
 int batterAI_buntForPractice(void);
 void fieldingPractice_setHitVariables(void);
-void battingPracticeControl(void);
-void battingPracticeResetTutorialState(void);
-void battingPracticeSetup(void);
-void battingPracticeRunFrame(void);
-BOOL battingPracticeUpdateCompletion(void);
-void battingPracticePrepareNextPlay(void);
-void battingPracticeBeginPlay(void);
-void battingPracticeAtBat(void);
-void battingPracticeLiveBall(void);
-void battingPracticeCountSuccess(void);
-void battingPracticeCheckPlayEnd(void);
-void battingPracticeEndPlay(void);
 
-#endif // !__GAME_PRACTICE_BATTING_FIELDING_PRACTICE_H_
+#endif // !__GAME_PRACTICE_FIELDING_PRACTICE_H_

@@ -1298,7 +1298,7 @@ void stadiumView_drawEnvMapPreview(void) {
     Mtx44 ortho;
     Mtx posMtx;
 
-    C_MTXOrtho(ortho, 0.0f, 448.0f, 0.0f, 640.0f, -0.0f, -0.5f);
+    C_MTXOrtho(ortho, 0.0f, (f32)GAME_SCREEN_HEIGHT, 0.0f, 640.0f, -0.0f, -0.5f);
     GXSetProjection(ortho, GX_ORTHOGRAPHIC);
     PSMTXIdentity(posMtx);
     GXLoadPosMtxImm(posMtx, GX_PNMTX0);

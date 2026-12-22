@@ -1562,7 +1562,7 @@ void minigameHudCharSelectUpdate(void) {
             goto remove;
         }
     } else if (scene->state == MINIGAME_CHAR_SELECT_HUD_STATE_RESUME_WAIT) {
-        if (scene->_1A >= 30) {
+        if (scene->_1A >= FRAMES(30)) {
             if (g_MatchHudState[0xDB] != 4) {
                 HUD_RECORD(scene, 0)->elementIndex = minigameHudCharSelectElement[0];
                 HUD_RECORD(scene, 0)->frame = minigameHudCharSelectFrame[0] << 16;
@@ -3498,7 +3498,7 @@ void minigameHudTimer(void) {
         }
         break;
     }
-    n = g_Minigame.minigameFramesRemaining * 100 / 60;
+    n = g_Minigame.minigameFramesRemaining * 100 / FRAMES_PER_SECOND;
     if (n > 9999) {
         n = 9999;
     }

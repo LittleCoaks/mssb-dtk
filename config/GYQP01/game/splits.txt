@@ -31,6 +31,7 @@ game/stadium/stadium_draw.c:
 	.rodata     start:0x000001C0 end:0x00000540
 	.data       start:0x00000228 end:0x00000A18
 	.bss        start:0x00000018 end:0x00000030
+	.bss        start:0x0000D6D4 end:0x0000DE54 align:4 common
 
 game/ball/ball_physics.c:
 	.text       start:0x00006530 end:0x00010584
@@ -47,6 +48,7 @@ game/camera/camera.c:
 	.rodata     start:0x00000720 end:0x00000868
 	.data       start:0x00000A38 end:0x00001880
 	.bss        start:0x00000040 end:0x00000098
+	.bss        start:0x0000DE54 end:0x000131FC align:4 common
 
 game/match_setup/ai_tables.c:
 	.data       start:0x00001880 end:0x00001D90
@@ -100,6 +102,7 @@ game/data_only/gameplay_tables.c:
 game/match_setup/match_main.c:
 	.text       start:0x0005BA40 end:0x0005C5DC
 	.rodata     start:0x00000D10 end:0x00000D60
+	.bss        start:0x000131FC end:0x00013708 align:4 common
 
 game/match_setup/match_end.c:
 	.text       start:0x0005C5DC end:0x0005D7EC
@@ -123,7 +126,7 @@ game/ball/ball_visuals.c:
 	.bss        start:0x00000200 end:0x00001728
 
 game/match_setup/character_constants.c:
-	.data       start:0x00007420 end:0x00008AEC
+	.data       start:0x00007420 end:0x00008AE0
 
 game/batting/star_hit_sprites.c:
 	.text       start:0x0006B8FC end:0x0006C518
@@ -152,16 +155,16 @@ game/match_setup/controller_input.c:
 	.rodata     start:0x000010E0 end:0x00001180
 
 game/stats/stat_lookups.c:
-	.text       start:0x0006EBD0 end:0x0006F030
+	.text       start:0x0006EBD0 end:0x0006ED40
 
 game/match_setup/roster_init.c:
-	.text       start:0x0006F030 end:0x00070C80
+	.text       start:0x0006ED40 end:0x00070C80
 	.rodata     start:0x00001180 end:0x000011F8
 
 game/pitching/pitcher.c:
 	.text       start:0x00070C80 end:0x00077334
 	.rodata     start:0x000011F8 end:0x000012C8
-	.data       start:0x00008AEC end:0x00008B10
+	.data       start:0x00008AE0 end:0x00008B10
 	.bss        start:0x00001728 end:0x00001748
 
 game/stats/result_stats.c:
@@ -181,19 +184,23 @@ game/replay/replay_inputs.c:
 	.rodata     start:0x00001328 end:0x000013B0
 	.data       start:0x00008B78 end:0x00008BB0
 	.bss        start:0x00001748 end:0x00001760
+	.bss        start:0x00013708 end:0x00031A8C align:4 common
 
 game/replay/replay_state.c:
 	.text       start:0x0007E810 end:0x0007F124
+	.bss        start:0x00031A8C end:0x000321FC align:4 common
 
 game/baserunning/runner.c:
 	.text       start:0x0007F124 end:0x0008CDB4
 	.rodata     start:0x000013B0 end:0x00001500
+	.bss        start:0x000321FC end:0x00032AE0 align:4 common
 
 game/sound/m_sound.c:
 	.text       start:0x0008CDB4 end:0x00092474
 	.rodata     start:0x00001500 end:0x00001608
 	.data       start:0x00008BB0 end:0x000097F0
 	.bss        start:0x00001760 end:0x000017F8
+	.bss        start:0x00032AE0 end:0x00034C50 align:4 common
 
 game/sound/sound_bank_loading.c:
 	.text       start:0x00092474 end:0x00092E14
@@ -244,28 +251,27 @@ game/match_setup/pause_menu.c:
 	.text       start:0x000AEA38 end:0x000B1E50
 	.rodata     start:0x00001A78 end:0x00001AC8
 	.data       start:0x0000FF78 end:0x000104D0
+	.bss        start:0x00034C50 end:0x00034EB4 align:4 common
 
-game/practice/batting_fielding_practice.c:
-	.text       start:0x000B1E50 end:0x000B3EE8
+game/practice/batting_practice.c:
+	.text       start:0x000B1E50 end:0x000B2CA0
 	.rodata     start:0x00001AC8 end:0x00001B18
-	.data       start:0x000104D0 end:0x00010510
+	.data       start:0x000104D0 end:0x000104F0
+	.bss        start:0x00034EB4 end:0x000350A4 align:4 common
+
+game/practice/fielding_practice.c:
+	.text       start:0x000B2CA0 end:0x000B3EE8
+	.rodata     start:0x00001B18 end:0x00001B68
+	.data       start:0x000104F0 end:0x00010510
 
 game/practice/guided_practice.c:
-	.text       start:0x000B3EE8 end:0x000B5D2C
-	.rodata     start:0x00001B18 end:0x00001B68
-	.data       start:0x00010510 end:0x00011C24
-
-game/practice/player_control_transition.c:
-	.text       start:0x000B5D2C end:0x000B5E50
+	.text       start:0x000B3EE8 end:0x000B6CB4
 	.rodata     start:0x00001B68 end:0x00001BC0
-
-game/practice/practice_simulation.c:
-	.text       start:0x000B5E50 end:0x000B6CB4
-	.rodata     start:0x00001BC0 end:0x00001C10
-	.data       start:0x00011C24 end:0x00011C48
+	.data       start:0x00010510 end:0x00011C48
 
 game/practice/practice_menu.c:
 	.text       start:0x000B6CB4 end:0x000B8114
+	.rodata     start:0x00001BC0 end:0x00001C10
 	.data       start:0x00011C48 end:0x00011CA8
 
 game/practice/pitching_practice.c:
@@ -286,23 +292,25 @@ game/stadium/stadium_framework.c:
 	.rodata     start:0x00001D50 end:0x00001E18
 	.data       start:0x00011CC8 end:0x000123C0
 	.bss        start:0x00001900 end:0x00009950
+	.bss        start:0x000350A4 end:0x00035114 align:4 common
 
 game/animation/scene_effects.c:
 	.text       start:0x000BC7F4 end:0x000C2F70
 	.rodata     start:0x00001E18 end:0x00001F70
 	.data       start:0x000123C0 end:0x00018460
 	.bss        start:0x00009950 end:0x00009D20
+	.bss        start:0x00035114 end:0x00035594 align:4 common
 
 game/batting/charge_effects.c:
 	.text       start:0x000C2F70 end:0x000C4080
 	.rodata     start:0x00001F70 end:0x00001FF0
-	.data       start:0x00018460 end:0x00018730
+	.data       start:0x00018460 end:0x00018720
 	.bss        start:0x00009D20 end:0x00009D80
 
 game/stadium/sta_c1.c:
 	.text       start:0x000C4080 end:0x000CBAFC
 	.rodata     start:0x00001FF0 end:0x00002210
-	.data       start:0x00018730 end:0x00018AB0
+	.data       start:0x00018720 end:0x00018AB0
 	.bss        start:0x00009D80 end:0x00009EE0
 
 game/animation/keyframed_sprite_effect.c:
@@ -325,7 +333,7 @@ game/pitching/perfect_pitch_gfx.c:
 game/pitching/pitcher_fire_effect.c:
 	.text       start:0x000CDB2C end:0x000CDEB8
 	.rodata     start:0x000023A8 end:0x00002400
-	.data       start:0x00018FD8 end:0x000194F4
+	.data       start:0x00018FD8 end:0x000194D8
 	.bss        start:0x00009F98 end:0x00009FD8
 
 game/stadium/stadium_star.c:
@@ -335,7 +343,7 @@ game/stadium/stadium_star.c:
 game/stadium/sta_c2.c:
 	.text       start:0x000CE028 end:0x000DB3D0
 	.rodata     start:0x00002460 end:0x000028C8
-	.data       start:0x000194F4 end:0x00019AFC
+	.data       start:0x000194D8 end:0x00019AFC
 	.bss        start:0x00009FD8 end:0x0000ADC0
 
 game/minigame/toy_field.c:
@@ -346,36 +354,36 @@ game/minigame/toy_field.c:
 game/minigame/minigame_fielder_anim.c:
 	.text       start:0x000E32A4 end:0x000E48EC
 	.rodata     start:0x00002960 end:0x000029B8
-	.data       start:0x00019FF0 end:0x0001A138
+	.data       start:0x00019FF0 end:0x0001A128
 
 game/stadium/sta_c3.c:
 	.text       start:0x000E48EC end:0x000E8508
 	.rodata     start:0x000029B8 end:0x00002B60
-	.data       start:0x0001A138 end:0x0001A2A0
+	.data       start:0x0001A128 end:0x0001A270
 	.bss        start:0x0000ADC0 end:0x0000AE10
 
 game/stadium/sta_c6.c:
 	.text       start:0x000E8508 end:0x000EBDA8
 	.rodata     start:0x00002B60 end:0x00002C18
-	.data       start:0x0001A2A0 end:0x0001A9C8
+	.data       start:0x0001A270 end:0x0001A9C8
 	.bss        start:0x0000AE10 end:0x0000AEA0
 
 game/minigame/toy_field_hud.c:
 	.text       start:0x000EBDA8 end:0x000F0C38
 	.rodata     start:0x00002C18 end:0x00002C80
-	.data       start:0x0001A9C8 end:0x0001CAEC
+	.data       start:0x0001A9C8 end:0x0001CA78
 
 game/stadium/sta_c5.c:
 	.text       start:0x000F0C38 end:0x000FB4B4
 	.rodata     start:0x00002C80 end:0x00002F78
-	.data       start:0x0001CAEC end:0x0001CCE0
+	.data       start:0x0001CA78 end:0x0001CCE0
 	.bss        start:0x0000AEA0 end:0x0000B530
 
 game/stadium/sta_c4.c:
 	.text       start:0x000FB4B4 end:0x000FEDC8
 	.rodata     start:0x00002F78 end:0x000030A0
 	.data       start:0x0001CCE0 end:0x0001D300
-	.bss        start:0x0000B530 end:0x0000B638 align:16
+	.bss        start:0x0000B530 end:0x0000B638
 
 game/camera/camera_script.c:
 	.text       start:0x000FEDC8 end:0x00109F20
@@ -387,6 +395,7 @@ game/minigame/minigame_framework.c:
 	.text       start:0x00109F20 end:0x001136F4
 	.rodata     start:0x000031B0 end:0x00003200
 	.data       start:0x000224C0 end:0x000239F8
+	.bss        start:0x00035594 end:0x000373C0 align:4 common
 
 game/minigame/bobomb_derby.c:
 	.text       start:0x001136F4 end:0x00116778
@@ -488,6 +497,7 @@ game/challenge/star_missions.c:
 	.text       start:0x0016423C end:0x00169D94
 	.rodata     start:0x00003DC0 end:0x00003E18
 	.data       start:0x00029918 end:0x000299E8
+	.bss        start:0x000373C0 end:0x0003740E align:4 common
 
 game/practice/practice_model_load.c:
 	.text       start:0x00169D94 end:0x00169FFC

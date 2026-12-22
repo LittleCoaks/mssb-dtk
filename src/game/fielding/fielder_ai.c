@@ -17,6 +17,7 @@
 #include "static/UnknownHomes_static.h"
 #include "game/sound/m_sound.h"
 #include "main/system/sub.h"
+#include "game/frame_counts.h"
 #include "main/system/video_rate.h"
 #include "HugeAnimStruct.h"
 #include "game/animation/star_sparks.h"
@@ -502,7 +503,7 @@ void fn_3_AB554(void) {
     if (g_FieldingLogic._010d == 0) {
         return;
     }
-    if (g_Ball.timeSinceBallPickedUp >= 0 && g_Ball.timeSinceBallPickedUp < 40) {
+    if (g_Ball.timeSinceBallPickedUp >= 0 && g_Ball.timeSinceBallPickedUp < FRAMES(40)) {
         if (g_FieldingLogic.locationThrownTo < 0) {
             return;
         }
@@ -677,7 +678,7 @@ void autoMovement10_HasBall(int fielderIndex) {
             clamberJumpOffWall(fielderIndex);
         } else if (fielder->catchAnimLockInd != 0 &&
                    (g_FieldingLogic.quickThrowInd == 0 ||
-                    (g_Ball.timeSinceBallPickedUp > 0 && g_Ball.timeSinceBallPickedUp < 15))) {
+                    (g_Ball.timeSinceBallPickedUp > 0 && g_Ball.timeSinceBallPickedUp < THROW_BUFFER_FRAMES))) {
         humanInput:
             checkForBufferedThrow();
             tagOutRelated = TRUE;
@@ -929,14 +930,13 @@ void fielderKnockback(int fielderIndex) {
 void fielderBodyCheck_setStatus_Pos_Velo(int fielderIndex) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
     InMemRunnerType* runner = &g_Runners[fielder->bodyCheckRunnerNumber];
-    u8 status = fielder->bodyCheckStatus;
     f32 compX;
     f32 compZ;
 
-    if (status == BODY_CHECK_STATUS_NONE) {
+    if (fielder->bodyCheckStatus == BODY_CHECK_STATUS_NONE) {
         fielder->bodyCheckStatus = BODY_CHECK_STATUS_PENDING;
         g_FieldingLogic.bodyCheckStageCountdown = runner->actionFrames_countDown - 1;
-    } else if (status == BODY_CHECK_STATUS_PENDING) {
+    } else if (fielder->bodyCheckStatus == BODY_CHECK_STATUS_PENDING) {
         g_FieldingLogic.bodyCheckStageCountdown--;
         if (g_FieldingLogic.bodyCheckStageCountdown <= 0) {
             if (fielder->bodyCheckResult == BODY_CHECK_RESULT_FIELDER_WON) {
@@ -944,7 +944,7 @@ void fielderBodyCheck_setStatus_Pos_Velo(int fielderIndex) {
                 g_FieldingLogic.bodyCheckStageCountdown = bodyCheckStatus2Frames[VIDEO_RATE];
             } else {
                 fielder->bodyCheckStatus = BODY_CHECK_STATUS_FIELDER_KNOCKED_BACK;
-                g_FieldingLogic.bodyCheckStageCountdown = bodyCheckAnimFrames[fielder->CharID][2];
+                g_FieldingLogic.bodyCheckStageCountdown = FRAMES(bodyCheckAnimFrames[fielder->CharID][2]);
                 fielder->knockOutVelo = bodyCheckKnockbackSpeedAndDecay[0];
                 fielder->knockOutAngle = bodyCheckBallAngles[(s8)fielder->lastBaseTouched].knockOutAngle;
             }
@@ -953,9 +953,9 @@ void fielderBodyCheck_setStatus_Pos_Velo(int fielderIndex) {
         int release;
 
         g_FieldingLogic.bodyCheckStageCountdown--;
-        release = bodyCheckAnimFrames[fielder->CharID][2] -
-                  bodyCheckAnimFrames[fielder->CharID][3];
-        if (release == g_FieldingLogic.bodyCheckStageCountdown && status == BODY_CHECK_STATUS_FIELDER_KNOCKED_BACK) {
+        release = FRAMES(bodyCheckAnimFrames[fielder->CharID][2]) -
+                  FRAMES(bodyCheckAnimFrames[fielder->CharID][3]);
+        if (release == g_FieldingLogic.bodyCheckStageCountdown && fielder->bodyCheckStatus == BODY_CHECK_STATUS_FIELDER_KNOCKED_BACK) {
             knockBallLoose(fielderIndex, 0);
             g_FieldingLogic.knockoutFinished = 1;
             g_FieldingLogic.fielderTagType = FIELDER_TAG_NONE;
@@ -1579,10 +1579,10 @@ void fielderHasBall(void) {
         g_FieldingLogic.runnerChasingAfter = -1;
         g_FieldingLogic.tagChaseFromBase = g_Ball.baseBallAndFielderAreOn;
         fielder->framesSinceStartedMoving = 0;
-        g_FieldingLogic.targetBaseLockFrames = 30;
+        g_FieldingLogic.targetBaseLockFrames = FRAMES(30);
     }
     if (g_FieldingLogic._010d != 0) {
-        if (g_Ball.timeSinceBallPickedUp >= 0 && g_Ball.timeSinceBallPickedUp < 40) {
+        if (g_Ball.timeSinceBallPickedUp >= 0 && g_Ball.timeSinceBallPickedUp < FRAMES(40)) {
             if (g_FieldingLogic.locationThrownTo >= 0) {
                 g_FieldingLogic._010c = 1;
                 g_FieldingLogic._010d = 0;
@@ -1626,12 +1626,12 @@ void fielder_tryStartTag(int fielderIndex) {
                 if ((g_Pitcher.strikeOutOrWalk != AT_BAT_END_WALK || runner->steal_forcedBaseToGoToOnWalk <= runner->currentBase) &&
                     runner->runnerStatus == RUNNER_STATUS_ON_FIELD) {
                     if (base == runner->baseStandingOn_Stored && runner->baseStandingOn < 0 &&
-                        g_Ball.timeSinceBallPickedUp > 15 && runner->position.x < 20.0f) {
+                        g_Ball.timeSinceBallPickedUp > TAG_DELAY_FRAMES && runner->position.x < 20.0f) {
                         g_FieldingLogic.fielderTagType = FIELDER_TAG_STANDING;
                         g_FieldingLogic.runnerBeingTargettedForOut = i;
                         g_FieldingLogic.tagResult_1out_2safe = TAG_RESULT_OUT;
-                        g_FieldingLogic.framesRunnerIsOutBy = 1;
-                        g_FieldingLogic.tagAnimationCountdown = 15;
+                        g_FieldingLogic.framesRunnerIsOutBy = TAG_OUT_BY_FRAMES;
+                        g_FieldingLogic.tagAnimationCountdown = TAG_ANIMATION_FRAMES;
                         g_FieldingLogic.tagOutFirstFrameInd = 1;
                         goto tagFound;
                     }
@@ -1643,11 +1643,11 @@ void fielder_tryStartTag(int fielderIndex) {
                             break;
                         }
                         if (runner->actionCode != RUNNER_ACTION_NONE) {
-                            if (runner->actionFrames_countDown < 6) {
+                            if (runner->actionFrames_countDown < BODY_CHECK_FRAMES) {
                                 g_FieldingLogic.fielderTagType = FIELDER_TAG_BASE_ON_SLIDE;
                                 g_FieldingLogic.runnerBeingTargettedForOut = i;
                                 g_FieldingLogic.tagResult_1out_2safe = TAG_RESULT_OUT;
-                                g_FieldingLogic.tagAnimationCountdown = 15;
+                                g_FieldingLogic.tagAnimationCountdown = TAG_ANIMATION_FRAMES;
                                 g_FieldingLogic.baseFielderIsOn = base;
                                 g_FieldingLogic.tagOutFirstFrameInd = 1;
                                 if (g_FieldingLogic.runnerChasingAfter >= 0) {
@@ -1657,7 +1657,7 @@ void fielder_tryStartTag(int fielderIndex) {
                             }
                         } else {
                             if (runner->tagUpStatus == TAG_UP_TYPE_MUST_RETURN && runner->distanceFromBall < 1.8f &&
-                                g_Ball.timeSinceBallPickedUp > 15) {
+                                g_Ball.timeSinceBallPickedUp > TAG_DELAY_FRAMES) {
                                 if (runner->baseStandingOn == base && i != runner->baseStandingOn) {
                                     g_FieldingLogic.fielderTagType = FIELDER_TAG_STANDING;
                                 } else {
@@ -1665,8 +1665,8 @@ void fielder_tryStartTag(int fielderIndex) {
                                 }
                                 g_FieldingLogic.runnerBeingTargettedForOut = i;
                                 g_FieldingLogic.tagResult_1out_2safe = TAG_RESULT_OUT;
-                                g_FieldingLogic.framesRunnerIsOutBy = 1;
-                                g_FieldingLogic.tagAnimationCountdown = 15;
+                                g_FieldingLogic.framesRunnerIsOutBy = TAG_OUT_BY_FRAMES;
+                                g_FieldingLogic.tagAnimationCountdown = TAG_ANIMATION_FRAMES;
                                 g_FieldingLogic.tagOutFirstFrameInd = 1;
                                 goto tagFound;
                             }
@@ -1675,7 +1675,7 @@ void fielder_tryStartTag(int fielderIndex) {
                 }
             }
         }
-        if (g_Ball.timeSinceBallPickedUp > 15) {
+        if (g_Ball.timeSinceBallPickedUp > TAG_DELAY_FRAMES) {
             for (i = RUNNER_SLOT_COUNT - 1; i >= 0; i--) {
                 runner = &g_Runners[i];
                 if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD &&
@@ -1691,7 +1691,7 @@ void fielder_tryStartTag(int fielderIndex) {
                             int frame;
 
                             // Project one frame. The acceleration clamp runs after the distance update.
-                            for (frame = 0; frame < 1; frame++) {
+                            for (frame = 0; frame < TAG_OUT_BY_FRAMES; frame++) {
                                 gap -= velocity;
                                 velocity += fielder->runningAccelerationFactor;
                                 if (velocity > fielder->joggingSpeed) {
@@ -1702,8 +1702,8 @@ void fielder_tryStartTag(int fielderIndex) {
                                 g_FieldingLogic.fielderTagType = FIELDER_TAG_RUNNING;
                                 g_FieldingLogic.runnerBeingTargettedForOut = i;
                                 g_FieldingLogic.tagResult_1out_2safe = TAG_RESULT_OUT;
-                                g_FieldingLogic.framesRunnerIsOutBy = 1;
-                                g_FieldingLogic.tagAnimationCountdown = 15;
+                                g_FieldingLogic.framesRunnerIsOutBy = TAG_OUT_BY_FRAMES;
+                                g_FieldingLogic.tagAnimationCountdown = TAG_ANIMATION_FRAMES;
                                 g_FieldingLogic.tagOutFirstFrameInd = 1;
                                 if (g_FieldingLogic.runnerChasingAfter >= 0) {
                                     g_FieldingLogic.runnerChasingAfter = i;
@@ -1748,8 +1748,8 @@ void fielder_tryStartTag(int fielderIndex) {
                                 g_FieldingLogic.fielderTagType = FIELDER_TAG_RUNNING;
                                 g_FieldingLogic.runnerBeingTargettedForOut = i;
                                 g_FieldingLogic.tagResult_1out_2safe = TAG_RESULT_OUT;
-                                g_FieldingLogic.framesRunnerIsOutBy = 1;
-                                g_FieldingLogic.tagAnimationCountdown = 15;
+                                g_FieldingLogic.framesRunnerIsOutBy = TAG_OUT_BY_FRAMES;
+                                g_FieldingLogic.tagAnimationCountdown = TAG_ANIMATION_FRAMES;
                                 g_FieldingLogic.tagOutFirstFrameInd = 1;
                                 if (g_FieldingLogic.runnerChasingAfter >= 0) {
                                     g_FieldingLogic.runnerChasingAfter = i;
@@ -2159,8 +2159,8 @@ void fieldingAIThrowOrChase(int runnerIndex) {
         } else {
             frames = howManyFramesTheRunnerIsOutOfReach(runnerIndex, TRUE, &throwStrat, &runStrat);
             frames += fielderAIThrowFramesMargin[VIDEO_RATE];
-            throwStratToMakePlay[runnerIndex] = throwStrat;
             framesRunnerIsOutOfReach[runnerIndex] = frames;
+            throwStratToMakePlay[runnerIndex] = throwStrat;
             runningStratToMakePlay[runnerIndex] = runStrat;
         }
     }
@@ -3301,7 +3301,7 @@ void fielderAIDecideWhatRunnerToTarget(int fielderIndex) {
         }
     }
     if (g_FieldingLogic._010d != 0) {
-        fielder->throwWindupEstimate = 45;
+        fielder->throwWindupEstimate = LONG_THROW_WINDUP_FRAMES;
     }
     fielderAICalcUrgencyLevel();
     fieldingAIPlayStrategy();
@@ -3487,7 +3487,7 @@ checkOverrideReasons:
         g_FieldingLogic.ballHolderTargetBase = -1;
     }
     if (g_FieldingLogic._010d != 0) {
-        if (g_Ball.timeSinceBallPickedUp >= 0 && g_Ball.timeSinceBallPickedUp < 40) {
+        if (g_Ball.timeSinceBallPickedUp >= 0 && g_Ball.timeSinceBallPickedUp < FRAMES(40)) {
             if (g_FieldingLogic.locationThrownTo >= 0) {
                 g_FieldingLogic._010c = 1;
                 g_FieldingLogic._010d = 0;

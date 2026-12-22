@@ -66,7 +66,7 @@ static inline void fieldingSpawnSpark(FieldingDrawItem *item) {
     memcpy(&spark, &starSparkTemplate, sizeof(spark));
     spark.texture = (u32)effectTexture;
     if (!getAnimationCollisionOffset(obj->objIndex, node, &offset)) {
-        memset(&offset, 0, sizeof(offset));
+        memset(&offset, 0, EU_VALUE(0, sizeof(offset))); // clears nothing in the European release
         getAnimationCollisionOffset(obj->objIndex, STAR_SPARK_DEFAULT_BONE_NODE, &offset);
     }
     memcpy(&spark.pos, &offset, sizeof(offset));
@@ -406,7 +406,7 @@ void starSparks_spawnAtBone(AnimObject* obj, s8 node) {
     memcpy(&p, &starSparkTemplate, sizeof(p));
     p.texture = (u32)effectTexture;
     if (!getAnimationCollisionOffset(obj->objIndex, node, &offset)) {
-        memset(&offset, 0, sizeof(Vec));
+        memset(&offset, 0, EU_VALUE(0, sizeof(Vec))); // clears nothing in the European release
         getAnimationCollisionOffset(obj->objIndex, STAR_SPARK_DEFAULT_BONE_NODE, &offset);
     }
     memcpy(&p.pos, &offset, sizeof(Vec));

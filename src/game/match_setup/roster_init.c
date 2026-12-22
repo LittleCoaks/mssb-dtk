@@ -9,7 +9,7 @@
 #include "static/UnknownHomes_Static.h"
 
 extern u8 aILevel[4];
-extern u8 batterRunDelayFrames[VIDEO_RATES];
+extern u8 batterRunDelayFrames[];
 extern s16 defaultPitcherStats[6];
 extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 extern f32 shopItemStatBoosts[12];
@@ -489,7 +489,7 @@ void initializeInMemRunner(int rosterID, int runnerIdx) {
     runner->charID = charStats->stats.CharID;
     runner->speed = charStats->stats.Speed;
     runner->weight = charStats->stats.Weight;
-    runner->delayBeforeStartingToRun = batterRunDelayFrames[VIDEO_RATE];
+    runner->delayBeforeStartingToRun = batterRunDelayFrames[0];
     runner->aIStrength0Special3Weak =
         g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.battingTeamIsHome];
     runner->characterClass = charStats->stats.CharacterClass;

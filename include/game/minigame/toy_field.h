@@ -90,7 +90,7 @@ extern u8 mapping_minigame_Stadium[8];
 extern u8 lbl_3_data_18918[8];
 extern u8 minigameParticipantCounts[36];
 extern u8 minigameChallengeOpponentCounts[8];
-extern u8 minigameChallengeOpponentPools[44];
+extern u8 minigameChallengeOpponentPools[EU_VALUE(49, 44)];
 extern u8 minigameChallengeAIStrength[8];
 extern s16 toyField_reelSymbols[3][TOY_FIELD_REEL_SYMBOL_COUNT];
 extern s16 toyField_coinLifetimeFrames[VIDEO_RATES][4];

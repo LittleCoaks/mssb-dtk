@@ -519,9 +519,8 @@ void pP_UpdateThrownBall(int p) {
     if (target >= 0) {
         f32 x = PP_BALL_POS(p).x;
         f32 z = PP_BALL_POS(p).z;
-        f32 dxSquared = SQ(x - pP_spawnerPositions.points[target][1].x);
-        f32 dzSquared = SQ(z - pP_spawnerPositions.points[target][1].z);
-        dist = dolsqrtf2(dxSquared + dzSquared);
+
+        dist = dolsqrtf2(SQ(x - pP_spawnerPositions.points[target][1].x) + SQ(z - pP_spawnerPositions.points[target][1].z));
         sp = PP_SPAWNER(target);
         if (sp->mode == PP_SPAWNER_MODE_ACTIVE && dist < pP_ballPhysicsConsts[VIDEO_RATE][1]) {
             if (g_Minigame.pP_ballKind[p] == sp->kind || sp->kind == PP_PIRANHA_KIND_ANY_BALL || g_Minigame.pP_ballKind[p] == PP_BALL_KIND_BOMB) {
@@ -819,10 +818,9 @@ void pP_ReleaseThrow(int p) {
             PP_BALL_VEL(target).z = pos.z * scale;
             PP_BALL_VEL(target).y = pP_ballPhysicsConsts[VIDEO_RATE][10];
         } else {
-            s32 frames = pP_frameConsts[VIDEO_RATE][23] + 10;
-            PP_BALL_VEL(target).x = (fielder->throwTarget.x - g_Minigame.pP_ballPos[target].x) / frames;
-            PP_BALL_VEL(target).z = (fielder->throwTarget.z - g_Minigame.pP_ballPos[target].z) / frames;
-            PP_BALL_VEL(target).y = (-pP_ballPhysicsConsts[VIDEO_RATE][11] * frames) / 2.0f;
+            PP_BALL_VEL(target).x = (fielder->throwTarget.x - g_Minigame.pP_ballPos[target].x) / (pP_frameConsts[VIDEO_RATE][23] + 10);
+            PP_BALL_VEL(target).z = (fielder->throwTarget.z - g_Minigame.pP_ballPos[target].z) / (pP_frameConsts[VIDEO_RATE][23] + 10);
+            PP_BALL_VEL(target).y = (-pP_ballPhysicsConsts[VIDEO_RATE][11] * (pP_frameConsts[VIDEO_RATE][23] + 10)) / 2.0f;
         }
         g_Minigame.pP_ballState[target] = PP_BALL_STATE_LOBBED;
     } else {
@@ -1175,7 +1173,7 @@ void pP_UpdateProjectile(int idx) {
         xx = dx * dx;
         zz = dz * dz;
         dist = dolsqrtf2(xx + zz);
-        if (pP_ballPhysicsConsts[VIDEO_RATE][2] + fielderHitRadius_ByWeight[fielder->Weight] > dist) {
+        if (fielderHitRadius_ByWeight[fielder->Weight] + pP_ballPhysicsConsts[VIDEO_RATE][2] > dist) {
             Vec unusedDir = {0.0f, 0.0f, -1.0f};
             if (obj->state == PP_PROJECTILE_STATE_LOBBED) {
                 g_Minigame.pP_targetedInd[obj->targetPlayer] = 0;
@@ -1435,7 +1433,7 @@ int pP_AIFramesUntilHit(s8 slot) {
     f32 dist;
 
     fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[slot]];
-    reach = pP_ballPhysicsConsts[VIDEO_RATE][2] + fielderHitRadius_ByWeight[fielder->Weight];
+    reach = fielderHitRadius_ByWeight[fielder->Weight] + pP_ballPhysicsConsts[VIDEO_RATE][2];
     best = 10000;
     found = FALSE;
     i = 0;

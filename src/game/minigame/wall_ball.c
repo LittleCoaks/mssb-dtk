@@ -366,10 +366,10 @@ void wallBallCalculatePointsAndEndTurn(void) {
     BOOL turnEnded = FALSE;
 
     if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_NO_CONTACT) {
-        if (g_Pitcher.currentStateFrameCounter > 74) {
+        if (g_Pitcher.currentStateFrameCounter > FRAMES(75) - 1) {
             turnEnded = TRUE;
         } else if (g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE &&
-                   g_Pitcher.currentStateFrameCounter == 74) {
+                   g_Pitcher.currentStateFrameCounter == FRAMES(75) - 1) {
             g_Minigame.wallBall_finishPitcherAnimInd = 1;
         }
     } else if (g_Minigame.postBallStoppedCounter > wallBall_frameConsts[VIDEO_RATE][2]) {

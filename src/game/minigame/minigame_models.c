@@ -456,7 +456,7 @@ void mm_LoadBobombDerbyModels(void) {
     mm_LoadModelAsset(13, 0, 1, 0, 0);
     mm_LoadModelAsset(14, 1, 1, 0, 0);
     mm_LoadModelAsset(15, 2, 1, 0, 0);
-    PM_ASSETS.effects[0].ctl.speed = 0.5f;
+    PM_ASSETS.effects[0].ctl.speed = ANIMATION_STEP;
     bindMorphTracksToActor(PM_ASSETS.files[0], PM_MODEL(2));
 }
 
@@ -1478,7 +1478,7 @@ void mm_UpdateStarDashCoins(void) {
             shadow->pos.y = -0.05f;
             shadow->pos.z = g_Minigame.coinPos[i].z;
             applyUniformScaleToObject(5.0f, i);
-            if (g_Minigame.coinFrameCounter[i] > sD_coinConsts[VIDEO_RATE][3] - 0xB4 && g_Minigame.coinState[i] == 1 &&
+            if (g_Minigame.coinFrameCounter[i] > sD_coinConsts[VIDEO_RATE].lifetimeFrames - 0xB4 && g_Minigame.coinState[i] == 1 &&
                 (g_d_GameSettings.FrameCountWhileNotAtMainMenu & 1)) {
                 fx->visible = FALSE;
                 shadow->visible = FALSE;
@@ -1618,9 +1618,9 @@ void mm_UpdateThwomps(void) {
 
 // .text:0x00117588 size:0x464 mapped:0x8075661C
 void mm_DrawThwompShadow(int idx) {
-    f32 uv[8] = { 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f };
     PMEffect* fx = &FX(idx);
     SDThwomp* thwomp = &g_Minigame.sD_thwomps[idx - 0xE9];
+    f32 uv[8] = { 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f };
     f32 scale;
     f32 halfW;
     f32 halfH;

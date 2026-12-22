@@ -75,7 +75,7 @@ extern u8 starChanceProb;
 extern void freeSceneTransitionTexture(void);
 
 // Lockout frames at the start of an at-bat, counted down in atBatScreen (set when a new at-bat or inning starts)
-#define AT_BAT_LOCKOUT_FRAMES 0x5A
+#define AT_BAT_LOCKOUT_FRAMES FRAMES(90)
 // A score in one inning or the total is capped here.
 #define MAX_SCORE 99
 
@@ -396,7 +396,7 @@ void gameStartMovie_update(void) {
         }
         break;
     case GAME_START_MOVIE_STEP_WAIT_FOR_SKIP:
-        if (g_GameLogic.framesInGameStatus >= 0xF0) {
+        if (g_GameLogic.framesInGameStatus >= FRAMES(240)) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO ||
                 g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_CPU_VS_CPU) {
                 g_GameLogic.gameStatusStep = GAME_START_MOVIE_STEP_FADE_OUT;
@@ -734,9 +734,9 @@ void switchFromAtBatToLiveBall(void) {
 
 // .text:0x0005E2C4 size:0xAD4 mapped:0x8069D358
 void checkIfPlayOver(void) {
-    int count = 0;
     int allRunnersDone = 1;
-    s16 endFrame = 0x78;
+    int count = 0;
+    s16 endFrame = FRAMES(120);
     int i;
     int showReplay;
 
@@ -757,7 +757,7 @@ void checkIfPlayOver(void) {
         } else {
             g_FieldingLogic.framesSincePlayEnded = S16_MAX;
         }
-        if (g_FieldingLogic.framesSincePlayEnded > 0x5A) {
+        if (g_FieldingLogic.framesSincePlayEnded > FRAMES(90)) {
             g_FieldingLogic.framesSincePlayEnded = 0;
         }
     }
@@ -791,33 +791,33 @@ void checkIfPlayOver(void) {
                 endFrame = 0x2D;
             }
         } else {
-            endFrame = 0x78;
-            if (g_GameLogic.homeRunWordAnimationCompletedInd == 0 && g_FieldingLogic.playOverCounter == 0x76) {
+            endFrame = FRAMES(120);
+            if (g_GameLogic.homeRunWordAnimationCompletedInd == 0 && g_FieldingLogic.playOverCounter == endFrame - 2) {
                 g_GameLogic.homeRunWordAnimationCompletedInd = 1;
                 scoreAllActiveRunners();
             }
         }
     } else if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL && g_GameLogic.EventTriggers_EndOfGame == 0) {
-        endFrame = 0x3C;
+        endFrame = FRAMES(60);
     } else if (g_GameLogic.EventTriggers_EndOfGame != 0 && g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN) {
-        endFrame = 0xD2;
+        endFrame = FRAMES(120) + FRAMES(90);
         if (g_Scores.Inning >= g_Scores.inningLimit && g_Scores.halfInning != 0) {
             QueueTextToDisplay(HUD_BANNER_GAME_END, 0);
         }
     } else if (g_BallsStrikesOuts.outs >= OUTS_PER_HALF_INNING) {
-        endFrame = 0x78;
+        endFrame = FRAMES(120);
     } else if (count == 0 && g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN && g_Ball.ballInitialHitDoneInd != 0 &&
                g_Ball.ballState != BALL_STATE_HIT) {
-        endFrame = 0x78;
+        endFrame = FRAMES(120);
     } else if (g_Ball.deadBallReason != DEAD_BALL_REASON_NONE) {
         if (g_Ball.deadBallReason == DEAD_BALL_REASON_GROUND_RULE_DOUBLE || g_Ball.deadBallReason == DEAD_BALL_REASON_BALL_DEAD) {
-            endFrame = 0x78;
+            endFrame = FRAMES(120);
         } else {
-            endFrame = 0x3C;
+            endFrame = FRAMES(60);
         }
     } else {
         if (g_GameLogic.playOver == 0 && g_Ball.ballState == BALL_STATE_LOOSE && g_GameLogic.walkOffWinInd == 0) {
-            endFrame = 0x12C;
+            endFrame = FRAMES(300);
         }
         if (g_GameLogic.walkOffWinInd == 0) {
             if (g_Ball.ballState == BALL_STATE_HIT &&
@@ -837,7 +837,7 @@ void checkIfPlayOver(void) {
         g_FieldingLogic.playOverCounter = S16_MAX;
     }
     if (g_GameLogic.framePlayEnd > endFrame) {
-        if (g_FieldingLogic.playOverCounter > endFrame - 0x5A) {
+        if (g_FieldingLogic.playOverCounter > endFrame - EU_VALUE(FRAMES(-30), 90)) {
             g_FieldingLogic.playOverCounter = 0;
             g_FieldingLogic.framesSincePlayEnded = 0;
         }
@@ -846,7 +846,7 @@ void checkIfPlayOver(void) {
             endFrame = g_GameLogic.framePlayEnd;
         }
     }
-    if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN && g_Ball.matchFramesAndBallAngle.ballOverWallFrames == 0xB4 &&
+    if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN && g_Ball.matchFramesAndBallAngle.ballOverWallFrames == FRAMES(180) &&
         g_Stats.replayInd == 0) {
         recordPlayStatsForReplay();
     }
@@ -867,7 +867,7 @@ void checkIfPlayOver(void) {
             endPlayAndPickNextStatus();
         }
         if (g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN && g_Stats.replayPending != REPLAY_PENDING_NONE &&
-            scoutState.scoutCountdown == 0x1E) {
+            scoutState.scoutCountdown == FRAMES(30)) {
             g_MatchHudState[MATCH_HUD_REPLAY_REQUESTED] = 1;
         }
     } else if (g_FieldingLogic.playOverCounter >= endFrame) {
@@ -881,7 +881,7 @@ void checkIfPlayOver(void) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
     }
-    if (g_FieldingLogic.playOverCounter == endFrame - 0x1E) {
+    if (g_FieldingLogic.playOverCounter == endFrame - FRAMES(30)) {
         determineIfReplayShouldPlay();
         showReplay = 1;
         g_GameLogic.playOver = 1;
@@ -900,7 +900,7 @@ void checkIfPlayOver(void) {
         }
         if (showReplay != 0) {
             sound_crowd_EffectsStruct.musicFadeState = 1;
-            sound_crowd_EffectsStruct.musicFadeFrames = 0x1D;
+            sound_crowd_EffectsStruct.musicFadeFrames = FRAMES(30) - 1;
         }
         g_FieldingLogic.playOverInd = 1;
         g_FieldingLogic.framesSincePlayEnded = 1;
@@ -938,13 +938,13 @@ void checkIfPlayOver(void) {
                     scoutState.scoutCountdown = 8;
                 }
             } else if (g_Stats.replayPending != REPLAY_PENDING_NONE) {
-                scoutState.scoutCountdown = endFrame - 0x4C;
+                scoutState.scoutCountdown = endFrame - EU_VALUE(FRAMES(-16), 76);
             } else {
                 scoutState.scoutCountdown = 8;
             }
         }
         g_Stats.unused_playEndHandledInd = 1;
-    } else if (g_FieldingLogic.playOverCounter - 1 == endFrame - 0x1E) {
+    } else if (g_FieldingLogic.playOverCounter - 1 == endFrame - FRAMES(30)) {
         if (scoutState.scoutResult == SCOUT_RESULT_PENDING && g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN &&
             g_Stats.replayPending != REPLAY_PENDING_NONE) {
             g_MatchHudState[MATCH_HUD_REPLAY_REQUESTED] = 1;
@@ -1180,7 +1180,7 @@ void inningChange(void) {
             g_GameLogic.gameStatusStep = INNING_CHANGE_STEP_WAIT_FOR_CAMERA;
         }
     } else if (g_GameLogic.gameStatusStep == INNING_CHANGE_STEP_WAIT_FOR_CAMERA) {
-        if (g_GameLogic.framesInGameStatus >= 0x78) {
+        if (g_GameLogic.framesInGameStatus >= FRAMES(120)) {
             if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_START | INPUT_BUTTON_B | INPUT_BUTTON_A)) {
                 g_GameLogic.gameStatusStep = INNING_CHANGE_STEP_FADE_OUT;
             }
@@ -1376,7 +1376,7 @@ void endOfMatch(void) {
         if (g_GameLogic.playOverFadeOutStarted >= 0 && g_GameLogic.scoreBook_teamDisplayed == 0) {
             break;
         }
-        if (g_GameLogic.framesInGameStatus >= 0x28) {
+        if (g_GameLogic.framesInGameStatus >= FRAMES(40)) {
             if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_START | INPUT_BUTTON_B | INPUT_BUTTON_A)) {
                 g_GameLogic.gameStatusStep = END_OF_MATCH_STEP_FADE_OUT;
             }

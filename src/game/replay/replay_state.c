@@ -66,7 +66,7 @@ void replay_update(void) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         } else {
             BOOL skip;
-            if (g_Stats.playFrameCounter < REPLAY_SKIP_FIRST_FRAME) {
+            if ((s32)g_Stats.playFrameCounter < FRAMES(REPLAY_SKIP_FIRST_FRAME)) {
                 skip = FALSE;
             } else if (g_Stats.playFrameCounter > g_Stats.recordedFrames - REPLAY_SKIP_LAST_FRAMES) {
                 skip = FALSE;

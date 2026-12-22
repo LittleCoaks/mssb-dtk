@@ -54,7 +54,6 @@ extern StadiumLightInput sceneLights[4];
 extern void drawActorObjectTable(ActorObjectTable *table, Mtx m);
 extern void fn_800B2D5C(void *obj);
 extern void fn_800B2C08(void *actor, int arg1);
-extern void ACTGetBoneMtx(void *model, u16 idx, void *out);
 extern void LITInitAttn(void *light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
 extern void LITInitPos(void *light, f32 x, f32 y, f32 z);
 /* Not C3/light/light.h: this unit passes LITInitColor its colour by value (the target
@@ -1113,11 +1112,11 @@ void skinTest_drawParticle(Particle *p) {
     quad[1].z = 0.0f;
     quad[0].z = 0.0f;
     CTRLSetRotation(&ctrl, p->rot.x, p->rot.y, p->rot.z);
-    CTRLSetTranslation(&ctrl, 0.5f * p->pos.x / 2.0f * p->pos.z, 0.35f * p->pos.y / 2.0f * p->pos.z, -1.5f);
+    CTRLSetTranslation(&ctrl, 0.5f * p->pos.x / 2.0f * p->pos.z, (2.0f * FRUSTUM_HALF_HEIGHT) * p->pos.y / 2.0f * p->pos.z, -1.5f);
     CTRLBuildMatrix(&ctrl, mtx);
     GXLoadPosMtxImm(mtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    C_MTXOrtho(proj, -0.175f * p->pos.z, 0.175f * p->pos.z, 0.25f * p->pos.z, -0.25f * p->pos.z, 1.0f, 512.0f);
+    C_MTXOrtho(proj, -FRUSTUM_HALF_HEIGHT * p->pos.z, FRUSTUM_HALF_HEIGHT * p->pos.z, 0.25f * p->pos.z, -0.25f * p->pos.z, 1.0f, 512.0f);
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
     GXSetCullMode(GX_CULL_BACK);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);

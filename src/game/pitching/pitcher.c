@@ -22,6 +22,7 @@
 #include "game/batting/batter_ai.h"
 #include "game/pitching/perfect_pitch_gfx.h"
 #include "game/pitching/pitcher_ai.h"
+#include "game/match_setup/character_constants.h"
 #include "game/match_setup/roster_init.h"
 #include "game/stats/stat_tracking.h"
 #include "musyx/musyx.h"
@@ -41,6 +42,20 @@
 #include "main/system/video_rate.h"
 #include "game/minigame/minigame_tables.h"
 
+// Frames from the start of the windup until the ball leaves the hand.
+typedef struct PitcherWindupFrames {
+    /* 0x0 */ s16 regular;
+    /* 0x2 */ s16 charge;
+    /* 0x4 */ s16 curve;
+} PitcherWindupFrames; // size: 0x6
+
+PitcherWindupFrames pitcherWindupFrames[VIDEO_RATES] = {
+    { 1, 100, 60 },
+#if VERSION >= VERSION_EU // 50 Hz
+    { 1, 83, 50 },
+#endif
+};
+
 /* minigamePlayerSelectedOrder is -1 when no player is selected. This file
  * reads it through a signed-byte lvalue; a plain (s8) cast of the u8 field
  * compiles to different code. */
@@ -52,12 +67,7 @@ extern u8 hitByPitchHitboxes[];
 extern f32 bOD_bB_maxMovement[4];
 
 extern u8 highLevelSimulationFlag[4];
-extern s16 pitcherWindupFrames[VIDEO_RATES][3];
-// Index into pitcherWindupFrames.
-#define WINDUP_FRAMES_REGULAR 0
-#define WINDUP_FRAMES_CHARGE 1
 #define SFX_HIT_BY_PITCH 0x170
-#define WINDUP_FRAMES_CURVE 2
 extern s16 g_BatterAnimState[8];
 extern VecXZ fieldingStartingCoords_regular[9];
 extern void QueueTextToDisplay(int popupCode, int unused);
@@ -68,9 +78,9 @@ static const f32 maxPitchCharge = 1.0f;
 
 
 // Frames from the last out to the scene change, by how the at-bat ended.
-#define AT_BAT_END_TRANSITION_FRAMES 0x78
-#define GAME_OVER_TRANSITION_FRAMES 0xC3
-#define HIT_BY_PITCH_TRANSITION_FRAMES 0x5A
+#define AT_BAT_END_TRANSITION_FRAMES FRAMES(120)
+#define GAME_OVER_EXTRA_FRAMES FRAMES(75)
+#define HIT_BY_PITCH_TRANSITION_FRAMES FRAMES(90)
 // Parabola coefficients are stored times 10000.
 #define PARABOLA_COEF_SCALE 10000.0f
 
@@ -239,6 +249,7 @@ void resetPitcherValuesBetweenBatters(int flag) {
 
 // .text:0x000751B4 size:0x234 mapped:0x806B4248
 void setDefaultInMemPitcher(void) {
+    PitcherWindupFrames* windupFrames;
     g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_TRANSITION;
     g_Pitcher.currentStateFrameCounter = 0;
     g_Ball.fielderWBallIndex = FIELDING_POSITION_PITCHER;
@@ -293,13 +304,14 @@ void setDefaultInMemPitcher(void) {
     g_Pitcher.nonCaptainStarPitchTriggeredType = 0;
     g_Pitcher.walkedInRunInd = 0;
     g_Pitcher.unused_pitcherIsFielder = 0;
+    windupFrames = &pitcherWindupFrames[VIDEO_RATE];
     // The regular value is overwritten a few lines down by the charge value.
-    g_Pitcher.windupCountdownUntilBallReleased = pitcherWindupFrames[VIDEO_RATE][WINDUP_FRAMES_REGULAR];
+    g_Pitcher.windupCountdownUntilBallReleased = windupFrames->regular;
     g_Pitcher.starPitchPositionAdjustment.x = 0.0f;
     g_Pitcher.starPitchPositionAdjustment.y = 0.0f;
     g_Pitcher.starPitchPositionAdjustment.z = 0.0f;
-    g_Pitcher.chargePitchWindupFrames = pitcherWindupFrames[VIDEO_RATE][WINDUP_FRAMES_CHARGE];
-    g_Pitcher.curvePitchWindupFrames = pitcherWindupFrames[VIDEO_RATE][WINDUP_FRAMES_CURVE];
+    g_Pitcher.chargePitchWindupFrames = windupFrames->charge;
+    g_Pitcher.curvePitchWindupFrames = windupFrames->curve;
     // Overwrites the regular value set above.
     g_Pitcher.windupCountdownUntilBallReleased = g_Pitcher.chargePitchWindupFrames;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
@@ -701,7 +713,7 @@ void pitch_updateAfterPassingBatter(void) {
     }
     if (runnerStealing_TransitionToLiveViewIndicator() == 0) {
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE || g_Practice.goalReachedInd == 0) {
-            if (g_Pitcher.currentStateFrameCounter > 0x4B) {
+            if (g_Pitcher.currentStateFrameCounter > FRAMES(75)) {
                 g_GameLogic.playBatterWalkupAnimation = 0;
                 SetGameStatus(GAME_STATUS_DEFAULT);
             }
@@ -713,14 +725,14 @@ void pitch_updateAfterPassingBatter(void) {
 // .text:0x000738A8 size:0x540 mapped:0x806B293C
 void endAtBatNonHit(void) {
     int transitionFrames = AT_BAT_END_TRANSITION_FRAMES;
-    int frame;
+
     SATURATING_INCREMENT(g_Pitcher.pitchTotalTimeCounter);
     SATURATING_INCREMENT(g_Pitcher.framesSinceAtBatEnded);
     if (g_d_GameSettings.minigamesEnabled) {
         return;
     }
     if (g_GameLogic.gameOverInd != 0) {
-        transitionFrames = GAME_OVER_TRANSITION_FRAMES;
+        transitionFrames += GAME_OVER_EXTRA_FRAMES;
     } else if (g_Batter.hitByPitch != 0) {
         transitionFrames = HIT_BY_PITCH_TRANSITION_FRAMES;
     } else {
@@ -757,24 +769,23 @@ void endAtBatNonHit(void) {
         if (scoutState.scoutCountdown == 0x78) {
             g_MatchHudState[MATCH_HUD_SCOUT_RESULT] = 1;
         }
-        transitionFrames = AT_BAT_END_TRANSITION_FRAMES;
+        transitionFrames = 120; // not scaled to the video rate
     }
-    frame = g_Pitcher.framesSinceAtBatEnded;
-    if (frame == 1) {
+    if (g_Pitcher.framesSinceAtBatEnded == 1) {
         if (transitionFrames > AT_BAT_END_TRANSITION_FRAMES) {
             sound_crowd_EffectsStruct.musicFadeState = 1;
-            sound_crowd_EffectsStruct.musicFadeFrames = 0x77;
+            sound_crowd_EffectsStruct.musicFadeFrames = AT_BAT_END_TRANSITION_FRAMES - 1;
         } else {
             sound_crowd_EffectsStruct.musicFadeState = 1;
             sound_crowd_EffectsStruct.musicFadeFrames = transitionFrames - 1;
         }
     }
-    if (frame == transitionFrames - 0xB) {
+    if (g_Pitcher.framesSinceAtBatEnded == transitionFrames - 0xB) {
         if (g_MatchHudState[MATCH_HUD_REPLAY_REQUESTED] == 0) {
             changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
-    } else if (frame == transitionFrames - 0x1F) {
-        if (g_BatterAnimState[3] > 0x1D) {
+    } else if (g_Pitcher.framesSinceAtBatEnded == transitionFrames - FRAMES(30) - 1) {
+        if (g_BatterAnimState[3] > FRAMES(30) - 1) {
             g_Pitcher.framesSinceAtBatEnded -= 1;
         } else {
             determineIfReplayShouldPlay();
@@ -782,7 +793,7 @@ void endAtBatNonHit(void) {
                 g_MatchHudState[MATCH_HUD_REPLAY_REQUESTED] = 1;
             }
         }
-    } else if (frame >= transitionFrames) {
+    } else if (g_Pitcher.framesSinceAtBatEnded >= transitionFrames) {
         g_GameLogic.hudHiddenBetweenPlays = 1;
         g_Ball.postPitchResultCounter = -1;
         g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_POST_HIT;
@@ -1735,7 +1746,7 @@ void setHitByPitchDeflection(void) {
 // .text:0x0006FB98 size:0x208 mapped:0x806AEC2C
 void pitch_updateAfterHitByPitch(void) {
     pitch_moveDeflectedBall();
-    if (g_Pitcher.currentStateFrameCounter == 10) {
+    if (g_Pitcher.currentStateFrameCounter == FRAMES(10)) {
         QueueTextToDisplay(HUD_BANNER_HIT_BY_PITCH, 0);
         g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_HIT;
         g_Pitcher.currentStateFrameCounter = 0;

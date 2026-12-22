@@ -520,9 +520,13 @@ void bOD_FinishTurn(void) {
 
 // .text:0x001118B4 size:0x1D4 mapped:0x80750948
 void bOD_bB_Pitcher_waitingForPitch(void) {
-    int waitFrames = bOD_frameConsts[VIDEO_RATE][BOD_FRAMES_PITCH_WAIT];
-    BOOL isBarrelBatter = g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER;
-    u8 pitchTypeReady = TRUE;
+    BOOL isBarrelBatter;
+    int waitFrames;
+    u8 pitchTypeReady;
+
+    waitFrames = bOD_frameConsts[VIDEO_RATE][BOD_FRAMES_PITCH_WAIT];
+    isBarrelBatter = g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER;
+    pitchTypeReady = TRUE;
 
     if (isBarrelBatter) {
         waitFrames = bOD_bB_frameConsts[VIDEO_RATE][BB_FRAMES_PITCH_WAIT];
@@ -747,8 +751,8 @@ void bOD_HomeRunFireworks(void) {
             BOD_LAUNCH_FIREWORKS(&pos, RandomInt_Game_Range(8, 12));
         }
 
-        g_Minigame.bOD_hrFireworksLaunchedInd = TRUE;
         g_Minigame.bOD_hrHudEvent = TRUE;
+        g_Minigame.bOD_hrFireworksLaunchedInd = TRUE;
         g_Minigame.bOD_fireworkBurstCount = 1;
         g_Minigame.bOD_fireworksTimer = RandomInt_Game_Range(bOD_fireworkTimerRanges[VIDEO_RATE][0], bOD_fireworkTimerRanges[VIDEO_RATE][1]);
 

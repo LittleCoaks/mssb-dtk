@@ -631,7 +631,7 @@ typedef struct _HitFloats {
     /*0x28*/ f32 centeringBoxSpeedMult;
     /*0x2C*/ f32 moonshotMult;
 #if VERSION >= VERSION_EU
-    /*0x30*/ f32 _30; // 1 at 60 Hz, 1.08 at 50 Hz
+    /*0x30*/ f32 hitVelocityMult; // 1 at 60 Hz, 1.08 at 50 Hz
 #endif
 } HitFloats;
 
@@ -2060,10 +2060,7 @@ typedef struct {
     /* 0x00 */ f32 aIDifficultyMultiplierArray[2];
     /* 0x08 */ f32 batterAIBoxPosXVelo;
     /* 0x0C */ f32 batterAIBoxPosZVelo;
-    /* 0x10 */ f32 _10; // _10 to _1C are set to 30 and 40 at the start of a game and never read
-    /* 0x14 */ f32 _14;
-    /* 0x18 */ f32 _18;
-    /* 0x1C */ f32 _1C;
+    /* 0x10 */ f32 _10[2][2]; // each pair is set to 30 and 40 frames at the start of a game and never read
     /* 0x20 */ f32 boxHorizontalPoint;
     /* 0x24 */ f32 boxVerticalPoint;
     /* 0x28 */ f32 batterAIDesiredXPosInBox;

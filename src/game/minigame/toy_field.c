@@ -93,13 +93,16 @@ u8 minigameParticipantCounts[36] = {
 u8 minigameChallengeOpponentCounts[8] = {
     0x03, 0x00, 0x00, 0x00, 0x03, 0x03, 0x00, 0x00,
 };
-u8 minigameChallengeOpponentPools[44] = {
+u8 minigameChallengeOpponentPools[EU_VALUE(49, 44)] = {
     0x03, 0x13, 0x30, 0x32, 0xFF, 0xFF, 0xFF, 0x00,
     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0xFF,
     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0xFF, 0xFF,
     0xFF, 0xFF, 0xFF, 0xFF, 0x04, 0x0C, 0x2A, 0x14,
     0x2B, 0xFF, 0xFF, 0x05, 0x10, 0x2C, 0x2D, 0x2E,
-    0x2F, 0xFF, 0x00, 0x00,
+    0x2F, 0xFF,
+#if VERSION >= VERSION_EU
+    0x03, 0x00, 0x04, 0x06, 0xFF, 0xFF, 0xFF, // for the toy field when Bowser is the Challenge captain; the other releases have no such row
+#endif
 };
 u8 minigameChallengeAIStrength[8] = {
     0x00, 0x01, 0x02, 0x03, 0x03, 0x00, 0x00, 0x00,
@@ -485,7 +488,7 @@ void toyFieldInit(void) {
         g_Minigame.selectSlots[i].loadedCharID = CHAR_ID_NONE;
         g_Minigame.selectSlots[i].pendingCharID = CHAR_ID_NONE;
         g_Minigame.charLoadQueue[i] = -1;
-        g_Minigame.charChangeFrames[i] = 20;
+        g_Minigame.charChangeFrames[i] = FRAMES(20);
         g_Minigame.charLoadPending[i] = 0;
     }
     for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
@@ -663,7 +666,7 @@ void toyFieldGameStartMovie(void) {
         break;
     case TOY_FIELD_MOVIE_STEP_INTRO_CAMERA:
         if (sceneTransition[0x12] != 0) {
-            if (g_GameLogic.framesInGameStatus >= 240 || camScript_isFinished() != 0) {
+            if (g_GameLogic.framesInGameStatus >= FRAMES(240) || camScript_isFinished() != 0) {
                 if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_B | INPUT_BUTTON_START) != 0) {
                     g_GameLogic.gameStatusStep = TOY_FIELD_MOVIE_STEP_INTRO_FADE_OUT;
                 }
@@ -1300,10 +1303,10 @@ void toyField_endOfGame(void) {
         g_GameLogic.gameStatusStep = TOY_FIELD_END_STEP_WAIT_RESULTS;
         break;
     case TOY_FIELD_END_STEP_WAIT_RESULTS:
-        if (g_GameLogic.framesInGameStatus > 1800) {
+        if (g_GameLogic.framesInGameStatus > FRAMES(1800)) {
             g_GameLogic.gameStatusStep = TOY_FIELD_END_STEP_RESULTS_DONE;
             g_GameLogic.framesInGameStatus_copy = 0;
-        } else if (g_GameLogic.framesInGameStatus > 300) {
+        } else if (g_GameLogic.framesInGameStatus > FRAMES(300)) {
             if (checkForButtonPressToSkip(SKIP_INPUT_PRESSED, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
                 g_GameLogic.gameStatusStep = TOY_FIELD_END_STEP_RESULTS_DONE;
                 g_GameLogic.framesInGameStatus_copy = 0;
@@ -1361,7 +1364,7 @@ void toyFieldCheckForPause(void) {
 void toyFieldWaitForPause(void) {
     SATURATING_INCREMENT(pauseControl.counter);
     highLevelSimulationFlag[0] = TRUE;
-    if (pauseControl.counter > 60) {
+    if (pauseControl.counter > FRAMES(60)) {
         pauseMenu_setScreen(1);
         SetGameStatus(GAME_STATUS_PAUSED);
     } else {
@@ -1432,7 +1435,7 @@ void toyFieldPause(void) {
         }
         break;
     case TOY_FIELD_PAUSE_STATE_QUIT:
-        if (g_GameLogic.framesInGameStatus_copy > 45) {
+        if (g_GameLogic.framesInGameStatus_copy > FRAMES(45)) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
         if (sceneTransition[0x13] != 0) {
@@ -1558,7 +1561,7 @@ void toyFieldPostMenu(void) {
         }
         break;
     case POST_TOY_FIELD_STATE_QUIT:
-        if (g_GameLogic.framesInGameStatus_copy > 45) {
+        if (g_GameLogic.framesInGameStatus_copy > FRAMES(45)) {
             changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
         if (sceneTransition[0x13] != 0) {

@@ -4,6 +4,8 @@
 #include "static/menu_control.h"
 #include "game/character_stats.h"
 #include "game/challenge/star_mission_data.h"
+#include "Dolphin/pad.h"
+#include "main/graphics/screen_size.h"
 
 f32 charSizeMultipliers[NUM_CHOOSABLE_CHARACTERS][2] = {
     { 1.18f, 1.1f }, { 1.18f, 1.1f }, { 1.11f, 1.0f },
@@ -257,3 +259,12 @@ f32 toyFieldBallScales[2] = { 0.4f, 1.0f }; // ball scale in Toy Field, by scene
  * GameInitVariables.characterUnlocked. */
 u8 unlockableCharacter_noDupeNoGapCharID[6] = { 18, 15, 27, 8, 28, 23 };
 u32 menuRandomSeed = 1; // random number state
+
+#if VERSION >= VERSION_EU
+// For main/system/main.c, whose data follows this file's with no 8-byte alignment between.
+s32 screenHeights[VIDEO_RATES][3] = {
+    { 448, 448, 448 }, // 60 Hz
+    { 496, 496, 496 }, // 50 Hz
+};
+u32 motorsOff[4] = { PAD_MOTOR_STOP_HARD, PAD_MOTOR_STOP_HARD, PAD_MOTOR_STOP_HARD, PAD_MOTOR_STOP_HARD };
+#endif

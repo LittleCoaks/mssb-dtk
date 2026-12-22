@@ -43,9 +43,6 @@ static JukeboxTrack unqueuedStreamTracks[16];
 CursorPositions_s cursorPositions;
 
 /* .sbss, declared from the highest address down. */
-#if VERSION >= VERSION_EU
-u8 healthWarningShown;
-#endif
 u16 lbl_803CBD24[4];
 u8 streamFadeOutRate;
 u8 streamFadeInVolume;
@@ -197,6 +194,16 @@ u8 classPreferredLineupSpots[2][CHARACTER_CLASS_COUNT][LINEUP_CHOICES_PER_CLASS]
 void pushTitleSoundGroup(void) {
     pushSoundGroup(0x35, audioFileDescriptors.files[0x2F]);
 }
+
+#if VERSION >= VERSION_EU
+void setHealthWarningShown(s32 shown) {
+    healthWarningShown = shown != 0;
+}
+
+s32 isHealthWarningShown(void) {
+    return healthWarningShown;
+}
+#endif
 
 int findCharacterID(int charID) {
     int i;
@@ -1606,13 +1613,3 @@ int translateStarPitchHitIndex(u8 starHitType) {
         return -1;
     }
 }
-
-#if VERSION >= VERSION_EU
-s32 isHealthWarningShown(void) {
-    return healthWarningShown;
-}
-
-void setHealthWarningShown(s32 shown) {
-    healthWarningShown = shown != 0;
-}
-#endif
