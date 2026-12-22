@@ -1,4 +1,5 @@
 #include "game/batting/batter.h"
+#include "main/system/system_state.h"
 
 /* batter.c never calls dolsqrtf2(), so keep it internal. With the header's
  * default `extern` linkage MWCC materialises the unused out-of-line copy's
@@ -22,14 +23,10 @@
 #include "game/match_setup/roster_init.h"
 #include "game/batting/batter_ai.h"
 #include "game/batting/charge_effects.h"
+#include "game/minigame/minigame_tables.h"
 #include "game/baserunning/runner.h"
 #include "musyx/musyx.h"
 
-extern struct {
-    /*0x0*/ f32 _00;
-    /*0x4*/ f32 _04;
-    /*0x8*/ f32 perfectHitPowerMult;
-} bOD_ballConsts;
 extern s16 bODPowerThresholdsForVertAngles[5];
 extern s16 bOD_hitVertAngleRanges[6][2];
 
@@ -37,10 +34,6 @@ extern s16 bOD_hitVertAngleRanges[6][2];
 static u8 lbl_3_bss_38[8]; /* never referenced */
 static int lbl_3_bss_34;
 static int lbl_3_bss_30;   /* never referenced */
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} g_System;
 
 // The batter's slot in hugeAnimStruct.objects outside the minigames
 #define BATTER_ACTOR_INDEX 9
@@ -723,7 +716,7 @@ void ifSwing(void) {
                 }
 
                 if (g_GameLogic.PauseSimulationFrameCount) {
-                    g_System._28 = TRUE;
+                    g_System.animationsFrozen = TRUE;
                 }
 
                 starSwingSpendStars();

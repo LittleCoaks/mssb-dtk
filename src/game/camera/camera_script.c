@@ -25,6 +25,7 @@
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
+#include "main/system/system_state.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
@@ -67,7 +68,6 @@ typedef struct CamTaskNode {
 
 #define ANIM_OBJ(i) ((CamActor*)hugeAnimStruct.objects[i])
 extern u8 g_MatchHudState[0x124];
-extern u8 g_System[0x30];
 extern SceneChangeState lbl_8037169C;
 
 // Camera data tables, .data 0x1C0A8-0x21010 (address order). Jump tables for the
@@ -3925,10 +3925,10 @@ void camScript_updateView(void) {
 BOOL camScript_updateSimulationHold(void) {
     if (CTX->activeInd == 1) {
         if (CTX->holdSimulationFrames != 0) {
-            g_System[0x28] = 1;
+            g_System.animationsFrozen = 1;
             return FALSE;
         }
-        g_System[0x28] = 0;
+        g_System.animationsFrozen = 0;
         return TRUE;
     }
     return TRUE;

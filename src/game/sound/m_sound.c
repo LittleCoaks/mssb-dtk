@@ -1257,9 +1257,9 @@ common:
         track = MUSIC_TRACK_STAR_CHANCE_VS;
     } else if (status == GAME_STATUS_BATTER_CELEBRATION) {
         track = MUSIC_TRACK_BATTER_CELEBRATION;
-    } else if (status == GAME_STATUS_STAR_CHANCE_VS && g_CamScriptContext.script->sceneId == 0x60 &&
+    } else if (status == GAME_STATUS_STAR_CHANCE_VS && g_CamScriptContext.script->sceneId == CAM_SCENE_STAR_CHANCE_MATCHUP_SPLIT &&
         g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-        g_CamScriptContext.script->sceneId = 0;
+        g_CamScriptContext.script->sceneId = CAM_SCENE_UNUSED0;
         sound_crowd_EffectsStruct.keepVsScreenTrack = 1;
         track = MUSIC_TRACK_STAR_CHANCE_CUTSCENE;
     } else if (sound_crowd_EffectsStruct.keepVsScreenTrack != 0) {
@@ -1268,7 +1268,7 @@ common:
         }
         track = MUSIC_TRACK_STAR_CHANCE_CUTSCENE;
     } else if (cutsceneStateStorage.activeInd != 0 && g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN &&
-        g_CamScriptContext.script->sceneId != 0) {
+        g_CamScriptContext.script->sceneId != CAM_SCENE_UNUSED0) {
         track = MUSIC_TRACK_CUTSCENE;
     } else {
         if (status == GAME_STATUS_HOMERUN_END) {

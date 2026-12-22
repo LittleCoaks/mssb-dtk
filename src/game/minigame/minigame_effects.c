@@ -31,13 +31,13 @@
 #include "game/minigame/minigame_framework.h"
 #include "game/minigame/minigame_tables.h"
 #include "game/animation/scene_fx.h"
+#include "main/system/system_state.h"
 
 #define MG_PLAYER_COUNT 4
 /* Spark group index of the star itself; 0..3 are the players. */
 #define SD_STAR_SPARK_INDEX 4
 
 extern u8 g_MatchHudState[0x124];
-extern u8 g_System[0x30];
 
 extern void fn_8002F5F4(Vec* start, Vec* dir, void* header);
 extern void fn_80030D88(Vec* start, Vec* dir, MGFxSlot* slot, int arg);
@@ -206,7 +206,7 @@ int chainChomp_updateTrailEffect(MGEffect* effect) {
     p->origin.z = g_Minigame.ccs.chompPos.z + offset.z;
     fn_8003403C(p->sizeX, p->sizeY);
     fn_80033CC8(effect->particles, *(s32*)&g_MatchHudState[0x64]);
-    if (g_System[0x28] == 0) {
+    if (g_System.animationsFrozen == 0) {
         effect->frame++;
     }
     if (g_Minigame.minigameInactiveInd != 0) {
@@ -275,7 +275,7 @@ BOOL piranhaPanic_updateSpitTrailEffect(MGTrailEffect* effect) {
                         spitTrailSlots[0].effectId = ids[0];
                         spitTrailSlots[1].effectId = ids[1];
                         fn_8002F5F4(&target, &dir, &spitTrailHeader);
-                        if (g_System[0x28] == 0) {
+                        if (g_System.animationsFrozen == 0) {
                             fn_80030D88(&target, &dir, &spitTrailSlots[1], 0x29);
                             fn_80030D88(&target, &dir, &spitTrailSlots[2], 0x29);
                             PSVECNormalize(&dir, &dir);
@@ -657,7 +657,7 @@ void bobOmbFuseSpark_placeParticle(MGParticle* p, Vec* base, Vec* rot) {
 int bobOmbFuseSpark_updateAtPitch(MGEffect* effect) {
     MGParticle* p;
 
-    if (g_System[0x28] != 0) {
+    if (g_System.animationsFrozen != 0) {
         return 0;
     }
     fn_80033620(effect);
@@ -779,7 +779,7 @@ void bobOmbFuseSpark_initFollow(MGEffect* effect, s16 id, Vec* pos, Vec* rot) {
 int bobOmbFuseSpark_updateFollow(MGEffect* effect) {
     MGFollowParticle* p;
 
-    if (g_System[0x28] != 0) {
+    if (g_System.animationsFrozen != 0) {
         return 0;
     }
     if (effect->particles == NULL) {
@@ -1217,7 +1217,7 @@ int chainChomp_updateItemSparkles(MGEffect* effect) {
     MGParticle* p;
     f32 scale;
 
-    if (g_System[0x28] != 0) {
+    if (g_System.animationsFrozen != 0) {
         return 0;
     }
     fn_80033620(effect);
@@ -1339,7 +1339,7 @@ void chainChomp_updateItemSparkleFly(MGEffect* effect, MGParticle* p) {
     f32 dist;
 
     chainChomp_drawItemSparkleOnHud(p, effect);
-    if (g_System[0x28] == 0) {
+    if (g_System.animationsFrozen == 0) {
         PSVECAdd(&p->origin, (Vec*)&p->velX, &p->origin);
         memcpy(&dir, &p->origin, sizeof(Vec));
         dir.x = chainChomp_itemSparkleScoreCorners[p->_44 * 2] - dir.x;
@@ -1514,7 +1514,7 @@ BOOL wallBall_updateNoteBlockBurst(MGEffect* base) {
     MGWeatherEffect* effect = (MGWeatherEffect*)base;
     MGParticle* p;
 
-    if (g_System[0x28] != 0) {
+    if (g_System.animationsFrozen != 0) {
         return FALSE;
     }
     if (effect->ctx->active == 0) {
@@ -2129,7 +2129,7 @@ void barrelBatter_attachExplosionToBone(MGParticle* p) {
 int barrelBatter_updateBarrelExplosion(MGEffect* effect) {
     MGParticle* p;
 
-    if (g_System[0x28] != 0) {
+    if (g_System.animationsFrozen != 0) {
         return 0;
     }
     fn_80033620(effect);
@@ -2303,7 +2303,7 @@ int chainChomp_updateLaunchFlash(MGEffect* effect) {
     s32 alphaStep;
     f32 sizeStep;
 
-    if (g_System[0x28] != 0) {
+    if (g_System.animationsFrozen != 0) {
         return FALSE;
     }
     p = effect->particles;
@@ -2482,7 +2482,7 @@ int wallBall_updateWallHitPuff(MGEffect* effect) {
     s32 alphaStep;
     f32 sizeStep;
 
-    if (g_System[0x28] != 0) {
+    if (g_System.animationsFrozen != 0) {
         return 0;
     }
     p = effect->particles = fn_80031F34(effect->particles, effect->count);
@@ -2670,14 +2670,14 @@ int barrelBatter_updateMachineSparks(MGPathEffect* effect) {
     s32 alpha;
     f32 sizeStep;
 
-    if (g_System[0x28] != 0) {
+    if (g_System.animationsFrozen != 0) {
         return 0;
     }
     fn_80033620(effect);
     p = effect->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
-    if (g_System[0x28] == 0) {
+    if (g_System.animationsFrozen == 0) {
         barrelBatter_updateMachineSparkPos(effect);
         effect->remaining--;
     }
@@ -2792,7 +2792,7 @@ int barrelBatter_updateReleaseRing(MGEffect* effect) {
     s32 remaining;
     f32 sizeStep;
 
-    if (g_System[0x28] != 0) {
+    if (g_System.animationsFrozen != 0) {
         return 0;
     }
     fn_80033620(effect);

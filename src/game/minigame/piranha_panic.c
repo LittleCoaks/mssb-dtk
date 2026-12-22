@@ -30,9 +30,8 @@
 #include "game/minigame/minigame_framework.h"
 #include "game/minigame/minigame_tables.h"
 #include "game/minigame/minigame_effects.h"
+#include "main/system/system_state.h"
 
-extern u8 g_System[0x30];
-#define PauseSimulation g_System[0x28]
 
 f32 pP_piranhaRestAngles[3] = { 0.5f, 0.0f, -0.5f };
 s8 pP_pulseStep = -1;
@@ -1601,7 +1600,7 @@ void pP_UpdatePulseTexture(void) {
     int value;
     int i;
 
-    pP_pulseFrame += !PauseSimulation;
+    pP_pulseFrame += !g_System.animationsFrozen;
     if ((pP_pulseFrame & 1) == 0) {
         u8* tex = ppPulseTexel(0, 0, 4);
         value = tex[0];

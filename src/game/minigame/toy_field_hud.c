@@ -442,7 +442,7 @@ void toyfield_drawHud(void) {
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_END_OF_GAME) {
     } else if (g_GameLogic.gameStatus == GAME_STATUS_HOW_TO_PLAY_SCREEN) {
-        if (pauseControl.state == 2) {
+        if (pauseControl.state == PAUSE_HELP_STATE_START_APPEAR) {
             insertSceneTask(minigameHudPauseHelpBannerInit, 2);
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {

@@ -29,6 +29,7 @@
 #include "game/stadium/sta_c2.h"
 #include "game/minigame/toy_field_hud.h"
 #include "game/minigame/minigame_tables.h"
+#include "main/system/system_state.h"
 
 extern u8 g_MatchHudState[0x124];
 extern u8 menuFxVolumes[];
@@ -84,10 +85,6 @@ extern struct {
     u8 _08[0x20];
 } g_MinigameRecords[];
 extern s16 minigameScoreCaps[];
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} g_System;
 extern u16 minigameSoundIDs[];
 extern u8 minigameSoundVolumes[];
 
@@ -2120,7 +2117,7 @@ void minigameHudPauseHelpBannerUpdate(void) {
     }
     if (scene->state == 2) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            if (pauseControl.state == 5) {
+            if (pauseControl.state == PAUSE_HELP_STATE_LEAVE) {
                 HUD_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
                 scene->state++;
             }
@@ -3270,7 +3267,7 @@ void minigameHudRoundCounter(void) {
             HUD_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
             break;
         }
-        if (g_System._28 != 0) {
+        if (g_System.animationsFrozen != 0) {
             HUD_RECORD(scene, 2)->playMode = UI_PLAY_STOP;
         } else {
             HUD_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
@@ -3346,7 +3343,7 @@ void minigameHudTimer(void) {
         j++;
     } while (j < 2);
     if (n < 1000) {
-        if (g_System._28 != 0) {
+        if (g_System.animationsFrozen != 0) {
             HUD_RECORD(scene, 1)->playMode = UI_PLAY_STOP;
         } else {
             HUD_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;

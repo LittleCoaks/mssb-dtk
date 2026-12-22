@@ -1,4 +1,3 @@
-#define TEAM_MANAGEMENT_LOCAL_VIEW
 #define SQRT2_LINKAGE static
 #include "game/match_setup/pause_menu.h"
 #include "game/UnknownHomes_Game.h"
@@ -23,14 +22,6 @@
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
-
-extern struct {
-    /* 0x0000 */ controllerInputStruct playerInputs[4];
-    /* 0x0018 */ u8 _0018[0xCF42 - 0x18];
-    /* 0xCF42 */ u8 onMainPauseMenu;
-    /* 0xCF43 */ u8 _CF43[0xCFA2 - 0xCF43];
-    /* 0xCFA2 */ E(u8, TEAM_MENU_TYPE) teamMenuType[4];
-} g_TeamManagement;
 
 // Common .bss owned by this TU (0x34C90-0x34EF4): the pause menu is the main
 // user of the block, between m_sound.c's commons and g_Practice's.
@@ -363,13 +354,13 @@ void loadPauseMenu(void) {
         if (diskReadRelated(CommonUIFiles_pauseMenu + 0x20, 0x13) != 0) {
             if (pauseControl.side == FALSE) {
                 pauseControl.screen = PAUSE_SCREEN_FIELDING_MENU;
-                pauseControl.state = 0;
+                pauseControl.state = PAUSE_MENU_STATE_OPEN;
                 pauseControl.counter = 0;
                 pauseControl._00E = 0;
                 pauseControl._010 = 0;
             } else {
                 pauseControl.screen = PAUSE_SCREEN_BATTING_MENU;
-                pauseControl.state = 0;
+                pauseControl.state = PAUSE_MENU_STATE_OPEN;
                 pauseControl.counter = 0;
                 pauseControl._00E = 0;
                 pauseControl._010 = 0;

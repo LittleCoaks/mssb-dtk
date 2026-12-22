@@ -38,6 +38,7 @@
 #include "game/minigame/minigame_framework.h"
 #include "game/stadium/sta_c5.h"
 #include "game/minigame/minigame_tables.h"
+#include "main/system/system_state.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
@@ -46,8 +47,6 @@ static inline f64 fabs(f64 x) {
     return __fabs(x);
 }
 
-extern u8 g_System[0x30];
-#define PauseSimulation g_System[0x28]
 
 extern f32 fielderHitboxesForGarlicKnockout[];
 
@@ -103,7 +102,7 @@ static inline void sdUpdatePulseTexture(void) {
     int value;
     int i;
 
-    sD_pulseFrame += !PauseSimulation;
+    sD_pulseFrame += !g_System.animationsFrozen;
     if ((sD_pulseFrame & 1) == 0) {
         value = sD_pulseTexData[getTiledTexelOffset(0, 0, 4, 4)];
         value += sD_pulseStep * 2;

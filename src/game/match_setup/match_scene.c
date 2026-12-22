@@ -73,7 +73,7 @@ void animatePauseMenu(void) {
     u8 mode;
 
     if (pc->screen == PAUSE_SCREEN_FIELDING_MENU || pc->screen == PAUSE_SCREEN_BATTING_MENU) {
-        if (pauseControl.state == 0) {
+        if (pauseControl.state == PAUSE_MENU_STATE_OPEN) {
             if (g_MatchHudState[MATCH_HUD_PAUSE_SUB_PANEL_OPEN] == 0) {
                 insertSceneTask(pauseSubPanel_init, 2);
             }
@@ -85,12 +85,12 @@ void animatePauseMenu(void) {
         pauseMenu_openTeamManagement();
     }
     if (pc->screen == PAUSE_SCREEN_FIELDING_HOW_TO_PLAY || pc->screen == PAUSE_SCREEN_BATTING_HOW_TO_PLAY) {
-        if (pauseControl.state == 2) {
+        if (pauseControl.state == PAUSE_HELP_STATE_START_APPEAR) {
             insertSceneTask(pausePageIndicator_init, 2);
         }
     }
     if (pc->screen == PAUSE_SCREEN_BATTING_CONTROLS || pc->screen == PAUSE_SCREEN_FIELDING_CONTROLS) {
-        if (pauseControl.state == 1) {
+        if (pauseControl.state == PAUSE_CONTROLS_STATE_START_APPEAR) {
             insertSceneTask(initMenuHeaderScene, 0);
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 SET_MENU(MENU_HEADER_PAUSE_CONTROLS);
@@ -106,7 +106,7 @@ void animatePauseMenu(void) {
 void pauseMenu_openTeamManagement(void) {
     PauseControl* pc = &pauseControl;
 
-    if (pc->state == 2) {
+    if (pc->state == PAUSE_LINEUP_STATE_START_APPEAR) {
         insertSceneTask(initMenuHeaderScene, 2);
         memset(menuNumber, 0, 0x28);
         switch (g_TeamManagement.teamMenuType[pauseControl.port]) {
