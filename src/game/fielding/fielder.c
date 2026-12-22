@@ -11156,21 +11156,21 @@ void determinePrimaryAndSecondaryOutFielders(int *primaryFielder, int *secondary
     if (!center->nonCatchFlyBallStratInd) {
         centerStrategy = 0;
     } else if (center->catchStrategy == CATCH_STRATEGY_IN_REACH) {
-        centerStrategy = 1;
+        centerStrategy = CATCH_STRATEGY_IN_REACH;
     } else if (center->catchStrategy == CATCH_STRATEGY_ABOVE_REACH) {
-        centerStrategy = 2;
+        centerStrategy = CATCH_STRATEGY_ABOVE_REACH;
     } else if (center->catchStrategy == CATCH_STRATEGY_AFTER_LANDING) {
-        centerStrategy = 3;
+        centerStrategy = CATCH_STRATEGY_AFTER_LANDING;
     }
 
     if (!other->nonCatchFlyBallStratInd) {
         otherStrategy = 0;
     } else if (other->catchStrategy == CATCH_STRATEGY_IN_REACH) {
-        otherStrategy = 1;
+        otherStrategy = CATCH_STRATEGY_IN_REACH;
     } else if (other->catchStrategy == CATCH_STRATEGY_ABOVE_REACH) {
-        otherStrategy = 2;
+        otherStrategy = CATCH_STRATEGY_ABOVE_REACH;
     } else if (other->catchStrategy == CATCH_STRATEGY_AFTER_LANDING) {
-        otherStrategy = 3;
+        otherStrategy = CATCH_STRATEGY_AFTER_LANDING;
     }
 
     similarDistance = FALSE;
@@ -11198,7 +11198,7 @@ void determinePrimaryAndSecondaryOutFielders(int *primaryFielder, int *secondary
                 }
             }
             return;
-        } else if (centerStrategy == 1) {
+        } else if (centerStrategy == CATCH_STRATEGY_IN_REACH) {
             if (center->framesToGetToBallLandingSpot <= other->framesToGetToBallLandingSpot) {
                 *primaryFielder = FIELDING_POSITION_CENTER_FIELD;
                 if (other->framesToGetToBallLandingSpot - center->framesToGetToBallLandingSpot < 45) {
@@ -11215,12 +11215,12 @@ void determinePrimaryAndSecondaryOutFielders(int *primaryFielder, int *secondary
     } else if (centerStrategy < otherStrategy) {
         if (centerStrategy == 0) {
             *primaryFielder = FIELDING_POSITION_CENTER_FIELD;
-            if (otherStrategy == 1 &&
+            if (otherStrategy == CATCH_STRATEGY_IN_REACH &&
                 other->framesToGetToBallLandingSpot - center->framesToGetToBallLandingSpot < 30) {
                 *secondaryFielder = otherFielder;
             }
             return;
-        } else if (centerStrategy == 1) {
+        } else if (centerStrategy == CATCH_STRATEGY_IN_REACH) {
             *primaryFielder = FIELDING_POSITION_CENTER_FIELD;
             return;
         } else if (otherStrategy == 10) {
@@ -11230,12 +11230,12 @@ void determinePrimaryAndSecondaryOutFielders(int *primaryFielder, int *secondary
     } else if (otherStrategy < centerStrategy) {
         if (otherStrategy == 0) {
             *primaryFielder = otherFielder;
-            if (centerStrategy == 1 &&
+            if (centerStrategy == CATCH_STRATEGY_IN_REACH &&
                 center->framesToGetToBallLandingSpot - other->framesToGetToBallLandingSpot < 30) {
                 *secondaryFielder = FIELDING_POSITION_CENTER_FIELD;
             }
             return;
-        } else if (otherStrategy == 1) {
+        } else if (otherStrategy == CATCH_STRATEGY_IN_REACH) {
             *primaryFielder = otherFielder;
             return;
         } else if (centerStrategy == 10) {
@@ -11793,7 +11793,7 @@ void stealSetFielders(void) {
         g_Ball.ballPosition.y = g_Fielders[FIELDING_POSITION_PITCHER].pos.y;
         g_Ball.ballPosition.z = g_Fielders[FIELDING_POSITION_PITCHER].pos.z;
         g_Ball.fielderWBallIndex = FIELDING_POSITION_PITCHER;
-        if (g_Pitcher.pickOffLoc >= 1 && g_Pitcher.pickOffLoc <= 3) {
+        if (g_Pitcher.pickOffLoc >= COVER_LOCATION_FIRST && g_Pitcher.pickOffLoc <= COVER_LOCATION_THIRD) {
             g_FieldingLogic.locationThrownTo = g_Pitcher.pickOffLoc;
         }
         quickThrow = checkFieldingStat(g_GameLogic.teamFielding, g_Fielders[FIELDING_POSITION_PITCHER].rosterLocation,
@@ -11977,12 +11977,12 @@ void fielding_updateFacingAndCollisions(void) {
         fielder = &g_Fielders[i];
         minigamesEnabled = g_d_GameSettings.minigamesEnabled;
         if (minigamesEnabled) {
-            for (matchIdx = 0; matchIdx < 4; matchIdx++) {
+            for (matchIdx = 0; matchIdx < MINIGAME_PLAYER_COUNT; matchIdx++) {
                 if ((s8)g_Minigame.minigameFielderIndex[matchIdx] == i) {
                     break;
                 }
             }
-            if (matchIdx >= 4) {
+            if (matchIdx >= MINIGAME_PLAYER_COUNT) {
                 continue;
             }
         }
