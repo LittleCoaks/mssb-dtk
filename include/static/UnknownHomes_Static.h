@@ -133,7 +133,7 @@ typedef struct PadInput {
     /* 0x18 */ u32 stickButtons; // stick directions as button bits, before the shift
     /* 0x1C */ u8 _1C[0x20 - 0x1C];
 } PadInput; // size: 0x20
-extern PadInput g_PadInput[4];
+extern PadInput g_PadInput[PAD_MAX_CONTROLLERS];
 
 /* Whole-buffer view of g_PadInput that some units cast a port's address to;
  * only the fields read directly are declared. */
@@ -163,7 +163,7 @@ typedef union {
         /* 0x74 */ u8 _74; // controller 4 triggerL
         /* 0x75 */ u8 _75; // controller 4 triggerR
     };
-    PadInputPort pads[4];
+    PadInputPort pads[PAD_MAX_CONTROLLERS];
 } PadInputBuffer;
 
 /* ---- Static_Stats_Tables (0x8034E9A0, 0x5240 bytes) ------------------------
@@ -227,16 +227,16 @@ typedef struct {
 } StatisticsPitcher; // size: 0x1E
 
 typedef struct {
-    /* 0x00 */ E(u8, CHAR_ID) charID[9];
+    /* 0x00 */ E(u8, CHAR_ID) charID[PLAYERS_PER_TEAM];
     /* 0x09 */ u8 _09[0x12 - 0x09]; // 0x0A in all 48 retail presets
 } ChallengePreset; // size: 0x12
 
 typedef union {
     ChallengePreset presets[4];
     struct {
-        /* 0x00 */ u8 charID[9];
+        /* 0x00 */ u8 charID[PLAYERS_PER_TEAM];
         /* 0x09 */ u8 _09[0x12 - 0x09];
-        /* 0x12 */ u8 altLineup1CharID[9];
+        /* 0x12 */ u8 altLineup1CharID[PLAYERS_PER_TEAM];
         /* 0x1B */ u8 _1B[0x48 - 0x1B];
     };
 } ChallengeRoster; // size: 0x48
@@ -267,31 +267,31 @@ typedef struct {
 typedef struct {
     /* 0x0000 */ CharacterStats characterStats[NUM_CHOOSABLE_CHARACTERS / 9][9]; // the master stat table, indexed [charID / 9][charID % 9] (copied into inMemRoster)
     /* 0x21C0 */ u8 _21C0[0x4380 - 0x21C0];
-    /* 0x4380 */ ChallengeRoster challengeRosters[12]; // captain-select order; [11] is Bowser Jr.'s (Ghidra: bjChallengeRoster)
-    /* 0x46E0 */ int captainSelectedID[2];
+    /* 0x4380 */ ChallengeRoster challengeRosters[NUM_CAPTAINS]; // captain-select order; [11] is Bowser Jr.'s (Ghidra: bjChallengeRoster)
+    /* 0x46E0 */ int captainSelectedID[TEAMS_PER_GAME];
     /* 0x46E8 */ void* _46E8[4];
-    /* 0x46F8 */ s8 playerNumberByPort[4];
-    /* 0x46FC */ s8 portsActiveInMatch[4];
+    /* 0x46F8 */ s8 playerNumberByPort[PAD_MAX_CONTROLLERS];
+    /* 0x46FC */ s8 portsActiveInMatch[PAD_MAX_CONTROLLERS];
     /* 0x4700 */ u8 _4700[4];
     /* 0x4704 */ u8 gameSettingsInitialized;
     /* 0x4705 */ u8 _4705[3];
     /* 0x4708 */ u8 mainMenuOptionSelectedIndex;
-    /* 0x4709 */ u8 capLocationInOrder[2];
+    /* 0x4709 */ u8 capLocationInOrder[TEAMS_PER_GAME];
     /* 0x470B */ u8 _470B[2];
-    /* 0x470D */ u8 teamName[2];
-    /* 0x470F */ u8 startingChemStars[2];
+    /* 0x470D */ u8 teamName[TEAMS_PER_GAME];
+    /* 0x470F */ u8 startingChemStars[TEAMS_PER_GAME];
     /* 0x4711 */ u8 _4711[0x4720 - 0x4711];
     /* 0x4720 */ int unk4720[2];
     /* 0x4728 */ u8 mode;
     /* 0x4729 */ u8 player2Ind;
     /* 0x472A */ u8 sceneAlive;     // 0x803530CA: nonzero while a menu scene is up
     /* 0x472B */ u8 _472B;
-    /* 0x472C */ controllerInputStruct controllerInputs[4];
+    /* 0x472C */ controllerInputStruct controllerInputs[PAD_MAX_CONTROLLERS];
     /* 0x4744 */ u8 _4744[0x4757 - 0x4744];
-    /* 0x4757 */ u8 charOnCharacterGridSelected[54]; // "taken" table, one byte per CHAR_ID (0x803530F7)
-    /* 0x478D */ u8 captainChemistryOrder[2][54]; // every CHAR_ID, sorted by chemistry with the team's captain (Ghidra: battingOrderIndex[9])
-    /* 0x47F9 */ s8 highChemTeammates[2][9][9]; // per roster slot: teammates whose chemistry with it is >= 90 (100 excluded), -1 elsewhere, sorted ascending
-    /* 0x489B */ u8 charIsStarred[2][9];
+    /* 0x4757 */ u8 charOnCharacterGridSelected[NUM_CHOOSABLE_CHARACTERS]; // "taken" table, one byte per CHAR_ID (0x803530F7)
+    /* 0x478D */ u8 captainChemistryOrder[TEAMS_PER_GAME][NUM_CHOOSABLE_CHARACTERS]; // every CHAR_ID, sorted by chemistry with the team's captain (Ghidra: battingOrderIndex[9])
+    /* 0x47F9 */ s8 highChemTeammates[TEAMS_PER_GAME][PLAYERS_PER_TEAM][PLAYERS_PER_TEAM]; // per roster slot: teammates whose chemistry with it is >= 90 (100 excluded), -1 elsewhere, sorted ascending
+    /* 0x489B */ u8 charIsStarred[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
     /* 0x48AD */ u8 _48AD;
 #if VERSION >= VERSION_US
     /* 0x48AE */ u8 useAltVoiceIndex; // set before findCharacterID; makes it return the alternate index for slot 0x11, then cleared
@@ -305,20 +305,20 @@ extern Static_MSSB_Data Static_Stats_Tables;
 
 /* Two objects split out of the tail of the old 0x4C28-byte Static_Stats_Tables
  * symbol: references to them carry their own @ha/@l relocation in the target. */
-extern PlayerAppearance playerAppearances[2][9];
+extern PlayerAppearance playerAppearances[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 extern PlateAppearanceRecord plateAppearanceLog[2][100];
 
 /* The original symbol table gave Static_Stats_Tables a size of 0x51F8, but
  * every reference past 0x4C28 is to exactly +0x4C28, +0x4E44 or +0x50F0:
  * three separate globals that follow it in .bss. Split out in
  * config/GYQE01/symbols.txt so references get their own @ha/@l relocation. */
-extern StatisticsPitcher PitcherStats_P1_P2[2][9]; // 0x803535C8
-extern StatisticsBatter BatterStats_P1_P2[2][9];   // 0x803537E4
+extern StatisticsPitcher PitcherStats_P1_P2[TEAMS_PER_GAME][PLAYERS_PER_TEAM]; // 0x803535C8
+extern StatisticsBatter BatterStats_P1_P2[TEAMS_PER_GAME][PLAYERS_PER_TEAM];   // 0x803537E4
 
 typedef union {
     struct {
         /* 0x00 */ u16 total;
-        /* 0x02 */ u16 byInning[18];
+        /* 0x02 */ u16 byInning[MAX_INNINGS];
     };
     u16 all[19];
 } StatsScreenScore; // size: 0x26
@@ -326,15 +326,15 @@ typedef union {
 // Copies of g_Scores kept for the stats screens (0x80353A90).
 typedef struct {
     /* 0x00 */ u8 _00[8];
-    /* 0x08 */ StatsScreenScore scores[2];
-    /* 0x54 */ StatsScreenScore hits[2];
+    /* 0x08 */ StatsScreenScore scores[TEAMS_PER_GAME];
+    /* 0x54 */ StatsScreenScore hits[TEAMS_PER_GAME];
     /* 0xA0 */ s8 _A0[0xBE - 0xA0];
     /* 0xBE */ struct {
         s8 pitcher;
         u8 inning;
-    } pitcherLog[2][10];
-    /* 0xE6 */ s8 catcherLog[2][5];
-    /* 0xF0 */ u8 stealsAgainst[2];
+    } pitcherLog[TEAMS_PER_GAME][10];
+    /* 0xE6 */ s8 catcherLog[TEAMS_PER_GAME][5];
+    /* 0xF0 */ u8 stealsAgainst[TEAMS_PER_GAME];
     /* 0xF2 */ u8 winnerSlot;
     /* 0xF3 */ s8 winningPitcher;
     /* 0xF4 */ s8 losingPitcher;
@@ -350,7 +350,7 @@ typedef struct {
     /* 0xFE */ s8 goAheadRbiTeam;       // batting team on the latest go-ahead play
     /* 0xFF */ s8 goAheadRbiBatter;     // batter on the latest go-ahead play
     /* 0x100 */ s8 goAheadRbiWasHit; // 1 if goAheadRbiBatter reached base on the play
-    /* 0x101 */ s8 mvpRosterLoc[2];
+    /* 0x101 */ s8 mvpRosterLoc[TEAMS_PER_GAME];
     /* 0x103 */ s8 mvpCharID;
     /* 0x104 */ u8 mvpKind;
     /* 0x105 */ s8 _105[0x108 - 0x105];
@@ -382,22 +382,22 @@ typedef struct {
     E(s8, BOOL) inLineup;
 } LineUpInfoUnsignedSlot;
 
-extern LineUpInfoUnsignedSlot lbl_80353B98[2][9];
+extern LineUpInfoUnsignedSlot lbl_80353B98[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
 /* Captain-select grid position -> character id (0x800FE5D4). */
-extern u8 mapCaptainCursorPositionToCharID[12];
+extern u8 mapCaptainCursorPositionToCharID[NUM_CAPTAINS];
 
 /* ---- cursorPositions (0x803C6724, 0x5C bytes) ------------------------------
  * Two per-port cursor bytes, then the drafted rosters. */
 typedef struct {
-    /* 0x00 */ E(s8, CHAR_ID) rosterCharID[2][9];
+    /* 0x00 */ E(s8, CHAR_ID) rosterCharID[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
     /* 0x12 */ union {
-        u8 positionSwapMapping[2][9];
-        E(s8, FIELDING_POSITION) signedPositionSwapMapping[2][9];
+        u8 positionSwapMapping[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
+        E(s8, FIELDING_POSITION) signedPositionSwapMapping[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
     };
-    /* 0x24 */ u8 chemWCaptain[2][9];
-    /* 0x36 */ u8 unused[2][9];
-    /* 0x48 */ u8 rosterSpotFilledInd[2][9];
+    /* 0x24 */ u8 chemWCaptain[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
+    /* 0x36 */ u8 unused[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
+    /* 0x48 */ u8 rosterSpotFilledInd[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 } structCharSelect; // size: 0x5A
 
 typedef struct {
@@ -595,39 +595,39 @@ typedef enum _ROSTER_VIEW {
 } ROSTER_VIEW;
 
 typedef struct {
-    /* 0x0000 */ controllerInputStruct playerInputs[4]; // indexed by Static_Stats_Tables.playerNumberByPort
+    /* 0x0000 */ controllerInputStruct playerInputs[PAD_MAX_CONTROLLERS]; // indexed by Static_Stats_Tables.playerNumberByPort
     /* 0x0018 */ u8 swapSlots[2][2];
     /* 0x001C */ u8 _001C[0xCF38 - 0x1C];
     /* 0xCF38 */ E(u16, TEAM_MANAGEMENT_PROCESS) teamManagementProcessID; // 0x80336718
     /* 0xCF3A */ s8 teamThatPaused;                 // -1 before a team is chosen
     /* 0xCF3B */ u8 playerWhoPaused;
-    /* 0xCF3C */ u8 charSelectedToBeSwapped[2];
-    /* 0xCF3E */ u8 charSelectedToBeSwappedSlot[2];
+    /* 0xCF3C */ u8 charSelectedToBeSwapped[TEAMS_PER_GAME];
+    /* 0xCF3E */ u8 charSelectedToBeSwappedSlot[TEAMS_PER_GAME];
     /* 0xCF40 */ u8 editingCpuTeam;                        // 1P game: set with onePlayerEditingTeam when P1 moves on to the CPU team
     /* 0xCF41 */ u8 unkCF41;                        // only ever cleared (initTeamManagementScreen)
     /* 0xCF42 */ u8 onMainPauseMenu;
     /* 0xCF43 */ u8 onePlayerEditingTeam;           // 1P game: team index player 1 is editing (0 = own, 1 = CPU)
     /* 0xCF44 */ u8 _CF44;
     /* 0xCF45 */ E(u8, BOOL) removeSceneRequested;  // set on exit; teamManagementGraphics_steadyState removes the scene
-    /* 0xCF46 */ s8 teamManagement_cursorPos[2];
-    /* 0xCF48 */ s8 teamManagement_prevCursorPos[2];
+    /* 0xCF46 */ s8 teamManagement_cursorPos[TEAMS_PER_GAME];
+    /* 0xCF48 */ s8 teamManagement_prevCursorPos[TEAMS_PER_GAME];
     /* 0xCF4A */ u8 onFieldingAlignmentScreen2[2];
     /* 0xCF4C */ u8 prevOnFieldingAlignmentScreen2[2];                     // copy of onFieldingAlignmentScreen2 before a left/right press
-    /* 0xCF4E */ E(u8, BOOL) teamConfirmed[2];      // A on "done"; input is then masked to B only
-    /* 0xCF50 */ E(u8, BOOL) waitingForOtherTeam[2]; // 2P game: confirmed while the other team was not
-    /* 0xCF52 */ E(u8, ROSTER_VIEW) rosterView[2];
-    /* 0xCF54 */ E(u8, ROSTER_VIEW) prevRosterView[2]; // rosterView before an L/R press
-    /* 0xCF56 */ E(u8, BOOL) swapCompleted[2];      // set when the second A completes a swap
+    /* 0xCF4E */ E(u8, BOOL) teamConfirmed[TEAMS_PER_GAME];      // A on "done"; input is then masked to B only
+    /* 0xCF50 */ E(u8, BOOL) waitingForOtherTeam[TEAMS_PER_GAME]; // 2P game: confirmed while the other team was not
+    /* 0xCF52 */ E(u8, ROSTER_VIEW) rosterView[TEAMS_PER_GAME];
+    /* 0xCF54 */ E(u8, ROSTER_VIEW) prevRosterView[TEAMS_PER_GAME]; // rosterView before an L/R press
+    /* 0xCF56 */ E(u8, BOOL) swapCompleted[TEAMS_PER_GAME];      // set when the second A completes a swap
     /* 0xCF58 */ E(u8, BOOL) stanceChangeRequested[2]; // X: battingOrderProcessInputs cycles the stance
     /* 0xCF5A */ u8 _CF5A;
     /* 0xCF5B */ E(u8, BOOL) entryAnimDone[2];      // 1P game: both must finish before the cursors unlock
     /* 0xCF5D */ E(u8, BOOL) capSS_isRandomizingCursor[2]; // per captain slot: R in captain select
     /* 0xCF5F */ u8 loadMatchRelInd;                 // non-zero: leaving returns to screen 4; main_menu passes it to randomizeMatchSetup
     /* 0xCF60 */ u8 _CF60;
-    /* 0xCF61 */ E(u8, BOOL) zMenuOpen[2];          // Z toggles the per-character info window
+    /* 0xCF61 */ E(u8, BOOL) zMenuOpen[TEAMS_PER_GAME];          // Z toggles the per-character info window
     /* 0xCF63 */ E(u8, BOOL) zMenuPageLoaded[2];
-    /* 0xCF65 */ E(u8, BOOL) zMenuActive[2];        // window open or still animating closed
-    /* 0xCF67 */ E(u8, Z_MENU_PAGE) zMenuPage[2];
+    /* 0xCF65 */ E(u8, BOOL) zMenuActive[TEAMS_PER_GAME];        // window open or still animating closed
+    /* 0xCF67 */ E(u8, Z_MENU_PAGE) zMenuPage[TEAMS_PER_GAME];
     /* 0xCF69 */ u8 unkCF69;                        // scoutFlagHelp_update sets this and unkCF6A once
     /* 0xCF6A */ u8 unkCF6A;
     /* 0xCF6B */ u8 scoutFlagHelpCloseRequested;                        // set when scoutFlagHelpOpen is dismissed with A/B; scoutFlagHelp_update then unloads its scene
@@ -645,8 +645,8 @@ typedef struct {
     /* 0xCF7D */ E(u8, SCOUT_FLAG_MENU_STATE) scoutFlagMenuState;
     /* 0xCF7E */ E(u8, BOOL) scoutFlagMenuStepStarted; // scoutFlagMenu_update: current state has done its setup
     /* 0xCF7F */ E(u8, BOOL) scoutFlagMenuRemoveRequested; // set when the close animation ends
-    /* 0xCF80 */ s8 scoutFlagsRequired[9];          // per inMemRoster[1] player
-    /* 0xCF89 */ s8 scoutFlagsAchieved[9];
+    /* 0xCF80 */ s8 scoutFlagsRequired[PLAYERS_PER_TEAM];          // per inMemRoster[1] player
+    /* 0xCF89 */ s8 scoutFlagsAchieved[PLAYERS_PER_TEAM];
     /* 0xCF92 */ E(u8, CHECK_STARS_SCENE) challengeCheckStarsMenuSceneLoadingNumber;
     /* 0xCF93 */ u8 challengeCheckStarsMenuLoadingInd;
     /* 0xCF94 */ E(u8, BOOL) checkStarsMenuRemoveRequested; // set when the close animation ends
@@ -661,7 +661,7 @@ typedef struct {
     /* 0xCF9E */ E(u8, BOOL) inProgress_superStarAPlayer[2]; // 0x8033677E; Y on an unlocked superstar
     /* 0xCFA0 */ u8 _CFA0;
     /* 0xCFA1 */ E(u8, BOOL) challengeLoadingNormalMatchInd; // challenge: set on resuming saved teams, cleared once copied back
-    /* 0xCFA2 */ E(u8, TEAM_MENU_TYPE) teamMenuType[4];   // per port
+    /* 0xCFA2 */ E(u8, TEAM_MENU_TYPE) teamMenuType[PAD_MAX_CONTROLLERS];   // per port
 } TeamManagementState_s; // size: 0xCFA8
 
 // The object is 0x24C98 bytes and nothing is known to use the rest. The type
@@ -676,7 +676,7 @@ extern TeamManagementState_s g_TeamManagement;
  * The four PADStatus records PADRead fills each frame sit at +0x20. */
 typedef struct {
     /* 0x00 */ u8 _00[0x20];
-    /* 0x20 */ PADStatus pads[4];
+    /* 0x20 */ PADStatus pads[PAD_MAX_CONTROLLERS];
     /* 0x50 */ u8 _50[0x10];
 } InputBuffer_s; // size: 0x60
 

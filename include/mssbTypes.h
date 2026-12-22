@@ -89,6 +89,35 @@ typedef enum _CHAR_ID {
     /*  0  0x0 */ CHAR_ID_MIN = CHAR_ID_NONE + 1
 } CHAR_ID;
 
+/* Counts of characters. The three differ, so pick by what the number counts.
+ * NUM_CHOOSABLE_CHARACTERS (CHAR_ID) counts every colour variant. */
+#define NUM_BASE_CHARACTERS 32 // characters without their colour variants
+#define NUM_CAPTAINS        12
+
+/* Teams and the rules of baseball. */
+#define TEAMS_PER_GAME       (2)
+#define PLAYERS_PER_TEAM     (9)
+#define NUM_BASES            4 // home plate included
+#define OUTS_PER_HALF_INNING 3
+#define STRIKES_PER_OUT      3
+#define BALLS_PER_WALK       4
+#define INNINGS_PER_GAME     9  // a full game, before extra innings
+#define MAX_INNINGS          18 // innings the scoreboards and records have room for
+#define MAX_TEAM_STARS       5
+
+/* The base a runner is on or heads for. A runner starts at home as the batter and scores by reaching it again. */
+typedef enum _BASE {
+    BASE_HOME = 0,
+    BASE_FIRST = 1,
+    BASE_SECOND = 2,
+    BASE_THIRD = 3,
+    BASE_HOME_SCORING = 4,
+} BASE;
+
+/* The game's integer angles have 4096 units in a full turn. ANGLE4K(90) is 0x400.
+ * Use it for whole degrees that come out as a whole number of units. */
+#define ANGLE4K(degrees) ((degrees) * 4096 / 360)
+
 typedef enum _BATTING_HAND {
     /* 0x0 */ BATTING_HAND_RIGHT,
     /* 0x1 */ BATTING_HAND_LEFT,
@@ -317,7 +346,7 @@ typedef enum _HIT_SPEED_CLASS {
 
 typedef struct _ScoreStruct {
     /*0x00*/ s16 total;
-    /*0x02*/ s16 byInning[18];
+    /*0x02*/ s16 byInning[MAX_INNINGS];
 } ScoreStruct; // size: 0x26
 
 typedef s16 frame_t;

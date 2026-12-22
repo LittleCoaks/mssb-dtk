@@ -28,6 +28,9 @@
  */
 
 #define HUGE_ANIM_OBJECT_COUNT 13
+// Slots among those objects: 0 to 8 are the fielders, by FIELDING_POSITION.
+#define ACTOR_SLOT_BATTER       9
+#define ACTOR_SLOT_FIRST_RUNNER 10 // the runners take three slots
 #define HUGE_ANIM_OBJECT_SIZE 0x27C
 #define HUGE_ANIM_RECORD_SIZE 0xD4
 #define HUGE_ANIM_ACTOR_TABLE_COUNT 7

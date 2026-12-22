@@ -324,7 +324,7 @@ enum {
     CHAR_FILE_MINIGAME_PITCHING = 0x12,
 };
 #define FIRST_RUNNER_SLOT 9
-#define TOY_FIELD_PLAYER_COUNT 4
+#define TOY_FIELD_PLAYER_COUNT MINIGAME_PLAYER_COUNT
 #define STADIUM_POOL_COUNT 13
 #define BALL_MODEL_COUNT 25
 #define HA(off)       (((u8*)&hugeAnimStruct) + (off))
