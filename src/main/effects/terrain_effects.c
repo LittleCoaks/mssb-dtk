@@ -10,6 +10,7 @@
 #include "main/effects/particle_effects.h"
 #include "C3/actor.h"
 #include "C3/skinning.h"
+#include "game/animation/character_anims.h"
 #include "main/system/system_state.h"
 
 // 0x80062BE4-0x80062F38: one translation unit by its .data run (docs/splits.md,
@@ -27,7 +28,7 @@ RadialParticleParams flareBurstParams = {
 // Bone ids to try for the burst position, in order of preference.
 u16 flareBurstBones[8] = {7, 8, 4, 5, 6, BONE_NONE};
 
-s8 characterAnimEffectTypes[5][0x36] = {
+s8 characterAnimEffectTypes[5][NUM_CHOOSABLE_CHARACTERS] = {
     {0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB,
      0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB,
      0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB, 0xB},
@@ -117,7 +118,7 @@ void spawnActorFlareBurst(CharacterModel* obj) {
 }
 
 void runCharacterAnimEffect(CharacterModel* obj, s32 a, s32 b) {
-    s32 row = a - 0x28;
+    s32 row = a - CHARACTER_ANIM_WALL_DROP;
 
     if (g_System.animationsFrozen != 1) {
         s8* base = characterAnimEffectTypes[row];
