@@ -205,7 +205,7 @@ void captainSelectScreen_manager(void) {
             clearModelState();
             Static_Stats_Tables._48AD = 1;
             gameSetUpStep.screen = 0;
-            memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
+            memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
             Static_Stats_Tables._4744[0x11] = 3;
             stopMenuMusic();
             popAllButCommonSoundGroup();
@@ -221,7 +221,7 @@ void captainSelectScreen_manager(void) {
         } else {
             Static_Stats_Tables._48AD = 1;
             gameSetUpStep.screen = 0;
-            memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
+            memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
             Static_Stats_Tables._4744[0x11] = 3;
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 Static_Stats_Tables.sceneAlive = 0;
@@ -305,7 +305,7 @@ void captainSelectScreen_manager(void) {
             Static_Stats_Tables.sceneAlive = 0xFF;
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
+            memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
             menuNumber.removeNow = 1;
             setMemoryStackLo(Static_Stats_Tables._46E8[0]);
             g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
@@ -389,10 +389,10 @@ void captainSelect_countFrames(void) {
         }
         captainSelectFrameCounter++;
     }
-    count = 12;
+    count = NUM_CAPTAINS;
     cursor = 4;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-        count = 6;
+        count = CHALLENGE_CAPTAIN_COUNT;
     }
     for (i = 0; i < (u8)count; i++) {
         cursor++;
@@ -467,7 +467,7 @@ void saveMenuMemoryStackRange(void) {
 }
 
 void captainSelect_initState(void) {
-    memset(Static_Stats_Tables.charOnCharacterGridSelected, 0, 54);
+    memset(Static_Stats_Tables.charOnCharacterGridSelected, 0, NUM_CHOOSABLE_CHARACTERS);
     Static_Stats_Tables.startingChemStars[1] = 0;
     Static_Stats_Tables.startingChemStars[0] = 0;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
