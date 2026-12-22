@@ -405,7 +405,7 @@ void setShadowCopyCallback(void (*func)(void)) {
     drawShadows.copyCallback = func;
 }
 
-void setShadowCallback(ShadowCallback func) {
+void setShadowBeginCallback(ShadowCallback func) {
     drawShadows.boundsCallback = func;
 }
 

@@ -49,7 +49,7 @@ typedef struct _ShadowState {
 extern ShadowState drawShadows;
 
 void setShadowCopyCallback(void (*func)(void));
-void setShadowCallback(ShadowCallback func);
+void setShadowBeginCallback(ShadowCallback func);
 void setShadowModelCallback(void (*func)(StadiumModel* model, Mtx m));
 ShadowState* getShadowState(void);
 

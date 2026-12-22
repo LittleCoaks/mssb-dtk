@@ -1,6 +1,6 @@
 #include "main/ui/bezier.h"
 
-extern u32 uiSpriteBuffer[];
+extern u32 uiSprite[];
 
 void computeBezierControlPoints(s32 index, InterpPoint* points, u32 hasPrev, u32 hasNext) {
     InterpPoint* a = &points[index - 3];
@@ -40,7 +40,7 @@ void BezierInterpolate(Vec2f* out, Vec2f* p0, Vec2f* p1, Vec2f* p2, Vec2f* p3, f
 }
 
 u32 setUIAttachCallback(u32 value) {
-    u32 old = uiSpriteBuffer[0x88 / 4];
-    uiSpriteBuffer[0x88 / 4] = value;
+    u32 old = uiSprite[0x88 / 4];
+    uiSprite[0x88 / 4] = value;
     return old;
 }

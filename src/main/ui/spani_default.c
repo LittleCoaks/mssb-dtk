@@ -15,7 +15,7 @@
 #include "main/file/dvd_cancel.h"
 #include "main/graphics/texture_header.h"
 
-/* The part of uiSpriteBuffer that runUIElementAttachCallbacks fills in. */
+/* The part of uiSprite that runUIElementAttachCallbacks fills in. */
 typedef struct UIAnchorQuery {
     /* 0x00 */ u8 _00[0x64];
     /* 0x64 */ Mtx* matrix;
@@ -788,7 +788,7 @@ u16 getUIElementFrameTexture(int id, int handle, u16 index) {
     return 0;
 }
 
-extern u8 uiSpriteBuffer[];
+extern u8 uiSprite[];
 
 /* .bss of this unit; defined here so MWCC emits them in address order. */
 Mtx44 uiWorldProjection;
@@ -848,8 +848,8 @@ void initUISystem(void) {
     uiPlaneDistance = 2.0f;
     uiDesignDistance = 1280.0f;
     memset(menuGraphicsStructures, 0, sizeof(menuGraphicsStructures));
-    *(u32*)(uiSpriteBuffer + 0x84) = 0;
-    *(u32*)(uiSpriteBuffer + 0x88) = 0;
+    *(u32*)(uiSprite + 0x84) = 0;
+    *(u32*)(uiSprite + 0x88) = 0;
 }
 
 /* Copies the 0x17 per-pass sizes from src to dst and rebalances dst so the passes
