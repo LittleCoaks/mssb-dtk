@@ -719,7 +719,7 @@ done: // goto: leaves both loops, as in captainSelectLoad_allocModelFileBuffers
         hugeAnimStruct.recordObjects[i].blocks[1].loaded = (void **)(captainHandFileBuffer + size * (i * 2 + 1));
     }
     for (i = 0; i < capSelectState.modelSlotCount; i++) {
-        hugeAnimStruct.recordObjects[i].charId = -1;
+        hugeAnimStruct.recordObjects[i].charId = CHAR_ID_NONE;
         hugeAnimStruct.recordObjects[i].lastObjIndex = -1;
         hugeAnimStruct.recordObjects[i].objIndex = -1;
         hugeAnimStruct.recordObjects[i].fieldingArm = 0xFF;
