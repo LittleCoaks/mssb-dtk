@@ -588,8 +588,8 @@ void loadPeachGarden(void** files) {
                     obj->fadeByDepth = 0;
                     obj->preDraw = NULL;
                     obj->effect = NULL;
-                    obj->animActive = 0;
-                    obj->animIndex = -1;
+                    obj->facesCamera = 0;
+                    obj->cameraBone = -1;
                     obj->drawPass = 1;
                     j++;
                     block = (GardenBlockObj*)++obj;
@@ -624,8 +624,8 @@ void loadPeachGarden(void** files) {
             obj->alpha = 0xFF;
             obj->preDraw = NULL;
             obj->effect = NULL;
-            obj->animActive = 0;
-            obj->animIndex = -1;
+            obj->facesCamera = 0;
+            obj->cameraBone = -1;
             obj->drawPass = 1;
             block = (GardenBlockObj*)++obj;
         }
@@ -649,8 +649,8 @@ void loadPeachGarden(void** files) {
     fountain->alpha = 0xFF;
     fountain->preDraw = (void (*)(StadiumObject*))peachGarden_setupFountainWarp;
     fountain->effect = NULL;
-    fountain->animActive = 0;
-    fountain->animIndex = -1;
+    fountain->facesCamera = 0;
+    fountain->cameraBone = -1;
     fountain->drawPass = 1;
     peachGarden_initNoiseTexture();
 
@@ -670,8 +670,8 @@ void loadPeachGarden(void** files) {
     fountain->alpha = 0xFF;
     fountain->preDraw = NULL;
     fountain->effect = &fountainEffect;
-    fountain->animActive = 0;
-    fountain->animIndex = -1;
+    fountain->facesCamera = 0;
+    fountain->cameraBone = -1;
     fountain->drawPass = 1;
 
     if (g_d_GameSettings.miniGameStadiumIndicator == 0) {

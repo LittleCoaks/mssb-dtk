@@ -332,8 +332,8 @@ void loadDKJungle(void** files) {
             obj->alpha = 0xFF;
             obj->effect = NULL;
             obj->preDraw = NULL;
-            obj->animActive = 0;
-            obj->animIndex = -1;
+            obj->facesCamera = 0;
+            obj->cameraBone = -1;
             obj->drawPass = 1;
             obj->shadowEnabled = 1;
             entry = ++obj;
@@ -376,8 +376,8 @@ void loadDKJungle(void** files) {
         obj->alpha = 0xFF;
         obj->effect = NULL;
         obj->preDraw = (void (*)(StadiumObject*))fn_3_F469C;
-        obj->animActive = 0;
-        obj->animIndex = -1;
+        obj->facesCamera = 0;
+        obj->cameraBone = -1;
         obj->drawPass = 1;
         entry = ++obj;
         cannonCount++;
@@ -411,8 +411,8 @@ void loadDKJungle(void** files) {
             obj->alpha = 0xFF;
             obj->effect = NULL;
             obj->preDraw = NULL;
-            obj->animActive = 0;
-            obj->animIndex = -1;
+            obj->facesCamera = 0;
+            obj->cameraBone = -1;
             obj->drawPass = 1;
             entry = ++obj;
             klaptrapCount++;
@@ -434,8 +434,8 @@ void loadDKJungle(void** files) {
     obj->alpha = 0xFF;
     obj->effect = &upperSurfaceEffect;
     obj->preDraw = NULL;
-    obj->animActive = 0;
-    obj->animIndex = -1;
+    obj->facesCamera = 0;
+    obj->cameraBone = -1;
     obj->drawPass = 1;
     lowerSurfaceObj = objIdx + 1;
 
@@ -454,8 +454,8 @@ void loadDKJungle(void** files) {
     obj[1].effect = &lowerSurfaceEffect;
     obj[1].preDraw = (void (*)(StadiumObject*))dkJungle_disableZWrite;
     obj[1].postDraw = NULL;
-    obj[1].animActive = 0;
-    obj[1].animIndex = -1;
+    obj[1].facesCamera = 0;
+    obj[1].cameraBone = -1;
     obj[1].drawPass = 1;
     insertSceneTask(dkJungle_distortionTask, 5);
 
@@ -473,8 +473,8 @@ void loadDKJungle(void** files) {
     obj[2].alpha = 0xFF;
     obj[2].effect = NULL;
     obj[2].preDraw = NULL;
-    obj[2].animActive = 0;
-    obj[2].animIndex = -1;
+    obj[2].facesCamera = 0;
+    obj[2].cameraBone = -1;
     obj[2].drawPass = 1;
     obj[2].customZMode = 1;
     obj[2].zCompare = 1;
@@ -499,8 +499,8 @@ void loadDKJungle(void** files) {
             CTRLSetRotation((Control*)obj, 0.0f, 0.0f, 0.0f);
             obj->alpha = 0;
             obj->effect = NULL;
-            obj->animActive = 0;
-            obj->animIndex = -1;
+            obj->facesCamera = 0;
+            obj->cameraBone = -1;
             entry = ++obj;
         }
     }

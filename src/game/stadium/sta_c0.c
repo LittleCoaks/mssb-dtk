@@ -210,8 +210,8 @@ void loadMarioStadium(void** files) {
     object->alpha = 0xFF;
     object->effect = NULL;
     object->preDraw = NULL;
-    object->animActive = FALSE;
-    object->animIndex = -1;
+    object->facesCamera = FALSE;
+    object->cameraBone = -1;
     object->drawPass = 1;
 
     object++;
@@ -231,8 +231,8 @@ void loadMarioStadium(void** files) {
     object->alpha = 0xFF;
     object->effect = (ActRelatedEffect*)&marioSeaMorph;
     object->preDraw = (StadiumObjectCallback)marioStadium_setupSeaTev;
-    object->animActive = FALSE;
-    object->animIndex = -1;
+    object->facesCamera = FALSE;
+    object->cameraBone = -1;
     object->drawPass = 1;
 
     object++;
@@ -266,8 +266,8 @@ void loadMarioStadium(void** files) {
         object->alpha = 0xFF;
         object->effect = NULL;
         object->preDraw = NULL;
-        object->animActive = FALSE;
-        object->animIndex = -1;
+        object->facesCamera = FALSE;
+        object->cameraBone = -1;
         object->drawPass = 1;
         prop = (MarioStadiumObj*)++object;
         count++;
@@ -287,8 +287,8 @@ void loadMarioStadium(void** files) {
         object->alpha = 0xFF;
         object->effect = NULL;
         object->preDraw = NULL;
-        object->animActive = FALSE;
-        object->animIndex = -1;
+        object->facesCamera = FALSE;
+        object->cameraBone = -1;
         object->drawPass = 1;
         prop = (MarioStadiumObj*)++object;
         count++;
@@ -389,8 +389,8 @@ void loadMarioStadium(void** files) {
             CTRLSetRotation((Control*)object, 0.0f, 0.0f, 0.0f);
             object->alpha = 0;
             object->effect = NULL;
-            object->animActive = FALSE;
-            object->animIndex = -1;
+            object->facesCamera = FALSE;
+            object->cameraBone = -1;
             object++;
             prop = (MarioStadiumObj*)object;
         }

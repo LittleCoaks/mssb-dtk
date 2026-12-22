@@ -426,8 +426,8 @@ void loadBowserCastle(void** files) {
     o->alpha = 0xFF;
     o->effect = NULL;
     o->preDraw = NULL;
-    o->animActive = 0;
-    o->animIndex = -1;
+    o->facesCamera = 0;
+    o->cameraBone = -1;
     o->drawPass = 0;
     o++;
     objCount++;
@@ -447,8 +447,8 @@ void loadBowserCastle(void** files) {
     o->alpha = 0xFF;
     o->effect = (ActRelatedEffect*)&castleLavaMorph;
     o->preDraw = NULL;
-    o->animActive = 0;
-    o->animIndex = -1;
+    o->facesCamera = 0;
+    o->cameraBone = -1;
     o->drawPass = 1;
     o++;
     objCount++;
@@ -490,8 +490,8 @@ void loadBowserCastle(void** files) {
             o->alpha = 0xFF;
             o->preDraw = thwomp_setFaceTexture;
             o->effect = NULL;
-            o->animActive = 0;
-            o->animIndex = -1;
+            o->facesCamera = 0;
+            o->cameraBone = -1;
             o->drawPass = 1;
             o->shadowEnabled = 1;
             entry = (CastleObj*)++o;
@@ -538,8 +538,8 @@ void loadBowserCastle(void** files) {
             o->effect = (ActRelatedEffect*)&castleFireballMorph;
             o->preDraw = castleFireball_preDraw;
             o->postDraw = castleFireball_postDraw;
-            o->animActive = 1;
-            o->animIndex = 4;
+            o->facesCamera = 1;
+            o->cameraBone = 4;
             o->drawPass = 1;
             o->shadowEnabled = 1;
             entry = (CastleObj*)++o;
@@ -583,8 +583,8 @@ void loadBowserCastle(void** files) {
             objCount++;
             o->effect = NULL;
             o->preDraw = castleStarPad_setTexture;
-            o->animActive = 0;
-            o->animIndex = -1;
+            o->facesCamera = 0;
+            o->cameraBone = -1;
             o->drawPass = 1;
             entry = (CastleObj*)++o;
             castleStarPadCount++;
@@ -606,8 +606,8 @@ void loadBowserCastle(void** files) {
             CTRLSetRotation((Control*)o, 0.0f, 0.0f, 0.0f);
             o->alpha = 0;
             o->effect = NULL;
-            o->animActive = 0;
-            o->animIndex = -1;
+            o->facesCamera = 0;
+            o->cameraBone = -1;
             o++;
         }
     }

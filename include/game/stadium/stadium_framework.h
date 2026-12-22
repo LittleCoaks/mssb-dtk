@@ -115,8 +115,8 @@ typedef struct _StadiumObject {
     /*0x91*/ u8 _91;
     /*0x92*/ u8 alpha;
     /*0x93*/ u8 nodeDrawFlags;
-    /*0x94*/ u16 animActive;
-    /*0x96*/ s16 animIndex;
+    /*0x94*/ u16 facesCamera; // turned to the camera every frame, or only the bone below
+    /*0x96*/ s16 cameraBone;  // -1 turns the whole object
     /*0x98*/ u8 drawPass;
     /*0x99*/ u8 _99;
     /*0x9A*/ u8 shadowEnabled;

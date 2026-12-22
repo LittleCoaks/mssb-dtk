@@ -259,8 +259,8 @@ void loadYoshiPark(void** files) {
             o->alpha = 0xFF;
             o->preDraw = (StadiumObjectCallback)parkPlant_setTexture;
             o->effect = NULL;
-            o->animActive = FALSE;
-            o->animIndex = -1;
+            o->facesCamera = FALSE;
+            o->cameraBone = -1;
             o->drawPass = 1;
             entry = ++o;
             parkPlantCount++;
@@ -283,8 +283,8 @@ void loadYoshiPark(void** files) {
     o->alpha = 0xFF;
     o->preDraw = NULL;
     o->effect = NULL;
-    o->animActive = FALSE;
-    o->animIndex = -1;
+    o->facesCamera = FALSE;
+    o->cameraBone = -1;
     o->drawPass = 1;
     entry = ++o;
     yoshiParkPropCount++;
@@ -306,8 +306,8 @@ void loadYoshiPark(void** files) {
             CTRLSetRotation((Control*)o, 0.0f, 0.0f, 0.0f);
             o->alpha = 0;
             o->effect = NULL;
-            o->animActive = FALSE;
-            o->animIndex = -1;
+            o->facesCamera = FALSE;
+            o->cameraBone = -1;
             entry = ++o;
         }
     }

@@ -453,8 +453,8 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
         obj->fadeByDepth = 0;
         obj->alpha = 0xFF;
         obj->effect = NULL;
-        obj->animActive = 0;
-        obj->animIndex = -1;
+        obj->facesCamera = 0;
+        obj->cameraBone = -1;
         obj->drawPass = 1;
         toyField_setObjectCallbacks((StadiumObject*)entry);
         entry = (ToyFieldObj*)++obj;
@@ -494,8 +494,8 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
         obj->fadeByDepth = 0;
         obj->alpha = 0xFF;
         obj->effect = NULL;
-        obj->animActive = 0;
-        obj->animIndex = -1;
+        obj->facesCamera = 0;
+        obj->cameraBone = -1;
         obj->drawPass = 1;
         toyField_setObjectCallbacks((StadiumObject*)entry);
         entry = (ToyFieldObj*)++obj;
@@ -524,8 +524,8 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
             obj->fadeByDepth = 1;
             obj->alpha = 0xFF;
             obj->effect = NULL;
-            obj->animActive = 0;
-            obj->animIndex = -1;
+            obj->facesCamera = 0;
+            obj->cameraBone = -1;
             obj->drawPass = 1;
             toyField_setObjectCallbacks((StadiumObject*)entry);
             entry = (ToyFieldObj*)++obj;
@@ -544,8 +544,8 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
     obj[0].fadeByDepth = 0;
     obj[0].alpha = 0xFF;
     obj[0].effect = NULL;
-    obj[0].animActive = 0;
-    obj[0].animIndex = -1;
+    obj[0].facesCamera = 0;
+    obj[0].cameraBone = -1;
     obj[0].drawPass = 1;
     toyField_setObjectCallbacks(&obj[0]);
 
@@ -561,8 +561,8 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
     obj[1].fadeByDepth = 0;
     obj[1].alpha = 0xFF;
     obj[1].effect = NULL;
-    obj[1].animActive = 0;
-    obj[1].animIndex = -1;
+    obj[1].facesCamera = 0;
+    obj[1].cameraBone = -1;
     obj[1].drawPass = 1;
     toyField_setObjectCallbacks((StadiumObject*)entry);
 
@@ -578,8 +578,8 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
     obj[2].fadeByDepth = 0;
     obj[2].alpha = 0xFF;
     obj[2].effect = NULL;
-    obj[2].animActive = 0;
-    obj[2].animIndex = -1;
+    obj[2].facesCamera = 0;
+    obj[2].cameraBone = -1;
     obj[2].drawPass = 0;
     toyField_setObjectCallbacks((StadiumObject*)entry);
 
@@ -595,8 +595,8 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
     obj[3].fadeByDepth = 0;
     obj[3].alpha = 0xFF;
     obj[3].effect = NULL;
-    obj[3].animActive = 0;
-    obj[3].animIndex = -1;
+    obj[3].facesCamera = 0;
+    obj[3].cameraBone = -1;
     obj[3].drawPass = 1;
     toyField_setObjectCallbacks((StadiumObject*)entry);
 
@@ -618,8 +618,8 @@ E(u8, BOOL) toyField_placeObjects(void** files, u32* ids) {
             CTRLSetRotation((Control*)obj, 0.0f, 0.0f, 0.0f);
             obj->alpha = 0;
             obj->effect = NULL;
-            obj->animActive = 0;
-            obj->animIndex = -1;
+            obj->facesCamera = 0;
+            obj->cameraBone = -1;
             entry = (ToyFieldObj*)++obj;
         }
     }

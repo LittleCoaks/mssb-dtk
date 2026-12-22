@@ -464,8 +464,8 @@ void loadWarioPalace(void** files) {
         o->alpha = 0xFF;
         o->preDraw = (StadiumObjectCallback)chomp_setEyeTexture;
         o->effect = (ActRelatedEffect*)&chompMorphs[i];
-        o->animActive = FALSE;
-        o->animIndex = -1;
+        o->facesCamera = FALSE;
+        o->cameraBone = -1;
         o->drawPass = 1;
         if (chompCfg->isRightSide == FALSE) {
             chomp->links = chompChainLinksLeft;
@@ -510,8 +510,8 @@ void loadWarioPalace(void** files) {
         o->alpha = 0xFF;
         o->preDraw = chompZzz_faceCamera;
         o->effect = NULL;
-        o->animActive = FALSE;
-        o->animIndex = -1;
+        o->facesCamera = FALSE;
+        o->cameraBone = -1;
         o->drawPass = 1;
         ((PalaceZzzObj*)entry)->chompState = &((PalaceChompObj*)chompObj)->state;
         entry->index = i;
@@ -549,8 +549,8 @@ void loadWarioPalace(void** files) {
         o->alpha = 0xFF;
         o->preDraw = (StadiumObjectCallback)chainChomp_preDrawLink;
         o->effect = NULL;
-        o->animActive = FALSE;
-        o->animIndex = -1;
+        o->facesCamera = FALSE;
+        o->cameraBone = -1;
         o->drawPass = 1;
         objCount++;
         entry = ++o;
@@ -587,8 +587,8 @@ void loadWarioPalace(void** files) {
         o->alpha = 0xFF;
         o->effect = NULL;
         o->preDraw = (StadiumObjectCallback)palaceNado_preDraw;
-        o->animActive = FALSE;
-        o->animIndex = -1;
+        o->facesCamera = FALSE;
+        o->cameraBone = -1;
         o->drawPass = 1;
         o->shadowEnabled = 1;
         entry = ++o;
@@ -618,8 +618,8 @@ void loadWarioPalace(void** files) {
         o->alpha = 0xFF;
         o->effect = NULL;
         o->preDraw = (StadiumObjectCallback)palaceNadoRing_preDraw;
-        o->animActive = FALSE;
-        o->animIndex = -1;
+        o->facesCamera = FALSE;
+        o->cameraBone = -1;
         o->drawPass = ((StadiumObject*)((PalaceNadoRingObj*)entry)->nado)->drawPass;
         entry = ++o;
         palaceNadoRingCount++;
@@ -646,8 +646,8 @@ void loadWarioPalace(void** files) {
         o->alpha = 0xFF;
         o->effect = NULL;
         o->preDraw = (StadiumObjectCallback)palaceNadoSand_preDraw;
-        o->animActive = FALSE;
-        o->animIndex = -1;
+        o->facesCamera = FALSE;
+        o->cameraBone = -1;
         o->drawPass = ((StadiumObject*)((PalaceNadoSandObj*)entry)->nado)->fadeByDepth;
         entry = ++o;
         palaceNadoSandCount++;
@@ -681,8 +681,8 @@ void loadWarioPalace(void** files) {
         o->alpha = 0xFF;
         o->effect = NULL;
         o->preDraw = (StadiumObjectCallback)palaceTree_preDraw;
-        o->animActive = FALSE;
-        o->animIndex = -1;
+        o->facesCamera = FALSE;
+        o->cameraBone = -1;
         o->drawPass = 1;
         entry = ++o;
         objCount++;
@@ -718,8 +718,8 @@ void loadWarioPalace(void** files) {
         objCount++;
         o->effect = NULL;
         o->preDraw = (StadiumObjectCallback)palaceSandStar_preDraw;
-        o->animActive = FALSE;
-        o->animIndex = -1;
+        o->facesCamera = FALSE;
+        o->cameraBone = -1;
         o->drawPass = 1;
         entry = ++o;
         palaceSandStarCount++;
@@ -751,8 +751,8 @@ void loadWarioPalace(void** files) {
         objCount++;
         o->effect = (ActRelatedEffect*)&palaceDustMorphs[i];
         o->preDraw = (StadiumObjectCallback)palaceDust_preDraw;
-        o->animActive = FALSE;
-        o->animIndex = -1;
+        o->facesCamera = FALSE;
+        o->cameraBone = -1;
         o->drawPass = 1;
         o->customZMode = 1;
         o->zCompare = 1;
@@ -3143,8 +3143,8 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
     obj->alpha = 0xFF;
     obj->preDraw = (StadiumObjectCallback)ccsChompModel_setEyeTexture;
     obj->effect = (ActRelatedEffect*)&chompMorphs[0];
-    obj->animActive = 0;
-    obj->animIndex = -1;
+    obj->facesCamera = 0;
+    obj->cameraBone = -1;
     obj->drawPass = 1;
     chomp = (PalaceChompObj*)obj;
     ccsChompModel_reset(chomp);
@@ -3171,8 +3171,8 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
         o->alpha = 0xFF;
         o->preDraw = chompZzz_faceCamera;
         o->effect = NULL;
-        o->animActive = FALSE;
-        o->animIndex = -1;
+        o->facesCamera = FALSE;
+        o->cameraBone = -1;
         o->drawPass = 1;
         ((PalaceZzzObj*)entry)->chompState = &((PalaceChompObj*)objects)->state;
         entry->index = i;
@@ -3198,8 +3198,8 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
         o->alpha = 0xFF;
         o->preDraw = (StadiumObjectCallback)chainChomp_preDrawLink;
         o->effect = NULL;
-        o->animActive = FALSE;
-        o->animIndex = -1;
+        o->facesCamera = FALSE;
+        o->cameraBone = -1;
         o->drawPass = 1;
         entry->index = i;
         entry = ++o;
@@ -3232,8 +3232,8 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
         o->alpha = 0xFF;
         o->effect = NULL;
         o->preDraw = (StadiumObjectCallback)palaceTree_preDraw;
-        o->animActive = FALSE;
-        o->animIndex = -1;
+        o->facesCamera = FALSE;
+        o->cameraBone = -1;
         o->drawPass = 1;
         done = FALSE;
     }
@@ -3253,8 +3253,8 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
             CTRLSetRotation((Control*)o, 0.0f, 0.0f, 0.0f);
             o->alpha = 0;
             o->effect = NULL;
-            o->animActive = FALSE;
-            o->animIndex = -1;
+            o->facesCamera = FALSE;
+            o->cameraBone = -1;
         }
     }
     stadiumObjectCollision.hazardBoxes = NULL;

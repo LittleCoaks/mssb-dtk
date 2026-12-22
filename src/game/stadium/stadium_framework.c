@@ -702,11 +702,11 @@ void prepareStadiumObjectDraw(Mtx view) {
             CTRLBuildMatrix((Control*)obj, local);
             PSMTXCopy(local, obj->worldMtx);
             PSMTXConcat(view, obj->worldMtx, world);
-            if (obj->animActive != 0) {
-                if (obj->animIndex == -1) {
+            if (obj->facesCamera != 0) {
+                if (obj->cameraBone == -1) {
                     fn_800117CC(obj->worldMtx, view, obj->worldMtx);
                 } else {
-                    fn_800116DC((StadiumModel*)obj->model, world, obj->animIndex);
+                    fn_800116DC((StadiumModel*)obj->model, world, obj->cameraBone);
                 }
             }
             obj->nodeDrawFlags = (obj->nodeDrawFlags & 0xFC) | fn_800B3C04(0, (StadiumModelNode*)obj->model->actor, world);
