@@ -33,7 +33,7 @@ extern void processStreamCommandQueue(void);
 #define SFX_CROWD_BUILD_UP 0x155
 #define SFX_CROWD_CHEER 0x156
 #define SFX_BALL_IN_AIR 0x17F
-// Entries per stadium in stadiumHazardSoundMix.
+// Bytes per stadium in stadiumHazardSoundMix: 15 volume and reverb pairs.
 #define STADIUM_HAZARD_SOUND_SLOTS 0x1E
 
 // Composite listener/emitter object used by the stadium 3D sound code:
