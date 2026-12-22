@@ -36,6 +36,44 @@ typedef enum MapModelSetupMode {
 // The map character files: six captains, Bowser Jr., five minigame hosts and Toadsworth.
 #define CHALLENGE_MAP_CHARACTER_FILE_COUNT 13
 
+// Task phases of the map model load tasks. Each task has its own steps; the two character tasks share one list.
+typedef enum MapModelsLoadActorsPhase {
+    LOAD_ACTORS_START,
+    LOAD_ACTORS_TRANSFER_CAPTAIN,
+    LOAD_ACTORS_WAIT_CAPTAIN,
+    LOAD_ACTORS_TRANSFER_HOST,
+    LOAD_ACTORS_WAIT_HOST,
+    LOAD_ACTORS_SETUP,
+    // 6 only moves on to the finish step, so it stays a number.
+    LOAD_ACTORS_FINISH = 7,
+} MapModelsLoadActorsPhase;
+
+typedef enum MapModelsLoadCharacterPhase {
+    LOAD_CHARACTER_START,
+    LOAD_CHARACTER_TRANSFER,
+    LOAD_CHARACTER_WAIT_DISK,
+    LOAD_CHARACTER_SETUP_ACTORS = 5,
+    LOAD_CHARACTER_FINISH,
+} MapModelsLoadCharacterPhase;
+
+typedef enum MapModelsLoadMapPhase {
+    LOAD_MAP_START,
+    LOAD_MAP_TRANSFER,
+    LOAD_MAP_WAIT_DISK,
+    LOAD_MAP_UNPACK = 5,
+    LOAD_MAP_CREATE_OBJECTS_FINISH, // creates the objects, then ends the task
+} MapModelsLoadMapPhase;
+
+typedef enum MapModelsLoadCupsPhase {
+    LOAD_CUPS_START,
+    LOAD_CUPS_TRANSFER,
+    LOAD_CUPS_WAIT_DISK,
+    LOAD_CUPS_UNPACK = 5,
+    LOAD_CUPS_CREATE_OBJECTS,
+    // 7 to 9 only move on one step each, so they stay numbers.
+    LOAD_CUPS_FINISH = 10,
+} MapModelsLoadCupsPhase;
+
 void fn_2_8ACDC(void);
 
 extern MatchFileDescriptor CharacterHandFiles[];
@@ -231,7 +269,7 @@ void mapModels_loadActorsTask(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case LOAD_ACTORS_START:
         hugeAnimStructPtr = &hugeAnimStruct;
         mapObjectAnimsPtr = &mapObjectAnims;
         task->timer = 0;
@@ -240,40 +278,40 @@ void mapModels_loadActorsTask(void) {
         mapModels_allocActors();
         initMenuModelLights();
         menuCamera_snapToPreset();
-        task->phase = 1;
+        task->phase = LOAD_ACTORS_TRANSFER_CAPTAIN;
         break;
-    case 1:
+    case LOAD_ACTORS_TRANSFER_CAPTAIN:
         hugeAnimStructPtr->poolObjects[task->timer].modelData = ARAMTransfer(&ChallengeMapCharacterFiles[challengeState->captain], 0, 0, 0);
         task->timer += 1;
-        task->phase = 2;
+        task->phase = LOAD_ACTORS_WAIT_CAPTAIN;
         break;
-    case 2:
+    case LOAD_ACTORS_WAIT_CAPTAIN:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            task->phase = 3;
+            task->phase = LOAD_ACTORS_TRANSFER_HOST;
         }
         break;
-    case 3:
+    case LOAD_ACTORS_TRANSFER_HOST:
         hugeAnimStructPtr->poolObjects[task->timer].modelData = ARAMTransfer(&ChallengeMapCharacterFiles[task->timer + 5], 0, 0, 0);
         task->timer += 1;
-        task->phase = 4;
+        task->phase = LOAD_ACTORS_WAIT_HOST;
         break;
-    case 4:
+    case LOAD_ACTORS_WAIT_HOST:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
             if (task->timer == menuWork->actorCount) {
-                task->phase = 5;
+                task->phase = LOAD_ACTORS_SETUP;
             } else {
-                task->phase = 3;
+                task->phase = LOAD_ACTORS_TRANSFER_HOST;
             }
         }
         break;
-    case 5:
+    case LOAD_ACTORS_SETUP:
         mapModels_setupActors(MAP_MODEL_SETUP_MAP_ACTORS);
         task->phase = 6;
         break;
     case 6:
-        task->phase = 7;
+        task->phase = LOAD_ACTORS_FINISH;
         break;
-    case 7:
+    case LOAD_ACTORS_FINISH:
         menuCamera_setPreset(0xB);
         menuCamera_setFollowSlot(MAP_ACTOR_PLAYER);
         menuCamera_setEyeFollowsSlot(0);
@@ -311,7 +349,7 @@ void mapModels_loadToadsworthTask(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case LOAD_CHARACTER_START:
         hugeAnimStructPtr = &hugeAnimStruct;
         task->timer = 0;
         saveMenuHeapMarks();
@@ -319,23 +357,23 @@ void mapModels_loadToadsworthTask(void) {
         mapModels_allocActors();
         initMenuModelLights();
         menuCamera_snapToPreset();
-        task->phase = 1;
+        task->phase = LOAD_CHARACTER_TRANSFER;
         break;
-    case 1:
+    case LOAD_CHARACTER_TRANSFER:
         hugeAnimStructPtr->poolObjects[task->timer].modelData = ARAMTransfer(&ChallengeMapCharacterFiles[task->arg], 0, 0, 0);
         task->timer += 1;
-        task->phase = 2;
+        task->phase = LOAD_CHARACTER_WAIT_DISK;
         break;
-    case 2:
+    case LOAD_CHARACTER_WAIT_DISK:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            task->phase = 5;
+            task->phase = LOAD_CHARACTER_SETUP_ACTORS;
         }
         break;
-    case 5:
+    case LOAD_CHARACTER_SETUP_ACTORS:
         loadMapModels(TRUE);
-        task->phase = 6;
+        task->phase = LOAD_CHARACTER_FINISH;
         break;
-    case 6:
+    case LOAD_CHARACTER_FINISH:
         hugeAnimStructPtr->_307A = 2;
         finishTask(task);
         break;
@@ -347,7 +385,7 @@ void mapModels_loadRecordsCharacterTask(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case LOAD_CHARACTER_START:
         hugeAnimStructPtr = &hugeAnimStruct;
         task->timer = 0;
         saveMenuHeapMarks();
@@ -355,24 +393,24 @@ void mapModels_loadRecordsCharacterTask(void) {
         mapModels_allocActors();
         initMenuModelLights();
         menuCamera_snapToPreset();
-        task->phase = 1;
+        task->phase = LOAD_CHARACTER_TRANSFER;
         break;
-    case 1:
+    case LOAD_CHARACTER_TRANSFER:
         /* task->arg: the records screen character (records_screen.c sets it). */
         hugeAnimStructPtr->poolObjects[task->timer].modelData = ARAMTransfer(&CharacterChallengeMapModelFiles[recordsCharacterToCharID_menus[task->arg]], 0, 0, 0);
         task->timer += 1;
-        task->phase = 2;
+        task->phase = LOAD_CHARACTER_WAIT_DISK;
         break;
-    case 2:
+    case LOAD_CHARACTER_WAIT_DISK:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            task->phase = 5;
+            task->phase = LOAD_CHARACTER_SETUP_ACTORS;
         }
         break;
-    case 5:
+    case LOAD_CHARACTER_SETUP_ACTORS:
         loadMapModels(FALSE);
-        task->phase = 6;
+        task->phase = LOAD_CHARACTER_FINISH;
         break;
-    case 6:
+    case LOAD_CHARACTER_FINISH:
         hugeAnimStructPtr->_307A = 2;
         finishTask(task);
         break;
@@ -384,26 +422,26 @@ void mapModels_loadMapTask(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case LOAD_MAP_START:
         hugeAnimStructPtr = &hugeAnimStruct;
         task->timer = 0;
-        task->phase = 1;
+        task->phase = LOAD_MAP_TRANSFER;
         break;
-    case 1:
+    case LOAD_MAP_TRANSFER:
         hugeAnimStructPtr->archive = ARAMTransfer(challengeMapModelsFileDescriptor, 0, 0, 0);
         task->timer += 1;
-        task->phase = 2;
+        task->phase = LOAD_MAP_WAIT_DISK;
         break;
-    case 2:
+    case LOAD_MAP_WAIT_DISK:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            task->phase = 5;
+            task->phase = LOAD_MAP_UNPACK;
         }
         break;
-    case 5:
+    case LOAD_MAP_UNPACK:
         mapModels_unpackMap();
-        task->phase = 6;
+        task->phase = LOAD_MAP_CREATE_OBJECTS_FINISH;
         break;
-    case 6:
+    case LOAD_MAP_CREATE_OBJECTS_FINISH:
         mapModels_createMapObjects();
         mapModels_clearObjects();
         initCameras();
@@ -419,31 +457,31 @@ void mapModels_loadCupsTask(void) {
     ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
 
     switch (task->phase) {
-    case 0:
+    case LOAD_CUPS_START:
         hugeAnimStructPtr = &hugeAnimStruct;
         task->timer = 0;
         saveMenuHeapMarks();
         initCameras();
         initMenuModelLights();
         menuCamera_snapToPreset();
-        task->phase = 1;
+        task->phase = LOAD_CUPS_TRANSFER;
         break;
-    case 1:
+    case LOAD_CUPS_TRANSFER:
         menuWork->actorCount = 0;
         hugeAnimStructPtr->archive = ARAMTransfer(cupModelsFileDescriptorChallengeMap, 0, 0, 0);
         task->timer += 1;
-        task->phase = 2;
+        task->phase = LOAD_CUPS_WAIT_DISK;
         break;
-    case 2:
+    case LOAD_CUPS_WAIT_DISK:
         if (g_DiskLoader.loadStatus.bytes[1] == 1) {
-            task->phase = 5;
+            task->phase = LOAD_CUPS_UNPACK;
         }
         break;
-    case 5:
+    case LOAD_CUPS_UNPACK:
         mapModels_unpackCups();
-        task->phase = 6;
+        task->phase = LOAD_CUPS_CREATE_OBJECTS;
         break;
-    case 6:
+    case LOAD_CUPS_CREATE_OBJECTS:
         mapModels_createCupObjects();
         mapModels_clearObjects();
         initCameras();
@@ -457,9 +495,9 @@ void mapModels_loadCupsTask(void) {
         task->phase = 9;
         break;
     case 9:
-        task->phase = 10;
+        task->phase = LOAD_CUPS_FINISH;
         break;
-    case 10:
+    case LOAD_CUPS_FINISH:
         hugeAnimStructPtr->_307A = 3;
         finishTask(task);
         break;
