@@ -49,6 +49,15 @@ extern u16 minigameSoundIDs[];
 #define CCS_ITEM_COIN_COUNT 15
 #define CCS_DROPPED_COIN_COUNT 20
 
+// itemState: 0 and 1 are the item slot itself. 2 to 4 are the item kinds, which match CCS_AI_TARGET_* (2 coin, 3 gem row, 4 special item).
+typedef enum _CCS_ITEM_STATE {
+    CCS_ITEM_STATE_EMPTY = 0,
+    CCS_ITEM_STATE_RESPAWN = 1, // counting down itemTimer before the slot respawns
+    CCS_ITEM_STATE_COIN = 2,
+    CCS_ITEM_STATE_GEM_ROW = 3,
+    CCS_ITEM_STATE_SPECIAL = 4,
+} CCS_ITEM_STATE;
+
 s32 lbl_3_data_265F0 = -1;
 
 /* lbl_3_bss_B79C and lbl_3_bss_B790 are never referenced, but present in the original .bss layout */
@@ -197,7 +206,7 @@ void ccs_loadGame(void) {
             g_Minigame.coinFrameCounter[i] = 0;
         }
         for (i = 0; i < CCS_ITEM_COUNT; i++) {
-            g_Minigame.ccs.itemState[i] = 0;
+            g_Minigame.ccs.itemState[i] = CCS_ITEM_STATE_EMPTY;
             g_Minigame.ccs.itemTimer[i] = 0;
         }
         for (i = 0; i < CCS_SEGMENT_COUNT; i++) {
@@ -269,7 +278,7 @@ void chainChompSprintEndGame(void) {
         g_Minigame.coinFrameCounter[k] = 0;
     }
     for (k = 0; k < ARRAY_SIZE(g_Minigame.ccs.itemState); k++) {
-        g_Minigame.ccs.itemState[k] = 0;
+        g_Minigame.ccs.itemState[k] = CCS_ITEM_STATE_EMPTY;
         g_Minigame.ccs.itemTimer[k] = 0;
     }
     for (k = 0; k < ARRAY_SIZE(g_Minigame.ccs.segmentItems); k++) {
@@ -370,7 +379,7 @@ void ccs_finishAfterFade(void) {
         g_Minigame.coinFrameCounter[k] = 0;
     }
     for (k = 0; k < ARRAY_SIZE(g_Minigame.ccs.itemState); k++) {
-        g_Minigame.ccs.itemState[k] = 0;
+        g_Minigame.ccs.itemState[k] = CCS_ITEM_STATE_EMPTY;
         g_Minigame.ccs.itemTimer[k] = 0;
     }
     for (k = 0; k < ARRAY_SIZE(g_Minigame.ccs.segmentItems); k++) {
@@ -676,12 +685,12 @@ void ccs_updateItemStates(void) {
 
     for (item = 0; item < 6; item++) {
         state = g_Minigame.ccs.itemState[item];
-        if (state == 1) {
+        if (state == CCS_ITEM_STATE_RESPAWN) {
             g_Minigame.ccs.itemTimer[item]--;
             if (g_Minigame.ccs.itemTimer[item] <= 0) {
-                g_Minigame.ccs.itemState[item] = 0;
+                g_Minigame.ccs.itemState[item] = CCS_ITEM_STATE_EMPTY;
             }
-        } else if (state == 0) {
+        } else if (state == CCS_ITEM_STATE_EMPTY) {
             ccs_spawnItem(item);
         } else {
             int collectedState = item + 101;
@@ -697,7 +706,7 @@ void ccs_updateItemStates(void) {
                         g_Minigame.coinState[i] = 0;
                     }
                 }
-                g_Minigame.ccs.itemState[item] = 1;
+                g_Minigame.ccs.itemState[item] = CCS_ITEM_STATE_RESPAWN;
                 for (i = 0; i < 4; i++) {
                     if (g_Minigame.ccs.segmentItems[i][0] == item) {
                         g_Minigame.ccs.segmentItems[i][0] = -1;
@@ -729,18 +738,18 @@ void ccs_spawnItem(int item) {
     s8 powerupSeg;
 
     for (i = 0; i < CCS_ITEM_COUNT; i++) {
-        if (g_Minigame.ccs.itemState[i] == 3) {
+        if (g_Minigame.ccs.itemState[i] == CCS_ITEM_STATE_GEM_ROW) {
             break;
         }
     }
     if (g_Minigame.ccs.specialItemCount < (int)ARRAY_SIZE(g_Minigame.ccsSpecialItemFrames) &&
         g_Minigame.minigameElapsedFrames > g_Minigame.ccsSpecialItemFrames[g_Minigame.ccs.specialItemCount]) {
-        g_Minigame.ccs.itemState[item] = 4;
+        g_Minigame.ccs.itemState[item] = CCS_ITEM_STATE_SPECIAL;
         gemCount = ccs_itemGemCounts[2].count;
         g_Minigame.ccs.specialItemCount++;
     } else if (i < CCS_ITEM_COUNT) {
         gemCount = ccs_itemGemCounts[0].count;
-        g_Minigame.ccs.itemState[item] = 2;
+        g_Minigame.ccs.itemState[item] = CCS_ITEM_STATE_COIN;
     } else {
         if (g_Minigame.minigameElapsedFrames < 1800) {
             j = 0;
@@ -756,7 +765,7 @@ void ccs_spawnItem(int item) {
 
     for (;;) {
         candidateCount = 0;
-        if (g_Minigame.ccs.itemState[item] == 4) {
+        if (g_Minigame.ccs.itemState[item] == CCS_ITEM_STATE_SPECIAL) {
             for (j = 0; j < CCS_SEGMENT_COUNT; j++) {
                 occupancy[j] = 0;
                 powerupOnSeg[j] = 0;
@@ -808,7 +817,7 @@ void ccs_spawnItem(int item) {
                     occupancy[j] = 5;
                 } else {
                     occupancy[j] = 1;
-                    if (g_Minigame.ccs.itemState[item] != 3) {
+                    if (g_Minigame.ccs.itemState[item] != CCS_ITEM_STATE_GEM_ROW) {
                         candidates[candidateCount] = j;
                         candidateCount++;
                     }
@@ -818,10 +827,10 @@ void ccs_spawnItem(int item) {
                 candidateCount++;
             }
         }
-        if (g_Minigame.ccs.itemState[item] == 3) {
+        if (g_Minigame.ccs.itemState[item] == CCS_ITEM_STATE_GEM_ROW) {
             if (candidateCount == 0) {
                 gemCount = ccs_itemGemCounts[0].count;
-                g_Minigame.ccs.itemState[item] = 2;
+                g_Minigame.ccs.itemState[item] = CCS_ITEM_STATE_COIN;
                 continue;
             }
             pick = candidates[RandomInt_Sim(candidateCount)];
@@ -872,7 +881,7 @@ void ccs_spawnItem(int item) {
         }
         pos += 5;
     }
-    if (g_Minigame.ccs.itemState[item] == 4) {
+    if (g_Minigame.ccs.itemState[item] == CCS_ITEM_STATE_SPECIAL) {
         minigame_playItemSpawnSfx();
     }
 }
@@ -1257,6 +1266,24 @@ u8 ccsAI_isBehindInPoints(s8 player) {
     return FALSE;
 }
 
+// ChainChompSprintAI.state: the input sequence the AI is in. Tap and stop steps come in pairs or triples.
+typedef enum _CCS_AI_STATE {
+    CCS_AI_STATE_CHOOSE = 0, // pick a target, or roll a random press
+    CCS_AI_STATE_TAP_FORWARD = 1, // press Y to run forward
+    CCS_AI_STATE_TAP_FORWARD_WAIT = 2,
+    CCS_AI_STATE_TAP_FORWARD_AGAIN = 3, // press Y again
+    CCS_AI_STATE_TAP_BACKWARD = 4, // press X to run backward
+    CCS_AI_STATE_TAP_BACKWARD_WAIT = 5,
+    CCS_AI_STATE_TAP_BACKWARD_AGAIN = 6, // press X again
+    CCS_AI_STATE_STOP_PRESS = 7, // press the button that reverses the runner
+    CCS_AI_STATE_STOP_WAIT = 8,
+    CCS_AI_STATE_STOP_CYCLE = 9, // at the end of a lap, roll whether to stop on a later lap
+    CCS_AI_STATE_DODGE_START = 10, // the chomp is airborne: decide when to dodge
+    CCS_AI_STATE_DODGE_DELAY = 11,
+    CCS_AI_STATE_DODGE_PRESS = 12,
+    CCS_AI_STATE_REARM = 13, // the chomp is back on the ground: roll the next evade and stop plan
+} CCS_AI_STATE;
+
 // .text:0x0013C7BC size:0xDBC mapped:0x8077B850
 void ccsAI_update(void) {
     s8 i;
@@ -1281,10 +1308,10 @@ void ccsAI_update(void) {
             s8 item = g_Minigame.ccs.segmentItems[p][k];
             if (item >= 0) {
                 switch (g_Minigame.ccs.itemState[item]) {
-                case 4:
+                case CCS_ITEM_STATE_SPECIAL:
                     special = g_Minigame.ccs.itemValue[item];
                     break;
-                case 3: {
+                case CCS_ITEM_STATE_GEM_ROW: {
                     s8 c;
                     target = g_Minigame.ccs.itemValue[item] + 1;
                     c = 0;
@@ -1301,7 +1328,7 @@ void ccsAI_update(void) {
                     }
                     break;
                 }
-                case 2:
+                case CCS_ITEM_STATE_COIN:
                     itemPos[count++] = g_Minigame.ccs.itemValue[item];
                     break;
                 }
@@ -1321,14 +1348,14 @@ void ccsAI_update(void) {
         g_Minigame.ccs_aiControlledInd[c] = TRUE;
         memset(&g_Minigame.aiInputs[c], 0, sizeof(InputStruct));
         strength = g_Minigame.playerSlots.aiStrength[i];
-        if ((ai->state < 10 || ai->state > 13) &&
+        if ((ai->state < CCS_AI_STATE_DODGE_START || ai->state > CCS_AI_STATE_REARM) &&
             (g_Minigame.ccs.chompState == CCS_CHOMP_STATE_JUMP || g_Minigame.ccs.chompWaitFrames - g_Minigame.ccs.chompStateTimer <= ai->evadeLeadFrames)) {
-            ai->state = 10;
+            ai->state = CCS_AI_STATE_DODGE_START;
         }
         switch (ai->state) {
-        case 0:
+        case CCS_AI_STATE_CHOOSE:
             if (g_Minigame.ccs.chompStateTimer / 120 == ai->stopCycle - 1 && g_Minigame.ccs.chompStateTimer % 120 >= 48) {
-                ai->state = 7;
+                ai->state = CCS_AI_STATE_STOP_PRESS;
                 break;
             }
             if (ai->bPressDelay-- <= 0) {
@@ -1345,19 +1372,19 @@ void ccsAI_update(void) {
                 f32 backward;
                 ccsAI_getRunnerDists(i, (f32)special / 10.0f, &forward, &backward);
                 if (forward < backward) {
-                    ai->state = 1;
+                    ai->state = CCS_AI_STATE_TAP_FORWARD;
                 } else if (forward > backward) {
-                    ai->state = 4;
+                    ai->state = CCS_AI_STATE_TAP_BACKWARD;
                 } else if (g_Runners[i].runningDirectionCode == RUNNER_MOVEMENT_STOPPED || g_Runners[i].nextDirectionBeingProcessed == RUNNER_MOVEMENT_STOPPED) {
-                    ai->state = RandomInt_Game(2) ? 1 : 4;
+                    ai->state = RandomInt_Game(2) ? CCS_AI_STATE_TAP_FORWARD : CCS_AI_STATE_TAP_BACKWARD;
                 }
                 ai->targetKind = CCS_AI_TARGET_SPECIAL_ITEM;
             } else if (target >= 0) {
                 if (ccsAI_getDistPastClosestRunner((f32)target / 10.0f, i, &direction) <= ccsAI_targetDistThresholds[strength]) {
                     if (direction == 1) {
-                        ai->state = 1;
+                        ai->state = CCS_AI_STATE_TAP_FORWARD;
                     } else {
-                        ai->state = 4;
+                        ai->state = CCS_AI_STATE_TAP_BACKWARD;
                     }
                     ai->targetKind = CCS_AI_TARGET_GEM_ROW;
                 }
@@ -1373,9 +1400,9 @@ void ccsAI_update(void) {
                 do {
                     if (ccsAI_getDistPastClosestRunner((f32)targets[k].pos / 10.0f, i, &direction) <= ccsAI_targetDistThresholds[strength]) {
                         if (direction == 1) {
-                            ai->state = 1;
+                            ai->state = CCS_AI_STATE_TAP_FORWARD;
                         } else {
-                            ai->state = 4;
+                            ai->state = CCS_AI_STATE_TAP_BACKWARD;
                         }
                         ai->targetKind = CCS_AI_TARGET_COIN;
                         break;
@@ -1383,55 +1410,55 @@ void ccsAI_update(void) {
                 } while (++k < count);
             }
             if (ai->targetKind == CCS_AI_TARGET_NONE && (g_Runners[i].runningDirectionCode == RUNNER_MOVEMENT_STOPPED || g_Runners[i].nextDirectionBeingProcessed == RUNNER_MOVEMENT_STOPPED)) {
-                ai->state = RandomInt_Game(2) ? 1 : 4;
+                ai->state = RandomInt_Game(2) ? CCS_AI_STATE_TAP_FORWARD : CCS_AI_STATE_TAP_BACKWARD;
             }
             break;
-        case 1:
+        case CCS_AI_STATE_TAP_FORWARD:
             if (g_Runners[i].runningDirectionCode == RUNNER_MOVEMENT_FORWARDS || g_Runners[i].nextDirectionBeingProcessed == RUNNER_MOVEMENT_FORWARDS) {
-                ai->state = 0;
+                ai->state = CCS_AI_STATE_CHOOSE;
             } else {
                 g_Minigame.aiInputs[c].buttonInput = g_Minigame.aiInputs[c].newButtonInput |= INPUT_BUTTON_Y;
-                ai->state = 2;
+                ai->state = CCS_AI_STATE_TAP_FORWARD_WAIT;
             }
             break;
-        case 2:
-            ai->state = 3;
+        case CCS_AI_STATE_TAP_FORWARD_WAIT:
+            ai->state = CCS_AI_STATE_TAP_FORWARD_AGAIN;
             break;
-        case 3:
+        case CCS_AI_STATE_TAP_FORWARD_AGAIN:
             g_Minigame.aiInputs[c].buttonInput = g_Minigame.aiInputs[c].newButtonInput |= INPUT_BUTTON_Y;
-            ai->state = 0;
+            ai->state = CCS_AI_STATE_CHOOSE;
             break;
-        case 4:
+        case CCS_AI_STATE_TAP_BACKWARD:
             if (g_Runners[i].runningDirectionCode == RUNNER_MOVEMENT_BACKWARDS || g_Runners[i].nextDirectionBeingProcessed == RUNNER_MOVEMENT_BACKWARDS) {
-                ai->state = 0;
+                ai->state = CCS_AI_STATE_CHOOSE;
             } else {
                 g_Minigame.aiInputs[c].buttonInput = g_Minigame.aiInputs[c].newButtonInput |= INPUT_BUTTON_X;
-                ai->state = 5;
+                ai->state = CCS_AI_STATE_TAP_BACKWARD_WAIT;
             }
             break;
-        case 5:
-            ai->state = 6;
+        case CCS_AI_STATE_TAP_BACKWARD_WAIT:
+            ai->state = CCS_AI_STATE_TAP_BACKWARD_AGAIN;
             break;
-        case 6:
+        case CCS_AI_STATE_TAP_BACKWARD_AGAIN:
             g_Minigame.aiInputs[c].buttonInput = g_Minigame.aiInputs[c].newButtonInput |= INPUT_BUTTON_X;
-            ai->state = 0;
+            ai->state = CCS_AI_STATE_CHOOSE;
             break;
-        case 7:
+        case CCS_AI_STATE_STOP_PRESS:
             if (g_Runners[i].runningDirectionCode == RUNNER_MOVEMENT_FORWARDS) {
                 g_Minigame.aiInputs[c].buttonInput = g_Minigame.aiInputs[c].newButtonInput |= INPUT_BUTTON_X;
             } else if (g_Runners[i].runningDirectionCode == RUNNER_MOVEMENT_BACKWARDS) {
                 g_Minigame.aiInputs[c].buttonInput = g_Minigame.aiInputs[c].newButtonInput |= INPUT_BUTTON_Y;
             }
-            ai->state = 8;
+            ai->state = CCS_AI_STATE_STOP_WAIT;
             break;
-        case 8:
+        case CCS_AI_STATE_STOP_WAIT:
             if (g_Runners[i].runningDirectionCode == RUNNER_MOVEMENT_STOPPED || g_Runners[i].nextDirectionBeingProcessed == RUNNER_MOVEMENT_STOPPED) {
-                ai->state = 9;
+                ai->state = CCS_AI_STATE_STOP_CYCLE;
             } else {
-                ai->state = 7;
+                ai->state = CCS_AI_STATE_STOP_PRESS;
             }
             break;
-        case 9:
+        case CCS_AI_STATE_STOP_CYCLE:
             if (g_Minigame.ccs.chompStateTimer % 120 >= 96) {
                 if (RandomInt_Game(100) < ccsAI_stopChances[strength]) {
                     int lap = g_Minigame.ccs.chompStateTimer / 120 + 2;
@@ -1444,12 +1471,12 @@ void ccsAI_update(void) {
                 } else {
                     ai->stopCycle = 0x7F;
                 }
-                ai->state = 0;
+                ai->state = CCS_AI_STATE_CHOOSE;
             }
             break;
-        case 10:
+        case CCS_AI_STATE_DODGE_START:
             if (g_Runners[i].runningDirectionCode == RUNNER_MOVEMENT_STOPPED || g_Runners[i].nextDirectionBeingProcessed == RUNNER_MOVEMENT_STOPPED) {
-                ai->state = 13;
+                ai->state = CCS_AI_STATE_REARM;
                 break;
             }
             if (ai->targetKind == CCS_AI_TARGET_SPECIAL_ITEM) {
@@ -1457,26 +1484,26 @@ void ccsAI_update(void) {
             } else {
                 ai->dodgeDelay = RandomInt_Game_Range(ccsAI_dodgeDelayRanges[strength][0], ccsAI_dodgeDelayRanges[strength][1]);
             }
-            ai->state = 11;
-        case 11:
+            ai->state = CCS_AI_STATE_DODGE_DELAY;
+        case CCS_AI_STATE_DODGE_DELAY:
             if (ai->dodgeDelay-- <= 0) {
                 if (g_Runners[i].runningDirectionCode == RUNNER_MOVEMENT_FORWARDS) {
                     g_Minigame.aiInputs[c].buttonInput = g_Minigame.aiInputs[c].newButtonInput |= INPUT_BUTTON_X;
                 } else if (g_Runners[i].runningDirectionCode == RUNNER_MOVEMENT_BACKWARDS) {
                     g_Minigame.aiInputs[c].buttonInput = g_Minigame.aiInputs[c].newButtonInput |= INPUT_BUTTON_Y;
                 }
-                ai->state = 12;
+                ai->state = CCS_AI_STATE_DODGE_PRESS;
             }
             break;
-        case 12:
+        case CCS_AI_STATE_DODGE_PRESS:
             if (g_Runners[i].runningDirectionCode == RUNNER_MOVEMENT_STOPPED || g_Runners[i].nextDirectionBeingProcessed == RUNNER_MOVEMENT_STOPPED) {
-                ai->state = 13;
+                ai->state = CCS_AI_STATE_REARM;
             } else {
                 ai->dodgeDelay = 1;
-                ai->state = 11;
+                ai->state = CCS_AI_STATE_DODGE_DELAY;
             }
             break;
-        case 13:
+        case CCS_AI_STATE_REARM:
             if (g_Minigame.ccs.chompState == CCS_CHOMP_STATE_WAIT || g_Minigame.ccs.chompState == CCS_CHOMP_STATE_RETURN) {
                 if (ccsAI_isBehindInPoints(i) || g_Minigame.minigameFramesRemaining <= 1200) {
                     ai->evadeLeadFrames = RandomInt_Game_Range(ccsAI_evadeLeadRangesBehind[strength][0], ccsAI_evadeLeadRangesBehind[strength][1]);
@@ -1492,7 +1519,7 @@ void ccsAI_update(void) {
                 } else {
                     ai->stopCycle = 0x7F;
                 }
-                ai->state = 0;
+                ai->state = CCS_AI_STATE_CHOOSE;
             }
             break;
         }
