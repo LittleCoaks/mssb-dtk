@@ -49,7 +49,7 @@ typedef enum ChallengeStarItemPhase {
     STAR_ITEM_PHASE_FINISH = 7,
 } ChallengeStarItemPhase;
 
-extern s16 challengeEndingOverlayCloseFrames[][6];
+extern s16 challengeEndingOverlayCloseFrames[][CHALLENGE_CAPTAIN_COUNT];
 extern u8 menuFxVolumes[];
 
 void menuCamera_setEyeFollowsSlot(s32 arg);
@@ -750,7 +750,7 @@ void challenge_panToNextAreaTask(void) {
             s32 k;
 
             menuWork->nextArea = -1;
-            if (challengeAreaOrder[challengeState->captain][challengeState->stage] != 5) {
+            if (challengeAreaOrder[challengeState->captain][challengeState->stage] != CHALLENGE_CAPTAIN_BOWSER) {
                 for (k = 0; k < CHALLENGE_MAP_NODE_COUNT; k++) {
                     setNextAreaIfOpen(area, k);
                 }
@@ -758,7 +758,7 @@ void challenge_panToNextAreaTask(void) {
 
             if (menuWork->nextArea != -1) {
                 menuCamera_setPreset(0xB);
-                menuCamera_setFollowSlot(menuWork->nextArea + 7);
+                menuCamera_setFollowSlot(menuWork->nextArea + MAP_ACTOR_CAMERA_TARGET_FIRST);
                 menuCamera_setEyeFollowsSlot(1);
                 menuCamera_setSpringPreset(1);
                 item->timer = 0x3C;
@@ -795,7 +795,7 @@ void challenge_panToPlayerTask(void) {
     case PAN_PHASE_MOVE:
         if (item->timer-- == 0) {
             menuCamera_setPreset(0xB);
-            menuCamera_setFollowSlot(0);
+            menuCamera_setFollowSlot(MAP_ACTOR_PLAYER);
             menuCamera_setEyeFollowsSlot(1);
             menuCamera_setSpringPreset(1);
             item->timer = 0x14;
