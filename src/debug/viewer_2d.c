@@ -31,6 +31,14 @@ enum TEXTURE_PAGE {
     TEXTURE_PAGE_COUNT,
 };
 
+/* Viewer2DScene.cursor on the texture viewer. ROW_SCALE changes lbl_1_data_B80, a 16.16 value
+ * (0x10000 is 1.0). */
+enum TEX_VIEWER_ROW {
+    TEX_VIEWER_ROW_PAGE,
+    TEX_VIEWER_ROW_SCALE,
+    TEX_VIEWER_ROW_COUNT,
+};
+
 /* gMode, changed with A */
 enum PAGE_MODE {
     PAGE_MODE_FIXED,
@@ -51,6 +59,18 @@ enum VIEWER_2D_MENU {
     VIEWER_2D_MENU_TEXTURES,
     VIEWER_2D_MENU_MOVIES,
     VIEWER_2D_MENU_COUNT,
+};
+
+/* Viewer2DState.screen. The menu is set up on its first frame, then runs. */
+enum VIEWER_2D_SCREEN {
+    VIEWER_2D_SCREEN_SETUP,
+    VIEWER_2D_SCREEN_MENU,
+};
+
+/* Viewer2DState.phase on the movie viewer. */
+enum MOVIE_VIEWER_PHASE {
+    MOVIE_VIEWER_LOAD,
+    MOVIE_VIEWER_RUN,
 };
 
 #define MOVIE_PAGE_COUNT 3
@@ -109,7 +129,9 @@ char gViewer2DLabels[VIEWER_2D_MENU_COUNT + MOVIE_PAGE_COUNT][0x20] = {
 u32 skyPanoramaFileDescriptorDebug[4] = {ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS};
 
 u32 lbl_1_data_B80 = 0x10000;
-s32 gCountdownValue = 0xBB8;
+/* The countdown starts here and restarts here when it runs out. */
+#define COUNTDOWN_START 3000
+s32 gCountdownValue = COUNTDOWN_START;
 
 UIRecordDescriptor gTexturePageDesc[2] = {
     {0, 0, { 0.0f, 0.0f }, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0, 0.0f, 0, 1, 0},
@@ -256,7 +278,7 @@ void viewer2D_texViewer(void) {
             } else {
                 if (gMode == PAGE_MODE_COUNTDOWN) {
                     if (--gCountdownValue < 0) {
-                        gCountdownValue = 3000;
+                        gCountdownValue = COUNTDOWN_START;
                     }
                     value = gCountdownValue;
                     if (value % 10 == 0) {
@@ -350,12 +372,12 @@ void viewer2D_texViewerControls(void) {
         if (item->cursor != 0) {
             item->cursor--;
         } else {
-            item->cursor = 1;
+            item->cursor = TEX_VIEWER_ROW_COUNT - 1;
         }
         break;
     case INPUT_BUTTON_DOWN:
         item->cursor++;
-        if (item->cursor == 2) {
+        if (item->cursor == TEX_VIEWER_ROW_COUNT) {
             item->cursor = 0;
         }
         break;
@@ -365,14 +387,14 @@ void viewer2D_texViewerControls(void) {
         break;
     case INPUT_BUTTON_LEFT:
         switch (item->cursor) {
-        case 0:
+        case TEX_VIEWER_ROW_PAGE:
             lbl_1_bss_2FB8 = 0;
             gTexturePage++;
             if (gTexturePage >= TEXTURE_PAGE_COUNT) {
                 gTexturePage = TEXTURE_PAGE_FIRST;
             }
             break;
-        case 1:
+        case TEX_VIEWER_ROW_SCALE:
             lbl_1_data_B80 += 1000;
             if (lbl_1_data_B80 > 0x70000) {
                 lbl_1_data_B80 = 0x70000;
@@ -383,14 +405,14 @@ void viewer2D_texViewerControls(void) {
         break;
     case INPUT_BUTTON_RIGHT:
         switch (item->cursor) {
-        case 0:
+        case TEX_VIEWER_ROW_PAGE:
             lbl_1_bss_2FB8 = 0;
             gTexturePage--;
             if (gTexturePage < 0) {
                 gTexturePage = TEXTURE_PAGE_COUNT - 1;
             }
             break;
-        case 1:
+        case TEX_VIEWER_ROW_SCALE:
             lbl_1_data_B80 -= 1000;
             if (lbl_1_data_B80 >= (u32)-1000) {
                 lbl_1_data_B80 = 0;
@@ -605,10 +627,10 @@ void viewer2D_menu(void) {
     u16 buttons;
 
     switch (gViewer2D.screen) {
-    case 0:
+    case VIEWER_2D_SCREEN_SETUP:
         gViewer2D.screen++;
         break;
-    case 1:
+    case VIEWER_2D_SCREEN_MENU:
         item = (Viewer2DScene *)currentDrawingItem;
         buttons = g_PadInput[0].trg;
         if (buttons & INPUT_BUTTON_UP) {
@@ -626,7 +648,7 @@ void viewer2D_menu(void) {
                 item->func = viewer2D_movieViewer;
             }
         } else if (buttons & INPUT_BUTTON_B) {
-            gViewer2D.screen = 0;
+            gViewer2D.screen = VIEWER_2D_SCREEN_SETUP;
             unregisterUIContainer(6);
             item->parent->state = 1;
         }
@@ -659,7 +681,7 @@ void viewer2D_menuControls(void) {
             item->func = viewer2D_movieViewer;
         }
     } else if (buttons & INPUT_BUTTON_B) {
-        gViewer2D.screen = 0;
+        gViewer2D.screen = VIEWER_2D_SCREEN_SETUP;
         unregisterUIContainer(6);
         item->parent->state = 1;
     }
@@ -670,14 +692,14 @@ void viewer2D_movieViewer(void) {
     u16 buttons;
 
     switch (gViewer2D.phase) {
-    case 0:
+    case MOVIE_VIEWER_LOAD:
         if (loadUIContainer(skyPanoramaFileDescriptorDebug, 6)) {
             gViewer2D.pageDirty = 0;
             gViewer2D.prevPage = MOVIE_PAGE_COUNT;
             gViewer2D.phase++;
         }
         break;
-    case 1:
+    case MOVIE_VIEWER_RUN:
         buttons = g_PadInput[0].trg;
         if (buttons & INPUT_BUTTON_UP) {
             if (--gViewer2D.pageCursor < 0) {
@@ -696,7 +718,7 @@ void viewer2D_movieViewer(void) {
             }
             viewer2D_selectMovie();
         } else if (buttons & INPUT_BUTTON_B) {
-            gViewer2D.phase = 0;
+            gViewer2D.phase = MOVIE_VIEWER_LOAD;
             currentDrawingItem->func = viewer2D_menu;
         }
         break;
@@ -729,7 +751,7 @@ void viewer2D_movieViewerControls(void) {
         }
         viewer2D_selectMovie();
     } else if (buttons & INPUT_BUTTON_B) {
-        gViewer2D.phase = 0;
+        gViewer2D.phase = MOVIE_VIEWER_LOAD;
         currentDrawingItem->func = viewer2D_menu;
     }
 }
