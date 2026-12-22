@@ -4,6 +4,19 @@
 #include "mssbTypes.h"
 #include "game/ball/collision_primitives.h"
 
+// Passed to liveBallHitPhysics(mode).
+typedef enum _LIVE_BALL_PHYSICS_MODE {
+    LIVE_BALL_PHYSICS_FRAME = 0,           // a normal frame: the frame counters advance
+    LIVE_BALL_PHYSICS_NO_FRAME = 1,        // a fielder's throw path is recalculated, and the frame counters do not advance
+} LIVE_BALL_PHYSICS_MODE;
+
+// Passed to estimateAndSetFutureCoords(mode).
+typedef enum _FUTURE_COORDS_MODE {
+    FUTURE_COORDS_MODE_AT_CONTACT = 0,         // the ball has just been hit: sets the landing spot and the height at 33 m
+    FUTURE_COORDS_MODE_IN_FLIGHT = 1,          // the ball is in play: sets the landing spot if it is in the air
+    FUTURE_COORDS_MODE_PREDICTED_SWING = 2,    // a swing not yet made, from the pitch's position with the batter's power
+} FUTURE_COORDS_MODE;
+
 void chompCollision_processStarHitVariables(void);
 void ballState_thrown_to_holding(void);
 void incrementBallFramesInsidePlant(void);

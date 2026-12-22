@@ -73,7 +73,7 @@ void ballPhysics(void) {
             if (g_Ball.ballState == BALL_STATE_HELD) {
                 updateFrameCountersAndBallPastCoordinatesWhenFielderHoldingBall();
             } else if (g_Ball.framesSinceHit >= 0) {
-                liveBallHitPhysics(0);
+                liveBallHitPhysics(LIVE_BALL_PHYSICS_FRAME);
             }
         }
     }
@@ -442,7 +442,7 @@ void setLiveBallVariablesAfterContact(void) {
                 g_Batter.predictedHitOutcome = PREDICTED_HIT_OUTCOME_FOUL_BUNT;
             }
         }
-        estimateAndSetFutureCoords(0);
+        estimateAndSetFutureCoords(FUTURE_COORDS_MODE_AT_CONTACT);
         classifyHit();
         if (g_Ball.autoFielderAvoidDropSpotForPeachesStarHit != 0) {
             if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_PEACH) {
@@ -789,10 +789,10 @@ void estimateAndSetFutureCoords(int mode) {
     u8 secondPass = FALSE;
 
     for (;;) {
-        if (mode == 1) {
+        if (mode == FUTURE_COORDS_MODE_IN_FLIGHT) {
             framesOnGround = g_Ball.framesOnGroundUntilPickedUp;
         }
-        if (mode == 2) {
+        if (mode == FUTURE_COORDS_MODE_PREDICTED_SWING) {
             x = g_Pitcher.hitEstimateStartPos.x;
             y = g_Pitcher.hitEstimateStartPos.y;
             z = g_Pitcher.hitEstimateStartPos.z;
@@ -882,10 +882,10 @@ void estimateAndSetFutureCoords(int mode) {
                     g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x = x;
                     g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z = z;
                     g_Ball.landingSpotAngle = calculateAngleFromCoordinates(x, z);
-                    if (mode == 0) {
+                    if (mode == FUTURE_COORDS_MODE_AT_CONTACT) {
                         g_Ball.landingSpotLocation.x = x;
                         g_Ball.landingSpotLocation.z = z;
-                    } else if (mode == 1 && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR) {
+                    } else if (mode == FUTURE_COORDS_MODE_IN_FLIGHT && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR) {
                         g_Ball.landingSpotLocation.x = x;
                         g_Ball.landingSpotLocation.z = z;
                     }
@@ -996,7 +996,7 @@ void estimateAndSetFutureCoords(int mode) {
                 g_Ball.physicsSubstruct.futureCoordsAndDist[counter].dist =
                     SQ(g_Ball.physicsSubstruct.futureCoordsAndDist[counter].pos.x) +
                     SQ(g_Ball.physicsSubstruct.futureCoordsAndDist[counter].pos.z);
-                if (mode == 0 && g_Ball.hitHeightAt33m < 0.0f &&
+                if (mode == FUTURE_COORDS_MODE_AT_CONTACT && g_Ball.hitHeightAt33m < 0.0f &&
                     g_Ball.physicsSubstruct.futureCoordsAndDist[counter].dist > 1089.0f) {
                     g_Ball.hitHeightAt33m = g_Ball.physicsSubstruct.futureCoordsAndDist[counter].pos.y;
                 }
@@ -1007,13 +1007,13 @@ void estimateAndSetFutureCoords(int mode) {
             g_Ball.physicsSubstruct.futureCoordsAndDist[counter].dist =
                 dolsqrtf2(g_Ball.physicsSubstruct.futureCoordsAndDist[counter].dist);
         }
-        if (mode == 0 && g_Ball.hitHeightAt33m < 0.0f) {
+        if (mode == FUTURE_COORDS_MODE_AT_CONTACT && g_Ball.hitHeightAt33m < 0.0f) {
             g_Ball.hitHeightAt33m = 0.0f;
         }
         if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR) {
             g_Ball.physicsSubstruct.hitLandingSpotDistFromHome =
                 VEC_LENGTH_XZ(&g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot);
-            if (mode == 2) {
+            if (mode == FUTURE_COORDS_MODE_PREDICTED_SWING) {
                 estimateWhereBallWillHitWall(TRUE);
             }
             if (g_Ball.framesUntilBallHitsGround < 360) {
@@ -1030,7 +1030,7 @@ void estimateAndSetFutureCoords(int mode) {
                 g_Ball.unused_frameHitGetsAboveY_1_3 = 0;
             }
         }
-        if (mode == 2) {
+        if (mode == FUTURE_COORDS_MODE_PREDICTED_SWING) {
             classifyHit();
         }
 
@@ -1539,7 +1539,7 @@ void estimateTimeForThrowToReachTarget(void) {
 
 // .text:0x0000A970 size:0xAD0 mapped:0x80649A04
 void liveBallHitPhysics(int mode) {
-    if (mode != 1) {
+    if (mode != LIVE_BALL_PHYSICS_NO_FRAME) {
         SATURATING_INCREMENT(g_Ball.framesSinceHit);
 
         if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_IN_AIR) {
@@ -1643,7 +1643,7 @@ void liveBallHitPhysics(int mode) {
         return;
     }
 
-    estimateAndSetFutureCoords(1);
+    estimateAndSetFutureCoords(FUTURE_COORDS_MODE_IN_FLIGHT);
 
     if (g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_NONE) {
         BOOL ballHandled = FALSE;

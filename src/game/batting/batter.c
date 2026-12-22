@@ -1836,7 +1836,7 @@ void calculateBallVelocityAcceleration(void) {
             g_Ball.physicsSubstruct.acceleration.x = -g_Ball.physicsSubstruct.acceleration.x;
         }
     }
-    estimateAndSetFutureCoords(2);
+    estimateAndSetFutureCoords(FUTURE_COORDS_MODE_PREDICTED_SWING);
 }
 
 // UNUSED .text:0x000102C8 size:0x1A8 mapped:0x8064f35c
