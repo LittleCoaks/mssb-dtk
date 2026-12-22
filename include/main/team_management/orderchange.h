@@ -4,6 +4,15 @@
 #include "mssbTypes.h"
 #include "main/ui/File_0x80034e20.h"
 
+/* Sound effects of the team management menus. The values are the game's sound ids. */
+typedef enum _TM_SOUND {
+    TM_SOUND_CURSOR = 0x1B7,     // cursor moved, or a page or row changed
+    TM_SOUND_CONFIRM = 0x1B8,    // picked, or a choice taken
+    TM_SOUND_BACK = 0x1B9,       // a menu closed, or a choice dropped
+    TM_SOUND_DENIED = 0x1BA,     // a press that does nothing here
+    TM_SOUND_MENU_OPEN = 0x1BF,  // a menu or popup opened
+} TM_SOUND;
+
 s8 teamManagement_getCursorPosForPosition(u8 team, int position);
 void transferStatsToInMemRoster(u8 team);
 int randRangeInclusive(int a, int b);
