@@ -667,7 +667,7 @@ static inline s32 getOffsetBone(CharacterModel* obj, int part) {
     if (obj != NULL) {
         return obj->partBones[part];
     }
-    return 0xFFFF;
+    return NO_BONE;
 }
 
 static inline Vec setActorBoneRange(u16 slot, u16 start, u16 end) {
@@ -725,7 +725,7 @@ static inline BOOL loadRecordAnimBank(void) {
     if (hugeAnimStruct.bankLoadStep == 0) {
         s32 k;
 
-        for (k = 0; k < 9; k++) {
+        for (k = 0; k < ACTOR_SLOT_BATTER; k++) {
             if (BANK_CHAR_ID(k) < 0) {
                 break;
             }
@@ -778,7 +778,7 @@ static inline int loadSlotAnimBank(int slot) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             rec->eventBank = hugeAnimStruct.animBanks[0];
             loadCharacterSelectAnimFile(rec->charId, (s32)rec->eventBank);
-        } else if (slot >= 9) {
+        } else if (slot >= ACTOR_SLOT_BATTER) {
             rec->eventBank = hugeAnimStruct.animBanks[0];
             ARAMTransfer(&((MatchFileDescriptor*)characterFiles)[rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_EVENT], (s32)rec->eventBank, 0, 0);
         } else {
@@ -809,7 +809,7 @@ static inline s32 getAnimBone(CharacterModel* obj, int which) {
     if (obj != NULL) {
         return obj->partBones[which];
     }
-    return 0xFFFF;
+    return NO_BONE;
 }
 /* The slot's buffer for one animation file: five words per model slot from hugeAnimStruct+0x2CEC. */
 void initCharacterActorEntry(ActorObjectEntry* entry, u16 buffer, u16 slot, ActorLayout* layout, void* anim, int arg5);
@@ -1120,7 +1120,7 @@ void attachPropToBone36(s32 index, s32 hand) {
         return;
     }
     bone = obj->partBones[36];
-    if (bone == 0xFFFF) {
+    if (bone == NO_BONE) {
         return;
     }
     if (hand < 0 || hand >= 5) {
@@ -1143,7 +1143,7 @@ void attachPropToBone36(s32 index, s32 hand) {
 void updateSpecialCharacterParts(void) {
     s32 i;
 
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         CharacterModel* obj = hugeAnimStruct.objects[i];
         ActorObjectEntry* entry;
 
@@ -1196,7 +1196,7 @@ u32 getDrawingActorObject(void) {
 void clearAllActorTevCallbacks(void) {
     s32 i;
 
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         clearObjectField5C(i);
     }
 }
@@ -1270,7 +1270,7 @@ void releaseFielderObjects(void) {
     s32 idx;
     s32 i;
 
-    for (idx = 0; idx < 9; idx++) {
+    for (idx = 0; idx < ACTOR_SLOT_BATTER; idx++) {
         if (hugeAnimStruct.objectPtrs[idx] != NULL && hugeAnimStruct.objectPtrs[idx]->handPose != NULL &&
             hugeAnimStruct.objectPtrs[idx]->objIndex == idx) {
             pose = hugeAnimStruct.objectPtrs[idx]->handPose;
@@ -1385,7 +1385,7 @@ void releaseAnimObject(int index) {
         (*slot)->active = 0;
     }
     *slot = NULL;
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         if (hugeAnimStruct.slotOwner[i] == index) {
             hugeAnimStruct.slotOwner[i] = -1;
         }
@@ -1977,20 +1977,20 @@ int loadLineupEndOfGameBanks(int team) {
     if (BANK_LOOP_STEP == 0) {
         BANK_LOOP_STEP = 1;
         *(s8*)&BANK_OBJECT = -1;
-        for (j = 0; j < 9; j++) {
+        for (j = 0; j < ACTOR_SLOT_BATTER; j++) {
             BANK_CHAR_ID(j) = -1;
         }
     }
 
     if (BANK_LOOP_STEP == 1) {
         for (i = 0; i <= 8; i++) {
-            for (j = 0; j < 9; j++) {
+            for (j = 0; j < ACTOR_SLOT_BATTER; j++) {
                 if (hugeAnimStruct.objectPtrs[i]->charId == BANK_CHAR_ID(j)) {
                     hugeAnimStruct.objectPtrs[i]->eventBank = hugeAnimStruct.animBanks[j + 5];
                     break;
                 }
             }
-            if (j >= 9) {
+            if (j >= ACTOR_SLOT_BATTER) {
                 hugeAnimStruct.bankLoadStep = 0;
                 BANK_LOOP_STEP = 2;
                 BANK_OBJECT = i;
@@ -2140,7 +2140,7 @@ int loadRunnerActor(int team, int idx, int slot) {
             }
             if (handPoseGroupWanted[3] != 0) {
                 hugeAnimStruct.loadState = 4;
-            } else if (handPoseGroupWanted[4] != 0 && slot == 9) {
+            } else if (handPoseGroupWanted[4] != 0 && slot == ACTOR_SLOT_BATTER) {
                 hugeAnimStruct.loadState = 4;
             } else {
                 hugeAnimStruct.loadState = 5;
@@ -2171,14 +2171,14 @@ int loadRunnerActor(int team, int idx, int slot) {
         return 0;
     }
 
-    if (slot == 9) {
+    if (slot == ACTOR_SLOT_BATTER) {
         MODEL_REQUEST_RESULT = requestCharacterModel(team, idx, 1, slot, 1, CHAR_ID_NONE);
     } else {
         MODEL_REQUEST_RESULT = requestCharacterModel(team, idx, 1, slot, 0, CHAR_ID_NONE);
     }
     result = MODEL_REQUEST_RESULT;
     if (MODEL_REQUEST_RESULT != 0) {
-        if (slot == 9) {
+        if (slot == ACTOR_SLOT_BATTER) {
             hugeAnimStruct.loadState = 2;
             return 0;
         }
@@ -2199,18 +2199,18 @@ int loadLineupFieldingBanks(int team) {
 
         BANK_LOOP_STEP = 1;
         *(s8*)&BANK_OBJECT = -1;
-        for (j = 0; j < 9; j++) {
+        for (j = 0; j < ACTOR_SLOT_BATTER; j++) {
             used[j] = 0;
         }
         for (i = 0; i <= 8; i++) {
-            for (j = 0; j < 9; j++) {
+            for (j = 0; j < ACTOR_SLOT_BATTER; j++) {
                 if (hugeAnimStruct.objectPtrs[i] != NULL && hugeAnimStruct.objectPtrs[i]->charId == BANK_CHAR_ID(j)) {
                     used[j] = 1;
                     break;
                 }
             }
         }
-        for (j = 0; j < 9; j++) {
+        for (j = 0; j < ACTOR_SLOT_BATTER; j++) {
             if (used[j] == 0) {
                 BANK_CHAR_ID(j) = -1;
             }
@@ -2219,13 +2219,13 @@ int loadLineupFieldingBanks(int team) {
 
     if (BANK_LOOP_STEP == 1) {
         for (i = 0; i <= 8; i++) {
-            for (j = 0; j < 9; j++) {
+            for (j = 0; j < ACTOR_SLOT_BATTER; j++) {
                 if (hugeAnimStruct.objectPtrs[i]->charId == BANK_CHAR_ID(j)) {
                     hugeAnimStruct.objectPtrs[i]->fielderBank = hugeAnimStruct.animBanks[j + 5];
                     break;
                 }
             }
-            if (j >= 9) {
+            if (j >= ACTOR_SLOT_BATTER) {
                 hugeAnimStruct.bankLoadStep = 0;
                 BANK_LOOP_STEP = 2;
                 BANK_OBJECT = i;
@@ -2346,17 +2346,17 @@ BOOL loadLineupCharacters(int team) {
         LOAD_HAND_STEPS();
     }
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < ACTOR_SLOT_BATTER; i++) {
         if (hugeAnimStruct.objectPtrs[i] == NULL) {
             continue;
         }
 
-        for (k = 0; k < 9; k++) {
+        for (k = 0; k < PLAYERS_PER_TEAM; k++) {
             if (inMemRoster[team][lineUpInfoStruct[team][k].rosterSlot].stats.CharID == hugeAnimStruct.objectPtrs[i]->charId) {
                 break;
             }
         }
-        if (k < 9) {
+        if (k < PLAYERS_PER_TEAM) {
             continue;
         }
 
@@ -2383,7 +2383,7 @@ BOOL loadLineupCharacters(int team) {
         {
             s32 j;
 
-            for (j = 0; j < 13; j++) {
+            for (j = 0; j < HUGE_ANIM_OBJECT_COUNT; j++) {
                 if (hugeAnimStruct.slotOwner[j] == i) {
                     hugeAnimStruct.slotOwner[j] = -1;
                 }
@@ -2393,7 +2393,7 @@ BOOL loadLineupCharacters(int team) {
 
     {
         u8 state = LINEUP_LOAD_STEP;
-        for (k = 0; k < 9; k++) {
+        for (k = 0; k < PLAYERS_PER_TEAM; k++) {
             if ((s8)state == lineUpInfoStruct[team][k].fieldingPosition) {
                 break;
             }
@@ -2787,7 +2787,7 @@ BOOL stepCharacterModelLoad(u8* state, s32 slot, E(u8, CHAR_ID) charId, u8 team,
             roster = &inMemRoster[team][player];
             obj->fieldingArm = roster->stats.FieldingArm;
             obj->battingStance = roster->stats.BattingStance;
-            obj->isBatter = (objIndex == 9);
+            obj->isBatter = (objIndex == ACTOR_SLOT_BATTER);
             if (variant == 0) {
                 fileIndex++;
             }
@@ -2795,7 +2795,7 @@ BOOL stepCharacterModelLoad(u8* state, s32 slot, E(u8, CHAR_ID) charId, u8 team,
                 memcpy(obj->modelData, hugeAnimStruct.loadSlots[2].dest, hugeAnimStruct.loadSlots[2]._4);
                 goto finish;
             }
-            if (objIndex >= 10 && objIndex <= 12 && variant == 0 && hugeAnimStruct.loadSlots[0].index == charId) {
+            if (objIndex >= ACTOR_SLOT_FIRST_RUNNER && objIndex <= ACTOR_SLOT_FIRST_RUNNER + 2 && variant == 0 && hugeAnimStruct.loadSlots[0].index == charId) {
                 memcpy(obj->modelData, hugeAnimStruct.loadSlots[0].dest, hugeAnimStruct.loadSlots[0]._4);
                 goto finish;
             }
@@ -2876,7 +2876,7 @@ void setupCharacterModel(CharacterModel* obj, s32 slot, s32 mode, void (*callbac
     memset(obj->partBones, 0xFF, sizeof(obj->partBones));
     for (i = 0; i < boneCount; i++) {
         boneId = entry->actor->boneArray[i]->boneID;
-        if (boneId != 0xFFFF) {
+        if (boneId != NO_BONE) {
             obj->partBones[boneId] = i;
         }
     }
@@ -2888,7 +2888,7 @@ void setupCharacterModel(CharacterModel* obj, s32 slot, s32 mode, void (*callbac
     callDSInsertListObject((UnkB2B4C*)entry->actor, bone);
     obj->actor = entry->actor;
     bone = obj->partBones[3];
-    if (bone != 0xFFFF) {
+    if (bone != NO_BONE) {
         fn_800B2B54((UnkB2B4C*)obj->actor, bone, 13);
     }
     storeActorDrawArgs(entry, 4, (u32)hugeAnimStruct.lights[0], (u32)hugeAnimStruct.lights[1], (u32)hugeAnimStruct.lights[2], (u32)hugeAnimStruct.lights[3]);
@@ -2897,26 +2897,26 @@ void setupCharacterModel(CharacterModel* obj, s32 slot, s32 mode, void (*callbac
     entry->speed = 0.5f;
     entry->speedPending = 1;
     bone = obj->partBones[3];
-    if (bone != 0xFFFF) {
+    if (bone != NO_BONE) {
         ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
         MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     bone = obj->partBones[2];
-    if (bone != 0xFFFF) {
+    if (bone != NO_BONE) {
         ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
         MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     bone = obj->partBones[1];
-    if (bone != 0xFFFF) {
+    if (bone != NO_BONE) {
         ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
         MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     bone = obj->partBones[36];
-    if (bone != 0xFFFF) {
+    if (bone != NO_BONE) {
         ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
     }
     bone = obj->partBones[46];
-    if (bone != 0xFFFF) {
+    if (bone != NO_BONE) {
         ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
         MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
@@ -3032,30 +3032,30 @@ void fn_80017DBC(CharacterModel* obj, int slot) {
     bone = obj->partBones[36];
     callDSInsertListObject((UnkB2B4C*)entry->actor, bone);
     bone = obj->partBones[3];
-    if (bone != 0xFFFF) {
+    if (bone != NO_BONE) {
         fn_800B2B54((UnkB2B4C*)obj->actor, bone, 13);
     }
     bone = obj->partBones[3];
-    if (bone != 0xFFFF) {
+    if (bone != NO_BONE) {
         ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
         MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     bone = obj->partBones[2];
-    if (bone != 0xFFFF) {
+    if (bone != NO_BONE) {
         ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
         MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     bone = obj->partBones[1];
-    if (bone != 0xFFFF) {
+    if (bone != NO_BONE) {
         ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
         MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     bone = obj->partBones[36];
-    if (bone != 0xFFFF) {
+    if (bone != NO_BONE) {
         ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
     }
     bone = obj->partBones[46];
-    if (bone != 0xFFFF) {
+    if (bone != NO_BONE) {
         ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
         MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
@@ -3261,7 +3261,7 @@ void loadBallModelsTask(void) {
 
     switch (task->step) {
     case 0:
-        if (g_d_GameSettings.GameModeSelected == 6) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             hugeAnimStruct.actLayout = ARAMTransfer(&BallModelFiles[1], 0, 0, 0);
         } else {
             hugeAnimStruct.actLayout = ARAMTransfer(BallModelFiles, 0, 0, 0);
@@ -4003,7 +4003,7 @@ void restoreAnimationStructures(void) {
     CharacterModel* obj;
 
     memcpy(hugeAnimStruct.pool, destAnimStructs, sizeof(hugeAnimStruct.pool));
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         obj = hugeAnimStruct.objects[i];
         if (obj != NULL) {
             if (obj->drawMode != 0 || i <= 8) {
@@ -4062,9 +4062,9 @@ s32 countHalfUnitStepsToGround(int index, int mode) {
         if (obj != NULL) {
             bone = obj->partBones[part];
         } else {
-            bone = 0xFFFF;
+            bone = NO_BONE;
         }
-        if (bone == 0xFFFF) {
+        if (bone == NO_BONE) {
             diff = 0.0f;
         } else {
             maybeTransformVectorByAnimationMatrix(*(void**)((u8*)hugeAnimStruct.actorTables[0] + obj->actorSlot * 0x90 + 0x34), bone, &v);
@@ -4137,9 +4137,9 @@ BOOL getAnimationCollisionOffset(int animIdx, int node, Vec* out) {
     if (obj != NULL) {
         bone = obj->partBones[node];
     } else {
-        bone = 0xFFFF;
+        bone = NO_BONE;
     }
-    if (bone == 0xFFFF) {
+    if (bone == NO_BONE) {
         return FALSE;
     }
 
@@ -4442,7 +4442,7 @@ void advanceCharacterAnimations(u32* changedMask) {
     s32 i;
 
     *changedMask = 0;
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         f32 time;
         f32 animTime;
         s32 bone;
@@ -4464,9 +4464,9 @@ void advanceCharacterAnimations(u32* changedMask) {
         if (hugeAnimStruct.objects[i] != NULL) {
             bone = hugeAnimStruct.objectPtrs[i]->partBones[4];
         } else {
-            bone = 0xFFFF;
+            bone = NO_BONE;
         }
-        if (bone != 0xFFFF) {
+        if (bone != NO_BONE) {
             animTime = getActorBoneAnimTime(hugeAnimStruct.actorTables[0]->entries[obj->actorSlot].actor, bone);
         }
         obj->animFrame = (s16)(animTime / obj->speed);
@@ -4526,7 +4526,7 @@ void advanceCharacterAnimations(u32* changedMask) {
 void resetCharacterAnimStates(void) {
     s32 i;
 
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         CharacterModel* p = &hugeAnimStruct.poolObjects[i];
 
         p->prevAnimId = -1;
@@ -5345,7 +5345,7 @@ void resetGameStadiumStateOnExit(void) {
 void resetAnimObjects(void) {
     int i;
 
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         CharacterModel* obj = &hugeAnimStruct.poolObjects[i];
 
         obj->active = 0;
@@ -5369,7 +5369,7 @@ void resetAnimObjects(void) {
         obj->rotation.z = 0.0f;
         obj->forcedAnimFrame = -1;
     }
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         if (hugeAnimStruct.objects[i] != NULL) {
             hugeAnimStruct.objectPtrs[i]->active = 1;
         }
