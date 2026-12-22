@@ -263,7 +263,7 @@ void mapObject_warpAppear_start(MapObject *obj) {
 
     mapObject_setVisible(obj->index, 1);
     idx = obj->index;
-    if (idx == 0x19) {
+    if (idx == MAP_OBJECT_WARP_A) {
         mapObject_setWarpAAnim(obj->index, 1);
     } else {
         mapObject_setWarpBAnim(obj->index, 1);
@@ -296,7 +296,7 @@ void mapObject_warpUse_start(MapObject *obj) {
 
     mapObject_setVisible(obj->index, 1);
     idx = obj->index;
-    if (idx == 0x19) {
+    if (idx == MAP_OBJECT_WARP_A) {
         mapObject_setWarpAAnim(obj->index, 3);
     } else {
         mapObject_setWarpBAnim(obj->index, 3);
