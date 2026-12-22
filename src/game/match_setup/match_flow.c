@@ -1257,15 +1257,15 @@ void endOfGameCheck(int afterRunScored) {
                 if (g_Scores.scores[0].total >= g_Scores.scores[1].total) {
                     return;
                 }
-                g_Scores.winnerCd = WINNER_CD_SIDE_1;
+                g_Scores.winnerCd = 1;
                 g_GameLogic.EventTriggers_EndOfGame = 1;
                 g_GameLogic.winType = WIN_TYPE_2;
             } else if (g_Scores.scores[0].total < g_Scores.scores[1].total) {
-                g_Scores.winnerCd = WINNER_CD_SIDE_1;
+                g_Scores.winnerCd = 1;
                 g_GameLogic.EventTriggers_EndOfGame = 1;
                 g_GameLogic.winType = WIN_TYPE_2;
             } else if (g_Scores.scores[0].total > g_Scores.scores[1].total) {
-                g_Scores.winnerCd = WINNER_CD_SIDE_0;
+                g_Scores.winnerCd = 0;
                 g_GameLogic.EventTriggers_EndOfGame = 1;
                 g_GameLogic.winType = WIN_TYPE_1;
             } else {
@@ -1288,7 +1288,7 @@ void endOfGameCheck(int afterRunScored) {
             diff = g_Scores.scores[g_GameLogic.battingTeamIsHome].total -
                    g_Scores.scores[g_GameLogic.fieldingTeamIsHome].total;
             if (diff >= g_Scores.mercyThreshold) {
-                g_Scores.winnerCd = WINNER_CD_SIDE_1;
+                g_Scores.winnerCd = 1;
                 g_GameLogic.EventTriggers_EndOfGame = 1;
                 g_GameLogic.winType = WIN_TYPE_6;
                 QueueTextToDisplay(HUD_BANNER_MERCY_END, 0);
@@ -1296,7 +1296,7 @@ void endOfGameCheck(int afterRunScored) {
                 if (diff > -g_Scores.mercyThreshold) {
                     return;
                 }
-                g_Scores.winnerCd = WINNER_CD_SIDE_0;
+                g_Scores.winnerCd = 0;
                 g_GameLogic.EventTriggers_EndOfGame = 1;
                 g_GameLogic.winType = WIN_TYPE_5;
                 QueueTextToDisplay(HUD_BANNER_MERCY_END, 0);
@@ -1307,7 +1307,7 @@ void endOfGameCheck(int afterRunScored) {
             if (g_Scores.scores[0].total >= g_Scores.scores[1].total) {
                 return;
             }
-            g_Scores.winnerCd = WINNER_CD_SIDE_1;
+            g_Scores.winnerCd = 1;
             g_GameLogic.EventTriggers_EndOfGame = 1;
             g_GameLogic.winType = WIN_TYPE_3;
         } else {
@@ -1322,7 +1322,7 @@ void endOfGameCheck(int afterRunScored) {
                 g_Scores.mercyThreshold) {
                 return;
             }
-            g_Scores.winnerCd = WINNER_CD_SIDE_1;
+            g_Scores.winnerCd = 1;
             g_GameLogic.EventTriggers_EndOfGame = 1;
             g_GameLogic.winType = WIN_TYPE_6;
             QueueTextToDisplay(HUD_BANNER_MERCY_END, 0);
@@ -1348,7 +1348,7 @@ void challenge_onGameEnd(void) {
     int b = tracker->opponentCaptain;
 
     if (!g_d_GameSettings.exhibitionMatchInd) {
-        if (g_Scores.winnerCd <= WINNER_CD_SIDE_1) {
+        if (g_Scores.winnerCd <= 1) {
             if (g_Scores.winnerCd ^ (g_GameLogic.homeTeamInd == scoutState.humanTeam)) {
                 if ((tracker->stage >= 4 && b == CHALLENGE_CAPTAIN_BOWSER) ||
                     (tracker->stage >= 5 && (int)tracker->finalBowserMatch == 1 && a == CHALLENGE_CAPTAIN_BOWSER)) {

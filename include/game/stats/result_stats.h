@@ -3,12 +3,9 @@
 
 #include "mssbTypes.h"
 
-// g_Scores.winnerCd is an index into g_Scores.scores: side 0 is the side that bats in the top half of an inning,
-// side 1 the side that bats in the bottom half. Which team is home is not settled here.
+// g_Scores.winnerCd is 0 or 1 for the winning side, or WINNER_CD_TIE. Which side is home is not settled, so 0 and 1 stay bare.
 typedef enum _WINNER_CD {
     WINNER_CD_NONE = -1,
-    WINNER_CD_SIDE_0 = 0,
-    WINNER_CD_SIDE_1 = 1,
     WINNER_CD_TIE = 2,
 } WINNER_CD;
 
