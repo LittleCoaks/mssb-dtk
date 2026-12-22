@@ -12,7 +12,7 @@
 #include "main/frontend/game_settings_screen.h"
 
 extern GameSetUpStep gameSetUpStep;
-u8 lbl_802E4BB0[0x10];
+u8 unused_gameSettingsCopy[0x10];
 UIRecordDescriptor gameSetupUIRecords[90] = {
     { 0, 0x10E, { 0 }, 0xFFFFFFFF, 1, 19, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 0x10D, { 0 }, 0xFFFFFFFF, 1, 7, 0, 1, { 0 }, 1, 0 },
@@ -652,15 +652,15 @@ void gameSetup_init(void) {
     s32 captain;
 
     for (i = 0; i < 4; i++) {
-        lbl_802E4BB0[i * 4] = gameSettings.control[i][0];
-        lbl_802E4BB0[i * 4 + 1] = gameSettings.control[i][1];
-        lbl_802E4BB0[i * 4 + 2] = gameSettings.control[i][2];
-        lbl_802E4BB0[i * 4 + 3] = gameSettings.control[i][3];
+        unused_gameSettingsCopy[i * 4] = gameSettings.control[i][0];
+        unused_gameSettingsCopy[i * 4 + 1] = gameSettings.control[i][1];
+        unused_gameSettingsCopy[i * 4 + 2] = gameSettings.control[i][2];
+        unused_gameSettingsCopy[i * 4 + 3] = gameSettings.control[i][3];
     }
     scene = (MenuScene*)currentDrawingItem;
-    lbl_802E4BB0[2] = gameSettings.value[GAME_SETTING_STAR_SKILLS];
-    lbl_802E4BB0[3] = gameSettings.value[GAME_SETTING_INNINGS];
-    lbl_802E4BB0[4] = gameSettings.value[GAME_SETTING_MERCY];
+    unused_gameSettingsCopy[2] = gameSettings.value[GAME_SETTING_STAR_SKILLS];
+    unused_gameSettingsCopy[3] = gameSettings.value[GAME_SETTING_INNINGS];
+    unused_gameSettingsCopy[4] = gameSettings.value[GAME_SETTING_MERCY];
     for (i = 0; i < 4; i++) {
         gameSetupScreenState.selected[i] = gameSettings.cursor[i];
     }

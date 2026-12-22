@@ -2970,7 +2970,7 @@ change. Project data went from 40.43% to 43.48%.
 
 | Unit | Range added | Objects |
 |---|---|---|
-| `frontend/mb_subfunc.c` | `.bss 0x802E4CE8-0x802E5200`, `.sbss 0x803CBD18-0x803CBD30` | `lbl_802E4CE8[16][0x50]`, nine small globals |
+| `frontend/mb_subfunc.c` | `.bss 0x802E4CE8-0x802E5200`, `.sbss 0x803CBD18-0x803CBD30` | `unqueuedStreamTracks[16][0x50]`, nine small globals |
 | `file/disk_read.c` | `.bss 0x802E9F80-0x802EAF80` | disk-read thread stack |
 | `file/dvd_init.c` | `.bss 0x802EAF80-0x802ECFC0` | `thread2Stack`, `readThreadStack`, `loaderFileInfo` |
 | `graphics/graphic.c` | `.bss 0x802ED140-0x802EF140` | draw-thread stack (`static`, the unit uses `-common on`) |
@@ -3029,7 +3029,7 @@ symbol had to be split or trimmed to the object's real size:
 - `sprt.c`: `lbl_802FE918` and `lbl_802FF978` each hold a second array.
 - `file/dvd_init.c`: `lbl_802EAF80` (`0x2040`) is two `0x1000` stacks and
   `loaderFileInfo`.
-- `mb_subfunc.c`: `lbl_802E4CE8` `0x518` to `0x500`; `lbl_803CBD24` `0xC` to `0x8`.
+- `mb_subfunc.c`: `unqueuedStreamTracks` `0x518` to `0x500`; `lbl_803CBD24` `0xC` to `0x8`.
 
 ### `dvdsys.c` and `file/dvd_init.c` are probably one TU
 
@@ -3303,7 +3303,7 @@ Lessons from this pass:
 - `-common on` makes every large uninitialised non-static global in the
   file a common, which moves the file's other `.bss`. Make globals read
   only in that file `static` (screen_capture's `UITexture`, shadow_blob's
-  `g_ShadowBlobTable`, mb_subfunc's `lbl_802E4CE8`, rep_7920's u16 pair,
+  `g_ShadowBlobTable`, mb_subfunc's `unqueuedStreamTracks`, rep_7920's u16 pair,
   title_screen's `lbl_2_bss_B2C0`). In the DOL, globals of 8 bytes or less
   stay in `.sbss`. The RELs have no small data, so there every
   non-static global turns common.

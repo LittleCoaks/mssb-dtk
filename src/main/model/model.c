@@ -1310,7 +1310,7 @@ static inline void swapShortPairsNonEmpty(ShortsTableOwner* owner, u16 (*pairs)[
     } while (pairs[++i][0] != SHORT_TABLE_END);
 }
 void advanceCharacterAnimations(u32* changedMask);
-extern int fn_80024C6C(void* obj, int which);
+extern int getHandMorphTarget(void* obj, int which);
 extern void ACTGetBoneMtx(Actor* actor, u16 bone, Mtx out);
 extern void GXSetCurrentGXThread(void);
 extern void fn_8003414C(MtxPtr camera);
@@ -5475,21 +5475,21 @@ static inline void applyModelEffects(ModelLoadObject* obj, ActorObjectEntry* ent
         if (anim >= 0x3A && anim <= 0x3C && obj->battingStance == 0) {
             modelEntry = (StadiumModel*)&hugeAnimStruct.modelEntries[owner->blocks[0].slot].actor;
             fn_80024FA4(modelEntry, owner->blocks[0].file, (u8*)&owner->blocks[1].control,
-                        fn_80024C6C(obj, 0));
+                        getHandMorphTarget(obj, 0));
 
             /* The second file still comes from the original owner. */
             current = obj->owner;
             modelEntry = (StadiumModel*)&hugeAnimStruct.modelEntries[current->blocks[1].slot].actor;
             fn_80024FA4(modelEntry, owner->blocks[1].file, (u8*)&current->blocks[0].control,
-                        fn_80024C6C(obj, 1));
+                        getHandMorphTarget(obj, 1));
         } else {
             modelEntry = (StadiumModel*)&hugeAnimStruct.modelEntries[owner->blocks[0].slot].actor;
             fn_80024FA4(modelEntry, owner->blocks[0].file, (u8*)&owner->blocks[0].control,
-                        fn_80024C6C(obj, 1));
+                        getHandMorphTarget(obj, 1));
             owner = obj->owner;
             modelEntry = (StadiumModel*)&hugeAnimStruct.modelEntries[owner->blocks[1].slot].actor;
             fn_80024FA4(modelEntry, owner->blocks[1].file, (u8*)&owner->blocks[1].control,
-                        fn_80024C6C(obj, 0));
+                        getHandMorphTarget(obj, 0));
         }
     }
 }
