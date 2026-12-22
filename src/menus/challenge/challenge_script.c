@@ -638,7 +638,6 @@ void fn_2_6AF80(s32 index, u8 value);
 s32 fn_2_6AFD4(s32 index);
 extern u8 *lbl_2_bss_1A823C;
 
-// Work area behind menuWork (the 0x190000 window).
 #define SCRIPT() (menuWork->eventPc)
 
 static inline void advanceScript(s32 words) {

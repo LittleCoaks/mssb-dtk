@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #include "menus/challenge/challenge_screen.h"
 #include "menus/challenge/challenge_work.h"
+#include "menus/challenge/challenge_tables.h"
 #include "main/challenge/unlocks.h"
 #include "static/menu_control.h"
 #include "static/UnknownHomes_Static.h"
@@ -80,46 +81,29 @@ void fn_2_8ACB0(s32 idx, s32 val);
 #define DRAW_STATE(node) (*(s8 *)&(node)->unk_28)
 #define SCENE_STATE (((MenuControl *)lbl_2_bss_1A823C)->sceneState)
 
-typedef struct ChallengeSelectionTask {
-    u8 _00[0x0C];
-    /* 0x0C */ DrawingSceneStruct *parent;
-    u8 _10[4];
-    /* 0x14 */ u16 _14;
-    u8 _16[0x28 - 0x16];
-    /* 0x28 */ s8 state;
-} ChallengeSelectionTask;
-
 #define DEBUG_PAD (g_PadInput[menuWork->activePort])
 #define CHALLENGE challengeState
 #define CHALLENGE_BYTES ((u8 *)CHALLENGE)
 #define SCOUT_COUNT(character) (*(s8 *)&(character)->scoutFlagsAchieved)
 #define SCOUT_REQUIRED(character) ((character)->scoutFlagPointer->flagsRequired[CHALLENGE->difficulty][CHALLENGE->captain])
 
-typedef struct ChallengeMapRecord {
-    u8 kind;
-    u8 state;
-    u8 unknown2;
-    s8 variant;
-    u8 unknown4[6];
-} ChallengeMapRecord;
-
-static inline ChallengeMapRecord *challengeMapRecord(s32 index) {
-    return &((ChallengeMapRecord *)(CHALLENGE_BYTES + 0x40F0))[index];
+static inline ChallengeMapNode *challengeMapNode(s32 index) {
+    return &((ChallengeMapNode *)CHALLENGE->_40EE)[index];
 }
 
 // .text:0x0001CF94 size:0x4AC mapped:0x8065C028
 void challengeDebug_editScoutFlagsTask(void) {
-    ChallengeSelectionTask *node = (ChallengeSelectionTask *)currentDrawingItem;
+    ChallengeTask *node = (ChallengeTask *)currentDrawingItem;
     ChallengeTrackingStruct *character;
     s32 j;
     s32 i;
 
-    switch (node->state) {
+    switch (node->phase) {
     case 0:
         menuWork->debugCharacterRow = 0;
         menuWork->debugCharacterScroll = 0;
         menuWork->debugCharacterCount = NUM_CHOOSABLE_CHARACTERS;
-        node->state = 1;
+        node->phase = 1;
         break;
     case 1:
         if (DEBUG_PAD.rep == INPUT_BUTTON_UP || DEBUG_PAD.rep == INPUT_BUTTON_DOWN) {
@@ -137,8 +121,8 @@ void challengeDebug_editScoutFlagsTask(void) {
             }
         }
         if (DEBUG_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
-            node->_14 = 16;
-            node->state = 2;
+            node->timer = 16;
+            node->phase = 2;
         }
         if (DEBUG_PAD.trg & INPUT_TRIGGER_L) {
             for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
@@ -163,9 +147,9 @@ void challengeDebug_editScoutFlagsTask(void) {
         }
         break;
     case 2:
-        node->parent->state = 1;
+        node->parent->childResult = 1;
         removeCurrentDrawingItem();
-        node->state = 0;
+        node->phase = 0;
         break;
     }
 }
@@ -283,14 +267,14 @@ void challengeDebug_editStarMissionsTask(void) {
 // .text:0x0001C714 size:0x14C mapped:0x8065B7A8
 void challenge_markCaptainAreaBeaten(s32 idx) {
     u8 *q;
-    ChallengeMapRecord *record;
+    ChallengeMapNode *record;
     s32 i;
     u32 mask;
 
-    for (i = 0; i < 51; i++) {
-        record = challengeMapRecord(i);
-        if (idx == record->kind && (record->state == 1 || record->state == 0)) {
-            if (record->unknown2 == 0 && CHALLENGE->captain != idx) {
+    for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
+        record = challengeMapNode(i);
+        if (idx == record->area && (record->state == 1 || record->state == 0)) {
+            if (record->eventKind == 0 && CHALLENGE->captain != idx) {
                 if (CHALLENGE->captain == CHALLENGE_CAPTAIN_BOWSER) {
                     record->state = 3;
                 } else {
@@ -299,13 +283,13 @@ void challenge_markCaptainAreaBeaten(s32 idx) {
             } else {
                 record->state = 0;
             }
-            record = challengeMapRecord(i);
-            if (record->unknown2 == 2) {
+            record = challengeMapNode(i);
+            if (record->eventKind == 2) {
                 record->state = 0;
             }
         }
-        record = challengeMapRecord(i);
-        if (record->kind == 6 || record->kind == 7 || record->kind == 8) {
+        record = challengeMapNode(i);
+        if (record->area == 6 || record->area == 7 || record->area == 8) {
             record->state = 0;
             CHALLENGE_BYTES[0x4412] = TRUE;
             CHALLENGE_BYTES[0x4413] = TRUE;
@@ -329,14 +313,14 @@ void challenge_markCaptainAreaBeaten(s32 idx) {
 // .text:0x0001C5C8 size:0x14C mapped:0x8065B65C
 void fn_2_1C5C8(s32 idx) {
     u8 *q;
-    ChallengeMapRecord *record;
+    ChallengeMapNode *record;
     s32 i;
     u32 mask;
 
-    for (i = 0; i < 51; i++) {
-        record = challengeMapRecord(i);
-        if (idx == record->kind && (record->state == 1 || record->state == 0)) {
-            if (record->unknown2 == 0 && CHALLENGE->captain != idx) {
+    for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
+        record = challengeMapNode(i);
+        if (idx == record->area && (record->state == 1 || record->state == 0)) {
+            if (record->eventKind == 0 && CHALLENGE->captain != idx) {
                 if (CHALLENGE->captain == CHALLENGE_CAPTAIN_BOWSER) {
                     record->state = 3;
                 } else {
@@ -345,13 +329,13 @@ void fn_2_1C5C8(s32 idx) {
             } else {
                 record->state = 0;
             }
-            record = challengeMapRecord(i);
-            if (record->unknown2 == 2) {
+            record = challengeMapNode(i);
+            if (record->eventKind == 2) {
                 record->state = 0;
             }
         }
-        record = challengeMapRecord(i);
-        if (record->kind == 6 || record->kind == 7 || record->kind == 8) {
+        record = challengeMapNode(i);
+        if (record->area == 6 || record->area == 7 || record->area == 8) {
             record->state = 0;
             CHALLENGE_BYTES[0x4412] = TRUE;
             CHALLENGE_BYTES[0x4413] = TRUE;
@@ -376,17 +360,17 @@ void fn_2_1C5C8(s32 idx) {
 void challenge_markMinigameAreaBeaten(s32 idx) {
     s32 i;
 
-    for (i = 0; i < 51; i++) {
-        if (idx == challengeMapRecord(i)->kind &&
-            (challengeMapRecord(i)->state == 1 || challengeMapRecord(i)->state == 0)) {
+    for (i = 0; i < CHALLENGE_MAP_NODE_COUNT; i++) {
+        if (idx == challengeMapNode(i)->area &&
+            (challengeMapNode(i)->state == 1 || challengeMapNode(i)->state == 0)) {
             if (CHALLENGE->captain == CHALLENGE_CAPTAIN_BOWSER) {
-                if (challengeMapRecord(i)->unknown2 == 1) {
-                    challengeMapRecord(i)->state = 3;
+                if (challengeMapNode(i)->eventKind == 1) {
+                    challengeMapNode(i)->state = 3;
                 } else {
-                    challengeMapRecord(i)->state = 0;
+                    challengeMapNode(i)->state = 0;
                 }
             } else {
-                challengeMapRecord(i)->state = 0;
+                challengeMapNode(i)->state = 0;
             }
         }
     }
