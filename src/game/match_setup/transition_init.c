@@ -60,7 +60,7 @@ void graphicsFunction_nonMiniGame(void) {
             hideAllFielderModels();
             hideAllRunnerModels();
             clearStarPowerAnimFlag();
-            g_UnkSound_32718._07 = 0;
+            g_UnkSound_32718._07 = HUD_BANNER_NONE;
         } else {
             ballAnimations();
             displayBallTrail();
@@ -95,7 +95,7 @@ void initMatchAnimationState(void) {
 }
 
 // .text:0x0006C13C size:0x14 mapped:0x806AB1D0
-void clearInningEndingKind(void) {
+void clearInningOverBannerFlag(void) {
     g_Scores._C3 = 0;
 }
 
@@ -109,8 +109,8 @@ void clearVsMatchupFlag(void) {
 void resetPlayAnimFlags(void) {
     *(s16*)&animRelated[0x90] = -1;
     *(s16*)&animRelated[0x92] = 0;
-    animRelated[MATCH_HUD_REPEATED_BANNERS] = 0;
-    animRelated[MATCH_HUD_TOY_FIELD_TEXT_5_SHOWN] = 0;
+    animRelated[MATCH_HUD_OUT_BANNERS] = 0;
+    animRelated[MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED] = 0;
     animRelated[MATCH_HUD_SCOUT_COUNTDOWN_SHOWN] = 0;
 }
 
@@ -149,7 +149,7 @@ void syncAnimObjectsToFieldersAndRunners(void) {
     clearAnimationRelatedPointers();
     hideAllFielderModels();
     hideAllRunnerModels();
-    g_UnkSound_32718._07 = 0;
+    g_UnkSound_32718._07 = HUD_BANNER_NONE;
     for (i = 0; i < TRANSITION_OBJECT_COUNT; i++) {
         if (g_pCutsceneState->setupIndex[i] < 0) {
             continue;

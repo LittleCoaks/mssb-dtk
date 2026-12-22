@@ -1603,65 +1603,65 @@ void inGameEventBanner_init(void) {
     s16 theirScore;
     int nearLead;
 
-    if (g_UnkSound_32718._07 == 13 && animRelated[MATCH_HUD_SCORE_POPUP] != 0) {
+    if (g_UnkSound_32718._07 == HUD_BANNER_GAME_END && animRelated[MATCH_HUD_SCORE_POPUP] != 0) {
         return;
     }
     scene->eventId = g_UnkSound_32718._07;
     elementIndex = hudEventTimings[scene->eventId].elementIndex;
     if (g_d_GameSettings.minigamesEnabled == 0 && (elementIndex == 0xBB || elementIndex == 0xFD)) {
-        if (++animRelated[MATCH_HUD_REPEATED_BANNERS] == 2) {
-            scene->eventId = 0x17;
+        if (++animRelated[MATCH_HUD_OUT_BANNERS] == 2) {
+            scene->eventId = HUD_BANNER_DOUBLE_PLAY;
         }
-        if (animRelated[MATCH_HUD_REPEATED_BANNERS] == 3) {
-            scene->eventId = 0x18;
+        if (animRelated[MATCH_HUD_OUT_BANNERS] == 3) {
+            scene->eventId = HUD_BANNER_TRIPLE_PLAY;
         }
         elementIndex = hudEventTimings[scene->eventId].elementIndex;
     }
     switch (g_UnkSound_32718._07) {
-    case 1:
+    case HUD_BANNER_OUT:
         playSoundEffect(0x15C);
         break;
-    case 2:
+    case HUD_BANNER_SAFE:
         playSoundEffect(0x15D);
         break;
-    case 5:
+    case HUD_BANNER_SIDE_OVER:
         playSoundEffect(0x165);
         break;
-    case 8:
+    case HUD_BANNER_STRIKE:
         playSoundEffect(0x15A);
         break;
-    case 9:
+    case HUD_BANNER_BALL:
         playSoundEffect(0x15B);
         break;
-    case 10:
+    case HUD_BANNER_WALK:
         playSoundEffect(0x162);
         break;
-    case 11:
+    case HUD_BANNER_HIT_BY_PITCH:
         playSoundEffect(0x163);
         break;
-    case 12:
+    case HUD_BANNER_GAME_START:
         playSoundEffect(0x15E);
         break;
     case 18:
         playSoundEffect(0x15C);
         break;
-    case 14:
+    case HUD_BANNER_PAUSED:
         playSoundEffect(0x15F);
         break;
-    case 13:
-    case 17:
+    case HUD_BANNER_GAME_END:
+    case HUD_BANNER_MERCY_END:
         playSoundEffect(0x160);
         break;
-    case 3:
+    case HUD_BANNER_FOUL:
         playSoundEffect(0x164);
         break;
-    case 4:
+    case HUD_BANNER_FAIR:
         playSoundEffect(0x166);
         break;
-    case 6:
+    case HUD_BANNER_INFIELD_FLY:
         playSoundEffect(0x167);
         break;
-    case 21:
+    case HUD_BANNER_TOY_FIELD_NEXT_TURN:
         if (audioFileDescriptors[0x398] == 1) {
             SND_VOICEID voice;
 
@@ -1677,15 +1677,15 @@ void inGameEventBanner_init(void) {
                           : stadiumHazardSoundMix[stadiumID * 0x1E + 0x33]);
         }
         break;
-    case 16:
+    case HUD_BANNER_STRIKEOUT:
         playSoundEffect(0x15A);
         break;
-    case 22:
+    case HUD_BANNER_BUNT_STRIKEOUT:
         playSoundEffect(0x164);
         break;
     }
     hudEventBannerRecords[0].elementIndex = elementIndex;
-    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD && scene->eventId == 0xF) {
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD && scene->eventId == HUD_BANNER_HOME_RUN) {
         nearLead = 0;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             hudEventBannerRecords[0].elementIndex =
@@ -1719,7 +1719,7 @@ void inGameEventBanner_init(void) {
             }
         }
     }
-    if (scene->eventId == 0x15) {
+    if (scene->eventId == HUD_BANNER_TOY_FIELD_NEXT_TURN) {
         hudEventBannerRecords[0].tag = 0xE;
     } else {
         hudEventBannerRecords[0].tag = 2;
@@ -1746,7 +1746,7 @@ void inGameEventBanner_update(void) {
     if (animRelated[MATCH_HUD_REMOVE_ALL] != 0 || g_Stats.replayInd != 0) {
         goto remove;
     }
-    if (scene->eventId == 0xF) {
+    if (scene->eventId == HUD_BANNER_HOME_RUN) {
         if (REC(scene, 0)->unk69[0] == 2) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 insertSceneTask(toyFieldHud_runsScoredBannerInit, 2);
@@ -1798,7 +1798,7 @@ void inGameEventBanner_update(void) {
             }
         }
     }
-    if (scene->eventId == 0x10 || scene->eventId == 0x16) {
+    if (scene->eventId == HUD_BANNER_STRIKEOUT || scene->eventId == HUD_BANNER_BUNT_STRIKEOUT) {
         if (scene->frameCount == 0x23) {
             playSoundEffect(0x15C);
         }
@@ -2201,7 +2201,7 @@ void scoutMissionCountdown_update(void) {
             return;
         }
     } else {
-        if (g_UnkSound_32718._07 == 0 || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
+        if (g_UnkSound_32718._07 == HUD_BANNER_NONE || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
             REC(scene, 0)->playMode = UI_PLAY_FORWARD;
         }
         if (animRelated[MATCH_HUD_REMOVE_ALL] == 0 && scoutState.scoutCountdown != 0 &&
@@ -2332,7 +2332,7 @@ void scoutMissionProgress_update(void) {
     int k;
 
     if (animRelated[MATCH_HUD_REMOVE_ALL] == 0) {
-        if (g_UnkSound_32718._07 == 0 || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
+        if (g_UnkSound_32718._07 == HUD_BANNER_NONE || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
             REC(scene, 0)->playMode = UI_PLAY_FORWARD;
             REC(scene, 2)->playMode = UI_PLAY_FORWARD;
             REC(scene, 3)->playMode = UI_PLAY_FORWARD;
@@ -2532,7 +2532,7 @@ void graphics_ShowScoreUpdateOnRBI_ongoing(void) {
     if (!(animRelated[MATCH_HUD_REMOVE_ALL] != 0 || (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION && g_GameLogic._125 == 9) ||
         (g_GameLogic.gameStatus == GAME_STATUS_END_OF_GAME && g_GameLogic._125 == 4) ||
         (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE && (g_GameLogic._125 == 0xA || g_GameLogic._125 == 0xB)) ||
-        ((g_UnkSound_32718._07 == 7 || g_UnkSound_32718._07 == 0x14) && scene->frameCount > 30) ||
+        ((g_UnkSound_32718._07 == HUD_BANNER_GROUND_RULE_DOUBLE || g_UnkSound_32718._07 == HUD_BANNER_BALL_DEAD) && scene->frameCount > 30) ||
         g_GameLogic.gameStatus == GAME_STATUS_TRANSITION || g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_TO_MINIGAME_START ||
         (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && scene->frameCount > 90))) {
         updateRBIScoreDigits(scene);

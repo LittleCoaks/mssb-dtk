@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/animation/animation_dispatch.h"
+#include "game/animation/character_anims.h"
 #include "game/animation/animation_init.h"
 #include "game/challenge/star_mission_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -198,10 +199,11 @@ static u8 lbl_3_data_6604[0x2C] = {
 };
 static u8 slidingCatchThrowWindow[2] = { 0x0A, 0x1E };
 static s16 lbl_3_data_6634[8] = { 0x30, 0x32, 0x32, 0x50, 0x50, 0x19, 0x25, 0x25 };
+// [0 centre, 1 and 2 the two sides][low, middle, high]
 static s16 catchAnimations[3][3] = {
-    { 0x13, 0x12, 0x11 },
-    { 0x19, 0x18, 0x17 },
-    { 0x16, 0x15, 0x14 },
+    { CHARACTER_ANIM_CATCH_CENTRE_LOW, CHARACTER_ANIM_CATCH_CENTRE_MIDDLE, CHARACTER_ANIM_CATCH_CENTRE_HIGH },
+    { CHARACTER_ANIM_CATCH_SIDE_B_LOW, CHARACTER_ANIM_CATCH_SIDE_B_MIDDLE, CHARACTER_ANIM_CATCH_SIDE_B_HIGH },
+    { CHARACTER_ANIM_CATCH_SIDE_A_LOW, CHARACTER_ANIM_CATCH_SIDE_A_MIDDLE, CHARACTER_ANIM_CATCH_SIDE_A_HIGH },
 };
 static u8 catchAnimHoldFrames ATTRIBUTE_ALIGN(4) = 0x14;
 static s16 catchAnimContactFrames[2] = { 0x05, 0x14 };
@@ -292,7 +294,7 @@ void resetAndRunAnimations(int arg) {
         slot->rootMotionActive = 0;
         slot->throwState = 0;
         slot->tagAnimPlaying = 0;
-        slot->catchAnimId = 0;
+        slot->catchAnimId = CHARACTER_ANIM_FIELD_STANCE;
         slot->_47 = 0;
         slot->pendingCatchAnimation = 0;
         slot->catchAnimPlaying = 0;
@@ -487,8 +489,8 @@ void updateFielderAndBatterAnimState(void) {
         g_Pitcher.pitcherCoord.z = g_UnkAnimation_31EAC[0].target.z;
         if (pitcherObj != NULL) {
             animId = pitcherObj->animId;
-            if (animId == 0x40 || animId == 0x42 || (animId == 0x41 && pitcherObj->framesLeft < 0x1E) ||
-                (animId == 0x43 && pitcherObj->framesLeft < 0x1E)) {
+            if (animId == CHARACTER_ANIM_WINDUP || animId == CHARACTER_ANIM_WINDUP_CURVE || (animId == CHARACTER_ANIM_AFTER_PITCH && pitcherObj->framesLeft < 0x1E) ||
+                (animId == CHARACTER_ANIM_AFTER_PITCH_CURVE && pitcherObj->framesLeft < 0x1E)) {
                 g_Pitcher.pitchDeliveryAnimationPlaying = 1;
             } else {
                 g_Pitcher.pitchDeliveryAnimationPlaying = 0;
@@ -505,7 +507,7 @@ void updateFielderAndBatterAnimState(void) {
         }
 
         if (lbl_3_common_bss_32220.reaction == BATTER_REACTION_NONE) {
-            if (batterObj != NULL && (batterObj->animId == 0x4B || batterObj->animId == 0x66)) {
+            if (batterObj != NULL && (batterObj->animId == CHARACTER_ANIM_BATTER_STANCE || batterObj->animId == CHARACTER_ANIM_BATTER_FIDGET)) {
                 g_Batter.noSwingAnimationInd = 1;
             } else {
                 g_Batter.noSwingAnimationInd = 0;
@@ -513,23 +515,23 @@ void updateFielderAndBatterAnimState(void) {
         }
 
         if (batterObj != NULL) {
-            if (batterObj->animId == 0x67) {
+            if (batterObj->animId == CHARACTER_ANIM_WALK_UP) {
                 g_Batter.beginningOfABAnimationOccuring = 1;
             } else {
                 g_Batter.beginningOfABAnimationOccuring = 0;
             }
 
             if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
-                if (batterObj->animId == 0x4D) {
+                if (batterObj->animId == CHARACTER_ANIM_SLAP_SWING) {
                     lbl_3_common_bss_32220.swingAnim = 1;
                     lbl_3_common_bss_32220.swingAnimFrames++;
-                } else if (batterObj->animId == 0x53) {
+                } else if (batterObj->animId == CHARACTER_ANIM_CHARGE_SWING) {
                     lbl_3_common_bss_32220.swingAnim = 2;
                     lbl_3_common_bss_32220.swingAnimFrames++;
-                } else if (batterObj->animId == 0x50) {
+                } else if (batterObj->animId == CHARACTER_ANIM_SLAP_FOLLOW_THROUGH) {
                     lbl_3_common_bss_32220.swingAnim = 3;
                     lbl_3_common_bss_32220.swingAnimFrames++;
-                } else if (batterObj->animId == 0x54) {
+                } else if (batterObj->animId == CHARACTER_ANIM_CHARGE_FOLLOW_THROUGH) {
                     lbl_3_common_bss_32220.swingAnim = 4;
                     lbl_3_common_bss_32220.swingAnimFrames++;
                 } else if (lbl_3_common_bss_32220.swingAnim != 0) {
@@ -542,7 +544,7 @@ void updateFielderAndBatterAnimState(void) {
                 }
             }
 
-            if (batterObj->animId == 0x5E || (u16)(batterObj->animId - 0x5F) <= 2 || batterObj->animId == 0x62) {
+            if (batterObj->animId == CHARACTER_ANIM_STRUCK_OUT_SLAP || (u16)(batterObj->animId - CHARACTER_ANIM_STRUCK_OUT_LOOKING) <= 2 || batterObj->animId == CHARACTER_ANIM_HIT_BY_PITCH) {
                 lbl_3_common_bss_32220.reactionFramesLeft = batterObj->framesLeft;
             }
         }
@@ -568,7 +570,7 @@ void matchAnimations(void) {
             minigameIdleAnimations();
         } else {
             for (i = 0; i < 13; i++) {
-                AnimateCharacter(i, 2, 1, 1, 0, 0, 0, 0);
+                AnimateCharacter(i, CHARACTER_ANIM_STAND, 1, 1, 0, 0, 0, 0);
             }
         }
         return;
@@ -626,7 +628,7 @@ void minigameAnimations(void) {
          g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING) &&
         !(g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL && status == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY)) {
         for (i = 0; i < 4; i++) {
-            AnimateCharacter(i, 2, 1, 1, 0, 0, 0, 0);
+            AnimateCharacter(i, CHARACTER_ANIM_STAND, 1, 1, 0, 0, 0, 0);
         }
         return;
     }
@@ -675,14 +677,14 @@ void minigameIdleAnimations(void) {
                 flag = 1;
             }
             if (g_Minigame.selectSlots[i].loadedCharID < 0) {
-                AnimateCharacter(idx, 0x69, 1, 1, 1, 0, flag, 0);
+                AnimateCharacter(idx, CHARACTER_ANIM_MENU_IDLE, 1, 1, 1, 0, flag, 0);
             } else if (g_Minigame.selectSlots[i].confirmedInd != 0) {
-                if (obj->animId == 0x69) {
-                    AnimateCharacter(idx, 0x6A, 0, 1, 1, 0, flag, 0);
-                    QueueCharacterAnimation(idx, 0x6B, 1, 1, 0, flag, -1);
+                if (obj->animId == CHARACTER_ANIM_MENU_IDLE) {
+                    AnimateCharacter(idx, CHARACTER_ANIM_MENU_CONFIRM, 0, 1, 1, 0, flag, 0);
+                    QueueCharacterAnimation(idx, CHARACTER_ANIM_MENU_HAPPY, 1, 1, 0, flag, -1);
                 }
             } else {
-                AnimateCharacter(idx, 0x69, 1, 1, 1, 0, flag, 0);
+                AnimateCharacter(idx, CHARACTER_ANIM_MENU_IDLE, 1, 1, 1, 0, flag, 0);
             }
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
                 break;
@@ -789,11 +791,11 @@ void minigameEndOfGameAnimations(void) {
                 flag = FALSE;
             }
             if (us80893314[2 + k] == 0) {
-                AnimateCharacter(idx, 0x69, 1, 1, 1, 0, flag, 0);
+                AnimateCharacter(idx, CHARACTER_ANIM_MENU_IDLE, 1, 1, 1, 0, flag, 0);
             } else if (us80893314[2 + k] == 1) {
-                AnimateCharacter(idx, 0x6F, 1, 1, 1, 0, flag, 0);
+                AnimateCharacter(idx, CHARACTER_ANIM_LOSE_WAIT, 1, 1, 1, 0, flag, 0);
             } else {
-                AnimateCharacter(idx, 0x72, 1, 1, 1, 0, flag, 0);
+                AnimateCharacter(idx, CHARACTER_ANIM_DRAW_WAIT, 1, 1, 1, 0, flag, 0);
             }
             if (!g_d_GameSettings.minigamesEnabled) {
                 break;
@@ -826,20 +828,20 @@ void minigameEndOfGameAnimations(void) {
                 charId = g_Minigame.playerSlots.charID[k];
             }
             if (us80893314[2 + k] == 0) {
-                AnimateCharacter(idx, 0x6D, 0, 1, 1, 0, flag, -1);
-                QueueCharacterAnimation(idx, 0x6B, 1, 1, 0, flag, -1);
+                AnimateCharacter(idx, CHARACTER_ANIM_WIN, 0, 1, 1, 0, flag, -1);
+                QueueCharacterAnimation(idx, CHARACTER_ANIM_MENU_HAPPY, 1, 1, 0, flag, -1);
                 playCharacterSound(charId, 7);
             } else if (us80893314[2 + k] == 1) {
-                AnimateCharacter(idx, 0x70, 0, 1, 1, 0, flag, -1);
-                QueueCharacterAnimation(idx, 0x71, 1, 1, 0, flag, -1);
+                AnimateCharacter(idx, CHARACTER_ANIM_LOSE, 0, 1, 1, 0, flag, -1);
+                QueueCharacterAnimation(idx, CHARACTER_ANIM_LOSE_LOOP, 1, 1, 0, flag, -1);
                 if (g_Minigame.miniGameNumberOfParticipants > 1) {
                     playCharacterSoundScaled(charId, 9);
                 } else {
                     playCharacterSound(charId, 9);
                 }
             } else {
-                AnimateCharacter(idx, 0x73, 0, 1, 1, 0, flag, -1);
-                QueueCharacterAnimation(idx, 0x74, 1, 1, 0, flag, -1);
+                AnimateCharacter(idx, CHARACTER_ANIM_DRAW, 0, 1, 1, 0, flag, -1);
+                QueueCharacterAnimation(idx, CHARACTER_ANIM_DRAW_LOOP, 1, 1, 0, flag, -1);
             }
             if (!g_d_GameSettings.minigamesEnabled) {
                 break;
@@ -871,9 +873,9 @@ void pitcherAnimation(void) {
 
     obj = ANIM_OBJ(idx);
     if (obj != NULL) {
-        if (obj->animId == 0x44 && obj->frame == 1) {
+        if (obj->animId == CHARACTER_ANIM_PITCHER_STRUCK_OUT_BATTER && obj->frame == 1) {
             playCharacterSound(obj->charId, 4);
-        } else if (obj->animId == 0x45 && obj->frame == 1) {
+        } else if (obj->animId == CHARACTER_ANIM_PITCHER_WALKED_BATTER && obj->frame == 1) {
             playCharacterSound(obj->charId, 3);
         }
     }
@@ -883,7 +885,7 @@ void pitcherAnimation(void) {
           (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL && status == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY) ||
           (status == GAME_STATUS_PAUSED && us80893314[0] != 0))) {
         if (g_d_GameSettings.minigamesEnabled && status == GAME_STATUS_TRANSITION_MINIGAME_TO_BATTING) {
-            AnimateCharacter(idx, 0x3F, 1, 2, 1, 0, flag, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 2, 1, 0, flag, -1);
             us80893310.state = 1;
         } else {
             us80893310.state = 0;
@@ -925,13 +927,13 @@ void pitcherAnimation(void) {
             }
         }
         if (stage == 2) {
-            AnimateCharacter(idx, 0x46, 0, 1, 1, 0, flag, 0);
-            QueueCharacterAnimation(idx, 0x3F, 1, 1, 0, flag, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_TIRED, 0, 1, 1, 0, flag, 0);
+            QueueCharacterAnimation(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 1, 0, flag, -1);
         } else if (stage == 1) {
-            AnimateCharacter(idx, 0x48, 0, 1, 1, 0, flag, 0);
-            QueueCharacterAnimation(idx, 0x3F, 1, 1, 0, flag, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_TAKES_MOUND, 0, 1, 1, 0, flag, 0);
+            QueueCharacterAnimation(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 1, 0, flag, -1);
         } else {
-            AnimateCharacter(idx, 0x3F, 1, 1, 1, 0, flag, 0);
+            AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 1, 1, 0, flag, 0);
             us80893310.state = 1;
         }
         return;
@@ -941,17 +943,17 @@ void pitcherAnimation(void) {
         if (us80893310.state != 1) {
             if (!(g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_PITCHING &&
                   g_Practice.instructionNumber < 0 && g_Practice.guidedPracticeCompletionRelated != 0)) {
-                if (obj->nextAnimId != 0x41 && obj->nextAnimId != 0x43) {
+                if (obj->nextAnimId != CHARACTER_ANIM_AFTER_PITCH && obj->nextAnimId != CHARACTER_ANIM_AFTER_PITCH_CURVE) {
                     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
                         if (g_Minigame.soloMinigameDifficulty != 3) {
-                            AnimateCharacter(idx, 0x3F, 1, 1, 1, 0, flag, 0xC);
+                            AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 1, 1, 0, flag, 0xC);
                         } else if (g_Minigame.miniGameTurnCounter == 0) {
-                            AnimateCharacter(idx, 0x3F, 1, 1, 1, 0, flag, 0xC);
+                            AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 1, 1, 0, flag, 0xC);
                         } else {
-                            AnimateCharacter(idx, 0x3F, 1, 2, 1, 0, flag, 0xC);
+                            AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 2, 1, 0, flag, 0xC);
                         }
                     } else {
-                        AnimateCharacter(idx, 0x3F, 1, 2, 1, 0, flag, 0xC);
+                        AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 2, 1, 0, flag, 0xC);
                     }
                 }
             }
@@ -966,8 +968,8 @@ void pitcherAnimation(void) {
         us80893310.timer = (us80893310.timer < 0x7FFE) ? (s16)(us80893310.timer + 1) : 0x7FFF;
         if (us80893310.timer > 0x244 && g_Ball.StaticRandomInt1 % 0x78 == 0) {
             us80893310.timer = 0;
-            AnimateCharacter(idx, 0x47, 0, 2, 1, 0, flag, -1);
-            QueueCharacterAnimation(idx, 0x3F, 1, 1, 0, flag, 0xC);
+            AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_FIDGET, 0, 2, 1, 0, flag, -1);
+            QueueCharacterAnimation(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 1, 0, flag, 0xC);
         }
         return;
     }
@@ -976,11 +978,11 @@ void pitcherAnimation(void) {
     if (g_Pitcher.pitchTotalTimeCounter == 1) {
         stage = 1;
         if (g_Pitcher.ChargePitchType >= 1 || g_Pitcher.TypeOfPitch != 0) {
-            AnimateCharacter(idx, 0x40, 0, 1, 1, 0, flag, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_WINDUP, 0, 1, 1, 0, flag, -1);
             stage = 0;
             g_Pitcher.windupCountdownUntilBallReleased = g_Pitcher.pitchWindUpCountDown;
         } else {
-            AnimateCharacter(idx, 0x42, 0, 1, 1, 0, flag, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_WINDUP_CURVE, 0, 1, 1, 0, flag, -1);
             g_Pitcher.windupCountdownUntilBallReleased = g_Pitcher.curvePitchWindupFrames;
         }
         if (obj->charId == 0xB || obj->charId == 0x1B) {
@@ -988,9 +990,9 @@ void pitcherAnimation(void) {
         }
         if (obj->charId == 3 || obj->charId == 0xE || (u8)(obj->charId - 0x25) <= 1 ||
             characterStaticIndexes[obj->charId].requirementRow == 0x17) {
-            QueueCharacterAnimation(idx, 0x3F, 1, 1, 0, flag, 0xC);
+            QueueCharacterAnimation(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 1, 0, flag, 0xC);
         } else {
-            QueueCharacterAnimation(idx, stage + 0x49, 1, 1, 0, flag, -1);
+            QueueCharacterAnimation(idx, stage + CHARACTER_ANIM_PITCH_HOLD, 1, 1, 0, flag, -1);
         }
         us80893310.state = 2;
         return;
@@ -1000,12 +1002,12 @@ void pitcherAnimation(void) {
         if (g_Minigame._1A8C[0] == 0) {
             return;
         }
-        if (obj->animId == 0x40) {
-            AnimateCharacter(idx, 0x41, 0, 1, 1, 0, flag, -1);
+        if (obj->animId == CHARACTER_ANIM_WINDUP) {
+            AnimateCharacter(idx, CHARACTER_ANIM_AFTER_PITCH, 0, 1, 1, 0, flag, -1);
         } else {
-            AnimateCharacter(idx, 0x43, 0, 1, 1, 0, flag, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_AFTER_PITCH_CURVE, 0, 1, 1, 0, flag, -1);
         }
-        QueueCharacterAnimation(idx, 0x3F, 1, 1, 0, flag, 0xC);
+        QueueCharacterAnimation(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 1, 0, flag, 0xC);
         us80893310.state = 3;
         g_Minigame._1A8C[0] = 0;
         return;
@@ -1019,7 +1021,7 @@ void pitcherAnimation(void) {
         if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_PITCHING && g_Practice.instructionNumber < 0 &&
             g_Practice.guidedPracticeCompletionRelated != 0) {
             if (us80893310.state != 4) {
-                AnimateCharacter(idx, 0x44, 0, 2, 1, 0, flag, -1);
+                AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_STRUCK_OUT_BATTER, 0, 2, 1, 0, flag, -1);
             }
             us80893310.state = 4;
             return;
@@ -1029,21 +1031,21 @@ void pitcherAnimation(void) {
 
             if (obj->charId == 3 || obj->charId == 0xE || (u8)(obj->charId - 0x25) <= 1 ||
                 characterStaticIndexes[obj->charId].requirementRow == 0x17) {
-                AnimateCharacter(idx, 0x3F, 1, 2, 1, 0, flag, 0xC);
+                AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 2, 1, 0, flag, 0xC);
                 us80893310.state = 3;
                 return;
             }
-            if (obj->animId == 0x40 || obj->animId == 0x42) {
+            if (obj->animId == CHARACTER_ANIM_WINDUP || obj->animId == CHARACTER_ANIM_WINDUP_CURVE) {
                 variant = 2;
             } else {
                 variant = 1;
             }
-            if (obj->animId == 0x40 || obj->animId == 0x49) {
-                AnimateCharacter(idx, 0x41, 0, variant, 1, 0, flag, 0xC);
+            if (obj->animId == CHARACTER_ANIM_WINDUP || obj->animId == CHARACTER_ANIM_PITCH_HOLD) {
+                AnimateCharacter(idx, CHARACTER_ANIM_AFTER_PITCH, 0, variant, 1, 0, flag, 0xC);
             } else {
-                AnimateCharacter(idx, 0x43, 0, variant, 1, 0, flag, 0xC);
+                AnimateCharacter(idx, CHARACTER_ANIM_AFTER_PITCH_CURVE, 0, variant, 1, 0, flag, 0xC);
             }
-            QueueCharacterAnimation(idx, 0x3F, 1, 1, 0, flag, 0xC);
+            QueueCharacterAnimation(idx, CHARACTER_ANIM_PITCHER_STANCE, 1, 1, 0, flag, 0xC);
             us80893310.state = 3;
         }
     } else if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_HIT) {
@@ -1051,18 +1053,18 @@ void pitcherAnimation(void) {
 
         if ((outcome == AT_BAT_END_STRIKEOUT && us80893310.state != 4) ||
             ((outcome == AT_BAT_END_WALK || outcome == AT_BAT_END_HIT_BY_PITCH) && us80893310.state != 5)) {
-            if (obj->framesLeft == 0 || obj->animId == 0x49 || obj->animId == 0x4A) {
+            if (obj->framesLeft == 0 || obj->animId == CHARACTER_ANIM_PITCH_HOLD || obj->animId == CHARACTER_ANIM_PITCH_HOLD_CURVE) {
                 f32 z, x;
 
                 if (outcome == AT_BAT_END_STRIKEOUT) {
                     if (characterStaticIndexes[obj->charId].requirementRow == 0xB) {
-                        AnimateCharacter(idx, 0x44, 0, 1, 1, 0, flag, 0);
+                        AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_STRUCK_OUT_BATTER, 0, 1, 1, 0, flag, 0);
                     } else {
-                        AnimateCharacter(idx, 0x44, 0, 1, 1, 0, flag, -1);
+                        AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_STRUCK_OUT_BATTER, 0, 1, 1, 0, flag, -1);
                     }
                     us80893310.state = 4;
                 } else {
-                    AnimateCharacter(idx, 0x45, 0, 1, 1, 0, flag, -1);
+                    AnimateCharacter(idx, CHARACTER_ANIM_PITCHER_WALKED_BATTER, 0, 1, 1, 0, flag, -1);
                     us80893310.state = 5;
                 }
                 x = g_UnkAnimation_31EAC[0].target.x;
@@ -1115,12 +1117,12 @@ void batterAnimations(void) {
         return;
     }
 
-    if (obj->animId == 0x5D || (u16)(obj->animId - 0x5E) <= 1 || obj->animId == 0x60) {
+    if (obj->animId == 0x5D || (u16)(obj->animId - CHARACTER_ANIM_STRUCK_OUT_SLAP) <= 1 || obj->animId == CHARACTER_ANIM_STRUCK_OUT_CHARGE) {
         if (obj->frame == 1) {
             playCharacterSound(obj->charId, 10);
         }
     }
-    if (obj->animId == 0x52 || obj->animId == 0x65) {
+    if (obj->animId == CHARACTER_ANIM_HOME_RUN_WATCH || obj->animId == CHARACTER_ANIM_WATCH_PICKOFF) {
         lbl_3_common_bss_32220.reaction = BATTER_REACTION_4;
     }
 
@@ -1128,7 +1130,7 @@ void batterAnimations(void) {
         status = g_FieldingLogic.liveBallReason;
         if (!(status != PICKOFF_STEAL_CODE_PICKOFF && status != PICKOFF_STEAL_CODE_STEAL && status != PICKOFF_STEAL_CODE_UNUSED_3)) {
             if (g_BallsStrikesOuts.outs < 3) {
-                AnimateCharacter(idx, 0x65, 1, 1, 1, 0, hand, 0xA);
+                AnimateCharacter(idx, CHARACTER_ANIM_WATCH_PICKOFF, 1, 1, 1, 0, hand, 0xA);
             }
             goto done;
         }
@@ -1148,14 +1150,14 @@ void batterAnimations(void) {
                         lbl_3_common_bss_32220.hitReactionPlayed = 1;
                     }
                 } else if (g_Batter.predictedHitOutcome == PREDICTED_HIT_OUTCOME_FOUL_BUNT) {
-                    AnimateCharacter(idx, 0x64, 0, 2, 1, 0, hand, -1);
+                    AnimateCharacter(idx, CHARACTER_ANIM_WATCH_FOUL_BUNT, 0, 2, 1, 0, hand, -1);
                     lbl_3_common_bss_32220.hitReactionPlayed = 1;
                 } else if (g_Batter.predictedHitOutcome == PREDICTED_HIT_OUTCOME_FOUL) {
-                    AnimateCharacter(idx, 0x63, 0, 2, 1, 0, hand, -1);
+                    AnimateCharacter(idx, CHARACTER_ANIM_WATCH_FOUL, 0, 2, 1, 0, hand, -1);
                     lbl_3_common_bss_32220.hitReactionPlayed = 1;
                 } else if (g_Batter.predictedHitOutcome == PREDICTED_HIT_OUTCOME_HOME_RUN) {
-                    AnimateCharacter(idx, 0x51, 0, 2, 1, 8, hand, 0);
-                    QueueCharacterAnimation(idx, 0x52, 1, 1, 0, hand, -1);
+                    AnimateCharacter(idx, CHARACTER_ANIM_HOME_RUN_WATCH_START, 0, 2, 1, 8, hand, 0);
+                    QueueCharacterAnimation(idx, CHARACTER_ANIM_HOME_RUN_WATCH, 1, 1, 0, hand, -1);
                     lbl_3_common_bss_32220.hitReactionPlayed = 1;
                 }
                 goto done;
@@ -1179,10 +1181,10 @@ void batterAnimations(void) {
                 trigger = FALSE;
             }
             if (trigger) {
-                AnimateCharacter(idx, 0x67, 0, 1, 1, 0, hand, 0);
-                QueueCharacterAnimation(idx, 0x4B, 1, 1, 0, hand, 0);
+                AnimateCharacter(idx, CHARACTER_ANIM_WALK_UP, 0, 1, 1, 0, hand, 0);
+                QueueCharacterAnimation(idx, CHARACTER_ANIM_BATTER_STANCE, 1, 1, 0, hand, 0);
             } else {
-                AnimateCharacter(idx, 0x4B, 1, 2, 1, 0, hand, 0);
+                AnimateCharacter(idx, CHARACTER_ANIM_BATTER_STANCE, 1, 2, 1, 0, hand, 0);
                 lbl_3_common_bss_32220.hitReactionPlayed = 0;
                 lbl_3_common_bss_32220.idleFrames = 0;
             }
@@ -1191,7 +1193,7 @@ void batterAnimations(void) {
 
         if (g_Ball.totalFramesAtPlay == 3 || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
             if (g_Batter.swingInd == 0 && g_Batter.buntStatus == BUNT_STATUS_NONE) {
-                AnimateCharacter(idx, 0x4B, 1, 2, 1, 0, hand, 0xA);
+                AnimateCharacter(idx, CHARACTER_ANIM_BATTER_STANCE, 1, 2, 1, 0, hand, 0xA);
                 lbl_3_common_bss_32220.hitReactionPlayed = 0;
                 lbl_3_common_bss_32220.idleFrames = 0;
             }
@@ -1205,8 +1207,8 @@ void batterAnimations(void) {
                 if (lbl_3_common_bss_32220.idleFrames > 0x258 && g_Batter.chargeStatus == CHARGE_SWING_STAGE_NONE &&
                     g_Ball.StaticRandomInt1 % 0x78 == 0) {
                     lbl_3_common_bss_32220.idleFrames = 0;
-                    AnimateCharacter(idx, 0x66, 0, 2, 1, 0, hand, -1);
-                    QueueCharacterAnimation(idx, 0x4B, 1, 1, 0, hand, 0xF);
+                    AnimateCharacter(idx, CHARACTER_ANIM_BATTER_FIDGET, 0, 2, 1, 0, hand, -1);
+                    QueueCharacterAnimation(idx, CHARACTER_ANIM_BATTER_STANCE, 1, 1, 0, hand, 0xF);
                 }
             }
         }
@@ -1214,41 +1216,41 @@ void batterAnimations(void) {
         if (g_Batter.chargeStatus != CHARGE_SWING_STAGE_NONE && g_Batter.swingInd == 0) {
             if (g_Pitcher.pitcherActionState != PITCHER_ACTION_STATE_HIT) {
                 if (g_Batter.chargeStatus == CHARGE_SWING_STAGE_RELEASE) {
-                    if (obj->animId != 0x58 && obj->animId != 0x68 && obj->animId != 0x4B) {
-                        if (obj->animId == 0x55) {
-                            AnimateCharacter(idx, 0x58, 1, 1, 1, 0, hand, 0x14);
-                            QueueCharacterAnimation(idx, 0x4B, 1, 1, 0, hand, 0xC);
+                    if (obj->animId != CHARACTER_ANIM_CHARGE_CANCEL && obj->animId != CHARACTER_ANIM_READY_CANCEL && obj->animId != CHARACTER_ANIM_BATTER_STANCE) {
+                        if (obj->animId == CHARACTER_ANIM_CHARGE_HOLD) {
+                            AnimateCharacter(idx, CHARACTER_ANIM_CHARGE_CANCEL, 1, 1, 1, 0, hand, 0x14);
+                            QueueCharacterAnimation(idx, CHARACTER_ANIM_BATTER_STANCE, 1, 1, 0, hand, 0xC);
                         } else {
-                            AnimateCharacter(idx, 0x68, 0, 1, 1, 0, hand, 0x14);
-                            QueueCharacterAnimation(idx, 0x4B, 1, 1, 0, hand, 0xC);
+                            AnimateCharacter(idx, CHARACTER_ANIM_READY_CANCEL, 0, 1, 1, 0, hand, 0x14);
+                            QueueCharacterAnimation(idx, CHARACTER_ANIM_BATTER_STANCE, 1, 1, 0, hand, 0xC);
                         }
                     }
                 } else if (g_Batter.chargeStatus == CHARGE_SWING_STAGE_CHARGEUP && g_Batter.chargeFrames == 1) {
-                    if (obj->animId == 0x4B) {
-                        AnimateCharacter(idx, 0x4C, 0, 3, 1, g_Batter.chargeFrames, hand, 0x14);
+                    if (obj->animId == CHARACTER_ANIM_BATTER_STANCE) {
+                        AnimateCharacter(idx, CHARACTER_ANIM_CHARGE_START, 0, 3, 1, g_Batter.chargeFrames, hand, 0x14);
                     } else {
-                        AnimateCharacter(idx, 0x4C, 0, 3, 1, g_Batter.chargeFrames, hand, 0);
+                        AnimateCharacter(idx, CHARACTER_ANIM_CHARGE_START, 0, 3, 1, g_Batter.chargeFrames, hand, 0);
                     }
-                    QueueCharacterAnimation(idx, 0x55, 1, 1, 0, hand, 0xC);
+                    QueueCharacterAnimation(idx, CHARACTER_ANIM_CHARGE_HOLD, 1, 1, 0, hand, 0xC);
                 }
             }
         } else if (lbl_3_common_bss_32220.readyStanceActive != 0) {
             if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_NO_CONTACT && g_Ball.postPitchResultCounter >= 3) {
                 lbl_3_common_bss_32220.readyStanceActive = 0;
-                if (obj->animId == 0x55) {
-                    AnimateCharacter(idx, 0x58, 0, 1, 1, 0, hand, 0x14);
-                    QueueCharacterAnimation(idx, 0x4B, 1, 1, 0, hand, -1);
+                if (obj->animId == CHARACTER_ANIM_CHARGE_HOLD) {
+                    AnimateCharacter(idx, CHARACTER_ANIM_CHARGE_CANCEL, 0, 1, 1, 0, hand, 0x14);
+                    QueueCharacterAnimation(idx, CHARACTER_ANIM_BATTER_STANCE, 1, 1, 0, hand, -1);
                 } else {
-                    AnimateCharacter(idx, 0x68, 0, 1, 1, 0, hand, 0x14);
-                    QueueCharacterAnimation(idx, 0x4B, 1, 1, 0, hand, 0xC);
+                    AnimateCharacter(idx, CHARACTER_ANIM_READY_CANCEL, 0, 1, 1, 0, hand, 0x14);
+                    QueueCharacterAnimation(idx, CHARACTER_ANIM_BATTER_STANCE, 1, 1, 0, hand, 0xC);
                 }
             } else {
                 lbl_3_common_bss_32220.readyFrames++;
             }
         } else if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_WINDUP && g_Batter.buntStatus == BUNT_STATUS_NONE &&
                    g_Batter.swingInd == 0 && g_Pitcher.windupCountdownUntilBallReleased <= 8) {
-            AnimateCharacter(idx, 0x57, 0, 3, 1, 0, hand, 0x14);
-            QueueCharacterAnimation(idx, 0x56, 1, 1, 0, hand, 0);
+            AnimateCharacter(idx, CHARACTER_ANIM_READY_START, 0, 3, 1, 0, hand, 0x14);
+            QueueCharacterAnimation(idx, CHARACTER_ANIM_READY_HOLD, 1, 1, 0, hand, 0);
             lbl_3_common_bss_32220.readyStanceActive = 1;
             lbl_3_common_bss_32220.readyFrames = 0;
         }
@@ -1257,30 +1259,30 @@ void batterAnimations(void) {
             lbl_3_common_bss_32220.readyStanceActive = 0;
             if (g_Pitcher.strikeOutOrWalk != AT_BAT_END_WALK) {
                 if (g_Batter.missedBuntStatus == 1) {
-                    AnimateCharacter(idx, 0x5C, 0, 1, 1, 0, hand, -1);
-                    QueueCharacterAnimation(idx, 0x4B, 1, 1, 0, hand, 0xA);
+                    AnimateCharacter(idx, CHARACTER_ANIM_BUNT_MISSED, 0, 1, 1, 0, hand, -1);
+                    QueueCharacterAnimation(idx, CHARACTER_ANIM_BATTER_STANCE, 1, 1, 0, hand, 0xA);
                 } else if (g_Batter.buntStatus == BUNT_STATUS_STARTING) {
                     if (g_Pitcher.framesUntilUnhittable > 5 && g_Pitcher.framesUntilUnhittable < 0xF) {
-                        AnimateCharacter(idx, 0x59, 0, 1, 1, 5, hand, -1);
+                        AnimateCharacter(idx, CHARACTER_ANIM_BUNT_START, 0, 1, 1, 5, hand, -1);
                         goto tail;
                     }
-                    AnimateCharacter(idx, 0x59, 0, 1, 1, 0, hand, -1);
+                    AnimateCharacter(idx, CHARACTER_ANIM_BUNT_START, 0, 1, 1, 0, hand, -1);
                 } else if (g_Batter.buntStatus == BUNT_STATUS_SHOWING) {
-                    AnimateCharacter(idx, 0x5A, 0, 2, 1, 0, hand, -1);
+                    AnimateCharacter(idx, CHARACTER_ANIM_BUNT_HOLD, 0, 2, 1, 0, hand, -1);
                 } else if (g_Batter.buntStatus == BUNT_STATUS_LATE && g_Pitcher.pitcherActionState != PITCHER_ACTION_STATE_NO_CONTACT &&
                            g_Pitcher.pitcherActionState != PITCHER_ACTION_STATE_HIT) {
-                    AnimateCharacter(idx, 0x5B, 0, 1, 1, 0, hand, -1);
+                    AnimateCharacter(idx, CHARACTER_ANIM_BUNT_LOWER, 0, 1, 1, 0, hand, -1);
                 } else if (g_Batter.buntStatus == BUNT_STATUS_LATE && g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_NO_CONTACT) {
-                    AnimateCharacter(idx, 0x4B, 1, 2, 1, 0, hand, 0xF);
+                    AnimateCharacter(idx, CHARACTER_ANIM_BATTER_STANCE, 1, 2, 1, 0, hand, 0xF);
                 } else if (g_Batter.buntStatus == BUNT_STATUS_RETREATING || g_Batter.buntStatus == BUNT_STATUS_PULLED_BACK) {
-                    if (obj->animId != 0x4B) {
-                        AnimateCharacter(idx, 0x5B, 0, 1, 1, 0, hand, -1);
+                    if (obj->animId != CHARACTER_ANIM_BATTER_STANCE) {
+                        AnimateCharacter(idx, CHARACTER_ANIM_BUNT_LOWER, 0, 1, 1, 0, hand, -1);
                     }
                 }
             }
-            if (obj->animId == 0x5B && obj->nextAnimId != 0x4B && obj->frame > 0 && g_Batter.buntStatus != BUNT_STATUS_STARTING &&
+            if (obj->animId == CHARACTER_ANIM_BUNT_LOWER && obj->nextAnimId != CHARACTER_ANIM_BATTER_STANCE && obj->frame > 0 && g_Batter.buntStatus != BUNT_STATUS_STARTING &&
                 lbl_3_common_bss_32220.readyStanceActive == 0) {
-                AnimateCharacter(idx, 0x4B, 1, 2, 1, 0, hand, 0xF);
+                AnimateCharacter(idx, CHARACTER_ANIM_BATTER_STANCE, 1, 2, 1, 0, hand, 0xF);
             }
         } else if (g_Batter.swingInd != 0) {
             lbl_3_common_bss_32220.readyStanceActive = 0;
@@ -1294,28 +1296,28 @@ void batterAnimations(void) {
             }
             if (lbl_3_common_bss_32220.swingAnimDelay <= 0 && lbl_3_common_bss_32220.swingAnimStarted == 0) {
                 if (g_Batter.hitGeneralType == 0) {
-                    AnimateCharacter(idx, 0x4D, 0, 1, 1, -lbl_3_common_bss_32220.swingAnimDelay, hand, 2);
-                    QueueCharacterAnimation(idx, 0x50, 0, 1, 0, hand, 0);
+                    AnimateCharacter(idx, CHARACTER_ANIM_SLAP_SWING, 0, 1, 1, -lbl_3_common_bss_32220.swingAnimDelay, hand, 2);
+                    QueueCharacterAnimation(idx, CHARACTER_ANIM_SLAP_FOLLOW_THROUGH, 0, 1, 0, hand, 0);
                 } else {
-                    AnimateCharacter(idx, 0x53, 0, 1, 1, -lbl_3_common_bss_32220.swingAnimDelay, hand, 2);
-                    QueueCharacterAnimation(idx, 0x54, 0, 1, 0, hand, 0);
+                    AnimateCharacter(idx, CHARACTER_ANIM_CHARGE_SWING, 0, 1, 1, -lbl_3_common_bss_32220.swingAnimDelay, hand, 2);
+                    QueueCharacterAnimation(idx, CHARACTER_ANIM_CHARGE_FOLLOW_THROUGH, 0, 1, 0, hand, 0);
                 }
                 lbl_3_common_bss_32220.swingAnimStarted = 1;
             } else {
                 lbl_3_common_bss_32220.swingAnimDelay--;
             }
-            if (obj->animId == 0x50 || obj->animId == 0x54) {
-                if (obj->nextAnimId != 0x4E && obj->nextAnimId != 0x4F && obj->frame > 0) {
-                    if (obj->animId == 0x54) {
-                        AnimateCharacter(idx, 0x4F, 0, 2, 1, 0, hand, -1);
+            if (obj->animId == CHARACTER_ANIM_SLAP_FOLLOW_THROUGH || obj->animId == CHARACTER_ANIM_CHARGE_FOLLOW_THROUGH) {
+                if (obj->nextAnimId != CHARACTER_ANIM_SLAP_RECOVER && obj->nextAnimId != CHARACTER_ANIM_CHARGE_RECOVER && obj->frame > 0) {
+                    if (obj->animId == CHARACTER_ANIM_CHARGE_FOLLOW_THROUGH) {
+                        AnimateCharacter(idx, CHARACTER_ANIM_CHARGE_RECOVER, 0, 2, 1, 0, hand, -1);
                     } else {
-                        AnimateCharacter(idx, 0x4E, 0, 2, 1, 0, hand, -1);
+                        AnimateCharacter(idx, CHARACTER_ANIM_SLAP_RECOVER, 0, 2, 1, 0, hand, -1);
                     }
                 }
             }
-            if (obj->animId == 0x4E || obj->animId == 0x4F) {
-                if (obj->nextAnimId != 0x4B && obj->frame > 0 && lbl_3_common_bss_32220.readyStanceActive == 0) {
-                    AnimateCharacter(idx, 0x4B, 1, 2, 1, 0, hand, 0xA);
+            if (obj->animId == CHARACTER_ANIM_SLAP_RECOVER || obj->animId == CHARACTER_ANIM_CHARGE_RECOVER) {
+                if (obj->nextAnimId != CHARACTER_ANIM_BATTER_STANCE && obj->frame > 0 && lbl_3_common_bss_32220.readyStanceActive == 0) {
+                    AnimateCharacter(idx, CHARACTER_ANIM_BATTER_STANCE, 1, 2, 1, 0, hand, 0xA);
                 }
             }
         }
@@ -1330,7 +1332,7 @@ tail:
 
         if (g_Batter.hitByPitch != 0) {
             if (lbl_3_common_bss_32220.reaction == BATTER_REACTION_NONE || lbl_3_common_bss_32220.reaction == 5) {
-                AnimateCharacter(idx, 0x62, 0, 1, 1, 0, hand, -1);
+                AnimateCharacter(idx, CHARACTER_ANIM_HIT_BY_PITCH, 0, 1, 1, 0, hand, -1);
                 lbl_3_common_bss_32220.reaction = BATTER_REACTION_HIT_BY_PITCH;
                 playCharacterSound(g_Batter.charID, 10);
             }
@@ -1339,39 +1341,39 @@ tail:
             if (g_Pitcher.pitcherActionState == PITCHER_ACTION_STATE_HIT) {
                 trigger = TRUE;
             } else if (g_BallsStrikesOuts.GameControls_StrikeBallBitVector >= 0x20 && g_Batter.missSwingOrBunt == DID_SWING_TYPE_SWING &&
-                       (obj->animId == 0x4D || obj->animId == 0x53) && obj->framesLeft == 1 && g_Batter.contactMadeInd == 0) {
+                       (obj->animId == CHARACTER_ANIM_SLAP_SWING || obj->animId == CHARACTER_ANIM_CHARGE_SWING) && obj->framesLeft == 1 && g_Batter.contactMadeInd == 0) {
                 trigger = TRUE;
             }
 
             if (g_Pitcher.strikeOutOrWalk == AT_BAT_END_WALK) {
                 if (runnerForced) {
                     if (g_Ball.framesSinceHit > 0) {
-                        AnimateCharacter(idx, 0x66, 0, 1, 1, 0, hand, -1);
+                        AnimateCharacter(idx, CHARACTER_ANIM_BATTER_FIDGET, 0, 1, 1, 0, hand, -1);
                     }
                 } else if (g_Batter.buntStatus == BUNT_STATUS_LATE) {
-                    AnimateCharacter(idx, 0x61, 0, 1, 1, 0, hand, 0);
+                    AnimateCharacter(idx, CHARACTER_ANIM_WALKED, 0, 1, 1, 0, hand, 0);
                 } else {
-                    AnimateCharacter(idx, 0x61, 0, 1, 1, 0, hand, 0);
+                    AnimateCharacter(idx, CHARACTER_ANIM_WALKED, 0, 1, 1, 0, hand, 0);
                 }
             } else if (trigger && lbl_3_common_bss_32220.reaction == BATTER_REACTION_NONE) {
                 if (g_Batter.buntStatus == BUNT_STATUS_LATE) {
-                    AnimateCharacter(idx, 0x5F, 0, 1, 1, 0, hand, -1);
+                    AnimateCharacter(idx, CHARACTER_ANIM_STRUCK_OUT_LOOKING, 0, 1, 1, 0, hand, -1);
                     lbl_3_common_bss_32220.reaction = BATTER_REACTION_DONE;
-                } else if (obj->animId == 0x4D || obj->animId == 0x53) {
+                } else if (obj->animId == CHARACTER_ANIM_SLAP_SWING || obj->animId == CHARACTER_ANIM_CHARGE_SWING) {
                     if (runnerForced && g_BallsStrikesOuts.storedOuts < 2) {
-                        AnimateCharacter(idx, 0x5E, 0, 2, 1, 0, hand, -1);
-                        QueueCharacterAnimation(idx, 0x66, 1, 1, 0, hand, -1);
-                    } else if (obj->animId == 0x53) {
-                        AnimateCharacter(idx, 0x60, 0, 2, 1, 0, hand, -1);
+                        AnimateCharacter(idx, CHARACTER_ANIM_STRUCK_OUT_SLAP, 0, 2, 1, 0, hand, -1);
+                        QueueCharacterAnimation(idx, CHARACTER_ANIM_BATTER_FIDGET, 1, 1, 0, hand, -1);
+                    } else if (obj->animId == CHARACTER_ANIM_CHARGE_SWING) {
+                        AnimateCharacter(idx, CHARACTER_ANIM_STRUCK_OUT_CHARGE, 0, 2, 1, 0, hand, -1);
                     } else {
-                        AnimateCharacter(idx, 0x5E, 0, 2, 1, 0, hand, -1);
+                        AnimateCharacter(idx, CHARACTER_ANIM_STRUCK_OUT_SLAP, 0, 2, 1, 0, hand, -1);
                     }
                     lbl_3_common_bss_32220.reaction = BATTER_REACTION_DONE;
-                } else if ((u16)(obj->animId - 0x4B) <= 1 || (u16)(obj->animId - 0x55) <= 3 || obj->animId == 0x68) {
-                    AnimateCharacter(idx, 0x5F, 0, 1, 1, 0, hand, -1);
+                } else if ((u16)(obj->animId - CHARACTER_ANIM_BATTER_STANCE) <= 1 || (u16)(obj->animId - CHARACTER_ANIM_CHARGE_HOLD) <= 3 || obj->animId == CHARACTER_ANIM_READY_CANCEL) {
+                    AnimateCharacter(idx, CHARACTER_ANIM_STRUCK_OUT_LOOKING, 0, 1, 1, 0, hand, -1);
                     lbl_3_common_bss_32220.reaction = BATTER_REACTION_DONE;
-                } else if (obj->animId == 0x4E || obj->animId == 0x4F) {
-                    AnimateCharacter(idx, 0x5F, 0, 2, 1, 0, hand, -1);
+                } else if (obj->animId == CHARACTER_ANIM_SLAP_RECOVER || obj->animId == CHARACTER_ANIM_CHARGE_RECOVER) {
+                    AnimateCharacter(idx, CHARACTER_ANIM_STRUCK_OUT_LOOKING, 0, 2, 1, 0, hand, -1);
                     lbl_3_common_bss_32220.reaction = BATTER_REACTION_DONE;
                 }
             }
@@ -1483,50 +1485,50 @@ void runnerAnimation_general(int runnerIdx) {
             }
             if (runner->runningDirectionCode == RUNNER_MOVEMENT_FORWARDS && runner->framesToNextBase < 10 &&
                 g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT && flag) {
-                AnimateCharacter(idx, 0x2E, 0, 1, 0, runnerAnimFrames[runner->charID][2] - 10, 0, -1);
-            } else if (animId == 0x31) {
-                AnimateCharacter(idx, 0x2D, 1, 2, 0, 0, 0, -1);
+                AnimateCharacter(idx, CHARACTER_ANIM_REACH_BASE, 0, 1, 0, runnerAnimFrames[runner->charID][2] - 10, 0, -1);
+            } else if (animId == CHARACTER_ANIM_TURN_AROUND) {
+                AnimateCharacter(idx, CHARACTER_ANIM_BASERUN, 1, 2, 0, 0, 0, -1);
             } else {
-                AnimateCharacter(idx, 0x2D, 1, 1, 0, 0, 0, -1);
+                AnimateCharacter(idx, CHARACTER_ANIM_BASERUN, 1, 1, 0, 0, 0, -1);
             }
             break;
         case RUNNER_ANIM_STATE_ON_BASE:
             if (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_NONE) {
-                AnimateCharacter(idx, 0x39, 1, 1, 1, 0, 0, -1);
+                AnimateCharacter(idx, CHARACTER_ANIM_OFF_BASE, 1, 1, 1, 0, 0, -1);
             } else if (characterStaticIndexes[runner->charID].requirementRow == 0xC) {
-                AnimateCharacter(idx, 0x39, 1, 1, 1, 0, 0, -1);
+                AnimateCharacter(idx, CHARACTER_ANIM_OFF_BASE, 1, 1, 1, 0, 0, -1);
             } else {
-                AnimateCharacter(idx, 0x38, 1, 1, 1, 0, 0, -1);
+                AnimateCharacter(idx, CHARACTER_ANIM_ON_BASE, 1, 1, 1, 0, 0, -1);
             }
             break;
         case RUNNER_ANIM_STATE_OFF_BASE:
-            AnimateCharacter(idx, 0x39, 1, 1, 1, 0, 0, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_OFF_BASE, 1, 1, 1, 0, 0, -1);
             break;
         case RUNNER_ANIM_STATE_SKID:
             if (runner->runningDirectionCode == RUNNER_MOVEMENT_BACKWARDS) {
-                AnimateCharacter(idx, 0x30, 0, 1, 0, 0x14, 1, -1);
+                AnimateCharacter(idx, CHARACTER_ANIM_SKID, 0, 1, 0, 0x14, 1, -1);
             } else {
-                AnimateCharacter(idx, 0x30, 0, 1, 0, 0x14, 0, -1);
+                AnimateCharacter(idx, CHARACTER_ANIM_SKID, 0, 1, 0, 0x14, 0, -1);
             }
             break;
         case RUNNER_ANIM_STATE_TURN_AROUND:
             if (runner->runnerDirectionCode_stored == RUNNER_MOVEMENT_BACKWARDS) {
-                AnimateCharacter(idx, 0x31, 0, 1, 0, 0, 1, 0);
+                AnimateCharacter(idx, CHARACTER_ANIM_TURN_AROUND, 0, 1, 0, 0, 1, 0);
             } else {
-                AnimateCharacter(idx, 0x31, 0, 1, 0, 0, 0, 0);
+                AnimateCharacter(idx, CHARACTER_ANIM_TURN_AROUND, 0, 1, 0, 0, 0, 0);
             }
             break;
         case RUNNER_ANIM_STATE_SLIDE_OR_BODY_CHECK:
             if (runner->actionStage == RUNNER_ACTION_STAGE_MOVING) {
                 if (runner->actionFrames_countUp == 1) {
                     if (runner->actionCode == RUNNER_ACTION_BODY_CHECK_WON) {
-                        AnimateCharacter(idx, 0x33, 0, 1, 1, runnerCharConsts.byChar[runner->charID].slideAnimFrames - runner->actionFrames_countDown, 1, -1);
+                        AnimateCharacter(idx, CHARACTER_ANIM_BODY_CHECK, 0, 1, 1, runnerCharConsts.byChar[runner->charID].slideAnimFrames - runner->actionFrames_countDown, 1, -1);
                     } else if (runner->actionCode == RUNNER_ACTION_BODY_CHECK_FAILED) {
-                        AnimateCharacter(idx, 0x33, 0, 1, 1, runnerCharConsts.byChar[runner->charID].slideAnimFrames - runner->actionFrames_countDown, 1, -1);
+                        AnimateCharacter(idx, CHARACTER_ANIM_BODY_CHECK, 0, 1, 1, runnerCharConsts.byChar[runner->charID].slideAnimFrames - runner->actionFrames_countDown, 1, -1);
                     } else if (runner->actionInForwardDirectionInd != 0 && runner->nextBase != 0) {
-                        AnimateCharacter(idx, 0x32, 0, 1, 1, runnerCharConsts.byChar[runner->charID].slideAnimFrames - runner->actionFrames_countDown, 1, -1);
+                        AnimateCharacter(idx, CHARACTER_ANIM_SLIDE, 0, 1, 1, runnerCharConsts.byChar[runner->charID].slideAnimFrames - runner->actionFrames_countDown, 1, -1);
                     } else {
-                        AnimateCharacter(idx, 0x34, 0, 1, 1, runnerCharConsts.byChar[runner->charID].backOrHomeSlideAnimFrames - runner->actionFrames_countDown, 0, -1);
+                        AnimateCharacter(idx, CHARACTER_ANIM_SLIDE_HOME_OR_BACK, 0, 1, 1, runnerCharConsts.byChar[runner->charID].backOrHomeSlideAnimFrames - runner->actionFrames_countDown, 0, -1);
                     }
                     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
                         playSoundEffect(0x171);
@@ -1534,41 +1536,41 @@ void runnerAnimation_general(int runnerIdx) {
                 }
             } else if (runner->actionStage == RUNNER_ACTION_STAGE_RECOVERING) {
                 if (runner->actionFrames_countDown == 1) {
-                    AnimateCharacter(idx, 0x38, 1, 1, 1, 0, 0, 0);
+                    AnimateCharacter(idx, CHARACTER_ANIM_ON_BASE, 1, 1, 1, 0, 0, 0);
                 }
             }
             break;
         case RUNNER_ANIM_STATE_OVERRUN_FIRST_SLOWING:
-            AnimateCharacter(idx, 0x2D, 1, 1, 0, 0, 0, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_BASERUN, 1, 1, 0, 0, 0, -1);
             break;
         case RUNNER_ANIM_STATE_OVERRUN_FIRST_RETURNING:
-            AnimateCharacter(idx, 0x2F, 1, 1, 0, 0, 0, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_RETURN_AFTER_OVERRUN, 1, 1, 0, 0, 0, -1);
             break;
         case RUNNER_ANIM_STATE_OVERRUN_BASE_SLOWING:
-            AnimateCharacter(idx, 0x30, 1, 1, 0, 0, 0, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_SKID, 1, 1, 0, 0, 0, -1);
             break;
         case RUNNER_ANIM_STATE_OVERRUN_BASE_RETURNING:
-            AnimateCharacter(idx, 0x2F, 1, 1, 0, 0, 0, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_RETURN_AFTER_OVERRUN, 1, 1, 0, 0, 0, -1);
             break;
         case RUNNER_ANIM_STATE_RUN_TO_DUGOUT:
-            AnimateCharacter(idx, 0x2D, 1, 1, 0, 0, 0, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_BASERUN, 1, 1, 0, 0, 0, -1);
             break;
         case RUNNER_ANIM_STATE_ENTER_DUGOUT:
             if (runner->slideHomeFrames_CountDown == 0 && runner->velocity.x != 0.0f) {
-                AnimateCharacter(idx, 0x2D, 1, 1, 0, 0, 0, -1);
+                AnimateCharacter(idx, CHARACTER_ANIM_BASERUN, 1, 1, 0, 0, 0, -1);
             }
             break;
         case RUNNER_ANIM_STATE_LEADING_OFF:
-            AnimateCharacter(idx, 0x35, 0, 1, 0, runnerAnimFrames[runner->charID][1] - runner->leadOffTotalFrameCountDown, 0, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_LEAD_OFF, 0, 1, 0, runnerAnimFrames[runner->charID][1] - runner->leadOffTotalFrameCountDown, 0, -1);
             break;
         case RUNNER_ANIM_STATE_AT_FULL_LEAD:
-            AnimateCharacter(idx, 0x39, 1, 1, 1, 0, 0, 0);
+            AnimateCharacter(idx, CHARACTER_ANIM_OFF_BASE, 1, 1, 1, 0, 0, 0);
             break;
         case RUNNER_ANIM_STATE_HIT_BY_CHOMP:
-            if (animId != 0x24) {
+            if (animId != CHARACTER_ANIM_KNOCKED_DOWN) {
                 playCharacterSound(runner->charID, 10);
             }
-            AnimateCharacter(idx, 0x24, 0, 1, 1, 0, 0, 0x14);
+            AnimateCharacter(idx, CHARACTER_ANIM_KNOCKED_DOWN, 0, 1, 1, 0, 0, 0x14);
             break;
     }
 }
@@ -1636,7 +1638,7 @@ void fielderAnimations(void) {
 
 // .text:0x00062E28 size:0x48 mapped:0x806A1EBC
 void catcherIdleAnimation(void) {
-    AnimateCharacter(1, 0x3D, 1, 1, 1, 0, g_Fielders[1].throwingHandedness, 0);
+    AnimateCharacter(1, CHARACTER_ANIM_CATCHER_STANCE, 1, 1, 1, 0, g_Fielders[1].throwingHandedness, 0);
 }
 
 // .text:0x00062E04 size:0x24 mapped:0x806A1E98
@@ -1682,7 +1684,7 @@ void latchCatchAnimation(int fielderIdx) {
             slot->lastCatchAnimation = slot->pendingCatchAnimation;
         }
     }
-    if (obj != NULL && obj->animId == 0x24) {
+    if (obj != NULL && obj->animId == CHARACTER_ANIM_KNOCKED_DOWN) {
         slot->pendingCatchAnimation = 0;
         slot->catchAnimPlaying = 0;
     }
@@ -1832,15 +1834,15 @@ void fielderAnimations_setAnimation(int fielderIdx) {
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_PIRANHA_PANIC) {
             u8 state = g_Minigame.pP_hitState[fielder->minigamePlayerSlot];
             if (state == 1) {
-                if (animId != 0x24) {
+                if (animId != CHARACTER_ANIM_KNOCKED_DOWN) {
                     playCharacterSound(fielder->CharID, 10);
                 }
-                AnimateCharacter(idx, 0x24, 1, 1, 0, 0, 0, -1);
+                AnimateCharacter(idx, CHARACTER_ANIM_KNOCKED_DOWN, 1, 1, 0, 0, 0, -1);
                 slot->throwState = 0;
                 goto done;
             }
             if (state == 2) {
-                AnimateCharacter(idx, 0, 1, 1, 0, 0, 0, -1);
+                AnimateCharacter(idx, CHARACTER_ANIM_FIELD_STANCE, 1, 1, 0, 0, 0, -1);
                 goto done;
             }
             if (minigameFielderAnimCheck(fielderIdx)) {
@@ -1848,10 +1850,10 @@ void fielderAnimations_setAnimation(int fielderIdx) {
             }
         }
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH && g_Minigame.starDashStunType[fielder->minigamePlayerSlot] == 2) {
-            if (animId != 0x24 && animId != 0x25) {
+            if (animId != CHARACTER_ANIM_KNOCKED_DOWN && animId != CHARACTER_ANIM_GET_UP) {
                 playCharacterSound(fielder->CharID, 10);
-                AnimateCharacter(idx, 0x24, 0, 1, 0, 0, 0, -1);
-                QueueCharacterAnimation(idx, 0x25, 0, 0, 0, 0, 0);
+                AnimateCharacter(idx, CHARACTER_ANIM_KNOCKED_DOWN, 0, 1, 0, 0, 0, -1);
+                QueueCharacterAnimation(idx, CHARACTER_ANIM_GET_UP, 0, 0, 0, 0, 0);
             }
             goto done;
         }
@@ -1859,18 +1861,18 @@ void fielderAnimations_setAnimation(int fielderIdx) {
             if (fielder->knockoutStatus == 1) {
                 if (fielder->knockOutCountUp == 1) {
                     setFielderRootMotion(fielderIdx, 0);
-                    if (animId != 0x24) {
+                    if (animId != CHARACTER_ANIM_KNOCKED_DOWN) {
                         playCharacterSound(fielder->CharID, 10);
                     }
-                    AnimateCharacter(idx, 0x24, 0, 1, 0, 0, slot->throwingHandedness, -1);
+                    AnimateCharacter(idx, CHARACTER_ANIM_KNOCKED_DOWN, 0, 1, 0, 0, slot->throwingHandedness, -1);
                 }
             } else {
                 if (fielder->knockOutCountUp == 1) {
-                    AnimateCharacter(idx, 0x25, 0, 1, 1, 0, slot->throwingHandedness, 0);
+                    AnimateCharacter(idx, CHARACTER_ANIM_GET_UP, 0, 1, 1, 0, slot->throwingHandedness, 0);
                     setFielderRootMotion(fielderIdx, 1);
                 }
                 if (fielder->knockOutCountDown == 1) {
-                    AnimateCharacter(idx, 0, 1, 1, 0, 0, slot->throwingHandedness, -1);
+                    AnimateCharacter(idx, CHARACTER_ANIM_FIELD_STANCE, 1, 1, 0, 0, slot->throwingHandedness, -1);
                     setFielderRootMotion(fielderIdx, 0);
                 }
             }
@@ -1887,8 +1889,8 @@ void fielderAnimations_setAnimation(int fielderIdx) {
             if (fielder->onFireCountUp == 0) {
                 setFielderRootMotion(fielderIdx, 0);
             }
-            AnimateCharacter(idx, 0x10, 1, 1, 0, 0, slot->throwingHandedness, 0);
-            if (animId != 0x10) {
+            AnimateCharacter(idx, CHARACTER_ANIM_ON_FIRE, 1, 1, 0, 0, slot->throwingHandedness, 0);
+            if (animId != CHARACTER_ANIM_ON_FIRE) {
                 playCharacterSound(fielder->CharID, 11);
             }
             slot->throwState = 0;
@@ -1902,34 +1904,34 @@ void fielderAnimations_setAnimation(int fielderIdx) {
                 goto done;
             }
             if (fielder->clamberStatus >= 3) {
-                AnimateCharacter(idx, 0x27, 0, 1, 0, 0, slot->throwingHandedness, -1);
+                AnimateCharacter(idx, CHARACTER_ANIM_CLAMBER, 0, 1, 0, 0, slot->throwingHandedness, -1);
                 goto done;
             }
             if (slot->speed > 0.02f) {
                 if (g_BallsStrikesOuts.outs >= 3 && fielder->fielderVeloAdjustmentCode == 0xD) {
-                    AnimateCharacter(idx, 7, 1, 1, 0, 0, slot->throwingHandedness, -1);
+                    AnimateCharacter(idx, CHARACTER_ANIM_MOVE_SLOWLY, 1, 1, 0, 0, slot->throwingHandedness, -1);
                     goto done;
                 }
                 if (g_Ball.fielderWBallIndex == fielderIdx && fielder->distanceToMound < 30.0f) {
-                    if (animId == 5) {
-                        AnimateCharacter(idx, 0x22, 1, 2, 0, 0, slot->throwingHandedness, -1);
+                    if (animId == CHARACTER_ANIM_RUN) {
+                        AnimateCharacter(idx, CHARACTER_ANIM_RUN_WITH_BALL, 1, 2, 0, 0, slot->throwingHandedness, -1);
                     } else {
-                        AnimateCharacter(idx, 0x22, 1, 1, 0, 0, slot->throwingHandedness, -1);
+                        AnimateCharacter(idx, CHARACTER_ANIM_RUN_WITH_BALL, 1, 1, 0, 0, slot->throwingHandedness, -1);
                     }
                     goto done;
                 }
                 if (slot->speed > 0.1f) {
-                    if (animId == 0x22) {
-                        AnimateCharacter(idx, 5, 1, 2, 0, 0, slot->throwingHandedness, -1);
+                    if (animId == CHARACTER_ANIM_RUN_WITH_BALL) {
+                        AnimateCharacter(idx, CHARACTER_ANIM_RUN, 1, 2, 0, 0, slot->throwingHandedness, -1);
                     } else {
-                        AnimateCharacter(idx, 5, 1, 1, 0, 0, slot->throwingHandedness, -1);
+                        AnimateCharacter(idx, CHARACTER_ANIM_RUN, 1, 1, 0, 0, slot->throwingHandedness, -1);
                     }
                 } else {
-                    AnimateCharacter(idx, 7, 1, 1, 0, 0, slot->throwingHandedness, -1);
+                    AnimateCharacter(idx, CHARACTER_ANIM_MOVE_SLOWLY, 1, 1, 0, 0, slot->throwingHandedness, -1);
                 }
                 goto done;
             }
-            AnimateCharacter(idx, 1, 1, 1, 1, 0, slot->throwingHandedness, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_STAND_WITH_BALL, 1, 1, 1, 0, slot->throwingHandedness, -1);
             goto done;
         }
         slot->tagAnimPlaying = 0;
@@ -1948,14 +1950,14 @@ void fielderAnimations_setAnimation(int fielderIdx) {
         goto done;
     }
     if (fielder->isJump != 0) {
-        AnimateCharacter(idx, 0x26, 0, 1, 0, 0, slot->throwingHandedness, -1);
+        AnimateCharacter(idx, CHARACTER_ANIM_JUMP, 0, 1, 0, 0, slot->throwingHandedness, -1);
         goto done;
     }
     if (fielder->wallSplatStatus != 0) {
         if (fielder->wallSplatStatus == 1) {
-            AnimateCharacter(idx, 0x26, 0, 1, 0, 0, slot->throwingHandedness, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_JUMP, 0, 1, 0, 0, slot->throwingHandedness, -1);
         } else if (fielder->wallSplatStatus == 2) {
-            AnimateCharacter(idx, 0x28, 0, 1, 1, 0, slot->throwingHandedness, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_WALL_DROP, 0, 1, 1, 0, slot->throwingHandedness, -1);
             obj->holdFrame = 1;
         } else if (fielder->wallSplatStatus == 3) {
             if (fielder->wallSplatStageCountDown == 1) {
@@ -1964,7 +1966,7 @@ void fielderAnimations_setAnimation(int fielderIdx) {
         } else if (fielder->wallSplatStatus == 4) {
             obj->holdFrame = 0;
             if (fielder->wallSplatStageCountDown == 1) {
-                AnimateCharacter(idx, 0, 1, 1, 0, 0, slot->throwingHandedness, -1);
+                AnimateCharacter(idx, CHARACTER_ANIM_FIELD_STANCE, 1, 1, 0, 0, slot->throwingHandedness, -1);
                 setFielderRootMotion(idx, 0);
             }
         }
@@ -1972,28 +1974,28 @@ void fielderAnimations_setAnimation(int fielderIdx) {
     }
     if (fielder->clamberStatus != 0) {
         if (fielder->clamberStatus == 1) {
-            AnimateCharacter(idx, 0x26, 0, 1, 0, 0, slot->throwingHandedness, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_JUMP, 0, 1, 0, 0, slot->throwingHandedness, -1);
         } else if (fielder->clamberStatus == 2) {
             if (fielder->wjRelated != 0) {
-                int wjAnim = 0x2A;
+                int wjAnim = CHARACTER_ANIM_WALL_ACTION_A;
 
                 if (fielder->wjRelated == 3) {
-                    wjAnim = 0x2B;
+                    wjAnim = CHARACTER_ANIM_WALL_ACTION_B;
                 } else if (fielder->wjRelated == 4) {
-                    wjAnim = 0x2C;
+                    wjAnim = CHARACTER_ANIM_WALL_ACTION_C;
                 }
-                if ((u16)(animId - 0x2A) <= 1 || animId == 0x2C) {
+                if ((u16)(animId - CHARACTER_ANIM_WALL_ACTION_A) <= 1 || animId == CHARACTER_ANIM_WALL_ACTION_C) {
                     AnimateCharacter(idx, wjAnim, 1, 2, 1, 0, slot->throwingHandedness, -1);
                 } else {
                     AnimateCharacter(idx, wjAnim, 1, 1, 1, 0, slot->throwingHandedness, -1);
                 }
-            } else if (animId == 0x2A) {
-                AnimateCharacter(idx, 0x28, 1, 2, 1, 0, slot->throwingHandedness, -1);
+            } else if (animId == CHARACTER_ANIM_WALL_ACTION_A) {
+                AnimateCharacter(idx, CHARACTER_ANIM_WALL_DROP, 1, 2, 1, 0, slot->throwingHandedness, -1);
             } else {
-                AnimateCharacter(idx, 0x28, 1, 1, 1, 0, slot->throwingHandedness, 0);
+                AnimateCharacter(idx, CHARACTER_ANIM_WALL_DROP, 1, 1, 1, 0, slot->throwingHandedness, 0);
             }
         } else if (fielder->clamberStatus >= 3) {
-            AnimateCharacter(idx, 0x27, 0, 1, 0, 0, slot->throwingHandedness, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_CLAMBER, 0, 1, 0, 0, slot->throwingHandedness, -1);
         }
         goto done;
     }
@@ -2003,49 +2005,49 @@ void fielderAnimations_setAnimation(int fielderIdx) {
             s16 cur = radToShortAngle(fielder->desiredMovementDirection);
             s16 diff = angleDifferenceNormalized(cur, calculateAngleFromCoordinates(fielder->velocityX, fielder->velocityZ));
             if (fielder->closingInOnCatchingFlyBall == 1) {
-                anim = 8;
+                anim = CHARACTER_ANIM_TRACK_FLY_BALL_FORWARD;
                 if (diff < -0x600 || diff > 0x600) {
-                    anim = 9;
+                    anim = CHARACTER_ANIM_TRACK_FLY_BALL_BACK;
                 } else if (diff > 0x200) {
                     if (slot->throwingHandedness == 0) {
-                        anim = 0xA;
+                        anim = CHARACTER_ANIM_TRACK_FLY_BALL_SIDE_A;
                     } else {
-                        anim = 0xB;
+                        anim = CHARACTER_ANIM_TRACK_FLY_BALL_SIDE_B;
                     }
                 } else if (diff < -0x200) {
                     if (slot->throwingHandedness == 0) {
-                        anim = 0xB;
+                        anim = CHARACTER_ANIM_TRACK_FLY_BALL_SIDE_B;
                     } else {
-                        anim = 0xA;
+                        anim = CHARACTER_ANIM_TRACK_FLY_BALL_SIDE_A;
                     }
                 }
             }
             AnimateCharacter(idx, anim, 1, 1, 0, 0, slot->throwingHandedness, -1);
-        } else if (fielder->wallActionAbility == 1 && animId == 0x28) {
-            AnimateCharacter(idx, 2, 1, 2, 1, 0, slot->throwingHandedness, -1);
+        } else if (fielder->wallActionAbility == 1 && animId == CHARACTER_ANIM_WALL_DROP) {
+            AnimateCharacter(idx, CHARACTER_ANIM_STAND, 1, 2, 1, 0, slot->throwingHandedness, -1);
             fielder->_020A = 1;
         } else if (slot->speed > 0.1f) {
-            AnimateCharacter(idx, 5, 1, 1, 0, 0, slot->throwingHandedness, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_RUN, 1, 1, 0, 0, slot->throwingHandedness, -1);
         } else {
-            AnimateCharacter(idx, 7, 1, 1, 0, 0, slot->throwingHandedness, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_MOVE_SLOWLY, 1, 1, 0, 0, slot->throwingHandedness, -1);
         }
     } else {
         int a7;
 
-        if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL && animId >= 0x3F && animId < 0x4B) {
+        if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL && animId >= CHARACTER_ANIM_PITCHER_STANCE && animId < CHARACTER_ANIM_BATTER_STANCE) {
             return;
         }
-        anim = 2;
+        anim = CHARACTER_ANIM_STAND;
         if (slot->_41 == 1) {
-            anim = 0;
+            anim = CHARACTER_ANIM_FIELD_STANCE;
         }
-        if (animId == 0x24 || animId == 0x25) {
-            if (animId == 0x25) {
-                AnimateCharacter(idx, 0, 1, 2, 1, 0, slot->throwingHandedness, -1);
+        if (animId == CHARACTER_ANIM_KNOCKED_DOWN || animId == CHARACTER_ANIM_GET_UP) {
+            if (animId == CHARACTER_ANIM_GET_UP) {
+                AnimateCharacter(idx, CHARACTER_ANIM_FIELD_STANCE, 1, 2, 1, 0, slot->throwingHandedness, -1);
             }
         } else if (slot->underFlyBall != 0) {
-            AnimateCharacter(idx, 3, 1, 1, 0, 0, slot->throwingHandedness, -1);
-        } else if (fielder->wallActionAbility == 1 && animId == 0x28) {
+            AnimateCharacter(idx, CHARACTER_ANIM_WAIT_UNDER_FLY_BALL, 1, 1, 0, 0, slot->throwingHandedness, -1);
+        } else if (fielder->wallActionAbility == 1 && animId == CHARACTER_ANIM_WALL_DROP) {
             AnimateCharacter(idx, anim, 1, 2, 1, 0, slot->throwingHandedness, -1);
             fielder->_020A = 1;
         } else if (animId == 0xF) {
@@ -2053,14 +2055,14 @@ void fielderAnimations_setAnimation(int fielderIdx) {
         } else if (fielderIdx == 1 && g_Ball.framesSinceHit < 0x78) {
             if (g_Ball.framesSinceHit >= 0x1E) {
                 if (g_Ball.framesSinceHit == 0x1E) {
-                    AnimateCharacter(idx, 0x3E, 0, 1, 1, 0, slot->throwingHandedness, -1);
+                    AnimateCharacter(idx, CHARACTER_ANIM_CATCHER_STAND_UP, 0, 1, 1, 0, slot->throwingHandedness, -1);
                 }
             }
-        } else if (animId == 0x3E) {
+        } else if (animId == CHARACTER_ANIM_CATCHER_STAND_UP) {
             AnimateCharacter(idx, anim, 1, 2, 1, 0, slot->throwingHandedness, -1);
         } else {
             a7 = -1;
-            if (animId == 0x40 || animId == 0x42 || animId == 0x49 || animId == 0x4A) {
+            if (animId == CHARACTER_ANIM_WINDUP || animId == CHARACTER_ANIM_WINDUP_CURVE || animId == CHARACTER_ANIM_PITCH_HOLD || animId == CHARACTER_ANIM_PITCH_HOLD_CURVE) {
                 a7 = 0;
             }
             AnimateCharacter(idx, anim, 1, 1, 1, 0, slot->throwingHandedness, a7);
@@ -2075,7 +2077,7 @@ done:
     } else {
         slot->rootMotionActive = 0;
     }
-    if (fielder->wallActionAbility == 1 && animId == 0x28) {
+    if (fielder->wallActionAbility == 1 && animId == CHARACTER_ANIM_WALL_DROP) {
         if (obj->framesLeft <= 1 || obj->startMode == 1) {
             setFielderRootMotion(idx, 0);
         }
@@ -2139,18 +2141,18 @@ BOOL animationsForFielding(int fielderIdx) {
                 int variant;
                 if (fielder->actionAngleType == 1) {
                     if (slot->throwingHandedness != 0) {
-                        variant = 0xE;
+                        variant = CHARACTER_ANIM_RUNNING_CATCH_SIDE_B;
                     } else {
-                        variant = 0xD;
+                        variant = CHARACTER_ANIM_RUNNING_CATCH_SIDE_A;
                     }
                 } else if (fielder->actionAngleType == 2) {
                     if (slot->throwingHandedness != 0) {
-                        variant = 0xD;
+                        variant = CHARACTER_ANIM_RUNNING_CATCH_SIDE_A;
                     } else {
-                        variant = 0xE;
+                        variant = CHARACTER_ANIM_RUNNING_CATCH_SIDE_B;
                     }
                 } else {
-                    variant = 0xC;
+                    variant = CHARACTER_ANIM_RUNNING_CATCH;
                 }
                 AnimateCharacter(idx, variant, 1, 1, 0, 0, slot->throwingHandedness, -1);
                 slot->catchAnimId = variant;
@@ -2161,17 +2163,17 @@ BOOL animationsForFielding(int fielderIdx) {
                 lim = catchAnimContactFrames[1];
                 if (cd <= lim) {
                     frames = lim - cd;
-                    anim = 0x1B;
+                    anim = CHARACTER_ANIM_SLIDING_CATCH;
                 }
             } else if (state == 4) {
-                AnimateCharacter(idx, 0x26, 0, 1, 0, wallJumpAnimLeadFrames[0] - fielder->wallJumpFramesTillTopOfWallContact,
+                AnimateCharacter(idx, CHARACTER_ANIM_JUMP, 0, 1, 0, wallJumpAnimLeadFrames[0] - fielder->wallJumpFramesTillTopOfWallContact,
                                  slot->throwingHandedness, -1);
-                slot->catchAnimId = 0x26;
+                slot->catchAnimId = CHARACTER_ANIM_JUMP;
                 slot->catchAnimPlaying = 1;
                 return TRUE;
             } else if (state == 5) {
                 cd = slot->countdown;
-                anim = 0x29;
+                anim = CHARACTER_ANIM_CLAMBER_CATCH;
                 frames = clamberCatchAnimFrames - cd;
             }
 
@@ -2197,9 +2199,9 @@ BOOL animationsForFielding(int fielderIdx) {
                 slot->catchHoldFrames--;
             }
             slot->countdown--;
-            if (slot->catchAnimId == 0x26) {
+            if (slot->catchAnimId == CHARACTER_ANIM_JUMP) {
                 if (fielder->wallJumpFramesTillTopOfWallContact == 1) {
-                    AnimateCharacter(idx, 0x28, 0, 1, 0, 0, slot->throwingHandedness, 0);
+                    AnimateCharacter(idx, CHARACTER_ANIM_WALL_DROP, 0, 1, 0, 0, slot->throwingHandedness, 0);
                 }
                 if (fielder->wallJumpStatus != 4) {
                     return TRUE;
@@ -2208,16 +2210,16 @@ BOOL animationsForFielding(int fielderIdx) {
                 if (slot->countdown == 1) {
                     u8 bobble = fielder->bobble;
                     if ((bobble != 1 || fielder->catchAnimation != CATCH_ANIMATION_STANDARD) && slot->pendingCatchAnimation != 7 && slot->pendingCatchAnimation != 8 &&
-                        obj->animId != 0x29) {
+                        obj->animId != CHARACTER_ANIM_CLAMBER_CATCH) {
                         if (bobble == 3 && slot->pendingCatchAnimation != 3) {
-                            AnimateCharacter(idx, 0x1C, 0, 1, 1, 0, slot->throwingHandedness, 10);
+                            AnimateCharacter(idx, CHARACTER_ANIM_CATCH_BOBBLED, 0, 1, 1, 0, slot->throwingHandedness, 10);
                             setFielderRootMotion(fielderIdx, 1);
                         } else {
                             setFielderRootMotion(fielderIdx, 1);
                         }
                     }
                 }
-                if (obj->animId == 0x1B) {
+                if (obj->animId == CHARACTER_ANIM_SLIDING_CATCH) {
                     s16 t = g_Ball.timeSinceBallPickedUp;
                     if (t >= slidingCatchThrowWindow[0] && t <= slidingCatchThrowWindow[1] &&
                         !checkFieldingStat(g_GameLogic.teamFielding, fielder->rosterLocation, FIELDING_ABILITY_MAGICAL_CATCH) &&
@@ -2225,13 +2227,13 @@ BOOL animationsForFielding(int fielderIdx) {
                         !checkFieldingStat(g_GameLogic.teamFielding, fielder->rosterLocation, FIELDING_ABILITY_SUCTION) &&
                         (g_FieldingLogic.locationThrownTo >= 0 || g_FieldingLogic.humanSelectedPlaceToThrow >= 0) &&
                         slot->rootMotionActive != 0) {
-                        AnimateCharacter(idx, 0x1A, 0, 1, 1, 0, slot->throwingHandedness, -1);
+                        AnimateCharacter(idx, CHARACTER_ANIM_SLIDING_CATCH_THROW, 0, 1, 1, 0, slot->throwingHandedness, -1);
                         setFielderRootMotion(fielderIdx, 1);
                     }
                 }
                 if (slot->pendingCatchAnimation == 7 || slot->pendingCatchAnimation == 8) {
                     if (fielder->runningCatchCountDown == 0 && fielder->catchAnimation == CATCH_ANIMATION_NONE && fielder->hitKnockbackCountdown == 0) {
-                        AnimateCharacter(idx, 0, 0, 1, 1, 0, slot->throwingHandedness, -1);
+                        AnimateCharacter(idx, CHARACTER_ANIM_FIELD_STANCE, 0, 1, 1, 0, slot->throwingHandedness, -1);
                     } else {
                         return TRUE;
                     }
@@ -2243,7 +2245,7 @@ BOOL animationsForFielding(int fielderIdx) {
         slot->pendingCatchAnimation = 0;
         slot->catchAnimPlaying = 0;
         slot->_47 = 0;
-        slot->catchAnimId = 0;
+        slot->catchAnimId = CHARACTER_ANIM_FIELD_STANCE;
         slot->catchHoldFrames = 0;
         setFielderRootMotion(fielderIdx, 0);
         return FALSE;
@@ -2260,7 +2262,7 @@ BOOL fielderThrowingAnimations(int fielderIdx) {
     AnimThrowState* throwState = g_UnkThrowing_31ACC;
     InMemFielder* fielder = &g_Fielders[fielderIdx];
     g_FieldingLogic_s* fielding = &g_FieldingLogic;
-    int anim = 0x1D;
+    int anim = CHARACTER_ANIM_THROW;
     BOOL isWild = FALSE;
     s16 cur;
     s16 timer;
@@ -2294,7 +2296,7 @@ BOOL fielderThrowingAnimations(int fielderIdx) {
             setFielderRootMotion(fielderIdx, 0);
             return FALSE;
         }
-        if (timer >= throwWindupReleaseFrames[obj->charId][(u32)(obj->animId - 0x1D)]) {
+        if (timer >= throwWindupReleaseFrames[obj->charId][(u32)(obj->animId - CHARACTER_ANIM_THROW)]) {
             fielding->throwWindupAnimationDoneInd = 1;
         }
         return TRUE;
@@ -2306,22 +2308,22 @@ BOOL fielderThrowingAnimations(int fielderIdx) {
     if (throwState->type != 0) {
         switch (throwState->type) {
             case 2:
-                anim = 0x1E;
+                anim = CHARACTER_ANIM_THROW_FAR;
                 break;
             case 3:
-                anim = 0x1F;
+                anim = CHARACTER_ANIM_THROW_SHORT;
                 break;
             case 4:
-                anim = 0x1D;
+                anim = CHARACTER_ANIM_THROW;
                 break;
             case 5:
-                anim = 0x1D;
+                anim = CHARACTER_ANIM_THROW;
                 break;
             case 6:
-                anim = 0x1D;
+                anim = CHARACTER_ANIM_THROW;
                 break;
             case 7:
-                anim = 0x1D;
+                anim = CHARACTER_ANIM_THROW;
                 isWild = TRUE;
                 break;
         }
@@ -2357,7 +2359,7 @@ BOOL fielderThrowingAnimations(int fielderIdx) {
         slot->pendingCatchAnimation = 0;
         slot->catchAnimPlaying = 0;
         slot->_47 = 0;
-        slot->catchAnimId = 0;
+        slot->catchAnimId = CHARACTER_ANIM_FIELD_STANCE;
         slot->catchHoldFrames = 0;
         setFielderRootMotion(fielderIdx, 1);
         return TRUE;
@@ -2423,12 +2425,12 @@ BOOL fielderBodyCheckAnimation(int fielderIdx) {
     }
     if (slot->tagAnimPlaying != 0 && g_UnkThrowing_31ACC[0].isTagOutFrame == 0) {
         if (state == 8 && fielder->bodyCheckStatus == 3) {
-            if (animId != 0x24) {
+            if (animId != CHARACTER_ANIM_KNOCKED_DOWN) {
                 playCharacterSound(fielder->CharID, 10);
             }
             slot->state = 9;
-            AnimateCharacter(idx, 0x24, 0, 1, 0, 0, slot->throwingHandedness, 0);
-            QueueCharacterAnimation(idx, 0x25, 0, 1, 0, slot->throwingHandedness, 0);
+            AnimateCharacter(idx, CHARACTER_ANIM_KNOCKED_DOWN, 0, 1, 0, 0, slot->throwingHandedness, 0);
+            QueueCharacterAnimation(idx, CHARACTER_ANIM_GET_UP, 0, 1, 0, slot->throwingHandedness, 0);
             setFielderRootMotion(fielderIdx, 0);
             return TRUE;
         }
@@ -2444,12 +2446,12 @@ BOOL fielderBodyCheckAnimation(int fielderIdx) {
         if (state == 8) {
             s8 k = obj->charId;
             if (bodyCheckAnimFrames[k][1] - g_FieldingLogic.bodyCheckStageCountdown >= 0) {
-                AnimateCharacter(idx, 0x23, 0, 1, 1, bodyCheckAnimFrames[k][0], slot->throwingHandedness, -1);
+                AnimateCharacter(idx, CHARACTER_ANIM_TAG_BODY_CHECKER, 0, 1, 1, bodyCheckAnimFrames[k][0], slot->throwingHandedness, -1);
                 slot->tagAnimPlaying = 1;
                 goto started;
             }
         } else {
-            AnimateCharacter(idx, 0x21, 0, 1, 0, bodyCheckAnimFrames[(s8)obj->charId][0], slot->throwingHandedness, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_TAG, 0, 1, 0, bodyCheckAnimFrames[(s8)obj->charId][0], slot->throwingHandedness, -1);
             slot->tagAnimPlaying = 1;
         started:
             setFielderRootMotion(fielderIdx, 0);
@@ -2469,16 +2471,16 @@ BOOL minigameFielderAnimCheck(int fielderIdx) {
     s16 swingFrames = g_Minigame.pP_swingFrames[idx];
 
     if (swingFrames < 0) {
-        if (animId == 0x1D || animId == 0x1F) {
-            AnimateCharacter(idx, 0, 1, 3, 0, 0, slot->throwingHandedness, -1);
+        if (animId == CHARACTER_ANIM_THROW || animId == CHARACTER_ANIM_THROW_SHORT) {
+            AnimateCharacter(idx, CHARACTER_ANIM_FIELD_STANCE, 1, 3, 0, 0, slot->throwingHandedness, -1);
         }
         return FALSE;
     }
     if (swingFrames == 0) {
         if ((int)g_Minigame.pP_throwDirection[idx] == 3) {
-            AnimateCharacter(idx, 0x1F, 0, 3, 0, 0, slot->throwingHandedness, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_THROW_SHORT, 0, 3, 0, 0, slot->throwingHandedness, -1);
         } else {
-            AnimateCharacter(idx, 0x1D, 0, 3, 0, 0, slot->throwingHandedness, -1);
+            AnimateCharacter(idx, CHARACTER_ANIM_THROW, 0, 3, 0, 0, slot->throwingHandedness, -1);
         }
     }
     return TRUE;
@@ -2504,7 +2506,7 @@ void stopRootMotionAtWall(int fielderIdx, AnimObject* obj) {
         }
         nx = dx / dist;
         nz = dz / dist;
-        if (animId == 0x1A || animId == 0x1B) {
+        if (animId == CHARACTER_ANIM_SLIDING_CATCH_THROW || animId == CHARACTER_ANIM_SLIDING_CATCH) {
             scale = 0.01f * (barrelCollisionHitboxes[fielder->CharID] + 30) * charSizeMultipliers[fielder->CharID][0];
             nx *= scale;
             nz *= scale;

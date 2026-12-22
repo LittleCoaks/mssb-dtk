@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/animation/star_sparks.h"
+#include "game/animation/character_anims.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_starSparks
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -130,8 +131,8 @@ void starSparks_updateWallJump(void) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
-    } else if (item->obj->animId == 0x26 || (u16)(item->obj->animId - 0x28) <= 3 ||
-               item->obj->animId == 0x2C) {
+    } else if (item->obj->animId == CHARACTER_ANIM_JUMP || (u16)(item->obj->animId - CHARACTER_ANIM_WALL_DROP) <= 3 ||
+               item->obj->animId == CHARACTER_ANIM_WALL_ACTION_C) {
         fieldingSpawnSpark(item);
     } else if (item->started) {
         removeCurrentDrawingItem();
@@ -146,7 +147,7 @@ void starSparks_updateWallClamber(void) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
-    } else if (item->obj->animId == 0x26) {
+    } else if (item->obj->animId == CHARACTER_ANIM_JUMP) {
         fieldingSpawnSpark(item);
     } else if (item->started) {
         removeCurrentDrawingItem();
@@ -161,7 +162,7 @@ void starSparks_updateSlidingCatch(void) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
-    } else if (item->obj->animId == 0x1B || item->obj->animId == 0x1A) {
+    } else if (item->obj->animId == CHARACTER_ANIM_SLIDING_CATCH || item->obj->animId == CHARACTER_ANIM_SLIDING_CATCH_THROW) {
         fieldingSpawnSpark(item);
     } else if (item->started) {
         removeCurrentDrawingItem();

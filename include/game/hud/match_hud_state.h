@@ -21,7 +21,7 @@ typedef enum _MATCH_HUD {
     MATCH_HUD_AT_BAT_FADE_IN = 0xA6, // alpha, counts up to 0xFF
     MATCH_HUD_AT_BAT_FADE_OUT = 0xA7, // alpha, 0xFF until the fade starts, 0 when gone
     MATCH_HUD_STAR_GAUGE_SHOWN = 0xA8,
-    MATCH_HUD_REPEATED_BANNERS = 0xA9, // times the banner with element 0xBB or 0xFD opened this play
+    MATCH_HUD_OUT_BANNERS = 0xA9, // out and strikeout banners opened this play; the 2nd and 3rd become double and triple plays
     MATCH_HUD_PAUSE_SUB_PANEL_OPEN = 0xAA,
     MATCH_HUD_PAUSE_OPTIONS_OPEN = 0xAB,
     MATCH_HUD_STAR_CHANCE = 0xAC, // 1 open its HUD, 2 opened
@@ -43,8 +43,35 @@ typedef enum _MATCH_HUD {
     MATCH_HUD_SCOREBOARD_HALF_INNING = 0xD0,
     MATCH_HUD_END_FILES_LOADED = 0xD1, // the end-of-game UI files are registered
     MATCH_HUD_STAT_BOOK_BUSY = 0xD2,
-    MATCH_HUD_TOY_FIELD_TEXT_5_SHOWN = 0xD3, // text code 5 is queued once per play on the toy field
+    MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED = 0xD3
 } MATCH_HUD;
+
+// Codes for QueueTextToDisplay. They index hudEventTimings, whose element is the banner that plays.
+typedef enum _HUD_BANNER {
+    HUD_BANNER_NONE = 0,
+    HUD_BANNER_OUT = 1,
+    HUD_BANNER_SAFE = 2,
+    HUD_BANNER_FOUL = 3,
+    HUD_BANNER_FAIR = 4,
+    HUD_BANNER_SIDE_OVER = 5, // third out
+    HUD_BANNER_INFIELD_FLY = 6,
+    HUD_BANNER_GROUND_RULE_DOUBLE = 7,
+    HUD_BANNER_STRIKE = 8,
+    HUD_BANNER_BALL = 9,
+    HUD_BANNER_WALK = 10,
+    HUD_BANNER_HIT_BY_PITCH = 11,
+    HUD_BANNER_GAME_START = 12,
+    HUD_BANNER_GAME_END = 13,
+    HUD_BANNER_PAUSED = 14,
+    HUD_BANNER_HOME_RUN = 15, // the element comes from homeRunBannerElements
+    HUD_BANNER_STRIKEOUT = 16,
+    HUD_BANNER_MERCY_END = 17,
+    HUD_BANNER_BALL_DEAD = 20,
+    HUD_BANNER_TOY_FIELD_NEXT_TURN = 21,
+    HUD_BANNER_BUNT_STRIKEOUT = 22, // foul bunt with two strikes
+    HUD_BANNER_DOUBLE_PLAY = 23,
+    HUD_BANNER_TRIPLE_PLAY = 24
+} HUD_BANNER;
 
 extern u8 animRelated[0x124];
 

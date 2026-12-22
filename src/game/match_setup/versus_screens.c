@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/match_setup/versus_screens.h"
+#include "game/animation/character_anims.h"
 #include "game/challenge/scout_state.h"
 #include "game/challenge/star_mission_data.h"
 #include "game/hud/match_hud_state.h"
@@ -499,7 +500,7 @@ void postReplayBatterCelebration(void) {
         break;
     }
 
-    if (ANIM_OBJ(9)->animId == 0x3A) {
+    if (ANIM_OBJ(9)->animId == CHARACTER_ANIM_HOME_RUN_LAP) {
         if (ANIM_OBJ(9)->frame == celebrationVoiceFrames[characterStaticIndexes[g_Batter.charID].requirementRow][2]) {
             playCharacterSound(g_Batter.charID, 0);
         }
@@ -560,7 +561,7 @@ void homeRunEnd(void) {
         break;
     }
 
-    if (ANIM_OBJ(9)->animId == 0x3C) {
+    if (ANIM_OBJ(9)->animId == CHARACTER_ANIM_HOME_RUN_END) {
         if (ANIM_OBJ(9)->frame == celebrationVoiceFrames[characterStaticIndexes[g_Batter.charID].requirementRow][0]) {
             playCharacterSound(g_Batter.charID, 0);
         }

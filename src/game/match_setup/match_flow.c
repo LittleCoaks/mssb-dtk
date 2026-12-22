@@ -401,7 +401,7 @@ void initNewInning(void) {
     running_resetRunners();
     copyLineupsForPauseMenu();
     setPausedTo0AndOtherStateVars();
-    clearInningEndingKind();
+    clearInningOverBannerFlag();
     resetGameControlVars_duringNewInning();
     setBatterContactConstants();
     running_initRunner();
@@ -580,7 +580,7 @@ void newPitch(void) {
         g_GameLogic.playOverInd--;
     }
     if (g_GameLogic.freeFieldingPracticeInd == 0 && g_GameLogic.EventTriggers_GameHasStarted == 0) {
-        QueueTextToDisplay(0xC, 0);
+        QueueTextToDisplay(HUD_BANNER_GAME_START, 0);
         g_GameLogic.EventTriggers_GameHasStarted = 1;
     }
     setRunnerOnBaseIndicators();
@@ -623,9 +623,9 @@ void atBatScreen(void) {
             if (g_GameLogic.EventTriggers_EndOfGame == 0) {
                 endOfGameCheck(0);
                 if (g_GameLogic.EventTriggers_EndOfGame != 0) {
-                    QueueTextToDisplay(0xD, 0);
+                    QueueTextToDisplay(HUD_BANNER_GAME_END, 0);
                 } else if (g_Scores._C3 == 0) {
-                    QueueTextToDisplay(5, 0);
+                    QueueTextToDisplay(HUD_BANNER_SIDE_OVER, 0);
                     g_Scores._C3 = 1;
                 }
             }
@@ -770,7 +770,7 @@ void checkIfPlayOver(void) {
     } else if (g_GameLogic.EventTriggers_EndOfGame != 0 && g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN) {
         endFrame = 0xD2;
         if (g_Scores.Inning >= g_Scores.inningLimit && g_Scores.halfInning != 0) {
-            QueueTextToDisplay(0xD, 0);
+            QueueTextToDisplay(HUD_BANNER_GAME_END, 0);
         }
     } else if (g_BallsStrikesOuts.outs >= 3) {
         endFrame = 0x78;
@@ -1208,7 +1208,7 @@ void inningImportanceAI(void) {
     g_Scores._pad_BF[2] = 0;
     g_Scores._C6 = 0;
     scoutState.scoutFlag = 0;
-    clearInningEndingKind();
+    clearInningOverBannerFlag();
     if (!settings->exhibitionMatchInd) {
         resetScoutChanceTier();
     }
@@ -1259,7 +1259,7 @@ void endOfGameCheck(int arg0) {
                 g_Scores.winnerCd = 1;
                 g_GameLogic.EventTriggers_EndOfGame = 1;
                 g_GameLogic.winType = WIN_TYPE_6;
-                QueueTextToDisplay(0x11, 0);
+                QueueTextToDisplay(HUD_BANNER_MERCY_END, 0);
             } else {
                 if (diff > -g_Scores.mercyThreshold) {
                     return;
@@ -1267,7 +1267,7 @@ void endOfGameCheck(int arg0) {
                 g_Scores.winnerCd = 0;
                 g_GameLogic.EventTriggers_EndOfGame = 1;
                 g_GameLogic.winType = WIN_TYPE_5;
-                QueueTextToDisplay(0x11, 0);
+                QueueTextToDisplay(HUD_BANNER_MERCY_END, 0);
             }
         }
     } else if (arg0 == 1) {
@@ -1293,7 +1293,7 @@ void endOfGameCheck(int arg0) {
             g_Scores.winnerCd = 1;
             g_GameLogic.EventTriggers_EndOfGame = 1;
             g_GameLogic.winType = WIN_TYPE_6;
-            QueueTextToDisplay(0x11, 0);
+            QueueTextToDisplay(HUD_BANNER_MERCY_END, 0);
         }
     } else {
         return;

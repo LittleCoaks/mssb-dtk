@@ -7,7 +7,7 @@ void syncAnimObjectsToFieldersAndRunners(void);
 void practice_showOnlySelectedCharacter(void);
 void resetPlayAnimFlags(void);
 void clearVsMatchupFlag(void);
-void clearInningEndingKind(void);
+void clearInningOverBannerFlag(void);
 void initMatchAnimationState(void);
 void graphicsFunction_nonMiniGame(void);
 

@@ -2,6 +2,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_animationInit
 #include "header_rep_data.h"
 #include "game/animation/animation_init.h"
+#include "game/animation/character_anims.h"
 #include "game/animation/animation_dispatch.h"
 #include "game/match_setup/versus_screens.h"
 #include "game/math/game_math.h"
@@ -136,7 +137,7 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
             obj->rotation.y = entry->direction;
             obj->displayState = 1;
         }
-        if (entry->animId >= 0x69 && entry->animId < 0x75) {
+        if (entry->animId >= CHARACTER_ANIM_MENU_IDLE && entry->animId < CHARACTER_ANIM_COUNT) {
             animFlag = 0;
         } else {
             animFlag = g_Fielders[slot].throwingHandedness;

@@ -688,7 +688,7 @@ void animateMatchScene(void) {
                 }
             }
             if (g_d_GameSettings.exhibitionMatchInd == 0 && g_GameLogic.gameStatus == GAME_STATUS_AT_BAT &&
-                animRelated[MATCH_HUD_SCOUT_MISSION] == 1 && g_UnkSound_32718._07 == 0) {
+                animRelated[MATCH_HUD_SCOUT_MISSION] == 1 && g_UnkSound_32718._07 == HUD_BANNER_NONE) {
                 insertSceneTask(scoutMissionStart_init, 2);
                 insertSceneTask(scoutMissionProgress_init, 2);
                 animRelated[MATCH_HUD_SCOUT_MISSION] = 2;
@@ -802,7 +802,7 @@ void manageEventStates(void) {
         g_UnkSound_32718.queue[3] = 0;
         g_UnkSound_32718.queue[4] = 0;
     } else {
-        if (g_UnkSound_32718._07 == 0) {
+        if (g_UnkSound_32718._07 == HUD_BANNER_NONE) {
             u8 next = g_UnkSound_32718.queue[0];
 
             if (next != 0) {

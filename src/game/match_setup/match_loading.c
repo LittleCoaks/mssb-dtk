@@ -521,7 +521,7 @@ void clearHudPopupQueue(void) {
 }
 
 // .text:0x00059918 size:0x178 mapped:0x806989AC
-void QueueTextToDisplay(int arg0) {
+void QueueTextToDisplay(int banner) {
     int i;
 
     if (g_Stats.replayInd != 0) {
@@ -532,17 +532,17 @@ void QueueTextToDisplay(int arg0) {
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
         (g_Practice.practiceLevel == 7 || g_Practice.practiceLevel == 6)) {
-        if (arg0 == 5) {
+        if (banner == HUD_BANNER_SIDE_OVER) {
             return;
         }
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.frames_sincePracticeCompleted != 0) {
         return;
     }
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && arg0 == 5) {
-        if (animRelated[MATCH_HUD_TOY_FIELD_TEXT_5_SHOWN] != 0) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && banner == HUD_BANNER_SIDE_OVER) {
+        if (animRelated[MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED] != 0) {
             return;
         }
-        animRelated[MATCH_HUD_TOY_FIELD_TEXT_5_SHOWN] = 1;
+        animRelated[MATCH_HUD_TOY_FIELD_SIDE_OVER_QUEUED] = 1;
     }
     if (g_GameLogic.playOver != 0) {
         return;
@@ -550,13 +550,13 @@ void QueueTextToDisplay(int arg0) {
     if (g_Scores._C5 != 0) {
         return;
     }
-    if (arg0 == 4) {
+    if (banner == HUD_BANNER_FAIR) {
         if (g_Scores._C4 != 0) {
             return;
         }
         g_Scores._C4 = 1;
     }
-    if (arg0 == 0xD || arg0 == 0x11) {
+    if (banner == HUD_BANNER_GAME_END || banner == HUD_BANNER_MERCY_END) {
         if (g_Scores._C5 != 0) {
             return;
         }
@@ -565,7 +565,7 @@ void QueueTextToDisplay(int arg0) {
     }
     for (i = 0; i < 5; i++) {
         if (g_UnkSound_32718.queue[i] == 0) {
-            g_UnkSound_32718.queue[i] = arg0;
+            g_UnkSound_32718.queue[i] = banner;
             return;
         }
     }

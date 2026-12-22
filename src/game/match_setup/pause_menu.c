@@ -170,7 +170,7 @@ void match_checkForPause(void) {
     }
     pauseControl.isPaused = TRUE;
     pauseMenu_setScreen(PAUSE_SCREEN_OPENING);
-    QueueTextToDisplay(0xE, 0);
+    QueueTextToDisplay(HUD_BANNER_PAUSED, 0);
     sound_crowd_EffectsStruct._2A = TRUE;
     sound_crowd_EffectsStruct._24 = 0x3B;
 }

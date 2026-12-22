@@ -1,4 +1,5 @@
 #include "game/sound/m_sound.h"
+#include "game/animation/character_anims.h"
 #include "game/challenge/scout_state.h"
 #include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_mSound
@@ -1492,8 +1493,7 @@ void sound_updateFrame(void) {
 #pragma dont_inline on
 void handleGameSound(void) {
     u8 status = g_GameLogic.gameStatus;
-    u8* actorPool;
-    u8* actor;
+    AnimObject* actor;
     s8 actorIndex;
 
     if (status == GAME_STATUS_PAUSED || g_Minigame.pauseInd != 0) {
@@ -1536,28 +1536,28 @@ void handleGameSound(void) {
         if (g_GameLogic.PauseSimulationFrameCount == 1 && g_Pitcher.starPitchType != 0) {
             playSoundEffect(0x19E);
             switch (g_Pitcher.starPitchType) {
-            case 1:
-            case 2:
+            case CAPTAIN_STAR_TYPE_MARIO:
+            case CAPTAIN_STAR_TYPE_LUIGI:
                 starPitchVoice = playSoundEffect(0x18F);
                 break;
-            case 3:
-            case 4:
+            case CAPTAIN_STAR_TYPE_WARIO:
+            case CAPTAIN_STAR_TYPE_WALUIGI:
                 starPitchVoice = playSoundEffect(0x18C);
                 break;
-            case 5:
-            case 6:
+            case CAPTAIN_STAR_TYPE_DK:
+            case CAPTAIN_STAR_TYPE_DIDDY:
                 starPitchVoice = playSoundEffect(0x18D);
                 break;
-            case 7:
-            case 8:
+            case CAPTAIN_STAR_TYPE_BOWSER:
+            case CAPTAIN_STAR_TYPE_BOWSERJR:
                 starPitchVoice = playSoundEffect(0x190);
                 break;
-            case 9:
-            case 10:
+            case CAPTAIN_STAR_TYPE_YOSHI:
+            case CAPTAIN_STAR_TYPE_BIRDO:
                 starPitchVoice = playSoundEffect(0x18E);
                 break;
-            case 11:
-            case 12:
+            case CAPTAIN_STAR_TYPE_PEACH:
+            case CAPTAIN_STAR_TYPE_DAISY:
                 starPitchVoice = playSoundEffect(0x19A);
                 break;
             }
@@ -1565,12 +1565,12 @@ void handleGameSound(void) {
 
         if (g_Ball.pitchHangtimeCounter > 0 && g_Pitcher.framesUntilUnhittable < 30 &&
             hugeAnimStruct._307D == 0) {
-            actor = ((u8*)hugeAnimStruct.objects[9]);
+            actor = (AnimObject*)hugeAnimStruct.objects[9];
             if (g_d_GameSettings.minigamesEnabled) {
                 actorIndex = g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID];
-                actor = hugeAnimStruct.pool[actorIndex];
+                actor = (AnimObject*)hugeAnimStruct.pool[actorIndex];
             }
-            if (actor != NULL && *(s16*)(actor + 0x62) == 0x60 && *(s16*)(actor + 0x6A) == 5) {
+            if (actor != NULL && actor->animId == CHARACTER_ANIM_STRUCK_OUT_CHARGE && actor->frame == 5) {
                 playCharacterSound(g_Batter.charID, 3);
             }
         }
@@ -1637,7 +1637,7 @@ void handleGameSound(void) {
         }
     }
 
-    // The captain star type is tested twice against the same value.
+    // BUG: tests Peach twice, so Daisy's star swing never plays the falling sound.
     if ((g_Batter.captainStarSwingActivated == CAPTAIN_STAR_TYPE_PEACH ||
          g_Batter.captainStarSwingActivated == CAPTAIN_STAR_TYPE_PEACH) &&
         peachSwingFallSoundPlayed == 0 &&
