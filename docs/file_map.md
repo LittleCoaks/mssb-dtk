@@ -704,8 +704,8 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/main/frontend/game_setup_screen.c` | `Unknown/File_0x800542c4.c` | inferred | gameSetup_init and gameSetUpStep/gameSettings screen functions |
 | `src/main/frontend/menu_numbers.c` | `Unknown/File_0x800569c8.c` | inferred | updateMenuNumbers only |
 | `src/main/team_management/star_progression_menu.c` | `Unknown/File_0x80056ae4.c` | inferred | drawStarProgressionMenu only |
-| `src/main/team_management/challenge_star_menu1.c` | `Unknown/File_0x80056f70.c` | inferred | someChallengeStarFunction only (weak; see needs a person) |
-| `src/main/team_management/challenge_star_menu2.c` | `Unknown/File_0x800572c0.c` | inferred | someChallengeStarFunction2 only (weak) |
+| `src/main/team_management/challenge_star_menu1.c` | `Unknown/File_0x80056f70.c` | inferred | checkStarsMenu_exitCharView only (weak; see needs a person) |
+| `src/main/team_management/challenge_star_menu2.c` | `Unknown/File_0x800572c0.c` | inferred | checkStarsMenu_moveInStarList only (weak) |
 | `src/main/team_management/check_stars_menu.c` | `Unknown/File_0x800576f0.c` | inferred | challengeCheckStarsMenuLoading only |
 | `src/main/team_management/star_menu.c` | `Unknown/File_0x80057c08.c` | inferred | starMenu only |
 | `src/main/team_management/scout_flag_menu.c` | `Unknown/File_0x80058050.c` | inferred | scoutFlagMenu plus its task |

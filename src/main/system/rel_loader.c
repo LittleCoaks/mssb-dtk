@@ -141,7 +141,7 @@ void handleLoadingProcess(void) {
     case REL_LOADER_START:
         g_d_GameSettings._06 = 0;
         setMemoryStackRange((int)g_System.heapLo, (int)g_System.heapHi);
-        soundOrMusicRelated();
+        initSoundHooksAndEffects();
         g_DiskLoader.entryNum = s32DataId;
         screenTextArray.unk780 = ARAMTransfer(&textFileTable[0], 0, 0, 0);
         node->loaderState = REL_LOADER_BUTTON_ICONS;
@@ -243,7 +243,7 @@ void handleLoadingProcess(void) {
         break;
     case REL_LOADER_RUN_MENU:
         if (node->childResult != 0) {
-            maybeLoadsGameSoundFiles();
+            popAllButCommonSoundGroup();
             resetAllDrawingStructs();
             registerBaseSceneTasks();
             module = node->module;
@@ -290,7 +290,7 @@ void handleLoadingProcess(void) {
     case REL_LOADER_RUN_GAME:
         if (g_System.matchExitCode != 0 && jukeboxTryCmd(3)) {
             jukeboxRemoveTrack(jukeboxGetCurrent());
-            maybeLoadsGameSoundFiles();
+            popAllButCommonSoundGroup();
             resetAllDrawingStructs();
             registerBaseSceneTasks();
             module = node->module;

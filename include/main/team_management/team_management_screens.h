@@ -8,7 +8,7 @@ void starMissionMenu_open(MenuScene* scene);
 void battingOrderProcessInputs(MenuScene* scene, s32 port);
 void teamManagementGraphics_fieldingAlignmentScreen(MenuScene* scene);
 void teamManagementGraphics_battingOrderScreen(MenuScene* scene);
-void challengeTeamManagementRelated(MenuScene* scene);
+void teamManagementGraphics_challengeInfo(MenuScene* scene);
 void teamManagementGraphics_fieldingAlignmentInfo(MenuScene* scene);
 void teamManagementGraphics_battingOrderInfo(MenuScene* scene);
 void teamManagementGraphics_steadyState(void);

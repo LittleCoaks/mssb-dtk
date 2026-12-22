@@ -706,7 +706,7 @@ static inline void startCardSave(u8 slot, u8 port, u8 chan, u8 operation, u8 blo
 }
 
 static inline void fillSaveHeader(SaveImage* save) {
-    save->options.soundMode = audioFileDescriptors._397;
+    save->options.soundMode = audioFileDescriptors.soundModeSetting;
     save->options.enableMusic = audioFileDescriptors.enableMusic;
     save->options.rumble = g_System.rumbleOn;
     memcpy(save->options.superstarUnlocked, superstarUnlocked, sizeof(save->options.superstarUnlocked));

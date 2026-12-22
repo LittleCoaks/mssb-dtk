@@ -206,7 +206,7 @@ void captainSelectScreen_manager(void) {
             memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
             Static_Stats_Tables._4744[0x11] = 3;
             stopMenuMusic();
-            maybeLoadsGameSoundFiles();
+            popAllButCommonSoundGroup();
             unregisterObjectByID(15);
             unregisterObjectByID(18);
             unregisterObjectByID(9);
@@ -257,7 +257,7 @@ void captainSelectScreen_manager(void) {
                 fn_80035B50(9);
                 fn_80035B50(6);
                 setMemoryStackRange((s32)Static_Stats_Tables._46E8[2], (s32)Static_Stats_Tables._46E8[3]);
-                maybeLoadsGameSoundFiles();
+                popAllButCommonSoundGroup();
                 freeMemoryBlock(audioFileDescriptors.files[0x25]);
                 g_MenuControl.sceneMode = 0;
                 g_MenuControl.sceneState = 0;

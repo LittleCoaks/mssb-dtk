@@ -722,7 +722,7 @@ void updateTeamManagementProcess(void) {
             g_TeamManagement.teamConfirmed[1] = 0;
             g_TeamManagement.teamConfirmed[0] = 0;
             stopMenuMusic();
-            maybeLoadsGameSoundFiles();
+            popAllButCommonSoundGroup();
             unregisterObjectByID(0xF);
             unregisterObjectByID(0x12);
             unregisterObjectByID(0x9);

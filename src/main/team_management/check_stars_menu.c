@@ -99,11 +99,11 @@ void challengeCheckStarsMenuLoading(void) {
         break;
 
     case CHECK_STARS_SCENE_MOVE_IN_STAR_LIST:
-        someChallengeStarFunction2(scene);
+        checkStarsMenu_moveInStarList(scene);
         break;
 
     case CHECK_STARS_SCENE_EXIT_CHAR_VIEW:
-        someChallengeStarFunction(scene);
+        checkStarsMenu_exitCharView(scene);
         break;
 
     case CHECK_STARS_SCENE_LOAD_CHAR_VIEW:

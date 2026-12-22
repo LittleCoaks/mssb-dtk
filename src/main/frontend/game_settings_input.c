@@ -116,7 +116,7 @@ void gameSettingsControllerInputs(u8 port) {
             ((u8 *)&Static_Stats_Tables)[0x48B0] = 1;
             gameSetupScreenState.removeRequested = TRUE;
             stopMenuMusic();
-            maybeLoadsGameSoundFiles();
+            popAllButCommonSoundGroup();
             gameSettings.exitStep = 1;
         }
         changeScene(SCENE_TRANSITION_LOADING_OUT, 6);

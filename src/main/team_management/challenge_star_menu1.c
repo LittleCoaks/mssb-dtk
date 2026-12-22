@@ -11,7 +11,7 @@
 #define SCENE_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 #define SCENE_RECORD_IN(scene, base, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (base) + (i)].object)
 
-void someChallengeStarFunction(MenuScene* scene) {
+void checkStarsMenu_exitCharView(MenuScene* scene) {
     s16 requirementRow;
     s16 textID;
     int i;

@@ -53,7 +53,7 @@ void setEffectTexture(void *p);
 void stopMenuStream(u8 index);
 void freeMemoryBlock(void *block);
 void resetGameStadiumStateOnExit(void);
-BOOL maybeLoadsGameSoundFiles(void);
+BOOL popAllButCommonSoundGroup(void);
 int countStarMissionsCompleted(int charID);
 void fn_8006C488(void);
 void fn_2_20328(void);
@@ -532,7 +532,7 @@ void fn_2_1BFD0(void) {
         restoreMenuHeapMarks();
     }
     resetGameStadiumStateOnExit();
-    maybeLoadsGameSoundFiles();
+    popAllButCommonSoundGroup();
     freeMemoryBlock(audioFileDescriptors.files[0x26]);
     if ((s8)CHALLENGE_BYTES[0x44F4] != 0) {
         fn_2_4E8BC();

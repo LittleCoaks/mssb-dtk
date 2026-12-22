@@ -85,7 +85,7 @@ void fn_80021AC0(s32 arg0, s32 arg1);
 void clearModelState(void);
 void stopMenuMusic(void);
 void css_startOverlayTask(void);
-void maybeLoadsGameSoundFiles(void);
+void popAllButCommonSoundGroup(void);
 void unregisterObjectByID(s32 id);
 
 /* A short variant row ends in CHAR_ID_NONE. Its flag is the byte before the grid. */
@@ -2850,7 +2850,7 @@ void cssChangeScreens(void) {
             memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
             Static_Stats_Tables._4744[0x11] = 3;
             stopMenuMusic();
-            maybeLoadsGameSoundFiles();
+            popAllButCommonSoundGroup();
             unregisterObjectByID(15);
             unregisterObjectByID(18);
             unregisterObjectByID(9);

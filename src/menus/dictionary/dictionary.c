@@ -952,7 +952,7 @@ void fn_2_55A40(void) {
     *(u8 *)(WORK_BASE() + 0x72BC) = 1;
     restoreMenuHeapMarks();
     resetGameStadiumStateOnExit();
-    maybeLoadsGameSoundFiles();
+    popAllButCommonSoundGroup();
     freeMemoryBlock(audioFileDescriptors.files[4]);
     fn_80035B50(10);
     if (screenTextArray.textBanks[TEXT_BANK_RECORDS] != NULL) {
@@ -1258,7 +1258,7 @@ void dictionaryScreen(void) {
         WB(0x1972BC) = 1;
         restoreMenuHeapMarks();
         resetGameStadiumStateOnExit();
-        maybeLoadsGameSoundFiles();
+        popAllButCommonSoundGroup();
         freeMemoryBlock(audioFileDescriptors.files[4]);
         fn_80035B50(10);
         if (screenTextArray.textBanks[TEXT_BANK_RECORDS] != NULL) {

@@ -420,7 +420,7 @@ is unchanged.
   and read the small `.data` tables `0x80108D30-0x80108DB8`; they are
   field-terrain effects with no Challenge links. Left as they are.
 - **Challenge menu functions** (`0x80056AE4-0x80059B38`: `drawStarProgressionMenu`,
-  `someChallengeStarFunction`/`2`, `challengeCheckStarsMenuLoading`, `starMenu`,
+  `checkStarsMenu_exitCharView`/`2`, `challengeCheckStarsMenuLoading`, `starMenu`,
   `scoutFlagMenu`, `zMenuLoadStarMovesPageInGame`, `starMissionMenu_open`) do **not** form a
   Challenge-only unit; they are part of a much larger menu unit, and no split was made.
   Why: (1) `jumptable_80108AA8` (`zMenu_setAbilityIcons`) and `jumptable_80108ADC`
@@ -973,11 +973,11 @@ former units were stubs). Linked DOL units 260 -> 260.
 
 The team-management / batting-order / fielding-alignment screens. The name is a
 proposal (from `battingOrderProcessInputs`, `teamManagementGraphics_*` and
-`challengeTeamManagementRelated`); the binary carries no file name.
+`teamManagementGraphics_challengeInfo`); the binary carries no file name.
 
 | section | range | was |
 |---|---|---|
-| `.text` | `0x80059458-0x80061B9C` | `File_0x80059b38` (`starMissionMenu_open`), `5a350` (`battingOrderProcessInputs`), `5af68` / `5bf40` (`teamManagementGraphics_fieldingAlignmentScreen` / `Info`), `5b298` / `5c2b0` (`..._battingOrderScreen` / `Info`), `5bb5c` (`challengeTeamManagementRelated`), `60184` (`teamManagementGraphics_steadyState`) and 13 unowned functions (`zMenu_setAbilityIcons`, `starMissionMenu_moveCursor`, `teamManagement_startEnterRosterInGame`, `teamManagement_startExit` ... `teamManagement_startLoad`) |
+| `.text` | `0x80059458-0x80061B9C` | `File_0x80059b38` (`starMissionMenu_open`), `5a350` (`battingOrderProcessInputs`), `5af68` / `5bf40` (`teamManagementGraphics_fieldingAlignmentScreen` / `Info`), `5b298` / `5c2b0` (`..._battingOrderScreen` / `Info`), `5bb5c` (`teamManagementGraphics_challengeInfo`), `60184` (`teamManagementGraphics_steadyState`) and 13 unowned functions (`zMenu_setAbilityIcons`, `starMissionMenu_moveCursor`, `teamManagement_startEnterRosterInGame`, `teamManagement_startExit` ... `teamManagement_startLoad`) |
 | `extab` / `extabindex` | `0x800062D8-0x80006380` / `0x80007FA4-0x800080A0` | all 21 functions have an entry |
 | `.data` | `0x80108AA8-0x80108B18` | unowned: `jumptable_80108AA8` (0x34) and `jumptable_80108ADC` (0x3C) |
 
@@ -1703,8 +1703,8 @@ is that function's TU's, so an object of a *later* function that sits
   (`sndMasterVolume` wrappers, no data) are left between the two units.
 
 **`sound/sound_setup.c`** (`0x800211F0-0x80021AA0`, `NonMatching`):
-`File_0x80021308` (`soundOrMusicRelated`), `File_0x80021410`
-(`maybeLoadsGameSoundFiles`) and `File_0x800219b4` (`f_initSound`), all
+`File_0x80021308` (`initSoundHooksAndEffects`), `File_0x80021410`
+(`popAllButCommonSoundGroup`) and `File_0x800219b4` (`f_initSound`), all
 `Matching`, plus `getFxReverbLevel`, `fn_80021204`, `fn_80021228`,
 `fn_8002128C`, `fn_800213F4`, `fn_800213F8`, `fn_8002149C` ...
 `fn_80021980` (13 functions).
@@ -1715,7 +1715,7 @@ is that function's TU's, so an object of a *later* function that sits
   `audioFileDescriptors`' TU), then `getFxReverbLevel`'s `0x800EFBC0`: the first
   function's object after the last one's.
 - `.sdata 0x803CB7D8` and the first `.sbss` word after `model.c`'s,
-  `0x803CBC40`, are read by `soundOrMusicRelated` (the latter also by
+  `0x803CBC40`, are read by `initSoundHooksAndEffects` (the latter also by
   `fn_800213F8`); its pool `0x803CC548-0x803CC560` was already its own.
 - Takes `extab 0x80005A38-0x80005AA8`, `extabindex 0x800072B4-0x8000735C`,
   `.data 0x800EF508-0x800EFBE8`, `.sdata 0x803CB7D8-0x803CB7E0`, `.sbss
@@ -1729,7 +1729,7 @@ Five `Matching` units are absorbed; every function keeps its score.
 `.bss 0x801181A0-0x8023DD80` (before the SDK's) holds one run of objects per
 TU in `.text` order, each read only by its TU's code: `0x801181A0` (`main`),
 `0x80118220` (`model.c` only), `0x80118740`/`0x80158740`/`0x8015C740`
-(`soundOrMusicRelated`, `f_initSound`), `0x8017E320` (`fn_800227E4`),
+(`initSoundHooksAndEffects`, `f_initSound`), `0x8017E320` (`fn_800227E4`),
 `0x8017EB40`/`0x8017EBB0` (`objinit.c`'s `fn_800238E0` and
 `characterAndBallDisplayRelated`; also `fn_80023AA4`, `initActorArray`),
 `0x8017EC00` ... `0x801F8040` (only `particle_effects.c`), and from

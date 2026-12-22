@@ -658,7 +658,7 @@ void teamManagement_startEnterRosterInGame(MenuScene* scene, s32 port) {
     }
 }
 
-void challengeTeamManagementRelated(MenuScene* scene) {
+void teamManagementGraphics_challengeInfo(MenuScene* scene) {
     s32 team;
     s32 player;
 

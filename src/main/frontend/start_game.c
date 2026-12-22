@@ -29,7 +29,7 @@ void exitGameSettings(void) {
         Static_Stats_Tables._48AF[0] = 1;
         menuNumber.removeNow = 1;
         stopMenuMusic();
-        maybeLoadsGameSoundFiles();
+        popAllButCommonSoundGroup();
         gameSettings.exitStep++;
         break;
     case 1:
@@ -79,7 +79,7 @@ void exitGameSettings(void) {
                 unregisterObjectByID(0xF);
                 unregisterObjectByID(0x9);
                 unregisterObjectByID(0x6);
-                maybeLoadsGameSoundFiles();
+                popAllButCommonSoundGroup();
                 g_TeamManagement.editingCpuTeam = 0;
                 ((u8 *)&g_MatchInfo)[0xF] = 0;
                 changeScene(SCENE_TRANSITION_LOADING_OUT, 6);

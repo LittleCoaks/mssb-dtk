@@ -118,7 +118,7 @@ void teamManagementGraphics_initialLoad(void) {
             teamManagementGraphics_fieldingAlignmentInfo((MenuScene*)scene);
         } else {
             RECORD(0x1D2)->flags &= ~UI_FLAG_VISIBLE;
-            challengeTeamManagementRelated((MenuScene*)scene);
+            teamManagementGraphics_challengeInfo((MenuScene*)scene);
 
             challengeFieldingAlignmentInfo(scene);
         }

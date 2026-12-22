@@ -75,7 +75,7 @@ void changeScreenVariables(u16 screen);
 static inline BOOL optionsDiffer(void) {
     BOOL changed = FALSE;
 
-    if (audioFileDescriptors.enableMusic != getSavedOptionValue(0) || audioFileDescriptors._397 != getSavedOptionValue(1) ||
+    if (audioFileDescriptors.enableMusic != getSavedOptionValue(0) || audioFileDescriptors.soundModeSetting != getSavedOptionValue(1) ||
         g_System[0x1F] != getSavedOptionValue(2)) {
         changed = TRUE;
     }
@@ -339,7 +339,7 @@ void fn_2_195D8(void) {
 BOOL fn_2_19554(void) {
     s8 changed = FALSE;
 
-    if (audioFileDescriptors.enableMusic != getSavedOptionValue(0) || audioFileDescriptors._397 != getSavedOptionValue(1) ||
+    if (audioFileDescriptors.enableMusic != getSavedOptionValue(0) || audioFileDescriptors.soundModeSetting != getSavedOptionValue(1) ||
         g_System[0x1F] != getSavedOptionValue(2)) {
         changed = TRUE;
     }

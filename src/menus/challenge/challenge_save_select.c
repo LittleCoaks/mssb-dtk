@@ -394,7 +394,7 @@ void fn_2_52690(void) {
                 fn_80035B50(9);
                 fn_80035B50(6);
                 setMemoryStackRange((u32)Static_Stats_Tables._46E8[2], (u32)Static_Stats_Tables._46E8[3]);
-                maybeLoadsGameSoundFiles();
+                popAllButCommonSoundGroup();
                 freeMemoryBlock(audioFileDescriptors.files[0x25]);
                 changeMenuScreen(MENU_SCREEN_CHALLENGE);
                 break;

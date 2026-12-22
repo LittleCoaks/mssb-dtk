@@ -141,14 +141,14 @@ void saveSoundSettings(void) {
 }
 
 void setSoundOutputMode(u8 mode) {
-    audioFileDescriptors._397 = mode ? mode : 1;
+    audioFileDescriptors.soundModeSetting = mode ? mode : 1;
     audioFileDescriptors.soundMode = mode;
     sndOutputMode(mode);
     OSSetSoundMode(audioFileDescriptors.soundMode != OS_SOUND_MODE_MONO);
 }
 
 void restoreSoundOutputMode(u8 mode) {
-    audioFileDescriptors._397 = mode ? mode : 1;
+    audioFileDescriptors.soundModeSetting = mode ? mode : 1;
     if (OSGetSoundMode() == OS_SOUND_MODE_MONO) {
         mode = SND_OUTPUTMODE_MONO;
     } else if (mode != SND_OUTPUTMODE_SURROUND) {
@@ -158,7 +158,7 @@ void restoreSoundOutputMode(u8 mode) {
     sndOutputMode(mode);
 }
 
-void soundOrMusicRelated(void) {
+void initSoundHooksAndEffects(void) {
     sndHeapCursor = sndHeapBuffer;
     sndSetHooks(&sndHooks);
     audioFileDescriptors.reverb.tempDisableFX = FALSE;
@@ -195,7 +195,7 @@ static inline BOOL popSoundGroup(void) {
     return TRUE;
 }
 
-BOOL maybeLoadsGameSoundFiles(void) {
+BOOL popAllButCommonSoundGroup(void) {
     s8 i;
 
     for (i = (s8)audioFileDescriptors.pushedGroupCount - 1; i > 0; i--) {
@@ -218,7 +218,7 @@ BOOL pushSoundGroup(s32 groupId, AudioGroupHeader* header) {
     if (!sndPushGroup(header->projectData, groupId, header->samples, header->sampleDir, header->pool)) {
         return FALSE;
     }
-    audioFileDescriptors._340[audioFileDescriptors.pushedGroupCount++] = groupId;
+    audioFileDescriptors.pushedGroupIds[audioFileDescriptors.pushedGroupCount++] = groupId;
     return TRUE;
 }
 
@@ -226,7 +226,7 @@ BOOL pushCommonSoundGroup(void) {
     AudioGroupHeader* header = audioFileDescriptors.files[0];
 
     if (sndPushGroup(header->projectData, 0x1E, header->samples, header->sampleDir, header->pool)) {
-        audioFileDescriptors._340[audioFileDescriptors.pushedGroupCount++] = 0x1E;
+        audioFileDescriptors.pushedGroupIds[audioFileDescriptors.pushedGroupCount++] = 0x1E;
     }
     return FALSE;
 }
@@ -338,7 +338,7 @@ void f_initSound(void) {
     jukeboxInit();
     initAramStack();
     mode = OSGetSoundMode();
-    audioFileDescriptors._397 = mode == OS_SOUND_MODE_MONO ? 1 : mode;
+    audioFileDescriptors.soundModeSetting = mode == OS_SOUND_MODE_MONO ? 1 : mode;
     audioFileDescriptors.soundMode = mode;
     sndOutputMode(mode);
     OSSetSoundMode(audioFileDescriptors.soundMode != OS_SOUND_MODE_MONO);

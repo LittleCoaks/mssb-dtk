@@ -52,7 +52,7 @@ void fn_80021AC8(void);
 void css_startScreenTasks(void);
 void stopMenuMusic(void);
 void fn_80035B50(int arg0);
-void maybeLoadsGameSoundFiles(void);
+void popAllButCommonSoundGroup(void);
 void changeScreenVariables(u16 screen);
 
 void calcStartingChemStars(u8 arg0);
@@ -573,7 +573,7 @@ void mainMenuRelated(void) {
             fn_80035B50(9);
             fn_80035B50(6);
             setMemoryStackRange(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
-            maybeLoadsGameSoundFiles();
+            popAllButCommonSoundGroup();
             freeMemoryBlock(*(void **)&audioFileDescriptors[0x98]);
             changeScreenVariables(MENU_SCREEN_EXIT);
         }
@@ -599,7 +599,7 @@ void mainMenuRelated(void) {
         fn_80035B50(9);
         fn_80035B50(6);
         setMemoryStackRange(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
-        maybeLoadsGameSoundFiles();
+        popAllButCommonSoundGroup();
         freeMemoryBlock(*(void **)&audioFileDescriptors[0x98]);
         changeScreenVariables(MENU_SCREEN_DICTIONARY);
         lbl_2_bss_20[0] = 0;

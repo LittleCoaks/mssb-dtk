@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void soundOrMusicRelated(void);
+void initSoundHooksAndEffects(void);
 
 #endif // !__SOUND_FILE_0X80021308_H_
