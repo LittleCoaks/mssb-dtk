@@ -4,6 +4,6 @@
 #include "mssbTypes.h"
 
 void garlicStarSwing_update(void);
-void garlicStarSwing_start(int side);
+void garlicStarSwing_start(int captain);
 
 #endif // !__GAME_BATTING_STAR_SWING_WARIO_WALUIGI_H_
