@@ -2307,13 +2307,13 @@ int runnerAI_ballHeldDecision(int runnerIdx) {
 
 // .text:0x000842E4 size:0x3E4 mapped:0x806C3378
 int runnerAI_ballThrownDecision(int runnerIdx) {
-    int nextBase;
     InMemRunnerType* runner = &g_Runners[runnerIdx];
+    int threshold;
+    int nextBase;
     int currBase;
     int throwFrames;
     int thrownTo;
     u8 direction;
-    int threshold;
 
     if (g_Ball.throwTimeEstimatesCompleteInd == FALSE) {
         return RUNNER_DIRECTION_REQUEST_NONE;
@@ -2343,7 +2343,7 @@ int runnerAI_ballThrownDecision(int runnerIdx) {
     if (runner->baseStandingOn == thrownTo) {
         return -(thrownTo == currBase);
     }
-    if (direction == RUNNER_MOVEMENT_FORWARDS && thrownTo == runner->nextBase) {
+    if (direction == RUNNER_MOVEMENT_FORWARDS && thrownTo == US_JP(runner->nextBase, nextBase)) {
         if (runner->percentTowardsNextBase >= 0.4f) {
             throwFrames += 30;
             if (runner->currentBase == 3) {

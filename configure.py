@@ -869,7 +869,7 @@ config.libs = [
             Object(Matching, "game/hud/runner_items.c"),
             Object(Matching, "game/match_setup/versus_screens.c"),
             Object(Matching, "game/animation/animation_init.c"),
-            Object(MatchingFor("GYQE01"), "game/fielding/fielder.c"),
+            Object(Matching, "game/fielding/fielder.c"),
             Object(Matching, "game/match_setup/match_loading.c"),
             Object(Matching, "game/data_only/gameplay_tables.c"),
             Object(Matching, "game/match_setup/match_main.c", extra_cflags=["-common on"]),

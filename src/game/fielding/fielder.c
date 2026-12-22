@@ -872,16 +872,15 @@ void fielderResetAndStoreValuesEachFrame(void) {
     }
 
     for (i = 0; i < 9; i++) {
-        InMemFielder* fielder = &g_Fielders[i];
-        fielder->wallActionFacingAngleInd = 0;
+        g_Fielders[i].wallActionFacingAngleInd = 0;
 #if VERSION >= VERSION_US
-        fielder->closingInOnCatchingFlyBall_stored = fielder->closingInOnCatchingFlyBall;
+        g_Fielders[i].closingInOnCatchingFlyBall_stored = g_Fielders[i].closingInOnCatchingFlyBall;
 #endif
-        fielder->closingInOnCatchingFlyBall = 0;
-        fielder->_020B_stored = fielder->_020B;
-        fielder->_020B = 0;
-        fielder->needToMoveToCatchThrownBall = 0;
-        fielder->_0263 = 0;
+        g_Fielders[i].closingInOnCatchingFlyBall = 0;
+        g_Fielders[i]._020B_stored = g_Fielders[i]._020B;
+        g_Fielders[i]._020B = 0;
+        g_Fielders[i].needToMoveToCatchThrownBall = 0;
+        g_Fielders[i]._0263 = 0;
     }
 
     if (g_Ball.framesSinceHit == 1 ||
