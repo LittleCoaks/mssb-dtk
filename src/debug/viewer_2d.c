@@ -5,6 +5,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "main/system/scene_task_list.h"
+#include "main/system/memory_stack.h"
 #include "main/ui/File_0x80035ca4.h"
 #include "main/ui/File_0x80034cec.h"
 #include "main/ui/File_0x80034e20.h"
@@ -40,7 +41,7 @@ extern UIPos16 *fn_80035F20(u8 arg0, s32 arg1, u16 arg2, s16 arg3);
 extern void fn_8003664C(u8 arg0, s32 arg1, u16 arg2, s32 arg3);
 extern u16 fn_80036824(u8 arg0, s32 arg1, s32 arg2);
 
-extern u8 lbl_80366158[0x30];
+extern MemoryStack lbl_80366158;
 typedef struct DebugMenuState {
     /*0x00*/ s32 screen;
     /*0x04*/ s32 menuCursor;
@@ -275,7 +276,7 @@ void viewer2D_texViewer(void) {
 void viewer2D_texViewerControls(void) {
     DebugMenuScene *item = (DebugMenuScene *)currentDrawingItem;
 
-    switch (*(u16 *)((u8 *)&g_PadInput + 4)) {
+    switch (g_PadInput[0].rep) {
     case INPUT_BUTTON_A:
         lbl_1_bss_2FB0 = 0;
         lbl_1_bss_2FB1 = 0;
@@ -292,7 +293,7 @@ void viewer2D_texViewerControls(void) {
     case INPUT_BUTTON_B:
         removeGraphicsElementFromScene(gPageScene);
         fn_80035A00();
-        setMemoryStackLo(*(void **)(lbl_80366158 + 8));
+        setMemoryStackLo(lbl_80366158.hi);
         item->parent->state = 1;
         break;
     case INPUT_BUTTON_Y:

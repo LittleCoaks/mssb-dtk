@@ -52,9 +52,6 @@ typedef struct AudioLoaderTask {
     /*0x1A*/ u8 callbackState;
 } AudioLoaderTask;
 
-#define BUTTON_HELD_ADDR (*(u16 *)((u8 *)&g_PadInput + 0))
-#define BUTTON_PRESSED_ADDR (*(u16 *)((u8 *)&g_PadInput + 2))
-#define BUTTON_REPEAT_ADDR (*(u16 *)((u8 *)&g_PadInput + 4))
 
 static struct {
     u16 tbl[0x3CC];
@@ -423,8 +420,8 @@ void sndTestLoadVoice(void) {
 
 // .text:0x0000BFB0 size:0x1D8
 void sndTestVoiceScreen(void) {
-    E(u16, INPUT_BUTTON) pressed = BUTTON_PRESSED_ADDR;
-    E(u16, INPUT_BUTTON) repeat = BUTTON_REPEAT_ADDR;
+    E(u16, INPUT_BUTTON) pressed = g_PadInput[0].trg;
+    E(u16, INPUT_BUTTON) repeat = g_PadInput[0].rep;
 
     if (pressed & INPUT_BUTTON_A) {
         u16 id = gVoiceFxIds[gVoiceIndex / 13] + gVoiceIndex % 13;
@@ -508,8 +505,8 @@ void sndTestLoadVoice2(void) {
 
 // .text:0x0000BC00 size:0x1D8
 void sndTestVoice2Screen(void) {
-    E(u16, INPUT_BUTTON) pressed = BUTTON_PRESSED_ADDR;
-    E(u16, INPUT_BUTTON) repeat = BUTTON_REPEAT_ADDR;
+    E(u16, INPUT_BUTTON) pressed = g_PadInput[0].trg;
+    E(u16, INPUT_BUTTON) repeat = g_PadInput[0].rep;
 
     if (pressed & INPUT_BUTTON_A) {
         u16 id = gVoice2Tables.ids[gVoice2Index / 13] + gVoice2Index % 13;
@@ -604,8 +601,8 @@ void sndTestLoadSe(void) {
 
 // .text:0x0000B5B8 size:0x4AC
 void sndTestSeScreen(void) {
-    E(u16, INPUT_BUTTON) repeat = BUTTON_REPEAT_ADDR;
-    E(u16, INPUT_BUTTON) pressed = BUTTON_PRESSED_ADDR;
+    E(u16, INPUT_BUTTON) repeat = g_PadInput[0].rep;
+    E(u16, INPUT_BUTTON) pressed = g_PadInput[0].trg;
     s32 fast = repeat & INPUT_BUTTON_Y;
 
     if (fast) {
@@ -734,9 +731,9 @@ void sndTestLoadSurround(void) {
 
 // .text:0x0000A95C size:0xB48
 void sndTestSurroundScreen(void) {
-    E(u16, INPUT_BUTTON) pressed = BUTTON_PRESSED_ADDR;
-    E(u16, INPUT_BUTTON) held = BUTTON_HELD_ADDR;
-    E(u16, INPUT_BUTTON) repeat = BUTTON_REPEAT_ADDR;
+    E(u16, INPUT_BUTTON) pressed = g_PadInput[0].trg;
+    E(u16, INPUT_BUTTON) held = g_PadInput[0].hold;
+    E(u16, INPUT_BUTTON) repeat = g_PadInput[0].rep;
     s32 i;
 
     if (pressed & INPUT_BUTTON_A) {
@@ -994,8 +991,8 @@ void sndTestLoadTrainingSe(void) {
 
 // .text:0x0000A464 size:0x1D0
 void sndTestTrainingSeScreen(void) {
-    E(u16, INPUT_BUTTON) pressed = BUTTON_PRESSED_ADDR;
-    E(u16, INPUT_BUTTON) repeat = BUTTON_REPEAT_ADDR;
+    E(u16, INPUT_BUTTON) pressed = g_PadInput[0].trg;
+    E(u16, INPUT_BUTTON) repeat = g_PadInput[0].rep;
 
     if (pressed & INPUT_BUTTON_A) {
         sndTestStopFx(gTrainingSeVoice);
@@ -1028,8 +1025,8 @@ void sndTestTrainingSeScreen(void) {
 
 // .text:0x0000A348 size:0x11C
 void sndTestTopScreen(void) {
-    E(u16, INPUT_BUTTON) repeat = BUTTON_REPEAT_ADDR;
-    E(u16, INPUT_BUTTON) pressed = BUTTON_PRESSED_ADDR;
+    E(u16, INPUT_BUTTON) repeat = g_PadInput[0].rep;
+    E(u16, INPUT_BUTTON) pressed = g_PadInput[0].trg;
 
     if (repeat & INPUT_BUTTON_UP) {
         gSndTestSelection.fields.loader = (gSndTestSelection.fields.loader + 4) % 5;

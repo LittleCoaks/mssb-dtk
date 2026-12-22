@@ -39,7 +39,7 @@ static inline f64 fabs(f64 x) {
 
 extern u8 drawBufferIndex;
 extern void addDrawCallback(s32 arg0, void *arg1);
-extern u8 lbl_80366158[0x30];
+extern MemoryStack lbl_80366158;
 typedef struct _StadiumLightInput {
     Vec pos;
     GXColor color;
@@ -62,12 +62,6 @@ extern void LITInitDir(void *light, f32 x, f32 y, f32 z);
 extern void LITXForm(void *light, Mtx m);
 
 #define DBG_SCENE() ((DbgScene *)currentDrawingItem)
-#define PAD_U16(off) (*(u16 *)((u8 *)&g_PadInput + (off)))
-#define PAD_S8(off) (*(s8 *)((u8 *)&g_PadInput + (off)))
-#define PAD_U8(off) (*(u8 *)((u8 *)&g_PadInput + (off)))
-#define PAD_CUR PAD_U16(0x0)
-#define PAD_NEW PAD_U16(0x2)
-#define PAD_PROC PAD_U16(0x4)
 
 #define PARTICLE_SLOT_COUNT 24
 
@@ -125,7 +119,7 @@ static u16 gSkinTestBone;
 
 // .text:0x0001D514 size:0x7C
 void skinTest_init(void) {
-    setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
+    setMemoryStackLo(lbl_80366158.hi);
     currentDrawingItem->state = 0;
     currentDrawingItem->func = skinTest_initSlots;
     gColor0 = 0xFF;
@@ -356,14 +350,14 @@ void skinTest_handleInput(void) {
     GXColor fogOff = {0, 0, 0, 0};
     u16 proc;
 
-    if (PAD_NEW & INPUT_BUTTON_B) {
-        setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
+    if (g_PadInput[0].trg & INPUT_BUTTON_B) {
+        setMemoryStackLo(lbl_80366158.hi);
         SetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, fogOff);
         DBG_SCENE()->parent->state = 1;
         minigamesSetSomePointers();
         return;
     }
-    proc = PAD_PROC;
+    proc = g_PadInput[0].rep;
     if (proc & INPUT_BUTTON_UP) {
         if (scene->cursor != 0) {
             scene->cursor--;
@@ -544,13 +538,13 @@ void skinTest_updateCamera(void) {
     f32 c;
     f32 s;
 
-    if (!(PAD_CUR & INPUT_TRIGGER_Z)) {
-        gSkinTestCamera.pitch -= PAD_S8(0x13);
-        gSkinTestCamera.yaw += PAD_S8(0x12);
-        gSkinTestCamera.strafe = (f32)PAD_S8(0x10) / -256.0f;
-        gSkinTestCamera.forward = (f32)PAD_S8(0x11) / 256.0f;
-        gSkinTestCamera.eye.y += (f32)PAD_U8(0x15) / 1024.0f;
-        gSkinTestCamera.eye.y -= (f32)PAD_U8(0x14) / 1024.0f;
+    if (!(g_PadInput[0].hold & INPUT_TRIGGER_Z)) {
+        gSkinTestCamera.pitch -= g_PadInput[0].substickY;
+        gSkinTestCamera.yaw += g_PadInput[0].substickX;
+        gSkinTestCamera.strafe = (f32)g_PadInput[0].stickX / -256.0f;
+        gSkinTestCamera.forward = (f32)g_PadInput[0].stickY / 256.0f;
+        gSkinTestCamera.eye.y += (f32)g_PadInput[0].triggerR / 1024.0f;
+        gSkinTestCamera.eye.y -= (f32)g_PadInput[0].triggerL / 1024.0f;
     }
     scaled.x = gSkinTestCamera.pitch;
     scaled.y = gSkinTestCamera.yaw;
@@ -578,12 +572,12 @@ void skinTest_moveModel(void) {
     pos.x = slot->pos.x;
     pos.y = slot->pos.y;
     pos.z = slot->pos.z;
-    pos.x += (f32)PAD_S8(0x10) / 768.0f;
-    pos.z += (f32)PAD_S8(0x11) / 768.0f;
-    pos.y += (f32)PAD_U8(0x15) / 768.0f;
-    pos.y -= (f32)PAD_U8(0x14) / 768.0f;
-    gRotAccum.y -= (f32)PAD_S8(0x12) / 512.0f;
-    gRotAccum.x -= (f32)PAD_S8(0x13) / 512.0f;
+    pos.x += (f32)g_PadInput[0].stickX / 768.0f;
+    pos.z += (f32)g_PadInput[0].stickY / 768.0f;
+    pos.y += (f32)g_PadInput[0].triggerR / 768.0f;
+    pos.y -= (f32)g_PadInput[0].triggerL / 768.0f;
+    gRotAccum.y -= (f32)g_PadInput[0].substickX / 512.0f;
+    gRotAccum.x -= (f32)g_PadInput[0].substickY / 512.0f;
     slot->pos.x = pos.x;
     slot->pos.y = pos.y;
     slot->pos.z = pos.z;

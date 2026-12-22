@@ -10,7 +10,7 @@
 #include <string.h>
 
 
-extern DbgGfxState gStadiumView;
+extern StadiumView gStadiumView;
 f32 gCollisionRay[6] = {0.21f, -3.f, 17.26f, 0.21f, 3.f, 17.26f};
 static Vec gRayUp = {0.f, 1.f, 0.f};
 static Vec gRayHitLocal = {0.f, 0.f, 0.f};
@@ -208,11 +208,11 @@ u32 collisionView_raycast(Vec *ray, Vec *out) {
     u8 *flag;
     f32 dist;
 
-    box = gStadiumView.list->boxes;
-    memset(flags, 1, gStadiumView.count);
+    box = gStadiumView.collision->boxes;
+    memset(flags, 1, gStadiumView.boxCount);
     allOut = TRUE;
     flag = flags;
-    i = gStadiumView.count;
+    i = gStadiumView.boxCount;
     do {
         PSVECSubtract(&ray[0], (Vec *)&(*box)[0], &d[0]);
         PSVECSubtract((Vec *)&(*box)[3], &ray[0], &d[1]);
@@ -233,9 +233,9 @@ u32 collisionView_raycast(Vec *ray, Vec *out) {
     makeLookAtMatrix(st.mtx, &ray[0], &gRayUp, &ray[1]);
     dist = dolsqrtf2(PSVECSquareDistance(&ray[1], &ray[0]));
     flag = flags;
-    i = gStadiumView.count;
-    item = gStadiumView.list->prims;
-    st.unk6C = dist;
+    i = gStadiumView.boxCount;
+    item = gStadiumView.collision->prims;
+    st.length = dist;
     st.dist = dist;
     st.hit = 0;
     do {
@@ -435,12 +435,12 @@ void collisionView_draw(void) {
     GXSetNumTexGens(0);
     GXSetNumTevStages(1);
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
-    GXLoadPosMtxImm(gStadiumView.mtx, 0);
-    item = gStadiumView.list->prims;
+    GXLoadPosMtxImm(gStadiumView.view, 0);
+    item = gStadiumView.collision->prims;
     GDInitGDLObj(&gStadiumView.gdl, gStadiumView.dlBuf, DL_BUFFER_SIZE);
     __GDCurrentDL = &gStadiumView.gdl;
     if (gStadiumView.selected < 0) {
-        for (i = 0; i < gStadiumView.count; i++) {
+        for (i = 0; i < gStadiumView.boxCount; i++) {
             collisionView_drawPrims(*item++);
         }
         collisionView_drawSegment(gCollisionRay);
@@ -448,7 +448,7 @@ void collisionView_draw(void) {
         collisionView_drawPrims(item[gStadiumView.selected]);
         collisionView_drawSegment(gCollisionRay);
         if (gStadiumView.showBoxes != 0) {
-            collisionView_drawBox((f32 *)gStadiumView.list->boxes, gStadiumView.selected);
+            collisionView_drawBox((f32 *)gStadiumView.collision->boxes, gStadiumView.selected);
         }
     }
     if (collisionView_raycast((Vec *)gCollisionRay, &span.a) != 0) {

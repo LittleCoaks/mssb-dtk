@@ -61,7 +61,7 @@ void moviePlayer_init(void) {
 
 // .text:0x000284A8 size:0x84
 void moviePlayer_select(void) {
-    E(u16, INPUT_BUTTON) input = *(u16 *)((u8 *)&g_PadInput + 4);
+    E(u16, INPUT_BUTTON) input = g_PadInput[0].rep;
     RepScene *scene = (RepScene *)currentDrawingItem;
 
     if (input & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {

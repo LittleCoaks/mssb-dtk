@@ -82,7 +82,6 @@ typedef struct RepPackedFile {
 } RepPackedFile;
 
 #define REP_MENU_COUNT 10
-#define INPUT1_FIELD(type, off) (*(type *)((u8 *)&g_PadInput + (off)))
 
 extern MemoryStack lbl_80366158;
 extern MatchFileDescriptor CharacterFiles[];
@@ -173,7 +172,7 @@ void debugMenu_waitForTool(void) {
 // .text:0x000016A0 size:0x2A8
 void debugMenu_update(void) {
     RepScene *scene = (RepScene *)currentDrawingItem;
-    u16 input = INPUT1_FIELD(u16, 4);
+    u16 input = g_PadInput[0].rep;
 
     if (input == INPUT_BUTTON_UP) {
         if (--scene->selection < 0) {
@@ -550,7 +549,7 @@ void debugMenu_preloadCharacterFiles(void) {
         }
         break;
     case 2:
-        if (INPUT1_FIELD(u16, 4) & INPUT_BUTTON_A) {
+        if (g_PadInput[0].rep & INPUT_BUTTON_A) {
             scene->file = ARAMTransfer(&CharacterFiles[scene->u.index], 0, 0, 0);
             currentDrawingItem->state++;
         }
