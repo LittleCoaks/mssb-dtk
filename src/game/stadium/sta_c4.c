@@ -152,7 +152,7 @@ typedef struct _GardenHitFxScene {
     /*0x14*/ u16 firstHandle;
 } GardenHitFxScene;
 
-typedef void (*GardenHitFn)(int idx, int arg1, void* hit);
+typedef void (*GardenHitFn)(int idx, int collisionType, void* hit);
 
 extern UIRecordDescriptor peachGardenRecords[];
 extern void fn_80035750(void* a, void* b, int c);
@@ -804,7 +804,7 @@ void peachGarden_buildBoundingBoxes(void) {
 }
 
 // .text:0x000F9E78 size:0x548 mapped:0x80738F0C
-void peachGarden_onHitBrickBlock(int idx, int arg1, void* hit) {
+void peachGarden_onHitBrickBlock(int idx, int collisionType, void* hit) {
     StadiumObject* obj = &stadiumObjectCollision.objects[idx];
     int i;
     StadiumObject* debris;
@@ -897,14 +897,14 @@ void peachGarden_updateDebris(GardenBlockObj* debris) {
 }
 
 // .text:0x000F9B9C size:0x1F8 mapped:0x80738C30
-void peachGarden_onHitMysteryBlock(int idx, int arg1, void* hit) {
+void peachGarden_onHitMysteryBlock(int idx, int collisionType, void* hit) {
     StadiumObject* obj = &stadiumObjectCollision.objects[idx];
     GardenTimerNode* node;
     int collides;
 
     ((GardenBlockObj*)obj)->type = ((GardenBlockObj*)obj)->variant;
     if (((GardenBlockObj*)obj)->type == GARDEN_BLOCK_BRICK) {
-        peachGarden_onHitBrickBlock(idx, arg1, hit);
+        peachGarden_onHitBrickBlock(idx, collisionType, hit);
     } else {
         if (((GardenBlockObj*)obj)->type == GARDEN_BLOCK_NOTE) {
             peachGarden_startBlockKnock(idx, hit);
@@ -916,7 +916,7 @@ void peachGarden_onHitMysteryBlock(int idx, int arg1, void* hit) {
             collides = 1;
         }
         obj->hasCollision = collides;
-        obj->func(idx, arg1, hit);
+        obj->func(idx, collisionType, hit);
         obj->fadeByDepth = 0;
         node = (GardenTimerNode*)insertSceneTask(peachGarden_restoreDepthFade, 0);
         node->timer = 90;
@@ -925,12 +925,12 @@ void peachGarden_onHitMysteryBlock(int idx, int arg1, void* hit) {
 }
 
 // .text:0x000F99F0 size:0x1AC mapped:0x80738A84
-void peachGarden_onHitUsedBlock(int idx, int arg1, void* hit) {
+void peachGarden_onHitUsedBlock(int idx, int collisionType, void* hit) {
     peachGarden_playBlockHitEffects((GardenBlockObj*)&stadiumObjectCollision.objects[idx]);
 }
 
 // .text:0x000F976C size:0x284 mapped:0x80738800
-void peachGarden_onHitNoteBlock(int idx, int arg1, void* hit) {
+void peachGarden_onHitNoteBlock(int idx, int collisionType, void* hit) {
     peachGarden_playBlockHitEffects((GardenBlockObj*)&stadiumObjectCollision.objects[idx]);
     peachGarden_startBlockKnock(idx, hit);
 }

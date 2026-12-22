@@ -99,7 +99,7 @@ typedef struct _StadiumObject {
     /*0x74*/ StadiumModel* model;
     /*0x78*/ TriangleGroup* triangles;
     /*0x7C*/ void (*callback)(struct _StadiumObject* obj);
-    /*0x80*/ int (*func)(int idx, int arg2, void* arg3);
+    /*0x80*/ int (*func)(int objIdx, int collisionType, void* hit);
     /*0x84*/ void (*preDraw)(struct _StadiumObject* obj);
     /*0x88*/ void (*postDraw)(struct _StadiumObject* obj);
     /*0x8C*/ StadiumObjectEffect* effect;
@@ -255,7 +255,7 @@ void prepareStadiumObjectDraw(Mtx view);
 void restoreStadiumObjectsAfterReplay(void);
 void loadStadiumObjectsForReplay(void);
 void saveStadiumObjectsForReplay(void);
-void callStadiumObjectHitFunc(int stadiumId, int objIdx, int arg2, void* hit);
+void callStadiumObjectHitFunc(int stadiumId, int objIdx, int collisionType, void* hit);
 TriangleGroup* getStadiumHazardTriangles(int stadiumId, int objIdx, Mtx mtx);
 void updateGameStatusFlag(void);
 void fn_3_B93C4(void);

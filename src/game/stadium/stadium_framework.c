@@ -643,10 +643,10 @@ TriangleGroup* getStadiumHazardTriangles(int stadiumId, int objIdx, Mtx mtx) {
 }
 
 // .text:0x000B916C size:0x5C mapped:0x806F8200
-void callStadiumObjectHitFunc(int stadiumId, int objIdx, int arg2, void* hit) {
+void callStadiumObjectHitFunc(int stadiumId, int objIdx, int collisionType, void* hit) {
     if (objIdx < stadiumObjectCollision.objectCount) {
         if (stadiumObjectCollision.objects[objIdx].func != NULL) {
-            stadiumObjectCollision.objects[objIdx].func(objIdx, arg2, hit);
+            stadiumObjectCollision.objects[objIdx].func(objIdx, collisionType, hit);
         }
     }
 }
