@@ -347,6 +347,7 @@ s32 jukeboxQueueTrack(char** path, JukeboxTrack* node, u32 flags, JukeboxCallbac
             startStream = TRUE;
         }
     } else {
+        // BUG: jukeboxQueueTail is never moved to the new track, so a third track replaces the second.
         jukeboxQueueTail->next = node;
         node->prev = jukeboxQueueTail;
         jukeboxCurrentNode = node;
@@ -393,6 +394,7 @@ s32 jukeboxQueueTrackUnchecked(char** path, JukeboxTrack* node, u32 flags, Jukeb
             startStream = TRUE;
         }
     } else {
+        // BUG: jukeboxQueueTail is never moved to the new track, so a third track replaces the second.
         jukeboxQueueTail->next = node;
         node->prev = jukeboxQueueTail;
         jukeboxCurrentNode = node;

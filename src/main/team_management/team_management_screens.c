@@ -58,14 +58,15 @@ static inline BOOL isAnimStepPlaying(u8 step) {
     return step == SET_UP_STEP_PLAYING ? TRUE : FALSE;
 }
 
-void zMenu_setAbilityIcons(MenuScene* scene, u8 port, u32 inputMask) {
+void zMenu_setAbilityIcons(MenuScene* scene, u8 port, u32 abilities) {
     s32 selected[2];
     s32 i;
     s32 count;
 
+    // BUG: clears 2 bytes of the 8. With one ability, selected[1] is never set.
     memset(selected, -1, 2);
     for (i = 0, count = 0; i < 14; i++) {
-        if ((inputMask & (1 << i)) != 0) {
+        if ((abilities & (1 << i)) != 0) {
             switch (i) {
             case 0:
                 i++;

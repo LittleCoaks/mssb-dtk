@@ -1021,6 +1021,8 @@ void assignBattingOrder(u8 team) {
                 if (captains[j] == CHAR_ID_NONE) {
                     break;
                 }
+                // BUG: captains[j] is a character id, used here as a roster slot, so ids of
+                // 9 and up read past the team.
                 captainKey = inMemRoster[team][captains[j]].stats.CharID;
                 for (r = 0; r < NUM_CHOOSABLE_CHARACTERS; r++) {
                     if (Static_Stats_Tables.captainChemistryOrder[team][r] == captainKey) {

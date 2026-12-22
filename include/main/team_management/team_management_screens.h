@@ -12,7 +12,7 @@ void teamManagementGraphics_challengeInfo(MenuScene* scene);
 void teamManagementGraphics_fieldingAlignmentInfo(MenuScene* scene);
 void teamManagementGraphics_battingOrderInfo(MenuScene* scene);
 void teamManagementGraphics_steadyState(void);
-void zMenu_setAbilityIcons(MenuScene* scene, u8 port, u32 inputMask);
+void zMenu_setAbilityIcons(MenuScene* scene, u8 port, u32 abilities);
 void teamManagement_startExit(MenuScene* scene, s32 port);
 void teamManagement_startReturnEntry(MenuScene* scene, s32 port);
 void teamManagement_finishLoad(MenuScene* scene, s32 port);
