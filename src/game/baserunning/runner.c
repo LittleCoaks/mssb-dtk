@@ -58,7 +58,7 @@ static inline void runner_beginRunToDugout(InMemRunnerType* runner) {
     runner->velocity.y = 0.0f;
     runner->runningToDugoutFrameCounter = 0;
     runner->framesToReachDugout = (int)(dist / dugoutRunSpeed) + 1;
-    runner->runningToDugoutStage = 2;
+    runner->runningToDugoutStage = RUNNING_TO_DUGOUT_STAGE_RUNNING;
 }
 
 static inline void runner_beginDugoutDrift(InMemRunnerType* runner) {
@@ -87,7 +87,7 @@ static inline void runner_beginDugoutDrift(InMemRunnerType* runner) {
     runner->velocity.z *= runner->maximumBaseVelocity;
     runner->runningToDugoutFrameCounter = 0;
     runner->framesToReachDugout = dugoutRunFrames;
-    runner->runningToDugoutStage = 1;
+    runner->runningToDugoutStage = RUNNING_TO_DUGOUT_STAGE_DRIFT;
 }
 
 static inline void runner_trackRunToDugout(InMemRunnerType* runner) {
@@ -100,7 +100,7 @@ static inline void runner_trackRunToDugout(InMemRunnerType* runner) {
         runner->velocity.x = 0.0f;
         runner->velocity.y = 0.0f;
         runner->velocity.z = 0.0f;
-        runner->runningToDugoutStage = 3;
+        runner->runningToDugoutStage = RUNNING_TO_DUGOUT_STAGE_ARRIVED;
     }
 }
 
@@ -116,7 +116,7 @@ void running_main(void) {
     } else if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
         running_liveBall();
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
         runner = &g_Runners[i];
         if (runner->runnerStatus == RUNNER_STATUS_NONE) {
             continue;
@@ -163,7 +163,7 @@ void running_liveBall(void) {
 void running_resetLeadoffDefaults(void) {
     int i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
         InMemRunnerType* runner = &g_Runners[i];
 
         runner->rosterID = -1;
@@ -178,7 +178,7 @@ void running_resetLeadoffDefaults(void) {
 void running_resetRunnersAfterFoulBall(void) {
     int i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
         InMemRunnerType* runner = &g_Runners[i];
 
         runner->position.x = baseCoordsForRunning[i].x;
@@ -190,7 +190,7 @@ void running_resetRunnersAfterFoulBall(void) {
         runner->currentBase = i;
         runner->nextBase = (i + 1) & 3;
         runner->baseStandingOn = i;
-        runner->baseRunningTowards = 0xFF;
+        runner->baseRunningTowards = RUNNER_NOT_RUNNING_TOWARDS;
         runner->leadOffStatus = LEADOFF_STATUS_NONE;
     }
 }
@@ -205,7 +205,7 @@ void running_setBatterRunnerToBatterPos(void) {
 void running_resetRunners(void) {
     int i;
 
-    for (i = 1; i < 4; i++) {
+    for (i = 1; i < RUNNER_SLOT_COUNT; i++) {
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE || g_d_GameSettings.bJMatchInd != TRUE ||
             g_Runners[i].rosterID < 0) {
             g_Runners[i].rosterID = -1;
@@ -224,7 +224,7 @@ void running_initRunner(void) {
 
     running_resetRunnersAfterFoulBall();
     if (g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_PRACTICE_BATTING) {
-        for (i = 1; i < 4; i++) {
+        for (i = 1; i < RUNNER_SLOT_COUNT; i++) {
             if (g_Runners[i].rosterID >= 0) {
                 initializeInMemRunner(g_Runners[i].rosterID, i);
             } else {
@@ -252,7 +252,7 @@ void running_transferRunnerToNextIndex(void) {
         g_Runners[3].runnerStatus = RUNNER_STATUS_NONE;
         g_Runners[3].rosterID = -1;
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
         order[i] = -1;
         g_RunningLogic.runnerTransferIndex[i] = -1;
     }
@@ -308,7 +308,7 @@ void running_transferRunnerToNextIndex(void) {
     } else if (g_Ball.deadBallReason == DEAD_BALL_REASON_BALL_DEAD) {
         if (g_Runners[1].baseReachedAtTimeOfThrow >= 0 &&
                 g_Runners[1].runnerStatus == RUNNER_STATUS_ON_FIELD &&
-                g_Runners[1].baseReachedAtTimeOfThrow == 1) {
+                g_Runners[1].baseReachedAtTimeOfThrow == BASE_FIRST) {
             order[3] = 1;
         }
         if (g_Runners[0].baseReachedAtTimeOfThrow >= 0 &&
@@ -325,7 +325,7 @@ void running_transferRunnerToNextIndex(void) {
             running_transferRunnerIdentity(order[i], i);
         }
     } else {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
             InMemRunnerType* runner = &g_Runners[i];
             if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD ||
                     runner->runnerStatus == RUNNER_STATUS_WALK_WHILE_STEALING) {
@@ -394,7 +394,7 @@ void running_setDefaultRunners(void) {
     g_RunningLogic._1f = -1;
     g_Runners[0].position.x = g_Batter.batterPos.x;
     g_Runners[0].position.z = g_Batter.batterPos.z;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
         InMemRunnerType* runner = &g_Runners[i];
         if (runner->rosterID >= 0) {
             runner->runnerStatus = RUNNER_STATUS_ON_FIELD;
@@ -466,7 +466,7 @@ void running_setDefaultRunners(void) {
         runner->offsetPositionForRoundingInd = FALSE;
         runner->roundingInitiaializedInd = FALSE;
         runner->runningToDugoutInd = 0;
-        runner->runningToDugoutStage = 0;
+        runner->runningToDugoutStage = RUNNING_TO_DUGOUT_STAGE_NONE;
         runner->turnaroundCode = 0;
         runner->turningAroundInd = FALSE;
         runner->mashHoldFramesLeft = 0;
@@ -499,7 +499,7 @@ void running_setDefaultRunners(void) {
     if (g_RunningLogic.runnersAtStartOfPlayMask & RUNNER_BIT_ON_SECOND) {
         g_RunningLogic.runnersInScoringPosition++;
     }
-    for (i = 1; i < 4; i++) {
+    for (i = 1; i < RUNNER_SLOT_COUNT; i++) {
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_NONE) {
             g_Runners[i].forcedToAdvanceInd = FALSE;
         } else if (g_Runners[i - 1].forcedToAdvanceInd != FALSE) {
@@ -521,7 +521,7 @@ void running_setDefaultRunners(void) {
     g_Runners[0].positionStored.x = g_Runners[0].position.x;
     g_Runners[0].positionStored.y = g_Runners[0].position.y;
     g_Runners[0].positionStored.z = g_Runners[0].position.z;
-    for (i = 1; i < 4; i++) {
+    for (i = 1; i < RUNNER_SLOT_COUNT; i++) {
         g_Runners[i].positionStored.x = g_Runners[i].position.x;
         g_Runners[i].positionStored.y = g_Runners[i].position.y;
         g_Runners[i].positionStored.z = g_Runners[i].position.z;
@@ -534,7 +534,7 @@ void running_setDefaultRunners(void) {
     g_RunningLogic.batterFramesToFirst += 0x14;
     g_Batter.runnersOnBase = 0;
     g_Batter.chemLinksOnBase = 0;
-    for (i = 1; i < 4; i++) {
+    for (i = 1; i < RUNNER_SLOT_COUNT; i++) {
         if (g_Runners[i].rosterID >= 0 &&
             calculateChemistry(g_GameLogic.teamBatting, g_Batter.charID, g_Runners[i].charID) >= chemThresholds[3]) {
             g_Batter.chemLinksOnBase++;
@@ -557,7 +557,7 @@ void running_initLiveBallWithoutContact(void) {
     int i;
 
     running_cancelLeadoffs();
-    for (i = 1; i < 4; i++, runner++) {
+    for (i = 1; i < RUNNER_SLOT_COUNT; i++, runner++) {
         runner->unused_batterRunnerInd = 0;
         runner->tagUpStatus = TAG_UP_TYPE_NONE;
         if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD) {
@@ -578,7 +578,7 @@ void running_initLiveBallWithoutContact(void) {
 void running_initRunnersOnContact(void) {
     int i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
         if (i == 0) {
             runnerAI_setRunningDirection(i, RUNNER_DIRECTION_REQUEST_ADVANCE);
         }
@@ -586,7 +586,7 @@ void running_initRunnersOnContact(void) {
             g_Runners[i].unused_batterRunnerInd = 1;
         } else {
             g_Runners[i].unused_batterRunnerInd = 0;
-            if (g_BallsStrikesOuts.storedOuts < 2) {
+            if (g_BallsStrikesOuts.storedOuts < TAG_UP_OUTS_LIMIT) {
                 g_Runners[i].tagUpStatus = TAG_UP_TYPE_PENDING;
             } else {
                 g_Runners[i].tagUpStatus = TAG_UP_TYPE_NONE;
@@ -617,7 +617,7 @@ void running_recordOut(int runnerIdx) {
             QueueTextToDisplay(HUD_BANNER_OUT, 0);
         }
 
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < ARRAY_COUNT(g_BallsStrikesOuts.runnerIndexForEachOutThisPitch); i++) {
             if (g_BallsStrikesOuts.runnerIndexForEachOutThisPitch[i] == -1) {
                 g_BallsStrikesOuts.runnerIndexForEachOutThisPitch[i] = runnerIdx;
                 break;
@@ -664,7 +664,7 @@ void running_updateForceStatus(void) {
     if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE && g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_UNUSED_4) {
         state = 1;
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
         InMemRunnerType* runner = &g_Runners[i];
         if (runner->forceOutCd == FORCE_OUT_TYPE_OUT_ON_FORCE) {
             state = 2;
@@ -696,7 +696,7 @@ void running_updateForceStatus(void) {
 void running_updateEligibleToScore(void) {
     int i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
         s16 contactResult = g_Ball.AtBat_ContactResult;
 
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD) {
