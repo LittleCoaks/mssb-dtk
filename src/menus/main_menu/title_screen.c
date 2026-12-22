@@ -27,12 +27,12 @@ typedef struct TitlePrompt {
 
 TitleScreenWork titleScreenWork;
 static u8 lbl_2_bss_B2C4[0x37C];
-static TitlePrompt *lbl_2_bss_B2C0;
+static TitlePrompt *titlePrompt;
 extern menuControlStruct *menuControlVariables;
 extern u8 cardCheck[];
 extern u8 lbl_80366158[];
 
-DebugMenuText lbl_2_data_2FFF8 = {
+DebugMenuText titleScreenDebugMenuText = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -71,39 +71,39 @@ static MatchFileDescriptor TeamLogoFiles_titleScreen[13] = {
     { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER_JR },
 };
 
-char lbl_2_data_303BC[8][0x20] = {
+char titleScreenPracticeModeNames[8][0x20] = {
     "BATTING", "DEFENCE", "RUN", "FALL", "BATTING_2", "DEFENCE_2", "RUN_2", "FALL_2",
 };
 
-char lbl_2_data_304BC[5][0x20] = {
+char titleScreenInningCountNames[5][0x20] = {
     "ONE   INNING", "THREE INNING", "FIVE  INNING", "SEVEN INNING", "NINE  INNING",
 };
 
-char lbl_2_data_3055C[2][0x20] = {
+char titleScreenOnOffNames[2][0x20] = {
     "OFF", "ON",
 };
 
-char lbl_2_data_3059C[2][0x20] = {
+char titleScreenManualAutoNames[2][0x20] = {
     "MANUAL", "AUTO",
 };
 
-char lbl_2_data_305DC[2][0x20] = {
+char titleScreenNoYesNames[2][0x20] = {
     "NO", "YES",
 };
 
-char lbl_2_data_3061C[2][0x20] = {
+char titleScreenNormalEasyNames[2][0x20] = {
     "NORMAL", "EASY",
 };
 
-char lbl_2_data_3065C[2][0x8] = {
+char titleScreenFirstLastNames[2][0x8] = {
     "FIRST", "LAST",
 };
 
-char lbl_2_data_3066C[4][0x20] = {
+char titleScreenDifficultyNames[4][0x20] = {
     "EASY      MODE", "NORMAL    MODE", "HARD      MODE", "VERY HARD MODE",
 };
 
-char lbl_2_data_306EC[8][0x20] = {
+char titleScreenOptionNames[8][0x20] = {
     "MUSIC", "SOUND", "VIBRATION", "MONAURAL", "STEREO", "SURROUND", "ON", "OFF",
 };
 
@@ -122,20 +122,20 @@ void titleScreen(void) {
         if (menuControlVariables->previousScreen != MENU_SCREEN_MAIN_MENU) {
             requestMenuSoundGroupLoad(currentDrawingItem);
         }
-        lbl_2_bss_B2C0 = fn_8006C0D0();
+        titlePrompt = fn_8006C0D0();
         work->state = 1;
         break;
     case 1:
-        switch (lbl_2_bss_B2C0->result) {
+        switch (titlePrompt->result) {
         case 0:
         case 1:
             break;
         case 2:
-            lbl_2_bss_B2C0->result = 0;
+            titlePrompt->result = 0;
             work->state = 2;
             break;
         case 3:
-            lbl_2_bss_B2C0->result = 0;
+            titlePrompt->result = 0;
             work->state = 3;
             break;
         }

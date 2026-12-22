@@ -4,11 +4,11 @@
 #include "mssbTypes.h"
 
 void mainMenu_handleInput(void);
-void fn_2_1800(void);
+void mainMenu_handleInputCopy(void);
 void assignPlayerPorts(void);
 void resetGameSetupState(void);
 void cursorSndFx(u16 button);
-void fn_2_1D28(void);
+void mainMenu_resetSceneFlags(void);
 void moveCursorVertical(int *cursor, u8 port, int count);
 void fn_2_1DC4(void);
 void mainMenu_selectMode(void);

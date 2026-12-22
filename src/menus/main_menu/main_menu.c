@@ -18,7 +18,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_main_menu
 #include "header_rep_data.h"
 
-static u8 lbl_2_bss_20[0x380];
+static u8 mainMenuStep[0x380];
 u8 lbl_2_bss_D988[0x360]; // common, unreferenced
 
 extern u32 lbl_803CB750[4];
@@ -68,7 +68,7 @@ void characterSelectScreen(u8 team);
 void setCaptainLocInRoster(void);
 void selectRandomStadium(void);
 
-DebugMenuText lbl_2_data_180 = {
+DebugMenuText mainMenuDebugMenuText = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
     "PC",
@@ -108,7 +108,7 @@ static MatchFileDescriptor TeamLogoFiles_mainMenu[13] = {
 };
 
 
-char lbl_2_data_544[7][0x20] = {
+char mainMenuModeNames[7][0x20] = {
     "EXHIBITION", "CHALLENGE", "TOY FIELD", "MINI GAME", "TRAINING", "RECORD", "GAME OPTION",
 };
 
@@ -242,7 +242,7 @@ void mainMenuScreen(void) {
     u16 state;
     s16 k;
 
-    state = lbl_2_bss_20[0];
+    state = mainMenuStep[0];
 
     switch (state) {
     case 0:
@@ -250,23 +250,23 @@ void mainMenuScreen(void) {
 
         switch (*(u16 *)(menuControlVariables + 6)) {
         case MENU_SCREEN_RECORDS:
-            lbl_2_bss_20[0] = 3;
+            mainMenuStep[0] = 3;
             return;
         case MENU_SCREEN_OPTIONS:
         case MENU_SCREEN_CAPTAIN_SELECT:
         case MENU_SCREEN_STADIUM_SELECT:
-            lbl_2_bss_20[0] = 0xC;
+            mainMenuStep[0] = 0xC;
             return;
         case MENU_SCREEN_CHALLENGE_SAVE_SELECT:
             if (Static_Stats_Tables._4744[0x12] == 0) {
-                lbl_2_bss_20[0] = 0xC;
+                mainMenuStep[0] = 0xC;
                 return;
             }
             break;
         }
 
         initializeUnknown();
-        fn_2_1D28();
+        mainMenu_resetSceneFlags();
         Static_Stats_Tables._4700[0] = 0;
         Static_Stats_Tables._4700[1] = 0;
         Static_Stats_Tables._4700[2] = 0;
@@ -281,53 +281,53 @@ void mainMenuScreen(void) {
             requestMenuSoundGroupLoad(currentDrawingItem);
         }
 
-        lbl_2_bss_20[0]++;
+        mainMenuStep[0]++;
         break;
 
     case 1:
-        lbl_2_bss_20[0] = state + 1;
+        mainMenuStep[0] = state + 1;
         /* fallthrough */
     case 2:
         if (updateFileLoadQueue() != 0) {
-            lbl_2_bss_20[0]++;
+            mainMenuStep[0]++;
         }
         break;
 
     case 3:
         fn_2_12988();
-        lbl_2_bss_20[0]++;
+        mainMenuStep[0]++;
         break;
 
     case 4:
         if (loadTestTextFile() == 0) {
-            lbl_2_bss_20[0]++;
+            mainMenuStep[0]++;
         }
         break;
 
     case 5:
         if (diskReadRelated(MenuCommonTexFiles_mainMenu, 6) != 0) {
-            lbl_2_bss_20[0]++;
+            mainMenuStep[0]++;
         }
         break;
 
     case 6:
         if (diskReadRelated(helpTextFileDescriptorMainMenu, 9) != 0) {
-            lbl_2_bss_20[0]++;
+            mainMenuStep[0]++;
         }
         break;
 
     case 7:
         if (diskReadRelated(optionsTextFileDescriptorMainMenu, 0x12) != 0) {
-            lbl_2_bss_20[0]++;
+            mainMenuStep[0]++;
         }
         break;
 
     case 8:
         if (diskReadRelated(TeamLogoFiles_mainMenu, 0xF) != 0) {
             if (*(u16 *)(menuControlVariables + 6) == MENU_SCREEN_TITLE) {
-                lbl_2_bss_20[0] = 0xB;
+                mainMenuStep[0] = 0xB;
             } else {
-                lbl_2_bss_20[0]++;
+                mainMenuStep[0]++;
             }
         }
         break;
@@ -337,9 +337,9 @@ void mainMenuScreen(void) {
             if (lbl_803CBCE0[0] == 0) {
                 startMemoryCardCheck();
             }
-            lbl_2_bss_20[0]++;
+            mainMenuStep[0]++;
         } else {
-            lbl_2_bss_20[0] = 0xB;
+            mainMenuStep[0] = 0xB;
         }
         break;
 
@@ -354,10 +354,10 @@ void mainMenuScreen(void) {
                 superstarUnlocked[0xE1] = 1;
                 superstarUnlocked[0xE2] = 1;
                 superstarUnlocked[0xE3] = 1;
-                lbl_2_bss_20[0]++;
+                mainMenuStep[0]++;
             }
         } else {
-            lbl_2_bss_20[0] = state + 1;
+            mainMenuStep[0] = state + 1;
         }
         break;
 
@@ -366,7 +366,7 @@ void mainMenuScreen(void) {
             insertSceneTask(startMenuMusic, 0x1000);
         }
         *(u16 *)(menuControlVariables + 4) = 0;
-        lbl_2_bss_20[0]++;
+        mainMenuStep[0]++;
         break;
 
     case 12:
@@ -542,7 +542,7 @@ void mainMenuRelated(void) {
         fn_80035B50(6);
         setMemoryStackRange(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
         changeScreenVariables(MENU_SCREEN_TITLE);
-        lbl_2_bss_20[0] = 0;
+        mainMenuStep[0] = 0;
         break;
 
     case 7:
@@ -578,7 +578,7 @@ void mainMenuRelated(void) {
             changeScreenVariables(MENU_SCREEN_EXIT);
         }
 
-        lbl_2_bss_20[0] = 0;
+        mainMenuStep[0] = 0;
         break;
 
     case 4:
@@ -589,7 +589,7 @@ void mainMenuRelated(void) {
 
     case 8:
         changeScreenVariables(MENU_SCREEN_OPTIONS);
-        lbl_2_bss_20[0] = 0;
+        mainMenuStep[0] = 0;
         break;
 
     case 9:
@@ -602,7 +602,7 @@ void mainMenuRelated(void) {
         maybeLoadsGameSoundFiles();
         freeMemoryBlock(*(void **)&audioFileDescriptors[0x98]);
         changeScreenVariables(MENU_SCREEN_DICTIONARY);
-        lbl_2_bss_20[0] = 0;
+        mainMenuStep[0] = 0;
         break;
 
     case 10:
@@ -612,7 +612,7 @@ void mainMenuRelated(void) {
         fn_80035B50(6);
         setMemoryStackRange(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
         changeScreenVariables(MENU_SCREEN_RECORDS);
-        lbl_2_bss_20[0] = 0;
+        mainMenuStep[0] = 0;
         break;
     }
 }
@@ -680,7 +680,7 @@ void moveCursorVertical(int *cursor, u8 port, int count) {
 }
 
 // .text:0x00001D28 size:0x2C mapped:0x80640DBC
-void fn_2_1D28(void) {
+void mainMenu_resetSceneFlags(void) {
     Static_Stats_Tables.sceneAlive = 0xFF;
     Static_Stats_Tables._4744[0x12] = 0;
     Static_Stats_Tables._4744[0x10] = 0;
@@ -743,7 +743,7 @@ void assignPlayerPorts(void) {
 }
 
 // .text:0x00001800 size:0x288 mapped:0x80640894
-void fn_2_1800(void) {
+void mainMenu_handleInputCopy(void) {
     controllerInputStruct input;
 
     memset(&input, 0, sizeof(input));

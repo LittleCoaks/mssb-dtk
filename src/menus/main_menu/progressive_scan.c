@@ -11,17 +11,17 @@ void fn_8004CA08(s32 frames);
 void fn_8004C9FC(void);
 void setProgressiveMode(s32 flag);
 
-char lbl_2_data_2E328[2][0x20] = { "BAT FIRST", "BAT LAST" };
+char progressiveScanDebugBatOrderNames[2][0x20] = { "BAT FIRST", "BAT LAST" };
 char lbl_2_data_2E368[2][0x20] = { "FL", "PC" };
-char lbl_2_data_2E3A8[4][4] = { "RR", "RL", "LR", "LL" };
-char lbl_2_data_2E3B8[2][0x20] = { "OFF", "ON" };
-char lbl_2_data_2E3F8[5][0x20] = {
+char progressiveScanDebugHandNames[4][4] = { "RR", "RL", "LR", "LL" };
+char progressiveScanDebugOnOffNames[2][0x20] = { "OFF", "ON" };
+char progressiveScanDebugMenuNames[5][0x20] = {
     "SELECT DEBUG MENU", "HIDE CHARA SET", "STAR PLAYER SET", "KOOPA STA FLAG SET", "CHALLE LEVEL FREE SET",
 };
-char lbl_2_data_2E498[8][0x20] = {
+char progressiveScanDebugPortLabels[8][0x20] = {
     "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>",
 };
-u32 lbl_2_data_2E598[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
+u32 progressiveScanDebugColors[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
 s16 lbl_2_data_2E5B8[12] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
 u8 lbl_2_data_2E5D0[2][13] = {
     { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 },

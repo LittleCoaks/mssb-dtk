@@ -91,7 +91,7 @@ carries a relocation. That is why C in `src/` may still write `lbl_2_data_720[0x
 | `challengeMapModelsFileDescriptor` | `lbl_2_data_2FE48` | code, medium | single descriptor |
 | `recordsScreenTextFileDescriptor` | split from `lbl_2_data_20C00` | code, medium | single descriptor |
 | `cupModelsFileDescriptorChallengeMap` | split from `lbl_2_data_2FE58` | code, medium | single descriptor |
-| `MenuCommonTexFiles_mainMenu` | split from `lbl_2_data_180` | content, medium | 0 sky/stadium background panoramas (1740), 1 help text pages (1739), 2 options text (1754), 3 team-name logos all captains (865), 4..15 team-name logos per captain: Mario, Luigi, Peach, Daisy, Yoshi, Birdo, Wario, Waluigi, DK, Diddy, Bowser, Bowser Jr (866-877) |
+| `MenuCommonTexFiles_mainMenu` | split from `mainMenuDebugMenuText` | content, medium | 0 sky/stadium background panoramas (1740), 1 help text pages (1739), 2 options text (1754), 3 team-name logos all captains (865), 4..15 team-name logos per captain: Mario, Luigi, Peach, Daisy, Yoshi, Birdo, Wario, Waluigi, DK, Diddy, Bowser, Bowser Jr (866-877) |
 | `MenuCommonTexFiles_text0323C` | split from `lbl_2_data_720` | code, high | same 16 slots as menuCommonTexFiles_mainMenu; code uses 0, 1 and 3 |
 | `MenuCommonTexFiles_captainSelect` | split from `lbl_2_data_19E8` | content, medium | same 16 slots as menuCommonTexFiles_* |
 | `CharacterChallengeMapModelFiles` | `lbl_2_data_2FA60` | code, high | [CHAR_ID], 54 records: each character's challenge-map model (`prop/challenge_map/`). fn_2_8E6A4 loads one for the records screen through `recordsCharacterToCharID_menus`. |
