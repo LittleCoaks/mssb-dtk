@@ -320,14 +320,14 @@ void loadDKJungle(void** files) {
             b = (DKJungleBarrel*)entry;
             b->_9D[0] = 0;
             o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[barrelBase + i];
-            b->_C2[0] = barrelBase + i;
-            b->_C2[1] = barrelAnim;
+            b->actorIndices[0] = barrelBase + i;
+            b->actorIndices[1] = barrelAnim;
             o->triangles = files[ids[9]];
             o->callback = NULL;
             o->func = (int (*)(int, int, void*))dkBarrelOnHitByBall;
             o->hasCollision = o->isVisible && o->triangles != NULL;
             b->index = i;
-            b->_C5 = n;
+            b->objectIndex = n;
             dkBarrelReset(b);
             o->fadeByDepth = 1;
             o->alpha = 0xFF;
@@ -358,12 +358,12 @@ void loadDKJungle(void** files) {
         c = (DKJungleCannon*)entry;
         c->_9D[0] = 1;
         c->index = i;
-        c->_C5 = n;
+        c->objectIndex = n;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
             c->barrel = NULL;
         } else {
             c->barrel = (DKJungleBarrel*)&stadiumObjectCollision.objects[firstBarrelObj + i];
-            c->barrel->pathAngle = &c->rotY;
+            c->barrel->cannonYaw = &c->yaw;
         }
         c->mode = 0;
         o->model = (StadiumModel*)getJungleActor(cannonAnim);
@@ -697,7 +697,7 @@ TriangleGroup* dkJungle_getHazardTriangles(int offset, Mtx m) {
             return NULL;
         }
     } else if (obj->_9D[0] == 0) {
-        if (((DKJungleBarrel*)obj)->_C1 == 2) {
+        if (((DKJungleBarrel*)obj)->state == 2) {
             return NULL;
         }
         if (g_Ball.AtBat_ContactResult >= BALL_RESULT_TYPE_FIELDED) {
@@ -766,8 +766,8 @@ void processJungleObjectCollisions(Mtx view, StadiumDrawOrder* entries) {
         freeAlignedMemoryBlock(buf);
         for (i = 0; i < cannonCount; i++) {
             cannon = (DKJungleCannon*)&stadiumObjectCollision.objects[firstCannonObj + i];
-            a = dkJungle_findObjectIndexById(cannon->_C5);
-            b = dkJungle_findObjectIndexById(cannon->barrel->_C5);
+            a = dkJungle_findObjectIndexById(cannon->objectIndex);
+            b = dkJungle_findObjectIndexById(cannon->barrel->objectIndex);
             if (a > b) {
                 tmp = entries[a];
                 entries[a] = entries[b];
@@ -848,10 +848,10 @@ void dkCannonReset(DKJungleCannon* cannon) {
     cannon->pos.x = barrelLauncherDataStruct[cannon->index].pos.x;
     cannon->pos.y = barrelLauncherDataStruct[cannon->index].pos.y;
     cannon->pos.z = barrelLauncherDataStruct[cannon->index].pos.z;
-    cannon->rotY = -barrelLauncherDataStruct[cannon->index].rotY;
+    cannon->yaw = -barrelLauncherDataStruct[cannon->index].rotY;
     cannon->ctrlType = 0;
     CTRLSetTranslation((Control*)cannon, cannon->pos.x, -cannon->pos.y, cannon->pos.z);
-    CTRLSetRotation((Control*)cannon, 0.0f, cannon->rotY, 0.0f);
+    CTRLSetRotation((Control*)cannon, 0.0f, cannon->yaw, 0.0f);
     cannon->vel.x = cannon->vel.y = cannon->vel.z = 0.0f;
 
     emitter = cannon->emitter;
@@ -868,7 +868,7 @@ void dkCannonReset(DKJungleCannon* cannon) {
         dkBarrelReset(cannon->barrel);
     }
 
-    cannon->_99 = 1;
+    cannon->isReset = 1;
     cannon->mode = 0;
     if (barrelRollSfxEmitterId != -1) {
         updateAndRemoveStadiumEmitter(barrelRollSfxEmitterId);
@@ -899,8 +899,8 @@ void dkJungleBarrelCannonUpdate(StadiumObject* o) {
             barrelChanceRolled = FALSE;
         }
     } else {
-        if (cannon->_99 != 0) {
-            cannon->_99 = 0;
+        if (cannon->isReset != 0) {
+            cannon->isReset = 0;
         }
         if (cannon->barrel != NULL) {
             handleDKJungleBarrel(cannon->barrel);
@@ -948,8 +948,8 @@ void handleBarrelFiring(DKJungleCannon* cannon) {
         if (v.x < 0.0f) {
             angle = 360.0f - angle;
         }
-        cannon->rotY = -angle;
-        CTRLSetRotation((Control*)cannon, 0.0f, cannon->rotY, 0.0f);
+        cannon->yaw = -angle;
+        CTRLSetRotation((Control*)cannon, 0.0f, cannon->yaw, 0.0f);
     }
 
     switch (cannon->mode) {
@@ -970,7 +970,7 @@ void handleBarrelFiring(DKJungleCannon* cannon) {
         break;
     case 1:
         if (g_Ball.physicsSubstruct.velocity.y < 0.0f) {
-            cannon->barrel->_C1 = 1;
+            cannon->barrel->state = 1;
             dkCannonStartRecoil(cannon);
             cannon->mode = 3;
             v.x = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
@@ -1003,7 +1003,7 @@ void handleBarrelFiring(DKJungleCannon* cannon) {
             }
             dkBarrelLaunch(cannon->barrel, v.x, v.z);
             dkCannonStartRecoil(cannon);
-            cannon->barrel->_C1 = 1;
+            cannon->barrel->state = 1;
             cannon->mode = 3;
             dkPlayHazardSfxAt(0, &index);
         }
@@ -1096,7 +1096,7 @@ void dkCannonRecoilUpdate_unused(DKJungleCannon* cannon) {
 
 // .text:0x000F4C4C size:0xB4 mapped:0x80733CE0
 void dkCannonStartRecoil(DKJungleCannon* cannon) {
-    f32 rad = cannon->rotY;
+    f32 rad = cannon->yaw;
     f32 angle;
     f32 c;
 
@@ -1141,8 +1141,8 @@ void dkJungleBarrelCannonCutsceneUpdate(StadiumObject* o) {
     if (v.x < 0.0f) {
         angle = 360.0f - angle;
     }
-    cannon->rotY = -angle;
-    CTRLSetRotation((Control*)cannon, 0.0f, cannon->rotY, 0.0f);
+    cannon->yaw = -angle;
+    CTRLSetRotation((Control*)cannon, 0.0f, cannon->yaw, 0.0f);
 
     if (g_GameLogic.gameStatus != GAME_STATUS_INNING_TRANSITION) {
         dkCannonReset(cannon);
@@ -1154,7 +1154,7 @@ void dkJungleBarrelCannonCutsceneUpdate(StadiumObject* o) {
             if (!barrelLaunchLocked) {
                 dkBarrelLaunch(cannon->barrel, barrelLaunchX, barrelLaunchZ);
                 dkCannonStartRecoil(cannon);
-                cannon->barrel->_C1 = 1;
+                cannon->barrel->state = 1;
                 cannon->mode = 3;
                 barrelLaunchLocked = TRUE;
                 dkPlayHazardSfx(0);
@@ -1162,7 +1162,7 @@ void dkJungleBarrelCannonCutsceneUpdate(StadiumObject* o) {
             break;
         case 3:
             dkCannonRecoilUpdate(cannon);
-            if (cannon->barrel->_C1 == 0) {
+            if (cannon->barrel->state == 0) {
                 barrelLaunchLocked = FALSE;
             }
             break;
@@ -1195,26 +1195,26 @@ void dkBarrelSmokeInit(DKJungleSmokeEmitter* emitter) {
     DKJungleSmokeParticle* p = emitter->particles;
     u8 i = 0;
 
-    emitter->_10 = jungleTextures[0];
+    emitter->texture = jungleTextures[0];
     for (; p != NULL; p = p->next) {
-        p->_38 = p->_3C = 10.0f;
+        p->width = p->height = 10.0f;
         p->vel.x = p->vel.z = 0.0f;
         p->vel.y = -0.05f;
         p->pos.x = bezierControlPoints[0] + (f64)(rand() % 600 - 300) / 100.0;
         p->pos.y = -16.5 + (f64)(rand() % 600 - 300) / 100.0;
         p->pos.z = bezierControlPoints[2] + (f64)(rand() % 600 - 300) / 100.0;
-        p->_28 = 25.0 + (f32)(rand() % 300 - 150) / 10.0f;
-        p->_2C = 40.0 + (f32)(rand() % 300 - 150) / 10.0f;
+        p->burstSize = 25.0 + (f32)(rand() % 300 - 150) / 10.0f;
+        p->finalSize = 40.0 + (f32)(rand() % 300 - 150) / 10.0f;
         p->index = i;
-        p->_48 = i;
+        p->startDelay = i;
         p->color[2] = 0xFF;
         p->color[1] = 0xFF;
         p->color[0] = 0xFF;
         p->alpha = 0;
-        p->_4A = 500 - p->index;
-        p->_1C = 0.3 + (f32)(rand() % 50) / 100.0f;
-        p->_20 = 0.0f;
-        p->_24 = (f32)(1 - rand() % 2 * 2);
+        p->framesLeft = 500 - p->index;
+        p->spinSpeed = 0.3 + (f32)(rand() % 50) / 100.0f;
+        p->angle = 0.0f;
+        p->spinDir = (f32)(1 - rand() % 2 * 2);
         i++;
         p->_4D = 0xF;
         p->_4E = 0;
@@ -1228,16 +1228,16 @@ BOOL dkBarrelSmokeUpdate(DKJungleSmokeEmitter* emitter) {
 
     fn_80033620(emitter);
     do {
-        if (p->_48 <= 0 && p->_4A != 0) {
-            setParticleXform(p->_38, p->_3C, p->_20);
-            fn_80033CC8(p, emitter->_10);
-            if (-p->_48 < 5) {
-                p->_38 += (p->_28 - 10.0) / 5.0;
-                p->_3C = p->_38;
+        if (p->startDelay <= 0 && p->framesLeft != 0) {
+            setParticleXform(p->width, p->height, p->angle);
+            fn_80033CC8(p, emitter->texture);
+            if (-p->startDelay < 5) {
+                p->width += (p->burstSize - 10.0) / 5.0;
+                p->height = p->width;
                 p->alpha += 12.0;
             } else {
-                p->_38 = p->_38 + (p->_2C - p->_28) / 495.0f;
-                p->_3C = p->_38;
+                p->width = p->width + (p->finalSize - p->burstSize) / 495.0f;
+                p->height = p->width;
                 p->alpha = p->alpha + -60.0 / (0x1EF - p->index);
                 if (p->alpha >= 0x3C) {
                     p->alpha = 0;
@@ -1246,11 +1246,11 @@ BOOL dkBarrelSmokeUpdate(DKJungleSmokeEmitter* emitter) {
             p->pos.x += p->vel.x;
             p->pos.y += p->vel.y;
             p->pos.z += p->vel.z;
-            p->_20 = p->_1C * p->_24 + p->_20;
-            p->_4A--;
+            p->angle = p->spinSpeed * p->spinDir + p->angle;
+            p->framesLeft--;
         }
-        p->_48--;
-        if (p->_4A != 0) {
+        p->startDelay--;
+        if (p->framesLeft != 0) {
             alive++;
         }
         p = p->next;
@@ -1261,18 +1261,18 @@ BOOL dkBarrelSmokeUpdate(DKJungleSmokeEmitter* emitter) {
 // .text:0x000F3BB0 size:0x120 mapped:0x80732C44
 void dkBarrelReset(DKJungleBarrel* obj) {
     dkBarrelMoveToLauncher(obj);
-    obj->_C1 = 0;
+    obj->state = 0;
     obj->isVisible = 1;
     obj->actor = (DKJungleActor*)(((u8*)hugeAnimStruct.actorTables[3]) + (firstBarrelActor + obj->index) * 0x90 + 0x34);
-    obj->_C4 = 0;
-    obj->_99 = 1;
+    obj->dustTimer = 0;
+    obj->isReset = 1;
 }
 
 // .text:0x000F3AE0 size:0xD0 mapped:0x80732B74
 void dkBarrelMoveToLauncher(DKJungleBarrel* obj) {
-    obj->rotY = barrelLauncherDataStruct[obj->index].pos.x;
-    obj->_B0 = barrelLauncherDataStruct[obj->index].pos.z;
-    dkBarrelSetTransform(obj, obj->rotY, 10.0f, obj->_B0, -barrelLauncherDataStruct[obj->index].rotY);
+    obj->launcherX = barrelLauncherDataStruct[obj->index].pos.x;
+    obj->launcherZ = barrelLauncherDataStruct[obj->index].pos.z;
+    dkBarrelSetTransform(obj, obj->launcherX, 10.0f, obj->launcherZ, -barrelLauncherDataStruct[obj->index].rotY);
 }
 
 // .text:0x000F3A5C size:0x84 mapped:0x80732AF0
@@ -1280,7 +1280,7 @@ void dkBarrelSetTransform(DKJungleBarrel* obj, f32 x, f32 y, f32 z, f32 angle) {
     obj->pos.x = x;
     obj->pos.y = y;
     obj->pos.z = z;
-    obj->_B4 = angle;
+    obj->yaw = angle;
     obj->ctrlType = 0;
     CTRLSetTranslation((Control*)obj, obj->pos.x, -obj->pos.y, obj->pos.z);
     CTRLSetRotation((Control*)obj, 0.0f, angle, 0.0f);
@@ -1320,7 +1320,7 @@ void dkBarrelLaunch(DKJungleBarrel* barrel, f32 x, f32 z) {
     barrel->velY = 0.7f;
     dkBarrelSetPath(barrel, x, z);
     dkBarrelSpawnSmoke();
-    dkBarrelSetTransform(barrel, bezierControlPoints[0], 16.5f, bezierControlPoints[2], *barrel->pathAngle);
+    dkBarrelSetTransform(barrel, bezierControlPoints[0], 16.5f, bezierControlPoints[2], *barrel->cannonYaw);
     barrelFrame = 0;
 }
 
@@ -1329,23 +1329,23 @@ void dkBarrelSetPath(DKJungleBarrel* barrel, f32 x, f32 z) {
     Vec dir;
     s8 sign;
 
-    sign = (x - barrel->rotY) / fabsInline(x - barrel->rotY);
+    sign = (x - barrel->launcherX) / fabsInline(x - barrel->launcherX);
     if (sign == 0) {
-        sign = -(barrel->rotY / fabsInline(barrel->rotY));
+        sign = -(barrel->launcherX / fabsInline(barrel->launcherX));
     }
-    dir.x = x - barrel->rotY;
+    dir.x = x - barrel->launcherX;
     dir.y = 0.0f;
-    dir.z = z - barrel->_B0;
+    dir.z = z - barrel->launcherZ;
     PSVECNormalize(&dir, &dir);
-    bezierControlPoints[0] = 10.0f * dir.x + barrel->rotY;
+    bezierControlPoints[0] = 10.0f * dir.x + barrel->launcherX;
     bezierControlPoints[1] = 0.0f;
-    bezierControlPoints[2] = 10.0f * dir.z + barrel->_B0;
-    bezierControlPoints[3] = 0.33333334f * (x - barrel->rotY) + barrel->rotY;
+    bezierControlPoints[2] = 10.0f * dir.z + barrel->launcherZ;
+    bezierControlPoints[3] = 0.33333334f * (x - barrel->launcherX) + barrel->launcherX;
     bezierControlPoints[4] = 0.0f;
-    bezierControlPoints[5] = 0.33333334f * (z - barrel->_B0) + barrel->_B0;
-    bezierControlPoints[6] = 0.6666667f * (x - barrel->rotY) + barrel->rotY;
+    bezierControlPoints[5] = 0.33333334f * (z - barrel->launcherZ) + barrel->launcherZ;
+    bezierControlPoints[6] = 0.6666667f * (x - barrel->launcherX) + barrel->launcherX;
     bezierControlPoints[7] = 0.0f;
-    bezierControlPoints[8] = 0.6666667f * (z - barrel->_B0) + barrel->_B0;
+    bezierControlPoints[8] = 0.6666667f * (z - barrel->launcherZ) + barrel->launcherZ;
     bezierControlPoints[9] = x;
     bezierControlPoints[10] = 0.0f;
     bezierControlPoints[11] = z;
@@ -1368,15 +1368,15 @@ static inline void checkBarrelKlaptrapCollision(DKJungleBarrel* barrel, DKJungle
     f32 sinA;
     f32 cosA;
 
-    sin(-(0.017453292f * barrel->_B4));
-    cos(-(0.017453292f * barrel->_B4));
+    sin(-(0.017453292f * barrel->yaw));
+    cos(-(0.017453292f * barrel->yaw));
     PSVECSubtract(&klaptrap->pos, &barrel->pos, &v);
     v.y = 0.0f;
-    cosA = (f32)cos(-(0.017453292f * barrel->_B4));
-    sinA = (f32)sin(-(0.017453292f * barrel->_B4));
-    sinB = (f32)sin(-(0.017453292f * barrel->_B4));
+    cosA = (f32)cos(-(0.017453292f * barrel->yaw));
+    sinA = (f32)sin(-(0.017453292f * barrel->yaw));
+    sinB = (f32)sin(-(0.017453292f * barrel->yaw));
     {
-        f32 cosB = (f32)cos(-(0.017453292f * barrel->_B4));
+        f32 cosB = (f32)cos(-(0.017453292f * barrel->yaw));
         alongX = fabsInline(v.x * cosA + v.z * sinA);
         alongZ = v.x * -sinB + v.z * cosB;
         alongZ = fabsInline(alongZ);
@@ -1433,7 +1433,7 @@ void dkBarrelAdvanceMotion(DKJungleBarrel* barrel) {
             angle = 360.0f - angle;
         }
     } else {
-        angle = -barrel->_B4;
+        angle = -barrel->yaw;
     }
     dkBarrelSetTransform(barrel, pt.x, pt.y, pt.z, -angle);
     if (barrel->pos.y < 0.5 && barrel->velY <= 0.0f) {
@@ -1472,8 +1472,8 @@ s32 dkBarrel_collisionWithFielder(DKJungleBarrel* barrel) {
     u32 i;
     InMemFielder* fielder;
 
-    sin(-(0.017453292f * barrel->_B4));
-    cos(-(0.017453292f * barrel->_B4));
+    sin(-(0.017453292f * barrel->yaw));
+    cos(-(0.017453292f * barrel->yaw));
     for (i = 0; i < ARRAY_COUNT(fielderOrder); i++) {
         fielder = &g_Fielders[fielderOrder[i]];
         memset(&offset, 0, sizeof(Vec));
@@ -1488,10 +1488,10 @@ s32 dkBarrel_collisionWithFielder(DKJungleBarrel* barrel) {
             continue;
         }
         PSVECSubtract((Vec*)&fielder->pos, &barrel->pos, &dir);
-        cosA = (f32)cos(-(0.017453292f * barrel->_B4));
-        sinA = (f32)sin(-(0.017453292f * barrel->_B4));
-        sinB = (f32)sin(-(0.017453292f * barrel->_B4));
-        cosB = (f32)cos(-(0.017453292f * barrel->_B4));
+        cosA = (f32)cos(-(0.017453292f * barrel->yaw));
+        sinA = (f32)sin(-(0.017453292f * barrel->yaw));
+        sinB = (f32)sin(-(0.017453292f * barrel->yaw));
+        cosB = (f32)cos(-(0.017453292f * barrel->yaw));
         alongX = dir.x * cosA + dir.z * sinA;
         alongZ = dir.x * -sinB + dir.z * cosB;
         alongX = fabsInline(alongX);
@@ -1520,10 +1520,10 @@ void dkBarrelKnockFielder(DKJungleBarrel* barrel, s8 fielderIdx) {
     isWorldPosOnScreen(&barrel->pos);
     for (i = 0; i < klaptrapCount; i++) {
         klaptrap = (DKJungleKlaptrap*)&stadiumObjectCollision.objects[firstKlaptrapObj + i];
-        if (klaptrap->state == 3 && klaptrap->_C1 == fielderIdx) {
-            klaptrap->hitAngle = 0.017453292f * (-klaptrap->rotY - 180.0f);
+        if (klaptrap->state == 3 && klaptrap->targetFielder == fielderIdx) {
+            klaptrap->hitAngle = 0.017453292f * (-klaptrap->yaw - 180.0f);
             klaptrap->state = 4;
-            klaptrap->_BC = 0.5f;
+            klaptrap->velY = 0.5f;
             g_Fielders[idx].attachedKlaptrapCount--;
         }
     }
@@ -1545,7 +1545,7 @@ void dkBarrelSpawnGroundDust(DKJungleBarrel* barrel) {
     if (barrel->pos.y > 0.0f) {
         return;
     }
-    angle = -(0.017453292f * barrel->_B4);
+    angle = -(0.017453292f * barrel->yaw);
     front.x = 5.5 * (fwd.x * cosf_kludge(angle) + fwd.z * -sinf_kludge(angle));
     front.z = 5.5 * (fwd.x * sinf_kludge(angle) + fwd.z * cosf_kludge(angle));
     PSVECAdd(&front, &barrel->pos, &front);
@@ -1556,8 +1556,8 @@ void dkBarrelSpawnGroundDust(DKJungleBarrel* barrel) {
     line.dst.y = 1.0f;
     hitFront = checkCollision(&line, &hit, 0, FALSE) & 0x7F;
     if (hitFront == BALL_COLLISION_TYPE_WATER) {
-        if ((u8)barrel->_C4 % barrelDustInterval != 0) {
-            barrel->_C4++;
+        if ((u8)barrel->dustTimer % barrelDustInterval != 0) {
+            barrel->dustTimer++;
             return;
         }
         spawnDustPuff(&line.src, 1, 0.0f, barrelDustHeight);
@@ -1571,8 +1571,8 @@ void dkBarrelSpawnGroundDust(DKJungleBarrel* barrel) {
     line.dst.y = 1.0f;
     hitLeft = checkCollision(&line, &hit, 0, FALSE) & 0x7F;
     if (hitLeft == BALL_COLLISION_TYPE_WATER) {
-        if ((u8)barrel->_C4 % barrelDustInterval != 0) {
-            barrel->_C4++;
+        if ((u8)barrel->dustTimer % barrelDustInterval != 0) {
+            barrel->dustTimer++;
             return;
         }
         spawnDustPuff(&line.src, 1, 0.0f, barrelDustHeight);
@@ -1586,8 +1586,8 @@ void dkBarrelSpawnGroundDust(DKJungleBarrel* barrel) {
     line.dst.y = 1.0f;
     hitRight = checkCollision(&line, &hit, 0, FALSE) & 0x7F;
     if (hitRight == BALL_COLLISION_TYPE_WATER) {
-        if ((u8)barrel->_C4 % barrelDustInterval != 0) {
-            barrel->_C4++;
+        if ((u8)barrel->dustTimer % barrelDustInterval != 0) {
+            barrel->dustTimer++;
             return;
         }
         spawnDustPuff(&line.src, 1, 0.0f, barrelDustHeight);
@@ -1608,7 +1608,7 @@ void dkBarrelSpawnGroundDust(DKJungleBarrel* barrel) {
             spawnDustPuff(&mid1, 1, 0.0f, barrelDustHeight);
         }
     }
-    barrel->_C4 += ((hitFront | hitLeft | hitRight) & BALL_COLLISION_TYPE_WATER) != 0;
+    barrel->dustTimer += ((hitFront | hitLeft | hitRight) & BALL_COLLISION_TYPE_WATER) != 0;
 }
 
 // .text:0x000F193C size:0x4F0 mapped:0x807309D0
@@ -1620,10 +1620,10 @@ void handleDKJungleBarrel(DKJungleBarrel* barrel) {
     s32 fielderIdx;
     f32 angle;
 
-    switch (barrel->_C1) {
+    switch (barrel->state) {
     case 0:
-        angle = *barrel->pathAngle;
-        barrel->_B4 = angle;
+        angle = *barrel->cannonYaw;
+        barrel->yaw = angle;
         barrel->ctrlType = 0;
         CTRLSetTranslation((Control*)barrel, barrel->pos.x, -barrel->pos.y, barrel->pos.z);
         CTRLSetRotation((Control*)barrel, 0.0f, angle, 0.0f);
@@ -1640,7 +1640,7 @@ void handleDKJungleBarrel(DKJungleBarrel* barrel) {
         AnimateActorBones(actor->list);
         type = checkCollision(&probe, &hit, 0, FALSE) & 0xF;
         if (type == BALL_COLLISION_TYPE_WALL || type == BALL_COLLISION_TYPE_UNCLIMBABLE_WALL) {
-            barrel->_C1 = 2;
+            barrel->state = 2;
             updateAndRemoveStadiumEmitter(barrelRollSfxEmitterId);
             barrelRollSfxEmitterId = -1;
             dkPlayHazardSfx(3);
@@ -1667,7 +1667,7 @@ void dkBarrelStartBreak(DKJungleBarrel* obj) {
     actor->animFrame = 0.0f;
     actor->_59 = 1;
     setActorAnimFrame(actor->list, actor->animFrame);
-    obj->_B4 += 180.0;
+    obj->yaw += 180.0;
     AnimateActorBones(actor->list);
 }
 
@@ -1692,26 +1692,26 @@ void dkBarrelOnHitByBall(void) {
 
 // .text:0x000F1518 size:0x15C mapped:0x807305AC
 void dkKlaptrapReset(DKJungleKlaptrap* obj) {
-    obj->kind = jungleKlaptrapData[obj->index].kind;
+    obj->zone = jungleKlaptrapData[obj->index].zone;
     obj->state = 1;
     obj->timer = 0;
-    obj->_C1 = -1;
+    obj->targetFielder = -1;
     if (!obj->isVisible) {
         obj->isVisible = 1;
     }
-    obj->_99 = 1;
-    obj->_B0 = 0.0f;
+    obj->isReset = 1;
+    obj->pitch = 0.0f;
     obj->pos.x = jungleKlaptrapData[obj->index].pos.x;
     obj->pos.y = jungleKlaptrapData[obj->index].pos.y;
     obj->pos.z = jungleKlaptrapData[obj->index].pos.z;
-    obj->rotY = -jungleKlaptrapData[obj->index].rotY;
+    obj->yaw = -jungleKlaptrapData[obj->index].rotY;
     obj->ctrlType = 0;
     CTRLSetTranslation((Control*)obj, obj->pos.x, -obj->pos.y, obj->pos.z);
-    CTRLSetRotation((Control*)obj, 0.0f, obj->rotY, 0.0f);
+    CTRLSetRotation((Control*)obj, 0.0f, obj->yaw, 0.0f);
     CTRLSetScale((Control*)obj, 1.0f, 1.0f, 1.0f);
     actorSetAnimBank((ACTActor*)obj->actor, klaptrapAnimBanks[0]);
     obj->actor->applyAnimation = 1;
-    obj->_C0 = 0;
+    obj->attachSlot = 0;
 }
 
 // .text:0x000F1448 size:0xD0 mapped:0x807304DC
@@ -1719,10 +1719,10 @@ void dkKlaptrapMoveHome(DKJungleKlaptrap* obj) {
     obj->pos.x = jungleKlaptrapData[obj->index].pos.x;
     obj->pos.y = jungleKlaptrapData[obj->index].pos.y;
     obj->pos.z = jungleKlaptrapData[obj->index].pos.z;
-    obj->rotY = -jungleKlaptrapData[obj->index].rotY;
+    obj->yaw = -jungleKlaptrapData[obj->index].rotY;
     obj->ctrlType = 0;
     CTRLSetTranslation((Control*)obj, obj->pos.x, -obj->pos.y, obj->pos.z);
-    CTRLSetRotation((Control*)obj, 0.0f, obj->rotY, 0.0f);
+    CTRLSetRotation((Control*)obj, 0.0f, obj->yaw, 0.0f);
     CTRLSetScale((Control*)obj, 1.0f, 1.0f, 1.0f);
 }
 
@@ -1747,13 +1747,13 @@ void klaptrapControl(StadiumObject* o) {
         return;
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION) {
-        if (obj->_99 == 0) {
+        if (obj->isReset == 0) {
             dkKlaptrapReset(obj);
         }
         return;
     }
-    if (obj->_99 != 0) {
-        obj->_99 = 0;
+    if (obj->isReset != 0) {
+        obj->isReset = 0;
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
         if (obj->state >= 4) {
@@ -1795,7 +1795,7 @@ static inline void klaptrapTurnTowardHome(DKJungleKlaptrap* obj) {
     to.y = 0.0f;
     to.z = jungleKlaptrapData[obj->index].pos.z - obj->pos.z;
     PSVECNormalize(&to, &to);
-    angle = -(0.017453292f * obj->rotY);
+    angle = -(0.017453292f * obj->yaw);
     fwd.x = cos(angle);
     fwd.y = 0.0f;
     fwd.z = sin(angle);
@@ -1833,8 +1833,8 @@ void dkKlaptrapRoamUpdate(DKJungleKlaptrap* obj) {
         if (fielder == NULL) {
             break;
         }
-        if (!isPosOutsideKlaptrapZone(*(Vec*)&fielder->pos, obj->kind) && fielder->jumpY <= 0.0f) {
-            obj->_C1 = i;
+        if (!isPosOutsideKlaptrapZone(*(Vec*)&fielder->pos, obj->zone) && fielder->jumpY <= 0.0f) {
+            obj->targetFielder = i;
             obj->state = 2;
             actorSetAnimBank((ACTActor*)obj->actor, klaptrapAnimBanks[1]);
             return;
@@ -1845,10 +1845,10 @@ void dkKlaptrapRoamUpdate(DKJungleKlaptrap* obj) {
         dkKlaptrapSpawnDust(obj);
         if (obj->turnAngle > 0.0f) {
             if (obj->turnAngle < 0.5) {
-                obj->rotY += obj->turnDir * obj->turnAngle;
+                obj->yaw += obj->turnDir * obj->turnAngle;
                 obj->turnAngle = 0.0f;
             } else {
-                obj->rotY += 0.5 * obj->turnDir;
+                obj->yaw += 0.5 * obj->turnDir;
                 obj->turnAngle -= 0.5;
             }
             obj->timer++;
@@ -1860,12 +1860,12 @@ void dkKlaptrapRoamUpdate(DKJungleKlaptrap* obj) {
     case 1:
         if (obj->timer < 20) {
             obj->timer++;
-            c = -obj->rotY;
+            c = -obj->yaw;
             angle = 0.017453292f * c;
             c = cos(angle);
             s = sin(angle);
             klaptrapOffsetPos(&next, &obj->pos, 0.08 * c, 0.0f, 0.08 * s);
-            if (dkKlaptrapWouldLeaveZone(next, obj->kind) != FALSE) {
+            if (dkKlaptrapWouldLeaveZone(next, obj->zone) != FALSE) {
                 klaptrapTurnTowardHome(obj);
                 obj->state = 0;
             } else {
@@ -1885,7 +1885,7 @@ void dkKlaptrapRoamUpdate(DKJungleKlaptrap* obj) {
         break;
     }
     CTRLSetTranslation((Control*)obj, obj->pos.x, -obj->pos.y, obj->pos.z);
-    CTRLSetRotation((Control*)obj, 0.0f, obj->rotY, 0.0f);
+    CTRLSetRotation((Control*)obj, 0.0f, obj->yaw, 0.0f);
 }
 
 // .text:0x000F0224 size:0x608 mapped:0x8072F2B8
@@ -1900,11 +1900,11 @@ void dkKlaptrapChaseUpdate(DKJungleKlaptrap* obj) {
     f32 angle;
     u32 i;
 
-    player = (DKJungleCarrier*)hugeAnimStruct.objects[obj->_C1];
-    fielder = &g_Fielders[obj->_C1];
-    if (isPosOutsideKlaptrapZone(*(Vec*)&fielder->pos, obj->kind)) {
+    player = (DKJungleCarrier*)hugeAnimStruct.objects[obj->targetFielder];
+    fielder = &g_Fielders[obj->targetFielder];
+    if (isPosOutsideKlaptrapZone(*(Vec*)&fielder->pos, obj->zone)) {
         obj->state = 1;
-        obj->_C1 = -1;
+        obj->targetFielder = -1;
         actorSetAnimBank((ACTActor*)obj->actor, klaptrapAnimBanks[0]);
         obj->timer = 0;
         return;
@@ -1916,7 +1916,7 @@ void dkKlaptrapChaseUpdate(DKJungleKlaptrap* obj) {
     next.x = obj->pos.x + 0.12 * dir.x;
     next.y = obj->pos.y;
     next.z = obj->pos.z + 0.12 * dir.z;
-    if (dkKlaptrapWouldLeaveZone(next, obj->kind) == FALSE) {
+    if (dkKlaptrapWouldLeaveZone(next, obj->zone) == FALSE) {
         obj->pos.x = next.x;
         obj->pos.y = next.y;
         obj->pos.z = next.z;
@@ -1926,9 +1926,9 @@ void dkKlaptrapChaseUpdate(DKJungleKlaptrap* obj) {
     if (diff.z < 0.0f) {
         angle = 360.0f - angle;
     }
-    obj->rotY = -angle;
+    obj->yaw = -angle;
     memset(&diff, 0, sizeof(Vec));
-    getAnimationCollisionOffset(obj->_C1, 0x23, &diff);
+    getAnimationCollisionOffset(obj->targetFielder, 0x23, &diff);
     diff.y *= -1.0f;
     if ((f32)sqrt(pow(fielder->pos.x - obj->pos.x, 2.0) + pow(fielder->pos.z - obj->pos.z, 2.0)) < 1.25f &&
         fabsInline(diff.y) <= 0.5) {
@@ -1936,8 +1936,8 @@ void dkKlaptrapChaseUpdate(DKJungleKlaptrap* obj) {
         for (i = 0; i < klaptrapCount; i++) {
             if (i != obj->index) {
                 other = (DKJungleKlaptrap*)&stadiumObjectCollision.objects[i + firstKlaptrapObj];
-                if (other->state == 3 && other->_C1 == obj->_C1) {
-                    obj->_C0++;
+                if (other->state == 3 && other->targetFielder == obj->targetFielder) {
+                    obj->attachSlot++;
                 }
             }
         }
@@ -1946,12 +1946,12 @@ void dkKlaptrapChaseUpdate(DKJungleKlaptrap* obj) {
         if (isWorldPosOnScreen((Vec*)&fielder->pos)) {
             dkPlayHazardSfx(10);
         }
-        g_Fielders[obj->_C1].attachedKlaptrapCount++;
-        obj->_C2 = fielder->CharID;
-        obj->_C3 = player->ownerId;
+        g_Fielders[obj->targetFielder].attachedKlaptrapCount++;
+        obj->targetCharId = fielder->CharID;
+        obj->targetOwnerId = player->ownerId;
     }
     CTRLSetTranslation((Control*)obj, obj->pos.x, -obj->pos.y, obj->pos.z);
-    CTRLSetRotation((Control*)obj, 0.0f, obj->rotY, 0.0f);
+    CTRLSetRotation((Control*)obj, 0.0f, obj->yaw, 0.0f);
     dkKlaptrapSpawnDust(obj);
     obj->timer++;
 }
@@ -1993,15 +1993,15 @@ void dkKlaptrapFollowFielder(DKJungleKlaptrap* obj) {
     f32 radius;
     f32 yaw;
 
-    carrier = (DKJungleCarrier*)hugeAnimStruct.objects[obj->_C1];
+    carrier = (DKJungleCarrier*)hugeAnimStruct.objects[obj->targetFielder];
     if (carrier == NULL) {
         return;
     }
-    if (carrier->ownerId != obj->_C3) {
+    if (carrier->ownerId != obj->targetOwnerId) {
         for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             carrier = (DKJungleCarrier*)hugeAnimStruct.objects[i];
-            if (carrier != NULL && obj->_C3 == carrier->ownerId) {
-                obj->_C1 = carrier->animIdx;
+            if (carrier != NULL && obj->targetOwnerId == carrier->ownerId) {
+                obj->targetFielder = carrier->animIdx;
                 break;
             }
         }
@@ -2010,14 +2010,14 @@ void dkKlaptrapFollowFielder(DKJungleKlaptrap* obj) {
         return;
     }
     memset(&pos, 0, sizeof(Vec));
-    if (!carrier->_25A) {
+    if (!carrier->fieldingArm) {
         getAnimationCollisionOffset(carrier->animIdx, 0x22, &pos);
         side = -1;
     } else {
         getAnimationCollisionOffset(carrier->animIdx, 0x1E, &pos);
         side = 1;
     }
-    switch (obj->_C0) {
+    switch (obj->attachSlot) {
     case 0:
         angle = -carrier->rotY - 0.017453292f * (side * 30 + 90);
         break;
@@ -2058,20 +2058,20 @@ void dkKlaptrapFollowFielder(DKJungleKlaptrap* obj) {
     }
     PSVECNormalize(&w, &w);
     yaw = acos(PSVECDotProduct(&u, &right));
-    obj->rotY = 57.29578f * -yaw;
+    obj->yaw = 57.29578f * -yaw;
     if (u.z < 0.0f) {
-        obj->rotY = 360.0f - obj->rotY;
+        obj->yaw = 360.0f - obj->yaw;
     }
     axis.x = axis.z = 0.0f;
     axis.y = 1.0f;
-    C_QUATRotAxisRad(&q1, &axis, 0.017453292f * obj->rotY);
-    obj->_B0 = 57.29578f * (f32)acos(PSVECDotProduct(&w, &right));
+    C_QUATRotAxisRad(&q1, &axis, 0.017453292f * obj->yaw);
+    obj->pitch = 57.29578f * (f32)acos(PSVECDotProduct(&w, &right));
     if (w.y < 0.0f) {
-        obj->_B0 = 360.0f - obj->_B0;
+        obj->pitch = 360.0f - obj->pitch;
     }
     axis.x = axis.y = 0.0f;
     axis.z = 1.0f;
-    C_QUATRotAxisRad(&q2, &axis, 0.017453292f * obj->_B0);
+    C_QUATRotAxisRad(&q2, &axis, 0.017453292f * obj->pitch);
     PSQUATMultiply(&q1, &q2, &q);
     PSQUATNormalize(&q, &q);
     if (!PSQUATDotProduct(&q, &q)) {
@@ -2099,19 +2099,19 @@ void dkKlaptrapLaunchedUpdate(DKJungleKlaptrap* obj) {
     f32 ang;
 
     vel.x = 0.3 * (f32)cos(obj->hitAngle);
-    vel.y = obj->_BC;
+    vel.y = obj->velY;
     vel.z = 0.3 * (f32)sin(obj->hitAngle);
     PSVECAdd(&obj->pos, &vel, &obj->pos);
-    if (obj->_BC < 0.0f && obj->pos.y - 1.0f < 0.0f) {
+    if (obj->velY < 0.0f && obj->pos.y - 1.0f < 0.0f) {
         obj->pos.x -= vel.x;
         obj->pos.y = 1.0f;
         obj->pos.z -= vel.z;
         obj->state = 6;
         obj->timer = 0x4B;
     } else {
-        obj->_BC -= 0.044;
+        obj->velY -= 0.044;
     }
-    C_QUATRotAxisRad(&spin, &axis, -(0.017453292f * obj->rotY));
+    C_QUATRotAxisRad(&spin, &axis, -(0.017453292f * obj->yaw));
     vel.y = -vel.y;
     down.x = -vel.x;
     down.y = -0.5f;
@@ -2216,7 +2216,7 @@ void dkKlaptrapStartTurnHome(DKJungleKlaptrap* obj) {
     toTarget.y = 0.0f;
     toTarget.z = jungleKlaptrapData[obj->index].pos.z - obj->pos.z;
     PSVECNormalize(&toTarget, &toTarget);
-    rad = -(0.017453292f * obj->rotY);
+    rad = -(0.017453292f * obj->yaw);
     heading.x = (f32)cos(rad);
     heading.y = 0.0f;
     heading.z = (f32)sin(rad);
@@ -2287,7 +2287,7 @@ void klaptrapHitAnimation(int idx) {
             ang = 360.0 * 0.017453292f - ang;
         }
         obj->hitAngle = ang;
-        obj->_BC = 0.5f;
+        obj->velY = 0.5f;
         obj->state = 4;
         dkKlaptrapStopAnimation((DKJungleObject*)obj);
         if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_FIELDED && inningSetting.starSkillsSetting != 0) {

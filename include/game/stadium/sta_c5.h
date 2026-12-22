@@ -46,7 +46,7 @@ typedef struct _DKJungleKlaptrapData {
     /*0x11*/ u8 _11;
     /*0x12*/ u8 _12;
     /*0x13*/ u8 _13;
-    /*0x14*/ u8 kind;
+    /*0x14*/ u8 zone;
     /*0x15*/ u8 _15[3];
 } DKJungleKlaptrapData; // size: 0x18
 
@@ -58,22 +58,22 @@ typedef struct _DKJungleKlaptrap {
     /*0x90*/ u8 isVisible : 1;
     /*0x90*/ u8 _90b : 7;
     /*0x91*/ u8 _91[8];
-    /*0x99*/ u8 _99;
+    /*0x99*/ u8 isReset;
     /*0x9A*/ u8 _9A[2];
     /*0x9C*/ u8 index;
     /*0x9D*/ u8 _9D[3];
     /*0xA0*/ Vec pos;
-    /*0xAC*/ f32 rotY;
-    /*0xB0*/ f32 _B0;
+    /*0xAC*/ f32 yaw;
+    /*0xB0*/ f32 pitch;
     /*0xB4*/ f32 turnAngle;
     /*0xB8*/ f32 hitAngle;
-    /*0xBC*/ f32 _BC;
-    /*0xC0*/ u8 _C0;
-    /*0xC1*/ s8 _C1;
-    /*0xC2*/ u8 _C2;
-    /*0xC3*/ s8 _C3;
+    /*0xBC*/ f32 velY;
+    /*0xC0*/ u8 attachSlot;
+    /*0xC1*/ s8 targetFielder;
+    /*0xC2*/ u8 targetCharId;
+    /*0xC3*/ s8 targetOwnerId;
     /*0xC4*/ s8 turnDir;
-    /*0xC5*/ u8 kind;
+    /*0xC5*/ u8 zone;
     /*0xC6*/ u8 state;
     /*0xC7*/ u8 timer;
     /*0xC8*/ u8 awarded;
@@ -87,7 +87,7 @@ typedef struct _DKJungleCarrier {
     /*0x254*/ s8 animIdx;
     /*0x255*/ s8 ownerId;
     /*0x256*/ u8 _256[4];
-    /*0x25A*/ u8 _25A;
+    /*0x25A*/ u8 fieldingArm;
     /*0x25B*/ u8 _25B[2];
     /*0x25D*/ u8 _25D;
 } DKJungleCarrier;
@@ -101,21 +101,21 @@ typedef struct _DKJungleBarrel {
     /*0x90*/ u8 isVisible : 1;
     /*0x90*/ u8 _90b : 7;
     /*0x91*/ u8 _91[8];
-    /*0x99*/ u8 _99;
+    /*0x99*/ u8 isReset;
     /*0x9A*/ u8 _9A[2];
     /*0x9C*/ u8 index;
     /*0x9D*/ u8 _9D[3];
     /*0xA0*/ Vec pos;
-    /*0xAC*/ f32 rotY;
-    /*0xB0*/ f32 _B0;
-    /*0xB4*/ f32 _B4;
+    /*0xAC*/ f32 launcherX;
+    /*0xB0*/ f32 launcherZ;
+    /*0xB4*/ f32 yaw;
     /*0xB8*/ f32 velY;
-    /*0xBC*/ f32* pathAngle;
+    /*0xBC*/ f32* cannonYaw;
     /*0xC0*/ u8 _C0;
-    /*0xC1*/ u8 _C1;
-    /*0xC2*/ u8 _C2[2];
-    /*0xC4*/ u8 _C4;
-    /*0xC5*/ u8 _C5;
+    /*0xC1*/ u8 state;
+    /*0xC2*/ u8 actorIndices[2];
+    /*0xC4*/ u8 dustTimer;
+    /*0xC5*/ u8 objectIndex;
 } DKJungleBarrel;
 
 typedef struct _DKJungleCannonEmitter {
@@ -129,7 +129,7 @@ typedef struct _DKJungleCannon {
     /*0x01*/ u8 _01[0x7B];
     /*0x7C*/ void (*callback)(struct _StadiumObject* obj);
     /*0x80*/ u8 _80[0x99 - 0x80];
-    /*0x99*/ u8 _99;
+    /*0x99*/ u8 isReset;
     /*0x9A*/ u8 _9A[2];
     /*0x9C*/ u8 index;
     /*0x9D*/ u8 _9D[3];
@@ -137,28 +137,28 @@ typedef struct _DKJungleCannon {
     /*0xA4*/ DKJungleCannonEmitter* emitter;
     /*0xA8*/ Vec pos;
     /*0xB4*/ Vec vel;
-    /*0xC0*/ f32 rotY;
+    /*0xC0*/ f32 yaw;
     /*0xC4*/ u8 mode;
-    /*0xC5*/ u8 _C5;
+    /*0xC5*/ u8 objectIndex;
 } DKJungleCannon;
 
 typedef struct _DKJungleSmokeParticle {
     /*0x00*/ struct _DKJungleSmokeParticle* next;
     /*0x04*/ Vec pos;
     /*0x10*/ Vec vel;
-    /*0x1C*/ f32 _1C;
-    /*0x20*/ f32 _20;
-    /*0x24*/ f32 _24;
-    /*0x28*/ f32 _28;
-    /*0x2C*/ f32 _2C;
+    /*0x1C*/ f32 spinSpeed;
+    /*0x20*/ f32 angle;
+    /*0x24*/ f32 spinDir;
+    /*0x28*/ f32 burstSize;
+    /*0x2C*/ f32 finalSize;
     /*0x30*/ u8 _30[0x38 - 0x30];
-    /*0x38*/ f32 _38;
-    /*0x3C*/ f32 _3C;
+    /*0x38*/ f32 width;
+    /*0x3C*/ f32 height;
     /*0x40*/ u8 color[3];
     /*0x43*/ u8 alpha;
     /*0x44*/ u8 _44[4];
-    /*0x48*/ s16 _48;
-    /*0x4A*/ s16 _4A;
+    /*0x48*/ s16 startDelay;
+    /*0x4A*/ s16 framesLeft;
     /*0x4C*/ u8 _4C;
     /*0x4D*/ u8 _4D;
     /*0x4E*/ u8 _4E;
@@ -168,7 +168,7 @@ typedef struct _DKJungleSmokeParticle {
 typedef struct _DKJungleSmokeEmitter {
     /*0x00*/ u8 _00[0x0C];
     /*0x0C*/ DKJungleSmokeParticle* particles;
-    /*0x10*/ u32 _10;
+    /*0x10*/ u32 texture;
 } DKJungleSmokeEmitter;
 
 typedef struct _DKJungleZoneCorner {
