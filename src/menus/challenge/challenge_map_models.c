@@ -950,11 +950,11 @@ void mapModels_queueActorAnim(int slot, int sequence, u8 boneParam, u8 mode, u8 
 }
 
 // .text:0x0008CCAC size:0x20 mapped:0x806CBD40
-void mapModels_setActorVisible(int idx, u8 val) {
+void mapModels_setActorVisible(int idx, u8 visible) {
     MapModel *model = hugeAnimStructPtr->poolObjects + idx;
 
     if (model != NULL) {
-        model->isVisible = val;
+        model->isVisible = visible;
     }
 }
 

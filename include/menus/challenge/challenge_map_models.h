@@ -87,7 +87,7 @@ void mapModels_clearObjects(void);
 void mapModels_initObjects(s32 slot, s32 start, s32 count, int animA, int animB);
 void mapModels_unpackMap(void);
 BOOL mapModels_isActorAnimAtStart(int slot);
-void mapModels_setActorVisible(int idx, u8 val);
+void mapModels_setActorVisible(int idx, u8 visible);
 void mapModels_queueActorAnim(int slot, int sequence, u8 boneParam, u8 mode, u8 alternateRange, s16 frame, u8 attach, int blendFrames);
 void mapModels_startActorAnim(int slot, int sequence, u8 boneParam, u8 alternateRange, s16 frame, u8 attach, u8 blendFrames);
 void mapModels_updateActorAnims(void);

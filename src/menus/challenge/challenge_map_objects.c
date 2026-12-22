@@ -56,9 +56,9 @@ void mapEvent_countCoinsUp(void);
 
 
 static inline void setState(int idx, u8 state) {
-    MapObject *o = &challengeState->objects[idx];
-    o->state = state;
-    o->step = 0;
+    MapObject *obj = &challengeState->objects[idx];
+    obj->state = state;
+    obj->step = 0;
 }
 
 // Starts an animation from its first frame, looping it.
@@ -549,83 +549,83 @@ void mapObject_playAnimAndFadeOut_done(MapObject *obj) {
 
 // .text:0x00090538 size:0xE4 mapped:0x806CF5CC
 void mapObjects_init(void) {
-    MapObject *o;
+    MapObject *obj;
     int i = 0;
     do {
-        o = &challengeState->objects[i];
-        memset(o, 0, sizeof(MapObject));
-        o->index = i;
-        o->_7C = i;
-        o->opacity = 0.0f;
-        o->_38 = 0.0f;
-        o->_3C = 0.0f;
-        o->_AA = 0;
-        o->_92 = i;
+        obj = &challengeState->objects[i];
+        memset(obj, 0, sizeof(MapObject));
+        obj->index = i;
+        obj->_7C = i;
+        obj->opacity = 0.0f;
+        obj->_38 = 0.0f;
+        obj->_3C = 0.0f;
+        obj->_AA = 0;
+        obj->_92 = i;
         i++;
-        o->_94 = -1;
-        o->stopAnim = MAP_OBJECT_ANIM_KEEP;
-        o->state = 0;
-        o->step = 0;
-        o->_AE = -1;
-        o->_AC = 0;
-        o->_AD = 0;
-        o->_80 = 0.0f;
-        o->drawStep = 0;
-        o->_B2 = 0xFF;
-        o->_B4 = 0;
+        obj->_94 = -1;
+        obj->stopAnim = MAP_OBJECT_ANIM_KEEP;
+        obj->state = 0;
+        obj->step = 0;
+        obj->_AE = -1;
+        obj->_AC = 0;
+        obj->_AD = 0;
+        obj->_80 = 0.0f;
+        obj->drawStep = 0;
+        obj->_B2 = 0xFF;
+        obj->_B4 = 0;
     } while (i < CHALLENGE_MAP_OBJECT_COUNT);
 }
 
 // .text:0x000904A8 size:0x90 mapped:0x806CF53C
 void mapObjects_reset(void) {
-    MapObject *o;
+    MapObject *obj;
     int i;
     for (i = 0; i < CHALLENGE_MAP_OBJECT_COUNT; i++) {
-        o = &challengeState->objects[i];
-        o->index = i;
-        o->_7C = i;
-        o->opacity = 0.0f;
-        o->_38 = 0.0f;
-        o->_3C = 0.0f;
-        o->_AA = 0;
-        o->_92 = i;
-        o->_94 = -1;
-        o->stopAnim = MAP_OBJECT_ANIM_KEEP;
-        o->state = 0;
-        o->step = 0;
-        o->_AE = -1;
-        o->_AC = 0;
-        o->_AD = 0;
-        o->_80 = 0.0f;
-        o->drawStep = 0;
-        o->_B2 = 0xFF;
-        o->_B4 = 0;
+        obj = &challengeState->objects[i];
+        obj->index = i;
+        obj->_7C = i;
+        obj->opacity = 0.0f;
+        obj->_38 = 0.0f;
+        obj->_3C = 0.0f;
+        obj->_AA = 0;
+        obj->_92 = i;
+        obj->_94 = -1;
+        obj->stopAnim = MAP_OBJECT_ANIM_KEEP;
+        obj->state = 0;
+        obj->step = 0;
+        obj->_AE = -1;
+        obj->_AC = 0;
+        obj->_AD = 0;
+        obj->_80 = 0.0f;
+        obj->drawStep = 0;
+        obj->_B2 = 0xFF;
+        obj->_B4 = 0;
     }
 }
 
 // .text:0x00090428 size:0x80 mapped:0x806CF4BC
 void mapObject_placeOnMap(int idx) {
-    MapObject *o = &challengeState->objects[idx];
-    memcpy(&o->pos, &challengeMapObjectPlacements[idx], sizeof(Vec));
-    o->speed = 0.0f;
-    o->rotationY = challengeMapObjectPlacements[idx].unkC;
+    MapObject *obj = &challengeState->objects[idx];
+    memcpy(&obj->pos, &challengeMapObjectPlacements[idx], sizeof(Vec));
+    obj->speed = 0.0f;
+    obj->rotationY = challengeMapObjectPlacements[idx].unkC;
 }
 
 // .text:0x000903A8 size:0x80 mapped:0x806CF43C
 void mapObject_placeCup(int idx) {
-    MapObject *o = &challengeState->objects[idx];
-    memcpy(&o->pos, &lbl_2_data_369C[idx], sizeof(Vec));
-    o->speed = 0.0f;
-    o->rotationY = lbl_2_data_369C[idx].unkC;
+    MapObject *obj = &challengeState->objects[idx];
+    memcpy(&obj->pos, &lbl_2_data_369C[idx], sizeof(Vec));
+    obj->speed = 0.0f;
+    obj->rotationY = lbl_2_data_369C[idx].unkC;
 }
 
 // .text:0x0009033C size:0x6C mapped:0x806CF3D0
 void mapObject_placeAt(int idx, void *src, f32 f) {
-    MapObject *o = &challengeState->objects[idx];
-    memcpy(&o->pos, src, sizeof(Vec));
-    o->rotationY = f;
-    o->speed = 0.0f;
-    o->rotationY = f;
+    MapObject *obj = &challengeState->objects[idx];
+    memcpy(&obj->pos, src, sizeof(Vec));
+    obj->rotationY = f;
+    obj->speed = 0.0f;
+    obj->rotationY = f;
 }
 
 // .text:0x0009007C size:0x2C0 mapped:0x806CF110
@@ -637,11 +637,11 @@ void mapObject_debugUpdate(void) {
 
 // .text:0x0008FE9C size:0x1E0 mapped:0x806CEF30
 void mapObject_debugMoveWithStick(int idx) {
-    MapObject *o = &challengeState->objects[idx];
+    MapObject *obj = &challengeState->objects[idx];
     Vec pos;
     Vec diff;
 
-    memcpy(&pos, &o->pos, sizeof(Vec));
+    memcpy(&pos, &obj->pos, sizeof(Vec));
     PSVECSubtract(&pos, &mapObjectDebugPrevPos, &diff);
     diff.x *= -1.0f;
     diff.z *= -1.0f;
@@ -655,34 +655,34 @@ void mapObject_debugMoveWithStick(int idx) {
     } else if (g_PadInput[menuWork->activePort].rep & PAD_TRIGGER_R) {
         pos.y += 0.05f;
     }
-    memcpy(&mapObjectDebugPrevPos, &o->pos, sizeof(Vec));
-    o->pos.x = pos.x;
-    o->pos.y = pos.y;
-    o->pos.z = pos.z;
-    o->debugHeading = mapObjectDebugHeading;
+    memcpy(&mapObjectDebugPrevPos, &obj->pos, sizeof(Vec));
+    obj->pos.x = pos.x;
+    obj->pos.y = pos.y;
+    obj->pos.z = pos.z;
+    obj->debugHeading = mapObjectDebugHeading;
 }
 
 // .text:0x0008FDB0 size:0xEC mapped:0x806CEE44
 void mapObject_applySpeed(int idx) {
-    MapObject *o = &challengeState->objects[idx];
-    if (!(o->speed <= 0.0f)) {
+    MapObject *obj = &challengeState->objects[idx];
+    if (!(obj->speed <= 0.0f)) {
         Mtx m;
         Vec v;
-        PSMTXRotRad(m, 'Y', o->debugHeading);
+        PSMTXRotRad(m, 'Y', obj->debugHeading);
         v.x = 0.0f;
         v.y = 0.0f;
-        v.z = -o->speed;
+        v.z = -obj->speed;
         PSMTXMultVec(m, &v, &v);
-        o->velocityX = v.x;
-        o->velocityZ = v.z;
-        o->pos.x += o->velocityX;
-        o->pos.z += o->velocityZ;
+        obj->velocityX = v.x;
+        obj->velocityZ = v.z;
+        obj->pos.x += obj->velocityX;
+        obj->pos.z += obj->velocityZ;
     }
-    o->target.x = o->pos.x;
-    o->target.z = o->pos.z;
-    if (0.0f == o->speed) {
-        o->_20 = 0.0f;
-        o->_24 = 0.0f;
+    obj->target.x = obj->pos.x;
+    obj->target.z = obj->pos.z;
+    if (0.0f == obj->speed) {
+        obj->_20 = 0.0f;
+        obj->_24 = 0.0f;
     }
 }
 
@@ -851,10 +851,10 @@ static inline MenuActorEntry *getActorEntries(void) {
 
 // .text:0x0008F6D0 size:0x50 mapped:0x806CE764
 void mapObject_setDrawFn(s32 idx, s32 entryIdx) {
-    MapObject *o = &challengeState->objects[idx];
+    MapObject *obj = &challengeState->objects[idx];
     MenuActorEntry *arr = getActorEntries();
     if (arr != NULL) {
-        o->drawStep = 0;
+        obj->drawStep = 0;
         arr[idx].unk0 = mapObjectDrawFns[entryIdx];
     }
 }
@@ -875,16 +875,16 @@ void mapObject_drawBlended(s32 idx) {
 
 // .text:0x0008F528 size:0x118 mapped:0x806CE5BC
 void mapObject_drawFadeInFixed(s32 idx) {
-    MapObject *o = &challengeState->objects[idx];
+    MapObject *obj = &challengeState->objects[idx];
     GXColor color = inputParams[0].ambient;
     int v;
-    switch (o->drawStep) {
+    switch (obj->drawStep) {
     case 0:
-        o->opacity = 0.0f;
-        o->drawStep = 1;
+        obj->opacity = 0.0f;
+        obj->drawStep = 1;
     case 1:
-        o->opacity += 0.02;
-        v = (int)(256.0f * o->opacity);
+        obj->opacity += 0.02;
+        v = (int)(256.0f * obj->opacity);
         if (v < 0xFF) {
             color.a = 1;
             color.a = v;
@@ -892,66 +892,66 @@ void mapObject_drawFadeInFixed(s32 idx) {
         } else {
             color.a = 0xFF;
             adjustLightingParams(FALSE, color);
-            o->drawStep = 2;
+            obj->drawStep = 2;
         }
         break;
     case 2:
-        o->opacity = 0.0f;
+        obj->opacity = 0.0f;
         break;
     }
 }
 
 // .text:0x0008F3D4 size:0x154 mapped:0x806CE468
 void mapObject_drawFadeOut(s32 idx) {
-    MapObject *o = &challengeState->objects[idx];
+    MapObject *obj = &challengeState->objects[idx];
     GXColor color = inputParams[0].ambient;
     int v;
-    switch (o->drawStep) {
+    switch (obj->drawStep) {
     case 0:
-        o->opacity = 1.0f;
-        o->drawStep = 1;
+        obj->opacity = 1.0f;
+        obj->drawStep = 1;
         color.a = 0xFF;
         adjustLightingParams(TRUE, color);
     case 1:
-        o->drawStep = 2;
+        obj->drawStep = 2;
     case 2:
-        o->opacity = o->opacity - o->fadeStep;
-        v = (int)(255.0f * o->opacity);
+        obj->opacity = obj->opacity - obj->fadeStep;
+        v = (int)(255.0f * obj->opacity);
         if (v > 1) {
             color.a = v;
             adjustLightingParams(TRUE, color);
         } else {
             color.a = 0;
             adjustLightingParams(TRUE, color);
-            o->drawStep = 3;
+            obj->drawStep = 3;
         }
         break;
     case 3:
         color.a = 0;
         adjustLightingParams(TRUE, color);
-        o->fadeStatus = MAP_OBJECT_FADE_FINISHED;
-        o->opacity = 0.0f;
+        obj->fadeStatus = MAP_OBJECT_FADE_FINISHED;
+        obj->opacity = 0.0f;
         break;
     }
 }
 
 // .text:0x0008F27C size:0x158 mapped:0x806CE310
 void mapObject_drawFadeIn(s32 idx) {
-    MapObject *o = &challengeState->objects[idx];
+    MapObject *obj = &challengeState->objects[idx];
     GXColor color = inputParams[0].ambient;
     int v;
-    switch (o->drawStep) {
+    switch (obj->drawStep) {
     case 0:
-        fn_2_8AC84(o->index, 1);
-        o->opacity = 0.0f;
-        v = (int)(256.0f * o->opacity);
+        fn_2_8AC84(obj->index, 1);
+        obj->opacity = 0.0f;
+        v = (int)(256.0f * obj->opacity);
         color.a = v;
         adjustLightingParams(TRUE, color);
-        o->drawStep = 1;
+        obj->drawStep = 1;
         break;
     case 1:
-        o->opacity = o->opacity + o->fadeStep;
-        v = (int)(256.0f * o->opacity);
+        obj->opacity = obj->opacity + obj->fadeStep;
+        v = (int)(256.0f * obj->opacity);
         if (v < 0xFF) {
             color.a = 1;
             color.a = v;
@@ -959,50 +959,50 @@ void mapObject_drawFadeIn(s32 idx) {
         } else {
             color.a = 0xFF;
             adjustLightingParams(FALSE, color);
-            o->drawStep = 2;
+            obj->drawStep = 2;
         }
         break;
     case 2:
-        o->opacity = 0.0f;
+        obj->opacity = 0.0f;
         break;
     }
 }
 
 // .text:0x0008F0F4 size:0x188 mapped:0x806CE188
 void mapObject_drawFadeOutAndWait(s32 idx) {
-    MapObject *o = &challengeState->objects[idx];
+    MapObject *obj = &challengeState->objects[idx];
     GXColor color = inputParams[0].ambient;
     int v;
-    switch (o->drawStep) {
+    switch (obj->drawStep) {
     case 0:
-        o->opacity = 1.0f;
-        o->drawStep = 1;
+        obj->opacity = 1.0f;
+        obj->drawStep = 1;
         color.a = 0xFF;
         adjustLightingParams(TRUE, color);
     case 1:
-        o->opacity = o->opacity - o->fadeStep;
-        v = (int)(255.0f * o->opacity);
+        obj->opacity = obj->opacity - obj->fadeStep;
+        v = (int)(255.0f * obj->opacity);
         if (v > 1) {
             color.a = v;
             adjustLightingParams(TRUE, color);
         } else {
             color.a = 0;
             adjustLightingParams(TRUE, color);
-            o->drawStep = 2;
+            obj->drawStep = 2;
         }
         break;
     case 2:
         color.a = 0;
         adjustLightingParams(TRUE, color);
-        o->fadeStatus = MAP_OBJECT_FADE_FINISHED;
-        o->opacity = 0.0f;
-        o->drawStep = 3;
+        obj->fadeStatus = MAP_OBJECT_FADE_FINISHED;
+        obj->opacity = 0.0f;
+        obj->drawStep = 3;
         break;
     case 3:
-        if (o->fadeStatus == MAP_OBJECT_FADE_HIDDEN) {
+        if (obj->fadeStatus == MAP_OBJECT_FADE_HIDDEN) {
             color.a = 0xFF;
             adjustLightingParams(FALSE, color);
-            o->drawStep = 4;
+            obj->drawStep = 4;
         }
         break;
     }
