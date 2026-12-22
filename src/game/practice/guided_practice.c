@@ -65,12 +65,21 @@ typedef enum _PRACTICE_COMPLETION_ACTION {
     PRACTICE_COMPLETION_ACTION_QUIT = 3,
 } PRACTICE_COMPLETION_ACTION;
 
+// Cursor rows of the pause menu. Rows 2 to 4 differ by option set, so they stay numbers.
+typedef enum _PRACTICE_PAUSE_OPTION {
+    PRACTICE_PAUSE_OPTION_RESUME = 0,
+    PRACTICE_PAUSE_OPTION_HELP = 1,
+} PRACTICE_PAUSE_OPTION;
+
 // Values of instructionComplete_readyToAdvance while an instruction waits for the A button.
 typedef enum _INSTRUCTION_WAIT {
     INSTRUCTION_WAIT_FOR_A_FROZEN = 1, // the game is frozen while the player reads
     INSTRUCTION_WAIT_FOR_A = 2,
 } INSTRUCTION_WAIT;
 
+// The high byte of a script word is the op, and the low 12 bits are its argument.
+#define PRACTICE_SCRIPT_OP_MASK 0xFF00
+#define PRACTICE_SCRIPT_ARG_MASK 0x0FFF
 #define SCRIPT_FRAMES(n) (0x8000 | (n))
 #define SCRIPT_TEXT(id) (0xB000 | (id))
 
@@ -1051,7 +1060,7 @@ static inline void incrementCapped(s16* value) {
     if (*value < 0x7FFE) {
         (*value)++;
     } else {
-        *value = 0x7FFF;
+        *value = S16_MAX;
     }
 }
 
@@ -1323,9 +1332,9 @@ void practice_updatePauseMenu(void) {
         if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING || g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_FIELDING) {
             i = 0;
             do {
-                releaseAnimObject(i + 9);
+                releaseAnimObject(i + ACTOR_SLOT_BATTER);
                 i++;
-            } while (i < 4);
+            } while (i < HUGE_ANIM_RUNNER_COUNT);
         }
         pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
         g_Practice.pauseMenuActive = 0;
@@ -1411,10 +1420,10 @@ void practicePauseMenuControl(void) {
         sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, 0);
         if (pauseControl.optionSet == PRACTICE_OPTION_SET_PAUSE_FREEPLAY) {
             switch (pauseControl.cursor) {
-            case 0:
+            case PRACTICE_PAUSE_OPTION_RESUME:
                 pauseControl.state = PRACTICE_PAUSE_STATE_START_RESUME;
                 break;
-            case 1:
+            case PRACTICE_PAUSE_OPTION_HELP:
                 pauseControl.practiceHelpState = PRACTICE_HELP_STATE_OPEN;
                 pauseControl.state = PRACTICE_PAUSE_STATE_HELP;
                 break;
@@ -1432,10 +1441,10 @@ void practicePauseMenuControl(void) {
             }
         } else if (pauseControl.optionSet == PRACTICE_OPTION_SET_PAUSE_LAST_LEVEL) {
             switch (pauseControl.cursor) {
-            case 0:
+            case PRACTICE_PAUSE_OPTION_RESUME:
                 pauseControl.state = PRACTICE_PAUSE_STATE_START_RESUME;
                 break;
-            case 1:
+            case PRACTICE_PAUSE_OPTION_HELP:
                 pauseControl.practiceHelpState = PRACTICE_HELP_STATE_OPEN;
                 pauseControl.state = PRACTICE_PAUSE_STATE_HELP;
                 break;
@@ -1450,10 +1459,10 @@ void practicePauseMenuControl(void) {
             }
         } else {
             switch (pauseControl.cursor) {
-            case 0:
+            case PRACTICE_PAUSE_OPTION_RESUME:
                 pauseControl.state = PRACTICE_PAUSE_STATE_START_RESUME;
                 break;
-            case 1:
+            case PRACTICE_PAUSE_OPTION_HELP:
                 pauseControl.practiceHelpState = PRACTICE_HELP_STATE_OPEN;
                 pauseControl.state = PRACTICE_PAUSE_STATE_HELP;
                 break;
@@ -1591,7 +1600,7 @@ void practice_resetInstructionState(void) {
 
 void practiceResetInputs(void) {
     s32 i;
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < TEAMS_PER_GAME; i++) {
         g_Practice.inputs[i].controlStickAngle = -1;
         g_Practice.inputs[i].controlStickMagnitude = 0;
         g_Practice.inputs[i].buttonInput = 0;
@@ -1665,21 +1674,21 @@ transition:
 
 static inline void setCpuStickFromButtons(InputStruct* input) {
     if ((input->buttonInput & INPUT_BUTTON_RIGHT) && (input->buttonInput & INPUT_BUTTON_UP)) {
-        input->controlStickAngle = 0x200;
+        input->controlStickAngle = ANGLE4K(45);
     } else if ((input->buttonInput & INPUT_BUTTON_UP) && (input->buttonInput & INPUT_BUTTON_LEFT)) {
-        input->controlStickAngle = 0x600;
+        input->controlStickAngle = ANGLE4K(135);
     } else if ((input->buttonInput & INPUT_BUTTON_LEFT) && (input->buttonInput & INPUT_BUTTON_DOWN)) {
-        input->controlStickAngle = 0xA00;
+        input->controlStickAngle = ANGLE4K(225);
     } else if ((input->buttonInput & INPUT_BUTTON_DOWN) && (input->buttonInput & INPUT_BUTTON_RIGHT)) {
-        input->controlStickAngle = 0xE00;
+        input->controlStickAngle = ANGLE4K(315);
     } else if (input->buttonInput & INPUT_BUTTON_RIGHT) {
         input->controlStickAngle = 0;
     } else if (input->buttonInput & INPUT_BUTTON_UP) {
-        input->controlStickAngle = 0x400;
+        input->controlStickAngle = ANGLE4K(90);
     } else if (input->buttonInput & INPUT_BUTTON_LEFT) {
-        input->controlStickAngle = 0x800;
+        input->controlStickAngle = ANGLE4K(180);
     } else if (input->buttonInput & INPUT_BUTTON_DOWN) {
-        input->controlStickAngle = 0xC00;
+        input->controlStickAngle = ANGLE4K(270);
     }
     if (input->controlStickAngle >= 0) {
         input->controlStickMagnitude = 0x40;
@@ -1719,7 +1728,7 @@ void playPracticeCPUInputs(void) {
 
     practiceResetInputs();
 
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < TEAMS_PER_GAME; i++) {
         if (g_Practice.cpu_inputDuration[i] != 0) {
             g_Practice.cpu_inputDuration[i]--;
             if (g_Practice.cpu_inputDuration[i] != 0) {
@@ -1740,18 +1749,18 @@ void playPracticeCPUInputs(void) {
 
     for (;;) {
         s16 cmd = commandList[g_Practice.commandIndex];
-        s16 key = (s16)(cmd & 0xFF00);
+        s16 key = (s16)(cmd & PRACTICE_SCRIPT_OP_MASK);
         s16 team;
 
         switch (key) {
         case PRACTICE_OP_WAIT:
             g_Practice.commandIndex++;
-            g_Practice.cpuCommandDuration = commandList[g_Practice.commandIndex] & 0xFFF;
+            g_Practice.cpuCommandDuration = commandList[g_Practice.commandIndex] & PRACTICE_SCRIPT_ARG_MASK;
             g_Practice.commandIndex++;
             return;
         case PRACTICE_OP_FREEZE:
             g_Practice.commandIndex++;
-            g_Practice.scriptPauseFrames = commandList[g_Practice.commandIndex] & 0xFFF;
+            g_Practice.scriptPauseFrames = commandList[g_Practice.commandIndex] & PRACTICE_SCRIPT_ARG_MASK;
             g_Practice.commandIndex++;
             return;
         case PRACTICE_OP_WAIT_FOR_A_FROZEN:
@@ -1766,7 +1775,7 @@ void playPracticeCPUInputs(void) {
         case PRACTICE_OP_FIELDING_PRESS:
             team = (key == PRACTICE_OP_BATTING_PRESS) ? (s16)g_GameLogic.teamBatting : (s16)g_GameLogic.teamFielding;
             g_Practice.commandIndex++;
-            g_Practice.inputs[team].newButtonInput |= commandList[g_Practice.commandIndex] & 0xFFF;
+            g_Practice.inputs[team].newButtonInput |= commandList[g_Practice.commandIndex] & PRACTICE_SCRIPT_ARG_MASK;
             break;
         case PRACTICE_OP_BATTING_HOLD:
         case PRACTICE_OP_FIELDING_HOLD:
@@ -1777,7 +1786,7 @@ void playPracticeCPUInputs(void) {
             g_Practice.inputs[team].newButtonInput |= g_Practice.cpu_heldButtons[team];
             g_Practice.commandIndex++;
             setCpuStickFromButtons(&g_Practice.inputs[team]);
-            g_Practice.cpu_inputDuration[team] = commandList[g_Practice.commandIndex] & 0xFFF;
+            g_Practice.cpu_inputDuration[team] = commandList[g_Practice.commandIndex] & PRACTICE_SCRIPT_ARG_MASK;
             break;
         case PRACTICE_OP_RUNNER_MASHING_ON:
             g_Practice.practice_runner_countInputForMashing = 1;
@@ -1793,11 +1802,11 @@ void playPracticeCPUInputs(void) {
             break;
         case PRACTICE_OP_LAKITU_TEXT:
             g_Practice.commandIndex++;
-            g_Practice.lakituTextIndex = commandList[g_Practice.commandIndex] & 0xFFF;
+            g_Practice.lakituTextIndex = commandList[g_Practice.commandIndex] & PRACTICE_SCRIPT_ARG_MASK;
             break;
         case PRACTICE_OP_DIAGRAM_TITLE:
             g_Practice.commandIndex++;
-            g_Practice.diagramTitleTextIndex = commandList[g_Practice.commandIndex] & 0xFFF;
+            g_Practice.diagramTitleTextIndex = commandList[g_Practice.commandIndex] & PRACTICE_SCRIPT_ARG_MASK;
             break;
         case PRACTICE_OP_CLEAR_DIAGRAM_TITLE:
             g_Practice.diagramTitleTextIndex = 0;
