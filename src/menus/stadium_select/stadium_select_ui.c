@@ -147,6 +147,22 @@ static inline s16 stadiumPreviewIcon(s32 current, s16 special) {
     return locked ? special : stadiumCursorToStadiumID[current];
 }
 
+// Process codes that twoChoicePrompt writes to gameSetUpStep.currentCharacterSelectProcess[0].
+// They are not the CHAR_SELECT_PROCESS_CAP_* codes, which have other values.
+// The cursor index is menuCursors.mainMenu: 1 toggles it to 0, 0 toggles it to 1.
+typedef enum _TWO_CHOICE_PROMPT_PROCESS {
+    TWO_CHOICE_PROMPT_PROCESS_OPEN = 0,               // the prompt starts
+    TWO_CHOICE_PROMPT_PROCESS_CURSOR_TO_CHOICE_0 = 1, // the cursor moved to the first choice
+    TWO_CHOICE_PROMPT_PROCESS_CURSOR_TO_CHOICE_1 = 2, // the cursor moved to the second choice
+    TWO_CHOICE_PROMPT_PROCESS_DECIDED = 3,            // A, or B on the second choice, or the timer ran out
+    TWO_CHOICE_PROMPT_PROCESS_CLOSE = 4,              // the prompt closes
+} TWO_CHOICE_PROMPT_PROCESS;
+
+// The stadium icon shown while Bowser's Castle is locked. The big preview uses one texture
+// (parts 0 and 1), and the grid cells and the small thumbnails (parts 2 and 3) use another.
+#define STADIUM_ICON_LOCKED_PREVIEW 0x12
+#define STADIUM_ICON_LOCKED_THUMB 6
+
 #define PROMPT_TIMEOUT US_JP(600, 1200) /* idle frames until the prompt confirms by itself */
 #define PROMPT_TIMER US_JP(menuCursors.mainMenuPrev, menuCursors.promptTimer)
 #define TWO_CHOICE_PROMPT_CLOSE_DELAY_FRAMES 180 /* frames the prompt stays open after a choice */
@@ -159,22 +175,22 @@ BOOL twoChoicePrompt_handleInput(u16 held, u16 buttons, u32 repeat) {
     if ((repeat & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) != 0) {
         sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], 0x3F, 0);
         if (menuCursors.mainMenu == 1) {
-            updateCharacterSelectProcessCode(0, 1);
+            updateCharacterSelectProcessCode(0, TWO_CHOICE_PROMPT_PROCESS_CURSOR_TO_CHOICE_0);
         } else {
-            updateCharacterSelectProcessCode(0, 2);
+            updateCharacterSelectProcessCode(0, TWO_CHOICE_PROMPT_PROCESS_CURSOR_TO_CHOICE_1);
         }
         menuCursors.mainMenu ^= 1;
     } else if ((buttons & PAD_BUTTON_A) != 0) {
         sndFXStartEx(MENU_SFX_CONFIRM, menuFxVolumes[MENU_SFX_CONFIRM - MENU_SFX_CURSOR], 0x3F, 0);
-        updateCharacterSelectProcessCode(0, 3);
+        updateCharacterSelectProcessCode(0, TWO_CHOICE_PROMPT_PROCESS_DECIDED);
         result = TRUE;
     } else if ((buttons & PAD_BUTTON_B) != 0) {
         sndFXStartEx(MENU_SFX_CANCEL, menuFxVolumes[MENU_SFX_CANCEL - MENU_SFX_CURSOR], 0x3F, 0);
         if (menuCursors.mainMenu == 1) {
-            updateCharacterSelectProcessCode(0, 3);
+            updateCharacterSelectProcessCode(0, TWO_CHOICE_PROMPT_PROCESS_DECIDED);
             result = TRUE;
         } else {
-            updateCharacterSelectProcessCode(0, 2);
+            updateCharacterSelectProcessCode(0, TWO_CHOICE_PROMPT_PROCESS_CURSOR_TO_CHOICE_1);
             menuCursors.mainMenu = 1;
         }
     }
@@ -186,7 +202,7 @@ BOOL twoChoicePrompt_handleInput(u16 held, u16 buttons, u32 repeat) {
 
         PROMPT_TIMER = remaining;
         if (remaining == 0) {
-            updateCharacterSelectProcessCode(0, 3);
+            updateCharacterSelectProcessCode(0, TWO_CHOICE_PROMPT_PROCESS_DECIDED);
             result = TRUE;
         }
     }
@@ -197,37 +213,37 @@ BOOL twoChoicePrompt_handleInput(u16 held, u16 buttons, u32 repeat) {
 void twoChoicePrompt_updateTask(void) {
     switch (currentDrawingItem->state) {
     case 0:
-        updateCharacterSelectProcessCode(0, 0);
+        updateCharacterSelectProcessCode(0, TWO_CHOICE_PROMPT_PROCESS_OPEN);
         currentDrawingItem->state = currentDrawingItem->state + 1;
     case 1:
         if (gameSetUpStep.stepFlags[0][0] == SET_UP_STEP_START) {
             gameSetUpStep.stepFlags[0][0] = SET_UP_STEP_PLAYING;
             makeCursorUnmovable(0);
             switch (gameSetUpStep.currentCharacterSelectProcess[0]) {
-            case 3:
+            case TWO_CHOICE_PROMPT_PROCESS_DECIDED:
                 break;
-            case 4:
+            case TWO_CHOICE_PROMPT_PROCESS_CLOSE:
                 makeCursorMovable(0);
                 break;
             }
         }
         if (gameSetUpStep.stepFlags[0][0] == SET_UP_STEP_PLAYING) {
             switch (gameSetUpStep.currentCharacterSelectProcess[0]) {
-            case 0:
-            case 1:
-            case 2:
+            case TWO_CHOICE_PROMPT_PROCESS_OPEN:
+            case TWO_CHOICE_PROMPT_PROCESS_CURSOR_TO_CHOICE_0:
+            case TWO_CHOICE_PROMPT_PROCESS_CURSOR_TO_CHOICE_1:
                 gameSetUpStep.stepFlags[0][0] = SET_UP_STEP_DONE;
                 makeCursorMovable(0);
                 break;
-            case 3:
+            case TWO_CHOICE_PROMPT_PROCESS_DECIDED:
                 if (menuCursors.mainMenu == 0) {
                     gameSetUpStep.stepFlags[0][0] = SET_UP_STEP_DONE;
                     insertSceneTask(twoChoicePrompt_closeAfterDelayTask, currentDrawingItem->priority)->state = TWO_CHOICE_PROMPT_CLOSE_DELAY_FRAMES;
                 } else {
-                    updateCharacterSelectProcessCode(0, 4);
+                    updateCharacterSelectProcessCode(0, TWO_CHOICE_PROMPT_PROCESS_CLOSE);
                 }
                 break;
-            case 4:
+            case TWO_CHOICE_PROMPT_PROCESS_CLOSE:
                 gameSetUpStep.stepFlags[0][0] = SET_UP_STEP_DONE;
                 makeCursorMovable(0);
                 removeCurrentDrawingItem();
@@ -254,7 +270,7 @@ void fn_2_84D6C(BOOL enable) {
 // .text:0x00085160 size:0x48 mapped:0x806C41F4
 void twoChoicePrompt_closeAfterDelayTask(void) {
     if (--currentDrawingItem->state == 0) {
-        updateCharacterSelectProcessCode(0, 4);
+        updateCharacterSelectProcessCode(0, TWO_CHOICE_PROMPT_PROCESS_CLOSE);
         removeCurrentDrawingItem();
     }
 }
@@ -281,14 +297,14 @@ void stadiumSelect_initSceneTask(void) {
     addGraphicsElementToScene(node = currentDrawingItem, stadiumSelectLayout);
     for (i = 0; i < STADIUM_SELECT_CURSOR_COUNT; i++) {
         if (superstarUnlocked[UNLOCK_BOWSERS_CASTLE] == 0 && stadiumCursorToStadiumID[i] == STADIUM_ID_BOWSERS_CASTLE) {
-            icon = 6;
+            icon = STADIUM_ICON_LOCKED_THUMB;
         } else {
             icon = stadiumCursorToStadiumID[i];
         }
         overrideUIPartTexture(node, i + 6, 2, 0x1E, icon);
     }
     if (superstarUnlocked[UNLOCK_BOWSERS_CASTLE] == 0 && stadiumCursorToStadiumID[menuCursors.stadium] == STADIUM_ID_BOWSERS_CASTLE) {
-        icon = 0x12;
+        icon = STADIUM_ICON_LOCKED_PREVIEW;
     } else {
         icon = stadiumCursorToStadiumID[menuCursors.stadium];
     }
@@ -343,8 +359,8 @@ void stadiumSelect_updateScene(void) {
         if (menuControlVariables->currentScreen != MENU_SCREEN_GAME_SETTINGS && cssWork.stadiumChosen == 0 && stadiumCursorShown == current &&
             stadiumCursorPrevious == -1) {
             if (superstarUnlocked[UNLOCK_BOWSERS_CASTLE] == 0 && stadiumCursorToStadiumID[current] == STADIUM_ID_BOWSERS_CASTLE) {
-                overrideUIPartTexture(scene, 0, 1, 0x20, 0x12);
-                overrideUIPartTexture(scene, 1, 1, 0x20, 0x12);
+                overrideUIPartTexture(scene, 0, 1, 0x20, STADIUM_ICON_LOCKED_PREVIEW);
+                overrideUIPartTexture(scene, 1, 1, 0x20, STADIUM_ICON_LOCKED_PREVIEW);
                 return;
             }
             for (i = 0; i < 3; i++) {
@@ -485,13 +501,13 @@ void stadiumSelect_updateCursorMoveAnim(MenuScene *scene, s32 current) {
             SCENE_RECORD(scene, 1)->rgba = (SCENE_RECORD(scene, 1)->rgba & 0xFFFFFF00) | 0xFF;
             SCENE_RECORD(scene, 0)->frame = 0;
             SCENE_RECORD(scene, 1)->frame = 10 << 16;
-            overrideUIPartTexture(scene, 0, 1, 0x20, stadiumPreviewIcon(current, 0x12));
+            overrideUIPartTexture(scene, 0, 1, 0x20, stadiumPreviewIcon(current, STADIUM_ICON_LOCKED_PREVIEW));
             if (stadiumCursorShown == -1) {
-                overrideUIPartTexture(scene, 1, 1, 0x20, stadiumPreviewIcon(current, 0x12));
+                overrideUIPartTexture(scene, 1, 1, 0x20, stadiumPreviewIcon(current, STADIUM_ICON_LOCKED_PREVIEW));
             } else {
                 previousIcon = stadiumCursorToStadiumID[stadiumCursorShown];
                 if (previousIcon == STADIUM_ID_BOWSERS_CASTLE && superstarUnlocked[UNLOCK_BOWSERS_CASTLE] == 0) {
-                    icon = 0x12;
+                    icon = STADIUM_ICON_LOCKED_PREVIEW;
                 } else {
                     icon = previousIcon;
                 }
@@ -502,10 +518,10 @@ void stadiumSelect_updateCursorMoveAnim(MenuScene *scene, s32 current) {
         }
         CHANNEL_RECORD(scene, current, 6)->frame = 1 << 16;
         CHANNEL_RECORD(scene, current, 6)->playMode = UI_PLAY_FORWARD;
-        icon = stadiumPreviewIcon(current, 6);
+        icon = stadiumPreviewIcon(current, STADIUM_ICON_LOCKED_THUMB);
         SCENE_RECORD(scene, 2)->frame = 0;
         overrideUIPartTexture(scene, 2, 1, 0x22, icon);
-        icon = stadiumPreviewIcon(current, 6);
+        icon = stadiumPreviewIcon(current, STADIUM_ICON_LOCKED_THUMB);
         SCENE_RECORD(scene, 3)->frame = 0;
         overrideUIPartTexture(scene, 3, 1, 0x25, icon);
         overrideUIPartTexture(scene, 3, 3, 0x24, icon);

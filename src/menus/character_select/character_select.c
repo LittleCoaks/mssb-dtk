@@ -2639,11 +2639,11 @@ void css_loadScreen(void) {
             return;
         }
         cssWork.challengeFileLoadDone[0] = TRUE;
-        if (cssWork.challengeFileLoadDone[1] == FALSE && loadUIContainer(MenuCommonTexFiles_text0323C, MENU_UI_TAG_BACKGROUND) == 0) {
+        if (cssWork.challengeFileLoadDone[1] == FALSE && loadUIContainer(MenuCommonTexFiles_text0323C, MENU_UI_TAG_COMMON_TEXTURES) == 0) {
             return;
         }
         cssWork.challengeFileLoadDone[1] = TRUE;
-        if (cssWork.challengeFileLoadDone[2] == FALSE && loadUIContainer(HelpAndOptionsTextFiles_characterSelect, 9) == 0) {
+        if (cssWork.challengeFileLoadDone[2] == FALSE && loadUIContainer(HelpAndOptionsTextFiles_characterSelect, MENU_UI_TAG_HELP_TEXT) == 0) {
             return;
         }
         cssWork.challengeFileLoadDone[2] = TRUE;
@@ -2895,9 +2895,9 @@ void cssChangeScreens(void) {
             stopMenuMusic();
             popAllButCommonSoundGroup();
             unregisterUIContainer(MENU_UI_TAG_TEAM_LOGOS);
-            unregisterUIContainer(18);
-            unregisterUIContainer(9);
-            unregisterUIContainer(MENU_UI_TAG_BACKGROUND);
+            unregisterUIContainer(MENU_UI_TAG_OPTIONS_TEXT);
+            unregisterUIContainer(MENU_UI_TAG_HELP_TEXT);
+            unregisterUIContainer(MENU_UI_TAG_COMMON_TEXTURES);
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
             menuNumber.removeNow = 1;

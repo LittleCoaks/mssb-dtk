@@ -42,10 +42,12 @@ typedef enum _MENU_ENTRY {
 // Frames of the scene change between menu screens (changeScene).
 #define MENU_SCENE_DURATION 6
 
-// Tags for loadUIContainer and unregisterUIContainer, shared by the main menu and the
-// stadium select screen, which uses the same four containers.
+// Tags for loadUIContainer, freeUIContainer and unregisterUIContainer, shared by the main menu,
+// character select, captain select and stadium select screens.
+// MENU_UI_TAG_COMMON_TEXTURES holds the MenuCommonTexFiles set that the main menu and character
+// select load, not only a background. Matches and minigames use other tag numbers for their files.
 enum {
-    MENU_UI_TAG_BACKGROUND = 6,
+    MENU_UI_TAG_COMMON_TEXTURES = 6,
     MENU_UI_TAG_HELP_TEXT = 9,
     MENU_UI_TAG_OPTIONS_TEXT = 0x12,
     MENU_UI_TAG_TEAM_LOGOS = 0xF,

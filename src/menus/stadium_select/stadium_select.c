@@ -402,7 +402,7 @@ void selectStadiumScreen(void) {
             unregisterUIContainer(MENU_UI_TAG_TEAM_LOGOS);
             unregisterUIContainer(MENU_UI_TAG_OPTIONS_TEXT);
             unregisterUIContainer(MENU_UI_TAG_HELP_TEXT);
-            unregisterUIContainer(MENU_UI_TAG_BACKGROUND);
+            unregisterUIContainer(MENU_UI_TAG_COMMON_TEXTURES);
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
             menuNumber.removeNow = 1;

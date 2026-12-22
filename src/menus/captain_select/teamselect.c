@@ -212,7 +212,7 @@ void captainSelectScreen_manager(void) {
             unregisterUIContainer(MENU_UI_TAG_TEAM_LOGOS);
             unregisterUIContainer(MENU_UI_TAG_OPTIONS_TEXT);
             unregisterUIContainer(MENU_UI_TAG_HELP_TEXT);
-            unregisterUIContainer(MENU_UI_TAG_BACKGROUND);
+            unregisterUIContainer(MENU_UI_TAG_COMMON_TEXTURES);
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
             menuNumber.removeNow = 1;
@@ -257,7 +257,7 @@ void captainSelectScreen_manager(void) {
                 freeUIContainer(MENU_UI_TAG_TEAM_LOGOS);
                 freeUIContainer(MENU_UI_TAG_OPTIONS_TEXT);
                 freeUIContainer(MENU_UI_TAG_HELP_TEXT);
-                freeUIContainer(MENU_UI_TAG_BACKGROUND);
+                freeUIContainer(MENU_UI_TAG_COMMON_TEXTURES);
                 setMemoryStackRange((s32)Static_Stats_Tables._46E8[2], (s32)Static_Stats_Tables._46E8[3]);
                 popAllButCommonSoundGroup();
                 freeMemoryBlock(audioFileDescriptors.files[0x25]);

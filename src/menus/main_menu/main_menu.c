@@ -375,7 +375,7 @@ void mainMenuScreen(void) {
         break;
 
     case MAIN_MENU_STEP_LOAD_BACKGROUND:
-        if (loadUIContainer(MenuCommonTexFiles_mainMenu, MENU_UI_TAG_BACKGROUND) != 0) {
+        if (loadUIContainer(MenuCommonTexFiles_mainMenu, MENU_UI_TAG_COMMON_TEXTURES) != 0) {
             mainMenuStep[0]++;
         }
         break;
@@ -546,7 +546,7 @@ static inline void unloadMainMenuFiles(void) {
     freeUIContainer(MENU_UI_TAG_TEAM_LOGOS);
     freeUIContainer(MENU_UI_TAG_OPTIONS_TEXT);
     freeUIContainer(MENU_UI_TAG_HELP_TEXT);
-    freeUIContainer(MENU_UI_TAG_BACKGROUND);
+    freeUIContainer(MENU_UI_TAG_COMMON_TEXTURES);
     setMemoryStackRange((int)Static_Stats_Tables._46E8[2], (int)Static_Stats_Tables._46E8[3]);
 }
 

@@ -11,7 +11,7 @@ enum {
     CAPTAIN_SELECT_STATE_INIT,
     CAPTAIN_SELECT_STATE_START_SCREEN,
     CAPTAIN_SELECT_STATE_INPUT,
-    CAPTAIN_SELECT_STATE_CAPTAINS_LOCKED = 4, // both captains are locked: starts the exit
+    CAPTAIN_SELECT_STATE_CAPTAINS_LOCKED = 4, // both captains are locked: tells both ports they are done (Challenge mode starts the fade here instead)
     CAPTAIN_SELECT_STATE_LEAVE_WAIT = 5,      // waits for the grid to close
     CAPTAIN_SELECT_STATE_LEAVE = 6,           // leaves for the next screen
     CAPTAIN_SELECT_STATE_CANCEL_WAIT = 8,     // B: waits for the grid to close
