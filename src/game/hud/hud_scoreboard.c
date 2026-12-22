@@ -52,6 +52,8 @@ typedef struct HudEventTiming {
 } HudEventTiming; // size 0x8
 
 
+// Largest score the HUD shows (two digits).
+#define HUD_SCORE_MAX 99
 // Sound effects played with the event banners.
 #define SFX_HUD_OUT 0x15C
 #define SFX_HUD_SAFE 0x15D
@@ -1973,7 +1975,7 @@ void drawDiamondMiniMap_ongoing(void) {
             int idx = i + 1;
             int base;
 
-            if (!(runner->runnerStatus == RUNNER_STATUS_ON_FIELD && g_BallsStrikesOuts.outs < 3)) {
+            if (!(runner->runnerStatus == RUNNER_STATUS_ON_FIELD && g_BallsStrikesOuts.outs < OUTS_PER_HALF_INNING)) {
                 REC(scene, idx)->flags &= ~UI_FLAG_VISIBLE;
             } else {
                 if (i == 0) {
@@ -2445,8 +2447,8 @@ void endOfGameHud_init(void) {
         overrideUIPartTexture(scene, 0xB, 1, US_JP(0xF6, 0xF0), g_Scores.scores[0].total);
     } else {
         score = g_Scores.scores[0].total;
-        if (score > 99) {
-            score = 99;
+        if (score > HUD_SCORE_MAX) {
+            score = HUD_SCORE_MAX;
         }
         overrideUIPartTexture(scene, 0xA, 1, US_JP(0xF6, 0xF0), score / 10);
         overrideUIPartTexture(scene, 0xB, 1, US_JP(0xF6, 0xF0), score % 10);
@@ -2462,8 +2464,8 @@ void endOfGameHud_init(void) {
         }
     } else {
         score = g_Scores.scores[1].total;
-        if (score > 99) {
-            score = 99;
+        if (score > HUD_SCORE_MAX) {
+            score = HUD_SCORE_MAX;
         }
         overrideUIPartTexture(scene, 0xC, 1, US_JP(0xF6, 0xF0), score / 10);
         overrideUIPartTexture(scene, 0xD, 1, US_JP(0xF6, 0xF0), score % 10);
@@ -2559,8 +2561,8 @@ void updateRBIScoreDigits(HudScene* scene) {
 
     if (g_Scores.scores[0].total >= 10) {
         score = g_Scores.scores[0].total;
-        if (score >= 99) {
-            score = 99;
+        if (score >= HUD_SCORE_MAX) {
+            score = HUD_SCORE_MAX;
         }
         REC(scene, 4)->flags &= ~UI_FLAG_VISIBLE;
         REC(scene, 5)->flags |= UI_FLAG_VISIBLE;
@@ -2576,8 +2578,8 @@ void updateRBIScoreDigits(HudScene* scene) {
 
     score = g_Scores.scores[1].total;
     if (score >= 10) {
-        if (score >= 99) {
-            score = 99;
+        if (score >= HUD_SCORE_MAX) {
+            score = HUD_SCORE_MAX;
         }
         REC(scene, 7)->flags &= ~UI_FLAG_VISIBLE;
         REC(scene, 8)->flags |= UI_FLAG_VISIBLE;
@@ -2747,8 +2749,8 @@ void scoreTicker_update(HudDigitScene* scene) {
     do {                                                                                                    \
         REC_PREV_AT((scene), 6, (col))->flags |= UI_FLAG_VISIBLE;                                           \
         (runs) = g_Scores.scores[0].byInning[(inning) - 1];                                                 \
-        if ((runs) >= 99) {                                                                                 \
-            (runs) = 99;                                                                                    \
+        if ((runs) >= HUD_SCORE_MAX) {                                                                                 \
+            (runs) = HUD_SCORE_MAX;                                                                                    \
         }                                                                                                   \
         if ((runs) < 10) {                                                                                  \
             REC_PREV_AT((scene), 6, (col))->elementIndex = scoreboardOneDigitElements[0];                              \
@@ -2760,8 +2762,8 @@ void scoreTicker_update(HudDigitScene* scene) {
         if ((inning) < g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] || ((inning) == g_MatchHudState[MATCH_HUD_SCOREBOARD_INNING] && g_MatchHudState[MATCH_HUD_SCOREBOARD_HALF_INNING] != 0)) {    \
             REC_PREV_AT((scene), 0x11, (col))->flags |= UI_FLAG_VISIBLE;                                    \
             (runs) = g_Scores.scores[1].byInning[(inning) - 1];                                             \
-            if ((runs) >= 99) {                                                                             \
-                (runs) = 99;                                                                                \
+            if ((runs) >= HUD_SCORE_MAX) {                                                                             \
+                (runs) = HUD_SCORE_MAX;                                                                                \
             }                                                                                               \
             if ((runs) < 10) {                                                                              \
                 if ((inning) >= g_Scores.Inning &&                                                          \
@@ -2828,8 +2830,8 @@ void manageScoreboardGraphic(void) {
         REC(scene, 15)->flags |= UI_FLAG_VISIBLE;
         REC(scene, 16)->flags |= UI_FLAG_VISIBLE;
         value = g_Scores.scores[0].total;
-        if (value >= 99) {
-            value = 99;
+        if (value >= HUD_SCORE_MAX) {
+            value = HUD_SCORE_MAX;
         }
         if (value < 10) {
             REC(scene, 15)->elementIndex = scoreboardOneDigitElements[0];
@@ -2839,8 +2841,8 @@ void manageScoreboardGraphic(void) {
             overrideUIPartTexture(scene, 0xF, 1, US_JP(0xC4, 0xBE), value / 10);
         }
         value = g_Scores.hits[0].total;
-        if (value >= 99) {
-            value = 99;
+        if (value >= HUD_SCORE_MAX) {
+            value = HUD_SCORE_MAX;
         }
         if (value < 10) {
             REC(scene, 16)->elementIndex = scoreboardOneDigitElements[0];
@@ -2854,8 +2856,8 @@ void manageScoreboardGraphic(void) {
         REC(scene, 26)->flags |= UI_FLAG_VISIBLE;
         REC(scene, 27)->flags |= UI_FLAG_VISIBLE;
         value = g_Scores.scores[1].total;
-        if (value >= 99) {
-            value = 99;
+        if (value >= HUD_SCORE_MAX) {
+            value = HUD_SCORE_MAX;
         }
         if (value < 10) {
             REC(scene, 26)->elementIndex = scoreboardOneDigitElements[0];
@@ -2865,8 +2867,8 @@ void manageScoreboardGraphic(void) {
             overrideUIPartTexture(scene, 0x1A, 1, US_JP(0xC4, 0xBE), value / 10);
         }
         value = g_Scores.hits[1].total;
-        if (value >= 99) {
-            value = 99;
+        if (value >= HUD_SCORE_MAX) {
+            value = HUD_SCORE_MAX;
         }
         if (value < 10) {
             REC(scene, 27)->elementIndex = scoreboardOneDigitElements[0];
@@ -2951,8 +2953,8 @@ void upcomingBattersHud_init(void) {
     for (i = 0; i < 3; i++) {
         int slot = g_GameLogic.currentBatterPerTeam[g_GameLogic.fieldingTeamIsHome] + i;
 
-        if (slot > 9) {
-            slot -= 9;
+        if (slot > PLAYERS_PER_TEAM) {
+            slot -= PLAYERS_PER_TEAM;
         }
         REC_AT(scene, 5, i)->frame =
             inMemRoster[g_GameLogic.teamFielding]
