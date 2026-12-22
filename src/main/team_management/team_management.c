@@ -77,7 +77,10 @@ extern struct {
 extern GameSetUpStep gameSetUpStep;
 
 extern u8 lbl_800EFBA4[0x10];
-/* .sbss is laid out in reverse declaration order. */
+/* .sbss is laid out in reverse declaration order. The first two are read only
+ * by menus.rel; docs/splits.md, "Fifth pass", says why they are here. */
+u8 lbl_803CBCE0;
+u8 lbl_803CBCD8[8];
 s8 lbl_803CBCD0[TEAMS_PER_GAME][4];
 u8 lbl_803CBCCC[4];
 u8 lbl_803CBCC9;

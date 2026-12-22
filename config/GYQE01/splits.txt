@@ -129,6 +129,7 @@ main/file/character_files.c:
 	.data       start:0x800EFBE8 end:0x800F7478
 	.bss        start:0x8017E320 end:0x8017EB40
 	.sdata      start:0x803CB7E0 end:0x803CB7E8
+	.sbss       start:0x803CBC48 end:0x803CBC58
 
 main/model/stadium_lights.c:
 	.data       start:0x800F7478 end:0x800F76E0
@@ -271,7 +272,7 @@ main/team_management/team_management.c:
 	.text       start:0x8004617C end:0x800486E0
 	.data       start:0x800FB488 end:0x800FB4C8
 	.bss        start:0x803C5144 end:0x803C5EE0 align:4 common
-	.sbss       start:0x803CBCC8 end:0x803CBCD8
+	.sbss       start:0x803CBCC8 end:0x803CBCE8
 
 main/team_management/create_team_management_ingame.c:
 	extab       start:0x80006038 end:0x80006040
@@ -1515,6 +1516,7 @@ C3/control/control.c:
 	extabindex  start:0x80008B5C end:0x80008BB0
 	.text       start:0x800B845C end:0x800B993C
 	.data       start:0x801116A0 end:0x80111700
+	.sbss       start:0x803CC1E8 end:0x803CC1F0
 	.sdata2     start:0x803CCFD8 end:0x803CCFF8
 
 C3/geoPalette/DisplayObject.c:
