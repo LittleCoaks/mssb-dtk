@@ -250,6 +250,21 @@ typedef enum _FIELDER_VELO_ADJUST {
     /* 9 */ FIELDER_VELO_ADJUST_STOP,                    // velocity 0
 } FIELDER_VELO_ADJUST;
 
+// updateFielderPositionAndVelocityForSpecialActions: what the special-action check did this frame.
+// The callers switch on it: HELD returns at once, ACTION runs the rest of the function, NONE runs the normal movement.
+typedef enum _FIELDER_SPECIAL_MOVE {
+    /* 0 */ FIELDER_SPECIAL_MOVE_NONE,   // no special action; the caller runs its normal movement
+    /* 1 */ FIELDER_SPECIAL_MOVE_ACTION, // a wall jump, clamber, wall splat or jump set the position, or the fielder is in a lockout
+    /* 2 */ FIELDER_SPECIAL_MOVE_HELD,   // the fielder is held in an animation or state that owns its movement (catch, on fire, knockout, body check, running catch, knockback, stun)
+} FIELDER_SPECIAL_MOVE;
+
+// updateFielderPosition_checkFielderCollision and adjustPlayerPosOutsideFoulLine: result of a wall or fielder check.
+typedef enum _FIELDER_COLLISION {
+    /* 0 */ FIELDER_COLLISION_NONE,    // the way is clear
+    /* 1 */ FIELDER_COLLISION_BLOCKED, // a wall, structure, pit or fielder is in the way, or the fielder is outside the foul line
+    /* 2 */ FIELDER_COLLISION_PUSHED,  // the fielder is pushed away from a wall; the out position holds the new spot
+} FIELDER_COLLISION;
+
 // symbols.txt: g_Fielders size 0x15A8 == 9 * 0x268 -- matches this exactly.
 typedef struct _InMemFielder {
     /*0x000*/ VecXYZ pos;

@@ -2441,32 +2441,32 @@ int updateFielderPositionAndVelocityForSpecialActions(int fielderIndex) {
     if (fielder->autoMovementFunctionIndex == AUTO_MOVEMENT_STOP_BETWEEN_INSTRUCTIONS && animPtr != NULL) {
         s16 animId = animPtr->animId;
         if (animId >= CHARACTER_ANIM_CATCH_CENTRE_HIGH && animId <= CHARACTER_ANIM_CATCH_BOBBLED) {
-            return 2;
+            return FIELDER_SPECIAL_MOVE_HELD;
         }
     }
 
     if (fielder->onFire) {
         fielderOnFirePosAndVelo(fielderIndex);
-        return 2;
+        return FIELDER_SPECIAL_MOVE_HELD;
     }
 
     if (fielder->knockoutStatus) {
         knockOut_setPosAndVelo(fielderIndex);
-        return 2;
+        return FIELDER_SPECIAL_MOVE_HELD;
     }
 
     if (fielder->bodyCheckResult) {
         fielderBodyCheck_setStatus_Pos_Velo(fielderIndex);
-        return 2;
+        return FIELDER_SPECIAL_MOVE_HELD;
     }
 
     if (fielder->catchAnimation == CATCH_ANIMATION_NONE && fielder->autoCatch0_noCatchAnimationOnly1 != 0) {
         if (fielder->catchAnimKind == 2 && fielder->animatingActionInd != 0) {
-            return 2;
+            return FIELDER_SPECIAL_MOVE_HELD;
         }
         fielder->autoCatch0_noCatchAnimationOnly1 = 0;
     } else if (fielder->catchAnimKind == 2 && fielder->animatingActionInd != 0) {
-        return 2;
+        return FIELDER_SPECIAL_MOVE_HELD;
     }
 
     if (fielder->catchAnimation == CATCH_ANIMATION_NONE && fielder->runningCatchCountDown != 0) {
@@ -2495,11 +2495,11 @@ int updateFielderPositionAndVelocityForSpecialActions(int fielderIndex) {
         fielder->IntendedLocation.x = fielder->pos.x;
         fielder->IntendedLocation.z = fielder->pos.z;
         fielder->unused_movedThisFrame = 1;
-        return 2;
+        return FIELDER_SPECIAL_MOVE_HELD;
     }
 
     if (g_Ball.unused_fieldersHoldStillCode) {
-        return 2;
+        return FIELDER_SPECIAL_MOVE_HELD;
     }
 
     if (fielder->wallJumpStatus >= WALL_JUMP_STATUS_JUMPING_OFF) {
@@ -2518,45 +2518,45 @@ int updateFielderPositionAndVelocityForSpecialActions(int fielderIndex) {
                 fielder->wallJumpStatus = WALL_JUMP_STATUS_NONE;
             }
         }
-        return 1;
+        return FIELDER_SPECIAL_MOVE_ACTION;
     }
 
     if (fielder->clamberStatus != 0) {
         clamber_setPosAndVelo(fielderIndex);
-        return 1;
+        return FIELDER_SPECIAL_MOVE_ACTION;
     }
 
     if (fielder->wallSplatStatus != WALL_SPLAT_STATUS_NONE) {
         wallSplat_setPosAndVelo(fielderIndex);
-        return 1;
+        return FIELDER_SPECIAL_MOVE_ACTION;
     }
 
     if (fielder->isJump != 0) {
         jumpSetPosAndVelo(fielderIndex);
-        return 1;
+        return FIELDER_SPECIAL_MOVE_ACTION;
     }
 
     if (fielder->hitKnockbackCountdown != 0) {
-        return 2;
+        return FIELDER_SPECIAL_MOVE_HELD;
     }
 
     if (fielder->stunFramesOnFireBall != 0) {
-        return 2;
+        return FIELDER_SPECIAL_MOVE_HELD;
     }
 
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_PIRANHA_PANIC) {
         if (g_Minigame.pP_hitState[idx] != 0) {
-            return 2;
+            return FIELDER_SPECIAL_MOVE_HELD;
         }
     } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
         u8 stunType = g_Minigame.starDashStunType[idx];
         if (stunType == 1 || stunType == 2) {
-            return 2;
+            return FIELDER_SPECIAL_MOVE_HELD;
         }
     }
 
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_PIRANHA_PANIC || g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
-        return 0;
+        return FIELDER_SPECIAL_MOVE_NONE;
     }
 
     return fielder->lockoutDuration > g_Ball.framesSinceHit;
@@ -2944,25 +2944,25 @@ int setZoneAwayFromHome(f32 x, f32 z) {
 
     if (40.0f + (x - z) > 0.0f &&
         40.0f + (-x - z) > 0.0f) {
-        return 0;
+        return BALL_ZONE_IF_GRASS;
     }
 
     distFromHome = fielderSqrt(SQ(z) + SQ(x));
     if (distFromHome < 38.8f) {
-        return 1;
+        return BALL_ZONE_IF_DIRT;
     }
 
     dist = fielderSqrt(SQ(z - 18.4f) + SQ(x));
     if (dist < 28.0f) {
-        return 1;
+        return BALL_ZONE_IF_DIRT;
     }
     if (dist < 37.0f) {
-        return 2;
+        return BALL_ZONE_OF_SHALLOW;
     }
     if (dist < 43.0f) {
-        return 3;
+        return BALL_ZONE_OF_MID;
     }
-    return 4;
+    return BALL_ZONE_OF_DEEP;
 }
 
 // .text:0x00051798 size:0x658 mapped:0x8069082C
@@ -2990,7 +2990,7 @@ int updateFielderPosition_checkFielderCollision(int fielderIndex, VecXYZ* out) {
     f32 offsetZ;
 
     if (fielder->currentVelocity == 0.0f) {
-        return 0;
+        return FIELDER_COLLISION_NONE;
     }
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
@@ -3002,11 +3002,11 @@ int updateFielderPosition_checkFielderCollision(int fielderIndex, VecXYZ* out) {
 
     if (!g_d_GameSettings.minigamesEnabled && fielder->distanceToBases[COVER_LOCATION_HOME] < 70.0f &&
         foul_checkIfFoul(fielder->pos.x, fielder->pos.z) == 0) {
-        return 0;
+        return FIELDER_COLLISION_NONE;
     }
 
     if (fielder->movedByAnimInd != 0) {
-        return 0;
+        return FIELDER_COLLISION_NONE;
     }
 
     if (foul_checkIfFoul(fielder->pos.x, fielder->pos.z) != 0 ||
@@ -3023,12 +3023,12 @@ int updateFielderPosition_checkFielderCollision(int fielderIndex, VecXYZ* out) {
         if (type == BALL_COLLISION_TYPE_WALL || type == BALL_COLLISION_TYPE_STRUCTURE ||
             type == BALL_COLLISION_TYPE_PIT_WALL || type == BALL_COLLISION_TYPE_PIT ||
             type == BALL_COLLISION_TYPE_UNCLIMBABLE_WALL) {
-            return 1;
+            return FIELDER_COLLISION_BLOCKED;
         }
 
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH && (u8)sD_IsBlockedByThwomp(fielderIndex)) {
             memcpy(out, fielder, sizeof(VecXYZ));
-            return 1;
+            return FIELDER_COLLISION_BLOCKED;
         }
     }
 
@@ -3042,7 +3042,7 @@ int updateFielderPosition_checkFielderCollision(int fielderIndex, VecXYZ* out) {
     inVec.dst.z = fielder->pos.z + dirZ;
     type = checkCollision(&inVec, &collision, 0, 0) & 0x7F;
     if (type != BALL_COLLISION_TYPE_WALL && type != BALL_COLLISION_TYPE_UNCLIMBABLE_WALL) {
-        return 0;
+        return FIELDER_COLLISION_NONE;
     }
 
     magnitude = fielderSqrt(SQ(collision.normal.x) + SQ(collision.normal.z));
@@ -3075,13 +3075,13 @@ int updateFielderPosition_checkFielderCollision(int fielderIndex, VecXYZ* out) {
         if (type != BALL_COLLISION_TYPE_NONE) {
             out->x = weightedNormalX * fielderCollisionRadius_ByWeight[fielder->Weight] + collision.position.x;
             out->z = weightedNormalZ * fielderCollisionRadius_ByWeight[fielder->Weight] + collision.position.z;
-            return 2;
+            return FIELDER_COLLISION_PUSHED;
         }
 
-        return 1;
+        return FIELDER_COLLISION_BLOCKED;
     }
 
-    return 0;
+    return FIELDER_COLLISION_NONE;
 }
 
 // .text:0x0005164C size:0x14C mapped:0x806906E0
@@ -3100,7 +3100,7 @@ int adjustPlayerPosOutsideFoulLine(int fielderIndex, VecXYZ* out) {
             half = 0.5f * (x - z);
             x = z + half;
             z = x;
-            result = 2;
+            result = FIELDER_COLLISION_PUSHED;
         }
     } else {
         d = -x;
@@ -3108,7 +3108,7 @@ int adjustPlayerPosOutsideFoulLine(int fielderIndex, VecXYZ* out) {
             half = 0.5f * (d - z);
             z += half;
             x = -z;
-            result = 2;
+            result = FIELDER_COLLISION_PUSHED;
         }
     }
 
@@ -3122,19 +3122,19 @@ int adjustPlayerPosOutsideFoulLine(int fielderIndex, VecXYZ* out) {
                 half = 0.5f * (x - d);
                 x = d + half;
                 z = -x + moundZ;
-                result = 2;
+                result = FIELDER_COLLISION_PUSHED;
             } else {
                 d = moundZ - z;
                 half = 0.5f * (negX - d);
                 x = -d - half;
                 z = x + moundZ;
-                result = 2;
+                result = FIELDER_COLLISION_PUSHED;
             }
         }
     }
 
     if (z <= base_MoundCoordinates[COVER_LOCATION_SECOND].x) {
-        return 1;
+        return FIELDER_COLLISION_BLOCKED;
     }
 
     out->x = x;
@@ -4929,9 +4929,9 @@ void autoMovement6_outfielderNoCatch_Phase2(int fielderIndex) {
     f32 targetZ;
 
     switch (updateFielderPositionAndVelocityForSpecialActions(fielderIndex)) {
-    case 2:
+    case FIELDER_SPECIAL_MOVE_HELD:
         return;
-    case 1:
+    case FIELDER_SPECIAL_MOVE_ACTION:
         break;
     default:
         if (g_FieldingLogic.locationThrownTo >= COVER_LOCATION_FIRST && g_FieldingLogic.locationThrownTo <= COVER_LOCATION_THIRD &&
@@ -4991,9 +4991,9 @@ void autoMovement13_GoTowardsBallAsBackUp(int fielderIndex) {
     result = updateFielderPositionAndVelocityForSpecialActions(fielderIndex);
 
     switch (result) {
-    case 2:
+    case FIELDER_SPECIAL_MOVE_HELD:
         return;
-    case 1:
+    case FIELDER_SPECIAL_MOVE_ACTION:
         break;
     default:
         if (fielder->AI_Ind == 0) {
@@ -5318,9 +5318,9 @@ void autoMovement24_goTowardsHitBall_humanTeam(int fielderIndex) {
 
     result = updateFielderPositionAndVelocityForSpecialActions(fielderIndex);
     switch (result) {
-    case 2:
+    case FIELDER_SPECIAL_MOVE_HELD:
         return;
-    case 1:
+    case FIELDER_SPECIAL_MOVE_ACTION:
         break;
     default:
         if (fielder->fielderTrackingBallState == 0) {
@@ -5562,9 +5562,9 @@ void autoMovement5(int fielderIndex) {
 
     result = updateFielderPositionAndVelocityForSpecialActions(fielderIndex);
     switch (result) {
-    case 2:
+    case FIELDER_SPECIAL_MOVE_HELD:
         return;
-    case 1:
+    case FIELDER_SPECIAL_MOVE_ACTION:
         break;
     default:
         if (g_FieldingLogic.locationThrownTo == COVER_LOCATION_CUTOFF) {
@@ -6226,9 +6226,9 @@ void autoMovement25_readyToInterceptThrownBall(int fielderIndex) {
 
     result = updateFielderPositionAndVelocityForSpecialActions(fielderIndex);
     switch (result) {
-    case 2:
+    case FIELDER_SPECIAL_MOVE_HELD:
         return;
-    case 1:
+    case FIELDER_SPECIAL_MOVE_ACTION:
         break;
     default:
         if (fielder->cutoffWaitingToInterceptThrownBall != 0) {
@@ -6380,9 +6380,9 @@ void autoMovement2_18_goTowardsBall_phase2(int fielderIndex) {
 
     result = updateFielderPositionAndVelocityForSpecialActions(fielderIndex);
     switch (result) {
-    case 2:
+    case FIELDER_SPECIAL_MOVE_HELD:
         return;
-    case 1:
+    case FIELDER_SPECIAL_MOVE_ACTION:
         break;
     default:
         if (fielder->animatingActionInd == 0) {
@@ -8609,9 +8609,9 @@ void autoMovement15_selectedFielderOnLooseBall(int fielderIndex) {
 
     result = updateFielderPositionAndVelocityForSpecialActions(fielderIndex);
     switch (result) {
-    case 2:
+    case FIELDER_SPECIAL_MOVE_HELD:
         return;
-    case 1:
+    case FIELDER_SPECIAL_MOVE_ACTION:
         break;
     default:
         updateHumanFielderMovementAngle(fielderIndex);
@@ -8706,9 +8706,9 @@ void autoMovement21_23_humanControlInitialSelectedFielders(int fielderIndex) {
     }
 
     switch (updateFielderPositionAndVelocityForSpecialActions(fielderIndex)) {
-    case 2:
+    case FIELDER_SPECIAL_MOVE_HELD:
         return;
-    case 1:
+    case FIELDER_SPECIAL_MOVE_ACTION:
         break;
     default:
         if (fielder->fielderTrackingBallState == 1) {
