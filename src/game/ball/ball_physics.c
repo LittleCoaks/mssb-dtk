@@ -677,7 +677,7 @@ void estimateWhereBallWillHitWall(BOOL useBallPitcherStart) {
         ray.dst.z = 10.0f + ray.src.z;
     }
 
-    type = checkCollision(&ray, &hit, 0, 0) & (BALL_COLLISION_TYPE_FOUL - 1);
+    type = checkCollision(&ray, &hit, 0, 0) & BALL_COLLISION_KIND_MASK;
     g_Ball.wallClearanceLevel = 0;
 
     if (type == BALL_COLLISION_TYPE_WALL || type == BALL_COLLISION_TYPE_UNCLIMBABLE_WALL) {
