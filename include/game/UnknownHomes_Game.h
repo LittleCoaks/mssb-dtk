@@ -2125,6 +2125,11 @@ typedef enum _BATTER_AI_SWING {
     /* 3 */ BATTER_AI_SWING_TAKE,
 } BATTER_AI_SWING;
 
+// The CPU splits pitches into five zones by x, counted from the batter's side: 0 and 4 miss the
+// plate, 1 and 3 are the edges and 2 the middle. The mound is split into five the same way.
+#define PITCH_ZONE_COUNT 5
+#define PITCH_ZONE_NONE 0xFF
+
 // g_AiLogic.batterAIBoxMoveState
 typedef enum _BATTER_AI_BOX_MOVE {
     /* 0 */ BATTER_AI_BOX_MOVE_PICK_SPOT,

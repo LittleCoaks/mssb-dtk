@@ -8,6 +8,17 @@
 
 extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
 
+// Runners that force the one ahead of them, for g_RunningLogic.runnersAtStartOfPlayMask
+#define RUNNER_ON_FIRST (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST)
+#define RUNNERS_ON_FIRST_AND_SECOND (RUNNER_ON_FIRST | RUNNER_BIT_ON_SECOND)
+#define BASES_LOADED (RUNNERS_ON_FIRST_AND_SECOND | RUNNER_BIT_ON_THIRD)
+
+// The lineup position of a player who bats without fielding
+#define LINEUP_POSITION_DH 9
+
+// g_FieldingLogic.infieldFlyIndicator; 1 is a pop-up that may still be called
+#define INFIELD_FLY_CALLED 2
+
 static inline int randomIntGame(int max) {
     int ret;
     int absmax = max;
@@ -97,11 +108,12 @@ static inline int randomIntSim(int max) {
 }
 
 // .text:0x0009EA1C size:0xC8 mapped:0x806DDAB0
+// Never called.
 BOOL teamHasDesignatedHitter(int team) {
     int i;
 
     for (i = 1; i < 10; i++) {
-        if (g_GameLogic.battingOrderAndPositionMapping[team][i][1] % 10 == 9) {
+        if (g_GameLogic.battingOrderAndPositionMapping[team][i][1] % 10 == LINEUP_POSITION_DH) {
             return TRUE;
         }
     }
@@ -260,6 +272,8 @@ void setDefaultPlayTrackingVariables1(void) {
 }
 
 // .text:0x0009D6A4 size:0x4B8 mapped:0x806DC738
+// Called every frame. Keeps track of who has held the ball and which base each of them was on, and
+// works out the result of the at-bat from that.
 void setAtBatResult(void) {
     BOOL fielderTracked = FALSE;
     int i;
@@ -291,7 +305,7 @@ void setAtBatResult(void) {
                                 if (coverage >= 0 && coverage <= 3) {
                                     switch (coverage) {
                                         case 0:
-                                            if ((g_RunningLogic.runnersAtStartOfPlayMask & 0x1111) == 0x1111) {
+                                            if ((g_RunningLogic.runnersAtStartOfPlayMask & BASES_LOADED) == BASES_LOADED) {
                                                 storedInningInfo.catches[i].baseStandingOn = 0;
                                             }
                                             break;
@@ -299,12 +313,12 @@ void setAtBatResult(void) {
                                             storedInningInfo.catches[i].baseStandingOn = 1;
                                             break;
                                         case 2:
-                                            if ((g_RunningLogic.runnersAtStartOfPlayMask & 0x11) == 0x11) {
+                                            if ((g_RunningLogic.runnersAtStartOfPlayMask & RUNNER_ON_FIRST) == RUNNER_ON_FIRST) {
                                                 storedInningInfo.catches[i].baseStandingOn = 2;
                                             }
                                             break;
                                         default:
-                                            if ((g_RunningLogic.runnersAtStartOfPlayMask & 0x111) == 0x111) {
+                                            if ((g_RunningLogic.runnersAtStartOfPlayMask & RUNNERS_ON_FIRST_AND_SECOND) == RUNNERS_ON_FIRST_AND_SECOND) {
                                                 storedInningInfo.catches[i].baseStandingOn = 3;
                                             }
                                             break;
@@ -396,6 +410,7 @@ BOOL noForceOutInd_atBatResultsAfterForcedRunnersAllAdvance(void) {
     BOOL runnerScoredOnlyRun = FALSE;
 
     if (g_BallsStrikesOuts.howRunnerReachedBase == REACHED_BASE_ON_HIT) {
+        // _A0 is the score at the start of the play.
         runsThisPlay = g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total - g_Scores._A0;
         if (runsThisPlay == 1 && g_Runners[0].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY) {
             runnerScoredOnlyRun = TRUE;
@@ -447,8 +462,9 @@ void atBatResultsForOuts(void) {
     int tagUpOuts;
     int i;
 
-    if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT || g_FieldingLogic.infieldFlyIndicator == 2) {
+    if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT || g_FieldingLogic.infieldFlyIndicator == INFIELD_FLY_CALLED) {
         tagUpOuts = 0;
+        // BUG: leaves out the runner from third.
         for (i = 1; i < 3; i++) {
             if (g_Runners[i].runnerStatus == RUNNER_STATUS_OUT_DURING_PLAY && g_Runners[i].outType == OUT_TYPE_WHILE_TAGGING_UP) {
                 tagUpOuts++;
@@ -476,7 +492,7 @@ void atBatResultsForOuts(void) {
 
     if (g_BallsStrikesOuts.storedOuts + 2 == g_BallsStrikesOuts.outs && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FIELDED) {
         storedInningInfo.abResultTemporary = DETAILED_RESULT_DOUBLE_PLAY;
-        if (storedInningInfo.catches[2].fielderIndex == 2 && storedInningInfo.catches[0].outsDuringPossession == 0 &&
+        if (storedInningInfo.catches[2].fielderIndex == FIELDING_POSITION_FIRST_BASE && storedInningInfo.catches[0].outsDuringPossession == 0 &&
             storedInningInfo.catches[1].outsDuringPossession == 1) {
             storedInningInfo.abResultTemporary = DETAILED_RESULT_GROUND_BALL_DOUBLE_PLAY;
         }
@@ -487,7 +503,7 @@ void atBatResultsForOuts(void) {
     }
 
     if (g_BallsStrikesOuts.storedOuts + 1 == g_BallsStrikesOuts.outs && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FIELDED &&
-        storedInningInfo.catches[2].fielderIndex == 2 && storedInningInfo.catches[0].outsDuringPossession == 0) {
+        storedInningInfo.catches[2].fielderIndex == FIELDING_POSITION_FIRST_BASE && storedInningInfo.catches[0].outsDuringPossession == 0) {
         s8 base = storedInningInfo.catches[1].baseStandingOn;
         if (g_Runners[(base + 3) & 3].forcedToAdvanceInd != 0 && base >= 0 && base != 1 &&
             storedInningInfo.catches[1].outsDuringPossession == 1 &&
@@ -530,6 +546,8 @@ void atBatBuntResult(void) {
         return;
     }
 
+    // BUG: _9E is the runs already in this inning when the play started, so this is never true. The
+    // comparison looks reversed: a run scoring on the bunt would make the right side larger.
     if (g_Scores._9E > g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1]) {
         storedInningInfo.abResultTemporary = DETAILED_RESULT_SQUEEZE_BUNT_CAUGHT;
         return;
@@ -577,7 +595,7 @@ void setBatterOutAtBatResult(void) {
         return;
     }
     if (g_Runners[0].runnerStatus == RUNNER_STATUS_OUT_DURING_PLAY) {
-        if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT || g_FieldingLogic.infieldFlyIndicator == 2) {
+        if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT || g_FieldingLogic.infieldFlyIndicator == INFIELD_FLY_CALLED) {
             if (g_Ball.Hit_VerticalAngle > 0xA0) {
                 storedInningInfo.abResultTemporary = DETAILED_RESULT_FLY_OUT;
             } else {
