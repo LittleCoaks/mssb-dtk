@@ -3,31 +3,31 @@
 
 #include "mssbTypes.h"
 
-void fn_2_8ACE0(void);
-void fn_2_8AEE0(void);
-void fn_2_8B118(f32 x);
-void fn_2_8B158(void);
-void fn_2_8B2C0(void);
-void fn_2_8B418(void);
-void fn_2_8C724(void);
-void fn_2_8C80C(s32 slot, s32 start, s32 count, int animA, int animB);
-void fn_2_8C910(void);
-BOOL fn_2_8CC88(int slot);
-void fn_2_8CCAC(int idx, u8 val);
-void fn_2_8CCCC(int slot, int sequence, u8 boneParam, u8 mode, u8 alternateRange, s16 frame, u8 attach, int blendFrames);
-void fn_2_8CD58(int slot, int sequence, u8 boneParam, u8 alternateRange, s16 frame, u8 attach, u8 blendFrames);
-void fn_2_8D024(void);
+void mapModels_updateObjects(void);
+void mapModels_drawObjects(void);
+void mapModels_setObjectsDrawn(f32 x);
+void mapModels_createCupObjects(void);
+void mapModels_unpackCups(void);
+void mapModels_createMapObjects(void);
+void mapModels_clearObjects(void);
+void mapModels_initObjects(s32 slot, s32 start, s32 count, int animA, int animB);
+void mapModels_unpackMap(void);
+BOOL mapModels_isActorAnimAtStart(int slot);
+void mapModels_setActorVisible(int idx, u8 val);
+void mapModels_queueActorAnim(int slot, int sequence, u8 boneParam, u8 mode, u8 alternateRange, s16 frame, u8 attach, int blendFrames);
+void mapModels_startActorAnim(int slot, int sequence, u8 boneParam, u8 alternateRange, s16 frame, u8 attach, u8 blendFrames);
+void mapModels_updateActorAnims(void);
 struct ActorObjectEntry;
-void fn_2_8D24C(struct ActorObjectEntry *obj);
-void fn_2_8D270(u8 idx);
-void fn_2_8D9DC(s32 mode);
-void fn_2_8DB14(void);
-void fn_2_8DC00(void);
-void fn_2_8DCD8(void);
-void fn_2_8DFB0(void);
-void fn_2_8E478(void);
-void fn_2_8E6A4(void);
-void fn_2_8E8A4(void);
-void fn_2_8EA80(void);
+void mapModels_setActorLight(struct ActorObjectEntry *obj);
+void mapModels_setupActor(u8 idx);
+void mapModels_setupActors(s32 mode);
+void mapModels_allocAnimBanks(void);
+void mapModels_allocArchives(void);
+void mapModels_allocActors(void);
+void mapModels_loadCupsTask(void);
+void mapModels_loadMapTask(void);
+void mapModels_loadRecordsCharacterTask(void);
+void mapModels_loadToadsworthTask(void);
+void mapModels_loadActorsTask(void);
 
 #endif // !__MENUS_CHALLENGE_CHALLENGE_MAP_MODELS_H_

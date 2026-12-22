@@ -169,7 +169,7 @@ seen: game/game/fielding/fielder, game/game/fielding/fielder_ai, menus/menus/cap
 
 ### Field or call re-tested without reload in the target → flat if/else-if, or re-read the global
 Where the target re-tests a field with no reload (`cmplwi r3,0; bne`), nested if/else or a fresh reload gave spurious DELETE, REPLACE and INSERT rows. Flattening the first two arms moved fn_3_40D88 from 95.36% to 100%. Nested ifs where the target has an else-if chain scored 81.37%, plain `else if` 97.20%, and `else if` with explicit guards on the last arms 99.07%.
-Calls in one condition hoist badly. `fn_2_68670(0) == 1 && fn_2_68690(0) == idx` matched only after both values were read into locals inside the `if`.
+Calls in one condition hoist badly. `mapActor_isTalking(0) == 1 && mapActor_getNearbyHost(0) == idx` matched only after both values were read into locals inside the `if`.
 seen: game/game/fielding/fielder, game/game/baserunning/runner, menus/menus/challenge/challenge_map_actors, and 1 more
 
 ### Success path or shared tail in the wrong place → move it to the target's position and goto into it

@@ -378,7 +378,7 @@ objdiff report. For current scores, use the build report.
 | unit | fuzzy % | fns | notes |
 |---|---|---|---|
 | `challenge/challenge_map_objects` (was `rep_1028`) | 2.72% | 88 | large, unnamed |
-| `challenge/challenge_map_actors` (was `rep_0B08`) | 1.33% | 132 | large, 1/132 named (`checkForButtonPressToSkip_maybe`) |
+| `challenge/challenge_map_actors` (was `rep_0B08`) | 1.33% | 132 | large, 1/132 named (`mapActor_runAway`) |
 | `rep_08E8` | 1.02% | 45 | unnamed |
 | `rep_0DE0` | 0.78% | 17 | unnamed |
 | `challenge/challenge_board` (was `rep_0788`) | 0.65% | 150 | unnamed; likely the character-select engine (its largest function calls `changeScreenVariables` with team-select/challenge-map/main-menu targets, the css transition set) |

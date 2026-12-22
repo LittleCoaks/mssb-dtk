@@ -218,15 +218,15 @@ void fn_2_87654(void *unused, s32 start, s32 count, int animation, int skin) {
         file = lbl_2_data_2E608[lbl_2_bss_33FBF5][i].file;
         row = lbl_2_data_2E608[lbl_2_bss_33FBF5][i].row;
         animated = lbl_2_data_2E608[lbl_2_bss_33FBF5][i].animated;
-        animateBallRelated(lbl_2_bss_340140->actorTables[2], i, i, lbl_2_bss_340140->sources[file].layout, animation, skin);
-        storeActorDrawArgs(&lbl_2_bss_340140->actorTables[2]->entries[i], 4, lbl_2_bss_340140->lights[0], lbl_2_bss_340140->lights[1],
-                    lbl_2_bss_340140->lights[2], lbl_2_bss_340140->lights[3]);
-        CTRLSetTranslation(&lbl_2_bss_340140->actorTables[2]->entries[i].control, 0.0f, 0.0f, 0.0f);
-        CTRLSetRotation(&lbl_2_bss_340140->actorTables[2]->entries[i].control, -90.0f, 0.0f, 0.0f);
+        animateBallRelated(hugeAnimStructPtr->actorTables[2], i, i, hugeAnimStructPtr->sources[file].layout, animation, skin);
+        storeActorDrawArgs(&hugeAnimStructPtr->actorTables[2]->entries[i], 4, hugeAnimStructPtr->lights[0], hugeAnimStructPtr->lights[1],
+                    hugeAnimStructPtr->lights[2], hugeAnimStructPtr->lights[3]);
+        CTRLSetTranslation(&hugeAnimStructPtr->actorTables[2]->entries[i].control, 0.0f, 0.0f, 0.0f);
+        CTRLSetRotation(&hugeAnimStructPtr->actorTables[2]->entries[i].control, -90.0f, 0.0f, 0.0f);
         if (animated) {
             for (bone = 0; bone < lbl_2_data_2E8D8[file]; bone++) {
                 frames = lbl_2_data_2E8F0[row];
-                tex = lbl_2_bss_340140->actorTables[2]->entries[i].actor->boneArray[bone]->dispObj->textureData;
+                tex = hugeAnimStructPtr->actorTables[2]->entries[i].actor->boneArray[bone]->dispObj->textureData;
                 for (frame = 0; frame < lbl_2_data_2E8E4[file]; frame++) {
                     ((Rep0DETextureFrame *)tex->texturePalette)[frame + 1].frame = bone + frames[frame];
                 }
@@ -240,25 +240,25 @@ void fn_2_87350(void) {
     s32 i;
 
     fn_2_87118();
-    for (i = 0; i < lbl_2_bss_340140->actorCount; i++) {
-        ((Rep0DERec28 *)lbl_2_bss_340140->actorEntries)[i].pos.x = 0.0f;
-        ((Rep0DERec28 *)lbl_2_bss_340140->actorEntries)[i].pos.y = 0.0f;
-        ((Rep0DERec28 *)lbl_2_bss_340140->actorEntries)[i].pos.z = 0.0f;
-        ((Rep0DERec28 *)lbl_2_bss_340140->actorEntries)[i].rotation.x = 0.0f;
-        ((Rep0DERec28 *)lbl_2_bss_340140->actorEntries)[i].rotation.y = 0.0f;
-        ((Rep0DERec28 *)lbl_2_bss_340140->actorEntries)[i].rotation.z = 0.0f;
-        ((Rep0DERec28 *)lbl_2_bss_340140->actorEntries)[i].unk26 = 0;
-        ((Rep0DERec28 *)lbl_2_bss_340140->actorEntries)[i].unk0 = NULL;
-        lbl_2_bss_340140->actorTables[2]->entries[i].applyControl = 0;
+    for (i = 0; i < hugeAnimStructPtr->actorCount; i++) {
+        ((Rep0DERec28 *)hugeAnimStructPtr->actorEntries)[i].pos.x = 0.0f;
+        ((Rep0DERec28 *)hugeAnimStructPtr->actorEntries)[i].pos.y = 0.0f;
+        ((Rep0DERec28 *)hugeAnimStructPtr->actorEntries)[i].pos.z = 0.0f;
+        ((Rep0DERec28 *)hugeAnimStructPtr->actorEntries)[i].rotation.x = 0.0f;
+        ((Rep0DERec28 *)hugeAnimStructPtr->actorEntries)[i].rotation.y = 0.0f;
+        ((Rep0DERec28 *)hugeAnimStructPtr->actorEntries)[i].rotation.z = 0.0f;
+        ((Rep0DERec28 *)hugeAnimStructPtr->actorEntries)[i].unk26 = 0;
+        ((Rep0DERec28 *)hugeAnimStructPtr->actorEntries)[i].unk0 = NULL;
+        hugeAnimStructPtr->actorTables[2]->entries[i].applyControl = 0;
     }
 }
 
 // .text:0x00087118 size:0x238 mapped:0x806C61AC
 void fn_2_87118(void) {
-    lbl_2_bss_340140->actorCount = lbl_2_data_2E940[lbl_2_bss_33FBF5];
-    lbl_2_bss_340140->actorEntries = _OSAllocFromHeap(0x20, lbl_2_bss_340140->actorCount * sizeof(Rep0DERec28));
-    lbl_2_bss_340140->actorTables[2] = ActorObjectInitTable(lbl_2_bss_340140->actorCount);
-    fn_2_87654(NULL, 0, lbl_2_bss_340140->actorCount, 0, 0);
+    hugeAnimStructPtr->actorCount = lbl_2_data_2E940[lbl_2_bss_33FBF5];
+    hugeAnimStructPtr->actorEntries = _OSAllocFromHeap(0x20, hugeAnimStructPtr->actorCount * sizeof(Rep0DERec28));
+    hugeAnimStructPtr->actorTables[2] = ActorObjectInitTable(hugeAnimStructPtr->actorCount);
+    fn_2_87654(NULL, 0, hugeAnimStructPtr->actorCount, 0, 0);
 }
 
 // .text:0x00087114 size:0x4 mapped:0x806C61A8
@@ -269,9 +269,9 @@ void fn_2_87114(void) {
 // .text:0x000870D4 size:0x40 mapped:0x806C6168
 void fn_2_870D4(f32 arg) {
     if (arg) {
-        lbl_2_bss_340140->_307A = 3;
+        hugeAnimStructPtr->_307A = 3;
     } else {
-        lbl_2_bss_340140->_307A = 0;
+        hugeAnimStructPtr->_307A = 0;
     }
 }
 
@@ -289,7 +289,7 @@ void fn_2_86FEC(void) {
     PSMTXCopy(lbl_2_bss_1A81D4.mtx, cam->view);
     addDrawCallback(0, &lbl_2_data_2E9B4[drawBufferIndex]);
     cam = getCameraByMode(0);
-    fn_2_190DC(lbl_2_bss_340140->actorTables[2], cam->view);
+    fn_2_190DC(hugeAnimStructPtr->actorTables[2], cam->view);
 }
 
 // .text:0x00086F40 size:0xAC mapped:0x806C5FD4
@@ -338,31 +338,31 @@ void fn_2_86A80(void) {
     GXColor red = { 0xFF, 0x00, 0x00, 0xFF };
     GXColor white2 = { 0xFF, 0xFF, 0xFF, 0xFF };
 
-    LITAlloc(&lbl_2_bss_340140->lights[0]);
-    LITAlloc(&lbl_2_bss_340140->lights[1]);
-    LITAlloc(&lbl_2_bss_340140->lights[2]);
-    LITAlloc(&lbl_2_bss_340140->lights[3]);
+    LITAlloc(&hugeAnimStructPtr->lights[0]);
+    LITAlloc(&hugeAnimStructPtr->lights[1]);
+    LITAlloc(&hugeAnimStructPtr->lights[2]);
+    LITAlloc(&hugeAnimStructPtr->lights[3]);
 
-    LITInitAttn(lbl_2_bss_340140->lights[0], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    LITInitPos(lbl_2_bss_340140->lights[0], 5.0f, 0.0f, 5.0f);
-    LITInitDir(lbl_2_bss_340140->lights[0], 0.0f, 0.0f, 0.0f);
-    initLightColor(lbl_2_bss_340140->lights[0], red);
-    LITInitDir(lbl_2_bss_340140->lights[0], -5.0f, 0.0f, -5.0f);
+    LITInitAttn(hugeAnimStructPtr->lights[0], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    LITInitPos(hugeAnimStructPtr->lights[0], 5.0f, 0.0f, 5.0f);
+    LITInitDir(hugeAnimStructPtr->lights[0], 0.0f, 0.0f, 0.0f);
+    initLightColor(hugeAnimStructPtr->lights[0], red);
+    LITInitDir(hugeAnimStructPtr->lights[0], -5.0f, 0.0f, -5.0f);
 
-    LITInitAttn(lbl_2_bss_340140->lights[1], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    LITInitPos(lbl_2_bss_340140->lights[1], -5.0f, 5.0f, 0.0f);
-    LITInitDir(lbl_2_bss_340140->lights[1], 0.0f, 0.0f, 0.0f);
-    initLightColor(lbl_2_bss_340140->lights[1], blue);
+    LITInitAttn(hugeAnimStructPtr->lights[1], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    LITInitPos(hugeAnimStructPtr->lights[1], -5.0f, 5.0f, 0.0f);
+    LITInitDir(hugeAnimStructPtr->lights[1], 0.0f, 0.0f, 0.0f);
+    initLightColor(hugeAnimStructPtr->lights[1], blue);
 
-    LITInitAttn(lbl_2_bss_340140->lights[2], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    LITInitPos(lbl_2_bss_340140->lights[2], 0.0f, 0.0f, 5.0f);
-    LITInitDir(lbl_2_bss_340140->lights[2], 0.0f, 0.0f, 0.0f);
-    initLightColor(lbl_2_bss_340140->lights[2], white);
+    LITInitAttn(hugeAnimStructPtr->lights[2], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    LITInitPos(hugeAnimStructPtr->lights[2], 0.0f, 0.0f, 5.0f);
+    LITInitDir(hugeAnimStructPtr->lights[2], 0.0f, 0.0f, 0.0f);
+    initLightColor(hugeAnimStructPtr->lights[2], white);
 
-    LITInitAttn(lbl_2_bss_340140->lights[3], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    LITInitPos(lbl_2_bss_340140->lights[3], 0.0f, 0.0f, -5.0f);
-    LITInitDir(lbl_2_bss_340140->lights[3], 0.0f, 0.0f, 0.0f);
-    initLightColor(lbl_2_bss_340140->lights[3], white);
+    LITInitAttn(hugeAnimStructPtr->lights[3], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    LITInitPos(hugeAnimStructPtr->lights[3], 0.0f, 0.0f, -5.0f);
+    LITInitDir(hugeAnimStructPtr->lights[3], 0.0f, 0.0f, 0.0f);
+    initLightColor(hugeAnimStructPtr->lights[3], white);
 }
 
 // .text:0x00086A0C size:0x74 mapped:0x806C5AA0
@@ -371,7 +371,7 @@ void fn_2_86A0C(void) {
 
     for (i = 0; i < 3; i++) {
         camera_803c639c_s *cam = getCameraByMode(0);
-        LITXForm(lbl_2_bss_340140->lights[i], cam->view);
+        LITXForm(hugeAnimStructPtr->lights[i], cam->view);
     }
 }
 
@@ -379,8 +379,8 @@ void fn_2_86A0C(void) {
 void fn_2_869B4(void) {
     s32 i;
 
-    for (i = 0; i < lbl_2_bss_340140->actorCount; i++) {
-        Rep0DERec28 *rec = &((Rep0DERec28 *)lbl_2_bss_340140->actorEntries)[i];
+    for (i = 0; i < hugeAnimStructPtr->actorCount; i++) {
+        Rep0DERec28 *rec = &((Rep0DERec28 *)hugeAnimStructPtr->actorEntries)[i];
         rec->pos.x = 0.0f;
         rec->pos.y = 0.0f;
         rec->pos.z = 0.0f;
@@ -395,7 +395,7 @@ void fn_2_869B4(void) {
 void fn_2_868C8(void) {
     Vec prev;
     Vec delta;
-    Rep0DERec28 *rec = ((Rep0DERec28 *)lbl_2_bss_340140->actorEntries);
+    Rep0DERec28 *rec = ((Rep0DERec28 *)hugeAnimStructPtr->actorEntries);
 
     memcpy(&prev, &rec->pos, sizeof(Vec));
     PSVECSubtract(&prev, &lbl_2_data_2E9D0, &delta);
@@ -417,15 +417,15 @@ static inline void placeInGrid(s32 i, Vec *pos, s32 columns, f32 dx, f32 dz) {
     f32 x = i % columns;
     f32 z = i / columns;
 
-    CTRLSetTranslation(&lbl_2_bss_340140->actorTables[2]->entries[i].control, pos->x + x * dx, pos->y, pos->z - z * dz);
+    CTRLSetTranslation(&hugeAnimStructPtr->actorTables[2]->entries[i].control, pos->x + x * dx, pos->y, pos->z - z * dz);
 }
 
 // .text:0x00086470 size:0x458 mapped:0x806C5504
 void fn_2_86470(void) {
     s32 i;
 
-    for (i = 0; i < lbl_2_bss_340140->actorCount; i++) {
-        Rep0DERec28 *rec = &((Rep0DERec28 *)lbl_2_bss_340140->actorEntries)[i];
+    for (i = 0; i < hugeAnimStructPtr->actorCount; i++) {
+        Rep0DERec28 *rec = &((Rep0DERec28 *)hugeAnimStructPtr->actorEntries)[i];
         Vec pos;
         Vec delta;
 
@@ -454,9 +454,9 @@ void fn_2_86470(void) {
             placeInGrid(i, &pos, 6, 0.742f, 0.542f);
         }
 
-        CTRLSetRotation(&lbl_2_bss_340140->actorTables[2]->entries[i].control, RAD2DEG * lbl_2_data_2E9DC[0],
+        CTRLSetRotation(&hugeAnimStructPtr->actorTables[2]->entries[i].control, RAD2DEG * lbl_2_data_2E9DC[0],
                         RAD2DEG * lbl_2_data_2E9DC[1], RAD2DEG * lbl_2_data_2E9DC[2]);
-        lbl_2_bss_340140->actorTables[2]->entries[i].applyControl = lbl_2_bss_33FBF0[i];
+        hugeAnimStructPtr->actorTables[2]->entries[i].applyControl = lbl_2_bss_33FBF0[i];
     }
 }
 

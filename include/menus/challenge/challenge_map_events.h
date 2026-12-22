@@ -3,24 +3,24 @@
 
 #include "mssbTypes.h"
 
-void fn_2_3E058(void);
-void fn_2_3E38C(void);
-void fn_2_3E7EC(void);
-void fn_2_3E918(void);
-void fn_2_3EA44(void);
-void fn_2_3EBA8(void);
-void fn_2_3ECC0(void);
-void fn_2_3EDD8(void);
-void fn_2_3EEF0(void);
-void fn_2_3F004(void);
-void fn_2_3F188(void);
-void fn_2_3F29C(void);
+void mapEvent_finalAreaCutsceneAsBowser(void);
+void mapEvent_openFinalAreaCutscene(void);
+void mapEvent_hostBeatsPlayerAnim(void);
+void mapEvent_playerTiesHostAnim(void);
+void mapEvent_playerBeatsHostAnim(void);
+void mapEvent_playerLoseAnimTimed2(void);
+void mapEvent_playerLoseAnimTimed(void);
+void mapEvent_playerWinAnimTimed(void);
+void mapEvent_playerTieAnim(void);
+void mapEvent_playerLoseAnim(void);
+void mapEvent_playerWinAnim(void);
+void mapEvent_breakBarrier(void);
 void fn_2_3F44C(void);
 void fn_2_3F55C(void);
-void fn_2_3F66C(void);
-void fn_2_3FA14(void);
-void fn_2_3FDE0(void);
-void fn_2_4041C(void);
-void fn_2_405B4(void);
+void mapEvent_countCoinsDown(void);
+void mapEvent_countCoinsUp(void);
+void mapEvent_openNextArea(void);
+void mapEvent_markCaptainNode(void);
+void mapEvent_raiseCaptainMarker(void);
 
 #endif // !__MENUS_CHALLENGE_CHALLENGE_MAP_EVENTS_H_

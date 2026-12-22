@@ -133,116 +133,116 @@ extern u8 *challengeState;
 extern Rep0B08Anim *menuWork;
 extern u8 inputParams[0x268];
 
-Rep0B08StateFn lbl_2_data_2A1E8[3] = {
-    fn_2_71C6C, fn_2_71B80, fn_2_71A70,
+Rep0B08StateFn mapActorWalkSlowSteps[3] = {
+    mapActor_walkSlow_start, mapActor_walkSlow_walk, mapActor_walkSlow_stop,
 };
 
-Rep0B08StateFn lbl_2_data_2A1F4[3] = {
-    fn_2_71098, fn_2_709A0, fn_2_705C0,
+Rep0B08StateFn mapActorWalkToNodeSteps[3] = {
+    mapActor_walkToNode_start, mapActor_walkToNode_walk, mapActor_walkToNode_stop,
 };
 
-Rep0B08StateFn lbl_2_data_2A200[2] = {
-    fn_2_704AC, fn_2_704A0,
+Rep0B08StateFn mapActorStandSteps[2] = {
+    mapActor_stand_start, mapActor_stand_idle,
 };
 
-Rep0B08StateFn lbl_2_data_2A208[2] = {
-    fn_2_70110, fn_2_6FE6C,
+Rep0B08StateFn mapActorStandCheckContactSteps[2] = {
+    mapActor_standCheckContact_start, mapActor_standCheckContact_update,
 };
 
-Rep0B08StateFn lbl_2_data_2A210[4] = {
-    fn_2_6FB0C, fn_2_6F88C, fn_2_6F78C, fn_2_6F72C,
+Rep0B08StateFn mapActorWaitForPlayerSteps[4] = {
+    mapActor_waitForPlayer_start, mapActor_waitForPlayer_wait, mapActor_waitForPlayer_turnToPlayer, mapActor_waitForPlayer_untilPlayerLeaves,
 };
 
-Rep0B08StateFn lbl_2_data_2A220[5] = {
-    fn_2_6F104, fn_2_6ED30, fn_2_6EA74, fn_2_6E88C,
-    fn_2_6E880,
+Rep0B08StateFn mapActorWanderSteps[5] = {
+    mapActor_wander_pickNode, mapActor_wander_walk, mapActor_wander_pause, mapActor_wander_facePlayer,
+    mapActor_wander_done,
 };
 
-Rep0B08StateFn lbl_2_data_2A234[5] = {
-    fn_2_6E1D0, fn_2_6DE54, fn_2_6DB30, fn_2_6D968,
-    fn_2_6D878,
+Rep0B08StateFn mapActorPatrolSteps[5] = {
+    mapActor_patrol_pickNode, mapActor_patrol_walk, mapActor_patrol_pause, mapActor_patrol_turnToPlayer,
+    mapActor_patrol_waitTalkEnd,
 };
 
-Rep0B08StateFn lbl_2_data_2A248[2] = {
-    fn_2_6D754, fn_2_6D748,
+Rep0B08StateFn mapActorStandFacingFrontSteps[2] = {
+    mapActor_standFacingFront_start, mapActor_standFacingFront_idle,
 };
 
-Rep0B08StateFn lbl_2_data_2A250[3] = {
-    fn_2_6D5D4, fn_2_6D4F8, fn_2_6D4E8,
+Rep0B08StateFn mapActorWinSteps[3] = {
+    mapActor_win_start, mapActor_win_waitAnim, mapActor_win_loop,
 };
 
-Rep0B08StateFn lbl_2_data_2A25C[3] = {
-    fn_2_6D374, fn_2_6D298, fn_2_6D288,
+Rep0B08StateFn mapActorLoseSteps[3] = {
+    mapActor_lose_start, mapActor_lose_waitAnim, mapActor_lose_loop,
 };
 
-Rep0B08StateFn lbl_2_data_2A268[3] = {
-    fn_2_6D164, fn_2_6D088, fn_2_6D078,
+Rep0B08StateFn mapActorTieSteps[3] = {
+    mapActor_tie_start, mapActor_tie_waitAnim, mapActor_tie_loop,
 };
 
-Rep0B08StateFn lbl_2_data_2A274[3] = {
-    fn_2_6CDD4, fn_2_6CCB8, fn_2_6CBB0,
+Rep0B08StateFn mapActorWalkBackSteps[3] = {
+    mapActor_walkBack_start, mapActor_walkBack_walk, mapActor_walkBack_stop,
 };
 
-Rep0B08StateFn lbl_2_data_2A280[3] = {
-    fn_2_6C988, fn_2_6C97C, fn_2_6C970,
+Rep0B08StateFn mapActorAppearByPlayerSteps[3] = {
+    mapActor_appearByPlayer_start, mapActor_appearByPlayer_idle, mapActor_appearByPlayer_idle2,
 };
 
-Rep0B08StateFn lbl_2_data_2A28C[4] = {
-    fn_2_6C5E0, fn_2_6C348, fn_2_6C2E8, (Rep0B08StateFn)fn_2_6C2C4,
+Rep0B08StateFn mapActorRunAwaySteps[4] = {
+    mapActor_runAway_start, mapActor_runAway_firstLeg, mapActor_runAway_lastLeg, (Rep0B08StateFn)mapActor_runAway_end,
 };
 
-Rep0B08StateFn lbl_2_data_2A29C[4] = {
-    fn_2_6C190, fn_2_6C120, fn_2_6C020, fn_2_6BFC0,
+Rep0B08StateFn mapActorGreetPlayerSteps[4] = {
+    mapActor_greetPlayer_start, mapActor_greetPlayer_waitForPlayer, mapActor_greetPlayer_turnToPlayer, mapActor_greetPlayer_untilPlayerLeaves,
 };
 
-Rep0B08StateFn lbl_2_data_2A2AC[3] = {
-    fn_2_6BE80, fn_2_6BDE0, fn_2_6BDD4,
+Rep0B08StateFn mapActorFadeInSteps[3] = {
+    mapActor_fadeIn_start, mapActor_fadeIn_update, mapActor_fadeIn_done,
 };
 
-Rep0B08StateFn lbl_2_data_2A2B8[3] = {
-    fn_2_6BCAC, fn_2_6BC0C, fn_2_6BC00,
+Rep0B08StateFn mapActorFadeInOnMenuSteps[3] = {
+    mapActor_fadeInOnMenu_start, mapActor_fadeInOnMenu_update, mapActor_fadeInOnMenu_done,
 };
 
-Rep0B08StateFn lbl_2_data_2A2C4[4] = {
-    fn_2_6BB7C, fn_2_6BAD8, fn_2_6BAAC, fn_2_6BA50,
+Rep0B08StateFn mapActorFadeOutSteps[4] = {
+    mapActor_fadeOut_start, mapActor_fadeOut_update, mapActor_fadeOut_hidden, mapActor_fadeOut_resetLighting,
 };
 
-Rep0B08StateFn lbl_2_data_2A2D4[3] = {
-    fn_2_6B744, fn_2_6B620, fn_2_6B4FC,
+Rep0B08StateFn mapActorJumpIntoWarpSteps[3] = {
+    mapActor_jumpIntoWarp_start, mapActor_jumpIntoWarp_move, mapActor_jumpIntoWarp_land,
 };
 
-Rep0B08StateFn lbl_2_data_2A2E0[3] = {
-    fn_2_6B238, fn_2_6B120, fn_2_6B024,
+Rep0B08StateFn mapActorJumpOutOfWarpSteps[3] = {
+    mapActor_jumpOutOfWarp_start, mapActor_jumpOutOfWarp_move, mapActor_jumpOutOfWarp_land,
 };
 
-Rep0B08StateFn lbl_2_data_2A2EC[21] = {
-    (Rep0B08StateFn)fn_2_71EFC, (Rep0B08StateFn)fn_2_71EC4, fn_2_71A38, fn_2_70588,
-    fn_2_7045C, fn_2_6FE34, fn_2_6F6F4, fn_2_6E848,
-    fn_2_6D840, fn_2_6D710, fn_2_6D4B0, fn_2_6D250,
-    fn_2_6D040, fn_2_6CB78, checkForButtonPressToSkip_maybe, fn_2_6C28C,
-    fn_2_6BF88, fn_2_6BD9C, fn_2_6BBC8, fn_2_6BA18,
-    fn_2_6B4C4,
+Rep0B08StateFn mapActorStateFns[21] = {
+    (Rep0B08StateFn)fn_2_71EFC, (Rep0B08StateFn)fn_2_71EC4, mapActor_walkToNode, mapActor_stand,
+    mapActor_standCheckContact, mapActor_waitForPlayer, mapActor_wander, mapActor_patrol,
+    mapActor_standFacingFront, mapActor_win, mapActor_lose, mapActor_tie,
+    mapActor_walkBack, mapActor_appearByPlayer, mapActor_runAway, mapActor_greetPlayer,
+    mapActor_fadeIn, mapActor_fadeInOnMenu, mapActor_fadeOut, mapActor_jumpIntoWarp,
+    mapActor_jumpOutOfWarp,
 };
 
 f32 wrapAngleRad(f32 angle);
-void fn_2_8CD58(s32 idx, s16 a, u8 b, s32 c, s16 d, s32 e, s32 f);
+void mapModels_startActorAnim(s32 idx, s16 a, u8 b, s32 c, s16 d, s32 e, s32 f);
 s32 radToSAng(f32 angle);
 s16 wrapAngleS16(s16 angle);
 f32 atan2Safe(f32 x, f32 y);
 s16 atan2ToSAng(f32 x, f32 y);
 s16 sAngDistance(s16 a, s16 b);
 
-Vec lbl_2_data_2A340 = { 0.0f, 0.0f, 0.0f };
+Vec mapActorDebugPrevPos = { 0.0f, 0.0f, 0.0f };
 extern u8 g_PadInput[];
 static u8 lbl_2_bss_A174[0x6CC];
-static f32 lbl_2_bss_A170;
-s32 fn_2_8CC88(s32 p);
+static f32 mapActorDebugHeading;
+s32 mapModels_isActorAnimAtStart(s32 p);
 void fn_2_46C88(s32 a, s32 b);
 void playMenuSound(s32 flag);
 
-void fn_2_9033C(s32 idx, void *src, f32 f);
+void mapObject_placeAt(s32 idx, void *src, f32 f);
 int rand(void);
-void fn_2_92654(s32 slot, u8 value);
+void mapObject_setState(s32 slot, u8 value);
 void fn_2_8F73C(s32 idx, u8 val);
 
 static inline void rep0B08TransitionSlot(s32 idx, u8 state) {
@@ -315,22 +315,22 @@ static inline u8 rep0B08FacingTarget(s32 idx, s32 other) {
 }
 
 // .text:0x00071C6C size:0x258 mapped:0x806B0D00
-void fn_2_71C6C(Rep0B08Slot *obj) {
+void mapActor_walkSlow_start(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     Rep0B08Slot *slot = REP_SLOT(idx);
     f32 dx;
     f32 dz;
     rep0B08EnableSlot(idx);
     memcpy(&obj->unk74, &challengeMapNodePositions[MENU->slots[0].unkB0], 12);
-    fn_2_6A450(idx, obj->unk74, obj->unk7C);
+    mapActor_setTarget(idx, obj->unk74, obj->unk7C);
     obj->unkBA = 0xD;
-    fn_2_68FBC(idx, 0);
+    mapActor_setAnim(idx, 0);
     obj->mode = 1;
 }
 
 // .text:0x00071B80 size:0xEC mapped:0x806B0C14
-void fn_2_71B80(Rep0B08Slot *obj) {
-    fn_2_69E1C(obj->index);
+void mapActor_walkSlow_walk(Rep0B08Slot *obj) {
+    mapActor_updateMovement(obj->index);
     rep0B08CheckAnimCue(obj);
     if (obj->unk50 <= 0.0f) {
         obj->unkBA = 4;
@@ -340,9 +340,9 @@ void fn_2_71B80(Rep0B08Slot *obj) {
 }
 
 // .text:0x00071A70 size:0x110 mapped:0x806B0B04
-void fn_2_71A70(Rep0B08Slot *obj) {
+void mapActor_walkSlow_stop(Rep0B08Slot *obj) {
     s32 idx = obj->index;
-    fn_2_69E1C(idx);
+    mapActor_updateMovement(idx);
     rep0B08CheckAnimCue(obj);
     if (obj->unk38 <= 0.0f) {
         obj->unk34 = obj->unk4C;
@@ -351,21 +351,21 @@ void fn_2_71A70(Rep0B08Slot *obj) {
 }
 
 // .text:0x00071A38 size:0x38 mapped:0x806B0ACC
-void fn_2_71A38(Rep0B08Slot *obj) {
-    lbl_2_data_2A1F4[obj->mode](obj);
+void mapActor_walkToNode(Rep0B08Slot *obj) {
+    mapActorWalkToNodeSteps[obj->mode](obj);
 }
 
 // .text:0x00071098 size:0x9A0 mapped:0x806B012C
-void fn_2_71098(Rep0B08Slot *obj) {
+void mapActor_walkToNode_start(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     BOOL flag = FALSE;
     s32 i;
     rep0B08EnableObj(obj);
     memcpy(&obj->unk74, &challengeMapNodePositions[MENU->slots[0].unkB0], 12);
-    fn_2_6A450(idx, obj->unk74, obj->unk7C);
+    mapActor_setTarget(idx, obj->unk74, obj->unk7C);
     obj->unkBA = 0xC;
     for (i = 1; i < 7; i++) {
-        if (fn_2_68C80(idx, i)) {
+        if (mapActor_isTouching(idx, i)) {
             obj->unkCB = i;
             break;
         }
@@ -376,13 +376,13 @@ void fn_2_71098(Rep0B08Slot *obj) {
         flag = rep0B08FacingTarget(idx, obj->unkCB);
     }
     if (flag == 0) {
-        fn_2_69E1C(idx);
+        mapActor_updateMovement(idx);
     } else {
-        fn_2_699D4(idx);
+        mapActor_turnToTarget(idx);
     }
-    fn_2_68FBC(idx, 0);
+    mapActor_setAnim(idx, 0);
     for (i = 1; i < 7; i++) {
-        s32 nearby = fn_2_68C80(idx, i);
+        s32 nearby = mapActor_isTouching(idx, i);
         if (nearby && i == 1 && challengeState[0x44F3] == 0) {
                 obj->unkC4 = 2;
                 obj->unkCB = (u8)i;
@@ -392,7 +392,7 @@ void fn_2_71098(Rep0B08Slot *obj) {
         if (nearby && i >= 2 && i <= 6) {
                 obj->unkBA = 4;
                 obj->unkC4 = 1;
-                obj->unkB2 = fn_2_689CC(0);
+                obj->unkB2 = mapActor_getNearestNode(0);
                 rep0B08TransitionSlot(idx, 4);
                 return;
             }
@@ -403,7 +403,7 @@ void fn_2_71098(Rep0B08Slot *obj) {
         rep0B08LookAtPartner(obj, idx);
         obj->unkBA = 4;
         obj->unkC4 = 1;
-        obj->unkB2 = fn_2_689CC(0);
+        obj->unkB2 = mapActor_getNearestNode(0);
         rep0B08TransitionSlot(idx, 4);
     }
     if (!(obj->unk50 <= 0.0f)) {
@@ -416,19 +416,19 @@ void fn_2_71098(Rep0B08Slot *obj) {
     } else {
         MENU->slots[0].unkB2 = MENU->slots[0].unkAE;
     }
-    fn_2_68FBC(idx, 1);
+    mapActor_setAnim(idx, 1);
     obj->unkC4 = 1;
-    obj->unkB2 = fn_2_689CC(0);
+    obj->unkB2 = mapActor_getNearestNode(0);
     rep0B08TransitionSlot(idx, 4);
 }
 
 // .text:0x000709A0 size:0x6F8 mapped:0x806AFA34
-void fn_2_709A0(Rep0B08Slot *obj) {
+void mapActor_walkToNode_walk(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     BOOL flag = FALSE;
     s32 i;
     for (i = 1; i < 7; i++) {
-        if (fn_2_68C80(idx, i)) {
+        if (mapActor_isTouching(idx, i)) {
             obj->unkCB = i;
             break;
         }
@@ -439,7 +439,7 @@ void fn_2_709A0(Rep0B08Slot *obj) {
         flag = rep0B08FacingTarget(idx, obj->unkCB);
     }
     for (i = 1; i < 7; i++) {
-        BOOL hit = fn_2_68C80(idx, i);
+        BOOL hit = mapActor_isTouching(idx, i);
         if (hit && i == 1 && challengeState[0x44F3] == 0) {
             obj->unkC4 = 2;
             obj->unkCB = i;
@@ -449,16 +449,16 @@ void fn_2_709A0(Rep0B08Slot *obj) {
         if (hit && i >= 2 && i <= 6) {
             obj->unkBA = 4;
             obj->unkC4 = 1;
-            obj->unkB2 = fn_2_689CC(0);
+            obj->unkB2 = mapActor_getNearestNode(0);
             rep0B08TransitionSlot(idx, 4);
             return;
         }
         obj->unkCB = -1;
     }
     if (flag == FALSE) {
-        fn_2_69E1C(idx);
+        mapActor_updateMovement(idx);
     } else {
-        fn_2_699D4(idx);
+        mapActor_turnToTarget(idx);
     }
     rep0B08CheckAnimCue(obj);
     if (obj->unk50 <= 0.0f) {
@@ -476,23 +476,23 @@ void fn_2_709A0(Rep0B08Slot *obj) {
         rep0B08LookAtPartner(obj, idx);
         obj->unkBA = 4;
         obj->unkC4 = 1;
-        obj->unkB2 = fn_2_689CC(0);
+        obj->unkB2 = mapActor_getNearestNode(0);
         rep0B08TransitionSlot(idx, 4);
     }
 }
 
 // .text:0x000705C0 size:0x3E0 mapped:0x806AF654
-void fn_2_705C0(Rep0B08Slot *obj) {
+void mapActor_walkToNode_stop(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     s32 i;
-    fn_2_69E1C(idx);
+    mapActor_updateMovement(idx);
     rep0B08CheckAnimCue(obj);
     if (obj->unk38 <= 0.0f) {
         obj->unk34 = obj->unk4C;
         rep0B08TransitionSlot(idx, 4);
     }
     for (i = 1; i < 7; i++) {
-        if (fn_2_68C80(idx, i) && i == 1 && challengeState[0x44F3] == 0) {
+        if (mapActor_isTouching(idx, i) && i == 1 && challengeState[0x44F3] == 0) {
             obj->unkC4 = 2;
             obj->unkCB = i;
             rep0B08TransitionSlot(idx, 3);
@@ -504,49 +504,49 @@ void fn_2_705C0(Rep0B08Slot *obj) {
         rep0B08LookAtPartner(obj, idx);
         obj->unkBA = 4;
         obj->unkC4 = 1;
-        obj->unkB2 = fn_2_689CC(0);
+        obj->unkB2 = mapActor_getNearestNode(0);
         rep0B08TransitionSlot(idx, 4);
     }
 }
 
 // .text:0x00070588 size:0x38 mapped:0x806AF61C
-void fn_2_70588(Rep0B08Slot *obj) {
-    lbl_2_data_2A200[obj->mode](obj);
+void mapActor_stand(Rep0B08Slot *obj) {
+    mapActorStandSteps[obj->mode](obj);
 }
 
 // .text:0x000704AC size:0xDC mapped:0x806AF540
-void fn_2_704AC(Rep0B08Slot *obj) {
+void mapActor_stand_start(Rep0B08Slot *obj) {
     MENU->slots[obj->index].unkC0 = 1;
-    fn_2_68FBC(obj->index, 1);
+    mapActor_setAnim(obj->index, 1);
     obj->mode = 1;
 }
 
 // .text:0x000704A0 size:0xC mapped:0x806AF534
-void fn_2_704A0(Rep0B08Slot *obj) {
+void mapActor_stand_idle(Rep0B08Slot *obj) {
     obj->mode = 2;
 }
 
 // .text:0x00070494 size:0xC mapped:0x806AF528
-void fn_2_70494(Rep0B08Slot *obj) {
+void mapActor_stand_idleUnused(Rep0B08Slot *obj) {
     obj->mode = 2;
 }
 
 // .text:0x0007045C size:0x38 mapped:0x806AF4F0
-void fn_2_7045C(Rep0B08Slot *obj) {
-    lbl_2_data_2A208[obj->mode](obj);
+void mapActor_standCheckContact(Rep0B08Slot *obj) {
+    mapActorStandCheckContactSteps[obj->mode](obj);
 }
 
 // .text:0x00070110 size:0x34C mapped:0x806AF1A4
-void fn_2_70110(Rep0B08Slot *obj) {
+void mapActor_standCheckContact_start(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     s32 i;
     rep0B08EnableObj(obj);
-    fn_2_68FBC(obj->index, 1);
+    mapActor_setAnim(obj->index, 1);
     if (obj->unkCD == 1) {
         rep0B08LookAtPartner(obj, idx);
     }
     for (i = 1; i < 7; i++) {
-        BOOL hit = fn_2_68C80(idx, i);
+        BOOL hit = mapActor_isTouching(idx, i);
         if (hit && i == 1 && challengeState[0x44F3] == 0) {
             obj->unkC4 = 2;
             obj->unkCB = i;
@@ -564,14 +564,14 @@ void fn_2_70110(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006FE6C size:0x2A4 mapped:0x806AEF00
-void fn_2_6FE6C(Rep0B08Slot *obj) {
+void mapActor_standCheckContact_update(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     s32 i;
     if (obj->unkCD == 1) {
         rep0B08LookAtPartner(obj, idx);
     }
     for (i = 1; i < 7; i++) {
-        BOOL hit = fn_2_68C80(idx, i);
+        BOOL hit = mapActor_isTouching(idx, i);
         if (hit && i == 1 && challengeState[0x44F3] == 0) {
             obj->unkC4 = 2;
             obj->unkCB = i;
@@ -588,30 +588,30 @@ void fn_2_6FE6C(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006FE34 size:0x38 mapped:0x806AEEC8
-void fn_2_6FE34(Rep0B08Slot *obj) {
-    lbl_2_data_2A210[obj->mode](obj);
+void mapActor_waitForPlayer(Rep0B08Slot *obj) {
+    mapActorWaitForPlayerSteps[obj->mode](obj);
 }
 
 // .text:0x0006FB0C size:0x328 mapped:0x806AEBA0
-void fn_2_6FB0C(Rep0B08Slot *obj) {
+void mapActor_waitForPlayer_start(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     s32 other = MENU->slots[0].index;
     rep0B08EnableObj(obj);
-    fn_2_68FBC(obj->index, 1);
+    mapActor_setAnim(obj->index, 1);
     obj->unk34 = obj->unk4C;
     if (idx >= 2 && idx <= 6) {
-        s32 b = fn_2_68690(0);
-        if (fn_2_68670(0) == 1 && b == idx) {
-            fn_2_68FBC(idx, 1);
+        s32 b = mapActor_getNearbyHost(0);
+        if (mapActor_isTalking(0) == 1 && b == idx) {
+            mapActor_setAnim(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
             obj->mode = 2;
             return;
         }
     }
-    if (fn_2_68C80(idx, other)) {
+    if (mapActor_isTouching(idx, other)) {
         if (idx == 1) {
-            fn_2_68FBC(idx, 1);
+            mapActor_setAnim(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
             obj->mode = 2;
@@ -627,23 +627,23 @@ void fn_2_6FB0C(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006F88C size:0x280 mapped:0x806AE920
-void fn_2_6F88C(Rep0B08Slot *obj) {
+void mapActor_waitForPlayer_wait(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     s32 other = MENU->slots[0].index;
     if (idx >= 2 && idx <= 6) {
-        s32 a = fn_2_68670(0);
-        s32 b = fn_2_68690(0);
+        s32 a = mapActor_isTalking(0);
+        s32 b = mapActor_getNearbyHost(0);
         if (a == 1 && b == idx) {
-            fn_2_68FBC(idx, 1);
+            mapActor_setAnim(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
             obj->mode = 2;
             return;
         }
     }
-    if (fn_2_68C80(idx, other)) {
+    if (mapActor_isTouching(idx, other)) {
         if (idx == 1) {
-            fn_2_68FBC(idx, 1);
+            mapActor_setAnim(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
             obj->mode = 2;
@@ -656,7 +656,7 @@ void fn_2_6F88C(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006F78C size:0x100 mapped:0x806AE820
-void fn_2_6F78C(Rep0B08Slot *obj) {
+void mapActor_waitForPlayer_turnToPlayer(Rep0B08Slot *obj) {
     Rep0B08Slot *b = REP_SLOT(0);
     f32 r;
     obj->unk4C = (f32)atan2(-(b->pos.x - obj->pos.x),
@@ -673,7 +673,7 @@ void fn_2_6F78C(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006F72C size:0x60 mapped:0x806AE7C0
-void fn_2_6F72C(Rep0B08Slot *obj) {
+void mapActor_waitForPlayer_untilPlayerLeaves(Rep0B08Slot *obj) {
     f32 dist = (f32)fabs(PSVECDistance((Vec *)REP_SLOT(0), (Vec *)obj));
     if (dist > 1.6f) {
         obj->mode = 1;
@@ -681,12 +681,12 @@ void fn_2_6F72C(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006F6F4 size:0x38 mapped:0x806AE788
-void fn_2_6F6F4(Rep0B08Slot *obj) {
-    lbl_2_data_2A220[obj->mode](obj);
+void mapActor_wander(Rep0B08Slot *obj) {
+    mapActorWanderSteps[obj->mode](obj);
 }
 
 // .text:0x0006F104 size:0x5F0 mapped:0x806AE198
-void fn_2_6F104(Rep0B08Slot *obj) {
+void mapActor_wander_pickNode(Rep0B08Slot *obj) {
     s16 candidates[4];
     s32 count = 0;
     s32 idx;
@@ -709,23 +709,23 @@ void fn_2_6F104(Rep0B08Slot *obj) {
     pick = rand() % count;
     SLOTS[idx].unkB0 = candidates[pick];
     memcpy(&obj->unk74, &challengeMapNodePositions[SLOTS[idx].unkB0], 12);
-    fn_2_6A450(idx, obj->unk74, obj->unk7C);
+    mapActor_setTarget(idx, obj->unk74, obj->unk7C);
     obj->unkBA = 0xD;
-    fn_2_69E1C(idx);
-    fn_2_68FBC(idx, 0);
+    mapActor_updateMovement(idx);
+    mapActor_setAnim(idx, 0);
     if (idx >= 2 && idx <= 6) {
-        s32 slot = fn_2_68690(0);
-        if (fn_2_68670(0) == 1 && slot == idx) {
-            fn_2_68FBC(idx, 1);
+        s32 slot = mapActor_getNearbyHost(0);
+        if (mapActor_isTalking(0) == 1 && slot == idx) {
+            mapActor_setAnim(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
             obj->mode = 3;
             return;
         }
     }
-    if (fn_2_68C80(idx, other)) {
+    if (mapActor_isTouching(idx, other)) {
         if (idx == 1 && challengeState[0x44F3] == 0) {
-            fn_2_68FBC(idx, 1);
+            mapActor_setAnim(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
             obj->mode = 3;
@@ -744,23 +744,23 @@ void fn_2_6F104(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006ED30 size:0x3D4 mapped:0x806ADDC4
-void fn_2_6ED30(Rep0B08Slot *obj) {
+void mapActor_wander_walk(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     s32 other = MENU->slots[0].index;
-    fn_2_69E1C(idx);
+    mapActor_updateMovement(idx);
     if (idx >= 2 && idx <= 6) {
-        s32 b = fn_2_68690(0);
-        if (fn_2_68670(0) == 1 && b == idx) {
-            fn_2_68FBC(idx, 1);
+        s32 b = mapActor_getNearbyHost(0);
+        if (mapActor_isTalking(0) == 1 && b == idx) {
+            mapActor_setAnim(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
             obj->mode = 3;
             return;
         }
     }
-    if (fn_2_68C80(idx, other)) {
+    if (mapActor_isTouching(idx, other)) {
         if (idx == 1 && challengeState[0x44F3] == 0) {
-            fn_2_68FBC(idx, 1);
+            mapActor_setAnim(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
             obj->mode = 3;
@@ -778,7 +778,7 @@ void fn_2_6ED30(Rep0B08Slot *obj) {
         obj->unkAE = obj->unkB2;
         obj->unkB2 = obj->unkB0;
         if (rand() % 100 < 10) {
-            fn_2_68FBC(idx, 1);
+            mapActor_setAnim(idx, 1);
             obj->unkA2 = rand() % 180 + 60;
             obj->mode = 2;
         } else {
@@ -788,24 +788,24 @@ void fn_2_6ED30(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006EA74 size:0x2BC mapped:0x806ADB08
-void fn_2_6EA74(Rep0B08Slot *obj) {
+void mapActor_wander_pause(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     s32 other = MENU->slots[0].index;
     s16 cd;
     if (idx >= 2 && idx <= 6) {
-        s32 a = fn_2_68670(0);
-        s32 b = fn_2_68690(0);
+        s32 a = mapActor_isTalking(0);
+        s32 b = mapActor_getNearbyHost(0);
         if (a == 1 && b == idx) {
-            fn_2_68FBC(idx, 1);
+            mapActor_setAnim(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
             obj->mode = 3;
             return;
         }
     }
-    if (fn_2_68C80(idx, other)) {
+    if (mapActor_isTouching(idx, other)) {
         if (idx == 1 && challengeState[0x44F3] == 0) {
-            fn_2_68FBC(idx, 1);
+            mapActor_setAnim(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
             obj->mode = 3;
@@ -827,7 +827,7 @@ void fn_2_6EA74(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006E88C size:0x1E8 mapped:0x806AD920
-void fn_2_6E88C(Rep0B08Slot *obj) {
+void mapActor_wander_facePlayer(Rep0B08Slot *obj) {
     Rep0B08Slot *b = REP_SLOT(0);
     f32 r;
     f32 t;
@@ -866,17 +866,17 @@ void fn_2_6E88C(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006E880 size:0xC mapped:0x806AD914
-void fn_2_6E880(Rep0B08Slot *obj) {
+void mapActor_wander_done(Rep0B08Slot *obj) {
     obj->mode = 4;
 }
 
 // .text:0x0006E848 size:0x38 mapped:0x806AD8DC
-void fn_2_6E848(Rep0B08Slot *obj) {
-    lbl_2_data_2A234[obj->mode](obj);
+void mapActor_patrol(Rep0B08Slot *obj) {
+    mapActorPatrolSteps[obj->mode](obj);
 }
 
 // .text:0x0006E1D0 size:0x678 mapped:0x806AD264
-void fn_2_6E1D0(Rep0B08Slot *obj) {
+void mapActor_patrol_pickNode(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     s32 other = MENU->slots[0].index;
     s16 count;
@@ -900,23 +900,23 @@ void fn_2_6E1D0(Rep0B08Slot *obj) {
     chosen = row[pick];
     SLOTS[idx].unkB0 = chosen;
     memcpy(&obj->unk74, &challengeMapNodePositions[SLOTS[idx].unkB0], 12);
-    fn_2_6A450(idx, obj->unk74, obj->unk7C);
+    mapActor_setTarget(idx, obj->unk74, obj->unk7C);
     obj->unkBA = 0xD;
-    fn_2_69E1C(idx);
-    fn_2_68FBC(idx, 0);
+    mapActor_updateMovement(idx);
+    mapActor_setAnim(idx, 0);
     if (idx >= 2 && idx <= 6) {
-        s32 slot = fn_2_68690(0);
-        if (fn_2_68670(0) == 1 && slot == idx) {
-            fn_2_68FBC(idx, 1);
+        s32 slot = mapActor_getNearbyHost(0);
+        if (mapActor_isTalking(0) == 1 && slot == idx) {
+            mapActor_setAnim(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
             obj->mode = 4;
             return;
         }
     }
-    if (fn_2_68C80(idx, other)) {
+    if (mapActor_isTouching(idx, other)) {
         if (idx == 1) {
-            fn_2_68FBC(idx, 1);
+            mapActor_setAnim(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
             obj->mode = 3;
@@ -929,7 +929,7 @@ void fn_2_6E1D0(Rep0B08Slot *obj) {
                 ((*menu)->slots[idx].unkB2 == challengeMapOpponentNodes[idx - 2] && (*menu)->slots[idx].unkB0 == challengeMapOpponentNodes[idx - 2])) {
                 if (obj->unk50 <= 0.01f) {
                     obj->unkA2 = 120;
-                    fn_2_68FBC(idx, 1);
+                    mapActor_setAnim(idx, 1);
                     obj->unkBA = 9;
                     obj->unk50 = 0.0f;
                     obj->unk38 = 0.0f;
@@ -949,23 +949,23 @@ void fn_2_6E1D0(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006DE54 size:0x37C mapped:0x806ACEE8
-void fn_2_6DE54(Rep0B08Slot *obj) {
+void mapActor_patrol_walk(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     s32 other = MENU->slots[0].index;
-    fn_2_69E1C(idx);
+    mapActor_updateMovement(idx);
     if (idx >= 2 && idx <= 6) {
-        s32 b = fn_2_68690(0);
-        if (fn_2_68670(0) == 1 && b == idx) {
-            fn_2_68FBC(idx, 1);
+        s32 b = mapActor_getNearbyHost(0);
+        if (mapActor_isTalking(0) == 1 && b == idx) {
+            mapActor_setAnim(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
             obj->mode = 4;
             return;
         }
     }
-    if (fn_2_68C80(idx, other)) {
+    if (mapActor_isTouching(idx, other)) {
         if (idx == 1) {
-            fn_2_68FBC(idx, 1);
+            mapActor_setAnim(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
             obj->mode = 3;
@@ -983,7 +983,7 @@ void fn_2_6DE54(Rep0B08Slot *obj) {
         obj->unkAE = obj->unkB2;
         obj->unkB2 = obj->unkB0;
         obj->unkA2 = 0x78;
-        fn_2_68FBC(idx, 1);
+        mapActor_setAnim(idx, 1);
         obj->unkBA = 9;
         obj->unk50 = 0.0f;
         obj->unk38 = 0.0f;
@@ -992,29 +992,29 @@ void fn_2_6DE54(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006DB30 size:0x324 mapped:0x806ACBC4
-void fn_2_6DB30(Rep0B08Slot *obj) {
+void mapActor_patrol_pause(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     s32 other = MENU->slots[0].index;
     s16 timer;
-    fn_2_69E1C(idx);
+    mapActor_updateMovement(idx);
     if (idx >= 2 && idx <= 6) {
         s32 b;
         // A no-op, but present in the original code.
         if (idx == 2) {
             idx = 2;
         }
-        b = fn_2_68690(0);
-        if (fn_2_68670(0) == 1 && b == idx) {
-            fn_2_68FBC(idx, 1);
+        b = mapActor_getNearbyHost(0);
+        if (mapActor_isTalking(0) == 1 && b == idx) {
+            mapActor_setAnim(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
             obj->mode = 4;
             return;
         }
     }
-    if (fn_2_68C80(idx, other)) {
+    if (mapActor_isTouching(idx, other)) {
         if (idx == 1) {
-            fn_2_68FBC(idx, 1);
+            mapActor_setAnim(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
             obj->mode = 4;
@@ -1042,7 +1042,7 @@ void fn_2_6DB30(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006D968 size:0x1C8 mapped:0x806AC9FC
-void fn_2_6D968(Rep0B08Slot *obj) {
+void mapActor_patrol_turnToPlayer(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     Rep0B08Slot *b = REP_SLOT(0);
     f32 r;
@@ -1059,7 +1059,7 @@ void fn_2_6D968(Rep0B08Slot *obj) {
     obj->unk4C = obj->unk34;
     if ((s8)MENU->slots[0].unkCD == 0) {
         obj->unkA2 = 0x78;
-        fn_2_68FBC(idx, 1);
+        mapActor_setAnim(idx, 1);
         obj->unkBA = 9;
         obj->unk50 = 0.0f;
         obj->unk38 = 0.0f;
@@ -1068,11 +1068,11 @@ void fn_2_6D968(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006D878 size:0xF0 mapped:0x806AC90C
-void fn_2_6D878(Rep0B08Slot *obj) {
+void mapActor_patrol_waitTalkEnd(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     if (MENU->slots[0].unkCD == 0) {
         obj->unkA2 = 0x78;
-        fn_2_68FBC(idx, 1);
+        mapActor_setAnim(idx, 1);
         obj->unkBA = 9;
         obj->unk50 = 0.0f;
         obj->unk38 = 0.0f;
@@ -1081,31 +1081,31 @@ void fn_2_6D878(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006D840 size:0x38 mapped:0x806AC8D4
-void fn_2_6D840(Rep0B08Slot *obj) {
-    lbl_2_data_2A248[obj->mode](obj);
+void mapActor_standFacingFront(Rep0B08Slot *obj) {
+    mapActorStandFacingFrontSteps[obj->mode](obj);
 }
 
 // .text:0x0006D754 size:0xEC mapped:0x806AC7E8
-void fn_2_6D754(Rep0B08Slot *obj) {
+void mapActor_standFacingFront_start(Rep0B08Slot *obj) {
     MENU->slots[obj->index].unkC0 = 1;
-    fn_2_68FBC(obj->index, 1);
+    mapActor_setAnim(obj->index, 1);
     obj->unk4C = 0.0f;
     obj->unk34 = 0.0f;
     obj->mode = 1;
 }
 
 // .text:0x0006D748 size:0xC mapped:0x806AC7DC
-void fn_2_6D748(Rep0B08Slot *obj) {
+void mapActor_standFacingFront_idle(Rep0B08Slot *obj) {
     obj->mode = 1;
 }
 
 // .text:0x0006D710 size:0x38 mapped:0x806AC7A4
-void fn_2_6D710(Rep0B08Slot *obj) {
-    lbl_2_data_2A250[obj->mode](obj);
+void mapActor_win(Rep0B08Slot *obj) {
+    mapActorWinSteps[obj->mode](obj);
 }
 
 // .text:0x0006D5D4 size:0x13C mapped:0x806AC668
-void fn_2_6D5D4(Rep0B08Slot *obj) {
+void mapActor_win_start(Rep0B08Slot *obj) {
     s32 n = obj->index;
     MENU->slots[n].unkC0 = 1;
     if (obj->unk84 == 0) {
@@ -1115,31 +1115,31 @@ void fn_2_6D5D4(Rep0B08Slot *obj) {
     }
     obj->unk34 = 0.0f;
     obj->unk4C = 0.0f;
-    fn_2_68FBC(obj->index, 2);
+    mapActor_setAnim(obj->index, 2);
     obj->mode = 1;
 }
 
 // .text:0x0006D4F8 size:0xDC mapped:0x806AC58C
-void fn_2_6D4F8(Rep0B08Slot *obj) {
-    if (fn_2_8CC88(obj->unk84)) {
-        fn_2_68FBC(obj->index, 5);
+void mapActor_win_waitAnim(Rep0B08Slot *obj) {
+    if (mapModels_isActorAnimAtStart(obj->unk84)) {
+        mapActor_setAnim(obj->index, 5);
         obj->unkA2 = 0x1E;
         obj->mode = 2;
     }
 }
 
 // .text:0x0006D4E8 size:0x10 mapped:0x806AC57C
-void fn_2_6D4E8(Rep0B08Slot *obj) {
+void mapActor_win_loop(Rep0B08Slot *obj) {
     obj->unkA2 -= 1;
 }
 
 // .text:0x0006D4B0 size:0x38 mapped:0x806AC544
-void fn_2_6D4B0(Rep0B08Slot *obj) {
-    lbl_2_data_2A25C[obj->mode](obj);
+void mapActor_lose(Rep0B08Slot *obj) {
+    mapActorLoseSteps[obj->mode](obj);
 }
 
 // .text:0x0006D374 size:0x13C mapped:0x806AC408
-void fn_2_6D374(Rep0B08Slot *obj) {
+void mapActor_lose_start(Rep0B08Slot *obj) {
     s32 n = obj->index;
     MENU->slots[n].unkC0 = 1;
     if (obj->unk84 == 0) {
@@ -1149,73 +1149,73 @@ void fn_2_6D374(Rep0B08Slot *obj) {
     }
     obj->unk34 = 0.0f;
     obj->unk4C = 0.0f;
-    fn_2_68FBC(obj->index, 3);
+    mapActor_setAnim(obj->index, 3);
     obj->mode = 1;
 }
 
 // .text:0x0006D298 size:0xDC mapped:0x806AC32C
-void fn_2_6D298(Rep0B08Slot *obj) {
-    if (fn_2_8CC88(obj->unk84)) {
-        fn_2_68FBC(obj->index, 6);
+void mapActor_lose_waitAnim(Rep0B08Slot *obj) {
+    if (mapModels_isActorAnimAtStart(obj->unk84)) {
+        mapActor_setAnim(obj->index, 6);
         obj->unkA2 = 0x1E;
         obj->mode = 2;
     }
 }
 
 // .text:0x0006D288 size:0x10 mapped:0x806AC31C
-void fn_2_6D288(Rep0B08Slot *obj) {
+void mapActor_lose_loop(Rep0B08Slot *obj) {
     obj->unkA2 -= 1;
 }
 
 // .text:0x0006D250 size:0x38 mapped:0x806AC2E4
-void fn_2_6D250(Rep0B08Slot *obj) {
-    lbl_2_data_2A268[obj->mode](obj);
+void mapActor_tie(Rep0B08Slot *obj) {
+    mapActorTieSteps[obj->mode](obj);
 }
 
 // .text:0x0006D164 size:0xEC mapped:0x806AC1F8
-void fn_2_6D164(Rep0B08Slot *obj) {
+void mapActor_tie_start(Rep0B08Slot *obj) {
     MENU->slots[obj->index].unkC0 = 1;
     obj->unk34 = 0.0f;
     obj->unk4C = 0.0f;
-    fn_2_68FBC(obj->index, 4);
+    mapActor_setAnim(obj->index, 4);
     obj->mode = 1;
 }
 
 // .text:0x0006D088 size:0xDC mapped:0x806AC11C
-void fn_2_6D088(Rep0B08Slot *obj) {
-    if (fn_2_8CC88(obj->unk84)) {
-        fn_2_68FBC(obj->index, 7);
+void mapActor_tie_waitAnim(Rep0B08Slot *obj) {
+    if (mapModels_isActorAnimAtStart(obj->unk84)) {
+        mapActor_setAnim(obj->index, 7);
         obj->unkA2 = 0x1E;
         obj->mode = 2;
     }
 }
 
 // .text:0x0006D078 size:0x10 mapped:0x806AC10C
-void fn_2_6D078(Rep0B08Slot *obj) {
+void mapActor_tie_loop(Rep0B08Slot *obj) {
     obj->unkA2 -= 1;
 }
 
 // .text:0x0006D040 size:0x38 mapped:0x806AC0D4
-void fn_2_6D040(Rep0B08Slot *obj) {
-    lbl_2_data_2A274[obj->mode](obj);
+void mapActor_walkBack(Rep0B08Slot *obj) {
+    mapActorWalkBackSteps[obj->mode](obj);
 }
 
 // .text:0x0006CDD4 size:0x26C mapped:0x806ABE68
-void fn_2_6CDD4(Rep0B08Slot *obj) {
+void mapActor_walkBack_start(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     rep0B08EnableObj(obj);
     memcpy(&obj->unk74, &challengeMapNodePositions[MENU->slots[0].unkB0], 12);
-    fn_2_6A450(idx, obj->unk74, obj->unk7C);
+    mapActor_setTarget(idx, obj->unk74, obj->unk7C);
     obj->unkBA = 0xC;
-    fn_2_69E1C(idx);
-    fn_2_68FBC(idx, 0);
+    mapActor_updateMovement(idx);
+    mapActor_setAnim(idx, 0);
     obj->mode = 1;
 }
 
 // .text:0x0006CCB8 size:0x11C mapped:0x806ABD4C
-void fn_2_6CCB8(Rep0B08Slot *obj) {
+void mapActor_walkBack_walk(Rep0B08Slot *obj) {
     s32 i;
-    fn_2_69E1C(obj->index);
+    mapActor_updateMovement(obj->index);
     if (obj->unk50 <= 0.0f) {
         obj->unkBA = 4;
         obj->unkC4 = 1;
@@ -1230,9 +1230,9 @@ void fn_2_6CCB8(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006CBB0 size:0x108 mapped:0x806ABC44
-void fn_2_6CBB0(Rep0B08Slot *obj) {
+void mapActor_walkBack_stop(Rep0B08Slot *obj) {
     s32 idx = obj->index;
-    fn_2_69E1C(idx);
+    mapActor_updateMovement(idx);
     rep0B08CheckAnimCue(obj);
     if (obj->unk38 <= 0.0f) {
         rep0B08TransitionSlot(idx, 3);
@@ -1240,12 +1240,12 @@ void fn_2_6CBB0(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006CB78 size:0x38 mapped:0x806ABC0C
-void fn_2_6CB78(Rep0B08Slot *obj) {
-    lbl_2_data_2A280[obj->mode](obj);
+void mapActor_appearByPlayer(Rep0B08Slot *obj) {
+    mapActorAppearByPlayerSteps[obj->mode](obj);
 }
 
 // .text:0x0006C988 size:0x1F0 mapped:0x806ABA1C
-void fn_2_6C988(Rep0B08Slot *obj) {
+void mapActor_appearByPlayer_start(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     f32 tmp[3];
     f32 v[3];
@@ -1266,7 +1266,7 @@ void fn_2_6C988(Rep0B08Slot *obj) {
     PSVECAdd((Vec *)tmp, (Vec *)v, (Vec *)tmp);
     memcpy(obj, &challengeMapNodePositions[MENU->slots[0].unkAE], 12);
     PSVECAdd((Vec *)obj, (Vec *)tmp, (Vec *)obj);
-    fn_2_68FBC(obj->index, 1);
+    mapActor_setAnim(obj->index, 1);
     r = (f32)atan2(-(menu->slots[0].pos.x - obj->pos.x),
                    -(menu->slots[0].pos.z - obj->pos.z));
     obj->unk4C = r;
@@ -1275,22 +1275,22 @@ void fn_2_6C988(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006C97C size:0xC mapped:0x806ABA10
-void fn_2_6C97C(Rep0B08Slot *obj) {
+void mapActor_appearByPlayer_idle(Rep0B08Slot *obj) {
     obj->mode = 2;
 }
 
 // .text:0x0006C970 size:0xC mapped:0x806ABA04
-void fn_2_6C970(Rep0B08Slot *obj) {
+void mapActor_appearByPlayer_idle2(Rep0B08Slot *obj) {
     obj->mode = 2;
 }
 
 // .text:0x0006C938 size:0x38 mapped:0x806AB9CC
-void checkForButtonPressToSkip_maybe(Rep0B08Slot *obj) {
-    lbl_2_data_2A28C[obj->mode](obj);
+void mapActor_runAway(Rep0B08Slot *obj) {
+    mapActorRunAwaySteps[obj->mode](obj);
 }
 
 // .text:0x0006C5E0 size:0x358 mapped:0x806AB674
-void fn_2_6C5E0(Rep0B08Slot *obj) {
+void mapActor_runAway_start(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     Rep0B08Slot *slot = REP_SLOT(idx);
     Vec tmp;
@@ -1309,14 +1309,14 @@ void fn_2_6C5E0(Rep0B08Slot *obj) {
         flag = 1;
     }
     slot = REP_SLOT(idx);
-    fn_2_6A450(idx, obj->unk74, obj->unk7C);
-    fn_2_68FBC(idx, 0);
+    mapActor_setTarget(idx, obj->unk74, obj->unk7C);
+    mapActor_setAnim(idx, 0);
     if (ANIM->unk197843 == 0) {
         tmp.x = 2.0f * obj->pos.x;
         tmp.y = 2.0f * (0.3f + obj->pos.y);
         tmp.z = 2.0f * obj->pos.z;
-        fn_2_9033C(0x1C, &tmp, 0.0f);
-        fn_2_92654(0x1C, 0xA);
+        mapObject_placeAt(0x1C, &tmp, 0.0f);
+        mapObject_setState(0x1C, 0xA);
         fn_2_8F73C(0x1C, 1);
     }
     if (flag == 1) {
@@ -1327,9 +1327,9 @@ void fn_2_6C5E0(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006C348 size:0x298 mapped:0x806AB3DC
-void fn_2_6C348(Rep0B08Slot *obj) {
+void mapActor_runAway_firstLeg(Rep0B08Slot *obj) {
     s32 idx = obj->index;
-    fn_2_69E1C(idx);
+    mapActor_updateMovement(idx);
     if (obj->unk50 <= 0.0f) {
         if (challengeState[0x4439] == 1) {
             obj->unkBA = 4;
@@ -1337,16 +1337,16 @@ void fn_2_6C348(Rep0B08Slot *obj) {
             obj->mode = 3;
         } else {
             memcpy(&obj->unk74, &challengeMapNodePositions[42], 12);
-            fn_2_6A450(idx, 0.2f + obj->unk74, 0.5f + obj->unk7C);
-            fn_2_68FBC(idx, 0);
+            mapActor_setTarget(idx, 0.2f + obj->unk74, 0.5f + obj->unk7C);
+            mapActor_setAnim(idx, 0);
             obj->mode = 2;
         }
     }
 }
 
 // .text:0x0006C2E8 size:0x60 mapped:0x806AB37C
-void fn_2_6C2E8(Rep0B08Slot *obj) {
-    fn_2_69E1C(obj->index);
+void mapActor_runAway_lastLeg(Rep0B08Slot *obj) {
+    mapActor_updateMovement(obj->index);
     if (obj->unk50 <= 0.0f) {
         obj->unkBA = 4;
         obj->unkC4 = 1;
@@ -1355,27 +1355,27 @@ void fn_2_6C2E8(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006C2C4 size:0x24 mapped:0x806AB358
-void fn_2_6C2C4(void) {
+void mapActor_runAway_end(void) {
     challengeState[0x442F] = 0;
     rep0B08TransitionSlot(1, 0);
 }
 
 // .text:0x0006C28C size:0x38 mapped:0x806AB320
-void fn_2_6C28C(Rep0B08Slot *obj) {
-    lbl_2_data_2A29C[obj->mode](obj);
+void mapActor_greetPlayer(Rep0B08Slot *obj) {
+    mapActorGreetPlayerSteps[obj->mode](obj);
 }
 
 // .text:0x0006C190 size:0xFC mapped:0x806AB224
-void fn_2_6C190(Rep0B08Slot *obj) {
+void mapActor_greetPlayer_start(Rep0B08Slot *obj) {
     MENU->slots[obj->index].unkC0 = 1;
-    fn_2_68FBC(obj->index, 1);
+    mapActor_setAnim(obj->index, 1);
     obj->unk34 = obj->unk4C;
     fn_2_46C88(challengeState[0x441E], 0);
     obj->mode = 1;
 }
 
 // .text:0x0006C120 size:0x70 mapped:0x806AB1B4
-void fn_2_6C120(Rep0B08Slot *obj) {
+void mapActor_greetPlayer_waitForPlayer(Rep0B08Slot *obj) {
     f32 dist = (f32)fabs(PSVECDistance((Vec *)REP_SLOT(0), (Vec *)obj));
     if (dist < 1.6f && dist != 0.0f) {
         obj->mode = 2;
@@ -1383,7 +1383,7 @@ void fn_2_6C120(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006C020 size:0x100 mapped:0x806AB0B4
-void fn_2_6C020(Rep0B08Slot *obj) {
+void mapActor_greetPlayer_turnToPlayer(Rep0B08Slot *obj) {
     Rep0B08Slot *b = REP_SLOT(0);
     f32 r;
     obj->unk4C = (f32)atan2(-(b->pos.x - obj->pos.x),
@@ -1400,7 +1400,7 @@ void fn_2_6C020(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006BFC0 size:0x60 mapped:0x806AB054
-void fn_2_6BFC0(Rep0B08Slot *obj) {
+void mapActor_greetPlayer_untilPlayerLeaves(Rep0B08Slot *obj) {
     f32 dist = (f32)fabs(PSVECDistance((Vec *)REP_SLOT(0), (Vec *)obj));
     if (dist > 1.6f) {
         obj->mode = 1;
@@ -1408,21 +1408,21 @@ void fn_2_6BFC0(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006BF88 size:0x38 mapped:0x806AB01C
-void fn_2_6BF88(Rep0B08Slot *obj) {
-    lbl_2_data_2A2AC[obj->mode](obj);
+void mapActor_fadeIn(Rep0B08Slot *obj) {
+    mapActorFadeInSteps[obj->mode](obj);
 }
 
 // .text:0x0006BE80 size:0x108 mapped:0x806AAF14
-void fn_2_6BE80(Rep0B08Slot *obj) {
+void mapActor_fadeIn_start(Rep0B08Slot *obj) {
     MENU->slots[obj->index].unkC0 = 0;
-    fn_2_68FBC(obj->index, 1);
+    mapActor_setAnim(obj->index, 1);
     MENU->slots[obj->index].unkCA = 0xFF;
     obj->unk8C = 0.0f;
     obj->mode = 1;
 }
 
 // .text:0x0006BDE0 size:0xA0 mapped:0x806AAE74
-void fn_2_6BDE0(Rep0B08Slot *obj) {
+void mapActor_fadeIn_update(Rep0B08Slot *obj) {
     s32 v;
     MENU->slots[obj->index].unkC0 = 1;
     obj->unk8C += 0.1;
@@ -1436,28 +1436,28 @@ void fn_2_6BDE0(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006BDD4 size:0xC mapped:0x806AAE68
-void fn_2_6BDD4(Rep0B08Slot *obj) {
+void mapActor_fadeIn_done(Rep0B08Slot *obj) {
     obj->mode = 2;
 }
 
 // .text:0x0006BD9C size:0x38 mapped:0x806AAE30
-void fn_2_6BD9C(Rep0B08Slot *obj) {
-    lbl_2_data_2A2B8[obj->mode](obj);
+void mapActor_fadeInOnMenu(Rep0B08Slot *obj) {
+    mapActorFadeInOnMenuSteps[obj->mode](obj);
 }
 
 // .text:0x0006BCAC size:0xF0 mapped:0x806AAD40
-void fn_2_6BCAC(Rep0B08Slot *obj) {
-    fn_2_68F08(obj->index, 0);
-    fn_2_68F24(obj->index, 9);
+void mapActor_fadeInOnMenu_start(Rep0B08Slot *obj) {
+    mapActor_setVisible(obj->index, 0);
+    mapActor_restartAnim(obj->index, 9);
     obj->unk4C = 0.0f;
     obj->unk34 = 0.0f;
-    fn_2_68D90(obj->index, 0xFF);
+    mapActor_setAlpha(obj->index, 0xFF);
     obj->unk8C = 0.0f;
     obj->mode = 1;
 }
 
 // .text:0x0006BC0C size:0xA0 mapped:0x806AACA0
-void fn_2_6BC0C(Rep0B08Slot *obj) {
+void mapActor_fadeInOnMenu_update(Rep0B08Slot *obj) {
     s32 v;
     MENU->slots[obj->index].unkC0 = 1;
     obj->unk8C += 0.1;
@@ -1471,17 +1471,17 @@ void fn_2_6BC0C(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006BC00 size:0xC mapped:0x806AAC94
-void fn_2_6BC00(Rep0B08Slot *obj) {
+void mapActor_fadeInOnMenu_done(Rep0B08Slot *obj) {
     obj->mode = 2;
 }
 
 // .text:0x0006BBC8 size:0x38 mapped:0x806AAC5C
-void fn_2_6BBC8(Rep0B08Slot *obj) {
-    lbl_2_data_2A2C4[obj->mode](obj);
+void mapActor_fadeOut(Rep0B08Slot *obj) {
+    mapActorFadeOutSteps[obj->mode](obj);
 }
 
 // .text:0x0006BB7C size:0x4C mapped:0x806AAC10
-void fn_2_6BB7C(Rep0B08Slot *obj) {
+void mapActor_fadeOut_start(Rep0B08Slot *obj) {
     MENU->slots[obj->index].unkC0 = 1;
     MENU->slots[obj->index].unkCA = 0xFF;
     obj->unk8C = 1.0f;
@@ -1489,7 +1489,7 @@ void fn_2_6BB7C(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006BAD8 size:0xA4 mapped:0x806AAB6C
-void fn_2_6BAD8(Rep0B08Slot *obj) {
+void mapActor_fadeOut_update(Rep0B08Slot *obj) {
     s32 v;
     obj->unk8C = (f32)(obj->unk8C - 0.1);
     v = (s32)(255.0f * obj->unk8C);
@@ -1503,14 +1503,14 @@ void fn_2_6BAD8(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006BAAC size:0x2C mapped:0x806AAB40
-void fn_2_6BAAC(Rep0B08Slot *obj) {
+void mapActor_fadeOut_hidden(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     MENU->slots[idx].unkCA = 0xFF;
     obj->mode = 3;
 }
 
 // .text:0x0006BA50 size:0x5C mapped:0x806AAAE4
-void fn_2_6BA50(Rep0B08Slot *obj) {
+void mapActor_fadeOut_resetLighting(Rep0B08Slot *obj) {
     GXColor color = *(GXColor *)&inputParams[0x28];
     color.a = 0xFF;
     adjustLightingParams(0, color);
@@ -1518,12 +1518,12 @@ void fn_2_6BA50(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006BA18 size:0x38 mapped:0x806AAAAC
-void fn_2_6BA18(Rep0B08Slot *obj) {
-    lbl_2_data_2A2D4[obj->mode](obj);
+void mapActor_jumpIntoWarp(Rep0B08Slot *obj) {
+    mapActorJumpIntoWarpSteps[obj->mode](obj);
 }
 
 // .text:0x0006B744 size:0x2D4 mapped:0x806AA7D8
-void fn_2_6B744(Rep0B08Slot *obj) {
+void mapActor_jumpIntoWarp_start(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     Vec tmp;
     rep0B08EnableSlot(idx);
@@ -1540,16 +1540,16 @@ void fn_2_6B744(Rep0B08Slot *obj) {
         PSVECScale(&tmp, 0.5f, &tmp);
         memcpy(&obj->unk74, &tmp, 12);
     }
-    fn_2_6A450(idx, obj->unk74, obj->unk7C);
-    fn_2_68FBC(idx, 8);
+    mapActor_setTarget(idx, obj->unk74, obj->unk7C);
+    mapActor_setAnim(idx, 8);
     obj->mode = 1;
 }
 
 // .text:0x0006B620 size:0x124 mapped:0x806AA6B4
-void fn_2_6B620(Rep0B08Slot *obj) {
+void mapActor_jumpIntoWarp_move(Rep0B08Slot *obj) {
     s32 idx = obj->index;
-    fn_2_69E1C(idx);
-    fn_2_698EC(idx, 1.5f);
+    mapActor_updateMovement(idx);
+    mapActor_updateJump(idx, 1.5f);
     if (obj->unk50 <= 0.0f) {
         obj->unkBA = 4;
         obj->unkC4 = 1;
@@ -1558,21 +1558,21 @@ void fn_2_6B620(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006B4FC size:0x124 mapped:0x806AA590
-void fn_2_6B4FC(Rep0B08Slot *obj) {
+void mapActor_jumpIntoWarp_land(Rep0B08Slot *obj) {
     s32 idx = obj->index;
-    fn_2_698EC(idx, 1.5f);
+    mapActor_updateJump(idx, 1.5f);
     if (obj->unkD0 == 0) {
         rep0B08TransitionSlot(idx, 0);
     }
 }
 
 // .text:0x0006B4C4 size:0x38 mapped:0x806AA558
-void fn_2_6B4C4(Rep0B08Slot *obj) {
-    lbl_2_data_2A2E0[obj->mode](obj);
+void mapActor_jumpOutOfWarp(Rep0B08Slot *obj) {
+    mapActorJumpOutOfWarpSteps[obj->mode](obj);
 }
 
 // .text:0x0006B238 size:0x28C mapped:0x806AA2CC
-void fn_2_6B238(Rep0B08Slot *obj) {
+void mapActor_jumpOutOfWarp_start(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     rep0B08EnableSlot(idx);
     obj->unkBA = 0xE;
@@ -1584,16 +1584,16 @@ void fn_2_6B238(Rep0B08Slot *obj) {
     } else {
         memcpy(&obj->unk74, &challengeMapNodePositions[18], 12);
     }
-    fn_2_6A450(idx, obj->unk74, obj->unk7C);
-    fn_2_68FBC(idx, 8);
+    mapActor_setTarget(idx, obj->unk74, obj->unk7C);
+    mapActor_setAnim(idx, 8);
     obj->mode = 1;
 }
 
 // .text:0x0006B120 size:0x118 mapped:0x806AA1B4
-void fn_2_6B120(Rep0B08Slot *obj) {
+void mapActor_jumpOutOfWarp_move(Rep0B08Slot *obj) {
     s32 idx = obj->index;
-    fn_2_69E1C(idx);
-    fn_2_698EC(idx, 0.0f);
+    mapActor_updateMovement(idx);
+    mapActor_updateJump(idx, 0.0f);
     if (obj->unk50 <= 0.0f) {
         obj->unkBA = 4;
         obj->mode = 2;
@@ -1601,15 +1601,15 @@ void fn_2_6B120(Rep0B08Slot *obj) {
 }
 
 // .text:0x0006B024 size:0xFC mapped:0x806AA0B8
-void fn_2_6B024(Rep0B08Slot *obj) {
-    fn_2_698EC(obj->index, 0.0f);
+void mapActor_jumpOutOfWarp_land(Rep0B08Slot *obj) {
+    mapActor_updateJump(obj->index, 0.0f);
     if (obj->unkD0 == 0) {
         obj->unkC4 = 1;
     }
 }
 
 // .text:0x0006AFD4 size:0x50 mapped:0x806AA068
-s32 fn_2_6AFD4(s32 idx) {
+s32 mapActor_takeResult(s32 idx) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     if (slot->unkC4 == 1) {
         slot->unkC4 = 0;
@@ -1623,7 +1623,7 @@ s32 fn_2_6AFD4(s32 idx) {
 }
 
 // .text:0x0006AF9C size:0x38 mapped:0x806AA030
-BOOL fn_2_6AF9C(s32 idx) {
+BOOL mapActor_hasLanded(s32 idx) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     if (slot->unkD0 == 0) {
         slot->unkD0 = 0;
@@ -1633,12 +1633,12 @@ BOOL fn_2_6AF9C(s32 idx) {
 }
 
 // .text:0x0006AF80 size:0x1C mapped:0x806AA014
-void fn_2_6AF80(s32 idx, u8 val) {
+void mapActor_setResult(s32 idx, u8 val) {
     MENU->slots[idx].unkC4 = val;
 }
 
 // .text:0x0006AE08 size:0x178 mapped:0x806A9E9C
-void fn_2_6AE08(void) {
+void mapActors_init(void) {
     Rep0B08Slot *slot;
     s32 i;
     for (i = 0; i < 8; i++) {
@@ -1673,7 +1673,7 @@ void fn_2_6AE08(void) {
 }
 
 // .text:0x0006ACF4 size:0x114 mapped:0x806A9D88
-void fn_2_6ACF4(void) {
+void mapActors_reset(void) {
     Rep0B08Slot *slot;
     s32 i;
     for (i = 0; i < 8; i++) {
@@ -1706,12 +1706,12 @@ void fn_2_6ACF4(void) {
 }
 
 // .text:0x0006ACF0 size:0x4 mapped:0x806A9D84
-void fn_2_6ACF0(void) {
+void mapActors_emptyStub(void) {
     return;
 }
 
 // .text:0x0006ABFC size:0xF4 mapped:0x806A9C90
-void fn_2_6ABFC(s32 idx, s32 which) {
+void mapActor_placeAtNode(s32 idx, s32 which) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     if (idx < 2) {
         memcpy(slot, &challengeMapNodePositions[which], 12);
@@ -1738,7 +1738,7 @@ void fn_2_6ABFC(s32 idx, s32 which) {
 }
 
 // .text:0x0006AB3C size:0xC0 mapped:0x806A9BD0
-void fn_2_6AB3C(s32 idx, const void *src, f32 angle) {
+void mapActor_placeFacingCenter(s32 idx, const void *src, f32 angle) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     memcpy(slot, src, 12);
     slot->unk0C = 0.0f;
@@ -1762,7 +1762,7 @@ void fn_2_6AB3C(s32 idx, const void *src, f32 angle) {
 }
 
 // .text:0x0006AABC size:0x80 mapped:0x806A9B50
-void fn_2_6AABC(s32 idx, const void *src) {
+void mapActor_placeAt(s32 idx, const void *src) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     memcpy(slot, src, 12);
     slot->unk0C = 0.0f;
@@ -1778,40 +1778,40 @@ void fn_2_6AABC(s32 idx, const void *src) {
 }
 
 // .text:0x0006AAB8 size:0x4 mapped:0x806A9B4C
-void fn_2_6AAB8(void) {
+void mapActors_emptyStub2(void) {
     return;
 }
 
 // .text:0x0006A87C size:0x23C mapped:0x806A9910
-void fn_2_6A87C(void) {
+void mapActor_debugUpdatePlayer(void) {
     MENU->slots[0].unkBB = 0;
-    fn_2_6A708();
-    fn_2_6A628();
+    mapActor_debugMovePlayerWithStick();
+    mapActor_applyPlayerSpeed();
 }
 
 // .text:0x0006A708 size:0x174 mapped:0x806A979C
-void fn_2_6A708(void) {
+void mapActor_debugMovePlayerWithStick(void) {
     Rep0B08Slot *slot = REP_SLOT(0);
     Vec tmp;
     Vec v;
     memcpy(&tmp, slot, sizeof(Vec));
-    PSVECSubtract(&tmp, &lbl_2_data_2A340, &v);
+    PSVECSubtract(&tmp, &mapActorDebugPrevPos, &v);
     v.x *= -1.0f;
     v.z *= -1.0f;
     tmp.x += (s8)g_PadInput[(s8)ANIM->unk197863 * 0x20 + 0x10] / 768.0f;
     tmp.z += (s8)g_PadInput[(s8)ANIM->unk197863 * 0x20 + 0x11] / 768.0f;
     if (v.x != 0.0f || v.z != 0.0f) {
-        lbl_2_bss_A170 = atan2Safe(v.z, v.x);
+        mapActorDebugHeading = atan2Safe(v.z, v.x);
     }
-    memcpy(&lbl_2_data_2A340, slot, sizeof(Vec));
+    memcpy(&mapActorDebugPrevPos, slot, sizeof(Vec));
     slot->pos.x = tmp.x;
     slot->pos.y = tmp.y;
     slot->pos.z = tmp.z;
-    slot->unk4C = lbl_2_bss_A170;
+    slot->unk4C = mapActorDebugHeading;
 }
 
 // .text:0x0006A628 size:0xE0 mapped:0x806A96BC
-void fn_2_6A628(void) {
+void mapActor_applyPlayerSpeed(void) {
     Rep0B08Menu *menu = MENU;
     Mtx mtx;
     f32 vec[3];
@@ -1835,7 +1835,7 @@ void fn_2_6A628(void) {
 }
 
 // .text:0x0006A5A8 size:0x80 mapped:0x806A963C
-void fn_2_6A5A8(s32 idx) {
+void mapActor_stopHere(s32 idx) {
     SLOTS[idx].unk0C = SLOTS[idx].pos.x;
     SLOTS[idx].unk10 = SLOTS[idx].pos.y;
     SLOTS[idx].unk14 = SLOTS[idx].pos.z;
@@ -1847,7 +1847,7 @@ void fn_2_6A5A8(s32 idx) {
 }
 
 // .text:0x0006A450 size:0x158 mapped:0x806A94E4
-void fn_2_6A450(s32 idx, f32 x, f32 z) {
+void mapActor_setTarget(s32 idx, f32 x, f32 z) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     f32 dx;
     f32 dz;
@@ -1865,7 +1865,7 @@ void fn_2_6A450(s32 idx, f32 x, f32 z) {
 }
 
 // .text:0x00069E1C size:0x634 mapped:0x806A8EB0
-void fn_2_69E1C(s32 idx) {
+void mapActor_updateMovement(s32 idx) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     Mtx mtx;
     Vec v;
@@ -1900,7 +1900,7 @@ void fn_2_69E1C(s32 idx) {
     }
     switch (slot->unkBA) {
     case 0:
-        fn_2_69710(idx);
+        mapActor_accelerate(idx);
         break;
     case 1:
     case 5:
@@ -2016,7 +2016,7 @@ void fn_2_69E1C(s32 idx) {
 }
 
 // .text:0x000699D4 size:0x448 mapped:0x806A8A68
-void fn_2_699D4(s32 idx) {
+void mapActor_turnToTarget(s32 idx) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     Mtx mtx;
     Vec v;
@@ -2092,7 +2092,7 @@ void fn_2_699D4(s32 idx) {
 }
 
 // .text:0x000698EC size:0xE8 mapped:0x806A8980
-void fn_2_698EC(s32 idx, f32 angle) {
+void mapActor_updateJump(s32 idx, f32 angle) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     if (slot->unkD0 != 0) {
         f32 s = (f32)sin(slot->unk90);
@@ -2103,7 +2103,7 @@ void fn_2_698EC(s32 idx, f32 angle) {
             out = 0.0f;
             slot->unkD0 = 0;
             if (slot->state == 0x13) {
-                fn_2_68F08(slot->index, 0);
+                mapActor_setVisible(slot->index, 0);
             }
         }
         slot->pos.y = out;
@@ -2113,7 +2113,7 @@ void fn_2_698EC(s32 idx, f32 angle) {
 }
 
 // .text:0x00069710 size:0x1DC mapped:0x806A87A4
-void fn_2_69710(s32 idx) {
+void mapActor_accelerate(s32 idx) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     if (slot->unk9C == 0) {
         s16 a1 = radToSAng(slot->unk4C);
@@ -2165,7 +2165,7 @@ void fn_2_69710(s32 idx) {
 }
 
 // .text:0x000696D4 size:0x3C mapped:0x806A8768
-void fn_2_696D4(s32 idx) {
+void mapActor_resetSpeed(s32 idx) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     if (slot->unkA0 != 0) {
         slot->unk38 = slot->unk3C;
@@ -2175,7 +2175,7 @@ void fn_2_696D4(s32 idx) {
 }
 
 // .text:0x00069554 size:0x180 mapped:0x806A85E8
-s32 fn_2_69554(s32 idx, f32 x, f32 z) {
+s32 mapActor_framesToReach(s32 idx, f32 x, f32 z) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     f32 div;
     f32 t;
@@ -2200,7 +2200,7 @@ s32 fn_2_69554(s32 idx, f32 x, f32 z) {
 }
 
 // .text:0x000692D0 size:0x284 mapped:0x806A8364
-void fn_2_692D0(s32 idx, s32 n, f32 x, f32 z, f32 *outX, f32 *outZ, f32 *outT) {
+void mapActor_predictPosition(s32 idx, s32 n, f32 x, f32 z, f32 *outX, f32 *outZ, f32 *outT) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     f32 t = 0.0f;
     f32 acc = slot->unk38;
@@ -2241,7 +2241,7 @@ void fn_2_692D0(s32 idx, s32 n, f32 x, f32 z, f32 *outX, f32 *outZ, f32 *outT) {
 }
 
 // .text:0x00069070 size:0x260 mapped:0x806A8104
-f32 fn_2_69070(s32 idx, f32 x, f32 z) {
+f32 mapActor_distanceFromPath(s32 idx, f32 x, f32 z) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     f32 dx;
     f32 dz;
@@ -2267,30 +2267,30 @@ f32 fn_2_69070(s32 idx, f32 x, f32 z) {
 }
 
 // .text:0x00068FBC size:0xB4 mapped:0x806A8050
-void fn_2_68FBC(s32 idx, s32 val) {
+void mapActor_setAnim(s32 idx, s32 val) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     ChallengeMapAnim *ent = &lbl_2_data_3C84[val];
     if (ANIM->curAnim[slot->index] != val) {
-        fn_2_8CD58(slot->index, ent->anim, ent->arg2, 1, ent->arg4, 0, 0);
+        mapModels_startActorAnim(slot->index, ent->anim, ent->arg2, 1, ent->arg4, 0, 0);
         ANIM->curAnim[slot->index] = val;
     }
 }
 
 // .text:0x00068F24 size:0x98 mapped:0x806A7FB8
-void fn_2_68F24(s32 idx, s32 val) {
+void mapActor_restartAnim(s32 idx, s32 val) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     ChallengeMapAnim *ent = &lbl_2_data_3C84[val];
-    fn_2_8CD58(slot->index, ent->anim, ent->arg2, 1, ent->arg4, 0, 0);
+    mapModels_startActorAnim(slot->index, ent->anim, ent->arg2, 1, ent->arg4, 0, 0);
     ANIM->curAnim[slot->index] = val;
 }
 
 // .text:0x00068F08 size:0x1C mapped:0x806A7F9C
-void fn_2_68F08(s32 idx, u8 val) {
+void mapActor_setVisible(s32 idx, u8 val) {
     MENU->slots[idx].unkC0 = val;
 }
 
 // .text:0x00068E68 size:0xA0 mapped:0x806A7EFC
-void fn_2_68E68(void) {
+void mapActors_updateModels(void) {
     Rep0B08Slot *slot;
     u8 *dst;
     s32 i;
@@ -2305,7 +2305,7 @@ void fn_2_68E68(void) {
 }
 
 // .text:0x00068DE8 size:0x80 mapped:0x806A7E7C
-void fn_2_68DE8(s32 idx, void *dst) {
+void mapActor_getWorldPos(s32 idx, void *dst) {
     if (idx != -1) {
         memcpy(dst, REP_SLOT(idx), 12);
         PSVECScale(dst, 2.0f, dst);
@@ -2317,17 +2317,17 @@ void fn_2_68DE8(s32 idx, void *dst) {
 }
 
 // .text:0x00068DAC size:0x3C mapped:0x806A7E40
-void fn_2_68DAC(s32 idx, void *dst) {
+void mapActor_getPos(s32 idx, void *dst) {
     memcpy(dst, REP_SLOT(idx), 12);
 }
 
 // .text:0x00068D90 size:0x1C mapped:0x806A7E24
-void fn_2_68D90(s32 idx, u8 val) {
+void mapActor_setAlpha(s32 idx, u8 val) {
     MENU->slots[idx].unkCA = val;
 }
 
 // .text:0x00068C80 size:0x110 mapped:0x806A7D14
-u8 fn_2_68C80(s32 idx, s32 otherIdx) {
+u8 mapActor_isTouching(s32 idx, s32 otherIdx) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     Rep0B08Slot *other = REP_SLOT(otherIdx);
     f32 distance = PSVECDistance((Vec *)slot, (Vec *)other);
@@ -2347,7 +2347,7 @@ u8 fn_2_68C80(s32 idx, s32 otherIdx) {
 }
 
 // .text:0x00068B54 size:0x12C mapped:0x806A7BE8
-u8 fn_2_68B54(s32 idx, s32 otherIdx) {
+u8 mapActor_isNear(s32 idx, s32 otherIdx) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     Rep0B08Slot *other = REP_SLOT(otherIdx);
     f32 distance = PSVECDistance((Vec *)slot, (Vec *)other);
@@ -2367,7 +2367,7 @@ u8 fn_2_68B54(s32 idx, s32 otherIdx) {
 }
 
 // .text:0x00068A88 size:0xCC mapped:0x806A7B1C
-BOOL fn_2_68A88(s32 idx, s32 which) {
+BOOL mapActor_isTouchingObject(s32 idx, s32 which) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     Vec *rec = (Vec *)(challengeState + 0x21E0 + which * 0xBC);
     Vec tmp;
@@ -2387,7 +2387,7 @@ BOOL fn_2_68A88(s32 idx, s32 which) {
 }
 
 // .text:0x000689CC size:0xBC mapped:0x806A7A60
-s16 fn_2_689CC(s32 idx) {
+s16 mapActor_getNearestNode(s32 idx) {
     Vec a;
     Vec b;
     f32 best = 10000.0f;
@@ -2407,7 +2407,7 @@ s16 fn_2_689CC(s32 idx) {
 }
 
 // .text:0x00068940 size:0x8C mapped:0x806A79D4
-f32 fn_2_68940(s32 idxA, s32 idxB) {
+f32 mapActor_angleToActor(s32 idxA, s32 idxB) {
     Rep0B08Slot *a = REP_SLOT(idxA);
     Rep0B08Slot *b = REP_SLOT(idxB);
     return wrapAngleRad(a->unk4C) -
@@ -2416,7 +2416,7 @@ f32 fn_2_68940(s32 idxA, s32 idxB) {
 }
 
 // .text:0x000688A4 size:0x9C mapped:0x806A7938
-f32 fn_2_688A4(s32 idx, s32 which) {
+f32 mapActor_angleToNode(s32 idx, s32 which) {
     f32 tmp[3];
     Rep0B08Slot *a = REP_SLOT(idx);
     memcpy(tmp, &challengeMapNodePositions[which], 12);
@@ -2426,7 +2426,7 @@ f32 fn_2_688A4(s32 idx, s32 which) {
 }
 
 // .text:0x000687A4 size:0x100 mapped:0x806A7838
-BOOL fn_2_687A4(s32 idxA, s32 idxB, s32 which) {
+BOOL mapActor_isActorTowardNode(s32 idxA, s32 idxB, s32 which) {
     Rep0B08Slot *a = REP_SLOT(idxA);
     Rep0B08Slot *b = REP_SLOT(idxB);
     f32 tmp[3];
@@ -2445,7 +2445,7 @@ BOOL fn_2_687A4(s32 idxA, s32 idxB, s32 which) {
 }
 
 // .text:0x000686EC size:0xB8 mapped:0x806A7780
-BOOL fn_2_686EC(s32 idxA, s32 idxB) {
+BOOL mapActor_isFacingActor(s32 idxA, s32 idxB) {
     Rep0B08Slot *a = REP_SLOT(idxA);
     Rep0B08Slot *b = REP_SLOT(idxB);
     f32 diff;
@@ -2459,42 +2459,42 @@ BOOL fn_2_686EC(s32 idxA, s32 idxB) {
 }
 
 // .text:0x000686D0 size:0x1C mapped:0x806A7764
-void fn_2_686D0(s32 idx, u8 val) {
+void mapActor_setPatrolStep(s32 idx, u8 val) {
     MENU->slots[idx].unkCF = val;
 }
 
 // .text:0x000686B0 size:0x20 mapped:0x806A7744
-s32 fn_2_686B0(s32 idx) {
+s32 mapActor_getTouchedActor(s32 idx) {
     return MENU->slots[idx].unkCB;
 }
 
 // .text:0x00068690 size:0x20 mapped:0x806A7724
-s32 fn_2_68690(s32 idx) {
+s32 mapActor_getNearbyHost(s32 idx) {
     return MENU->slots[idx].unkCC;
 }
 
 // .text:0x00068670 size:0x20 mapped:0x806A7704
-s32 fn_2_68670(s32 idx) {
+s32 mapActor_isTalking(s32 idx) {
     return MENU->slots[idx].unkCD;
 }
 
 // .text:0x00068654 size:0x1C mapped:0x806A76E8
-void fn_2_68654(s32 idx, u8 val) {
+void mapActor_setTalking(s32 idx, u8 val) {
     MENU->slots[idx].unkCD = val;
 }
 
 // .text:0x00068638 size:0x1C mapped:0x806A76CC
-void fn_2_68638(s32 idx, u8 val) {
+void mapActor_setTalkPartner(s32 idx, u8 val) {
     MENU->slots[idx].unkCE = val;
 }
 
 // .text:0x000684D0 size:0x168 mapped:0x806A7564
-s32 fn_2_684D0(s32 idx) {
+s32 mapActor_findNearbyHost(s32 idx) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     s32 i;
     slot->unkCC = -1;
     for (i = 1; i < 7; i++) {
-        if (fn_2_68B54(idx, i) && i >= 2 && i <= 6) {
+        if (mapActor_isNear(idx, i) && i >= 2 && i <= 6) {
             slot->unkCC = i;
             break;
         }
@@ -2504,7 +2504,7 @@ s32 fn_2_684D0(s32 idx) {
 }
 
 // .text:0x000683EC size:0xE4 mapped:0x806A7480
-void fn_2_683EC(void) {
+void mapActor_debugPlaceBowserJrAtPlayer(void) {
     Rep0B08Slot *s1;
     Rep0B08Menu *menu = MENU;
     menu->slots[1].pos.x = menu->slots[0].pos.x;
@@ -2533,7 +2533,7 @@ void fn_2_683EC(void) {
 }
 
 // .text:0x0006832C size:0xC0 mapped:0x806A73C0
-void fn_2_6832C(void) {
+void mapActor_debugPlaceBowserJrAtNode5(void) {
     Rep0B08Slot *slot = REP_SLOT(1);
     memcpy(slot, &challengeMapNodePositions[5], 12);
     slot->unk0C = 0.0f;

@@ -38,7 +38,7 @@ seen: game/game/stadium/sta_c4, game/game/stadium/sta_c2, bowser, game/game/stad
 seen: main/main/system/memory_stack, debug/debug/stadium_viewer/stadium_viewer, menus/menus/challenge/challenge_map_objects, game/game/stadium/sta_c1 and 4 more
 
 ### Float constant register, load order or reuse differs → no lever yet
-The f0 zero constant `lbl_3_rodata_B20` sits in f0 at 27 of 31 sites in the target and at one site in ours. Ours gives it the highest free volatile FPR, the target the lowest. A named `f32 zero` local dropped `fn_3_3C270` from 99.74 to 92.26. The target reloads a float constant at each use in a loop (`fn_1_21040`), and ours keeps one copy. A `-1.0` constant swaps registers with `v.x` in `fn_2_6A708`, and `*=`, `-1*v` and comma forms did not fix it.
+The f0 zero constant `lbl_3_rodata_B20` sits in f0 at 27 of 31 sites in the target and at one site in ours. Ours gives it the highest free volatile FPR, the target the lowest. A named `f32 zero` local dropped `fn_3_3C270` from 99.74 to 92.26. The target reloads a float constant at each use in a loop (`fn_1_21040`), and ours keeps one copy. A `-1.0` constant swaps registers with `v.x` in `mapActor_debugMovePlayerWithStick`, and `*=`, `-1*v` and comma forms did not fix it.
 seen: game/game/fielding/fielder, debug/debug/test_scenes, menus/menus/challenge/challenge_map_actors, debug/debug/rep_7920 and 3 more
 
 ### Target reloads a global or field that ours forwards or CSEs → no lever yet; store-alias hypothesis untested

@@ -226,17 +226,17 @@ Use `-common on` for this unit. The REL compiler emits these three objects in re
 
 #### Loading
 
-- fn_2_8DCD8 passes modelCount to initActorArray. The final loop comparison in fn_2_8DB14 leaves that signed halfword in r3. The allocator uses the count to reserve one 0x86A0-byte buffer per actor.
-- In fn_2_8C910 the 19 model triples precede three animation groups of 7, 2 and 7. Use an int source index and s32 indices for the last six offsets.
-- fn_2_8D270 relocates up to 15 nonzero archive words. A null layout at word 1 stops the load. A present word 5 initializes the animation state. The code uses that state without another null check.
+- mapModels_allocActors passes modelCount to initActorArray. The final loop comparison in mapModels_allocAnimBanks leaves that signed halfword in r3. The allocator uses the count to reserve one 0x86A0-byte buffer per actor.
+- In mapModels_unpackMap the 19 model triples precede three animation groups of 7, 2 and 7. Use an int source index and s32 indices for the last six offsets.
+- mapModels_setupActor relocates up to 15 nonzero archive words. A null layout at word 1 stops the load. A present word 5 initializes the animation state. The code uses that state without another null check.
 - Each model record at +0xC04 has a 0x27C stride. The lookup table at +0x162 stores 120 u16 indices. Read each bone ID through the bone pointer array. Skip 0xFFFF. The code has no upper-bound check on the other IDs.
 - The character byte at +0x252 selects attached hands. Monty uses 4 and 5. Petey uses 2 and 3. Goomba and Paragoomba use 6 and 7. Other characters use 1 and 0. Paragoomba also calls fn_800637D4 before initSpecialHandBones.
-- fn_2_8CCCC writes the sequence ID at +0x64 even if the transition mode is not 3. Mode 3 becomes 1.
+- mapModels_queueActorAnim writes the sequence ID at +0x64 even if the transition mode is not 3. Mode 3 becomes 1.
 
 #### Orientation
 
 - The pointer at +0x2D94 addresses 0x28-byte actor entries. Position starts at +4 and rotation at +0x10. The setup loop also clears the callback at +0 and a byte at +0x26.
-- fn_2_8ACE0 negates the X and Z deltas. It passes Z in f1 and X in f2 to fn_2_4A1E8. The caller reloads only f1 after the zero tests. The X product remains live in f2. The same code appears inline in fn_2_8AEE0.
+- mapModels_updateObjects negates the X and Z deltas. It passes Z in f1 and X in f2 to fn_2_4A1E8. The caller reloads only f1 after the zero tests. The X product remains live in f2. The same code appears inline in mapModels_drawObjects.
 
 #### Open questions
 - The item node (currentDrawingItem) is read through raw offsets: +0x14 s16 counter, +0x16 s16 file index, +0x28 s8 phase. MenuTableTask (menu_tables.h) has the same +0x28 phase but a u16 at +0x14, so it does not fit.

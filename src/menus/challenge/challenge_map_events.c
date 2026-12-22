@@ -59,7 +59,7 @@ static inline void clearMapNodeIfActive(s32 index, u8 first, u8 second) {
 }
 
 // .text:0x000405B4 size:0x1D8 mapped:0x8067F648
-void fn_2_405B4(void) {
+void mapEvent_raiseCaptainMarker(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
 
     switch (node->phase) {
@@ -68,9 +68,9 @@ void fn_2_405B4(void) {
             node->timer = 180;
             MAP_FIELD(challengeState->_16C2, MAP_NODE_STATE) = 2;
             WORK_S8(0x7854) = MAP_FIELD(challengeState->_16C2, MAP_NODE_CAPTAIN);
-            fn_2_90428(WORK_S8(0x7854) + 10);
-            fn_2_90428(WORK_S8(0x7854) + 16);
-            fn_2_92654(WORK_S8(0x7854) + 10, 12);
+            mapObject_placeOnMap(WORK_S8(0x7854) + 10);
+            mapObject_placeOnMap(WORK_S8(0x7854) + 16);
+            mapObject_setState(WORK_S8(0x7854) + 10, 12);
             MENU_FLAG(6, 25) = TRUE;
             node->phase = 1;
         } else {
@@ -99,7 +99,7 @@ void fn_2_405B4(void) {
 }
 
 // .text:0x0004041C size:0x198 mapped:0x8067F4B0
-void fn_2_4041C(void) {
+void mapEvent_markCaptainNode(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
 
     switch (node->phase) {
@@ -135,7 +135,7 @@ void fn_2_4041C(void) {
 }
 
 // .text:0x0003FDE0 size:0x63C mapped:0x8067EE74
-void fn_2_3FDE0(void) {
+void mapEvent_openNextArea(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
     E(s16, CHALLENGE_CAPTAIN) id;
     s32 i;
@@ -189,9 +189,9 @@ void fn_2_3FDE0(void) {
         break;
     case 1:
         if (node->timer-- == 0) {
-            fn_2_92654(WORK_S8(0x7851) + 1, 7);
+            mapObject_setState(WORK_S8(0x7851) + 1, 7);
             if (WORK_S8(0x7851) == CHALLENGE_CAPTAIN_WARIO) {
-                fn_2_92654(7, 7);
+                mapObject_setState(7, 7);
             }
             node->timer = 60;
             node->phase = 2;
@@ -228,7 +228,7 @@ void fn_2_3FDE0(void) {
 }
 
 // .text:0x0003FA14 size:0x3CC mapped:0x8067EAA8
-void fn_2_3FA14(void) {
+void mapEvent_countCoinsUp(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
 
     switch (node->phase) {
@@ -302,7 +302,7 @@ void fn_2_3FA14(void) {
 }
 
 // .text:0x0003F66C size:0x3A8 mapped:0x8067E700
-void fn_2_3F66C(void) {
+void mapEvent_countCoinsDown(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
 
     switch (node->phase) {
@@ -444,7 +444,7 @@ void fn_2_3F44C(void) {
 }
 
 // .text:0x0003F29C size:0x1B0 mapped:0x8067E330
-void fn_2_3F29C(void) {
+void mapEvent_breakBarrier(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
     ChallengeState *challenge;
     s8 phase = node->phase;
@@ -459,9 +459,9 @@ void fn_2_3F29C(void) {
         if (node->timer-- == 0) {
             challenge = challengeState;
             challenge->_4423[0x4439 - 0x4423] = 0;
-            fn_2_92654(8, 0);
-            fn_2_90428(9);
-            fn_2_92654(9, 0xb);
+            mapObject_setState(8, 0);
+            mapObject_placeOnMap(9);
+            mapObject_setState(9, 0xb);
             fn_2_46C2C(0, &challengeMapObjectPlacements[9].pos);
             challengeState->_4416[0x441A - 0x4416] = 0;
             MAP_FIELD(41, MAP_NODE_BYTE_6) = 0;
@@ -493,7 +493,7 @@ void fn_2_3F29C(void) {
 }
 
 // .text:0x0003F188 size:0x114 mapped:0x8067E21C
-void fn_2_3F188(void) {
+void mapEvent_playerWinAnim(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
     s8 phase = node->phase;
 
@@ -510,7 +510,7 @@ void fn_2_3F188(void) {
         }
     } break;
     case 2: {
-        if (fn_2_8CC88(0)) {
+        if (mapModels_isActorAnimAtStart(0)) {
             node->phase = 3;
         }
     } break;
@@ -529,7 +529,7 @@ void fn_2_3F188(void) {
 }
 
 // .text:0x0003F004 size:0x184 mapped:0x8067E098
-void fn_2_3F004(void) {
+void mapEvent_playerLoseAnim(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
 
     switch (node->phase) {
@@ -552,7 +552,7 @@ void fn_2_3F004(void) {
             if (node->timer-- == 0) {
                 node->phase = 3;
             }
-        } else if (fn_2_8CC88(0) != 0) {
+        } else if (mapModels_isActorAnimAtStart(0) != 0) {
             node->phase = 3;
         }
         break;
@@ -570,7 +570,7 @@ void fn_2_3F004(void) {
 }
 
 // .text:0x0003EEF0 size:0x114 mapped:0x8067DF84
-void fn_2_3EEF0(void) {
+void mapEvent_playerTieAnim(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
     s8 phase = node->phase;
 
@@ -587,7 +587,7 @@ void fn_2_3EEF0(void) {
         }
     } break;
     case 2: {
-        if (fn_2_8CC88(0)) {
+        if (mapModels_isActorAnimAtStart(0)) {
             node->phase = 3;
         }
     } break;
@@ -606,7 +606,7 @@ void fn_2_3EEF0(void) {
 }
 
 // .text:0x0003EDD8 size:0x118 mapped:0x8067DE6C
-void fn_2_3EDD8(void) {
+void mapEvent_playerWinAnimTimed(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
     s8 phase = node->phase;
 
@@ -642,7 +642,7 @@ void fn_2_3EDD8(void) {
 }
 
 // .text:0x0003ECC0 size:0x118 mapped:0x8067DD54
-void fn_2_3ECC0(void) {
+void mapEvent_playerLoseAnimTimed(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
     s8 phase = node->phase;
 
@@ -678,7 +678,7 @@ void fn_2_3ECC0(void) {
 }
 
 // .text:0x0003EBA8 size:0x118 mapped:0x8067DC3C
-void fn_2_3EBA8(void) {
+void mapEvent_playerLoseAnimTimed2(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
     s8 phase = node->phase;
 
@@ -714,7 +714,7 @@ void fn_2_3EBA8(void) {
 }
 
 // .text:0x0003EA44 size:0x164 mapped:0x8067DAD8
-void fn_2_3EA44(void) {
+void mapEvent_playerBeatsHostAnim(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
     ChallengeState *challenge;
     s8 phase = node->phase;
@@ -734,7 +734,7 @@ void fn_2_3EA44(void) {
         }
     } break;
     case 2: {
-        if (fn_2_8CC88(0)) {
+        if (mapModels_isActorAnimAtStart(0)) {
             node->phase = 3;
         }
     } break;
@@ -757,7 +757,7 @@ void fn_2_3EA44(void) {
 }
 
 // .text:0x0003E918 size:0x12C mapped:0x8067D9AC
-void fn_2_3E918(void) {
+void mapEvent_playerTiesHostAnim(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
     ChallengeState *challenge;
     s8 phase = node->phase;
@@ -777,7 +777,7 @@ void fn_2_3E918(void) {
         }
     } break;
     case 2: {
-        if (fn_2_8CC88(0)) {
+        if (mapModels_isActorAnimAtStart(0)) {
             node->phase = 3;
         }
     } break;
@@ -796,7 +796,7 @@ void fn_2_3E918(void) {
 }
 
 // .text:0x0003E7EC size:0x12C mapped:0x8067D880
-void fn_2_3E7EC(void) {
+void mapEvent_hostBeatsPlayerAnim(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
     ChallengeState *challenge;
     s8 phase = node->phase;
@@ -816,7 +816,7 @@ void fn_2_3E7EC(void) {
         }
     } break;
     case 2: {
-        if (fn_2_8CC88(0)) {
+        if (mapModels_isActorAnimAtStart(0)) {
             node->phase = 3;
         }
     } break;
@@ -847,7 +847,7 @@ static inline void endMapSequence(TextSceneNode *node) {
     node->phase = 0;
 }
 
-void fn_2_3E38C(void) {
+void mapEvent_openFinalAreaCutscene(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
 
     switch (node->phase) {
@@ -867,7 +867,7 @@ void fn_2_3E38C(void) {
             setMapSceneCamera(12);
             node->timer = 60;
             node->phase = 2;
-            fn_2_8F758(24, 2);
+            mapObject_setAnimStop(24, 2);
         }
         break;
     case 2:
@@ -896,9 +896,9 @@ void fn_2_3E38C(void) {
         break;
     case 7:
         challengeState->_4423[0x4439 - 0x4423] = 0;
-        fn_2_92654(8, 0);
-        fn_2_90428(9);
-        fn_2_92654(9, 11);
+        mapObject_setState(8, 0);
+        mapObject_placeOnMap(9);
+        mapObject_setState(9, 11);
         fn_2_46C2C(0, &challengeMapObjectPlacements[9].pos);
         challengeState->_4416[0x441A - 0x4416] = 0;
         MAP_FIELD(41, MAP_NODE_BYTE_6) = 0;
@@ -915,7 +915,7 @@ void fn_2_3E38C(void) {
         }
         break;
     case 9:
-        fn_2_92654(24, 15);
+        mapObject_setState(24, 15);
         node->timer = 200;
         node->phase = 10;
         break;
@@ -962,7 +962,7 @@ void fn_2_3E38C(void) {
     }
 }
 
-void fn_2_3E058(void) {
+void mapEvent_finalAreaCutsceneAsBowser(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
 
     switch (node->phase) {

@@ -27,8 +27,8 @@ typedef struct MenuFlowItem {
 extern u8 *menuWork;
 extern ChallengeState *challengeState;
 extern u8 *largeMenuTable;
-void fn_2_90428(s32 slot);
-void fn_2_92654(s32 slot, u8 value);
+void mapObject_placeOnMap(s32 slot);
+void mapObject_setState(s32 slot, u8 value);
 s32 playMenuSound(s32 value);
 void fn_2_4A6E8(void);
 s16 lbl_2_data_122A8[][2] = { { 3, 0 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
@@ -135,12 +135,12 @@ void fn_2_3BC24(void) {
         break;
     case 1:
         if (item->timer-- == 0) {
-            fn_2_90428(0x19);
-            fn_2_92654(0x19, 8);
-            fn_2_90428(0x1A);
-            fn_2_92654(0x1A, 1);
-            fn_2_90428(0x1B);
-            fn_2_92654(0x1B, 2);
+            mapObject_placeOnMap(0x19);
+            mapObject_setState(0x19, 8);
+            mapObject_placeOnMap(0x1A);
+            mapObject_setState(0x1A, 1);
+            mapObject_placeOnMap(0x1B);
+            mapObject_setState(0x1B, 2);
             playMenuSound(0x42);
             item->timer = 180;
             item->phase = 2;

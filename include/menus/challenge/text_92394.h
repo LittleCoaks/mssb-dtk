@@ -22,17 +22,17 @@ struct Text92394Entry {
     /* 0xB8 */ Text92394Fn unkB8;
 }; // size 0xBC
 
-void fn_2_92394(Text92394Entry *entry);
-void fn_2_923CC(Text92394Entry *entry);
-void fn_2_923D8(Text92394Entry *entry);
-void fn_2_923E4(Text92394Entry *entry);
-void fn_2_9246C(Text92394Entry *entry);
-void fn_2_924A4(Text92394Entry *entry);
-void fn_2_924B0(Text92394Entry *entry);
-void fn_2_92504(Text92394Entry *entry);
-void fn_2_9253C(Text92394Entry *entry);
-void fn_2_9257C(void);
-void fn_2_92654(s32 slot, u8 value);
-void fn_2_9267C(Vec *out, Vec *a, Vec *b, Vec *c, f32 t, f32 kA, f32 kB, f32 kC);
+void mapObject_loopAnim(Text92394Entry *entry);
+void mapObject_show_idle2(Text92394Entry *entry);
+void mapObject_show_idle(Text92394Entry *entry);
+void mapObject_show_start(Text92394Entry *entry);
+void mapObject_show(Text92394Entry *entry);
+void mapObject_hide_idle(Text92394Entry *entry);
+void mapObject_hide_start(Text92394Entry *entry);
+void mapObject_hide(Text92394Entry *entry);
+void mapObject_runState(Text92394Entry *entry);
+void mapObjects_updateTask(void);
+void mapObject_setState(s32 slot, u8 value);
+void springToDistance(Vec *out, Vec *a, Vec *b, Vec *c, f32 t, f32 kA, f32 kB, f32 kC);
 
 #endif // !__MENUS_CHALLENGE_TEXT_92394_H_

@@ -27,7 +27,7 @@ typedef struct {
     /* 0x58 */ s32 unk58;
 } Rep0DEMtxBlock; // size 0x5C
 
-extern HugeAnimStruct *lbl_2_bss_340140;
+extern HugeAnimStruct *hugeAnimStructPtr;
 extern Rep0DEMtxBlock lbl_2_bss_1A81D4;
 extern u8 drawBufferIndex;
 extern Vec lbl_2_data_2E9D0;

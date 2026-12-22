@@ -54,9 +54,9 @@ extern u8 lbl_2_data_20C68[];
 u8 lbl_2_bss_A169;
 u8 lbl_2_bss_A168;
 extern u8 lbl_803616CC[];
-extern u8 *lbl_2_bss_340140;
-extern u8 *lbl_2_bss_3401BC;
-extern u8 lbl_2_bss_3401C0[];
+extern u8 *hugeAnimStructPtr;
+extern u8 *mapObjectAnimsPtr;
+extern u8 mapObjectAnims[];
 extern menuControlStruct *menuControlVariables;
 extern u8 *smallMenuTable;
 extern s16 lbl_2_data_296B8[];
@@ -80,16 +80,16 @@ void fn_2_53F88(DrawingSceneStruct *item);
 void fn_2_53DF8(DrawingSceneStruct *item);
 void fn_2_54120(void);
 void text_freeAllBlocks(void);
-void fn_2_8DFB0(void);
+void mapModels_loadCupsTask(void);
 void menuCamera_setPreset(int arg0);
 void menuCamera_setFollowSlot(int arg0);
 void menuCamera_setEyeFollowsSlot(int arg0);
 void menuCamera_snapToPreset(void);
-void fn_2_903A8(int arg0);
-void fn_2_92654(int arg0, int arg1);
+void mapObject_placeCup(int arg0);
+void mapObject_setState(int arg0, int arg1);
 void restoreMenuHeapMarks(void);
-void fn_2_8FD14(void);
-void fn_2_8AEE0(void);
+void mapObjects_updateModels(void);
+void mapModels_drawObjects(void);
 void fn_2_47FF8(void);
 void fn_2_47CFC(void);
 void fn_2_1FFC4(int arg0);
@@ -100,9 +100,9 @@ void addMenuDrawCallback(void);
 void changeScene(u8 request, u16 duration);
 void setTextSkipPorts(int arg0, int arg1, int arg2, int arg3);
 void menuTables_reset(void);
-void fn_2_904A8(void);
-void fn_2_9257C(void);
-void fn_2_8E6A4(void);
+void mapObjects_reset(void);
+void mapObjects_updateTask(void);
+void mapModels_loadRecordsCharacterTask(void);
 void fn_8006C2B4(void *dst, void *src);
 
 #define REC_TIMER(rec) (*(s16 *)(rec)->unk6)
@@ -2944,8 +2944,8 @@ void recordsScreen(void) {
     lbl_2_bss_1A823C = (u8 *)&g_MenuControl;
     largeMenuTable = (u8 *)&menuWorkBuffer;
     smallMenuTable = (u8 *)&menuWorkBuffer.small;
-    lbl_2_bss_340140 = HUGE_ANIM_BYTES;
-    lbl_2_bss_3401BC = lbl_2_bss_3401C0;
+    hugeAnimStructPtr = HUGE_ANIM_BYTES;
+    mapObjectAnimsPtr = mapObjectAnims;
 
     switch (menuControlVariables->currentState) {
     case 0:
@@ -2984,7 +2984,7 @@ void recordsScreen(void) {
         largeMenuTable_addEntries(recordsLayout, 0x2E0);
         WA(0x162604) = 1;
         WA(0x162605) = 1;
-        fn_2_6ACF4();
+        mapActors_reset();
         insertSceneTask(fn_2_71F60, 2);
         {
             f32 zero = 0.0f;
@@ -2992,14 +2992,14 @@ void recordsScreen(void) {
             v.z = zero;
             v.y = zero;
             v.x = zero;
-            fn_2_6AB3C(0, &v, 0.0f);
+            mapActor_placeFacingCenter(0, &v, 0.0f);
         }
         fn_2_72054(0, 0);
-        fn_2_904A8();
-        insertSceneTask(fn_2_9257C, 2);
-        for (i = 0; i < *(u16 *)(lbl_2_bss_340140 + 0x3078); i++) {
-            fn_2_903A8(i);
-            fn_2_92654(i, 0);
+        mapObjects_reset();
+        insertSceneTask(mapObjects_updateTask, 2);
+        for (i = 0; i < *(u16 *)(hugeAnimStructPtr + 0x3078); i++) {
+            mapObject_placeCup(i);
+            mapObject_setState(i, 0);
         }
         insertSceneTask(fn_2_5DC5C, 2);
         item->state = 0;
@@ -3184,7 +3184,7 @@ void fn_2_5D26C(void) {
         resetGameStadiumStateOnExit();
         menuWork->_197848 = 2;
         menuWork->_197702 = 0;
-        d = insertSceneTask(fn_2_8DFB0, 2);
+        d = insertSceneTask(mapModels_loadCupsTask, 2);
         NODE_U8(d, 0x28) = 0;
         NODE_U16(d, 0x16) = 0;
         item->state = 0;
@@ -3218,7 +3218,7 @@ void fn_2_5D26C(void) {
 
     case 5:
         menuWork->_197702 = 0;
-        d = insertSceneTask(fn_2_8DFB0, 2);
+        d = insertSceneTask(mapModels_loadCupsTask, 2);
         NODE_U8(d, 0x28) = 0;
         NODE_U16(d, 0x16) = 0;
         item->state = 0;
@@ -3244,10 +3244,10 @@ void fn_2_5D26C(void) {
 
     case 8:
         if (WAH(0x162600) == 0xE) {
-            for (i = 0; i < *(u16 *)(lbl_2_bss_340140 + 0x3078); i++) {
+            for (i = 0; i < *(u16 *)(hugeAnimStructPtr + 0x3078); i++) {
                 if (lbl_2_bss_33FBF0[i] == 1) {
-                    fn_2_903A8(i);
-                    fn_2_92654(i, 0xD);
+                    mapObject_placeCup(i);
+                    mapObject_setState(i, 0xD);
                 }
             }
         }
@@ -3279,8 +3279,8 @@ void fn_2_5D26C(void) {
         break;
 
     case 10:
-        for (i = 0; i < *(u16 *)(lbl_2_bss_340140 + 0x3078); i++) {
-            fn_2_92654(i, 0);
+        for (i = 0; i < *(u16 *)(hugeAnimStructPtr + 0x3078); i++) {
+            mapObject_setState(i, 0);
         }
         WCH(0x32) = 11;
         break;
@@ -3328,8 +3328,8 @@ void fn_2_5D26C(void) {
     case 15:
         WA(0x162837) = 1;
         WA(0x162838) = 1;
-        for (i = 0; i < *(u16 *)(lbl_2_bss_340140 + 0x3078); i++) {
-            fn_2_92654(i, 0);
+        for (i = 0; i < *(u16 *)(hugeAnimStructPtr + 0x3078); i++) {
+            mapObject_setState(i, 0);
         }
         WAH(0x162600) = 0x10;
         WCH(0x32) = 16;
@@ -3375,8 +3375,8 @@ void fn_2_5D26C(void) {
 
     case 20:
         changeScene(SCENE_TRANSITION_FADE_OUT, 6);
-        for (i = 0; i < *(u16 *)(lbl_2_bss_340140 + 0x3078); i++) {
-            fn_2_92654(i, 0);
+        for (i = 0; i < *(u16 *)(hugeAnimStructPtr + 0x3078); i++) {
+            mapObject_setState(i, 0);
         }
         WA(0x162836) = 1;
         WA(0x162837) = 1;
@@ -3410,9 +3410,9 @@ void fn_2_5D26C(void) {
         break;
     }
 
-    if (*(u8 *)(lbl_2_bss_340140 + 0x307A) == 3) {
-        fn_2_8FD14();
-        fn_2_8AEE0();
+    if (*(u8 *)(hugeAnimStructPtr + 0x307A) == 3) {
+        mapObjects_updateModels();
+        mapModels_drawObjects();
         fn_2_47FF8();
         fn_2_47CFC();
     }
@@ -4202,7 +4202,7 @@ void fn_2_5A224(void) {
         break;
     case 14:
         menuWork->_197746 = 1;
-        child = insertSceneTask(fn_2_8E6A4, 2);
+        child = insertSceneTask(mapModels_loadRecordsCharacterTask, 2);
         NODE_U8(child, 0x28) = 0;
         NODE_S16(child, 0x16) = menuWork->selectedCharacter;
         item->state = 0;
@@ -4278,7 +4278,7 @@ void fn_2_5A224(void) {
         break;
     }
     if (hugeAnimStruct._307A == 2) {
-        fn_2_68E68();
+        mapActors_updateModels();
         fn_2_47FF8();
         fn_2_47CFC();
     }

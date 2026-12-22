@@ -75,7 +75,7 @@ void fn_2_4D67C(void) {
 
     *(s8 *)(WORK_BASE() + 0x7843) = -1;
 
-    pick = fn_2_68690(0);
+    pick = mapActor_getNearbyHost(0);
     challengeState->opponentCaptain = pick;
     challengeState->_4420[0] = pick - 2;
 

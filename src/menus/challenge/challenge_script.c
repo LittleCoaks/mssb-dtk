@@ -666,8 +666,8 @@ s32 challengeScriptBuffer[0x1000];
 
 void fn_2_38538(void);
 void fn_2_38A40(void);
-void fn_2_6AF80(s32 index, u8 value);
-s32 fn_2_6AFD4(s32 index);
+void mapActor_setResult(s32 index, u8 value);
+s32 mapActor_takeResult(s32 index);
 extern u8 *lbl_2_bss_1A823C;
 
 // Work area behind menuWork (the 0x190000 window).
@@ -885,24 +885,24 @@ s32 challengeScript_step(void) {
                 fn_2_72054(0, 0xC);
                 challengeState->_16C0 = *(s16 *)&challengeState->_1607[0x16BE - 0x1607];
             } else {
-                fn_2_6AF80(0, 1);
+                mapActor_setResult(0, 1);
             }
             advanceScript(1);
             continue;
         case CS_OP_08:
-            if (fn_2_6AFD4(0) == TRUE) {
+            if (mapActor_takeResult(0) == TRUE) {
                 advanceScript(1);
             }
             break;
         case CS_OP_START_405B4:
-            startScriptChild(item, fn_2_405B4);
+            startScriptChild(item, mapEvent_raiseCaptainMarker);
             advanceScript(1);
             continue;
         case CS_OP_WAIT_405B4:
             waitForScriptChild(item);
             break;
         case CS_OP_START_4041C:
-            startScriptChild(item, fn_2_4041C);
+            startScriptChild(item, mapEvent_markCaptainNode);
             advanceScript(1);
             continue;
         case CS_OP_WAIT_4041C:
@@ -922,7 +922,7 @@ s32 challengeScript_step(void) {
             break;
         case CS_OP_START_3FA14:
             if (*(s16 *)challengeState->_43BE < 999) {
-                startScriptChild(item, fn_2_3FA14);
+                startScriptChild(item, mapEvent_countCoinsUp);
             } else {
                 menuWork->counterDone = TRUE;
                 item->childDone = TRUE;
@@ -934,7 +934,7 @@ s32 challengeScript_step(void) {
             break;
         case CS_OP_START_3F66C:
             if (*(s16 *)challengeState->_43BE > 0) {
-                startScriptChild(item, fn_2_3F66C);
+                startScriptChild(item, mapEvent_countCoinsDown);
             } else {
                 menuWork->counterDone = TRUE;
                 item->childDone = TRUE;
@@ -959,7 +959,7 @@ s32 challengeScript_step(void) {
             waitForScriptChild(item);
             break;
         case CS_OP_START_3FDE0:
-            startScriptChild(item, fn_2_3FDE0);
+            startScriptChild(item, mapEvent_openNextArea);
             advanceScript(1);
             continue;
         case CS_OP_WAIT_3FDE0:
@@ -970,7 +970,7 @@ s32 challengeScript_step(void) {
             advanceScript(1);
             continue;
         case CS_OP_20:
-            if (fn_2_6AFD4(1) == 1) {
+            if (mapActor_takeResult(1) == 1) {
                 advanceScript(1);
             }
             break;
@@ -985,7 +985,7 @@ s32 challengeScript_step(void) {
             advanceScript(1);
             continue;
         case CS_OP_22:
-            if (fn_2_6AFD4(0) == TRUE) {
+            if (mapActor_takeResult(0) == TRUE) {
                 advanceScript(1);
             }
             break;
@@ -1015,7 +1015,7 @@ s32 challengeScript_step(void) {
             }
             break;
         case CS_OP_START_3F29C:
-            startScriptChild(item, fn_2_3F29C);
+            startScriptChild(item, mapEvent_breakBarrier);
             menuWork->savedOpcode = *SCRIPT();
             advanceScript(1);
             continue;
@@ -1026,63 +1026,63 @@ s32 challengeScript_step(void) {
             }
             break;
         case CS_OP_START_3EA44:
-            startScriptChild(item, fn_2_3EA44);
+            startScriptChild(item, mapEvent_playerBeatsHostAnim);
             advanceScript(1);
             continue;
         case CS_OP_WAIT_3EA44:
             waitForScriptChild(item);
             break;
         case CS_OP_START_3E7EC:
-            startScriptChild(item, fn_2_3E7EC);
+            startScriptChild(item, mapEvent_hostBeatsPlayerAnim);
             advanceScript(1);
             continue;
         case CS_OP_WAIT_3E7EC:
             waitForScriptChild(item);
             break;
         case CS_OP_START_3E918:
-            startScriptChild(item, fn_2_3E918);
+            startScriptChild(item, mapEvent_playerTiesHostAnim);
             advanceScript(1);
             continue;
         case CS_OP_WAIT_3E918:
             waitForScriptChild(item);
             break;
         case CS_OP_START_3F188:
-            startScriptChild(item, fn_2_3F188);
+            startScriptChild(item, mapEvent_playerWinAnim);
             advanceScript(1);
             continue;
         case CS_OP_WAIT_3F188:
             waitForScriptChild(item);
             break;
         case CS_OP_START_3F004:
-            startScriptChild(item, fn_2_3F004);
+            startScriptChild(item, mapEvent_playerLoseAnim);
             advanceScript(1);
             continue;
         case CS_OP_WAIT_3F004:
             waitForScriptChild(item);
             break;
         case CS_OP_START_3EEF0:
-            startScriptChild(item, fn_2_3EEF0);
+            startScriptChild(item, mapEvent_playerTieAnim);
             advanceScript(1);
             continue;
         case CS_OP_WAIT_3EEF0:
             waitForScriptChild(item);
             break;
         case CS_OP_START_3EDD8:
-            startScriptChild(item, fn_2_3EDD8);
+            startScriptChild(item, mapEvent_playerWinAnimTimed);
             advanceScript(1);
             continue;
         case CS_OP_WAIT_3EDD8:
             waitForScriptChild(item);
             break;
         case CS_OP_START_3ECC0:
-            startScriptChild(item, fn_2_3ECC0);
+            startScriptChild(item, mapEvent_playerLoseAnimTimed);
             advanceScript(1);
             continue;
         case CS_OP_WAIT_3ECC0:
             waitForScriptChild(item);
             break;
         case CS_OP_START_3EBA8:
-            startScriptChild(item, fn_2_3EBA8);
+            startScriptChild(item, mapEvent_playerLoseAnimTimed2);
             advanceScript(1);
             continue;
         case CS_OP_WAIT_3EBA8:
@@ -1184,7 +1184,7 @@ s32 challengeScript_step(void) {
             startScriptDialogue(item,  (challengeState->captain + 0x23A), 1);
             continue;
         case CS_OP_START_3E38C:
-            child = (MenuDrawItem *)insertSceneTask(fn_2_3E38C, 2);
+            child = (MenuDrawItem *)insertSceneTask(mapEvent_openFinalAreaCutscene, 2);
             child->state = 0;
             child->frame = 0;
             item->childDone = FALSE;
@@ -1194,7 +1194,7 @@ s32 challengeScript_step(void) {
             waitForScriptChild(item);
             break;
         case CS_OP_START_3E058:
-            child = (MenuDrawItem *)insertSceneTask(fn_2_3E058, 2);
+            child = (MenuDrawItem *)insertSceneTask(mapEvent_finalAreaCutsceneAsBowser, 2);
             child->state = 0;
             child->frame = 0;
             item->childDone = FALSE;

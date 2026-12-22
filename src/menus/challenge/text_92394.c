@@ -2,21 +2,21 @@
 
 #include "C3/light/light.h"
 
-extern u8 *lbl_2_bss_340140;
+extern u8 *hugeAnimStructPtr;
 extern u8 *challengeState;
 extern u8 *menuWork;
-extern Text92394Fn lbl_2_data_30804[];
-extern Text92394Fn lbl_2_data_307F0[];
-extern Text92394Fn lbl_2_data_307F8[];
-extern Text92394Fn lbl_2_data_308B4[];
-extern u32 lbl_2_data_30900[];
+extern Text92394Fn mapObjectLoopAnimSteps[];
+extern Text92394Fn mapObjectHideSteps[];
+extern Text92394Fn mapObjectShowSteps[];
+extern Text92394Fn mapObjectStateFns[];
+extern u32 mapObjectDrawFns[];
 extern u8 inputParams[];
 
 void fn_2_8AC84(s32 slot, s32 flag);
 void removeCurrentDrawingItem(void);
 
 // .text:0x0009267C size:0x14C mapped:0x806D1710
-void fn_2_9267C(Vec *out, Vec *a, Vec *b, Vec *c, f32 t, f32 kA, f32 kB, f32 kC) {
+void springToDistance(Vec *out, Vec *a, Vec *b, Vec *c, f32 t, f32 kA, f32 kB, f32 kC) {
     Vec ab;
     Vec scaled;
     Vec cb;
@@ -37,7 +37,7 @@ void fn_2_9267C(Vec *out, Vec *a, Vec *b, Vec *c, f32 t, f32 kA, f32 kB, f32 kC)
 }
 
 // .text:0x00092654 size:0x28 mapped:0x806D16E8
-void fn_2_92654(s32 slot, u8 value) {
+void mapObject_setState(s32 slot, u8 value) {
     Text92394Entry *entry;
 
     entry = (Text92394Entry *)(challengeState + 0x21E0 + slot * 0xBC);
@@ -46,7 +46,7 @@ void fn_2_92654(s32 slot, u8 value) {
 }
 
 // .text:0x0009257C size:0xD8 mapped:0x806D1610
-void fn_2_9257C(void) {
+void mapObjects_updateTask(void) {
     s32 i;
     Text92394Entry *entry;
     u8 *flagBase;
@@ -56,7 +56,7 @@ void fn_2_9257C(void) {
     }
     for (i = 0; i < 0x1D; i++) {
         entry = (Text92394Entry *)(challengeState + 0x21E0 + i * 0xBC);
-        entry->unkB8 = lbl_2_data_308B4[entry->unkAB];
+        entry->unkB8 = mapObjectStateFns[entry->unkAB];
         entry->unkB8(entry);
     }
     flagBase = menuWork + 0x190000;
@@ -67,18 +67,18 @@ void fn_2_9257C(void) {
 }
 
 // .text:0x0009253C size:0x40 mapped:0x806D15D0
-void fn_2_9253C(Text92394Entry *entry) {
-    entry->unkB8 = lbl_2_data_308B4[entry->unkAB];
+void mapObject_runState(Text92394Entry *entry) {
+    entry->unkB8 = mapObjectStateFns[entry->unkAB];
     entry->unkB8(entry);
 }
 
 // .text:0x00092504 size:0x38 mapped:0x806D1598
-void fn_2_92504(Text92394Entry *entry) {
-    lbl_2_data_307F0[entry->state](entry);
+void mapObject_hide(Text92394Entry *entry) {
+    mapObjectHideSteps[entry->state](entry);
 }
 
 // .text:0x000924B0 size:0x54 mapped:0x806D1544
-void fn_2_924B0(Text92394Entry *entry) {
+void mapObject_hide_start(Text92394Entry *entry) {
     u32 packed;
     GXColor color;
 
@@ -90,17 +90,17 @@ void fn_2_924B0(Text92394Entry *entry) {
 }
 
 // .text:0x000924A4 size:0xC mapped:0x806D1538
-void fn_2_924A4(Text92394Entry *entry) {
+void mapObject_hide_idle(Text92394Entry *entry) {
     entry->state = 1;
 }
 
 // .text:0x0009246C size:0x38 mapped:0x806D1500
-void fn_2_9246C(Text92394Entry *entry) {
-    lbl_2_data_307F8[entry->state](entry);
+void mapObject_show(Text92394Entry *entry) {
+    mapObjectShowSteps[entry->state](entry);
 }
 
 // .text:0x000923E4 size:0x88 mapped:0x806D1478
-void fn_2_923E4(Text92394Entry *entry) {
+void mapObject_show_start(Text92394Entry *entry) {
     s32 slot;
     u8 *rec;
     Text92394Entry *slotEntry;
@@ -108,25 +108,25 @@ void fn_2_923E4(Text92394Entry *entry) {
     fn_2_8AC84(entry->slot, 1);
     slot = entry->slot;
     slotEntry = (Text92394Entry *)(challengeState + 0x21E0 + slot * 0xBC);
-    rec = *(u8 **)(lbl_2_bss_340140 + 0x2D94);
+    rec = *(u8 **)(hugeAnimStructPtr + 0x2D94);
     if (rec != NULL) {
         slotEntry->unkA6 = 0;
-        *(u32 *)(rec + slot * 0x28) = lbl_2_data_30900[0];
+        *(u32 *)(rec + slot * 0x28) = mapObjectDrawFns[0];
     }
     entry->state = 1;
 }
 
 // .text:0x000923D8 size:0xC mapped:0x806D146C
-void fn_2_923D8(Text92394Entry *entry) {
+void mapObject_show_idle(Text92394Entry *entry) {
     entry->state = 2;
 }
 
 // .text:0x000923CC size:0xC mapped:0x806D1460
-void fn_2_923CC(Text92394Entry *entry) {
+void mapObject_show_idle2(Text92394Entry *entry) {
     entry->state = 2;
 }
 
 // .text:0x00092394 size:0x38 mapped:0x806D1428
-void fn_2_92394(Text92394Entry *entry) {
-    lbl_2_data_30804[entry->state](entry);
+void mapObject_loopAnim(Text92394Entry *entry) {
+    mapObjectLoopAnimSteps[entry->state](entry);
 }

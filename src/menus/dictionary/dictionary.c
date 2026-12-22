@@ -996,7 +996,7 @@ s32 fn_2_5597C(void) {
 static inline void finishDictionaryFrame(void) {
     if (hugeAnimStruct._307A == 2) {
         if (challengeState->_44F2 != 4) {
-            fn_2_68E68();
+            mapActors_updateModels();
         }
         fn_2_47FF8();
         if (challengeState->_44F2 != 4) {
@@ -1055,10 +1055,10 @@ void dictionaryScreen(void) {
     case 2:
         insertSceneTask(menuMusicTask, 2);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        fn_2_6ACF4();
+        mapActors_reset();
         insertSceneTask(fn_2_71F60, 2);
         v.x = v.y = v.z = 0.0f;
-        fn_2_6AB3C(0, &v, 0.0f);
+        mapActor_placeFacingCenter(0, &v, 0.0f);
         fn_2_72054(0, 0);
         WA(0x162992) = 0;
         menuNumber[0] = MENU_HEADER_DICTIONARY;
@@ -1331,7 +1331,7 @@ void dictionary_loadTask(void) {
         MenuTableTask *inserted;
 
         WBH(0x197746) = 1;
-        inserted = (MenuTableTask *)insertSceneTask(fn_2_8E8A4, 2);
+        inserted = (MenuTableTask *)insertSceneTask(mapModels_loadToadsworthTask, 2);
         inserted->phase = 0;
         inserted->_16 = 0xC;
         item->childState = 0;

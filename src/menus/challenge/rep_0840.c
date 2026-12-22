@@ -10,11 +10,11 @@ extern ChallengeState *challengeState;
 extern u8 *menuWork;
 
 extern void fn_2_72054(s32 arg0, s32 arg1);
-extern void fn_2_92654(s32 arg0, s32 arg1);
+extern void mapObject_setState(s32 arg0, s32 arg1);
 extern void playMenuSound(s32 arg0);
-extern s32 fn_2_6AF9C(s32 arg0);
-extern void fn_2_6AF80(s32 arg0, s32 arg1);
-extern void fn_2_6AABC(s32 arg0, Vec *arg1);
+extern s32 mapActor_hasLanded(s32 arg0);
+extern void mapActor_setResult(s32 arg0, s32 arg1);
+extern void mapActor_placeAt(s32 arg0, Vec *arg1);
 extern void *memcpy(void *dest, const void *src, size_t n);
 
 // Per-node step counter and frame timer this scene keeps in its drawing node.
@@ -41,16 +41,16 @@ void fn_2_3BD88(void) {
         case 2:
             if (SCENE_TIMER(item) == 0xc) {
                 if (challengeState->_16C2 == 0x12) {
-                    fn_2_92654(0x19, 9);
+                    mapObject_setState(0x19, 9);
                 } else {
-                    fn_2_92654(0x1a, 9);
+                    mapObject_setState(0x1a, 9);
                 }
             }
             if (SCENE_TIMER(item)-- == 0) {
                 playMenuSound(0xb);
             }
-            if (fn_2_6AF9C(0) == 1) {
-                fn_2_6AF80(0, 0);
+            if (mapActor_hasLanded(0) == 1) {
+                mapActor_setResult(0, 0);
                 SCENE_STEP(item) = 3;
             }
             break;
@@ -63,13 +63,13 @@ void fn_2_3BD88(void) {
             if (challengeState->_16C0 == 0x30) {
                 memcpy(&vec, &challengeMapObjectPlacements[26].pos, sizeof(Vec));
                 PSVECScale(&vec, 0.5f, &vec);
-                fn_2_6AABC(0, &vec);
-                fn_2_92654(0x1a, 9);
+                mapActor_placeAt(0, &vec);
+                mapObject_setState(0x1a, 9);
             } else {
                 memcpy(&vec, &challengeMapObjectPlacements[25].pos, sizeof(Vec));
                 PSVECScale(&vec, 0.5f, &vec);
-                fn_2_6AABC(0, &vec);
-                fn_2_92654(0x19, 9);
+                mapActor_placeAt(0, &vec);
+                mapObject_setState(0x19, 9);
             }
             SCENE_STEP(item) = 5;
             break;
@@ -79,8 +79,8 @@ void fn_2_3BD88(void) {
             SCENE_STEP(item) = 6;
             break;
         case 6:
-            if (fn_2_6AF9C(0) == 1) {
-                fn_2_6AF80(0, 0);
+            if (mapActor_hasLanded(0) == 1) {
+                mapActor_setResult(0, 0);
                 fn_2_72054(0, 4);
                 if (challengeState->_16C0 == 0x30) {
                     challengeState->_16C2 = 0x32;

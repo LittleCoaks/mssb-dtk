@@ -352,7 +352,7 @@ seen: main/C3/actor/act, main/main/graphics/shadow_map
 
 ### Parameter is copied to a second saved register before a loop (`mr r31, r30`) → match its type to the callee's, `int` against `s32`
 fn_800B3C04 passed an `int slot` to `checkObjectVisibility(s32 slot, ...)`. `s32` is `long`, so MWCC makes a converted copy with its own register and hoists it out of the loop. Declaring the parameter `s32` removed the copy (98.69 to 99.77), and swapping two initialised declarations finished it.
-The same split shows on a `u8` parameter passed to several callees: its zero-extension is reused only between uses converted to the same type. In fn_2_8D270, prototyping setHandModelAttached and fn_80014990 with `int` (fn_80014990 is defined with `int index`) let one `clrlwi` serve the last three calls, 99.79 to 99.96.
+The same split shows on a `u8` parameter passed to several callees: its zero-extension is reused only between uses converted to the same type. In mapModels_setupActor, prototyping setHandModelAttached and fn_80014990 with `int` (fn_80014990 is defined with `int index`) let one `clrlwi` serve the last three calls, 99.79 to 99.96.
 seen: main/C3/actor/act, menus/menus/challenge/challenge_map_models
 
 ### Saved-register pair swapped in both copies of an inlined helper, instructions identical → an `s32` copy of the `int` parameter for a late use
