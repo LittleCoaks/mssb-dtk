@@ -33,8 +33,10 @@ typedef enum MessageTaskPhase {
 
 
 
-u16 menuMessageComposeBuffers[2][0x100];
-u16 menuMessageNumberBuffers[2][0x100];
+// Length of the two compose and number text buffers, in u16 units.
+#define MESSAGE_BUFFER_LEN 0x100
+u16 menuMessageComposeBuffers[2][MESSAGE_BUFFER_LEN];
+u16 menuMessageNumberBuffers[2][MESSAGE_BUFFER_LEN];
 u16 menuMessageComposeLengths[2];
 u16 menuMessageNumberLengths[2];
 s32 menuMessageScriptBuffer[0x1000];
@@ -7335,7 +7337,7 @@ void menuMessage_clearComposeBuffers(void) {
     menuMessageComposeLengths[0] = 0;
     menuWork->_196FCA[1] = 1;
     menuWork->_196FCA[0] = 1;
-    for (i = 0; i < 0x100; i++) {
+    for (i = 0; i < MESSAGE_BUFFER_LEN; i++) {
         menuMessageComposeBuffers[0][i] = 0;
         menuMessageComposeBuffers[1][i] = 0;
     }
@@ -7347,7 +7349,7 @@ void menuMessage_clearComposeBuffer(s32 idx) {
 
     menuMessageComposeLengths[idx] = 0;
     menuWork->_196FCA[idx] = 1;
-    for (i = 0; i < 0x100; i++) {
+    for (i = 0; i < MESSAGE_BUFFER_LEN; i++) {
         menuMessageComposeBuffers[idx][i] = 0;
     }
 }
@@ -7365,7 +7367,7 @@ void menuMessage_appendString(s32 idx, s32 sel, u16 *p) {
         c = *p++;
         menuMessageComposeBuffers[idx][menuMessageComposeLengths[idx]] = c;
         menuMessageComposeLengths[idx]++;
-        if (menuMessageComposeLengths[idx] == 0x100) {
+        if (menuMessageComposeLengths[idx] == MESSAGE_BUFFER_LEN) {
             return;
         }
     } while (!(c & 0x4000) || (c & 0x3FFF));
@@ -7376,7 +7378,7 @@ void menuMessage_clearNumberBuffer(s32 idx) {
     s32 i;
 
     menuMessageNumberLengths[idx] = 0;
-    for (i = 0; i < 0x100; i++) {
+    for (i = 0; i < MESSAGE_BUFFER_LEN; i++) {
         menuMessageNumberBuffers[idx][i] = 0;
     }
 }
@@ -7395,7 +7397,7 @@ void menuMessage_appendToNumberBuffer(s32 idx, s32 sel, u16 *p) {
         c = *src++;
         menuMessageNumberBuffers[idx][menuMessageNumberLengths[idx]] = c;
         menuMessageNumberLengths[idx]++;
-        if (menuMessageNumberLengths[idx] == 0x100) {
+        if (menuMessageNumberLengths[idx] == MESSAGE_BUFFER_LEN) {
             return;
         }
     } while (!(c & 0x4000) || (c & 0x3FFF));
@@ -7414,7 +7416,7 @@ void menuMessage_appendNumberBuffer(s32 idx) {
         c = *src++;
         menuMessageComposeBuffers[idx][menuMessageComposeLengths[idx]] = c;
         menuMessageComposeLengths[idx]++;
-        if (menuMessageComposeLengths[idx] == 0x100) {
+        if (menuMessageComposeLengths[idx] == MESSAGE_BUFFER_LEN) {
             return;
         }
     } while (!(c & 0x4000) || (c & 0x3FFF));
