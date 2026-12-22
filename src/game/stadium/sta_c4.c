@@ -61,6 +61,17 @@ typedef enum _GARDEN_BLOCK_TYPE {
 #define GARDEN_CROWD_SEAT_COUNT 32
 #define GARDEN_CROWD_ALT_SEAT_COUNT 16
 
+// The pool rim: 20 points on the edge, then the centre, which is the last entry.
+#define GARDEN_POOL_RIM_COUNT 21
+#define GARDEN_POOL_CENTER 20
+#define GARDEN_POOL_WEDGE_COUNT 20
+
+// Crowd animation: frames in a loop and game ticks per frame, for the main and the alternate crowd.
+#define GARDEN_CROWD_FRAMES_PER_LOOP 6
+#define GARDEN_CROWD_TICKS_PER_FRAME 5
+#define GARDEN_CROWD_ALT_FRAMES_PER_LOOP 2
+#define GARDEN_CROWD_ALT_TICKS_PER_FRAME 8
+
 // The actor table: one model per kind of block, then the debris and the fountain.
 #define GARDEN_ACTOR_FIRST_DEBRIS 5
 #define GARDEN_ACTOR_FOUNTAIN 14
@@ -232,7 +243,7 @@ static GardenCameraSlot poolDrawTasks[2] = {
     { 2, peachGarden_drawFountainPool },
 };
 
-static Vec poolRimPoints[21] = {
+static Vec poolRimPoints[GARDEN_POOL_RIM_COUNT] = {
     { 1.2209f, -0.1f, 67.7082f },
     { -1.2209f, -0.1f, 67.7082f },
     { -3.5431f, -0.1f, 66.9536f },
@@ -256,27 +267,27 @@ static Vec poolRimPoints[21] = {
     { 0.0f, -0.1f, 60.0f },
 };
 
-static u8 poolWedges[20][3] = {
-    { 0x14, 0x13, 0 },
-    { 0x14, 1, 2 },
-    { 0x14, 0x10, 0x11 },
-    { 0x14, 0xC, 0xD },
-    { 0x14, 5, 6 },
-    { 0x14, 0x12, 0x13 },
-    { 0x14, 3, 4 },
-    { 0x14, 0xE, 0xF },
-    { 0x14, 0xA, 0xB },
-    { 0x14, 7, 8 },
-    { 0x14, 0x11, 0x12 },
-    { 0x14, 8, 9 },
-    { 0x14, 2, 3 },
-    { 0x14, 0xB, 0xC },
-    { 0x14, 0, 1 },
-    { 0x14, 9, 0xA },
-    { 0x14, 0xF, 0x10 },
-    { 0x14, 6, 7 },
-    { 0x14, 4, 5 },
-    { 0x14, 0xD, 0xE },
+static u8 poolWedges[GARDEN_POOL_WEDGE_COUNT][3] = {
+    { GARDEN_POOL_CENTER, 0x13, 0 },
+    { GARDEN_POOL_CENTER, 1, 2 },
+    { GARDEN_POOL_CENTER, 0x10, 0x11 },
+    { GARDEN_POOL_CENTER, 0xC, 0xD },
+    { GARDEN_POOL_CENTER, 5, 6 },
+    { GARDEN_POOL_CENTER, 0x12, 0x13 },
+    { GARDEN_POOL_CENTER, 3, 4 },
+    { GARDEN_POOL_CENTER, 0xE, 0xF },
+    { GARDEN_POOL_CENTER, 0xA, 0xB },
+    { GARDEN_POOL_CENTER, 7, 8 },
+    { GARDEN_POOL_CENTER, 0x11, 0x12 },
+    { GARDEN_POOL_CENTER, 8, 9 },
+    { GARDEN_POOL_CENTER, 2, 3 },
+    { GARDEN_POOL_CENTER, 0xB, 0xC },
+    { GARDEN_POOL_CENTER, 0, 1 },
+    { GARDEN_POOL_CENTER, 9, 0xA },
+    { GARDEN_POOL_CENTER, 0xF, 0x10 },
+    { GARDEN_POOL_CENTER, 6, 7 },
+    { GARDEN_POOL_CENTER, 4, 5 },
+    { GARDEN_POOL_CENTER, 0xD, 0xE },
 };
 
 static const Vec sprayOrigin = {0.0f, 0.5f, 60.0f};
@@ -307,7 +318,7 @@ static inline void gardenActSetSpeed(ActorObjectEntry* act, f32 speed) {
 }
 
 static inline BOOL gardenGfxFinished(UIRecord* obj) {
-    return obj->animResult == 2 ? TRUE : FALSE;
+    return obj->animResult == UI_RECORD_ANIM_DONE ? TRUE : FALSE;
 }
 
 // .text:0x000FBCD0 size:0x88 mapped:0x8073AD64
@@ -340,7 +351,7 @@ void peachGarden_loadTexture(TextureBody* info) {
 
 // .text:0x000FB3D8 size:0x7C8 mapped:0x8073A46C
 void peachGarden_drawFountainPool(void* view) {
-    f32 ringUV[21 * 2];
+    f32 ringUV[GARDEN_POOL_RIM_COUNT * 2];
     Vec toRim;
     Vec step;
     TextureBody* texture;
@@ -364,21 +375,21 @@ void peachGarden_drawFountainPool(void* view) {
     pointUV = _OSAllocFromHeap(4, 420 * (2 * sizeof(f32) + sizeof(Vec)));
     points = (Vec*)(pointUV + 420 * 2);
     count = 0;
-    for (i = 0; i < 21; i++) {
-        if (i == 20) {
+    for (i = 0; i < GARDEN_POOL_RIM_COUNT; i++) {
+        if (i == GARDEN_POOL_CENTER) {
             continue;
         }
-        PSVECSubtract(&poolRimPoints[i], &poolRimPoints[20], &toRim);
+        PSVECSubtract(&poolRimPoints[i], &poolRimPoints[GARDEN_POOL_CENTER], &toRim);
         for (j = 1; j <= 20; j++) {
             PSVECScale(&toRim, j / 22.0f, &step);
-            PSVECAdd(&poolRimPoints[20], &step, &points[count]);
+            PSVECAdd(&poolRimPoints[GARDEN_POOL_CENTER], &step, &points[count]);
             count++;
         }
     }
 
     camera = getCameraByMode(0);
     mtx = ((GardenCameraSlot*)view)->mtx;
-    projectPointsToScreen(camera, mtx, poolRimPoints, ringUV, 21, 1);
+    projectPointsToScreen(camera, mtx, poolRimPoints, ringUV, GARDEN_POOL_RIM_COUNT, 1);
     projectPointsToScreen(getCameraByMode(0), mtx, points, pointUV, 400, 1);
 
     minY = minX = 16777215.0f;
@@ -433,7 +444,7 @@ void peachGarden_drawFountainPool(void* view) {
     GXLoadPosMtxImm(mtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
 
-    for (i = 0; i < 20; i++) {
+    for (i = 0; i < GARDEN_POOL_WEDGE_COUNT; i++) {
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 43);
         GXPosition3f32(poolRimPoints[poolWedges[i][0]].x, 0.01f + poolRimPoints[poolWedges[i][0]].y,
                        poolRimPoints[poolWedges[i][0]].z);
@@ -680,14 +691,14 @@ void loadPeachGarden(void** files) {
         stadiumObjectCollision.crowd->srcTexture = (TextureBody*)g_StadiumDetails._00 + 3;
         stadiumObjectCollision.crowd->dstTexture = (TextureBody*)g_StadiumDetails._00 + 2;
         stadiumObjectCollision.crowd->fanCount = GARDEN_CROWD_SEAT_COUNT;
-        stadiumObjectCollision.crowd->framesPerLoop = 6;
-        stadiumObjectCollision.crowd->ticksPerFrame = 5;
+        stadiumObjectCollision.crowd->framesPerLoop = GARDEN_CROWD_FRAMES_PER_LOOP;
+        stadiumObjectCollision.crowd->ticksPerFrame = GARDEN_CROWD_TICKS_PER_FRAME;
         for (i = 0; i < GARDEN_CROWD_SEAT_COUNT; i++) {
             stadiumObjectCollision.crowd->fans[i].type = gardenCrowdSeats[i].type;
-            if (gardenCrowdSeats[i].frame < 6) {
+            if (gardenCrowdSeats[i].frame < GARDEN_CROWD_FRAMES_PER_LOOP) {
                 stadiumObjectCollision.crowd->fans[i].frame = gardenCrowdSeats[i].frame;
             } else {
-                stadiumObjectCollision.crowd->fans[i].frame = rand() % 6;
+                stadiumObjectCollision.crowd->fans[i].frame = rand() % GARDEN_CROWD_FRAMES_PER_LOOP;
             }
             if (gardenCrowdSeats[i].phase < 5) {
                 stadiumObjectCollision.crowd->fans[i].phase = gardenCrowdSeats[i].phase;
@@ -700,18 +711,18 @@ void loadPeachGarden(void** files) {
         stadiumObjectCollision.crowdAlt->srcTexture = (TextureBody*)g_StadiumDetails._00 + 5;
         stadiumObjectCollision.crowdAlt->dstTexture = (TextureBody*)g_StadiumDetails._00 + 4;
         stadiumObjectCollision.crowdAlt->fanCount = GARDEN_CROWD_ALT_SEAT_COUNT;
-        stadiumObjectCollision.crowdAlt->framesPerLoop = 2;
-        stadiumObjectCollision.crowdAlt->ticksPerFrame = 8;
+        stadiumObjectCollision.crowdAlt->framesPerLoop = GARDEN_CROWD_ALT_FRAMES_PER_LOOP;
+        stadiumObjectCollision.crowdAlt->ticksPerFrame = GARDEN_CROWD_ALT_TICKS_PER_FRAME;
         for (i = 0; i < GARDEN_CROWD_ALT_SEAT_COUNT; i++) {
             stadiumObjectCollision.crowdAlt->fans[i].type = gardenCrowdAltSeats[i].type;
             // BUG: both checks are reversed (compare the main crowd above), so the table's values, which
             // are all in range, are replaced by random ones.
-            if (gardenCrowdAltSeats[i].frame >= 2) {
+            if (gardenCrowdAltSeats[i].frame >= GARDEN_CROWD_ALT_FRAMES_PER_LOOP) {
                 stadiumObjectCollision.crowdAlt->fans[i].frame = gardenCrowdAltSeats[i].frame;
             } else {
-                stadiumObjectCollision.crowdAlt->fans[i].frame = rand() % 6;
+                stadiumObjectCollision.crowdAlt->fans[i].frame = rand() % GARDEN_CROWD_ALT_FRAMES_PER_LOOP;
             }
-            if (gardenCrowdAltSeats[i].phase >= 8) {
+            if (gardenCrowdAltSeats[i].phase >= GARDEN_CROWD_ALT_TICKS_PER_FRAME) {
                 stadiumObjectCollision.crowdAlt->fans[i].phase = gardenCrowdAltSeats[i].phase;
             } else {
                 stadiumObjectCollision.crowdAlt->fans[i].phase = rand() % stadiumObjectCollision.crowdAlt->ticksPerFrame;
