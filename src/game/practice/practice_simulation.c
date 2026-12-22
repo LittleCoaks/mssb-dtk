@@ -32,17 +32,11 @@
 #include "main/file/dvdsys.h"
 #include "game/match_setup/match_main.h"
 
-typedef struct PracticeProgressView {
-    /* 0x0000 */ u8 _00[0xCF4E];
-    /* 0xCF4E */ u8 levelCompleted[4][4];
-} PracticeProgressView;
-extern PracticeProgressView lbl_80354768;
 extern u8 lbl_803C6CF8[];
 extern u8 PracticeScreenFiles[];
 extern u8 lbl_80366158[];
 extern u8 animRelated[];
 extern u8 characterStaticIndexes[];
-extern u8 constantList[];
 extern u8 lineUpInfoStruct[2][9][4];
 extern void fn_80011BE4(int character);
 extern void relocateTextBank(void* arg);
@@ -207,12 +201,12 @@ void loadPracticeScreen(void) {
 void practice_loadCharacterData(void) {
     int slot, team;
 
-    g_GameLogic.battingOrderAndPositionMapping[0][0][0] = constantList[0];
-    g_GameLogic.battingOrderAndPositionMapping[1][0][0] = constantList[0];
+    g_GameLogic.battingOrderAndPositionMapping[0][0][0] = practiceLineupCharIDs[0];
+    g_GameLogic.battingOrderAndPositionMapping[1][0][0] = practiceLineupCharIDs[0];
     for (team = 0; team < TEAMS_PER_GAME; team++) {
         for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
-            g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][0] = constantList[9 + slot];
-            g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][1] = constantList[9 + slot];
+            g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][0] = practiceLineupCharIDs[9 + slot];
+            g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][1] = practiceLineupCharIDs[9 + slot];
             lineUpInfoStruct[team][slot][0] = slot;
             lineUpInfoStruct[team][slot][1] = slot;
             lineUpInfoStruct[team][slot][2] = slot;

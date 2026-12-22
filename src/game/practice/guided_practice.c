@@ -44,7 +44,7 @@ extern u8 practice_instructions_batting_level1[];
 extern u8 practice_instructions_batting_level2[];
 extern u8 practice_instructions_batting_level3[];
 
-u8 constantList[28] = {
+u8 practiceLineupCharIDs[28] = {
     0x00, 0x0D, 0x1D, 0x1E, 0x1F, 0x20, 0x18, 0x19, 0x1A, 0x01, 0x15, 0x16, 0x14, 0x17, 0x2B, 0x2C,
     0x10, 0x2D, 0x06, 0x04, 0x00, 0x09, 0x02, 0x05, 0x0A, 0x0B, 0x01, 0x00,
 };
@@ -143,9 +143,7 @@ u8 practiceMenu_baserunningPreviewChars[4] = {
     0x01, 0x00, 0x06, 0x0A,
 };
 
-s16 practiceFrameConsts = 90;
-
-s16 battingMachineWindupTimer = 90;
+s16 practicePitchDelayFrames[2] = { 90, 90 };
 
 void* practice_instructions_pitchingPtrs[4] = { practice_instructions_pitching_level0, practice_instructions_pitching_level1, practice_instructions_pitching_level2, practice_instructions_pitching_level3 };
 

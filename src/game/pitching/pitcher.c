@@ -406,7 +406,7 @@ void waitingForPitch(void) {
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_FIELDING && g_Practice.hitVariablesSetIndicator == 0) {
         return;
     }
-    if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_BASERUNNING && ((u8*)&g_Practice)[0x1EC] == 0) {
+    if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_BASERUNNING && g_Practice._1EC == 0) {
         return;
     }
     if (g_d_GameSettings.minigamesEnabled) {

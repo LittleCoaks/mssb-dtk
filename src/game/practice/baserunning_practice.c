@@ -15,10 +15,6 @@
 #include "HugeAnimStruct.h"
 #include "game/match_setup/match_transitions.h"
 
-extern u8 lbl_80354768[];
-#define PRACTICE_PROGRESS_FLAGS ((u8 (*)[4])(&lbl_80354768[0xCF4E]))
-extern u8 baserunningPractice_activeRunners[16];
-extern void *practice_instructions_baserunningPtrs[4];
 extern u8 animRelated[0x124];
 extern u8 highLevelSimulationFlag[4];
 
@@ -78,16 +74,16 @@ void baseRunningPracticeControl(void) {
 }
 
 void baserunningPracticeResetTutorialState(void) {
-    ((u8 *)&g_Practice)[0x1E8] = TRUE;
-    ((u8 *)&g_Practice)[0x1E9] = TRUE;
-    ((u8 *)&g_Practice)[0x1EA] = FALSE;
-    ((u8 *)&g_Practice)[0x1EB] = FALSE;
-    ((u8 *)&g_Practice)[0x1E7] = FALSE;
+    g_Practice._1E8 = TRUE;
+    g_Practice._1E9 = TRUE;
+    g_Practice._1EA = FALSE;
+    g_Practice._1EB = FALSE;
+    g_Practice._1E7 = FALSE;
     setTutorialState(TUTORIAL_STATE_0);
 }
 
 void fn_3_B777C(int value) {
-    ((u8 *)&g_Practice)[0x1E5] = value;
+    g_Practice._1E5 = value;
     g_Practice.unused_playCounts[2] = 0;
 }
 
@@ -164,7 +160,7 @@ void baserunningPracticeRunFrame(void) {
                 if (g_Practice.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] == 0) {
                     g_Practice.progressNeedsSave = TRUE;
                     g_Practice.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] = TRUE;
-                    PRACTICE_PROGRESS_FLAGS[g_Practice.practiceType_2][g_Practice.practiceLevel] = TRUE;
+                    lbl_80354768.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] = TRUE;
                 }
                 g_Practice.completionMenuActive = TRUE;
                 practiceResetPauseMenuState();
@@ -294,7 +290,7 @@ BOOL baserunningPracticeUpdateCompletion(void) {
         if (g_Practice.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] == 0) {
             g_Practice.progressNeedsSave = TRUE;
             g_Practice.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] = TRUE;
-            PRACTICE_PROGRESS_FLAGS[g_Practice.practiceType_2][g_Practice.practiceLevel] = TRUE;
+            lbl_80354768.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] = TRUE;
         }
         g_Practice.completionMenuActive = TRUE;
         practiceResetPauseMenuState();

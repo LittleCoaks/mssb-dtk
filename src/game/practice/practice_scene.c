@@ -34,7 +34,6 @@
 extern u8 animRelated[0x124];
 extern u8 menuNumber[0x28];
 extern u8 menuHeaderScreens[0x5D0];
-extern u8 constantList[0x1C];
 extern s16 practiceGoalHud_entries[4][4][4][2];
 extern s16 practiceGuidedMessage_textIds[16][2][3];
 extern UIRecordDescriptor practiceGoalHud_uiRecords[];
@@ -51,7 +50,6 @@ extern u16 practiceMenu_typeTitleElements[];
 extern u8 practiceMenu_typeIconOrder[];
 extern u8 charSelect_handednessIconFrames[];
 extern u8 lbl_3_data_9D50[][5];
-extern s16 practiceFrameConsts;
 
 extern void fn_80011BE4(int arg0);
 extern void fn_8004D0F0(void);

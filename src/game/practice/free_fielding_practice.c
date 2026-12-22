@@ -3,6 +3,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_freeFieldingPractice
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/practice/guided_practice.h"
 #include "game/match_setup/match_main.h"
 #include "game/match_setup/match_flow.h"
 #include "game/pitching/pitcher.h"
@@ -16,8 +17,6 @@
 #include "main/model/File_0x8001594c.h"
 
 extern u8 animRelated[0x124];
-extern u8 constantList[0x1C];
-extern s16 practiceFrameConsts;
 
 extern void fn_80011BE4(int arg0);
 
@@ -97,11 +96,11 @@ void freeFieldingPracticeLoadCharacters(void) {
 
     i = 0;
     do {
-        practice_loadCharacter(0, i, constantList[i + 9], -1);
+        practice_loadCharacter(0, i, practiceLineupCharIDs[i + 9], -1);
         if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_FIELDING) {
-            practice_loadCharacter(1, i, constantList[i + 0x12], -1);
+            practice_loadCharacter(1, i, practiceLineupCharIDs[i + 0x12], -1);
         } else {
-            practice_loadCharacter(1, i, constantList[i], -1);
+            practice_loadCharacter(1, i, practiceLineupCharIDs[i], -1);
         }
         i++;
     } while (i < 9);
@@ -278,7 +277,7 @@ void freeFieldingPracticeTransition(void) {
 }
 
 void practice_startPitchAfter90Frames(void) {
-    if (g_Pitcher.currentStateFrameCounter > practiceFrameConsts) {
+    if (g_Pitcher.currentStateFrameCounter > practicePitchDelayFrames[0]) {
         pitcherAITransitionFromPrePitchToWindup(2);
     }
 }

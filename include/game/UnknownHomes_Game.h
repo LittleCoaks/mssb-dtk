@@ -782,8 +782,14 @@ typedef struct _PracticeStruct {
     /*0x1E2*/ u8 _1E2;
     /*0x1E3*/ u8 aiBuntIndicator; // unsure
     /*0x1E4*/ u8 fieldingPlayStatus; // 0 pending, 1 counted, 2 timed out
-    artificial_padding(0x1e4, 0x1ec, u8);
-    /*0x1EC*/ u8 _1EC;
+    /*0x1E5*/ u8 _1E5; // only written, by fn_3_B777C
+    /*0x1E6*/ u8 _1E6;
+    /*0x1E7*/ u8 _1E7; // 0x1E7-0x1EB: only written, by baserunningPracticeResetTutorialState
+    /*0x1E8*/ u8 _1E8;
+    /*0x1E9*/ u8 _1E9;
+    /*0x1EA*/ u8 _1EA;
+    /*0x1EB*/ u8 _1EB;
+    /*0x1EC*/ u8 _1EC; // the pitcher never starts his windup in baserunning practice while this is 0; only ever cleared
     /*0x1ED*/ u8 _1ED;
     /*0x1EE*/ u8 baserunningPracticeBuntInd;
     /*0x1EF*/ u8 rosterID; // unsure

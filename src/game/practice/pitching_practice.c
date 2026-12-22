@@ -24,8 +24,6 @@
 #include "main/model/File_0x8001594c.h"
 
 extern u8 animRelated[0x124];
-extern u8 lbl_80354768[];
-#define PRACTICE_PROGRESS_FLAGS ((u8 (*)[4])(&lbl_80354768[0xCF4E]))
 
 // .text:0x000B6F6C size:0x110
 void baserunningPracticePrepareNextPlay(void) {
@@ -265,7 +263,7 @@ BOOL pitchingPracticeUpdateCompletion(void) {
         if (g_Practice.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] == 0) {
             g_Practice.progressNeedsSave = TRUE;
             g_Practice.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] = TRUE;
-            PRACTICE_PROGRESS_FLAGS[g_Practice.practiceType_2][g_Practice.practiceLevel] = TRUE;
+            lbl_80354768.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] = TRUE;
         }
         g_Practice.completionMenuActive = TRUE;
         practiceResetPauseMenuState();

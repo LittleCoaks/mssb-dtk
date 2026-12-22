@@ -30,9 +30,6 @@ PracticeStruct g_Practice;
 
 extern u8 animRelated[0x124];
 extern u8 highLevelSimulationFlag[4];
-extern u8 lbl_80354768[];
-#define PRACTICE_PROGRESS_FLAGS ((u8 (*)[4])(&lbl_80354768[0xCF4E]))
-extern s16 practiceFrameConsts[];
 
 extern void fn_80011BE4(int arg0);
 
@@ -166,7 +163,7 @@ void fieldingPracticeInitialization(void) {
                 if (g_Practice.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] == 0) {
                     g_Practice.progressNeedsSave = TRUE;
                     g_Practice.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] = 1;
-                    PRACTICE_PROGRESS_FLAGS[g_Practice.practiceType_2][g_Practice.practiceLevel] = 1;
+                    lbl_80354768.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] = 1;
                 }
                 g_Practice.completionMenuActive = TRUE;
                 practiceResetPauseMenuState();
@@ -313,7 +310,7 @@ BOOL fieldingPracticeUpdateCompletion(void) {
         if (g_Practice.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] == 0) {
             g_Practice.progressNeedsSave = TRUE;
             g_Practice.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] = 1;
-            PRACTICE_PROGRESS_FLAGS[g_Practice.practiceType_2][g_Practice.practiceLevel] = 1;
+            lbl_80354768.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] = 1;
         }
         g_Practice.completionMenuActive = TRUE;
         practiceResetPauseMenuState();
@@ -720,7 +717,7 @@ void battingPracticeRunFrame(void) {
                 if (g_Practice.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] == 0) {
                     g_Practice.progressNeedsSave = TRUE;
                     g_Practice.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] = 1;
-                    PRACTICE_PROGRESS_FLAGS[g_Practice.practiceType_2][g_Practice.practiceLevel] = 1;
+                    lbl_80354768.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] = 1;
                 }
                 g_Practice.completionMenuActive = TRUE;
                 practiceResetPauseMenuState();
@@ -816,7 +813,7 @@ BOOL battingPracticeUpdateCompletion(void) {
         if (g_Practice.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] == 0) {
             g_Practice.progressNeedsSave = TRUE;
             g_Practice.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] = 1;
-            PRACTICE_PROGRESS_FLAGS[g_Practice.practiceType_2][g_Practice.practiceLevel] = 1;
+            lbl_80354768.levelCompleted[g_Practice.practiceType_2][g_Practice.practiceLevel] = 1;
         }
         g_Practice.completionMenuActive = TRUE;
         practiceResetPauseMenuState();
@@ -847,7 +844,7 @@ void battingPracticePrepareNextPlay(void) {
 void battingPracticeBeginPlay(void) {
     practiceNewBatter();
     if (g_Practice.practiceLevel == 4) {
-        g_Pitcher.windupCountdownUntilBallReleased = practiceFrameConsts[1];
+        g_Pitcher.windupCountdownUntilBallReleased = practicePitchDelayFrames[1];
     }
     g_BallsStrikesOuts.storedOuts = g_BallsStrikesOuts.outs;
     g_BallsStrikesOuts.runnerIndexForEachOutThisPitch[0] = -1;

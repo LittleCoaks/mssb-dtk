@@ -21,7 +21,6 @@
 #include "C3/actor/actorAnim.h"
 #include "main/model/File_0x800bda94.h"
 #include "HugeAnimStruct.h"
-#include "menus/records/rep_0DE0.h"
 
 typedef void (*ChargeTevCallback)(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
 
@@ -86,6 +85,7 @@ typedef struct _ChargeFadeNode {
 } ChargeFadeNode;
 
 #define ANIM_OBJ(i) ((ChargeAnimActor*)hugeAnimStruct.objects[i])
+extern u8 drawBufferIndex;
 extern struct {
     u8 _00[0x28];
     u8 _28;

@@ -6,7 +6,7 @@
 #include "HugeAnimStruct.h"
 
 extern u8 animRelated[0x124];
-extern u8 constantList[0x1C];
+extern u8 practiceLineupCharIDs[0x1C];
 extern BOOL practice_loadAllGraphics(int team);
 extern void fn_8001196C(void);
 extern void fn_80011A60(void);
@@ -72,7 +72,7 @@ BOOL loadRunnerActors(void) {
     if (mode == GAME_TYPE_EXHIBITION_GAME || mode == GAME_TYPE_DEMO || mode == GAME_TYPE_CHALLENGE || (mode == GAME_TYPE_PRACTICE && g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_FIELDING)) {
         *(s16*)&animRelated[0x9E] = g_Runners[0].charID;
     } else if (mode == GAME_TYPE_PRACTICE && g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING) {
-        *(s16*)&animRelated[0x9E] = constantList[g_Practice.rosterID];
+        *(s16*)&animRelated[0x9E] = practiceLineupCharIDs[g_Practice.rosterID];
     }
 
     if (mode == GAME_TYPE_EXHIBITION_GAME || mode == GAME_TYPE_DEMO || mode == GAME_TYPE_CHALLENGE || (mode == GAME_TYPE_PRACTICE && g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_FIELDING)) {

@@ -25,12 +25,12 @@
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
 #include "main/graphics/File_0x80052694.h"
-#include "menus/records/rep_0DE0.h"
 #include "game/animation/actor_transform.h"
 #include "main/model/File_0x8001d148.h"
 #include "game/animation/scene_effects.h"
 #include "main/model/File_0x8001d0d0.h"
 
+extern u8 drawBufferIndex;
 extern void addDrawCallback(s32 arg0, void* arg1);
 
 extern u8 lbl_80366158[0x30];
