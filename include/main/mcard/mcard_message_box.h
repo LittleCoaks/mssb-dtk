@@ -73,15 +73,17 @@ typedef enum _MCARD_MESSAGE {
     MCARD_MESSAGE_WRONG_DEVICE = US_JP(65, 3),
     MCARD_MESSAGE_IO_ERROR = US_JP(66, 4),
     MCARD_MESSAGE_WRONG_SECTOR_SIZE = US_JP(67, 7),
-    MCARD_MESSAGE_CREATE_FILE_FAILED = 68,
-    MCARD_MESSAGE_CREATE_FILE_IO_ERROR,
-    MCARD_MESSAGE_SAVE_IO_ERROR,
+    MCARD_MESSAGE_CREATE_FILE_FAILED = US_JP(68, 13),
+    MCARD_MESSAGE_CREATE_FILE_IO_ERROR = US_JP(69, 61),
+#if VERSION >= VERSION_US
+    MCARD_MESSAGE_SAVE_IO_ERROR = 70,
     MCARD_MESSAGE_COPY_IO_ERROR,
     MCARD_MESSAGE_DELETE_IO_ERROR,
     MCARD_MESSAGE_ASK_PROGRESSIVE = 74,
     MCARD_MESSAGE_PROGRESSIVE_ON,
     MCARD_MESSAGE_PROGRESSIVE_OFF,
-    MCARD_MESSAGE_CLOSE_WAITING, // same text as 0, used to close the waiting message
+#endif
+    MCARD_MESSAGE_CLOSE_WAITING = US_JP(77, 69), // same text as 0, used to close the waiting message
 } MCARD_MESSAGE;
 
 /* MessageBoxOwner.menuContext: what the Challenge save menu is doing. It decides whether
@@ -124,8 +126,10 @@ typedef struct MessageBoxOwner {
     /* 0x52 */ E(u8, MCARD_CONTEXT) menuContext;
     /* 0x53 */ u8 _53;
     /* 0x54 */ u32 badBlocks;   // bit 0 for options, bits 1 to 3 for Challenge slots
+#if VERSION >= VERSION_US
     /* 0x58 */ u8 _58[4];
-} MessageBoxOwner; // size 0x5C
+#endif
+} MessageBoxOwner; // size 0x5C, 0x58 in JP
 
 extern MessageBoxOwner cardCheck;
 

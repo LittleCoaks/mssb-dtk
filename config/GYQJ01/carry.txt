@@ -1,9 +1,7 @@
 # Fixes that tools/carry_symbols.py applies on top of its pairs. The format is in its docstring.
 
-nocommon main
-nocommon game
+# menus: cssWork's slot is 0xC48 bytes. The source gives 0xC50. The code uses cssWork up to 0x66, so its size isn't the reason.
 nocommon menus
-nocommon debug
 
 # The Japanese release has one table here, with the bytes of the first of the two USA ones.
 size   game lbl_3_data_F4A8 0x28

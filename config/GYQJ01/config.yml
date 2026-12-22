@@ -3,7 +3,7 @@ object: orig/GYQJ01/sys/main.dol
 hash: c469bd027c6ca18bf9f3dd38d7388570b559a90c
 mw_comment_version: 8
 # Earlier common groups still use ordinary .bss until their boundaries are known.
-# No common_start: see nocommon in carry.txt.
+common_start: 0x8036F968
 
 symbols: config/GYQJ01/symbols.txt
 splits: config/GYQJ01/splits.txt

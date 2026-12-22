@@ -44,7 +44,7 @@ The last column counts functions of `GYQE01` that appear in the same order with 
 What exists:
 
 - All five versions split and rebuild, and pass their sha1 checks.
-- `GYQE01` is linked from our source, and so is `GYQJ01` except for two files. [versions.md](versions.md) lists the differences and what is left.
+- `GYQE01` and `GYQJ01` are linked from our source. [versions.md](versions.md) lists the differences and what is left.
 - `tools/carry_symbols.py` carries the splits, symbol names and asset records from `GYQE01` to another version. It pairs functions by order and code.
 - `MatchingFor(...)` in `configure.py` lists the versions a file matches in.
 - `decompress.py` finds the RELs of any version from the table in its DOL.
@@ -71,7 +71,7 @@ Move files in their own pull request, with one commit per folder and no other ch
 
 Suggested order: `GYQJ01`, `GYQP01`, then the two demos. The Japanese release is by far the closest to `GYQE01`, so it tests the tools with the fewest real differences. The demos are nearly the same as each other.
 
-`GYQJ01` is nearly done: `text.c` and `mcard_scene.c` are left ([versions.md](versions.md)).
+`GYQJ01` is done ([versions.md](versions.md)).
 
 For each version, get the shared source to compile first, then work through the functions that differ.
 

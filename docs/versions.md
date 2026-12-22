@@ -2,7 +2,7 @@
 
 One source tree builds every version. `python configure.py --version GYQJ01` picks one; the default is `GYQE01`. Each version has its own folder in `config/` and its own output in `build/`.
 
-`GYQE01` is fully linked from source. `GYQJ01` is linked from source except for two files (see [What is left](#what-is-left)), and its sha1 check passes. Everything below is about `GYQJ01`; the other versions only split and rebuild so far.
+`GYQE01` and `GYQJ01` are fully linked from source, and their sha1 checks pass. Everything below is about `GYQJ01`; the other versions only split and rebuild so far.
 
 ## How the source handles a difference
 
@@ -34,7 +34,7 @@ Then build both versions. Put fixes in `config/GYQJ01/carry.txt`, because the sc
 
 `extract` in `carry.txt` adds an entry to `config.yml`'s `extract:` list. dtk then writes that data as a header under `build/GYQJ01/include`, and the source includes it. `text.c` does this for the Japanese disc-error texture and display lists.
 
-`nocommon` in `carry.txt` keeps the common `.bss` in one ordinary object. It can go when every file that owns some of it is linked in `GYQJ01`.
+`nocommon MODULE` in `carry.txt` keeps the module's common `.bss` in one ordinary object. Only `menus` still needs it. Without it, `captainLoadFlags` and everything after it land 8 bytes too high, because `cssWork`'s slot is 0xC48 bytes in the game and 0xC50 from the source.
 
 ## What differs in the Japanese release
 
@@ -98,7 +98,8 @@ The Japanese release was built about a month before the USA one. Most difference
 | `disk_read.c` | `ReadOffset` isn't volatile, and `ReadBits` uses the field for the number of bits left where the USA release has a local variable |
 | `sprt.c` | Fog is turned off with `SetFogNone` in place of `GXSetFog` |
 | `mcard.c` | `mcardCheckFile` stores the serial number only if none is stored. In the USA release the caller decides |
-| `mcard_scene.c` | Other steps and messages when a card is full, damaged or taken out. The save's title and comment are plain strings, and the icon has no header before it |
+| `mcard_scene.c` | Added: turning off the reset combination while a save is written, retry questions after a failed save, and their messages for read and write errors. Several steps of `memoryCardTask` and `memoryCardCheckTask` are different, so their step numbers are too. The startup check doesn't test the loaded save for impossible values. The save's title and comment are plain strings, and the icon has no header before it |
+| `mcard_message_box.c` | The message table has 70 entries, against 78. `cardCheck` is 4 bytes smaller |
 | `text.c` | Added: the alternate font, the Y offsets, and widths for the large font. The Japanese width table covers one range of glyphs in the two small fonts. Two control codes don't exist and the strings a code can insert start two lower. The disc-error screens use cells of 18 by 18, with their own texture, grids and display lists |
 | `debug_menu.c` | Added: loading the character files ahead of time |
 | `build_date.c` | The date |
@@ -106,8 +107,7 @@ The Japanese release was built about a month before the USA one. Most difference
 
 ## What is left
 
-| File | What doesn't match | Why |
-|---|---|---|
-| `src/main/mcard/mcard_scene.c` | `memoryCardTask` (82.6%), `memoryCardCheckTask` (74.4%) | Both are state machines with other states. `memoryCardTask` has 49 states against 47, and from state 7 on most are renumbered. The other eight functions match |
+All files are linked and match. Two things in the config are still open:
 
-For this file, the build links the original code that dtk splits from the game.
+- `nocommon menus` (see "The config files").
+- A few symbols have no counterpart in the other release and keep automatic names. `carry_symbols.py` prints how many.

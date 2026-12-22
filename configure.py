@@ -688,7 +688,7 @@ config.libs = [
             Object(Matching, "main/model/body_physics.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/graphics/screen_capture.c", extra_cflags=["-cpp_exceptions on", "-common on"]),
             Object(Matching, "main/graphics/shadow_blob.c", extra_cflags=["-cpp_exceptions on", "-common on"]),
-            Object(MatchingFor("GYQE01"), "main/mcard/mcard_scene.c",
+            Object(Matching, "main/mcard/mcard_scene.c",
                    extra_cflags=["-cpp_exceptions on", f"-i build/{config.version}/include"]),
             Object(Matching, "main/mcard/save_data.c", extra_cflags=["-cpp_exceptions on", "-common on"]),
             Object(Matching, "main/challenge/cap_application.c", extra_cflags=["-cpp_exceptions on"]),
