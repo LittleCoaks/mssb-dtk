@@ -86,6 +86,12 @@ typedef enum _MINIGAME_RANK_BY {
     MINIGAME_RANK_BY_GRAND_PRIX_PREV_TOTAL = 2
 } MINIGAME_RANK_BY;
 
+// Results of exitMenu_main (match_setup/match_end.c), the "quit?" prompt. Its own header is outside the minigame folder.
+typedef enum _MINIGAME_EXIT_PROMPT_RESULT {
+    MINIGAME_EXIT_PROMPT_CONFIRM = 1, // leave
+    MINIGAME_EXIT_PROMPT_CANCEL = 2   // stay
+} MINIGAME_EXIT_PROMPT_RESULT;
+
 typedef struct _MinigameResultsScene {
     u8 _00[0x18];
     u16 _18;

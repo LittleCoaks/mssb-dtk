@@ -1018,11 +1018,11 @@ void minigameSelectSwitcher(void) {
         break;
     case MINIGAME_SELECT_STEP_EXIT_PROMPT:
         switch (exitMenu_main(g_Controls[g_System.titlePort].newButtonInput)) {
-        case 1:
+        case MINIGAME_EXIT_PROMPT_CONFIRM:
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic.gameStatusStep++;
             break;
-        case 2:
+        case MINIGAME_EXIT_PROMPT_CANCEL:
             g_GameLogic.gameStatusStep = MINIGAME_SELECT_STEP_MENU;
             break;
         }
@@ -1191,11 +1191,11 @@ void toyFieldCharSelectSwitcher(void) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             if (g_GameLogic.framesInGameStatus_copy > 20) {
                 switch (exitMenu_main(g_Controls[g_System.titlePort].newButtonInput)) {
-                case 1:
+                case MINIGAME_EXIT_PROMPT_CONFIRM:
                     g_GameLogic.gameStatusStep = TOY_FIELD_CHAR_SELECT_STEP_BACK_FADE_OUT;
                     g_GameLogic.framesInGameStatus_copy = 0;
                     break;
-                case 2:
+                case MINIGAME_EXIT_PROMPT_CANCEL:
                     g_GameLogic.gameStatusStep = TOY_FIELD_CHAR_SELECT_STEP_PICK;
                     break;
                 }
@@ -1372,7 +1372,7 @@ void minigameCharSelectUpdate(void) {
                             goto afterMove0;
                         }
                         g_GameLogic.framesInGameStatus_copy = 0;
-                        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_3;
+                        g_GameLogic.gameStatusStep = TOY_FIELD_CHAR_SELECT_STEP_EXIT_PROMPT;
                         sndFXStartEx(0x1B9, menuFxVolumes[2], 0x3F, SND_STUDIO_DEFAULT);
                         return;
                     }
@@ -1735,7 +1735,7 @@ void minigameCharSelectUpdate(void) {
             g_Minigame.targetParticipantCount = (minigameParticipantCounts + g_Minigame.GameMode_MiniGame * 5)[(s8)g_Minigame.selectedDifficulty];
         }
     } else if (g_GameLogic.framesInGameStatus_copy > 90) {
-        g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_6;
+        g_GameLogic.gameStatusStep = TOY_FIELD_CHAR_SELECT_STEP_START_FADE_OUT;
         g_GameLogic.framesInGameStatus_copy = 0;
     }
     if (g_d_GameSettings.exhibitionMatchInd != FALSE) {
@@ -3119,11 +3119,11 @@ void postMinigame(void) {
         break;
     case MINIGAME_PAUSE_STATE_QUIT_PROMPT:
         switch (exitMenu_main(g_Controls[pauseControl.port].newButtonInput)) {
-        case 1:
+        case MINIGAME_EXIT_PROMPT_CONFIRM:
             g_GameLogic.framesInGameStatus_copy = 0;
             pauseControl.state = MINIGAME_PAUSE_STATE_QUIT;
             break;
-        case 2:
+        case MINIGAME_EXIT_PROMPT_CANCEL:
             pauseControl.state = MINIGAME_PAUSE_STATE_MENU;
             break;
         }
@@ -3293,11 +3293,11 @@ void minigamePause(void) {
         break;
     case MINIGAME_PAUSE_STATE_QUIT_PROMPT:
         switch (exitMenu_main(g_Controls[pauseControl.port].newButtonInput)) {
-        case 1:
+        case MINIGAME_EXIT_PROMPT_CONFIRM:
             g_GameLogic.framesInGameStatus_copy = 0;
             pauseControl.state = MINIGAME_PAUSE_STATE_QUIT;
             break;
-        case 2:
+        case MINIGAME_EXIT_PROMPT_CANCEL:
             pauseControl.state = MINIGAME_PAUSE_STATE_MENU;
             break;
         }
