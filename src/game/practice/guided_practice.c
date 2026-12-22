@@ -86,9 +86,12 @@ u8 practiceMenu_types[8] = {
     0x00, 0x01, 0x02, 0x03, 0x04, 0x00, 0x00, 0x00,
 };
 
-u8 practice_subMenus[28] = {
-    0x04, 0x00, 0x01, 0x02, 0x03, 0x04, 0x00, 0x01, 0x02, 0x03, 0x04, 0x00, 0x01, 0x02, 0x03, 0x04,
-    0x00, 0x01, 0x02, 0x03, 0x04, 0x04, 0x05, 0x06, 0x07, 0x00, 0x00, 0x00,
+PracticeSubMenu practice_subMenus[5] = {
+    { 4, { 0, 1, 2, 3 } },
+    { 4, { 0, 1, 2, 3 } },
+    { 4, { 0, 1, 2, 3 } },
+    { 4, { 0, 1, 2, 3 } },
+    { 4, { PRACTICE_LEVEL_FREE_BATTING, PRACTICE_LEVEL_FREE_PITCHING, PRACTICE_LEVEL_FREE_BAT_AND_RUNNING, PRACTICE_LEVEL_FREE_FIELDING } },
 };
 
 typedef struct PracticeCompletionMenu {
@@ -1070,7 +1073,7 @@ void practice_updateCompletionMenu(void) {
 
     switch (pauseControl.state) {
     case PRACTICE_COMPLETION_STATE_OPEN: {
-        if (g_Practice.practiceLevel == practice_subMenus[g_Practice.selectedPracticeType * 5] - 1) {
+        if (g_Practice.practiceLevel == practice_subMenus[g_Practice.selectedPracticeType].count - 1) {
             pauseControl.optionSet = PRACTICE_OPTION_SET_COMPLETION_LAST_LEVEL;
         } else {
             pauseControl.optionSet = PRACTICE_OPTION_SET_COMPLETION;
@@ -1259,7 +1262,7 @@ void practice_updatePauseMenu(void) {
     case PRACTICE_PAUSE_STATE_OPEN:
         if (g_Practice.selectedPracticeType == PRACTICE_TYPE_FREEPLAY) {
             pauseControl.optionSet = PRACTICE_OPTION_SET_PAUSE_FREEPLAY;
-        } else if (g_Practice.practiceLevel == practice_subMenus[g_Practice.selectedPracticeType * 5] - 1) {
+        } else if (g_Practice.practiceLevel == practice_subMenus[g_Practice.selectedPracticeType].count - 1) {
             pauseControl.optionSet = PRACTICE_OPTION_SET_PAUSE_LAST_LEVEL;
         } else {
             pauseControl.optionSet = PRACTICE_OPTION_SET_PAUSE;

@@ -34,7 +34,6 @@
 
 extern u8 menuFxVolumes[];
 extern SceneChangeState sceneTransition;
-extern u8 practice_subMenus[][5];
 extern u8 practiceMenu_types[];
 extern u8 practiceMenu_baserunningPreviewChars[];
 extern int getCursorCharacter(int team);
@@ -355,10 +354,10 @@ void practice_subMenu_stateHandling(void) {
 // .text:0x000B5090 size:0x154
 void practice_subMenu_handleInput(void) {
     InputStruct* input = &g_Controls[g_Practice.playerPort];
-    int count = practice_subMenus[g_Practice.selectedPracticeType][0];
+    int count = practice_subMenus[g_Practice.selectedPracticeType].count;
 
     if (input->newButtonInput & INPUT_BUTTON_A) {
-        g_Practice.practiceLevel = practice_subMenus[g_Practice.selectedPracticeType][g_Practice.subMenuCursor + 1];
+        g_Practice.practiceLevel = practice_subMenus[g_Practice.selectedPracticeType].levels[g_Practice.subMenuCursor];
         sndFXStartEx(0x1B8, menuFxVolumes[1], 0x3F, SND_STUDIO_DEFAULT);
         updatePracticeTransitionState(PRACTICE_STATE_3);
     } else if (input->newButtonInput & INPUT_BUTTON_B) {

@@ -31,6 +31,12 @@ typedef struct PracticeProgressView {
 } PracticeProgressView;
 extern PracticeProgressView lbl_80354768;
 
+typedef struct _PracticeSubMenu {
+    /*0x0*/ u8 count;
+    /*0x1*/ u8 levels[4]; // practiceLevel of each entry
+} PracticeSubMenu; // size: 0x5
+
+extern PracticeSubMenu practice_subMenus[5]; // by practice type
 extern u8 practiceLineupCharIDs[28]; // [0..8] and [18..26] team 1, [9..17] team 0
 extern u8 baserunningPractice_activeRunners[16]; // [practiceLevel * 4 + runner]
 extern s16 practicePitchDelayFrames[2]; // [0] free practice, [1] batting practice level 4
