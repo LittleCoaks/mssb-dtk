@@ -39,7 +39,7 @@ typedef enum _MENU_ENTRY {
     /* 9 */ MENU_ENTRY_BOOT,             // cold boot: MENU_SCREEN_TITLE
 } MENU_ENTRY;
 
-// Frames of the scene change between menu screens (changeScene).
+// Frames for a usual changeScene fade (the frame count changeScene takes). The title screen also uses it for its move to the demo match.
 #define MENU_SCENE_DURATION 6
 
 // Tags for loadUIContainer and unregisterUIContainer, shared by the main menu and the

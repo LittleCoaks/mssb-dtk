@@ -38,7 +38,7 @@
 
 // Frames the largeMenuTable timer waits for a show or hide to finish.
 #define DICTIONARY_WAIT_FRAMES 0x10
-// Text bank ids of the intro: the title and the text, each + entry row.
+// String indexes in TEXT_BANK_RECORDS (not bank ids) for the intro title and the intro text, each + entry row.
 #define DICTIONARY_TEXT_INTRO_TITLE_BASE 0x213
 #define DICTIONARY_TEXT_INTRO_BASE 0x215
 

@@ -87,7 +87,8 @@ void calcGrandPrixPoints(void *dst, void *src);
 // Rows of recordsLayout, passed to largeMenuTable_addEntries.
 #define RECORDS_LAYOUT_ROWS 0x2E0
 
-// Frames a Records show or hide takes; the largeMenuTable timer counts them.
+// Frames a Records show or hide takes; the largeMenuTable timer counts them. Also the waits for a
+// popup to open or close, and the pause before the MVP profile opens.
 #define RECORDS_WAIT_FRAMES 0x10
 
 // Menu headers of the Records sub-screens, set with SET_MENU. MENU_HEADER_RECORDS is the Records menu itself.
@@ -155,7 +156,7 @@ enum {
 
 // Frames an entry stays shown after its hide request (updatePlainRecord and the other entries that hide on a timer).
 #define RECORDS_HIDE_DELAY_FRAMES 0x28
-// Frames a ranking row or portrait stays shown after its hide request.
+// Frames a ranking row, portrait, emerald, coin or grade part stays shown after its hide request.
 #define RECORDS_RANKING_HIDE_DELAY_FRAMES 0x1A
 
 // Nothing sets OPEN_DEBUG_MENU.
