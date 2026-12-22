@@ -31,8 +31,6 @@ u8 menuSoundVolumes[0x48] = {
 
 AudioGroupRequest menuSoundGroupRequest = { 0x25, (void (*)(AudioGroupRequest*))onMenuSoundGroupLoaded, NULL };
 
-extern u16 characterSelectedSounds[0x22];
-extern u16 menuSoundIDs[];
 
 void requestMenuSoundGroupLoad(void* item) {
     menuSoundGroupRequest.task = item;

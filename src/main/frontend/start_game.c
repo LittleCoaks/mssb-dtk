@@ -13,9 +13,8 @@
 #include "menus/system/menu_screen.h"
 #include "main/frontend/menu_header.h"
 #include "main/frontend/game_set_up_step.h"
+#include "main/frontend/menu_numbers.h"
 
-extern MenuNumber menuNumber;
-extern MenuScreenInfo menuHeaderScreens[];
 GameSetupScreenState gameSetupScreenState;
 
 /* Byte view of gameSettings, whose fields past 0x33 are not yet named. */

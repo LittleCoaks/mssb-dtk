@@ -10,6 +10,7 @@
 #include "main/team_management/orderchange.h"
 #include "main/frontend/menu_header.h"
 #include "main/frontend/game_settings_screen.h"
+#include "main/frontend/menu_numbers.h"
 
 u8 unused_gameSettingsCopy[0x10];
 UIRecordDescriptor gameSetupUIRecords[90] = {
@@ -250,8 +251,6 @@ void gameSetup_finishChange(MenuScene* scene, int port) {
     }
 }
 
-extern MenuNumber menuNumber;
-extern MenuScreenInfo menuHeaderScreens[];
 
 static inline void animateRowSelection(MenuScene* scene, u8 row, s8 selection) {
     switch (row) {

@@ -6,7 +6,6 @@
 #include "main/text/text.h"
 #include "game/UnknownHomes_Game.h"
 
-extern UIRecordDescriptor starMissionMenuUIRecords[];
 
 void starMenu(void) {
     MenuScene* scene = (MenuScene*)currentDrawingItem;

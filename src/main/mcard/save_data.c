@@ -15,10 +15,6 @@
 
 #define ROSTER_SLOT_EMPTY 0x36
 
-extern u8 g_MinigameRecords[0x454];
-extern s16 variantPairs[9][5];
-extern s8 recruitVariantGroups[10][5];
-
 
 u16 memoryCardTimer;
 

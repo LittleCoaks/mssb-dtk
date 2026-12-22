@@ -53,7 +53,7 @@ SystemState g_System;
 static u8 drawCallbackLists[0x80];
 
 /* .sbss, declared in reverse address order (MWCC emits .sbss last-declared first). */
-void* menuControlVariables;
+MenuControl* menuControlVariables;
 u8 lbl_803CBBC4[8];
 u8 resetButtonPressed;
 u8 resetComboTriggered;

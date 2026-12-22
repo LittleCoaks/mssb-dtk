@@ -20,13 +20,14 @@
 #include "main/frontend/menu_header.h"
 #include "main/frontend/game_set_up_step.h"
 #include "main/sound/File_0x80021410.h"
+#include "main/frontend/menu_numbers.h"
 
 
 /* .sbss is laid out in reverse declaration order. The first two are read only
  * by menus.rel; docs/splits.md, "Fifth pass", says why they are here. */
 u8 startupCardCheckDone;
 u8 lbl_803CBCD8[8];
-s8 swapLineupSlot[TEAMS_PER_GAME][4];
+LineUpInfo swapLineupSlot[TEAMS_PER_GAME];
 u8 swapRosterSlot[4];
 u8 startMatchConfirmStep;
 u8 unused_swapStarted;
@@ -35,7 +36,7 @@ u8 unused_swapStarted;
  * "Fifth pass"). */
 CharacterStats swapCharacterStats[TEAMS_PER_GAME];
 MatchInfo_s g_MatchInfo;
-s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
+LineUpInfo lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 CharacterStats inMemRoster[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 MessageBoxOwner cardCheck;
 
@@ -475,7 +476,6 @@ void teamManagement_takeInputs(s32 playerIndex) {
     }
 }
 
-extern menuControlStruct* menuControlVariables;
 
 u8 teamManagement_swapCharacters(u8 charSelected, u8 team) {
     s32 i;
@@ -486,7 +486,7 @@ u8 teamManagement_swapCharacters(u8 charSelected, u8 team) {
             if (i == g_TeamManagement.teamManagement_cursorPos[team] - 1) {
                 swapRosterSlot[team] = i;
                 copyCharacterStats(&swapCharacterStats[team], &inMemRoster[team][swapRosterSlot[team]]);
-                swapLineupSlot[team][2] = lineUpInfoStruct[team][swapRosterSlot[team]][2];
+                swapLineupSlot[team].fieldingPosition = lineUpInfoStruct[team][swapRosterSlot[team]].fieldingPosition;
                 memcpy(swapHighChemTeammates[team], Static_Stats_Tables.highChemTeammates[team][swapRosterSlot[team]], 9);
                 memcpy(swapCharIsStarred[team], Static_Stats_Tables.charIsStarred[team], 9);
             }
@@ -496,11 +496,11 @@ u8 teamManagement_swapCharacters(u8 charSelected, u8 team) {
             if (i == g_TeamManagement.teamManagement_cursorPos[team] - 1) {
                 if (g_TeamManagement.rosterView[team] == ROSTER_VIEW_BATTING_ORDER) {
                     copyCharacterStats(&inMemRoster[team][swapRosterSlot[team]], &inMemRoster[team][i]);
-                    lineUpInfoStruct[team][swapRosterSlot[team]][2] = lineUpInfoStruct[team][i][2];
+                    lineUpInfoStruct[team][swapRosterSlot[team]].fieldingPosition = lineUpInfoStruct[team][i].fieldingPosition;
                     memcpy(Static_Stats_Tables.highChemTeammates[team][swapRosterSlot[team]],
                            Static_Stats_Tables.highChemTeammates[team][i], 9);
                     copyCharacterStats(&inMemRoster[team][i], &swapCharacterStats[team]);
-                    lineUpInfoStruct[team][i][2] = swapLineupSlot[team][2];
+                    lineUpInfoStruct[team][i].fieldingPosition = swapLineupSlot[team].fieldingPosition;
                     old = swapHighChemTeammates[team][i];
                     swapHighChemTeammates[team][i] = swapHighChemTeammates[team][swapRosterSlot[team]];
                     swapHighChemTeammates[team][swapRosterSlot[team]] = old;
@@ -513,9 +513,9 @@ u8 teamManagement_swapCharacters(u8 charSelected, u8 team) {
                     g_TeamManagement.swapSlots[team][1] = i;
                 } else {
                     g_TeamManagement.swapSlots[team][0] = swapRosterSlot[team];
-                    lineUpInfoStruct[team][swapRosterSlot[team]][2] = lineUpInfoStruct[team][i][2];
+                    lineUpInfoStruct[team][swapRosterSlot[team]].fieldingPosition = lineUpInfoStruct[team][i].fieldingPosition;
                     g_TeamManagement.swapSlots[team][1] = i;
-                    lineUpInfoStruct[team][i][2] = swapLineupSlot[team][2];
+                    lineUpInfoStruct[team][i].fieldingPosition = swapLineupSlot[team].fieldingPosition;
                 }
             }
         }
@@ -613,9 +613,7 @@ void initTeamManagementScreen(void) {
 /* File_0x80047fe4.c's own view of g_TeamManagement is merged into the
  * declaration at the top of this file. */
 
-extern MenuNumber menuNumber;
 extern u8 lbl_803CBD24[8];
-extern menuControlStruct *menuControlVariables;
 extern void teamManagement_takeInputs(s32 player);
 
 void updateTeamManagementProcess(void) {
@@ -741,8 +739,8 @@ void updateTeamManagementProcess(void) {
                     g_TeamManagement.teamMenuType[g_TeamManagement.playerWhoPaused] != TEAM_MENU_TYPE_STAR_MISSIONS) {
                     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                         g_Challenge.savedLineup[i].charID = inMemRoster[0][i].stats.CharID;
-                        g_Challenge.savedLineup[i].battingOrder = lineUpInfoStruct[0][i][1];
-                        g_Challenge.savedLineup[i].fieldingPosition = lineUpInfoStruct[0][i][2];
+                        g_Challenge.savedLineup[i].battingOrder = lineUpInfoStruct[0][i].battingOrder;
+                        g_Challenge.savedLineup[i].fieldingPosition = lineUpInfoStruct[0][i].fieldingPosition;
                         g_Challenge.savedLineup[i].handedness =
                             inMemRoster[0][i].stats.BattingStance + (inMemRoster[0][i].stats.FieldingArm << 1);
                     }

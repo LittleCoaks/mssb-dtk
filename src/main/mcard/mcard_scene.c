@@ -227,7 +227,6 @@ enum {
     READ_SAVE_FINISH,
 };
 
-extern u8 g_MinigameRecords[0x454];
 
 extern u64 cardSerials[4];
 extern ARQRequest saveBackupRequest;

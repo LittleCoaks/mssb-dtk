@@ -67,5 +67,6 @@ extern u32 saveBannerSize;
 extern u32 saveIconSize;
 
 void calcSaveFileSize(void);
+extern u8 g_MinigameRecords[0x454]; // a MinigameRecords (minigame_framework.c)
 
 #endif // !__MCARD_SAVE_H_

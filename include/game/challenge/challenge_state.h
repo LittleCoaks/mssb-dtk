@@ -75,7 +75,7 @@ typedef struct _ChallengeTrackingStruct {
 // Saved Challenge-mode lineup slot.
 typedef struct _SavedChallengeSlot {
     /*0x0*/ s16 charID;
-    /*0x2*/ u8 battingOrder;
+    /*0x2*/ s8 battingOrder;
     /*0x3*/ union {
         u8 fieldingPosition;
         E(s8, FIELDING_POSITION) signedFieldingPosition;

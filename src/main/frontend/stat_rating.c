@@ -1,6 +1,7 @@
 #include <string.h>
 #include "mssbTypes.h"
 #include "game/minigame/minigame_framework.h"
+#include "main/frontend/stat_rating.h"
 
 // .text 0x8006C100-0x8006C398: one translation unit by its literal pool (docs/splits.md,
 // 2026-11-20): the solo Grand Prix score. An input holds the raw score of each of the six

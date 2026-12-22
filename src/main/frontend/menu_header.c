@@ -4,6 +4,7 @@
 #include "main/ui/File_0x800363d8.h"
 #include "main/text/text.h"
 #include "main/frontend/menu_header.h"
+#include "main/frontend/menu_numbers.h"
 
 // 0x800531D0-0x800542C4: menuHeader_updateTicker, menuHeader_update and initMenuHeaderScene, with the
 // .data table that only initMenuHeaderScene reads (docs/splits.md, round 4).
@@ -21,7 +22,6 @@
 // Record 5 (layout element 0xF0) is the title: a texture, which overrideUIPartTexture takes from
 // frame titleFrame of element 0xEF. The ticker strings are the only font text here.
 
-extern MenuNumber menuNumber;
 
 #define REC(node, h) ((UIRecord *)graphicsRelatedArray[((MenuScene *)(node))->firstHandle + (h)].object)
 #define REC_AT(node, base, i) ((UIRecord *)graphicsRelatedArray[((MenuScene *)(node))->firstHandle + (base) + (i)].object)

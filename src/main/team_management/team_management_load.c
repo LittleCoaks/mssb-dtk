@@ -7,10 +7,8 @@
 #include "game/challenge/challenge_state.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/text/text.h"
+#include "main/team_management/team_management.h"
 
-extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
-extern UIRecordDescriptor teamManagementUIRecords[];
-extern UIRecordDescriptor teamManagementInGameUIRecords[];
 
 // The scene's records are graphicsRelatedArray[firstHandle + k].
 #define RECORD(k) ((UIRecord*)graphicsRelatedArray[((MenuScene*)scene)->firstHandle + (k)].object)
@@ -68,7 +66,7 @@ static inline void challengeFieldingAlignmentInfo(DrawingSceneStruct* scene) {
     s32 i;
 
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-        s8 lineupSlot = lineUpInfoStruct[0][i][2];
+        s8 lineupSlot = lineUpInfoStruct[0][i].fieldingPosition;
 
         overrideUIPartTexture(scene, 0x10A + lineupSlot, 1, 0x83, inMemRoster[0][i].stats.CharID);
         RECORD_AT(0xE6, i)->flags &= ~UI_FLAG_VISIBLE;

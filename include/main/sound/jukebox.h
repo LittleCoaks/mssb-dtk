@@ -14,5 +14,6 @@ JukeboxTrack* jukeboxGetCurrent(void);
 void jukeboxSetVolume(u8 left, u8 right);
 u16 jukeboxGetVolume(void);
 BOOL jukeboxTryCmd(s32 cmd);
+extern JukeboxTrack jukeboxWork[16]; // one per stream
 
 #endif // !__SOUND_JUKEBOX_H_

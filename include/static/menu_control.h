@@ -23,5 +23,6 @@ typedef struct _MenuControl {
 } MenuControl; // size: 0x38
 
 extern MenuControl g_MenuControl;
+extern MenuControl* menuControlVariables; // points to g_MenuControl
 
 #endif // __MENU_CONTROL_H_

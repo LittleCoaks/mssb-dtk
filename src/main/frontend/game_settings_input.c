@@ -11,12 +11,11 @@
 #include "musyx/musyx.h"
 #include "main/frontend/menu_header.h"
 #include "main/frontend/game_set_up_step.h"
+#include "main/frontend/menu_numbers.h"
 
 /* Byte view of gameSettings, whose fields past 0x33 are not yet named. */
 
 u32 lbl_803CBCF0;
-extern MenuNumber menuNumber;
-extern MenuScreenInfo menuHeaderScreens[];
 
 void gameSettingsControllerInputs(u8 port) {
     s32 limit;

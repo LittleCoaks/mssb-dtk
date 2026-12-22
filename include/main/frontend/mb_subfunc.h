@@ -36,5 +36,9 @@ BOOL loadTestTextFile(void);
 void setCaptainLocInRoster(void);
 int findCharacterID(int charID);
 void pushTitleSoundGroup(void);
+extern E(s16, CHAR_ID) variantPairs[9][5];
+extern E(s8, CHAR_ID) recruitVariantGroups[10][5];
+extern u16 characterSelectedSounds[33];
+extern u16 menuSoundIDs[69];
 
 #endif // !__FRONTEND_MB_SUBFUNC_H_

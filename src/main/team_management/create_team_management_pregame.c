@@ -6,8 +6,6 @@
 #include "main/frontend/game_set_up_step.h"
 
 
-extern menuControlStruct* menuControlVariables;
-
 static inline void createTeamManagementScreen(u32 priority, s8 team, u8 player) {
     insertSceneTask(updateTeamManagementProcess, priority);
     g_TeamManagement.teamManagementProcessID = 0;

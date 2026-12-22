@@ -74,7 +74,6 @@ enum {
 };
 
 extern MessageBoxState messageBox;
-extern Text00110Ctl* menuControlVariables;
 
 void mcardMessageBox_okTask(void);
 void mcardMessageBox_yesNoTask(void);

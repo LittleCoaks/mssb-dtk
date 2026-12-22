@@ -13,10 +13,9 @@
 #include "main/file/assets.h"
 #include "main/sound/File_0x80021308.h"
 #include "main/sound/jukebox.h"
+#include "main/team_management/team_management.h"
 
-extern u8 lineUpInfoStruct[2][9][4];
 extern u8 streamVolumes[][2];
-extern JukeboxTrack jukeboxWork[]; // one per stream
 
 static JukeboxTrack unqueuedStreamTracks[16];
 CursorPositions_s cursorPositions;
@@ -85,7 +84,7 @@ u8 captainIDMappings[12] = {
     CHAR_ID_DK, CHAR_ID_DIDDY, CHAR_ID_BOWSER, CHAR_ID_BOWSERJR,
 };
 
-s16 variantPairs[][5] = {
+E(s16, CHAR_ID) variantPairs[9][5] = {
     { CHAR_ID_KOOPA_GREEN, CHAR_ID_KOOPA_RED, CHAR_ID_NONE, CHAR_ID_NONE, CHAR_ID_NONE },
     { CHAR_ID_TOAD_RED, CHAR_ID_TOAD_BLUE, CHAR_ID_TOAD_YELLOW, CHAR_ID_TOAD_GREEN, CHAR_ID_TOAD_PURPLE },
     { CHAR_ID_PARATROOPA_RED, CHAR_ID_PARATROOPA_GREEN, CHAR_ID_NONE, CHAR_ID_NONE, CHAR_ID_NONE },
@@ -124,7 +123,7 @@ static u16 teamLogoCharacterSets[24][4] = {
     { CHAR_ID_DIDDY, CHAR_ID_DIXIE, CHAR_ID_BABYMARIO, CHAR_ID_BABYLUIGI },
 };
 
-u8 recruitVariantGroups[10][5] = {
+E(s8, CHAR_ID) recruitVariantGroups[10][5] = {
     { CHAR_ID_PIANTA_BLUE, CHAR_ID_PIANTA_RED, CHAR_ID_PIANTA_YELLOW, CHAR_ID_NONE, CHAR_ID_NONE },
     { CHAR_ID_NOKI_BLUE, CHAR_ID_NOKI_RED, CHAR_ID_NOKI_GREEN, CHAR_ID_NONE, CHAR_ID_NONE },
     { CHAR_ID_TOAD_RED, CHAR_ID_TOAD_BLUE, CHAR_ID_TOAD_YELLOW, CHAR_ID_TOAD_GREEN, CHAR_ID_TOAD_PURPLE },
@@ -416,8 +415,8 @@ void setupChallengeTeams(void) {
         assignBattingOrder(1);
         for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
             g_Challenge.savedLineup[slot].charID = inMemRoster[0][slot].stats.CharID;
-            g_Challenge.savedLineup[slot].battingOrder = lineUpInfoStruct[0][slot][1];
-            g_Challenge.savedLineup[slot].fieldingPosition = lineUpInfoStruct[0][slot][2];
+            g_Challenge.savedLineup[slot].battingOrder = lineUpInfoStruct[0][slot].battingOrder;
+            g_Challenge.savedLineup[slot].fieldingPosition = lineUpInfoStruct[0][slot].fieldingPosition;
             g_Challenge.savedLineup[slot].handedness = inMemRoster[0][slot].stats.BattingStance + inMemRoster[0][slot].stats.FieldingArm * 2;
         }
     } else {
@@ -451,9 +450,9 @@ void setupChallengeTeams(void) {
                 copyCharacterStats(&inMemRoster[team][slot], &Static_Stats_Tables.characterStats[statRow][statCol]);
                 if (team == 0) {
                     handedness = g_Challenge.savedLineup[slot].handedness;
-                    lineUpInfoStruct[team][slot][0] = slot;
-                    lineUpInfoStruct[team][slot][1] = g_Challenge.savedLineup[slot].battingOrder;
-                    lineUpInfoStruct[team][slot][2] = g_Challenge.savedLineup[slot].fieldingPosition;
+                    lineUpInfoStruct[team][slot].rosterSlot = slot;
+                    lineUpInfoStruct[team][slot].battingOrder = g_Challenge.savedLineup[slot].battingOrder;
+                    lineUpInfoStruct[team][slot].fieldingPosition = g_Challenge.savedLineup[slot].signedFieldingPosition;
                     inMemRoster[team][slot].stats.FieldingArm = handedness / 2U;
                     inMemRoster[team][slot].stats.BattingStance = handedness % 2;
                 }
@@ -632,7 +631,7 @@ void draftRandomDemoTeam(u8 team) {
             Static_Stats_Tables.characterStats[pick / 9][pick % 9].chemistryByCharacter[captain];
     }
     for (slot = 0; slot < 9; slot++) {
-        lineUpInfoStruct[team][slot][0] = lineUpInfoStruct[team][slot][1] = lineUpInfoStruct[team][slot][2] = slot;
+        lineUpInfoStruct[team][slot].rosterSlot = lineUpInfoStruct[team][slot].battingOrder = lineUpInfoStruct[team][slot].fieldingPosition = slot;
     }
     calcStartingChemStars(team);
 }
@@ -1129,15 +1128,15 @@ void assignBattingOrder(u8 team) {
     for (j = 0; j < 9; j++) {
         copyCharacterStats(&inMemRoster[team][j], &Static_Stats_Tables.characterStats[order[j] / 9][order[j] % 9]);
         sortHighChemTeammates(team, inMemRoster[team]);
-        lineUpInfoStruct[team][j][0] = j;
-        lineUpInfoStruct[team][j][1] = j;
+        lineUpInfoStruct[team][j].rosterSlot = j;
+        lineUpInfoStruct[team][j].battingOrder = j;
         for (k = 0; k < 9; k++) {
             if (order[j] == ids[k] && ids[k] != CHAR_ID_NONE) {
                 ids[k] = CHAR_ID_NONE;
                 break;
             }
         }
-        lineUpInfoStruct[team][j][2] = positions[k];
+        lineUpInfoStruct[team][j].fieldingPosition = positions[k];
     }
 }
 
