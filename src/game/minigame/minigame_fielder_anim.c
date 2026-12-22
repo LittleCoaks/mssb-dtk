@@ -96,7 +96,7 @@ void graphicsFunction_minigames(void) {
     }
 
     if (hugeAnimStruct._307A == 0) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (ANIM_OBJ(i) != NULL) {
                 ANIM_OBJ(i)->displayState = 0;
             }
@@ -150,7 +150,7 @@ void updateMinigameFielderAnimations(void) {
         status != GAME_STATUS_PAUSED && status != GAME_STATUS_HOW_TO_PLAY_SCREEN &&
         status != GAME_STATUS_TRANSITION_MINIGAME_TO_BATTING &&
         !(g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL && status == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY)) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (ANIM_OBJ(i) != NULL) {
                 ANIM_OBJ(i)->displayState = 0;
             }
@@ -160,13 +160,13 @@ void updateMinigameFielderAnimations(void) {
         return;
     }
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         if (ANIM_OBJ(i) != NULL) {
             ANIM_OBJ(i)->displayState = 0;
         }
     }
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         s8 ctrlByte = g_Minigame.playerSlots.characterIndex[i];
         AnimSlot *animSlot;
         AnimObject *obj;
@@ -320,7 +320,7 @@ void minigame_applySelectedHandedness(int mode) {
     AnimObject *obj;
     int i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         if (mode == 3) {
             obj = ANIM_OBJ(i);
 
@@ -342,7 +342,7 @@ void minigame_applySelectedHandedness(int mode) {
 void hideMinigameFielders(void) {
     int i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         if (ANIM_OBJ(i) != NULL) {
             ANIM_OBJ(i)->displayState = 0;
         }
@@ -357,7 +357,7 @@ void charSelectPlaceFielders(void) {
 
     hugeAnimStruct._2D68 = -1;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         AnimObject *obj = ANIM_OBJ(i);
         s8 loadedChar;
         s8 charReady;
@@ -433,7 +433,7 @@ void minigameUpdateResultsScene(void) {
     }
 
     if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_MINIGAME_POSTGAME || showWinners) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
             if (ANIM_OBJ(i) != NULL) {
                 ANIM_OBJ(i)->displayState = 0;
             }
@@ -450,7 +450,7 @@ void minigameUpdateResultsScene(void) {
                 tWon = TRUE;
             }
         } else {
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                 if (g_Minigame.playerSlots.rank[i] != 1) {
                     tWon = FALSE;
                     break;
@@ -475,7 +475,7 @@ void minigameUpdateResultsScene(void) {
         if (g_GameLogic.gameStatus == GAME_STATUS_0x27 || g_Minigame.grandPrixFinalInd != 0) {
             best = -1;
 
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                 if (g_Minigame.grandPrixTotals[i] > best) {
                     best = g_Minigame.grandPrixTotals[i];
                 }
@@ -483,7 +483,7 @@ void minigameUpdateResultsScene(void) {
             if (g_Minigame.grandPrixFinalHumanCount == 1) {
                 s8 me = g_Minigame.soloPlayerSlot;
 
-                for (i = 0; i < 4; i++) {
+                for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                     if (g_Minigame.grandPrixRanks[i][0] == me && g_Minigame.grandPrixRanks[i][1] == 0) {
                         values[0] = me;
                         count = 1;
@@ -555,7 +555,7 @@ void minigameUpdateResultsScene(void) {
                 s8 me = g_Minigame.soloPlayerSlot;
 
                 ok = FALSE;
-                for (i = 0; i < 4; i++) {
+                for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
                     if (g_Minigame.grandPrixRanks[i][0] == me && g_Minigame.grandPrixRanks[i][1] == 0) {
                         ok = TRUE;
                         break;
@@ -591,7 +591,7 @@ void minigameUpdateResultsScene(void) {
 
     k = 0;
     participants = g_Minigame.miniGameNumberOfParticipants;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < MINIGAME_PLAYER_COUNT; i++) {
         obj = ANIM_OBJ(i);
 
         if (obj == NULL) {
