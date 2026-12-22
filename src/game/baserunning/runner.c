@@ -4203,7 +4203,7 @@ void running_liveBall_human(void) {
     u16 input;
     InputStruct* inputs = &g_Controls[g_GameLogic.teamPort[g_GameLogic.teamBatting]];
 
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.loadingGuidedPractice != 0) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.guidedMessageActive != 0) {
         return;
     }
     if (ACTIVE_TUTORIAL()) {

@@ -100,7 +100,7 @@ void baserunningPracticeRunFrame(void) {
         practice_updateCompletionMenu();
         return;
     }
-    if (loadGuidedPractice() != 0) {
+    if (practice_updateGuidedMessage() != 0) {
         running_main();
         return;
     }
@@ -130,11 +130,11 @@ void baserunningPracticeRunFrame(void) {
         g_FieldingLogic.unused_always0__ = 0;
         g_FieldingLogic.hasProcessedFoulBall = FALSE;
         g_FieldingLogic.canEndPlayOnLooseBallInd = FALSE;
-        g_FieldingLogic.always0__ = 0;
+        g_FieldingLogic.always0_suppressErrorInd = 0;
         g_RunningLogic.predictedHomeRunInd = 0;
         g_GameLogic.playersResetPending = FALSE;
         g_GameLogic.playersJustReset = FALSE;
-        g_Practice._1EC = 0;
+        g_Practice.always0_pitcherMayWindUpInd = 0;
         g_Practice._1ED = 0;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_LIVE_BALL);
@@ -188,11 +188,11 @@ void baserunningPracticeRunFrame(void) {
         g_FieldingLogic.unused_always0__ = 0;
         g_FieldingLogic.hasProcessedFoulBall = FALSE;
         g_FieldingLogic.canEndPlayOnLooseBallInd = FALSE;
-        g_FieldingLogic.always0__ = 0;
+        g_FieldingLogic.always0_suppressErrorInd = 0;
         g_RunningLogic.predictedHomeRunInd = 0;
         g_GameLogic.playersResetPending = FALSE;
         g_GameLogic.playersJustReset = FALSE;
-        g_Practice._1EC = 0;
+        g_Practice.always0_pitcherMayWindUpInd = 0;
         g_Practice._1ED = 0;
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_LIVE_BALL);

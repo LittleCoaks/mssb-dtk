@@ -2732,20 +2732,7 @@ void checkForBallDead(void) {
                 if (g_Ball.ballInitialHitDoneInd == 0 && isFoul != 0) {
                     deadBallFoul();
                 } else if ((g_Ball.prevCollisionCode & 0x7F) == BALL_COLLISION_TYPE_STRUCTURE) {
-                    if (g_Ball.deadBallReason == DEAD_BALL_REASON_NONE) {
-                        if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
-                            setDeadBall_ballDead();
-                        } else if (g_Ball.numFieldersWhoHandledBallDuringPlay != 0 &&
-                                   g_Ball.numberOfThrowsDuringPlay != 0) {
-                            setDeadBall_ballDead();
-                        } else {
-                            g_Ball.deadballLastLoc.x = g_Ball.ballPosition.x;
-                            g_Ball.deadballLastLoc.y = g_Ball.ballPosition.y;
-                            g_Ball.deadballLastLoc.z = g_Ball.ballPosition.z;
-                            g_Ball.deadBallReason = DEAD_BALL_REASON_GROUND_RULE_DOUBLE;
-                            QueueTextToDisplay(HUD_BANNER_GROUND_RULE_DOUBLE, 0);
-                        }
-                    }
+                    deadBallGroundRuleDouble();
                 }
                 break;
             default:

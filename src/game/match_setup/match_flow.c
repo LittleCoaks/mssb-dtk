@@ -562,7 +562,7 @@ void newPitch(void) {
     g_FieldingLogic.unused_always0__ = 0;
     g_FieldingLogic.hasProcessedFoulBall = 0;
     g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
-    g_FieldingLogic.always0__ = 0;
+    g_FieldingLogic.always0_suppressErrorInd = 0;
     g_FieldingLogic.framesSince3rdOutWasMade = 0;
     g_RunningLogic.predictedHomeRunInd = 0;
     pauseControl.isPaused = 0;
@@ -579,9 +579,9 @@ void newPitch(void) {
     if (g_GameLogic.playOverInd != 0) {
         g_GameLogic.playOverInd--;
     }
-    if (g_GameLogic.freeFieldingPracticeInd == 0 && g_GameLogic.EventTriggers_GameHasStarted == 0) {
+    if (g_GameLogic.freeFieldingPracticeInd == 0 && g_GameLogic.gameStartBannerShownInd == 0) {
         QueueTextToDisplay(HUD_BANNER_GAME_START, 0);
-        g_GameLogic.EventTriggers_GameHasStarted = 1;
+        g_GameLogic.gameStartBannerShownInd = 1;
     }
     setRunnerOnBaseIndicators();
     setDefaultPlayTrackingVariables1();
@@ -911,7 +911,7 @@ void checkIfPlayOver(void) {
                 scoutState.scoutCountdown = 8;
             }
         }
-        g_Stats._003B = 1;
+        g_Stats.unused_playEndHandledInd = 1;
     } else if (g_FieldingLogic.playOverCounter - 1 == endFrame - 0x1E) {
         if (scoutState.scoutResult == SCOUT_RESULT_PENDING && g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN &&
             g_Stats.replayPending != 0) {

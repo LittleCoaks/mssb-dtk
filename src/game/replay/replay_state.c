@@ -51,8 +51,8 @@ void replay_update(void) {
         if (stats->playFrameCounter == 9) {
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
         }
-        if (stats->playFrameCounter + 1 >= stats->recordedFrames && stats->_003A != 0) {
-            stats->_003A = 2;
+        if (stats->playFrameCounter + 1 >= stats->recordedFrames && stats->always0_loopReplayInd != 0) {
+            stats->always0_loopReplayInd = 2;
             stats->replayPending = 0xFF;
             replay_start(0);
             stats->replayPending = 3;
@@ -177,18 +177,18 @@ void initializeReplayState(void) {
     g_Stats.playFrameCounter = 0;
     g_Stats.atBatPitchThrown = 1;
     g_Stats.replayPending = 0;
-    g_Stats._003B = 0;
+    g_Stats.unused_playEndHandledInd = 0;
     g_Stats.replayReason = REPLAY_REASON_NONE;
     g_Stats.replayArg = 0;
-    g_Stats._003E = 1;
-    g_Stats._003A = 0;
+    g_Stats.replayScenesEnabled = 1;
+    g_Stats.always0_loopReplayInd = 0;
     g_Stats.prevAtBatResult = 0;
     g_Stats.replayPort[0] = g_GameLogic.teamPort[0];
     g_Stats.replayPort[1] = g_GameLogic.teamPort[1];
     recordReplayInputs_init();
     copyAnimationStructures();
     if (BATTER_ANIM_OBJ != NULL) {
-        g_Stats._0034 = BATTER_ANIM_OBJ->animFramesLeft;
+        g_Stats.batterAnimFramesLeft = BATTER_ANIM_OBJ->animFramesLeft;
     }
     saveStadiumObjectsForReplay();
     camera_resetPlayMarks();

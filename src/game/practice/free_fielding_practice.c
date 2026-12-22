@@ -182,7 +182,7 @@ void fieldingPractice_resetMem(void) {
     resetInMemBall();
     resetInMemPitcher();
     resetInMemFielders();
-    g_GameLogic.EventTriggers_GameHasStarted = 0;
+    g_GameLogic.gameStartBannerShownInd = 0;
     g_GameLogic.currentBatterPerTeam[0] = 1;
     g_GameLogic.currentBatterPerTeam[1] = 1;
 }

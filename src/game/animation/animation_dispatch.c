@@ -391,9 +391,9 @@ void updateFielderAndBatterAnimState(void) {
     }
 
     if (g_Stats.replayInd != 0 && g_Stats.playFrameCounter == 1) {
-        if (ANIM_OBJ(9) != NULL && g_Stats._0034 != 0) {
-            ANIM_OBJ(9)->framesLeft = g_Stats._0034 - 1;
-            ANIM_OBJ(9)->_70 = g_Stats._0034 - 1;
+        if (ANIM_OBJ(9) != NULL && g_Stats.batterAnimFramesLeft != 0) {
+            ANIM_OBJ(9)->framesLeft = g_Stats.batterAnimFramesLeft - 1;
+            ANIM_OBJ(9)->_70 = g_Stats.batterAnimFramesLeft - 1;
         }
     }
 
@@ -470,9 +470,9 @@ void updateFielderAndBatterAnimState(void) {
         }
 
         if (obj != NULL && obj->animId == 0xF) {
-            fielder->_01FE = 1;
+            fielder->anim0FPlayingInd = 1;
         } else {
-            fielder->_01FE = 0;
+            fielder->anim0FPlayingInd = 0;
         }
         slot->_3C = countHalfUnitStepsToGround(idx, 1);
         slot->_3E = countHalfUnitStepsToGround(idx, 0);

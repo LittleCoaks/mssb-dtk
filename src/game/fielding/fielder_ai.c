@@ -196,11 +196,11 @@ void makeThrowVariables(int fielderIndex) {
     g_Ball.throwStartingLocation.z = g_Ball.ballPosition.z;
     g_Ball.ballIsRollingIndicator = 0;
     g_FieldingLogic.unused_always0 = 0;
-    g_FieldingLogic._011d = 0;
+    g_FieldingLogic.unused_targetBaseOutType = 0;
     fielder->currentVelocity = 0.0f;
     fielder->const_60 = 60;
     fielder->standingStillInd = 1;
-    fielder->_01E4 = 0;
+    fielder->always0_notStandingStillInd = 0;
     g_Pitcher.pickOffLoc = -1;
     g_FieldingLogic.locThrownTo2 = g_FieldingLogic.locationThrownTo;
     g_FieldingLogic.tagAnimationCountdown = 0;
@@ -2448,7 +2448,7 @@ void fielderAIChaseRunner(void) {
             fielder->coverRole = COVER_ROLE_NONE;
         }
     }
-    g_FieldingLogic._011d = 0;
+    g_FieldingLogic.unused_targetBaseOutType = 0;
     if (g_FieldingLogic.ballHolderTargetBase >= COVER_LOCATION_HOME &&
         g_FieldingLogic.ballHolderTargetBase <= COVER_LOCATION_THIRD) {
         if (g_FieldingLogic.fielderAssignedLocationIndex[g_FieldingLogic.ballHolderTargetBase] != fielderIdx &&
@@ -2469,17 +2469,17 @@ void fielderAIChaseRunner(void) {
                 g_FieldingLogic.baseCoveredInd[fielder->locationResponsibleForCovering] = 0;
             }
         }
-        g_FieldingLogic._011d = 1;
+        g_FieldingLogic.unused_targetBaseOutType = 1;
         for (i = 0; i < 4; i++) {
             InMemRunnerType* runner = &g_Runners[i];
 
             if (runner->runnerStatus == RUNNER_STATUS_ON_FIELD) {
                 if (runner->forceOutCd == FORCE_OUT_TYPE_FORCED_TO_ADVANCE && g_FieldingLogic.ballHolderTargetBase == runner->nextBase) {
-                    g_FieldingLogic._011d = 2;
+                    g_FieldingLogic.unused_targetBaseOutType = 2;
                     break;
                 }
                 if (runner->tagUpStatus == TAG_UP_TYPE_MUST_RETURN && g_FieldingLogic.ballHolderTargetBase == i) {
-                    g_FieldingLogic._011d = 2;
+                    g_FieldingLogic.unused_targetBaseOutType = 2;
                     break;
                 }
             }
@@ -2510,7 +2510,7 @@ void fielderAIChaseRunner(void) {
                     g_FieldingLogic.baseCoveredInd[fielder->locationResponsibleForCovering] = 0;
                 }
             }
-            g_FieldingLogic._011d = 1;
+            g_FieldingLogic.unused_targetBaseOutType = 1;
         }
     }
     if (fielder->currentVelocity > 0.01f) {

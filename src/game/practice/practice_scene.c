@@ -116,7 +116,7 @@ void animatePracticeScene(void) {
             insertSceneTask(pausePageIndicator_init, 2);
         }
     }
-    if (g_Practice.loadingGuidedPractice != 0 && g_Practice.guidedMessageSceneStarted == 0) {
+    if (g_Practice.guidedMessageActive != 0 && g_Practice.guidedMessageSceneStarted == 0) {
         insertSceneTask(practiceGuidedMessage_init, 2);
         g_Practice.guidedMessageSceneStarted = 1;
     }
@@ -880,7 +880,7 @@ void practiceGuidedMessage_update(void) {
         if ((record->frame >> 16) >= 0xF) {
             record->playMode = UI_PLAY_STOP;
         }
-        if (g_Practice.loadingGuidedPractice == 0) {
+        if (g_Practice.guidedMessageActive == 0) {
             if (g_Practice.completionMenuActive != 0) {
                 goto remove;
             }

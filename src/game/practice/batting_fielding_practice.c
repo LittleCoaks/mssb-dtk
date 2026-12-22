@@ -134,7 +134,7 @@ void fieldingPracticeRunFrame(void) {
         practice_updateCompletionMenu();
         return;
     }
-    if (loadGuidedPractice() != 0) {
+    if (practice_updateGuidedMessage() != 0) {
         return;
     }
     if (g_Practice.instructionNumber >= 0) {
@@ -231,7 +231,7 @@ void fieldingPracticeBeginPlay(void) {
     g_FieldingLogic.unused_always0__ = 0;
     g_FieldingLogic.hasProcessedFoulBall = 0;
     g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
-    g_FieldingLogic.always0__ = 0;
+    g_FieldingLogic.always0_suppressErrorInd = 0;
     g_RunningLogic.predictedHomeRunInd = 0;
     g_GameLogic.playersResetPending = 0;
     g_GameLogic.playersJustReset = 0;
@@ -523,7 +523,7 @@ void battingPracticeRunFrame(void) {
         practice_updateCompletionMenu();
         return;
     }
-    if (loadGuidedPractice() != 0) {
+    if (practice_updateGuidedMessage() != 0) {
         return;
     }
     if (g_Practice.instructionNumber >= 0) {
@@ -623,7 +623,7 @@ void battingPracticeBeginPlay(void) {
     g_FieldingLogic.unused_always0__ = 0;
     g_FieldingLogic.hasProcessedFoulBall = 0;
     g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
-    g_FieldingLogic.always0__ = 0;
+    g_FieldingLogic.always0_suppressErrorInd = 0;
     g_RunningLogic.predictedHomeRunInd = 0;
     if (g_GameLogic.playersResetPending != 0) {
         g_GameLogic.playersJustReset = 1;

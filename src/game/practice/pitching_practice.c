@@ -54,11 +54,11 @@ void baserunningPracticeBeginPlay(void) {
     g_FieldingLogic.unused_always0__ = 0;
     g_FieldingLogic.hasProcessedFoulBall = 0;
     g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
-    g_FieldingLogic.always0__ = 0;
+    g_FieldingLogic.always0_suppressErrorInd = 0;
     g_RunningLogic.predictedHomeRunInd = 0;
     g_GameLogic.playersResetPending = 0;
     g_GameLogic.playersJustReset = 0;
-    g_Practice._1EC = 0;
+    g_Practice.always0_pitcherMayWindUpInd = 0;
     g_Practice._1ED = 0;
     changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_LIVE_BALL);
@@ -201,7 +201,7 @@ void pitchingPractice_BaseballControl(void) {
         practice_updateCompletionMenu();
         return;
     }
-    if (loadGuidedPractice() != FALSE) {
+    if (practice_updateGuidedMessage() != FALSE) {
         return;
     }
     if (g_Practice.instructionNumber >= 0) {
@@ -304,7 +304,7 @@ void pitchingPracticeBeginPlay(void) {
     g_FieldingLogic.unused_always0__ = 0;
     g_FieldingLogic.hasProcessedFoulBall = 0;
     g_FieldingLogic.canEndPlayOnLooseBallInd = 0;
-    g_FieldingLogic.always0__ = 0;
+    g_FieldingLogic.always0_suppressErrorInd = 0;
     g_RunningLogic.predictedHomeRunInd = 0;
     g_GameLogic.playersResetPending = 0;
     g_GameLogic.playersJustReset = 0;

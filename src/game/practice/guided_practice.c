@@ -634,20 +634,16 @@ void practice_updateCompletionMenu(void) {
     case PRACTICE_COMPLETION_STATE_RETRY:
     case PRACTICE_COMPLETION_STATE_NEXT_LEVEL:
         if (sceneTransition.covered != 0) {
-            g_Practice.loadingGuidedPractice = 0;
+            g_Practice.guidedMessageActive = 0;
             pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
             g_Practice.pauseMenuActive = 0;
             hugeAnimStruct._307D = 0;
             if (pauseControl.state == PRACTICE_COMPLETION_STATE_NEXT_LEVEL) {
-                g_Practice.practiceState = PRACTICE_STATE_0;
                 g_Practice.practiceLevel++;
-                g_Practice.tutorialState = TUTORIAL_STATE_LOADING;
-                g_Practice.framesSincePracticeMenuDefaultTransition = 0;
+                enterTutorialState(TUTORIAL_STATE_LOADING);
             } else {
-                g_Practice.practiceState = PRACTICE_STATE_0;
-                g_Practice.transitioningIndicator = 1;
-                g_Practice.tutorialState = TUTORIAL_STATE_HANDING_OVER;
-                g_Practice.framesSincePracticeMenuDefaultTransition = 0;
+                g_Practice.skipHandoverFadeInd = 1;
+                enterTutorialState(TUTORIAL_STATE_HANDING_OVER);
             }
         }
         break;
@@ -657,7 +653,7 @@ void practice_updateCompletionMenu(void) {
         break;
     case PRACTICE_COMPLETION_STATE_PRACTICE_MENU:
         if (sceneTransition.covered != 0) {
-            g_Practice.loadingGuidedPractice = 0;
+            g_Practice.guidedMessageActive = 0;
             pauseControl.optionListExit = OPTION_LIST_EXIT_NOW;
             g_Practice.pauseMenuActive = 0;
             hugeAnimStruct._307D = 0;
@@ -1148,7 +1144,7 @@ int setUpPlayerTryingSkill(void) {
     // Kept goto: a break in case 3 makes every other case set its own return value.
     u16 framesInTransition;
 
-    if (g_Practice.transitioningIndicator == 0) {
+    if (g_Practice.skipHandoverFadeInd == 0) {
         g_System.animationsFrozen = 1;
         switch (g_Practice.practiceState) {
         case PRACTICE_STATE_0:
@@ -1370,7 +1366,7 @@ void playPracticeCPUInputs(void) {
 }
 
 void practiceStartGuidedMessage(int messageSet, int variant) {
-    g_Practice.loadingGuidedPractice = 1;
+    g_Practice.guidedMessageActive = 1;
     g_Practice.guidedMessageSceneStarted = 0;
     g_Practice.guidedMessageSet = messageSet;
     g_Practice.guidedMessageVariant = variant;
@@ -1378,10 +1374,10 @@ void practiceStartGuidedMessage(int messageSet, int variant) {
     g_Practice.frames_onGuidedMessage = 0;
 }
 
-BOOL loadGuidedPractice(void) {
+BOOL practice_updateGuidedMessage(void) {
     InputStruct* input = &g_Controls[g_Practice.playerPortByte];
 
-    if (g_Practice.loadingGuidedPractice == 0) {
+    if (g_Practice.guidedMessageActive == 0) {
         return FALSE;
     }
     if (g_GameLogic.gameStatus != GAME_STATUS_AT_BAT && g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
@@ -1391,7 +1387,7 @@ BOOL loadGuidedPractice(void) {
     if (g_Practice.frames_onGuidedMessage > 0x5A && (input->newButtonInput & (INPUT_BUTTON_START | INPUT_BUTTON_A))) {
         g_Practice.guidedMessageIndex++;
         if (g_Practice.guidedMessageIndex >= 3 || practiceGuidedMessage_textIds[g_Practice.guidedMessageSet][g_Practice.guidedMessageVariant][g_Practice.guidedMessageIndex] < 0) {
-            g_Practice.loadingGuidedPractice = 0;
+            g_Practice.guidedMessageActive = 0;
         }
     }
     return TRUE;

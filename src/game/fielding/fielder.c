@@ -598,11 +598,11 @@ void setDefaultInMemFielder(void) {
         fielder->stunFramesOnFireBall = 0;
         fielder->_01E1 = 0;
         fielder->standingStillInd = 1;
-        fielder->_01E4 = 0;
+        fielder->always0_notStandingStillInd = 0;
         fielder->currentVelocity = 0.0f;
         fielder->unused = 0.0f;
         fielder->framesSinceStartedMoving = 0;
-        fielder->_01F2 = 0;
+        fielder->unused_noRunnersToFaceInd = 0;
         fielder->always0_blocksForceOut = 0;
         fielder->runningVsLookingAngleCode = 0;
         fielder->_01F4 = 0;
@@ -627,7 +627,7 @@ void setDefaultInMemFielder(void) {
         fielder->framesSinceWallReboundChosen = 0;
         fielder->onFire = FALSE;
         fielder->tagAnimPlayingInd = 0;
-        fielder->_01FE = 0;
+        fielder->anim0FPlayingInd = 0;
         fielder->throwWindUpFrames = 0;
         fielder->needToMoveToCatchThrownBall = 0;
         fielder->knockoutStatus = 0;
@@ -721,12 +721,12 @@ void setDefaultInMemFielder(void) {
         g_FieldingLogic.pitcher_inPitchingState = TRUE;
         g_FieldingLogic.catcherNotFocusedOnRunnerScoring = TRUE;
         g_FieldingLogic.unused_always0 = 0;
-        g_FieldingLogic.always0_ = 0;
+        g_FieldingLogic.always0_holdPositionInd = 0;
         g_FieldingLogic.quickThrowInd = FALSE;
         g_FieldingLogic._0120 = 0;
         g_FieldingLogic.fielderActionBeingProcessed_prev = -1;
         g_FieldingLogic.throwSpeedType = 0;
-        g_FieldingLogic._011d = 0;
+        g_FieldingLogic.unused_targetBaseOutType = 0;
         g_FieldingLogic.const_neg1 = -1;
         g_FieldingLogic._0122 = 0;
         g_FieldingLogic.tagAnimationCountdown = 0;
@@ -1785,7 +1785,7 @@ void updateFielderDirectionFacing(int fielderIndex) {
         return;
     }
 
-    if (fielder->_01FE != 0) {
+    if (fielder->anim0FPlayingInd != 0) {
         return;
     }
 
@@ -1923,7 +1923,7 @@ void updateFielderDirectionFacing(int fielderIndex) {
                 if (g_Minigame.pP_swingFrames[slot] >= 0) {
                     fielder->desiredMovementDirection = ATAN2F(fielder->throwTarget.z - fielder->pos.z,
                                                                  fielder->throwTarget.x - fielder->pos.x);
-                    fielder->_01F2 = 0;
+                    fielder->unused_noRunnersToFaceInd = 0;
                     return;
                 }
             }
@@ -1941,7 +1941,7 @@ void updateFielderDirectionFacing(int fielderIndex) {
                                                              fielder->throwTarget.x - fielder->pos.x);
             }
         }
-        fielder->_01F2 = 0;
+        fielder->unused_noRunnersToFaceInd = 0;
         return;
 
 cascade:
@@ -2006,7 +2006,7 @@ void faceBallHolderTowardRunners(int fielderIndex) {
     } else {
         if (g_RunningLogic.nOffensivePlayersOnField == 0) {
             fielder->desiredMovementDirectionStored = fielder->desiredMovementDirection;
-            fielder->_01F2 = 1;
+            fielder->unused_noRunnersToFaceInd = 1;
             return;
         }
 
@@ -2663,7 +2663,7 @@ void setFielderVelocity(int fielderIndex) {
             fielder->fielderVeloAdjustmentCode >= 1 && fielder->fielderVeloAdjustmentCode <= 9) {
             if (fielder->currentVelocity < 0.01f) {
                 fielder->standingStillInd = FALSE;
-                fielder->_01E4 = FALSE;
+                fielder->always0_notStandingStillInd = FALSE;
                 fielder->movingFramesCounter = 0;
             } else {
                 if (fielder->movingFramesCounter > 0x2d) {
@@ -2675,7 +2675,7 @@ void setFielderVelocity(int fielderIndex) {
             }
         } else {
             fielder->standingStillInd = FALSE;
-            fielder->_01E4 = FALSE;
+            fielder->always0_notStandingStillInd = FALSE;
             SATURATING_INCREMENT(fielder->movingFramesCounter);
         }
     } else {
@@ -2784,7 +2784,7 @@ afterSwitch:
         }
     }
 
-    if (fielder->currentVelocity == 0.0f && !fielder->_01E4) {
+    if (fielder->currentVelocity == 0.0f && !fielder->always0_notStandingStillInd) {
         fielder->standingStillInd = TRUE;
     }
     fielder->unused_movedThisFrame = TRUE;
@@ -7880,7 +7880,7 @@ void autoMovement20_waitUntilReady(int fielderIndex) {
         return;
     }
 
-    if (g_FieldingLogic.always0_ == 0) {
+    if (g_FieldingLogic.always0_holdPositionInd == 0) {
         return;
     }
     setFielderAutoMovementIfValid(fielderIndex, AUTO_MOVEMENT_STAY_STILL);
@@ -8975,7 +8975,7 @@ void moveFielder_CheckForAndSetJump(int fielderIndex) {
 
                         setFielderJogVelocity(fielderIndex);
                         fielder->standingStillInd = 0;
-                        fielder->_01E4 = 0;
+                        fielder->always0_notStandingStillInd = 0;
                     }
 
                     if (!(fielder->currentVelocity > 0.0f)) {

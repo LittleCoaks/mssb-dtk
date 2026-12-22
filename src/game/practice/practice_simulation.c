@@ -118,8 +118,8 @@ static inline void practiceResetForMenu(void) {
     g_Practice.freePracticeInd_writeOnly = FALSE;
     g_Practice.freeFieldingInd_writeOnly = FALSE;
     g_Practice.instructionNumber = -1;
-    g_Practice.transitioningIndicator = FALSE;
-    g_Practice.loadingGuidedPractice = FALSE;
+    g_Practice.skipHandoverFadeInd = FALSE;
+    g_Practice.guidedMessageActive = FALSE;
     g_Practice.guidedMessageSceneStarted = FALSE;
     for (row = 0; row < 4; row++) {
         for (col = 0; col < 4; col++) {
@@ -255,8 +255,8 @@ void practice_initMenuState(void) {
     g_Practice.freePracticeInd_writeOnly = FALSE;
     g_Practice.freeFieldingInd_writeOnly = FALSE;
     g_Practice.instructionNumber = -1;
-    g_Practice.transitioningIndicator = FALSE;
-    g_Practice.loadingGuidedPractice = FALSE;
+    g_Practice.skipHandoverFadeInd = FALSE;
+    g_Practice.guidedMessageActive = FALSE;
     g_Practice.guidedMessageSceneStarted = FALSE;
     for (row = 0; row < (int)ARRAY_COUNT(g_Practice.levelCompleted); row++) {
         for (col = 0; col < (int)ARRAY_COUNT(g_Practice.levelCompleted[0]); col++) {
@@ -384,7 +384,7 @@ void practiceSetupRunnerStatus(void) {
 void practice_finishLoading(void) {
     g_GameLogic.freeFieldingPracticeInd = FALSE;
     g_Practice.instructionNumber = -1;
-    g_Practice.transitioningIndicator = FALSE;
+    g_Practice.skipHandoverFadeInd = FALSE;
     hugeAnimStruct._307E = TRUE;
     hugeAnimStruct._307A = TRUE;
     fn_3_6AEC0();

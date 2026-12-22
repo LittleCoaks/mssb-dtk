@@ -413,7 +413,7 @@ void monitorForErrors(void) {
     }
     if ((error == FIELDING_ERROR_PENDING_DROPPED_FLY || error == FIELDING_ERROR_PENDING_GROUNDBALL) &&
         g_Ball.lineDriveThroughPitcherInd == 0 && (s8)g_FieldingLogic.const_neg1 < 0 &&
-        g_FieldingLogic.always0__ == 0 && (contact = g_Ball.AtBat_ContactResult) != BALL_RESULT_TYPE_IN_AIR &&
+        g_FieldingLogic.always0_suppressErrorInd == 0 && (contact = g_Ball.AtBat_ContactResult) != BALL_RESULT_TYPE_IN_AIR &&
         g_Ball.deadBallReason == DEAD_BALL_REASON_NONE) {
         if ((g_Runners[0].runnerStatus == RUNNER_STATUS_ON_FIELD && g_Runners[0].fractionalBasesRan >= 1.0f) ||
             g_Runners[0].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY) {
