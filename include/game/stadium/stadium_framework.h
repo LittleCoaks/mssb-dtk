@@ -238,11 +238,11 @@ void fn_8003A8A0(struct DODisplayObj* dispObj, Mtx m, int arg);
 s32 getShadowedObject(void);
 void setShadowedObject(s32 value);
 void drawStadiumObjectShadows(void);
-void storeBoundingBoxCoordinates(Vec* minDst, Vec* maxDst);
+void storeBoundingBoxCoordinates(Vec* outMin, Vec* outMax);
 void transformVectorsUpdateBoundingBox(Mtx m, StadiumMeshData* mesh);
 void initBoundingBoxLimits(void);
-s32 getHazardBoxObjects(s32 idx, void** out);
-void getHazardBoundingBox(int idx, Vec* a, Vec* b);
+s32 getHazardBoxObjects(s32 box, void** outObjects);
+void getHazardBoundingBox(int box, Vec* outMin, Vec* outMax);
 s32 stadium_compareDrawDepth(const f32* a, const f32* b);
 void stadium_sortObjectsByDepth(Mtx view, StadiumDrawOrder* order);
 void drawStadiumObjectModels(Mtx view, int flag, u32 pass);
@@ -268,7 +268,7 @@ void actorSetAnimBank(ACTActor* act, u32 animBankId);
 void allocStadiumBoneAnimPipes(StadiumAnimData* d);
 void waitForStadiumProps(void);
 BOOL loadStadiumObjects(int stadiumId);
-void processStadiumFileObjects(u8* types, int count, u8* base, u32* out);
+void processStadiumFileObjects(u8* types, int count, u8* file, u32* entryIndices);
 void setupStadium(int stadiumType, void* stadiumData);
 
 // Shared by every stadium unit; declared here once rather than duplicated in

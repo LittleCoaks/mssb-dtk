@@ -314,32 +314,32 @@ void setupStadium(int stadiumType, void* stadiumData) {
 }
 
 // .text:0x000B9D68 size:0x250 mapped:0x806F8DFC
-void processStadiumFileObjects(u8* types, int count, u8* base, u32* out) {
+void processStadiumFileObjects(u8* types, int count, u8* file, u32* entryIndices) {
     void* tex = NULL;
     void* skn = NULL;
-    int k = 0;
-    int j = 0;
+    int entry = 0;
+    int i = 0;
 
     do {
-        if (out != NULL) {
-            out[j] = k;
+        if (entryIndices != NULL) {
+            entryIndices[i] = entry;
         }
-        switch (types[j]) {
+        switch (types[i]) {
         case STADIUM_FILE_TEXTURES:
-            tex = base + ((u32*)base)[k++];
+            tex = file + ((u32*)file)[entry++];
             convertTextureHeader(tex);
             break;
         case STADIUM_FILE_MODEL:
         case STADIUM_FILE_MODEL_SKIN:
         case STADIUM_FILE_MODEL_ANIM:
         case STADIUM_FILE_MODEL_ANIM_SKIN: {
-            u8* layout = base + ((u32*)base)[k++];
-            u8* geo = base + ((u32*)base)[k++];
-            if ((u8)(types[j] - STADIUM_FILE_MODEL) > 1) {
-                ANIMGet((ANIMBank *)(base + ((u32*)base)[k++]));
+            u8* layout = file + ((u32*)file)[entry++];
+            u8* geo = file + ((u32*)file)[entry++];
+            if ((u8)(types[i] - STADIUM_FILE_MODEL) > 1) {
+                ANIMGet((ANIMBank *)(file + ((u32*)file)[entry++]));
             }
-            if (types[j] == STADIUM_FILE_MODEL_SKIN || types[j] == STADIUM_FILE_MODEL_ANIM_SKIN) {
-                skn = base + ((u32*)base)[k++];
+            if (types[i] == STADIUM_FILE_MODEL_SKIN || types[i] == STADIUM_FILE_MODEL_ANIM_SKIN) {
+                skn = file + ((u32*)file)[entry++];
             }
             LoadActorLayout(layout);
             convertGeometryAndSknHeader(geo, skn);
@@ -349,27 +349,27 @@ void processStadiumFileObjects(u8* types, int count, u8* base, u32* out) {
             break;
         }
         case STADIUM_FILE_COLLISION: {
-            u8* hdr = base + ((u32*)base)[k++];
+            u8* hdr = file + ((u32*)file)[entry++];
             int n = *(u16*)hdr;
-            u32* entry = (u32*)(hdr + 4);
+            u32* pointer = (u32*)(hdr + 4);
             for (; n >= 0; n--) {
-                *entry++ += (u32)hdr;
+                *pointer++ += (u32)hdr;
             }
             break;
         }
         case STADIUM_FILE_ANIM:
-            ANIMGet((ANIMBank *)(base + ((u32*)base)[k++]));
+            ANIMGet((ANIMBank *)(file + ((u32*)file)[entry++]));
             break;
         case STADIUM_FILE_MORPH:
         case STADIUM_FILE_MORPH_TRACKS:
         default:
-            k++;
+            entry++;
             break;
         }
-        j++;
+        i++;
     } while (--count != 0);
-    while (k-- != 0) {
-        ((u32*)base)[k] += (u32)base;
+    while (entry-- != 0) {
+        ((u32*)file)[entry] += (u32)file;
     }
 }
 
@@ -920,16 +920,16 @@ s32 stadium_compareDrawDepth(const f32* a, const f32* b) {
 }
 
 // .text:0x000B85DC size:0x7C mapped:0x806F7670
-void getHazardBoundingBox(int idx, Vec* a, Vec* b) {
-    // hazardBoxes[idx].src and .dst give different code, so the boxes are read as a flat Vec array.
-    memcpy(a, &((Vec*)stadiumObjectCollision.hazardBoxes)[idx * 2], sizeof(Vec));
-    memcpy(b, &((Vec*)stadiumObjectCollision.hazardBoxes)[idx * 2 + 1], sizeof(Vec));
+void getHazardBoundingBox(int box, Vec* outMin, Vec* outMax) {
+    // hazardBoxes[box].src and .dst give different code, so the boxes are read as a flat Vec array.
+    memcpy(outMin, &((Vec*)stadiumObjectCollision.hazardBoxes)[box * 2], sizeof(Vec));
+    memcpy(outMax, &((Vec*)stadiumObjectCollision.hazardBoxes)[box * 2 + 1], sizeof(Vec));
 }
 
 // .text:0x000B85A8 size:0x34 mapped:0x806F763C
-s32 getHazardBoxObjects(s32 idx, void** out) {
-    *out = &stadiumObjectCollision.boxObjectIndices[stadiumObjectCollision.boxObjectStarts[idx]];
-    return stadiumObjectCollision.boxObjectCounts[idx];
+s32 getHazardBoxObjects(s32 box, void** outObjects) {
+    *outObjects = &stadiumObjectCollision.boxObjectIndices[stadiumObjectCollision.boxObjectStarts[box]];
+    return stadiumObjectCollision.boxObjectCounts[box];
 }
 
 // .text:0x000B8574 size:0x34 mapped:0x806F7608
@@ -986,9 +986,9 @@ void transformVectorsUpdateBoundingBox(Mtx m, StadiumMeshData* mesh) {
 }
 
 // .text:0x000B8414 size:0x50 mapped:0x806F74A8
-void storeBoundingBoxCoordinates(Vec* minDst, Vec* maxDst) {
-    memcpy(minDst, &meshBounds.min, sizeof(Vec));
-    memcpy(maxDst, &meshBounds.max, sizeof(Vec));
+void storeBoundingBoxCoordinates(Vec* outMin, Vec* outMax) {
+    memcpy(outMin, &meshBounds.min, sizeof(Vec));
+    memcpy(outMax, &meshBounds.max, sizeof(Vec));
 }
 
 // .text:0x000B8298 size:0x17C mapped:0x806F732C
