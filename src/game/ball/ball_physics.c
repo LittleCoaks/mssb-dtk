@@ -1170,6 +1170,7 @@ void classifyHit(void) {
         }
     } else {
         do {
+            // Zone 0 or 1 is the infield: grass or dirt.
             if ((u8)zone <= BALL_ZONE_IF_DIRT) {
                 f32 dx = g_Ball.physicsSubstruct.futureCoordsAndDist[60].pos.x;
                 f32 dz = g_Ball.physicsSubstruct.futureCoordsAndDist[60].pos.z;

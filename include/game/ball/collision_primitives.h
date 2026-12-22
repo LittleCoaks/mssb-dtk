@@ -82,7 +82,7 @@ typedef enum _BALL_COLLISION_TYPE {
 typedef enum _COLLISION_CHECK_TYPE {
     COLLISION_CHECK_BOUNDING_BOXES,           // 0: bounding boxes only, no stadium hazards
     COLLISION_CHECK_HAZARDS_AND_BOXES,        // 1
-    COLLISION_CHECK_HAZARDS_IGNORE_FOUL,      // 2: a foul hit on a hazard is dropped (toy field, ball coords)
+    COLLISION_CHECK_HAZARDS_AND_BOXES_IGNORE_FOUL, // 2: a foul hit on a hazard is dropped (toy field, ball coords)
     COLLISION_CHECK_HAZARDS_ONLY,             // 3: no bounding boxes
 } COLLISION_CHECK_TYPE;
 

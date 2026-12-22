@@ -75,7 +75,8 @@ s32 ballTrail_buildRibbon(VecRing* list, s32 capacity, Vec* positions, u32* colo
                Vec* capPositions, u32* capColors, Vec* direction);
 
 // Indexes into BALL_MODELS for the ball, its shadow, markers and guides. The star ball models come
-// from starBallOffsets. Models 17 to 20 are only hidden here.
+// from starBallOffsets. Model 0 is the ball itself. Models 4 and 7 to 13 are not named here.
+// Models 17 to 20 are only hidden here.
 typedef enum _BALL_SLOT {
     BALL_SLOT_SHADOW = 1,
     BALL_SLOT_LANDING_MARKER = 2,
@@ -83,11 +84,11 @@ typedef enum _BALL_SLOT {
     BALL_SLOT_BATTING_GUIDE = 5,
     BALL_SLOT_BATTING_GUIDE_TRIMMED = 6,
     BALL_SLOT_GARLIC = 14, // Wario or Waluigi garlic in the air
-    BALL_SLOT_WARIO_GARLIC_LANDED = 15,
-    BALL_SLOT_WALUIGI_GARLIC_LANDED = 16,
+    BALL_SLOT_WARIO_GARLIC_LANDING_BURST = 15, // set only while the ball is about to land
+    BALL_SLOT_WALUIGI_GARLIC_LANDING_BURST = 16,
 } BALL_SLOT;
 
-// Kinds passed to setContactWordSprite (scene_effects.c).
+// The ball trail: the number of styles, and the most points one trail keeps.
 #define BALL_TRAIL_STYLE_COUNT 12
 #define BALL_TRAIL_MAX_POINTS 60
 
@@ -300,7 +301,7 @@ void ballAnimations(void) {
         index = BALL_SLOT_GARLIC;
         isWaluigi = g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_WARIO;
         if (g_Ball.framesUntilBallHitsGround <= g_SceneEffects.garlicLandingBurstFrames[isWaluigi != FALSE]) {
-            index = isWaluigi + BALL_SLOT_WARIO_GARLIC_LANDED;
+            index = isWaluigi + BALL_SLOT_WARIO_GARLIC_LANDING_BURST;
         }
         garlicIndex = index;
         garlicModel = &BALL_MODELS[index];
@@ -403,10 +404,10 @@ void ballAnimations(void) {
         case BALL_SLOT_GARLIC:
             garlicScaleCode = CAPTAIN_STAR_TYPE_NONE;
             break;
-        case BALL_SLOT_WARIO_GARLIC_LANDED:
+        case BALL_SLOT_WARIO_GARLIC_LANDING_BURST:
             garlicScaleCode = CAPTAIN_STAR_TYPE_WARIO;
             break;
-        case BALL_SLOT_WALUIGI_GARLIC_LANDED:
+        case BALL_SLOT_WALUIGI_GARLIC_LANDING_BURST:
             garlicScaleCode = CAPTAIN_STAR_TYPE_WALUIGI;
             break;
         }
