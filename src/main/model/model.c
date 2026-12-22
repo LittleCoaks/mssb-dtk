@@ -321,6 +321,39 @@ enum {
     CHAR_FILE_END_OF_GAME = 0x11,
     CHAR_FILE_MINIGAME_PITCHING = 0x12,
 };
+/* hugeAnimStruct.loadState, used by the loaders in this file. Other files reset it to 0. */
+enum {
+    LOAD_STATE_IDLE = 0,
+    LOAD_STATE_WAIT = 1,      /* the loader was called while another load is pending */
+    LOAD_STATE_REQUESTED = 2, /* the object is in its slot and its setup starts next */
+    LOAD_STATE_BANKS = 3,
+    LOAD_STATE_HAND_POSE = 4,
+    LOAD_STATE_HAND_ITEMS = 5,
+    LOAD_STATE_DONE = 6,      /* set by the caller; the loaders return TRUE at once */
+};
+/* HugeAnimLoadSlot.state. Other files test it against 0 for a load in progress. */
+enum {
+    LOAD_SLOT_IDLE = 0,
+    LOAD_SLOT_WAIT_DISK = 1,  /* the disk is not ready; try again next time */
+    LOAD_SLOT_TRANSFER = 2,   /* the ARAM transfer has started */
+};
+/* LINEUP_LOAD_STEP values from 9 on. Values 0 to 8 are the lineup slots. */
+enum {
+    LINEUP_STEP_START_BANKS = 9, /* all lineup slots are loaded: reset the bank loop */
+    LINEUP_STEP_BANKS = 0xA,
+    LINEUP_STEP_HAND_POSES = 0xB,
+    LINEUP_STEP_HAND_ITEMS = 0xC,
+};
+/* hugeAnimStruct._2CEC holds five banks per model slot, in this order. */
+#define SLOT_BANKS_PER_SLOT 5
+enum {
+    SLOT_BANK_FIELDING = 0,
+    SLOT_BANK_RUNNING = 1,
+    SLOT_BANK_PITCHING = 2,
+    SLOT_BANK_BATTING = 3,
+    SLOT_BANK_EVENT = 4,
+};
+#define SLOT_ANIM_BANK(slot, kind) (hugeAnimStruct._2CEC[(slot) * SLOT_BANKS_PER_SLOT + (kind)])
 #define TOY_FIELD_PLAYER_COUNT MINIGAME_PLAYER_COUNT
 #define STADIUM_POOL_COUNT 13
 #define BALL_MODEL_COUNT 25
@@ -782,7 +815,7 @@ static inline int loadSlotAnimBank(int slot) {
             rec->eventBank = hugeAnimStruct.animBanks[0];
             ARAMTransfer(&((MatchFileDescriptor*)characterFiles)[rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_EVENT], (s32)rec->eventBank, 0, 0);
         } else {
-            rec->eventBank = (ANIMBank*)hugeAnimStruct._2CEC[slot * 5 + 4];
+            rec->eventBank = (ANIMBank*)SLOT_ANIM_BANK(slot, SLOT_BANK_EVENT);
             loadCharacterSelectAnimFile(rec->charId, (s32)rec->eventBank);
         }
     } else if (MODEL_ANIM_READY) {
@@ -1831,7 +1864,7 @@ BOOL loadHandItems(void* actorPtr) {
     }
 
     if (handItemLoadActive != 0) {
-        if (part < 9) {
+        if (part < ACTOR_SLOT_BATTER) {
             sel = actor->fieldingArm;
         } else {
             sel = actor->battingStance;
@@ -1840,14 +1873,14 @@ BOOL loadHandItems(void* actorPtr) {
 
         for (;;) {
             if (rightHandItemLoaded == 0) {
-                ready = loadRightHandItem(part < 9, selSet);
+                ready = loadRightHandItem(part < ACTOR_SLOT_BATTER, selSet);
                 if (!ready) {
                     break;
                 }
                 rightHandItemLoaded = 1;
             } else {
                 if (leftHandItemLoaded == 0) {
-                    ready = loadLeftHandItem(part < 9, selSet);
+                    ready = loadLeftHandItem(part < ACTOR_SLOT_BATTER, selSet);
                     if (ready) {
                         leftHandItemLoaded = 1;
                     }
@@ -1983,7 +2016,7 @@ int loadLineupEndOfGameBanks(int team) {
     }
 
     if (BANK_LOOP_STEP == 1) {
-        for (i = 0; i <= 8; i++) {
+        for (i = 0; i <= ACTOR_SLOT_BATTER - 1; i++) {
             for (j = 0; j < ACTOR_SLOT_BATTER; j++) {
                 if (hugeAnimStruct.objectPtrs[i]->charId == BANK_CHAR_ID(j)) {
                     hugeAnimStruct.objectPtrs[i]->eventBank = hugeAnimStruct.animBanks[j + 5];
@@ -1997,7 +2030,7 @@ int loadLineupEndOfGameBanks(int team) {
                 break;
             }
         }
-        if (i > 8) {
+        if (i > ACTOR_SLOT_BATTER - 1) {
             return TRUE;
         }
     }
@@ -2195,14 +2228,14 @@ int loadLineupFieldingBanks(int team) {
     s32 j;
 
     if (BANK_LOOP_STEP == 0) {
-        s32 used[9];
+        s32 used[ACTOR_SLOT_BATTER];
 
         BANK_LOOP_STEP = 1;
         *(s8*)&BANK_OBJECT = -1;
         for (j = 0; j < ACTOR_SLOT_BATTER; j++) {
             used[j] = 0;
         }
-        for (i = 0; i <= 8; i++) {
+        for (i = 0; i <= ACTOR_SLOT_BATTER - 1; i++) {
             for (j = 0; j < ACTOR_SLOT_BATTER; j++) {
                 if (hugeAnimStruct.objectPtrs[i] != NULL && hugeAnimStruct.objectPtrs[i]->charId == BANK_CHAR_ID(j)) {
                     used[j] = 1;
@@ -2218,7 +2251,7 @@ int loadLineupFieldingBanks(int team) {
     }
 
     if (BANK_LOOP_STEP == 1) {
-        for (i = 0; i <= 8; i++) {
+        for (i = 0; i <= ACTOR_SLOT_BATTER - 1; i++) {
             for (j = 0; j < ACTOR_SLOT_BATTER; j++) {
                 if (hugeAnimStruct.objectPtrs[i]->charId == BANK_CHAR_ID(j)) {
                     hugeAnimStruct.objectPtrs[i]->fielderBank = hugeAnimStruct.animBanks[j + 5];
@@ -2232,7 +2265,7 @@ int loadLineupFieldingBanks(int team) {
                 break;
             }
         }
-        if (i > 8) {
+        if (i > ACTOR_SLOT_BATTER - 1) {
             return TRUE;
         }
     }
@@ -2294,14 +2327,14 @@ static inline u8 stepHandPoseLoads(void) {
 
 #define LOAD_HAND_STEPS() \
     do { \
-        if (LINEUP_LOAD_STEP == 0xB) { \
+        if (LINEUP_LOAD_STEP == LINEUP_STEP_HAND_POSES) { \
             selectHandPoseRange(); \
             if (!stepHandPoseLoads()) { \
                 return FALSE; \
             } \
-            LINEUP_LOAD_STEP = 0xC; \
+            LINEUP_LOAD_STEP = LINEUP_STEP_HAND_ITEMS; \
         } \
-        if (LINEUP_LOAD_STEP == 0xC) { \
+        if (LINEUP_LOAD_STEP == LINEUP_STEP_HAND_ITEMS) { \
             if (!stepHandItemLoads()) { \
                 return FALSE; \
             } \
@@ -2313,35 +2346,35 @@ BOOL loadLineupCharacters(int team) {
     s32 i;
     int k;
 
-    if (hugeAnimStruct.loadState == 1) {
+    if (hugeAnimStruct.loadState == LOAD_STATE_WAIT) {
         return FALSE;
     }
 
-    if (hugeAnimStruct.loadState == 2) {
+    if (hugeAnimStruct.loadState == LOAD_STATE_REQUESTED) {
         hugeAnimStruct.objectPtrs[LINEUP_LOAD_STEP] = &hugeAnimStruct.poolObjects[hugeAnimStruct.currentSlot];
-        hugeAnimStruct.loadState = 0;
+        hugeAnimStruct.loadState = LOAD_STATE_IDLE;
         LINEUP_LOAD_STEP++;
     }
 
-    if (LINEUP_LOAD_STEP == 9) {
+    if (LINEUP_LOAD_STEP == LINEUP_STEP_START_BANKS) {
         BANK_LOOP_STEP = 0;
-        LINEUP_LOAD_STEP = 0xA;
+        LINEUP_LOAD_STEP = LINEUP_STEP_BANKS;
     }
 
     if (END_OF_GAME_LINEUP == 0) {
-        if (LINEUP_LOAD_STEP == 0xA) {
+        if (LINEUP_LOAD_STEP == LINEUP_STEP_BANKS) {
             if (!loadLineupFieldingBanks(team)) {
                 return FALSE;
             }
-            LINEUP_LOAD_STEP = 0xB;
+            LINEUP_LOAD_STEP = LINEUP_STEP_HAND_POSES;
         }
         LOAD_HAND_STEPS();
     } else {
-        if (LINEUP_LOAD_STEP == 0xA) {
+        if (LINEUP_LOAD_STEP == LINEUP_STEP_BANKS) {
             if (!loadLineupEndOfGameBanks(team)) {
                 return FALSE;
             }
-            LINEUP_LOAD_STEP = 0xB;
+            LINEUP_LOAD_STEP = LINEUP_STEP_HAND_POSES;
         }
         LOAD_HAND_STEPS();
     }
@@ -2538,7 +2571,7 @@ BOOL loadMinigameAnimBanks(void* record) {
         hugeAnimStruct.bankLoadStep = 1;
     }
     if (hugeAnimStruct.bankLoadStep == 1) {
-        rec->fielderBank = (ANIMBank*)hugeAnimStruct._2CEC[rec->actorSlot * 5 + 0];
+        rec->fielderBank = (ANIMBank*)SLOT_ANIM_BANK(rec->actorSlot, SLOT_BANK_FIELDING);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
             fileIndex = rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_MINIGAME_FIELDING;
         } else {
@@ -2552,7 +2585,7 @@ BOOL loadMinigameAnimBanks(void* record) {
             hugeAnimStruct.bankLoadStep = 3;
         }
     } else if (hugeAnimStruct.bankLoadStep == 3) {
-        rec->runnerBank = (ANIMBank*)hugeAnimStruct._2CEC[rec->actorSlot * 5 + 1];
+        rec->runnerBank = (ANIMBank*)SLOT_ANIM_BANK(rec->actorSlot, SLOT_BANK_RUNNING);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             fileIndex = rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_PRACTICE_RUNNING;
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
@@ -2568,7 +2601,7 @@ BOOL loadMinigameAnimBanks(void* record) {
             hugeAnimStruct.bankLoadStep = 5;
         }
     } else if (hugeAnimStruct.bankLoadStep == 5) {
-        rec->pitchingBank = (ANIMBank*)hugeAnimStruct._2CEC[rec->actorSlot * 5 + 2];
+        rec->pitchingBank = (ANIMBank*)SLOT_ANIM_BANK(rec->actorSlot, SLOT_BANK_PITCHING);
         if (g_d_GameSettings.minigamesEnabled != 0 || g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             fileIndex = rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_MINIGAME_PITCHING;
         } else {
@@ -2583,7 +2616,7 @@ BOOL loadMinigameAnimBanks(void* record) {
             hugeAnimStruct.bankLoadStep = 9;
         }
     } else if (hugeAnimStruct.bankLoadStep == 7) {
-        rec->battingBank = (ANIMBank*)hugeAnimStruct._2CEC[rec->actorSlot * 5 + 3];
+        rec->battingBank = (ANIMBank*)SLOT_ANIM_BANK(rec->actorSlot, SLOT_BANK_BATTING);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
             fileIndex = rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_MINIGAME_BATTING;
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
@@ -2599,7 +2632,7 @@ BOOL loadMinigameAnimBanks(void* record) {
             hugeAnimStruct.bankLoadStep = 9;
         }
     } else if (hugeAnimStruct.bankLoadStep == 9) {
-        rec->eventBank = (ANIMBank*)hugeAnimStruct._2CEC[rec->actorSlot * 5 + 4];
+        rec->eventBank = (ANIMBank*)SLOT_ANIM_BANK(rec->actorSlot, SLOT_BANK_EVENT);
         ARAMTransfer(&((MatchFileDescriptor*)characterFiles)[rec->charId * CHARACTER_FILE_COUNT + CHAR_FILE_EVENT], (s32)rec->eventBank, 0, 0);
         hugeAnimStruct.bankLoadStep = 10;
     } else if (hugeAnimStruct.bankLoadStep == 10) {
