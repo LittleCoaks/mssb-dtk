@@ -2064,7 +2064,7 @@ static inline BOOL advanceAramQueue(void) {
     if (!g_FileLoader.busy) {
         return TRUE;
     }
-    if (g_DiskLoader.loadStatus.bytes[1] != 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
         return FALSE;
     }
     if (g_FileLoader.current.callback != NULL) {
@@ -2230,7 +2230,7 @@ s32 loadStadiumFileAsync(s32 file, s32 variant) {
     if (q->active != NULL) {
         handleDVDCancelAndARQRemoval();
     } else {
-        if (g_DiskLoader.loadStatus.bytes[1] != 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] != DISK_LOAD_NONE_RUNNING) {
             return 0;
         }
         if (q->spare != NULL) {

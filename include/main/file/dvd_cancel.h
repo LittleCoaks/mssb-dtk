@@ -21,6 +21,15 @@ typedef enum _DVD_READ_STATE {
 /* loadStatus.flags[1] (also bytes[1]) is this while no load is running. */
 #define DISK_LOAD_NONE_RUNNING 1
 
+/* g_DiskLoader.loadType: how the load moves its data. */
+typedef enum _DISK_LOAD_TYPE {
+    DISK_LOAD_DECOMPRESS = 0,       // disc to RAM through the data decompressor
+    DISK_LOAD_RAW = 1,              // disc to RAM, no decompression
+    DISK_LOAD_TO_ARAM = 2,          // disc to ARAM, the destination is an ARAM address
+    DISK_LOAD_ARAM_DECOMPRESS = 3,  // ARAM to RAM through the data decompressor
+    DISK_LOAD_ARAM_RAW = 4          // ARAM to RAM, no decompression
+} DISK_LOAD_TYPE;
+
 /* Disk-loader state, one 0x728-byte common object (g_DiskLoader). movie.c
  * reads the fields at 0x708 and 0x710 directly; dtk used to label them as
  * separate objects. Only the fields in use are named. */
@@ -58,7 +67,7 @@ typedef struct {
         volatile s8 bytes[2];
     } loadStatus;
     /* 0x716 */ u8 _716;
-    /* 0x717 */ u8 loadType;
+    /* 0x717 */ u8 loadType; // a DISK_LOAD_TYPE
     /* 0x718 */ s32 entryNum; // DVD entry number used by DVDFastOpen
     /* 0x71C */ struct AssetLoadInstructions* instr;
     /* 0x720 */ s16 compressionConstants;
