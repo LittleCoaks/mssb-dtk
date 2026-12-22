@@ -2004,7 +2004,7 @@ void teamManagementGraphics_steadyState(void) {
                 teamManagementLoadAlt(scene, port);
             }
             break;
-        case 0x39:
+        case CHAR_SELECT_PROCESS_TM_START_RETURN_ENTRY:
             if (g_d_GameSettings.activeRel == ACTIVE_REL_GAME) {
                 break;
             }
@@ -2064,7 +2064,7 @@ void teamManagementGraphics_steadyState(void) {
         case CHAR_SELECT_PROCESS_TM_SHOW_SCOUT_FLAGS:
             teamManagementShowScoutFlags(scene);
             break;
-        case 0x46:
+        case CHAR_SELECT_PROCESS_TM_SHOW_SCOUT_FLAG_PANEL:
             TEAM_MANAGEMENT_RECORD(scene, 0x1D2)->flags |= UI_FLAG_VISIBLE;
             TEAM_MANAGEMENT_RECORD(scene, 0x1D2)->playMode = UI_PLAY_FORWARD;
             gameSetUpStep.currentCharacterSelectProcess[0] = 0;

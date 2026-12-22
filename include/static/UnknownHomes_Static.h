@@ -564,6 +564,7 @@ typedef enum _CHAR_SELECT_PROCESS {
     /* 0x31 */ CHAR_SELECT_PROCESS_STADIUM_LEAVE = 0x31,          // game settings confirmed
     /* Team management */
     /* 0x38 */ CHAR_SELECT_PROCESS_TM_LOAD = 0x38,             // initTeamManagementScreen
+    /* 0x39 */ CHAR_SELECT_PROCESS_TM_START_RETURN_ENTRY = 0x39, // not in game: teamManagement_startReturnEntry
     /* 0x3A */ CHAR_SELECT_PROCESS_TM_RETURN_TO_CSS = 0x3A,    // B on the confirm row
     /* 0x3B */ CHAR_SELECT_PROCESS_TM_CURSOR_MOVE = 0x3B,      // cursor moved or player picked for a swap
     /* 0x3C */ CHAR_SELECT_PROCESS_TM_CHANGE_ROSTER_VIEW = 0x3C, // L/R
@@ -576,7 +577,7 @@ typedef enum _CHAR_SELECT_PROCESS {
     /* 0x43 */ CHAR_SELECT_PROCESS_TM_EXIT = 0x43,
     /* 0x44 */ CHAR_SELECT_PROCESS_TM_CANCEL_SWAP = 0x44,
     /* 0x45 */ CHAR_SELECT_PROCESS_TM_SHOW_SCOUT_FLAGS = 0x45, // challenge, 1P: after both entry animations
-    /* 0x46 */ CHAR_SELECT_PROCESS_TM_CLOSE_SCOUT_FLAG_HELP = 0x46, // the scout flag help closes
+    /* 0x46 */ CHAR_SELECT_PROCESS_TM_SHOW_SCOUT_FLAG_PANEL = 0x46, // scout flag help closed: record 0x1D2 shows
     /* Main menu (mainMenu_updateButtonScene) */
     /* 0x54 */ CHAR_SELECT_PROCESS_MAIN_MENU_OPEN = 0x54,
     /* 0x55 */ CHAR_SELECT_PROCESS_MAIN_MENU_NO_ANIM = 0x55,   // never sent
