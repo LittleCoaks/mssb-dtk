@@ -6,7 +6,6 @@
 #include "game/animation/character_anims.h"
 
 /* The fixed-point time tables below are in units of 1/100000 frame. */
-#define FIXED_POINT_SCALE 100000.0f
 
 // 0x8004C094-0x8004C5F8: one translation unit by its .sdata and literal pool
 // (docs/splits.md, 2026-11-21).

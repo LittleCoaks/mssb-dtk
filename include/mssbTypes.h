@@ -95,6 +95,10 @@ typedef enum _CHAR_ID {
 #define NUM_CAPTAINS        12
 #define CHAR_STATS_PER_ROW 9 // characterStats is [NUM_CHOOSABLE_CHARACTERS / 9][9], indexed [charID / 9][charID % 9]
 
+/* Challenge mode */
+#define CHALLENGE_CAPTAIN_COUNT 6    // CHALLENGE_CAPTAIN_MARIO to CHALLENGE_CAPTAIN_BOWSER
+#define CHALLENGE_DIFFICULTY_COUNT 4 // the four difficulties, 0 to 3
+
 /* Teams and the rules of baseball. */
 #define TEAMS_PER_GAME       (2)
 #define PLAYERS_PER_TEAM     (9)
@@ -372,6 +376,7 @@ typedef enum _STADIUM_ID {
     STADIUM_ID_TOY_FIELD,
     NUM_STADIUMS,
 } STADIUM_ID;
+#define STADIUM_VARIANT_COUNT 3 // stadium files per stadium: the game, minigame and practice versions
 
 /* Defensive positions (Ghidra: enumFielder). */
 typedef enum _FIELDING_POSITION {

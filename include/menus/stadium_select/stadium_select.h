@@ -6,8 +6,7 @@
 
 // The stadium cursor slots. cursorToStadIDMapping has one entry per slot.
 #define STADIUM_SELECT_CURSOR_COUNT 6
-// Challenge difficulties, and the cursor moves of one roulette spin.
-#define CHALLENGE_DIFFICULTY_COUNT 4
+// The cursor moves of one roulette spin.
 #define STADIUM_ROULETTE_CURSOR_MOVES 6
 // gameSetUpStep.stepFlags rows of the stadium screen animations, and of its exit animation.
 // game_setup_screen.c (lines 210-573) uses row 8 for its own steps, so this row is shared with it.

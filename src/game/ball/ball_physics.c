@@ -29,8 +29,6 @@
 #define SLOW_ROLLER_MAX_HORIZONTAL_POWER 0x46
 // Hang time in frames of a long hit (HIT_PLAY_TYPE_INFIELD_POPUP and DEEP_OUTFIELD).
 #define LONG_HANG_TIME_FRAMES 0xB4
-// Fielders in g_Fielders (one per FIELDING_POSITION from PITCHER to RIGHT_FIELD).
-#define NUM_FIELDERS 9
 
 extern void QueueTextToDisplay(int popupCode, int unused);
 extern void CrossProduct(VecXYZ* out, VecXYZ* a, VecXYZ* b);

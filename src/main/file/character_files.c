@@ -40,8 +40,6 @@ static inline u32 alignedSize(u32 word) {
     return ((word & 0x0FFFFFFF) + 0x1F) & ~0x1F;
 }
 
-// Three entries in StadiumFiles per stadium, one for each variant.
-#define STADIUM_VARIANT_COUNT 3
 // Seven hand item files per character, after the NUM_CHOOSABLE_CHARACTERS entries in AramCharacterFiles.
 #define ARAM_HAND_FILES_PER_CHARACTER 7
 

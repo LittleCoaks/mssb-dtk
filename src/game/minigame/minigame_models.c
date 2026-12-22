@@ -65,8 +65,6 @@ extern UIRecordDescriptor flameSpriteRecords[];
 static u32 MinigameCommonFiles_game[12] = { ASSET_PROP_COIN, ASSET_PROP_BALL_SHADOW, ASSET_TEXT_MATCH };
 static f32 mm_machinePos[3] = { 0.0f, -0.15f, 18.5f };
 static f32 mm_machineScale = 0.45f;
-// Wall count in g_Minigame.wallBallWalls and the wall model slots.
-#define WALL_BALL_WALL_COUNT 7
 // Coin slots: g_Minigame.coinState and coinPos entries, and the coin models from 0x82.
 #define MM_COIN_COUNT 100
 

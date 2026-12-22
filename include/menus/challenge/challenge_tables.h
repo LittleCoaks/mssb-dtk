@@ -12,11 +12,9 @@
  * [CHALLENGE_MINIGAME_OPPONENT_COUNT] index one of the minigame opponents,
  * unless noted. */
 
-#define CHALLENGE_CAPTAIN_COUNT 6 // CHALLENGE_CAPTAIN_MARIO to CHALLENGE_CAPTAIN_BOWSER
 #define CHALLENGE_MAP_CAPTAIN_COUNT 7 // the six captains, then Bowser Jr. at index 6
 #define CHALLENGE_MAP_CAPTAIN_BOWSER_JR 6 // Bowser Jr.'s entry in the map captain tables
 #define CHALLENGE_MINIGAME_OPPONENT_COUNT 5 // the five minigame opponents, one per host on the map
-#define CHALLENGE_DIFFICULTY_COUNT 4 // the four difficulties, 0 to 3
 
 #define CHALLENGE_MAP_NODE_COUNT 51
 #define CHALLENGE_MAP_NODE_PEACH_CAPTAIN 11 // the map node of the Peach captain

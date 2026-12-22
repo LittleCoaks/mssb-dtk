@@ -24,8 +24,6 @@
 #include "debug/stadium_viewer/collision_draw.h"
 #include "main/file/dvdsys.h"
 
-/* Three entries per stadium in the stadium file table: the game, minigame and practice versions. */
-#define STADIUM_VARIANT_COUNT 3
 /* The three colour lights of the viewer. */
 #define VIEWER_LIGHT_COUNT 3
 

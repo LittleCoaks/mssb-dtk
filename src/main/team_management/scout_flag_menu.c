@@ -9,9 +9,6 @@
 #include "main/team_management/orderchange.h"
 #include "musyx/musyx.h"
 
-/* Scout flag records per character (the UI records are slot + player * 5). */
-#define SCOUT_FLAGS_PER_CHARACTER 5
-
 static inline UIRecord* scoutRecord(MenuScene* scene, s32 slot) {
     return (UIRecord*)graphicsRelatedArray[scene->firstHandle + slot].object;
 }

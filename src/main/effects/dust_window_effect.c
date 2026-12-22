@@ -12,7 +12,6 @@
 // range of animation frames.
 
 /* Offsets are in units of 1/100000. */
-#define FIXED_POINT_SCALE 100000.0f
 
 typedef struct EffectOffset {
     s32 x;

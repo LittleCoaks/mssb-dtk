@@ -45,8 +45,6 @@ extern SimulationControl g_SimulationControl;
 
 #define WALL_BALL_MAX_COINS 100
 
-#define WALL_BALL_WALL_COUNT 7
-
 // .text:0x001160BC size:0x5E0
 void wallBallSituationSwitcher(void) {
     switch (g_GameLogic.gameStatus) {

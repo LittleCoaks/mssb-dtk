@@ -22,8 +22,6 @@
 
 /* Row of gameSetUpStep.stepFlags that the team management screens use (game_set_up_step.h). */
 #define TEAM_MANAGEMENT_STEP_ROW 9
-/* Scout flag records per character (the UI records are flag + player * 5). */
-#define SCOUT_FLAGS_PER_CHARACTER 5
 /* BattingStance + FieldingArm * 2 is 0-3, so the stance wraps after four combinations. */
 #define BATTING_STANCE_COMBINATIONS 4
 

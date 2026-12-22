@@ -13,6 +13,7 @@ typedef enum _TM_SOUND {
 
 // The top of a stat bar in the team management stat views and the Challenge stat caps.
 #define STAT_BAR_MAX 10
+#define SCOUT_FLAGS_PER_CHARACTER 5 // the scout flag UI records are flag + player * SCOUT_FLAGS_PER_CHARACTER
 
 s8 teamManagement_getCursorPosForPosition(u8 team, int position);
 void transferStatsToInMemRoster(u8 team);

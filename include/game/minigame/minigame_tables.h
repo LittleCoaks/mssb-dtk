@@ -4,6 +4,8 @@
 #include "mssbTypes.h"
 #include "game/UnknownHomes_Game.h"
 
+#define WALL_BALL_WALL_COUNT 7 // g_Minigame.wallBallWalls and the wall model slots
+
 typedef struct {
     f32 _00;
     f32 _04;
