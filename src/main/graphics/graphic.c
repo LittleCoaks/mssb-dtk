@@ -9,7 +9,8 @@ s32 OSSignalSemaphore(OSSemaphore* sem);
 GXFifoObj* GXInit(void* base, u32 size);
 void setMemoryStackRange(int lo, int hi);
 void graphicPreRetraceCallback(u32 retraceCount);
-static u8 drawThreadStack[0x2000];
+#define DRAW_THREAD_STACK_SIZE 0x2000
+static u8 drawThreadStack[DRAW_THREAD_STACK_SIZE];
 
 GraphicState g_Graphic;
 GXColor copyClearColor = { 0x00, 0x00, 0x00, 0xFF };
@@ -121,7 +122,7 @@ void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, s32 overscan) {
 
     g_Graphic.retraceInterval = 0;
     g_Graphic.retraceCountdown = 0;
-    OSCreateThread(&g_Graphic.drawThread, (OSThreadStartFunction)drawThreadMain, NULL, drawThreadStack + 0x2000, 0x2000, 12,
+    OSCreateThread(&g_Graphic.drawThread, (OSThreadStartFunction)drawThreadMain, NULL, drawThreadStack + DRAW_THREAD_STACK_SIZE, DRAW_THREAD_STACK_SIZE, 12,
                    OS_THREAD_ATTR_DETACH);
     OSInitThreadQueue(&g_Graphic.wakeQueue);
     OSInitSemaphore(&g_Graphic.doneSemaphore, 0);
