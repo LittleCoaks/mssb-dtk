@@ -62,6 +62,7 @@
 #include "main/model/actor_object.h"
 #include "main/graphics/File_0x80052734.h"
 #include "main/text/text.h"
+#include "main/graphics/graphic.h"
 
 /* Defined in other files. */
 extern void ACTGetBoneMtx(Actor* actor, u16 bone, Mtx out);
@@ -381,8 +382,9 @@ enum {
 #define BANK_LOOP_STEP HUGE_ANIM_FLAG(0x2D8E)
 /* The ball model file: 24 models, then the balls' animation bank and the morph
  * files of the two props that change shape. */
+#define BALL_MODEL_ARCHIVE_MODEL_COUNT 24
 typedef struct BallModelArchive {
-    /* 0x000 */ HugeAnimModelSource models[24];
+    /* 0x000 */ HugeAnimModelSource models[BALL_MODEL_ARCHIVE_MODEL_COUNT];
     /* 0x120 */ ANIMBank* animBank;
     /* 0x124 */ u8 _124[0x130 - 0x124];
     /* 0x130 */ struct {
@@ -2296,7 +2298,7 @@ static inline void selectHandPoseRange(void) {
         handPoseRangePending = 0;
         if (flag0 != 0) {
             firstHandPoseIndex = 0;
-            handPoseLoadCount = 9;
+            handPoseLoadCount = ACTOR_SLOT_BATTER;
         } else {
             if (handPoseGroupWanted[1] != 0) {
                 u8 count = handPoseLoadCount;
@@ -5320,7 +5322,7 @@ void drawScene3D(void) {
                 }
             }
         } while (mode-- != 0);
-        GXSetScissor(0, 0, 0x280, 0x1C0);
+        GXSetScissor(0, 0, GAME_SCREEN_WIDTH, GAME_SCREEN_HEIGHT);
     } else {
         if (hugeAnimStruct._3088 != 0 && hugeAnimStruct._307E != 0) {
             RUN_STADIUM_HOOK(0, 0);
@@ -5499,7 +5501,7 @@ void initBallModels(void) {
     s32 idx;
     f32 zero;
 
-    for (i = 0; i < 24; i++) {
+    for (i = 0; i < BALL_MODEL_ARCHIVE_MODEL_COUNT; i++) {
         layout = ((BallModelArchive*)hugeAnimStruct.actLayout)->models[i].layout;
         geo = ((BallModelArchive*)hugeAnimStruct.actLayout)->models[i].geometry;
         tex = ((BallModelArchive*)hugeAnimStruct.actLayout)->models[i].texture;
