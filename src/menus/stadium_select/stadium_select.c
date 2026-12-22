@@ -150,7 +150,7 @@ void stadiumSelect_resetForMainMenu(void) {
     Static_Stats_Tables.sceneAlive = 0xFF;
     Static_Stats_Tables._48AF[0] = 1;
     Static_Stats_Tables._48AF[2] = 1;
-    memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
+    memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
     menuNumber.removeNow = 1;
     setMemoryStackLo(Static_Stats_Tables._46E8[0]);
     g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
@@ -301,14 +301,14 @@ void selectStadiumScreen(void) {
 #endif
         {
             gameSetUpStep.screen = 3;
-            menuControlVariables->currentState = 0xB;
+            menuControlVariables->currentState = STADIUM_SELECT_STATE_CHANGE_SCREEN;
         }
         break;
 
     case STADIUM_SELECT_STATE_WAIT_CONFIRM:
         if (gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
             captainLoadFlags.leaving = 1;
-            menuControlVariables->currentState = 0xC;
+            menuControlVariables->currentState = STADIUM_SELECT_STATE_LEAVE;
         }
         break;
 
@@ -370,20 +370,20 @@ void selectStadiumScreen(void) {
         if (overlayFlags[CHALLENGE_SELECT_REMOVED] != 0) {
             overlayFlags[CHALLENGE_SELECT_REMOVED] = 0;
             captainLoadFlags.leaving = 1;
-            menuControlVariables->currentState = 0xC;
+            menuControlVariables->currentState = STADIUM_SELECT_STATE_LEAVE;
         }
         break;
 
     case STADIUM_SELECT_STATE_CHALLENGE_BACK:
         overlayFlags = lbl_803CBBC4;
         if (overlayFlags[CHALLENGE_SELECT_REMOVED] != 0) {
-            menuControlVariables->currentState = 0xB;
+            menuControlVariables->currentState = STADIUM_SELECT_STATE_CHANGE_SCREEN;
         }
         break;
 
     case STADIUM_SELECT_STATE_MESSAGE_OPEN:
         insertSceneTask(messageBox_init, 0x3000);
-        menuControlVariables->currentState = 0xA;
+        menuControlVariables->currentState = STADIUM_SELECT_STATE_MESSAGE;
         break;
 
     case STADIUM_SELECT_STATE_MESSAGE:
@@ -407,7 +407,7 @@ void selectStadiumScreen(void) {
             Static_Stats_Tables._48AF[2] = 1;
             menuNumber.removeNow = 1;
             changeScene(SCENE_TRANSITION_LOADING_OUT, MENU_SCENE_DURATION);
-            menuControlVariables->currentState = 0xC;
+            menuControlVariables->currentState = STADIUM_SELECT_STATE_LEAVE;
             stadiumSelectLoadingMatch[0] = 1;
             break;
 
