@@ -97,6 +97,11 @@ void pP_EmptyHook(void) {
 }
 
 // .text:0x00146A90 size:0x730 mapped:0x80785B24
+// g_GameLogic.gameStatusStep in pP_LoadGame
+typedef enum _PP_LOAD_STEP {
+    PP_LOAD_STEP_SETUP = 0,
+} PP_LOAD_STEP;
+
 void pP_LoadGame(void) {
     InMemFielder* fielder;
     s32 i;
@@ -104,7 +109,7 @@ void pP_LoadGame(void) {
     s32 p;
     s32 k;
 
-    if (g_GameLogic.gameStatusStep == TRANSITION_CALCULATION_TYPE_0) {
+    if (g_GameLogic.gameStatusStep == PP_LOAD_STEP_SETUP) {
         clearHudPopupQueue();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_PIRANHA_PANIC;
         g_Minigame.minigameElapsedFrames = 0;
@@ -233,20 +238,27 @@ void pP_LoadGame(void) {
 }
 
 // .text:0x001469CC size:0xC4 mapped:0x80785A60
+// g_GameLogic.gameStatusStep in pP_RoundIntro (the intro before the first pitch)
+typedef enum _PP_INTRO_STEP {
+    PP_INTRO_STEP_START = 0, // queues the start HUD event and fades in
+    PP_INTRO_STEP_WAIT = 1,
+    PP_INTRO_STEP_DONE = 2, // starts the game
+} PP_INTRO_STEP;
+
 void pP_RoundIntro(void) {
     switch (g_GameLogic.gameStatusStep) {
-        case TRANSITION_CALCULATION_TYPE_0:
+        case PP_INTRO_STEP_START:
             minigameQueueHudEvent(MINIGAME_HUD_EVENT_START, minigameIntroFrames[0]);
             changeScene(SCENE_TRANSITION_FADE_IN, 6);
             g_GameLogic.framesInGameStatus_copy = 0;
-            g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_1;
+            g_GameLogic.gameStatusStep = PP_INTRO_STEP_WAIT;
             break;
-        case TRANSITION_CALCULATION_TYPE_1:
+        case PP_INTRO_STEP_WAIT:
             if (g_GameLogic.framesInGameStatus_copy > minigameIntroFrames[0] + minigameIntroFrames[1]) {
-                g_GameLogic.gameStatusStep = TRANSITION_CALCULATION_TYPE_2;
+                g_GameLogic.gameStatusStep = PP_INTRO_STEP_DONE;
             }
             break;
-        case TRANSITION_CALCULATION_TYPE_2:
+        case PP_INTRO_STEP_DONE:
             SetGameStatus(GAME_STATUS_DEFAULT);
             break;
     }
@@ -1463,6 +1475,14 @@ int pP_AIFramesUntilHit(s8 slot) {
 }
 
 // .text:0x00142284 size:0x2EC mapped:0x80781318
+// Actions drawn from pP_aiActionWeights when an AI player is choosing (PP_AI_STATE_CHOOSE)
+typedef enum _PP_AI_ACTION {
+    PP_AI_ACTION_THROW_OR_CROUCH_HIT_SCALED = 0, // throws if the target is past a threshold that grows with hits, else crouches
+    PP_AI_ACTION_THROW_OR_CROUCH_FIXED = 1, // throws if the target is past a fixed threshold, else crouches
+    PP_AI_ACTION_CROUCH = 2,
+    PP_AI_ACTION_FORCED_THROW = 3, // pP_AIThrow with force set
+} PP_AI_ACTION;
+
 void pP_UpdateAI(void) {
     int target[PP_PLAYER_COUNT];
     PPAI* ai = g_Minigame.pP_ai;
@@ -1481,7 +1501,7 @@ void pP_UpdateAI(void) {
                     case PP_AI_STATE_CHOOSE:
                         if (target[i] >= 0) {
                             switch (RandomIndexFromWeights(pP_aiActionWeights[aiStrength], 4)) {
-                                case 0:
+                                case PP_AI_ACTION_THROW_OR_CROUCH_HIT_SCALED:
                                     if (target[i] > LERPToNewRange_Float(g_Minigame.pP_hitCount[i], 0, pP_frameConsts[19], pP_frameConsts[2], pP_frameConsts[3]) + 3) {
                                         if (pP_AIThrow(i, FALSE)) {
                                             ai[i].state = PP_AI_STATE_THROW;
@@ -1492,7 +1512,7 @@ void pP_UpdateAI(void) {
                                         ai[i].state = PP_AI_STATE_START_CROUCH;
                                     }
                                     break;
-                                case 1:
+                                case PP_AI_ACTION_THROW_OR_CROUCH_FIXED:
                                     if (target[i] > pP_frameConsts[2] + 3) {
                                         if (pP_AIThrow(i, FALSE)) {
                                             ai[i].state = PP_AI_STATE_THROW;
@@ -1503,12 +1523,12 @@ void pP_UpdateAI(void) {
                                         ai[i].state = PP_AI_STATE_START_CROUCH;
                                     }
                                     break;
-                                case 2:
+                                case PP_AI_ACTION_CROUCH:
                                     g_Minigame.aiInputs[character].newButtonInput |= INPUT_BUTTON_DOWN;
                                     g_Minigame.aiInputs[character].buttonInput |= INPUT_BUTTON_DOWN;
                                     ai[i].state = PP_AI_STATE_START_CROUCH;
                                     break;
-                                case 3:
+                                case PP_AI_ACTION_FORCED_THROW:
                                     if (pP_AIThrow(i, TRUE)) {
                                         ai[i].state = PP_AI_STATE_THROW;
                                     }
