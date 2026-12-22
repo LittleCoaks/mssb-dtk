@@ -18,3 +18,12 @@ pair   game lbl_3_bss_AF00 0xAF04
 # dtk ends these two early: one jumps to the loaded program half way, the other at the end.
 size   main Run 0x3C
 size   main InitMetroTRK 0x98
+
+# mcard_scene.c: the save icon and banner come first, and the save's title and comment are in .rodata.
+nopair main lbl_800F7B00
+pair   main sCardIcon 0x800F64E0
+pair   main sCardBanner 0x800F8860
+nopair main sCardComment
+nopair main sCardTitle
+symbol main sCardTitle = .rodata:0x800E51E0; // type:object size:0x19 scope:local
+symbol main sCardComment = .rodata:0x800E51FC; // type:object size:0xF scope:local

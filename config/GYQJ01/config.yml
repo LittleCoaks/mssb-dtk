@@ -15,8 +15,8 @@ block_relocations:
   end: 0x800ED0E0
 # The memory card icon's pixel data (sCardIcon, main/mcard/mcard_scene.c)
 # holds a word that reads as a pointer into .bss.
-- source: 0x800F6520
-  end: 0x800F8750
+- source: 0x800F64E0
+  end: 0x800F8860
 
 # The MusyX DSP microcode, extracted at build time so the binary stays out of git
 # (included by libs/Musyx/src/dsp_import.c).
@@ -24,9 +24,6 @@ extract:
 - symbol: dspSlave
   binary: musyx/dspSlave.bin
   header: musyx/dspSlave.inc
-  header_type: raw
-- symbol: lbl_800F7B00
-  header: card/lbl_800F7B00.inc
   header_type: raw
 - symbol: sCardIcon
   header: card/sCardIcon.inc

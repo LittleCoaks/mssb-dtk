@@ -667,8 +667,9 @@ def splits(n, u, j, pairs, fixed, nocommon):
     return "\n".join(out) + "\n"
 
 
-def config(version, conf, us, where, nocommon):
-    """USA's config.yml with this version's hashes and addresses."""
+def config(version, conf, us, where, nocommon, extra):
+    """USA's config.yml with this version's hashes and addresses, less the extracts of symbols it does not have."""
+    names = {s.name for v in where.values() for s in v} | {l.split()[0] for v in extra.values() for l in v}
     own = iter(re.findall(r"hash: (\w+)", (conf / "config.yml").read_text(encoding="utf-8")))
     mod, out = "main", []
 
@@ -679,7 +680,12 @@ def config(version, conf, us, where, nocommon):
         y, size = where[mod][s][:2]
         return y + size if end and a - s.addr >= s.size else y + a - s.addr
 
+    skip = False
     for l in (ROOT / "config" / BASE / "config.yml").read_text(encoding="utf-8").splitlines():
+        m = re.match(r"\s*- symbol: (\S+)", l)
+        skip = m[1] not in names if m else skip and l.startswith(" ")
+        if skip:
+            continue
         m = re.search(r"object: .*/(\w+)\.rel", l)
         mod = m[1] if m else mod
         l = l.replace(BASE, version)
@@ -798,7 +804,7 @@ def write(version, conf, work, us, jp, funcs, data, fix, extra, args):
         dup = [k for k, v in names.items() if v > 1]
         if dup:
             sys.exit(f"{n}: names used twice: {dup[:10]}")
-    (work / "new/config.yml").write_text(config(version, conf, us, where, fix["nocommon"]), encoding="utf-8", newline="\n")
+    (work / "new/config.yml").write_text(config(version, conf, us, where, fix["nocommon"], extra), encoding="utf-8", newline="\n")
     (work / "new/assets.txt").write_text(assets(version, us, jp, where), encoding="utf-8", newline="\n")
     (work / "pairs.tsv").write_text("\n".join(tsv) + "\n", encoding="utf-8", newline="\n")
     for a in args.addr:

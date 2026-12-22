@@ -48,9 +48,21 @@ extern u32 lbl_803CBC4C;
 extern u32 lbl_803CBC50;
 const char lbl_800E6910[] = "MarioBaseball";
 
+#if VERSION <= VERSION_JP
+static const char sCardTitle[] = {
+#include "card/sCardTitle.inc"
+};
+
+static const char sCardComment[] = {
+#include "card/sCardComment.inc"
+};
+#endif
+
+#if VERSION >= VERSION_US
 static u8 lbl_800F7B00[0x40] = {
 #include "card/lbl_800F7B00.inc"
 };
+#endif
 
 static u8 sCardIcon[0x2380] = {
 #include "card/sCardIcon.inc"
@@ -60,6 +72,7 @@ static u8 sCardBanner[0xE60] = {
 #include "card/sCardBanner.inc"
 };
 
+#if VERSION >= VERSION_US
 static char sCardComment[0x40] = {
 #include "card/sCardComment.inc"
 };
@@ -67,6 +80,7 @@ static char sCardComment[0x40] = {
 static char sCardTitle[0x40] = {
 #include "card/sCardTitle.inc"
 };
+#endif
 
 void fn_8003E8D8(void);
 u32 fn_800A6418(u32 size);
@@ -353,7 +367,9 @@ void fn_8003B5B0(void) {
     SceneNode* parent;
 
     switch (cardResultCode(mcardState.chan[task->chan].probeResult)) {
+#if VERSION >= VERSION_US
     case 4:
+#endif
     case 17:
         task->flag1E = 1;
         break;
@@ -436,7 +452,7 @@ void fn_8003B5B0(void) {
         if ((u16)tickMemoryCardTimer() == 0) {
             OSTicksToCalendarTime(OSGetTime(), &time);
             processBannerImage(lbl_800E6910, sCardBanner, lbl_803CBC4C, sCardIcon, lbl_803CBC50, 3, 0,
-                               &sCardTitle[32], &sCardComment[32], lbl_803CBC48);
+                               US_JP(&sCardTitle[32], sCardTitle), US_JP(&sCardComment[32], sCardComment), lbl_803CBC48);
             req.fileName = NULL;
             req.buffer = &g_SaveImage;
             req.size = sizeof(g_SaveImage);
@@ -488,6 +504,7 @@ void fn_8003B5B0(void) {
             return;
         }
         break;
+#if VERSION >= VERSION_US
     case 10:
         task->step = 16;
         task->result1C = 2;
@@ -496,6 +513,66 @@ void fn_8003B5B0(void) {
         task->step = 16;
         task->result1C = 5;
         return;
+#else
+    case 10:
+        if (task->mode1A) {
+            task->step = 16;
+            task->result1C = 2;
+            return;
+        }
+        fn_8004A34C(&cardCheck, task->slot, 13, 0, 0);
+        task->flag1E = 0;
+        task->step++;
+        return;
+    case 11:
+        if (task->flag1D) {
+            if (task->flag1E) {
+                switch (cardCheck.result) {
+                case 1:
+                case 2:
+                    task->step = 16;
+                    task->result1C = 2;
+                    return;
+                }
+            } else {
+                switch (cardCheck.result) {
+                case 1:
+                case 2:
+                    task->step = 16;
+                    task->result1C = 2;
+                    return;
+                }
+            }
+        } else {
+            switch (cardCheck.result) {
+            case 1:
+            case 2:
+                task->step = 16;
+                task->result1C = 2;
+                return;
+            }
+        }
+        break;
+    case 12:
+        if (task->mode1A) {
+            task->step = 16;
+            task->result1C = 5;
+            return;
+        }
+        fn_8004A34C(&cardCheck, task->slot, 61, 0, 0);
+        task->flag1E = 0;
+        task->step++;
+        return;
+    case 13:
+        switch (cardCheck.result) {
+        case 1:
+        case 2:
+            task->step = 16;
+            task->result1C = 2;
+            return;
+        }
+        break;
+#endif
     case 14:
         if (task->flag1D) {
             task->step = 16;
@@ -551,7 +628,9 @@ void mcardFormatScene(void) {
         break;
     }
     switch (status) {
+#if VERSION >= VERSION_US
     case 4:
+#endif
     case 0x11:
         node->flag1E = 1;
         break;
@@ -619,6 +698,7 @@ void mcardFormatScene(void) {
         fn_8004A34C(&cardCheck, node->slot, 9, 0, 0);
         node->step = 5;
         break;
+#if VERSION >= VERSION_US
     case 5:
         if (node->flag1D) {
             if (node->flag1E) {
@@ -663,6 +743,37 @@ void mcardFormatScene(void) {
             }
         }
         break;
+#else
+    case 5:
+        if (node->flag1D) {
+            if (node->flag1E) {
+                switch (cardCheck.result) {
+                case 1:
+                case 2:
+                    node->result1C = 9;
+                    node->step = 6;
+                    break;
+                }
+            } else {
+                switch (cardCheck.result) {
+                case 1:
+                case 2:
+                    node->result1C = 2;
+                    node->step = 6;
+                    break;
+                }
+            }
+        } else {
+            switch (cardCheck.result) {
+            case 1:
+            case 2:
+                node->result1C = 2;
+                node->step = 6;
+                break;
+            }
+        }
+        break;
+#endif
     case 6:
         ((SceneNode*)currentDrawingItem)->parent->state = node->result1C;
         text_freeAllBlocks();
@@ -1428,7 +1539,7 @@ void sceneDrawingLogic(void) {
             }
             OSTicksToCalendarTime(OSGetTime(), &time);
             processBannerImage(lbl_800E6910, sCardBanner, lbl_803CBC4C, sCardIcon, lbl_803CBC50, 3, 0,
-                               &sCardTitle[32], &sCardComment[32], lbl_803CBC48);
+                               US_JP(&sCardTitle[32], sCardTitle), US_JP(&sCardComment[32], sCardComment), lbl_803CBC48);
             req.fileName = NULL;
             req.buffer = &g_SaveImage;
             req.size = sizeof(g_SaveImage);
@@ -2493,7 +2604,9 @@ void fn_8004053C(void) {
         break;
     }
     switch (status) {
+#if VERSION >= VERSION_US
     case 4:
+#endif
     case 0x11:
         node->flag1E = 1;
         break;
@@ -2590,19 +2703,35 @@ void fn_8004053C(void) {
     case 7:
         switch (mcardState.status) {
         case 1:
+#if VERSION >= VERSION_US
             msg = (u8)(node->mode1A == 0 ? 6 : 0x15);
+#else
+            if (node->mode1A == 0) {
+                msg = 6;
+            } else {
+                msg = 0x15;
+            }
+#endif
             break;
         case 2:
+#if VERSION >= VERSION_US
             msg = (u8)(node->mode1A == 0 ? 5 : 0x14);
+#else
+            if (node->mode1A == 0) {
+                msg = 5;
+            } else {
+                msg = 0x14;
+            }
+#endif
             break;
         case 3:
-            msg = 0x42;
+            msg = US_JP(0x42, 4);
             break;
         case 4:
-            msg = 0x41;
+            msg = US_JP(0x41, 3);
             break;
         case 7:
-            msg = 0x43;
+            msg = US_JP(0x43, 7);
             break;
         case 0x10:
             if (node->_21 == 3) {
@@ -2627,6 +2756,7 @@ void fn_8004053C(void) {
         if (node->flag1D) {
             cardCheck.unk46 = 1;
             node->step = 3;
+#if VERSION >= VERSION_US
         } else if (cardCheck.msgId == 5 || cardCheck.msgId == 6) {
             switch (cardCheck.result) {
             case 1:
@@ -2657,6 +2787,22 @@ void fn_8004053C(void) {
             }
         }
         break;
+#else
+        } else {
+            switch (cardCheck.result) {
+            case 1:
+            case 2:
+                if (mcardState.status == 0x10) {
+                    node->result1C = 8;
+                } else {
+                    node->result1C = 0xA;
+                }
+                node->step = 0xE;
+                break;
+            }
+        }
+        break;
+#endif
     case 9:
         if (node->flag1D) {
             node->step = 3;
@@ -2730,10 +2876,12 @@ void fn_8004053C(void) {
             node->step = 0xE;
             node->result1C = 0xA;
             break;
+#if VERSION >= VERSION_US
         case 7:
             node->step = 0;
             node->result1C = 7;
             break;
+#endif
         }
         break;
     case 0xE:
@@ -2772,7 +2920,9 @@ void fn_80040C14(void) {
 
     switch (cardResultCode(mcardState.chan[task->chan].probeResult)) {
     case 0:
+#if VERSION >= VERSION_US
     case 4:
+#endif
         task->flag1D = 1;
         break;
     }
@@ -2814,9 +2964,13 @@ void fn_80040C14(void) {
                 case 11:
                     task->result1C = 4;
                     break;
+#if VERSION >= VERSION_US
                 case 3:
                     task->result1C = 5;
                     break;
+#else
+                case 3:
+#endif
                 default:
                     task->result1C = 2;
                     break;
