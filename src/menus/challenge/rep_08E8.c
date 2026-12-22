@@ -18,6 +18,9 @@
 #include "C3/light/light.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/file/disk_read.h"
+#include "game/challenge/challenge_state.h"
+#include "menus/challenge/challenge_board.h"
+#include "static/menu_control.h"
 
 typedef struct {
     u8 _000[8];
@@ -38,8 +41,8 @@ typedef struct {
 #include "HugeAnimStruct.h"
 #include "menus/challenge/challenge_tables.h"
 
-extern u8 *challengeState;
-extern u8 *menuWork;
+extern ChallengeState *challengeState;
+extern ChallengeWork *menuWork;
 extern u8 lbl_2_bss_1A81D4[];
 extern u8 drawBufferIndex;
 extern AssetLoadInstructions CharacterCaptainSelectModelFiles_text42BE8[];
@@ -56,9 +59,8 @@ extern Vec lbl_2_data_132EC;
 extern Vec lbl_2_data_132F8;
 extern u8 lbl_2_data_12EA8[];
 extern u8 lbl_2_data_12EB4[];
-extern u8 *lbl_2_bss_1A823C;
+extern MenuControl *lbl_2_bss_1A823C;
 s32 playMenuSound(s32 arg);
-extern u8 *currentDrawingItem;
 extern u32 memoryUsedOrStorage[];
 s32 fn_80016710(s32 character, s32 item);
 void menuCamera_snapToPreset(void);
@@ -93,14 +95,14 @@ static u8 previewLoadState;
 static f32 stickMoveFacing;
 static f32 previewFacing;
 
-static inline void addStatCounter(s32 delta) {
-    *(s16 *)(challengeState + 0x43BE) = *(s16 *)(challengeState + 0x43BC);
-    *(s16 *)(challengeState + 0x43BC) += delta;
-    if (*(s16 *)(challengeState + 0x43BC) > 999) {
-        *(s16 *)(challengeState + 0x43BC) = 999;
+static inline void addCoins(s32 delta) {
+    challengeState->previousCoins = challengeState->coins;
+    challengeState->coins += delta;
+    if (challengeState->coins > 999) {
+        challengeState->coins = 999;
     }
-    if (*(s16 *)(challengeState + 0x43BC) < 0) {
-        *(s16 *)(challengeState + 0x43BC) = 0;
+    if (challengeState->coins < 0) {
+        challengeState->coins = 0;
     }
 }
 
@@ -127,33 +129,33 @@ void challenge_applyOpponentMinigameResult(void) {
     s32 delta;
 
     fn_2_4B2D0();
-    if (*(s8 *)(menuWork + 0x197843) == 0) {
-        *(s16 *)(menuWork + 0x190000 + 0x777C) =
-            challengeMinigameWinCoins[challengeState[0x4420]][gs->_3A];
-        *(s16 *)(menuWork + 0x190000 + 0x777E) =
+    if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
+        WORK_S16(WORK_COINS_MINIGAME_WIN) =
+            challengeMinigameWinCoins[challengeState->minigameOpponent][gs->_3A];
+        WORK_S16(WORK_COINS_MINIGAME_SCORE) =
             (f32)gs->_20[gs->_35][0] *
-            challengeMinigameScoreCoins[challengeState[0x4420]][gs->_3A];
-        delta = *(s16 *)(menuWork + 0x190000 + 0x777C) + *(s16 *)(menuWork + 0x190000 + 0x777E);
-        addStatCounter(delta);
-        *(s16 *)(menuWork + 0x190000 + 0x7780) = delta;
-        *(s16 *)(menuWork + 0x190000 + 0x7798) = delta;
-    } else if (*(s8 *)(menuWork + 0x197843) == 1) {
-        delta = challengeMinigameLossCoins[challengeState[0x4420]][gs->_3A];
-        addStatCounter(delta);
-        *(s16 *)(menuWork + 0x190000 + 0x7782) = delta;
-        *(s16 *)(menuWork + 0x190000 + 0x7798) = delta;
-    } else if (*(s8 *)(menuWork + 0x197843) == 2) {
-        *(s16 *)(menuWork + 0x190000 + 0x7796) = 0;
-        *(s16 *)(menuWork + 0x190000 + 0x7798) = 0;
+            challengeMinigameScoreCoins[challengeState->minigameOpponent][gs->_3A];
+        delta = WORK_S16(WORK_COINS_MINIGAME_WIN) + WORK_S16(WORK_COINS_MINIGAME_SCORE);
+        addCoins(delta);
+        WORK_S16(WORK_COINS_MINIGAME_TOTAL) = delta;
+        menuWork->coinDeltaTotal = delta;
+    } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
+        delta = challengeMinigameLossCoins[challengeState->minigameOpponent][gs->_3A];
+        addCoins(delta);
+        WORK_S16(WORK_COINS_MINIGAME_LOSS) = delta;
+        menuWork->coinDeltaTotal = delta;
+    } else if (menuWork->eventResult == CHALLENGE_RESULT_DRAW) {
+        menuWork->coinDeltaDraw = 0;
+        menuWork->coinDeltaTotal = 0;
     }
 
-    if ((s8)challengeState[0x44F8 + challengeState[0x4420]] > 0) {
-        challengeState[0x44F8 + challengeState[0x4420]]--;
+    if (challengeState->minigameLinesLeft[challengeState->minigameOpponent] > 0) {
+        challengeState->minigameLinesLeft[challengeState->minigameOpponent]--;
     }
-    if (*(s8 *)(menuWork + 0x197843) == 0) {
-        if ((challengeState[0x4428] & (1 << challengeState[0x4420])) == 0) {
-            challengeState[0x4423]++;
-            challengeState[0x4428] |= 1 << challengeState[0x4420];
+    if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
+        if ((challengeState->minigameOpponentsBeatenBits & (1 << challengeState->minigameOpponent)) == 0) {
+            challengeState->minigameOpponentsBeatenCount++;
+            challengeState->minigameOpponentsBeatenBits |= 1 << challengeState->minigameOpponent;
         }
     }
 }
@@ -163,25 +165,25 @@ void challenge_applyToyFieldResult(void) {
     GameInitVariables *gs = &g_d_GameSettings;
 
     fn_2_4B2D0();
-    if (*(s8 *)(menuWork + 0x197843) == 0) {
-        addStatCounter(gs->challengeMinigame_baseCoinsEarned);
-        *(s16 *)(menuWork + 0x190000 + 0x7792) = gs->challengeMinigame_baseCoinsEarned;
-        *(s16 *)(menuWork + 0x190000 + 0x7798) = gs->challengeMinigame_baseCoinsEarned;
-    } else if (*(s8 *)(menuWork + 0x197843) == 1) {
-        addStatCounter(challengeToyFieldLossCoins);
-        *(s16 *)(menuWork + 0x190000 + 0x7794) = (s16)challengeToyFieldLossCoins;
-        *(s16 *)(menuWork + 0x190000 + 0x7798) = (s16)challengeToyFieldLossCoins;
-    } else if (*(s8 *)(menuWork + 0x197843) == 2) {
-        *(s16 *)(menuWork + 0x190000 + 0x7796) = 0;
-        *(s16 *)(menuWork + 0x190000 + 0x7798) = 0;
+    if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
+        addCoins(gs->challengeMinigame_baseCoinsEarned);
+        WORK_S16(WORK_COINS_TOY_FIELD_WIN) = gs->challengeMinigame_baseCoinsEarned;
+        menuWork->coinDeltaTotal = gs->challengeMinigame_baseCoinsEarned;
+    } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
+        addCoins(challengeToyFieldLossCoins);
+        WORK_S16(WORK_COINS_TOY_FIELD_LOSS) = (s16)challengeToyFieldLossCoins;
+        menuWork->coinDeltaTotal = (s16)challengeToyFieldLossCoins;
+    } else if (menuWork->eventResult == CHALLENGE_RESULT_DRAW) {
+        menuWork->coinDeltaDraw = 0;
+        menuWork->coinDeltaTotal = 0;
     }
 
-    if ((s8)challengeState[0x44FD] > 0) {
-        challengeState[0x44FD]--;
+    if (challengeState->toyFieldLinesLeft > 0) {
+        challengeState->toyFieldLinesLeft--;
     }
-    if (*(s8 *)(menuWork + 0x197843) == 0) {
-        if (challengeState[0x4429] == 0) {
-            challengeState[0x4429] = 1;
+    if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
+        if (challengeState->_4429 == 0) {
+            challengeState->_4429 = 1;
         }
     }
 }
@@ -208,124 +210,120 @@ void challenge_applyCaptainMatchResult(void) {
         score[i] = (score[i] == 99);
     }
 
-    if (*(s8 *)(menuWork + 0x197843) == 0) {
-        *(s16 *)(menuWork + 0x190000 + 0x776E) = 0;
-        *(s16 *)(menuWork + 0x190000 + 0x7772) = 0;
-        *(s16 *)(menuWork + 0x190000 + 0x7776) = 0;
-        *(s16 *)(menuWork + 0x190000 + 0x7798) = *(s16 *)(menuWork + 0x190000 + 0x776E) +
-                                                          *(s16 *)(menuWork + 0x190000 + 0x7772) +
-                                                          *(s16 *)(menuWork + 0x190000 + 0x7776);
-    } else if (*(s8 *)(menuWork + 0x197843) == 1) {
-        *(s16 *)(menuWork + 0x190000 + 0x7770) = 0;
-        *(s16 *)(menuWork + 0x190000 + 0x7774) = 0;
-        *(s16 *)(menuWork + 0x190000 + 0x7798) = *(s16 *)(menuWork + 0x190000 + 0x7770) +
-                                                          *(s16 *)(menuWork + 0x190000 + 0x7774);
-    } else if (*(s8 *)(menuWork + 0x197843) == 2) {
-        *(s16 *)(menuWork + 0x190000 + 0x7796) = 0;
-        *(s16 *)(menuWork + 0x190000 + 0x7798) = 0;
+    if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
+        WORK_S16(WORK_COINS_MATCH_WIN_A) = 0;
+        WORK_S16(WORK_COINS_MATCH_WIN_B) = 0;
+        WORK_S16(WORK_COINS_MATCH_WIN_C) = 0;
+        menuWork->coinDeltaTotal = WORK_S16(WORK_COINS_MATCH_WIN_A) +
+                                   WORK_S16(WORK_COINS_MATCH_WIN_B) +
+                                   WORK_S16(WORK_COINS_MATCH_WIN_C);
+    } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
+        WORK_S16(WORK_COINS_MATCH_LOSS_A) = 0;
+        WORK_S16(WORK_COINS_MATCH_LOSS_B) = 0;
+        menuWork->coinDeltaTotal = WORK_S16(WORK_COINS_MATCH_LOSS_A) +
+                                   WORK_S16(WORK_COINS_MATCH_LOSS_B);
+        } else if (menuWork->eventResult == CHALLENGE_RESULT_DRAW) {
+        menuWork->coinDeltaDraw = 0;
+        menuWork->coinDeltaTotal = 0;
     }
 
-    if (!(challengeState[0x441C] == 5 && (s32)challengeState[0x44EF] == 1)) {
-        if ((challengeState[0x4427] & (1 << challengeState[0x441E])) == 0) {
-            challengeState[0x4427] |= 1 << challengeState[0x441E];
+    if (!(challengeState->captain == CHALLENGE_CAPTAIN_BOWSER && challengeState->finalBowserMatch == 1)) {
+        if ((challengeState->captainsMetBits & (1 << challengeState->opponentCaptain)) == 0) {
+            challengeState->captainsMetBits |= 1 << challengeState->opponentCaptain;
         }
     }
 
-    if (*(s8 *)(menuWork + 0x197843) == 0) {
-        if (challengeState[0x441C] == 5 && (s32)challengeState[0x44EF] == 1) {
-            challengeState[0x4422]++;
-        } else if ((challengeState[0x4426] & (1 << challengeState[0x441E])) == 0) {
-            challengeState[0x4422]++;
-            challengeState[0x4426] |= 1 << challengeState[0x441E];
+    if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
+        if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER && challengeState->finalBowserMatch == 1) {
+            challengeState->stage++;
+        } else if ((challengeState->captainsBeatenBits & (1 << challengeState->opponentCaptain)) == 0) {
+            challengeState->stage++;
+            challengeState->captainsBeatenBits |= 1 << challengeState->opponentCaptain;
         }
     }
     challenge_leftoverTeammatesJoinBowserJr();
 }
 
-#define TIMING_FIELD(offset) (*(s16 *)(menuWork + 0x190000 + (offset)))
-
 // .text:0x0004A6E8 size:0x434 mapped:0x8068977C
 void challenge_setCoinResultLines(void) {
-    s32 kind = *(s16 *)(lbl_2_bss_1A823C + 0x30);
+    s32 kind = lbl_2_bss_1A823C->sceneMode;
 
-    if (kind == 3) {
-        if (*(s8 *)(menuWork + 0x197843) == 0) {
-            TIMING_FIELD(0x7766) = TIMING_FIELD(0x776E);
-            TIMING_FIELD(0x7768) = TIMING_FIELD(0x7772);
-            TIMING_FIELD(0x776A) = 10000;
-            TIMING_FIELD(0x776C) = TIMING_FIELD(0x7798);
-        } else if (*(s8 *)(menuWork + 0x197843) == 1) {
-            TIMING_FIELD(0x7766) = TIMING_FIELD(0x7770);
-            TIMING_FIELD(0x7768) = TIMING_FIELD(0x7774);
-            TIMING_FIELD(0x776A) = 10000;
-            TIMING_FIELD(0x776C) = TIMING_FIELD(0x7798);
+    if (kind == CHALLENGE_SCENE_MATCH) {
+        if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
+            WORK_S16(WORK_RESULT_COINS_0) = WORK_S16(WORK_COINS_MATCH_WIN_A);
+            WORK_S16(WORK_RESULT_COINS_1) = WORK_S16(WORK_COINS_MATCH_WIN_B);
+            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
+        } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
+            WORK_S16(WORK_RESULT_COINS_0) = WORK_S16(WORK_COINS_MATCH_LOSS_A);
+            WORK_S16(WORK_RESULT_COINS_1) = WORK_S16(WORK_COINS_MATCH_LOSS_B);
+            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
         } else {
-            TIMING_FIELD(0x7766) = TIMING_FIELD(0x7796);
-            TIMING_FIELD(0x7768) = 10000;
-            TIMING_FIELD(0x776A) = 10000;
-            TIMING_FIELD(0x776C) = TIMING_FIELD(0x7798);
+            WORK_S16(WORK_RESULT_COINS_0) = menuWork->coinDeltaDraw;
+            WORK_S16(WORK_RESULT_COINS_1) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
         }
-    } else if (kind == 5) {
-        if (*(s8 *)(menuWork + 0x197843) == 0) {
-            TIMING_FIELD(0x7766) = TIMING_FIELD(0x777C);
-            TIMING_FIELD(0x7768) = TIMING_FIELD(0x777E);
-            TIMING_FIELD(0x776A) = 10000;
-            TIMING_FIELD(0x776C) = TIMING_FIELD(0x7798);
-            *(s32 *)(menuWork + 0x1976A8) = playMenuSound(14);
-        } else if (*(s8 *)(menuWork + 0x197843) == 1) {
-            TIMING_FIELD(0x7766) = TIMING_FIELD(0x7782);
-            TIMING_FIELD(0x7768) = 10000;
-            TIMING_FIELD(0x776A) = 10000;
-            TIMING_FIELD(0x776C) = TIMING_FIELD(0x7798);
-            *(s32 *)(menuWork + 0x1976A8) = playMenuSound(15);
+    } else if (kind == CHALLENGE_SCENE_MINIGAME) {
+        if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
+            WORK_S16(WORK_RESULT_COINS_0) = WORK_S16(WORK_COINS_MINIGAME_WIN);
+            WORK_S16(WORK_RESULT_COINS_1) = WORK_S16(WORK_COINS_MINIGAME_SCORE);
+            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
+            menuWork->playingSound = playMenuSound(14);
+        } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
+            WORK_S16(WORK_RESULT_COINS_0) = WORK_S16(WORK_COINS_MINIGAME_LOSS);
+            WORK_S16(WORK_RESULT_COINS_1) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
+            menuWork->playingSound = playMenuSound(15);
         } else {
-            TIMING_FIELD(0x7766) = TIMING_FIELD(0x7796);
-            TIMING_FIELD(0x7768) = 10000;
-            TIMING_FIELD(0x776A) = 10000;
-            TIMING_FIELD(0x776C) = TIMING_FIELD(0x7798);
-            *(s32 *)(menuWork + 0x1976A8) = playMenuSound(15);
+            WORK_S16(WORK_RESULT_COINS_0) = menuWork->coinDeltaDraw;
+            WORK_S16(WORK_RESULT_COINS_1) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
+            menuWork->playingSound = playMenuSound(15);
         }
-    } else if (kind == 4) {
-        if (*(s8 *)(menuWork + 0x197843) == 0) {
-            TIMING_FIELD(0x7766) = TIMING_FIELD(0x7778);
-            TIMING_FIELD(0x7768) = 10000;
-            TIMING_FIELD(0x776A) = 10000;
-            TIMING_FIELD(0x776C) = TIMING_FIELD(0x7798);
-        } else if (*(s8 *)(menuWork + 0x197843) == 1) {
-            TIMING_FIELD(0x7766) = TIMING_FIELD(0x777A);
-            TIMING_FIELD(0x7768) = 10000;
-            TIMING_FIELD(0x776A) = 10000;
-            TIMING_FIELD(0x776C) = TIMING_FIELD(0x7798);
+    } else if (kind == CHALLENGE_SCENE_BOWSERJR) {
+        if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
+            WORK_S16(WORK_RESULT_COINS_0) = menuWork->coinDeltaBowserJrWin;
+            WORK_S16(WORK_RESULT_COINS_1) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
+        } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
+            WORK_S16(WORK_RESULT_COINS_0) = menuWork->coinDeltaBowserJrLoss;
+            WORK_S16(WORK_RESULT_COINS_1) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
         } else {
-            TIMING_FIELD(0x7766) = TIMING_FIELD(0x7796);
-            TIMING_FIELD(0x7768) = 10000;
-            TIMING_FIELD(0x776A) = 10000;
-            TIMING_FIELD(0x776C) = TIMING_FIELD(0x7798);
+            WORK_S16(WORK_RESULT_COINS_0) = menuWork->coinDeltaDraw;
+            WORK_S16(WORK_RESULT_COINS_1) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
         }
     } else {
-        if (*(s8 *)(menuWork + 0x197843) == 0) {
-            TIMING_FIELD(0x7766) = TIMING_FIELD(0x7792);
-            TIMING_FIELD(0x7768) = 10000;
-            TIMING_FIELD(0x776A) = 10000;
-            TIMING_FIELD(0x776C) = TIMING_FIELD(0x7798);
-            *(s32 *)(menuWork + 0x1976A8) = playMenuSound(14);
-        } else if (*(s8 *)(menuWork + 0x197843) == 1) {
-            TIMING_FIELD(0x7766) = TIMING_FIELD(0x7794);
-            TIMING_FIELD(0x7768) = 10000;
-            TIMING_FIELD(0x776A) = 10000;
-            TIMING_FIELD(0x776C) = TIMING_FIELD(0x7798);
-            *(s32 *)(menuWork + 0x1976A8) = playMenuSound(15);
+        if (menuWork->eventResult == CHALLENGE_RESULT_WIN) {
+            WORK_S16(WORK_RESULT_COINS_0) = WORK_S16(WORK_COINS_TOY_FIELD_WIN);
+            WORK_S16(WORK_RESULT_COINS_1) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
+            menuWork->playingSound = playMenuSound(14);
+        } else if (menuWork->eventResult == CHALLENGE_RESULT_LOSS) {
+            WORK_S16(WORK_RESULT_COINS_0) = WORK_S16(WORK_COINS_TOY_FIELD_LOSS);
+            WORK_S16(WORK_RESULT_COINS_1) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
+            menuWork->playingSound = playMenuSound(15);
         } else {
-            TIMING_FIELD(0x7766) = TIMING_FIELD(0x7796);
-            TIMING_FIELD(0x7768) = 10000;
-            TIMING_FIELD(0x776A) = 10000;
-            TIMING_FIELD(0x776C) = TIMING_FIELD(0x7798);
-            *(s32 *)(menuWork + 0x1976A8) = playMenuSound(15);
+            WORK_S16(WORK_RESULT_COINS_0) = menuWork->coinDeltaDraw;
+            WORK_S16(WORK_RESULT_COINS_1) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_2) = COIN_LINE_HIDDEN;
+            WORK_S16(WORK_RESULT_COINS_TOTAL) = menuWork->coinDeltaTotal;
+            menuWork->playingSound = playMenuSound(15);
         }
     }
 }
-
-#undef TIMING_FIELD
 
 // .text:0x0004A340 size:0x3A8 mapped:0x806893D4
 void challenge_fillTestMatchStats(void) {
@@ -334,10 +332,10 @@ void challenge_fillTestMatchStats(void) {
     s32 other;
     s32 j;
 
-    g_d_GameSettings.maybeHomeAway[0] = challengeState[0x441C];
+    g_d_GameSettings.maybeHomeAway[0] = challengeState->captain;
     team = g_d_GameSettings.home_AwaySetting;
     other = team ^ 1;
-    g_d_GameSettings.maybeHomeAway[1] = challengeState[*(s16 *)(challengeState + 0x16C2) * 10 + 0x40F3];
+    g_d_GameSettings.maybeHomeAway[1] = challengeState->mapNodes[challengeState->currentNode].captain;
     StatsScreenScores.inning = 9;
 
     StatsScreenScores.scores[0].total = 0;
@@ -881,7 +879,7 @@ void transformMenuModelLights(void) {
 
 // .text:0x00048D08 size:0x4C mapped:0x80687D9C
 void menuPreview_resetTransform(void) {
-    MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[*(s32 *)(menuWork + 0x19769C)];
+    MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[WORK_S32(WORK_PREVIEW_SLOT)];
 
     player->position.x = 0.0f;
     player->position.y = 0.0f;
@@ -895,7 +893,7 @@ void menuPreview_resetTransform(void) {
 void menuPreview_updateFacing(void) {
     Vec pos;
     Vec delta;
-    MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[*(s32 *)(menuWork + 0x19769C)];
+    MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[WORK_S32(WORK_PREVIEW_SLOT)];
 
     memcpy(&pos, &player->position, sizeof(Vec));
     PSVECSubtract(&pos, &lbl_2_data_132F8, &delta);
@@ -917,14 +915,14 @@ void menuPreview_updateFacing(void) {
 void menuPreview_moveWithStick(void) {
     Vec pos;
     Vec delta;
-    MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[*(s32 *)(menuWork + 0x19769C)];
+    MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[WORK_S32(WORK_PREVIEW_SLOT)];
 
     memcpy(&pos, &player->position, sizeof(Vec));
     PSVECSubtract(&pos, &lbl_2_data_13310, &delta);
     delta.x *= -1.0f;
     delta.z *= -1.0f;
-    pos.x += g_PadInput[(s8)menuWork[0x197863]].stickX / 768.0f;
-    pos.z += g_PadInput[(s8)menuWork[0x197863]].stickY / 768.0f;
+    pos.x += g_PadInput[menuWork->activePort].stickX / 768.0f;
+    pos.z += g_PadInput[menuWork->activePort].stickY / 768.0f;
     if (0.0f != delta.x || 0.0f != delta.z) {
         stickMoveFacing = atan2Safe(delta.z, delta.x);
     }
@@ -990,8 +988,8 @@ static inline void resetSelectionSlots(void) {
 
 // .text:0x000481F4 size:0x5AC mapped:0x80687288
 void menuPreview_loadCharacterTask(void) {
-    u8 *cdi = currentDrawingItem;
-    E(u8, CHAR_ID) character = challengeState[0x441D];
+    ChallengeTask *task = (ChallengeTask *)currentDrawingItem;
+    E(u8, CHAR_ID) character = challengeState->captainCharID;
 
     switch (previewLoadState) {
     case 0:
@@ -1005,12 +1003,12 @@ void menuPreview_loadCharacterTask(void) {
         previewLoadState = 1;
         break;
     case 1:
-        if (fn_80016710(character, *(s16 *)(cdi + 0x16)) != 0) {
-            *(s32 *)(menuWork + 0x19769C) = *(s16 *)(cdi + 0x16);
+        if (fn_80016710(character, task->arg) != 0) {
+            WORK_S32(WORK_PREVIEW_SLOT) = task->arg;
             menuPreview_resetTransform();
             previewLoadState = 0;
             hugeAnimStruct.loadState = 0;
-            *(s16 *)(*(u8 **)(currentDrawingItem + 0xC) + 0x10) = 1;
+            currentDrawingItem->currentDrawingItem->state = 1;
             removeCurrentDrawingItem();
         }
         break;
@@ -1028,15 +1026,15 @@ void updateMenuSceneCamera(void) {
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
     transformMenuModelLights();
-    if ((menuWork + 0x190000)[0x784A] != 0) {
-        if ((menuWork + 0x190000)[0x7846] == 1) {
-            if ((menuWork + 0x190000)[0x7847] == 0) {
+    if (WORK_U8(WORK_DEBUG_CAMERA_ON) != 0) {
+        if (WORK_U8(WORK_DEBUG_CAMERA_MODE) == 1) {
+            if (WORK_U8(WORK_DEBUG_CAMERA_FOLLOWS) == 0) {
                 fn_2_6A87C();
             } else {
                 fn_2_6A87C();
                 menuCamera_update(lbl_2_bss_1A81D4);
             }
-        } else if ((menuWork + 0x190000)[0x7846] == 2) {
+        } else if (WORK_U8(WORK_DEBUG_CAMERA_MODE) == 2) {
             fn_2_9007C();
         } else {
             menuCamera_update(lbl_2_bss_1A81D4);
@@ -1086,7 +1084,7 @@ void updateMenuSceneActors(void) {
 
     rotScale = 57.295776f;
     one = 0.5f;
-    for (i = 0; i < *(s16 *)(menuWork + 0x197746); i++) {
+    for (i = 0; i < menuWork->actorCount; i++) {
         entry = HUGE_ANIM_BYTES + i * 0x27C;
         sub = entry + 0xC04;
         rec = *(u8 **)(HUGE_ANIM_BYTES + 0x60) + 0x34 + i * 0x90;
@@ -1095,9 +1093,9 @@ void updateMenuSceneActors(void) {
         CTRLSetRotation(rec + 0x10, rotScale * *(f32 *)(sub + 0x40), rotScale * *(f32 *)(sub + 0x44),
                         rotScale * *(f32 *)(sub + 0x48));
 
-        if (menuWork[0x197848] == 0) {
+        if (menuWork->_197848 == 0) {
             memcpy(&tmp, lbl_2_data_12EA8, 12);
-            if (challengeState[0x441C] == 5 && i == 0) {
+            if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER && i == 0) {
                 PSVECScale(&tmp, 0.8f, &tmp);
                 CTRLSetScale(rec + 0x10, tmp.x, tmp.y, tmp.z);
             } else {
@@ -1339,7 +1337,7 @@ void menuList_movePage(s16 *cursor, s16 *page, s16 count, s16 pageSize, s16 flag
     } else {
         lastPage = count - pageSize;
     }
-    switch (g_PadInput[(s8)menuWork[0x197863]].rep) {
+    switch (g_PadInput[menuWork->activePort].rep) {
     case PAD_TRIGGER_R:
     case PAD_BUTTON_DOWN:
         if (!(flags & PAGE_LOCKED) && page != NULL && count > pageSize) {
@@ -1408,7 +1406,7 @@ void menuList_moveCursor(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 fl
     } else {
         lastPage = count - pageSize;
     }
-    switch (g_PadInput[(s8)menuWork[0x197863]].rep) {
+    switch (g_PadInput[menuWork->activePort].rep) {
     case PAD_BUTTON_UP:
         if (page != NULL) {
             if (--*cursor < 0) {
@@ -1548,13 +1546,12 @@ void menuList_moveCursor(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 fl
 
 // .text:0x00046D34 size:0x60 mapped:0x80685DC8
 void challenge_addCoins(s32 delta) {
-    addStatCounter(delta);
+    addCoins(delta);
 }
 
 // .text:0x00046D00 size:0x34 mapped:0x80685D94
 BOOL challenge_isBowserCampaignComplete(void) {
-    u8 *state = challengeState;
-    if (state[0x441C] == 5 && state[0x4422] >= 6) {
+    if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER && challengeState->stage >= 6) {
         return TRUE;
     }
     return FALSE;

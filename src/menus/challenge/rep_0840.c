@@ -5,9 +5,12 @@
 #include "main/system/scene_task_list.h"
 #include "Dolphin/mtx.h"
 #include "menus/challenge/challenge_tables.h"
+#include "menus/challenge/challenge_work.h"
+#include "menus/challenge/challenge_work.h"
+#include "menus/challenge/challenge_work.h"
 
 extern ChallengeState *challengeState;
-extern u8 *menuWork;
+extern ChallengeWork *menuWork;
 
 extern void fn_2_72054(s32 arg0, s32 arg1);
 extern void fn_2_92654(s32 arg0, s32 arg1);
@@ -17,50 +20,49 @@ extern void fn_2_6AF80(s32 arg0, s32 arg1);
 extern void fn_2_6AABC(s32 arg0, Vec *arg1);
 extern void *memcpy(void *dest, const void *src, size_t n);
 
-// Per-node step counter and frame timer this scene keeps in its drawing node.
-#define SCENE_STEP(item) (*(s8 *)((u8 *)(item) + 0x28))
-#define SCENE_TIMER(item) (*(s16 *)((u8 *)(item) + 0x14))
+// Nodes at the two ends of the secret map's warps
+enum { NODE_WARP_A_END = 18, NODE_WARP_A = 48, NODE_TOY_FIELD = 50 };
 
 // .text:0x0003BD88 size:0x2B4 mapped:0x8067AE1C
 void challengeMap_warpTask(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
+    ChallengeTask *item = (ChallengeTask *)currentDrawingItem;
 
-    switch (SCENE_STEP(item)) {
+    switch (item->phase) {
         case 0:
-            SCENE_TIMER(item) = 1;
-            SCENE_STEP(item) = 1;
+            item->timer = 1;
+            item->phase = 1;
             break;
         case 1:
-            if (SCENE_TIMER(item)-- != 0) {
+            if (item->timer-- != 0) {
                 break;
             }
             fn_2_72054(0, 0x13);
-            SCENE_TIMER(item) = 0x32;
-            SCENE_STEP(item) = 2;
+            item->timer = 50;
+            item->phase = 2;
             break;
         case 2:
-            if (SCENE_TIMER(item) == 0xc) {
-                if (challengeState->currentNode == 0x12) {
+            if (item->timer == 0xc) {
+                if (challengeState->currentNode == NODE_WARP_A_END) {
                     fn_2_92654(0x19, 9);
                 } else {
                     fn_2_92654(0x1a, 9);
                 }
             }
-            if (SCENE_TIMER(item)-- == 0) {
+            if (item->timer-- == 0) {
                 playMenuSound(0xb);
             }
             if (fn_2_6AF9C(0) == 1) {
                 fn_2_6AF80(0, 0);
-                SCENE_STEP(item) = 3;
+                item->phase = 3;
             }
             break;
         case 3:
-            SCENE_STEP(item) = 4;
+            item->phase = 4;
             break;
         case 4: {
             Vec vec;
 
-            if (challengeState->targetNode == 0x30) {
+            if (challengeState->targetNode == NODE_WARP_A) {
                 memcpy(&vec, &challengeMapObjectPlacements[26].pos, sizeof(Vec));
                 PSVECScale(&vec, 0.5f, &vec);
                 fn_2_6AABC(0, &vec);
@@ -71,37 +73,37 @@ void challengeMap_warpTask(void) {
                 fn_2_6AABC(0, &vec);
                 fn_2_92654(0x19, 9);
             }
-            SCENE_STEP(item) = 5;
+            item->phase = 5;
             break;
         }
         case 5:
             fn_2_72054(0, 0x14);
-            SCENE_STEP(item) = 6;
+            item->phase = 6;
             break;
         case 6:
             if (fn_2_6AF9C(0) == 1) {
                 fn_2_6AF80(0, 0);
                 fn_2_72054(0, 4);
-                if (challengeState->targetNode == 0x30) {
-                    challengeState->currentNode = 0x32;
-                    challengeState->targetNode = 0x32;
+                if (challengeState->targetNode == NODE_WARP_A) {
+                    challengeState->currentNode = NODE_TOY_FIELD;
+                    challengeState->targetNode = NODE_TOY_FIELD;
                 } else {
-                    challengeState->currentNode = 0x12;
-                    challengeState->targetNode = 0x12;
+                    challengeState->currentNode = NODE_WARP_A_END;
+                    challengeState->targetNode = NODE_WARP_A_END;
                 }
-                SCENE_STEP(item) = 7;
+                item->phase = 7;
             }
             break;
         case 7:
-            item->currentDrawingItem->state = 1;
+            item->parent->childResult = 1;
             removeCurrentDrawingItem();
-            SCENE_STEP(item) = 0;
+            item->phase = 0;
             break;
     }
 
-    if (menuWork[0x190000 + 0x783f] == 1) {
+    if (menuWork->skipEvent == 1) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        SCENE_STEP(item) = 0;
+        item->phase = 0;
     }
 }
